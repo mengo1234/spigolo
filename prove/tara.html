@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf8><script type=module>
+import './attore.js'
+import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision'
+import { Corpo } from '../src/corpo.js'
+const f = await FilesetResolver.forVisionTasks('/node_modules/@mediapipe/tasks-vision/wasm')
+const M = await PoseLandmarker.createFromOptions(f, { baseOptions: { modelAssetPath: '/modelli/pose_heavy.task', delegate: 'GPU' }, runningMode: 'IMAGE', numPoses: 1 })
+const dormi = (ms) => new Promise((r) => setTimeout(r, ms)), G = 180 / Math.PI
+window.prova = async (pose, prof) => {
+  attore.profilo(!!prof); const out = [], C = new Corpo(); let t = 0
+  const leggi = async (p) => { attore.posa(p); await dormi(900); C.filtri = null; const v = []; for (let i = 0; i < 4; i++) { const r = M.detect(attore.tela); v.push(C.leggi(r.landmarks[0], r.worldLandmarks[0], 1280 / 720, (t += 33))); await dormi(40) } return v.at(-1) }
+  if (!prof) { C.calibraDritto([C.grezze(await leggi(attore.POSE.dritto))]); attore.segna(); C.calibraSci([C.grezze(await leggi({}))]) }
+  for (const q of pose) { const c = await leggi(q), vero = attore.vero()
+    if (prof) { out.push([JSON.stringify(q), JSON.stringify(C.profilo(c), (k, v) => typeof v === 'number' ? +v.toFixed(2) : v), 'vero ' + JSON.stringify(vero, (k, v) => typeof v === 'number' ? +v.toFixed(1) : v)].join(' ')); continue }
+    const g = C.grezze(c), d = C.dritto, m = C.misura(c), geo = (a, b) => 2 * Math.acos(Math.min(1, a / b)) * G
+    out.push(`${JSON.stringify(q).padEnd(50)} vero S${vero.piegaS.toFixed(0)} D${vero.piegaD.toFixed(0)} | misura S${m.piegaS.toFixed(0)} D${m.piegaD.toFixed(0)} | geometrica S${geo(g.gambaS, d.gambaS).toFixed(0)} D${geo(g.gambaD, d.gambaD).toFixed(0)} | modello S${g.ginS.toFixed(0)}(${d.ginS.toFixed(0)}) D${g.ginD.toFixed(0)}(${d.ginD.toFixed(0)}) | rapporto ${(g.gambaS / d.gambaS).toFixed(3)} ${(g.gambaD / d.gambaD).toFixed(3)} vero ${(attore.proiezione?.() ?? 0)} | bustoAv ${m.bustoAvanti.toFixed(0)} carico ${m.caricoD.toFixed(2)} giro ${m.giroSpalle.toFixed(0)} ginocchia ${m.asseGinocchia.toFixed(2)} base ${m.base.toFixed(2)} mani ${m.manoS.alta.toFixed(2)} ${m.manoD.alta.toFixed(2)} busto ${vero.busto.toFixed(0)}→${m.busto.toFixed(0)}`) }
+  return out }
+window.pronto = true
+</script>

@@ -1,0 +1,38 @@
+# Spigolo
+
+Simulatore di sci con maestro virtuale. La fotocamera legge il corpo, tu scii su una pista 3D e il maestro ti corregge a voce.
+
+```
+npm install
+npm run dev      # http://127.0.0.1:5410
+npm run build    # dist/, funziona anche senza rete dopo la prima apertura (serve https)
+```
+
+## Com'è fatto
+
+- `src/posa.js`, `src/posa.worker.js`: fotocamera e MediaPipe Pose (Heavy, con ripiego su Full). Gira in un worker; le statistiche d'uso verso Google sono bloccate.
+- `src/corpo.js`: dai 33 punti alle misure (calibrate sulla persona).
+- `src/maestro.js`: difetti, soglie, frasi, voti. Una correzione alla volta.
+- `src/fisica.js`, `src/lezioni.js`: discesa e programma di quattro giorni.
+- `src/mondo.js`, `src/sciatore.js`, `src/scena.js`: il 3D, tutto procedurale.
+
+## Cosa misura davvero
+
+Provato con un attore 3D dagli angoli noti ripreso da una finta fotocamera (`prove/tara.mjs`), non ancora con persone vere.
+
+| Misura | Vista | Esito |
+|---|---|---|
+| Inclinazione laterale di gambe e busto | fronte | buona, 1-3° |
+| Piega delle ginocchia | fronte | discreta, circa 5-10°, di più con gambe quasi tese |
+| Differenza di piega fra le due gambe | fronte | incerta: si corregge solo se è netta |
+| Rotazione delle spalle | fronte | si ricava dallo spostamento delle mani; dalle spalle non si legge |
+| Peso avanti/indietro | fronte | NON leggibile: si giudica solo di profilo |
+| Tibia, ginocchio, busto, appoggio | profilo | buona, 1-4° |
+
+## Prove
+
+`node prove/misure.mjs` (misure, maestro, fisica). Con il server acceso: `node prove/tara.mjs`, `node prove/interprete.mjs errori|profilo|misura|demo`.
+
+## Licenze di terzi
+
+MediaPipe (libreria, wasm e modelli Pose Landmarker) di Google, Apache 2.0. three.js, MIT. Caratteri Barlow, SIL OFL 1.1.

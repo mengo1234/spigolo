@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' ws://127.0.0.1:*; worker-src 'self' blob:">
+<meta name="theme-color" content="#0b2a52"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Spigolo</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icona.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/stile.css">
+</head>
+<body data-schermo="carica">
+<canvas id="pista" aria-hidden="true"></canvas>
+
+<section id="casa" class="schermo">
+  <header><h1>Spigolo</h1><p>Il tuo maestro di sci, in salotto.</p></header>
+  <div class="foglio">
+    <button id="comincia" class="grande"><span><b id="cTitolo"></b><small id="cSotto"></small></span><i class="freccia"></i></button>
+    <div class="scelta" id="livelli" role="radiogroup" aria-label="Livello"></div>
+    <div id="elenco"></div>
+    <div class="righe">
+      <button id="demo">Guarda una dimostrazione</button>
+      <button id="opzVoce" aria-pressed="true">Voce del maestro</button>
+      <button id="opzCam">Fotocamera: davanti</button>
+    </div>
+    <p class="nota">Le immagini restano sul telefono: non vengono registrate né inviate. Libera due metri attorno a te e scia con scarpe comode, non con gli scarponi.</p>
+  </div>
+</section>
+
+<section id="prepara" class="schermo">
+  <canvas id="grandeSpecchio"></canvas>
+  <div class="sagoma" id="sagoma"></div>
+  <button class="chiudi" data-esci aria-label="Esci"></button>
+  <div class="guida"><div class="anello" id="anello"><b id="anelloN"></b></div><div><h2 id="gTitolo"></h2><p id="gTesto"></p></div></div>
+</section>
+
+<section id="sci" class="schermo">
+  <div class="alto"><canvas id="specchio"></canvas><div class="dati"><b id="vel">0</b><span>km/h</span><b id="tempo">0:00</b><span id="lezN"></span></div></div>
+  <button class="chiudi" data-esci aria-label="Termina"></button>
+  <div id="avviso" role="status" aria-live="polite"></div>
+  <ul id="controlli"></ul>
+  <div class="peso" id="peso"><span>Sinistro</span><div><i id="pesoI"></i><em id="pesoE"></em></div><span>Destro</span></div>
+  <div id="pausa"><h2>Pausa</h2><p id="pausaT"></p><div><button class="grande" id="riprendi">Riprendi</button><button id="finisci">Termina la discesa</button></div></div>
+</section>
+
+<section id="fine" class="schermo">
+  <div class="etichette"><span>Tu</span><span>Il maestro</span></div>
+  <div class="foglio"><div id="esito"></div><div class="coppia"><button class="grande" id="avanti"></button><button id="rifai">Rifai questa</button><button id="aCasa">Tutte le lezioni</button></div></div>
+</section>
+
+<section id="intoppo" class="schermo"><div class="foglio"><h2 id="iTitolo"></h2><p id="iTesto"></p><div class="coppia"><button class="grande" id="iRiprova">Riprova</button><button id="iCasa">Torna alle lezioni</button></div></div></section>
+<div id="attesa"><b>Spigolo</b><span id="attesaT">Preparo la montagna</span></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style><canvas></canvas>
+<script type=module>
+import { Scena } from '../src/scena.js'
+import { Discesa } from '../src/fisica.js'
+import { LEZIONI } from '../src/lezioni.js'
+import { posaIdeale } from '../src/sciatore.js'
+const q = new URLSearchParams(location.search), S = window.S = new Scena(document.querySelector('canvas')); S.bloccaQualita = true; S.scala = +(q.get('scala') ?? 1); S.dimensiona()
+const modo = q.get('modo') ?? 'sci'
+if (modo === 'sci') {
+  const L = LEZIONI.find((l) => l.id === (q.get('l') ?? 'spigolo')), D = window.D = new Discesa(L)
+  S.pista(L, D)
+  window.avanza = (sec) => { for (let i = 0; i < sec * 60; i++) { const a = 7 + D.v * .55, m = L.pista ? Math.atan2(D.linea(D.s + a) - D.x, a) - D.rotta : Math.sin(D.s * .08) * .4; const g = Math.max(-16, Math.min(16, m * 40)); D.passo({ gambe: g, angolazione: g * .8, caricoD: g > 0 ? .35 : .65, avanti: 0 }, 1 / 60); const r = S.disegna; if (i < sec * 60 - 1) S.disegna = () => {}; S.passo(1 / 60, posaIdeale(D.spigolo)); S.disegna = r } return [D.s, D.v * 3.6, D.spigolo].map(Math.round) }
+  avanza(+(q.get('t') ?? 9))
+} else { if (modo === 'casa') S.vaiCasa(); if (modo === 'profilo') S.vaiProfilo(); if (modo === 'confronto') S.vaiConfronto({ ...posaIdeale(40), piega: 14, angolazione: -3 }, 40); for (let i = 0; i < 20; i++) S.passo(1 / 60, posaIdeale(0)) }
+window.pronto = true
+</script>
