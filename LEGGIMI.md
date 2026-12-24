@@ -9,6 +9,8 @@ Senza foto: la stazione di Blosegg (biposto, forse dismessa: non verificato). Ri
 Inventati: larghezza e fondo pista, salti, porte, gettoni, alberi vicini, gente, piazzali di neve.
 Piste del gioco in `src/piste.js`; il salto vero si riconosce in `src/salto.js`.
 
+**Persone ed edifici**: la gente di rifugi, seggiovie e code è il modello dello sciatore messo in posa e alleggerito (`src/folla.js`); neve posata e ombre negli angoli in `src/ombre.js`, calcolate a fettine dopo l'avvio.
+
 **Racines aperta** (`src/aperto.js`, `src/libero.js`, dati in `public/racines` da `strumenti/aperto.py`): tutta la skiarea sul rilievo vero, si scia dove si vuole e gli impianti riportano in cima.
 Veri: terreno (5 m vicino, 50 e 200 m le montagne lontane), tracciati e colori delle piste, linee degli impianti, posizione e nome dei rifugi.
 Inventati: larghezza delle piste, neve, dove stanno gli alberi (non ci sono dati sui boschi: si va a quota e pendenza), piazzali, gente. I rifugi senza foto sono varianti di uno stesso modello.

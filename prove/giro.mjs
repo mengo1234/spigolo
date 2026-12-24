@@ -8,7 +8,7 @@ const p = await b.newPage(); await p.setViewport({ width: 500, height: 800 })
 p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => /error/i.test(m.type()) && !/404/.test(m.text()) && console.log('·', m.text().slice(0, 700)))
 await p.goto('http://127.0.0.1:5410/'); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'", { timeout: 90000 })
 await p.click('#giretto'); await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 120000 })
-await p.addStyleTag({ content: '.schermo { visibility: hidden }' })
+await new Promise((r) => setTimeout(r, 2500)); await p.addStyleTag({ content: '.schermo { visibility: hidden }' })
 let n = 0
 for (const v of process.argv.slice(2)) {
   const [tipo, nome, capo] = v.split(':')
@@ -29,9 +29,15 @@ for (const v of process.argv.slice(2)) {
       const q = imp[capo], k = capo === 'valle' ? -1 : 1, x = q[0] + imp.ux * k * 17 + imp.uz * 20, z = q[1] + imp.uz * k * 17 - imp.ux * 20
       punta([x, M.altezza(x, z) + 7, z], [q[0], M.altezza(...q) + 3, q[1]]); return 'ok'
     }
+    if (tipo === 'p') { // una seggiola piena, vista da davanti
+      const x = (imp.valle[0] + imp.monte[0]) / 2, z = (imp.valle[1] + imp.monte[1]) / 2; M.prepara(x, z); M.muoviImpianti(x, z, 3)
+      const o = imp.veicoli[0], m = o.matrixWorld.clone(); o.getMatrixAt(Math.min(8, o.count - 1), m)
+      const P = (a, b, c) => { const v = sc.c.position.clone().set(a, b, c).applyMatrix4(m); return [v.x, v.y, v.z] }
+      punta(P(1.2, -2.3, -4.6), P(0, -2.75, 0)); return 'ok'
+    }
     const c = M.case.find((c) => c.n === nome); if (!c) return 'manca'
-    const x = c.p[0] + Math.sin(c.rot + 0.35) * 30, z = c.p[1] + Math.cos(c.rot + 0.35) * 30
-    punta([x, Math.max(M.altezza(x, z) + 3, M.altezza(...c.p) + 7), z], [c.p[0], M.altezza(...c.p) + 3, c.p[1]]); return 'ok'
+    const L = capo === 'da vicino' ? 14 : 30, x = c.p[0] + Math.sin(c.rot + 0.35) * L, z = c.p[1] + Math.cos(c.rot + 0.35) * L
+    punta([x, Math.max(M.altezza(x, z) + 2, M.altezza(...c.p) + (L < 20 ? 3.4 : 7)), z], [c.p[0] + Math.sin(c.rot) * (L < 20 ? 6 : 0), M.altezza(...c.p) + (L < 20 ? 1.4 : 3), c.p[1] + Math.cos(c.rot) * (L < 20 ? 6 : 0)]); return 'ok'
   }, [tipo, nome, capo])
   if (esito !== 'ok') console.log(v, esito)
   await p.screenshot({ path: `prove/uscite/v${++n}.jpg`, quality: 88 })

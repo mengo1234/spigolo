@@ -1,7 +1,9 @@
 // Racines mondo aperto: il rilievo vero, le piste, gli impianti e i rifugi alle loro coordinate (x = est, z = sud).
 import * as THREE from 'three'
 import { abete, materialeAbete } from './mondo.js'
-import { Impianti, stazione, seggiola, cupola, passeggeri, cabina, targaCabina, scarpata } from './impianti.js'
+import { Impianti, stazione, seggiola, cupola, passeggeri, cabina, targaCabina, scarpata, genteSeduta } from './impianti.js'
+import { folla, materialeGente } from './folla.js'
+import { inverno } from './ombre.js'
 import { creaRifugio } from './rifugio.js'
 
 const TASS = 160, ALTO = 12.6, DIST = 2.5, TRA = 19, SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
@@ -93,6 +95,7 @@ export class Aperto {
     const quota = h + this.M.h0, limite = 2070 + 110 * (rumore(x / 210, z / 210) - 0.5)
     if (quota > limite) return 0
     for (const i of this.impianti) { const dx = x - i.valle[0], dz = z - i.valle[1], t = dx * i.ux + dz * i.uz; if (t > -22 && t < i.L + 22 && Math.abs(dx * i.uz - dz * i.ux) < 10) return 0 }
+    for (const i of this.impianti) if (Math.hypot(x - i.valle[0], z - i.valle[1]) < 34 || Math.hypot(x - i.monte[0], z - i.monte[1]) < 34) return 0 // spiazzo delle stazioni
     for (const r of this.M.rifugi) if (Math.abs(x - r.p[0]) < 30 && Math.abs(z - r.p[1]) < 30) return 0
     const macchia = rumore(x / 150 + 3, z / 150) * 0.65 + rumore(x / 47, z / 47 + 7) * 0.35
     return (smooth(0.36, 0.56, macchia) * 0.92 + 0.05) * (1 - 0.75 * smooth(limite - 190, limite, quota)) * smooth(-4, -11, margine)
@@ -303,7 +306,7 @@ export class Aperto {
     quadro.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); quadro.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); quadro.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); quadro.setIndex(I)
     const medio = abete(14, 6, 9, 1.15)
     this.sagoma = new THREE.WebGLRenderTarget(128, 256, { samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); this.sagoma.texture.colorSpace = THREE.SRGBColorSpace
-    const ms = new THREE.MeshStandardMaterial({ map: this.sagoma.texture, alphaTest: 0.34, side: THREE.DoubleSide, roughness: 0.95, envMapIntensity: 0.7, alphaToCoverage: true })
+    const ms = new THREE.MeshStandardMaterial({ map: this.sagoma.texture, alphaTest: 0.34, side: THREE.DoubleSide, roughness: 0.95, color: 0x93a0a8, envMapIntensity: 0.7, alphaToCoverage: true })
     ms.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);') }
     this.tronchi = [ist(abete(26, 8, 1, 0.85), mat, 110, true), ist(abete(9, 5, 9, 1.5), mat, 1400, false), ist(quadro, ms, 26000, false)]
     this.codaBosco = []; this.nati = 0; this.foreste = new Map()
@@ -392,6 +395,7 @@ export class Aperto {
       const ist = (geo, mat, ombra) => { const o = new THREE.InstancedMesh(geo, mat, Math.max(1, n)); o.count = 0; o.castShadow = ombra; o.frustumCulled = false; this.scena.add(o); return o }
       imp.vicini = [[G.acciaio, M.acciaio, true], [G.nero, M.nero, false], [G.passerella, M.passerella, false], [G.ruote, M.nero, false], [G.materasso, /Saxner|Rinneralm/.test(imp.nome) ? M.arancio : M.materasso, true]].map((q) => ist(...q))
       imp.lontani = ist(G.lontano, M.acciaio, false)
+      for (const o of imp.vicini) o.material = inverno(o.material)
       const funi = []
       for (const lato of [-1, 1]) for (let i = 0; i + 1 < P.length; i++) {
         const a = P[i][0], b = P[i + 1][0], m = Math.max(2, Math.ceil((b - a) / 7)), punti = []
@@ -415,7 +419,8 @@ export class Aperto {
         imp.veicoli = [v(F.ferro, M.acciaio), v(F.sedili, imp.nome === 'Enzian' ? M.azzurro : M.sedile, true)]
         if (imp.cupola) { const C = I.forme('c' + imp.posti, () => cupola(imp.posti)); imp.veicoli.push(v(C.vetro, imp.nome === 'Malga Calice' ? M.vetroBlu : M.vetro), v(C.bordo, colore)) }
         const Pg = I.forme('p' + imp.posti, () => passeggeri(imp.posti))
-        imp.gente = [...Pg.giacche.map((g, i) => v(g, M.giacche[i])), v(Pg.scuro, M.nero), v(Pg.sci, M.sci), v(Pg.casco, M.casco), v(Pg.viso, M.viso)]
+        imp.gente = [v(Pg.sci, M.sci)]
+        folla().then((F) => imp.gente.push(v(I.forme('g' + imp.posti, () => ({ g: genteSeduta(F, imp.posti) })).g, materialeGente))).catch((e) => console.warn('[folla]', e))
       }
     }
   }

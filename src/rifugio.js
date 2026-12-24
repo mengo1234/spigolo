@@ -2,6 +2,8 @@
 // terrazza piena, la tenda conica bianca accanto, gli sci piantati nella neve) e il tipo Saxnerhütte (lungo e basso,
 // ali di legno, veranda). Forme nostre: nessuna foto è copiata dentro l'app.
 import * as THREE from 'three'
+import { folla, gruppoDiGente, materialeGente } from './folla.js'
+import { occludi } from './ombre.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -68,9 +70,12 @@ function cantiere() {
       q.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
       const o = new THREE.Mesh(q, m); o.castShadow = o.receiveShadow = true; R.add(o)
     }
+    occludi(R)
+    if (gente.length) folla().then((F) => { const o = new THREE.Mesh(gruppoDiGente(F, gente), materialeGente); o.castShadow = o.receiveShadow = true; R.add(o) }).catch((e) => console.warn('[folla]', e))
     return R
   }
-  return { metti, scatola, trave, chiudi }
+  const gente = []
+  return { metti, scatola, trave, chiudi, gente }
 }
 
 function materiali() {
@@ -117,23 +122,10 @@ function finestra(C, M, x, y, z, w = 1, h = 1, ante = true) {
   C.scatola(w + 0.34, 0.1, 0.24, M.scuro, x, y - h / 2 - 0.13, z + 0.08); C.scatola(w + 0.3, 0.09, 0.2, M.neve, x, y - h / 2 - 0.04, z + 0.09, 0, 0, 0, 0.04)
   if (ante) for (const l of [-1, 1]) { const ax = x + l * (w / 2 + 0.34); C.scatola(0.42, h + 0.12, 0.07, M.rosso, ax, y, z + 0.04); for (const d of [-0.28, 0.28]) C.scatola(0.44, 0.06, 0.03, M.scuro, ax, y + d * h, z + 0.09); C.metti(new THREE.CircleGeometry(0.06, 12), M.vetro, ax, y, z + 0.082) }
 }
+// Le persone si segnano qui e arrivano insieme, appena il modello vero è pronto.
 function persona(C, M, x, y, z, i, seduta, giro = 0) {
-  const su = seduta ? 0.45 : 0.86, c = Math.cos(giro), s = Math.sin(giro), a = (dx, dy, dz) => [x + dx * c + dz * s, y + dy, z - dx * s + dz * c]
-  const arto = (p, q, r, m) => { const A = new THREE.Vector3(...p), B = new THREE.Vector3(...q), d = B.clone().sub(A), g = new THREE.CapsuleGeometry(r, d.length(), 3, 8); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); const k = A.add(B).multiplyScalar(0.5); C.metti(g, m, k.x, k.y, k.z) }
-  const giacca = M.giacche[i % 6], vario = caso(i * 2.7)
-  for (const l of [-1, 1]) {
-    if (seduta) { arto(a(l * 0.1, 0.52, 0), a(l * 0.13, 0.54, 0.4), 0.082, M.pantaloni); arto(a(l * 0.13, 0.54, 0.4), a(l * 0.13, 0.1, 0.46), 0.064, M.pantaloni); C.scatola(0.13, 0.12, 0.28, M.ferro, ...a(l * 0.13, 0.07, 0.5), 0, giro, 0, 0.05) }
-    else { arto(a(l * 0.1, 0.86, 0), a(l * 0.13 + (vario - 0.5) * 0.08, 0.12, (l * (vario - 0.5)) * 0.2), 0.083, M.pantaloni); C.scatola(0.15, 0.14, 0.32, M.ferro, ...a(l * 0.13, 0.07, 0.04), 0, giro, 0, 0.05) }
-    const spalla = a(l * 0.2, su + 0.47, 0.01), gomito = a(l * 0.27, su + 0.2, seduta ? 0.12 : 0.02 + vario * 0.06), mano = seduta ? a(l * 0.11, su + 0.33, 0.4) : a(l * (0.25 - 0.06 * vario), su - 0.06, 0.08 + vario * 0.12)
-    arto(spalla, gomito, 0.066, giacca); arto(gomito, mano, 0.052, giacca); C.metti(new THREE.SphereGeometry(0.056, 8, 6), M.occhiali, ...mano)
-  }
-  C.metti(new THREE.LatheGeometry([[0, 0], [0.14, 0.01], [0.155, 0.2], [0.195, 0.4], [0.2, 0.49], [0.13, 0.57], [0.07, 0.6], [0, 0.6]].map(([r, q]) => new THREE.Vector2(r, q)), 14).scale(1.12, 1, 0.7), giacca, x, y + su, z, 0, giro)
-  C.metti(new THREE.CylinderGeometry(0.075, 0.09, 0.09, 12), M.ferro, x, y + su + 0.62, z) // scaldacollo
-  if (!seduta && vario > 0.45) C.scatola(0.27, 0.34, 0.13, M.ferro, ...a(0, su + 0.3, -0.19), 0, giro, 0, 0.06)
-  C.metti(new THREE.SphereGeometry(0.102, 12, 10), M.pelle, ...a(0, su + 0.73, 0.008))
-  const capo = vario < 0.4 ? M.ferro : vario < 0.6 ? M.casco : M.giacche[(i + 2) % 6]
-  C.metti(new THREE.SphereGeometry(0.122, 14, 8, 0, Math.PI * 2, 0, 1.75), capo, ...a(0, su + 0.755, 0))
-  if (vario < 0.75) C.scatola(0.17, 0.055, 0.035, M.occhiali, ...a(0, su + 0.755, 0.105), 0, giro)
+  const vario = caso(i * 2.7)
+  C.gente.push({ x, y, z, giacca: i, giro: giro + (vario - 0.5) * 0.3, scala: 0.95 + 0.09 * caso(i * 4.1), posa: seduta ? (vario < 0.6 ? 'seduto' : 'curvo') : vario < 0.5 ? 'riposo' : 'parla' })
 }
 function tavolo(C, M, x, y, z, i) {
   C.scatola(1.8, 0.07, 0.8, M.legno, x, y + 0.76, z)

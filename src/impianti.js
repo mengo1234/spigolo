@@ -1,6 +1,8 @@
 // Gli impianti di risalita: piloni con rulliere, passerella e materassi, seggiole con cupola e passeggeri,
 // cabine e stazioni. A Racines seguono il tracciato vero rispetto alla pista, anche dove la incrociano.
 import * as THREE from 'three'
+import { folla, gruppoDiGente, materialeGente } from './folla.js'
+import { occludi, inverno } from './ombre.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -89,6 +91,11 @@ export function cupola(posti) {
   return { vetro, bordo: unisci(bordo) }
 }
 /** Sciatori seduti: busto, braccia appoggiate alla barra, cosce, stinchi, scarponi, sci, viso, casco e mascherina. */
+export const occupati = (posti) => Array.from({ length: posti }, (_, i) => i).filter((i) => posti <= 2 || (i * 5 + posti) % 3 !== 0)
+export function genteSeduta(F, posti) {
+  const L = posti * 0.56
+  return gruppoDiGente(F, occupati(posti).map((i) => ({ posa: 'sospeso', giacca: i * 7 + posti, x: -L / 2 + 0.28 + i * 0.56, y: -3.38, z: 0.1, giro: Math.PI + (i % 3 - 1) * 0.08, scala: 0.97 })))
+}
 export function passeggeri(posti) {
   const L = posti * 0.56, giacche = [[], [], []], scuro = [], sci = [], casco = [], viso = [], PI = Math.PI
   const arto = (da, a, r) => { // una capsula da un punto all'altro
@@ -110,7 +117,7 @@ export function passeggeri(posti) {
     casco.push([new THREE.SphereGeometry(0.122, 14, 8, 0, PI * 2, 0, PI * 0.56), x, -2.11, 0.07 - inc, 0.15])
     scuro.push([new THREE.CylinderGeometry(0.119, 0.119, 0.052, 16, 1, true, PI * 0.62, PI * 0.76), x, -2.125, 0.065 - inc], [new THREE.TorusGeometry(0.119, 0.014, 6, 24), x, -2.13, 0.07 - inc, PI / 2])
   }
-  return { giacche: giacche.map((g) => (g.length ? unisci(g) : new THREE.BufferGeometry())), scuro: unisci(scuro), sci: unisci(sci), casco: unisci(casco), viso: unisci(viso) }
+  return { giacche: giacche.map((g) => (g.length ? unisci(g) : new THREE.BufferGeometry())), scuro: unisci(scuro), sci: unisci(sci).translate(0, -0.1, 0), casco: unisci(casco), viso: unisci(viso) }
 }
 /** Morsetto sulla fune e braccio curvo fino al tetto (o alla traversa della seggiola). */
 function sospensione(punti) {
@@ -249,6 +256,13 @@ function involucro(C, S, { fondo = C.bianco, cima = C.vetro, tondo = [0.6, 0.85]
   if (filo) C.add([-1, 1].map((l) => C.tubo(S.map((s) => [l * s[1] * 1.005, s[3] + 0.02, s[0]]), 0.12)), filo)
   if (centine) C.add(S.slice(1, -1).map((s) => C.tubo(Array.from({ length: 17 }, (_, i) => volta(s, i / 16, 1.008)), 0.03)), C.grigio, false)
   C.add(S.slice(1, -1).map((s) => C.tubo(Array.from({ length: 17 }, (_, i) => { const p = scafo(s, i / 16); return [p[0] * 1.004, p[1], p[2]] }), 0.016)), C.fughe, false) // giunti dei pannelli
+  const meta = S.slice(2, -2)
+  if (meta.length > 1) {
+    C.add([-1, 1].map((l) => C.tubo(meta.map((s) => { const p = scafo(s, l < 0 ? 0.13 : 0.87); return [p[0] * 1.02, p[1], p[2]] }), 0.035)), new THREE.MeshStandardMaterial({ color: 0xfff3d6, emissive: 0xffdf9e, emissiveIntensity: 1.6 }), false)
+    const griglie = [], z = meta[0][0] * 0.55
+    for (const l of [-1, 1]) for (let i = 0; i < 9; i++) { const p = scafo([z, meta[1][1], meta[1][2], meta[1][3]], l < 0 ? 0.06 : 0.94); griglie.push([new THREE.BoxGeometry(0.05, 0.42, 0.07), p[0] * 1.012, p[1], z + i * 0.17]) }
+    C.add(griglie, C.scuro, false)
+  }
   return { scafo, volta }
 }
 
@@ -342,7 +356,22 @@ const NEVE = std(0xeef3fa, { roughness: 0.93 })
 
 export function stazione(imp) {
   const C = cantiere(); (STAZIONI[imp.nome] ?? STAZIONI.Enzian)(C)
+  occludi(C.G)
+  vita(C.G, imp)
   return C.G
+}
+
+/** La coda ai cancelletti, con gli sci ai piedi, e l'addetto accanto alla sua cabina. */
+function vita(G, imp) {
+  const n = imp.nome.length, posti = [[-2.5, 8.5], [-2.45, 10.2], [0.05, 8.7], [2.55, 8.4], [2.5, 10.4], [0.0, 11.3]].filter((_, i) => (i + n) % 5 !== 0)
+  const sci = []
+  for (const [x, z] of posti) for (const d of [-0.11, 0.11]) sci.push([new THREE.BoxGeometry(0.085, 0.022, 1.6), x + d, 0.16, z - 0.1], [new THREE.BoxGeometry(0.08, 0.02, 0.14), x + d, 0.185, z - 0.95, 0.35])
+  const o = new THREE.Mesh(unisci(sci), std([0xd9201c, 0x1657b8, 0x10161e][n % 3], { roughness: 0.3, metalness: 0.3 })); o.castShadow = true; G.add(o)
+  folla().then((F) => {
+    const gente = posti.map(([x, z], i) => ({ posa: 'riposo', giacca: i * 3 + n, x, y: 0.17, z, giro: Math.PI + ((i * 7 + n) % 5 - 2) * 0.07, scala: 0.96 + ((i + n) % 3) * 0.03 }))
+    gente.push({ posa: 'parla', giacca: 5, x: 4.4, y: 0.12, z: -0.4, giro: -1.2 })
+    const q = new THREE.Mesh(gruppoDiGente(F, gente), materialeGente); q.castShadow = q.receiveShadow = true; G.add(q)
+  }).catch((e) => console.warn('[folla]', e))
 }
 
 export class Impianti {
@@ -432,7 +461,8 @@ export class Impianti {
         imp.veicoli = [ist(F.ferro, M.acciaio), ist(F.sedili, imp.nome === 'Enzian' ? M.azzurro : M.sedile, true)]
         if (imp.cupola) { const C = this.forme('c' + imp.posti, () => cupola(imp.posti)); imp.veicoli.push(ist(C.vetro, imp.nome === 'Malga Calice' ? M.vetroBlu : M.vetro), ist(C.bordo, colore)) }
         const P = this.forme('p' + imp.posti, () => passeggeri(imp.posti))
-        imp.gente = [...P.giacche.map((g, i) => ist(g, M.giacche[i])), ist(P.scuro, M.nero), ist(P.sci, M.sci), ist(P.casco, M.casco), ist(P.viso, M.viso)]
+        imp.gente = [ist(P.sci, M.sci)]
+        folla().then((F) => imp.gente.push(ist(this.forme('g' + imp.posti, () => ({ g: genteSeduta(F, imp.posti) })).g, materialeGente))).catch((e) => console.warn('[folla]', e))
       }
       this.lista.push(imp)
     }
