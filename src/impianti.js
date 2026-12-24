@@ -163,7 +163,7 @@ function targaCabina() {
   x.fillStyle = '#fff'; x.font = '700 62px "Barlow Condensed", sans-serif'; x.fillText('RATSCHINGS', 140, 70, 350); x.fillText('RACINES', 140, 138, 350)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
   const PI = Math.PI // curve come la scocca, davanti e dietro
-  const dritte = (g, verso) => { const p = g.attributes.position, uv = g.attributes.uv; let m = 0; for (let i = 0; i < p.count; i++) m = Math.max(m, Math.abs(p.getX(i))); for (let i = 0; i < p.count; i++) uv.setX(i, 0.5 - verso * p.getX(i) / (2 * m)); return g }
+  const dritte = (g, verso) => { const p = g.attributes.position, uv = g.attributes.uv; let m = 0; for (let i = 0; i < p.count; i++) m = Math.max(m, Math.abs(p.getX(i))); for (let i = 0; i < p.count; i++) uv.setX(i, 0.5 + verso * p.getX(i) / (2 * m)); return g }
   return { g: unisci([[dritte(lembo(-3.46, -3.14, PI / 2 + 0.62, PI / 2 - 0.62, 1.008, 2, 24), 1)], [dritte(lembo(-3.46, -3.14, 3 * PI / 2 + 0.62, 3 * PI / 2 - 0.62, 1.008, 2, 24), -1)]]), m: new THREE.MeshStandardMaterial({ map: t, roughness: 0.4, side: THREE.DoubleSide }) }
 }
 
