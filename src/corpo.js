@@ -63,7 +63,7 @@ export class Corpo {
     if (this.t !== null && t - this.t > 700) this.filtri = null
     const dt = limita(this.t === null ? 1 / 30 : (t - this.t) / 1000, 1 / 120, 0.2)
     this.t = t
-    this.filtri ??= punti.map(() => [new OneEuro(1.8, 6), new OneEuro(1.8, 6), new OneEuro(1.6, 2.5), new OneEuro(1.6, 2.5), new OneEuro(0.9, 1.5)])
+    this.filtri ??= punti.map(() => [new OneEuro(3, 14), new OneEuro(3, 14), new OneEuro(3, 5), new OneEuro(3, 5), new OneEuro(1.6, 3)])
     const img = [], w = []
     for (let i = 0; i < punti.length; i++) {
       const F = this.filtri[i], a = punti[i], b = mondo[i]
@@ -127,7 +127,7 @@ export class Corpo {
       spalleLarghe: Math.hypot(p[P.spallaD].x - p[P.spallaS].x, p[P.spallaD].y - p[P.spallaS].y),
       giroSpalle: giro(P.spallaS, P.spallaD), giroAnche: giro(P.ancaS, P.ancaD),
       manoS: mano('S'), manoD: mano('D'),
-      cx: caviglie.x, cy: caviglie.y,
+      cx: caviglie.x, cy: caviglie.y, yS: p[P.cavigliaS].y, yD: p[P.cavigliaD].y, anche: anche.y,
       visto: Math.min(...CHIAVE.map((i) => p[i].v)),
       polsiSu: p[P.polsoS].y > p[P.naso].y + 0.03 && p[P.polsoD].y > p[P.naso].y + 0.03,
     }
@@ -161,7 +161,7 @@ export class Corpo {
       asseGinocchia: (g.ginocchia / Math.max(g.piedi, 0.02)) / (d.ginocchia / Math.max(d.piedi, 0.02) || 1),
       manoS: g.manoS, manoD: g.manoD,
       spostato: Math.hypot(g.cx - d.cx, (g.cy - d.cy) * 1.5) / d.spalleLarghe,
-      visto: g.visto, polsiSu: g.polsiSu,
+      visto: g.visto, polsiSu: g.polsiSu, yS: g.yS, yD: g.yD, anche: g.anche,
       braccia: braccia(c.w),
     }
   }

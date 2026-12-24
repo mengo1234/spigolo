@@ -23,7 +23,7 @@
       <button id="opzVoce" aria-pressed="true">Voce del maestro</button>
       <button id="opzCam">Fotocamera: davanti</button>
     </div>
-    <p class="nota">Le immagini restano sul telefono: non vengono registrate né inviate. Libera due metri attorno a te e scia con scarpe comode, non con gli scarponi.</p>
+    <p class="nota">Le immagini restano sul telefono: non vengono registrate né inviate. Libera due metri attorno a te e scia con scarpe comode, non con gli scarponi. Per saltare controlla di avere spazio sopra la testa e un pavimento che non scivola.</p>
   </div>
 </section>
 
@@ -35,8 +35,10 @@
 </section>
 
 <section id="sci" class="schermo">
-  <div class="alto"><canvas id="specchio"></canvas><div class="dati"><b id="vel">0</b><span>km/h</span><b id="tempo">0:00</b><span id="lezN"></span></div></div>
+  <div class="alto"><canvas id="specchio"></canvas><div class="dati"><b id="vel">0</b><span>km/h · <i id="pendenza">0</i>° di pendenza</span><b id="tempo">0:00</b><span id="lezN"></span></div></div>
   <button class="chiudi" data-esci aria-label="Termina"></button>
+  <div class="punteggio"><b id="punti">0</b><span id="combo"></span></div>
+  <div class="piega" id="piegaBox"><div><i id="piegaI"></i></div><b><span id="piegaN">0</span>°</b><small>ginocchia</small></div>
   <div id="avviso" role="status" aria-live="polite"></div>
   <ul id="controlli"></ul>
   <div class="peso" id="peso"><span>Sinistro</span><div><i id="pesoI"></i><em id="pesoE"></em></div><span>Destro</span></div>

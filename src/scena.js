@@ -19,8 +19,9 @@ export class Scena {
     this.mondo = new Mondo(this.s, this.r)
     this.tu = new Sciatore('tu'); this.maestro = new Sciatore('maestro'); this.s.add(this.tu.gruppo, this.maestro.gruppo)
     this.polvere = new Polvere(this.s); this.trTu = new Tracce(this.s, this.mondo); this.trMa = new Tracce(this.s, this.mondo)
-    this.modo = 'casa'; this.t = 0; this.scala = Math.min(devicePixelRatio, 2); this.bagliore = true; this.lenti = 0; this.media = 16
-    this.pos = V(); this.mira = V(); this.salta = true; this.casa = 210; this.evid = { parte: null, f: 0 }
+    this.modo = 'casa'; this.t = 0; this.scala = Math.min(devicePixelRatio, 1.6); this.bagliore = false; // il bagliore rubava la scheda grafica al riconoscimento del corpo
+    this.lenti = 0; this.media = 16
+    this.pos = V(); this.mira = V(); this.gradi = 13; this.salta = true; this.casa = 210; this.evid = { parte: null, f: 0 }
     this.comp = new EffectComposer(this.r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }))
     this.comp.addPass(new RenderPass(this.s, this.c)); this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.16, 0.7, 1.0); this.comp.addPass(this.bloom); this.comp.addPass(new OutputPass())
     this.dimensiona(); addEventListener('resize', () => this.dimensiona())
@@ -39,6 +40,12 @@ export class Scena {
     this.mondo.prepara({ pendenza: lezione.pendenza, gobbe: lezione.molla ? 0.55 : 0, linea: lezione.pista?.a ? (s) => discesa.linea(s) : null, porte: lezione.porte })
     this.trTu.azzera(); this.trMa.azzera(); this.faseM = 0; this.spM = 0
     this.maestro.gruppo.visible = !!lezione.pista
+  }
+  /** Una pista del gioco: pendenze vere, rampe, porte, gettoni, arrivo. */
+  gara(pista, discesa, profilo) {
+    this.d = discesa; this.modo = 'sci'; this.salta = true; this.lez = { pista: null }
+    this.mondo.prepara({ profilo, salti: pista.salti, oggetti: pista.oggetti, fine: pista.lunga })
+    this.trTu.azzera(); this.trMa.azzera(); this.maestro.gruppo.visible = false
   }
   vaiCasa() { this.modo = 'casa'; this.salta = true; this.mondo.prepara({ pendenza: 13 }); this.trTu.azzera(); this.trMa.azzera(); this.maestro.gruppo.visible = false }
   vaiProfilo() { this.modo = 'profilo'; this.salta = true; this.mondo.prepara({ pendenza: 13 }); this.trTu.azzera(); this.trMa.azzera(); this.maestro.gruppo.visible = true }
@@ -61,11 +68,11 @@ export class Scena {
     const d = this.d, x = centro(d.s) + d.x, z = -d.s, dc = (centro(d.s + 1) - centro(d.s - 1)) / 2, rot = d.rotta + Math.atan(dc)
     this.sVista = d.s
     const p = { ...posa, spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: d.rotta / Math.PI * 180 }
-    this.tu.applica(p); this.tu.colloca(x, z, this.mondo, rot)
+    this.tu.applica(p); const suolo = this.mondo.altezza(x, z), quota = d.aria ? d.y : suolo; this.tu.colloca(x, z, this.mondo, rot, quota)
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
-    this.trTu.aggiungi(piedi, dir, d.sbando)
+    if (!d.aria) this.trTu.aggiungi(piedi, dir, d.sbando)
     // Neve dagli spigoli: più sbandi, più ne alzi.
-    const q = (Math.abs(d.spigolo) / 60 * 0.35 + d.sbando) * d.v / 12, lato = -Math.sign(d.spigolo)
+    const q = d.aria ? 0 : (Math.abs(d.spigolo) / 60 * 0.35 + d.sbando + 0.04) * d.v / 12, lato = -Math.sign(d.spigolo)
     for (let i = 0; i < 60 * dt * 7 * q + Math.random() - 0.5; i++) { const f = piedi[Math.random() < 0.7 ? (d.spigolo > 0 ? 0 : 1) : (d.spigolo > 0 ? 1 : 0)], a = (Math.random() - 0.75) * 0.9; this.polvere.lancia(f.x + dir.x * a, f.y + 0.05, f.z + dir.z * a, dir.x * d.v * 0.5 - dir.z * lato * (1.5 + 3.4 * Math.random()) + (Math.random() - 0.5), 0.8 + Math.random() * 2.2, dir.z * d.v * 0.5 + dir.x * lato * (1.5 + 3 * Math.random()), 0.15 + 0.16 * q) }
     if (this.maestro.gruppo.visible) {
       const sm = d.s + 9.5 + d.v * 0.22, L = (s) => centro(s) + d.linea(s), k = 1.2
@@ -78,9 +85,13 @@ export class Scena {
       const w = Math.abs(this.spM) / 60 * d.v / 13; for (let i = 0; i < 60 * dt * 3 * w + Math.random() - 0.5; i++) { const f = pm[this.spM > 0 ? 0 : 1]; this.polvere.lancia(f.x, f.y + 0.05, f.z, dm.x * d.v * 0.4 + dm.z * Math.sign(this.spM) * 2 * Math.random(), 0.6 + Math.random() * 1.4, dm.z * d.v * 0.4 - dm.x * Math.sign(this.spM) * 2 * Math.random(), 0.13) }
     }
     // Camera: dietro e sopra, guarda dove vai.
-    const die = this.verticale ? 5.4 : 4.7, alt = this.verticale ? 2.35 : 1.95, r = rot * 0.45, y = this.mondo.altezza(x, z)
+    this.gradi += (d.gradi - this.gradi) * (1 - Math.exp(-dt * 3))
+    const tan = Math.tan(this.gradi * Math.PI / 180), die = this.verticale ? 5.4 : 4.7, alt = this.verticale ? 2.35 : 1.95, r = rot * 0.45, y = quota
+    // Più vai forte, più il mondo si allarga: la velocità si sente.
+    const fov = (this.verticale ? 60 : 46) + Math.max(0, d.v - 8) * 0.8
+    if (Math.abs(fov - this.c.fov) > 0.05) { this.c.fov += (fov - this.c.fov) * (1 - Math.exp(-dt * 3)); this.c.updateProjectionMatrix() }
     const px = x - Math.sin(r) * die, pz = z + Math.cos(r) * die
-    const pos = V(px, Math.max(y + die * this.mondo.tan * 0.62 + alt, this.mondo.altezza(px, pz) + 1), pz), mira = V(x + Math.sin(r) * 5, y - 5 * this.mondo.tan + (this.verticale ? 0.75 : 1.05), z - Math.cos(r) * 5)
+    const pos = V(px, Math.max(y + die * tan * 0.62 + alt, this.mondo.altezza(px, pz) + 1), pz), mira = V(x + Math.sin(r) * 5, y - 5 * tan + (this.verticale ? 0.75 : 1.05), z - Math.cos(r) * 5)
     this.inquadra(pos, mira, dt, 7, d.spigolo * -0.0016)
   }
 

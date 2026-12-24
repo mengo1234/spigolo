@@ -3,7 +3,7 @@ import './attore.js'
 import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision'
 import { Corpo } from '../src/corpo.js'
 const f = await FilesetResolver.forVisionTasks('/node_modules/@mediapipe/tasks-vision/wasm')
-const M = await PoseLandmarker.createFromOptions(f, { baseOptions: { modelAssetPath: '/modelli/pose_heavy.task', delegate: 'GPU' }, runningMode: 'IMAGE', numPoses: 1 })
+const M = await PoseLandmarker.createFromOptions(f, { baseOptions: { modelAssetPath: '/modelli/pose_full.task', delegate: 'GPU' }, runningMode: 'IMAGE', numPoses: 1 })
 const dormi = (ms) => new Promise((r) => setTimeout(r, ms)), G = 180 / Math.PI
 window.prova = async (pose, prof) => {
   attore.profilo(!!prof); const out = [], C = new Corpo(); let t = 0

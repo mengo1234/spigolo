@@ -1,5 +1,8 @@
 # Spigolo
 
+Sciatori: modelli Microsoft Rocketbox (licenza MIT, `public/atleti`). Sfondo alpino: `strumenti/panorama.py` (Blender). Le montagne sono inventate, non sono un luogo vero.
+Piste del gioco in `src/piste.js`; il salto vero si riconosce in `src/salto.js`.
+
 Simulatore di sci con maestro virtuale. La fotocamera legge il corpo, tu scii su una pista 3D e il maestro ti corregge a voce.
 
 ```

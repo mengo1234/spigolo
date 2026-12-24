@@ -3,6 +3,7 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { limita } from './corpo.js'
+import { Atleta, atletiPronti } from './atleta.js'
 const R = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const COSCIA = 0.44, TIBIA = 0.43, SUOLA = 0.13
 
@@ -75,8 +76,8 @@ function piegaIn(a, c, l1, l2, polo) {
 }
 
 const COLORI = {
-  tu: { giacca: 0xf08a12, spalle: 0x16202c, pantaloni: 0x1b2836, casco: 0xf4f6f8, zaino: 0x243444, sci: ['#17222f', '#f08a12', '#f08a12'] },
-  maestro: { giacca: 0xb8141c, spalle: 0xf2f3f5, pantaloni: 0x22262c, casco: 0xb8141c, zaino: 0x8f0f16, sci: ['#b8141c', '#1a1a1a', '#ffffff'] },
+  tu: { guanti: 0x15181c, giacca: 0xf08a12, spalle: 0x16202c, pantaloni: 0x1b2836, casco: 0xf4f6f8, zaino: 0x243444, sci: ['#17222f', '#f08a12', '#f08a12'] },
+  maestro: { guanti: 0x15181c, giacca: 0xb8141c, spalle: 0xf2f3f5, pantaloni: 0x22262c, casco: 0xb8141c, zaino: 0x8f0f16, sci: ['#b8141c', '#1a1a1a', '#ffffff'] },
 }
 
 export const BRACCIA = { sopraS: [-0.42, -0.78, 0.46], sottoS: [0.02, 0.12, 0.99], sopraD: [0.42, -0.78, 0.46], sottoD: [-0.02, 0.12, 0.99] }
@@ -135,6 +136,17 @@ export class Sciatore {
     this.gambali = [new Guaina(6, 18, liscio(tipo === 'tu' ? 0x20262e : 0xeceef1)), new Guaina(6, 18, liscio(tipo === 'tu' ? 0x20262e : 0xeceef1))]; for (const q of this.gambali) g.add(q.m)
     this.posa = posaIdeale(0)
     this.punti = {}
+    this.applica(this.posa)
+    this.pronto = atletiPronti.then(() => this.vesti(tipo, C)).catch((e) => console.warn('[atleta]', e)) // senza modello resta il disegno semplice
+  }
+
+  /** Arrivato il modello: al posto delle sagome entra la persona vestita. Restano casco, mascherina, sci e bastoni. */
+  vesti(tipo, C) {
+    this.atleta = new Atleta(tipo, C); this.gruppo.add(this.atleta.gruppo)
+    for (const q of [this.torso, this.carre, this.collo, this.bacino, ...this.gambe, ...this.maniche, ...this.polsini]) q.m.visible = false
+    for (const m of this.mani) m.visible = false
+    this.zaino.visible = false
+    this.testa.children[0].visible = false; this.testa.scale.setScalar(1.08) // il viso è quello del modello
     this.applica(this.posa)
   }
 
@@ -206,6 +218,11 @@ export class Sciatore {
       const asta = V((i ? 1 : -1) * 0.16 + Math.sin(fi) * 0.25, -0.72, 0.68).normalize(); this.bastoni[i].position.copy(this.mani[i].position); this.bastoni[i].quaternion.setFromUnitVectors(V(0, -1, 0), asta)
     }
     this.punti = { cav, ginocchia, ank, anche, petto, gomiti, manine, testa: this.testa.position }
+    const A = this.atleta
+    if (!A) return
+    A.applica({ anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation })
+    this.testa.position.copy(A.cima).add(V(0, 0.103, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
+    for (const i of [0, 1]) this.bastoni[i].position.copy(A.palmi[i])
   }
 
   /** Accende la parte del corpo da correggere. forza 0..1, bene = verde */
@@ -213,13 +230,14 @@ export class Sciatore {
     const col = bene ? [0.05, 0.75, 0.25] : [1, 0.06, 0.02]
     const acc = { gambaS: ['gambaS'], gambaD: ['gambaD'], gambe: ['gambaS', 'gambaD'], busto: ['busto', 'spalle'], mani: ['mani', 'braccia'], tutto: Object.keys(this.mat) }[parte] ?? []
     for (const [k, m] of Object.entries(this.mat)) { m.emissive.setRGB(...col); m.emissiveIntensity = acc.includes(k) ? forza : 0 }
+    this.atleta?.evidenzia(parte, forza, bene)
   }
 
   /** Appoggia lo sciatore sulla neve. rotta in radianti, + = destra */
-  colloca(x, z, mondo, rotta) {
+  colloca(x, z, mondo, rotta, y = null) {
     const n = mondo.normale(x, z), f = V(Math.sin(rotta), 0, -Math.cos(rotta)); f.addScaledVector(n, -f.dot(n)).normalize()
     const d = V().crossVectors(f, n), M = new THREE.Matrix4().makeBasis(d, n, f.clone().negate())
-    this.gruppo.quaternion.setFromRotationMatrix(M); this.gruppo.position.set(x, mondo.altezza(x, z), z); this.gruppo.updateMatrixWorld()
+    this.gruppo.quaternion.setFromRotationMatrix(M); this.gruppo.position.set(x, y ?? mondo.altezza(x, z), z); this.gruppo.updateMatrixWorld()
   }
 }
 

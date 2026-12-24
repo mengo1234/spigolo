@@ -22,6 +22,11 @@ async function carica({ base, tipo, delegato }) {
   })
   modello?.close()
   modello = nuovo
+  try {
+    const foto = await createImageBitmap(await (await chiedi(base + 'provino.jpg')).blob())
+    for (let i = 0; i < 10; i++) modello.detectForVideo(foto, i + 1)
+    foto.close()
+  } catch { /* si scalderà con i primi fotogrammi veri */ }
 }
 
 self.onmessage = async ({ data }) => {

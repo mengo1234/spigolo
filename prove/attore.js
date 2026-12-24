@@ -21,7 +21,10 @@ a.testa.children.forEach((o, i) => { if (i) o.visible = false })
   pal(0.014, 0, -0.018, -0.1, 0xcf9672, 0.8, 1.5, 1); pal(0.02, 0, -0.054, -0.083, 0xa8483c, 1.3, 0.35, 0.5) }
 let P0 = null
 const proi = (i) => { const q = (v) => { const z = v.clone(); a.gruppo.localToWorld(z); z.project(cam); return new THREE.Vector2(z.x * W / H, z.y) }; return q(a.punti.ank[i]).distanceTo(q(a.punti.cav[i])) }
-window.attore = { proiezione() { const v = [proi(0), proi(1)]; P0 ??= P0; return P0 ? v.map((x, i) => (x / P0[i]).toFixed(3)).join(' ') : '' }, segna() { P0 = [proi(0), proi(1)] }, tela, POSE, posa(p) { meta = { ...structuredClone(POSE.sci), giroSpalle: 0, ...p } }, copione: null, profilo(v) { a.gruppo.rotation.y = v ? Math.PI / 2 : 0 },
+window.attore = { // salto vero dell'attore (alto in metri) e scatto immediato di posa, per le prove del gioco
+  salta(h = 0.22, sec = 0.45) { const t0 = performance.now(), f = () => { const k = (performance.now() - t0) / 1000 / sec; a.gruppo.position.y = k < 1 ? h * 4 * k * (1 - k) : 0; if (k < 1) setTimeout(f, 8) }; f() },
+  subito(p) { meta = { ...structuredClone(POSE.sci), giroSpalle: 0, ...p }; ora = structuredClone(meta); a.applica(ora); r.render(s, cam) },
+  proiezione() { const v = [proi(0), proi(1)]; P0 ??= P0; return P0 ? v.map((x, i) => (x / P0[i]).toFixed(3)).join(' ') : '' }, segna() { P0 = [proi(0), proi(1)] }, tela, POSE, posa(p) { meta = { ...structuredClone(POSE.sci), giroSpalle: 0, ...p } }, copione: null, profilo(v) { a.gruppo.rotation.y = v ? Math.PI / 2 : 0 },
   vero() { const p = a.punti, g = (v) => Math.atan2(v.x, v.y) * 180 / Math.PI, c = p.cav[0].clone().add(p.cav[1]).multiplyScalar(0.5); return { piegaS: 180 - ang(p.ank[0], p.ginocchia[0], p.cav[0]), piegaD: 180 - ang(p.ank[1], p.ginocchia[1], p.cav[1]), gambe: g(p.anche.clone().sub(c)), busto: g(p.petto.clone().sub(p.anche)) } } }
 setInterval(() => { if (attore.copione) attore.posa(attore.copione()); verso(ora, meta, 0.2); a.applica(ora); r.render(s, cam) }, 33)
 navigator.mediaDevices.getUserMedia = async () => tela.captureStream(30)

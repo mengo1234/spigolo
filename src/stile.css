@@ -66,3 +66,14 @@ button:focus-visible { outline: 3px solid var(--blu); outline-offset: 2px }
 }
 @media (max-height: 520px) and (orientation: landscape) { #casa header p { display: none } #casa h1 { font-size: 52px } #casa header { top: 10px } #casa .foglio { max-height: calc(100% - 74px) } .guida { padding-block: 12px } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+
+/* Gioco */
+.viola { background: #7b3fc4; box-shadow: 0 0 0 1.5px #7b3fc4 }
+#pendenza { font-style: normal }
+.punteggio { position: absolute; right: calc(14px + env(safe-area-inset-right)); top: calc(80px + env(safe-area-inset-top)); display: none; text-align: right; color: #fff; text-shadow: 0 1px 14px rgba(8, 34, 74, .85) }
+.punteggio b { display: block; font-size: clamp(40px, 7vmin, 72px); font-weight: 700; font-variant-numeric: tabular-nums } .punteggio span { font: 700 34px/1 var(--t); color: #ffd24a }
+.gara .punteggio { display: block } .gara .peso, .gara #fine .etichette { display: none }
+.piega { position: absolute; left: calc(14px + env(safe-area-inset-left)); bottom: calc(100px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 4px; color: #fff; background: rgba(11, 42, 82, .82); border-radius: 14px; padding: 10px 8px; min-width: 70px }
+.piega div { position: relative; width: 16px; height: 18vmin; border-radius: 8px; background: rgba(255, 255, 255, .25); overflow: hidden } .piega i { position: absolute; bottom: 0; left: 0; right: 0; background: #35d583; border-radius: 8px }
+.piega b { font-size: 30px; font-variant-numeric: tabular-nums } .piega small { font-size: 14px }
+.piega.uovo i { background: #ffd24a } .profilo .piega { display: none } .gara .piega { bottom: calc(18px + env(safe-area-inset-bottom)) }

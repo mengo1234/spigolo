@@ -1,50 +1,54 @@
 // La montagna: pista battuta, bosco, cime, mare di nubi, seggiovia, luce del mattino.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { LUNGO, costante, rampa, RAMPA } from './pista.js'
 
 export const SOLE = new THREE.Vector3(-0.74, 0.44, -0.42).normalize()
-const CIELO_ALTO = new THREE.Color(0.03, 0.17, 0.6), ORIZZONTE = new THREE.Color(0.5, 0.71, 0.94), NUBI = new THREE.Color(0.8, 0.87, 0.97)
+const FOSCHIA = new THREE.Color(0.46, 0.66, 1.02), MAX_SALTI = 12
 export const MEZZA = 15 // mezza larghezza della pista, metri
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const caso = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
 
 export const centro = (s) => 11 * Math.sin(s * 0.0071) + 5 * Math.sin(s * 0.0163 + 1.3) - 4.82
 const GLSL_ALTEZZA = /* glsl */`
-uniform float uTan; uniform float uGobbe;
+uniform sampler2D uProf; uniform float uGobbe; uniform vec3 uSalti[${MAX_SALTI}]; uniform int uNSalti;
 float centro(float s){ return 11.*sin(s*.0071)+5.*sin(s*.0163+1.3)-4.82; }
+float profilo(float s){ float i=clamp(floor(s),0.,${LUNGO - 2}.); float a=texelFetch(uProf,ivec2(int(i),0),0).r, b=texelFetch(uProf,ivec2(int(i)+1,0),0).r; return a+(b-a)*(s-i); }
+float rampe(float s,float l){ float h=0.; for(int k=0;k<uNSalti;k++){ float d=s-uSalti[k].x, q=abs(l-uSalti[k].y);
+  if(d<-${RAMPA.lunga}.||d>.8||q>${RAMPA.mezza + 1}) continue;
+  float su=d<=0.?pow((d+${RAMPA.lunga}.)/${RAMPA.lunga}.,2.):1.-d/.8; h+=uSalti[k].z*su*(1.-clamp(q-${RAMPA.mezza},0.,1.)); } return h; }
 float altezza(vec2 p){
   float s=-p.y, l=p.x-centro(s), d=abs(l);
   float fuori=smoothstep(15.5,34.,d);
-  float h=-s*uTan+.8*sin(s*.031)+.3*sin(s*.087+.6)+uGobbe*(.5-.5*cos(s*.2992));
+  float h=profilo(s)+.8*sin(s*.031)+.3*sin(s*.087+.6)+uGobbe*(.5-.5*cos(s*.2992));
   h+=fuori*(l<0.?7.5:-5.)+fuori*(1.9*sin(p.x*.09+s*.05)*sin(s*.071)+.8*sin(.23*p.x+1.7)*sin(.19*s));
   h+=smoothstep(34.,110.,d)*(l<0.?34.:-26.);
   h+=.32*exp(-pow((d-15.6)/.9,2.));
-  return h; }`
-
-// Rumore per le cime (solo all'avvio)
-const h2 = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n) }
-const rumore = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = smooth(0, 1, x - i), v = smooth(0, 1, y - j); return (h2(i, j) * (1 - u) + h2(i + 1, j) * u) * (1 - v) + (h2(i, j + 1) * (1 - u) + h2(i + 1, j + 1) * u) * v }
+  return h+rampe(s,l); }`
 
 export class Mondo {
   constructor(scena, renderer) {
-    this.scena = scena; this.tan = Math.tan(13 * Math.PI / 180); this.gobbe = 0
-    this.u = { uTan: { value: this.tan }, uGobbe: { value: 0 }, uTempo: { value: 0 }, uSole: { value: SOLE } }
-    scena.fog = new THREE.FogExp2(new THREE.Color(0.55, 0.71, 0.9), 0.00155)
-    this.luci(); this.cielo(); this.cime(); this.nubi(); this.neve(); this.bosco(); this.arredi(); this.linea(); this.ambiente(renderer)
+    this.scena = scena; this.gobbe = 0; this.profilo = costante(13); this.salti = []; this.oggetti = []; this.presi = new Set()
+    this.quote = new THREE.DataTexture(new Float32Array(this.profilo.quota), LUNGO, 1, THREE.RedFormat, THREE.FloatType); this.quote.needsUpdate = true
+    this.u = { uProf: { value: this.quote }, uGobbe: { value: 0 }, uTempo: { value: 0 }, uSole: { value: SOLE }, uNSalti: { value: 0 }, uSalti: { value: Array.from({ length: MAX_SALTI }, () => new THREE.Vector3()) } }
+    scena.fog = new THREE.FogExp2(FOSCHIA, 0.00155)
+    this.luci(); this.cielo(renderer); this.neve(); this.bosco(); this.arredi(); this.gioco(); this.linea()
     this.cella = null
   }
 
   altezza(x, z) {
     const s = -z, l = x - centro(s), d = Math.abs(l), f = smooth(15.5, 34, d)
-    let h = -s * this.tan + 0.8 * Math.sin(s * 0.031) + 0.3 * Math.sin(s * 0.087 + 0.6) + this.gobbe * (0.5 - 0.5 * Math.cos(s * 0.2992))
+    let h = this.profilo.y(s) + 0.8 * Math.sin(s * 0.031) + 0.3 * Math.sin(s * 0.087 + 0.6) + this.gobbe * (0.5 - 0.5 * Math.cos(s * 0.2992))
     h += f * (l < 0 ? 7.5 : -5) + f * (1.9 * Math.sin(x * 0.09 + s * 0.05) * Math.sin(s * 0.071) + 0.8 * Math.sin(0.23 * x + 1.7) * Math.sin(0.19 * s))
     h += smooth(34, 110, d) * (l < 0 ? 34 : -26) + 0.32 * Math.exp(-(((d - 15.6) / 0.9) ** 2))
-    return h
+    return h + rampa(this.salti, l, s)
   }
   normale(x, z, v = new THREE.Vector3()) { const e = 0.35; return v.set(this.altezza(x - e, z) - this.altezza(x + e, z), 2 * e, this.altezza(x, z - e) - this.altezza(x, z + e)).normalize() }
 
-  prepara({ pendenza, gobbe = 0, linea = null, porte = false }) {
-    this.tan = this.u.uTan.value = Math.tan(pendenza * Math.PI / 180); this.gobbe = this.u.uGobbe.value = gobbe
+  prepara({ pendenza = 13, profilo = null, salti = [], oggetti = [], fine = null, gobbe = 0, linea = null, porte = false }) {
+    this.profilo = profilo ?? costante(pendenza); this.quote.image.data.set(this.profilo.quota); this.quote.needsUpdate = true
+    this.salti = salti; this.u.uNSalti.value = salti.length; salti.forEach((j, i) => this.u.uSalti.value[i].set(j.s, j.l, j.h))
+    this.oggetti = oggetti; this.fine = fine; this.presi.clear(); this.gobbe = this.u.uGobbe.value = gobbe
     this.funzioneLinea = linea; this.conPorte = porte; this.cella = null
   }
 
@@ -57,93 +61,33 @@ export class Mondo {
     this.scena.add(this.sole, this.sole.target, new THREE.HemisphereLight(new THREE.Color(0.32, 0.54, 1), new THREE.Color(0.6, 0.7, 0.92), 0.8))
   }
 
-  cielo() {
+  cielo(renderer) {
+    const vuoto = new THREE.DataTexture(new Uint8Array([120, 165, 225, 255]), 1, 1); vuoto.colorSpace = THREE.SRGBColorSpace; vuoto.needsUpdate = true
     const m = new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
-      uniforms: { uSole: { value: SOLE }, uT: this.u.uTempo, a: { value: CIELO_ALTO }, b: { value: ORIZZONTE } },
+      side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { mappa: { value: vuoto } },
       vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: /* glsl */`
-      varying vec3 d; uniform vec3 uSole,a,b; uniform float uT;
-      float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
-      float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
-      float fbm(vec2 p){ float s=0.,k=.5; for(int i=0;i<5;i++){ s+=k*n(p); p=mat2(1.6,1.2,-1.2,1.6)*p; k*=.5; } return s; }
-      void main(){ vec3 r=normalize(d); float y=max(r.y,0.); vec3 c=mix(b,a,1.-exp(-y*4.6));
-        float s=max(dot(r,uSole),0.); c+=vec3(1.,.72,.42)*(.24*pow(s,6.)+.4*pow(s,40.))+vec3(1.,.93,.8)*(smoothstep(.99925,.99965,s)*18.+pow(s,900.)*2.);
-        vec2 q=r.xz/(y+.13); float v=smoothstep(.5,.86,fbm(q*vec2(.55,1.5)+uT*.004))*smoothstep(.03,.25,y); c=mix(c,vec3(1.,.97,.94)*(.95+.3*pow(s,4.)),v*.55);
-        gl_FragColor=vec4(c,1.); }`,
+      varying vec3 d; uniform sampler2D mappa;
+      void main(){ vec3 r=normalize(d); float el=asin(clamp(r.y,-1.,1.)); el=clamp(el>0.?el*1.45:el,-1.57,1.57); // le cime un po' più lontane
+        vec2 uv=vec2(atan(r.x,-r.z)/6.2831853+.5, el/3.14159265+.5);
+        vec3 k=texture2D(mappa,uv).rgb*1.34; k=mix(k,vec3(dot(k,vec3(.25,.6,.15))),.18); k=mix(k,vec3(.66,.82,1.06),.2*(1.-smoothstep(.0,.6,el))); // aria fra te e le cime
+        gl_FragColor=vec4(k,1.); }`,
     })
-    this.volta = new THREE.Mesh(new THREE.SphereGeometry(50, 48, 24), m)
+    this.volta = new THREE.Mesh(new THREE.SphereGeometry(50, 64, 48), m)
     this.volta.renderOrder = -10; this.volta.frustumCulled = false
     this.scena.add(this.volta)
+    this.ambiente(renderer)
+    this.pronto = new THREE.TextureLoader().loadAsync(import.meta.env.BASE_URL + 'cielo/alpi.jpg').then((t) => {
+      t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping
+      m.uniforms.mappa.value = t; this.ambiente(renderer)
+    }).catch((e) => console.warn('[cielo]', e))
   }
 
   ambiente(renderer) {
     const s = new THREE.Scene(), c = this.volta.clone(); c.renderOrder = 0
     const terra = new THREE.Mesh(new THREE.CircleGeometry(45, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.75, 0.82, 0.93) }))
     terra.rotation.x = -Math.PI / 2; terra.position.y = -2; s.add(c, terra)
-    const p = new THREE.PMREMGenerator(renderer); this.scena.environment = p.fromScene(s, 0.03).texture; this.scena.environmentIntensity = 0.42; p.dispose()
-  }
-
-  cime() {
-    const NA = 900, NR = 46, pos = [], col = [], idx = []
-    const quota = (a, r) => { // a = angolo, r = 0..1 dal fronte alla cresta
-      const X = Math.cos(a) * 5.2, Y = Math.sin(a) * 5.2
-      let cresta = 0, k = 1, f = 0.9
-      for (let i = 0; i < 6; i++) { cresta += k * (1 - Math.abs(2 * rumore(X * f + 9.1 * i + r * f * 1.3, Y * f + 4.7 * i + r * f * 1.3) - 1)); k *= 0.5; f *= 2.07 }
-      const torre = Math.pow(rumore(X * 0.55 + 20, Y * 0.55 + 7), 1.6)
-      const base = Math.pow(r, 1.15)
-      let h = base * (230 + 1050 * torre + 620 * (cresta - 0.9)) + 60 * (cresta - 1)
-      const g = 95, q = h / g, fr = q - Math.floor(q) // gradoni dolomitici: pareti verticali e cenge innevate
-      h = (Math.floor(q) + smooth(0.38, 0.8, fr)) * g * 0.68 + h * 0.32
-      return h * (r > 0.86 ? 1 - (r - 0.86) * 2.4 : 1)
-    }
-    const alt = new Float32Array((NA + 1) * (NR + 1))
-    for (let i = 0; i <= NA; i++) for (let j = 0; j <= NR; j++) {
-      const a = (i % NA) / NA * Math.PI * 2, r = j / NR, R = 1700 + r * 1500
-      const h = quota(a, r); alt[i * (NR + 1) + j] = h
-      pos.push(Math.cos(a) * R, h - 330, Math.sin(a) * R)
-      if (i < NA && j < NR) { const p = i * (NR + 1) + j, q = p + NR + 1; idx.push(p, p + 1, q, q, p + 1, q + 1) }
-    }
-    const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals()
-    const m = new THREE.ShaderMaterial({
-      depthWrite: true, fog: false, side: THREE.DoubleSide, uniforms: { uSole: { value: SOLE }, nebbia: { value: ORIZZONTE } },
-      vertexShader: 'varying vec3 p,n; void main(){ p=position; n=normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: /* glsl */`
-      varying vec3 p,n; uniform vec3 uSole,nebbia;
-      float h(vec2 q){ return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453); }
-      float r2(vec2 q){ vec2 i=floor(q),f=fract(q); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
-      float f(vec2 q){ return .5*r2(q)+.25*r2(q*2.1)+.125*r2(q*4.3)+.0625*r2(q*8.7); }
-      void main(){ vec3 N=normalize(n); if(N.y<0.) N=-N;
-        float a=atan(p.z,p.x)*1700.; vec2 v=vec2(a*.011,p.y*.02);
-        float e=f(v*1.5); vec3 t=normalize(cross(N,vec3(0,1,0))+1e-4); N=normalize(N+t*(f(v*vec2(3.,.7))-.47)*1.5+vec3(0,1,0)*(f(v*vec2(1.,3.4))-.47)*.9);
-        float neve=smoothstep(.56,.74,N.y+(e-.45)*.8);
-        vec3 roccia=mix(vec3(.13,.115,.125),vec3(.42,.31,.26),f(vec2(a*.004,p.y*.045)))*(0.72+.55*f(v*vec2(6.,2.)));
-        vec3 c=mix(roccia,vec3(.93,.95,1.),neve);
-        float l=max(dot(N,uSole),0.); c*=vec3(1.,.8,.58)*l*2.1+vec3(.16,.27,.5)*(.55+.45*N.y);
-        float d=length(p.xz); float fg=1.-exp(-d*.00012); fg=mix(fg,1.,smoothstep(130.,-95.,p.y)*.92);
-        gl_FragColor=vec4(mix(c,nebbia*1.02,fg),1.); }`,
-    })
-    this.monti = new THREE.Mesh(g, m); this.monti.frustumCulled = false; this.monti.renderOrder = -5
-    this.scena.add(this.monti)
-  }
-
-  nubi() {
-    const m = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, fog: false, uniforms: { uT: this.u.uTempo, c: { value: NUBI }, o: { value: ORIZZONTE }, uSole: { value: SOLE }, uP: { value: new THREE.Vector2() } },
-      vertexShader: 'varying vec2 p; void main(){ p=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: /* glsl */`
-      varying vec2 p; uniform vec3 c,o,uSole; uniform float uT; uniform vec2 uP;
-      float h(vec2 q){ return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453); }
-      float n(vec2 q){ vec2 i=floor(q),f=fract(q); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
-      float b(vec2 q){ float s=0.,k=.5; for(int i=0;i<5;i++){ s+=k*n(q); q=q*2.03+17.; k*=.5; } return s; }
-      void main(){ vec2 q=(p+uP)*.0034+vec2(uT*.004,0.); q+=.35*vec2(n(q*1.7),n(q*1.7+9.)); float a=b(q), l=b(q+normalize(uSole.xz)*.09);
-        float d=length(p); vec3 k=mix(vec3(.4,.54,.8),vec3(1.06,.97,.88),smoothstep(-.1,.13,a-l))*(.74+.45*a); k=mix(k,o*1.03,1.-exp(-d*.00042));
-        gl_FragColor=vec4(k,smoothstep(.12,.42,a)*smoothstep(150.,420.,d)); }`,
-    })
-    const g = new THREE.RingGeometry(120, 3000, 64, 12); g.rotateX(-Math.PI / 2)
-    this.mare = new THREE.Mesh(g, m); this.mare.renderOrder = 3; this.mare.frustumCulled = false
-    this.scena.add(this.mare)
+    const p = new THREE.PMREMGenerator(renderer); this.scena.environment?.dispose(); this.scena.environment = p.fromScene(s, 0.03).texture; this.scena.environmentIntensity = 0.42; p.dispose()
   }
 
   neve() {
@@ -158,13 +102,13 @@ export class Mondo {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(idx)
     const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.86, 0.9, 0.955), roughness: 0.82, metalness: 0, envMapIntensity: 0.55 })
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, this.u, { uNubi: { value: NUBI }, uCam: { value: 0 } }); this.uNeve = s.uniforms
+      Object.assign(s.uniforms, this.u, { uFoschia: { value: FOSCHIA } })
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vM;' + GLSL_ALTEZZA)
         .replace('#include <beginnormal_vertex>', `vec2 pm=position.xz+modelMatrix[3].xz; float ee=.35;
           vec3 objectNormal=normalize(vec3(altezza(pm-vec2(ee,0.))-altezza(pm+vec2(ee,0.)),2.*ee,altezza(pm-vec2(0.,ee))-altezza(pm+vec2(0.,ee))));`)
         .replace('#include <begin_vertex>', 'vec3 transformed=vec3(position.x,altezza(pm),position.z); vM=vec3(pm.x,transformed.y,pm.y);')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vM; uniform vec3 uSole,uNubi; uniform float uCam;
+        varying vec3 vM; uniform vec3 uSole,uFoschia;
         float centro(float s){ return 11.*sin(s*.0071)+5.*sin(s*.0163+1.3)-4.82; }
         float hh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
         float nn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
@@ -190,39 +134,42 @@ export class Mondo {
             outgoingLight+=vec3(.02,.045,.085)*(1.-smoothstep(.0,.45,dot(reflectedLight.directDiffuse,vec3(.33)))); }
           #include <opaque_fragment>`)
         .replace('#include <fog_fragment>', `#include <fog_fragment>
-          gl_FragColor.rgb=mix(gl_FragColor.rgb,uNubi*.97,smoothstep(-58.,-88.,vM.y-uCam));`)
+          gl_FragColor.rgb=mix(gl_FragColor.rgb,uFoschia,smoothstep(330.,640.,length(vViewPosition))*.85);`)
     }
     this.manto = new THREE.Mesh(g, m); this.manto.receiveShadow = true; this.manto.frustumCulled = false
     this.scena.add(this.manto)
   }
 
   bosco() {
-    const abete = (strati, lati, seme) => {
-      const pos = [], col = [], V = (x, y, z, c) => { pos.push(x, y, z); col.push(...c) }
-      const verde = [0.012, 0.045, 0.03], chiaro = [0.03, 0.085, 0.05], neve = [0.86, 0.91, 0.98]
-      const mix = (a, b, t) => a.map((q, i) => q + (b[i] - q) * t)
-      for (let s = 0; s < strati; s++) {
-        const t = s / (strati - 1), y = 0.1 + 0.86 * Math.pow(t, 0.92), R = 0.2 * Math.pow(1 - t, 0.8) + 0.012, cad = 0.085 * (1 - t * 0.6), giro = caso(seme + s) * 6.28
-        const rr = [], aa = []
-        for (let k = 0; k < lati * 2; k++) { rr.push(R * (k % 2 ? 0.5 + 0.12 * caso(seme + s * 31 + k) : 0.86 + 0.3 * caso(seme + s * 17 + k))); aa.push(giro + (k + 0.35 * caso(seme + k * 7 + s)) / (lati * 2) * 6.283) }
-        for (let k = 0; k < lati * 2; k++) {
-          const q = (k + 1) % (lati * 2), p = (i) => [Math.cos(aa[i]) * rr[i], y - cad * (rr[i] / R) ** 1.4, Math.sin(aa[i]) * rr[i]]
-          const m = (i, f) => { const e = p(i); return [e[0] * f, y + 0.035 * (1 - f) - cad * 0.45 * f * (rr[i] / R), e[2] * f] }
-          const A = [0, y + 0.05, 0], B = p(k), C = p(q), b = m(k, 0.55), c = m(q, 0.55), n = Math.pow(caso(seme + k * 3 + s * 11), 0.8) * 0.85
-          const cm = mix(chiaro, neve, n), cp = mix(verde, neve, n * 0.3)
-          V(...A, mix(chiaro, neve, 0.5)); V(...c, cm); V(...b, cm); V(...b, cm); V(...c, cm); V(...C, cp); V(...b, cm); V(...C, cp); V(...B, cp)
-          V(0, y - cad * 0.25, 0, [0.012, 0.03, 0.022]); V(...B, verde); V(...C, verde)
+    const ramo = () => { // un ramo visto dall'alto: aghi scuri e neve appoggiata
+      const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); let k = 1
+      const tratto = (ax, ay, bx, by, w, col) => { x.strokeStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke() }
+      const aghi = (ax, ay, bx, by, lun) => { for (let t = 0; t <= 1; t += 0.035) for (const l of [-1, 1]) { const px = ax + (bx - ax) * t, py = ay + (by - ay) * t, a = Math.atan2(by - ay, bx - ax) + l * (0.75 + 0.3 * caso(++k)), L = lun * (1 - t * 0.55) * (0.6 + 0.6 * caso(++k)); tratto(px, py, px + Math.cos(a) * L, py + Math.sin(a) * L, 3.2, `rgb(${18 + 22 * caso(++k)},${48 + 34 * caso(++k)},${34 + 20 * caso(++k)})`) } }
+      const rami = [[128, 250, 128, 12]]
+      for (let i = 0; i < 8; i++) { const y = 225 - i * 26, L = 100 * (1 - i / 10); for (const l of [-1, 1]) rami.push([128, y, 128 + l * L, y - 34 - 10 * caso(++k)]) }
+      for (const r of rami) { tratto(...r, 4, '#3a2a1c'); aghi(...r, 27) }
+      for (const [ax, ay, bx, by] of rami) for (let t = 0.05; t < 0.95; t += 0.07) { if (caso(++k) < 0.3) continue; const px = ax + (bx - ax) * t + (caso(++k) - 0.5) * 9, py = ay + (by - ay) * t + (caso(++k) - 0.5) * 9; x.fillStyle = `rgba(${228 + 24 * caso(++k)},${238 + 16 * caso(++k)},255,${0.75 + 0.25 * caso(++k)})`; x.beginPath(); x.ellipse(px, py, 5 + 8 * caso(++k) * (1 - t * 0.5), 3.5 + 4 * caso(++k), Math.atan2(by - ay, bx - ax), 0, 7); x.fill() }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t
+    }
+    const abete = (strati, perGiro, seme, spesso) => {
+      const pos = [], uv = [], nor = [], idx = []
+      const punto = (x, y, z, u, v) => { pos.push(x, y, z); uv.push(u, v); const n = new THREE.Vector3(x * 4, 0.45, z * 4).normalize(); nor.push(n.x, n.y, n.z) }
+      for (let i = 0; i < strati; i++) {
+        const t = i / (strati - 1), y = 0.1 + 0.86 * t, R = 0.24 * Math.pow(1 - t, 0.85) + 0.025
+        for (let k = 0; k < perGiro; k++) {
+          const a = (k + 0.6 * caso(seme + i * 13 + k)) / perGiro * 6.283 + i * 2.4, L = R * (0.8 + 0.4 * caso(seme + i * 7 + k * 3)), w = L * spesso, cad = L * (0.35 + 0.25 * caso(seme + k + i))
+          const c = Math.cos(a), s = Math.sin(a), b = pos.length / 3, dy = 0.02 * caso(seme + k * 5 + i)
+          for (const [d, alt, v] of [[0.006, 0.05, 0], [L * 0.6, -cad * 0.25, 0.6], [L, -cad, 1]]) for (const l of [-1, 1]) punto(c * d - s * l * w * 0.5, y + alt + dy - (l > 0 ? w * 0.12 : 0), s * d + c * l * w * 0.5, l > 0 ? 1 : 0, v)
+          idx.push(b, b + 1, b + 2, b + 2, b + 1, b + 3, b + 2, b + 3, b + 4, b + 4, b + 3, b + 5)
         }
       }
-      for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283, b = (k + 1) / 6 * 6.283, r = 0.016, c = [0.07, 0.045, 0.03]; V(Math.cos(a) * r, 0.2, Math.sin(a) * r, c); V(Math.cos(b) * r, 0.2, Math.sin(b) * r, c); V(Math.cos(a) * r, -0.08, Math.sin(a) * r, c); V(Math.cos(b) * r, 0.2, Math.sin(b) * r, c); V(Math.cos(b) * r, -0.08, Math.sin(b) * r, c); V(Math.cos(a) * r, -0.08, Math.sin(a) * r, c) }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals()
-      const n = g.attributes.normal, p = g.attributes.position // luce morbida: la chioma si comporta come un volume
-      for (let i = 0; i < n.count; i++) { const v = new THREE.Vector3(p.getX(i), 0.1, p.getZ(i)).normalize().multiplyScalar(0.85).add(new THREE.Vector3(n.getX(i), n.getY(i), n.getZ(i))).normalize(); n.setXYZ(i, v.x, v.y, v.z) }
-      return g
+      for (let k = 0; k < 3; k++) { const a = k / 3 * 3.1416, c = Math.cos(a) * 0.022, s = Math.sin(a) * 0.022, b = pos.length / 3; punto(-c, -0.06, -s, 0.49, 0.02); punto(c, -0.06, s, 0.51, 0.02); punto(-c * 0.2, 1.02, -s * 0.2, 0.49, 0.12); punto(c * 0.2, 1.02, s * 0.2, 0.51, 0.12); idx.push(b, b + 1, b + 2, b + 2, b + 1, b + 3) }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return g
     }
-    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide, envMapIntensity: 0.5 })
-    this.alberi = [[abete(27, 11, 1), 90], [abete(23, 12, 50), 90], [abete(9, 5, 9), 900]].map(([g, n], i) => {
-      const o = new THREE.InstancedMesh(g, m, n); o.castShadow = i < 2; o.receiveShadow = false; o.frustumCulled = false; o.count = 0; this.scena.add(o); return o
+    const map = ramo(), m = new THREE.MeshStandardMaterial({ map, roughness: 0.9, side: THREE.DoubleSide, alphaTest: 0.32, envMapIntensity: 0.7 })
+    m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);') } // luce morbida anche sul rovescio dei rami
+    this.alberi = [[abete(24, 7, 1, 0.85), 90], [abete(20, 6, 50, 0.95), 90], [abete(11, 5, 9, 1.25), 900]].map(([g, n], i) => {
+      const o = new THREE.InstancedMesh(g, m, n); o.castShadow = i < 2; o.frustumCulled = false; o.count = 0; this.scena.add(o); return o
     })
   }
 
@@ -254,6 +201,29 @@ export class Mondo {
     this.scena.add(R)
   }
 
+  gioco() {
+    const ist = (g, m, n) => { const o = new THREE.InstancedMesh(g, m, n); o.frustumCulled = false; o.count = 0; o.castShadow = true; this.scena.add(o); return o }
+    this.gettoni = ist(mergeGeometries([new THREE.TorusGeometry(0.42, 0.085, 12, 32), new THREE.OctahedronGeometry(0.17).toNonIndexed().scale(1, 1.5, 0.5)].map((g) => (g.index ? g.toNonIndexed() : g))), new THREE.MeshStandardMaterial({ color: 0xffc21a, metalness: 0.85, roughness: 0.22, emissive: 0x8a5200, emissiveIntensity: 0.9 }), 48)
+    const asta = (x) => new THREE.CylinderGeometry(0.035, 0.035, 2.2, 8).translate(x, 1.1, 0)
+    const bandiera = mergeGeometries([asta(-0.45), asta(0.45), new THREE.BoxGeometry(0.9, 0.55, 0.02).translate(0, 1.65, 0)])
+    this.bandiere = [0xd9201c, 0x1657b8].map((c) => ist(bandiera, new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, emissive: c, emissiveIntensity: 0.18 }), 24))
+    this.segnali = ist(mergeGeometries([asta(0), new THREE.ConeGeometry(0.22, 0.5, 4).translate(0, 2.4, 0)]), new THREE.MeshStandardMaterial({ color: 0xff6a12, roughness: 0.6, emissive: 0x7a2c00 }), 30)
+    const scritta = document.createElement('canvas'); scritta.width = 1024; scritta.height = 160; const x = scritta.getContext('2d'); x.fillStyle = '#c4161c'; x.fillRect(0, 0, 1024, 160); x.fillStyle = '#fff'; x.font = '700 120px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ARRIVO', 512, 86)
+    const t = new THREE.CanvasTexture(scritta); t.colorSpace = THREE.SRGBColorSpace
+    const rosso = new THREE.MeshStandardMaterial({ color: 0xc4161c, roughness: 0.5 })
+    this.arco = new THREE.Group(); for (const l of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 6, 16).translate(l * 9, 3, 0), rosso); p.castShadow = true; this.arco.add(p) }
+    const telo = new THREE.Mesh(new THREE.BoxGeometry(19.2, 1.6, 0.5).translate(0, 6, 0), [rosso, rosso, rosso, rosso, new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }), rosso]); telo.castShadow = true; this.arco.add(telo); this.arco.visible = false; this.scena.add(this.arco)
+  }
+
+  muoviGettoni(s, t) {
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0); let n = 0
+    this.oggetti.forEach((o, i) => {
+      if (o.tipo !== 'gettone' || this.presi.has(i) || o.s < s - 4 || o.s > s + 130 || n >= 48) return
+      const x = centro(o.s) + o.l; M.compose(V.set(x, this.altezza(x, -o.s) + o.alto, -o.s), Q.setFromAxisAngle(Y, t * 3 + i), S); this.gettoni.setMatrixAt(n++, M)
+    })
+    this.gettoni.count = n; this.gettoni.instanceMatrix.needsUpdate = true
+  }
+
   linea() {
     // La linea del maestro, come la tinta blu che si spruzza sulle piste da gara.
     const n = this.nLinea = 220, g = new THREE.BufferGeometry(), idx = [], uv = []
@@ -268,7 +238,7 @@ export class Mondo {
   riposiziona(s0) {
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0)
     const metti = (o, x, s, y = 0, sc = 1, ry = 0, sx = sc) => { if (o.count >= o.instanceMatrix.count) return; const z = -s; M.compose(V.set(x, this.altezza(x, z) + y, z), Q.setFromAxisAngle(Y, ry), S.set(sx, sc, sx)); o.setMatrixAt(o.count++, M) }
-    const tutti = [...this.alberi, this.pali, this.cime_pali, this.dischi, this.porteR, this.porteB, this.piloni]
+    const tutti = [...this.alberi, this.pali, this.cime_pali, this.dischi, this.porteR, this.porteB, this.piloni, ...this.bandiere, this.segnali]
     for (const o of tutti) o.count = 0
     const passo = 9, c0 = Math.floor((s0 - 20) / passo)
     for (let c = c0; c < c0 + 52; c++) {
@@ -289,6 +259,10 @@ export class Mondo {
       const L = this.passoPorte, k0 = Math.max(0, Math.floor((s0 - 40) / (L / 2)))
       for (let k = k0; k < k0 + 10; k++) { const s = 25 + L / 4 + k * L / 2, lx = this.funzioneLinea(s); if (s < 45) continue; const l = Math.sign(lx); metti(k % 2 ? this.porteR : this.porteB, centro(s) + lx - l * (l < 0 ? 0.65 : 1.4), s) }
     }
+    for (const o of this.oggetti) if (o.tipo === 'porta' && o.s > s0 - 20 && o.s < s0 + 200) for (const l of [-1, 1]) metti(this.bandiere[o.colore], centro(o.s) + o.l + l * 2.6, o.s)
+    for (const j of this.salti) if (j.s > s0 - 20 && j.s < s0 + 220) for (const l of [-1, 1]) metti(this.segnali, centro(j.s) + j.l + l * (RAMPA.mezza + 0.5), j.s - 0.4)
+    this.arco.visible = !!this.fine && this.fine < s0 + 500 && this.fine > s0 - 40
+    if (this.arco.visible) this.arco.position.set(centro(this.fine), this.altezza(centro(this.fine), -this.fine) - 0.3, -this.fine)
     const q0 = Math.floor((s0 - 40) / 62)
     for (let q = q0; q < q0 + 8; q++) metti(this.piloni, centro(q * 62) + 29, q * 62, -0.5)
     for (const o of tutti) o.instanceMatrix.needsUpdate = true
@@ -307,13 +281,12 @@ export class Mondo {
 
   aggiorna(camera, s, t) {
     this.u.uTempo.value = t
-    const x = centro(s), y = this.altezza(x, -s)
-    this.volta.position.copy(camera.position); this.monti.position.set(camera.position.x, y, camera.position.z)
-    this.mare.position.set(camera.position.x, y - 84, camera.position.z); this.mare.material.uniforms.uP.value.set(camera.position.x, camera.position.z)
-    this.manto.position.set(x, 0, -s); if (this.uNeve) this.uNeve.uCam.value = y
+    const x = centro(s), y = this.altezza(x, -s), tan = Math.tan(this.profilo.pendenza(s + 20) * Math.PI / 180)
+    this.volta.position.copy(camera.position)
+    this.manto.position.set(x, 0, -s); this.muoviGettoni(s, t)
     const cella = Math.floor(s / 9); if (cella !== this.cella) { this.cella = cella; this.riposiziona(s) }
     // Ombre: seguono lo sciatore a passi di un texel, così non tremano.
-    const k = 84 / 2048 * 4, cx = Math.round(x / k) * k, cz = Math.round((-s - 20) / k) * k, cy = Math.round((y - 20 * this.tan) / k) * k
+    const k = 84 / 2048 * 4, cx = Math.round(x / k) * k, cz = Math.round((-s - 20) / k) * k, cy = Math.round((y - 20 * tan) / k) * k
     this.sole.target.position.set(cx, cy, cz); this.sole.position.copy(this.sole.target.position).addScaledVector(SOLE, 110)
     const M = new THREE.Matrix4(); let n = 0
     for (let i = 0; i < 40; i++) { const su = i % 2, base = Math.floor((s - 40) / 18) * 18 + Math.floor(i / 2) * 18, S = base + (su ? -1 : 1) * ((t * 2.4) % 18); M.makeRotationY(su ? 0 : Math.PI); M.setPosition(this.xFune(S) + (su ? -2.5 : 2.5), this.yFune(S), -S); this.seggiole.setMatrixAt(n++, M) }

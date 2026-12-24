@@ -22,7 +22,7 @@ export class Posa {
     })
   }
 
-  prepara(modello = 'heavy') {
+  prepara(modello = 'full') {
     this.promessa ??= this.nuovo(modello, 'GPU').catch(() => this.nuovo('full', 'CPU')).catch((e) => { this.promessa = null; throw e })
     return this.promessa
   }
@@ -31,8 +31,6 @@ export class Posa {
     this.ms = this.ms ? this.ms * 0.9 + d.ms * 0.1 : d.ms
     if (this.ultimo) this.fps = this.fps * 0.9 + (1000 / Math.max(1, d.t - this.ultimo)) * 0.1
     this.ultimo = d.t
-    // Troppo lento per correggerti in tempo reale: passa al modello più leggero.
-    if (this.modello === 'heavy' && d.ms > 75) { if (++this.lenti > 45) { this.modello = 'full'; this.lenti = 0; this.nuovo('full', this.delegato).catch(() => {}) } } else this.lenti = Math.max(0, this.lenti - 1)
     if (this.attiva) this.suPosa(d)
   }
 
@@ -40,7 +38,7 @@ export class Posa {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('insicuro')
     this.spegni()
     this.flusso = await navigator.mediaDevices.getUserMedia({
-      audio: false, video: { facingMode: lato, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 60 } },
+      audio: false, video: { facingMode: lato, width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 60 } },
     })
     this.video.srcObject = this.flusso
     await this.video.play()

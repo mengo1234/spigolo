@@ -11,7 +11,12 @@ export function spigoloDa(m) {
 }
 
 export class Discesa {
-  constructor({ pendenza = 13, pista = null, corridoio = 15 }) { Object.assign(this, { pendenza, pista, corridoio }); this.x = 0; this.s = 0; this.v = 4; this.rotta = 0; this.spigolo = 0; this.sbando = 0; this.giro = 0; this.max = 0 }
+  constructor({ pendenza = 13, pista = null, corridoio = 15 }) { Object.assign(this, { pendenza, pista, corridoio }); this.x = 0; this.s = 0; this.v = 4; this.rotta = 0; this.spigolo = 0; this.sbando = 0; this.giro = 0; this.max = 0; this.y = null; this.vy = 0; this.aria = 0; this.alto = 0; this.eventi = [] }
+
+  get gradi() { return this.profilo?.pendenza(this.s) ?? this.pendenza }
+
+  /** Il tuo salto vero: ti stacca dalla neve (di più se sei sulla rampa). */
+  salta() { if (!this.aria) { this.spinta = 3.3; } }
 
   /** Dove passa la linea del maestro alla distanza s (x laterale, rispetto al centro pista). */
   linea(s) {
@@ -22,6 +27,8 @@ export class Discesa {
 
   passo(m, dt) {
     dt = Math.min(dt, 0.05)
+    const piega = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : m.piega ?? 45) : 45
+    this.pieg = piega
     const voluto = m ? spigoloDa(m) : 0
     this.spigolo += (voluto - this.spigolo) * (1 - Math.exp(-dt * 9))
     const lato = Math.sign(this.spigolo) || 1, e = Math.abs(this.spigolo) * RAD
@@ -32,7 +39,7 @@ export class Discesa {
     // Raggio: sciancratura che si accorcia con lo spigolo.
     const raggio = Math.max(7.5, 22 * Math.cos(Math.min(e, 1.2)))
     const presa = Math.min(1, e / 0.55)
-    this.giro = lato * presa * tiene * this.v / raggio
+    this.giro = lato * presa * tiene * this.v / raggio * (this.aria ? 0.15 : 1)
     // Sci piatti: tornano piano verso la massima pendenza.
     const ritorno = -Math.sin(this.rotta) * 0.5 * (1 - presa)
     this.rotta = limita(this.rotta + (this.giro + ritorno) * dt, -1.25, 1.25)
@@ -44,14 +51,44 @@ export class Discesa {
       this.rotta += errore * dt * (concorde ? (this.pista.a ? 1.3 : 2) : 0.25)
     }
     if (Math.abs(this.x) > this.corridoio - 4) this.rotta += -Math.sign(this.x) * dt * 1.6 * (Math.abs(this.x) - this.corridoio + 4)
-    const a = this.pendenza * RAD
+    const a = this.gradi * RAD
+    // Raccolto a uovo offri meno aria e vai più forte; in piedi freni.
+    this.raccolto = limita((piega - 55) / 25, 0, 1)
+    const forma = piega > 55 ? 1 - 0.45 * this.raccolto : 1 + 0.35 * limita((30 - piega) / 25, 0, 1)
     const spinta = g * Math.sin(a) * Math.cos(this.rotta)
-    const freno = g * Math.cos(a) * (0.045 + 0.32 * this.sbando) + 0.0068 * this.v * this.v + Math.abs(this.giro) * 0.55
-    this.v = limita(this.v + (spinta - freno) * dt, 3.2, 21)
+    const freno = this.aria ? 0.0045 * this.v * this.v * forma : g * Math.cos(a) * (0.045 + 0.32 * this.sbando) + 0.0068 * this.v * this.v * forma + Math.abs(this.giro) * 0.55
+    this.v = limita(this.v + ((this.aria ? 0 : spinta) - freno) * dt, 3.2, 27)
     this.x += Math.sin(this.rotta) * this.v * dt
     this.s += Math.cos(this.rotta) * this.v * dt
     this.max = Math.max(this.max, this.v)
+    if (this.terreno) this.verticale(dt, piega)
     // Inclinazione d'equilibrio in curva, per posare lo sciatore.
     this.piega = Math.atan(this.v * Math.abs(this.giro) / g) / RAD * lato
+  }
+
+  /** Su e giù: segui la neve finché la gravità basta, altrimenti voli. */
+  verticale(dt, piega) {
+    const suolo = this.terreno(this.x, this.s)
+    if (this.y === null) { this.y = suolo; this.vy = 0; return }
+    const libero = this.y + this.vy * dt - g * dt * dt / 2
+    if (this.spinta && !this.aria) { this.vy = Math.max(0, this.vy) + this.spinta; this.spinta = 0; this.y += this.vy * dt; this.aria = dt; this.alto = 0; this.eventi.push({ tipo: 'stacco' }); return }
+    this.spinta = 0
+    if (this.aria || libero > suolo + 0.09) {
+      if (!this.aria) this.eventi.push({ tipo: 'stacco' })
+      this.aria += dt; this.vy -= g * dt; if (this.aria > 0.25) this.ammortizzo = Math.max(this.ammortizzo ?? 0, piega); this.y = libero; this.alto = Math.max(this.alto, this.y - suolo)
+      if (this.y <= suolo) {
+        const durata = this.aria; this.aria = 0; this.y = suolo
+        this.eventi.push({ tipo: 'atterra', durata, alto: this.alto })
+        this.vy = 0; this.daAtterrare = durata > 0.35 ? 0.3 : 0; this.piegaVolo = piega; this.piegaMax = this.ammortizzo ?? piega; this.ammortizzo = 0
+      }
+    } else {
+      const v = (suolo - this.y) / dt
+      this.vy += (v - this.vy) * Math.min(1, dt * 25); this.y = suolo
+    }
+    // Atterraggio: entro un attimo le ginocchia devono cedere, come sulla neve vera.
+    if (this.daAtterrare > 0) {
+      if (piega > 32 || this.piegaMax > 32 || piega - this.piegaVolo > 14) { this.daAtterrare = 0; this.eventi.push({ tipo: 'morbido' }) }
+      else if ((this.daAtterrare -= dt) <= 0) { this.v *= 0.72; this.eventi.push({ tipo: 'duro' }) }
+    }
   }
 }

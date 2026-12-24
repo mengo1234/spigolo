@@ -6,11 +6,20 @@ import { LEZIONI } from '../src/lezioni.js'
 import { posaIdeale } from '../src/sciatore.js'
 const q = new URLSearchParams(location.search), S = window.S = new Scena(document.querySelector('canvas')); S.bloccaQualita = true; S.scala = +(q.get('scala') ?? 1); S.dimensiona()
 const modo = q.get('modo') ?? 'sci'
-if (modo === 'sci') {
+if (modo === 'gara') {
+  const { PISTE } = await import('../src/piste.js'), { profilo } = await import('../src/pista.js')
+  const P = PISTE.find((p) => p.id === (q.get('l') ?? 'bosco')), pr = profilo(P.tratti), D = window.D = new Discesa({ pendenza: 13 })
+  D.profilo = pr; D.terreno = (x, s) => S.mondo.altezza(S.centro(s) + x, -s); S.gara(P, D, pr)
+  const m = await import('../src/mondo.js'); S.centro = m.centro
+  const fino = +(q.get('s') ?? 120), disegna = S.disegna; S.disegna = () => {}
+  for (let i = 0; i < 9000 && D.s < fino; i++) { const g = Math.sin(D.s * .06) * 6; D.passo({ gambe: g, angolazione: g, caricoD: g > 0 ? .35 : .65, piega: 45 }, 1 / 60); S.passo(1 / 60, posaIdeale(D.spigolo)) }
+  if (q.get('salta')) { D.salta(); for (let i = 0; i < 20; i++) { D.passo({ gambe: 0, angolazione: 0, caricoD: .5, piega: 60 }, 1 / 60); S.passo(1 / 60, posaIdeale(0, 15)) } }
+  S.disegna = disegna
+} else if (modo === 'sci') {
   const L = LEZIONI.find((l) => l.id === (q.get('l') ?? 'spigolo')), D = window.D = new Discesa(L)
   S.pista(L, D)
   window.avanza = (sec) => { for (let i = 0; i < sec * 60; i++) { const a = 7 + D.v * .55, m = L.pista ? Math.atan2(D.linea(D.s + a) - D.x, a) - D.rotta : Math.sin(D.s * .08) * .4; const g = Math.max(-16, Math.min(16, m * 40)); D.passo({ gambe: g, angolazione: g * .8, caricoD: g > 0 ? .35 : .65, avanti: 0 }, 1 / 60); const r = S.disegna; if (i < sec * 60 - 1) S.disegna = () => {}; S.passo(1 / 60, posaIdeale(D.spigolo)); S.disegna = r } return [D.s, D.v * 3.6, D.spigolo].map(Math.round) }
   avanza(+(q.get('t') ?? 9))
 } else { if (modo === 'casa') S.vaiCasa(); if (modo === 'profilo') S.vaiProfilo(); if (modo === 'confronto') S.vaiConfronto({ ...posaIdeale(40), piega: 14, angolazione: -3 }, 40); for (let i = 0; i < 20; i++) S.passo(1 / 60, posaIdeale(0)) }
-window.pronto = true
+await S.mondo.pronto; await S.tu.pronto; await S.maestro.pronto; S.passo(1 / 60, S.tu.posa); window.pronto = true
 </script>
