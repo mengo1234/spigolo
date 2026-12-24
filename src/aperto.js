@@ -5,6 +5,7 @@ import { Impianti, stazione, seggiola, cupola, passeggeri, cabina, targaCabina, 
 import { folla, materialeGente } from './folla.js'
 import { inverno } from './ombre.js'
 import { creaRifugio } from './rifugio.js'
+import { INGOMBRO } from './rifugi-veri.js'
 
 const TASS = 160, ALTO = 12.6, DIST = 2.5, TRA = 19, SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
 export const TINTA = { blu: 0x1160c2, rossa: 0xd3231f, nera: 0x16191d }
@@ -405,7 +406,7 @@ export class Aperto {
     const i = Math.floor((x - this.min[0]) / TASS), j = Math.floor((z - this.min[1]) / TASS), f = this.foreste.get(j * 100 + i)
     if (f) for (let k = 0; k < f.length; k += 5) if (Math.abs(f[k] - x) < 1.2 && Math.abs(f[k + 2] - z) < 1.2) return [f[k], f[k + 2]]
     for (const imp of this.impianti) for (const p of imp.piloni) if (Math.abs(p.x - x) < 1.1 && Math.abs(p.z - z) < 1.1) return [p.x, p.z]
-    for (const r of this.M.rifugi) if (Math.hypot(r.p[0] - x, r.p[1] - z) < 7.5) return r.p
+    for (const r of this.M.rifugi) if (Math.hypot(r.p[0] - x, r.p[1] - z) < (INGOMBRO[r.n] ?? 7.5)) return r.p
     for (const i of this.impianti) for (const a of i.annessi) if (Math.hypot(a.x - x, a.z - z) < Math.min(a.D.w, a.D.d) / 2 + 1) return [a.x, a.z]
     return null
   }

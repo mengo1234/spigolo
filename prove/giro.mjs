@@ -40,6 +40,10 @@ for (const v of process.argv.slice(2)) {
       const [cx, cz] = M.accanto(imp, capo, D[0], D[1]), [x, z] = M.accanto(imp, capo, D[0] + (D[0] ? Math.sign(D[0]) * D[2] * 0.7 : D[2] * 0.4), D[1] + D[2] * 0.75)
       punta([x, Math.max(M.altezza(x, z) + 3, M.altezza(cx, cz) + 11), z], [cx, M.altezza(cx, cz) + 3, cz]); return 'ok'
     }
+    if (tipo === 'l') { // punto di vista scelto nelle coordinate del rifugio: dx,dz,alto,tx,tz
+      const c = M.case.find((c) => c.n === nome), [dx, dz, h, tx, tz] = capo.split(',').map(Number), s = Math.sin(c.rot), k = Math.cos(c.rot), P = (a, b) => [c.p[0] + a * k + b * s, c.p[1] - a * s + b * k], [x, z] = P(dx, dz), [u, v] = P(tx, tz)
+      punta([x, M.altezza(...c.p) + h, z], [u, M.altezza(...c.p) + 3, v]); return 'ok'
+    }
     const c = M.case.find((c) => c.n === nome); if (!c) return 'manca'
     const L = capo === 'da vicino' ? 14 : 30, x = c.p[0] + Math.sin(c.rot + 0.35) * L, z = c.p[1] + Math.cos(c.rot + 0.35) * L
     punta([x, Math.max(M.altezza(x, z) + 2, M.altezza(...c.p) + (L < 20 ? 3.4 : 7)), z], [c.p[0] + Math.sin(c.rot) * (L < 20 ? 6 : 0), M.altezza(...c.p) + (L < 20 ? 1.4 : 3), c.p[1] + Math.cos(c.rot) * (L < 20 ? 6 : 0)]); return 'ok'
