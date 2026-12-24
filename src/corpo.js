@@ -63,7 +63,7 @@ export class Corpo {
     if (this.t !== null && t - this.t > 700) this.filtri = null
     const dt = limita(this.t === null ? 1 / 30 : (t - this.t) / 1000, 1 / 120, 0.2)
     this.t = t
-    this.filtri ??= punti.map(() => [new OneEuro(3, 14), new OneEuro(3, 14), new OneEuro(3, 5), new OneEuro(3, 5), new OneEuro(1.6, 3)])
+    this.filtri ??= punti.map(() => [new OneEuro(4, 14, 5), new OneEuro(4, 14, 5), new OneEuro(4, 7, 5), new OneEuro(4, 7, 5), new OneEuro(2, 4, 3)])
     const img = [], w = []
     for (let i = 0; i < punti.length; i++) {
       const F = this.filtri[i], a = punti[i], b = mondo[i]

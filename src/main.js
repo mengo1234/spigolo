@@ -99,7 +99,7 @@ function intoppo(e, lezione) {
 let blocco = null
 async function veglia() { try { blocco = await navigator.wakeLock?.request('screen') } catch { /* lo schermo si spegnerà da solo */ } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S?.fase === 'scia') pausa('Hai lasciato l’app.') } else if (S) veglia() })
-function chiudi() { document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
+function chiudi() { conti?.remove(); conti = null; document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
 
 // ───────── Preparazione: inquadratura e calibrazione, senza toccare lo schermo
 function guida(t, p, perc, n = '') { $('gTitolo').textContent = t; $('gTesto').textContent = p; $('anello').style.setProperty('--p', perc); $('anelloN').textContent = n }
@@ -173,8 +173,23 @@ let spegni = 0
 function avviso(testo, tipo = '', ms = 2600) { const a = $('avviso'); a.textContent = testo; a.className = `su ${tipo}`; clearTimeout(spegni); spegni = setTimeout(() => a.classList.remove('su'), ms) }
 function corregge({ testo, parte, bene }) { S.parte = parte ?? S.parte; S.bene = !!bene; S.parteFino = performance.now() + 2600; avviso(testo, bene ? 'bene' : ''); scena.evidenzia(bene ? (S.parte ?? 'tutto') : parte, bene); if (bene) suono.bene(); else suono.correggi() }
 
+// Toccando lo specchio compaiono i numeri veri del telefono, per capire da dove viene un eventuale ritardo.
+let conti = null, etaMedia = 0
+$('specchio').onclick = () => {
+  if (conti) { conti.remove(); conti = null; return }
+  const r = $('specchio').getBoundingClientRect()
+  conti = Object.assign(document.createElement('p'), { id: 'conti', textContent: 'Misuro…' }); conti.style.cssText = `left:${r.left}px;top:${r.bottom + 6}px`
+  document.body.append(conti)
+}
+function mostraConti(t) {
+  etaMedia = etaMedia ? etaMedia * 0.9 + (performance.now() - t) * 0.1 : performance.now() - t
+  const video = Math.round(posa.flusso?.getVideoTracks()[0]?.getSettings().frameRate ?? 0)
+  conti.textContent = `fotocamera ${video}/s · letture ${Math.round(posa.fps)}/s · corpo in ${Math.round(etaMedia)} ms`
+}
+
 function vista(d) {
   if (!S) return
+  if (conti) mostraConti(d.t)
   const c = S.corpo.leggi(d.punti, d.mondo, d.aspetto, d.t), ora = performance.now(), dt = limita((d.t - (S.tPosa ?? d.t)) / 1000, 0, 0.25); S.tPosa = d.t; S.c = c
   if (S.fase === 'prepara') return prepara(c, dt)
   if (S.fase !== 'scia' && S.fase !== 'pausa') return
@@ -213,12 +228,18 @@ function morbida(a, b, k) { // le misure arrivano a ~30 al secondo, lo schermo v
 }
 
 const PREVEDI = ['piegaS', 'piegaD', 'gambe', 'angolazione', 'busto', 'bustoAvanti', 'giroSpalle', 'caricoD', 'base']
-/** Dove sei in questo istante, dalle ultime due misure. */
+/** Dove sei in questo istante, dalle ultime due misure: recupera il tempo di fotocamera e riconoscimento. */
 function adesso(ora) {
   const a = S.prec, b = S.m
   if (!a || !b || !(b.t > a.t) || b.t - a.t > 150) return b
-  const k = limita((ora - b.t) / (b.t - a.t), 0, 2.2), r = { ...b }
-  for (const q of PREVEDI) if (typeof b[q] === 'number') r[q] = b[q] + limita((b[q] - a[q]) * k, -14, 14)
+  const k = limita(Math.min(ora - b.t, 110) / (b.t - a.t), 0, 3), r = { ...b }
+  // Le differenze minime sono tremolio della lettura: non si amplificano.
+  const oltre = (d, minimo, tetto) => limita(d * Math.min(1, Math.abs(d) / minimo) * k, -tetto, tetto)
+  for (const q of PREVEDI) if (typeof b[q] === 'number') { const piccolo = q === 'caricoD' || q === 'base'; r[q] = b[q] + oltre(b[q] - a[q], piccolo ? 0.04 : 2, piccolo ? 0.2 : 16) }
+  if (a.braccia && b.braccia) {
+    r.braccia = {}
+    for (const z in b.braccia) { const v = b.braccia[z].map((q, i) => q + oltre(q - a.braccia[z][i], 0.06, 0.35)), n = Math.hypot(...v) || 1; r.braccia[z] = v.map((q) => q / n) }
+  }
   r.caricoD = limita(r.caricoD, 0, 1); r.piegaS = Math.max(0, r.piegaS); r.piegaD = Math.max(0, r.piegaD)
   return r
 }
@@ -250,6 +271,8 @@ function eventi() {
 let prima = 0
 function ciclo(t) {
   requestAnimationFrame(ciclo)
+  // Sugli schermi a 120 Hz si disegna a 60: la scheda grafica resta libera per leggere il corpo.
+  if (t - prima < 10) return
   const dt = limita((t - prima) / 1000, 0.001, 0.1); prima = t
   if (!scena) return
   const s = document.body.dataset.schermo
@@ -257,7 +280,7 @@ function ciclo(t) {
   if (S?.fase === 'scia') {
     S.tempo += dt
     if (S.demo) { S.m = S.pilota(S.d, S.tempo, dt); S.m.t = performance.now(); S.maestro.passo(S.m, S.d.spigolo, dt) } else if (performance.now() - S.ultimaPosa > 1800) pausa('Non ti vedo. Torna davanti alla fotocamera e riparto da solo.', true)
-    if (S.m) S.fluida = morbida(S.fluida, adesso(performance.now()), 1 - Math.exp(-dt * 55))
+    if (S.m) S.fluida = morbida(S.fluida, adesso(performance.now()), 1 - Math.exp(-dt * 90))
     if (S.d) {
       if (S.giro) { const cambio = S.giro.passo(S.fluida, dt); if (cambio) risalita(cambio); if (!S.giro.salita) S.km += S.d.v * dt / 1000; racconta(dt) } else S.d.passo(S.fluida, dt)
       const fermo = !!S.giro?.salita; suono.scia(fermo ? 0 : S.d.v, S.d.aria || fermo ? 0 : S.d.spigolo, S.d.aria || fermo ? 0 : S.d.sbando); eventi(); if (S.lezione.tipo !== 'gara' && !S.giro) chiama()
@@ -268,7 +291,7 @@ function ciclo(t) {
       const c = S.fluida?.caricoD ?? 0.5, f = Math.abs(S.d.spigolo); $('pesoI').style.left = `${8 + c * 84}%`; $('pesoE').style.left = S.d.spigolo > 0 ? '6%' : '60%'; $('pesoE').style.opacity = limita((f - 12) / 12, 0, 1)
     }
     // Il corpo viene prima della grafica: se il riconoscimento rallenta, si disegna un po' meno fitto.
-    if (!S.demo && posa.ms > 30 && scena.scala > 1 && S.tempo > (S.alleggerito ?? 3)) { S.alleggerito = S.tempo + 4; scena.scala = Math.max(1, scena.scala * 0.82); scena.dimensiona(); scena.salta = false }
+    if (!S.demo && posa.ms > 28 && scena.scala > 0.8 && S.tempo > (S.alleggerito ?? 3)) { S.alleggerito = S.tempo + 4; scena.scala = Math.max(0.8, scena.scala * 0.82); scena.dimensiona(); scena.salta = false }
     $('tempo').textContent = orologio(S.lezione.tipo === 'gara' || S.giro ? S.tempo : Math.max(0, S.durata - S.tempo))
     if (S.tempo >= S.durata) { termina(); return }
   }

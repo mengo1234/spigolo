@@ -40,6 +40,8 @@ button:focus-visible { outline: 3px solid var(--blu); outline-offset: 2px }
 /* In discesa */
 .alto { position: absolute; left: calc(14px + env(safe-area-inset-left)); top: calc(14px + env(safe-area-inset-top)); display: flex; gap: 14px }
 #specchio { width: clamp(104px, 19vmin, 190px); aspect-ratio: .72; border-radius: 16px; background: var(--notte); box-shadow: 0 6px 26px rgba(8, 30, 66, .35) }
+#specchio { cursor: pointer; pointer-events: auto }
+#conti { position: fixed; z-index: 30; margin: 0; max-width: 190px; padding: 6px 10px; border-radius: 10px; background: rgba(8, 30, 66, .82); color: #fff; font-size: 13px; pointer-events: none }
 .dati { color: #fff; text-shadow: 0 1px 14px rgba(8, 34, 74, .75); display: grid; align-content: start; font-size: 17px } .dati b { font-size: clamp(42px, 7.4vmin, 74px); font-weight: 700; line-height: .95; font-variant-numeric: tabular-nums } .dati span { margin-bottom: 8px }
 #avviso { position: absolute; left: 50%; top: 27%; translate: -50% 0; width: max-content; max-width: 92vw; text-align: center; font: 700 clamp(42px, 9.4vmin, 104px)/.98 var(--t); color: #fff; background: var(--rossa); padding: .2em .42em .25em; border-radius: .2em; opacity: 0; transform: translateY(14px); transition: opacity .25s, transform .25s; text-wrap: balance }
 #avviso.su { opacity: 1; transform: none } #avviso.bene { background: var(--bene) } #avviso.info { background: var(--notte) }

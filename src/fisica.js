@@ -30,7 +30,7 @@ export class Discesa {
     const piega = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : m.piega ?? 45) : 45
     this.pieg = piega
     const voluto = m ? spigoloDa(m) : 0
-    this.spigolo += (voluto - this.spigolo) * (1 - Math.exp(-dt * 9))
+    this.spigolo += (voluto - this.spigolo) * (1 - Math.exp(-dt * 20))
     const lato = Math.sign(this.spigolo) || 1, e = Math.abs(this.spigolo) * RAD
     // Tenuta: dipende dal peso sullo sci esterno. Se manca, gli sci sbandano davvero.
     const esterno = m ? (lato > 0 ? 1 - m.caricoD : m.caricoD) : 0.6

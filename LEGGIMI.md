@@ -25,6 +25,9 @@ npm run dev      # http://127.0.0.1:5410
 npm run build    # dist/, funziona anche senza rete dopo la prima apertura (serve https)
 ```
 
+## Ritardo
+Toccando il riquadro con la tua immagine, durante la discesa, compaiono i numeri veri del telefono: fotogrammi della fotocamera, letture del corpo al secondo e millisecondi fra lo scatto e la lettura. `node prove/ritardo.mjs` misura il ritardo con l'attore 3D.
+
 ## Com'è fatto
 
 - `src/posa.js`, `src/posa.worker.js`: fotocamera e MediaPipe Pose (Heavy, con ripiego su Full). Gira in un worker; le statistiche d'uso verso Google sono bloccate.
