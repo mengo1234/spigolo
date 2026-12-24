@@ -17,7 +17,7 @@ const cil = (r1, r2, h, k = 10) => new THREE.CylinderGeometry(r1, r2, h, k)
 
 const ALTO = 12.6, PASSO = 62, DIST = 2.5, TRA = 19 // altezza della fune, campata, semi-interasse, distanza fra veicoli
 
-function geometrie() {
+export function geometrie() {
   const PI = Math.PI, R = 0.175, yR = ALTO + 0.15 - 0.034 - R // le ruote stanno sotto la fune, che ci corre sopra
   const acciaio = [], nero = [], passerella = [], ruote = []
   // fusto rastremato con le flange imbullonate, plinto e testa
@@ -61,7 +61,7 @@ function geometrie() {
 }
 
 /** La fune d'acciaio a trefoli. */
-function trefoli() {
+export function trefoli() {
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d')
   x.fillStyle = '#8b949d'; x.fillRect(0, 0, 64, 64); x.strokeStyle = '#3d444c'; x.lineWidth = 5
   for (let i = -64; i < 128; i += 16) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 40, 64); x.stroke() }
@@ -69,7 +69,7 @@ function trefoli() {
 }
 
 /** Una seggiola a N posti: morsetto, stanga, sedili singoli, barra con poggiapiedi. L'origine è sulla fune. */
-function seggiola(posti) {
+export function seggiola(posti) {
   const L = posti * 0.56, ferro = [], sedili = [], PI = Math.PI
   ferro.push(...sospensione([[0, 0, 0], [0, -0.24, 0.2], [0, -0.8, 0.33], [0, -1.55, 0.31], [0, -2.08, 0.28]]), [cil(0.05, 0.05, L + 0.16, 12), 0, -2.08, 0.28, 0, 0, PI / 2])
   for (const x of [-L / 2 - 0.04, L / 2 + 0.04]) ferro.push([cil(0.04, 0.04, 0.95, 6), x, -2.52, 0.3], [cil(0.03, 0.03, 0.72, 6), x, -2.62, -0.02, PI / 2], [cil(0.028, 0.028, 0.55, 6), x, -2.83, -0.36])
@@ -81,7 +81,7 @@ function seggiola(posti) {
   }
   return { ferro: unisci(ferro), sedili: unisci(sedili) }
 }
-function cupola(posti) {
+export function cupola(posti) {
   const L = posti * 0.56 + 0.2
   const vetro = new THREE.CylinderGeometry(0.93, 0.93, L, 24, 1, true, 1.12, 2.3).rotateZ(Math.PI / 2).translate(0, -2.45, 0.14)
   const bordo = [[scatola(L + 0.04, 0.16, 0.06), 0, -2.9, -0.71], [scatola(L + 0.04, 0.34, 0.08), 0, -2.78, 0.38]]
@@ -89,7 +89,7 @@ function cupola(posti) {
   return { vetro, bordo: unisci(bordo) }
 }
 /** Sciatori seduti: busto, braccia appoggiate alla barra, cosce, stinchi, scarponi, sci, viso, casco e mascherina. */
-function passeggeri(posti) {
+export function passeggeri(posti) {
   const L = posti * 0.56, giacche = [[], [], []], scuro = [], sci = [], casco = [], viso = [], PI = Math.PI
   const arto = (da, a, r) => { // una capsula da un punto all'altro
     const A = new THREE.Vector3(...da), B = new THREE.Vector3(...a), d = B.clone().sub(A), g = new THREE.CapsuleGeometry(r, d.length(), 3, 8)
@@ -136,7 +136,7 @@ function lembo(y0, y1, a0, a1, f = 1, ny = 8, na = 48) {
   for (let i = 0; i < ny; i++) for (let j = 0; j < na; j++) { const q = i * (na + 1) + j, w = q + na + 1; idx.push(q, w, q + 1, w, w + 1, q + 1) }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g
 }
-function cabina() {
+export function cabina() {
   const PI = Math.PI, G = 2 * PI
   const ferro = sospensione([[0, 0, 0], [0, -0.22, 0.2], [0, -0.7, 0.34], [0, -1.16, 0.26], [0, -1.38, 0.05], [0, -1.48, 0]])
   ferro.push([scatola(0.62, 0.09, 0.34, 0.04), 0, -1.46], [cil(0.03, 0.03, 1.1, 8), 0, -3.84, 0, 0, 0, PI / 2])
@@ -157,7 +157,7 @@ function cabina() {
   }
   return { ferro: unisci(ferro), guscio: unisci(guscio), vetro: unisci(vetro), nero: unisci(nero) }
 }
-function targaCabina() {
+export function targaCabina() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 200; const x = c.getContext('2d')
   x.fillStyle = '#10233f'; x.fillRect(0, 0, 512, 200); x.textBaseline = 'middle'; x.fillStyle = '#d3222a'; x.font = 'italic 800 150px "Barlow Condensed", sans-serif'; x.fillText('R', 30, 104)
   x.fillStyle = '#fff'; x.font = '700 62px "Barlow Condensed", sans-serif'; x.fillText('RATSCHINGS', 140, 70, 350); x.fillText('RACINES', 140, 138, 350)
@@ -340,7 +340,7 @@ export function scarpata(quota, oggetto, w, z0, z1, neve) {
 const PIAZZALI = { 'Racines-Giovo': [7, -13, 17], Wasserfalleralm: [6.6, -11, 14] }
 const NEVE = std(0xeef3fa, { roughness: 0.93 })
 
-function stazione(imp) {
+export function stazione(imp) {
   const C = cantiere(); (STAZIONI[imp.nome] ?? STAZIONI.Enzian)(C)
   return C.G
 }

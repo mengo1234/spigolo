@@ -251,10 +251,19 @@ def p_giac(p):
 pieghe(go_,p_giac); alta(go_,fine_giac); decima(go_,18000)
 
 # ── colletto e manichette dei guanti
-an=[]
-for k,(z,r) in enumerate(((nz-0.045,0.092),(nz-0.01,0.077),(nz+0.03,0.072),(nz+0.062,0.074),(nz+0.078,0.072),(nz+0.082,0.064),(nz+0.068,0.06))):
-    an.append((mondo(0,J['Neck'][1]+0.008+min(k,5)*0.004,z),L,F,r*1.03,r*1.1,r*1.14,1.0))
-V,Fc=loft(an,40); col=maglia('colletto',V,Fc[:-2])
+# il colletto del piumino: aderente al collo, imbottito, col bordo tondo; davanti scende sotto il mento, dietro sale
+NC=48; ANELLI=((-0.058,0.058,0),(-0.022,0.0735,0),(0.012,0.0705,0.35),(0.040,0.0685,0.8),(0.056,0.0690,1),(0.066,0.0670,1),(0.068,0.0635,1),(0.061,0.0610,1),(0.036,0.0595,0.7),(0.006,0.0580,0.2))
+V=[];Fc=[]
+for dz,r,alza in ANELLI:
+    for k in range(NC):
+        a=k/NC*math.tau; co,se=math.cos(a),math.sin(a)
+        z=nz+dz+alza*(0.014*max(0,-se)-0.009*max(0,se)**2-(0.011*math.exp(-(co/0.17)**2) if se>0 else 0))
+        V.append(mondo(0,J['Neck'][1]+0.014+0.012*alza,z)+L*(co*r*1.03)+F*(se*r*(1.12 if se>0 else 1.1)))
+for i in range(len(ANELLI)-1):
+    for k in range(NC):
+        a=i*NC+k; b=i*NC+(k+1)%NC; Fc.append((a,b,b+NC,a+NC))
+col=maglia('colletto',V,Fc)
+DENTRO=ANELLI[6][0]
 gua=[]
 for s in 'LR':
     go,po_=mondo(*J[s+'_Forearm']),mondo(*J[s+'_Hand'])
@@ -294,7 +303,7 @@ def w_giac(p):
     w[s+'_Clavicle']=spalla
     w[s+'_UpperArm']=braccio*(1-av); w[s+'_Forearm']=braccio*av
     return w
-PEZZI=[(po,0,w_pant),(go_,1,w_giac),(col,2,lambda p:{'Neck':0.45,'Spine2':0.55})]
+PEZZI=[(po,0,w_pant),(go_,1,w_giac),(col,2,lambda p:{'Neck':0.8*liscia(nz-0.03,nz+0.06,p[2]),'Spine2':1-0.8*liscia(nz-0.03,nz+0.06,p[2])})]
 for g in gua:
     s=g.name[-1] if g.name[-1] in 'LR' else g.name.split('.')[0][-1]
     PEZZI.append((g,3,(lambda s:(lambda p:{s+'_Forearm':1}))(s)))
@@ -357,7 +366,7 @@ for o,tipo,wf in PEZZI:
             vi=me.loops[li].vertex_index; uv=uvs[li].uv; chiave=(vi,round(uv.x,5),round(uv.y,5))
             if chiave not in visti:
                 v=me.vertices[vi]; p=loc(v.co); c=v.co; n=norm[vi]
-                visti[chiave]=len(P); P.append((c.x,c.z,-c.y)); N.append((n.x,n.z,-n.y)); C.append((float(p[0]),float(p[2]),float(p[1]),float(tipo))); UV.append((uv.x,uv.y))
+                visti[chiave]=len(P); P.append((c.x,c.z,-c.y)); N.append((n.x,n.z,-n.y)); C.append((float(p[0]),float(p[2]),float(p[1]),float(tipo)+(0.4 if tipo==2 and vi>=7*NC else 0))); UV.append((uv.x,uv.y))
                 w=sorted(((I[k],q) for k,q in wf(p).items() if q>0.004),key=lambda q:-q[1])[:4]
                 t=sum(q for _,q in w) or 1
                 w=[(i,q/t) for i,q in w]+[(0,0)]*(4-len(w)); SI.append([i for i,_ in w]); SW.append([q for _,q in w])

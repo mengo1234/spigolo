@@ -11,11 +11,16 @@ import { Anima } from './anima.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 
+// Un filo di contrasto in più, ombre fredde e luci calde: meno "plastica".
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `vec3 CustomToneMapping( vec3 color ) {
+  vec3 c=NeutralToneMapping(color); float l=dot(c,vec3(.2126,.7152,.0722)); c=max(vec3(0.),mix(vec3(l),c,1.07)); c=mix(c,c*c*(3.-2.*c),.24);
+  return c*mix(vec3(.965,.99,1.045),vec3(1.045,1.,.945),smoothstep(.12,.75,l)); }`)
+
 export class Scena {
   constructor(tela) {
     this.r = new THREE.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance' })
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap
-    this.r.toneMapping = THREE.NeutralToneMapping; this.r.toneMappingExposure = 0.72
+    this.r.toneMapping = THREE.CustomToneMapping; this.r.toneMappingExposure = 0.72
     this.s = new THREE.Scene(); this.c = new THREE.PerspectiveCamera(52, 1, 0.2, 6000)
     this.mondo = new Mondo(this.s, this.r)
     this.tu = new Sciatore('tu'); this.maestro = new Sciatore('maestro'); this.s.add(this.tu.gruppo, this.maestro.gruppo)
@@ -34,9 +39,21 @@ export class Scena {
     this.c.aspect = w / h; this.verticale = h > w; this.c.fov = this.verticale ? 62 : 48; this.c.updateProjectionMatrix(); this.salta = true
   }
 
+  /** Racines aperta: un'altra scena, con il suo cielo; lo sciatore ci si trasferisce. */
+  libero(mondo, giro) {
+    this.modo = 'libero'; this.salta = true; this.ap = mondo; this.giro = giro; this.d = giro.d; this.anima.gioco = true; this.maestro.gruppo.visible = false
+    if (this.polvereAp?.scena !== mondo.scena) { this.polvereAp = new Polvere(mondo.scena); this.polvereAp.scena = mondo.scena; this.trAp = new Tracce(mondo.scena, mondo) }
+    mondo.scena.add(this.tu.gruppo); this.trAp.azzera(); this.c.near = 0.4; this.c.far = 32000; this.c.updateProjectionMatrix()
+    mondo.prepara(giro.d.x, giro.d.z); this.r.compile(mondo.scena, this.c) // shader pronti prima di partire: niente scatti al primo rifugio
+  }
+  lascia() {
+    if (this.tu.gruppo.parent === this.s) return
+    this.s.add(this.tu.gruppo); this.c.near = 0.2; this.c.far = 6000; this.c.updateProjectionMatrix()
+  }
+
   /** Prepara una pista. */
   pista(lezione, discesa) {
-    this.d = discesa; this.modo = 'sci'; this.salta = true; this.lez = lezione
+    this.lascia(); this.d = discesa; this.modo = 'sci'; this.salta = true; this.lez = lezione
     this.mondo.passoPorte = lezione.pista?.l
     this.anima.gioco = false; this.mondo.rifugiVeri = null; this.mondo.zona('alpi')
     this.mondo.prepara({ pendenza: lezione.pendenza, gobbe: lezione.molla ? 0.55 : 0, linea: lezione.pista?.a ? (s) => discesa.linea(s) : null, porte: lezione.porte })
@@ -45,14 +62,14 @@ export class Scena {
   }
   /** Una pista del gioco: pendenze vere, rampe, porte, gettoni, arrivo. */
   gara(pista, discesa, profilo) {
-    this.d = discesa; this.modo = 'sci'; this.salta = true; this.lez = { pista: null }
+    this.lascia(); this.d = discesa; this.modo = 'sci'; this.salta = true; this.lez = { pista: null }
     this.mondo.prepara({ profilo, salti: pista.salti, oggetti: pista.oggetti, fine: pista.lunga, impianti: pista.impianti })
     this.mondo.rifugiVeri = pista.zona ? pista.rifugi : null; this.mondo.zona(pista.zona ?? 'alpi'); this.anima.gioco = true; this.mondo.rotta = pista.rotta ?? null
     this.trTu.azzera(); this.trMa.azzera(); this.maestro.gruppo.visible = false
   }
-  vaiCasa() { this.modo = 'casa'; this.salta = true; this.mondo.rifugiVeri = null; this.mondo.zona('racines'); this.mondo.prepara({ pendenza: 13 }); this.trTu.azzera(); this.trMa.azzera(); this.maestro.gruppo.visible = false }
-  vaiProfilo() { this.modo = 'profilo'; this.salta = true; this.mondo.prepara({ pendenza: 13 }); this.trTu.azzera(); this.trMa.azzera(); this.maestro.gruppo.visible = true }
-  vaiConfronto(tua, spigolo) { this.modo = 'confronto'; this.salta = true; this.mondo.prepara({ pendenza: 13 }); this.trTu.azzera(); this.trMa.azzera(); this.tua = tua; this.spC = spigolo; this.maestro.gruppo.visible = true }
+  vaiCasa() { this.lascia(); this.modo = 'casa'; this.salta = true; this.mondo.rifugiVeri = null; this.mondo.zona('racines'); this.mondo.prepara({ pendenza: 13 }); this.trTu.azzera(); this.trMa.azzera(); this.maestro.gruppo.visible = false }
+  vaiProfilo() { this.lascia(); this.modo = 'profilo'; this.salta = true; this.mondo.prepara({ pendenza: 13 }); this.trTu.azzera(); this.trMa.azzera(); this.maestro.gruppo.visible = true }
+  vaiConfronto(tua, spigolo) { this.lascia(); this.modo = 'confronto'; this.salta = true; this.mondo.prepara({ pendenza: 13 }); this.trTu.azzera(); this.trMa.azzera(); this.tua = tua; this.spC = spigolo; this.maestro.gruppo.visible = true }
 
   evidenzia(parte, bene) { this.evid = { parte, bene, f: 1 } }
 
@@ -61,10 +78,45 @@ export class Scena {
     this.t += dt; dt = Math.min(dt, 0.05)
     this.evid.f = Math.max(0, this.evid.f - dt / 2.6)
     this.tu.evidenzia(this.evid.parte, this.evid.f > 0 ? this.evid.f * (0.55 + 0.35 * Math.sin(this.t * 9)) : 0, this.evid.bene)
+    if (this.modo === 'libero') {
+      this.scorri(dt, posa); this.polvereAp.aggiorna(dt, innerHeight * this.scala, this.c.fov); this.ap.aggiorna(this.c, this.tu.gruppo.position, this.t)
+      return this.disegna(dt)
+    }
     if (this.modo === 'sci') this.scia(dt, posa); else this.fermo(dt, posa)
     this.polvere.aggiorna(dt, innerHeight * this.scala, this.c.fov)
     this.mondo.aggiorna(this.c, this.sVista, this.t)
     this.disegna(dt)
+  }
+
+  /** Sci libero: camera dietro le spalle che segue la rotta; in seggiovia guarda la salita. */
+  scorri(dt, posa) {
+    const d = this.d, M = this.ap, S = this.giro.salita
+    if (S) {
+      const i = S.imp, lx = i.uz, lz = -i.ux, [px, pz] = M.puntoFune(i, S.s), y = M.quotaFune(i, S.s), x = px + lx * 2.5 + lx * 0.28, z = pz + lz * 2.5 + lz * 0.28
+      const seduto = { ...posaIdeale(0), piega: 98, bustoAvanti: 8, rotta: 0, spigolo: 0 }
+      this.tu.applica(seduto); this.tu.gruppo.position.set(x, y - 3.42, z); this.tu.gruppo.rotation.set(0, Math.atan2(-i.ux, -i.uz), 0); this.tu.gruppo.updateMatrixWorld()
+      // da davanti e di lato: ti vedi seduto, con la valle che si apre dietro
+      this.inquadra(V(x + i.ux * 6.2 + lx * 4.6, y - 1.1, z + i.uz * 6.2 + lz * 4.6), V(x - i.ux * 1.5, y - 2.6, z - i.uz * 1.5), dt, 60, 0)
+      this.yaw = Math.atan2(i.ux, -i.uz); this.trAp.ult = null
+      return
+    }
+    const rot = d.rotta, x = d.x, z = d.z, suolo = M.altezza(x, z), quota = d.aria ? d.y : suolo
+    const p = { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0 }
+    this.tu.applica(p); this.tu.colloca(x, z, M, rot, quota)
+    const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
+    if (!d.aria && !this.salta) this.trAp.aggiungi(piedi, dir, d.sbando)
+    const q = d.aria ? 0 : (Math.abs(d.spigolo) / 60 * 0.35 + d.sbando + 0.04) * d.v / 12, lato = -Math.sign(d.spigolo)
+    for (let i = 0; i < 60 * dt * 7 * q + Math.random() - 0.5; i++) { const f = piedi[Math.random() < 0.7 ? (d.spigolo > 0 ? 0 : 1) : (d.spigolo > 0 ? 1 : 0)], a = (Math.random() - 0.75) * 0.9; this.polvereAp.lancia(f.x + dir.x * a, f.y + 0.05, f.z + dir.z * a, dir.x * d.v * 0.5 - dir.z * lato * (1.5 + 3.4 * Math.random()) + (Math.random() - 0.5), 0.8 + Math.random() * 2.2, dir.z * d.v * 0.5 + dir.x * lato * (1.5 + 3 * Math.random()), 0.15 + 0.16 * q) }
+    if (this.salta) this.yaw = rot
+    this.yaw += Math.atan2(Math.sin(rot - this.yaw), Math.cos(rot - this.yaw)) * (1 - Math.exp(-dt * 3.4))
+    const fx = Math.sin(this.yaw), fz = -Math.cos(this.yaw), die = this.verticale ? 5.6 : 4.9, alt = this.verticale ? 2.3 : 1.9
+    const avanti = (M.altezza(x + fx * 14, z + fz * 14) - suolo) / 14
+    this.pendio = this.salta || this.pendio === undefined ? avanti : this.pendio + (avanti - this.pendio) * (1 - Math.exp(-dt * 2.2))
+    const fov = (this.verticale ? 60 : 46) + Math.max(0, d.v - 8) * 0.8
+    if (Math.abs(fov - this.c.fov) > 0.05) { this.c.fov += (fov - this.c.fov) * (1 - Math.exp(-dt * 3)); this.c.updateProjectionMatrix() }
+    const px = x - fx * die, pz = z - fz * die, m = limita(this.pendio, -0.6, 0.35)
+    const pos = V(px, Math.max(quota - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira = V(x + fx * 5, quota + 5 * m + (this.verticale ? 0.75 : 1.05), z + fz * 5)
+    this.inquadra(pos, mira, dt, 9, d.spigolo * -0.0016)
   }
 
   scia(dt, posa) {
@@ -123,14 +175,14 @@ export class Scena {
   inquadra(pos, mira, dt, k, rollio) {
     if (this.modo !== 'confronto' && this.c.view?.enabled) this.c.clearViewOffset()
     const f = this.salta ? 1 : 1 - Math.exp(-dt * k)
-    if (this.salta || this.modo !== 'sci') { this.pos.lerp(pos, f); this.mira.lerp(mira, f) } else { // in discesa il ritardo vale solo di lato, non lungo la pista
+    if (this.modo === 'libero' && !this.salta) { this.pos.lerp(pos, Math.min(1, f * 1.6)); this.mira.lerp(mira, Math.min(1, f * 2.2)) } else if (this.salta || this.modo !== 'sci') { this.pos.lerp(pos, f); this.mira.lerp(mira, f) } else { // in discesa il ritardo vale solo di lato, non lungo la pista
       this.pos.set(this.pos.x + (pos.x - this.pos.x) * f, this.pos.y + (pos.y - this.pos.y) * Math.min(1, f * 1.8), pos.z); this.mira.set(this.mira.x + (mira.x - this.mira.x) * Math.min(1, f * 1.5), this.mira.y + (mira.y - this.mira.y) * Math.min(1, f * 1.8), mira.z)
     }
     this.salta = false; this.c.position.copy(this.pos); this.c.up.set(Math.sin(-rollio), Math.cos(rollio), 0); this.c.lookAt(this.mira)
   }
 
   disegna(dt) {
-    if (this.bagliore) this.comp.render(); else this.r.render(this.s, this.c)
+    if (this.bagliore && this.modo !== 'libero') this.comp.render(); else this.r.render(this.modo === 'libero' ? this.ap.scena : this.s, this.c)
     // Qualità adattiva: la fluidità viene prima, perché il corpo deve comandare senza ritardo.
     this.media = this.media * 0.96 + dt * 1000 * 0.04
     if (this.bloccaQualita) return

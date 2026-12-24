@@ -64,6 +64,7 @@ float riga(float d, float w){ float f=fwidth(d); return 1.-smoothstep(w-f, w+f, 
         .replace('#include <map_fragment>', `
           float x=vD.x, z=vD.y, f=vD.z, ax=abs(x), tipo=vD.w;
           float pant=step(tipo,.5), giac=step(.5,tipo)*step(tipo,1.5), collo=step(1.5,tipo)*step(tipo,2.5), guanto=step(2.5,tipo);
+          float fodera=collo*smoothstep(2.12,2.3,tipo);
           float raglan=(z-(mis.y+.052-(ax-.055)*(.175/(mis.w-.055))))*.72; // la cucitura dal colletto all'ascella
           float zona=step(.05,ax)*step(ax,mis.w+.015)*step(mis.y-.15,z);
           vec3 g=mix(cG,cG*.8, smoothstep(-.004,.004,raglan)*zona);                                 // spalle dello stesso colore, appena piu' cariche
@@ -76,10 +77,11 @@ float riga(float d, float w){ float f=fwidth(d); return 1.-smoothstep(w-f, w+f, 
           vec3 p=cP*mix(1.,.6, step(mis.z+.075,z));                                                 // cintura
           p=mix(p,cG, riga(ax-.155-.05*max(0.,mis.z-z),.0045)*step(mis.z-.3,z)*step(z,mis.z-.08)*step(0.,f)); // cerniera di ventilazione
           p*=mix(1.,.55, step(z,.235));                                                              // ghetta antineve
-          vec3 cc=pant*p+giac*g+collo*cS+guanto*cM;
+          vec3 orlo=mix(cG*.8,vec3(.03),riga(x,.0045)*step(0.,f));                        // il colletto, con la cerniera
+          vec3 cc=pant*p+giac*g+collo*mix(orlo,cS*.8,fodera)+guanto*cM;
           vec2 tr=floor(vec2(x+f,z)*430.); cc*=.94+.06*fract(sin(dot(tr,vec2(12.9,78.2)))*437.5);
           diffuseColor.rgb=cc;`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.66,.74,giac),.85,collo);')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.66,.74,max(giac,collo)),.9,fodera);')
         .replace('#include <opaque_fragment>', `{ float acc = scelta<.5?0.: scelta<1.5?pant: scelta<2.5?giac+collo: scelta<3.5?guanto: scelta<5.5?1.: scelta<6.5?pant*step(0.,x):pant*step(x,0.);
           float w=acc*tinta.a, b=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.); outgoingLight=mix(outgoingLight,tinta.rgb*(.35+dot(outgoingLight,vec3(.6))),w*.62)+tinta.rgb*b*w*1.3; }
           outgoingLight+=diffuseColor.rgb*(.16+.3*max(0.,dot(normal,normalize(vViewPosition))))*.55;

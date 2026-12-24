@@ -80,7 +80,7 @@ function materiali() {
     intonaco: std(0xf1ece0, { roughness: 0.9 }), chiaro: legno([214, 168, 112]),
     neve: std(0xf2f6fc, { roughness: 0.93 }), ghiaccio: std(0xd8ecff, { roughness: 0.08, transparent: true, opacity: 0.7 }),
     telaio: std(0xded8ca, { roughness: 0.6 }), vetro: std(0x22303f, { roughness: 0.05, metalness: 0.9, emissive: 0xffa552, emissiveIntensity: 0.07 }), tenda: std(0xc9bfa8, { roughness: 0.9, emissive: 0x6a4a20, emissiveIntensity: 0.25 }),
-    ferro: std(0x2b3036, { metalness: 0.7, roughness: 0.4 }), rosso: std(0xa8201c, { roughness: 0.6 }), tela: std(0xf0eee6, { roughness: 0.85, side: THREE.DoubleSide }),
+    ferro: std(0x2b3036, { metalness: 0.7, roughness: 0.4 }), rosso: std(0xa8201c, { roughness: 0.6 }), verde: std(0x2f6b45, { roughness: 0.6 }), azzurro: std(0x2a5585, { roughness: 0.6 }), tela: std(0xf0eee6, { roughness: 0.85, side: THREE.DoubleSide }),
     pelle: std(0xc8906a), pantaloni: std(0x1a1f29), casco: std(0xe9edf2, { roughness: 0.3 }), occhiali: std(0x0c1218, { roughness: 0.1, metalness: 0.8 }),
     giacche: [0x8c1f24, 0x1c3f6e, 0x1d5557, 0xa5511f, 0x20242c, 0x5b6068].map((c) => std(c, { roughness: 0.68 })),
     sci: [0xd9201c, 0x1657b8, 0xf2b705, 0x10161e, 0x17a3a8].map((c) => std(c, { roughness: 0.3, metalness: 0.3 })),
@@ -296,11 +296,26 @@ function midls(M) {
 const MODELLI = { Kalcheralm: kalcher, Waldhütte: waldhuette, 'Midls Kostn': midls }
 
 /** Ogni rifugio il suo modello; gli altri nomi usano il tipo Saxnerhütte. */
+// I rifugi senza una foto di riferimento partono dal modello della Saxnerhütte, ma con muri, imposte e verso propri.
+const VARIANTI = {
+  "Ratschingser Stub'n": ['chiaro', 'intonaco', 'verde'], 'Wasserfaller Alm': ['vecchio', 'pietra', 'telaio', true],
+  Enzianhütte: ['intonaco', 'pietra', 'azzurro', true], Jaufenalm: ['scuro', 'pietra', 'rosso', true],
+  'Bergrestaurant Rinneralm': ['intonaco', 'vecchio', 'scuro'], Flecknerhütte: ['vecchio', 'pietra', 'verde', true],
+  'Panorama-Hütte': ['chiaro', 'pietra', 'azzurro'], Edelweisshütte: ['intonaco', 'chiaro', 'verde', true],
+  'Pizzeria zum Sepp': ['chiaro', 'intonaco', 'rosso', true], 'Tenne Lodges': ['scuro', 'intonaco', 'telaio'],
+}
+const variante = (M, [muri, base, imposte, specchio]) => {
+  const g = saxner({ ...M, legno: M[muri], pietra: M[base], rosso: M[imposte] })
+  if (specchio) g.scale.x = -1
+  return g
+}
+
+let comuni = null // i materiali (e le loro texture) si fanno una volta sola
 export function creaRifugio() {
-  const R = new THREE.Group(), M = materiali(), modelli = {}
+  const R = new THREE.Group(), M = comuni ??= materiali(), modelli = {}
   R.userData.scegli = (nome) => {
-    const k = MODELLI[nome] ? nome : 'saxner'
-    if (!modelli[k]) R.add((modelli[k] = (MODELLI[k] ?? saxner)(M)))
+    const k = MODELLI[nome] || VARIANTI[nome] ? nome : 'saxner'
+    if (!modelli[k]) R.add((modelli[k] = VARIANTI[k] ? variante(M, VARIANTI[k]) : (MODELLI[k] ?? saxner)(M)))
     for (const [n, m] of Object.entries(modelli)) m.visible = n === k
   }
   R.userData.scegli(null)

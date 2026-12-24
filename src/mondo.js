@@ -29,6 +29,34 @@ float altezza(vec2 p){
   float k=uPiano.w>0.?(1.-smoothstep(uPiano.w,uPiano.w+13.,length(p-uPiano.xy)))*smoothstep(13.,17.,d):0.; // lo spiazzo del rifugio
   return mix(h,uPiano.z,k)+rampe(s,l); }`
 
+export function abete(strati, perGiro, seme, spesso) {
+  const pos = [], uv = [], nor = [], idx = []
+  const punto = (x, y, z, u, v) => { pos.push(x, y, z); uv.push(u, v); const n = new THREE.Vector3(x * 4, 0.45, z * 4).normalize(); nor.push(n.x, n.y, n.z) }
+  for (let i = 0; i < strati; i++) {
+    const t = i / (strati - 1), y = 0.1 + 0.86 * t, R = 0.24 * Math.pow(1 - t, 0.85) + 0.025
+    for (let k = 0; k < perGiro; k++) {
+      const a = (k + 0.6 * caso(seme + i * 13 + k)) / perGiro * 6.283 + i * 2.4, L = R * (0.8 + 0.4 * caso(seme + i * 7 + k * 3)), w = L * spesso, cad = L * (0.35 + 0.25 * caso(seme + k + i))
+      const c = Math.cos(a), s = Math.sin(a), b = pos.length / 3, dy = 0.02 * caso(seme + k * 5 + i)
+      for (const [d, alt, v] of [[0.006, 0.05, 0], [L * 0.6, -cad * 0.25, 0.6], [L, -cad, 1]]) for (const l of [-1, 1]) punto(c * d - s * l * w * 0.5, y + alt + dy - (l > 0 ? w * 0.12 : 0), s * d + c * l * w * 0.5, l > 0 ? 1 : 0, v)
+      idx.push(b, b + 1, b + 2, b + 2, b + 1, b + 3, b + 2, b + 3, b + 4, b + 4, b + 3, b + 5)
+    }
+  }
+  for (let k = 0; k < 3; k++) { const a = k / 3 * 3.1416, c = Math.cos(a) * 0.022, s = Math.sin(a) * 0.022, b = pos.length / 3; punto(-c, -0.06, -s, 0.49, 0.02); punto(c, -0.06, s, 0.51, 0.02); punto(-c * 0.2, 1.02, -s * 0.2, 0.49, 0.12); punto(c * 0.2, 1.02, s * 0.2, 0.51, 0.12); idx.push(b, b + 1, b + 2, b + 2, b + 1, b + 3) }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return g
+}
+
+let ramo = null
+export function materialeAbete() {
+  if (ramo) return ramo
+  // il ramo è costruito ago per ago e fotografato in Blender (strumenti/ramo.py)
+  const map = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}alberi/ramo.webp`); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8
+  const m = ramo = new THREE.MeshStandardMaterial({ map, roughness: 0.9, side: THREE.DoubleSide, alphaTest: 0.3, alphaToCoverage: true, envMapIntensity: 0.7 })
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);')
+    // da lontano gli aghi non si assottigliano fino a sparire
+    .replace('#include <alphatest_fragment>', 'diffuseColor.a*=1.+.3*max(0.,log2(max(length(dFdx(vMapUv*768.)),length(dFdy(vMapUv*768.)))));\n#include <alphatest_fragment>') } // luce morbida anche sul rovescio dei rami
+  return m
+}
+
 export class Mondo {
   constructor(scena, renderer) {
     this.scena = scena; this.gobbe = 0; this.profilo = costante(13); this.salti = []; this.oggetti = []; this.presi = new Set()
@@ -158,27 +186,7 @@ export class Mondo {
   }
 
   bosco() {
-    const abete = (strati, perGiro, seme, spesso) => {
-      const pos = [], uv = [], nor = [], idx = []
-      const punto = (x, y, z, u, v) => { pos.push(x, y, z); uv.push(u, v); const n = new THREE.Vector3(x * 4, 0.45, z * 4).normalize(); nor.push(n.x, n.y, n.z) }
-      for (let i = 0; i < strati; i++) {
-        const t = i / (strati - 1), y = 0.1 + 0.86 * t, R = 0.24 * Math.pow(1 - t, 0.85) + 0.025
-        for (let k = 0; k < perGiro; k++) {
-          const a = (k + 0.6 * caso(seme + i * 13 + k)) / perGiro * 6.283 + i * 2.4, L = R * (0.8 + 0.4 * caso(seme + i * 7 + k * 3)), w = L * spesso, cad = L * (0.35 + 0.25 * caso(seme + k + i))
-          const c = Math.cos(a), s = Math.sin(a), b = pos.length / 3, dy = 0.02 * caso(seme + k * 5 + i)
-          for (const [d, alt, v] of [[0.006, 0.05, 0], [L * 0.6, -cad * 0.25, 0.6], [L, -cad, 1]]) for (const l of [-1, 1]) punto(c * d - s * l * w * 0.5, y + alt + dy - (l > 0 ? w * 0.12 : 0), s * d + c * l * w * 0.5, l > 0 ? 1 : 0, v)
-          idx.push(b, b + 1, b + 2, b + 2, b + 1, b + 3, b + 2, b + 3, b + 4, b + 4, b + 3, b + 5)
-        }
-      }
-      for (let k = 0; k < 3; k++) { const a = k / 3 * 3.1416, c = Math.cos(a) * 0.022, s = Math.sin(a) * 0.022, b = pos.length / 3; punto(-c, -0.06, -s, 0.49, 0.02); punto(c, -0.06, s, 0.51, 0.02); punto(-c * 0.2, 1.02, -s * 0.2, 0.49, 0.12); punto(c * 0.2, 1.02, s * 0.2, 0.51, 0.12); idx.push(b, b + 1, b + 2, b + 2, b + 1, b + 3) }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return g
-    }
-    // il ramo è costruito ago per ago e fotografato in Blender (strumenti/ramo.py)
-    const map = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}alberi/ramo.webp`); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8
-    const m = new THREE.MeshStandardMaterial({ map, roughness: 0.9, side: THREE.DoubleSide, alphaTest: 0.3, alphaToCoverage: true, envMapIntensity: 0.7 })
-    m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);')
-      // da lontano gli aghi non si assottigliano fino a sparire
-      .replace('#include <alphatest_fragment>', 'diffuseColor.a*=1.+.3*max(0.,log2(max(length(dFdx(vMapUv*768.)),length(dFdy(vMapUv*768.)))));\n#include <alphatest_fragment>') } // luce morbida anche sul rovescio dei rami
+    const m = materialeAbete()
     this.alberi = [[abete(30, 9, 1, 0.8), 90], [abete(26, 8, 50, 0.9), 90], [abete(13, 6, 9, 1.2), 900]].map(([g, n], i) => {
       const o = new THREE.InstancedMesh(g, m, n); o.castShadow = i < 2; o.frustumCulled = false; const c = new THREE.Color(); for (let k = 0; k < n; k++) { const q = 0.72 + 0.42 * caso(k * 7.1 + i); o.setColorAt(k, c.setRGB(q * (0.92 + 0.16 * caso(k + 3)), q, q * (0.95 + 0.12 * caso(k + 9)))) } o.count = 0; this.scena.add(o); return o
     })

@@ -9,6 +9,10 @@ Senza foto: la stazione di Blosegg (biposto, forse dismessa: non verificato). Ri
 Inventati: larghezza e fondo pista, salti, porte, gettoni, alberi vicini, gente, piazzali di neve.
 Piste del gioco in `src/piste.js`; il salto vero si riconosce in `src/salto.js`.
 
+**Racines aperta** (`src/aperto.js`, `src/libero.js`, dati in `public/racines` da `strumenti/aperto.py`): tutta la skiarea sul rilievo vero, si scia dove si vuole e gli impianti riportano in cima.
+Veri: terreno (5 m vicino, 50 e 200 m le montagne lontane), tracciati e colori delle piste, linee degli impianti, posizione e nome dei rifugi.
+Inventati: larghezza delle piste, neve, dove stanno gli alberi (non ci sono dati sui boschi: si va a quota e pendenza), piazzali, gente. I rifugi senza foto sono varianti di uno stesso modello.
+
 Simulatore di sci con maestro virtuale. La fotocamera legge il corpo, tu scii su una pista 3D e il maestro ti corregge a voce.
 
 ```
@@ -40,7 +44,7 @@ Provato con un attore 3D dagli angoli noti ripreso da una finta fotocamera (`pro
 
 ## Prove
 
-`node prove/misure.mjs` (misure, maestro, fisica). Con il server acceso: `node prove/tara.mjs`, `node prove/interprete.mjs errori|profilo|misura|demo`.
+`node prove/misure.mjs` (misure, maestro, fisica). Mondo aperto, con il server acceso: `node prove/aperto.mjs`, `prove/giro.mjs o:Saxner r:Kalcheralm`, `prove/fluido.mjs`, `prove/costi.mjs`. Con il server acceso: `node prove/tara.mjs`, `node prove/interprete.mjs errori|profilo|misura|demo`.
 
 ## Licenze di terzi
 

@@ -1,0 +1,40 @@
+// Visita il mondo aperto: cime degli impianti (o:Nome), rifugi (r:Nome), stazioni (s:Nome:valle|monte), seggiovia (g:Nome).
+// node prove/giro.mjs o:Saxner r:Kalcheralm ...   (con il server acceso)
+import puppeteer from 'puppeteer-core'
+import { mkdirSync } from 'node:fs'
+mkdirSync('prove/uscite', { recursive: true })
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 120000, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+const p = await b.newPage(); await p.setViewport({ width: 500, height: 800 })
+p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => /error/i.test(m.type()) && !/404/.test(m.text()) && console.log('·', m.text().slice(0, 700)))
+await p.goto('http://127.0.0.1:5410/'); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'", { timeout: 90000 })
+await p.click('#giretto'); await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 120000 })
+await p.addStyleTag({ content: '.schermo { visibility: hidden }' })
+let n = 0
+for (const v of process.argv.slice(2)) {
+  const [tipo, nome, capo] = v.split(':')
+  const esito = await p.evaluate(([tipo, nome, capo]) => {
+    const S = window.__s.S, sc = window.__s.scena, M = sc.ap, imp = M.impianti.find((i) => i.nome === nome)
+    S.fase = 'foto'
+    const passo = sc.vero ??= sc.passo.bind(sc); sc.passo = () => {}   // la scena si ferma: la foto resta dove punto io
+    const punta = (pos, mira) => { M.prepara(pos[0], pos[2]); sc.c.position.set(...pos); sc.c.up.set(0, 1, 0); sc.c.lookAt(...mira); sc.c.fov = 55; sc.c.updateProjectionMatrix()
+      M.aggiorna(sc.c, { x: mira[0], y: mira[1], z: mira[2] }, 3); sc.r.render(M.scena, sc.c) }
+    if (tipo === 'o' || tipo === 'g') {
+      if (tipo === 'o') S.giro.parti(imp); else S.giro.salita = { imp, s: imp.L * 0.45, velocita: 0 }
+      const d = S.d; if (tipo === 'o') { const piega = { piegaS: 45, piegaD: 45, gambe: 0, angolazione: 0, caricoD: 0.5, bustoAvanti: 30, giroSpalle: 0, base: 0.85 }; d.passo(piega, 0.016) }
+      sc.salta = true; M.prepara(d.x, d.z); for (let k = 0; k < 3; k++) passo(0.016, { piega: 45, angolazione: 0, bustoAvanti: 30, giroSpalle: 0, avanti: 0, base: 1, braccia: window.__s.S.m?.braccia ?? { sopraS: [-0.3, -0.9, 0.3], sottoS: [0, -0.2, 1], sopraD: [0.3, -0.9, 0.3], sottoD: [0, -0.2, 1] } })
+      if (tipo === 'g') S.giro.salita = null
+      return 'ok'
+    }
+    if (tipo === 's') {
+      const q = imp[capo], k = capo === 'valle' ? -1 : 1, x = q[0] + imp.ux * k * 17 + imp.uz * 20, z = q[1] + imp.uz * k * 17 - imp.ux * 20
+      punta([x, M.altezza(x, z) + 7, z], [q[0], M.altezza(...q) + 3, q[1]]); return 'ok'
+    }
+    const c = M.case.find((c) => c.n === nome); if (!c) return 'manca'
+    const x = c.p[0] + Math.sin(c.rot + 0.35) * 30, z = c.p[1] + Math.cos(c.rot + 0.35) * 30
+    punta([x, Math.max(M.altezza(x, z) + 3, M.altezza(...c.p) + 7), z], [c.p[0], M.altezza(...c.p) + 3, c.p[1]]); return 'ok'
+  }, [tipo, nome, capo])
+  if (esito !== 'ok') console.log(v, esito)
+  await p.screenshot({ path: `prove/uscite/v${++n}.jpg`, quality: 88 })
+  await p.evaluate(() => { window.__s.S.fase = 'foto' })
+}
+await b.close()
