@@ -38,7 +38,7 @@ export class Scena {
   pista(lezione, discesa) {
     this.d = discesa; this.modo = 'sci'; this.salta = true; this.lez = lezione
     this.mondo.passoPorte = lezione.pista?.l
-    this.mondo.rifugiVeri = null; this.mondo.impianto = null; this.mondo.zona('alpi')
+    this.anima.gioco = false; this.mondo.rifugiVeri = null; this.mondo.zona('alpi')
     this.mondo.prepara({ pendenza: lezione.pendenza, gobbe: lezione.molla ? 0.55 : 0, linea: lezione.pista?.a ? (s) => discesa.linea(s) : null, porte: lezione.porte })
     this.trTu.azzera(); this.trMa.azzera(); this.faseM = 0; this.spM = 0
     this.maestro.gruppo.visible = !!lezione.pista
@@ -46,8 +46,8 @@ export class Scena {
   /** Una pista del gioco: pendenze vere, rampe, porte, gettoni, arrivo. */
   gara(pista, discesa, profilo) {
     this.d = discesa; this.modo = 'sci'; this.salta = true; this.lez = { pista: null }
-    this.mondo.prepara({ profilo, salti: pista.salti, oggetti: pista.oggetti, fine: pista.lunga })
-    this.mondo.rifugiVeri = pista.zona ? pista.rifugi : null; this.mondo.zona(pista.zona ?? 'alpi'); this.mondo.rotta = pista.rotta ?? null; this.mondo.impianto = pista.impianto ?? null
+    this.mondo.prepara({ profilo, salti: pista.salti, oggetti: pista.oggetti, fine: pista.lunga, impianti: pista.impianti })
+    this.mondo.rifugiVeri = pista.zona ? pista.rifugi : null; this.mondo.zona(pista.zona ?? 'alpi'); this.anima.gioco = true; this.mondo.rotta = pista.rotta ?? null
     this.trTu.azzera(); this.trMa.azzera(); this.maestro.gruppo.visible = false
   }
   vaiCasa() { this.modo = 'casa'; this.salta = true; this.mondo.rifugiVeri = null; this.mondo.zona('racines'); this.mondo.prepara({ pendenza: 13 }); this.trTu.azzera(); this.trMa.azzera(); this.maestro.gruppo.visible = false }

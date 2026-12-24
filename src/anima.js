@@ -3,6 +3,10 @@
 // Non toccano le misure: servono solo a come lo vedi.
 import { limita } from './corpo.js'
 
+// Nel gioco, se stai dritto con le braccia giù, lo sciatore tiene comunque un assetto da sciatore:
+// mani avanti e larghe, gomiti fuori, busto sulle tibie. Nelle lezioni invece vedi esattamente come stai.
+const ASSETTO = { sopraS: [-0.46, -0.74, 0.5], sottoS: [-0.04, 0.02, 1], sopraD: [0.46, -0.74, 0.5], sottoD: [0.04, 0.02, 1] }
+
 export class Anima {
   constructor() { this.molla = 0; this.vm = 0; this.vy = 0; this.lato = 0; this.punta = [0, 0]; this.t = 0 }
 
@@ -21,7 +25,14 @@ export class Anima {
     this.punta = this.punta.map((p) => Math.max(0, p - dt * 2.6))
     const trema = d.aria ? 0 : vel * (Math.sin(this.t * 37) * 0.6 + Math.sin(this.t * 23.3) * 0.4)
     const braccia = {}
-    for (const [k, v] of Object.entries(posa.braccia)) braccia[k] = v.slice()
+    const aiuto = d.raccolto === undefined || !this.gioco ? 0 : 0.6, uovo = this.gioco ? limita(d.raccolto ?? 0, 0, 1) : 0
+    for (const [k, v] of Object.entries(posa.braccia)) {
+      braccia[k] = v.map((q, i) => q + (ASSETTO[k][i] - q) * aiuto)
+      if (uovo > 0) { // a uovo: gomiti avanti davanti alle ginocchia, mani unite
+        const x = k.endsWith('S') ? 1 : -1, U = k.startsWith('sopra') ? [x * -0.16, -0.62, 0.76] : [x * 0.3, 0.3, 0.9]
+        braccia[k] = braccia[k].map((q, i) => q + (U[i] - q) * uovo)
+      }
+    }
     for (const [i, l] of ['S', 'D'].entries()) {
       const p = Math.sin(this.punta[i] * Math.PI), s = braccia['sotto' + l], a = braccia['sopra' + l]
       s[2] += 0.25 * p; s[1] -= 0.45 * p; a[2] += 0.3 * p
@@ -31,7 +42,7 @@ export class Anima {
     return {
       ...posa, braccia,
       piega: limita(posa.piega + this.molla + trema * 1.2 + curva * vel * 6 + Math.sin(this.t * 2.1) * 0.6 + (d.aria ? 8 : 0), 4, 105),
-      bustoAvanti: posa.bustoAvanti + this.molla * 0.5 + vel * 4 + (d.raccolto ?? 0) * 16,
+      bustoAvanti: Math.max(posa.bustoAvanti, this.gioco ? 20 + posa.piega * 0.22 : 0) + this.molla * 0.5 + vel * 4 + (d.raccolto ?? 0) * 20,
     }
   }
 }

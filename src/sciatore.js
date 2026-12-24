@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { limita } from './corpo.js'
 import { Atleta, atletiPronti } from './atleta.js'
+import { materiali, piede, bastone, casco, attrezziPronti } from './attrezzi.js'
 const R = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const COSCIA = 0.44, TIBIA = 0.43, SUOLA = 0.13
 
@@ -41,6 +42,7 @@ class Guaina {
   }
   /** punti: centri; raggi: [laterale, frontale]; assi: direzione laterale (una o una per anello) */
   posa(punti, raggi, assi) {
+    if (!this.m.visible) return // i tubi coperti dalla tuta vera non si ricalcolano
     const { t, s, u, a, l } = this
     for (let i = 0; i < a; i++) {
       const p0 = punti[Math.max(0, i - 1)], p1 = punti[Math.min(a - 1, i + 1)], c = punti[i], asse = Array.isArray(assi) ? assi[i] : assi
@@ -98,7 +100,7 @@ export class Sciatore {
     this.carre = new Guaina(8, 28, this.mat.spalle)
     this.collo = new Guaina(4, 16, this.mat.spalle)
     this.bacino = new Guaina(7, 24, mat(C.pantaloni))
-    this.gambe = [new Guaina(26, 18, this.mat.gambaS), new Guaina(26, 18, this.mat.gambaD)]
+    this.gambe = [new Guaina(30, 22, this.mat.gambaS), new Guaina(30, 22, this.mat.gambaD)]
     this.maniche = [new Guaina(20, 14, this.mat.braccia), new Guaina(20, 14, this.mat.braccia)]
     this.polsini = [new Guaina(4, 14, this.mat.spalle), new Guaina(4, 14, this.mat.spalle)]
     for (const q of [this.torso, this.carre, this.collo, this.bacino, ...this.gambe, ...this.maniche, ...this.polsini]) g.add(q.m)
@@ -106,12 +108,8 @@ export class Sciatore {
     // Testa: casco, mascherina, viso
     const testa = this.testa = new THREE.Group(); g.add(testa)
     agg(new THREE.SphereGeometry(0.102, 24, 18), new THREE.MeshStandardMaterial({ color: 0xd9a583, roughness: 0.7 }), testa).scale.set(0.86, 1.1, 0.95)
-    const casco = liscio(C.casco), nero = new THREE.MeshStandardMaterial({ color: 0x14171b, roughness: 0.55 })
-    agg(new THREE.SphereGeometry(0.136, 36, 24, 0, 6.2832, 0, 1.72), casco, testa).scale.set(0.93, 1.02, 1.1)
-    for (const l of [-1, 1]) { const o = agg(new THREE.SphereGeometry(0.056, 18, 14), nero, testa); o.scale.set(0.5, 1.15, 1); o.position.set(l * 0.108, -0.045, 0.01) }
-    for (const x of [-0.05, 0, 0.05]) { const o = agg(new RoundedBoxGeometry(0.018, 0.012, 0.09, 2, 0.005), nero, testa); o.position.set(x, 0.112 - Math.abs(x) * 0.35, 0.055); o.rotation.x = -0.45 }
-    const fascia = agg(new THREE.TorusGeometry(0.132, 0.013, 8, 48), nero, testa); fascia.scale.set(0.94, 1.12, 1.5); fascia.rotation.x = Math.PI / 2 + 0.06; fascia.position.y = 0.012
-    const lente = agg(new THREE.SphereGeometry(0.118, 32, 16, Math.PI * 1.13, Math.PI * 0.74, 1.12, 0.72), new THREE.MeshPhysicalMaterial({ color: 0x2a1204, metalness: 0.9, roughness: 0.08, iridescence: 1, iridescenceIOR: 1.9, envMapIntensity: 2.2, side: THREE.DoubleSide }), testa); lente.scale.set(1, 1.05, 1.2); lente.position.z = -0.004
+    const nero = new THREE.MeshStandardMaterial({ color: 0x14171b, roughness: 0.55 }), M = materiali(tipo)
+    testa.add(casco(M, C.casco, tipo === 'tu' ? 0xf08a12 : 0xf2f3f5))
     // Zaino
     const z = this.zaino = new THREE.Group(); g.add(z)
     const zm = mat(C.zaino, { roughness: 0.7 })
@@ -119,41 +117,43 @@ export class Sciatore {
     for (const x of [-0.065, 0.065]) { const o = agg(new THREE.BoxGeometry(0.016, 0.35, 0.004), nero, z); o.position.set(x, 0, 0.058) }
     // Mani, bastoncini
     this.mani = [0, 1].map(() => { const m = new THREE.Group(); g.add(m); const o = agg(new THREE.SphereGeometry(0.052, 18, 14), this.mat.mani, m); o.scale.set(0.86, 1.05, 1.15); const p = agg(new THREE.SphereGeometry(0.02, 10, 8), this.mat.mani, m); p.scale.set(1, 1, 2); p.position.set(0, 0.035, -0.02); return m })
-    const asta = new THREE.CylinderGeometry(0.0085, 0.006, 1.12, 10).translate(0, -0.5, 0), am = liscio(tipo === 'tu' ? 0xf08a12 : 0xe8eaee, { metalness: 0.4 })
-    this.bastoni = [0, 1].map(() => { const b = new THREE.Group(); g.add(b); agg(asta, am, b); const m = agg(new THREE.CylinderGeometry(0.016, 0.014, 0.13, 12), nero, b); const r = agg(new THREE.CylinderGeometry(0.014, 0.045, 0.02, 14), nero, b); r.position.y = -1; m.position.y = 0.01; return b })
-    // Scarponi e sci
+    this.bastoni = [0, 1].map(() => { const q = bastone(M, liscio(tipo === 'tu' ? 0xf08a12 : 0xe8eaee, { metalness: 0.4 })); g.add(q); return q })
+    // Sci, attacchi e scarponi
     const grafica = this.graficaSci(C.sci), sciG = geometriaSci()
     this.piedi = [0, 1].map((i) => {
       const p = new THREE.Group(); g.add(p)
-      const s = agg(sciG, [new THREE.MeshPhysicalMaterial({ map: grafica, roughness: 0.25, clearcoat: 1 }), new THREE.MeshStandardMaterial({ color: 0x1b1d20, metalness: 0.7, roughness: 0.35 })], p); s.position.y = 0.012
-      const guscio = liscio(tipo === 'tu' ? 0x20262e : 0xeceef1)
-      const f = agg(new RoundedBoxGeometry(0.106, 0.085, 0.3, 5, 0.035), guscio, p); f.position.set(0, 0.088, -0.02)
-      const c = agg(new RoundedBoxGeometry(0.108, 0.13, 0.17, 5, 0.045), guscio, p); c.position.set(0, 0.15, 0.05)
-      for (const [zz, y] of [[-0.09, 0.128], [-0.03, 0.134]]) { const o = agg(new RoundedBoxGeometry(0.112, 0.018, 0.028, 2, 0.006), nero, p); o.position.set(0, y, zz) }
-      for (const [zz, l] of [[-0.2, 0.09], [0.16, 0.11]]) { const o = agg(new RoundedBoxGeometry(0.07, 0.06, l, 3, 0.014), nero, p); o.position.set(0, 0.05, zz) }
+      const s = agg(sciG, [new THREE.MeshPhysicalMaterial({ map: grafica, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08 }), new THREE.MeshStandardMaterial({ color: 0x0c0e11, roughness: 0.45 }),
+        new THREE.MeshStandardMaterial({ color: 0xd4d9de, metalness: 0.95, roughness: 0.18 }), new THREE.MeshStandardMaterial({ color: 0x23272c, roughness: 0.6 })], p); s.position.y = 0.01
+      p.add(piede(M, i ? 1 : -1))
       return p
     })
-    this.gambali = [new Guaina(6, 18, liscio(tipo === 'tu' ? 0x20262e : 0xeceef1)), new Guaina(6, 18, liscio(tipo === 'tu' ? 0x20262e : 0xeceef1))]; for (const q of this.gambali) g.add(q.m)
     this.posa = posaIdeale(0)
     this.punti = {}
     this.applica(this.posa)
-    this.pronto = atletiPronti.then(() => this.vesti(tipo, C)).catch((e) => console.warn('[atleta]', e)) // senza modello resta il disegno semplice
+    this.pronto = Promise.all([atletiPronti, attrezziPronti]).then(() => this.vesti(tipo, C)).catch((e) => console.warn('[atleta]', e)) // senza modello resta il disegno semplice
   }
 
   /** Arrivato il modello: al posto delle sagome entra la persona vestita. Restano casco, mascherina, sci e bastoni. */
   vesti(tipo, C) {
     this.atleta = new Atleta(tipo, C); this.gruppo.add(this.atleta.gruppo)
-    for (const q of [this.torso, this.carre, this.collo, this.bacino, ...this.gambe, ...this.maniche, ...this.polsini]) q.m.visible = false
+    for (const q of [this.torso, this.carre, this.collo, this.bacino, ...this.gambe, ...this.maniche, ...this.polsini]) q.m.visible = false // c'è la tuta modellata
     for (const m of this.mani) m.visible = false
     this.zaino.visible = false
-    this.testa.children[0].visible = false; this.testa.scale.setScalar(1.08) // il viso è quello del modello
+    this.testa.children[0].visible = false; this.testa.scale.setScalar(1.02) // il viso è quello del modello
     this.applica(this.posa)
   }
 
-  graficaSci([a, b, c]) {
-    const k = document.createElement('canvas'); k.width = 64; k.height = 1024; const x = k.getContext('2d')
-    x.fillStyle = a; x.fillRect(0, 0, 64, 1024); x.fillStyle = b; x.beginPath(); x.moveTo(0, 0); x.lineTo(64, 0); x.lineTo(64, 190); x.lineTo(0, 300); x.fill(); x.fillStyle = c; x.beginPath(); x.moveTo(0, 310); x.lineTo(64, 200); x.lineTo(64, 225); x.lineTo(0, 335); x.fill(); x.fillRect(0, 860, 64, 164)
-    x.save(); x.translate(44, 800); x.rotate(-Math.PI / 2); x.font = 'bold 40px "Barlow Condensed", sans-serif'; x.fillStyle = c; x.fillText('SPIGOLO', 0, 0); x.restore()
+  graficaSci([a, b, c]) { // la punta è in alto (v = 1), la coda in basso
+    const W = 256, H = 2048, k = document.createElement('canvas'); k.width = W; k.height = H; const x = k.getContext('2d')
+    const forma = (colore, ...p) => { x.fillStyle = colore; x.beginPath(); x.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.fill() }
+    const sfondo = x.createLinearGradient(0, 0, W, 0); sfondo.addColorStop(0, a); sfondo.addColorStop(0.5, a); sfondo.addColorStop(1, '#05080c'); x.fillStyle = sfondo; x.fillRect(0, 0, W, H)
+    forma(b, 0, 0, W, 0, W, 380, 0, 640); forma(c, 0, 668, W, 408, W, 452, 0, 712); forma(c, 0, 736, W, 476, W, 490, 0, 750)
+    forma(b, 0, 1560, W, 1760, W, 1800, 0, 1600); forma(c, 0, 1800, W, 1880, W, H, 0, H)
+    x.strokeStyle = 'rgba(255,255,255,.09)'; x.lineWidth = 3; for (let y = 760; y < 1540; y += 34) { x.beginPath(); x.moveTo(0, y); x.lineTo(W, y - 120); x.stroke() }
+    const scritta = (testo, y, corpo, colore, dx = 0) => { x.save(); x.translate(W / 2 + dx, y); x.rotate(-Math.PI / 2); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `italic 800 ${corpo}px "Barlow Condensed", sans-serif`; x.fillStyle = colore; x.fillText(testo, 0, 0); x.restore() }
+    scritta('SPIGOLO', 1100, 150, '#ffffff', -10); scritta('RACE CARVE  GS', 1080, 44, c === a ? '#fff' : b, 84); scritta('172  R17', 1470, 40, '#aeb7c0', 80); scritta('SPIGOLO', 330, 88, a)
+    x.strokeStyle = '#8b939b'; x.lineWidth = 10; x.beginPath(); x.moveTo(0, 70); x.quadraticCurveTo(W / 2, 120, W, 70); x.stroke() // salvapunta
+    x.fillStyle = '#20262d'; x.fillRect(0, 0, W, 66)
     const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
   }
 
@@ -183,10 +183,9 @@ export class Sciatore {
     for (const i of [0, 1]) {
       const polo = V(Math.sin(e * R) * 0.35 + (i ? 0.05 : -0.05), 0.1, -1), gi = piegaIn(ank[i], cav[i], COSCIA, TIBIA, polo); ginocchia.push(gi)
       const alto = ank[i].clone().add(V(0, -0.02, 0))
-      const c = curva(alto, gi, cav[i].clone().lerp(gi, 0.2), 26, 0.12)
-      this.gambe[i].posa(c, c.map((_, k) => { const t = k / 25, f = 1 + 0.035 * Math.sin(t * 46) * Math.exp(-(((t - 0.6) / 0.16) ** 2)) * Math.min(1, piega / 40), r = tra([[0, 0.098, 0.112], [0.3, 0.098, 0.108], [0.58, 0.082, 0.088], [0.75, 0.083, 0.09], [0.93, 0.088, 0.098], [1, 0.084, 0.094]], t); return [r[0] * f, r[1] * f] }), V(1, 0, 0))
-      const st = cav[i], cimaS = st.clone().lerp(gi, 0.42)
-      this.gambali[i].posa(Array.from({ length: 6 }, (_, k) => st.clone().lerp(cimaS, k / 5 - 0.06)), [[0.056, 0.076], [0.058, 0.078], [0.06, 0.08], [0.063, 0.083], [0.064, 0.085], [0.062, 0.083]], V(1, 0, 0))
+      const c = curva(alto, gi, cav[i].clone().lerp(gi, 0.27), 30, 0.12)
+      this.gambe[i].posa(c, c.map((_, k) => { const t = k / 29, f = 1 + 0.035 * Math.sin(t * 46) * Math.exp(-(((t - 0.6) / 0.16) ** 2)) * Math.min(1, piega / 40), r = tra([[0, 0.098, 0.112], [0.3, 0.098, 0.108], [0.58, 0.082, 0.088], [0.75, 0.083, 0.09], [0.93, 0.088, 0.098], [1, 0.084, 0.094]], t); return [r[0] * f, r[1] * f] }), V(1, 0, 0))
+      const st = cav[i]
       const P = this.piedi[i]; P.position.set(st.x, 0, st.z); P.rotation.set(0, 0, -e * R * (i === (lato > 0 ? 1 : 0) ? 0.94 : 1)); P.position.y = Math.abs(Math.sin(e * R)) * 0.03
     }
     // Busto: dal bordo della giacca al collo
@@ -198,7 +197,7 @@ export class Sciatore {
     const cC = Array.from({ length: 8 }, (_, k) => petto.clone().addScaledVector(su, -0.075 + k * 0.0225))
     this.carre.posa(cC, cC.map((_, k) => { const r = tra(rT, 0.735 + k * 0.0378); return [r[0] * 1.03 + 0.004, r[1] * 1.03 + 0.004] }), assS)
     const cB = [-0.13, -0.1, -0.06, -0.02, 0.02, 0.06, 0.1].map((d) => anche.clone().addScaledVector(su, d))
-    this.bacino.posa(cB, [[0.05, 0.05], [0.1, 0.095], [0.14, 0.115], [0.15, 0.115], [0.14, 0.1], [0.12, 0.09], [0.1, 0.08]], assB)
+    this.bacino.posa(cB, [[0.04, 0.04], [0.08, 0.068], [0.112, 0.084], [0.13, 0.092], [0.132, 0.09], [0.12, 0.086], [0.1, 0.078]], assB)
     const base = petto.clone().addScaledVector(su, 0.05), t0 = petto.clone().addScaledVector(su, 0.22).addScaledVector(fronte, 0.035)
     this.collo.posa([0, 1, 2, 3].map((k) => base.clone().lerp(t0, k / 3.4)), [[0.085, 0.08], [0.074, 0.074], [0.071, 0.073], [0.074, 0.076]], assS)
     this.testa.position.copy(petto).addScaledVector(su, 0.245).addScaledVector(fronte, 0.05).add(V(0, 0.02, 0))
@@ -221,7 +220,7 @@ export class Sciatore {
     const A = this.atleta
     if (!A) return
     A.applica({ anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation })
-    this.testa.position.copy(A.cima).add(V(0, 0.103, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
+    this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
     for (const i of [0, 1]) this.bastoni[i].position.copy(A.palmi[i])
   }
 
@@ -241,16 +240,26 @@ export class Sciatore {
   }
 }
 
+/** Lo sci da gigante: spatola, coda rialzata, sciancratura, fianchetti inclinati, lamine in acciaio e soletta. */
 function geometriaSci() {
-  const n = 44, pos = [], uv = [], idx = [], avanti = 0.93, dietro = 0.74, sp = 0.013
+  const n = 90, avanti = 0.95, dietro = 0.77, pos = [], uv = [], gruppi = [[], [], [], []] // grafica, fianchetti, lamine, soletta
+  // sezione da destra a sinistra passando sopra: [larghezza relativa, quota relativa allo spessore, gruppo della striscia che segue]
+  const sez = [[1, 0, 2], [1, 0.16, 1], [0.985, 0.2, 1], [0.9, 0.86, 0], [0.84, 1, 0], [0.45, 1.1, 0], [0, 1.14, 0], [-0.45, 1.1, 0], [-0.84, 1, 0], [-0.9, 0.86, 1], [-0.985, 0.2, 1], [-1, 0.16, 2], [-1, 0, 2], [-0.93, -0.01, 3], [0.93, -0.01, 2]]
+  const k = sez.length
   for (let i = 0; i <= n; i++) {
-    const t = i / n, z = -avanti + t * (avanti + dietro), punta = Math.max(0, 1 - t / 0.1), coda = Math.max(0, (t - 0.965) / 0.035)
-    let w = 0.034 + 0.026 * Math.pow(Math.abs(t - 0.55) / 0.45, 2); w *= Math.sqrt(Math.max(0.0004, 1 - punta ** 2.4)) * (1 - coda * 0.35)
-    const y = 0.085 * Math.pow(Math.max(0, 1 - t / 0.13), 2) + 0.012 * coda
-    for (const [x, yy] of [[-w, y + sp], [w, y + sp], [w, y], [-w, y]]) { pos.push(x, yy, z); uv.push(x < 0 ? 0 : 1, 1 - t) }
+    const t = i / n, z = -avanti + t * (avanti + dietro)
+    const punta = Math.max(0, 1 - t / 0.085), coda = Math.max(0, (t - 0.972) / 0.028)
+    // sciancratura: 118 mm in spatola, 68 al centro, 100 in coda
+    let w = t < 0.55 ? 0.034 + 0.025 * ((0.55 - t) / 0.47) ** 2 : 0.034 + 0.016 * ((t - 0.55) / 0.45) ** 2
+    w *= Math.sqrt(Math.max(0.0016, 1 - punta ** 2.2)) * Math.sqrt(1 - 0.55 * coda ** 2)
+    const y = 0.092 * Math.max(0, 1 - t / 0.15) ** 2.2 + 0.016 * Math.max(0, (t - 0.94) / 0.06) ** 2
+    const sp = 0.007 + 0.009 * Math.exp(-(((t - 0.55) / 0.26) ** 2)) // più spesso sotto l'attacco
+    for (const [a, q] of sez) { pos.push(a * w, y + q * sp, z); uv.push(a * 0.5 + 0.5, 1 - t) }
   }
-  const sopra = [], altri = []
-  for (let i = 0; i < n; i++) { const a = i * 4, b = a + 4; sopra.push(a, b, a + 1, a + 1, b, b + 1); for (const [p, q] of [[1, 2], [2, 3], [3, 0]]) altri.push(a + p, b + p, a + q, a + q, b + p, b + q) }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex([...sopra, ...altri]); g.addGroup(0, sopra.length, 0); g.addGroup(sopra.length, altri.length, 1)
-  const o = g.toNonIndexed(); o.clearGroups(); o.addGroup(0, sopra.length, 0); o.addGroup(sopra.length, altri.length, 1); o.computeVertexNormals(); return o
+  for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const a = i * k + j, b = i * k + (j + 1) % k; gruppi[sez[j][2]].push(a, b, a + k, b, b + k, a + k) }
+  for (const [i, verso] of [[0, 1], [n, 0]]) for (let j = 1; j < k - 1; j++) { const b = i * k; gruppi[1].push(...(verso ? [b, b + j + 1, b + j] : [b, b + j, b + j + 1])) }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+  let inizio = 0; gruppi.forEach((q, m) => { g.addGroup(inizio, q.length, m); inizio += q.length }); g.setIndex(gruppi.flat())
+  // spigoli netti dove cambia materiale: maglia non indicizzata per gruppo
+  const o = g.toNonIndexed(); o.clearGroups(); inizio = 0; gruppi.forEach((q, m) => { o.addGroup(inizio, q.length, m); inizio += q.length }); o.computeVertexNormals(); return o
 }

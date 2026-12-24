@@ -1,0 +1,334 @@
+# Il completo da sci: giacca e pantaloni modellati sul corpo dell'atleta (sezioni misurate), fusi in una
+# superficie continua, con trapunte e pieghe, e pesati sulle stesse ossa. Uso:
+#   blender -b -P tuta.py -- modello.gltf uscita_senza_estensione
+import bpy,bmesh,sys,math,json,struct
+from mathutils import noise
+import numpy as np
+from mathutils import Vector
+IN,OUT=sys.argv[sys.argv.index('--')+1:][:2]
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath=IN)
+arm=[o for o in bpy.data.objects if o.type=='ARMATURE'][0]; corpo=[o for o in bpy.data.objects if o.type=='MESH' and len(o.vertex_groups)]
+osso={b.name:arm.matrix_world@b.head_local for b in arm.data.bones}
+UP=Vector((0,0,1))
+F=(osso['L_Toe0']-osso['L_Foot']); F.z=0; F.normalize()
+L=osso['L_Thigh']-osso['R_Thigh']; L=(L-F*L.dot(F)); L.z=0; L.normalize()
+def loc(p): return np.array([p.dot(L),p.dot(F),p.z])
+def mondo(x,f,z): return L*x+F*f+UP*z
+J={k:loc(v) for k,v in osso.items()}
+# vertici del corpo, senza braccia, per misurare il busto e il bacino
+pts=[]; braccio=[]
+for o in corpo:
+    nomi=[g.name for g in o.vertex_groups]
+    for v in o.data.vertices:
+        if not v.groups: continue
+        g=max(v.groups,key=lambda q:q.weight); n=nomi[g.group]; p=loc(o.matrix_world@v.co)
+        if not any(k in n for k in ('Arm','Hand','Finger','Forearm','Head','Eye','Jaw','Lip','Brow','Cheek','Mouth','Tongue','Nose','MH','MNostril','MJaw','MMiddle','MUpper','MLower','MRight','MLeft','MTongue','MMouth','MInner','MOuter')): pts.append(p)
+pts=np.array(pts)
+def sezione(z,h=0.022):
+    s=pts[np.abs(pts[:,2]-z)<h]
+    if len(s)<8: return None
+    return float(np.percentile(np.abs(s[:,0]),97)),float(np.percentile(s[:,1],97)),float(-np.percentile(s[:,1],3))
+def liscia(a,b,x):
+    t=min(1,max(0,(x-a)/(b-a))); return t*t*(3-2*t)
+def maglia(nome,V,Fc):
+    me=bpy.data.meshes.new(nome); me.from_pydata(V,[],Fc); me.update()
+    o=bpy.data.objects.new(nome,me); bpy.context.collection.objects.link(o); return o
+def loft(anelli,n=40):
+    """anelli: lista di (centro Vector, asseU, asseV, ru, rv_davanti, rv_dietro, squadratura)"""
+    V=[];Fc=[]
+    for c,u,v,ru,r1,r2,q in anelli:
+        for j in range(n):
+            a=j/n*math.tau; co,se=math.cos(a),math.sin(a)
+            co=math.copysign(abs(co)**q,co); se=math.copysign(abs(se)**q,se)
+            V.append(c+u*(co*ru)+v*(se*(r1 if se>0 else r2)))
+    for i in range(len(anelli)-1):
+        for j in range(n):
+            a=i*n+j; b=i*n+(j+1)%n; Fc.append((a,b,b+n,a+n))
+    Fc.append(tuple(range(n-1,-1,-1))); Fc.append(tuple(range((len(anelli)-1)*n,len(anelli)*n)))
+    return V,Fc
+def tubo(punti,raggi,n=28,passi=8):
+    an=[]
+    for i in range(len(punti)-1):
+        a,b=punti[i],punti[i+1]
+        for k in range(passi+(1 if i==len(punti)-2 else 0)):
+            t=k/passi; an.append((a.lerp(b,t),raggi[i]+(raggi[i+1]-raggi[i])*t,(b-a).normalized()))
+    out=[]
+    for c,r,d in an:
+        u=d.orthogonal().normalized() if abs(d.dot(F))>0.95 else (F-d*F.dot(d)).normalized(); v=d.cross(u).normalized()
+        out.append((c,u,v,r,r,r,1.0))
+    return loft(out,n)
+def unisci(nome,parti,voxel,liscio):
+    V=[];Fc=[]
+    for v,f in parti:
+        b=len(V); V+=v; Fc+=[tuple(i+b for i in q) for q in f]
+    o=maglia(nome,V,Fc); bpy.context.view_layer.objects.active=o; o.select_set(True)
+    bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(o.data); bm.free()
+    m=o.modifiers.new('r','REMESH'); m.mode='VOXEL'; m.voxel_size=voxel; bpy.ops.object.modifier_apply(modifier='r')
+    s=o.modifiers.new('s','SMOOTH'); s.factor=0.6; s.iterations=liscio; bpy.ops.object.modifier_apply(modifier='s')
+    o.select_set(False); return o
+def pieghe(o,fn):
+    bm=bmesh.new(); bm.from_mesh(o.data); bm.normal_update()
+    nuovi=[(v,v.co+v.normal*fn(loc(v.co))) for v in bm.verts]
+    for v,c in nuovi: v.co=c
+    bm.to_mesh(o.data); bm.free(); o.data.update()
+ALTE=[]
+def copia(o,nome):
+    q=o.copy(); q.data=o.data.copy(); q.name=nome; bpy.context.collection.objects.link(q); return q
+def alta(o,fn,voxel=0.0034):
+    q=copia(o,o.name+'_alta'); bpy.context.view_layer.objects.active=q; q.select_set(True)
+    if voxel:
+        m=q.modifiers.new('r','REMESH'); m.mode='VOXEL'; m.voxel_size=voxel; bpy.ops.object.modifier_apply(modifier='r')
+    else:
+        m=q.modifiers.new('s','SUBSURF'); m.subdivision_type='SIMPLE'; m.levels=4; bpy.ops.object.modifier_apply(modifier='s')
+    q.select_set(False); pieghe(q,fn)
+    for f in q.data.polygons: f.use_smooth=True
+    ALTE.append(q)
+def rumore(p,fx,fz,seme=0):
+    return noise.noise(Vector((p[0]*fx+seme,p[1]*fx,p[2]*fz)))
+def solco(d,largo): return math.exp(-(d/largo)**2)
+def punti(lungo): return 1.0 if math.sin(lungo*1500)>0.2 else 0.0   # impunture
+def cucitura(d,lungo): return -0.0026*solco(d,0.0028)-0.0009*(solco(d-0.007,0.0015)+solco(d+0.007,0.0015))*punti(lungo)
+def piegoline(p,centro,raggio,passo,forza,obliquo=0.0,seme=0):
+    k=solco(math.dist(p,centro),raggio)
+    if k<0.02: return 0
+    fase=(p[2]-centro[2]+obliquo*(p[0]-centro[0]))/passo*math.tau+3.2*rumore(p,14,14,seme)
+    w=math.sin(fase); return forza*k*math.copysign(abs(w)**0.6,w)
+def stoffa(p,forza=1.0):
+    return forza*(0.0026*rumore(p,13,26,3)+0.0014*rumore(p,34,55,7)+0.0005*rumore(p,120,150,9))
+
+def fine_pant(p):
+    x,f,z=p; ax=abs(x); gx=abs(J['L_Calf'][0]); d=stoffa(p)
+    for s in (1,-1):
+        g=(s*gx,J['L_Calf'][1],kz); c=(s*gx,J['L_Foot'][1],az+0.17)
+        d+=piegoline(p,g,0.075,0.034,0.0042,0.5*s,1)+piegoline(p,c,0.07,0.028,0.0048,-0.35*s,2)
+        d+=piegoline(p,(s*0.07,J['L_Thigh'][1]+0.06,hz-0.07),0.08,0.036,0.0036,1.3*s,4)
+    d+=piegoline(p,(0,J['Pelvis'][1]-0.09,hz-0.06),0.09,0.05,0.003,0.0,5)
+    if z<hz-0.06:
+        cx=gx+(J['L_Thigh'][0]-J['L_Calf'][0] if z>kz else 0)*((z-kz)/(hz-kz))
+        d+=cucitura(ax-abs(cx)-0.062,z)*(1 if ax>abs(cx) else 0)+cucitura(ax-abs(cx)+0.058,z)*0.6*(1 if ax<abs(cx) else 0)
+    d+=cucitura(x,z)*(1 if z>hz-0.02 else 0)
+    # cintura con passanti, patta, tasche con cerniera
+    if z>hz+0.075:
+        d+=0.0036-0.0022*solco(z-(hz+0.108),0.002)*punti(x*1.0+f)
+        if abs(math.atan2(x,f-J['Pelvis'][1])*2.2%1.0-0.5)<0.07: d+=0.004
+    d+=cucitura(z-(hz+0.075),x+f)
+    if f>0 and hz-0.02<z<hz+0.075: d+=cucitura(x-0.02,z)
+    if f>0:
+        t=ax-0.085-0.55*(hz+0.06-z)
+        if hz-0.06<z<hz+0.065: d+=0.0032*solco(abs(t)-0.006,0.0025)-0.002*solco(t,0.002)
+    if hz-0.3<z<hz-0.08 and f>-0.03:
+        t=ax-0.155-0.05*max(0,hz-z)
+        d+=0.0026*solco(abs(t)-0.007,0.0028)-0.0012*solco(t,0.003)+0.0013*solco(t,0.004)*(1 if math.sin(z*2100)>0 else 0)
+    if z<0.235: d+=0.0024*solco(z-0.232,0.004)-0.0018*solco(z-0.224,0.0018)
+    if z<az+0.135: d+=-0.0022*solco(z-(az+0.128),0.002)
+    return d
+def fine_giac(p):
+    x,f,z=p; ax=abs(x); orlo=pz-0.035; d=stoffa(p,0.9)
+    busto=1-liscia(sx-0.02,sx+0.035,ax)
+    giogo=sz-0.105+0.32*max(0,ax-0.06)*(1 if ax<sx else 0)
+    # piumino a canali: ogni canale è gonfio e cucito ai bordi
+    if z<giogo-0.012 and busto>0:
+        u=((z-orlo-0.032)/0.066)%1.0
+        gonfio=math.sin(math.pi*u)**0.45
+        d+=busto*(0.0085*(gonfio-0.7)+0.0016*rumore(p,30,90,11)*(1-gonfio))-0.0012*busto*solco(min(u,1-u)*0.066,0.0016)*punti(x+f)
+    if ax>=sx+0.02:
+        gz=J['L_Forearm']; sg=1 if x>0 else -1
+        d+=piegoline(p,(sg*abs(gz[0]),gz[1],gz[2]),0.07,0.027,0.0048,1.4*sg,13)
+    d+=cucitura(z-giogo,x+f)*(1 if ax<sx+0.01 else 0)
+    d+=piegoline(p,(sx*(1 if x>0 else -1),J['Spine2'][1],sz-0.11),0.065,0.03,0.0038,1.8*(1 if x>0 else -1),17)
+    d+=piegoline(p,(0.09*(1 if x>0 else -1),J['Spine1'][1]+0.05,pz+0.12),0.085,0.045,0.0034,0.7*(1 if x>0 else -1),19)
+    # cerniera centrale con denti e tiretto
+    if f>J['Spine1'][1]:
+        d+=0.0032*solco(ax-0.011,0.004)-0.0016*solco(x,0.006)+0.0022*solco(x,0.0035)*(1 if math.sin(z*2000)>0 else 0)
+        if abs(z-(sz-0.03))<0.022 and ax<0.006: d+=0.006
+        # tasca sul petto
+        if 0.045<x<0.14: d+=0.003*solco(abs((z-(sz-0.2))-(x-0.09)*0.55)-0.006,0.0026)-0.002*solco((z-(sz-0.2))-(x-0.09)*0.55,0.0018)
+        # tasche in basso
+        if orlo+0.05<z<orlo+0.19:
+            t=ax-0.105-0.25*(z-orlo-0.05)
+            d+=0.0032*solco(abs(t)-0.006,0.0026)-0.0022*solco(t,0.0018)
+        # toppa
+        if 0.105<x<0.15 and abs(z-(sz-0.09))<0.013: d+=0.0026
+    if z<orlo+0.032: d+=0.004-0.0022*solco(z-(orlo+0.03),0.002)+0.0006*math.sin((x+f)*900)
+    return d
+def fine_collo(p):
+    x,f,z=p; return stoffa(p,0.5)+cucitura(z-(nz+0.05),x+f)+(0.0022*solco(abs(x)-0.01,0.003) if f>J['Neck'][1] else 0)+cucitura(z-(nz-0.02),x+f)
+def fine_polso(p):
+    x,f,z=p; return stoffa(p,0.5)+0.0011*math.sin(z*700+x*200)
+
+def decima(o,tri):
+    bpy.context.view_layer.objects.active=o; o.select_set(True)
+    n=sum(len(p.vertices)-2 for p in o.data.polygons)
+    m=o.modifiers.new('d','DECIMATE'); m.ratio=min(1,tri/n); m.use_collapse_triangulate=True; bpy.ops.object.modifier_apply(modifier='d'); o.select_set(False)
+
+pz=J['Pelvis'][2]; hz=J['L_Thigh'][2]; kz=J['L_Calf'][2]; az=J['L_Foot'][2]; sz=J['L_UpperArm'][2]; nz=J['Neck'][2]; sx=abs(J['L_UpperArm'][0])
+print('MISURE',round(pz,3),round(hz,3),round(kz,3),round(az,3),round(sz,3),round(nz,3),round(sx,3))
+
+# ── pantaloni: bacino misurato (sedere compreso) più le due gambe
+an=[]
+for z in np.linspace(hz-0.07,pz+0.13,11):
+    s=sezione(z) or (0.15,0.1,0.12)
+    k=liscia(hz-0.07,hz+0.02,z)
+    a=s[0]+0.012; fr=s[1]+0.012; die=s[2]+0.008
+    a*=0.82+0.18*k; an.append((mondo(0,J['Pelvis'][1],z),L,F,a,fr-J['Pelvis'][1],die+J['Pelvis'][1],0.9))
+pant=[loft(an)]
+for s in 'LR':
+    anca,gin,cav=[mondo(*J[s+'_'+n]) for n in ('Thigh','Calf','Foot')]
+    d=(gin-anca); lun=d.length
+    P=[anca+UP*0.035,anca.lerp(gin,0.22),anca.lerp(gin,0.55),anca.lerp(gin,0.86),gin,gin.lerp(cav,0.3),gin.lerp(cav,0.62),gin.lerp(cav,0.8),gin.lerp(cav,0.86)]
+    R=[0.092,0.098,0.082,0.072,0.074,0.075,0.082,0.095,0.09]
+    pant.append(tubo(P,R))
+po=unisci('pantaloni',pant,0.0072,12)
+def p_pant(p):
+    x,f,z=p; d=0
+    d+=0.0055*math.exp(-((z-kz)/0.07)**2)*math.sin(z*150+x*30)          # dietro e davanti al ginocchio
+    d+=0.005*math.exp(-((z-(az+0.17))/0.05)**2)*math.sin(z*190+f*40)     # stoffa che si ammucchia sullo scarpone
+    d+=0.004*math.exp(-((z-(hz-0.06))/0.05)**2)*math.sin((z+abs(x)*0.6)*140)  # inguine
+    if z<az+0.135: d+=0.004                                               # orlo
+    if abs(z-(pz+0.085))<0.018: d+=0.005                                  # cintura
+    d-=0.0028*math.exp(-((abs(x)-abs(J['L_Calf'][0])-0.055)/0.006)**2)*(1 if z<hz-0.05 else 0)  # cucitura laterale
+    return d
+pieghe(po,p_pant); alta(po,fine_pant); decima(po,12000)
+
+# ── giacca: busto misurato, spalle, maniche
+an=[]; orlo=pz-0.035
+alte=list(np.linspace(orlo,sz-0.02,16))+[sz+0.015,sz+0.04,nz-0.005]
+for z in alte:
+    s=sezione(z,0.03) or (0.15,0.1,0.1)
+    a,fr,die=s[0]+0.03,s[1]+0.028,s[2]+0.026
+    if z<pz+0.12: a=max(a,(sezione(hz+0.04) or (0.16,0,0))[0]+0.026)
+    a=min(a,sx+0.012)
+    if z>sz-0.02: k=liscia(sz-0.02,nz,z); a=a*(1-k)+0.075*k; fr=fr*(1-k)+0.055*k; die=die*(1-k)+0.065*k
+    yc=J['Spine1'][1]
+    an.append((mondo(0,yc,z),L,F,a,max(0.07,fr-yc),max(0.07,die+yc),0.85))
+giac=[loft(an)]
+for s in 'LR':
+    sp,go,po_=[mondo(*J[s+'_'+n]) for n in ('UpperArm','Forearm','Hand')]
+    interno=sp.lerp(mondo(0,J['Spine2'][1],J[s+'_UpperArm'][2]-0.05),0.45)
+    P=[interno,sp,sp.lerp(go,0.28),sp.lerp(go,0.65),go,go.lerp(po_,0.35),go.lerp(po_,0.82),go.lerp(po_,0.93)]
+    R=[0.064,0.065,0.059,0.052,0.052,0.052,0.041,0.042]
+    giac.append(tubo(P,R))
+go_=unisci('giacca',giac,0.0068,14)
+def p_giac(p):
+    x,f,z=p; d=0
+    ax=abs(x)
+    busto=1-liscia(sx-0.01,sx+0.05,ax)
+    d-=0.0062*busto*abs(math.cos((z-orlo)/0.068*math.pi))**14*(1 if z<sz-0.04 else 0)   # trapunte
+    d+=0.004*busto*math.exp(-((z-(pz+0.13))/0.06)**2)*math.sin(z*150+x*25)           # stoffa sopra la vita
+    if z<orlo+0.03: d+=0.006                                                          # elastico in fondo
+    if ax>sx:                                                                         # pieghe al gomito
+        gz=J['L_Forearm']; q=math.dist((ax,f,z),(abs(gz[0]),gz[1],gz[2]))
+        d+=0.005*math.exp(-(q/0.07)**2)*math.sin((ax-z)*170)
+    return d
+pieghe(go_,p_giac); alta(go_,fine_giac); decima(go_,18000)
+
+# ── colletto e manichette dei guanti
+an=[]
+for k,(z,r) in enumerate(((nz-0.045,0.092),(nz-0.01,0.077),(nz+0.03,0.072),(nz+0.062,0.074),(nz+0.078,0.072),(nz+0.082,0.064),(nz+0.068,0.06))):
+    an.append((mondo(0,J['Neck'][1]+0.008+min(k,5)*0.004,z),L,F,r*1.03,r*1.1,r*1.14,1.0))
+V,Fc=loft(an,40); col=maglia('colletto',V,Fc[:-2])
+gua=[]
+for s in 'LR':
+    go,po_=mondo(*J[s+'_Forearm']),mondo(*J[s+'_Hand'])
+    V,Fc=tubo([go.lerp(po_,0.78),go.lerp(po_,0.86),go.lerp(po_,1.0),go.lerp(po_,1.08)],[0.05,0.047,0.04,0.036],28,4); gua.append(maglia('polso'+s,V,Fc[:-2]))
+alta(col,fine_collo,0)
+for g in gua: alta(g,fine_polso,0)
+
+# ── pesi sulle ossa
+NOMI=['Pelvis','Spine','Spine1','Spine2','Neck','L_Clavicle','L_UpperArm','L_Forearm','L_Hand','R_Clavicle','R_UpperArm','R_Forearm','R_Hand','L_Thigh','L_Calf','R_Thigh','R_Calf']
+I={n:i for i,n in enumerate(NOMI)}
+def w_pant(p):
+    x,f,z=p; s='L' if x>0 else 'R'; ax=abs(x)
+    gamba=1-liscia(hz-0.12,hz+0.05,z)
+    gamba*=liscia(-0.015,0.055,ax) if z>hz-0.11 else 1
+    cal=1-liscia(kz-0.075,kz+0.065,z)
+    w={'Pelvis':1-gamba,s+'_Thigh':gamba*(1-cal),s+'_Calf':gamba*cal}
+    altro=(0.5-liscia(-0.04,0.04,ax)*0.5)*gamba
+    if altro>0 and z>hz-0.11: w[('R' if s=='L' else 'L')+'_Thigh']=altro*0.6; w['Pelvis']+=altro*0.4; w[s+'_Thigh']*=1-altro
+    return w
+def busto_w(z):
+    q=[(J['Pelvis'][2],'Pelvis'),(J['Spine'][2]+0.02,'Spine'),(J['Spine1'][2]+0.03,'Spine1'),(J['Spine2'][2]+0.04,'Spine2')]
+    if z<=q[0][0]: return {'Pelvis':1}
+    for (a,na),(b,nb) in zip(q,q[1:]):
+        if z<=b: t=(z-a)/max(1e-6,b-a); return {na:1-t,nb:t}
+    return {'Spine2':1}
+def seg_d(p,a,b):
+    ab=b-a; t=np.clip(np.dot(p-a,ab)/np.dot(ab,ab),0,1); return float(np.linalg.norm(p-a-ab*t)),float(np.dot(p-a,ab)/np.linalg.norm(ab))
+def w_giac(p):
+    x,f,z=p; s='L' if x>0 else 'R'; sp,go,po_=[J[s+'_'+n] for n in ('UpperArm','Forearm','Hand')]
+    d1,al1=seg_d(p,sp,go); d2,al2=seg_d(p,go,po_); l1=float(np.linalg.norm(go-sp))
+    braccio=liscia(-0.06,0.085,al1)*(1-liscia(0.075,0.12,min(d1,d2))) if abs(x)>sx-0.06 else 0
+    av=liscia(l1-0.065,l1+0.065,al1) if al1<l1+0.07 else 1
+    if d2<d1 and d2<0.085 and al2>0.02 and abs(x)>sx: braccio=1; av=liscia(-0.065,0.065,al2) if al2<0.065 else 1
+    w={k:v*(1-braccio) for k,v in busto_w(z).items()}
+    spalla=liscia(0.07,sx,abs(x))*liscia(sz-0.12,sz-0.02,z)*(1-braccio)*0.65
+    for k in w: w[k]*=1-spalla
+    w[s+'_Clavicle']=spalla
+    w[s+'_UpperArm']=braccio*(1-av); w[s+'_Forearm']=braccio*av
+    return w
+PEZZI=[(po,0,w_pant),(go_,1,w_giac),(col,2,lambda p:{'Neck':0.45,'Spine2':0.55})]
+for g in gua:
+    s=g.name[-1] if g.name[-1] in 'LR' else g.name.split('.')[0][-1]
+    PEZZI.append((g,3,(lambda s:(lambda p:{s+'_Forearm':1}))(s)))
+BASSE=[po,go_,col]+gua
+for o in BASSE:
+    bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm,faces=bm.faces)
+    if o is po or o is go_: bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+    bm.to_mesh(o.data); bm.free()
+    for f in o.data.polygons: f.use_smooth=True
+bpy.ops.object.select_all(action='DESELECT')
+for o in BASSE: o.select_set(True)
+bpy.context.view_layer.objects.active=po
+bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+bpy.ops.uv.smart_project(angle_limit=math.radians(70),island_margin=0.003)
+bpy.ops.object.mode_set(mode='OBJECT')
+
+sc=bpy.context.scene; sc.render.engine='CYCLES'
+for o in bpy.data.objects: # il corpo dell'atleta non deve fare ombra dentro la tuta
+    if o not in BASSE and o not in ALTE: o.hide_render=True
+pref=bpy.context.preferences.addons['cycles'].preferences
+for tipo in ('OPTIX','CUDA','HIP','ONEAPI'):
+    try:
+        pref.compute_device_type=tipo; pref.get_devices()
+        if any(d.type==tipo for d in pref.devices):
+            for d in pref.devices: d.use=True
+            sc.cycles.device='GPU'; break
+    except Exception: pass
+sc.world=bpy.data.worlds.new('w'); sc.world.light_settings.distance=0.045
+def immagine(nome,lato,colore):
+    i=bpy.data.images.new(nome,lato,lato,alpha=False); i.colorspace_settings.name='Non-Color'; i.generated_color=colore; return i
+IN_=immagine('n',2048,(0.5,0.5,1,1)); IAO=immagine('ao',1024,(1,1,1,1))
+mat=bpy.data.materials.new('cottura'); mat.use_nodes=True; nodo=mat.node_tree.nodes.new('ShaderNodeTexImage')
+for o in BASSE: o.data.materials.clear(); o.data.materials.append(mat)
+for o in BASSE: # la maglia leggera riceve soltanto: non deve fare ombra a quella fine mentre si cuoce
+    for v in ('visible_camera','visible_diffuse','visible_glossy','visible_transmission','visible_shadow','visible_volume_scatter'): setattr(o,v,False)
+for tipo_,img,campioni in (('NORMAL',IN_,6),('AO',IAO,48)):
+    nodo.image=img; mat.node_tree.nodes.active=nodo; sc.cycles.samples=campioni
+    for basso,alto in zip(BASSE,ALTE):
+        for o in BASSE+ALTE: o.hide_render=True; o.select_set(False)
+        basso.hide_render=False; alto.hide_render=False; alto.select_set(True); basso.select_set(True); bpy.context.view_layer.objects.active=basso
+        bpy.ops.object.bake(type=tipo_,use_selected_to_active=True,cage_extrusion=0.014,max_ray_distance=0.035,margin=10,use_clear=False,normal_space='TANGENT')
+for img,nome,q in ((IN_,'_n.jpg',90),(IAO,'_ao.jpg',88)):
+    img.filepath_raw=OUT+nome; img.file_format='JPEG'; img.save(quality=q)
+
+P=[];N=[];C=[];SI=[];SW=[];UV=[];IDX=[]
+for o,tipo,wf in PEZZI:
+    me=o.data; uvs=me.uv_layers.active.data; visti={}
+    norm=[v.normal.copy() for v in me.vertices]
+    for f in me.polygons:
+        for li in f.loop_indices:
+            vi=me.loops[li].vertex_index; uv=uvs[li].uv; chiave=(vi,round(uv.x,5),round(uv.y,5))
+            if chiave not in visti:
+                v=me.vertices[vi]; p=loc(v.co); c=v.co; n=norm[vi]
+                visti[chiave]=len(P); P.append((c.x,c.z,-c.y)); N.append((n.x,n.z,-n.y)); C.append((float(p[0]),float(p[2]),float(p[1]),float(tipo))); UV.append((uv.x,uv.y))
+                w=sorted(((I[k],q) for k,q in wf(p).items() if q>0.004),key=lambda q:-q[1])[:4]
+                t=sum(q for _,q in w) or 1
+                w=[(i,q/t) for i,q in w]+[(0,0)]*(4-len(w)); SI.append([i for i,_ in w]); SW.append([q for _,q in w])
+            IDX.append(visti[chiave])
+assert len(P)<65536,len(P)
+with open(OUT+'.bin','wb') as fh:
+    for a,t in ((P,np.float32),(N,np.float32),(C,np.float32),(SW,np.float32),(SI,np.uint16),(UV,np.float32),(IDX,np.uint16)):
+        b=np.array(a,t).tobytes(); fh.write(b+b'\0'*((4-len(b)%4)%4))
+json.dump(dict(ossa=NOMI,vertici=len(P),indici=len(IDX),misure=dict(orlo=float(orlo),spalla=float(sz),collo=float(nz),anca=float(hz),ginocchio=float(kz),caviglia=float(az),sx=float(sx))),open(OUT+'.json','w'))
+print('FATTO',len(P),len(IDX)//3)

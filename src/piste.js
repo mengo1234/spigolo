@@ -25,7 +25,5 @@ const INVENTATE = [
 ]
 
 // Le piste di Racines hanno lunghezza e pendenze vere. Due piccole rampe sono aggiunte per giocare.
-// L'impianto che corre accanto a ogni pista: numero di posti e colore delle cupole (turchese, blu a Malga Calice).
-const TURCHESE = 0x1aa6b4, IMPIANTI = { 'r-kalcher': { posti: 4, colore: 0x1d55b8 }, 'r-saxner': { posti: 6, colore: TURCHESE }, 'r-saxner2': { posti: 6, colore: TURCHESE }, 'r-blosegg': { posti: 4, colore: TURCHESE }, 'r-profi': { posti: 6, colore: TURCHESE }, 'r-bosco': { posti: 4, colore: TURCHESE } }
-const vere = RACINES.map((p) => ({ ...p, impianto: IMPIANTI[p.id], zona: 'racines', a: 6, l: 66, sotto: `${p.alto} → ${p.basso} m · fino a ${p.massima}°`, salti: [salto(Math.round(p.lunga * 0.34), 0, 0.7), salto(Math.round(p.lunga * 0.7), p.lunga % 7 - 3, 0.9)] }))
+const vere = RACINES.map((p) => ({ ...p, zona: 'racines', a: 6, l: 66, sotto: `${p.alto} → ${p.basso} m · fino a ${p.massima}°`, salti: [salto(Math.round(p.lunga * 0.34), 0, 0.7), salto(Math.round(p.lunga * 0.7), p.lunga % 7 - 3, 0.9)] }))
 export const PISTE = [...vere, ...INVENTATE].map((p) => ({ ...p, oggetti: oggetti(p) }))

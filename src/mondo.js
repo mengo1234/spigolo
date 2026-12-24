@@ -1,6 +1,7 @@
 // La montagna: pista battuta, bosco, cime, mare di nubi, seggiovia, luce del mattino.
 import * as THREE from 'three'
 import { creaRifugio } from './rifugio.js'
+import { Impianti } from './impianti.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { LUNGO, costante, rampa, RAMPA } from './pista.js'
 
@@ -49,11 +50,12 @@ export class Mondo {
   }
   normale(x, z, v = new THREE.Vector3()) { const e = 0.35; return v.set(this.altezza(x - e, z) - this.altezza(x + e, z), 2 * e, this.altezza(x, z - e) - this.altezza(x, z + e)).normalize() }
 
-  prepara({ pendenza = 13, profilo = null, salti = [], oggetti = [], fine = null, gobbe = 0, linea = null, porte = false }) {
+  prepara({ pendenza = 13, profilo = null, salti = [], oggetti = [], fine = null, gobbe = 0, linea = null, porte = false, impianti = null }) {
     this.profilo = profilo ?? costante(pendenza); this.quote.image.data.set(this.profilo.quota); this.quote.needsUpdate = true
     this.salti = salti; this.u.uNSalti.value = salti.length; salti.forEach((j, i) => this.u.uSalti.value[i].set(j.s, j.l, j.h))
-    this.oggetti = oggetti; this.fine = fine; this.rotta = null; this.impianto = null; this.presi.clear(); this.u.uPiano.value.set(0, 0, 0, 0); this.gobbe = this.u.uGobbe.value = gobbe
+    this.oggetti = oggetti; this.fine = fine; this.rotta = null; this.presi.clear(); this.u.uPiano.value.set(0, 0, 0, 0); this.gobbe = this.u.uGobbe.value = gobbe
     this.funzioneLinea = linea; this.conPorte = porte; this.cella = null
+    this.impianti.prepara(impianti ?? [{ posti: 4, nome: 'Seggiovia', p: [[-120, 29], [(fine ?? 2600) + 260, 29]] }], (x, z) => this.altezza(x, z))
   }
 
   luci() {
@@ -155,16 +157,6 @@ export class Mondo {
   }
 
   bosco() {
-    const ramo = () => { // un ramo visto dall'alto: aghi scuri e neve appoggiata
-      const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); let k = 1
-      const tratto = (ax, ay, bx, by, w, col) => { x.strokeStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke() }
-      const aghi = (ax, ay, bx, by, lun) => { for (let t = 0; t <= 1; t += 0.035) for (const l of [-1, 1]) { const px = ax + (bx - ax) * t, py = ay + (by - ay) * t, a = Math.atan2(by - ay, bx - ax) + l * (0.75 + 0.3 * caso(++k)), L = lun * (1 - t * 0.55) * (0.6 + 0.6 * caso(++k)); tratto(px, py, px + Math.cos(a) * L, py + Math.sin(a) * L, 3.2, `rgb(${18 + 22 * caso(++k)},${48 + 34 * caso(++k)},${34 + 20 * caso(++k)})`) } }
-      const rami = [[128, 250, 128, 12]]
-      for (let i = 0; i < 8; i++) { const y = 225 - i * 26, L = 100 * (1 - i / 10); for (const l of [-1, 1]) rami.push([128, y, 128 + l * L, y - 34 - 10 * caso(++k)]) }
-      for (const r of rami) { tratto(...r, 4, '#3a2a1c'); aghi(...r, 27) }
-      for (const [ax, ay, bx, by] of rami) for (let t = 0.05; t < 0.95; t += 0.07) { if (caso(++k) < 0.3) continue; const px = ax + (bx - ax) * t + (caso(++k) - 0.5) * 9, py = ay + (by - ay) * t + (caso(++k) - 0.5) * 9; x.fillStyle = `rgba(${228 + 24 * caso(++k)},${238 + 16 * caso(++k)},255,${0.75 + 0.25 * caso(++k)})`; x.beginPath(); x.ellipse(px, py, 5 + 8 * caso(++k) * (1 - t * 0.5), 3.5 + 4 * caso(++k), Math.atan2(by - ay, bx - ax), 0, 7); x.fill() }
-      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t
-    }
     const abete = (strati, perGiro, seme, spesso) => {
       const pos = [], uv = [], nor = [], idx = []
       const punto = (x, y, z, u, v) => { pos.push(x, y, z); uv.push(u, v); const n = new THREE.Vector3(x * 4, 0.45, z * 4).normalize(); nor.push(n.x, n.y, n.z) }
@@ -180,8 +172,12 @@ export class Mondo {
       for (let k = 0; k < 3; k++) { const a = k / 3 * 3.1416, c = Math.cos(a) * 0.022, s = Math.sin(a) * 0.022, b = pos.length / 3; punto(-c, -0.06, -s, 0.49, 0.02); punto(c, -0.06, s, 0.51, 0.02); punto(-c * 0.2, 1.02, -s * 0.2, 0.49, 0.12); punto(c * 0.2, 1.02, s * 0.2, 0.51, 0.12); idx.push(b, b + 1, b + 2, b + 2, b + 1, b + 3) }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return g
     }
-    const map = ramo(), m = new THREE.MeshStandardMaterial({ map, roughness: 0.9, side: THREE.DoubleSide, alphaTest: 0.32, envMapIntensity: 0.7 })
-    m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);') } // luce morbida anche sul rovescio dei rami
+    // il ramo è costruito ago per ago e fotografato in Blender (strumenti/ramo.py)
+    const map = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}alberi/ramo.webp`); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8
+    const m = new THREE.MeshStandardMaterial({ map, roughness: 0.9, side: THREE.DoubleSide, alphaTest: 0.3, alphaToCoverage: true, envMapIntensity: 0.7 })
+    m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);')
+      // da lontano gli aghi non si assottigliano fino a sparire
+      .replace('#include <alphatest_fragment>', 'diffuseColor.a*=1.+.3*max(0.,log2(max(length(dFdx(vMapUv*768.)),length(dFdy(vMapUv*768.)))));\n#include <alphatest_fragment>') } // luce morbida anche sul rovescio dei rami
     this.alberi = [[abete(30, 9, 1, 0.8), 90], [abete(26, 8, 50, 0.9), 90], [abete(13, 6, 9, 1.2), 900]].map(([g, n], i) => {
       const o = new THREE.InstancedMesh(g, m, n); o.castShadow = i < 2; o.frustumCulled = false; const c = new THREE.Color(); for (let k = 0; k < n; k++) { const q = 0.72 + 0.42 * caso(k * 7.1 + i); o.setColorAt(k, c.setRGB(q * (0.92 + 0.16 * caso(k + 3)), q, q * (0.95 + 0.12 * caso(k + 9)))) } o.count = 0; this.scena.add(o); return o
     })
@@ -196,16 +192,7 @@ export class Mondo {
     // Porte da gigante: due pali e un telo
     const porta = mergeGeometries([cil(0.017, 1.95), cil(0.017, 1.95).translate(0.72, 0, 0), new THREE.BoxGeometry(0.72, 0.5, 0.012).translate(0.36, 1.35, 0)])
     this.porteR = ist(porta, std(0xd9201c), 14); this.porteB = ist(porta, std(0x1657b8), 14)
-    // Seggiovia
-    const pil = mergeGeometries([new THREE.CylinderGeometry(0.22, 0.42, 13, 12).translate(0, 6.5, 0), new THREE.BoxGeometry(5.4, 0.3, 0.4).translate(0, 12.8, 0), new THREE.BoxGeometry(0.25, 0.5, 2.2).translate(-2.5, 12.5, 0), new THREE.BoxGeometry(0.25, 0.5, 2.2).translate(2.5, 12.5, 0)])
-    this.piloni = ist(pil, std(0x7d8894, { metalness: 0.5, roughness: 0.5 }), 8)
-    const seg = mergeGeometries([cil(0.03, 2.3, -1.15, 6), new THREE.BoxGeometry(2, 0.09, 0.5).translate(0, -2.75, 0), new THREE.BoxGeometry(2, 0.62, 0.06).translate(0, -2.45, 0.27), cil(0.025, 0.9, -2.5, 6).translate(-1, 0, 0), cil(0.025, 0.9, -2.5, 6).translate(1, 0, 0), new THREE.BoxGeometry(2.05, 0.04, 0.04).translate(0, -2.1, 0)])
-    this.seggiole = ist(seg, std(0x24303c, { roughness: 0.45 }), 40)
-    // Cupole antivento: fumé sopra, fascia colorata (a Racines turchese o blu)
-    const cupola = new THREE.CylinderGeometry(0.86, 0.86, 2.14, 20, 1, true, 1.15, 2.25).rotateZ(Math.PI / 2).translate(0, -2.3, 0.12)
-    this.cupole = ist(cupola, new THREE.MeshStandardMaterial({ color: 0x22323f, roughness: 0.08, metalness: 0.6, transparent: true, opacity: 0.62, side: THREE.DoubleSide }), 40, false)
-    this.fasce = ist(mergeGeometries([new THREE.BoxGeometry(2.2, 0.34, 0.08).translate(0, -2.62, 0.34), new THREE.BoxGeometry(2.2, 0.2, 0.08).translate(0, -2.5, -0.74)]), std(0x1aa6b4, { roughness: 0.3 }), 40)
-    this.funi = [-2.5, 2.5].map((dx) => { const l = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(200 * 3), 3)), new THREE.LineBasicMaterial({ color: 0x1c232b })); l.userData.dx = dx; l.frustumCulled = false; this.scena.add(l); return l })
+    this.impianti = new Impianti(this.scena, centro)
     const R = this.rifugio = creaRifugio(); this.scena.add(R)
     const c = document.createElement('canvas'); c.width = 512; c.height = 96; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
     this.cartello = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, fog: false, depthWrite: false })); this.cartello.scale.set(10, 1.9, 1); this.cartello.position.set(0, 9.5, 0); this.cartello.visible = false; R.add(this.cartello)
@@ -254,11 +241,11 @@ export class Mondo {
   riposiziona(s0) {
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0)
     const metti = (o, x, s, y = 0, sc = 1, ry = 0, sx = sc) => { if (o.count >= o.instanceMatrix.count) return; const z = -s; M.compose(V.set(x, this.altezza(x, z) + y, z), Q.setFromAxisAngle(Y, ry), S.set(sx, sc, sx)); o.setMatrixAt(o.count++, M) }
-    const tutti = [...this.alberi, this.pali, this.cime_pali, this.dischi, this.porteR, this.porteB, this.piloni, ...this.bandiere, this.segnali]
+    const tutti = [...this.alberi, this.pali, this.cime_pali, this.dischi, this.porteR, this.porteB, ...this.bandiere, this.segnali]
     for (const o of tutti) o.count = 0
     let rs = Math.round((s0 + 60) / 420) * 420 + 95, latoRifugio = -1, nome = null
     if (this.rifugiVeri) { const r = this.rifugiVeri.find(([q]) => q > s0 - 25) ; rs = r ? r[0] : -1000; latoRifugio = r?.[1] ?? -1; nome = r?.[2] ?? null }
-    const fuori = latoRifugio > 0 ? 44 : 27 // a destra passa la seggiovia: il rifugio sta oltre
+    const fuori = [27, 44, 62].find((q) => !this.impianti.occupato(latoRifugio * q, rs, 13)) ?? 62 // mai sotto una seggiovia
     const rx = centro(rs) + latoRifugio * fuori, P = this.u.uPiano.value
     P.set(0, 0, 0, 0); const piano = this.altezza(rx - latoRifugio * 8, -rs)
     if (rs > -500) P.set(rx, -rs + 2, piano, 13)
@@ -270,7 +257,7 @@ export class Mondo {
         if (k > 9 && !vicino && c % 2) continue
         const s = (c + caso(id)) * passo, d = 20.5 + Math.pow(caso(id + 0.31), 1.5) * (lato < 0 ? 78 : 62)
         const radura = Math.sin(s * 0.013 + lato * 2) > 0.72 && d < 40; if (radura) continue
-        const seg = lato > 0 && Math.abs(d - 29) < 6; if (seg) continue
+        if (this.impianti.occupato(lato * d, s)) continue // corridoio della seggiovia
         if (rs > -500 && lato === latoRifugio && s > rs - 30 && s < rs + 14 && d < fuori + 17) continue // radura davanti al rifugio
         const h = 6.5 + 9.5 * caso(id + 0.77), t = vicino && d < 48 ? (caso(id + 0.5) > 0.5 ? 0 : 1) : 2
         metti(this.alberi[t], centro(s) + lato * d, s, -0.25, h, caso(id + 0.9) * 6.28, h * (0.95 + 0.4 * caso(id + 0.2)))
@@ -286,13 +273,10 @@ export class Mondo {
     for (const j of this.salti) if (j.s > s0 - 20 && j.s < s0 + 220) for (const l of [-1, 1]) metti(this.segnali, centro(j.s) + j.l + l * (RAMPA.mezza + 0.5), j.s - 0.4)
     this.arco.visible = !!this.fine && this.fine < s0 + 500 && this.fine > s0 - 40
     if (this.arco.visible) this.arco.position.set(centro(this.fine), this.altezza(centro(this.fine), -this.fine) - 0.3, -this.fine)
-    const q0 = Math.floor((s0 - 40) / 62)
-    for (let q = q0; q < q0 + 8; q++) metti(this.piloni, centro(q * 62) + 29, q * 62, -0.5)
     for (const o of tutti) o.instanceMatrix.needsUpdate = true
-    for (const f of this.funi) { const a = f.geometry.attributes.position; for (let i = 0; i < 200; i++) { const s = s0 - 40 + i * 2.2; a.setXYZ(i, this.xFune(s) + f.userData.dx, this.yFune(s), -s) } a.needsUpdate = true }
     this.rifugio.visible = rs > -500
     this.rifugio.position.set(rx, piano - 0.15, -rs); this.rifugio.rotation.y = -latoRifugio * 0.7
-    if (nome !== this.nomeRifugio) { this.nomeRifugio = nome; this.cartello.visible = !!nome; if (nome) this.scrivi(nome) }
+    if (nome !== this.nomeRifugio) { this.nomeRifugio = nome; this.rifugio.userData.scegli(nome); this.cartello.visible = !!nome; if (nome) this.scrivi(nome) }
     this.striscia.visible = !!this.funzioneLinea
     if (this.funzioneLinea) {
       const a = this.striscia.geometry.attributes.position
@@ -300,9 +284,6 @@ export class Mondo {
       a.needsUpdate = true
     }
   }
-  xFune(s) { const q = Math.floor(s / 62), t = s / 62 - q; return centro(q * 62) * (1 - t) + centro((q + 1) * 62) * t + 29 }
-  yFune(s) { const q = Math.floor(s / 62), t = s / 62 - q, y = (k) => { const S = k * 62; return this.altezza(centro(S) + 29, -S) + 12.1 }; return y(q) * (1 - t) + y(q + 1) * t - 7 * t * (1 - t) }
-
   aggiorna(camera, s, t) {
     this.u.uTempo.value = t
     const x = centro(s), y = this.altezza(x, -s), tan = Math.tan(this.profilo.pendenza(s + 20) * Math.PI / 180)
@@ -314,11 +295,7 @@ export class Mondo {
     const k = 84 / 2048 * 4, cx = Math.round(x / k) * k, cz = Math.round((-s - 20) / k) * k, cy = Math.round((y - 20 * tan) / k) * k
     this.sole.target.position.set(cx, cy, cz); this.sole.position.copy(this.sole.target.position).addScaledVector(SOLE, 110)
     const M = new THREE.Matrix4(); let n = 0
-    const imp = this.impianto, largo = new THREE.Vector3((imp?.posti ?? 4) / 4, 1, 1)
-    for (let i = 0; i < 40; i++) { const su = i % 2, base = Math.floor((s - 40) / 18) * 18 + Math.floor(i / 2) * 18, S = base + (su ? -1 : 1) * ((t * 2.4) % 18); M.makeRotationY(su ? 0 : Math.PI); M.scale(largo); M.setPosition(this.xFune(S) + (su ? -2.5 : 2.5), this.yFune(S), -S); this.seggiole.setMatrixAt(n, M); this.cupole.setMatrixAt(n, M); this.fasce.setMatrixAt(n++, M) }
-    for (const o of [this.seggiole, this.cupole, this.fasce]) { o.count = n; o.instanceMatrix.needsUpdate = true }
-    this.cupole.visible = this.fasce.visible = !!imp
-    if (imp) this.fasce.material.color.setHex(imp.colore)
+    this.impianti.muovi(s, t)
   }
 }
 

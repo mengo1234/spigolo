@@ -1,81 +1,229 @@
-// Il rifugio, disegnato a occhio sulle foto pubbliche dei rifugi di Racines (tipo Saxnerhütte):
-// lungo e basso, legno scuro, tetto largo carico di neve, terrazza con tavoli, veranda a vetri,
-// casetta accanto e gente fuori. Forme nostre: nessuna foto è copiata dentro l'app.
+// I rifugi, rifatti guardando le foto pubbliche di quelli di Racines: la Kalcheralm (frontone largo con le travi a vista,
+// terrazza piena, la tenda conica bianca accanto, gli sci piantati nella neve) e il tipo Saxnerhütte (lungo e basso,
+// ali di legno, veranda). Forme nostre: nessuna foto è copiata dentro l'app.
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
-export function creaRifugio() {
-  const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.82, ...o })
-  const assi = (base, scura) => { // tavole orizzontali
-    const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d')
-    for (let i = 0; i < 16; i++) { x.fillStyle = base; x.fillRect(0, i * 16, 64, 16); x.fillStyle = `rgba(0,0,0,${0.06 + ((i * 7) % 5) * 0.035})`; x.fillRect(0, i * 16, 64, 16); x.fillStyle = scura; x.fillRect(0, i * 16, 64, 2) }
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t
+const caso = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x) }
+
+/** Texture disegnata più la sua mappa di rilievo, ricavata dalle stesse altezze: il legno e la pietra non sono piatti. */
+function materiale(disegna, { w = 256, h = 256, forza = 2.5, ruvido = 0.82, metri = 2 } = {}) {
+  const c = document.createElement('canvas'), a = document.createElement('canvas'); c.width = a.width = w; c.height = a.height = h
+  const x = c.getContext('2d'), y = a.getContext('2d'); disegna(x, y, w, h)
+  const alte = y.getImageData(0, 0, w, h).data, n = new ImageData(w, h)
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const q = (u, v) => alte[(((v + h) % h) * w + ((u + w) % w)) * 4] / 255
+    const nx = (q(i - 1, j) - q(i + 1, j)) * forza, ny = (q(i, j + 1) - q(i, j - 1)) * forza, l = Math.hypot(nx, ny, 1), k = (j * w + i) * 4
+    n.data[k] = 127.5 + 127.5 * nx / l; n.data[k + 1] = 127.5 + 127.5 * ny / l; n.data[k + 2] = 127.5 + 127.5 / l; n.data[k + 3] = 255
   }
-  const legno = std(0xffffff, { map: assi('#8a5428', '#3d2210') }), scuro = std(0x3c2415), neve = std(0xeef2f8, { roughness: 0.92 })
-  const pietra = std(0x77716a), telaio = std(0xd8d2c4), vetro = std(0x1b2733, { roughness: 0.12, metalness: 0.5, emissive: 0xffa54a, emissiveIntensity: 0.22 })
+  const b = document.createElement('canvas'); b.width = w; b.height = h; b.getContext('2d').putImageData(n, 0, 0)
+  const tex = (img, colore) => { const t = new THREE.CanvasTexture(img); if (colore) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t }
+  const map = tex(c, true), m = new THREE.MeshStandardMaterial({ map, normalMap: tex(b), roughness: ruvido, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: 0.12 }); m.userData.metri = metri; return m
+}
+function legno(tono) {
+  return materiale((x, y, w, h) => {
+    const tavole = 9
+    for (let i = 0; i < tavole; i++) {
+      const y0 = i * h / tavole, a = h / tavole, l = 0.75 + 0.4 * caso(i + tono.length)
+      const [r, g, b] = tono.map((v) => v * l); x.fillStyle = `rgb(${r},${g},${b})`; x.fillRect(0, y0, w, a); y.fillStyle = '#bbb'; y.fillRect(0, y0, w, a)
+      for (let k = 0; k < 26; k++) { const yy = y0 + caso(i * 31 + k) * a; x.strokeStyle = `rgba(25,12,4,${0.12 + 0.3 * caso(k + i)})`; x.lineWidth = 0.6 + caso(k) * 1.4; x.beginPath(); x.moveTo(0, yy); for (let s = 0; s <= w; s += 32) x.lineTo(s, yy + Math.sin(s * 0.04 + k + i) * 1.6); x.stroke() }
+      for (let k = 0; k < 2; k++) { const cx = caso(i * 7 + k) * w, cy = y0 + a * 0.5; x.fillStyle = 'rgba(30,14,4,.6)'; x.beginPath(); x.ellipse(cx, cy, 6, 3, 0, 0, 7); x.fill() }
+      x.fillStyle = '#140a04'; x.fillRect(0, y0, w, 3); y.fillStyle = '#222'; y.fillRect(0, y0, w, 4)
+      const g1 = caso(i * 3.7) * w; x.fillRect(g1, y0, 2, a); y.fillRect(g1, y0, 3, a); x.fillStyle = '#2a2a2a'; for (const d of [-8, 8]) for (const e of [0.25, 0.75]) x.fillRect(g1 + d, y0 + a * e, 2.5, 2.5)
+    }
+  }, { metri: 1.7 })
+}
+function pietra() {
+  return materiale((x, y, w, h) => {
+    x.fillStyle = '#b9b2a6'; x.fillRect(0, 0, w, h); y.fillStyle = '#333'; y.fillRect(0, 0, w, h)
+    for (let r = 0, yy = 0; yy < h; r++) {
+      const a = 34 + 14 * caso(r); let xx = -caso(r * 3) * 40
+      for (let k = 0; xx < w; k++) {
+        const l = 38 + 44 * caso(r * 17 + k), v = 80 + 75 * caso(r * 5 + k * 2)
+        for (const [ctx, col] of [[x, `rgb(${v + 8},${v + 2},${v - 8})`], [y, '#ccc']]) { ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(xx + 3, yy + 3, l - 5, a - 5, 9); ctx.fill() }
+        for (let p = 0; p < 30; p++) { x.fillStyle = `rgba(${caso(p) > 0.5 ? '255,255,255' : '0,0,0'},.14)`; x.fillRect(xx + 5 + caso(p + k) * (l - 10), yy + 5 + caso(p * 2 + r) * (a - 10), 3, 2) }
+        xx += l
+      }
+      yy += a
+    }
+  }, { forza: 3.5, metri: 2.2 })
+}
+
+/** Raccoglie i pezzi per materiale; le texture si ripetono in metri, non per faccia. */
+function cantiere() {
   const R = new THREE.Group(), perMat = new Map()
   const metti = (g, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
     g = g.index ? g.toNonIndexed() : g
     g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1)))
     if (!perMat.has(m)) perMat.set(m, []); perMat.get(m).push(g)
   }
-  const scatola = (w, h, d, m, x, y, z, rx, ry, rz) => metti(new THREE.BoxGeometry(w, h, d), m, x, y, z, rx, ry, rz)
-  const finestra = (x, y, z, w = 1, h = 1) => { scatola(w + 0.18, h + 0.18, 0.08, telaio, x, y, z); scatola(w, h, 0.1, vetro, x, y, z + 0.02); scatola(0.06, h, 0.12, telaio, x, y, z + 0.02) }
-  // Tetto a due falde con la trave di colmo lungo x, con lo spessore della neve sopra.
-  const tetto = (lungo, mezzo, alzata, y, x, z, giro) => {
-    const a = Math.atan2(alzata, mezzo), falda = Math.hypot(alzata, mezzo) + 0.15
-    for (const l of [-1, 1]) {
-      const cz = l * mezzo / 2, cy = y + alzata / 2
-      for (const [m, spess, su, extra] of [[scuro, 0.2, 0, 0], [neve, 0.42, 0.3, -0.12]]) {
-        const g = new THREE.BoxGeometry(lungo + extra, spess, falda + extra); g.rotateX(l * a); g.translate(0, cy + su, cz); g.rotateY(giro); metti(g, m, x, 0, z)
-      }
+  const scatola = (w, h, d, m, x, y, z, rx, ry, rz, r = 0.02) => metti(Math.min(w, h, d) < 0.2 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 1, Math.min(r, w / 2.2, h / 2.2, d / 2.2)), m, x, y, z, rx, ry, rz)
+  const trave = (a, b, lato, m) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), g = new THREE.BoxGeometry(lato, d.length(), lato); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); const c = A.add(B).multiplyScalar(0.5); metti(g, m, c.x, c.y, c.z) }
+  const chiudi = () => {
+    for (const [m, g] of perMat) {
+      const q = mergeGeometries(g.map((o) => { for (const k of Object.keys(o.attributes)) if (k !== 'position' && k !== 'normal') o.deleteAttribute(k); return o }))
+      const p = q.attributes.position, n = q.attributes.normal, uv = new Float32Array(p.count * 2), s = m.userData.metri ?? 1
+      for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); uv[i * 2] = (ax > az && ax > ay ? p.getZ(i) : p.getX(i)) / s; uv[i * 2 + 1] = (ay > ax && ay > az ? p.getZ(i) : p.getY(i)) / s }
+      q.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+      const o = new THREE.Mesh(q, m); o.castShadow = o.receiveShadow = true; R.add(o)
     }
-    const t = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-mezzo + 0.6, 0), new THREE.Vector2(mezzo - 0.6, 0), new THREE.Vector2(0, alzata - 0.2)]), { depth: lungo - 1.2, bevelEnabled: false })
-    t.translate(0, y, -(lungo - 1.2) / 2); t.rotateY(Math.PI / 2 + giro); metti(t, legno, x, 0, z)
+    return R
   }
-  // Corpo lungo e zoccolo di pietra (scende sotto, così in pendio non resta sospeso)
-  scatola(13, 4, 7.4, pietra, 0, -1.4, -0.3)
-  scatola(12.8, 3, 7.2, legno, 0, 2.1, -0.3)
-  tetto(14.6, 4.8, 1.8, 3.6, 0, -0.3, 0)
-  // Ala di sinistra con il frontone verso la pista
-  scatola(4.6, 3.6, 3, legno, -5.2, 2.4, 3.4); scatola(4.7, 4, 3.1, pietra, -5.2, -1.4, 3.4)
-  tetto(4.6, 2.9, 1.5, 4.15, -5.2, 3.0, Math.PI / 2)
-  for (const x of [-6.4, -4]) finestra(x, 2.2, 4.93, 1.1, 1.1)
-  finestra(-5.2, 3.75, 4.93, 0.8, 0.5)
-  for (let i = 0; i < 4; i++) finestra(-1.6 + i * 1.9, 2.2, 3.34, 1.15, 1.15)
-  scatola(1.1, 2.1, 0.1, scuro, -2.6, 1.55, 3.34)
-  scatola(8.6, 0.14, 1.5, scuro, 1.6, 3.35, 3.9, 0.22) // pensilina
-  scatola(8.5, 0.16, 1.4, neve, 1.6, 3.52, 3.86, 0.22)
-  // Veranda a vetri a destra
-  scatola(3.8, 0.8, 5.6, legno, 8.3, 0.9, 0.6); scatola(3.9, 4, 5.7, pietra, 8.3, -1.6, 0.6)
-  scatola(3.6, 1.7, 5.4, vetro, 8.3, 2.1, 0.6); for (let i = 0; i <= 4; i++) scatola(3.7, 1.75, 0.1, telaio, 8.3, 2.1, -2.1 + i * 1.35)
-  scatola(4.2, 0.12, 6, telaio, 8.4, 3.2, 0.6, 0, 0, -0.16); scatola(4, 0.14, 5.8, neve, 8.4, 3.34, 0.6, 0, 0, -0.16)
-  // Camino
-  scatola(0.8, 1.6, 0.8, pietra, 3.2, 5.4, -1.2); scatola(1, 0.22, 1, neve, 3.2, 6.3, -1.2)
-  // Terrazza con parapetto, tavoli e panche
-  scatola(13, 0.3, 4.4, scuro, 0.5, 0.45, 5.6); scatola(13, 2.2, 0.3, scuro, 0.5, -0.6, 7.7)
-  for (let x = -5.9; x <= 6.9; x += 0.8) scatola(0.1, 0.95, 0.1, legno, x, 1.05, 7.75)
-  scatola(13, 0.12, 0.14, legno, 0.5, 1.55, 7.75)
-  for (const x of [-1, 2.4, 5.6]) { scatola(1.7, 0.08, 0.8, legno, x, 1.3, 5.6); scatola(0.12, 0.7, 0.5, scuro, x, 0.95, 5.6); for (const d of [-0.72, 0.72]) { scatola(1.7, 0.07, 0.3, legno, x, 0.95, 5.6 + d); scatola(0.1, 0.35, 0.2, scuro, x, 0.77, 5.6 + d) } }
-  // Casetta accanto
-  scatola(2.6, 2.1, 2.2, std(0x6d5640), 3.6, 0.7, 10.6); scatola(2.6, 2.2, 2.2, pietra, 3.6, -1.45, 10.6); scatola(3, 0.34, 2.6, neve, 3.6, 1.95, 10.6); finestra(3.1, 0.9, 11.72, 0.6, 0.5); finestra(4.1, 0.9, 11.72, 0.6, 0.5)
-  // Rastrelliera con gli sci
-  scatola(3.6, 0.08, 0.08, scuro, -4.6, 1.0, 8.9)
-  const sci = [0xd9201c, 0x1657b8, 0xf2b705, 0x10161e, 0x17a3a8].map((c) => std(c, { roughness: 0.4 }))
-  for (let i = 0; i < 10; i++) scatola(0.09, 1.75, 0.04, sci[i % 5], -6.1 + i * 0.32 + (i % 2) * 0.05, 0.85, 8.92, -0.12, 0, (i % 3 - 1) * 0.04)
-  // Gente: seduta in terrazza e in piedi fuori
-  const giacche = [0xc4161c, 0x1657b8, 0x17a3a8, 0xf2601d, 0x151a22].map((c) => std(c, { roughness: 0.65 })), pelle = std(0xc8906a), pantaloni = std(0x1a1f29), casco = std(0xe9edf2, { roughness: 0.35 })
-  const persona = (x, y, z, i, seduta) => {
-    const su = seduta ? 0.45 : 0.9
-    for (const l of [-1, 1]) { if (seduta) scatola(0.14, 0.14, 0.45, pantaloni, x + l * 0.11, y + 0.5, z + 0.18); else scatola(0.15, 0.86, 0.17, pantaloni, x + l * 0.11, y + 0.43, z) }
-    metti(new THREE.CapsuleGeometry(0.22, 0.34, 4, 10), giacche[i % 5], x, y + su + 0.36, z)
-    for (const l of [-1, 1]) metti(new THREE.CapsuleGeometry(0.07, 0.42, 3, 6), giacche[i % 5], x + l * 0.29, y + su + 0.34, z, 0, 0, l * 0.18)
-    metti(new THREE.SphereGeometry(0.14, 10, 8), pelle, x, y + su + 0.85, z)
-    metti(new THREE.SphereGeometry(0.155, 10, 6, 0, 7, 0, 1.75), i % 2 ? casco : giacche[(i + 2) % 5], x, y + su + 0.88, z)
-  }
-  ;[[-1.4, 4.9], [-0.6, 4.9], [2.1, 6.3], [2.8, 4.9], [5.9, 6.3]].forEach(([x, z], i) => persona(x, 0.45, z, i, true))
-  ;[[-3.6, 6.4], [-3, 6.9], [4.2, 6.8], [-5.2, 9.7], [0.6, 8.9]].forEach(([x, z], i) => persona(x, z > 7.8 ? -0.1 : 0.6, z, i + 2, false))
+  return { metti, scatola, trave, chiudi }
+}
 
-  for (const [m, g] of perMat) { for (const q of g) if (!q.attributes.uv) q.setAttribute('uv', new THREE.Float32BufferAttribute(q.attributes.position.count * 2, 2)); const o = new THREE.Mesh(mergeGeometries(g), m); o.castShadow = o.receiveShadow = true; R.add(o) }
+function materiali() {
+  const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.82, ...o })
+  return {
+    legno: legno([205, 138, 80]), vecchio: legno([156, 108, 72]), scuro: legno([98, 66, 42]), pietra: pietra(),
+    neve: std(0xf2f6fc, { roughness: 0.93 }), ghiaccio: std(0xd8ecff, { roughness: 0.08, transparent: true, opacity: 0.7 }),
+    telaio: std(0xded8ca, { roughness: 0.6 }), vetro: std(0x22303f, { roughness: 0.05, metalness: 0.9, emissive: 0xffa552, emissiveIntensity: 0.07 }), tenda: std(0xc9bfa8, { roughness: 0.9, emissive: 0x6a4a20, emissiveIntensity: 0.25 }),
+    ferro: std(0x2b3036, { metalness: 0.7, roughness: 0.4 }), rosso: std(0xa8201c, { roughness: 0.6 }), tela: std(0xf0eee6, { roughness: 0.85, side: THREE.DoubleSide }),
+    pelle: std(0xc8906a), pantaloni: std(0x1a1f29), casco: std(0xe9edf2, { roughness: 0.3 }), occhiali: std(0x0c1218, { roughness: 0.1, metalness: 0.8 }),
+    giacche: [0x8c1f24, 0x1c3f6e, 0x1d5557, 0xa5511f, 0x20242c, 0x5b6068].map((c) => std(c, { roughness: 0.68 })),
+    sci: [0xd9201c, 0x1657b8, 0xf2b705, 0x10161e, 0x17a3a8].map((c) => std(c, { roughness: 0.3, metalness: 0.3 })),
+  }
+}
+
+/** Tetto a due falde col colmo lungo x (o z se `giro`), tavolato, travetti, neve spessa a gobbe e ghiaccioli. */
+function tetto(C, M, { lungo, mezzo, alzata, y, x = 0, z = 0, giro = 0, timpano = M.legno, seme = 0 }) {
+  const a = Math.atan2(alzata, mezzo), falda = Math.hypot(alzata, mezzo) + 0.35
+  const gira = (px, py, pz) => [x + px * Math.cos(giro) + pz * Math.sin(giro), py, z - px * Math.sin(giro) + pz * Math.cos(giro)]
+  for (const l of [-1, 1]) {
+    const cz = l * (mezzo + 0.25) / 2, cy = y + alzata / 2 - 0.05
+    const t = new THREE.BoxGeometry(lungo, 0.16, falda); t.rotateX(l * a); t.translate(0, cy, cz); t.rotateY(giro); C.metti(t, M.scuro, x, 0, z)
+    // neve: una lastra suddivisa, arrotondata ai bordi e mossa
+    const n = new THREE.BoxGeometry(lungo - 0.1, 0.46, falda - 0.12, Math.ceil(lungo * 2.5), 2, Math.ceil(falda * 3)), p = n.attributes.position
+    for (let i = 0; i < p.count; i++) {
+      const px = p.getX(i), py = p.getY(i), pz = p.getZ(i), bx = Math.max(0, Math.abs(px) - (lungo / 2 - 0.45)) / 0.4, bz = Math.max(0, Math.abs(pz) - (falda / 2 - 0.45)) / 0.4
+      if (py > 0) p.setY(i, py * (1 - 0.55 * Math.min(1, Math.hypot(bx, bz)) ** 2) + 0.09 * Math.sin(px * 1.7 + seme) * Math.sin(pz * 2.3 + l) + 0.05 * Math.sin(px * 4.3 + pz * 3.1))
+    }
+    n.computeVertexNormals(); n.rotateX(l * a); n.translate(0, cy + 0.32, cz); n.rotateY(giro); C.metti(n, M.neve, x, 0, z)
+    for (let px = -lungo / 2 + 0.25; px < lungo / 2; px += 0.6) C.trave(gira(px, y - 0.02, l * (mezzo + 0.28)), gira(px, y + alzata - 0.12, l * 0.05), 0.12, M.scuro)
+    for (let px = -lungo / 2 + 0.3; px < lungo / 2 - 0.3; px += 0.17) { const h = 0.1 + 0.34 * caso(px * 13 + l + seme) ** 2; const [gx, gy, gz] = gira(px, y - 0.08 - h / 2, l * (mezzo + 0.3)); C.metti(new THREE.ConeGeometry(0.028, h, 5), M.ghiaccio, gx, gy, gz, Math.PI) }
+  }
+  const s = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-mezzo + 0.55, 0), new THREE.Vector2(mezzo - 0.55, 0), new THREE.Vector2(0, alzata - 0.2)]), { depth: lungo - 1.4, bevelEnabled: false })
+  s.translate(0, y, -(lungo - 1.4) / 2); s.rotateY(Math.PI / 2 + giro); C.metti(s, timpano, x, 0, z)
+  C.trave(gira(-lungo / 2 + 0.05, y + alzata + 0.02, 0), gira(lungo / 2 - 0.05, y + alzata + 0.02, 0), 0.26, M.scuro)
+}
+
+/** Finestra con telaio, crociera, davanzale innevato e ante con il cuore. */
+function finestra(C, M, x, y, z, w = 1, h = 1, ante = true) {
+  C.scatola(w + 0.2, h + 0.2, 0.1, M.telaio, x, y, z); C.scatola(w, h, 0.1, M.vetro, x, y, z + 0.035)
+  C.scatola(w, h * 0.13, 0.012, M.tenda, x, y + h * 0.43, z + 0.09); for (const l of [-1, 1]) C.scatola(w * 0.09, h * 0.8, 0.012, M.tenda, x + l * w * 0.45, y - h * 0.02, z + 0.09)
+  C.scatola(0.055, h, 0.04, M.telaio, x, y, z + 0.1); C.scatola(w, 0.055, 0.04, M.telaio, x, y, z + 0.1)
+  C.scatola(w + 0.34, 0.1, 0.24, M.scuro, x, y - h / 2 - 0.13, z + 0.08); C.scatola(w + 0.3, 0.09, 0.2, M.neve, x, y - h / 2 - 0.04, z + 0.09, 0, 0, 0, 0.04)
+  if (ante) for (const l of [-1, 1]) { const ax = x + l * (w / 2 + 0.34); C.scatola(0.42, h + 0.12, 0.07, M.rosso, ax, y, z + 0.04); for (const d of [-0.28, 0.28]) C.scatola(0.44, 0.06, 0.03, M.scuro, ax, y + d * h, z + 0.09); C.metti(new THREE.CircleGeometry(0.06, 12), M.vetro, ax, y, z + 0.082) }
+}
+function persona(C, M, x, y, z, i, seduta, giro = 0) {
+  const su = seduta ? 0.45 : 0.86, c = Math.cos(giro), s = Math.sin(giro), a = (dx, dy, dz) => [x + dx * c + dz * s, y + dy, z - dx * s + dz * c]
+  const arto = (p, q, r, m) => { const A = new THREE.Vector3(...p), B = new THREE.Vector3(...q), d = B.clone().sub(A), g = new THREE.CapsuleGeometry(r, d.length(), 3, 8); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); const k = A.add(B).multiplyScalar(0.5); C.metti(g, m, k.x, k.y, k.z) }
+  const giacca = M.giacche[i % 6], vario = caso(i * 2.7)
+  for (const l of [-1, 1]) {
+    if (seduta) { arto(a(l * 0.1, 0.52, 0), a(l * 0.13, 0.54, 0.4), 0.082, M.pantaloni); arto(a(l * 0.13, 0.54, 0.4), a(l * 0.13, 0.1, 0.46), 0.064, M.pantaloni); C.scatola(0.13, 0.12, 0.28, M.ferro, ...a(l * 0.13, 0.07, 0.5), 0, giro, 0, 0.05) }
+    else { arto(a(l * 0.1, 0.86, 0), a(l * 0.13 + (vario - 0.5) * 0.08, 0.12, (l * (vario - 0.5)) * 0.2), 0.083, M.pantaloni); C.scatola(0.15, 0.14, 0.32, M.ferro, ...a(l * 0.13, 0.07, 0.04), 0, giro, 0, 0.05) }
+    const spalla = a(l * 0.2, su + 0.47, 0.01), gomito = a(l * 0.27, su + 0.2, seduta ? 0.12 : 0.02 + vario * 0.06), mano = seduta ? a(l * 0.11, su + 0.33, 0.4) : a(l * (0.25 - 0.06 * vario), su - 0.06, 0.08 + vario * 0.12)
+    arto(spalla, gomito, 0.066, giacca); arto(gomito, mano, 0.052, giacca); C.metti(new THREE.SphereGeometry(0.056, 8, 6), M.occhiali, ...mano)
+  }
+  C.metti(new THREE.LatheGeometry([[0, 0], [0.14, 0.01], [0.155, 0.2], [0.195, 0.4], [0.2, 0.49], [0.13, 0.57], [0.07, 0.6], [0, 0.6]].map(([r, q]) => new THREE.Vector2(r, q)), 14).scale(1.12, 1, 0.7), giacca, x, y + su, z, 0, giro)
+  C.metti(new THREE.CylinderGeometry(0.075, 0.09, 0.09, 12), M.ferro, x, y + su + 0.62, z) // scaldacollo
+  if (!seduta && vario > 0.45) C.scatola(0.27, 0.34, 0.13, M.ferro, ...a(0, su + 0.3, -0.19), 0, giro, 0, 0.06)
+  C.metti(new THREE.SphereGeometry(0.102, 12, 10), M.pelle, ...a(0, su + 0.73, 0.008))
+  const capo = vario < 0.4 ? M.ferro : vario < 0.6 ? M.casco : M.giacche[(i + 2) % 6]
+  C.metti(new THREE.SphereGeometry(0.122, 14, 8, 0, Math.PI * 2, 0, 1.75), capo, ...a(0, su + 0.755, 0))
+  if (vario < 0.75) C.scatola(0.17, 0.055, 0.035, M.occhiali, ...a(0, su + 0.755, 0.105), 0, giro)
+}
+function tavolo(C, M, x, y, z, i) {
+  C.scatola(1.8, 0.07, 0.8, M.legno, x, y + 0.76, z)
+  for (const d of [-0.66, 0.66]) { C.scatola(1.8, 0.06, 0.3, M.legno, x, y + 0.45, z + d); for (const l of [-0.7, 0.7]) C.trave([x + l, y, z + d], [x + l * 0.75, y + 0.73, z], 0.08, M.scuro) }
+  for (let k = 0; k < 3; k++) { const px = x - 0.55 + k * 0.55; C.metti(new THREE.CylinderGeometry(0.055, 0.045, 0.14, 10), k % 2 ? M.telaio : M.rosso, px, y + 0.87, z + (k - 1) * 0.2) }
+}
+function sciPiantati(C, M, x, y, z, quanti, passo, seme) {
+  for (let i = 0; i < quanti; i++) {
+    const px = x + i * passo + (caso(i + seme) - 0.5) * 0.12, h = 1.55 + 0.3 * caso(i * 3 + seme), inc = (caso(i * 7 + seme) - 0.5) * 0.14, m = M.sci[Math.floor(caso(i * 11 + seme) * 5)]
+    for (const d of [-0.05, 0.05]) { C.scatola(0.075, h, 0.02, m, px + d, y + h / 2 - 0.12, z, 0, 0, inc); C.scatola(0.075, 0.16, 0.02, m, px + d - Math.sin(inc) * (h / 2 + 0.04), y + h - 0.07, z + 0.035, 0.45, 0, inc) }
+    if (i % 3 === 1) for (const d of [-0.17, 0.17]) C.trave([px + d, y - 0.1, z + 0.05], [px + d * 0.8, y + 1.25, z + 0.05], 0.022, M.ferro)
+  }
+}
+
+/** La Kalcheralm: frontone largo verso la terrazza, capriata a vista, stalla lunga dietro, tenda conica. */
+function kalcher(M) {
+  const C = cantiere()
+  C.scatola(11, 4, 8, M.pietra, 0, -1.3, -1); C.scatola(10.8, 2.9, 7.8, M.vecchio, 0, 2.15, -1)
+  tetto(C, M, { lungo: 10.4, mezzo: 6.3, alzata: 2.7, y: 3.55, z: -0.2, giro: Math.PI / 2, timpano: M.legno, seme: 3 })
+  // capriata sporgente sulla terrazza
+  const zf = 4.75
+  C.trave([-5.9, 3.7, zf], [5.9, 3.7, zf], 0.28, M.scuro); C.trave([-5.9, 3.65, zf], [0, 6.18, zf], 0.26, M.scuro); C.trave([5.9, 3.65, zf], [0, 6.18, zf], 0.26, M.scuro)
+  C.trave([0, 3.7, zf], [0, 6.1, zf], 0.24, M.scuro)
+  for (const l of [-1, 1]) { C.trave([l * 2.8, 3.7, zf], [l * 2.8, 4.95, zf], 0.2, M.scuro); C.trave([0, 3.8, zf], [l * 2.8, 4.9, zf], 0.17, M.scuro); C.trave([l * 4.9, 0.6, zf - 0.1], [l * 4.9, 3.7, zf - 0.1], 0.3, M.scuro); C.trave([l * 4.9, 2.7, zf - 0.1], [l * 3.9, 3.65, zf - 0.1], 0.18, M.scuro); C.trave([l * 1.7, 0.6, zf - 0.1], [l * 1.7, 3.7, zf - 0.1], 0.26, M.scuro) }
+  for (const x of [-4.2, -2.4, 2.4, 4.2]) finestra(C, M, x, 2.2, 2.93, 0.85, 1.0, Math.abs(x) > 3)
+  C.scatola(1.5, 2.4, 0.1, M.telaio, 0, 1.75, 2.91); C.scatola(1.3, 2.28, 0.14, M.vecchio, 0, 1.72, 2.94); finestra(C, M, 0, 2.25, 2.97, 0.7, 0.75, false); for (const y of [0.95, 1.45]) C.scatola(1.1, 0.09, 0.04, M.scuro, 0, y, 3.02); C.scatola(0.07, 0.22, 0.09, M.ferro, 0.48, 1.65, 3.04)
+  for (const x of [-1.6, 0, 1.6]) finestra(C, M, x, 4.45, 2.6, 0.75, 0.6, false)
+  C.scatola(3.2, 0.62, 0.1, M.scuro, 0, 3.32, 4.9)
+  // lanterne
+  for (const x of [-3.3, 3.3]) { C.scatola(0.2, 0.3, 0.2, M.vetro, x, 2.9, 4.6); C.scatola(0.28, 0.06, 0.28, M.ferro, x, 3.08, 4.6) }
+  // stalla lunga a sinistra, più bassa
+  C.scatola(8, 3, 4.6, M.pietra, -10, -0.9, -3); C.scatola(7.8, 1.9, 4.4, M.vecchio, -10, 1.55, -3)
+  tetto(C, M, { lungo: 8.6, mezzo: 2.9, alzata: 1.2, y: 2.5, x: -10, z: -3, timpano: M.vecchio, seme: 9 })
+  for (const x of [-12.4, -10, -7.6]) finestra(C, M, x, 1.55, -0.75, 0.7, 0.6, false)
+  // camino con la neve
+  C.scatola(0.9, 2.2, 0.9, M.pietra, 3.2, 5.6, -2.5); C.scatola(1.15, 0.2, 1.15, M.ferro, 3.2, 6.8, -2.5); C.scatola(1.1, 0.2, 1.1, M.neve, 3.2, 7.0, -2.5, 0, 0, 0, 0.09)
+  // terrazza piena di gente
+  C.scatola(12.4, 0.3, 5.4, M.vecchio, 0, 0.42, 5.6); C.scatola(12.4, 2.4, 0.4, M.pietra, 0, -0.9, 8.1)
+  for (let x = -6.1; x <= 6.1; x += 0.24) C.scatola(0.1, 0.8, 0.05, M.legno, x, 0.98, 8.28)
+  C.scatola(12.4, 0.12, 0.16, M.scuro, 0, 1.43, 8.28)
+  let k = 0
+  for (const z of [4.4, 6.6]) for (const x of [-3.6, -0.6, 2.4, 4.8]) { if (z < 5 && x > 4) continue; tavolo(C, M, x, 0.57, z, k); for (const [dx, d] of [[-0.5, -0.66], [0.35, -0.66], [-0.1, 0.66], [0.6, 0.66]]) if (caso(k++ * 3.1) > 0.22) persona(C, M, x + dx, 0.55, z + d, k, true, d < 0 ? 0 : Math.PI) }
+  for (const [x, z, g] of [[-6.9, 8.6, 0.6], [6.9, 7.4, -1.2], [1.2, 9.6, 2.9], [2, 9.5, -2.6], [-4.5, 10, 3.1]]) persona(C, M, x, -0.1, z, k++, false, g)
+  // la tenda conica bianca con i pali che escono in cima
+  const tx = 9.2, tz = 2.6
+  C.metti(new THREE.ConeGeometry(2.5, 4.6, 14, 1, true), M.tela, tx, 2.25, tz)
+  for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; C.trave([tx + Math.cos(a) * 2.45, 0, tz + Math.sin(a) * 2.45], [tx - Math.cos(a) * 0.62, 5.6 + 0.3 * caso(i), tz - Math.sin(a) * 0.62], 0.11, M.vecchio) }
+  C.metti(new THREE.CircleGeometry(0.85, 3), M.scuro, tx, 0.75, tz + 2.02, -0.49)
+  sciPiantati(C, M, -6.4, -0.05, 10.2, 13, 0.34, 1); sciPiantati(C, M, 3.4, -0.05, 10.4, 11, 0.36, 40)
+  return C.chiudi()
+}
+
+/** Il tipo Saxnerhütte: lungo e basso, ala col frontone, veranda a vetri, casetta e rastrelliera. */
+function saxner(M) {
+  const C = cantiere()
+  C.scatola(13, 4, 7.4, M.pietra, 0, -1.4, -0.3); C.scatola(12.8, 3, 7.2, M.legno, 0, 2.1, -0.3)
+  tetto(C, M, { lungo: 14.4, mezzo: 4.7, alzata: 1.8, y: 3.6, z: -0.3 })
+  C.scatola(4.6, 3.6, 3, M.vecchio, -5.2, 2.4, 3.4); C.scatola(4.7, 4, 3.1, M.pietra, -5.2, -1.4, 3.4)
+  tetto(C, M, { lungo: 4.6, mezzo: 2.8, alzata: 1.5, y: 4.15, x: -5.2, z: 3, giro: Math.PI / 2, seme: 5 })
+  for (const x of [-6.2, -4.2]) finestra(C, M, x, 2.2, 4.93, 0.75, 1.0)
+  finestra(C, M, -5.2, 3.75, 4.93, 0.8, 0.5, false)
+  for (let i = 0; i < 3; i++) finestra(C, M, -0.6 + i * 2.2, 2.2, 3.34, 1.0, 1.1)
+  C.scatola(1.15, 2.2, 0.14, M.scuro, -2.3, 1.55, 3.34)
+  C.scatola(8.6, 0.14, 1.5, M.scuro, 1.6, 3.3, 3.95, 0.22); C.scatola(8.5, 0.2, 1.4, M.neve, 1.6, 3.48, 3.9, 0.22, 0, 0, 0.09)
+  for (const x of [-2, 2, 5.6]) C.trave([x, 2.5, 3.35], [x, 3.15, 4.5], 0.12, M.scuro)
+  C.scatola(3.8, 0.8, 5.6, M.legno, 8.3, 0.9, 0.6); C.scatola(3.9, 4, 5.7, M.pietra, 8.3, -1.6, 0.6)
+  C.scatola(3.6, 1.7, 5.4, M.vetro, 8.3, 2.1, 0.6); for (let i = 0; i <= 4; i++) C.scatola(3.72, 1.75, 0.1, M.telaio, 8.3, 2.1, -2.1 + i * 1.35)
+  C.scatola(4.2, 0.12, 6, M.ferro, 8.4, 3.2, 0.6, 0, 0, -0.16); C.scatola(4, 0.24, 5.8, M.neve, 8.4, 3.4, 0.6, 0, 0, -0.16, 0.11)
+  C.scatola(0.8, 1.6, 0.8, M.pietra, 3.2, 5.4, -1.2); C.scatola(1.05, 0.26, 1.05, M.neve, 3.2, 6.3, -1.2, 0, 0, 0, 0.11)
+  C.scatola(13, 0.3, 4.4, M.vecchio, 0.5, 0.45, 5.6); C.scatola(13, 2.2, 0.4, M.pietra, 0.5, -0.6, 7.7)
+  for (let x = -5.9; x <= 6.9; x += 0.24) C.scatola(0.1, 0.8, 0.05, M.legno, x, 1.0, 7.8)
+  C.scatola(13, 0.12, 0.16, M.scuro, 0.5, 1.45, 7.8)
+  let k = 2
+  for (const x of [-1, 2.4, 5.4]) { tavolo(C, M, x, 0.6, 5.6, k); for (const [dx, d] of [[-0.5, -0.66], [0.4, -0.66], [-0.2, 0.66], [0.55, 0.66]]) if (caso(k++ * 5.3) > 0.3) persona(C, M, x + dx, 0.58, 5.6 + d, k, true, d < 0 ? 0 : Math.PI) }
+  for (const [x, z, g] of [[-3.6, 6.4, 1], [-3, 6.9, -2], [-5.2, 9.7, 3], [0.6, 8.9, 2.7]]) persona(C, M, x, z > 7.8 ? -0.1 : 0.6, z, k++, false, g)
+  C.scatola(2.6, 2.1, 2.2, M.scuro, 3.6, 0.7, 10.6); C.scatola(2.6, 2.2, 2.2, M.pietra, 3.6, -1.45, 10.6)
+  tetto(C, M, { lungo: 3.2, mezzo: 1.5, alzata: 0.7, y: 1.75, x: 3.6, z: 10.6, timpano: M.scuro, seme: 2 })
+  finestra(C, M, 3.6, 0.95, 11.72, 0.6, 0.5, false)
+  C.scatola(3.8, 0.1, 0.1, M.scuro, -4.6, 1.0, 8.9); for (const x of [-6.4, -2.8]) C.scatola(0.12, 1.1, 0.12, M.scuro, x, 0.5, 8.9)
+  sciPiantati(C, M, -6.2, -0.05, 9.0, 10, 0.36, 7)
+  return C.chiudi()
+}
+
+/** Due modelli: sceglie quello giusto dal nome. */
+export function creaRifugio() {
+  const R = new THREE.Group(), M = materiali(), modelli = {}
+  R.userData.scegli = (nome) => {
+    const k = nome === 'Kalcheralm' ? 'kalcher' : 'saxner'
+    if (!modelli[k]) R.add((modelli[k] = k === 'kalcher' ? kalcher(M) : saxner(M)))
+    for (const [n, m] of Object.entries(modelli)) m.visible = n === k
+  }
+  R.userData.scegli(null)
   return R
 }

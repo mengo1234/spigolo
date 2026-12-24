@@ -8,20 +8,32 @@ import { limita } from './corpo.js'
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), M4 = new THREE.Matrix4()
 const terna = (x, y) => { const a = x.clone().normalize(), z = V().crossVectors(a, y).normalize(), u = V().crossVectors(z, a); return Q().setFromRotationMatrix(M4.makeBasis(a, u, z)) }
 const ternaY = (y, x) => { const b = y.clone().normalize(), z = V().crossVectors(x, b).normalize(), a = V().crossVectors(b, z); return Q().setFromRotationMatrix(M4.makeBasis(a, b, z)) }
-const MODELLI = {}
-export const atletiPronti = Promise.all(['tu', 'maestro'].map(async (n) => { MODELLI[n] = (await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}atleti/${n}.gltf`)).scene }))
+const MODELLI = {}, TUTE = {}
+/** La tuta modellata in Blender (strumenti/tuta.py): posizioni, normali, coordinate per il disegno, pesi, triangoli. */
+async function tuta() { // la stessa per tutti e due: stesso corpo, colori diversi
+  const base = `${import.meta.env.BASE_URL}atleti/tuta`, car = new THREE.TextureLoader()
+  const [t, b, rilievo, ombre] = await Promise.all([fetch(base + '.json').then((r) => r.json()), fetch(base + '.bin').then((r) => r.arrayBuffer()), car.loadAsync(base + '_n.jpg'), car.loadAsync(base + '_ao.jpg')])
+  rilievo.anisotropy = ombre.anisotropy = 8
+  let o = 0; const leggi = (T, k) => { const a = new T(b, o, k); o += Math.ceil(a.byteLength / 4) * 4; return a }, V = t.vertici, g = new THREE.BufferGeometry()
+  for (const [nome, T, k] of [['position', Float32Array, 3], ['normal', Float32Array, 3], ['disegno', Float32Array, 4], ['skinWeight', Float32Array, 4], ['skinIndex', Uint16Array, 4], ['uv', Float32Array, 2]]) g.setAttribute(nome, new THREE.BufferAttribute(leggi(T, V * k), k))
+  g.setIndex(new THREE.BufferAttribute(leggi(Uint16Array, t.indici), 1))
+  return { g, ossa: t.ossa, misure: t.misure, rilievo, ombre }
+}
+export const atletiPronti = Promise.all(['tu', 'maestro'].map(async (n) => { MODELLI[n] = (await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}atleti/${n}.gltf`)).scene; TUTE[n] = await (TUTE.una ??= tuta()) }))
 
 export class Atleta {
   /** colori: { giacca, spalle, pantaloni, guanti } */
   constructor(tipo, colori) {
-    const g = this.gruppo = new THREE.Group(), m = clone(MODELLI[tipo]); g.add(m); m.rotation.y = Math.PI; g.updateMatrixWorld(true)
+    const g = this.gruppo = new THREE.Group(), m = clone(MODELLI[tipo]); g.add(m); g.updateMatrixWorld(true)
     const B = this.B = {}; m.traverse((o) => { if (o.isBone) B[o.name] = o })
+    this.tinta = { value: new THREE.Vector4(1, 0.05, 0.03, 0) }; this.scelta = { value: 0 }
+    this.completo(m, TUTE[tipo], colori) // va cucito sullo scheletro a riposo, prima di girarlo e scalarlo
+    m.rotation.y = Math.PI; g.updateMatrixWorld(true)
     // Stessa lunghezza di gamba dello sciatore che calcola la fisica.
     const dist = (a, b) => B[a].getWorldPosition(V()).distanceTo(B[b].getWorldPosition(V()))
     const scala = 0.87 / (dist('L_Thigh', 'L_Calf') + dist('L_Calf', 'L_Foot')); m.scale.multiplyScalar(scala); g.updateMatrixWorld(true)
     this.scala = scala
-    this.tinta = { value: new THREE.Vector4(1, 0.05, 0.03, 0) }; this.scelta = { value: 0 }
-    m.traverse((o) => { if (o.isSkinnedMesh) this.vesti(o, colori) })
+    m.traverse((o) => { if (o.isSkinnedMesh && !o.userData.tuta) this.vesti(o, colori) })
     const L = this.legame = {}; for (const [n, b] of Object.entries(B)) L[n] = { q: b.getWorldQuaternion(Q()), p: b.getWorldPosition(V()), l: b.quaternion.clone() }
     const dir = (a, b) => L[b].p.clone().sub(L[a].p).normalize(); this.radice = B.Pelvis.parent; this.rq = this.radice.getWorldQuaternion(Q()).invert()
     const X = V(1, 0, 0), R = this.riposo = {}
@@ -37,7 +49,43 @@ export class Atleta {
       }
     }
     this.lun = { cos: L.L_Thigh.p.distanceTo(L.L_Calf.p), tib: L.L_Calf.p.distanceTo(L.L_Foot.p), om: L.L_UpperArm.p.distanceTo(L.L_Forearm.p), av: L.L_Forearm.p.distanceTo(L.L_Hand.p) }
-    this.palmi = [V(), V()]; this.cima = V()
+    this.palmi = [V(), V()]; this.cima = V(); this.gambe = []; this.braccia = []
+  }
+
+  completo(m, T, C) {
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, side: THREE.DoubleSide, normalMap: T.rilievo, aoMap: T.ombre, aoMapIntensity: 1 }), col = (c) => ({ value: new THREE.Color(c) }), Mi = T.misure
+    mat.onBeforeCompile = (q) => {
+      Object.assign(q.uniforms, { cG: col(C.giacca), cS: col(C.spalle), cP: col(C.pantaloni), cM: col(C.guanti), tinta: this.tinta, scelta: this.scelta,
+        mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) } })
+      q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; varying vec4 vD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvD=disegno;')
+      q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>
+uniform vec3 cG,cS,cP,cM; uniform vec4 tinta,mis; uniform float scelta; varying vec4 vD;
+float riga(float d, float w){ float f=fwidth(d); return 1.-smoothstep(w-f, w+f, abs(d)); }`)
+        .replace('#include <map_fragment>', `
+          float x=vD.x, z=vD.y, f=vD.z, ax=abs(x), tipo=vD.w;
+          float pant=step(tipo,.5), giac=step(.5,tipo)*step(tipo,1.5), collo=step(1.5,tipo)*step(tipo,2.5), guanto=step(2.5,tipo);
+          float alto=smoothstep(-.003,.003, z-(mis.y-.105+.32*max(0.,ax-.06)*step(ax,mis.w)));
+          vec3 g=mix(cG,cS,alto);
+          g=mix(g,cS*1.9+.05, riga(z-(mis.y-.122+.32*max(0.,ax-.06)),.006)*step(ax,mis.w-.02)*.8); // profilo chiaro sotto le spalle
+          g*=mix(1.,.55, riga(x,.004)*step(0.,f));                                                  // cerniera
+          g*=mix(1.,.6, riga((z-(mis.y-.2))-(x-.09)*.55,.003)*step(.045,x)*step(x,.14)*step(0.,f));  // tasca sul petto
+          g*=mix(1.,.62, step(z,mis.x+.032));                                                      // elastico in fondo
+          g=mix(g,vec3(.85), step(.105,x)*step(x,.15)*riga(z-(mis.y-.09),.013)*step(0.,f));         // toppa
+          vec3 p=cP*mix(1.,.6, step(mis.z+.075,z));                                                 // cintura
+          p=mix(p,cG, riga(ax-.155-.05*max(0.,mis.z-z),.0045)*step(mis.z-.3,z)*step(z,mis.z-.08)*step(0.,f)); // cerniera di ventilazione
+          p*=mix(1.,.55, step(z,.235));                                                              // ghetta antineve
+          vec3 cc=pant*p+giac*g+collo*cS+guanto*cM;
+          vec2 tr=floor(vec2(x+f,z)*430.); cc*=.94+.06*fract(sin(dot(tr,vec2(12.9,78.2)))*437.5);
+          float occl=texture2D(aoMap,vAoMapUv).r; diffuseColor.rgb=cc*mix(1.,occl,.55);`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.62,.48,giac),.8,collo);')
+        .replace('#include <opaque_fragment>', `{ float acc = scelta<.5?0.: scelta<1.5?pant: scelta<2.5?giac+collo: scelta<3.5?guanto: scelta<5.5?1.: scelta<6.5?pant*step(0.,x):pant*step(x,0.);
+          float w=acc*tinta.a, b=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.); outgoingLight=mix(outgoingLight,tinta.rgb*(.35+dot(outgoingLight,vec3(.6))),w*.62)+tinta.rgb*b*w*1.3; }
+          outgoingLight+=diffuseColor.rgb*(.16+.3*max(0.,dot(normal,normalize(vViewPosition))))*occl*.55;
+          #include <opaque_fragment>`)
+    }
+    const o = new THREE.SkinnedMesh(T.g, mat); o.userData.tuta = true; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; m.add(o); m.updateMatrixWorld(true)
+    const ossa = T.ossa.map((n) => this.B[n])
+    o.bind(new THREE.Skeleton(ossa, ossa.map((b) => b.matrixWorld.clone().invert())), o.matrixWorld.clone())
   }
 
   vesti(o, C) {
@@ -45,37 +93,24 @@ export class Atleta {
     o.material = o.material.clone(); o.geometry = o.geometry.clone()
     const m = o.material; m.metalness = 0; if (m.map) m.map.anisotropy = 8
     if (m.name === 'capelli') { o.visible = false; return } // stanno sotto il casco
-    const S = o.skeleton.bones, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight, a = new Float32Array(si.count * 4)
-    for (let i = 0; i < si.count; i++) for (let j = 0; j < 4; j++) { // giacca, pantaloni, guanti, piedi: sfumati dai pesi delle ossa
-      const n = S[si.getComponent(i, j)].name, w = sw.getComponent(i, j)
-      const k = /Foot|Toe/.test(n) ? 3 : /Thigh|Calf/.test(n) ? 1 : /Hand|Finger/.test(n) ? 2 : /Head|Eye|Jaw|Lip|Brow|Cheek|Mouth|Tongue|Nose|Eyelid|MH|MNostril|MJaw|MMiddle|MUpper|MLower|MRight|MLeft|MTongue|MMouth|MInner|MOuter/.test(n) ? -1 : 0
-      if (k >= 0) a[i * 4 + k] += w
-    }
-    o.geometry.setAttribute('zona', new THREE.BufferAttribute(a, 4))
-    const col = (c) => ({ value: new THREE.Color(c) }), inv = (1 / this.scala).toFixed(4)
+    // del corpo restano solo testa e mani: tutto il resto è sotto la tuta
+    const S = o.skeleton.bones, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight, a = new Float32Array(si.count)
+    for (let i = 0; i < si.count; i++) for (let j = 0; j < 4; j++) if (/Hand|Finger/.test(S[si.getComponent(i, j)].name)) a[i] += sw.getComponent(i, j)
+    o.geometry.setAttribute('mano', new THREE.BufferAttribute(a, 1))
+    const inv = (1 / this.scala).toFixed(4)
     m.onBeforeCompile = (q) => {
-      Object.assign(q.uniforms, { cG: col(C.giacca), cS: col(C.spalle), cP: col(C.pantaloni), cM: col(C.guanti), tinta: this.tinta, scelta: this.scelta })
-      q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 zona; varying vec4 vZ; varying vec3 vB;')
+      Object.assign(q.uniforms, { cM: { value: new THREE.Color(C.guanti) }, tinta: this.tinta, scelta: this.scelta })
+      q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute float mano; varying float vM; varying vec3 vB;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
-          vZ=zona; vB=position;
-          // il tessuto sta staccato dal corpo: giacca imbottita, pantaloni comodi
-          transformed+=normal*(zona.x*.034+zona.y*.024+zona.z*.007-zona.w*.012)*${inv};`)
-      q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 cG,cS,cP,cM; uniform vec4 tinta; uniform float scelta; varying vec4 vZ; varying vec3 vB;')
+          vM=mano; vB=position; transformed+=normal*(mano*.007)*${inv}; // il guanto sta staccato dalla pelle`)
+      q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 cM; uniform vec4 tinta; uniform float scelta; varying float vM; varying vec3 vB;')
         .replace('#include <map_fragment>', `#include <map_fragment>
-          float fianchi=step(.5,vZ.x+vZ.y)*(1.-smoothstep(.985,.992,vB.y)); // sotto l'orlo della giacca sono pantaloni
-          float zg=step(.5,vZ.x)*(1.-fianchi), zp=max(step(.5,vZ.y+vZ.w),fianchi), zm=step(.5,vZ.z);
-          { float alto=smoothstep(1.30,1.34,vB.y); vec3 g=mix(cG,cS,alto); g*=1.-.16*pow(abs(sin(vB.y*46.)),18.)*(1.-alto); // trapuntature
-            g=mix(g,cS*.6,(1.-step(.006,abs(vB.x)))*step(0.,vB.z)); // cerniera
-            float trama=.93+.07*fract(sin(dot(floor(vB.xy*520.),vec2(12.9,78.2)))*437.5);
-            diffuseColor.rgb=mix(diffuseColor.rgb,g*trama,zg); diffuseColor.rgb=mix(diffuseColor.rgb,cP*trama,zp); diffuseColor.rgb=mix(diffuseColor.rgb,cM,zm); }`)
-        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-          { float vestito=max(zg,zp); // grinze della stoffa
-            float h=sin(vB.y*62.+sin(vB.x*27.)*2.2)*.5+sin(vB.y*131.+vB.x*48.+vB.z*30.)*.28+sin(vB.x*88.-vB.z*71.)*.16;
-            vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition); vec3 r1=cross(py,normal), r2=cross(normal,px); float det=dot(px,r1);
-            normal=normalize(abs(det)*normal-sign(det)*(dFdx(h)*r1+dFdy(h)*r2)*.0034*vestito); }`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.55,max(zg,zp));')
-        .replace('#include <opaque_fragment>', `{ float acc = scelta<.5?0.: scelta<1.5?zp: scelta<2.5?zg: scelta<3.5?zm: scelta<4.5?0.: scelta<5.5?1.: scelta<6.5?zp*step(0.,vB.x):zp*step(vB.x,0.);
+          float zm=step(.5,vM);
+          if(zm<.5 && vB.y<1.548) discard; // sotto il colletto non si vede pelle
+          diffuseColor.rgb=mix(diffuseColor.rgb,cM,zm);`)
+        .replace('#include <opaque_fragment>', `{ float acc = scelta<2.5?0.: scelta<3.5?zm: scelta<4.5?0.: scelta<5.5?1.: 0.;
           float w=acc*tinta.a, b=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.); outgoingLight=mix(outgoingLight,tinta.rgb*(.35+dot(outgoingLight,vec3(.6))),w*.62)+tinta.rgb*b*w*1.3; }
+          outgoingLight+=diffuseColor.rgb*(.1+.22*max(0.,dot(normal,normalize(vViewPosition))));
           #include <opaque_fragment>`)
     }
     m.customProgramCacheKey = () => 'sci' + inv
@@ -111,6 +146,7 @@ export class Atleta {
       this.osso(s + '_Thigh', ternaY(k.mezzo.clone().sub(H), cer).multiply(R[s + 'cos'])); this.B[s + '_Thigh'].position.copy(this.locale(H, this.B[s + '_Thigh'].parent.name)); W[s + '_Thigh'].p = H
       this.osso(s + '_Calf', ternaY(k.fine.clone().sub(k.mezzo), cer).multiply(R[s + 'tib'])); W[s + '_Calf'].p = k.mezzo
       const fw = V(0, 0, -1).applyQuaternion(qB).setY(0).normalize(), qp = terna(V().crossVectors(fw, U), U)
+      this.gambe[i] = { anca: H, ginocchio: k.mezzo, caviglia: k.fine }
       this.osso(s + '_Foot', qp); W[s + '_Foot'].p = k.fine; this.osso(s + '_Toe0', qp)
       // Braccio
       const c0 = L[s + '_Clavicle'].p.clone().sub(L.Spine2.p).applyQuaternion(qS).add(W.Spine2.p)
@@ -119,6 +155,7 @@ export class Atleta {
       const cb = V().crossVectors(b.mezzo.clone().sub(S), b.fine.clone().sub(b.mezzo)); if (cb.length() < 0.004) cb.copy(R[s + 'cer']); cb.normalize()
       const qa = ternaY(b.fine.clone().sub(b.mezzo), cb).multiply(R[s + 'av'])
       this.osso(s + '_UpperArm', ternaY(b.mezzo.clone().sub(S), cb).multiply(R[s + 'om'])); this.osso(s + '_Forearm', qa); this.osso(s + '_Hand', qa); W[s + '_Hand'].p = b.fine
+      this.braccia[i] = { gomito: b.mezzo, polso: b.fine }
       this.palmi[i].copy(L[s + '_Finger2'].p).sub(L[s + '_Hand'].p).applyQuaternion(qa).multiplyScalar(0.8).add(b.fine)
     }
     this.cima.copy(this.posto('Head', 'Neck'))
