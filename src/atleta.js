@@ -68,6 +68,11 @@ export class Atleta {
             g=mix(g,cS*.6,(1.-step(.006,abs(vB.x)))*step(0.,vB.z)); // cerniera
             float trama=.93+.07*fract(sin(dot(floor(vB.xy*520.),vec2(12.9,78.2)))*437.5);
             diffuseColor.rgb=mix(diffuseColor.rgb,g*trama,zg); diffuseColor.rgb=mix(diffuseColor.rgb,cP*trama,zp); diffuseColor.rgb=mix(diffuseColor.rgb,cM,zm); }`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          { float vestito=max(zg,zp); // grinze della stoffa
+            float h=sin(vB.y*62.+sin(vB.x*27.)*2.2)*.5+sin(vB.y*131.+vB.x*48.+vB.z*30.)*.28+sin(vB.x*88.-vB.z*71.)*.16;
+            vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition); vec3 r1=cross(py,normal), r2=cross(normal,px); float det=dot(px,r1);
+            normal=normalize(abs(det)*normal-sign(det)*(dFdx(h)*r1+dFdy(h)*r2)*.0034*vestito); }`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.55,max(zg,zp));')
         .replace('#include <opaque_fragment>', `{ float acc = scelta<.5?0.: scelta<1.5?zp: scelta<2.5?zg: scelta<3.5?zm: scelta<4.5?0.: scelta<5.5?1.: scelta<6.5?zp*step(0.,vB.x):zp*step(vB.x,0.);
           float w=acc*tinta.a, b=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.); outgoingLight=mix(outgoingLight,tinta.rgb*(.35+dot(outgoingLight,vec3(.6))),w*.62)+tinta.rgb*b*w*1.3; }

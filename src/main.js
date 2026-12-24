@@ -37,8 +37,9 @@ function casa() {
   $('comincia').onclick = () => avvia(p)
   $('livelli').replaceChildren(...Object.entries(LIVELLI).map(([id, l]) => { const b = document.createElement('button'); b.textContent = l.nome; b.role = 'radio'; b.ariaChecked = io.livello === id; b.onclick = () => { io.livello = id; memoria.scrivi(io); casa() }; return b }))
   const e = $('elenco'); e.replaceChildren()
-  const tg = document.createElement('h3'); tg.textContent = 'Gioca'; e.append(tg)
-  for (const g of GARE) { const b = document.createElement('button'); b.className = 'lez'; b.innerHTML = `<span class="disco ${g.gara.colore}">▲</span><span><b>${g.nome}</b><small>${g.gara.sotto} · ${g.gara.lunga} m</small></span><span class="voto">${io.record[g.id] ?? ''}</span>`; b.onclick = () => avvia(g); e.append(b) }
+  for (const [zona, titolo] of [['racines', 'Gioca a Racines-Giovo'], [undefined, 'Altre piste']]) {
+  const tg = document.createElement('h3'); tg.textContent = titolo; e.append(tg)
+  for (const g of GARE.filter((q) => q.gara.zona === zona)) { const b = document.createElement('button'); b.className = 'lez'; b.innerHTML = `<span class="disco ${g.gara.colore}">▲</span><span><b>${g.nome}</b><small>${g.gara.sotto} · ${g.gara.lunga} m</small></span><span class="voto">${io.record[g.id] ?? ''}</span>`; b.onclick = () => avvia(g); e.append(b) } }
   for (let g = 1; g <= 4; g++) {
     const h = document.createElement('h3'); h.textContent = `Giorno ${g}`; e.append(h)
     for (const l of LEZIONI.filter((q) => q.giorno === g)) { const b = document.createElement('button'); b.className = 'lez'; b.innerHTML = `<span class="disco ${l.colore}">${l.n}</span><span><b>${l.nome}</b><small>${l.sotto}</small></span><span class="voto">${io.voti[l.id] ?? ''}</span>`; b.onclick = () => avvia(l); e.append(b) }

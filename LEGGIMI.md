@@ -1,6 +1,9 @@
 # Spigolo
 
-Sciatori: modelli Microsoft Rocketbox (licenza MIT, `public/atleti`). Sfondo alpino: `strumenti/panorama.py` (Blender). Le montagne sono inventate, non sono un luogo vero.
+Sciatori: modelli Microsoft Rocketbox (licenza MIT, `public/atleti`). Sfondo alpino: `strumenti/panorama.py` (Blender). Quello sfondo e le quattro piste «inventate» non sono un luogo vero.
+
+**Racines-Giovo** (`src/racines.js`, `public/cielo/racines.jpg` da `strumenti/racines.py`): tracciati, impianti e rifugi © collaboratori di OpenStreetMap (ODbL); terreno dal modello 2,5 m della Provincia autonoma di Bolzano (CC0).
+Veri: lunghezza, pendenza tratto per tratto, direzione delle curve sullo sfondo, montagne, posizione dei rifugi. Ricostruiti o inventati: larghezza e fondo pista, salti, porte, gettoni, alberi vicini, forma dei rifugi (ispirata alla Saxnerhütte, uguale per tutti) e delle seggiovie.
 Piste del gioco in `src/piste.js`; il salto vero si riconosce in `src/salto.js`.
 
 Simulatore di sci con maestro virtuale. La fotocamera legge il corpo, tu scii su una pista 3D e il maestro ti corregge a voce.

@@ -7,6 +7,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { Mondo, Polvere, Tracce, centro } from './mondo.js'
 import { Sciatore, posaIdeale } from './sciatore.js'
 import { limita } from './corpo.js'
+import { Anima } from './anima.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 
@@ -21,7 +22,7 @@ export class Scena {
     this.polvere = new Polvere(this.s); this.trTu = new Tracce(this.s, this.mondo); this.trMa = new Tracce(this.s, this.mondo)
     this.modo = 'casa'; this.t = 0; this.scala = Math.min(devicePixelRatio, 1.6); this.bagliore = false; // il bagliore rubava la scheda grafica al riconoscimento del corpo
     this.lenti = 0; this.media = 16
-    this.pos = V(); this.mira = V(); this.gradi = 13; this.salta = true; this.casa = 210; this.evid = { parte: null, f: 0 }
+    this.pos = V(); this.mira = V(); this.gradi = 13; this.anima = new Anima(); this.salta = true; this.casa = 210; this.evid = { parte: null, f: 0 }
     this.comp = new EffectComposer(this.r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }))
     this.comp.addPass(new RenderPass(this.s, this.c)); this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.16, 0.7, 1.0); this.comp.addPass(this.bloom); this.comp.addPass(new OutputPass())
     this.dimensiona(); addEventListener('resize', () => this.dimensiona())
@@ -37,6 +38,7 @@ export class Scena {
   pista(lezione, discesa) {
     this.d = discesa; this.modo = 'sci'; this.salta = true; this.lez = lezione
     this.mondo.passoPorte = lezione.pista?.l
+    this.mondo.rifugiVeri = null; this.mondo.impianto = null; this.mondo.zona('alpi')
     this.mondo.prepara({ pendenza: lezione.pendenza, gobbe: lezione.molla ? 0.55 : 0, linea: lezione.pista?.a ? (s) => discesa.linea(s) : null, porte: lezione.porte })
     this.trTu.azzera(); this.trMa.azzera(); this.faseM = 0; this.spM = 0
     this.maestro.gruppo.visible = !!lezione.pista
@@ -45,9 +47,10 @@ export class Scena {
   gara(pista, discesa, profilo) {
     this.d = discesa; this.modo = 'sci'; this.salta = true; this.lez = { pista: null }
     this.mondo.prepara({ profilo, salti: pista.salti, oggetti: pista.oggetti, fine: pista.lunga })
+    this.mondo.rifugiVeri = pista.zona ? pista.rifugi : null; this.mondo.zona(pista.zona ?? 'alpi'); this.mondo.rotta = pista.rotta ?? null; this.mondo.impianto = pista.impianto ?? null
     this.trTu.azzera(); this.trMa.azzera(); this.maestro.gruppo.visible = false
   }
-  vaiCasa() { this.modo = 'casa'; this.salta = true; this.mondo.prepara({ pendenza: 13 }); this.trTu.azzera(); this.trMa.azzera(); this.maestro.gruppo.visible = false }
+  vaiCasa() { this.modo = 'casa'; this.salta = true; this.mondo.rifugiVeri = null; this.mondo.zona('racines'); this.mondo.prepara({ pendenza: 13 }); this.trTu.azzera(); this.trMa.azzera(); this.maestro.gruppo.visible = false }
   vaiProfilo() { this.modo = 'profilo'; this.salta = true; this.mondo.prepara({ pendenza: 13 }); this.trTu.azzera(); this.trMa.azzera(); this.maestro.gruppo.visible = true }
   vaiConfronto(tua, spigolo) { this.modo = 'confronto'; this.salta = true; this.mondo.prepara({ pendenza: 13 }); this.trTu.azzera(); this.trMa.azzera(); this.tua = tua; this.spC = spigolo; this.maestro.gruppo.visible = true }
 
@@ -67,7 +70,7 @@ export class Scena {
   scia(dt, posa) {
     const d = this.d, x = centro(d.s) + d.x, z = -d.s, dc = (centro(d.s + 1) - centro(d.s - 1)) / 2, rot = d.rotta + Math.atan(dc)
     this.sVista = d.s
-    const p = { ...posa, spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: d.rotta / Math.PI * 180 }
+    const p = { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: d.rotta / Math.PI * 180 }
     this.tu.applica(p); const suolo = this.mondo.altezza(x, z), quota = d.aria ? d.y : suolo; this.tu.colloca(x, z, this.mondo, rot, quota)
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
     if (!d.aria) this.trTu.aggiungi(piedi, dir, d.sbando)
