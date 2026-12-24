@@ -107,7 +107,7 @@ export class Mappa {
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const k = j * w + i, gx = (q[j * w + Math.min(w - 1, i + 2)] - q[j * w + Math.max(0, i - 2)]) / 20, gz = (q[Math.min(h - 1, j + 2) * w + i] - q[Math.max(0, j - 2) * w + i]) / 20
       const luce = limita(0.82 + (gx * 0.55 + gz * 0.55) * 0.5, 0.45, 1.05), quota = q[k] + M.h0
-      const bosco = quota < 2060 && mondo.bosco(M.x0 + i * M.passo, M.z0 + j * M.passo, q[k], mondo.piste.vicina(M.x0 + i * M.passo, M.z0 + j * M.passo, this.p ??= {}).margine) > 0.45
+      const bosco = mondo.bosco(M.x0 + i * M.passo, M.z0 + j * M.passo, q[k], mondo.piste.vicina(M.x0 + i * M.passo, M.z0 + j * M.passo, this.p ??= {}).margine) > 0.45
       const c = bosco ? [150, 182, 163] : [236, 241, 248]
       img.data.set([c[0] * luce, c[1] * luce, c[2] * luce, 255], k * 4)
     }

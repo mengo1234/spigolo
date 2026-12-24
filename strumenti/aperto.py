@@ -2,7 +2,7 @@
 # Uso: python -I aperto.py cartella_dati  (dentro servono scaricati/area.tif, largo.tif, osm.json)
 import sys, json, math, gzip, re, os
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 Image.MAX_IMAGE_PIXELS = None
 DATI = sys.argv[1]; USCITA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'racines')
 os.makedirs(USCITA, exist_ok=True)
@@ -102,7 +102,43 @@ for e in d:
     if not dentro(p) or any(math.dist(p, v) < 25 for v, _ in visti) or any(n == nome for _, n in visti): continue
     visti.add((p, nome)); rifugi.append(dict(n=nome, p=loc(*p)))
 
-json.dump(dict(passo=PASSO, w=W, h=H, x0=round(ex0 - CE, 1), z0=round(CN - nz0, 1), h0=H0, anelli=[dict(passo=a['passo'], w=a['w'], x0=a['x0'], z0=a['z0']) for a in anelli],
+# i boschi veri (OpenStreetMap): quanta parte di ogni cella di 10 m è bosco, sul quadrato dell'anello vicino
+def anelli_chiusi(pezzi):
+    """I contorni di un multipoligono arrivano a tratti: si cuciono capo con capo."""
+    pezzi = [[(g['lat'], g['lon']) for g in p] for p in pezzi]; fuori = []
+    while pezzi:
+        a = pezzi.pop()
+        while a[0] != a[-1]:
+            for k, b in enumerate(pezzi):
+                if b[0] == a[-1]: a = a + b[1:]
+                elif b[-1] == a[-1]: a = a + b[::-1][1:]
+                else: continue
+                pezzi.pop(k); break
+            else: break
+        if len(a) > 2: fuori.append(a)
+    return fuori
+BP, BM, S = 10, 5200, 4    # passo, mezzo lato, sovracampionamento
+BW = int(2 * BM / BP) + 1
+tela = Image.new('L', (BW * S, BW * S), 0); penna = ImageDraw.Draw(tela)
+def disegna(giro, v):
+    pt = []
+    for la, lo in giro:
+        e, n = utm32(la, lo); pt.append(((e - (CE - BM)) / BP * S + S / 2, ((CN + BM) - n) / BP * S + S / 2))
+    penna.polygon(pt, fill=v)
+foreste = json.load(open(os.path.join(DATI, 'boschi', 'boschi.json'), encoding='utf8'))['elements']
+rel = [e for e in foreste if e['type'] == 'relation']; usate = set()
+for ruolo, v in (('outer', 255), ('inner', 0)):
+    for e in rel:
+        m = [x for x in e['members'] if x['type'] == 'way' and x.get('geometry') and (x.get('role') or 'outer') == ruolo]
+        usate.update(x['ref'] for x in m)
+        for g in anelli_chiusi([x['geometry'] for x in m]): disegna(g, v)
+for e in foreste:
+    if e['type'] == 'way' and e['id'] not in usate and e.get('geometry'): disegna([(g['lat'], g['lon']) for g in e['geometry']], 255)
+bosco = np.array(tela.resize((BW, BW), Image.BOX))
+with open(os.path.join(USCITA, 'bosco.dat'), 'wb') as f: f.write(gzip.compress(bosco.tobytes(), 9, mtime=0))
+print('boschi', BW, 'coperto', round(float((bosco > 127).mean()), 3))
+
+json.dump(dict(bosco=dict(passo=BP, w=BW, x0=-BM, z0=-BM), passo=PASSO, w=W, h=H, x0=round(ex0 - CE, 1), z0=round(CN - nz0, 1), h0=H0, anelli=[dict(passo=a['passo'], w=a['w'], x0=a['x0'], z0=a['z0']) for a in anelli],
                piste=piste, impianti=impianti, rifugi=rifugi), open(os.path.join(USCITA, 'mappa.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 print('vicino', W, H, round(float(vicino.min())), round(float(vicino.max())), 'anelli', [a['w'] for a in anelli], round(float(anelli[1]['h'].max())))
 print('piste', len(piste), 'impianti', [i['nome'] for i in impianti], 'rifugi', [r['n'] for r in rifugi])

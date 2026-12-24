@@ -15,13 +15,15 @@ const cubica = (a, b, c, d, t) => b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 
 
 export async function scaricaRacines() {
   const base = `${import.meta.env.BASE_URL}racines/`
-  const [M, grezzo] = await Promise.all([fetch(base + 'mappa.json').then((r) => r.json()), fetch(base + 'rilievo.dat').then((r) => r.arrayBuffer())])
-  let b = grezzo; const primi = new Uint8Array(grezzo, 0, 2)
-  if (primi[0] === 0x1f && primi[1] === 0x8b) b = await new Response(new Blob([grezzo]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  const scarica = async (nome) => { // alcuni server decomprimono da soli: si guarda com'è arrivato
+    const g = await fetch(base + nome).then((r) => r.arrayBuffer()), primi = new Uint8Array(g, 0, 2)
+    return primi[0] === 0x1f && primi[1] === 0x8b ? new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : g
+  }
+  const [M, b, alberi] = await Promise.all([fetch(base + 'mappa.json').then((r) => r.json()), scarica('rilievo.dat'), scarica('bosco.dat')])
   const d = new Uint16Array(b)
   const leggi = (da, w, h) => { const q = new Float32Array(w * h); for (let j = 0; j < h; j++) { let s = 0; for (let i = 0; i < w; i++) { s = (s + d[da + j * w + i]) & 0xffff; q[j * w + i] = s / 10 + 500 - M.h0 } } return q }
   let da = M.w * M.h; const anelli = M.anelli.map((n) => { const q = leggi(da, n.w, n.w); da += n.w * n.w; return { ...n, q } })
-  return { M, vicino: leggi(0, M.w, M.h), anelli }
+  return { M, vicino: leggi(0, M.w, M.h), anelli, bosco: new Uint8Array(alberi) }
 }
 
 /** La rete delle piste: quanto sei lontano dal centro della più vicina, e da che parte scende. */
@@ -51,7 +53,7 @@ class Piste {
 
 export class Aperto {
   constructor(renderer, dati) {
-    this.r = renderer; this.M = dati.M; this.q = dati.vicino; this.anelli = dati.anelli
+    this.r = renderer; this.M = dati.M; this.q = dati.vicino; this.anelli = dati.anelli; this.selva = dati.bosco
     const M = this.M; this.min = [M.x0, M.z0]; this.max = [M.x0 + (M.w - 1) * M.passo, M.z0 + (M.h - 1) * M.passo]
     this.scena = new THREE.Scene(); this.scena.fog = new THREE.FogExp2(new THREE.Color(0.36, 0.53, 0.83), 0.000085)
     this.piste = new Piste(M.piste); this._p = {}
@@ -90,15 +92,23 @@ export class Aperto {
   }
 
   /** Quanto è fitto il bosco qui (0–1): sotto il limite degli alberi, fuori da piste, impianti e spiazzi. */
+  /** Quanto è bosco (0–1) secondo i contorni di OpenStreetMap, o −1 se fuori dalla zona scaricata. */
+  coperto(x, z) {
+    const B = this.M.bosco, i = (x - B.x0) / B.passo, j = (z - B.z0) / B.passo
+    if (i < 0 || j < 0 || i >= B.w - 1 || j >= B.w - 1) return -1
+    const I = i | 0, J = j | 0, u = i - I, v = j - J, q = this.selva, k = J * B.w + I
+    return ((q[k] * (1 - u) + q[k + 1] * u) * (1 - v) + (q[k + B.w] * (1 - u) + q[k + B.w + 1] * u) * v) / 255
+  }
+
   bosco(x, z, h, margine) {
     if (margine > -4) return 0
-    const quota = h + this.M.h0, limite = 2070 + 110 * (rumore(x / 210, z / 210) - 0.5)
-    if (quota > limite) return 0
+    const vero = this.coperto(x, z)
     for (const i of this.impianti) { const dx = x - i.valle[0], dz = z - i.valle[1], t = dx * i.ux + dz * i.uz; if (t > -22 && t < i.L + 22 && Math.abs(dx * i.uz - dz * i.ux) < 10) return 0 }
     for (const i of this.impianti) if (Math.hypot(x - i.valle[0], z - i.valle[1]) < 34 || Math.hypot(x - i.monte[0], z - i.monte[1]) < 34) return 0 // spiazzo delle stazioni
     for (const r of this.M.rifugi) if (Math.abs(x - r.p[0]) < 30 && Math.abs(z - r.p[1]) < 30) return 0
-    const macchia = rumore(x / 150 + 3, z / 150) * 0.65 + rumore(x / 47, z / 47 + 7) * 0.35
-    return (smooth(0.36, 0.56, macchia) * 0.92 + 0.05) * (1 - 0.75 * smooth(limite - 190, limite, quota)) * smooth(-4, -11, margine)
+    // dentro il bosco vero qualche radura; fuori, solo qualche pianta isolata sotto i 2100 m
+    const radure = 0.72 + 0.28 * smooth(0.3, 0.55, rumore(x / 47, z / 47 + 7)), sparsi = h + this.M.h0 < 2100 && rumore(x / 90 + 3, z / 90) > 0.68 ? 0.05 : 0
+    return Math.max(vero * radure * 0.95, sparsi) * smooth(-4, -11, margine)
   }
 
   // ───────── Luce e cielo
@@ -281,7 +291,8 @@ export class Aperto {
         const x = A.x0 + i * A.passo, z = A.z0 + j * A.passo, k = j * n + i, h = q[k], quota = h + H0
         pos.set([x, h - (dentro(x, z, -30) ? 45 : nel(x, z, -1) ? 60 : 0), z], k * 3)
         const macchia = rumore(x / 300 + 5, z / 300) * 0.6 + rumore(x / 90, z / 90 + 2) * 0.4
-        alb[k] = smooth(2150, 1900, quota + 200 * (rumore(x / 420, z / 420) - 0.5)) * smooth(0.3, 0.55, macchia) * smooth(1180, 1350, quota)
+        const vero = this.coperto(x, z) // lontano dalla zona scaricata si va ancora a quota
+        alb[k] = vero >= 0 ? vero : smooth(2150, 1900, quota + 200 * (rumore(x / 420, z / 420) - 0.5)) * smooth(0.3, 0.55, macchia) * smooth(1180, 1350, quota)
       }
       for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
         const x = A.x0 + i * A.passo, z = A.z0 + j * A.passo
@@ -306,13 +317,13 @@ export class Aperto {
     quadro.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); quadro.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); quadro.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); quadro.setIndex(I)
     const medio = abete(14, 6, 9, 1.15)
     this.sagoma = new THREE.WebGLRenderTarget(128, 256, { samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); this.sagoma.texture.colorSpace = THREE.SRGBColorSpace
-    const ms = new THREE.MeshStandardMaterial({ map: this.sagoma.texture, alphaTest: 0.34, side: THREE.DoubleSide, roughness: 0.95, color: 0x93a0a8, envMapIntensity: 0.7, alphaToCoverage: true })
-    ms.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);') }
+    // la sagoma è fotografata già illuminata come gli alberi veri, quindi poi non riceve altra luce
+    const ms = new THREE.MeshBasicMaterial({ map: this.sagoma.texture, color: 0xe4ebf0, alphaTest: 0.34, side: THREE.DoubleSide, alphaToCoverage: true })
     this.tronchi = [ist(abete(26, 8, 1, 0.85), mat, 110, true), ist(abete(9, 5, 9, 1.5), mat, 1400, false), ist(quadro, ms, 26000, false)]
     this.codaBosco = []; this.nati = 0; this.foreste = new Map()
     this.pronto = (async () => { // la sagoma si fotografa quando gli aghi sono arrivati
       for (let t = 0; t < 200 && !mat.map.image?.complete; t++) await new Promise((r) => setTimeout(r, 50))
-      const s = new THREE.Scene(), c = new THREE.OrthographicCamera(-0.29, 0.29, 1.07, -0.07, 0, 4); c.position.set(0, 0, 2); s.add(new THREE.Mesh(medio, mat), new THREE.AmbientLight(0xffffff, Math.PI * 1.05))
+      const s = new THREE.Scene(), c = new THREE.OrthographicCamera(-0.29, 0.29, 1.07, -0.07, 0, 4); c.position.set(0, 0, 2); const sole = new THREE.DirectionalLight(new THREE.Color(1, 0.86, 0.66), 2.6); sole.position.set(-0.7, 0.55, 0.45); s.add(new THREE.Mesh(medio, mat), sole, new THREE.HemisphereLight(new THREE.Color(0.36, 0.56, 1), new THREE.Color(0.5, 0.54, 0.66), 1.5))
       const prima = this.r.getClearAlpha(), col = this.r.getClearColor(new THREE.Color()); this.r.setRenderTarget(this.sagoma); this.r.setClearColor(0x3a5448, 0); this.r.clear(); this.r.render(s, c); this.r.setRenderTarget(null); this.r.setClearColor(col, prima)
     })()
   }
