@@ -96,6 +96,8 @@ export function genteSeduta(F, posti) {
   const L = posti * 0.56
   return gruppoDiGente(F, occupati(posti).map((i) => ({ posa: 'sospeso', giacca: i * 7 + posti, x: -L / 2 + 0.28 + i * 0.56, y: -3.38, z: 0.1, giro: Math.PI + (i % 3 - 1) * 0.08, scala: 0.97 })))
 }
+/** Quattro persone vere sedute in cabina, due per panca, faccia a faccia. */
+export const genteCabina = (F) => gruppoDiGente(F, [[-0.44, -0.62, 0, 1], [0.44, -0.62, 0, 3], [-0.44, 0.62, Math.PI, 4], [0.44, 0.62, Math.PI, 6]].map(([x, z, giro, giacca]) => ({ posa: 'sospeso', giacca, x, y: -3.56, z, giro, scala: 0.93 })))
 export function passeggeri(posti) {
   const L = posti * 0.56, giacche = [[], [], []], scuro = [], sci = [], casco = [], viso = [], PI = Math.PI
   const arto = (da, a, r) => { // una capsula da un punto all'altro
@@ -160,7 +162,6 @@ export function cabina() {
   // dentro: due panche e quattro persone sedute, che si intravedono dai vetri
   for (const z of [-0.62, 0.62]) {
     nero.push([scatola(1.6, 0.12, 0.42, 0.05), 0, -3.12, z], [scatola(1.6, 0.46, 0.08, 0.03), 0, -2.86, z * 1.32])
-    for (const x of [-0.44, 0.44]) nero.push([new THREE.CapsuleGeometry(0.17, 0.3, 2, 8), x, -2.72, z], [new THREE.SphereGeometry(0.14, 9, 7), x, -2.3, z * 0.96])
   }
   return { ferro: unisci(ferro), guscio: unisci(guscio), vetro: unisci(vetro), nero: unisci(nero) }
 }
@@ -187,10 +188,10 @@ function pelle(sezioni, n, punto) {
   for (const S of sezioni) for (let j = 0; j <= n; j++) pos.push(...punto(S, j / n))
   for (let i = 0; i < sezioni.length - 1; i++) for (let j = 0; j < n; j++) { const q = i * (n + 1) + j, w = q + n + 1; idx.push(q, w, q + 1, w, w + 1, q + 1) }
   for (const i of [0, sezioni.length - 1]) { // tappi
-    const b = i * (n + 1), k = pos.length / 3; let x = 0, y = 0
-    for (let j = 0; j <= n; j++) { x += pos[(b + j) * 3]; y += pos[(b + j) * 3 + 1] }
-    pos.push(x / (n + 1), y / (n + 1), sezioni[i][0])
-    for (let j = 0; j < n; j++) idx.push(k, b + j, b + j + 1)
+    const da = i * (n + 1), b = pos.length / 3; let x = 0, y = 0
+    for (let j = 0; j <= n; j++) { const q = (da + j) * 3; pos.push(pos[q], pos[q + 1], pos[q + 2]); x += pos[q]; y += pos[q + 1] }
+    const k = pos.length / 3; pos.push(x / (n + 1), y / (n + 1), sezioni[i][0])
+    for (let j = 0; j < n; j++) i ? idx.push(k, b + j, b + j + 1) : idx.push(k, b + j + 1, b + j)
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals()
   g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); return g
@@ -203,13 +204,13 @@ function cantiere() {
   const G = new THREE.Group(), PI = Math.PI
   const C = {
     G,
-    add(pezzi, m, ombra = true) { const o = new THREE.Mesh(unisci(pezzi), m); o.castShadow = ombra; o.receiveShadow = true; G.add(o); return o },
+    add(pezzi, m, ombra = true) { if (!pezzi.length) return null; const o = new THREE.Mesh(unisci(pezzi), m); o.castShadow = ombra; o.receiveShadow = true; G.add(o); return o },
     bianco: new THREE.MeshPhysicalMaterial({ color: 0xe6eaef, metalness: 0.25, roughness: 0.3, clearcoat: 0.8, side: THREE.DoubleSide }),
     vetro: new THREE.MeshPhysicalMaterial({ color: 0x0a1119, metalness: 0.85, roughness: 0.07, clearcoat: 1, envMapIntensity: 1.8, side: THREE.DoubleSide }),
     blu: std(0x14448f, { roughness: 0.3, metalness: 0.4 }), turchese: std(0x1f9fb8, { roughness: 0.3, metalness: 0.35, side: THREE.DoubleSide }), scuro: std(0x1b2229, { metalness: 0.55, roughness: 0.45 }),
     grigio: std(0x9aa3ab, { metalness: 0.6, roughness: 0.45 }), fughe: std(0x6b747d, { roughness: 0.6 }), cemento: std(0x8f8f8a, { roughness: 0.95 }), neve: std(0xf4f7fb, { roughness: 0.92 }),
     legno: std(0x8a5f38, { roughness: 0.85 }), rosso: std(0xd9201c, { roughness: 0.45 }), giallo: std(0xe0b21c, { roughness: 0.4, metalness: 0.4 }),
-    tubo(punti, r) { return [new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punti.map((p) => new THREE.Vector3(...p))), punti.length * 3, r, 6)] },
+    tubo(punti, r) { return [new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punti.map((p) => new THREE.Vector3(...p))), punti.length * 3, r, 8)] },
     colonna(z, alto = 4.2) { C.add([[cil(0.5, 0.62, alto, 24), 0, alto / 2, z], [cil(0.95, 0.95, 0.3, 24), 0, alto - 0.1, z]], C.grigio); C.add([[scatola(2.2, 0.8, 2.2, 0.12), 0, 0.15, z]], C.cemento) },
     scala(x, z, alto = 4.2) { const p = []; for (let y = 0.7; y < alto; y += 0.3) p.push([scatola(0.5, 0.035, 0.035), x, y, z]); for (const d of [-0.26, 0.26]) p.push([scatola(0.035, alto - 0.5, 0.035), x + d, alto / 2 + 0.25, z]); C.add(p, C.scuro, false) },
     meccanica(ruota = C.scuro) {
@@ -218,6 +219,16 @@ function cantiere() {
       C.add(giro, ruota)
       const rulli = []; for (const x of [-DIST, DIST]) { rulli.push([scatola(0.14, 0.14, 13, 0.04), x + 0.28, 4.0, 0.8]); for (let z = -5.5; z < 7.2; z += 0.5) rulli.push([new THREE.TorusGeometry(0.135, 0.035, 5, 10), x, 3.84, z, 0, PI / 2]) }
       C.add(rulli, C.scuro)
+      const telaio = [], rosso = [], gomma = []
+      for (const x of [-DIST, DIST]) {
+        for (const dx of [-0.3, 0.3]) telaio.push([scatola(0.09, 0.16, 7.4), x + dx, 4.42, -9, 0.02])
+        for (let z = -5.6; z > -12.6; z -= 0.42) { gomma.push([new THREE.TorusGeometry(0.15, 0.04, 8, 16), x, 4.12 + (z + 5.5) * -0.012, z, 0, PI / 2]); telaio.push([cil(0.03, 0.03, 0.62, 8), x, 4.2 + (z + 5.5) * -0.012, z, 0, 0, PI / 2]) }
+        for (let z = -5.8; z > -12.4; z -= 1.1) telaio.push([cil(0.028, 0.028, 0.95, 6), x + 0.34, 4.95, z]); telaio.push([cil(0.028, 0.028, 6.7, 6), x + 0.34, 5.42, -9.1, PI / 2])
+        const xp = x < 0 ? -3.7 : 3.7
+        telaio.push([cil(0.14, 0.19, 4.7, 20), xp, 2.35, -11]); rosso.push([cil(0.36, 0.4, 2, 24), xp, 1.15, -11])
+      }
+      telaio.push([scatola(7.8, 0.28, 0.3), 0, 4.75, -11])
+      C.add(telaio, C.grigio); C.add(gomma, C.scuro, false); C.add(rosso, std(0xc9311f, { roughness: 0.85 }))
     },
     imbarco() { // cancelletti cromati, transenne, tappeto a righe, cartello di divieto
       const cromo = []; for (const x of [-3.1, -1.9, -0.6, 0.6, 1.9, 3.1]) cromo.push([cil(0.05, 0.05, 1.15, 10), x, 0.58, 7.6], [new THREE.TorusGeometry(0.2, 0.035, 8, 20, PI), x + 0.2, 1.12, 7.6])
@@ -237,7 +248,7 @@ function cantiere() {
       C.add([[scatola(2.55, 0.2, 3.7, 0.1), x, 2.9, z]], C.neve)
     },
     steccato(x, z0 = -5, z1 = 8, alto = 2.1) {
-      const p = []; for (let z = z0; z <= z1; z += 0.27) p.push([scatola(0.09, alto + 0.06 * Math.sin(z * 7), 0.19), x, alto / 2, z]); for (const y of [0.45, alto - 0.4]) p.push([scatola(0.1, 0.12, z1 - z0 + 0.2), x + 0.07, y, (z0 + z1) / 2]); C.add(p, C.legno)
+      const p = []; for (let z = z0; z <= z1 + 0.01; z += 1.55) p.push([cil(0.085, 0.1, 1.3 + 0.05 * Math.sin(z * 7), 12), x, 0.63, z]); for (const y of [0.55, 1.05]) p.push([cil(0.055, 0.055, z1 - z0 + 0.4, 10), x + 0.09, y, (z0 + z1) / 2, Math.PI / 2 + 0.004 * Math.sin(y * 9)]); C.add(p, C.legno)
     },
     scritta(testo, sotto, w, x, y, z, ry, chiara = true) {
       const o = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 200 / 1024), new THREE.MeshStandardMaterial({ map: insegna(testo, sotto, chiara), roughness: 0.35, transparent: true }))
@@ -247,15 +258,26 @@ function cantiere() {
   return C
 }
 
+/** Fra una sezione e l'altra se ne aggiungono di intermedie su una curva: la scocca non fa più gradini. */
+function fitte(S, n = 7) {
+  const r = []
+  for (let i = 0; i + 1 < S.length; i++) for (let k = 0; k < n; k++) {
+    const t = k / n, a = S[Math.max(0, i - 1)], b = S[i], c = S[i + 1], d = S[Math.min(S.length - 1, i + 2)]
+    r.push(b.map((v, j) => 0.5 * (2 * v + (c[j] - a[j]) * t + (2 * a[j] - 5 * v + 4 * c[j] - d[j]) * t * t + (3 * v - a[j] - 3 * c[j] + d[j]) * t * t * t)))
+  }
+  r.push(S.at(-1)); return r
+}
+
 /** Involucro tirato su sezioni: [z, mezza larghezza, fondo, cintura, cima]. tondo = quanto è bombata la volta. */
 function involucro(C, S, { fondo = C.bianco, cima = C.vetro, tondo = [0.6, 0.85], sotto = [0.45, 0.7], filo = C.blu, centine = true } = {}) {
   const PI = Math.PI
   const scafo = (s, u) => { const a = PI + u * PI; return [curvo(Math.cos(a), sotto[0]) * s[1], s[3] + curvo(Math.sin(a), sotto[1]) * (s[3] - s[2]), s[0]] }
   const volta = (s, u, f = 1) => { const a = u * PI; return [curvo(Math.cos(a), tondo[0]) * s[1] * 0.97 * f, s[3] + curvo(Math.sin(a), tondo[1]) * (s[4] - s[3]) * f, s[0]] }
-  C.add([[pelle(S, 36, scafo)]], fondo); C.add([[pelle(S, 36, (s, u) => volta(s, u))]], cima)
-  if (filo) C.add([-1, 1].map((l) => C.tubo(S.map((s) => [l * s[1] * 1.005, s[3] + 0.02, s[0]]), 0.12)), filo)
-  if (centine) C.add(S.slice(1, -1).map((s) => C.tubo(Array.from({ length: 17 }, (_, i) => volta(s, i / 16, 1.008)), 0.03)), C.grigio, false)
-  C.add(S.slice(1, -1).map((s) => C.tubo(Array.from({ length: 17 }, (_, i) => { const p = scafo(s, i / 16); return [p[0] * 1.004, p[1], p[2]] }), 0.016)), C.fughe, false) // giunti dei pannelli
+  const F = fitte(S)
+  C.add([[pelle(F, 64, scafo)]], fondo); C.add([[pelle(F, 64, (s, u) => volta(s, u))]], cima)
+  if (filo) C.add([-1, 1].map((l) => C.tubo(F.map((s) => [l * s[1] * 1.005, s[3] + 0.02, s[0]]), 0.12)), filo)
+  if (centine) C.add(S.slice(1, -1).map((s) => C.tubo(Array.from({ length: 33 }, (_, i) => volta(s, i / 32, 1.008)), 0.03)), C.grigio, false)
+  C.add(S.slice(1, -1).map((s) => C.tubo(Array.from({ length: 33 }, (_, i) => { const p = scafo(s, i / 32); return [p[0] * 1.004, p[1], p[2]] }), 0.016)), C.fughe, false) // giunti dei pannelli
   const meta = S.slice(2, -2)
   if (meta.length > 1) {
     C.add([-1, 1].map((l) => C.tubo(meta.map((s) => { const p = scafo(s, l < 0 ? 0.13 : 0.87); return [p[0] * 1.02, p[1], p[2]] }), 0.035)), new THREE.MeshStandardMaterial({ color: 0xfff3d6, emissive: 0xffdf9e, emissiveIntensity: 1.6 }), false)
@@ -269,7 +291,9 @@ function involucro(C, S, { fondo = C.bianco, cima = C.vetro, tondo = [0.6, 0.85]
 const STAZIONI = {
   // Enzian: scafo lungo, filo blu, grande volta vetrata con le centine
   Enzian(C) {
-    involucro(C, [[-9.6, 1.5, 4.85, 5.55, 5.95], [-9.1, 2.6, 4.45, 5.65, 6.75], [-7.6, 3.55, 4.15, 5.75, 7.6], [-4.5, 4.05, 4.05, 5.8, 8.25], [0, 4.15, 4.05, 5.8, 8.45], [4.5, 4.0, 4.05, 5.78, 8.2], [7.3, 3.5, 4.2, 5.72, 7.45], [8.7, 2.7, 4.5, 5.64, 6.6], [9.2, 1.7, 4.9, 5.55, 5.9]])
+    const S = [[-9.6, 1.5, 4.85, 5.55, 5.95], [-9.1, 2.6, 4.45, 5.65, 6.75], [-7.6, 3.55, 4.15, 5.75, 7.6], [-4.5, 4.05, 4.05, 5.8, 8.25], [0, 4.15, 4.05, 5.8, 8.45], [4.5, 4.0, 4.05, 5.78, 8.2], [7.3, 3.5, 4.2, 5.72, 7.45], [8.7, 2.7, 4.5, 5.64, 6.6], [9.2, 1.7, 4.9, 5.55, 5.9]]
+    const { volta } = involucro(C, S)
+    C.add(fitte(S).filter((s) => Math.abs(s[0]) < 8.8).filter((_, i) => i % 2 === 0).map((s) => C.tubo(Array.from({ length: 33 }, (_, i) => volta(s, i / 32, 1.012)), 0.035)), C.grigio, false)
     C.meccanica(); C.imbarco(); C.cabina(6.2, -3); C.steccato(-5.4)
     C.add([[scatola(1.5, 4.2, 2.3, 0.55), 0, 2.2, 3.4], [scatola(3.4, 0.45, 1.6, 0.15), 0, 3.95, 3.4], [scatola(1.1, 4.0, 1.0, 0.35), 0, 2.1, -6.4]], C.grigio)
     C.add([[scatola(2.6, 0.8, 3.4, 0.12), 0, 0.15, 3.4], [scatola(2, 0.8, 2, 0.12), 0, 0.15, -6.4]], C.cemento); C.scala(0.86, 4.3)
@@ -318,7 +342,7 @@ const STAZIONI = {
     const pali = [], reti = []
     for (const x of [-5.6, 5.2]) for (let z = -9; z <= 16; z += 2.1) { pali.push([cil(0.045, 0.045, 2.3, 8), x, 1.15, z]); if (z < 15) for (const y of [0.5, 0.9, 1.3, 1.7]) reti.push([scatola(0.02, 0.02, 2.1), x, y, z + 1.05]) }
     C.add(pali, C.rosso); C.add(reti, C.rosso, false)
-    const stacc = []; for (const x of [-6.3, 5.9]) { for (let z = -9; z <= 16; z += 2.5) stacc.push([scatola(0.16, 1.1, 0.16), x, 0.55, z]); for (const y of [0.55, 0.95]) stacc.push([scatola(0.09, 0.14, 25.2), x, y, 3.5]) }
+    const stacc = []; for (const x of [-6.3, 5.9]) { for (let z = -9; z <= 16; z += 2.5) stacc.push([cil(0.085, 0.1, 1.2, 12), x, 0.55, z]); for (const y of [0.55, 0.95]) stacc.push([cil(0.055, 0.055, 25.2, 10), x, y, 3.5, Math.PI / 2]) }
     C.add(stacc, C.legno)
     for (const [x, ry] of [[4.66, Math.PI / 2], [-4.66, -Math.PI / 2]]) C.scritta('Ratschings-Jaufen', 'Cabinovia 8 posti', 6, x, 5.0, 0, ry)
   },
@@ -358,6 +382,46 @@ export function stazione(imp) {
   const C = cantiere(); (STAZIONI[imp.nome] ?? STAZIONI.Enzian)(C)
   occludi(C.G)
   vita(C.G, imp)
+  return C.G
+}
+
+/* Gli edifici accanto alle stazioni, con lato e misure presi dalle foto dal satellite e da Street View.
+ * Le coordinate sono quelle della stazione: z negativa verso la linea. */
+export const ANNESSI = {
+  Enzian: { valle: { tipo: 'deposito', x: 17, z: 0, w: 20, d: 30, h: 5.2 } },
+  'Racines-Giovo': { monte: { tipo: 'deposito', x: -18, z: 0, w: 22, d: 28, h: 5.6 }, valle: { tipo: 'partenza', x: 0, z: 26, w: 46, d: 14, h: 9 } },
+  Saxner: { valle: { tipo: 'deposito', x: -12.5, z: 2, w: 9, d: 38, h: 3.6 } },
+}
+export function annesso(D) {
+  const C = cantiere(), { w, d, h, x, z } = D, pannelli = [[], []], scuri = [], telai = [], vetri = []
+  const lati = [[-w / 2, -d / 2, w / 2, -d / 2], [w / 2, -d / 2, w / 2, d / 2], [w / 2, d / 2, -w / 2, d / 2], [-w / 2, d / 2, -w / 2, -d / 2]]
+  const parete = (x0, z0, x1, z1, y0, y1, passo, dove, spesso = 0.16) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / passo)), ang = Math.atan2(x1 - x0, z1 - z0); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; dove(i).push([scatola(spesso, y1 - y0, L / n - 0.025), x + x0 + (x1 - x0) * t, (y0 + y1) / 2, z + z0 + (z1 - z0) * t, 0, ang]) } }
+  if (D.tipo === 'deposito') { // capannone a pannelli, tetto piano con il bordo, portoni e finestre a nastro
+    for (const [x0, z0, x1, z1] of lati) { parete(x0, z0, x1, z1, 0.5, h, 1.25, (i) => pannelli[(i * 3) % 5 < 2 ? 0 : 1]); parete(x0, z0, x1, z1, h * 0.66, h * 0.82, 1.6, () => vetri, 0.3) } // le finestre sporgono: niente sfarfallio
+    for (let k = -1; k <= 1; k++) scuri.push([scatola(0.22, 3.2, 3.4), x - Math.sign(x) * (w / 2 + 0.02), 1.6, z + k * d / 4])
+    C.add(pannelli[0], std(0x7d8286, { roughness: 0.7, metalness: 0.35 })); C.add(pannelli[1], std(0x8b9094, { roughness: 0.7, metalness: 0.35 }))
+    const sfiati = [], lucernari = [], n = Math.max(2, Math.round(d / 9)) // sul tetto: lucernari e torrini d'aerazione
+    for (let i = 0; i < n; i++) { const zz = z - d / 2 + (i + 0.5) * d / n; lucernari.push([scatola(w * 0.55, 0.3, 1.1, 0.12), x, h + 0.66, zz]); sfiati.push([cil(0.28, 0.28, 0.75, 16), x + w * 0.36 * (i % 2 ? 1 : -1), h + 0.95, zz + 1.6], [cil(0.42, 0.42, 0.1, 16), x + w * 0.36 * (i % 2 ? 1 : -1), h + 1.36, zz + 1.6]) }
+    C.add(lucernari, C.vetro, false); C.add(sfiati, C.grigio)
+  } else { // l'edificio di partenza: larice a listelli, grande vetrata, scalinata e la scritta della scuola sci
+    const larice = [[], [], []]
+    for (const [x0, z0, x1, z1] of lati) parete(x0, z0, x1, z1, 0.3, h, 0.24, (i) => larice[(i * 7) % 3])
+    ;[0xa9713f, 0x8f5f35, 0xba8550].forEach((c, i) => C.add(larice[i], std(c, { roughness: 0.82 })))
+    const cielo = std(0x7fa3c4, { metalness: 0.75, roughness: 0.08, emissive: 0x2a4866, emissiveIntensity: 0.5 }), fascia = [], vetrata = []
+    for (const l of [-1, 1]) {
+      const zf = z + l * (d / 2 + 0.14), xa = x - w * 0.42, lu = w * 0.56
+      vetrata.push([scatola(lu, h - 2.4, 0.12), xa + lu / 2, (h - 2.4) / 2 + 0.7, zf]); fascia.push([scatola(lu + 0.2, 1.5, 0.3), xa + lu / 2, 4.3, zf])
+      for (let k = 0; k <= lu / 1.5; k++) telai.push([scatola(0.09, h - 2.2, 0.18), xa + k * 1.5, (h - 2.4) / 2 + 0.7, zf]); for (const y of [0.7, 3.5, h - 1.7]) telai.push([scatola(lu + 0.1, 0.12, 0.2), xa + lu / 2, y, zf])
+      C.scritta('Ski School · Ratschings Racines', l > 0 ? 'Cabinovia Racines-Giovo' : 'Scuola sci e snowboard', 7.4, xa + lu / 2, 4.3, zf + l * 0.17, l > 0 ? 0 : Math.PI)
+    }
+    C.add(vetrata, cielo, false); C.add(fascia, C.bianco, false)
+    const gradini = []; for (let k = 0; k < 20; k++) gradini.push([scatola(8, 0.22, 0.36), x + w * 0.3, 0.11 + k * 0.22, z + d / 2 + 7.2 - k * 0.36])
+    C.add(gradini, C.cemento); C.add([[cil(0.04, 0.04, 8.4, 8), x + w * 0.3 - 4, 3.2, z + d / 2 + 3.8, 2.02], [cil(0.04, 0.04, 8.4, 8), x + w * 0.3 + 4, 3.2, z + d / 2 + 3.8, 2.02]], C.grigio)
+  }
+  C.add([[scatola(w + 0.1, 0.6, d + 0.1), x, 0.2, z]], C.cemento)
+  C.add(vetri, C.vetro, false); C.add(scuri, C.scuro); C.add(telai, C.grigio, false)
+  C.add([[scatola(w + 0.7, 0.4, d + 0.7, 0.1), x, h + 0.2, z]], C.scuro); C.add([[scatola(w + 0.2, 0.26, d + 0.2, 0.12), x, h + 0.5, z]], C.neve)
+  occludi(C.G)
   return C.G
 }
 
@@ -456,6 +520,7 @@ export class Impianti {
         const F = this.forme('cabina', cabina)
         const T = this.forme('targa', targaCabina)
         imp.veicoli = [ist(F.ferro, M.acciaio), ist(F.guscio, M.cassa, true), ist(F.vetro, M.cabina, true), ist(F.nero, M.nero), ist(T.g, T.m)]; imp.gente = []
+        folla().then((F) => imp.gente.push(ist(this.forme('gc', () => ({ g: genteCabina(F) })).g, materialeGente))).catch((e) => console.warn('[folla]', e))
       } else {
         const F = this.forme('s' + imp.posti, () => seggiola(imp.posti))
         imp.veicoli = [ist(F.ferro, M.acciaio), ist(F.sedili, imp.nome === 'Enzian' ? M.azzurro : M.sedile, true)]

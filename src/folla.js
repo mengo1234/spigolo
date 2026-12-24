@@ -25,6 +25,19 @@ function campione(mappa) {
   return (u, v, col) => { const a = Math.min(255, Math.max(0, Math.floor((u - Math.floor(u)) * 256))), b = Math.min(255, Math.max(0, Math.floor((v - Math.floor(v)) * 256))), k = (b * 256 + a) * 4; return col.setRGB(d[k] / 255, d[k + 1] / 255, d[k + 2] / 255, THREE.SRGBColorSpace) }
 }
 
+/** Toglie le sfaccettature senza far dimagrire la figura (Taubin: un passo che liscia, uno che rigonfia). */
+function liscia(P, tri, giri = 2) {
+  const n = P.length / 3, vic = Array.from({ length: n }, () => new Set())
+  for (let i = 0; i < tri.length; i += 3) for (let k = 0; k < 3; k++) { const a = tri[i + k], b = tri[i + (k + 1) % 3]; vic[a].add(b); vic[b].add(a) }
+  const nuovo = new Float64Array(n * 3)
+  for (let g = 0; g < giri * 2; g++) {
+    const f = g % 2 ? -0.53 : 0.5
+    for (let i = 0; i < n; i++) { let x = 0, y = 0, z = 0; for (const j of vic[i]) { x += P[j * 3]; y += P[j * 3 + 1]; z += P[j * 3 + 2] } const m = vic[i].size || 1
+      nuovo[i * 3] = P[i * 3] + f * (x / m - P[i * 3]); nuovo[i * 3 + 1] = P[i * 3 + 1] + f * (y / m - P[i * 3 + 1]); nuovo[i * 3 + 2] = P[i * 3 + 2] + f * (z / m - P[i * 3 + 2]) }
+    for (let i = 0; i < n * 3; i++) P[i] = nuovo[i]
+  }
+}
+
 /** Dalla persona in posa a una sola maglia: i vertici vicini si fondono, il colore resta sul vertice. */
 function cuoci(s, grana = 1) {
   s.gruppo.updateMatrixWorld(true)
@@ -62,6 +75,7 @@ function cuoci(s, grana = 1) {
   })
   let giu = 1e9
   for (let k = 0; k < N.length; k++) { for (let j = 0; j < 3; j++) { P[k * 3 + j] /= N[k]; C[k * 3 + j] /= N[k] } giu = Math.min(giu, P[k * 3 + 1]) }
+  liscia(P, tri)
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(tri)
   g.translate(0, -giu, 0); g.rotateY(Math.PI); g.computeVertexNormals() // piedi a terra, viso verso +z
@@ -76,25 +90,43 @@ export function folla() {
     const s = new Sciatore('tu'); await s.pronto
     for (const b of s.bastoni) b.visible = false
     for (const p of s.piedi) p.children[0].visible = false // senza sci: restano gli scarponi
-    const base = {}, fatte = new Map()
-    for (const [nome, posa] of Object.entries(POSE)) {
-      s.applica({ ...posaIdeale(0), ...posa })
-      const g = cuoci(s, posa.grana ?? 1.55)
-      if (posa.piega > 60) { g.computeBoundingBox(); const c = g.boundingBox; g.translate(0, 0, -(c.min.z + 0.14)) } // da seduti l'origine è sotto il bacino
-      base[nome] = g
-    }
-    const persona = (posa, i) => {
-      const k = `${posa}:${i % GIACCHE.length}:${i % CASCHI.length}`; let g = fatte.get(k)
+    const basi = new Map(), fatte = new Map()
+    const cotta = (nome, fine) => {
+      const k = nome + fine; let g = basi.get(k)
       if (!g) {
-        g = base[posa].clone(); const c = g.attributes.color, m = base[posa].userData.giacca, tinta = new THREE.Color(GIACCHE[i % GIACCHE.length])
-        const testa = new THREE.Color(CASCHI[i % CASCHI.length]), h = base[posa].userData.casco
+        const posa = POSE[nome]
+        s.applica({ ...posaIdeale(0), ...posa })
+        g = cuoci(s, fine ? 1.15 : posa.grana ?? 1.55)
+        if (posa.piega > 60) { g.computeBoundingBox(); const c = g.boundingBox; g.translate(0, 0, -(c.min.z + 0.14)) } // da seduti l'origine è sotto il bacino
+        basi.set(k, g)
+      }
+      return g
+    }
+    for (const nome of Object.keys(POSE)) cotta(nome, false)
+    /** La figura in una posa e con i suoi colori; `fine` è quella per chi guarda da pochi metri. */
+    const persona = (posa, i, fine = false) => {
+      const k = `${posa}:${i % GIACCHE.length}:${fine}`; let g = fatte.get(k)
+      if (!g) {
+        const da = cotta(posa, fine); g = da.clone()
+        const c = g.attributes.color, m = da.userData.giacca, h = da.userData.casco, tinta = new THREE.Color(GIACCHE[i % GIACCHE.length]), testa = new THREE.Color(CASCHI[i % GIACCHE.length % CASCHI.length])
         for (let q = 0; q < m.length; q++) if (m[q]) c.setXYZ(q, tinta.r, tinta.g, tinta.b); else if (h[q]) c.setXYZ(q, testa.r, testa.g, testa.b)
         fatte.set(k, g)
       }
       return g
     }
-    return { persona, triangoli: Object.fromEntries(Object.entries(base).map(([n, g]) => [n, g.index.count / 3])) }
+    return { persona }
   })())
+}
+
+/** La gente di un posto: particolareggiata da vicino, una maglia sola più leggera da lontano, niente oltre mezzo chilometro. */
+export function genteViva(F, posti, ombre = true) {
+  const L = new THREE.LOD(), vicina = new THREE.Group()
+  for (const p of posti) {
+    const o = new THREE.Mesh(F.persona(p.posa, p.giacca, true), materialeGente); o.position.set(p.x, p.y, p.z); o.rotation.y = p.giro ?? 0; o.scale.setScalar(p.scala ?? 1); o.castShadow = o.receiveShadow = ombre; o.userData.condivisa = true; vicina.add(o)
+  }
+  const lontana = new THREE.Mesh(gruppoDiGente(F, posti), materialeGente); lontana.castShadow = lontana.receiveShadow = ombre
+  L.addLevel(vicina, 0); L.addLevel(lontana, 24); L.addLevel(new THREE.Group(), 550)
+  return L
 }
 
 /** Una maglia sola con tante persone: posti = [{ posa, giacca, x, y, z, giro, scala }]. */

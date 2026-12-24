@@ -35,6 +35,11 @@ for (const v of process.argv.slice(2)) {
       const P = (a, b, c) => { const v = sc.c.position.clone().set(a, b, c).applyMatrix4(m); return [v.x, v.y, v.z] }
       punta(P(1.2, -2.3, -4.6), P(0, -2.75, 0)); return 'ok'
     }
+    if (tipo === 'a') { // un edificio accanto a una stazione: visto da davanti, di tre quarti
+      const D = { Enzian: { valle: [17, 0, 40] }, 'Racines-Giovo': { monte: [-18, 0, 42], valle: [0, 26, 46] }, Saxner: { valle: [-12.5, 2, 36] } }[nome][capo]
+      const [cx, cz] = M.accanto(imp, capo, D[0], D[1]), [x, z] = M.accanto(imp, capo, D[0] + (D[0] ? Math.sign(D[0]) * D[2] * 0.7 : D[2] * 0.4), D[1] + D[2] * 0.75)
+      punta([x, Math.max(M.altezza(x, z) + 3, M.altezza(cx, cz) + 11), z], [cx, M.altezza(cx, cz) + 3, cz]); return 'ok'
+    }
     const c = M.case.find((c) => c.n === nome); if (!c) return 'manca'
     const L = capo === 'da vicino' ? 14 : 30, x = c.p[0] + Math.sin(c.rot + 0.35) * L, z = c.p[1] + Math.cos(c.rot + 0.35) * L
     punta([x, Math.max(M.altezza(x, z) + 2, M.altezza(...c.p) + (L < 20 ? 3.4 : 7)), z], [c.p[0] + Math.sin(c.rot) * (L < 20 ? 6 : 0), M.altezza(...c.p) + (L < 20 ? 1.4 : 3), c.p[1] + Math.cos(c.rot) * (L < 20 ? 6 : 0)]); return 'ok'

@@ -1,7 +1,7 @@
 // Racines mondo aperto: il rilievo vero, le piste, gli impianti e i rifugi alle loro coordinate (x = est, z = sud).
 import * as THREE from 'three'
 import { abete, materialeAbete } from './mondo.js'
-import { Impianti, stazione, seggiola, cupola, passeggeri, cabina, targaCabina, scarpata, genteSeduta } from './impianti.js'
+import { Impianti, stazione, seggiola, cupola, passeggeri, cabina, targaCabina, scarpata, genteSeduta, genteCabina, annesso, ANNESSI } from './impianti.js'
 import { folla, materialeGente } from './folla.js'
 import { inverno } from './ombre.js'
 import { creaRifugio } from './rifugio.js'
@@ -59,6 +59,7 @@ export class Aperto {
     this.piste = new Piste(M.piste); this._p = {}
     this.funi = new Impianti(new THREE.Group(), () => 0) // ne uso materiali e forme
     this.impianti = M.impianti.map((d) => { const ux = d.monte[0] - d.valle[0], uz = d.monte[1] - d.valle[1], L = Math.hypot(ux, uz); return { ...d, L, ux: ux / L, uz: uz / L } })
+    this.piazzaAnnessi()
     this.spiana()
     this.luci(); this.cielo(); this.terreno(); this.montagne(); this.alberi(); this.risalite(); this.rifugi(); this.segnaletica()
     this.ultimo = new THREE.Vector3(1e9, 0, 0)
@@ -78,6 +79,32 @@ export class Aperto {
   cunette(x, z, margine) { const fuori = 1 - smooth(-3, 1, margine), orlo = margine > -5 && margine < 3 ? Math.exp(-(((margine + 1.2) / 1.1) ** 2)) : 0; return fuori * 0.5 * (rumore(x / 11, z / 11) - 0.5) + 0.09 * (rumore(x / 14, z / 14) - 0.5) + orlo * (0.16 + 0.22 * rumore(x / 6, z / 6)) }
   normale(x, z, v = new THREE.Vector3()) { const e = 0.8; return v.set(this.altezza(x - e, z) - this.altezza(x + e, z), 2 * e, this.altezza(x, z - e) - this.altezza(x, z + e)).normalize() }
 
+  /** Dove cade nel mondo un punto dato nelle coordinate di una stazione. */
+  accanto(imp, capo, dx, dz) {
+    const p = imp[capo], v = capo === 'valle' ? -1 : 1, a = Math.atan2(imp.ux * v, imp.uz * v)
+    return [p[0] + dx * Math.cos(a) + dz * Math.sin(a), p[1] - dx * Math.sin(a) + dz * Math.cos(a)]
+  }
+
+  /** Capannoni ed edifici di partenza: dal lato vero, ma le piste del gioco sono più larghe di quelle vere,
+   *  quindi si spostano (o passano dall'altra parte) finché non stanno fuori dalla neve battuta. */
+  piazzaAnnessi() {
+    for (const imp of this.impianti) imp.annessi = Object.entries(ANNESSI[imp.nome] ?? {}).flatMap(([capo, D]) => {
+      const libero = (dx, dz) => {
+        for (let u = -D.w / 2; u <= D.w / 2; u += 3) for (let v = -D.d / 2; v <= D.d / 2; v += 3) {
+          const [x, z] = this.accanto(imp, capo, dx + u, dz + v)
+          if (this.piste.vicina(x, z, this._p).margine > -0.5) return false
+        }
+        return true
+      }
+      const lati = D.x ? [Math.sign(D.x), -Math.sign(D.x)] : [0], da = Math.abs(D.x)
+      for (const lato of lati) for (let oltre = 0; oltre <= 24; oltre += 3) for (const lungo of [0, 8, -8, 16, -16]) {
+        const dx = lato * (da + oltre), dz = D.z + (D.x ? lungo : Math.sign(D.z) * oltre)
+        if (libero(dx, dz)) { const [x, z] = this.accanto(imp, capo, dx, dz); return [{ capo, D, x, z }] }
+      }
+      return [] // non c'è posto: meglio niente che un muro in mezzo alla pista
+    })
+  }
+
   /** Rifugi e stazioni stanno in piano: si spiana il rilievo sotto di loro, una volta per tutte. */
   spiana() {
     const M = this.M, fai = (x, z, r, sfuma) => {
@@ -88,7 +115,11 @@ export class Aperto {
       }
     }
     for (const i of this.impianti) { fai(i.valle[0], i.valle[1], 12, 16); fai(i.monte[0], i.monte[1], 12, 16) }
-    for (const r of M.rifugi) fai(r.p[0], r.p[1], 11, 12)
+    for (const i of this.impianti) for (const { D, x, z } of i.annessi) fai(x, z, Math.max(D.w, D.d) / 2 + 2, 10)
+    for (const r of M.rifugi) { // lo spiazzo arriva fin sotto la pista più vicina, se c'è posto
+      const libero = M.piste.reduce((m, p) => p.p.reduce((n, [x, z]) => Math.min(n, Math.hypot(x - r.p[0], z - r.p[1])), m), 1e9)
+      fai(r.p[0], r.p[1], Math.min(17, Math.max(11, libero - 4)), 15)
+    }
   }
 
   /** Quanto è fitto il bosco qui (0–1): sotto il limite degli alberi, fuori da piste, impianti e spiazzi. */
@@ -375,6 +406,7 @@ export class Aperto {
     if (f) for (let k = 0; k < f.length; k += 5) if (Math.abs(f[k] - x) < 1.2 && Math.abs(f[k + 2] - z) < 1.2) return [f[k], f[k + 2]]
     for (const imp of this.impianti) for (const p of imp.piloni) if (Math.abs(p.x - x) < 1.1 && Math.abs(p.z - z) < 1.1) return [p.x, p.z]
     for (const r of this.M.rifugi) if (Math.hypot(r.p[0] - x, r.p[1] - z) < 7.5) return r.p
+    for (const i of this.impianti) for (const a of i.annessi) if (Math.hypot(a.x - x, a.z - z) < Math.min(a.D.w, a.D.d) / 2 + 1) return [a.x, a.z]
     return null
   }
 
@@ -389,9 +421,9 @@ export class Aperto {
     const I = this.funi, G = I.G, M = I.m
     for (const imp of this.impianti) {
       const suolo = (s) => this.altezza(...this.puntoFune(imp, s))
-      const P = [[0, suolo(0) + 3.55]]
+      const P = [[0, suolo(0) + 3.55], [12, suolo(12) + 4.15]] // la fune esce piatta sotto le rulliere di compressione
       for (let s = 24; s < imp.L - 24; s += 68) P.push([s, suolo(s) + ALTO])
-      P.push([imp.L - 24, suolo(imp.L - 24) + ALTO], [imp.L, suolo(imp.L) + 3.55])
+      P.push([imp.L - 24, suolo(imp.L - 24) + ALTO], [imp.L - 12, suolo(imp.L - 12) + 4.15], [imp.L, suolo(imp.L) + 3.55])
       imp.sostegni = P
       for (let giro = 0; giro < 30; giro++) { // dove il terreno si avvicina troppo alla fune, un pilone in più
         let peggio = 0, dove = null
@@ -401,7 +433,7 @@ export class Aperto {
         P.splice(k + 1, 0, [dove, suolo(dove) + ALTO])
       }
       const yaw = Math.atan2(imp.ux, imp.uz), rot = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), lx = imp.uz, lz = -imp.ux
-      imp.piloni = P.slice(1, -1).map(([s, y]) => { const [x, z] = this.puntoFune(imp, s); return { s, x, y, z, m: new THREE.Matrix4().compose(new THREE.Vector3(x, y - ALTO - 0.15, z), rot, new THREE.Vector3(1, 1, 1)) } })
+      imp.piloni = P.slice(2, -2).map(([s, y]) => { const [x, z] = this.puntoFune(imp, s); return { s, x, y, z, m: new THREE.Matrix4().compose(new THREE.Vector3(x, y - ALTO - 0.15, z), rot, new THREE.Vector3(1, 1, 1)) } })
       const n = imp.piloni.length
       const ist = (geo, mat, ombra) => { const o = new THREE.InstancedMesh(geo, mat, Math.max(1, n)); o.count = 0; o.castShadow = ombra; o.frustumCulled = false; this.scena.add(o); return o }
       imp.vicini = [[G.acciaio, M.acciaio, true], [G.nero, M.nero, false], [G.passerella, M.passerella, false], [G.ruote, M.nero, false], [G.materasso, /Saxner|Rinneralm/.test(imp.nome) ? M.arancio : M.materasso, true]].map((q) => ist(...q))
@@ -416,6 +448,10 @@ export class Aperto {
         const f = new THREE.Mesh(g, M.fune); f.matrixAutoUpdate = false; this.scena.add(f); funi.push(f)
       }
       // stazioni: l'asse z locale guarda fuori dalla linea
+      for (const { capo, D, x, z } of imp.annessi) {
+        const v = capo === 'valle' ? -1 : 1, g = annesso({ ...D, x: 0, z: 0 })
+        g.position.set(x, this.altezza(x, z) - 0.2, z); g.rotation.y = Math.atan2(imp.ux * v, imp.uz * v); this.scena.add(g)
+      }
       for (const [p, verso] of [[imp.valle, -1], [imp.monte, 1]]) {
         const S = stazione(imp); S.position.set(p[0], this.altezza(p[0], p[1]) - 0.15, p[1]); S.rotation.y = Math.atan2(imp.ux * verso, imp.uz * verso); this.scena.add(S)
       }
@@ -425,6 +461,7 @@ export class Aperto {
       if (imp.tipo === 'cabinovia') {
         const F = I.forme('cabina', cabina), T = I.forme('targa', targaCabina)
         imp.veicoli = [v(F.ferro, M.acciaio), v(F.guscio, M.cassa, true), v(F.vetro, M.cabina, true), v(F.nero, M.nero), v(T.g, T.m)]; imp.gente = []
+        folla().then((F) => imp.gente.push(v(I.forme('gc', () => ({ g: genteCabina(F) })).g, materialeGente))).catch((e) => console.warn('[folla]', e))
       } else {
         const F = I.forme('s' + imp.posti, () => seggiola(imp.posti))
         imp.veicoli = [v(F.ferro, M.acciaio), v(F.sedili, imp.nome === 'Enzian' ? M.azzurro : M.sedile, true)]
@@ -478,7 +515,7 @@ export class Aperto {
       const d = Math.hypot(c.p[0] - x, c.p[1] - z)
       if (!c.o && (tutto || (d < 900 && !fatti))) {
         fatti++
-        const R = creaRifugio(); R.userData.scegli(c.n); R.position.set(c.p[0], this.altezza(c.p[0], c.p[1]) - 0.15, c.p[1]); R.rotation.y = c.rot
+        const R = creaRifugio(c.n); R.position.set(c.p[0], this.altezza(c.p[0], c.p[1]) - 0.15, c.p[1]); R.rotation.y = c.rot
         const piazzale = scarpata((a, b) => this.altezza(a, b), R, 10.5, -5, 11, this.neveCase); piazzale.position.copy(R.position); piazzale.rotation.y = c.rot
         const t = this.scritta(c.n); t.position.set(0, 9.5, 0); t.scale.set(10, 1.9, 1); R.add(t)
         c.o = new THREE.Group(); c.o.add(R, piazzale); this.scena.add(c.o)

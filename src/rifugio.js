@@ -2,10 +2,10 @@
 // terrazza piena, la tenda conica bianca accanto, gli sci piantati nella neve) e il tipo Saxnerhütte (lungo e basso,
 // ali di legno, veranda). Forme nostre: nessuna foto è copiata dentro l'app.
 import * as THREE from 'three'
-import { folla, gruppoDiGente, materialeGente } from './folla.js'
+import { folla, genteViva } from './folla.js'
 import { occludi } from './ombre.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const caso = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x) }
 
@@ -67,20 +67,36 @@ function cantiere() {
       const q = mergeGeometries(g.map((o) => { for (const k of Object.keys(o.attributes)) if (k !== 'position' && k !== 'normal') o.deleteAttribute(k); return o }))
       const p = q.attributes.position, n = q.attributes.normal, uv = new Float32Array(p.count * 2), s = m.userData.metri ?? 1
       for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); uv[i * 2] = (ax > az && ax > ay ? p.getZ(i) : p.getX(i)) / s; uv[i * 2 + 1] = (ay > ax && ay > az ? p.getZ(i) : p.getY(i)) / s }
+      if (m.userData.verticale) for (let i = 0; i < p.count; i++) [uv[i * 2], uv[i * 2 + 1]] = [uv[i * 2 + 1], uv[i * 2]]
       q.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
       const o = new THREE.Mesh(q, m); o.castShadow = o.receiveShadow = true; R.add(o)
     }
     occludi(R)
-    if (gente.length) folla().then((F) => { const o = new THREE.Mesh(gruppoDiGente(F, gente), materialeGente); o.castShadow = o.receiveShadow = true; R.add(o) }).catch((e) => console.warn('[folla]', e))
+    if (gente.length) folla().then((F) => R.add(genteViva(F, gente))).catch((e) => console.warn('[folla]', e))
     return R
   }
   const gente = []
-  return { metti, scatola, trave, chiudi, gente }
+  return { metti, scatola, trave, chiudi, gente, manto: null }
+}
+
+/** Muro a blocchi chiari squadrati, come quello della Saxnerhütte. */
+function blocchi() {
+  return materiale((x, y, w, h) => {
+    x.fillStyle = '#8f8a80'; x.fillRect(0, 0, w, h); y.fillStyle = '#333'; y.fillRect(0, 0, w, h)
+    const righe = 7, a = h / righe
+    for (let r = 0; r < righe; r++) for (let k = -1; k < 4; k++) {
+      const l = w / 3.5, xx = k * l + (r % 2) * l / 2 + 2, v = 186 + 30 * caso(r * 13 + ((k + 4) % 4))
+      x.fillStyle = `rgb(${v},${v - 5},${v - 16})`; x.fillRect(xx, r * a + 2, l - 4, a - 4); y.fillStyle = '#ccc'; y.fillRect(xx, r * a + 2, l - 4, a - 4)
+      for (let p = 0; p < 40; p++) { x.fillStyle = `rgba(${caso(p) > 0.5 ? '255,255,255' : '40,30,20'},.13)`; x.fillRect(xx + caso(p + k * 7 + r) * (l - 7), r * a + 2 + caso(p * 3 + r) * (a - 7), 3, 2) }
+    }
+  }, { metri: 2 })
 }
 
 function materiali() {
   const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.82, ...o })
+  const assi = legno([162, 136, 106]); assi.userData.verticale = true
   return {
+    assi, blocco: blocchi(), coppo: std(0x6a3a2e, { roughness: 0.6 }), ardesia: std(0x585d63, { roughness: 0.6 }), giallo: std(0xe8a21c, { roughness: 0.45 }), ocra: std(0xc99324, { roughness: 0.65 }),
     legno: legno([205, 138, 80]), vecchio: legno([156, 108, 72]), scuro: legno([98, 66, 42]), pietra: pietra(),
     intonaco: std(0xf1ece0, { roughness: 0.9 }), chiaro: legno([214, 168, 112]),
     neve: std(0xf2f6fc, { roughness: 0.93 }), ghiaccio: std(0xd8ecff, { roughness: 0.08, transparent: true, opacity: 0.7 }),
@@ -99,13 +115,18 @@ function tetto(C, M, { lungo, mezzo, alzata, y, x = 0, z = 0, giro = 0, timpano 
   for (const l of [-1, 1]) {
     const cz = l * (mezzo + 0.25) / 2, cy = y + alzata / 2 - 0.05
     const t = new THREE.BoxGeometry(lungo, 0.16, falda); t.rotateX(l * a); t.translate(0, cy, cz); t.rotateY(giro); C.metti(t, M.scuro, x, 0, z)
-    // neve: una lastra suddivisa, arrotondata ai bordi e mossa
-    const n = new THREE.BoxGeometry(lungo - 0.1, 0.46, falda - 0.12, Math.ceil(lungo * 2.5), 2, Math.ceil(falda * 3)), p = n.attributes.position
+    const c = new THREE.BoxGeometry(lungo + 0.12, 0.07, falda + 0.16); c.rotateX(l * a); c.translate(0, cy + 0.1, cz); c.rotateY(giro); C.metti(c, C.manto ?? M.coppo, x, 0, z) // il manto di copertura spunta dalla neve
+    // neve: una coltre sottile e liscia, col bordo arrotondato
+    const spessa = 0.3
+    let n = new THREE.BoxGeometry(lungo - 0.06, spessa, falda - 0.06, Math.ceil(lungo * 4), 4, Math.ceil(falda * 4))
+    n.deleteAttribute('uv'); n.deleteAttribute('normal'); n = mergeVertices(n) // spigoli uniti: la luce scorre senza gradini
+    const p = n.attributes.position, mx = (lungo - 0.06) / 2, mz = (falda - 0.06) / 2, r = 0.22
     for (let i = 0; i < p.count; i++) {
-      const px = p.getX(i), py = p.getY(i), pz = p.getZ(i), bx = Math.max(0, Math.abs(px) - (lungo / 2 - 0.45)) / 0.4, bz = Math.max(0, Math.abs(pz) - (falda / 2 - 0.45)) / 0.4
-      if (py > 0) p.setY(i, py * (1 - 0.55 * Math.min(1, Math.hypot(bx, bz)) ** 2) + 0.09 * Math.sin(px * 1.7 + seme) * Math.sin(pz * 2.3 + l) + 0.05 * Math.sin(px * 4.3 + pz * 3.1))
+      const px = p.getX(i), py = p.getY(i), pz = p.getZ(i)
+      const k = (v, m) => { const t = Math.min(1, Math.max(0, (Math.abs(v) - (m - r)) / r)); return Math.sqrt(1 - t * t) }
+      if (py > 0) p.setY(i, -spessa / 2 + (py + spessa / 2) * (0.25 + 0.75 * Math.min(k(px, mx), k(pz, mz))) + (py / spessa * 2) * (0.028 * Math.sin(px * 0.9 + seme) * Math.sin(pz * 1.3 + l) + 0.012 * Math.sin(px * 2.6 + pz * 1.9)))
     }
-    n.computeVertexNormals(); n.rotateX(l * a); n.translate(0, cy + 0.32, cz); n.rotateY(giro); C.metti(n, M.neve, x, 0, z)
+    n.computeVertexNormals(); n.rotateX(l * a); n.translate(0, cy + 0.23, cz); n.rotateY(giro); C.metti(n, M.neve, x, 0, z)
     for (let px = -lungo / 2 + 0.25; px < lungo / 2; px += 0.6) C.trave(gira(px, y - 0.02, l * (mezzo + 0.28)), gira(px, y + alzata - 0.12, l * 0.05), 0.12, M.scuro)
     for (let px = -lungo / 2 + 0.3; px < lungo / 2 - 0.3; px += 0.17) { const h = 0.1 + 0.34 * caso(px * 13 + l + seme) ** 2; const [gx, gy, gz] = gira(px, y - 0.08 - h / 2, l * (mezzo + 0.3)); C.metti(new THREE.ConeGeometry(0.028, h, 5), M.ghiaccio, gx, gy, gz, Math.PI) }
   }
@@ -141,8 +162,8 @@ function sciPiantati(C, M, x, y, z, quanti, passo, seme) {
 }
 
 /** La Kalcheralm: frontone largo verso la terrazza, capriata a vista, stalla lunga dietro, tenda conica. */
-function kalcher(M) {
-  const C = cantiere()
+function kalcher(M0) {
+  const C = cantiere(), M = { ...M0, rosso: M0.ocra } // imposte giallo ocra, come nelle foto
   C.scatola(11, 4, 8, M.pietra, 0, -1.3, -1); C.scatola(10.8, 2.9, 7.8, M.vecchio, 0, 2.15, -1)
   tetto(C, M, { lungo: 10.4, mezzo: 6.3, alzata: 2.7, y: 3.55, z: -0.2, giro: Math.PI / 2, timpano: M.legno, seme: 3 })
   // capriata sporgente sulla terrazza
@@ -175,21 +196,30 @@ function kalcher(M) {
   for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; C.trave([tx + Math.cos(a) * 2.45, 0, tz + Math.sin(a) * 2.45], [tx - Math.cos(a) * 0.62, 5.6 + 0.3 * caso(i), tz - Math.sin(a) * 0.62], 0.11, M.vecchio) }
   C.metti(new THREE.CircleGeometry(0.85, 3), M.scuro, tx, 0.75, tz + 2.02, -0.49)
   sciPiantati(C, M, -6.4, -0.05, 10.2, 13, 0.34, 1); sciPiantati(C, M, 3.4, -0.05, 10.4, 11, 0.36, 40)
-  return C.chiudi()
+  // l'asta con la bandiera
+  C.metti(new THREE.CylinderGeometry(0.05, 0.07, 7, 12), M.telaio, -7.6, 3.4, 8); C.scatola(0.95, 1.5, 0.025, M0.rosso, -7.08, 6.1, 8)
+  const R = C.chiudi(); scritta(R, 'Kalcher Alm · 1850 m', 3.1, 0, 3.32, 4.96, { colore: '#a8201c' })
+  return R
 }
 
 /** Il tipo Saxnerhütte: lungo e basso, ala col frontone, veranda a vetri, casetta e rastrelliera. */
-function saxner(M) {
-  const C = cantiere()
+function saxner(M, proprio = false) {
+  const C = cantiere(), muroAla = proprio ? M.intonaco : M.vecchio
+  C.manto = M.ardesia
   C.scatola(13, 4, 7.4, M.pietra, 0, -1.4, -0.3); C.scatola(12.8, 3, 7.2, M.legno, 0, 2.1, -0.3)
   tetto(C, M, { lungo: 14.4, mezzo: 4.7, alzata: 1.8, y: 3.6, z: -0.3 })
-  C.scatola(4.6, 3.6, 3, M.vecchio, -5.2, 2.4, 3.4); C.scatola(4.7, 4, 3.1, M.pietra, -5.2, -1.4, 3.4)
-  tetto(C, M, { lungo: 4.6, mezzo: 2.8, alzata: 1.5, y: 4.15, x: -5.2, z: 3, giro: Math.PI / 2, seme: 5 })
-  for (const x of [-6.2, -4.2]) finestra(C, M, x, 2.2, 4.93, 0.75, 1.0)
+  C.scatola(4.6, 3.6, 3, muroAla, -5.2, 2.4, 3.4); C.scatola(4.7, 4, 3.1, M.pietra, -5.2, -1.4, 3.4)
+  tetto(C, M, { lungo: 4.6, mezzo: 2.8, alzata: 1.5, y: 4.15, x: -5.2, z: 3, giro: Math.PI / 2, timpano: proprio ? M.intonaco : M.legno, seme: 5 })
+  for (const x of [-6.2, -4.2]) finestra(C, M, x, 2.2, 4.93, 0.75, 1.0, !proprio)
   finestra(C, M, -5.2, 3.75, 4.93, 0.8, 0.5, false)
-  for (let i = 0; i < 3; i++) finestra(C, M, -0.6 + i * 2.2, 2.2, 3.34, 1.0, 1.1)
+  for (let i = 0; i < 3; i++) finestra(C, M, -0.6 + i * 2.2, 2.2, 3.34, 1.0, 1.1, !proprio)
   C.scatola(1.15, 2.2, 0.14, M.scuro, -2.3, 1.55, 3.34)
-  C.scatola(8.6, 0.14, 1.5, M.scuro, 1.6, 3.3, 3.95, 0.22); C.scatola(8.5, 0.2, 1.4, M.neve, 1.6, 3.48, 3.9, 0.22, 0, 0, 0.09)
+  if (proprio) { // tavole grigie verticali attorno alla porta, poi il muro a blocchi
+    for (let x = -2.82; x < 2.7; x += 0.235) if (Math.abs(x + 2.3) > 0.62) C.scatola(0.22, 2.98, 0.05, M.assi, x, 2.1, 3.32)
+    for (const x of [-2.55, -2.05]) C.scatola(0.46, 2.1, 0.04, M.assi, x, 1.55, 3.43); C.scatola(0.4, 0.45, 0.02, M.vetro, -2.3, 2.1, 3.47); C.scatola(0.04, 0.45, 0.03, M.telaio, -2.3, 2.1, 3.49)
+    C.scatola(3.7, 3, 0.05, M.blocco, 4.55, 2.1, 3.32)
+  }
+  const tettoia = proprio ? 0.14 : 0; C.scatola(8.6, 0.14, 1.5, M.scuro, 1.6, 3.3 + tettoia, 3.95, 0.22); C.scatola(8.5, 0.2, 1.4, M.neve, 1.6, 3.48 + tettoia, 3.9, 0.22, 0, 0, 0.09)
   for (const x of [-2, 2, 5.6]) C.trave([x, 2.5, 3.35], [x, 3.15, 4.5], 0.12, M.scuro)
   C.scatola(3.8, 0.8, 5.6, M.legno, 8.3, 0.9, 0.6); C.scatola(3.9, 4, 5.7, M.pietra, 8.3, -1.6, 0.6)
   C.scatola(3.6, 1.7, 5.4, M.vetro, 8.3, 2.1, 0.6); for (let i = 0; i <= 4; i++) C.scatola(3.72, 1.75, 0.1, M.telaio, 8.3, 2.1, -2.1 + i * 1.35)
@@ -199,24 +229,32 @@ function saxner(M) {
   for (let x = -5.9; x <= 6.9; x += 0.24) C.scatola(0.1, 0.8, 0.05, M.legno, x, 1.0, 7.8)
   C.scatola(13, 0.12, 0.16, M.scuro, 0.5, 1.45, 7.8)
   let k = 2
-  for (const x of [-1, 2.4, 5.4]) { tavolo(C, M, x, 0.6, 5.6, k); for (const [dx, d] of [[-0.5, -0.66], [0.4, -0.66], [-0.2, 0.66], [0.55, 0.66]]) if (caso(k++ * 5.3) > 0.3) persona(C, M, x + dx, 0.58, 5.6 + d, k, true, d < 0 ? 0 : Math.PI) }
+  const panche = proprio ? { ...M, legno: M.giallo, scuro: M.verde } : M
+  for (const x of [-1, 2.4, 5.4]) { tavolo(C, panche, x, 0.6, 5.6, k); for (const [dx, d] of [[-0.5, -0.66], [0.4, -0.66], [-0.2, 0.66], [0.55, 0.66]]) if (caso(k++ * 5.3) > 0.3) persona(C, M, x + dx, 0.58, 5.6 + d, k, true, d < 0 ? 0 : Math.PI) }
   for (const [x, z, g] of [[-3.6, 6.4, 1], [-3, 6.9, -2], [-5.2, 9.7, 3], [0.6, 8.9, 2.7]]) persona(C, M, x, z > 7.8 ? -0.1 : 0.6, z, k++, false, g)
-  C.scatola(2.6, 2.1, 2.2, M.scuro, 3.6, 0.7, 10.6); C.scatola(2.6, 2.2, 2.2, M.pietra, 3.6, -1.45, 10.6)
-  tetto(C, M, { lungo: 3.2, mezzo: 1.5, alzata: 0.7, y: 1.75, x: 3.6, z: 10.6, timpano: M.scuro, seme: 2 })
-  finestra(C, M, 3.6, 0.95, 11.72, 0.6, 0.5, false)
+  const xc = proprio ? 8.6 : 3.6, muroC = proprio ? M.chiaro : M.scuro // alla Saxnerhütte il casotto chiaro sta di lato
+  C.scatola(2.6, 2.1, 2.2, muroC, xc, 0.7, 10.6); C.scatola(2.6, 2.2, 2.2, M.pietra, xc, -1.45, 10.6)
+  tetto(C, M, { lungo: 3.2, mezzo: 1.5, alzata: 0.7, y: 1.75, x: xc, z: 10.6, timpano: muroC, seme: 2 })
+  finestra(C, M, xc, 0.95, 11.72, 0.6, 0.5, false)
   C.scatola(3.8, 0.1, 0.1, M.scuro, -4.6, 1.0, 8.9); for (const x of [-6.4, -2.8]) C.scatola(0.12, 1.1, 0.12, M.scuro, x, 0.5, 8.9)
   sciPiantati(C, M, -6.2, -0.05, 9.0, 10, 0.36, 7)
-  return C.chiudi()
+  if (!proprio) return C.chiudi()
+  // davanti è pieno di sci piantati nella neve
+  sciPiantati(C, M, -1.2, -0.05, 11.3, 9, 0.42, 91); sciPiantati(C, M, -7.4, -0.1, 12.3, 12, 0.38, 133); sciPiantati(C, M, 5.4, -0.08, 10.2, 8, 0.4, 57)
+  const R = C.chiudi(); scritta(R, 'SAXNERHÜTTE', 2.9, -1.5, 2.98, 3.5, { fondo: '#b07a42', colore: '#2a1608', tavola: true }); scritta(R, 'Saxner Hütte', 2.7, -5.2, 4.52, 4.66)
+  return R
 }
 
 /** Una scritta dipinta su una tavola, con o senza l'abete accanto. */
-function scritta(R, testo, w, x, y, z, { fondo = '#f1ece0', colore = '#4a2d18', abete = false } = {}) {
+function scritta(R, testo, w, x, y, z, { fondo = '#f1ece0', colore = '#4a2d18', abete = false, tavola = false } = {}) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 220; const k = c.getContext('2d')
-  k.fillStyle = fondo; k.fillRect(0, 0, 1024, 220); k.fillStyle = colore; k.textAlign = 'center'; k.textBaseline = 'middle'; k.font = 'italic 800 140px "Barlow Condensed", sans-serif'
+  k.fillStyle = fondo
+  if (tavola) { k.beginPath(); for (let i = 0; i <= 24; i++) k.lineTo(8 + i * 42, 12 + 26 * caso(i)); for (let i = 24; i >= 0; i--) k.lineTo(8 + i * 42, 208 - 26 * caso(i + 50)); k.fill() } else k.fillRect(0, 0, 1024, 220)
+  k.fillStyle = colore; k.textAlign = 'center'; k.textBaseline = 'middle'; k.font = 'italic 800 140px "Barlow Condensed", sans-serif'
   k.fillText(testo, abete ? 580 : 512, 116, abete ? 800 : 960)
   if (abete) { k.fillStyle = '#1f5b3a'; for (const [dy, l] of [[0, 46], [42, 64], [86, 82]]) { k.beginPath(); k.moveTo(110, 22 + dy); k.lineTo(110 + l, 100 + dy); k.lineTo(110 - l, 100 + dy); k.fill() } k.fillStyle = '#4a2d18'; k.fillRect(100, 186, 20, 24) }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
-  const o = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 220 / 1024), new THREE.MeshStandardMaterial({ map: t, roughness: 0.75, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.1 })); o.position.set(x, y, z); R.add(o)
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 220 / 1024), new THREE.MeshStandardMaterial({ map: t, alphaTest: tavola ? 0.5 : 0, roughness: 0.75, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.1 })); o.position.set(x, y, z); R.add(o)
 }
 /** Pareti di tronchi tondi con gli incastri che sporgono agli angoli. */
 function tronchi(C, m, w, d, y0, y1, cx = 0, cz = 0) {
@@ -285,7 +323,7 @@ function midls(M) {
   return R
 }
 
-const MODELLI = { Kalcheralm: kalcher, Waldhütte: waldhuette, 'Midls Kostn': midls }
+const MODELLI = { Kalcheralm: kalcher, Saxnerhütte: (M) => saxner(M, true), Waldhütte: waldhuette, 'Midls Kostn': midls }
 
 /** Ogni rifugio il suo modello; gli altri nomi usano il tipo Saxnerhütte. */
 // I rifugi senza una foto di riferimento partono dal modello della Saxnerhütte, ma con muri, imposte e verso propri.
@@ -303,13 +341,13 @@ const variante = (M, [muri, base, imposte, specchio]) => {
 }
 
 let comuni = null // i materiali (e le loro texture) si fanno una volta sola
-export function creaRifugio() {
+export function creaRifugio(nome = null) {
   const R = new THREE.Group(), M = comuni ??= materiali(), modelli = {}
   R.userData.scegli = (nome) => {
     const k = MODELLI[nome] || VARIANTI[nome] ? nome : 'saxner'
     if (!modelli[k]) R.add((modelli[k] = VARIANTI[k] ? variante(M, VARIANTI[k]) : (MODELLI[k] ?? saxner)(M)))
     for (const [n, m] of Object.entries(modelli)) m.visible = n === k
   }
-  R.userData.scegli(null)
+  R.userData.scegli(nome)
   return R
 }
