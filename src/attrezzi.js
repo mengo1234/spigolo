@@ -60,10 +60,13 @@ async function scarpone(lato) {
 }
 export const attrezziPronti = Promise.all(['d', 's'].map(scarpone))
 
+export const SNODO = new THREE.Vector3(0, 0.186, 0.048)
 /** Scarpone e attacco. Origine sotto il piede, sulla neve; la punta guarda −z. */
 export function piede(M, lato) {
   const G = new THREE.Group()
-  attrezziPronti.then(() => { for (const { m, g } of SCARPONI[lato > 0 ? 'd' : 's']) { const o = new THREE.Mesh(g, M[m]); o.castShadow = o.receiveShadow = true; G.add(o) } })
+  // il gambale ruota attorno allo snodo, come in uno scarpone vero
+  const gambale = new THREE.Group(), dentro = new THREE.Group(); gambale.position.copy(SNODO); dentro.position.copy(SNODO).negate(); gambale.add(dentro); G.add(gambale); G.userData.gambale = gambale
+  attrezziPronti.then(() => { for (const { m, g } of SCARPONI[lato > 0 ? 'd' : 's']) { const o = new THREE.Mesh(g, M[m.replace('c_', '')]); o.castShadow = o.receiveShadow = true; (m.startsWith('c_') ? dentro : G).add(o) } })
   return G
 }
 

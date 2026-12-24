@@ -77,6 +77,7 @@ function materiali() {
   const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.82, ...o })
   return {
     legno: legno([205, 138, 80]), vecchio: legno([156, 108, 72]), scuro: legno([98, 66, 42]), pietra: pietra(),
+    intonaco: std(0xf1ece0, { roughness: 0.9 }), chiaro: legno([214, 168, 112]),
     neve: std(0xf2f6fc, { roughness: 0.93 }), ghiaccio: std(0xd8ecff, { roughness: 0.08, transparent: true, opacity: 0.7 }),
     telaio: std(0xded8ca, { roughness: 0.6 }), vetro: std(0x22303f, { roughness: 0.05, metalness: 0.9, emissive: 0xffa552, emissiveIntensity: 0.07 }), tenda: std(0xc9bfa8, { roughness: 0.9, emissive: 0x6a4a20, emissiveIntensity: 0.25 }),
     ferro: std(0x2b3036, { metalness: 0.7, roughness: 0.4 }), rosso: std(0xa8201c, { roughness: 0.6 }), tela: std(0xf0eee6, { roughness: 0.85, side: THREE.DoubleSide }),
@@ -216,12 +217,90 @@ function saxner(M) {
   return C.chiudi()
 }
 
-/** Due modelli: sceglie quello giusto dal nome. */
+/** Una scritta dipinta su una tavola, con o senza l'abete accanto. */
+function scritta(R, testo, w, x, y, z, { fondo = '#f1ece0', colore = '#4a2d18', abete = false } = {}) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 220; const k = c.getContext('2d')
+  k.fillStyle = fondo; k.fillRect(0, 0, 1024, 220); k.fillStyle = colore; k.textAlign = 'center'; k.textBaseline = 'middle'; k.font = 'italic 800 140px "Barlow Condensed", sans-serif'
+  k.fillText(testo, abete ? 580 : 512, 116, abete ? 800 : 960)
+  if (abete) { k.fillStyle = '#1f5b3a'; for (const [dy, l] of [[0, 46], [42, 64], [86, 82]]) { k.beginPath(); k.moveTo(110, 22 + dy); k.lineTo(110 + l, 100 + dy); k.lineTo(110 - l, 100 + dy); k.fill() } k.fillStyle = '#4a2d18'; k.fillRect(100, 186, 20, 24) }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 220 / 1024), new THREE.MeshStandardMaterial({ map: t, roughness: 0.75, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.1 })); o.position.set(x, y, z); R.add(o)
+}
+/** Pareti di tronchi tondi con gli incastri che sporgono agli angoli. */
+function tronchi(C, m, w, d, y0, y1, cx = 0, cz = 0) {
+  for (let y = y0 + 0.15, i = 0; y < y1; y += 0.29, i++) {
+    for (const l of [-1, 1]) {
+      C.metti(new THREE.CylinderGeometry(0.155, 0.155, w + 0.55, 10), m, cx, y, cz + l * d / 2, 0, 0, Math.PI / 2)
+      C.metti(new THREE.CylinderGeometry(0.155, 0.155, d + 0.55, 10), m, cx + l * w / 2, y + 0.14, cz, Math.PI / 2)
+    }
+  }
+  C.scatola(w - 0.1, y1 - y0, d - 0.1, m, cx, (y0 + y1) / 2, cz)
+}
+function terrazza(C, M, x0, x1, z0, z1, asse) {
+  const w = x1 - x0, cx = (x0 + x1) / 2
+  C.scatola(w, 0.3, z1 - z0, M.vecchio, cx, 0.42, (z0 + z1) / 2); C.scatola(w, 2.4, 0.4, M.pietra, cx, -0.9, z1 - 0.2)
+  for (let x = x0 + 0.1; x <= x1 - 0.1; x += 0.2) C.scatola(0.15, 0.82, 0.045, asse, x, 0.98, z1 - 0.02)
+  C.scatola(w, 0.1, 0.14, asse, cx, 1.44, z1 - 0.02)
+}
+
+/** La Waldhütte: tronchi tondi, frontone centrale bianco con il nome e l'abete, oblò, tre finestre con le ante. */
+function waldhuette(M) {
+  const C = cantiere()
+  C.scatola(10.6, 3.4, 7.6, M.pietra, 0, -1.1, 0)
+  tronchi(C, M.legno, 9.8, 6.8, 0.6, 3.5)
+  C.scatola(5.4, 2.95, 0.16, M.intonaco, 0, 2.06, 3.52)
+  tetto(C, M, { lungo: 8.6, mezzo: 5.5, alzata: 2.5, y: 3.6, giro: Math.PI / 2, timpano: M.intonaco, seme: 4 })
+  C.metti(new THREE.TorusGeometry(0.42, 0.07, 8, 28), M.scuro, 0, 5.05, 3.72); C.metti(new THREE.CircleGeometry(0.4, 28), M.vetro, 0, 5.05, 3.71)
+  C.scatola(0.05, 0.8, 0.03, M.telaio, 0, 5.05, 3.74); C.scatola(0.8, 0.05, 0.03, M.telaio, 0, 5.05, 3.74)
+  for (const x of [-1.75, 0, 1.75]) finestra(C, M, x, 2.05, 3.62, 0.68, 0.95)
+  for (const x of [3.85]) finestra(C, M, x, 2.2, 3.6, 0.9, 1.0)
+  C.scatola(1.25, 2.3, 0.12, M.scuro, -3.8, 1.72, 3.6); finestra(C, M, -3.8, 2.3, 3.62, 0.6, 0.6, false)
+  C.trave([-2.78, 0.6, 3.62], [-2.78, 3.5, 3.62], 0.2, M.scuro); C.trave([2.78, 0.6, 3.62], [2.78, 3.5, 3.62], 0.2, M.scuro)
+  C.scatola(0.85, 2, 0.85, M.pietra, 2.6, 5.6, -1.6); C.scatola(1.1, 0.24, 1.1, M.neve, 2.6, 6.75, -1.6, 0, 0, 0, 0.1)
+  terrazza(C, M, -6, 6, 3.6, 8.4, M.chiaro)
+  let k = 3
+  for (const [x, z] of [[-3, 5], [0.2, 6.6], [3.4, 5]]) { tavolo(C, M, x, 0.57, z, k); for (const [dx, d] of [[-0.5, -0.66], [0.4, -0.66], [-0.2, 0.66], [0.55, 0.66]]) if (caso(k++ * 4.7) > 0.3) persona(C, M, x + dx, 0.55, z + d, k, true, d < 0 ? 0 : Math.PI) }
+  for (const [x, z, g] of [[-5.2, 9.6, 2.8], [1.4, 9.4, -2.7], [5.4, 7.2, -1.1]]) persona(C, M, x, z > 8.4 ? -0.1 : 0.55, z, k++, false, g)
+  // il cartellone a sinistra
+  for (const x of [-9.3, -6.9]) C.scatola(0.12, 1.9, 0.12, M.scuro, x, 0.85, 7.6); C.scatola(2.7, 1.25, 0.08, M.scuro, -8.1, 1.45, 7.6); C.scatola(2.5, 0.16, 0.2, M.neve, -8.1, 2.15, 7.6)
+  sciPiantati(C, M, -5.6, -0.05, 9.3, 7, 0.36, 11); sciPiantati(C, M, 2.8, -0.05, 9.4, 6, 0.38, 57)
+  const R = C.chiudi(); scritta(R, 'Waldhütte', 3.7, 0, 3.35, 3.66, { abete: true }); scritta(R, 'Speck · Knödel · Apfelstrudel', 2.4, -8.1, 1.45, 7.65, { fondo: '#14365e', colore: '#ffffff' })
+  return R
+}
+
+/** Midls Kostn: chalet di legno scuro col frontone sul davanti, il portichetto a capanna e il casotto accanto. */
+function midls(M) {
+  const C = cantiere()
+  C.scatola(8.8, 3.6, 7.2, M.pietra, 0, -1.2, -0.3); C.scatola(8.4, 2.9, 6.8, M.scuro, 0, 2.05, -0.3)
+  for (let y = 0.9; y < 3.4; y += 0.42) for (const l of [-1, 1]) C.scatola(0.3, 0.2, 0.3, M.vecchio, l * 4.2, y, 3.1)
+  tetto(C, M, { lungo: 8.8, mezzo: 5.0, alzata: 2.4, y: 3.5, z: -0.2, giro: Math.PI / 2, timpano: M.vecchio, seme: 8 })
+  tetto(C, M, { lungo: 2.4, mezzo: 1.55, alzata: 0.85, y: 2.75, x: -1.2, z: 4.0, giro: Math.PI / 2, timpano: M.vecchio, seme: 6 })
+  for (const x of [-2.4, 0]) C.trave([x, 0.5, 4.95], [x, 2.75, 4.95], 0.18, M.vecchio)
+  C.scatola(1.15, 2.15, 0.12, M.vecchio, -1.2, 1.65, 3.13)
+  for (const x of [1.4, 3.1]) finestra(C, M, x, 2.05, 3.14, 0.7, 0.85)
+  finestra(C, M, -3.3, 2.05, 3.14, 0.65, 0.8)
+  finestra(C, M, 2.5, 3.95, 3.58, 0.55, 0.55, false)
+  C.scatola(0.8, 2.2, 0.8, M.pietra, 2.2, 5.5, -1.8); C.scatola(1.0, 0.16, 1.0, M.ferro, 2.2, 6.7, -1.8); C.scatola(0.95, 0.22, 0.95, M.neve, 2.2, 6.88, -1.8, 0, 0, 0, 0.1)
+  C.scatola(3.8, 3, 3.6, M.pietra, -8.4, -0.9, 0); C.scatola(3.6, 2, 3.4, M.scuro, -8.4, 1.55, 0)
+  tetto(C, M, { lungo: 4, mezzo: 2.3, alzata: 1.1, y: 2.55, x: -8.4, giro: Math.PI / 2, timpano: M.scuro, seme: 1 })
+  finestra(C, M, -8.4, 1.6, 1.74, 0.7, 0.6, false)
+  terrazza(C, M, -5.2, 5.8, 3.2, 8.2, M.vecchio)
+  let k = 5
+  for (const [x, z] of [[-3.4, 6.6], [-0.6, 5.2], [1.4, 6.8], [3.8, 5.0]]) { tavolo(C, M, x, 0.57, z, k); for (const [dx, d] of [[-0.55, -0.66], [0.1, -0.66], [0.6, -0.66], [-0.3, 0.66], [0.45, 0.66]]) if (caso(k++ * 2.9) > 0.22) persona(C, M, x + dx, 0.55, z + d, k, true, d < 0 ? 0 : Math.PI) }
+  for (const [x, z, g] of [[-6, 6.5, 1.2], [4.8, 9.2, -2.9], [0, 9.6, 3]]) persona(C, M, x, -0.1, z, k++, false, g)
+  sciPiantati(C, M, -5.4, -0.05, 9.1, 7, 0.36, 23); sciPiantati(C, M, 2.2, -0.05, 9.3, 6, 0.38, 71)
+  const R = C.chiudi(); scritta(R, 'MIDLS KOSTN', 3.0, 0.3, 4.6, 3.66, { fondo: '#e8d3ac', colore: '#3a2010' })
+  return R
+}
+
+const MODELLI = { Kalcheralm: kalcher, Waldhütte: waldhuette, 'Midls Kostn': midls }
+
+/** Ogni rifugio il suo modello; gli altri nomi usano il tipo Saxnerhütte. */
 export function creaRifugio() {
   const R = new THREE.Group(), M = materiali(), modelli = {}
   R.userData.scegli = (nome) => {
-    const k = nome === 'Kalcheralm' ? 'kalcher' : 'saxner'
-    if (!modelli[k]) R.add((modelli[k] = k === 'kalcher' ? kalcher(M) : saxner(M)))
+    const k = MODELLI[nome] ? nome : 'saxner'
+    if (!modelli[k]) R.add((modelli[k] = (MODELLI[k] ?? saxner)(M)))
     for (const [n, m] of Object.entries(modelli)) m.visible = n === k
   }
   R.userData.scegli(null)

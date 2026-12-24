@@ -4,9 +4,9 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { limita } from './corpo.js'
 import { Atleta, atletiPronti } from './atleta.js'
-import { materiali, piede, bastone, casco, attrezziPronti } from './attrezzi.js'
+import { materiali, piede, bastone, casco, attrezziPronti, SNODO } from './attrezzi.js'
 const R = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
-const COSCIA = 0.44, TIBIA = 0.43, SUOLA = 0.13
+const COSCIA = 0.44, TIBIA = 0.43, SUOLA = 0.13, TALLONE = 0.055 // la caviglia sta nel terzo posteriore dello scarpone
 
 let pieghe = null
 function tessuto() {
@@ -186,7 +186,14 @@ export class Sciatore {
       const c = curva(alto, gi, cav[i].clone().lerp(gi, 0.27), 30, 0.12)
       this.gambe[i].posa(c, c.map((_, k) => { const t = k / 29, f = 1 + 0.035 * Math.sin(t * 46) * Math.exp(-(((t - 0.6) / 0.16) ** 2)) * Math.min(1, piega / 40), r = tra([[0, 0.098, 0.112], [0.3, 0.098, 0.108], [0.58, 0.082, 0.088], [0.75, 0.083, 0.09], [0.93, 0.088, 0.098], [1, 0.084, 0.094]], t); return [r[0] * f, r[1] * f] }), V(1, 0, 0))
       const st = cav[i]
-      const P = this.piedi[i]; P.position.set(st.x, 0, st.z); P.rotation.set(0, 0, -e * R * (i === (lato > 0 ? 1 : 0) ? 0.94 : 1)); P.position.y = Math.abs(Math.sin(e * R)) * 0.03
+      const P = this.piedi[i]; P.position.set(st.x, 0, st.z - TALLONE); P.rotation.set(0, 0, -e * R * (i === (lato > 0 ? 1 : 0) ? 0.94 : 1)); P.position.y = Math.abs(Math.sin(e * R)) * 0.03
+      // il gambale abbraccia la tibia: stessa inclinazione, stesso asse
+      const gamb = P.children.find((c) => c.userData.gambale)?.userData.gambale
+      if (gamb) {
+        const inv = P.quaternion.clone().invert(), a = st.clone().sub(P.position).applyQuaternion(inv), v = gi.clone().sub(st).applyQuaternion(inv).normalize()
+        const t = (SNODO.y - a.y) / Math.max(0.3, v.y), av = limita(Math.atan2(-v.z, v.y), 0.08, 0.8)
+        gamb.position.set(a.x + v.x * t, SNODO.y, a.z + v.z * t); gamb.rotation.set(-(av - 0.291), 0, limita(Math.atan2(-v.x, v.y), -0.25, 0.25))
+      }
     }
     // Busto: dal bordo della giacca al collo
     const giu = anche.clone().addScaledVector(su, -0.13).lerp(ginocchia[0].clone().add(ginocchia[1]).multiplyScalar(0.5), 0.13)

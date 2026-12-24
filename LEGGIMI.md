@@ -3,7 +3,10 @@
 Sciatori: modelli Microsoft Rocketbox (licenza MIT, `public/atleti`). Sfondo alpino: `strumenti/panorama.py` (Blender). Quello sfondo e le quattro piste «inventate» non sono un luogo vero.
 
 **Racines-Giovo** (`src/racines.js`, `public/cielo/racines.jpg` da `strumenti/racines.py`): tracciati, impianti e rifugi © collaboratori di OpenStreetMap (ODbL); terreno dal modello 2,5 m della Provincia autonoma di Bolzano (CC0).
-Veri: lunghezza, pendenza tratto per tratto, direzione delle curve sullo sfondo, montagne, posizione dei rifugi, tracciato e nome degli impianti. Ricostruiti guardando foto pubbliche (nessuna è dentro l'app): la stazione, ripresa da quella dell'Enzian e usata per tutte; la cabina; la Kalcheralm; il tipo Saxnerhütte, usato per tutti gli altri rifugi. Inventati: larghezza e fondo pista, salti, porte, gettoni, alberi vicini, gente.
+Veri: lunghezza, pendenza tratto per tratto, direzione delle curve sullo sfondo, montagne, posizione dei rifugi, tracciato e nome degli impianti.
+Ricostruiti guardando foto pubbliche (nessuna è dentro l'app), verosimili ma non in scala né identici: le stazioni di Enzian, Saxner, Wasserfalleralm, Malga Calice (Jaufen Lift) e della cabinovia Racines-Giovo, una diversa dall'altra; cabine e seggiole; i rifugi Kalcheralm, Saxnerhütte, Waldhütte e Midls Kostn.
+Senza foto: la stazione di Blosegg (biposto, forse dismessa: non verificato). Rinneralm compare solo come linea, perché nel gioco non si passa dalle sue stazioni. Un capolinea che cadrebbe in mezzo alla pista è spostato di lato.
+Inventati: larghezza e fondo pista, salti, porte, gettoni, alberi vicini, gente, piazzali di neve.
 Piste del gioco in `src/piste.js`; il salto vero si riconosce in `src/salto.js`.
 
 Simulatore di sci con maestro virtuale. La fotocamera legge il corpo, tu scii su una pista 3D e il maestro ti corregge a voce.

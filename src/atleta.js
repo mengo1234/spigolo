@@ -12,12 +12,12 @@ const MODELLI = {}, TUTE = {}
 /** La tuta modellata in Blender (strumenti/tuta.py): posizioni, normali, coordinate per il disegno, pesi, triangoli. */
 async function tuta() { // la stessa per tutti e due: stesso corpo, colori diversi
   const base = `${import.meta.env.BASE_URL}atleti/tuta`, car = new THREE.TextureLoader()
-  const [t, b, rilievo, ombre] = await Promise.all([fetch(base + '.json').then((r) => r.json()), fetch(base + '.bin').then((r) => r.arrayBuffer()), car.loadAsync(base + '_n.jpg'), car.loadAsync(base + '_ao.jpg')])
-  rilievo.anisotropy = ombre.anisotropy = 8
+  const [t, b, rilievo] = await Promise.all([fetch(base + '.json').then((r) => r.json()), fetch(base + '.bin').then((r) => r.arrayBuffer()), car.loadAsync(base + '_n.jpg')])
+  rilievo.anisotropy = 8
   let o = 0; const leggi = (T, k) => { const a = new T(b, o, k); o += Math.ceil(a.byteLength / 4) * 4; return a }, V = t.vertici, g = new THREE.BufferGeometry()
   for (const [nome, T, k] of [['position', Float32Array, 3], ['normal', Float32Array, 3], ['disegno', Float32Array, 4], ['skinWeight', Float32Array, 4], ['skinIndex', Uint16Array, 4], ['uv', Float32Array, 2]]) g.setAttribute(nome, new THREE.BufferAttribute(leggi(T, V * k), k))
   g.setIndex(new THREE.BufferAttribute(leggi(Uint16Array, t.indici), 1))
-  return { g, ossa: t.ossa, misure: t.misure, rilievo, ombre }
+  return { g, ossa: t.ossa, misure: t.misure, rilievo }
 }
 export const atletiPronti = Promise.all(['tu', 'maestro'].map(async (n) => { MODELLI[n] = (await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}atleti/${n}.gltf`)).scene; TUTE[n] = await (TUTE.una ??= tuta()) }))
 
@@ -53,7 +53,7 @@ export class Atleta {
   }
 
   completo(m, T, C) {
-    const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, side: THREE.DoubleSide, normalMap: T.rilievo, aoMap: T.ombre, aoMapIntensity: 1 }), col = (c) => ({ value: new THREE.Color(c) }), Mi = T.misure
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, side: THREE.DoubleSide, normalMap: T.rilievo }), col = (c) => ({ value: new THREE.Color(c) }), Mi = T.misure
     mat.onBeforeCompile = (q) => {
       Object.assign(q.uniforms, { cG: col(C.giacca), cS: col(C.spalle), cP: col(C.pantaloni), cM: col(C.guanti), tinta: this.tinta, scelta: this.scelta,
         mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) } })
@@ -64,9 +64,11 @@ float riga(float d, float w){ float f=fwidth(d); return 1.-smoothstep(w-f, w+f, 
         .replace('#include <map_fragment>', `
           float x=vD.x, z=vD.y, f=vD.z, ax=abs(x), tipo=vD.w;
           float pant=step(tipo,.5), giac=step(.5,tipo)*step(tipo,1.5), collo=step(1.5,tipo)*step(tipo,2.5), guanto=step(2.5,tipo);
-          float alto=smoothstep(-.003,.003, z-(mis.y-.105+.32*max(0.,ax-.06)*step(ax,mis.w)));
-          vec3 g=mix(cG,cS,alto);
-          g=mix(g,cS*1.9+.05, riga(z-(mis.y-.122+.32*max(0.,ax-.06)),.006)*step(ax,mis.w-.02)*.8); // profilo chiaro sotto le spalle
+          float raglan=(z-(mis.y+.052-(ax-.055)*(.175/(mis.w-.055))))*.72; // la cucitura dal colletto all'ascella
+          float zona=step(.05,ax)*step(ax,mis.w+.015)*step(mis.y-.15,z);
+          vec3 g=mix(cG,cG*.8, smoothstep(-.004,.004,raglan)*zona);                                 // spalle dello stesso colore, appena piu' cariche
+          g=mix(g,cS, riga(raglan,.0042)*zona);                                                     // profilo scuro sulla cucitura
+          g=mix(g,cS, riga(z-(mis.y-.135),.011)*step(ax,mis.w-.03)*step(0.,f));                     // fascia sul petto
           g*=mix(1.,.55, riga(x,.004)*step(0.,f));                                                  // cerniera
           g*=mix(1.,.6, riga((z-(mis.y-.2))-(x-.09)*.55,.003)*step(.045,x)*step(x,.14)*step(0.,f));  // tasca sul petto
           g*=mix(1.,.62, step(z,mis.x+.032));                                                      // elastico in fondo
@@ -76,11 +78,11 @@ float riga(float d, float w){ float f=fwidth(d); return 1.-smoothstep(w-f, w+f, 
           p*=mix(1.,.55, step(z,.235));                                                              // ghetta antineve
           vec3 cc=pant*p+giac*g+collo*cS+guanto*cM;
           vec2 tr=floor(vec2(x+f,z)*430.); cc*=.94+.06*fract(sin(dot(tr,vec2(12.9,78.2)))*437.5);
-          float occl=texture2D(aoMap,vAoMapUv).r; diffuseColor.rgb=cc*mix(1.,occl,.55);`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.62,.48,giac),.8,collo);')
+          diffuseColor.rgb=cc;`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.66,.74,giac),.85,collo);')
         .replace('#include <opaque_fragment>', `{ float acc = scelta<.5?0.: scelta<1.5?pant: scelta<2.5?giac+collo: scelta<3.5?guanto: scelta<5.5?1.: scelta<6.5?pant*step(0.,x):pant*step(x,0.);
           float w=acc*tinta.a, b=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.); outgoingLight=mix(outgoingLight,tinta.rgb*(.35+dot(outgoingLight,vec3(.6))),w*.62)+tinta.rgb*b*w*1.3; }
-          outgoingLight+=diffuseColor.rgb*(.16+.3*max(0.,dot(normal,normalize(vViewPosition))))*occl*.55;
+          outgoingLight+=diffuseColor.rgb*(.16+.3*max(0.,dot(normal,normalize(vViewPosition))))*.55;
           #include <opaque_fragment>`)
     }
     const o = new THREE.SkinnedMesh(T.g, mat); o.userData.tuta = true; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; m.add(o); m.updateMatrixWorld(true)

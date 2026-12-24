@@ -12,7 +12,9 @@ def interp(tab,t):
     a,b=tab[i],tab[i+1]; k=min(1,max(0,(t-a[0])/(b[0]-a[0]))); k=k*k*(3-2*k)*0.6+k*0.4
     return [a[j]+(b[j]-a[j])*k for j in range(1,len(a))]
 PARTI={}
+PRE=''   # 'c_' = pezzo del gambale, che nel gioco segue la tibia
 def aggiungi(mat,o,spigolo=0.62):
+    mat=PRE+mat
     bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); me=bpy.data.meshes.new_from_object(o.evaluated_get(dg))
     bm=bmesh.new(); bm.from_mesh(me); bm.transform(o.matrix_world)
     bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=0.00005); bmesh.ops.triangulate(bm,faces=bm.faces); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.normal_update()
@@ -65,7 +67,8 @@ zz=np.linspace(-0.176,0.163,38)
 o=loft(zz,40,lambda i,j:B(*S(zz[i],j/40*math.tau))); aggiungi('scafo',o,0.9)
 
 # ── gambale: anelli dalla caviglia in su, inclinati in avanti; [y, mezza larghezza, mezza profondità]
-GA=[(0.148,0.061,0.076),(0.18,0.062,0.073),(0.22,0.064,0.072),(0.265,0.068,0.075),(0.31,0.071,0.078),(0.345,0.07,0.077)]
+PRE='c_'
+GA=[(0.148,0.061,0.076),(0.18,0.062,0.073),(0.22,0.058,0.064),(0.265,0.058,0.064),(0.31,0.06,0.066),(0.345,0.059,0.065)]
 def zc(y): return 0.062-(y-0.14)*0.3
 def G(y,a,f=1.0):
     w,d=interp(GA,y); c,s=math.cos(a),math.sin(a)
@@ -83,11 +86,7 @@ mod(o,'SOLIDIFY',thickness=0.004,offset=0); mod(o,'BEVEL',width=0.0015,segments=
 # scarpetta morbida che spunta e linguetta
 o=loft(range(4),28,lambda i,j:B(*G(0.3+0.052*i/3,j/40*math.tau,0.94-0.02*(i==3))),False); mod(o,'SOLIDIFY',thickness=0.012,offset=0); mod(o,'BEVEL',width=0.004,segments=1); aggiungi('nero',o)
 filo('nero',[G(y,a,0.99) for y,a in ((0.335,-math.pi/2-0.5),(0.372,-math.pi/2),(0.335,-math.pi/2+0.5))],0.011)
-# fascia a strappo in cima
-o=loft(range(3),32,lambda i,j:B(*G(0.308+0.018*i,j/32*math.tau,1.1)),False); mod(o,'SOLIDIFY',thickness=0.004,offset=0); mod(o,'BEVEL',width=0.0012,segments=2); aggiungi('nero',o)
-filo('acceso',[G(0.3265,j/16*math.tau,1.135) for j in range(16)],0.0022,True)
-scatola('metallo',G(0.317,-0.55,1.14),(0.03,0.026,0.007),0.002,0,0.95)
-
+PRE=''
 def sul_g(y,a,f): return Vector(G(y,a,f))
 def gancio(lato,punto,a0,a1,largo):
     """punto(a,f) = superficie; il gancio va dall'angolo a0 (interno) ad a1 (esterno)."""
@@ -108,12 +107,12 @@ for lato,nome in ((1,'d'),(-1,'s')):
     # due ganci sul collo del piede e due sul gambale, con la leva verso l'esterno
     for z,a0,a1 in ((-0.072,2.25,0.55),(-0.018,2.35,0.6)):
         gancio(lato,lambda a,f,z=z:S(z,ang(a),f),a0,a1,0.042)
-    for y,a0,a1 in ((0.212,-2.25,-0.55),(0.268,-2.3,-0.5)):
-        gancio(lato,lambda a,f,y=y:G(y,ang(a),f*1.03),a0,a1,0.047)
+    PRE='c_'
     # snodi del gambale e fregio laterale
     for s in (-1,1):
         p=Vector(G(0.186,0 if s>0 else math.pi,1.05))
         cilindro('metallo',(p.x-s*0.006,p.y,p.z),(p.x+s*0.006,p.y,p.z),0.018,14,0.001); cilindro('nero',(p.x+s*0.005,p.y,p.z),(p.x+s*0.0085,p.y,p.z),0.009,6,0.0005)
+    PRE=''
     for s in (0,1):
         a=lambda a0: a0 if s==0 else math.pi-a0
         filo('acceso',[S(z,a(an),1.012) for z,an in ((-0.14,0.15),(-0.09,0.1),(-0.04,0.18),(0.02,0.42),(0.07,0.72),(0.11,0.9))],0.0034)

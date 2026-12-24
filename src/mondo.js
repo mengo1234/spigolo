@@ -1,7 +1,7 @@
 // La montagna: pista battuta, bosco, cime, mare di nubi, seggiovia, luce del mattino.
 import * as THREE from 'three'
 import { creaRifugio } from './rifugio.js'
-import { Impianti } from './impianti.js'
+import { Impianti, scarpata } from './impianti.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { LUNGO, costante, rampa, RAMPA } from './pista.js'
 
@@ -52,6 +52,7 @@ export class Mondo {
 
   prepara({ pendenza = 13, profilo = null, salti = [], oggetti = [], fine = null, gobbe = 0, linea = null, porte = false, impianti = null }) {
     this.profilo = profilo ?? costante(pendenza); this.quote.image.data.set(this.profilo.quota); this.quote.needsUpdate = true
+    this.rsScarpata = undefined
     this.salti = salti; this.u.uNSalti.value = salti.length; salti.forEach((j, i) => this.u.uSalti.value[i].set(j.s, j.l, j.h))
     this.oggetti = oggetti; this.fine = fine; this.rotta = null; this.presi.clear(); this.u.uPiano.value.set(0, 0, 0, 0); this.gobbe = this.u.uGobbe.value = gobbe
     this.funzioneLinea = linea; this.conPorte = porte; this.cella = null
@@ -276,6 +277,10 @@ export class Mondo {
     for (const o of tutti) o.instanceMatrix.needsUpdate = true
     this.rifugio.visible = rs > -500
     this.rifugio.position.set(rx, piano - 0.15, -rs); this.rifugio.rotation.y = -latoRifugio * 0.7
+    if (rs !== this.rsScarpata) { // il rifugio poggia sul suo terrapieno di neve
+      this.rsScarpata = rs; if (this.scarpata) { this.scena.remove(this.scarpata); this.scarpata.geometry.dispose(); this.scarpata = null }
+      if (rs > -500) { const q = this.scarpata = scarpata((x, z) => this.altezza(x, z), this.rifugio, 10.5, -5, 11, this.neveRifugio ??= new THREE.MeshStandardMaterial({ color: 0xeef3fa, roughness: 0.93 })); q.position.copy(this.rifugio.position); q.rotation.y = this.rifugio.rotation.y; this.scena.add(q) }
+    }
     if (nome !== this.nomeRifugio) { this.nomeRifugio = nome; this.rifugio.userData.scegli(nome); this.cartello.visible = !!nome; if (nome) this.scrivi(nome) }
     this.striscia.visible = !!this.funzioneLinea
     if (this.funzioneLinea) {
