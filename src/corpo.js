@@ -41,6 +41,7 @@ function baricentro(p) {
 }
 const mescola = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, f: a.f + (b.f - a.f) * t })
 
+const RESTA_SU = 500 // ms
 const GOMITO_SU = 1.15 // gomito così in alto sopra le anche (in lunghezze del busto: le spalle sono a 1): il braccio è alzato anche se la mano è uscita dall'inquadratura
 const OBIETTIVO = 0.714 // distanza focale tipica della fotocamera davanti, in lati lunghi dell'immagine (circa 70°)
 /** I punti come li vedrebbe la stessa fotocamera tenuta in bolla: `pende` è di quanto guarda in su (radianti). */
@@ -64,7 +65,7 @@ const ANTICIPO = 130, OSA = { x: 1, y: 1, mondo: 0.4 }
 const MOLLA = 0.68 // le anche lette da sotto i vestiti ballano: gli scarti della gamba dalla sua media nell'ultimo secondo contano per questa parte
 
 export class Corpo {
-  constructor() { this.fili = null; this.t = null; this.dritto = null; this.sci = null; this.scambi = 0; this.pende = 0 }
+  constructor() { this.fili = null; this.t = null; this.dritto = null; this.sci = null; this.scambi = 0; this.pende = 0; this.salito = { S: -1e9, D: -1e9 } }
 
   /** Un fotogramma del modello → punti filtrati. `aspetto` = larghezza / altezza dell'immagine. */
   leggi(punti, mondo, aspetto, t) {
@@ -87,7 +88,7 @@ export class Corpo {
     due(f.spalle, (s.x + d.x) / 2, (s.y + d.y) / 2, vs); due(f.largo, (d.x - s.x) / 2, (d.y - s.y) / 2, vs)
     due(f.tronco, (s.x + d.x - a.x - b.x) / 2, (s.y + d.y - a.y - b.y) / 2, Math.min(vs, va)); due(f.bacino, (b.x - a.x) / 2, (b.y - a.y) / 2, va)
     this.vede = p.map((q) => q.v); this.crudi = p
-    const c = this.fra(t); if (this.sci) this.avvicinati(this.grezze(c), dt)
+    const c = this.fra(t); if (this.sci) { const g = this.grezze(c); this.avvicinati(g, dt); for (const l of ['S', 'D']) { const h = g['mano' + l]; if (h.nota) this.salito[l] = -1e9; else if (h.sale) this.salito[l] = t } }
     return c
   }
 
@@ -189,12 +190,14 @@ export class Corpo {
     const dentro = (i, v) => Math.abs(c.img[i].y) < 0.487 && Math.abs(c.img[i].x) < c.aspetto / 2 - 0.012 && c.img[i].v > v
     const mano = (l) => {
       const go = P['gomito' + l], gomito = dentro(go, 0.5) ? (p[go].y - p[P['anca' + l]].y) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3) : 0
-      // A braccio alzato la mano appena uscita sopra il bordo viene ripiegata dentro, creduta a metà (0,45-0,7): una mano vista davvero lassù non scende sotto 0,75.
       // Braccio su, giudicato dal solo gomito: molto in alto, oppure all'altezza delle spalle ma vicino (a braccia larghe sta a più di 0,45 busti di lato).
-      const fuori = Math.abs(p[go].x - p[P['spalla' + l]].x) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3), alzato = gomito > GOMITO_SU || (gomito > 0.85 && fuori < 0.36)
-      const nota = dentro(P['polso' + l], gomito > 0.85 ? 0.72 : 0.4)
+      const fuori = Math.abs(p[go].x - p[P['spalla' + l]].x) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3), sale = gomito > GOMITO_SU || (gomito > 0.85 && fuori < 0.36)
+      // A braccio alzato la mano appena uscita sopra il bordo viene ripiegata dentro, creduta a metà (0,45-0,7): una mano vista davvero lassù non scende sotto 0,75.
+      const nota = dentro(P['polso' + l], gomito > 0.85 ? 0.72 : 0.5)
+      // Senza vedere la mano il modello cambia idea a ogni lettura, braccio su e braccio giù: un braccio visto salire resta su finché la mano non si rivede.
+      const alzato = sale || (!nota && c.t - this.salito[l] < RESTA_SU)
       const po = w[P['polso' + l]], sp = w[P['spalla' + l]], an = w[P['anca' + l]]
-      return { alta: (p[P['polso' + l]].y - p[P['anca' + l]].y) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3), avanti: (po.f - sp.f) / busto, larga: (l === 'D' ? 1 : -1) * (po.x - sp.x) / busto, v: p[P['polso' + l]].v, nota, gomito, alzato, anca: an.f, basso: (p[P['polso' + l]].y - p[P['ginocchio' + l]].y) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3) }
+      return { alta: (p[P['polso' + l]].y - p[P['anca' + l]].y) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3), avanti: (po.f - sp.f) / busto, larga: (l === 'D' ? 1 : -1) * (po.x - sp.x) / busto, v: p[P['polso' + l]].v, nota, gomito, sale, alzato, anca: an.f, basso: (p[P['polso' + l]].y - p[P['ginocchio' + l]].y) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3) }
     }
     const manoS = mano('S'), manoD = mano('D'), sopra = (h, i) => (h.nota ? p[i].y > p[P.naso].y + 0.03 : h.alzato)
     const giro = (a, b) => Math.atan2(w[b].f - w[a].f, w[b].x - w[a].x) * G // + = ruotato a sinistra

@@ -6,7 +6,7 @@ import { direzione, passoLeva } from './trick-leva.js'
 // La figurina: braccia e gambe in coordinate del disegno (testa in alto, centro x = 60).
 const FERMA = { bs: 'M60 46 L45 62 L42 78', bd: 'M60 46 L75 62 L78 78', gs: 'M60 78 L50 98 L48 118', gd: 'M60 78 L70 98 L72 118' }
 /** Una mano che si vede vale per dov'è; se è uscita dall'inquadratura vale solo se il gomito dice che il braccio è su. */
-const su = (h) => (h.nota === false ? h.alzato : h.alta > 1.48), nota = (h, m) => h.nota !== false || h.alzato || (m.fianco && h.v <= 0.4) // di fianco il braccio lontano è sempre un po' nascosto
+const su = (h) => (h.nota === false ? h.alzato : h.alta > 1.48), nota = (h, m) => h.nota !== false || h.alzato || (m.fianco && h.v <= 0.5) // di fianco il braccio lontano è sempre un po' nascosto
 export const TRICK = [
   { id: 'stella', nome: 'STELLA', come: 'Braccia larghe',
     ok: (m) => m.manoS.larga > 0.55 && m.manoD.larga > 0.55 && m.manoS.alta > 0.7 && m.manoD.alta > 0.7,
