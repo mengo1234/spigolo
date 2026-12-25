@@ -3,6 +3,7 @@
 // di ogni oggetto dentro la neve. Vale nel mondo aperto (uInsieme = 1); le piste della Scuola restano com'erano.
 // Chi scrive un materiale non deve fare niente. Se vuole starne fuori: materiale.userData.insieme = [colori, piede] (0–1 ciascuno).
 import * as THREE from 'three'
+import { ASPETTO, seCambia } from './aspetto.js'
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), V4 = (x = 0, y = 0, z = 0, w = 0) => new THREE.Vector4(x, y, z, w)
 const vuota = (() => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); t.needsUpdate = true; return t })()
@@ -27,6 +28,8 @@ export const LUCE = {
   uSchermo: { value: new THREE.Vector2(1, 1) },
 }
 
+seCambia(() => { LUCE.uFine.value = ASPETTO.finezza })
+
 // ───────── I pezzi di shader
 const C = THREE.ShaderChunk
 const stretto = (t) => t.replace(/^\s*\n/gm, '') // three.js pubblicato non ha righe vuote né commenti; i sorgenti sì
@@ -48,7 +51,7 @@ export const GLSL_NUBI = /* glsl */`
 	// quanta nuvola c'è sopra il punto q (metri): due disegni che scorrono uno sull'altro, così non si ripete mai uguale
 	float nubeSopra( vec2 q ) {
 		vec2 u = ( q + uNubiDove.xy ) * uNubiDove.w;
-		float a = textureLod( uNubi, u, 1.5 ).r; return a * .68 + ( uFine > .5 ? textureLod( uNubi, mat2( .37, .93, -.93, .37 ) * u * .43 + .37, 1. ).g : a ) * .32; // un'ombra è morbida: niente filtro fine
+		float a = textureLod( uNubi, u, 1.5 ).r; return a * .68 + ( uFine > 1.5 ? textureLod( uNubi, mat2( .37, .93, -.93, .37 ) * u * .43 + .37, 1. ).g : a ) * .32; // un'ombra è morbida: niente filtro fine
 	}`
 
 cambia('fog_pars_vertex', 'varying float vFogDepth;', 'varying float vFogDepth; varying vec3 vFoschiaDir;')
@@ -88,6 +91,7 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 		if ( uMateria.x > 0.0 ) { // niente tinte pure, niente nero assoluto, niente bianco più bianco della neve
 			float k = uMateria.x, mx = max( c.r, max( c.g, c.b ) ), mn = min( c.r, min( c.g, c.b ) ), sa = ( mx - mn ) / max( mx, 1e-3 ), l = dot( c, vec3( .2126, .7152, .0722 ) );
 			vec3 v = mix( c, vec3( l ), .04 + .20 * smoothstep( .62, 1.0, sa ) * smoothstep( .05, .4, mx ) ); v = min( v, vec3( 1.0 ) ) * .86 + .014;
+			#ifndef CHIOMA
 			if ( vicino > 0.0 && uFine > .5 ) { // la polvere, le colature e il sole di anni: niente superfici uguali da un capo all'altro
 				vec2 q = abs( N.y ) > .7 ? P.xz : vec2( abs( N.x ) > abs( N.z ) ? P.z : P.x, P.y );
 				vec4 g = texture2D( uPolvere, q * .37 ), h = texture2D( uPolvere, q * vec2( 1.9, .16 ) + .31 );
@@ -95,6 +99,7 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 				v *= 1.0 + vicino * ( ( g.r - .5 ) * .20 + ( g.b - .5 ) * .10 - verticale * smoothstep( .56, .80, h.g ) * .13 );
 				ru = clamp( ru + vicino * ( g.a - .5 ) * .16 * step( .12, ru ), .04, 1.0 );
 			}
+			#endif
 			c = mix( c, v, k ); if ( me < .5 && ru > .12 ) ru = mix( ru, max( ru, .34 ), k );
 		}
 		if ( uMateria.y > 0.0 && uSuoloDove.w > 0.0 ) {
@@ -227,6 +232,7 @@ export function aggancia(m, s) {
   if (s.insieme_) return; s.insieme_ = true // un materiale che chiama il gancio di un altro non lo riceve due volte
   s.uniforms.uMateria = materia(m); for (const k in LUCE) s.uniforms[k] ??= LUCE[k] // chi ne ha già uno suo (le catene lontane, le loro ombre) se lo tiene
   if (m.isMeshBasicMaterial || m.isSpriteMaterial && m.toneMapped) s.fragmentShader = '#define PIATTO\n' + s.fragmentShader
+  if (m.isMeshLambertMaterial) s.fragmentShader = '#define CHIOMA\n' + s.fragmentShader // alberi e fronde: hanno già le loro macchie
   if (m.isMeshStandardMaterial || m.isMeshLambertMaterial) s.fragmentShader = '#if NUM_DIR_LIGHT_SHADOWS > 1\n#define LUCE_DUE\n#endif\n' + s.fragmentShader
 }
 const numeri = new WeakMap()

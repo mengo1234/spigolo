@@ -1,6 +1,7 @@
 // La pelle della neve vista da vicino, calcolata una volta: creste scavate dal vento (sastrugi) e increspature fini da una parte,
 // neve soffice a cuscini e fiocchi dall'altra. Dentro ci sono solo pendenze; si ripete senza cuciture.
 import * as THREE from 'three'
+import { nitida } from './aspetto.js'
 import { reticolo } from './pietra.js'
 
 let trama = null
@@ -22,13 +23,16 @@ export function tramaNeve(n = 512) {
     const k = y * n + x, e = y * n + ((x + 1) % n), o = y * n + ((x + n - 1) % n), g = ((y + 1) % n) * n + x, s = ((y + n - 1) % n) * n + x
     d[k * 4] = b((V[e] - V[o]) * 1.25); d[k * 4 + 1] = b((V[g] - V[s]) * 1.25); d[k * 4 + 2] = b((S[e] - S[o]) * 1.6); d[k * 4 + 3] = b((S[g] - S[s]) * 1.6)
   }
-  const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true
+  const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; nitida(t); t.needsUpdate = true
   return (trama = t)
 }
 
 /** neveTrama(p, metri, soffice): la pendenza (x, z) in un punto del mondo, con il riquadro largo «metri». Il vento soffia verso (.8, −.6). */
 export const GLSL_NEVE = /* glsl */`
   uniform sampler2D uNeve; uniform float uNeveFine;
+  // la lettura grezza e la pendenza che se ne ricava: chi usa due volte lo stesso punto legge una volta sola
+  vec4 neveCruda(vec2 p, float metri){ return texture2D(uNeve,vec2(dot(p,vec2(.8,-.6)),dot(p,vec2(.6,.8)))/metri)-.50196; }
+  vec2 neveDa(vec4 t, float soffice){ vec2 g=mix(t.rg,t.ba,soffice)*2.; return vec2(g.x*.8+g.y*.6,-g.x*.6+g.y*.8); }
   vec2 neveTrama(vec2 p, float metri, float soffice){
     vec4 t=texture2D(uNeve,vec2(dot(p,vec2(.8,-.6)),dot(p,vec2(.6,.8)))/metri)-.50196; vec2 g=mix(t.rg,t.ba,soffice)*2.;
     return vec2(g.x*.8+g.y*.6,-g.x*.6+g.y*.8); }`

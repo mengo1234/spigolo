@@ -1,5 +1,6 @@
 // Le trame del paesaggio, disegnate da noi all'avvio (si ripetono senza cuciture): roccia, rumore e chiome viste da lontano.
 import * as THREE from 'three'
+import { nitida } from './aspetto.js'
 
 const caso = (i, j, s) => { const n = Math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453; return n - Math.floor(n) }
 /** Rumore che si ripete ogni (px, py) celle; u e v vanno da 0 a 1. */
@@ -16,7 +17,7 @@ const frattale = (px, py, seme, giri) => {
 }
 function trama(n, dati) {
   const t = new THREE.DataTexture(dati, n, n, THREE.RGBAFormat)
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; nitida(t); t.needsUpdate = true
   return t
 }
 const b8 = (x) => Math.max(0, Math.min(255, Math.round(x * 255)))
@@ -76,7 +77,7 @@ export function tramaFilari(L = 512) {
       } else { d[o] = pieno ? 42 : 60; d[o + 1] = 0; d[o + 2] = 128; d[o + 3] = pieno ? 255 : 0 }
     }
   }
-  const t = new THREE.DataTexture(d, L, h, THREE.RGBAFormat); t.wrapS = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true
+  const t = new THREE.DataTexture(d, L, h, THREE.RGBAFormat); t.wrapS = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; nitida(t); t.needsUpdate = true
   return t
 }
 

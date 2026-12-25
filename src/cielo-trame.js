@@ -1,6 +1,7 @@
 // Le nuvole, disegnate da noi all'avvio in un'immagine che si ripete senza cuciture: R cumuli (batuffoli su batuffoli), G masse grandi,
 // B fibre dei cirri, A sfilacciature. Due letture girate e ingrandite in modo diverso (src/luce.js) non tornano mai uguali.
 import * as THREE from 'three'
+import { nitida } from './aspetto.js'
 
 const caso = (i, j, s) => { const n = Math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453; return n - Math.floor(n) }
 /** Rumore morbido a pendenze: senza i «quadretti» di quello a valori. */
@@ -29,6 +30,6 @@ export function tramaCielo(L = 512) {
     for (let c = 0; c < 4; c++) { d[k + c] = q[c]; if (q[c] < min[c]) min[c] = q[c]; if (q[c] > max[c]) max[c] = q[c] }
   }
   const o = new Uint8Array(L * L * 4); for (let k = 0; k < o.length; k++) o[k] = 255 * (d[k] - min[k % 4]) / (max[k % 4] - min[k % 4])
-  const t = new THREE.DataTexture(o, L, L); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true
+  const t = new THREE.DataTexture(o, L, L); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; nitida(t); t.needsUpdate = true
   return (pronta = t)
 }

@@ -26,7 +26,7 @@ export const GLSL_RILIEVO = GLSL_FINE + /* glsl */`
   vec4 largo_(vec2 p){ vec4 t=texture2D(uLargo,(p-uLargoDa.xy)/uLargoDa.z); vec2 g=(t.rg-.50196)*2.; vec4 L=vec4(g*abs(g)*2.5,t.a*2.-1.,t.b-.5); vec4 v=rilievo_(p); L.xyz=mix(L.xyz,v.xyz,v.w); return L; }
   // la trama si allarga con la distanza, a raddoppi che si sfumano: mai sfocata, mai a retino
   // le creste del vento stanno a chiazze: fra una e l'altra la neve è a cuscini, se no diventa un retino di righe
-  float chiazze_(vec2 p, float m){ return smoothstep(.50,.72,texture2D(uRumore,p/(m*3.1)+.17).g*.6+texture2D(uRumore,p.yx/(m*1.3)).a*.4); }
+  float chiazze_(vec2 p, float m){ vec4 t=texture2D(uRumore,p/(m*2.6)+.17); return smoothstep(.50,.72,t.g*.62+t.a*.38); }
   vec2 ventata_(vec2 p, float dst, float soffice){
     float k=max(0.,log2(dst*uPixel/34.)), a=floor(k), f=smoothstep(.25,.75,k-a), m=13.*exp2(a); soffice=1.-(1.-soffice)*.8*chiazze_(p,m); mat2 R=mat2(.956,.292,-.292,.956); vec2 q=p; if(mod(a,2.)>.5) q=R*q+31.; vec2 q2=mod(a,2.)>.5 ? p : R*p+31.;
     if(uFine<.5) f=step(.5,f);

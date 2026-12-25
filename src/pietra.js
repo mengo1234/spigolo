@@ -1,5 +1,6 @@
 // La pietra dei percorsi segreti: massi sfaccettati con la neve sopra, la stessa roccia del paesaggio.
 import * as THREE from 'three'
+import { nitida } from './aspetto.js'
 import { GLSL_NEVE, tramaNeve } from './trame-neve.js'
 import { NEVE_FINE } from './natura.js'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -76,7 +77,7 @@ export function tramaGneiss(n = 512) {
   }
   const d = new Uint8Array(n * n * 4), b8 = (x) => Math.max(0, Math.min(255, Math.round(x * 255)))
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = y * n + x, a = h[y * n + ((x + n - 1) % n)], b = h[y * n + ((x + 1) % n)], c = h[((y + n - 1) % n) * n + x], e = h[((y + 1) % n) * n + x], m = macchie(x / n, y / n); d[k * 4] = b8(tono[k]); d[k * 4 + 1] = b8(0.5 + (a - b) * 1.7); d[k * 4 + 2] = b8(0.5 + (c - e) * 1.7); d[k * 4 + 3] = b8(0.45 + (m - 0.5) * 1.1 - crepa[k] * 0.45) }
-  const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true
+  const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; nitida(t); t.needsUpdate = true
   return (gneiss = t)
 }
 export const GLSL_GNEISS = /* glsl */`

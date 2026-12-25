@@ -237,9 +237,9 @@ export class Aperto {
           vec4 ru=texture2D(uRumore,vM.xz/53.);
           float aspro=max(max(0.,carta.r*1.067-.067)*(.9+smoothstep(.1,.24,ripido)*.9), smoothstep(.215,.32,ripido+(ru.r-.5)*.15-acc*.10*medio)*smoothstep(0.,.063,carta.r));
           float presso=1.-smoothstep(150.,560.,dst);
-          if(aspro>.002){ vec4 q1=ru3(vM,nm,1./53.), q2=ru3(vM,nm,1./13.);
+          if(aspro>.075){ vec4 q1=ru3(vM,nm,1./53.), q2=ru3(vM,nm,1./13.);
             aspro+=((q1.g-.5)*.8+(q2.b-.5)*.45)*smoothstep(0.,.2,aspro);      // contorni frastagliati
-            if(dst<260.){ vec4 q3=ru3(vM,nm,1./3.7), q4=ru3(vM,nm,1./.9); aspro+=((q3.r-.5)*.42+(q4.a-.5)*.20*presso)*smoothstep(.12,.3,aspro)*(1.-smoothstep(120.,260.,dst)); } }   // da vicino il bordo si sbriciola in sassi e chiazze
+            if(dst<260. && aspro>.13){ vec4 q3=ru3(vM,nm,1./3.7), q4=ru3(vM,nm,1./.9); aspro+=((q3.r-.5)*.42+(q4.a-.5)*.20*presso)*smoothstep(.12,.3,aspro)*(1.-smoothstep(120.,260.,dst)); } }   // da vicino il bordo si sbriciola in sassi e chiazze
           float roccia=smoothstep(mix(.3,.385,presso),mix(.52,.435,presso),aspro)*(1.-bt)*smoothstep(85.,125.,length(vM.xz-uLago));   // sugli argini del lago niente rocce
           vec3 rilievoSasso=vec3(0.), colSasso=vec3(0.); float spoglio=0.;
           if(roccia>.004){
@@ -268,8 +268,9 @@ export class Aperto {
           // lastre di ghiaccio, piccole e rare, dove le lamine hanno portato via la neve
           float gelo=bt*smoothstep(.70,.95,texture2D(uRumore,vM.xz*vec2(.021,.033)).a+(texture2D(uRumore,vM.xz/3.1).g-.5)*.22)*smoothstep(1.,3.,marg)*(1.-smoothstep(40.,90.,dst));
           diffuseColor.rgb*=mix(vec3(1.),vec3(.925,.952,.975),gelo);
+          vec4 cruda=vec4(0.); if(dst<150.) cruda=neveCruda(vM.xz,13.);
           if(fr*qui>.002){
-            vec2 cu=neveTrama(vM.xz,13.,max(riparo,1.-.9*macchie_)); diffuseColor.rgb*=1.+fr*qui*vec3(.34,.25,.12)*clamp(dot(cu,vec2(-.62,.55)),-.3,.3);      // le conche fra un accumulo e l'altro, azzurrine
+            vec2 cu=neveDa(cruda,max(riparo,1.-.9*macchie_)); diffuseColor.rgb*=1.+fr*qui*vec3(.34,.25,.12)*clamp(dot(cu,vec2(-.62,.55)),-.3,.3);      // le conche fra un accumulo e l'altro, azzurrine
           }
           // la pista battuta si deve capire da lontano: passate del gatto, bordo morbido, e il fuori pista più freddo e mosso
           float via=smoothstep(-1.1,1.3,marg), lontano=smoothstep(12.,80.,dst), fc=dstm/4.6;
@@ -301,8 +302,8 @@ export class Aperto {
             float vic=1.-smoothstep(9.,28.,dst), l1=1.-smoothstep(30.,120.,dst), aperta=mix(.52,.38,riparo), cuscini=max(riparo,1.-.9*macchie_);
             vec2 gr=vec2(0.);
             if(dst<150.){
-              gr=neveTrama(vM.xz,13.,cuscini)*(mix(.05,aperta,fr)+.10*ciglio)*l1;                                          // creste del vento, o cuscini nel bosco
-              gr+=neveTrama(vM.xz+31.,47.,mix(.6,1.,cuscini))*mix(.05,.30,fr)*l1;                          // lo stesso disegno in grande
+              gr=neveDa(cruda,cuscini)*(mix(.05,aperta,fr)+.10*ciglio)*l1;                                          // creste del vento, o cuscini nel bosco
+              if(fr*l1>.02) gr+=neveTrama(vM.xz+31.,47.,mix(.6,1.,cuscini))*.30*fr*l1;                          // lo stesso disegno in grande
               if(uNeveFine>.5 && dst<28.) gr+=neveTrama(vM.xz+vM.zx*.21,2.7,max(riparo,ciglio))*(.16*fr+.34*ciglio+.035*bt)*vic; }   // increspature e zolle
             float cordone=(fract(fc+.5)-.5)*4.6; riga+=cordone*7.*exp(-cordone*cordone*26.)*.22*via*(1.-smoothstep(30.,70.,dst))*step(fwidth(fc),.3);   // il cordolo fra una passata del gatto e l'altra
             if(dst>30.) gr+=ventata_(vM.xz,dst,riparo)*mix(.045,.34-.12*acc,fr)*smoothstep(30.,115.,dst);   // la pelle del vento, nitida a ogni distanza

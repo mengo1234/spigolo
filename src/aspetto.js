@@ -14,10 +14,16 @@ export const ASPETTO = {
   fiocchi: 420,        // cristalli e fiocchi nell'aria
   grana: 0.6,          // 0–1: grana della pellicola (toglie anche le fasce nel cielo; non costa)
   vignetta: 0.55,      // 0–1: bordi un poco più scuri (non costa)
+  finezza: 1,          // 0 telefoni deboli: un disegno solo per volta · 1 telefoni forti · 2 PC: disegni sovrapposti ovunque
+  trame: 2,            // nitidezza delle trame di neve, roccia e rumore viste di striscio (filtro anisotropo): 1 deboli, 2 telefoni, 8 PC. È il numero che pesa di più
   passate: 0,          // 1 = si disegna in alta gamma e poi si rifinisce: serve a bagliore e sfocato (solo schede forti)
   bagliore: 0.5,       // 0–1: quanto sbava la luce forte (solo con passate)
   sfocato: 0,          // 0–1: sfondo sfocato, solo nelle pose ferme (solo con passate)
 }
 const ascolta = new Set()
 export const seCambia = (f) => { ascolta.add(f); return () => ascolta.delete(f) }
+const nitide = new Set()
+/** Una trama del paesaggio: la sua nitidezza di striscio la decide `trame`, a ogni livello. */
+export function nitida(t) { t.anisotropy = ASPETTO.trame; nitide.add(t); return t }
+seCambia(() => { for (const t of nitide) if (t.anisotropy !== ASPETTO.trame) { t.anisotropy = ASPETTO.trame; t.needsUpdate = true } })
 export function regolaAspetto(scena, valori = {}) { Object.assign(ASPETTO, valori); for (const f of ascolta) f(ASPETTO); return ASPETTO }
