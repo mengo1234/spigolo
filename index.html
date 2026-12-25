@@ -10,21 +10,52 @@
 <link rel="stylesheet" href="/src/stile.css">
 </head>
 <body data-schermo="carica">
+<!-- Le figurine dei tasti, disegnate qui: niente file da scaricare. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-via" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.9c0-1.2 1.3-1.9 2.3-1.3l11 6.9c1 .6 1 2.1 0 2.7l-11 6.9c-1 .6-2.3-.1-2.3-1.3z"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><g fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.8"/><rect x="14" y="4" width="5" height="16" rx="1.8"/></g></symbol>
+  <symbol id="i-indietro" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M15 4l-8 8 8 8"/></symbol>
+  <symbol id="i-sci" viewBox="0 0 24 24"><circle fill="currentColor" cx="16" cy="3.8" r="2.6"/><path fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" d="M13.2 8.2L9 11.6l4.6 3-1.8 4.2M13.2 8.2l3 3.6 4-.4"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M2.6 15.4l15.6 5.8c1.3.4 2.6 0 3.2-1"/></symbol>
+  <symbol id="i-voce" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9.5C3 8.700 3.7 8 4.5 8H7l4.500-3.8c.6-.5 1.5-.1 1.500.7v14.200c0 .8-.9 1.2-1.5.7L7 16H4.5c-.8 0-1.5-.7-1.5-1.5z"/><path class="onde" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" d="M16.3 8.8a4.6 4.6 0 0 1 0 6.400M19 6a8.700 8.700 0 0 1 0 12"/><path class="muta" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" d="M16.500 9.500l5 5m0-5l-5 5"/></symbol>
+  <symbol id="i-timbro" viewBox="0 0 24 24"><rect fill="currentColor" x="8" y="2" width="8" height="13" rx="4"/><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" d="M5 11a7 7 0 0 0 14 0M12 18v3.500M8.500 21.700h7"/></symbol>
+  <symbol id="i-foto" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M8.6 3.800c.3-.5.8-.8 1.400-.8h4c.6 0 1.100.3 1.400.8L16.6 6H19a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h2.400zM12 9a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zm0 2.200a2.300 2.300 0 1 1 0 4.600 2.300 2.300 0 0 1 0-4.600z"/></symbol>
+  <symbol id="i-tempo" viewBox="0 0 24 24"><circle fill="currentColor" cx="12" cy="13.500" r="9.500"/><path fill="currentColor" d="M9 1.200h6v2.800H9z"/><path fill="none" style="stroke:var(--lancette,#0b2a52)" stroke-width="2.400" stroke-linecap="round" d="M12 8.600v5.100l3.300 2"/></symbol>
+  <symbol id="i-velocita" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.500A11 11 0 0 1 23 14.500c0 2.1-.6 4-1.600 5.700-.3.5-.8.8-1.300.8H3.900c-.6 0-1.100-.3-1.300-.8A11 11 0 0 1 12 3.500z"/><path fill="none" style="stroke:var(--lancette,#0b2a52)" stroke-width="2.600" stroke-linecap="round" d="M12 14.500l4.500-4.500"/><circle style="fill:var(--lancette,#0b2a52)" cx="12" cy="14.500" r="2.200"/></symbol>
+  <symbol id="i-pendio" viewBox="0 0 24 24"><path fill="#fff" d="M2 20.500L2 8.500c0-.9 1-1.4 1.700-.8l18.800 12c.8.5.4 1.8-.6 1.8H3c-.6 0-1-.4-1-1z"/><path fill="#7fc4ff" d="M5 18.500v-4.800l7.500 4.800z"/></symbol>
+  <symbol id="i-moneta" viewBox="0 0 24 24"><circle fill="#b87400" cx="12" cy="13" r="10.500"/><circle fill="#ffc62b" cx="12" cy="11.500" r="10.500"/><circle fill="#ffdd6b" cx="12" cy="11.500" r="7"/><path fill="#b87400" d="M12 6.300l1.500 3.200 3.400.4-2.5 2.4.7 3.4-3.100-1.700-3.100 1.700.7-3.4-2.5-2.4 3.400-.4z"/></symbol>
+  <symbol id="i-stella" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="currentColor" d="M12 2.500l2.8 6 6.5.8-4.8 4.500 1.3 6.400L12 17l-5.8 3.200 1.3-6.400-4.800-4.500 6.500-.8z"/></symbol>
+  <symbol id="i-gara" viewBox="0 0 24 24"><rect fill="currentColor" x="3" y="2" width="2.600" height="20" rx="1.300"/><path fill="currentColor" d="M6.500 3.500c3-1.400 5 1.4 8 .9 2.2-.3 3.5-1.300 4.8-1.300.5 0 .9.4.9.9v9c0 .4-.2.8-.6 1-1.2.7-2.600 1.500-4.900 1.500-3 0-5-2.2-8.200-.8z"/></symbol>
+  <symbol id="i-impianto" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M2 6.500l20-4.500M12 4.500V11"/><path fill="currentColor" d="M6 13c0-1.100.9-2 2-2h8c1.1 0 2 .9 2 2v6a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z"/><path fill="#fff" d="M8.200 13.500h3.200v3.500H8.200zm4.4 0h3.200v3.500h-3.200z"/></symbol>
+  <symbol id="i-salto" viewBox="0 0 24 24"><path fill="currentColor" d="M2 21.500v-2c5 0 9.500-2.200 12.500-6.500v7c0 .8-.7 1.500-1.500 1.500z"/><path fill="currentColor" d="M18 2l1.400 3 3.300.4-2.400 2.300.6 3.200-2.900-1.6-2.900 1.6.6-3.200-2.4-2.3 3.300-.4z"/></symbol>
+  <symbol id="i-coppa" viewBox="0 0 24 24"><path fill="currentColor" d="M6 2.500h12v2h3.500v2.800c0 2.700-1.9 4.600-4.300 4.900a5.600 5.600 0 0 1-3.8 3V18h2.100c1 0 1.800.8 1.800 1.800v1.700H6.700v-1.700c0-1 .8-1.800 1.8-1.8h2.100v-2.800a5.600 5.600 0 0 1-3.8-3c-2.4-.3-4.3-2.2-4.300-4.9V4.500H6zM6 7H5v.3c0 1 .5 1.800 1.2 2.200A8 8 0 0 1 6 7.800zm12 0v.8q0 .9-.2 1.7c.7-.4 1.200-1.200 1.200-2.200V7z"/></symbol>
+  <symbol id="i-casa" viewBox="0 0 24 24"><path fill="currentColor" d="M11 2.900a1.500 1.500 0 0 1 2 0l8.500 7.600c1 .9.4 2.500-.9 2.500H19.500v7a1.500 1.500 0 0 1-1.500 1.500h-3.500v-6h-5v6H6A1.500 1.500 0 0 1 4.500 20v-7H3.400c-1.300 0-1.9-1.6-.9-2.500z"/></symbol>
+  <symbol id="i-mani" viewBox="0 0 48 48"><circle fill="currentColor" cx="24" cy="17" r="6"/><path fill="none" stroke="currentColor" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round" d="M24 27v7l-5 11M24 34l5 11M24 27c-7 0-11-4-13-10l-1-11M24 27c7 0 11-4 13-10l1-11"/></symbol>
+  <symbol id="i-persa" viewBox="0 0 48 48"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M4 14V7a3 3 0 0 1 3-3h7M34 4h7a3 3 0 0 1 3 3v7M44 34v7a3 3 0 0 1-3 3h-7M14 44H7a3 3 0 0 1-3-3v-7"/><path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" d="M19 18.500a5 5 0 1 1 7.5 4.300C24.800 23.800 24 25 24 28"/><circle fill="currentColor" cx="24" cy="36" r="3.300"/></symbol>
+  <symbol id="i-foto-no" viewBox="0 0 24 24"><use href="#i-foto"/><path fill="none" stroke="#ff4a3d" stroke-width="3" stroke-linecap="round" d="M3 3l18 19"/></symbol>
+  <symbol id="i-freccia" viewBox="0 0 48 48"><path fill="currentColor" stroke="#0b2a52" stroke-width="3" stroke-linejoin="round" d="M24 3l19 20h-10v20a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V23H5z"/></symbol>
+  <symbol id="i-persona" viewBox="0 0 100 200"><path d="M50 8c11 0 18 8 18 19s-7 20-18 20-18-9-18-20S39 8 50 8zM30 52h40c10 0 17 6 19 16l8 44c1 8-9 10-11 3l-11-38-2 33 4 75c0 10-14 11-16 1l-8-60h-6l-8 60c-2 10-16 9-16-1l4-75-2-33-11 38c-2 7-12 5-11-3l8-44c2-10 9-16 19-16z"/></symbol>
+</svg>
+
 <canvas id="pista" aria-hidden="true"></canvas>
 
 <section id="casa" class="schermo">
-  <header><h1>Spigolo</h1></header>
+  <div class="neve" aria-hidden="true"></div>
+  <header class="logo">
+    <svg class="stemma" viewBox="0 0 200 92" aria-hidden="true"><path fill="#fff" stroke="#0b2a52" stroke-width="5" stroke-linejoin="round" d="M8 86L66 14c3-4 8-4 11 0l23 29 14-18c3-4 8-4 11 0l67 61z"/><path fill="#7fb6f5" d="M22 83l49-61 20 26-13-5-9 10-10-9zM121 33l52 50h-42l-16-21z"/><path fill="none" stroke="#e8321f" stroke-width="7" stroke-linecap="round" d="M71 40c28 10-22 22 6 31s40 2 58 12"/></svg>
+    <h1>Spigolo</h1>
+    <p class="nastro">Racines · Giovo</p>
+  </header>
   <div class="foglio">
-    <button id="aperta" class="grande gioca entra"><b>Entra</b><i class="freccia"></i></button>
+    <button id="aperta" class="grande gioca entra"><svg class="ico"><use href="#i-via"/></svg><b>Entra</b></button>
     <div id="aula">
-    <button id="indietro">‹ Indietro</button>
-    <button id="comincia" class="grande prossima"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4" r="2"/><path d="M13 8l-4 4 4 3-2 5M13 8l4 4h3M3 17l18 5"/></svg><span><b id="cTitolo"></b><small id="cSotto"></small></span><i class="freccia"></i></button>
-    <div class="scelta" id="livelli" role="radiogroup" aria-label="Livello"></div>
-    <div id="elenco"></div>
-    <nav class="tasti due">
-      <button id="demo" aria-label="Guarda una dimostrazione"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><small>Demo</small></button>
-      <button id="giretto" aria-label="Guarda Racines senza fotocamera"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><small>Giro</small></button>
-    </nav>
+      <div class="testa"><button id="indietro" class="tondo" aria-label="Indietro"><svg class="ico"><use href="#i-indietro"/></svg></button><h2>Scuola sci</h2></div>
+      <button id="comincia" class="grande prossima"><svg class="ico"><use href="#i-sci"/></svg><span><b id="cTitolo"></b><small id="cSotto"></small></span><svg class="ico via"><use href="#i-via"/></svg></button>
+      <div class="scelta" id="livelli" role="radiogroup" aria-label="Livello"></div>
+      <div id="elenco"></div>
+      <nav class="tasti due">
+        <button id="demo" aria-label="Guarda una dimostrazione"><svg class="ico"><use href="#i-via"/></svg><small>Demo</small></button>
+        <button id="giretto" aria-label="Guarda Racines senza fotocamera"><svg class="ico"><use href="#i-impianto"/></svg><small>Giro</small></button>
+      </nav>
     </div>
     <p class="fonti">Le immagini restano sul telefono. Racines: © OpenStreetMap (ODbL), terreno Provincia autonoma di Bolzano (CC0).</p>
   </div>
@@ -32,40 +63,74 @@
 
 <section id="prepara" class="schermo">
   <canvas id="grandeSpecchio"></canvas>
-  <div class="sagoma" id="sagoma"></div>
+  <div class="sagoma" id="sagoma" aria-hidden="true"><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid meet"><use href="#i-persona"/></svg></div>
+  <div class="indica" aria-hidden="true"><svg><use href="#i-freccia"/></svg></div>
   <button class="chiudi" data-esci aria-label="Esci"></button>
-  <div class="guida"><div class="anello" id="anello"><b id="anelloN"></b></div><div><h2 id="gTitolo"></h2><p id="gTesto"></p></div></div>
+  <div class="guida"><div class="anello" id="anello"><svg class="ico"><use id="gIco" href="#i-foto"/></svg><b id="anelloN"></b></div><div><h2 id="gTitolo"></h2><p id="gTesto"></p></div></div>
 </section>
 
 <section id="sci" class="schermo">
-  <div class="alto"><canvas id="specchio"></canvas><div class="dati"><div class="tachimetro" id="tachimetro"><b id="vel">0</b><small>km/h</small></div><div class="pillole"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b id="tempo">0:00</b></span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18L3 7z"/></svg><i id="pendenza">0</i>°</span><span class="soldi"><em></em><b id="monete">0</b></span></div><span id="lezN"></span></div></div>
+  <div class="alto">
+    <canvas id="specchio"></canvas>
+    <div class="dati"><div class="tachimetro" id="tachimetro"><b id="vel">0</b><small>km/h</small></div></div>
+    <div class="pillole">
+      <span class="p-tempo"><svg class="ico"><use href="#i-tempo"/></svg><b id="tempo">0:00</b></span>
+      <span class="p-pendio"><svg class="ico"><use href="#i-pendio"/></svg><b><i id="pendenza">0</i>°</b></span>
+      <span class="soldi"><svg class="ico"><use href="#i-moneta"/></svg><b id="monete">0</b></span>
+    </div>
+    <span id="lezN"></span>
+  </div>
   <button class="chiudi" data-esci aria-label="Termina"></button>
   <button id="menu" aria-label="Menu: cartina, scuola sci, impostazioni"><i></i></button>
-  <div class="punteggio"><b id="punti">0</b><span id="combo"></span></div>
-  <div class="piega" id="piegaBox"><div><i id="piegaI"></i></div><b><span id="piegaN">0</span>°</b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3v5l5 5-4 8M11 21h4"/><circle cx="14.5" cy="13" r="1.6"/></svg></div>
+  <div class="punteggio"><b><svg class="ico"><use href="#i-stella"/></svg><span id="punti">0</span></b><span id="combo"></span></div>
+  <div class="piega" id="piegaBox"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v6l6 5-4 8M9 21h7"/><circle cx="10" cy="3" r="1.500"/></svg><div><i id="piegaI"></i></div><b><span id="piegaN">0</span>°</b></div>
   <div id="avviso" role="status" aria-live="polite"></div>
   <ul id="controlli"></ul>
-  <div class="peso" id="peso"><span>SX</span><div><i id="pesoI"></i><em id="pesoE"></em></div><span>DX</span></div>
+  <div class="peso" id="peso">
+    <span class="lato sx">SX</span>
+    <div class="spigolo" id="spigoloBox"><i id="spigoloI"><em></em><em></em></i><b><span id="spigoloN">0</span>°</b></div>
+    <span class="lato dx">DX</span>
+    <div class="binario"><em id="pesoE"></em><i id="pesoI"></i></div>
+  </div>
   <canvas id="minimappa" width="240" height="240" role="button" aria-label="Apri la cartina"></canvas>
   <div id="nomePista"><i></i><span></span></div>
-  <button id="salta">Salta la salita</button>
-  <div id="cartina"><canvas></canvas><div id="partenze"></div>
+  <button id="salta">Salta la salita <svg class="ico"><use href="#i-via"/></svg></button>
+  <div id="cartina">
+    <div class="mappa"><canvas></canvas></div>
+    <div id="partenze"></div>
     <nav class="tasti">
-      <button id="scuola" aria-label="Scuola sci"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4" r="2"/><path d="M13 8l-4 4 4 3-2 5M13 8l4 4h3M3 17l18 5"/></svg><small>Scuola sci</small></button>
-      <button id="opzVoce" aria-pressed="true" aria-label="Voce del maestro"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><small>Voce</small></button>
-      <button id="opzTimbro" aria-label="Cambia la voce"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><small>Timbro</small></button>
-      <button id="opzCam" aria-label="Cambia fotocamera"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13.5" r="3.5"/></svg><small>Davanti</small></button>
-    </nav><button id="chiudiCartina" class="grande">Torna in pista</button></div>
-  <div id="pausa"><h2>Pausa</h2><p id="pausaT"></p><div><button class="grande" id="riprendi">Riprendi</button><button id="finisci">Termina la discesa</button></div></div>
+      <button id="scuola" aria-label="Scuola sci"><svg class="ico"><use href="#i-sci"/></svg><small>Scuola</small></button>
+      <button id="opzVoce" aria-pressed="true" aria-label="Voce del maestro"><svg class="ico"><use href="#i-voce"/></svg><small>Voce</small></button>
+      <button id="opzTimbro" aria-label="Cambia la voce"><svg class="ico"><use href="#i-timbro"/></svg><small>Timbro</small></button>
+      <button id="opzCam" aria-label="Cambia fotocamera"><svg class="ico"><use href="#i-foto"/></svg><small>Davanti</small></button>
+    </nav>
+    <button id="chiudiCartina" class="grande"><svg class="ico"><use href="#i-via"/></svg>Torna in pista</button>
+  </div>
+  <div id="pausa">
+    <div class="scheda">
+      <div class="gesto"><svg><use id="pausaIco" href="#i-mani"/></svg></div>
+      <h2>Pausa</h2><p id="pausaT"></p>
+      <button class="grande" id="riprendi"><svg class="ico"><use href="#i-via"/></svg>Riprendi</button>
+      <button id="finisci">Termina</button>
+    </div>
+  </div>
 </section>
 
 <section id="fine" class="schermo">
-  <div class="etichette"><span>Tu</span><span>Il maestro</span></div>
-  <div class="foglio"><div id="esito"></div><div class="coppia"><button class="grande" id="avanti"></button><button id="rifai">Rifai questa</button><button id="aCasa">Tutte le lezioni</button></div></div>
+  <div class="etichette"><span>Tu</span><span>Maestro</span></div>
+  <div class="foglio"><div id="esito"></div><div class="coppia"><button class="grande" id="avanti"></button><div class="due"><button id="rifai">Rifai</button><button id="aCasa">Lezioni</button></div></div></div>
 </section>
 
-<section id="intoppo" class="schermo"><div class="foglio"><h2 id="iTitolo"></h2><p id="iTesto"></p><div class="coppia"><button class="grande" id="iRiprova">Riprova</button><button id="iCasa">Torna all’inizio</button></div></div></section>
-<div id="attesa"><b>Spigolo</b><span id="attesaT">Preparo la montagna</span></div>
+<section id="intoppo" class="schermo"><div class="foglio"><div class="faccia"><svg><use href="#i-foto-no"/></svg></div><h2 id="iTitolo"></h2><p id="iTesto"></p><div class="coppia"><button class="grande" id="iRiprova">Riprova</button><button id="iCasa">Indietro</button></div></div></section>
+
+<div class="coriandoli" id="coriandoli" aria-hidden="true"></div>
+
+<div id="attesa">
+  <div class="neve" aria-hidden="true"></div>
+  <div class="disco-sci" aria-hidden="true"><svg class="ico"><use href="#i-sci"/></svg></div>
+  <b>Spigolo</b><span id="attesaT">Preparo la montagna</span>
+  <div class="puntini" aria-hidden="true"><i></i><i></i><i></i></div>
+</div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
