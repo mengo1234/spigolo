@@ -21,7 +21,7 @@ def barbone(R):
     a = np.abs(np.degrees(R.th)); su = np.interp(a, [0, 11, 18, 26, 34, 55, 74, 84], [1.6065, 1.609, 1.622, 1.640, 1.642, 1.652, 1.69, 1.70]); sp = liscio(-.002, .03, su - R.y); punta = R.y - 1.49 + .02 * np.sin(R.x * 160) * np.sin(R.x * 73 + 1); giu = R.palla((0, 1.568, .088), (.055, .078, .046)) + .006 * np.sin(R.x * 210 + 8 * R.y); D = fondi(R.D + .001 - .013 * sp, giu, .03) - ciocche(R, 30, .004) * sp; d = np.minimum(su - R.y, np.minimum((84 - a) * .002, np.minimum(punta, R.y - np.interp(a, [0, 40, 86], [1.40, 1.55, 1.605])))); V, F = R.fai(D, d, .6)
     b = R.filo([(-.043, 1.614, .108), (-.020, 1.629, .131), (0, 1.6325, .1375), (.020, 1.629, .131), (.043, 1.614, .108)], [.003, .0085, .0070, .0085, .003]) - ciocche(R, 46, .0016); v, f = R.fai(b, None, .5, 2); return np.r_[V, v], np.r_[F, f + len(V)]
 def berretto(R):
-    q = 1.80 + .075; k = liscio(1.75, 1.86, R.y); D = fondi(R.D - .013 - .012 * k, R.palla((0, 1.80, -.022), (.092, .083, .108)), .02); risvolto = R.y - (1.700 - .010 * np.cos(R.th)); D = D - .006 * liscio(0, .004, risvolto) * liscio(.052, .046, risvolto); D -= .002 * np.sin(R.th * 40) * liscio(.05, .03, risvolto) * 0; pom = R.palla((0, 1.915, -.026), (.034, .034, .034)) - .003 * np.sin(R.x * 420) * np.sin(R.y * 400) * np.sin(R.z * 440); return R.fai(np.minimum(D, pom), risvolto + .004, .5, 2)
+    q = 1.80 + .075; k = liscio(1.75, 1.86, R.y); D = fondi(R.D - .013 - .012 * k, R.palla((0, 1.80, -.022), (.092, .083, .108)), .02); risvolto = R.y - (1.713 - .004 * np.cos(R.th)); D = D - .006 * liscio(0, .004, risvolto) * liscio(.052, .046, risvolto); D -= .002 * np.sin(R.th * 40) * liscio(.05, .03, risvolto) * 0; pom = R.palla((0, 1.915, -.026), (.034, .034, .034)) - .003 * np.sin(R.x * 420) * np.sin(R.y * 400) * np.sin(R.z * 440); return R.fai(np.minimum(D, pom), risvolto + .004, .5, 2)
 def tirolese(R):
     r = np.hypot(R.x * 1.10, R.z + .012); y0 = 1.752 + .010 * np.cos(R.th * 2) + .008 * np.cos(R.th); cup = np.maximum(r - np.interp(R.y, [1.74, 1.80, 1.86, 1.885], [.119, .110, .092, .072]), R.y - (1.872 + .012 * np.cos(R.th) - .024 * np.exp(-(R.x / .018) ** 2) * (np.abs(R.z + .01) < .08))); D = np.maximum(cup, 1.745 - R.y); tesa = np.maximum(np.abs(R.y - y0 - .25 * np.maximum(r - .12, 0)) - .0042, r - .167); D = fondi(D, tesa, .006); nastro = np.maximum(np.abs(R.y - y0 - .017) - .011, r - .1225); D = np.minimum(D, nastro)
     piuma = R.filo([(.098, 1.775, -.045), (.108, 1.84, -.075), (.106, 1.91, -.12)], [.010, .020, .004]); return R.fai(np.minimum(D, piuma), np.minimum(1., np.maximum(R.y - 1.747, r - .10)), .4, 2)
@@ -44,13 +44,13 @@ def peli(F, n, quanti, forte, ondula=.02):
 def disegna(F):
     for n in ('corti', 'lunghi', 'coda'): peli(F, n, 105, .0006, .012)
     peli(F, 'ricci', 30, .0006, .06); peli(F, 'barbone', 60, .0007); [peli(F, n, 70, .0006, .03) for n in ('colbacco', 'marmotta')]
-    x, y, w, h = [v * F.l for v in RIQ['berretto']]; q = (F.X > x) & (F.X < x + w) & (F.Y > y) & (F.Y < y + h); u, v = (F.X - x) / w, (F.Y - y) / h; F.alt += np.where(q, .0011 * np.abs(np.sin(u * 78 * np.pi)) + np.where(v < .24, 0, .0004 * np.sin(v * 210 + np.sin(u * 156 * np.pi) * 1.5)), 0); F.m[..., 0] = np.where(q, (v < .245) | (v > .80), F.m[..., 0]); F.m[..., 1] = np.where(q, v > .80, F.m[..., 1])
+    x, y, w, h = [v * F.l for v in RIQ['berretto']]; q = (F.X > x) & (F.X < x + w) & (F.Y > y) & (F.Y < y + h); u, v = (F.X - x) / w, (F.Y - y) / h; F.alt += np.where(q, .0011 * np.abs(np.sin(u * 78 * np.pi)) + np.where(v < .24, 0, .0004 * np.sin(v * 210 + np.sin(u * 156 * np.pi) * 1.5)), 0); F.m[..., 0] = np.where(q, (v < .25) | (v > .80), F.m[..., 0]); F.m[..., 1] = np.where(q, v > .80, F.m[..., 1])
     x, y, w, h = [v * F.l for v in RIQ['fascia']]; q = (F.X > x) & (F.X < x + w) & (F.Y > y) & (F.Y < y + h); F.alt += np.where(q, .0009 * np.abs(np.sin((F.X - x) / w * 78 * np.pi)), 0)
 PELOSI = ('corti', 'lunghi', 'coda', 'ricci', 'barbone')
 def zone(n, C):
     """Tinta di ogni faccia: 0 principale, 1 seconda, 2 terza, 3 nero, 4 avorio."""
     x, y, z = np.abs(C[:, 0]), C[:, 1], C[:, 2]; t = np.zeros(len(C), int); th = np.arctan2(C[:, 0], z - .008); r = np.hypot(C[:, 0] * 1.10, z + .012); d = lambda c, q: (((C * [np.sign(c[0]) if c[0] else 1, 1, 1] - np.abs(c) * [1, 1, 1] if False else np.c_[x if c[0] else C[:, 0], y, z] - c) / q) ** 2).sum(1) < 1
-    if n == 'berretto': t[y > 1.880] = 1; t[y < 1.744 - .010 * np.cos(th[:])] = 1
+    if n == 'berretto': t[y > 1.880] = 1; t[y < 1.757 - .004 * np.cos(th[:])] = 1
     if n == 'tirolese': q = np.abs(y - (1.769 + .010 * np.cos(th * 2) + .008 * np.cos(th))) < .0115; t[q & (r > .104) & (r < .1245)] = 1; t[(C[:, 0] > .088) & (y > 1.79) & (r > .108)] = 2
     if n == 'corna': t[(x > .102) & (y > 1.795)] = 4
     if n == 'colbacco': t[y > 1.868] = 1; t[(y < 1.70) & (x < .098)] = 1
@@ -60,7 +60,7 @@ def zone(n, C):
 def tutti(c, quali=None, lato=1024):
     R = S.Riquadro(c); fo = S.Foglio(lato, [], 1.28); disegna(fo); img = np.zeros((lato, lato, 3), np.float32) + [.5, .5, 1]; out = {}; X = np.linalg.norm
     for n in quali or FACCE:
-        V, F = globals()[n](R); L, sc = carta(n, V[:, 1].min(), V[:, 1].max()); liv = [S.riduci(S.spiana(V, F, 2 if k == 0 else 4), F, m) for k, m in enumerate(FACCE[n])]; ao = S.ombra(V, F, [] if n == 'marmotta' else [(c.P, c.I)], .06, 24); i, ok = S.rilievo((V, F), liv[0], L, sc, lato, ao, fo.alt, 1.2 if n in ('berretto', 'barbone', 'fascia', 'corti', 'lunghi') else 0.); x, y, w, h = [int(v * lato) for v in RIQ[n]]; img[y:y + h, x:x + w] = i[y:y + h, x:x + w]; 
+        V, F = globals()[n](R); V = S.orlo_liscio(V, F, 40, .012); L, sc = carta(n, V[:, 1].min(), V[:, 1].max()); liv = [S.riduci(S.spiana(V, F, 2 if k == 0 else 4), F, m) for k, m in enumerate(FACCE[n])]; ao = S.ombra(V, F, [] if n == 'marmotta' else [(c.P, c.I)], .06, 24); i, ok = S.rilievo((V, F), liv[0], L, sc, lato, ao, fo.alt, 1.2 if n in ('berretto', 'barbone', 'fascia', 'corti', 'lunghi') else 0.); x, y, w, h = [int(v * lato) for v in RIQ[n]]; img[y:y + h, x:x + w] = i[y:y + h, x:x + w]; 
         if n in PELOSI:   # quanto manca al bordo: lo shader ci scioglie le ciocche
             from scipy.spatial import cKDTree; B = V[np.unique(S.bordo_di(F))]; b = np.minimum(cKDTree(B).query(V)[0] / .022, 1.) if len(B) else np.ones(len(V)); ii, uu, tt, _ = S.srotola(V, F, S.normali(V, F), L, sc); g, p = S.stendi(uu, tt, b[ii][:, None], lato); g = S.allarga(np.dstack([g, g]), p)[..., :1]; fo.m[y:y + h, x:x + w, 1] = g[y:y + h, x:x + w, 0]
         out[n] = dict(alto=(V, F), livelli=liv, carte=L, scegli=sc); print(n, len(V), [len(f) for _, f in liv], flush=True)

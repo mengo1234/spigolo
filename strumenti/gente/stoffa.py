@@ -183,3 +183,13 @@ class Riquadro:
         return out
     def palla(s, c, r): q = (s.G - np.asarray(c)) / np.asarray(r); k = np.linalg.norm(q, axis=-1); return (k - 1) * np.min(r)
 def fondi(a, b, k): h = np.clip(.5 + .5 * (b - a) / k, 0, 1); return b * (1 - h) + a * h - k * h * (1 - h)
+
+def orlo_liscio(V, F, giri=70, vicino=.022):
+    """Il bordo corre come un taglio di forbici: si liscia lungo se stesso, poi la stoffa attorno si adegua."""
+    b = bordo_di(F)
+    if not len(b): return V
+    V = V.copy(); a, c = np.r_[b[:, 0], b[:, 1]], np.r_[b[:, 1], b[:, 0]]; n = np.bincount(a, minlength=len(V)); q = np.where(n == 2)[0]
+    for k in range(giri * 2): m = np.stack([np.bincount(a, V[c, i], len(V)) for i in range(3)], 1)[q] / 2; V[q] += (m - V[q]) * (.5 if k % 2 == 0 else -.51)
+    d = cKDTree(V[np.unique(b)]).query(V)[0]; w = np.clip(1.4 - d / vicino, 0, 1) * (n == 0); A, B, C = vicini(F, len(V))
+    for _ in range(14): m = np.stack([np.bincount(A, V[B, i], len(V)) / C for i in range(3)], 1); V += (m - V) * (.7 * w)[:, None]
+    return V

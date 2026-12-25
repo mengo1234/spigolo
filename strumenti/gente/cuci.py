@@ -3,18 +3,39 @@ import numpy as np, cv2, json, os, sys, pickle, base, testa, stoffa as S, capi, 
 from PIL import Image
 QUI = capi.QUI; FUORI = os.path.join(base.QUI, '..', '..', 'public', 'gente'); os.makedirs(FUORI, exist_ok=True)
 STRATI = ['giacca', 'piumino', 'maglione', 'calzoni', 'cuoio', 'dirndl', 'corpo', 'accessori', 'testa_tu', 'testa_maestro', 'mani', 'rughe']; CAPI = STRATI[:6]; LIV = 4
-def orlo(V, F, N, W, iu, uv, T, dentro=.010, giu=.030):
+def orlo(V, F, N, W, iu, uv, T, dentro=.009, giu=.018):
     """Lo spessore della stoffa ai bordi: un risvolto che gira all'interno."""
     b = S.bordo_di(F); k = np.unique(b); lato = {}
     for a, c in np.r_[F[:, :2], F[:, 1:], F[:, [2, 0]]]: lato[(a, c)] = 1
     A, B, c = S.vicini(F, len(V)); verso = np.stack([np.bincount(A, V[B, i], len(V)) / c for i in range(3)], 1) - V; verso -= N * (verso * N).sum(1, keepdims=True); verso /= np.maximum(np.linalg.norm(verso, axis=1, keepdims=True), 1e-6)
-    primo = {}; [primo.setdefault(i, j) for j, i in enumerate(iu)]; n = len(iu); P = V[iu]; NN = N[iu]; m1 = {i: n + j for j, i in enumerate(k)}; m2 = {i: n + len(k) + j for j, i in enumerate(k)}
+    aa, cc = np.r_[b[:, 0], b[:, 1]], np.r_[b[:, 1], b[:, 0]]; nb = np.maximum(np.bincount(aa, minlength=len(V)), 1)[:, None]; N = N.copy(); N0 = N.copy()   # il risvolto gira tutto dalla stessa parte: si media lungo l'orlo
+    for _ in range(10):
+        for q in (verso, N0): m = np.stack([np.bincount(aa, q[cc, i], len(V)) for i in range(3)], 1) / nb; q[k] = q[k] * .4 + m[k] * .6
+    verso /= np.maximum(np.linalg.norm(verso, axis=1, keepdims=True), 1e-6); N0 /= np.maximum(np.linalg.norm(N0, axis=1, keepdims=True), 1e-6); Nv, N = N, N0
+    primo = {}; [primo.setdefault(i, j) for j, i in enumerate(iu)]; n = len(iu); P = V[iu]; NN = Nv[iu]; m1 = {i: n + j for j, i in enumerate(k)}; m2 = {i: n + len(k) + j for j, i in enumerate(k)}
     P = np.r_[P, V[k] - N[k] * dentro * .5 - verso[k] * .004, V[k] - N[k] * dentro + verso[k] * giu]; NN = np.r_[NN, -verso[k], -N[k]]; uu = uv[[primo[i] for i in k]]; f = []
     for a, c in b:
         if (a, c) not in lato: a, c = c, a
         for q, r in ((primo, m1), (m1, m2)): f += [(q[c], q[a], r[a]), (q[c], r[a], r[c])]
     return P, NN, np.r_[uv, uu, uu], np.r_[W[iu], W[k], W[k]], np.r_[T, np.array(f)]
+def liscia_bordo(V, F, giri=14):
+    """L'orlo corre liscio: si fa scivolare lungo se stesso, non sfrangiato dalla semplificazione."""
+    b = S.bordo_di(F); a, c = np.r_[b[:, 0], b[:, 1]], np.r_[b[:, 1], b[:, 0]]; n = np.bincount(a, minlength=len(V)); q = n == 2; V = V.copy()
+    for _ in range(giri): m = np.stack([np.bincount(a, V[c, i], len(V)) / np.maximum(n, 1) for i in range(3)], 1); V[q] = V[q] * .5 + m[q] * .5
+    return V
+def senza_punte(V, F, W, giri=4):
+    """Via i triangoli attaccati per un lato solo (le punte della frangia), poi l'orlo si liscia senza accorciarsi."""
+    for _ in range(giri):
+        b = S.bordo_di(F); h = lambda a: a[..., 0].astype(np.int64) * len(V) + a[..., 1]; B = set(h(b).tolist()); e = np.stack([np.isin(h(np.sort(F[:, [i, (i + 1) % 3]], 1)), list(B)) for i in range(3)], 1); via = e.sum(1) >= 2
+        if not via.any(): break
+        F = F[~via]
+    u, inv = np.unique(F, return_inverse=True); V, W, F = V[u].copy(), W[u], inv.reshape(-1, 3); b = S.bordo_di(F)
+    if len(b):
+        a, c = np.r_[b[:, 0], b[:, 1]], np.r_[b[:, 1], b[:, 0]]; n = np.bincount(a, minlength=len(V)); q = np.where(n == 2)[0]
+        for k in range(24): m = np.stack([np.bincount(a, V[c, i], len(V)) for i in range(3)], 1)[q] / 2; V[q] += (m - V[q]) * (.5 if k % 2 == 0 else -.5)
+    return V, F, W
 def monta(V, F, W, carte, scegli, bordo=True):
+    if len(F) > 300: V, F, W = senza_punte(V, F, W)
     N = S.normali(V, F); i, uv, T, _ = S.srotola(V, F, N, carte, scegli); return orlo(V, F, N, W, i, uv, T) if bordo and len(S.bordo_di(F)) else (V[i], N[i], uv, W[i], T)
 def pezzi():
     c = capi.corpo(); nomi = list(c.nomi); out, img, mas = {}, {}, {}

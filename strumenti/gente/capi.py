@@ -45,13 +45,14 @@ def segni_giacca(F):
     for s in (-1, 1): F.zip(0, [(s * .50, y(1.05)), (s * .62, y(.90))], 1.1); F.cucitura(1, [(s * .62, y(1.32)), (s * .52, y(1.08)), (s * .6, y(.84))], 1.2)
     F.zip(0, [(.34, y(1.275)), (.35, y(1.13))], .9)
     for i in (2, 3):
-        F.cucitura(i, [(-.98, .80), (0, .82), (.98, .80)], 1.3); F.cucitura(i, [(-.45, .24), (-.40, .55), (-.34, .97)], 1.1); F.zona(i, [(-.45, .1), (-.40, .55), (-.34, .97), (-.28, 1.1), (.28, 1.1), (.34, .97), (.40, .55), (.45, .1)]); F.cucitura(i, [(.45, .24), (.40, .55), (.34, .97)], 1.1)
+        F.zona(i, [(-1.1, -.1), (1.1, -.1), (1.1, .27), (-1.1, .27)]); F.cucitura(i, [(-1, .27), (1, .27)], 1.2); F.cucitura(i, [(-.98, .80), (0, .82), (.98, .80)], 1.3); F.cucitura(i, [(-.45, .24), (-.40, .55), (-.34, .97)], 1.1); F.zona(i, [(-.45, .1), (-.40, .55), (-.34, .97), (-.28, 1.1), (.28, 1.1), (.34, .97), (.40, .55), (.45, .1)]); F.cucitura(i, [(.45, .24), (.40, .55), (.34, .97)], 1.1)
         F.pezza(i, [(-.1, .915), (.62, .915), (.62, .955), (-.1, .955)], 2, 1)
 def cuoci(nome, c, V, F, fermo, abb, carte, scegli, disegno=None, facce=(5200, 1500, 420), lato=1024, sim={}, liscia=2, esagera=1.7, forza=1.25):
     t = time.time(); ost = c.liscio; Q = S.simula(V, F, ost, fermo, abb, **sim); print(nome, len(V), 'vertici, simulata', round(time.time() - t, 1), flush=True); base_ = S.spiana(Q, F, 45); Q = S.scosta(S.spiana(base_ + (Q - base_) * esagera, F, liscia), c); pickle.dump((Q, F), open(f'{QUI}/alto_{nome}.pkl', 'wb')); return finisci(nome, c, Q, F, carte, scegli, disegno, facce, lato, forza)
 def finisci(nome, c, Q, F, carte, scegli, disegno=None, facce=(5200, 1500, 420), lato=1024, forza=1.5):
     t = time.time(); ost = (c.P, c.I)
-    liv = [S.riduci(S.spiana(Q, F, 9), F, n) for n in facce]; ao = S.ombra(Q, F, [ost]); fo = S.Foglio(lato, carte, 1.28); disegno and disegno(fo); img, ok = S.rilievo((Q, F), liv[0], carte, scegli, lato, ao, fo.alt, forza); print(nome, [len(f) for _, f in liv], 'cotta', round(time.time() - t, 1), flush=True)
+    if nome in ('giacca', 'piumino', 'maglione'): k = (S.liscio(1.30, 1.41, Q[:, 1]) * (np.abs(Q[:, 0]) < .26) * .85)[:, None]; Q = S.scosta(Q * (1 - k) + S.spiana(Q, F, 60) * k, c, .010)   # sulle spalle la stoffa è tesa
+    Q = S.orlo_liscio(Q, F); liv = [S.riduci(S.spiana(Q, F, 9), F, n) for n in facce]; ao = S.ombra(Q, F, [ost]); fo = S.Foglio(lato, carte, 1.28); disegno and disegno(fo); img, ok = S.rilievo((Q, F), liv[0], carte, scegli, lato, ao, fo.alt, forza); print(nome, [len(f) for _, f in liv], 'cotta', round(time.time() - t, 1), flush=True)
     r = dict(nome=nome, alto=(Q, F), livelli=liv, carte=carte, scegli=scegli, masch=fo.m, img=img, ok=ok, W=[S.pesi(v, c, F=f, giri=4) for v, f in liv]); return r
 def guarda(r, file, col=(.75, .12, .08), extra=(), viste=None):
     import vista; from PIL import Image
@@ -79,6 +80,7 @@ def segni_piumino(F):
         for i in (0, 1): F.cucitura(i, [(-1, y(q)), (1, y(q))], 1.8, False, 1.6)
         q += .078
     for i in (2, 3):
+        F.zona(i, [(-1.1, -.1), (1.1, -.1), (1.1, .27), (-1.1, .27)])
         for k in range(1, 9): t = (k / 8.5 + .22 / 1.22 * 0) ; F.cucitura(i, [(-1, (t + .22) / 1.22 / 1.02), (1, (t + .22) / 1.22 / 1.02)], 1.8, False, 1.6)
         F.zona(i, [(-1.1, .86), (1.1, .86), (1.1, 1.1), (-1.1, 1.1)], 2)
     F.zip(0, [(0, y(1.555)), (0, y(.80))], 1.2); [F.zip(0, [(s * .52, y(1.02)), (s * .60, y(.90))], .8) for s in (-1, 1)]; [F.zona(i, [(-1.2, y(1.27)), (1.2, y(1.27)), (1.2, 1.1), (-1.2, 1.1)]) for i in (0, 1)]
@@ -104,7 +106,7 @@ def calzoni(c, fondo=.115, su=1.045, spessa=.014, sci=True):
     G = c.G; D = c.D - spessa - .012 * np.exp(-((G[..., 1] - .60) / .16) ** 2)
     if sci:
         for v in (1, -1):
-            p, g, f = gamba(c, v); f = f + [0, 0, .012]; t, r, _, l = segmento(G, p, f + (f - p) * .12); y = G[..., 1]; R = np.interp(y, [.0, .12, .35, .52, .70, .86], [.114, .107, .091, .085, .086, .090]); D = np.minimum(D, np.maximum(r - R, np.maximum(y - .84, .04 - y)))
+            p, g, f = gamba(c, v); f = f + [0, 0, .012]; t, r, _, l = segmento(G, p, f + (f - p) * .12); y = G[..., 1]; R = np.interp(y, [.0, .12, .35, .52, .70, .86], [.103, .098, .086, .083, .085, .090]); D = np.minimum(D, np.maximum(r - R, np.maximum(y - .84, .04 - y)))
     from scipy.ndimage import gaussian_filter; D = gaussian_filter(D, 1.1); u, _ = braccio(c, G); dentro = np.minimum(np.minimum(G[..., 1] - fondo, su - G[..., 1]), np.where((np.abs(G[..., 0]) > .235) & (G[..., 1] > .75), -.05, .2))
     V, F = S.guscio(D, dentro, c.da); V, F = S.regola(S.spiana(V, F, 4), F); y = V[:, 1]; return V, F, np.maximum(liscio(su - .06, su - .02, y), 1 - liscio(fondo + .004, fondo + .03, y)), np.where(y > .85, .05, .10) * liscio(su, su - .1, y) if False else np.where(y > .85, .05, .10)
 def segni_calzoni(F):
@@ -115,7 +117,7 @@ def fai_calzoni(c, r=True): return corri('calzoni', c, lambda: calzoni(c), carte
 def segni_cuoio(F):
     for i in (2, 3): F.cucitura(i, [(0, 0), (0, 1)], 2); F.pezza(i, [(-1.1, .0), (1.1, .0), (1.1, .07), (-1.1, .07)], 1.5, 0); [F.cucitura(i, [(a, .07), (a * 1.1, .30), (a * .7, .42)], 1.2) for a in (-.14, .14)]
     for i in (0, 1): F.pezza(i, [(-1.1, .72), (1.1, .72), (1.1, .97), (-1.1, .97)], 2.2, 0)
-    F.pezza(0, [(-.55, .0), (.55, .0), (.62, .74), (-.62, .74)], 2.4, 0); [F.pezza_px(F.p(0, [(s * .5, .60)])[0], 7, 7, 2) for s in (-1, 1)]
+    F.pezza(0, [(-.55, .26), (.55, .26), (.62, .74), (-.62, .74)], 2.4, 0); [F.pezza_px(F.p(0, [(s * .5, .60)])[0], 7, 7, 2) for s in (-1, 1)]
 def fai_cuoio(c, r=True): return corri('cuoio', c, lambda: calzoni(c, .535, 1.05, .013, False), carte_gambe(c, .50), segni_cuoio, r, largo=.8, facce=(2600, 800, 220), sim=dict(piega=8, passi=16))
 # --- dirndl: corpetto, camicetta a palloncino, gonna a pieghe con grembiule
 def dirndl(c):
