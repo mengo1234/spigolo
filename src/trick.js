@@ -17,7 +17,7 @@ export const TRICK = [
   { id: 'grab', nome: 'GRAB', come: 'Tocca le ginocchia',
     ok: (m) => Math.max(m.manoS.basso, m.manoD.basso) < 0.45 && (m.piegaS + m.piegaD) / 2 > 25,
     figura: { bs: 'M60 56 L46 76 L48 96', bd: 'M60 56 L74 76 L72 96', gs: 'M60 82 L40 92 L48 116', gd: 'M60 82 L80 92 L72 116' },
-    posa: { piega: 92, bustoAvanti: 46, braccia: { sopraS: [-0.2, -0.75, 0.62], sottoS: [0, -0.95, 0.3], sopraD: [0.2, -0.75, 0.62], sottoD: [0, -0.95, 0.3] } },
+    posa: { piega: 92, bustoAvanti: 54, braccia: { sopraS: [-0.12, -0.95, 0.15], sottoS: [0.3, -0.95, 0.12], sopraD: [0.12, -0.95, 0.15], sottoD: [-0.3, -0.95, 0.12] } },
     volo: { piega: 100, raccolta: 1, bustoAvanti: 58, presa: 1, rollio: 9, giroSpalle: -16, testaS: 10, alta: [-0.8, 0.45, -0.25] } },
   { id: 'aereo', nome: 'AEREO', come: 'Un braccio su, uno giù',
     ok: (m) => Math.abs(m.manoS.alta - m.manoD.alta) > 0.9 && Math.max(m.manoS.alta, m.manoD.alta) > 1.05,

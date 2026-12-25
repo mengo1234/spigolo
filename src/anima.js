@@ -18,7 +18,7 @@ const vicino = (B, l) => sfuma(0.1, 0.45, -B['sopra' + l][1]) * (1 - sfuma(0.6, 
 const finte = (B) => Object.keys(BRACCIA).every((k) => BRACCIA[k].every((q, i) => Math.abs(q - B[k][i]) < 1e-3)) // dimostrazione e maestro: nessuno le muove
 
 export class Anima {
-  constructor() { this.molla = 0; this.vm = 0; this.vy = 0; this.lato = 0; this.punta = [0, 0]; this.t = 0; this.slancio = 0; this.spinta = 0; this.volo = 0; this.posato = 9; this.dondolo = [{ x: 0, z: 0, vx: 0, vz: 0 }, { x: 0, z: 0, vx: 0, vz: 0 }] }
+  constructor() { this.molla = 0; this.vm = 0; this.vy = 0; this.lato = 0; this.punta = [0, 0]; this.t = 0; this.slancio = 0; this.spinta = 0; this.lungo = 0; this.dondolo = [{ x: 0, z: 0, vx: 0, vz: 0 }, { x: 0, z: 0, vx: 0, vz: 0 }] }
 
   /** posa: quella misurata; d: la discesa. Restituisce la posa da disegnare. */
   passo(posa, d, dt) {
@@ -37,10 +37,10 @@ export class Anima {
     // I bastoni hanno il loro peso: dondolano quando cambi curva o atterri.
     for (const q of this.dondolo) { q.vx += (-this.slancio * 0.012 - q.x * 70 - q.vx * 7) * h; q.vz += (this.vm * 0.02 + acc * 0.05 - q.z * 60 - q.vz * 6) * h; q.x = limita(q.x + q.vx * h, -0.22, 0.22); q.z = limita(q.z + q.vz * h, -0.25, 0.25) }
     // In volo: allo stacco ti distendi, poi raccogli le gambe, e quando la neve torna vicina le allunghi a cercarla.
-    const libero = 1 - sfuma(0.02, 0.12, Math.abs(d.trick?.fase === 'aria' && d.trick.fatto ? 1 : 0)), suolo = d.aria && d.terreno ? d.y - d.terreno(d.x, d.s) : 0
+    const suolo = d.aria && d.terreno ? d.y - d.terreno(d.x, d.s) : 0
     const tocca = d.aria ? (d.vy + Math.sqrt(Math.max(0, d.vy * d.vy + 19.6 * Math.max(0, suolo)))) / 9.8 : 0 // secondi che mancano alla neve
-    if (d.aria) { this.volo = d.aria; this.posato = 0; if (d.aria > 0.05) this.lungo = Math.max(this.lungo ?? 0, d.aria + tocca) } else { this.posato += dt; this.lungo = 0 }
-    const grande = sfuma(0.35, 0.75, this.lungo ?? 0), aria = d.aria ? grande : 0 // i saltelli sulle gobbe non contano
+    this.lungo = !d.aria ? 0 : d.aria > 0.05 ? Math.max(this.lungo, d.aria + tocca) : this.lungo // quanto durerà il volo intero
+    const grande = sfuma(0.35, 0.75, this.lungo), aria = d.aria ? grande : 0 // i saltelli sulle gobbe non contano
     const pop = aria * (1 - sfuma(0.06, 0.26, d.aria || 0)), raccolta = aria * sfuma(0.12, 0.38, d.aria || 0) * sfuma(0.1, 0.42, tocca), cerca = aria * sfuma(0.2, 0.4, d.aria || 0) * (1 - sfuma(0.12, 0.45, tocca))
     // Il bastone si punta quando cambi spigolo.
     const lato = Math.abs(d.spigolo) > 9 ? Math.sign(d.spigolo) : this.lato

@@ -101,6 +101,28 @@ export function posaIdeale(spigolo, fase = 0) {
   return { piega: 50 + 10 * Math.min(1, e / 45) + fase, spigolo, angolazione: s * Math.min(26, e * 0.52), bustoAvanti: 28, giroSpalle: 0, avanti: 0, base: 1, braccia: BRACCIA }
 }
 
+const SNELLE = new WeakMap()
+/** La stessa forma con meno triangoli: i vertici che cadono nella stessa celletta (con la normale simile) diventano uno.
+ *  I dati dei vertici restano in comune con l'originale: cambia solo l'elenco dei triangoli. */
+function snella(geo, passo) {
+  let C = SNELLE.get(geo); if (!C) SNELLE.set(geo, C = {}); if (C[passo]) return C[passo]
+  const A = geo.attributes, P = A.position, N = A.normal, n = P.count, capo = new Uint32Array(n), celle = new Map()
+  for (let i = 0; i < n; i++) {
+    const q = (v, k) => Math.round(v * k), c = 1 / passo
+    const chiave = `${q(P.getX(i), c)},${q(P.getY(i), c)},${q(P.getZ(i), c)},${q(N.getX(i), 0.9)},${q(N.getY(i), 0.9)},${q(N.getZ(i), 0.9)}`
+    if (!celle.has(chiave)) celle.set(chiave, i); capo[i] = celle.get(chiave)
+  }
+  const I = geo.index, tot = I ? I.count : n, gruppi = geo.groups.length ? geo.groups : [{ start: 0, count: tot, materialIndex: 0 }], out = [], g = new THREE.BufferGeometry()
+  for (const G of gruppi) {
+    const da = out.length
+    for (let k = G.start; k + 2 < Math.min(tot, G.start + G.count); k += 3) { const [a, b, c] = [0, 1, 2].map((j) => capo[I ? I.getX(k + j) : k + j]); if (a !== b && b !== c && a !== c) out.push(a, b, c) }
+    if (geo.groups.length) g.addGroup(da, out.length - da, G.materialIndex)
+  }
+  for (const k in A) g.setAttribute(k, A[k]); g.morphAttributes = geo.morphAttributes; g.morphTargetsRelative = geo.morphTargetsRelative
+  g.setIndex(n > 65535 ? new THREE.BufferAttribute(new Uint32Array(out), 1) : new THREE.BufferAttribute(new Uint16Array(out), 1)); g.boundingSphere = geo.boundingSphere; g.boundingBox = geo.boundingBox
+  return (C[passo] = g)
+}
+
 export class Sciatore {
   constructor(tipo = 'tu') {
     const C = COLORI[tipo], g = this.gruppo = new THREE.Group()
@@ -152,7 +174,24 @@ export class Sciatore {
     for (const q of [this.torso, this.carre, this.collo, this.bacino, ...this.gambe, ...this.maniche, ...this.polsini]) q.m.visible = false // c'è la tuta modellata
     this.zaino.visible = false
     this.testa.children[0].visible = false; this.testa.scale.setScalar(1.02) // il viso è quello del modello
-    this.applica(this.posa)
+    this.applica(this.posa); if (this.fine) this.dettaglio(this.fine)
+  }
+
+  /** Quanto è fine lo sciatore: 0 tutto, 1 telefoni medi, 2 telefoni deboli (meno triangoli, vernici semplici, niente grana e neve sulla tuta).
+   *  Si può chiamare quando si vuole, anche prima che il modello sia arrivato. */
+  dettaglio(livello = 0) {
+    this.fine = livello; const vernici = new Set()
+    this.gruppo.traverse((o) => {
+      if (!o.isMesh || !o.geometry.attributes.normal) return
+      const intera = o.userData.intera ??= o.geometry, passo = o.isSkinnedMesh ? 0 : [0, 0.005, 0.009][livello] // la tuta resta intera: diradata si aprirebbe nelle cuciture
+      o.geometry = passo ? snella(intera, passo) : intera
+      for (const m of [o.material].flat()) vernici.add(m)
+    })
+    for (const m of vernici) {
+      if (m.isMeshPhysicalMaterial) { m.userData.vernice ??= m.clearcoat; const c = livello > 1 ? 0 : m.userData.vernice; if (!c !== !m.clearcoat) m.needsUpdate = true; m.clearcoat = c }
+      if (m.userData.tuta && !!m.defines.LEGGERA !== livello > 1) { if (livello > 1) m.defines.LEGGERA = ''; else delete m.defines.LEGGERA; m.needsUpdate = true }
+    }
+    return this
   }
 
   graficaSci([a, b, c]) { // la punta è in alto (v = 1), la coda in basso

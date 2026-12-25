@@ -89,7 +89,7 @@ export class Atleta {
   }
 
   completo(m, T, C) {
-    const mat = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0, side: THREE.DoubleSide, normalMap: T.rilievo, normalScale: new THREE.Vector2(0.9, 0.9) }), col = (c) => ({ value: new THREE.Color(c) }), Mi = T.misure, fondo = new THREE.Vector2(this.B.L_Calf.getWorldPosition(V()).z, this.B.L_Forearm.getWorldPosition(V()).z)
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0, side: THREE.DoubleSide, normalMap: T.rilievo, normalScale: new THREE.Vector2(0.9, 0.9) }); mat.userData.tuta = true; const col = (c) => ({ value: new THREE.Color(c) }), Mi = T.misure, fondo = new THREE.Vector2(this.B.L_Calf.getWorldPosition(V()).z, this.B.L_Forearm.getWorldPosition(V()).z)
     mat.onBeforeCompile = (q) => {
       Object.assign(q.uniforms, { uFletti: this.fletti, uVento: this.vento, uGom: this.gom, uGin: this.gin, uBusto: this.busto, uNeve: this.neve, uFondo: { value: fondo }, cG: col(C.giacca), cS: col(C.spalle), cP: col(C.pantaloni), cL: col(C.filo), tinta: this.tinta, scelta: this.scelta, scritta: { value: scritta(C) },
         mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) }, mis2: { value: new THREE.Vector2(Mi.ginocchio, Mi.caviglia) } })
@@ -118,7 +118,13 @@ float riga(float d, float w){ float f=fwidth(d)+1e-6; return 1.-smoothstep(w-f, 
 float sopra(float a, float b){ float f=fwidth(b)+1e-6; return smoothstep(a-f, a+f, b); }`)
         .replace('#include <map_fragment>', `
           float x=vD.x, z=vD.y, f=vD.z, ax=abs(x), tipo=vD.w;
-          vec4 nMappa=texture2D(normalMap,vNormalMapUv); float alta=piega(vD.xyz,tipo), incavo=smoothstep(.45,1.,nMappa.b), neve=0.;
+          vec4 nMappa=texture2D(normalMap,vNormalMapUv); 
+          #ifdef LEGGERA
+          float alta=0.;
+          #else
+          float alta=piega(vD.xyz,tipo);
+          #endif
+          float incavo=smoothstep(.45,1.,nMappa.b), neve=0.;
           float pant=step(tipo,.5), giac=step(.5,tipo)*step(tipo,1.5), collo=step(1.5,tipo)*step(tipo,2.5);
           float fodera=collo*smoothstep(2.12,2.3,tipo), liscio=0.;
           // lungo il braccio: 0 alla spalla, .285 al gomito, .537 al polso
@@ -163,6 +169,7 @@ float sopra(float a, float b){ float f=fwidth(b)+1e-6; return smoothstep(a-f, a+
           // ── colletto
           vec3 orlo=mix(cP*.5,vec3(.02),riga(x,.0045)*step(0.,f)); orlo*=1.-.4*riga(z-mis.y-.125,.0016);
           vec3 cc=pant*p+giac*g+collo*mix(orlo,cP*.36,fodera);
+          #ifndef LEGGERA
           vec2 tela=vec2(x+f,z)*190.; float fuoco=1.-smoothstep(.12,.5,fwidth(tela.x)+fwidth(tela.y)); vec2 filo2=smoothstep(.86,.97,abs(fract(tela)*2.-1.));
           cc*=1.-.1*fuoco*max(filo2.x,filo2.y)*(1.-fodera);                                         // la quadrettatura del tessuto antistrappo
           cc*=mix(1.,.9,pant*riga(z-mis2.x,.06)*sopra(.02,f)*nuvola(vD.xyz*60.));                  // ginocchia appena consumate
@@ -172,14 +179,20 @@ float sopra(float a, float b){ float f=fwidth(b)+1e-6; return smoothstep(a-f, a+
             float q=.36*nuvola(vD.xyz*19.)+.3*nuvola(vD.xyz*58.)+.22*nuvola(vD.xyz*160.)+.12*nuvola(vD.xyz*380.)-.12*incavo+.12-9.*min(alta,0.); // si ferma dentro le pieghe
             neve=smoothstep(-.03,.11,q-(.86-.46*quanta))*smoothstep(0.,.08,quanta); cc=mix(cc,vec3(.86,.9,.96)*(.9+.1*nuvola(vD.xyz*420.)),neve*.9); alta+=neve*.0025;
           }
+          #else
+          cc*=mix(.5,1.,incavo); neve=smoothstep(.35,.75,uNeve.x*(1.-fodera))*.5; cc=mix(cc,vec3(.86,.9,.96),neve);
+          #endif
           vec2 tr=floor(vec2(x+f,z)*520.); float grana=fract(sin(dot(tr,vec2(12.9,78.2)))*437.5);
           cc*=.955+.09*grana*(1.-clamp(fwidth(x+f+z)*400.,0.,1.))+.045*clamp(fwidth(x+f+z)*400.,0.,1.);
           diffuseColor.rgb=gl_FrontFacing||collo>.5?cc:cP*.35; // il rovescio e' la fodera scura`)
         .replace('#include <normal_fragment_maps>', `
           { float tesa=1.-.55*clamp(uBusto.x,0.,1.)*giac*(1.-davanti)*busto; vec2 nxy=(nMappa.xy*2.-1.)*normalScale*tesa*(1.-.6*neve); // la schiena piegata tende la stoffa
             normal=normalize(tbn*vec3(nxy,sqrt(max(.05,1.-dot(nxy,nxy)))));
+            #ifndef LEGGERA
             vec3 pX=dFdx(-vViewPosition),pY=dFdy(-vViewPosition),r1=cross(pY,normal),r2=cross(normal,pX); float D=dot(pX,r1)*faceDirection;
-            normal=normalize(abs(D)*normal-sign(D)*(dFdx(alta)*r1+dFdy(alta)*r2)); }`)
+            normal=normalize(abs(D)*normal-sign(D)*(dFdx(alta)*r1+dFdy(alta)*r2));
+            #endif
+          }`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(.86,.66,giac),.82,clamp(carre*giac+para*pant+collo,0.,1.)),.95,fodera); roughnessFactor=mix(roughnessFactor,.45,clamp(liscio*giac+filetto*giac,0.,1.)); roughnessFactor=mix(roughnessFactor,.95,neve);')
         .replace('#include <opaque_fragment>', `{ float acc = scelta<.5?0.: scelta<1.5?pant: scelta<2.5?giac+collo: scelta<3.5?0.: scelta<5.5?1.: scelta<6.5?pant*step(0.,x):pant*step(x,0.);
           float w=acc*tinta.a, b=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.); outgoingLight=mix(outgoingLight,tinta.rgb*(.35+dot(outgoingLight,vec3(.6))),w*.62)+tinta.rgb*b*w*1.3; }
