@@ -112,7 +112,8 @@ Tavola, neve e levette: `node prove/tavola.mjs`, `prove/neve.mjs`, `prove/tavola
 
 Edifici: `node prove/rifugi.mjs cartella [nomi] [viste]` fotografa ogni rifugio da 2, 5, 12 e 40 m con triangoli e chiamate (`LIVELLO=`, `LATO=2560x1440`, `PARTI=1`, `LIBERE=`), `node prove/passi.mjs [nomi]` misura quanto dura ogni passo mentre nascono.
 
-`node prove/misure.mjs` (misure, maestro, fisica), `node prove/replica.mjs` (lettura del corpo registrata). Mondo aperto, con il server acceso: `node prove/aperto.mjs`, `prove/giro.mjs o:Saxner r:Kalcheralm`, `prove/fluido.mjs`, `prove/costi.mjs`, `prove/arredo.mjs` (cose di pista al loro posto, urti e peso). Con il server acceso: `node prove/tara.mjs`, `node prove/interprete.mjs errori|profilo|misura|demo`.
+`node prove/misure.mjs` (misure, maestro, fisica), `node prove/replica.mjs` (lettura del corpo registrata). Mondo aperto, con il server acceso: `node prove/aperto.mjs`, `prove/giro.mjs o:Saxner r:Kalcheralm`, `prove/fluido.mjs`, `prove/costi.mjs`, `prove/arredo.mjs` (cose di pista al loro posto, urti e peso), `prove/caschi.mjs` (incastri e proporzioni di caschi e occhiali; `ritratti` rifà le miniature dell'armadio). Con il server acceso: `node prove/tara.mjs`, `node prove/interprete.mjs errori|profilo|misura|demo`.
+- `node prove/zaini.mjs`: gli zaini in tutte le pose (niente cinghie dentro la giacca o per aria, niente braccia nel sacco)
 
 ## Licenze di terzi
 
