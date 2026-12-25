@@ -12,7 +12,7 @@ import { Sciatore, posaIdeale } from './sciatore.js'
 import { limita } from './corpo.js'
 import { guarda, lascia } from './salita.js'
 import { Anima } from './anima.js'
-import { qualita, metti, macchina, indovina, taccaDi, TACCHE, LIVELLI, Regolatore, Cronometro, calma } from './qualita.js'
+import { qualita, metti, macchina, indovina, taccaDi, TACCHE, LIVELLI, Regolatore, Cronometro, calma, turno } from './qualita.js'
 import { Pellicola } from './pellicola.js'
 import { ritaglia } from './sole.js'
 import { grana } from './grana.js'
@@ -99,7 +99,7 @@ export class Scena {
     r.state.unbindTexture()
   }
   /** Prepara i programmi della scheda grafica tutti insieme, senza fermare la pagina: prima si aspettavano uno a uno al primo disegno. */
-  async compila(radici, scena, { nascosti = true, pausa = 0 } = {}) {
+  async compila(radici, scena, { nascosti = true, pausa = 0, cede = false } = {}) {
     const visti = new Set(), lista = [], prendi = (o) => {
       if (!o.material || !(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return
       const a = o.geometry?.attributes ?? {}
@@ -107,13 +107,13 @@ export class Scena {
     }
     for (const q of radici) if (nascosti) q.traverse(prendi); else q.traverseVisible(prendi)
     const attese = [], cam = this.c
-    for (let i = 0; i < lista.length; i += 5) { const pezzo = lista.slice(i, i + 5); attese.push(this.r.compileAsync({ traverse: (f) => pezzo.forEach(f), traverseVisible() {} }, cam, scena)); await respiro(pausa) }
+    for (let i = 0; i < lista.length; i += 5) { if (cede) await turno(); const pezzo = lista.slice(i, i + 5); attese.push(this.r.compileAsync({ traverse: (f) => pezzo.forEach(f), traverseVisible() {} }, cam, scena)); await respiro(pausa) }
     await Promise.all(attese)
-    for (const q of [...this.r.info.programs]) if (!q.usato) { q.usato = true; for (let k = 0; k < 400 && !q.isReady(); k++) await respiro(20); q.getUniforms(); q.getAttributes(); await respiro(pausa) } // anche la prima chiacchierata con la scheda si fa adesso
+    for (const q of [...this.r.info.programs]) if (!q.usato) { if (cede) await turno(); q.usato = true; for (let k = 0; k < 400 && !q.isReady(); k++) await respiro(20); q.getUniforms(); q.getAttributes(); await respiro(pausa) } // anche la prima chiacchierata con la scheda si fa adesso
     return lista
   }
   /** Mentre la montagna cresce la scheda grafica prepara già i programmi dei pezzi arrivati: due lavori insieme invece che in fila. */
-  anticipa(mondo) { this.fila_ = (this.fila_ ?? Promise.resolve()).then(() => this.compila([mondo.scena], mondo.scena)).catch((e) => console.warn('[programmi]', e)) }
+  anticipa(mondo) { this.fila_ = (this.fila_ ?? Promise.resolve()).then(() => this.compila([mondo.scena], mondo.scena, { cede: true })).catch((e) => console.warn('[programmi]', e)) }
   /** Le immagini salgono sulla scheda grafica una per volta. */
   async carica(lista) {
     const viste = new Set()
@@ -123,7 +123,7 @@ export class Scena {
   async copertina() {
     await this.mondo.pronto; await Promise.race([this.tu.pronto, respiro(6000)])
     await this.carica(await this.compila([this.s], this.s, { nascosti: false }))
-    this.maestro.pronto?.then(() => respiro(1500)).then(() => this.compila([this.s], this.s, { pausa: 60 })).catch((e) => console.warn('[programmi]', e))
+    this.maestro.pronto?.then(() => respiro(1500)).then(() => this.compila([this.s], this.s, { pausa: 60, cede: true })).catch((e) => console.warn('[programmi]', e))
   }
 
   /** La montagna aperta: i suoi effetti, il cielo, e tutti i programmi pronti prima di entrarci. */
