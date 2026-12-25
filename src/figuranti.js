@@ -34,6 +34,14 @@ const BUIO = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking,
 let GENTE = null; const FERRI = new Map()
 const conChi = (g, x, z, n) => { const q = g.attributes.position.count, a = new Float32Array(q * 3); for (let i = 0; i < q; i++) { a[i * 3] = x; a[i * 3 + 1] = z; a[i * 3 + 2] = n } g.setAttribute('chi', new THREE.BufferAttribute(a, 3)); return g }
 
+const SPOGLI = new Map(), SCI = 10 // la zona «sci» in PARTE di folla.js
+/** La stessa persona a mani libere: gli stessi vertici, con un indice che salta gli sci (si riconoscono dalla zona del colore). */
+function senzaSci(g) {
+  if (SPOGLI.has(g)) return SPOGLI.get(g); const zone = g.userData.zone, n = g.index ? g.index.count : g.attributes.position.count, idx = []; if (!zone) return g
+  for (let i = 0; i < n; i += 3) { const v = [0, 1, 2].map((k) => (g.index ? g.index.getX(i + k) : i + k)); if (zone[v[0]] >> 6 !== SCI) idx.push(...v) }
+  const s = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) s.setAttribute(k, a); s.morphAttributes = g.morphAttributes; s.morphTargetsRelative = g.morphTargetsRelative; s.setIndex(idx); s.boundingSphere = g.boundingSphere; s.boundingBox = g.boundingBox; SPOGLI.set(g, s); return s
+}
+
 export class Figuranti {
   constructor(imp, gruppo, F, ferro) {
     this.imp = imp; this.cabine = imp.tipo === 'cabinovia'; this.gruppo = new THREE.Group(); gruppo.add(this.gruppo); this.n = 0
@@ -49,7 +57,7 @@ export class Figuranti {
     } else this.gente = []
     this.piedi = [] // chi cammina davvero: maglie coi fotogrammi del passo
     const cammina = (v) => { const o = new THREE.Mesh(F.camminatore(v, 1), materialeGente); o.visible = false; o.castShadow = o.receiveShadow = true; o.updateMorphTargets(); this.gruppo.add(o); return o }
-    if (this.cabine) this.piedi = Array.from({ length: 8 }, (_, i) => cammina([0, 2, 1, 0][i % 4] % CAMMINATORI.length))
+    if (this.cabine) this.piedi = Array.from({ length: 8 }, (_, i) => { const o = cammina([0, 2, 1, 0][i % 4] % CAMMINATORI.length); o.userData = { con: o.geometry, senza: senzaSci(o.geometry) }; return o })
     const chi = imp.nome.length % 2 ? 1 : 3; this.addetto = cammina(chi); this.vesti = [this.addetto.geometry, null]; setTimeout(() => { this.vesti[1] = F.camminatore(chi, 0) }, 3000 + imp.nome.length * 90) // a due passi da te è fatto più fine
   }
 
@@ -148,10 +156,11 @@ export class Figuranti {
         if (valle) {
           const tau = ((tq - q) % K.T + K.T) % K.T; if (tau > K.ogni * 2) continue
           const entra = 1 - smooth(0, 1.5, tau), r = Math.max(0, tau / K.ogni - 0.3), fila = r * 3.6, z = -s0 + 1.35 * (1 - entra) + Math.min(fila, 3.6 * 1.7), x = lato * (2.5 + 0.55 + 1.35 * (1 - entra) + 0.25 * (j % 2) * (1 - entra)), va = tau < 1.5 || r > 0
+          const o = this.piedi[n]; o.geometry = tau < 1.25 ? o.userData.senza : o.userData.con // sulla porta gli sci sono già nel portasci
           this.passo(this.piedi[n++], W(x, z, su), Math.PI - lato * 1.1 * entra * (1 - entra) * 4 * -1, fila + entra * 1.6, va ? 0 : 1)
         } else {
           const tau = q - tq; if (tau < 0 || tau > 11) continue
-          const esce = smooth(0, 1.6, tau), d = Math.max(0, tau - 1.1) * 1.15
+          const esce = smooth(0, 1.6, tau), d = Math.max(0, tau - 1.1) * 1.15, o = this.piedi[n]; o.geometry = tau < 1.1 ? o.userData.senza : o.userData.con // appena fuori li sfila e se li mette in spalla
           this.passo(this.piedi[n++], W(lato * (3.05 + 1.5 * esce + 0.05 * d), 1.6 - j * 0.8 + 0.8 * esce + d, su), lato * 1.4 * (1 - smooth(1, 2.2, tau)), esce * 1.5 + d, 0)
         }
       }
