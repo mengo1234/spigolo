@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { limita } from './corpo.js'
 import { Atleta, atletiPronti } from './atleta.js'
 import { casco, occhiali } from './caschi.js'
+import { Zaino, ZAINI_DI } from './zaini.js'
 import { materiali, piede, bastone, guanto, attrezziPronti, SNODO } from './attrezzi.js'
 const R = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const COSCIA = 0.44, TIBIA = 0.43, SUOLA = 0.13, TALLONE = 0.055 // la caviglia sta nel terzo posteriore dello scarpone
@@ -149,7 +150,7 @@ export class Sciatore {
     agg(new THREE.SphereGeometry(0.102, 24, 18), new THREE.MeshStandardMaterial({ color: 0xd9a583, roughness: 0.7 }), testa).scale.set(0.86, 1.1, 0.95)
     const nero = new THREE.MeshStandardMaterial({ color: 0x14171b, roughness: 0.55 }), M = materiali(tipo)
     this.acconcia(TESTE[tipo])
-    // Zaino
+    // Zaino: una sagoma finché non c'è il modello, poi quello vero (src/zaini.js), cucito sulla giacca
     const z = this.zaino = new THREE.Group(); g.add(z)
     const zm = mat(C.zaino, { roughness: 0.7 })
     agg(new RoundedBoxGeometry(0.25, 0.36, 0.11, 5, 0.045), zm, z); const tasca = agg(new RoundedBoxGeometry(0.19, 0.17, 0.05, 4, 0.02), zm, z); tasca.position.set(0, -0.06, 0.065)
@@ -178,10 +179,13 @@ export class Sciatore {
   vesti(tipo, C) {
     this.atleta = new Atleta(tipo, C); this.gruppo.add(this.atleta.gruppo)
     for (const q of [this.torso, this.carre, this.collo, this.bacino, ...this.gambe, ...this.maniche, ...this.polsini]) q.m.visible = false // c'è la tuta modellata
-    this.zaino.visible = false
+    this.gruppo.remove(this.zaino); this.metti(...ZAINI_DI[tipo])
     this.testa.children[0].visible = false; this.testa.scale.setScalar(1.02) // il viso è quello del modello
     this.applica(this.posa); if (this.fine) this.dettaglio(this.fine)
   }
+
+  /** Che zaino ha addosso: metti('vetta', { base: '#…' }), i tipi e i colori stanno in src/zaini.js. */
+  metti(tipo, colori) { const k = this.zaino instanceof Zaino ? this.zaino.va.pieno : 0.7; this.zaino.libera?.(); this.zaino = new Zaino(this.atleta, tipo, colori); this.zaino.riempi(k, true); this.zaino.dettaglio(this.fine ?? 0); return this.zaino }
 
   /** Che cosa ha in testa: { casco: { tipo, colori }, occhiali: { tipo, colori, dove } }. Quello che non dici resta com'è; occhiali: null li toglie. */
   acconcia(cosa = {}) {
@@ -194,7 +198,7 @@ export class Sciatore {
   /** Quanto è fine lo sciatore: 0 tutto, 1 telefoni medi, 2 telefoni deboli (meno triangoli, vernici semplici, niente grana e neve sulla tuta).
    *  Si può chiamare quando si vuole, anche prima che il modello sia arrivato. */
   dettaglio(livello = 0) {
-    this.fine = livello; this.acconcia(); const vernici = new Set()
+    this.fine = livello; this.acconcia(); this.zaino.dettaglio?.(livello); const vernici = new Set()
     this.gruppo.traverse((o) => {
       if (!o.isMesh || o.userData.finito || !o.geometry.attributes.normal) return
       const intera = o.userData.intera ??= o.geometry, passo = o.isSkinnedMesh ? 0 : [0, 0.005, 0.009][livello] // la tuta resta intera: diradata si aprirebbe nelle cuciture
@@ -347,7 +351,7 @@ export class Sciatore {
     // La testa segue la tua: la giri, la alzi, la pieghi.
     this.testa.rotation.set(-0.08 + limita(p.testaS ?? 0, -35, 40) * R, limita((p.rotta ?? 0) * 0.7, -50, 50) * R - limita(p.testaG ?? 0, -75, 75) * R, -psi * 0.35 - limita(p.testaL ?? 0, -35, 35) * R, 'YXZ')
     if (C) this.testa.quaternion.slerp(terna(assS, su).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(C.te[0] * R, -C.te[1] * R, 0, 'YXZ'))), k)
-    const M = new THREE.Matrix4().makeBasis(assS, su, V().crossVectors(assS, su)); this.zaino.quaternion.setFromRotationMatrix(M); this.zaino.position.copy(petto).addScaledVector(su, -0.13).addScaledVector(fronte, -0.178)
+    if (!this.atleta) { const M = new THREE.Matrix4().makeBasis(assS, su, V().crossVectors(assS, su)); this.zaino.quaternion.setFromRotationMatrix(M); this.zaino.position.copy(petto).addScaledVector(su, -0.13).addScaledVector(fronte, -0.178) }
     // Braccia
     const B = p.braccia ?? BRACCIA, gomiti = [], manine = [], dirB = (d) => V(d[0], d[1], -d[2]).applyAxisAngle(V(0, 1, 0), (p.rotta ?? 0) * 0.65 * R).normalize()
     for (const i of [0, 1]) {
@@ -374,6 +378,7 @@ export class Sciatore {
     if (A) {
       const versi = C && k > 0.999 ? null : [0, 1].map((i) => { const l = i ? 'D' : 'S', w = 1 - limita(p.presa?.[i] ?? 0, 0, 1) - k; return w <= 0.001 ? null : { w, sopra: dirB(B['sopra' + l]), sotto: dirB(B['sotto' + l]) } })
       A.applica({ versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.innevato(p) })
+      const q = A.neve.value; this.gruppo.updateWorldMatrix(true, false); this.zaino.passo(limita((p.tempo ?? 0) - (this.oraZaino ?? 0), 0, 0.05), (p.vento ?? 0) * 18 + (p.vento ? 4 : 0), Math.max(q.x, q.y * 0.6)); this.oraZaino = p.tempo ?? 0
       this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
     }
     if (A) this.punti.manine = A.braccia.map((b) => b.polso.clone().addScaledVector(b.polso.clone().sub(b.gomito).normalize(), 0.07)) // dove stringi davvero: lì vanno gli oggetti

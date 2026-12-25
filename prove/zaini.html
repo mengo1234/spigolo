@@ -1,0 +1,57 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=/src/stile.css><style>body{margin:0;overflow:hidden;background:#222}canvas{display:block;position:static!important}</style><canvas id=c></canvas>
+<script type=module>
+// Gli zaini addosso, con la luce del gioco, in tutte le pose; e il controllo degli incastri con la giacca. Si usa con: node prove/zaini.mjs
+import * as THREE from 'three'
+import '../src/scena.js'
+import { Aperto } from '../src/aperto.js'
+import { Sciatore, posaIdeale } from '../src/sciatore.js'
+import { posaCaduta } from '../src/caduta.js'
+import { Banco } from '../src/banco.js'
+import { trame } from '../src/sostanze.js'
+import * as Z from '../src/zaini.js'
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76
+const A = { r, scena: new THREE.Scene() }; Aperto.prototype.luci.call(A); Aperto.prototype.cielo.call(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, 0.02, 500), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
+Object.assign(A.sole.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6 }); A.sole.shadow.camera.updateProjectionMatrix()
+const T = new Banco(2); T.con('#e4eaf4', 'neve'); T.griglia(40, 40, (u, v) => [(u - 0.5) * 60, 0, (v - 0.5) * 60], { metri: [60, 60], rovescia: true }); s.add(T.maglia(false))
+await document.fonts.load('italic 800 40px "Barlow Condensed"'); trame(); await trame().userData.pronto
+const chi = { tu: new Sciatore('tu'), maestro: new Sciatore('maestro') }; for (const k in chi) { await chi[k].pronto; s.add(chi[k].gruppo); chi[k].gruppo.visible = false }
+/** Le pose vere del gioco. */
+const cade = (causa, t) => posaCaduta(posaIdeale(0), { t, causa, lato: 1, s: 0, v0: 12 })
+export const POSE = { dritto: { ...posaIdeale(0), piega: 12, bustoAvanti: 6 }, sci: posaIdeale(0), curvaS: posaIdeale(-42), curvaD: posaIdeale(42), uovo: { ...posaIdeale(0), piega: 95, bustoAvanti: 70, uovo: 1 }, accucciato: { ...posaIdeale(0), piega: 105, bustoAvanti: 45 }, gira: { ...posaIdeale(20), giroSpalle: 28, rotta: 35 }, spinge: { ...posaIdeale(0), piega: 40, bustoAvanti: 45, spinge: 1 }, seduto: { ...posaIdeale(0), piega: 88, bustoAvanti: 4 }, ...Object.fromEntries([['urto', 1], ['avanti', 0.8], ['interno', 1.1], ['atterraggio', 0.9], ['urto', 2.4], ['valanga', 1.3]].map(([q, t]) => [`cade_${q}_${t}`, cade(q, t)])) }
+window.Z = Z
+/** celle: [{ n, chi, zaino: [tipo, colori], pieno, apre, posa, v: [az (0 = da dietro), distanza, alzo, fov, su], neve, vento, scuoti: [x,y,z], fine, vecchio }] */
+window.foglio = (celle, colonne, w, h) => {
+  const F = document.createElement('canvas'), g = F.getContext('2d'); F.width = colonne * w; F.height = Math.ceil(celle.length / colonne) * h; r.setPixelRatio(1); r.setSize(w, h, false)
+  celle.forEach((q, i) => {
+    const S = chi[q.chi ?? 'tu'], C = q.zaino?.[1]; for (const k in chi) chi[k].gruppo.visible = chi[k] === S; if (q.zaino) S.metti(q.zaino[0], typeof C === 'string' ? Z.COLORI_ZAINI[C] : C ?? Z.COLORI_ZAINI.tu)
+    S.oraZaino = undefined; S.applica({ ...POSE[q.posa ?? 'dritto'], vento: q.vento ?? 0 }); S.zaino.riempi(q.pieno ?? 1, true); S.zaino.dettaglio(q.fine ?? 0); const u = S.zaino.u; u.uApre.value = q.apre ?? 0; u.uNeve.value = q.neve ?? 0; u.uTempo.value.set(1, q.vento ?? 0); u.uMoto.value.set(...(q.scuoti ?? [0, 0, 0])); S.atleta.neve.value.set(q.neve ?? 0, 0)
+    S.gruppo.rotation.y = q.gira ?? 0; s.updateMatrixWorld(true); const t = S.zaino.legati.getWorldPosition(V()), [az, d, alzo = 0.1, fov = 30, su = 0, dx = 0] = q.v, a = az * Math.PI / 180, SOLE = V(...(q.sole ?? [-0.56, 0.47, 0.68])).normalize(); t.y += su; t.x += dx
+    c.fov = fov; c.aspect = w / h; c.updateProjectionMatrix(); c.position.set(t.x + Math.sin(a) * d, t.y + alzo * d, t.z + Math.cos(a) * d); c.lookAt(t); A.volta.position.copy(c.position); A.sole.target.position.copy(t); A.sole.position.copy(t).addScaledVector(SOLE, 30); A.sole.target.updateMatrixWorld(); r.render(s, c)
+    const X = (i % colonne) * w, Y = Math.floor(i / colonne) * h; g.drawImage(r.domElement, X, Y); if (q.n) { g.font = '600 15px sans-serif'; g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(X, Y + h - 22, g.measureText(q.n).width + 12, 22); g.fillStyle = '#fff'; g.fillText(q.n, X + 6, Y + h - 6) }
+  })
+  return F.toDataURL('image/jpeg', 0.92).split(',')[1]
+}
+/** Gli incastri: ogni zaino, pieno e vuoto, in ogni posa. Le cinghie non devono né sparire nella giacca né restare per aria; le braccia non devono entrare nel sacco. */
+const posati = (o, pieno) => { const g = o.geometry, n = g.attributes.position.count, P = new Float32Array(n * 3), v = V(), D = g.attributes.vuotoP; o.skeleton.update(); for (let i = 0; i < n; i++) { v.fromBufferAttribute(g.attributes.position, i); if (D) { v.x += D.getX(i) * (1 - pieno); v.y += D.getY(i) * (1 - pieno); v.z += D.getZ(i) * (1 - pieno) } o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld); P.set([v.x, v.y, v.z], i * 3) } return P }
+const normali = (P, I) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g.attributes.normal.array }
+const LATO = 0.02, chiave = (x, y, z) => (Math.floor(x / LATO) + 500) * 1e6 + (Math.floor(y / LATO) + 500) * 1e3 + Math.floor(z / LATO) + 500
+const mappa = (P, buoni) => { const M = new Map(); for (let i = 0; i < P.length / 3; i++) { if (!buoni(i)) continue; const k = chiave(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); (M.get(k) ?? M.set(k, []).get(k)).push(i) } return M }
+/** Quanto sta fuori (+) o dentro (−) il punto p dalla superficie P; null se è lontana più di R. */
+const fuori = (M, P, N, x, y, z, R = 0.05) => { let d = R, b = -1; const n = Math.ceil(R / LATO); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) for (const q of M.get(chiave(x + i * LATO, y + j * LATO, z + k * LATO)) ?? []) { const e = Math.hypot(P[q * 3] - x, P[q * 3 + 1] - y, P[q * 3 + 2] - z); if (e < d) { d = e; b = q } } return b < 0 ? null : (x - P[b * 3]) * N[b * 3] + (y - P[b * 3 + 1]) * N[b * 3 + 1] + (z - P[b * 3 + 2]) * N[b * 3 + 2] }
+window.incastri = (tipi = Object.keys(Z.ZAINI), pose = Object.keys(POSE)) => {
+  const out = [], righe = [], cm = (x) => (x * 100).toFixed(1); let quanti = 0
+  for (const tipo of tipi) { const S = chi[tipo === 'scuola' ? 'maestro' : 'tu'], peggio = { dentro: 0, aria: 0, braccio: 0 }; S.metti(tipo, Z.COLORI_ZAINI.tu); S.gruppo.rotation.y = 0
+    const T = S.zaino.pelle, G = T.geometry, D = G.attributes.disegno, W = G.attributes.skinWeight, J = G.attributes.skinIndex, ossa = T.skeleton.bones.map((b) => b.name), braccio = (i) => { let k = 0; for (let q = 0; q < 4; q++) if (/Arm|Forearm|Hand/i.test(ossa[J.getComponent(i, q)])) k += W.getComponent(i, q); return k }, busto = (i) => D.getW(i) > 0.5 && D.getW(i) < 2.05
+    let riposo = null; for (const [nome, pieno] of [['dritto', 1], ...pose.flatMap((p) => [[p, 1], [p, 0]])]) {
+      S.oraZaino = undefined; S.applica(POSE[nome]); s.updateMatrixWorld(true); const O = S.zaino.maglia, g = O.geometry, P = posati(T, 1), N = normali(P, G.index), Q = posati(O, pieno), M = mappa(P, busto), d = new Float32Array(Q.length / 3).fill(9)
+      const passo = 5; let dentro = 0, aria = 0, conta = 0, braccia = 0; for (let i = 0; i < d.length; i += passo) { const e = fuori(M, P, N, Q[i * 3], Q[i * 3 + 1], Q[i * 3 + 2], 0.045); d[i] = e ?? 9 }
+      if (!riposo) { riposo = d; continue } // com'è cucito a riposo: contro quello si misura
+      for (let i = 0; i < d.length; i += passo) if (riposo[i] < 0.018 && riposo[i] > 0.001 && g.attributes.vivo.getX(i) === 0) { conta++; if (d[i] < -0.004) { dentro++; peggio.dentro = Math.max(peggio.dentro, -d[i]) } else if (d[i] > 0.030) { aria++; peggio.aria = Math.max(peggio.aria, Math.min(0.045, d[i])) } }
+      const MZ = mappa(Q, (i) => riposo[i - i % passo] > 0.02), NZ = normali(Q, g.index); for (let i = 0; i < P.length / 3; i += 3) if (busto(i) && braccio(i) > 0.8) { const e = fuori(MZ, Q, NZ, P[i * 3], P[i * 3 + 1], P[i * 3 + 2], 0.03); if (e !== null && e < -0.008) { braccia++; peggio.braccio = Math.max(peggio.braccio, -e) } }
+      quanti++; if (dentro / conta > 0.03) out.push(`${tipo} ${pieno ? 'pieno' : 'vuoto'} ${nome}: ${(dentro / conta * 100).toFixed(1)}% delle cinghie dentro la giacca`); if (aria / conta > 0.03) out.push(`${tipo} ${pieno ? 'pieno' : 'vuoto'} ${nome}: ${(aria / conta * 100).toFixed(1)}% delle cinghie per aria`); if (braccia > 12) out.push(`${tipo} ${pieno ? 'pieno' : 'vuoto'} ${nome}: ${braccia} punti del braccio nel sacco`)
+    } const t = [0, 1, 2].map((f) => { S.zaino.dettaglio(f); return Math.round(S.zaino.maglia.geometry.index.count / 3) }); S.zaino.dettaglio(0); righe.push(`${tipo}: triangoli ${t.join(' / ')} · peggiore: dentro ${cm(peggio.dentro)} cm, per aria ${cm(peggio.aria)} cm, braccio ${cm(peggio.braccio)} cm`)
+  }
+  righe.push(`${quanti} vestizioni controllate, ${out.length} da rifare`); return { righe, out }
+}
+window.pronto = true
+</script>
