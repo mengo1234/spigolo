@@ -256,7 +256,7 @@ function prepara(c, dt) {
   S.postura = S.campioni.length > 1 ? S.postura + (piega - S.postura) * 0.15 : piega // la tua posizione: il maestro confronta con questa
   if (S.campioni.length >= 26) { S.corpo.calibraSci(S.campioni); S.salto = new Salto(S.corpo.dritto); conto() }
 }
-function fermo(g) { const p = S.campioni[Math.max(0, S.campioni.length - 12)]; return !p || (Math.abs(p.gambaS - g.gambaS) < p.gambaS * 0.05 && Math.abs(p.cx - g.cx) < 0.05 && Math.abs(p.gambe - g.gambe) < 5) }
+function fermo(g) { const p = S.campioni[Math.max(0, S.campioni.length - 12)]; return Math.abs(g.giroSpalle) < 60 && (!p || (Math.abs(p.gambaS - g.gambaS) < p.gambaS * 0.05 && Math.abs(p.cx - g.cx) < 0.05 && Math.abs(p.gambe - g.gambe) < 5)) }
 
 async function conto() { scena.perIlCorpo(posa.ms)
   const mia = S; S.fase = 'conto'; suono.bene(); guida(S.lezione.nome, S.lezione.guarda[0], 100, '', 'bene')

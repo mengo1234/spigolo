@@ -78,13 +78,14 @@ export class Corpo {
     // su un telefono lento più di un secondo. Per le mani si toglie lo smorzamento e si fa la media di due letture.
     const o = this.svela, vivo = {}; for (const i of [P.polsoS, P.polsoD]) { const v = p[i].v, u = o ? limita((v - 0.9 * o[i].v) / 0.1, 0, 1) : v; vivo[i] = { v, u, m: o ? (u + o[i].u) / 2 : v } }
     this.svela = vivo
-    const nuovo = !this.fili
+    const nuovo = !this.fili || this.raddrizza(p, w, dt)
     if (nuovo) {
       const f = this.fili = { img: [], w: [] }; for (const i of IMMAGINE) f.img[i] = filoImg(i < 11 ? 0.0009 : 0.0018); for (const i of MONDO) f.w[i] = filoMondo(i)
       // spalle: le più stabili. Tronco: dalle anche alle spalle, cambia di rado, quindi il rumore delle anche si media lì.
       // Di lato però va seguito svelto come le spalle: se resta indietro, le anche, che si ricavano da tutti e due, scappano oltre.
       f.spalle = filoImg(0.0006); f.largo = filoImg(0.0006); f.tronco = [new Filo(0.0009, 0.18, 5.3), new Filo(0.0022, 0.18, 5.3)]; f.bacino = filoImg(0.0005)
-    } else this.raddrizza(p, w, dt)
+      this.storto = {}
+    }
     if (this.estraneo(p, nuovo)) { this.fili = null; return null }
     const f = this.fili, dubbio = (v) => 1 + 6 * Math.max(0, 0.75 - v), due = (F, x, y, v) => { F[0].passa(x, dt, dubbio(v)); F[1].passa(y, dt, dubbio(v)) }
     for (const i of IMMAGINE) due(f.img[i], p[i].x, p[i].y, p[i].v)
@@ -145,7 +146,11 @@ export class Corpo {
     const c = this.anticipa(ora); return profilo ? this.profilo(c) : this.misura(c)
   }
 
-  /** Il modello ogni tanto scambia destra e sinistra (di lato, o a gambe vicine): se i punti tornano al loro posto scambiandoli, si scambiano. */
+  /**
+   * Il modello ogni tanto scambia destra e sinistra (di lato, o a gambe vicine): se i punti tornano al loro posto scambiandoli, si scambiano.
+   * Ma se era sbagliata la prima lettura (all'inizio può crederti di spalle) si terrebbero scambiate per sempre quelle giuste: quando così il corpo
+   * viene storto (di spalle a chi ti riprende, o a gambe incrociate) e la lettura nuova invece torna, si crede a lei e si riparte (true).
+   */
   raddrizza(p, w, dt) {
     const c = this.fra(this.t + dt * 1000)
     const quanto = (gruppo) => { let si = 0, no = 0; for (const [i, j] of gruppo) { no += dist(p[i], c.img[i]) + dist(p[j], c.img[j]); si += dist(p[i], c.img[j]) + dist(p[j], c.img[i]) } return [no, si] }
@@ -153,6 +158,8 @@ export class Corpo {
     for (const [gruppo, da, a] of [[[[11, 12], [13, 14], [23, 24]], 0, 24], [[[25, 26], [27, 28]], 25, 32]]) {
       const [no, si] = quanto(gruppo)
       const scambiati = no > lungo * 0.5 && si < no * 0.4
+      const apre = (i, j) => p[j].x - p[i].x, torna = da === 0 ? !this.siGira && apre(11, 12) > lungo * 0.3 && apre(23, 24) > 0 : apre(27, 28) * apre(23, 24) > 0 && Math.abs(apre(23, 24)) > lungo * 0.15
+      if (scambiati && torna) { this.storto[da] = (this.storto[da] ?? 0) + dt; if (this.storto[da] > 0.2) return true } else this.storto[da] = 0
       // Uno scambio del modello dura un attimo. Sulla tavola ci si gira davvero: se dura, il busto è girato e va creduto.
       if (this.siGira && da === 0) { this.girato = scambiati ? (this.girato ?? 0) + dt : 0; if (this.girato > 0.25) { this.girato = 0; continue } }
       if (scambiati) { this.scambi++; for (const [i, j] of COPPIE) if (i >= da && j <= a) { [p[i], p[j]] = [p[j], p[i]]; [w[i], w[j]] = [w[j], w[i]] } }
@@ -267,6 +274,8 @@ export class Corpo {
     const corta = (k) => (k.gambaS / d.gambaS + k.gambaD / d.gambaD) / 2, w = limita((1 - corta(g)) / Math.max(0.03, 1 - corta(s)), 0, 1), rif = (k, tetto) => d[k] + limita(s[k] - d[k], -tetto, tetto) * w
     const gambe = g.gambe - rif('gambe', 4), busto = g.busto - rif('busto', 4), pari = (l) => 1 + limita(s['gamba' + l] / d['gamba' + l] / corta(s) - 1, -0.04, 0.04) * w
     const ginocchia = () => [piega(g.gambaS, d.gambaS * pari('S'), g.ginS, d.ginS), piega(g.gambaD, d.gambaD * pari('D'), g.ginD, d.ginD)]
+    // Chinandoti le anche si leggono più in basso, da dritto col busto più in alto: i conti qui sopra valgono per chi scia chino sui 18°, a chi ne ha misurati altri si corregge la gamba.
+    const chinoSuo = 0.12 * d.bustoLungo * morta(Math.sin(18 / G) - Math.sin((s.avanti ?? 18) / G), 0.07, 0.4) * w; g.gambaS -= chinoSuo; g.gambaD -= chinoSuo
     let [pS, pD] = ginocchia()
     // Piegandoti il bacino va indietro, e da un telefono messo in basso (o in alto) una cosa più lontana si vede più in basso (o più in alto): non è gamba più piegata.
     if (Math.abs(this.pende) > 0.01) { const via = 0.33 * bacinoIndietro((pS + pD) / 2) * d.bustoLungo / (g.formato * OBIETTIVO) * g.anche; g.gambaS += via; g.gambaD += via; [pS, pD] = ginocchia() }
@@ -360,9 +369,11 @@ function chinato(g, d, s, piega, largo) {
 function chinoDaSci(s, d, piega) {
   const f = s.formato * OBIETTIVO, su = s.spalleY / f, lontano = f / d.bustoLungo, dietro = 0.0055 * limita(piega - 8, 0, 55)
   const avanti = (s.spalleLarghe / d.spalleLarghe - 1) * lontano + dietro, C = s.bustoLungo / f * (lontano + bacinoIndietro(piega))
+  // di sbieco le spalle si allargano e si stringono anche solo girandosi di poco: lì contano meno
+  const incerto = 0.1 + 0.6 * Math.max(Math.abs(Math.sin(d.giroSpalle / G)), Math.abs(Math.sin(s.giroSpalle / G)))
   let meglio = 18, costo = Infinity
   for (let a = 0; a <= 45; a += 0.5) {
-    const k = ((Math.sin(a / G) - avanti) / 0.1) ** 2, q = ((Math.hypot(1, su) * Math.cos(a / G - Math.atan(su)) - C) / 0.015) ** 2, c = Math.min(k, 9) + Math.min(q, 9) + ((a - 18) / 10) ** 2
+    const k = ((Math.sin(a / G) - avanti) / incerto) ** 2, q = ((Math.hypot(1, su) * Math.cos(a / G - Math.atan(su)) - C) / 0.015) ** 2, c = Math.min(k, 9) + Math.min(q, 9) + ((a - 18) / 10) ** 2
     if (c < costo) { costo = c; meglio = a }
   }
   return meglio

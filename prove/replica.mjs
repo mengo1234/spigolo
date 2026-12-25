@@ -74,7 +74,7 @@ if (!breve) {
     riga('un piede alzato', `riconosciuto ${giusti}/${tanti}, per sbaglio ${falsi}/${fermi}`, giusti > tanti * 0.95 && !falsi) } }
   { const r = fai('salto'); if (r) { const { Salto } = await import('../src/salto.js'), c = r.corpo, j = new Salto(c.dritto); let n = 0; for (const [t, m, l] of r.misure) if (l && t > INIZIO && j.passo(c.grezze(l), t) === 'stacco') n++; riga('salti veri', `${n} su 4`, n === 4) } }
   { const r = fai('piega ±22'); if (r) { const { Salto } = await import('../src/salto.js'), c = r.corpo, j = new Salto(c.dritto); let n = 0; for (const [t, m, l] of r.misure) if (l && t > INIZIO && j.passo(c.grezze(l), t) === 'stacco') n++; riga('piegarsi non è un salto', `${n}`, n === 0) } }
-  if (existsSync(file('lanci'))) { const { Gesti } = M; for (const [nome, f] of [['lanci', file('lanci')], ['lanci, tuta nuova', `${dir}/nuova/lanci.gz`]]) { if (!existsSync(f)) continue; const T = leggiNastro(f), esiti = [] // con letture più rade, come su un telefono lento
+  if (existsSync(file('lanci'))) { const { Gesti } = M; for (const [nome, f] of [['lanci', file('lanci')], ['lanci, tuta nuova', `${dir}/nuova/lanci.gz`], ['lanci, tuta stretta', `${dir}/stretta/lanci.gz`]]) { if (!existsSync(f)) continue; const T = leggiNastro(f), esiti = [] // con letture più rade, come su un telefono lento
     for (const ogni of [1, 2, 5, 6, 7]) { const righe = T.righe.filter((q, i) => q.t < INIZIO || i % ogni === 0), r = K.replica({ ...T, righe }, M, { ritardo }), G = new Gesti(), presi = new Set(); let falsi = 0
       for (const [t, m] of r.misure) { if (!m || t < INIZIO) continue; const e = G.leggi(m, 'lancio'); if (!e) continue; const k = Math.floor((t - INIZIO) / 2000), u = (t - INIZIO) % 2000; if (k < 8 && u > 900 && u < 1700 && e.mano === (k % 2 ? 'S' : 'D') && !presi.has(k)) presi.add(k); else falsi++ }
       esiti.push([presi.size, falsi]) }
@@ -94,6 +94,23 @@ if (!breve) {
   for (const n of ['misto', 'gradi di piega', 'vestiti larghi', 'avanti e indietro']) {
     const e = ['', 'stretta/', 'nuova/'].map((q) => { const f = `${dir}/${q}${n.replaceAll(' ', '_')}.gz`; if (!existsSync(f)) return null; const T = leggiNastro(f); K.vera(T.righe); const V = new Map(T.righe.map((x) => [x.t, PIEGA[1](x.vero)])), d = K.replica(T, M, { ritardo: 0 }).misure.filter(([t, m]) => m && t > INIZIO + 300).map(([t, m]) => PIEGA[0](m) - V.get(t)); return [K.media(d.map(Math.abs)), K.media(d)] })
     riga(n, e.map((x, i) => x ? `${['larga', 'stretta', 'nuova'][i]} ${x[0].toFixed(1)}° (${x[1].toFixed(1)})` : '').join('   '), e.every((x) => !x || (x[0] < 6 && Math.abs(x[1]) < 5.5)))
+  }
+  { const r = fai('razzo'), el = () => ({ classList: { add() {}, remove() {}, toggle() {} }, textContent: '', innerHTML: '' }), razzo = M.TRICK.find((q) => q.id === 'razzo') // il Razzo dentro un volo intero, e un volo a braccia basse
+    if (r && M.Trick) { const pose = new Function('t', COPIONI.razzo.copione), su = (t) => pose(t / 1000).braccia?.sopraD?.[1] > 0.5, mani = fai('misto'), vola = (r, da, dura) => { // il gioco chiede il Razzo e guarda le letture finché sei in aria
+      const T = new M.Trick({ carta: el(), targhetta: el() }), d = { aria: true, v: 12, s: 0, x: 0, z: 0, y: 0, immune: 0, caduta: null, cade: true, eventi: [] }; T.ora = d.trick = { t: razzo, fase: 'aria', da: 0, buono: 0, visto: 0, fatto: false, aria: 0, giu: 0 }; let i = 0, m = null
+      for (let t = da; t < da + dura + 400 && T.ora; t += 1000 / 60) { d.aria = t < da + dura; while (i < r.misure.length && r.misure[i][0] <= t) m = r.misure[i++][1]; const e = T.passo(1 / 60, d, m, null); if (e) return e.tipo } return 'niente' }
+      const n = [0, 0, 0], giu = [0, 0]; for (let t = INIZIO; t < r.T.righe.at(-1).t - 1500; t += 100) for (const dura of [800, 1000, 1300]) { const tutto = (v) => { for (let k = -100; k <= dura; k += 50) if (su(t + k) !== v) return false; return true }; if (tutto(true)) { n[0]++; const e = vola(r, t, dura); if (e === 'fatto') n[1]++; if (e === 'mancato') n[2]++ } ; giu[0]++; if (vola(mani, t, dura) === 'fatto') giu[1]++ } // nel misto le braccia non si alzano mai
+      riga('Razzo in volo', `a braccia alzate riuscito ${n[1]}/${n[0]}, cadute ingiuste ${n[2]}   a braccia basse regalato ${giu[1]}/${giu[0]}`, n[0] > 0 && n[1] >= n[0] * 0.9 && !n[2] && !giu[1]) } }
+  titolo('Chi in posizione da sci sta quasi dritto o molto chino: la chinata misurata nella calibrazione, e gli errori che ne vengono')
+  for (const n of ['sci dritto', 'sci chino', 'sci dritto largo', 'sci chino vestito', 'sci chino sbieco']) {
+    if (!existsSync(file(n))) continue; const T = leggiNastro(file(n)); K.vera(T.righe); const V = new Map(T.righe.map((x) => [x.t, x.vero])), r = K.replica(T, M, { ritardo: 0 }), v = r.misure.filter(([t, m]) => m && t > INIZIO + 300)
+    const sua = V.get([...V.keys()].find((t) => t > 3900)).bustoAvanti, e = (f) => K.media(v.map(([t, m]) => Math.abs(f(m, V.get(t))))), g = e((m, q) => PIEGA[0](m) - PIEGA[1](q)), b = e((m, q) => m.bustoAvanti - q.bustoAvanti), duro = n.includes('vestito') // la giacca larga su chi è chino nasconde le anche: qui resta un limite noto
+    riga(n, `vera ${sua.toFixed(0)}° misurata ${r.corpo.sci.avanti.toFixed(0)}°   busto ${b.toFixed(1)}°   ginocchia ${g.toFixed(1)}°`, Math.abs(r.corpo.sci.avanti - sua) < 13 && g < (duro ? 17 : 7))
+  }
+  if (existsSync(file('creduto di spalle'))) { // il modello all'inizio lo vede di spalle, poi si corregge: destra e sinistra devono tornare al loro posto, gambe comprese
+    const T = leggiNastro(file('creduto di spalle')), corpo = new M.Corpo(); let storte = 0, tante = 0
+    for (const q of T.righe) { const l = corpo.leggi(q.punti, q.mondo, T.aspetto, q.t); if (!l || q.t < 2600) continue; tante++; if (l.img[27].x > l.img[28].x || l.img[11].x > l.img[12].x) storte++ }
+    riga('creduto di spalle', `destra e sinistra scambiate in ${storte}/${tante} letture dopo che il modello si è corretto`, !storte)
   }
   titolo('Corpi e riprese diversi: ±6° di ginocchia, ±8 di spigolo, poi tutto insieme')
   for (const n of ['misto', 'misto 60', 'bambino', 'alto e largo', 'a 2 metri', 'a 4 metri', 'di sbieco', 'buio', 'vestiti larghi', 'telefono a terra', 'telefono a terra 2', 'telefono in alto']) {

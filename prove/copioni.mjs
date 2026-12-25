@@ -51,7 +51,7 @@ export const COPIONI = {
   // Chi in posizione da sci si mette quasi dritto, o molto chino: la calibrazione deve misurarlo, non darlo per scontato.
   'sci dritto': { sec: 11, copione: chinata(6, '[8,27,45,2,8]') },
   'sci chino': { sec: 11, copione: chinata(46, '[48,27,8,60,48]') },
-  'sci dritto largo': { sec: 11, condizioni: { altezza: 1.12, larghezza: 1.15 }, copione: chinata(10, '[12,40,12,27,12]') },
+  'sci dritto largo': { sec: 11, condizioni: { altezza: 1.08, largo: 1.12, dist: 3.4 }, copione: chinata(10, '[12,40,12,27,12]') },
   'sci chino vestito': { sec: 11, condizioni: { vestiti: true }, copione: chinata(40, '[42,15,42,27,42]') },
   'sci chino sbieco': { sec: 11, condizioni: { giro: 20, dist: 2.6 }, copione: chinata(33, '[35,10,35,55,35]') },
   razzo: { sec: 14, copione: razzo },
