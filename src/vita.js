@@ -40,7 +40,7 @@ class Vita {
 
   /** Mangia al volo dallo zaino. */
   mangia() {
-    const S = this.S; if (!S?.d || S.fase !== 'scia' || !this.accesa || this.locanda.attiva || this.finale.attivo || S.giro.salita || S.d.caduta || S.d.aria) return
+    const S = this.S; if (!S?.d || S.fase === 'pausa' || !this.accesa || this.locanda.attiva || this.finale.attivo || S.giro.salita || S.d.caduta || S.d.aria) return
     if (this.zaino.apri()) { this.gioco.graffio(); return } if (!this.zaino.ora && !(this.vuotoDetto > this.fiato.t)) { this.vuotoDetto = this.fiato.t + 20; this.A.voce.di('Lo zaino è vuoto') }
   }
   svegliati(persi) {

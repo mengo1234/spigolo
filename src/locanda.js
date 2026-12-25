@@ -34,7 +34,7 @@ const STILE = `#locanda{position:fixed;inset:0;z-index:6;pointer-events:none;vis
 #locanda .bil{position:absolute;left:50%;bottom:calc(34px + var(--giu));width:min(86cqw,460px);height:44px;margin-left:calc(min(86cqw,460px)/-2);border-radius:26px;border:4px solid #fff;box-shadow:var(--rilievo);background:linear-gradient(90deg,#d3231f,#ffb020 24%,#1fae5b 40%,#1fae5b 60%,#ffb020 76%,#d3231f);display:none}#locanda .bil i{position:absolute;left:50%;top:-13px;width:18px;height:62px;margin-left:-9px;border-radius:10px;background:#fff;border:3px solid var(--notte);box-sizing:border-box}#locanda.lavoro .bil{display:block}
 #locanda .gu{display:none;position:absolute;left:50%;bottom:calc(98px + var(--giu));transform:translateX(-50%);gap:40px}#locanda.lavoro .gu{display:flex}#locanda .gu svg{width:min(19cqw,92px);opacity:.3;filter:drop-shadow(0 4px 0 rgba(0,0,0,.4));transition:opacity .15s,color .15s}#locanda .gu svg:first-child{transform:scaleX(-1)}#locanda .gu svg.su{opacity:1;color:var(--oro)}
 #nero{position:fixed;inset:0;z-index:5;background:#05070c;opacity:0;pointer-events:none;transition:opacity .32s}#nero.su{opacity:1}
-body.inLocanda #sci>:is(.peso,.piega,#nomePista,#minimappa,#menu,.chiudi,.punteggio,#compito,#trickOra),body.inLocanda :is(.dati,#specchio,.p-tempo,#piegaOra){visibility:hidden!important}
+body.inLocanda #sci>:is(.peso,.piega,#nomePista,#minimappa,#menu,.chiudi,.punteggio,#compito,#trickOra),body.inLocanda :is(.dati,#specchio,#piegaOra){visibility:hidden!important}body.inLocanda .pillole :is(.p-tempo,.p-pendio){display:none!important}body.inLocanda.libero .pillole{position:absolute;left:calc(12px + var(--sx));top:calc(12px + var(--su))}
 @media (orientation:landscape){#locanda .giostra{bottom:calc(16px + var(--giu));left:50%;height:min(82cqh,390px)}#locanda .carta{width:min(29cqw,300px);margin-left:calc(min(29cqw,300px)/-2)}#locanda .fai{left:calc(14px + var(--sx));right:auto;width:calc(40% - 14px)}#locanda .fai button{min-height:70px}#locanda .fai svg{width:40px;height:40px}#locanda .carta.no{animation:none}}`
 
 /** I gradini di forza che si leggono al volo: uno, due o tre fulmini. */
@@ -104,14 +104,14 @@ export class Locanda {
   }
   pezzo(id) { let m = this.pezzi.get(id); if (!m) this.pezzi.set(id, (m = modello(id))); return m }
 
-  lavora() { this.giro.lavorato = true; this.fase = 'lavoro'; this.t = 0; this.spinta = 0; this.V = new Vassoio(); this.pila = new Pila(); this.corpo.vai('vassoio', 0.5); this.box.classList.add('tavola', 'lavoro'); this.dici('Tienili dritti!'); this.giraCam = 0 }
+  lavora() { this.giro.lavorato = true; this.fase = 'lavoro'; this.t = 0; this.spinta = 0; this.V = new Vassoio(); this.pila = new Pila(); this.corpo.nascondi(); this.corpo.vai('vassoio', 0.5); this.box.classList.add('tavola', 'lavoro'); this.dici('Tienili dritti!'); this.giraCam = 0 }
 
   esci() { this.fase = 'esce'; this.t = 0; this.box.classList.remove('su'); this.nero.classList.add('su'); this.dici(['Buona discesa!', 'Torna presto!', 'Occhio alle curve!'][Math.floor(Math.random() * 3)]); this.banco.fai('saluta') }
   /** Fuori: sci ai piedi, girati verso la pista. */
   fuori() {
-    const { S, scena, posto, mondo } = this, d = S.d, P = {}; mondo.piste.vicina(posto.tu[0], posto.tu[1], P)
-    let r = posto.rot, m = -1e9; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, x = posto.tu[0] + Math.sin(a) * 9, z = posto.tu[1] - Math.cos(a) * 9, q = mondo.piste.vicina(x, z, P).margine * 0.55 + (mondo.altezza(...posto.tu) - mondo.altezza(x, z)) * 1.2 - (mondo.urto(x, z) || mondo.urto((x + posto.tu[0]) / 2, (z + posto.tu[1]) / 2) ? 60 : 0); if (q > m) { m = q; r = a } }
-    S.giro.vai(posto.tu[0], posto.tu[1], r); d.v = 3.2; d.immune = 3; d.affondo = 0; scena.salta = true; scena.trAp?.azzera(); this.dopo = 14; this.lasciato = posto; vivo.manda('rifugio', { nome: posto.nome, dentro: false }); this.sgombra()
+    const { S, scena, posto, mondo } = this, d = S.d, P = {}, s0 = Math.sin(posto.rot), c0 = Math.cos(posto.rot), X = posto.x + s0 * 2.4, Z = posto.z + c0 * 2.4, h0 = mondo.altezza(X, Z), dentro = (x, z) => { const u = (x - posto.x) * c0 - (z - posto.z) * s0, v = (x - posto.x) * s0 + (z - posto.z) * c0; return Math.abs(u) < 2.7 && v > -2.4 && v < 1.6 }
+    let r = posto.rot, m = -1e9; for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, dx = Math.sin(a), dz = -Math.cos(a), x = X + dx * 9, z = Z + dz * 9; let q = mondo.piste.vicina(x, z, P).margine * 0.55 + (h0 - mondo.altezza(x, z)) * 1.2; for (const k of [3, 6, 9]) if (mondo.urto(X + dx * k, Z + dz * k) || dentro(X + dx * k, Z + dz * k)) q -= 60; for (const k of [2.5, 4.9]) if (dentro(X - dx * k, Z - dz * k) || mondo.urto(X - dx * k, Z - dz * k)) q -= 18; if (q > m) { m = q; r = a } }
+    S.giro.vai(X, Z, r); d.v = 3.2; d.immune = 3; d.affondo = 0; scena.salta = true; scena.trAp?.azzera(); this.dopo = 14; this.lasciato = posto; vivo.manda('rifugio', { nome: posto.nome, dentro: false }); this.sgombra()
   }
   /** Tutto com'era, da qualunque punto della scena. */
   sgombra() {
@@ -145,9 +145,9 @@ export class Locanda {
       const n = Math.floor(u / 0.95), su = u - n * 0.95 > 0.36; if (u > 0 && t < D + 0.8) { corpoVai(this, su ? 'mangia' : 'prende', 0.34); if (su && this.morsi !== n) { this.morsi = n; this.gioco.soffio(1900, 700, 0.12, 0.13, { q: 2 }) } forchetta.children[0].visible = true }
       if (!this.vuoto && u > D * 0.62) { this.vuoto = this.pezzo({ strudel: 'piatto', canederli: 'ciotola', tagliere: 'asse' }[this.id]); this.banco.G.add(this.vuoto); this.vuoto.position.copy(p.position); this.vuoto.rotation.copy(p.rotation); p.visible = false }
     }
-    if (t > D + 1.1) { const id = this.id; this.fiato.consuma(id, posto(this)); vivo.manda('consuma', { id, prezzo: C.prezzo }); this.mano.removeFromParent(); p.children[0].scale.y = 1; p.removeFromParent(); this.vuoto?.removeFromParent(); this.vuoto = null; this.morsi = null; corpoVai(this, 'banco', 0.45); this.gioco.premio(); this.servito++; if (this.fiato.giri > 0.35 && !this.sentito.g) { this.sentito.g = 1; this.dici('Piano, che dopo devi sciare!') } this.apri() }
+    if (t > D + 1.1) { const id = this.id; this.fiato.consuma(id, posto(this)); vivo.manda('consuma', { id, prezzo: C.prezzo }); this.mano.removeFromParent(); p.scale.setScalar(1); p.children[0].scale.y = 1; p.removeFromParent(); this.vuoto?.removeFromParent(); this.vuoto = null; this.morsi = null; corpoVai(this, 'banco', 0.45); this.gioco.premio(); this.servito++; if (this.fiato.giri > 0.35 && !this.sentito.g) { this.sentito.g = 1; this.dici('Piano, che dopo devi sciare!') } this.apri() }
   }
-  prendiInMano(p, alto = 0) { this.mano.clear(); this.mano.add(p); p.position.set(0, alto ? -0.055 : 0, 0); p.rotation.set(0, alto ? 0.4 : 0, 0); this.scena.tu.gruppo.add(this.mano) }
+  prendiInMano(p, alto = 0) { this.mano.clear(); this.mano.add(p); p.scale.setScalar(alto ? 1.12 : 1.25); p.position.set(0, alto ? -0.015 : 0, alto ? 0.012 : 0); p.rotation.set(0, alto ? 0.4 : 0, 0); this.scena.tu.gruppo.add(this.mano) }
   /** Quello che compri per strada vola nello zaino. */
   riempie(t) {
     const p = this.pezzo(this.id), k = sfuma(0.35, 1.05, t); p.position.set(0.1 + 0.25 * Math.sin(k * Math.PI), 1.06 + 0.75 * Math.sin(k * Math.PI) + 0.2 * k, -0.35 + 0.42 * sfuma(0, 0.35, t) + 1.02 * k); p.rotation.y = -0.6 + 5 * k; p.scale.setScalar(1 + 0.7 * Math.sin(k * Math.PI))
@@ -155,14 +155,14 @@ export class Locanda {
   }
   /** Il giro con il vassoio, in tondo davanti al banco. */
   vassoio(dt, m) {
-    const { S, V, pila, posto } = this, d = S.d, tu = this.scena.tu, corpo = Math.abs(this.spinta) > 0.02 ? this.spinta : limita(Scelta.lato(m) / 17, -1, 1), e = V.passo(dt, corpo), a = V.t / DURATA * Math.PI * 4, r = 0.95 * sfuma(0, 1.2, V.t), c = Math.cos(posto.rot), s = Math.sin(posto.rot)
+    const { S, V, pila, posto } = this, d = S.d, tu = this.scena.tu, corpo = Math.abs(this.spinta) > 0.02 ? this.spinta : limita(Scelta.lato(m) / 17, -1, 1), e = V.passo(dt, corpo), a = V.t / DURATA * Math.PI * 4, r = 0.66 * sfuma(0, 1.2, V.t), c = Math.cos(posto.rot), s = Math.sin(posto.rot)
     const lx = Math.sin(a) * r, lz = 0.86 + (1 - Math.cos(a)) * r; d.x = posto.x + lx * c + lz * s; d.z = posto.z - lx * s + lz * c; d.y = this.mondo.altezza(d.x, d.z); d.affondo = d.y - posto.visto - 0.0; d.rotta = posto.rotta + Math.PI / 2 - a + (1 - sfuma(0, 0.7, V.t)) * -Math.PI / 2
-    if (pila.G.parent !== tu.gruppo) tu.gruppo.add(pila.G)
+    if (this.scena.trAp) this.scena.trAp.ult = null; if (pila.G.parent !== tu.gruppo) tu.gruppo.add(pila.G)
     this.ago.style.left = `${50 + V.a / 0.4 * 46}%`; this.guide[0].classList.toggle('su', V.a > 0.1); this.guide[1].classList.toggle('su', V.a < -0.1)
     if (e === 'cade') { pila.cade(this.mondo.scena, V.lato, V.interi); this.gioco.crepa(); [2300, 3100, 1800].forEach((f, i) => this.A.suono.nota(f, 0.14, 0.06, i * 0.04)); if (V.interi === 2) this.dici('Ehi, i miei piatti!') }
     if (e === 'fine') { this.A.moneta(V.paga); this.A.avviso(`+${V.paga}`, 'bene', 1500, { figura: 'moneta' }); this.gioco.premio(); this.dici(V.interi > 3 ? 'Bravissimo! Tieni' : 'Grazie lo stesso. Tieni'); pila.togli(); this.pila = null; this.metti2(); this.apri() }
   }
-  metti2() { const { S, posto, scena } = this, d = S.d; d.x = posto.tu[0]; d.z = posto.tu[1]; d.y = this.mondo.altezza(d.x, d.z); d.rotta = posto.rotta; d.affondo = d.y - posto.visto; this.corpo.vai('banco', 0.01); scena.salta = true }
+  metti2() { const { S, posto, scena } = this, d = S.d; d.x = posto.tu[0]; d.z = posto.tu[1]; d.y = this.mondo.altezza(d.x, d.z); d.rotta = posto.rotta; d.affondo = d.y - posto.visto; this.corpo.posa('banco'); this.corpo.vai('banco', 0.01); scena.salta = true }
 
   /** La posa da disegnare. */
   posa(p) {
@@ -172,14 +172,14 @@ export class Locanda {
   }
   segui(tu) {
     const M = tu.punti.manine; if (!M) return
-    if (this.mano.parent) { const g = tu.punti.gomiti?.[1], alza = this.corpo.nome === 'beve' ? sfuma(0.2, 1, this.corpo.t) : this.corpo.da && this.corpo.nome === 'brinda' && this.colpi > 6 ? 1 - this.corpo.t : 0; this.mano.position.copy(M[1]); this.mano.rotation.set(CIBI[this.id]?.tipo === 'bere' ? 1.05 * alza : 0.3, CIBI[this.id]?.tipo === 'bere' ? 0 : Math.PI - 0.5, 0); void g }
+    if (this.mano.parent) { const alza = this.corpo.nome === 'beve' ? sfuma(0.2, 1, this.corpo.t) : this.corpo.da && this.corpo.nome === 'brinda' && this.colpi > 6 ? 1 - this.corpo.t : 0; this.mano.position.copy(M[1]); this.mano.rotation.set(CIBI[this.id]?.tipo === 'bere' ? 1.05 * alza : 0.3, CIBI[this.id]?.tipo === 'bere' ? 0 : Math.PI - 0.5, 0) }
     if (this.pila) { const G = this.pila.G; G.position.addVectors(M[0], M[1]).multiplyScalar(0.5); G.position.y += 0.03; G.position.z -= 0.03; G.rotation.set(0, 0, -(this.V?.a ?? 0)) }
   }
   /** La camera: di tre quarti, tu e l'oste, col rifugio dietro; da vicino mentre bevi. */
   ripresa(pos, mira) {
     if (!this.k) return; const P = this.posto, alto = this.scena.verticale, c = Math.cos(P.rot), s = Math.sin(P.rot), y = P.visto, metti = (v, x, h, z) => v.set(P.x + x * c + z * s, y + h, P.z - x * s + z * c), t = this.t
     const f = this.fase === 'tavola' ? sfuma(0.5, 1.6, t) * (1 - sfuma(CIBI[this.id].secondi + 0.4, CIBI[this.id].secondi + 1.1, t)) : 0, l = this.fase === 'lavoro' ? sfuma(0, 1, t) : 0, g = Math.sin(this.scena.t * 0.35) * 0.08
-    if (alto) { metti(pos, -1.35 + 0.05 * f - 1.1 * l + g, 1.95 - 0.35 * f + 0.35 * l, 3.35 - 2.55 * f + 2.6 * l); metti(mira, 0.02, 0.72 + 0.62 * f + 0.25 * l, 0.3 + 0.36 * f + 0.7 * l) } else { metti(pos, -1.6 + 0.2 * f - 0.6 * l + g, 1.8 - 0.25 * f + 0.4 * l, 2.6 - 1.75 * f + 2.6 * l); metti(mira, 0.75 * (1 - f) * (1 - l) , 1.08 + 0.3 * f - 0.2 * l, 0.1 + 0.55 * f + 0.8 * l) }
+    if (alto) { metti(pos, -1.35 + 0.3 * f - 0.7 * l + g, 1.95 - 0.3 * f + 0.35 * l, 3.35 - 3.72 * f + 2.6 * l); metti(mira, 0.02 + 0.11 * f, 0.72 + 0.66 * f + 0.25 * l, 0.3 + 0.38 * f + 0.7 * l) } else { metti(pos, -1.6 + 0.35 * f - 0.6 * l + g, 1.8 - 0.22 * f + 0.4 * l, 2.6 - 2.75 * f + 2.6 * l); metti(mira, 0.75 * (1 - f) * (1 - l) + 0.05 * f, 1.08 + 0.32 * f - 0.2 * l, 0.1 + 0.6 * f + 0.8 * l) }
   }
 }
 const corpoVai = (L, nome, dura) => L.corpo.vai(nome, dura), posto = (L) => L.posto.nome
