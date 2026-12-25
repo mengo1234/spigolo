@@ -6,6 +6,11 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 bpy.ops.wm.read_factory_settings(use_empty=True)
+QUALITA=float(os.environ.get('QUALITA','1'))
+def q_(n,minimo=5): return n if QUALITA>=1 else max(minimo,int(round(n*QUALITA)))
+def volta(o):
+    """Le facce guardano tutte in fuori: senza, gonfiare e tagliare fanno il contrario."""
+    bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(o.data); bm.free(); return o
 def B(x,y,z): return Vector((x,-z,y))
 def seni(a): return math.cos(a),math.sin(a)
 
@@ -16,7 +21,7 @@ class Pezzo:
         bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); me=bpy.data.meshes.new_from_object(o.evaluated_get(dg))
         bm=bmesh.new(); bm.from_mesh(me); bm.transform(o.matrix_world); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=0.00002)
         while fitta: # dove i vertici sono radi l'ombra cotta si spalmerebbe su tutto il pezzo
-            lunghi=[e for e in bm.edges if e.calc_length()>fitta]
+            lunghi=[e for e in bm.edges if e.calc_length()>fitta/min(1,QUALITA)]
             if not lunghi: break
             bmesh.ops.subdivide_edges(bm,edges=lunghi,cuts=1,use_grid_fill=True)
         bmesh.ops.triangulate(bm,faces=bm.faces); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.normal_update()
@@ -33,7 +38,7 @@ class Pezzo:
                 base=len(V)
                 for v in bm.verts:
                     p=(v.co.x*lato+d[0],v.co.z+d[1],-v.co.y+d[2]); q=N0[v.index]; q=q.normalized() if q.length>1e-12 else v.normal; n=(q.x*lato,q.z,-q.y); V.append(p); N.append(n)
-                    U.append((p[2]*1.9*scala,(p[1]*2.6+abs(p[0])*2.2)*scala) if uv=='piano' else (math.atan2(p[0],p[1]-uv[0])/6.2832*uv[1],p[2]*uv[2]))
+                    U.append((p[2]*1.9*scala,(p[1]*2.6+abs(p[0])*2.2)*scala) if uv=='piano' else ((p[2]-uv[1])/(uv[2]-uv[1]),(p[1]-uv[3])/(uv[4]-uv[3])) if uv[0]=='fianco' else ((p[0]-uv[1])/(uv[2]-uv[1]),(p[2]-uv[3])/(uv[4]-uv[3])) if uv[0]=='sopra' else (math.atan2(p[0],p[1]-uv[0])/6.2832*uv[1],p[2]*uv[2]))
                 for f in bm.faces:
                     t=[base+v.index for v in f.verts]; I.extend(t if lato>0 else t[::-1])
         bm.free(); bpy.data.objects.remove(o)
@@ -52,13 +57,14 @@ class Pezzo:
             s.O[m]=out
     def scrivi(s,dove,nome,punti={},lontano=0.07):
         s.cuoci(lontano=lontano); os.makedirs(dove,exist_ok=True); tutti=np.array([p for V,*_ in s.P.values() for p in V]); mn=tutti.min(0); pa=(tutti.max(0)-mn); pa[pa<1e-6]=1e-6
+        if QUALITA<1: nome+='_lontano'
         testa,dati=[],b''; tri=0
         for m,(V,N,U,I) in s.P.items():
             v=np.round((np.array(V)-mn)/pa*65535).astype('<u2'); v=np.hstack([v,np.round(np.array(s.O[m])[:,None]*65535).astype('<u2')])
             n=np.round(np.array(N)*127).astype('i1'); n=np.hstack([n,np.zeros((len(n),1),'i1')]); u=np.array(U,'<f4'); i=np.array(I,'<u2' if len(V)<65536 else '<u4')
             b=v.tobytes()+n.tobytes()+u.tobytes()+i.tobytes(); b+=b'\0'*(-len(b)%4); dati+=b; testa.append({'m':m,'v':len(V),'i':len(I)}); tri+=len(I)//3
         json.dump({'min':[round(float(x),6) for x in mn],'passo':[round(float(x),6) for x in pa],'parti':testa,**punti},open(f'{dove}/{nome}.json','w'),separators=(',',':')); open(f'{dove}/{nome}.bin','wb').write(dati)
-        print(nome,tri,'triangoli',len(testa),'materiali',len(dati)//1024,'KB',flush=True)
+        print(nome,tri,'triangoli',len(dati)//1024,'KB',' '.join(f"{t['m']}:{t['i']//3}" for t in sorted(testa,key=lambda t:-t['i'])),flush=True)
 
 def nuovo(V,F):
     me=bpy.data.meshes.new('m'); me.from_pydata([B(*v) for v in V],[],F); me.update(); o=bpy.data.objects.new('o',me); bpy.context.collection.objects.link(o); return o
@@ -74,7 +80,7 @@ def curva(T,n):
     T=np.array(T,float); x=np.arange(len(T)) if len(T)<3 else np.r_[0,np.cumsum(np.maximum(1e-4,np.linalg.norm(np.diff(T[:,:3],axis=0),axis=1)))]
     h=np.diff(x)[:,None]; d=np.diff(T,axis=0)/h; m=np.zeros_like(T); m[0]=d[0]; m[-1]=d[-1]
     for i in range(1,len(T)-1): s=d[i-1]*d[i]>0; w1,w2=2*h[i]+h[i-1],h[i]+2*h[i-1]; m[i]=np.where(s,(w1+w2)/(w1/np.where(s,d[i-1],1)+w2/np.where(s,d[i],1)),0)
-    X=np.unique(np.r_[np.linspace(0,x[-1],n),x]); out=[]
+    X=np.unique(np.r_[np.linspace(0,x[-1],q_(n,len(T))),x]); out=[]
     for t in X:
         i=min(len(x)-2,int(np.searchsorted(x,t,'right')-1)); i=max(0,i); H=h[i][0]; u=(t-x[i])/H
         out.append((2*u**3-3*u*u+1)*T[i]+(u**3-2*u*u+u)*H*m[i]+(3*u*u-2*u**3)*T[i+1]+(u**3-u*u)*H*m[i+1])
@@ -82,15 +88,17 @@ def curva(T,n):
 def anelli(R,chiuso=True):
     n,k=len(R),len(R[0]); V=[p for r in R for p in r]; F=[(i*k+j,i*k+(j+1)%k,(i+1)*k+(j+1)%k,(i+1)*k+j) for i in range(n-1) for j in range(k)]
     if chiuso: F+=[tuple(range(k))[::-1],tuple(range((n-1)*k,n*k))]
-    return nuovo(V,F)
+    return volta(nuovo(V,F)) if chiuso else nuovo(V,F)
 def corpo(S,n=60,lati=44):
     """Sezioni [z, x, y, mezza larghezza, mezza altezza, quadro]."""
+    lati=q_(lati,8)
     R=[]
     for z,x,y,w,h,q in curva(S,n):
         e=1-0.6*q; R.append([(x+math.copysign(abs(math.cos(a))**e,math.cos(a))*w,y+math.copysign(abs(math.sin(a))**e,math.sin(a))*h,z) for a in (2*math.pi*j/lati for j in range(lati))])
     return anelli(R)
 def lungo(P,n=40,lati=24):
     """Un corpo lungo una curva nel piano di mezzo (o nello spazio): [x, y, z, mezza larghezza, mezzo spessore, quadro]."""
+    lati=q_(lati)
     C=curva(P,n); R=[]
     for i,(x,y,z,w,h,q) in enumerate(C):
         t=C[min(i+1,len(C)-1),:3]-C[max(i-1,0),:3]; t/=np.linalg.norm(t); l=np.array([1.,0,0]); l-=t*l.dot(t); l=l/np.linalg.norm(l) if np.linalg.norm(l)>1e-3 else np.array([0,0,1.]); f=np.cross(t,l); e=1-0.6*q
@@ -99,6 +107,7 @@ def lungo(P,n=40,lati=24):
 def filo(P,r,n=30,lati=10): return lungo([(*p,r,r,0) for p in P],n,lati)
 def tornito(T,n=48,c=(0,0),asse='z'):
     """[z, raggio] attorno a un asse che passa per c."""
+    n=q_(n,8)
     R=[]
     for z,r in T:
         r=max(r,1e-5); g=[(r*math.cos(a),r*math.sin(a)) for a in (2*math.pi*j/n for j in range(n))]
@@ -109,14 +118,14 @@ def scatola(c,d,smusso=0.002,seg=3,rx=0,ry=0,rz=0):
     if smusso: smussa(o,min(smusso,min(d)*0.48),seg)
     o.rotation_mode='XZY'; o.rotation_euler=(rx,-rz,ry); o.location=B(*c); return applica(o)
 def cilindro(a,b,r,n=24,smusso=0.0006,r2=None,seg=2):
-    a,b=B(*a),B(*b); bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=n,radius1=r,radius2=r if r2 is None else r2,depth=(b-a).length); me=bpy.data.meshes.new('c'); bm.to_mesh(me); bm.free()
+    n=q_(n,6); a,b=B(*a),B(*b); bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=n,radius1=r,radius2=r if r2 is None else r2,depth=(b-a).length); me=bpy.data.meshes.new('c'); bm.to_mesh(me); bm.free()
     o=bpy.data.objects.new('c',me); bpy.context.collection.objects.link(o)
     if smusso: smussa(o,smusso,seg,0.9)
     o.location=(a+b)/2; o.rotation_mode='QUATERNION'; o.rotation_quaternion=Vector((0,0,1)).rotation_difference((b-a).normalized()); return applica(o)
 def sfera(c,r,sch=(1,1,1),n=24):
-    bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=n,v_segments=n//2+2,radius=r); me=bpy.data.meshes.new('s'); bm.to_mesh(me); bm.free(); o=bpy.data.objects.new('s',me); bpy.context.collection.objects.link(o); o.scale=(sch[0],sch[2],sch[1]); o.location=B(*c); return applica(o)
+    n=q_(n,8); bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=n,v_segments=n//2+2,radius=r); me=bpy.data.meshes.new('s'); bm.to_mesh(me); bm.free(); o=bpy.data.objects.new('s',me); bpy.context.collection.objects.link(o); o.scale=(sch[0],sch[2],sch[1]); o.location=B(*c); return applica(o)
 def anello(c,R,r,asse='z',n=40,m=10):
-    bm=[]; 
+    n,m=q_(n,10),q_(m,4); bm=[]
     for i in range(n):
         a=2*math.pi*i/n; bm.append([])
         for j in range(m):
@@ -153,3 +162,67 @@ def gonfia(o,d):
 def vite(c,r,asse=(1,0,0),taglio=0.6):
     a=np.array(c,float); d=np.array(asse,float); o=cilindro(a-d*0.002,a+d*0.0007,r,22,0.0003); q=np.cross(d,[0,1,0] if abs(d[1])<0.9 else [1,0,0]); u=np.cross(q,d); w=q*math.cos(taglio)+u*math.sin(taglio); t=cilindro(a+d*0.0006-w*r*1.2,a+d*0.0006+w*r*1.2,r*0.17,4,0); return taglia(o,t)
 def nastro(P,w,t,n=60): return lungo([(*p,w,t,0.8) for p in P],n,16)
+
+# ───────── Carrozzerie: superfici tirate su sezioni disegnate, fessure vere, vetri con la guarnizione, profili alari
+def loft(S,nz=50,m=6,spigoli=()):
+    """S: [z, [(x,y) dal colmo alla pancia, mezza sezione]]. `spigoli` = punti dove la linea si spezza."""
+    m=q_(m,2)
+    K=len(S[0][1]); T=curva([[z]+[c for p in P for c in p] for z,P in S],nz); R=[]
+    for r in T:
+        P=np.array(r[1:]).reshape(K,2); q=[]
+        for i in range(K-1):
+            def tg(j,verso):
+                if j==0: return np.array([P[1][0]*2/2,0.])
+                if j==K-1: return np.array([-P[K-2][0],0.])
+                if j in spigoli: return P[j+1]-P[j] if verso>0 else P[j]-P[j-1]
+                return (P[j+1]-P[j-1])/2
+            a,b,ma,mb=P[i],P[i+1],tg(i,1),tg(i+1,-1)
+            for k in range(m): u=k/m; q.append((2*u**3-3*u*u+1)*a+(u**3-2*u*u+u)*ma+(3*u*u-2*u**3)*b+(u**3-u*u)*mb)
+        q.append(P[-1]); R.append([(float(x),float(y),float(r[0])) for x,y in q]+[(-float(x),float(y),float(r[0])) for x,y in q[-2:0:-1]])
+    return anelli(R)
+def fuso(S,n=70,lati=64):
+    """Sezioni [z, colmo, pancia, mezza larghezza, quota del punto più largo, quadro]: sopra e sotto diversi."""
+    lati=q_(lati,16)
+    R=[]
+    for z,yt,yb,w,yw,q in curva(S,n):
+        e=1-0.6*q; R.append([(math.copysign(abs(math.cos(a))**e,math.cos(a))*w,yw+(abs(math.sin(a))**e*(yt-yw) if math.sin(a)>=0 else -abs(math.sin(a))**e*(yw-yb)),z) for a in (2*math.pi*j/lati for j in range(lati))])
+    return anelli(R)
+def stonda(P,r,m=5):
+    """Un poligono (z,y) con gli angoli arrotondati."""
+    P=[np.array(p[:2],float) for p in P]; out=[]
+    for i,p in enumerate(P):
+        a,b=P[i-1]-p,P[(i+1)%len(P)]-p; la,lb=np.linalg.norm(a),np.linalg.norm(b); d=min(r,la*0.45,lb*0.45); A,C=p+a/la*d,p+b/lb*d
+        for k in range(m+1): u=k/m; out.append((1-u)**2*A+2*u*(1-u)*p+u*u*C)
+    return out
+def prisma(P,x0,x1,r=0.0):
+    """Il poligono (z,y) tirato di lato da x0 a x1: serve per tagliare."""
+    Q=stonda(P,r) if r else [np.array(p,float) for p in P]; n=len(Q); return volta(nuovo([(x0,q[1],q[0]) for q in Q]+[(x1,q[1],q[0]) for q in Q],[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]+[(i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n)]))
+def allarga_p(P,d):
+    P=[np.array(p[:2],float) for p in P]; c=sum(P)/len(P); area=sum(P[i-1][0]*p[1]-p[0]*P[i-1][1] for i,p in enumerate(P)); s=1 if area>0 else -1; out=[]
+    for i,p in enumerate(P):
+        a=p-P[i-1]; b=P[(i+1)%len(P)]-p; a/=np.linalg.norm(a); b/=np.linalg.norm(b); na,nb=np.array([a[1],-a[0]])*s,np.array([b[1],-b[0]])*s; m=na+nb; m/=max(0.4,m.dot(na)); out.append(p+m*d/ max(1e-6,1))
+    return out
+def fessura(P,w,x0,x1,n=40):
+    """Una lama sottile che segue la linea (z,y): tagliata via lascia la fessura fra due pannelli."""
+    C=curva(P,n) if len(P)>2 else np.array(P,float); R=[]
+    for i,p in enumerate(C):
+        t=C[min(i+1,len(C)-1)]-C[max(i-1,0)]; t=t/np.linalg.norm(t); q=np.array([-t[1],t[0]])*w/2; R.append([(x0,p[1]+q[1],p[0]+q[0]),(x1,p[1]+q[1],p[0]+q[0]),(x1,p[1]-q[1],p[0]-q[0]),(x0,p[1]-q[1],p[0]-q[0])])
+    return anelli(R)
+def guscio(o,fuori,dentro): return taglia(gonfia(o,fuori),gonfia(o,-dentro))
+def ala(S,asse='x',n=24,lati=14,passo=0.0,freccia=0.0):
+    """Profilo alare. S: [apertura, z del bordo d'attacco, corda, spessore, scostamento, svergolo in gradi]. asse 'x' orizzontale, 'y' verticale."""
+    lati=q_(lati,5)
+    R=[]
+    for s,z,c,t,o,g in curva(S,n):
+        r=[]
+        for k in range(2*lati):
+            a=2*math.pi*k/(2*lati); u=0.5*(1-math.cos(a)); y=5*t*(0.2969*math.sqrt(max(u,0))-0.126*u-0.3516*u*u+0.2843*u**3-0.1036*u**4)*(1 if a<=math.pi else -1); a2=math.radians(g); zz,yy=(u-0.3)*c,y*c; zz,yy=zz*math.cos(a2)-yy*math.sin(a2),zz*math.sin(a2)+yy*math.cos(a2); zz+=z+0.3*c
+            r.append((s,yy+o,zz) if asse=='x' else (yy+o,s,zz))
+        R.append(r)
+    return anelli(R)
+def gira_y(o,a):
+    c,s=math.cos(a),math.sin(a)
+    for v in o.data.vertices: x,y=v.co.x,v.co.y; v.co.x=x*c-y*s; v.co.y=x*s+y*c
+    return o
+def rivetti(P,L,r=0.004,asse=(1,0,0),mat='acciaio'):
+    for p in L: a=np.array(p,float); d=np.array(asse,float); P.metti(mat,cilindro(a-d*0.002,a+d*r*0.45,r,8,0.0,r2=r*0.6))

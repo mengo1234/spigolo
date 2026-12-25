@@ -2,6 +2,7 @@
 // Assi: la canna guarda −z, y in su, l'origine è nel pugno destro. Unità: metri. Una maglia per materiale, ombre delle fessure sui vertici.
 import * as THREE from 'three'
 import { Banco } from './attrezzi.js'
+import { cruscotto, manometro, pelleElicottero, pelleMotoslitta, similpelle } from './pelli-mezzi.js'
 
 const caso = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x) }
 const tela = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); f(x, w, h); return c }
@@ -31,7 +32,6 @@ const riccioli = () => tela(512, 512, (x, W) => { // girali d'acanto incisi, inv
 })
 const grana = (n, a, b, w = 256, lungo = 1) => tela(w, w, (x) => { x.fillStyle = '#808080'; x.fillRect(0, 0, w, w); for (let i = 0; i < n; i++) { const g = 128 + (caso(i) - 0.5) * a; x.fillStyle = `rgb(${g},${g},${g})`; const r = b * (0.4 + caso(i + 3)); x.beginPath(); x.ellipse(caso(i + 5) * w, caso(i + 9) * w, r * lungo, r, 0, 0, 7); x.fill() } })
 const tessuto = () => tela(128, 128, (x) => { x.fillStyle = '#777'; x.fillRect(0, 0, 128, 128); for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) { x.fillStyle = (i + j) % 2 ? '#aaa' : '#555'; x.fillRect(i * 4, j * 4, 3, 3) } })
-const quadrante = () => tela(128, 128, (x) => { x.fillStyle = '#f6f4ea'; x.fillRect(0, 0, 128, 128) })
 
 let M = null
 /** I materiali, per nome come escono dal modellatore. `vertexColors` porta l'ombra delle fessure. */
@@ -40,19 +40,27 @@ export function materiali() {
   const std = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o }), fis = (o) => new THREE.MeshPhysicalMaterial({ vertexColors: true, ...o }), N = (t, k) => ({ normalMap: t, normalScale: new THREE.Vector2(k, k) })
   const noce = trama(legno('#5d3216', '#1f0f06', '#8f5628', 0.045, 1), true, 1.15, 1), betulla = trama(legno('#d2a56a', '#91602f', '#f0d6a4', 0.05, 2), true, 1.15, 1), R = trama(rilievo(rombi(), 3.2), false, 16, 11), fine = trama(rilievo(grana(5200, 90, 1.1, 256, 9), 0.7), false, 5, 9)
   const cuoio = trama(rilievo(grana(2600, 120, 3), 1.2), false, 10, 8), buccia = trama(rilievo(grana(5200, 90, 1.5), 0.8), false, 7, 7), cristalli = trama(rilievo(grana(5200, 160, 2.2), 1.6), false, 8, 6), inciso = trama(rilievo(riccioli(), 2.6), false, 2.2, 2.2)
-  return (M = {
+  M = {
     noce: fis({ map: noce, roughness: 0.44, clearcoat: 0.42, clearcoatRoughness: 0.34, ...N(fine, 0.25) }), ebano: fis({ color: 0x17100c, roughness: 0.36, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
     zigrino: std({ map: noce, color: 0xb59a88, roughness: 0.7, ...N(R, 1.1) }), zigrino_b: std({ map: betulla, color: 0xbfae98, roughness: 0.7, ...N(R, 1) }), zigrino_n: std({ color: 0x17191c, roughness: 0.72, ...N(R, 1.1) }), zigrino_f: std({ color: 0xaab0b6, metalness: 0.9, roughness: 0.4, ...N(R, 0.9) }),
     betulla: fis({ map: betulla, roughness: 0.4, clearcoat: 0.55, clearcoatRoughness: 0.24, ...N(fine, 0.2) }),
-    brunito: std({ color: 0x1a1f28, metalness: 0.88, roughness: 0.27, ...N(fine, 0.12) }), scuro: std({ color: 0x15171a, metalness: 0.55, roughness: 0.46, ...N(buccia, 0.18) }), acciaio: std({ color: 0xbfc5cb, metalness: 0.96, roughness: 0.24, ...N(fine, 0.2) }), argento: std({ color: 0xc9c5b8, metalness: 0.92, roughness: 0.3 }), inciso: std({ color: 0xc6c1b2, metalness: 0.9, roughness: 0.33, ...N(inciso, 0.9) }), ottone: std({ color: 0xc9973f, metalness: 0.95, roughness: 0.24 }),
+    brunito: std({ color: 0x3a424e, metalness: 0.86, roughness: 0.36, ...N(fine, 0.22) }), scuro: std({ color: 0x15171a, metalness: 0.55, roughness: 0.46, ...N(buccia, 0.18) }), acciaio: std({ color: 0xbfc5cb, metalness: 0.96, roughness: 0.24, ...N(fine, 0.2) }), argento: std({ color: 0xc9c5b8, metalness: 0.92, roughness: 0.3 }), inciso: std({ color: 0xc6c1b2, metalness: 0.9, roughness: 0.33, ...N(inciso, 0.9) }), ottone: std({ color: 0xc9973f, metalness: 0.95, roughness: 0.24 }),
     nero: std({ color: 0x0f1113, roughness: 0.55 }), polimero: std({ color: 0x17191c, roughness: 0.6, ...N(buccia, 0.5) }), gomma: std({ color: 0x17181a, roughness: 0.88, ...N(buccia, 0.6) }), cuoio: std({ color: 0x5b3216, roughness: 0.66, ...N(cuoio, 0.6) }), tessuto: std({ color: 0x16181c, roughness: 0.95, ...N(trama(rilievo(tessuto(), 1.4), false, 20, 14), 0.8) }), corda: std({ color: 0x1b1c1f, roughness: 0.95 }), cartone: std({ color: 0xb98a55, roughness: 0.92 }), carta: std({ color: 0xc31f2c, roughness: 0.62 }),
     lente: fis({ color: 0x081022, roughness: 0.03, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.02, iridescence: 0.9, iridescenceIOR: 1.7, emissive: 0x1a0f3c, emissiveIntensity: 0.35, vertexColors: false }), lente_r: fis({ color: 0x07140f, roughness: 0.03, metalness: 0.35, clearcoat: 1, iridescence: 0.7, vertexColors: false }), buio: new THREE.MeshStandardMaterial({ color: 0x030304, roughness: 1, side: THREE.DoubleSide }),
     rosso: fis({ color: 0xc4161f, roughness: 0.3, clearcoat: 0.7 }), azzurro: fis({ color: 0x1597aa, roughness: 0.3, clearcoat: 0.7, side: THREE.DoubleSide }), vernice: fis({ color: 0x1596a8, roughness: 0.32, clearcoat: 0.85, clearcoatRoughness: 0.12, ...N(buccia, 0.05), side: THREE.DoubleSide }), giallo: fis({ color: 0xf5b51c, roughness: 0.34, clearcoat: 0.6 }), bianco_v: fis({ color: 0xe9edf0, roughness: 0.34, clearcoat: 0.7 }),
-    neve: std({ color: 0xf5f9ff, roughness: 0.96, emissive: 0x2c4468, emissiveIntensity: 0.25, ...N(cristalli, 0.7) }), verde: std({ color: 0x3f4c2b, roughness: 0.56, metalness: 0.3, ...N(buccia, 0.35) }), quadrante: std({ map: trama(quadrante(), true), roughness: 0.4 }), scintilla: new THREE.MeshBasicMaterial({ color: 0xffc050, toneMapped: false }),
+    neve: std({ color: 0xf5f9ff, roughness: 0.96, emissive: 0x2c4468, emissiveIntensity: 0.25, ...N(cristalli, 0.7) }), verde: std({ color: 0x3f4c2b, roughness: 0.56, metalness: 0.3, ...N(buccia, 0.35) }), quadrante: std({ map: trama(manometro(), true), roughness: 0.4 }), scintilla: new THREE.MeshBasicMaterial({ color: 0xffc050, toneMapped: false }),
     // i mezzi: blu con la banda rossa, vetri, fari e lampeggianti
     blu: fis({ color: 0x14285a, roughness: 0.34, clearcoat: 0.9, clearcoatRoughness: 0.08 }), rosso_v: fis({ color: 0xc01824, roughness: 0.34, clearcoat: 0.8, side: THREE.DoubleSide }), vetro: fis({ color: 0x0b1218, roughness: 0.05, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.72, side: THREE.DoubleSide }),
     faro: std({ color: 0xf4f7ff, roughness: 0.15, emissive: 0xdfeaff, emissiveIntensity: 0.9 }), luce_r: std({ color: 0xd01a1a, roughness: 0.25, emissive: 0xff1a10, emissiveIntensity: 0.7 }), lampeggiante: std({ color: 0x1c4cff, roughness: 0.18, emissive: 0x1f55ff, emissiveIntensity: 1.2 }),
-  })
+    vetro_c: fis({ color: 0xdfe8f0, roughness: 0.03, clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, vertexColors: false }), arancio: std({ color: 0xff7a12, roughness: 0.25, emissive: 0xff5a00, emissiveIntensity: 0.25 }), luce_v: std({ color: 0x18b34a, roughness: 0.25, emissive: 0x10ff50, emissiveIntensity: 0.6 }), bianco_l: std({ color: 0xffffff, roughness: 0.2, emissive: 0xffffff, emissiveIntensity: 0.8 }),
+    specchio: std({ color: 0xe6edf4, metalness: 1, roughness: 0.03, vertexColors: false }), scarico: std({ color: 0x7a6654, metalness: 0.9, roughness: 0.42, ...N(fine, 0.4) }), pala: std({ color: 0x2a2d31, roughness: 0.5, metalness: 0.15, ...N(buccia, 0.12) }), tuta_p: std({ color: 0x1c2c52, roughness: 0.92 }),
+  }
+  // le pelli dei mezzi sono tele grandi: si disegnano solo quando il primo mezzo arriva davvero
+  const dopo = (nome, f) => Object.defineProperty(M, nome, { configurable: true, enumerable: true, get() { const v = f(); Object.defineProperty(M, nome, { value: v, enumerable: true }); return v } })
+  const verniciata = (f, k) => () => { const { colore, rilievo: r } = f(); return fis({ map: trama(colore, true), roughness: 0.36, clearcoat: 0.9, clearcoatRoughness: 0.09, ...N(trama(rilievo(r, 1.6)), k) }) }
+  dopo('pelle_m', verniciata(pelleMotoslitta, 0.6)); dopo('pelle_e', verniciata(pelleElicottero, 0.7)); dopo('sella', () => std({ color: 0x15171a, roughness: 0.62, ...N(trama(rilievo(similpelle(), 1.5)), 0.7) }))
+  dopo('cruscotto', () => { const t = trama(cruscotto(), true); return std({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.55, roughness: 0.25, vertexColors: false }) })
+  return M
 }
 
 // ───────── Dal file alla scena
