@@ -162,14 +162,15 @@ export function pezzi(commesse, cielo, suolo) {
     const w = F.P((a + c) / 2, (v0 + v1) / 2, 0); if (sepolto(...w) || c - a < 0.03) return
     // aperta: sotto sporge e sopra rientra, come le assi accavallate; le altre stanno piatte
     const r = (k) => caso(seme * 1.3 + k * 2.7), n = Math.max(1, Math.min(4, Math.round((c - a) / 1.5))), zb = sdraiate ? 0.005 + 0.004 * r(1) : aperta ? 0.021 + 0.009 * r(1) : 0.007 + 0.008 * r(1), zt = aperta ? 0.004 + 0.005 * r(2) : zb - 0.002 * r(2), g0 = 0.0022 + 0.002 * r(3), g1 = 0.0022 + 0.003 * r(4), t = 0.0045, om = aperta ? Math.min(0.034, (v1 - v0) * 0.3) : 0.012, tono = 0.8 + 0.34 * r(5)
+    const sotto = sdraiate && F.Z[1] < 0 // un soffitto: ai fianchi delle assi il sole non arriva mai
     const da = capo ? 0.002 + 0.003 * r(6) : 0, a_ = coda ? 0.002 + 0.003 * r(7) : 0, m = METRI.legno, s = F.giusto; qui(w); const base = M.n, col = F.col
     for (let i = 0; i <= n; i++) {
       const q = i / n, ub = a + da + (c - a_ - a - da) * q, ut = d + da + (f - a_ - d - da) * q, onda = 0.0022 * Math.sin(q * 5 + r(8) * 9) + (i && i < n ? 0.002 * (r(i + 9) - 0.5) : 0.003 * (r(i + 9) - 0.35)), y0 = v0 + g0 + 0.0016 * (r(i + 13) - 0.5), y1 = v1 - g1 + 0.0016 * (r(i + 17) - 0.5), A = luce(F.P((ub + ut) / 2, (y0 + y1) / 2, 0), F.Z)
-      for (const [u, v, h, nv, nz, ao] of [[ub, y0, 0, -1, 0.2, 0.42], [ub, y0, zb - t + onda, -1, 0.35, 0.62], [ub, y0 + t, zb + onda, -0.25, 1, 1], [ut, y1 - om, zt + (zb - zt) * om / (v1 - v0) + onda, 0.05, 1, 1], [ut, y1 - (aperta ? 0 : t), zt + onda, 0.12, 1, aperta ? 0.34 : 0.75], [ut, y1, 0, 1, 0.2, 0.4]]) M.vertice(...F.P(u, v, h), ...F.N(0, nv + (aperta ? 0.05 : 0), nz), u / m, v / m, col, tono, LEGNO, A * ao)
+      for (const [u, v, h, nv, nz, ao] of [[ub, y0, 0, -1, 0.2, 0.42], [ub, y0, zb - t + onda, -1, 0.35, 0.62], [ub, y0 + t, zb + onda, -0.25, 1, 1], [ut, y1 - om, zt + (zb - zt) * om / (v1 - v0) + onda, 0.05, 1, 1], [ut, y1 - (aperta ? 0 : t), zt + onda, 0.12, 1, aperta ? 0.34 : 0.75], [ut, y1, 0, 1, 0.2, 0.4]]) M.vertice(...F.P(u, v, h), ...F.N(0, sotto ? nv * 0.12 : nv + (aperta ? 0.05 : 0), nz), u / m, v / m, col, tono, LEGNO, A * ao)
     }
     const tri = (x, y, z) => (s ? M.tri(x, y, z) : M.tri(x, z, y))
     for (let i = 0; i < n; i++) for (let j = 0; j < 5; j++) { const p = base + i * 6 + j, q = p + 6; tri(p, q, q + 1); tri(p, q + 1, p + 1) }
-    for (const [i, l] of [[0, -1], [n, 1]]) { const b = M.n; for (const j of [0, 1, 2, 3, 4, 5]) { const p = (base + i * 6 + j) * 5, k = (base + i * 6 + j) * 12; M.vertice(M.f[p], M.f[p + 1], M.f[p + 2], ...F.N(l, 0, 0.1), M.f[p + 3], M.f[p + 4], col, 0.62, LEGNO, M.b[k + 9] / 255 * 0.8) } for (let j = 1; j < 5; j++) (l > 0) === s ? M.tri(b, b + j, b + j + 1) : M.tri(b, b + j + 1, b + j) }
+    for (const [i, l] of [[0, -1], [n, 1]]) { const b = M.n; for (const j of [0, 1, 2, 3, 4, 5]) { const p = (base + i * 6 + j) * 5, k = (base + i * 6 + j) * 12; M.vertice(M.f[p], M.f[p + 1], M.f[p + 2], ...F.N(sotto ? l * 0.12 : l, 0, sotto ? 1 : 0.1), M.f[p + 3], M.f[p + 4], col, 0.62, LEGNO, M.b[k + 9] / 255 * 0.8) } for (let j = 1; j < 5; j++) (l > 0) === s ? M.tri(b, b + j, b + j + 1) : M.tri(b, b + j + 1, b + j) }
     if (sdraiate && F.Z[1] > 0) return
     for (const [u, si] of [[a + 0.045, 1], [c - 0.045, 1], [(a + c) / 2, c - a > 1.6]]) if (si) for (const v of v1 - v0 > 0.1 ? [v0 + 0.03, v1 - 0.03] : [(v0 + v1) / 2]) chiodo(F, u, v + 0.006 * (caso(u * 9 + v) - 0.5), zb + (zt - zb) * (v - v0) / (v1 - v0) + 0.001)
   }
