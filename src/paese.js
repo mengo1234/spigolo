@@ -2,7 +2,9 @@
 // Posizioni, misure e versi letti dalle mappe viste dall'alto; le forme e i disegni sono nostri, nessuna immagine è copiata.
 import * as THREE from 'three'
 import { inverno } from './ombre.js'
+import { segnaStrade } from './impianti.js'
 import { CASE_VERE } from './case-vere.js'
+import { strade, materialiStrade, Tela } from './strade.js'
 
 /** Il posto vero di ogni rifugio: punto, verso del davanti (gradi), raggio spianato, piazzale [mezza larghezza, da, a], altezza del nome. */
 const POSTI = {
@@ -71,7 +73,8 @@ const CASE = [
   ['', -186, 1539, 9, 6, -8, 1, 'stalla'],
 ]
 // righe del disegno delle facciate
-const R = { terra: 0, imposte: 1, bianco: 2, legno: 3, chiaro: 4, vetrata: 5, arcate: 6, assi: 7, pietra: 8, chiesa: 9, garage: 10, liscio: 11 }
+const R = { terra: 0, imposte: 1, bianco: 2, legno: 3, chiaro: 4, vetrata: 5, arcate: 6, assi: 7, pietra: 8, chiesa: 9, garage: 10, liscio: 11, ringhiera: 12 }
+const NR = 13 // quante strisce
 const TIPI = {
   casa: { piani: [R.terra, R.imposte, R.imposte, R.bianco], balconi: 1, tetto: 0x4a3428, timpano: R.legno },
   giallo: { piani: [R.terra, R.imposte, R.imposte, R.bianco], balconi: 1, tinta: 0xf1d79a, tetto: 0x573023, timpano: R.legno },
@@ -114,7 +117,7 @@ const STRADE = [
 // la statale del Passo Giovo (metri del gioco, coi tornanti)
 const da16 = (cx, cz, q) => { const o = []; for (let k = 0; k < q.length; k += 2) o.push([cx + (q[k] - 605.5) * 1.381, cz + (q[k + 1] - 454) * 1.381]); return o }
 const STATALE = [
-  da16(700, 1750, [0, 285, 100, 250, 200, 235, 300, 195, 350, 150, 420, 135, 520, 150, 600, 215, 650, 245, 740, 210, 850, 175, 930, 185]).concat([[1071, 1347], [1112, 1354], [1154, 1362], [1185, 1378], [1216, 1390], [1243, 1406], [1270, 1413], [1290, 1404], [1315, 1382], [1335, 1363], [1359, 1356], [1418, 1349], [1491, 1345]], da16(700, 1750, [1210, 140])),
+  da16(700, 1750, [0, 285, 100, 250, 200, 235, 300, 195, 350, 150, 420, 135, 520, 150, 600, 215, 650, 245, 740, 210, 850, 175]).concat([[1071, 1347], [1112, 1354], [1154, 1362], [1185, 1378], [1216, 1390], [1243, 1406], [1270, 1413], [1290, 1404], [1315, 1382], [1335, 1363], [1359, 1356], [1418, 1349], [1491, 1345]], da16(700, 1750, [1210, 140])),
   da16(700, 1750, [0, 335, 100, 305, 250, 295, 400, 300, 470, 330, 515, 400, 515, 450, 560, 500, 600, 530, 612, 600, 620, 700, 690, 800, 730, 835]),
   da16(700, 1750, [0, 690, 60, 680, 150, 640, 230, 640, 250, 685, 300, 690, 340, 665, 450, 665, 550, 660, 620, 710, 640, 760, 700, 820, 740, 840]),
   da16(-850, 1800, [880, 325, 900, 320, 960, 330, 1050, 330, 1210, 325]),
@@ -127,13 +130,29 @@ const PARCHI = [
   [-262, -1456, 26, 11, -5, 0.6], [358, -1433, 22, 9, 25, 0.6], [1244, 1419, 22, 14, 30, 0.8], [1334, 1343, 16, 11, 30, 0.6],
 ]
 
+/** Le strade sono lette a occhio, le case sono quelle vere: dove una strada entrerebbe in una casa, gira al largo. */
+function scosta(p, m) {
+  for (let giro = 0; giro < 4; giro++) {
+    for (let k = 1; k + 1 < p.length; k++) for (const [a, b, w, d, g] of CASE_VERE) {
+      if (Math.abs(p[k][0] - a) > 80 || Math.abs(p[k][1] - b) > 80) continue
+      const c = Math.cos(g * Math.PI / 180), s = Math.sin(g * Math.PI / 180), dx = p[k][0] - a, dz = p[k][1] - b
+      const u = dx * c - dz * s, v = dx * s + dz * c, pu = w / 2 + m + 1 - Math.abs(u), pv = d / 2 + m + 1 - Math.abs(v)
+      if (pu <= 0 || pv <= 0) continue
+      const du = pu < pv ? pu * Math.sign(u || 1) : 0, dv = pu < pv ? 0 : pv * Math.sign(v || 1)
+      p[k] = [p[k][0] + du * c + dv * s, p[k][1] - du * s + dv * c]
+    }
+    p = p.map((q, k) => (k && k + 1 < p.length ? [(p[k - 1][0] + 2 * q[0] + p[k + 1][0]) / 4, (p[k - 1][1] + 2 * q[1] + p[k + 1][1]) / 4] : q))
+  }
+  return p
+}
+
 /** Le strade in metri del gioco: la spezzata letta dalla mappa diventa una curva morbida, un punto ogni 4 m. */
 let TRACCIATI
-function tracciati() {
+export function tracciati() {
   if (TRACCIATI) return TRACCIATI
   const fa = (punti, largo) => {
     const curva = new THREE.CatmullRomCurve3(punti.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal')
-    return { largo, p: curva.getSpacedPoints(Math.max(2, Math.ceil(curva.getLength() / 4))).map((q) => [q.x, q.z]) }
+    return { largo, p: scosta(curva.getSpacedPoints(Math.max(2, Math.ceil(curva.getLength() / 4))).map((q) => [q.x, q.z]), largo / 2) }
   }
   return (TRACCIATI = [
     ...STRADE.map(([t, largo, ...q]) => { const punti = []; for (let k = 0; k < q.length; k += 2) punti.push(mappa(t, q[k], q[k + 1])); return fa(punti, largo) }),
@@ -153,50 +172,153 @@ export function livella(mondo) {
         const d = Math.hypot(M.x0 + i * M.passo - x, M.z0 + j * M.passo - z) - m, n = j * M.w + i, q = meglio.get(n)
         if (d < 15 && (!q || d < q.d)) meglio.set(n, { d, h: y[k] })
       }
-      for (let u = -m - 3; u <= m + 3; u += 2) for (let v = -m - 3; v <= m + 3; v += 2) celle.add(Math.floor((x + u) / 4) * 8192 + Math.floor((z + v) / 4))
+      for (let u = -m - 5; u <= m + 5; u += 2) for (let v = -m - 5; v <= m + 5; v += 2) celle.add(Math.floor((x + u) / 4) * 8192 + Math.floor((z + v) / 4))
     })
   }
   for (const [n, { d, h }] of meglio) {
     const x = M.x0 + (n % M.w) * M.passo, z = M.z0 + Math.floor(n / M.w) * M.passo
     if (mondo.piste.vicina(x, z, P).margine > -7) continue // sulla neve battuta il pendio resta quello
     if (mondo.impianti.some((i) => i.annessi.some((a) => Math.abs(x - a.x) < a.D.d / 2 + 4 && Math.abs(z - a.z) < a.D.d / 2 + 4))) continue
-    if (d > 1.5 && (CASE_VERE.some(([a, b, w, p]) => Math.abs(x - a) < Math.max(w, p) / 2 + 4 && Math.abs(z - b) < Math.max(w, p) / 2 + 4) || M.rifugi.some((r) => Math.hypot(x - r.p[0], z - r.p[1]) < 20))) continue
+    // la sede della strada (fino a una maglia oltre il ciglio) è sua; più in là non si tocca sotto case e rifugi
+    if (d > 4.5 && (CASE_VERE.some(([a, b, w, p]) => Math.abs(x - a) < Math.max(w, p) / 2 + 4 && Math.abs(z - b) < Math.max(w, p) / 2 + 4) || M.rifugi.some((r) => Math.hypot(x - r.p[0], z - r.p[1]) < 20))) continue
+    if (d > 0.5 && M.rifugi.some((r) => Math.hypot(x - r.p[0], z - r.p[1]) < 13)) continue
     const t = Math.min(1, Math.max(0, (d - 4) / 10))
-    mondo.q[n] += Math.max(-4, Math.min(4, h - 0.05 - mondo.q[n])) * (1 - t * t * (3 - 2 * t))
+    mondo.q[n] += Math.max(-14, Math.min(14, h - 0.15 - mondo.q[n])) * (1 - t * t * (3 - 2 * t)) // in costa la strada si scava il suo posto
   }
   mondo.celleStrada = celle
+  spianaCase(mondo, meglio)
+}
+
+/** Le impronte degli edifici del paese, dove finiscono davvero (le piste del gioco a volte li spostano). */
+function impronte(mondo) {
+  if (mondo.improntePaese) return mondo.improntePaese
+  const annessi = mondo.impianti.flatMap((i) => [...i.annessi.map((a) => [a.x, a.z, Math.max(a.D.w, a.D.d) / 2 - 2]), [i.valle[0], i.valle[1], 9], [i.monte[0], i.monte[1], 9]])
+  const P = {}, margine = (a, b) => mondo.piste.vicina(a, b, P).margine
+  const libero = (x, z, w, d, giro) => {
+    const Q = posa(x, z, giro)
+    for (let u = -w / 2; u <= w / 2 + 0.1; u += w / Math.ceil(w / 4)) for (let v = -d / 2; v <= d / 2 + 0.1; v += d / Math.ceil(d / 4)) {
+      const [a, , b] = Q(u, 0, v)
+      if (margine(a, b) > -1 || annessi.some(([p, q, r]) => Math.hypot(a - p, b - q) < r)) return false
+    }
+    return true
+  }
+  const out = []
+  for (const [x, z, w, d, g, piani, tipo] of CASE_VERE) {
+    const giro = g * Math.PI / 180
+    let posto = libero(x, z, w, d, giro) ? [x, z] : null
+    if (!posto) for (const r of [5, 10, 16]) { for (let k = 0; k < 8 && !posto; k++) { const a = x + r * Math.cos(k * Math.PI / 4), b = z + r * Math.sin(k * Math.PI / 4); if (libero(a, b, w, d, giro)) posto = [a, b] } if (posto) break }
+    if (posto) out.push({ x: posto[0], z: posto[1], w, d, giro, piani, tipo })
+  }
+  return (mondo.improntePaese = out)
+}
+
+/** Una casa in costa non sta su un muraglione: il terreno le si fa attorno, in piano, come si fa davvero. */
+function spianaCase(mondo, strade) {
+  const M = mondo.M, meglio = new Map(), P = {}
+  const lista = [...impronte(mondo), { x: mappa('e', 508, 355)[0], z: mappa('e', 508, 355)[1], w: 24, d: 15, giro: 17 * Math.PI / 180 }, { x: 584, z: 1625, w: 7, d: 10, giro: 0.3 }]
+  for (const e of lista) {
+    const Q = posa(e.x, e.z, e.giro), q = []
+    for (const u of [-0.5, -0.25, 0, 0.25, 0.5]) for (const v of [-0.5, -0.25, 0, 0.25, 0.5]) { const [a, , b] = Q(u * e.w, 0, v * e.d); q.push(mondo.grezza(a, b)) }
+    q.sort((a, b) => a - b)
+    const h = q[Math.floor(q.length * 0.4)], c = Math.cos(e.giro), s = Math.sin(e.giro), R = Math.hypot(e.w, e.d) / 2 + 17
+    for (let j = Math.ceil((e.z - R - M.z0) / M.passo); j <= (e.z + R - M.z0) / M.passo; j++) for (let i = Math.ceil((e.x - R - M.x0) / M.passo); i <= (e.x + R - M.x0) / M.passo; i++) {
+      if (i < 0 || j < 0 || i >= M.w || j >= M.h) continue
+      const dx = M.x0 + i * M.passo - e.x, dz = M.z0 + j * M.passo - e.z
+      const d = Math.hypot(Math.max(0, Math.abs(dx * c - dz * s) - e.w / 2), Math.max(0, Math.abs(dx * s + dz * c) - e.d / 2)), n = j * M.w + i, m = meglio.get(n)
+      if (d < 16 && (!m || d < m.d)) meglio.set(n, { d, h })
+    }
+  }
+  for (const [n, { d, h }] of meglio) {
+    const x = M.x0 + (n % M.w) * M.passo, z = M.z0 + Math.floor(n / M.w) * M.passo, via = strade.get(n)?.d ?? 99
+    if (via < 4.5 || mondo.piste.vicina(x, z, P).margine > -7) continue
+    if (M.rifugi.some((r) => Math.hypot(x - r.p[0], z - r.p[1]) < (r.raggio ?? 17) + 2)) continue
+    const t = Math.min(1, Math.max(0, (d - 5.5) / 10)), v = Math.min(1, (via - 4.5) / 4)
+    mondo.q[n] += Math.max(-12, Math.min(12, h - 0.1 - mondo.q[n])) * (1 - t * t * (3 - 2 * t)) * (d < 3 ? Math.max(v, 0.6) : v)
+  }
 }
 
 const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
 
-/** Il disegno delle facciate: dodici strisce alte un piano, larghe quattro finestre (12,8 m). */
+/** Il disegno delle facciate: dodici strisce alte un piano, larghe quattro finestre (12,8 m). Tre fogli insieme:
+ *  i colori, le altezze (finestre rientrate, telai e tavole in rilievo) e le luci accese dentro casa. */
 function facciate() {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 1536; const x = c.getContext('2d')
-  const box = (cx, cy, w, h, col) => { x.fillStyle = col; x.fillRect(cx, cy, w, h) }
-  const grana = (y, n, a) => { for (let k = 0; k < n; k++) box(caso(k, y) * 512, y + caso(y, k) * 126, 2, 2, `rgba(${caso(k) > 0.5 ? '255,255,255' : '60,45,30'},${a})`) }
-  const finestra = (cx, y, w, h, imposte, telaio = '#e9e2d2') => {
-    box(cx - w / 2 - 4, y - 4, w + 8, h + 8, telaio); box(cx - w / 2, y, w, h, '#26374a'); box(cx - w / 2, y, w, h * 0.34, '#4f6b86'); box(cx - 1.5, y, 3, h, telaio); box(cx - w / 2, y + h * 0.42, w, 3, telaio)
-    box(cx - w / 2 - 6, y + h + 4, w + 12, 5, '#6b4a30'); box(cx - w / 2 - 5, y + h + 1, w + 10, 4, '#f4f8ff')
-    if (imposte) for (const l of [-1, 1]) { const ax = cx + l * (w / 2 + 14); box(ax - 9, y - 3, 18, h + 6, imposte); for (let j = 4; j < h; j += 9) box(ax - 7, y + j, 14, 3, 'rgba(0,0,0,.28)') }
+  const fogli = [0, 1, 2].map(() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 256 * NR; const k = c.getContext('2d'); k.scale(2, 2); return [c, k] })
+  const [[c, x], [ca, h], [cl, luce]] = fogli
+  const box = (cx, cy, w, al, col, alt) => { x.fillStyle = col; x.fillRect(cx, cy, w, al); if (alt != null) { h.fillStyle = `rgb(${alt},${alt},${alt})`; h.fillRect(cx, cy, w, al) } }
+  const grana = (y, n, a) => { for (let k = 0; k < n * 2; k++) box(caso(k, y) * 512, y + caso(y, k) * 126, 1.5, 1.5, `rgba(${caso(k) > 0.5 ? '255,255,255' : '60,45,30'},${a})`) }
+  /** Il vetro col cielo riflesso o, in certe stanze, la luce calda con le tende. */
+  const vetro = (cx, y, w, al, arco = false) => {
+    const accesa = caso(cx * 0.37, y * 0.11) > 0.76, g = x.createLinearGradient(cx - w / 2, y, cx + w / 2, y + al)
+    g.addColorStop(0, accesa ? '#ffd58a' : '#7d9cbb'); g.addColorStop(0.45, accesa ? '#f0a94c' : '#3a526b'); g.addColorStop(0.5, accesa ? '#ffc776' : '#57738f'); g.addColorStop(1, accesa ? '#b9752c' : '#1b2937')
+    const forma = (k) => { k.beginPath(); if (arco) { k.moveTo(cx - w / 2, y + al); k.lineTo(cx - w / 2, y + w / 2); k.arc(cx, y + w / 2, w / 2, Math.PI, 0); k.lineTo(cx + w / 2, y + al) } else k.rect(cx - w / 2, y, w, al); k.fill() }
+    x.fillStyle = g; forma(x); h.fillStyle = '#303030'; forma(h)
+    if (accesa) { luce.fillStyle = caso(cx, y) > 0.5 ? '#c07c2c' : '#d99a45'; forma(luce); luce.fillStyle = 'rgba(0,0,0,.45)'; luce.fillRect(cx - w * 0.12, y + al * 0.55, w * 0.3, al * 0.45) }
+    for (const l of [-1, 1]) { // le tende
+      const t = (k, col) => { k.fillStyle = col; k.beginPath(); k.moveTo(cx + l * w / 2, y + (arco ? w / 2 : 0)); k.lineTo(cx + l * w * 0.16, y + (arco ? w / 2 : 0)); k.quadraticCurveTo(cx + l * w * 0.38, y + al * 0.5, cx + l * w / 2, y + al * 0.8); k.fill() }
+      t(x, accesa ? 'rgba(255,236,200,.75)' : 'rgba(232,230,222,.5)'); if (accesa) t(luce, 'rgba(120,70,30,.55)')
+    }
   }
-  const stucco = (y) => { box(0, y, 512, 128, '#e9e3d6'); grana(y, 700, 0.1); box(0, y, 512, 6, 'rgba(70,55,40,.35)') }
-  const tavole = (y, col, scuro) => { box(0, y, 512, 128, col); for (let j = 0; j < 128; j += 13) { box(0, y + j, 512, 2, scuro); for (let k = 0; k < 6; k++) box(caso(k, j + y) * 512, y + j, 2, 13, scuro) } grana(y, 500, 0.12) }
-  for (let riga = 0; riga < 12; riga++) {
+  const finestra = (cx, y, w, al, imposte, telaio = '#e9e2d2') => {
+    box(cx - w / 2 - 5, y - 5, w + 10, al + 10, 'rgba(70,50,30,.35)', 120); box(cx - w / 2 - 3.5, y - 3.5, w + 7, al + 7, telaio, 205)
+    vetro(cx, y, w, al)
+    box(cx - w / 2, y, w, 3, 'rgba(10,14,20,.5)'); box(cx - 1.5, y, 3, al, telaio, 170); box(cx - w / 2, y + al * 0.42, w, 2, telaio, 170); luce.fillStyle = '#000'; luce.fillRect(cx - 1.5, y, 3, al); luce.fillRect(cx - w / 2, y + al * 0.42, w, 2)
+    box(cx - w / 2 - 7, y + al + 4, w + 14, 4.5, '#6b4a30', 255); box(cx - w / 2 - 6, y + al + 0.5, w + 12, 4, '#f4f8ff', 250); box(cx - w / 2 - 6, y + al + 8.5, w + 12, 3, 'rgba(30,20,10,.35)')
+    if (imposte) for (const l of [-1, 1]) { const ax = cx + l * (w / 2 + 14); box(ax - 9.5, y - 4, 19, al + 8, 'rgba(30,18,8,.5)', 110); box(ax - 8.5, y - 3, 17, al + 6, imposte, 225); for (let j = 3; j < al; j += 6) box(ax - 6, y + j, 12, 2.5, 'rgba(0,0,0,.3)', 170); box(ax - 8.5, y + al * 0.5 - 1, 17, 2, 'rgba(255,255,255,.18)', 240) }
+    else if (caso(cx + 3, y) > 0.72) { box(cx - w / 2 - 2, y - 9, w + 4, 6, '#b9ad97', 230) } // il cassonetto degli avvolgibili
+  }
+  const stucco = (y) => { box(0, y, 512, 128, '#e9e3d6', 150); grana(y, 700, 0.1); box(0, y, 512, 5, 'rgba(70,55,40,.35)', 190); for (let k = 0; k < 10; k++) box(caso(k, y) * 500, y + 90 + caso(y, k) * 30, 6 + caso(k) * 20, 1.5, 'rgba(110,95,70,.1)') }
+  const tavole = (y, col, scuro) => { box(0, y, 512, 128, col, 165); for (let j = 0; j < 128; j += 13) { box(0, y + j, 512, 2, scuro, 90); box(0, y + j + 2, 512, 1.2, 'rgba(255,225,180,.16)'); for (let k = 0; k < 5; k++) box(caso(k, j + y) * 512, y + j, 1.5, 13, scuro, 100) } for (let k = 0; k < 160; k++) box(caso(k, y + 1) * 512, y + caso(y + 1, k) * 126, 5 + 18 * caso(k, 2), 1, 'rgba(30,14,4,.28)'); grana(y, 500, 0.12) }
+  const sasso = (y, x0, w, y0, al, v) => { box(x0, y + y0, w, al, `rgb(${v + 6},${v},${v - 10})`, 185); box(x0, y + y0, w, 2, 'rgba(255,255,255,.28)', 210); box(x0, y + y0 + al - 2.5, w, 2.5, 'rgba(0,0,0,.32)', 150) }
+  for (let riga = 0; riga < NR; riga++) {
     const y = riga * 128
-    if (riga === R.terra) { stucco(y); box(0, y + 100, 512, 28, '#8d877c'); for (let k = 0; k < 40; k++) box(k * 13 + 1, y + 102 + (k % 2) * 12, 11, 11, `rgba(255,255,255,${0.08 + 0.2 * caso(k)})`); for (const b of [0, 2, 3]) finestra(64 + b * 128, y + 34, 44, 50); box(164, y + 24, 56, 104, '#5a3a22'); box(170, y + 30, 20, 60, '#26374a'); box(194, y + 30, 20, 60, '#26374a'); box(188, y + 76, 4, 10, '#d8c690') }
-    else if (riga === R.imposte) { stucco(y); for (let b = 0; b < 4; b++) finestra(64 + b * 128, y + 34, 40, 56, '#6e4526') }
+    if (riga === R.terra) {
+      stucco(y); box(0, y + 100, 512, 28, '#77716a', 120)
+      for (let k = 0; k < 40; k++) sasso(y, k * 13 + 1, 11, 102 + (k % 2) * 13, 11.5, 120 + 60 * caso(k))
+      for (const b of [0, 2, 3]) finestra(64 + b * 128, y + 34, 44, 50)
+      box(160, y + 20, 64, 108, '#d8d0bd', 200); box(165, y + 25, 54, 103, '#5a3a22', 120); for (let j = 0; j < 4; j++) box(169 + j * 13, y + 90, 9, 36, 'rgba(0,0,0,.25)', 80)
+      vetro(180, y + 32, 18, 48); vetro(204, y + 32, 18, 48); box(190, y + 90, 4, 8, '#d8c690', 255); box(154, y + 14, 76, 6, '#6b4a30', 255); box(154, y + 10, 76, 5, '#f4f8ff', 255)
+      box(236, y + 40, 8, 13, '#2b2b2b', 220); box(237.5, y + 42, 5, 8, '#ffd98c'); luce.fillStyle = '#ffcf7a'; luce.fillRect(237.5, y + 42, 5, 8)
+    }
+    else if (riga === R.imposte) { stucco(y); for (let b = 0; b < 4; b++) finestra(64 + b * 128, y + 34, 40, 56, b % 3 === 2 ? '#7a4a2a' : '#6e4526') }
     else if (riga === R.bianco) { stucco(y); for (let b = 0; b < 4; b++) finestra(64 + b * 128, y + 28, b % 2 ? 40 : 62, b % 2 ? 56 : 84) }
     else if (riga === R.legno) { tavole(y, '#7a4f30', 'rgba(35,18,6,.6)'); for (let b = 0; b < 4; b++) finestra(64 + b * 128, y + 32, 46, 56) }
     else if (riga === R.chiaro) { tavole(y, '#b98a58', 'rgba(70,40,15,.55)'); for (let b = 0; b < 4; b++) finestra(64 + b * 128, y + 34, 42, 52) }
-    else if (riga === R.vetrata) { box(0, y, 512, 128, '#5c4634'); for (let b = 0; b < 8; b++) { box(b * 64 + 5, y + 14, 54, 108, '#22354a'); box(b * 64 + 5, y + 14, 54, 34, '#56718c'); box(b * 64 + 30, y + 14, 3, 108, '#9a8a72') } box(0, y + 6, 512, 8, '#c9b28c') }
-    else if (riga === R.arcate) { stucco(y); box(0, y + 106, 512, 22, '#9a9284'); for (let b = 0; b < 4; b++) { const cx = 64 + b * 128; x.fillStyle = '#e9e2d2'; x.beginPath(); x.arc(cx, y + 54, 41, Math.PI, 0); x.fill(); box(cx - 41, y + 54, 82, 56, '#e9e2d2'); x.fillStyle = '#2b3f54'; x.beginPath(); x.arc(cx, y + 54, 35, Math.PI, 0); x.fill(); box(cx - 35, y + 54, 70, 52, '#22354a'); box(cx - 1.5, y + 20, 3, 86, '#e9e2d2'); box(cx - 35, y + 54, 70, 3, '#e9e2d2') } }
-    else if (riga === R.assi) { box(0, y, 512, 128, '#6d5038'); for (let i = 0; i < 512; i += 17) { box(i, y, 15, 128, `rgba(${caso(i) > 0.5 ? '255,220,180' : '30,15,5'},${0.05 + 0.2 * caso(i, 3)})`); box(i + 15, y, 2, 128, '#24160c') } box(196, y + 40, 40, 36, '#1b1008'); box(420, y + 66, 30, 22, '#1b1008'); grana(y, 500, 0.14) }
-    else if (riga === R.pietra) { box(0, y, 512, 128, '#8b857a'); for (let j = 0; j < 4; j++) for (let i = -1; i < 12; i++) { const v = 110 + 80 * caso(i, j + 9); box(i * 46 + (j % 2) * 23 + 2, y + j * 32 + 2, 42, 28, `rgb(${v + 6},${v},${v - 10})`) } box(230, y + 36, 40, 92, '#2a2018'); grana(y, 700, 0.16) }
-    else if (riga === R.chiesa) { box(0, y, 512, 128, '#eadfbf'); grana(y, 700, 0.1); for (let b = 0; b < 4; b++) { const cx = 64 + b * 128; x.fillStyle = '#f4efe0'; x.beginPath(); x.arc(cx, y + 36, 17, Math.PI, 0); x.fill(); box(cx - 17, y + 36, 34, 62, '#f4efe0'); x.fillStyle = '#33465c'; x.beginPath(); x.arc(cx, y + 36, 12, Math.PI, 0); x.fill(); box(cx - 12, y + 36, 24, 57, '#33465c'); box(cx - 1, y + 25, 2, 68, '#cfc6ac') } box(0, y + 114, 512, 14, '#b7ab92'); box(0, y + 2, 512, 5, '#cbbd98') }
-    else if (riga === R.garage) { box(0, y, 512, 128, '#c9c4ba'); for (let b = 0; b < 4; b++) { box(b * 128 + 14, y + 26, 100, 102, '#3a3f46'); for (let j = 34; j < 128; j += 14) box(b * 128 + 16, y + j, 96, 2, '#565d66') } grana(y, 400, 0.1) }
-    else { box(0, y, 512, 128, '#eeeae2'); grana(y, 500, 0.08) }
+    else if (riga === R.vetrata) { box(0, y, 512, 128, '#5c4634', 190); for (let b = 0; b < 8; b++) { vetro(b * 64 + 32, y + 14, 54, 108); box(b * 64 + 30.5, y + 14, 3, 108, '#9a8a72', 200); box(b * 64 + 5, y + 82, 54, 2.5, '#9a8a72', 200) } box(0, y + 6, 512, 8, '#c9b28c', 250) }
+    else if (riga === R.arcate) {
+      stucco(y); box(0, y + 106, 512, 22, '#8d867a', 130); for (let k = 0; k < 24; k++) sasso(y, k * 22 + 1, 20, 108, 18, 130 + 50 * caso(k, 2))
+      for (let b = 0; b < 4; b++) { const cx = 64 + b * 128; for (const [k, col] of [[x, '#e9e2d2'], [h, '#d0d0d0']]) { k.fillStyle = col; k.beginPath(); k.arc(cx, y + 54, 42, Math.PI, 0); k.fill(); k.fillRect(cx - 42, y + 54, 84, 56) }
+        vetro(cx, y + 19, 70, 87, true); box(cx - 1.5, y + 20, 3, 86, '#e9e2d2', 190); box(cx - 35, y + 54, 70, 3, '#e9e2d2', 190); for (const d of [-18, 18]) box(cx + d - 1, y + 56, 2, 50, '#e9e2d2', 190); luce.fillStyle = '#000'; luce.fillRect(cx - 1.5, y + 20, 3, 86) }
+    }
+    else if (riga === R.assi) { box(0, y, 512, 128, '#6d5038', 170); for (let i = 0; i < 512; i += 17) { box(i, y, 15, 128, `rgba(${caso(i) > 0.5 ? '255,220,180' : '30,15,5'},${0.05 + 0.2 * caso(i, 3)})`); box(i + 15, y, 2, 128, '#24160c', 60); for (let k = 0; k < 4; k++) box(i + 2 + caso(k, i) * 10, y + caso(i, k) * 110, 1, 8 + 14 * caso(k), 'rgba(30,14,4,.35)') } for (const u of [196, 420]) { box(u - 3, y + 37, 46, 42, '#4a3420', 220); box(u, y + 40, 40, 36, '#1b1008', 60) } grana(y, 500, 0.14) }
+    else if (riga === R.pietra) {
+      box(0, y, 512, 128, '#6f6a62', 110)
+      for (let j = 0; j < 5; j++) for (let i = -30, k = 0; i < 512; k++) { const w = 24 + 36 * caso(k, j + 3); sasso(y, i + 1.5, w - 3, j * 25.6 + 1.5, 22.5, 112 + 74 * caso(k, j + 9)); i += w }
+      box(228, y + 34, 44, 94, '#8a6a48', 210); box(232, y + 38, 36, 90, '#2a2018', 70); grana(y, 700, 0.16)
+    }
+    else if (riga === R.chiesa) { box(0, y, 512, 128, '#eadfbf', 150); grana(y, 700, 0.1); for (let b = 0; b < 4; b++) { const cx = 64 + b * 128; x.fillStyle = '#f4efe0'; x.beginPath(); x.arc(cx, y + 36, 17, Math.PI, 0); x.fill(); box(cx - 17, y + 36, 34, 62, '#f4efe0', 210); vetro(cx, y + 24, 24, 69, true); box(cx - 1, y + 25, 2, 68, '#cfc6ac', 180) } box(0, y + 114, 512, 14, '#b7ab92', 200); box(0, y + 2, 512, 5, '#cbbd98', 210) }
+    else if (riga === R.garage) { box(0, y, 512, 128, '#c9c4ba', 160); for (let b = 0; b < 4; b++) { box(b * 128 + 14, y + 26, 100, 102, '#3a3f46', 90); for (let j = 34; j < 128; j += 14) box(b * 128 + 16, y + j, 96, 2, '#565d66', 140) } grana(y, 400, 0.1) }
+    else if (riga === R.ringhiera) { // il parapetto dei balconi: assi traforate, corrimano, gerani d'inverno (abete e palline)
+      box(0, y, 512, 128, '#23150b', 40)
+      for (let i = 0; i < 512; i += 10) { const v = 0.85 + 0.35 * caso(i, 7); box(i + 1, y + 10, 7.6, 118, `rgb(${150 * v},${96 * v},${56 * v})`, 190); box(i + 1, y + 10, 1.4, 118, 'rgba(255,220,170,.3)', 210); box(i + 3.2, y + 46, 3.6, 12, '#1b0f07', 70); box(i + 3.8, y + 66, 2.4, 20, '#1b0f07', 70) }
+      box(0, y, 512, 12, '#6d4427', 250); box(0, y, 512, 4, '#b58459', 255); box(0, y + 116, 512, 12, '#4d2f1a', 220)
+      for (let k = 0; k < 4; k++) { const cx = 40 + k * 128 + 40 * caso(k, 3); box(cx - 26, y + 10, 52, 16, '#3c2414', 230); for (let j = 0; j < 46; j++) { x.fillStyle = caso(j, k) > 0.86 ? '#c2262a' : caso(j, k) > 0.72 ? '#f4f8ff' : `rgb(30,${60 + 40 * caso(k, j)},40)`; x.beginPath(); x.arc(cx - 28 + 56 * caso(j + k, 1), y + 3 + 15 * caso(j, k + 5), 2.5 + 2.5 * caso(j, 9), 0, 7); x.fill() } }
+    }
+    else { box(0, y, 512, 128, '#eeeae2', 150); grana(y, 500, 0.08) }
   }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t
+  // un filo di luce propria (come prima) sotto le finestre accese
+  luce.globalCompositeOperation = 'lighter'; luce.globalAlpha = 0.06; luce.drawImage(c, 0, 0, 512, 128 * NR); luce.globalAlpha = 1
+  // dalle altezze alle normali, a metà risoluzione
+  const W = 512, H = 128 * NR, m = document.createElement('canvas'); m.width = W; m.height = H; const mk = m.getContext('2d', { willReadFrequently: true }); mk.drawImage(ca, 0, 0, W, H)
+  const alte = mk.getImageData(0, 0, W, H).data, n = new ImageData(W, H)
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const q = (u, v) => alte[(Math.min(H - 1, Math.max(0, v)) * W + ((u + W) % W)) * 4] / 255
+    const nx = (q(i - 1, j) - q(i + 1, j)) * 2.2, ny = (q(i, j + 1) - q(i, j - 1)) * 2.2, l = Math.hypot(nx, ny, 1), k = (j * W + i) * 4
+    n.data[k] = 127.5 + 127.5 * nx / l; n.data[k + 1] = 127.5 + 127.5 * ny / l; n.data[k + 2] = 127.5 + 127.5 / l; n.data[k + 3] = 255
+  }
+  mk.putImageData(n, 0, 0)
+  const tex = (img, colore) => { const t = new THREE.CanvasTexture(img); if (colore) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t }
+  const luci = document.createElement('canvas'); luci.width = W; luci.height = H; luci.getContext('2d').drawImage(cl, 0, 0, W, H) // le luci bastano a metà risoluzione (meno memoria)
+  return { map: tex(c, true), normalMap: tex(m), emissiveMap: tex(luci, true) }
 }
 
 /** Un mucchio di triangoli dello stesso materiale: posizione, colore e, per le facciate, il punto del disegno. */
@@ -233,26 +355,61 @@ function scatola(M, P, u, y, v, w, h, d, c, sotto = false) {
 }
 /** Una parete da a a b (in coordinate dell'edificio), col disegno della riga. */
 function parete(F, P, a, b, y0, y1, riga, c, c2 = c, sfasa = 0) {
-  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u1 = sfasa + Math.max(1, Math.round(L / 3.2)) / 4, v0 = 1 - (riga + 1) / 12 + 0.0012, v1 = 1 - riga / 12 - 0.0012
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u1 = sfasa + Math.max(1, Math.round(L / 3.2)) / 4, v0 = 1 - (riga + 1) / NR + 0.0012, v1 = 1 - riga / NR - 0.0012
   F.quad(P(a[0], y0, a[1]), P(b[0], y0, b[1]), P(b[0], y1, b[1]), P(a[0], y1, a[1]), c, c2, [sfasa, v0], [u1, v0], [u1, v1], [sfasa, v1])
 }
-/** Il tetto a due falde col colmo lungo v (davanti–dietro) e lo sporto, spesso. `neve` 0…1: quanta ne resta dal colmo in giù. */
-function falde(T, P, w, d, y, alzata, hex, sporto = 0.8, neve = 1) {
-  const m = w / 2 + sporto, p = d / 2 + sporto, pend = alzata / (w / 2), yg = y - pend * sporto, ym = y + alzata, s = 0.24
-  const orlo = col(hex), sotto = col(0x3a2416), coperto = +neve, bianco = col(0xeef3fb)
+/** Il manto dei tetti: a sinistra le file di tegole (10 m dal colmo alla gronda), a destra la neve posata. */
+function manto() {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d')
+  x.fillStyle = '#b4b4b4'; x.fillRect(0, 0, 256, 512)
+  for (let r = 0, a = 7; r < 37; r++) for (let k = -1, yy = -caso(r, 4) * 14; yy < 512; k++) {
+    const l = 11 + 4 * caso(r, k), v = 150 + 95 * caso(r * 3, k + 2)
+    x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(r * a, yy, a - 1, l - 1.2)
+    x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(r * a + a - 2.2, yy, 2.2, l); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(r * a, yy, 1.2, l - 1.2)
+    yy += l
+  }
+  x.fillStyle = '#fbfcff'; x.fillRect(256, 0, 256, 512)
+  for (let k = 0; k < 2600; k++) { x.fillStyle = `rgba(${caso(k) > 0.5 ? '255,255,255' : '130,160,205'},${0.08 + 0.14 * caso(k, 2)})`; x.beginPath(); x.ellipse(256 + caso(k, 3) * 256, caso(k, 5) * 512, 2 + 6 * caso(k, 7), 2 + 5 * caso(k, 8), 0, 0, 7); x.fill() }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t
+}
+
+/** Il tetto a due falde col colmo lungo v (davanti–dietro) e lo sporto, spesso, con gronde, mantovane, colmo e travetti.
+ *  `neve` 0…1: quanta ne resta dal colmo in giù. M = { T: tinta unita, T2: manto col disegno }. */
+function falde(M, P, w, d, y, alzata, hex, sporto = 0.8, neve = 1) {
+  const T = M.T, m = w / 2 + sporto, p = d / 2 + sporto, pend = alzata / (w / 2), yg = y - pend * sporto, ym = y + alzata, s = 0.24
+  const sotto = col(0x3a2416), legno = col(0x4a2f1c), coperto = +neve, bianco = col(0xeef3fb)
   for (const l of [-1, 1]) {
     const gira = (a, b, c, e, co) => (l > 0 ? T.quad(a, b, c, e, co) : T.quad(e, c, b, a, co))
     // la falda a fasce: neve dal colmo fin dove è rimasta, sotto si vedono le file di tegole
-    const punto = (f, v) => P(l * m * f, ym + s - (ym - yg) * f, v), fasce = coperto >= 1 ? [0, 1] : [0, ...[1, 2, 3, 4, 5, 6, 7].map((k) => k / 7)]
-    for (let k = 0; k + 1 < fasce.length; k++) {
-      const a = fasce[k], b = fasce[k + 1], nevosa = a < coperto - 0.01
-      gira(punto(b, p), punto(b, -p), punto(a, -p), punto(a, p), nevosa ? bianco : col(hex, k % 2 ? 1.28 : 1.02))
+    const punto = (f, v) => P(l * m * f, ym + s - (ym - yg) * f, v), L = Math.hypot(m, ym - yg)
+    for (const [a, b, nevosa] of coperto >= 0.99 ? [[0, 1, true]] : coperto <= 0.01 ? [[0, 1, false]] : [[0, coperto, true], [coperto, 1, false]]) {
+      const u = (f) => (nevosa ? 0.52 + 0.46 * f : Math.min(0.49, 0.01 + f * L / 20.5)), q = [punto(b, p), punto(b, -p), punto(a, -p), punto(a, p)], uv = [[u(b), p / 10], [u(b), -p / 10], [u(a), -p / 10], [u(a), p / 10]]
+      if (l < 0) { q.reverse(); uv.reverse() }
+      M.T2.quad(q[0], q[1], q[2], q[3], nevosa ? bianco : col(hex, 1.5), nevosa ? bianco : col(hex, 1.5), ...uv)
     }
     gira(P(l * m, yg, -p), P(l * m, yg, p), P(0, ym, p), P(0, ym, -p), sotto)
-    gira(P(l * m, yg, p), P(l * m, yg, -p), P(l * m, yg + s, -p), P(l * m, yg + s, p), orlo)
-    gira(P(l * m, yg, p), P(l * m, yg + s, p), P(0, ym + s, p), P(0, ym, p), orlo)
-    gira(P(0, ym, -p), P(0, ym + s, -p), P(l * m, yg + s, -p), P(l * m, yg, -p), orlo)
+    gira(P(l * m, yg, p), P(l * m, yg, -p), P(l * m, yg + s, -p), P(l * m, yg + s, p), legno)
+    gira(P(l * m, yg, p), P(l * m, yg + s, p), P(0, ym + s, p), P(0, ym, p), legno)
+    gira(P(0, ym, -p), P(0, ym + s, -p), P(l * m, yg + s, -p), P(l * m, yg, -p), legno)
+    // il canale di gronda e le teste dei travetti
+    scatola(T, P, l * (m + 0.07), yg + 0.04, 0, 0.16, 0.12, 2 * p, col(0x6f767d), true)
+    for (let v = -d / 2 + 0.2; v <= d / 2; v += 1.6) scatola(T, P, l * (w / 2 + sporto * 0.45), y - pend * sporto * 0.45 - 0.1, v, sporto * 0.85, 0.14, 0.14, legno, true)
+    if (coperto < 0.6) { const f = 0.86, yy = ym + s - (ym - yg) * f; scatola(T, P, l * m * f, yy + 0.09, 0, 0.09, 0.13, 2 * p - 0.3, col(0x6b665e)) } // i fermaneve
   }
+  scatola(T, P, 0, ym + s + 0.03, 0, 0.34, 0.14, 2 * p + 0.04, coperto > 0.02 ? bianco : col(hex, 0.7))
+}
+
+/** Un abbaino sulla falda `l`, alla quota di mezzo: muretto, finestra e il suo tettuccio. */
+function abbaino(M, P, a, h, alzata, l, v, riga, hex, neve) {
+  const u = l * a * 0.27, y = h + alzata * (1 - 0.54) + 0.2, fronte = l * (a * 0.27 + 1.1), k = 0.0035
+  const Q = [[fronte, v + l * 0.85], [fronte, v - l * 0.85]], vv = 1 - riga / NR - 0.02, v0 = 1 - (riga + 1) / NR + 0.02
+  M.F.quad(M.P(Q[0][0], y - 0.35, Q[0][1]), M.P(Q[1][0], y - 0.35, Q[1][1]), M.P(Q[1][0], y + 1, Q[1][1]), M.P(Q[0][0], y + 1, Q[0][1]), col(0xffffff), col(0xffffff), [k, v0], [0.25 - k, v0], [0.25 - k, vv], [k, vv])
+  for (const d of [-1, 1]) { // le guance e le due faldine
+    const g = (q) => (d * l > 0 ? q : q.reverse())
+    M.T.quad(...g([P(fronte, y - 0.35, v + d * 0.85), P(u - l * 0.9, y + 0.9, v + d * 0.85), P(u - l * 0.9, y + 1, v + d * 0.85), P(fronte, y + 1, v + d * 0.85)]), col(0x5a3d28))
+    M.T.quad(...g([P(fronte + l * 0.3, y + 1, v + d * 1.1), P(u - l * 1.6, y + 1.3, v + d * 1.1), P(u - l * 1.6, y + 1.75, v), P(fronte + l * 0.3, y + 1.55, v)]), neve > 0.3 ? col(0xeef3fb) : col(hex, 1.2))
+  }
+  M.T.tri(P(fronte, y + 1, v - l * 0.85), P(fronte, y + 1.45, v), P(fronte, y + 1, v + l * 0.85), col(0x6a4a30))
 }
 
 export class Paese {
@@ -260,33 +417,32 @@ export class Paese {
     this.mondo = mondo; this.gruppo = new THREE.Group(); this.edifici = []
     this.celle = new Set(); this.muri = new Map(); this._p = {}
     this.zone = new Map()
-    const annessi = mondo.impianti.flatMap((i) => [...i.annessi.map((a) => [a.x, a.z, Math.max(a.D.w, a.D.d) / 2 - 2]), [i.valle[0], i.valle[1], 9], [i.monte[0], i.monte[1], 9]])
     // i contorni veri di OpenStreetMap; CASE (a occhio) serve a dare tipo e colori, vedi strumenti/edifici.mjs
     const suolo = { p: [], c: [] }
-    for (const [x, z, w, d, g, piani, tipo] of CASE_VERE) {
-      const giro = g * Math.PI / 180
-      const posto = this.posto(x, z, w, d, giro, annessi)
-      if (!posto) continue
-      this.casa(posto[0], posto[1], w, d, giro, piani, tipo)
-      if (posto[1] > -700) continue
+    for (const { x, z, w, d, giro, piani, tipo } of impronte(mondo)) {
+      this.casa(x, z, w, d, giro, piani, tipo)
+      if (z > -700) continue
       // in fondo valle: il cortile pulito attorno alla casa e, vicino, un pezzo di prato scoperto
-      const [cx, cz] = posto, a = caso(cx, cz), b = caso(cz, cx)
+      const cx = x, cz = z, a = caso(cx, cz), b = caso(cz, cx)
       this.chiazza(suolo, cx, cz, w / 2 + 3 + a * 2, d / 2 + 3 + b * 2, giro, a > 0.5 ? 0x8f9298 : 0x9d9a92, a * 9, 0.4)
-      if (b > 0.3) for (let k = 0; k < 4; k++) this.chiazza(suolo, cx + (caso(cx, k) - 0.5) * 40, cz + (caso(cz, k + 3) - 0.5) * 40, 2 + caso(a, k) * 3.5, 1.5 + caso(b, k) * 3, caso(cx, k + 7) * 6, caso(cz, k) > 0.5 ? 0xa29c6e : 0xb3a57c, b * 11 + k)
+      if (b > 0.3) for (let k = 0; k < 4; k++) this.chiazza(suolo, cx + (caso(cx, k) - 0.5) * 40, cz + (caso(cz, k + 3) - 0.5) * 40, 2 + caso(a, k) * 3.5, 1.5 + caso(b, k) * 3, caso(cx, k + 7) * 6, caso(cz, k) > 0.5 ? 0x878165 : 0x7b735f, b * 11 + k)
     }
     this.chiesa(...mappa('e', 508, 355), 17 * Math.PI / 180)
     this.cappella(584, 1625, 0.3)
-    for (const t of tracciati()) this.strada(t.p, t.largo)
+    this.strade()
     for (const q of PARCHI) this.parcheggio(...q)
+    segnaStrade((x, z) => this.asfalto.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)))
     // si cuce tutto in poche maglie, una terna per quartiere
-    const mappaF = facciate()
-    const matF = inverno(new THREE.MeshStandardMaterial({ map: mappaF, vertexColors: true, roughness: 0.85, emissiveMap: mappaF, emissive: 0xffffff, emissiveIntensity: 0.06 }))
+    const matF = inverno(new THREE.MeshStandardMaterial({ ...facciate(), vertexColors: true, roughness: 0.85, emissive: 0xffffff, emissiveIntensity: 0.8 }))
     const matT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.05 })
     const matS = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 })
-    for (const Z of this.zone.values()) for (const [M, mat, ombra] of [[Z.F, matF, true], [Z.T, matT, true], [Z.S, matS, false]]) {
+    const vie = materialiStrade()
+    const matR = new THREE.MeshStandardMaterial({ map: manto(), vertexColors: true, roughness: 0.8, envMapIntensity: 0.6 })
+    for (const Z of this.zone.values()) for (const [M, mat, ombra] of [[Z.F, matF, true], [Z.T, matT, true], [Z.S, matS, false], [Z.R, matR, true]]) {
       if (!M.p.length) continue
       const o = M.maglia(mat); o.castShadow = ombra; o.receiveShadow = true; o.matrixAutoUpdate = false; this.gruppo.add(o)
     }
+    for (const Z of this.zone.values()) for (const [M, mat] of [[Z.A, vie.via], [Z.W, vie.muro]]) if (M.i.length) this.gruppo.add(M.maglia(mat))
     this.zone = null
     if (suolo.p.length) {
       const g = new THREE.BufferGeometry()
@@ -297,24 +453,9 @@ export class Paese {
     mondo.scena.add(this.gruppo)
   }
 
-  zona(x, z) { const k = Math.round(x / 450) * 1000 + Math.round(z / 450); let q = this.zone.get(k); if (!q) this.zone.set(k, (q = { F: new Mucchio(), T: new Mucchio(), S: new Mucchio() })); return q }
+  zona(x, z) { const k = Math.round(x / 450) * 1000 + Math.round(z / 450); let q = this.zone.get(k); if (!q) this.zone.set(k, (q = { F: new Mucchio(), T: new Mucchio(), S: new Mucchio(), R: new Mucchio(), A: new Tela(), W: new Tela() })); return q }
   suolo(x, z) { return this.mondo.altezza(x, z) }
   margine(x, z) { return this.mondo.piste.vicina(x, z, this._p).margine }
-
-  /** Le piste del gioco sono più larghe di quelle vere: chi ci finisce dentro si scosta di poco, o non si fa. */
-  posto(x, z, w, d, giro, annessi) {
-    const libero = (cx, cz) => {
-      const P = posa(cx, cz, giro)
-      for (let u = -w / 2; u <= w / 2 + 0.1; u += w / Math.ceil(w / 4)) for (let v = -d / 2; v <= d / 2 + 0.1; v += d / Math.ceil(d / 4)) {
-        const [a, , b] = P(u, 0, v)
-        if (this.margine(a, b) > -1 || annessi.some(([p, q, r]) => Math.hypot(a - p, b - q) < r)) return false
-      }
-      return true
-    }
-    if (libero(x, z)) return [x, z]
-    for (const r of [5, 10, 16]) for (let k = 0; k < 8; k++) { const a = x + r * Math.cos(k * Math.PI / 4), b = z + r * Math.sin(k * Math.PI / 4); if (libero(a, b)) return [a, b] }
-    return null
-  }
 
   occupa(x, z, r) { for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) this.celle.add(i * 8192 + j) }
   /** Qui c'è una casa, una strada o un parcheggio: niente alberi. */
@@ -345,17 +486,39 @@ export class Paese {
     return [basso, basso + (alto - basso) * 0.5]
   }
 
+  /** Una casa. Gli alberghi grandi non sono un blocco solo: due ali e un corpo basso in mezzo, o corpi in fila di altezze diverse. */
   casa(x, z, w, d, giro, piani, tipo) {
-    const t = TIPI[tipo], Z = this.zona(x, z), F = Z.F, T = Z.T
     // il colmo va lungo il lato lungo: se la casa è larga, la si gira di un quarto e il frontone guarda di lato
     let g = giro, a = w, b = d
     if (w > d * 1.25) { g = giro + Math.PI / 2; a = d; b = w }
-    const P = posa(x, z, g), [basso, y] = this.appoggio(x, z, a, b, g), seme = x * 0.7 + z * 1.3
+    const P = posa(x, z, g), [basso, y] = this.appoggio(x, z, a, b, g)
+    const parte = (uc, vc, la, lb, p, t = tipo, giu = 0) => { const [cx, , cz] = P(uc, 0, vc); this.corpo(cx, cz, la, lb, g, p, t, basso, y - giu) }
+    const fila = (uc, la, lb, p) => { // corpi in fila lungo il colmo
+      const n = Math.max(1, Math.round(lb / 26))
+      for (let k = 0; k < n; k++) parte(uc + (n > 1 ? (k % 2 ? 0.7 : -0.7) : 0), -lb / 2 + (k + 0.5) * lb / n, la * (k % 2 && n > 1 ? 0.9 : 1), lb / n - (n > 1 ? 0.4 : 0), Math.max(2, p - (k % 2)))
+    }
+    if (a > 27 && b > 27) {
+      const la = Math.min(17, a * 0.36)
+      fila(-(a - la) / 2, la, b, piani); fila((a - la) / 2, la, b * 0.86, piani)
+      parte(0, -b * 0.18, a - 2 * la + 0.6, Math.min(15, b * 0.4), Math.max(1, piani - 2), 'negozio')
+    } else if (b > 42) fila(0, a, b, piani)
+    else parte(0, 0, a, b, piani)
+    this.ingombra(x, z, w, d, giro)
+  }
+
+  /** Un corpo di fabbrica: muri col disegno, zoccolo, balconi, tetto, abbaini e camini. `a` largo, `b` lungo il colmo. */
+  corpo(x, z, a, b, g, piani, tipo, basso, y) {
+    const t = TIPI[tipo], Z = this.zona(x, z), F = Z.F, T = Z.T, P = posa(x, z, g), seme = x * 0.7 + z * 1.3
     const hPiano = t.basso ? 2.5 : 2.85, h = y + piani * hPiano
     const tinta = col(t.tinta ?? [0xffffff, 0xfaf1e0, 0xf3f0ea, 0xfff8ea][Math.floor(caso(seme) * 4)])
     const lati = [[[-a / 2, b / 2], [a / 2, b / 2]], [[a / 2, b / 2], [a / 2, -b / 2]], [[a / 2, -b / 2], [-a / 2, -b / 2]], [[-a / 2, -b / 2], [-a / 2, b / 2]]]
     for (const [i, [p, q]] of lati.entries()) {
-      parete(F, P, p, q, basso - 0.8, y + 0.02, R.pietra, col(0xffffff, 0.72), col(0xffffff, 0.95), 0.3 * i)
+      // sotto il pavimento: uno zoccolo di pietra; se il terreno scende, un piano seminterrato intonacato con le sue finestre
+      if (y - basso > 1.5) {
+        parete(F, P, p, q, basso - 0.8, basso + 0.35, R.pietra, col(0xffffff, 0.8), col(0xffffff, 0.8), 0.3 * i)
+        const n = Math.ceil((y - basso - 0.35) / 2.85), hs = (y - basso - 0.35) / n
+        for (let k = 0; k < n; k++) parete(F, P, p, q, basso + 0.35 + k * hs, basso + 0.35 + (k + 1) * hs, R.terra, col(tinta.getHex(), 0.9), col(tinta.getHex(), 0.9), 0.25 * (i + k))
+      } else parete(F, P, p, q, basso - 0.8, y + 0.02, R.pietra, col(0xffffff, 0.72), col(0xffffff, 0.95), 0.3 * i)
       for (let n = 0; n < piani; n++) {
         const riga = t.piani[Math.min(t.piani.length - 1, n === piani - 1 && piani > 1 ? t.piani.length - 1 : n)]
         const legno = riga === R.legno || riga === R.chiaro || riga === R.assi || riga === R.pietra
@@ -363,6 +526,8 @@ export class Paese {
         parete(F, P, p, q, y + n * hPiano, y + (n + 1) * hPiano, riga, n === 0 ? col(base.getHex(), 0.82) : base, n === piani - 1 ? col(base.getHex(), 0.74) : base, (i % 2) * 0.25)
       }
     }
+    // gli spigoli: i cantonali di pietra o le teste delle travi
+    if (!t.basso) for (const u of [-a / 2, a / 2]) for (const v of [-b / 2, b / 2]) scatola(T, P, u, (y + h) / 2, v, 0.22, h - y, 0.22, col(t.timpano === R.bianco ? 0xcfc6b2 : 0x5a3b24))
     // quale faccia è il davanti: quella che guarda più a sud
     const facce = [[0, 1, a, b], [1, 0, b, a], [0, -1, a, b], [-1, 0, b, a]].map(([du, dv, largo, via]) => ({ du, dv, largo, via, sud: du * -Math.sin(g) + dv * Math.cos(g) })).sort((m, n) => n.sud - m.sud)
     // in paese (in fondo valle) molti tetti sono liberi, del tutto o in parte; in quota restano bianchi
@@ -371,33 +536,38 @@ export class Paese {
       const yb = y + (piani - 1 - k) * hPiano + 0.05
       for (const f of facce.slice(0, tipo === 'albergo' || tipo === 'wsh' || tipo === 'lodge' ? 2 : 1)) {
         const fuori = f.via / 2 + 0.55, lu = f.largo - 0.7
-        const Q = (u, yy, v) => (f.dv ? P(u, yy, f.dv * v) : P(f.du * v, yy, -u))
-        // i versi delle facce restano giusti anche quando lo specchio è doppio
-        const M = f.dv < 0 || f.du < 0 ? rovescio(T) : T
-        scatola(M, Q, 0, yb, fuori, lu, 0.16, 1.15, col(0x3d2a1b), true)
-        scatola(M, Q, 0, yb + 0.62, fuori + 0.54, lu, 0.86, 0.07, col(tipo === 'albergo' || tipo === 'sepp' ? 0x6b4428 : 0x7c5535), true)
-        scatola(M, Q, 0, yb + 1.1, fuori + 0.54, lu + 0.1, 0.1, 0.14, col(neve > 0.5 ? 0xeef3fb : 0x5a3d28))
+        const Q = (u, yy, v) => (f.dv ? P(f.dv * u, yy, f.dv * v) : P(f.du * v, yy, -f.du * u))
+        scatola(T, Q, 0, yb, fuori, lu, 0.16, 1.15, col(0x3d2a1b), true)
+        const v = fuori + 0.56, x0 = -lu / 2, x1 = lu / 2, v0 = 1 - (R.ringhiera + 1) / NR + 0.0012, v1 = 1 - R.ringhiera / NR - 0.0012, n = lu / 6.4, tono = col(tipo === 'albergo' || tipo === 'sepp' ? 0xd9c2a8 : 0xffffff)
+        F.quad(Q(x0, yb + 0.08, v), Q(x1, yb + 0.08, v), Q(x1, yb + 1.08, v), Q(x0, yb + 1.08, v), tono, tono, [0, v0], [n, v0], [n, v1], [0, v1])
+        for (const l of [-1, 1]) scatola(T, Q, l * lu / 2, yb + 0.58, fuori + 0.05, 0.09, 1.0, 1.05, col(0x5c3d26))
+        scatola(T, Q, 0, yb + 1.12, v, lu + 0.1, 0.08, 0.14, col(neve > 0.5 ? 0xeef3fb : 0x6b4a30))
+        for (let u = x0 + 0.3; u < x1; u += 3.1) scatola(T, Q, u, yb - 0.24, fuori - 0.15, 0.16, 0.32, 0.8, col(0x4a2f1c), true) // le mensole
       }
     }
     if (t.piatto) scatola(T, P, 0, h + 0.2, 0, a + 0.8, 0.4, b + 0.8, col(t.tetto))
     else {
       const alzata = Math.min(a * (tipo === 'stallaRossa' ? 0.22 : 0.23), 4.6), sporto = t.basso ? 0.6 : 0.95
       for (const l of [-1, 1]) {
-        const v0 = 1 - (t.timpano + 1) / 12, vm = 1 - t.timpano / 12, n = Math.max(1, Math.round(a / 3.2)) / 4, c = col(0xffffff, 0.86)
+        const v0 = 1 - (t.timpano + 1) / NR, vm = 1 - t.timpano / NR, n = Math.max(1, Math.round(a / 3.2)) / 4, c = col(0xffffff, 0.86)
         const p = P(-a / 2 * l, h, l * b / 2), q = P(a / 2 * l, h, l * b / 2), m = P(0, h + alzata, l * b / 2)
         F.tri(p, q, m, c, c, c, [0, v0 + 0.001], [n, v0 + 0.001], [n / 2, vm - 0.001])
       }
-      falde(T, P, a, b, h, alzata, t.tetto, sporto, neve)
-      if (t.pannelli) for (let v = -b / 2 + 2; v < b / 2 - 1; v += 3.4) for (const l of [-1, 1]) {
-        const yy = (u) => h + alzata * (1 - Math.abs(u) / (a / 2)) + 0.3, p = [P(l * a * 0.42, yy(a * 0.42), v), P(l * a * 0.1, yy(a * 0.1), v), P(l * a * 0.1, yy(a * 0.1), v + 2.6), P(l * a * 0.42, yy(a * 0.42), v + 2.6)]
-        if (l < 0) p.reverse(); Z.S.quad(...p, col(0x16213a))
+      falde({ T, T2: Z.R }, P, a, b, h, alzata, t.tetto, sporto, neve)
+      if (!t.basso && a > 9 && b > 12) { // abbaini sulle case grandi
+        const n = Math.min(4, Math.floor(b / 9)), Q = { T, F, P }
+        for (let k = 0; k < n; k++) for (const l of [-1, 1]) if (caso(seme + k, l) > 0.35) abbaino(Q, P, a, h, alzata, l, -b / 2 + (k + 0.5) * b / n, t.piani.at(-1), t.tetto, neve)
       }
-      if (!t.basso) for (let k = 0; k < (a * b > 260 ? 2 : 1); k++) {
-        const u = (k ? -1 : 1) * a * 0.22, v = (caso(seme, k) - 0.5) * b * 0.5, yy = h + alzata * (1 - Math.abs(u) / (a / 2))
-        scatola(T, P, u, yy + 0.55, v, 0.7, 1.3, 0.7, col(0xb9b2a4)); scatola(T, P, u, yy + 1.3, v, 0.95, 0.2, 0.95, col(0x2b3036), true)
+      const falda = (u) => h + alzata * (1 - Math.abs(u) / (a / 2)) + 0.3
+      if (t.pannelli || (neve < 0.5 && !t.basso && caso(seme, 11) > 0.55)) for (let v = -b / 2 + 2; v < b / 2 - 3; v += 3.4) for (const l of t.pannelli ? [-1, 1] : [caso(seme, 13) > 0.5 ? 1 : -1]) {
+        const q = [P(l * a * 0.42, falda(a * 0.42), v), P(l * a * 0.12, falda(a * 0.12), v), P(l * a * 0.12, falda(a * 0.12), v + 2.9), P(l * a * 0.42, falda(a * 0.42), v + 2.9)]
+        if (l > 0) q.reverse(); Z.S.quad(...q, col(0x14203a))
+      }
+      if (!t.basso) for (let k = 0; k < Math.max(1, Math.min(4, Math.round(a * b / 190))); k++) {
+        const u = (k % 2 ? -1 : 1) * a * (0.12 + 0.14 * caso(seme, k + 2)), v = (-0.5 + (k + 0.5) / Math.max(1, Math.min(4, Math.round(a * b / 190)))) * b * 0.8, yy = falda(u) - 0.3
+        scatola(T, P, u, yy + 0.55, v, 0.7, 1.3, 0.7, col(k % 2 ? 0xd9d2c4 : 0xb9b2a4)); scatola(T, P, u, yy + 1.3, v, 0.95, 0.14, 0.95, col(0x2b3036), true); scatola(T, P, u, yy + 1.46, v, 0.8, 0.12, 0.8, col(neve > 0 ? 0xeef3fb : 0x4a4e54))
       }
     }
-    this.ingombra(x, z, w, d, giro)
   }
 
   /** La parrocchiale di Sant'Andrea: navata col tetto ripido d'ardesia, abside tonda e campanile giallo con la guglia rossa. */
@@ -447,8 +617,13 @@ export class Paese {
     // il camposanto col muretto e le croci
     const giro2 = [[415, 392], [422, 432], [452, 447], [490, 442], [516, 408], [508, 386]].map((q) => mappa('e', ...q))
     for (let k = 0; k + 1 < giro2.length; k++) {
-      const [ax, az] = giro2[k], [bx, bz] = giro2[k + 1], lu = Math.hypot(bx - ax, bz - az), M = posa((ax + bx) / 2, (az + bz) / 2, Math.atan2(-(bz - az), bx - ax)), yy = this.suolo((ax + bx) / 2, (az + bz) / 2)
-      scatola(T, M, 0, yy + 0.3, 0, lu + 0.4, 1.9, 0.45, col(0xd9cdae)); scatola(T, M, 0, yy + 1.32, 0, lu + 0.5, 0.16, 0.6, col(0x6a3a2e), true)
+      const [ax, az] = giro2[k], [bx, bz] = giro2[k + 1], lu = Math.hypot(bx - ax, bz - az), ang = Math.atan2(-(bz - az), bx - ax), n = Math.ceil(lu / 3)
+      // a tratti corti che seguono il terreno: intonaco, coppi scuri, un filo di neve e i pilastrini
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.5) / n, cx = ax + (bx - ax) * t, cz = az + (bz - az) * t, M = posa(cx, cz, ang), yy = this.suolo(cx, cz), l = lu / n + 0.08
+        scatola(T, M, 0, yy + 0.25, 0, l, 1.8, 0.42, col(0xd9d2c0, 0.95)); scatola(T, M, 0, yy + 1.22, 0, l + 0.04, 0.14, 0.62, col(0x6a3a2e), true); scatola(T, M, 0, yy + 1.33, 0, l, 0.08, 0.46, col(0xeef3fb), true)
+        scatola(T, M, -l / 2, yy + 0.4, 0, 0.36, 2.1, 0.6, col(0xcfc6b2))
+      }
       this.occupa((ax + bx) / 2, (az + bz) / 2, lu / 2)
     }
     for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) {
@@ -466,7 +641,7 @@ export class Paese {
     scatola(T, P, 0, (basso - 0.8 + y) / 2, 0, 6, y - basso + 0.8, 8.6, col(0x8d877c))
     scatola(T, P, 0, y + 1.75, 0, 5.2, 3.5, 7.6, crema)
     for (const u of [-2.55, 2.55]) for (const v of [-3.75, 3.75]) scatola(T, P, u, y + 1.75, v, 0.24, 3.5, 0.24, col(0xc58a72))
-    falde(T, P, 5.2, 7.6, y + 3.5, 2.7, 0x55585c, 0.5, false)
+    falde({ T, T2: this.zona(x, z).R }, P, 5.2, 7.6, y + 3.5, 2.7, 0x55585c, 0.5, false)
     for (const [v, s] of [[3.8, 1], [-3.8, -1]]) T.tri(P(-2.6 * s, y + 3.5, v), P(2.6 * s, y + 3.5, v), P(0, y + 6.2, v), crema)
     scatola(T, P, 0, y + 6.6, 2.3, 1.1, 1.5, 1.1, crema); for (const d of [0, 1]) scatola(T, P, 0, y + 6.85, 2.3, d ? 1.14 : 0.4, 0.55, d ? 0.4 : 1.14, col(0x14100c), true)
     for (let k = 0; k < 4; k++) { const A = (k + 0.5) / 4 * 6.2832, B = (k + 1.5) / 4 * 6.2832; T.tri(P(0.95 * Math.sin(A), y + 7.35, 2.3 + 0.95 * Math.cos(A)), P(0.95 * Math.sin(B), y + 7.35, 2.3 + 0.95 * Math.cos(B)), P(0, y + 9.5, 2.3), col(0x8e3226)) }
@@ -476,37 +651,21 @@ export class Paese {
     this.ingombra(x, z, 6, 9, giro)
   }
 
-  /** Strada spalata: asfalto scuro in mezzo, ai bordi il muretto di neve; segue il terreno. */
-  strada(fitti, largo) {
-    const m = largo / 2
-    let prima = null, fatta = 0
-    for (let k = 0; k < fitti.length; k++) {
-      const [x, z] = fitti[k], a = fitti[Math.max(0, k - 1)], b = fitti[Math.min(fitti.length - 1, k + 1)]
-      const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L
-      if (this.margine(x, z) > -1.5 - largo / 2) { prima = null; continue } // dove passa una pista, la strada si interrompe
-      const valle = z < -700, q = 0.8 + 0.4 * caso(k, m)   // in paese poca neve ai lati, in quota i muretti dello spazzaneve
-      const bordo = col(valle ? 0xb9b4a8 : 0xe2e8f2, q > 1 ? 1 : 0.94), terra = col(valle ? 0x827a68 : 0xcfd6e2, q), asfalto = col(0x44484f, 0.95 + 0.1 * caso(k, 3))
-      const alto = valle ? 0.34 * q : 0.6 * q
-      const fianco = [[-m - (valle ? 1.5 : 1.8), 0.02, terra], [-m - 0.6, alto, bordo], [-m - 0.05, 0.27, asfalto], [-m * 0.5, 0.33, asfalto], [0, 0.34, asfalto], [m * 0.5, 0.33, asfalto], [m + 0.05, 0.27, asfalto], [m + 0.6, alto, bordo], [m + (valle ? 1.5 : 1.8), 0.02, terra]]
-      const asse = this.mondo.grezza(x, z) // in piano da un bordo all'altro; le banchine di fuori si raccordano al terreno
-      const ora = fianco.map(([s, su, c], i) => { const px = x + nx * s, pz = z + nz * s, giu = this.suolo(px, pz); return { p: [px, i === 0 || i === 8 ? giu + su : Math.max(asse + su, giu + su * 0.4), pz], c } })
-      ora.lato = (s) => { const px = x + nx * s, pz = z + nz * s; return [px, Math.max(asse + 0.375, this.suolo(px, pz) + 0.19), pz] }
-      this.occupa(x, z, largo / 2 + 1.5)
-      if (prima) {
-        const S = this.zona(x, z).S
-        for (let i = 0; i < 8; i++) {
-          const piano = i > 1 && i < 6 // l'asfalto è di un colore solo, lo stacco dai bordi è netto
-          const c0 = piano ? asfalto : ora[i].c, c1 = piano ? asfalto : ora[i + 1].c
-          S.tri(prima[i].p, prima[i + 1].p, ora[i + 1].p, c0, c1, c1); S.tri(prima[i].p, ora[i + 1].p, ora[i].p, c0, c1, c0)
-        }
-        if (largo >= 4.4) { // righe bianche ai lati e, sulle strade larghe, la mezzeria tratteggiata
-          const bianco = col(0xd9dde2), riga = (s, meta) => { const a0 = prima.lato(s - meta), a1 = prima.lato(s + meta), b0 = ora.lato(s - meta), b1 = ora.lato(s + meta); S.quad(a0, a1, b1, b0, bianco) }
-          riga(-m + 0.45, 0.09); riga(m - 0.45, 0.09)
-          if (largo >= 6 && fatta++ % 2 === 0) riga(0, 0.1)
-        }
-      }
-      prima = ora
+  /** Le strade (vedi strade.js) e quello che ci sta ai lati. */
+  strade() {
+    this.asfalto = new Set()
+    for (const { p, largo } of tracciati()) for (const [x, z] of p) if (this.margine(x, z) <= -1.5 - largo / 2) for (let u = -largo / 2 - 1; u <= largo / 2 + 1; u += 2) for (let v = -largo / 2 - 1; v <= largo / 2 + 1; v += 2) this.asfalto.add(Math.floor((x + u) / 4) * 8192 + Math.floor((z + v) / 4))
+    const vetta = (x, z, y) => { const { T } = this.zona(x, z), P = posa(x, z, 0); scatola(T, P, 0, y + 0.8, 0, 0.09, 1.6, 0.09, col(0xe0601c)); scatola(T, P, 0, y + 1.5, 0, 0.11, 0.22, 0.11, col(0x17181a), true) }
+    const steccato = ([ax, az], [bx, bz]) => { // due stanghe e il paletto, come quelli dei prati di Racines
+      const L = Math.hypot(bx - ax, bz - az), g = Math.atan2(-(bz - az), bx - ax), { T } = this.zona(ax, az)
+      const ya = this.suolo(ax, az), yb = this.suolo(bx, bz), c = Math.cos(g), sn = Math.sin(g)
+      scatola(T, posa(ax, az, g), 0, ya + 0.5, 0, 0.13, 1.05, 0.13, col(0x6b5138))
+      for (const h of [0.42, 0.78]) { const P = (u, y, v) => [ax + u * c + v * sn, y + h + ya + (yb - ya) * (u / L), az - u * sn + v * c]; scatola(T, P, L / 2, 0, 0, L, 0.09, 0.05, col(0x8a6c4c), true) }
     }
+    strade(tracciati(), {
+      suolo: (x, z) => this.suolo(x, z), grezza: (x, z) => this.mondo.grezza(x, z), margine: (x, z) => this.margine(x, z),
+      zona: (x, z) => this.zona(x, z), occupa: (x, z, r) => this.occupa(x, z, r), casa: (x, z) => !!this.urto(x, z), palo: vetta, steccato,
+    })
   }
   /** Una chiazza senza neve (erba d'inverno, ghiaia, asfalto pulito), sfumata nel bianco intorno. */
   chiazza(B, x, z, rx, rz, giro, hex, seme, forma = 1) {
@@ -553,6 +712,3 @@ export class Paese {
     T.quad(P(t[3][0], y + 1.55, t[3][1]), P(t[2][0], y + 1.55, t[2][1]), P(t[1][0], y + 1.55, t[1][1]), P(t[0][0], y + 1.55, t[0][1]), c)
   }
 }
-
-/** Per le facce specchiate: lo stesso mucchio, coi triangoli girati. */
-function rovescio(M) { return { quad: (a, b, c, d, col1) => M.quad(d, c, b, a, col1) } }
