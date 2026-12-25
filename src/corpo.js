@@ -146,7 +146,10 @@ export class Corpo {
     const lungo = dist(c.img[P.spallaS], c.img[P.ancaS]) || 0.2
     for (const [gruppo, da, a] of [[[[11, 12], [13, 14], [23, 24]], 0, 24], [[[25, 26], [27, 28]], 25, 32]]) {
       const [no, si] = quanto(gruppo)
-      if (no > lungo * 0.5 && si < no * 0.4) { this.scambi++; for (const [i, j] of COPPIE) if (i >= da && j <= a) { [p[i], p[j]] = [p[j], p[i]]; [w[i], w[j]] = [w[j], w[i]] } }
+      const scambiati = no > lungo * 0.5 && si < no * 0.4
+      // Uno scambio del modello dura un attimo. Sulla tavola ci si gira davvero: se dura, il busto è girato e va creduto.
+      if (this.siGira && da === 0) { this.girato = scambiati ? (this.girato ?? 0) + dt : 0; if (this.girato > 0.25) { this.girato = 0; continue } }
+      if (scambiati) { this.scambi++; for (const [i, j] of COPPIE) if (i >= da && j <= a) { [p[i], p[j]] = [p[j], p[i]]; [w[i], w[j]] = [w[j], w[i]] } }
     }
   }
 
