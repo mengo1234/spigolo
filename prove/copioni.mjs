@@ -1,6 +1,6 @@
-// I movimenti dell'attore per le registrazioni. Ognuno comincia dritto (1,5 s) e poi in posizione da sci (fino a 4 s): è la calibrazione.
-const PREMESSA = `const liscia=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-a)));return k*k*(3-2*k)}, GIU={sopraS:[-0.2,-0.98,0.02],sottoS:[-0.05,-0.99,0.1],sopraD:[0.2,-0.98,0.02],sottoD:[0.05,-0.99,0.1]}, SU={sopraS:[-0.42,-0.78,0.46],sottoS:[0.02,0.12,0.99],sopraD:[0.42,-0.78,0.46],sottoD:[-0.02,0.12,0.99]};
-const passa=(k)=>({piega:4+46*k,bustoAvanti:2+25*k,braccia:Object.fromEntries(Object.keys(GIU).map((q)=>[q,GIU[q].map((v,i)=>v+(SU[q][i]-v)*k)]))}); if(t<4)return passa(liscia(1.5,2.3,t)); t-=4; const onda=(hz)=>Math.sin(2*Math.PI*hz*t)*liscia(0,0.4,t), gradini=(v,d=1.1,m=0.3)=>{const i=Math.min(v.length-1,Math.floor(t/d)),k=liscia(0,m,t-i*d);return (v[i-1]??v[0])+(v[i]-(v[i-1]??v[0]))*k};`
+// I movimenti dell'attore per le registrazioni. Ognuno comincia dritto con le mani avanti (1,5 s) e poi in posizione da sci (fino a 4 s): è la calibrazione.
+const PREMESSA = `const liscia=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-a)));return k*k*(3-2*k)}, SU={sopraS:[-0.42,-0.78,0.46],sottoS:[0.02,0.12,0.99],sopraD:[0.42,-0.78,0.46],sottoD:[-0.02,0.12,0.99]};
+const passa=(k)=>({piega:4+46*k,bustoAvanti:2+25*k,braccia:structuredClone(SU)}); if(t<4)return passa(liscia(1.5,2.3,t)); t-=4; const onda=(hz)=>Math.sin(2*Math.PI*hz*t)*liscia(0,0.4,t), gradini=(v,d=1.1,m=0.3)=>{const i=Math.min(v.length-1,Math.floor(t/d)),k=liscia(0,m,t-i*d);return (v[i-1]??v[0])+(v[i]-(v[i-1]??v[0]))*k};`
 export const INIZIO = 4000 // ms: da qui in poi conta
 const c = (corpo) => `${PREMESSA} ${corpo}`
 const misto = c(`if(t<4)return{piega:50+6*onda(0.7)}; t-=4; if(t<4)return{piega:50+22*onda(0.7)}; t-=4; if(t<4)return{piega:50,spigolo:8*onda(0.6),angolazione:5.6*onda(0.6)}; t-=4; return{piega:50+10*onda(0.4),spigolo:20*onda(0.5),angolazione:14*onda(0.5)}`)
@@ -35,5 +35,6 @@ export const COPIONI = {
   'di sbieco': { sec: 20, condizioni: { giro: 20 }, copione: misto },
   buio: { sec: 20, condizioni: { luce: 0.22, grana: 0.35, mosso: 0.45 }, copione: misto },
   'vestiti larghi': { sec: 20, condizioni: { vestiti: true }, copione: misto },
+  'avanti e indietro': { sec: 17, copione: c('return{piega:50+6*onda(0.7),z:gradini([0,-0.1,0,0.1,0.2,0,-0.2,0],1.6,0.5)}') }, // verso il telefono e via
   'telefono a terra': { sec: 20, condizioni: { alto: 0.25, mira: 0.9, dist: 2.8, verticale: true }, copione: misto },
 }

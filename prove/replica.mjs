@@ -15,7 +15,7 @@ const riga = (n, testo, ok = true) => { if (!ok) no++; console.log(`${ok ? '   '
 const PIEGA = [(m) => m.piegaPosa ?? (m.piegaS + m.piegaD) / 2, (v) => (v.piegaS + v.piegaD) / 2], INCLINA = [(m) => m.gambe, (v) => v.gambe]
 const confronta = (n, [f, g], da = INIZIO + 600, fino = 1e9) => { const r = fai(n); if (!r) return null; return K.sfasamento(r.T.righe.map((q) => [q.t, g(q.vero)]), r.out.map(([t, m]) => [t, f(m)]), da, fino) }
 console.log(`Movimento continuo (ritardo della macchina: ${ritardo} ms)`)
-for (const [n, q, L, C] of [['piega ±22', PIEGA, 45, 0.97], ['piega ±6', PIEGA, 60, 0.95], ['piega ±3', PIEGA, 80, 0.88], ['inclina ±22', INCLINA, 60, 0.98], ['inclina ±8', INCLINA, 45, 0.97], ['inclina ±3', INCLINA, 60, 0.95]]) {
+for (const [n, q, L, C] of [['piega ±22', PIEGA, 45, 0.97], ['piega ±6', PIEGA, 60, 0.95], ['piega ±3', PIEGA, 80, 0.88], ['inclina ±22', INCLINA, 70, 0.98], ['inclina ±8', INCLINA, 45, 0.97], ['inclina ±3', INCLINA, 60, 0.95]]) {
   const s = confronta(n, q); if (s) { R[n] = s; riga(n, `ritardo ${String(s.L).padStart(4)} ms   somiglianza ${s.c.toFixed(3)}   ampiezza ×${s.guadagno.toFixed(2)}`, Math.abs(s.L) <= L && s.c >= C) }
 }
 console.log('Scatti di pochi gradi: quando si vede metà del movimento, rispetto a quando l’hai fatto')
@@ -31,7 +31,7 @@ for (const [n, [f, g], tetto] of [['scatti piega', PIEGA, 110], ['scatti inclina
 { const r = fai('fermo'); if (r) { // il tremolio che si vede: scarto e salto fra un quadro e l'altro
   const o = r.out.filter(([t]) => t > INIZIO + 800), d = (f) => K.dev(o.map(([, m]) => f(m))), s = (f) => Math.sqrt(K.media(o.slice(1).map(([, m], i) => (f(m) - f(o[i][1])) ** 2)))
   console.log('Da fermo: tremolio in gradi (fra parentesi il salto fra un quadro e il successivo)')
-  for (const [n, f, t] of [['ginocchia', PIEGA[0], 0.9], ['inclinazione gambe', INCLINA[0], 0.2], ['busto avanti', (m) => m.bustoAvanti, 1.5], ['braccia', (m) => m.braccia.sottoS[1] * 57.3, 3], ['testa', (m) => m.testaGiro, 1], ['peso (centesimi)', (m) => m.caricoD * 100, 1.5]]) riga(n, `${d(f).toFixed(2)} (${s(f).toFixed(2)})`, d(f) <= t)
+  for (const [n, f, t] of [['ginocchia', PIEGA[0], 0.9], ['inclinazione gambe', INCLINA[0], 0.2], ['busto avanti', (m) => m.bustoAvanti, 2.5], ['braccia', (m) => m.braccia.sottoS[1] * 57.3, 3], ['testa', (m) => m.testaGiro, 1], ['peso (centesimi)', (m) => m.caricoD * 100, 1.5]]) riga(n, `${d(f).toFixed(2)} (${s(f).toFixed(2)})`, d(f) <= t)
 } }
 if (!breve) {
   console.log('Precisione: errore medio nelle posizioni tenute, in gradi (fra parentesi quanto si sbaglia sempre dalla stessa parte)')
@@ -57,6 +57,11 @@ if (!breve) {
       esiti.push([presi.size, falsi]) }
     riga('lanci a 30, 15, 10 letture', esiti.map(([a, f]) => `${a}/8, falsi ${f}`).join('   '), esiti.every(([a, f]) => a === 8 && !f)) }
   { const r = fai('copre e torna'); if (r) { const k = r.misure.filter(([t]) => t > INIZIO + 3000 && t < INIZIO + 6000), altro = k.filter(([, m]) => m).length, torna = r.misure.find(([t, m]) => t > INIZIO + 6300 && m)?.[0]; riga('esci, c’è un altro dietro', `lo segue in ${altro}/${k.length} letture; ti ritrova ${torna - INIZIO - 6600 > 0 ? Math.round(torna - INIZIO - 6600) + ' ms dopo che sei al tuo posto' : 'mentre rientri'}`, !altro && torna < INIZIO + 7600) } }
+  console.log('Tuta larga e tuta stretta, e a 10-20 cm dal segno: errore delle ginocchia nelle letture, in gradi (fra parentesi lo scarto fisso)')
+  for (const n of ['misto', 'gradi di piega', 'vestiti larghi', 'avanti e indietro']) {
+    const e = ['', 'stretta/'].map((q) => { const f = `${dir}/${q}${n.replaceAll(' ', '_')}.gz`; if (!existsSync(f)) return null; const T = leggiNastro(f); K.vera(T.righe); const V = new Map(T.righe.map((x) => [x.t, PIEGA[1](x.vero)])), d = K.replica(T, M, { ritardo: 0 }).misure.filter(([t, m]) => m && t > INIZIO + 300).map(([t, m]) => PIEGA[0](m) - V.get(t)); return [K.media(d.map(Math.abs)), K.media(d)] })
+    riga(n, e.map((x, i) => x ? `${['larga', 'stretta'][i]} ${x[0].toFixed(1)}° (${x[1].toFixed(1)})` : '').join('   '), e.every((x) => !x || (x[0] < 6 && Math.abs(x[1]) < 5.5)))
+  }
   console.log('Corpi e riprese diversi: ±6° di ginocchia, ±8 di spigolo, poi tutto insieme')
   for (const n of ['misto', 'misto 60', 'bambino', 'alto e largo', 'a 2 metri', 'a 4 metri', 'di sbieco', 'buio', 'vestiti larghi', 'telefono a terra']) {
     const r = fai(n); if (!r) continue

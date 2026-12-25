@@ -10,7 +10,7 @@ s.add(new THREE.HemisphereLight(0xffffff, 0x887766, 2.2)); const l = new THREE.D
 const a = new Sciatore('tu'); s.add(a.gruppo); for (const o of [...a.bastoni, a.zaino]) o.visible = false; for (const p of a.piedi) p.children.forEach((c, i) => { if (i === 0 || i > 4) c.visible = false })
 const cam = new THREE.PerspectiveCamera(44, W / H, 0.1, 20); cam.position.set(0, 0.95, -3); cam.lookAt(0, 0.88, 0)
 const GIU = { sopraS: [-0.2, -0.98, 0.02], sottoS: [-0.05, -0.99, 0.1], sopraD: [0.2, -0.98, 0.02], sottoD: [0.05, -0.99, 0.1] }
-export const POSE = { dritto: { piega: 4, spigolo: 0, angolazione: 0, bustoAvanti: 2, avanti: 0, base: 1, braccia: GIU }, sci: { piega: 54, spigolo: 0, angolazione: 0, bustoAvanti: 27, avanti: 0, base: 1, braccia: BRACCIA } }
+export const POSE = { dritto: { piega: 4, spigolo: 0, angolazione: 0, bustoAvanti: 2, avanti: 0, base: 1, braccia: BRACCIA }, sci: { piega: 54, spigolo: 0, angolazione: 0, bustoAvanti: 27, avanti: 0, base: 1, braccia: BRACCIA } }
 let ora = structuredClone(POSE.dritto), meta = ora
 const verso = (o, m, k) => { for (const q in m) { if (typeof m[q] === 'number') o[q] = (o[q] ?? 0) + (m[q] - (o[q] ?? 0)) * k; else if (q === 'braccia') for (const z in m[q]) for (let i = 0; i < 3; i++) o[q][z][i] += (m[q][z][i] - o[q][z][i]) * k } }
 const ang = (p, q, t) => p.clone().sub(q).angleTo(t.clone().sub(q)) * 180 / Math.PI
@@ -54,7 +54,7 @@ let P0 = null
 const proi = (i) => { const q = (v) => { const z = v.clone(); a.gruppo.localToWorld(z); z.project(cam); return new THREE.Vector2(z.x * W / H, z.y) }; return q(a.punti.ank[i]).distanceTo(q(a.punti.cav[i])) }
 window.attore = { // salto vero dell'attore (alto in metri) e scatto immediato di posa, per le prove del gioco
   salta(h = 0.22, sec = 0.45) { const t0 = performance.now(), f = () => { const k = (performance.now() - t0) / 1000 / sec; a.gruppo.position.y = k < 1 ? h * 4 * k * (1 - k) : 0; if (k < 1) setTimeout(f, 8) }; f() },
-  subito(p, t = performance.now() / 1000) { meta = { ...structuredClone(POSE.sci), giroSpalle: 0, ...p }; if (p.x !== undefined) a.gruppo.position.x = p.x; if (p.y !== undefined) a.gruppo.position.y = p.y; if (p.giro !== undefined) a.gruppo.rotation.y = p.giro * Math.PI / 180; ora = structuredClone(meta); scatta(t) },
+  subito(p, t = performance.now() / 1000) { meta = { ...structuredClone(POSE.sci), giroSpalle: 0, ...p }; if (p.x !== undefined) a.gruppo.position.x = p.x; if (p.y !== undefined) a.gruppo.position.y = p.y; if (p.z !== undefined) a.gruppo.position.z = p.z; if (p.giro !== undefined) a.gruppo.rotation.y = p.giro * Math.PI / 180; ora = structuredClone(meta); scatta(t) },
   condizioni, fotografa, punti: () => a.punti, corpo: a, cam,
   proiezione() { const v = [proi(0), proi(1)]; P0 ??= P0; return P0 ? v.map((x, i) => (x / P0[i]).toFixed(3)).join(' ') : '' }, segna() { P0 = [proi(0), proi(1)] }, tela, POSE, posa(p) { meta = { ...structuredClone(POSE.sci), giroSpalle: 0, ...p } }, copione: null, profilo(v) { a.gruppo.rotation.y = v ? Math.PI / 2 : 0 }, gira(g) { a.gruppo.rotation.y = g * Math.PI / 180 },
   vero() { const p = a.punti, g = (v) => Math.atan2(v.x, v.y) * 180 / Math.PI, c = p.cav[0].clone().add(p.cav[1]).multiplyScalar(0.5), su = p.petto.clone().sub(p.anche), dir = (x, y) => { const v = y.clone().sub(x).normalize(); return [v.x, v.y, -v.z] }, sp = (i) => (a.atleta?.braccia?.[i]?.spalla ?? p.gomiti[i])

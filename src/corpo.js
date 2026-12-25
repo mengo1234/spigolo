@@ -61,7 +61,7 @@ export class Corpo {
   leggi(punti, mondo, aspetto, t) {
     if (!punti?.length) return null
     const buco = this.t === null ? 0 : t - this.t
-    if (buco > 400) this.fili = null
+    if (buco > 400) this.fili = this.lente = null
     const dt = limita(this.t === null ? 1 / 30 : buco / 1000, 1 / 200, 0.4); this.t = t; this.aspetto = aspetto
     const p = punti.map((a) => ({ x: -(a.x - 0.5) * aspetto, y: 0.5 - a.y, v: a.visibility ?? 1 })), w = mondo.map((b) => ({ x: -b.x, y: -b.y, f: -b.z }))
     const nuovo = !this.fili
@@ -78,7 +78,19 @@ export class Corpo {
     due(f.spalle, (s.x + d.x) / 2, (s.y + d.y) / 2, vs); due(f.largo, (d.x - s.x) / 2, (d.y - s.y) / 2, vs)
     due(f.tronco, (s.x + d.x - a.x - b.x) / 2, (s.y + d.y - a.y - b.y) / 2, Math.min(vs, va)); due(f.bacino, (b.x - a.x) / 2, (b.y - a.y) / 2, va)
     this.vede = p.map((q) => q.v); this.crudi = p
-    return this.fra(t)
+    const c = this.fra(t); if (this.sci) this.avvicinati(this.grezze(c), dt)
+    return c
+  }
+
+  /**
+   * Dieci centimetri verso il telefono ti ingrandiscono del 3%, e sarebbero 10° di ginocchia in meno. Quanto sei più vicino lo dicono
+   * i piedi, che scendono nell'immagine, e le spalle, che si allargano: vale solo quello che dicono tutti e due (un salto alza i
+   * piedi e basta, girarsi stringe le spalle e basta).
+   */
+  avvicinati(g, dt) {
+    const s = this.sci, a = s.cy < -0.1 ? g.cy / s.cy - 1 : 0, b = g.spalleLarghe / s.spalleLarghe - 1, vale = a * b > 0 ? Math.sign(a) * Math.min(Math.abs(a), Math.abs(b), 0.15) : 0
+    this.scala = (this.scala ?? 1) + (1 + vale - (this.scala ?? 1)) * (1 - Math.exp(-dt / 0.3))
+    const L = this.lente ??= { busto: g.bustoLungo, yS: g.yS, yD: g.yD }, k = 1 - Math.exp(-dt); for (const q in L) L[q] += ((q === 'busto' ? g.bustoLungo : g[q]) - L[q]) * k
   }
 
   /**
@@ -187,19 +199,19 @@ export class Corpo {
   }
 
   calibraDritto(campioni) { this.dritto = mediana(campioni) }
-  calibraSci(campioni) { this.sci = mediana(campioni) }
+  calibraSci(campioni) { this.sci = mediana(campioni); this.scala = 1; this.lente = null }
 
   /** Le misure pronte per il maestro, di fronte. */
   misura(c) {
     const g = this.grezze(c), d = this.dritto, s = this.sci ?? d
     if (!d) return null
-    const piega = (corta, lunga, mondo, mondo0) => {
-      const geometrica = 2 * Math.acos(limita(corta / lunga, 0.2, 1)) * G
-      const stimata = limita(mondo - Math.min(mondo0, 45), 0, geometrica + 20)
-      // Vicino alla gamba tesa la geometria è molto sensibile al rumore: lì pesa di più il modello. Oltre, il modello legge troppo poco e tirerebbe giù.
-      const k = limita(0.5 + (geometrica - 10) / 30, 0.5, 1)
-      return geometrica * k + stimata * (1 - k)
+    // I vestiti larghi nascondono le anche, che seguono le spalle solo in parte, e fanno ballare le caviglie. Ma i piedi a terra stanno
+    // fermi e il busto, se non ti chini, è sempre lungo uguale: gli scarti piccoli da come stavano nell'ultimo secondo sono errori.
+    if (this.lente) {
+      const L = this.lente, solo = (v, l, s) => v - l - morta(v - l, s, 9), b = solo(g.bustoLungo, L.busto, d.bustoLungo * 0.02) * 0.3 // solo in parte: chinarsi di scatto non deve sembrare piegarsi
+      g.gambaS += b + solo(g.yS, L.yS, d.gambaS * 0.012); g.gambaD += b + solo(g.yD, L.yD, d.gambaD * 0.012); g.bustoLungo -= b
     }
+    for (const k of ['gambaS', 'gambaD', 'bustoLungo', 'piedi', 'spalleLarghe', 'fuoriAsse']) g[k] /= this.scala ?? 1
     // Il punto zero passa da come stavi dritto a come stavi in posizione da sci (dove ti si è chiesto di stare pari sui due
     // piedi): così un telefono un po' di lato o una lettura più corta da una parte non diventano una gamba più piegata.
     const corta = (k) => (k.gambaS / d.gambaS + k.gambaD / d.gambaD) / 2, w = limita((1 - corta(g)) / Math.max(0.03, 1 - corta(s)), 0, 1), rif = (k, tetto) => d[k] + limita(s[k] - d[k], -tetto, tetto) * w
@@ -278,9 +290,17 @@ function testa(p) {
  * la profondità stimata dal modello, che i gradi li sbaglia ma il verso no.
  */
 function chinato(g, d, s, piega) {
-  const f = g.formato * 0.714, su = g.spalleY / f, C = g.bustoLungo / f * (f / d.bustoLungo + 0.2 * limita(piega / 50, 0, 1.4))
+  const f = g.formato * 0.714, su = g.spalleY / f, C = g.bustoLungo / f * (f / d.bustoLungo + 0.38 * limita(piega / 50, 0, 1.4))
   const mezzo = Math.atan(su) * G, apre = Math.acos(limita(C / Math.hypot(1, su), 0, 1)) * G
   return limita(mezzo + apre + 4 * Math.min(0, g.chino - s.chino + 1), Math.max(0, mezzo - apre), 85)
+}
+/** I gradi del ginocchio da quanto si è accorciata la gamba rispetto a quando stavi dritto, e dall'angolo stimato dal modello. */
+function piega(corta, lunga, mondo, mondo0) {
+  const geometrica = 2 * Math.acos(limita(corta / lunga, 0.2, 1)) * G
+  const stimata = limita(mondo - Math.min(mondo0, 45), 0, geometrica + 20)
+  // Vicino alla gamba tesa la geometria è molto sensibile al rumore: lì pesa di più il modello. Oltre, il modello legge troppo poco e tirerebbe giù.
+  const k = limita(0.5 + (geometrica - 10) / 30, 0.5, 1)
+  return geometrica * k + stimata * (1 - k)
 }
 /** Zona morta: il tremolio della lettura non muove niente, senza filtri che ritardino. */
 const morta = (v, zona, tetto) => limita(v - limita(v, -zona, zona), -tetto, tetto)

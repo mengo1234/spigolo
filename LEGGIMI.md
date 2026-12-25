@@ -81,9 +81,9 @@ Provato con un attore 3D dagli angoli noti ripreso da una finta fotocamera (`pro
 | Misura | Vista | Esito |
 |---|---|---|
 | Inclinazione laterale di gambe e busto | fronte | buona, 1-3° |
-| Piega delle ginocchia | fronte | 3-4° rispetto a come stai dritto; fino a 8° con vestiti molto larghi, di più con gambe quasi tese |
+| Piega delle ginocchia | fronte | 2-5° rispetto a come stai dritto, anche con vestiti larghi e a 10-20 cm dal segno; circa 8° in più col telefono per terra, incerta con gambe quasi tese. Da dritti si calibra con le mani avanti: con le braccia lungo i fianchi i vestiti larghi falsano le anche |
 | Peso fra i due piedi, un piede alzato | fronte | buona, 1-4 centesimi; piede alzato da circa 10 cm |
-| Busto chinato in avanti | fronte | circa 3°; sotto i 15° incerta |
+| Busto chinato in avanti | fronte | circa 4°; sotto i 15° incerta |
 | Differenza di piega fra le due gambe | fronte | incerta: si corregge solo se è netta |
 | Rotazione delle spalle | fronte | si ricava dallo spostamento delle mani; dalle spalle non si legge |
 | Peso avanti/indietro | fronte | NON leggibile: si giudica solo di profilo |

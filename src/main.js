@@ -189,12 +189,14 @@ function prepara(c, dt) {
     if (prof && !S.corpo.profilo(c).diProfilo) { guida('Girati di lato', 'Spalla verso lo schermo', 0, '', 'lato'); dici('lato', 'Girati di lato'); S.ok = 0; return }
     if (!prof && Math.abs(S.corpo.grezze(c).giroSpalle) > 38) { guida('Guarda lo schermo', 'Mettiti di fronte', 0, '', 'dritto'); dici('fronte', 'Mettiti di fronte allo schermo'); S.ok = 0; return }
     S.ok += dt; guida('Perfetto, fermo lì', 'Ti vedo tutto', S.ok / 0.9 * 100, '', 'bene')
-    if (S.ok > 0.9) { S.ok = 0.5; if (prof) return conto(); S.passo = 'dritto'; S.campioni = []; S.attendi = performance.now() + 2600; suono.bene(); voce.di('Ti vedo. Stai dritto, gambe tese, braccia lungo i fianchi') }
+    if (S.ok > 0.9) { S.ok = 0.5; if (prof) return conto(); S.passo = 'dritto'; S.campioni = []; S.attendi = performance.now() + 2600; suono.bene(); voce.di('Ti vedo. Stai dritto, gambe tese, mani avanti') }
     return
   }
   const g = S.corpo.grezze(c), pronto = performance.now() > S.attendi
   if (S.passo === 'dritto') {
-    guida('Stai dritto', 'Gambe tese, braccia lungo i fianchi', S.campioni.length / 26 * 100, '', 'dritto'); if (!pronto) return
+    guida('Stai dritto', 'Gambe tese, mani avanti', S.campioni.length / 26 * 100, '', 'dritto'); if (!pronto) return
+    // Con le braccia lungo i fianchi e vestiti larghi le anche si leggono troppo in basso, e poi le ginocchia risultano 10° meno piegate.
+    if (Math.min(g.manoS.alta, g.manoD.alta) < 0.15) { S.campioni = []; dici('mani', 'Porta le mani avanti', 6000); return }
     if (fermo(g) && (g.ginS + g.ginD) / 2 < 48) S.campioni.push(g); else { S.campioni = []; dici('dritto', 'Stai dritto e fermo', 6000) }
     if (S.campioni.length >= 26) { S.corpo.calibraDritto(S.campioni); S.passo = 'sci'; S.campioni = []; S.attendi = performance.now() + 2800; suono.bene(); voce.di('Bene. Ora mettiti in posizione da sci, ginocchia piegate e mani davanti') }
     return
