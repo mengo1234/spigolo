@@ -211,10 +211,16 @@ float sopra(float a, float b){ float f=fwidth(b)+1e-6; return smoothstep(a-f, a+
       // La spalla segue il braccio, come quella vera: scende quando pende, sale quando lo alzi (se no la giacca fa la palla).
       const riposo = L[s + '_Forearm'].p.clone().sub(L[s + '_UpperArm'].p).normalize().applyQuaternion(qS)
       const prima = this.piega(this.posto(s + '_UpperArm', s + '_Clavicle'), J.manine[i], this.lun.om, this.lun.av, J.gomiti[i])
-      const voluto = prima.mezzo.clone().sub(this.posto(s + '_UpperArm', s + '_Clavicle')).normalize()
+      const voluto = prima.mezzo.clone().sub(this.posto(s + '_UpperArm', s + '_Clavicle')).normalize(); if (J.versi?.[i]) voluto.lerp(J.versi[i].sopra, J.versi[i].w).normalize()
       const alzato = voluto.dot(su) - riposo.dot(su), giro = Q().setFromUnitVectors(riposo, voluto)
       this.osso(s + '_Clavicle', Q().slerp(giro, alzato < 0 ? 0.24 : 0.2).multiply(qS)); W[s + '_Clavicle'].p = c0
       const S = this.posto(s + '_UpperArm', s + '_Clavicle'), b = this.piega(S, J.manine[i], this.lun.om, this.lun.av, J.gomiti[i])
+      // Le braccia tengono gli angoli misurati sulle tue: gomito e polso stanno dove li hai tu, non dove li metterebbe una mira.
+      const w = J.versi?.[i]
+      if (w) {
+        const g = S.clone().addScaledVector(w.sopra, this.lun.om), f = g.clone().addScaledVector(w.sotto, this.lun.av)
+        if (w.w >= 0.999) { b.mezzo = g; b.fine = f } else { const q = this.piega(S, b.fine.lerp(f, w.w), this.lun.om, this.lun.av, b.mezzo.lerp(g, w.w)); b.mezzo = q.mezzo; b.fine = q.fine }
+      }
       const cb = V().crossVectors(b.mezzo.clone().sub(S), b.fine.clone().sub(b.mezzo)); if (cb.length() < 0.004) cb.copy(R[s + 'cer']); cb.normalize()
       const qa = ternaY(b.fine.clone().sub(b.mezzo), cb).multiply(R[s + 'av'])
       // Il braccio alla spalla non si attorciglia: va dritto dove deve, e della rotazione attorno al suo asse prende

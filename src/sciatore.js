@@ -184,7 +184,9 @@ export class Sciatore {
     const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
   }
 
-  /** p: { piega, spigolo, angolazione, bustoAvanti, giroSpalle, avanti, braccia, rotta } in gradi, + = destra */
+  /** p: { piega, spigolo, angolazione, bustoAvanti, giroSpalle, avanti, braccia, rotta } in gradi, + = destra.
+   *  In volo anche: raccolta (0..1, i piedi salgono sotto il bacino), apre (0..1, gambe larghe e sci a ventaglio),
+   *  presa [S, D] (0..1, la mano va ad afferrare lo sci), beccheggio e rollio del corpo intero (gradi, li usa colloca). */
   applica(p) {
     this.posa = p
     const lato = Math.sign(p.spigolo) || 1, e = p.spigolo, fi = e * 0.74 * R
@@ -192,10 +194,11 @@ export class Sciatore {
     // Bacino: altezza e arretramento dalla piega, con la tibia che va avanti insieme al ginocchio
     const tib = (3 + piega * 0.33) * R, cos = piega * R - tib
     const h = TIBIA * Math.cos(tib) + COSCIA * Math.cos(cos) - 0.035 * (p.uovo ?? 0), dietro = -TIBIA * Math.sin(tib) + COSCIA * Math.sin(cos) - limita((p.avanti ?? 0) / 100, -0.35, 0.2) * 0.87
-    const spazza = limita(p.spazza ?? 0, 0, 1), alza = [limita(p.alzaS ?? 0, 0, 0.45), limita(p.alzaD ?? 0, 0, 0.45)] // spazzaneve e piede alzato
-    const cav = [0, 1].map((i) => { const l = i ? 1 : -1, interno = l === lato; return V(l * (b + 0.17 * spazza), SUOLA + alza[i], (interno ? -0.07 : 0.03) * Math.min(1, Math.abs(e) / 35)) })
-    const anche = V(Math.sin(fi) * h + (alza[0] - alza[1]) * 0.14, SUOLA + Math.cos(fi) * h, dietro) // su un piede il bacino va sopra quello che regge
-    const inclBac = (e * 0.3) * R, assB = V(Math.cos(inclBac), -Math.sin(inclBac), 0)
+    const spazza = limita(p.spazza ?? 0, 0, 1), apre = limita(p.apre ?? 0, 0, 1), tira = 0.27 * limita(p.raccolta ?? 0, 0, 1), alza = [limita(p.alzaS ?? 0, 0, 0.45), limita(p.alzaD ?? 0, 0, 0.45)] // spazzaneve e piede alzato
+    const cav = [0, 1].map((i) => { const l = i ? 1 : -1, interno = l === lato; return V(l * (b + 0.17 * spazza + 0.27 * apre), SUOLA + alza[i] + tira, (interno ? -0.07 : 0.03) * Math.min(1, Math.abs(e) / 35)) })
+    const anche = V(Math.sin(fi) * h + (alza[0] - alza[1]) * 0.14, SUOLA + Math.cos(fi) * (h + tira * 0.3), dietro) // su un piede il bacino va sopra quello che regge
+    const inclBac = (e * 0.3) * R, giroB = limita((p.giroSpalle ?? 0) * 0.4, -14, 14) * R // il bacino accompagna le spalle, meno di loro
+    const assB = V(Math.cos(inclBac) * Math.cos(giroB), -Math.sin(inclBac), -Math.cos(inclBac) * Math.sin(giroB))
     // Caduta: il corpo intero arriva dai fotogrammi di caduta.js e prende il posto della posa (k 0..1).
     const C = p.caduto, k = C ? C.k : 0, vec = (a) => V(a[0], a[1], a[2])
     const psiS = limita(fi / R - (p.angolazione ?? 0) * 1.35, -30, 58) * R
@@ -207,10 +210,10 @@ export class Sciatore {
       const st = cav[i], verso = i ? 1 : -1
       // Spazzaneve: punte vicine, code larghe e sci sulle lamine interne. Le punte restano a una spanna, senza incrociarsi.
       const conv = verso * Math.asin(limita((Math.abs(st.x) - 0.06) / 0.9, 0, 0.36)) * spazza * (1 - k), giu = Math.asin(limita(alza[i] * 0.55, 0, 0.22))
-      const P = this.piedi[i]; P.rotation.set(-giu, conv, -e * R * (i === (lato > 0 ? 1 : 0) ? 0.94 : 1) + verso * 0.17 * spazza)
+      const P = this.piedi[i]; P.rotation.set(-giu + 0.12 * apre * (i ? 1 : 0.6), conv - verso * 0.3 * apre, -e * R * (i === (lato > 0 ? 1 : 0) ? 0.94 : 1) + verso * (0.17 * spazza + 0.36 * apre))
       // di quanto deve piegarsi perché tutta la lamina tocchi la neve, e quanto la spatola sale in fresca
       const lama = P.userData.lama.morphTargetInfluences; lama[0] = Math.tan(Math.min(1.05, Math.abs(P.rotation.z))) * (1 - k); lama[1] = limita(p.fresca ?? 0, 0, 1) * (1 - k)
-      P.position.set(st.x - Math.sin(conv) * TALLONE, Math.abs(Math.sin(e * R)) * 0.03 + 0.006 * spazza + alza[i], st.z - Math.cos(conv) * TALLONE)
+      P.position.set(st.x - Math.sin(conv) * TALLONE, Math.abs(Math.sin(e * R)) * 0.03 + 0.006 * spazza + alza[i] + tira, st.z - Math.cos(conv) * TALLONE)
       return conv
     })
     if (!C) { // il corpo intero segue le caviglie, così le gambe tengono la forma che hai
@@ -260,8 +263,8 @@ export class Sciatore {
       // lo sci sganciato se ne va per conto suo (scivola di lato) e poi torna sotto lo scarpone
       const sci = P.userData.sci, via = C ? C.sganci[i] : 0
       if (via > 0) {
-        const mira = V(verso * 0.82 + C.lato * 0.12, 0.012, (i ? 0.15 : 0.6) + limita(C.s * 0.16, 0, 1)), gira = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, i ? 0.55 : -0.85, 0))
-        const dove = P.position.clone().lerp(mira, via); dove.y += 0.22 * Math.sin(Math.PI * via)
+        const S = C.sciVia?.[i], mira = S ? vec(S.p) : V(verso * 0.82 + C.lato * 0.12, 0.012, (i ? 0.15 : 0.6) + limita(C.s * 0.16, 0, 1)), gira = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, S ? S.giro : i ? 0.55 : -0.85, 0))
+        const dove = P.position.clone().lerp(mira, via); dove.y += (C.t < 1.5 ? 0.22 : 0.02) * Math.sin(Math.PI * via) // quando lo riprendi striscia sulla neve fin sotto lo scarpone
         const inv = P.quaternion.clone().invert()
         sci.quaternion.copy(inv).multiply(P.quaternion.clone().slerp(gira, via)); sci.position.copy(dove.sub(P.position).applyQuaternion(inv))
       } else { sci.position.set(0, 0, 0); sci.quaternion.identity() }
@@ -284,14 +287,19 @@ export class Sciatore {
     if (C) this.testa.quaternion.slerp(terna(assS, su).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(C.te[0] * R, -C.te[1] * R, 0, 'YXZ'))), k)
     const M = new THREE.Matrix4().makeBasis(assS, su, V().crossVectors(assS, su)); this.zaino.quaternion.setFromRotationMatrix(M); this.zaino.position.copy(petto).addScaledVector(su, -0.13).addScaledVector(fronte, -0.178)
     // Braccia
-    const B = p.braccia ?? BRACCIA, gomiti = [], manine = []
+    const B = p.braccia ?? BRACCIA, gomiti = [], manine = [], dirB = (d) => V(d[0], d[1], -d[2]).applyAxisAngle(V(0, 1, 0), (p.rotta ?? 0) * 0.65 * R).normalize()
     for (const i of [0, 1]) {
-      const l = i ? 'D' : 'S', dir = (d) => V(d[0], d[1], -d[2]).applyAxisAngle(V(0, 1, 0), (p.rotta ?? 0) * 0.65 * R).normalize()
-      const sp = petto.clone().addScaledVector(assS, i ? 0.172 : -0.172).addScaledVector(su, -0.012), go = sp.clone().addScaledVector(dir(B['sopra' + l]), 0.285), ma = go.clone().addScaledVector(dir(B['sotto' + l]), 0.25)
+      const l = i ? 'D' : 'S'
+      const sp = petto.clone().addScaledVector(assS, i ? 0.172 : -0.172).addScaledVector(su, -0.012), go = sp.clone().addScaledVector(dirB(B['sopra' + l]), 0.285), ma = go.clone().addScaledVector(dirB(B['sotto' + l]), 0.25)
       if (C) { // in caduta le mani vanno a cercare la neve: il braccio si distende fin dove arriva
         const mc = vec(C.m[i]), d = mc.clone().sub(sp); if (d.length() > 0.53) mc.copy(sp).addScaledVector(d.normalize(), 0.53); mc.y = Math.max(mc.y, 0.07)
         const polo = vec(C.g[i]); let gc = piegaIn(sp, mc, 0.285, 0.25, polo); if (gc.y < 0.075) gc = piegaIn(sp, mc, 0.285, 0.25, polo.setY(polo.y + 1.2))
         go.lerp(gc, k); ma.lerp(mc, k)
+      }
+      const presa = C ? 0 : limita(p.presa?.[i] ?? 0, 0, 1)
+      if (presa > 0) { // la mano arriva davvero sullo sci, di fianco allo scarpone
+        const P = this.piedi[i], q = V((i ? 1 : -1) * 0.082, 0.075, -0.04).applyQuaternion(P.quaternion).add(P.position)
+        go.lerp(piegaIn(sp, q, 0.31, 0.3, V((i ? 1 : -1) * 0.9, 0.1, 0.5)), presa); ma.lerp(q, presa)
       }
       gomiti.push(go); manine.push(ma)
       const pre = sp.clone().addScaledVector(assS, i ? -0.05 : 0.05)
@@ -302,9 +310,11 @@ export class Sciatore {
     this.punti = { cav, ginocchia, ank, anche, petto, gomiti, manine, testa: this.testa.position }
     const A = this.atleta, polsi = manine, avambracci = [0, 1].map((i) => manine[i].clone().sub(gomiti[i]).normalize())
     if (A) {
-      A.applica({ anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0 })
+      const versi = C && k > 0.999 ? null : [0, 1].map((i) => { const l = i ? 'D' : 'S', w = 1 - limita(p.presa?.[i] ?? 0, 0, 1) - k; return w <= 0.001 ? null : { w, sopra: dirB(B['sopra' + l]), sotto: dirB(B['sotto' + l]) } })
+      A.applica({ versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0 })
       this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
     }
+    if (A) this.punti.manine = A.braccia.map((b) => b.polso.clone().addScaledVector(b.polso.clone().sub(b.gomito).normalize(), 0.07)) // dove stringi davvero: lì vanno gli oggetti
     // Il gambale abbraccia la tibia che si vede (quella della tuta): stessa inclinazione, stesso asse.
     for (const i of [0, 1]) {
       const P = this.piedi[i], gamb = P.children.find((c) => c.userData.gambale)?.userData.gambale; if (!gamb) continue
@@ -327,13 +337,14 @@ export class Sciatore {
       // puntata: il puntale va avanti, tocca, e resta lì mentre tu gli passi davanti
       const passato = limita((0.72 - (p.fasePunta?.[i] ?? 1)) / 0.6, 0, 1)
       verso(l * 0.75 * oltre, -giu, (-0.66 + 1.05 * passato) * oltre, limita((p.punta?.[i] ?? 0) * 1.3, 0, 1))
+      verso(l * 0.75, 0.12, 0.66, p.presa?.[i] ?? 0)
       if (C) voluta.lerp(vec(C.as[i]), k)
       this.impugna(i, polso, v, voluta, sciolto * (1 - k))
       const b = this.bastoni[i], via = C ? C.cadute[i] : 0
       if (via > 0) { // il bastone sfuggito resta sulla neve, coricato
-        const mira = V(l * 0.95, 0.045, -0.35 + limita(C.s * 0.12, 0, 0.8))
+        const S = C.astaVia?.[i], mira = S ? vec(S.p) : V(l * 0.95, 0.045, -0.35 + limita(C.s * 0.12, 0, 0.8))
         b.position.lerp(mira, via); b.position.y += 0.35 * Math.sin(Math.PI * via)
-        b.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), V(l * 0.45, 0, 1).normalize()), via)
+        b.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), S ? vec(S.d) : V(l * 0.45, 0, 1).normalize()), via)
       }
       punte.push(b.position.clone().addScaledVector(V(0, -1, 0).applyQuaternion(b.quaternion), LUNGA))
     }
@@ -361,9 +372,20 @@ export class Sciatore {
 
   /** Appoggia lo sciatore sulla neve. rotta in radianti, + = destra */
   colloca(x, z, mondo, rotta, y = null) {
-    const n = mondo.normale(x, z), f = V(Math.sin(rotta), 0, -Math.cos(rotta)); f.addScaledVector(n, -f.dot(n)).normalize()
+    const suolo = mondo.altezza(x, z), p = this.posa, q = mondo.normale(x, z), n = this.sotto ??= V(0, 1, 0), alto = (y ?? suolo) - suolo
+    // In volo il corpo non si raddrizza di scatto quando la neve sotto cambia pendenza: ci arriva mentre scende.
+    const dt = p.tempo === undefined ? 1 : limita(p.tempo - (this.quando ?? -9), 0, 1); this.quando = p.tempo
+    if ((p.tocca > 0 || alto > 0.05) && dt < 0.2) n.lerp(q, 1 - Math.exp(-dt * (1.2 + 16 * (1 - limita((p.tocca ?? 0) / 0.3, 0, 1))))).normalize()
+    else if (dt < 0.2 && n.dot(q) < 0.985) n.lerp(q, 1 - Math.exp(-dt * 7)).normalize() // sul ciglio del salto la neve sparisce di colpo: gli sci no
+    else n.copy(q)
+    const f = V(Math.sin(rotta), 0, -Math.cos(rotta)); f.addScaledVector(n, -f.dot(n)).normalize()
     const d = V().crossVectors(f, n), M = new THREE.Matrix4().makeBasis(d, n, f.clone().negate())
-    this.gruppo.quaternion.setFromRotationMatrix(M); this.gruppo.position.set(x, y ?? mondo.altezza(x, z), z); this.gruppo.updateMatrixWorld()
+    this.gruppo.quaternion.setFromRotationMatrix(M); this.gruppo.position.set(x, y ?? suolo, z)
+    if (p.beccheggio || p.rollio) { // il corpo intero ruota attorno al bacino, non ai piedi
+      const perno = V(0, 0.8, 0), g = this.gruppo, giro = new THREE.Quaternion().setFromEuler(new THREE.Euler((p.beccheggio ?? 0) * R, 0, -(p.rollio ?? 0) * R))
+      g.position.add(perno.clone().sub(perno.clone().applyQuaternion(giro)).applyQuaternion(g.quaternion)); g.quaternion.multiply(giro)
+    }
+    this.gruppo.updateMatrixWorld()
   }
 }
 
