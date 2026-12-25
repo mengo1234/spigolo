@@ -55,7 +55,7 @@ export class Gesti {
       const svelto = sec <= 0.2 && v > 1.9 && v > vo * 1.6 && scatto > 0.26 && cala > 0.2 && q.t - K.t < 380
       // Con poche letture al secondo lo scatto (un decimo e mezzo) cade fra una e l'altra: si guarda da dove era carica a dove è arrivata, e deve aver fatto tutta la strada
       // e finire più in basso di dove la tieni a riposo: riabbassare una mano finisce a riposo.
-      const rado = sec > 0.13 && intero < 0.56 && cala > 0.75 && q['a' + l] < (m['mano' + l].alta0 ?? 0.7) - 0.1 && scatto > 0.4 && strada / intero > 1.05 && strada > 2.5 * lontano(q[o], K.altra)
+      const rado = sec > 0.13 && intero < 0.56 && cala > 0.75 && q['a' + l] < (m['mano' + l].alta0 ?? 0.7) - 0.1 && scatto > 0.3 && strada / intero > 0.92 && strada > 2.5 * lontano(q[o], K.altra)
       if (chiude && (svelto || rado)) { this.carica = { S: null, D: null }; this.dopo = q.t + 550; return { gesto: 'lancio', mano: l, forza: Math.min(1, v / 5) } }
     }
     return null

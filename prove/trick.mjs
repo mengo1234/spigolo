@@ -14,11 +14,13 @@ await p.waitForFunction("__s.S?.fase === 'scia' && __s.S.m", { timeout: 40000 })
 await p.evaluate(() => { __s.S.d.cade = false; __s.S.gente?.togli(); __s.S.gente = null })
 // 1) ogni figura, vista dalla fotocamera: la riconosce? e le altre pose no?
 const leggi = () => p.evaluate(() => T.filter((t) => __s.S.m.manoS && t.ok(__s.S.m)).map((t) => t.id).join(',') || '-')
+// come nel gioco, che non chiede un istante solo: si guarda per 1,2 s, la durata di un volo, e la figura deve reggere almeno la metà del tempo
+const guarda = () => p.evaluate(async () => { const n = {}, fine = performance.now() + 1200; let q = 0; while (performance.now() < fine) { q++; for (const t of T) if (__s.S.m.manoS && t.ok(__s.S.m)) n[t.id] = (n[t.id] ?? 0) + 1; await new Promise((r) => setTimeout(r, 30)) } return Object.entries(n).filter(([, k]) => k > q / 2).map(([id, k]) => `${id} ${Math.round(100 * k / q)}%`).join(',') || '-' })
 console.log('in posizione da sci riconosce:', await leggi())
 for (let i of [1, 2, 4]) {
   const id = await p.evaluate((i) => { attore.posa(T[i].posa); return T[i].id }, i); await dormi(2200)
   const m = await p.evaluate(() => { const m = __s.S.m; return [m.manoS.alta, m.manoD.alta, m.manoS.larga, m.manoD.larga, m.manoS.basso, m.manoD.basso, m.piegaS, m.giroSpalle].map((v) => +(v ?? 0).toFixed(2)).join(' ') })
-  console.log(id, '→', await leggi(), '| mani alte, larghe, sul ginocchio, piega, giro:', m, '| fase', await p.evaluate(() => __s.S.fase))
+  console.log(id, '→', await guarda(), '| mani alte, larghe, sul ginocchio, piega, giro:', m, '| fase', await p.evaluate(() => __s.S.fase))
   await p.evaluate(() => attore.posa({})); await dormi(900)
   if (await p.evaluate(() => __s.S.fase !== 'scia')) await p.evaluate(() => { document.getElementById('riprendi').click() })
 }

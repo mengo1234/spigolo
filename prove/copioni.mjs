@@ -3,6 +3,7 @@ const PREMESSA = `const liscia=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-
 const passa=(k)=>({piega:4+46*k,bustoAvanti:2+25*k,braccia:structuredClone(SU)}); if(t<4)return passa(liscia(1.5,2.3,t)); t-=4; const onda=(hz)=>Math.sin(2*Math.PI*hz*t)*liscia(0,0.4,t), gradini=(v,d=1.1,m=0.3)=>{const i=Math.min(v.length-1,Math.floor(t/d)),k=liscia(0,m,t-i*d);return (v[i-1]??v[0])+(v[i]-(v[i-1]??v[0]))*k};`
 export const INIZIO = 4000 // ms: da qui in poi conta
 const c = (corpo) => `${PREMESSA} ${corpo}`
+const chinata = (k, v) => c(`return{piega:50,bustoAvanti:gradini(${v},1.3)}`).replace('2+25*k', `2+${k}*k`)
 const misto = c(`if(t<4)return{piega:50+6*onda(0.7)}; t-=4; if(t<4)return{piega:50+22*onda(0.7)}; t-=4; if(t<4)return{piega:50,spigolo:8*onda(0.6),angolazione:5.6*onda(0.6)}; t-=4; return{piega:50+10*onda(0.4),spigolo:20*onda(0.5),angolazione:14*onda(0.5)}`)
 // Un gesto ogni due secondi, fra una posizione da sci e l'altra: serve a vedere che ognuno sia preso per quello che è. Braccia: [sopra, sotto] della destra, la sinistra allo specchio.
 export const GESTI = ['ruggito', 'spinta', 'ruggito', 'cielo', 'spinta', 'sorso', 'curve', 'spinta', 'cielo', 'ruggito', 'sorso', 'spinta']
@@ -47,6 +48,14 @@ export const COPIONI = {
   'telefono a terra 2': { sec: 20, condizioni: { alto: 0.18, mira: 1, dist: 3.3, altezza: 0.93, verticale: true }, copione: misto },
   'telefono in alto': { sec: 20, condizioni: { alto: 1.6, mira: 0.88, dist: 2.9, verticale: true }, copione: misto },
   // in piedi con le braccia al cielo, come nel Razzo: qui le mani sono tutte fuori dall'inquadratura (o quasi, nella seconda)
+  // Una mano sola in alto (salta la salita): 2,2 secondi giù e 2,5 su, sei volte.
+  'una mano': { sec: 33, copione: c(`const u=t%4.7,w=liscia(2.2,2.45,u)*(1-liscia(4.55,4.7,u)),R={sopraS:[-0.2,-0.98,0.02],sottoS:[-0.05,-0.99,0.1],sopraD:[0.15,0.98,0.1],sottoD:[0.02,0.99,0.1]},b={};for(const n in SU)b[n]=SU[n].map((v,j)=>v+(R[n][j]-v)*w);return{piega:50-40*w,bustoAvanti:27-25*w,braccia:b}`) },
+  // Chi in posizione da sci si mette quasi dritto, o molto chino: la calibrazione deve misurarlo, non darlo per scontato.
+  'sci dritto': { sec: 11, copione: chinata(6, '[8,27,45,2,8]') },
+  'sci chino': { sec: 11, copione: chinata(46, '[48,27,8,60,48]') },
+  'sci dritto largo': { sec: 11, condizioni: { altezza: 1.08, largo: 1.12, dist: 3.4 }, copione: chinata(10, '[12,40,12,27,12]') },
+  'sci chino vestito': { sec: 11, condizioni: { vestiti: true }, copione: chinata(40, '[42,15,42,27,42]') },
+  'sci chino sbieco': { sec: 11, condizioni: { giro: 20, dist: 2.6 }, copione: chinata(33, '[35,10,35,55,35]') },
   razzo: { sec: 14, copione: razzo },
   'razzo largo': { sec: 14, condizioni: { dist: 3.9 }, copione: razzo },
   gesti: { sec: 28, copione: gesti }, // qui le mani alzate escono dall'inquadratura
