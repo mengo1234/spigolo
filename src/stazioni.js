@@ -549,10 +549,10 @@ function baracca(C, x, z) {
 }
 /** Blosegg a valle sta su un terrazzino sopra il parcheggio: dove il terreno cade si regge col muro di pietra e cemento, ringhiera in cima e passerella verso la strada. */
 function muraglione(C) {
-  const N = 26, R = 10.5, P = Array.from({ length: N + 1 }, (_, i) => { const a = -0.35 + i / N * (PI + 0.7); return [Math.cos(a) * R * 0.92, 2.5 + Math.sin(a) * R] }), giu = P.map(([x, z]) => C.suolo(x * 1.14, z * 1.14))
+  const N = 26, R = 8.6, Z0 = 0.8, P = Array.from({ length: N + 1 }, (_, i) => { const a = -0.35 + i / N * (PI + 0.7); return [Math.cos(a) * R, Z0 + Math.sin(a) * R] }), giu = P.map(([x, z]) => Math.min(C.suolo(x * 1.12, Z0 + (z - Z0) * 1.12), C.suolo(x * 1.35, Z0 + (z - Z0) * 1.35)))
   const blocchi = [[], [], []], cordolo = [], ferri = [], neve = []; let da = -1, a = -1
   for (let i = 0; i < N; i++) {
-    const [x0, z0] = P[i], [x1, z1] = P[i + 1], h = Math.min(giu[i], giu[i + 1]); if (h > -0.9) continue
+    const [x0, z0] = P[i], [x1, z1] = P[i + 1], h = Math.min(giu[i], giu[i + 1]); if (h > -0.6) continue
     if (da < 0) da = i; a = i
     const L = Math.hypot(x1 - x0, z1 - z0), g = Math.atan2(-(z1 - z0), x1 - x0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, fondo = h - 0.8, righe = Math.max(1, Math.round((0 - fondo) / 0.55))
     for (let r = 0; r < righe; r++) for (let k = 0; k < 2; k++) blocchi[Math.floor(caso(i * 7 + r * 3 + k) * 3)].push([scatola(L / 2 - 0.03, -fondo / righe - 0.03, 0.5 + 0.1 * caso(i + r * 9 + k)), cx + (x1 - x0) / L * (k - 0.5) * L / 2, fondo + (r + 0.5) * -fondo / righe, cz + (z1 - z0) / L * (k - 0.5) * L / 2, 0, g])
@@ -560,12 +560,12 @@ function muraglione(C) {
     for (const y of [0.62, 1.12]) ferri.push([asta([x0, y + 0.1, z0], [x1, y + 0.1, z1], 0.024, 5)]); ferri.push([asta([x0, 0.1, z0], [x0, 1.22, z0], 0.026, 5)])
   }
   if (da < 0) return
-  blocchi.forEach((q, i) => C.add(q, [C.cemento, C.cemento2, T('opaco', 0x8c867b)][i])); C.add(cordolo, C.cemento); C.add(neve, C.neve, false); C.minuto(ferri, C.verde, true)
+  blocchi.forEach((q, i) => C.add(q, [T('opaco', 0xa9a69d), T('opaco', 0x98948a), T('opaco', 0xb6b0a2)][i])); C.add(cordolo, C.cemento); C.add(neve, C.neve, false); C.minuto(ferri, C.verde, true)
   { // il terrapieno dietro il muro: piano, fin sotto la stazione
-    const pos = []; for (let i = da; i <= a; i++) { const A = P[i], B = P[i + 1]; pos.push(0, 0.02, 1.5, B[0], 0.02, B[1], A[0], 0.02, A[1]) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); C.add([[g]], C.neve, false)
+    const pos = []; for (let i = da; i <= a; i++) { const A = P[i], B = P[i + 1]; pos.push(0, 0.02, 0.4, B[0], 0.02, B[1], A[0], 0.02, A[1]) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); C.add([[g]], C.neve, false)
   }
   // la passerella dal punto dove il terreno torna alto
-  const i = a + 1 < N ? a + 1 : da, [px, pz] = P[i], v = Math.hypot(px, pz - 2.5), ux = px / v, uz = (pz - 2.5) / v, giro = Math.atan2(ux, uz), assi = [], par = []
+  const i = a + 1 < N ? a + 1 : da, [px, pz] = P[i], v = Math.hypot(px, pz - Z0), ux = px / v, uz = (pz - Z0) / v, giro = Math.atan2(ux, uz), assi = [], par = []
   for (let k = 0; k < 24; k++) { const q = -0.6 + k * 0.28; assi.push([scatola(1.7, 0.06, 0.25), px + ux * q, 0.16, pz + uz * q, 0, giro]) } C.add(assi, C.asse, false)
   for (const l of [-0.85, 0.85]) { const A = (q, y) => [px + ux * q + uz * l, y, pz + uz * q - ux * l]; for (const y of [0.7, 1.2]) par.push([asta(A(-0.6, y), A(5.9, y), 0.024, 5)]); for (let q = -0.6; q <= 5.95; q += 1.3) par.push([asta(A(q, 0.1), A(q, 1.2), 0.024, 5)]); par.push([asta(A(-0.6, 0.06), A(5.9, 0.06), 0.08, 6)]) } C.minuto(par, C.verde, true)
 }

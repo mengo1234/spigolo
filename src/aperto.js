@@ -135,6 +135,17 @@ export class Aperto {
       fai(r.p[0], r.p[1], Math.max(r.raggio ?? 0, Math.min(17, Math.max(11, libero - 4))), 15)
     }
     livella(this)
+    const b = this.impianti.find((i) => i.nome === 'Blosegg'); if (b) fai(...this.accanto(b, 'valle', 0, 0.8), 9.6, 5, this.grezza(...this.accanto(b, 'valle', -11, -4))) // il terrazzino di Blosegg: alla quota del parcheggio, sopra la strada
+    for (const i of this.impianti) this.corsia(i)
+  }
+  /** Sotto la fune, negli ultimi metri prima dell'arrivo, il gatto toglie il dosso: gli sci di chi sale non devono finire nella neve. */
+  corsia(i) {
+    const M = this.M, h = this.grezza(...i.monte), [mx, mz] = i.monte
+    for (let y = Math.floor((mz - 48 - M.z0) / M.passo); y <= (mz + 48 - M.z0) / M.passo; y++) for (let x = Math.floor((mx - 48 - M.x0) / M.passo); x <= (mx + 48 - M.x0) / M.passo; x++) {
+      if (x < 1 || y < 1 || x >= M.w - 1 || y >= M.h - 1) continue
+      const dx = M.x0 + x * M.passo - mx, dz = M.z0 + y * M.passo - mz, k = -(dx * i.ux + dz * i.uz), lato = Math.abs(dx * i.uz - dz * i.ux), n = y * M.w + x
+      const w = (1 - smooth(7, 14, lato)) * smooth(-24, -15, k) * (1 - smooth(26, 42, k)), tetto = h - 0.04 * Math.max(0, k - 6); if (w > 0 && this.q[n] > tetto) this.q[n] += (tetto - this.q[n]) * w
+    }
   }
 
   /** Quanto è fitto il bosco qui (0–1): sotto il limite degli alberi, fuori da piste, impianti e spiazzi. */

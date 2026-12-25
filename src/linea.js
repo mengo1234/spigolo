@@ -51,6 +51,12 @@ export function sostegni(imp, suolo, h0) {
   }
   // nelle conche la fune tirerebbe in su il pilone: dove basta poco si alza lui, altrimenti la passa sotto la rulliera
   for (let giro = 0; giro < 24; giro++) { const c = curveDi(N.map((n) => [n.s, n.g + n.h])); N.forEach((n, i) => { if (!n.fermo && c[i]?.delta > -0.01 && n.h < 17) n.h += 0.4 }) }
+  // sull'uscio delle stazioni non si aggiungono sostegni: si alza il pilone più vicino finché gli sci di chi passa restano fuori dalla neve
+  for (const [da, a, n] of [[9, 18, N[2]], [L - 18, L - 9, N.at(-3)]]) for (let giro = 0; giro < 60 && !n.fermo && n.h < PIU_ALTO; giro++) {
+    const P = N.map((q) => [q.s, q.g + q.h]); let manca = 0
+    for (let s = da; s <= a; s += 1.5) manca = Math.max(manca, suolo(s) + h0 + 0.03 - quotaFune(P, curveDi(P), s))
+    if (manca < 0.02) break; n.h += 0.25
+  }
   const P = N.map((n) => [n.s, n.g + n.h])
   return { P, curve: curveDi(P), veri: N.filter((n) => n.vero).length, calcolati: N.filter((n) => !n.fermo && !n.vero).length, altezze: N.filter((n) => !n.fermo).map((n) => +n.h.toFixed(1)) }
 }

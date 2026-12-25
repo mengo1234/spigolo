@@ -55,9 +55,11 @@ export class Figuranti {
     }
     const sale = K.da < 0.5 ? 0.5 - K.da : 0, scende = i.L - 0.5 - K.da // strada fatta quando ci si siede e quando ci si alza
     const tSale = K.quando(sale), tScende = K.quando(scende), zC = CANCELLO[i.nome] ?? 9.9, fila = (zC + 0.5) / NASTRO
+    const mio = i.mia ? K.quando(Math.max(0, i.mia.s - K.da)) : -1 // sulla tua seggiola ci sei solo tu: chi occupava quel posto non c'è
     for (let n = 0; n < K.n; n++) {
       if (n % 3 === 0) continue // le seggiole che vanno su vuote
       const q = ((t + n * K.ogni) % K.T + K.T) % K.T
+      if (mio >= 0 && Math.abs(((q - mio) % K.T + K.T * 1.5) % K.T - K.T / 2) < K.ogni * 0.7) continue
       if (capo === 'valle') {
         const tau = ((tSale - q) % K.T + K.T) % K.T; if (tau > fila + K.ogni * RIGHE) continue
         const r = Math.max(0, (tau - fila) / K.ogni), b = Math.floor(r), zq = tau < fila ? -0.5 + tau * NASTRO : zC + RIGA * (b + smooth(0.72, 1, r - b))

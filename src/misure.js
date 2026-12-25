@@ -6,7 +6,6 @@ export const MISURE = {
   cabineVicine: 95, seggioleVicine: 72, // oltre, la sagoma leggera
   veicoliVicini: 21, // quanti interi al massimo (fino a 23)
   veicoliLontani: 720, // lungo la linea, dal punto più vicino
-  genteVeicoli: 60, // chi sta seduto o in piedi nei veicoli: oltre c'è la sagoma
   minuterie: 90, // bulloni, ringhiere, scale e cartelli delle stazioni
   figuranti: 130, // chi sale, scende e lavora in stazione si muove entro questa distanza
   palineVicine: 48, palineLontane: 330,

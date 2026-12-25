@@ -114,7 +114,7 @@ export class Scena {
       this.yaw = Math.atan2(i.ux, -i.uz); this.trAp.ult = null; this.saliva = true
       return
     }
-    if (this.saliva) lascia(M.impianti); this.saliva = false; this.tu.gruppo.rotation.order = 'XYZ'
+    if (this.saliva) lascia(M.impianti, this.tu); this.saliva = false; this.tu.gruppo.rotation.order = 'XYZ'
     const rot = d.rotta, x = d.x, z = d.z, suolo = M.altezza(x, z), quota = d.y ?? suolo
     const p = { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0, spazza: d.spazza ?? 0 }
     this.tu.applica(posaCaduta(posaTrick(p, posa, d.trick), d.caduta)); this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick) // nella neve fresca sci e scarponi spariscono sotto

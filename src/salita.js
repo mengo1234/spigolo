@@ -17,7 +17,7 @@ export function avanza(S, dt) {
   const prima = S.s; S.v = voluta; S.s += voluta * dt
   // i piloni passati in questo passo: colpo in verticale e spinta al pendolo; `tocca` è il gancio per il suono delle rulliere
   for (const p of S.imp.piloni) {
-    const d = Math.abs(S.s - p.s); if (prima < p.s - 2.2 && S.s >= p.s - 2.2) { S.tocca = Math.min(1, voluta / 16); S.wb = (S.wb ?? 0) + 0.12 + 0.35 * Math.min(0.5, Math.abs(S.imp.curve ? p.piega * 12 : 0.2)) }
+    const d = Math.abs(S.s - p.s); if (prima < p.s - 2.2 && S.s >= p.s - 2.2) { S.tocca = Math.min(1, voluta / 16); S.wb = (S.wb ?? 0) + 0.07 + 0.14 * Math.min(0.5, Math.abs(S.imp.curve ? p.piega * 12 : 0.2)) }
     if (d < 2.6) S.rullo = Math.max(S.rullo ?? 0, 1 - d / 2.6)
   }
   dondola(S, dt); return null
@@ -28,7 +28,7 @@ function dondola(S, dt) {
   S.b ??= 0; S.wb ??= 0; S.r ??= 0; S.wr ??= 0
   for (let i = 0; i < n; i++) {
     const vento = 0.011 * Math.sin(S.t * 0.7) + 0.008 * Math.sin(S.t * 1.9 + 1.3)
-    S.wb += (-3.4 * (S.b - Math.max(-0.1, Math.min(0.1, a * 0.022))) - 0.55 * S.wb) * h; S.b += S.wb * h
+    S.wb += (-3.4 * (S.b - Math.max(-0.07, Math.min(0.07, a * 0.015))) - 0.55 * S.wb) * h; S.b += S.wb * h
     S.wr += (-3.9 * (S.r - vento * 1.6) - 0.5 * S.wr) * h; S.r += S.wr * h
   }
   S.b = Math.max(-0.16, Math.min(0.16, S.b)); S.rullo = Math.max(0, (S.rullo ?? 0) - dt * 3)
@@ -53,13 +53,15 @@ export function guarda(scena, S, dt, posaIdeale) {
   // le inquadrature
   const F = (l, su, av) => V(px + lx * (DIST + l) + i.ux * av, y + su, pz + lz * (DIST + l) + i.uz * av)
   if (S.quadro !== dentro) { if (S.quadro) scena.salta = true; S.quadro = dentro; S.tq = 0 } S.tq = (S.tq ?? 0) + dt
+  tu.gruppo.visible = !(K && dentro === 'seduto') // dentro la cabina non ci si guarda le proprie braccia da vicino
   let pos, mira, fov = scena.verticale ? 60 : 48, svelta = 60
   if (dentro === 'seduto') { // dagli occhi: la testa segue il pendolo a metà, lo sguardo gira piano sul panorama
-    const giro = 0.34 * Math.sin(S.tq * 0.32) * smooth(0, 3, S.tq), su = -0.1 + 0.05 * Math.sin(S.tq * 0.21)
-    pos = nel(POSTO, K ? -2.28 : -2.12, K ? -0.12 : 0.2); mira = pos.clone().add(V(Math.sin(yaw + giro) * 8, su * 8 + 8 * Math.max(-0.2, Math.min(0.5, (i.quota(Math.min(L - 4, s + 24)) - y) / 24)) * 0.8, Math.cos(yaw + giro) * 8)); fov = scena.verticale ? 72 : 60; svelta = 90
+    const giro = 0.34 * Math.sin(S.tq * 0.32) * smooth(0, 3, S.tq), su = -0.14 + 0.05 * Math.sin(S.tq * 0.21) - 0.5 * (1 - smooth(1.2, 3.6, S.tq))
+    pos = nel(POSTO, K ? -2.62 : -2.45, K ? -0.3 : 0.26); mira = pos.clone().add(V(Math.sin(yaw + giro) * 8, su * 8 + 8 * Math.max(-0.2, Math.min(0.5, (i.quota(Math.min(L - 4, s + 24)) - y) / 24)) * 0.8, Math.cos(yaw + giro) * 8)); fov = scena.verticale ? 72 : 60; svelta = 90
   } else if (dentro === 'dietro') { // da dietro e di fianco: la linea che sale e la cima che arriva
     const g = Math.min(1, S.tq / 16); pos = F(4.6 - g * 1.2, 0.5 + g * 0.9, -6.4 - g * 1.4); mira = F(-0.4, -1.9, 5)
-  } else if (dentro === 'arrivo') { pos = F(5.2, -0.9, 7.6); mira = F(0, -2.2, 0); const h = scena.ap.altezza(pos.x, pos.z) + 1.5; pos.y = Math.max(pos.y, h) } else { pos = F(4.6, -1.1, 6.2); mira = F(0, -2.6, -1.5) }
+  } else if (dentro === 'arrivo') { // macchina ferma oltre la rampa, dentro il corridoio d'uscita: ti vede arrivare, alzarti e scivolarle accanto
+    const [ax, az] = scena.ap.puntoFune(i, L), l = K ? 0.2 : 2.1, q = K ? 9 : 11; pos = V(ax + lx * l + i.ux * q, 0, az + lz * l + i.uz * q); pos.y = scena.ap.altezza(pos.x, pos.z) + 1.75; mira = F(0, -2.4, 0); if (S.scende) mira.lerp(posto.clone().add(V(0, 1.1, 0)), smooth(0, 0.6, S.scende)); fov = scena.verticale ? 58 : 42 } else { pos = F(4.6, -1.1, 6.2); mira = F(0, -2.6, -1.5) }
   if (Math.abs(fov - scena.c.fov) > 0.05) { scena.c.fov = scena.salta || dentro === 'seduto' ? fov : scena.c.fov + (fov - scena.c.fov) * (1 - Math.exp(-dt * 3)); scena.c.updateProjectionMatrix() }
   scena.inquadra(pos, mira, dt, svelta, dentro === 'seduto' ? mia.rolla * 0.5 : 0)
 }
@@ -71,4 +73,4 @@ function scatto(S, L, fermo) {
   return S.s < Math.max(60, 0.2 * L) ? 'fuori' : S.s < 0.62 * L ? 'seduto' : 'dietro'
 }
 /** Finita la salita: la tua seggiola torna nel convoglio. */
-export function lascia(impianti) { for (const i of impianti) if (i.mia) i.mia = null }
+export function lascia(impianti, tu) { tu.gruppo.visible = true; for (const i of impianti) if (i.mia) i.mia = null }
