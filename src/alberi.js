@@ -2,17 +2,27 @@
 // Tre livelli di dettaglio che si sfumano uno nell'altro: modelli veri vicino, modelli leggeri a media distanza,
 // lontano un cartello per albero (due triangoli) illuminato dalle sue normali.
 import * as THREE from 'three'
+import { BORDI } from './paesaggio-misure.js'
+import { NATURA } from './natura.js'
 
 const TASS = 160, PASSO = 5.7, LIMITE = 2070
 // Dove un livello lascia il posto al successivo, metri: chi arriva è pieno (a metà fascia) prima che l'altro cominci a sparire, così nessun albero diventa trasparente.
-const VICINO = [26, 34], MEDIO = [86, 102], LONTANO = [1150, 1300], SUBITO = 950 // oltre SUBITO, al via, si riempie in pochi fotogrammi
+const VICINO = [], MEDIO = [], LONTANO = [], SOTTOBOSCO = [], SUBITO = 950 // oltre SUBITO, al via, si riempie in pochi fotogrammi
+function fasce() { // da src/natura.js: la sfumatura fra un livello e l'altro è una parte fissa della distanza
+  const N = NATURA, f = (v, d, k) => { v[0] = d * (1 - k); v[1] = d * (1 + k) }
+  f(VICINO, N.alberiVicini, 0.133); f(MEDIO, Math.max(N.alberiMedi, N.alberiVicini * 1.5), 0.085); f(LONTANO, N.alberiLontani, 0.061); f(SOTTOBOSCO, N.sottobosco * 0.86, 0.16)
+}
+fasce()
 const arriva = ([a, b]) => [a, (a + b) / 2], va = ([a, b]) => [(a + b) / 2, b]
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const caso = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n) }
 function rumore(x, z) { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (caso(i, j) * (1 - a) + caso(i + 1, j) * a) * (1 - b) + (caso(i, j + 1) * (1 - a) + caso(i + 1, j + 1) * a) * b }
 
-// ───────── Le forme: alte 1, poi ogni albero le scala alla sua altezza. L'atlante è fatto da strumenti/alberi.py.
-const RAMO = [0, 0, 0.375, 1], LARICE = [0.375, 0, 0.25, 1], CIUFFO = [0.627, 0.508, 0.246, 0.484], NEVE = [0.66, 0.08, 0.18, 0.3], SCORZA = [0.879, 0, 0.118, 1]
+// ───────── Le forme: alte 1, poi ogni albero le scala alla sua altezza. L'atlante (2048×1536) è fatto da strumenti/alberi.py.
+const T = (x, y, w, h) => [x / 2048, 1 - (y + h) / 1536, w / 2048, h / 1536]
+const RAMO = T(0, 0, 640, 1024), CIUFFO = T(1088, 576, 448, 448), LARICE = T(1664, 1024, 256, 512), SCORZA = T(1280, 1024, 256, 512), NEVE = T(1544, 1032, 112, 112), SOTTO = T(0, 1024, 320, 512)
+// le sagome intere: riquadro, mezza larghezza, da che altezza a che altezza (in altezze d'albero)
+const SAGOMA = { abete: [T(640, 0, 448, 1024), 0.2297, -0.02, 1.03], cembro: [T(1088, 0, 448, 576), 0.4044, -0.02, 1.02], larice: [T(1536, 0, 448, 1024), 0.2297, -0.02, 1.03], piccolo: [T(320, 1024, 448, 512), 0.4812, -0.03, 1.07], cespuglio: [T(768, 1024, 512, 512), 0.58, -0.06, 1.1] }
 
 class Forma {
   constructor(seme) { this.pos = []; this.uv = []; this.nor = []; this.col = []; this.fr = []; this.idx = []; this.n = 0; this.seme = seme }
@@ -35,33 +45,27 @@ class Forma {
     // il sopra del ramo è la faccia davanti
     for (let i = 0; i + 1 < righe.length; i++) for (let k = 0; k + 1 < lati.length; k++) this.quad(righe[i][k], righe[i][k + 1], righe[i + 1][k], righe[i + 1][k + 1])
   }
-  /** Piani in piedi attorno al tronco con la sagoma intera: riempiono la chioma con pochi triangoli. */
-  piani(T, quanti, mezza, y0, y1, luce, giro = 0.4) {
+  /** L'albero intero visto di fianco, su piani in piedi che si incrociano: da media distanza è già lui, da vicino fa il pieno in mezzo ai rami. */
+  sagoma([R, mezza, y0, y1], quanti, largo, luce, giro = 0.4, dentro = 0.72, pieno = 0) { // pieno −1: si dirada quando gli arrivi addosso
     for (let k = 0; k < quanti; k++) {
-      const a = giro + (k / quanti) * Math.PI, c = Math.cos(a), s = Math.sin(a)
-      const q = [[-1, y0, 0], [1, y0, 0], [-1, y1, 1], [1, y1, 1]].map(([l, y, v]) => this.v(c * l * mezza, y, s * l * mezza, T, (l + 1) / 2, v, c * l, 0.55, s * l, luce * (0.75 + 0.3 * v), 0))
-      this.quad(...q)
+      const a = giro + (k / quanti) * Math.PI, c = Math.cos(a), s = Math.sin(a), via = k % 2 ? -1 : 1, W = mezza * largo, righe = []
+      for (const v of [0, 1]) righe.push([-1, 0, 1].map((l) => this.v(c * l * W, y0 + (y1 - y0) * v, s * l * W, R, (l * via + 1) / 2, v, c * l + (l ? 0 : -s * 0.6), 0.5, s * l + (l ? 0 : c * 0.6), luce * (0.72 + 0.32 * v) * (l ? 1 : dentro + 0.28 * v), pieno)))
+      for (const q of [0, 1]) this.quad(righe[0][q], righe[0][q + 1], righe[1][q], righe[1][q + 1])
     }
   }
   tronco(lati, raggio, y1, luce) {
     const q = []
     for (let i = 0; i <= lati; i++) {
       const a = (i / lati) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a)
-      q.push([this.v(c * raggio, -0.04, s * raggio, SCORZA, i / lati, 0, c, 0.1, s, luce * 0.8, 0), this.v(c * raggio * 0.55, y1 * 0.5, s * raggio * 0.55, SCORZA, i / lati, 0.5, c, 0.15, s, luce, 0), this.v(c * 0.003, y1, s * 0.003, SCORZA, i / lati, 1, c, 0.2, s, luce, 0)])
+      q.push([this.v(c * raggio, -0.04, s * raggio, SCORZA, i / lati, 0, c, 0.1, s, luce * 0.8, 0), this.v(c * raggio * 0.55, y1 * 0.5, s * raggio * 0.55, SCORZA, i / lati, 1, c, 0.15, s, luce, 0), this.v(c * 0.003, y1, s * 0.003, SCORZA, i / lati, 0, c, 0.2, s, luce, 0)])
     }
     for (let i = 0; i < lati; i++) for (let k = 0; k < 2; k++) this.quad(q[i][k], q[i][k + 1], q[i + 1][k], q[i + 1][k + 1])
-  }
-  /** La neve ammucchiata al piede. */
-  cumulo(r, alto) {
-    const cima = this.v(0, alto, 0, NEVE, 0.5, 0.5, 0, 1, 0, 1, 0), orlo = []
-    for (let i = 0; i <= 7; i++) { const a = (i / 7) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), q = r * (0.75 + 0.5 * caso(this.seme, (i % 7) + 40)); orlo.push(this.v(c * q, -0.018, s * q, NEVE, 0.5 + c * 0.5, 0.5 + s * 0.5, c, 1.5, s, 0.93, 0)) }
-    for (let i = 0; i < 7; i++) this.idx.push(cima, orlo[i + 1], orlo[i])
   }
   /** Un ciuffo di cirmolo: sdraiato verso fuori, e uno in piedi che si vede di fianco. */
   ciuffo(a, raggio, y, d, luce, inPiedi = true) {
     const c = Math.cos(a), s = Math.sin(a), x = c * raggio, z = s * raggio, h = d / 2
     const piano = (vx, vy, vz, lu, fronda) => this.quad(...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => this.v(x - s * h * i + vx * h * j, y + vy * h * j, z + c * h * i + vz * h * j, CIUFFO, (i + 1) / 2, (j + 1) / 2, c * 0.8 - s * i * 0.3, 0.6 + 0.35 * j, s * 0.8 + c * i * 0.3, lu, fronda)))
-    piano(c * 0.92, -0.3, s * 0.92, luce, 1)
+    piano(c * 0.92, -0.3, s * 0.92, luce, 2)
     if (inPiedi) piano(c * 0.25, 0.8, s * 0.25, luce * 0.8, 0)
   }
   chiudi() {
@@ -72,68 +76,91 @@ class Forma {
 }
 
 const CHIOMA = [ // abete alto e pieno, abete stretto e spelacchiato, abete largo fino a terra
-  { seme: 3, piede: 0.12, raggio: 0.235, strati: 17, giro: 6, vuoti: 0.04 },
-  { seme: 11, piede: 0.19, raggio: 0.17, strati: 18, giro: 5, vuoti: 0.1 },
-  { seme: 29, piede: 0.035, raggio: 0.29, strati: 13, giro: 6, vuoti: 0.05 },
+  { seme: 3, piede: 0.1, raggio: 0.205, strati: 17, giro: 6, vuoti: 0.05, largo: 1 },
+  { seme: 11, piede: 0.13, raggio: 0.152, strati: 18, giro: 5, vuoti: 0.1, largo: 0.76 },
+  { seme: 29, piede: 0.045, raggio: 0.262, strati: 14, giro: 6, vuoti: 0.05, largo: 1.26 },
 ]
 
 function abete(k, leggero) {
   const D = CHIOMA[k], F = new Forma(D.seme)
-  const strati = leggero ? 7 : D.strati, giro = leggero ? 4 : D.giro
+  const strati = leggero ? 5 : D.strati, giro = leggero ? 4 : D.giro
   for (let i = 0; i < strati; i++) {
-    const t = i / (strati - 1), R = D.raggio * Math.pow(1 - t, 0.82) + 0.028
+    const t = leggero ? (i + 0.35) / strati : i / (strati - 1), R = D.raggio * Math.pow(1 - t, 0.84) + 0.024
     for (let q = 0; q < giro; q++) {
       if (!leggero && F.r() < D.vuoti) continue
-      const a = ((q + 0.7 * F.r()) / giro) * 6.283 + i * 2.4, L = R * (0.78 + 0.42 * F.r()), giu = 0.34 + 0.28 * F.r()
-      const y = D.piede + (0.93 - D.piede) * Math.pow(t, 0.95) + 0.025 * (F.r() - 0.3)
-      F.ramo(RAMO, a, y, L, L * (leggero ? 1.15 : 0.84), (u) => u * 0.16 - giu * u * u + 0.07 * u * u * u, leggero ? [0, 1] : [0, 0.55, 1], !leggero, 0.74 + 0.3 * t)
+      const a = ((q + 0.7 * F.r()) / giro) * 6.283 + i * 2.4, L = R * (leggero ? 0.94 : 0.8 + 0.4 * F.r()), y = D.piede + (0.945 - D.piede) * Math.pow(t, 0.95) + 0.02 * (F.r() - 0.3)
+      // in basso i rami ricadono e risalgono in punta, in alto puntano in su
+      const giu = 0.5 * (1 - t) ** 0.7 + 0.12 * F.r() - 0.04, su = 0.1 + 0.26 * t * t, punta = 0.2 * (1 - t)
+      F.ramo(RAMO, a, y, L, L * (leggero ? 0.8 : 0.66), (u) => u * su - giu * u * u + punta * u * u * u, leggero ? [0, 1] : [0, 0.5, 1], !leggero, 0.72 + 0.3 * t)
     }
   }
-  F.piani(RAMO, 3, D.raggio * (leggero ? 1.02 : 0.9), D.piede - 0.03, 1.05, leggero ? 0.82 : 0.62)
-  F.tronco(leggero ? 4 : 6, 0.021, 0.9, 0.95)
-  if (!leggero) F.cumulo(0.11, 0.028)
+  F.sagoma(SAGOMA.abete, 3, D.largo * (leggero ? 1 : 0.86), leggero ? 0.9 : 0.6, 0.4, 0.72, leggero ? 0 : -1)
+  if (!leggero) F.tronco(7, 0.017, 0.9, 1)
   return F.chiudi()
 }
 
 /** Il larice d'inverno è spoglio: un tronco dritto, rami radi che ricadono e risalgono in punta. */
 function larice(leggero) {
   const F = new Forma(47)
-  if (!leggero) for (let i = 0; i < 11; i++) {
-    const t = i / 10, R = 0.21 * Math.pow(1 - t, 0.75) + 0.035
+  if (!leggero) for (let i = 0; i < 13; i++) {
+    const t = i / 12, R = 0.185 * Math.pow(1 - t, 0.72) + 0.03
     for (let q = 0; q < 3; q++) {
-      const a = ((q + 0.8 * F.r()) / 3) * 6.283 + i * 2.1, L = R * (0.7 + 0.55 * F.r())
-      F.ramo(LARICE, a, 0.19 + 0.74 * t + 0.04 * (F.r() - 0.5), L, L * 0.62, (u) => -0.42 * u + 0.4 * u * u * u, [0, 0.55, 1], true, 1.05)
+      const a = ((q + 0.8 * F.r()) / 3) * 6.283 + i * 2.1, L = R * (0.7 + 0.5 * F.r())
+      F.ramo(LARICE, a, 0.15 + 0.79 * t + 0.03 * (F.r() - 0.5), L, L * 0.6, (u) => (t < 0.7 ? -0.3 * u * u + 0.36 * u * u * u : 0.24 * u), [0, 0.55, 1], true, 1.0)
     }
   }
-  F.piani(LARICE, leggero ? 3 : 2, 0.24, 0.14, 1.04, 1)
-  F.tronco(leggero ? 4 : 6, 0.022, 0.97, 1.15)
-  if (!leggero) F.cumulo(0.09, 0.025)
+  F.sagoma(SAGOMA.larice, 3, 1, leggero ? 1.02 : 0.92, 0.4, 0.95, leggero ? 0 : -1)
+  if (!leggero) F.tronco(7, 0.0155, 0.96, 1.15)
   return F.chiudi()
 }
 
-/** Il cirmolo: tronco grosso, chioma tonda e irregolare fatta di ciuffi scuri. */
+/** Il cirmolo: tronco grosso, chioma tonda e irregolare fatta di ciuffi scuri con la neve a cuscini. */
 function cembro(leggero) {
-  const F = new Forma(71), N = leggero ? 20 : 54
+  const F = new Forma(71), N = leggero ? 14 : 44
   for (let i = 0; i < N; i++) {
-    const t = (i + F.r()) / N, pancia = Math.pow(Math.sin(Math.PI * (0.2 + 0.68 * t)), 0.5)
-    const a = i * 2.399 + F.r() * 0.6, r = 0.33 * pancia * (0.35 + 0.7 * F.r()), d = (0.23 - 0.06 * t) * (0.8 + 0.45 * F.r()) * (leggero ? 1.45 : 1)
-    F.ciuffo(a, r, 0.22 + 0.68 * t + 0.05 * (F.r() - 0.5), d, 0.66 + 0.28 * (r / 0.33) + 0.14 * t, !leggero)
+    const t = (i + F.r()) / N, pancia = Math.pow(Math.sin(Math.PI * (0.17 + 0.69 * t)), 0.62)
+    const a = i * 2.399 + F.r() * 0.6, r = 0.27 * pancia * (0.45 + 0.6 * F.r()), d = (0.25 - 0.06 * t) * (0.8 + 0.45 * F.r()) * (leggero ? 1.3 : 1)
+    F.ciuffo(a, r, 0.21 + 0.68 * t + 0.05 * (F.r() - 0.5), d, 0.7 + 0.28 * (r / 0.3) + 0.12 * t, !leggero)
   }
-  for (let i = 0; i < 3; i++) F.ciuffo(i * 2.1 + 0.5, 0.09, 0.9 + 0.035 * i, 0.15, 1, true) // due o tre cime, non una punta
-  F.piani(CIUFFO, leggero ? 3 : 2, 0.21, 0.24, 0.97, 0.42)
-  F.tronco(leggero ? 4 : 6, 0.04, 0.82, 0.85)
-  if (!leggero) F.cumulo(0.14, 0.032)
+  F.sagoma(SAGOMA.cembro, 3, leggero ? 1 : 0.88, leggero ? 0.94 : 0.66, 0.4, 0.72, leggero ? 0 : -1)
+  if (!leggero) F.tronco(7, 0.03, 0.8, 0.95)
   return F.chiudi()
 }
 
 /** Gli alberelli, mezzi sepolti. */
 function alberello() {
   const F = new Forma(83)
-  for (let i = 0; i < 7; i++) {
-    const t = i / 6, R = 0.34 * Math.pow(1 - t, 0.8) + 0.05
-    for (let q = 0; q < 5; q++) { const a = ((q + 0.7 * F.r()) / 5) * 6.283 + i * 2.4, L = R * (0.8 + 0.4 * F.r()); F.ramo(RAMO, a, 0.08 + 0.8 * t, L, L * 0.95, (u) => u * 0.15 - 0.42 * u * u, [0, 0.55, 1], false, 0.95 + 0.2 * t) }
+  for (let i = 0; i < 4; i++) {
+    const t = i / 4, R = 0.33 * Math.pow(1 - t, 0.85) + 0.04
+    for (let q = 0; q < 5; q++) { const a = ((q + 0.7 * F.r()) / 5) * 6.283 + i * 2.4, L = R * (0.8 + 0.35 * F.r()); F.ramo(RAMO, a, 0.06 + 0.85 * t, L, L * 0.8, (u) => u * 0.12 - 0.42 * u * u, [0, 1], false, 0.9 + 0.2 * t) }
   }
-  F.piani(RAMO, 3, 0.3, -0.02, 1.06, 0.8)
+  F.sagoma(SAGOMA.piccolo, 3, 0.92, 1)
+  return F.chiudi()
+}
+
+/** Ontani spogli e giovani larici: un ventaglio di steli che buca la neve. */
+function cespuglio() {
+  const F = new Forma(97); F.sagoma(SAGOMA.cespuglio, 3, 1, 1.05, 0.4, 0.95); return F.chiudi()
+}
+
+/** Neve posata: una cupola bassa e irregolare. */
+Forma.prototype.neve = function (x, y, z, rx, rz, alto, giri = 7) {
+  const R = [[1, 0], [0.72, 0.72], [0, 1]].map(([r, h], k) => k === 2 ? [this.v(x, y + alto, z, NEVE, 0.5, 0.5, 0, 1, 0, 0.82, 0)] : Array.from({ length: giri }, (_, i) => { const a = i / giri * 6.283, c = Math.cos(a), s = Math.sin(a), q = r * (0.9 + 0.22 * caso(this.seme + i, k)); return this.v(x + c * rx * q, y + alto * h, z + s * rz * q, NEVE, 0.5 + c * r * 0.5, 0.5 + s * r * 0.5, c * (1 - h), 0.35 + h, s * (1 - h), 0.8, 0) }))
+  for (let i = 0; i < giri; i++) { const j = (i + 1) % giri; this.idx.push(R[0][j], R[0][i], R[1][j], R[1][j], R[0][i], R[1][i], R[1][j], R[1][i], R[2][0]) }
+}
+/** Un tondo di legno dal punto A al punto B, corteccia attorno. */
+Forma.prototype.tondo = function (A, B, r0, r1, lati, luce) {
+  const d = new THREE.Vector3(B[0] - A[0], B[1] - A[1], B[2] - A[2]).normalize(), u = new THREE.Vector3(0, Math.abs(d.y) > 0.8 ? 0 : 1, Math.abs(d.y) > 0.8 ? 1 : 0).cross(d).normalize(), w = d.clone().cross(u), q = []
+  for (let i = 0; i <= lati; i++) { const a = i / lati * 6.283, c = Math.cos(a), s = Math.sin(a), n = [u.x * c + w.x * s, u.y * c + w.y * s, u.z * c + w.z * s]; q.push([[A, r0, 0], [B, r1, 1]].map(([P, r, v]) => this.v(P[0] + n[0] * r, P[1] + n[1] * r, P[2] + n[2] * r, SCORZA, i / lati, v, n[0], n[1] + 0.15, n[2], luce, 0))) }
+  for (let i = 0; i < lati; i++) this.quad(q[i][0], q[i][1], q[i + 1][0], q[i + 1][1])
+}
+/** Un ceppo tagliato, col suo berretto di neve; alto 1. */
+function ceppo() { const F = new Forma(101); F.tondo([0, -0.6, 0], [0, 0.72, 0], 0.5, 0.4, 9, 1); for (let i = 0; i < 4; i++) { const a = i * 1.7 + 0.4; F.tondo([Math.cos(a) * 0.3, 0.22, Math.sin(a) * 0.3], [Math.cos(a) * 0.95, -0.35, Math.sin(a) * 0.95], 0.17, 0.08, 5, 0.9) } F.neve(0, 0.69, 0, 0.47, 0.47, 0.34, 9); return F.chiudi() }
+/** Un tronco caduto, mezzo sepolto, coi monconi dei rami; lungo circa 6 volte la sua «altezza». */
+function caduto() {
+  const F = new Forma(107); F.tondo([-3.1, 0.2, 0.1], [3, 0.42, -0.15], 0.34, 0.2, 8, 1); F.tondo([-3.12, 0.2, 0.1], [-3.5, 0.3, 0.12], 0.34, 0.12, 8, 0.8)
+  for (const [x, a, l] of [[-1.4, 0.7, 0.9], [0.1, -0.5, 1.1], [1.3, 0.9, 0.8], [2.2, -0.8, 0.7]]) F.tondo([x, 0.35, 0], [x + 0.35, 0.35 + l * Math.cos(a), l * Math.sin(a)], 0.06, 0.02, 4, 0.9)
+  for (const [x, l, h] of [[-2.2, 0.95, 0.2], [-0.5, 1.15, 0.24], [1.5, 1.05, 0.17]]) F.neve(x, 0.34 + (x + 2) * 0.03, 0, l, 0.32, h, 8)
   return F.chiudi()
 }
 
@@ -149,29 +176,49 @@ function texture() {
 const PUNTINI = /* glsl */`
   float pu=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   if(pu>=vSoglie.x || pu<vSoglie.y) discard;`
-// un velo d'aria azzurra cresce con la distanza: il bosco lontano si stacca da quello vicino e non diventa una macchia nera
-const VELO = 'outgoingLight=mix(outgoingLight, vec3(.27,.40,.64), vVelo);\n#include <opaque_fragment>'
+const ADDOSSO = '\nif(vFronda<-.5 && pu>smoothstep(2.6,7.5,length(vViewPosition))) discard;'
+// Vento, sole e tempo sono gli stessi per tutto il bosco. uVento: 0 fermo, 1 brezza.
+export const ARIA_BOSCO = { uTempo: { value: 0 }, uVento: { value: 1 }, uSole: { value: new THREE.Vector3(-0.56, 0.47, 0.68).normalize() } }
+// Contro sole gli aghi si accendono: luce che passa attraverso, più forte sul bordo della chioma e guardando verso il sole.
+// Poi un velo d'aria azzurra cresce con la distanza: il bosco lontano si stacca da quello vicino e non diventa una macchia nera.
+const LUCE = /* glsl */`
+  { vec3 so=normalize((viewMatrix*vec4(uSole,0.)).xyz); float contro=max(dot(-normalize(vViewPosition),so),0.); contro*=contro;
+    float neve=smoothstep(.16,.5,diffuseColor.g);
+    outgoingLight+=mix(diffuseColor.rgb*vec3(2.1,1.65,.75), diffuseColor.rgb*vec3(.34,.30,.25), neve)*(contro*contro*.85+contro*.10); }
+  outgoingLight=mix(outgoingLight, vec3(.27,.40,.64), vVelo);
+  #include <opaque_fragment>`
 const ARIA = 'vVelo=.24*smoothstep(50.,950.,lontananza);'
 const SOGLIE = 'vSoglie=vec2(smoothstep(uEntra.x,uEntra.y,lontananza), smoothstep(uEsce.x,uEsce.y,lontananza));'
+const GRANDE = '2048.,1536.'
 
 export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
-  const m = new THREE.MeshLambertMaterial({ map: texture(), vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.34, alphaToCoverage: true })
-  const u = { uEntra: { value: new THREE.Vector2(...entra) }, uEsce: { value: new THREE.Vector2(...esce) } }
+  const m = new THREE.MeshLambertMaterial({ map: texture(), vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.34, ...BORDI })
+  const u = m.userData.u = { uEntra: { value: new THREE.Vector2(...entra) }, uEsce: { value: new THREE.Vector2(...esce) } }
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u)
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fronda; varying float vFronda,vVelo; varying vec2 vSoglie; uniform vec2 uEntra,uEsce;')
+    Object.assign(s.uniforms, u, ARIA_BOSCO)
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fronda; varying float vFronda,vVelo; varying vec2 vSoglie; uniform vec2 uEntra,uEsce; uniform float uTempo,uVento;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vFronda=fronda;
-        { float lontananza=distance((modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xz, cameraPosition.xz); ${SOGLIE} ${ARIA} }`)
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFronda,vVelo; varying vec2 vSoglie;')
-      .replace('#include <opaque_fragment>', VELO)
-      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + PUNTINI)
+        { vec3 pie=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz; float lontananza=distance(pie.xz, cameraPosition.xz); ${SOGLIE} ${ARIA}
+          // la brezza: la cima ondeggia piano, i rami rispondono ognuno per conto suo
+          if(lontananza<70.){ float f=uTempo*.9+pie.x*.09+pie.z*.07, alto=position.y*position.y, r=length(position.xz), k=uVento*(1.-smoothstep(45.,70.,lontananza));
+            vec3 vento=vec3(.8,0.,-.6)*mat3(instanceMatrix); vento/=dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz);
+            transformed+=vento*length(instanceMatrix[1].xyz)*alto*(.006+.009*sin(f)+.004*sin(f*2.7+1.3))*k;
+            transformed.y+=r*k*(.022*sin(uTempo*1.7+pie.x+atan(position.z,position.x)*2.+position.y*17.)+.01*sin(uTempo*3.9+position.y*31.+pie.z)); } }`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFronda,vVelo; varying vec2 vSoglie; uniform vec3 uSole; bool rovescio;')
+      .replace('#include <opaque_fragment>', LUCE)
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + PUNTINI + ADDOSSO)
+      // visto da sotto un ramo di abete è un altro disegno: niente neve, rametti e aghi in ombra
+      .replace('#include <map_fragment>', `
+        rovescio=!gl_FrontFacing && vFronda>.5; bool ramo=rovescio && vFronda<1.5;
+        vec2 uvA=ramo ? (vMapUv-vec2(${RAMO[0].toFixed(5)},${RAMO[1].toFixed(5)}))*vec2(${(SOTTO[2] / RAMO[2]).toFixed(5)},${(SOTTO[3] / RAMO[3]).toFixed(5)})+vec2(${SOTTO[0].toFixed(5)},${SOTTO[1].toFixed(5)}) : vMapUv;
+        diffuseColor*=texture2D(map,uvA);`)
       // da lontano gli aghi e i rametti non si assottigliano fino a sparire
-      .replace('#include <alphatest_fragment>', `diffuseColor.a*=1.+.28*max(0.,log2(max(length(dFdx(vMapUv*vec2(2048.,1024.))),length(dFdy(vMapUv*vec2(2048.,1024.))))));
+      .replace('#include <alphatest_fragment>', `diffuseColor.a*=1.+.28*max(0.,log2(max(length(dFdx(uvA*vec2(${GRANDE}))),length(dFdy(uvA*vec2(${GRANDE}))))));
         #include <alphatest_fragment>
-        // visto da sotto un ramo non ha neve: è scuro, con appena il riflesso del manto
-        if(!gl_FrontFacing && vFronda>.5) diffuseColor.rgb=mix(diffuseColor.rgb*.95, vec3(.05,.07,.072), smoothstep(.12,.45,diffuseColor.g));`)
+        if(rovescio) diffuseColor.rgb=vFronda<1.5 ? diffuseColor.rgb*vec3(.98,1.,.88) : min(diffuseColor.rgb*.7,vec3(.045,.06,.055)+diffuseColor.rgb*.12);`)
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);') // luce morbida anche sul rovescio
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nif(rovescio) reflectedLight.directDiffuse*=.34;') // sotto il ramo arriva solo il riflesso del manto
   }
   m.customProgramCacheKey = () => 'bosco'
   return m
@@ -191,6 +238,7 @@ export class Bosco {
     this.coda = []; this.lontani = new Map()
     this.centro = new THREE.Vector3(1e9, 0, 0); this.taglio = { x: 1e9, z: 0, a: 9 }
     this.vicini = [new Float32Array(0), 0]
+    ARIA_BOSCO.uSole.value = mondo.volta?.material.uniforms?.uSole?.value ?? ARIA_BOSCO.uSole.value; ARIA_BOSCO.uVento.value = NATURA.vento
 
     const ombra = (o) => { o.castShadow = true; return o } // l'ombra la danno alla neve; fra i rami c'è già il buio disegnato
     const ist = (g, m, n) => {
@@ -203,8 +251,17 @@ export class Bosco {
     const bassi = [abete(0, true), abete(1, true), abete(2, true), larice(true), cembro(true)]
     this.modelli = alti.map((g, t) => ombra(ist(g, qui, t < 3 ? 90 : 60)))
     this.leggeri = bassi.map((g, t) => ist(g, la, t < 3 ? 520 : 300))
-    this.piccoli = ombra(ist(alberello(), materialeBosco([-2, -1], [52, 72]), 220))
-    this.fotografa(alti)
+    const giu = materialeBosco([-2, -1], SOTTOBOSCO)
+    this.sotto = [ombra(ist(alberello(), giu, 220)), ombra(ist(cespuglio(), giu, 160)), ombra(ist(ceppo(), giu, 40)), ombra(ist(caduto(), giu, 24))]
+    this.materiali = { qui, la, giu }; this.cascata = new Cascata(this.scena)
+    this.fotografa(bassi) // la foto del cartello è quella del modello che gli sta davanti: il passaggio non si vede
+  }
+
+  /** Rilegge le distanze di src/natura.js. */
+  distanze() {
+    fasce(); const { qui, la, giu } = this.materiali, metti = (m, a, b) => { if (a) m.userData.u.uEntra.value.set(...a); m.userData.u.uEsce.value.set(...b) }
+    metti(qui, null, va(VICINO)); metti(la, arriva(VICINO), va(MEDIO)); metti(giu, null, SOTTOBOSCO); metti(this.matLontano, arriva(MEDIO), LONTANO)
+    ARIA_BOSCO.uVento.value = NATURA.vento; this.centro.set(1e9, 0, 0); if (this.messo) this.messo.x = 1e9
   }
 
   /** Il cartello di ogni specie si fotografa una volta: un atlante dei colori e uno delle normali. */
@@ -220,11 +277,11 @@ export class Bosco {
       await Promise.race([caricato, new Promise((r) => setTimeout(r, 8000))])
       const bake = new THREE.ShaderMaterial({
         side: THREE.DoubleSide, uniforms: { map: { value: texture() }, uCosa: { value: 0 } },
-        vertexShader: 'attribute vec3 color; varying vec2 v; varying vec3 c,n; void main(){ v=uv; c=color; n=normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+        vertexShader: 'attribute vec3 color; varying vec2 v; varying vec3 c,n; void main(){ v=uv; c=color; n=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
         fragmentShader: 'uniform sampler2D map; uniform int uCosa; varying vec2 v; varying vec3 c,n; void main(){ vec4 t=texture2D(map,v); if(t.a<.4) discard; gl_FragColor=vec4(uCosa==0 ? t.rgb*c : normalize(n)*.5+.5, 1.); }',
       })
       const s = new THREE.Scene(), cam = new THREE.OrthographicCamera(-0.36, 0.36, 1.04, -0.06, 0, 4); cam.position.set(0, 0, 2)
-      const o = new THREE.Mesh(forme[0], bake); s.add(o)
+      const o = new THREE.Mesh(forme[0], bake); o.rotation.y = 0.4; s.add(o) // un piano della sagoma dritto davanti all'obiettivo
       const r = this.M.r, prima = r.getClearAlpha(), col = r.getClearColor(new THREE.Color())
       for (const [rt, cosa, fondo] of [[this.colori, 0, new THREE.Color(0.03, 0.05, 0.045)], [this.normali, 1, new THREE.Color(0.5, 0.75, 0.85)]]) {
         bake.uniforms.uCosa.value = cosa; r.setClearColor(fondo, 0); rt.scissorTest = false; rt.viewport.set(0, 0, L * TIPI, H); r.setRenderTarget(rt); r.clear()
@@ -237,14 +294,15 @@ export class Bosco {
   }
 
   materialeLontano() {
-    const m = new THREE.MeshLambertMaterial({ map: this.colori.texture, alphaTest: 0.42, alphaToCoverage: true, side: THREE.DoubleSide })
-    const u = { uNorm: { value: this.normali.texture }, uEntra: { value: new THREE.Vector2(...arriva(MEDIO)) }, uEsce: { value: new THREE.Vector2(...LONTANO) } }
+    const m = new THREE.MeshLambertMaterial({ map: this.colori.texture, alphaTest: 0.42, ...BORDI, side: THREE.DoubleSide })
+    const u = { uNorm: { value: this.normali.texture }, uEntra: { value: new THREE.Vector2(...arriva(MEDIO)) }, uEsce: { value: new THREE.Vector2(...LONTANO) } }; m.userData.u = u
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, u)
+      Object.assign(s.uniforms, u, { uSole: ARIA_BOSCO.uSole })
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
           attribute vec4 albero; attribute vec2 specie; varying vec3 vDestra,vVerso; varying vec2 vSoglie; varying float vTinta,vRado,vVelo; uniform vec2 uEntra,uEsce;`)
         .replace('#include <uv_vertex>', `#include <uv_vertex>
-          vMapUv=vec2((specie.x+position.x+.5)/${TIPI}., position.y); vTinta=specie.y; vRado=specie.x>2.5&&specie.x<3.5?1.:0.;`)
+          vMapUv=vec2((specie.x+position.x*(fract(albero.x*.37)<.5?-1.:1.)+.5)/${TIPI}., position.y); // metà sono specchiati
+          vTinta=specie.y; vRado=specie.x>2.5&&specie.x<3.5?1.:0.;`)
         // il cartello gira verso chi guarda e, visto dall'alto, si china un poco per non diventare una riga
         .replace('#include <begin_vertex>', `
           vec3 occhio=cameraPosition-(albero.xyz+vec3(0.,albero.w*.45,0.));
@@ -255,8 +313,8 @@ export class Bosco {
           vec3 transformed=albero.xyz+(vDestra*position.x*.72+su*(position.y*1.1-.06))*albero.w;
           ${SOGLIE} ${ARIA}
           if(vSoglie.x<=0. || vSoglie.y>=1.) transformed=vec3(0.,-9999.,0.);`)
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDestra,vVerso; varying vec2 vSoglie; varying float vTinta,vRado,vVelo; uniform sampler2D uNorm;')
-        .replace('#include <opaque_fragment>', VELO)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDestra,vVerso; varying vec2 vSoglie; varying float vTinta,vRado,vVelo; uniform sampler2D uNorm; uniform vec3 uSole;')
+        .replace('#include <opaque_fragment>', LUCE)
         .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + PUNTINI)
         .replace('#include <alphatest_fragment>', `diffuseColor.rgb*=vTinta;
           diffuseColor.a*=(1.+.7*vRado)*(1.+.22*max(0.,log2(max(length(dFdx(vMapUv*vec2(${192 * TIPI}.,288.))),length(dFdy(vMapUv*vec2(${192 * TIPI}.,288.)))))));
@@ -270,7 +328,7 @@ export class Bosco {
   /** Gli alberi di un tassello: sempre gli stessi, decisi dalla posizione. */
   foresta(i, j) {
     const k = j * 100 + i; let f = this.foreste.get(k); if (f) return f
-    const M = this.M, out = [], tipi = [], giovani = [], x0 = M.min[0] + i * TASS, z0 = M.min[1] + j * TASS, p = {}
+    const M = this.M, out = [], tipi = [], giovani = [], cespi = [], legna = [], x0 = M.min[0] + i * TASS, z0 = M.min[1] + j * TASS, p = {}
     for (let cz = Math.floor(z0 / PASSO); cz * PASSO < z0 + TASS; cz++) for (let cx = Math.floor(x0 / PASSO); cx * PASSO < x0 + TASS; cx++) {
       const x = (cx + caso(cx, cz)) * PASSO, z = (cz + caso(cz + 17, cx)) * PASSO
       if (x < x0 || z < z0 || x >= x0 + TASS || z >= z0 + TASS || x >= M.max[0] || z >= M.max[1]) continue
@@ -278,7 +336,12 @@ export class Bosco {
       if (den <= 0) continue
       const gruppo = smooth(0.2, 0.72, rumore(x / 17 + 11, z / 17)), fitto = den * (0.5 + 0.72 * gruppo) // macchie fitte e varchi, non una piantagione
       const c = caso(cx + 91, cz + 3), c2 = caso(cx + 37, cz + 53)
-      if (c >= fitto + 0.13 * smooth(0.05, 0.4, den)) continue
+      if (c >= fitto + 0.13 * smooth(0.05, 0.4, den)) { // dove non cresce un albero: a volte un cespuglio che buca la neve, un ceppo, un tronco caduto
+        const k = caso(cx + 7, cz + 77), macchia = smooth(0.56, 0.76, rumore(x / 24 + 70, z / 24)) * (1 - 0.6 * den)
+        if (k < 0.34 * macchia && p.margine < -6) cespi.push(x, h + M.cunette(x, z, p.margine) - 0.1, z, 0.7 + 1.1 * c2, c2 * 40, 0.85 + 0.3 * caso(cx, cz + 5))
+        else if (k > 0.965 && den > 0.25 && p.margine < -7) { const lungo = k > 0.988, s = lungo ? 0.8 + 0.35 * c2 : 0.45 + 0.35 * c2, g = Math.atan2(M.grezza(x + 2, z) - M.grezza(x - 2, z), M.grezza(x, z + 2) - M.grezza(x, z - 2)); legna.push(x, h + M.cunette(x, z, p.margine) + 0.02, z, s, lungo ? g + 0.35 * (c2 - 0.5) : c2 * 6, lungo ? 8 : 7) } // i tronchi si fermano di traverso al pendio
+        continue
+      }
       if (Math.hypot(M.grezza(x + 3, z) - h, M.grezza(x, z + 3) - h) > 3.6) continue // sulle pareti non cresce
       const quota = h + M.M.h0, y = h + M.cunette(x, z, p.margine) - 0.25, giro = caso(cx + 5, cz + 5) * 6.283
       const tinta = 0.78 + 0.36 * caso(cx + 2, cz + 9)
@@ -293,7 +356,7 @@ export class Bosco {
       if (tipo === 4) alt *= 0.66; else if (tipo === 2) alt *= 0.82
       out.push(x, y, z, alt, giro); tipi.push(tipo, tinta * (tipo === 3 ? 1.08 : 1))
     }
-    f = new Float32Array(out); this.foreste.set(k, f); this.piante.set(k, { tipi: new Float32Array(tipi), giovani: new Float32Array(giovani) })
+    f = new Float32Array(out); this.foreste.set(k, f); this.piante.set(k, { tipi: new Float32Array(tipi), giovani: new Float32Array(giovani), cespi: new Float32Array(cespi), legna: new Float32Array(legna) })
     return f
   }
 
@@ -356,13 +419,15 @@ export class Bosco {
       const f = this.foresta(i, j), P = this.piante.get(j * 100 + i)
       for (let k = 0, t = 0; k < f.length; k += 5, t += 2) metti(f, k, P.tipi[t], P.tipi[t + 1])
       for (let k = 0; k < P.giovani.length; k += 6) metti(P.giovani, k, TIPI, P.giovani[k + 5])
+      for (let k = 0; k < P.cespi.length; k += 6) metti(P.cespi, k, TIPI + 1, P.cespi[k + 5])
+      for (let k = 0; k < P.legna.length; k += 6) metti(P.legna, k, P.legna[k + 5], 1)
     }
     this.vicini = [buf, n]; this.centro.set(x, 0, z); this.taglio.x = 1e9
   }
 
   /** Mette negli stampi gli alberi che si vedono da qui; quelli vicinissimi tutti, per le ombre. */
   smista(x, z, fx, fz, mezzo) {
-    const [buf, n] = this.vicini, stampi = [...this.modelli, ...this.leggeri, this.piccoli], quanti = new Array(stampi.length).fill(0), cos = Math.cos(mezzo)
+    const [buf, n] = this.vicini, stampi = [...this.modelli, ...this.leggeri, ...this.sotto], quanti = new Array(stampi.length).fill(0), cos = Math.cos(mezzo)
     const metti = (s, o) => {
       const st = stampi[s], i = quanti[s]; if (i >= st.instanceMatrix.count) return
       st.instanceMatrix.array.set(buf.subarray(o, o + 16), i * 16); st.instanceColor.array.set(buf.subarray(o + 19, o + 22), i * 3); quanti[s]++
@@ -370,12 +435,12 @@ export class Bosco {
     for (let k = 0; k < n; k++) {
       const o = k * 24, tipo = buf[o + 16], dx = buf[o + 17] - x, dz = buf[o + 18] - z, d = Math.hypot(dx, dz)
       const visto = mezzo >= 3 || dx * fx + dz * fz > d * cos - 11
-      if (tipo === TIPI) { if (d < 30 || (d < 78 && visto)) metti(2 * TIPI, o); continue }
+      if (tipo >= TIPI) { if (d < Math.min(30, SOTTOBOSCO[1]) || (d < SOTTOBOSCO[1] + 4 && visto)) metti(TIPI + tipo, o); continue }
       if (d < VICINO[1] + 5) metti(tipo, o)
       if (d > VICINO[0] - 5 && d < MEDIO[1] + 5 && visto) metti(TIPI + tipo, o)
     }
     stampi.forEach((st, s) => {
-      st.count = quanti[s]
+      st.count = quanti[s]; st.visible = quanti[s] > 0
       for (const a of [st.instanceMatrix, st.instanceColor]) { a.clearUpdateRanges(); a.addUpdateRange(0, quanti[s] * a.itemSize); a.needsUpdate = true }
     })
   }
@@ -384,8 +449,9 @@ export class Bosco {
   prepara(x, z) { this.servono(x, z, true); this.raccogli(x, z); this.smista(x, z, 0, -1, 9); this.messo = new THREE.Vector3(x, 0, z) }
 
   /** A ogni fotogramma: un pezzo di bosco nuovo se serve, e si rismista quando chi guarda si sposta o si gira. */
-  aggiorna(camera) {
+  aggiorna(camera, t) {
     const { x, z } = camera.position
+    if (t !== undefined) { ARIA_BOSCO.uTempo.value = t; this.cascata.passo(t, camera, this.vicini) }
     if (!this.messo || Math.hypot(x - this.messo.x, z - this.messo.z) > 60) { this.servono(x, z); (this.messo ??= new THREE.Vector3()).set(x, 0, z) }
     this.inCoda()
     const nuovo = Math.hypot(x - this.centro.x, z - this.centro.z) > 9
@@ -396,5 +462,38 @@ export class Bosco {
     if (!nuovo && Math.hypot(x - T.x, z - T.z) < 3 && Math.abs(Math.atan2(Math.sin(angolo - T.a), Math.cos(angolo - T.a))) < 0.09 && Math.abs(mezzo - T.m) < 0.05) return
     T.x = x; T.z = z; T.a = angolo; T.m = mezzo
     this.smista(x, z, fx, fz, mezzo)
+  }
+}
+
+/** Ogni tanto un ramo carico si scarica: una tendina di neve che scende e si disfa, vicino a chi scia. Una chiamata di disegno, solo mentre cade. */
+class Cascata {
+  constructor(scena) {
+    const n = 90, dove = new Float32Array(n * 3), dati = new Float32Array(n * 3)
+    for (let i = 0; i < n; i++) { const a = caso(i, 1) * 6.283, r = Math.sqrt(caso(i, 2)); dove.set([Math.cos(a) * r, caso(i, 3), Math.sin(a) * r], i * 3); dati.set([caso(i, 4), i % 3 ? 0.25 + 0.5 * caso(i, 5) : 0.8 + 0.6 * caso(i, 5), i % 3 ? 0 : 1], i * 3) }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(dove, 3)); g.setAttribute('dati', new THREE.BufferAttribute(dati, 3))
+    this.u = { uDa: { value: new THREE.Vector4(0, 0, 0, 1) }, uEta: { value: 9 }, uPunto: { value: 600 } }
+    this.o = new THREE.Points(g, new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, uniforms: this.u,
+      vertexShader: `attribute vec3 dati; uniform vec4 uDa; uniform float uEta,uPunto; varying float vA;
+        void main(){ float t=max(0.,uEta-dati.x*.55), polvere=dati.z; vec3 p=uDa.xyz+position*vec3(uDa.w,.5,uDa.w);
+          float giu=mix(4.4*t*t/(1.+.42*t), 1.5*t*t/(1.+.9*t), polvere); p.y-=giu; p.xz+=vec2(.8,-.6)*t*mix(.12,.75,polvere)+position.xz*t*mix(.1,.5,polvere);
+          vA=smoothstep(0.,.08,uEta-dati.x*.55)*(1.-smoothstep(mix(1.2,1.6,polvere),mix(1.7,3.1,polvere),t))*mix(.95,.30,polvere);
+          vec4 m=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; gl_PointSize=min(160.,uPunto*dati.y*mix(.16,.62*(1.+t*.6),polvere)/max(.5,-m.z)); if(vA<=.001) gl_Position=vec4(2.,2.,2.,1.); }`,
+      fragmentShader: 'varying float vA; void main(){ float d=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(.80,.87,.98,vA*smoothstep(1.,.25,d)); \n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n }',
+    }))
+    this.o.frustumCulled = false; this.o.visible = false; this.o.renderOrder = 4; scena.add(this.o); this.da = -9; this.poi = 6
+  }
+  passo(t, camera, [buf, n]) {
+    if (t < this.da) { this.da = -9; this.poi = t + 4 }
+    const eta = t - this.da; this.u.uEta.value = eta; this.o.visible = eta < 3.7
+    if (t < this.poi || eta < 4 || !NATURA.cascate || !n) return
+    this.poi = t + 1.2; const e = camera.matrixWorld.elements, { x, z } = camera.position
+    for (let giro = 0; giro < 14; giro++) { // un abete a tiro, davanti a chi guarda
+      const o = Math.floor(Math.random() * n) * 24, dx = buf[o + 17] - x, dz = buf[o + 18] - z, d = Math.hypot(dx, dz)
+      if (buf[o + 16] > 2 || d < 7 || d > 30 || -(dx * e[8] + dz * e[10]) < d * 0.8) continue
+      const h = buf[o + 5], a = Math.atan2(-dz, -dx) + (Math.random() - 0.5) * 1.6, k = 0.3 + 0.35 * Math.random(), r = h * 0.2 * (1 - k)
+      this.u.uDa.value.set(buf[o + 12] + Math.cos(a) * r, buf[o + 13] + h * k, buf[o + 14] + Math.sin(a) * r, 0.35 + 0.035 * h); this.u.uPunto.value = innerHeight * camera.projectionMatrix.elements[5]
+      this.da = t; this.poi = t + (6 + 12 * Math.random()) / NATURA.cascate; return
+    }
   }
 }
