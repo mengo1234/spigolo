@@ -10,6 +10,7 @@ const gesti = c(`const Q=${JSON.stringify(GESTI)},i=Math.min(Q.length-1,Math.flo
 if(g==='curve')return{piega:50,spigolo:28*Math.sin(u*Math.PI*2)*tiene,angolazione:18*Math.sin(u*Math.PI*2)*tiene,giroSpalle:12*Math.sin(u*Math.PI*2)*tiene};
 if(g==='spinta'){const A=due([0.3,-0.2,0.93],[0,0.5,0.86]),B=due([0.2,-0.85,-0.5],[0,-0.7,-0.7]),v=(u%0.8)/0.8,k=u<1.6?liscia(0.45,0.7,v)*(1-liscia(0.9,1,v)):0,w=liscia(0,0.2,u)*(1-liscia(1.6,1.85,u));return{piega:48,bustoAvanti:27+(12+28*k-27)*w,braccia:mix(SU,mix(A,B,k),w)}}
 const M={ruggito:due([0.95,0.2,0.1],[0.45,0.88,0.1]),cielo:due([0.25,0.97,0.05],[0.05,1,0]),sorso:{...SU,sopraD:[0.5,-0.22,0.84],sottoD:[-0.62,0.74,-0.25]}}[g];return{piega:48,braccia:mix(SU,M,tiene)}`)
+const razzo = c(`const u=t%2.5,w=liscia(0.3,0.55,u)*(1-liscia(1.9,2.15,u)),R={sopraS:[-0.25,0.97,0.05],sottoS:[-0.05,1,0],sopraD:[0.25,0.97,0.05],sottoD:[0.05,1,0]},b={};for(const n in SU)b[n]=SU[n].map((v,j)=>v+(R[n][j]-v)*w);return{piega:48-40*w,bustoAvanti:27-21*w,braccia:b}`)
 export const COPIONI = {
   fermo: { sec: 9, copione: c('return{piega:45}') },
   'piega ±22': { sec: 11, copione: c('return{piega:50+22*onda(0.7)}') },
@@ -45,6 +46,9 @@ export const COPIONI = {
   'telefono a terra': { sec: 20, condizioni: { alto: 0.25, mira: 0.9, dist: 2.8, verticale: true }, copione: misto },
   'telefono a terra 2': { sec: 20, condizioni: { alto: 0.18, mira: 1, dist: 3.3, altezza: 0.93, verticale: true }, copione: misto },
   'telefono in alto': { sec: 20, condizioni: { alto: 1.6, mira: 0.88, dist: 2.9, verticale: true }, copione: misto },
+  // in piedi con le braccia al cielo, come nel Razzo: qui le mani sono tutte fuori dall'inquadratura (o quasi, nella seconda)
+  razzo: { sec: 14, copione: razzo },
+  'razzo largo': { sec: 14, condizioni: { dist: 3.9 }, copione: razzo },
   gesti: { sec: 28, copione: gesti }, // qui le mani alzate escono dall'inquadratura
   'gesti largo': { sec: 28, condizioni: { dist: 3.9, vestiti: true }, copione: gesti }, // qui ci stanno, con la giacca larga
 }

@@ -41,7 +41,7 @@ function baricentro(p) {
 }
 const mescola = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, f: a.f + (b.f - a.f) * t })
 
-export const GOMITO_SU = 1.15 // gomito così in alto sopra le anche (in lunghezze del busto: le spalle sono a 1): il braccio è alzato anche se la mano è uscita dall'inquadratura
+const GOMITO_SU = 1.15 // gomito così in alto sopra le anche (in lunghezze del busto: le spalle sono a 1): il braccio è alzato anche se la mano è uscita dall'inquadratura
 const OBIETTIVO = 0.714 // distanza focale tipica della fotocamera davanti, in lati lunghi dell'immagine (circa 70°)
 /** I punti come li vedrebbe la stessa fotocamera tenuta in bolla: `pende` è di quanto guarda in su (radianti). */
 function livella(p, pende, f) {
@@ -185,11 +185,15 @@ export class Corpo {
     // Una mano fuori dall'inquadratura o nascosta il modello la inventa: `nota` dice se si vede davvero. Il gomito, che di solito si vede ancora, dice se il braccio è su.
     const dentro = (i, v) => Math.abs(c.img[i].y) < 0.487 && Math.abs(c.img[i].x) < c.aspetto / 2 - 0.012 && c.img[i].v > v
     const mano = (l) => {
-      const go = P['gomito' + l], nota = dentro(P['polso' + l], 0.4), gomito = dentro(go, 0.5) ? (p[go].y - p[P['anca' + l]].y) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3) : 0
+      const go = P['gomito' + l], gomito = dentro(go, 0.5) ? (p[go].y - p[P['anca' + l]].y) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3) : 0
+      // A braccio alzato la mano appena uscita sopra il bordo viene ripiegata dentro, creduta a metà (0,45-0,7): una mano vista davvero lassù non scende sotto 0,75.
+      // Braccio su, giudicato dal solo gomito: molto in alto, oppure all'altezza delle spalle ma vicino (a braccia larghe sta a più di 0,45 busti di lato).
+      const fuori = Math.abs(p[go].x - p[P['spalla' + l]].x) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3), alzato = gomito > GOMITO_SU || (gomito > 0.85 && fuori < 0.36)
+      const nota = dentro(P['polso' + l], gomito > 0.85 ? 0.72 : 0.4)
       const po = w[P['polso' + l]], sp = w[P['spalla' + l]], an = w[P['anca' + l]]
-      return { alta: (p[P['polso' + l]].y - p[P['anca' + l]].y) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3), avanti: (po.f - sp.f) / busto, larga: (l === 'D' ? 1 : -1) * (po.x - sp.x) / busto, v: p[P['polso' + l]].v, nota, gomito, anca: an.f, basso: (p[P['polso' + l]].y - p[P['ginocchio' + l]].y) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3) }
+      return { alta: (p[P['polso' + l]].y - p[P['anca' + l]].y) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3), avanti: (po.f - sp.f) / busto, larga: (l === 'D' ? 1 : -1) * (po.x - sp.x) / busto, v: p[P['polso' + l]].v, nota, gomito, alzato, anca: an.f, basso: (p[P['polso' + l]].y - p[P['ginocchio' + l]].y) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3) }
     }
-    const manoS = mano('S'), manoD = mano('D'), sopra = (h, i) => (h.nota ? p[i].y > p[P.naso].y + 0.03 : h.gomito > GOMITO_SU)
+    const manoS = mano('S'), manoD = mano('D'), sopra = (h, i) => (h.nota ? p[i].y > p[P.naso].y + 0.03 : h.alzato)
     const giro = (a, b) => Math.atan2(w[b].f - w[a].f, w[b].x - w[a].x) * G // + = ruotato a sinistra
     return {
       gambaS: dist(p[P.ancaS], p[P.cavigliaS]), gambaD: dist(p[P.ancaD], p[P.cavigliaD]),

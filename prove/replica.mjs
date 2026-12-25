@@ -26,6 +26,13 @@ for (const [n, [f, g], tetto] of [['piega ±22', PIEGA, 120], ['piega ±6', PIEG
   const s = K.sfasamento(r.T.righe.map((q) => [q.t, g(q.vero)]), K.replica({ ...r.T, righe: r.T.righe.filter((q, i) => q.t < INIZIO || i % 3 === 0) }, M, { ritardo: 130 }).out.map(([t, m]) => [t, f(m)]), INIZIO + 600, 1e9)
   riga(n, `ritardo ${String(s.L).padStart(4)} ms   somiglianza ${s.c.toFixed(3)}   ampiezza ×${s.guadagno.toFixed(2)}`, s.L <= tetto && s.c > 0.95)
 }
+titolo('Braccia al cielo: letture in cui il Razzo e la pausa a mani alte sono riconosciuti (mani fuori dal bordo; poi tutte dentro)')
+for (const n of ['razzo', 'razzo largo']) {
+  const r = fai(n); if (!r) continue
+  const q = K.replica(r.T, M, { ritardo: 0 }).misure.filter(([t, m]) => m && t >= INIZIO).map(([t, m]) => [((t - INIZIO) % 2500) / 1000, m]), su = q.filter(([u]) => u > 0.75 && u < 1.85), giu = q.filter(([u]) => u < 0.25 || u > 2.3)
+  const Z = M.TRICK.find((t) => t.id === 'razzo'), quota = (v, f) => v.filter(([, m]) => f(m)).length / v.length, a = quota(su, (m) => Z.ok(m)), b = quota(su, (m) => m.polsiSu), falsi = quota(giu, (m) => Z.ok(m) || m.polsiSu)
+  riga(n, `Razzo ${(100 * a).toFixed(0)}%   pausa ${(100 * b).toFixed(0)}%   a braccia basse ${(100 * falsi).toFixed(0)}%`, a > 0.95 && b > 0.95 && !falsi)
+}
 titolo('Scatti di pochi gradi: quando si vede metà del movimento, rispetto a quando l’hai fatto')
 for (const [n, [f, g], tetto] of [['scatti piega', PIEGA, 110], ['scatti inclina', INCLINA, 90]]) {
   const r = fai(n); if (!r) continue
