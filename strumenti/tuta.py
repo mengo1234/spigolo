@@ -98,6 +98,22 @@ def piegoline(p,centro,raggio,passo,forza,obliquo=0.0,seme=0):
 def stoffa(p,forza=1.0):
     return forza*(0.0026*rumore(p,13,26,3)+0.0014*rumore(p,34,55,7)+0.0005*rumore(p,120,150,9))
 
+def grinza(p,ang,fitto,lungo,seme):
+    """Una piega vera: cresta stretta e lunga lungo una direzione, che nasce e muore dove capita."""
+    c,s=math.cos(ang),math.sin(ang); u=p[0]*c+p[2]*s; v=-p[0]*s+p[2]*c
+    n=noise.noise(Vector((u*lungo+seme,v*fitto+0.7*noise.noise(Vector((u*5,v*5,seme))),p[1]*4+seme)))
+    return max(0,1-abs(n)*3.1)**1.7
+def drappo(p):
+    """Le pieghe del busto: tirano dalle ascelle verso il fianco opposto e si ammucchiano sopra l'elastico."""
+    x,f,z=p; ax=abs(x); s=1 if x>0 else -1; b=1-liscia(sx-0.03,sx+0.02,ax)
+    if b<=0: return 0
+    k=b*liscia(orlo+0.03,orlo+0.09,z)*(1-liscia(sz-0.16,sz-0.09,z)); basso=liscia(orlo+0.03,orlo+0.06,z)*(1-liscia(orlo+0.1,orlo+0.22,z))*b
+    lato=0.45+0.55*liscia(0.02,0.12,ax); schiena=1.0 if f<J['Spine1'][1] else 0.6
+    return k*lato*schiena*(0.0052*grinza(p,s*0.75,15,3.2,41)+0.0026*grinza(p,s*0.35,24,5,43))+basso*(0.0046*grinza(p,s*0.12,26,6,47)-0.0012)
+def gamba_molle(p):
+    x,f,z=p; s=1 if x>0 else -1
+    alto=liscia(kz+0.05,kz+0.13,z)*(1-liscia(hz-0.03,hz+0.03,z)); basso=liscia(az+0.12,az+0.17,z)*(1-liscia(kz-0.09,kz-0.03,z))
+    return alto*(0.0034*grinza(p,s*0.55,17,4,51))+basso*(0.0044*grinza(p,-s*0.3,21,5,53)+0.002*grinza(p,s*0.5,30,7,57))
 def gomito(p):
     # distanza lungo il braccio dal gomito e se si è sul davanti: le pieghe girano attorno alla manica
     s='L' if p[0]*J['L_UpperArm'][0]>0 else 'R'; a,g,h=J[s+'_UpperArm'],J[s+'_Forearm'],J[s+'_Hand']
@@ -189,8 +205,8 @@ pant=[loft(an)]
 for s in 'LR':
     anca,gin,cav=[mondo(*J[s+'_'+n]) for n in ('Thigh','Calf','Foot')]
     d=(gin-anca); lun=d.length
-    P=[anca+UP*0.035,anca.lerp(gin,0.22),anca.lerp(gin,0.55),anca.lerp(gin,0.86),gin,gin.lerp(cav,0.3),gin.lerp(cav,0.52),gin.lerp(cav,0.64)+F*0.008,gin.lerp(cav,0.745)+F*0.012]
-    R=[0.094,0.1,0.087,0.079,0.08,0.078,(0.082,0.077),(0.09,0.08),(0.096,0.08)]   # in fondo si ferma a mezzo gambale: sotto si vedono fascia e ganci
+    P=[anca+UP*0.035,anca.lerp(gin,0.22),anca.lerp(gin,0.55),anca.lerp(gin,0.86),gin,gin.lerp(cav,0.3),gin.lerp(cav,0.52),gin.lerp(cav,0.64)+F*0.008,gin.lerp(cav,0.79)+F*0.013]
+    R=[0.094,0.1,0.087,0.079,0.08,0.078,(0.082,0.077),(0.094,0.084),(0.106,0.09)]   # in fondo si ferma a mezzo gambale: sotto si vedono fascia e ganci
     pant.append(tubo(P,R))
 po=unisci('pantaloni',pant,0.0072,12)
 def p_pant(p):
@@ -200,6 +216,7 @@ def p_pant(p):
     if davanti: d+=0.008*math.exp(-((z-kz)/0.06)**2-((abs(x)-gk)/0.045)**2)               # ginocchio preformato
     d+=0.003*math.exp(-((z-(az+0.215))/0.055)**2)*math.sin(z*135+f*55+2*x*30)              # la stoffa che si posa sullo scarpone
     d+=0.003*math.exp(-((z-(hz-0.06))/0.05)**2)*math.sin((z+abs(x)*0.6)*125)  # inguine
+    d+=gamba_molle(p)
     if z<az+0.14: d+=0.0025                                              # orlo rinforzato
     if abs(z-(pz+0.085))<0.018: d+=0.002                                  # cintura
     d-=0.0028*math.exp(-((abs(x)-abs(J['L_Calf'][0])-0.055)/0.006)**2)*(1 if z<hz-0.05 else 0)  # cucitura laterale
@@ -226,6 +243,9 @@ for z in alte:
     if z>sz-0.05:
         a=float(np.interp(z,[sz-0.05,sz-0.018,sz+0.004,sz+0.024,sz+0.042,sz+0.058,nz],[sx-0.008,sx-0.032,sx*0.75,sx*0.6,sx*0.48,0.087,0.074]))
         k=liscia(sz-0.02,nz,z); fr=fr*(1-k)+0.055*k; die=die*(1-k)+0.065*k
+    # vita segnata, sbuffo morbido sopra l'elastico, incavo delle reni: una giacca, non una scatola
+    v=math.exp(-((z-(pz+0.115))/0.075)**2); sb=math.exp(-((z-(orlo+0.062))/0.03)**2)
+    a=a*(1-0.085*v)+0.007*sb; die=die-0.016*v+0.006*sb
     yc=J['Spine1'][1]
     an.append((mondo(0,yc,z),L,F,a,max(0.07,fr-yc),max(0.07,die+yc),0.85))
 giac=[loft(an)]
@@ -255,7 +275,8 @@ def p_giac(p):
     d+=0.0022*busto*davanti_*math.exp(-((z-(pz+0.13))/0.055)**2)*math.sin(z*120+x*38+2.5*rumore(p,9,9,31))   # stoffa sopra la vita
     d+=0.0016*busto*math.exp(-((z-(orlo+0.055))/0.022)**2)                             # sbuffo sopra l'elastico
     if z<orlo+0.03: d-=0.0022                                                          # elastico che stringe in fondo
-    if ax>sx: d+=pieghe_gomito(p,0.003)
+    if ax>sx: d+=pieghe_gomito(p,0.003)+0.0034*grinza(p,-0.55*(1 if x>0 else -1),24,6,61)*liscia(sx+0.02,sx+0.07,ax)
+    d+=drappo(p)
     yc=J['Spine1'][1]
     if f<yc and ax<sx:   # schiena: scapole in rilievo e solco della colonna
         d+=0.0055*math.exp(-((ax-0.085)/0.048)**2-((z-(sz-0.11))/0.065)**2)
@@ -265,7 +286,7 @@ pieghe(go_,p_giac); alta(go_,fine_giac); decima(go_,18500)
 
 # ── colletto e manichette dei guanti
 # il colletto del piumino: aderente al collo, imbottito, col bordo tondo; davanti scende sotto il mento, dietro sale
-NC=48; ANELLI=((-0.058,0.06,0),(-0.026,0.074,0),(0.004,0.0705,0.35),(0.028,0.068,0.8),(0.043,0.0685,1),(0.052,0.0668,1),(0.054,0.0636,1),(0.048,0.0612,1),(0.028,0.0596,0.7),(0.004,0.058,0.2))
+NC=48; ANELLI=((-0.058,0.06,0),(-0.026,0.077,0),(0.0,0.0765,0.3),(0.02,0.0785,0.6),(0.038,0.0765,0.9),(0.052,0.0755,1),(0.0595,0.0705,1),(0.056,0.0655,1),(0.03,0.062,0.7),(0.004,0.058,0.2))
 V=[];Fc=[]
 for dz,r,alza in ANELLI:
     for k in range(NC):
@@ -357,15 +378,15 @@ for tipo in ('OPTIX','CUDA','HIP','ONEAPI'):
             for d in pref.devices: d.use=True
             sc.cycles.device='GPU'; break
     except Exception: pass
-sc.world=bpy.data.worlds.new('w'); sc.world.light_settings.distance=0.045
+sc.world=bpy.data.worlds.new('w'); sc.world.light_settings.distance=0.03
 def immagine(nome,lato,colore):
     i=bpy.data.images.new(nome,lato,lato,alpha=False); i.colorspace_settings.name='Non-Color'; i.generated_color=colore; return i
-IN_=immagine('n',2048,(1,0,1,1))   # magenta = non ancora dipinto
+IO_=immagine('ao',1024,(1,0,1,1)); IN_=immagine('n',2048,(1,0,1,1))   # magenta = non ancora dipinto
 mat=bpy.data.materials.new('cottura'); mat.use_nodes=True; nodo=mat.node_tree.nodes.new('ShaderNodeTexImage')
 for o in BASSE: o.data.materials.clear(); o.data.materials.append(mat)
 for o in BASSE: # la maglia leggera riceve soltanto: non deve fare ombra a quella fine mentre si cuoce
     for v in ('visible_camera','visible_diffuse','visible_glossy','visible_transmission','visible_shadow','visible_volume_scatter'): setattr(o,v,False)
-for tipo_,img,campioni in (('NORMAL',IN_,6),):
+for tipo_,img,campioni in (('NORMAL',IN_,6),('AO',IO_,48)):
     nodo.image=img; mat.node_tree.nodes.active=nodo; sc.cycles.samples=campioni
     for basso,alto in zip(BASSE,ALTE):
         for o in BASSE+ALTE: o.hide_render=True; o.select_set(False)
@@ -379,7 +400,10 @@ def allarga(img,vuoto,giri=8):
         somma=sum(np.roll(c,d,(0,1)) for d in ((0,1),(0,-1),(1,0),(-1,0))); n=sum(np.roll(pieno,d,(0,1)).astype(np.float32) for d in ((0,1),(0,-1),(1,0),(-1,0)))
         nuovi=(~pieno)&(n>0); c[nuovi]=somma[nuovi]/n[nuovi,None]; pieno|=nuovi
     c[~pieno]=vuoto; a[:,:,:3]=c; img.pixels.foreach_set(a.ravel()); img.update()
-allarga(IN_,(0.5,0.5,1))
+allarga(IN_,(0.5,0.5,1)); allarga(IO_,(1,1,1))
+# il blu della mappa delle normali si ricava dagli altri due: al suo posto ci va l'ombra dentro le pieghe
+IO_.scale(2048,2048); n_=np.empty(2048*2048*4,np.float32); o_=n_.copy(); IN_.pixels.foreach_get(n_); IO_.pixels.foreach_get(o_)
+print('OMBRA',np.percentile(o_[0::4],[1,5,25,50,75,95]).round(3)); n_[2::4]=o_[0::4]; IN_.pixels.foreach_set(n_); IN_.update()
 for img,nome,q in ((IN_,'_n.jpg',90),):
     img.filepath_raw=OUT+nome; img.file_format='JPEG'; img.save(quality=q)
 
