@@ -21,7 +21,7 @@ function rumore(x, z) { const i = Math.floor(x), j = Math.floor(z), u = x - i, v
 const T = (x, y, w, h) => [x / 2048, 1 - (y + h) / 1536, w / 2048, h / 1536]
 const RAMO = T(0, 0, 640, 1024), CIUFFO = T(1088, 576, 448, 448), LARICE = T(1664, 1024, 256, 512), SCORZA = T(1280, 1024, 256, 512), NEVE = T(1544, 1032, 112, 112), SOTTO = T(0, 1024, 320, 512)
 // le sagome intere: riquadro, mezza larghezza, da che altezza a che altezza (in altezze d'albero)
-const SAGOMA = { abete: [T(640, 0, 448, 1024), 0.2297, -0.02, 1.03], cembro: [T(1088, 0, 448, 576), 0.4044, -0.02, 1.02], larice: [T(1536, 0, 448, 1024), 0.2297, -0.02, 1.03], piccolo: [T(320, 1024, 448, 512), 0.4812, -0.03, 1.07], cespuglio: [T(768, 1024, 512, 512), 0.58, -0.06, 1.1] }
+const SAGOMA = { abete: [T(640, 0, 448, 1024), 0.2297, -0.02, 1.03], cembro: [T(1088, 0, 448, 576), 0.4044, -0.02, 1.02], larice: [T(1536, 0, 448, 1024), 0.2297, -0.02, 1.03], piccolo: [T(320, 1024, 448, 512), 0.4812, -0.03, 1.07], cespuglio: [T(780, 1036, 488, 488), 0.553, -0.033, 1.073] }
 
 class Forma {
   constructor(seme) { this.pos = []; this.uv = []; this.nor = []; this.col = []; this.fr = []; this.idx = []; this.n = 0; this.seme = seme }
@@ -90,7 +90,7 @@ function abete(k, leggero) {
       const a = ((q + 0.7 * F.r()) / giro) * 6.283 + i * 2.4, L = R * (leggero ? 0.94 : 0.8 + 0.4 * F.r()), y = D.piede + (0.945 - D.piede) * Math.pow(t, 0.95) + 0.02 * (F.r() - 0.3)
       // in basso i rami ricadono e risalgono in punta, in alto puntano in su
       const giu = 0.5 * (1 - t) ** 0.7 + 0.12 * F.r() - 0.04, su = 0.1 + 0.26 * t * t, punta = 0.2 * (1 - t)
-      F.ramo(RAMO, a, y, L, L * (leggero ? 0.8 : 0.68 - 0.27 * t), (u) => u * su - giu * u * u + punta * u * u * u, leggero ? [0, 1] : [0, 0.5, 1], !leggero, 0.72 + 0.3 * t)
+      F.ramo(RAMO, a, y, L, L * (leggero ? 0.8 : 0.68 - 0.38 * t), (u) => u * su - giu * u * u + punta * u * u * u, leggero ? [0, 1] : [0, 0.5, 1], !leggero, 0.72 + 0.3 * t)
     }
   }
   F.sagoma(SAGOMA.abete, 3, D.largo * (leggero ? 1 : 0.86), leggero ? 0.9 : 0.6, 0.4, 0.72, leggero ? -0.3 : -1)
@@ -108,7 +108,7 @@ function larice(leggero) {
       F.ramo(LARICE, a, 0.15 + 0.79 * t + 0.03 * (F.r() - 0.5), L, L * 0.6, (u) => (t < 0.7 ? -0.3 * u * u + 0.36 * u * u * u : 0.24 * u), [0, 0.55, 1], true, 1.0)
     }
   }
-  F.sagoma(SAGOMA.larice, 3, 1, leggero ? 1.02 : 0.92, 0.4, 0.95, leggero ? -0.3 : -1)
+  F.sagoma(SAGOMA.larice, 3, 1, leggero ? 1.25 : 1.12, 0.4, 0.95, leggero ? -0.3 : -1)
   if (!leggero) F.tronco(9, 0.0155, 0.96, 1.15)
   return F.chiudi()
 }
@@ -139,7 +139,7 @@ function alberello() {
 
 /** Ontani spogli e giovani larici: un ventaglio di steli che buca la neve. */
 function cespuglio() {
-  const F = new Forma(97); F.sagoma(SAGOMA.cespuglio, 3, 1, 1.05, 0.4, 0.95); return F.chiudi()
+  const F = new Forma(97); F.sagoma(SAGOMA.cespuglio, 3, 1, 1.8, 0.4, 0.95, 0.2); return F.chiudi()
 }
 
 /** Neve posata: una cupola bassa e irregolare. */
@@ -179,7 +179,7 @@ const PUNTINI = /* glsl */`
 const TAGLIO = `
   if(vFronda<-.1 && pu>7.*abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),normalize(vViewPosition)))-.35) discard;`
 // il pieno in mezzo ai rami sparisce tutto insieme quando si arriva addosso all'albero
-const ADDOSSO = 'if(fronda<-.5) vSoglie.x*=smoothstep(6.,8.,lontananza);'
+const ADDOSSO = 'if(fronda<-.5) vSoglie.x*=smoothstep(7.5,9.5,lontananza);'
 // Vento, sole e tempo sono gli stessi per tutto il bosco. uVento: 0 fermo, 1 brezza.
 export const ARIA_BOSCO = { uTempo: { value: 0 }, uVento: { value: 1 }, uSole: { value: new THREE.Vector3(-0.56, 0.47, 0.68).normalize() } }
 // Contro sole gli aghi si accendono: luce che passa attraverso, più forte sul bordo della chioma e guardando verso il sole.
@@ -217,10 +217,10 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
         vec2 uvA=ramo ? (vMapUv-vec2(${RAMO[0].toFixed(5)},${RAMO[1].toFixed(5)}))*vec2(${(SOTTO[2] / RAMO[2]).toFixed(5)},${(SOTTO[3] / RAMO[3]).toFixed(5)})+vec2(${SOTTO[0].toFixed(5)},${SOTTO[1].toFixed(5)}) : vMapUv;
         vec4 colto=texture2D(map,uvA);
         if(abs(vFronda)<.05){ float g=dot(colto.rgb,vec3(.3,.6,.1)); colto.rgb=mix(colto.rgb,mix(vec3(g),colto.rgb,.62)*.74,smoothstep(.02,.08,colto.r-colto.b)); } // corteccia grigia e bruna, non arancio
-        if(abs(vFronda)<.5) colto.rgb=mix(colto.rgb,vec3(.36,.47,.68),.88*(1.-smoothstep(.0,.13,vAlto-colto.r*.8))); // la neve soffiata resta attaccata al piede della corteccia
+        if(abs(vFronda)<.05) colto.rgb=mix(colto.rgb,vec3(.46,.55,.71),.85*(1.-smoothstep(.0,.13,vAlto-colto.r*.8))); // la neve soffiata resta attaccata al piede della corteccia
         diffuseColor*=colto;`)
       // da lontano gli aghi e i rametti non si assottigliano fino a sparire
-      .replace('#include <alphatest_fragment>', `diffuseColor.a*=1.+.28*max(0.,log2(max(length(dFdx(uvA*vec2(${GRANDE}))),length(dFdy(uvA*vec2(${GRANDE}))))));
+      .replace('#include <alphatest_fragment>', `diffuseColor.a*=rovescio ? .72 : 1.+.28*max(0.,log2(max(length(dFdx(uvA*vec2(${GRANDE}))),length(dFdy(uvA*vec2(${GRANDE}))))));
         #include <alphatest_fragment>
         if(rovescio) diffuseColor.rgb=vFronda<1.5 ? diffuseColor.rgb*vec3(1.75,1.62,1.35) : min(diffuseColor.rgb*.7,vec3(.045,.06,.055)+diffuseColor.rgb*.12);`)
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);') // luce morbida anche sul rovescio

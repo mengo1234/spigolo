@@ -240,8 +240,8 @@ export class Aperto {
           diffuseColor.rgb*=mix(vec3(.955,.968,.99),vec3(1.025,1.015,1.),fr);             // la fresca e' piu' bianca del battuto
           float riparo=smoothstep(.12,.5,vD.z+(ru.b-.5)*.5);                               // 0 dorsale spazzata dal vento, 1 neve soffice al riparo del bosco
           // lastre di ghiaccio, piccole e rare, dove le lamine hanno portato via la neve
-          float gelo=bt*smoothstep(.70,.80,texture2D(uRumore,vM.xz*vec2(.031,.047)).a)*smoothstep(1.,3.,marg)*(1.-smoothstep(40.,90.,dst));
-          diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.88,.95),gelo);
+          float gelo=bt*smoothstep(.70,.95,texture2D(uRumore,vM.xz*vec2(.021,.033)).a+(texture2D(uRumore,vM.xz/3.1).g-.5)*.22)*smoothstep(1.,3.,marg)*(1.-smoothstep(40.,90.,dst));
+          diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.92,.97),gelo);
           if(fr*qui>.002){
             vec2 cu=neveTrama(vM.xz,13.,riparo); diffuseColor.rgb*=1.+fr*qui*vec3(.34,.25,.12)*clamp(dot(cu,vec2(-.62,.55)),-.3,.3);      // le conche fra un accumulo e l'altro, azzurrine
           }
@@ -259,7 +259,7 @@ export class Aperto {
           diffuseColor.rgb*=mix(vec3(1.),vec3(.44,.5,.56),vD.z*smoothstep(90.,420.,dst));  // da lontano il suolo del bosco e' scuro
           diffuseColor.rgb*=1.-.14*vD.z;
           diffuseColor.rgb*=1.-pd.z*vec3(1.,.84,.62);`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.34,gelo),.95,roccia);')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.52,gelo),.95,roccia);')
         .replace('#include <normal_fragment_maps>', `
           { float per=.052, fw=fwidth(lat/per), k=bt*(1.-smoothstep(.12,.34,fw))*(1.-smoothstep(7.,19.,dst));
             float riga=cos(lat/per*6.28318)*.15*k*(1.-gelo*.8)*(.65+.5*nn(vM.xz*vec2(1.1,.9)));
