@@ -127,7 +127,7 @@ const PARCHI = [
 const PIAZZE = [
   [1324.3, 1358.4, 29, 19.5, 30, [1316, 1349], -0.035], // davanti alla Panorama-Hütte, al passo
   [459.4, -1448.7, 21, 29, -60, [458, -1445], 0], // Via Colle, davanti alla Haus der Vereine
-  [226, -1334, 21, 11, -20, [240, -1343], 0], // la strada sotto la Ratschingser Stub'n, un piano più in basso della sua terrazza
+  [225.6, -1333, 21, 13.4, -20, [240, -1343], 0], // la strada sotto la Ratschingser Stub'n, un piano più in basso della sua terrazza
   [244, -1342, 31, 7.4, 2.5, [273.4, -1329.5], 0], // davanti alla biglietteria della cabinovia
 ]
 
