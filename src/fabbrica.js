@@ -4,8 +4,8 @@ import * as THREE from 'three'
 import { DISTANZE } from './edile.js'
 import { costruisci } from './officina-case.js'
 import { DINTORNI, muratura, vetri, stampe, orme, pesta, fumo, insegne, foglioArrivato, TEMPO, pronti, scalda } from './disegni.js'
-import { ADESSO } from './edifici-livelli.js'
-import { inverno, preparazione } from './ombre.js'
+import { ADESSO, fissa, quandoSiSa } from './edifici-livelli.js'
+import { inverno, compilaPrima } from './ombre.js'
 import { folla, genteViva } from './folla.js'
 
 
@@ -28,12 +28,12 @@ function chiama() {
       const f = attese.get(d.id + (d.che === 'errore' ? 'monta' : d.che)) ?? attese.get(d.id + 'fini'); if (f) f(d.che === 'errore' ? null : d)
     }
     operaio.onerror = (e) => { console.warn('[fabbrica]', e.message); operaio = null; for (const f of [...attese.values()]) f(null) }
-    operaio.postMessage({ che: 'trame', dove: new URL(ADESSO.trame > 1024 ? 'muri/2k/' : 'muri/', document.baseURI).href, lato: ADESSO.trame })
+    const lato = fissa(); operaio.postMessage({ che: 'trame', dove: new URL(lato > 1024 ? 'muri/2k/' : 'muri/', document.baseURI).href, lato })
   } catch { operaio = null }
   return operaio
 }
 const chiedi = (m) => new Promise((fine) => { const k = m.id + m.che; attese.set(k, (d) => { attese.delete(k); fine(d) }); if (chiama()) operaio.postMessage(m); else attese.get(k)(null) })
-if (typeof document !== 'undefined') { scalda(); chiama() } // i disegni e le trame si preparano mentre si guarda la schermata di casa
+if (typeof document !== 'undefined') quandoSiSa(() => { scalda(); chiama() }) // i disegni e le trame si preparano mentre si guarda la schermata di casa
 
 // Quello che resta da fare nella pagina, un pezzetto per volta fra un fotogramma e l'altro
 const coda = []; let gira = false
@@ -65,9 +65,9 @@ function maglia(m, g, ao) {
 const compilati = new Set()
 function* programmi(maglie) {
   for (const m of maglie) {
-    if (!preparazione.compila || compilati.has(m.tipo)) continue
+    if (compilati.has(m.tipo)) continue
     compilati.add(m.tipo); let pronto = false; const fine = () => { pronto = true }, limite = performance.now() + 4000
-    preparazione.compila(maglia(m, geometria(m), true)).then(fine, fine); while (!pronto && performance.now() < limite) if (yield 'attesa') return
+    compilaPrima(maglia(m, geometria(m), true)).then(fine, fine); while (!pronto && performance.now() < limite) if (yield 'attesa') return
   }
 }
 // ───────── Quello che si specchia nei vetri: sei fotografie piccole di quello che c'è intorno, una per volta, quando ci si avvicina a una casa

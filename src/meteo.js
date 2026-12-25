@@ -11,7 +11,7 @@ export class Meteo {
     const g = new THREE.InstancedBufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3])
     const semi = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) semi[i] = Math.random()
-    g.setAttribute('seme', new THREE.InstancedBufferAttribute(semi, 4)); g.instanceCount = n
+    g.setAttribute('seme', new THREE.InstancedBufferAttribute(semi, 4)); g.instanceCount = n; this.g = g; this.n = n
     this.u = { uTempo: { value: 0 }, uCorsa: { value: this.vel }, uSole: { value: sole.clone() } }
     const m = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, uniforms: this.u,
@@ -36,6 +36,9 @@ export class Meteo {
     })
     this.m = new THREE.Mesh(g, m); this.m.frustumCulled = false; this.m.renderOrder = 5; scena.add(this.m)
   }
+
+  /** Quanti fiocchi, secondo il livello di qualità. */
+  quanti(n) { this.g.instanceCount = Math.min(this.n, n) }
 
   aggiorna(dt, camera, t) {
     this.u.uTempo.value = t % 1000

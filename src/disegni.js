@@ -3,7 +3,7 @@
 // uno solo ("muratura") per legni, pietre, tinte, metalli e neve, così un rifugio intero costa una manciata di disegni.
 import * as THREE from 'three'
 
-import { ADESSO } from './edifici-livelli.js'
+import { ADESSO, fissa } from './edifici-livelli.js'
 import { caso, TAVOLE, STRATI, FOGLI, CASELLE, STAMPA, ritaglio } from './disegni-misure.js'
 export { caso, TAVOLE, STRATI, CASELLE, ritaglio }
 const PI = Math.PI, tela = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }
@@ -13,10 +13,9 @@ export const TEMPO = { value: 0 }
 // ───────── Le trame dei muri: due pile di fogli (colore; rilievo con l'ombra delle fessure) che arrivano dal lavoratore, uno per volta
 /** Il colore medio di ogni foglio, in luce lineare: si vede finché il foglio non è arrivato. */
 const MEDIE = [[0.53, 0.39, 0.26], [0.443, 0.384, 0.311], [0.258, 0.229, 0.19], [0.83, 0.812, 0.768], [0.381, 0.352, 0.3], [0.54, 0.409, 0.279], [0.325, 0.209, 0.115], [0.349, 0.32, 0.273]]
-const LATO_TRAME = ADESSO.trame
 let trame = null
 const pila = (colore) => {
-  const strati = [], t = new THREE.DataArrayTexture({ BYTES_PER_ELEMENT: 1, subarray: (a) => strati[a / (LATO_TRAME * LATO_TRAME * 4)] }, LATO_TRAME, LATO_TRAME, FOGLI.length)
+  const strati = [], LATO = fissa(), t = new THREE.DataArrayTexture({ BYTES_PER_ELEMENT: 1, subarray: (a) => strati[a / (LATO * LATO * 4)] }, LATO, LATO, FOGLI.length)
   t.format = THREE.RGBAFormat; if (colore) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = ADESSO.filtro; t.userData.strati = strati; return t
 }
 const leTrame = () => (trame ??= { colori: pila(true), rilievi: pila(false), pronti: { value: 0 } })
