@@ -6,6 +6,8 @@ import { equilibrio, aTerra, cadi } from './caduta.js'
 import { TINTA } from './aperto.js'
 import { sogliaUrto } from './aiuto.js'
 import { attrito, frenando, leggiFreno, strisciata } from './frenata.js'
+import { passoTavola } from './tavola.js'
+import { GALLA, frenoNeve, neveSotto, tenutaNeve } from './neve.js'
 
 const g = 9.81, RAD = Math.PI / 180
 const giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)) // angolo fra -π e π
@@ -18,9 +20,10 @@ export class DiscesaLibera extends Discesa {
   }
   get gradi() { return this.ripido }
 
-  metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, derapata: 0, spazza: 0, rincorsa: 0, fresca: 0, affondo: 0, corsa: undefined, via: null }) }
+  metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, derapata: 0, spazza: 0, rincorsa: 0, fresca: 0, affondo: 0, sprofonda: 0, gelo: 0, corsa: undefined, via: null, moto: undefined, sotto: undefined, trav: 0, spinge: 0, piedeFuori: 0, fakie: false, gira: 0 }) }
 
   passo(m, dt) {
+    if (this.attrezzo === 'tavola') return passoTavola(this, m, dt) // src/tavola.js
     dt = Math.min(dt, 0.05)
     if (this.trattieni) { this.trattieni = false; this.v = 0; this.spigolo *= 0.9; return } // al cancelletto di partenza
     // Mentre freni di traverso gli sci puntano da una parte e tu scivoli ancora dall'altra: `corsa` è dove vai.
@@ -39,10 +42,12 @@ export class DiscesaLibera extends Discesa {
     const gx = (M.altezza(this.x + 1.2, this.z) - M.altezza(this.x - 1.2, this.z)) / 2.4, gz = (M.altezza(this.x, this.z + 1.2) - M.altezza(this.x, this.z - 1.2)) / 2.4
     const G = Math.hypot(gx, gz), massima = Math.atan2(-gx, gz), giu = -(gx * Math.sin(this.rotta) - gz * Math.cos(this.rotta))
     // Fuori pista la neve è alta e pesante: ci affondi, frena e gli sci girano con più fatica.
-    const p = M.piste.vicina(this.x, this.z, this.dove), fr = limita((-0.5 - p.margine) / 3, 0, 1) * (1 - (M.battuto?.(this.x, this.z) ?? 0)) * (M.lontanoDaStazioni?.(this.x, this.z) ?? 1) // sui percorsi segreti e davanti alle stazioni la neve è già pestata
-    this.fresca = fr * fr * (3 - 2 * fr)
-    this.affondo = this.aria ? 0 : this.fresca * (0.25 - 0.07 * limita(this.v / 14, 0, 1)) * (1 + 0.22 * Math.sin((this.x + this.z) * 1.3)) // da piano affondi di più, e galleggi a ondate
-    this.giro = lato * presa * tiene * this.v / raggio * (this.aria ? 0.15 : 1) * (1 - 0.22 * this.fresca)
+    const p = M.piste.vicina(this.x, this.z, this.dove), piano = 1 / Math.hypot(1, G)
+    neveSotto(this, M, p, dt, GALLA.sci) // src/neve.js
+    // La sciancratura vorrebbe questa curva; la neve ne regge solo un po': oltre, gli sci scappano di lato e raschiano.
+    const vuole = presa * tiene * this.v / raggio * (1 - 0.22 * this.fresca), regge = tenutaNeve(this, e, piano) / Math.max(3, this.v)
+    if (!this.aria && vuole > regge) this.sbando = Math.max(this.sbando, Math.min(0.85, (1 - regge / vuole) * 1.6))
+    this.giro = lato * Math.min(vuole, regge) * (this.aria ? 0.15 : 1)
     this.rotta += this.giro * dt
     if (!this.aria) this.rotta += Math.sin(massima - this.rotta) * Math.min(1, G * 4) * 0.4 * piatti * dt // sci piatti: cercano la massima pendenza
     // In pista, se non stai curvando, la segui: basta stare in posizione. Davanti a un trampolino vai in centro al trampolino.
@@ -65,8 +70,8 @@ export class DiscesaLibera extends Discesa {
     const forma = this.raccolto > 0 ? 1 - 0.45 * this.raccolto : 1 + 0.35 * limita((36 - piega) / 25, 0, 1)
     const neve = this.fresca
     const freno = this.aria ? 0.0045 * this.v * this.v * forma
-      : g / Math.hypot(1, G) * (0.04 + 0.32 * this.sbando + neve * 0.07) + (0.0068 + neve * 0.008) * this.v * this.v * forma + Math.abs(this.giro) * (0.55 + neve * 0.5)
-    this.v = limita(this.v + ((this.aria ? 0 : g * giu * cosa - attrito(this, 1 / Math.hypot(1, G))) - freno) * dt, frenando(this) ? 0 : Math.min(p.margine > 0 ? 4.4 : 2.8, this.v + 2.2 * dt), 27) // sui falsipiani della pista si pattina: non si striscia per un minuto. Frenando ci si ferma; se no sotto i 10 km/h ti spingi coi bastoni
+      : g * piano * 0.32 * this.sbando * (1 - 0.5 * this.gelo) + frenoNeve(this, piano, this.v) + 0.0068 * this.v * this.v * forma + Math.abs(this.giro) * (0.55 + neve * 0.5)
+    this.v = limita(this.v + ((this.aria ? 0 : g * giu * cosa - attrito(this, piano) * (1 - 0.45 * this.gelo)) - freno) * dt, frenando(this) ? 0 : Math.min(p.margine > 0 ? 4.4 : 2.8, this.v + 2.2 * dt), 27) // sui falsipiani della pista si pattina: non si striscia per un minuto. Frenando ci si ferma; se no sotto i 10 km/h ti spingi coi bastoni
     this.spingi(m, dt, 1 - 0.45 * neve) // nella fresca la spinta rende meno
     const x0 = this.x, z0 = this.z
     this.x += Math.sin(this.rotta) * this.v * dt; this.z -= Math.cos(this.rotta) * this.v * dt

@@ -1,8 +1,7 @@
 // Perché niente si perda da lontano: un cartellino sopra partenze, porte, arrivo, stelle e snowpark, con i metri che mancano;
 // e le monete d'oro, in fila sulle piste delle gare e in volo sopra i salti dello snowpark.
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { tinto } from './oggetti.js'
+import { Monete } from './monete.js'
 
 export const DISEGNI = {
   gara: (c) => { c.fillRect(46, 30, 7, 70); c.beginPath(); c.moveTo(53, 32); c.lineTo(96, 46); c.lineTo(53, 62); c.fill() },
@@ -57,15 +56,10 @@ export class Segnali {
     for (const r of this.sorprese.parco) for (const [d, alto] of [[4, 2], [7.5, 2.6], [11, 2]]) { const x = r.x + r.tx * (2.75 + d), z = r.z + r.tz * (2.75 + d); M.push({ x, z, y: this.altezza(x, z) + alto, volo: true }) }
     M.push(...this.altre) // quelle dei percorsi segreti
     this.monete = M
-    // disco sottile, bordo in rilievo e stella in mezzo: si capisce che è una moneta anche di taglio
-    const stella = new THREE.Shape()
-    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, r = i % 2 ? 0.08 : 0.19; stella[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r) }
-    const geo = mergeGeometries([tinto(new THREE.CylinderGeometry(0.3, 0.3, 0.06, 24).rotateX(Math.PI / 2), '#ffc21a'), tinto(new THREE.TorusGeometry(0.31, 0.055, 8, 28), '#f08a00'), tinto(new THREE.ExtrudeGeometry(stella, { depth: 0.13, bevelEnabled: false }).translate(0, 0, -0.065), '#fff1a8')])
-    this.disco = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0x6e3c00, roughness: 0.3, metalness: 0.45 }), M.length)
-    this.disco.frustumCulled = false; this.scena.add(this.disco)
+    this.mucchio = new Monete(this.scena, M.length); this.vicine = []; this.fila = -1; this.ultima = -9 // fila: quante ne hai prese di seguito
     // l'alone ambrato sulla neve sotto ogni moneta: sul bianco è quello che si vede da lontano
     const tela = document.createElement('canvas'); tela.width = tela.height = 64; const c = tela.getContext('2d'), sfuma = c.createRadialGradient(32, 32, 0, 32, 32, 32)
-    sfuma.addColorStop(0, 'rgba(255,150,0,.6)'); sfuma.addColorStop(0.55, 'rgba(255,160,0,.34)'); sfuma.addColorStop(0.72, 'rgba(255,190,0,.55)'); sfuma.addColorStop(1, 'rgba(255,190,0,0)'); c.fillStyle = sfuma; c.fillRect(0, 0, 64, 64)
+    sfuma.addColorStop(0, 'rgba(255,150,0,.42)'); sfuma.addColorStop(0.6, 'rgba(255,160,0,.26)'); sfuma.addColorStop(0.8, 'rgba(255,185,20,.40)'); sfuma.addColorStop(1, 'rgba(255,190,0,0)'); c.fillStyle = sfuma; c.fillRect(0, 0, 64, 64)
     const mappa = new THREE.CanvasTexture(tela); mappa.colorSpace = THREE.SRGBColorSpace
     this.alone = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.5, 1.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: mappa, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), M.length)
     this.alone.frustumCulled = false; this.alone.renderOrder = 1; this.scena.add(this.alone)
@@ -78,18 +72,22 @@ export class Segnali {
   passo(dt, d) {
     this.t += dt
     let prese = 0
-    const P = this.p; let k = 0 // alla scheda grafica solo le monete vicine
+    const P = this.p, V = this.vicine; let k = 0; V.length = 0; this.mucchio.inizia(this.t); this.mucchio.uTu.value.set(d.x, d.y ?? 0, d.z) // alla scheda grafica solo le monete vicine
     this.monete.forEach((m, i) => {
       const l = Math.hypot(d.x - m.x, d.z - m.z)
-      if (!m.presa && l < 1.7 && !d.caduta && Math.abs((d.y ?? m.y - 0.9) + 0.9 - m.y) < (m.volo ? 1.6 : 1.4)) { m.presa = this.t; prese++ }
+      if (!m.presa && l < 1.7 && !d.caduta && Math.abs((d.y ?? m.y - 0.9) + 0.9 - m.y) < (m.volo ? 1.6 : 1.4)) {
+        this.fila = this.t - this.ultima < 1.6 ? this.fila + 1 : 0; this.ultima = m.presa = this.t; prese++; this.mucchio.scoppia((m.x - d.x) * 0.5 + Math.sin(d.rotta) * 0.7, m.y - (d.y ?? m.y - 0.9) + 0.35, (m.z - d.z) * 0.5 - Math.cos(d.rotta) * 0.7, this.fila)
+      }
       if (m.presa && this.t - m.presa > 60 && l > 120) m.presa = 0
       if (m.presa || l > 260) return
-      const grande = 1 + Math.max(0, l - 60) / 260
-      P.position.set(m.x, m.y + 0.08 * Math.sin(this.t * 4 + i), m.z); P.rotation.set(0, this.t * 3 + i * 0.5, 0); P.scale.setScalar(grande); P.updateMatrix(); this.disco.setMatrixAt(k, P.matrix)
-      P.position.set(m.x, m.suolo, m.z); P.quaternion.copy(m.piatto); P.scale.setScalar(grande * (m.volo ? 0.8 : 1 + 0.1 * Math.sin(this.t * 4 + i))); P.updateMatrix(); this.alone.setMatrixAt(k++, P.matrix)
+      m.l = l; m.i = i; let j = V.length; V.push(m); while (j > 0 && V[j - 1].l < l) { V[j] = V[j - 1]; j-- } V[j] = m // dalla più lontana: si vede una moneta attraverso l'altra
     })
-    this.disco.count = this.alone.count = k
-    this.disco.instanceMatrix.needsUpdate = this.alone.instanceMatrix.needsUpdate = true
+    for (const m of V) {
+      const i = m.i, grande = 1 + Math.max(0, m.l - 60) / 260
+      P.position.set(m.x, m.y + 0.08 * Math.sin(this.t * 4 + i), m.z); P.rotation.set(0, this.t * 2.4 + i * 0.5, 0); P.scale.setScalar(grande); P.updateMatrix(); this.mucchio.metti(P.matrix, m.l)
+      P.position.set(m.x, m.suolo, m.z); P.quaternion.copy(m.piatto); P.scale.setScalar(grande * (m.volo ? 0.8 : 1 + 0.1 * Math.sin(this.t * 4 + i))); P.updateMatrix(); this.alone.setMatrixAt(k++, P.matrix)
+    }
+    this.mucchio.finisci(); this.alone.count = k; this.alone.instanceMatrix.needsUpdate = true
 
     const mostra = (b, x, z, su, max) => { const l = Math.hypot(d.x - x, d.z - z); b.visible = l > 14 && l < max; if (b.visible) { b.position.set(x, this.altezza(x, z) + su, z); b.userData.metri(l); b.material.opacity = Math.min(1, (max - l) / (max * 0.25) + 0.25) } }
     const A = this.gare.attiva
@@ -97,7 +95,7 @@ export class Segnali {
     this.sorprese.stelle.forEach((s, i) => { if (A || this.sorprese.prese.has(s.i)) this.stelle[i].visible = false; else mostra(this.stelle[i], s.x, s.z, 3, 170) })
     if (this.parco) { const r = this.sorprese.parco[0]; if (A) this.parco.visible = false; else mostra(this.parco, r.x - r.tx * 16, r.z - r.tz * 16, 5.5, 900) }
     const q = A?.porte.lista[A.i]
-    if (q) { mostra(this.porta, q.o.position.x, q.o.position.z, 2.4 + 0.25 * Math.sin(this.t * 6), 300); q.o.children[0].scale.setScalar(1.25 + 0.08 * Math.sin(this.t * 8)) } else this.porta.visible = false
+    if (q) { mostra(this.porta, q.o.position.x, q.o.position.z, 2.3 + 0.2 * Math.sin(this.t * 6), 300) } else this.porta.visible = false
     if (A) { const F = this.gare.posto(A.g, A.g.lunga); mostra(this.arrivo, F.x, F.z, 5.5, 1500) } else this.arrivo.visible = false
     return prese
   }

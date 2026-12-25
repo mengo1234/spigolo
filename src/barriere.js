@@ -73,7 +73,8 @@ export class Barriere {
     for (const o of this.tese) {
       const c = o.userData.colpo, B = o.userData.tesa, P = o.geometry.attributes.position; c.w += (-c.a * 60 - c.w * 6.5) * dt; c.a += c.w * dt
       const fine = Math.abs(c.a) < 0.004 && Math.abs(c.w) < 0.05; if (fine) c.a = 0
-      for (let i = 0; i < P.count; i += 2) { const d = (B[i * 3] - c.x) ** 2 + (B[i * 3 + 2] - c.z) ** 2; if (d > 14) continue; const k = c.a * Math.exp(-d / 2.6); for (const [j, q] of [[i, 0.8], [i + 1, 0.55]]) P.setXYZ(j, B[j * 3] + c.nx * k * q, B[j * 3 + 1] - Math.abs(k) * (j === i ? 0 : 0.35), B[j * 3 + 2] + c.nz * k * q) }
+      const R = o.userData.righe ?? 2 // ordini di punti dal piede alla cima
+      for (let i = 0; i < P.count; i++) { const d = (B[i * 3] - c.x) ** 2 + (B[i * 3 + 2] - c.z) ** 2; if (d > 14) continue; const v = (i % R) / (R - 1), q = R === 2 ? 0.8 - 0.25 * v : 0.3 + 0.7 * Math.sin(v * Math.PI), k = c.a * Math.exp(-d / 2.6); P.setXYZ(i, B[i * 3] + c.nx * k * q, B[i * 3 + 1] - Math.abs(k) * 0.35 * v, B[i * 3 + 2] + c.nz * k * q) }
       P.needsUpdate = true; if (fine) { o.userData.colpo = null; this.tese.delete(o) }
     }
   }

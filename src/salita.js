@@ -3,6 +3,7 @@
 // velocità vera: fra una e l'altra si salta avanti, con una dissolvenza. Intanto si prepara il terreno della cima (Aperto.fuochi).
 // `S` è giro.salita: { imp, s, velocita }. Con `intera: true` si fa tutta la linea (serve alle prove, che passano su ogni pilone).
 import * as THREE from 'three'
+import { inTavolaAPiedi, siedi } from './tavola-scena.js'
 import { limita } from './corpo.js'
 
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -118,13 +119,13 @@ export function guarda(scena, S, dt, posaIdeale) {
   if (S.via) { // in piedi: sulla rampa con gli sci ai piedi, o fuori dalla cabina con gli sci in spalla
     const P = S.via.a(S.q), k = K ? smooth(0, 0.5, S.scende) : alzato, h = ap.altezza(P.x, P.z)
     posto.x += (P.x - posto.x) * k; posto.z += (P.z - posto.z) * k; posto.y += (h + 0.02 - posto.y) * alzato; if (!K) posto.y = Math.max(posto.y, h + 0.02)
-    if (K) cammina(tu, posaIdeale, S, alzato); else tu.applica({ ...posaIdeale(0), piega: 98 - 62 * alzato, bustoAvanti: 8 + 18 * alzato, rotta: 0, spigolo: 0 })
+    if (K && !inTavolaAPiedi(scena, S, posaIdeale(0), alzato)) cammina(tu, posaIdeale, S, alzato); else if (!K) siedi(scena, { ...posaIdeale(0), piega: 98 - 62 * alzato, bustoAvanti: 8 + 18 * alzato, rotta: 0, spigolo: 0 }, alzato, S.scende) // sci o tavola
     tu.gruppo.rotation.order = 'YXZ'; tu.gruppo.position.copy(posto); tu.gruppo.rotation.set(0, -P.rot, 0)
   } else { // in piedi sul nastro → seduto
-    const giu = ap.altezza(posto.x, posto.z); tu.applica({ ...posaIdeale(0), piega: 98 - 74 * alzato, bustoAvanti: 8 + 14 * alzato, rotta: 0, spigolo: 0 }); posto.y += (Math.max(giu, posto.y - 0.35) - posto.y) * alzato * 0.8; if (s > L - 8 && !K) posto.y = Math.max(posto.y, giu + 0.05) // le code non entrano nella neve
+    const giu = ap.altezza(posto.x, posto.z); siedi(scena, { ...posaIdeale(0), piega: 98 - 74 * alzato, bustoAvanti: 8 + 14 * alzato, rotta: 0, spigolo: 0 }, alzato); posto.y += (Math.max(giu, posto.y - 0.35) - posto.y) * alzato * 0.8; if (s > L - 8 && !K) posto.y = Math.max(posto.y, giu + 0.05) // le code non entrano nella neve
     tu.gruppo.rotation.order = 'YXZ'; tu.gruppo.position.copy(posto); tu.gruppo.rotation.set(-mia.dondola * (1 - alzato), yaw + Math.PI, -mia.rolla * (1 - alzato))
   }
-  tu.gruppo.updateMatrixWorld(); scena.posaPrima = tu.posa
+  tu.gruppo.updateMatrixWorld(); scena.posaPrima = scena.d?.attrezzo === 'tavola' ? null : tu.posa // la tavola raccorda da sé (tavola-posa.js)
   // le inquadrature
   if (S.scene && S.quadro !== quadro && (quadro === 'fianco' || quadro === 'alto') && chiusa(S, ap, lx, lz, quadro === 'alto' ? [15, 4, -11] : [8.3, -1.5, 2])) return guarda(scena, S, 0, posaIdeale)
   const F = (l, su, av) => V(px + lx * (DIST + l) + i.ux * av, y + su, pz + lz * (DIST + l) + i.uz * av), sopra = (p, h) => { p.y = Math.max(p.y, ap.altezza(p.x, p.z) + h); return p }

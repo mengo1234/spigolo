@@ -6,8 +6,9 @@ import { fune } from './funi.js'
 import { provini } from './materia.js'
 import { sostegni, quotaFune } from './linea.js'
 import { MISURE } from './misure.js'
-import { cartelliPiloni, cannoni } from './arredo.js'
-import { inverno } from './ombre.js'
+import { cartelliPiloni } from './arredo.js'
+import { lancia, ventola } from './macchine.js'
+import { scorta } from './scorta.js'
 import { rifugioAPassi } from './rifugio.js'
 import { appoggia, urtoMuri } from './appoggio.js'
 import { Paese, posaRifugi, livella } from './paese.js'
@@ -471,7 +472,7 @@ export class Aperto {
 
   /** Lance e cannoni lungo gli impianti, sul bordo delle piste e mai in mezzo. */
   innevamento() {
-    const G = cannoni(), posti = [[], []], p = {}
+    const posti = [[], []], p = {}
     let k = 0
     for (const imp of this.impianti) {
       const lx = imp.uz, lz = -imp.ux
@@ -484,14 +485,15 @@ export class Aperto {
         if (!scelto) continue
         const [x, z] = scelto, m = (dx, dz) => this.piste.vicina(x + dx, z + dz, p).margine
         const verso = Math.atan2(m(3, 0) - m(-3, 0), m(0, 3) - m(0, -3)) // guardano la pista
-        posti[k++ % 2].push({ x, z, m: new THREE.Matrix4().compose(new THREE.Vector3(x, this.altezza(x, z) - 0.1, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), verso), new THREE.Vector3(1, 1, 1)) }); fatti++
+        posti[k++ % 2].push({ x, z, verso }); fatti++
       }
     }
-    this.cannoni = posti.map((lista, i) => { const o = new THREE.InstancedMesh(i ? G.ventola : G.lancia, inverno(G.m), Math.max(1, lista.length)); o.count = 0; o.frustumCulled = false; o.castShadow = true; this.scena.add(o); return { o, lista } })
+    // i modelli stanno in src/macchine.js; la scorta decide quanto dettaglio dare a ognuno e respinge chi ci va addosso
+    const S = scorta(this.scena), e = 0.8, h = (x, z) => this.altezza(x, z)
+    this.cannoni = posti.map((lista, i) => { const s = S.modello(i ? 'ventola' : 'lancia', i ? ventola : lancia, { tipo: 'macchine', quanti: [6, 14, 60] }); for (const c of lista) s.metti({ x: c.x, z: c.z, y: h(c.x, c.z) - 0.03, giro: c.verso, gx: (h(c.x + e, c.z) - h(c.x - e, c.z)) / (2 * e), gz: (h(c.x, c.z + e) - h(c.x, c.z - e)) / (2 * e) }); return { lista } })
   }
 
   muoviImpianti(x, z, t, y = 0) {
-    for (const { o, lista } of this.cannoni) { let n = 0; for (const c of lista) if (Math.hypot(c.x - x, c.z - z) < MISURE.cannoni) o.setMatrixAt(n++, c.m); o.count = n; o.instanceMatrix.needsUpdate = true }
     for (const imp of this.impianti) this.funi.muoviLinea(imp, x, y, z, t)
   }
 
@@ -510,7 +512,7 @@ export class Aperto {
       const d = Math.hypot(c.p[0] - x, c.p[1] - z)
       if (!c.o && (tutto ? d < 900 : d < 1500 && !fatti)) {
         fatti++
-        c.passi ??= rifugioAPassi(c.n); let q = c.passi.next(); while (tutto && !q.done) q = c.passi.next(); if (!q.done) continue // un pezzo a fotogramma
+        c.passi ??= rifugioAPassi(c.n); const stop = this.fuochi.length ? performance.now() + 3 : 0; let q = c.passi.next(); while (!q.done && (tutto || performance.now() < stop)) q = c.passi.next(); if (!q.done) continue // un pezzo a fotogramma; se si sta salendo e la cima aspetta, tre millesimi
         const R = q.value; c.passi = null; R.position.set(c.p[0], this.altezza(c.p[0], c.p[1]) - 0.15, c.p[1]); R.rotation.y = c.rot
         c.terra = R.userData.terra; c.distanza = R.userData.distanza
         const t = this.scritta(c.n); t.position.set(0, c.alta ?? 9.5, 0); t.scale.set(10, 1.9, 1); R.add(t)
