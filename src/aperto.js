@@ -15,7 +15,7 @@ import { lancia, ventola } from './macchine.js'
 import { scorta } from './scorta.js'
 import { rifugioAPassi } from './rifugio.js'
 import { Rilievo, RILIEVO, GLSL_ALZA, GLSL_RILIEVO } from './rilievo.js'
-import { appoggia, cumuli, scarpate, urtoMuri } from './appoggio.js'
+import { appoggia, cumuli, mucchi, scarpate, urtoMuri } from './appoggio.js'
 import { Paese, posaRifugi, livella } from './paese.js'
 import { Paesaggio, scaricaPaesaggio, GLSL_ROCCIA } from './paesaggio.js'
 import { Contatti, GLSL_CONTATTI } from './contatti.js'
@@ -466,7 +466,7 @@ export class Aperto {
         const o = annesso({ ...D, x: 0, z: 0, lato: Math.sign(D.x) }, { suolo: (a, b) => this.altezza(x + a * c + b * s, z - a * s + b * c) - y }); o.position.set(x, y, z); o.rotation.y = g; this.scena.add(o)
       }
       imp.quote = [imp.valle, imp.monte].map((p) => Math.round(this.altezza(p[0], p[1]) + this.M.h0))
-      for (const capo of ['valle', 'monte']) this.scena.add(I.posaStazione(imp, capo))
+      for (const capo of ['valle', 'monte']) { const S = I.posaStazione(imp, capo, true); this.scena.add(S); const m = mucchi(this, S); if (m) this.scena.add(m) }
     }
     this.innevamento(); this.scena.add(provini())
     // la neve al piede di piloni e cannoni è quella del terreno (src/appoggio.js), non un mucchietto appoggiato sopra

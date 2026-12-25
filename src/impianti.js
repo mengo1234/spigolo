@@ -206,9 +206,9 @@ export class Impianti {
   }
 
   /** Posa la stazione di un capo: le si dice com'è il suolo lì attorno e dove passa la fune, così niente resta sospeso. */
-  posaStazione(imp, capo) {
+  posaStazione(imp, capo, manto = false) {
     const valle = capo === 'valle', [x, z] = imp.punto(valle ? 0 : imp.L), giro = imp.giro(valle ? 0 : imp.L) + (valle ? PI : 0), y = imp.suolo(x, z), c = Math.cos(giro), s = Math.sin(giro)
-    const S = stazione(imp, capo, { suolo: (a, b) => imp.suolo(x + a * c + b * s, z - a * s + b * c) - y, corda: (b) => imp.quota(Math.min(imp.L - 3.4, Math.max(3.4, valle ? -b : imp.L + b))) - y })
+    const S = stazione(imp, capo, { manto, suolo: (a, b) => imp.suolo(x + a * c + b * s, z - a * s + b * c) - y, corda: (b) => imp.quota(Math.min(imp.L - 3.4, Math.max(3.4, valle ? -b : imp.L + b))) - y })
     S.position.set(x, y, z); S.rotation.y = giro; S.userData.corsa = () => (imp.tempo ?? 0) * imp.corsa.v; imp.stazioni.push({ S, x, z, via: null, n: 0 }); return S
   }
 
