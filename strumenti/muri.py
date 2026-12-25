@@ -1,7 +1,7 @@
 # Le trame dei muri e la forma dei loro pezzi, tutte calcolate qui (nessuna immagine copiata): assi, scandole, muro di sassi, intonaco,
 # conci, sasso spaccato, trave vissuta, teste dei tronchi. Prima nasce il rilievo (in metri), poi colore, normali e ombra nelle fessure.
 # I contorni di sassi, conci e scandole finiscono in src/muri-forme.js: la geometria vera di src/pezzi.js sta esattamente sul disegno.
-# python3 strumenti/muri.py [anteprima]     (serve numpy, scipy, pillow)
+# python3 strumenti/muri.py [fogli…] [2k]     (serve numpy, scipy, pillow; con 2k gli stessi fogli al doppio, in public/muri/2k, solo per i PC)
 import json, sys
 import numpy as np
 from pathlib import Path
@@ -9,7 +9,7 @@ from PIL import Image
 from scipy import ndimage as nd
 
 QUI = Path(__file__).resolve().parent.parent
-N = 1024
+N = 2048 if '2k' in sys.argv else 1024
 rng = np.random.default_rng(7)
 U, V = np.meshgrid((np.arange(N) + 0.5) / N, (np.arange(N) + 0.5) / N)  # v cresce verso l'alto, come nel gioco
 
@@ -33,6 +33,7 @@ def fbm(nx, ny, seme, ottave=4, u=U, v=V, cala=0.5):
 
 
 gauss = lambda h, s: nd.gaussian_filter(h, s, mode='wrap')
+punti_ = N / 1024  # le sfumature in punti si allargano col foglio
 passo = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
 mix = lambda a, b, t: a * (1 - t) + b * t
 
@@ -48,11 +49,12 @@ def cavita(h, metri, larghe=(0.004, 0.014, 0.04)):
 def scrivi(nome, col, h, metri, forza=1.0, ombra=True):
     """Colore e rilievo (normale in x e y, luce nelle fessure in blu)."""
     px = metri / N
+    if N > 1024: g = fbm(420, 420, 7001, 2) - 0.5; h = h + 0.0011 * g; col = col * (1 + 0.09 * g)[..., None]  # la grana che nel foglio piccolo non ci sta
     dx = (np.roll(h, 1, 1) - np.roll(h, -1, 1)) / (2 * px) * forza; dy = (np.roll(h, 1, 0) - np.roll(h, -1, 0)) / (2 * px) * forza
     l = np.sqrt(dx * dx + dy * dy + 1); c = cavita(h, metri) if ombra else np.ones_like(h)
     col = np.clip(col * (0.45 + 0.55 * c)[..., None], 0, 1)
     R = np.stack([0.5 + 0.5 * dx / l, 0.5 + 0.5 * dy / l, c], -1)
-    d = QUI / 'public/muri'; d.mkdir(exist_ok=True)
+    d = QUI / ('public/muri/2k' if N > 1024 else 'public/muri'); d.mkdir(exist_ok=True)
     for a, n, q in ((col, 'c', 80), (R, 'r', 84)):  # la prima riga del file è l'alto (v = 1)
         Image.fromarray((np.clip(a[::-1], 0, 1) * 255 + 0.5).astype(np.uint8)).save(d / f'{nome}_{n}.webp', quality=q, method=6)
     m = (col ** 2.2).reshape(-1, 3).mean(0) ** (1 / 2.2) * 255
@@ -159,7 +161,7 @@ def gneiss(seme, grana=1.0):
             for b in (-1, 0, 1):
                 I, J = (i + a) % n, (j + b) % n; dx, dy = x - i - a - px[J, I], y - j - b - py[J, I]; d = dx * dx + dy * dy; m = d < best; best = np.where(m, d, best); o = np.where(m, a0[J, I] * 0.5 + dx * tx[J, I] + dy * ty[J, I], o)
         return o
-    f = np.clip(0.42 * fbm(5, 7, seme, 5, cala=0.55) + 0.55 * gauss(schegge(9, seme + 5), 1.6) + 0.28 * gauss(schegge(26, seme + 6), 0.9) - 0.02, 0, 1); g = 0.55 * (1 - np.abs(2 * fbm(20, 26, seme + 50, 4) - 1)) + 0.45 * fbm(90, 100, seme + 51, 3); m = rumore(400, 400, seme + 70); b = fbm(3, 22, seme + 80, 4, U + 0.06 * fbm(4, 4, seme + 90, 2), V + 0.09 * fbm(3, 3, seme + 91, 3)); return f, g, m, b
+    f = np.clip(0.42 * fbm(5, 7, seme, 5, cala=0.55) + 0.55 * gauss(schegge(9, seme + 5), 1.6 * punti_) + 0.28 * gauss(schegge(26, seme + 6), 0.9 * punti_) - 0.02, 0, 1); g = 0.55 * (1 - np.abs(2 * fbm(20, 26, seme + 50, 4) - 1)) + 0.45 * fbm(90, 100, seme + 51, 3); m = rumore(400, 400, seme + 70); b = fbm(3, 22, seme + 80, 4, U + 0.06 * fbm(4, 4, seme + 90, 2), V + 0.09 * fbm(3, 3, seme + 91, 3)); return f, g, m, b
 
 
 def poligoni(siti, pesi, sx, sy):
@@ -278,7 +280,7 @@ def intonaco():
     for k in range(5):  # capelli: crepe sottilissime
         p = r.random(2); a = r.random() * 6.28; pts = []
         for _ in range(int(60 + 90 * r.random())): a += (r.random() - 0.5) * 0.9; p = p + np.array([np.cos(a), np.sin(a)]) * 0.003; pts.append(p % 1)
-        G = np.zeros((N, N)); ix = (np.array(pts) * N).astype(int) % N; G[ix[:, 1], ix[:, 0]] = 1; G = np.clip(gauss(G, 1.1) * 5, 0, 1); h = h - 0.0012 * G; c = c * (1 - 0.18 * G)[..., None]
+        G = np.zeros((N, N)); ix = (np.array(pts) * N).astype(int) % N; G[ix[:, 1], ix[:, 0]] = 1; G = np.clip(gauss(G, 1.1 * punti_) * 5 * punti_, 0, 1); h = h - 0.0012 * G; c = c * (1 - 0.18 * G)[..., None]
     scrivi('intonaco', c, h, metri, 1.0)
 
 
@@ -308,6 +310,7 @@ if __name__ == '__main__':
     solo = [a for a in sys.argv[1:] if a in fogli]; fatti = solo or list(fogli)
     with Pool(4) as P:
         for f in P.map(uno, fatti, 1): FORME.update(f)
+    if N > 1024: sys.exit()  # le forme sono quelle del foglio da 1024
     d = QUI / 'src/muri-forme.js'; vecchie = {r.split()[2]: r for r in d.read_text().splitlines()[1:]} if d.exists() else {}
     for n, f in FORME.items(): vecchie[n.upper()] = f'export const {n.upper()} = {json.dumps(f, separators=(",", ":"))}'
     d.write_text('// Fatto da strumenti/muri.py: i contorni dei pezzi disegnati nelle trame (in 4096esimi di foglio) e quanto sporgono (mm). Non si tocca a mano.\n' + '\n'.join(vecchie.values()) + '\n')

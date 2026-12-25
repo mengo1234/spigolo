@@ -3,6 +3,7 @@
 // uno solo ("muratura") per legni, pietre, tinte, metalli e neve, così un rifugio intero costa una manciata di disegni.
 import * as THREE from 'three'
 
+import { ADESSO } from './edifici-livelli.js'
 import { caso, TAVOLE, STRATI, FOGLI, CASELLE, STAMPA, ritaglio } from './disegni-misure.js'
 export { caso, TAVOLE, STRATI, CASELLE, ritaglio }
 const PI = Math.PI, tela = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }
@@ -12,12 +13,11 @@ export const TEMPO = { value: 0 }
 // ───────── Le trame dei muri: due pile di fogli (colore; rilievo con l'ombra delle fessure) che arrivano dal lavoratore, uno per volta
 /** Il colore medio di ogni foglio, in luce lineare: si vede finché il foglio non è arrivato. */
 const MEDIE = [[0.53, 0.39, 0.26], [0.443, 0.384, 0.311], [0.258, 0.229, 0.19], [0.83, 0.812, 0.768], [0.381, 0.352, 0.3], [0.54, 0.409, 0.279], [0.325, 0.209, 0.115], [0.349, 0.32, 0.273]]
-/** Quanti punti di lato hanno i fogli: di meno sui telefoni con poca memoria. */
-export const LATO_TRAME = (globalThis.navigator?.deviceMemory ?? 8) <= 4 ? 512 : 1024
+const LATO_TRAME = ADESSO.trame
 let trame = null
 const pila = (colore) => {
   const strati = [], t = new THREE.DataArrayTexture({ BYTES_PER_ELEMENT: 1, subarray: (a) => strati[a / (LATO_TRAME * LATO_TRAME * 4)] }, LATO_TRAME, LATO_TRAME, FOGLI.length)
-  t.format = THREE.RGBAFormat; if (colore) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.userData.strati = strati; return t
+  t.format = THREE.RGBAFormat; if (colore) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = ADESSO.filtro; t.userData.strati = strati; return t
 }
 const leTrame = () => (trame ??= { colori: pila(true), rilievi: pila(false), pronti: { value: 0 } })
 /** Un foglio appena arrivato: `k` nell'ordine di FOGLI. Sulla scheda grafica ne va uno per volta. */
@@ -41,10 +41,8 @@ function conOpera(m, nome, opera) {
   return m
 }
 const sost = (s, dove, che) => s.replace(dove, () => che)
-/** Fin dove il materiale dei muri calcola lo sporco delle pareti e la crosta della neve sui tetti, in metri. Li può abbassare il livello di grafica prima di costruire i materiali (0: spenti). */
-export const DISTANZE_MURI = { sporco: 26, crosta: 20 }
 export function muratura() {
-  const sporco = `${DISTANZE_MURI.sporco}.`, crosta = `${DISTANZE_MURI.crosta}.`
+  const sporco = `${ADESSO.sporco}.`, crosta = `${ADESSO.crosta}.`
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })
   return conOpera(m, 'muratura', (s) => {
     const T = leTrame(); s.uniforms.tavole = { value: T.colori }; s.uniforms.rilievi = { value: T.rilievi }; s.uniforms.fogliPronti = T.pronti; s.uniforms.tempo = TEMPO
@@ -59,13 +57,13 @@ export function muratura() {
       const int FO[13]=int[13](0,1,2,3,4,-1,-1,-1,-1,-1,5,6,7); // quale foglio per ogni strato
       const float RUV[13]=float[13](.8,.86,.93,.93,.9,.78,.42,.93,.85,.5,.8,.84,.92); const float MET[13]=float[13](0.,0.,0.,0.,0.,0.,.55,0.,0.,0.,0.,0.,0.);`)
     f = sost(f, '#include <map_fragment>', `int st=int(vStr+.5), fo=FO[st]; float lungi=length(vViewPosition); bool legnoso=st==0||st==10; vec3 rnm=vec3(.5,.5,1.);
-      { vec3 dis=texture(tavole,vec3(vUvM,float(max(fo,0)))).rgb, ril=texture(rilievi,vec3(vUvM,float(max(fo,0)))).rgb; if(fo>=fogliPronti) dis=MEDIE[max(fo,0)]; else if(fo>=0) rnm=ril; if(fo>=0) diffuseColor.rgb*=dis; }`)
+      { vec3 dis=texture(tavole,vec3(vUvM,float(max(fo,0)))).rgb, ril=texture(rilievi,vec3(vUvM,float(max(fo,0)))).rgb; if(fo>=fogliPronti) dis=MEDIE[max(fo,0)]; else if(fo>=0) rnm=ril; if(fo>=0){ if(legnoso){ float gl=dot(dis,vec3(.35,.5,.15)); dis=mix(vec3(gl)*vec3(1.1,1.,.86),dis,.5); } diffuseColor.rgb*=dis*mix(.42,1.,smoothstep(.1,.75,rnm.b)); } }`)
     f = sost(f, '#include <color_fragment>', `#include <color_fragment>
       if(lungi<6.&&fo>=0){ float qv=1.-smoothstep(1.,6.,lungi), gr=legnoso?in3(vec3(vUvM.x*24.,vUvM.y*430.,3.)):in3(vPm*85.); diffuseColor.rgb*=1.+qv*(gr-.5)*(legnoso?.2:st==3?.07:.14); } // da un metro si vede la fibra
       if(st==0){ // ogni asse ha il suo tono, anche dove il disegno si ripete, e il legno vecchio perde un po' di colore
-        float asse=floor(vUvM.y*${TAVOLE}.), ta=fract(sin(asse*12.9898+floor(vUvM.x*.23)*4.1)*43758.5453); diffuseColor.rgb*=.86+.28*ta;
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.5,.2)))*vec3(1.06,1.,.92),.16+.2*ta*ta); }
-      ${f.includes('vAO') ? `if(legnoso){ float esp=smoothstep(.66,.98,vAO)*smoothstep(.2,.8,in3(vPm*vec3(.8,1.7,.8))); diffuseColor.rgb=mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb,vec3(.34,.42,.24)))*vec3(1.04,1.,.94), .42*esp); }` : ''} // dove prende sole e pioggia il larice ingrigisce
+        float asse=floor(vUvM.y*${TAVOLE}.), ta=fract(sin(asse*12.9898+floor(vUvM.x*.23)*4.1)*43758.5453); diffuseColor.rgb*=.74+.52*ta;
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.5,.2)))*vec3(1.05,1.,.93),.12+.5*ta*ta*ta); }
+      ${f.includes('vAO') ? `if(legnoso){ float esp=smoothstep(.4,1.,vAO)*smoothstep(.15,.85,in3(vPm*vec3(.8,1.7,.8))*.6+in3(vPm*vec3(3.,6.,3.))*.4); diffuseColor.rgb=mix(diffuseColor.rgb, (vec3(dot(diffuseColor.rgb,vec3(.34,.42,.24)))*1.12+.012)*vec3(1.03,1.,.95), .62*esp); }` : ''} // dove prende sole e pioggia il larice ingrigisce
       ${f.includes('vAO') ? `if(fo>=0&&lungi<${sporco}){ // le pareti si sporcano: colature sotto gronde e davanzali, schizzi e umido al piede del muro
         float par=(1.-smoothstep(.35,.7,abs(vNm.y)))*(1.-smoothstep(${sporco}*.5,${sporco},lungi)), riga=in3(vec3((vPm.x+vPm.z*.83)*5.5,vPm.y*.32,vPm.x-vPm.z)), cola=smoothstep(.6,.92,riga)*(.4+.6*in3(vPm*1.3));
         float umido=(1.-smoothstep(.5,.95,vAO))*(.45+.55*in3(vPm*vec3(2.6,1.1,2.6)));
@@ -127,7 +125,7 @@ function tende() {
   const c = tela(1024), x = c.getContext('2d'), S = 256
   const piega = (x0, x1, y0, y1, col, stringi = 0.6, quadri = false) => { // un telo che si raccoglie verso il basso, con le pieghe
     const W = x1 - x0, P = (t, v) => x0 + W * t * (1 - stringi * v * v), n = 9
-    for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; x.fillStyle = col; x.beginPath(); x.moveTo(P(a, 0), y0); for (let v = 0; v <= 1.001; v += 0.125) x.lineTo(P(b, v) + Math.sign(W), y0 + (y1 - y0) * v); for (let v = 1; v >= -0.001; v -= 0.125) x.lineTo(P(a, v), y0 + (y1 - y0) * v); x.fill(); x.fillStyle = `rgba(90,76,60,${i % 2 ? 0.26 : 0.05})`; x.fill() }
+    for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; x.fillStyle = col; x.beginPath(); x.moveTo(P(a, 0), y0); for (let v = 0; v <= 1.001; v += 0.125) x.lineTo(P(b, v) + Math.sign(W), y0 + (y1 - y0) * v); for (let v = 1; v >= -0.001; v -= 0.125) x.lineTo(P(a, v), y0 + (y1 - y0) * v); x.fill(); for (let e = 0; e < 5; e++) { const c = i / n + e / n / 5, d = c + 1 / n / 5; x.fillStyle = `rgba(74,66,62,${(0.46 * (0.5 - 0.5 * Math.cos(2 * PI * (e + 0.5) / 5 + 0.7 * caso(i)))).toFixed(3)})`; x.beginPath(); x.moveTo(P(c, 0), y0); for (let v = 0; v <= 1.001; v += 0.125) x.lineTo(P(d, v) + Math.sign(W) * 0.6, y0 + (y1 - y0) * v); for (let v = 1; v >= -0.001; v -= 0.125) x.lineTo(P(c, v), y0 + (y1 - y0) * v); x.fill() } }
     if (quadri) for (let v = 0.04; v < 1; v += 0.11) { x.fillStyle = 'rgba(176,34,30,.42)'; x.beginPath(); x.moveTo(P(0, v), y0 + (y1 - y0) * v); x.lineTo(P(1, v), y0 + (y1 - y0) * v); x.lineTo(P(1, v + 0.05), y0 + (y1 - y0) * (v + 0.05)); x.lineTo(P(0, v + 0.05), y0 + (y1 - y0) * (v + 0.05)); x.fill() }
   }
   const pizzo = (X, W, y0, h, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(X, y0); x.lineTo(X + W, y0); x.lineTo(X + W, y0 + h); for (let u = W; u > 0; u -= 16) x.arc(X + u - 8, y0 + h, 8, 0, PI); x.lineTo(X, y0 + h); x.fill(); for (let u = 0; u < W; u += 16) { x.fillStyle = 'rgba(100,86,70,.2)'; x.fillRect(X + u, y0, 6, h) } for (let u = 8; u < W; u += 16) { x.clearRect(X + u - 1.5, y0 + h - 4, 4, 4) } }
@@ -144,22 +142,32 @@ function tende() {
 }
 let vetrina = null
 function* faiVetri() { if (!vetrina) { const a = stanze(); yield; const b = tende(); yield; vetrina = { stanze: a, tende: b } } }
+/** Quello che c'è davvero intorno, fotografato una faccia per volta quando si arriva (fabbrica.js): `quanto` 0 finché non è pronto. */
+export const DINTORNI = { cubo: { value: null }, quanto: { value: 0 } }
 export function vetri() {
-  const m = new THREE.MeshStandardMaterial({ roughness: 0.06, metalness: 0, emissive: 0xffffff, emissiveIntensity: 1, envMapIntensity: 1.7 })
+  DINTORNI.cubo.value ??= new THREE.CubeTexture()
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.05, metalness: 0, emissive: 0xffffff, emissiveIntensity: 1, envMapIntensity: 1.7 })
   return conOpera(m, 'vetri', (s) => {
-    s.uniforms.stanze = { value: vetrina.stanze }; s.uniforms.tende = { value: vetrina.tende }
+    s.uniforms.stanze = { value: vetrina.stanze }; s.uniforms.tende = { value: vetrina.tende }; s.uniforms.dintorni = DINTORNI.cubo; s.uniforms.quantoDintorni = DINTORNI.quanto
     s.vertexShader = sost(sost(s.vertexShader, '#include <common>', '#include <common>\nvarying vec2 vUvV;'), '#include <begin_vertex>', '#include <begin_vertex>\nvUvV=uv;')
-    let f = sost(s.fragmentShader, '#include <common>', '#include <common>\nuniform sampler2D stanze, tende; varying vec2 vUvV; vec3 dentro, telo; float copre, vivo;')
+    let f = sost(s.fragmentShader, '#include <common>', '#include <common>\nuniform sampler2D stanze, tende; uniform samplerCube dintorni; uniform float quantoDintorni; varying vec2 vUvV; vec3 dentro, telo; float copre, vivo, brina;')
     f = sost(f, '#include <map_fragment>', `{
       float riga=clamp(floor((1.-vUvV.y)*4.),0.,3.), n=riga<2.?4.:2.; vec2 passo=vec2(1./n,.25), cas=vec2(floor(vUvV.x*n),3.-riga), l=(vUvV-cas*passo)/passo;
       vec3 P=-vViewPosition, px=dFdx(P), py=dFdy(P), N=normalize(cross(px,py)), R=normalize(P); if(dot(N,R)>0.) N=-N;
-      vec2 ux=dFdx(vUvV), uy=dFdy(vUvV); float giu=max(.16,-dot(R,N)), E=dot(px,px), F=dot(px,py), G=dot(py,py), D=max(E*G-F*F,1e-14);
+      vec2 ux=dFdx(vUvV), uy=dFdy(vUvV); float giu=max(.12,-dot(R,N)), E=dot(px,px), F=dot(px,py), G=dot(py,py), D=max(E*G-F*F,1e-14);
       vec3 L=R/giu+N; float dx=dot(L,px), dy=dot(L,py); vec2 sposta=((G*dx-F*dy)/D*ux+(E*dy-F*dx)/D*uy)/passo; // un metro dentro, in quadri della finestra
-      float fondo=riga<2.?.95:1.5, K=riga<2.?.6:.74; vec2 r=clamp(.5+(l-.5+clamp(sposta*fondo,-1.2,1.2))*K,.006,.994);
-      dentro=textureGrad(stanze,(cas+r)*passo,ux*K,uy*K).rgb; vec4 t=textureGrad(tende,(cas+clamp(l+sposta*.05,.004,.996))*passo,ux,uy);
-      telo=t.rgb; copre=t.a; vivo=mod(riga,2.); diffuseColor.rgb=telo*.8+vec3(.012)*(1.-copre); }`)
-    f = sost(f, '#include <emissivemap_fragment>', 'totalEmissiveRadiance=dentro*(1.-copre*.93)*(vivo>.5?1.15:.8)+telo*(vivo>.5?vec3(.5,.36,.2):vec3(.02));')
+      // la stanza è una scatola: si cerca dove lo sguardo tocca il fondo, un fianco, il soffitto o il pavimento
+      float K=riga<2.?.6:.74, fondo=riga<2.?2.3:3.2; vec2 mezza=vec2(.5/K), q=l-.5, muro=(mezza-q*sign(sposta))/(abs(sposta)+1e-4); float tl=min(muro.x,muro.y), t=min(fondo,tl); vec2 h=(q+sposta*t)*K+.5; float scuro=1.;
+      if(tl<fondo){ if(muro.x<muro.y){ h=vec2(.03+.3*t/fondo,clamp(h.y,.36,.98)); scuro=mix(.85,.5,t/fondo); } else if(sposta.y>0.){ h=vec2(h.x,.985-.09*fract(t*1.4)); scuro=.7; } else { h=vec2(h.x,.03+.05*t/fondo); scuro=.55; } }
+      h=clamp(h,.006,.994); dentro=textureGrad(stanze,(cas+h)*passo,ux*K,uy*K).rgb*scuro; vec4 te=textureGrad(tende,(cas+clamp(l+sposta*.07,.004,.996))*passo,ux,uy);
+      telo=te.rgb; copre=te.a; vivo=mod(riga,2.);
+      // la brina cresce dagli angoli in basso, a felci
+      vec2 b=vec2(min(l.x,1.-l.x),l.y); float fe=in3(vec3(vPm*7.))*.5+in3(vec3(vPm*23.))*.3+in3(vec3(vPm*61.))*.2; brina=smoothstep(.16,.02,length(b*vec2(1.,1.25))-.2*(fe-.5)-.03)*(.35+.65*smoothstep(.35,.65,fe));
+      diffuseColor.rgb=mix(telo*.7+vec3(.012)*(1.-copre),vec3(.8,.86,.93),brina*.75); dentro*=1.-brina*.8; }`)
+    f = sost(f, '#include <emissivemap_fragment>', 'totalEmissiveRadiance=dentro*(1.-copre*.95)*(vivo>.5?.62:.4)+telo*(vivo>.5?vec3(.17,.12,.065):vec3(.012));')
     f = sost(f, '#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor=vec3(.1); material.specularColorBlended=vec3(.1);')
+    // sul vetro, davanti a tutto: neve, bosco e monti che ha di fronte
+    f = sost(f, '#include <opaque_fragment>', `{ vec3 vv=normalize(vViewPosition); float ra=pow(1.-clamp(dot(normal,vv),0.,1.),5.), Fr=(.075+.9*ra)*quantoDintorni*(1.-.7*brina); vec3 rw=inverseTransformDirection(reflect(-vv,normalize(normal+.006*vec3(in3(vPm*2.)-.5,in3(vPm*2.+9.)-.5,0.))),viewMatrix); outgoingLight=mix(outgoingLight,textureCube(dintorni,vec3(-rw.x,rw.yz)).rgb,Fr); }\n#include <opaque_fragment>`)
     s.fragmentShader = f
   })
 }
@@ -245,22 +253,30 @@ export function pesta() {
 let matFumo = null
 export function fumo(punti) {
   if (!matFumo) {
-    const c = tela(64), x = c.getContext('2d'); for (let k = 0; k < 16; k++) { const w = k * 2.4, d = k ? 5 + 9 * caso(k) : 0, u = 32 + d * Math.cos(w), v = 32 + d * Math.sin(w), r = k ? 8 + 9 * caso(k, 2) : 22, g = x.createRadialGradient(u, v, 0, u, v, r), l = 214 + Math.round(41 * caso(k, 5)); g.addColorStop(0, `rgba(${l},${l},${l + 0},.5)`); g.addColorStop(1, `rgba(${l},${l},${l},0)`); x.fillStyle = g; x.fillRect(0, 0, 64, 64) }
-    matFumo = new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(c), color: 0xe6ebf2, emissive: 0x39424e, transparent: true, depthWrite: false })
+    // un pennacchio solo per camino: un nastro che si gira verso chi guarda e segue il vento, col fumo che gli scorre dentro a volute
+    matFumo = new THREE.MeshLambertMaterial({ color: 0xe9edf3, emissive: 0x3a424d, transparent: true, depthWrite: false, side: THREE.DoubleSide })
     matFumo.onBeforeCompile = (s) => {
       s.uniforms.tempo = TEMPO
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fase; uniform float tempo; varying float vFu;')
-        .replace('#include <project_vertex>', `float tf=fract(fase+tempo*.085); vec2 ang=uv*2.-1.; vFu=smoothstep(0.,.08,tf)*(1.-tf);
-          vec3 cen=position+vec3((.5+1.9*tf)*tf*1.6+.16*sin(tf*9.+fase*40.), 4.6*pow(tf,.8), .35*sin(tf*5.+fase*17.)*tf);
-          vec4 mvPosition=modelViewMatrix*vec4(cen,1.); mvPosition.xy+=ang*(.26+1.0*tf); gl_Position=projectionMatrix*mvPosition;`)
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFu;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a=min(1.,diffuseColor.a*1.7)*vFu;')
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+        attribute vec3 pennac; uniform float tempo; varying vec3 vFu;
+        vec3 assePennac(float t){ float s=pennac.z*6.3; return vec3(4.6*pow(t,1.45),5.4*pow(t,.72),-3.4*pow(t,1.45))+t*vec3(.42*sin(t*7.-tempo*.55+s),.12*sin(t*9.-tempo*.8+s),.42*cos(t*6.-tempo*.47+s*1.7)); }`)
+        .replace('#include <project_vertex>', `float tf=pennac.y; vec3 cen=(modelMatrix*vec4(position,1.)).xyz+assePennac(tf), tg=normalize(assePennac(tf+.03)-assePennac(max(0.,tf-.01)));
+          vec3 lato=normalize(cross(tg,cen-cameraPosition)); cen+=lato*pennac.x*(.17+1.25*pow(tf,.85)); vFu=vec3(pennac.x,tf,pennac.z);
+          vec4 mvPosition=viewMatrix*vec4(cen,1.); gl_Position=projectionMatrix*mvPosition;`)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec3 vFu; uniform float tempo; float fh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
+        float fn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y); }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+        { float t=vFu.y, x=vFu.x, w=.25+1.25*t; vec2 q=vec2(x*w*2.3+vFu.z*31.,pow(t,.7)*9.-tempo*.62); q+=(vec2(fn(q*1.3+7.),fn(q*1.3+19.))-.5)*1.1;
+          float n=fn(q)*.55+fn(q*2.3+vec2(0.,-tempo*.3))*.28+fn(q*5.1)*.17, corpo=1.-x*x; diffuseColor.rgb*=.86+.3*fn(q*1.7+vec2(.35,.5));
+          diffuseColor.a=smoothstep(.12+.3*t,.75+.25*t,n*.8+corpo*.62-.32)*corpo*pow(1.-t,1.15)*smoothstep(0.,.03,t)*.95; }`)
     }
-    matFumo.customProgramCacheKey = () => 'fumo'
+    matFumo.customProgramCacheKey = () => 'fumo2'
   }
-  const p = [], u = [], n = [], f = [], I = [], S = 11
-  punti.forEach(([x, y, z], c) => { for (let k = 0; k < S; k++) { const b = p.length / 3; for (const [a, e] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { p.push(x, y, z); u.push(a, e); n.push(0, 1, 0); f.push(k / S + caso(c * 7) * 0.1) } I.push(b, b + 1, b + 2, b, b + 2, b + 3) } })
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('fase', new THREE.Float32BufferAttribute(f, 1)); g.setIndex(I); g.computeBoundingSphere(); g.boundingSphere.radius += 6
-  const m = new THREE.Mesh(g, matFumo); m.renderOrder = 4; return m
+  const p = [], f = [], n = [], I = [], S = 14
+  punti.forEach(([x, y, z], c) => { const b = p.length / 3; for (let k = 0; k <= S; k++) for (const l of [-1, 1]) { p.push(x, y, z); n.push(0, 1, 0); f.push(l, (k / S) ** 1.3, caso(c * 7 + x)); if (k < S && l > 0) { const a = b + k * 2; I.push(a, a + 1, a + 3, a, a + 3, a + 2) } } })
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('pennac', new THREE.Float32BufferAttribute(f, 3)); g.setIndex(I); g.computeBoundingSphere(); g.boundingSphere.radius += 9
+  const m = new THREE.Mesh(g, matFumo); m.renderOrder = 4; m.onBeforeRender = () => { TEMPO.value = (performance.now() / 1000) % 3600 }; return m
 }
 
 // ───────── Le scritte: tutte quelle di un edificio in un foglio solo

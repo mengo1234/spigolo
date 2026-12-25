@@ -25,7 +25,7 @@ export function costruisci(L) {
 const chiaro = (t) => t === 'lastra' || t === 'orme' || t === 'pesta'
 /** La base con l'ombra negli angoli, in poche maglie e pochi byte; `vol` serve poi ai pezzi fini. */
 export function rifinisci(dati) {
-  const M = dati.maglie.map((m) => ({ ...m, ...infittisci(m.v, chiaro(m.tipo) ? 1e9 : m.lato) })), vol = volume(M.filter((m) => !chiaro(m.tipo)), dati.voxel, dati.suolo), per = new Map()
+  const vol = volume(dati.maglie.filter((m) => !chiaro(m.tipo)), dati.voxel, dati.suolo), M = dati.maglie.map((m) => ({ ...m, ...infittisci(m.v, chiaro(m.tipo) ? 1e9 : Math.min(m.lato, 0.75), vol.cielo) })), per = new Map()
   for (const m of M) { const k = m.tipo + m.g + m.ombra, a = per.get(k); m.ao = chiaro(m.tipo) ? null : ombreggia(m, vol.cielo); if (a) a.push(m); else per.set(k, [m]) }
   const maglie = [...per.values()].map((q) => {
     const n = q.reduce((a, m) => a + m.n, 0), ni = q.reduce((a, m) => a + m.i.length, 0), v = new Float32Array(n * 13), i = new Uint32Array(ni), ao = q[0].ao && new Uint8Array(n); let b = 0, e = 0

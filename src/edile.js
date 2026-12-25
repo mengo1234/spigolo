@@ -46,7 +46,7 @@ const stampato = (M, m, neve = 0) => ({ base: M.B.stampe, c: new THREE.Color(m.c
 // ───────── Il cantiere
 /** Raccoglie i pezzi per materiale. Tre gruppi: 0 la struttura, 1 i particolari (spariscono da lontano, senza ombra), 2 gli arredi. */
 export class Cantiere {
-  constructor() { this.maglie = new Map(); this.M4 = new THREE.Matrix4(); this.pila = []; this.gente = []; this.cartelli = []; this.fumi = []; this.gruppo = 0; this.n = 0; this.nc = 0; this.muri = []; this.piani = []; this.sentieri = []; this.piedi = []; this.commesse = []; this.zitto = 0 }
+  constructor() { this.maglie = new Map(); this.M4 = new THREE.Matrix4(); this.pila = []; this.gente = []; this.cartelli = []; this.fumi = []; this.gruppo = 0; this.n = 0; this.nc = 0; this.muri = []; this.piani = []; this.sentieri = []; this.gocce = []; this.piedi = []; this.commesse = []; this.zitto = 0 }
   /** Lascia scritto che cosa c'è qui, nel sistema di adesso: pezzi.js lo rifà per davvero quando ci si avvicina. */
   segna(o) { if (!this.zitto && this.gruppo < 2) { const e = this.M4.elements; o.e = [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10], e[12], e[13], e[14]]; o.n = ++this.nc; this.commesse.push(o) } }
   /** Quello che `fai` monta non lascia commesse. */
@@ -145,11 +145,13 @@ export class Cantiere {
   /** Un rettangolo di muri (per l'ombra a terra, i cumuli di neve e gli urti) o, con `piano`, solo lo spiazzo che serve. */
   impronta(x, z, w, d, giro = 0, piano = false, y = 0, pend) { const e = this.M4.elements; (piano ? this.piani : this.muri).push({ x: e[0] * x + e[8] * z + e[12], z: e[2] * x + e[10] * z + e[14], w: w / 2, d: d / 2, g: Math.atan2(e[8], e[0]) + giro, y, pend }) }
   /** Vialetto di neve pestata: punti nel sistema di adesso. */
+  /** Dove gocciola una gronda: sotto, la neve resta scavata (lo fa appoggio.js). */
+  goccia(a, b) { const e = this.M4.elements, g = ([x, z]) => [e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14]]; this.gocce.push([g(a), g(b)]) }
   sentiero(punti, largo = 1.6) { const e = this.M4.elements; this.sentieri.push({ p: punti.map(([x, z]) => [e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14]]), largo }) }
   /** Tutto quello che serve a fabbrica.js: numeri e basta, passano da un lavoratore alla pagina. */
   chiudi({ lato = 0.75, voxel = 0.24, suolo = 0.05 } = {}) {
     const maglie = [...this.maglie.values()].filter((q) => q.n).map((q) => ({ tipo: q.tipo, g: q.g, v: q.v.slice(0, q.n), lato: q.larga ? 2.2 : q.g ? Math.max(1.5, lato) : lato, ombra: q.g !== 1 && q.tipo !== 'vetro' && !['lastra', 'orme', 'pesta'].includes(q.tipo) }))
-    return { maglie, cartelli: this.cartelli.map(([t, w, m, o]) => [t, w, [...m.elements], o]), fumi: this.fumi, gente: this.gente, commesse: this.commesse, voxel, suolo, terra: { muri: this.muri, piani: this.piani, sentieri: this.sentieri, piedi: this.piedi, ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) } }
+    return { maglie, cartelli: this.cartelli.map(([t, w, m, o]) => [t, w, [...m.elements], o]), fumi: this.fumi, gente: this.gente, commesse: this.commesse, voxel, suolo, terra: { muri: this.muri, piani: this.piani, sentieri: this.sentieri, gocce: this.gocce, piedi: this.piedi, ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) } }
   }
 }
 /** La normale di un quadrilatero anche se due angoli coincidono (i triangoli dei timpani). */
@@ -358,6 +360,7 @@ export function tetto(C, M, { w, d, y, pend = 0.42, sporto = 0.95, sf = 1.1, sfr
       const g = new THREE.CylinderGeometry(0.085, 0.085, D - 0.1, 6, 1, true, 0, PI); g.rotateX(PI / 2); g.rotateZ(-PI / 2); C.metti(g, M.lamiera, l * (m + 0.1), giu + 0.03, zc)
       if (pluviali) for (const z of [-d / 2 + 0.22, d / 2 - 0.22]) { C.tondo([l * (m + 0.08), giu - 0.03, z], [l * (w / 2 + 0.1), giu - 0.5, z], 0.045, M.lamiera, 6, 0.045, false); C.tondo([l * (w / 2 + 0.1), giu - 0.48, z], [l * (w / 2 + 0.1), 0, z], 0.045, M.lamiera, 6, 0.045, false); for (const e of [0.18, 0.55, 0.92]) C.scatola(0.13, 0.035, 0.12, M.zinco, l * (w / 2 + 0.085), (giu - 0.5) * e, z) } // i collari che lo tengono al muro
     })
+    if (neve > 0.3 && y < 9 && w > 3) C.goccia([l * (m + 0.12), z0 + 0.35], [l * (m + 0.12), z1 - 0.35])
     if (ghiaccio && neve > 0.95) ghiaccioli(C, M, z0 + 0.3, z1 - 0.3, (z, h) => [l * (m + (gronda ? 0.18 : 0.06)), giu + (gronda ? 0.02 : S - 0.12) - h, z], seme + l, ghiaccio)
     if (s > 1) C.segna({ k: 'gronda', l, m, y: giu + S, pend, z0: z0 + 0.02, z1: z1 - 0.02, col, L })
     if (neve < 0.95) { const f = m * 0.86; C.tondo([l * f, q(f) + S + 0.14, z0 + 0.3], [l * f, q(f) + S + 0.14, z1 - 0.3], 0.03, M.ferro, 5) } // il tubo fermaneve

@@ -56,15 +56,15 @@ const semipiani = (R) => { const r = area(R) < 0 ? [...R].reverse() : R; return 
 const riquadro = (R) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, y] of R) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y) } return [a, b, c, d] }
 
 // ───────── Le forme delle pietre, prese dal disegno (strumenti/muri.py), alleggerite dei punti che non si notano
-function prepara({ metri, lista }, massimo) {
+function prepara({ metri, lista }, massimo) { // meno lati alle pietre piccole
   return lista.map(([q, mm]) => {
     let P = []; for (let i = 0; i < q.length; i += 2) P.push([q[i] / 4096 * metri, q[i + 1] / 4096 * metri])
-    if (area(P) < 0) P.reverse(); const quanti = Math.min(massimo, area(P) < 0.02 ? 7 : area(P) < 0.05 ? 9 : massimo)
+    if (area(P) < 0) P.reverse(); const quanti = Math.min(massimo, area(P) < 0.015 ? 5 : area(P) < 0.035 ? 7 : area(P) < 0.07 ? 8 : massimo)
     while (P.length > quanti) { let m = 1e9, k = 0; P.forEach((p, i) => { const a = P[(i + P.length - 1) % P.length], b = P[(i + 1) % P.length], s = Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])); if (s < m) { m = s; k = i } }); P.splice(k, 1) }
     return { P, h: mm / 1000, b: riquadro(P) }
   })
 }
-const PIETRE = { pietra: { metri: SASSI.metri, l: prepara(SASSI, 12) }, conci: { metri: CONCI.metri, l: prepara(CONCI, 10) } }
+const PIETRE = { pietra: { metri: SASSI.metri, l: prepara(SASSI, 10) }, conci: { metri: CONCI.metri, l: prepara(CONCI, 8) } }
 const ROCCIA = [[1, 0.98, 0.94], [0.86, 0.85, 0.83], [1.1, 1.06, 0.98], [0.96, 0.86, 0.74], [0.78, 0.79, 0.81], [1.04, 0.95, 0.83]] // i toni dei cantonali
 
 export function pezzi(commesse, cielo, suolo) {
@@ -152,11 +152,11 @@ export function pezzi(commesse, cielo, suolo) {
   function asse(F, a, c, d, f, v0, v1, seme, { aperta, sdraiate, capo, coda }) {
     const w = F.P((a + c) / 2, (v0 + v1) / 2, 0); if (sepolto(...w) || c - a < 0.03) return
     // aperta: sotto sporge e sopra rientra, come le assi accavallate; le altre stanno piatte
-    const r = (k) => caso(seme * 1.3 + k * 2.7), n = Math.max(1, Math.min(4, Math.round((c - a) / 1.5))), zb = sdraiate ? 0.005 + 0.004 * r(1) : aperta ? 0.013 + 0.007 * r(1) : 0.006 + 0.006 * r(1), zt = aperta ? 0.004 + 0.004 * r(2) : zb - 0.002 * r(2), g0 = 0.0022 + 0.002 * r(3), g1 = 0.0022 + 0.003 * r(4), t = 0.0035, tono = 0.86 + 0.24 * r(5)
+    const r = (k) => caso(seme * 1.3 + k * 2.7), n = Math.max(1, Math.min(4, Math.round((c - a) / 1.5))), zb = sdraiate ? 0.005 + 0.004 * r(1) : aperta ? 0.021 + 0.009 * r(1) : 0.007 + 0.008 * r(1), zt = aperta ? 0.004 + 0.005 * r(2) : zb - 0.002 * r(2), g0 = 0.0022 + 0.002 * r(3), g1 = 0.0022 + 0.003 * r(4), t = 0.0045, om = aperta ? Math.min(0.034, (v1 - v0) * 0.3) : 0.012, tono = 0.8 + 0.34 * r(5)
     const da = capo ? 0.002 + 0.003 * r(6) : 0, a_ = coda ? 0.002 + 0.003 * r(7) : 0, m = METRI.legno, s = F.giusto; qui(w); const base = M.n, col = F.col
     for (let i = 0; i <= n; i++) {
       const q = i / n, ub = a + da + (c - a_ - a - da) * q, ut = d + da + (f - a_ - d - da) * q, onda = 0.0022 * Math.sin(q * 5 + r(8) * 9) + (i && i < n ? 0.002 * (r(i + 9) - 0.5) : 0.003 * (r(i + 9) - 0.35)), y0 = v0 + g0 + 0.0016 * (r(i + 13) - 0.5), y1 = v1 - g1 + 0.0016 * (r(i + 17) - 0.5), A = luce(F.P((ub + ut) / 2, (y0 + y1) / 2, 0), F.Z)
-      for (const [u, v, h, nv, nz, ao] of [[ub, y0, 0, -1, 0.2, 0.42], [ub, y0, zb - t + onda, -1, 0.35, 0.62], [ub, y0 + t, zb + onda, -0.25, 1, 1], [ut, y1 - t, zt + onda, 0.12, 1, 1], [ut, y1, zt - t + onda, 1, 0.5, 0.8], [ut, y1, 0, 1, 0.2, 0.45]]) M.vertice(...F.P(u, v, h), ...F.N(0, nv + (aperta ? 0.05 : 0), nz), u / m, v / m, col, tono, LEGNO, A * ao)
+      for (const [u, v, h, nv, nz, ao] of [[ub, y0, 0, -1, 0.2, 0.42], [ub, y0, zb - t + onda, -1, 0.35, 0.62], [ub, y0 + t, zb + onda, -0.25, 1, 1], [ut, y1 - om, zt + (zb - zt) * om / (v1 - v0) + onda, 0.05, 1, 1], [ut, y1 - (aperta ? 0 : t), zt + onda, 0.12, 1, aperta ? 0.34 : 0.75], [ut, y1, 0, 1, 0.2, 0.4]]) M.vertice(...F.P(u, v, h), ...F.N(0, nv + (aperta ? 0.05 : 0), nz), u / m, v / m, col, tono, LEGNO, A * ao)
     }
     const tri = (x, y, z) => (s ? M.tri(x, y, z) : M.tri(x, z, y))
     for (let i = 0; i < n; i++) for (let j = 0; j < 5; j++) { const p = base + i * 6 + j, q = p + 6; tri(p, q, q + 1); tri(p, q + 1, p + 1) }
@@ -219,7 +219,7 @@ export function pezzi(commesse, cielo, suolo) {
   function cavicchio(D, s, x, y, l, col) { const w = D.P(s, x, y); qui(w, true); const b = M.n, r = 0.0115, c = [col[0] * 1.5, col[1] * 1.4, col[2] * 1.25, 0]; for (let k = 0; k < 7; k++) { const a = k / 7 * 2 * PI, u = Math.cos(a), v = Math.sin(a); M.vertice(...D.P(s + u * r * 1.15, x - l * 0.002, y + v * r * 1.15), ...D.N(u, l * 0.3, v), 0, 0, c, 0.6, TINTA, 0.55); M.vertice(...D.P(s + u * r * 0.85, x + l * 0.008, y + v * r * 0.85), ...D.N(u * 0.4, l, v * 0.4), 0, 0, c, 1, TINTA, 1) } for (let k = 0; k < 7; k++) { const p = b + k * 2, q = b + ((k + 1) % 7) * 2; l < 0 ? (M.tri(p, q, q + 1), M.tri(p, q + 1, p + 1)) : (M.tri(p, q + 1, q), M.tri(p, p + 1, q + 1)) } for (let k = 1; k < 6; k++) l < 0 ? M.tri(b + 1, b + k * 2 + 1, b + k * 2 + 3) : M.tri(b + 1, b + k * 2 + 3, b + k * 2 + 1) }
   /** Un masso squadrato (conci d'arco, soglie, gradini): facce appena bombate, spigoli scheggiati. */
   function masso(o) {
-    const D = asseDi(o), { L } = D, w = D.P(L / 2, 0, 0), seme = o.n * 2.3, m = METRI.sasso, e = 0.012; if (sepolto(...w)) return; const n = Math.max(1, Math.round(L / 0.5)), hx = o.lx / 2 + e, hy = o.ly / 2 + e, col = o.col, tono = 0.92 + 0.18 * caso(seme), sm = Math.min(0.022, o.lx * 0.16, o.ly * 0.16), t = (k) => (caso(seme + k * 1.9) - 0.5) * 0.012, du = seme * 0.31, dv = seme * 0.17
+    const D = asseDi(o), { L } = D, w = D.P(L / 2, 0, 0), seme = o.n * 2.3, m = METRI.sasso * 2.1, e = 0.004; if (sepolto(...w)) return; const n = Math.max(1, Math.round(L / 0.5)), hx = o.lx / 2 + e, hy = o.ly / 2 + e, t0 = ROCCIA[Math.floor(caso(seme) * 6)], col = o.col.map((v, k) => (k < 3 ? v * (0.6 + 0.4 * t0[k]) : v)), tono = 1.05 + 0.22 * caso(seme + 3), sm = Math.min(0.022, o.lx * 0.16, o.ly * 0.16), t = (k) => (caso(seme + k * 1.9) - 0.5) * 0.012, du = seme * 0.31, dv = seme * 0.17
     const G = [[-1, 1, 1, 0], [1, 1, -1, 0], [1, 1, 0, -1], [1, -1, 0, 1], [1, -1, -1, 0], [-1, -1, 1, 0], [-1, -1, 0, 1], [-1, 1, 0, -1]], S = []; for (let i = 0; i <= n; i++) S.push(i ? i < n ? L * i / n : L + e - sm : -e + sm); qui(w)
     const anello = (s, k, r) => { const b = M.n; let per = 0, pp = null; for (let j = 0; j <= 8; j++) { const [a, c, d, f] = G[j % 8], q = [(a * hx + d * sm * (0.8 + 0.9 * caso(seme + j % 8 + k * 3)) + t(j % 8 + k)) * r, (c * hy + f * sm * (0.8 + 0.9 * caso(seme + j % 8 * 2 + k * 5)) + t(j % 8 + k + 9)) * r]; if (pp) per += Math.hypot(q[0] - pp[0], q[1] - pp[1]); pp = q; const N = D.N(r < 1 ? Math.sign(s - L / 2) * 0.6 : 0, d ? a * 0.3 : a, d ? c : c * 0.3); M.vertice(...D.P(s, ...q), ...N, (s + du) / m, (per + dv) / m, col, tono, SASSO, luce(D.P(s, q[0] * 0.6, q[1] * 0.6), N) * (r < 1 ? 0.8 : 1)) } return b }
     const R = [anello(-e, 20, 0.93), ...S.map((s, i) => anello(s, i, 1)), anello(L + e, 21, 0.93)]

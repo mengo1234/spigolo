@@ -2,7 +2,7 @@
 // per volta, un po' a fotogramma) e prende il posto delle case semplici che si vedono da lontano.
 import * as THREE from 'three'
 import { edificio } from './fabbrica.js'
-import { appoggia } from './appoggio.js'
+import { appoggiaAPassi } from './appoggio.js'
 
 /** Distanze in metri, le può cambiare il livello di grafica: da `vicino` un isolato si monta, oltre `via` tornano le case semplici, oltre `butta` si libera la memoria. */
 /** Quello che di una casa può passare al lavoratore: al posto delle funzioni, la quota del terreno e i posti presi su una griglia di un metro (rifà le funzioni officina.js). */
@@ -27,7 +27,7 @@ export class Quartiere {
     const lista = []; for (const { c, che, dato } of q.case) lista.push({ che, dato, c: yield* spoglia(c), x: c.x - q.x, y: c.y - q.y, z: c.z - q.z, giro: c.giro })
     const G = yield* edificio({ tipo: 'isolato', case: lista }, subito); G.position.set(q.x, q.y, q.z); G.userData.quota = (x, z) => this.ap.altezza(x, z); yield
     q.o = new THREE.Group(); q.o.add(G); q.G = G
-    if (G.userData.terra.muri.length) { q.neve = appoggia(this.ap, { x: q.x, y: q.y, z: q.z, rot: 0 }, G.userData.terra, { passo: 1, orlo: 6, cumulo: 0.5 }); q.o.add(q.neve) }
+    if (G.userData.terra.muri.length) { q.neve = yield* appoggiaAPassi(this.ap, { x: q.x, y: q.y, z: q.z, rot: 0 }, G.userData.terra, { passo: 1, orlo: 6, cumulo: 0.5 }); q.o.add(q.neve) }
     this.gruppo.add(q.o); q.pronto = true
   }
   mostra(q, si) { if (q.su === si) return; q.su = si; if (q.o) q.o.visible = si; for (const { c } of q.case) c.nascondi?.(si) }

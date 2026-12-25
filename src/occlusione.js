@@ -2,14 +2,22 @@
 // Un vertice della base sono 13 numeri: posizione 3, normale 3, disegno 2, colore 4 (l'ultimo è la neve che ci si posa), strato 1.
 export const PASSO = 13
 
-/** Spezza i triangoli grandi (l'ombra sta sui vertici) e toglie i doppioni: { v, n, i }. */
-export function infittisci(v, lato) {
+/** Spezza i triangoli grandi (l'ombra sta sui vertici) e toglie i doppioni: { v, n, i }. Con `cielo` un lato si spezza solo dove l'ombra cambia
+ *  davvero, da `lato` metri in su: un muro libero resta in due triangoli, sotto la gronda si infittisce. */
+export function infittisci(v, lato, cielo = null) {
+  const buio = new Map(), chi = (x, y, z, a, b, c) => ((Math.round(x * 50) * 73856093) ^ (Math.round(y * 50) * 19349663) ^ (Math.round(z * 50) * 83492791)) * 8 + (a > 0.5 ? 1 : a < -0.5 ? 2 : b > 0.5 ? 3 : b < -0.5 ? 4 : c > 0 ? 5 : 6)
+  const ombra = (x, y, z, a, b, c) => { const l = Math.hypot(a, b, c) || 1; a /= l; b /= l; c /= l; const k = chi(x, y, z, a, b, c); let o = buio.get(k); if (o === undefined) buio.set(k, (o = cielo(x, y, z, a, b, c))); return o }
+  const serve = (p, q, d) => { // l'ombra a metà del lato è diversa da quella che verrebbe fra i due capi?
+    if (d <= lato) return false; if (!cielo) return true; if (d > 2.4) return true
+    const a = p * PASSO, b = q * PASSO, N = [V[a + 3] + V[b + 3], V[a + 4] + V[b + 4], V[a + 5] + V[b + 5]]
+    return Math.abs(ombra(V[a], V[a + 1], V[a + 2], V[a + 3], V[a + 4], V[a + 5]) + ombra(V[b], V[b + 1], V[b + 2], V[b + 3], V[b + 4], V[b + 5]) - 2 * ombra((V[a] + V[b]) / 2, (V[a + 1] + V[b + 1]) / 2, (V[a + 2] + V[b + 2]) / 2, ...N)) > 0.13
+  }
   let n = v.length / PASSO, V = new Float32Array(Math.max(PASSO * 64, v.length * 2)); V.set(v); const idx = []
   const dist = (a, b) => Math.hypot(V[a * PASSO] - V[b * PASSO], V[a * PASSO + 1] - V[b * PASSO + 1], V[a * PASSO + 2] - V[b * PASSO + 2])
   const mezzo = (a, b) => { if ((n + 1) * PASSO > V.length) { const W = new Float32Array(V.length * 2); W.set(V); V = W } for (let k = 0; k < PASSO; k++) V[n * PASSO + k] = (V[a * PASSO + k] + V[b * PASSO + k]) / 2; return n++ }
   const spezza = (a, b, c, giro) => {
-    const ab = dist(a, b), bc = dist(b, c), ca = dist(c, a), L = Math.max(ab, bc, ca)
-    if (L <= lato || giro > 7) { idx.push(a, b, c); return }
+    let ab = dist(a, b), bc = dist(b, c), ca = dist(c, a); if (!serve(a, b, ab)) ab = 0; if (!serve(b, c, bc)) bc = 0; if (!serve(c, a, ca)) ca = 0; const L = Math.max(ab, bc, ca)
+    if (!L || giro > 12) { idx.push(a, b, c); return }
     if (L !== ab) [a, b, c] = L === bc ? [b, c, a] : [c, a, b]
     const m = mezzo(a, b); spezza(a, m, c, giro + 1); spezza(m, b, c, giro + 1)
   }
@@ -38,9 +46,9 @@ export function volume(maglie, V, suolo) {
   for (const { v } of maglie) for (let i = 0; i < v.length; i += PASSO) for (let k = 0; k < 3; k++) { if (v[i + k] < b[k]) b[k] = v[i + k]; if (v[i + k] > b[k + 3]) b[k + 3] = v[i + k] }
   const x0 = b[0] - 0.6, y0 = b[1] - 0.6, z0 = b[2] - 0.6, nx = Math.ceil((b[3] - x0 + 0.6) / V), ny = Math.ceil((b[4] - y0 + 0.6) / V), nz = Math.ceil((b[5] - z0 + 0.6) / V), pieni = new Uint8Array(Math.max(1, nx * ny * nz))
   const cella = (x, y, z) => { const i = Math.floor((x - x0) / V), j = Math.floor((y - y0) / V), k = Math.floor((z - z0) / V); return i < 0 || j < 0 || k < 0 || i >= nx || j >= ny || k >= nz ? -1 : (k * ny + j) * nx + i }
-  for (const { v, i: I } of maglie) for (let t = 0; t < I.length; t += 3) {
-    const a = I[t] * PASSO, p = I[t + 1] * PASSO, q = I[t + 2] * PASSO, ax = v[a], ay = v[a + 1], az = v[a + 2], bx = v[p] - ax, by = v[p + 1] - ay, bz = v[p + 2] - az, cx = v[q] - ax, cy = v[q + 1] - ay, cz = v[q + 2] - az
-    const n = Math.min(12, Math.ceil(Math.max(Math.hypot(bx, by, bz), Math.hypot(cx, cy, cz)) / (V * 0.7)) || 1)
+  for (const { v } of maglie) for (let a = 0; a < v.length; a += 3 * PASSO) {
+    const p = a + PASSO, q = p + PASSO, ax = v[a], ay = v[a + 1], az = v[a + 2], bx = v[p] - ax, by = v[p + 1] - ay, bz = v[p + 2] - az, cx = v[q] - ax, cy = v[q + 1] - ay, cz = v[q + 2] - az
+    const n = Math.min(90, Math.ceil(Math.max(Math.hypot(bx, by, bz), Math.hypot(cx, cy, cz)) / (V * 0.7)) || 1)
     for (let u = 0; u <= n; u++) for (let w = 0; w <= n - u; w++) { const k = cella(ax + (bx * u + cx * w) / n, ay + (by * u + cy * w) / n, az + (bz * u + cz * w) / n); if (k >= 0) pieni[k] = 1 }
   }
   const cielo = (x, y, z, nx_, ny_, nz_) => {

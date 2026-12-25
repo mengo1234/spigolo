@@ -66,10 +66,11 @@ export function granito(m) {
             float via=grigio*(1.-smoothstep(70.,130.,dg)); vec2 w=vPg.xz+(ng(vPg.xz*.6)-.5)*.5, r=vec2(w.x*.86+w.y*.5,w.y*.86-w.x*.5), c=floor(r/vec2(5.2,3.1)), f=abs(fract(r/vec2(5.2,3.1))-.5);
             float t=hg(c+3.7), bordo=.5-.32*hg(c+9.1); diffuseColor.rgb*=1.+via*step(max(f.x,f.y*1.02),bordo)*(t>.8?-.2:t>.66?.13:0.);
             diffuseColor.rgb*=1.+via*(ng(vPg.xz*.11)-.5)*.3;
-            float vicino=via*(1.-smoothstep(18.,46.,dg)); vec2 s=vPg.xz+vec2(ng(vPg.xz*1.9),ng(vPg.zx*1.9+7.))*.55;
-            float a=abs(ng(s*vec2(.21,.16))-.5), b=abs(ng(s*vec2(.5,.62)+31.)-.5), px=length(fwidth(vPg.xz));
-            float sp=.4+ng(vPg.xz*3.1), crepa=max((1.-smoothstep(.0008*sp,.0022*sp+px*.16,a))*smoothstep(.46,.6,ng(vPg.xz*.23+9.)),.8*(1.-smoothstep(.0014*sp,.0036*sp+px*.4,b))*smoothstep(.5,.62,ng(vPg.xz*.19+4.)));
-            diffuseColor.rgb*=1.-vicino*.36*crepa; } }`)
+            // le crepe vere: ragnatele di pezzetti dove l'asfalto è stanco, sfilacciate e con dentro neve e ghiaino; il resto è sano
+            float vicino=via*(1.-smoothstep(9.,24.,dg)); if(vicino>.01){ float stanco=smoothstep(.62,.8,ng(vPg.xz*.17+4.)*.7+ng(vPg.xz*.9)*.3); if(stanco>.01){
+              vec2 p=vPg.xz*2.6+(vec2(ng(vPg.xz*5.),ng(vPg.zx*5.+3.))-.5)*.9, i=floor(p), f2=fract(p); float d1=9., d2=9.; for(int a=-1;a<2;a++) for(int b=-1;b<2;b++){ vec2 g=vec2(a,b), o=vec2(hg(i+g),hg(i+g+17.))-f2+g; float q=dot(o,o); if(q<d1){ d2=d1; d1=q; } else d2=min(d2,q); }
+              float largo=length(fwidth(vPg.xz))*1.4+.012+.05*ng(vPg.xz*9.), orlo2=sqrt(d2)-sqrt(d1), cr=(1.-smoothstep(largo*.4,largo*1.6,orlo2))*smoothstep(.3,.62,ng(vPg.xz*3.3+11.));
+              diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.12*stanco*vicino),mix(diffuseColor.rgb*.52,vec3(.55,.57,.6),smoothstep(.55,.75,ng(vPg.xz*1.7+2.))),cr*stanco*vicino*.75); } } } }`)
       // la neve spalata è a grumi, non liscia: il rilievo piega la luce
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { float dg=length(vViewPosition), quanto=smoothstep(.62,.8,diffuseColor.g)*(1.-smoothstep(16.,36.,dg)); if(quanto>.01){

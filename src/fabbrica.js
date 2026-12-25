@@ -1,14 +1,13 @@
 // Gli edifici nella pagina: chiede i numeri al lavoratore (fabbrica.worker.js) e li monta, una maglia per fotogramma.
-// Da vicino (VICINO metri) sopra la base si accendono i pezzi veri di pezzi.js: pietre che sporgono, assi, tronchi, travi, telai.
+// Da vicino (quanto, lo dice edifici-livelli.js) sopra la base si accendono i pezzi veri di pezzi.js: pietre che sporgono, assi, tronchi, travi, telai.
 import * as THREE from 'three'
 import { DISTANZE } from './edile.js'
 import { costruisci } from './officina.js'
-import { muratura, vetri, stampe, orme, pesta, fumo, insegne, foglioArrivato, LATO_TRAME, TEMPO, pronti, scalda } from './disegni.js'
+import { DINTORNI, muratura, vetri, stampe, orme, pesta, fumo, insegne, foglioArrivato, TEMPO, pronti, scalda } from './disegni.js'
+import { ADESSO } from './edifici-livelli.js'
 import { inverno } from './ombre.js'
 import { folla, genteViva } from './folla.js'
 
-/** Metri dal muro: dove si accendono i pezzi grossi (tronchi, travi, pietre) e quelli minuti (chiodi, cavicchi), quando si chiedono e quando si buttano. */
-export const VICINO = { grossi: 26, minuti: 11, chiedi: 48, butta: 130 }
 
 // ───────── Materiali veri
 const veri = {}
@@ -29,7 +28,7 @@ function chiama() {
       const f = attese.get(d.id + (d.che === 'errore' ? 'monta' : d.che)) ?? attese.get(d.id + 'fini'); if (f) f(d.che === 'errore' ? null : d)
     }
     operaio.onerror = (e) => { console.warn('[fabbrica]', e.message); operaio = null; for (const f of [...attese.values()]) f(null) }
-    operaio.postMessage({ che: 'trame', dove: new URL('muri/', document.baseURI).href, lato: LATO_TRAME })
+    operaio.postMessage({ che: 'trame', dove: new URL(ADESSO.trame > 1024 ? 'muri/2k/' : 'muri/', document.baseURI).href, lato: ADESSO.trame })
   } catch { operaio = null }
   return operaio
 }
@@ -39,10 +38,12 @@ if (typeof document !== 'undefined') { scalda(); chiama() } // i disegni e le tr
 // Quello che resta da fare nella pagina, un pezzetto per volta fra un fotogramma e l'altro
 const coda = []; let gira = false
 const accoda = (f) => { coda.push(f); if (!gira) { gira = true; setTimeout(avanti, 12) } }
-function avanti() { const t = performance.now(); while (coda.length && performance.now() - t < 3) coda.shift()(); if (coda.length) setTimeout(avanti, 16); else gira = false }
+function avanti() { const t = performance.now(); while (coda.length && performance.now() - t < 3) { const i = performance.now(), f = coda.shift(); f(); if (passiFatti.length < 5000) passiFatti.push([f.che ?? 'coda', performance.now() - i]) } if (coda.length) setTimeout(avanti, 16); else gira = false }
 /** Quando non c'è più niente in lavorazione (per le prove). */
-export const finito = async () => { while (coda.length || attese.size) await new Promise((r) => setTimeout(r, 60)) }
-globalThis.__fabbrica = { finito }
+export const finito = async () => { while (coda.length || attese.size || scatto) await new Promise((r) => setTimeout(r, 60)) }
+/** Quanto è durato ogni passo nella pagina (per le prove): [nome, millesimi]. */
+const passiFatti = []
+globalThis.__fabbrica = { finito, passi: passiFatti, livello: ADESSO }
 
 // ───────── Le maglie
 const passa = () => { TEMPO.value = (performance.now() / 1000) % 3600 }
@@ -58,8 +59,33 @@ function sciolta(v) {
   for (const [n, q, da] of [['position', 3, 0], ['normal', 3, 3], ['uv', 2, 6], ['color', 4, 8], ['strato', 1, 12]]) g.setAttribute(n, new THREE.InterleavedBufferAttribute(B, q, da)); return g
 }
 function maglia(m, g, ao) {
-  const mat = materiale(m.tipo), o = new THREE.Mesh(g, inverno(mat, ao)); o.castShadow = m.ombra; o.receiveShadow = true; o.userData.gruppo = m.g; if (m.tipo === 'muratura') o.onBeforeRender = passa; return o
+  const mat = materiale(m.tipo), o = new THREE.Mesh(g, inverno(mat, ao)); o.castShadow = m.ombra; o.receiveShadow = true; o.userData.gruppo = m.g; if (m.tipo === 'muratura') o.onBeforeRender = passa; if (m.tipo === 'vetro') { o.onBeforeRender = specchia; o.userData.vetro = true } return o
 }
+// ───────── Quello che si specchia nei vetri: sei fotografie piccole di quello che c'è intorno, una per volta, quando ci si avvicina a una casa
+let occhio = null, dove = null, scatto = false
+const PUNTO = new THREE.Vector3()
+function specchia(r, scena, camera) {
+  if (scatto || !ADESSO.specchio || !camera.isPerspectiveCamera || camera.userData.occhio) return
+  PUNTO.setFromMatrixPosition(camera.matrixWorld); const o = this.geometry.boundingSphere; if (!o) return
+  if (dove && dove.distanceTo(PUNTO) < 22) return
+  PUNTOCASA.copy(o.center).applyMatrix4(this.matrixWorld); if (PUNTOCASA.distanceTo(PUNTO) > o.radius + 30) return
+  scatto = true; dove = PUNTO.clone(); accoda(() => fotografa(r, scena, dove.clone()))
+}
+const PUNTOCASA = new THREE.Vector3()
+function fotografa(r, scena, p) {
+  if (!occhio) { const t = new THREE.WebGLCubeRenderTarget(ADESSO.specchio, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); occhio = new THREE.CubeCamera(0.6, 4000, t); for (const c of occhio.children) c.userData.occhio = true; DINTORNI.cubo.value = t.texture }
+  const t = occhio.renderTarget; occhio.position.copy(p); occhio.updateMatrixWorld(true); if (occhio.coordinateSystem !== r.coordinateSystem) { occhio.coordinateSystem = r.coordinateSystem; occhio.updateCoordinateSystem() }
+  const faccia = (k) => () => {
+    const prima = r.getRenderTarget(), tono = r.toneMapping, ombra = r.shadowMap.autoUpdate, chiede = r.shadowMap.needsUpdate, mip = t.texture.generateMipmaps, spenti = []
+    r.toneMapping = THREE.NoToneMapping; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = false; t.texture.generateMipmaps = k === 5 && mip
+    scena.traverseVisible((o) => { if (o.userData.fino || o.userData.vetro || o.userData.gruppo === 1 || o.isSprite) spenti.push(o) }); for (const o of spenti) o.visible = false // ai pezzi minuti lo specchio non ci arriva
+    r.setRenderTarget(t, k); r.render(scena, occhio.children[k]); r.setRenderTarget(prima)
+    for (const o of spenti) o.visible = true; t.texture.generateMipmaps = mip; r.toneMapping = tono; r.shadowMap.autoUpdate = ombra; r.shadowMap.needsUpdate = chiede
+    if (k < 5) setTimeout(() => accoda(faccia(k + 1)), 90); else { scatto = false; DINTORNI.quanto.value ||= 0.01; sfuma() }
+  }
+  accoda(faccia(0))
+}
+const sfuma = () => { DINTORNI.quanto.value = Math.min(1, DINTORNI.quanto.value + 0.08); if (DINTORNI.quanto.value < 1) setTimeout(sfuma, 40) }
 class Edificio {
   constructor(lavoro) { this.id = ++conto; this.lavoro = lavoro; this.R = new THREE.Group(); this.basi = []; this.fini = null; this.celle = []; this.inv = new THREE.Matrix4(); this.R.userData.distanza = (d, x, z) => this.distanza(d, x, z); this.R.userData.butta = () => this.butta() }
   /** Insegne, fumo, gente e misure: uguali nella base di fretta e in quella finita. */
@@ -86,14 +112,17 @@ class Edificio {
     if (k !== this.prima) { this.prima = k; for (const o of this.R.children) if (o.userData.gruppo) o.visible = !!(k & (1 << (o.userData.gruppo - 1))) }
     if (!this.box || x === undefined || (d > 200 && !this.fini)) return
     this.R.updateWorldMatrix(true, false); const e = this.inv.copy(this.R.matrixWorld).invert().elements, X = e[0] * x + e[8] * z + e[12], Z = e[2] * x + e[10] * z + e[14], b = this.box, q = Math.hypot(Math.max(b[0] - X, 0, X - b[3]), Math.max(b[2] - Z, 0, Z - b[5]))
-    if (!this.fini && q < VICINO.chiedi) this.chiediFini()
-    else if (this.fini && q > VICINO.butta) { for (const o of this.celle) { this.R.remove(o); o.geometry.dispose() } this.celle = []; this.fini = null }
-    for (const o of this.celle) { const c = o.userData, w = Math.hypot(Math.max(Math.abs(X - c.x) - c.r, 0), Math.max(Math.abs(Z - c.z) - c.r, 0)); o.visible = w < (c.minuti ? VICINO.minuti : VICINO.grossi) }
+    if (!this.fini && q < ADESSO.chiedi) this.chiediFini()
+    else if (this.fini && q > ADESSO.butta) { for (const o of this.celle) { this.R.remove(o); o.geometry.dispose() } this.celle = []; this.fini = null }
+    if (!this.celle.length || (Math.hypot(X - this.cx, Z - this.cz) < 0.4 && this.quante === this.celle.length)) return
+    this.cx = X; this.cz = Z; this.quante = this.celle.length; let resto = ADESSO.tetto
+    for (const o of this.celle) { const c = o.userData; c.w = Math.hypot(Math.max(Math.abs(X - c.x) - c.r, 0), Math.max(Math.abs(Z - c.z) - c.r, 0)) }
+    for (const o of this.celle.sort((a, b) => a.userData.w - b.userData.w)) { const c = o.userData; o.visible = c.w < (c.minuti ? ADESSO.minuti : ADESSO.grossi) && resto > 0; if (o.visible) resto -= c.tri }
   }
   chiediFini() {
     const mio = (this.fini = {}), b = this.box, P = 1.5, nx = Math.ceil((b[3] - b[0]) / P) + 1, nz = Math.ceil((b[5] - b[2]) / P) + 1, M = this.R.matrixWorld.elements, h = new Float32Array(nx * nz).fill(-1e9), quota = this.R.userData.quota
     if (quota) for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const u = b[0] + i * P, v = b[2] + j * P; h[k] = quota(M[0] * u + M[8] * v + M[12], M[2] * u + M[10] * v + M[14]) - M[13] }
-    chiedi({ che: 'fini', id: this.id, suolo: { x0: b[0], z0: b[2], P, nx, nz, h } }).then((d) => { if (d) for (const m of d.celle) accoda(() => { if (this.fini !== mio || this.buttato) return; const o = maglia({ tipo: 'muratura', g: 0, ombra: false }, geometria(m), true); o.userData = { x: m.x, z: m.z, r: m.r, minuti: m.minuti, fino: true }; o.visible = false; this.celle.push(o); this.R.add(o) }) })
+    chiedi({ che: 'fini', id: this.id, suolo: { x0: b[0], z0: b[2], P, nx, nz, h } }).then((d) => { if (d) for (const m of d.celle) accoda(() => { if (this.fini !== mio || this.buttato) return; const o = maglia({ tipo: 'muratura', g: 0, ombra: false }, geometria(m), true); o.userData = { x: m.x, z: m.z, r: m.r, minuti: m.minuti, fino: true, tri: m.i.length / 3 }; o.visible = false; this.celle.push(o); this.R.add(o) }) })
   }
   butta() { this.buttato = true; operaio?.postMessage({ che: 'butta', id: this.id }); this.R.traverse((o) => { if (o.isMesh && !o.isInstancedMesh) o.geometry.dispose() }) }
 }
