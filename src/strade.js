@@ -29,10 +29,10 @@ function foglio() {
   const via = (x, y, x0, w, metri, righe) => {
     const s = (x - x0) / w * metri, bordo = Math.min(s, metri - s), lento = n(x, y, 1 / 48, 1 / 128), medio = n(x + 40, y, 1 / 14, 1 / 32), fino = G[(x * 131 + y * 977) & 65535]
     // l'asfalto: grigio, più scuro dove passano le gomme, con rattoppi e macchie di bagnato
-    let l = 104 + 6 * (lento - 0.5) + 9 * (medio - 0.5) + 11 * (fino - 0.5)
+    let l = 139 + 8 * (lento - 0.5) + 9 * (medio - 0.5) + 11 * (fino - 0.5)
     let gomme = 0; for (const u of righe ? [1.35, 2.75, 4.25, 5.65] : [1.35, 3.15]) gomme = Math.max(gomme, Math.exp(-(((s - u) / (righe ? 0.34 : 0.4)) ** 2)))
-    l -= 15 * gomme * (0.85 + 0.3 * lento)
-    col[0] = l; col[1] = l + 3; col[2] = l + 7
+    l -= 17 * gomme * (0.85 + 0.3 * lento)
+    col[0] = l; col[1] = l + 1; col[2] = l + 2
     const mista = (r, g, b, a) => { col[0] += (r - col[0]) * a; col[1] += (g - col[1]) * a; col[2] += (b - col[2]) * a }
     if (righe) { const usura = 0.55 + 0.4 * passo(0.25, 0.6, medio), riga = (q, m) => 1 - passo(m, m + 0.045, Math.abs(s - q)); mista(226, 228, 230, usura * Math.max(riga(0.42, 0.06), riga(metri - 0.42, 0.06), y % 512 < 256 ? riga(metri / 2, 0.06) : 0)) }
     // la neve: poltiglia grigia ai lati, un velo al centro; sulla stradina resta battuta fra le due carreggiate
@@ -50,16 +50,33 @@ function foglio() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t
 }
 /** Da vicino il foglio si sgrana: il pietrisco dell'asfalto e i granelli della neve li aggiunge lo shader, e spariscono con la distanza. */
-function granito(m) {
+export function granito(m) {
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPg;').replace('#include <project_vertex>', '#include <project_vertex>\nvPg=(modelMatrix*vec4(transformed,1.)).xyz;')
+    const orlo = m.transparent ? 'diffuseColor.a=smoothstep(.34,.6,diffuseColor.a+(ng(vPg.xz*1.3)-.5)*.42+(ng(vPg.xz*5.)-.5)*.2);' : '' // il bordo dove la neve si ritira è netto e frastagliato, non sfumato
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vPg; float hg(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
       float ng(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hg(i),hg(i+vec2(1,0)),f.x),mix(hg(i+vec2(0,1)),hg(i+vec2(1,1)),f.x),f.y); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        { float dg=length(vViewPosition), chiaro=smoothstep(.2,.6,diffuseColor.g); if(dg<16.){ float q=(1.-smoothstep(4.,16.,dg)); diffuseColor.rgb*=1.+q*((ng(vPg.xz*70.)-.5)*.3+(ng(vPg.xz*21.)-.5)*.16)*(1.-.75*chiaro); } }`)
+        { float dg=length(vViewPosition), chiaro=smoothstep(.2,.6,diffuseColor.g); if(dg<16.){ float q=(1.-smoothstep(4.,16.,dg)); diffuseColor.rgb*=1.+q*((ng(vPg.xz*70.)-.5)*.3+(ng(vPg.xz*21.)-.5)*.16)*(1.-.75*chiaro); }
+          // i rappezzi di tono diverso e le crepe lunghe sigillate col catrame: in metri veri, così non si ripetono col foglio
+          ${orlo}
+          float grigio=(1.-smoothstep(.02,.06,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b))))*(1.-smoothstep(.34,.5,diffuseColor.g));
+          if(dg<130.&&grigio>.01){
+            float via=grigio*(1.-smoothstep(70.,130.,dg)); vec2 w=vPg.xz+(ng(vPg.xz*.6)-.5)*.5, r=vec2(w.x*.86+w.y*.5,w.y*.86-w.x*.5), c=floor(r/vec2(5.2,3.1)), f=abs(fract(r/vec2(5.2,3.1))-.5);
+            float t=hg(c+3.7), bordo=.5-.32*hg(c+9.1); diffuseColor.rgb*=1.+via*step(max(f.x,f.y*1.02),bordo)*(t>.8?-.2:t>.66?.13:0.);
+            diffuseColor.rgb*=1.+via*(ng(vPg.xz*.11)-.5)*.3;
+            float vicino=via*(1.-smoothstep(18.,46.,dg)); vec2 s=vPg.xz+vec2(ng(vPg.xz*1.9),ng(vPg.zx*1.9+7.))*.55;
+            float a=abs(ng(s*vec2(.21,.16))-.5), b=abs(ng(s*vec2(.5,.62)+31.)-.5), px=length(fwidth(vPg.xz));
+            float sp=.4+ng(vPg.xz*3.1), crepa=max((1.-smoothstep(.0008*sp,.0022*sp+px*.16,a))*smoothstep(.46,.6,ng(vPg.xz*.23+9.)),.8*(1.-smoothstep(.0014*sp,.0036*sp+px*.4,b))*smoothstep(.5,.62,ng(vPg.xz*.19+4.)));
+            diffuseColor.rgb*=1.-vicino*.36*crepa; } }`)
+      // la neve spalata è a grumi, non liscia: il rilievo piega la luce
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { float dg=length(vViewPosition), quanto=smoothstep(.62,.8,diffuseColor.g)*(1.-smoothstep(16.,36.,dg)); if(quanto>.01){
+          float hn=ng(vPg.xz*2.3+vPg.y)*.09+ng(vPg.xz*6.+vPg.y*3.)*.028*(1.-smoothstep(5.,14.,dg));
+          vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float det=dot(sx,r1); normal=normalize(abs(det)*normal-quanto*sign(det)*(dFdx(hn)*r1+dFdy(hn)*r2)); } }`)
   }
-  m.customProgramCacheKey = () => 'granito'; return m
+  m.customProgramCacheKey = () => 'granito' + m.transparent; return m
 }
 
 /** Muro di pietra a spacco: 3,2 × 1,6 m per ripetizione, coi giunti e la luce dall'alto già disegnata. */
@@ -106,10 +123,34 @@ export function strade(tracciati, q) {
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b, m, o] of celle.get((Math.floor(x / 8) + i) * 8192 + Math.floor(z / 8) + j) ?? []) if (o !== id && Math.hypot(x - a, z - b) < m + 0.8) return true
     return false
   }
-  tracciati.forEach((t, id) => una(t, id, q, altra))
+  // agli incroci la strada che arriva prende la quota di quella che c'è già, e la perde piano in una quarantina di metri
+  const fatte = [], aggancia = (p, y, m) => {
+    for (const [k0, passo] of [[0, 1], [p.length - 1, -1]]) {
+      let b = null; for (const f of fatte) f.p.forEach(([x, z], k) => { const d = Math.hypot(x - p[k0][0], z - p[k0][1]); if (d < m + f.m + 1 && (!b || d < b.d)) b = { d, y: f.y[k] } })
+      const salto = b ? b.y - y[k0] : 0; if (b && Math.abs(salto) < 4) for (let j = 0; j < 11 && y[k0 + j * passo] !== undefined; j++) { const t = j / 11; y[k0 + j * passo] += (salto - 0.02) * (1 - t * t * (3 - 2 * t)) }
+    }
+    // e dove due strade corrono una sull'altra restano alla stessa quota, non solo in punta
+    const S = p.map(([x, z], k) => {
+      let b = null; for (const f of fatte) for (let j = 1; j < f.p.length; j++) {
+        const [ax, az] = f.p[j - 1], ex = f.p[j][0] - ax, ez = f.p[j][1] - az; if (Math.abs(x - ax) > 30 || Math.abs(z - az) > 30) continue
+        const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))), d = Math.hypot(x - ax - ex * t, z - az - ez * t) - f.m - m * 0.8
+        if (d < 0 && (!b || d < b.d)) b = { d, y: f.y[j - 1] + (f.y[j] - f.y[j - 1]) * t }
+      }
+      return b && Math.abs(b.y - y[k]) < 1.6 ? b.y - 0.02 - y[k] : null
+    })
+    raccorda(y, S, 9)
+    fatte.push({ p, y, m })
+  }
+  tracciati.forEach((t, id) => una(t, id, q, altra, aggancia))
 }
 
-function una({ p, largo }, id, q, altra) {
+/** Sposta il profilo `y` di quanto dice `S` (null: libero) e lo riporta al suo posto in `passi` punti. */
+function raccorda(y, S, passi) {
+  const fissi = []; S.forEach((v, k) => { if (v !== null) fissi.push(k) }); if (!fissi.length) return
+  for (let k = 0; k < y.length; k++) { let j = fissi[0]; for (const f of fissi) if (Math.abs(f - k) < Math.abs(j - k)) j = f; const t = Math.min(1, Math.abs(j - k) / passi); y[k] += S[j] * (1 - t * t * (3 - 2 * t)) }
+}
+
+function una({ p, largo }, id, q, altra, aggancia) {
   const m = largo / 2, n = p.length, main = largo >= 6
   const ok = p.map(([x, z]) => q.margine(x, z) <= -1.5 - m) // dove passa una pista, la strada si interrompe
   // il profilo: la mezzeria sul terreno livellato, poi lisciata
@@ -118,14 +159,16 @@ function una({ p, largo }, id, q, altra) {
   const y0 = h.map((v) => v + 0.3 + id * 0.004 + (main ? 0.03 : 0))
   const N = p.map((_, k) => { const a = p[Math.max(0, k - 1)], b = p[Math.min(n - 1, k + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / L, (b[0] - a[0]) / L] })
   const su = (k, s, d) => [p[k][0] + N[k][0] * s * d, p[k][1] + N[k][1] * s * d]
+  raccorda(y0, p.map(([x, z], k) => ([-0.95, 0, 0.95].some((d) => q.piazza(...su(k, 1, d * m))) ? q.suolo(x, z) + 0.14 - y0[k] : null)), 6) // sul piazzale la strada è alla sua altezza, senza gradino
+  aggancia(p, y0, m)
   // dove il terreno spunterebbe dall'asfalto (i tornanti uno sopra l'altro) la strada si alza di un palmo, con garbo
-  const alza = p.map((_, k) => { let t = 0; for (const s of [-0.95, -0.5, 0, 0.5, 0.95]) t = Math.max(t, q.suolo(...su(k, 1, s * m)) + 0.09 - y0[k]); return t > 0.6 ? 0 : t })
+  const alza = p.map((_, k) => { let t = 0; for (const s of [-0.95, -0.5, 0, 0.5, 0.95]) t = Math.max(t, q.suolo(...su(k, 1, s * m)) + 0.09 - y0[k]); return t > 1.3 ? 0 : t })
   for (let k = 0; k < n; k++) y0[k] += Math.max(alza[k], 0.7 * Math.max(alza[k - 1] ?? 0, alza[k + 1] ?? 0), 0.35 * Math.max(alza[k - 2] ?? 0, alza[k + 2] ?? 0))
   // che cosa c'è ai due lati: a valle (parapetto), a monte (muretto e scarpata), in piano (neve spalata)
   const lati = [-1, 1].map((s) => {
     const diff = p.map((_, k) => q.suolo(...su(k, s, m + 7.5)) - y0[k]) // oltre la fascia spianata
     const liscio = diff.map((_, k) => { let t = 0, c = 0; for (let j = Math.max(0, k - 2); j <= Math.min(n - 1, k + 2); j++) { t += diff[j]; c++ } return t / c })
-    const tipo = liscio.map((d, k) => (altra(...su(k, s, m + 0.7), id) ? 'aperto' : q.casa(...su(k, s, m + 1.2)) ? 'aperto' : d < -1.6 ? 'valle' : d > 2 ? 'monte' : 'piano'))
+    const tipo = liscio.map((d, k) => (q.piazza(...su(k, s, m + 0.8)) ? 'piazza' : altra(...su(k, s, m + 0.7), id) ? 'aperto' : q.casa(...su(k, s, m + 1.2)) ? 'aperto' : d < -1.6 ? 'valle' : d > 2 ? 'monte' : 'piano'))
     for (let k = 1; k + 1 < n; k++) if ((tipo[k] === 'valle' || tipo[k] === 'monte') && tipo[k - 1] !== tipo[k] && tipo[k + 1] !== tipo[k]) tipo[k] = 'piano' // niente muri lunghi un passo
     return { s, tipo, diff: liscio }
   })
@@ -140,14 +183,16 @@ function una({ p, largo }, id, q, altra) {
     q.occupa(x, z, m + 1.5)
     const { A, W } = q.zona(x, z)
     // l'asfalto, appena colmo al centro
-    const asf = [[-m, 0, col[0]], [0, 0.05, (col[0] + col[1]) / 2], [m, 0, col[1]]].map(([s, dy, u]) => { const [a, b] = su(k, 1, s); return A.punto(a, y + dy, b, u, v, BIANCO) })
+    const dentro = q.piazza(x, z) ? 0.16 * (col[1] - col[0]) : 0 // sul piazzale niente neve ai cigli
+    const asf = [[-m, 0, col[0] + dentro], [0, 0.05, (col[0] + col[1]) / 2], [m, 0, col[1] - dentro]].map(([s, dy, u]) => { const [a, b] = su(k, 1, s); return A.punto(a, q.piazza(a, b) ? q.suolo(a, b) + 0.12 : y + dy, b, u, v, BIANCO) }) // sul piazzale si posa come l'asfalto intorno
     // i due bordi: cinque punti di neve, sempre quanti bastano a cucirli al passo prima
     const bordi = lati.map(({ s, tipo, diff }) => {
       const t = tipo[k], onda = 0.5 + 0.5 * Math.sin(k * 0.83 + id * 2 + s) * Math.sin(k * 0.31 + s * 1.7), mosso = 0.35 + 0.75 * onda + 0.45 * caso(k * 1.3, id + s), alto = (valle ? 0.27 : 0.5) * mosso, largo2 = (valle ? 1.9 : 2.5) + 0.9 * caso(k * 2.1, id - s)
       const g = (d) => q.suolo(...su(k, s, m + d))
       let P
       if (t === 'aperto') P = [[0, -0.005, BIANCO], [0.2, -0.03, ORLO], [0.4, -0.06, ORLO], [0.6, -0.1, ORLO], [0.7, -0.15, ORLO], [0.8, -0.2, ORLO]]
-      else if (t === 'piano') P = [[0, -0.005, ORLO], [0.22 + 0.1 * onda, alto * 0.5, NEVE], [0.55 + 0.15 * onda, alto * 0.96, NEVE], [1.0 + 0.2 * onda, alto * 0.88, NEVE], [1.5, alto * 0.36 + 0.55 * Math.max(-0.1, Math.min(0.9, g(1.5) - y)), NEVE], [largo2, Math.min(0.9, g(largo2) - y - 0.12), NEVE]]
+      else if (t === 'piazza') { const e = q.suolo(...su(k, s, m)) + 0.12 - y; P = [0, 0.02, 0.04, 0.06, 0.08, 0.1].map((d, i) => [d, e - 0.02 * i, ORLO]) } // sul piazzale l'asfalto continua
+      else if (t === 'piano') P = [[0, -0.005, ORLO], [0.24 + 0.16 * caso(k, 5), alto * 0.42, NEVE], [0.62 + 0.22 * caso(k, 6), alto * (0.78 + 0.2 * caso(k, 7)), NEVE], [1.08 + 0.2 * onda, alto * (0.74 + 0.22 * caso(k, 8)), NEVE], [1.5, alto * 0.36 + 0.55 * Math.max(-0.1, Math.min(0.9, g(1.5) - y)), NEVE], [largo2, Math.min(0.9, g(largo2) - y - 0.12), NEVE]]
       else if (t === 'valle') P = [[0, -0.005, ORLO], [0.2, 0.12, ORLO], [0.34, 0.17, NEVE], [0.45, 0.08, NEVE], [0.5, -0.05, NEVE], [0.55, -0.15, ORLO]]
       else { const wh = alzato(diff[k]); P = [[0, -0.005, ORLO], [0.35, 0.16 * mosso, NEVE], [0.72, 0.02, ORLO], [1.3, wh + 0.04, NEVE], [2.2, Math.max(wh, wh * 0.5 + (g(2.2) - y) * 0.5 + 0.1), NEVE], [3.6, g(3.6) - y - 0.12, NEVE]] }
       const ids = P.map(([d, dy, c], i) => { const [a, b] = su(k, s, m + d); return A.punto(a, y + dy, b, 0.785 + 0.175 * Math.min(1, d / 3.4), v * 2, c) })
@@ -170,8 +215,8 @@ function una({ p, largo }, id, q, altra) {
           Q(P(k - 1, 0.5, H), P(k, 0.5, H), P(k, 1.0, H), P(k - 1, 1.0, H), 0.62, 0.94, SCURO) // la copertina
           W.quad(P(k - 1, 1.0, H), P(k, 1.0, H), P(k, 1.0, giu[1]), P(k - 1, 1.0, giu[0]), [u0, H / 1.6], [u1, H / 1.6], [u1, giu[1] / 1.6], [u0, giu[0] / 1.6], BIANCO) // il muro di sostegno
           // il cuscino di neve sopra il parapetto
-          const c = [[0.56, H], [0.66, H + 0.13], [0.88, H + 0.13], [0.98, H]].map(([d, dy]) => [P(k - 1, d, dy), P(k, d, dy)])
-          for (let i = 0; i < 3; i++) Q(c[i][0], c[i][1], c[i + 1][1], c[i + 1][0], NV(i), NV(i + 1), NEVE, { quad: (a, b, cc, d) => A.quad(a, b, cc, d, [0.8, u0], [0.8, u1], [0.95, u1], [0.95, u0], NEVE) })
+          const sp = (j) => 0.1 + 0.17 * (0.5 + 0.3 * Math.sin(j * 0.9 + id) + 0.2 * Math.sin(j * 2.3 + s)), c = [[0.52, 0], [0.57, 0.62], [0.7, 0.97], [0.85, 0.93], [0.98, 0.5], [1.03, 0]].map(([d, f]) => [P(k - 1, d, H - 0.02 + f * sp(k - 1)), P(k, d, H - 0.02 + f * sp(k))])
+          for (let i = 0; i < 5; i++) Q(c[i][0], c[i][1], c[i + 1][1], c[i + 1][0], NV(i), NV(i + 1), NEVE, { quad: (a, b, cc, d) => A.quad(a, b, cc, d, [0.8, u0], [0.8, u1], [0.95, u1], [0.95, u0], NEVE) })
         } else if (t === 'monte') {
           const wh = [k - 1, k].map((j) => alzato(diff[j]))
           Q(P(k - 1, 0.66, -0.08), P(k, 0.66, -0.08), P(k, 0.88, wh[1]), P(k - 1, 0.88, wh[0]), 0, (wh[1] + 0.08) / 1.6)
@@ -187,7 +232,7 @@ function una({ p, largo }, id, q, altra) {
     }
     // le paline da neve sulla statale, gli steccati in paese
     for (const [l, { s, tipo }] of lati.entries()) {
-      if (tipo[k] === 'aperto') continue
+      if (tipo[k] === 'aperto' || tipo[k] === 'piazza') continue
       if (main && k % 6 === l * 3) q.palo(...su(k, s, m + (tipo[k] === 'valle' ? 0.75 : tipo[k] === 'monte' ? 0.6 : 0.95)), y - 0.1)
       else if (!main && valle && tipo[k] === 'piano' && tipo[k - 1] === 'piano' && ok[k - 1] && caso(Math.floor(k / 9), id * 3 + s) > 0.55) q.steccato(su(k - 1, s, m + 1.75), su(k, s, m + 1.75))
     }
