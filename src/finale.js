@@ -51,10 +51,11 @@ export class Finale {
     this.cartelli = togliBollini(this.mondo.scena) // niente bollini sul finale
     S.d.caduta = null; S.d.trick = null; return true
   }
-  /** Da che parte guardare: in mezzo ai lupi più vicini, piano. */
+  /** Da che parte guardare: verso il gruppetto più fitto, non nel vuoto fra due; ci si gira piano. */
   cerca(dt) {
-    const l = this.lupi?.lupi, { rif } = this; if (!l?.length) return; let x = 0, z = 0; for (const b of l) { const dx = b.x - rif.x, dz = b.z - rif.z, w = 1 / (dx * dx + dz * dz + 1); x += dx * w; z += dz * w }
-    const a = Math.atan2(x, z); let D = 0; for (const b of l) D += Math.hypot(b.x - rif.x, b.z - rif.z) / l.length; this.lontani = D; if (this.dove === null) this.dove = a; else this.dove += Math.atan2(Math.sin(a - this.dove), Math.cos(a - this.dove)) * (1 - Math.exp(-dt * 1.6))
+    const l = this.lupi?.lupi, { rif } = this; if (!l?.length) return; const A = l.map((b) => Math.atan2(b.x - rif.x, b.z - rif.z)), scarto = (p, q) => Math.atan2(Math.sin(p - q), Math.cos(p - q)), largo = this.scena.verticale ? 0.12 : 0.3
+    let a = A[0], q = -1; for (const c of A) { let s = 0, m = 0; for (const o of A) { const k = scarto(o, c), w = Math.exp(-((k / largo) ** 2)); s += w; m += w * k } s += this.dove === null ? 0 : 0.8 * Math.exp(-((scarto(c, this.dove) / largo) ** 2)); if (s > q) { q = s; a = c + m / s } }
+    let D = 0; for (const b of l) D += Math.hypot(b.x - rif.x, b.z - rif.z) / l.length; this.lontani = D; if (this.dove === null) this.dove = a; else this.dove += Math.atan2(Math.sin(a - this.dove), Math.cos(a - this.dove)) * (1 - Math.exp(-dt * 1.6))
   }
   zoom(k) { const c = this.scena?.c; if (c && Math.abs(c.zoom - k) > 1e-3) { c.zoom = k; c.updateProjectionMatrix() } }
   /** Quando il fiato è corto: i lupi devono essere già scesi dalla rete, prima della notte. */
@@ -77,7 +78,7 @@ export class Finale {
     this.una('ulula', 4.4, () => { ulula(s, 0, 1, 0.75); ulula(s, 1.5, 1.19, 0.5); ulula(s, 2.4, 0.86, 0.35) }); this.una('voce', 5.9, () => A.voce.di('Lupi…', { forza: true }))
     this.una('branco', 1.9, () => { this.lupi = M.animali?.branco?.({ x: rif.x, z: rif.z, quanti: 5 }) ?? null; avvicina(this.lupi, M.animali, M, rif) }) // i lupi veri: src/animali-branco.js. Partono dal bosco, lontano, e ci mettono qualche secondo
     this.cerca(dt)
-    if (M.animali) M.animali.notte = sfuma(2.4, 4.5, t) + 1.3 * sfuma(4.5, 6, t) * (1 - sfuma(8.2, 8.7, t)) // gli occhi che si accendono fra gli alberi, più forti del solito
+    if (M.animali) M.animali.notte = 1.15 * sfuma(2.4, 4.5, t) // gli occhi che si accendono fra gli alberi; più di così diventano una maschera
     this.una('corre', 7.6, () => { this.lupi?.corre(rif.x, rif.z); ringhia(s, 0.6, 1, 0.13); ringhia(s, 1.7, 1.2, 0.17) }); this.una('ringhia', 9.6, () => { ringhia(s, 0, 1.1, 0.2); ringhia(s, 0.7, 0.9, 0.18) })
     this.una('attacca', 8.7, () => this.lupi?.attacca()); this.una('addosso', 10.4, () => { for (let i = 0; i < 6; i++) ringhia(s, i * 0.33, 0.6 + 0.3 * Math.random(), 0.24) })
     this.una('sangue', 11.3, () => { if (this.io.sangue === false) return; this.rosso ??= macchia(); const g = this.rosso.geometry.attributes.position, y0 = M.altezza(rif.x, rif.z); this.rosso.position.set(rif.x, y0, rif.z); for (let i = 0; i < g.count; i++) g.setY(i, M.altezza(rif.x + g.getX(i), rif.z + g.getZ(i)) - y0 + 0.05); g.needsUpdate = true; this.rosso.geometry.computeVertexNormals(); M.scena.add(this.rosso) })

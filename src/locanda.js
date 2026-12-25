@@ -186,7 +186,7 @@ export class Locanda {
   ripresa(pos, mira) {
     if (!this.k) return; const P = this.posto, alto = this.scena.verticale, c = Math.cos(P.rot), s = Math.sin(P.rot), y = P.visto, metti = (v, x, h, z) => v.set(P.x + x * c + z * s, y + h, P.z - x * s + z * c), t = this.t
     const f = this.fase === 'tavola' ? sfuma(0.5, 1.6, t) * (1 - sfuma(CIBI[this.id].secondi + 0.4, CIBI[this.id].secondi + 1.1, t)) : 0, l = this.fase === 'lavoro' ? sfuma(0, 1, t) : 0, g = Math.sin(this.scena.t * 0.35) * 0.08
-    if (alto) { metti(pos, -1.35 + 0.1 * f - 0.7 * l + g, 1.95 - 0.3 * f + 0.35 * l, 3.35 - 3.9 * f + 2.6 * l); metti(mira, 0.02 + 0.2 * f, 0.72 + 0.66 * f + 0.25 * l, 0.3 + 0.34 * f + 0.7 * l) } else { metti(pos, -1.6 + 0.92 * f - 0.6 * l + g * (1 - f), 1.8 - 0.22 * f + 0.4 * l, 2.6 - 3.12 * f + 2.6 * l); metti(mira, 0.75 * (1 - f) * (1 - l) - 0.02 * f, 1.08 + 0.41 * f - 0.2 * l, 0.1 + 0.6 * f + 0.8 * l) }
+    if (alto) { metti(pos, -1.35 - 0.14 * f - 0.7 * l + g, 1.95 - 0.3 * f + 0.35 * l, 3.35 - 4.12 * f + 2.6 * l); metti(mira, 0.02 + 0.34 * f, 0.72 + 0.62 * f + 0.25 * l, 0.3 + 0.16 * f + 0.7 * l) } else { metti(pos, -1.6 + 0.92 * f - 0.6 * l + g * (1 - f), 1.8 - 0.22 * f + 0.4 * l, 2.6 - 3.12 * f + 2.6 * l); metti(mira, 0.75 * (1 - f) * (1 - l) + 0.05 * f, 1.08 + 0.41 * f - 0.2 * l, 0.1 + 0.51 * f + 0.8 * l) }
   }
 }
 const corpoVai = (L, nome, dura) => L.corpo.vai(nome, dura), posto = (L) => L.posto.nome
