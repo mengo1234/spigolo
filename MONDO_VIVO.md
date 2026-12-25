@@ -13,6 +13,7 @@ Racines diventa un gioco a mondo aperto, come i grandi giochi d'azione ma sugli 
 |---|---|---|
 | `sparo` | `{ x, y, z, dx, dy, dz, da: 'tu' o 'carabiniere' }` | armi |
 | `colpito` | `{ chi: 'gente', 'animale', 'carabiniere' o 'tu', rif, x, y, z, vx, vz, come: 'sparo', 'palla' o 'scontro', giu }` | armi, incontri |
+| `botto` | `{ x, y, z, r, forza: 0..1, tipo: 'granata', 'granataNeve' o 'botti' }`: uno scoppio; chi ha oggetti che volano o si rovesciano li muove da qui | armi |
 | `paura` | `{ x, z, r, perche }` | armi, animali |
 | `reato` | `{ tipo: 'sparo', 'ferito', 'animale' o 'rissa', x, z, gravita: 1..3 }` | armi, incontri |
 | `ricercato` | `{ stelle: 0..5 }` | carabinieri |
@@ -42,6 +43,13 @@ Il joystick manda i suoi comandi da `src/comandi.js`; quelli del corpo li manda 
 ## Animali
 `mondo.animali?.branco({ x, z, quanti })` torna `{ passo(dt), corre(x, z), attacca(), togli(), lupi }`. Se manca, chi lo chiede se la cava da solo.
 
+## Armi, paura, carabinieri
+Tutto passa da `src/azione.js` (`extra.azione`). Chi porta nel mondo qualcuno o qualcosa che si può colpire non deve chiamare niente: basta che si faccia trovare.
+- **Persone fuori dalle piste** (rifugi, incontri): `mondo.persone = { mira(ox, oy, oz, dx, dy, dz, max), vicine(x, z, r, lista) }`; `mira` torna `{ t, y, rif }`, `rif` ha `x y z alto` e, se è un bambino, `bambino: true`: allora il colpo non parte. La persona presa arriva come `colpito` con `chi: 'gente'` e quel `rif`: a farla cadere pensa chi la muove.
+- **Animali**: `mondo.animali = { mira(…), vicini(x, z, r) }`, stessa forma; arriva `colpito` con `chi: 'animale'`.
+- **Sangue**: `azione.sangue.schizzo(x, y, z, dx, dy, dz, forza)`, `.macchia(x, z, disegno, larga, lunga, giro, forza, secondi)`, `.striscia(stato, x, z, forza)`. È a numero chiuso e rispetta già `io.sangue`.
+- `azione.occupato` è vero mentre si mira o si viene arrestati; `azione.carabinieri.caccia.stelle` è il livello di ricerca.
+
 ## Una scena per volta
 `vivo.occupa(nome, peso)` prima di prendersi schermo, voce o camera; `vivo.lascia(nome)` alla fine. Pesi: incontro 1, rifugio 2, missione 2, arresto 3, finale 4.
 
@@ -51,8 +59,10 @@ Il joystick manda i suoi comandi da `src/comandi.js`; quelli del corpo li manda 
 ## Misura
 - Scorre sangue, ma i bambini e i gruppi della scuola di sci non si possono mirare né colpire: se si spara, escono di scena. Nessuna tortura, nessuno smembramento.
 - Niente stemmi, marchi o persone vere. I carabinieri si capiscono dalla divisa blu con la banda rossa.
-- Nessun vicolo cieco: senza monete, senza forze o in arresto si riparte sempre, da un rifugio, con la guida che dice dove andare.
+- Nessun vicolo cieco: senza monete, senza forze o in arresto si riparte sempre (da un rifugio; dopo un arresto dalla stazione a valle più vicina), con la guida che dice dove andare.
 - Il quadro resta entro i 60 al secondo del Pixel 10 Pro XL: poche animazioni vicine, il resto semplificato, niente memoria nuova a ogni quadro.
 
 ## Prove su un altro computer
 `CHROME=/percorso/di/chrome ANGOLO=swiftshader node prove/avventura.mjs` (server: `node node_modules/vite/bin/vite.js --port 5410 --strictPort`). Senza queste variabili valgono i percorsi di Windows.
+
+Le prove dell'azione: `node prove/armi.mjs` (oppure solo `conti`, `gioco`, `corpo`, o una parte: `gioco:arresto,fuga`), `node prove/caccia.mjs 30` per la tabella degli inseguimenti, `node prove/armi-foto.mjs cartella sangue caduta caccia` per le foto.
