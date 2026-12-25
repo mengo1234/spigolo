@@ -47,7 +47,8 @@ export class Palco {
     if (V && V !== this.vista) { this.vista = V; G.storia = { sguardo: 0.001, V: { posto: (s) => posto(V.via, Math.max(0, s), 0), vivo: V } } } else if (!V) this.vista = G.storia = null
     if (G.storia?.sguardo) { G.storia.sguardo = G.storia.sguardo < 1.9 ? G.storia.sguardo + dt : 0; V.sguardo = G.storia.sguardo }
     const k = t?.q.tipo === 'slitta' ? 1 : 0; this.dietro = (this.dietro ?? 0) + (k - (this.dietro ?? 0)) * Math.min(1, dt * 2)
-    if (d.regia && d.regia !== this.regiaMia) { const sua = d.regia; d.regia = this.regiaMia = (pos, mira) => { sua(pos, mira); const q = this.dietro; if (q > 0.01) { const x = pos.x - d.x, z = pos.z - d.z, l = Math.hypot(x, z) || 1; pos.x += x / l * 2.6 * q; pos.z += z / l * 2.6 * q; pos.y = Math.max(pos.y + 1.5 * q, this.mondo.altezza(pos.x, pos.z) + 2.6 * q) } } }
+    if (d.regia && d.regia !== this.regiaMia) { const sua = d.regia; d.regia = this.regiaMia = (pos, mira) => { sua(pos, mira); const q = this.dietro; if (q > 0.01) { const x = pos.x - d.x, z = pos.z - d.z, l = Math.hypot(x, z) || 1; const w = innerWidth > innerHeight ? 1 : 0; pos.x += x / l * (2.6 + 1.8 * w) * q; pos.z += z / l * (2.6 + 1.8 * w) * q; pos.y = Math.max(pos.y + 1.5 * q, this.mondo.altezza(pos.x, pos.z) + (2.6 + 0.5 * w) * q); mira.y -= 1.5 * w * q }
+      const g = G.storia?.sguardo; if (g && innerWidth > innerHeight) { const k = Math.min(1, g / 0.4, (1.9 - g) / 0.55), x = pos.x - d.x, z = pos.z - d.z, l = Math.hypot(x, z) || 1; pos.x += x / l * 1.6 * k; pos.z += z / l * 1.6 * k; pos.y += 0.5 * k; mira.y -= 1.5 * k } } } // in orizzontale la barra copre il fondo: si guarda un po' più giù
   }
   /** Dal mondo aperto, a ogni fotogramma, dopo la camera del gioco. */
   fotogramma(camera, t) {
