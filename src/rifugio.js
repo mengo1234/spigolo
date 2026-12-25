@@ -116,6 +116,7 @@ function materiali() {
     crema: std(0xeadfc4, { roughness: 0.9, side: THREE.DoubleSide }), bianco: std(0xf4f2ec, { roughness: 0.7 }), buio: std(0x0b0806, { roughness: 1 }), lamiera: std(0x23282e, { metalness: 0.6, roughness: 0.45 }),
     vetrata: std(0x6f94b8, { metalness: 0.9, roughness: 0.05, emissive: 0x27435e, emissiveIntensity: 0.55 }), parapetto: std(0xbcd8ea, { roughness: 0.05, metalness: 0.4, transparent: true, opacity: 0.32 }),
     abete: std(0x1f4a30, { roughness: 0.9, flatShading: true }), vimini: std(0x4a3626, { roughness: 0.8 }), rosato: std(0xc58a72, { roughness: 0.85 }), ruggine: std(0x5d3826, { roughness: 0.75, metalness: 0.4, side: THREE.DoubleSide }),
+    mattone: std(0x6e1c18, { roughness: 0.6, side: THREE.DoubleSide }), vermiglio: std(0xb0261f, { roughness: 0.45, metalness: 0.25 }),
     giallone: std(0xf2c21c, { roughness: 0.5 }), spicchio: std(0xf2c21c, { roughness: 0.7, side: THREE.DoubleSide }), arancio: std(0xe0611c, { roughness: 0.55 }), roccia: std(0x77716a, { roughness: 0.95 }),
     assi, blocco: blocchi(), coppo: std(0x6a3a2e, { roughness: 0.6 }), ardesia: std(0x585d63, { roughness: 0.6 }), giallo: std(0xe8a21c, { roughness: 0.45 }), ocra: std(0xc99324, { roughness: 0.65 }),
     legno: legno([205, 138, 80]), vecchio: legno([156, 108, 72]), scuro: legno([98, 66, 42]), pietra: pietra(),
@@ -139,7 +140,8 @@ export function tetto(C, M, { lungo, mezzo, alzata, y, x = 0, z = 0, giro = 0, t
     const c = new THREE.BoxGeometry(lungo + 0.12, 0.07, falda + 0.16); c.rotateX(l * a); c.translate(0, cy + 0.1, cz); c.rotateY(giro); C.metti(c, C.manto ?? M.coppo, x, 0, z) // il manto di copertura spunta dalla neve
     // neve: una coltre sottile e liscia, col bordo arrotondato
     const spessa = 0.3
-    let n = new THREE.BoxGeometry(lungo - 0.06, spessa, falda - 0.06, Math.ceil(lungo * 4), 4, Math.ceil(falda * 4))
+    const fitto = Math.min(4, 40 / Math.max(lungo, falda)) // sui tetti grandi la neve ha le maglie più larghe: i triangoli restano quelli
+    let n = new THREE.BoxGeometry(lungo - 0.06, spessa, falda - 0.06, Math.ceil(lungo * fitto), 4, Math.ceil(falda * fitto))
     n.deleteAttribute('uv'); n.deleteAttribute('normal'); n = mergeVertices(n) // spigoli uniti: la luce scorre senza gradini
     const p = n.attributes.position, mx = (lungo - 0.06) / 2, mz = (falda - 0.06) / 2, r = 0.22
     for (let i = 0; i < p.count; i++) {
@@ -182,43 +184,46 @@ export function sciPiantati(C, M, x, y, z, quanti, passo, seme) {
   }
 }
 
-/** La Kalcheralm: frontone largo verso la terrazza, capriata a vista, stalla lunga dietro, tenda conica. */
+/** La Kalcheralm: frontone largo verso la terrazza, capriata a vista, il corpo lungo dietro con l'ala di fianco, la terrazza grande e la tenda conica.
+ *  La stalla col tetto bruno-rosso, staccata, la fa il paese alle sue coordinate. */
 function kalcher(M0) {
   const C = cantiere(), M = { ...M0, rosso: M0.ocra } // imposte giallo ocra, come nelle foto
-  C.scatola(11, 4, 8, M.pietra, 0, -1.3, -1); C.scatola(10.8, 2.9, 7.8, M.vecchio, 0, 2.15, -1)
-  tetto(C, M, { lungo: 10.4, mezzo: 6.3, alzata: 2.7, y: 3.55, z: -0.2, giro: Math.PI / 2, timpano: M.legno, seme: 3 })
+  C.scatola(12, 4, 15.6, M.pietra, 0, -1.3, -4.8); C.scatola(11.8, 2.9, 15.4, M.vecchio, 0, 2.15, -4.8)
+  tetto(C, M, { lungo: 17.6, mezzo: 6.7, alzata: 2.85, y: 3.55, z: -3.8, giro: Math.PI / 2, timpano: M.legno, seme: 3 })
+  // l'ala di fianco, più bassa, col suo colmo
+  C.scatola(4.6, 4, 10.6, M.pietra, -8, -1.3, -5.5); C.scatola(4.4, 2.3, 10.4, M.vecchio, -8, 1.85, -5.5)
+  tetto(C, M, { lungo: 11.4, mezzo: 3.0, alzata: 1.3, y: 3.0, x: -8.1, z: -5.5, giro: Math.PI / 2, timpano: M.vecchio, seme: 9 })
+  finestra(C, M, -8, 1.75, -0.25, 0.8, 0.75, false)
   // capriata sporgente sulla terrazza
   const zf = 4.75
-  C.trave([-5.9, 3.7, zf], [5.9, 3.7, zf], 0.28, M.scuro); C.trave([-5.9, 3.65, zf], [0, 6.18, zf], 0.26, M.scuro); C.trave([5.9, 3.65, zf], [0, 6.18, zf], 0.26, M.scuro)
-  C.trave([0, 3.7, zf], [0, 6.1, zf], 0.24, M.scuro)
-  for (const l of [-1, 1]) { C.trave([l * 2.8, 3.7, zf], [l * 2.8, 4.95, zf], 0.2, M.scuro); C.trave([0, 3.8, zf], [l * 2.8, 4.9, zf], 0.17, M.scuro); C.trave([l * 4.9, 0.6, zf - 0.1], [l * 4.9, 3.7, zf - 0.1], 0.3, M.scuro); C.trave([l * 4.9, 2.7, zf - 0.1], [l * 3.9, 3.65, zf - 0.1], 0.18, M.scuro); C.trave([l * 1.7, 0.6, zf - 0.1], [l * 1.7, 3.7, zf - 0.1], 0.26, M.scuro) }
-  for (const x of [-4.2, -2.4, 2.4, 4.2]) finestra(C, M, x, 2.2, 2.93, 0.85, 1.0, Math.abs(x) > 3)
+  C.trave([-6.2, 3.7, zf], [6.2, 3.7, zf], 0.28, M.scuro); C.trave([-6.2, 3.65, zf], [0, 6.32, zf], 0.26, M.scuro); C.trave([6.2, 3.65, zf], [0, 6.32, zf], 0.26, M.scuro)
+  C.trave([0, 3.7, zf], [0, 6.24, zf], 0.24, M.scuro)
+  for (const l of [-1, 1]) { C.trave([l * 2.9, 3.7, zf], [l * 2.9, 5.03, zf], 0.2, M.scuro); C.trave([0, 3.8, zf], [l * 2.9, 4.98, zf], 0.17, M.scuro); C.trave([l * 5.3, 0.6, zf - 0.1], [l * 5.3, 3.7, zf - 0.1], 0.3, M.scuro); C.trave([l * 5.3, 2.7, zf - 0.1], [l * 4.3, 3.65, zf - 0.1], 0.18, M.scuro); C.trave([l * 1.7, 0.6, zf - 0.1], [l * 1.7, 3.7, zf - 0.1], 0.26, M.scuro) }
+  for (const x of [-4.4, -2.5, 2.5, 4.4]) finestra(C, M, x, 2.2, 2.93, 0.85, 1.0, Math.abs(x) > 3)
   C.scatola(1.5, 2.4, 0.1, M.telaio, 0, 1.75, 2.91); C.scatola(1.3, 2.28, 0.14, M.vecchio, 0, 1.72, 2.94); finestra(C, M, 0, 2.25, 2.97, 0.7, 0.75, false); for (const y of [0.95, 1.45]) C.scatola(1.1, 0.09, 0.04, M.scuro, 0, y, 3.02); C.scatola(0.07, 0.22, 0.09, M.ferro, 0.48, 1.65, 3.04)
   for (const x of [-1.6, 0, 1.6]) finestra(C, M, x, 4.45, 2.6, 0.75, 0.6, false)
   C.scatola(3.2, 0.62, 0.1, M.scuro, 0, 3.32, 4.9)
   // lanterne
   for (const x of [-3.3, 3.3]) { C.scatola(0.2, 0.3, 0.2, M.vetro, x, 2.9, 4.6); C.scatola(0.28, 0.06, 0.28, M.ferro, x, 3.08, 4.6) }
-  // stalla lunga a sinistra, più bassa
-  C.scatola(8, 3, 4.6, M.pietra, -10, -0.9, -3); C.scatola(7.8, 1.9, 4.4, M.vecchio, -10, 1.55, -3)
-  tetto(C, M, { lungo: 8.6, mezzo: 2.9, alzata: 1.2, y: 2.5, x: -10, z: -3, timpano: M.vecchio, seme: 9 })
-  for (const x of [-12.4, -10, -7.6]) finestra(C, M, x, 1.55, -0.75, 0.7, 0.6, false)
-  // camino con la neve
-  C.scatola(0.9, 2.2, 0.9, M.pietra, 3.2, 5.6, -2.5); C.scatola(1.15, 0.2, 1.15, M.ferro, 3.2, 6.8, -2.5); C.scatola(1.1, 0.2, 1.1, M.neve, 3.2, 7.0, -2.5, 0, 0, 0, 0.09)
+  // camini con la neve
+  for (const [x, z] of [[3.3, -2.5], [2.6, -8.6]]) { C.scatola(0.9, 2.2, 0.9, M.pietra, x, 5.7, z); C.scatola(1.15, 0.2, 1.15, M.ferro, x, 6.9, z); C.scatola(1.1, 0.2, 1.1, M.neve, x, 7.1, z, 0, 0, 0, 0.09) }
   // terrazza piena di gente
-  C.scatola(12.4, 0.3, 5.4, M.vecchio, 0, 0.42, 5.6); C.scatola(12.4, 2.4, 0.4, M.pietra, 0, -0.9, 8.1)
-  for (let x = -6.1; x <= 6.1; x += 0.24) C.scatola(0.1, 0.8, 0.05, M.legno, x, 0.98, 8.28)
-  C.scatola(12.4, 0.12, 0.16, M.scuro, 0, 1.43, 8.28)
+  C.scatola(17.6, 0.3, 8.6, M.vecchio, -0.6, 0.42, 7.2); C.scatola(17.6, 2.4, 0.4, M.pietra, -0.6, -0.9, 11.3)
+  for (let x = -9.2; x <= 8; x += 0.24) C.scatola(0.1, 0.8, 0.05, M.legno, x, 0.98, 11.48)
+  C.scatola(17.6, 0.12, 0.16, M.scuro, -0.6, 1.43, 11.48)
   let k = 0
-  for (const z of [4.4, 6.6]) for (const x of [-3.6, -0.6, 2.4, 4.8]) { if (z < 5 && x > 4) continue; tavolo(C, M, x, 0.57, z, k); for (const [dx, d] of [[-0.5, -0.66], [0.35, -0.66], [-0.1, 0.66], [0.6, 0.66]]) if (caso(k++ * 3.1) > 0.22) persona(C, M, x + dx, 0.55, z + d, k, true, d < 0 ? 0 : Math.PI) }
-  for (const [x, z, g] of [[-6.9, 8.6, 0.6], [6.9, 7.4, -1.2], [1.2, 9.6, 2.9], [2, 9.5, -2.6], [-4.5, 10, 3.1]]) persona(C, M, x, -0.1, z, k++, false, g)
+  for (const z of [4.4, 6.9, 9.5]) for (const x of [-7, -3.6, -0.6, 2.4, 5.6]) { if ((z < 5 && x > 4) || (z > 9 && x > 0 && x < 3)) continue; tavolo(C, M, x, 0.57, z, k); for (const [dx, d] of [[-0.5, -0.66], [0.35, -0.66], [-0.1, 0.66], [0.6, 0.66]]) if (caso(k++ * 3.1) > 0.45) persona(C, M, x + dx, 0.55, z + d, k, true, d < 0 ? 0 : Math.PI) }
+  for (const [x, z, g] of [[-10, 11.6, 0.6], [8.9, 8.4, -1.2], [1.2, 12.6, 2.9], [2, 12.5, -2.6], [-4.5, 13, 3.1]]) persona(C, M, x, -0.1, z, k++, false, g)
+  // l'ombrellone bianco quadrato
+  C.metti(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 8), M.telaio, 7, 1.85, 9.6); C.metti(new THREE.ConeGeometry(2.1, 0.6, 4, 1, true), M.tela, 7, 3.35, 9.6, 0, Math.PI / 4)
   // la tenda conica bianca con i pali che escono in cima
-  const tx = 9.2, tz = 2.6
+  const tx = 11, tz = 2.6
   C.metti(new THREE.ConeGeometry(2.5, 4.6, 14, 1, true), M.tela, tx, 2.25, tz)
   for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; C.trave([tx + Math.cos(a) * 2.45, 0, tz + Math.sin(a) * 2.45], [tx - Math.cos(a) * 0.62, 5.6 + 0.3 * caso(i), tz - Math.sin(a) * 0.62], 0.11, M.vecchio) }
   C.metti(new THREE.CircleGeometry(0.85, 3), M.scuro, tx, 0.75, tz + 2.02, -0.49)
-  sciPiantati(C, M, -6.4, -0.05, 10.2, 13, 0.34, 1); sciPiantati(C, M, 3.4, -0.05, 10.4, 11, 0.36, 40)
+  sciPiantati(C, M, -8.8, -0.05, 13.2, 14, 0.34, 1); sciPiantati(C, M, 2.6, -0.05, 13.4, 13, 0.36, 40)
   // l'asta con la bandiera
-  C.metti(new THREE.CylinderGeometry(0.05, 0.07, 7, 12), M.telaio, -7.6, 3.4, 8); C.scatola(0.95, 1.5, 0.025, M0.rosso, -7.08, 6.1, 8)
+  C.metti(new THREE.CylinderGeometry(0.05, 0.07, 7, 12), M.telaio, -10.4, 3.4, 10.8); C.scatola(0.95, 1.5, 0.025, M0.rosso, -9.88, 6.1, 10.8)
   const R = C.chiudi(); scritta(R, 'Kalcher Alm · 1850 m', 3.1, 0, 3.32, 4.96, { colore: '#a8201c' })
   return R
 }
@@ -227,12 +232,17 @@ function kalcher(M0) {
 function saxner(M, proprio = false) {
   const C = cantiere(), muroAla = proprio ? M.intonaco : M.vecchio
   C.manto = M.ardesia
-  C.scatola(13, 4, 7.4, M.pietra, 0, -1.4, -0.3); C.scatola(12.8, 3, 7.2, M.legno, 0, 2.1, -0.3)
-  tetto(C, M, { lungo: 14.4, mezzo: 4.7, alzata: 1.8, y: 3.6, z: -0.3 })
-  C.scatola(4.6, 3.6, 3, muroAla, -5.2, 2.4, 3.4); C.scatola(4.7, 4, 3.1, M.pietra, -5.2, -1.4, 3.4)
-  tetto(C, M, { lungo: 4.6, mezzo: 2.8, alzata: 1.5, y: 4.15, x: -5.2, z: 3, giro: Math.PI / 2, timpano: proprio ? M.intonaco : M.legno, seme: 5 })
-  for (const x of [-6.2, -4.2]) finestra(C, M, x, 2.2, 4.93, 0.75, 1.0, !proprio)
-  finestra(C, M, -5.2, 3.75, 4.93, 0.8, 0.5, false)
+  const E = proprio ? 3 : 0, zc = proprio ? -2.5 : -0.3, fondo = proprio ? 11.6 : 7.2 // E: quanto si allarga per parte
+  C.scatola(13 + 2 * E, 4, fondo + 0.2, M.pietra, 0, -1.4, zc); C.scatola(12.8 + 2 * E, 3, fondo, M.legno, 0, 2.1, zc)
+  tetto(C, M, { lungo: 14.4 + 2 * E, mezzo: proprio ? 6.8 : 4.7, alzata: proprio ? 2.3 : 1.8, y: 3.6, z: zc })
+  if (proprio) { // il corpo dietro, col tetto più scuro, e le finestre sul lato del bosco e del piazzale
+    C.scatola(14, 3.6, 3.4, M.vecchio, -0.5, 1.9, -9.8); C.scatola(14.6, 0.14, 4.2, M.lamiera, -0.5, 3.9, -10, -0.2); C.scatola(14.4, 0.2, 4, M.neve, -0.5, 4.06, -10, -0.2, 0, 0, 0.09)
+    for (const x of [7.4, 8.7]) finestra(C, M, x, 2.2, 3.34, 0.8, 1.0, false)
+  }
+  C.scatola(4.6, 3.6, 3, muroAla, -5.2 - E, 2.4, 3.4); C.scatola(4.7, 4, 3.1, M.pietra, -5.2 - E, -1.4, 3.4)
+  tetto(C, M, { lungo: 4.6, mezzo: 2.8, alzata: 1.5, y: 4.15, x: -5.2 - E, z: 3, giro: Math.PI / 2, timpano: proprio ? M.intonaco : M.legno, seme: 5 })
+  for (const x of [-6.2, -4.2]) finestra(C, M, x - E, 2.2, 4.93, 0.75, 1.0, !proprio)
+  finestra(C, M, -5.2 - E, 3.75, 4.93, 0.8, 0.5, false)
   for (let i = 0; i < 3; i++) finestra(C, M, -0.6 + i * 2.2, 2.2, 3.34, 1.0, 1.1, !proprio)
   C.scatola(1.15, 2.2, 0.14, M.scuro, -2.3, 1.55, 3.34)
   if (proprio) { // tavole grigie verticali attorno alla porta, poi il muro a blocchi
@@ -242,27 +252,30 @@ function saxner(M, proprio = false) {
   }
   const tettoia = proprio ? 0.14 : 0; C.scatola(8.6, 0.14, 1.5, M.scuro, 1.6, 3.3 + tettoia, 3.95, 0.22); C.scatola(8.5, 0.2, 1.4, M.neve, 1.6, 3.48 + tettoia, 3.9, 0.22, 0, 0, 0.09)
   for (const x of [-2, 2, 5.6]) C.trave([x, 2.5, 3.35], [x, 3.15, 4.5], 0.12, M.scuro)
-  C.scatola(3.8, 0.8, 5.6, M.legno, 8.3, 0.9, 0.6); C.scatola(3.9, 4, 5.7, M.pietra, 8.3, -1.6, 0.6)
-  C.scatola(3.6, 1.7, 5.4, M.vetro, 8.3, 2.1, 0.6); for (let i = 0; i <= 4; i++) C.scatola(3.72, 1.75, 0.1, M.telaio, 8.3, 2.1, -2.1 + i * 1.35)
-  C.scatola(4.2, 0.12, 6, M.ferro, 8.4, 3.2, 0.6, 0, 0, -0.16); C.scatola(4, 0.24, 5.8, M.neve, 8.4, 3.4, 0.6, 0, 0, -0.16, 0.11)
+  C.scatola(3.8, 0.8, 5.6, M.legno, 8.3 + E, 0.9, 0.6); C.scatola(3.9, 4, 5.7, M.pietra, 8.3 + E, -1.6, 0.6)
+  C.scatola(3.6, 1.7, 5.4, M.vetro, 8.3 + E, 2.1, 0.6); for (let i = 0; i <= 4; i++) C.scatola(3.72, 1.75, 0.1, M.telaio, 8.3 + E, 2.1, -2.1 + i * 1.35)
+  C.scatola(4.2, 0.12, 6, M.ferro, 8.4 + E, 3.2, 0.6, 0, 0, -0.16); C.scatola(4, 0.24, 5.8, M.neve, 8.4 + E, 3.4, 0.6, 0, 0, -0.16, 0.11)
+  if (proprio) for (let z = -6.6; z < -2.4; z += 0.55) { C.scatola(4, 0.1, 0.16, M.bianco, 11.4, 3.05, z); if (z > -6.5 && z < -2.9) continue; C.scatola(0.14, 2.5, 0.14, M.bianco, 13.3, 1.8, z) } // il pergolato bianco sul lato est
   C.scatola(0.8, 1.6, 0.8, M.pietra, 3.2, 5.4, -1.2); C.scatola(1.05, 0.26, 1.05, M.neve, 3.2, 6.3, -1.2, 0, 0, 0, 0.11)
-  C.scatola(13, 0.3, 4.4, M.vecchio, 0.5, 0.45, 5.6); C.scatola(13, 2.2, 0.4, M.pietra, 0.5, -0.6, 7.7)
-  for (let x = -5.9; x <= 6.9; x += 0.24) C.scatola(0.1, 0.8, 0.05, M.legno, x, 1.0, 7.8)
-  C.scatola(13, 0.12, 0.16, M.scuro, 0.5, 1.45, 7.8)
+  const tw = proprio ? 21 : 13, tz = proprio ? 13.6 : 7.8, giu = tz - 7.8 // la terrazza della Saxner arriva molto più avanti
+  C.scatola(tw, 0.3, tz - 3.4, M.vecchio, 0.5, 0.45, (tz + 3.4) / 2); C.scatola(tw, 2.2, 0.4, M.pietra, 0.5, -0.6, tz - 0.1)
+  for (let x = 0.5 - tw / 2 + 0.1; x <= 0.5 + tw / 2 - 0.1; x += 0.24) C.scatola(0.1, 0.8, 0.05, M.legno, x, 1.0, tz)
+  C.scatola(tw, 0.12, 0.16, M.scuro, 0.5, 1.45, tz)
   let k = 2
   const panche = proprio ? { ...M, legno: M.giallo, scuro: M.verde } : M
-  for (const x of [-1, 2.4, 5.4]) { tavolo(C, panche, x, 0.6, 5.6, k); for (const [dx, d] of [[-0.5, -0.66], [0.4, -0.66], [-0.2, 0.66], [0.55, 0.66]]) if (caso(k++ * 5.3) > 0.3) persona(C, M, x + dx, 0.58, 5.6 + d, k, true, d < 0 ? 0 : Math.PI) }
-  for (const [x, z, g] of [[-3.6, 6.4, 1], [-3, 6.9, -2], [-5.2, 9.7, 3], [0.6, 8.9, 2.7]]) persona(C, M, x, z > 7.8 ? -0.1 : 0.6, z, k++, false, g)
-  const xc = proprio ? 8.6 : 3.6, muroC = proprio ? M.chiaro : M.scuro // alla Saxnerhütte il casotto chiaro sta di lato
-  C.scatola(2.6, 2.1, 2.2, muroC, xc, 0.7, 10.6); C.scatola(2.6, 2.2, 2.2, M.pietra, xc, -1.45, 10.6)
-  tetto(C, M, { lungo: 3.2, mezzo: 1.5, alzata: 0.7, y: 1.75, x: xc, z: 10.6, timpano: muroC, seme: 2 })
-  finestra(C, M, xc, 0.95, 11.72, 0.6, 0.5, false)
-  C.scatola(3.8, 0.1, 0.1, M.scuro, -4.6, 1.0, 8.9); for (const x of [-6.4, -2.8]) C.scatola(0.12, 1.1, 0.12, M.scuro, x, 0.5, 8.9)
-  sciPiantati(C, M, -6.2, -0.05, 9.0, 10, 0.36, 7)
+  const posti = [[-1, 5.6], [2.4, 5.6], [5.4, 5.6], ...(proprio ? [[-7.5, 7.6], [-3.6, 8.8], [0.6, 8.6], [4.8, 9], [8.6, 7.4], [-6, 11.2], [-1.4, 11.6], [3, 11.4], [8, 11]] : [])]
+  for (const [x, z] of posti) { tavolo(C, panche, x, 0.6, z, k); for (const [dx, d] of [[-0.5, -0.66], [0.4, -0.66], [-0.2, 0.66], [0.55, 0.66]]) if (caso(k++ * 5.3) > (proprio ? 0.76 : 0.3)) persona(C, M, x + dx, 0.58, z + d, k, true, d < 0 ? 0 : Math.PI) }
+  for (const [x, z, g] of [[-3.6, 6.4, 1], [-3, 6.9, -2], [-5.2, 9.7 + giu, 3], [0.6, 8.9 + giu, 2.7]]) persona(C, M, x, z > tz ? -0.1 : 0.6, z, k++, false, g)
+  const xc = proprio ? -13 : 3.6, zk = proprio ? 6 : 10.6, muroC = proprio ? M.chiaro : M.scuro // alla Saxnerhütte il casotto chiaro sta di lato
+  C.scatola(2.6, 2.1, 2.2, muroC, xc, 0.7, zk); C.scatola(2.6, 2.2, 2.2, M.pietra, xc, -1.45, zk)
+  tetto(C, M, { lungo: 3.2, mezzo: 1.5, alzata: 0.7, y: 1.75, x: xc, z: zk, timpano: muroC, seme: 2 })
+  finestra(C, M, xc, 0.95, zk + 1.12, 0.6, 0.5, false)
+  C.scatola(3.8, 0.1, 0.1, M.scuro, -4.6, 1.0, 8.9 + giu); for (const x of [-6.4, -2.8]) C.scatola(0.12, 1.1, 0.12, M.scuro, x, 0.5, 8.9 + giu)
+  sciPiantati(C, M, -6.2, -0.05, 9.0 + giu, 10, 0.36, 7)
   if (!proprio) return C.chiudi()
   // davanti è pieno di sci piantati nella neve
-  sciPiantati(C, M, -1.2, -0.05, 11.3, 9, 0.42, 91); sciPiantati(C, M, -7.4, -0.1, 12.3, 12, 0.38, 133); sciPiantati(C, M, 5.4, -0.08, 10.2, 8, 0.4, 57)
-  const R = C.chiudi(); scritta(R, 'SAXNERHÜTTE', 2.9, -1.5, 2.98, 3.5, { fondo: '#b07a42', colore: '#2a1608', tavola: true }); scritta(R, 'Saxner Hütte', 2.7, -5.2, 4.52, 4.66)
+  sciPiantati(C, M, -1.2, -0.05, 11.3 + giu, 9, 0.42, 91); sciPiantati(C, M, -7.4, -0.1, 12.3 + giu, 12, 0.38, 133); sciPiantati(C, M, 5.4, -0.08, 10.2 + giu, 8, 0.4, 57)
+  const R = C.chiudi(); scritta(R, 'SAXNERHÜTTE', 2.9, -1.5, 2.98, 3.5, { fondo: '#b07a42', colore: '#2a1608', tavola: true }); scritta(R, 'Saxner Hütte', 2.7, -5.2 - E, 4.52, 4.66)
   return R
 }
 
@@ -301,6 +314,10 @@ function waldhuette(M) {
   tronchi(C, M.legno, 9.8, 6.8, 0.6, 3.5)
   C.scatola(5.4, 2.95, 0.16, M.intonaco, 0, 2.06, 3.52)
   tetto(C, M, { lungo: 8.6, mezzo: 5.5, alzata: 2.5, y: 3.6, giro: Math.PI / 2, timpano: M.intonaco, seme: 4 })
+  // l'ala di traverso, dietro
+  C.scatola(8.4, 3.4, 5.6, M.pietra, -5.6, -1.1, -5.2); tronchi(C, M.legno, 7.8, 5, 0.6, 3.2, -5.6, -5.2)
+  tetto(C, M, { lungo: 9.2, mezzo: 3.4, alzata: 1.8, y: 3.3, x: -5.6, z: -5.2, timpano: M.legno, seme: 7 })
+  for (const x of [-8, -6, -4]) finestra(C, M, x, 2.0, -2.55, 0.65, 0.8, false)
   C.metti(new THREE.TorusGeometry(0.42, 0.07, 8, 28), M.scuro, 0, 5.05, 3.72); C.metti(new THREE.CircleGeometry(0.4, 28), M.vetro, 0, 5.05, 3.71)
   C.scatola(0.05, 0.8, 0.03, M.telaio, 0, 5.05, 3.74); C.scatola(0.8, 0.05, 0.03, M.telaio, 0, 5.05, 3.74)
   for (const x of [-1.75, 0, 1.75]) finestra(C, M, x, 2.05, 3.62, 0.68, 0.95)
@@ -316,15 +333,16 @@ function waldhuette(M) {
   for (const x of [-9.3, -6.9]) C.scatola(0.12, 1.9, 0.12, M.scuro, x, 0.85, 7.6); C.scatola(2.7, 1.25, 0.08, M.scuro, -8.1, 1.45, 7.6); C.scatola(2.5, 0.16, 0.2, M.neve, -8.1, 2.15, 7.6)
   sciPiantati(C, M, -5.6, -0.05, 9.3, 7, 0.36, 11); sciPiantati(C, M, 2.8, -0.05, 9.4, 6, 0.38, 57)
   // il bar rotondo a spicchi gialli e bianchi, chiuso dai vetri
-  const gx = 9.4, gz = 5.6
-  C.metti(new THREE.CylinderGeometry(3.1, 3.2, 2.6, 16), M.pietra, gx, -0.75, gz)
+  const gx = 14.5, gz = 4.6, G = 1.45 // il bar è largo una decina di metri
+  C.scatola(8, 0.2, 4.6, M.vecchio, 8, 0.44, 5.6)
+  C.metti(new THREE.CylinderGeometry(3.1 * G, 3.2 * G, 2.6, 16), M.pietra, gx, -0.75, gz)
   for (let i = 0; i < 16; i++) {
     const a = i / 16 * 6.2832, b = (i + 0.5) / 16 * 6.2832
-    C.metti(new THREE.ConeGeometry(3.35, 1.55, 2, 1, true, a, Math.PI / 8), i % 2 ? M.tela : M.spicchio, gx, 3.75, gz)
-    C.scatola(0.09, 2.45, 0.09, M.telaio, gx + Math.sin(a) * 2.95, 1.75, gz + Math.cos(a) * 2.95)
-    C.scatola(1.14, 1.15, 0.03, M.parapetto, gx + Math.sin(b) * 2.92, 1.15, gz + Math.cos(b) * 2.92, 0, b)
+    C.metti(new THREE.ConeGeometry(3.35 * G, 1.9, 2, 1, true, a, Math.PI / 8), i % 2 ? M.tela : M.spicchio, gx, 3.92, gz)
+    C.scatola(0.09, 2.45, 0.09, M.telaio, gx + Math.sin(a) * 2.95 * G, 1.75, gz + Math.cos(a) * 2.95 * G)
+    C.scatola(1.14 * G, 1.15, 0.03, M.parapetto, gx + Math.sin(b) * 2.92 * G, 1.15, gz + Math.cos(b) * 2.92 * G, 0, b)
   }
-  C.metti(new THREE.SphereGeometry(0.18, 10, 8), M.giallone, gx, 4.6, gz); C.metti(new THREE.CylinderGeometry(1.1, 1.1, 1.05, 16), M.vecchio, gx, 1.05, gz)
+  C.metti(new THREE.SphereGeometry(0.18, 10, 8), M.giallone, gx, 4.95, gz); C.metti(new THREE.CylinderGeometry(1.5, 1.5, 1.05, 16), M.vecchio, gx, 1.05, gz)
   // la torre gialla a forma di bottiglia
   C.metti(new THREE.CylinderGeometry(0.62, 0.62, 3.6, 16), M.giallone, -11, 1.7, 4); C.metti(new THREE.CylinderGeometry(0.22, 0.62, 1.3, 16), M.giallone, -11, 4.15, 4); C.metti(new THREE.CylinderGeometry(0.22, 0.22, 1.1, 16), M.giallone, -11, 5.35, 4); C.metti(new THREE.CylinderGeometry(0.27, 0.27, 0.3, 16), M.bianco, -11, 6.05, 4)
   const R = C.chiudi(); scritta(R, 'Waldhütte', 3.7, 0, 3.35, 3.66, { abete: true }); scritta(R, 'Speck · Knödel · Apfelstrudel', 2.4, -8.1, 1.45, 7.65, { fondo: '#14365e', colore: '#ffffff' })

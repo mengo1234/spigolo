@@ -13,7 +13,7 @@ const secondi = (t) => `${t.toFixed(1).replace('.', ',')} s`
 export function riempiRacines(mondo, mappa, stelleSalvate) {
   const altezza = (x, z) => mondo.altezza(x, z), quota = (x, z) => mondo.grezza(x, z), piste = mondo.M.piste
   const lontano = (x, z, [a, b], r) => Math.hypot(x - a, z - b) > r
-  const libero = (x, z) => mondo.impianti.every((i) => i.piloni.every((p) => lontano(x, z, [p.x, p.z], 9)) && lontano(x, z, i.valle, 24) && lontano(x, z, i.monte, 24) && i.annessi.every((a) => lontano(x, z, [a.x, a.z], Math.max(a.D.w, a.D.d) / 2 + 6))) && mondo.cannoni.every((c) => c.lista.every((p) => lontano(x, z, [p.x, p.z], 4))) && mondo.M.rifugi.every((r) => lontano(x, z, r.p, 16))
+  const libero = (x, z) => mondo.impianti.every((i) => i.piloni.every((p) => lontano(x, z, [p.x, p.z], 9)) && lontano(x, z, i.valle, 24) && lontano(x, z, i.monte, 24) && i.annessi.every((a) => lontano(x, z, [a.x, a.z], Math.max(a.D.w, a.D.d) / 2 + 6))) && mondo.cannoni.every((c) => c.lista.every((p) => lontano(x, z, [p.x, p.z], 4))) && mondo.M.rifugi.every((r) => lontano(x, z, r.p, r.raggio ?? 16))
   const gare = new GareAperte({ scena: mondo.scena, altezza, piste, quota, libero })
   const sorprese = new Sorprese({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), coperto: (x, z) => mondo.coperto(x, z), rifugi: mondo.M.rifugi, libero, centro: mondo.impianti.find((i) => i.nome === 'Saxner')?.monte, salvate: stelleSalvate })
   const percorsi = discese(piste, quota).filter((q) => q.lunga > 150).map((q) => percorso(q.punti, q.w))
