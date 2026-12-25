@@ -2,6 +2,10 @@
 // da appendere alla testa: origine al centro della testa, il viso guarda −z, misure in metri. dettaglio: 0 da vicino, 1 a media distanza, 2 da lontano.
 // Il guscio ha uno spessore vero e le prese d'aria sono buchi: sotto si vede l'imbottitura. Vernici, disegni, graffi e adesivi stanno su una tela
 // per casco; gomma, stoffa, spugna e fibbie sono le sostanze di sostanze.js. Così un casco costa due chiamate di disegno, gli occhiali altre due.
+// ── Per gli altri file (firme stabili) ──
+//   abbina(n, { bimbo })                                     → { casco, occhiali } che stanno bene insieme, sempre gli stessi per lo stesso n
+//   vestiTesta(abbina(n), { larga, dettaglio, davanti })     → gruppo già a misura: larga = larghezza della testa (adulto 0.15–0.16), davanti = 1 se il viso guarda +z
+//   testaLeggera(abbina(n), { larga, lod }) in src/folla.js  → una geometria sola per chi è lontano (circa 290 o 56 triangoli), col materiale materialeGente
 import * as THREE from 'three'
 import { Banco, caso } from './banco.js'
 import { sostanza, tipografia } from './sostanze.js'

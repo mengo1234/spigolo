@@ -1,6 +1,11 @@
 // Gli zaini da sci. Non sono scatole appese: si costruiscono sopra la giacca che trovano (la superficie vera della tuta a riposo) e ne copiano i pesi delle ossa,
 // così spallacci, cintura e schienale seguono spalle, braccia e busto in ogni posa. Ogni pezzo è calcolato due volte, pieno e vuoto: riempi(0–1) passa dall'uno all'altro.
 // Zaino(atleta, tipo, colori) → { riempi(0–1), apri(), chiudi(), porta(oggetto), mano, termos, passo(dt, moto), dettaglio(n) }. I tipi stanno in ZAINI.
+// ── Per gli altri file (firme stabili) ──
+//   sciatore.zaino                                  lo zaino del giocatore: riempi(0–1), apri(), chiudi(); mano e termos sono Object3D (dove si fruga, dove sta il termos)
+//   sciatore.zaino.porta(oggetto)                   sci o tavola in diagonale sul dorso; porta(null) li toglie
+//   sciatore.metti(tipo, COLORI_ZAINI.x)            cambia modello: cresta, vetta, lampo, rullo, scuola
+//   new Zaino({ gruppo, B: { Spine2 }, scala: 1, pelle, rapporto }, tipo, colori)   addosso a un altro corpo; poi passo(dt, velocità, neve) a ogni fotogramma e libera() alla fine
 import * as THREE from 'three'
 
 const PI = Math.PI, PI2 = PI * 2, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), lim = (x, a, b) => Math.min(b, Math.max(a, x)), sfuma = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, pot = (x, k) => Math.sign(x) * Math.abs(x) ** k
