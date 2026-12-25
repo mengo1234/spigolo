@@ -85,6 +85,10 @@ function* stringi(g) {
   r.setIndex(new THREE.BufferAttribute(primi.length < 65535 ? new Uint16Array(idx) : idx, 1)); return r
 }
 
+/** Chi disegna lo dice qui: un materiale nuovo si compila a parte e si mette solo quando è pronto, senza fermare il fotogramma. */
+export const preparazione = { compila: null }
+const cambi = [], cambia = (f) => { if (cambi.push(f) === 1) setTimeout(uno, 30) }, uno = () => { cambi[0](); cambi.shift(); if (cambi.length) setTimeout(uno, 40) } // una maglia nuova per volta: caricarle tutte insieme si sente
+
 /** Neve subito, occlusione appena pronta, per tutti i pezzi di un edificio. */
 export function occludi(G, suolo = 0.05, voxel = 0.24) {
   const maglie = G.children.filter((o) => o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !o.material.transparent && o.material.isMeshStandardMaterial)
@@ -135,6 +139,8 @@ function* calcola(maglie, originali, suolo, V = 0.24) {
       }
       ao[i] = v
     }
-    g.setAttribute('ao', new THREE.BufferAttribute(ao, 1)); o.geometry.dispose(); o.geometry = g; o.material = inverno(originali[m], true)
+    g.setAttribute('ao', new THREE.BufferAttribute(ao, 1)); const nuovo = inverno(originali[m], true), metti = () => { o.geometry.dispose(); o.geometry = g; o.material = nuovo }
+    if (!preparazione.compila) { metti(); continue }
+    const prova = new THREE.Mesh(g, nuovo); prova.receiveShadow = o.receiveShadow; preparazione.compila(prova).then(() => cambia(metti), () => cambia(metti))
   }
 }

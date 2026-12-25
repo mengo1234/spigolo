@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { Bosco } from './alberi.js'
 import { Impianti, annesso, ANNESSI, inStazione } from './impianti.js'
 import { fune } from './funi.js'
+import { provini } from './materia.js'
 import { sostegni, quotaFune } from './linea.js'
 import { MISURE } from './misure.js'
 import { cartelliPiloni, cannoni } from './arredo.js'
@@ -339,21 +340,21 @@ export class Aperto {
   }
 
   /** `lati`: quanti tasselli prende per lato (i blocchi lontani sono un disegno solo). */
-  tassello(i, j, n, lati = 1) {
+  *tassello(i, j, n, lati = 1) {
     const passo = TASS * lati / n, x0 = this.min[0] + i * TASS, z0 = this.min[1] + j * TASS, W = n + 1, E = n + 3
     const alt = new Float32Array(E * E), mar = new Float32Array(E * E), lat = new Float32Array(E * E), p = {}
-    for (let b = 0; b < E; b++) for (let a = 0; a < E; a++) {
+    for (let b = 0; b < E; b++) { if (b % 2) yield; for (let a = 0; a < E; a++) {
       const x = Math.min(this.max[0], x0 + (a - 1) * passo), z = Math.min(this.max[1], z0 + (b - 1) * passo), k = b * E + a
       this.piste.vicina(x, z, p); mar[k] = p.margine; lat[k] = p.lat; alt[k] = this.grezza(x, z) + this.cunette(x, z, p.margine)
-    }
+    } }
     const nV = W * W + 4 * W, pos = new Float32Array(nV * 3), nor = new Float32Array(nV * 3), dati = new Float32Array(nV * 3), idx = []
     const rado = passo > 5.01 // il bosco al suolo serve solo a distanza
-    for (let b = 0; b < W; b++) for (let a = 0; a < W; a++) {
+    for (let b = 0; b < W; b++) { if (b % 4 === 1) yield; for (let a = 0; a < W; a++) {
       const k = b * W + a, e = (b + 1) * E + a + 1, x = Math.min(this.max[0], x0 + a * passo), z = Math.min(this.max[1], z0 + b * passo)
       pos.set([x, alt[e], z], k * 3)
       const nx = alt[e - 1] - alt[e + 1], nz = alt[e - E] - alt[e + E], ny = 2 * passo, L = Math.hypot(nx, ny, nz); nor.set([nx / L, ny / L, nz / L], k * 3)
       dati.set([lat[e], Math.max(-4, Math.min(4, mar[e])), rado || (a % 4 === 0 && b % 4 === 0) ? this.bosco(x, z, alt[e], mar[e]) : 0], k * 3)
-    }
+    } }
     if (!rado) for (let b = 0; b < W; b++) for (let a = 0; a < W; a++) { // il bosco calcolato ogni quattro e sfumato in mezzo
       const a0 = a - (a % 4), b0 = b - (b % 4), a1 = Math.min(n, a0 + 4), b1 = Math.min(n, b0 + 4), u = (a - a0) / 4, v = (b - b0) / 4, g = (A, B) => dati[(B * W + A) * 3 + 2]
       if (a % 4 || b % 4) dati[(b * W + a) * 3 + 2] = (g(a0, b0) * (1 - u) + g(a1, b0) * u) * (1 - v) + (g(a0, b1) * (1 - u) + g(a1, b1) * u) * v
@@ -372,8 +373,8 @@ export class Aperto {
 
   /** Sceglie la finezza di ogni tassello; ne rifà pochi per volta, così non si vedono scatti. */
   aggiornaNeve(x, z, tutto) {
-    if (tutto || !this.coda.length) {
-      this.coda.length = 0
+    if (tutto || (!this.coda.length && !this.inCorso)) {
+      this.coda.length = 0; this.inCorso = null
       for (let J = 0; J < this.nz; J += BLOCCO) for (let I = 0; I < this.nx; I += BLOCCO) { const qui = this.coda.length, blocco = this.blocchi.get(J * 100 + I); let grosso = true, vicina = 1e9
       for (let j = J; j < Math.min(this.nz, J + BLOCCO); j++) for (let i = I; i < Math.min(this.nx, I + BLOCCO); i++) {
         const cx = this.min[0] + (i + 0.5) * TASS, cz = this.min[1] + (j + 0.5) * TASS, o = this.tasselli.get(j * 100 + i); let d = Math.hypot(cx - x, cz - z); for (const f of this.fuochi) d = Math.min(d, Math.hypot(cx - f[0], cz - f[1]))
@@ -384,21 +385,27 @@ export class Aperto {
       if (grosso) { this.coda.length = qui; if (!blocco) this.coda.push([vicina, I, J, 0]) } } // tutto lontano: un pezzo solo invece di sedici
       this.coda.sort((a, b) => b[0] - a[0])
     }
-    let spesa = 0
-    while (this.coda.length && (tutto || spesa < 4200)) {
-      const [, i, j, n] = this.coda.pop(), k = j * 100 + i, togli = (o) => { this.gruppoNeve.remove(o); o.geometry.dispose() }, figli = (I, J) => { const f = []; for (let b = J; b < Math.min(this.nz, J + BLOCCO); b++) for (let a = I; a < Math.min(this.nx, I + BLOCCO); a++) f.push(b * 100 + a); return f }
-      if (!n) { const o = this.tassello(i, j, 8 * BLOCCO, BLOCCO); this.gruppoNeve.add(o); this.blocchi.set(k, o); for (const f of figli(i, j)) if (this.tasselli.has(f)) { togli(this.tasselli.get(f)); this.tasselli.delete(f) } spesa += 1300; continue }
-      const vecchio = this.tasselli.get(k), o = this.tassello(i, j, n)
-      if (vecchio) togli(vecchio)
-      this.gruppoNeve.add(o); this.tasselli.set(k, o); spesa += n * n + 200
-      const I = i - i % BLOCCO, J = j - j % BLOCCO, B = this.blocchi.get(J * 100 + I); if (!B) continue
-      const F = figli(I, J).map((f) => this.tasselli.get(f)), pronti = F.every(Boolean); for (const f of F) if (f) f.visible = pronti; if (pronti) { togli(B); this.blocchi.delete(J * 100 + I) } // il blocco se ne va quando ci sono tutti i suoi pezzi
+    // un tassello fine costa: si fa a fettine di pochi millesimi, il fotogramma non aspetta
+    const fine = performance.now() + 5
+    while (this.coda.length || this.inCorso) {
+      if (!this.inCorso) { const [, i, j, n] = this.coda.pop(); this.inCorso = { i, j, n, g: n ? this.tassello(i, j, n) : this.tassello(i, j, 8 * BLOCCO, BLOCCO) } }
+      let r; do r = this.inCorso.g.next(); while (!r.done && (tutto || performance.now() < fine))
+      if (r.done) { this.posaTassello(this.inCorso, r.value); this.inCorso = null }
+      if (!tutto && performance.now() >= fine) break
     }
+  }
+  posaTassello({ i, j, n }, o) {
+    const k = j * 100 + i, togli = (o) => { this.gruppoNeve.remove(o); o.geometry.dispose() }, figli = (I, J) => { const f = []; for (let b = J; b < Math.min(this.nz, J + BLOCCO); b++) for (let a = I; a < Math.min(this.nx, I + BLOCCO); a++) f.push(b * 100 + a); return f }
+    this.gruppoNeve.add(o)
+    if (!n) { this.blocchi.set(k, o); for (const f of figli(i, j)) if (this.tasselli.has(f)) { togli(this.tasselli.get(f)); this.tasselli.delete(f) } return }
+    const vecchio = this.tasselli.get(k); if (vecchio) togli(vecchio); this.tasselli.set(k, o)
+    const I = i - i % BLOCCO, J = j - j % BLOCCO, B = this.blocchi.get(J * 100 + I); if (!B) return
+    const F = figli(I, J).map((f) => this.tasselli.get(f)), pronti = F.every(Boolean); for (const f of F) if (f) f.visible = pronti; if (pronti) { togli(B); this.blocchi.delete(J * 100 + I) } // il blocco se ne va quando ci sono tutti i suoi pezzi
   }
 
   /** Prepara un po' per volta posti lontani dove si sta per arrivare (la salita breve): neve fine, bosco e rifugi. [[x, z], …], l'ultimo è la cima. */
   scalda(posti) {
-    this.fuochi = posti; this.coda.length = 0; const q = this.daScaldare = []
+    this.fuochi = posti; this.coda.length = 0; this.inCorso = null; const q = this.daScaldare = []
     for (const [x, z] of posti) for (let J = Math.max(0, Math.floor((z - 760 - this.min[1]) / TASS / 2)); J <= Math.min(Math.ceil(this.nz / 2) - 1, (z + 760 - this.min[1]) / TASS / 2); J++) for (let I = Math.max(0, Math.floor((x - 760 - this.min[0]) / TASS / 2)); I <= Math.min(Math.ceil(this.nx / 2) - 1, (x + 760 - this.min[0]) / TASS / 2); I++) if (!this.boschi.lontani.has(J * 100 + I)) q.push([Math.hypot(this.min[0] + (I * 2 + 1) * TASS - x, this.min[1] + (J * 2 + 1) * TASS - z), I, J])
     q.sort((a, b) => b[0] - a[0])
   }
@@ -413,7 +420,7 @@ export class Aperto {
   }
   casella(x, z) { return Math.floor((z - this.min[1]) / TASS) * 100 + Math.floor((x - this.min[0]) / TASS) }
   /** È tutto pronto attorno a un posto scaldato? */
-  pronta(x, z) { return !this.coda.length && !this.daScaldare?.length && this.case.every((c) => (c.o && c.neve) || Math.hypot(c.p[0] - x, c.p[1] - z) >= 900) }
+  pronta(x, z) { return !this.coda.length && !this.inCorso && !this.daScaldare?.length && this.case.every((c) => (c.o && c.neve) || Math.hypot(c.p[0] - x, c.p[1] - z) >= 900) }
 
   // ───────── Bosco (src/alberi.js)
   piantaBosco() { this.boschi = new Bosco(this); this.foreste = this.boschi.foreste; this.pronto = this.boschi.pronto }
@@ -465,7 +472,7 @@ export class Aperto {
       imp.quote = [imp.valle, imp.monte].map((p) => Math.round(this.altezza(p[0], p[1]) + this.M.h0))
       for (const capo of ['valle', 'monte']) this.scena.add(I.posaStazione(imp, capo))
     }
-    this.innevamento()
+    this.innevamento(); this.scena.add(provini())
   }
 
   /** Lance e cannoni lungo gli impianti, sul bordo delle piste e mai in mezzo. */

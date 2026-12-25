@@ -13,6 +13,7 @@ import { GRANELLO, NUVOLA } from './spruzzi.js'
 import { Meteo, velo } from './meteo.js'
 import { vestiCielo } from './cielo.js'
 import { Sciatore, posaIdeale } from './sciatore.js'
+import { preparazione } from './ombre.js'
 import { limita } from './corpo.js'
 import { gira, guarda, lascia, raccorda } from './salita.js'
 import { Anima } from './anima.js'
@@ -57,7 +58,7 @@ export class Scena {
       this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo); vestiCielo(mondo, sole)
     }
     mondo.scena.add(this.tu.gruppo); this.fxAp.salto(); this.c.near = 0.4; this.c.far = 32000; this.c.updateProjectionMatrix()
-    mondo.prepara(giro.d.x, giro.d.z); this.r.compile(mondo.scena, this.c) // shader pronti prima di partire: niente scatti al primo rifugio
+    mondo.prepara(giro.d.x, giro.d.z); this.r.compile(mondo.scena, this.c); preparazione.compila = (o) => this.r.compileAsync(o, this.c, mondo.scena) // shader pronti prima di partire: niente scatti al primo rifugio
   }
   lascia() {
     if (this.tu.gruppo.parent === this.s) return
