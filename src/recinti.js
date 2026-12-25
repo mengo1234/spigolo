@@ -8,7 +8,7 @@ import { scorta } from './scorta.js'
 
 const materiali = new Map()
 /** La maglia a rombi, calcolata: nessun disegno da scaricare, nessuno sfarfallio. cella e filo in metri. */
-export function maglia(colore = '#c4201a', cella = 0.085, filo = 0.0026) {
+export function maglia(colore = '#c4201a', cella = 0.05, filo = 0.00175) {
   const k = `${colore}${cella}${filo}`; let m = materiali.get(k); if (m) return m
   m = new THREE.MeshStandardMaterial({ color: colore, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.75 })
   m.onBeforeCompile = (s) => {
@@ -38,7 +38,7 @@ function argine(B, Q, largo = 0.42, alto = 0.13) {
 }
 
 /** La rete di protezione lungo i punti [x, z] del mondo: restituisce il gruppo, che si può accendere e spegnere. */
-export function recinto(punti, { alto = 1.8, altezza = () => 0, colore = '#c4201a', palo = '#d9a21c', passo = 2.5, scena } = {}) {
+export function recinto(punti, { alto = 1.95, altezza = () => 0, colore = '#c4201a', palo = '#d9a21c', passo = 2.1, scena } = {}) {
   const S = scorta(scena), C = centro(punti), y0 = altezza(C.x, C.z), suolo = (x, z) => altezza(C.x + x, C.z + z) - y0, Q = pali(punti.map(([x, z]) => [x - C.x, z - C.z]), passo), cima = (x, z) => { const [a, b] = inclina(x, z), h = alto - 0.04; return [x + a * h, suolo(x, z) + h, z + b * h] }, piede = (x, z, h = 0.12) => { const [a, b] = inclina(x, z); return [x + a * h, suolo(x, z) + h, z + b * h] }
   const o = S.unico({ x: C.x, z: C.z, y: y0, r: C.r, suolo, fa: function* (B) {
     for (const [i, [x, z]] of Q.entries()) {
