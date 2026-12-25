@@ -5,6 +5,7 @@ import { COPRICAPI, copricapo } from './copricapi.js'
 
 /** Veste lo sciatore: { tuta: { c }, sci: { id, c, fianco }, testa: { id, casco }, occhiali: { occhiali } }. Si può chiamare quante volte si vuole. */
 export function vesti(tu, capi) {
+  tu.capoSci = capi.sci // la tavola prende gli stessi colori (tavola-scena.js)
   tu.pronto?.then(() => tu.atleta?.colora?.(capi.tuta.c))
   if (tu.sciAddosso !== capi.sci.id) {
     const primo = tu.sciAddosso === undefined && capi.sci.id === 'cresta'; tu.sciAddosso = capi.sci.id

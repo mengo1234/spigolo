@@ -134,7 +134,7 @@ export function incontri(S, dt, A) {
       if (nuovo || !gare.fantasmi.leggi(e.g.nome)) gare.fantasmi.scrivi(e.g.nome, e.traccia)
       const nome = PREMI[e.medaglia], batte = !e.rif.mio && e.scarto < 0
       A.avviso(`${nome}! ${secondi(e.tempo)}`, 'bene', 7000, { medaglia: { nome, tempo: secondi(e.tempo), porte: `${e.prese}/${e.tot}`, record: nuovo, manca: e.manca ? `${PREMI[e.medaglia + 1]} −${e.manca.toFixed(1).replace('.', ',')} s` : '', ancora: true } }); A.suono.bene(); A.ombra?.(null)
-      A.voce.di(`${['', 'Bronzo', "Argento", 'Oro'][e.medaglia]}${batte ? ', hai battuto il rivale' : nuovo && prima ? ', nuovo record' : ''}. Alza una mano per rifarla`)
+      A.voce.di(`${['', 'Bronzo', "Argento", 'Oro'][e.medaglia]}${batte ? ', hai battuto il rivale' : nuovo && prima ? ', nuovo record' : ''}${S.leva ? '' : '. Alza una mano per rifarla'}`)
       A.fatto?.('gara', { nome: e.g.nome, medaglia: e.medaglia }); A.ancora?.(e.g)
     }
   }

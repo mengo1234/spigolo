@@ -5,7 +5,7 @@ const p = await b.newPage(); p.setDefaultNavigationTimeout(150000); p.setDefault
 const dormi = (ms) => new Promise((r) => setTimeout(r, ms))
 await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("window.__s && document.body.dataset.schermo==='casa'", { timeout: 90000 })
 await p.addScriptTag({ type: 'module', url: '/prove/attore.js' }); await p.waitForFunction('window.attore')
-await p.evaluate(() => { const g = new Date(), f = __s.io; f.pratico = true; attore.posa(attore.POSE.dritto); document.getElementById('aperta').click() })
+await p.evaluate(() => { const g = new Date(), f = __s.io; f.pratico = true; f.scelto = true; f.modo = "corpo"; f.attrezzo = "sci"; attore.posa(attore.POSE.dritto); document.getElementById('aperta').click() })
 await p.waitForFunction("__s.S?.passo === 'sci'", { timeout: 100000 }); await p.evaluate(() => attore.posa({})); await p.waitForFunction("__s.S?.fase === 'scia'", { timeout: 90000 })
 const su = () => p.evaluate(() => attore.posa({ piega: 10, braccia: { sopraS: [-0.2, -0.98, 0.02], sottoS: [-0.05, -0.99, 0.1], sopraD: [0.15, 0.98, 0.1], sottoD: [0.02, 0.99, 0.1] } }))
 // seggiovia: una mano su

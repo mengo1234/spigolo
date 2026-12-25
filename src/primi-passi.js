@@ -19,14 +19,14 @@ export const figura = (p) => {
 }
 
 export class PrimiPassi {
-  constructor() { this.i = -1; this.t = 0; this.buono = 0; this.tot = 0; this.riusciti = 0; this.pausa = 1.2 }
-  get finito() { return this.i >= PASSI.length }
+  constructor(lista = PASSI) { this.lista = lista; this.i = -1; this.t = 0; this.buono = 0; this.tot = 0; this.riusciti = 0; this.pausa = 1.2 }
+  get finito() { return this.i >= this.lista.length }
   /** Restituisce { tipo: 'nuovo' | 'riuscito' | 'saltato' | 'fine', p } o null. */
   passo(dt, m, d) {
     if (this.finito) return null
     this.tot += dt; d.immune = Math.max(d.immune ?? 0, 0.5) // qui non si cade
-    if (this.pausa > 0) { if ((this.pausa -= dt) > 0) return null; this.i++; this.t = this.buono = 0; return this.finito ? { tipo: 'fine' } : { tipo: 'nuovo', p: PASSI[this.i], i: this.i } }
-    const p = PASSI[this.i]; this.t += dt
+    if (this.pausa > 0) { if ((this.pausa -= dt) > 0) return null; this.i++; this.t = this.buono = 0; return this.finito ? { tipo: 'fine' } : { tipo: 'nuovo', p: this.lista[this.i], i: this.i } }
+    const p = this.lista[this.i]; this.t += dt
     if (this.t > 0.6 && m && p.ok(m, d)) this.buono += dt; else this.buono = Math.max(0, this.buono - dt * 0.5)
     if (this.buono >= p.tieni) { this.riusciti++; this.pausa = 0.9; return { tipo: 'riuscito', p, i: this.i } }
     if (this.t > 9) { this.pausa = 0.3; return { tipo: 'saltato', p, i: this.i } }

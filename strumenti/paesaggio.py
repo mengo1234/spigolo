@@ -15,46 +15,12 @@ def tif(nome):
     return dict(a=a, x0=t[3], y0=t[7], d=t[0], buono=buono)
 A, L = tif('area.tif'), tif('largo.tif')
 
-# ───────── Oltre il confine il modello della Provincia non c'è (la Zuckerhütl, i Feuerstein, i Tribulaun): lì si alzano le
-# creste fra le cime vere di OpenStreetMap, al loro posto e alla loro quota. Le selle e i fianchi fra una cima e l'altra sono approssimati.
-def utm32(lat, lon):
-    a, f = 6378137.0, 1 / 298.257223563; e2 = f * (2 - f); ep = e2 / (1 - e2); k = 0.9996
-    p, l = np.radians(lat), np.radians(lon - 9)
-    N = a / np.sqrt(1 - e2 * np.sin(p) ** 2); T = np.tan(p) ** 2; C = ep * np.cos(p) ** 2; A_ = l * np.cos(p)
-    m = a * ((1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256) * p - (3 * e2 / 8 + 3 * e2 ** 2 / 32 + 45 * e2 ** 3 / 1024) * np.sin(2 * p) + (15 * e2 ** 2 / 256 + 45 * e2 ** 3 / 1024) * np.sin(4 * p) - (35 * e2 ** 3 / 3072) * np.sin(6 * p))
-    return k * N * (A_ + (1 - T + C) * A_ ** 3 / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep) * A_ ** 5 / 120) + 500000, k * (m + N * np.tan(p) * (A_ * A_ / 2 + (5 - T + 9 * C + 4 * C * C) * A_ ** 4 / 24 + (61 - 58 * T + T * T + 600 * C - 330 * ep) * A_ ** 6 / 720))
-CIME = []
-for e in json.load(open(os.path.join(DATI, 'scaricati', 'osm.json'), encoding='utf8'))['elements']:
-    t = e.get('tags', {})
-    if t.get('natural') != 'peak': continue
-    try: q = float(t['ele'].replace(',', '.'))
-    except (KeyError, ValueError): continue
-    E_, N_ = utm32(e['lat'], e['lon']); x, z = E_ - CE, CN - N_
-    if z < -7000 or x < -9000: CIME.append((x, z, q))
-CIME = np.array(CIME)
-def creste():
-    """Le cime unite alla più vicina, come fanno i crinali (albero più corto)."""
-    dentro = {0}; out = []; D = np.hypot(CIME[:, None, 0] - CIME[None, :, 0], CIME[:, None, 1] - CIME[None, :, 1])
-    while len(dentro) < len(CIME):
-        i = sorted(dentro); f = [k for k in range(len(CIME)) if k not in dentro]; s = D[np.ix_(i, f)]; a, b = np.unravel_index(int(np.argmin(s)), s.shape)
-        out.append((i[a], f[b])); dentro.add(f[b])
-    return [(a, b) for a, b in out if D[a, b] < 4200]
-CRESTE = creste()
-def mosso(x, z, passo, seme):
-    X = x / passo; Z = z / passo; i = np.floor(X); j = np.floor(Z); u = X - i; v = Z - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v)
-    c = lambda a, b: np.modf(np.abs(np.sin(a * 127.1 + b * 311.7 + seme) * 43758.5453))[0]
-    return (c(i, j) * (1 - u) + c(i + 1, j) * u) * (1 - v) + (c(i, j + 1) * (1 - u) + c(i + 1, j + 1) * u) * v
-def tende(x, z):
-    h = np.full(np.shape(x), 1500.0)
-    ondul = (mosso(x, z, 620, 1) - .5) * 260 + (mosso(x, z, 260, 2) - .5) * 120 + (mosso(x, z, 110, 3) - .5) * 50
-    for a, b in CRESTE:
-        (ax, az, ah), (bx, bz, bh) = CIME[a], CIME[b]; ex, ez = bx - ax, bz - az; l2 = ex * ex + ez * ez or 1; l = np.sqrt(l2)
-        t = np.clip(((x - ax) * ex + (z - az) * ez) / l2, 0, 1); d = np.hypot(x - ax - ex * t, z - az - ez * t); via = np.minimum(1, np.minimum(np.hypot(x - ax, z - az), np.hypot(x - bx, z - bz)) / 500)
-        h = np.maximum(h, ah + (bh - ah) * t - .13 * l * 4 * t * (1 - t) - .5 * d - 170 * (1 - np.exp(-d / 420)) + ondul * via * np.minimum(1, .25 + d / 700))
-    return h
+# ───────── Oltre il confine il modello della Provincia non c'è (la Zuckerhütl, i Feuerstein, i Tribulaun): lì le quote vere sono quelle di Copernicus
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from orizzonte import quota as copernicus
 def cuci(vero, buono, x, z, giri=400):
-    """Dove manca il modello mette le creste, corrette perché al confine combacino."""
-    t = tende(x, z); s = np.where(buono, vero - t, 0.0)
+    """Dove manca il modello mette Copernicus, corretto perché al confine combaci."""
+    t = copernicus(x, z); s = np.where(buono, vero - t, 0.0)
     for _ in range(giri):
         p = np.pad(s, 1, mode='edge'); s = np.where(buono, vero - t, (p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]) * .2475)
     return np.where(buono, vero, t + s)
@@ -122,13 +88,6 @@ LX, LZ = np.meshgrid(-LM + np.arange(LN) * LP, -LM + np.arange(LN) * LP)
 lont = quota(LX, LZ)[0]
 q = np.clip(np.round(lont - 500), 0, 65535).astype(np.int64)     # al metro, differenze nei due versi: si comprime bene
 dq = (np.diff(np.diff(np.pad(q, ((1, 0), (1, 0))), axis=0), axis=1) % 65536).astype('<u2')
-
-# ───────── La cinta a nord, oltre il bordo del modello: dalla Zuckerhütl ai Tribulaun, a 100 m
-CP, CX, CZ, CW, CH = 100, -15200, -16800, 235, 41                # arriva a z = -12800, dove comincia il quadrato vero
-XX, ZZ = np.meshgrid(CX + np.arange(CW) * CP, CZ + np.arange(CH) * CP); vq, vd = quota(XX, ZZ)
-cinta = cuci(vq, vd > 30, XX, ZZ, 60)
-sfuma = np.clip((ZZ - CZ) / 900, 0, 1); cinta = 1300 + (cinta - 1300) * sfuma   # dietro scende: non si vede
-cinta16 = np.clip(np.round(cinta - 500), 0, 65535).astype(np.int64); cinta16 = (np.diff(cinta16, axis=1, prepend=0) % 65536).astype('<u2')
 
 # le ombre proprie delle montagne: il sole del gioco è fisso (da sud-ovest, 28°), quindi si calcolano una volta
 def a_passi(h, di, dj):
@@ -215,14 +174,11 @@ for r in torrenti:
     largo = np.clip(1.1 + np.sqrt(p[:, 2] / 1e6) * 2.1, 1.2, 8)
     fiumi.append([[round(float(a), 1), round(float(b), 1), round(float(w), 1)] for (a, b), w in zip(p[:, :2], largo)])
 
-dati = res8.tobytes() + roccia8.tobytes() + dq.tobytes() + ombra8.tobytes() + cinta16.tobytes()
+dati = res8.tobytes() + roccia8.tobytes() + dq.tobytes() + ombra8.tobytes()
 with open(os.path.join(USCITA, 'paesaggio.dat'), 'wb') as f: f.write(gzip.compress(dati, 9, mtime=0))
-json.dump(dict(fine=dict(w=FW, h=FH, passo=P / 2), lontano=dict(w=LN, passo=LP, x0=-LM), cinta=dict(w=CW, h=CH, passo=CP, x0=CX, z0=CZ), torrenti=fiumi), open(os.path.join(USCITA, 'paesaggio.json'), 'w'), separators=(',', ':'))
+json.dump(dict(fine=dict(w=FW, h=FH, passo=P / 2), lontano=dict(w=LN, passo=LP, x0=-LM), torrenti=fiumi), open(os.path.join(USCITA, 'paesaggio.json'), 'w'), separators=(',', ':'))
 print('torrenti', len(fiumi), sum(map(len, fiumi)), 'punti; paesaggio.dat', os.path.getsize(os.path.join(USCITA, 'paesaggio.dat')), 'byte')
 
-if '--vedilontano' in sys.argv:   # il quadrato lontano e la cinta, in chiaroscuro
-    out = np.concatenate([np.repeat(np.repeat(cinta, 2, 0), 2, 1)[:, :410], np.pad(lont[::2, ::2], ((0, 0), (48, 0)), mode='edge')[:, :410]]); gy, gx_ = np.gradient(out, 50)
-    Image.fromarray((np.clip(.6 + (gx_ + gy) * .5, 0, 1) * 255).astype(np.uint8)).resize((1230, out.shape[0] * 3)).crop((0, 0, 1230, 900)).save(sys.argv[sys.argv.index('--vedilontano') + 1])
 if '--vedi' in sys.argv:   # immagini di controllo: ombreggiatura con roccia (rosso) e torrenti (blu)
     from PIL import ImageDraw
     s = np.clip(.62 + (gx + gz) * .45, 0, 1) * 255; rgb = np.stack([s, s, s], -1)

@@ -80,7 +80,7 @@ export class Cubi {
     if (this.box) return; const s = document.createElement('style'); s.textContent = STILE; document.head.append(s)
     this.box = Object.assign(document.createElement('div'), { id: 'cuboBox' }); dove.append(this.box)
   }
-  mostra() { const h = this.ho; if (!this.box) return; this.box.classList.toggle('su', !!h); if (!h) return; const O = OGGETTI[h.id]; this.box.style.background = `linear-gradient(180deg, ${O.colore}, #10233c 160%)`; this.box.innerHTML = `<span class="n">${h.n > 1 ? h.n : ''}</span><span class="ico2">${ICONE[h.id]}</span><span class="fig">${O.figura}</span><b>${O.breve ?? O.come}</b>` }
+  mostra() { const h = this.ho; if (!this.box) return; this.box.classList.toggle('su', !!h); if (!h) return; const O = OGGETTI[h.id]; this.box.style.background = `linear-gradient(180deg, ${O.colore}, #10233c 160%)`; this.box.innerHTML = `<span class="n">${h.n > 1 ? h.n : ''}</span><span class="ico2">${ICONE[h.id]}</span><span class="fig">${O.figura}</span><b>${O.breve ?? O.come}</b><kbd class="segno"></kbd>`; this.segna?.() }
 
   dai(id) {
     if (!id) { const C = Object.entries(OGGETTI).filter(([k]) => k !== this.ultimo || k === 'palla'); let r = Math.random() * C.reduce((s, [, o]) => s + o.peso, 0); id = C.find(([, o]) => (r -= o.peso) <= 0)?.[0] ?? 'palla' }
@@ -146,7 +146,7 @@ export class Cubi {
     if (h) {
       h.t += dt; const O = OGGETTI[h.id], libero = !d.caduta && !d.trick && h.t > 0.35
       let via = null
-      if (S.demo) { if (h.t > 2.2 && (O.gesto !== 'lancio' || this.bersaglio(d) || h.t > 6)) via = { mano: 'D' } } else if (libero) { via = this.gesti.leggi(S.m, O.gesto); if (via?.gesto === 'ruggito') S.mani = -0.8 } else this.gesti.azzera()
+      if (S.demo) { if (h.t > 2.2 && (O.gesto !== 'lancio' || this.bersaglio(d) || h.t > 6)) via = { mano: 'D' } } else if (libero) { via = S.m?.leva ? (S.m.usa ? { gesto: O.gesto, mano: 'D' } : null) : this.gesti.leggi(S.m, O.gesto); if (via?.gesto === 'ruggito') S.mani = -0.8 } else this.gesti.azzera()
       const l = this.gesti.caricata ?? 'D'; this.box?.classList.toggle('carico', !!this.gesti.caricata)
       const m = this.mani[h.id], p = A.mano?.(l === 'S' ? 0 : 1); for (const q of Object.values(this.mani)) q.visible = q === m && !!p && !d.caduta
       if (p) { m.position.copy(p); m.position.y += h.id === 'pallone' ? 0.24 : 0.12; m.rotation.y = this.t * (h.id === 'yeti' ? 3 : 0.6) }
