@@ -21,6 +21,8 @@ Piste del gioco in `src/piste.js`; il salto vero si riconosce in `src/salto.js`.
 Veri: terreno (5 m vicino, 25, 50 e 100 m le montagne lontane), tracciati e colori delle piste, linee degli impianti, posizione e nome dei rifugi, contorni dei boschi (OpenStreetMap: `Spigolo-dati/lavoro/boschi.py`), contorni degli edifici del paese (`Spigolo-dati/lavoro/edifici.py` poi `node strumenti/edifici.mjs`); tipo e colori delle case a occhio.
 Inventati: larghezza delle piste, neve, il singolo albero dentro al bosco (e oltre 5 km dalla zona i boschi si vanno a quota), piazzali, gente. I rifugi senza foto sono varianti di uno stesso modello.
 
+**Il bosco** (`src/alberi.js`): abete rosso in tre forme, larice spoglio d'inverno (a gruppi), cirmolo verso il limite del bosco (circa 2070 m), alberelli ai margini. Tre livelli di dettaglio che si sfumano: modelli veri entro 30 m, leggeri entro 95 m, poi un cartello di due triangoli per albero fino a 1,3 km. La proporzione fra le specie e la posizione dei singoli alberi sono inventate.
+
 **Montagne, rocce e acqua** (`src/paesaggio.js`, dati `public/racines/paesaggio.dat` e `.json` da `python -I strumenti/paesaggio.py <cartella Spigolo-dati>`): le montagne fino a 12,8 km hanno la forma vera (rilievo della Provincia di Bolzano) con le ombre portate; pareti e sassaie dove il rilievo a 2,5 m è ripido e aspro; il bacino dell'innevamento accanto alla Rinneralm, con la recinzione. Il marmo chiaro delle cime Weißen e il gneiss bruno del resto sono a occhio.
 Approssimati o inventati: il contorno del bacino (letto a occhio dalle mappe dall'alto), il singolo masso, le punte delle rocce, il disegno della pietra, il corso dei ruscelli (calcolato da dove l'acqua scenderebbe sul rilievo), la larghezza e i ponti di neve, le strisce del battipista.
 
@@ -76,4 +78,4 @@ Provato con un attore 3D dagli angoli noti ripreso da una finta fotocamera (`pro
 
 MediaPipe (libreria, wasm e modelli Pose Landmarker) di Google, Apache 2.0. three.js, MIT. Caratteri Barlow, SIL OFL 1.1.
 
-Modelli fatti in Blender: `strumenti/tuta.py` (completo da sci), `strumenti/scarpone.py` (scarpone e attacco), `strumenti/ramo.py` (ramo di abete).
+Modelli fatti in Blender: `strumenti/tuta.py` (completo da sci), `strumenti/scarpone.py` (scarpone e attacco), `strumenti/alberi.py` (rami di abete rosso, larice e cirmolo, corteccia e neve: `public/alberi/atlante.webp`).

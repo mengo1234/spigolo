@@ -35,7 +35,8 @@ def scatola(mat,c,dim,smusso=0.004,rx=0,ry=0,rz=0):
     o=bpy.data.objects.new('c',me); bpy.context.collection.objects.link(o)
     o.scale=(dim[0],dim[2],dim[1]); bpy.context.view_layer.objects.active=o; o.select_set(True); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); o.select_set(False)
     o.location=B(*c); o.rotation_mode='XZY'; o.rotation_euler=(rx,-rz,ry)
-    mod(o,'BEVEL',width=min(smusso,min(dim)*0.45),segments=2,limit_method='ANGLE'); aggiungi(mat,o)
+    if smusso: mod(o,'BEVEL',width=min(smusso,min(dim)*0.45),segments=2,limit_method='ANGLE')
+    aggiungi(mat,o)
 def cilindro(mat,a,b,r,n=10,smusso=0.0012,r2=None):
     a,b=B(*a),B(*b); bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=n,radius1=r,radius2=r if r2 is None else r2,depth=(b-a).length)
     me=bpy.data.meshes.new('c'); bm.to_mesh(me); bm.free(); o=bpy.data.objects.new('c',me); bpy.context.collection.objects.link(o)
@@ -47,6 +48,7 @@ def filo(mat,punti,r,chiuso=False):
     s=cu.splines.new('BEZIER'); s.bezier_points.add(len(punti)-1)
     for p,q in zip(s.bezier_points,punti): p.co=B(*q); p.handle_left_type=p.handle_right_type='AUTO'
     s.use_cyclic_u=chiuso; cu.resolution_u=4
+    cu.resolution_u=3
     o=bpy.data.objects.new('f',cu); bpy.context.collection.objects.link(o); aggiungi(mat,o)
 
 # ── scafo: [z, mezza larghezza, fondo, cima]
@@ -74,40 +76,42 @@ def G(y,a,f=1.0):
     w,d=interp(GA,y); c,s=math.cos(a),math.sin(a)
     return (math.copysign(abs(c)**0.8,c)*w*f, y, zc(y)+math.copysign(abs(s)**0.8,s)*d*f)   # a=+pi/2 dietro, -pi/2 davanti
 def fondo_g(a): s=math.sin(a); return 0.168+0.02*max(0,-s)-0.014*(1-abs(s))
-def cima_g(a): s=math.sin(a); return 0.31+0.03*max(0,s)**2-0.006*max(0,-s)
+def cima_g(a): s=math.sin(a); return 0.268+0.022*max(0,s)**2-0.006*max(0,-s)   # più su è tutto sotto i pantaloni
 N=36; R=9
 o=loft(range(R),N,lambda i,j:B(*G(fondo_g(j/N*math.tau)+(cima_g(j/N*math.tau)-fondo_g(j/N*math.tau))*i/(R-1),j/N*math.tau,1.03)),False)
 mod(o,'SOLIDIFY',thickness=0.006,offset=0); mod(o,'BEVEL',width=0.0022,segments=2,limit_method='ANGLE'); aggiungi('gambale',o)
 # lembo che si sovrappone sul davanti
-o=loft(range(8),14,lambda i,j:B(*G(0.19+0.105*i/7,-math.pi/2-0.15+j/13*0.95,1.085)),False)
+o=loft(range(6),14,lambda i,j:B(*G(0.19+0.07*i/5,-math.pi/2-0.15+j/13*0.95,1.05)),False)
 # (striscia aperta: si tolgono le facce che richiudono l'anello)
 bm=bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[f for i,f in enumerate(bm.faces) if i%14==13],context='FACES_ONLY'); bm.to_mesh(o.data); bm.free()
 mod(o,'SOLIDIFY',thickness=0.004,offset=0); mod(o,'BEVEL',width=0.0015,segments=2); aggiungi('gambale',o)
-# scarpetta morbida che spunta e linguetta
-o=loft(range(4),28,lambda i,j:B(*G(0.3+0.052*i/3,j/40*math.tau,0.94-0.02*(i==3))),False); mod(o,'SOLIDIFY',thickness=0.012,offset=0); mod(o,'BEVEL',width=0.004,segments=1); aggiungi('nero',o)
-filo('nero',[G(y,a,0.99) for y,a in ((0.335,-math.pi/2-0.5),(0.372,-math.pi/2),(0.335,-math.pi/2+0.5))],0.011)
+# scarpetta morbida che spunta appena dal gambale
+o=loft(range(3),28,lambda i,j:B(*G(0.255+0.03*i/2,j/28*math.tau,0.94-0.03*(i==2))),False); mod(o,'SOLIDIFY',thickness=0.01,offset=0); aggiungi('nero',o)
 PRE=''
 def sul_g(y,a,f): return Vector(G(y,a,f))
 def gancio(lato,punto,a0,a1,largo):
     """punto(a,f) = superficie; il gancio va dall'angolo a0 (interno) ad a1 (esterno)."""
-    arco=[punto(a0+(a1-a0)*k/6,1.07) for k in range(7)]
+    arco=[punto(a0+(a1-a0)*k/6,1.035) for k in range(7)]
     filo('metallo',arco,0.0021)                                         # tirante
-    m=Vector(punto(a0+(a1-a0)*0.62,1.11)); n=(m-Vector(punto(a0+(a1-a0)*0.62,0.9))).normalized()
+    m=Vector(punto(a0+(a1-a0)*0.74,1.045)); n=(m-Vector(punto(a0+(a1-a0)*0.74,0.9))).normalized()
     t=(Vector(arco[-1])-Vector(arco[-3])).normalized()
     for k in range(5):                                                   # cremagliera
-        q=Vector(punto(a1+0.02*k*lato,1.085)); scatola('metallo',tuple(q),(0.004,0.02,0.005),0.001,0,0,-math.atan2(n.x,n.y))
+        q=Vector(punto(a1+0.02*k*lato,1.045)); scatola('metallo',tuple(q),(0.004,0.02,0.005),0,0,0,-math.atan2(n.x,n.y))
     ang=-math.atan2(n.x,n.y)
-    scatola('metallo',tuple(m+n*0.003),(largo,0.019,0.0095),0.0035,0,0,ang)     # leva
-    scatola('acceso',tuple(m+n*0.008),(largo*0.5,0.012,0.004),0.0015,0,0,ang)
-    for d in (-1,1): cilindro('nero',tuple(m-t*largo*0.45*d-n*0.004),tuple(m-t*largo*0.45*d+n*0.006),0.0042,10)
+    scatola('nero',tuple(m+n*0.004),(largo,0.023,0.012),0.004,0,0,ang)          # leva: grossa e scura, si legge sul guscio chiaro
+    scatola('metallo',tuple(m+n*0.011),(largo*0.66,0.013,0.004),0.0015,0,0,ang)
+    scatola('acceso',tuple(m+n*0.011+t*largo*0.4),(largo*0.2,0.019,0.006),0.0015,0,0,ang)
+    for d in (-1,1): cilindro('nero',tuple(m-t*largo*0.45*d-n*0.004),tuple(m-t*largo*0.45*d+n*0.006),0.0042,8,0)
 for lato,nome in ((1,'d'),(-1,'s')):
     PARTI.clear() if False else None
     salva={k:(list(v[0]),list(v[1]),list(v[2])) for k,v in PARTI.items()}
     ang=(lambda a:a) if lato>0 else (lambda a:math.pi-a)
     # due ganci sul collo del piede e due sul gambale, con la leva verso l'esterno
-    for z,a0,a1 in ((-0.072,2.25,0.55),(-0.018,2.35,0.6)):
-        gancio(lato,lambda a,f,z=z:S(z,ang(a),f),a0,a1,0.042)
+    for z,a0,a1 in ((-0.078,2.25,0.3),(-0.014,2.35,0.4)):
+        gancio(lato,lambda a,f,z=z:S(z,ang(a),f),a0,a1,0.052)
     PRE='c_'
+    for y in (0.212,):   # il secondo e la fascia stanno sotto i pantaloni: non si disegnano
+        gancio(lato,lambda a,f,y=y:G(y,ang(a),f),-2.25,-0.1,0.05)
     # snodi del gambale e fregio laterale
     for s in (-1,1):
         p=Vector(G(0.186,0 if s>0 else math.pi,1.05))

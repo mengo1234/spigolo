@@ -263,11 +263,15 @@ const STAZIONI = {
 
 /** Il piazzale di neve battuta sotto una costruzione: piano dentro l'impronta, poi scende a raccordarsi col pendio,
  *  così niente resta sospeso. `quota` è il terreno vero, `oggetto` la costruzione già posata. */
+let viaDi = null
+/** Il paese dice dove passano le strade: lì il piazzale resta sotto, non copre l'asfalto. */
+export const segnaStrade = (f) => { viaDi = f }
 export function scarpata(quota, oggetto, w, z0, z1, neve) {
   const m = 10, g = new THREE.PlaneGeometry(2 * (w + m), z1 - z0 + 2 * m, 36, 48).rotateX(-Math.PI / 2).translate(0, 0, (z0 + z1) / 2), p = g.attributes.position
   const c = Math.cos(oggetto.rotation.y), s = Math.sin(oggetto.rotation.y), o = oggetto.position
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i), h = quota(o.x + x * c + z * s, o.z - x * s + z * c) - o.y
+    const x = p.getX(i), z = p.getZ(i), X = o.x + x * c + z * s, Z = o.z - x * s + z * c, h = quota(X, Z) - o.y
+    if (viaDi?.(X, Z)) { p.setY(i, h - 0.8); continue }
     const d = Math.hypot(Math.max(0, Math.abs(x) - w), Math.max(0, z0 - z, z - z1)), t = Math.min(1, d / m), k = t * t * (3 - 2 * t)
     const mosso = 0.14 * Math.sin(x * 0.9 + z * 0.4) * Math.sin(z * 0.7 - x * 0.3) * Math.min(1, d / 2)
     p.setY(i, h < 0 ? -0.05 * (1 - k) + (h - 0.5) * k + mosso : -0.05 - 0.6 * k)
