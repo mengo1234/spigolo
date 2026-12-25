@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import * as K from './persone-corpo.js'
 import { Posa, spegni } from './persone-ossa.js'
 import { vesti, tinteggia, dado } from './persone-guardaroba.js'
-import { Corpo, AZIONI, B, liscio } from './movimenti.js'
+import { Corpo, AZIONI, B, liscio, vaga } from './movimenti.js'
 import { Cose, Schizzi, Fumo } from './persone-cose.js'
 import { battito } from './schlager.js'
 import { NATURA } from './natura.js'
@@ -58,7 +58,7 @@ class Persona {
   constructor(gruppo, d, seme) {
     this.gruppo = gruppo; this.d = d; this.seme = seme; this.spec = vesti(d.tipo, seme, d); this.riga = -1; this.liv = 3; this.prima = 3; this.mix = 1; this.maglie = [null, null]; this.resto = Math.random() * .1; this.dist = 1e9; this.davanti = true
     this.corpo = new Corpo(new Posa(this.spec.forma, this.spec.scala * (d.scala ?? 1)), seme, d.energia ?? .35 + .6 * ((seme * 7919 % 97) / 97)); const c = this.corpo; c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.suolo = (x, z) => gruppo.suolo(x, z, this)
-    this.m = { b: 0, coro: false, hey: false, fa: d.fa2, bicchiere: -1, ...d.m }; this.rif = { id: contaId++, x: 0, y: 0, z: 0, r: .32, alto: 1.7, bambino: this.spec.bambino, stato: 'festa', rifugio: gruppo.nome }
+    this.m = { b: 0, coro: false, hey: false, fa: d.fa2, bicchiere: -1, ...d.m }; this.m.libere ??= !d.recita && this.m.bicchiere < 0 && !(d.cose ?? []).some(([l]) => l !== 'T'); this.rif = { id: contaId++, x: 0, y: 0, z: 0, r: .32, alto: 1.7, bambino: this.spec.bambino, stato: 'festa', rifugio: gruppo.nome }
     this.t = (seme * 37 % 100); this.saluta = 0; this.riposoSaluto = 0; this.allarme = null; this.pieno = .55 + .45 * ((seme * 31 % 17) / 17); this.cose = []; this.s = d.s ?? 0; this.fermo = 0; this.vista = false; this.rientra = 0; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z; c.giro = QUI.g; c.y = c.suolo(c.x, c.z) }
   }
   /** Rimette la persona al suo posto, come se niente fosse. */
@@ -176,10 +176,11 @@ export class Persone {
   nelMondo(g, q) { return V.set(q.x, q.y, q.z).applyMatrix4(g.G.matrixWorld) }
   /** Segue la sua strada a passo d'uomo, si ferma alle soste, riparte. */
   cammina(p, dt) {
-    const { corpo: c, d, gruppo: g } = p, v = d.v ?? .95; if (p.fermo > 0) { p.fermo -= dt; c.vx *= .8; c.vz *= .8; return }
-    let k = 1; if (!d.senzaFila) { const e = g.eroe, dx = e.x - c.x, dz = e.z - c.z, dd = Math.hypot(dx, dz); if (dd < 1.5 && dx * Math.sin(c.giro) + dz * Math.cos(c.giro) > 0) k = 0 }
-    const s0 = p.s; p.s += v * dt * k; d.via.a(p.s, QUI); c.vx = k ? (QUI.x - c.x) / dt : 0; c.vz = k ? (QUI.z - c.z) / dt : 0; const vv = Math.hypot(c.vx, c.vz); if (vv > v * 1.6) { c.vx *= v * 1.6 / vv; c.vz *= v * 1.6 / vv } c.x += c.vx * dt; c.z += c.vz * dt; c.y = c.suolo(c.x, c.z); if (k) c.giro += gira(QUI.g - c.giro) * Math.min(1, dt * 6)
-    if (d.soste) { const L = d.via.lunga, a = ((s0 % L) + L) % L, z = a + v * dt * k; for (const [s, quanto] of d.soste) if (a < s && z >= s) p.fermo = quanto * (.7 + .6 * Math.random()) }
+    const { corpo: c, d, gruppo: g } = p, v0 = d.v ?? .95; let k = p.fermo > 0 ? 0 : 1; if (p.fermo > 0) p.fermo -= dt; if (k && !d.senzaFila) { const e = g.eroe, dx = e.x - c.x, dz = e.z - c.z, dd = Math.hypot(dx, dz); if (dd < 1.5 && dx * Math.sin(c.giro) + dz * Math.cos(c.giro) > 0) k = 0 }
+    // parte e si ferma con calma, e l'andatura cambia un po' da un passo all'altro
+    p.lancio = (p.lancio ?? k) + (k - (p.lancio ?? k)) * Math.min(1, dt * (k ? 2.4 : 3.6)); if (!k && p.lancio < .06) { p.lancio = 0; c.vx = c.vz = 0; return } k = 1; const v = v0 * p.lancio * (1 + (d.senzaFila ? 0 : .10 * vaga(p.t * .7, p.seme)))
+    const s0 = p.s; p.s += v * dt; d.via.a(p.s, QUI); c.vx = k ? (QUI.x - c.x) / dt : 0; c.vz = k ? (QUI.z - c.z) / dt : 0; const vv = Math.hypot(c.vx, c.vz); if (vv > v * 1.6) { c.vx *= v * 1.6 / vv; c.vz *= v * 1.6 / vv } c.x += c.vx * dt; c.z += c.vz * dt; c.y = c.suolo(c.x, c.z); if (k) c.giro += gira(QUI.g - c.giro) * Math.min(1, dt * 6)
+    if (d.soste) { const L = d.via.lunga, a = ((s0 % L) + L) % L, z = a + v * dt; for (const [s, quanto] of d.soste) if (a < s && z >= s) p.fermo = quanto * (.7 + .6 * Math.random()) }
   }
 
   // ───────── Paura, fuga, cadute
