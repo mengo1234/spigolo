@@ -158,11 +158,11 @@ export class Officina {
     for (const [i, v] of [[0, 1], [passi, -1]]) { const da = P.length / 3; for (let j = 0; j < k - 1; j++) { const a = (i * k + j) * 3; P.push(P[a], P[a + 1], P[a + 2]); N.push(N[a], N[a + 1], N[a + 2]); U.push(0, 0); Q.push(0) } for (let j = 1; j < k - 2; j++) I.push(...(v < 0 ? [da, da + j, da + j + 1] : [da, da + j + 1, da + j])) }
     return this.aggiungi(P, N, I, cosa, colore, U, Q)
   }
-  /** La maglia finita; `forme`: quante forme deve avere (per unirla a una lamina). */
-  geometria(forme = 0) {
+  /** La maglia finita; `forme`: quante forme deve avere (per unirla a una lamina); `mossa`: quale è quella dei pezzi che si muovono. */
+  geometria(forme = 0, mossa = 2) {
     const g = new THREE.BufferGeometry(); for (const [n, a, k] of [['position', this.P, 3], ['normal', this.N, 3], ['uv', this.U, 2], ['color', this.C, 3], ['strato', this.T, 2]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, k))
     if (this.ossa) { const n = this.W.length, J = new Uint16Array(n * 4), w = new Float32Array(n * 4); for (let i = 0; i < n; i++) { J[i * 4 + 1] = 1; w[i * 4] = 1 - this.W[i]; w[i * 4 + 1] = this.W[i] } g.setAttribute('skinIndex', new THREE.BufferAttribute(J, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(w, 4)) } // due ossa: piede e gamba
-    g.setIndex(this.I); if (forme) { g.morphTargetsRelative = true; g.morphAttributes.position = Array.from({ length: forme }, (_, i) => new THREE.Float32BufferAttribute(i === 2 ? this.F : new Float32Array(this.P.length), 3)) }
+    g.setIndex(this.I); if (forme) { g.morphTargetsRelative = true; g.morphAttributes.position = Array.from({ length: forme }, (_, i) => new THREE.Float32BufferAttribute(i === mossa ? this.F : new Float32Array(this.P.length), 3)) }
     return g
   }
 }

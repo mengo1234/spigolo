@@ -258,7 +258,7 @@ export class Sciatore {
       const sposta = V()
       for (const i of [0, 1]) { const q = V(0, SUOLA, TALLONE).applyQuaternion(this.piedi[i].quaternion).add(this.piedi[i].position); sposta.addScaledVector(q.clone().sub(cav[i]), 0.5); cav[i].copy(q) }
       anche.add(sposta); for (const q of ank) q.add(sposta)
-      if (p.scalzo) passoRigido(this.piedi, p.scalzo, ank, cav, (i) => piegaIn(ank[i], cav[i], COSCIA, TIBIA, V(i ? -0.25 : 0.25, 0.1, -1)), SUOLA, TALLONE)
+      this.attrezzi.allaccia(p.scalzo ?? 0); if (p.scalzo) passoRigido(this.piedi, p.scalzo, ank, cav, (i) => piegaIn(ank[i], cav[i], COSCIA, TIBIA, V(i ? -0.25 : 0.25, 0.1, -1)), SUOLA, TALLONE)
     }
     // La gamba esterna non può allungarsi oltre la sua misura: se serve, abbassa il bacino.
     for (let k = 0; k < 6; k++) for (let i = 0; i < 2; i++) { const d = ank[i].distanceTo(cav[i]) - (COSCIA + TIBIA) * 0.985; if (d > 0) { const v = cav[i].clone().sub(ank[i]).normalize().multiplyScalar(d); ank[0].add(v); ank[1].add(v); anche.add(v) } }

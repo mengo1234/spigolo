@@ -54,8 +54,8 @@ export class Vetrina {
       for (const i of [0, 1]) { const s = i ? 1 : -1, a = maglia(una(`a${s},${id},${l}`, () => attaccoTavola(s, l, D.c1, D.c2, F.alto < 0.01))); a.position.set(0, F.alto * 1.025, s * PASSO); a.rotation.y = -(90 - ATTACCHI[i]) * R; p.add(a) }
       p.rotation.x = P2; p.position.y = F.dietro; corpo.add(p)
     } else { // gli scarponi: il paio, leggermente aperto
-      this.matS ??= materiaAttrezzi(null, { neve: 0, consumo: 0.2 }); this.matS.map = foglioScarpone(id); this.matS.userData.U.uPieghe.value = 0.12; this.alto = 0.36; this.largo = 0.47
-      for (const s of [-1, 1]) { const o = new Scarpa(s, this.matS, fila === 'morbidi'); o.forma(id, l); o.position.set(s * 0.09, 0, s * 0.02); o.rotation.y = -s * 0.2; corpo.add(o) }
+      this.matS ??= materiaAttrezzi(null, { neve: 0, consumo: 0.2 }); this.matS.map = foglioScarpone(id); this.matS.userData.U.uPieghe.value = 0.12; this.matS.userData.U.uSnodo.value.set(0.186, 0.048, fila === 'morbidi' ? 0 : 1); this.alto = 0.36; this.largo = 0.47
+      for (const s of [-1, 1]) { const o = new Scarpa(s, this.matS, fila === 'morbidi'); o.forma(id, l); o.position.set(s * 0.09, 0, s * 0.02); o.rotation.y = -s * 0.2; corpo.add(o); o.ganci(1) }
     }
     if (vecchio) lasciaFoglio(vecchio); this.g.add(corpo); this.scena.salta = true
   }
@@ -66,6 +66,7 @@ export class Vetrina {
     const L = S.verticale, w = innerWidth, h = innerHeight, y = S.mondo.altezza(x, z), lungo = this.alto > 0.6; this.t += dt
     this.ferma = Math.max(0, this.ferma - dt); this.vel += ((this.calmo ? 0 : this.ferma ? 0 : 0.5) - this.vel) * (1 - Math.exp(-dt * 2.2)); this.gira += this.vel * dt; if (!this.ferma && this.lungo !== null && this.t > 1) { this.lungo = null; this.t = 5.2 }
     this.corpo.rotation.y = this.gira; this.corpo.position.set(0, 0, 0); this.g.position.set(x, y + 0.05 + 0.012 * Math.sin(this.t * 1.4), z)
+    if (this.fila === 'scarponi') { const q = 1 - liscio(limita((this.t - 1.1) / 0.45, 0, 1)); this.corpo.children.forEach((o, i) => o.ganci?.(i ? 1 - liscio(limita((this.t - 1.7) / 0.45, 0, 1)) : q)) } // i ganci si chiudono, uno scarpone alla volta
     // prima tutto intero, poi la camera ci va vicino e lo percorre dalla punta alla coda
     const giro = this.t % 17, vicino = !lungo ? 0 : this.lungo !== null ? 1 : this.calmo ? 0 : liscio(limita((giro - 2.2) / 1.6, 0, 1)) * (1 - liscio(limita((giro - 14.6) / 1.6, 0, 1))), u = this.lungo ?? Math.cos(limita((giro - 3) / 11.4, 0, 1) * Math.PI)
     this.dove = u; const foglio = document.getElementById('mioFoglio'), libero = L ? foglio.offsetTop / h : 1, fine = L ? w : w - foglio.offsetWidth, ul = this.el.children[1], inizio = (this.el.offsetLeft + (ul?.offsetWidth ?? 0)) * (lungo ? 1 : 0.55), spazio = (fine - inizio) / w, // il pezzo sta fra le tacche e il bordo

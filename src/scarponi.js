@@ -41,15 +41,20 @@ export function telo(o, S, dove, nu, nv, alto, cosa, colore, { orlo = 0.006, chi
   if (giro) for (let i = 0; i <= nu; i++) for (let q = 0; q < 3; q++) { const a = i * w * 3 + q, b = a + nv * 3, s = N[a] + N[b]; N[a] = N[b] = s }
   return o.aggiungi(P, N, I, cosa, colore, U, Q)
 }
+/** Di quanto girano, da aperti, leva e tirante (radianti). */
+const APRE = [-1.75, 0.5]
 /** Un gancio sulla superficie: cremagliera da una parte, tirante e leva con la vite di regolazione dall'altra. a0 → a1: dalla cremagliera alla leva. */
-function gancio(o, S, t, a0, a1, { leva = 0xc3c8ce, base = 0x16181c, scala = 1, dente = 2, acceso = 0xf2601d } = {}) {
+function gancio(o, S, t, a0, a1, { leva = 0xc3c8ce, base = 0x16181c, scala = 1, dente = 2, acceso = 0xf2601d, apre = APRE[0] } = {}) {
   const passo = (a1 - a0), su = Math.sign(passo), W = 0.021 * scala, arco = Math.abs(S(t, a1).distanceTo(S(t, a0)))
   // cremagliera a quattro denti
   for (let k = 0; k < (o.livello === 2 ? 2 : 4); k++) o.sopra(S.qui(t, a0 - su * 0.085 * scala * (k - 1)), () => { o.scatola(0.0046, 0.0052, W, COSA.metallo, 0xb9bec5, 0, 0.0022, 0, 0, 0, 0.35 * su, 0.0011) })
   o.sopra(S.qui(t, a0), () => o.scatola(0.024 * scala, 0.0022, W * 1.08, COSA.metallo, 0x9ea4ab, 0, 0.0006, 0, 0, 0, 0, 0.0008))
+  // aprendosi la leva gira sulla cerniera verso fuori; il tirante si allenta e si alza dalla cremagliera
+  const Q = S.qui(t, a1), perno = Q.p.clone().addScaledVector(Q.n, 0.006), asse = Q.a.clone().cross(Q.n).normalize(), apri = (ang) => { const q = new THREE.Quaternion().setFromAxisAngle(asse, ang * su); return (v) => { v.sub(perno).applyQuaternion(q).add(perno) } }
   // tirante: due fili e il ponticello che prende il dente
+  o.muovi = apri(APRE[1])
   const am = a0 - su * 0.085 * scala * (dente - 1) - su * 0.02, ap = a1 - su * 0.30 * scala, pt = (a, z, h) => { const { p, n, a: dx } = S.qui(t, a, h); return p.addScaledVector(V().crossVectors(dx, n).normalize(), z).toArray() }
-  const n = 6, A = Array.from({ length: n + 1 }, (_, i) => pt(am + (ap - am) * i / n, -W * 0.4, 0.0052)), B = Array.from({ length: n + 1 }, (_, i) => pt(ap + (am - ap) * i / n, W * 0.4, 0.0052)); o.filo([...A, ...B], 0.00125 * scala, COSA.metallo, 0xd6dade, { lati: 5, passi: 26, chiuso: true, teso: 0.15 })
+  const n = 6, A = Array.from({ length: n + 1 }, (_, i) => pt(am + (ap - am) * i / n, -W * 0.4, 0.0052)), B = Array.from({ length: n + 1 }, (_, i) => pt(ap + (am - ap) * i / n, W * 0.4, 0.0052)); o.filo([...A, ...B], 0.00125 * scala, COSA.metallo, 0xd6dade, { lati: 5, passi: 26, chiuso: true, teso: 0.15 }); o.muovi = null
   // leva: basetta, vite di regolazione, braccio curvo che segue lo scafo, con la finestra
   o.sopra(S.qui(t, a1), () => {
     o.scatola(0.03 * scala, 0.0035, W * 1.02, COSA.plastica, base, 0, 0.001, 0, 0, 0, 0, 0.0014)
@@ -57,8 +62,8 @@ function gancio(o, S, t, a0, a1, { leva = 0xc3c8ce, base = 0x16181c, scala = 1, 
     o.tondo([su * 0.003, 0.0062, -W * 0.56], [su * 0.003, 0.0062, W * 0.56], 0.0021 * scala, COSA.metallo, 0xdfe3e7, 8)
     o.tondo([-su * 0.013 * scala, 0.0066, 0], [-su * 0.002, 0.0066, 0], 0.0034 * scala, COSA.vernice, acceso, 8); for (let k = 0; k < (o.livello ? 0 : 5); k++) o.tondo([-su * (0.004 + k * 0.0021) * scala, 0.0066, 0], [-su * (0.0049 + k * 0.0021) * scala, 0.0066, 0], 0.0039 * scala, COSA.metallo, 0xb4bac0, 10)
   })
-  const L = [], lungo = (0.044 * scala) / Math.max(0.02, arco) * Math.abs(passo); for (let i = 0; i <= 8; i++) { const k = i / 8, q = S.qui(t, a1 + su * 0.02 - su * lungo * k, 0.0088 + 0.0022 * Math.sin(k * 2.6) - 0.0015 * k); L.push(q.p.toArray()) }
-  const assi = S.qui(t, a1).a.clone().cross(S.normale(t, a1)); striscia(o, L, (k) => W * (k < 0.15 ? 0.86 : 0.98 - 0.32 * dolce(0.55, 1, k)), 0.0026 * scala, assi, COSA.metallo, leva); striscia(o, L.slice(3, 7), () => W * 0.42, 0.0032 * scala, assi, COSA.gomma, base)
+  o.muovi = apri(apre); const L = [], lungo = (0.044 * scala) / Math.max(0.02, arco) * Math.abs(passo); for (let i = 0; i <= 8; i++) { const k = i / 8, q = S.qui(t, a1 + su * 0.02 - su * lungo * k, 0.0088 + 0.0022 * Math.sin(k * 2.6) - 0.0015 * k); L.push(q.p.toArray()) }
+  const assi = S.qui(t, a1).a.clone().cross(S.normale(t, a1)); striscia(o, L, (k) => W * (k < 0.15 ? 0.86 : 0.98 - 0.32 * dolce(0.55, 1, k)), 0.0026 * scala, assi, COSA.metallo, leva); striscia(o, L.slice(3, 7), () => W * 0.42, 0.0032 * scala, assi, COSA.gomma, base); o.muovi = null
 }
 /** Una bandella rigida che passa per i punti, larga lungo `lato`. */
 function striscia(o, punti, larga, spessa, lato, cosa, colore) { const inv = new THREE.Quaternion().setFromUnitVectors(lato.clone().normalize(), V(0, 0, 1)), M = new THREE.Matrix4().makeRotationFromQuaternion(inv.clone().invert()); o.pila.push(o.M.clone()); o.M.multiply(M); o.fascia(punti.map((p) => V(...p).applyQuaternion(inv).toArray()), larga, spessa, cosa, colore, 12); o.M = o.pila.pop() }
@@ -159,7 +164,7 @@ export function geometriaSci(id, lato, livello = 0) {
   else for (const t of [1.55, 2.3]) o.sopra(K.qui(t, Math.PI * 1.5, 0.0062), () => { o.metti(new THREE.CylinderGeometry(0.0068, 0.0075, 0.003, 14), C.metallo, 0xc3c8ce, 0, 0.0015, 0); o.metti(new THREE.CylinderGeometry(0.0034, 0.0034, 0.0006, 6), C.gomma, 0x0a0b0d, 0, 0.0031, 0) })
   // snodi
   for (const a of [0, Math.PI]) o.sopra(K.qui(1.75, a, 0.0035), () => { o.metti(new THREE.CylinderGeometry(0.0155, 0.0168, 0.0036, 22), C.metallo, 0xb4bac1, 0, 0.0018, 0); o.metti(new THREE.CylinderGeometry(0.0112, 0.0112, 0.0042, 18), C.vernice, D.acceso, 0, 0.0022, 0); o.metti(new THREE.CylinderGeometry(0.0046, 0.0046, 0.0008, 6), C.gomma, 0x0a0b0d, 0, 0.0045, 0) })
-  for (const [t, a0, a1] of [[], [[1.45, 2.5, 0.62]], [[1.42, 2.55, 0.62], [3.3, 2.45, 0.6]]][D.ganci[1]]) gancio(o, K, t, a0, a1, { leva: D.leva, acceso: D.acceso, scala: 1.05 })
+  for (const [t, a0, a1] of [[], [[1.45, 2.5, 0.62]], [[1.42, 2.55, 0.62], [3.3, 2.45, 0.6]]][D.ganci[1]]) gancio(o, K, t, a0, a1, { leva: D.leva, acceso: D.acceso, scala: 1.05, apre: -0.55 }) // questi si aprono poco: sopra c'è il pantalone
   // la fascia larga, che gira e si chiude col velcro
   { const F = (t0, t1, a0, a1, h, cosa, c) => telo(o, K, (u, v) => [t0 + (t1 - t0) * u, a0 + (a1 - a0) * v], 6, 44, h, cosa, c, { orlo: 0.003 }); F(4.7, 5.95, 0.2, 0.2 + Math.PI * 2, 0.0082, C.stoffa, D.fascia); F(4.75, 5.9, 0.7, 2.5, 0.0108, C.stoffa, D.fascia); F(5.1, 5.55, 0.85, 2.35, 0.0118, C.stoffa, D.acceso) }
   // scarpetta: bordo imbottito e linguetta che spuntano dal gambale
@@ -167,7 +172,7 @@ export function geometriaSci(id, lato, livello = 0) {
     telo(o, L, tutto(0, L.fine), 12, 34, 0, C.stoffa, D.scuro, { chiusi: [0, 0, 0, 0] })
     telo(o, L, (u, v) => [u * 2.7, P2 - 0.8 + v * 1.6], 8, 12, 0.0062, C.stoffa, D.fascia === 0x15181c ? 0x3a4149 : D.fascia, { orlo: 0.008 }) }
   K.punti = {}; K.dentro = dentroDi(K, 1.2, 6, 0.0066); ghetta(o, K, { O: SNODO_SCI, R: new THREE.Quaternion().setFromEuler(new THREE.Euler(-PENDE_SCI, 0, 0)) })
-  return o.geometria()
+  return livello < 2 ? o.geometria(1, 0) : o.geometria() // la forma 0: i ganci aperti
 }
 
 const SM = [[0.041, -0.1715, 0.031, -0.1715, 0.004, 0], [0.052, -0.168, 0.025, -0.168, 0.0225, 0.1], [0.07, -0.157, 0.022, -0.16, 0.0405, 0.14], [0.086, -0.13, 0.02, -0.132, 0.0512, 0.2], [0.1, -0.096, 0.02, -0.092, 0.0538, 0.28], [0.121, -0.06, 0.02, -0.046, 0.0505, 0.32], [0.145, -0.033, 0.02, 0.012, 0.0468, 0.28], [0.164, -0.017, 0.021, 0.072, 0.0458, 0.2], [0.179, -0.01, 0.036, 0.114, 0.0468, 0.12], [0.191, -0.008, 0.077, 0.127, 0.0482, 0.05], [0.204, -0.009, 0.128, 0.123, 0.0498, 0], [0.222, -0.012, 0.18, 0.121, 0.0528, 0], [0.25, -0.017, 0.222, 0.1235, 0.0568, 0], [0.285, -0.022, 0.25, 0.126, 0.0598, 0], [0.306, -0.0245, 0.268, 0.127, 0.0605, 0]]
@@ -232,7 +237,7 @@ export function foglioScarpone(id) {
 const FORME = new Map()
 /** Lo specchio: il sinistro nasce dal destro (metà del lavoro); la scritta resta dritta. */
 export function specchio(g) {
-  const o = g.clone(); for (const n of ['position', 'normal']) { const a = o.attributes[n]; for (let i = 0; i < a.count; i++) a.setX(i, -a.getX(i)) } const I = o.index.array, U = o.attributes.uv, T = o.attributes.strato; for (let i = 0; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]
+  const o = g.clone(); for (const a of [o.attributes.position, o.attributes.normal, ...(o.morphAttributes.position ?? [])]) { for (let i = 0; i < a.count; i++) a.setX(i, -a.getX(i)) } const I = o.index.array, U = o.attributes.uv, T = o.attributes.strato; for (let i = 0; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]
   for (let i = 0; i < U.count; i++) if (T.getX(i) === COSA.stampa) U.setX(i, 1 - U.getX(i)); return o
 }
 export const geometriaScarpone = (id, lato, livello) => { const k = `${id},${lato},${livello}`; if (!FORME.has(k)) FORME.set(k, lato < 0 ? specchio(geometriaScarpone(id, 1, livello)) : id.startsWith('m-') ? geometriaTavola(id, 1, livello) : geometriaSci(id, 1, livello)); return FORME.get(k) }
