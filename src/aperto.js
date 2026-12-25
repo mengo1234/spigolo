@@ -525,7 +525,7 @@ export class Aperto {
     const passo = Math.hypot(x - this.ultimo.x, z - this.ultimo.z)
     if (passo > 14) { this.ultimo.set(x, 0, z); this.segni?.aggiorna(x, z) }
     this.boschi.aggiorna(camera, t)
-    this.aggiornaRifugi(x, z); this.muoviImpianti(x, z, t, y); this.segni?.muovi(x, y, z, t); this.paesaggio.aggiorna(x, z, t); this.contatti.aggiorna(x, z)
+    this.aggiornaRifugi(x, z); this.muoviImpianti(x, z, t, y); this.segni?.muovi(x, y, z, t); this.barriere?.muovi(t); this.paesaggio.aggiorna(x, z, t); this.contatti.aggiorna(x, z)
     const k = 96 / 2048 * 4; this.sole.target.position.set(Math.round(x / k) * k, Math.round(y / k) * k, Math.round(z / k) * k); this.sole.position.copy(this.sole.target.position).addScaledVector(SOLE, 130)
   }
 }

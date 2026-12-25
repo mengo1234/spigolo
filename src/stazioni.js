@@ -100,7 +100,7 @@ function insegna(testo, sotto, { fondo = null, tinta = '#14336b', sotto: tenue =
 
 // ───────── Il cantiere: si aggiungono pezzi, alla fine si fondono per materiale
 export function cantiere(sito = {}) {
-  const G = new THREE.Group(), casse = new Map(), appoggi = [], C = {
+  const G = new THREE.Group(), casse = new Map(), appoggi = [], muri = (G.userData.muri = []), C = {
     G, appoggi, corda: sito.corda ?? (() => 3.7), suolo: sito.suolo ?? (() => 0), ...TINTE,
     /** pezzi = [geometria, x, y, z, rx, ry, rz]; m = una tinta (o un materiale suo). fine: solo da vicino. */
     add(pezzi, m, ombra = true, fine = false) {
@@ -131,10 +131,12 @@ export function cantiere(sito = {}) {
 
     // ── cose che stanno a terra: seguono il suolo vero e lasciano il segno nella neve
     piede(x, z, w, d) { appoggi.push([x, z, w / 2, d / 2]) },
+    /** Un blocco contro cui ci si ferma (barriere.js). */
+    blocco(x, z, w, d) { const a = w / 2, b = d / 2; muri.push({ p: [[x - a, z - b], [x + a, z - b], [x + a, z + b], [x - a, z + b]], tipo: 'ferro', alto: 2.4, chiuso: true }); C.piede(x, z, w, d) },
     /** Il punto più basso del terreno sotto un'impronta: fin lì devono arrivare gli zoccoli. */
     fondo(x, z, w, d) { let b = 1e9; for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) b = Math.min(b, C.suolo(x + u * w, z + v * d)); return b - 0.35 },
     /** Plinto di cemento: scende sotto la neve, quindi non resta mai sospeso; attorno la neve ci si appoggia. */
-    plinto(x, z, w, d, h = 0.35, neve = 0.22) { const s = C.suolo(x, z); C.add([[scatola(w, h + 1.6, d, 0.07), x, s + h / 2 - 0.8, z]], C.cemento); C.cumulo(x, z, w + 1.9, d + 1.9, neve + 0.14); C.piede(x, z, w, d) },
+    plinto(x, z, w, d, h = 0.35, neve = 0.22) { const s = C.suolo(x, z); C.add([[scatola(w, h + 1.6, d, 0.07), x, s + h / 2 - 0.8, z]], C.cemento); C.cumulo(x, z, w + 1.9, d + 1.9, neve + 0.14); C.blocco(x, z, w, d) },
     /** Neve accumulata: un dosso irregolare che muore sul terreno. */
     cumulo(x, z, w, d, h, seme = x * 3.1 + z) {
       const n = Math.max(6, Math.min(16, Math.round(w / 0.45))), m = Math.max(6, Math.min(16, Math.round(d / 0.45)))
@@ -155,7 +157,7 @@ export function cantiere(sito = {}) {
       })]], C.neve, false)
     },
     steccato(punti, righe = 3, m = C.legno) {
-      const pali = [], assi = []; let n = 0
+      const pali = [], assi = []; let n = 0; muri.push({ p: punti, tipo: 'legno', alto: 1.15 })
       for (let i = 0; i + 1 < punti.length; i++) {
         const [ax, az] = punti[i], [bx, bz] = punti[i + 1], L = Math.hypot(bx - ax, bz - az), k = Math.max(1, Math.round(L / 1.9)), P = (t) => { const x = ax + (bx - ax) * t, z = az + (bz - az) * t; return [x, C.suolo(x, z), z] }
         for (let j = i ? 1 : 0; j <= k; j++) { const [x, y, z] = P(j / k), h = 1.22 + 0.06 * caso(++n); pali.push([cil(0.062, 0.075, h + 0.5, 8), x, y + h / 2 - 0.25, z, 0.03 * (caso(n * 3) - 0.5), n, 0.04 * (caso(n * 5) - 0.5)]) }
@@ -166,7 +168,7 @@ export function cantiere(sito = {}) {
     },
     /** Il paravento di tavole orizzontali che si vede in cima (Saxner, Rinneralm). */
     paravento(punti, alto = 2.3) {
-      const pali = [], assi = []
+      const pali = [], assi = []; muri.push({ p: punti, tipo: 'legno', alto })
       for (let i = 0; i + 1 < punti.length; i++) {
         const [ax, az] = punti[i], [bx, bz] = punti[i + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 1.7)), ang = Math.atan2(bx - ax, bz - az)
         for (let j = i ? 1 : 0; j <= n; j++) { const x = ax + (bx - ax) * j / n, z = az + (bz - az) * j / n; pali.push([scatola(0.16, alto + 0.9, 0.16), x, C.suolo(x, z) + alto / 2 - 0.35, z, 0, ang]) }
@@ -176,7 +178,7 @@ export function cantiere(sito = {}) {
       C.add(pali, C.legno2); C.add(assi, C.vecchio)
     },
     transenne(punti, m = C.chiaro) { // quelle di ferro zincato, a sbarre
-      const p = []
+      const p = []; muri.push({ p: punti, tipo: 'ferro', alto: 1.1 })
       for (let i = 0; i + 1 < punti.length; i++) { const [ax, az] = punti[i], [bx, bz] = punti[i + 1], L = Math.hypot(bx - ax, bz - az), k = Math.max(1, Math.round(L / 2.2))
         for (let j = 0; j < k; j++) { const q = (t) => { const x = ax + (bx - ax) * t, z = az + (bz - az) * t; return [x, C.suolo(x, z), z] }, a = q((j + 0.03) / k), b = q((j + 0.97) / k), su = ([x, y, z], h) => [x, y + h, z]
           p.push([gomiti([su(a, 0), su(a, 1.08), su(b, 1.08), su(b, 0)], 0.021, 0.12, 5)], [asta(su(a, 0.2), su(b, 0.2), 0.014, 4)]); for (let s = 1; s < 11; s++) { const t = q((j + 0.03 + 0.94 * s / 11) / k); p.push([asta(su(t, 0.2), su(t, 1.07), 0.008, 3)]) } } }
@@ -338,7 +340,7 @@ function lama(C, z0, z1, alto = 3.45, testa = 1.5, m = C.cemento) {
   const zc = (z0 + z1) / 2, d = z1 - z0, s = new THREE.Shape([[-0.26, -1.4], [0.26, -1.4], [0.24, 2.7], [testa, alto - 0.12], [testa, alto], [-testa, alto], [-testa, alto - 0.12], [-0.24, 2.7]].map(([x, y]) => new THREE.Vector2(x, y)))
   C.add([[new THREE.ExtrudeGeometry(s, { depth: d - 0.12, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: 2 }), 0, 0, z0 + 0.06]], m)
   const giunti = []; for (const y of [0.95, 1.95]) for (const l of [-1, 1]) giunti.push([scatola(0.006, 0.02, d), l * 0.302, y, zc]); for (const y of [0.5, 1.45, 2.4]) for (const l of [-1, 1]) for (let z = z0 + 0.4; z < z1; z += 0.8) giunti.push([cil(0.028, 0.028, 0.01, 8), l * 0.3, y, z, 0, 0, PI / 2])
-  C.minuto(giunti, C.cemento2); C.cumulo(0, zc, 1.9, d + 1.5, 0.2); C.piede(0, zc, 0.55, d)
+  C.minuto(giunti, C.cemento2); C.cumulo(0, zc, 1.9, d + 1.5, 0.2); C.blocco(0, zc, 0.55, d)
 }
 
 // ───────── L'imbarco a valle, lo sbarco a monte
@@ -392,7 +394,7 @@ function casotto(C, x, z, { stile = 'pannelli', w = 2.5, d = 3.4, h = 2.75, fasc
   C.minuto([[scatola(0.4, 0.05, 0.05), ...P(w * 0.1, h - 0.36, d / 2 + 0.04)]], C.luce)
   C.minuto([[scatola(1.5, 0.05, 0.36), x - l0 * (w / 2 + 0.3), s + 0.46, z, 0, PI / 2], ...[-0.6, 0.6].map((q) => [scatola(0.3, 0.44, 0.06), x - l0 * (w / 2 + 0.3), s + 0.22, z + q])], C.legno) // la panca dietro
   C.add([[scatola(w + 0.5, 0.2, d + 0.5), ...P(0, h + 0.1, 0)]], stile === 'legno' ? C.scuro : fascia); C.add([[scatola(w + 0.4, 0.32, d + 0.4, 0.13), ...P(0, h + 0.29, 0)]], C.neve)
-  C.cumulo(x, z, w + 1.9, d + 1.9, 0.3); C.piede(x, z, w, d); C.addetto ??= [x + l0 * (w / 2 + 0.8), z + 1.2]
+  C.cumulo(x, z, w + 1.9, d + 1.9, 0.3); C.blocco(x, z, w, d); C.addetto ??= [x + l0 * (w / 2 + 0.8), z + 1.2]
 }
 /** Una casetta a tetto piano, vetrata su un fianco. parapetto: il tetto ha il bordo rialzato e la neve dentro. */
 function casetta(C, x, z, w, d, h, { muro = C.bianco, tetto = C.pannello2, verso = 1, parapetto = false } = {}) {
@@ -401,7 +403,7 @@ function casetta(C, x, z, w, d, h, { muro = C.bianco, tetto = C.pannello2, verso
   if (parapetto) { for (const l of [-1, 1]) C.add([[scatola(0.24, 0.5, d), x + l * (w / 2 - 0.12), s + h + 0.25, z], [scatola(w, 0.5, 0.24), x, s + h + 0.25, z + l * (d / 2 - 0.12)]], muro); C.add([[scatola(w - 0.5, 0.36, d - 0.5, 0.1), x, s + h + 0.12, z]], C.neve) } else { C.add([[scatola(w + 0.7, 0.24, d + 0.7), x, s + h + 0.12, z]], tetto); C.add([[scatola(w + 0.5, 0.34, d + 0.5, 0.14), x, s + h + 0.36, z]], C.neve) }
   const v = [], t = [], g = [], n = Math.max(2, Math.round(d / 1.25)); for (let k = 0; k < n; k++) v.push([scatola(0.08, h - 1.4, d / n - 0.14), x + verso * (w / 2 + 0.01), s + h / 2 + 0.3, z - d / 2 + (k + 0.5) * d / n]); for (let k = 0; k <= n; k++) t.push([scatola(0.12, h - 1.2, 0.08), x + verso * (w / 2 + 0.02), s + h / 2 + 0.3, z - d / 2 + k * d / n * 0.999])
   for (let k = 1; k < d / 0.4; k++) g.push([scatola(0.014, h, 0.02), x - verso * (w / 2 + 0.003), s + h / 2, z - d / 2 + k * 0.4]); for (let k = 1; k < w / 0.4; k++) g.push([scatola(0.02, h, 0.014), x - w / 2 + k * 0.4, s + h / 2, z - d / 2 - 0.003])
-  C.add(v, C.vetro, false); C.minuto(t, C.chiaro); C.minuto(g, C.avorio); porta(C, x - w * 0.18, s + 0.08, z + d / 2 + 0.01, 1.0, 2.1, C.antracite); C.minuto([[scatola(0.3, 0.12, 0.14), x - w * 0.18, s + 2.4, z + d / 2 + 0.08]], C.luce); C.add([[scatola(w + 0.03, 0.5, d + 0.03), x, s + 0.32, z]], C.pannello2, false); C.minuto([[cil(0.04, 0.04, h, 8), x + w / 2 + 0.05, s + h / 2, z + d / 2 - 0.12]], C.chiaro); C.cumulo(x, z, w + 2, d + 2, 0.32); C.piede(x, z, w, d)
+  C.add(v, C.vetro, false); C.minuto(t, C.chiaro); C.minuto(g, C.avorio); porta(C, x - w * 0.18, s + 0.08, z + d / 2 + 0.01, 1.0, 2.1, C.antracite); C.minuto([[scatola(0.3, 0.12, 0.14), x - w * 0.18, s + 2.4, z + d / 2 + 0.08]], C.luce); C.add([[scatola(w + 0.03, 0.5, d + 0.03), x, s + 0.32, z]], C.pannello2, false); C.minuto([[cil(0.04, 0.04, h, 8), x + w / 2 + 0.05, s + h / 2, z + d / 2 - 0.12]], C.chiaro); C.cumulo(x, z, w + 2, d + 2, 0.32); C.blocco(x, z, w, d)
 }
 
 // ───────── I gusci moderni (Enzian, Rinneralm, Calice a monte, cabinovia): fascia bombata, filo colorato, volta di vetro coi montanti
@@ -464,7 +466,7 @@ const STAZIONI = {
       puleggia(C, 0xe0a91a); rotaia(C, -0.6, { da: -8.8 }); C.add([[scatola(0.32, 0.3, 11), 0.9, 4.75, -4], [scatola(0.32, 0.3, 11), -0.9, 4.75, -4], [scatola(1.5, 0.9, 2.2, 0.1), 0, 5.1, -3.4]], C.giallo); lama(C, -7.6, -6.2, 4.5, 1.2); lama(C, -0.4, 0.5, 4.5, 1.2)
       uscita(C, { da: -9.0, a: -12.8 }); imbarco(C, 4, { zN: 5.4, zC: 7.4 })
       const stile = { tinta: '#1b2a3a', monte: '#1b8c96' }; C.scritta('Jaufen Lift', '', 7.4, 0, 5.2, z1 + 0.09, 0, stile); C.scritta('Jaufen Lift', '', 4, 0, 5.72, z0 - 0.09, PI, stile)
-      casotto(C, 7.9, 1.6, { stile: 'legno' }); C.steccato([[-6.6, 4], [-6.6, 11]]); C.banco([[-6.7, -9], [-6.7, 2]], 1.8, 0.55); C.piede(X, zc, 0.4, L); C.piede(-X, zc, 0.4, L)
+      casotto(C, 7.9, 1.6, { stile: 'legno' }); C.steccato([[-6.6, 4], [-6.6, 11]]); C.banco([[-6.7, -9], [-6.7, 2]], 1.8, 0.55); C.blocco(X, zc, 0.4, L); C.blocco(-X, zc, 0.4, L)
     },
     monte(C) { // fascia antracite, filo azzurro, volta bassa e scura; sotto il casotto di larice e una colonna sola verso la linea
       const K = guscio(C, tondo, 2.6, { fascia: C.antracite, filo: C.celeste, costola: C.scuro, volta: VOLTA.bassa, neve: 0.4 }); for (const l of [-1, 1]) K.nome(l, -3.2, 4.2, LATO, `Jaufen Lift  ${C.cima ?? ''}`.trim(), '', { tinta: '#f3f6f9', monte: '#2a9fd4' })
@@ -533,7 +535,7 @@ function was(C, capo) {
     sbarco(C); casetta(C, 8.0, 4.6, 3.4, 5.6, 2.9, { verso: -1, parapetto: true }); tavolato(C, 5.35, -7.6, 1.9, 5.4); tavolato(C, -5.0, -3.4, 1.3, 9.4)
     const x = -8.3, z = 4.8, s = C.suolo(x, z) - 0.05; C.add([[scatola(4.4, 4.6, 6), x, s + 0.85, z]], C.bianco); C.add([[scatola(5, 0.2, 6.6), x, s + 3.3, z, 0, 0, 0.1]], C.pannello2); C.add([[scatola(4.8, 0.26, 6.4, 0.12), x, s + 3.48, z, 0, 0, 0.1]], C.neve)
     const p = []; for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) p.push([scatola(1.0, 0.05, 1.1), x - 1.3 + i * 1.08, s + 3.62 - 0.13 + i * 0.11, z - 1.8 + j * 1.18, 0, 0, 0.1]); C.add(p, C.vetro, false); C.add([[cil(0.2, 0.2, 4.6, 14), x + 2.5, s + 2.2, z - 2.6], [cil(0.3, 0.3, 0.12, 14), x + 2.5, s + 4.6, z - 2.6]], C.chiaro)
-    const v = []; for (let k = 0; k < 3; k++) v.push([scatola(0.08, 0.8, 0.8), x + 2.21, s + 1.7, z - 1.4 + k * 1.3]); C.add(v, C.vetro, false); C.cumulo(x, z, 6.4, 8, 0.4); C.piede(x, z, 4.4, 6)
+    const v = []; for (let k = 0; k < 3; k++) v.push([scatola(0.08, 0.8, 0.8), x + 2.21, s + 1.7, z - 1.4 + k * 1.3]); C.add(v, C.vetro, false); C.cumulo(x, z, 6.4, 8, 0.4); C.blocco(x, z, 4.4, 6)
     C.steccato([[-5.4, -11], [-5.4, 0.6]], 3); C.steccato([[5.4, -11], [5.4, -5.6]], 3); C.banco([[-6.5, -10], [-6.5, 0]], 2.2, 0.75)
   } else {
     imbarco(C, 4); casotto(C, -6.6, 1, { stile: 'bianco', fascia: C.turchese }); casetta(C, 8.4, 1.5, 4.4, 7.5, 3, { verso: -1 }); C.add([[scatola(1.4, 0.2, 6), 5.3, -0.05, 1.5]], C.arancio, false)
@@ -547,7 +549,7 @@ function baracca(C, x, z) {
   for (let k = -5; k <= 5; k++) for (const l of [-1, 1]) assi.push([scatola(0.05, h, 0.03), x + k * w / 11, s + 0.1 + h / 2, z + l * (d / 2 + 0.01)]); C.minuto(assi, C.vecchio)
   const t = new THREE.Shape([[-w / 2, 0], [w / 2, 0], [0, w / 2 * Math.tan(p)]].map(([a, b]) => new THREE.Vector2(a, b))); C.add([[new THREE.ExtrudeGeometry(t, { depth: d, bevelEnabled: false }), x, s + 0.1 + h, z - d / 2]], C.legno2)
   const f = (w / 2 + 0.35) / Math.cos(p), cy = s + h + 0.18 + (w / 4 - 0.18) * Math.tan(p); for (const l of [-1, 1]) { C.add([[scatola(f, 0.08, d + 0.8), x + l * (w / 4 + 0.17), cy, z, 0, 0, -l * p]], C.verde); C.add([[scatola(f * 0.86, 0.2, d + 0.6, 0.08), x + l * (w / 4 + 0.08), cy + 0.16, z, 0, 0, -l * p]], C.neve) }
-  porta(C, x + 0.3, s + 0.15, z + d / 2 + 0.02, 0.85, 1.95, C.legno); C.cumulo(x, z, w + 2, d + 2, 0.35); C.piede(x, z, w, d)
+  porta(C, x + 0.3, s + 0.15, z + d / 2 + 0.02, 0.85, 1.95, C.legno); C.cumulo(x, z, w + 2, d + 2, 0.35); C.blocco(x, z, w, d)
   const qx = x + 0.2, qz = z - 4.1, q = C.suolo(qx, qz); C.add([[cil(0.62, 0.62, 2.0, 18), qx, q + 0.95, qz, 0, 0, PI / 2]], C.bianco); C.add([[scatola(0.14, 0.7, 1.0), qx - 0.6, q + 0.2, qz], [scatola(0.14, 0.7, 1.0), qx + 0.6, q + 0.2, qz]], C.cemento); C.add([[scatola(1.7, 0.14, 0.6, 0.06), qx, q + 1.58, qz]], C.neve)
   const ceppi = [[], []], lx = x - w / 2 - 0.45; for (let r = 0; r < 6; r++) for (let k = 0; k < 14; k++) ceppi[(r * 3 + k * 5) % 2].push([cil(0.105, 0.105, 0.7, 6), lx, C.suolo(lx, z) + 0.12 + r * 0.19, z - 1.5 + k * 0.21 + (r % 2) * 0.1, 0, 0, PI / 2]); C.minuto(ceppi[0], C.larice, true); C.minuto(ceppi[1], C.legno, true); C.add([[scatola(0.9, 0.16, 3.2, 0.06), lx, C.suolo(lx, z) + 1.3, z]], C.neve)
 }
@@ -564,7 +566,7 @@ function muraglione(C) {
     for (const y of [0.62, 1.12]) ferri.push([asta([x0, y + 0.1, z0], [x1, y + 0.1, z1], 0.024, 5)]); ferri.push([asta([x0, 0.1, z0], [x0, 1.22, z0], 0.026, 5)])
   }
   if (da < 0) return
-  blocchi.forEach((q, i) => C.add(q, [T('opaco', 0xa9a69d), T('opaco', 0x98948a), T('opaco', 0xb6b0a2)][i])); C.add(cordolo, C.cemento); C.add(neve, C.neve, false); C.minuto(ferri, C.verde, true)
+  blocchi.forEach((q, i) => C.add(q, [T('opaco', 0xa9a69d), T('opaco', 0x98948a), T('opaco', 0xb6b0a2)][i])); C.add(cordolo, C.cemento); C.add(neve, C.neve, false); C.minuto(ferri, C.verde, true); C.G.userData.muri.push({ p: P.slice(da, a + 2), tipo: 'ferro', alto: 1.3 })
   { // il terrapieno dietro il muro: piano, fin sotto la stazione
     const pos = []; for (let i = da; i <= a; i++) { const A = P[i], B = P[i + 1]; pos.push(0, 0.02, 0.4, B[0], 0.02, B[1], A[0], 0.02, A[1]) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); C.add([[g]], C.neve, false)
   }
@@ -625,7 +627,7 @@ function padiglione(C) {
   C.add(vetri, C.cupola, false); C.add(tel, C.grigio); C.add([[scatola(W - 0.4, 0.42, 0.06), x0, 3.5, z1 - 0.12]], C.cupola, false)
   // il tetto a L: davanti all'uscita e lungo il fianco
   C.add([[scatola(W + 1.2, 0.3, z1 - z0 + 1.4), x0, 3.9, zc + 0.3], [scatola(4.6, 0.3, 12.4), 7.7, 3.9, 7.4]], C.pannello2); C.add([[scatola(W + 0.9, 0.38, z1 - z0 + 1.1, 0.15), x0, 4.2, zc + 0.3], [scatola(4.3, 0.38, 12.4, 0.15), 7.7, 4.2, 7.3]], C.neve)
-  C.add([[scatola(0.05, 3.6, 11), 9.7, 1.9, 6.9]], C.cupola, false); const m = []; for (let z = 1.4; z <= 12.5; z += 1.58) m.push([scatola(0.2, 3.7, 0.14), 9.72, 1.9, z]); for (const y of [0.25, 1.5, 2.7]) m.push([scatola(0.2, 0.1, 11), 9.72, y, 6.9]); C.add(m, C.grigio, false); C.add([[scatola(0.5, 1.2, 11.2), 9.7, -0.5, 6.9]], C.cemento); C.cumulo(10.6, 6.9, 2.2, 12, 0.4); C.piede(9.7, 6.9, 0.4, 11)
+  C.add([[scatola(0.05, 3.6, 11), 9.7, 1.9, 6.9]], C.cupola, false); const m = []; for (let z = 1.4; z <= 12.5; z += 1.58) m.push([scatola(0.2, 3.7, 0.14), 9.72, 1.9, z]); for (const y of [0.25, 1.5, 2.7]) m.push([scatola(0.2, 0.1, 11), 9.72, y, 6.9]); C.add(m, C.grigio, false); C.add([[scatola(0.5, 1.2, 11.2), 9.7, -0.5, 6.9]], C.cemento); C.cumulo(10.6, 6.9, 2.2, 12, 0.4); C.blocco(9.7, 6.9, 0.4, 11)
   C.scritta('Ratschings-Jaufen', 'Racines-Giovo', 5.4, x0, 3.95, z1 + 1.04, 0, { fondo: '#1c2229', tinta: '#fff', sotto: '#cfd8e0' }); C.piede(x0, zc, W, z1 - z0)
 }
 
