@@ -72,21 +72,35 @@ export class Cenni {
       if (this.tenuta?.che !== che) this.tenuta = { che, k: 0 }
       if ((this.tenuta.k += dt / 0.55) >= 1) { this.tenuta = null; this.giu = che; this.pronto = false; out.push({ che, giu: true }) }
     } else if (this.tenuta && (Math.abs(L) < 5.5 || !scelta)) this.tenuta = null
-    if (vicino || scelta) { if (this.saluto(m)) out.push({ che: 'parla', giu: true }, { che: 'parla', giu: false }) } else this.onda.S = this.onda.D = null
+    if (vicino || scelta) { if (this.saluto(m)) out.push({ che: 'parla', giu: true }, { che: 'parla', giu: false }) } else this.onda.S = this.onda.D = this.onda.F = null
     return out
+  }
+  /** Sulla tavola si sta di profilo e il riconoscimento scambia i due polsi: conta la mano più alta, comunque si chiami, e i buchi di un attimo non la fermano. */
+  salutoDiFianco(m) {
+    const { manoS: S, manoD: D } = m, l = S.alta > D.alta ? 'S' : 'D', M = m['mano' + l], A = l === 'S' ? D : S
+    if (m.t < this.dopo || (M.alta > 0.95 && A.alta > 0.95)) { this.onda.F = null; return false }
+    if (!(M.alta > 1.02 && M.alta - A.alta > 0.35 && M.v > 0.15)) { if (this.onda.F && m.t - this.onda.F.t > 280) this.onda.F = null; return false }
+    const x = (l === 'D' ? 1 : -1) * M.vista, O = this.onda.F ??= { min: x, max: x, verso: 0, giri: [] }; O.t = m.t
+    return this.conta(O, x, m.t, 'F')
   }
   /** Una mano sola sopra la spalla che va di qua e di là: due cambi di verso larghi almeno una spanna, in meno di un secondo e mezzo. */
   saluto(m) {
+    if (m.fianco) return this.salutoDiFianco(m)
     for (const l of ['S', 'D']) {
       const M = m['mano' + l], A = m['mano' + (l === 'S' ? 'D' : 'S')]
       if (!(M.alta > 1.02 && A.alta < 0.95 && M.alta - A.alta > 0.35 && M.v > 0.35) || m.t < this.dopo) { this.onda[l] = null; continue }
       const x = M.larga, O = this.onda[l] ??= { min: x, max: x, verso: 0, giri: [] }
-      O.min = Math.min(O.min, x); O.max = Math.max(O.max, x)
-      if (O.verso >= 0 && O.max - x > 0.17) { if (O.verso) O.giri.push(m.t); O.verso = -1; O.min = x; O.max = x } // qui gira verso il centro
-      else if (O.verso <= 0 && x - O.min > 0.17) { if (O.verso) O.giri.push(m.t); O.verso = 1; O.min = x; O.max = x }
-      O.giri = O.giri.filter((t) => m.t - t < 1500)
-      if (O.giri.length >= 2) { this.onda[l] = null; this.dopo = m.t + 1500; return true }
+      if (this.conta(O, x, m.t, l)) return true
     }
     return false
+  }
+  /** Due cambi di verso larghi almeno una spanna. */
+  conta(O, x, t, l) {
+    O.min = Math.min(O.min, x); O.max = Math.max(O.max, x)
+    if (O.verso >= 0 && O.max - x > 0.17) { if (O.verso) O.giri.push(t); O.verso = -1; O.min = x; O.max = x } // qui gira verso il centro
+    else if (O.verso <= 0 && x - O.min > 0.17) { if (O.verso) O.giri.push(t); O.verso = 1; O.min = x; O.max = x }
+    O.giri = O.giri.filter((q) => t - q < 1500)
+    if (O.giri.length < 2) return false
+    this.onda[l] = null; this.dopo = t + 1500; return true
   }
 }

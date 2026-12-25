@@ -46,7 +46,7 @@ export class CorpoTavola {
     const pende = g.pende - atteso('pende'), bacino = g.bacino - atteso('bacino'), segnale = pende + 0.22 * bacino, amp = segnale * F > 0 ? this.ampiezza.punte : this.ampiezza.talloni, y = limita(segnale / (amp * (1 + 0.5 * Math.max(0, k - 1))), -1.8, 1.8), x = y - limita(y, -0.07, 0.07)
     this.segnale = segnale
     const apre = g.apre - b.apre, gira = Math.asin(limita(apre / 0.8, -1, 1)) * G, tr = liscio(0.3, 0.62, Math.abs(apre)), chino = Math.abs(g.chino - a.chino)
-    const h = this.cambia > 0 || this.gira ? 0 : x * 13, mano = (l) => { const w = c.w, po = w[P['polso' + l]], sp = w[P['spalla' + l]], davanti = (l === 'S') === (F > 0); return { ...g['mano' + l], larga: (davanti ? 1 : -1) * (po.f - sp.f) / 0.5 } } // «larga» = verso la punta o verso la coda
+    const h = this.cambia > 0 || this.gira ? 0 : x * 13, mano = (l) => { const w = c.w, po = w[P['polso' + l]], sp = w[P['spalla' + l]], davanti = (l === 'S') === (F > 0); return { ...g['mano' + l], vista: g['mano' + l].larga, larga: (davanti ? 1 : -1) * (po.f - sp.f) / 0.5 } } // «larga» = verso la punta o verso la coda; «vista» = di qua e di là nell'immagine (il saluto, in gesti.js)
     const m = {
       t: c.t, fianco: true, davanti: F > 0 ? 'S' : 'D', piegaS: piega, piegaD: piega, gambe: h, angolazione: h * 0.8, busto: 0, spalle: 0, bustoAvanti: chino, caricoD: limita(0.5 - 0.3 * x, 0, 1), giroSpalle: 0, torsione: gira, base: 0.85, largo: 1, lato: 0, asseGinocchia: 1,
       spostato: Math.hypot(g.cx - a.cx, (g.cy - a.cy) * 1.5) / (a.torso * 0.8), visto: g.visto, polsiSu: g.polsiSu, yS: g.yS, yD: g.yD, anche: g.anche, manoS: mano('S'), manoD: mano('D'), braccia: braccia(c.w),

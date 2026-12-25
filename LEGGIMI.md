@@ -109,7 +109,7 @@ Provato con un attore 3D dagli angoli noti ripreso da una finta fotocamera (`pro
 
 ## Prove
 
-Senza server: `node prove/cenni.mjs` (saluto, sì e no col corpo su letture vere registrate), `node prove/storia.mjs` (la storia intera fino a ogni finale, sbagliando, riprovando, lasciando a metà, con salvataggi rotti), `node prove/maestro.mjs` (posture sbagliate, una correzione giusta) e `node prove/progressi.mjs`. Con il server: `node prove/guida.mjs` (guida, fantasma, aiuto, Giganti di Pietra, medaglie; `SOLO=guida|fantasma|aiuto|giganti|gare` per una parte sola).  `node prove/confini.mjs` controlla che storia e incontri restino nel mondo aperto. `node prove/mano.mjs` prova il gesto che salta la salita.
+Senza server: `node prove/cenni.mjs` (saluto, sì e no col corpo su letture vere registrate, di fronte e di fianco come sulla tavola), `node prove/storia.mjs` (la storia intera fino a ogni finale, sbagliando, riprovando, lasciando a metà, con salvataggi rotti), `node prove/maestro.mjs` (posture sbagliate, una correzione giusta) e `node prove/progressi.mjs`. Con il server: `node prove/guida.mjs` (guida, fantasma, aiuto, Giganti di Pietra, medaglie; `SOLO=guida|fantasma|aiuto|giganti|gare` per una parte sola).  `node prove/confini.mjs` controlla che storia e incontri restino nel mondo aperto. `node prove/mano.mjs` prova il gesto che salta la salita.
 
 Tavola, neve e levette: `node prove/tavola.mjs`, `prove/neve.mjs`, `prove/tavola-corpo.mjs` (conti, senza server); con il server: `node prove/comandi.mjs` (gamepad finto, tocco, tastiera, menu e corpo, dalla copertina al traguardo; `node prove/comandi.mjs pad` per una parte sola) e `node prove/tavola-vera.mjs` (riconoscimento vero con l'attore di fianco). `PORTA=` cambia la porta del server.
 
