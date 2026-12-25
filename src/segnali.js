@@ -1,7 +1,8 @@
 // Perché niente si perda da lontano: un cartellino sopra partenze, porte, arrivo, stelle e snowpark, con i metri che mancano;
 // e le monete d'oro, in fila sulle piste delle gare e in volo sopra i salti dello snowpark.
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { tinto } from './oggetti.js'
 
 const DISEGNI = {
   gara: (c) => { c.fillRect(46, 30, 7, 70); c.beginPath(); c.moveTo(53, 32); c.lineTo(96, 46); c.lineTo(53, 62); c.fill() },
@@ -55,9 +56,17 @@ export class Segnali {
     // disco sottile, bordo in rilievo e stella in mezzo: si capisce che è una moneta anche di taglio
     const stella = new THREE.Shape()
     for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, r = i % 2 ? 0.08 : 0.19; stella[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r) }
-    const geo = mergeGeometries([new THREE.CylinderGeometry(0.3, 0.3, 0.05, 24).rotateX(Math.PI / 2), new THREE.TorusGeometry(0.31, 0.05, 8, 28), new THREE.ExtrudeGeometry(stella, { depth: 0.11, bevelEnabled: false }).translate(0, 0, -0.055)].map((g) => (g.index ? g.toNonIndexed() : g)))
-    this.disco = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0xffd23f, emissive: 0xb07800, emissiveIntensity: 0.7, roughness: 0.25, metalness: 0.8 }), M.length)
+    const geo = mergeGeometries([tinto(new THREE.CylinderGeometry(0.3, 0.3, 0.06, 24).rotateX(Math.PI / 2), '#ffc21a'), tinto(new THREE.TorusGeometry(0.31, 0.055, 8, 28), '#f08a00'), tinto(new THREE.ExtrudeGeometry(stella, { depth: 0.13, bevelEnabled: false }).translate(0, 0, -0.065), '#fff1a8')])
+    this.disco = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0x6e3c00, roughness: 0.3, metalness: 0.45 }), M.length)
     this.disco.frustumCulled = false; this.scena.add(this.disco)
+    // l'alone ambrato sulla neve sotto ogni moneta: sul bianco è quello che si vede da lontano
+    const tela = document.createElement('canvas'); tela.width = tela.height = 64; const c = tela.getContext('2d'), sfuma = c.createRadialGradient(32, 32, 0, 32, 32, 32)
+    sfuma.addColorStop(0, 'rgba(255,150,0,.6)'); sfuma.addColorStop(0.55, 'rgba(255,160,0,.34)'); sfuma.addColorStop(0.72, 'rgba(255,190,0,.55)'); sfuma.addColorStop(1, 'rgba(255,190,0,0)'); c.fillStyle = sfuma; c.fillRect(0, 0, 64, 64)
+    const mappa = new THREE.CanvasTexture(tela); mappa.colorSpace = THREE.SRGBColorSpace
+    this.alone = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.5, 1.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: mappa, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), M.length)
+    this.alone.frustumCulled = false; this.alone.renderOrder = 1; this.scena.add(this.alone)
+    const n = new THREE.Vector3(), su = new THREE.Vector3(0, 1, 0)
+    for (const m of M) { const e = 0.7; n.set(this.altezza(m.x - e, m.z) - this.altezza(m.x + e, m.z), 2 * e, this.altezza(m.x, m.z - e) - this.altezza(m.x, m.z + e)).normalize(); m.piatto = new THREE.Quaternion().setFromUnitVectors(su, n); m.suolo = this.altezza(m.x, m.z) + 0.09 }
     this.p = new THREE.Object3D()
   }
 
@@ -71,9 +80,11 @@ export class Segnali {
       if (!m.presa && l < 1.7 && !d.caduta && Math.abs((d.y ?? m.y - 0.9) + 0.9 - m.y) < (m.volo ? 1.6 : 1.4)) { m.presa = this.t; prese++ }
       if (m.presa && this.t - m.presa > 60 && l > 120) m.presa = 0
       const via = m.presa || l > 260
-      P.position.set(m.x, m.y + 0.08 * Math.sin(this.t * 4 + i), m.z); P.rotation.y = this.t * 3 + i * 0.5; P.scale.setScalar(via ? 0 : 1 + Math.max(0, l - 60) / 260); P.updateMatrix(); this.disco.setMatrixAt(i, P.matrix)
+      const grande = via ? 0 : 1 + Math.max(0, l - 60) / 260
+      P.position.set(m.x, m.y + 0.08 * Math.sin(this.t * 4 + i), m.z); P.rotation.set(0, this.t * 3 + i * 0.5, 0); P.scale.setScalar(grande); P.updateMatrix(); this.disco.setMatrixAt(i, P.matrix)
+      P.position.set(m.x, m.suolo, m.z); P.quaternion.copy(m.piatto); P.scale.setScalar(grande * (m.volo ? 0.8 : 1 + 0.1 * Math.sin(this.t * 4 + i))); P.updateMatrix(); this.alone.setMatrixAt(i, P.matrix)
     })
-    this.disco.instanceMatrix.needsUpdate = true
+    this.disco.instanceMatrix.needsUpdate = this.alone.instanceMatrix.needsUpdate = true
 
     const mostra = (b, x, z, su, max) => { const l = Math.hypot(d.x - x, d.z - z); b.visible = l > 14 && l < max; if (b.visible) { b.position.set(x, this.altezza(x, z) + su, z); b.userData.metri(l); b.material.opacity = Math.min(1, (max - l) / (max * 0.25) + 0.25) } }
     const A = this.gare.attiva
@@ -81,7 +92,7 @@ export class Segnali {
     this.sorprese.stelle.forEach((s, i) => { if (A || this.sorprese.prese.has(s.i)) this.stelle[i].visible = false; else mostra(this.stelle[i], s.x, s.z, 3, 170) })
     if (this.parco) { const r = this.sorprese.parco[0]; if (A) this.parco.visible = false; else mostra(this.parco, r.x - r.tx * 16, r.z - r.tz * 16, 5.5, 900) }
     const q = A?.porte.lista[A.i]
-    if (q) { mostra(this.porta, q.o.position.x, q.o.position.z, 2.4 + 0.25 * Math.sin(this.t * 6), 300); q.o.scale.setScalar(1.25 + 0.08 * Math.sin(this.t * 8)) } else this.porta.visible = false
+    if (q) { mostra(this.porta, q.o.position.x, q.o.position.z, 2.4 + 0.25 * Math.sin(this.t * 6), 300); q.o.children[0].scale.setScalar(1.25 + 0.08 * Math.sin(this.t * 8)) } else this.porta.visible = false
     if (A) { const F = this.gare.posto(A.g, A.g.lunga); mostra(this.arrivo, F.x, F.z, 5.5, 1500) } else this.arrivo.visible = false
     return prese
   }
