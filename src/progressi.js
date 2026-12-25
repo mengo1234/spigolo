@@ -1,5 +1,6 @@
 // Perché continuare: livelli con cinque traguardi l'uno, stelle per ogni pista, gara, percorso e trick, la sfida del giorno
 // e le monete da spendere nell'armadio. Tutto resta nel telefono, dentro il salvataggio di sempre (`io.pro`): i vecchi record contano.
+import { CAPI } from './trama.js'
 
 export const GRADI = ['Spazzaneve', 'Curva base', 'Parallelo', 'Conduzione', 'Spigolo vivo', 'Maestro di Racines']
 export const MEDAGLIE = ['', 'Bronzo', 'Argento', 'Oro']
@@ -84,6 +85,7 @@ export const ARMADIO = {
     { id: 'corona', nome: 'Corona', costa: 500, da: 4 },
   ],
 }
+for (const k in CAPI) for (const q of CAPI[k]) ARMADIO[k].push({ costa: 0, da: 0, storia: true, ...q }) // vinti nella storia: compaiono quando sono tuoi
 
 const VUOTO = () => ({ v: 1, tot: { risalite: 0, monete: 0, curve: 0, km: 0, cadute: 0, cubi: 0 }, piste: {}, gare: {}, vie: {}, trick: {}, fatti: [], grado: 0, miei: ['spigolo', 'cresta', 'casco'], addosso: { tuta: 'spigolo', sci: 'cresta', testa: 'casco' }, sfida: null, fila: { n: 0, ultimo: null } })
 const unisci = (base, v) => { for (const k in base) if (v[k] === undefined || v[k] === null && base[k] !== null) v[k] = base[k]; else if (base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) { if (typeof v[k] !== 'object') v[k] = base[k]; else unisci(base[k], v[k]) } return v }
@@ -155,7 +157,7 @@ export class Progressi {
   }
 
   // ───────── Armadio
-  capi(fila) { const p = this.p; return ARMADIO[fila].map((q) => ({ ...q, mio: p.miei.includes(q.id), addosso: p.addosso[fila] === q.id, chiuso: q.da > p.grado, caro: q.costa > (this.io.monete ?? 0) })) }
+  capi(fila) { const p = this.p; return ARMADIO[fila].filter((q) => !q.storia || p.miei.includes(q.id)).map((q) => ({ ...q, mio: p.miei.includes(q.id), addosso: p.addosso[fila] === q.id, chiuso: q.da > p.grado, caro: q.costa > (this.io.monete ?? 0) })) }
   /** Lo compra se serve e lo indossa. Restituisce 'addosso', 'comprato', 'chiuso' o 'caro'. */
   prendi(fila, id) {
     const q = this.capi(fila).find((c) => c.id === id); if (!q) return 'chiuso'

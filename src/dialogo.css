@@ -1,0 +1,35 @@
+/* Dialoghi, scelte, radio e riquadro delle missioni. Tutto grande: si gioca a tre metri dal telefono. */
+#dialogo { position: absolute; inset: 0; z-index: 8; pointer-events: none; display: none; color: #fff; font-family: inherit }
+#dialogo.su { display: block }
+#dialogo::before, #dialogo::after { content: ""; position: absolute; left: 0; right: 0; height: 7vmin; background: #05080d; transform: scaleY(0); transition: transform .35s ease }
+#dialogo::before { top: 0; transform-origin: top } #dialogo::after { bottom: 0; transform-origin: bottom; height: calc(5vmin + var(--giu, 0px)) }
+#dialogo.scena::before, #dialogo.scena::after { transform: none }
+#dialogo .ombra { position: absolute; left: 0; right: 0; bottom: 0; height: 52%; background: linear-gradient(transparent, rgba(4, 10, 20, .74)); opacity: 0; transition: opacity .3s } #dialogo.scena .ombra { opacity: 1 }
+#dialogo .riga { position: absolute; left: 50%; translate: -50%; bottom: calc(9vmin + var(--giu, 0px)); width: min(92vw, 900px); text-align: center; text-shadow: 0 2px 6px rgba(0, 0, 0, .75), 0 0 2px #000 }
+#dialogo .riga b { display: block; font: 700 clamp(17px, 4.4vmin, 28px)/1.2 "Barlow Condensed", sans-serif; letter-spacing: .04em; color: var(--tinta, #ffd66b); margin-bottom: .1em }
+#dialogo .riga span { font: 600 clamp(25px, 6.7vmin, 46px)/1.14 "Barlow Condensed", sans-serif; text-wrap: balance }
+#dialogo.scelta .riga { bottom: calc(9vmin + var(--giu, 0px) + clamp(128px, 35vmin, 220px)) }
+#dialogo .scelte { position: absolute; left: 50%; translate: -50%; bottom: calc(7.5vmin + var(--giu, 0px)); width: min(96vw, 760px); display: flex; justify-content: space-between; align-items: flex-end; gap: 2vw }
+#dialogo .scelte button { pointer-events: auto; flex: 1 1 0; min-width: 0; padding: 0; border: 0; background: none; color: #fff; font: 700 clamp(19px, 5.1vmin, 34px)/1.05 "Barlow Condensed", sans-serif; text-shadow: 0 2px 5px #000; cursor: pointer; transition: transform .15s }
+#dialogo .scelte i { position: relative; display: grid; place-items: center; width: clamp(84px, 23vmin, 146px); aspect-ratio: 1; margin: 0 auto .22em; border-radius: 50%; background: conic-gradient(#fff calc(var(--k, 0) * 1turn), rgba(255, 255, 255, .25) 0) }
+#dialogo .scelte i::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--c, #123a6b) }
+#dialogo .scelte svg { position: relative; width: 58%; height: 58% }
+#dialogo .scelte .no { order: 0; --c: #b3301c } #dialogo .scelte .parla { order: 1; --c: #35506f } #dialogo .scelte .si { order: 2; --c: #137a45 }
+#dialogo .scelte .tiene { transform: scale(1.1) }
+#dialogo .scelte .no i::after, #dialogo .scelte .si i::after { content: ""; position: absolute; top: 50%; width: 0; height: 0; border: clamp(8px, 2.2vmin, 14px) solid transparent; translate: 0 -50% }
+#dialogo .scelte .no i::after { right: calc(100% - 2px); border-right-color: #fff } #dialogo .scelte .si i::after { left: calc(100% - 2px); border-left-color: #fff }
+#dialogo .attesa { position: absolute; left: 50%; translate: -50%; bottom: calc(5.6vmin + var(--giu, 0px)); width: min(60vw, 380px); height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .25); overflow: hidden; display: none } #dialogo.scelta .attesa { display: block }
+#dialogo .attesa i { display: block; height: 100%; background: #fff; transform-origin: left; transform: scaleX(var(--k, 1)) }
+/* la radio: qualcuno parla mentre scii */
+#dialogo.radio .riga { bottom: auto; top: calc(var(--alto-radio, 27%)); width: min(86vw, 640px) } #dialogo.radio .riga span { font-size: clamp(22px, 5.8vmin, 36px); padding: .1em .45em; border-radius: .35em; background: rgba(6, 18, 36, .62); box-decoration-break: clone; -webkit-box-decoration-break: clone }
+@media (orientation: landscape) { #dialogo.radio .riga { top: 20% } }
+/* durante una scena restano solo i volti */
+body.dialogo #sci > *:not(#dialogo):not(.chiudi) { opacity: 0 !important; pointer-events: none; transition: opacity .25s }
+body.dialogo #sci > .chiudi { opacity: .75 }
+/* la missione in corso: figura, quanto manca, barra */
+#impresa { position: absolute; z-index: 4; left: 50%; top: calc(var(--su, 0px) + 13.5%); translate: -50%; display: none; align-items: center; gap: .5em; max-width: 90vw; padding: .28em .75em .28em .34em; border-radius: 999px; background: rgba(8, 26, 52, .78); color: #fff; font: 700 clamp(19px, 5vmin, 32px)/1 "Barlow Condensed", sans-serif; white-space: nowrap } #impresa.su { display: flex }
+#impresa svg { width: 1.7em; height: 1.7em; padding: .22em; border-radius: 50%; background: #e08a10 } #impresa .barra { width: clamp(80px, 24vmin, 190px); height: .5em; border-radius: 1em; background: rgba(255, 255, 255, .22); overflow: hidden } #impresa .barra i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(var(--k, 0)); background: var(--c, #39d985) } #impresa.male { --c: #ff5a3c } #impresa.occhio { --c: #ffc62b }
+#impresa button { pointer-events: auto; margin-left: .1em; width: 1.7em; height: 1.7em; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .18); color: #fff; font: inherit; line-height: 1 }
+@media (orientation: landscape) { #impresa { top: calc(var(--su, 0px) + 3.5vh); font-size: clamp(17px, 5vmin, 28px) } }
+#lampo { position: absolute; inset: 0; z-index: 7; background: #fff; opacity: 0; pointer-events: none } #lampo.su { animation: lampo .7s ease-out } @keyframes lampo { 0% { opacity: 1 } 100% { opacity: 0 } }
+#buio { position: absolute; inset: 0; z-index: 9; background: #05080d; opacity: 0; pointer-events: none; transition: opacity .25s } #buio.su { opacity: 1 }

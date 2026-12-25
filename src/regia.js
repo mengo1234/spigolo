@@ -1,0 +1,69 @@
+// Come si vede e si sente un dialogo: primi piani, controcampi, sottotitoli corti e scelte a figure. La logica sta in dialogo.js.
+import * as THREE from 'three'
+import './dialogo.css'
+import { figuraScelta } from './figure.js'
+import { limita } from './corpo.js'
+
+const el = (tag, cls, dentro = '') => { const o = document.createElement(tag); if (cls) o.className = cls; o.innerHTML = dentro; return o }
+const V = () => new THREE.Vector3(), A = V(), B = V(), P = V(), M = V(), L = V()
+
+export class Regia {
+  constructor(dove = document.getElementById('sci')) {
+    this.box = el('div'); this.box.id = 'dialogo'; this.box.setAttribute('aria-live', 'polite'); this.box.append(el('div', 'ombra'), (this.r = el('div', 'riga', '<b></b><span></span>')), (this.attesa = el('div', 'attesa', '<i></i>')), (this.s = el('div', 'scelte')))
+    this.compito = el('div', '', '<svg class="ico"></svg><b></b><span class="barra"><i></i></span><button aria-label="Lascia la missione">✕</button>'); this.compito.id = 'impresa'
+    this.lampo = el('div'); this.lampo.id = 'lampo'; this.buio = el('div'); this.buio.id = 'buio'; dove.append(this.compito, this.box, this.lampo, this.buio)
+    this.compito.lastChild.onclick = () => this.lascia?.(); this.t = 0; this.scatto = 0
+  }
+  /** Mostra (o toglie) il dialogo. tenuta: { che, k } dell'anello mentre ci si piega. */
+  mostra(D, tenuta, voce, manda) {
+    const su = !!D && !D.finito
+    if (su !== this.aperto) { this.aperto = su; document.body.classList.toggle('dialogo', su); this.box.classList.toggle('scena', su); if (!su) { this.nuova = this.nuove = null; this.r.children[1].textContent = this.r.children[0].textContent = ''; this.s.replaceChildren(); this.box.classList.remove('scelta') } }
+    this.box.classList.toggle('su', su || !!this.radio); if (!su) return
+    if (this.radio) this.radio = null; this.box.classList.remove('radio')
+    if (D.riga && D.riga !== this.nuova) { this.nuova = D.riga; if (D.riga.testo) this.scrivi(D.riga, D.persone[D.riga.chi]?.chi.tinta); if (D.riga.voce) this.parla(D.riga.suona, D.riga.voce, voce) }
+    if (D.scelta !== this.nuove) {
+      this.nuove = D.scelta; this.box.classList.toggle('scelta', !!D.scelta); this.s.replaceChildren(...(D.scelta?.opzioni ?? []).map((o) => { const b = el('button', o.che, `<i>${figuraScelta(o.figura)}</i>`); b.append(o.parole); b.dataset.che = o.che; b.onclick = () => manda(o.che); return b }))
+    }
+    if (D.scelta) { this.attesa.firstChild.style.setProperty('--k', (1 - D.scelta.t / D.scelta.dura).toFixed(3)); for (const b of this.s.children) { const k = tenuta?.che === b.dataset.che ? tenuta.k : 0; b.classList.toggle('tiene', k > 0); b.firstChild.style.setProperty('--k', k.toFixed(2)) } }
+  }
+  scrivi(r, tinta) { this.r.style.setProperty('--tinta', tinta ?? '#ffd66b'); this.r.children[0].textContent = r.nome; this.r.children[1].textContent = r.testo }
+  parla(testo, o, voce) { this.vociando = true; const n = (this.giro = (this.giro ?? 0) + 1); Promise.resolve(voce?.di(testo.replace(/[«»“”]/g, ''), o)).then(() => { if (n === this.giro) this.vociando = false }) }
+  /** Una frase detta mentre si scia: solo sottotitolo e voce. */
+  viaRadio(C, testo, voce, dura = 2 + testo.length / 16, forza = true) { if (this.aperto) return; this.radio = { t: dura }; this.box.classList.add('su', 'radio'); this.scrivi({ nome: C.chi?.nome ?? C.nome, testo }, C.chi?.tinta ?? C.tinta); this.parla(testo, { tono: 1, ritmo: 1.05, ...(C.chi?.voce ?? C.voce), forza }, voce) }
+  passo(dt) { this.t += dt; if (this.radio && (this.radio.t -= dt) <= 0) { this.radio = null; this.box.classList.remove('radio'); if (!this.aperto) { this.box.classList.remove('su'); this.r.children[1].textContent = this.r.children[0].textContent = '' } } }
+  /** Il compito: { figura, testo, k 0..1 o null, tono: 'bene' | 'occhio' | 'male' } o null. */
+  scriviCompito(q) {
+    const c = this.compito, su = !!q && !this.aperto; c.classList.toggle('su', su); if (!q) { this.vecchio = null; return }
+    if (q.figura !== this.vecchio) { this.vecchio = q.figura; c.children[0].outerHTML = figuraScelta(q.figura) }
+    if (c.children[1].textContent !== q.testo) c.children[1].textContent = q.testo
+    c.children[2].style.display = q.k == null ? 'none' : ''; if (q.k != null) c.children[2].firstChild.style.setProperty('--k', limita(q.k, 0, 1).toFixed(3)); c.classList.toggle('male', q.tono === 'male'); c.classList.toggle('occhio', q.tono === 'occhio')
+  }
+  scatta() { this.lampo.classList.remove('su'); void this.lampo.offsetWidth; this.lampo.classList.add('su') }
+
+  /** La camera del dialogo. attori: chi disegna le comparse; tu: { x, z, occhio(v) }. Va chiamata dopo la camera del gioco. */
+  inquadra(camera, D, compagnia, mondo, tu, dt) {
+    if (!D || D.finito) { if (this.fov) { this.fov = 0; this.chiave = null } return }
+    const C = D.persone[D.chi] ?? Object.values(D.persone)[0], a = compagnia.attori.get(C.chi.id)
+    const fermo = C.fa === 'seduto' || C.fa === 'caduto'
+    if (a?.pronto && a.s.gruppo.visible) a.occhio(A); else A.set(C.x, mondo.altezza(C.x, C.z) + (fermo ? 0.9 : 1.62), C.z)
+    tu.occhio(B); const chiave = `${D.cambi}`, piano = D.scelta ? (this.pianoScelta ?? 'spalla') : D.piano
+    if (chiave !== this.chiave) { this.chiave = chiave; this.scatto = 0; this.lato = D.cambi % 3 ? 1 : -1; this.fermoA = A.clone(); this.fermoB = B.clone(); if (D.scelta) this.pianoScelta = D.cambi % 2 ? 'spalla' : 'due' }
+    this.scatto += dt; const alto = camera.aspect < 0.8, fa = this.fermoA, fb = this.fermoB
+    fa.lerp(A, 1 - Math.exp(-dt * 5)); fb.lerp(B, 1 - Math.exp(-dt * 5)) // la testa si muove, l'operatore la segue con un attimo di ritardo
+    let dx = fb.x - fa.x, dz = fb.z - fa.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const sx = -dz * this.lato, sz = dx * this.lato // di fianco
+    const zoom = Math.min(0.1, this.scatto * 0.018); let fov = 34
+    const prova = () => {
+      if (piano === 'primo') { const d = (alto ? 1.32 : 1.2) - zoom; P.set(fa.x + (dx * 0.9 + sx * 0.42) * d, fa.y + 0.03, fa.z + (dz * 0.9 + sz * 0.42) * d); M.set(fa.x, fa.y - (alto ? 0.13 : 0.085), fa.z); fov = 34 }
+      else if (piano === 'spalla') { const d = alto ? 0.95 : 0.8; P.set(fb.x + dx * d + sx * 0.52, fb.y + 0.2, fb.z + dz * d + sz * 0.52); M.set(fa.x + sx * (alto ? 0.05 : 0.2), fa.y - (alto ? 0.3 : 0.16), fa.z + sz * (alto ? 0.05 : 0.2)); fov = alto ? 42 : 30 }
+      else if (piano === 'tu') { P.set(fb.x + (-dx * 0.9 + sx * 0.42) * 1.6, fb.y + 0.02, fb.z + (-dz * 0.9 + sz * 0.42) * 1.6); M.set(fb.x, fb.y - 0.12, fb.z); fov = 34 }
+      else { const mx = (fa.x + fb.x) / 2, mz = (fa.z + fb.z) / 2, d = (piano === 'totale' ? 5.4 : 3.5) * (alto ? 1.32 : 1); P.set(mx + sx * d + dx * 0.4, Math.max(fa.y, fb.y) + (piano === 'totale' ? 0.5 : 0.05), mz + sz * d + dz * 0.4); M.set(mx, (fa.y + fb.y) / 2 - (alto ? 0.75 : 0.4), mz); fov = alto ? 44 : 32 }
+    }
+    prova()
+    // niente muri, alberi o neve davanti all'obiettivo: se il posto è occupato si passa dall'altra parte
+    if (this.scatto <= dt && this.occupato(mondo, P, M)) P.set(P.x - 2 * sx * ((P.x - fa.x) * sx + (P.z - fa.z) * sz), P.y, P.z - 2 * sz * ((P.x - fa.x) * sx + (P.z - fa.z) * sz))
+    const h = mondo.altezza(P.x, P.z) + 0.42; if (P.y < h) P.y = h
+    const t = this.t; P.x += Math.sin(t * 0.9) * 0.006; P.y += Math.sin(t * 1.3 + 1) * 0.005 // a mano, appena
+    camera.position.copy(P); camera.up.set(0, 1, 0); camera.lookAt(M); this.fov = fov; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix() } camera.updateMatrixWorld()
+  }
+  occupato(mondo, p, m) { for (let k = 0; k <= 1; k += 0.34) { L.lerpVectors(p, m, k * 0.75); if (mondo.urto(L.x, L.z)) return true } return false }
+}
