@@ -41,7 +41,7 @@ for (const [nome, R] of Object.entries(RIFUGI)) {
     M.prepara(c.p[0], c.p[1]); await M.pronto; M.prepara(c.p[0], c.p[1]); M.paesaggio.filari?.aggiorna(c.p[0], c.p[1], true)
     for (const q of M.case) for (const s of q.o?.children[0].children ?? []) if (s.isSprite) s.visible = false // niente cartellini col nome
     // l'ombra negli angoli si calcola a fettine: si aspetta
-    await window.__fabbrica.finito()
+    await (window.__fabbrica?.finito() ?? new Promise((r) => setTimeout(r, 2500)))
     return true
   }, nome); void m
   for (const [k, che] of [['f', 'fronte'], ['s', 'spigolo'], ['e', 'entrata']]) for (const d of DIST) {
@@ -52,7 +52,7 @@ for (const [nome, R] of Object.entries(RIFUGI)) {
       const ty = q + y0 + (d < 3 ? 1.35 : d < 8 ? 1.9 : d < 20 ? 3 : 4)
       sc.c.position.set(X, y, Z); sc.c.up.set(0, 1, 0); sc.c.fov = d > 30 ? 34 : d > 8 ? 55 : 60; sc.c.near = 0.1; sc.c.far = 60000; sc.c.updateProjectionMatrix(); sc.c.lookAt(TX, ty, TZ)
       for (let i = 0; i < 3 || (M.boschi?.coda?.length && i < 600); i++) M.aggiorna(sc.c, { x: X, y, z: Z }, 3)
-      for (let i = 0; i < 2; i++) { M.paese?.quartiere?.aggiorna(X, Z, true); for (const q of M.case) q.distanza?.(Math.hypot(q.p[0] - X, q.p[1] - Z), X, Z); await window.__fabbrica.finito() } M.paese?.quartiere?.aggiorna(X, Z, true); for (const q of M.case) q.distanza?.(Math.hypot(q.p[0] - X, q.p[1] - Z), X, Z)
+      for (let i = 0; i < 2; i++) { M.paese?.quartiere?.aggiorna(X, Z, true); for (const q of M.case) q.distanza?.(Math.hypot(q.p[0] - X, q.p[1] - Z), X, Z); await (window.__fabbrica?.finito() ?? new Promise((r) => setTimeout(r, 2500))) } M.paese?.quartiere?.aggiorna(X, Z, true); for (const q of M.case) q.distanza?.(Math.hypot(q.p[0] - X, q.p[1] - Z), X, Z)
       sc.r.info.autoReset = false; sc.r.info.reset(); sc.r.shadowMap.needsUpdate = true; sc.r.render(M.scena, sc.c); const o = { tri: sc.r.info.render.triangles, chiamate: sc.r.info.render.calls }
       if (tutto) { // PARTI=1: chi disegna quanti triangoli (la vista e l'ombra insieme)
         const conta = (f) => { const spente = []; M.scena.traverse((o) => { if ((o.isMesh || o.isSprite) && o.visible && f(o)) { o.visible = false; spente.push(o) } }); sc.r.info.reset(); sc.r.shadowMap.needsUpdate = true; sc.r.render(M.scena, sc.c); for (const q of spente) q.visible = true; return [Math.round((o.tri - sc.r.info.render.triangles) / 1e3), o.chiamate - sc.r.info.render.calls] }
@@ -68,7 +68,7 @@ for (const [nome, R] of Object.entries(RIFUGI)) {
 }
 for (const v of (process.env.LIBERE ?? '').split(';').filter(Boolean)) {
   const [nome, n] = v.split(':'), r = await p.evaluate(async ([x, y, z, tx, ty, tz, fov = 55]) => {
-    const sc = window.__s.scena, M = sc.ap, giro = async () => { M.paese?.quartiere?.aggiorna(x, z, true); for (const q of M.case) q.distanza?.(Math.hypot(q.p[0] - x, q.p[1] - z), x, z); await window.__fabbrica.finito() }
+    const sc = window.__s.scena, M = sc.ap, giro = async () => { M.paese?.quartiere?.aggiorna(x, z, true); for (const q of M.case) q.distanza?.(Math.hypot(q.p[0] - x, q.p[1] - z), x, z); await (window.__fabbrica?.finito() ?? new Promise((r) => setTimeout(r, 2500))) }
     M.prepara(x, z); await M.pronto; M.prepara(x, z); M.paesaggio.filari?.aggiorna(x, z, true); sc.c.position.set(x, M.altezza(x, z) + y, z); sc.c.up.set(0, 1, 0); sc.c.fov = fov; sc.c.near = 0.1; sc.c.far = 60000; sc.c.updateProjectionMatrix(); sc.c.lookAt(tx, M.altezza(tx, tz) + ty, tz)
     for (let i = 0; i < 3 || (M.boschi?.coda?.length && i < 600); i++) M.aggiorna(sc.c, { x, y: sc.c.position.y, z }, 3)
     await giro(); await giro(); sc.r.shadowMap.needsUpdate = true; sc.r.render(M.scena, sc.c); return sc.r.domElement.toDataURL('image/jpeg', 0.9)

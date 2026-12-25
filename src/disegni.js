@@ -65,9 +65,9 @@ export function muratura() {
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.5,.2)))*vec3(1.05,1.,.93),.12+.5*ta*ta*ta); }
       ${f.includes('vAO') ? `if(legnoso){ float esp=smoothstep(.4,1.,vAO)*smoothstep(.15,.85,in3(vPm*vec3(.8,1.7,.8))*.6+in3(vPm*vec3(3.,6.,3.))*.4); diffuseColor.rgb=mix(diffuseColor.rgb, (vec3(dot(diffuseColor.rgb,vec3(.34,.42,.24)))*1.12+.012)*vec3(1.03,1.,.95), .62*esp); }` : ''} // dove prende sole e pioggia il larice ingrigisce
       ${f.includes('vAO') ? `if(fo>=0&&lungi<${sporco}){ // le pareti si sporcano: colature sotto gronde e davanzali, schizzi e umido al piede del muro
-        float par=(1.-smoothstep(.35,.7,abs(vNm.y)))*(1.-smoothstep(${sporco}*.5,${sporco},lungi)), riga=in3(vec3((vPm.x+vPm.z*.83)*5.5,vPm.y*.32,vPm.x-vPm.z)), cola=smoothstep(.6,.92,riga)*(.4+.6*in3(vPm*1.3));
+        float par=(1.-smoothstep(.35,.7,abs(vNm.y)))*(1.-smoothstep(${sporco}*.5,${sporco},lungi)), corre=(vPm.x+vPm.z*.83)*(3.6+2.*in3(vec3(vPm.xz*.23,2.))), riga=in3(vec3(corre,vPm.y*.62,vPm.x-vPm.z))*.72+in3(vec3(corre*2.7,vPm.y*1.1,5.))*.28, cola=smoothstep(.58,.9,riga)*(.25+.75*in3(vPm*.9))*(.3+.7*(1.-smoothstep(.55,.95,vAO))); // più forti dove si è al riparo di una gronda o di un davanzale: di lì l'acqua cola
         float umido=(1.-smoothstep(.5,.95,vAO))*(.45+.55*in3(vPm*vec3(2.6,1.1,2.6)));
-        diffuseColor.rgb*=mix(vec3(1.),st==3?vec3(.7,.68,.63):vec3(.66,.63,.6),par*cola)*(st==3?.84+.2*in3(vPm*.8)*in3(vPm*3.1+4.):1.); diffuseColor.rgb*=mix(vec3(1.),st==3?vec3(.74,.69,.6):vec3(.62,.57,.52),par*umido*.85); }` : ''}`)
+        diffuseColor.rgb*=mix(vec3(1.),st==3?vec3(.76,.735,.69):vec3(.66,.63,.6),par*cola)*(st==3?.84+.2*in3(vPm*.8)*in3(vPm*3.1+4.):1.); diffuseColor.rgb*=mix(vec3(1.),st==3?vec3(.74,.69,.6):vec3(.62,.57,.52),par*umido*.85); }` : ''}`)
     if (f.includes('vAO')) f = f.replace(/posata\*=vColor\.a;/, 'posata*=vColor.a*smoothstep(.5,.8,vAO);') // sotto le gronde la neve non arriva
     f = sost(f, '#include <roughnessmap_fragment>', 'float roughnessFactor=RUV[st];'); f = sost(f, '#include <metalnessmap_fragment>', 'float metalnessFactor=MET[st];')
     f = sost(f, '#include <emissivemap_fragment>', 'if(st==9) totalEmissiveRadiance+=vColor.rgb*1.15;')

@@ -705,7 +705,7 @@ export class Paese {
     const nodo = (a, i) => {
       const t = (a % spicchi) / spicchi * Math.PI * 2, mosso = 1 + 0.34 * (caso(a % spicchi, seme) - 0.5) + 0.16 * Math.sin(t * 3 + seme), r = anelli[i] * (i ? mosso : 1)
       const co = Math.cos(t), se = Math.sin(t), [px, , pz] = P(Math.sign(co) * Math.abs(co) ** forma * rx * r, 0, Math.sign(se) * Math.abs(se) ** forma * rz * r), k = 0.93 + 0.14 * caso(px * 0.7, pz * 0.7)
-      return { p: [px, this.suolo(px, pz) + 0.09, pz], c: [tinta.r * k, tinta.g * k, tinta.b * k, i === 4 ? 0 : i === 3 ? 0.5 : 0.88] }
+      return { p: [px, this.suolo(px, pz) + 0.09, pz], c: [tinta.r * k, tinta.g * k, tinta.b * k, i === 4 ? 0 : (i === 3 ? 0.34 : 0.72) * (0.55 + 0.6 * caso(a % spicchi + i * 7, seme + 3))] } // spruzzata di neve, mai un buco scuro
     }
     for (let a = 0; a < spicchi; a++) for (let i = 0; i + 1 < anelli.length; i++) {
       const q = [nodo(a, i), nodo(a, i + 1), nodo(a + 1, i + 1), nodo(a + 1, i)]
