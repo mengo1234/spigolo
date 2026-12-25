@@ -25,7 +25,7 @@ export class Fiato {
   /** suCambio(livello): a ogni cambio di livello. */
   constructor(io, { suCambio = () => {}, salva = () => {} } = {}) {
     this.io = io; this.v = ordina(io); this.suCambio = suCambio; this.salva = salva
-    this.livello = livelloDi(this.v.energia); this.t = 0; this.fase = 0; this.sfinito = 0; this.inciampo = 0; this.prossimo = 9; this.giu = false; this.y = null; this.ogni = 0; this.sbandata = 0
+    this.livello = livelloDi(this.v.energia); this.t = 0; this.fase = 0; this.sfinito = 0; this.inciampo = 0; this.prossimo = 9; this.giu = false; this.y = null; this.ogni = 0; this.sbandata = 0; this.seduto = 0
   }
   get energia() { return this.v.energia }
   /** 0 = fresco, 1 = non ce la fai più. */
@@ -48,9 +48,9 @@ export class Fiato {
   passo(dt, d, { salita = false, fuori = false } = {}) {
     this.t += dt; const V = this.v
     V.caldo = Math.max(0, V.caldo - dt / 330); V.ebbro = Math.max(0, V.ebbro - dt / 260)
-    if (salita) { this.y = null; V.energia = Math.min(1, V.energia + dt * 0.00075) } // seduti si riprende fiato: una seggiovia vale un paio di minuti
+    if (salita) { this.y = null; const r = Math.min(dt * 0.0045, 0.07 - this.seduto); if (r > 0) { this.seduto += r; V.energia = Math.min(1, V.energia + r) } } // seduti si riprende fiato: una corsa vale quasi un minuto di sci
     else {
-      if (d.caduta && !this.giu) V.energia -= 0.032
+      this.seduto = 0; if (d.caduta && !this.giu) V.energia -= 0.032
       this.giu = !!d.caduta
       V.energia = Math.max(fuori ? Math.min(V.energia, 0.03) : 0, V.energia - dt * BASE * this.sforzo(d, dt))
     }
