@@ -112,7 +112,7 @@ export class Comandi {
   molla() { this.tasti.clear(); this.dita.clear(); this.topo = false; this.dito = this.presaDito = null }
 
   // ── chi sta comandando: cambiano i segni sui suggerimenti
-  usa(tipo) { if (tipo === 'xbox') { const p = this.pad(); if (p && /054c|dualsense|dualshock|playstation|wireless controller/i.test(p.id)) tipo = 'ps' } if (tipo === this.tipo) return; this.tipo = tipo; this.segna() }
+  usa(tipo) { if (tipo === 'xbox') { const p = this.pad(); if (p && !/xbox|045e/i.test(p.id) && /054c|dualsense|dualshock|playstation|wireless controller/i.test(p.id)) tipo = 'ps' } if (tipo === this.tipo) return; this.tipo = tipo; this.segna() }
   segna() { document.body.dataset.leva = this.tipo; for (const [k, b] of Object.entries(this.bottoni ?? {})) b.querySelector('b').textContent = SEGNI[this.tipo]?.[k] ?? ''
     const l = document.getElementById('legenda'); if (l) l.innerHTML = [['salto', 'Salta'], ['trick', 'Trick'], ['usa', 'Usa'], ['zaino', 'Zaino'], ['mira', 'Mira'], ['spara', 'Spara'], ['parla', 'Parla'], ['mappa', 'Cartina']].map(([k, n]) => `<span>${this.segno(k)}${n}</span>`).join('')
     const c = document.querySelector('#cuboBox .segno'); if (c) c.outerHTML = this.segno('usa'); this.che('segni')

@@ -28,6 +28,9 @@ const kmh = (d) => `${Math.round(d.v * 3.6)} km/h`, tipi = (d) => d.eventi.map((
     attesa(fermo !== null && fermo < 5, `frenata di traverso a ${pend}°, punta a ${verso > 0 ? 'destra' : 'sinistra'}`, `${fermo?.toFixed(1)} s, tavola a ${Math.round(d.rotta * G)}°`); attesa(Math.abs(Math.abs(d.rotta * G) - 90) < 14 && !d.caduta && Math.sign(d.rotta) === verso, 'la tavola è di traverso'); attesa(d.fakie === false, 'fermarsi non rovescia la guida')
     vai(d, {}, 4); attesa(d.v > 4 && Math.abs(d.rotta) < 0.4, 'lasciata, riparte dritta', kmh(d))
   }
+  for (const [gradi, verso] of [[50, 1], [85, 1], [-50, -1], [-85, 1]]) { // anche chi sta già tagliando il pendio
+    const d = nuova({ pendio: 15, cade: true }); d.v = 10; d.rotta = gradi / G; let fermo = null; vai(d, { traverso: 1, verso, lamina: 42 }, 6, (t) => { if (fermo === null && d.v < 0.6) fermo = t }); attesa(fermo !== null && fermo < 3 && !d.caduta, `frenata tagliando il pendio a ${gradi}°`, `${fermo?.toFixed(1)} s, resta a ${kmh(d)}`)
+  }
   const c = nuova({ pendio: 14 }); c.v = 12; vai(c, { traverso: 0.45, verso: 1, lamina: 30 }, 0.8); attesa(c.x > 0.8 && c.v > 5 && c.v < 11.5, 'derapata: gira e rallenta senza fermarsi', `${kmh(c)}, ${c.x.toFixed(1)} m a destra`)
   // foglia morta: di qua, di là, e la punta non cambia lato sotto i piedi
   const l = nuova({ pendio: 24 }); l.v = 5; vai(l, { traverso: 1, verso: -1, lamina: 40 }, 2); const x0 = l.x; vai(l, { traverso: 1, verso: -1, lamina: 26, foglia: 1 }, 3); const x1 = l.x; vai(l, { traverso: 1, verso: -1, lamina: 26, foglia: -1 }, 5); const x2 = l.x

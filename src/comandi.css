@@ -23,12 +23,12 @@ body:not([data-leva=tocco]) #leve :is(.leva, .bottoni) { display: none }
 .leva :is(#specchio, .piega, .peso, #piegaOra) { display: none !important }
 .leva .alto { --g: clamp(92px, 24vmin, 176px) } .leva .pillole > span { font-size: clamp(22px, 5vmin, 36px) }
 .leva #nomePista { bottom: calc(14px + var(--giu)) }
-@media (orientation: portrait) { .leva #nomePista { bottom: calc(clamp(118px, 34vmin, 184px) + 44px + var(--giu)); max-width: 58vw } .leva[data-leva=tocco] #nomePista { left: calc(12px + var(--sx)); right: auto; translate: none } }
+@media (orientation: portrait) { .leva #nomePista { bottom: calc(clamp(118px, 34vmin, 184px) + 44px + var(--giu)); max-width: calc(100vw - 24px) } .leva:has(#leve.mondo) #nomePista { max-width: 54vw } .leva[data-leva=tocco] #nomePista { left: calc(12px + var(--sx)); right: auto; translate: none } }
 .leva:not([data-leva=tocco]) #nomePista { bottom: calc(18px + var(--giu)) }
 .leva #cuboBox { --l: clamp(74px, 20vmin, 132px); top: auto; right: calc(14px + var(--dx)); bottom: calc(clamp(62px, 17vmin, 96px) * 3.62 + 30px + var(--giu)) } .leva #cuboBox :is(.fig, b) { display: none } .leva.data-leva #cuboBox { bottom: 30px } .leva:not([data-leva=tocco]) #cuboBox { bottom: calc(24px + var(--giu)) }
 .leva #cuboBox::after { content: none } #cuboBox .segno { display: none } .leva:not([data-leva=tocco]) #cuboBox .segno { display: inline-grid; margin-top: 4px; font-size: 26px }
 .leva #trickCarta .segno { font-size: 1.1em } .leva #trickCarta small .ico { width: 1.7em; height: 1.7em; color: var(--oro) }
-#compito .levetta { overflow: visible } .levetta .buca { fill: rgba(4, 17, 40, .35); stroke: #fff; stroke-width: 5 } .levetta .pomo { fill: #fff; animation: spingi 1.5s ease-in-out infinite } .levetta .verso { fill: var(--oro) } .levetta .occhio { fill: none; stroke: #0b2a52; stroke-width: 4 } .levetta .occhio.p { fill: #0b2a52; stroke: none }
+#compito .levetta { overflow: visible } #compito .levetta .buca { fill: rgba(4, 17, 40, .35); stroke: #fff; stroke-width: 5 } .levetta .pomo { animation: spingi 1.5s ease-in-out infinite } #compito .levetta .pomo circle { stroke: none } #compito .levetta .pomo circle:first-child { fill: #0b2a52 } #compito .levetta .pomo circle:last-child { fill: #d5e3f7 } #compito .levetta .verso { fill: var(--oro); stroke: none } #compito .levetta .occhio { fill: none; stroke: #0b2a52; stroke-width: 4 } #compito .levetta .occhio.p { fill: #0b2a52; stroke: none }
 @keyframes spingi { 0%, 15% { transform: none } 45%, 80% { transform: translate(var(--x), var(--y)) } }
 #compito .grosso { display: grid; place-items: center; font-size: clamp(38px, 10vmin, 76px) } #compito .grosso .segno { animation: premi 1.4s ease-in-out infinite; background: linear-gradient(180deg, #ffb13b, #f0680a); color: #fff } @keyframes premi { 40%, 70% { translate: 0 .12em; scale: .92; box-shadow: none } }
 
@@ -55,3 +55,6 @@ body:not([data-leva=tocco]) #leve :is(.leva, .bottoni) { display: none }
 /* la leggenda dei tasti, in pausa */
 #legenda { display: none; grid-template-columns: repeat(2, auto); justify-content: center; gap: 8px 18px; margin: 10px 0 14px; font: 700 20px/1.1 var(--t); text-align: left } .leva #legenda { display: grid } #legenda span { display: flex; align-items: center; gap: 8px }
 .leva[data-leva=tocco] #legenda { display: none }
+/* il riquadro della gara: in basso, mai sopra chi scia */
+.leva #garaBox { bottom: calc(18px + var(--giu)); top: auto }
+@media (orientation: portrait) { .leva #garaBox { bottom: calc(clamp(118px, 34vmin, 184px) + 44px + var(--giu)) } }

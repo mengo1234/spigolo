@@ -41,9 +41,11 @@ export function passoTavola(d, m, dt) {
   // ── di traverso: quanto e da che parte
   const chiesto = m && !(d.trick && !d.trick.libera) && !d.aria ? limita(m.traverso ?? 0, 0, 1) : 0
   d.trav = (d.trav ?? 0) + limita(chiesto - (d.trav ?? 0), -dt * 6, dt * 8); const tr = d.trav
-  const w = liscio(0.5, 0.95, tr) * Math.min(1, G * 9), rif = d.v < 0.6 ? massima : corsa + giro(massima - corsa) * w, storta = giro(th - rif)
+  // chi taglia già il pendio e vuole fermarsi gira la punta a monte: di traverso al suo moto, non solo alla montagna
+  const w = liscio(0.5, 0.95, tr) * Math.min(1, G * 9) * (1 - 0.58 * liscio(1, 4, d.v)), taglia = giro(massima - corsa), rif = d.v < 0.6 ? massima : corsa + giro(massima - corsa) * w, storta = giro(th - rif)
   let s = Math.sign(m?.verso ?? 0) || Math.sign(d.spigolo) || -faccia(d)
-  if (tr > 0.45 && Math.abs(storta) > 0.6) s = Math.sign(storta) // già di traverso: si resta su quel lato, si passa dall'altro solo tornando dritti
+  if (Math.abs(taglia) > 0.7 && G > 0.06) s = -Math.sign(taglia)
+  else if (tr > 0.45 && Math.abs(storta) > 0.6) s = Math.sign(storta) // già di traverso: si resta su quel lato, si passa dall'altro solo tornando dritti
   // ── la lamina
   const taglio = m ? spigoloDa(m) : 0, piena = s * Math.max(12, m?.lamina ?? 34)
   const voluto = d.aria ? 0 : taglio + (piena - taglio) * liscio(0.06, 0.4, tr)
@@ -92,7 +94,7 @@ export function passoTavola(d, m, dt) {
     va = vx * ax + vz * az; vn = -vx * az + vz * ax // vn: verso il fianco destro della tavola
     const ferma = massimo + (gratta(d, e, piano) - massimo) * liscio(0.5, 2.4, Math.abs(vn))
     vn -= limita(vn, -ferma * dt, ferma * dt)
-    const freno = frenoNeve(d, piano, va) + 0.0076 * va * va * forma + 0.045 * Math.abs(vn) + Math.min(2, Math.abs(d.giro)) * Math.min(1, d.v / 4) * (0.4 + 0.35 * neve)
+    const freno = frenoNeve(d, piano, va) + 0.0076 * va * va * forma + 0.045 * Math.abs(vn) + Math.min(2, Math.abs(d.giro)) * Math.min(1, d.v / 4) * (0.4 + 0.35 * neve) + tr * tr * (1 - Math.min(1, Math.abs(m?.foglia ?? 0) * 3)) * 2.6 * (1 - liscio(1.2, 3, d.v)) // ormai lento, chi frena punta la lamina e si ferma
     va -= limita(va, -freno * dt, freno * dt)
     // ── sul piano non ci sono bastoni: si sgancia il piede dietro e si spinge
     const lento = (p.margine > 0 ? 2.7 : 2) + 1.3 * (m?.spinta ?? 0), serve = tr < 0.05 && giu < 0.07 && d.v < lento + 0.6
