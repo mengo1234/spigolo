@@ -6,7 +6,7 @@ const dormi = (ms) => new Promise((r) => setTimeout(r, ms))
 await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo", { timeout: 90000 })
 await p.addScriptTag({ type: 'module', url: '/prove/attore.js' }); await p.waitForFunction('window.attore')
 await p.evaluate(() => { const g = new Date(), f = __s.io; f.pratico = true; f.scelto = true; f.modo = "corpo"; f.attrezzo = "sci"; attore.posa(attore.POSE.dritto); document.getElementById('aperta').click() })
-await p.waitForFunction("window.__s && __s.S?.passo === 'sci'", { timeout: 100000 }); await p.evaluate(() => attore.posa({})); await p.waitForFunction("__s.S?.fase === 'scia'", { timeout: 90000 })
+await p.waitForFunction("window.__s && __s.S?.passo === 'sci'", { timeout: 100000 }); await p.evaluate(() => attore.posa({})); await p.waitForFunction("window.__s && __s.S?.fase === 'scia'", { timeout: 90000 })
 const su = () => p.evaluate(() => attore.posa({ piega: 10, braccia: { sopraS: [-0.2, -0.98, 0.02], sottoS: [-0.05, -0.99, 0.1], sopraD: [0.15, 0.98, 0.1], sottoD: [0.02, 0.99, 0.1] } }))
 // seggiovia: una mano su
 await p.evaluate(() => { const i = __s.S.R.mondo.impianti.find((q) => q.nome === 'Saxner'); __s.S.giro.vai(i.valle[0] + 6, i.valle[1], 0); __s.S.giro.riposo = -1 }); await p.waitForFunction('window.__s && __s.S.giro.salita', { timeout: 30000 }).then(() => console.log('salito')).catch(() => console.log('NON salito')); 

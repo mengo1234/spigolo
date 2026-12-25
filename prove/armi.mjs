@@ -47,7 +47,7 @@ if (fa('gioco') || fa('corpo')) {
   await p.exposeFunction('nota', (ok, t, d) => nota(ok, t, d)); await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena?.mondo && document.body.dataset.schermo==='casa' && document.body.dataset.vivo", { timeout: 180000 })
   if (fa('corpo')) await p.evaluate(async () => { const { CORPO } = await import('/prove/armi-gioco.js'); await CORPO(nota) })
   if (fa('gioco')) {
-    await p.evaluate(() => { __s.scena.bloccaQualita = true; document.getElementById('giretto').click() }); await p.waitForFunction("__s.S?.fase === 'scia' && __s.S.gente?.pronti", { timeout: 400000 })
+    await p.evaluate(() => { __s.scena.bloccaQualita = true; document.getElementById('giretto').click() }); await p.waitForFunction("window.__s && __s.S?.fase === 'scia' && __s.S.gente?.pronti", { timeout: 400000 })
     await p.evaluate(async (quali) => { const { GIOCO } = await import('/prove/armi-gioco.js'); await GIOCO(nota, quali) }, quali)
   }
   nota(!errori, 'nessun errore nella pagina', errori || ''); await b.close()

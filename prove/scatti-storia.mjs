@@ -17,7 +17,7 @@ const p = await b.newPage(); p.setDefaultNavigationTimeout(150000); await p.setV
 let rotti = 0; p.on('pageerror', (e) => { if (rotti++ < 6) console.log('ERR', e.stack.split('\n').slice(0, 5).join(' | ')) }); p.on('console', (m) => { if (m.type() === 'error' && rotti++ < 6) console.log('ERR', m.text().slice(0, 400)) })
 p.on('response', (r) => { if (/\.json/.test(r.url()) && !/json/.test(r.headers()['content-type'] ?? '')) console.log('MANCA', r.url()) })
 await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo && document.body.dataset.schermo==='casa'", { timeout: 200000 })
-await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("__s.S?.fase === 'scia' && __s.S.gente?.pronti", { timeout: 400000 })
+await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("window.__s && __s.S?.fase === 'scia' && __s.S.gente?.pronti", { timeout: 400000 })
 await p.evaluate(async ([leva, tavola]) => {
   const { incontri } = await import('/src/avventura.js'), { posaIdeale } = await import('/src/sciatore.js'), { sciatore } = await import('/prove/pilota.mjs'), { MISSIONI } = await import('/src/trama.js'), { vivo } = await import('/src/vivo.js')
   const raf = requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => (f.name === 'ciclo' ? 0 : raf(f)); await new Promise((r) => setTimeout(r, 1500))
