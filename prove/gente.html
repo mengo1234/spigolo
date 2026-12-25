@@ -1,0 +1,139 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;overflow:hidden}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+// L'altra gente da vicino e nei suoi posti veri (tavoli, coda, seggiola, piste), con la luce del gioco. Si usa con prove/gente.mjs
+import * as THREE from 'three'
+import { Scena } from '../src/scena.js'
+import { centro } from '../src/mondo.js'
+import { folla, materialeGente, genteViva, gruppoDiGente, CADUTA_ALTRI } from '../src/folla.js'
+import { AltriSciatori } from '../src/gente-pista.js'
+import { seggiola, genteSeduta, sciSeduti, materialiVeicoli } from '../src/veicoli.js'
+import { creaRifugio } from '../src/rifugio.js'
+const S = window.S = new Scena(document.getElementById('c')); S.bloccaQualita = true; S.scala = 1; S.vaiCasa()
+S.maestro.gruppo.visible = false; S.tu.gruppo.visible = false
+await S.mondo.pronto; await S.tu.pronto; await S.maestro.pronto
+for (let i = 0; i < 4; i++) S.passo(1 / 60, S.tu.posa)
+S.tu.gruppo.visible = false
+const tempi = window.tempi = {}
+let t = performance.now(); const F = await folla(); tempi.folla = performance.now() - t
+t = performance.now(); await F.muoviti(); tempi.muoviti = performance.now() - t
+const x0 = centro(S.casa), z0 = -S.casa, y0 = S.mondo.altezza(x0, z0)
+const palco = new THREE.Group(); palco.position.set(x0, y0, z0); S.s.add(palco)
+const suolo = (x, z) => S.mondo.altezza(x0 + x, z0 + z) - y0
+const POSE = ['riposo', 'parla', 'seduto', 'sospeso', 'curvo', 'scia', 'sciaBassa', 'arrabbiato']
+const tri = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3
+const vuota = () => palco.clear()
+const mesh = (g, x = 0, y = 0, z = 0, ry = 0) => { const o = new THREE.Mesh(g, materialeGente); o.position.set(x, y + suolo(x, z), z); o.rotation.y = ry; o.castShadow = o.receiveShadow = true; palco.add(o); return o }
+
+/** vista: azimut (0 = da +z, cioè di fronte), quota bersaglio, distanza, alzo, obiettivo, bersaglio x e z */
+const scatta = (az, y, d, alzo, fov, w, h, bx = 0, bz = 0) => {
+  const a = az * Math.PI / 180, by = y0 + y + suolo(bx, bz)
+  S.r.setPixelRatio(1); S.r.setSize(w, h, false); S.c.fov = fov; S.c.aspect = w / h; S.c.near = 0.05; S.c.updateProjectionMatrix(); S.c.up.set(0, 1, 0)
+  S.c.position.set(x0 + bx + Math.sin(a) * d, by + alzo * d, z0 + bz + Math.cos(a) * d); S.c.lookAt(x0 + bx, by, z0 + bz)
+  S.mondo.aggiorna(S.c, S.casa, S.t); S.r.render(S.s, S.c)
+  return S.r.domElement
+}
+const foglio = (celle, col, w, h) => {
+  const f = document.createElement('canvas'); f.width = col * w; f.height = Math.ceil(celle.length / col) * h
+  const g = f.getContext('2d'); g.fillStyle = '#222'; g.fillRect(0, 0, f.width, f.height)
+  celle.forEach(([et, prepara, v], i) => {
+    vuota(); prepara(); const [az, y, d, alzo, fov, bx, bz] = v, x = (i % col) * w, yy = Math.floor(i / col) * h
+    g.drawImage(scatta(az, y, d, alzo, fov, w, h, bx, bz), x, yy)
+    g.font = '600 15px sans-serif'; g.fillStyle = '#000a'; g.fillRect(x, yy, g.measureText(et).width + 12, 22); g.fillStyle = '#fff'; g.fillText(et, x + 6, yy + 16)
+  })
+  return f.toDataURL('image/jpeg', 0.92)
+}
+const alto = (p) => (['seduto', 'curvo', 'sospeso'].includes(p) ? 0.75 : 0.9)
+const uno = (posa, i, az = 25, fine = true) => [`${posa} ${i}`, () => mesh(F.persona(posa, i, fine)), [az, alto(posa), 4.2, 0.12, 27]]
+const mossa = (i, pesi, nome, az = 25, y = 0.8) => [`${nome} ${i}`, () => { const o = mesh(F.animata(i, true)); o.morphTargetInfluences.fill(0); for (const [k, v] of pesi) o.morphTargetInfluences[k] = v }, [az, y, 4.4, 0.16, 28]]
+const tavolata = () => { // tavoli con panche come al rifugio
+  const legno = new THREE.MeshStandardMaterial({ color: 0x9a6a42, roughness: 0.8 }), posti = []
+  const scatola = (w, h, d, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), legno); o.position.set(x, y + suolo(0, 0), z); o.castShadow = o.receiveShadow = true; palco.add(o) }
+  let k = 0
+  for (const [x, z] of [[-1.3, -0.9], [1.3, -0.9], [-1.3, 1.4]]) {
+    scatola(1.8, 0.07, 0.8, x, 0.78, z); for (const d of [-0.66, 0.66]) scatola(1.8, 0.06, 0.3, x, 0.47, z + d)
+    for (const [dx, d] of [[-0.5, -0.66], [0.4, -0.66], [-0.2, 0.66], [0.55, 0.66]]) { k++; if (k % 5 === 0) continue; posti.push({ posa: k % 3 ? 'seduto' : 'curvo', giacca: k * 7 + 3, x: x + dx, y: 0.0, z: z + d, giro: d < 0 ? 0 : Math.PI, scala: 1 }) }
+  }
+  for (const [x, z, g, i] of [[2.6, 1.2, -0.7, 31], [1.9, 1.9, 2.4, 32], [0.5, 2.7, 0.2, 33], [3.2, -0.2, -1.4, 34], [-3.1, 0.6, 1.2, 35], [-2.6, 2.9, 0.5, 36], [1.2, 3.1, -0.3, 37]]) posti.push({ posa: i % 2 ? 'riposo' : 'parla', giacca: i, x, y: 0, z, giro: g, scala: 1 })
+  const L = genteViva(F, posti); L.position.y = suolo(0, 0); L.autoUpdate = false; L.levels[0].object.visible = true; L.levels[1].object.visible = false; palco.add(L)
+}
+const coda = () => {
+  const posti = [[-2.5, 8.5], [-2.45, 10.2], [0.05, 8.7], [2.55, 8.4], [2.5, 10.4], [0.0, 11.3], [-1.2, 9.4], [1.3, 9.6]].map(([x, z], i) => ({ posa: 'riposo', giacca: i * 3 + 7, x, y: 0.02, z: z - 9.5, giro: Math.PI + (i % 5 - 2) * 0.07, scala: 0.96 + (i % 3) * 0.03 }))
+  mesh(gruppoDiGente(F, posti))
+  const sci = new THREE.MeshStandardMaterial({ color: 0x1657b8, roughness: 0.3, metalness: 0.3 })
+  for (const p of posti) for (const d of [-0.11, 0.11]) { const o = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.022, 1.6), sci); o.position.set(p.x + d, 0.01 + suolo(p.x, p.z), p.z + 0.1); palco.add(o) }
+}
+const seggiovia = (posti) => () => {
+  const C = seggiola(posti, 'Enzian'), V = materialiVeicoli(), G = new THREE.Group(); G.position.y = 4.4; palco.add(G)
+  const m = (g, mat) => { const o = new THREE.Mesh(g, mat); o.castShadow = true; G.add(o) }
+  m(C.telaio, V.ferro); m(C.sedili, V.sedile); m(genteSeduta(F, posti), materialeGente); m(sciSeduti(posti), V.ferro)
+}
+const R = creaRifugio('Kalcheralm'); R.position.y = 0.3
+await new Promise((ok) => setTimeout(ok, 1500)) // la gente del rifugio arriva quando la folla è pronta
+const rifugio = () => palco.add(R)
+let gp = null
+const pista = () => { // altri sciatori veri, seminati davanti
+  for (let k = 0; k < 14; k++) {
+    const i = k, x = ((k % 5) - 2) * 1.9 + (k % 2) * 0.5, z = -Math.floor(k / 5) * 2.8, o = mesh(F.animata(i, true), x, 0, z, 0.25 * Math.sin(k * 2))
+    o.morphTargetInfluences.fill(0); o.morphTargetInfluences[k % 2] = (k % 3) * 0.4; if (k % 4 === 0) o.morphTargetInfluences[2] = 0.7
+  }
+}
+const FOGLI = {
+  pose: () => foglio(POSE.flatMap((p, k) => [uno(p, k * 5 + 1, 25), uno(p, k * 7 + 2, 120), uno(p, k * 3 + 4, -150)]), 6, 320, 420),
+  gente: () => foglio(Array.from({ length: 18 }, (_, i) => uno('riposo', i, i % 3 === 2 ? 155 : 20)), 6, 320, 420),
+  vicino: () => foglio(Array.from({ length: 8 }, (_, i) => [`viso ${i}`, () => mesh(F.persona('riposo', i, true)), [i % 2 ? 35 : -5, 1.45, 1.55, 0.05, 30]]), 4, 420, 420),
+  mosse: () => foglio([0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => [mossa(i, [], 'base', 30), mossa(i, [[0, 1]], 'destra', 0)]), 4, 420, 420),
+  cadute: () => foglio([0, 3, 5].flatMap((i) => CADUTA_ALTRI.map((t, k) => mossa(i, [[3 + k, 1]], `caduta ${t}`, 60, 0.5)).concat([mossa(i, [[9, 1]], 'protesta', 20), mossa(i, [[10, 1]], 'protesta2', 60)])), 8, 320, 320),
+  tavoli: () => foglio([['tavoli', tavolata, [30, 0.8, 8.5, 0.4, 36]], ['tavoli vicino', tavolata, [-35, 0.9, 3.6, 0.22, 36, 1.3, -0.5]], ['in piedi', tavolata, [15, 0.9, 4.2, 0.15, 36, 1.8, 2]], ['tavoli dietro', tavolata, [200, 0.8, 6, 0.35, 36]]], 2, 800, 560),
+  impianto: () => foglio([['coda', coda, [20, 0.9, 6.5, 0.22, 36]], ['coda dietro', coda, [165, 0.9, 6.5, 0.3, 36]], ['seggiola 4', seggiovia(4), [20, 1.55, 4.8, 0.05, 36]], ['seggiola 6', seggiovia(6), [-35, 1.55, 5.6, 0.0, 36]]], 2, 800, 560),
+  rifugio: () => foglio([['rifugio', rifugio, [0, 1.6, 17, 0.25, 40, 0, 6]], ['terrazza', rifugio, [18, 1.7, 8.5, 0.28, 40, -2, 7]]], 2, 900, 600),
+  lontano: () => foglio([['lontano 12 m', pista, [20, 0.8, 12, 0.3, 30, 0, -2]], ['lontano 28 m', () => { pista() }, [20, 0.8, 28, 0.3, 30, 0, -2]]], 2, 800, 500),
+  lod: () => foglio([0, 1, 3, 6].flatMap((i) => [0, 1, 2].map((l) => uno(['riposo', 'parla', 'scia', 'seduto'][i % 4], i, 25, l))), 6, 320, 420),
+  pista: () => foglio([['pista davanti', pista, [15, 0.9, 7.5, 0.22, 40, 0, -1.5]], ['pista dietro', pista, [185, 0.9, 7.5, 0.3, 40, 0, -2]]], 2, 800, 560),
+}
+// la classe vera: scendono, uno viene buttato giù, si rialza e protesta
+const A = new AltriSciatori({ scena: S.s, altezza: (x, z) => S.mondo.altezza(x, z), percorsi: [{ p: (s) => [x0, z0 + 10 - s], lunga: 400, w: 14 }], quanti: 14 })
+while (!A.pronti) await new Promise((ok) => setTimeout(ok, 100))
+for (const n of A.lista) n.g.visible = false
+FOGLI.vero = () => {
+  vuota()
+  const d = { x: x0, z: z0 + 40, y: y0, rotta: 0, a: false, v: 8 }
+  A.nati = false; for (const n of A.lista) n.vivo = false
+  for (let i = 0; i < 40; i++) A.passo(1 / 30, d)
+  const n = A.lista.filter((o) => o.vivo).sort((a, b) => b.z - a.z)[0]
+  const celle = [], w = 420, h = 360, f = document.createElement('canvas'); f.width = 4 * w; f.height = 2 * h; const g = f.getContext('2d')
+  let t = 0
+  const foto = (et, i, az = 0.5, dist = 6) => {
+    S.r.setPixelRatio(1); S.r.setSize(w, h, false); S.c.fov = 36; S.c.aspect = w / h; S.c.updateProjectionMatrix()
+    S.c.position.set(n.g.position.x + Math.sin(az) * dist, n.g.position.y + 2.2, n.g.position.z + Math.cos(az) * dist); S.c.lookAt(n.g.position.x, n.g.position.y + 0.8, n.g.position.z)
+    S.mondo.aggiorna(S.c, S.casa, S.t); S.r.render(S.s, S.c)
+    const x = (i % 4) * w, y = Math.floor(i / 4) * h; g.drawImage(S.r.domElement, x, y); g.font = '600 15px sans-serif'; g.fillStyle = '#000a'; g.fillRect(x, y, g.measureText(et).width + 12, 22); g.fillStyle = '#fff'; g.fillText(et, x + 6, y + 16)
+  }
+  foto('scende', 0)
+  A.butta(n, 1, n.x - 1, n.z + 1)
+  const vai = (fino) => { while (t < fino) { A.passo(1 / 30, d); t += 1 / 30 } }
+  for (const [k, fino] of [0.4, 0.9, 1.8, 2.7, 3.4, 3.75].entries()) { vai(fino); foto('a ' + fino + ' s', k + 1) }
+  d.z = n.z - 30; d.x = n.x + 8; foto('da davanti', 7, Math.PI, 9)
+  return f.toDataURL('image/jpeg', 0.92)
+}
+window.fai = (n) => FOGLI[n]()
+window.nomi = Object.keys(FOGLI)
+
+/** Numeri: triangoli, tempi di preparazione, costo di disegno di una scena affollata. */
+window.misure = () => {
+  const out = { tempi: { folla: Math.round(tempi.folla), muoviti: Math.round(tempi.muoviti) } }
+  out.tri = {}; for (const p of POSE) out.tri[p] = [true, false].map((f) => Math.round(tri(F.persona(p, 1, f))))
+  out.tri.animata = [true, false].map((f) => Math.round(tri(F.animata(1, f))))
+  let a = performance.now(); for (let i = 0; i < 60; i++) F.persona(POSE[i % 5], 1000 + i * 13, true); out.tempi.persona60vicine = Math.round(performance.now() - a)
+  const posti = Array.from({ length: 60 }, (_, i) => ({ posa: POSE[i % 5], giacca: i * 7 + 3, x: (i % 10) * 1.1 - 5, y: 0, z: -Math.floor(i / 10) * 1.3, giro: i, scala: 1 }))
+  a = performance.now(); const g = gruppoDiGente(F, posti); out.tempi.gruppo60 = Math.round(performance.now() - a); out.triGruppo60 = Math.round(tri(g))
+  // scena: 14 sciatori (6 vicini), 60 persone ai tavoli
+  vuota(); mesh(g, 0, 0, -12)
+  for (let k = 0; k < 14; k++) mesh(F.animata(k, k < 4), (k % 5 - 2) * 2.2, 0, -k * 1.6).morphTargetInfluences[k % 2] = 0.6
+  const fotogramma = (n) => { const gl = S.r.getContext(), px = new Uint8Array(4), ms = []; for (let i = 0; i < n; i++) { const t0 = performance.now(); scatta(20, 1, 14, 0.35, 45, 412, 892, 0, -5); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); ms.push(performance.now() - t0) } ms.sort((x, y) => x - y); return ms[n >> 1] }
+  S.r.info.autoReset = false; S.r.info.reset(); scatta(20, 1, 14, 0.35, 45, 412, 892, 0, -5); const con = { ...S.r.info.render }; S.r.info.reset()
+  const msCon = fotogramma(60); vuota(); S.r.info.reset(); scatta(20, 1, 14, 0.35, 45, 412, 892, 0, -5); const senza = { ...S.r.info.render }; const msSenza = fotogramma(60); S.r.info.autoReset = true
+  out.scena = { chiamate: con.calls - senza.calls, triangoli: con.triangles - senza.triangles, msConGente: +msCon.toFixed(2), msSenza: +msSenza.toFixed(2) }
+  return out
+}
+window.pronto = true
+</script>

@@ -9,7 +9,7 @@ Senza foto: la stazione di Blosegg (biposto, forse dismessa: non verificato). Ri
 Inventati: larghezza e fondo pista, salti, porte, gettoni, alberi vicini, gente, piazzali di neve.
 Piste del gioco in `src/piste.js`; il salto vero si riconosce in `src/salto.js`.
 
-**Persone ed edifici**: la gente di rifugi, seggiovie e code è il modello dello sciatore messo in posa e alleggerito (`src/folla.js`); neve posata e ombre negli angoli in `src/ombre.js`, calcolate a fettine dopo l'avvio.
+**Persone ed edifici**: la gente di piste, rifugi, seggiovie e code è fatta apposta per stare in tanti (`src/folla.js`: circa 3100 triangoli da vicino e 1300 da lontano, con caschi, maschere, giacche a fantasia, bambini e snowboard; dei modelli Rocketbox usa solo il viso). `node prove/gente.mjs <cartella>` la fotografa e la misura; neve posata e ombre negli angoli in `src/ombre.js`, calcolate a fettine dopo l'avvio.
 
 **Come i posti veri**: forme e colori dei quattordici rifugi (ognuno il suo modello), capannoni delle seggiole ed edificio di partenza della cabinovia sono rifatti guardando Google Maps, satellite e Street View (solo come riferimento: nessuna immagine è dentro l'app). Gli edifici accanto alle stazioni si spostano da soli se la pista del gioco, più larga del vero, li prenderebbe dentro.
 
