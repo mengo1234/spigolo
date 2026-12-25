@@ -56,14 +56,17 @@ export function formaScheggia() { const G = new Ghiaccio(); blocco(G, 0.13, 6, 1
 /** La neve in cima: gonfia, più spessa da una parte, che trabocca a lobi e si arrotola sotto. */
 export function formaPacco(dettaglio = 0, lato = LATO) {
   const B = new Banco(2), h = lato / 2; B.con('#eef2f9', 'neve')
-  const nu = dettaglio ? 28 : 112, nv = dettaglio ? 8 : 30, lobo = (a) => 0.5 + 0.28 * Math.sin(a * 3 + 0.7) + 0.22 * Math.sin(a * 7 + 2.1) * Math.sin(a * 2) + 0.12 * Math.sin(a * 13 + 1)
+  const nu = dettaglio ? 28 : 112, nv = dettaglio ? 8 : 30, lobo = (a) => Math.max(0, 0.5 + 0.28 * Math.sin(a * 3 + 0.7) + 0.22 * Math.sin(a * 7 + 2.1) * Math.sin(a * 2) + 0.12 * Math.sin(a * 13 + 1))
+  // un mucchio caduto lì, non una lastra: colmo spostato, spalle che calano verso gli angoli, un angolo già franato
+  const frana = (a) => { const q = (a - 5.62 + PI2) % PI2, d = Math.min(q, PI2 - q) / 0.30; return Math.exp(-d * d) }
   B.griglia(nu, nv, (u, v) => {
-    const a = u * PI2, c = Math.cos(a), s = Math.sin(a), R = h / (Math.abs(c) ** 15 + Math.abs(s) ** 15) ** (1 / 15), l = lobo(a), sporge = 0.030 + 0.034 * l, sp = 0.036 + 0.018 * l
-    const sopra = (r) => { const x = c * r * R, z = s * r * R; return 0.045 + (0.082 + 0.045 * Math.sin(x * 2.1 + 0.6) * Math.cos(z * 1.7 - 0.4)) * (1 - r ** 4) + 0.012 * onde(x * 1.4, 0.3, z * 1.4, 5) + 0.0035 * Math.sin(x * 43 + z * 17) * Math.sin(z * 39 - x * 11) }
-    if (v < 0.62) { const r = Math.sin(v / 0.62 * PI / 2) * 0.955 + 0.0005, y = sopra(r); return [c * r * R, h - 0.012 + y, s * r * R] }
-    const g = (v - 0.62) / 0.38, w = PI / 2 - g * PI * 1.12, bordo = sopra(0.955), alto = bordo * 0.5 + 0.012 * l, y0 = h - 0.012 + bordo - alto, r = R * 0.955 + (R * 0.045 + sporge) * Math.cos(w) * (1 + 0.10 * Math.sin(a * 19 + w * 3)), giu = w < 0 ? alto + sp * (0.35 + 0.65 * l) : alto
+    const a = u * PI2, c = Math.cos(a), s = Math.sin(a), pn = 7, R0 = h / (Math.abs(c) ** pn + Math.abs(s) ** pn) ** (1 / pn), l = lobo(a), fr = frana(a), ang = R0 / h - 1, R = R0 * (1 - 0.23 * fr + 0.018 * Math.sin(a * 5 + 1) + 0.010 * Math.sin(a * 17)), sporge = (0.016 + 0.040 * l) * (1 - fr), sp = (0.030 + 0.060 * l ** 1.6) * (1 - 0.6 * fr)
+    const sopra = (r) => { const x = c * r * R, z = s * r * R, q = Math.hypot(x - 0.06, z + 0.05) / h; return 0.040 + 0.205 * Math.exp(-((q / 0.80) ** 2.2)) + 0.030 * (1 - r ** 6) - 0.030 * ang * r * r + 0.022 * onde(x * 1.6, 0.3, z * 1.6, 5) + 0.006 * onde(x * 5, 1.3, z * 5, 2) + 0.0032 * Math.sin(x * 43 + z * 17) * Math.sin(z * 39 - x * 11) }
+    if (v < 0.62) { const r = Math.sin(v / 0.62 * PI / 2) * 0.93 + 0.0005, y = sopra(r); return [c * r * R, h - 0.012 + y, s * r * R] }
+    const g = (v - 0.62) / 0.38, w = PI / 2 - g * PI * 1.12, bordo = sopra(0.93), alto = bordo * 0.62 + 0.006 * l, y0 = h - 0.012 + bordo - alto, r = R * 0.93 + (R * 0.07 + sporge) * Math.cos(w) * (1 + 0.10 * Math.sin(a * 19 + w * 3) + 0.05 * Math.sin(a * 41 - w * 5)), giu = w < 0 ? alto + sp * (0.35 + 0.65 * l) : alto
     return [c * r, y0 + giu * Math.sin(w), s * r]
   }, { giro: true, metri: [lato * 3, lato * 0.9] })
+  if (!dettaglio) for (let i = 0; i < 9; i++) { const q = (k) => caso(i, k + 40), a = 5.62 + (q(1) - 0.5) * 0.7, r = h * (0.98 + 0.30 * q(2)), g = 0.010 + 0.026 * q(3) ** 2, x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.max(Math.abs(x), Math.abs(z)) > h * 0.93) continue; B.griglia(10, 7, (u, v) => { const t = u * PI2, n = v * PI, k = g * (1 + 0.22 * Math.sin(t * 2 + i) * Math.sin(n * 2 + i) + 0.1 * Math.sin(t * 5 + n * 4)); return [x + Math.cos(t) * Math.sin(n) * k, h - 0.018 + g * 0.6 + Math.cos(n) * k * 0.75, z + Math.sin(t) * Math.sin(n) * k] }, { giro: true, metri: [g * 6, g * 3] }) }
   return B.forma()
 }
 

@@ -31,4 +31,5 @@
 ## Lavori
 - FATTO, paline, corda, porte, reti e astine. Paline con tappo zigrinato, fasce fra due labbri, giunto, adesivo, manicotto a soffietto con fascetta e neve soffiata da un lato; fiamme di stoffa orlate con le pieghe e la guaina; reti con nastro agli orli, fune di mezzo, neve nelle celle basse; porte con fascette e tappo.
   - Per tutti: `B.cumulo` (collare di neve) è più basso, largo e senza ciambella, cambia da solo dappertutto; `B.crosta(x, z, r, y0, y1, verso)` è la neve soffiata su un palo; `fiamma(B, colore, p, {...})` in `src/archi.js` è una bandierina di stoffa orlata.
-- In corso: cubo «?» e stella.
+- FATTO, cubo «?» e stella: la neve sul cubo è un mucchio con le spalle e un angolo franato; petali della stella con canale, nervature e punte storte.
+- In corso: scatola di botti, bomba di neve, granata, pistola, sparaneve, palle di neve in mano.
