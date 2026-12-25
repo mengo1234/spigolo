@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { folla, materialeGente, FESTA, FESTAIOLI, CAMMINATORI, PASSO } from './folla.js'
 import { fumetto } from './gente-pista.js'
-import { Schlager, battito } from './schlager.js'
+import { Schlager, incidi, battito } from './schlager.js'
 
 /** Quali rifugi fanno festa. La prima è quella grande, accanto alla cabinovia di partenza. */
 const FESTE = [
@@ -13,7 +13,8 @@ const FESTE = [
   { nome: 'Saxnerhütte', w: 10.5, d: 8.5 },
   { nome: 'Kalcheralm', w: 10.5, d: 8.5 },
 ]
-const VISTA = 380, MOSSA = 170, VICINA = 48
+const VISTA = 380, MOSSA = 170, VICINA = 28
+const FRASI = { hey: ['HEY!'], prost: ['Prost!'], fame: ['Che buoni i canederli!', 'Noch a Runde!'], male1: ['Hick…'], male2: ['Bleah…'], male3: ['Tutto bene… ultimo giro!'] }
 const liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const caso = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
 const M4 = new THREE.Matrix4(), P3 = new THREE.Vector3(), Q = new THREE.Quaternion(), S3 = new THREE.Vector3(1, 1, 1), SU = new THREE.Vector3(0, 1, 0), C = new THREE.Color()
@@ -241,7 +242,8 @@ function monta(mondo, F, q) {
   }
   falso.geometry = bande[0].o.geometry; falso.updateMorphTargets()
   const aPiedi = camminatori(mondo, F, q, G)
-  return { G, gente, aPiedi, bande, falso, sventola, luci, lampadine, coriandoli, gocce, male, fisa, fumetti: new Map(), battuta: -1 }
+  const fumetti = new Map(Object.entries(FRASI).filter(([k]) => male || !k.startsWith('male')).map(([k, testi]) => [k, testi.map((t) => { const f = fumetto(t); f.visible = false; G.add(f); return f })]))
+  return { G, gente, aPiedi, bande, falso, sventola, luci, lampadine, coriandoli, gocce, male, fisa, fumetti, battuta: -1 }
 }
 
 // ───────── Chi va e viene a piedi con gli scarponi, sulla neve attorno alla pedana
@@ -312,7 +314,7 @@ function mossa(p, b, w) {
 
 export class Festa {
   constructor(mondo) {
-    this.mondo = mondo; this.audio = null; this.muta = false; this.musica = new Schlager(); this.F = null; this.prima = 0
+    this.mondo = mondo; this.audio = null; this.voce = null; this.musica = new Schlager(); this.F = null; this.prima = 0
     this.posti = FESTE.flatMap((f) => {
       const c = mondo.case.find((c) => c.n === f.nome); if (!c) return []
       const q = cercaPosto(mondo, c, f.w, f.d); if (!q) return []
@@ -329,7 +331,10 @@ export class Festa {
     })
     // le maglie della gente si preparano con calma, una per volta, prima che servano
     folla().then(async (F) => {
-      for (let v = 0; v < FESTAIOLI.length; v++) for (const lod of [1, 2]) { await new Promise((r) => setTimeout(r, 30)); F.festaiolo(v, lod) }
+      const respiro = () => new Promise((r) => setTimeout(r, 30))
+      for (let v = 0; v < FESTAIOLI.length; v++) for (const lod of [1, 2]) { await respiro(); F.festaiolo(v, lod) }
+      for (let v = 0; v < CAMMINATORI.length; v++) for (const lod of [1, 2]) { await respiro(); F.camminatore(v, lod) }
+      incidi().catch((e) => console.warn('[musica]', e)) // il disco si incide con calma, prima di servire
       this.F = F
     }).catch((e) => console.warn('[festa]', e))
     // non si scia in mezzo alla festa
@@ -345,6 +350,9 @@ export class Festa {
       return urto(x, z)
     }
   }
+
+  /** Zitta con l'interruttore della voce. */
+  get muta() { return !!this.voce && !this.voce.accesa }
 
   /** A ogni quadro del mondo aperto: la gente vicina si muove, la musica si sente secondo la distanza. */
   passo(camera, sciatore) {
@@ -362,7 +370,9 @@ export class Festa {
       }
       if (!q.scena) { if (vista < VISTA && this.F) { q.scena = monta(this.mondo, this.F, q); this.mondo.scena.add(q.scena.G) } else continue }
       q.scena.G.visible = vista < VISTA
-      if (vista < MOSSA || !q.scena.mosso) { this.anima(q, b, dt, vista); q.scena.mosso = true }
+      const S = q.scena
+      S.resto = (S.resto ?? 0) + dt
+      if (!S.mosso || (vista < MOSSA && S.resto >= (vista < VICINA ? 0.015 : 0.031))) { this.anima(q, b, Math.min(0.1, S.resto), vista); S.resto = 0; S.mosso = true }
     }
     if (this.audio?.c) { this.musica.collega(this.audio.c, this.audio.g); this.musica.suona(this.muta ? 0 : forza, taglio, lato) }
     this.forza = forza
@@ -390,7 +400,7 @@ export class Festa {
     }
     if (S.coriandoli?.vivi > 0) this.cadono(S.coriandoli, dt)
     if (S.male) this.maluccio(q, t, dist)
-    for (const f of S.fumetti.values()) if (f.visible && (f.userData.fino -= dt) <= 0) f.visible = false
+    for (const due of S.fumetti.values()) for (const f of due) if (f.visible && (f.userData.fino -= dt) <= 0) f.visible = false
     this.cammina(q, dt, lod)
   }
 
@@ -419,18 +429,17 @@ export class Festa {
     }
   }
 
-  /** Un fumetto in un punto della festa. */
-  grida(S, chiave, testo, x, y, z, secondi) {
-    let f = S.fumetti.get(chiave)
-    if (!f) { f = fumetto(testo); S.fumetti.set(chiave, f); S.G.add(f) }
+  /** Un fumetto in un punto della festa (già disegnato, si accende e si sposta). */
+  grida(S, chiave, x, y, z, secondi, quale = 0) {
+    const f = S.fumetti.get(chiave)?.[quale]; if (!f) return
     f.position.set(x, y, z); f.visible = true; f.userData.fino = secondi
   }
 
   parole(q, B) {
     const S = q.scena
-    if (eHey(B)) { const p = S.gente.find((o) => o.azione === 'sopra'); if (p) this.grida(S, 'hey', 'HEY!', p.x, p.y + 2.3, p.z, 0.45) }
-    else if (B % 24 === 0) { const chi = S.gente.filter((o) => o.azione === 'brinda'); const p = chi[(B / 24) % chi.length | 0]; if (p) this.grida(S, 'prost', 'Prost!', p.x, 2.25, p.z, 1.4) }
-    else if (B % 24 === 12) { const chi = S.gente.filter((o) => o.azione === 'mangia'); const p = chi[((B / 24) | 0) % chi.length]; if (p) this.grida(S, 'fame', B % 48 === 12 ? 'Che buoni i canederli!' : 'Noch a Runde!', p.x, 2.0, p.z, 2) }
+    if (eHey(B)) { const p = S.gente.find((o) => o.azione === 'sopra'); if (p) this.grida(S, 'hey', p.x, p.y + 2.3, p.z, 0.45) }
+    else if (B % 24 === 0) { const chi = S.gente.filter((o) => o.azione === 'brinda'); const p = chi[(B / 24) % chi.length | 0]; if (p) this.grida(S, 'prost', p.x, 2.25, p.z, 1.4) }
+    else if (B % 24 === 12) { const chi = S.gente.filter((o) => o.azione === 'mangia'); const p = chi[((B / 24) | 0) % chi.length]; if (p) this.grida(S, 'fame', p.x, 2.0, p.z, 2, B % 48 === 12 ? 0 : 1) }
   }
 
   spara(S) {
@@ -459,9 +468,9 @@ export class Festa {
       g.instanceMatrix.needsUpdate = true
     }
     if (dist > 60) return
-    if (s > 5.2 && s < 5.3) this.grida(S, 'male1', 'Hick…', p.x, p.y + 2.2, p.z, 1.4)
-    else if (s > 7.4 && s < 7.5) this.grida(S, 'male2', 'Bleah…', p.x + fx * 0.5, p.y + 1.7, p.z + fz * 0.5, 2.2)
-    else if (s > 12.4 && s < 12.5) this.grida(S, 'male3', 'Tutto bene… ultimo giro!', p.x, p.y + 2.2, p.z, 3)
+    if (s > 5.2 && s < 5.3) this.grida(S, 'male1', p.x, p.y + 2.2, p.z, 1.4)
+    else if (s > 7.4 && s < 7.5) this.grida(S, 'male2', p.x + fx * 0.5, p.y + 1.7, p.z + fz * 0.5, 2.2)
+    else if (s > 12.4 && s < 12.5) this.grida(S, 'male3', p.x, p.y + 2.2, p.z, 3)
   }
 
   togli() { for (const q of this.posti) if (q.scena) this.mondo.scena.remove(q.scena.G); this.musica.chiudi() }

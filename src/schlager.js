@@ -17,23 +17,30 @@ const MOTIVO = [
   '74 77 . 74 82 _ 84 .', '81 . 84 . 81 77 . 72', '76 79 82 81 79 76 74 76', '77 _ _ _ . . . .',
 ].map((riga) => riga.split(' '))
 
+const DURATA = 256 * SEDICESIMO // le sedici battute del giro
+
+/** L'arrangiamento si scrive una volta sola in un contesto fuori linea (a pezzetti, per non fermare il gioco) e poi si suona
+ *  in ciclo: in gara non si crea più una nota, c'è una sola sorgente che gira. */
+let disco = null
+export const incidi = () => (disco ??= (async () => {
+  const c = new OfflineAudioContext(1, Math.ceil(32000 * DURATA), 32000), o = new Orchestra(c)
+  for (let i = 0; i < 256; i++) { o.scrivi(i, i * SEDICESIMO); if (i % 3 === 2) await new Promise((r) => setTimeout(r, 12)) }
+  o.lfo.stop(DURATA)
+  return c.startRendering()
+})())
+
+/** La festa come la sente chi scia: volume, ovattata da lontano, da che parte. */
 export class Schlager {
-  constructor() { this.c = null; this.passo_ = -1; this.forza = 0 }
+  constructor() { this.c = null; this.forza = 0; this.buf = null; this.sorgente = null }
 
   collega(c, uscita) {
     if (this.c === c) return
-    this.c = c
+    this.chiudi(); this.c = c
     this.volume = c.createGain(); this.volume.gain.value = 0
     this.lontano = c.createBiquadFilter(); this.lontano.type = 'lowpass'; this.lontano.frequency.value = 800 // da lontano arriva ovattata
     this.lato = c.createStereoPanner ? c.createStereoPanner() : c.createGain()
-    const stretta = c.createDynamicsCompressor(); stretta.threshold.value = -14; stretta.ratio.value = 4; stretta.release.value = 0.18
-    this.bus = c.createGain(); this.bus.gain.value = 0.9
-    this.bus.connect(stretta).connect(this.lontano).connect(this.volume).connect(this.lato).connect(uscita)
-    const n = c.sampleRate, b = c.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1
-    this.fruscio = b
-    // il tremolo della fisarmonica: un mantice solo per tutte le note
-    this.mantice = c.createGain(); this.mantice.gain.value = 1; this.mantice.connect(this.bus)
-    const lfo = c.createOscillator(), q = c.createGain(); lfo.frequency.value = 6.2; q.gain.value = 0.16; lfo.connect(q).connect(this.mantice.gain); lfo.start(); this.lfo = lfo
+    this.lontano.connect(this.volume).connect(this.lato).connect(uscita)
+    incidi().then((b) => (this.buf = b)).catch((e) => console.warn('[musica]', e))
   }
 
   /** Da chiamare a ogni quadro. forza 0–1 (quanto si sente), taglio in Hz, lato −1..1. Se smetti di chiamarlo, sfuma da sola. */
@@ -44,14 +51,34 @@ export class Schlager {
     this.lontano.frequency.setTargetAtTime(taglio, t, 0.15)
     this.lato.pan?.setTargetAtTime(lato, t, 0.1)
     this.forza = forza
-    if (forza < 0.004) return
-    // si scrivono le note un terzo di secondo avanti, sul reticolo dell'orologio comune
-    const ora = battito() * 4
-    if (this.passo_ < ora - 1 || this.passo_ > ora + 8) this.passo_ = Math.ceil(ora)
-    while (this.passo_ < ora + 0.35 / SEDICESIMO) {
-      this.scrivi(this.passo_, t + Math.max(0, this.passo_ - ora) * SEDICESIMO + 0.02)
-      this.passo_++
+    if (forza < 0.004 || !this.buf) return // zitta: la sorgente si ferma da sé
+    // il disco gira a tempo con l'orologio comune (chi balla segue quello): se si sfasa, per esempio dopo una pausa, si rimette a posto
+    const giusto = (battito() % 64) * SEDICESIMO * 4
+    if (this.sorgente) {
+      const va = (t - this.partita) % DURATA, scarto = Math.abs(va - giusto)
+      if (Math.min(scarto, DURATA - scarto) < 0.09) return void this.sorgente.stop(t + 2) // se nessuno chiama più (pausa, uscita) si spegne da sé
+      this.ferma()
     }
+    const s = c.createBufferSource(); s.buffer = this.buf; s.loop = true; s.connect(this.lontano); s.start(t, giusto); s.stop(t + 2)
+    s.onended = () => { s.disconnect(); if (this.sorgente === s) this.sorgente = null }
+    this.sorgente = s; this.partita = t - giusto
+  }
+  ferma() { try { this.sorgente?.stop() } catch { /* già ferma */ } this.sorgente?.disconnect(); this.sorgente = null }
+  chiudi() { if (!this.c) return; this.ferma(); this.volume.disconnect(); this.lato.disconnect(); this.c = null }
+}
+
+/** Gli strumenti, dentro un contesto qualsiasi. */
+class Orchestra {
+  constructor(c) {
+    this.c = c
+    const stretta = c.createDynamicsCompressor(); stretta.threshold.value = -14; stretta.ratio.value = 4; stretta.release.value = 0.18
+    this.bus = c.createGain(); this.bus.gain.value = 0.9
+    this.bus.connect(stretta).connect(c.destination)
+    const n = c.sampleRate, b = c.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1
+    this.fruscio = b
+    // il tremolo della fisarmonica: un mantice solo per tutte le note
+    this.mantice = c.createGain(); this.mantice.gain.value = 1; this.mantice.connect(this.bus)
+    const lfo = c.createOscillator(), q = c.createGain(); lfo.frequency.value = 6.2; q.gain.value = 0.16; lfo.connect(q).connect(this.mantice.gain); lfo.start(); this.lfo = lfo
   }
 
   scrivi(passo, t) {
@@ -91,5 +118,4 @@ export class Schlager {
     for (const f of [176, 209, 233, 294, 352]) { const o = this.osc('sawtooth', f * 0.94, t, t + durata); o.frequency.linearRampToValueAtTime(f * 1.12, t + 0.09); o.frequency.linearRampToValueAtTime(f * 0.9, t + durata); o.connect(a); o.connect(b) }
     this.sbuffo(t, 0.09, 0.1, 'bandpass', 2400, 0.8) // l'«h»
   }
-  chiudi() { if (!this.c) return; try { this.lfo.stop(); this.volume.disconnect(); this.lato.disconnect() } catch { /* già chiuso */ } this.c = null }
 }

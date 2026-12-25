@@ -99,7 +99,7 @@ export function incontri(S, dt, A) {
   if (!S.giro) return
   VENTO.value += dt
   const { gare, sorprese, festa } = S.R.extra
-  festa.audio = A.suono; festa.muta = !A.voce.accesa // l'interruttore con l'altoparlante zittisce anche la festa
+  festa.audio = A.suono; festa.voce = A.voce // l'interruttore con l'altoparlante zittisce anche la festa
   for (const e of gare.passo(dt, d)) {
     if (e.tipo === 'via') { A.avviso(`Via! ${e.g.tipo} ${e.g.nome}`, 'bene', 2200); A.suono.nota(523, 0.12); A.suono.nota(1046, 0.3, 0.16, 0.14); A.voce.di('Via!') }
     else if (e.tipo === 'porta') { if (e.ok) A.suono.nota(880, 0.1); else A.avviso('Porta saltata: +3 secondi', 'info', 1400) }
