@@ -5,6 +5,7 @@ const nota = (ok, t, d = '') => { righe.push(!!ok); console.log(ok ? 'ok ' : 'NO
 
 // ───────── I conti
 if (fa('conti')) {
+  const { registerHooks } = await import('node:module'); registerHooks?.({ load: (url, c, poi) => { const r = poi(url, c); return url.includes('/src/') && r.source ? { ...r, source: r.source.toString().replaceAll('import.meta.env', '({ BASE_URL: "/" })') } : r } }) // fuori da Vite import.meta.env non c'è
   const { Fucile } = await import('../src/gesti.js'), { Caccia, LIVELLI } = await import('../src/inseguimento.js'), { corsa } = await import('./caccia.mjs'), { ARMI, cilindro, protetto } = await import('../src/armi.js'), { LANCI } = await import('../src/granate.js'), { slitta } = await import('../src/panico.js')
   // ── Il fucile immaginario: un corpo finto a 30 letture al secondo, con il tremolio della fotocamera
   let s = 7; const c = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, norma = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l) }, spec = (v) => [-v[0], v[1], v[2]]

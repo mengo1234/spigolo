@@ -66,7 +66,7 @@ export class Contatti {
       if (++visti % 4 === 0) yield
       const o = pila.pop(); if (!o || nostri.has(o) || o.isSkinnedMesh || o.isSprite || o.userData.senzaPiede) continue
       pila.push(...o.children); if (!o.isMesh || !o.geometry?.attributes.position || o.isInstancedMesh && o.instanceMatrix.usage === THREE.DynamicDrawUsage) continue
-      if (!o.geometry.boundingSphere) { const e = o.matrixWorld.elements; if (Math.hypot(e[12] - x, e[14] - z) > R + 20) continue; o.geometry.computeBoundingSphere(); yield } // calcolarla a tutti costerebbe millisecondi
+      if (!o.geometry.boundingSphere) { const e = o.matrixWorld.elements; if (Math.hypot(e[12] - x, e[14] - z) > R + 20) continue; o.geometry.computeBoundingSphere(); yield; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere() /* intanto la forma può essere cambiata */ } // calcolarla a tutti costerebbe millisecondi
       const e = o.matrixWorld.elements, firma = Math.round(e[0] * 1000) + Math.round(e[12] * 100) * 1.7 + Math.round(e[13] * 100) * 3.1 + Math.round(e[14] * 100) * 7.3 + o.geometry.id * 0.013 + (o.count ?? 0) * 0.00071, noto = this.noti.get(o)
       if (noto?.firma === firma && noto.punti) continue
       if (!o.isInstancedMesh) { sfera.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); if (!(Math.hypot(sfera.center.x - x, sfera.center.z - z) < R + sfera.radius)) continue }
