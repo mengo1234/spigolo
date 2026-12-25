@@ -8,10 +8,10 @@ let primo = true; p.on('pageerror', (e) => { if (primo) console.log('ERR', e.sta
 const dormi = (ms) => new Promise((r) => setTimeout(r, ms)), foto = async (n) => writeFileSync(`prove/uscite/${n}.jpg`, await p.screenshot({ type: 'jpeg', quality: 84 }))
 const stato = (f) => p.evaluate(f)
 p.setDefaultNavigationTimeout(150000); p.setDefaultTimeout(150000); await p.goto('http://127.0.0.1:' + (process.env.PORTA ?? 5410) + '/'); await p.waitForFunction("document.body.dataset.vivo", { timeout: 120000 }); await dormi(1000)
-await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("__s.S?.fase === 'scia'", { timeout: 90000 }); await p.waitForFunction('__s.S.gente?.pronti && __s.S.gente.lista.some((n) => n.vivo && !n.giu)', { timeout: 180000 }); await dormi(5000) // senza scheda grafica la gente arriva dopo
+await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("window.__s && __s.S?.fase === 'scia'", { timeout: 90000 }); await p.waitForFunction('__s.S.gente?.pronti && __s.S.gente.lista.some((n) => n.vivo && !n.giu)', { timeout: 180000 }); await dormi(5000) // senza scheda grafica la gente arriva dopo
 // si guida dritti, senza il pilota
 await stato(() => { const S = __s.S; S.durata = 1e9; window.dritto = () => ({ t: performance.now(), piegaS: 45, piegaD: 45, gambe: 0, busto: 0, angolazione: 0, bustoAvanti: 28, caricoD: 0.5, giroSpalle: 0, base: 0.85, visto: 1, polsiSu: false, spostato: 0, braccia: S.m.braccia, manoS: { alta: 0.4, v: 1 }, manoD: { alta: 0.4, v: 1 }, asseGinocchia: 1, spalle: 0 }); S.pilota = dritto })
-await p.waitForFunction('__s.S.gente?.pronti', { timeout: 60000 }) // si caricano a parte: contarli prima dà zero
+await p.waitForFunction('window.__s && __s.S.gente?.pronti', { timeout: 60000 }) // si caricano a parte: contarli prima dà zero
 console.log('sciatori', await stato(() => [__s.S.gente.pronti, __s.S.gente.lista.filter((n) => n.vivo).length]), '| gare', await stato(() => __s.S.R.extra.gare.lista.map((g) => `${g.nome} ${Math.round(g.lunga)}m`)), '| trampolini stelle pupazzi', await stato(() => { const s = __s.S.R.extra.sorprese; return [s.rampe.length, s.stelle.length, s.pupazzi.length, !!s.yeti] }))
 await foto('a_gente')
 const vai = (x, z, rotta, v = 3) => p.evaluate((x, z, rotta, v) => { const S = __s.S; S.giro.vai(x, z, rotta); S.d.v = v; S.d.immune = 0; __s.scena.salta = true; __s.scena.trAp.azzera(); __s.scena.ap.prepara(x, z) }, x, z, rotta, v)
@@ -19,13 +19,13 @@ const vai = (x, z, rotta, v = 3) => p.evaluate((x, z, rotta, v) => { const S = _
 await stato(() => { const d = __s.S.d; d.cade = true; d.immune = 0; d.v = 11; d.caduta = { t: 0, causa: 'urto', lato: 1 }; d.eventi.push({ tipo: 'caduta', causa: 'urto' }) })
 await dormi(800); await foto('a_caduta'); await dormi(5200); console.log('dopo la caduta', await stato(() => [!!__s.S.d.caduta, +__s.S.d.v.toFixed(1)]))
 // scontro con uno sciatore (sui computer lenti la gente arriva più tardi: si aspetta che ci sia)
-await p.waitForFunction('__s.S.gente.pronti && __s.S.gente.lista.some((n) => n.vivo && !n.giu)')
+await p.waitForFunction('window.__s && __s.S.gente.pronti && __s.S.gente.lista.some((n) => n.vivo && !n.giu)')
 await stato(() => { const S = __s.S, n = S.gente.lista.find((n) => n.vivo && !n.giu); window.n = n; S.d.caduta = null; const fx = Math.sin(S.d.rotta), fz = -Math.cos(S.d.rotta); S.d.x = n.x - fx * 0.8; S.d.z = n.z - fz * 0.8; S.d.y = null; S.d.v = 9; S.d.immune = 0; n.tregua = 0; __s.scena.salta = true; __s.scena.ap.prepara(S.d.x, S.d.z) })
 await dormi(900); await foto('a_scontro'); console.log('scontro', await stato(() => [n.giu > 0, __s.S.d.caduta?.causa])); await dormi(2800); await foto('a_protesta'); console.log('protesta', await stato(() => [+n.giu.toFixed(1), !!n.fum?.visible]))
 // sbilanciamento: peso tutto sullo sci interno in curva
 await dormi(4000)
 await p.waitForFunction('!__s.S.d.caduta && !__s.S.d.aria', { timeout: 15000 }).catch(() => {}); await stato(() => { const S = __s.S; S.d.immune = 0; S.d.v = 13; S.pilota = () => ({ ...dritto(), gambe: 16, angolazione: 14, caricoD: 0.95 }) })
-await p.waitForFunction('__s.S.d.caduta', { timeout: 6000, polling: 'raf' }).catch(() => {}); console.log('interno', await stato(() => [__s.S.d.caduta?.causa ?? '-', +__s.S.d.v.toFixed(1), +__s.S.d.spigolo.toFixed(0), document.getElementById('avviso').textContent])); await stato(() => { __s.S.pilota = dritto }); await dormi(3500)
+await p.waitForFunction('window.__s && __s.S.d.caduta', { timeout: 6000, polling: 'raf' }).catch(() => {}); console.log('interno', await stato(() => [__s.S.d.caduta?.causa ?? '-', +__s.S.d.v.toFixed(1), +__s.S.d.spigolo.toFixed(0), document.getElementById('avviso').textContent])); await stato(() => { __s.S.pilota = dritto }); await dormi(3500)
 // gara
 const g = await stato(() => { const G = __s.S.R.extra.gare, g = G.lista[0], P = G.posto(g, -9); G.tregua = 0; return [P.x, P.z, Math.atan2(P.tx, -P.tz)] })
 await vai(...g, 8); await dormi(900); await foto('a_partenza'); await dormi(2500); await foto('a_gara'); console.log('gara', await stato(() => [__s.S.R.extra.gare.attiva?.g.nome, document.getElementById('garaBox').textContent]))

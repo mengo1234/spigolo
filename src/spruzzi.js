@@ -2,6 +2,7 @@
 // Un solo disegno per tutto: quadrati sempre rivolti a te, con la forma e il rilievo presi da un'immagine
 // calcolata all'avvio, così ogni sbuffo ha un lato al sole e uno in ombra.
 import * as THREE from 'three'
+import { GLSL_ARIA } from './luce.js'
 
 export const GRANELLO = 0, NUVOLA = 1, VELO = 2
 // Quanto schermo possono coprire le nuvole tutte insieme (circa quattro volte, in media molto trasparenti): sul
@@ -76,6 +77,7 @@ export class Spruzzi {
         gl_Position=projectionMatrix*(mv+vec4(o*step(.025,vA),0.,0.)); // quello che non si vedrebbe non si disegna affatto
       }`,
       fragmentShader: /* glsl */`
+      ${GLSL_ARIA}
       uniform vec3 uScuro; uniform sampler2D mappa; varying vec2 vUv, vGiro, vCella; varying float vA, vH, vContro, vTipo; varying vec3 vL;
       void main(){
         vec4 t=texture2D(mappa,(vCella+vUv*.984+.008)*.5);
@@ -86,7 +88,7 @@ export class Spruzzi {
         vec3 c=mix(vec3(.66,.74,.91), vec3(1.,.985,.955), luce);
         if(vTipo<.5) c=mix(c,vec3(.93,.95,1.),.2);
         c+=vec3(1.,.86,.62)*vContro*(1.-t.a*.6)*.55; // controsole la polvere si accende
-        gl_FragColor=vec4(c*uScuro,a);
+        gl_FragColor=vec4(ariaNeve(c*uScuro),a);
       }`,
     })
     m.uniforms.uScuro = SCURO; this.eroe = m.uniforms.uEroe.value; this.m = new THREE.Mesh(g, m); this.m.frustumCulled = false; this.m.renderOrder = 4; scena.add(this.m)

@@ -16,8 +16,8 @@ const dormi = (ms) => new Promise((r) => setTimeout(r, ms))
 await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo", { timeout: 90000 }); await dormi(1000)
 await p.addScriptTag({ type: 'module', url: '/prove/attore.js' }); await p.waitForFunction('window.attore')
 await p.evaluate(() => { attore.posa(attore.POSE.dritto) }); p.evaluate(() => __s.avvia(__s.LEZIONI.find((l) => l.id === 'spigolo')))
-await p.waitForFunction("__s.S?.passo === 'sci'", { timeout: 90000 }); await p.evaluate(() => attore.posa({}))
-await p.waitForFunction("__s.S?.fase === 'scia'", { timeout: 90000 }); await dormi(1500)
+await p.waitForFunction("window.__s && __s.S?.passo === 'sci'", { timeout: 90000 }); await p.evaluate(() => attore.posa({}))
+await p.waitForFunction("window.__s && __s.S?.fase === 'scia'", { timeout: 90000 }); await dormi(1500)
 await p.evaluate(async () => {
   const { Gesti } = await import('/src/gesti.js'), { BRACCIA } = await import('/src/sciatore.js'), righe = [], elenco = [], G = new Gesti()
   let cerca = 'lancio', visti = [], letture = 0, ultima = null, serie = [], buco = 0, quando = 0

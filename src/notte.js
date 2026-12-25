@@ -11,6 +11,7 @@ const tinta = (k, v) => { let i = 0; while (i < TAPPE.length - 2 && k > TAPPE[i 
 
 const V = new THREE.Vector3()
 
+const TRAMONTO = 17.6, FONDA = 21.4 // le ore del cielo
 export class Notte {
   constructor(mondo) {
     this.mondo = mondo; this.k = 0; this.prima = null; const S = mondo.scena
@@ -40,6 +41,11 @@ export class Notte {
   imposta(k, dt = 0) {
     const M = this.mondo, S = M.scena, sole = M.sole, cielo = this.luci()
     if (k <= 0.001) { this.spegni(); return }
+    const C = typeof M.cielo?.notteCon === 'function' ? M.cielo : null
+    if (C) { // il cielo sa farla da sé: il sole cala in fretta, poi al primo stacco c'è la luna
+      if (!this.prima) { this.prima = { C, ora: C.ora(), auto: C.auto }; C.auto = false; C.ora(TRAMONTO, 4) }
+      this.k = k; ORLA.uOrla.value = this.controluce ? k * 0.9 / Math.max(1, C.esposizione) : 0; return // il bordo di luna ha la stessa forza qualunque sia l'esposizione
+    }
     this.prima ??= { sole: sole.intensity, colore: sole.color.clone(), cielo: cielo?.intensity, ambiente: S.environmentIntensity, nebbia: S.fog?.density, aria: S.fog?.color.clone() }
     const P = this.prima; this.k = k; sole.intensity = P.sole * (this.controluce ? 0.74 : 1 - 0.66 * k); sole.color.copy(P.colore).lerp(LUNA, Math.min(1, k * 1.3)); if (cielo) cielo.intensity = P.cielo * (1 - 0.42 * k); S.environmentIntensity = P.ambiente * (1 - 0.4 * k); ORLA.uOrla.value = this.controluce ? k : 0
     this.velo.visible = this.stelle.visible = this.cupola.visible = true; tinta(k, this.velo.material.uniforms.c.value); this.velo.material.uniforms.k.value = k
@@ -49,11 +55,12 @@ export class Notte {
   luna(a, alta = 0.6) {
     const v = V.set(Math.sin(a) * Math.cos(alta), Math.sin(alta), Math.cos(a) * Math.cos(alta))
     if (!this.controluce) { const suo = this.mondo.volta?.material.uniforms?.uSole?.value, tutti = new Set([suo, SOLE_CASCHI]); this.mondo.scena.traverse((o) => { const u = o.material?.uniforms?.uSole?.value; if (u?.isVector3) tutti.add(u) }); tutti.delete(undefined); this.controluce = [...tutti].map((u) => [u, u.clone()]) }
-    for (const [u] of this.controluce) u.copy(v); this.stelle.material.uniforms.uLuna.value.copy(v)
+    for (const [u] of this.controluce) u.copy(v); if (this.prima?.C) this.prima.C.notteCon(FONDA, v.clone()); this.stelle.material.uniforms.uLuna.value.copy(v)
   }
   spegni() {
     if (this.controluce) { for (const [u, era] of this.controluce) u.copy(era); this.controluce = null }
     const P = this.prima; this.velo.visible = this.stelle.visible = this.cupola.visible = false; this.k = 0; if (!P) return
+    if (P.C) { P.C.lunaFissa = null; P.C.ora(P.ora); P.C.auto = P.auto; ORLA.uOrla.value = 0; this.prima = null; return }
     const S = this.mondo.scena; this.mondo.sole.intensity = P.sole; this.mondo.sole.color.copy(P.colore); if (this.cielo) this.cielo.intensity = P.cielo; S.environmentIntensity = P.ambiente; ORLA.uOrla.value = 0; this.prima = null
   }
   /** La neve che scende fitta. */

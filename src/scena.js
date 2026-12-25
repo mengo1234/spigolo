@@ -320,7 +320,7 @@ export class Scena {
   /** Una foto: il mondo aperto con la luce comune (src/luce.js), la Scuola con la sua di sempre; ai livelli alti con le passate di src/finitura.js. */
   ritrae() {
     const fuori = this.modo === 'libero', s = fuori ? this.ap.scena : this.s, r = this.r, L = LUCE, Q = qualita.ora
-    L.uInsieme.value = L.uPresa.value.x = fuori ? 1 : 0; r.toneMappingExposure = fuori ? this.ap.cielo.esposizione : 0.76; r.getDrawingBufferSize(L.uSchermo.value)
+    L.uInsieme.value = L.uPresa.value.x = fuori ? 1 : 0; r.toneMappingExposure = fuori ? this.ap.cielo.esposizione : 0.76; L.uEspo.value = r.toneMappingExposure; r.getDrawingBufferSize(L.uSchermo.value)
     if (fuori && !((this.conta = (this.conta ?? 0) + 1) & 31)) senzaPiede(this.tu.gruppo) // sci, tavola e bastoncini arrivano quando sono pronti: la neve del posto non gli si attacca
     if (fuori) L.uPixel.value = Math.min(1.6, Math.max(0.25, 1400 / (this.c.projectionMatrix.elements[5] * L.uSchermo.value.y)))
     if (!passate(Q) || !this.finitura.pronta) return r.render(s, this.c)

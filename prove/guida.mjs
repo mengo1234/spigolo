@@ -4,7 +4,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Pro
 const p = await b.newPage(); p.setDefaultNavigationTimeout(150000); p.setDefaultTimeout(150000); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 0.5 })
 p.on('pageerror', (e) => console.log('ERR', e.stack.split('\n').slice(0, 4).join(' | ')))
 await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo", { timeout: 120000 })
-await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("__s.S?.fase === 'scia' && __s.S.gente?.pronti", { timeout: 300000 })
+await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("window.__s && __s.S?.fase === 'scia' && __s.S.gente?.pronti", { timeout: 300000 })
 const esito = await p.evaluate(async (solo) => {
   const { incontri } = await import('/src/avventura.js'), { mete } = await import('/src/guida.js'), { Aiuto } = await import('/src/aiuto.js'), { Fantasmi, Traccia, Rivale } = await import('/src/fantasma.js')
   const S = __s.S, X = S.R.extra, G = X.guida, gare = X.gare, d = S.d, dt = 1 / 60, righe = [], errori = [], M = S.R.mondo

@@ -98,7 +98,7 @@ const CHIOMA = [ // abete alto e pieno, abete stretto e spelacchiato, abete larg
   { seme: 29, piede: 0.045, raggio: 0.262, strati: 14, giro: 6, vuoti: 0.05, largo: 1.26 },
 ]
 
-function abete(k, leggero) {
+function abete(k, leggero, senza = false) { // senza: niente rametti ai lati dei rami maestri, un quarto dei triangoli
   const D = CHIOMA[k], F = new Forma(D.seme)
   const strati = leggero ? 5 : D.strati, giro = leggero ? 4 : D.giro
   for (let i = 0; i < strati; i++) {
@@ -108,7 +108,7 @@ function abete(k, leggero) {
       const a = ((q + 0.7 * F.r()) / giro) * 6.283 + i * 2.4, L = R * (leggero ? 0.94 : 0.8 + 0.4 * F.r()), y = D.piede + (0.945 - D.piede) * Math.pow(t, 0.95) + 0.02 * (F.r() - 0.3)
       // in basso i rami ricadono e risalgono in punta, in alto puntano in su
       const giu = 0.5 * (1 - t) ** 0.7 + 0.12 * F.r() - 0.04, su = 0.1 + 0.26 * t * t, punta = 0.2 * (1 - t)
-      if (!leggero && t < 0.86) { // il palco vero: dal ramo maestro partono rametti ai due lati, a quote e giri diversi
+      if (!leggero && !senza && t < 0.86) { // il palco vero: dal ramo maestro partono rametti ai due lati, a quote e giri diversi
         const alla = (u) => y + (u * su - giu * u * u + punta * u * u * u) * L, posti = t < 0.5 ? [[0.30, 1, 0.52], [0.42, -1, 0.55], [0.58, 1, 0.44], [0.70, -1, 0.40]] : [[0.36, 1, 0.5], [0.52, -1, 0.46]]
         for (const [u, l, k] of posti) { const uu = u + 0.10 * (F.r() - 0.5), rr = 0.006 + L * uu; F.rametto(RAMO, Math.cos(a) * rr, alla(uu) - 0.012 * F.r(), Math.sin(a) * rr, a + l * (0.62 + 0.42 * F.r()), L * k * (0.85 + 0.35 * F.r()), L * k * 0.62, 0.28 + 0.35 * F.r(), l * (0.15 + 0.4 * F.r()), (0.66 + 0.3 * t) * (0.7 + 0.3 * uu)) }
       }
@@ -313,7 +313,8 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
 }
 
 /** Le forme per le piste delle lezioni, che hanno il loro bosco semplice. */
-export function formeBosco() { return { alto: abete(0, false), stretto: abete(1, false), leggero: abete(2, true), materiale: materialeBosco() } }
+/** Gli alberi della Scuola: lì gira la lettura del corpo e la scheda grafica deve restare libera. */
+export function formeBosco() { return { alto: abete(0, false, true), stretto: abete(1, false, true), leggero: abete(2, true), materiale: materialeBosco() } }
 
 // ───────── Il bosco del mondo aperto
 const TIPI = 5 // abete alto, abete stretto, abete largo, larice, cirmolo (il sesto, l'alberello, si vede solo da vicino)

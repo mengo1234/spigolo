@@ -10,8 +10,8 @@ const dormi = (ms) => new Promise((r) => setTimeout(r, ms))
 await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo", { timeout: 40000 })
 await p.addScriptTag({ type: 'module', url: '/prove/attore.js' }); await p.waitForFunction('window.attore')
 await p.evaluate(() => attore.posa(attore.POSE.dritto)); p.evaluate((parco) => __s.avvia(parco ? __s.GARE.find((l) => l.id === 'parco') : __s.LEZIONI.find((l) => l.id === 'spigolo')), process.argv[2] === 'parco')
-await p.waitForFunction("__s.S?.passo === 'sci'", { timeout: 60000 }); await p.evaluate(() => attore.posa({}))
-await p.waitForFunction("__s.S?.fase === 'scia'", { timeout: 40000 }); await dormi(2000)
+await p.waitForFunction("window.__s && __s.S?.passo === 'sci'", { timeout: 60000 }); await p.evaluate(() => attore.posa({}))
+await p.waitForFunction("window.__s && __s.S?.fase === 'scia'", { timeout: 40000 }); await dormi(2000)
 // L'attore si muove di continuo: il ritardo è lo sfasamento che fa combaciare meglio quello che fa con quello che si vede.
 async function sfasamento(tipo, ampiezza, hz, volta = 0) {
   const { vero, visto, buco } = await p.evaluate(async (tipo, A, hz) => {

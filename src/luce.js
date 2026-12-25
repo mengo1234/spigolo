@@ -22,6 +22,7 @@ export const LUCE = {
   uPixel: { value: 1 }, // quanto è grande un punto dello schermo rispetto a una vista normale: più piccolo su PC e col teleobiettivo, e i disegni lontani si infittiscono
   uFine: { value: 1 }, // finezza dei disegni: 0 telefono debole, 1 telefono forte, 2 PC (src/qualita.js, `finezza`)
   uGiorno: { value: V4(1, 1, 1, 0) }, // luce sulla neve rispetto al giorno pieno, finestre, tinta delle insegne non illuminate, notte 0–1
+  uEspo: { value: 1 }, // l'esposizione di adesso, per chi scrive colori già da schermo
   uNeveLuce: { value: V3(1, 1, 1) }, // la tinta della neve in aria (spruzzi, fiocchi) rispetto al giorno pieno
   uCase: { value: Array.from({ length: 4 }, () => V4(0, 0, 0, 0)) }, // di notte: x, y, z, raggio del chiarore attorno ai rifugi
   uPresa: { value: V4(0, 0, 0, 0) }, // 1 = mondo aperto, vignetta, grana, saturazione
@@ -235,6 +236,10 @@ vec3 CustomToneMapping( vec3 color ) {
 C.colorspace_pars_fragment = 'uniform float uLineare;\n' + C.colorspace_pars_fragment
 cambia('colorspace_fragment', 'gl_FragColor = linearToOutputTexel( gl_FragColor );', 'if ( uLineare < .5 ) gl_FragColor = linearToOutputTexel( gl_FragColor );')
 cambia('tonemapping_fragment', 'gl_FragColor.rgb = toneMapping( gl_FragColor.rgb );', 'if ( uLineare < .5 ) gl_FragColor.rgb = toneMapping( gl_FragColor.rgb );')
+
+/** Neve in aria (spruzzi, fiati, fiocchi): colori già da schermo, che di sera e di notte si spengono con la neve a terra. `ariaNeve(c)` dentro lo shader. */
+export const GLSL_ARIA = /* glsl */`uniform vec3 uNeveLuce; uniform float uInsieme, uEspo;
+  vec3 ariaNeve(vec3 c){ c*=mix(vec3(1.),min(vec3(1.),uNeveLuce),uInsieme); return uLineare>.5 ? pow(c,vec3(2.2))/max(.05,uEspo) : c; }`
 
 // ───────── Il gancio: ogni materiale, mentre si prepara, riceve i numeri della luce
 const PRO = THREE.Material.prototype, propri = new WeakMap(), chiavi = new WeakMap()

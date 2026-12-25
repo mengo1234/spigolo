@@ -2,7 +2,7 @@
 import puppeteer from 'puppeteer-core'
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 400000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 const p = await b.newPage(); p.setDefaultTimeout(200000); p.setDefaultNavigationTimeout(200000); await p.setViewport({ width: 480, height: 320 }); p.on('pageerror', (e) => console.log('ERR', e.message))
-await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'"); await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("__s.S?.giro && __s.S.R?.mondo.barriere")
+await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'"); await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("window.__s && __s.S?.giro && __s.S.R?.mondo.barriere")
 const r = await p.evaluate(async () => {
   const { uscita } = await import('/src/salita.js'), S = __s.S, d = S.giro.d, M = S.R.mondo, B = M.barriere, out = { tipi: {}, uscite: [], colpi: {}, passati: [] }; S.fase = 'foto'; __s.scena.passo = () => {}
   for (const s of B.lista) out.tipi[s.tipo] = (out.tipi[s.tipo] ?? 0) + 1

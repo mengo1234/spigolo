@@ -58,6 +58,9 @@ export class Cielo {
   * ombreMonti(sole) { yield* this.monti.calcola(sole); yield* this.catene.calcola(sole) }
   subito() { this.astri(); this.lavoro = this.rifai(); while (!this.lavoro.next().done); this.lavoro = null; this.applica(); for (const _ of this.ombreMonti(this.sole)); this.mLavoro = null; this.riflessi(true) }
 
+  /** Notte adesso, con la luna dove serve a chi racconta (null: dov'è davvero). Da fare su uno stacco: le ombre delle montagne arrivano nei fotogrammi dopo. */
+  notteCon(h, luna) { this.lunaFissa = luna; this.h = h; this.versoOra = null; this.astri(); this.lavoro = this.rifai(); while (!this.lavoro.next().done); this.lavoro = null; this.applica(); this.riflessi(true) }
+
   // ───────── Ogni fotogramma
   aggiorna(t, camera, x, y, z) {
     const dt = Math.min(0.1, Math.max(0, t - this.tempo)); this.tempo = t; const corre = !!(this.versoOra || this.versoTempo)
@@ -77,7 +80,7 @@ export class Cielo {
 
   /** Dove stanno sole e luna, e chi dei due fa luce. */
   astri() {
-    const S = soleAlle(this.h, this.vS), L = lunaAlle(this.h, this.vL); this.notte = 1 - liscio(-0.17, -0.02, S.y)
+    const S = soleAlle(this.h, this.vS), L = this.lunaFissa ? this.vL.copy(this.lunaFissa) : lunaAlle(this.h, this.vL); this.notte = 1 - liscio(-0.17, -0.02, S.y)
     this.luna = liscio(0.11, 0.17, -S.y) * liscio(0.03, 0.2, L.y); const q = Math.hypot(S.x, S.z) || 1; this.az = [S.x / q, S.z / q]
     if (S.y > -0.10) { this.sole.copy(S); if (S.y < 0.02) { this.sole.y = 0.02; this.sole.normalize() } } else { this.sole.copy(L); this.sole.y = Math.max(0.12, L.y); this.sole.normalize() } // si danno il cambio quando non fa luce nessuno dei due
   }
