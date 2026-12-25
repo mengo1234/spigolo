@@ -5,7 +5,7 @@ import { Cantiere } from './edile.js'
 import { monta } from './casa.js'
 import { appoggia } from './appoggio.js'
 
-const LATO = 75, VICINO = 150, VIA = 185, BUTTA = 520
+const LATO = 75, VICINO = 170, VIA = 205, BUTTA = 520
 export class Quartiere {
   /** `case` = quelle già risolte (vedi casa.js), con `nascondi(si)` che spegne la versione lontana. */
   constructor(ap, gruppo) { this.ap = ap; this.gruppo = gruppo; this.isolati = new Map(); this.lavoro = null }
@@ -16,7 +16,7 @@ export class Quartiere {
   }
   * costruisci(q) {
     const C = new Cantiere()
-    for (const { c, fai } of q.case) { C.entro(c.x - q.x, c.y - q.y, c.z - q.z, c.giro, () => fai(C)); yield }
+    for (const { c, fai } of q.case) { let fine = false; const passi = fai(C); while (!fine) { C.entro(c.x - q.x, c.y - q.y, c.z - q.z, c.giro, () => { fine = passi.next().done }); if (!fine) yield } }
     const G = C.chiudi({ lato: 1.6, voxel: 0.34, suolo: -1e9 }); G.position.set(q.x, q.y, q.z); yield
     q.o = new THREE.Group(); q.o.add(G); q.G = G
     if (C.muri.length) { q.neve = appoggia(this.ap, { x: q.x, y: q.y, z: q.z, rot: 0 }, G.userData.terra, { passo: 1, orlo: 6, cumulo: 0.5 }); q.o.add(q.neve) }

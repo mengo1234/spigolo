@@ -299,6 +299,11 @@ function apertura(C, M, q, f) {
   C.quad(sm, [x0, y, sp], [x0, y, z], [x0, y1, z], [x0, y1, sp]); C.quad(sm, [x1, y, z], [x1, y, sp], [x1, y1, sp], [x1, y1, z]); C.quad(sm, [x0, y1, z], [x1, y1, z], [x1, y1, sp], [x0, y1, sp]); C.quad(sm, [x0, y, sp], [x1, y, sp], [x1, y, z], [x0, y, z])
   const caselle = (X0, X1, Y0, Y1, grande, seme, zz = z + 0.01) => { const accesa = q.luce ?? caso(seme * 3.1 + x * 7.7 + y * 3.3) > 0.62, riga = (grande ? 2 : 0) + (accesa ? 1 : 0), k = Math.floor(caso(seme + x * 5.1 + y) * (grande ? 2 : 4)), l = grande ? 0.5 : 0.25, u = k * l + 0.004, v = 1 - (riga + 1) * 0.25 + 0.004, U = l - 0.008, Vv = 0.242; C.quad(M.vetro, [X0, Y0, zz], [X1, Y0, zz], [X1, Y1, zz], [X0, Y1, zz], [[u, v], [u + U, v], [u + U, v + Vv], [u, v + Vv]]) }
   const te = q.telaio ?? M.telaio, bar = (a, b, l, t = 0.07) => C.asta(a, b, l, t, te, [0, 0, 1])
+  const arco = () => { // l'arco: gli angoli di sopra chiusi da due spicchi di muro
+    const r = w / 2, S = 7, m = f.m, col = C.tinta({ ...m, mosso: 0 })
+    for (const l of [-1, 1]) for (let k = 0; k < S; k++) { const A = k / S * PI / 2, B = (k + 1) / S * PI / 2, P = (a) => [x + l * r * Math.sin(a), y1 - r * q.arco + r * q.arco * Math.cos(a), sp + 0.012], c = [x + l * r, y1, sp + 0.012], t3 = [P(A), P(B), c]; if (l < 0) t3.reverse(); const g = C.foglio(m), n = [0, 0, 1], s = m.base.userData.metri; C.tri(g, col, ...t3, n, n, n, ...t3.map((o) => [o[0] / s, o[1] / s])) }
+  }
+  if (q.arco) arco()
   if (q.tipo === 'buia') { C.quad(M.buio, [x0, y, z], [x1, y, z], [x1, y1, z], [x0, y1, z]); return }
   if (q.tipo === 'porta' || q.tipo === 'garage') {
     const m = q.m ?? M.vecchio, dop = q.doppia ? 2 : 1, vert = m.vert === undefined ? m : { ...m, vert: true }
@@ -327,10 +332,6 @@ function apertura(C, M, q, f) {
   }
   q.tipo === 'vetrata' ? F() : C.in(1, F)
   cornice(C, M, q, sp)
-  if (q.arco) { // l'arco: gli angoli di sopra chiusi da due spicchi di muro
-    const r = w / 2, S = 7, m = f.m, col = C.tinta({ ...m, mosso: 0 })
-    for (const l of [-1, 1]) for (let k = 0; k < S; k++) { const A = k / S * PI / 2, B = (k + 1) / S * PI / 2, P = (a) => [x + l * r * Math.sin(a), y1 - r * q.arco + r * q.arco * Math.cos(a), sp + 0.012], c = [x + l * r, y1, sp + 0.012], t3 = [P(A), P(B), c]; if (l < 0) t3.reverse(); const g = C.foglio(m), n = [0, 0, 1], s = m.base.userData.metri; C.tri(g, col, ...t3, n, n, n, ...t3.map((o) => [o[0] / s, o[1] / s])) }
-  }
   if (q.davanzale !== false && q.tipo !== 'vetrata') C.in(1, () => {
     C.scatola(w + 0.24, 0.06, 0.22 + sp, q.soglia ?? M.vecchio, x, y - 0.03, 0.08 + sp / 2)
     if (q.fiori) { C.scatola(w * 0.95, 0.2, 0.2, M.scuro, x, y + 0.1, sp + 0.17); rami(C, M, x - w * 0.45, x + w * 0.45, y + 0.24, sp + 0.17) } else cuscino(C, M, w + 0.16, 0.09, 0.19, x, y + 0.03, 0.1 + sp)
@@ -363,7 +364,7 @@ export function cuscino(C, M, w, h, d, x, y, z, giro = 0) {
 /** La coltre di neve su una falda (o su due): `base(a,b)` quota sotto, `punto(a,b,y)` nello spazio; lo spessore cala a quarto di tondo sui bordi liberi. */
 export function coltre(C, M, { a0, a1, b0, b1, base, punto = (a, b, y) => [a, y, b], sp = 0.4, seme = 0, liberi = [1, 1, 1, 1], fino = null, dir = 1 }) {
   const fitti = (p, q, l0, l1, passo) => { const o = []; for (const d of [0, 0.03, 0.12, 0.3]) { if (l0) o.push(p + d); if (l1) o.push(q - d) } const n = Math.max(1, Math.round((q - p) / passo)); for (let i = 0; i <= n; i++) o.push(p + (q - p) * i / n); return [...new Set(o.map((v) => +v.toFixed(3)))].filter((v) => v >= p - 1e-3 && v <= q + 1e-3).sort((i, j) => i - j) }
-  const A = fitti(a0, a1, liberi[0], liberi[1], 1.1), B = fitti(b0, b1, liberi[2], liberi[3], 1.25), pos = [], idx = []
+  const A = fitti(a0, a1, liberi[0], liberi[1], 1.1), B = fitti(b0, b1, liberi[2], liberi[3], fino ? 0.7 : 1.25), pos = [], idx = []
   const orlo = (d) => { const t = 1 - Math.min(1, Math.max(0, d) / 0.34); return Math.sqrt(Math.max(0, 1 - t * t)) }
   for (const b of B) for (const a0v of A) {
     const k = fino ? fino(a0v, b) : 1, a = fino ? a0v * k : a0v // la neve sciolta in basso: il bordo si ritira a onde

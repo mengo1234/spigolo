@@ -6,6 +6,7 @@ import { segnaStrade } from './impianti.js'
 import { CASE_VERE as TUTTE } from './case-vere.js'
 import { TOLTE } from './case-segni.js'
 import { risolvi, nelMondo, LATI, piano, balconiDi, alzata } from './casa.js'
+import { chiesa, PIANTA } from './chiesa.js'
 import { Quartiere } from './quartiere.js'
 import { materiali } from './edile.js'
 import { strade, materialiStrade, Tela } from './strade.js'
@@ -224,6 +225,18 @@ function spianaCase(mondo, strade) {
     const t = Math.min(1, Math.max(0, (d - 5.5) / 10)), v = Math.min(1, (via - 4.5) / 4)
     mondo.q[n] += Math.max(-12, Math.min(12, h - 0.1 - mondo.q[n])) * (1 - t * t * (3 - 2 * t)) * (d < 3 ? Math.max(v, 0.6) : v)
   }
+  distendi(mondo, strade, meglio)
+}
+/** Fra la strada e le case restavano le gobbe del pendio di prima: la neve vi si distende come un telo, dal ciglio al cortile. */
+function distendi(mondo, strade, case_) {
+  const M = mondo.M, P = {}, liberi = [], annessi = mondo.impianti.flatMap((i) => i.annessi)
+  for (const n of new Set([...strade.keys(), ...case_.keys()])) {
+    const via = strade.get(n)?.d ?? 99, d = case_.get(n)?.d ?? 99, i = n % M.w, j = Math.floor(n / M.w), x = M.x0 + i * M.passo, z = M.z0 + j * M.passo
+    if (z > -700 || via < 4.5 || d < 3.2 || !i || !j || i === M.w - 1 || j === M.h - 1 || mondo.piste.vicina(x, z, P).margine > -7) continue
+    if (M.rifugi.some((r) => Math.hypot(x - r.p[0], z - r.p[1]) < 13) || annessi.some((a) => Math.hypot(x - a.x, z - a.z) < Math.max(a.D.w, a.D.d) / 2 + 6)) continue
+    liberi.push(n)
+  }
+  for (let giro = 0; giro < 60; giro++) for (const n of liberi) mondo.q[n] = 0.25 * (mondo.q[n - 1] + mondo.q[n + 1] + mondo.q[n - M.w] + mondo.q[n + M.w])
 }
 
 const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
@@ -284,7 +297,7 @@ function facciate() {
       for (let j = 0; j < 5; j++) for (let i = -30, k = 0; i < 512; k++) { const w = 24 + 36 * caso(k, j + 3); sasso(y, i + 1.5, w - 3, j * 25.6 + 1.5, 22.5, 112 + 74 * caso(k, j + 9)); i += w }
       box(228, y + 34, 44, 94, '#8a6a48', 210); box(232, y + 38, 36, 90, '#2a2018', 70); grana(y, 700, 0.16)
     }
-    else if (riga === R.chiesa) { box(0, y, 512, 128, '#eadfbf', 150); grana(y, 700, 0.1); for (let b = 0; b < 4; b++) { const cx = 64 + b * 128; x.fillStyle = '#f4efe0'; x.beginPath(); x.arc(cx, y + 36, 17, Math.PI, 0); x.fill(); box(cx - 17, y + 36, 34, 62, '#f4efe0', 210); vetro(cx, y + 24, 24, 69, true); box(cx - 1, y + 25, 2, 68, '#cfc6ac', 180) } box(0, y + 114, 512, 14, '#b7ab92', 200); box(0, y + 2, 512, 5, '#cbbd98', 210) }
+    else if (riga === R.chiesa) { box(0, y, 512, 128, '#f1ece0', 150); grana(y, 700, 0.1); for (let b = 0; b < 4; b++) { const cx = 64 + b * 128; x.fillStyle = '#f4efe0'; x.beginPath(); x.arc(cx, y + 36, 17, Math.PI, 0); x.fill(); box(cx - 17, y + 36, 34, 62, '#f4efe0', 210); vetro(cx, y + 24, 24, 69, true); box(cx - 1, y + 25, 2, 68, '#cfc6ac', 180) } box(0, y + 114, 512, 14, '#b7ab92', 200); box(0, y + 2, 512, 5, '#cbbd98', 210) }
     else if (riga === R.garage) { box(0, y, 512, 128, '#c9c4ba', 160); for (let b = 0; b < 4; b++) { box(b * 128 + 14, y + 26, 100, 102, '#3a3f46', 90); for (let j = 34; j < 128; j += 14) box(b * 128 + 16, y + j, 96, 2, '#565d66', 140) } grana(y, 400, 0.1) }
     else if (riga === R.ringhiera) { // il parapetto dei balconi: assi traforate, corrimano, gerani d'inverno (abete e palline)
       box(0, y, 512, 128, '#23150b', 40)
@@ -420,14 +433,11 @@ export class Paese {
     const suolo = { p: [], c: [] }
     this.quartiere = new Quartiere(mondo, this.gruppo)
     for (const e of impronte(mondo)) {
-      const { x, z, w, d, giro } = e; this.casa(e)
-      if (z > -700) continue
-      // in fondo valle: il cortile pulito attorno alla casa e, vicino, un pezzo di prato scoperto
-      const cx = x, cz = z, a = caso(cx, cz), b = caso(cz, cx)
-      this.chiazza(suolo, cx, cz, w / 2 + 3 + a * 2, d / 2 + 3 + b * 2, giro, a > 0.5 ? 0x8f9298 : 0x9d9a92, a * 9, 0.4)
-      if (b > 0.3) for (let k = 0; k < 4; k++) this.chiazza(suolo, cx + (caso(cx, k) - 0.5) * 40, cz + (caso(cz, k + 3) - 0.5) * 40, 2 + caso(a, k) * 3.5, 1.5 + caso(b, k) * 3, caso(cx, k + 7) * 6, caso(cz, k) > 0.5 ? 0x878165 : 0x7b735f, b * 11 + k)
+      const { x, z } = e; this.casa(e)
+      if (z > -700 || caso(z, x) < 0.72) continue
+      for (let k = 0; k < 2; k++) this.chiazza(suolo, x + (caso(x, k) - 0.5) * 46, z + (caso(z, k + 3) - 0.5) * 46, 1.4 + caso(x, k) * 2.4, 1 + caso(z, k) * 1.8, caso(x, k + 7) * 6, caso(z, k) > 0.5 ? 0x878165 : 0x7b735f, caso(z, x) * 11 + k) // un pezzo di prato scoperto
     }
-    this.chiesa(...mappa('e', 508, 355), 17 * Math.PI / 180)
+    this.chiesa(...mappa('e', 508, 355), 19 * Math.PI / 180)
     this.cappella(584, 1625, 0.3)
     this.strade()
     for (const q of PARCHI) this.parcheggio(...q)
@@ -534,50 +544,37 @@ export class Paese {
     for (let k = 0; k < n; k++) { const u = (k % 2 ? 1 : -1) * a * (0.1 + 0.12 * caso(c.seme + p.u * 3, k)), v = (-0.5 + (k + 0.5) / n) * b * 0.72, yy = h + al * (1 - Math.abs(u) / (a / 2)); scatola(T, P, u, yy + 0.65, v, 0.72, 1.6, 0.72, col(k % 2 ? 0x9a948a : 0xe4dfd4)); scatola(T, P, u, yy + 1.6, v, 0.95, 0.2, 0.95, col(0xeef3fb)) }
   }
 
-  /** La parrocchiale di Sant'Andrea: navata col tetto ripido d'ardesia, abside tonda e campanile giallo con la guglia rossa. */
+  /** La parrocchiale di Sant'Andrea da lontano (da vicino: chiesa.js): navata col tetto ripido, abside tonda, campanile bianco coi frontoni e la guglia rossa. */
   chiesa(x, z, giro) {
-    const { F, T } = this.zona(x, z), P = posa(x, z, giro), [basso, y] = this.appoggio(x, z, 24, 14, giro)
-    const muro = col(0xffffff), ardesia = col(0x4a4f57), rosso = col(0x8e3226), oro = col(0xd9a825)
-    const chiaro = col(0xffffff, 0.86), L = 17, l = 11, h = 8.5, x0 = -7, x1 = x0 + L
+    const Z = this.zona(x, z), { F, T } = Z, da = [F.p.length, T.p.length], P = posa(x, z, giro), [basso, y] = this.appoggio(x, z, 24, 14, giro)
+    const { x0, x1, l, h, al, r, cu, cv, lato, ht, punta, guglia } = PIANTA, muro = col(0xffffff), ardesia = col(0x565c64), rosso = col(0x8e3a28), bianco = col(0xf1ece0), chiaro = col(0xffffff, 0.86), m = lato / 2, ym = y + h + al
     for (const [p, q] of [[[x0, l / 2], [x1, l / 2]], [[x1, l / 2], [x1, -l / 2]], [[x1, -l / 2], [x0, -l / 2]], [[x0, -l / 2], [x0, l / 2]]]) { parete(F, P, p, q, basso - 0.8, y, R.pietra, chiaro); parete(F, P, p, q, y, y + h, R.chiesa, chiaro, muro) }
-    // il tetto ripido della navata e i frontoni
-    const ym = y + h + 6.2
-    for (const s of [-1, 1]) {
-      const p = [P(x0 - 0.3, y + h - 0.35, s * (l / 2 + 0.55)), P(x1 + 0.5, y + h - 0.35, s * (l / 2 + 0.55)), P(x1 + 0.5, ym, 0), P(x0 - 0.3, ym, 0)]
-      if (s < 0) p.reverse(); T.quad(...p, ardesia)
-    }
-    for (const [u, s] of [[x1, 1], [x0, -1]]) T.tri(P(u, y + h, s * l / 2), P(u, y + h, -s * l / 2), P(u, ym - 0.1, 0), col(0xeadfbf))
-    // abside a ovest, col suo mezzo cono
-    const r = 4.6
+    for (const s of [-1, 1]) for (const [f0, f1, c] of [[0, 0.62, col(0xeef3fb)], [0.62, 1.06, ardesia]]) { const A = (f) => [ym - al * f + 0.15, s * f * l / 2], p = [P(x0 - 0.2, ...A(f1)), P(x1 + 0.35, ...A(f1)), P(x1 + 0.35, ...A(f0)), P(x0 - 0.2, ...A(f0))]; if (s < 0) p.reverse(); T.quad(...p, c) }
+    for (const [u, s] of [[x1, 1], [x0, -1]]) T.tri(P(u, y + h, s * l / 2), P(u, y + h, -s * l / 2), P(u, ym, 0), bianco)
     for (let k = 0; k < 6; k++) {
       const A = Math.PI / 2 + k * Math.PI / 6, B = A + Math.PI / 6, a = [x0 + r * Math.cos(A), r * Math.sin(A)], b = [x0 + r * Math.cos(B), r * Math.sin(B)]
-      parete(F, P, b, a, basso - 0.8, y, R.pietra, chiaro); parete(F, P, b, a, y, y + h - 0.8, R.chiesa, chiaro, muro, k * 0.25)
-      T.tri(P(x0 + 1.12 * (a[0] - x0), y + h - 1, 1.12 * a[1]), P(x0, y + h + 3.4, 0), P(x0 + 1.12 * (b[0] - x0), y + h - 1, 1.12 * b[1]), ardesia)
+      parete(F, P, b, a, basso - 0.8, y, R.pietra, chiaro); parete(F, P, b, a, y, y + h - 0.9, R.chiesa, chiaro, muro, k * 0.25)
+      T.tri(P(x0 + 1.09 * (a[0] - x0), y + h - 1.1, 1.09 * a[1]), P(x0, y + h + 3.2, 0), P(x0 + 1.09 * (b[0] - x0), y + h - 1.1, 1.09 * b[1]), ardesia)
     }
-    // il portale
-    scatola(T, P, x1 + 0.12, y + 1.5, 0, 0.2, 3, 2.2, col(0x5a3a22)); scatola(T, P, x1 + 0.1, y + 3.25, 0, 0.26, 0.5, 2.8, col(0xd8cfb4)); scatola(T, P, x1 + 0.12, y + 6, 0, 0.18, 1.3, 1.3, col(0x33465c))
-    // il campanile
-    const cu = -3.5, cv = l / 2 + 2.4, lato = 5.2, ht = 24, giallo = col(0xf2d488)
-    const Q = posa(...(() => { const [a, , b] = P(cu, 0, cv); return [a, b] })(), giro)
-    scatola(T, Q, 0, (basso - 0.8 + y + ht) / 2, 0, lato, y + ht - basso + 0.8, lato, giallo)
-    for (const yy of [y + 9, y + 17.2, y + ht - 0.15]) scatola(T, Q, 0, yy, 0, lato + 0.35, 0.3, lato + 0.35, col(0xc9a86a), true)
+    scatola(T, P, x1 + 0.12, y + 1.5, 0, 0.2, 3, 2, col(0x5a3a22))
+    const [tx, , tz] = P(cu, 0, cv), Q = posa(tx, tz, giro)
+    scatola(T, Q, 0, (basso - 0.8 + y + ht) / 2, 0, lato, y + ht - basso + 0.8, lato, bianco)
+    for (const yy of [y + 9.6, y + ht - 5.6, y + ht - 0.1]) scatola(T, Q, 0, yy, 0, lato + 0.2, 0.2, lato + 0.2, col(0xd8d0be), true)
     for (const [du, dv] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
-      const metti = (yy, w2, hh, c, k = 0.04) => scatola(T, Q, du * (lato / 2 + k), yy, dv * (lato / 2 + k), du ? 0.06 : w2, hh, du ? w2 : 0.06, c, true)
-      metti(y + 19.6, 1.3, 2.9, col(0x2a241c)); metti(y + 21.25, 0.9, 0.5, col(0x2a241c)); metti(y + 13, 0.7, 1.3, col(0x2a241c))
-      // il frontoncino con l'orologio
-      const e = lato / 2 + 0.02, a = du ? [du * e, du * e] : [-dv * e, dv * e], b = du ? [du * e, -du * e] : [dv * e, dv * e]
-      const punta = Q(du * e * 0.6, y + ht + 3.2, dv * e * 0.6)
-      T.tri(Q(a[0], y + ht, a[1]), Q(b[0], y + ht, b[1]), punta, giallo)
-      T.tri(Q(a[0] * 1.08, y + ht, a[1] * 1.08), punta, Q(0, y + ht + 5, 0), rosso); T.tri(punta, Q(b[0] * 1.08, y + ht, b[1] * 1.08), Q(0, y + ht + 5, 0), rosso)
-      const P0 = (s, t) => Q(du * (e + 0.05) + dv * s, y + ht + 0.9 + t, dv * (e + 0.05) - du * s)
-      for (let k = 0; k < 10; k++) { const A = k / 10 * 6.2832, B = (k + 1) / 10 * 6.2832; T.tri(P0(0, 0), P0(0.85 * Math.cos(A), 0.85 * Math.sin(A)), P0(0.85 * Math.cos(B), 0.85 * Math.sin(B)), col(0xf6f1e2)) }
-      T.tri(P0(-0.06, 0), P0(0.06, 0), P0(0, 0.66), col(0x222222))
+      const buco = (s, yy, w2, hh) => scatola(T, Q, du * (m + 0.03) + dv * s, yy, dv * (m + 0.03) - du * s, du ? 0.05 : w2, hh, du ? w2 : 0.05, col(0x2a241c), true)
+      buco(-0.68, y + ht - 3.2, 0.9, 2.8); buco(0.68, y + ht - 3.2, 0.9, 2.8); buco(0, y + 12.9, 0.55, 1.4)
+      const e = m + 0.02, E = (s, yy, k = e) => Q(du * k + dv * s, yy, dv * k - du * s)
+      T.tri(E(-m, y + ht), E(m, y + ht), E(0, y + ht + punta), bianco)
+      T.quad(E(m + 0.2, y + ht - 0.3), E(m + 0.2, y + ht - 0.3, -0.2), E(0, y + ht + punta, 0), E(0, y + ht + punta), rosso); T.quad(E(0, y + ht + punta), E(0, y + ht + punta, 0), E(-m - 0.2, y + ht - 0.3, -0.2), E(-m - 0.2, y + ht - 0.3), rosso)
+      for (let k = 0; k < 10; k++) { const A = k / 10 * 6.2832, B = (k + 1) / 10 * 6.2832, D = (a) => E(0.78 * Math.cos(a), y + ht + 0.95 + 0.78 * Math.sin(a), m + 0.05); T.tri(E(0, y + ht + 0.95, m + 0.05), D(A), D(B), col(0xf8f6ee)) }
     }
-    for (let k = 0; k < 8; k++) { // la guglia a otto facce
-      const A = k / 8 * 6.2832, B = (k + 1) / 8 * 6.2832, r0 = 2.35, yb = y + ht + 2.2
-      T.tri(Q(r0 * Math.sin(A), yb, r0 * Math.cos(A)), Q(r0 * Math.sin(B), yb, r0 * Math.cos(B)), Q(0, y + ht + 15, 0), k % 2 ? rosso : col(0xa03a2a))
+    for (let k = 0; k < 8; k++) {
+      const A = (k - 0.5) / 8 * 6.2832, B = (k + 0.5) / 8 * 6.2832, rr = m * 1.02, yb = y + ht + 0.55, D = (a, f, yy) => Q(rr * f * Math.sin(a), yy, rr * f * Math.cos(a)), c = k % 2 ? rosso : col(0x9c4430)
+      T.quad(D(A, 1, yb), D(B, 1, yb), D(B, 0.62, yb + guglia * 0.3), D(A, 0.62, yb + guglia * 0.3), c); T.tri(D(A, 0.62, yb + guglia * 0.3), D(B, 0.62, yb + guglia * 0.3), Q(0, yb + guglia, 0), c)
     }
-    scatola(T, Q, 0, y + ht + 15.2, 0, 0.55, 0.55, 0.55, oro, true); scatola(T, Q, 0, y + ht + 16.3, 0, 0.12, 1.7, 0.12, oro); scatola(T, Q, 0, y + ht + 16.6, 0, 0.75, 0.12, 0.12, oro, true)
+    scatola(T, Q, 0, y + ht + guglia + 1.6, 0, 0.12, 2, 0.12, col(0xd9a825)); scatola(T, Q, 0, y + ht + guglia + 1.95, 0, 0.8, 0.12, 0.12, col(0xd9a825), true)
+    const fette = [{ M: F, da: da[0], a: F.p.length }, { M: T, da: da[1], a: T.p.length }]
+    this.quartiere.aggiungi({ x, z, y, w: 24, d: 18, giro, nascondi: (si) => { for (const q of fette) spegni(q, si) } }, (C) => chiesa(C, y - basso + 1.2))
     // il camposanto col muretto e le croci
     const giro2 = [[415, 392], [422, 432], [452, 447], [490, 442], [516, 408], [508, 386]].map((q) => mappa('e', ...q))
     for (let k = 0; k + 1 < giro2.length; k++) {
@@ -594,9 +591,8 @@ export class Paese {
       const [a, b] = mappa('e', 434 + i * 12, 392 + j * 12), yy = this.suolo(a, b), M = posa(a, b, giro), c = col(caso(i, j) > 0.5 ? 0x2b2b2e : 0x8c877c)
       if (caso(i + 9, j) > 0.25) { scatola(T, M, 0, yy + 0.55, 0, 0.1, 1.1, 0.1, c); scatola(T, M, 0, yy + 0.82, 0, 0.55, 0.1, 0.1, c, true) }
     }
-    this.ingombra(x, z, 24, 13, giro)
-    this.ingombra(...(() => { const [a, , b] = P(cu, 0, cv); return [a, b] })(), lato, lato, giro)
-    const nome = this.mondo.scritta('Racines di Dentro'); nome.position.set(x, y + 48, z); nome.scale.set(24, 4.5, 1); this.gruppo.add(nome)
+    this.ingombra(...(([a, , b]) => [a, b])(P((x0 - r + x1) / 2, 0, 0)), x1 - x0 + r, l, giro); this.ingombra(tx, tz, lato, lato, giro)
+    const nome = this.mondo.scritta('Racines di Dentro'); nome.position.set(x, y + 49, z); nome.scale.set(24, 4.5, 1); this.gruppo.add(nome)
   }
 
   /** La chiesetta sotto il passo: muri crema con gli angoli rosati, tetto di scandole grigie e la torretta rossa. */

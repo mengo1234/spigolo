@@ -79,7 +79,7 @@ function trovaPorta(casa, p) {
 }
 
 /** Monta la casa nel cantiere, che ha già l'origine sul suo pavimento. */
-export function monta(C, casa) {
+export function* monta(C, casa) {
   const M = materiali(), principale = casa.parti[0], porta = casa.stile.rustico || principale.terra === 'stalla' ? null : trovaPorta(casa, principale)
   for (const p of casa.parti) {
     const u0 = p.colmo === 'u', balconi = balconiDi(casa, p), lati = LATI(p), al = alzata(p), h = p.n * p.hp, seme = casa.seme + p.u, po = p.primo ? porta : null
@@ -99,7 +99,7 @@ export function monta(C, casa) {
       if (p.scritta) { const [t, l, k, w = 5, col = '#4a2d18'] = p.scritta, [L, cx, cz, g] = lati[l]; void L; C.entro(cx, 0, cz, g, () => C.scritta(t, w, 0, (k + casa.sotto) * p.hp - 0.32, 0.09, { colore: col, serif: true })) }
       if (po) soglia(C, M, lati[po.l], po, p, balconi)
     })
-    C.impronta(p.u, p.v, p.w, p.d, p.g, false, -60)
+    C.impronta(p.u, p.v, p.w, p.d, p.g, false, -60); yield
   }
   if (porta) { // il vialetto pestato che esce dalla porta
     const P = (f, dx = 0) => sulLato(principale, porta.l, porta.x + dx, f), s = caso(casa.seme, 5) - 0.5; C.sentiero([P(0.5 + Math.max(0, porta.giu)), P(2.6, s), P(5.2, s * 4)], 1.5)
