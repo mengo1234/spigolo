@@ -462,7 +462,7 @@ export class Sciatore {
 }
 
 /** Lo sci da gigante: spatola, coda rialzata, sciancratura, fianchetti inclinati, lamine in acciaio e soletta. */
-function geometriaSci() {
+export function geometriaSci() {
   const n = 90, avanti = 0.95, dietro = 0.77, pos = [], uv = [], gruppi = [[], [], [], []] // grafica, fianchetti, lamine, soletta
   // sezione da destra a sinistra passando sopra: [larghezza relativa, quota relativa allo spessore, gruppo della striscia che segue]
   const sez = [[1, 0, 2], [1.018, 0.2, 1], [0.985, 0.25, 1], [0.9, 0.86, 0], [0.84, 1, 0], [0.45, 1.1, 0], [0, 1.14, 0], [-0.45, 1.1, 0], [-0.84, 1, 0], [-0.9, 0.86, 1], [-0.985, 0.25, 1], [-1.018, 0.2, 2], [-1, 0, 2], [-0.93, -0.01, 3], [0.93, -0.01, 2]]

@@ -949,6 +949,9 @@ function conMosse(C, mosse, lod) {
   return basi
 }
 
+/** Il sarto: chi è la persona, come si muove e di che colore è ogni pezzo, per chi la rifà con un corpo vero (src/corpi-pista.js). */
+export const sarto = { SUOLA, PARTE, PELLI, vestito, tinta, ZAINI: ZAINI_GENTE, giunti: (m) => { const p = typeof m === 'function' ? m() : m, J = scheletro(p); p.prima?.(J); p.rifinisci?.(J); return J }, mosse: (tavola, ferma) => (ferma ? (tavola ? mosseFermoTavola() : mosseFermo()) : tavola ? mosseTavola() : mosseSci()) }
+
 let banca = null
 /** { persona(posa, i), muoviti(), animata(i, lod) } — si prepara una volta sola, la prima volta che serve. */
 export function folla() {

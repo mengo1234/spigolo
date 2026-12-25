@@ -65,7 +65,8 @@ function schiena() {
   const g = cuci([{ capi: [capo], forma: {}, riga: 0 }], 0), n = g.attributes.position.count, w = g.attributes.pesi4, p = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) p[i] = w.array[i] / 255
   giacca = new THREE.BufferGeometry(); for (const [k, a] of [['position', g.attributes.position], ['normal', g.attributes.normal], ['skinWeight', new THREE.BufferAttribute(p, 4)], ['skinIndex', new THREE.BufferAttribute(new Uint16Array(g.attributes.ossa4.array), 4)]]) giacca.setAttribute(k, a); return giacca
 }
-const zaino = (tipo, colori) => (d) => { const { geometria, materiale } = zainoFermo(schiena(), tipo, COLORI_ZAINI[colori], d), g = geometria.clone(), o = RIPOSO[INDICE.Spine2]; for (const k of ['skinIndex', 'skinWeight']) g.deleteAttribute(k); return [[g.translate(-o[0], -o[1], -o[2]), materiale, 0, true]] }
+export function zainoGente(tipo, colori, d) { const { geometria, materiale } = zainoFermo(schiena(), tipo, colori, d), g = geometria.clone(), o = RIPOSO[INDICE.Spine2]; for (const k of ['skinIndex', 'skinWeight']) g.deleteAttribute(k); return [g.translate(-o[0], -o[1], -o[2]), materiale] }
+const zaino = (tipo, colori) => (d) => [[...zainoGente(tipo, COLORI_ZAINI[colori], d), 0, true]]
 /** Quelli addosso hanno due finezze (vicino, lontano): la funzione riceve il dettaglio di caschi.js. */
 export const ADDOSSO = {
   zaino0: zaino('cresta', 'bosco'), zaino1: zaino('lampo', 'ghiaccio'), zaino2: zaino('vetta', 'sole'), zaino3: zaino('rullo', 'notte'),
