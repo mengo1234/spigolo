@@ -6,7 +6,7 @@ export const NATURA = {
   alberiLontani: 1000, // metri: dove finiscono i cartelli
   sottobosco: 70,      // metri: alberelli, cespugli, ceppi, tronchi caduti e ciuffi d'erba sui dossi ventati (0 = niente)
   massi: 330,          // metri: fin dove si seminano i massi
-  massiFacce: 9,       // quanto sono scolpiti i massi vicini (5 sui telefoni deboli); vale se cambiato prima di costruire il mondo
+  massiFacce: 11,      // quanto sono scolpiti i massi vicini (5 sui telefoni deboli); vale se cambiato prima di costruire il mondo
   massiVicini: 70,     // metri: fin qui i massi scolpiti (con ombra), poi quelli a grana grossa
   contatti: 1,         // 0–1: conche, cumuli e ombra al piede di tronchi, massi e pali (0 = la mappa non si disegna)
   vento: 1,            // 0–1: quanto ondeggiano le chiome

@@ -97,13 +97,16 @@ export class Paesaggio {
    *  Si ripassa con una curva liscia sugli stessi punti. Dentro, dove il dato è a 2,5 m, e vicino alle piste non cambia niente. */
   *ricuci() {
     const { M, q, piste } = this.ap, w = this.LW, L = this.lon, P = this.LP, p = {}, B = (t) => { const a = 1 - t, u = t * t, v = u * t; return [a * a * a / 6, (3 * v - 6 * u + 4) / 6, (-3 * v + 3 * u + 3 * t + 1) / 6, v / 6] }
+    // i nodi si correggono prima (tre giri), così la curva passa dalle quote vere: senza, dorsi e creste perdevano fino a 7 metri
+    const i0 = Math.floor((M.x0 - this.L0) / P) - 4, j0 = Math.floor((M.z0 - this.L0) / P) - 4, nx = Math.ceil(M.w * M.passo / P) + 9, nz = Math.ceil(M.h * M.passo / P) + 9, vere = new Float32Array(nx * nz); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) vere[j * nx + i] = L[(j0 + j) * w + i0 + i]
+    let nodi = vere; for (let g = 0; g < 3; g++) { const n2 = nodi.slice(); for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const c = j * nx + i; let m = 0; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) m += nodi[c + v * nx + u] * (u ? 1 : 4) * (v ? 1 : 4); n2[c] += vere[c] - m / 36 } nodi = n2 }
     const X = Array.from({ length: M.w }, (_, i) => { const u = (M.x0 + i * M.passo - this.L0) / P, k = Math.floor(u); return [k, B(u - k)] })
     for (let j = 0; j < M.h; j++) {
       if (j % 24 === 23) yield
       const dj = Math.min(j, M.h - 1 - j) * M.passo, v = (M.z0 + j * M.passo - this.L0) / P, k = Math.floor(v), Y = B(v - k)
       for (let i = 0; i < M.w; i++) {
         const d = Math.min(dj, Math.min(i, M.w - 1 - i) * M.passo); if (d >= 600) { i = M.w - 1 - Math.ceil(600 / M.passo); continue }
-        const [a, x] = X[i]; let h = 0; for (let b = 0; b < 4; b++) { const r = (k - 1 + b) * w + a - 1; h += Y[b] * (L[r] * x[0] + L[r + 1] * x[1] + L[r + 2] * x[2] + L[r + 3] * x[3]) }
+        const [a, x] = X[i]; let h = 0; for (let b = 0; b < 4; b++) { const r = (k - 1 + b - j0) * nx + a - 1 - i0; h += Y[b] * (nodi[r] * x[0] + nodi[r + 1] * x[1] + nodi[r + 2] * x[2] + nodi[r + 3] * x[3]) }
         const n = j * M.w + i; let t = 1 - smooth(480, 600, d); piste.vicina(M.x0 + i * M.passo, M.z0 + j * M.passo, p); t *= smooth(-6, -16, p.margine); q[n] += (h - q[n]) * t
       }
     }
@@ -237,15 +240,15 @@ export class Paesaggio {
           // il bosco: contorni veri dov'è disegnato sulla mappa, più lontano a quota. Verso l'alto si dirada pianta per pianta; nei canaloni passano le valanghe e non cresce
           vec2 bu=(vM.xz-uBoscoDa+(r2.rb-.5)*22.)/uBoscoDim; float fuoriMappa=smoothstep(.485,.498,max(abs(bu.x-.5),abs(bu.y-.5)));
           float limite=1.-smoothstep(1780.,2110.,quota+(r1.r-.5)*300.-cresta*160.+max(0.,acc)*170.);
-          float prati=max((1.-smoothstep(.008,.034,ripido+(r2.r-.5)*.012))*(1.-smoothstep(1250.,1420.,quota)), smoothstep(.70,.76,r1.b)*(1.-smoothstep(.07,.13,ripido)));   // fondivalle e malghe sono prati
+          float distante=smoothstep(5000.,11000.,dst), tetto_=mix(1330.,1080.,distante); float prati=max((1.-smoothstep(.008,.034,ripido+(r2.r-.5)*.012*(1.-distante)+.010*distante))*(1.-smoothstep(tetto_-80.,tetto_+90.,quota)), smoothstep(.70,.76,r1.b)*(1.-smoothstep(.07,.13,ripido))*(1.-distante));   // fondivalle e malghe sono prati
           float aQuota=limite*(1.-prati)*(1.-smoothstep(.42,.66,acc)*smoothstep(.12,.22,ripido))*(1.-smoothstep(.42,.60,ripido));
           float selva=mix(smoothstep(.35,.65,texture2D(uBosco,bu).r)*(.62+.38*limite),aQuota,fuoriMappa), chioma=0.;
           if(selva>.02){
             float lontano=smoothstep(1300.,3200.,dst), fitto=clamp(selva*(1.18-smoothstep(.34,.55,ripido)*.5)+(r2.b-.5)*.30*(1.-lontano),0.,1.)*smoothstep(.02,.12,selva); vec4 ch=vec4(0.);
             if(lontano<1.){ ch=texture2D(uChiome,vM.xz/137.+r2.ba*.08); chioma=smoothstep(.95-fitto*1.02,1.05-fitto*1.02,ch.r+.02)*step(.03,fitto); }
-            float punti=smoothstep(.40,.60,fitto*1.12-.06+((r3.a-.5)*1.25+(r2.a-.5)*.12)*(1.-smoothstep(.75,1.,fitto)*.8)); chioma=mix(chioma,punti*clamp(.95+.7*(r3.b-.40),.72,1.),lontano);
+            float punti=smoothstep(.40,.60,fitto*1.12-.06+((r3.a-.5)*1.25+(r2.a-.5)*.12)*(1.-smoothstep(.75,1.,fitto)*.8)*(1.-.75*distante)); chioma=mix(chioma,punti*clamp(.95+.7*(r3.b-.40),mix(.72,.93,distante),1.),lontano);
             chioma=max(chioma,smoothstep(.45,.8,fitto)*.88*(1.-smoothstep(3300.,3900.,dst)));                                     // fra una fila e l'altra è buio, non neve
-            col=mix(col,mix(vec3(.010,.014,.010),vec3(.050,.056,.032),mix(ch.g*ch.g*.7+r2.a*.35,smoothstep(.3,.75,r3.a*.65+r2.a*.35),lontano)),chioma*.97); scoperto=max(scoperto,chioma); dn=dn*(1.-chioma)+vec3(r3.r-.5,0.,r3.g-.5)*1.1*chioma*lontano;
+            col=mix(col,mix(vec3(.010,.014,.010),vec3(.050,.056,.032),mix(ch.g*ch.g*.7+r2.a*.35,smoothstep(.3,.75,r3.a*.65+r2.a*.35),lontano)),chioma*.97); scoperto=max(scoperto,chioma); dn=dn*(1.-chioma)+vec3(r3.r-.5,0.,r3.g-.5)*1.1*chioma*lontano*(1.-.65*distante);
           }
           diffuseColor.rgb=col;`)
         .replace('#include <normal_fragment_maps>', `

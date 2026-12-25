@@ -15,7 +15,7 @@ import { lancia, ventola } from './macchine.js'
 import { scorta } from './scorta.js'
 import { rifugioAPassi } from './rifugio.js'
 import { Rilievo, RILIEVO, GLSL_ALZA, GLSL_RILIEVO } from './rilievo.js'
-import { appoggia, cumuli, scarpate, urtoMuri } from './appoggio.js'
+import { appoggia, cumuli, mucchi, scarpate, urtoMuri } from './appoggio.js'
 import { Paese, posaRifugi, livella } from './paese.js'
 import { qualita, calma } from './qualita.js'
 import { Paesaggio, scaricaPaesaggio, GLSL_ROCCIA } from './paesaggio.js'
@@ -282,7 +282,7 @@ export class Aperto {
           diffuseColor.rgb*=mix(vec3(1.),vec3(.925,.952,.975),gelo);
           vec4 cruda=vec4(0.); if(dst<150.) cruda=neveCruda(vM.xz,13.);
           if(fr*qui>.002){
-            vec2 cu=neveDa(cruda,max(riparo,1.-.9*macchie_)); diffuseColor.rgb*=1.+fr*qui*vec3(.34,.25,.12)*clamp(dot(cu,vec2(-.62,.55)),-.3,.3);      // le conche fra un accumulo e l'altro, azzurrine
+            vec2 cu=neveDa(cruda,max(riparo,.62-.6*macchie_)); diffuseColor.rgb*=1.+fr*qui*vec3(.22,.15,.06)*clamp(dot(cu,vec2(-.62,.55)),-.3,.3);      // le conche fra un accumulo e l'altro, azzurrine
           }
           // la pista battuta si deve capire da lontano: passate del gatto, bordo morbido, e il fuori pista più freddo e mosso
           float via=smoothstep(-1.1,1.3,marg), lontano=smoothstep(12.,80.,dst), fc=dstm/4.6;
@@ -311,11 +311,11 @@ export class Aperto {
         .replace('#include <normal_fragment_maps>', `
           { float per=.052, fw=fwidth(lat/per), k=bt*(1.-smoothstep(.12,.34,fw))*(1.-smoothstep(7.,19.,dst));
             float riga=k>.001 ? cos(lat/per*6.28318)*.15*k*(1.-gelo*.8)*(.65+.5*texture2D(uRumore,vM.xz*vec2(.15,.12)).r) : 0.;
-            float vic=1.-smoothstep(9.,28.,dst), l1=1.-smoothstep(30.,120.,dst), aperta=mix(.52,.38,riparo), cuscini=max(riparo,1.-.9*smoothstep(.0,.6,macchie_));
+            float vic=1.-smoothstep(9.,28.,dst), l1=1.-smoothstep(30.,120.,dst), cuscini=max(riparo,.62-.6*macchie_), aperta=mix(.50,.27,cuscini);
             vec2 gr=vec2(0.);
             if(dst<150.){
               gr=neveDa(cruda,cuscini)*(mix(.05,aperta,fr)+.10*ciglio)*l1;                                          // creste del vento, o cuscini nel bosco
-              if(fr*l1>.02) gr+=neveTrama(vM.xz+31.,47.,mix(.6,1.,cuscini))*.30*fr*l1;                          // lo stesso disegno in grande
+              if(fr*l1>.02) gr+=neveTrama(vM.xz+31.,47.,mix(.4,1.,cuscini))*.26*fr*l1;                          // lo stesso disegno in grande
               if(uNeveFine>.5 && dst<28.) gr+=neveTrama(vM.xz+vM.zx*.21,2.7,max(riparo,ciglio))*(.16*fr+.34*ciglio+.035*bt)*vic;   // increspature e zolle
               if(uFine>.5 && dst<11.){ float qv=1.-smoothstep(4.,11.,dst); gr+=neveTrama(vM.zx*1.03+vM.xz*.33,.74,.88)*(.30*fr+.13*bt)*(1.-gelo)*qv;   // a un passo si vedono i grani: croste, fiocchi, briciole
                 if(uFine>1.5 && dst<5.) gr+=neveTrama(vM.xz*.91-vM.zx*.4,.19,1.)*(.26*fr+.15*bt)*(1.-gelo)*(1.-smoothstep(1.8,5.,dst)); } }
@@ -482,7 +482,7 @@ export class Aperto {
         const o = annesso({ ...D, x: 0, z: 0, lato: Math.sign(D.x) }, { suolo: (a, b) => this.altezza(x + a * c + b * s, z - a * s + b * c) - y }); o.position.set(x, y, z); o.rotation.y = g; this.scena.add(o); (this.stazioni ??= []).push(o)
       }
       imp.quote = [imp.valle, imp.monte].map((p) => Math.round(this.altezza(p[0], p[1]) + this.M.h0))
-      for (const capo of ['valle', 'monte']) { const o = I.posaStazione(imp, capo); this.scena.add(o); (this.stazioni ??= []).push(o) }
+      for (const capo of ['valle', 'monte']) { const o = I.posaStazione(imp, capo, true); this.scena.add(o); (this.stazioni ??= []).push(o); const m = mucchi(this, o); if (m) this.scena.add(m) }
       yield
     }
     this.innevamento(); this.scena.add(provini())

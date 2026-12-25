@@ -23,6 +23,8 @@ function disegnato(ap) {
 function neveAttorno(ap) {
   if (ap.matAttorno) return ap.matAttorno
   const m = ap.materialeNeve(); m.vertexColors = true; m.transparent = true; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2
+  // neve riportata: per quanto ripida, sotto non affiora roccia
+  const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('if(aspro>.075){', 'aspro=0.; if(aspro>.075){') }
   m.customProgramCacheKey = () => 'neveAttorno'; return (ap.matAttorno = m)
 }
 
@@ -80,6 +82,21 @@ export function cumuli(ap, posti) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('dati', new THREE.Float32BufferAttribute(D, 3)); g.setIndex(I); g.computeVertexNormals()
     const m = new THREE.Mesh(g, neveAttorno(ap)); m.receiveShadow = true; m.renderOrder = -1; m.matrixAutoUpdate = false; g.computeBoundingSphere(); const s = g.boundingSphere; m.userData.centro = [s.center.x, s.center.z, s.radius]; return m
   })
+}
+/** I mucchi disegnati da chi costruisce una stazione (forma sua), rifatti col manto del terreno: stessa trama, stessa luce, bordi che sfumano. */
+export function mucchi(ap, S) {
+  const L = S.userData.mucchi; if (!L) return null
+  const P = [], C = [], D = [], I = [], terreno = disegnato(ap), c = Math.cos(S.rotation.y), s = Math.sin(S.rotation.y), p = {}
+  for (const { n, m, punto, pieno } of L) {
+    const b0 = P.length / 3, giu = [punto(0, 0), punto(0, 1), punto(1, 0)], gira = (giu[1][2] - giu[0][2]) * (giu[2][0] - giu[0][0]) - (giu[1][0] - giu[0][0]) * (giu[2][2] - giu[0][2]), g2 = [punto(n - 1, 1), punto(n - 1, 2), punto(n, 1)], verso = gira || (g2[1][2] - g2[0][2]) * (g2[2][0] - g2[0][0]) - (g2[1][0] - g2[0][0]) * (g2[2][2] - g2[0][2])
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) {
+      const [x, y, z] = punto(i, j), X = S.position.x + x * c + z * s, Z = S.position.z - x * s + z * c, Y = S.position.y + y, T = terreno(X, Z), k = pieno(i, j)
+      P.push(X, Math.max(Y, T + 0.012), Z); C.push(1, 1, 1, liscio(0.02, 0.6, k) * liscio(0, 0.05, Y - T + 0.03)); ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
+    }
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = b0 + i * (m + 1) + j, b = a + 1, d = a + m + 1, e = d + 1; if (verso > 0) I.push(a, b, d, b, e, d); else I.push(a, d, b, b, d, e) }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('dati', new THREE.Float32BufferAttribute(D, 3)); g.setIndex(I); g.computeVertexNormals()
+  const M = new THREE.Mesh(g, neveAttorno(ap)); M.receiveShadow = true; M.renderOrder = -1; M.matrixAutoUpdate = false; delete S.userData.mucchi; return M
 }
 /** Scarpate sotto un muro lungo (i sostegni della strada): il terreno lì è a denti, perché fra due tornanti la maglia non ha posto per
  *  scendere. La neve li riempie: lungo il muro la quota è quella dei denti più alti, lisciata, e verso fuori torna al terreno.

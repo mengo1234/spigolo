@@ -104,7 +104,7 @@ export class Cielo {
     const luce = this.ap.sole, M = Math.max(1e-4, ...D); luce.color.setRGB(D[0] / M, D[1] / M, D[2] / M); luce.intensity = M > 1e-3 ? M : 0
     // la luce dal cielo sulle sei facce, con le montagne innevate che stanno sull'orizzonte e rimandano il sole
     const C = cuboDi(p, ...this.az), piano = this.sole.y, terra = [0, 1, 2].map((c) => D[c] * piano + C[2][c])
-    for (let f = 0; f < 6; f++) { const o = f === 2 ? 0.05 : f === 3 ? 0 : 0.10, e = [0, 1, 2].map((c) => C[f][c] + terra[c] * NEVE * o), l = lum(e); LUCE.uCubo.value[f].set(...e.map((v) => mescola(v, l, 0.14))) }
+    for (let f = 0; f < 6; f++) { const o = f === 2 ? 0.05 : f === 3 ? 0 : 0.10, e = [0, 1, 2].map((c) => C[f][c] + terra[c] * NEVE * o), l = lum(e); LUCE.uCubo.value[f].set(...e.map((v) => mescola(v, l, 0.07))) }
     LUCE.uRimbalzo.value.set(...terra.map((v, c) => v * NEVE * 0.58 * [1, 0.985, 0.97][c]))
     const E = lum(terra), rif = this.rif ??= E, r = Math.max(1e-3, E / rif), espo = Math.min(3.4, Math.max(0.98, r ** -0.70)); this.esposizione = ESPOSTA * espo
     const vista = r * espo // quanto pare luminosa la neve rispetto al primo pomeriggio
@@ -114,7 +114,7 @@ export class Cielo {
     LUCE.uAria.value.set(1 / T.foschia, 1 / T.valle, 210, -560) // il velo sta in fondo alla valle: a 600 m di dislivello è già sottile
     const q = T.nubi, soglia = mescola(0.70, 0.36, q); LUCE.uNubiQ.value.set(soglia, soglia + 0.10, ASPETTO.nubi && ASPETTO.ombraNubi && seno > 0.03 ? ASPETTO.ombraNubi * 0.80 * (1 - G) * liscio(0.05, 0.16, q) : 0, 0)
     LUCE.uMontiDove.value.z = ASPETTO.ombraMonti
-    const e = LUCE.uPresa.value; e.x = 1; e.y = ASPETTO.vignetta; e.w = 1.15
+    const e = LUCE.uPresa.value; e.x = 1; e.y = ASPETTO.vignetta; e.w = 1.08
     const u = this.vm.uniforms; u.uFile.value = ASPETTO.nubi; u.uSoleC.value.set(...D); u.uDisco.value = seno > -0.1 ? (1 - G) ** 3 : 0; u.uLunaV.value.copy(this.vL); u.uStelle.value = n * n * (1 - G) * (1 - 0.7 * T.veli); u.uVeli.value = T.veli * (1 - G); u.uSoleVero.value.copy(this.vS)
   }
 
@@ -171,12 +171,12 @@ export class Cielo {
         vec2 versoSole=normalize(vec2(daz*max(.2,cos(el)),elS-el)+1e-4);
         for(int k=0;k<FILE;k++){
           if(float(k)>=uFile) break; float K=float(k), lon=k==0?46e3:19e3, giu=k==0?.030:.085, su=k==0?.17:.36; if(el<giu*.4||el>su*1.35) continue;
-          vec2 p=vec2(az*(k==0?1.5915:.79577)+K*.37+(V.x-V.y)/lon*.12,el*(k==0?1.75:.92)+K*.21);                    // numeri interi di giri: nessuna cucitura dietro le spalle
-          float massa=texture2D(uNubi,vec2(p.x*.5+.13*K,.31+K*.3+(V.x+V.y)*4e-6)).g, base=giu*(1.+.5*massa), q=(el-base)/(su*(.45+.8*massa)-base);
-          float soglia=uNubiQ.x-.045+K*.02, forma=max(0.,q)*max(0.,q)*.30+(1.-smoothstep(-.10,.05,q))*.6;
-          float n=texture2D(uNubi,p).r*.62+texture2D(uNubi,p*2.3+.4).r*.16+massa*.30-.04, fine=(texture2D(uNubi,p*5.1).a-.5)*.13+(texture2D(uNubi,p*13.).a-.5)*.055; n+=fine-forma;
+          vec2 p=vec2(az*(k==0?.95493:.47746)+K*.37+(V.x-V.y)/lon*.12,el*(k==0?1.9:1.0)+K*.21);                    // numeri interi di giri: nessuna cucitura dietro le spalle
+          /* dove la massa è grande le nuvole si uniscono in un banco, altrove il cielo resta pulito: niente batuffoli tutti uguali */ float massa=texture2D(uNubi,vec2(p.x*.5+.13*K,.31+K*.3+(V.x+V.y)*4e-6)).g, mole=massa*.80-.225, base=giu*(1.+.5*massa), q=(el-base)/(su*(.45+.8*massa)-base);
+          float soglia=uNubiQ.x-.045+K*.02, forma=max(0.,q)*max(0.,q)*.52+max(0.,q-.75)*.9+(1.-smoothstep(-.10,.05,q))*.6;
+          float n=texture2D(uNubi,p).r*.56+texture2D(uNubi,p*2.3+.4).r*.22+mole, fine=(texture2D(uNubi,p*5.1).a-.5)*.13+(texture2D(uNubi,p*13.).a-.5)*.055; n+=fine-forma;
           float de=smoothstep(soglia,soglia+.075,n); if(de<.004) continue;
-          float dietro=max(0.,texture2D(uNubi,p+versoSole*.028).r*.62+massa*.30-.04-forma*.7-soglia)*4.6+max(0.,texture2D(uNubi,p+versoSole*.07).r*.62+massa*.30-.04-forma*.5-soglia)*2.6;
+          float dietro=max(0.,texture2D(uNubi,p+versoSole*.028).r*.62+mole-forma*.7-soglia)*4.6+max(0.,texture2D(uNubi,p+versoSole*.07).r*.62+mole-forma*.5-soglia)*2.6;
           float pieno=max(0.,n-soglia), lum=exp(-dietro*1.15)*(.62+.38*smoothstep(-.1,.55,q))*(1.-.25*smoothstep(.1,.35,pieno))+.10;
           vec3 kc=uSoleC*lum*(.20*avanti+.075)+uCubo[2]*(.15+.10*clamp(q,0.,1.))+uRimbalzo*.10*(1.-clamp(q,0.,1.)), T=exp(-lon*(uRay+uAria.x)*.9); kc=kc*T+fondo*(1.-T);
           c=mix(c,kc,de*smoothstep(giu*.4,giu,el)*.96);
