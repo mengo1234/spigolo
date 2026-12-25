@@ -20,11 +20,16 @@ export class Gesti {
     let si = false
     if (cerca === 'sorso') si = !m.polsiSu && ['S', 'D'].some((l) => this.bocca(q, m, l))
     else if (cerca === 'schiena') si = !m.polsiSu && ['S', 'D'].some((l) => this.schiena(q, l))
-    else if (cerca === 'ruggito') si = Math.min(m.manoS.alta, m.manoD.alta) > 0.85 && Math.min(m.manoS.larga, m.manoD.larga) > (m.polsiSu ? 0.45 : 0.3) // larghe anche sopra la testa: strette in alto è la pausa
+    else if (cerca === 'ruggito') si = ['S', 'D'].every((l) => this.aperta(m['mano' + l], m.fianco)) // larghe anche sopra la testa: strette in alto è la pausa
     if (!si) this.fatto = false; else if (this.fatto) return null // prima di rifarlo bisogna riabbassare le mani
     this.tieni = si ? this.tieni + dt : Math.max(0, this.tieni - dt * 2)
     if (this.tieni > (cerca === 'sorso' ? 0.32 : cerca === 'schiena' ? 0.42 : 0.28) && q.t > this.dopo) { this.tieni = 0; this.fatto = true; this.dopo = q.t + 900; return { gesto: cerca, mano: q.aS > q.aD ? 'S' : 'D' } }
     return null
+  }
+  /** Braccio largo e alto insieme, molto più di come lo tieni a riposo: con la giacca larga le mani a riposo e nelle spinte sembrano già un po' aperte. */
+  aperta(h, fianco) {
+    if (h.nota === false) return false
+    return fianco ? h.alta > 0.85 && h.larga > 0.3 : h.alta > Math.max(0.95, (h.alta0 ?? 0.7) + 0.2) && h.larga > Math.max(0.45, (h.larga0 ?? 0.25) + 0.2)
   }
   /** Una mano sola vicino al viso, l'altra resta giù. */
   bocca(q, m, l) {
@@ -43,15 +48,21 @@ export class Gesti {
     for (const l of ['S', 'D']) {
       const o = l === 'S' ? 'D' : 'S', C = this.carica[l]
       if (q['a' + l] > 0.92 && q['a' + l] - q['a' + o] > 0.32 && m['mano' + l].v > 0.35) {
-        if (!C) this.carica[l] = { da: q.t, t: q.t, p: q[l], alta: q['a' + l] }
+        if (!C) this.carica[l] = { da: q.t, t: q.t, colmo: q.t, p: q[l], altra: q[o], alta: q['a' + l] }
         else { C.t = q.t; if (q['a' + l] >= C.alta - 0.12 || (q[l][2] < C.p[2] && q['a' + l] >= C.alta - 0.22)) { // se sta già scendendo il lancio è partito: il punto di carica non si sposta più
-          C.p = q[l]; C.alta = Math.max(C.alta - 0.02, q['a' + l]); C.colmo = q.t } }
-      } else if (C && q.t - C.t > 420) this.carica[l] = null
+          C.p = q[l]; C.altra = q[o]; C.alta = Math.max(C.alta - 0.02, q['a' + l]); C.colmo = q.t } }
+      } else if (C && q.t - C.t > 540) this.carica[l] = null
       const K = this.carica[l]; if (!K || q.t < this.dopo) continue
       // la velocità negli ultimi 100 ms circa, e quella dell'altra mano
-      const prima = this.storia.findLast((h) => q.t - h.t >= 60) ?? this.storia[0], sec = (q.t - prima.t) / 1000; if (sec < 0.045 || sec > 0.2) continue
+      const prima = this.storia.findLast((h) => q.t - h.t >= 60) ?? this.storia[0], sec = (q.t - prima.t) / 1000; if (sec < 0.045) continue
       const v = lontano(q[l], prima[l]) / sec, vo = lontano(q[o], prima[o]) / sec, scatto = (q[l][2] - K.p[2]) * 0.8 - (q[l][1] - K.p[1]), cala = K.alta - q['a' + l]
-      if (v > 1.9 && v > vo * 1.6 && scatto > 0.26 && cala > 0.2 && q.t - K.t < 380) { this.carica = { S: null, D: null }; this.dopo = q.t + 550; return { gesto: 'lancio', mano: l, forza: Math.min(1, v / 5) } }
+      // Chi tira porta la mano da fuori verso il centro; chi la riabbassa dal viso o dal cielo la riporta in fuori. (La profondità, con una fotocamera sola, non lo dice.)
+      const fuori = l === 'S' ? -1 : 1, chiude = (q[l][0] - K.p[0]) * fuori < 0.02 && K.p[0] * fuori > 0.1, strada = lontano(q[l], K.p), intero = (q.t - K.colmo) / 1000
+      const svelto = sec <= 0.2 && v > 1.9 && v > vo * 1.6 && scatto > 0.26 && cala > 0.2 && q.t - K.t < 380
+      // Con poche letture al secondo lo scatto (un decimo e mezzo) cade fra una e l'altra: si guarda da dove era carica a dove è arrivata, e deve aver fatto tutta la strada
+      // e finire più in basso di dove la tieni a riposo: riabbassare una mano finisce a riposo.
+      const rado = sec > 0.13 && intero < 0.56 && cala > 0.75 && q['a' + l] < (m['mano' + l].alta0 ?? 0.7) - 0.1 && scatto > 0.4 && strada / intero > 1.05 && strada > 2.5 * lontano(q[o], K.altra)
+      if (chiude && (svelto || rado)) { this.carica = { S: null, D: null }; this.dopo = q.t + 550; return { gesto: 'lancio', mano: l, forza: Math.min(1, v / 5) } }
     }
     return null
   }
