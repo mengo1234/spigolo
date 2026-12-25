@@ -294,8 +294,8 @@ function vista(d) {
   disegnaSpecchio($('specchio'), posa.video, c, { parte: acceso ? S.parte : null, bene: S.bene, specchia: io.lato === 'user' })
   if (!c) return
   if (S.giro?.salita || S.ancora) { // una mano sola in alto: salta la salita, o rifai la gara
-    const g = S.giro.salita ? S.corpo.misura(c) : S.m, su = g?.manoS && g.visto > 0.35 && !g.polsiSu && !S.d.trick && (g.manoS.v > 0.5 && g.manoS.alta > 1.15 && g.manoD.alta < 0.75 || g.manoD.v > 0.5 && g.manoD.alta > 1.15 && g.manoS.alta < 0.75)
-    S.ultimaPosa = ora; S.unaMano = su ? (S.unaMano ?? 0) + dt : 0
+    const g = S.giro.salita ? S.corpo.misura(c) : S.m; S.ultimaPosa = ora
+    S.unaMano = manoSu(g, dt)
     if (S.unaMano > 0.7) { S.unaMano = 0; if (S.giro.salita) $('salta').onclick(); else rifai() }
     if (S.giro.salita) return // in seggiovia ci si riposa
   }
@@ -323,6 +323,15 @@ function vista(d) {
 
 function controlli(st) { const u = $('controlli'); if (u.children.length !== st.length) u.innerHTML = st.map(() => '<li><b></b><span></span></li>').join(''); st.forEach((q, i) => { const li = u.children[i]; li.className = q.ok ? 'ok' : ''; li.firstChild.textContent = q.val; li.lastChild.textContent = q.nome }) }
 
+/** Da quanto è alzata una mano sola. Alzandola esce spesso dall'inquadratura: se si perde mentre era su, vale ancora. */
+function manoSu(g, dt) {
+  if (!g?.manoS || !g.manoD || !(g.visto > 0.35) || g.polsiSu || S.d.trick) return 0
+  const M = [g.manoS, g.manoD], q = M.findIndex((h, i) => h.v > 0.3 && h.alta > 1.1 && M[1 - i].alta < 0.75), k = S.unaMano ?? 0
+  const persa = q < 0 && k > 0 && M[S.qualeMano].v < S.vistaMano - 0.004 && M[1 - S.qualeMano].alta < 0.75
+  if (q >= 0) S.qualeMano = q
+  if (q >= 0 || persa) S.vistaMano = M[S.qualeMano].v
+  return q >= 0 || persa ? k + dt : 0
+}
 function pausa(testo, auto = false, figura = auto ? 'persa' : 'mani') { if (!S || S.fase !== 'scia') return; S.fase = 'pausa'; S.auto = auto; S.tornato = 0; $('pausaT').textContent = testo; $('pausaIco').setAttribute('href', `#i-${figura}`); document.body.classList.add('inPausa'); suono.ferma(); $('ricomincia').hidden = !S.giro || !(S.R.extra.gare.attiva || S.ancora); voce.di(auto ? 'Non ti vedo più. Torna davanti alla fotocamera' : 'Pausa') }
 function riprendi() { if (S?.fase !== 'pausa') return; S.fase = 'scia'; S.ultimaPosa = performance.now(); document.body.classList.remove('inPausa', 'cartina'); suono.nota(784, 0.2); voce.di('Si riparte') }
 
