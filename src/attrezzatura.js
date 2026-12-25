@@ -42,13 +42,15 @@ export class Scarpa extends THREE.Group {
     const m = this.maglia = new THREE.SkinnedMesh(new THREE.BufferGeometry(), materiale); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.visible = false; m.userData.fatto = true
     m.bind(new THREE.Skeleton([piede, gamba], [new THREE.Matrix4(), new THREE.Matrix4().makeTranslation(-perno.x, -perno.y, -perno.z)]), new THREE.Matrix4()); this.add(m)
   }
-  forma(id, livello) { const k = `${id},${livello}`; if (this.quale === k) return; this.quale = k; this.maglia.geometry = geometriaScarpone(id, this.lato, livello); this.maglia.visible = true }
+  forma(id, livello) { const k = `${id},${livello}`; if (this.quale === k) return; this.quale = k; const m = this.maglia, q = m.morphTargetInfluences?.[0] ?? 0; m.geometry = geometriaScarpone(id, this.lato, livello); m.updateMorphTargets(); if (m.geometry.morphAttributes.position) m.morphTargetInfluences[0] = q; else m.morphTargetInfluences = undefined; m.visible = true }
+  /** I ganci: 0 chiusi, 1 aperti. */
+  ganci(q) { const w = this.maglia.morphTargetInfluences; if (w) w[0] = q }
 }
 
 export class Attrezzatura {
   constructor(tu, { sci = 'cresta', scarponi = 's-cresta' } = {}) {
     this.livello = 0; this.id = sci; this.idS = scarponi; this.F = formaSci(sci); const bianco = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); bianco.needsUpdate = true
-    this.mat = materiaAttrezzi(bianco); this.matS = materiaAttrezzi(bianco)
+    this.mat = materiaAttrezzi(bianco); this.matS = materiaAttrezzi(bianco); this.matS.userData.U.uSnodo.value.set(SNODO_SCI.y, SNODO_SCI.z, 1)
     this.piedi = [0, 1].map((i) => {
       const P = new THREE.Group(), sci = P.userData.sci = new THREE.Group(), lama = P.userData.lama = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); lama.castShadow = lama.receiveShadow = true; lama.visible = false; lama.frustumCulled = false; lama.morphTargetInfluences = [0, 0, 0]; lama.userData.fatto = true; sci.add(lama)
       P.add(sci, (P.userData.scarpa = new Scarpa(i ? 1 : -1, this.matS, false))); return P
@@ -74,6 +76,12 @@ export class Attrezzatura {
   piega(P, e, fresca, scarico, resta) { const w = P.userData.piega = flessione(this.F, Math.tan(Math.min(1.05, Math.abs(e))), fresca, Math.max(scarico, 1 - resta)), m = P.userData.lama.morphTargetInfluences; m[0] = w[0]; m[1] = w[1] }
   /** Morso e freni: 0 con lo scarpone dentro, 1 senza. */
   apri(P, quanto) { P.userData.lama.morphTargetInfluences[2] = quanto }
+  /** Camminando i ganci stanno aperti; rimessi gli sci si chiudono uno scatto dopo, prima il destro e poi il sinistro. voluto: 0 chiusi, 1 aperti. */
+  allaccia(voluto) {
+    const ora = performance.now(), dt = Math.min(0.1, (ora - (this.oraG ?? ora)) / 1000); this.oraG = ora; if (voluto === 0 && !this.slacciati) return
+    if (voluto > 0.5) this.slacciati = 1; else this.slacciati = Math.max(0, (this.slacciati ?? 0) - dt / 0.9)
+    this.piedi.forEach((P, i) => { const q = limita(this.slacciati * 2 - (i ? 1 : 0) * 1, 0, 1); P.userData.scarpa.ganci(q * q * (3 - 2 * q)) })
+  }
   /** Dopo che lo sciatore è al suo posto. */
   terreno(mondo, vale) { for (const P of this.piedi) if (P.userData.piega) segueNeve(P, this.F, P.userData.piega, P.userData.lama.morphTargetInfluences, mondo, vale) }
 }

@@ -20,13 +20,13 @@ export function tramaUsura() {
 const sost = (s, dove, che) => { if (!s.includes(dove)) throw new Error('[attrezzi] manca ' + dove); return s.replace(dove, () => che) }
 /** map: la grafica (metà sinistra dorso, metà destra soletta; dove è trasparente si vede il carbonio). neve e consumo: 0..1, si cambiano al volo in userData. */
 export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5 } = {}) {
-  const m = new THREE.MeshPhysicalMaterial({ map, vertexColors: true, roughness: 0.4, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.07, side: THREE.DoubleSide, shadowSide: THREE.BackSide }), U = m.userData.U = { uUsura: { value: tramaUsura() }, uNeve: { value: neve }, uConsumo: { value: consumo }, uSciolta: { value: 0 }, uPieghe: { value: 0.25 } } // pieghe: quanto è flessa la caviglia dello scarpone morbido (0..1)
+  const m = new THREE.MeshPhysicalMaterial({ map, vertexColors: true, roughness: 0.4, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.07, side: THREE.DoubleSide, shadowSide: THREE.BackSide }), U = m.userData.U = { uUsura: { value: tramaUsura() }, uNeve: { value: neve }, uConsumo: { value: consumo }, uSciolta: { value: 0 }, uSnodo: { value: new THREE.Vector3() }, uPieghe: { value: 0.25 } } // pieghe: quanto è flessa la caviglia dello scarpone morbido (0..1)
   m.userData.alleggerisci = true // sciatore.js: ai telefoni deboli toglie smalto e particolari (define LEGGERA)
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U)
     s.vertexShader = sost(sost(s.vertexShader, '#include <common>', '#include <common>\nattribute vec2 strato; varying vec2 vStr; varying vec3 vO, vNo;'), '#include <begin_vertex>', '#include <begin_vertex>\nvStr=strato; vO=position; vNo=normal;')
     let f = sost(s.fragmentShader, '#include <common>', `#include <common>
-      varying vec2 vStr; varying vec3 vO, vNo; uniform sampler2D uUsura; uniform float uNeve, uConsumo, uPieghe, uSciolta; // sciolta: quant'è bagnato, dopo che la neve si è sciolta
+      varying vec2 vStr; varying vec3 vO, vNo; uniform sampler2D uUsura; uniform vec3 uSnodo; uniform float uNeve, uConsumo, uPieghe, uSciolta; // sciolta: quant'è bagnato, dopo che la neve si è sciolta
       float gRuv=.4, gMet=0., gSma=0., gNeve=0.; vec2 gPende=vec2(0.); // pende: quanto la superficie si inclina di lato (x) e per lungo (z)`)
     f = sost(f, '#include <map_fragment>', '')
     f = sost(f, '#include <color_fragment>', `
@@ -50,7 +50,7 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5 } = {}) {
           base=mix(vec3(.035,.037,.041),mix(vec3(.02),vec3(.075,.08,.088),sp)*(1.15-.9*abs(sp>.5?u.x:u.y)),fa); gRuv=.36; gMet=.35; gPende=(sp>.5?vec2(u.x*.55,0.):vec2(0.,u.y*.55))*fa; }
         float orlo=smoothstep(.55,1.,q), estremi=smoothstep(.35,.9,abs(vO.z)), lungo=texture2D(uUsura,vec2(vO.x*2.3+.41,vO.z*.23+.3)).r, gr=min(1.,max(us.r*(.35+.65*max(orlo,estremi)),lungo*.55*smoothstep(.2,.8,q))*vic*uConsumo*1.35); // di traverso l'altro sci, per lungo la neve ghiacciata
         base=mix(base,base*.45+.16,gr); gRuv+=.3*gr; gSma-=.75*gr;
-        float gu=texture2D(uUsura,vec2(vO.z*3.1,vO.x*9.)).g*.62+us.g*.38, sc=smoothstep(.020,.001,abs(vO.x)*(1.-q)/max(q,.2))*(.55+.45*estremi)*uConsumo*vic, manca=smoothstep(.60,.63,gu*.72+sc*.62), sotto=smoothstep(.68,.71,gu*.72+sc*.62); // il bordo sbeccato: prima salta lo smalto, poi la stampa, e si vede il foglio di alluminio
+        float gu=texture2D(uUsura,vec2(vO.z*3.1,vO.x*9.)).g*.62+us.g*.38, sc=smoothstep(.020,.001,abs(vO.x)*(1.-q)/max(q,.2))*smoothstep(.3,.5,q)*(.55+.45*estremi)*uConsumo*vic, manca=smoothstep(.60,.63,gu*.72+sc*.62), sotto=smoothstep(.68,.71,gu*.72+sc*.62); // il bordo sbeccato: prima salta lo smalto, poi la stampa, e si vede il foglio di alluminio
         base=mix(base,base*.55+.22,manca*.8); base=mix(base,vec3(.55,.56,.58)*(.85+.3*us.b),sotto); gMet=max(gMet,sotto*.7); gRuv=mix(gRuv,.42,max(manca*.5,sotto)); gSma-=manca*.75;
         #endif
       } else if(cosa==1){ // fianco: ABS chiuso fra due fogli di metallo e la gomma sopra la lamina
@@ -87,7 +87,8 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5 } = {}) {
       if((cosa==8||cosa==9||cosa==4)&&uPieghe>.0){ float s=vO.y+.47*vO.z, g=exp(-pow((s-.166)/.032,2.))*(.4+.6*smoothstep(.07,-.01,vO.z))*uPieghe, f=(s+.012*sin(vO.x*55.+vO.z*30.))*265.; gPende.y+=g*.85*cos(f); base*=1.-g*.34*smoothstep(.1,1.,-sin(f)); } // la caviglia che si piega
       #ifndef LEGGERA
       if(uNeve>.01&&cosa!=2&&cosa!=3){ // la neve resta sui piani: attorno agli attacchi, sul dorso, nelle gole
-        float su=smoothstep(.35,.8,vNo.y), dove=cosa==0?(.5+.5*smoothstep(.62,.25,abs(vO.z)))*(.72+.28*smoothstep(1.,.4,q)):cosa==1?.0:.62, ch=us.g*.72+texture2D(uUsura,p*8.3).g*.28; float serve=1.-uNeve*dove*mix(.25,1.,su); gNeve=smoothstep(serve,serve+.13,ch)*step(.001,uNeve);
+        float su=smoothstep(.35,.8,vNo.y), dove=cosa==0?(.5+.5*smoothstep(.62,.25,abs(vO.z)))*(.72+.28*smoothstep(1.,.4,q)):cosa==1?.0:.62, ch=us.g*.72+texture2D(uUsura,p*8.3).g*.28; float serve=1.-uNeve*dove*mix(.25,1.,su); if(uSnodo.z>0.){ // pressata nello snodo, nella fessura fra guscio e gambale e sotto le leve
+          float rs=length(vO.yz-uSnodo.xy), fe=vO.y-(uSnodo.x-.022+.30*(uSnodo.y-vO.z)); serve-=min(.62,.25+1.1*uNeve)*max(exp(-pow((rs-.0195)/.0042,2.))*step(.03,abs(vO.x)),exp(-pow(fe/.0065,2.))*smoothstep(-.09,.0,vO.z)*.85); } gNeve=smoothstep(serve,serve+.13,ch)*step(.001,uNeve);
         if(vic>0.&&uSciolta+uNeve>.02&&su>0.){ // si scioglie: orlo bagnato attorno alle chiazze, e gocce sul resto
           float bagna=max(smoothstep(serve-.16,serve,ch)*step(.01,uNeve)*.8,uSciolta*smoothstep(.25,.6,us.g))*su*(1.-gNeve)*vic; vec2 gc=p*190., gi=floor(gc); float h1=fract(sin(dot(gi,vec2(127.1,311.7)))*43758.5453), h2=fract(h1*57.31), r=.10+.32*h2*h2; vec2 gd=fract(gc)-.5-(vec2(h2,fract(h1*91.7))-.5)*(.9-2.*r)*.9;
           float gg=(1.-smoothstep(r*.82,r,length(gd)))*step(h1,(uSciolta*.62+bagna*.35)*su)*(1.-gNeve)*(1.-smoothstep(.25,.7,max(fwidth(gc.x),fwidth(gc.y))));
