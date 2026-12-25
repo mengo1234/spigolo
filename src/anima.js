@@ -47,7 +47,7 @@ export class Anima {
     if (lato !== this.lato) { if (this.lato) this.punta[lato > 0 ? 1 : 0] = 1; this.lato = lato }
     this.punta = this.punta.map((p) => Math.max(0, p - dt * 2.1))
     const trema = d.aria ? 0 : vel * (Math.sin(this.t * 37) * 0.6 + Math.sin(this.t * 23.3) * 0.4)
-    const uovo = this.gioco ? limita((d.raccolto ?? 0) * 1.8, 0, 1) : 0 // pieno già a 69° misurati: la telecamera legge meno di quanto ci si piega
+    const uovo = this.gioco ? limita((d.raccolto ?? 0) * 1.8, 0, 1) : 0 // pieno a circa 84° misurati
     const spinta = d.racchette?.forza ?? 0, moto = d.racchette?.moto ?? 0
     const spinge = this.gioco ? Math.max(spinta, moto * 0.6) : spinta // quanto i bastoni lavorano sulla neve
     const fresca = this.gioco && !d.aria ? d.fresca ?? 0 : 0

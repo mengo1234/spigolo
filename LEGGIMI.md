@@ -64,11 +64,17 @@ In copertina c’è solo «Entra», che porta nel mondo aperto di Racines. La Sc
 **Guida** (`src/guida.js`): rete di piste e impianti, una meta sola alla volta con freccia e metri. Chi resta fermo o fuori pista viene riportato. `src/aiuto.js` rende le cose più facili dopo ogni caduta e torna indietro sciando bene. `src/primi-passi.js` insegna i sei gesti la prima volta.
 
 ## Ritardo
-Toccando il riquadro con la tua immagine, durante la discesa, compaiono i numeri veri del telefono: fotogrammi della fotocamera, letture del corpo al secondo e millisecondi fra lo scatto e la lettura. `node prove/ritardo.mjs` misura il ritardo con l'attore 3D.
+Dalla fotocamera allo sciatore: `src/posa.js` e `src/posa.worker.js` (le immagini vanno dritte al riconoscimento, sempre e solo la più nuova, senza passare dalla pagina che disegna; se il browser non lo permette si torna alla copia dal video), `src/corpo.js` (punti seguiti da `src/segui.js`, misure, dove sei adesso), `src/scorri.js` (da una lettura all'altra senza scalini).
+
+Il modello ha un filtro interno che sui movimenti di pochi gradi aggiungeva 70-90 ms: è neutralizzato dandogli tempi lontanissimi fra loro. Al suo posto ogni punto è seguito con tre ipotesi (fermo, piano, brusco) che imparano da sole il rumore della ripresa.
+
+- `node prove/replica.mjs` (senza server, pochi secondi, sempre lo stesso risultato): ripassa le registrazioni di `prove/registrazioni` e controlla ritardo, tremolio, precisione, corpi diversi, buio, vestiti larghi, gente dietro. È la prova da usare per ritoccare i filtri. Le registrazioni si rifanno con `node prove/registra.mjs` (movimenti in `prove/copioni.mjs`).
+- `node prove/ritardo.mjs` (server acceso): il ritardo di tutto il gioco sul PC. Dipende da quanto il PC è carico.
+- Sul telefono: «Ritardo» nel menu della cartina, o un tocco sul riquadro con la tua immagine, mostra i numeri veri tappa per tappa. Non escono dal telefono. «Cambia via delle immagini» confronta la via diretta con la copia dal video. «Prova posa breve», se la fotocamera lo permette, dimezza il tempo di posa fino alla prossima accensione.
 
 ## Com'è fatto
 
-- `src/posa.js`, `src/posa.worker.js`: fotocamera e MediaPipe Pose (Heavy, con ripiego su Full). Gira in un worker; le statistiche d'uso verso Google sono bloccate.
+- `src/posa.js`, `src/posa.worker.js`: fotocamera e MediaPipe Pose (Full). Gira in un worker; le statistiche d'uso verso Google sono bloccate.
 - `src/corpo.js`: dai 33 punti alle misure (calibrate sulla persona).
 - `src/maestro.js`: difetti, soglie, frasi, voti. Una correzione alla volta.
 - `src/fisica.js`, `src/lezioni.js`: discesa e programma di quattro giorni.
@@ -81,7 +87,9 @@ Provato con un attore 3D dagli angoli noti ripreso da una finta fotocamera (`pro
 | Misura | Vista | Esito |
 |---|---|---|
 | Inclinazione laterale di gambe e busto | fronte | buona, 1-3° |
-| Piega delle ginocchia | fronte | discreta, circa 5-10°, di più con gambe quasi tese |
+| Piega delle ginocchia | fronte | 2-5° rispetto a come stai dritto, anche con vestiti larghi e a 10-20 cm dal segno; circa 8° in più col telefono per terra, incerta con gambe quasi tese. Da dritti si calibra con le mani avanti: con le braccia lungo i fianchi i vestiti larghi falsano le anche |
+| Peso fra i due piedi, un piede alzato | fronte | buona, 1-4 centesimi; piede alzato da circa 10 cm |
+| Busto chinato in avanti | fronte | circa 4°; sotto i 15° incerta |
 | Differenza di piega fra le due gambe | fronte | incerta: si corregge solo se è netta |
 | Rotazione delle spalle | fronte | si ricava dallo spostamento delle mani; dalle spalle non si legge |
 | Peso avanti/indietro | fronte | NON leggibile: si giudica solo di profilo |
@@ -91,7 +99,7 @@ Provato con un attore 3D dagli angoli noti ripreso da una finta fotocamera (`pro
 
 Senza server: `node prove/storia.mjs` (la storia intera fino a ogni finale, sbagliando, riprovando, lasciando a metà, con salvataggi rotti), `node prove/maestro.mjs` (posture sbagliate, una correzione giusta) e `node prove/progressi.mjs`. Con il server: `node prove/guida.mjs` (guida, fantasma, aiuto, Giganti di Pietra, medaglie; `SOLO=guida|fantasma|aiuto|giganti|gare` per una parte sola).  `node prove/confini.mjs` controlla che storia e incontri restino nel mondo aperto. `node prove/mano.mjs` prova il gesto che salta la salita.
 
-`node prove/misure.mjs` (misure, maestro, fisica). Mondo aperto, con il server acceso: `node prove/aperto.mjs`, `prove/giro.mjs o:Saxner r:Kalcheralm`, `prove/fluido.mjs`, `prove/costi.mjs`. Con il server acceso: `node prove/tara.mjs`, `node prove/interprete.mjs errori|profilo|misura|demo`.
+`node prove/misure.mjs` (misure, maestro, fisica), `node prove/replica.mjs` (lettura del corpo registrata). Mondo aperto, con il server acceso: `node prove/aperto.mjs`, `prove/giro.mjs o:Saxner r:Kalcheralm`, `prove/fluido.mjs`, `prove/costi.mjs`. Con il server acceso: `node prove/tara.mjs`, `node prove/interprete.mjs errori|profilo|misura|demo`.
 
 ## Licenze di terzi
 
