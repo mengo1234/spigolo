@@ -9,7 +9,7 @@ Senza foto: la stazione di Blosegg (biposto, forse dismessa: non verificato). Ri
 Inventati: larghezza e fondo pista, salti, porte, gettoni, alberi vicini, gente, piazzali di neve.
 Piste del gioco in `src/piste.js`; il salto vero si riconosce in `src/salto.js`.
 
-**Persone ed edifici**: la gente di rifugi, seggiovie e code è il modello dello sciatore messo in posa e alleggerito (`src/folla.js`); neve posata e ombre negli angoli in `src/ombre.js`, calcolate a fettine dopo l'avvio.
+**Persone ed edifici**: la gente di piste, rifugi, seggiovie e code è fatta apposta per stare in tanti (`src/folla.js`: circa 3100 triangoli da vicino e 1300 da lontano, con caschi, maschere, giacche a fantasia, bambini e snowboard; dei modelli Rocketbox usa solo il viso). `node prove/gente.mjs <cartella>` la fotografa e la misura; neve posata e ombre negli angoli in `src/ombre.js`, calcolate a fettine dopo l'avvio.
 
 **Come i posti veri**: forme e colori dei quattordici rifugi (ognuno il suo modello), capannoni delle seggiole ed edificio di partenza della cabinovia sono rifatti guardando Google Maps, satellite e Street View (solo come riferimento: nessuna immagine è dentro l'app). Gli edifici accanto alle stazioni si spostano da soli se la pista del gioco, più larga del vero, li prenderebbe dentro.
 
@@ -18,8 +18,11 @@ Piste del gioco in `src/piste.js`; il salto vero si riconosce in `src/salto.js`.
 **Il paese e i rifugi al loro posto** (`src/paese.js`): ai piedi della cabinovia ci sono Racines di Dentro con la parrocchiale di Sant'Andrea, alberghi, case, masi e stalle, la chiesetta sotto il passo, le strade (compresa la statale del Giovo coi tornanti) e i parcheggi con le macchine. Posizioni, misure e versi sono letti dalle mappe viste dall'alto; facciate, colori e altezze sono disegnati da noi e approssimati (le case secondarie sono tipi ripetuti, non ritratti). Ogni rifugio ha il suo punto e il verso del davanti veri (`POSTI`), spostato di pochi metri dove la pista del gioco lo prenderebbe dentro. La Rinneralm oggi è il Summit Mountain Club.
 
 **Racines aperta** (`src/aperto.js`, `src/libero.js`, dati in `public/racines` da `strumenti/aperto.py`): tutta la skiarea sul rilievo vero, si scia dove si vuole e gli impianti riportano in cima.
-Veri: terreno (5 m vicino, 50 e 200 m le montagne lontane), tracciati e colori delle piste, linee degli impianti, posizione e nome dei rifugi, contorni dei boschi (OpenStreetMap: `Spigolo-dati/lavoro/boschi.py`), posizione e ingombro a occhio degli edifici del paese.
+Veri: terreno (5 m vicino, 25, 50 e 100 m le montagne lontane), tracciati e colori delle piste, linee degli impianti, posizione e nome dei rifugi, contorni dei boschi (OpenStreetMap: `Spigolo-dati/lavoro/boschi.py`), contorni degli edifici del paese (`Spigolo-dati/lavoro/edifici.py` poi `node strumenti/edifici.mjs`); tipo e colori delle case a occhio.
 Inventati: larghezza delle piste, neve, il singolo albero dentro al bosco (e oltre 5 km dalla zona i boschi si vanno a quota), piazzali, gente. I rifugi senza foto sono varianti di uno stesso modello.
+
+**Montagne, rocce e acqua** (`src/paesaggio.js`, dati `public/racines/paesaggio.dat` e `.json` da `python -I strumenti/paesaggio.py <cartella Spigolo-dati>`): le montagne fino a 12,8 km hanno la forma vera (rilievo della Provincia di Bolzano) con le ombre portate; pareti e sassaie dove il rilievo a 2,5 m è ripido e aspro; il bacino dell'innevamento accanto alla Rinneralm, con la recinzione. Il marmo chiaro delle cime Weißen e il gneiss bruno del resto sono a occhio.
+Approssimati o inventati: il contorno del bacino (letto a occhio dalle mappe dall'alto), il singolo masso, le punte delle rocce, il disegno della pietra, il corso dei ruscelli (calcolato da dove l'acqua scenderebbe sul rilievo), la larghezza e i ponti di neve, le strisce del battipista.
 
 Simulatore di sci con maestro virtuale. La fotocamera legge il corpo, tu scii su una pista 3D e il maestro ti corregge a voce.
 

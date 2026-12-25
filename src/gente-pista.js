@@ -28,19 +28,20 @@ export class AltriSciatori {
   crea() {
     for (let i = 0; i < this.quanti; i++) {
       const g = new THREE.Group(), corpo = new THREE.Group()
-      // una maglia sola (con sci e bastoni) che si muove fra le pose; da lontano la versione più leggera
-      const maglie = [true, false].map((fine) => { const o = new THREE.Mesh(this.F.animata(i, fine), materialeGente); o.castShadow = true; o.userData.condivisa = true; return o })
-      const lod = new THREE.LOD(); lod.addLevel(maglie[0], 0); lod.addLevel(maglie[1], 18); corpo.add(lod)
+      // una maglia sola (con sci e bastoni, o la tavola) che si muove fra le pose; più è lontano, più è leggera
+      const maglie = [0, 1, 2].map((livello) => { const o = new THREE.Mesh(this.F.animata(i, livello), materialeGente); o.castShadow = true; o.userData.condivisa = true; return o })
+      const lod = new THREE.LOD(); maglie.forEach((o, k) => lod.addLevel(o, [0, 16, 60][k])); corpo.add(lod)
       g.add(corpo); g.visible = false; this.scena.add(g)
       this.lista.push({ g, corpo, maglie, i, basso: i % 3 === 0 ? 0.85 : 0, vivo: false, giu: 0, q: null })
     }
   }
 
-  /** La posa di chi scia: in curva (`piega` + a destra), caduto (`giu` secondi) o in piedi che protesta. */
-  muovi(n, curva) {
+  /** La posa di chi scia: in curva (`piega` + a destra), caduto (`giu` secondi) o in piedi che protesta.
+   *  `punta` (−1 sinistra, +1 destra) pianta il bastone fra una curva e l'altra. */
+  muovi(n, curva, punta = 0) {
     const w = n.maglie[0].morphTargetInfluences, F = CADUTA_ALTRI.length, P = 3 + F; w.fill(0)
     const t = n.giu
-    if (!t) { w[0] = Math.max(0, curva); w[1] = Math.max(0, -curva); w[2] = n.basso * (1 - Math.abs(curva)) }
+    if (!t) { w[0] = Math.max(0, curva); w[1] = Math.max(0, -curva); w[2] = n.basso * (1 - Math.abs(curva)); w[P + 2] = Math.max(0, -punta); w[P + 3] = Math.max(0, punta) }
     else if (t < CADUTA_ALTRI[F - 1]) { // fra un fotogramma e l'altro della caduta
       let i = 0; while (i < F - 1 && t > CADUTA_ALTRI[i]) i++
       const u = (t - (i ? CADUTA_ALTRI[i - 1] : 0)) / (CADUTA_ALTRI[i] - (i ? CADUTA_ALTRI[i - 1] : 0))
@@ -49,7 +50,7 @@ export class AltriSciatori {
       const su = liscio(2.55, 2.95, t), torna = liscio(7.9, 8.5, t), agita = 0.5 + 0.5 * Math.sin(t * 9), k = su * (1 - torna)
       w[2 + F] = (1 - su); w[P] = k * (1 - agita); w[P + 1] = k * agita
     }
-    n.maglie[1].morphTargetInfluences.splice(0, w.length, ...w)
+    for (const o of [n.maglie[1], n.maglie[2]]) o.morphTargetInfluences.splice(0, w.length, ...w)
   }
 
   /** Mette uno sciatore in un punto non troppo vicino, meglio se davanti a te. */
@@ -97,7 +98,10 @@ export class AltriSciatori {
       n.g.position.set(x, y, z); n.g.rotation.set(0, yaw, 0); n.g.visible = dist < 260
       // inclinato come il pendio, poi in curva
       const su = (this.altezza(x + tx, z + tz) - this.altezza(x - tx, z - tz)) / 2
-      n.corpo.rotation.set(-Math.atan(su), 0, 0, 'YXZ'); this.muovi(n, rollio / 0.42)
+      n.corpo.rotation.set(-Math.atan(su), 0, 0, 'YXZ')
+      // alla fine di una curva si punta il bastone dalla parte della prossima
+      const curva = rollio / 0.42, punta = Math.max(0, 1 - Math.abs(curva) / 0.45) * Math.sign(Math.sin(n.s * k + n.fase))
+      this.muovi(n, curva, punta)
       if (!n.giu && !n.tregua && dist < 1.15 && Math.abs((d.y ?? y) - y) < 1.4 && !d.a) colpito = n
       if (dist > 290 || n.s > P.lunga - 6) { n.vivo = false; n.g.visible = false }
     }

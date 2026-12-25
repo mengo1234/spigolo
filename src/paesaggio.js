@@ -1,5 +1,6 @@
 // Il paesaggio naturale di Racines: rocce e massi dove il rilievo vero è aspro, le montagne lontane con le loro
 // forme e ombre, il lago dell'innevamento e i torrenti. Dati in public/racines da strumenti/paesaggio.py.
+import { CASE_VERE } from './case-vere.js'
 import * as THREE from 'three'
 import { tramaRoccia, tramaRumore, tramaChiome } from './paesaggio-trame.js'
 
@@ -44,7 +45,9 @@ export class Paesaggio {
   constructor(ap, dati) {
     this.ap = ap; this.D = dati; const M = ap.M
     this.x0 = M.x0; this.z0 = M.z0; this.p = dati.J.fine.passo; this.w = dati.J.fine.w; this.h = dati.J.fine.h
-    this.res = dati.res; this.roc = dati.roccia
+    this.res = dati.res; this.roc = dati.roccia; this.prato = new Uint8Array(this.w * this.h)
+    // intorno alle case vere non ci sono pareti: le scarpate degli sbancamenti, ripide nel modello del terreno, sono prati
+    for (const [x, z, largo, fondo] of CASE_VERE) this.sgombra(x, z, Math.max(largo, fondo) / 2 + 30)
     const L = dati.J.lontano; this.LW = L.w; this.LP = L.passo; this.L0 = L.x0
     this.lon = new Float32Array(L.w * L.w); const h0 = M.h0
     for (let k = 0; k < this.lon.length; k++) this.lon[k] = dati.q[k] + 500 - h0
@@ -54,6 +57,14 @@ export class Paesaggio {
       uMappaDa: { value: new THREE.Vector2(this.x0 - this.p / 2, this.z0 - this.p / 2) }, uMappaDim: { value: new THREE.Vector2(this.w * this.p, this.h * this.p) }, uLago: { value: new THREE.Vector2(...this.centro) },
       uLonDa: { value: L.x0 - L.passo / 2 }, uLonDim: { value: L.w * L.passo }, uTempo: { value: 0 } }
     this.massiPer = new Map(); this.ultimo = new THREE.Vector2(1e9, 0)
+  }
+
+  sgombra(x, z, r) {
+    const { x0, z0, p, w, h } = this
+    for (let j = Math.max(0, Math.ceil((z - r - z0) / p)); j <= Math.min(h - 1, (z + r - z0) / p); j++) for (let i = Math.max(0, Math.ceil((x - r - x0) / p)); i <= Math.min(w - 1, (x + r - x0) / p); i++) {
+      const t = Math.min(1, Math.max(0, (Math.hypot(x0 + i * p - x, z0 + j * p - z) - r * 0.6) / (r * 0.4))), k = j * w + i
+      this.roc[k] *= t; this.res[k] *= t; if (t < 0.5) this.prato[k] = 1
+    }
   }
 
   liscia(q, w) {
@@ -101,12 +112,12 @@ export class Paesaggio {
         if (dentro > meglio[c]) { meglio[c] = dentro; lato[c] = D * Math.sign(ex * tz - ez * tx || 1) }
       }
     }
-    // il pietrisco: sotto le rocce, verso valle, spuntano sassi
+    // il pietrisco: sotto le rocce, verso valle, spuntano sassi (nel canale della roccia lo zero vuol dire prato: niente pareti)
     const somma = new Float32Array(n), sfoca = new Float32Array(n), R = 7
     for (let j = 0; j < h; j++) { let s = 0; for (let i = -R; i < w; i++) { if (i + R < w) s += this.roc[j * w + i + R]; if (i - R - 1 >= 0) s -= this.roc[j * w + i - R - 1]; if (i >= 0) somma[j * w + i] = s / (2 * R + 1) } }
     for (let i = 0; i < w; i++) { let s = 0; for (let j = -R; j < h; j++) { if (j + R < h) s += somma[(j + R) * w + i]; if (j - R - 1 >= 0) s -= somma[(j - R - 1) * w + i]; if (j >= 0) sfoca[j * w + i] = s / (2 * R + 1) } }
     this.pietrisco = sfoca
-    for (let c = 0; c < n; c++) { d[c * 4] = this.roc[c]; d[c * 4 + 1] = Math.max(0, Math.min(255, (meglio[c] + 6) * 25.5)); d[c * 4 + 2] = Math.max(0, Math.min(255, (lato[c] / 48 + 0.5) * 255)); d[c * 4 + 3] = Math.min(255, sfoca[c] * 2.2) }
+    for (let c = 0; c < n; c++) { d[c * 4] = this.prato[c] ? 0 : 16 + (this.roc[c] * 239) / 255; d[c * 4 + 1] = Math.max(0, Math.min(255, (meglio[c] + 6) * 25.5)); d[c * 4 + 2] = Math.max(0, Math.min(255, (lato[c] / 48 + 0.5) * 255)); d[c * 4 + 3] = Math.min(255, sfoca[c] * 2.2) }
     const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat)
     t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true
     this.U.uMappa.value = t
@@ -349,7 +360,7 @@ export class Paesaggio {
       // a grappoli: un masso non sta mai da solo in mezzo al pendio
       const grappolo = smooth(0.42, 0.68, rumore(x / 31 + 11, z / 31))
       if (caccia >= roc * (0.12 + 0.4 * grappolo) + sotto * 0.55 * grappolo + 0.0016 * grappolo) continue
-      ap.piste.vicina(x, z, p); if (p.margine > -6 || ap.paese?.occupato(x, z) || this.riva(x, z) < 9) continue
+      ap.piste.vicina(x, z, p); if (p.margine > -6 || ap.paese?.occupato(x, z) || ap.celleStrada?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) || this.riva(x, z) < 9) continue
       if (ap.M.rifugi.some((r) => Math.hypot(r.p[0] - x, r.p[1] - z) < 26)) continue
       if (ap.impianti.some((q) => { const dx = x - q.valle[0], dz = z - q.valle[1], t = dx * q.ux + dz * q.uz; return t > -34 && t < q.L + 34 && Math.abs(dx * q.uz - dz * q.ux) < 8 })) continue
       const s = 0.45 + caso(cx, cz + 57) ** 3 * (1.1 + roc * 2.3)
