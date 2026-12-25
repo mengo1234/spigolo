@@ -356,7 +356,7 @@ function* enzian(M) {
     copri: { manto: M.scandoleArdesia, sporto: 1.15, sf: 1.5, sfr: 0.9, sp: 0.46, legno: M.scuro, seme: 7, neve: 0.95 },
   })
   yield
-  C.entro(-2, 0, 1.4, 0, () => { balcone(C, M, { y: 6.25, x: 0, w: 4.2, p: 1.1, m: M.vecchio, legno: M.scuro, fiori: 0.6, taglio: 'rombi' }); tettoia(C, M, { x: 0.2, w: 2.6, p: 1.5, y: 3.35, pend: 0.24, saette: true, legno: M.scuro, manto: M.scandoleArdesia, neve: 0.26 }); C.scritta('Enzianhütte', 3.9, -0.1, 3.95, 0.03, { colore: '#23456e', serif: true, stile: 'gotica', alto: 0.16 }); lanterna(C, M, -0.75, 2.05, 0.02); menuMuro(C, M, 1.35, 1.3, 0.02, 'menu', 0.6); for (const x of [-1.1, 1.85]) { C.scatola(0.62, 0.42, 0.42, M.vecchio, x, 0.78, 0.5); rami(C, M, x - 0.36, x + 0.36, 1.05, 0.5) } slitta(C, M, 3.6, 0.1, 0.57, 0, true) })
+  C.entro(-2, 0, 1.4, 0, () => { balcone(C, M, { y: 6.25, x: 0, w: 4.2, p: 1.1, m: M.vecchio, legno: M.scuro, fiori: 0.6, taglio: 'rombi' }); tettoia(C, M, { x: 0.2, w: 2.6, p: 1.35, y: 3.02, pend: 0.24, saette: true, legno: M.scuro, manto: M.scandoleArdesia, neve: 0.26 }); C.scritta('Enzianhütte', 3.7, -0.1, 3.98, 0.03, { colore: '#23456e', serif: true, stile: 'gotica', alto: 0.16 }); lanterna(C, M, -0.75, 2.05, 0.02); menuMuro(C, M, 1.35, 1.3, 0.02, 'menu', 0.6); for (const x of [-1.1, 1.85]) { C.scatola(0.62, 0.42, 0.42, M.vecchio, x, 0.78, 0.5); rami(C, M, x - 0.36, x + 0.36, 1.05, 0.5) } slitta(C, M, 3.6, 0.1, 0.57, 0, true) })
   yield
   C.entro(-7.9, 0, -5, -PI / 2, () => balcone(C, M, { y: 3.3, w: 11.8, p: 1.25, m: M.vecchio, legno: M.scuro, fiori: 0.5, taglio: 'rombi' }))
   yield
