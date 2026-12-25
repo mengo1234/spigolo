@@ -164,7 +164,8 @@ export class Percorsi {
   /** Un passo: ingressi, avanzamento, pericoli, arrivo. d: la discesa libera. Restituisce gli eventi. */
   passo(dt, d, gara) {
     this.t += dt; this.v = d.v; this.tregua = Math.max(0, this.tregua - dt); const out = [], e = this.dove(d.x, d.z)
-    for (const V of this.lista) { if (!(((V.giro = (V.giro ?? 0) + 1) - 1) % 20)) { let m = 1e9; for (let i = 0; i <= V.n; i += 10) m = Math.min(m, Math.hypot(d.x - V.X[i], d.z - V.Z[i])); V.vicino = m < 330 } const vicino = V.vicino; if (V.gruppo) V.gruppo.visible = vicino; if (vicino) V.vivo?.anima?.(this.t, dt, d, this.attiva?.V === V ? this.attiva : null) }
+    const salto = Math.hypot(d.x - (this.px ?? 1e9), d.z - (this.pz ?? 0)) > 30; this.px = d.x; this.pz = d.z // spostati dalla cartina: si riguarda subito chi è vicino
+    for (const V of this.lista) { if (salto || !(((V.giro = (V.giro ?? 0) + 1) - 1) % 20)) { let m = 1e9; for (let i = 0; i <= V.n; i += 10) m = Math.min(m, Math.hypot(d.x - V.X[i], d.z - V.Z[i])); V.vicino = m < 330 } const vicino = V.vicino; if (V.gruppo) V.gruppo.visible = vicino; if (vicino) V.vivo?.anima?.(this.t, dt, d, this.attiva?.V === V ? this.attiva : null) }
     let A = this.attiva
     if (!A) {
       if (this.tregua > 0 || gara || d.caduta || !e || e.s < 2 || e.s > 26 || e.a > e.V.P.mezza) return out
