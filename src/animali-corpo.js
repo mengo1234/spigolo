@@ -1,0 +1,202 @@
+// Il corpo di un quadrupede che si muove davvero: niente animazioni registrate. Le zampe toccano la neve dove il terreno è,
+// restano ferme finché portano il peso e poi vanno al passo dopo; schiena, collo e testa le seguono. Vale per tutte le specie:
+// cambiano solo le misure (dal file del modello) e le andature. Qui non si crea memoria: solo numeri in tabelle già pronte.
+export const OSSA = ['bacino', 'lombi', 'torace', 'collo1', 'collo2', 'testa', 'mascella', 'orecchioS', 'orecchioD', 'coda1', 'coda2', 'coda3',
+  'scapolaS', 'omeroS', 'radioS', 'metaAS', 'piedeAS', 'scapolaD', 'omeroD', 'radioD', 'metaAD', 'piedeAD', 'femoreS', 'tibiaS', 'metaPS', 'piedePS', 'femoreD', 'tibiaD', 'metaPD', 'piedePD', 'corna', 'libero']
+export const N_OSSA = 32
+const I = Object.fromEntries(OSSA.map((n, i) => [n, i]))
+const PADRE = new Int8Array([-1, 0, 1, 2, 3, 4, 5, 5, 5, 0, 9, 10, 2, 12, 13, 14, 15, 2, 17, 18, 19, 20, 0, 22, 23, 24, 0, 26, 27, 28, 5, 0])
+const limita = (x, a, b) => (x < a ? a : x > b ? b : x)
+const liscio = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+const giro = (a) => Math.atan2(Math.sin(a), Math.cos(a))
+
+// Misure dalla letteratura (le fonti stanno in public/animali/LICENZE.md): la falcata cresce con la velocità come 1,85 · Fr^0,43 volte la
+// gamba, il tempo a terra cala come 0,52 · Fr^−0,27; Fr = v²/(g·h). Al passo la zampa davanti tocca il 15–17% di ciclo dopo quella dietro.
+export const falcata = (vr) => 1.85 * Math.pow(Math.max(vr, 0.05), 0.86)
+export const aTerra = (vr) => limita(0.52 * Math.pow(Math.max(vr, 0.2), -0.54), 0.2, 0.7)
+/** Le andature: a che punto del ciclo ogni zampa tocca (ant. sin., ant. des., post. sin., post. des.) e per quanto porta il peso. */
+export const ANDATURE = {
+  passo: { fasi: [0.17, 0.67, 0, 0.5], porta: 0.63, su: 0.012, onde: 2, becca: 0.008, schiena: 0.012, alza: 0.13 },
+  trotto: { fasi: [0.5, 0, 0, 0.5], porta: 0.44, su: 0.034, onde: 2, becca: 0.006, schiena: 0.015, alza: 0.24 },
+  galoppo: { fasi: [0.46, 0.60, 0, 0.13], porta: 0.27, su: 0.06, onde: 1, becca: 0.10, schiena: 0.20, alza: 0.34 },
+  balzi: { fasi: [0.44, 0.50, 0, 0.05], porta: 0.22, su: 0.22, onde: 1, becca: 0.15, schiena: 0.17, alza: 0.52 }, // capriolo e camoscio: tutte insieme, e si vola
+  lepre: { fasi: [0.52, 0.64, 0, 0.02], porta: 0.24, su: 0.20, onde: 1, becca: 0.20, schiena: 0.55, alza: 0.55 },
+}
+const NOMI = Object.keys(ANDATURE)
+
+/** Le misure di una specie, ricavate una volta sola dalle articolazioni del modello. */
+export class Ossatura {
+  constructor(giunti, S) {
+    const r = this.r = new Float32Array(N_OSSA * 3), G = (n) => giunti[n]
+    for (let i = 0; i < 31; i++) { const q = G(OSSA[i]); r.set(q, i * 3) }
+    this.S = S; this.muso = Float32Array.from(G('muso')); this.codaF = Float32Array.from(G('codaF'))
+    const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), v = (n) => G(n)
+    this.gambe = [['A', 'S'], ['A', 'D'], ['P', 'S'], ['P', 'D']].map(([q, l], k) => {
+      const C = q === 'A' ? ['omero', 'radio', 'metaA', 'piedeA', 'puntaA'] : ['femore', 'tibia', 'metaP', 'piedeP', 'puntaP'], P = C.map((n) => v(n + l)), ossa = C.slice(0, 4).map((n) => I[n + l])
+      const seg = [0, 1, 2, 3].map((i) => [P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1], P[i + 1][2] - P[i][2]]), lung = seg.map((s) => Math.hypot(...s))
+      // terne di riposo di ogni segmento (lungo l'osso, di lato, avanti), per colonne
+      const T0 = seg.map((s, i) => { const y = s.map((c) => c / lung[i]); let x = [1, 0, 0]; const d = x[0] * y[0]; x = [x[0] - y[0] * d, -y[1] * d, -y[2] * d]; const n = Math.hypot(...x); x = x.map((c) => c / n); return Float32Array.from([...x, ...y, x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]) })
+      const ang = Math.atan2 // angolo interno fra il secondo e il terzo segmento, a riposo
+      const u = seg[1], w = seg[2], piega = ang(u[1] * w[2] - u[2] * w[1], u[1] * w[1] + u[2] * w[2])
+      return { ossa, lung, T0, piega, ant: q === 'A', lato: l === 'S' ? 1 : -1, scapola: q === 'A' ? I['scapola' + l] : -1, x: P[3][0], z: P[4][2] * 0.35 + P[3][2] * 0.65, zN: P[3][2] - (P[4][2] * 0.35 + P[3][2] * 0.65), yN: P[3][1], riposo: dist(P[0], P[3]), cima: P[0], tutto: lung[0] + lung[1] + lung[2] }
+    })
+    this.alto = G('bacino')[1]; this.passo = this.gambe[0].z - this.gambe[2].z // dalle zampe dietro a quelle davanti
+    this.zA = this.gambe[0].z; this.zP = this.gambe[2].z; this.anca = this.gambe[2].cima[1]
+  }
+}
+
+const A9 = new Float32Array(9), B9 = new Float32Array(9)
+/** Rotazione: prima attorno a z (rollio), poi x (su/giù), poi y (verso). */
+function terna(m, o, ry, rx, rz) {
+  const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx), cz = Math.cos(rz), sz = Math.sin(rz) // colonne: x, y, z
+  m[o] = cy * cz + sy * sx * sz; m[o + 1] = cx * sz; m[o + 2] = -sy * cz + cy * sx * sz
+  m[o + 3] = -cy * sz + sy * sx * cz; m[o + 4] = cx * cz; m[o + 5] = sy * sz + cy * sx * cz
+  m[o + 6] = sy * cx; m[o + 7] = -sx; m[o + 8] = cy * cx
+}
+/** m[o] = a[p] · b[q] (matrici 3×3 per colonne) */
+function per(m, o, a, p, b, q) {
+  for (let c = 0; c < 3; c++) { const x = b[q + c * 3], y = b[q + c * 3 + 1], z = b[q + c * 3 + 2]; m[o + c * 3] = a[p] * x + a[p + 3] * y + a[p + 6] * z; m[o + c * 3 + 1] = a[p + 1] * x + a[p + 4] * y + a[p + 7] * z; m[o + c * 3 + 2] = a[p + 2] * x + a[p + 5] * y + a[p + 8] * z }
+}
+const mix = (a, b, k) => a + (b - a) * k
+
+export class Corpo {
+  /** suolo(x, z) → quota della neve; affonda(x, z) → quanto ci sprofonda la zampa. */
+  constructor(ossatura, scala = 1) {
+    this.O = ossatura; this.k = scala; this.R = new Float32Array(N_OSSA * 9); this.P = new Float32Array(N_OSSA * 3); this.muso = new Float32Array(3); this.L = new Float32Array(9)
+    this.fase = Math.random(); this.t = Math.random() * 50; this.piedi = [0, 1, 2, 3].map(() => ({ x: 0, y: 0, z: 0, x0: 0, y0: 0, z0: 0, su: false, u: 0, tocca: false, alto: 0 }))
+    this.a = { ...ANDATURE.passo, fasi: [...ANDATURE.passo.fasi] }; this.y = 0; this.beccheggio = 0; this.rollio = 0; this.bruca = 0; this.brucaA = 0; this.gYaw = 0; this.gSu = 0; this.piegaS = 0; this.peso = [1, 1, 1, 1]; this.zoppa = -1
+    this.orecchie = [0, 0]; this.scodinzola = 0; this.bocca = 0; this.accucciato = 0; this.siede = 0; this.corna = 1; this.collo = 1; this.volo = 0; this.acqua = 0; this.salta = true; this.ansima = 0; this.coda = 0; this.ulula = 0
+  }
+  posa(x, z, rotta) { this.salta = true; this.x = x; this.z = z; this.rotta = rotta }
+
+  /** Un passo. v: velocità (m/s); rotta: dove guarda il corpo (0 = +z); andatura: nome. Torna quante zampe hanno toccato adesso (bit). */
+  muovi(dt, x, z, rotta, v, andatura, suolo, affonda) {
+    const O = this.O, k = this.k, a = this.a, A = ANDATURE[andatura] ?? ANDATURE.passo, S = O.S, sn = Math.sin(rotta), cs = Math.cos(rotta); this.t += dt
+    const q = 1 - Math.exp(-dt * 7); for (const n of ['porta', 'su', 'becca', 'schiena', 'alza']) a[n] += (A[n] - a[n]) * q
+    a.porta = Math.min(a.porta, aTerra(v / Math.sqrt(9.81 * O.anca * k)) + 0.03)
+    if (a.onde !== A.onde) a.onde = A.onde
+    for (let i = 0; i < 4; i++) { let d = A.fasi[i] - a.fasi[i]; d -= Math.round(d); a.fasi[i] += d * q }
+    const h = O.anca * k, vr = v / Math.sqrt(9.81 * h), lambda = Math.max(0.5 * h, (S.falcata ?? 1) * h * falcata(vr) * (a.onde === 1 ? 1.12 : 1)), T = Math.max(0.16, lambda / Math.max(v, 0.12)), fermo = v < 0.06
+    const giri = this.salta ? 0 : giro(rotta - this.rotta) / Math.max(dt, 1e-3); this.gira = (this.gira ?? 0) + (giri - (this.gira ?? 0)) * Math.min(1, dt * 6)
+    this.piegaS += (limita(this.gira * 0.16, -0.35, 0.35) - this.piegaS) * Math.min(1, dt * 5)
+    const moto = this.moto = (this.moto ?? 0) + ((fermo ? 0 : 1) - (this.moto ?? 0)) * Math.min(1, dt * 6)
+    if (!fermo) this.fase = (this.fase + dt / T) % 1
+    let toccate = 0; const zF = this.siede
+    for (let i = 0; i < 4; i++) {
+      const p = this.piedi[i], G = O.gambe[i], stretto = G.x * k * (S.corsa === 'lepre' ? (i > 1 ? 1.35 : 0.6) : 1 - 0.45 * liscio(1.2, 4, v)), lz = (G.z - (i > 1 ? 0 : 0)) * k, vx = sn * v, vz = cs * v
+      // dove starebbe la zampa se il corpo fosse fermo qui
+      const nx = x + cs * stretto + sn * lz, nz = z - sn * stretto + cs * lz; p.tocca = false
+      if (this.salta) { p.x = p.x0 = nx; p.z = p.z0 = nz; p.y = p.y0 = suolo(nx, nz) - affonda(nx, nz); p.su = false; p.u = 0; p.alto = 0; continue }
+      if (!fermo) {
+        const f = (this.fase + 1 - a.fasi[i]) % 1, zoppica = this.zoppa === i, porta = zoppica ? a.porta * 0.55 : a.porta
+        if (f < porta) { // porta il peso: sta dov'è
+          if (p.su) { p.su = false; p.tocca = true; toccate |= 1 << i; p.y = suolo(p.x, p.z) - affonda(p.x, p.z) }
+          const fuori = Math.hypot(p.x - nx, p.z - nz); if (fuori > G.tutto * k * 0.95) { p.su = true; p.x0 = p.x; p.z0 = p.z; p.y0 = p.y; p.u = 0 } // rimasta indietro (svolta stretta): si stacca prima
+          p.alto = 0
+        }
+        if (f >= porta || p.su) {
+          if (!p.su) { p.su = true; p.x0 = p.x; p.y0 = p.y; p.z0 = p.z }
+          const u = limita((f - porta) / (1 - porta), 0, 1), resta = (1 - u) * (1 - porta) * T, avanti = resta + porta * T * 0.5, ex = nx + vx * avanti, ez = nz + vz * avanti
+          const s = u * u * (3 - 2 * u), ey = suolo(ex, ez) - affonda(ex, ez); p.u = u
+          p.x = mix(p.x0, ex, s); p.z = mix(p.z0, ez, s); const arco = Math.sin(Math.PI * Math.pow(u, 0.8)); p.alto = a.alza * h * arco * (zoppica ? 1.5 : 1) * (i > 1 && a.onde === 1 ? 0.55 : 1) * limita(0.55 + v * 0.25, 0, 1.15)
+          p.y = mix(p.y0, ey, s) + p.alto + affonda(p.x, p.z) * arco * 0.8
+        }
+      } else { // fermo: si aggiusta una zampa per volta
+        const d = Math.hypot(p.x - nx, p.z - nz)
+        if (p.su) { p.u = Math.min(1, p.u + dt / 0.34); const s = p.u * p.u * (3 - 2 * p.u), ey = suolo(nx, nz) - affonda(nx, nz); p.x = mix(p.x0, nx, s); p.z = mix(p.z0, nz, s); p.alto = Math.sin(Math.PI * p.u) * 0.07 * h; p.y = mix(p.y0, ey, s) + p.alto; if (p.u >= 1) { p.su = false; p.alto = 0; p.tocca = true; toccate |= 1 << i } } else if (d > 0.14 * h && !this.piedi.some((q) => q.su)) { p.su = true; p.u = 0; p.x0 = p.x; p.y0 = p.y; p.z0 = p.z }
+      }
+    }
+    // il corpo sta sopra le zampe: pendenza lungo e di traverso, più il dondolio dell'andatura
+    const xa = x + sn * O.zA * k, za = z + cs * O.zA * k, xp = x + sn * O.zP * k, zp = z + cs * O.zP * k, lx = cs * 0.22 * k, lz = -sn * 0.22 * k
+    const ya = suolo(xa, za) - affonda(xa, za), yp = suolo(xp, zp) - affonda(xp, zp), pend = Math.atan2(ya - yp, O.passo * k), lati = Math.atan2(suolo(x + lx, z + lz) - suolo(x - lx, z - lz), 0.44 * k)
+    const m = this.salta ? 1 : 1 - Math.exp(-dt * 11), quota = (ya + yp) / 2; this.y += (quota - this.y) * (this.salta ? 1 : 1 - Math.exp(-dt * (9 + v * 1.5))); this.beccheggio += (pend * 0.86 - this.beccheggio) * m; this.rollio += (lati * 0.35 - this.rollio) * m
+    const w = this.fase * Math.PI * 2, vola = a.onde === 1, on = vola ? -Math.cos(w + 0.75) : -Math.cos(2 * w + 0.4), forza = limita(v / 2.2, 0.35, 1) * moto; this.volo = vola ? Math.max(0, on) * a.su : 0
+    this.fx = x; this.fz = z; this.x = x; this.z = z; this.rotta = rotta; this.v = v
+    const zop = this.zoppa >= 0 ? Math.max(0, Math.sin((this.fase - a.fasi[this.zoppa]) * Math.PI * 2 + 0.6)) * moto : 0
+    const su = a.su * h * (vola ? on * 0.62 + 0.30 : on) * forza - 0.03 * h * zop - this.accucciato * h * 0.30 - this.siede * 0, p2 = (vola ? a.becca * Math.sin(w + 0.35) : a.becca * Math.sin(2 * w)) * forza + (this.zoppa >= 0 ? (this.zoppa < 2 ? -0.05 : 0.05) * zop : 0)
+    // da fermo il peso passa piano da una zampa all'altra; al passo il bacino e le spalle vanno sopra la zampa che porta
+    const calma = (1 - moto) * (1 - this.accucciato), pesa = calma * (0.62 * Math.sin(this.t * 0.31) + 0.38 * Math.sin(this.t * 0.73 + 1.3)), lente = vola ? 0 : moto * (1 - 0.55 * liscio(1.4, 3.6, v)), sposta = h * (0.034 * pesa + 0.022 * Math.sin(w + 0.5) * lente)
+    this.serpe = 0.055 * Math.sin(w - 0.4) * lente
+    this.scheletro(x + cs * sposta, this.y + su - h * 0.010 * Math.abs(pesa), z - sn * sposta, rotta, this.beccheggio + p2, this.rollio + 0.030 * Math.sin(w) * lente + 0.030 * pesa, vola ? a.schiena * Math.sin(w - 0.55) * forza : 0, dt)
+    this.salta = false; return toccate
+  }
+
+  /** Dalle misure di posa alle ossa. y: quota sotto le zampe; becca: naso in su positivo; arco: schiena che si raccoglie (+) o si stende (−). */
+  scheletro(x, y, z, rotta, becca, rollio, arco, dt = 0) {
+    const { O, R, P, k, S = O.S } = this, r = O.r, t = this.t, sied = this.siede
+    // il perno del corpo sta a mezza via fra le spalle e le anche
+    const c = Math.cos(becca), s = Math.sin(becca), sn = Math.sin(rotta), cs = Math.cos(rotta), mezzo = (O.zA + O.zP) / 2
+    // seduto (lepre, marmotta, lupo che ulula): il bacino scende e il busto si alza
+    const b0 = becca + sied * (S.siede ?? 0.5)
+    const by = r[1] * k - sied * O.anca * k * (S.siedeGiu ?? 0.45), bz = (r[2] - mezzo) * k, lat = 0
+    terna(R, 0, rotta, -b0 - arco * 0.55, rollio)
+    const yy = by * c + bz * s, zz = bz * c - by * s * 0.35 + mezzo * k; P[0] = x + sn * zz; P[1] = y + yy; P[2] = z + cs * zz
+    const osso = (i, ry, rx, rz) => { const p = PADRE[i] * 9, o = i * 9, q = PADRE[i] * 3; terna(A9, 0, ry, rx, rz); per(R, o, R, p, A9, 0); const dx = (r[i * 3] - r[q]) * k, dy = (r[i * 3 + 1] - r[q + 1]) * k, dz = (r[i * 3 + 2] - r[q + 2]) * k; P[i * 3] = P[q] + R[p] * dx + R[p + 3] * dy + R[p + 6] * dz; P[i * 3 + 1] = P[q + 1] + R[p + 1] * dx + R[p + 4] * dy + R[p + 7] * dz; P[i * 3 + 2] = P[q + 2] + R[p + 2] * dx + R[p + 5] * dy + R[p + 8] * dz }
+    const g = this.piegaS, fiato = Math.sin(t * (1.6 + this.ansima * 9)) * (0.5 + this.ansima)
+    const se = this.serpe ?? 0; osso(1, g * 0.4 + se, arco * 0.55 + 0.006 * fiato, 0); osso(2, g * 0.5 + se * 0.8, arco * 0.55, -se * 0.5)
+    // collo e testa: brucare, guardare, bilanciare il galoppo
+    const B = this.bruca, gy = this.gYaw, gs = this.gSu, onda = this.v > 0.1 ? Math.sin(this.fase * Math.PI * 4 + 0.8) * 0.035 * this.moto : 0, U = this.ulula, corsa = liscio(2.5, 7, this.v ?? 0) * (S.colloCorsa ?? 0.30)
+    const giu = B * (S.brucaCollo ?? 1.05) + this.brucaA * B + corsa - becca * (1 - B) * 0.45 - gs * 0.45 + onda - U * 0.30 - sied * (S.siede ?? 0.5) * 0.25
+    osso(3, gy * 0.34 + g * 0.35 - se * 0.9, giu, 0); osso(4, gy * 0.30 + g * 0.35 - se * 0.6, giu * 0.62 - U * 0.25, 0)
+    osso(5, gy * 0.36, -giu * (B > 0.02 ? mix(1.0, S.brucaTesta ?? 0.55, B) : 1.0) - becca * 0.3 * (1 - B) + arco * 0.2 - gs * 0.55 - U * 0.75 + onda * -1.2 + sied * (S.siede ?? 0.5) * 0.95 * (1 - U), gy * 0.10 * (1 - B))
+    const mastica = B > 0.5 ? 0.05 + 0.05 * Math.sin(t * 9) : 0; osso(6, 0, (S.chiudi ?? 0) * (1 - Math.min(1, this.bocca + this.ansima * 0.45)) + mastica - this.bocca * 0.12, 0)
+    const vO = liscio(5, 9, this.v ?? 0) * 0.5; for (let i = 0; i < 2; i++) { const l = i ? -1 : 1; osso(7 + i, l * this.orecchie[i] * 0.9, (S.orecchieSu ?? 0) * (1 - vO * 2) - vO - 0.10 * Math.abs(this.orecchie[i]), l * -vO * 0.3 + 0.05 * Math.sin(t * 23 + i) * (Math.sin(t * 0.9 + i * 2.1) > 0.94 ? 1 : 0) * 5) }
+    const cW = this.scodinzola, cc = this.coda, frusta = 0.55 * liscio(0.90, 0.98, Math.sin(t * 0.61)); for (let i = 9; i < 12; i++) osso(i, cW * Math.sin(t * (S.codaFreq ?? 3) - i * 0.6) * 0.5 - g * 0.3 - se * 1.6 + frusta * Math.sin(t * 15 - i * 0.8), cc * (i === 9 ? 0.9 : 0.35) + (S.codaCorsa ?? 0) * vO * (i === 9 ? 1.4 : 0.2), 0)
+    osso(30, 0, 0, 0)
+    if (this.collo !== 1) for (let i = 3; i < 5; i++) for (let j = 0; j < 3; j++) R[i * 9 + j] *= this.collo // la femmina ha il collo sottile
+    const ko = this.corna; for (let j = 270; j < 279; j++) R[j] *= ko
+    const gonfia = 1 + 0.017 * fiato; for (let j = 0; j < 3; j++) { R[18 + j] *= gonfia; R[9 + j] *= 1 + 0.013 * fiato; R[12 + j] *= 1 + 0.008 * fiato }
+    for (let i = 0; i < 4; i++) this.gamba(i)
+    const o = 45, m = O.muso, a = r[15], b = r[16], d = r[17], dx = (m[0] - a) * k, dy = (m[1] - b) * k, dz = (m[2] - d) * k
+    this.muso[0] = P[15] + R[o] * dx + R[o + 3] * dy + R[o + 6] * dz; this.muso[1] = P[16] + R[o + 1] * dx + R[o + 4] * dy + R[o + 7] * dz; this.muso[2] = P[17] + R[o + 2] * dx + R[o + 5] * dy + R[o + 8] * dz
+  }
+
+  /** La zampa arriva dove deve: tre ossa e il piede, piegate come le piega quell'animale. */
+  gamba(i) {
+    const { O, R, P, k } = this, G = O.gambe[i], p = this.piedi[i], r = O.r, [o0, o1, o2, o3] = G.ossa, pad = G.ant ? 2 : 0
+    // il piede: a terra segue il pendio, in aria pende
+    const cs = Math.cos(this.rotta), sn = Math.sin(this.rotta), vola = p.su ? Math.sin(Math.PI * Math.min(1, p.u * 1.15)) * Math.min(1, 0.35 + (this.v ?? 0) * 0.3) : 0, incl = this.beccheggio * 1.05 - vola * (G.ant ? 1.25 : 0.95) - (p.su ? 0 : 0)
+    const ci = Math.cos(incl), si = Math.sin(incl), zn = G.zN * k, yn = G.yN * k, nz = zn * ci - yn * si, ny = zn * si + yn * ci, tx = p.x + sn * nz, ty = p.y + ny, tz = p.z + cs * nz
+    // la scapola scorre sul torace
+    if (G.ant) {
+      const sc = G.scapola, q = pad * 9, dx0 = tx - this.x, dz0 = tz - this.z, avanti = (dx0 * sn + dz0 * cs - G.z * k) / (O.anca * k), ry = -limita(avanti * 0.42, -0.32, 0.32)
+      terna(A9, 0, 0, ry, 0); per(R, sc * 9, R, q, A9, 0); this.attacca(sc, pad); this.attacca(o0, sc)
+    } else this.attacca(o0, pad)
+    const ax = P[o0 * 3], ay = P[o0 * 3 + 1], az = P[o0 * 3 + 2]; let ex = tx - ax, ey = ty - ay, ez = tz - az, D = Math.hypot(ex, ey, ez) || 1e-3; const corta = G.riposo * k * (G.ant ? 0.50 : 0.80 - 0.34 * this.accucciato - 0.3 * this.siede); if (p.su && D < corta) { ey -= (corta - D) * 0.8; ex -= sn * (corta - D) * 0.5; ez -= cs * (corta - D) * 0.5; D = Math.hypot(ex, ey, ez) } const [La, Lb, Lc] = G.lung, a = La * k, b = Lb * k, c = Lc * k
+    // quanto si chiude il carpo o il garretto
+    let f = G.piega; const tirata = limita((D / k - G.riposo) / G.riposo, -0.6, 0.25)
+    if (G.ant) f = f * (1 + tirata * 2) + (p.su ? 1.45 * vola : 0) * (O.S.piegaCarpo ?? 1) + Math.max(0, -tirata - 0.12) * 1.2
+    else f = f * (1 - tirata * 1.15) 
+    f = G.ant ? limita(f, -0.02, 2.3) : limita(f, G.piega < 0 ? -2.4 : 0.1, G.piega < 0 ? -0.1 : 2.4)
+    let bc = Math.sqrt(b * b + c * c + 2 * b * c * Math.cos(f)); const Dm = (a + bc) * 0.998, Dn = Math.abs(a - bc) * 1.02 + 1e-3; if (D > Dm) { const q = Dm / D; ex *= q; ey *= q; ez *= q; D = Dm } else if (D < Dn) { const q = Dn / D; ex *= q; ey *= q; ez *= q; D = Dn }
+    // terna del piano della zampa: e1 verso il piede, e2 in avanti, e3 di lato
+    const x1 = ex / D, y1 = ey / D, z1 = ez / D; let x2 = sn, y2 = 0, z2 = cs, q = x2 * x1 + z2 * z1; x2 -= x1 * q; y2 -= y1 * q; z2 -= z1 * q; q = 1 / (Math.hypot(x2, y2, z2) || 1); x2 *= q; y2 *= q; z2 *= q
+    // davanti il gomito sta indietro, dietro il ginocchio sta avanti
+    const verso = G.ant ? -1 : 1, al = Math.acos(limita((a * a + D * D - bc * bc) / (2 * a * D), -1, 1)) * verso, be = Math.acos(limita((bc * bc + D * D - a * a) / (2 * bc * D), -1, 1)) * -verso
+    const ga = Math.atan2(c * Math.sin(f), b + c * Math.cos(f)) // fra il secondo osso e la corda
+    const an = [al, be + ga, be + ga - f], L3 = this.L
+    // f > 0: il terzo osso va indietro rispetto al secondo (carpo); f < 0: va in avanti (garretto)
+    for (let j = 0; j < 3; j++) { const s = Math.sin(an[j]), o = Math.cos(an[j]), ux = x1 * o + x2 * s, uy = y1 * o + y2 * s, uz = z1 * o + z2 * s; this.orienta(G.ossa[j], G.T0[j], ux, uy, uz, x1, y1, z1, x2, y2, z2); if (j < 2) this.attacca(G.ossa[j + 1], G.ossa[j]) }
+    // il piede
+    this.attacca(o3, o2); terna(R, o3 * 9, this.rotta + (G.ant ? 0 : 0), -incl, this.rollio * 0.6)
+  }
+  /** Gira un osso in modo che punti verso u, col fianco perpendicolare al piano della zampa. */
+  orienta(i, T0, ux, uy, uz, x1, y1, z1, x2, y2, z2) {
+    let lx = y1 * z2 - z1 * y2, ly = z1 * x2 - x1 * z2, lz = x1 * y2 - y1 * x2; lx = -lx; ly = -ly; lz = -lz
+    if (lx * Math.cos(this.rotta) - lz * Math.sin(this.rotta) < 0) { lx = -lx; ly = -ly; lz = -lz }
+    const n = 1 / (Math.hypot(lx, ly, lz) || 1); lx *= n; ly *= n; lz *= n
+    const fx = ly * uz - lz * uy, fy = lz * ux - lx * uz, fz = lx * uy - ly * ux, R = this.R, o = i * 9 // nuova terna: lato, osso, avanti; R = N · T0ᵀ
+    for (let c = 0; c < 3; c++) { const a = T0[c], b = T0[3 + c], d = T0[6 + c]; R[o + c * 3] = lx * a + ux * b + fx * d; R[o + c * 3 + 1] = ly * a + uy * b + fy * d; R[o + c * 3 + 2] = lz * a + uz * b + fz * d }
+  }
+  attacca(i, q) { const { R, P, k } = this, r = this.O.r, p = q * 9, dx = (r[i * 3] - r[q * 3]) * k, dy = (r[i * 3 + 1] - r[q * 3 + 1]) * k, dz = (r[i * 3 + 2] - r[q * 3 + 2]) * k; P[i * 3] = P[q * 3] + R[p] * dx + R[p + 3] * dy + R[p + 6] * dz; P[i * 3 + 1] = P[q * 3 + 1] + R[p + 1] * dx + R[p + 4] * dy + R[p + 7] * dz; P[i * 3 + 2] = P[q * 3 + 2] + R[p + 2] * dx + R[p + 5] * dy + R[p + 8] * dz }
+
+  /** Scrive le 32 matrici (3×4, per righe) nella tabella che legge la scheda grafica, a partire da (ox, oy, oz). */
+  scrivi(out, da, ox, oy, oz) {
+    const { R, P, k } = this, r = this.O.r
+    for (let i = 0; i < 31; i++) {
+      const o = i * 9, q = i * 3, w = da + i * 12, a = r[q], b = r[q + 1], c = r[q + 2], X = P[q] - ox, Y = P[q + 1] - oy, Z = P[q + 2] - oz
+      for (let j = 0; j < 3; j++) { const m0 = R[o + j] * k, m1 = R[o + 3 + j] * k, m2 = R[o + 6 + j] * k; out[w + j * 4] = m0; out[w + j * 4 + 1] = m1; out[w + j * 4 + 2] = m2; out[w + j * 4 + 3] = (j === 0 ? X : j === 1 ? Y : Z) - m0 * a - m1 * b - m2 * c }
+    }
+  }
+}
+export { I as OSSO, limita, liscio, giro, NOMI, terna, per }

@@ -91,9 +91,9 @@ export class Segnali {
 
     const mostra = (b, x, z, su, max) => { const l = Math.hypot(d.x - x, d.z - z); b.visible = l > 14 && l < max; if (b.visible) { b.position.set(x, this.altezza(x, z) + su, z); b.userData.metri(l); b.material.opacity = Math.min(1, (max - l) / (max * 0.25) + 0.25) } }
     const A = this.gare.attiva
-    this.gare.lista.forEach((g, i) => { if (A) this.partenze[i].visible = false; else mostra(this.partenze[i], g.a[0], g.a[1], 5.5, 700) })
-    this.sorprese.stelle.forEach((s, i) => { if (A || this.sorprese.prese.has(s.i)) this.stelle[i].visible = false; else mostra(this.stelle[i], s.x, s.z, 3, 170) })
-    if (this.parco) { const r = this.sorprese.parco[0]; if (A) this.parco.visible = false; else mostra(this.parco, r.x - r.tx * 16, r.z - r.tz * 16, 5.5, 900) }
+    this.gare.lista.forEach((g, i) => { if (A || this.zitti) this.partenze[i].visible = false; else mostra(this.partenze[i], g.a[0], g.a[1], 5.5, 700) })
+    this.sorprese.stelle.forEach((s, i) => { if (A || this.zitti || this.sorprese.prese.has(s.i)) this.stelle[i].visible = false; else mostra(this.stelle[i], s.x, s.z, 3, 170) })
+    if (this.parco) { const r = this.sorprese.parco[0]; if (A || this.zitti) this.parco.visible = false; else mostra(this.parco, r.x - r.tx * 16, r.z - r.tz * 16, 5.5, 900) }
     const q = A?.porte.lista[A.i]
     if (q) { mostra(this.porta, q.o.position.x, q.o.position.z, 2.3 + 0.2 * Math.sin(this.t * 6), 300) } else this.porta.visible = false
     if (A) { const F = this.gare.posto(A.g, A.g.lunga); mostra(this.arrivo, F.x, F.z, 5.5, 1500) } else this.arrivo.visible = false

@@ -18,6 +18,8 @@ import { arredaPista } from './arredo-pista.js'
 import { Giochi } from './giochi.js'
 import { calma } from './qualita.js'
 import { Guida, Rete } from './guida.js'
+import { Azione } from './azione.js'
+import { Animali } from './animali.js'
 
 const scarto = (t) => `${t < 0 ? '−' : '+'}${Math.abs(t).toFixed(1).replace('.', ',')}`
 const secondi = (t) => `${t.toFixed(1).replace('.', ',')} s`
@@ -35,7 +37,7 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   mondo.mira = (x, z, rotta) => gare.attiva ? gare.mira(x, z, rotta) : giochi.percorsi.mira(x, z, rotta) ?? sorprese.mira(x, z, rotta) ?? guida.mira(x, z, rotta)
   // l'après-ski ai rifugi: segue il mondo aperto a ogni quadro (anche in seggiovia); in pausa non lo chiama nessuno e tace
   await calma(); const festa = new Festa(mondo), aggiorna = mondo.aggiorna.bind(mondo)
-  mondo.aggiorna = (camera, sciatore, t) => { aggiorna(camera, sciatore, t); festa.passo(camera, sciatore) }
+  mondo.aggiorna = (camera, sciatore, t) => { aggiorna(camera, sciatore, t); festa.passo(camera, sciatore); mondo.animali?.disegna(camera, t, sciatore) }
   const percorsi = intere.filter((q) => q.lunga > 150).map((q) => percorso(q.punti, q.w))
   // ci si ferma a bordo pista dove spiana: non sui trampolini, sulle partenze, davanti a pupazzi e stazioni
   const evita = [...gare.lista.map((g) => [...g.a, 40]), ...sorprese.rampe.map((r) => [r.x, r.z, 30]), ...sorprese.pupazzi.map((p) => [p.x, p.z, 8])]
@@ -53,12 +55,13 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
     ...sorprese.rampe.flatMap((r) => [0, 9, 18].map((d) => [r.x + r.tx * d, r.z + r.tz * d, 5])),
     ...[...sorprese.stelle, ...sorprese.pupazzi].map((q) => [q.x, q.z, 4]), ...(sorprese.yeti ? [[sorprese.yeti.x, sorprese.yeti.z, 7]] : []), ...mondo.gatti.map(([x, z]) => [x, z, 6]), ...pista.tutti.map((q) => [q.x, q.z, 3]), ...giochi.percorsi.spazi(),
   ])
+  mondo.animali = new Animali(mondo, { libero, occupa: (x, z) => giochi.percorsi.occupa(x, z), feste: festa.posti }) // caprioli, cervi, camosci, lupi…: src/animali.js
   // bandierine delle gare sulla cartina
   const c = mappa.base.getContext('2d')
   for (const g of gare.lista) { const [x, y] = mappa.P(g.a); c.fillStyle = '#10233c'; c.fillRect(x - 1.5, y - 16, 3, 18); c.fillStyle = '#d3231f'; c.beginPath(); c.moveTo(x + 1.5, y - 16); c.lineTo(x + 15, y - 11); c.lineTo(x + 1.5, y - 6); c.fill() }
   for (const q of festa.posti) { const [x, y] = mappa.P([q.x, q.z]); c.fillStyle = '#e0246f'; c.beginPath(); c.arc(x + 9, y - 9, q.grande ? 10 : 8, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '700 15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('♪', x + 9, y - 8) }
   if (sorprese.parco.length) { const [x, y] = mappa.P([sorprese.parco[0].x, sorprese.parco[0].z]); c.fillStyle = '#5b2bc4'; c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '700 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('P', x, y + 1) }
-  return { pista, gare, sorprese, gente, festa, giochi, guida, segnali: new Segnali({ scena: mondo.scena, altezza, gare, sorprese, altre: giochi.percorsi.monete() }) }
+  return { pista, gare, sorprese, gente, festa, giochi, guida, azione: new Azione({ mondo, gente, festa, sorprese, giochi, gare }), segnali: new Segnali({ scena: mondo.scena, altezza, gare, sorprese, altre: giochi.percorsi.monete() }) }
 }
 
 /** Qualche gatto delle nevi fermo accanto alle stazioni, fuori pista; chi ci va addosso si ferma. */
@@ -112,12 +115,12 @@ export function incontri(S, dt, A) {
   const n = S.gente?.passo(dt, { x, z, y: d.y, rotta: d.rotta, v: d.v, a: d.aria })
   if (n && !d.caduta && !(d.immune > 0)) {
     const lato = Math.random() < 0.5 ? -1 : 1
-    S.gente.butta(n, -lato, x, z); A.suono.botta()
+    S.gente.butta(n, -lato, x, z); A.suono.botta(); S.R?.extra?.vivi?.H.urtato(n)
     if (d.v > 4) cadi(d, 'scontro', lato)
   }
   if (S.gente?.detto) { A.voce.di(S.gente.detto, { forza: false, ritmo: 1.18 }); A.avviso(`«${S.gente.detto}»`, 'info', 2600); S.gente.detto = null }
   if (!S.giro) return
-  VENTO.value += dt
+  VENTO.value += dt; S.R.mondo.animali?.passo(S, dt, A)
   const { gare, sorprese, festa } = S.R.extra
   const corsa = gare.griglia?.g ?? gare.attiva?.g ?? null
   if (S.gente && corsa !== S.chiusa) { // in gara la pista è tua: chi ci scia sopra lascia il posto, chi arriva passa altrove
@@ -150,7 +153,9 @@ export function incontri(S, dt, A) {
   const prese = S.R.extra.segnali.passo(dt, d)
   if (prese) { A.moneta(prese); A.fatto?.('moneta', prese); suonaMoneta(A.suono, S.R.extra.segnali.fila) }
   S.R.extra.giochi.gara = !!gare.attiva
+  S.R.extra.vivi?.passo(S, dt, A) // incontri e storia: src/palco.js
   const via = S.R.extra.giochi.passo(S, dt, A)
+  S.R.extra.azione.passo(S, dt, A) // armi, paura, carabinieri
   // il riquadro della gara in corso, o del percorso segreto
   const G = gare.attiva, b = A.riquadro
   b.classList.toggle('su', !!G || !!via || !!gare.griglia)

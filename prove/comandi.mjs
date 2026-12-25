@@ -15,7 +15,7 @@ async function apri(nome, { w, h, dita = false, io = {} }) {
   await p.waitForFunction('window.__s?.scena?.mondo && document.body.dataset.schermo === "casa" && document.body.dataset.vivo', { timeout: 90000 }); await p.evaluate('__s.scena.scala = .5; __s.scena.dimensiona(); __s.scena.bloccaQualita = true')
   const ok = (cosa, si, dati = '') => { if (!si) male++; console.log(`${si ? 'ok ' : 'NO '} ${nome}: ${cosa} ${typeof dati === 'string' ? dati : JSON.stringify(dati)}`) }
   const foto = async (n) => { if (process.env.FOTO) await p.screenshot({ path: `${process.env.FOTO}/${nome}-${n}.png` }) }
-  return { p, ok, foto, ev: (f, ...a) => p.evaluate(f, ...a), inPista: () => p.waitForFunction('__s.S?.fase === "scia"', { timeout: 90000 }), fine: async () => { ok('nessun errore', !errori.length, errori.join(' | ')); await c.close() } }
+  return { p, ok, foto, ev: (f, ...a) => p.evaluate(f, ...a), inPista: () => p.waitForFunction('window.__s && __s.S?.fase === "scia"', { timeout: 90000 }), fine: async () => { ok('nessun errore', !errori.length, errori.join(' | ')); await c.close() } }
 }
 
 /** Dentro la pagina: chi guida verso la prossima porta. Torna quanto sterzare, −1..1. */
@@ -101,8 +101,8 @@ const PROVE = {
     const { ok, ev, foto, p, inPista, fine } = await apri('corpo', { w: 412, h: 915, dita: true, io: { modo: 'corpo', attrezzo: 'tavola', guardia: 'regular', scelto: true, voce: false, sicuro: (await import('../src/progressi.js')).giornoDi() } })
     await ev(async () => { const { persona } = await import('/prove/finto.js'); window.chi = { yaw: -90, base: 0.5 }; window.Q = { piegaS: 42, piegaD: 42, dietro: 0.1, bustoAvanti: 22, manoAlta: 0.3, manoAvanti: 0.2 }; __s.posa.accendi = async () => {}; __s.posa.prepara = async () => {}; let t = 1000
       window.vedi = () => __s.posa.suPosa({ ...persona({ rumore: 0.003, ...chi }), t: (t += 33) }); window.finto = setInterval(vedi, 33) })
-    await p.tap('#aperta'); await p.waitForFunction('__s.S?.fianco'); await ev(() => { __s.S.spazio = false }); await attendi(1500); await foto('prepara')
-    await p.waitForFunction('__s.S.fianco.passo === "posa"', { timeout: 40000 }); await ev(() => { Object.assign(chi, Q) }); await foto('posizione'); await inPista()
+    await p.tap('#aperta'); await p.waitForFunction('window.__s && __s.S?.fianco'); await ev(() => { __s.S.spazio = false }); await attendi(1500); await foto('prepara')
+    await p.waitForFunction('window.__s && __s.S.fianco.passo === "posa"', { timeout: 40000 }); await ev(() => { Object.assign(chi, Q) }); await foto('posizione'); await inPista()
     ok('di fianco: ha visto che stai goofy', await ev(() => __s.S.d.guardia === 'goofy' && __s.S.d.attrezzo === 'tavola' && !__s.S.leva)); await foto('passi')
     const r = await ev(() => { clearInterval(finto); const S = __s.S, F = []; let n = 0; corri(75, () => { const P = S.passi; if (n++ % 2 === 0) vedi(); if (!P) return true; const id = P.lista[P.i]?.id; Object.assign(chi, { torce: 0, pende: 0 }, Q); if (P.pausa > 0) return; if (F.at(-1) !== id) F.push(id); if (id === 'punte') chi.pende = 3.5; if (id === 'talloni') chi.pende = -3.5; if (id === 'uovo') Object.assign(chi, { piegaS: 85, piegaD: 85, dietro: 0.17, bustoAvanti: 44 }); if (id === 'frena') chi.torce = -55 }); Object.assign(chi, { torce: 0, pende: 0 }, Q); return { F, riusciti: __s.io.monete / 5, amp: S.fianco.ampiezza } })
     ok('i primi passi della tavola riescono col corpo', r.F.length === 6 && r.riusciti === 6, r)

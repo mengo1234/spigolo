@@ -1,0 +1,109 @@
+// Il copione tiene insieme chi incontri, la storia e i dialoghi: decide chi può parlare adesso, porta i comandi a chi li aspetta, tiene fermo
+// chi scia mentre si parla. Solo logica: quello che si vede (palco.js) si aggancia a `scena`, e può anche non esserci.
+import { vivo } from './vivo.js'
+import { Cenni } from './gesti.js'
+import { Dialogo } from './dialogo.js'
+import { Storia } from './storia.js'
+import { Incontri } from './incontri.js'
+import { Comparsa } from './comparse.js'
+import { PERSONE, PASSANTI } from './personaggi.js'
+
+const chiE = (id) => PERSONE[id] ?? PASSANTI.find((p) => p.id === id) ?? PASSANTI[0]
+
+export class Copione {
+  /** vie: { nome: { p, lunga, w } }; quota(x, z); occupato(x, z); rampe; parco; gente: gli sciatori del mondo; vestito(i); fuori: scena (tutta facoltativa). */
+  constructor({ io, salva = () => {}, vie, quota, mondo, occupato = () => false, rampe = [], parco = null, rifugi = [], gente = null, vestito = null, caso = Math.random, filo = vivo }) {
+    Object.assign(this, { io, salva, vie, quota, mondo, occupato, rampe, parco, rifugi, gente, vestito, caso, filo }); this.cenni = new Cenni(); this.comparse = []; this.cose = []; this.aria = { notte: 0, valanga: null }; this.colpiti = new Set(); this.code = []; this.sparo = 0; this.stelle = 0; this.pausa = 0; this.t = 0
+    this.tu = { spigolo: 0, curve: 0, kmh: 0, cadute: 0, daCaduta: 999, metri: 0 }; this.d = { x: 0, z: 0, v: 0, rotta: 0 }
+    this.storia = new Storia(this); this.incontri = new Incontri(this)
+    this.vie_ = [filo.su('comando', Object.assign((e) => { if (e.giu) this.comando(e.che) }, { soli: ['parla', 'si', 'no'] })), filo.su('sparo', (e) => { if (Math.hypot(e.x - this.d.x, e.z - this.d.z) < 120) this.sparo = 1.5 }), filo.su('ricercato', (e) => { this.stelle = e.stelle ?? 0 }),
+      filo.su('colpito', (e) => { if (e.rif instanceof Comparsa) this.colpiti.add(e.rif); else if (e.come === 'palla' || e.come === 'sparo') for (const C of this.tutte()) if (C.fa === 'scia' && Math.hypot(C.x - e.x, C.z - e.z) < 1.6) this.colpiti.add(C) }),
+      filo.su('sfrattato', ({ nome, da }) => { if (nome === 'incontro' || nome === 'missione') this.interrompi(da) })]
+  }
+  butta() { for (const f of this.vie_) f(); this.interrompi() }
+
+  // ───────── quello che chiedono storia e incontri
+  /** Apre un dialogo. poi(D) quando finisce. */
+  apri(copione, persone, x, poi, { giraTi } = {}) {
+    this.metti(persone, giraTi); this.dialogo = new Dialogo(copione, { persone, x, tu: this.d }); this.dopo = poi; this.cenni.azzera?.()
+    if (this.dialogo.finito) this.chiudi() // un copione vuoto passa subito oltre
+  }
+  /** Chi parla ti sta davanti, a portata di voce; gli altri un passo di lato, girati verso di voi. */
+  metti(persone) {
+    const d = this.d, sx = Math.sin(d.rotta), cx = -Math.cos(d.rotta); Object.values(persone).forEach((C, i) => {
+      const avanti = i ? 2.5 : 1.95, lato = i ? (i % 2 ? 1.25 : -1.25) : 0.25; if (C.fa === 'scia') C.fa = 'fermo'
+      C.x = d.x + sx * avanti - cx * lato; C.z = d.z + cx * avanti + sx * lato; C.via = null; C.v = 0; C.spigolo = 0; C.rotta = Math.atan2(d.x - C.x, -(d.z - C.z)); C.gira = null; C.guarda = 'tu'; C.gesto = null; C.y = null; if (!this.comparse.includes(C)) this.comparse.push(C)
+    })
+  }
+  chiudi() { const D = this.dialogo, f = this.dopo; this.dialogo = this.dopo = null; f?.(D) }
+  persona(id) { let C = this.comparse.find((q) => q.chi.id === id) ?? this.storia?.datori.find((g) => g.C.chi.id === id && Math.hypot(g.x - this.d.x, g.z - this.d.z) < 60)?.C; if (!C) C = new Comparsa(chiE(id)); if (!this.comparse.includes(C)) this.comparse.push(C); C.visibile = true; C.sci = undefined; C.senti(); return C }
+  contesto(O) {
+    const H = this; return { d: this.d, get m() { return H.m }, mondo: this.mondo, quota: this.quota, caso: this.caso, rampe: this.rampe, comparse: this.comparse, cose: this.cose, aria: this.aria, colpiti: this.colpiti, get sparo() { return H.sparo }, cadute: 0,
+      persona: (id) => this.persona(id), radio: (id, t, forza) => this.radio(id, t, forza), suona: (n) => this.suona(n), fx: (n, q) => this.scena?.fx?.(n, q), manda: (t, q) => this.filo.manda(t, q), scegli: (l) => l[this.caso() * l.length | 0],
+      tecnica: (k, v) => { v = Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0; O.voti.push(v); const T = this.storia.T.tecnica; T[k] = Math.max(T[k] ?? 0, +v.toFixed(2)) } }
+  }
+  radio(id, testo, forza = true) { this.detto = { id, testo }; this.scena?.radio?.(chiE(id), testo, forza) }
+  suona(n) { this.scena?.suona?.(n) }
+  avviso(...q) { this.scena?.avviso?.(...q) }
+  fatta(q) { this.ultima = q; this.pausa = Math.max(this.pausa, 45); this.scena?.fatta?.(q) }
+  moneta(n) { if (this.A?.moneta) this.A.moneta(n); else this.io.monete = (this.io.monete ?? 0) + n }
+  capo(fila, id) { const p = this.io.pro; if (!p || !Array.isArray(p.miei) || p.miei.includes(id)) return false; p.miei.push(id); return true }
+  occupa() { return this.filo.occupa('missione', 2) }
+  libera() { this.filo.lascia('missione') }
+  manda(t, q) { this.filo.manda(t, q) }
+  sgombra() { this.comparse.length = 0; this.cose.length = 0; this.aria.notte = 0; this.aria.valanga = null; if (this.d) this.d.porta = null; this.passanti = [] }
+  sposta({ x, z, tx, tz }) { this.S?.giro?.vai(x, z, Math.atan2(tx, -tz)); if (this.S) this.S.d.trattieni = true; this.scena?.taglio?.(x, z); this.cambiata = true }
+  /** Chi va disegnato: chi è in scena e chi ti aspetta per strada. */
+  tutte() { const L = this.lista ??= []; L.length = 0; L.push(...this.comparse); if (this.incontri?.C && !L.includes(this.incontri.C)) L.push(this.incontri.C); for (const C of this.passanti ?? []) { const r = Math.hypot(C.x - this.d.x, C.z - this.d.z); if (!L.includes(C) && r < 130 && !(this.dialogo && r < 7)) L.push(C) } /* chi hai già salutato non si mette davanti a chi parla */; if (!this.storia.ora) for (const g of this.storia.datori) if (!L.includes(g.C) && Math.hypot(g.x - this.d.x, g.z - this.d.z) < 160) L.push(g.C); return L }
+  meta() { return this.storia.meta() }
+  /** Con gli sci piatti, in missione si segue la sua via e non quella che la incrocia. */
+  mira(x, z, rotta) { const t = this.attivo && this.storia.ora?.t; if (!t?.via || Math.abs(t.l) > t.via.w / 2 + 6) return null; const [a, b] = t.via.p(t.s + 18), r = Math.atan2(a - x, z - b); return Math.cos(r - rotta) > 0 ? rotta + Math.atan2(Math.sin(r - rotta), Math.cos(r - rotta)) * 0.4 : null }
+  interrompi(da) { this.dialogo = this.dopo = null; if (!this.storia.ora) { for (const C of this.comparse) { const g = this.storia.datori.find((q) => q.C === C); if (g) this.torna(g); else this.incontri.saluta(C, null) } this.comparse = [] } if (this.storia.ora) this.storia.lascia(da === 'arresto' ? 'Missione rimandata' : 'Missione lasciata'); this.incontri.smetti(); this.filo.lascia('incontro'); this.filo.lascia('missione') }
+
+  // ───────── comandi
+  get fermo() { return this.d.v < 1.5 && !this.d.aria && !this.d.caduta }
+  comando(che) {
+    if (!this.attivo) return
+    if (this.dialogo) { if (this.dialogo.comando(che)) this.suona('scelta'); return }
+    if (che === 'parla' && this.storia.ora) { if (this.fermo) this.storia.chiede(); return } // a mano: da lontano non si tocca lo schermo
+    if (che === 'parla') { const g = this.vicino(15); if (g) this.proponi(g); else this.incontri.chiama() }
+  }
+  vicino(r) { let m = null; for (const g of this.storia.datori) { const l = Math.hypot(g.x - this.d.x, g.z - this.d.z); if (l < r) { r = l; m = g } } return m }
+  proponi(g) { if (!this.filo.occupa('incontro', 1)) return false; this.incontri.smetti(); this.storia.propone(g); const f = this.dopo; this.dopo = (D) => { this.filo.lascia('incontro'); this.torna(g); f(D) }; return true }
+  /** Finito di parlare ognuno torna al suo posto a bordo pista. */
+  torna(g) { Object.assign(g.C, { x: g.x, z: g.z, fa: 'fermo', rotta: Math.atan2(-g.tx, g.tz), via: null, y: null, gira: null, gesto: null, detto: null, sci: undefined, bastoni: 'neve', scruta: false }); g.C.senti(); this.comparse = this.comparse.filter((c) => c !== g.C) }
+
+  // ───────── ogni passo di gioco
+  /** Si può? Mai a scuola, senza fotocamera, nei primi passi, in gara o in seggiovia. */
+  puo(S) { const X = S?.R?.extra; return !!S?.giro && !S.demo && !S.passi && !S.giro.salita && S.fase !== 'pausa' && !(X?.gare?.attiva || X?.gare?.griglia) }
+  passo(S, dt, A) {
+    this.attivo = this.puo(S) && !S.d?.scena; // al banco, con lo zaino aperto o nel finale nessuno attacca discorso
+    if (!this.attivo) { if (this.dialogo || this.storia.ora) this.interrompi(); return }
+    if (S !== this.S) { this.interrompi(); this.S = S; this.incontri.nuovoGiro() } this.A = A; const d = this.d = S.d; this.m = S.fluida ?? S.m; this.t += dt; this.sparo = Math.max(0, this.sparo - dt)
+    const X = S.R?.extra; if (X?.giochi?.percorsi?.attiva) { if (this.storia.ora) X.giochi.percorsi.lascia?.(); else { this.misura(dt); return } }
+    if (S.m && S.m !== this.letta) { this.letta = S.m; const D = this.dialogo; for (const e of this.cenni.leggi(S.m, { scelta: !!D?.scelta, vicino: !!D || (this.storia.ora ? this.fermo : !!this.vicino(15) || this.incontri.sentito) })) this.filo.manda('comando', e) }
+    this.misura(dt)
+    if (this.dialogo) {
+      d.trattieni = true; d.spinta = 0; d.immune = Math.max(d.immune ?? 0, 1.5); S.giro.riposo = Math.max(S.giro.riposo ?? 0, 1.5); if (X?.gare) X.gare.tregua = 3
+      this.dialogo.passo(dt, this.scena?.vociando?.() ?? false); if (this.dialogo?.finito) this.chiudi()
+    } else {
+      if (this.storia.ora) { S.giro.riposo = Math.max(S.giro.riposo ?? 0, 1); if (X?.gare) X.gare.tregua = 3; if (X?.giochi?.percorsi) X.giochi.percorsi.tregua = 3 }
+      this.storia.passo(dt)
+      if (!this.storia.ora && !this.dialogo) { this.cerca(dt); if (!this.dialogo) this.incontri.passo(dt) }
+    }
+    for (const C of this.tutte()) { C.passo(dt); if (C.fa === 'scia' && C.via && C.s >= C.via.lunga - 2) { C.fa = 'fermo'; C.v = 0 } } this.colpiti.clear()
+  }
+  /** Chi ha una missione ti vede arrivare, ti saluta, e se rallenti ti parla. Chi tira dritto non viene disturbato. */
+  cerca() {
+    const d = this.d, no = this.storia.no; for (const [k, q] of no) { const g = this.storia.datori.find((x) => x.chiave === k); if (!g || Math.hypot(g.x - d.x, g.z - d.z) > 45) no.delete(k) }
+    const g = this.vicino(34); if (!g) return; const r = Math.hypot(g.x - d.x, g.z - d.z), C = g.C; C.guarda = 'tu'; if (r < 30 && !C.gesto && !no.has(g.chiave) && this.t > (g.saluto ?? 0)) { g.saluto = this.t + 7; C.fai(g.storia ? 'saluta' : 'aiuto', 2.2); C.siGira(d.x, d.z) }
+    if (r < 9 && d.v < 3.6 && !d.aria && !d.caduta && !no.has(g.chiave)) this.proponi(g)
+  }
+  /** Come scii davvero: serve a chi ti prende in giro (o ti fa i complimenti) e a chi ti insegna. */
+  misura(dt) {
+    const d = this.d, q = this.tu; q.metri += d.v * dt; q.daCaduta += dt; if (d.caduta && !this.eraGiu) { q.cadute++; q.daCaduta = 0 } this.eraGiu = !!d.caduta
+    if (d.v > 4 && !d.aria && !d.caduta) { const a = Math.abs(d.spigolo); q.kmh += (d.v * 3.6 - q.kmh) * Math.min(1, dt / 12); this.picco = Math.max(this.picco ?? 0, a); const l = Math.sign(d.spigolo); if (a > 7 && l !== this.latoC) { this.latoC = l; q.curve++; q.spigolo += (this.picco - q.spigolo) * (q.curve < 4 ? 0.5 : 0.2); this.picco = 0 } }
+  }
+  /** Ti sei scontrato con qualcuno: se ti fermi, ne parlate. */
+  urtato(n) { if (this.attivo && !this.storia.ora && !this.dialogo) this.incontri.urtato(n) }
+}

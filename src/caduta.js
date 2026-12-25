@@ -13,6 +13,9 @@ export const PERCHE = {
   avanti: 'Piega le gambe!',
   atterraggio: 'Atterra morbido!',
   valanga: 'Travolto dalla valanga!',
+  colpo: 'Colpito!',
+  botto: 'Saltato in aria!',
+  placcato: 'Placcato!',
 }
 
 export function cadi(d, causa, lato) {
@@ -51,7 +54,7 @@ export function aTerra(d, dt) {
   const c = d.caduta; c.v0 ??= Math.max(d.v, 8); c.t += dt
   c.rotta ??= traverso(d)
   // contro un albero ci si ferma di colpo; in uno scontro quasi; il resto scivola
-  const secco = c.causa === 'urto' ? 5 : c.causa === 'scontro' ? 2 : c.causa === 'atterraggio' ? 1.1 : c.causa === 'avanti' ? 0.8 : 1
+  const secco = c.causa === 'urto' ? 5 : c.causa === 'scontro' ? 2 : c.causa === 'placcato' ? 1.6 : c.causa === 'botto' ? 0.7 : c.causa === 'atterraggio' ? 1.1 : c.causa === 'avanti' ? 0.8 : 1
   d.v = Math.max(0, d.v - (5 + d.v) * dt * (c.t < 0.25 ? 1.4 : 0.95) * secco); d.giro = 0; d.sbando = c.t < 1 ? 1 : 0; d.piega = 0 // dopo la botta si scivola: più andavi forte, più lontano
   c.s = (c.s ?? 0) + d.v * dt
   d.spigolo += -d.spigolo * Math.min(1, dt * 6)
@@ -156,6 +159,9 @@ const STILI = {
   scontro: { chiavi: [...VOLO, ...CARPONI], giro: 1, sci: [1], asta: [0] },
   valanga: { chiavi: [...ROTOLA, ...CARPONI], giro: 1, sci: [0, 1], asta: [0], rotoli: 2, capriole: 1, da: 0.3, a: 1.6 },
   trick: { chiavi: [...VOLO, ...CARPONI], giro: 0, sci: [0, 1], asta: [1], capriole: 1, rotoli: 1, da: 0.12, a: 1.35 },
+  colpo: { chiavi: [...BOTTA, ...STORDITO], giro: 0, sci: [1], asta: [0, 1] },
+  botto: { chiavi: [...VOLO, ...CARPONI], giro: 1, sci: [0, 1], asta: [0, 1], capriole: 1, rotoli: 1, da: 0.08, a: 1.3 },
+  placcato: { chiavi: [...ROTOLA, ...CARPONI], giro: 0, sci: [1], asta: [0], rotoli: 1, da: 0.4, a: 1.3 },
 }
 
 const sfuma = (x) => { const t = limita(x, 0, 1); return t * t * (3 - 2 * t) }

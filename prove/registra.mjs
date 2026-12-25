@@ -5,7 +5,7 @@ import { mkdirSync } from 'node:fs'
 import { COPIONI } from './copioni.mjs'
 import { scriviNastro } from './nastri.mjs'
 const D = +(process.env.DILATA ?? 1e5), dir = process.env.DOVE ?? (D === 1 ? 'prove/uscite/prima' : 'prove/registrazioni'); mkdirSync(dir, { recursive: true })
-const voglio = process.argv.slice(2), b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] })
+const voglio = process.argv.slice(2), b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 try {
   const p = await b.newPage(); p.on('pageerror', (e) => console.log('ERR', e.message))
   await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/prove/registra.html`); await p.waitForFunction('window.pronto && attore.corpo.atleta', { timeout: 90000 })

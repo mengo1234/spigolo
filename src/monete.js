@@ -42,7 +42,7 @@ function oro(uT) {
 /** Tutte le monete: due livelli di dettaglio, e gli scoppi di quando le prendi. */
 export class Monete {
   constructor(scena, quante) {
-    this.uT = { value: 0 }; this.m = [forma(2), forma(0)].map((g, i) => { const o = new THREE.InstancedMesh(g, null, i ? quante : Math.min(quante, 40)); o.material = this.oro ??= oro(this.uT); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.frustumCulled = false; o.castShadow = !i; o.count = 0; o.renderOrder = 3 - i; scena.add(o); return o })
+    this.uT = { value: 0 }; this.m = [forma(2), forma(0)].map((g, i) => { const o = new THREE.InstancedMesh(g, null, i ? quante : Math.min(quante, 40)); o.userData.inAria = true; o.material = this.oro ??= oro(this.uT); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.frustumCulled = false; o.castShadow = !i; o.count = 0; o.renderOrder = 3 - i; scena.add(o); return o })
     // gli scoppi: petali e cristalli mossi tutti dalla scheda grafica; qui si scrive solo dove e quando
     const q = new THREE.InstancedBufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); q.setIndex([0, 1, 2, 0, 2, 3]); const N = QUANTI * SCOPPI, A = (n, k, d = true) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(N * k), k); if (d) a.setUsage(THREE.DynamicDrawUsage); q.setAttribute(n, a); return a }
     this.da = A('da', 4); this.tinta = A('tinta', 3); const seme = A('seme', 4, false); for (let i = 0; i < N; i++) seme.setXYZW(i, i % QUANTI, caso(i), caso(i + 500), caso(i + 900)); for (let i = 0; i < N; i++) this.da.setW(i, -99); q.instanceCount = N

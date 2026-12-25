@@ -6,11 +6,10 @@ import { segnaStrade } from './impianti.js'
 import { CASE_VERE as TUTTE } from './case-vere.js'
 import { TOLTE } from './case-segni.js'
 import { risolvi, nelMondo, LATI, piano, balconiDi, alzata } from './casa.js'
-import { chiesa, PIANTA } from './chiesa.js'
+import { PIANTA } from './chiesa.js'
 import { automobili } from './auto.js'
 import { Quartiere } from './quartiere.js'
 import { materiali } from './edile.js'
-import { biglietteria } from './biglietteria.js'
 import { strade, materialiStrade, Tela, granito } from './strade.js'
 
 /** Il posto vero di ogni rifugio: punto, verso del davanti (gradi), raggio spianato, piazzale [mezza larghezza, da, a], altezza del nome. */
@@ -505,7 +504,7 @@ export class Paese {
     this.cappella(584, 1625, 0.3)
     for (const imp of mondo.impianti) for (const { capo, D, x, z } of imp.annessi) if (D.tipo === 'partenza') { // la biglietteria della cabinovia (le masse sono in stazioni.js)
       const v = capo === 'valle' ? -1 : 1, giro = Math.atan2(imp.ux * v, imp.uz * v), u = (D.w - 22) / 2
-      this.quartiere.aggiungi({ x: x + u * Math.cos(giro), z: z - u * Math.sin(giro), y: mondo.altezza(x, z), w: 19, d: 20, giro }, biglietteria)
+      this.quartiere.aggiungi({ x: x + u * Math.cos(giro), z: z - u * Math.sin(giro), y: mondo.altezza(x, z), w: 19, d: 20, giro }, 'biglietteria')
     }
     this.strade()
     this.parchi = []; for (const q of PARCHI) this.parcheggio(suolo, ...q); for (const [x, z, w, d, g] of PIAZZE) this.parcheggio(suolo, x, z, w, d, g, 0, true)
@@ -572,8 +571,8 @@ export class Paese {
     for (const p of c.parti) { this.corpo(Z, c, p); const [cx, cz] = nelMondo(c, p.u, p.v); this.ingombra(cx, cz, p.w, p.d, c.giro + p.g) }
     const fette = ['F', 'T', 'R'].map((k, i) => ({ M: Z[k], da: da[i], a: Z[k].p.length }))
     c.nascondi = (si) => { for (const q of fette) spegni(q, si) }
-    /** Attorno a (u, v) della casa, per r metri: niente strada, pista o altri muri. Serve al cortile, che si monta quando il paese è già tutto posato. */
-    c.libero = (u, v, r) => { for (let k = 0; k < 9; k++) { const a = k * Math.PI / 4, [x, z] = nelMondo(c, u + (k < 8 ? r * Math.cos(a) : 0), v + (k < 8 ? r * Math.sin(a) : 0)); if (this.asfalto.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) || this.margine(x, z) > -3 || this.urto(x, z)) return false } return true }
+    /** In (u, v) della casa c'è una strada, una pista o un altro muro. Serve al cortile, che si monta quando il paese è già tutto posato. */
+    c.preso = (u, v) => { const [x, z] = nelMondo(c, u, v); return this.asfalto.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) || this.margine(x, z) > -3 || !!this.urto(x, z) }
     this.quartiere.aggiungi(c)
   }
 
@@ -643,15 +642,14 @@ export class Paese {
       T.quad(D(A, 1, yb), D(B, 1, yb), D(B, 0.62, yb + guglia * 0.3), D(A, 0.62, yb + guglia * 0.3), c); T.tri(D(A, 0.62, yb + guglia * 0.3), D(B, 0.62, yb + guglia * 0.3), Q(0, yb + guglia, 0), c)
     }
     scatola(T, Q, 0, y + ht + guglia + 1.6, 0, 0.12, 2, 0.12, col(0xd9a825)); scatola(T, Q, 0, y + ht + guglia + 1.95, 0, 0.8, 0.12, 0.12, col(0xd9a825), true)
-    const fette = [{ M: F, da: da[0], a: F.p.length }, { M: T, da: da[1], a: T.p.length }]
-    this.quartiere.aggiungi({ x, z, y, w: 24, d: 18, giro, nascondi: (si) => { for (const q of fette) spegni(q, si) } }, (C) => chiesa(C, y - basso + 1.2))
-    // il camposanto col muretto e le croci
+    // il camposanto col muretto e le croci (da vicino li rifà chiesa.js, con gli stessi posti)
+    const qui = (a, b) => { const dx = a - x, dz = b - z, c = Math.cos(giro), s = Math.sin(giro); return [dx * c - dz * s, dx * s + dz * c] }, muretti = [], croci = []
     const giro2 = [[415, 392], [422, 432], [452, 447], [490, 442], [516, 408], [508, 386]].map((q) => mappa('e', ...q))
     for (let k = 0; k + 1 < giro2.length; k++) {
       const [ax, az] = giro2[k], [bx, bz] = giro2[k + 1], lu = Math.hypot(bx - ax, bz - az), ang = Math.atan2(-(bz - az), bx - ax), n = Math.ceil(lu / 3)
       // a tratti corti che seguono il terreno: intonaco, copertina scura e la neve sopra
       for (let i = 0; i < n; i++) {
-        const l = lu / n, qx = (f) => ax + (bx - ax) * f, qz = (f) => az + (bz - az) * f, ya = this.suolo(qx(i / n), qz(i / n)), yb = this.suolo(qx((i + 1) / n), qz((i + 1) / n)), co = Math.cos(ang), se = Math.sin(ang), ox = qx(i / n), oz = qz(i / n)
+        const l = lu / n, qx = (f) => ax + (bx - ax) * f, qz = (f) => az + (bz - az) * f, ya = this.suolo(qx(i / n), qz(i / n)), yb = this.suolo(qx((i + 1) / n), qz((i + 1) / n)), co = Math.cos(ang), se = Math.sin(ang), ox = qx(i / n), oz = qz(i / n); muretti.push([...qui(ox, oz), ya - y, yb - y, l, ang - giro, i === 0])
         const M = (u, y, v) => [ox + u * co + v * se, y + ya + (yb - ya) * u / l, oz - u * se + v * co]
         scatola(T, M, l / 2, 0.15, 0, l, 2.2, 0.42, col(0xe2dccd, 0.95)); scatola(T, M, l / 2, 1.32, 0, l, 0.14, 0.62, col(0x6a5648), true); scatola(T, M, l / 2, 1.48, 0, l, 0.18, 0.5, col(0xeef3fb), true)
       }
@@ -659,8 +657,10 @@ export class Paese {
     }
     for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) {
       const [a, b] = mappa('e', 434 + i * 12, 392 + j * 12), yy = this.suolo(a, b), M = posa(a, b, giro), c = col(caso(i, j) > 0.5 ? 0x2b2b2e : 0x8c877c)
-      if (caso(i + 9, j) > 0.25) { scatola(T, M, 0, yy + 0.55, 0, 0.1, 1.1, 0.1, c); scatola(T, M, 0, yy + 0.82, 0, 0.55, 0.1, 0.1, c, true) }
+      if (caso(i + 9, j) > 0.25) { croci.push([...qui(a, b), yy - y, caso(i, j) > 0.5]); scatola(T, M, 0, yy + 0.55, 0, 0.1, 1.1, 0.1, c); scatola(T, M, 0, yy + 0.82, 0, 0.55, 0.1, 0.1, c, true) }
     }
+    const fette = [{ M: F, da: da[0], a: F.p.length }, { M: T, da: da[1], a: T.p.length }]
+    this.quartiere.aggiungi({ x, z, y, w: 24, d: 18, giro, nascondi: (si) => { for (const q of fette) spegni(q, si) } }, 'chiesa', { giu: y - basso + 1.2, muretti, croci })
     this.ingombra(...(([a, , b]) => [a, b])(P((x0 - r + x1) / 2, 0, 0)), x1 - x0 + r, l, giro); this.ingombra(tx, tz, lato, lato, giro)
     const nome = this.mondo.scritta('Racines di Dentro'); nome.position.set(x, y + 49, z); nome.scale.set(24, 4.5, 1); this.gruppo.add(nome)
   }
@@ -693,7 +693,9 @@ export class Paese {
       piedi.push([ax, az, 0.07]); scatola(T, posa(ax, az, g), 0, ya + 0.5, 0, 0.13, 1.05, 0.13, col(0x6b5138))
       for (const h of [0.42, 0.78]) { const P = (u, y, v) => [ax + u * c + v * sn, y + h + ya + (yb - ya) * (u / L), az - u * sn + v * c]; scatola(T, P, L / 2, 0, 0, L, 0.09, 0.05, col(0x8a6c4c), true) }
     }
+    this.scarpate = []
     strade(tracciati(), {
+      passa: (...a) => this.mondo.passaStrada(...a), scarpata: (l) => this.scarpate.push(l),
       suolo: (x, z) => this.suolo(x, z), grezza: (x, z) => this.mondo.grezza(x, z), margine: (x, z) => this.margine(x, z),
       zona: (x, z) => this.zona(x, z), occupa: (x, z, r) => this.occupa(x, z, r), casa: (x, z) => !!this.urto(x, z), piazza: (x, z) => inPiazza(x, z, 0), palo: vetta, steccato,
     })
@@ -706,7 +708,7 @@ export class Paese {
     const nodo = (a, i) => {
       const t = (a % spicchi) / spicchi * Math.PI * 2, mosso = 1 + 0.34 * (caso(a % spicchi, seme) - 0.5) + 0.16 * Math.sin(t * 3 + seme), r = anelli[i] * (i ? mosso : 1)
       const co = Math.cos(t), se = Math.sin(t), [px, , pz] = P(Math.sign(co) * Math.abs(co) ** forma * rx * r, 0, Math.sign(se) * Math.abs(se) ** forma * rz * r), k = 0.93 + 0.14 * caso(px * 0.7, pz * 0.7)
-      return { p: [px, this.suolo(px, pz) + 0.09, pz], c: [tinta.r * k, tinta.g * k, tinta.b * k, i === 4 ? 0 : i === 3 ? 0.5 : 0.88] }
+      return { p: [px, this.suolo(px, pz) + 0.09, pz], c: [tinta.r * k, tinta.g * k, tinta.b * k, i === 4 ? 0 : (i === 3 ? 0.34 : 0.72) * (0.55 + 0.6 * caso(a % spicchi + i * 7, seme + 3))] } // spruzzata di neve, mai un buco scuro
     }
     for (let a = 0; a < spicchi; a++) for (let i = 0; i + 1 < anelli.length; i++) {
       const q = [nodo(a, i), nodo(a, i + 1), nodo(a + 1, i + 1), nodo(a + 1, i)]

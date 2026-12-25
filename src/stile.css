@@ -81,6 +81,7 @@ body:not(.aScuola) #casa .foglio { position: absolute; left: 0; right: 0; bottom
 .tasti button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px 2px 8px; border-radius: 20px; background: linear-gradient(180deg, #fff, #e6eefa); box-shadow: 0 5px 0 #b4c5de; color: var(--notte) }
 .tasti button:active { translate: 0 4px; box-shadow: 0 1px 0 #b4c5de } .tasti .ico { width: 34px; height: 34px } .tasti small { font: 700 16px/1 var(--t) }
 #opzVoce .muta { display: none } #opzVoce[aria-pressed=false] { color: #8797b0 } #opzVoce[aria-pressed=false] .muta { display: inline } #opzVoce[aria-pressed=false] .onde { display: none } #opzVoce[aria-pressed=true] { color: var(--bene) }
+#opzSangue .muta { display: none } #opzSangue[aria-pressed=false] { color: #8797b0 } #opzSangue[aria-pressed=false] .muta { display: inline } #opzSangue[aria-pressed=true] { color: #c01824 }
 
 /* ───── Preparazione: la guida all'inquadratura ───── */
 #prepara { background: var(--fondo) }
@@ -241,7 +242,7 @@ body:has(#compito.su) :is(#avviso:not(.caduta), .pillole, #trickCarta) { opacity
 .fila button .ico { width: 34px; height: 34px; color: var(--blu) } .fila button span { font-size: 20px; line-height: 1; min-height: 2em; display: flex; align-items: center; justify-content: center; text-wrap: balance; overflow-wrap: break-word; max-width: 100% } .fila button small { font: 700 16px/1.1 var(--t); color: var(--tenue); white-space: nowrap }
 .fila button.gara { background: linear-gradient(180deg, #fff, #ffeceb) } .fila button.gara .ico { color: var(--rossa) } .fila button.gara small b { color: var(--bene); font-size: 17px }
 .fila button.parco { background: linear-gradient(180deg, #8d55f0, #5423b8); color: #fff; box-shadow: 0 5px 0 #2c0f6e } .fila button.parco .ico { color: #ffd94d } .fila button.parco small { color: #e6dbff }
-#cartina .tasti { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px } #cartina .tasti button { min-height: 76px; padding-inline: 2px } #cartina .tasti small { font-size: clamp(12.5px, 3.3vw, 16px) }
+#cartina .tasti { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px } #cartina .tasti button { min-height: 76px; padding-inline: 2px } #cartina .tasti small { font-size: clamp(12.5px, 3.3vw, 16px) } #opzSangue { color: #c8202a } #opzSangue[aria-pressed=false] { color: #8797b0 }
 .fila button.oro .ico { color: #f0a800 } .fila button.argento .ico { color: #8fa0ba } .fila button.bronzo .ico { color: #c9753a }
 #chiudiCartina { min-height: 76px; font-size: 34px } #chiudiCartina .ico { width: .7em; height: .7em }
 @media (orientation: landscape) {
@@ -318,7 +319,7 @@ details dt { font: 700 20px/1.2 var(--t); margin-top: 12px } details dd { margin
 .traguardi .fatto { background: #e3f8ec } .traguardi .fatto b, .traguardi .fatto .ico { color: var(--bene) } .traguardi .fatto i { background: var(--bene) } .traguardi.oro li:not(.fatto) { background: #fff3cf } .traguardi.oro li:not(.fatto) .ico { color: #f0680a } .traguardi.oro li:not(.fatto) i { background: #f0a800 }
 .fila button.capo { flex-basis: clamp(104px, 27vw, 150px) } .capo span { min-height: 0 !important; margin-top: 2px } .capo small { display: flex; align-items: center; gap: 3px } .capo.addosso { outline: 4px solid var(--bene) } .capo.addosso small { color: var(--bene) !important } .capo.chiuso { opacity: .55 } .capo.no { animation: scossa .4s linear } .fila .capo .ico { display: block } .capo > .ico { width: 58px !important; height: 58px !important; color: #24476f !important } .capo small .ico { width: 18px !important; height: 18px !important }
 .ritratto { width: 74px; height: 74px; margin: -8px 0 -6px; background: url(/attrezzi/armadio.webp) calc(var(--n) / (var(--t) - 1) * 100%) 0 / calc(var(--t) * 100%) 100% no-repeat }
-.tinta { width: 58px; height: 58px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #b4c5de; background: linear-gradient(180deg, var(--2) 0 26%, var(--1) 26% 60%, var(--4) 60% 65%, var(--3) 65%) } .tinta.sci { width: 26px; border-radius: 14px; background: linear-gradient(180deg, var(--2) 0 30%, var(--3) 30% 35%, var(--1) 35% 70%, var(--2) 70%) }
+.tinta { width: 58px; height: 58px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #b4c5de; background: linear-gradient(180deg, var(--2) 0 26%, var(--1) 26% 60%, var(--4) 60% 65%, var(--3) 65%) } .tinta.sci, .tinta.tavola { height: 64px; background: #15181c center / 100% 100% } .tinta.sci { width: 17px; border-width: 2px; border-radius: 9px 9px 3px 3px } .tinta.tavola { width: 25px; border-width: 2px; border-radius: 13px } .capo .scarpa { width: 64px; height: 64px }
 @media (orientation: landscape) { #mio .foglio { left: auto; top: 0; width: min(560px, 54vw); border-radius: 36px 0 0 36px; padding-inline: 20px } #mioChiudi { right: auto; left: calc(12px + var(--sx)) } }
 @media (orientation: landscape) and (max-height: 520px) { .grande.entra { min-height: 88px; margin-bottom: 12px } .sotto { margin-bottom: 8px } .sotto button { min-height: 54px } }
 
@@ -367,3 +368,14 @@ body:has(#trickCarta.su, #trickOra.su) #avviso { opacity: 0 }
 @media (min-width: 700px) and (min-height: 1000px) { #mio .fila { flex-wrap: nowrap; gap: 8px } #mio .fila .capo { flex: 1 1 0; min-width: 92px; max-width: 150px; padding-inline: 4px } }
 .seggiovia #garaBox { display: none !important } /* si sale: la gara è lasciata */
 @media (min-width: 1200px) and (orientation: landscape) { #cartina .tasti { grid-template-columns: repeat(8, minmax(0, 1fr)) } }
+
+/* La vetrina dell'armadio: un attrezzo grande, le sue tacche e un pulsante (src/vetrina.js) */
+#mio.guarda { touch-action: none } #mio .foglio { transition: top .35s cubic-bezier(.2, .8, .2, 1); touch-action: pan-y }
+#pezzo { position: absolute; z-index: 2; left: calc(18px + var(--sx)); top: calc(16px + var(--su)); right: calc(18px + var(--dx)); bottom: 47%; pointer-events: none; color: #fff }
+#pezzo .nome { display: block; font: 700 clamp(38px, 10vmin, 64px)/1 var(--t); text-transform: uppercase; text-shadow: 0 2px 14px rgba(9, 34, 70, .55) }
+#pezzo ul { list-style: none; margin: 10px 0 0; padding: 9px 12px; width: max-content; display: grid; gap: 7px; border-radius: 18px; background: rgba(12, 32, 60, .62) } #pezzo li { display: flex; align-items: center; gap: 4px } #pezzo li .ico { width: 27px; height: 27px; margin-right: 5px }
+#pezzo i, #pezzo u { width: 11px; height: 17px; border-radius: 4px; background: var(--oro) } #pezzo u { background: rgba(255, 255, 255, .24) }
+#pezzo button { position: absolute; left: 0; bottom: 14px; width: auto; min-height: 62px; padding: 0 22px; display: flex; align-items: center; gap: 8px; pointer-events: auto; font-size: clamp(26px, 6.5vmin, 38px) } #pezzo button .ico { width: 34px; height: 34px } #pezzo button.chiuso { background: rgba(12, 32, 60, .78); color: #fff; box-shadow: none }
+@media (orientation: portrait) { #mio.guarda .foglio { top: 54% } }
+@media (orientation: landscape) { #pezzo { left: calc(86px + var(--sx)); right: auto; bottom: 0; width: calc(100vw - min(560px, 54vw) - 104px - var(--sx)) } }
+.capo.guardato { outline: 4px solid var(--blu) }

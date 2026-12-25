@@ -26,7 +26,7 @@ export const QUALITA = {
   ultra: { vicini: 26, medi: 60, d0: 24, d1: 60, d2: 140, d3: 650, ogni: [0, 0, .02, .05], ombre: 80, cose: 70, casco: 9, caschi: [0, 1], tessuto: 2048, maschere: 1024, pelli: 1024, filo: 16, folla: 14, ms: 5 },
 }
 /** Il livello scelto dal gioco (src/qualita.js, se c'è), altrimenti quello che la macchina sembra reggere. */
-const SCELTA = Object.values(import.meta.glob('./qualita.js', { eager: true }))[0]?.qualita
+import { qualita as SCELTA } from './qualita.js'
 export function livelloDi() {
   if (QUALITA[globalThis.__gente]) return globalThis.__gente   // le prove lo impongono
   const g = SCELTA?.ora?.gente; if (g && (typeof g === 'object' || QUALITA[g])) return g; const n = SCELTA?.nome; if (QUALITA[n]) return n

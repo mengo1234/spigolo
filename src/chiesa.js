@@ -1,13 +1,13 @@
 // La parrocchiale di Sant'Andrea a Racines di Dentro, da vicino: navata bianca col tetto ripido, abside tonda, campanile snello
 // coi quattro frontoni e la guglia rossa appuntita. Le misure in pianta sono quelle del contorno di OpenStreetMap.
-import { materiali, corpo, faccia, coltre, lanterna } from './edile.js'
+import { materiali, corpo, faccia, coltre, lanterna, cuscino } from './edile.js'
 import * as THREE from 'three'
 
 const PI = Math.PI
 /** Le misure comuni alla versione da lontano (paese.js): navata x0…x1, larga l, alta h, tetto alto al; campanile in (cu, cv), lato, alto ht, guglia. */
 export const PIANTA = { x0: -10, x1: 8, l: 11.4, h: 7.6, al: 6.6, r: 4.3, cu: -7.4, cv: 7.6, lato: 4.4, ht: 23.5, punta: 3.2, guglia: 17 }
 
-export function* chiesa(C, giu) {
+export function* chiesa(C, { giu, muretti, croci }) {
   const M = materiali(), { x0, x1, l, h, al, r, cu, cv, lato, ht, punta, guglia } = PIANTA, muro = M.panna, L = x1 - x0, xc = (x0 + x1) / 2, tegola = M.scandoleArdesia
   const finestre = [-0.31, 0, 0.31].map((t) => ({ x: t * L, y: 2.5, w: 1.25, h: 3.7, arco: 1, p: 0.34, telaio: M.telaio, croce: [2, 5], fine: 0.06, bordo: 0.2, soglia: M.pietraChiara }))
   // la navata: il colmo corre lungo u, il portale guarda a levante
@@ -43,4 +43,33 @@ export function* chiesa(C, giu) {
   })
   C.impronta(xc, 0, L, l, 0, false, -60); C.impronta(x0, 0, r * 2, r * 2, 0, false, -60); C.impronta(cu, cv, lato, lato, 0, false, -60)
   C.sentiero([[x1 + 0.8, 0], [x1 + 4, 0.4], [x1 + 8, 2.4]], 2)
+  yield; camposanto(C, M, muretti, croci)
+}
+
+/** Il muretto del camposanto: zoccolo di sassi, intonaco, una copertina di lastre e la neve rimasta sopra; dentro, croci di ferro battuto e di pietra. */
+function camposanto(C, M, muretti, croci) {
+  const neve = (l, ya, yb, s) => { // la neve segue la pendenza: due fianchi tondi e la cima, più alta qui e più bassa là
+    const F = C.foglio(M.neve), col = [M.neve.c.r, M.neve.c.g, M.neve.c.b, 1], n = Math.max(2, Math.round(l / 0.7)), O = [0, 0], G = [[-0.29, 0, -1, 0.2], [-0.25, 0.7, -0.7, 0.7], [-0.1, 1, -0.15, 1], [0.12, 0.98, 0.15, 1], [0.26, 0.66, 0.7, 0.7], [0.3, 0, 1, 0.2]]
+    const P = (i, [v, h]) => { const u = l * i / n, x = s + u; return [u, ya + (yb - ya) * i / n + h * (0.16 + 0.05 * Math.sin(x * 1.9) + 0.03 * Math.sin(x * 4.3)), v * (1 + 0.06 * Math.sin(x * 3.1 + v * 9))] }
+    for (let i = 0; i < n; i++) for (let k = 0; k + 1 < G.length; k++) { const a = P(i, G[k]), b = P(i + 1, G[k]), c = P(i + 1, G[k + 1]), d = P(i, G[k + 1]), N = [0, G[k][3], G[k][2]], Q = [0, G[k + 1][3], G[k + 1][2]]; C.tri(F, col, a, c, b, N, Q, N, O, O, O); C.tri(F, col, a, d, c, N, Q, Q, O, O, O) }
+  }
+  let lungo = 0
+  for (const [k, [u, v, ya, yb, l, giro, capo]] of muretti.entries()) {
+    C.entro(u, 0, v, giro, () => {
+      for (const s of [1, -1]) {
+        const F = (m, a, b, k) => { const q = [[0, ya + a, s * k], [l, yb + a, s * k], [l, yb + b, s * k], [0, ya + b, s * k]]; C.quad(m, ...(s > 0 ? q : [q[1], q[0], q[3], q[2]])) }
+        F(M.pietra, -0.95, 0.44, 0.25); F(M.panna, 0.44, 1.26, 0.21); const t = [[0, ya + 0.44, 0.25], [l, yb + 0.44, 0.25], [l, yb + 0.47, 0.2], [0, ya + 0.47, 0.2]].map(([a, b, c]) => [a, b, c * s]); C.quad(M.cemento, ...(s > 0 ? t : [t[1], t[0], t[3], t[2]]))
+      }
+      const n = Math.max(2, Math.round(l / 1.05)); for (let i = 0; i < n; i++) { const a = i / n + 0.004, b = (i + 1) / n - 0.004, y = (t) => ya + (yb - ya) * t + 1.31 + 0.012 * Math.sin((lungo + i) * 5.7); C.asta([a * l, y(a), 0], [b * l, y(b), 0], 0.6 + 0.03 * Math.sin((lungo + i) * 3.3), 0.1, M.pietraChiara) } // lastre una per una, mai del tutto in fila
+      neve(l, ya + 1.35, yb + 1.35, lungo); lungo += l
+      for (const [t, y] of [...(capo ? [[0, ya]] : []), ...(k === muretti.length - 1 ? [[l, yb]] : [])]) { C.scatola(0.62, 2.5, 0.62, M.pietraChiara, t, y + 0.32, 0); C.scatola(0.76, 0.12, 0.76, M.pietraChiara, t, y + 1.63, 0); cuscino(C, M, 0.74, 0.24, 0.74, t, y + 1.68, 0) }
+    })
+  }
+  croci.forEach(([u, v, y, ferro], k) => C.entro(u, y, v, 0.12 * Math.sin(k * 4.7), () => {
+    C.scatola(0.5, 0.9, 0.34, M.pietraChiara, 0, -0.22, 0); cuscino(C, M, 0.48, 0.1, 0.32, 0, 0.22, 0)
+    if (ferro) { // ferro battuto: il cerchio attorno all'incrocio, le punte a goccia e il tettuccio di rame
+      C.asta([0, 0.2, 0], [0, 1.32, 0], 0.045, 0.03, M.ferro, [0, 0, 1]); C.asta([-0.3, 0.92, 0], [0.3, 0.92, 0], 0.045, 0.03, M.ferro, [0, 0, 1])
+      C.in(1, () => { C.metti(new THREE.TorusGeometry(0.17, 0.013, 5, 18), M.ferro, 0, 0.92, 0); for (const [a, b] of [[-0.32, 0.92], [0.32, 0.92]]) C.metti(new THREE.OctahedronGeometry(0.045), M.ferro, a, b, 0); for (const s of [-1, 1]) C.asta([0, 1.36, 0], [s * 0.24, 1.2, 0], 0.16, 0.014, M.rame); C.metti(new THREE.SphereGeometry(0.05, 8, 6), M.vermiglioMet, 0.1, 0.34, 0.12) })
+    } else { C.asta([0, 0.2, 0], [0, 1.2, 0], 0.15, 0.1, M.pietraChiara, [0, 0, 1]); C.asta([-0.29, 0.86, 0], [0.29, 0.86, 0], 0.14, 0.1, M.pietraChiara, [0, 0, 1]); cuscino(C, M, 0.56, 0.07, 0.11, 0, 0.93, 0); cuscino(C, M, 0.15, 0.07, 0.11, 0, 1.2, 0) }
+  }))
 }

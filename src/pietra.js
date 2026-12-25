@@ -1,5 +1,6 @@
 // La pietra dei percorsi segreti: massi sfaccettati con la neve sopra, la stessa roccia del paesaggio.
 import * as THREE from 'three'
+import { nitida } from './aspetto.js'
 import { GLSL_NEVE, tramaNeve } from './trame-neve.js'
 import { NEVE_FINE } from './natura.js'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -13,6 +14,33 @@ function rumore3(x, y, z) {
 }
 /** Creste e spaccature: 0–1. */
 export const aspro = (x, y, z) => { const a = 1 - Math.abs(rumore3(x, y, z) * 2 - 1), b = 1 - Math.abs(rumore3(x * 2.3 + 5, y * 2.3, z * 2.3 + 9) * 2 - 1); return a * a * 0.68 + b * 0.32 }
+
+/** Un masso di montagna, largo circa 1: blocco di gneiss rotto lungo gli strati, con spigoli smussati dal gelo, gradini, una spaccatura e la neve a cuscino sopra. */
+export function roccione(seme, dettaglio = 9, alto = 1) {
+  const base = new THREE.IcosahedronGeometry(1, dettaglio); base.deleteAttribute('uv'); base.deleteAttribute('normal')
+  const g = mergeVertices(base, 1e-4), p = g.attributes.position, v = new THREE.Vector3(), n = p.count, cappa = new Float32Array(n), piani = [], c = (k) => caso(seme * 1.7 + 0.3, k * 3.1 + 1)
+  for (let k = 0; k < 9; k++) { const y = 0.95 - 1.7 * (k + c(k)) / 9, a = k * 2.4 + c(k + 20) * 2.2, r = Math.sqrt(Math.max(0, 1 - y * y)); piani.push([new THREE.Vector3(r * Math.cos(a), y, r * Math.sin(a)), 0.55 + 0.33 * c(k + 40)]) }
+  const inclina = [0.35 * (c(1) - 0.5), 0.45 * (c(2) - 0.5)], taglio = c(3) * 3.1, tx = Math.cos(taglio), tz = Math.sin(taglio), allunga = 0.86 + 0.34 * c(5), S = seme * 4.7
+  for (let i = 0; i < n; i++) {
+    v.fromBufferAttribute(p, i); let r = 1; const dx = v.x, dy = v.y, dz = v.z // quanto è lontana la superficie in questa direzione: minimo morbido fra i piani, così gli spigoli sono smussati
+    let s = Math.exp(-9 * 1); for (const [q, h] of piani) { const d = dx * q.x + dy * q.y + dz * q.z; if (d > 0.05) s += Math.exp(-9 * Math.min(3, h / d)) } r = -Math.log(s) / 9
+    r *= 1 + 0.16 * (rumore3(dx * 1.6 + S, dy * 1.6, dz * 1.6) - 0.5)
+    const x = dx * r, y = dy * r, z = dz * r, strato = (y + inclina[0] * x + inclina[1] * z + 0.10 * rumore3(x * 2 + S, y * 2, z * 2)) * 5.2, f = strato - Math.floor(strato), sporge = caso(Math.floor(strato), seme) - 0.5
+    const lato = 1 - Math.abs(dy) ** 2, gradino = lato * (0.10 * sporge * Math.min(1, Math.min(f, 1 - f) * 7) - 0.045 * Math.max(0, 1 - Math.min(f, 1 - f) * 9)) // strati che sporgono e rientrano, con la fessura in mezzo
+    const spacca = -0.13 * Math.exp(-(((x * tx + z * tz + 0.25 * (c(7) - 0.5) + 0.10 * (rumore3(x * 3 + S, y * 3, z * 3) - 0.5)) / 0.055) ** 2)) * Math.max(0, 0.3 + dy)
+    const k = r * (1 + gradino + spacca + 0.09 * (aspro(x * 2.4 + S, y * 2.4, z * 2.4) - 0.5) + 0.045 * (aspro(x * 6 + S, y * 6, z * 6) - 0.5))
+    p.setXYZ(i, dx * k * 1.18 * allunga, dy * k * alto * 0.92, dz * k * 1.12 / allunga)
+  }
+  g.computeVertexNormals(); const N = g.attributes.normal
+  for (let i = 0; i < n; i++) { // la neve: spessa in alto e sui ripiani, più dal lato del vento, col bordo tondo
+    v.fromBufferAttribute(p, i); const vento = -0.8 * N.getX(i) + 0.6 * N.getZ(i), w = Math.min(1, Math.max(0, (N.getY(i) + 0.14 * vento + 0.30 * (rumore3(v.x * 1.7 + S, v.y * 1.7, v.z * 1.7 + 4) - 0.5) - 0.50) / 0.30)), q = w * w * (3 - 2 * w)
+    cappa[i] = w; if (v.y > -0.1) p.setXYZ(i, v.x * (1 + 0.05 * q), v.y + 0.17 * Math.sqrt(q) * (0.7 + 0.6 * rumore3(v.x * 2.2, S, v.z * 2.2)), v.z * (1 + 0.05 * q))
+  }
+  // la neve non ha spigoli: dove copre la pietra la superficie si distende, quattro passate fra vicini
+  const I = g.index, vicini = Array.from({ length: n }, () => new Set()); for (let k = 0; k < I.count; k += 3) { const a = I.getX(k), b = I.getX(k + 1), c2 = I.getX(k + 2); vicini[a].add(b).add(c2); vicini[b].add(a).add(c2); vicini[c2].add(a).add(b) }
+  for (let giro = 0; giro < 4 && dettaglio > 1; giro++) { const q = p.array.slice(); for (let i = 0; i < n; i++) { const w = 0.75 * Math.min(1, cappa[i] * 1.6); if (w < 0.02) continue; for (let a = 0; a < 3; a++) { let m = 0; for (const k of vicini[i]) m += q[k * 3 + a]; p.array[i * 3 + a] += (m / vicini[i].size - q[i * 3 + a]) * w } } }
+  g.setAttribute('cappa', new THREE.BufferAttribute(cappa, 1)); g.computeVertexNormals(); return g
+}
 
 /** Un masso di raggio circa 1: una palla tagliata da piani a caso, poi scheggiata, con sopra una coperta di neve spessa.
  *  L'attributo «cappa» dice quanto si è sotto la neve (0–1): il bordo netto lo disegna il materiale. */
@@ -52,7 +80,7 @@ export function tramaGneiss(n = 512) {
   }
   const d = new Uint8Array(n * n * 4), b8 = (x) => Math.max(0, Math.min(255, Math.round(x * 255)))
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = y * n + x, a = h[y * n + ((x + n - 1) % n)], b = h[y * n + ((x + 1) % n)], c = h[((y + n - 1) % n) * n + x], e = h[((y + 1) % n) * n + x], m = macchie(x / n, y / n); d[k * 4] = b8(tono[k]); d[k * 4 + 1] = b8(0.5 + (a - b) * 1.7); d[k * 4 + 2] = b8(0.5 + (c - e) * 1.7); d[k * 4 + 3] = b8(0.45 + (m - 0.5) * 1.1 - crepa[k] * 0.45) }
-  const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true
+  const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; nitida(t); t.needsUpdate = true
   return (gneiss = t)
 }
 export const GLSL_GNEISS = /* glsl */`
@@ -91,13 +119,13 @@ export function materialePietra(mondo, { neve = 1, lato = THREE.FrontSide, piano
         vec3 dn, d2; vec3 nw=normalize(vW); vec2 s=strato(vM,nw,1./3.4,dn), s2=strato(vM.zyx*vec3(1.,1.,-1.)+3.7,nw.zyx,1./1.1,d2);
         vec4 rr=texture2D(uRumore,vM.xz/7.+vM.y*.05), r3=texture2D(uRumore,(vM.xz+vM.y)/1.9);
         vec2 st=s*.68+s2*.32; float ruvido=(st.x-.5)*.35+(r3.b-.5)*.35;
-        float nv=max(smoothstep(.40,.50,vCap+ruvido*.55), smoothstep(.62,.72,nw.y+ruvido*1.1));   // la coperta sopra, e la neve sulle cenge
+        float nv=max(smoothstep(.36,.50,vCap+ruvido*.8), smoothstep(.66,.76,nw.y+ruvido*1.1));   // la coperta sopra, e la neve sulle cenge
         nv=max(nv, smoothstep(.70,.80,s.x*.5+max(0.,nw.y)*.75+(r3.r-.5)*.5));
         float piede=1.; vec2 pelle=neveTrama(vM.xz,13.,.8)*.4; vec3 nNeve=normalize(nw+vec3(-pelle.x,.9,-pelle.y));
-        ${piano ? `{ float su=vSu+(r3.g-.5)*.16+(rr.r-.5)*.24; float sale=1.-smoothstep(.06,.20,su-.24*max(0.,dot(normalize(vec3(nw.x,.001,nw.z)),vec3(-.8,0.,.6))));
+        ${piano ? `{ float su=vSu+(r3.g-.5)*.16+(rr.r-.5)*.24; float sale=1.-smoothstep(.03,.13,su-.20*max(0.,dot(normalize(vec3(nw.x,.001,nw.z)),vec3(-.8,0.,.6))));
           nNeve=normalize(mix(nNeve,normalize(vPiano+nw*.35-vec3(pelle.x,0.,pelle.y)),sale)); nv=max(nv,sale); piede=mix(.55,1.,smoothstep(.05,.8,vSu)); }` : ''}
         nv*=${neve.toFixed(2)};
-        diffuseColor.rgb=mix(tintaSasso(st,marmo(vM.xz),rr.b)*piede,vec3(.84,.885,.955)*(.95+.08*rr.r),nv);`)
+        diffuseColor.rgb=mix(tintaSasso(st,marmo(vM.xz),rr.b)*piede,vec3(.87,.885,.912)*(.96+.07*rr.r),nv);`)
       .replace('#include <normal_fragment_maps>', 'normal=normalize(mix(normal+(viewMatrix*vec4(dn*1.5+d2.zyx*vec3(-1.,1.,1.)*.9,0.)).xyz, (viewMatrix*vec4(nNeve,0.)).xyz, nv));')
   }
   m.customProgramCacheKey = () => `pietra${neve}${piano}`

@@ -13,7 +13,7 @@ export const ACQUA = {
     for (let a = 0; a + 1 < anelli.length; a++) for (let i = 0; i < n; i++) { const p = a * n + i, q = a * n + (i + 1) % n, r = p + n, s = q + n; idx.push(p, r, q, q, r, s) }
     for (let i = 0; i < n; i++) idx.push((anelli.length - 1) * n + i, pos.length / 3 - 1, (anelli.length - 1) * n + (i + 1) % n)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('riva', new THREE.Float32BufferAttribute(riva, 1)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx)
-    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.008, 0.062, 0.070), roughness: 0.06, metalness: 0, envMapIntensity: 1.7, side: THREE.DoubleSide })
+    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.008, 0.062, 0.070), roughness: 0.06, metalness: 0, envMapIntensity: 1, side: THREE.DoubleSide }); m.userData.insieme = [0, 0]
     m.onBeforeCompile = (s) => {
       s.uniforms.uRumore = this.U.uRumore; s.uniforms.uTempo = this.U.uTempo; s.uniforms.uNeve = { value: tramaNeve() }; s.uniforms.uNeveFine = NEVE_FINE
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float riva; varying float vR; varying vec3 vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=riva; vM=position;')
@@ -63,41 +63,46 @@ export const ACQUA = {
         lun += i ? Math.hypot(x - P[i - 1][0], z - P[i - 1][1]) : 0
         const vicino = dentro(x, z), libero = !vicino || (ap.piste.vicina(x, z).margine < -1.5 && !ap.paese?.occupato(x, z) && this.riva(x, z) > 6), qui = []
         for (const l of [-1, 0, 1]) { const px = x + nx * l * w * 1.5, pz = z + nz * l * w * 1.5; qui.push(px, (vicino ? ap.altezza(px, pz) + (l ? 0.22 : 0.12) : this.quotaLontana(px, pz) + 0.8), pz) }
-        const chiave = Math.floor(x / 900) * 4096 + Math.floor(z / 900); let B = blocchi.get(chiave); if (!B) blocchi.set(chiave, (B = { pos: [], dat: [], idx: [] }))
+        const chiave = Math.floor(x / 900) * 4096 + Math.floor(z / 900); let B = blocchi.get(chiave); if (!B) blocchi.set(chiave, (B = { pos: [], dat: [], ver: [], idx: [] }))
         if (prima && (libero || prima.libero)) {
           const k = B.pos.length / 3
-          B.pos.push(...prima.qui, ...qui); for (const [t, s] of [[prima.lun, prima.libero], [lun, libero]]) for (const l of [-1, 0, 1]) B.dat.push(l, t, s ? 1 : 0)
+          B.pos.push(...prima.qui, ...qui); for (const [t, s] of [[prima.lun, prima.libero], [lun, libero]]) for (const l of [-1, 0, 1]) B.dat.push(l, t, s ? 1 + w * 1.5 : 0); for (let q = 0; q < 6; q++) B.ver.push(nx, nz) // il terzo dice anche quant'è larga: l'acqua si increspa in metri veri, non stirata
           for (const c of [0, 1]) B.idx.push(k + c, k + 3 + c, k + c + 1, k + c + 1, k + 3 + c, k + 4 + c)
         }
         prima = { qui, lun, libero }
       }
     }
-    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.010, 0.040, 0.055), roughness: 0.16, metalness: 0, envMapIntensity: 1.1, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 })
+    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.020, 0.034, 0.034), roughness: 0.16, metalness: 0, envMapIntensity: 0.42, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 }); m.userData.insieme = [0, 0]
     m.onBeforeCompile = (s) => {
       s.uniforms.uRumore = this.U.uRumore; s.uniforms.uTempo = this.U.uTempo
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 corso; varying vec3 vC, vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=corso; vM=position;')
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 corso; attribute vec2 verso; varying vec3 vC, vM; varying vec2 vV;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=corso; vM=position; vV=verso;')
       // il letto è scavato nella neve: sponde che scendono, un filo di ghiaccio, acqua scura che corre (i sassi li semina massi.js)
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        uniform sampler2D uRumore; uniform float uTempo; varying vec3 vC, vM; float acqua=0., bianco=1.;`)
+        uniform sampler2D uRumore; uniform float uTempo; varying vec3 vC, vM; varying vec2 vV; float acqua=0., bianco=1., largo=1.;`)
         .replace('#include <color_fragment>', `#include <color_fragment>
-          vec4 r1=texture2D(uRumore,vec2(vC.y/150.,.31)), r2=texture2D(uRumore,vec2(vC.y/23.,vC.x*.21+.6)), r3=texture2D(uRumore,vM.xz/5.3);
+          largo=max(vC.z-1.,.6); vec4 r1=texture2D(uRumore,vec2(vC.y/150.,.31)), r2=texture2D(uRumore,vec2(vC.y/23.,vC.x*.21+.6)), r3=texture2D(uRumore,vM.xz/5.3);
           float a=abs(vC.x+(r1.b-.5)*.5)+(r2.r-.5)*.55+(r1.g-.5)*.4+(r3.r-.5)*.10;
-          float scoperto=smoothstep(.36,.5,r1.r+(r2.g-.5)*.35);                 // i ponti di neve
+          float scoperto=smoothstep(.20,.30,r1.r+(r2.g-.5)*.22);                 // i ponti di neve
           a+=(1.-scoperto)*.5;
           acqua=(1.-smoothstep(.30,.325,a)); float gelo=(1.-smoothstep(.34,.40,a))*(1.-acqua), conca=1.-smoothstep(.36,.72,a);
-          float schiuma=smoothstep(.60,.78,texture2D(uRumore,vec2(vC.y/3.1-uTempo*.42,vC.x*.9)).g*.6+r3.b*.5);
-          vec3 letto=mix(mix(diffuseColor.rgb,vec3(.10,.085,.06),.45*r3.a),vec3(.55,.64,.70),schiuma*.55);
+          float schiuma=smoothstep(.60,.78,texture2D(uRumore,vec2(vC.y/5.2-uTempo*.30,vC.x*largo/2.4)).g*.62+texture2D(uRumore,vec2(vC.y/1.9-uTempo*.62,vC.x*largo/.8)).b*.42);
+          vec3 letto=mix(mix(diffuseColor.rgb,vec3(.085,.075,.055),.55*r3.a),vec3(.62,.68,.71),schiuma*.65);
           // la sponda non ha un colore suo: è solo l'ombra azzurra della conca, così si fonde con qualunque neve
           diffuseColor.rgb=mix(mix(vec3(.03,.09,.24),vec3(.50,.62,.70),gelo),letto,acqua); bianco=1.-acqua*(1.-schiuma*.6);
-          diffuseColor.a=max(max(acqua*.95,gelo*.75),conca*conca*.50)*step(.5,vC.z)*(1.-smoothstep(.86,1.,abs(vC.x)))*scoperto;`)
+          // il letto è più basso della neve: la sponda verso il sole fa ombra sull'acqua, quella di fronte prende luce sul ciglio
+          float ombraRiva=clamp(dot(normalize(vV+1e-5)*sign(vC.x),vec2(-.636,.772))*1.6,-1.,1.)*smoothstep(.04,.2,abs(vC.x));
+          diffuseColor.rgb*=1.-.55*max(0.,ombraRiva)*smoothstep(.02,.26,a)*acqua;
+          float ciglio=smoothstep(.33,.40,a)*(1.-smoothstep(.42,.62,a)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.94,.95),ciglio*max(0.,-ombraRiva)*.8);
+          diffuseColor.a=max(max(acqua*.97,gelo*.85),conca*conca*mix(.42,.72,max(0.,ombraRiva)))*step(.5,vC.z)*(1.-smoothstep(.86,1.,abs(vC.x)))*scoperto;`)
+        .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,mix(vec3(dot(outgoingLight,vec3(.3,.6,.1))),outgoingLight,.30)*vec3(.50,.55,.54),acqua*(1.-bianco)); // fra le sponde l\'acqua specchia neve e ombra, non il cielo aperto\n#include <opaque_fragment>')
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.86,bianco);')
         .replace('#include <normal_fragment_maps>', `
           { normal=normalize(vNormal); // il nastro guarda sempre in su, da qualunque parte giri
-            vec2 w=(texture2D(uRumore,vec2(vC.y/2.3-uTempo*.5,vC.x*1.2)).rg+texture2D(uRumore,vec2(vC.y/1.1-uTempo*.8,vC.x*2.1)).ba-1.)*.35*acqua; normal=normalize(normal+(viewMatrix*vec4(w.x,0.,w.y,0.)).xyz); }`)
+            vec2 w=(texture2D(uRumore,vec2(vC.y/3.4-uTempo*.36,vC.x*largo/1.9)).rg+texture2D(uRumore,vec2(vC.y/1.3-uTempo*.72,vC.x*largo/.7)).ba-1.)*.16*acqua; normal=normalize(normal+(viewMatrix*vec4(w.x,0.,w.y,0.)).xyz); }`)
     }
     for (const B of blocchi.values()) {
       if (!B.idx.length) continue
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); g.setAttribute('corso', new THREE.Float32BufferAttribute(B.dat, 3)); g.setIndex(B.idx); g.computeVertexNormals(); g.computeBoundingSphere()
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); g.setAttribute('corso', new THREE.Float32BufferAttribute(B.dat, 3)); g.setAttribute('verso', new THREE.Float32BufferAttribute(B.ver, 2)); g.setIndex(B.idx); g.computeVertexNormals(); g.computeBoundingSphere()
       const no = g.attributes.normal; for (let i = 0; i < no.count; i++) if (no.getY(i) < 0) no.setXYZ(i, -no.getX(i), -no.getY(i), -no.getZ(i))
       const o = new THREE.Mesh(g, m); o.renderOrder = 1; this.ap.scena.add(o)
     }

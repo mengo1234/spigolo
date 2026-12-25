@@ -34,17 +34,24 @@ export class Voce {
   }
   /** Da chiamare al primo tocco, altrimenti il browser tiene muta la voce. */
   sblocca() { if (!this.s) return; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; this.s.speak(u) }
-  di(testo, { forza = true, ritmo = 1.02 } = {}) {
+  /** tono, ritmo, timbro (quale voce fra quelle del telefono) e lingua: così ogni personaggio ha la sua. */
+  di(testo, { forza = true, ritmo = 1.02, tono = 1.08, timbro = null, lingua = 'it' } = {}) {
     if (!this.accesa || !this.s) return Promise.resolve()
     if (forza) this.s.cancel()
     this.scegli()
     const modi = FRASI[testo], detto = modi ? modi[Math.random() * modi.length | 0] : testo
     return new Promise((si) => {
-      const u = new SpeechSynthesisUtterance(detto); u.lang = 'it-IT'; if (this.v) u.voice = this.v
-      u.rate = ritmo; u.pitch = 1.08
+      const u = new SpeechSynthesisUtterance(detto); u.lang = lingua === 'de' ? 'de-DE' : 'it-IT'; const v = this.voceDi(timbro, lingua); if (v) u.voice = v
+      u.rate = ritmo; u.pitch = tono
       const fine = () => { clearTimeout(t); si() }, t = setTimeout(fine, 1500 + detto.length * 90)
       u.onend = u.onerror = fine; this.ultima = u; this.s.speak(u)
     })
+  }
+  /** La voce di un personaggio: quella del maestro resta la sua, gli altri si dividono le altre. */
+  voceDi(timbro, lingua = 'it') {
+    if (lingua === 'it' && timbro === null) return this.v
+    const l = lingua === 'it' ? this.italiane().filter((v) => v !== this.v) : (this.s?.getVoices() ?? []).filter((v) => v.lang?.toLowerCase().startsWith(lingua)).sort((a, b) => naturale(b) - naturale(a))
+    return l.length ? l[(timbro ?? 0) % l.length] : lingua === 'it' ? this.v : null
   }
   zitto() { this.s?.cancel() }
 }

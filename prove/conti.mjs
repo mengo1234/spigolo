@@ -20,7 +20,7 @@ export function replica(nastro, { Corpo, Tubo }, { ritardo = 60, hz = 60, alza =
   for (let t = 0; t <= fine; t += passo) {
     while (i < nastro.righe.length && nastro.righe[i].t + ritardo <= t) {
       const r = nastro.righe[i++], l = c.leggi(r.punti, r.mondo, nastro.aspetto, r.t); if (!l) { misure.push([r.t, null]); continue }
-      if (r.t > 500 && r.t < 1450) dritto.push(c.grezze(l))
+      if (r.t > 500 && r.t < 1450) { const g = c.grezze(l); if (Math.abs(g.giroSpalle) < 60 || !dritto.length) dritto.push(g) } // come nel gioco: di spalle non si calibra
       if (r.t >= 1450 && !c.dritto) c.calibraDritto(dritto, alza)
       if (r.t > 3000 && r.t < 3950) sci.push(c.grezze(l))
       if (r.t >= 3950 && !c.sci) c.calibraSci(sci)

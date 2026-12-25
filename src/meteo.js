@@ -2,6 +2,7 @@
 // stirano in scie), folate che portano via la neve dalle creste, e i bordi dello schermo che si chiudono in velocità.
 import * as THREE from 'three'
 import { VELO } from './spruzzi.js'
+import { GLSL_ARIA } from './luce.js'
 
 const L = 22 // il cubo di fiocchi che ti segue, metri di lato
 
@@ -12,7 +13,7 @@ export class Meteo {
     g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3])
     const semi = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) semi[i] = Math.random()
     g.setAttribute('seme', new THREE.InstancedBufferAttribute(semi, 4)); g.instanceCount = n; this.g = g; this.n = n
-    this.u = { uTempo: { value: 0 }, uCorsa: { value: this.vel }, uSole: { value: sole.clone() } }
+    this.u = { uTempo: { value: 0 }, uCorsa: { value: this.vel }, uSole: { value: sole } }
     const m = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, uniforms: this.u,
       vertexShader: /* glsl */`
@@ -32,7 +33,7 @@ export class Meteo {
         v=position.xy;
         gl_Position=projectionMatrix*(mv+vec4(o,0.,0.));
       }`,
-      fragmentShader: 'varying vec2 v; varying float a; void main(){ float k=(1.-dot(v,v))*a; if(k<.02) discard; gl_FragColor=vec4(.96,.97,1.,k); }',
+      fragmentShader: GLSL_ARIA + 'varying vec2 v; varying float a; void main(){ float k=(1.-dot(v,v))*a; if(k<.02) discard; gl_FragColor=vec4(ariaNeve(vec3(.96,.97,1.)),k); }',
     })
     this.m = new THREE.Mesh(g, m); this.m.frustumCulled = false; this.m.renderOrder = 5; scena.add(this.m)
   }

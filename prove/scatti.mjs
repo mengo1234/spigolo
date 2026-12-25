@@ -9,8 +9,8 @@ await p.goto(process.env.INDIRIZZO ?? 'http://127.0.0.1:5410/'); await p.waitFor
 await p.addScriptTag({ type: 'module', url: '/prove/attore.js' }); await p.waitForFunction('window.attore')
 await p.evaluate(() => { window.lunghi = []; window.t0 = performance.now(); let u = t0; const f = (t) => { const S = __s.S, sc = __s.scena; if (t - u > 60) lunghi.push([Math.round(t - t0), Math.round(t - u), S?.passo ?? '-', S?.fase ?? '-', S?.d ? Math.round(S.d.s) : 0, sc.r.info.programs.length]); u = t; requestAnimationFrame(f) }; requestAnimationFrame(f) })
 await p.evaluate(() => attore.posa(attore.POSE.dritto)); p.evaluate((i) => __s.avvia(__s.GARE.find((l) => l.id === i)), pista)
-await p.waitForFunction("__s.S?.passo === 'sci'", { timeout: 60000 }); await p.evaluate(() => attore.posa({}))
-await p.waitForFunction("__s.S?.fase === 'scia'", { timeout: 40000 }); await dormi(14000)
+await p.waitForFunction("window.__s && __s.S?.passo === 'sci'", { timeout: 60000 }); await p.evaluate(() => attore.posa({}))
+await p.waitForFunction("window.__s && __s.S?.fase === 'scia'", { timeout: 40000 }); await dormi(14000)
 const inizio = await p.evaluate(() => performance.now() - t0)
 for (const q of [300, 700, 1050]) { await p.evaluate((q) => { __s.S.d.s = q; if (__s.S.fase === 'pausa') __s.S.fase = 'scia' }, q); await dormi(5000) }
 const tutti = await p.evaluate(() => lunghi), giu = tutti.filter((x) => x[0] > inizio - 14000 && x[3] !== 'prepara' && x[3] !== 'conto'), casa = tutti.filter((x) => x[3] === 'prepara' || x[3] === 'conto')

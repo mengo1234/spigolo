@@ -29,7 +29,7 @@ export class Discesa {
   }
 
   /** Il tuo salto vero: ti stacca dalla neve (di più se sei sulla rampa). */
-  salta(carica = 0) { if (!this.aria) this.spinta = 3.3 + 1.3 * carica } // carica 0..1: quanto ti eri caricato prima
+  salta(carica = 0) { if (!this.aria) this.spinta = (3.3 + 1.3 * carica) * (this.carattere?.molla ?? 1) } // carica 0..1: quanto ti eri caricato prima
 
   /** Dove passa la linea del maestro alla distanza s (x laterale, rispetto al centro pista). */
   linea(s) {

@@ -153,7 +153,7 @@ export class Comandi {
     for (const k of VIVI) { if (this.premuti.has(k)) vivo.manda('comando', { che: k, giu: true, dx: 0, dy: 0 }); else if (this.lasciati.has(k)) vivo.manda('comando', { che: k, giu: false, dx: 0, dy: 0 }) }
     if (ora.has('usa')) { this.tenuto = (this.tenuto ?? 0) + dt; if (this.tenuto > 0.9 && !this.reso) { this.reso = true; vivo.manda('comando', { che: 'resa', giu: true, dx: 0, dy: 0 }) } } else { if (this.reso) vivo.manda('comando', { che: 'resa', giu: false, dx: 0, dy: 0 }); this.tenuto = 0; this.reso = false }
     for (const k of ['pausa', 'mappa', 'rifai', 'parla', 'usa', 'salto']) if (this.premuti.has(k)) this.che(k)
-    const M = (vivo.orecchie.get('comando')?.length ?? 0) > 0; if (M !== this.mondo) { this.mondo = M; this.el.classList.toggle('mondo', M) } // i tasti di armi, zaino e parole compaiono quando c'è chi li ascolta
+    const F = vivo.orecchie.get('comando') ?? [], M = F.length ? (F.every((f) => f.soli) ? 'parole' : 'tutto') : ''; if (M !== this.mondo) { this.mondo = M; this.el.classList.toggle('mondo', !!M); this.el.classList.toggle('parole', M === 'parole') } // i tasti di armi, zaino e parole compaiono quando c'è chi li ascolta; chi ne ascolta solo alcuni lo dice con `soli`
     this.el.classList.toggle('miro', this.mira)
   }
   mandaMira(giu, dx = 0, dy = 0) { if (giu && this.mira && dx === this.ux && dy === this.uy) return; this.mira = giu; this.ux = dx; this.uy = dy; vivo.manda('comando', { che: 'mira', giu, dx, dy }) }
@@ -161,7 +161,7 @@ export class Comandi {
   /** La misura di questo istante; intanto carica e fa partire il salto. */
   leggi(d, dt) {
     const su = this.giu.has('salto'), salita = !d
-    if (!salita) {
+    if (d?.scena) { this.carica = 0; for (const [k, giu] of [[this.premuti, true], [this.lasciati, false]]) if (k.has('salto')) vivo.manda('comando', { che: 'si', giu, dx: 0, dy: 0, da: 'leva' }) } else if (!salita) { // al banco e nel finale non si salta: si dice di sì
       if (su && !d.aria && !d.caduta) this.carica = Math.min(1, (this.carica || 0) + dt * 2.1) // si schiaccia finché tieni, si salta quando molli
       if ((this.lasciati.has('salto') || (this.premuti.has('salto') && !su)) && !d.aria && !d.caduta) { d.salta(this.carica); this.carica = 0 } else if (!su) this.carica = 0
       d.carica = this.carica; this.vibra(d)

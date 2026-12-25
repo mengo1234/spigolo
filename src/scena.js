@@ -2,20 +2,21 @@
 import { corica, posaCaduta } from './caduta.js'
 import { giraTrick, posaTrick } from './trick.js'
 import * as THREE from 'three'
+import { LUCE, senzaPiede } from './luce.js'
+import { Finitura } from './finitura.js'
+import { nitide } from './aspetto.js'
 import { Mondo, centro, SOLE } from './mondo.js'
 import { Effetti } from './effetti.js'
 import { Tracce } from './tracce.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
 import { Meteo, velo } from './meteo.js'
-import { vestiCielo } from './cielo.js'
 import { Sciatore, posaIdeale } from './sciatore.js'
 import { limita } from './corpo.js'
 import { equilibra } from './vita.js'
 import { gira, guarda, lascia, raccorda } from './salita.js'
 import { Anima } from './anima.js'
 import { qualita, metti, macchina, indovina, taccaDi, TACCHE, LIVELLI, Regolatore, Cronometro, calma, turno } from './qualita.js'
-import { Pellicola } from './pellicola.js'
-import { ritaglia } from './sole.js'
+import { ritaglia } from './ombre-lontane.js'
 import { grana } from './grana.js'
 import { chiCompila } from './ombre.js'
 import { regolaNatura } from './natura.js'
@@ -25,19 +26,14 @@ import { apriOfficina } from './officina.js'
 import { folla } from './folla.js'
 
 // Impianti e bordi pista: le misure del livello alto, che ogni livello allunga o accorcia.
-const PIENE = { ...MISURE }, regolaMisure = (k) => { for (const n of ['piloniVicini', 'piloniLontani', 'cabineVicine', 'seggioleVicine', 'veicoliLontani', 'minuterie', 'figuranti', 'palineVicine', 'palineLontane', 'reti', 'corde', 'cartelloni', 'cannoni', 'guardrail', 'paramassi']) MISURE[n] = PIENE[n] * k; MISURE.veicoliVicini = Math.min(23, Math.round(PIENE.veicoliVicini * k)) }
+const PIENE = { ...MISURE }, regolaMisure = (k) => { for (const n of ['piloniVicini', 'piloniLontani', 'cabineVicine', 'seggioleVicine', 'veicoliLontani', 'minuterie', 'figuranti', 'palineVicine', 'palineLontane', 'reti', 'corde', 'cartelloni', 'treccia', 'cannoni', 'guardrail', 'paramassi']) MISURE[n] = PIENE[n] * k; MISURE.veicoliVicini = Math.min(23, Math.round(PIENE.veicoliVicini * k)) }
 
+const passate = (Q) => Q.ao || Q.bagliore || Q.raggi || Q.sfocato
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 
-// Un filo di contrasto in più, ombre fredde e luci calde: meno "plastica".
-THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `vec3 CustomToneMapping( vec3 color ) {
-  vec3 c=NeutralToneMapping(color); float l=dot(c,vec3(.2126,.7152,.0722)); c=max(vec3(0.),mix(vec3(l),c,1.09)); c=mix(c,c*c*(3.-2.*c),.27);
-  return c*mix(vec3(.955,.99,1.055),vec3(1.072,1.008,.918),smoothstep(.14,.72,l)); }`)
-
 const respiro = (ms = 0) => new Promise((si) => setTimeout(si, ms))
-import { casaTavola, inTavola, sciaTavola, togliTavola, vetrina } from './tavola-scena.js'
-
+import { armadio, casaTavola, inTavola, sciaTavola, togliTavola, vetrina } from './tavola-scena.js'
 export class Scena {
   /** scelta: { livello: 'auto' o il nome, tacca: quella dell'ultima volta su questo dispositivo, adagio: la si costruisce scorrendo `passi`, così la copertina resta viva } */
   constructor(tela, scelta = {}) {
@@ -45,7 +41,7 @@ export class Scena {
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap
     this.r.toneMapping = THREE.CustomToneMapping; this.r.toneMappingExposure = 0.76
     this.r.debug.checkShaderErrors = import.meta.env.DEV // in produzione non si aspetta il compilatore per leggere errori che non ci sono
-    this.macchina = macchina(this.r.getContext()); this.crono = new Cronometro(this.r.getContext()); this.regola = new Regolatore(); this.lavori = []; this.pellicola = new Pellicola(this.r)
+    this.macchina = macchina(this.r.getContext()); this.crono = new Cronometro(this.r.getContext()); this.regola = new Regolatore(); this.lavori = []; this.finitura = new Finitura(this.r); this.qualita = qualita
     this.regola.tacca = scelta.tacca ?? indovina(this.macchina); metti(TACCHE[this.regola.tacca].nome)
     this.s = new THREE.Scene(); this.c = new THREE.PerspectiveCamera(52, 1, 0.2, 6000)
     this.passi = this.nasce(scelta); if (!scelta.adagio) for (const _ of this.passi);
@@ -69,7 +65,7 @@ export class Scena {
 
   // ───────── Qualità (src/qualita.js decide, qui si applica)
   get nomeQualita() { return qualita.nome }
-  finezza() { const T = TACCHE[this.regola.tacca], Q = LIVELLI[T.nome]; return Math.max(0.6, Math.min(devicePixelRatio, Q.scala, Math.sqrt(Q.punti * 1e6 / (innerWidth * innerHeight))) * T.k) }
+  finezza() { const T = TACCHE[this.regola.tacca], Q = LIVELLI[T.nome]; return Math.max(0.6, Math.min(this.macchina.telefono ? devicePixelRatio : Math.max(devicePixelRatio, Q.oltre ?? 0), Q.scala, Math.sqrt(Q.punti * 1e6 / (innerWidth * innerHeight))) * T.k) }
   /** 'auto' o un livello scelto a mano: allora si tocca solo la finezza (e di più solo se soffre il riconoscimento del corpo). */
   /** Durante il conto alla rovescia, a scena ferma: spazio al riconoscimento del corpo. */
   perIlCorpo(ms) { const R = this.regola, prima = R.tacca; if (R.perIlCorpo(ms) !== prima) this.applica(true) }
@@ -86,20 +82,20 @@ export class Scena {
     if (Math.abs(scala - this.scala) > 0.01 || !this.pronto_) { const s = this.salta, f = this.c.fov, gia = this.pronto_; this.scala = scala; this.dimensiona(); this.salta = s || !gia; this.pronto_ = true; if (gia && !s) { this.c.fov = f; this.c.updateProjectionMatrix() } }
     if (this.livelloMesso === T.nome && !tranquillo) return
     this.livelloMesso = T.nome
-    const passate = Q.ao || Q.bagliore || Q.raggi; if (passate) this.pellicola.prepara(); else if (tranquillo) this.pellicola.libera()
+    if (passate(Q)) this.finitura.prepara(); else if (tranquillo) this.finitura.libera()
     this.lavori = [
       () => { ritaglia(M.sole, Q, tranquillo); if (A?.sole) ritaglia(A.sole, Q, tranquillo) },
       () => { if (A?.dettaglio) A.dettaglio.value = Q.dettaglio; for (const m of [this.meteo, this.meteoAp]) m?.quanti(Q.fiocchi); for (const f of [this.fx, this.fxAp]) f?.quanto(Q.particelle, Q.tracce) },
-      () => { if (A?.boschi) regolaNatura(A, Q.natura) }, () => { if (A?.boschi) regolaPaesaggio(A, Q.paesaggio) }, () => regolaMisure(Q.impianti), () => { if (tranquillo) for (const o of [this.tu, this.maestro]) if (o.fine !== Q.corpo) o.dettaglio(Q.corpo) /* rifà casco e materiali: mai mentre si scia */ }, () => A?.ombre?.regola(Q.lontane, tranquillo), ...qualita.avvisi(),
+      () => { if (A?.boschi) regolaNatura(A, Q.natura) }, () => { if (A?.boschi) regolaPaesaggio(A, Q.paesaggio) }, () => regolaMisure(Q.impianti), () => { if (tranquillo) for (const o of [this.tu, this.maestro]) if (o.fine !== Q.corpo) o.dettaglio(Q.corpo) /* rifà casco e materiali: mai mentre si scia */ }, () => A?.ombre?.regola(Q, tranquillo), ...qualita.avvisi(),
     ]
-    if (tranquillo) { this.nitide(Q.aniso); for (const f of this.lavori) f(); this.lavori = [] }
+    qualita.ferma = tranquillo; if (tranquillo) { this.nitide(Q.aniso, Q.trame); for (const f of this.lavori) f(); this.lavori = [] }
   }
   /** Trame più nitide di sbieco: si cambia il numero sulla scheda grafica, senza ricaricare le immagini. */
-  nitide(n) {
+  nitide(n, terra) {
     const r = this.r, g = r.getContext(), e = g.getExtension('EXT_texture_filter_anisotropic'); if (!e) return
-    const max = Math.min(n, r.capabilities.getMaxAnisotropy()), viste = new Set()
-    const una = (t) => { if (!t?.isTexture || viste.has(t) || !(t.generateMipmaps || t.mipmaps?.length)) return; viste.add(t); if (t.anisotropy === max) return; const p = r.properties.get(t); t.anisotropy = max; if (p.__webglTexture) { r.state.bindTexture(g.TEXTURE_2D, p.__webglTexture); g.texParameterf(g.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, max) } }
-    una(grana(r).value); una(this.scenaAp && this.ap?.paesaggio?.U.uOrizzonte.value); for (const s of [this.s, this.scenaAp]) s?.traverse((o) => { for (const m of [o.material].flat()) if (m) for (const k of ['map', 'normalMap', 'roughnessMap']) una(m[k]) })
+    const tetto = r.capabilities.getMaxAnisotropy(), viste = new Set()
+    const una = (t) => { if (!t?.isTexture || viste.has(t) || !(t.generateMipmaps || t.mipmaps?.length)) return; viste.add(t); const max = Math.min(tetto, nitide.has(t) ? terra : n); if (t.anisotropy === max) return; const p = r.properties.get(t); t.anisotropy = max; if (p.__webglTexture) { r.state.bindTexture(g.TEXTURE_2D, p.__webglTexture); g.texParameterf(g.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, max) } }
+    una(grana(r).value); nitide.forEach(una); una(this.scenaAp && this.ap?.paesaggio?.U.uOrizzonte.value); for (const s of [this.s, this.scenaAp]) s?.traverse((o) => { for (const m of [o.material].flat()) if (m) for (const k of ['map', 'normalMap', 'roughnessMap']) una(m[k]) })
     r.state.unbindTexture()
   }
   /** Prepara i programmi della scheda grafica tutti insieme, senza fermare la pagina: prima si aspettavano uno a uno al primo disegno. */
@@ -133,7 +129,7 @@ export class Scena {
 
   /** La montagna aperta: i suoi effetti, il cielo, e tutti i programmi pronti prima di entrarci. */
   async arreda(mondo, x, z) {
-    this.vesti(mondo); await respiro(); for (const _ of mondo.accosta(x, z)) await calma(); mondo.prepara(x, z); await respiro()
+    this.vesti(mondo); await respiro(); for (const _ of mondo.accosta(x, z)) await calma(); await mondo.rilievo.pronto; mondo.prepara(x, z); await respiro()
     this.applica(true)
     await this.carica(await this.compila([mondo.scena, this.tu.gruppo], mondo.scena))
     folla().then((F) => F.muoviti()).then(() => respiro(300)).then(() => this.compila([mondo.scena], mondo.scena, { pausa: 40 })).catch((e) => console.warn('[programmi]', e)) // gli altri sciatori arrivano dopo
@@ -141,15 +137,15 @@ export class Scena {
   vesti(mondo) {
     if (this.scenaAp === mondo.scena) return
     this.ap = mondo; this.scenaAp = mondo.scena; const sole = this.soleAp = mondo.volta.material.uniforms?.uSole?.value ?? V(-0.56, 0.47, 0.68).normalize()
-    this.fxAp = new Effetti(mondo.scena, mondo, sole); this.trAp = this.fxAp.tr // main.js alza la matita da qui
-    this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo, 640); vestiCielo(mondo, sole)
+    this.fxAp = new Effetti(mondo.scena, mondo, sole); mondo.spruzzi = this.fxAp.sp; this.trAp = this.fxAp.tr // main.js alza la matita da qui
+    this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo, LIVELLI.ultra.fiocchi)
   }
 
   /** Racines aperta: un'altra scena, con il suo cielo; lo sciatore ci si trasferisce. */
   libero(mondo, giro) {
     this.modo = 'libero'; this.salta = true; this.ap = mondo; this.giro = giro; this.d = giro.d; this.anima.gioco = true; this.maestro.gruppo.visible = false
     this.vesti(mondo)
-    mondo.scena.add(this.tu.gruppo); this.fxAp.salto(); this.c.near = 0.4; this.c.far = 70000; this.c.updateProjectionMatrix()
+    mondo.scena.add(this.tu.gruppo); senzaPiede(this.tu.gruppo); this.fxAp.salto(); this.c.near = 0.4; this.c.far = 70000; this.c.updateProjectionMatrix()
     mondo.prepara(giro.d.x, giro.d.z); this.applica(true)
   }
   lascia() {
@@ -192,30 +188,31 @@ export class Scena {
       this.scorri(dt, posa); this.fxAp.sp.eroe.copy(this.tu.gruppo.position).y += 0.9; this.fxAp.sp.aggiorna(dt, this.c.position); this.meteoAp.aggiorna(dt, this.c, this.t)
       this.velo(this.giro.salita ? 0.2 : 0.3 + 0.7 * liscio(7, 23, this.d.v))
       this.ap.aggiorna(this.c, this.tu.gruppo.position, this.t)
-      return this.disegna()
+      return this.disegna(dt)
     }
     if (this.modo === 'sci') this.scia(dt, posa); else this.fermo(dt, posa)
     this.fx.sp.eroe.copy(this.tu.gruppo.position).y += 0.9; this.fx.sp.aggiorna(dt, this.c.position); this.meteo.aggiorna(dt, this.c, this.t); this.velo(this.modo === 'sci' ? 0.3 + 0.7 * liscio(7, 23, this.d.v) : 0)
     this.mondo.aggiorna(this.c, this.sVista, this.t)
-    this.disegna()
+    this.disegna(dt)
   }
 
   /** Sci libero: camera dietro le spalle che segue la rotta; in seggiovia guarda la salita. */
   scorri(dt, posa) {
     const d = this.d, M = this.ap, S = this.giro.salita, Z = this.tu.zaino; if (!S) Z.sulleGinocchia?.(false) // sulla seggiola lo zaino si toglie dalle spalle e si tiene sulle ginocchia
     if (S && !S.sciando) {
-      guarda(this, S, dt, posaIdeale); Z.sulleGinocchia?.(!S.via && S.imp.tipo !== 'cabinovia' && (S.t ?? 9) > 0.8, this.tu.gruppo, this.tu.atleta?.gambe); this.trAp.ult = null; this.saliva = true // la salita, la camera e il dondolio: src/salita.js
+      guarda(this, S, dt, posaIdeale); Z.sulleGinocchia?.(!S.via && (S.t ?? 9) > 0.8, this.tu.gruppo, this.tu.atleta?.gambe); this.trAp.ult = null; this.saliva = true // la salita, la camera e il dondolio: src/salita.js
       this.libera?.applica(this.c, S.quadro === 'sedile' ? null : this.tu.gruppo.position.clone().setY(this.tu.gruppo.position.y + 0.8), (a, b) => M.altezza(a, b))
       return
     }
     if (this.saliva) lascia(M.impianti, this.tu, this); this.saliva = false; this.tu.gruppo.rotation.order = 'XYZ'
     const rot = d.rotta, x = d.x, z = d.z, suolo = M.altezza(x, z), quota = d.y ?? suolo
     const p = raccorda(this, S, { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0, spazza: d.spazza ?? 0 }, dt); equilibra(this, d, p, posa, dt) // src/vita.js
-    const T = inTavola(this, d, p, posa, dt); if (!T) this.tu.applica(posaCaduta(posaTrick(p, posa, d.trick), d.caduta)) // src/tavola-scena.js
+    d.vesti?.(p) // armi in mano, braccio che lancia (src/azione.js)
+    const T = inTavola(this, d, p, posa, dt); if (!T) { const q = posaCaduta(posaTrick(p, posa, d.trick), d.caduta); this.tu.applica(d.ritocca?.(q, dt) ?? q) } // src/tavola-scena.js, sopravvivi.js
     this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); if (!T) corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick) // nella neve fresca sci e scarponi spariscono sotto
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
     if (!T) this.sbuffi(p, this.fxAp.sp, dt)
-    if (this.salta) this.fxAp.salto(); else this.colpo(T ? sciaTavola(this.fxAp, dt, d, this.tu.gruppo.localToWorld(V()), dir, p.uovo) : this.fxAp.scia(dt, d, piedi, dir, p.uovo))
+    if (this.salta) this.fxAp.salto(); else this.colpo(T ? sciaTavola(this.fxAp, this.posaT.T, dt, d, this.tu.gruppo.localToWorld(V()), dir, p.uovo) : this.fxAp.scia(dt, d, piedi, dir, p.uovo))
     if (this.salta) this.yaw = rot
     const vai = d.corsa ?? rot // frenando la camera guarda dove scivoli, e vedi gli sci di traverso
     this.yaw += Math.atan2(Math.sin(vai - this.yaw), Math.cos(vai - this.yaw)) * (1 - Math.exp(-dt * 3.4))
@@ -228,7 +225,8 @@ export class Scena {
     const pos = V(px, Math.max(quota - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira = V(x + fx * 5, quota + 5 * m + (this.verticale ? 0.75 : 1.05), z + fz * 5)
     gira(this, dt, pos, mira, x, z) // appena scesi dalla seggiovia
     d.regia?.(pos, mira) // valanga e botti spostano la camera (giochi.js)
-    this.inquadra(pos, mira, dt, 9, d.spigolo * -0.0016 - (d.derapata ?? 0) * 0.018); this.scuoti(d, giu); this.libera?.applica(this.c, V(x, quota + 1.1, z), (a, b) => M.altezza(a, b)) // camera-libera.js
+    this.fissa = !!d.ripresa?.(pos, mira) // rifugio e finale hanno la loro inquadratura (sopravvivi.js)
+    this.inquadra(pos, mira, dt, 9, d.spigolo * -0.0016 - (d.derapata ?? 0) * 0.018 + (d.rollio ?? 0)); this.scuoti(d, giu); if (!this.fissa) this.libera?.applica(this.c, V(x, quota + 1.1, z), (a, b) => M.altezza(a, b)) // camera-libera.js: non nelle scene
   }
 
   scia(dt, posa) {
@@ -263,8 +261,8 @@ export class Scena {
 
   /** Più vai forte, più il mondo si allarga: la velocità si sente. */
   allarga(dt, v) {
-    const fov = (this.verticale ? 60 : 46) + Math.max(0, v - 7) * 0.85
-    if (Math.abs(fov - this.c.fov) > 0.05) { this.c.fov += (fov - this.c.fov) * (1 - Math.exp(-dt * 3)); this.c.updateProjectionMatrix() }
+    const fov = (this.verticale ? 60 : 46) + Math.max(0, v - 7) * 0.85 - (this.d?.zoom ?? 0)
+    if (Math.abs(fov - this.c.fov) > 0.05) { this.c.fov += (fov - this.c.fov) * (1 - Math.exp(-dt * (this.d?.zoom ? 7 : 3))); this.c.updateProjectionMatrix() }
   }
   /** All'atterraggio la camera cede sulle ginocchia insieme a te. */
   colpo(forza) { if (forza) this.giuV -= 1.9 * forza }
@@ -299,11 +297,13 @@ export class Scena {
       this.maestro.applica(posaIdeale(0)); this.maestro.colloca(x, z - 2.1, this.mondo, 0)
       const y = this.mondo.altezza(x, z), D = lato ? 6.6 : 5
       this.inquadra(V(x - D, y + 1.0, z - 1.05), V(x, y + (lato ? 0.4 : 1.15), z - 1.05), dt, 3, 0)
+    } else if (this.solo) { // l'armadio: ai piedi quello che scegli, e la camera ci va vicino
+      if (!casaTavola(this, posaIdeale(0))) this.tu.applica({ ...this.tua, spigolo: this.spC, rotta: 0, tempo: this.t }); this.tu.colloca(x, z, this.mondo, 0); if (!this.vetrina?.passo(x, z, dt)) armadio(this, x, z, dt)
     } else {
-      this.tu.applica({ ...this.tua, spigolo: this.spC, rotta: 0 }); this.tu.colloca(x + (this.solo ? 0 : 0.95), z, this.mondo, 0)
+      this.tu.applica({ ...this.tua, spigolo: this.spC, rotta: 0 }); this.tu.colloca(x + 0.95, z, this.mondo, 0)
       this.maestro.applica(posaIdeale(this.spC)); this.maestro.colloca(x - 0.95, z, this.mondo, 0)
-      const a = Math.PI + 0.5 * Math.sin(this.t * 0.35), D = (lato ? 8.2 : 5.6) * (this.solo ? 0.62 : 1), y = this.mondo.altezza(x, z)
-      this.inquadra(V(x + Math.sin(a) * D, y + 0.9 , z + Math.cos(a) * D), V(x, y + (lato ? (this.solo ? -0.75 : -1.6) : 0.6), z), dt, 3, 0)
+      const a = Math.PI + 0.5 * Math.sin(this.t * 0.35), D = lato ? 8.2 : 5.6, y = this.mondo.altezza(x, z)
+      this.inquadra(V(x + Math.sin(a) * D, y + 0.9 , z + Math.cos(a) * D), V(x, y + (lato ? -1.6 : 0.6), z), dt, 3, 0)
       if (!lato) this.c.setViewOffset(innerWidth, innerHeight, innerWidth * 0.17, 0, innerWidth, innerHeight)
     }
   }
@@ -317,8 +317,19 @@ export class Scena {
     this.salta = false; this.c.position.copy(this.pos); this.c.up.set(Math.sin(-rollio), Math.cos(rollio), 0); this.c.lookAt(this.mira)
   }
 
-  disegna() {
-    const libero = this.modo === 'libero', s = libero ? this.ap.scena : this.s, Q = qualita.ora, r = this.r, ora = performance.now()
+  /** Una foto: il mondo aperto con la luce comune (src/luce.js), la Scuola con la sua di sempre; ai livelli alti con le passate di src/finitura.js. */
+  ritrae() {
+    const fuori = this.modo === 'libero', s = fuori ? this.ap.scena : this.s, r = this.r, L = LUCE, Q = qualita.ora
+    L.uInsieme.value = L.uPresa.value.x = fuori ? 1 : 0; r.toneMappingExposure = fuori ? this.ap.cielo.esposizione : 0.76; L.uEspo.value = r.toneMappingExposure; r.getDrawingBufferSize(L.uSchermo.value)
+    if (fuori && !((this.conta = (this.conta ?? 0) + 1) & 31)) senzaPiede(this.tu.gruppo) // sci, tavola e bastoncini arrivano quando sono pronti: la neve del posto non gli si attacca
+    if (fuori) L.uPixel.value = Math.min(1.6, Math.max(0.25, 1400 / (this.c.projectionMatrix.elements[5] * L.uSchermo.value.y)))
+    if (!passate(Q) || !this.finitura.pronta) return r.render(s, this.c)
+    const su = fuori && Q.sfocato && this.giro?.salita && this.tu.gruppo.visible // sfondo sfocato solo in seggiovia
+    this.finitura.ritrae(s, this.c, Q, fuori, su ? Math.max(2, this.c.position.distanceTo(this.tu.gruppo.position)) : 0)
+  }
+
+  disegna(dt) {
+    const libero = this.modo === 'libero', r = this.r, ora = performance.now()
     const ms = ora - (this.oraPrima ?? ora - 16); this.oraPrima = ora; if (ms < 400) this.media = this.media * 0.96 + ms * 0.04
     // La fluidità viene prima, e prima ancora il corpo, che deve comandare senza ritardo: qui si decide se scendere o salire. Si fa prima di disegnare, perché cambiando misura il quadro si svuota.
     if (!this.bloccaQualita) {
@@ -329,12 +340,9 @@ export class Scena {
     this.lavori.shift()?.()
     if (!this.bloccaQualita) this.crono.via()
     r.info.autoReset = false; r.info.reset()
-    if ((Q.ao || Q.bagliore || Q.raggi) && this.pellicola.pronta) {
-      const c = r.domElement; this.pellicola.misura(c.width, c.height)
-      this.pellicola.disegna(s, this.c, libero ? Q : { ao: Q.ao, bagliore: Q.bagliore, raggi: 0 }, libero ? this.soleAp : SOLE)
-    } else r.render(s, this.c)
+    this.ritrae()
+    this.sopra?.(this.r, dt) // lo zaino aperto si disegna sopra il gioco: src/sacca.js
     this.dopo?.() // la dissolvenza della salita copia il fotogramma appena disegnato
-    if (libero) this.ap.ombre?.dopo()
     this.crono.stop()
   }
 }

@@ -1,9 +1,9 @@
 // Come gli edifici poggiano a terra: la neve attorno ai muri (piatta sotto, ammucchiata contro le pareti, scavata davanti
 // alle porte), la scarpata che scende dove il pendio cala, i vialetti pestati e l'ombra morbida al piede dei muri.
 import * as THREE from 'three'
-import { materiali } from './edile.js'
+import { materiale } from './fabbrica.js'
 
-const liscio = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
+const PI = Math.PI, liscio = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
 /** Distanza (negativa dentro) da un rettangolo girato { x, z, w, d, g }: w e d sono i mezzi lati. */
 export function dalMuro(r, x, z) {
   const c = Math.cos(r.g), s = Math.sin(r.g), dx = x - r.x, dz = z - r.z, u = Math.abs(dx * c - dz * s) - r.w, v = Math.abs(dx * s + dz * c) - r.d
@@ -23,39 +23,138 @@ function disegnato(ap) {
 function neveAttorno(ap) {
   if (ap.matAttorno) return ap.matAttorno
   const m = ap.materialeNeve(); m.vertexColors = true; m.transparent = true; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2
+  // nella neve portata dal vento non spuntano né sassi né erba: solo dove il manto sfuma in quello del pendio
+  const prima = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { prima?.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', '{ float ap_=diffuseColor.a, sf_=texture2D(uRumore,vM.xz/1.9).g*.6+texture2D(uRumore,vM.zx/.47).r*.4; diffuseColor.a=clamp(ap_+(sf_-.5)*4.4*ap_*(1.-ap_),0.,1.); }\n#include <roughnessmap_fragment>') // il bordo si sfrangia, non segue i triangoli
+    s.fragmentShader = s.fragmentShader.replace('if(aspro>.075){', 'aspro=0.; if(aspro>.075){') } // neve riportata: per quanto ripida, sotto non affiora roccia
   m.customProgramCacheKey = () => 'neveAttorno'; return (ap.matAttorno = m)
 }
 
-/** La neve attorno a un edificio, già nelle coordinate del mondo. `o` = { x, y, z, rot }; terra = { muri, piani, sentieri, bordo, pend }. */
-export function appoggia(ap, o, { muri, piani = [], sentieri = [], bordo = 1.1, pend = 0.62, taglio = false }, { passo = 0.75, orlo = 9, cumulo = 0.42, piano = 0.0 } = {}) {
+/** Tutta in una volta. */
+export function appoggia(...a) { const g = appoggiaAPassi(...a); let q = g.next(); while (!q.done) q = g.next(); return q.value }
+/** A passi di pochi millesimi, uno per fotogramma. La neve attorno a un edificio, già nelle coordinate del mondo. `o` = { x, y, z, rot }; terra = { muri, piani, sentieri, bordo, pend }. */
+export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce = [], soglie = [], bordo = 1.1, pend = 0.62, taglio = false }, { passo = 0.42, orlo = 9, cumulo = 0.42, piano = 0.0 } = {}) {
   const G = new THREE.Group(), tutti = [...muri, ...piani], ck = Math.cos(o.rot), sk = Math.sin(o.rot), terreno = disegnato(ap), via = ap.paese?.asfalto, p = {}
   const mondo = (x, z) => [o.x + x * ck + z * sk, o.z - x * sk + z * ck]
+  const vx = 0.8 * ck + 0.6 * sk, vz = 0.8 * sk - 0.6 * ck // il vento di qui (lo stesso di contatti.js), nelle coordinate dell'edificio
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9
   for (const r of tutti) { const c = Math.abs(Math.cos(r.g)), s = Math.abs(Math.sin(r.g)), a = r.w * c + r.d * s, b = r.w * s + r.d * c; x0 = Math.min(x0, r.x - a); x1 = Math.max(x1, r.x + a); z0 = Math.min(z0, r.z - b); z1 = Math.max(z1, r.z + b) }
   x0 -= orlo; x1 += orlo; z0 -= orlo; z1 += orlo
   const nx = Math.ceil((x1 - x0) / passo), nz = Math.ceil((z1 - z0) / passo), N = (nx + 1) * (nz + 1), P = new Float32Array(N * 3), C = new Float32Array(N * 4), D = new Float32Array(N * 3), tolto = new Uint8Array(N), I = []
+  const davanti = (x, z) => { let m = 0; for (const [a, b, u, v, l] of soglie) { const dx = x - a, dz = z - b, f = dx * u + dz * v; if (f < -0.7 || f > 3) continue; m = Math.max(m, (1 - liscio(l + 0.15, l + 1.7, Math.abs(dx * v - dz * u))) * (1 - liscio(1.7, 3, f))) } return m } // spalato davanti alle porte
+  // quanto un punto è chiuso fra i corpi: sul bordo di un muro vero metà attorno è libera; dove due corpi si toccano (il portico e la sua terrazza) no, e lì la neve non si ammucchia
+  const chiuso = (x, z) => {
+    const V = muri.filter((r) => dalMuro(r, x, z) < 0.9); let e = 0
+    for (let k = 0; k < 12; k++) { const X = x + 0.8 * Math.cos(k * PI / 6), Z = z + 0.8 * Math.sin(k * PI / 6); let q = 1; for (const r of V) q = Math.min(q, dalMuro(r, X, Z)); e += 1 - liscio(-0.2, 0.2, q) }
+    return e / 12
+  }
   const forma = (x, z) => {
-    const [X, Z] = mondo(x, z), h = terreno(X, Z) - o.y; let dm = 1e9, dt = 1e9; for (const r of muri) dm = Math.min(dm, dalMuro(r, x, z)); dt = dm; for (const r of piani) dt = Math.min(dt, dalMuro(r, x, z))
+    const [X, Z] = mondo(x, z), h = terreno(X, Z) - o.y; let dm = 1e9, dp = 1e9; for (const r of muri) dm = Math.min(dm, dalMuro(r, x, z)); for (const r of piani) dp = Math.min(dp, dalMuro(r, x, z)); const dt = Math.min(dm, dp), dentro = liscio(-1.3, -0.45, dp) // sulle pedane la neve entra dal bordo e finisce in niente
     let ds = 1e9; for (const s of sentieri) ds = Math.min(ds, dalSegmento(s.p, x, z) - s.largo / 2)
-    const onda = 0.55 + 0.45 * Math.sin(x * 0.7 + z * 0.31) * Math.sin(z * 0.53 - x * 0.23), pestata = 1 - liscio(-0.1, 0.9, ds)
+    const onda = 0.55 + 0.45 * Math.sin(x * 0.7 + z * 0.31) * Math.sin(z * 0.53 - x * 0.23), pulito = dt < 3.4 ? davanti(x, z) : 0, pestata = Math.max(1 - liscio(-0.1, 0.9, ds), pulito)
     let spiazzo = -1e9; for (const r of tutti) { const q = Math.max(0, dalMuro(r, x, z) - bordo); spiazzo = Math.max(spiazzo, piano + r.y - q * (r.pend ?? pend) * liscio(0, 1.4, q)) }
     // il piano dello spiazzo, poi una scarpata che raggiunge il terreno
     const base = Math.max(h, spiazzo)
-    const mucchio = dm < 2.6 ? cumulo * onda * Math.exp(-Math.max(0, dm - 0.05) / 0.62) * (1 - pestata) : 0, strada = via?.has(Math.floor(X / 4) * 8192 + Math.floor(Z / 4))
-    return { X, Z, y: strada ? h - 0.8 : base + 0.02 + mucchio - 0.05 * pestata, dm, dt, pestata, strada, vale: Math.max(liscio(0.0, 0.07, base + mucchio - h), Math.exp(-Math.max(0, dm - 0.4) / 0.7), pestata * 0.7) * (1 - liscio(orlo - 2.2, orlo - 0.6, dt)) }
+    // la neve portata dal vento: dietro la casa una duna lunga che sale sul muro, davanti il vento scava un fosso e lascia una cresta più in là
+    let riparo = 0; if (dm < 4.5 && dm > -0.6) { let su = 1e9; for (const r of muri) su = Math.min(su, dalMuro(r, x - vx * 1.3, z - vz * 1.3)); riparo = Math.max(-1, Math.min(1, (dm - su) / 1.3)) }
+    const a = Math.max(0, dm - 0.05), duna = riparo > 0 ? (1 + 1.15 * riparo) * Math.exp(-((a / (0.75 + 0.95 * riparo)) ** 1.35)) : (1 + 0.62 * riparo) * Math.exp(-a / 0.5) - 0.22 * riparo * Math.exp(-(((a - 1.5) / 0.5) ** 2))
+    // ai lati di chi passa resta la neve spalata, a blocchi
+    const spalata = ds > 0 && ds < 1.6 && dt > -0.2 ? 0.36 * Math.exp(-(((ds - 0.55) / 0.36) ** 2)) * (0.55 + 0.45 * Math.sin(x * 2.9 + z * 1.7) * Math.sin(z * 3.3 - x * 1.1)) : 0
+    const mucchio = (dm < 4.5 ? cumulo * onda * duna * (1 - pestata) * dentro * (dm < 0.4 ? liscio(-1.2, -0.12, dm) * (1 - liscio(0.6, 0.9, chiuso(x, z))) : 1) : 0) + spalata * (1 - pulito), strada = dt > 0.35 && via?.has(Math.floor(X / 4) * 8192 + Math.floor(Z / 4)) // sulla pedana e contro il muro comanda la casa, non la strada
+    return { X, Z, y: strada ? h - 0.8 : base + 0.02 + mucchio - 0.05 * pestata, dm, dt, pestata, strada, vale: Math.max(liscio(0.0, 0.07, base + mucchio - h), Math.exp(-Math.max(0, dm - 0.4) / 0.7), pestata * 0.7) * (1 - liscio(orlo - 2.2, orlo - 0.6, dt)) * dentro }
   }
+  let ora = performance.now(); const basta = () => performance.now() - ora > 3
   for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) {
+    if (!(i % 16) && basta()) { yield; ora = performance.now() }
     let x = x0 + i * passo, z = z0 + j * passo
     if (taglio) for (const r of piani) { const q = dalMuro(r, x, z); if (q > 0 && q < passo * 1.02) { const c = Math.cos(r.g), s = Math.sin(r.g), dx = x - r.x, dz = z - r.z, u = Math.max(-r.w, Math.min(r.w, dx * c - dz * s)), v = Math.max(-r.d, Math.min(r.d, dx * s + dz * c)); x = r.x + u * c + v * s; z = r.z - u * s + v * c } } // sul ciglio di un muro la neve finisce netta
     const f = forma(x, z); P[k * 3] = f.X; P[k * 3 + 1] = f.y + o.y; P[k * 3 + 2] = f.Z; tolto[k] = f.strada || f.vale < 0.01 || f.dt < -1.4 ? 1 : 0
     ap.piste.vicina(f.X, f.Z, p); D[k * 3] = p.lat; D[k * 3 + 1] = Math.max(-4, Math.min(4, p.margine))
     const b = 1 - 0.42 * Math.exp(-Math.max(0, f.dm) / 0.55), q = f.pestata * 0.12; C[k * 4] = b * (1 - q); C[k * 4 + 1] = b * (1 - q * 0.93); C[k * 4 + 2] = (b * 0.84 + 0.16) * (1 - q * 0.78); C[k * 4 + 3] = Math.min(1, f.vale)
   }
-  for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) if (i < nx && j < nz) { const a = k, b = k + nx + 1, c = b + 1, d = k + 1; if (taglio && Math.max(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1], P[d * 3 + 1]) - Math.min(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1], P[d * 3 + 1]) > 1.1) continue; if (!(tolto[a] && tolto[b] && tolto[c] && tolto[d])) I.push(a, b, d, d, b, c) }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 4)); g.setAttribute('dati', new THREE.BufferAttribute(D, 3)); g.setIndex(I); g.computeVertexNormals()
-  const M = new THREE.Mesh(g, neveAttorno(ap)); M.receiveShadow = true; M.renderOrder = -1; G.add(M)
+  for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) if (i < nx && j < nz) { if (!(i % 64) && basta()) { yield; ora = performance.now() } const a = k, b = k + nx + 1, c = b + 1, d = k + 1; if (taglio && Math.max(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1], P[d * 3 + 1]) - Math.min(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1], P[d * 3 + 1]) > 1.1) continue; if (!(tolto[a] && tolto[b] && tolto[c] && tolto[d])) I.push(a, b, d, d, b, c) }
+  // la riga sotto la gronda: un solco bagnato con gli orli rialzati e gelati, mai dritto
+  const p2 = [], c2 = [], d2 = []
+  for (const [a, b] of gocce) {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 0.22)), tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L; let prima = -1
+    for (let i = 0; i <= n; i++) {
+      if (basta()) { yield; ora = performance.now() }
+      const s = L * i / n, sb = 0.07 * Math.sin(s * 1.9 + a[0]) + 0.035 * Math.sin(s * 5.3), f0 = forma(a[0] + tx * s - tz * sb, a[1] + tz * s + tx * sb), vale = f0.dt > 0.5 && !f0.strada ? Math.min(1, i / 3, (n - i) / 3) * (0.72 + 0.28 * Math.sin(s * 3.7 + a[1])) : 0
+      if (vale <= 0.02) { prima = -1; continue }
+      const q = N + p2.length / 3; for (const [o_, h, l, al] of [[-0.34, 0.02, 1, 0], [-0.15, 0.075, 0.97, 0.95], [-0.05, 0.028, 0.6, 1], [0.05, 0.026, 0.56, 1], [0.15, 0.07, 0.97, 0.95], [0.34, 0.02, 1, 0]]) { const u = o_ * (0.85 + 0.3 * Math.sin(s * 7.1 + o_ * 9)) + sb, f = forma(a[0] + tx * s - tz * u, a[1] + tz * s + tx * u), k = l + (1 - l) * 0.5 * (0.5 + 0.5 * Math.sin(s * 23.1)); p2.push(f.X, f.y + o.y + h, f.Z); c2.push(k * 0.97, k * 0.985, Math.min(1, k * 1.06), al * vale); ap.piste.vicina(f.X, f.Z, p); d2.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0) }
+      if (prima >= 0) for (let k = 0; k < 5; k++) I.push(prima + k, q + k, prima + k + 1, prima + k + 1, q + k, q + k + 1); prima = q
+    }
+  }
+  yield; const unisci = (A, b) => { if (!b.length) return A; const r = new Float32Array(A.length + b.length); r.set(A); r.set(b, A.length); return r }
+  const g = new THREE.BufferGeometry(), pos = unisci(P, p2), nor = new Float32Array(pos.length), idx = pos.length < 196608 ? new Uint16Array(I) : new Uint32Array(I); g.setAttribute('color', new THREE.BufferAttribute(unisci(C, c2), 4)); g.setAttribute('dati', new THREE.BufferAttribute(unisci(D, d2), 3)); yield; ora = performance.now()
+  for (let i = 0; i < idx.length; i += 3) { // le normali, anche loro a fettine
+    if (!(i % 1536) && basta()) { yield; ora = performance.now() }
+    const a = idx[i] * 3, b = idx[i + 1] * 3, c = idx[i + 2] * 3, ux = pos[c] - pos[b], uy = pos[c + 1] - pos[b + 1], uz = pos[c + 2] - pos[b + 2], vx_ = pos[a] - pos[b], vy_ = pos[a + 1] - pos[b + 1], vz_ = pos[a + 2] - pos[b + 2], X = uy * vz_ - uz * vy_, Y = uz * vx_ - ux * vz_, Z = ux * vy_ - uy * vx_
+    for (const q of [a, b, c]) { nor[q] += X; nor[q + 1] += Y; nor[q + 2] += Z }
+  }
+  for (let i = 0; i < nor.length; i += 3) { if (!(i % 3072) && basta()) { yield; ora = performance.now() } const l = Math.hypot(nor[i], nor[i + 1], nor[i + 2]) || 1; nor[i] /= l; nor[i + 1] /= l; nor[i + 2] /= l }
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1))
+  yield; const M = new THREE.Mesh(g, neveAttorno(ap)); M.receiveShadow = true; M.renderOrder = -1; G.add(M)
   if (sentieri.length) { const s = vialetti(sentieri, (x, z) => forma(x, z).y); s.position.set(o.x, o.y, o.z); s.rotation.y = o.rot; G.add(s) }
   return G
+}
+/** Neve ammucchiata al piede delle cose: è lo stesso manto del terreno (stesso materiale, stessa trama, stessa quota), solo più alto
+ *  vicino all'oggetto, e verso fuori sfuma fino a sparire. Così non c'è un bordo che lo stacca.
+ *  posti: [{ x, z, r (raggio dell'oggetto), alto = .4, largo = 1.6, zoccolo: [raggio, altezza] di un basamento da coprire anche a valle }]. Torna una maglia per ogni zona di 200 m, da aggiungere alla scena. */
+export function cumuli(ap, posti) {
+  const zone = new Map(), terreno = disegnato(ap), LATI = 22, GIRI = [0, 0.1, 0.24, 0.42, 0.64, 0.84, 1], p = {}
+  for (const q of posti) { const k = Math.floor(q.x / 200) + ',' + Math.floor(q.z / 200); if (!zone.has(k)) zone.set(k, []); zone.get(k).push(q) }
+  return [...zone.values()].map((L) => {
+    const P = [], C = [], D = [], I = []
+    for (const { x, z, r, alto = 0.4, largo = 1.6, zoccolo } of L) {
+      const b0 = P.length / 3, centro = terreno(x, z), giro = x * 0.7 + z * 1.3
+      GIRI.forEach((t, j) => { for (let i = 0; i < LATI; i++) {
+        const a = i / LATI * 6.2832, c = Math.cos(a), s = Math.sin(a), contro = 0.5 + 0.5 * (c * -0.8 + s * 0.6) // il vento da ponente ammucchia da una parte e scava dall'altra
+        const R = r * 0.8 + t * largo * (0.8 + 0.5 * contro + 0.16 * Math.sin(a * 2 + giro) + 0.10 * Math.sin(a * 3 - giro * 2)), X = x + c * R, Z = z + s * R
+        const h = alto * (0.45 + 0.75 * contro + 0.15 * Math.sin(a * 3 + giro)) * (1 - liscio(0.02, 0.95, t)) * (1 - 0.25 * (1 - liscio(0, 0.12, t)))
+        const T = terreno(X, Z), piena = zoccolo ? centro + zoccolo[1] - Math.max(0, R - zoccolo[0]) * 0.95 - T : 0, Y = Math.max(h, piena * (1 - liscio(0.9, 1, t)))
+        P.push(X, T + 0.012 + Y, Z); const b = 1 - 0.20 * (1 - liscio(0, 0.22, t)); C.push(b, b, 0.86 * b + 0.14, Math.max(1 - liscio(0.42, 0.97, t), liscio(0.02, 0.10, Y)) * (1 - liscio(0.9, 1, t)))
+        ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
+      } })
+      for (let j = 0; j + 1 < GIRI.length; j++) for (let i = 0; i < LATI; i++) { const a = b0 + j * LATI + i, b = b0 + j * LATI + (i + 1) % LATI, c = a + LATI, d = b + LATI; I.push(a, b, c, b, d, c) }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('dati', new THREE.Float32BufferAttribute(D, 3)); g.setIndex(I); g.computeVertexNormals()
+    const m = new THREE.Mesh(g, neveAttorno(ap)); m.receiveShadow = true; m.renderOrder = -1; m.matrixAutoUpdate = false; g.computeBoundingSphere(); const s = g.boundingSphere; m.userData.centro = [s.center.x, s.center.z, s.radius]; return m
+  })
+}
+/** I mucchi disegnati da chi costruisce una stazione (forma sua), rifatti col manto del terreno: stessa trama, stessa luce, bordi che sfumano. */
+export function mucchi(ap, S) {
+  const L = S.userData.mucchi; if (!L) return null
+  const P = [], C = [], D = [], I = [], terreno = disegnato(ap), c = Math.cos(S.rotation.y), s = Math.sin(S.rotation.y), p = {}
+  for (const { n, m, punto, pieno } of L) {
+    const b0 = P.length / 3, giu = [punto(0, 0), punto(0, 1), punto(1, 0)], gira = (giu[1][2] - giu[0][2]) * (giu[2][0] - giu[0][0]) - (giu[1][0] - giu[0][0]) * (giu[2][2] - giu[0][2]), g2 = [punto(n - 1, 1), punto(n - 1, 2), punto(n, 1)], verso = gira || (g2[1][2] - g2[0][2]) * (g2[2][0] - g2[0][0]) - (g2[1][0] - g2[0][0]) * (g2[2][2] - g2[0][2])
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) {
+      const [x, y, z] = punto(i, j), X = S.position.x + x * c + z * s, Z = S.position.z - x * s + z * c, Y = S.position.y + y, T = terreno(X, Z), k = pieno(i, j)
+      P.push(X, Math.max(Y, T + 0.012), Z); C.push(1, 1, 1, liscio(0.02, 0.6, k) * liscio(0, 0.05, Y - T + 0.03)); ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
+    }
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = b0 + i * (m + 1) + j, b = a + 1, d = a + m + 1, e = d + 1; if (verso > 0) I.push(a, b, d, b, e, d); else I.push(a, d, b, b, d, e) }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('dati', new THREE.Float32BufferAttribute(D, 3)); g.setIndex(I); g.computeVertexNormals()
+  const M = new THREE.Mesh(g, neveAttorno(ap)); M.receiveShadow = true; M.renderOrder = -1; M.matrixAutoUpdate = false; delete S.userData.mucchi; return M
+}
+/** Scarpate sotto un muro lungo (i sostegni della strada): il terreno lì è a denti, perché fra due tornanti la maglia non ha posto per
+ *  scendere. La neve li riempie: lungo il muro la quota è quella dei denti più alti, lisciata, e verso fuori torna al terreno.
+ *  file: [[{ x, z, nx, nz (verso fuori), y (la strada sopra), posto (metri liberi) }]]. */
+export function scarpate(ap, file) {
+  const terreno = disegnato(ap), RIGHE = [-0.12, 0.35, 0.9, 1.6, 2.5, 3.6, 4.9, 6.2], p = {}
+  return file.map((fila) => {
+    const col = []; fila.forEach((a, k) => { const b = fila[k + 1]; for (let j = 0; j < (b ? 4 : 1); j++) { const t = j / 4, o = {}; for (const c of ['x', 'z', 'nx', 'nz', 'y', 'posto']) o[c] = b ? a[c] + (b[c] - a[c]) * t : a[c]; col.push(o) } })
+    const n = col.length, P = [], C = [], D = [], I = [], quote = RIGHE.map((d) => col.map((c) => terreno(c.x + c.nx * d, c.z + c.nz * d)))
+    const colma = quote.map((q) => { const alto = q.map((_, k) => { let m = -1e9; for (let j = Math.max(0, k - 3); j <= Math.min(n - 1, k + 3); j++) m = Math.max(m, q[j]); return m }); return alto.map((_, k) => { let t = 0, w = 0; for (let j = Math.max(0, k - 5); j <= Math.min(n - 1, k + 5); j++) { const g = 6 - Math.abs(j - k); t += alto[j] * g; w += g } return t / w }) })
+    RIGHE.forEach((d, r) => col.forEach((c, k) => {
+      const largo = Math.min(RIGHE.at(-1), c.posto), u = Math.min(1, Math.max(0, d) / largo), capo = liscio(0, 3, Math.min(k, n - 1 - k)), T = quote[r][k], X = c.x + c.nx * d, Z = c.z + c.nz * d
+      const su = Math.max(0, Math.min(colma[r][k] + 0.16, c.y + 0.3) - T) * (1 - liscio(0.35, 1, u)) * capo, b = 1 - 0.16 * (1 - liscio(0, 0.9, d))
+      P.push(X, T + 0.012 + su, Z); C.push(b, b, 0.86 * b + 0.14, (1 - liscio(0.7, 0.98, u)) * capo); ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
+    }))
+    for (let r = 0; r + 1 < RIGHE.length; r++) for (let k = 0; k + 1 < n; k++) { const a = r * n + k, b = a + 1, c = a + n, d = c + 1, v = col[k], w = col[k + 1]; if ((w.x - v.x) * v.nz - (w.z - v.z) * v.nx > 0) I.push(a, b, c, b, d, c); else I.push(a, c, b, b, c, d) }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('dati', new THREE.Float32BufferAttribute(D, 3)); g.setIndex(I); g.computeVertexNormals()
+    let su = 0; const N = g.attributes.normal; for (let k = 0; k < N.count; k++) su += N.getY(k); if (su < 0) { for (let k = 0; k < I.length; k += 3) [I[k], I[k + 1]] = [I[k + 1], I[k]]; g.setIndex(I); g.computeVertexNormals() }
+    const m = new THREE.Mesh(g, neveAttorno(ap)); m.receiveShadow = true; m.renderOrder = -1; m.matrixAutoUpdate = false; g.computeBoundingSphere(); const s = g.boundingSphere; m.userData.centro = [s.center.x, s.center.z, s.radius]; return m
+  })
 }
 /** Nastri con le impronte, stesi sulla neve. */
 export function vialetti(sentieri, quota) {
@@ -68,7 +167,7 @@ export function vialetti(sentieri, quota) {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setIndex(I); g.computeVertexNormals()
   if (g.attributes.normal.getY(0) < 0) { for (let i = 0; i < I.length; i += 3) [I[i], I[i + 1]] = [I[i + 1], I[i]]; g.setIndex(I); g.computeVertexNormals() }
-  const m = new THREE.Mesh(g, materiali().orme.base); m.receiveShadow = true; m.renderOrder = 2; return m
+  const m = new THREE.Mesh(g, materiale('orme')); m.receiveShadow = true; m.renderOrder = 2; return m
 }
 /** Il punto da cui allontanarsi se (x, z) del mondo sta dentro i muri del rifugio `c` ({ p, rot, terra }). */
 export function urtoMuri(c, x, z) {

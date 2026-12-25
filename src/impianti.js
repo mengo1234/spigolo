@@ -3,11 +3,13 @@
 // A Racines seguono il tracciato vero rispetto alla pista, anche dove la incrociano.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { materiaGente } from './attrezzi-gente.js'
 import { folla, materialeGente } from './folla.js'
-import { seggiola, cabina, morsa, targaCabina, genteSeduta, genteCabina, sciSeduti, sciCabina, vetroCabina, materialiVeicoli, colorati, gomiti, asta, PERNO, ALZATA, antaAperta, barraMossa } from './veicoli.js'
+import { seggiola, cabina, morsa, morsaFissa, targaCabina, genteSeduta, genteCabina, sciCabina, vetroCabina, materialiVeicoli, colorati, perGrandezza, sfoltisci, gomiti, asta, PERNO, ALZATA, antaAperta, barraMossa } from './veicoli.js'
 import { Figuranti } from './figuranti.js'
 import { MISURE } from './misure.js'
-import { tubi, materialeFune } from './funi.js'
+import { RF, MEZZA_TRECCIA, materialeFune, corde, cavoAlto, teso, Treccia } from './funi.js'
+import { pancia as panciaVera } from './linea.js'
 import { inverno } from './ombre.js'
 import { stazione, giroDi, neveSmossa } from './stazioni.js'
 export { stazione, annesso, ANNESSI } from './stazioni.js'
@@ -19,39 +21,47 @@ const ALTO = 12.6, BASSO = 8.4, PASSO = 62, DIST = 2.5 // altezza della fune sui
 export const inStazione = (imp) => (imp.tipo === 'cabinovia' ? 3.85 : 3.62)
 
 // ───────── Il pilone
-const ZINCO = 0x98a2aa, CHIARO = 0xb9c1c8, NERO = 0x15181c, GRIGLIA = 0x6c747b, CALCE = 0x96958e, R = 0.19, PASSO_RUOTE = 0.43, RUOTE = 10
-/** Una ruota gommata col disco forato: gira davvero (vedi il materiale della testa). */
-function ruota(x, y, z, minima) {
-  const p = [[new THREE.TorusGeometry(R - 0.032, 0.036, minima ? 4 : 6, minima ? 10 : 16), NERO, x, y, z, 0, PI / 2], [cil(R - 0.05, R - 0.05, 0.036, minima ? 8 : 16), CHIARO, x, y, z, 0, 0, PI / 2], [cil(0.045, 0.045, 0.075, 8), 0x5d666e, x, y, z, 0, 0, PI / 2]]
-  for (let k = 0; k < 5; k++) { const a = k * PI * 0.4; p.push([cil(0.026, 0.026, 0.044, 6), 0x3a4148, x, y + Math.cos(a) * 0.09, z + Math.sin(a) * 0.09, 0, 0, PI / 2]) }
+const ZINCO = 0x98a2aa, CHIARO = 0xb9c1c8, NERO = 0x15181c, GRIGLIA = 0x6c747b, CALCE = 0x96958e, GIALLO = 0xc9a21a, R = 0.215, PASSO_RUOTE = 0.5, RUOTE = 8
+/** Una ruota della rulliera: due flange di lega, la fascia di gomma con la gola consumata dalla fune, il disco coi fori d'alleggerimento, mozzo e ingrassatore. */
+function ruota(x, y, z, fuori) {
+  const giro = (p) => new THREE.LatheGeometry(p.map(([a, b]) => new THREE.Vector2(a, b)), 18).rotateZ(PI / 2), D = [[0.05, 0.026], [R - 0.075, 0.02], [R - 0.055, 0.042], [R + 0.014, 0.05], [R + 0.014, 0.036], [R - 0.01, 0.034]], p = [[giro([[R + 0.004, -0.037], [R - 0.004, 0], [R + 0.004, 0.037]]), NERO, x, y, z]]
+  p.push([giro(D.map(([a, b]) => [a, -b])), 0x8a939b, x, y, z], [giro([...D].reverse()), 0x8a939b, x, y, z], [cil(0.05, 0.055, 0.085, 9), 0x5d666e, x, y, z, 0, 0, PI / 2], [cil(0.014, 0.014, 0.1, 5), GIALLO, x + fuori * 0.01, y, z, 0, 0, PI / 2])
+  for (let k = 0; k < 5; k++) { const a = k * PI * 0.4; p.push([new THREE.CircleGeometry(0.03, 7).rotateY(fuori * PI / 2), 0x1d2226, x + fuori * 0.0265, y + Math.cos(a) * 0.1, z + Math.sin(a) * 0.1]) }
   return colorati(p)
 }
-const segna = (g, y, z, si) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = y; a[i * 3 + 1] = z; a[i * 3 + 2] = si } g.setAttribute('ruota', new THREE.BufferAttribute(a, 3)); return g }
+/** Dice a ogni vertice come si muove: ruota = [y del perno, z del perno, verso di giro], snodo = [centro della coppia, centro del quattro, lato, 1 coppia · 0,5 quattro · 0 fermo]. */
+const segna = (g, a, b) => { const n = g.attributes.position.count; for (const [nome, v] of [['ruota', a], ['snodo', b]]) { const q = new Float32Array(n * v.length); for (let i = 0; i < n; i++) q.set(v, i * v.length); g.setAttribute(nome, new THREE.BufferAttribute(q, v.length)) } return g }
+const PERNO_COPPIA = 0.1, PERNO_QUATTRO = 0.235
 /** La testa del pilone: origine sulla fune, in mezzo. giu = −1 quando la fune passa SOTTO le ruote (dove la linea piega in su). */
 function testa(giu) {
-  const p = [], q = [], yR = -giu * (R + 0.034), s0 = -giu
-  // traversa scatolata, rastremata, con le piastre; sopra il telaio per sollevare la fune
+  const p = [], q = [], yR = -giu * (R + RF), s0 = -giu, NEVE = 0xf1f5fa
+  // traversa scatolata, rastremata, con le piastre bullonate; sopra il telaio per sollevare la fune
   const tr = new THREE.BoxGeometry(2 * DIST - 0.34, 0.42, 0.36, 8, 1, 1), P = tr.attributes.position
   for (let i = 0; i < P.count; i++) if (P.getY(i) < 0) P.setY(i, P.getY(i) * (1 - 1.15 * Math.abs(P.getX(i)) / (2 * DIST - 0.34)))
-  tr.computeVertexNormals(); p.push([tr, ZINCO, 0, -0.86], [scatola(0.62, 0.5, 0.05), ZINCO, 0, -0.88, 0.2], [scatola(0.62, 0.5, 0.05), ZINCO, 0, -0.88, -0.2])
+  tr.computeVertexNormals(); p.push([tr, ZINCO, 0, -0.86]); for (const e of [-1, 1]) { p.push([scatola(0.72, 0.5, 0.05), ZINCO, 0, -0.88, e * 0.2]); for (const a of [-0.3, -0.1, 0.1, 0.3]) for (const b of [-0.18, 0.18]) p.push([cil(0.024, 0.024, 0.04, 6), 0x5d646b, a, -0.88 + b, e * 0.238, PI / 2]) }
   p.push([asta([-2.75, 1.62, 0], [2.75, 1.62, 0], 0.075, 8), CHIARO], [asta([-0.95, 1.2, 0], [0.95, 1.2, 0], 0.035, 6), CHIARO], [cil(0.012, 0.02, 0.7, 5), ZINCO, 0, 2.0])
+  // la neve ferma sulla traversa e sul telaio, più alta in mezzo
+  for (const [y, z, l, a, b] of [[-0.62, 0, 1.3, 0.1, 0.17], [1.69, 0, 1.9, 0.05, 0.07]]) { const g = new THREE.SphereGeometry(1, 10, 6, 0, 2 * PI, 0, PI / 2); p.push([g.scale(l, a, b), NEVE, y > 0 ? 0.3 : 0.25, y, z]) }
+  p.push([scatola(0.3, 0.42, 0.18), CHIARO, 0.62, -0.34, 0.24], [gomiti([[0.62, -0.55, 0.24], [0.62, -0.66, 0.24], [0.2, -0.7, 0.24], [0.1, -1.05, 0.24]], 0.016, 0.08, 5), 0x23282e]) // la cassetta dei sensori e il suo cavo
   for (const s of [-1, 1]) {
     p.push([asta([s * 0.38, -0.7, 0], [s * 1.5, 1.62, 0], 0.06, 8), CHIARO], [new THREE.TorusGeometry(0.08, 0.018, 5, 10), ZINCO, s * DIST, 1.47])
-    const x = s * DIST, in1 = x - s * 0.085, in2 = x - s * 0.15, in3 = x - s * 0.24, z = (i) => (i - (RUOTE - 1) / 2) * PASSO_RUOTE
-    for (let i = 0; i < RUOTE; i++) { q.push(segna(ruota(x, yR, z(i)), yR, z(i), 1)); p.push([cil(0.034, 0.034, 0.2, 6), ZINCO, x - s * 0.08, yR, z(i), 0, 0, PI / 2]) }
-    // bilancieri: a coppie, poi a quattro, poi il principale imperniato sulla traversa
-    for (let i = 0; i < RUOTE; i += 2) { const c = (z(i) + z(i + 1)) / 2; p.push([scatola(0.035, 0.1, PASSO_RUOTE + 0.14), ZINCO, in1, yR - s0 * 0.02 * -giu, c], [cil(0.05, 0.05, 0.1, 10), 0xc9a21a, in1, yR + s0 * 0.08, c, 0, 0, PI / 2]) }
-    for (const c of [-1.29, 0.43]) p.push([scatola(0.045, 0.13, 1.02), ZINCO, in2, yR + s0 * 0.13, c], [cil(0.06, 0.06, 0.12, 10), 0xc9a21a, in2, yR + s0 * 0.2, c, 0, 0, PI / 2]); p.push([scatola(0.045, 0.13, 0.62), ZINCO, in2, yR + s0 * 0.13, 1.6])
-    p.push([scatola(0.07, 0.18, 2.9), ZINCO, in3, yR + s0 * 0.27, 0.05], [cil(0.11, 0.11, 0.22, 14), CHIARO, in3, yR + s0 * 0.3, 0, 0, 0, PI / 2])
-    p.push([scatola(0.16, Math.abs(-0.72 - (yR + s0 * 0.3)) + 0.18, 0.24), ZINCO, in3 - s * 0.12, (-0.72 + yR + s0 * 0.3) / 2, 0]) // la staffa che lega la rulliera alla traversa
-    for (const e of [-1, 1]) p.push([gomiti([[x - s * 0.02, yR, e * 2.02], [x, yR + giu * 0.12, e * 2.24], [x + s * 0.05, yR + giu * 0.26, e * 2.36]], 0.018, 0.06, 5), 0xc9a21a], [scatola(0.05, 0.22, 0.05), 0x2b3138, in1, yR, e * 2.08]) // raccoglifune e sensore
+    const x = s * DIST, in1 = x - s * 0.1, in2 = x - s * 0.18, in3 = x - s * 0.27, z = (i) => (i - (RUOTE - 1) / 2) * PASSO_RUOTE, muove = (pezzi, cP, cQ, liv, rz) => q.push(segna(rz === undefined ? colorati(pezzi) : pezzi, [yR, rz ?? 0, rz === undefined ? 0 : giu * s], [cP, cQ, s, liv]))
+    // bilancieri: ogni ruota sta in coppia, le coppie a quattro, e il principale oscilla sul perno della traversa
+    for (let i = 0; i < RUOTE; i++) { const cP = z(i - i % 2) + PASSO_RUOTE / 2, cQ = i < 4 ? -2 * PASSO_RUOTE : 2 * PASSO_RUOTE; muove(ruota(x, yR, z(i), s), cP, cQ, 1, z(i)) }
+    for (let i = 0; i < RUOTE; i += 2) { const c = z(i) + PASSO_RUOTE / 2, cQ = i < 4 ? -2 * PASSO_RUOTE : 2 * PASSO_RUOTE, yP = yR + s0 * PERNO_COPPIA, pr = [[-0.33, 0.045], [-0.06, 0.05 + 0.07], [0.06, 0.05 + 0.07], [0.33, 0.045], [0.33, -0.045], [-0.33, -0.045]].map(([a, b]) => new THREE.Vector2(a, b * s0))
+      muove([[new THREE.ExtrudeGeometry(new THREE.Shape(s0 > 0 ? pr : [...pr].reverse()), { depth: 0.03, bevelEnabled: false }).rotateY(-PI / 2), ZINCO, in1 + 0.015, yR, c], [cil(0.052, 0.052, 0.12, 10), GIALLO, in1, yP, c, 0, 0, PI / 2], ...[0, 1].flatMap((k) => [[cil(0.036, 0.036, 0.16, 6), ZINCO, x - s * 0.06, yR, z(i + k), 0, 0, PI / 2], [cil(0.04, 0.04, 0.03, 6), 0x5d646b, in1 - s * 0.03, yR, z(i + k), 0, 0, PI / 2]])], c, cQ, 1) }
+    for (const c of [-2 * PASSO_RUOTE, 2 * PASSO_RUOTE]) { const y = yR + s0 * 0.16; muove([[scatola(0.05, 0.13, 1.16), ZINCO, in2, y, c], [scatola(0.05, 0.2, 0.34), ZINCO, in2, y + s0 * 0.02, c], [cil(0.068, 0.068, 0.13, 10), GIALLO, in2, yR + s0 * PERNO_QUATTRO, c, 0, 0, PI / 2]], c, c, 0.5) }
+    p.push([scatola(0.08, 0.19, 2.5), ZINCO, in3, yR + s0 * 0.31, 0], [scatola(0.09, 0.3, 0.5), ZINCO, in3, yR + s0 * 0.32, 0], [cil(0.12, 0.12, 0.24, 14), CHIARO, in3, yR + s0 * 0.34, 0, 0, 0, PI / 2], [cil(0.05, 0.05, 0.28, 6), 0x5d646b, in3, yR + s0 * 0.34, 0, 0, 0, PI / 2])
+    p.push([scatola(0.16, Math.abs(-0.72 - (yR + s0 * 0.34)) + 0.18, 0.26), ZINCO, in3 - s * 0.13, (-0.72 + yR + s0 * 0.34) / 2, 0]) // la staffa che lega la rulliera alla traversa
+    for (const e of [-1, 1]) p.push([gomiti([[x - s * 0.02, yR, e * 2.06], [x, yR + giu * 0.12, e * 2.26], [x + s * 0.06, yR + giu * 0.27, e * 2.4]], 0.02, 0.06, 5), GIALLO], [scatola(0.05, 0.24, 0.05), 0x2b3138, in1, yR, e * 2.1], [scatola(0.05, 0.06, 0.95), ZINCO, in3, yR + s0 * 0.31, e * 1.7], [scatola(0.3, 0.05, 0.05), ZINCO, x - s * 0.14, yR, e * 2.1], [asta([in3, yR, e * 2.1], [in3, yR + s0 * 0.31, e * 2.1], 0.025, 5), ZINCO]) // raccoglifune, con la barretta che ferma l'impianto se la fune scarrucola
     // la passerella sta all'interno, perché fuori passano i veicoli: grigliato, parapetto e battipiede
     const xc = s * 1.62; for (let k = -2.2; k <= 2.21; k += 0.2) p.push([scatola(0.6, 0.03, 0.1), GRIGLIA, xc, -0.6, k]); for (const dx of [-0.29, 0.29]) p.push([scatola(0.045, 0.08, 4.5), ZINCO, xc + dx, -0.63, 0])
     const xi = xc - s * 0.3; for (const e of [-2.2, -1.1, 1.1, 2.2]) p.push([asta([xi, -0.6, e], [xi, 0.5, e], 0.02, 5), ZINCO]); for (const y of [-0.05, 0.5]) p.push([asta([xi, y, -2.2], [xi, y, 2.2], 0.02, 5), ZINCO]); for (const e of [-1, 1]) p.push([gomiti([[xi, 0.5, e * 2.2], [xc + s * 0.3, 0.5, e * 2.2], [xc + s * 0.3, -0.6, e * 2.2]], 0.02, 0.12, 5), ZINCO])
     for (const e of [-0.9, 0.9]) p.push([asta([xc, -0.66, e], [s * 1.1, -0.95, e * 0.12], 0.03, 5), ZINCO])
+    { const g = new THREE.SphereGeometry(1, 8, 5, 0, 2 * PI, 0, PI / 2); p.push([g.scale(0.22, 0.07, 0.8), NEVE, xc, -0.59, s * 1.1]) }
   }
   for (let k = -1.25; k <= 1.26; k += 0.19) p.push([scatola(0.1, 0.03, 0.5), GRIGLIA, k, -0.6, 0.45]); p.push([scatola(2.7, 0.07, 0.04), ZINCO, 0, -0.63, 0.7]) // il passaggio fra le due
-  return mergeGeometries([segna(colorati(p), 0, 0, 0), ...q])
+  return perGrandezza([segna(colorati(p), [0, 0, 0], [0, 0, 0, 0]), ...q])
 }
 /** Il pilone in pezzi: fusto, testa (in due versi), materasso, neve al piede e la sagoma per lontano. */
 export function geometrie() {
@@ -65,7 +75,7 @@ export function geometrie() {
   fusto.push([asta([0.1, 0.4, r(0.4) + 0.02], [0.05, H - 0.1, r(H) + 0.02], 0.025, 5), 0x23282e], [scatola(0.34, 0.46, 0.2), CHIARO, 0.05, 2.9, r(2.9) + 0.1])
   const materasso = colorati([[cil(0.56, 0.6, 1.9, 22), 0xffffff, 0, 1.35], [new THREE.TorusGeometry(0.55, 0.045, 5, 22), 0xffffff, 0, 2.29, 0, PI / 2], [cil(0.585, 0.595, 0.05, 22), 0x2a2020, 0, 0.95], [cil(0.572, 0.582, 0.05, 22), 0x2a2020, 0, 1.75]])
   // la neve attorno al plinto: un collare irregolare, più scuro dove tocca il ferro
-  const anelli = [[0.5, 0.42, 0.62], [0.72, 0.4, 0.8], [1.05, 0.3, 0.95], [1.5, 0.13, 1], [2.0, 0.0, 1], [2.5, -0.35, 1]], pos = [], col = [], idx = [], n = 22
+  const anelli = [[0.5, 0.40, 0.74], [0.64, 0.42, 0.86], [0.82, 0.35, 0.95], [1.02, 0.23, 1], [1.28, 0.10, 1], [1.6, -0.04, 1], [2.1, -0.4, 1]], pos = [], col = [], idx = [], n = 30
   anelli.forEach(([q, h, c], i) => { for (let k = 0; k <= n; k++) { const a = k % n / n * 2 * PI, m = 1 + (i ? 0.14 * Math.sin(a * 2 + 1) + 0.09 * Math.sin(a * 5) : 0); pos.push(Math.cos(a) * q * m, h * (1 + 0.25 * Math.sin(a * 3 + 2)), Math.sin(a) * q * m); col.push(0.86 * c, 0.9 * c, 0.955 * c + 0.03 * (1 - c)) } })
   for (let i = 0; i + 1 < anelli.length; i++) for (let k = 0; k < n; k++) { const q = i * (n + 1) + k, w = q + n + 1; idx.push(q, q + 1, w, w, q + 1, w + 1) }
   const neve = new THREE.BufferGeometry(); neve.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); neve.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); neve.setIndex(idx); neve.computeVertexNormals()
@@ -74,25 +84,23 @@ export function geometrie() {
   for (const s of [-1, 1]) L.push([asta([s * 0.38, ALTO - 0.6, 0], [s * 1.5, ALTO + 1.77, 0], 0.07, 4), CHIARO], [scatola(0.1, 0.34, 4.1), 0x3a4148, s * DIST, ALTO - 0.06], [scatola(0.16, 0.16, 3), ZINCO, s * (DIST - 0.2), ALTO - 0.35], [scatola(0.6, 0.05, 4.4), GRIGLIA, s * 1.62, ALTO - 0.45], [scatola(0.05, 0.06, 4.4), ZINCO, s * 1.32, ALTO + 0.65])
   return { lontano: colorati(L), fusto: colorati(fusto), testa: testa(1), testaGiu: testa(-1), materasso, neve }
 }
-const giroRuote = { value: 0 }
-/** Il materiale della testa: le ruote girano e la rulliera si piega come la fune (`piega` è di ogni pilone). */
+/** Il materiale della testa: le ruote girano alla velocità della fune, i bilancieri cedono quando passa una morsa e la rulliera si piega
+ *  come la fune. `stato` è di ogni pilone: [piega, dov'è la morsa più vicina sulla fune che sale, e su quella che scende]. */
 function materialeTesta(base) {
-  const inv = inverno(base), m = base.clone()
+  const inv = inverno(base), m = base.clone(), giro = (m.userData.giro = { value: 0 })
   m.onBeforeCompile = (s, r) => {
-    inv.onBeforeCompile(s, r); s.uniforms.uGiro = giroRuote
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 ruota; attribute float piega; uniform float uGiro;')
+    inv.onBeforeCompile(s, r); s.uniforms.uGiro = giro
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec3 ruota, stato; attribute vec4 snodo; uniform float uGiro;
+      vec2 gira(vec2 v, float a){ float c=cos(a), k=sin(a); return vec2(v.x*c-v.y*k, v.x*k+v.y*c); } float cede(float x){ return x*exp(-x*x); }`)
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nif(ruota.z!=0.) objectNormal.yz=gira(objectNormal.yz,uGiro*ruota.z);')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        { float zr=position.z; if(ruota.z>.5){ vec2 d=transformed.zy-ruota.yx; float c=cos(uGiro), k=sin(uGiro); transformed.zy=ruota.yx+vec2(d.x*c-d.y*k, d.x*k+d.y*c); zr=ruota.y; } transformed.y+=piega*zr*zr; }`)
+        { float zr=position.z; if(ruota.z!=0.){ transformed.yz=ruota.xy+gira(transformed.yz-ruota.xy,uGiro*ruota.z); zr=ruota.y; }
+          if(snodo.w>.1){ float lat=sign(ruota.x), g=snodo.z>0.?stato.y:stato.z; vec2 c=vec2(ruota.x+lat*${PERNO_COPPIA},snodo.x);
+            if(snodo.w>.9) transformed.yz=c+gira(transformed.yz-c,-lat*.07*cede((g-snodo.x)/.27));
+            c=vec2(ruota.x+lat*${PERNO_QUATTRO},snodo.y); transformed.yz=c+gira(transformed.yz-c,-lat*.034*cede((g-snodo.y)/.55)); }
+          transformed.y+=stato.x*zr*zr; }`)
   }
   m.customProgramCacheKey = () => 'testa-pilone'; return m
-}
-
-/** La fune d'acciaio a trefoli. */
-export function trefoli() {
-  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d')
-  x.fillStyle = '#8b949d'; x.fillRect(0, 0, 64, 64); x.strokeStyle = '#626a72'; x.lineWidth = 5
-  for (let i = -64; i < 128; i += 16) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 40, 64); x.stroke() }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t
 }
 
 /** Il piazzale di neve battuta sotto una costruzione: piano dentro l'impronta, poi scende a raccordarsi col pendio,
@@ -129,17 +137,23 @@ const curveDi = (P) => P.map((p, i) => { if (!i || i === P.length - 1) return nu
 
 // ───────── Il convoglio: i veicoli fanno un anello solo. In linea vanno a passo costante; in stazione la morsa si stacca,
 // rallentano, girano attorno al fondo e riaccelerano. Le vecchie seggiole fisse girano alla velocità della fune.
-const PASSI = { cabinovia: [5.5, 0.9, 9], seggiovia: [4.6, 1.2, 8.4], fissa: [2.3, 2.3, 7.5] }, SPINTA = 0.95
+const PASSI = { cabinovia: [5.5, 0.9, 9], seggiovia: [4.6, 1.2, 8.4], fissa: [2.3, 2.3, 7.5] }, SPINTA = 1.38 // la rampa delle gomme finisce dove finisce la rotaia: lì la morsa ha la velocità della fune e si chiude
 function corsa(imp) {
   const fissa = imp.posti <= 2, [v, l, ogni] = PASSI[fissa ? 'fissa' : imp.tipo === 'cabinovia' ? 'cabinovia' : 'seggiovia'], zv = giroDi(imp.nome, 'valle'), zm = giroDi(imp.nome, 'monte')
   const da = -zv, a = imp.L + zm, lungo = a - da, semi = PI * DIST, rampa = (v * v - l * l) / (2 * SPINTA), kv = fissa ? 0 : zv + 1.2, km = fissa ? 0 : zm + 1.2, piena = Math.max(1, lungo - kv - km - 2 * rampa)
   const tratti = [[kv, l, l], [rampa, l, v], [piena, v, v], [rampa, v, l], [km, l, l], [semi, l, l], [km, l, l], [rampa, l, v], [piena, v, v], [rampa, v, l], [kv, l, l], [semi, l, l]].filter((t) => t[0] > 1e-6).map(([d, v0, v1]) => ({ d, v0, v1, t: 2 * d / (v0 + v1), acc: (v1 * v1 - v0 * v0) / (2 * d) }))
+  tratti.forEach((q, i) => { q.prima = tratti[(i + tratti.length - 1) % tratti.length].acc })
   const T = tratti.reduce((s, q) => s + q.t, 0), n = Math.max(2, Math.round(T / ogni))
-  return { v, da, a, lungo, semi, T, n, ogni: T / n,
-    dove(t) { t = ((t % T) + T) % T; let d = 0; for (const q of tratti) { if (t <= q.t) return [d + q.v0 * t + q.acc * t * t / 2, q.acc]; t -= q.t; d += q.d } return [0, 0] },
+  // dove stanno le morse sulla fune: s = fase ± fune passata, a passo costante
+  let d0 = 0, t0 = 0; const fasi = []; for (const q of tratti) { if (q.d === piena && q.v0 === v && q.v1 === v && fasi.length < 2) fasi.push(fasi.length ? a + lungo + semi - d0 + v * t0 : da + d0 - v * t0); d0 += q.d; t0 += q.t }
+  return { v, da, a, lungo, semi, T, n, ogni: T / n, fasi, fissa, rampa: 1.2 + rampa, // da qui in fuori la morsa va come la fune
+   
+    dove(t) { t = ((t % T) + T) % T; let d = 0; for (const q of tratti) { if (t <= q.t) return [d + q.v0 * t + q.acc * t * t / 2, q.acc, t, q.prima]; t -= q.t; d += q.d } return [0, 0, 0, 0] },
     quando(d) { let t = 0; for (const q of tratti) { if (d <= q.d) return t + (q.acc ? (Math.sqrt(q.v0 * q.v0 + 2 * q.acc * d) - q.v0) / q.acc : d / q.v0); t += q.t; d -= q.d } return t }, // dopo quanto tempo ha fatto d metri
     passo(s) { let d = Math.max(0, s - da); for (const q of tratti) { if (d <= q.d) return Math.sqrt(q.v0 * q.v0 + 2 * q.acc * d); d -= q.d } return v } }
 }
+/** Dov'è la morsa più vicina a un pilone, in metri lungo la linea (negativa = più a valle). */
+const morsaVicina = (imp, s, lato) => { const h = imp.passoMorse, q = (((lato > 0 ? s - imp.fasi[0] - imp.corda : s - imp.fasi[1] + imp.corda) % h) + h) % h; return q < h / 2 ? -q : h - q }
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
 const su = new THREE.Vector3(0, 1, 0), uno = new THREE.Vector3(1, 1, 1), M = new THREE.Matrix4(), MM = new THREE.Matrix4(), C = new THREE.Matrix4(), A = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), PV = new THREE.Matrix4(), PALLA = new THREE.Sphere()
 
@@ -148,10 +162,10 @@ export class Impianti {
     this.centro = centro; this.gruppo = new THREE.Group(); scena.add(this.gruppo); this.lista = []; this.G = geometrie()
     const pilone = std(0xffffff, { vertexColors: true, metalness: 0.55, roughness: 0.45 }), pad = (c) => inverno(std(c, { vertexColors: true, roughness: 0.82 }))
     this.m = {
-      pilone: inverno(pilone), testa: materialeTesta(pilone), lontano: std(0xffffff, { vertexColors: true, metalness: 0.5, roughness: 0.5 }), neve: neveSmossa(),
-      materasso: pad(0xc9311f), arancio: pad(0xe05a1a), veicoli: materialiVeicoli(), fune: std(0xffffff, { map: trefoli(), metalness: 0.6, roughness: 0.38 }), cabina: vetroCabina(),
+      pilone: inverno(pilone), zinco: pilone, lontano: std(0xffffff, { vertexColors: true, metalness: 0.5, roughness: 0.5 }), neve: neveSmossa(),
+      materasso: pad(0xc9311f), arancio: pad(0xe05a1a), veicoli: materialiVeicoli(), fune: std(0x9aa1a7, { metalness: 0.72, roughness: 0.42 }), cabina: vetroCabina(),
     }
-    this.m.funeSottile = materialeFune(this.m.fune); this.m.cabinaMia = vetroCabina(); this.m.cabinaMia.opacity = 0.16
+    this.treccia = new Treccia(this.m.fune); this.m.cabinaMia = vetroCabina(); this.m.cabinaMia.opacity = 0.16
     this.cache = new Map()
   }
 
@@ -169,8 +183,10 @@ export class Impianti {
   /** Piloni e veicoli di una linea dentro `gruppo`. La linea sa dire: L, punto(s) → [x, z], quota(s), giro(s) (dove guarda chi sale),
    *  suolo(x, z) e dove posano i piloni (pali = [[s, curva]]). Vale per il mondo aperto e per le gare. */
   monta(imp, gruppo) {
-    const G = this.G, m = this.m, ist = (geo, mat, quanti, ombra = false) => { const o = new THREE.InstancedMesh(geo, mat, Math.max(1, quanti)); o.count = 0; o.castShadow = ombra; o.receiveShadow = true; o.frustumCulled = false; gruppo.add(o); return o }
-    imp.stazioni = []
+    const G = this.G, m = this.m, ist = (geo, mat, quanti, ombra = false) => { const o = new THREE.InstancedMesh(geo, mat, Math.max(1, quanti)); o.count = 0; o.castShadow = ombra; o.receiveShadow = true; o.frustumCulled = false; gruppo.add(o); return sfoltisci(o) }
+    gruppo.add(this.treccia.o); imp.stazioni = []; imp.corsa = corsa(imp); imp.fasi = imp.corsa.fasi; imp.passoMorse = imp.corsa.v * imp.corsa.ogni; imp.corda = 0
+    imp.freccia ??= panciaVera; imp.cala = imp.corsa.fissa ? () => 0 : (s) => 0.11 * (1 - smooth(6.6, 8.6, Math.min(imp.valle ? s : 99, imp.monte ? imp.L - s : 99))) // in stazione la fune scende sotto le morse aperte
+    imp.mFune = this.forme('mf' + imp.nome, () => materialeFune(m.fune)); imp.mTesta = this.forme('mt' + imp.nome, () => materialeTesta(m.zinco)); Object.assign(imp.mFune.userData.stato.fase.value, { x: imp.fasi[0], y: imp.fasi[1] }); imp.mFune.userData.stato.passo.value = imp.passoMorse; imp.mFune.userData.stato.quota.value = 0.05 + 0.05 * (imp.nome.length % 3)
     imp.piloni = imp.pali.map(([s, curva]) => {
       const [x, z] = imp.punto(s), y = imp.quota(s), h = imp.suolo(x, z), k = (y - h) / (ALTO + 0.15), rot = Q.setFromAxisAngle(su, imp.giro(s)).clone(), w = 3.2 // i piloni più bassi hanno il fusto più corto
       const pend = -Math.atan((imp.quota(s + w) - imp.quota(s - w)) / (2 * w)), n = new THREE.Vector3(imp.suolo(x - 1.2, z) - imp.suolo(x + 1.2, z), 2.4, imp.suolo(x, z - 1.2) - imp.suolo(x, z + 1.2)).normalize()
@@ -179,37 +195,42 @@ export class Impianti {
         testa: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), rot.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), pend)), uno),
         neve: new THREE.Matrix4().compose(new THREE.Vector3(x, h - 0.03, z), new THREE.Quaternion().setFromUnitVectors(su, n), uno) }
     })
-    const n = imp.piloni.length, vicini = Math.min(n, 12), pieghevole = (geo) => { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(geo.attributes)) g.setAttribute(k, a); g.setAttribute('piega', new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, vicini)), 1)); return g }
+    const n = imp.piloni.length, vicini = Math.min(n, 12), pieghevole = (geo) => { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(geo.attributes)) g.setAttribute(k, a); g.setAttribute('stato', new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, vicini) * 3), 3)); g.userData.gradini = geo.userData.gradini; return g }
     imp.vicini = [ist(G.fusto, m.pilone, vicini, true), ist(G.materasso, /Saxner|Rinneralm|Enzian|Racines-Giovo|Wasserfalleralm/.test(imp.nome) ? m.arancio : m.materasso, vicini, true)]; imp.piedi = ist(G.neve, m.neve, vicini)
-    imp.teste = [ist(pieghevole(G.testa), m.testa, vicini, true), ist(pieghevole(G.testaGiu), m.testa, vicini, true)]; imp.lontani = ist(G.lontano, m.lontano, n)
+    imp.teste = [ist(pieghevole(G.testa), imp.mTesta, vicini, true), ist(pieghevole(G.testaGiu), imp.mTesta, vicini, true)]; imp.lontani = ist(G.lontano, m.lontano, n)
 
     // i veicoli: interi da vicino, sagome leggere più in là
     const v = m.veicoli, nv = 24, lontani = 90, F = imp.tipo === 'cabinovia' ? this.forme('cabina', cabina) : this.forme('s' + imp.posti + imp.nome, () => seggiola(imp.posti, imp.nome)), avvisa = (e) => console.warn('[folla]', e)
     imp.numeri = this.numeri(imp, F, gruppo, nv); imp.valle0 = imp.punto(0); imp.monte0 = imp.punto(imp.L); folla().then((f) => { imp.vivi = new Figuranti(imp, gruppo, f, v.ferro) }).catch(avvisa)
-    imp.corsa = corsa(imp); imp.gente = []; imp.cupole = []; imp.morse = ist(this.forme('morsa', () => ({ g: morsa() })).g, v.ferro, nv, true)
+    imp.gente = []; imp.cupole = []; imp.morse = ist(this.apribile(this.forme(imp.posti <= 2 ? 'morsaFissa' : 'morsa', () => ({ g: imp.posti <= 2 ? morsaFissa() : morsa() })).g, nv), v.morsa, nv)
     if (imp.tipo === 'cabinovia') {
       const t = this.forme('targa', targaCabina)
       imp.veicoli = [ist(F.ferro, v.ferro, nv, true), ist(F.guscio, v.scocca, nv, true), ist(F.vetro, m.cabina, nv), ist(F.nero, v.sedile, nv, true), ist(t.g, t.m, nv)]
       imp.ante = [ist(F.ante[0], v.scocca, nv), ist(F.ante[1], v.scocca, nv), ist(F.vetriAnte[0], m.cabinaMia, nv), ist(F.vetriAnte[1], m.cabinaMia, nv)]; imp.leggeri = [ist(F.lontano, v.scocca, lontani), null]
       imp.vetroMio = ist(F.vetro, m.cabinaMia, 1) // il vetro della tua cabina è più chiaro: ti si deve vedere
-      imp.gente.push(ist(this.forme('sci-cabina', () => ({ g: sciCabina() })).g, v.ferro, nv)); folla().then((f) => imp.gente.push(ist(this.forme('gc', () => ({ g: genteCabina(f) })).g, materialeGente, nv))).catch(avvisa)
+      imp.gente.push(ist(this.forme('sci-cabina', () => ({ g: sciCabina() })).g, materiaGente(), nv)); folla().then((f) => imp.gente.push(ist(this.forme('gc', () => ({ g: genteCabina(f) })).g, materialeGente, nv))).catch(avvisa)
     } else {
       imp.veicoli = [ist(F.telaio, v.ferro, nv, true), ist(F.sedili, v.sedile, nv, true)]; imp.barra = ist(F.barra, v.ferro, nv); imp.leggeri = [ist(F.lontanoSu, v.lontano, lontani), ist(F.lontanoGiu, v.lontano, lontani)]
       if (F.vetro) imp.cupole = [ist(F.vetro, v.cupola(F.stile), nv), ist(F.bordo, v.scocca, nv)]
-      imp.gente.push(ist(this.forme('sci' + imp.posti, () => ({ g: sciSeduti(imp.posti) })).g, v.ferro, nv)); folla().then((f) => imp.gente.push(ist(this.forme('g' + imp.posti, () => ({ g: genteSeduta(f, imp.posti) })).g, materialeGente, nv, true))).catch(avvisa)
+      folla().then((f) => imp.gente.push(ist(this.forme('g' + imp.posti, () => ({ g: genteSeduta(f, imp.posti) })).g, materialeGente, nv, true))).catch(avvisa)
     }
+    for (const o of [...imp.veicoli, ...(imp.ante ?? []), ...imp.cupole, ...imp.leggeri, ...imp.gente, imp.barra, imp.morse, imp.numeri, imp.vetroMio]) if (o) o.userData.inAria = true // appesi alla fune: la prova degli appoggi li lascia stare
   }
 
+  apribile(geo, nv) { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(geo.attributes)) g.setAttribute(k, a); g.setAttribute('apre', new THREE.InstancedBufferAttribute(new Float32Array(nv), 1)); g.userData.gradini = geo.userData.gradini; return g }
+  /** Le funi di un impianto del mondo aperto: l'anello traente e il cavo dei comandi sopra i piloni. */
+  funi(imp) { const F = corde(imp, imp.mFune, DIST), alto = cavoAlto(imp, imp.mFune); if (alto.length) { const o = F[0]; o.geometry = mergeGeometries([o.geometry, ...alto.map((q) => q.geometry)]); o.geometry.computeBoundingSphere(); o.geometry.boundingSphere.radius += 1.5 } return F } // il cavo sta nella prima maglia: un disegno in meno
   numeri(imp, F, gruppo, nv) { // il numero di ogni veicolo: la cella della tela la sceglie l'istanza
     const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(F.numero.attributes)) g.setAttribute(k, a); g.setIndex(F.numero.index); g.setAttribute('cella', new THREE.InstancedBufferAttribute(new Float32Array(nv), 1))
     const o = new THREE.InstancedMesh(g, this.m.veicoli.numeri, nv); o.count = 0; o.frustumCulled = false; gruppo.add(o); return o
   }
 
   /** Posa la stazione di un capo: le si dice com'è il suolo lì attorno e dove passa la fune, così niente resta sospeso. */
-  posaStazione(imp, capo) {
+  posaStazione(imp, capo, manto = false) {
     const valle = capo === 'valle', [x, z] = imp.punto(valle ? 0 : imp.L), giro = imp.giro(valle ? 0 : imp.L) + (valle ? PI : 0), y = imp.suolo(x, z), c = Math.cos(giro), s = Math.sin(giro)
-    const S = stazione(imp, capo, { suolo: (a, b) => imp.suolo(x + a * c + b * s, z - a * s + b * c) - y, corda: (b) => imp.quota(Math.min(imp.L - 3.4, Math.max(3.4, valle ? -b : imp.L + b))) - y })
-    S.position.set(x, y, z); S.rotation.y = giro; S.userData.corsa = () => (imp.tempo ?? 0) * imp.corsa.v; imp.stazioni.push({ S, x, z, via: null, n: 0 }); return S
+    const corda = (b, k) => { const q = Math.min(imp.L - 3.4, Math.max(3.4, valle ? -b : imp.L + b)); return imp.quota(q) - k * imp.cala(q) - y }
+    const S = stazione(imp, capo, { manto, suolo: (a, b) => imp.suolo(x + a * c + b * s, z - a * s + b * c) - y, corda: (b) => corda(b, 0), fune: (b) => corda(b, 1), passo: (b) => imp.corsa.passo(valle ? -b : imp.L + b), vFune: imp.corsa.v, rampa: imp.corsa.rampa })
+    S.position.set(x, y, z); S.rotation.y = giro; if (valle && S.userData.nastro) imp.nastro = { y, zN: S.userData.nastro }; S.userData.tempo = () => imp.tempo ?? 0; imp.stazioni.push({ S, x, z, via: null, n: 0 }); return S
   }
 
   /** Da che parte si guarda: quello che sta alle spalle, oltre l'ombra che può fare, non si disegna. */
@@ -218,26 +239,27 @@ export class Impianti {
 
   /** Muove una linea: chi guarda sta in (x, y, z). In linea i veicoli dondolano appena; se ci sei seduto tu, il convoglio va al tuo passo. */
   muoviLinea(imp, x, y, z, t) {
-    giroRuote.value = t * 24 % (2 * PI)
     for (const q of imp.stazioni) { // da lontano restano i corpi grossi: scritte, vetri chiari, orme, gente e puleggia non si leggono più
       const via = Math.hypot(q.x - x, q.z - z) > MISURE.stazioniIntere, n = q.S.children.length; if (via === q.via && n === q.n) continue; q.via = via; q.n = n
       q.S.traverse((o) => { if (o.isMesh && (o.material.transparent || o.material.map || o.geometry.attributes.position.count < 130 || o.material === materialeGente || o.material.userData.piccola)) o.visible = !via })
     }
-    let a = 0, f = 0; const h = [0, 0]
-    for (const p of imp.piloni) {
-      const d = Math.hypot(p.x - x, p.z - z); if (!this.davanti(p.x, p.y, p.z, d)) continue
-      if (d < MISURE.piloniVicini && a < imp.piedi.instanceMatrix.count) { for (const o of imp.vicini) o.setMatrixAt(a, p.m); imp.piedi.setMatrixAt(a, p.neve); a++; const k = p.giu ? 1 : 0, T = imp.teste[k]; T.setMatrixAt(h[k], p.testa); T.geometry.attributes.piega.setX(h[k]++, p.piega) } else if (d < MISURE.piloniLontani) imp.lontani.setMatrixAt(f++, p.m)
-    }
-    for (const o of [...imp.vicini, imp.piedi]) { o.count = a; o.visible = a > 0; o.instanceMatrix.needsUpdate = true }
-    imp.teste.forEach((o, k) => { o.count = h[k]; o.visible = h[k] > 0; o.instanceMatrix.needsUpdate = o.geometry.attributes.piega.needsUpdate = true })
-    imp.lontani.count = f; imp.lontani.visible = f > 0; imp.lontani.instanceMatrix.needsUpdate = true
-
     const K = imp.corsa, [sc0] = imp.proietta(x, z), sc = imp.mia ? Math.min(imp.L, imp.mia.s) : sc0, [cx, cz] = imp.punto(sc), vicino = Math.hypot(cx - x, cz - z) < 800, soglia = imp.tipo === 'cabinovia' ? MISURE.cabineVicine : MISURE.seggioleVicine, quanti = Math.min(23, MISURE.veicoliVicini)
     const mia = imp.mia, sopra = !!mia // sei su questo impianto? Allora sotto di te c'è la tua seggiola (o la tua cabina)
     const dt = t - (imp.tPrima ?? -1e9); imp.tPrima = t
     if (mia?.aggancia) { mia.aggancia = false; imp.tempo = K.quando(Math.max(0, mia.s - K.da)) - (imp.tipo === 'cabinovia' ? 1 : 0) * K.ogni } // a ogni stacco il convoglio si mette in fase: la tua è una delle vuote
     else if (dt < 0 || dt > 1) imp.tempo = t; else imp.tempo += sopra && dt > 0 && imp.sPrima !== undefined ? Math.min(8, Math.max(0, (sc - imp.sPrima) / dt / K.passo(sc))) * dt : dt
     imp.sPrima = sopra ? sc : undefined
+    this.muoviFune(imp, t)
+    let a = 0, f = 0, palo = 1e9, veicolo = sopra ? 0 : 1e9; const h = [0, 0], nitido = Math.min(1.6, MISURE.minuterie / 90) // da qui in poi: quanto è vicino il più vicino, per togliere i pezzetti
+    for (const p of imp.piloni) {
+      const d = Math.hypot(p.x - x, p.z - z); if (!this.davanti(p.x, p.y, p.z, d)) continue
+      palo = Math.min(palo, Math.hypot(d, p.y - y)); if (d < MISURE.piloniVicini && a < imp.piedi.instanceMatrix.count) { for (const o of imp.vicini) o.setMatrixAt(a, p.m); imp.piedi.setMatrixAt(a, p.neve); a++; const k = p.giu ? 1 : 0, T = imp.teste[k]; T.setMatrixAt(h[k], p.testa); T.geometry.attributes.stato.setXYZ(h[k]++, p.piega, morsaVicina(imp, p.s, 1), morsaVicina(imp, p.s, -1)) } else if (d < MISURE.piloniLontani) imp.lontani.setMatrixAt(f++, p.m)
+    }
+    for (const o of [...imp.vicini, ...imp.teste]) o.userData.vicino = palo / nitido
+    for (const o of [...imp.vicini, imp.piedi]) { o.count = a; o.visible = a > 0; o.instanceMatrix.needsUpdate = true }
+    imp.teste.forEach((o, k) => { o.count = h[k]; o.visible = h[k] > 0; o.instanceMatrix.needsUpdate = o.geometry.attributes.stato.needsUpdate = true })
+    imp.lontani.count = f; imp.lontani.visible = f > 0; imp.lontani.instanceMatrix.needsUpdate = true
+
     let n = 0, g = 0; const l = [0, 0]
     const intero = (pieno, alzata, numero, s, vetro = true, barra) => {
       const ferma = 1 - smooth(5, 8.5, Math.min(s, imp.L - s)) // nelle stazioni la porta è aperta e la barra è su
@@ -245,11 +267,11 @@ export class Impianti {
       if (imp.barra) imp.barra.setMatrixAt(n, C.multiplyMatrices(M, barraMossa(A, barra ?? (imp.posti <= 2 ? ferma : 1 - smooth(8, 15, s) * smooth(8, 17, imp.L - s)))))
       imp.numeri.setMatrixAt(n, M); imp.numeri.geometry.attributes.cella.setX(n, numero % 100)
       for (const o of imp.veicoli) if (vetro || !imp.vetroMio || o !== imp.veicoli[2]) o.setMatrixAt(n, M)
-      imp.morse.setMatrixAt(n, MM); if (imp.cupole.length) { cupolaMondo(C, M, A, alzata); for (const o of imp.cupole) o.setMatrixAt(n, C) }
+      imp.morse.setMatrixAt(n, MM); imp.morse.geometry.attributes.apre.setX(n, K.fissa ? 0 : 1 - smooth(8.1, 8.9, Math.min(s, imp.L - s))); if (imp.cupole.length) { cupolaMondo(C, M, A, alzata); for (const o of imp.cupole) o.setMatrixAt(n, C) }
       n++; if (pieno) { for (const o of imp.gente) o.setMatrixAt(g, M); g++ }
     }
     if (vicino) for (let i = 0; i < K.n; i++) {
-      const [d, acc] = K.dove(imp.tempo + i * K.ogni); let s, lat, gira = 0
+      const [d, acc, da, prima] = K.dove(imp.tempo + i * K.ogni); let s, lat, gira = 0
       if (d < K.lungo) { s = K.da + d; lat = 1 } else if (d < K.lungo + K.semi) { const u = (d - K.lungo) / DIST; s = K.a + DIST * Math.sin(u); lat = Math.cos(u); gira = -u } else if (d < 2 * K.lungo + K.semi) { s = K.a - (d - K.lungo - K.semi); lat = -1; gira = PI } else { const u = (d - 2 * K.lungo - K.semi) / DIST; s = K.da - DIST * Math.sin(u); lat = -Math.cos(u); gira = PI - u }
       if (Math.abs(s - sc) > MISURE.veicoliLontani || (sopra && lat > 0 && Math.abs(s - sc) < 9)) continue
       const q = Math.min(imp.L - 3.4, Math.max(3.4, s)), yaw = imp.giro(q), [px, pz] = imp.punto(s), sale = d < K.lungo
@@ -257,8 +279,12 @@ export class Impianti {
       const libero = smooth(6, 20, Math.min(s, imp.L - s)), dist = Math.hypot(V.x - x, V.z - z); if (!this.davanti(V.x, V.y, V.z, dist)) continue
       const pieno = imp.tipo === 'cabinovia' ? (sale || gira === PI ? s > -0.2 && s < imp.L - 1.2 && (sale ? i % 4 !== 1 : i % 5 === 2) : false) : sale && s > 0.5 && s < imp.L - 0.5 && i % 3 !== 0
       if (dist < soglia && n < quanti) {
-        const larga = acc * 0.07 * smooth(0, 1.2, Math.abs(acc)) // in accelerazione il veicolo resta un po' indietro
-        M.compose(V, Q.setFromEuler(E.set(larga + 0.011 * libero * Math.sin(t * 1.9 + i * 2.4), yaw + gira, 0.013 * libero * Math.sin(t * 1.27 + i * 1.7))), uno)
+        veicolo = Math.min(veicolo, Math.hypot(dist, V.y - y) - 2.5)
+        // il pendolo: quando la spinta cambia il veicolo la insegue e ci ballonzola sopra; ogni rulliera gli dà un colpetto; il vento lo culla
+        const molla = (tau, k) => Math.exp(-0.42 * tau) * Math.cos(k * tau), dir = sale ? 1 : -1, capo = Math.min(s, imp.L - s); let colpo = 0
+        if (libero > 0) { let vic = 1e9; for (const p of imp.piloni) { const m = (s - p.s) * dir; if (m > 0 && m < vic) vic = m } if (vic < 40) { const tau = vic / K.v; colpo = 0.034 * Math.exp(-0.45 * tau) * Math.sin(1.9 * tau) } }
+        const larga = K.fissa ? 0 : 0.062 * (acc + (prima - acc) * molla(da, 1.9)), raffica = 0.6 + 0.4 * Math.sin(t * 0.21 + s * 0.004), sale2 = pieno && capo < 9 && gira !== PI ? 0.012 * Math.sin(t * 5.1 + i) * smooth(9, 5, capo) * smooth(-1.5, 0.5, s) : 0 // chi sale e si siede lo fa ballare
+        M.compose(V, Q.setFromEuler(E.set(larga + colpo + 0.009 * libero * Math.sin(t * 1.9 + i * 2.4), yaw + gira, sale2 + 0.017 * libero * raffica * Math.sin(t * 1.27 + i * 1.7))), uno)
         MM.compose(V, Q.setFromEuler(E.set(-Math.atan((imp.quota(q + 0.6) - imp.quota(q - 0.6)) / 1.2) * (sale ? 1 : gira === PI ? -1 : 0), yaw + gira, 0)), uno)
         // la cupola: aperta in stazione; in linea chiusa sulle vuote e su chi ha freddo
         const chiusa = pieno && i % 4 !== 1 ? 0 : sale ? smooth(10, 24, s) * (1 - smooth(-24, -10, s - imp.L)) : smooth(10, 24, imp.L - s) * smooth(8, 20, s)
@@ -271,11 +297,24 @@ export class Impianti {
       V.set(px + Math.cos(yaw) * DIST, imp.quota(q) + mia.su, pz - Math.sin(yaw) * DIST); M.compose(V, Q.setFromAxisAngle(su, yaw), uno); MM.compose(V, Q.setFromEuler(E.set(-Math.atan((imp.quota(q + 0.6) - imp.quota(q - 0.6)) / 1.2), yaw, 0)), uno)
       M.compose(V, Q.setFromEuler(E.set(mia.dondola, yaw, mia.rolla)), uno); intero(false, mia.cupola, imp.nome.length * 7, mia.s, false, mia.barra); tua = 1; if (imp.vetroMio) imp.vetroMio.setMatrixAt(0, M)
     }
-    imp.numeri.geometry.attributes.cella.needsUpdate = true; imp.vivi?.muovi(x, z, imp.tempo, t)
+    imp.numeri.geometry.attributes.cella.needsUpdate = imp.morse.geometry.attributes.apre.needsUpdate = true; imp.vivi?.muovi(x, z, imp.tempo, t)
+    for (const o of [...imp.veicoli, ...imp.cupole, imp.morse, ...(imp.ante ?? []), ...(imp.barra ? [imp.barra] : []), ...imp.gente]) o.userData.vicino = veicolo / nitido
     for (const o of [...imp.veicoli, ...imp.cupole, imp.morse, imp.numeri, ...(imp.ante ?? []), ...(imp.barra ? [imp.barra] : [])]) { o.count = imp.vetroMio && o === imp.veicoli[2] ? n - tua : n; o.visible = o.count > 0; o.instanceMatrix.needsUpdate = true }
     if (imp.vetroMio) { imp.vetroMio.count = tua; imp.vetroMio.visible = tua > 0; imp.vetroMio.instanceMatrix.needsUpdate = true }
     imp.leggeri.forEach((o, k) => { if (o) { o.count = l[k]; o.visible = l[k] > 0; o.instanceMatrix.needsUpdate = true } })
     for (const o of imp.gente) { o.count = g; o.visible = g > 0; o.instanceMatrix.needsUpdate = true }
+  }
+
+  /** Quanta fune è passata: da qui il giro dei trefoli, delle ruote e delle pulegge. Dove l'occhio è a pochi metri si posa la treccia coi trefoli in rilievo. */
+  muoviFune(imp, t) {
+    const st = imp.mFune.userData.stato, K = imp.corsa; imp.corda = K.v * imp.tempo; st.corda.value = imp.corda % imp.passoMorse; st.arco.value = imp.corda % 3700; imp.mTesta.userData.giro.value = imp.corda / R % (2 * PI)
+    if (this.trecciaT !== t) { this.trecciaT = t; this.trecciaD = MISURE.treccia; this.treccia.o.visible = false; if (this.conTreccia) this.conTreccia.pezzo.value.z = 0; this.conTreccia = null }
+    const c = this.occhio?.position; if (!c || !imp.arcoDi || imp.L < 40) return
+    const [s1, l] = imp.proietta(c.x, c.z), s = Math.min(imp.L - 3.45 - MEZZA_TRECCIA, Math.max(3.45 + MEZZA_TRECCIA, s1)), lato = l > 0 ? 1 : -1, y = imp.quota(s), d = Math.hypot(l - lato * DIST, y - c.y, s1 - s)
+    if (d > this.trecciaD) return
+    if (this.conTreccia) this.conTreccia.pezzo.value.z = 0
+    this.trecciaD = d; this.conTreccia = st; const viva = (q) => imp.quota(q) - imp.cala(q) + teso(imp, q, lato)
+    const u = this.treccia.u; u.uVero.value = imp.arcoDi(s, lato); u.uArco.value = st.arco.value; u.uQuota.value = st.quota.value; st.pezzo.value.set(s, lato, this.treccia.posa(imp, s, lato, DIST, viva, d), 0)
   }
 
   /** Le linee di gara e di lezione: qui si parla in metri di pista (z = −s, il monte sta all'inizio). */
@@ -302,17 +341,13 @@ export class Impianti {
       }
       posti.sort((a, b) => b - a) // dalla valle al monte
       const P = posti.map((s) => [imp.a - s, altezza(this.x(imp, s), -s) + (tipo.get(s) ?? ALTO)]), curve = curveDi(P)
-      imp.punto = (s) => { const q = imp.a - s; return [this.x(imp, q), -q] }; imp.quota = (s) => quotaLinea(P, curve, s); imp.suolo = altezza
+      imp.punto = (s) => { const q = imp.a - s; return [this.x(imp, q), -q] }; imp.quota = (s) => quotaLinea(P, curve, s); imp.suolo = altezza; imp.sostegni = P; imp.curve = curve; imp.freccia = pancia
       imp.giro = (s) => { const q = Math.min(imp.L - 2, Math.max(2, s)), [ax] = imp.punto(q - 2), [bx] = imp.punto(q + 2); return Math.atan2(bx - ax, 4) }
       imp.proietta = (x, z) => { const s = imp.a + z, [px] = imp.punto(s); return [Math.min(imp.L, Math.max(0, s)), x - px] }
       imp.pali = P.map(([s], i) => [s, curve[i], tipo.get(imp.a - s)]).filter(([, , q]) => q === undefined || q === BASSO)
       this.monta(imp, this.gruppo)
       // le funi, continue da un capo all'altro
-      for (const [lato, dy, r] of [[-DIST, 0, 0.034], [DIST, 0, 0.034], [0, 1.77, 0.012]]) {
-        const da = dy ? imp.pali[0][0] : def.valle ? 3.4 : 0, a = dy ? imp.pali.at(-1)[0] : def.monte ? imp.L - 3.4 : imp.L, linea = [], n = Math.max(2, Math.ceil((a - da) / 2.5)); if (a - da < 5) continue
-        for (let k = 0; k <= n; k++) { const s = da + (a - da) * k / n, [x, z] = imp.punto(s), g = imp.giro(s); linea.push(new THREE.Vector3(x + Math.cos(g) * lato, imp.quota(s) + dy, z - Math.sin(g) * lato)) }
-        for (const g of tubi(linea, r, 1e9)) { const f = new THREE.Mesh(g, this.m.funeSottile); f.userData.mio = true; f.frustumCulled = false; this.gruppo.add(f) }
-      }
+      for (const f of [...corde(imp, imp.mFune, DIST, { valle: !!def.valle, monte: !!def.monte }), ...cavoAlto(imp, imp.mFune)]) { f.userData.mio = true; f.frustumCulled = false; this.gruppo.add(f) }
       for (const [, , , capo] of capi) {
         const [x, z] = imp.punto(capo === 'valle' ? 0 : imp.L), base = altezza(x, z), o = { position: new THREE.Vector3(x, base, z), rotation: { y: imp.giro(capo === 'valle' ? 0 : imp.L) + (capo === 'valle' ? PI : 0) } }
         const piazzale = scarpata(altezza, o, 9, -14, 18, NEVE), suolo = imp.suolo; piazzale.position.copy(o.position); piazzale.rotation.y = o.rotation.y; piazzale.userData.mio = true; this.gruppo.add(piazzale)

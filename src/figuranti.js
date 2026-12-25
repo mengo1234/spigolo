@@ -3,7 +3,7 @@
 // si vedono sedute, quindi il passaggio dal nastro al sedile non salta. Tutto è funzione del tempo del convoglio: niente stato.
 import * as THREE from 'three'
 import { materialeGente, gruppoDiGente, CAMMINATORI, PASSO } from './folla.js'
-import { occupati, seduto, sciAiPiedi } from './veicoli.js'
+import { occupati, seduto } from './veicoli.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { MISURE } from './misure.js'
 import { uscita } from './salita.js'
@@ -11,7 +11,8 @@ import { uscita } from './salita.js'
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
 const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(1, 1, 1), SU = new THREE.Vector3(0, 1, 0)
 const NASTRO = 1.05, RIGA = 1.7, RIGHE = 3 // velocità del nastro, distanza fra le file, quante file oltre a chi è sul nastro
-const NASTRI = new Set(['Blosegg', 'Malga Calice']) // chi non ha il nastro d'imbarco alto un palmo
+/** Quanto è alto, sopra la quota della stazione, il pavimento d'imbarco: prima il tappeto, poi il nastro (stazioni.js, imbarco). Gli sci ci salgono dolcemente. */
+const pavimento = ({ zN }, z) => Math.max(0.133 * smooth(zN + 0.95, zN + 0.25, z), 0.064 * smooth(zN + 2.6, zN + 1.9, z)) * smooth(-0.5, 0.1, z)
 const CANCELLO = { 'Malga Calice': 7.9, Blosegg: 2.4 } // dove aspetta la prima fila (z di stazione)
 
 // ───────── Una fila è una maglia sola, ma ognuno si muove per conto suo: ogni vertice sa di chi è («chi»: centro x, z e numero), ogni fila
@@ -31,25 +32,34 @@ function personale(base, chiave) {
   m.customProgramCacheKey = () => 'fila-' + chiave; return m
 }
 const BUIO = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); BUIO.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', DICHIARA + '#include <common>').replace('#include <begin_vertex>', '#include <begin_vertex>' + PERSONA); s.fragmentShader = 'varying float vVia;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', SVANISCE + '#include <clipping_planes_fragment>') }; BUIO.customProgramCacheKey = () => 'fila-buio'
-let GENTE = null; const FERRI = new Map()
-const conChi = (g, x, z, n) => { const q = g.attributes.position.count, a = new Float32Array(q * 3); for (let i = 0; i < q; i++) { a[i * 3] = x; a[i * 3 + 1] = z; a[i * 3 + 2] = n } g.setAttribute('chi', new THREE.BufferAttribute(a, 3)); return g }
+let GENTE = null
+// chi ha la tavola avanza tutto intero (il suo centro è messo lontano): a passi alternati la tavola si piegherebbe a metà
+const conChi = (g, x, z, n, tavola) => { if (tavola) x -= 9; const q = g.attributes.position.count, a = new Float32Array(q * 3); for (let i = 0; i < q; i++) { a[i * 3] = x; a[i * 3 + 1] = z; a[i * 3 + 2] = n } g.setAttribute('chi', new THREE.BufferAttribute(a, 3)); return g }
+
+const SPOGLI = new Map(), SCI = 10 // la zona «sci» in PARTE di folla.js
+/** La stessa persona a mani libere: gli stessi vertici, con un indice che salta gli sci (si riconoscono dalla zona del colore). */
+function senzaSci(g) {
+  if (SPOGLI.has(g)) return SPOGLI.get(g); const zone = g.userData.zone, n = g.index ? g.index.count : g.attributes.position.count, idx = []; if (!zone) return g
+  for (let i = 0; i < n; i += 3) { const v = [0, 1, 2].map((k) => (g.index ? g.index.getX(i + k) : i + k)); if (zone[v[0]] >> 6 !== SCI) idx.push(...v) }
+  const s = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) s.setAttribute(k, a); s.morphAttributes = g.morphAttributes; s.morphTargetsRelative = g.morphTargetsRelative; s.setIndex(idx); s.boundingSphere = g.boundingSphere; s.boundingBox = g.boundingBox; SPOGLI.set(g, s); return s
+}
 
 export class Figuranti {
-  constructor(imp, gruppo, F, ferro) {
+  constructor(imp, gruppo, F) {
     this.imp = imp; this.cabine = imp.tipo === 'cabinovia'; this.gruppo = new THREE.Group(); gruppo.add(this.gruppo); this.n = 0
     const metti = (g, m, q) => { const o = new THREE.InstancedMesh(g, m, q); o.count = 0; o.visible = false; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; this.gruppo.add(o); return o }
     if (!this.cabine) {
       this.posti = occupati(imp.posti)
       const luogo = this.posti.map((i) => [seduto(imp.posti, i) * 1.03, 0.12 * Math.sin(i * 2.3)]); this.centri = luogo.map((q) => q[0])
-      if (!GENTE) GENTE = personale(materialeGente, 'gente'); if (!FERRI.has(ferro)) FERRI.set(ferro, personale(ferro, 'sci'))
-      const gg = mergeGeometries(this.posti.map((i, n) => conChi(gruppoDiGente(F, [{ posa: 'coda', giacca: i * 7 + imp.posti, x: luogo[n][0], y: 0, z: luogo[n][1] }]), ...luogo[n], n))), gs = mergeGeometries(luogo.map((q, n) => conChi(sciAiPiedi([q]), ...q, n)))
+      GENTE ??= personale(materialeGente, 'gente')
+      const gg = mergeGeometries(this.posti.map((i, n) => conChi(gruppoDiGente(F, [{ posa: 'coda', giacca: i * 7 + imp.posti, x: luogo[n][0], y: 0, z: luogo[n][1] }]), ...luogo[n], n, F.persona('coda', i * 7 + imp.posti, 1).userData.tavola)))
       this.scarti = [0, 1, 2, 3].map(() => new THREE.InstancedBufferAttribute(new Float32Array(FILE * 4), 4)); this.mosse = new THREE.InstancedBufferAttribute(new Float32Array(FILE * 3), 3)
-      for (const g of [gg, gs]) { this.scarti.forEach((a, k) => g.setAttribute('m' + k, a)); g.setAttribute('mossa', this.mosse) }
-      this.gente = [metti(gg, GENTE, FILE)]; this.sci = [metti(gs, FERRI.get(ferro), FILE)]; this.gente[0].customDepthMaterial = BUIO; this.sci[0].castShadow = false
+      this.scarti.forEach((a, k) => gg.setAttribute('m' + k, a)); gg.setAttribute('mossa', this.mosse)
+      this.gente = [metti(gg, GENTE, FILE)]; this.gente[0].customDepthMaterial = BUIO
     } else this.gente = []
     this.piedi = [] // chi cammina davvero: maglie coi fotogrammi del passo
     const cammina = (v) => { const o = new THREE.Mesh(F.camminatore(v, 1), materialeGente); o.visible = false; o.castShadow = o.receiveShadow = true; o.updateMorphTargets(); this.gruppo.add(o); return o }
-    if (this.cabine) this.piedi = Array.from({ length: 8 }, (_, i) => cammina([0, 2, 1, 0][i % 4] % CAMMINATORI.length))
+    if (this.cabine) this.piedi = Array.from({ length: 8 }, (_, i) => { const o = cammina([0, 2, 1, 0][i % 4] % CAMMINATORI.length); o.userData = { con: o.geometry, senza: senzaSci(o.geometry) }; return o })
     const chi = imp.nome.length % 2 ? 1 : 3; this.addetto = cammina(chi); this.vesti = [this.addetto.geometry, null]; setTimeout(() => { this.vesti[1] = F.camminatore(chi, 0) }, 3000 + imp.nome.length * 90) // a due passi da te è fatto più fine
   }
 
@@ -87,7 +97,7 @@ export class Figuranti {
     for (const [j, p] of [[i, 1 - f], [(i + 1) % 6, f]]) if (j) w[j - 1] += p * (1 - fermo)
     w[5] = fermo
   }
-  nascondi() { if (this.n === 0) return; this.n = 0; for (const o of [...this.gente, ...(this.sci ?? [])]) { o.count = 0; o.visible = false } for (const o of this.piedi) o.visible = false; this.addetto.visible = false }
+  nascondi() { if (this.n === 0) return; this.n = 0; for (const o of this.gente) { o.count = 0; o.visible = false } for (const o of this.piedi) o.visible = false; this.addetto.visible = false }
 
   /** `t` è il tempo del convoglio, `ora` quello vero; (x, z) chi guarda; tuo: ci sei seduto tu. */
   muovi(x, z, t, ora) {
@@ -95,7 +105,7 @@ export class Figuranti {
     if (Math.min(dv, dm) > MISURE.figuranti) return this.nascondi()
     this.n = 1; const W = this.base(capo), K = i.corsa
     // l'addetto: fa tre passi, si ferma a guardare la linea, torna
-    let [ax, az] = capo === 'valle' ? (this.cabine ? [-5.6, -2] : [-4.9, -0.6]) : (this.cabine ? [5.4, -3] : [5.3, 0.4]); const giro = 14, arrivi = capo === 'monte' && ((i.mia && i.mia.s > i.L - 9 ? (this.ospite = ora) : this.ospite ?? -99) > ora - 9), u = arrivi ? 0 : (ora % giro) / giro, va = smooth(0.08, 0.3, u) - smooth(0.58, 0.8, u), strada = va * 3.2, mosso = (u > 0.08 && u < 0.3) || (u > 0.58 && u < 0.8)
+    let [ax, az] = capo === 'valle' ? (this.cabine ? [-5.6, -3.9] : [-4.9, -0.6]) : (this.cabine ? [5.4, -3] : [5.3, 0.4]); const giro = 14, arrivi = capo === 'monte' && ((i.mia && i.mia.s > i.L - 9 ? (this.ospite = ora) : this.ospite ?? -99) > ora - 9), u = arrivi ? 0 : (ora % giro) / giro, va = smooth(0.08, 0.3, u) - smooth(0.58, 0.8, u), strada = va * 3.2, mosso = (u > 0.08 && u < 0.3) || (u > 0.58 && u < 0.8)
     const guarda = capo === 'valle' ? 1.15 : -1.15, dritto = u < 0.44 ? 0 : Math.PI, k = mosso ? 1 : 0, svolta = smooth(0.02, 0.08, u) * (1 - smooth(0.3, 0.36, u)) + smooth(0.52, 0.58, u) * (1 - smooth(0.8, 0.86, u))
     if (arrivi) { if (this.cabine) ax = 8.4, az = -6; else ax = 5.8, az = -5.2 } // arrivi tu: ti lascia passare
     const fine = Math.min(dv, dm) < 22 && this.vesti[1]; this.addetto.geometry = fine || this.vesti[0]
@@ -104,7 +114,7 @@ export class Figuranti {
     let conta = 0; const N = this.posti.length
     const metti = (p, yaw, inclina, siede, dove, alzata, scarto, fianco = 0) => { // scarto(n) → [di lato, lungo] nelle coordinate di stazione, rispetto alla fila
       if (conta >= FILE) return
-      Q.setFromAxisAngle(SU, yaw); if (inclina) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), inclina)); if (fianco) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), fianco)); M.compose(P.set(...p), Q, S); this.sci[0].setMatrixAt(conta, M); this.gente[0].setMatrixAt(conta, M)
+      Q.setFromAxisAngle(SU, yaw); if (inclina) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), inclina)); if (fianco) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), fianco)); M.compose(P.set(...p), Q, S); this.gente[0].setMatrixAt(conta, M)
       this.mosse.setXYZ(conta, siede, dove, alzata); for (let n = 0; n < N; n++) { const [u, v] = scarto(n), A = this.scarti[n >> 1].array, k = conta * 4 + (n & 1) * 2; A[k] = u; A[k + 1] = v } conta++
     }
     const sale = K.da < 0.5 ? 0.5 - K.da : 0, scende = i.L - 0.5 - K.da // strada fatta quando ci si siede e quando ci si alza
@@ -117,7 +127,7 @@ export class Figuranti {
       if (capo === 'valle') {
         const tau = ((tSale - q) % K.T + K.T) % K.T; if (tau > fila + K.ogni * RIGHE) continue
         const r = Math.max(0, (tau - fila) / K.ogni), b = Math.floor(r), f = r - b, coda = (u) => zC + RIGA * (b + smooth(0.55, 0.8, u)), zq = tau < fila ? -0.5 + tau * NASTRO : coda(f), aperto = fila - tau
-        const w = W(-2.5, zq, 0.03); w[1] += (NASTRI.has(i.nome) ? 0 : 0.115) * smooth(7.8, 7.3, zq) * smooth(-0.5, 0.1, zq)
+        const w = W(-2.5, zq, 0.03); { const su = i.nastro && pavimento(i.nastro, zq); if (su) w[1] = Math.max(w[1], i.nastro.y + su) }
         // in coda ci si fa avanti uno dopo l'altro e nessuno sta allineato; aperto il cancelletto si parte chi prima chi dopo, e sul nastro si è pari
         metti(w, w[3] + Math.PI, 0, smooth(0.42, 0.04, tau), zq, 99, (k) => {
           const R = RITARDO[(k + n * 3) % 8], storto = 0.2 * Math.sin(n * 3.1 + k * 2.3), largo = 0.1 * Math.sin(n * 1.7 + k * 4.1)
@@ -134,7 +144,7 @@ export class Figuranti {
         }, Math.atan((h(1.6, 0) - h(-1.6, 0)) / 3.2) * piano)
       }
     }
-    for (const o of [this.gente[0], this.sci[0]]) { o.count = conta; o.visible = conta > 0; o.instanceMatrix.needsUpdate = true } this.mosse.needsUpdate = true; for (const a of this.scarti) a.needsUpdate = true
+    for (const o of this.gente) { o.count = conta; o.visible = conta > 0; o.instanceMatrix.needsUpdate = true } this.mosse.needsUpdate = true; for (const a of this.scarti) a.needsUpdate = true
   }
 
   /** Cabinovia: quattro per volta, entrano mentre la cabina passa piano lungo il marciapiede. */
@@ -144,15 +154,16 @@ export class Figuranti {
       if (c % 4 === 1) continue
       const q = ((t + c * K.ogni) % K.T + K.T) % K.T
       for (let j = 0; j < 4 && n < this.piedi.length; j++) {
-        const s0 = valle ? -2.6 + j * 0.75 : i.L - 1.6 + j * 0.8, tq = K.quando(s0 - K.da) // quando la porta gli passa davanti
+        const s0 = valle ? -1.9 + j * 0.75 : i.L - 1.6 + j * 0.8, tq = K.quando(s0 - K.da) // quando la porta gli passa davanti
         if (valle) {
           const tau = ((tq - q) % K.T + K.T) % K.T; if (tau > K.ogni * 2) continue
-          const entra = 1 - smooth(0, 1.5, tau), r = Math.max(0, tau / K.ogni - 0.3), fila = r * 3.6, z = -s0 + 1.35 * (1 - entra) + Math.min(fila, 3.6 * 1.7), x = lato * (2.5 + 0.55 + 1.35 * (1 - entra) + 0.25 * (j % 2) * (1 - entra)), va = tau < 1.5 || r > 0
-          this.passo(this.piedi[n++], W(x, z, su), Math.PI - lato * 1.1 * entra * (1 - entra) * 4 * -1, fila + entra * 1.6, va ? 0 : 1)
+          const entra = 1 - smooth(0, 2.6, tau), r = Math.max(0, tau / K.ogni - 0.3), fila = r * 3.6, z = -s0 + 1.1 * (1 - entra) ** 2 + Math.min(fila, 3.6 * 1.7), x = lato * (3.05 + (2.3 + 0.25 * (j % 2)) * (1 - entra * entra)), va = tau < 2.6 || r > 0 // la fila sta fuori dalle colonne: prima si va avanti, poi si taglia verso la porta
+          const o = this.piedi[n]; o.geometry = tau < 1.5 ? o.userData.senza : o.userData.con // sulla porta gli sci sono già nel portasci
+          this.passo(this.piedi[n++], W(x, z, su), Math.PI - lato * 1.1 * entra * (1 - entra) * 4 * -1, fila + entra * 2.7, va ? 0 : 1)
         } else {
           const tau = q - tq; if (tau < 0 || tau > 11) continue
-          const esce = smooth(0, 1.6, tau), d = Math.max(0, tau - 1.1) * 1.15
-          this.passo(this.piedi[n++], W(lato * (3.05 + 1.5 * esce + 0.05 * d), 1.6 - j * 0.8 + 0.8 * esce + d, su), lato * 1.4 * (1 - smooth(1, 2.2, tau)), esce * 1.5 + d, 0)
+          const esce = smooth(0, 1.6, tau), d = Math.max(0, tau - 1.1) * 1.15, o = this.piedi[n]; o.geometry = tau < 1.1 ? o.userData.senza : o.userData.con // appena fuori li sfila e se li mette in spalla
+          this.passo(this.piedi[n++], W(lato * (3.05 + 2.5 * esce + 0.02 * d), 1.2 - j * 0.8 + 0.8 * esce * esce + d, su), lato * 1.4 * (1 - smooth(1, 2.2, tau)), esce * 2.6 + d, 0)
         }
       }
     }

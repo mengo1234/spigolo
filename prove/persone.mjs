@@ -20,7 +20,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Pro
 try {
   const p = await b.newPage(); if (process.env.LIVELLO) await p.evaluateOnNewDocument((l) => { window.__gente = l }, process.env.LIVELLO); await p.setViewport({ width: +(process.env.L ?? 1000), height: +(process.env.A ?? 750) })
   p.on('pageerror', (e) => console.log('ERR', e.stack?.split('\n').slice(0, 4).join(' | '))); p.on('console', (m) => /error|warn/i.test(m.type()) && !/404|GPU stall/.test(m.text()) && console.log('·', m.text().slice(0, 600)))
-  p.setDefaultTimeout(400000); await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'")
+  p.setDefaultTimeout(400000); await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.vivo")
   await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci'")
   await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important } .schermo, .schermo * { visibility: hidden !important }' })
   await p.evaluate(() => { const S = __s.S, sc = __s.scena; S.fase = 'foto'; sc.passo = () => {}; sc.tu.gruppo.visible = false; sc.bloccaQualita = true; sc.scala = 1; sc.dimensiona() })

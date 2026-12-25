@@ -7,7 +7,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Pro
 try {
   const p = await b.newPage(); await p.setViewport({ width: 412, height: 915 })
   p.on('pageerror', (e) => console.log('ERR', e.stack?.split('\n').slice(0, 4).join(' | ')))
-  await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/prove/film.html`); await p.waitForFunction('window.pronto', { timeout: 120000 })
+  await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/prove/film.html`); await p.waitForFunction('window.pronto', { timeout: 120000, polling: 200 })
   const opz = { ...(E.N && { n: +E.N }), ...(E.VISTE && { viste: E.VISTE.split(',') }), ...(E.DA && { da: +E.DA }), ...(E.A && { a: +E.A }), ...(E.W && { w: +E.W }), ...(E.H && { h: +E.H }) }
   for (const n of voglio.length ? voglio : await p.evaluate(() => Object.keys(COPIONI).filter((k) => !k.endsWith('-s')))) {
     const u = await p.evaluate((n, o) => window.film(n, o), n, opz); writeFileSync(`${dir}/${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')); console.log(`${dir}/${n}.jpg`)

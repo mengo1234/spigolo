@@ -60,14 +60,14 @@ export class Giochi {
     const f = this.pedane.passo(dt, d); if (f) { G.pedana(); A.avviso('Folata!', 'bene', 1000) }
     for (const e of this.cubi.passo(dt, S, A, G)) this.cubo(e, S, A, G)
     this.nevischio.passo(dt, d); this.zampillo.passo(dt, d)
-    P.lista.forEach((V, i) => { const b = this.segni[i], l = Math.hypot(d.x - V.X[0], d.z - V.Z[0]); b.visible = !gara && !T && l > 26 && l < 420; if (b.visible) { b.position.set(V.X[0], this.altezza(V.X[0], V.Z[0]) + 9.5, V.Z[0]); b.userData.metri(l); b.material.opacity = Math.min(1, (420 - l) / 110 + 0.2) } })
+    P.lista.forEach((V, i) => { const b = this.segni[i], l = Math.hypot(d.x - V.X[0], d.z - V.Z[0]); b.visible = !gara && !T && !S.fermati && l > 26 && l < 420; if (b.visible) { b.position.set(V.X[0], this.altezza(V.X[0], V.Z[0]) + 9.5, V.Z[0]); b.userData.metri(l); b.material.opacity = Math.min(1, (420 - l) / 110 + 0.2) } })
     if (this.tinta !== T?.V) { this.tinta = T?.V; const b = document.getElementById('garaBox'); if (b) b.style.background = T ? T.V.colore : '' }
     return P.riquadro()
   }
 
   /** La camera: quando la valanga si stacca si gira un attimo a mostrartela; i colpi la fanno tremare. */
   regia(d, pos, mira) {
-    const T = this.percorsi.attiva, q = T?.sguardo ?? 0, f = d.scossa ?? 0
+    const T = this.percorsi.attiva ?? this.storia, q = T?.sguardo ?? 0, f = d.scossa ?? 0
     if (q && !d.caduta) {
       const m = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, a = Math.PI * 0.9 * m(0, 0.4, q) * (1 - m(1.35, 1.9, q)), c = Math.cos(a), s = Math.sin(a), k = a / Math.PI, y = d.y ?? 0
       for (const v of [pos, mira]) { const x = v.x - d.x, z = v.z - d.z; v.x = d.x + x * c - z * s; v.z = d.z + x * s + z * c }

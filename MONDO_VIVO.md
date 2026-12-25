@@ -13,6 +13,7 @@ Racines diventa un gioco a mondo aperto, come i grandi giochi d'azione ma sugli 
 |---|---|---|
 | `sparo` | `{ x, y, z, dx, dy, dz, da: 'tu' o 'carabiniere' }` | armi |
 | `colpito` | `{ chi: 'gente', 'animale', 'carabiniere' o 'tu', rif, x, y, z, vx, vz, come: 'sparo', 'palla' o 'scontro', giu }` | armi, incontri |
+| `botto` | `{ x, y, z, r, forza: 0..1, tipo: 'granata', 'granataNeve' o 'botti' }`: uno scoppio; chi ha oggetti che volano o si rovesciano li muove da qui | armi |
 | `paura` | `{ x, z, r, perche }` | armi, animali |
 | `reato` | `{ tipo: 'sparo', 'ferito', 'animale' o 'rissa', x, z, gravita: 1..3 }` | armi, incontri |
 | `ricercato` | `{ stelle: 0..5 }` | carabinieri |
@@ -22,6 +23,8 @@ Racines diventa un gioco a mondo aperto, come i grandi giochi d'azione ma sugli 
 | `acquisto`, `consuma` | `{ id, prezzo }` | rifugio, zaino |
 | `energia` | `{ quanta: 0..1, livello: 'piena', 'media', 'bassa' o 'finita' }` (solo ai cambi di livello) | stanchezza |
 | `fine` | `{ come: 'lupi' }` | finale |
+| `animale` | `{ specie, stato: 'ferito', 'morto' o 'scontro', x, z, rif, come }` | animali |
+| `frasca` | `{ x, z, forza }` | alberi |
 | `missione` | `{ id, stato: 'parte', 'passo', 'fatta' o 'persa' }` | storia |
 
 ## Comandi
@@ -39,8 +42,32 @@ Chi ha bisogno di un gesto non legge né la fotocamera né i tasti: ascolta `viv
 
 Il joystick manda i suoi comandi da `src/comandi.js`; quelli del corpo li manda il modulo che li inventa, passando da `src/gesti.js`. In prova si simulano con `vivo.manda('comando', …)`.
 
+Il corpo: `src/scelta-corpo.js` manda `si` e `no` (piegarsi e tenere) e `zaino`. Chi deve far scegliere usa `new Scelta()` e chiama `passo(m, dt)` solo mentre la scelta è aperta.
+
+## Stanchezza, rifugi, zaino, finale
+`src/sopravvivi.js` tiene insieme tutto: `vivi` a ogni quadro, `smetti` quando si esce, `affamato(S)` prima di scegliere la meta della guida, `dentro()` per le prove.
+- `src/fiato.js` energia, caldo e giri di testa; `src/dispensa.js` cibi, prezzi e carte dei rifugi (solo numeri: si provano da riga di comando).
+- `src/bancone.js`, `src/locanda.js`, `src/lavoretto.js` il banco, il menu e il vassoio; `src/oste.js` chi sta dietro al banco e l'ospite seduto (persone di `mondo.persone`; se mancano, bicchieri e piatti si muovono da soli); l'evento `avviso` (`stanco`, `riserva`, `tasca`) dice che le forze calano, `io.vita.tasca` se la caramella d'emergenza c'è ancora; `src/zaino.js` che cosa c'è nello zaino e la mano che ci pesca (il modello è di `src/zaini.js`); `src/sacca.js` lo zaino aperto: comando `zaino` da fermi, si guarda e si sceglie; in corsa esce da sé la cosa giusta; `src/finale.js`, `src/notte.js`, `src/voci-notte.js` la notte; i lupi sono quelli di `src/animali-branco.js`, scaricati prima che serva. `src/tavola-riposo.js` tutto questo per chi va in tavola.
+- `src/scultura.js` è la bottega dei modelli morbidi: forme fuse, tornio, legno, vetro, pasta. Va bene per qualunque oggetto nuovo.
+- Un quadro si prende così: `d.ritocca(posa, dt)` cambia la posa pronta, `d.ripresa(pos, mira)` sposta la camera, `d.rollio` la inclina, `d.trattieni` ferma la discesa per quel quadro.
+- Mentre si è al banco o nel finale `S.fermati` è vero e `vivo.padrone` è `rifugio` o `finale`: gli altri aspettano.
+
 ## Animali
-`mondo.animali?.branco({ x, z, quanti })` torna `{ passo(dt), corre(x, z), attacca(), togli(), lupi }`. Se manca, chi lo chiede se la cava da solo.
+`mondo.animali?.branco({ x, z, quanti, da })` (`da`: da quanti metri partono, di solito 54) torna `{ passo(dt), corre(x, z), attacca(), togli(), lupi }`. Se manca, chi lo chiede se la cava da solo. Questi lupi li muove solo il `passo(dt)` di chi li ha chiesti: si avvicinano fra gli alberi e girano attorno finché non si chiama `attacca()`. In più ci sono `modo` ('accosta', 'gira', 'attacca', 'via') e `addosso` (quanti sono arrivati). Vengono avanti uniti e si aprono solo nell'ultimo tratto. `mondo.animali.notte` (0 giorno, 1 notte) accende gli occhi: lo scrive chi fa la notte. Gocce e pozze passano da `mondo.animali.tracce.metti(IMPRONTA.goccia | IMPRONTA.pozza, …)`: chi ha un sangue suo può prenderle da lì.
+
+`mondo.animali.mira(x, y, z, dx, dy, dz)` torna il primo animale sulla linea, `{ rif, x, y, z, dist, parte }`, o `null`. `parte` è 'testa', 'collo', 'cuore', 'corpo' o 'zampa'. I cani dei rifugi non si mirano né si colpiscono. Poi si manda `colpito` con `chi: 'animale'` e quel `rif`; `giu: true` abbatte, `giu: false` ferisce soltanto, senza `giu` decide il punto.
+
+Gli animali ascoltano `sparo`, `paura` e `colpito`. `mondo.animali.notte` (0..1) accende gli occhi al buio e fa avvicinare i lupi. Nel giro senza fotocamera, nei primi passi e in gara restano sullo sfondo: niente scontri, lupi o abbai. Il sangue segue `io.sangue`.
+
+## Armi, paura, carabinieri
+Tutto passa da `src/azione.js` (`extra.azione`). Chi porta nel mondo qualcuno o qualcosa che si può colpire non deve chiamare niente: basta che si faccia trovare.
+- **Persone fuori dalle piste** (rifugi, incontri): `mondo.persone = { mira(ox, oy, oz, dx, dy, dz, max), vicine(x, z, r, lista) }`; `mira` torna `{ t, y, rif }`, `rif` ha `x y z alto` e, se è un bambino, `bambino: true`: allora il colpo non parte. La persona presa arriva come `colpito` con `chi: 'gente'` e quel `rif`: a farla cadere pensa chi la muove.
+- **Animali**: vedi sopra; arriva `colpito` con `chi: 'animale'`, senza `giu`.
+- **Sangue**: `azione.sangue.schizzo(x, y, z, dx, dy, dz, forza)`, `.macchia(x, z, disegno, larga, lunga, giro, forza, secondi)`, `.striscia(stato, x, z, forza)`. È a numero chiuso e rispetta già `io.sangue`.
+- **Corpi con le ossa** (`src/corpo-vero.js`): entro 28 m carabinieri e sciatori in azione (spaventati o colpiti) prendono un corpo di `persone-corpo.js`, sei per volta al massimo; oltre 34 m tornano a `folla.js`. `azione.veri.veste(n, chi, giunti, dist, dt)` lo dà a una figura, `azione.veri.lascia(n)` lo rende. Le ferite su questi corpi sono `Carne` (`src/ferite-ossa.js`) e seguono la pelle.
+- **Rifugi e animali**: la gente delle terrazze e gli animali cadono da soli; `src/festa-colpita.js` aggiunge ferite, gocce e pozze, anche sopra la pedana. Gli animali tengono le loro ferite sul pelo e decidono quanto è grave; sulla neve il sangue è uno solo. Chi cerca bersagli usa `bestie(mondo, x, z, r)` di `src/armi.js`; `mondo.animali.mira(…)` torna `{ rif, x, y, z, dist, parte }`.
+- Una posa può tenere un'arma con `p.tiene` anche in tavola: `src/tavola-posa.js` lascia libere le braccia tranne in caduta e nelle prese.
+- `azione.occupato` è vero mentre si mira o si viene arrestati; `azione.carabinieri.caccia.stelle` è il livello di ricerca.
 
 ## Persone (feste e terrazze dei rifugi)
 `mondo.persone` c'è da quando nasce il mondo aperto (`src/persone.js`); chi lo usa si accontenta anche se manca (`mondo.persone?.…`). Tutte le quote e le misure sono in metri, nelle coordinate del mondo.
@@ -76,16 +103,53 @@ Basta **una** delle due strade: chiamare `persone.butta(rif, …)`, oppure manda
 `vivo.occupa(nome, peso)` prima di prendersi schermo, voce o camera; `vivo.lascia(nome)` alla fine. Pesi: incontro 1, rifugio 2, missione 2, arresto 3, finale 4.
 
 ## Memoria (in `io`, salvata con `memoria`)
-`io.monete` c'è già: si paga con quelle. Nuovi: `io.vita = { energia, zaino: { id: quanti } }`, `io.trama` (missioni; `io.storia` è già lo storico delle discese, non toccarlo), `io.sangue` (acceso; interruttore nel menu).
+`io.monete` c'è già: si paga con quelle. Nuovi: `io.vita = { energia, zaino: { id: quanti }, caldo, ebbro }`, `io.trama` (missioni; `io.storia` è già lo storico delle discese, non toccarlo), `io.sangue` (acceso; interruttore nel menu).
+
+## Convivere con storia e incontri
+- `S.fermati` è vero durante un dialogo o una missione: chi mette altro in pista (cubi, cartelli, percorsi) si fa da parte. `segnali.zitti` spegne i cartellini di gare e stelle.
+- Un dialogo occupa `incontro` (peso 1), una missione `missione` (peso 2): chi occupa con un peso più alto li chiude puliti, e la missione resta da rifare.
+- `S.R.extra.vivi.H` è il copione: `H.storia.ora` la missione in corso, `H.dialogo` il dialogo aperto. Si legge, non si scrive.
+- Chi ascolta `comando` solo per parlare lo dichiara nella funzione (`soli: ['parla', 'si', 'no']`, come in `src/copione.js`): con le levette si accendono allora solo parla, sì e no, senza mira e colpo.
+- Le missioni leggono `sparo` (spaventa il camoscio e chi pedini) e `ricercato`; non mandano `fine`.
+
+## Cielo, ora e tempo (`mondo.cielo`, `src/cielo.js`)
+```js
+mondo.cielo.ora(18.2, 60)          // arriva alle 18:12 in un minuto; senza secondi cambia subito; ora() dice che ora è
+mondo.cielo.meteo('nevicata', 40)  // sereno · variabile · velato · coperto · nevicata · bufera · nebbia; meteo() dice che tempo fa
+mondo.cielo.auto = false           // chi racconta una storia ferma il pomeriggio e il tempo che cambiano da soli; poi rimette true
+```
+- `mondo` qui è il mondo aperto (`scena.ap`). Il sole sorge verso le 6:50 e tramonta verso le 17:40; luce d'oro dalle 16:30, crepuscolo fino alle 18:40, poi notte piena con luna e finestre accese.
+- **Chi vuole il buio chiama `ora`**: sole, luna, neve, foschia, finestre, insegne ed esposizione seguono insieme. Non scurire a parte luci, nebbia o materiali: si scurirebbe due volte.
+- Le finestre e le lampade leggono `LUCE.uGiorno` (y = finestre accese, w = notte 0-1). Il chiarore sulla neve attorno ai rifugi lo mette il cielo da solo.
+
+## Stare nell'insieme (luce, neve, contatto)
+Ogni materiale di three.js riceve da solo stesso sole, stesso cielo, stessa aria, ombre di monti e nuvole, colori da cose vere e neve al piede (`src/luce.js`). Chi scrive un modello non deve fare niente. Le eccezioni:
+
+| cosa serve | come |
+|---|---|
+| si muove (persone, sci, animali, veicoli): niente neve al piede | `senzaPiede(oggetto)` da `src/luce.js`; i corpi con le ossa ne sono già fuori |
+| una tinta che non va toccata | `materiale.userData.insieme = [colori, piede]`, 0-1 ciascuno |
+| un `onBeforeCompile` definito sull'oggetto | chiamare `aggancia(materiale, s)` in fondo |
+| neve ammucchiata attorno a un palo, un masso, una macchina | `cumuli(ap, [{ x, z, r, alto, largo }])` da `src/appoggio.js`: è lo stesso manto del terreno, senza bordo |
+| un edificio | `appoggia(ap, o, { muri, piani, sentieri })`: neve ai muri, scarpata a valle, vialetti |
+| sta in aria apposta (monete, seggiole, insegne appese) | `oggetto.userData.inAria = true`, così la prova non lo segna |
+| ombra anche da lontano | `oggetto.layers.enable(STRATO)` da `src/ombre-lontane.js` |
+| quota giusta | `ap.altezza(x, z)` |
+
+- Chi disegna già l'ombra negli angoli dentro il modello (`occlusione.js`) scurisca solo gli angoli suoi: l'ombra al piede la mette `src/contatti.js`.
+- I costi stanno tutti in `ASPETTO` (`src/aspetto.js`), un numero per voce, con la tabella `LIVELLI`. Una trama nuova del paesaggio passa da `nitida(trama)`.
+- Prove: `node prove/amalgama.mjs cartella [viste]` scatta le viste fisse (`ORA=18 METEO=nevicata LIVELLO=leggera`); `node prove/appoggi.mjs` cerca ciò che galleggia o è sepolto e deve finire a zero.
 
 ## Misura
 - Scorre sangue, ma i bambini e i gruppi della scuola di sci non si possono mirare né colpire: se si spara, escono di scena. Nessuna tortura, nessuno smembramento.
 - Niente stemmi, marchi o persone vere. I carabinieri si capiscono dalla divisa blu con la banda rossa.
-- Nessun vicolo cieco: senza monete, senza forze o in arresto si riparte sempre, da un rifugio, con la guida che dice dove andare.
+- Nessun vicolo cieco: senza monete, senza forze o in arresto si riparte sempre (da un rifugio; dopo un arresto dalla stazione a valle più vicina), con la guida che dice dove andare.
 - Il quadro resta entro i 60 al secondo del Pixel 10 Pro XL: poche animazioni vicine, il resto semplificato, niente memoria nuova a ogni quadro.
 
 ## Prove su un altro computer
 `CHROME=/percorso/di/chrome ANGOLO=swiftshader node prove/avventura.mjs` (server: `node node_modules/vite/bin/vite.js --port 5410 --strictPort`). Senza queste variabili valgono i percorsi di Windows.
+
+Le prove dell'azione: `node prove/armi.mjs` (oppure solo `conti`, `gioco`, `corpo`, o una parte: `gioco:arresto,fuga`), `node prove/caccia.mjs 30` per la tabella degli inseguimenti, `node prove/armi-foto.mjs cartella sangue caduta caccia` per le foto.
 
 ## Caschi e occhiali (`src/caschi.js`)
 

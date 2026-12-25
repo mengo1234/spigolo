@@ -3,6 +3,7 @@
 import { dalTetto, tavoloCheCrolla, coperta, griglia, spruzza } from './follie.js'
 import * as THREE from 'three'
 import { Cantiere, materiali, tavolo, ombrellone, sciPiantati, bandiera, botte, legnaia, alberello, lavagna, caso } from './edile.js'
+import { posa } from './fabbrica.js'
 import { Via } from './persone.js'
 const PI = Math.PI, C3 = new THREE.Color()
 let MM
@@ -156,6 +157,6 @@ export const TEMI = { "Ratschingser Stub'n": { fai: scatenata, volume: 1 }, 'Sax
 export function terrazza(nome, W, D, suolo) {
   const C = new Cantiere(), M = legni(), S = new Copione(), cosa = {}, tema = TEMI[nome]; S.suolo = suolo
   pavimento(C, M, W, D, suolo, nome === 'Kalcheralm' ? [M.mieleP, M.laricePP ?? M.lariceP] : [M.assi, M.assi, M.assiB]); tema.fai(C, M, S, W, D, cosa)
-  const G = new THREE.Group(), R = C.chiudi({ lato: .6, voxel: .2, suolo: 0 }); G.add(R, ...stese(W, D, suolo)); for (const m of S.mobili) G.add(m.o); S.distanza = R.userData.distanza
+  const G = new THREE.Group(), R = posa(C, { lato: .6, voxel: .2, suolo: 0 }); G.add(R, ...stese(W, D, suolo)); for (const m of S.mobili) G.add(m.o); S.distanza = R.userData.distanza
   const pav = { w: W / 2, d: D / 2 }; S.dentro = (x, z) => Math.abs(x) < pav.w && Math.abs(z) < pav.d; S.cosa = cosa; return { G, S }
 }
