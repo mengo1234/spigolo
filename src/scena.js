@@ -117,7 +117,7 @@ export class Scena {
     if (this.saliva) lascia(M.impianti, this.tu); this.saliva = false; this.tu.gruppo.rotation.order = 'XYZ'
     const rot = d.rotta, x = d.x, z = d.z, suolo = M.altezza(x, z), quota = d.y ?? suolo
     const p = { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0, spazza: d.spazza ?? 0 }
-    this.tu.applica(posaCaduta(posaTrick(p, posa, d.trick), d.caduta)); this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick) // nella neve fresca sci e scarponi spariscono sotto
+    const q = posaCaduta(posaTrick(p, posa, d.trick), d.caduta); this.tu.applica(d.ritocca?.(q, dt) ?? q); this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick) // nella neve fresca sci e scarponi spariscono sotto
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
     this.sbuffi(p, this.fxAp.sp, dt)
     if (this.salta) this.fxAp.salto(); else this.colpo(this.fxAp.scia(dt, d, piedi, dir, p.uovo))
@@ -132,7 +132,8 @@ export class Scena {
     const px = x - fx * die, pz = z - fz * die, m = limita(this.pendio, -0.6, 0.35)
     const pos = V(px, Math.max(quota - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira = V(x + fx * 5, quota + 5 * m + (this.verticale ? 0.75 : 1.05), z + fz * 5)
     d.regia?.(pos, mira) // valanga e botti spostano la camera (giochi.js)
-    this.inquadra(pos, mira, dt, 9, d.spigolo * -0.0016 - (d.derapata ?? 0) * 0.018); this.scuoti(d, giu)
+    d.ripresa?.(pos, mira) // rifugio e finale hanno la loro inquadratura (vita.js)
+    this.inquadra(pos, mira, dt, 9, d.spigolo * -0.0016 - (d.derapata ?? 0) * 0.018 + (d.rollio ?? 0)); this.scuoti(d, giu)
   }
 
   scia(dt, posa) {

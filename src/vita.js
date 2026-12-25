@@ -1,0 +1,125 @@
+// La vita nel mondo aperto: tiene insieme fiato, zaino, rifugi e finale. Il gioco chiama solo `vivi` a ogni quadro e `smetti` quando si esce.
+// Vale solo in giro per la montagna: mai a scuola, in dimostrazione, nei primi passi o in gara.
+import * as THREE from 'three'
+import { vivo } from './vivo.js'
+import { Fiato } from './fiato.js'
+import { CIBI, POSTI, riscatto } from './dispensa.js'
+import { Zaino } from './zaino.js'
+import { Bancone, cercaPosti } from './bancone.js'
+import { Locanda, DISEGNI } from './locanda.js'
+import { Finale } from './finale.js'
+import { Scelta } from './scelta.js'
+import { SuoniGioco } from './suoni-gioco.js'
+import { cadi, PERCHE } from './caduta.js'
+import { NUVOLA } from './spruzzi.js'
+
+PERCHE.brillo = 'Un bicchiere di troppo'
+/** Secondi di tempo a energia finita prima che faccia notte. */
+export const GRAZIA = 24
+const STILE = `.pillole .vita{gap:8px!important}.vita svg{height:.86em;width:auto;color:#ffc62b}.vita div{width:clamp(66px,17vmin,120px);height:.42em;border-radius:1em;background:rgba(0,0,0,.42);overflow:hidden}.vita div i{display:block;height:100%;border-radius:1em;background:#35d583;transform-origin:0 0;transition:transform .4s,background .4s}.vita.media i{background:#ffb020}.vita:is(.bassa,.finita) i{background:#ff4b36}.vita:is(.bassa,.finita) svg{color:#ff6b57;animation:battiVita 1.1s infinite}.vita.finita{border-color:#ff6b57!important}@keyframes battiVita{12%{transform:scale(1.28)}30%{transform:none}}
+.pillole .sacca{pointer-events:auto;cursor:pointer}.sacca svg{height:.92em;width:auto}.sacca.vuota{opacity:.55}.sacca.serve{animation:sacca 1.2s infinite;border-color:var(--oro)!important}@keyframes sacca{50%{transform:scale(1.07)}}body:not(.libero) .pillole :is(.vita,.sacca){display:none}body.senzaVita .pillole :is(.vita,.sacca){display:none}
+#ombraVita{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(95% 75% at 50% 48%,transparent 52%,rgba(10,18,38,.75))}`
+
+class Vita {
+  constructor(S, A, scena, io) {
+    this.io = io; this.scena = scena; this.mondo = scena.ap; this.fiato = new Fiato(io, { suCambio: (l) => { vivo.manda('energia', { quanta: this.fiato.energia, livello: l }); if (l !== 'bassa' && l !== 'finita') this.detto = false }, salva: () => A.salva() })
+    const X = S.R.extra; this.zaino = new Zaino(this.fiato); this.posti = cercaPosti(this.mondo, { feste: X.festa.posti, sgombro: (x, z) => !X.giochi.percorsi.occupa(x, z, 6) && X.gare.lista.every((g) => Math.hypot(g.a[0] - x, g.a[1] - z) > 26) && this.mondo.impianti.every((i) => [i.valle, i.monte].every(([a, b]) => Math.hypot(a - x, b - z) > 22)) })
+    this.banco = new Bancone(this.mondo, this.posti); this.locanda = new Locanda({ fiato: this.fiato, zaino: this.zaino, banco: this.banco, mondo: this.mondo }); this.finale = new Finale({ mondo: this.mondo, svegliati: (p) => this.svegliati(p) }); this.scelta = new Scelta(); this.gioco = new SuoniGioco(A.suono)
+    vivo.su('comando', ({ che, giu }) => { if (che === 'zaino' && giu) this.mangia() })
+    document.head.append(Object.assign(document.createElement('style'), { textContent: STILE })); const P = document.querySelector('.pillole')
+    this.barra = Object.assign(document.createElement('span'), { className: 'vita', innerHTML: `${DISEGNI.forza}<div><i></i></div>` }); this.barra.setAttribute('role', 'meter'); this.barra.setAttribute('aria-label', 'Energia'); this.sacca = Object.assign(document.createElement('span'), { className: 'sacca', innerHTML: `${DISEGNI.zaino}<b>0</b>` }); this.sacca.setAttribute('role', 'button'); this.sacca.setAttribute('aria-label', 'Mangia dallo zaino'); this.sacca.onclick = () => vivo.manda('comando', { che: 'zaino', giu: true, dx: 0, dy: 0, da: 'dito' }); P.append(this.barra, this.sacca)
+    this.ombra = Object.assign(document.createElement('div'), { id: 'ombraVita' }); document.getElementById('sci').prepend(this.ombra); this.sangue()
+    this.nome = {}
+  }
+  /** L'interruttore del sangue nel menu, se nessuno l'ha già messo. */
+  sangue() {
+    if (document.getElementById('opzSangue')) return; const n = document.querySelector('#cartina .tasti'), b = document.createElement('button'), io = this.io; b.id = 'opzSangue'; b.setAttribute('aria-label', 'Sangue')
+    b.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 2c4 6 7 9.400 7 13a7 7 0 0 1-14 0c0-3.600 3-7 7-13z" fill="currentColor" stroke="none"/></svg><small></small>'; const di = () => { b.setAttribute('aria-pressed', io.sangue !== false); b.lastElementChild.textContent = io.sangue !== false ? 'Sangue' : 'Niente'; b.style.color = io.sangue !== false ? '#c3161c' : '' }
+    b.onclick = () => { io.sangue = io.sangue === false; di(); this.A?.salva() }; di(); n.append(b)
+  }
+
+  /** Mangia al volo dallo zaino. */
+  mangia() {
+    const S = this.S; if (!S?.d || S.fase !== 'scia' || !this.accesa || this.locanda.attiva || this.finale.attivo || S.giro.salita || S.d.caduta || S.d.aria) return
+    if (this.zaino.apri()) { this.gioco.graffio(); return } if (!this.zaino.ora && !(this.vuotoDetto > this.fiato.t)) { this.vuotoDetto = this.fiato.t + 20; this.A.voce.di('Lo zaino è vuoto') }
+  }
+  svegliati(persi) {
+    const { S, A, io, fiato } = this, d = S.d, [p] = this.banco.vicino(d.x, d.z); if (persi) A.moneta(-persi)
+    fiato.v.energia = 0.55; fiato.v.caldo = 0.5; fiato.v.ebbro = 0; fiato.dai(0); this.detto = false; A.salva(); this.locanda.entra({ S, A, scena: this.scena, io, posto: p, sveglio: true }); this.locanda.t = 0.33
+  }
+  /** Meta della guida: un rifugio, quando il fiato è corto. */
+  meta(S) {
+    const G = S.R.extra.guida, serve = !!(this.accesa && (this.cerca = this.fiato.energia < (this.cerca ? 0.5 : 0.3))); if (!serve || G.corsa && this.fiato.energia > 0.18) return false
+    if (this.lontano > this.fiato.t) return false; if (G.chiave === 'rifugio' && G.campo && !G.strada) { this.lontano = this.fiato.t + 20; return false } // da qui non ci si arriva: riprova più avanti
+    G.corsa = null; G.cerca('rifugio', this.posti.map((p) => ({ x: p.tu[0], z: p.tu[1], y: this.mondo.grezza(...p.tu), nome: p.nome, figura: 'casa' }))); return true
+  }
+
+  passo(S, dt, A) {
+    this.S = S; this.A = A; const d = S.d, X = S.R.extra, G = X.gare, { fiato, zaino, banco, locanda, finale, scena } = this, sal = !!S.giro.salita, gara = !!(G.attiva || G.griglia)
+    this.accesa = !(S.demo || S.passi || gara); const fuori = !!X.giochi.percorsi.attiva; document.body.classList.toggle('senzaVita', !this.accesa); d.ritocca ??= (p, q) => this.posa(p, q); d.ripresa ??= (a, b) => this.ripresa(a, b)
+    if (!this.accesa) { this.via(); d.rollio = 0; S.fermati = false; return }
+    const scenaMia = locanda.attiva || finale.attivo
+    if (finale.attivo) finale.passo(dt); else if (locanda.attiva) { fiato.v.ebbro = Math.max(0, fiato.v.ebbro - dt / 260); fiato.fase += dt * 0.25; locanda.passo(dt, S.m) } else this.scia(dt, d, { sal, fuori })
+    S.fermati = locanda.attiva || finale.attivo; if (S.fermati && !scenaMia) S.fermati = true
+    banco.passo(dt, d.x, d.z, { segno: !S.fermati && !sal, stanco: fiato.stanco }); this.guarda(dt)
+    d.rollio = S.fermati || sal ? 0 : fiato.giri * (0.085 * Math.sin(fiato.t * 0.9) + 0.03 * Math.sin(fiato.t * 2.1)); this.sbircia(dt, sal)
+  }
+
+  scia(dt, d, { sal, fuori }) {
+    const { fiato, zaino, banco, locanda, S, A } = this, prima = d.v; fiato.passo(dt, d, { salita: sal, fuori }); locanda.dopo = Math.max(0, locanda.dopo - dt); if (sal) { zaino.lascia(); return }
+    const e = fiato.frena(dt, d); if (e === 'inciampo') { this.gioco.neve(); this.ansima(1.4) } else if (e === 'crolla') cadi(d, 'brillo', Math.random() < 0.5 ? -1 : 1)
+    if (d.caduta && zaino.ora) zaino.lascia()
+    const z = zaino.passo(dt, this.scena.tu); if (z === 'morso') this.gioco.soffio(1900, 700, 0.12, 0.16, { q: 2 }); else if (z?.finito) { vivo.manda('consuma', { id: z.finito, prezzo: CIBI[z.finito].prezzo }); this.gioco.premio() }
+    if (!zaino.ora && S.m && !d.caduta && !d.aria) this.scelta.schiena(S.m)
+    // detto una volta sola
+    if (fiato.livello === 'bassa' && !this.detto && !d.caduta && !fuori) { this.detto = true; A.voce.di(zaino.quanti ? 'Sei stanco. Una mano alla schiena: mangia qualcosa' : 'Sei stanco. Segui la freccia: c’è un rifugio', { forza: true }) }
+    if (fuori || vivo.padrone) return
+    // il rifugio: ci si ferma sul cerchio, e chi è stanco viene aiutato a frenare
+    const [p, D] = banco.vicino(d.x, d.z); if (p && banco.qui === p && !d.caduta && !d.aria) {
+      const vuole = this.cerca || fiato.energia < 0.5; if (locanda.lasciato === p && locanda.dopo > 0 && !(D > 25)) { if (D > 14) locanda.dopo = Math.min(locanda.dopo, 1) } else {
+        if (D < 17 && vuole) { const a = Math.atan2(p.tu[0] - d.x, d.z - p.tu[1]) - d.rotta, w = Math.atan2(Math.sin(a), Math.cos(a)); d.rotta += Math.max(-1.6, Math.min(1.6, w)) * dt * 1.7; d.v += (Math.min(d.v, 2.4 + D * 0.32) - d.v) * (1 - Math.exp(-dt * 3)) }
+        if (D < (vuole ? 5 : 3) && d.v < (vuole ? 6 : 3.4)) { locanda.entra({ S, A, scena: this.scena, io: this.io, posto: p }); return }
+      }
+    }
+    // finita: quello che c'è nello zaino si mangia da solo; se non c'è niente, il tempo per un ultimo tentativo e poi la notte
+    if (fiato.energia <= 0) { if (zaino.quanti && !zaino.ora) this.mangia(); else if (!zaino.ora && fiato.sfinito > GRAZIA && !d.caduta && !d.aria) { zaino.lascia(); this.finale.parti({ S, A, scena: this.scena, io: this.io, persi: riscatto(this.io.monete) }) } else if (fiato.sfinito > 6 && !this.scaldata) { this.scaldata = true; this.finale.notte.scalda(this.scena.r, this.scena.c) } }
+  }
+
+  /** Il fiato che si vede: uno sbuffo a ogni respiro, più grosso e più fitto se sei stanco. */
+  sbircia(dt, sal) {
+    const f = this.fiato, giro = Math.floor(f.fase), q = f.fase - giro; if (sal || this.scena.salta || this.finale.t > 6.4 && this.finale.attivo) return
+    if (q < 0.42) { if ((this.sb = (this.sb ?? 0) - dt) <= 0) { this.sb = 0.075; this.sbuffo(0.35 + 0.9 * f.stanco) } } if (giro !== this.giro) { this.giro = giro; if (f.stanco > 0.35 && !this.locanda.attiva) this.ansima(0.3 + 0.7 * f.stanco) }
+  }
+  sbuffo(k) {
+    const tu = this.scena.tu, d = this.S.d, t = tu.punti.testa ?? tu.testa; if (!t) return; if (t.isVector3) tu.gruppo.localToWorld(V.copy(t)); else t.getWorldPosition(V)
+    const a = d.rotta, sx = Math.sin(a), sz = -Math.cos(a), v = d.v; V.x += sx * 0.2; V.z += sz * 0.2; V.y -= 0.05
+    this.scena.fxAp.sp.lancia(V.x, V.y, V.z, sx * (v * 0.8 + 0.7) + (Math.random() - 0.5) * 0.3, 0.25 + 0.2 * Math.random(), sz * (v * 0.8 + 0.7) + (Math.random() - 0.5) * 0.3, 0.05 + 0.07 * k, NUVOLA, V.y - 2.2, 0.22 + 0.2 * k)
+  }
+  ansima(k) { this.gioco.soffio(900, 420, 0.42, 0.05 + 0.1 * k, { q: 0.7, attacco: 0.1 }); this.gioco.soffio(1500, 2300, 0.3, 0.025 + 0.05 * k, { q: 0.8, quando: 0.5, attacco: 0.12 }) }
+
+  posa(p, dt) {
+    const { locanda, finale, fiato, zaino, scena } = this; if (!this.accesa) return p; scena.tu.zaino && zaino.addosso(scena.tu); this.dopoPosa = true
+    if (finale.attivo) return finale.posa(p); if (locanda.attiva && locanda.k) return locanda.posa(p); if (p.caduto) return p
+    return zaino.posa(fiato.posa(p, dt, 0.35))
+  }
+  /** Chiamata dopo la posa e prima di puntare la camera: qui le mani sono al loro posto. */
+  ripresa(pos, mira) { const { locanda, finale, zaino, scena } = this; if (!this.accesa) return; if (locanda.attiva) { locanda.segui(scena.tu); locanda.ripresa(pos, mira) } else if (finale.attivo) finale.ripresa(pos, mira); else zaino.segui(scena.tu) }
+
+  /** La barra e lo zaino in alto: si toccano solo quando cambiano. */
+  guarda() {
+    const f = this.fiato, N = this.nome, e = Math.round(f.energia * 50) / 50, q = this.zaino.quanti, serve = q > 0 && f.energia < 0.35 && !this.zaino.ora
+    if (N.e !== e) { N.e = e; this.barra.querySelector('i').style.transform = `scaleX(${e})`; this.barra.setAttribute('aria-valuenow', Math.round(e * 100)) } if (N.l !== f.livello) { N.l = f.livello; this.barra.className = `vita ${f.livello}` }
+    if (N.q !== q || N.s !== serve) { N.q = q; N.s = serve; this.sacca.lastElementChild.textContent = q; this.sacca.className = `sacca${q ? '' : ' vuota'}${serve ? ' serve' : ''}`; this.sacca.title = `${q} di ${POSTI}` }
+    const o = this.finale.attivo || this.locanda.attiva ? 0 : Math.round(Math.max(0, (0.16 - f.energia) / 0.16) * (0.75 + 0.25 * Math.sin(f.fase * 6.283)) * 40) / 40; if (N.o !== o) { N.o = o; this.ombra.style.opacity = o }
+  }
+  via() { this.locanda.sgombra(); this.finale.chiudi(); this.zaino.lascia(); if (this.nome.o) { this.nome.o = 0; this.ombra.style.opacity = 0 } if (this.banco.segno) this.banco.segno.visible = false }
+}
+const V = new THREE.Vector3()
+let vita = null
+/** A ogni quadro nel mondo aperto. */
+export function vivi(S, dt, A, scena, io) { if (!vita) { if (S.demo || S.passi) return; vita = new Vita(S, A, scena, io) } vita.passo(S, dt, A) }
+/** La guida punta a un rifugio? */
+export const affamato = (S) => !!vita?.meta(S)
+/** Si esce dal mondo aperto: tutto torna com'era. */
+export function smetti() { if (!vita) return; vita.via(); document.body.classList.remove('senzaVita'); if (vita.S?.d) { vita.S.d.ritocca = vita.S.d.ripresa = null } vita.scena.tu.zaino && (vita.scena.tu.zaino.visible = false); vita.A?.salva() }
+export const dentro = () => vita
