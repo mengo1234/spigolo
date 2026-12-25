@@ -51,8 +51,11 @@ Gli animali ascoltano `sparo`, `paura` e `colpito`. `mondo.animali.notte` (0..1)
 ## Armi, paura, carabinieri
 Tutto passa da `src/azione.js` (`extra.azione`). Chi porta nel mondo qualcuno o qualcosa che si può colpire non deve chiamare niente: basta che si faccia trovare.
 - **Persone fuori dalle piste** (rifugi, incontri): `mondo.persone = { mira(ox, oy, oz, dx, dy, dz, max), vicine(x, z, r, lista) }`; `mira` torna `{ t, y, rif }`, `rif` ha `x y z alto` e, se è un bambino, `bambino: true`: allora il colpo non parte. La persona presa arriva come `colpito` con `chi: 'gente'` e quel `rif`: a farla cadere pensa chi la muove.
-- **Animali**: `mondo.animali = { mira(…), vicini(x, z, r) }`, stessa forma; arriva `colpito` con `chi: 'animale'`.
+- **Animali**: vedi sopra; arriva `colpito` con `chi: 'animale'`, senza `giu`.
 - **Sangue**: `azione.sangue.schizzo(x, y, z, dx, dy, dz, forza)`, `.macchia(x, z, disegno, larga, lunga, giro, forza, secondi)`, `.striscia(stato, x, z, forza)`. È a numero chiuso e rispetta già `io.sangue`.
+- **Corpi con le ossa** (`src/corpo-vero.js`): entro 28 m carabinieri e sciatori in azione (spaventati o colpiti) prendono un corpo di `persone-corpo.js`, sei per volta al massimo; oltre 34 m tornano a `folla.js`. `azione.veri.veste(n, chi, giunti, dist, dt)` lo dà a una figura, `azione.veri.lascia(n)` lo rende. Le ferite su questi corpi sono `Carne` (`src/ferite-ossa.js`) e seguono la pelle.
+- **Rifugi e animali**: la gente delle terrazze e gli animali cadono da soli; `src/festa-colpita.js` aggiunge ferite, gocce e pozze, anche sopra la pedana. Gli animali tengono le loro ferite sul pelo e decidono quanto è grave; sulla neve il sangue è uno solo. Chi cerca bersagli usa `bestie(mondo, x, z, r)` di `src/armi.js`; `mondo.animali.mira(…)` torna `{ rif, x, y, z, dist, parte }`.
+- Una posa può tenere un'arma con `p.tiene` anche in tavola: `src/tavola-posa.js` lascia libere le braccia tranne in caduta e nelle prese.
 - `azione.occupato` è vero mentre si mira o si viene arrestati; `azione.carabinieri.caccia.stelle` è il livello di ricerca.
 
 ## Persone (feste e terrazze dei rifugi)
