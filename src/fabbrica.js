@@ -5,7 +5,7 @@ import { DISTANZE } from './edile.js'
 import { costruisci } from './officina-case.js'
 import { DINTORNI, muratura, vetri, stampe, orme, pesta, fumo, insegne, foglioArrivato, TEMPO, pronti, scalda } from './disegni.js'
 import { ADESSO } from './edifici-livelli.js'
-import { inverno } from './ombre.js'
+import { inverno, preparazione } from './ombre.js'
 import { folla, genteViva } from './folla.js'
 
 
@@ -61,6 +61,15 @@ function sciolta(v) {
 function maglia(m, g, ao) {
   const mat = materiale(m.tipo), o = new THREE.Mesh(g, inverno(mat, ao)); o.castShadow = m.ombra; o.receiveShadow = true; o.userData.gruppo = m.g; if (m.tipo === 'muratura') o.onBeforeRender = passa; if (m.tipo === 'vetro') { o.onBeforeRender = specchia; o.userData.vetro = true } return o
 }
+/** I programmi della scheda grafica, uno per tipo di pezzo, si compilano a parte prima di mostrare la prima casa: è lo stesso aggancio delle stazioni (ombre.js). */
+const compilati = new Set()
+function* programmi(maglie) {
+  for (const m of maglie) {
+    if (!preparazione.compila || compilati.has(m.tipo)) continue
+    compilati.add(m.tipo); let pronto = false; const fine = () => { pronto = true }, limite = performance.now() + 4000
+    preparazione.compila(maglia(m, geometria(m), true)).then(fine, fine); while (!pronto && performance.now() < limite) if (yield 'attesa') return
+  }
+}
 // ───────── Quello che si specchia nei vetri: sei fotografie piccole di quello che c'è intorno, una per volta, quando ci si avvicina a una casa
 let occhio = null, dove = null, scatto = false
 const PUNTO = new THREE.Vector3()
@@ -91,7 +100,7 @@ class Edificio {
   /** Insegne, fumo, gente e misure: uguali nella base di fretta e in quella finita. */
   * contorno({ cartelli, fumi, gente, terra }) {
     const R = this.R; R.userData.terra = terra; this.prima = null
-    if (cartelli.length) { const s = insegne(cartelli.map(([t, w, m, o]) => [t, w, new THREE.Matrix4().fromArray(m), o])); s.userData.gruppo = 0; R.add(s); yield }
+    if (cartelli.length) { const s = yield* insegne(cartelli.map(([t, w, m, o]) => [t, w, new THREE.Matrix4().fromArray(m), o])); s.userData.gruppo = 0; R.add(s); yield }
     if (fumi.length) { const s = fumo(fumi); s.userData.gruppo = 3; R.add(s) }
     if (gente.length) folla().then((F) => R.add(genteViva(F, gente))).catch((e) => console.warn('[folla]', e))
   }
@@ -99,7 +108,7 @@ class Edificio {
   * passi(subito) {
     const attesa = chiedi({ che: 'monta', id: this.id, lavoro: this.lavoro }); let d; attesa.then((q) => { d = q })
     while (d === undefined && !subito) subito = yield 'attesa' // il lavoratore non ha finito: inutile insistere in questo fotogramma
-    if (d) { yield* this.contorno(d.dati); for (const m of d.dati.maglie) { this.metti(m); yield } this.finita(d.dati); return this.R }
+    if (d) { yield* programmi(d.dati.maglie); yield* this.contorno(d.dati); for (const m of d.dati.maglie) { this.metti(m); yield } this.finita(d.dati); return this.R }
     const q = costruisci(this.lavoro); yield* this.contorno(q); for (const m of q.maglie) { const o = maglia(m, sciolta(m.v), false); this.basi.push(o); this.R.add(o) }
     attesa.then((e) => { if (!e) return; const vecchie = this.basi; this.basi = []; const nuove = e.dati.maglie.map((m) => () => { this.metti(m).visible = false }); for (const f of nuove) accoda(f); accoda(() => { if (this.buttato) return; for (const o of vecchie) { this.R.remove(o); o.geometry.dispose() } for (const o of this.basi) o.visible = true; this.finita(e.dati); this.prima = null }) })
     return this.R

@@ -64,7 +64,7 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
     ap.piste.vicina(f.X, f.Z, p); D[k * 3] = p.lat; D[k * 3 + 1] = Math.max(-4, Math.min(4, p.margine))
     const b = 1 - 0.42 * Math.exp(-Math.max(0, f.dm) / 0.55), q = f.pestata * 0.12; C[k * 4] = b * (1 - q); C[k * 4 + 1] = b * (1 - q * 0.93); C[k * 4 + 2] = (b * 0.84 + 0.16) * (1 - q * 0.78); C[k * 4 + 3] = Math.min(1, f.vale)
   }
-  for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) if (i < nx && j < nz) { const a = k, b = k + nx + 1, c = b + 1, d = k + 1; if (taglio && Math.max(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1], P[d * 3 + 1]) - Math.min(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1], P[d * 3 + 1]) > 1.1) continue; if (!(tolto[a] && tolto[b] && tolto[c] && tolto[d])) I.push(a, b, d, d, b, c) }
+  for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) if (i < nx && j < nz) { if (!(i % 64) && basta()) { yield; ora = performance.now() } const a = k, b = k + nx + 1, c = b + 1, d = k + 1; if (taglio && Math.max(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1], P[d * 3 + 1]) - Math.min(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1], P[d * 3 + 1]) > 1.1) continue; if (!(tolto[a] && tolto[b] && tolto[c] && tolto[d])) I.push(a, b, d, d, b, c) }
   // la riga sotto la gronda: un solco bagnato con gli orli rialzati e gelati, mai dritto
   const p2 = [], c2 = [], d2 = []
   for (const [a, b] of gocce) {
@@ -78,7 +78,14 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
     }
   }
   yield; const unisci = (A, b) => { if (!b.length) return A; const r = new Float32Array(A.length + b.length); r.set(A); r.set(b, A.length); return r }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(unisci(P, p2), 3)); g.setAttribute('color', new THREE.BufferAttribute(unisci(C, c2), 4)); g.setAttribute('dati', new THREE.BufferAttribute(unisci(D, d2), 3)); g.setIndex(I); g.computeVertexNormals()
+  const g = new THREE.BufferGeometry(), pos = unisci(P, p2), nor = new Float32Array(pos.length), idx = pos.length < 196608 ? new Uint16Array(I) : new Uint32Array(I); g.setAttribute('color', new THREE.BufferAttribute(unisci(C, c2), 4)); g.setAttribute('dati', new THREE.BufferAttribute(unisci(D, d2), 3)); yield; ora = performance.now()
+  for (let i = 0; i < idx.length; i += 3) { // le normali, anche loro a fettine
+    if (!(i % 1536) && basta()) { yield; ora = performance.now() }
+    const a = idx[i] * 3, b = idx[i + 1] * 3, c = idx[i + 2] * 3, ux = pos[c] - pos[b], uy = pos[c + 1] - pos[b + 1], uz = pos[c + 2] - pos[b + 2], vx_ = pos[a] - pos[b], vy_ = pos[a + 1] - pos[b + 1], vz_ = pos[a + 2] - pos[b + 2], X = uy * vz_ - uz * vy_, Y = uz * vx_ - ux * vz_, Z = ux * vy_ - uy * vx_
+    for (const q of [a, b, c]) { nor[q] += X; nor[q + 1] += Y; nor[q + 2] += Z }
+  }
+  for (let i = 0; i < nor.length; i += 3) { if (!(i % 3072) && basta()) { yield; ora = performance.now() } const l = Math.hypot(nor[i], nor[i + 1], nor[i + 2]) || 1; nor[i] /= l; nor[i + 1] /= l; nor[i + 2] /= l }
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1))
   yield; const M = new THREE.Mesh(g, neveAttorno(ap)); M.receiveShadow = true; M.renderOrder = -1; G.add(M)
   if (sentieri.length) { const s = vialetti(sentieri, (x, z) => forma(x, z).y); s.position.set(o.x, o.y, o.z); s.rotation.y = o.rot; G.add(s) }
   return G

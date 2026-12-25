@@ -304,13 +304,14 @@ function dipingi(k, testo, W, H, { fondo = null, colore = '#4a2d18', tavola = fa
   if (abete) { k.fillStyle = '#1f6b3a'; const a = W * 0.11; for (const [dy, l] of [[0, 0.22], [0.2, 0.32], [0.4, 0.42]]) { k.beginPath(); k.moveTo(a, H * (0.08 + dy)); k.lineTo(a + H * l, H * (0.44 + dy)); k.lineTo(a - H * l, H * (0.44 + dy)); k.fill() } k.fillStyle = '#5a3a20'; k.fillRect(a - H * 0.04, H * 0.84, H * 0.08, H * 0.13) }
 }
 /** Da [testo, larghezza, matrice, opzioni] a una maglia sola. */
-export function insegne(lista) {
+export function* insegne(lista) {
   const W = 1024, righe = lista.map(([, , , o]) => Math.max(40, Math.round(W * (o.alto ?? 0.2)))), H = righe.reduce((a, b) => a + b + 4, 0), scala = H > 2048 ? 2048 / H : 1, c = tela(Math.round(W * scala), Math.round(H * scala)), k = c.getContext('2d'); k.scale(scala, scala)
   const p = [], n = [], u = [], I = [], v = new THREE.Vector3(); let y = 0
-  lista.forEach(([testo, w, m, o], i) => {
+  for (const [i, [testo, w, m, o]] of lista.entries()) { yield // una scritta per volta: il primo uso di un carattere costa
     const h = righe[i]; k.save(); k.translate(0, y); dipingi(k, testo, W, h, o); k.restore()
     const b = p.length / 3, a = w * h / W; for (const [q, r] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { v.set(q * w / 2, r * a / 2, 0).applyMatrix4(m); p.push(v.x, v.y, v.z); v.set(0, 0, 1).transformDirection(m); n.push(v.x, v.y, v.z); u.push(q > 0 ? 1 : 0, 1 - (y + (r > 0 ? 0 : h)) / H) } I.push(b, b + 1, b + 2, b, b + 2, b + 3); y += h + 4
-  })
+  }
+  yield
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(I)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
   const s = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.04, depthWrite: false, roughness: 0.75, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); s.receiveShadow = true; s.renderOrder = 1; return s
@@ -318,10 +319,12 @@ export function insegne(lista) {
 
 /** Tutto il lavoro di pennello a passi brevi; chi arriva prima della fine lo completa in un colpo. */
 let lavoro = null
-export function* prepara() { yield* faiVetri(); yield* faiStampe() }
+export function* prepara() { yield* faiVetri(); yield* faiStampe(); yield* faiCaratteri() }
+/** Il telefono cerca un carattere la prima volta che lo si usa, e ci mette anche dieci millesimi: meglio adesso che davanti al rifugio. */
+function* faiCaratteri() { const k = tela(64, 32).getContext('2d'); for (const [o, passo] of [[{ stile: 'gotica' }, 4], [{ serif: true }, 60], [{ serif: true, corsivo: true }, 60], [{}, 60]]) for (let i = 0; i < 60; i += passo) { yield; dipingi(k, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzäöü-' 0".slice(i, i + passo), 64, 32, o) } }
 export function pronti() { if (!(vetrina && foglio)) { lavoro ??= prepara(); for (const _ of lavoro) void _ } }
 /** Quello che manca, un passo per volta. */
-export function* disegniAPassi() { lavoro ??= prepara(); while (!(vetrina && foglio) && !lavoro.next().done) yield }
+export function* disegniAPassi() { lavoro ??= prepara(); while (!lavoro.next().done) yield }
 /** Un passo quando il telefono non ha altro da fare, a partire dalla schermata di casa. */
 export function scalda() {
   lavoro ??= prepara(); const riposo = globalThis.requestIdleCallback ?? ((f) => setTimeout(f, 60))

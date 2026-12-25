@@ -14,7 +14,7 @@ await p.evaluate(async (nomi) => {
     if (nomi && !nomi.toLowerCase().split(',').some((n) => c.n.toLowerCase().includes(n))) continue
     rif.length = pae.length = 0; const da = F?.passi.length ?? 0, t0 = performance.now(); let fermo = 0
     for (let k = 0; k < 4000 && fermo < 40; k++) { M.aggiornaRifugi(c.p[0] + 6, c.p[1] + 12); await new Promise((ok) => setTimeout(ok, 4)); fermo = c.neve && !M.paese?.quartiere?.lavoro ? fermo + 1 : 0 }
-    const coda = (F?.passi.slice(da) ?? []).map((q) => q[1]), s = (a) => ({ peggiore: +Math.max(0, ...a).toFixed(1), sopra8: a.filter((x) => x > 8).length, passi: a.length })
+    const coda = (F?.passi.slice(da) ?? []).map((q) => q[1]), s = (a) => ({ peggiore: +Math.max(0, ...a).toFixed(1), sopra8: a.filter((x) => x > 8).length, passi: a.length, quale: a.indexOf(Math.max(...a)) })
     console.log('passo', c.n, JSON.stringify( { secondi: +((performance.now() - t0) / 1000).toFixed(1), rifugio: s(rif), paese: s(pae), coda: s(coda), lenti: (F?.passi.slice(da) ?? []).filter((q) => q[1] > 8).slice(0, 5).map(([n, t]) => n + ' ' + t.toFixed(0)) }))
   }
 }, nomi)
