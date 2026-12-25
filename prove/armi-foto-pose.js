@@ -52,6 +52,12 @@ export async function FOTO(nomi) {
     async arresto() {
       await dai('caccia'); z.carabinieri.prepara(); await attesa(() => z.carabinieri.pronti); const K = z.carabinieri.caccia; ricercato(2); z.io.monete = 100; for (let i = 0; i < 70 && !(K.vicina(d) && Math.hypot(K.vicina(d).x - d.x, K.vicina(d).z - d.z) < 12); i++) giri(0.5); comando('resa', true); for (let i = 0; i < 12 && !z.carabinieri.arresto; i++) giri(0.25, null, true); if (!z.carabinieri.arresto) K.arresta('resa'); for (const [i, t] of [0.9, 0.9, 1.1, 0.7].entries()) { giri(t, null, true); await salva(`arresto-${i + 1}`, foto()) } giri(4, null, true); await salva('arresto-5', foto())
     },
+    /** La schermata intera, com'è sul telefono: carta dell'arma, lampeggianti, mappina, ferite. (LATO largo e ALTO alto) */
+    async schermo() {
+      const scatta = async (n) => { S.R.mappa.piccola(document.getElementById('minimappa'), d.x, d.z, d.rotta); z.mappa(document.getElementById('minimappa'), S.R.mappa, d.x, d.z); foto(); await schermata(n) }
+      await dai('caccia'); await pronto(); for (let i = 0; i < 4; i++) persona(T, 22 + i * 4, -3 + i * 2, 0); scena.salta = false; comando('mira', true, { dx: 0, dy: 0 }); giri(1.6, null, true); await scatta('schermo-mira'); comando('spara', true); giri(0.05, null, true); await scatta('schermo-sparo'); comando('spara', false); comando('mira', false)
+      z.carabinieri.prepara(); await attesa(() => z.carabinieri.pronti); ricercato(4); const K = z.carabinieri.caccia; for (let i = 0; i < 90 && !(K.vicina(d) && Math.hypot(K.vicina(d).x - d.x, K.vicina(d).z - d.z) < 12 && K.visto); i++) giri(0.5, () => { K.presa = 0; return corpo(Math.sin(i) * 6) }); giri(0.4, null, true); await scatta('schermo-caccia'); z.ferito(S, 0.55, d.x + 6, d.z - 9); giri(0.12, null, true); await attesa(() => document.querySelector('#feriteBox canvas')); await scatta('schermo-ferito')
+    },
   }
   for (const n of nomi) { try { await F[n]() } catch (e) { console.error(n + ' ' + e.stack) } } void corpo; void persona
 }
