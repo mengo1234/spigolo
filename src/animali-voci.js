@@ -1,0 +1,31 @@
+// Le voci degli animali, generate al volo come tutti i suoni del gioco: ululato, abbaio, fischio d'allarme, gracchi, sbuffi.
+export class Voci {
+  constructor() { this.s = null; this.muto = false }
+  /** Un filo di suono che nasce lontano: più piano, più cupo e dalla parte giusta. */
+  uscita(d, lato, portata) {
+    const s = this.s, c = s?.c; if (!c || c.state !== 'running' || this.muto || d > portata) return null
+    const g = c.createGain(), f = c.createBiquadFilter(), p = c.createStereoPanner(); g.gain.value = Math.pow(1 - d / portata, 1.6); f.type = 'lowpass'; f.frequency.value = 900 + 9000 * Math.pow(1 - d / portata, 2); p.pan.value = Math.max(-0.85, Math.min(0.85, lato)); f.connect(g).connect(p).connect(s.g); return f
+  }
+  tono(dove, tipo, punti, vol, t0 = 0, vibra = 0) {
+    const c = this.s.c, t = c.currentTime + t0, o = c.createOscillator(), g = c.createGain(), fine = punti.at(-1)[0]; o.type = tipo; o.frequency.setValueAtTime(punti[0][1], t); g.gain.setValueAtTime(0.0001, t)
+    for (const [q, f, v] of punti) { o.frequency.linearRampToValueAtTime(f, t + q); g.gain.linearRampToValueAtTime(Math.max(0.0001, v * vol), t + q) }
+    if (vibra) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 5.2; lg.gain.value = vibra; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + fine) }
+    o.connect(g).connect(dove); o.start(t); o.stop(t + fine + 0.05)
+  }
+  rumore(dove, tipo, freq, q, vol, dur, t0 = 0) {
+    const c = this.s.c, t = c.currentTime + t0, s = c.createBufferSource(), k = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.s.buf; k.type = tipo; k.frequency.value = freq; k.Q.value = q
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(k).connect(g).connect(dove); s.start(t, Math.random() * 2); s.stop(t + dur + 0.05)
+  }
+  ululato(d, lato, tono = 1, t0 = 0) {
+    const u = this.uscita(d, lato, 600); if (!u) return; const f = 330 * tono, dur = 3.4 + Math.random()
+    for (const [n, v] of [[1, 0.16], [2, 0.05], [3, 0.018]]) this.tono(u, n === 1 ? 'triangle' : 'sine', [[0.02, f * 0.62 * n, 0], [0.45, f * n, 0.8], [1.1, f * 1.34 * n, 1], [dur * 0.7, f * 1.26 * n, 0.9], [dur, f * 0.82 * n, 0]], v, t0, 5 * n)
+  }
+  abbaio(d, lato) { const u = this.uscita(d, lato, 130); if (!u) return; for (const t of [0, 0.34]) { this.tono(u, 'sawtooth', [[0.01, 210, 0.4], [0.04, 330, 1], [0.13, 150, 0]], 0.13, t); this.rumore(u, 'bandpass', 900, 0.9, 0.35, 0.13, t) } }
+  ringhio(d, lato) { const u = this.uscita(d, lato, 60); if (!u) return; this.tono(u, 'sawtooth', [[0.1, 62, 0.8], [0.7, 74, 1], [1.2, 58, 0]], 0.09, 0, 16); this.rumore(u, 'bandpass', 420, 1.2, 0.20, 1.1) }
+  /** Camoscio e marmotta: un fischio secco che mette in allarme tutti. */
+  fischio(d, lato, alto = 1) { const u = this.uscita(d, lato, 260); if (!u) return; this.tono(u, 'sine', [[0.02, 2100 * alto, 1], [0.12, 2750 * alto, 1], [0.24, 1900 * alto, 0]], 0.13) }
+  /** Capriolo e cervo: lo sbuffo rauco di chi ti ha visto. */
+  sbuffo(d, lato, basso = 1) { const u = this.uscita(d, lato, 140); if (!u) return; this.tono(u, 'sawtooth', [[0.02, 260 * basso, 0.7], [0.08, 340 * basso, 1], [0.26, 170 * basso, 0]], 0.07); this.rumore(u, 'bandpass', 700 * basso, 0.8, 0.4, 0.28) }
+  gracchio(d, lato) { const u = this.uscita(d, lato, 150); if (!u) return; const f = 2300 + 500 * Math.random(); this.tono(u, 'triangle', [[0.01, f, 0.6], [0.06, f * 1.25, 1], [0.20, f * 0.7, 0]], 0.045, 0, 60) }
+  aquila(d, lato) { const u = this.uscita(d, lato, 500); if (!u) return; for (let i = 0; i < 3; i++) this.tono(u, 'triangle', [[0.02, 1500, 0.7], [0.10, 1900, 1], [0.22, 1350, 0]], 0.04, i * 0.3) }
+}
