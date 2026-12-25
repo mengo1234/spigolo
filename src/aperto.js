@@ -44,7 +44,7 @@ export async function scaricaRacines() {
 }
 
 /** La rete delle piste: quanto sei lontano dal centro della più vicina, e da che parte scende. */
-class Piste {
+export class Piste {
   constructor(piste) {
     this.lista = piste; this.celle = new Map()
     piste.forEach((p, i) => { for (let k = 0; k + 1 < p.p.length; k++) {

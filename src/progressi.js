@@ -1,5 +1,6 @@
 // Perché continuare: livelli con cinque traguardi l'uno, stelle per ogni pista, gara, percorso e trick, la sfida del giorno
 // e le monete da spendere nell'armadio. Tutto resta nel telefono, dentro il salvataggio di sempre (`io.pro`): i vecchi record contano.
+import { CAPI } from './trama.js'
 
 export const GRADI = ['Spazzaneve', 'Curva base', 'Parallelo', 'Conduzione', 'Spigolo vivo', 'Maestro di Racines']
 export const MEDAGLIE = ['', 'Bronzo', 'Argento', 'Oro']
@@ -113,6 +114,7 @@ export const ARMADIO = {
     { id: 'o-aperta', nome: 'Orizzonte', costa: 320, da: 3, occhiali: { tipo: 'aperta', colori: { fascia: '#0d1022', filo: '#5fe0ff' } } },
   ],
 }
+for (const k in CAPI) for (const q of CAPI[k]) ARMADIO[k].push({ costa: 0, da: 0, storia: true, ...q }) // vinti nella storia: compaiono quando sono tuoi
 
 const PRIMI = () => Object.values(ARMADIO).map((l) => l[0].id)
 const VUOTO = () => ({ v: 1, tot: { risalite: 0, monete: 0, curve: 0, km: 0, cadute: 0, cubi: 0 }, piste: {}, gare: {}, vie: {}, trick: {}, fatti: [], grado: 0, miei: PRIMI(), addosso: Object.fromEntries(Object.entries(ARMADIO).map(([k, l]) => [k, l[0].id])), sfida: null, fila: { n: 0, ultimo: null } })
@@ -185,7 +187,7 @@ export class Progressi {
   }
 
   // ───────── Armadio
-  capi(fila) { const p = this.p; return ARMADIO[fila].map((q) => ({ ...q, mio: p.miei.includes(q.id), addosso: p.addosso[fila] === q.id, chiuso: q.da > p.grado, caro: q.costa > (this.io.monete ?? 0) })) }
+  capi(fila) { const p = this.p; return ARMADIO[fila].filter((q) => !q.storia || p.miei.includes(q.id)).map((q) => ({ ...q, mio: p.miei.includes(q.id), addosso: p.addosso[fila] === q.id, chiuso: q.da > p.grado, caro: q.costa > (this.io.monete ?? 0) })) }
   /** Lo compra se serve e lo indossa. Restituisce 'addosso', 'comprato', 'chiuso' o 'caro'. */
   prendi(fila, id) {
     const q = this.capi(fila).find((c) => c.id === id); if (!q) return 'chiuso'

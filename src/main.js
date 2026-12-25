@@ -28,6 +28,7 @@ import { frenando } from './frenata.js'
 import { calma, indovina, sospendi } from './qualita.js'
 import { riempiRacines, genteInPista, incontri } from './avventura.js'
 import { vivi, affamato, smetti } from './sopravvivi.js'
+import { Palco } from './palco.js'
 import { ARMADIO, Progressi, MEDAGLIE, giornoDi } from './progressi.js'
 import { Aiuto } from './aiuto.js'
 import { Ombra } from './fantasma.js'
@@ -65,7 +66,7 @@ const LIBERO = { id: 'libero', tipo: 'libero', nome: 'Racines aperta', intro: 'S
 let racines = null
 /** La montagna intera si prepara una volta sola, quando serve. */
 let scaricata = null
-const apriRacines = () => (racines ??= (scaricata ??= scaricaRacines()).then(async (dati) => { const mondo = new Aperto(scena.r, dati); mondo.suPezzo = (m) => scena.anticipa(m); await mondo.pronto; scena.vesti(mondo); scena.anticipa(mondo); const giro = new Giro(mondo); await respiro(); const mappa = new Mappa(mondo); await mappa.pronta; const extra = await riempiRacines(mondo, mappa, io.stelle, (i) => giro.uscita(i)); extra.gare.vinte = pro.p.gare; giro.d.extra = (x, z) => extra.sorprese.quota(x, z); await respiro(); const [ux, uz] = giro.uscita(partenzaDi(mondo)); await scena.arreda(mondo, ux, uz); return { mondo, giro, mappa, extra } }).catch((e) => { racines = scaricata = null; throw e }))
+const apriRacines = () => (racines ??= (scaricata ??= scaricaRacines()).then(async (dati) => { const mondo = new Aperto(scena.r, dati); mondo.suPezzo = (m) => scena.anticipa(m); await mondo.pronto; scena.vesti(mondo); scena.anticipa(mondo); const giro = new Giro(mondo); await respiro(); const mappa = new Mappa(mondo); await mappa.pronta; const extra = await riempiRacines(mondo, mappa, io.stelle, (i) => giro.uscita(i)); extra.gare.vinte = pro.p.gare; giro.d.extra = (x, z) => extra.sorprese.quota(x, z); await respiro(); extra.vivi = new Palco({ mondo, scena, io, salva, mappa, extra, azioni, voce, suono }); await respiro(); const [ux, uz] = giro.uscita(partenzaDi(mondo)); await scena.arreda(mondo, ux, uz); return { mondo, giro, mappa, extra } }).catch((e) => { racines = scaricata = null; throw e }))
 const partenzaDi = (mondo) => mondo.impianti.find((i) => i.nome === io.partenza) ?? mondo.impianti.find((i) => i.nome === 'Saxner')
 /** Senza fotocamera: uno sciatore tranquillo che segue la pista con curve larghe. */
 const giretto = () => (d, t) => {
@@ -217,7 +218,7 @@ function intoppo(e, lezione) {
 let blocco = null
 async function veglia() { try { blocco = await navigator.wakeLock?.request('screen') } catch { /* lo schermo si spegnerà da solo */ } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S?.fase === 'scia') pausa('Hai lasciato l’app', false, 'pausa') } else if (S) veglia() })
-function chiudi() { smetti(); comandi.accendi(false); if (scena) scena.libera = null; ombra?.esci(); S?.R?.extra.gare.lascia(); compito.className = ''; coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); prova.metti(false); document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
+function chiudi() { smetti(); comandi.accendi(false); if (scena) scena.libera = null; ombra?.esci(); S?.R?.extra.gare.lascia(); S?.R?.extra.vivi.esci(); compito.className = ''; coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); prova.metti(false); document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
 
 // ───────── Preparazione: inquadratura e calibrazione, senza toccare lo schermo
 // `segno` sceglie la freccia sopra l'immagine e la figurina nell'anello.
@@ -478,6 +479,7 @@ function impara(dt) {
 /** Dove andare: la sfida di oggi, poi il traguardo più vicino. La guida trova la strada. */
 function scegliMeta() {
   if (affamato(S)) return // a corto di fiato la freccia porta al rifugio
+  if (S.R.extra.vivi.meta(S.R.extra.guida)) return // chi ti cerca viene prima
   const s = pro.sfida(), t = pro.prossimi().find((q) => q.dove), G = S.R.extra.guida, corsa = G.corsa
   let dove = !s.fatta && !(t && pro.grado === 0) ? s.dove : t?.dove ?? 'pista'
   if (G.campo && !G.strada && !corsa) S.altrove = 20 // da qui non ci si arriva: intanto una pista che c'è
@@ -522,7 +524,7 @@ function ciclo(t) {
     scrivi('tempo', orologio(S.lezione.tipo === 'gara' || S.giro ? S.tempo : Math.max(0, S.durata - S.tempo)))
     if (S.tempo >= S.durata) { termina(); return }
   }
-  if (s === 'mio' || s === 'scelta') scena.passo(dt, posaIdeale(0)); else if (S?.fase !== 'pausa') scena.passo(dt, S?.fluida ? (S.lezione.tipo === 'profilo' ? posaProfilo(S.fluida) : posaDa(S.fluida)) : posaIdeale(0))
+  if (s === 'mio' || s === 'scelta') scena.passo(dt, posaIdeale(0)); else if (S?.fase !== 'pausa') scena.passo(dt, S?.fluida ? (S.lezione.tipo === 'profilo' ? posaProfilo(S.fluida) : S.R?.extra?.vivi?.inPiedi(posaDa(S.fluida), dt) ?? posaDa(S.fluida)) : posaIdeale(0))
 }
 
 /** Nel mondo aperto: i primi passi, il fantasma, e una mano se ti sei perso. */
@@ -555,7 +557,7 @@ function racconta(dt) {
   S.R.mappa.piccola($('minimappa'), x[0], x[1], sal ? Math.atan2(sal.imp.ux, -sal.imp.uz) : S.d.rotta)
   if (S.demo || sal || S.passi?.i < 5) return metti('meta', '', () => t.classList.remove('meta-su'))
   // la meta: una freccia, un nome, i metri
-  const G = S.R.extra.guida, finita = G.guarda(S.d); G.spento = !!(S.R.extra.gare.griglia || S.R.extra.giochi.percorsi.attiva)
+  const G = S.R.extra.guida, finita = G.guarda(S.d); G.spento = !!(S.R.extra.gare.griglia || S.R.extra.giochi.percorsi.attiva || S.R.extra.vivi.H.dialogo)
   if (finita) { fatto('pista', finita); coda.unshift({ tipo: 'pista', nome: finita.nome.replace(/^Collegamento /, ''), figura: 'sci', stelle: finita.stelle }) }
   if ((S.meta -= 0.2) <= 0) { S.meta = 1; scegliMeta() }
   const V = G.strada, imp = V?.imp, nome = V && (imp ? imp.nome : V.meta.nome), giro = V && G.verso(S.d)
@@ -585,7 +587,7 @@ $('minimappa').onclick = () => {
   const corse = gare.lista.map((g) => { const meglio = io.record[`aperta:${g.nome}`], m = pro.p.gare[g.nome] ?? 0, [oro, argento] = gare.soglie(g); return meta(`gara ${(MEDAGLIE[m] || 'niente').toLowerCase()}`, m ? 'coppa' : 'gara', g.nome.replace(/^Collegamento /, ''), `${meglio ? `<b>${decimo(meglio)}</b> · ` : ''}${m >= 3 ? 'Oro' : `${m === 2 ? 'Oro' : 'Argento'} ${decimo(m === 2 ? oro : argento)} s`}`, () => { allaPartenza(g); arriva() }) })
   const sf = pro.sfida(); $('striscia').innerHTML = `${ico(sf.fatta ? 'coppa' : sf.figura)}<span>${sf.nome}</span><b>${sf.fatta ? '✓' : `${String(sf.n).replace('.', ',')}/${sf.fino}`}</b>`
   const giochi = S.R.extra.giochi, segreti = giochi.mete().map((q) => { const meglio = io.record[`segreto:${q.id}`], b = meta('segreto', 'stella', q.nome, meglio ? `<b>★ ${decimo(meglio)} s</b>` : `${q.lunga} m`, () => { gare.lascia(); giochi.percorsi.lascia(); S.giro.vai(...q.vai); arriva() }); b.firstElementChild.replaceWith(q.icona()); return b })
-  $('partenze').replaceChildren(fila('Impianti', impianti), fila('Percorsi segreti', segreti), fila('Gare e snowpark', [...salti, ...corse]))
+  $('partenze').replaceChildren(fila('Storia e lavoretti', S.R.extra.vivi.tasti(meta, arriva, S)), fila('Impianti', impianti), fila('Percorsi segreti', segreti), fila('Gare e snowpark', [...salti, ...corse]))
   disegnaCartina()
 }
 $('opzMio').onclick = () => { if (S?.fase === 'pausa') mio(() => { schermo('sci'); scena.libero(scena.ap, S.giro); scena.salta = true; disegnaCartina() }) }

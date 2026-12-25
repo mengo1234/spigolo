@@ -666,7 +666,7 @@ const VESTITI = new Map()
 /** Chi è la persona numero i: corporatura, colori, fantasia, viso. Sempre la stessa per lo stesso numero. */
 /** Lo stesso vestito su una corporatura scelta da altri: gli sci da bambino vanno solo ai bambini. */
 const vestitoPer = (i, corpo) => { const P = vestito(i), b = !!CORPI[corpo].bimbo; return b === !!CORPI[P.corpo].bimbo ? P : { ...P, attrezzi: sceltaGente(i, b) } }
-function vestito(i) {
+export function vestito(i) {
   let v = VESTITI.get(i)
   if (v) return v
   const n = ((i % 997) + 997) % 997, k = Math.floor(caso(n * 3.1 + 0.7) * 16), corpo0 = Math.floor(caso(n * 7.7 + 2.3) * 8), donna = CORPI[corpo0].donna

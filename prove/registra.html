@@ -11,7 +11,7 @@ window.registra = async ({ copione, sec, fps = 30, condizioni = {}, dilata = 1, 
   const M = await nuovo(modo), P = new Function('t', copione), righe = [], ms = []
   attore.condizioni(condizioni)
   for (let i = 0; i < sec * fps; i++) {
-    const t = i / fps; attore.subito(P(t) ?? {}, t); const tela = attore.fotografa(), v = attore.vero()
+    const t = i / fps, q = P(t) ?? {}; if (q.gira !== undefined) attore.gira(q.gira, q.pende ?? 0); attore.subito(q, t); const tela = attore.fotografa(), v = attore.vero()
     const a = performance.now(), r = modo === 'VIDEO' ? M.detectForVideo(tela, (t * 1000 + 1) * dilata) : M.detect(tela); ms.push(performance.now() - a)
     const l = r.landmarks[0], w = r.worldLandmarks[0]
     righe.push({ t: t * 1000, vero: v, l: l?.map((q) => [q.x, q.y, q.z, q.visibility]), w: w?.map((q) => [q.x, q.y, q.z]) })

@@ -14,7 +14,7 @@ Più lavori vanno avanti insieme, ognuno sul suo ramo. **Prima di ogni passo nuo
 | Stanchezza, soldi, cibo, notte, morte, contenuto dello zaino | `sopravvivi.js`, `zaino.js`, `dispensa.js`, `cibi.js`, `scelta-corpo.js` | upbeat-fermat |
 | Animali, lupi compresi, col loro sangue | `animali*.js` (`mondo.animali`) | bold-curie |
 | Armi, palle di neve, sangue delle persone, folla che scappa, carabinieri | ramo suo | brave-franklin |
-| Incontri, facce, missioni, storia | `volti.js` e file suoi | trusting-cray |
+| Incontri, facce, missioni, storia | `volti.js`, `corpo-attore.js` e file suoi | trusting-cray |
 | Corpi e vestiti delle persone, capelli, feste | `persone*.js`, `capelli.js` (`mondo.persone`) | stoic-mendel |
 | Archi e cartelli, caschi, occhiali, cappelli, modello dello zaino, paline | `segnali.js`, `caschi.js`, `zaini.js` | ecstatic-brown |
 | Luce, cielo, neve, aspetto delle montagne, aria | `luce.js`, `aria.js`, `cielo.js`, `rilievo.js` | gallant-tesla |
@@ -33,7 +33,7 @@ Se ti serve, unisci quel ramo nel tuo (`git merge origin/claude/<ramo>`); non ri
 | bold-curie | `animali*.js`: la copia buona degli animali. brave-franklin e upbeat-fermat ne hanno una loro copia: si riallineano a questa |
 | brave-franklin | `armi*.js`, `granate.js`, `sangue.js`, `ferite*.js`, `panico.js`, `inseguimento.js`, `carabinieri.js`, `mezzi.js`; `corpo-vero.js`: il corpo di stoic-mendel per chi scia vicino |
 | upbeat-fermat | `sopravvivi.js`, `fiato.js`, `dispensa.js`, `cibi.js`, `zaino.js`, `locanda.js`, `bancone.js`, `lavoretto.js`, `notte.js`, `finale.js` |
-| trusting-cray | `storia.js`, `incontri.js`, `dialogo.js`, `personaggi.js`, `volti.js`, `attori.js`, `comparse.js`, `figure.js` (disegni delle scelte) |
+| trusting-cray | `storia.js`, `incontri.js`, `dialogo.js`, `personaggi.js`, `volti.js`, `attori.js`, `corpo-attore.js` (i corpi della gente per chi parla), `comparse.js`, `figure.js` (disegni delle scelte) |
 | gallant-tesla | `luce.js`, `aria.js`: sole, cielo e luce a ogni ora; `rilievo.js`, `lontano.js`, `suolo.js`, `ombre-lontane.js` |
 | adoring-knuth | `fabbrica.js`, `muri-forme.js`, `pezzi.js`, `occlusione.js`, `edifici-livelli.js`: muri, tetti e finestre in rilievo |
 | in casa | `qualita.js` (livelli), `materia.js`, `grana.js`, `barriere.js`, `officina.js`, nuove soglie dei gesti |
