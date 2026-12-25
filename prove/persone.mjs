@@ -24,6 +24,7 @@ try {
   await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci'")
   await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important } .schermo, .schermo * { visibility: hidden !important }' })
   await p.evaluate(() => { const S = __s.S, sc = __s.scena; S.fase = 'foto'; sc.passo = () => {}; sc.tu.gruppo.visible = false; sc.bloccaQualita = true; sc.scala = 1; sc.dimensiona() })
+  if (process.env.SERA) await p.evaluate((k) => { __s.S.R.extra.festa.sera = k; const sc = __s.scena; sc.r.toneMappingExposure *= 1 - .72 * k; sc.ap.sole.intensity *= 1 - .8 * k }, +process.env.SERA) // SERA=1: la stessa vista all'imbrunire, con le lanterne
   for (const [nome, v] of Object.entries(VISTE)) {
     if (filtro && !nome.match(new RegExp(filtro))) continue
     const u = await p.evaluate(async ([chi, x, z, su, az, dist, alzo, fov, tempo = 3]) => {
