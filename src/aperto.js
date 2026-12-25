@@ -10,7 +10,7 @@ import { cartelliPiloni } from './arredo.js'
 import { lancia, ventola } from './macchine.js'
 import { scorta } from './scorta.js'
 import { rifugioAPassi } from './rifugio.js'
-import { appoggia, urtoMuri } from './appoggio.js'
+import { appoggiaAPassi, urtoMuri } from './appoggio.js'
 import { Paese, posaRifugi, livella } from './paese.js'
 import { grana, GLSL_GRANA } from './grana.js'
 import { qualita, calma } from './qualita.js'
@@ -284,7 +284,7 @@ export class Aperto {
           diffuseColor.rgb*=.95+.085*gb(vM.xz*vec2(.11,.08));
           diffuseColor.rgb*=1.-bt*.05*smoothstep(.45,.75,gb(vM.xz*.17+9.));               // neve piu' battuta e neve smossa
           diffuseColor.rgb*=mix(vec3(.955,.968,.99),vec3(1.025,1.015,1.),fr);             // la fresca e' piu' bianca del battuto
-          float riparo=smoothstep(.12,.5,vD.z+(ru.b-.5)*.5);                               // 0 dorsale spazzata dal vento, 1 neve soffice al riparo del bosco
+          float riparo=max(smoothstep(.12,.5,vD.z+(ru.b-.5)*.5),1.-smoothstep(150.,230.,length(vM.xz-vec2(470.,-1400.))));                               // 0 dorsale spazzata dal vento, 1 neve soffice al riparo del bosco
           // lastre di ghiaccio, piccole e rare, dove le lamine hanno portato via la neve
           float gelo=bt*smoothstep(.70,.95,texture2D(uRumore,vM.xz*vec2(.021,.033)).a+(texture2D(uRumore,vM.xz/3.1).g-.5)*.22)*smoothstep(1.,3.,marg)*(1.-smoothstep(40.,90.,dst));
           diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.92,.97),gelo);
@@ -542,14 +542,14 @@ export class Aperto {
       const d = Math.hypot(c.p[0] - x, c.p[1] - z)
       if (!c.o && (tutto === true ? d < 900 : (tutto ? d < 900 : d < 1500) && !fatti)) {
         fatti++
-        c.passi ??= rifugioAPassi(c.n); const stop = this.fuochi.length ? performance.now() + 3 : 0; let q = c.passi.next(); while (!q.done && (tutto === true || performance.now() < stop)) q = c.passi.next(); if (!q.done) continue // un pezzo a fotogramma; se si sta salendo e la cima aspetta, tre millesimi
+        c.passi ??= rifugioAPassi(c.n, tutto === true); const stop = this.fuochi.length || tutto ? performance.now() + 3 : 0; let q = c.passi.next(tutto === true); while (!q.done && (tutto === true || (q.value !== 'attesa' && performance.now() < stop))) q = c.passi.next(tutto === true); if (!q.done) continue // un pezzo a fotogramma; se si sta salendo e la cima aspetta, tre millesimi
         const R = q.value; c.passi = null; R.position.set(c.p[0], this.altezza(c.p[0], c.p[1]) - 0.15, c.p[1]); R.rotation.y = c.rot
-        c.terra = R.userData.terra; c.distanza = R.userData.distanza
+        c.terra = R.userData.terra; c.distanza = R.userData.distanza; R.userData.quota = (u, v) => this.altezza(u, v)
         const t = this.scritta(c.n); t.position.set(0, c.alta ?? 9.5, 0); t.scale.set(10, 1.9, 1); R.add(t)
         c.o = new THREE.Group(); c.o.add(R); this.scena.add(c.o)
       }
-      if (c.o && !c.neve && (tutto === true ? d < 900 : d < (tutto ? 900 : 420) && fatti < 1)) { fatti++; c.o.add((c.neve = appoggia(this, { x: c.p[0], y: c.o.children[0].position.y, z: c.p[1], rot: c.rot }, c.terra))); const s = Math.sin(c.rot), k = Math.cos(c.rot); this.contatti.aggiungi(c.terra.piedi.map(([a, b, r]) => [c.p[0] + a * k + b * s, c.p[1] - a * s + b * k, r])) } // la neve attorno al passo dopo: niente scatti
-      if (c.o) { c.o.visible = d < 1500 * qualita.ora.impianti; c.distanza?.(d); if (c.neve) c.neve.visible = d < 330 }
+      if (c.o && !c.neve && (tutto === true ? d < 900 : d < (tutto ? 900 : 420) && fatti < 1)) { fatti++; c.posa ??= appoggiaAPassi(this, { x: c.p[0], y: c.o.children[0].position.y, z: c.p[1], rot: c.rot }, c.terra); let q = c.posa.next(); while (tutto === true && !q.done) q = c.posa.next(); if (!q.done) { c.o.visible = true; c.distanza?.(d, x, z); continue } c.o.add((c.neve = q.value)); c.posa = null; const s = Math.sin(c.rot), k = Math.cos(c.rot); this.contatti.aggiungi(c.terra.piedi.map(([a, b, r]) => [c.p[0] + a * k + b * s, c.p[1] - a * s + b * k, r])) } // la neve attorno al passo dopo: niente scatti
+      if (c.o) { c.o.visible = d < 1500 * qualita.ora.impianti; c.distanza?.(d, x, z); if (c.neve) c.neve.visible = d < 330 }
     }
     this.paese?.aggiorna(x, z, tutto === true); return fatti
   }

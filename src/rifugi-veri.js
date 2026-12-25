@@ -385,11 +385,15 @@ function* rinneralm(M) {
     const alto = (x) => (x < 4 ? 7 + (x + W) / (4 + W) * 3.6 : 10.6 - (x - 4) / (W - 4) * 2.9), Z1 = 8, Z0 = -11
     // piano terra: vetro e intonaco, l'ingresso
     faccia(C, M, { w: 2 * W - 2, y0: 0.2, cima: [[-W + 1, 3.9], [W - 1, 3.9]], fasce: [{ m: M.intonaco }], ap: [{ x: -11, y: 0.7, w: 11, h: 2.6, tipo: 'vetrata', croce: [7, 1], telaio: M.telaioScuro }, { x: -1.4, y: 0.57, w: 5.2, h: 2.75, tipo: 'vetrata', croce: [4, 1], telaio: M.telaioScuro, p: 0.7, luce: true }, { x: 10, y: 0.7, w: 11.6, h: 2.6, tipo: 'vetrata', croce: [8, 1], telaio: M.telaioScuro }] })
-    C.quad(M.lastre, [-W - 0.2, 0.575, 8.3], [W + 0.2, 0.575, 8.3], [W + 0.2, 0.575, -0.05], [-W - 0.2, 0.575, -0.05]) // il lastricato al riparo della balconata
+    C.quad(M.lastre, [-W, 0.575, 8.3], [W, 0.575, 8.3], [W, 0.575, -0.05], [-W, 0.575, -0.05]) // il lastricato al riparo della balconata
     C.scritta('Entrance', 1.9, -1.4, 3.55, 0.03, { colore: '#3a3d40', alto: 0.16 }); for (const x of [-4.3, 1.5]) alberello(C, M, x, 0.55, 0.57, 1.7, M.antracite)
     // la balconata bianca
-    C.scatola(2 * W + 1, 0.34, 11.2, M.cemento, 0, 3.98, 2.6); C.scatola(2 * W + 1, 1.15, 0.24, M.intonaco, 0, 4.55, 8.1); for (const l of [-1, 1]) C.scatola(0.24, 1.15, 8, M.intonaco, l * (W + 0.4), 4.55, 4.1); cuscino(C, M, 2 * W + 1, 0.1, 0.26, 0, 5.12, 8.1)
-    for (let x = -15.6; x <= 16; x += 6.24) { C.tondo([x, 0.1, 7.2], [x, 3.85, 7.2], 0.16, M.ferro, 14); C.in(1, () => { C.scatola(0.52, 0.04, 0.52, M.ferro, x, 0.6, 7.2); C.scatola(0.46, 0.05, 0.46, M.ferro, x, 3.79, 7.2); for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) C.tondo([x + i * 0.2, 0.62, 7.2 + j * 0.2], [x + i * 0.2, 0.655, 7.2 + j * 0.2], 0.026, M.zinco, 6); for (const z of [2.2, 5]) { C.tondo([x + 3.1, 3.77, z], [x + 3.1, 3.82, z], 0.13, M.zinco, 12, 0.13, false); C.tondo([x + 3.1, 3.78, z], [x + 3.1, 3.82, z], 0.11, M.luce, 12) } }) }
+    C.scatola(2 * W + 1, 0.34, 11.2, M.cemento, 0, 3.98, 2.6); C.quad(M.vecchio, [-W - 0.45, 3.75, -2.9], [W + 0.45, 3.75, -2.9], [W + 0.45, 3.75, 7.98], [-W - 0.45, 3.75, 7.98])
+    { const fuga = M.T('tinta', 0x2a2b2e, { neve: 0 }), chiaro = M.T('intonaco', 0xe9e6df, { neve: 0 }), n = 16, l = (2 * W + 1) / n; C.scatola(2 * W + 1, 1.02, 0.16, fuga, 0, 4.5, 8.1)
+      for (let k = 0; k < n; k++) { const x = -W - 0.5 + (k + 0.5) * l; C.scatola(l - 0.03, 0.86, 0.05, { ...chiaro, c: chiaro.c.clone().multiplyScalar(0.93 + 0.09 * caso(k * 3.1)) }, x, 4.6, 8.2); C.in(1, () => { for (const a of [-1, 1]) for (const b of [4.27, 4.93]) C.tondo([x + a * (l / 2 - 0.13), b, 8.22], [x + a * (l / 2 - 0.13), b, 8.234], 0.014, M.zinco, 6) }) } // lastre distanziate, coi loro bulloni
+      C.asta([-W - 0.5, 5.07, 8.12], [W + 0.5, 5.07, 8.12], 0.3, 0.05, M.zinco); C.asta([-W - 0.5, 4.02, 8.2], [W + 0.5, 4.02, 8.2], 0.09, 0.22, M.antracite); C.asta([-W - 0.5, 3.86, 8.16], [W + 0.5, 3.86, 8.16], 0.05, 0.12, M.vecchio)
+      for (let k = 0; k <= 12; k++) { const x = -W + k * (2 * W) / 12; C.asta([x, 3.67, -0.1], [x, 3.67, 7.9], 0.1, 0.16, M.vecchio) } } // le travi che reggono la balconata for (const l of [-1, 1]) C.scatola(0.24, 1.15, 8, M.intonaco, l * (W + 0.4), 4.55, 4.1); cuscino(C, M, 2 * W + 1, 0.1, 0.26, 0, 5.12, 8.1)
+    for (let x = -15.6; x <= 16; x += 6.24) { C.tondo([x, 0.1, 7.2], [x, 3.85, 7.2], 0.16, M.ferro, 14); C.in(1, () => { C.scatola(0.52, 0.04, 0.52, M.ferro, x, 0.6, 7.2); C.scatola(0.46, 0.05, 0.46, M.ferro, x, 3.79, 7.2); for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) C.tondo([x + i * 0.2, 0.62, 7.2 + j * 0.2], [x + i * 0.2, 0.655, 7.2 + j * 0.2], 0.026, M.zinco, 6); for (const z of [2.2, 5]) { C.tondo([x + 2.2, 3.7, z], [x + 2.2, 3.76, z], 0.13, M.zinco, 12, 0.13, false); C.tondo([x + 2.2, 3.71, z], [x + 2.2, 3.76, z], 0.11, M.luce, 12) } }) }
     // il piano di sopra, tutto vetro sotto la fascia piegata
     C.entro(0, 0, 5.2, 0, () => { const n = 22; for (let k = 0; k < n; k++) { const x0 = -W + 0.6 + k * (2 * W - 1.2) / n, x1 = x0 + (2 * W - 1.2) / n; C.entro((x0 + x1) / 2, 0, 0, 0, () => faccia(C, M, { w: x1 - x0, y0: 4.1, cima: [[-(x1 - x0) / 2, 7.4], [(x1 - x0) / 2, 7.4]], fasce: [{ m: M.telaioScuro }], ap: [{ x: 0, y: 4.2, w: x1 - x0 - 0.1, h: 3.1, tipo: 'vetrata', croce: [1, 1], telaio: M.telaioScuro, p: 0.05 }] })) } })
     const F = (x, q) => { for (let i = 1; i < q.length; i++) if (x <= q[i][0]) return q[i - 1][1] + (q[i][1] - q[i - 1][1]) * (x - q[i - 1][0]) / (q[i][0] - q[i - 1][0]); return q.at(-1)[1] }
@@ -428,7 +432,7 @@ function* fleckner(M) {
   const C = new Cantiere(), fin = (o) => ({ y: 0.95, w: 0.85, h: 0.95, telaio: M.telaio, ante: M.chiaro, croce: [2, 2], ...o })
   yield
   corpo(C, M, {
-    x: 0, z: -5.2, giro: -0.02, w: 13.2, d: 17.8, h: 5.1, pend: 0.5, zoccolo: 0.02, fasce: [{ a: 2.7, m: M.pietraChiara }, { m: M.T('scandole', 0xb06a3c), sp: 0.09 }],
+    x: 0, z: -5.2, giro: -0.02, w: 13.2, d: 17.8, h: 5.1, pend: 0.5, zoccolo: 0.02, fasce: [{ a: 2.7, m: M.pietraChiara }, { m: M.T('scandole', 0xa27a5a), sp: 0.09 }],
     ap: { f: [porta(-0.6, { m: M.vecchio, cornice: M.vecchio }), fin({ x: -4.6 }), fin({ x: -2.8 }), fin({ x: 2 }), fin({ x: 4.4 }), ...[-4.4, -1.5, 1.5, 4.4].map((x) => fin({ x, y: 3.5 })), ...[-1.4, 1.4].map((x) => fin({ x, y: 5.9 }))], s: [...fila(5, 3.2, fin({})), ...fila(6, 2.8, fin({ y: 3.5 }))], d: [...fila(4, 3.2, fin({}), 2), ...fila(6, 2.8, fin({ y: 3.5 }))], r: [...fila(3, 3.6, fin({ y: 3.5 })), fin({ x: 0, y: 5.9 })] },
     copri: { manto: M.scandoleGrigie, sporto: 1.25, sf: 1.5, sfr: 1.2, sp: 0.44, legno: M.vecchio, seme: 5, travetti: 0.7 },
   })
@@ -579,7 +583,7 @@ function* sepp(M) {
 // ───────── Tenne Lodges: al livello della strada un piano di pilastroni di pietrame coi vani scuri; sopra, a sbalzo, la fila di fienili tutti a scandole,
 // ognuno con un gran foro dagli angoli tondi pieno di pali storti e balconi
 function* tenne(M) {
-  const C = new Cantiere(), S = M.T('scandole', 0xc48a52), pal = M.T('legno', 0xcfa46e), P = 0.84, passo = 2.9, B = 4.3
+  const C = new Cantiere(), S = M.T('scandole', 0xb5936c), pal = M.T('legno', 0xcfa46e), P = 0.84, passo = 2.9, B = 4.3
   /** Un fienile: `B` è la quota del suo primo pavimento, la facciata piatta sta a z + d/2. */
   const fienile = (x, z, w, h, livelli, o = {}) => {
     const d = o.d ?? 12, L = o.y ?? B, k0 = o.piani ?? 1, cima = L + h + P * w / 2, W = w - 1.9, alto = Math.min(livelli * passo, h + P * (w / 2 - W / 2) - 0.7), lato = [k0 - 1, k0].filter((k) => k >= 0)

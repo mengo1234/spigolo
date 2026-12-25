@@ -1,7 +1,7 @@
 // Prova i caschi, le mascherine e gli occhiali di src/caschi.js sulle teste della gente e li fotografa: CHROME=… node prove/volti.mjs [foglio.jpg]
 // Regole: la testa e i capelli stanno tutti dentro il casco, la lente non tocca il volto; chi ha una chioma che non ci sta porta la fascetta.
 import puppeteer from 'puppeteer-core'; import { execFileSync } from 'node:child_process'
-const b = await puppeteer.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium', headless: true, protocolTimeout: 200000, args: ['--no-sandbox', '--use-angle=' + (process.env.ANGOLO || 'swiftshader'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 200000, args: ['--no-sandbox', '--use-angle=' + (process.env.ANGOLO ?? 'd3d11'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 let male = 0; const dico = (ok, t) => { console.log((ok ? '  ok  ' : '  NO  ') + t); if (!ok) male++ }
 try {
   const p = await b.newPage(); await p.setViewport({ width: 420, height: 420 }); p.on('pageerror', (e) => console.log('ERR', e.message)); await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/prove/persone-studio.html`); await p.waitForFunction('window.pronto', { timeout: 60000 })
