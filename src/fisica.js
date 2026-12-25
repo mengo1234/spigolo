@@ -5,6 +5,9 @@ import { Racchette } from './racchette.js'
 import { attrito, frenando, leggiFreno, strisciata } from './frenata.js'
 const g = 9.81, RAD = Math.PI / 180
 
+/** Quanto sei a uovo (0..1), dai gradi veri delle ginocchia: comincia oltre la posizione da sci e a circa 85° è pieno. */
+export const raccoltoDa = (piega) => limita((piega - 70) / 25, 0, 1)
+
 /** Spigolo degli sci in gradi (+ = curva a destra). In casa ti pieghi poco: qui viene amplificato. */
 export function spigoloDa(m) {
   const s = Math.sign(m.gambe) || 1
@@ -42,7 +45,7 @@ export class Discesa {
     const piega = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : m.piega ?? 45) : 45
     this.pieg = piega
     const voluto = m ? spigoloDa(m) : 0
-    this.spigolo += (voluto - this.spigolo) * (1 - Math.exp(-dt * 20))
+    this.spigolo += (voluto - this.spigolo) * (1 - Math.exp(-dt * 40))
     const lato = Math.sign(this.spigolo) || 1, e = Math.abs(this.spigolo) * RAD
     // Tenuta: dipende dal peso sullo sci esterno. Se manca, gli sci sbandano davvero.
     const esterno = m ? (lato > 0 ? 1 - m.caricoD : m.caricoD) : 0.6
@@ -67,8 +70,8 @@ export class Discesa {
     if (Math.abs(this.x) > this.corridoio - 4) this.rotta += -Math.sign(this.x) * dt * 1.6 * (Math.abs(this.x) - this.corridoio + 4)
     const a = this.gradi * RAD
     // Raccolto a uovo offri meno aria e vai più forte; in piedi freni.
-    this.raccolto = limita((piega - 55) / 25, 0, 1)
-    const forma = piega > 55 ? 1 - 0.45 * this.raccolto : 1 + 0.35 * limita((30 - piega) / 25, 0, 1)
+    this.raccolto = raccoltoDa(piega)
+    const forma = this.raccolto > 0 ? 1 - 0.45 * this.raccolto : 1 + 0.35 * limita((36 - piega) / 25, 0, 1)
     const spinta = g * Math.sin(a) * Math.cos(this.rotta)
     const freno = this.aria ? 0.0045 * this.v * this.v * forma : g * Math.cos(a) * (0.045 + 0.32 * this.sbando) + 0.0068 * this.v * this.v * forma + Math.abs(this.giro) * 0.55 + (this.aria ? 0 : attrito(this, Math.cos(a)))
     this.v = limita(this.v + ((this.aria ? 0 : spinta) - freno) * dt, frenando(this) ? 0 : Math.min(3.2, this.v + 2.2 * dt), 27) // frenando ci si ferma; poi si riparte piano
@@ -110,8 +113,8 @@ export class Discesa {
     }
     // Atterraggio: entro un attimo le ginocchia devono cedere, come sulla neve vera.
     if (this.daAtterrare > 0) {
-      if (piega > 32 || piega - this.piegaVolo > 14) { this.daAtterrare = 0; this.eventi.push({ tipo: 'morbido' }) } // contano le ginocchia quando tocchi, non quelle di prima
-      else if ((this.daAtterrare -= dt) <= 0) { this.v *= 0.72; this.eventi.push({ tipo: 'duro' }); if (this.volato > 0.7 && piega < 26) cadi(this, 'atterraggio') }
+      if (piega > 38 || piega - this.piegaVolo > 14) { this.daAtterrare = 0; this.eventi.push({ tipo: 'morbido' }) } // contano le ginocchia quando tocchi, non quelle di prima
+      else if ((this.daAtterrare -= dt) <= 0) { this.v *= 0.72; this.eventi.push({ tipo: 'duro' }); if (this.volato > 0.7 && piega < 32) cadi(this, 'atterraggio') }
     }
   }
 }

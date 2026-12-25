@@ -41,10 +41,10 @@ export class CorpoTavola {
   /** La misura che leggono fisica, posa, trick e maestro. `d`: la discesa, per sapere se si è in volo o già di traverso. */
   misura(c, d = null, dt = 1 / 30) {
     const g = this.grezze(c), a = this.dritto, b = this.posa ?? a; if (!a) return null
-    this.segui(c, d, dt); const F = this.F, piega = Math.max(0, g.ginocchio - Math.min(a.ginocchio, 30))
+    if (dt) this.segui(c, d, dt); const F = this.F, piega = Math.max(0, g.ginocchio - Math.min(a.ginocchio, 30))
     const k = limita(piega / Math.max(12, b.ginocchio - Math.min(a.ginocchio, 30)), 0, 2.2), atteso = (n) => a[n] + (b[n] - a[n]) * k // piegandosi il bacino va indietro da solo: quello non è un tallone
     const pende = g.pende - atteso('pende'), bacino = g.bacino - atteso('bacino'), segnale = pende + 0.22 * bacino, amp = segnale * F > 0 ? this.ampiezza.punte : this.ampiezza.talloni, y = limita(segnale / (amp * (1 + 0.5 * Math.max(0, k - 1))), -1.8, 1.8), x = y - limita(y, -0.07, 0.07)
-    this.segnale = segnale
+    if (dt) this.segnale = segnale
     const apre = g.apre - b.apre, gira = Math.asin(limita(apre / 0.8, -1, 1)) * G, tr = liscio(0.3, 0.62, Math.abs(apre)), chino = Math.abs(g.chino - a.chino)
     const h = this.cambia > 0 || this.gira ? 0 : x * 13, mano = (l) => { const w = c.w, po = w[P['polso' + l]], sp = w[P['spalla' + l]], davanti = (l === 'S') === (F > 0); return { ...g['mano' + l], larga: (davanti ? 1 : -1) * (po.f - sp.f) / 0.5 } } // «larga» = verso la punta o verso la coda
     const m = {
@@ -58,6 +58,8 @@ export class CorpoTavola {
     if (this.gira) { if (!d || d.fakie === this.gira.fakie || (this.gira.t -= dt) < 0) this.gira = null; else { m.traverso = 0; m.avvita = d.aria && Math.cos(d.rotta - (d.corsa ?? d.rotta)) < -0.8 ? 0 : this.gira.verso } } // si completa il mezzo giro
     return m
   }
+  /** Come Corpo.adesso, di fianco: la misura di questo istante, senza toccare guardia e mezzi giri (li decidono le letture vere). */
+  adesso(ora, d) { const C = this.corpo; return C.fili && this.dritto ? this.misura(C.previsto(ora), d, 0) : null }
   /** Ti sei girato dall'altra parte: anche la tavola fa mezzo giro, con un saltello, e sei in switch. */
   segui(c, d, dt) {
     const { guardia, sicuro } = guardiaDi(c); this.cambia = guardia !== this.guardia && sicuro > 0.8 && Math.abs(this.grezze(c).apre) < 0.35 ? this.cambia + dt : 0

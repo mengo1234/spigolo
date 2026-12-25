@@ -1,5 +1,5 @@
 // Sci libero a Racines: vai dove vuoi, la pendenza è quella vera, le seggiovie ti riportano su.
-import { Discesa, spigoloDa } from './fisica.js'
+import { Discesa, raccoltoDa, spigoloDa } from './fisica.js'
 import { limita } from './corpo.js'
 import { avanza, imbarca, uscita } from './salita.js'
 import { equilibrio, aTerra, cadi } from './caduta.js'
@@ -32,7 +32,7 @@ export class DiscesaLibera extends Discesa {
     leggiFreno(this, m, dt)
     const M = this.mondo, piega = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : m.piega ?? 45) : 45
     this.pieg = piega
-    this.spigolo += ((m ? spigoloDa(m) : 0) - this.spigolo) * (1 - Math.exp(-dt * 20))
+    this.spigolo += ((m ? spigoloDa(m) : 0) - this.spigolo) * (1 - Math.exp(-dt * 40))
     const lato = Math.sign(this.spigolo) || 1, e = Math.abs(this.spigolo) * RAD
     const tiene = limita(0.45 + ((m ? (lato > 0 ? 1 - m.caricoD : m.caricoD) : 0.6) - 0.3) * 1.6, 0.4, 1)
     this.sbando += ((1 - tiene) * Math.min(1, e * 1.8) - this.sbando) * (1 - Math.exp(-dt * 5))
@@ -66,8 +66,8 @@ export class DiscesaLibera extends Discesa {
     const fx = Math.max(M.min[0] + 80 - this.x, this.x - M.max[0] + 80), fz = Math.max(M.min[1] + 80 - this.z, this.z - M.max[1] + 80), fuori = Math.max(fx, fz)
     if (fuori > 0) this.rotta += giro(Math.atan2((M.min[0] + M.max[0]) / 2 - this.x, this.z - (M.min[1] + M.max[1]) / 2) - this.rotta) * Math.min(3, fuori / 12) * dt
     const cosa = 1 / Math.hypot(1, giu)
-    this.raccolto = limita((piega - 55) / 25, 0, 1)
-    const forma = piega > 55 ? 1 - 0.45 * this.raccolto : 1 + 0.35 * limita((30 - piega) / 25, 0, 1)
+    this.raccolto = raccoltoDa(piega)
+    const forma = this.raccolto > 0 ? 1 - 0.45 * this.raccolto : 1 + 0.35 * limita((36 - piega) / 25, 0, 1)
     const neve = this.fresca
     const freno = this.aria ? 0.0045 * this.v * this.v * forma
       : g * piano * 0.32 * this.sbando * (1 - 0.5 * this.gelo) + frenoNeve(this, piano, this.v) + 0.0068 * this.v * this.v * forma + Math.abs(this.giro) * (0.55 + neve * 0.5)
