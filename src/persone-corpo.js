@@ -62,15 +62,19 @@ export function scheletro(f) { const o = new Float32Array(NOSSA * 3), p = [0, 0,
 export function cuci(persone, livello) { const g = cuciPiano(persone, livello); let r; do r = g.next(); while (!r.done); return r.value }
 /** Come cuci, ma si ferma dopo ogni pezzo: chi la chiama decide quando andare avanti (niente scatti mentre si gioca). */
 export function* cuciPiano(persone, livello) {
-  let nv = 0, ni = 0; for (const { capi } of persone) for (const c of capi) { const l = D.pezzi[c.n].liv[livello]; nv += l[1]; ni += l[3] }
+  let nv = 0, ni = 0; const serve = (c) => (c.da ?? 0) <= livello; for (const { capi } of persone) for (const c of capi) if (serve(c)) { const l = D.pezzi[c.n].liv[livello]; nv += l[1]; ni += l[3] }
   const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), chi = new Uint8Array(nv * 4), uv = new Uint16Array(nv * 2), oss = new Uint8Array(nv * 4), pes = new Uint8Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), p = [0, 0, 0], sc = D.scala / 32767; let v = 0, i = 0
   for (const { capi, forma, riga } of persone) for (const c of capi) {
+    if (!serve(c)) continue
     const z = D.pezzi[c.n], [v0, n, i0, m] = z.liv[livello], st = c.stringi
     for (let k = 0; k < n; k++) {
       const o = (v0 + k) * 22, h = o >> 1, q = v + k; p[0] = B.i16[h] * sc; p[1] = B.i16[h + 1] * sc; p[2] = B.i16[h + 2] * sc; const fuori = (c.gonfia || 0) + (st && Math.abs(p[0]) < .28 ? st[2] * S(st[0], st[1], p[1]) : 0) - (c.sotto ? (.032 + .009 * livello) * S(c.sotto[0], c.sotto[0] + .07, p[1]) * (1 - S(c.sotto[1] - .06, c.sotto[1], p[1])) : 0); if (fuori) for (let a = 0; a < 3; a++) p[a] += B.i8[o + 6 + a] / 127 * fuori
       if (c.cima && p[1] > c.cima) p[1] = c.cima; if (c.fondo && p[1] < c.fondo && Math.abs(p[0]) < .3) { p[1] = c.fondo; p[0] *= .8; p[2] *= .8 }   // costume a vita bassa; camicia che finisce dentro la cintura
       if (c.alto && p[1] > .17) { const k = Math.min(1, (p[1] - .17) / .12); p[1] += .085 * k; p[2] += .010 * k }   // a gambe scoperte si vede il gambetto intero, fino a metà polpaccio
       if (c.cala && p[2] < -.088 && p[1] < 1.80) { const k = S(-.088, -.112, p[2]); p[1] -= .055 * k; p[2] += .040 * k }   // sotto il berretto la coda esce più in basso, alla nuca
+      if (c.lana) { // sotto il berretto o la fascia i capelli stanno schiacciati sulla testa, e si riaprono appena fuori dall'orlo
+        const z = p[2] - .012, a = Math.abs(Math.atan2(p[0], z)), orlo = 1.722 - .052 * S(.55, 1.45, a) - .014 * S(1.7, 2.9, a), t = S(orlo - .022, orlo + .004, p[1]) * (c.lana === 'fascia' ? 1 - S(orlo + .055, orlo + .085, p[1]) : 1)
+        if (t) { const y = p[1] - 1.702, r = Math.hypot(p[0] / .073, z / .092, y > 0 ? y / .1 : 0); if (r > 1) { const k = 1 + (1 / r - 1) * t; p[0] *= k; p[2] = .012 + z * k; if (y > 0) p[1] = 1.702 + y * k } } }
       deforma(p, forma); pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]; for (let a = 0; a < 3; a++) nor[q * 4 + a] = B.i8[o + 6 + a]
       chi[q * 4] = c.posto + B.u8[o + 9]; chi[q * 4 + 1] = riga; chi[q * 4 + 2] = z.strato; chi[q * 4 + 3] = (c.disegno | 0) + 32 * livello
       uv[q * 2] = B.i16[h + 5]; uv[q * 2 + 1] = B.i16[h + 6]; for (let a = 0; a < 4; a++) { oss[q * 4 + a] = B.u8[o + 14 + a]; pes[q * 4 + a] = B.u8[o + 18 + a] }
@@ -81,7 +85,7 @@ export function* cuciPiano(persone, livello) {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('chi', new THREE.BufferAttribute(chi, 4)); g.setAttribute('uvp', new THREE.BufferAttribute(uv, 2, true)); g.setAttribute('ossa4', new THREE.BufferAttribute(oss, 4)); g.setAttribute('pesi4', new THREE.BufferAttribute(pes, 4, true)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return g
 }
-export const triangoli = (capi, livello) => capi.reduce((s, c) => s + D.pezzi[c.n].liv[livello][3] / 3, 0)
+export const triangoli = (capi, livello) => capi.reduce((s, c) => (c.da ?? 0) > livello ? s : s + D.pezzi[c.n].liv[livello][3] / 3, 0)
 
 // ---- texture condivise
 const prendi = (f) => fetch(DOVE + f).then((r) => { if (!r.ok) throw new Error(f); return r }).catch((e) => { if (f.startsWith('alta/')) return fetch(DOVE + f.slice(5)); throw e })

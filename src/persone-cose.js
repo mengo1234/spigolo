@@ -4,9 +4,10 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { ARANCIO, casco, occhiali } from './caschi.js'
 import { copricapo } from './copricapi.js'
+import { cappello } from './berretti.js'
 import { zainoFermo, COLORI_ZAINI } from './zaini.js'
 import { cuci, RIPOSO, INDICE } from './persone-corpo.js'
-import { vesti } from './persone-guardaroba.js'
+import { LANE, vesti } from './persone-guardaroba.js'
 import { Banco } from './banco.js'
 import { sostanza } from './sostanze.js'
 const C = new THREE.Color(), PI = Math.PI
@@ -22,6 +23,8 @@ const testa = (...gruppi) => gruppi.flatMap((G) => { const l = []; G.traverse((o
 const vestito = (tipo, colori, o, co, dove = 'occhi') => (d) => testa(casco(tipo, { mento: [0, -.148, -.058], ...colori }, d), occhiali(o, co, d, { casco: tipo, dove }))
 /** Quello che alle feste si infila sopra il casco (src/copricapi.js): corna, pompon, punte. La corona pesa troppo per una folla. */
 const buffo = (sopra, ...q) => { const V = vestito(...q); return (d) => [...V(d), ...testa(copricapo(sopra, d + 1))] }
+/** Berretti e fasce di src/berretti.js: qui si scelgono solo i colori. */
+const maglia = (tipo, base, secondo, terzo, seme = 1) => (d) => testa(cappello(tipo, { base, secondo, terzo, seme }, d))
 const lana = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .97, side: THREE.DoubleSide })
 const lucido = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .26, metalness: .08, side: THREE.DoubleSide })
 /** Uno sci (o una tavola): lungo z, punta davanti che si alza, attacco al centro, origine sotto la suola. */
@@ -78,6 +81,7 @@ export const ADDOSSO = {
   casco11: buffo('punte', 'monte', { base: '#1b1e26', riga: '#8fcf2a', finitura: 'opaca', grafica: 'schizzi', seme: 45 }, 'calamita', { filo: '#8fcf2a' }),
   casco5: vestito('bimbo', { base: '#f2b90f', riga: '#1c4f9c', finitura: 'lucida', seme: 21 }, 'cilindro', { fascia: '#1c4f9c', filo: '#f2b90f' }),
   casco6: vestito('bimbo', { base: '#e8578a', riga: '#eef1f4', finitura: 'lucida', seme: 24 }, 'cilindro', { fascia: '#f1f3f5', scritta: '#16191e', filo: '#e8578a' }),
+  ...Object.fromEntries(Object.entries(LANE).map(([n, q]) => [n, maglia(...q)])),
   mascherina: (d) => testa(occhiali('sfera', { fascia: '#f0ede4', scritta: '#16191e', filo: '#c9602a' }, d, { casco: 'monte', dove: 'casco' })), // sopra il berretto
   sole0: (d) => testa(occhiali('sportivi', { telaio: '#15171a' }, d, { casco: null })), sole1: (d) => testa(occhiali('ghiacciaio', { telaio: '#7a4a22' }, d, { casco: null })),
   sole2: (d) => testa(occhiali('classici', { telaio: '#15171a' }, d, { casco: null })), sole3: (d) => testa(occhiali('classici', { telaio: '#6b3f1c', lente: { colori: ['#9a6a2c', '#c08a3e', '#e0b264'], fondo: '#3a2008' } }, d, { casco: null })),
