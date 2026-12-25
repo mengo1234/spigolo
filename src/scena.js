@@ -192,12 +192,12 @@ export class Scena {
       this.scorri(dt, posa); this.fxAp.sp.eroe.copy(this.tu.gruppo.position).y += 0.9; this.fxAp.sp.aggiorna(dt, this.c.position); this.meteoAp.aggiorna(dt, this.c, this.t)
       this.velo(this.giro.salita ? 0.2 : 0.3 + 0.7 * liscio(7, 23, this.d.v))
       this.ap.aggiorna(this.c, this.tu.gruppo.position, this.t)
-      return this.disegna()
+      return this.disegna(dt)
     }
     if (this.modo === 'sci') this.scia(dt, posa); else this.fermo(dt, posa)
     this.fx.sp.eroe.copy(this.tu.gruppo.position).y += 0.9; this.fx.sp.aggiorna(dt, this.c.position); this.meteo.aggiorna(dt, this.c, this.t); this.velo(this.modo === 'sci' ? 0.3 + 0.7 * liscio(7, 23, this.d.v) : 0)
     this.mondo.aggiorna(this.c, this.sVista, this.t)
-    this.disegna()
+    this.disegna(dt)
   }
 
   /** Sci libero: camera dietro le spalle che segue la rotta; in seggiovia guarda la salita. */

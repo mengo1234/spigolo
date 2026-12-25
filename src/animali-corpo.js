@@ -114,7 +114,10 @@ export class Corpo {
     this.fx = x; this.fz = z; this.x = x; this.z = z; this.rotta = rotta; this.v = v
     const zop = this.zoppa >= 0 ? Math.max(0, Math.sin((this.fase - a.fasi[this.zoppa]) * Math.PI * 2 + 0.6)) * moto : 0
     const su = a.su * h * (vola ? on * 0.62 + 0.30 : on) * forza - 0.03 * h * zop - this.accucciato * h * 0.30 - this.siede * 0, p2 = (vola ? a.becca * Math.sin(w + 0.35) : a.becca * Math.sin(2 * w)) * forza + (this.zoppa >= 0 ? (this.zoppa < 2 ? -0.05 : 0.05) * zop : 0)
-    this.scheletro(x, this.y + su, z, rotta, this.beccheggio + p2, this.rollio + (vola ? 0 : 0.018 * Math.sin(w) * moto), vola ? a.schiena * Math.sin(w - 0.55) * forza : 0, dt)
+    // da fermo il peso passa piano da una zampa all'altra; al passo il bacino e le spalle vanno sopra la zampa che porta
+    const calma = (1 - moto) * (1 - this.accucciato), pesa = calma * (0.62 * Math.sin(this.t * 0.31) + 0.38 * Math.sin(this.t * 0.73 + 1.3)), lente = vola ? 0 : moto * (1 - 0.55 * liscio(1.4, 3.6, v)), sposta = h * (0.034 * pesa + 0.022 * Math.sin(w + 0.5) * lente)
+    this.serpe = 0.055 * Math.sin(w - 0.4) * lente
+    this.scheletro(x + cs * sposta, this.y + su - h * 0.010 * Math.abs(pesa), z - sn * sposta, rotta, this.beccheggio + p2, this.rollio + 0.030 * Math.sin(w) * lente + 0.030 * pesa, vola ? a.schiena * Math.sin(w - 0.55) * forza : 0, dt)
     this.salta = false; return toccate
   }
 
@@ -130,19 +133,19 @@ export class Corpo {
     const yy = by * c + bz * s, zz = bz * c - by * s * 0.35 + mezzo * k; P[0] = x + sn * zz; P[1] = y + yy; P[2] = z + cs * zz
     const osso = (i, ry, rx, rz) => { const p = PADRE[i] * 9, o = i * 9, q = PADRE[i] * 3; terna(A9, 0, ry, rx, rz); per(R, o, R, p, A9, 0); const dx = (r[i * 3] - r[q]) * k, dy = (r[i * 3 + 1] - r[q + 1]) * k, dz = (r[i * 3 + 2] - r[q + 2]) * k; P[i * 3] = P[q] + R[p] * dx + R[p + 3] * dy + R[p + 6] * dz; P[i * 3 + 1] = P[q + 1] + R[p + 1] * dx + R[p + 4] * dy + R[p + 7] * dz; P[i * 3 + 2] = P[q + 2] + R[p + 2] * dx + R[p + 5] * dy + R[p + 8] * dz }
     const g = this.piegaS, fiato = Math.sin(t * (1.6 + this.ansima * 9)) * (0.5 + this.ansima)
-    osso(1, g * 0.4, arco * 0.55 + 0.004 * fiato, 0); osso(2, g * 0.5, arco * 0.55, 0)
+    const se = this.serpe ?? 0; osso(1, g * 0.4 + se, arco * 0.55 + 0.006 * fiato, 0); osso(2, g * 0.5 + se * 0.8, arco * 0.55, -se * 0.5)
     // collo e testa: brucare, guardare, bilanciare il galoppo
     const B = this.bruca, gy = this.gYaw, gs = this.gSu, onda = this.v > 0.1 ? Math.sin(this.fase * Math.PI * 4 + 0.8) * 0.035 * this.moto : 0, U = this.ulula, corsa = liscio(2.5, 7, this.v ?? 0) * (S.colloCorsa ?? 0.30)
     const giu = B * (S.brucaCollo ?? 1.05) + this.brucaA * B + corsa - becca * (1 - B) * 0.45 - gs * 0.45 + onda - U * 0.30 - sied * (S.siede ?? 0.5) * 0.25
-    osso(3, gy * 0.34 + g * 0.35, giu, 0); osso(4, gy * 0.30 + g * 0.35, giu * 0.62 - U * 0.25, 0)
+    osso(3, gy * 0.34 + g * 0.35 - se * 0.9, giu, 0); osso(4, gy * 0.30 + g * 0.35 - se * 0.6, giu * 0.62 - U * 0.25, 0)
     osso(5, gy * 0.36, -giu * (B > 0.02 ? mix(1.0, S.brucaTesta ?? 0.55, B) : 1.0) - becca * 0.3 * (1 - B) + arco * 0.2 - gs * 0.55 - U * 0.75 + onda * -1.2 + sied * (S.siede ?? 0.5) * 0.95 * (1 - U), gy * 0.10 * (1 - B))
     const mastica = B > 0.5 ? 0.05 + 0.05 * Math.sin(t * 9) : 0; osso(6, 0, (S.chiudi ?? 0) * (1 - Math.min(1, this.bocca + this.ansima * 0.45)) + mastica - this.bocca * 0.12, 0)
     const vO = liscio(5, 9, this.v ?? 0) * 0.5; for (let i = 0; i < 2; i++) { const l = i ? -1 : 1; osso(7 + i, l * this.orecchie[i] * 0.9, (S.orecchieSu ?? 0) * (1 - vO * 2) - vO - 0.10 * Math.abs(this.orecchie[i]), l * -vO * 0.3 + 0.05 * Math.sin(t * 23 + i) * (Math.sin(t * 0.9 + i * 2.1) > 0.94 ? 1 : 0) * 5) }
-    const cW = this.scodinzola, cc = this.coda; for (let i = 9; i < 12; i++) osso(i, cW * Math.sin(t * (S.codaFreq ?? 3) - i * 0.6) * 0.5 - g * 0.3, cc * (i === 9 ? 0.9 : 0.35) + (S.codaCorsa ?? 0) * vO * (i === 9 ? 1.4 : 0.2), 0)
+    const cW = this.scodinzola, cc = this.coda, frusta = 0.55 * liscio(0.90, 0.98, Math.sin(t * 0.61)); for (let i = 9; i < 12; i++) osso(i, cW * Math.sin(t * (S.codaFreq ?? 3) - i * 0.6) * 0.5 - g * 0.3 - se * 1.6 + frusta * Math.sin(t * 15 - i * 0.8), cc * (i === 9 ? 0.9 : 0.35) + (S.codaCorsa ?? 0) * vO * (i === 9 ? 1.4 : 0.2), 0)
     osso(30, 0, 0, 0)
     if (this.collo !== 1) for (let i = 3; i < 5; i++) for (let j = 0; j < 3; j++) R[i * 9 + j] *= this.collo // la femmina ha il collo sottile
     const ko = this.corna; for (let j = 270; j < 279; j++) R[j] *= ko
-    const gonfia = 1 + 0.012 * fiato; for (let j = 0; j < 3; j++) { R[18 + j] *= gonfia; R[9 + j] *= gonfia }
+    const gonfia = 1 + 0.017 * fiato; for (let j = 0; j < 3; j++) { R[18 + j] *= gonfia; R[9 + j] *= 1 + 0.013 * fiato; R[12 + j] *= 1 + 0.008 * fiato }
     for (let i = 0; i < 4; i++) this.gamba(i)
     const o = 45, m = O.muso, a = r[15], b = r[16], d = r[17], dx = (m[0] - a) * k, dy = (m[1] - b) * k, dz = (m[2] - d) * k
     this.muso[0] = P[15] + R[o] * dx + R[o + 3] * dy + R[o + 6] * dz; this.muso[1] = P[16] + R[o + 1] * dx + R[o + 4] * dy + R[o + 7] * dz; this.muso[2] = P[17] + R[o + 2] * dx + R[o + 5] * dy + R[o + 8] * dz

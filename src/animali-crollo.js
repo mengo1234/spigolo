@@ -1,8 +1,8 @@
 // Quando un animale cade non recita una posa: le articolazioni diventano punti con un peso, legati fra loro, che cadono, rimbalzano poco,
 // scivolano dove il pendio li porta e si fermano come capita. All'inizio i muscoli tengono ancora un attimo, poi mollano.
-import { N_OSSA, OSSO as K } from './animali-corpo.js'
+import { N_OSSA, OSSO as K, terna, per } from './animali-corpo.js'
 const N = 25, L0 = 11, GAMBE = [['omeroS', 'radioS', 'metaAS', 'piedeAS'], ['omeroD', 'radioD', 'metaAD', 'piedeAD'], ['femoreS', 'tibiaS', 'metaPS', 'piedePS'], ['femoreD', 'tibiaD', 'metaPD', 'piedePD']]
-const M9 = new Float32Array(9)
+const M9 = new Float32Array(9), A3 = new Float32Array(9)
 /** Terna da «avanti» e «di lato» (per colonne: lato, su, avanti). */
 function base(m, o, fx, fy, fz, sx, sy, sz) {
   let n = 1 / (Math.hypot(fx, fy, fz) || 1); fx *= n; fy *= n; fz *= n; const q = fx * sx + fy * sy + fz * sz; sx -= fx * q; sy -= fy * q; sz -= fz * q; n = Math.hypot(sx, sy, sz); if (n < 1e-5) { sx = 1; sy = sz = 0; n = 1 } sx /= n; sy /= n; sz /= n
@@ -28,6 +28,7 @@ function riposo(O) {
     const p = l, a = L0 + l * 3, altro = l ^ 1, lungo = D(p, a) + D(a, a + 1), lungo2 = D(a, a + 1) + D(a + 1, a + 2)
     lega(p, a, 1, 1, 1); lega(a, a + 1, 1, 1, 1); lega(a + 1, a + 2, 1, 1, 1); leg.push([p, a + 1, lungo * 0.58, lungo * 0.985, 1, 0]); leg.push([a, a + 2, lungo2 * 0.55, lungo2 * 0.99, 1, 0]); lega(altro, a, 0.86, 1.25, 0.8); lega(l < 2 ? 5 : 6, a, 0.7, 1.6, 0.6); leg.push([L0 + (altro) * 3 + 2, a + 2, h * 0.10, 9, 0.5, 0])
     lega(p, a + 2, 1, 1, 0.25, 1); lega(l < 2 ? 4 : 6, a + 1, 1, 1, 0.2, 1) // i muscoli che tengono la gamba dritta, finché tengono
+    const m = l < 2 ? 0.80 : 0.86; leg.push([p, a + 1, 0, lungo * m, 0.14, 2]); leg.push([a, a + 2, 0, lungo2 * (l < 2 ? 0.86 : 0.86), 0.14, 2]) // e quando mollano la zampa si piega da sola, floscia: niente gambe tese da tavolino
   }
   const T0 = new Float32Array(9), side = P[0] - P[3]; void side
   base(T0, 0, (P[0] + P[3]) / 2 - (P[6] + P[9]) / 2, (P[1] + P[4]) / 2 - (P[7] + P[10]) / 2, (P[2] + P[5]) / 2 - (P[8] + P[11]) / 2, 1, 0, 0)
@@ -57,7 +58,7 @@ export class Crollo {
     if (this.fermo || !(dt > 0)) return false /* a tempo fermo le velocità sarebbero 0/0 */
     const { x, v, p, D } = this, k = this.C.k, quanti = this.corna ? N : 23, giri = Math.max(1, Math.min(4, Math.ceil(dt / 0.0084))), h = dt / giri
     for (let g = 0; g < giri; g++) {
-      this.t += h; const muscolo = Math.max(0, 1 - this.t / this.molle)
+      this.t += h; const muscolo = Math.max(0, 1 - this.t / this.molle), molle = Math.min(1, Math.max(0, this.t / this.molle - 0.6))
       if (this.t > this.molle * 0.5 && this.t < 4.5) { // il petto è una chiglia: non resta seduto sulle zampe, si corica su un fianco
         const lx = x[0] - x[3], ly = x[1] - x[4], lz = x[2] - x[5], n = Math.hypot(lx, ly, lz) || 1; let c = ly / n; const verso = Math.abs(c) > 0.2 ? Math.sign(c) : -this.lato, q = Math.min(0.5, Math.max(0, 0.985 - Math.abs(c)) * 3) * (this.sotto ? 38 : 26) * h * verso, sx = lx / n * q * 0.5, sz = lz / n * q * 0.5
         for (const i of [0, 2]) v[i * 3 + 1] += q; for (const i of [1, 3]) v[i * 3 + 1] -= q; for (const l of verso > 0 ? [0, 2] : [1, 3]) v[(L0 + l * 3 + 2) * 3 + 1] -= q * 0.6; for (const i of [4]) { v[i * 3] -= sx * 1.4; v[i * 3 + 2] -= sz * 1.4 } for (const i of [5, 6]) { v[i * 3] += sx; v[i * 3 + 2] += sz }
@@ -66,7 +67,7 @@ export class Crollo {
       for (let i = 0; i < N * 3; i += 3) { p[i] = x[i]; p[i + 1] = x[i + 1]; p[i + 2] = x[i + 2]; v[i + 1] -= 9.81 * h; const f = Math.exp(-h * 0.5); v[i] *= f; v[i + 1] *= f; v[i + 2] *= f; x[i] += v[i] * h; x[i + 1] += v[i + 1] * h; x[i + 2] += v[i + 2] * h }
       for (let n = 0; n < 7; n++) {
         for (const q of D.leg) {
-          const f = q[5] ? q[4] * muscolo : q[4]; if (f <= 0) continue
+          const f = q[5] === 1 ? q[4] * muscolo : q[5] === 2 ? q[4] * molle : q[4]; if (f <= 0) continue
           const a = q[0] * 3, b = q[1] * 3; let dx = x[b] - x[a], dy = x[b + 1] - x[a + 1], dz = x[b + 2] - x[a + 2]; const d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-4, min = q[2] * k, max = q[3] * k, e = d < min ? d - min : d > max ? d - max : 0; if (!e) continue
           const wa = q[0] < 7 ? 0.25 : 1, wb = q[1] < 7 ? 0.25 : 1, s = f * e / d / (wa + wb); dx *= s; dy *= s; dz *= s; x[a] += dx * wa; x[a + 1] += dy * wa; x[a + 2] += dz * wa; x[b] -= dx * wb; x[b + 1] -= dy * wb; x[b + 2] -= dz * wb
         }
@@ -101,7 +102,7 @@ export class Crollo {
     for (let l = 0; l < 4; l++) {
       const g = GAMBE[l], a = L0 + l * 3, dietro = l > 1; let px = x[l * 3], py = x[l * 3 + 1], pz = x[l * 3 + 2]
       for (let i = 0; i < 3; i++) { const o = K[g[i]], q = (a + i) * 3; P[o * 3] = px; P[o * 3 + 1] = py; P[o * 3 + 2] = pz; if (dietro) base(M9, 0, x[q] - px, x[q + 1] - py, x[q + 2] - pz, l0x, l0y, l0z); else base(M9, 0, x[q] - px, x[q + 1] - py, x[q + 2] - pz, l1x, l1y, l1z); daRiposo(R, o * 9, M9, 0, D.seg[g[i]], 0); px = x[q]; py = x[q + 1]; pz = x[q + 2] }
-      segue(K[g[3]], K[g[2]])
+      const o3 = K[g[3]], cede = Math.min(1, Math.max(0, (this.t - this.molle * 0.6) * 2.5)) * (dietro ? 0.45 : 0.7); C.attacca(o3, K[g[2]]); terna(A3, 0, 0, cede, 0); per(R, o3 * 9, R, K[g[2]] * 9, A3, 0) // la nocca senza più tendine che tira
     }
     C.x = (sx + ax) / 2; C.z = (sz + az) / 2; C.muso[0] = x[27]; C.muso[1] = x[28]; C.muso[2] = x[29]
   }
