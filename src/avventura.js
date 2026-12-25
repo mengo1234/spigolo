@@ -2,6 +2,7 @@
 import { AltriSciatori } from './gente-pista.js'
 import { GareAperte, PREMI, discese, percorso } from './gare-aperte.js'
 import { Sorprese } from './sorprese.js'
+import { Barriere } from './barriere.js'
 import { Segnali } from './segnali.js'
 import { segnaPiste } from './bordi.js'
 import { tracciati } from './paese.js'
@@ -42,6 +43,7 @@ export function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
     // né sulle vie segrete, né addosso a pedane e cubi (che a quel punto ci sono già: i posti si cercano dopo)
     libero: (x, z) => libero(x, z) && !giochi.percorsi.occupa(x, z, 6) && [...(giochi.pedane?.lista ?? []), ...(giochi.cubi?.lista ?? [])].every((q) => Math.hypot(x - q.x, z - q.z) > 9) } })
   mondo.segni = segnaPiste({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), sgombro: libero, impianti: mondo.impianti, occupato: (x, z) => mondo.urto(x, z), bosco: (x, z) => mondo.coperto(x, z), strade: tracciati().filter((s) => s.largo === 7.5), cannoni: mondo.cannoni.flatMap((c) => c.lista), rifugi: mondo.case.map((c) => ({ nome: c.n, x: c.p[0], z: c.p[1], rot: c.rot })) }) // paline, reti, cartelli: src/bordi.js
+  mondo.barriere = new Barriere(mondo.scena, altezza, (x, z) => giochi.percorsi.occupa(x, z, 5)) // chi scia si ferma contro reti, guardrail e staccionate
   giochi.arreda({ altezza, libero, gare, sorprese, mappa, percorsi, gente })
   parcheggiaGatti(mondo, altezza, (x, z) => libero(x, z) && festa.posti.every((q) => Math.hypot(x - q.x, z - q.z) > 22))
   const pista = arredaPista({ mondo, altezza, libero: (x, z) => libero(x, z) && !giochi.percorsi.occupa(x, z, 5) && festa.posti.every((q) => Math.hypot(x - q.x, z - q.z) > q.w / 2 + 6) && sorprese.pupazzi.every((q) => Math.hypot(x - q.x, z - q.z) > 7) }) // motoslitte, rastrelliere, panchine: src/arredo-pista.js

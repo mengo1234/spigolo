@@ -30,9 +30,9 @@ for (const goofy of [false, true]) { // aprire il petto: talloni; girare la schi
   const N = nuovo({ goofy }), chi = goofy ? 'goofy' : 'regular'
   for (const [verso, nome, giusta] of [[1, 'petto al telefono', 'talloni'], [-1, 'schiena al telefono', 'punte']]) {
     // «torce» + = verso la propria sinistra; per chi sta regular aprire verso il telefono è girare a sinistra
-    const d = new DiscesaTavola({ pendio: 14, guardia: chi, cade: true }); d.v = 11; let m, fermo = null, lam = null; const M = nuovo({ goofy })
-    for (let i = 0; i < 170; i++) { m = M.T.misura(M.vedi({ ...POSA, torce: verso * M.F * 55 }), d, 0.033); d.passo(m, 1 / 60); d.passo(m, 1 / 60); if (i === 25) lam = d.lamina; if (fermo === null && d.v < 0.6) fermo = i * 0.033 }
-    prova(m.traverso > 0.8 && fermo !== null && fermo < 4.5 && !d.caduta && lam === giusta, `${chi}, ${nome}: frena sui ${giusta}`, `${m.traverso.toFixed(2)}, fermo in ${fermo?.toFixed(1)} s, ${lam}`)
+    const d = new DiscesaTavola({ pendio: 14, guardia: chi, cade: true }); d.v = 11; let m, tr = 0, fermo = null, lam = null; const M = nuovo({ goofy })
+    for (let i = 0; i < 170; i++) { m = M.T.misura(M.vedi({ ...POSA, torce: verso * M.F * 55 }), d, 0.033); if (i >= 155) tr += m.traverso / 15; d.passo(m, 1 / 60); d.passo(m, 1 / 60); if (i === 25) lam = d.lamina; if (fermo === null && d.v < 0.6) fermo = i * 0.033 }
+    prova(tr > 0.8 && fermo !== null && fermo < 4.5 && !d.caduta && lam === giusta, `${chi}, ${nome}: frena sui ${giusta}`, `${tr.toFixed(2)}, fermo in ${fermo?.toFixed(1)} s, ${lam}`)
   }
 }
 for (const goofy of [false, true]) for (const ms of [33, 100, 160]) { // dal petto alla schiena dentro un buco fra due letture: non deve restare al contrario
