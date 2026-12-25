@@ -73,7 +73,7 @@ In copertina c’è solo «Entra», che porta nel mondo aperto di Racines. La Sc
 - Contenuto: `src/trama.js` (missioni, battute, lavoretti), `src/incontri.js` (cosa può capitare e ogni quanto), `src/personaggi.js` (facce, vestiti, voci: tutti inventati).
 - Regole, senza grafica: `src/copione.js` (chi parla e quando), `src/dialogo.js`, `src/storia.js` (salvata in `io.trama`), `src/imprese.js` (le prove), `src/comparse.js`, `src/vie.js`. Per questo `node prove/storia.mjs` gioca tutta la storia in dieci secondi, senza browser.
 - Scena: `src/palco.js` tiene insieme `src/attori.js` (corpi e gesti), `src/volti.js` (labbra, occhi, denti, barbe), `src/regia.js` (camera e sottotitoli), `src/scenografia.js` (oggetti, notte, valanga, fari), `src/figure.js`.
-- Foto: `node prove/scatti-storia.mjs cartella tutte t,d,g`; volti da vicino: `node prove/volti.mjs cartella`.
+- Foto: `node prove/scatti-storia.mjs cartella tutte t,d,g`; volti da vicino: `node prove/facce.mjs cartella`.
 
 **Guida** (`src/guida.js`): rete di piste e impianti, una meta sola alla volta con freccia e metri. Chi resta fermo o fuori pista viene riportato. `src/aiuto.js` rende le cose più facili dopo ogni caduta e torna indietro sciando bene. `src/primi-passi.js` insegna i sei gesti la prima volta.
 

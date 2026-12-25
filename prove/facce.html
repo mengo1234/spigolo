@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf8><style>body{margin:0;overflow:hidden}canvas{display:block}</style><canvas id=c></canvas>
 <script type=module>
-// I volti di chi incontri, da vicino e con la luce del gioco. Si usa con prove/volti.mjs
+// I volti di chi incontri, da vicino e con la luce del gioco. Si usa con prove/facce.mjs
 import * as THREE from 'three'
 import { Scena } from '../src/scena.js'
 import { posaIdeale, Sciatore } from '../src/sciatore.js'
@@ -9,8 +9,10 @@ import { daiVolto, MOSSE } from '../src/volti.js'
 import { PERSONE, PASSANTI } from '../src/personaggi.js'
 import { Attore } from '../src/attori.js'
 import { Comparsa } from '../src/comparse.js'
+import { Persone } from '../src/persone.js'
 const S = window.S = new Scena(document.getElementById('c')); S.bloccaQualita = true; S.scala = 1; S.vaiCasa()
 S.maestro.gruppo.visible = S.tu.gruppo.visible = false
+if (!location.search.includes('tuta')) S.mondo.persone = new Persone(S.mondo) // ?tuta: come si vede senza i corpi comuni
 await S.mondo.pronto; await S.tu.pronto; await S.maestro.pronto
 for (let i = 0; i < 4; i++) S.passo(1 / 60, posaIdeale(0))
 S.tu.gruppo.visible = S.maestro.gruppo.visible = false
@@ -41,7 +43,7 @@ window.azioni = async (celle, colonne, w, h) => {
   const F = document.createElement('canvas'); F.width = colonne * w; F.height = Math.ceil(celle.length / colonne) * h; const g = F.getContext('2d'), c = S.casa, x = centro(c), z = -c, y0 = S.mondo.altezza(x, z)
   for (const q of Object.values(FATTI)) q.s.gruppo.visible = false
   for (const [i, [id, stato, gesto, frase, vista, az]] of celle.entries()) {
-    const A = ATTORI[id] ??= new Attore(TUTTI[id]); await A.fatto; S.s.add(A.s.gruppo); for (const q of Object.values(ATTORI)) q.s.gruppo.visible = q === A
+    const A = ATTORI[id] ??= new Attore(TUTTI[id], S.mondo); await A.fatto; S.s.add(A.s.gruppo); for (const q of Object.values(ATTORI)) q.s.gruppo.visible = q === A
     const C = new Comparsa(TUTTI[id], { x, z, rotta: 0, guarda: { x: x - 0.4, z: z - 2, y: 1.6 }, ...stato }); C.senti(stato?.umore)
     if (frase) C.dice(frase); if (gesto) { C.fai(gesto.nome, gesto.dura ?? 2, gesto.v ?? 0) }
     const fino = gesto?.t ?? 0.9; for (let t = 0; t < fino; t += 1 / 30) { C.passo(1 / 30); A.passo(1 / 30, C, S.mondo, { x: x - 0.4, z: z - 2, y: 1.6 }) }

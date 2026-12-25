@@ -6,6 +6,7 @@ import { Sciatore, posaIdeale, BRACCIA } from './sciatore.js'
 import { posaCaduta, corica } from './caduta.js'
 import { daiVolto, MOSSE } from './volti.js'
 import { verso } from './comparse.js'
+import { CorpoAttore } from './corpo-attore.js'
 
 const G = 180 / Math.PI, limita = (x, a, b) => Math.min(b, Math.max(a, x)), liscio = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, onda = (t, f) => 0.5 + 0.5 * Math.sin(t * f)
 const caso = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
@@ -32,7 +33,7 @@ export const GESTI = {
   applaude: (u, t) => { const b = Math.abs(Math.sin(t * 9)) * 0.3; return { D: [[0.24, -0.72, 0.65], [-0.42 + b, 0.45, 0.8]], S: [[0.24, -0.72, 0.65], [-0.42 + b, 0.45, 0.8]] } },
   abbraccia: (u) => { const k = liscio(0, 0.4, u); return { D: [[0.9, -0.1 - 0.2 * k, 0.4], [0.5 - 0.2 * k, 0.35, 0.8]], S: [[0.9, -0.1 - 0.2 * k, 0.4], [0.5 - 0.2 * k, 0.35, 0.8]] } },
   beve: (u) => { const k = liscio(0.1, 0.35, u) * (1 - liscio(0.75, 0.95, u)); return { D: [[0.3, -0.85 + 0.5 * k, 0.5 + 0.2 * k], [-0.1 - 0.4 * k, 0.2 + 0.65 * k, 0.9 - 0.75 * k]], S: GIU, su: 14 * k } },
-  filma: (u, t) => ({ D: [[0.38, -0.32, 0.85], [-0.36, 0.66, 0.42]], S: [[0.38, -0.32, 0.85], [-0.36, 0.66, 0.42]], su: 1.5 * Math.sin(t * 1.3) }),
+  filma: (u, t) => ({ D: [[0.38, -0.32, 0.85], [-0.36, 0.66, 0.42]], S: [[0.24, -0.55, 0.8], [-0.62, 0.62, 0.3]], su: 1.5 * Math.sin(t * 1.3) }),
   orologio: () => ({ D: GIU, S: [[0.3, -0.5, 0.75], [-0.85, 0.2, 0.42]], su: -14, no: -14 }),
   annuisce: (u, t) => ({ su: 6 * Math.sin(t * 9) }), nega: (u, t) => ({ no: 16 * Math.sin(t * 7) }),
   ride: (u, t) => ({ D: [[0.3, -0.85, 0.4], [-0.75, 0.05, 0.6]], S: GIU, busto: 8 + 2.5 * Math.sin(t * 17), su: 9 + 2 * Math.sin(t * 17) }),
@@ -58,19 +59,23 @@ export function cosa(nome) {
   else if (nome === 'telecamera') { metti(box(0.075, 0.06, 0.12), '#1d2126'); metti(cil(0.028, 0.028, 0.05).rotateX(Math.PI / 2).translate(0, 0, -0.08), '#0c0e11'); metti(cil(0.021, 0.021, 0.004).rotateX(Math.PI / 2).translate(0, 0, -0.106), '#3f6fae'); metti(box(0.012, 0.012, 0.004).translate(0.026, 0.022, -0.061), '#ff2a1a'); metti(cil(0.012, 0.014, 0.12).translate(0, -0.09, 0.01), '#33383f') }
   else if (nome === 'thermos') { metti(cil(0.045, 0.045, 0.22), '#c0392b'); metti(cil(0.036, 0.045, 0.05).translate(0, 0.132, 0), '#d8dbe0'); metti(cil(0.0465, 0.0465, 0.03).translate(0, 0.02, 0), '#f1ead8') }
   else if (nome === 'quaderno') { metti(box(0.12, 0.17, 0.022), '#5a3a22'); metti(box(0.112, 0.162, 0.016).translate(0.006, 0, 0), '#efe6cf'); metti(box(0.122, 0.012, 0.025), '#b3161d') }
-  else if (nome === 'cartina') metti(box(0.44, 0.3, 0.003), '#e9e4d2')
+  else if (nome === 'cartina') { // la montagna disegnata, con le piste; due ante appena aperte e la carta che si vede da tutt'e due i lati
+    for (const l of [-1, 1]) { const g = (q) => q.translate(l * 0.11, 0, 0).rotateY(l * 0.22), riga = (x, y, L, a, t) => metti(g(new THREE.BoxGeometry(0.009, L, 0.007).rotateZ(a).translate(x, y, 0)), t)
+      metti(g(box(0.22, 0.3, 0.003)), '#fbf8ee'); metti(g(box(0.196, 0.276, 0.0045)), '#bcd9ea'); for (const [x, h] of [[-0.05, 0.17], [0.045, 0.21]]) metti(g(new THREE.CylinderGeometry(0.001, 0.056, h, 3).scale(1, 1, 0.1).translate(x, -0.135 + h / 2, 0)), '#f7fbff')
+      riga(-0.045, -0.03, 0.12, 0.3, '#d12b2b'); riga(-0.06, -0.1, 0.07, -0.5, '#2468c8'); riga(0.04, 0, 0.13, -0.25, '#2468c8'); riga(0.05, -0.09, 0.08, 0.35, '#17191d') }
+  }
   else metti(new THREE.IcosahedronGeometry(0.055, 2), '#f6faff') // palla di neve
   g = mergeGeometries(P); COSE.set(nome, g); return g
 }
 
 export class Attore {
-  constructor(chi) {
+  constructor(chi, mondo) {
     this.chi = chi; this.s = new Sciatore(chi.base); this.pronto = false; this.teste = []; this.t = caso(chi.voce?.timbro ?? 1) * 40; this.viso = new Float32Array(9); this.occhi = { x: 0, y: 0 }; this.batte = 1; this.scatto = 0; this.dt = 0
     this.p = { D: dir(GIU, 1), S: dir(GIU, -1), busto: 2, spalle: 0, su: 0, no: 0, piegata: 0, piega: 8, avanti: 0, k: 0 }
     this.s.gruppo.scale.setScalar(chi.statura ?? 1); this.s.gruppo.visible = false; this.s.gruppo.name = `attore:${chi.id}`
-    this.fatto = this.s.pronto.then(() => { if (!this.s.atleta) return; this.teste = daiVolto(this.s, chi); if (chi.abito) this.vesti(chi.abito); this.pronto = true })
+    this.fatto = this.s.pronto.then(async () => { if (!this.s.atleta) return; this.teste = daiVolto(this.s, chi); this.corpo = await CorpoAttore.nasce(this, mondo); if (chi.abito) this.vesti(chi.abito); this.pronto = true })
   }
-  vesti(abito) { this.s.atleta?.colora(abito); const o = this.s.testa.children.at(-1); if (this.chi.tinge && o?.material?.vertexColors) o.material.color.set(abito.berretto ?? abito.giacca) }
+  vesti(abito) { this.s.atleta?.colora(abito); this.corpo?.tingi(abito); const o = this.s.testa.children.at(-1); if (this.chi.tinge && o?.material?.vertexColors) o.material.color.set(abito.berretto ?? abito.giacca) }
   /** Disegna la comparsa C. occhio: la posizione della camera, per decidere quanta cura serve. */
   passo(dt, C, mondo, tu) {
     const S = this.s, P = this.p; this.t += dt; this.dt += dt
@@ -99,6 +104,7 @@ export class Attore {
     else p = { piega: P.piega, spigolo: 0, angolazione: 1.6 * Math.sin(t * 0.55), bustoAvanti: P.busto, giroSpalle: P.spalle, avanti: P.avanti * 60, base: 1.05, rotta: 0, braccia: br, testaG: P.no, testaS: P.su + 5, testaL: P.piegata }
     p.tempo = t; S.applica(p); S.colloca(C.x, C.z, mondo, C.rotta, C.y)
     if (corico) { corica(S.gruppo, corico); S.gruppo.updateMatrixWorld() }
+    if (this.corpo) { this.corpo.casaMia(mondo); this.corpo.passo(d, C, C.lontano) }
     // bastoni in mano solo quando scia; fermo li ha piantati nella neve (li disegna la compagnia) e le mani sono libere
     for (const b of S.bastoni) b.visible = C.bastoni === 'mano' && C.fa !== 'seduto'
     for (const q of S.piedi) q.userData.sci.visible = C.sci !== false
@@ -130,7 +136,7 @@ const V1 = new THREE.Vector3(), UOVO = { sopraS: [-0.16, -0.62, 0.76], sottoS: [
 export class Compagnia {
   constructor(mondo) { this.mondo = mondo; this.attori = new Map(); this.quadro = 0; this.fine = 0; this.piantati = [] }
   /** Un attore per persona: si tiene, perché la gente torna. */
-  di(chi) { let a = this.attori.get(chi.id); if (!a) { this.attori.set(chi.id, (a = new Attore(chi))); if (this.fine) a.s.dettaglio(this.fine); a.fatto.then(() => { this.mondo.scena.add(a.s.gruppo); this.caldo?.(a.s.gruppo) }) } return a }
+  di(chi) { let a = this.attori.get(chi.id); if (!a) { this.attori.set(chi.id, (a = new Attore(chi, this.mondo))); if (this.fine) a.s.dettaglio(this.fine); a.fatto.then(() => { this.mondo.scena.add(a.s.gruppo); this.caldo?.(a.s.gruppo) }) } return a }
   passo(dt, comparse, camera, tu, quante = 3) {
     this.quadro++; const L = comparse.filter((c) => c.visibile).map((c) => { c.lontano = Math.hypot(c.x - camera.position.x, c.z - camera.position.z); return c }).sort((a, b) => a.lontano - b.lontano), usati = new Set()
     let bastoni = 0
