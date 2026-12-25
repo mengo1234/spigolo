@@ -61,12 +61,13 @@ export class Contatti {
   // ───────── Le cose posate da altri file: si cercano i vertici che toccano la neve, un pezzetto per fotogramma
   * cerca(x, z) {
     const { ap } = this, v = new THREE.Vector3(), sfera = new THREE.Sphere(), M = new THREE.Matrix4(), CELLA = 0.36, R = LATO * 0.8, nostri = new Set([ap.gruppoNeve, ap.volta, ...ap.case.map((c) => c.o), ap.boschi.cascata.o, ...ap.boschi.modelli, ...ap.boschi.leggeri, ...ap.boschi.sotto, ...(ap.paesaggio.gruppi ?? []), ...(ap.paesaggio.pezzi ?? [])])
-    const pila = [...ap.scena.children]; let fatti = 0
+    const pila = [...ap.scena.children]; let fatti = 0, visti = 0
     while (pila.length) {
+      if (++visti % 12 === 0) yield
       const o = pila.pop(); if (!o || nostri.has(o) || o.isSkinnedMesh || o.isSprite || o.userData.senzaPiede) continue
       pila.push(...o.children); if (!o.isMesh || !o.geometry?.attributes.position || o.isInstancedMesh && o.instanceMatrix.usage === THREE.DynamicDrawUsage) continue
       if (!o.geometry.boundingSphere) { if (o.geometry.attributes.position.count > 60000) continue; o.geometry.computeBoundingSphere() }
-      const e = o.matrixWorld.elements, firma = `${e[0].toFixed(3)},${e[12].toFixed(2)},${e[13].toFixed(2)},${e[14].toFixed(2)},${o.geometry.id},${o.count ?? 0}`, noto = this.noti.get(o)
+      const e = o.matrixWorld.elements, firma = Math.round(e[0] * 1000) + Math.round(e[12] * 100) * 1.7 + Math.round(e[13] * 100) * 3.1 + Math.round(e[14] * 100) * 7.3 + o.geometry.id * 0.013 + (o.count ?? 0) * 0.00071, noto = this.noti.get(o)
       if (noto?.firma === firma && noto.punti) continue
       if (!o.isInstancedMesh) { sfera.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); if (!(Math.hypot(sfera.center.x - x, sfera.center.z - z) < R + sfera.radius)) continue }
       if (noto?.firma !== firma) { this.noti.set(o, { firma, punti: null }); continue } // la prima volta si guarda solo se sta fermo
@@ -89,8 +90,9 @@ export class Contatti {
 
   metti(x, z, r, tipo, forza = 1) {
     if (this.n >= QUANTI) return
-    const e = 0.9, ap = this.ap, i = this.n++, gx = (ap.altezza(x + e, z) - ap.altezza(x - e, z)) / (2 * e), gz = (ap.altezza(x, z + e) - ap.altezza(x, z - e)) / (2 * e)
-    this.A.setXYZW(i, x, z, r, tipo); this.B.setXYZW(i, gx, gz, forza, (x * 0.37 + z * 0.71) % 1)
+    const e = 0.9, ap = this.ap, i = this.n++, chiave = Math.round(x * 20) * 1048576 + Math.round(z * 20), note = (this.pendenze ??= new Map()); let g = note.get(chiave)
+    if (!g) { if (note.size > 5000) note.clear(); note.set(chiave, (g = [(ap.altezza(x + e, z) - ap.altezza(x - e, z)) / (2 * e), (ap.altezza(x, z + e) - ap.altezza(x, z - e)) / (2 * e)])) }
+    this.A.setXYZW(i, x, z, r, tipo); this.B.setXYZW(i, g[0], g[1], forza, (x * 0.37 + z * 0.71) % 1)
   }
 
   /** Le piste di lepri, volpi e caprioli in un riquadro di 80 m: [x, z, raggio, dx, dz, …]. Mai sulle piste da sci. */
@@ -114,10 +116,10 @@ export class Contatti {
   regola() { this.centro.x = 1e9 }
 
   /** Ridisegna la carta attorno a (x, z). */
-  disegna(x, z) {
-    const ap = this.ap, r = ap.r, R = LATO / 2 + 2, qui = (a, b) => Math.abs(a - x) < R && Math.abs(b - z) < R; this.n = 0
+  disegna(x, z, tutto) {
+    const ap = this.ap, r = ap.r, R = LATO / 2 + 2, qui = (a, b) => Math.abs(a - x) < R && Math.abs(b - z) < R; this.n = 0; let nuove = 0
     const F = NATURA.contatti
-    for (let j = Math.floor((z - R) / 80) - 1; j <= Math.floor((z + R) / 80) + 1; j++) for (let i = Math.floor((x - R) / 80) - 1; i <= Math.floor((x + R) / 80) + 1; i++) { const f = this.orme(i, j); for (let k = 0; k < f.length; k += 5) if (qui(f[k], f[k + 1]) && this.n < QUANTI * 0.5) { this.A.setXYZW(this.n, f[k], f[k + 1], f[k + 2], ORMA); this.B.setXYZW(this.n++, f[k + 3], f[k + 4], F, 0) } }
+    for (let j = Math.floor((z - R) / 80) - 1; j <= Math.floor((z + R) / 80) + 1; j++) for (let i = Math.floor((x - R) / 80) - 1; i <= Math.floor((x + R) / 80) + 1; i++) { if (!tutto && !this.passi?.has(j * 4096 + i)) { if (nuove++) { this.sporco = true; continue } } const f = this.orme(i, j); for (let k = 0; k < f.length; k += 5) if (qui(f[k], f[k + 1]) && this.n < QUANTI * 0.5) { this.A.setXYZW(this.n, f[k], f[k + 1], f[k + 2], ORMA); this.B.setXYZW(this.n++, f[k + 3], f[k + 4], F, 0) } }
     const [buf, n] = ap.boschi.vicini; for (let k = 0; k < n; k++) { const o = k * 24, t = buf[o + 16], a = buf[o + 17], b = buf[o + 18]; if (!qui(a, b)) continue; const h = buf[o + 5]; if (t < 5) this.metti(a, b, t === 4 ? 0.026 * h : 0.0165 * h, TRONCO, F * Math.min(1, h / 9)); else if (t === 5) this.metti(a, b, 0.3 * h, TRONCO, 0.45 * F); else if (t === 6) this.metti(a, b, 0.12, TRONCO, 0.4 * F); else if (t === 7) this.metti(a, b, 0.5 * h, TRONCO, 0.6 * F) }
     const P = ap.paesaggio; for (let j = Math.floor((z - R) / 80); j <= Math.floor((z + R) / 80); j++) for (let i = Math.floor((x - R) / 80); i <= Math.floor((x + R) / 80); i++) { const f = P.massiPer.get(j * 4096 + i); if (f) for (let k = 0; k < f.length; k += 7) if (qui(f[k], f[k + 2])) this.metti(f[k], f[k + 2], f[k + 3] * 0.95, MASSO, F) }
     for (const i of ap.impianti) for (const p of i.piloni) if (qui(p.x, p.z)) this.metti(p.x, p.z, 0.75, TRONCO, F)
@@ -136,9 +138,9 @@ export class Contatti {
   /** A ogni fotogramma. Con `subito` disegna adesso, senza aspettare che chi guarda si sposti. */
   aggiorna(x, z, subito) {
     if (!NATURA.contatti) { this.U.uPiediDove.value.z = 0; return }
-    const t0 = performance.now(); this.lavoro ??= this.cerca(x, z)
-    do { if (this.lavoro.next().done) { this.lavoro = null; this.pausa = 40; break } } while (performance.now() - t0 < 0.7)
+    if (this.pausa > 0) this.pausa--
+    else { const t0 = performance.now(); this.lavoro ??= this.cerca(x, z); do { if (this.lavoro.next().done) { this.lavoro = null; this.pausa = 90; break } } while (performance.now() - t0 < 0.35) }
     const d = Math.hypot(x - this.centro.x, z - this.centro.y)
-    if (subito || d > PASSO || (this.sporco && d > 1.5)) { this.sporco = false; this.disegna(x, z) }
+    if (subito || d > PASSO || (this.sporco && d > 1.5)) { this.sporco = false; this.disegna(x, z, subito) }
   }
 }
