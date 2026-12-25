@@ -28,7 +28,7 @@ export class Animali {
     this.fondoOra = 0; this.suolo = (x, z) => mondo.altezza(x, z); this.affonda = () => this.fondoOra; this.me = { x: 1e9, y: 0, z: 1e9, v: 0, rotta: 0 }; this.lontanoDaPista = 0; this.tregua = 40; this.branchi = []
     const sole = mondo.volta?.material.uniforms?.uSole?.value ?? new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
     this.disegno = new Disegno(mondo.scena); this.tracce = new Tracce(mondo.scena, sole, this.suolo); this.ombre = new Ombre(mondo.scena, this.suolo); this.sp = new Spruzzi(mondo.scena, sole, 320); this.voci = new Voci(); this.sp.m.userData.senzaPiede = true
-    this.boccone = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.15, 4, 10), new THREE.MeshStandardMaterial({ color: 0x7a2f1c, roughness: 0.45 })); this.boccone.visible = false; this.boccone.userData.senzaPiede = true; mondo.scena.add(this.boccone)
+    this.boccone = new THREE.Mesh(new THREE.CapsuleGeometry(0.017, 0.12, 4, 10), new THREE.MeshStandardMaterial({ color: 0x7a2f1c, roughness: 0.45 })); this.boccone.visible = false; this.boccone.userData.senzaPiede = true; mondo.scena.add(this.boccone)
     this.semina(); PALCO.animali = this
     this.pronto = this.scarica(base)
     this.ascolti = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 330, 'sparo')), vivo.su('paura', (e) => e.da !== this && this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => e.chi === 'animale' && this.colpito(e))]
@@ -405,7 +405,7 @@ export class Animali {
   disegna(camera, t, sciatore) {
     if (!this.mosso && sciatore) { const m = this.me; m.x = sciatore.x; m.y = sciatore.y; m.z = sciatore.z; m.v = 0; this.quieto = true; this.muovi(limita(t - (this.tPrima ?? t), 0, 0.1)); this.toccato = null } this.mosso = false; this.tPrima = t // in seggiovia si guarda e basta
     const c = camera.position, e = camera.matrixWorld.elements, D = this.disegno, vx = -e[8], vy = -e[9], vz = -e[10]; this.occhio = c; D.comincia(c.x, c.y, c.z); this.ombre.comincia(); this.boccone.visible = false
-    const metti = (b, vista) => { const dx = b.x - c.x, dy = b.y + 0.6 - c.y, dz = b.z - c.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d > vista || (d > 14 && dx * vx + dy * vy + dz * vz < d * 0.25)) return; D.metti(b.X, b.C, d, b.tinta, this.sangue ? b.sangue : 0, this.sangue ? b.ferita : undefined); this.ombreDi(b, d); if (b.preso) { const o = this.boccone; o.visible = true; o.position.set(b.C.muso[0], b.C.muso[1] - 0.02, b.C.muso[2]); o.rotation.set(0, b.rotta, Math.PI / 2) } }
+    const metti = (b, vista) => { const dx = b.x - c.x, dy = b.y + 0.6 - c.y, dz = b.z - c.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d > vista || (d > 14 && dx * vx + dy * vy + dz * vz < d * 0.25)) return; D.metti(b.X, b.C, d, b.tinta, this.sangue ? b.sangue : 0, this.sangue ? b.ferita : undefined); this.ombreDi(b, d); if (b.preso) { const o = this.boccone; o.visible = true; o.position.set(b.C.muso[0] - 0.02 * Math.sin(b.rotta), b.C.muso[1] - 0.008, b.C.muso[2] - 0.02 * Math.cos(b.rotta)); o.rotation.set(0, b.rotta, Math.PI / 2) } }
     if (this.attivo) { for (const b of this.vivi) if (!b.nascosto) metti(b, VISTA); for (const b of this.uccelli) metti(b, b.nome === 'aquila' ? 900 : 200) }
     const v = D.U.uVento?.value; if (v) v.w = t; if (D.U.uBrilla) D.U.uBrilla.value = this.notte; D.finisci(); this.ombre.finisci(); if (this.eraSangue && !this.sangue) this.tracce.pulisci(); this.eraSangue = this.sangue; this.tracce.aggiorna()
   }
