@@ -16,6 +16,7 @@ import { gattoNevi } from './macchine.js'
 import { scorta } from './scorta.js'
 import { arredaPista } from './arredo-pista.js'
 import { Giochi } from './giochi.js'
+import { calma } from './qualita.js'
 import { Guida, Rete } from './guida.js'
 import { Azione } from './azione.js'
 import { Animali } from './animali.js'
@@ -24,18 +25,18 @@ const scarto = (t) => `${t < 0 ? '−' : '+'}${Math.abs(t).toFixed(1).replace('.
 const secondi = (t) => `${t.toFixed(1).replace('.', ',')} s`
 
 /** Si prepara una volta sola, con il mondo aperto. */
-export function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
+export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   const altezza = (x, z) => mondo.altezza(x, z), quota = (x, z) => mondo.grezza(x, z), piste = mondo.M.piste
   const lontano = (x, z, [a, b], r) => Math.hypot(x - a, z - b) > r
   const libero = (x, z) => mondo.impianti.every((i) => i.piloni.every((p) => lontano(x, z, [p.x, p.z], 9)) && lontano(x, z, i.valle, 24) && lontano(x, z, i.monte, 24) && i.annessi.every((a) => lontano(x, z, [a.x, a.z], Math.max(a.D.w, a.D.d) / 2 + 6))) && mondo.cannoni.every((c) => c.lista.every((p) => lontano(x, z, [p.x, p.z], 4))) && mondo.M.rifugi.every((r) => lontano(x, z, r.p, r.raggio ?? 16))
   const giochi = new Giochi(mondo) // percorsi segreti, pedane e cubi: per primi, modellano il terreno
-  const gare = new GareAperte({ scena: mondo.scena, altezza, piste, quota, libero, cime: mondo.impianti.map((i) => uscita?.(i) ?? i.monte) })
-  const sorprese = new Sorprese({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), coperto: (x, z) => (giochi.percorsi.occupa(x, z) ? 1 : mondo.coperto(x, z)), rifugi: mondo.M.rifugi, libero, evita: gare.lista.map((g) => g.a), centro: mondo.impianti.find((i) => i.nome === 'Saxner')?.monte, salvate: stelleSalvate })
+  await calma(); const gare = new GareAperte({ scena: mondo.scena, altezza, piste, quota, libero, cime: mondo.impianti.map((i) => uscita?.(i) ?? i.monte) })
+  await calma(); const sorprese = new Sorprese({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), coperto: (x, z) => (giochi.percorsi.occupa(x, z) ? 1 : mondo.coperto(x, z)), rifugi: mondo.M.rifugi, libero, evita: gare.lista.map((g) => g.a), centro: mondo.impianti.find((i) => i.nome === 'Saxner')?.monte, salvate: stelleSalvate })
   const intere = discese(piste, quota), nomi = new Set(), rete = new Rete({ piste, impianti: mondo.impianti, quota, uscita })
   const guida = new Guida({ rete, piste: intere.filter((q) => q.nome && q.lunga > 380 && !nomi.has(q.nome) && nomi.add(q.nome)) })
   mondo.mira = (x, z, rotta) => gare.attiva ? gare.mira(x, z, rotta) : giochi.percorsi.mira(x, z, rotta) ?? sorprese.mira(x, z, rotta) ?? guida.mira(x, z, rotta)
   // l'après-ski ai rifugi: segue il mondo aperto a ogni quadro (anche in seggiovia); in pausa non lo chiama nessuno e tace
-  const festa = new Festa(mondo), aggiorna = mondo.aggiorna.bind(mondo)
+  await calma(); const festa = new Festa(mondo), aggiorna = mondo.aggiorna.bind(mondo)
   mondo.aggiorna = (camera, sciatore, t) => { aggiorna(camera, sciatore, t); festa.passo(camera, sciatore); mondo.animali?.disegna(camera, t, sciatore) }
   const percorsi = intere.filter((q) => q.lunga > 150).map((q) => percorso(q.punti, q.w))
   // ci si ferma a bordo pista dove spiana: non sui trampolini, sulle partenze, davanti a pupazzi e stazioni
@@ -43,11 +44,11 @@ export function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, quanti: 14, soste: { vicina: (x, z) => mondo.piste.vicina(x, z), evita,
     // né sulle vie segrete, né addosso a pedane e cubi (che a quel punto ci sono già: i posti si cercano dopo)
     libero: (x, z) => libero(x, z) && !giochi.percorsi.occupa(x, z, 6) && [...(giochi.pedane?.lista ?? []), ...(giochi.cubi?.lista ?? [])].every((q) => Math.hypot(x - q.x, z - q.z) > 9) } })
-  mondo.segni = segnaPiste({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), sgombro: libero, impianti: mondo.impianti, occupato: (x, z) => mondo.urto(x, z), bosco: (x, z) => mondo.coperto(x, z), strade: tracciati().filter((s) => s.largo === 7.5), cannoni: mondo.cannoni.flatMap((c) => c.lista), rifugi: mondo.case.map((c) => ({ nome: c.n, x: c.p[0], z: c.p[1], rot: c.rot })) }) // paline, reti, cartelli: src/bordi.js
+  await calma(); mondo.segni = segnaPiste({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), sgombro: libero, impianti: mondo.impianti, occupato: (x, z) => mondo.urto(x, z), bosco: (x, z) => mondo.coperto(x, z), strade: tracciati().filter((s) => s.largo === 7.5), cannoni: mondo.cannoni.flatMap((c) => c.lista), rifugi: mondo.case.map((c) => ({ nome: c.n, x: c.p[0], z: c.p[1], rot: c.rot })) }) // paline, reti, cartelli: src/bordi.js
   mondo.barriere = new Barriere(mondo.scena, altezza, (x, z) => giochi.percorsi.occupa(x, z, 5)) // chi scia si ferma contro reti, guardrail e staccionate
-  giochi.arreda({ altezza, libero, gare, sorprese, mappa, percorsi, gente })
-  parcheggiaGatti(mondo, altezza, (x, z) => libero(x, z) && festa.posti.every((q) => Math.hypot(x - q.x, z - q.z) > 22))
-  const pista = arredaPista({ mondo, altezza, libero: (x, z) => libero(x, z) && !giochi.percorsi.occupa(x, z, 5) && festa.posti.every((q) => Math.hypot(x - q.x, z - q.z) > q.w / 2 + 6) && sorprese.pupazzi.every((q) => Math.hypot(x - q.x, z - q.z) > 7) }) // motoslitte, rastrelliere, panchine: src/arredo-pista.js
+  await calma(); giochi.arreda({ altezza, libero, gare, sorprese, mappa, percorsi, gente })
+  await calma(); parcheggiaGatti(mondo, altezza, (x, z) => libero(x, z) && festa.posti.every((q) => Math.hypot(x - q.x, z - q.z) > 22))
+  await calma(); const pista = arredaPista({ mondo, altezza, libero: (x, z) => libero(x, z) && !giochi.percorsi.occupa(x, z, 5) && festa.posti.every((q) => Math.hypot(x - q.x, z - q.z) > q.w / 2 + 6) && sorprese.pupazzi.every((q) => Math.hypot(x - q.x, z - q.z) > 7) }) // motoslitte, rastrelliere, panchine: src/arredo-pista.js
   // niente massi addosso alle sorprese, sugli atterraggi e sui gatti
   senzaMassi(mondo, [
     ...festa.posti.map((q) => [q.x, q.z, q.w / 2 + 3]),

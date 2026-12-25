@@ -3,7 +3,7 @@ import puppeteer from 'puppeteer-core'
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); p.setDefaultNavigationTimeout(150000); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 0.5 })
 let rotti = 0; p.on('pageerror', (e) => { if (rotti++ < 4) console.log('ERR', e.stack.split('\n').slice(0, 4).join(' | ')) })
-await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 120000 })
+await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo", { timeout: 120000 })
 await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("__s.S?.fase === 'scia' && __s.S.gente?.pronti", { timeout: 300000 })
 const esito = await p.evaluate(async () => {
   const { incontri } = await import('/src/avventura.js'), S = __s.S, G = S.R.extra.giochi, P = G.percorsi, d = S.d, dt = 1 / 60, righe = [], errori = []
@@ -34,15 +34,15 @@ const esito = await p.evaluate(async () => {
   // ── lancio: un gesto vero (caricata sopra la spalla e scatto) colpisce chi scia e chi sta fermo
   const lancia = (l) => { const altra = l === 'S' ? 'D' : 'S', x = l === 'S' ? -1 : 1, K = [[0, [x * 0.2, -0.8, 0.5], [0, -0.2, 0.95], 0.4], [260, [x * 0.8, 0.35, -0.3], [x * 0.1, 0.98, -0.2], 1.75], [430, [x * 0.8, 0.35, -0.3], [x * 0.1, 0.98, -0.2], 1.75], [560, [x * 0.4, 0.1, 0.9], [0, 0.05, 1], 1.02], [700, [x * 0.1, -0.6, 0.8], [0, -0.6, 0.8], 0.45], [900, [x * 0.2, -0.8, 0.5], [0, -0.2, 0.95], 0.4]], t0 = ora
     return () => { const m = corpo(), t = ora - t0; let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++; const u = Math.min(1, Math.max(0, (t - K[i][0]) / (K[i + 1][0] - K[i][0]))), mix = (a, b) => a.map((v, k) => v + (b[k] - v) * u); m.braccia = { ...BR, ['sopra' + l]: mix(K[i][1], K[i + 1][1]), ['sotto' + l]: mix(K[i][2], K[i + 1][2]) }; m['mano' + l] = { v: 1, larga: 0.1, alta: K[i][3] + (K[i + 1][3] - K[i][3]) * u }; m['mano' + altra] = { alta: 0.4, v: 1, larga: 0.1 }; return m } }
-  { const C = G.cubi, Q = S.gente.percorsi.filter((q) => q.lunga > 500); let cade = 0, sporco = 0; const N = 8
+  { const C = G.cubi, Q = S.gente.percorsi.filter((q) => q.lunga > 500), scia = folla.filter((n) => n.ruolo === 'scia'); let cade = 0, sporco = 0; const N = 8, soste = S.gente.soste; S.gente.soste = false // qui nessuno decide di fermarsi a bordo pista mentre la palla vola
     for (let k = 0; k < N * 2; k++) {
-      const q = Q[k % Q.length], n = folla[k % folla.length], s = 160 + 20 * (k % 5), [x, z] = q.p(s), [x2, z2] = q.p(s + 3); senza(); metti(x, z, Math.atan2(x2 - x, z - z2), 8)
-      Object.assign(n, { vivo: true, q, s: s + 17, x, z, v: 6.5, amp: 1.2, onda: 34, fase: k, scarto: 0, giu: 0, protesta: 0, tregua: 0 }); const fermo = k >= N; if (fermo) { n.v = 0; n.fermo = true } else n.fermo = false
+      const q = Q[k % Q.length], n = scia[k % scia.length], s = 160 + 20 * (k % 5), [x, z] = q.p(s), [x2, z2] = q.p(s + 3); senza(); S.gente.libera(n); metti(x, z, Math.atan2(x2 - x, z - z2), 8)
+      const [xn, zn] = q.p(s + 17); Object.assign(n, { vivo: true, stato: 'scia', q, s: s + 17, x: xn, z: zn, v: 6.5, amp: 1.2, onda: 34, fase: k, scarto: 0, giu: 0, protesta: 0, tregua: 0 }); const fermo = k >= N; if (fermo) { n.v = 0; n.fermo = true } else n.fermo = false
       for (let i = 0; i < 4; i++) passo(corpo()); C.dai('palla'); C.ho.t = 1; const f = lancia(k % 2 ? 'S' : 'D'); let come = null, i0 = detti.length
       for (let i = 0; i < 150 && !come; i++) { passo(f()); if (detti.slice(i0).some((t) => /pieno/.test(t))) come = 'cade'; else if (detti.slice(i0).some((t) => /Splat/.test(t))) come = 'sporco' }
-      if (!fermo && come === 'cade' && n.giu > 0) cade++; if (fermo && come === 'sporco' && n.fum) sporco++; C.posa(); n.fermo = false; n.v = 6
+      if (come !== (fermo ? 'sporco' : 'cade')) righe.push(`   mancato ${k}: ${come} · tu ${d.caduta?.causa ?? 'in piedi'} · ${n.stato} a ${Math.hypot(n.x - d.x, n.z - d.z).toFixed(1)} m · in mano ${C.ho?.id ?? '-'}`); if (!fermo && come === 'cade' && n.giu > 0) cade++; if (fermo && come === 'sporco' && n.fum) sporco++; C.posa(); n.fermo = false; n.v = 6
     }
-    ok('palla di neve: chi scia cade', cade >= N - 1, `${cade}/${N}`); ok('palla di neve: chi è fermo si sporca e protesta', sporco >= N - 1, `${sporco}/${N}`); senza() }
+    ok('palla di neve: chi scia cade', cade >= N - 1, `${cade}/${N}`); ok('palla di neve: chi è fermo si sporca e protesta', sporco >= N - 1, `${sporco}/${N}`); S.gente.soste = soste; senza() }
 
   // ── percorsi, dalla pista alla fine: chi sta solo in posizione, e chi curva
   const pilota = (V) => { const e = P.dove(d.x, d.z); if (!e || e.V !== V || e.s < 2) return corpo()

@@ -1,6 +1,7 @@
 // Gli altri sciatori: seguono le piste ognuno al suo livello, ti schivano se possono, e se li centri cadono e protestano.
 // Ogni tanto si fermano sul bordo, dove spiana: a chiacchierare, a riprendere fiato, a sistemarsi lo scarpone, il principiante
 // seduto nella neve. Mai sul ripido e mai in mezzo alla pista. C'è anche la scuola sci, in fila dietro il maestro.
+import { qualita } from './qualita.js'
 import * as THREE from 'three'
 import { folla, CADUTA_ALTRI, FERMO } from './folla.js'
 
@@ -300,7 +301,7 @@ export class AltriSciatori {
       else if (n.stato === 'fermo' || n.stato === 'parte') this.sta(n, dt, d, dist)
       else this.scia(n, dt, d, dist)
       if (!n.vivo) continue
-      n.g.visible = dist < 260
+      n.g.visible = dist < 260 * qualita.ora.gente
       // l'ombra solo a chi è vicino: lontano non si vede e costa
       const ombra = dist < 45
       if (n.ombra !== ombra) { n.ombra = ombra; for (const o of n.maglie) o.castShadow = ombra }
