@@ -284,7 +284,7 @@ export class Aperto {
           diffuseColor.rgb*=.95+.085*gb(vM.xz*vec2(.11,.08));
           diffuseColor.rgb*=1.-bt*.05*smoothstep(.45,.75,gb(vM.xz*.17+9.));               // neve piu' battuta e neve smossa
           diffuseColor.rgb*=mix(vec3(.955,.968,.99),vec3(1.025,1.015,1.),fr);             // la fresca e' piu' bianca del battuto
-          float riparo=smoothstep(.12,.5,vD.z+(ru.b-.5)*.5);                               // 0 dorsale spazzata dal vento, 1 neve soffice al riparo del bosco
+          float riparo=max(smoothstep(.12,.5,vD.z+(ru.b-.5)*.5),1.-smoothstep(150.,230.,length(vM.xz-vec2(470.,-1400.))));                               // 0 dorsale spazzata dal vento, 1 neve soffice al riparo del bosco
           // lastre di ghiaccio, piccole e rare, dove le lamine hanno portato via la neve
           float gelo=bt*smoothstep(.70,.95,texture2D(uRumore,vM.xz*vec2(.021,.033)).a+(texture2D(uRumore,vM.xz/3.1).g-.5)*.22)*smoothstep(1.,3.,marg)*(1.-smoothstep(40.,90.,dst));
           diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.92,.97),gelo);

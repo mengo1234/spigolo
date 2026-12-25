@@ -508,10 +508,18 @@ export function tavolo(C, M, { x, z, y = 0.57, giro = 0, tipo = 'pesante', m = M
         if (!birra) for (const h of [0.72, 0.9]) C.scatola(L, 0.13, 0.035, top, 0, h, s * (d + 0.18 + (h - 0.4) * 0.22), -s * 0.2)
       }
       if (!birra) for (const s of panche === 2 ? [-1, 1] : [panche]) for (const u of [-0.55, 0.5]) if (caso(seme * 2.9 + s + u * 5) > 0.66) pelle(C, M, u, 0.475, s * d, s < 0 ? 0 : PI)
-      C.in(1, () => { for (let k = 0; k < 3; k++) { if (caso(seme * 3.7 + k) > 0.78) continue; const u = -0.6 + k * 0.55 + 0.15 * caso(seme + k), v = (caso(seme * 5 + k) - 0.5) * P * 0.5; if (caso(seme + k * 5) > 0.45) { C.tondo([u, 0.79, v], [u, 0.92, v], 0.04, M.birra, 7); C.tondo([u, 0.92, v], [u, 0.95, v], 0.042, M.ceramica, 7) } else { C.tondo([u, 0.785, v], [u, 0.8, v], 0.12, M.ceramica, 9); C.metti(new THREE.IcosahedronGeometry(0.055, 0), M.terracotta, u, 0.82, v) } } C.scatola(0.1, 0.14, 0.07, M.verdone, 0.72, 0.85, 0) })
+      C.in(1, () => { for (let k = 0; k < 3; k++) { if (caso(seme * 3.7 + k) > 0.78) continue; const u = -0.6 + k * 0.55 + 0.15 * caso(seme + k), v = (caso(seme * 5 + k) - 0.5) * P * 0.5; if (caso(seme + k * 5) > 0.45) { C.tondo([u, 0.79, v], [u, 0.92, v], 0.04, M.birra, 7); C.tondo([u, 0.92, v], [u, 0.95, v], 0.042, M.ceramica, 7) } else { C.tondo([u, 0.785, v], [u, 0.8, v], 0.085, M.bianco, 16, 0.124); C.tondo([u, 0.8, v], [u, 0.809, v], 0.124, M.bianco, 16, 0.128); C.metti(new THREE.SphereGeometry(0.05, 10, 7), M.ocra, u - 0.03, 0.83, v); C.metti(new THREE.SphereGeometry(0.045, 10, 7), M.ocra, u + 0.05, 0.828, v + 0.02) } } if (caso(seme * 6.1) > 0.3) portacarte(C, M, 0.72, seme) })
       GENTE.forEach(([u, s], k) => { if ((panche === 2 || panche === s) && caso(seme * 4.3 + k * 2.1) < gente) C.persona(u * (L / 2 - 0.1) * 1.1, 0, s * d, Math.floor(seme * 11 + k), true, s < 0 ? 0 : PI) })
     }
   }))
+}
+/** Sul tavolo, in piedi: il ceppo di legno che tiene la carta del menù e, accanto, i tovaglioli nella loro cassetta di legno. */
+function portacarte(C, M, u, seme) {
+  const giro = (caso(seme * 3.3) - 0.5) * 0.7
+  C.entro(u, 0.782, 0, giro, () => {
+    C.scatola(0.15, 0.026, 0.055, M.miele, 0, 0.013, -0.05); C.ritaglia(M.stampaA, 'carta', [-0.062, 0.024, -0.05], [0.062, 0.024, -0.05], [0.062, 0.19, -0.066], [-0.062, 0.19, -0.066]); C.ritaglia(M.stampaA, 'carta', [0.062, 0.024, -0.054], [-0.062, 0.024, -0.054], [-0.062, 0.19, -0.07], [0.062, 0.19, -0.07])
+    C.scatola(0.13, 0.012, 0.075, M.miele, 0, 0.006, 0.03); for (const s of [-1, 1]) C.scatola(0.13, 0.055, 0.01, M.miele, 0, 0.032, 0.03 + s * 0.034); C.scatola(0.115, 0.075, 0.05, M.bianco, 0, 0.049, 0.03)
+  })
 }
 /** Ombrellone aperto a spicchi o legato stretto. */
 export function ombrellone(C, M, x, z, { y = 0.57, aperto = false, m = M.telaCrema, m2 = m, r = 1.7, h = 2.6 } = {}) {

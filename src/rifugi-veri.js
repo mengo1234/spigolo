@@ -385,7 +385,7 @@ function* rinneralm(M) {
     const alto = (x) => (x < 4 ? 7 + (x + W) / (4 + W) * 3.6 : 10.6 - (x - 4) / (W - 4) * 2.9), Z1 = 8, Z0 = -11
     // piano terra: vetro e intonaco, l'ingresso
     faccia(C, M, { w: 2 * W - 2, y0: 0.2, cima: [[-W + 1, 3.9], [W - 1, 3.9]], fasce: [{ m: M.intonaco }], ap: [{ x: -11, y: 0.7, w: 11, h: 2.6, tipo: 'vetrata', croce: [7, 1], telaio: M.telaioScuro }, { x: -1.4, y: 0.57, w: 5.2, h: 2.75, tipo: 'vetrata', croce: [4, 1], telaio: M.telaioScuro, p: 0.7, luce: true }, { x: 10, y: 0.7, w: 11.6, h: 2.6, tipo: 'vetrata', croce: [8, 1], telaio: M.telaioScuro }] })
-    C.quad(M.lastre, [-W - 0.2, 0.575, 8.3], [W + 0.2, 0.575, 8.3], [W + 0.2, 0.575, -0.05], [-W - 0.2, 0.575, -0.05]) // il lastricato al riparo della balconata
+    C.quad(M.lastre, [-W, 0.575, 8.3], [W, 0.575, 8.3], [W, 0.575, -0.05], [-W, 0.575, -0.05]) // il lastricato al riparo della balconata
     C.scritta('Entrance', 1.9, -1.4, 3.55, 0.03, { colore: '#3a3d40', alto: 0.16 }); for (const x of [-4.3, 1.5]) alberello(C, M, x, 0.55, 0.57, 1.7, M.antracite)
     // la balconata bianca
     C.scatola(2 * W + 1, 0.34, 11.2, M.cemento, 0, 3.98, 2.6); C.quad(M.vecchio, [-W - 0.45, 3.75, -2.9], [W + 0.45, 3.75, -2.9], [W + 0.45, 3.75, 7.98], [-W - 0.45, 3.75, 7.98])
