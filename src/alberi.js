@@ -316,6 +316,9 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
 /** Gli alberi della Scuola: lì gira la lettura del corpo e la scheda grafica deve restare libera. */
 export function formeBosco() { return { alto: abete(0, false, true), stretto: abete(1, false, true), leggero: abete(2, true), materiale: materialeBosco() } }
 
+/** Le forme una per una, per le pagine di prova. */
+export const FORME_BOSCO = { abete, larice, cembro, alberello, cespuglio, ceppo, caduto, zolla }
+
 // ───────── Il bosco del mondo aperto
 const TIPI = 5 // abete alto, abete stretto, abete largo, larice, cirmolo (il sesto, l'alberello, si vede solo da vicino)
 

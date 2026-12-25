@@ -1,0 +1,32 @@
+# Oggetti: punti 5 e 8
+
+## Voti di partenza (foto da vicino, 0,5–4 m)
+| cosa | voto | che cosa non va |
+|---|---|---|
+| motoslitta di pista | 4 | muso a siluro, niente cofano né sospensioni leggibili |
+| scatola di botti | 4 | un cubo rosso con tubi lisci |
+| ceppo, tronco caduto | 4 | prismi a nove facce |
+| corda di fine pista | 5 | bandierine come triangoli di carta |
+| paline di pista | 6 | un tubo a fasce liscio, collare di neve a ciambella |
+| bomba di neve | 6 | palla liscia, cinghie senza fibbie |
+| lupo | 6 | muso lungo e sottile, niente ringhio, niente agguato |
+| seggiole | 6 | scatole a spigolo vivo su braccio, giogo e staffe; schienale posteriore piatto |
+| pilone | 6 | ruote a pochi lati, scatole a spigolo vivo, fusto liscio |
+| tubo dello snowpark, astine | 6 | poco spessore, telo delle astine piatto |
+| gatto delle nevi | 6 | davanti squadrato, vetri neri senza cabina dentro |
+| abeti da vicino | 6 | rami di carta, neve piatta |
+| porte, reti | 7 | palo e telo buoni, snodo e fissaggi poco leggibili |
+| cubo «?», stella | 7 | cappuccio di neve a lastra; petali dorati piatti |
+| cabina, lancia, akja, slittini, box, piede dell'arco | 7 | piccoli pezzi squadrati |
+| granata, pistola, sparaneve | 7 | manca la leva di sicurezza, ombre sfocate |
+| massi | 7 | buoni, bordo della neve netto |
+| cervo, capriolo, camoscio, stambecco, volpe | 7 | muso troppo a cono |
+| cartelli, cartina, tabelloni, insegne, archi, cestino, rastrelliera | 8 | restano |
+| monete, pedane, salti, cannone a ventola | 8 | restano |
+| fucili, doppietta, carabina, motoslitta ed elicottero dei carabinieri | 8 | restano (le scritte le fa `persone`) |
+| cane, lepre, marmotta, aquila, gracchi | 8 | restano |
+
+- Per tutti: `prove/vetrine.js` ora mostra anche `arma`, `mezzo`, `seggiola`, `cabina`, `pilone`, `bosco` (`node prove/oggetti.mjs banco foto.jpg vetrina:seggiola:Enzian,6 "25,4.6,1.6,0.15"`): sei secondi a foto.
+
+## Lavori
+- In corso: paline, corda, porte, reti e astine.
