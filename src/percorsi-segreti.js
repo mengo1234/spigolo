@@ -144,7 +144,9 @@ export class Percorsi {
     const fx = Math.sin(rotta), fz = -Math.cos(rotta), e = this.dove(x, z), v = this.v ?? 8
     if (e && e.s > 1 && e.s < e.V.lunga - 5 && e.a < e.V.P.mezza + 4 && (this.attiva?.V === e.V || e.a < e.V.P.mezza)) {
       const V = e.V, P = V.P, q = V.posto(e.s); if (fx * q.tx + fz * q.tz < 0.1) return null
-      const tetto = P.mezza - 1.5, a = V.posto(Math.min(V.lunga + 6, e.s + 6 + v * 0.62), limita(e.l * P.tieni, -tetto, tetto))
+      const tetto = P.mezza - 1.5, s = Math.min(V.lunga + 6, e.s + 6 + v * 0.62)
+      const k = V.linea ? limita((this.aiuto ?? 0) * 1.3 + 0.45 * (this.attiva?.cadute ?? 0), 0, 1) : 0, l = e.l * P.tieni * (1 - k) + (k && V.linea(s)) * k // fra i massi l'aiuto ti porta verso la linea buona, di più a ogni caduta
+      const a = V.posto(s, limita(l, -tetto, tetto))
       return Math.atan2(a.x - x, z - a.z)
     }
     for (const V of this.lista) {
@@ -163,7 +165,7 @@ export class Percorsi {
 
   /** Un passo: ingressi, avanzamento, pericoli, arrivo. d: la discesa libera. Restituisce gli eventi. */
   passo(dt, d, gara) {
-    this.t += dt; this.v = d.v; this.tregua = Math.max(0, this.tregua - dt); const out = [], e = this.dove(d.x, d.z)
+    this.t += dt; this.v = d.v; this.aiuto = d.aiuto; this.tregua = Math.max(0, this.tregua - dt); const out = [], e = this.dove(d.x, d.z)
     const salto = Math.hypot(d.x - (this.px ?? 1e9), d.z - (this.pz ?? 0)) > 30; this.px = d.x; this.pz = d.z // spostati dalla cartina: si riguarda subito chi è vicino
     for (const V of this.lista) { if (salto || !(((V.giro = (V.giro ?? 0) + 1) - 1) % 20)) { let m = 1e9; for (let i = 0; i <= V.n; i += 10) m = Math.min(m, Math.hypot(d.x - V.X[i], d.z - V.Z[i])); V.vicino = m < 330 } const vicino = V.vicino; if (V.gruppo) V.gruppo.visible = vicino; if (vicino) V.vivo?.anima?.(this.t, dt, d, this.attiva?.V === V ? this.attiva : null) }
     let A = this.attiva
@@ -185,9 +187,9 @@ export class Percorsi {
     if (A.s > V.lunga - 8) { const { t, cadute } = A; this.lascia(); this.tregua = 6; V.premio?.(this.t); out.push({ tipo: 'fine', V, tempo: t, cadute }) }
     return out
   }
-  /** Il riquadro mentre ci sei dentro: nome · tempo · quello che conta · metri che mancano. */
+  /** Il riquadro mentre ci sei dentro: nome, tempo, quello che conta, metri che mancano. */
   riquadro() {
-    const A = this.attiva; if (!A) return ''; const m = Math.max(0, Math.round((A.V.lunga - A.s) / 10) * 10)
-    return `${A.V.nome} · ${A.t.toFixed(1).replace('.', ',')} s · ${A.V.vivo?.scritta?.(A) ?? `${Math.min(100, Math.round(A.s / A.V.lunga * 100))}%`} · ${m} m`
+    const A = this.attiva; if (!A) return null; const m = Math.max(0, Math.round((A.V.lunga - A.s) / 10) * 10)
+    return { nome: A.V.nome, crono: A.t, dati: [A.V.vivo?.scritta?.(A) ?? `${Math.min(100, Math.round(A.s / A.V.lunga * 100))}%`, `${m} m`] }
   }
 }

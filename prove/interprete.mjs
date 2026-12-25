@@ -3,7 +3,7 @@ import puppeteer from 'puppeteer-core'
 import { writeFileSync, mkdirSync } from 'node:fs'
 mkdirSync('prove/uscite', { recursive: true })
 const quale = process.argv[2] ?? 'misura', [w, h] = (process.argv[3] ?? '1280x800').split('x').map(Number)
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); await p.setViewport({ width: w, height: h, deviceScaleFactor: w < 600 ? 2 : 1 })
 p.on('console', (m) => ['error', 'warn'].includes(m.type()) && !/GL Driver|404|GPU stall/.test(m.text()) && console.log('·', m.text().slice(0, 300))); p.on('pageerror', (e) => console.log('ERR', e.message))
 const reti = new Set(); p.on('request', (r) => { const u = new URL(r.url()); if (u.protocol.startsWith('http') && u.host !== '127.0.0.1:5410') reti.add(u.host) })
@@ -29,7 +29,7 @@ if (quale === 'demo') {
       await p.evaluate((x) => attore.posa(x), q); await dormi(1300)
       const [v, m] = await p.evaluate(async () => { const v = attore.vero(), k = {}, N = 15; for (let i = 0; i < N; i++) { for (const q of ['piegaS', 'piegaD', 'gambe', 'busto', 'caricoD', 'avanti', 'giroSpalle', 'bustoAvanti']) k[q] = (k[q] ?? 0) + __s.S.m[q] / N; await new Promise((r) => setTimeout(r, 40)) } return [v, k] })
       n++; for (const k of ['piegaS', 'piegaD', 'gambe', 'busto']) (err[k] ??= []).push(m[k] - v[k])
-      console.log(JSON.stringify(q).padEnd(48), Object.keys(v).map((k) => `${k} ${v[k].toFixed(0)}→${m[k].toFixed(0)}`).join('  '), `| caricoD ${m.caricoD.toFixed(2)} avanti ${m.avanti.toFixed(0)} giro ${m.giroSpalle.toFixed(0)} bustoAv ${m.bustoAvanti.toFixed(0)}`)
+      console.log(JSON.stringify(q).padEnd(48), Object.keys(v).map((k) => `${k} ${v[k].toFixed(0)}→${m[k].toFixed(0)}`).join('  '), `| caricoD ${m.caricoD.toFixed(2)} avanti ${m.avanti?.toFixed(0) ?? 'non si vede'} giro ${m.giroSpalle.toFixed(0)} bustoAv ${m.bustoAvanti.toFixed(0)}`)
     }
     for (const k in err) console.log(k, 'errore medio', (err[k].reduce((a, c) => a + Math.abs(c), 0) / n).toFixed(1) + '°'); await foto('sci_vero')
   } else if (quale === 'errori') {

@@ -31,7 +31,7 @@ const giusta = { piegaS: 32, piegaD: 48, gambe: 'auto', busto: -10, bustoAvanti:
 const casi = [
   ['giusta a destra → nessuna correzione', giusta, null],
   ['gambe dritte', { ...posa, piegaS: 10, piegaD: 10, gambe: 0 }, 'Piega di più le gambe'],
-  ['inclinato come una moto', { ...posa, gambe: 14, busto: 16 }, /spalla destra|piede sinistro/],
+  ['inclinato come una moto', { ...posa, gambe: 14, busto: 16 }, /spalle in piano|piede esterno/],
   ['mani basse', { ...posa, manoAlta: -0.1 }, 'Mani su e avanti'],
   ['spalle girate nella curva', { ...giusta, giro: -48 }, 'Il petto guarda a valle'],
 ]
