@@ -282,8 +282,8 @@ class Gara extends Tappa {
     if (this.q.ogni) for (let s = this.da + 90, v = 1; s < this.a - 60; s += this.q.ogni, v = -v) { const l = v * (this.q.amp ?? 5), g = { tipo: 'porta', s, l, ...this.punto(s, l), largo: this.q.largo ?? 6.5, stato: 0, n: this.porte.length }; this.porte.push(g); this.X.cose.push(g) } // chi tira dritto non passa: servono le lamine
   }
   suo() {
-    const C = this.C, g = C.s - this.s, q = this.q; let k = 1; if (g > 70) k = 0.9; else if (g > 40) k = 0.95; else if (g < -45) k = 1.05 // un filo di elastico: la gara resta viva, ma chi scia male non lo riprende
-    if (q.sbaglia && !this.fallo) { const f = (C.s - this.da) / (this.a - this.da); if (f > q.sbaglia - 0.14 && g < 12 && g > -40) k = 1.22 } // sente il fiato sul collo e forza
+    const C = this.C, g = C.s - this.s, q = this.q; let k = 1; if (g > 70) k = 0.9; else if (g > 40) k = 0.95; else if (g < -14) k = 1 + Math.min(0.24, (-g - 14) * 0.006) // un filo di elastico: la gara resta viva, ma chi scia male non lo riprende
+    if (q.sbaglia && !this.fallo) { const f = (C.s - this.da) / (this.a - this.da); if (f > q.sbaglia - 0.14 && g < 20 && g > -70) k = 1.4 } // sente il fiato sul collo e forza
     if (this.lancio > 0) k *= 1.3 // ogni porta che salti, lui guadagna
     C.uovo = this.quasiPiano(C.s); return this.v(C.s) * k
   }
@@ -293,9 +293,9 @@ class Gara extends Tappa {
     if (this.conto > 0) { d.trattieni = true; this.conto -= dt; const n = Math.ceil(this.conto); if (n < this.n && n >= 0) { this.n = n; this.X.fx('conta', { n }) } if (this.conto <= 0) C.segui(this.via, { s: this.da + 1, v: () => this.suo(), amp: 3.4, onda: 46, scarto: 1 }); this.s = this.da; return null }
     const via = this.segui(dt); if (via) return via
     if (d.raccolto > 0.3) this.uovo += dt; const g = C.s - this.s, q = this.q, P = this.porte[this.i]; this.lancio -= dt; if (!d.aria && !d.caduta) this.picco = Math.max(this.picco, Math.abs(d.spigolo))
-    if (P && this.s >= P.s) { const ok = Math.abs(this.l - P.l) < P.largo * 0.5 + 0.7; P.stato = ok ? 1 : -1; this.i++; if (ok) { this.X.suona('nota'); if (this.picco >= FIACCO) this.lame++ } else if (!this.fallo || this.s < C.s) { this.saltate++; this.lancio = 2; this.X.suona('sbaglio'); if (this.saltate > this.porte.length * (q.persine ?? 0.45)) return { persa: 'Troppe porte saltate' } } this.picco = 0 }
+    if (P && this.s >= P.s) { const ok = Math.abs(this.l - P.l) < P.largo * 0.5 + 0.7; P.stato = ok ? 1 : -1; this.i++; if (ok) { this.X.suona('nota'); if (this.picco >= FIACCO) this.lame++ } else { this.saltate++; this.lancio = 2; this.X.suona('sbaglio'); if (this.saltate > this.porte.length * (q.persine ?? 0.4)) return { persa: 'Troppe porte saltate' } } this.picco = 0 }
     if (this.X.colpiti.has(C)) { C.v *= 0.6; C.fai('testa', 1) }
-    if (q.sbaglia && !this.fallo && (C.s - this.da) / (this.a - this.da) > q.sbaglia && Math.abs(g) < (q.pressione ?? 38)) {
+    const f = (C.s - this.da) / (this.a - this.da); if (q.sbaglia && !this.fallo && f > q.sbaglia && (g > 9 || f > q.sbaglia + 0.09) && Math.abs(g) < (q.pressione ?? 45)) { // cade davanti a te, così lo vedi
       this.fallo = true; C.cade('interno', -1); this.X.suona('tonfo'); this.X.fx('fallo'); this.X.radio(C.chi.id, q.urlo ?? 'Il ginocchio! Fermati!')
     }
     if (this.fallo && C.fa !== 'scia') { // a terra non riparte più: fermarsi o tirare dritto è la scelta
