@@ -21,13 +21,13 @@ function nuvola(seme) {
 export class Slavina {
   constructor({ V, G, altezza, mondo }) {
     Object.assign(this, { V, altezza, mondo }); this.f = null; this.quieta = 0
-    const m = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 1, emissive: 0x7f9cc9, emissiveIntensity: 0.8 })
+    const m = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 1, emissive: 0x7f9cc9, emissiveIntensity: 0.95 })
     // il bordo delle nuvole si sfrangia, se no sembrano sassi bianchi
     m.onBeforeCompile = (s) => {
       s.uniforms.uRumore = mondo.paesaggio.U.uRumore
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRumore; varying vec3 vO;')
-        .replace('#include <emissivemap_fragment>', 'float cima=dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz); totalEmissiveRadiance*=mix(.12,1.15,smoothstep(-.7,.6,cima)); // sotto blu, sopra chiara: si legge contro il cielo')
+        .replace('#include <emissivemap_fragment>', 'float cima=dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz); totalEmissiveRadiance*=mix(.04,1.25,smoothstep(-.45,.75,cima)); // sotto blu, sopra chiara: si legge contro il cielo')
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ float bordo=abs(dot(normalize(vNormal),normalize(vViewPosition))); float g=texture2D(uRumore,vO.xy*.55+vO.z*.3).r*.6+texture2D(uRumore,vO.yz*1.7).g*.4; if(bordo<.12+.42*g*g) discard; }')
     }
     this.o = new THREE.InstancedMesh(nuvola(3), m, N); this.o.frustumCulled = false; this.o.visible = false; this.o.castShadow = false; G.add(this.o)
