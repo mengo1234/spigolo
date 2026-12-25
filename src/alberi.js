@@ -109,7 +109,7 @@ function larice(leggero) {
       F.ramo(LARICE, a, 0.15 + 0.79 * t + 0.03 * (F.r() - 0.5), L, L * 0.6, (u) => (t < 0.7 ? -0.3 * u * u + 0.36 * u * u * u : 0.24 * u), [0, 0.55, 1], true, 1.0)
     }
   }
-  F.sagoma(SAGOMA.larice, 3, 1, leggero ? 1.08 : 1, 0.4, 0.95, leggero ? -0.3 : -1)
+  F.sagoma(SAGOMA.larice, 3, 1, leggero ? 1.08 : 1, 0.4, 0.95, leggero ? -0.3 : -0.7)
   if (!leggero) F.tronco(9, 0.0155, 0.96, 1.15)
   return F.chiudi()
 }
@@ -180,7 +180,7 @@ const PUNTINI = /* glsl */`
 const TAGLIO = `
   if(vFronda<-.1 && pu>7.*abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),normalize(vViewPosition)))-.35) discard;`
 // il pieno in mezzo ai rami sparisce tutto insieme quando si arriva addosso all'albero
-const ADDOSSO = 'if(fronda<-.5) vSoglie.x*=smoothstep(7.5,9.5,lontananza);'
+const ADDOSSO = 'if(fronda<-.5) vSoglie.x*=fronda<-.8 ? smoothstep(7.5,9.5,lontananza) : smoothstep(3.,4.2,lontananza);'
 // Vento, sole e tempo sono gli stessi per tutto il bosco. uVento: 0 fermo, 1 brezza.
 export const ARIA_BOSCO = { uTempo: { value: 0 }, uVento: { value: 1 }, uSole: { value: new THREE.Vector3(-0.56, 0.47, 0.68).normalize() } }
 // Contro sole gli aghi si accendono: luce che passa attraverso, più forte sul bordo della chioma e guardando verso il sole.
@@ -188,8 +188,8 @@ export const ARIA_BOSCO = { uTempo: { value: 0 }, uVento: { value: 1 }, uSole: {
 const LUCE = /* glsl */`
   { vec3 so=normalize((viewMatrix*vec4(uSole,0.)).xyz); float contro=max(dot(-normalize(vViewPosition),so),0.); contro*=contro;
     float neve=smoothstep(.16,.5,diffuseColor.g);
-    outgoingLight*=mix(mix(vec3(1.12,1.,.84),vec3(1.20,1.04,.70),smoothstep(-.004,.006,diffuseColor.g-diffuseColor.r)),vec3(1.05,1.,.93),neve); // verde oliva, non azzurro
-    outgoingLight+=mix(diffuseColor.rgb*vec3(2.1,1.65,.75), diffuseColor.rgb*vec3(.34,.30,.25), neve)*(contro*contro*.85+contro*.10); }
+    outgoingLight*=mix(mix(vec3(1.32,1.02,.66),vec3(1.20,1.04,.70),smoothstep(-.004,.006,diffuseColor.g-diffuseColor.r)),vec3(1.05,1.,.93),neve); // verde oliva, non azzurro
+    outgoingLight+=mix(diffuseColor.rgb*vec3(2.1,1.65,.75), diffuseColor.rgb*vec3(.34,.30,.25), neve)*(contro*contro*.42+contro*.07); }
   outgoingLight=mix(outgoingLight, vec3(.27,.36,.47), vVelo);
   #include <opaque_fragment>`
 const ARIA = 'vVelo=.13*smoothstep(50.,950.,lontananza);'
@@ -224,7 +224,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
       // da lontano gli aghi e i rametti non si assottigliano fino a sparire
       .replace('#include <alphatest_fragment>', `diffuseColor.a*=rovescio ? .72 : 1.+.28*max(0.,log2(max(length(dFdx(uvA*vec2(${GRANDE}))),length(dFdy(uvA*vec2(${GRANDE}))))));
         #include <alphatest_fragment>
-        if(rovescio) diffuseColor.rgb=vFronda<1.5 ? diffuseColor.rgb*vec3(1.75,1.62,1.35) : min(diffuseColor.rgb*.7,vec3(.045,.06,.055)+diffuseColor.rgb*.12);`)
+        if(rovescio) diffuseColor.rgb=vFronda<1.5 ? diffuseColor.rgb*vec3(1.35,1.32,1.12) : min(diffuseColor.rgb*.7,vec3(.045,.06,.055)+diffuseColor.rgb*.12);`)
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);') // luce morbida anche sul rovescio
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nif(rovescio){ reflectedLight.directDiffuse*=.34; reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.13,.16,.20); }') // sotto il ramo arriva solo il riflesso del manto
   }
