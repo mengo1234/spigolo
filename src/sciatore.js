@@ -89,8 +89,8 @@ function piegaIn(a, c, l1, l2, polo) {
 }
 
 const COLORI = {
-  tu: { guanti: 0x15181c, giacca: 0xf08a12, spalle: 0x17222f, pantaloni: 0x2b3b52, filo: 0xeef1f5, scritta: 'SPIGOLO', casco: 0xf4f6f8, zaino: 0x243444, sci: ['#17222f', '#f08a12', '#eef2f6'], fianco: 0xb9640a },
-  maestro: { guanti: 0x15181c, giacca: 0xc0161f, spalle: 0xeceef1, pantaloni: 0x262a31, filo: 0xf6f7f9, scritta: 'MAESTRO', casco: 0xb8141c, zaino: 0x8f0f16, sci: ['#b8141c', '#1a1a1a', '#ffffff'], fianco: 0x1a1a1a },
+  tu: { guanti: 0x22272e, giacca: 0xf08a12, spalle: 0x17222f, pantaloni: 0x2b3b52, filo: 0xeef1f5, scritta: 'SPIGOLO', casco: 0xf4f6f8, zaino: 0x243444, sci: ['#17222f', '#f08a12', '#eef2f6'], fianco: 0xb9640a },
+  maestro: { guanti: 0x22272e, giacca: 0xc0161f, spalle: 0xeceef1, pantaloni: 0x262a31, filo: 0xf6f7f9, scritta: 'MAESTRO', casco: 0xb8141c, zaino: 0x8f0f16, sci: ['#b8141c', '#1a1a1a', '#ffffff'], fianco: 0x1a1a1a },
 }
 
 export const BRACCIA = { sopraS: [-0.42, -0.78, 0.46], sottoS: [0.02, 0.12, 0.99], sopraD: [0.42, -0.78, 0.46], sottoD: [-0.02, 0.12, 0.99] }
@@ -182,6 +182,15 @@ export class Sciatore {
     x.fillStyle = '#20262d'; x.fillRect(0, 0, W, 58); x.fillRect(0, H - 44, W, 44)
     x.fillStyle = '#8b939b'; x.fillRect(0, 58, W, 9); x.fillRect(0, H - 52, W, 8)
     const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
+  }
+
+  /** Neve addosso [corpo, gambe]: si attacca cadendo, e in fresca sotto il ginocchio; poi cade via da sola in qualche secondo. */
+  innevato(p) {
+    const C = p.caduto, N = this.neve ??= [0, 0], presa = C ? limita((C.t - 0.3) / 0.7, 0, 1) * (C.causa === 'valanga' ? 1 : 0.8) : 0
+    if (p.tempo === undefined) return [presa, 0.7 * limita(p.fresca ?? 0, 0, 1)]
+    const dt = limita(p.tempo - (this.ora ?? p.tempo), 0, 0.2); this.ora = p.tempo
+    N[0] = C && C.t < 2.3 ? Math.max(N[0], presa) : Math.max(0, N[0] - dt * (C ? 0.22 : 0.085)) // ti scrolli rialzandoti, il resto vola via sciando
+    N[1] += limita(0.75 * limita(p.fresca ?? 0, 0, 1) - N[1], -0.14 * dt, 0.5 * dt); return N
   }
 
   /** p: { piega, spigolo, angolazione, bustoAvanti, giroSpalle, avanti, braccia, rotta } in gradi, + = destra.
@@ -311,7 +320,7 @@ export class Sciatore {
     const A = this.atleta, polsi = manine, avambracci = [0, 1].map((i) => manine[i].clone().sub(gomiti[i]).normalize())
     if (A) {
       const versi = C && k > 0.999 ? null : [0, 1].map((i) => { const l = i ? 'D' : 'S', w = 1 - limita(p.presa?.[i] ?? 0, 0, 1) - k; return w <= 0.001 ? null : { w, sopra: dirB(B['sopra' + l]), sotto: dirB(B['sotto' + l]) } })
-      A.applica({ versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0 })
+      A.applica({ versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.innevato(p) })
       this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
     }
     if (A) this.punti.manine = A.braccia.map((b) => b.polso.clone().addScaledVector(b.polso.clone().sub(b.gomito).normalize(), 0.07)) // dove stringi davvero: lì vanno gli oggetti

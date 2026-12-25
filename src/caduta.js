@@ -205,7 +205,7 @@ export function posaCaduta(p, c) {
   const sganci = [0, 0], cadute = [0, 0]
   for (const j of stile.sci) sganci[quale(j)] = persi(0.3 + j * 0.06, 2.3 + j * 0.18)
   for (const j of stile.asta) cadute[quale(j)] = persi(0.26, 1.85)
-  const C = { k, ...F, sganci, cadute, s: c.s ?? 0, t: c.t, lato: c.lato }
+  const C = { k, ...F, sganci, cadute, s: c.s ?? 0, t: c.t, lato: c.lato, causa: c.causa }
   if (c.v0 === undefined) return { ...p, caduto: C } // senza la velocità di partenza resta il fotogramma pulito (così lo usa la folla)
   const forza = limita((c.v0 - 3) / 9, 0.35, 1.15)
   // ruzzoloni: attorno al corpo disteso e a testa in giù; veloci all'inizio, poi si spengono
