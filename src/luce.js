@@ -41,7 +41,8 @@ export const GLSL_CIELO = /* glsl */`
 	// il cielo senza nuvole nel verso r: una carta piccola, calcolata da src/aria.js (di qua quanto si è lontani dal sole, di là quanto si è alti)
 	vec3 cieloVerso( vec3 r ) {
 		float c = dot( r.xz, uSoleA ) / max( length( r.xz ), 1e-4 );
-		return texture2D( uCieloT, vec2( sqrt( max( 0.0, .5 - .5 * c ) ) * .96875 + .015625, sqrt( max( r.y, 0.0 ) ) * .96875 + .015625 ) ).rgb;
+		vec3 t = texture2D( uCieloT, vec2( sqrt( max( 0.0, .5 - .5 * c ) ) * .96875 + .015625, sqrt( max( r.y, 0.0 ) ) * .96875 + .015625 ) ).rgb;
+		float su = smoothstep( .04, .55, r.y ); return max( vec3( 0.0 ), mix( vec3( dot( t, vec3( .2126, .7152, .0722 ) ) ), t, 1.0 + .62 * su ) ) * ( 1.0 + .24 * su ); // il blu fondo di duemila metri, che il passaggio allo schermo spegnerebbe
 	}`
 /** La finezza dei disegni, dichiarata una volta sola chiunque la chieda per primo. */
 export const GLSL_FINE = '\n#ifndef FINE_DETTA\n#define FINE_DETTA\nuniform float uFine, uPixel;\n#endif\n'
