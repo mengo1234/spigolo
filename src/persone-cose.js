@@ -91,7 +91,7 @@ export class Cose {
   vasca(tipo) {
     let v = this.vasche.get(tipo); if (v) return v
     const gruppi = new Map(), T = ADDOSSO[tipo], parti = T ? [0, 1].flatMap((banda) => T(this.fini[banda]).map((q) => [...q, banda])) : FORME[tipo]() // banda: 0 da vicino, 1 da lontano
-    for (const [g, m, pieno, intera, banda] of parti) { const k = m.uuid + (pieno ? 'p' : '') + (banda ?? ''); (gruppi.get(k) ?? gruppi.set(k, { m, pieno, intera, banda, l: [] }).get(k)).l.push(g) }
+    for (const [g, m, pieno, intera, banda] of parti) { const k = m.uuid + (pieno ? 'p' : '') + (banda ?? '') + (intera ? Object.keys(g.attributes).sort().join() + !!g.index : ''); (gruppi.get(k) ?? gruppi.set(k, { m, pieno, intera, banda, l: [] }).get(k)).l.push(g) }
     const maglie = [...gruppi.values()].map(({ m, pieno, intera, banda, l }) => { if (!intera) l = l.map((g) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); if (m === vetro || m === metallo) g.deleteAttribute('color'); return g }); const o = new THREE.InstancedMesh(l.length > 1 ? mergeGeometries(l) : l[0], m, T ? Math.min(40, this.posti) : this.posti); o.frustumCulled = false; o.count = 0; o.castShadow = !m.transparent && banda !== 1; o.userData.condivisa = true; o.renderOrder = m.transparent ? 3 : 0; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(o); return { o, pieno, banda } })
     v = { maglie, liberi: [], n: 0, posti: maglie[0].o.instanceMatrix.count, bande: [0, 0] }; this.vasche.set(tipo, v); return v
   }
