@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 
 /** Che cos'è ogni pezzo. */
-export const COSA = { grafica: 0, fianco: 1, acciaio: 2, soletta: 3, plastica: 4, vernice: 5, gomma: 6, metallo: 7, stoffa: 8, cuoio: 9, guscio: 10, vetrino: 11 }
+export const COSA = { grafica: 0, fianco: 1, acciaio: 2, soletta: 3, plastica: 4, vernice: 5, gomma: 6, metallo: 7, stoffa: 8, cuoio: 9, guscio: 10, vetrino: 11, stampa: 12, laccio: 13 }
 
 /** Gli sci. avanti/dietro: dal centro dello scarpone a punta e coda. larghi: punta, centro, coda. tocca: dove la soletta si stacca dalla neve, davanti e dietro.
  *  alza: quanto salgono punta e coda. ponte: quanto si incurva da scarico. piena: quanto è squadrata la forma di punta e coda. */
@@ -100,13 +100,16 @@ export function normali(P, N, I, da = 0) {
 
 /** Il banco dei pezzi piccoli: ognuno col suo materiale (COSA) e il suo colore, e alla fine una maglia sola. `freno`: pezzi che si aprono quando lo scarpone esce (terza forma). */
 export class Officina {
-  constructor(livello = 0) { this.livello = livello; this.P = []; this.N = []; this.U = []; this.C = []; this.T = []; this.I = []; this.F = []; this.muovi = null; this.M = new THREE.Matrix4(); this.pila = [] }
+  constructor(livello = 0) { this.livello = livello; this.P = []; this.N = []; this.U = []; this.C = []; this.T = []; this.I = []; this.F = []; this.W = []; this.muovi = null; this.pesa = 0; this.M = new THREE.Matrix4(); this.pila = [] }
+  /** Quello che si monta dentro `fai` nasce in un punto di una superficie: x lungo a, y in fuori (la normale), z lungo b. */
+  sopra({ p, n, a }, fai) { const z = new THREE.Vector3().crossVectors(a, n).normalize(), x = new THREE.Vector3().crossVectors(n, z); this.pila.push(this.M.clone()); this.M.multiply(new THREE.Matrix4().makeBasis(x, n, z).setPosition(p)); fai(); this.M = this.pila.pop() }
   /** Quello che si monta dentro `fai` sta in un sistema spostato e girato. */
   entro(x, y, z, rx, ry, rz, fai, sx = 1) { this.pila.push(this.M.clone()); this.M.multiply(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, 1, 1))); fai(); this.M = this.pila.pop() }
   aggiungi(P, N, I, cosa, colore, U = null, q = null) {
-    const da = this.P.length / 3, v = new THREE.Vector3(), c = new THREE.Color(colore), nm = new THREE.Matrix3().getNormalMatrix(this.M), gira = this.M.determinant() < 0
+    const da = this.P.length / 3, v = new THREE.Vector3(), v0 = new THREE.Vector3(), c = new THREE.Color(colore), nm = new THREE.Matrix3().getNormalMatrix(this.M), gira = this.M.determinant() < 0
     for (let i = 0; i < P.length; i += 3) {
       v.set(P[i], P[i + 1], P[i + 2]).applyMatrix4(this.M); this.P.push(v.x, v.y, v.z); if (this.muovi) { const a = v.clone(); this.muovi(v); this.F.push(v.x - a.x, v.y - a.y, v.z - a.z) } else this.F.push(0, 0, 0)
+      this.W.push(typeof this.pesa === 'function' ? this.pesa(v0.set(this.P.at(-3), this.P.at(-2), this.P.at(-1))) : this.pesa)
       v.set(N[i], N[i + 1], N[i + 2]).applyMatrix3(nm).normalize(); this.N.push(v.x, v.y, v.z); const j = i / 3; this.U.push(U ? U[j * 2] : 0, U ? U[j * 2 + 1] : 0); this.C.push(c.r, c.g, c.b); this.T.push(cosa, q ? q[j] : 0)
     }
     for (let i = 0; i < I.length; i += 3) this.I.push(da + I[i], da + I[i + (gira ? 2 : 1)], da + I[i + (gira ? 1 : 2)])
@@ -158,6 +161,7 @@ export class Officina {
   /** La maglia finita; `forme`: quante forme deve avere (per unirla a una lamina). */
   geometria(forme = 0) {
     const g = new THREE.BufferGeometry(); for (const [n, a, k] of [['position', this.P, 3], ['normal', this.N, 3], ['uv', this.U, 2], ['color', this.C, 3], ['strato', this.T, 2]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, k))
+    if (this.ossa) { const n = this.W.length, J = new Uint16Array(n * 4), w = new Float32Array(n * 4); for (let i = 0; i < n; i++) { J[i * 4 + 1] = 1; w[i * 4] = 1 - this.W[i]; w[i * 4 + 1] = this.W[i] } g.setAttribute('skinIndex', new THREE.BufferAttribute(J, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(w, 4)) } // due ossa: piede e gamba
     g.setIndex(this.I); if (forme) { g.morphTargetsRelative = true; g.morphAttributes.position = Array.from({ length: forme }, (_, i) => new THREE.Float32BufferAttribute(i === 2 ? this.F : new Float32Array(this.P.length), 3)) }
     return g
   }

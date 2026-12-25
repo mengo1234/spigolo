@@ -20,13 +20,13 @@ export function tramaUsura() {
 const sost = (s, dove, che) => { if (!s.includes(dove)) throw new Error('[attrezzi] manca ' + dove); return s.replace(dove, () => che) }
 /** map: la grafica (metà sinistra dorso, metà destra soletta; dove è trasparente si vede il carbonio). neve e consumo: 0..1, si cambiano al volo in userData. */
 export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5 } = {}) {
-  const m = new THREE.MeshPhysicalMaterial({ map, vertexColors: true, roughness: 0.4, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.07 }), U = m.userData.U = { uUsura: { value: tramaUsura() }, uNeve: { value: neve }, uConsumo: { value: consumo } }
+  const m = new THREE.MeshPhysicalMaterial({ map, vertexColors: true, roughness: 0.4, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.07 }), U = m.userData.U = { uUsura: { value: tramaUsura() }, uNeve: { value: neve }, uConsumo: { value: consumo }, uPieghe: { value: 0.25 } } // pieghe: quanto è flessa la caviglia dello scarpone morbido (0..1)
   m.userData.alleggerisci = true // sciatore.js: ai telefoni deboli toglie smalto e particolari (define LEGGERA)
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U)
     s.vertexShader = sost(sost(s.vertexShader, '#include <common>', '#include <common>\nattribute vec2 strato; varying vec2 vStr; varying vec3 vO, vNo;'), '#include <begin_vertex>', '#include <begin_vertex>\nvStr=strato; vO=position; vNo=normal;')
     let f = sost(s.fragmentShader, '#include <common>', `#include <common>
-      varying vec2 vStr; varying vec3 vO, vNo; uniform sampler2D uUsura; uniform float uNeve, uConsumo;
+      varying vec2 vStr; varying vec3 vO, vNo; uniform sampler2D uUsura; uniform float uNeve, uConsumo, uPieghe;
       float gRuv=.4, gMet=0., gSma=0., gNeve=0.; vec2 gPende=vec2(0.); // pende: quanto la superficie si inclina di lato (x) e per lungo (z)`)
     f = sost(f, '#include <map_fragment>', '')
     f = sost(f, '#include <color_fragment>', `
@@ -65,13 +65,19 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5 } = {}) {
       } else if(cosa==8){ // nastro e imbottitura: trama e cuciture lungo i bordi
         gRuv=.92;
         #ifndef LEGGERA
-        vec2 t=vMapUv*vec2(700.); float fa=vic*(1.-smoothstep(.4,1.2,max(fwidth(t.x),fwidth(t.y)))); base*=1.-.22*fa*(mod(floor(t.x)+floor(t.y),2.));
-        float cu=smoothstep(.05,.02,abs(abs(q)-.74)), pt=smoothstep(.12,.2,abs(fract(vMapUv.x*170.)-.5)*1.2); base=mix(base,mix(base*.5,vec3(.72),pt),cu*vic*.8); gPende.x-=sign(q)*cu*.25*vic;
+        vec2 t=vMapUv*vec2(620.); float fa=vic*(1.-smoothstep(.4,1.2,max(fwidth(t.x),fwidth(t.y)))); base*=1.-.22*fa*(mod(floor(t.x)+floor(t.y),2.));
+        float cu=smoothstep(.05,.02,abs(abs(q)-.74)), pt=smoothstep(.12,.2,abs(fract((vMapUv.x+vMapUv.y)*190.)-.5)*1.2); base=mix(base,mix(base*.5,base*1.7+.13,pt),cu*vic*.8); gPende.x-=sign(q)*cu*.25*vic;
         #endif
-      } else if(cosa==9){ gRuv=.66; float g=us.g*.6+us.a*.4; base*=mix(1.,.8+.4*g,vic); gPende=(vec2(us.a,us.g)-.5)*.30*vic; base=mix(base,base*1.5+.03,us.r*vic*uConsumo*.8); // pelle: grana e pieghe chiare
+      } else if(cosa==9){ gRuv=.66; float g=us.g*.6+us.a*.4; base*=mix(1.,.8+.4*g,vic); gPende=(vec2(us.a,us.g)-.5)*.30*vic; base=mix(base,base*1.5+.03,us.r*vic*uConsumo*.8); // pelle: grana, graffi chiari, impuntura vicino al bordo
+        #ifndef LEGGERA
+        float cu=smoothstep(.05,.02,abs(abs(q)-.74)), pt=smoothstep(.12,.2,abs(fract((vMapUv.x+vMapUv.y)*190.)-.5)*1.2); base=mix(base,mix(base*.45,base*1.6+.16,pt),cu*vic*.85); gPende.x+=cu*.2*vic;
+        #endif
       } else if(cosa==10){ // guscio dello scarpone: plastica lucida, segnata in punta, sul tallone e in basso
         gRuv=.31; gSma=.6; float basso=1.-smoothstep(.06,.15,vO.y), urti=clamp(basso+smoothstep(.10,.17,abs(vO.z)),0.,1.), gr=us.r*vic*uConsumo*(.3+1.*urti); float lu=dot(base,vec3(.3,.6,.1)); base=mix(base,lu>.4?base*.42:base*.7+.2,gr); base*=1.-.16*basso*us.g*vic; gRuv+=.3*gr; gSma*=1.-.7*gr;
+      } else if(cosa==12){ if(disegno.a<.45) discard; base=disegno.rgb; gRuv=.45; gSma=.3; base=mix(base,base*.6+.1,us.r*vic*uConsumo);
+      } else if(cosa==13){ gRuv=.85; float h=vMapUv.x*7.+vMapUv.y*2.; base*=.72+.28*mix(1.,abs(sin(h*22.))*.6+.4*abs(cos(vMapUv.x*160.-vMapUv.y*6.283)),vic); // laccio intrecciato
       } else { gRuv=.12; gSma=1.; float t=fract(vO.z*420.); base*=.82+.18*step(.35,t); }
+      if((cosa==8||cosa==9||cosa==4)&&uPieghe>.0){ float s=vO.y+.47*vO.z, g=exp(-pow((s-.166)/.032,2.))*(.4+.6*smoothstep(.07,-.01,vO.z))*uPieghe, f=(s+.012*sin(vO.x*55.+vO.z*30.))*265.; gPende.y+=g*.85*cos(f); base*=1.-g*.34*smoothstep(.1,1.,-sin(f)); } // la caviglia che si piega
       #ifndef LEGGERA
       if(uNeve>.01&&cosa!=2&&cosa!=3){ // la neve resta sui piani: attorno agli attacchi, sul dorso, nelle gole
         float su=smoothstep(.35,.8,vNo.y), dove=cosa==0?(.5+.5*smoothstep(.62,.25,abs(vO.z)))*(.72+.28*smoothstep(1.,.4,q)):cosa==1?.0:.62, ch=us.g*.72+texture2D(uUsura,p*8.3).g*.28; float serve=1.-uNeve*dove*mix(.25,1.,su); gNeve=smoothstep(serve,serve+.13,ch)*step(.001,uNeve);
