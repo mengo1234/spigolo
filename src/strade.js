@@ -68,7 +68,7 @@ export function granito(m) {
             diffuseColor.rgb*=1.+via*(ng(vPg.xz*.11)-.5)*.3;
             float vicino=via*(1.-smoothstep(18.,46.,dg)); vec2 s=vPg.xz+vec2(ng(vPg.xz*1.9),ng(vPg.zx*1.9+7.))*.55;
             float a=abs(ng(s*vec2(.21,.16))-.5), b=abs(ng(s*vec2(.5,.62)+31.)-.5), px=length(fwidth(vPg.xz));
-            float sp=.4+ng(vPg.xz*3.1), crepa=max((1.-smoothstep(.0008*sp,.0022*sp+px*.16,a))*smoothstep(.3,.42,ng(vPg.xz*.13+9.)),.8*(1.-smoothstep(.0014*sp,.0036*sp+px*.4,b))*smoothstep(.42,.55,ng(vPg.xz*.09+4.)));
+            float sp=.4+ng(vPg.xz*3.1), crepa=max((1.-smoothstep(.0008*sp,.0022*sp+px*.16,a))*smoothstep(.46,.6,ng(vPg.xz*.23+9.)),.8*(1.-smoothstep(.0014*sp,.0036*sp+px*.4,b))*smoothstep(.5,.62,ng(vPg.xz*.19+4.)));
             diffuseColor.rgb*=1.-vicino*.36*crepa; } }`)
       // la neve spalata è a grumi, non liscia: il rilievo piega la luce
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -129,9 +129,25 @@ export function strade(tracciati, q) {
       let b = null; for (const f of fatte) f.p.forEach(([x, z], k) => { const d = Math.hypot(x - p[k0][0], z - p[k0][1]); if (d < m + f.m + 1 && (!b || d < b.d)) b = { d, y: f.y[k] } })
       const salto = b ? b.y - y[k0] : 0; if (b && Math.abs(salto) < 4) for (let j = 0; j < 11 && y[k0 + j * passo] !== undefined; j++) { const t = j / 11; y[k0 + j * passo] += (salto - 0.02) * (1 - t * t * (3 - 2 * t)) }
     }
+    // e dove due strade corrono una sull'altra restano alla stessa quota, non solo in punta
+    const S = p.map(([x, z], k) => {
+      let b = null; for (const f of fatte) for (let j = 1; j < f.p.length; j++) {
+        const [ax, az] = f.p[j - 1], ex = f.p[j][0] - ax, ez = f.p[j][1] - az; if (Math.abs(x - ax) > 30 || Math.abs(z - az) > 30) continue
+        const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))), d = Math.hypot(x - ax - ex * t, z - az - ez * t) - f.m - m * 0.8
+        if (d < 0 && (!b || d < b.d)) b = { d, y: f.y[j - 1] + (f.y[j] - f.y[j - 1]) * t }
+      }
+      return b && Math.abs(b.y - y[k]) < 1.6 ? b.y - 0.02 - y[k] : null
+    })
+    raccorda(y, S, 9)
     fatte.push({ p, y, m })
   }
   tracciati.forEach((t, id) => una(t, id, q, altra, aggancia))
+}
+
+/** Sposta il profilo `y` di quanto dice `S` (null: libero) e lo riporta al suo posto in `passi` punti. */
+function raccorda(y, S, passi) {
+  const fissi = []; S.forEach((v, k) => { if (v !== null) fissi.push(k) }); if (!fissi.length) return
+  for (let k = 0; k < y.length; k++) { let j = fissi[0]; for (const f of fissi) if (Math.abs(f - k) < Math.abs(j - k)) j = f; const t = Math.min(1, Math.abs(j - k) / passi); y[k] += S[j] * (1 - t * t * (3 - 2 * t)) }
 }
 
 function una({ p, largo }, id, q, altra, aggancia) {
@@ -143,6 +159,7 @@ function una({ p, largo }, id, q, altra, aggancia) {
   const y0 = h.map((v) => v + 0.3 + id * 0.004 + (main ? 0.03 : 0))
   const N = p.map((_, k) => { const a = p[Math.max(0, k - 1)], b = p[Math.min(n - 1, k + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / L, (b[0] - a[0]) / L] })
   const su = (k, s, d) => [p[k][0] + N[k][0] * s * d, p[k][1] + N[k][1] * s * d]
+  raccorda(y0, p.map(([x, z], k) => ([-0.95, 0, 0.95].some((d) => q.piazza(...su(k, 1, d * m))) ? q.suolo(x, z) + 0.14 - y0[k] : null)), 6) // sul piazzale la strada è alla sua altezza, senza gradino
   aggancia(p, y0, m)
   // dove il terreno spunterebbe dall'asfalto (i tornanti uno sopra l'altro) la strada si alza di un palmo, con garbo
   const alza = p.map((_, k) => { let t = 0; for (const s of [-0.95, -0.5, 0, 0.5, 0.95]) t = Math.max(t, q.suolo(...su(k, 1, s * m)) + 0.09 - y0[k]); return t > 1.3 ? 0 : t })
@@ -167,14 +184,14 @@ function una({ p, largo }, id, q, altra, aggancia) {
     const { A, W } = q.zona(x, z)
     // l'asfalto, appena colmo al centro
     const dentro = q.piazza(x, z) ? 0.16 * (col[1] - col[0]) : 0 // sul piazzale niente neve ai cigli
-    const asf = [[-m, 0, col[0] + dentro], [0, 0.05, (col[0] + col[1]) / 2], [m, 0, col[1] - dentro]].map(([s, dy, u]) => { const [a, b] = su(k, 1, s); return A.punto(a, y + dy, b, u, v, BIANCO) })
+    const asf = [[-m, 0, col[0] + dentro], [0, 0.05, (col[0] + col[1]) / 2], [m, 0, col[1] - dentro]].map(([s, dy, u]) => { const [a, b] = su(k, 1, s); return A.punto(a, q.piazza(a, b) ? q.suolo(a, b) + 0.12 : y + dy, b, u, v, BIANCO) }) // sul piazzale si posa come l'asfalto intorno
     // i due bordi: cinque punti di neve, sempre quanti bastano a cucirli al passo prima
     const bordi = lati.map(({ s, tipo, diff }) => {
       const t = tipo[k], onda = 0.5 + 0.5 * Math.sin(k * 0.83 + id * 2 + s) * Math.sin(k * 0.31 + s * 1.7), mosso = 0.35 + 0.75 * onda + 0.45 * caso(k * 1.3, id + s), alto = (valle ? 0.27 : 0.5) * mosso, largo2 = (valle ? 1.9 : 2.5) + 0.9 * caso(k * 2.1, id - s)
       const g = (d) => q.suolo(...su(k, s, m + d))
       let P
       if (t === 'aperto') P = [[0, -0.005, BIANCO], [0.2, -0.03, ORLO], [0.4, -0.06, ORLO], [0.6, -0.1, ORLO], [0.7, -0.15, ORLO], [0.8, -0.2, ORLO]]
-      else if (t === 'piazza') P = [[0, -0.005, ORLO], [0.02, -0.05, ORLO], [0.04, -0.1, ORLO], [0.06, -0.18, ORLO], [0.08, -0.3, ORLO], [0.1, -0.4, ORLO]] // sul piazzale l'asfalto continua
+      else if (t === 'piazza') { const e = q.suolo(...su(k, s, m)) + 0.12 - y; P = [0, 0.02, 0.04, 0.06, 0.08, 0.1].map((d, i) => [d, e - 0.02 * i, ORLO]) } // sul piazzale l'asfalto continua
       else if (t === 'piano') P = [[0, -0.005, ORLO], [0.24 + 0.16 * caso(k, 5), alto * 0.42, NEVE], [0.62 + 0.22 * caso(k, 6), alto * (0.78 + 0.2 * caso(k, 7)), NEVE], [1.08 + 0.2 * onda, alto * (0.74 + 0.22 * caso(k, 8)), NEVE], [1.5, alto * 0.36 + 0.55 * Math.max(-0.1, Math.min(0.9, g(1.5) - y)), NEVE], [largo2, Math.min(0.9, g(largo2) - y - 0.12), NEVE]]
       else if (t === 'valle') P = [[0, -0.005, ORLO], [0.2, 0.12, ORLO], [0.34, 0.17, NEVE], [0.45, 0.08, NEVE], [0.5, -0.05, NEVE], [0.55, -0.15, ORLO]]
       else { const wh = alzato(diff[k]); P = [[0, -0.005, ORLO], [0.35, 0.16 * mosso, NEVE], [0.72, 0.02, ORLO], [1.3, wh + 0.04, NEVE], [2.2, Math.max(wh, wh * 0.5 + (g(2.2) - y) * 0.5 + 0.1), NEVE], [3.6, g(3.6) - y - 0.12, NEVE]] }

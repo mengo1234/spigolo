@@ -183,7 +183,7 @@ function cortile(C, M, casa, p, porta) {
   if (!rustico && r(8) > 0.5) {
     const l = altroLato(porta?.l, p.rimessa)[Math.floor(r(9) * 2)] ?? 'R', L = LATI(p)[l][0], w = 2.3 + 0.9 * r(10), d = 1.9, h = 1.95, q = lungo(l, (r(11) - 0.5) * L * 0.7, 3.3), m = M[['vecchioV', 'mieleV', 'scuroV', 'rossiccioV'][Math.floor(r(12) * 4)]]
     if (q.ok(2.2)) C.entro(q.u, q.y - 0.1, q.v, q.g, () => {
-      C.scatola(w, h + 0.7, d, m, 0, h / 2 - 0.35, 0); for (const s of [-1, 1]) { const A = [[-w / 2, h, s * d / 2], [w / 2, h, s * d / 2], [0, h + 0.62, s * d / 2]]; if (s < 0) A.reverse(); C.quad(m, A[0], A[1], A[2], A[2]) }
+      C.scatola(w, h + 0.7, d, m, 0, h / 2 - 0.35, 0); C.scatola(w + 0.06, 1.3, d + 0.06, M.conci, 0, -0.55, 0); for (const s of [-1, 1]) { const A = [[-w / 2, h, s * d / 2], [w / 2, h, s * d / 2], [0, h + 0.62, s * d / 2]]; if (s < 0) A.reverse(); C.quad(m, A[0], A[1], A[2], A[2]) }
       tetto(C, M, { w, d, y: h, pend: 0.54, sporto: 0.3, sf: 0.35, sfr: 0.3, manto: M.scandoleScure, neve: 1, sp: 0.26, legno, gronda: false, saette: false, ghiaccio: 0, pluviali: false, travetti: 0 })
       C.scatola(0.85, 1.7, 0.05, legno, 0, 0.9, d / 2 + 0.03); C.scatola(0.16, 0.03, 0.05, M.ferroA, 0.28, 0.95, d / 2 + 0.07)
     })

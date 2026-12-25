@@ -2,7 +2,7 @@
 // parapetto di vetro, sotto gli sportelli rientrati e la fascia delle cartine; a sinistra la scalinata con le due scale mobili e la
 // parete di larice con gli oblò. Le masse semplici (che si vedono da lontano) stanno in stazioni.js, qui c'è tutto il resto.
 import * as THREE from 'three'
-import { materiali, faccia, cuscino, menuMuro } from './edile.js'
+import { materiali, faccia, cuscino, menuMuro, parapetto, rami } from './edile.js'
 
 const PI = Math.PI
 /** Misure comuni alle masse di stazioni.js: da x0 a x1, vano della scala fino a xs, fronte e retro, altezza della lastra. */
@@ -63,7 +63,27 @@ export function* biglietteria(C) {
   C.entro(x1 - 0.9, 0, zf - 0.4, 0, () => { for (const l of [-1, 1]) C.scatola(0.12, 2.6, 0.12, M.scuro, l * 0.72, 1.2, 0); C.scatola(1.5, 1.3, 0.1, M.scuro, 0, 1.45, 0); menuMuro(C, M, 0, 0.94, 0.03, 'carta', 0.72); for (const l of [-1, 1]) C.asta([l * 1.0, 2.35, 0.05], [0, 2.85, 0.05], 0.7, 0.07, M.scandoleScure); cuscino(C, M, 1.5, 0.2, 0.7, 0, 2.62, 0.05) })
   C.entro(-1.6, 0, zf + 2.2, 0, () => { C.tondo([0, -0.4, 0], [0, 4.7, 0], 0.13, ferro, 14); C.tondo([0, 4.6, 0], [0, 6.3, 0], 0.78, M.bianco, 26); C.tondo([0, 6.3, 0], [0, 6.36, 0], 0.82, ferro, 26); C.tondo([0, 4.56, 0], [0, 4.62, 0], 0.82, ferro, 26); cuscino(C, M, 1.35, 0.2, 1.35, 0, 6.33, 0)
     C.scritta('Willkommen', 1.25, 0, 5.98, 0.8, { colore: '#3a4650', alto: 0.17 }); C.scritta('Benvenuti', 1.1, 0, 4.92, 0.8, { colore: '#3a4650', alto: 0.17 }); const co = (h) => M.T('tinta', h, { neve: 0 }); C.quad(co(0x3f86bd), [-0.42, 5.2, 0.8], [0.02, 5.2, 0.81], [-0.2, 5.72, 0.805], [-0.2, 5.72, 0.805]); C.quad(co(0xc93a30), [-0.12, 5.2, 0.815], [0.44, 5.2, 0.81], [0.16, 5.84, 0.815], [0.16, 5.84, 0.815]) })
-  C.impronta((xs + x1) / 2, (muro - 10) / 2, x1 - xs, muro + 10); C.impronta((x0 + xs) / 2, -6.7, xs - x0, 6.6)
+  yield
+  // verso la Stub'n: la pietra chiara a mosaico della casa accanto continua fin qui, con l'arcata, la balconata e la sala dietro
+  C.entro(x1, 0, 0, PI / 2, () => {
+    const pietra = M.T('pietra', 0xffffff), p = 1.15, a = -(muro - 0.7), b = 9.9, L = b - a, m = (a + b) / 2, H = h + 0.12, archi = [-L / 2 + 3.1, L / 2 - 4.2]; pietra.c = new THREE.Color(1.75, 1.66, 1.5)
+    C.entro(m, 0, p, 0, () => {
+      faccia(C, M, { w: L, y0: -0.6, cima: [[-L / 2, H], [L / 2, H]], fasce: [{ a: null, m: pietra, sp: 0.02 }], ap: archi.map((x) => ({ x, y: 0, w: 3.9, h: 5.0, tipo: 'buia', arco: 0.62, p: p - 0.06, spalla: pietra })) })
+      for (const [k, x] of archi.entries()) C.entro(x, 0, -p + 0.4, 0, () => {
+        faccia(C, M, { w: 3.9, y0: 0, cima: [[-1.95, 5.0], [1.95, 5.0]], fasce: [{ a: null, m: M.panna }], ap: [k ? { x: 0, y: 0.05, w: 1.9, h: 2.2, tipo: 'porta', doppia: true, m: M.scuro, cornice: M.scuro } : { x: 0, y: 0.4, w: 3.0, h: 1.9, tipo: 'vetrata', n: 3, telaio: M.bianco, luce: true }, { x: 0, y: 3.05, w: 2.6, h: 1.5, tipo: 'vetrata', n: 3, telaio: M.telaioLegno, luce: !k }] })
+        C.scatola(3.88, 0.24, 0.62, M.scuro, 0, 2.62, 0.33); parapetto(C, M, [[-1.94, 0.62], [1.94, 0.62]], 2.74, { m: M.miele, legno: M.miele, alto: 0.95, taglio: 'fessure', neve: false }); C.in(1, () => rami(C, M, -1.7, 1.7, 3.78, 0.69))
+      })
+    })
+    for (const u of [a, b]) C.quad(pietra, ...((q) => (u === a ? q : q.reverse()))([[u, -0.6, 0], [u, -0.6, p + 0.02], [u, H, p + 0.02], [u, H, 0]]))
+    C.scatola(L + 0.16, 0.12, p + 0.12, M.lastre, m, H + 0.05, p / 2 + 0.02); cuscino(C, M, L - 0.2, 0.2, p - 0.2, m, H + 0.1, p / 2)
+  })
+  // le tre bandiere a vela lungo la strada, azzurre e senza scritte, e le sdraio di legno davanti alla sala
+  for (const [k, H] of [4.6, 4.1, 3.6].entries()) C.entro(x1 + 1.2 + k * 1.7, 0, zf + 8.2, 0.5 + 0.25 * k, () => {
+    const B = 8, x = (t) => 0.62 * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.88)) ** 0.7 * (1 - 0.35 * t), y = (t) => 0.55 + (H - 0.55) * t, z = (t, u) => 0.09 * Math.sin(t * 6 + k) * u, tela = M.T('tinta', 0x3f5fae, { neve: 0 })
+    C.tondo([0, -0.5, 0], [0, H + 0.02, 0], 0.028, M.bianco, 6, 0.012); C.in(1, () => { for (let i = 0; i < B; i++) { const t = i / B, e = (i + 1) / B, q = [[0, y(t), 0], [x(t), y(t) - 0.12, z(t, 1)], [i === B - 1 ? 0.02 : x(e), y(e) - 0.12, z(e, 1)], [0, y(e), 0]]; C.quad(tela, ...q); C.quad(tela, ...q.reverse()) } })
+  })
+  C.in(2, () => { for (const [x, g] of [[xs + 0.9, 0.25], [xs + 2.6, -0.2], [xs + 6.4, 0.1]]) C.entro(x, 0, zf + 0.9, g, () => { const tela = M.T('tinta', 0xe9e2cf, { neve: 0 }); for (const l of [-0.3, 0.3]) { C.asta([l, 0.02, 0.55], [l, 0.95, -0.45], 0.05, 0.035, M.miele); C.asta([l, 0.02, -0.5], [l, 0.62, 0.35], 0.05, 0.035, M.miele) } C.asta([-0.3, 0.95, -0.45], [0.3, 0.95, -0.45], 0.05, 0.04, M.miele); C.asta([-0.3, 0.4, 0.42], [0.3, 0.4, 0.42], 0.05, 0.04, M.miele); const q = [[-0.27, 0.42, 0.42], [0.27, 0.42, 0.42], [0.27, 0.36, 0.0], [-0.27, 0.36, 0.0]], r = [[-0.27, 0.36, 0], [0.27, 0.36, 0], [0.27, 0.95, -0.44], [-0.27, 0.95, -0.44]]; for (const v of [q, r]) { C.quad(tela, ...v); C.quad(tela, ...v.reverse()) } }) })
+  C.impronta((xs + x1 + 1.2) / 2, (muro - 10) / 2, x1 + 1.2 - xs, muro + 10); C.impronta((x0 + xs) / 2, -6.7, xs - x0, 6.6)
 }
 /** Le masse per stazioni.js: si vedono da ogni distanza e fanno da muri alla versione vicina. */
 export function massa(scatola) {

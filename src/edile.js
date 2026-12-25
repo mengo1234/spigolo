@@ -301,7 +301,7 @@ function ghiaccioli(C, M, x0, x1, dove, seme, quanti = 0.5) {
     const F = C.foglio(M.ghiaccio), col = [M.ghiaccio.c.r, M.ghiaccio.c.g, M.ghiaccio.c.b, M.ghiaccio.neve], O = [0, 0], N = [0, 1, 2].map((k) => [Math.sin(k * 2.094 + 0.4), 0, Math.cos(k * 2.094 + 0.4)])
     for (let x = x0, i = 0; x < x1; x += 0.1 + 0.16 * caso(i * 3.3 + seme), i++) { // a grappoli: dove l'acqua gocciola di più sono lunghi, fra l'uno e l'altro spuntoni
       const g = caso(Math.floor(x / 1.7) * 3.1 + seme); if (g > quanti) continue
-      const h = 0.05 + (0.62 - 0.5 * g) * caso(x * 13 + seme) ** 2, r = 0.013 + h * 0.034, [cx, cy, cz] = dove(x, h / 2), K = h > 0.2 ? [[0, 1.15], [0.45, 0.62], [1, 0]] : [[0, 1], [1, 0]], st = 0.05 * h * (caso(i) - 0.5)
+      const h = 0.05 + (0.62 - 0.5 * g) * caso(x * 13 + seme) ** 2, r = 0.011 + h * 0.021, [cx, cy, cz] = dove(x, h / 2), K = h > 0.2 ? [[0, 1.5], [0.3, 0.78], [1, 0]] : [[0, 1], [1, 0]], st = 0.05 * h * (caso(i) - 0.5)
       const P = (j, k) => [cx + N[k][0] * r * K[j][1] + st * K[j][0], cy + h / 2 - h * K[j][0], cz + N[k][2] * r * K[j][1]]
       for (let j = 0; j + 1 < K.length; j++) for (let k = 0; k < 3; k++) { const e = (k + 1) % 3; if (K[j + 1][1]) { C.tri(F, col, P(j, k), P(j + 1, k), P(j + 1, e), N[k], N[k], N[e], O, O, O); C.tri(F, col, P(j, k), P(j + 1, e), P(j, e), N[k], N[e], N[e], O, O, O) } else C.tri(F, col, P(j, k), P(j + 1, k), P(j, e), N[k], N[k], N[e], O, O, O) }
     }

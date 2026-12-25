@@ -258,8 +258,7 @@ function* edelweiss(M) {
     // il padiglione
     corpo(C, M, { x: 0, z: 0, w: 25, d: 8.6, h: H, pend: 0, copri: null, base: { ...M.cemento, neve: 0 }, zoccolo: 0, giu: 4, fasce: [{ m: M.cemento }], ap: { f: [{ x: 0, y: 0.12, w: 24, h: 2.95, tipo: 'vetrata', croce: [14, 1], telaio: M.telaioScuro, p: 0.35, fine: 0.06, luce: false }], d: [{ x: 0, y: 0.12, w: 7.6, h: 2.95, tipo: 'vetrata', croce: [4, 1], telaio: M.telaioScuro, luce: true }] } })
     C.scatola(26.6, 0.5, 10.6, M.cemento, 0, H + 0.78, 0.5); C.quad(M.vecchioP, [-13.3, H + 1.04, 5.8], [13.3, H + 1.04, 5.8], [13.3, H + 1.04, -4.8], [-13.3, H + 1.04, -4.8])
-    // dietro l'edificio sta dentro il monte: la terra (e la neve) arriva quasi al bordo del tetto e scende verso il piazzale
-    coltre(C, M, { a0: -13.6, a1: 13.4, b0: -14.5, b1: -4.7, base: (a, z) => H + 0.35 - Math.max(0, -5.6 - z) * 0.52 - Math.max(0, a - 9.5) ** 2 * 0.13 - 0.18 * Math.sin(a * 0.5 + z * 0.3), sp: 0.3, seme: 4, liberi: [0, 1, 1, 0] }); C.impronta(0, -7, 25, 5.5)
+    // dietro l'edificio sta dentro il monte: il prato arriva al bordo del tetto (il terreno lo alza `dietro` in paese.js)
     // la terrazza che sporge, su puntoni inclinati, e quella più bassa
     C.impronta(16.4, 1, 7, 8); C.scatola(8, 0.42, 9.6, M.cemento, 17, H + 0.8, 0.8); C.quad(M.vecchioP, [13.3, H + 1.03, 5.6], [21, H + 1.03, 5.6], [21, H + 1.03, -4], [13.3, H + 1.03, -4])
     C.scatola(8.6, 0.34, 6.4, M.cemento, 17, 0.4, 2.6); C.quad(M.vecchioP, [12.7, 0.58, 5.8], [21.3, 0.58, 5.8], [21.3, 0.58, -0.6], [12.7, 0.58, -0.6]); parapetto(C, M, [[12.7, 5.7], [21.2, 5.7], [21.2, -0.5]], 0.58, { tipo: 'vetro', alto: 1.05 })

@@ -20,7 +20,7 @@ const POSTI = {
   Waldhütte: { p: [-170, 441], g: -30, raggio: 19, piazzale: [13, -7, 11], alta: 10 },
   'Midls Kostn': { p: [-158, -956], g: -25, alta: 17 },
   'Wasserfaller Alm': { p: [-606, 782], g: -63, raggio: 19, piazzale: [14, -9, 16], alta: 11.5 },
-  Edelweisshütte: { p: [1237, 1446], g: 59, alta: 10 },
+  Edelweisshütte: { p: [1237, 1446], g: 59, alta: 10, dietro: [-2, 3.5, Math.PI - 0.3, 5.9, 12.5, 24, 3.85] }, // dietro: il prato che arriva al bordo del tetto [centro x, z, giro, dal muro, mezza larghezza, fin dove, quota]
   'Panorama-Hütte': { p: [1316, 1349], g: 30, piazzale: [8, -6, 7], alta: 8.6 },
   Jaufenalm: { p: [565, 1832], g: -35, alta: 13 },
   Enzianhütte: { p: [-139.5, 1556], g: -8, alta: 14.5 },
@@ -32,7 +32,7 @@ const POSTI = {
   'Tenne Lodges': { p: [62, -1389], g: 12, alta: 24, piazzale: [17, -5, 6], piane: [[-35, 3, 9, 7, -5.0], [-26, 3, 9, 7, -5.3], [-16, 3, 9, 7, -5.5], [28, 2, 12, 8, -6.3], [15, 2, 10, 7, -5.8], [-6, 3, 10, 7, -5.5], [5, 3, 10, 7, -5.5]] },
 }
 export function posaRifugi(rifugi) {
-  for (const r of rifugi) { const q = POSTI[r.n]; if (q) Object.assign(r, { p: [...q.p], rot: q.g * Math.PI / 180, raggio: q.raggio, piazzale: q.piazzale, alta: q.alta, piane: q.piane?.map(([x, z, ...o]) => { const g = q.g * Math.PI / 180, s = Math.sin(g), c = Math.cos(g); return [q.p[0] + x * c + z * s, q.p[1] - x * s + z * c, ...o] }) }) }
+  for (const r of rifugi) { const q = POSTI[r.n]; if (q) Object.assign(r, { p: [...q.p], rot: q.g * Math.PI / 180, raggio: q.raggio, piazzale: q.piazzale, alta: q.alta, dietro: q.dietro, piane: q.piane?.map(([x, z, ...o]) => { const g = q.g * Math.PI / 180, s = Math.sin(g), c = Math.cos(g); return [q.p[0] + x * c + z * s, q.p[1] - x * s + z * c, ...o] }) }) }
 }
 
 /** Le impronte da costruire: senza quelle che fanno già parte dei modelli dei rifugi. */
@@ -190,8 +190,9 @@ export function livella(mondo) {
     mondo.q[n] += Math.max(-14, Math.min(14, h - 0.15 - mondo.q[n])) * (1 - t * t * (3 - 2 * t)) // in costa la strada si scava il suo posto
   }
   mondo.celleStrada = celle
-  spianaCase(mondo, meglio); sterra(mondo); piazze(mondo)
+  spianaCase(mondo, meglio); sterra(mondo); piazze(mondo); dietro(mondo)
 }
+
 
 /** I piazzali: un piano appena inclinato, raccordato al pendio in pochi metri senza scavare sotto le case. */
 function piazze(mondo) {
@@ -205,6 +206,19 @@ function piazze(mondo) {
       if (k > 9 || mondo.piste.vicina(X, Z, P).margine > -7) continue
       if (k > 0.5 && CASE_VERE.some(([p, q, e, f, t]) => { const C = Math.cos(t * Math.PI / 180), S = Math.sin(t * Math.PI / 180), dx = X - p, dz = Z - q; return Math.abs(dx * C - dz * S) < e / 2 + 1 && Math.abs(dx * S + dz * C) < f / 2 + 1 })) continue
       const t = Math.max(0, k - 1) / 8; mondo.q[n] += (h0 + Math.max(-w / 2, Math.min(w / 2, a)) * pende - mondo.q[n]) * (1 - t * t * (3 - 2 * t))
+    }
+  }
+}
+/** I rifugi infilati nel pendio: alle spalle il terreno sale fino al tetto, e ci si scia sopra davvero. */
+function dietro(mondo) {
+  const M = mondo.M, P = {}, dolce = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t) }
+  for (const r of M.rifugi) if (r.dietro) {
+    const [cx, cz, g, v0, mezza, fino, quota] = r.dietro, y0 = mondo.grezza(...r.p), G = r.rot + g, c = Math.cos(G), s = Math.sin(G), k = Math.cos(r.rot), h = Math.sin(r.rot), x0 = r.p[0] + cx * k + cz * h, z0 = r.p[1] - cx * h + cz * k, R = mezza + fino + 8
+    for (let j = Math.ceil((z0 - R - M.z0) / M.passo); j <= (z0 + R - M.z0) / M.passo; j++) for (let i = Math.ceil((x0 - R - M.x0) / M.passo); i <= (x0 + R - M.x0) / M.passo; i++) {
+      if (i < 0 || j < 0 || i >= M.w || j >= M.h) continue
+      const X = M.x0 + i * M.passo, Z = M.z0 + j * M.passo, u = (X - x0) * c - (Z - z0) * s, v = -((X - x0) * s + (Z - z0) * c), n = j * M.w + i; if (v < v0 || mondo.piste.vicina(X, Z, P).margine > -7) continue
+      const t = (1 - dolce((Math.abs(u) - mezza) / 10)) * (1 - dolce((v - fino) / 8)), q = y0 + quota - 0.03 * (v - v0)
+      if (q > mondo.q[n]) mondo.q[n] += (q - mondo.q[n]) * t
     }
   }
 }
