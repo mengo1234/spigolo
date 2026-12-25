@@ -171,7 +171,7 @@ float sopra(float a, float b){ float f=fwidth(b)+1e-6; return smoothstep(a-f, a+
           g=mix(g,cL,toppa); g=mix(g,cG,toppa*step(abs(t-.212),.008)*step(abs(f+.01),.012));
           // scritta sulla schiena
           vec2 us=vec2((.098-x)/.196,(z-(mis.y-.172))/.0624);
-          if(tipo>.5 && tipo<1.5 && f<-.02 && us.x>0. && us.x<1. && us.y>0. && us.y<1.){ vec4 sc=texture2D(scritta,us); g=mix(g,sc.rgb,sc.a); }
+          vec4 sc=texture2D(scritta,clamp(us,.01,.99)); g=mix(g,sc.rgb,sc.a*giac*step(f,-.02)*step(.015,us.x)*step(us.x,.985)*step(.03,us.y)*step(us.y,.97));
           // ── pantaloni
           vec3 p=cP;
           float gx=.105+.012*clamp((z-mis2.x)/.4,-1.,1.);                                           // asse della gamba
