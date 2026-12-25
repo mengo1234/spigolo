@@ -32,7 +32,8 @@ import { Ombra } from './fantasma.js'
 import { mete } from './guida.js'
 import { PrimiPassi, figura } from './primi-passi.js'
 import { vesti } from './guardaroba.js'
-import { carattere, tacche } from './carattere.js'
+import { carattere } from './carattere.js'
+import { Vetrina } from './vetrina.js'
 import { figurina } from './figurine.js'
 import { Comandi } from './comandi.js'
 import { Scelta } from './scelta.js'
@@ -101,7 +102,8 @@ function casa(scuola = false) {
 const RITRATTI = [...ARMADIO.testa, ...ARMADIO.occhiali].map((q) => q.id)
 /** La pagina dello sciatore: grado, sfida, traguardi e armadio. Si torna da dove si era venuti. */
 function mio(torna = casa, ancora = false) {
-  schermo('mio'); if (!ancora) { scena.capo = null; scena.inPiedi = io; scena.vaiConfronto(posaIdeale(0), 0, true) } const E = $('mioFoglio'), alto = E.scrollTop
+  vetrinaCapi ??= new Vetrina({ scena })
+  schermo('mio'); if (!ancora) { scena.capo = null; vetrinaCapi.via(); scena.inPiedi = io; scena.vaiConfronto(posaIdeale(0), 0, true) } const E = $('mioFoglio'), alto = E.scrollTop
   const riga = (t, fatto) => `<li class="${fatto ? 'fatto' : ''}">${ico(t.figura)}<span>${t.nome}</span><b>${fatto ? '✓' : t.fino > 1 ? `${String(t.n).replace('.', ',')}/${t.fino}` : ''}</b><i style="width:${Math.min(100, t.n / t.fino * 100)}%"></i></li>`, sf = pro.sfida(), fila = pro.fila()
   E.innerHTML = `<div class="grado"><h2>${pro.nomeGrado}</h2><span>${ico('stella')}${pro.stelle()}</span><span>${ico('moneta')}${io.monete ?? 0}</span></div>
     <h3 class="t">Sfida di oggi${fila > 1 ? ` · ${fila} giorni di fila` : ''}</h3><ul class="traguardi oro">${riga(sf, sf.fatta)}</ul>
@@ -112,13 +114,18 @@ function mio(torna = casa, ancora = false) {
       const b = document.createElement('button'), esa = (c) => (typeof c === 'number' ? '#' + c.toString(16).padStart(6, '0') : c), tinte = f === 'tuta' && [q.c.giacca, q.c.spalle, q.c.pantaloni, q.c.filo].map(esa)
       b.className = `capo ${q.addosso ? 'addosso' : ''} ${q.chiuso && !q.mio ? 'chiuso' : ''}`; b.ariaPressed = q.addosso
       b.innerHTML = `${tinte ? `<i class="tinta ${f}" style="--1:${tinte[0]};--2:${tinte[1]};--3:${tinte[2]};--4:${tinte[3]}"></i>` : f === 'testa' || f === 'occhiali' ? `<i class="ritratto" style="--n:${RITRATTI.indexOf(q.id)};--t:${RITRATTI.length}"></i>` : figurina(f, q.id)}<span>${q.nome}</span><small>${q.addosso ? '✓' : q.mio ? 'Metti' : q.chiuso ? `Grado ${q.da + 1}` : `${ico('moneta')}${q.costa}`}</small>`
-      b.onclick = () => { const e = pro.prendi(f, q.id); scena.capo = f; if (f === 'sci' || f === 'scarponi') scena.inPiedi = { attrezzo: 'sci' }; else if (f === 'tavola' || f === 'morbidi') scena.inPiedi = { attrezzo: 'tavola', guardia: io.guardia }; if (e === 'caro' || e === 'chiuso') { suono.correggi(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return } suono.avvia(); suono.nota(e === 'comprato' ? 1046 : 784, 0.15); vestiti(); if (e === 'comprato') festa(); mio(torna, true) }
+      b.onclick = () => { if (!q.mio && vetrinaCapi.guarda(f, q, b)) { suono.avvia(); suono.nota(660, 0.08); return } prendi(f, q, b) } // un attrezzo che non è ancora tuo prima si guarda, poi si compra dal suo pulsante
       F.append(b)
     }
     $('armadio').append(h, F)
   }
-  E.scrollTop = alto; $('mioChiudi').onclick = () => torna()
+  function prendi(f, q, b) {
+    const e = pro.prendi(f, q.id); vetrinaCapi.scegli(f, pro.capi(f).find((c) => c.id === q.id), e === 'comprato' || e === 'addosso'); if (e === 'caro' || e === 'chiuso') { suono.correggi(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return } suono.avvia(); suono.nota(e === 'comprato' ? 1046 : 784, 0.15); vestiti(); if (S?.giro) S.d.carattere = mioCarattere(S.d.attrezzo); if (e === 'comprato') festa(); mio(torna, true)
+  }
+  vetrinaCapi.prendi = prendi; E.scrollTop = alto; $('mioChiudi').onclick = () => { vetrinaCapi.via(); torna() }
 }
+let vetrinaCapi = null
+const mioCarattere = (attrezzo) => carattere(...(attrezzo === 'tavola' ? ['tavola', 'morbidi'] : ['sci', 'scarponi']).map((f) => pro.capo(f).id))
 const vestiti = () => vesti(scena.tu, Object.fromEntries(['tuta', 'sci', 'scarponi', 'tavola', 'morbidi', 'testa', 'occhiali'].map((k) => [k, pro.capo(k)])))
 const nomeFotocamera = () => { $('opzCam').querySelector('small').textContent = io.lato === 'user' ? 'Davanti' : 'Dietro' }
 $('opzVoce').onclick = () => { io.voce = voce.accesa = !io.voce; memoria.scrivi(io); $('opzVoce').ariaPressed = io.voce; if (io.voce) voce.di('Ti seguo io') }
@@ -149,7 +156,7 @@ function cambia() {
   }, () => { rientra(); if (document.body.classList.contains('cartina')) disegnaCartina() })
 }
 $('opzScelta').onclick = $('pausaScelta').onclick = () => { if (S?.fase === 'pausa' && S.giro) cambia() }
-const equipaggia = () => { const T = S.fianco && (S.fianco.F > 0 ? ['Talloni', 'Punte'] : ['Punte', 'Talloni']); $('peso').children[0].textContent = T?.[0] ?? 'SX'; $('peso').children[2].textContent = T?.[1] ?? 'DX'; S.d.attrezzo = io.attrezzo ?? 'sci'; S.d.guardia = io.guardia ?? 'regular'; S.d.fakie = false; S.d.carattere = carattere(pro.capo(S.d.attrezzo === 'tavola' ? 'tavola' : 'sci').id); trick.togli(S.d); scena.inPiedi = io }
+const equipaggia = () => { const T = S.fianco && (S.fianco.F > 0 ? ['Talloni', 'Punte'] : ['Punte', 'Talloni']); $('peso').children[0].textContent = T?.[0] ?? 'SX'; $('peso').children[2].textContent = T?.[1] ?? 'DX'; S.d.attrezzo = io.attrezzo ?? 'sci'; S.d.guardia = io.guardia ?? 'regular'; S.d.fakie = false; S.d.carattere = mioCarattere(S.d.attrezzo); trick.togli(S.d); scena.inPiedi = io }
 const levette = (si) => { S.leva = si; comandi.accendi(si); scena.libera = si ? comandi.camera : null; S.R.extra.giochi.cubi.segna = () => comandi.segna(); if (si) S.salto = S.fianco = null }
 const comandi = new Comandi({
   dove: $('sci'), stato: () => (document.body.dataset.schermo === 'sci' && S?.fase === 'scia' && S.leva ? 'gioca' : 'menu'),

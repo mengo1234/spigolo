@@ -4,6 +4,7 @@
 // Vale solo nel mondo aperto: a Scuola gli sci sono uguali per tutti, così lezioni e progressi restano confrontabili.
 import { FORME_SCI, FORME_TAVOLA, taglio } from './attrezzi-forme.js'
 import { SCI, TAVOLE } from './attrezzi-grafiche.js'
+import { DA_SCI, DA_TAVOLA } from './scarponi.js'
 import { GALLA } from './neve.js'
 
 const limita = (v, a, b) => Math.min(b, Math.max(a, v)), ATTACCO = { gara: 2.9, pista: 2.3, libero: 2.4, alpinismo: 0.8, bimbo: 1.3 } // chili al paio
@@ -32,11 +33,18 @@ function calcola(id) {
   }
 }
 const fatti = new Map()
-export const carattere = (id) => { if (!(id?.startsWith('t-') ? TAVOLE : SCI)[id]) return NEUTRO; if (!fatti.has(id)) fatti.set(id, calcola(id)); return fatti.get(id) }
+const daSolo = (id) => { if (!(id?.startsWith('t-') ? TAVOLE : SCI)[id]) return NEUTRO; if (!fatti.has(id)) fatti.set(id, calcola(id)); return fatti.get(id) }
+/** L'attrezzo con i suoi scarponi: quelli rigidi passano prima il movimento alla lamina e tengono un filo di più, quelli leggeri e morbidi spingono e saltano meglio. */
+export function carattere(id, scarpe = null) {
+  const C = daSolo(id), tav = id?.startsWith('t-'), D = tav ? DA_TAVOLA : DA_SCI, B = D[scarpe], r = D[tav ? 'm-duna' : 's-cresta']; if (!B || C === NEUTRO || B === r) return C
+  const k = B.rigido - r.rigido, l = r.kg / B.kg - 1; return { ...C, tenuta: C.tenuta * (1 + 0.04 * k), entra: C.entra * (1 - 0.14 * k), spinta: C.spinta * (1 + 0.06 * l), molla: C.molla * (1 + 0.03 * l - (tav ? 0.05 * k : 0)) }
+}
 
-/** Le tacche dell'armadio, 1..5: tenuta di lamina, galleggiamento, leggerezza o peso, curva stretta. Si misurano dentro la stessa fila. */
+/** Le tacche dell'armadio, 1..5: tenuta di lamina, galleggiamento, curva stretta, peso; per gli scarponi rigidità e peso. Si misurano dentro la stessa fila. */
 export function tacche(id) {
-  const tav = id.startsWith('t-'), tutti = Object.keys(tav ? TAVOLE : SCI).map(carattere), C = carattere(id)
+  const B = DA_SCI[id] ? DA_SCI : DA_TAVOLA[id] ? DA_TAVOLA : null
+  if (B) { const t = (k) => { const v = Object.values(B).map((q) => q[k]), a = Math.min(...v); return 1 + Math.round(4 * (B[id][k] - a) / (Math.max(...v) - a)) }; return { rigido: t('rigido'), peso: t('kg') } }
+  const tav = id.startsWith('t-'), tutti = Object.keys(tav ? TAVOLE : SCI).map(daSolo), C = daSolo(id)
   const passo = (f) => { const v = tutti.map(f), a = Math.min(...v), b = Math.max(...v); return 1 + Math.round(4 * (f(C) - a) / (b - a || 1)) }
   return { lamina: passo((c) => c.tenuta + c.ghiaccio), galla: passo((c) => -c.galla.v), curva: passo((c) => -c.raggio), peso: passo((c) => c.kg) }
 }

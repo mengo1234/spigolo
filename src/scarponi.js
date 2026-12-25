@@ -89,19 +89,19 @@ const suola = (o, sez, cosa, colore, e = 0.3) => o.corpo(sez, cosa, colore, { e,
 
 /** Gli scarponi da sci. ganci sul guscio e sul gambale, fascia, leva per camminare, linguettone esterno (tre pezzi). */
 export const DA_SCI = {
-  's-cresta': { nome: 'Cresta', guscio: 0xeef1f4, gambale: 0xef7d14, scuro: 0x1b2027, acceso: 0xef7d14, leva: 0xc9ced4, ganci: [2, 2], scritta: ['SPIGOLO', '#17222f'], fascia: 0x15181c },
-  's-brace': { nome: 'Brace', guscio: 0xb5160f, gambale: 0xc4190f, scuro: 0x111215, acceso: 0xffc31f, leva: 0xe2e5e8, ganci: [2, 2], gara: true, scritta: ['BRACE 140', '#ffd24a'], fascia: 0x111215 },
-  's-laguna': { nome: 'Laguna', guscio: 0x10313c, gambale: 0x19b5a8, scuro: 0x0e1b22, acceso: 0xeafffb, leva: 0x2fd0c0, ganci: [2, 1], linguettone: 0x2fd0c0, scritta: ['LAGUNA', '#0a2c49'], fascia: 0x0e1b22, cammina: true },
-  's-fuorivia': { nome: 'Fuorivia', guscio: 0xc6e01f, gambale: 0x2b2f34, scuro: 0x1b1e22, acceso: 0xc6e01f, leva: 0xb8bec4, ganci: [1, 1], nervi: true, scritta: ['FUORIVIA', '#c6e01f'], fascia: 0x3a4047, cammina: true, pin: true },
-  's-folletto': { nome: 'Folletto', guscio: 0x37b6f0, gambale: 0xffe04a, scuro: 0x1668d0, acceso: 0xe8332c, leva: 0xe8332c, ganci: [0, 2], tondo: true, scritta: ['FOLLETTO', '#e8332c'], fascia: 0xe8332c },
+  's-cresta': { rigido: 0.75, kg: 3.9, nome: 'Cresta', guscio: 0xeef1f4, gambale: 0xef7d14, scuro: 0x1b2027, acceso: 0xef7d14, leva: 0xc9ced4, ganci: [2, 2], scritta: ['SPIGOLO', '#17222f'], fascia: 0x15181c },
+  's-brace': { rigido: 0.95, kg: 4.6, nome: 'Brace', guscio: 0xb5160f, gambale: 0xc4190f, scuro: 0x111215, acceso: 0xffc31f, leva: 0xe2e5e8, ganci: [2, 2], gara: true, scritta: ['BRACE 140', '#ffd24a'], fascia: 0x111215 },
+  's-laguna': { rigido: 0.65, kg: 3.6, nome: 'Laguna', guscio: 0x10313c, gambale: 0x19b5a8, scuro: 0x0e1b22, acceso: 0xeafffb, leva: 0x2fd0c0, ganci: [2, 1], linguettone: 0x2fd0c0, scritta: ['LAGUNA', '#0a2c49'], fascia: 0x0e1b22, cammina: true },
+  's-fuorivia': { rigido: 0.55, kg: 2.4, nome: 'Fuorivia', guscio: 0xc6e01f, gambale: 0x2b2f34, scuro: 0x1b1e22, acceso: 0xc6e01f, leva: 0xb8bec4, ganci: [1, 1], nervi: true, scritta: ['FUORIVIA', '#c6e01f'], fascia: 0x3a4047, cammina: true, pin: true },
+  's-folletto': { rigido: 0.35, kg: 2.2, nome: 'Folletto', guscio: 0x37b6f0, gambale: 0xffe04a, scuro: 0x1668d0, acceso: 0xe8332c, leva: 0xe8332c, ganci: [0, 2], tondo: true, scritta: ['FOLLETTO', '#e8332c'], fascia: 0xe8332c },
 }
 /** Quelli da tavola: lacci o rotella (una o due), pannelli di stoffa e pelle. */
 export const DA_TAVOLA = {
-  'm-duna': { nome: 'Duna', tela: 0xa98a63, pelle: 0x6b4a2f, scuro: 0x2b241d, suola: 0xd9c7a4, lacci: 0xf0e6d2, imbottito: 0x3a3028, scritta: ['DUNA', '#f0e6d2'] },
-  'm-notte': { nome: 'Notte', tela: 0x23272e, pelle: 0x14171b, scuro: 0x0d0f12, suola: 0x5ff0c0, rotella: [0x5ff0c0], imbottito: 0x30363f, scritta: ['NOTTE', '#5ff0c0'], lucida: true },
-  'm-gomma': { nome: 'Gomma', tela: 0xf1ece4, pelle: 0xff79b8, scuro: 0x20123a, suola: 0x2fd6c3, rotella: [0xffe14a, 0x2fd6c3], imbottito: 0x20123a, scritta: ['GOMMA', '#20123a'], alti: true },
-  'm-larice': { nome: 'Larice', tela: 0x7d4b26, pelle: 0x54301a, scuro: 0x2a1a10, suola: 0x1c1712, lacci: 0xd8a441, imbottito: 0xd9c9ad, scritta: ['LARICE', '#e9c98f'], cuoio: true },
-  'm-ghiaccio': { nome: 'Ghiaccio', tela: 0x8fb4cf, pelle: 0xe9f2f8, scuro: 0x1c3550, suola: 0xf4f8fb, lacci: 0x1c3550, rotella: [0xe0442a], imbottito: 0xe9f2f8, scritta: ['GHIACCIO', '#1c3550'] },
+  'm-duna': { rigido: 0.55, kg: 2.0, nome: 'Duna', tela: 0xa98a63, pelle: 0x6b4a2f, scuro: 0x2b241d, suola: 0xd9c7a4, lacci: 0xf0e6d2, imbottito: 0x3a3028, scritta: ['DUNA', '#f0e6d2'] },
+  'm-notte': { rigido: 0.8, kg: 2.1, nome: 'Notte', tela: 0x23272e, pelle: 0x14171b, scuro: 0x0d0f12, suola: 0x5ff0c0, rotella: [0x5ff0c0], imbottito: 0x30363f, scritta: ['NOTTE', '#5ff0c0'], lucida: true },
+  'm-gomma': { rigido: 0.4, kg: 1.9, nome: 'Gomma', tela: 0xf1ece4, pelle: 0xff79b8, scuro: 0x20123a, suola: 0x2fd6c3, rotella: [0xffe14a, 0x2fd6c3], imbottito: 0x20123a, scritta: ['GOMMA', '#20123a'], alti: true },
+  'm-larice': { rigido: 0.65, kg: 2.4, nome: 'Larice', tela: 0x7d4b26, pelle: 0x54301a, scuro: 0x2a1a10, suola: 0x1c1712, lacci: 0xd8a441, imbottito: 0xd9c9ad, scritta: ['LARICE', '#e9c98f'], cuoio: true },
+  'm-ghiaccio': { rigido: 0.6, kg: 1.8, nome: 'Ghiaccio', tela: 0x8fb4cf, pelle: 0xe9f2f8, scuro: 0x1c3550, suola: 0xf4f8fb, lacci: 0x1c3550, rotella: [0xe0442a], imbottito: 0xe9f2f8, scritta: ['GHIACCIO', '#1c3550'] },
 }
 const dentroDi = (S, t0, t1, sporge) => (p) => { // sta dentro la superficie? si guarda dal punto più vicino, cercato sugli anelli
   let m = 9, q = null; for (let i = 0; i <= 10; i++) { const t = t0 + (t1 - t0) * i / 10; for (let j = 0; j < 24; j++) { const a = j / 24 * Math.PI * 2, s = S.punti[`${i},${j}`] ??= { p: S(t, a, sporge), n: S.normale(t, a) }, d = s.p.distanceToSquared(p); if (d < m) { m = d; q = s } } } return q.n.dot(V().subVectors(p, q.p)) < 0

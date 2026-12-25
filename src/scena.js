@@ -211,7 +211,7 @@ export class Scena {
       const y = this.mondo.altezza(x, z), D = lato ? 6.6 : 5
       this.inquadra(V(x - D, y + 1.0, z - 1.05), V(x, y + (lato ? 0.4 : 1.15), z - 1.05), dt, 3, 0)
     } else if (this.solo) { // l'armadio: ai piedi quello che scegli, e la camera ci va vicino
-      if (!casaTavola(this, posaIdeale(0))) this.tu.applica({ ...this.tua, spigolo: this.spC, rotta: 0, tempo: this.t }); this.tu.colloca(x, z, this.mondo, 0); armadio(this, x, z, dt)
+      if (!casaTavola(this, posaIdeale(0))) this.tu.applica({ ...this.tua, spigolo: this.spC, rotta: 0, tempo: this.t }); this.tu.colloca(x, z, this.mondo, 0); if (!this.vetrina?.passo(x, z, dt)) armadio(this, x, z, dt)
     } else {
       this.tu.applica({ ...this.tua, spigolo: this.spC, rotta: 0 }); this.tu.colloca(x + 0.95, z, this.mondo, 0)
       this.maestro.applica(posaIdeale(this.spC)); this.maestro.colloca(x - 0.95, z, this.mondo, 0)

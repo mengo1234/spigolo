@@ -362,3 +362,14 @@ body:has(#trickCarta.su, #trickOra.su) #avviso { opacity: 0 }
 
 @media (min-width: 700px) and (min-height: 1000px) { #mio .fila { flex-wrap: nowrap; gap: 8px } #mio .fila .capo { flex: 1 1 0; min-width: 92px; max-width: 150px; padding-inline: 4px } }
 .seggiovia #garaBox { display: none !important } /* si sale: la gara è lasciata */
+
+/* La vetrina dell'armadio: un attrezzo grande, le sue tacche e un pulsante (src/vetrina.js) */
+#mio.guarda { touch-action: none } #mio .foglio { transition: top .35s cubic-bezier(.2, .8, .2, 1); touch-action: pan-y }
+#pezzo { position: absolute; z-index: 2; left: calc(18px + var(--sx)); top: calc(16px + var(--su)); right: calc(18px + var(--dx)); bottom: 47%; pointer-events: none; color: #fff }
+#pezzo .nome { display: block; font: 700 clamp(38px, 10vmin, 64px)/1 var(--t); text-transform: uppercase; text-shadow: 0 2px 14px rgba(9, 34, 70, .55) }
+#pezzo ul { list-style: none; margin: 10px 0 0; padding: 9px 12px; width: max-content; display: grid; gap: 7px; border-radius: 18px; background: rgba(12, 32, 60, .62) } #pezzo li { display: flex; align-items: center; gap: 4px } #pezzo li .ico { width: 27px; height: 27px; margin-right: 5px }
+#pezzo i, #pezzo u { width: 11px; height: 17px; border-radius: 4px; background: var(--oro) } #pezzo u { background: rgba(255, 255, 255, .24) }
+#pezzo button { position: absolute; left: 0; bottom: 14px; width: auto; min-height: 62px; padding: 0 22px; display: flex; align-items: center; gap: 8px; pointer-events: auto; font-size: clamp(26px, 6.5vmin, 38px) } #pezzo button .ico { width: 34px; height: 34px } #pezzo button.chiuso { background: rgba(12, 32, 60, .78); color: #fff; box-shadow: none }
+@media (orientation: portrait) { #mio.guarda .foglio { top: 54% } }
+@media (orientation: landscape) { #pezzo { left: calc(86px + var(--sx)); right: auto; bottom: 0; width: calc(100vw - min(560px, 54vw) - 104px - var(--sx)) } }
+.capo.guardato { outline: 4px solid var(--blu) }
