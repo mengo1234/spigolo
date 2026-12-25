@@ -192,7 +192,7 @@ export function faccia(C, M, { w, y0, cima, fasce, ap = [] }) {
 }
 /** Finestre, porte e vetrate dentro il muro: spalle, vetro con la stanza dietro, telaio, davanzale con la neve, imposte, fiori. */
 function apertura(C, M, q, f) {
-  const sp = (f.sp ?? 0) + (f.tronchi ? f.tronchi : 0), p = q.p ?? 0.17, z = -p, { x, y, w, h } = q, x0 = x - w / 2, x1 = x + w / 2, y1 = y + h, sm = asciutto(q.spalla ?? (f.m.base.userData.tipo === 'legno' || f.tronchi ? M.vecchio : M.intonaco))
+  const sp = (f.sp ?? 0) + (f.tronchi ? f.tronchi : 0), p = q.p ?? 0.17, z = -p, { x, y, w, h } = q, x0 = x - w / 2, x1 = x + w / 2, y1 = y + h, sm = asciutto(q.spalla ?? (f.m.base.userData.tipo === 'legno' || f.tronchi ? M.vecchio : f.m))
   C.quad(sm, [x0, y, sp], [x0, y, z], [x0, y1, z], [x0, y1, sp]); C.quad(sm, [x1, y, z], [x1, y, sp], [x1, y1, sp], [x1, y1, z]); C.quad(sm, [x0, y1, z], [x1, y1, z], [x1, y1, sp], [x0, y1, sp]); C.quad(sm, [x0, y, sp], [x1, y, sp], [x1, y, z], [x0, y, z])
   const caselle = (X0, X1, Y0, Y1, grande, seme, zz = z + 0.01) => { const accesa = q.luce ?? caso(seme * 3.1 + x * 7.7 + y * 3.3) > 0.62, riga = (grande ? 2 : 0) + (accesa ? 1 : 0), k = Math.floor(caso(seme + x * 5.1 + y) * (grande ? 2 : 4)), l = grande ? 0.5 : 0.25, u = k * l + 0.004, v = 1 - (riga + 1) * 0.25 + 0.004, U = l - 0.008, Vv = 0.242; C.quad(M.vetro, [X0, Y0, zz], [X1, Y0, zz], [X1, Y1, zz], [X0, Y1, zz], [[u, v], [u + U, v], [u + U, v + Vv], [u, v + Vv]]) }
   const te = asciutto(q.telaio ?? M.telaio), bar = (a, b, l, t = 0.07) => C.lista(a, b, l, t, te)
@@ -219,7 +219,7 @@ function apertura(C, M, q, f) {
         C.lista([maniglia, y + h * 0.49, z + 0.125], [maniglia + lato * 0.13, y + h * 0.488, z + 0.125], 0.026, 0.024, M.ottone); C.asta([maniglia, y + h * 0.49, z + 0.08], [maniglia, y + h * 0.49, z + 0.13], 0.022, 0.022, M.ottone, [0, 1, 0], true)
       }
       C.scatola(w + 0.3, 0.1, 0.5, M.lastre, x, y - 0.04, sp + 0.2)
-      if (ferma) { const W = Math.min(0.55, w * 0.44); C.ritaglia(M.stampaA, 'zerbino', [x - W, y + 0.022, sp + 1.02], [x + W, y + 0.022, sp + 1.02], [x + W, y + 0.022, sp + 0.38], [x - W, y + 0.022, sp + 0.38]) }
+      if (ferma) { const W = Math.min(0.55, w * 0.44); C.ritaglia(M.stampaA, 'zerbino', [x - W, y + 0.045, sp + 1.02], [x + W, y + 0.045, sp + 1.02], [x + W, y + 0.045, sp + 0.38], [x - W, y + 0.045, sp + 0.38]) }
       if (q.corona) C.ritaglia(M.stampaA, 'corona', [x - 0.24, y + h * 0.6, z + 0.13], [x + 0.24, y + h * 0.6, z + 0.13], [x + 0.24, y + h * 0.6 + 0.48, z + 0.11], [x - 0.24, y + h * 0.6 + 0.48, z + 0.11])
     })
     cornice(C, M, q, sp); return
@@ -333,7 +333,7 @@ export function tettoia(C, M, { x = 0, w, p, y, pend = 0.22, manto = M.scandoleG
     for (let k = 0, n = Math.max(1, Math.round(w / 0.9)); k <= n; k++) { const u = -w / 2 + 0.08 + k * (w - 0.16) / n; C.asta([u, y - 0.08, 0], [u, b - 0.07, p - 0.05], 0.08, 0.12, legno) }
     if (pali) { C.asta([-w / 2 + 0.05, b - 0.2, p - 0.25], [w / 2 - 0.05, b - 0.2, p - 0.25], 0.15, 0.17, legno); for (let k = 0; k < pali; k++) { const u = pali > 1 ? -w / 2 + 0.15 + k * (w - 0.3) / (pali - 1) : 0; C.asta([u, piede, p - 0.25], [u, b - 0.28, p - 0.25], 0.16, 0.16, legno) } }
     if (saette) for (const l of [-1, 1]) C.asta([l * (w / 2 - 0.1), y - 0.9, 0.03], [l * (w / 2 - 0.1), q(p * 0.75) - 0.1, p * 0.75], 0.1, 0.1, legno)
-    if (neve) { coltre(C, M, { a0: -w / 2 - 0.03, a1: w / 2 + 0.03, b0: 0, b1: p + 0.07, base: (a, z) => q(z) + s, sp: neve, liberi: [1, 1, 0, 1], seme }); ghiaccioli(C, M, -w / 2 + 0.2, w / 2 - 0.2, (u, h) => [u, b - h, p + 0.03], seme, ghiaccio) }
+    if (neve) { coltre(C, M, { a0: -w / 2 - 0.09, a1: w / 2 + 0.09, b0: 0, b1: p + 0.1, base: (a, z) => q(z) + s, sp: neve, liberi: [1, 1, 0, 1], seme }); ghiaccioli(C, M, -w / 2 + 0.2, w / 2 - 0.2, (u, h) => [u, b - h, p + 0.03], seme, ghiaccio) }
   })
 }
 /** Un camino: muratura con cappa e neve, o canna d'acciaio. */

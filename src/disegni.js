@@ -277,7 +277,7 @@ function* faiStampe() {
   dentro('corona', () => { for (let k = 0; k < 44; k++) { const a = k / 44 * 2 * PI, r = 78 + 14 * (caso(k) - 0.5); rametto(x, 128 + Math.cos(a) * r, 128 + Math.sin(a) * r, a + PI / 2 + 0.7 * (caso(k * 3) - 0.5), 42, k * 7, 1) } for (let k = 0; k < 9; k++) { const a = k * 0.7 + 0.2; bacche(x, 128 + Math.cos(a) * 80, 128 + Math.sin(a) * 80, k, 2) } x.fillStyle = '#b01c1c'; for (const l of [-1, 1]) { x.beginPath(); x.moveTo(128, 208); x.quadraticCurveTo(128 + l * 40, 182, 128 + l * 38, 212); x.quadraticCurveTo(128 + l * 30, 226, 128, 208); x.fill(); x.beginPath(); x.moveTo(128, 208); x.lineTo(128 + l * 22, 250); x.lineTo(128 + l * 8, 246); x.fill() } })
   dentro('festone', (w) => { for (let k = 0; k < 74; k++) { const t = k / 73, u = 6 + t * (w - 12), v = 26 + 58 * (1 - (2 * t - 1) ** 2); for (const l of [-1, 1]) rametto(x, u, v, l * (0.8 + 0.9 * caso(k * 3 + l)), 24 + 10 * caso(k), k * 5 + l, 1) } for (let k = 0; k < 14; k++) { const t = (k + 0.5) / 14; x.fillStyle = '#ffe7a0'; x.beginPath(); x.arc(6 + t * (w - 12), 30 + 58 * (1 - (2 * t - 1) ** 2) + 8 * (caso(k) - 0.5), 4, 0, 7); x.fill() } })
   dentro('ramaglia', (w, h) => { for (let k = 0; k < 64; k++) rametto(x, k / 63 * w, 26 + 70 * caso(k), PI / 2 + 2 * (caso(k * 3) - 0.5), 46, k * 11, 1); for (let k = 0; k < 8; k++) bacche(x, 30 + k * 62, 40 + 50 * caso(k * 5), k * 5, 2) })
-  dentro('albero', (w, h) => { x.fillStyle = '#4a3320'; x.fillRect(w / 2 - 4, 30, 8, h - 34); for (let r = 0; r < 15; r++) { const v = 24 + r * 14.6, l = 8 + r * 5.6; for (const s of [-1, 1]) for (let q = 0; q < 2; q++) rametto(x, w / 2, v, PI / 2 - s * (1.12 - 0.1 * q) + 0.1 * caso(r + q), l * (1 - 0.3 * q) + 12, r * 13 + q * 5 + s, r > 5 ? 0 : 1) } for (let k = 0; k < 16; k++) { const v = 60 + 170 * caso(k * 3), l = (v - 20) * 0.32; x.fillStyle = ['#b3141c', '#d9a93a', '#e9e4d8'][k % 3]; x.beginPath(); x.arc(w / 2 + (caso(k * 7) * 2 - 1) * l, v, 6, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.arc(w / 2 + (caso(k * 7) * 2 - 1) * l - 2, v - 2, 1.8, 0, 7); x.fill() } })
+  dentro('albero', (w, h) => { x.fillStyle = '#4a3320'; x.fillRect(w / 2 - 4, 30, 8, h - 34); rametto(x, w / 2, 40, -PI / 2, 34, 3, 1); for (let r = 0; r < 15; r++) { const v = 26 + r * 14.5, l = 1 + r * 6.1; for (const s of [-1, 1]) for (let q = 0; q < 2; q++) rametto(x, w / 2, v, PI / 2 - s * (1.12 - 0.1 * q) + 0.1 * caso(r + q), l * (1 - 0.3 * q) + 12, r * 13 + q * 5 + s, r > 5 ? 0 : 1) } for (let k = 0; k < 16; k++) { const v = 60 + 170 * caso(k * 3), l = (v - 20) * 0.32; x.fillStyle = ['#b3141c', '#d9a93a', '#e9e4d8'][k % 3]; x.beginPath(); x.arc(w / 2 + (caso(k * 7) * 2 - 1) * l, v, 6, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.arc(w / 2 + (caso(k * 7) * 2 - 1) * l - 2, v - 2, 1.8, 0, 7); x.fill() } })
   yield
   // la pelle di pecora, le lavagne, il menù di carta, lo zerbino, la tovaglia, l'erba secca, i ceppi
   dentro('pelle', () => { const R = (a) => 92 + 14 * Math.sin(a * 2 + 0.6) + 9 * Math.sin(a * 5) + 6 * Math.sin(a * 11); x.fillStyle = '#ddd2be'; x.beginPath(); for (let a = 0; a < 6.3; a += 0.1) x.lineTo(128 + Math.cos(a) * R(a) * 0.82, 128 + Math.sin(a) * R(a) * 1.15); x.fill(); for (let k = 0; k < 900; k++) { const a = caso(k) * 6.28, r = Math.sqrt(caso(k * 3)) * R(a), u = 128 + Math.cos(a) * r * 0.86, v = 128 + Math.sin(a) * r * 1.18, q = caso(k * 5); x.strokeStyle = `rgba(${196 + 58 * q},${184 + 60 * q},${160 + 72 * q},.8)`; x.lineWidth = 2.4; x.beginPath(); x.arc(u, v, 3 + 4 * q, q * 6, q * 6 + 2.6); x.stroke() } })
@@ -327,18 +327,18 @@ let matFumo = null
 export function fumo(punti) {
   if (!matFumo) {
     const c = tela(64), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.8)'); g.addColorStop(0.45, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64)
-    matFumo = new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(c), color: 0xdfe4ec, transparent: true, depthWrite: false, opacity: 0.5 })
+    matFumo = new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(c), color: 0xdfe4ec, transparent: true, depthWrite: false, opacity: 0.8 })
     matFumo.onBeforeCompile = (s) => {
       s.uniforms.tempo = TEMPO
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fase; uniform float tempo; varying float vFu;')
-        .replace('#include <project_vertex>', `float tf=fract(fase+tempo*.085); vec2 ang=uv*2.-1.; vFu=smoothstep(0.,.12,tf)*(1.-tf)*(1.-tf);
+        .replace('#include <project_vertex>', `float tf=fract(fase+tempo*.085); vec2 ang=uv*2.-1.; vFu=smoothstep(0.,.08,tf)*pow(1.-tf,1.4);
           vec3 cen=position+vec3((.5+1.9*tf)*tf*1.6+.16*sin(tf*9.+fase*40.), 4.6*pow(tf,.8), .35*sin(tf*5.+fase*17.)*tf);
-          vec4 mvPosition=modelViewMatrix*vec4(cen,1.); mvPosition.xy+=ang*(.16+1.15*tf); gl_Position=projectionMatrix*mvPosition;`)
+          vec4 mvPosition=modelViewMatrix*vec4(cen,1.); mvPosition.xy+=ang*(.24+1.3*tf); gl_Position=projectionMatrix*mvPosition;`)
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFu;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a*=vFu;')
     }
     matFumo.customProgramCacheKey = () => 'fumo'
   }
-  const p = [], u = [], n = [], f = [], I = [], S = 7
+  const p = [], u = [], n = [], f = [], I = [], S = 11
   punti.forEach(([x, y, z], c) => { for (let k = 0; k < S; k++) { const b = p.length / 3; for (const [a, e] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { p.push(x, y, z); u.push(a, e); n.push(0, 1, 0); f.push(k / S + caso(c * 7) * 0.1) } I.push(b, b + 1, b + 2, b, b + 2, b + 3) } })
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('fase', new THREE.Float32BufferAttribute(f, 1)); g.setIndex(I); g.computeBoundingSphere(); g.boundingSphere.radius += 6
   const m = new THREE.Mesh(g, matFumo); m.renderOrder = 4; return m
@@ -356,7 +356,7 @@ function dipingi(k, testo, W, H, { fondo = null, colore = '#4a2d18', tavola = fa
   const go = stile === 'gotica' && gotico(testo) !== testo, tipo = (f) => `${corsivo ? 'italic ' : ''}${go ? 400 : 700} ${f}px ${serif || stile === 'gotica' ? 'Georgia, "Noto Serif", serif' : '"Barlow Condensed", sans-serif'}`, T = stile === 'gotica' ? gotico(testo) : testo
   if (fondo) {
     k.save(); k.beginPath()
-    if (tavola) { for (let i = 0; i <= 40; i++) k.lineTo(W * (0.012 + 0.976 * i / 40), H * (0.04 + 0.07 * caso(i))); for (let i = 40; i >= 0; i--) k.lineTo(W * (0.012 + 0.976 * i / 40), H * (0.96 - 0.07 * caso(i + 50))) } else k.rect(0, 0, W, H)
+    if (tavola) { const a = H * 0.05, r = H * 0.24, onda = (x0, x1, y, s) => k.bezierCurveTo(x0 + (x1 - x0) * 0.3, y + s * a, x0 + (x1 - x0) * 0.7, y - s * a * 0.7, x1, y); k.moveTo(r, a); onda(r, W - r, a, 0.8); for (const [x0, l] of [[W, 1], [0, -1]]) { if (l < 0) onda(W - r, r, H - a, -0.8); const b = x0 - l * r, c = x0 - l * r * 0.55; k.quadraticCurveTo(c, l > 0 ? a : H - a, c, l > 0 ? H * 0.24 : H * 0.76); k.quadraticCurveTo(x0, l > 0 ? H * 0.3 : H * 0.7, x0 - l * 2, H / 2); k.quadraticCurveTo(x0, l > 0 ? H * 0.7 : H * 0.3, c, l > 0 ? H * 0.76 : H * 0.24); k.quadraticCurveTo(c, l > 0 ? H - a : a, b, l > 0 ? H - a : a) } k.closePath() } // teste sagomate a punta else k.rect(0, 0, W, H)
     k.clip(); k.fillStyle = fondo; k.fillRect(0, 0, W, H); for (let i = 0; i < 34; i++) { k.strokeStyle = `rgba(44,26,14,${0.06 + 0.18 * caso(i * 3)})`; k.lineWidth = 0.8 + 2 * caso(i); const y = H * (i + 0.5) / 34; k.beginPath(); k.moveTo(0, y); k.bezierCurveTo(W * 0.3, y + H * 0.05 * (caso(i) - 0.5), W * 0.62, y - H * 0.06 * (caso(i + 9) - 0.5), W, y + H * 0.03 * (caso(i + 4) - 0.5)); k.stroke() }
     k.restore()
   }
