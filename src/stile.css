@@ -238,7 +238,7 @@ body:has(#compito.su) :is(#avviso:not(.caduta), .pillole, #trickCarta) { opacity
 .fila button .ico { width: 34px; height: 34px; color: var(--blu) } .fila button span { font-size: 20px; line-height: 1; min-height: 2em; display: flex; align-items: center; justify-content: center; text-wrap: balance; overflow-wrap: break-word; max-width: 100% } .fila button small { font: 700 16px/1.1 var(--t); color: var(--tenue); white-space: nowrap }
 .fila button.gara { background: linear-gradient(180deg, #fff, #ffeceb) } .fila button.gara .ico { color: var(--rossa) } .fila button.gara small b { color: var(--bene); font-size: 17px }
 .fila button.parco { background: linear-gradient(180deg, #8d55f0, #5423b8); color: #fff; box-shadow: 0 5px 0 #2c0f6e } .fila button.parco .ico { color: #ffd94d } .fila button.parco small { color: #e6dbff }
-#cartina .tasti { grid-template-columns: repeat(6, 1fr) } #cartina .tasti button { min-height: 76px }
+#cartina .tasti { grid-template-columns: repeat(6, 1fr); gap: 7px } #cartina .tasti small { font-size: 14px } #opzSangue { color: #c8202a } #opzSangue[aria-pressed=false] { color: #8797b0 } #cartina .tasti button { min-height: 76px }
 .fila button.oro .ico { color: #f0a800 } .fila button.argento .ico { color: #8fa0ba } .fila button.bronzo .ico { color: #c9753a }
 #chiudiCartina { min-height: 76px; font-size: 34px } #chiudiCartina .ico { width: .7em; height: .7em }
 @media (orientation: landscape) {
