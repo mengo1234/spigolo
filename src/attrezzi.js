@@ -61,12 +61,22 @@ async function scarpone(lato) {
 export const attrezziPronti = Promise.all(['d', 's'].map(scarpone))
 
 export const SNODO = new THREE.Vector3(0, 0.186, 0.048)
-/** Scarpone e attacco. Origine sotto il piede, sulla neve; la punta guarda −z. */
+/** Scarpone e attacco. Origine sotto il piede, sulla neve; la punta guarda −z.
+ *  L'attacco (userData.attacco) è un gruppo a parte: nelle cadute lo sci si sgancia e lo porta con sé. */
 export function piede(M, lato) {
   const G = new THREE.Group()
   // il gambale ruota attorno allo snodo, come in uno scarpone vero
-  const gambale = new THREE.Group(), dentro = new THREE.Group(); gambale.position.copy(SNODO); dentro.position.copy(SNODO).negate(); gambale.add(dentro); G.add(gambale); G.userData.gambale = gambale
-  attrezziPronti.then(() => { for (const { m, g } of SCARPONI[lato > 0 ? 'd' : 's']) { const o = new THREE.Mesh(g, M[m.replace('c_', '')]); o.castShadow = o.receiveShadow = true; (m.startsWith('c_') ? dentro : G).add(o) } })
+  const gambale = new THREE.Group(), dentro = new THREE.Group(), attacco = G.userData.attacco = new THREE.Group(); gambale.position.copy(SNODO); dentro.position.copy(SNODO).negate(); gambale.add(dentro); G.add(gambale); G.userData.gambale = gambale
+  attrezziPronti.then(() => {
+    const metti = (g, mat, dove) => { const o = new THREE.Mesh(g, mat); o.castShadow = o.receiveShadow = true; dove.add(o) }, verniciati = []
+    for (const { m, g } of SCARPONI[lato > 0 ? 'd' : 's']) {
+      const nome = m.replace(/^[ca]_/, '')
+      if (m.startsWith('a_') && nome !== 'metallo') verniciati.push(tinto(g.clone(), M[nome].color)) // i pezzi verniciati dell'attacco: una maglia sola
+      else metti(g, M[nome], m.startsWith('c_') ? dentro : m.startsWith('a_') ? attacco : G)
+    }
+    M.fuso ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.1 })
+    if (verniciati.length) metti(mergeGeometries(verniciati), M.fuso, attacco)
+  })
   return G
 }
 
@@ -76,7 +86,6 @@ export function bastone(M, asta) {
   b.metti(new THREE.CylinderGeometry(0.0095, 0.0065, 1.1, 10), asta, 0, -0.51)
   b.metti(new THREE.CylinderGeometry(0.0175, 0.0135, 0.135, 12), M.nero, 0, 0.012)
   b.metti(new THREE.SphereGeometry(0.019, 12, 8), M.acceso, 0, 0.083)
-  b.metti(new THREE.TorusGeometry(0.038, 0.0055, 6, 20), M.nero, 0, 0.03, 0.035, 1.25, 0.2)
   b.metti(new THREE.TorusGeometry(0.043, 0.0055, 6, 20), M.nero, 0, -1.0, 0, Math.PI / 2)
   for (const r of [0, Math.PI / 2]) b.metti(scatola(0.086, 0.005, 0.009, 0.002), M.nero, 0, -1.0, 0, 0, r)
   b.metti(new THREE.ConeGeometry(0.007, 0.055, 8), M.metallo, 0, -1.085, 0, Math.PI)
@@ -84,12 +93,79 @@ export function bastone(M, asta) {
   return b.monta(new THREE.Group())
 }
 
+/** Un dito: tubo lungo i punti, che si assottiglia, con il polpastrello tondo. */
+function dito(punti, r0, r1, n = 14, lati = 10) {
+  const c = new THREE.CatmullRomCurve3(punti.map((p) => new THREE.Vector3(...p))), f = c.computeFrenetFrames(n, false), pos = [], idx = []
+  for (let i = 0; i <= n + 3; i++) {
+    const t = Math.min(1, i / n), k = Math.max(0, i - n) / 3, j0 = Math.min(i, n), p = c.getPointAt(t), tg = c.getTangentAt(t)
+    const r = (r0 + (r1 - r0) * t) * Math.cos(k * Math.PI / 2 * 0.98) * (1 + 0.07 * Math.exp(-(((t - 0.42) / 0.09) ** 2)) - 0.07 * Math.exp(-(((t - 0.6) / 0.06) ** 2)))
+    p.addScaledVector(tg, (r1) * Math.sin(k * Math.PI / 2))
+    for (let j = 0; j <= lati; j++) { const a = j / lati * Math.PI * 2; pos.push(p.x + (f.normals[j0].x * Math.cos(a) + f.binormals[j0].x * Math.sin(a)) * r, p.y + (f.normals[j0].y * Math.cos(a) + f.binormals[j0].y * Math.sin(a)) * r, p.z + (f.normals[j0].z * Math.cos(a) + f.binormals[j0].z * Math.sin(a)) * r) }
+  }
+  for (let i = 0; i < n + 3; i++) for (let j = 0; j < lati; j++) { const q = i * (lati + 1) + j, w = q + lati + 1; idx.push(q, q + 1, w, w, q + 1, w + 1) }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals()
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); return g
+}
+/** Specchia una geometria (per la mano sinistra) senza rovesciarne le facce. */
+function specchiata(g) {
+  g = g.index ? g.toNonIndexed() : g; g.scale(-1, 1, 1)
+  for (const a of Object.values(g.attributes)) for (let i = 0; i < a.count; i += 3) for (let k = 0; k < a.itemSize; k++) { const t = a.getComponent(i + 1, k); a.setComponent(i + 1, k, a.getComponent(i + 2, k)); a.setComponent(i + 2, k, t) }
+  return g
+}
+
+/** Colore scritto sui vertici: pezzi di colori diversi diventano una maglia sola (una chiamata di disegno). */
+function tinto(g, colore) {
+  const n = g.attributes.position.count, a = new Float32Array(n * 3), c = new THREE.Color(colore)
+  for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3)
+  g.deleteAttribute('uv'); g.setAttribute('color', new THREE.BufferAttribute(a, 3))
+  return g
+}
+
+/** Guanto da sci chiuso sull'impugnatura, in due pezzi: la mano e il manicotto sul polso.
+ *  Mano: origine nel pugno, y lungo il bastone, −z avanti (nocche), +x il dorso della destra (lato = −1: sinistra).
+ *  Polso: origine nel polso, +z verso il gomito. */
+export function guanto(tessuto, M, lato) {
+  const palmo = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.82 })
+  const a = new Banco(), b = new Banco()
+  // tutto il guanto usa un materiale solo (quello che si accende quando le mani sono da correggere): i colori stanno sui vertici
+  const fondo = tessuto.userData.colore ??= tessuto.color.getHex(); tessuto.color.set(0xffffff); tessuto.vertexColors = true
+  const metti = (banco, g, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+    g = g.index ? g.toNonIndexed() : g
+    g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1)))
+    banco.metti(tinto(lato < 0 ? specchiata(g) : g, mat === tessuto ? fondo : mat.color), tessuto)
+  }
+  // dorso e palmo: dal polso alle nocche, di fianco all'impugnatura
+  const sez = [[0.092, 0.012, 0.002, 0.022, 0.03], [0.068, 0.02, 0.003, 0.025, 0.038], [0.04, 0.027, 0.001, 0.023, 0.049], [0.014, 0.029, -0.002, 0.021, 0.053], [-0.006, 0.028, -0.004, 0.016, 0.05], [-0.016, 0.026, -0.004, 0.008, 0.042]] // z, x, y, spessore, altezza
+  metti(a, guscio(sez.length, 20, (i, c, s) => [sez[i][1] + c * sez[i][3], sez[i][2] + s * sez[i][4], sez[i][0]]), tessuto)
+  // le quattro dita girano attorno all'impugnatura
+  const quote = [0.031, 0.009, -0.014, -0.036], grosse = [0.0118, 0.0122, 0.0118, 0.0108]
+  quote.forEach((y, k) => {
+    const g = grosse[k], corto = k === 3 ? 0.86 : 1
+    metti(a, dito([[0.03, y, 0.002], [0.026, y, -0.024 * corto], [0.004, y - 0.002, -0.033 * corto], [-0.021, y - 0.003, -0.022 * corto], [-0.027, y - 0.004, 0.003], [-0.017, y - 0.004, 0.022]], g, g * 0.86), tessuto)
+  })
+  // pollice: passa sopra e chiude la presa dalla parte di dentro
+  metti(a, dito([[0.014, 0.03, 0.062], [-0.004, 0.047, 0.04], [-0.021, 0.047, 0.014], [-0.028, 0.038, -0.01], [-0.022, 0.028, -0.027]], 0.0172, 0.0108), tessuto)
+  metti(a, new THREE.SphereGeometry(0.022, 14, 10).scale(0.75, 1.25, 1.5), palmo, 0.002, -0.006, 0.048)
+  // protezione sulle nocche e riga di colore sul dorso
+  metti(a, dito([[0.042, 0.038, -0.002], [0.047, 0.012, -0.006], [0.045, -0.016, -0.006], [0.038, -0.038, -0.002]], 0.0075, 0.0065, 10, 8), palmo)
+  metti(a, dito([[0.047, 0.02, 0.064], [0.051, 0.004, 0.036], [0.049, -0.016, 0.012]], 0.0045, 0.0038, 8, 6), M.acceso)
+  // manicotto lungo sopra il polsino della giacca, con cinghietta e orlo
+  const polsi = [[-0.012, 0.03, 0.04], [0.006, 0.035, 0.043], [0.022, 0.043, 0.048], [0.05, 0.053, 0.056], [0.084, 0.057, 0.059], [0.097, 0.055, 0.057], [0.092, 0.044, 0.046]]
+  metti(b, guscio(polsi.length, 26, (i, c, s) => [Math.sign(c) * Math.abs(c) ** 1.25 * polsi[i][1], Math.sign(s) * Math.abs(s) ** 1.25 * polsi[i][2], polsi[i][0]]), tessuto)
+  const anello = (z, rx, ry, r, mat) => metti(b, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 16 }, (_, i) => new THREE.Vector3(Math.cos(i / 16 * 6.2832) * rx, Math.sin(i / 16 * 6.2832) * ry, z)), true), 40, r, 6, true), mat)
+  anello(0.02, 0.042, 0.047, 0.0055, palmo); anello(0.091, 0.0565, 0.0585, 0.0042, palmo)
+  anello(0.006, 0.037, 0.045, 0.0028, M.nero) // il cinturino del bastone
+  metti(b, scatola(0.012, 0.03, 0.02, 0.004), M.acceso, 0.044, 0.002, 0.022)
+  return { mano: a.monta(new THREE.Group()), polso: b.monta(new THREE.Group()) }
+}
+
 /** Casco da sci con mascherina. Origine al centro della testa, il viso guarda −z.
  *  Il bordo scende: alto sulla fronte, giù a coprire le orecchie e la nuca, in un guscio solo. */
 export function casco(M, colore, riga) {
   const b = new Banco(), RX = 0.117, RY = 0.129, RZ = 0.14
   const calotta = new THREE.MeshPhysicalMaterial({ color: colore, roughness: 0.34, clearcoat: 0.9, clearcoatRoughness: 0.12, side: THREE.DoubleSide })
-  const tinta = new THREE.MeshPhysicalMaterial({ color: riga, roughness: 0.35, clearcoat: 0.8 })
+  const tinta = new THREE.MeshPhysicalMaterial({ color: riga, roughness: 0.35, clearcoat: 0.8, side: THREE.DoubleSide })
+  const elastico = new THREE.MeshStandardMaterial({ color: 0x131619, roughness: 0.62, side: THREE.DoubleSide })
   const buio = new THREE.MeshStandardMaterial({ color: 0x050607, roughness: 0.95, side: THREE.DoubleSide })
   const opaca = new THREE.MeshStandardMaterial({ color: new THREE.Color(colore).multiplyScalar(0.34), roughness: 0.62, side: THREE.DoubleSide })
   const lente = new THREE.MeshPhysicalMaterial({ color: 0x8a3a10, metalness: 1, roughness: 0.06, iridescence: 1, iridescenceIOR: 1.7, envMapIntensity: 2.4, side: THREE.DoubleSide })
@@ -128,7 +204,7 @@ export function casco(M, colore, riga) {
   // Imbottitura morbida sulle orecchie e sottogola
   for (const s of [-1, 1]) {
     b.metti(foglio(10, 6, (u, v) => sulGuscio(s * (1.28 + u * 0.66), 0.985 - (0.04 + 0.2 * Math.sin(Math.PI * u) ** 0.6) * (1 - v), 1.018)), M.nero)
-    b.metti(tubo([sulGuscio(s * 1.5, 0.99), new THREE.Vector3(s * 0.082, -0.125, -0.012), new THREE.Vector3(s * 0.048, -0.148, -0.052), new THREE.Vector3(0, -0.155, -0.064)], 0.0042, false, 24), M.nero)
+    b.metti(tubo([sulGuscio(s * 1.5, 0.99), new THREE.Vector3(s * 0.078, -0.108, -0.016), new THREE.Vector3(s * 0.05, -0.128, -0.05), new THREE.Vector3(0, -0.14, -0.07)], 0.0036, false, 24), M.nero)
   }
   // Mascherina: lente a specchio bombata, telaio, spugna e fascia elastica attorno al casco
   const occhi = (u, v, f) => { // u,v in 0..1
@@ -143,7 +219,7 @@ export function casco(M, colore, riga) {
   b.metti(foglio(40, 2, (u, v) => occhi(u, v * 0.16 - 0.14, 1.06)), M.nero)
   for (const s of [-1, 1]) {
     const nastro = (dy, f) => Array.from({ length: 14 }, (_, k) => { const a = s * (1.08 + k / 13 * (Math.PI - 1.08)), y = -0.032 + dy, ph = Math.acos(y / RY), q = 1 - 0.1 * liscia(1.6, 2.4, ph); return new THREE.Vector3(RX * f * Math.sin(ph) * Math.sin(a) * q, y, -RZ * f * Math.sin(ph) * Math.cos(a) * q) })
-    b.metti(foglio(13, 4, (u, v) => { const k = Math.round(u * 13); return nastro(-0.023 + v * 0.046, 1.036)[k] }), M.nero)
+    b.metti(foglio(13, 4, (u, v) => { const k = Math.round(u * 13); return nastro(-0.023 + v * 0.046, 1.036)[k] }), elastico)
     for (const dy of [-0.011, 0.011]) b.metti(foglio(13, 1, (u, v) => { const k = Math.round(u * 13); return nastro(dy - 0.0035 + v * 0.007, 1.047)[k] }), tinta)
     b.metti(tubo([sulGuscio(s * 1.02, 0.83, 1.03), sulGuscio(s * 1.02, 0.99, 1.05)], 0.008, false, 4), M.attacco)
   }

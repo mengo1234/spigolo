@@ -2,6 +2,7 @@
 // all'inizio della curva, le vibrazioni con la velocità, il corpo che si raccoglie in volo.
 // Non toccano le misure: servono solo a come lo vedi.
 import { limita } from './corpo.js'
+import { BRACCIA } from './sciatore.js'
 
 // Nel gioco, se stai dritto con le braccia giù e ferme, lo sciatore tiene comunque un assetto da sciatore:
 // mani avanti e larghe, gomiti fuori, busto sulle tibie. Appena le muovi vedi le tue, e nelle lezioni sempre.
@@ -9,6 +10,12 @@ const ASSETTO = { sopraS: [-0.46, -0.74, 0.5], sottoS: [-0.04, 0.02, 1], sopraD:
 // A uovo: gomiti davanti alle ginocchia, mani unite davanti al viso, bastoni stretti sotto le braccia.
 const UOVO = { sopraS: [-0.1, -0.74, 0.67], sottoS: [0.52, 0.62, 0.6], sopraD: [0.1, -0.74, 0.67], sottoD: [-0.52, 0.62, 0.6] }
 const misto = (a, b, t) => a + (b - a) * t
+// Ma appena muovi un braccio comandi tu: gli aiuti valgono solo finché pende fermo lungo il fianco.
+const sfuma = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+const daGiu = (v) => Math.acos(limita(-v[1] / (Math.hypot(...v) || 1), -1, 1)) * 57.3
+const pende = (B, l) => 1 - sfuma(20, 42, Math.max(daGiu(B['sopra' + l]), daGiu(B['sotto' + l])))
+const vicino = (B, l) => sfuma(0.1, 0.45, -B['sopra' + l][1]) * (1 - sfuma(0.6, 0.82, Math.abs(B['sopra' + l][0]))) * (1 - sfuma(0.35, 0.7, B['sotto' + l][1])) // per l'uovo
+const finte = (B) => Object.keys(BRACCIA).every((k) => BRACCIA[k].every((q, i) => Math.abs(q - B[k][i]) < 1e-3)) // dimostrazione e maestro: nessuno le muove
 
 export class Anima {
   constructor() { this.molla = 0; this.vm = 0; this.vy = 0; this.lato = 0; this.punta = [0, 0]; this.t = 0 }
@@ -32,22 +39,24 @@ export class Anima {
     const spinge = this.gioco ? Math.max(spinta, moto * 0.6) : spinta // quanto i bastoni lavorano sulla neve
     const fresca = this.gioco && !d.aria ? d.fresca ?? 0 : 0
     // L'assetto da sciatore copre solo le braccia lasciate penzolare ferme.
-    let giu = 0; for (const l of ['S', 'D']) giu += limita((-posa.braccia['sotto' + l][1] - 0.5) / 0.35, 0, 1) / 2
-    const aiuto = d.raccolto === undefined || !this.gioco ? 0 : 0.65 * giu * (1 - Math.max(moto, spinta))
+    const aiuto = d.raccolto === undefined || !this.gioco ? 0 : 0.65 * (1 - Math.max(moto, spinta))
     const chiuso = uovo * (1 - Math.max(spinta, moto * 0.5))
     const braccia = {}
+    const sola = finte(posa.braccia), fermo = { S: pende(posa.braccia, 'S'), D: pende(posa.braccia, 'D') }
     for (const [k, v] of Object.entries(posa.braccia)) {
-      braccia[k] = v.map((q, i) => misto(q, ASSETTO[k][i], aiuto))
-      if (chiuso > 0) braccia[k] = braccia[k].map((q, i) => misto(q, UOVO[k][i], chiuso))
+      const l = k.at(-1)
+      braccia[k] = v.map((q, i) => misto(q, ASSETTO[k][i], aiuto * fermo[l]))
+      const uova = chiuso * (sola ? 1 : vicino(posa.braccia, l))
+      if (uova > 0) braccia[k] = braccia[k].map((q, i) => misto(q, UOVO[k][i], uova))
     }
     const pianta = [0, 0]
     for (const [i, l] of ['S', 'D'].entries()) {
-      const p = pianta[i] = Math.sin(this.punta[i] * Math.PI) * (1 - uovo), s = braccia['sotto' + l], a = braccia['sopra' + l], fuori = i ? 1 : -1
+      const w = sola ? 1 : fermo[l], p = pianta[i] = Math.sin(this.punta[i] * Math.PI) * (1 - uovo) * w, s = braccia['sotto' + l], a = braccia['sopra' + l], fuori = i ? 1 : -1
       if (this.gioco) { s[2] += 0.3 * p; s[1] -= 0.12 * p; a[2] += 0.4 * p; a[0] += fuori * 0.5 * p; s[0] += fuori * 0.3 * p } // il braccio si apre e va avanti: si vede anche da dietro
       else { s[2] += 0.25 * p; s[1] -= 0.45 * p; a[2] += 0.3 * p } // nelle lezioni resta vicino a come stai davvero
-      a[0] += fuori * (0.1 * curva + (this.gioco ? 0.7 * spinge + 0.16 * fresca * (1 - uovo) : 0)); s[1] += 0.02 * trema
+      a[0] += fuori * ((0.1 * curva + (this.gioco ? 0.16 * fresca * (1 - uovo) : 0)) * w + (this.gioco ? 0.7 * spinge : 0)); s[1] += 0.02 * trema
       if (this.gioco) s[0] += fuori * 0.3 * spinge // nella spinta le mani passano larghe: si vedono anche da dietro
-      if (d.aria) { a[0] += fuori * 0.35; a[1] += 0.25 }
+      if (d.aria) { a[0] += fuori * 0.35 * w; a[1] += 0.25 * w }
     }
     const piega = posa.piega + this.molla + trema * 1.2 + curva * vel * 6 + Math.sin(this.t * 2.1) * 0.6 + (d.aria ? 8 : 0) + fresca * (5 + 3 * Math.sin(this.t * 6.5)) * limita(d.v / 8, 0, 1) + (this.gioco ? 14 * spinta : 0)
     const busto = Math.max(posa.bustoAvanti, this.gioco ? 20 + posa.piega * 0.22 : 0) + this.molla * 0.5 + vel * 4 + (this.gioco ? 30 * spinta : (d.raccolto ?? 0) * 20)

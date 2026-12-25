@@ -115,7 +115,8 @@ export class Scena {
     const q = d.aria ? 0 : (Math.abs(d.spigolo) / 60 * 0.35 + d.sbando + 0.04) * d.v / 12 + Math.abs(d.derapata ?? 0) * d.v / 8 * (1 - 0.7 * d.fresca), lato = -Math.sign(d.derapata || d.spigolo)
     for (let i = 0; i < 60 * dt * 11 * q + Math.random() - 0.5; i++) { const f = piedi[Math.random() < 0.7 ? (d.spigolo > 0 ? 0 : 1) : (d.spigolo > 0 ? 1 : 0)], a = (Math.random() - 0.75) * 0.9; this.polvereAp.lancia(f.x + dir.x * a, f.y + 0.05, f.z + dir.z * a, dir.x * d.v * 0.5 - dir.z * lato * (1.5 + 3.4 * Math.random()) + (Math.random() - 0.5), 0.8 + Math.random() * 2.2, dir.z * d.v * 0.5 + dir.x * lato * (1.5 + 3 * Math.random()), 0.12 + 0.13 * q) }
     if (this.salta) this.yaw = rot
-    this.yaw += Math.atan2(Math.sin(rot - this.yaw), Math.cos(rot - this.yaw)) * (1 - Math.exp(-dt * 3.4 * (1 - 0.92 * Math.abs(d.derapata ?? 0)))) // frenando la camera resta dov'eri diretto, e vedi gli sci di traverso
+    const vai = d.corsa ?? rot // frenando la camera guarda dove scivoli, e vedi gli sci di traverso
+    this.yaw += Math.atan2(Math.sin(vai - this.yaw), Math.cos(vai - this.yaw)) * (1 - Math.exp(-dt * 3.4))
     const fx = Math.sin(this.yaw), fz = -Math.cos(this.yaw), die = (this.verticale ? 5.6 : 4.9) - 0.6 * p.uovo, alt = (this.verticale ? 2.3 : 1.9) - 0.22 * p.uovo /* a uovo la camera si abbassa con te */
     const avanti = (M.altezza(x + fx * 14, z + fz * 14) - suolo) / 14
     this.pendio = this.salta || this.pendio === undefined ? avanti : this.pendio + (avanti - this.pendio) * (1 - Math.exp(-dt * 2.2))

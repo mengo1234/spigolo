@@ -16,10 +16,12 @@ export class DiscesaLibera extends Discesa {
   }
   get gradi() { return this.ripido }
 
-  metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, derapata: 0, spazza: 0, rincorsa: 0, fresca: 0, affondo: 0 }) }
+  metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, derapata: 0, spazza: 0, rincorsa: 0, fresca: 0, affondo: 0, corsa: undefined }) }
 
   passo(m, dt) {
     dt = Math.min(dt, 0.05)
+    // Mentre freni di traverso gli sci puntano da una parte e tu scivoli ancora dall'altra: `corsa` è dove vai.
+    if (this.corsa !== undefined) { this.rotta = this.corsa; this.corsa = undefined }
     if (equilibrio(this, frenando(this) ? null : m, dt)) return this.scivola(dt)
     leggiFreno(this, m, dt)
     const M = this.mondo, piega = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : m.piega ?? 45) : 45
@@ -52,8 +54,6 @@ export class DiscesaLibera extends Discesa {
     // Ai confini della zona si torna indietro.
     const fx = Math.max(M.min[0] + 80 - this.x, this.x - M.max[0] + 80), fz = Math.max(M.min[1] + 80 - this.z, this.z - M.max[1] + 80), fuori = Math.max(fx, fz)
     if (fuori > 0) this.rotta += giro(Math.atan2((M.min[0] + M.max[0]) / 2 - this.x, this.z - (M.min[1] + M.max[1]) / 2) - this.rotta) * Math.min(3, fuori / 12) * dt
-    // Ti giri di lato: gli sci si mettono di traverso alla massima pendenza, tanto più quanto ti giri.
-    if (!this.aria && this.derapata) this.rotta += giro(massima + Math.sign(this.derapata) * 1.52 - this.rotta) * Math.min(1, dt * 6 * Math.abs(this.derapata))
     const cosa = 1 / Math.hypot(1, giu)
     this.raccolto = limita((piega - 55) / 25, 0, 1)
     const forma = piega > 55 ? 1 - 0.45 * this.raccolto : 1 + 0.35 * limita((30 - piega) / 25, 0, 1)
@@ -63,6 +63,8 @@ export class DiscesaLibera extends Discesa {
     this.v = limita(this.v + ((this.aria ? 0 : g * giu * cosa - attrito(this, 1 / Math.hypot(1, G))) - freno) * dt, frenando(this) ? 0 : Math.min(2.8, this.v + 2.2 * dt), 27) // frenando ci si ferma; se no sotto i 10 km/h ti spingi coi bastoni
     this.spingi(m, dt, 1 - 0.45 * neve) // nella fresca la spinta rende meno
     this.x += Math.sin(this.rotta) * this.v * dt; this.z -= Math.cos(this.rotta) * this.v * dt
+    // Ti giri di lato: gli sci si mettono di traverso a dove stai andando, tanto più quanto ti giri.
+    if (!this.aria && Math.abs(this.derapata) > 0.05) { this.corsa = this.rotta; this.rotta += this.derapata * 1.52 }
     const u = !this.aria && M.urto(this.x, this.z)
     if (u) {
       const dx = this.x - u[0], dz = this.z - u[1], L = Math.hypot(dx, dz) || 1, R = Math.hypot(u[0] - this.x, u[1] - this.z) < 3 ? 1.9 : 7.7
