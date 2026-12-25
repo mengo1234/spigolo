@@ -107,15 +107,15 @@ export class Scena {
       return
     }
     const rot = d.rotta, x = d.x, z = d.z, suolo = M.altezza(x, z), quota = d.y ?? suolo
-    const p = { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0 }
+    const p = { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0, spazza: d.spazza ?? 0 }
     this.tu.applica(posaCaduta(posaTrick(p, posa, d.trick), d.caduta)); this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick) // nella neve fresca sci e scarponi spariscono sotto
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
     if (!d.aria && !this.salta) this.trAp.aggiungi(piedi, dir, d.sbando, d.fresca)
     this.sbuffi(p, this.polvereAp, dt); if (!d.aria && d.fresca > 0.05) this.pesta(d, piedi, dir, dt, 1 - 0.55 * p.uovo)
-    const q = d.aria ? 0 : (Math.abs(d.spigolo) / 60 * 0.35 + d.sbando + 0.04) * d.v / 12 * (1 - 0.7 * d.fresca), lato = -Math.sign(d.spigolo)
+    const q = d.aria ? 0 : (Math.abs(d.spigolo) / 60 * 0.35 + d.sbando + 0.04) * d.v / 12 + Math.abs(d.derapata ?? 0) * d.v / 8 * (1 - 0.7 * d.fresca), lato = -Math.sign(d.derapata || d.spigolo)
     for (let i = 0; i < 60 * dt * 11 * q + Math.random() - 0.5; i++) { const f = piedi[Math.random() < 0.7 ? (d.spigolo > 0 ? 0 : 1) : (d.spigolo > 0 ? 1 : 0)], a = (Math.random() - 0.75) * 0.9; this.polvereAp.lancia(f.x + dir.x * a, f.y + 0.05, f.z + dir.z * a, dir.x * d.v * 0.5 - dir.z * lato * (1.5 + 3.4 * Math.random()) + (Math.random() - 0.5), 0.8 + Math.random() * 2.2, dir.z * d.v * 0.5 + dir.x * lato * (1.5 + 3 * Math.random()), 0.12 + 0.13 * q) }
     if (this.salta) this.yaw = rot
-    this.yaw += Math.atan2(Math.sin(rot - this.yaw), Math.cos(rot - this.yaw)) * (1 - Math.exp(-dt * 3.4))
+    this.yaw += Math.atan2(Math.sin(rot - this.yaw), Math.cos(rot - this.yaw)) * (1 - Math.exp(-dt * 3.4 * (1 - 0.92 * Math.abs(d.derapata ?? 0)))) // frenando la camera resta dov'eri diretto, e vedi gli sci di traverso
     const fx = Math.sin(this.yaw), fz = -Math.cos(this.yaw), die = (this.verticale ? 5.6 : 4.9) - 0.6 * p.uovo, alt = (this.verticale ? 2.3 : 1.9) - 0.22 * p.uovo /* a uovo la camera si abbassa con te */
     const avanti = (M.altezza(x + fx * 14, z + fz * 14) - suolo) / 14
     this.pendio = this.salta || this.pendio === undefined ? avanti : this.pendio + (avanti - this.pendio) * (1 - Math.exp(-dt * 2.2))
@@ -129,13 +129,13 @@ export class Scena {
   scia(dt, posa) {
     const d = this.d, x = centro(d.s) + d.x, z = -d.s, dc = (centro(d.s + 1) - centro(d.s - 1)) / 2, rot = d.rotta + Math.atan(dc)
     this.sVista = d.s
-    const p = { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: d.rotta / Math.PI * 180 }
+    const p = { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: d.rotta / Math.PI * 180, spazza: d.spazza ?? 0 }
     this.tu.applica(posaCaduta(posaTrick(p, posa, d.trick), d.caduta)); const suolo = this.mondo.altezza(x, z), quota = d.aria ? d.y : suolo; this.tu.colloca(x, z, this.mondo, rot, quota); corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick)
     this.sbuffi(p, this.polvere, dt)
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
     if (!d.aria) this.trTu.aggiungi(piedi, dir, d.sbando)
     // Neve dagli spigoli: più sbandi, più ne alzi.
-    const q = d.aria ? 0 : (Math.abs(d.spigolo) / 60 * 0.35 + d.sbando + 0.04) * d.v / 12, lato = -Math.sign(d.spigolo)
+    const q = d.aria ? 0 : (Math.abs(d.spigolo) / 60 * 0.35 + d.sbando + 0.04) * d.v / 12 + Math.abs(d.derapata ?? 0) * d.v / 8, lato = -Math.sign(d.derapata || d.spigolo)
     for (let i = 0; i < 60 * dt * 11 * q + Math.random() - 0.5; i++) { const f = piedi[Math.random() < 0.7 ? (d.spigolo > 0 ? 0 : 1) : (d.spigolo > 0 ? 1 : 0)], a = (Math.random() - 0.75) * 0.9; this.polvere.lancia(f.x + dir.x * a, f.y + 0.05, f.z + dir.z * a, dir.x * d.v * 0.5 - dir.z * lato * (1.5 + 3.4 * Math.random()) + (Math.random() - 0.5), 0.8 + Math.random() * 2.2, dir.z * d.v * 0.5 + dir.x * lato * (1.5 + 3 * Math.random()), 0.12 + 0.13 * q) }
     if (this.maestro.gruppo.visible) {
       const sm = d.s + 9.5 + d.v * 0.22, L = (s) => centro(s) + d.linea(s), k = 1.2

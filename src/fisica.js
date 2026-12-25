@@ -2,6 +2,7 @@
 import { equilibrio, aTerra, cadi } from './caduta.js'
 import { limita } from './corpo.js'
 import { Racchette } from './racchette.js'
+import { attrito, frenando, leggiFreno, strisciata } from './frenata.js'
 const g = 9.81, RAD = Math.PI / 180
 
 /** Spigolo degli sci in gradi (+ = curva a destra). In casa ti pieghi poco: qui viene amplificato. */
@@ -36,7 +37,8 @@ export class Discesa {
 
   passo(m, dt) {
     dt = Math.min(dt, 0.05)
-    if (equilibrio(this, m, dt)) return this.scivola(dt)
+    if (equilibrio(this, frenando(this) ? null : m, dt)) return this.scivola(dt)
+    leggiFreno(this, m, dt)
     const piega = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : m.piega ?? 45) : 45
     this.pieg = piega
     const voluto = m ? spigoloDa(m) : 0
@@ -46,15 +48,17 @@ export class Discesa {
     const esterno = m ? (lato > 0 ? 1 - m.caricoD : m.caricoD) : 0.6
     let tiene = limita(0.45 + (esterno - 0.3) * 1.6, 0.4, 1)
     this.sbando += ((1 - tiene) * Math.min(1, e * 1.8) - this.sbando) * (1 - Math.exp(-dt * 5))
+    this.sbando = Math.max(this.sbando, strisciata(this)) // frenando gli sci grattano e alzano neve
     // Raggio: sciancratura che si accorcia con lo spigolo.
     const raggio = Math.max(7.5, 22 * Math.cos(Math.min(e, 1.2)))
     const presa = Math.min(1, e / 0.55)
     this.giro = lato * presa * tiene * this.v / raggio * (this.aria ? 0.15 : 1)
     // Sci piatti: tornano piano verso la massima pendenza.
     const ritorno = -Math.sin(this.rotta) * 0.5 * (1 - presa)
-    this.rotta = limita(this.rotta + (this.giro + ritorno) * dt, -1.25, 1.25)
+    this.rotta = limita(this.rotta + (this.giro + ritorno) * dt, -1.25 - 0.3 * Math.abs(this.derapata), 1.25 + 0.3 * Math.abs(this.derapata))
+    if (!this.aria && this.derapata) this.rotta += (Math.sign(this.derapata) * 1.52 - this.rotta) * Math.min(1, dt * 6 * Math.abs(this.derapata)) // ti giri: gli sci vanno di traverso
     // Pista con linea: un aiuto leggero, solo se stai girando dalla parte giusta.
-    if (this.pista) {
+    if (this.pista && !frenando(this)) {
       const avanti = 9 + this.v * 0.5, mira = Math.atan2(this.linea(this.s + avanti) - this.x, avanti)
       const errore = mira - this.rotta
       const concorde = !this.pista.a || Math.sign(errore) === Math.sign(this.spigolo) || Math.abs(this.spigolo) < 8
@@ -66,8 +70,8 @@ export class Discesa {
     this.raccolto = limita((piega - 55) / 25, 0, 1)
     const forma = piega > 55 ? 1 - 0.45 * this.raccolto : 1 + 0.35 * limita((30 - piega) / 25, 0, 1)
     const spinta = g * Math.sin(a) * Math.cos(this.rotta)
-    const freno = this.aria ? 0.0045 * this.v * this.v * forma : g * Math.cos(a) * (0.045 + 0.32 * this.sbando) + 0.0068 * this.v * this.v * forma + Math.abs(this.giro) * 0.55
-    this.v = limita(this.v + ((this.aria ? 0 : spinta) - freno) * dt, 3.2, 27)
+    const freno = this.aria ? 0.0045 * this.v * this.v * forma : g * Math.cos(a) * (0.045 + 0.32 * this.sbando) + 0.0068 * this.v * this.v * forma + Math.abs(this.giro) * 0.55 + (this.aria ? 0 : attrito(this, Math.cos(a)))
+    this.v = limita(this.v + ((this.aria ? 0 : spinta) - freno) * dt, frenando(this) ? 0 : Math.min(3.2, this.v + 2.2 * dt), 27) // frenando ci si ferma; poi si riparte piano
     this.spingi(m, dt, this.profilo ? 1 : 0)
     this.x += Math.sin(this.rotta) * this.v * dt
     this.s += Math.cos(this.rotta) * this.v * dt

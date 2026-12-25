@@ -3,6 +3,7 @@ import { Discesa, spigoloDa } from './fisica.js'
 import { limita } from './corpo.js'
 import { equilibrio, aTerra, cadi } from './caduta.js'
 import { TINTA } from './aperto.js'
+import { attrito, frenando, leggiFreno, strisciata } from './frenata.js'
 
 const g = 9.81, RAD = Math.PI / 180
 const giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)) // angolo fra -π e π
@@ -15,17 +16,19 @@ export class DiscesaLibera extends Discesa {
   }
   get gradi() { return this.ripido }
 
-  metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, rincorsa: 0, fresca: 0, affondo: 0 }) }
+  metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, derapata: 0, spazza: 0, rincorsa: 0, fresca: 0, affondo: 0 }) }
 
   passo(m, dt) {
     dt = Math.min(dt, 0.05)
-    if (equilibrio(this, m, dt)) return this.scivola(dt)
+    if (equilibrio(this, frenando(this) ? null : m, dt)) return this.scivola(dt)
+    leggiFreno(this, m, dt)
     const M = this.mondo, piega = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : m.piega ?? 45) : 45
     this.pieg = piega
     this.spigolo += ((m ? spigoloDa(m) : 0) - this.spigolo) * (1 - Math.exp(-dt * 20))
     const lato = Math.sign(this.spigolo) || 1, e = Math.abs(this.spigolo) * RAD
     const tiene = limita(0.45 + ((m ? (lato > 0 ? 1 - m.caricoD : m.caricoD) : 0.6) - 0.3) * 1.6, 0.4, 1)
     this.sbando += ((1 - tiene) * Math.min(1, e * 1.8) - this.sbando) * (1 - Math.exp(-dt * 5))
+    this.sbando = Math.max(this.sbando, strisciata(this))
     const raggio = Math.max(7.5, 22 * Math.cos(Math.min(e, 1.2))), presa = Math.min(1, e / 0.55), piatti = 1 - presa
     // Il pendio sotto di te.
     const gx = (M.altezza(this.x + 1.2, this.z) - M.altezza(this.x - 1.2, this.z)) / 2.4, gz = (M.altezza(this.x, this.z + 1.2) - M.altezza(this.x, this.z - 1.2)) / 2.4
@@ -38,24 +41,26 @@ export class DiscesaLibera extends Discesa {
     this.rotta += this.giro * dt
     if (!this.aria) this.rotta += Math.sin(massima - this.rotta) * Math.min(1, G * 4) * 0.4 * piatti * dt // sci piatti: cercano la massima pendenza
     // In pista, se non stai curvando, la segui: basta stare in posizione.
-    if (p.margine > -7 && piatti > 0.1 && !this.aria) {
+    if (p.margine > -7 && piatti > 0.1 && !this.aria && !frenando(this)) {
       let a = Math.atan2(p.tx, -p.tz), verso = 1
       if (Math.cos(a - this.rotta) < -0.25) { a += Math.PI; verso = -1 }
       const scarto = giro(a + limita(p.lat * verso / p.w * 1.4, -0.5, 0.5) - this.rotta)
       if (Math.abs(scarto) < 2) this.rotta += scarto * (p.margine > 0 ? 1.15 : 0.65) * piatti * dt
     }
     // In salita senza spinta ti giri da solo verso valle.
-    if (giu < -0.05 && this.v < 4.2) this.rotta += (Math.sign(giro(massima - this.rotta)) || 1) * 1.7 * dt
+    if (giu < -0.05 && this.v < 4.2 && !frenando(this)) this.rotta += (Math.sign(giro(massima - this.rotta)) || 1) * 1.7 * dt
     // Ai confini della zona si torna indietro.
     const fx = Math.max(M.min[0] + 80 - this.x, this.x - M.max[0] + 80), fz = Math.max(M.min[1] + 80 - this.z, this.z - M.max[1] + 80), fuori = Math.max(fx, fz)
     if (fuori > 0) this.rotta += giro(Math.atan2((M.min[0] + M.max[0]) / 2 - this.x, this.z - (M.min[1] + M.max[1]) / 2) - this.rotta) * Math.min(3, fuori / 12) * dt
+    // Ti giri di lato: gli sci si mettono di traverso alla massima pendenza, tanto più quanto ti giri.
+    if (!this.aria && this.derapata) this.rotta += giro(massima + Math.sign(this.derapata) * 1.52 - this.rotta) * Math.min(1, dt * 6 * Math.abs(this.derapata))
     const cosa = 1 / Math.hypot(1, giu)
     this.raccolto = limita((piega - 55) / 25, 0, 1)
     const forma = piega > 55 ? 1 - 0.45 * this.raccolto : 1 + 0.35 * limita((30 - piega) / 25, 0, 1)
     const neve = this.fresca
     const freno = this.aria ? 0.0045 * this.v * this.v * forma
       : g / Math.hypot(1, G) * (0.04 + 0.32 * this.sbando + neve * 0.07) + (0.0068 + neve * 0.008) * this.v * this.v * forma + Math.abs(this.giro) * (0.55 + neve * 0.5)
-    this.v = limita(this.v + ((this.aria ? 0 : g * giu * cosa) - freno) * dt, 2.8, 27) // sotto i 10 km/h ti spingi coi bastoni
+    this.v = limita(this.v + ((this.aria ? 0 : g * giu * cosa - attrito(this, 1 / Math.hypot(1, G))) - freno) * dt, frenando(this) ? 0 : Math.min(2.8, this.v + 2.2 * dt), 27) // frenando ci si ferma; se no sotto i 10 km/h ti spingi coi bastoni
     this.spingi(m, dt, 1 - 0.45 * neve) // nella fresca la spinta rende meno
     this.x += Math.sin(this.rotta) * this.v * dt; this.z -= Math.cos(this.rotta) * this.v * dt
     const u = !this.aria && M.urto(this.x, this.z)

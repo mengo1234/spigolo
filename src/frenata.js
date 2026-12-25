@@ -16,4 +16,4 @@ export const frenando = (d) => Math.abs(d?.derapata ?? 0) + (d?.spazza ?? 0) > 0
 /** Quanto gli sci grattano la neve: serve alla resistenza e agli spruzzi. */
 export const strisciata = (d) => Math.min(1, 0.9 * Math.abs(d.derapata ?? 0) + 0.4 * (d.spazza ?? 0))
 /** Attrito in più, in m/s². `piano` = coseno del pendio. */
-export const attrito = (d, piano) => 9.81 * piano * (0.25 * (d.spazza ?? 0) + 0.5 * Math.abs(d.derapata ?? 0))
+export const attrito = (d, piano) => 9.81 * piano * (0.3 * (d.spazza ?? 0) + 0.5 * Math.abs(d.derapata ?? 0))

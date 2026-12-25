@@ -31,6 +31,8 @@ In copertina c’è solo «Entra», che porta nel mondo aperto di Racines. La Sc
 
 **Trick** (`src/trick.js`): prima dei salti grandi compare l'anteprima (stella, razzo, grab, aereo, 360); la figura va fatta davvero in volo. `node prove/trick.mjs` li prova con il riconoscimento vero e l'attore 3D. Le soglie di cadute e trick non sono ancora tarate su persone vere.
 
+**Frenare** (`src/frenata.js`): ti giri di lato con tutto il corpo e gli sci vanno di traverso (da circa 20°, pieno a 60°), fino a fermarti; allarghi i piedi per lo spazzaneve, che ferma solo sul facile. La fotocamera non legge bene le punte dei piedi, quindi lo spazzaneve si riconosce dai piedi larghi. `node prove/frenata.mjs` prova la fisica.
+
 ## Ritardo
 Toccando il riquadro con la tua immagine, durante la discesa, compaiono i numeri veri del telefono: fotogrammi della fotocamera, letture del corpo al secondo e millisecondi fra lo scatto e la lettura. `node prove/ritardo.mjs` misura il ritardo con l'attore 3D.
 
