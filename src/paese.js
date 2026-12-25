@@ -109,12 +109,12 @@ const STRADE = [
 // la statale del Passo Giovo (metri del gioco, coi tornanti)
 const da16 = (cx, cz, q) => { const o = []; for (let k = 0; k < q.length; k += 2) o.push([cx + (q[k] - 605.5) * 1.381, cz + (q[k + 1] - 454) * 1.381]); return o }
 const STATALE = [
-  da16(700, 1750, [0, 285, 100, 250, 200, 235, 300, 195, 350, 150, 420, 135, 520, 150, 600, 215, 650, 245, 740, 210, 850, 175]).concat([[1071, 1347], [1112, 1354], [1154, 1362], [1185, 1378], [1216, 1390], [1243, 1406], [1270, 1413], [1290, 1404], [1315, 1382], [1335, 1363], [1359, 1356], [1418, 1349], [1491, 1345]], da16(700, 1750, [1210, 140])),
-  da16(700, 1750, [0, 335, 100, 305, 250, 295, 400, 300, 470, 330, 515, 400, 515, 450, 560, 500, 600, 530, 612, 600, 620, 700, 690, 800, 730, 835]),
-  da16(700, 1750, [0, 690, 60, 680, 150, 640, 230, 640, 250, 685, 300, 690, 340, 665, 450, 665, 550, 660, 620, 710, 640, 760, 700, 820, 740, 840]),
-  da16(-850, 1800, [880, 325, 900, 320, 960, 330, 1050, 330, 1210, 325]),
-  da16(-850, 1800, [900, 320, 940, 300, 1000, 285, 1050, 290, 1100, 305, 1150, 283, 1210, 250]),
-  da16(1600, 900, [1045, 0, 1030, 60, 970, 160, 870, 260, 820, 350, 730, 420, 690, 455, 640, 470, 625, 485, 640, 495, 700, 470, 715, 490, 690, 495, 650, 520, 600, 540, 540, 550, 470, 575, 400, 595, 355, 600, 355, 620, 390, 665, 440, 700, 480, 735, 540, 725, 585, 715, 585, 735, 545, 780, 480, 765, 410, 785, 360, 815, 330, 800, 280, 775, 200, 775, 100, 795, 0, 830]),
+  // dal tornante dei Romani in su: davanti all'Enzianhütte, il Plätzwiese, la Panorama-Hütte e il passo
+  [[-441.8, 1614.4], [-449.7, 1604.3], [-442.4, 1594.4], [-425, 1589.5], [-376.6, 1592.5], [-345, 1586], [-294, 1569], [-240, 1560], [-205, 1568], [-172, 1584], [-140, 1586], [-108, 1569], [-72, 1543], [-34, 1512], [9, 1487], [88, 1471], [134, 1469], [165, 1460], [212, 1439], [257, 1424], [284, 1398], [311, 1363], [338, 1343], [393, 1334], [420, 1325], [455, 1319], [489, 1326], [521, 1351], [560, 1365], [616, 1378], [651, 1411], [694, 1441], [743, 1459], [791, 1448], [846, 1417], [886, 1407], [950, 1381], [1038, 1361],
+    [1071, 1347], [1112, 1354], [1154, 1362], [1185, 1378], [1216, 1390], [1243, 1406], [1270, 1413], [1290, 1404], [1315, 1382], [1335, 1363], [1359, 1356], [1418, 1349], [1491, 1345], [1535, 1316], [1552, 1303]],
+  // dallo stesso tornante in giù, verso San Leonardo
+  [[-442.4, 1594.4], [-449.7, 1604.3], [-441.8, 1614.4], [-424, 1617.5], [-376, 1612], [-341.7, 1606], [-217, 1605], [-161, 1625], [-92, 1605], [-16.7, 1591], [31.6, 1583], [60.6, 1575], [115, 1556], [195, 1545], [313, 1554.4], [364, 1546], [423, 1547.6], [475, 1554], [507, 1579], [532.5, 1613], [554, 1640], [576, 1680], [584, 1713], [594, 1760], [637, 1814], [692, 1855], [709, 1952]],
+  da16(1600, 900, [1045, 0, 1030, 60, 970, 160, 870, 260, 820, 350, 730, 420, 690, 455, 640, 470, 625, 485, 640, 495, 700, 470, 715, 490, 690, 495, 650, 520, 600, 540, 540, 550, 470, 575, 400, 595, 355, 600, 355, 620, 390, 665, 440, 700, 480, 735, 540, 725, 585, 715, 592, 726]).concat([[1572, 1288], [1552, 1303], [1535, 1316]]),
 ]
 // parcheggi: [x, z, largo, fondo, giro, pieno]
 const PARCHI = [
@@ -146,8 +146,11 @@ export function tracciati() {
     const curva = new THREE.CatmullRomCurve3(punti.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal')
     return { largo, p: scosta(curva.getSpacedPoints(Math.max(2, Math.ceil(curva.getLength() / 4))).map((q) => [q.x, q.z]), largo / 2) }
   }
+  const letti = STRADE.map(([t, largo, ...q]) => { const punti = []; for (let k = 0; k < q.length; k += 2) punti.push(mappa(t, q[k], q[k + 1])); return [largo, punti] }), laterali = letti.filter(([l]) => l < 7)
+  // la strada della valle è una sola: i riquadri di mappa si sovrappongono di qualche metro, qui si raccordano
+  const valle = []; for (const [, punti] of letti.filter(([l]) => l === 7)) { const x = punti[0][0]; while (valle.length && valle.at(-1)[0] > x - 22) valle.pop(); valle.push(...punti.filter((q) => !valle.length || q[0] > x + 18)) }
   return (TRACCIATI = [
-    ...STRADE.map(([t, largo, ...q]) => { const punti = []; for (let k = 0; k < q.length; k += 2) punti.push(mappa(t, q[k], q[k + 1])); return fa(punti, largo) }),
+    fa(valle, 7), ...laterali.map(([largo, punti]) => fa(punti, largo)),
     ...STATALE.map((q) => fa(q, 7.5)),
   ])
 }
@@ -207,7 +210,7 @@ function impronte(mondo) {
 /** Una casa in costa non sta su un muraglione: il terreno le si fa attorno, in piano, come si fa davvero. */
 function spianaCase(mondo, strade) {
   const M = mondo.M, meglio = new Map(), P = {}
-  const lista = [...impronte(mondo), { x: mappa('e', 508, 355)[0], z: mappa('e', 508, 355)[1], w: 24, d: 15, giro: 17 * Math.PI / 180 }, { x: 584, z: 1625, w: 7, d: 10, giro: 0.3 }]
+  const lista = [...impronte(mondo), { x: mappa('e', 508, 355)[0], z: mappa('e', 508, 355)[1], w: 24, d: 15, giro: 17 * Math.PI / 180 }, { x: 584, z: 1625, w: 7, d: 10, giro: 0.3 }, ...PARCHI.map(([x, z, w, d, g]) => ({ x, z, w, d, giro: g * Math.PI / 180, park: true }))], annessi = mondo.impianti.flatMap((i) => i.annessi)
   for (const e of lista) {
     const Q = posa(e.x, e.z, e.giro), q = []
     for (const u of [-0.5, -0.25, 0, 0.25, 0.5]) for (const v of [-0.5, -0.25, 0, 0.25, 0.5]) { const [a, , b] = Q(u * e.w, 0, v * e.d); q.push(mondo.grezza(a, b)) }
@@ -217,14 +220,15 @@ function spianaCase(mondo, strade) {
       if (i < 0 || j < 0 || i >= M.w || j >= M.h) continue
       const dx = M.x0 + i * M.passo - e.x, dz = M.z0 + j * M.passo - e.z
       const d = Math.hypot(Math.max(0, Math.abs(dx * c - dz * s) - e.w / 2), Math.max(0, Math.abs(dx * s + dz * c) - e.d / 2)), n = j * M.w + i, m = meglio.get(n)
-      if (d < 16 && (!m || d < m.d)) meglio.set(n, { d, h })
+      if (d < (e.park ? 9 : 16) && (!m || d < m.d)) meglio.set(n, { d, h, park: e.park })
     }
   }
-  for (const [n, { d, h }] of meglio) {
+  for (const [n, { d, h, park }] of meglio) {
     const x = M.x0 + (n % M.w) * M.passo, z = M.z0 + Math.floor(n / M.w) * M.passo, via = strade.get(n)?.d ?? 99
     if (via < 4.5 || mondo.piste.vicina(x, z, P).margine > -7) continue
+    if (park && annessi.some((a) => Math.hypot(x - a.x, z - a.z) < Math.max(a.D.w, a.D.d) / 2 + 6)) continue // il piazzale della stazione non si tocca
     if (M.rifugi.some((r) => Math.hypot(x - r.p[0], z - r.p[1]) < (r.raggio ?? 17) + 2)) continue
-    const t = Math.min(1, Math.max(0, (d - 5.5) / 10)), v = Math.min(1, (via - 4.5) / 4)
+    const t = Math.min(1, Math.max(0, park ? (d - 1) / 8 : (d - 5.5) / 10)), v = Math.min(1, (via - 4.5) / 4)
     mondo.q[n] += Math.max(-12, Math.min(12, h - 0.1 - mondo.q[n])) * (1 - t * t * (3 - 2 * t)) * (d < 3 ? Math.max(v, 0.6) : v)
   }
   distendi(mondo, strade, meglio)
@@ -651,12 +655,12 @@ export class Paese {
     const giro = g * Math.PI / 180, P = posa(x, z, giro), W = w + 3, D = d + 3, nu = Math.ceil(W / 1.25), nv = Math.ceil(D / 1.25), seme = x * 0.13 + z * 0.07, asf = new THREE.Color(0x5d6269), neve = new THREE.Color(0xc4cad3)
     const onda = (u, v) => 0.5 + 0.25 * Math.sin(u * 0.9 + seme) * Math.sin(v * 1.3 + u * 0.21) + 0.25 * Math.sin(u * 0.37 - v * 0.6 + seme * 3)
     const nodo = (i, j) => {
-      const u = -W / 2 + W * i / nu, v = -D / 2 + D * j / nv, [a, , b] = P(u, 0, v), orlo = Math.min(W / 2 - Math.abs(u), D / 2 - Math.abs(v)) - 1.1 * onda(u * 1.7, v * 1.7), al = Math.min(1, Math.max(0, orlo / 1.1))
+      const u = -W / 2 + W * i / nu, v = -D / 2 + D * j / nv, [a, , b] = P(u, 0, v), orlo = Math.min(W / 2 - Math.abs(u), D / 2 - Math.abs(v)) - 1.1 * onda(u * 1.7, v * 1.7), ripido = Math.max(Math.abs(this.suolo(a + 1.2, b) - this.suolo(a - 1.2, b)), Math.abs(this.suolo(a, b + 1.2) - this.suolo(a, b - 1.2))) / 2.4, al = Math.min(1, Math.max(0, orlo / 1.1)) * Math.min(1, Math.max(0, (0.42 - ripido) / 0.2)) // sulla scarpata l'asfalto sfuma nella neve
       const t = Math.min(1, Math.max(0, 1.5 * onda(u, v) - 0.45 + 0.5 * (caso(i + j * 91, seme) - 0.5) + (Math.abs(Math.abs(v) - (d > 13 ? d / 2 - 2.6 : 0)) < 2.2 ? 0.28 : -0.12)))
       return { p: [a, this.suolo(a, b) + 0.1, b], c: [asf.r + (neve.r - asf.r) * t, asf.g + (neve.g - asf.g) * t, asf.b + (neve.b - asf.b) * t, al * 0.96] }
     }
     const N = Array.from({ length: nv + 1 }, (_, j) => Array.from({ length: nu + 1 }, (_, i) => nodo(i, j)))
-    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = [N[j][i], N[j + 1][i], N[j + 1][i + 1], N[j][i + 1]]; if (this.margine(q[0].p[0], q[0].p[2]) > -4 || Math.max(...q.map((n) => n.p[1])) - Math.min(...q.map((n) => n.p[1])) > 0.75) continue; if (!(i % 4) && !(j % 4)) this.occupa(q[0].p[0], q[0].p[2], 5); for (const k of [0, 1, 2, 0, 2, 3]) { S.p.push(...q[k].p); S.c.push(...q[k].c) } }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = [N[j][i], N[j + 1][i], N[j + 1][i + 1], N[j][i + 1]]; if (this.margine(q[0].p[0], q[0].p[2]) > -4 || Math.max(...q.map((n) => n.p[1])) - Math.min(...q.map((n) => n.p[1])) > 1.4) continue; if (!(i % 4) && !(j % 4)) this.occupa(q[0].p[0], q[0].p[2], 5); for (const k of [0, 1, 2, 0, 2, 3]) { S.p.push(...q[k].p); S.c.push(...q[k].c) } }
     // il mucchio dello spazzaneve, dove non passa la strada
     const { A } = this.zona(x, z), strada = (a, b) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (this.asfalto.has((Math.floor(a / 4) + i) * 8192 + Math.floor(b / 4) + j)) return true; return false }, bianca = new THREE.Color(0xf1f5fc)
     for (const [ax, az, bx, bz] of [[-w / 2, -d / 2, w / 2, -d / 2], [w / 2, -d / 2, w / 2, d / 2], [w / 2, d / 2, -w / 2, d / 2], [-w / 2, d / 2, -w / 2, -d / 2]]) {

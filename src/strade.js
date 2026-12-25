@@ -106,10 +106,18 @@ export function strade(tracciati, q) {
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b, m, o] of celle.get((Math.floor(x / 8) + i) * 8192 + Math.floor(z / 8) + j) ?? []) if (o !== id && Math.hypot(x - a, z - b) < m + 0.8) return true
     return false
   }
-  tracciati.forEach((t, id) => una(t, id, q, altra))
+  // agli incroci la strada che arriva prende la quota di quella che c'è già, e la perde piano in una quarantina di metri
+  const fatte = [], aggancia = (p, y, m) => {
+    for (const [k0, passo] of [[0, 1], [p.length - 1, -1]]) {
+      let b = null; for (const f of fatte) f.p.forEach(([x, z], k) => { const d = Math.hypot(x - p[k0][0], z - p[k0][1]); if (d < m + f.m + 1 && (!b || d < b.d)) b = { d, y: f.y[k] } })
+      const salto = b ? b.y - y[k0] : 0; if (b && Math.abs(salto) < 4) for (let j = 0; j < 11 && y[k0 + j * passo] !== undefined; j++) { const t = j / 11; y[k0 + j * passo] += (salto - 0.02) * (1 - t * t * (3 - 2 * t)) }
+    }
+    fatte.push({ p, y, m })
+  }
+  tracciati.forEach((t, id) => una(t, id, q, altra, aggancia))
 }
 
-function una({ p, largo }, id, q, altra) {
+function una({ p, largo }, id, q, altra, aggancia) {
   const m = largo / 2, n = p.length, main = largo >= 6
   const ok = p.map(([x, z]) => q.margine(x, z) <= -1.5 - m) // dove passa una pista, la strada si interrompe
   // il profilo: la mezzeria sul terreno livellato, poi lisciata
@@ -121,6 +129,7 @@ function una({ p, largo }, id, q, altra) {
   // dove il terreno spunterebbe dall'asfalto (i tornanti uno sopra l'altro) la strada si alza di un palmo, con garbo
   const alza = p.map((_, k) => { let t = 0; for (const s of [-0.95, -0.5, 0, 0.5, 0.95]) t = Math.max(t, q.suolo(...su(k, 1, s * m)) + 0.09 - y0[k]); return t > 0.6 ? 0 : t })
   for (let k = 0; k < n; k++) y0[k] += Math.max(alza[k], 0.7 * Math.max(alza[k - 1] ?? 0, alza[k + 1] ?? 0), 0.35 * Math.max(alza[k - 2] ?? 0, alza[k + 2] ?? 0))
+  aggancia(p, y0, m)
   // che cosa c'è ai due lati: a valle (parapetto), a monte (muretto e scarpata), in piano (neve spalata)
   const lati = [-1, 1].map((s) => {
     const diff = p.map((_, k) => q.suolo(...su(k, s, m + 7.5)) - y0[k]) // oltre la fascia spianata
