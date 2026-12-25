@@ -18,7 +18,7 @@ const quadri = (x, a, b, n, m, l) => { for (let i = 0; i < n; i++) for (let j = 
 const traversa = (testo, sotto, colore, scacchi) => T(`tr${testo}|${colore}`, 880, 80, (x) => {
   x.scale(880 / 1024, 80 / 92)
   x.fillStyle = colore; x.fillRect(0, 0, 1024, 92); if (scacchi) { quadri(x, 6, 0, 6, 4, 23); quadri(x, 1024 - 144, 0, 6, 4, 23) }
-  x.fillStyle = '#f4f3ee'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font(sotto ? 62 : 76, 800, true); x.fillText(testo, 512, sotto ? 34 : 49, scacchi ? 660 : 940); if (sotto) { x.font = font(24, 600); x.fillText(sotto, 512, 76, 640) }
+  x.fillStyle = '#f4f3ee'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font(sotto ? 62 : 86, 800, true); x.fillText(testo, 512, sotto ? 34 : 49, scacchi ? 660 : 940); if (sotto) { x.font = font(24, 600); x.fillText(sotto, 512, 76, 640) }
 })
 const gamba = (testo, colore) => T(`ga${testo}|${colore}`, 96, 384, (x) => { x.fillStyle = colore; x.fillRect(0, 0, 96, 384); x.save(); x.translate(50, 192); x.rotate(-PI / 2); x.fillStyle = '#f4f3ee'; x.font = font(78, 800, true); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(testo, 0, 0, 360); x.restore() })
 
@@ -114,7 +114,7 @@ export function* traliccio(B, { mezzo = 5, alto = 5.9, colore = '#1c3f78', testo
 }
 const telone = (testo, sotto, colore, scacchi) => T(`te${testo}|${colore}`, 1024, 116, (x) => {
   const g = x.createLinearGradient(0, 0, 1024, 0); g.addColorStop(0, colore); g.addColorStop(1, scuro(colore, 0.55)); x.fillStyle = g; x.fillRect(0, 0, 1024, 116); x.globalAlpha = 0.16; x.fillStyle = '#fff'; for (let i = 0; i < 5; i++) { x.beginPath(); x.moveTo(690 + i * 70, 116); x.lineTo(760 + i * 70, 0); x.lineTo(782 + i * 70, 0); x.lineTo(712 + i * 70, 116); x.fill() } x.globalAlpha = 1
-  if (scacchi) { quadri(x, 0, 0, 7, 6, 19.4); quadri(x, 1024 - 136, 0, 7, 6, 19.4) } x.fillStyle = '#f4f3ee'; x.fillRect(0, 108, 1024, 4); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font(74, 800, true); x.fillText(testo, 512, 44, 700); x.font = font(24, 600); x.fillText(sotto, 512, 92, 640)
+  if (scacchi) { quadri(x, 0, 0, 7, 6, 19.4); quadri(x, 1024 - 136, 0, 7, 6, 19.4) } x.fillStyle = '#f4f3ee'; x.fillRect(0, 108, 1024, 4); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font(82, 800, true); x.fillText(testo, 512, 44, scacchi ? 700 : 980); x.font = font(24, 600); x.fillText(sotto, 512, 92, 640)
 })
 
 /** La bandiera a goccia: asta di fibra che si piega, telo con le pieghe del vento, base a croce coi pesi. */
@@ -255,7 +255,7 @@ export const dipinto = (pezzi) => { const m = new THREE.Mesh(mergeGeometries(pez
 
 // ───────── Le composizioni intere, pronte per la scorta (e per il banco di prova)
 export function* partenzaIntera(B, { mezzo, nome, discesa }) {
-  if (discesa) yield* traliccio(B, { mezzo, colore: '#8e1f1b', testo: `GARA · ${nome}`.toUpperCase(), sotto: 'PARTENZA · START' }); else yield* arcoGonfiabile(B, { mezzo, colore: '#a81f1a', testo: `GARA · ${nome}`.toUpperCase(), sotto: 'PARTENZA · START', lato: 'START' }); yield
+  if (discesa) yield* traliccio(B, { mezzo, colore: '#8e1f1b', testo: `GARA · ${nome}`.toUpperCase(), sotto: 'PARTENZA · START' }); else yield* arcoGonfiabile(B, { mezzo, colore: '#a81f1a', testo: `GARA · ${nome}`.toUpperCase(), lato: 'START' }); yield
   const V = [stampaVela('PARTENZA', '#a81f1a', '#1c2b45'), stampaVela('NEVALTA', '#1c3f78', '#d9a21c')]
   for (const l of [-1, 1]) { bandiera(B, [l * (mezzo + 1.5), -1.4], { alto: 4.6, verso: l, zona: V[0] }); bandiera(B, [l * (mezzo + 1.0), -11], { alto: 3.5, largo: 0.8, verso: l, zona: V[1] }); yield }
   yield* cancelletto(B, 0.4); yield* capanno(B, mezzo + 3.6, 1.2, -0.32, nome)
