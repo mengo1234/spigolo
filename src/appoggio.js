@@ -39,7 +39,7 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
   for (const r of tutti) { const c = Math.abs(Math.cos(r.g)), s = Math.abs(Math.sin(r.g)), a = r.w * c + r.d * s, b = r.w * s + r.d * c; x0 = Math.min(x0, r.x - a); x1 = Math.max(x1, r.x + a); z0 = Math.min(z0, r.z - b); z1 = Math.max(z1, r.z + b) }
   x0 -= orlo; x1 += orlo; z0 -= orlo; z1 += orlo
   const nx = Math.ceil((x1 - x0) / passo), nz = Math.ceil((z1 - z0) / passo), N = (nx + 1) * (nz + 1), P = new Float32Array(N * 3), C = new Float32Array(N * 4), D = new Float32Array(N * 3), tolto = new Uint8Array(N), I = []
-  const davanti = (x, z) => { let m = 0; for (const [a, b, u, v, l] of soglie) { const dx = x - a, dz = z - b, f = dx * u + dz * v; if (f < -0.7 || f > 3) continue; m = Math.max(m, (1 - liscio(l + 0.2, l + 0.95, Math.abs(dx * v - dz * u))) * (1 - liscio(1.7, 3, f))) } return m } // spalato davanti alle porte
+  const davanti = (x, z) => { let m = 0; for (const [a, b, u, v, l] of soglie) { const dx = x - a, dz = z - b, f = dx * u + dz * v; if (f < -0.7 || f > 3) continue; m = Math.max(m, (1 - liscio(l + 0.15, l + 1.7, Math.abs(dx * v - dz * u))) * (1 - liscio(1.7, 3, f))) } return m } // spalato davanti alle porte
   const forma = (x, z) => {
     const [X, Z] = mondo(x, z), h = terreno(X, Z) - o.y; let dm = 1e9, dp = 1e9; for (const r of muri) dm = Math.min(dm, dalMuro(r, x, z)); for (const r of piani) dp = Math.min(dp, dalMuro(r, x, z)); const dt = Math.min(dm, dp), dentro = liscio(-1.3, -0.45, dp) // sulle pedane la neve entra dal bordo e finisce in niente
     let ds = 1e9; for (const s of sentieri) ds = Math.min(ds, dalSegmento(s.p, x, z) - s.largo / 2)

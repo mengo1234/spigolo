@@ -60,8 +60,8 @@ export function muratura() {
       { vec3 dis=texture(tavole,vec3(vUvM,float(max(fo,0)))).rgb, ril=texture(rilievi,vec3(vUvM,float(max(fo,0)))).rgb; if(fo>=fogliPronti) dis=MEDIE[max(fo,0)]; else if(fo>=0) rnm=ril; if(fo>=0){ if(legnoso){ float gl=dot(dis,vec3(.35,.5,.15)); dis=mix(vec3(gl)*vec3(1.1,1.,.86),dis,.5); } diffuseColor.rgb*=dis*mix(.42,1.,smoothstep(.1,.75,rnm.b)); } }`)
     f = sost(f, '#include <color_fragment>', `#include <color_fragment>
       if(lungi<6.&&fo>=0){ float qv=1.-smoothstep(1.,6.,lungi), gr=legnoso?in3(vec3(vUvM.x*24.,vUvM.y*430.,3.)):in3(vPm*85.); diffuseColor.rgb*=1.+qv*(gr-.5)*(legnoso?.2:st==3?.07:.14); } // da un metro si vede la fibra
-      if(st==0){ // ogni asse ha il suo tono, anche dove il disegno si ripete, e il legno vecchio perde un po' di colore
-        float asse=floor(vUvM.y*${TAVOLE}.), ta=fract(sin(asse*12.9898+floor(vUvM.x*.23)*4.1)*43758.5453); diffuseColor.rgb*=.74+.52*ta;
+      if(st==0){ // ogni fila ha il suo tono (quello di ogni asse lo dà pezzi.js, giunta per giunta), e il legno vecchio perde un po' di colore
+        float asse=floor(vUvM.y*${TAVOLE}.), ta=fract(sin(asse*12.9898)*43758.5453); diffuseColor.rgb*=.74+.52*ta;
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.5,.2)))*vec3(1.05,1.,.93),.12+.5*ta*ta*ta); }
       ${f.includes('vAO') ? `if(legnoso){ float esp=smoothstep(.4,1.,vAO)*smoothstep(.15,.85,in3(vPm*vec3(.8,1.7,.8))*.6+in3(vPm*vec3(3.,6.,3.))*.4); diffuseColor.rgb=mix(diffuseColor.rgb, (vec3(dot(diffuseColor.rgb,vec3(.34,.42,.24)))*1.12+.012)*vec3(1.03,1.,.95), .62*esp); }` : ''} // dove prende sole e pioggia il larice ingrigisce
       ${f.includes('vAO') ? `if(fo>=0&&lungi<${sporco}){ // le pareti si sporcano: colature sotto gronde e davanzali, schizzi e umido al piede del muro
