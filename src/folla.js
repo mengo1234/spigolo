@@ -286,6 +286,14 @@ function testaCompleta(B, J, C, lod) {
   if (C.sciarpa && lod < 2) { const n = lod ? 6 : 14; griglia(B, lod ? 2 : 3, n, (i, j, v) => { const q = i / (lod ? 2 : 3), y = -0.15 + q * 0.106, a = (0.5 - j / n) * 4.4, [w, da, di] = tab(TL, Math.max(-0.1, y)), c = Math.cos(a), naso = Math.exp(-((a / 0.3) ** 2)) * liscio(0.5, 1, q); v.set((w + 0.009) * Math.sin(a), y, c * ((c > 0 ? da : di) + 0.011 + naso * 0.012)).applyMatrix4(H) }, Z('sciarpa'), null, 0, false) }
 }
 
+/** Casco e occhiali in una maglia sola coi colori nei vertici (usa materialeGente): per chi sta lontano. Origine al centro della testa, viso verso +z.
+ *  lod 1 circa 330 triangoli, lod 2 circa 90. larga: larghezza della testa in metri. */
+export function testaLeggera({ casco: c, occhiali: o }, { larga = 0.156, lod = 1 } = {}) {
+  const B = nuovoBanco(), H = new THREE.Matrix4().makeScale(larga / 0.156, larga / 0.156, larga / 0.156), t = c?.tipo in DISEGNO ? c.tipo : 'monte', K = c?.colori ?? {}, tinta0 = K.finitura === 'carbonio' ? '#262a30' : K.base ?? '#eef1f4'
+  atlante(); if (c) casco(B, H, lod, t); if (o?.tipo) { if (OCCHIALI[o.tipo]?.stanghette || OCCHIALI[o.tipo]?.tonde) occhialiSole(B, H, lod); else maschera(B, H, lod, o.dove === 'casco', !c, o.tipo, forma(t)) }
+  return vesti(geometria(B), { ...vestito(1), viso: 0, casco: tinta0, rigaCasco: ['cresta', 'schegge'].includes(K.grafica) ? K.riga : `#${new THREE.Color(tinta0).multiplyScalar(0.9).getHexString()}`, terzoCasco: tinta0, lente: (o?.colori?.lente?.colori ?? OCCHIALI[o?.tipo]?.colori ?? ['#ff8a1f'])[1] ?? '#ff8a1f' })
+}
+
 /** Le misure vere (metri) di testa, casco e occhiali di ogni corporatura, per la prova delle proporzioni (prove/caschi.mjs). La testa è dritta, all'origine, e guarda +z. */
 export function misureTeste(lod = 0) {
   const H = new THREE.Matrix4(), giro = (f) => { const B = nuovoBanco(); f(B); const b = { x0: 9, x1: -9, y0: 9, y1: -9, z0: 9, z1: -9 }; for (let i = 0; i < B.P.length; i += 3) for (const [k, a] of [['x', 0], ['y', 1], ['z', 2]]) { b[k + 0] = Math.min(b[k + 0], B.P[i + a]); b[k + 1] = Math.max(b[k + 1], B.P[i + a]) } return b }

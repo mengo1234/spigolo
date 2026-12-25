@@ -2,6 +2,10 @@
 // da appendere alla testa: origine al centro della testa, il viso guarda −z, misure in metri. dettaglio: 0 da vicino, 1 a media distanza, 2 da lontano.
 // Il guscio ha uno spessore vero e le prese d'aria sono buchi: sotto si vede l'imbottitura. Vernici, disegni, graffi e adesivi stanno su una tela
 // per casco; gomma, stoffa, spugna e fibbie sono le sostanze di sostanze.js. Così un casco costa due chiamate di disegno, gli occhiali altre due.
+// ── Per gli altri file (firme stabili) ──
+//   abbina(n, { bimbo })                                     → { casco, occhiali } che stanno bene insieme, sempre gli stessi per lo stesso n
+//   vestiTesta(abbina(n), { larga, dettaglio, davanti })     → gruppo già a misura: larga = larghezza della testa (adulto 0.15–0.16), davanti = 1 se il viso guarda +z
+//   testaLeggera(abbina(n), { larga, lod }) in src/folla.js  → una geometria sola per chi è lontano (circa 290 o 56 triangoli), col materiale materialeGente
 import * as THREE from 'three'
 import { Banco, caso } from './banco.js'
 import { sostanza, tipografia } from './sostanze.js'
@@ -428,4 +432,12 @@ export function abbina(n, { bimbo = false } = {}) {
   const c = (k) => caso(n * 1.7 + 3, k), scegli = (l, k) => l[Math.floor(c(k) * l.length) % l.length], tipo = bimbo ? 'bimbo' : scegli(['monte', 'monte', 'bosco', 'parco', 'parco', 'gara', 'visiera', 'monte', 'bosco', 'cuoio'], 1), base = scegli(TINTE, 2); let riga = scegli(TINTE, 3); if (riga === base) riga = base === '#eef1f4' ? '#16191e' : '#eef1f4'
   return { casco: { tipo, colori: tipo === 'cuoio' ? { base: scegli(['#7a4a26', '#5b3318', '#8a5a34'], 2), riga: '#e6cd98' } : { base, riga, terzo: scegli(TINTE, 4), finitura: scegli(['opaca', 'opaca', 'lucida', 'lucida', 'scaglie', 'carbonio'], 5), grafica: scegli(['cresta', 'curve', 'lampo', 'fascia', 'schizzi', 'schegge', 'nessuna'], 6), adesivi: Math.floor(c(7) * 3.4), usura: c(8), seme: n } },
     occhiali: { tipo: tipo === 'cuoio' ? 'aviatore' : tipo === 'visiera' ? null : bimbo ? 'cilindro' : scegli(['cilindro', 'sfera', 'sfera', 'aperta', 'calamita', 'gara', 'sopra'], 9), colori: tipo === 'cuoio' ? {} : { fascia: scegli(['#1b1f25', '#f1f3f5', base], 10), scritta: c(10) < 0.34 || base !== '#eef1f4' ? '#f4f6f8' : '#16191e', filo: riga } } }
+}
+
+/** Le stesse forme su una testa più piccola di quella del giocatore (che ha il passamontagna): larga = larghezza della testa in metri, da orecchio a orecchio. */
+export const misura = (larga = 0.156) => { const k = larga / 0.156; return { scala: new THREE.Vector3(0.885 * k, 0.84 * k, 0.885 * k), su: 0.027 * k } }
+/** Casco e occhiali pronti per una testa qualunque: origine al centro della testa. cosa: quello che dà abbina(n); davanti: 1 se il viso guarda +z, −1 se guarda −z. Da lontano: testaLeggera() di src/folla.js. */
+export function vestiTesta({ casco: c, occhiali: o }, { larga = 0.156, dettaglio = 1, davanti = 1 } = {}) {
+  const g = new THREE.Group(), m = misura(larga); if (c) g.add(casco(c.tipo, c.colori, dettaglio)); if (o?.tipo) g.add(occhiali(o.tipo, o.colori, dettaglio, { casco: c?.tipo ?? 'monte', dove: o.dove }))
+  g.scale.copy(m.scala); g.position.y = m.su; const fuori = new THREE.Group(); fuori.add(g); if (davanti > 0) g.rotation.y = Math.PI; return fuori
 }
