@@ -211,7 +211,7 @@ export class Scena {
     if (this.saliva) lascia(M.impianti, this.tu, this); this.saliva = false; this.tu.gruppo.rotation.order = 'XYZ'
     const rot = d.rotta, x = d.x, z = d.z, suolo = M.altezza(x, z), quota = d.y ?? suolo
     const p = raccorda(this, S, { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0, spazza: d.spazza ?? 0 }, dt); equilibra(this, d, p, posa, dt) // src/vita.js
-    const T = inTavola(this, d, p, posa, dt); if (!T) this.tu.applica(posaCaduta(posaTrick(p, posa, d.trick), d.caduta)) // src/tavola-scena.js
+    const T = inTavola(this, d, p, posa, dt); if (!T) { const q = posaCaduta(posaTrick(p, posa, d.trick), d.caduta); this.tu.applica(d.ritocca?.(q, dt) ?? q) } // src/tavola-scena.js, sopravvivi.js
     this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); if (!T) corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick) // nella neve fresca sci e scarponi spariscono sotto
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
     if (!T) this.sbuffi(p, this.fxAp.sp, dt)
@@ -228,7 +228,8 @@ export class Scena {
     const pos = V(px, Math.max(quota - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira = V(x + fx * 5, quota + 5 * m + (this.verticale ? 0.75 : 1.05), z + fz * 5)
     gira(this, dt, pos, mira, x, z) // appena scesi dalla seggiovia
     d.regia?.(pos, mira) // valanga e botti spostano la camera (giochi.js)
-    this.inquadra(pos, mira, dt, 9, d.spigolo * -0.0016 - (d.derapata ?? 0) * 0.018); this.scuoti(d, giu); this.libera?.applica(this.c, V(x, quota + 1.1, z), (a, b) => M.altezza(a, b)) // camera-libera.js
+    this.fissa = !!d.ripresa?.(pos, mira) // rifugio e finale hanno la loro inquadratura (sopravvivi.js)
+    this.inquadra(pos, mira, dt, 9, d.spigolo * -0.0016 - (d.derapata ?? 0) * 0.018 + (d.rollio ?? 0)); this.scuoti(d, giu); if (!this.fissa) this.libera?.applica(this.c, V(x, quota + 1.1, z), (a, b) => M.altezza(a, b)) // camera-libera.js: non nelle scene
   }
 
   scia(dt, posa) {
@@ -319,7 +320,7 @@ export class Scena {
     this.salta = false; this.c.position.copy(this.pos); this.c.up.set(Math.sin(-rollio), Math.cos(rollio), 0); this.c.lookAt(this.mira)
   }
 
-  disegna() {
+  disegna(dt) {
     const libero = this.modo === 'libero', s = libero ? this.ap.scena : this.s, Q = qualita.ora, r = this.r, ora = performance.now()
     const ms = ora - (this.oraPrima ?? ora - 16); this.oraPrima = ora; if (ms < 400) this.media = this.media * 0.96 + ms * 0.04
     // La fluidità viene prima, e prima ancora il corpo, che deve comandare senza ritardo: qui si decide se scendere o salire. Si fa prima di disegnare, perché cambiando misura il quadro si svuota.
@@ -335,6 +336,7 @@ export class Scena {
       const c = r.domElement; this.pellicola.misura(c.width, c.height)
       this.pellicola.disegna(s, this.c, libero ? Q : { ao: Q.ao, bagliore: Q.bagliore, raggi: 0 }, libero ? this.soleAp : SOLE)
     } else r.render(s, this.c)
+    this.sopra?.(this.r, dt) // lo zaino aperto si disegna sopra il gioco: src/sacca.js
     this.dopo?.() // la dissolvenza della salita copia il fotogramma appena disegnato
     if (libero) this.ap.ombre?.dopo()
     this.crono.stop()

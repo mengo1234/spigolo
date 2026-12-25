@@ -81,10 +81,10 @@ export class Posa {
     const busto = unito([Math.sin(ps), Math.cos(ps), -0.07 - 0.1 * dolce(5, 18, v) * (1 - aria) + 0.16 * carica]), fr = [Math.cos(ap), -Math.sin(ps) * 0.6, -Math.sin(ap)]
     const guarda = -(90 - this.apre) * 0.86; this.testa += (limita(guarda - (p.testaG ?? 0) * 0.4 * F, -78, 60) - this.testa) * (dt ? k(7) : 1)
     // braccia: larghe e basse, quella davanti indica la strada; se le tue le muovi tu, comandi tu
-    const petto = [a[0] + busto[0] * 0.47, a[1] + busto[1] * 0.47, a[2] + busto[2] * 0.47], B = p.braccia, mie = !finte(B) && !p.assetto, mu = Math.sin((p.tempo ?? 0) * 7) * aria, vel = dolce(4, 16, v)
+    const petto = [a[0] + busto[0] * 0.47, a[1] + busto[1] * 0.47, a[2] + busto[2] * 0.47], B = p.braccia, mie = !finte(B) && !p.assetto, sole = mie && !p.mischia /* le tue comandano; con la stanchezza si mescolano a quelle di serie */, mu = Math.sin((p.tempo ?? 0) * 7) * aria, vel = dolce(4, 16, v)
     let m = [[petto[0] + 0.16 - 0.1 * punte + 0.1 * tall, petto[1] - 0.24 + 0.1 * vel + 0.22 * aria + 0.1 * mu, petto[2] - 0.47], [petto[0] + 0.05 + 0.16 * tall - 0.06 * punte, petto[1] - 0.25 + 0.06 * vel + 0.26 * aria - 0.1 * mu, petto[2] + 0.46]]
     if (p.uovo) { const u = p.uovo; m = [mischia(m[0], [petto[0] + 0.22, petto[1] - 0.3, petto[2] - 0.34], u), mischia(m[1], [petto[0] - 0.24, petto[1] - 0.22, petto[2] + 0.28], u)] }
-    const E = p.vita && !mie && !w ? p.vita : null, q = E ? E.quieto * (1 - spinge) : 0; if (E) { // le braccia sono il bilanciere: una scende dove cadi, l'altra sale; da fermi pendono morbide
+    const E = p.vita && !sole && !w ? p.vita : null, q = E ? E.quieto * (1 - spinge) : 0; if (E) { // le braccia sono il bilanciere: una scende dove cadi, l'altra sale; da fermi pendono morbide
       const x = E.x * F * (1 - (p.uovo ?? 0)), z = E.z; m[0][0] -= 0.2 * x; m[1][0] -= 0.26 * x; m[0][1] += 0.16 * Math.abs(x) + 0.1 * z; m[1][1] += 0.24 * Math.abs(x) - 0.12 * z; m[0][2] -= 0.1 * Math.abs(x); m[1][2] += 0.12 * Math.abs(x) - 0.12 * z; m[0][0] += 0.12 * E.g * F; m[1][0] -= 0.14 * E.g * F
       if (q > 0) { const o = Math.sin(E.t * 1.7) * 0.012 * q; m[0] = mischia(m[0], [petto[0] + 0.1, petto[1] - 0.46 + o, petto[2] - 0.33], q * 0.85); m[1] = mischia(m[1], [petto[0] + 0.06, petto[1] - 0.47 - o, petto[2] + 0.33], q * 0.85) }
     }
@@ -163,7 +163,10 @@ export class Posa {
 
   /** In modalità corpo le braccia sono le tue: la camera ti vede di fianco, quindi il verso della corsa è lo stesso degli sci. */
   tueBraccia(p, o) {
-    const su = o.su.clone().normalize(), x = V().crossVectors(o.fr, su).normalize(), petto = o.a.clone().addScaledVector(su, 0.47)
-    for (const i of [0, 1]) { const l = i ? 'D' : 'S', a = p.braccia['sopra' + l], b = p.braccia['sotto' + l], sp = petto.clone().addScaledVector(x, i ? 0.172 : -0.172), go = sp.clone().add(V(a[0], a[1], -a[2]).multiplyScalar(0.285)); o.m[i].copy(go).add(V(b[0], b[1], -b[2]).multiplyScalar(0.25)); o.g[i].copy(go).sub(sp.add(o.m[i]).multiplyScalar(0.5)) }
+    const su = o.su.clone().normalize(), x = V().crossVectors(o.fr, su).normalize(), petto = o.a.clone().addScaledVector(su, 0.47), W = p.mischia
+    for (const i of [0, 1]) {
+      const l = i ? 'D' : 'S', a = p.braccia['sopra' + l], b = p.braccia['sotto' + l], sp = petto.clone().addScaledVector(x, i ? 0.172 : -0.172), go = sp.clone().add(V(a[0], a[1], -a[2]).multiplyScalar(0.285)), m = go.clone().add(V(b[0], b[1], -b[2]).multiplyScalar(0.25)), g = go.sub(sp.add(m).multiplyScalar(0.5))
+      if (W) { o.m[i].lerp(m, W[i]); o.g[i].lerp(g, W[i]) } else { o.m[i].copy(m); o.g[i].copy(g) }
+    }
   }
 }

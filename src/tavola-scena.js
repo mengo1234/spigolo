@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { Posa } from './tavola-posa.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
+import { diSerie, inSella, riposaTavola, stancaTavola } from './tavola-riposo.js'
 
 const R = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), destra = V(), punto = V()
 const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
@@ -21,7 +22,8 @@ export function inTavola(scena, d, p, posa, dt) {
   const monte = d.aria ? 0 : Math.atan((M.altezza(d.x + sx * 0.8, d.z + sz * 0.8) - M.altezza(d.x - sx * 0.8, d.z - sz * 0.8)) / 1.6) / R // di traverso al pendio ci si tiene dritti verso il cielo
   scena.monteT = d.aria || !dt ? (scena.monteT ?? 0) : (scena.monteT ?? 0) + (monte - (scena.monteT ?? 0)) * (1 - Math.exp(-dt * 8))
   if (T && T.fase !== 'annuncio' && !T.giu) T.durata = Math.max(T.durata ?? 0, T.aria + (p.tocca ?? 0.5))
-  posaDi(scena).applica({ ...p, braccia: T && T.fase !== 'annuncio' ? posa.braccia ?? p.braccia : p.braccia, giroSpalle: posa.giroSpalle ?? 0 }, d, dt, { monte: scena.monteT }); return true
+  const P = posaDi(scena); P.suoi = diSerie(p.braccia); p = stancaTavola(d, p, P, dt); if (p.caduto) { riposaTavola(P, p, d); return true } inSella(P)
+  P.applica({ ...p, braccia: T && T.fase !== 'annuncio' ? posa.braccia ?? p.braccia : p.braccia, giroSpalle: posa.giroSpalle ?? 0 }, d, dt, { monte: scena.monteT }); return true
 }
 
 /** In copertina e nella scelta: quello che hai scelto, `scena.inPiedi` = { attrezzo, guardia }. */

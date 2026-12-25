@@ -19,10 +19,11 @@ export class Gesti {
     if (cerca === 'lancio') return this.lancio(q, m)
     let si = false
     if (cerca === 'sorso') si = !m.polsiSu && ['S', 'D'].some((l) => this.bocca(q, m, l))
+    else if (cerca === 'schiena') si = !m.polsiSu && ['S', 'D'].some((l) => this.schiena(q, l))
     else if (cerca === 'ruggito') si = ['S', 'D'].every((l) => this.aperta(m['mano' + l], m.fianco)) // larghe anche sopra la testa: strette in alto è la pausa
     if (!si) this.fatto = false; else if (this.fatto) return null // prima di rifarlo bisogna riabbassare le mani
     this.tieni = si ? this.tieni + dt : Math.max(0, this.tieni - dt * 2)
-    if (this.tieni > (cerca === 'sorso' ? 0.32 : 0.28) && q.t > this.dopo) { this.tieni = 0; this.fatto = true; this.dopo = q.t + 900; return { gesto: cerca, mano: q.aS > q.aD ? 'S' : 'D' } }
+    if (this.tieni > (cerca === 'sorso' ? 0.32 : cerca === 'schiena' ? 0.42 : 0.28) && q.t > this.dopo) { this.tieni = 0; this.fatto = true; this.dopo = q.t + 900; return { gesto: cerca, mano: q.aS > q.aD ? 'S' : 'D' } }
     return null
   }
   /** Braccio largo e alto insieme, molto più di come lo tieni a riposo: con la giacca larga le mani a riposo e nelle spinte sembrano già un po' aperte. */
@@ -34,6 +35,11 @@ export class Gesti {
   bocca(q, m, l) {
     const a = 'a' + l, altra = 'a' + (l === 'S' ? 'D' : 'S'), dentro = (l === 'S' ? 1 : -1) * q[l][0] // verso il centro del corpo
     return q[a] > 0.84 && q[a] < 1.75 && q[altra] < 0.8 && dentro > -0.06 && dentro < 0.4 && m['mano' + l].v > 0.4
+  }
+  /** Una mano sola che va allo zaino: dietro la schiena, o sopra la spalla. L'altra resta davanti: spingendo coi bastoni vanno indietro insieme. */
+  schiena(q, l) {
+    const [x, y, z] = q[l], o = q[l === 'S' ? 'D' : 'S'], dentro = (l === 'S' ? 1 : -1) * x
+    return o[2] > -0.02 && dentro > -0.2 && ((z < -0.13 && y < 0 && y > -0.48) || (z < -0.03 && y >= 0 && y < 0.36 && q['a' + l] > 0.8))
   }
   lancio(q, m) {
     // Tutte e due le mani in alto sono la pausa o un trick: riabbassandole una resta indietro, ma non sta caricando un lancio.

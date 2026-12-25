@@ -161,7 +161,7 @@ export class Comandi {
   /** La misura di questo istante; intanto carica e fa partire il salto. */
   leggi(d, dt) {
     const su = this.giu.has('salto'), salita = !d
-    if (!salita) {
+    if (d?.scena) { this.carica = 0; for (const [k, giu] of [[this.premuti, true], [this.lasciati, false]]) if (k.has('salto')) vivo.manda('comando', { che: 'si', giu, dx: 0, dy: 0, da: 'leva' }) } else if (!salita) { // al banco e nel finale non si salta: si dice di sì
       if (su && !d.aria && !d.caduta) this.carica = Math.min(1, (this.carica || 0) + dt * 2.1) // si schiaccia finché tieni, si salta quando molli
       if ((this.lasciati.has('salto') || (this.premuti.has('salto') && !su)) && !d.aria && !d.caduta) { d.salta(this.carica); this.carica = 0 } else if (!su) this.carica = 0
       d.carica = this.carica; this.vibra(d)

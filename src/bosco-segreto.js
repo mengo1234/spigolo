@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { fondi, grumo, metti, pannello, scatola, solido, stampa, tinta, tinto, tubo, vela, zona } from './oggetti.js'
 import { cumulo, lanterna, tronco } from './percorsi-porte.js'
 import { caso } from './pietra.js'
+import { PALCO } from './animali-specie.js'
 
 const porta = (g, x, y, z, giro = 0, k = 1) => g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), giro), new THREE.Vector3(k, k, k)))
 const palla = (r, dove, colore, s = null, k = 12) => tinto(metti(new THREE.SphereGeometry(r, k, Math.round(k * 0.7)), dove, [0, 0, 0], s), colore)
@@ -28,15 +29,6 @@ function casetta(T, giro, x, y, z, k) {
   E.push(pannello(porticina, 0.72, 0.98, [0, 0.55, 1.03])); for (const a of [-0.85, 0.85, 2.6]) E.push(pannello(finestra, 0.42, 0.42, [Math.sin(a) * 1.02, 1.12, Math.cos(a) * 1.02], a))
   const L = { solidi: [], teli: [] }; S.push(tubo([0.62, 1.55, 1.0], [0.62, 1.3, 1.3], 0.02, '#1c1f26', 4)); lanterna(L, [0.62, 1.12, 1.3], '#ffb347', 0.8); S.push(...L.solidi); E.push(...L.teli)
   for (const g of S) porta(g, x, y, z, giro, k); for (const g of E) porta(g, x, y, z, giro, k); T.solidi.push(...S); T.teli.push(...E)
-}
-/** Il capriolo: corpo, e le zampe davanti e dietro che si muovono. */
-function formaCapriolo() {
-  const p = '#8a5a34', s = '#a8754a', b = '#f3ead9', nero = '#1c1712'
-  const corpo = [palla(0.3, [0, 0.98, 0], p, [0.72, 0.8, 1.6], 18), palla(0.24, [0, 0.96, -0.36], p, [0.85, 0.95, 1], 14), palla(0.14, [0, 0.98, -0.57], b, [0.9, 1, 0.5], 12), palla(0.2, [0, 0.85, 0.04], s, [0.75, 0.7, 1.9], 14),
-    tubo([0, 1.05, 0.38], [0, 1.48, 0.62], 0.1, p, 10), palla(0.12, [0, 1.53, 0.68], p, [0.8, 0.85, 1.15], 14), palla(0.075, [0, 1.49, 0.82], s, [0.8, 0.75, 1.3], 12), palla(0.03, [0, 1.5, 0.92], nero, null, 8), palla(0.05, [0, 1.36, 0.58], b, [1, 1.6, 1], 10)]
-  for (const l of [-1, 1]) corpo.push(palla(0.021, [l * 0.083, 1.57, 0.74], nero, null, 8), palla(0.06, [l * 0.13, 1.66, 0.6], s, [0.55, 1.5, 0.35], 10), tubo([l * 0.045, 1.62, 0.64], [l * 0.1, 1.86, 0.58], 0.014, '#4a3524', 5), tubo([l * 0.085, 1.78, 0.6], [l * 0.15, 1.86, 0.7], 0.011, '#4a3524', 5), tubo([l * 0.1, 1.85, 0.58], [l * 0.09, 2.0, 0.5], 0.011, '#4a3524', 5))
-  const zampe = (z, piega) => mergeGeometries([-1, 1].flatMap((l) => [tubo([l * 0.11, 0, 0], [l * 0.11, -0.42, piega], 0.055, p, 8), tubo([l * 0.11, -0.42, piega], [l * 0.11, -0.84, 0], 0.032, s, 7), tubo([l * 0.11, -0.84, 0], [l * 0.11, -0.92, 0.03], 0.038, nero, 6)]))
-  return [mergeGeometries(corpo), zampe(0, 0.03), zampe(0, -0.09)]
 }
 const formaCivetta = () => [mergeGeometries([palla(0.17, [0, 0.19, 0], '#8c735a', [1, 1.25, 0.9], 14), palla(0.13, [0, 0.17, 0.07], '#d9c7a8', [0.9, 1.2, 0.8], 12), ...[-1, 1].map((l) => palla(0.1, [l * 0.14, 0.2, -0.02], '#6b5540', [0.45, 1.45, 0.9], 10))]),
   mergeGeometries([palla(0.16, [0, 0, 0], '#8c735a', [1.1, 0.9, 0.95], 14), ...[-1, 1].flatMap((l) => [palla(0.075, [l * 0.07, 0.01, 0.105], '#f0e4cc', [1, 1, 0.5], 12), palla(0.045, [l * 0.07, 0.01, 0.14], '#ffb31a', [1, 1, 0.5], 10), palla(0.024, [l * 0.07, 0.01, 0.16], '#14100a', [1, 1, 0.5], 8), tinto(metti(new THREE.ConeGeometry(0.035, 0.1, 5), [l * 0.1, 0.15, 0.02], [0, 0, -l * 0.35]), '#6b5540')]), tinto(metti(new THREE.ConeGeometry(0.022, 0.06, 5), [0, -0.03, 0.17], [Math.PI - 0.4, 0, 0]), '#3a2f22')])]
@@ -82,8 +74,7 @@ export function creaBosco({ V, G, altezza, polvere }) {
     I.boundingSphere = new THREE.Sphere(new THREE.Vector3(V.centro[0], posti[4].y, V.centro[1]), V.raggio + 60)
   }
   const animali = []
-  if (V.id === 'capriolo') { const F = formaCapriolo(); for (const [s, l, k] of [[122, 1, 1], [126, 1, 0.8], [296, -1, 1.05], [440, 1, 0.95]]) {
-    const g = new THREE.Group(), [x, y, z, p] = Y(s, l * (m + 2.4)), corpo = new THREE.Mesh(F[0], solido()), a = new THREE.Mesh(F[1], solido()), b = new THREE.Mesh(F[2], solido()); a.position.set(0, 0.94, 0.3); b.position.set(0, 0.94, -0.34); for (const o of [corpo, a, b]) o.castShadow = true; g.add(corpo, a, b); g.scale.setScalar(k); g.position.set(x, y, z); g.rotation.y = Math.atan2(-l * p.tz, l * p.tx); G.add(g); animali.push({ g, a, b, s, l, s0: s, l0: l * (m + 2.4), via: 0, giro: g.rotation.y }) } }
+  if (V.id === 'capriolo') for (const [s0, l] of [[122, 1], [126, 1], [296, -1], [440, 1]]) { const [x, , z, p] = Y(s0, l * (m + 2.4)); animali.push({ s0, l0: l * (m + 2.4), x, z, via: 0, giro: Math.atan2(-l * p.tz, l * p.tx), rotta: 0, chi: null }) }
   const civette = []; { const F = formaCivetta(); for (const [s, l] of serpe ? [[90, 1]] : [[45, 1], [262, -1]]) { const [x, y, z, p] = Y(s, l * (m + 1.5)), S = { solidi: [tronco([0, -0.5, 0], [0, 2.1, 0], 0.13, s, false, 8), tronco([0, 1.7, 0], [0.5, 1.95, 0.1], 0.05, s + 1, true, 6)], teli: [] }; sulPosto(S, s, l * (m + 1.5)); const c = new THREE.Mesh(F[0], solido()), t = new THREE.Mesh(F[1], solido()); c.position.set(x, y + 2.08, z); c.rotation.y = Math.atan2(-p.tx, -p.tz); t.position.set(x, y + 2.52, z); G.add(c, t); civette.push(t) } }
   G.add(fondi(T.solidi), new THREE.Mesh(mergeGeometries(T.teli), stampa()))
   const scariche = (V.id === 'gnomi' ? [152, 362] : V.id === 'capriolo' ? [196, 350] : [204]).map((s) => ({ s, t: 0 }))
@@ -105,16 +96,14 @@ export function creaBosco({ V, G, altezza, polvere }) {
       const gn = vivi.gnomi
       if (gn) { const o = gn.o; for (const q of gn.posti) { const l = Math.hypot(d.x - q.x, d.z - q.z); if (l > 160) { o.scale.setScalar(1.15) } const eccitato = l < 24 ? 1 : 0; o.position.set(q.x, q.y + eccitato * 0.3 * Math.abs(Math.sin(t * 7 + q.i)), q.z); o.rotation.set(0, Math.atan2(d.x - q.x, d.z - q.z), 0.09 * Math.sin(t * (2 + 5 * eccitato) + q.i * 2)); o.scale.setScalar(1.2); o.updateMatrix(); gn.I.setMatrixAt(q.i, o.matrix) } gn.I.instanceMatrix.needsUpdate = true }
       for (const c of civette) { const v = Math.atan2(d.x - c.position.x, d.z - c.position.z), a = Math.atan2(Math.sin(v - c.rotation.y), Math.cos(v - c.rotation.y)); c.rotation.y += a * Math.min(1, dt * 5); c.scale.y = (t * 0.31 + c.position.x) % 1 < 0.03 ? 0.86 : 1 }
-      for (const q of animali) {
-        const l = Math.hypot(d.x - q.g.position.x, d.z - q.g.position.z)
-        if (!q.via) { q.g.visible = l < 260; if (S && l < 25 + 4 * caso(q.s0, 1)) q.via = 0.001; else continue }
+      for (const q of animali) { // i caprioli veri (src/animali.js), qui guidati: attraversano davanti a te e spariscono fra gli alberi
+        const A = PALCO.animali, l = Math.hypot(d.x - q.x, d.z - q.z); if (!q.chi) { if (A && l < 260) { q.chi = A.attore('capriolo', q.x, q.z, q.giro); q.rotta = q.giro } if (!q.chi) continue }
+        if (!q.via) { A.guida(q.chi, q.x, q.z, q.rotta, 0, dt, l < 260); if (S && l < 25 + 4 * caso(q.s0, 1)) q.via = 0.001; continue }
         q.via += dt
-        if (q.via > 9 && l > 70 && !S) { q.via = 0; q.s = q.s0; const [x, y, z] = Y(q.s0, q.l0); q.g.position.set(x, y, z); q.g.rotation.y = q.giro; q.a.rotation.x = q.b.rotation.x = 0; q.g.visible = true; continue }
-        if (q.via > 5) { q.g.visible = false; continue }
-        // attraversa davanti a te a balzi e sparisce fra gli alberi dall'altra parte
-        const k = q.via, s = q.s0 + 7 * k + 1.5 * k * k, lat = q.l0 - Math.sign(q.l0) * Math.min(2.2 * k + 1.2 * k * k, 40), [x, , z] = Y(s, lat), f = (k * 2.1) % 1, alto = Math.sin(Math.PI * Math.min(1, f / 0.72)) * 0.95 * (f < 0.72 ? 1 : 0)
-        const vx = x - q.g.position.x, vz = z - q.g.position.z; if (Math.hypot(vx, vz) > 0.01) q.g.rotation.y = Math.atan2(vx, vz); q.g.position.set(x, altezza(x, z) + alto, z); q.g.rotation.x = 0; q.a.rotation.x = -1.1 * Math.cos(f * 6.28); q.b.rotation.x = 1.1 * Math.cos(f * 6.28 + 0.4)
-        if (f < 0.1 && Math.random() < 0.5) polvere.lancia(x, altezza(x, z) + 0.1, z, 0, 1.4, 0, 0.35)
+        if (q.via > 9 && l > 70 && !S) { q.via = 0; const [x, , z] = Y(q.s0, q.l0); q.x = x; q.z = z; q.rotta = q.giro; continue }
+        if (q.via > 5) { A.guida(q.chi, q.x, q.z, q.rotta, 0, dt, false); continue }
+        const k = q.via, [x, , z] = Y(q.s0 + 7 * k + 1.5 * k * k, q.l0 - Math.sign(q.l0) * Math.min(2.2 * k + 1.2 * k * k, 40)), vx = x - q.x, vz = z - q.z, v = Math.hypot(vx, vz) / Math.max(dt, 1e-3)
+        if (v > 0.5) q.rotta += Math.atan2(Math.sin(Math.atan2(vx, vz) - q.rotta), Math.cos(Math.atan2(vx, vz) - q.rotta)) * Math.min(1, dt * 9); q.x = x; q.z = z; A.guida(q.chi, x, z, q.rotta, Math.min(v, 14), dt)
       }
     },
   }
