@@ -45,6 +45,7 @@ export function vesti(tipo, seme, senza = {}) {
   num[1][3] = chioma === 'lunghi' ? 0 : chioma === 'coda' ? .62 : chioma === 'ricci' ? .56 : chioma === 'corti' || cappello ? .5 : 0
   num[1][4] = senza.casco ? 1 : cappello && cappello !== 'fascia' ? .75 : 0
   if (chioma && !(cappello && ['corti', 'ricci'].includes(chioma) && cappello !== 'fascia')) c(chioma, P.capelli, D.capelli); if (cappello) c(cappello, P.cappello, cappello === 'marmotta' ? D.muso : cappello === 'colbacco' ? D.pelliccia : cappello === 'tirolese' ? D.feltro : cappello === 'corna' ? D.feltro : D.liscio)
+  if (cappello || senza.casco) for (const x of capi) if (x.n === 'coda') x.cala = 1
   return { tipo, seme, capi, forma, scala, tinte, num, bambino: bimbo, donna, eta, cappello, chioma, nudo }
 }
 export function tinteggia(spec, riga) { for (const [s, h, a] of spec.tinte) tingi(riga, s, h, a); for (const [s, a, b, c, d] of spec.num) numeri(riga, s, a, b, c, d) }

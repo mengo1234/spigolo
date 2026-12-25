@@ -1,8 +1,8 @@
 // Gli oggetti che la gente tiene in mano o posa sul tavolo: boccali col livello che scende, bombardini, bicchierini, posate, telefoni…
 // Una maglia a istanze per tipo, un materiale opaco e uno di vetro per tutti. Schizzi e fumo stanno qui: sono due vasche sole.
 import * as THREE from 'three'
-import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
-import { casco } from './attrezzi.js'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { cascoGente, mascheraSulBerretto, daSole } from './caschi-gente.js'
 const C = new THREE.Color(), PI = Math.PI
 const opaco = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .05 }), metallo = new THREE.MeshStandardMaterial({ color: 0xd4d8dc, roughness: .22, metalness: .95 })
 const vetro = new THREE.MeshPhysicalMaterial({ color: 0xf4fbff, roughness: .04, metalness: 0, transparent: true, opacity: .26, depthWrite: false, side: THREE.DoubleSide, specularIntensity: 1, envMapIntensity: 1.6 })
@@ -10,17 +10,8 @@ const liquido = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 
 const tinta = (g, hex) => { g = g.index ? g.toNonIndexed() : g; for (const n of Object.keys(g.attributes)) if (n !== 'position' && n !== 'normal') g.deleteAttribute(n); C.set(hex); const n = g.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { c[i * 3] = C.r; c[i * 3 + 1] = C.g; c[i * 3 + 2] = C.b } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g }
 const giro = (punti, lati = 18) => new THREE.LatheGeometry(punti.map(([r, y]) => new THREE.Vector2(r, y)), lati), cil = (r0, r1, h, y, lati = 16) => new THREE.CylinderGeometry(r1, r0, h, lati).translate(0, y + h / 2, 0), scatola = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z)
 const ansa = (R, r, x, y) => new THREE.TorusGeometry(R, r, 6, 14, PI * 1.05).rotateZ(-PI / 2 - .08).translate(x, y, 0)
-/** Il casco vero (attrezzi.js, con la mascherina) alleggerito per stare in molti: i vertici vicini si fondono, i colori vanno nei vertici. Faccia verso +z. */
-function cascoLieve(colore, riga, cella = .0072) {
-  const G = casco({ nero: new THREE.MeshStandardMaterial({ color: 0x17191c }), attacco: new THREE.MeshStandardMaterial({ color: 0x3a3d42 }) }, colore, riga), pos = [], col = [], P = new THREE.Vector3()
-  G.traverse((o) => {
-    if (!o.isMesh) return; o.updateMatrix(); const a = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : a.count, celle = new Map(), id = new Int32Array(n), S = []
-    for (let i = 0; i < n; i++) { P.fromBufferAttribute(a, ix ? ix.getX(i) : i); const k = Math.round(P.x / cella) + ',' + Math.round(P.y / cella) + ',' + Math.round(P.z / cella); let q = celle.get(k); if (q === undefined) { q = S.length; celle.set(k, q); S.push([0, 0, 0, 0]) } const s = S[q]; s[0] += P.x; s[1] += P.y; s[2] += P.z; s[3]++; id[i] = q }
-    const visti = new Set(), c = o.material.metalness > .9 ? C.set(0xd06a2a) : C.copy(o.material.color); for (let i = 0; i < n; i += 3) { const t = [id[i], id[i + 1], id[i + 2]]; if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) continue; const k = [...t].sort((x, y) => x - y).join(); if (visti.has(k)) continue; visti.add(k); for (const q of t) { const s = S[q]; pos.push(-s[0] / s[3], s[1] / s[3], -s[2] / s[3]); col.push(c.r, c.g, c.b) } }
-    o.geometry.dispose()
-  })
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); let q = mergeVertices(g, 1e-5); q.computeVertexNormals(); q = q.toNonIndexed(); q.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return q
-}
+const PARTI = () => ({ guscio: lucido, opaco, lente: specchio }), testa = (parti) => parti.map(([g, hex, m]) => [tinta(g, hex), PARTI()[m]])
+const specchio = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .07, metalness: 1, envMapIntensity: 1.7, side: THREE.DoubleSide })
 const lana = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .97, side: THREE.DoubleSide })
 const lucido = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .26, metalness: .08, side: THREE.DoubleSide })
 /** Uno sci (o una tavola): lungo z, punta davanti che si alza, attacco al centro, origine sotto la suola. */
@@ -53,7 +44,9 @@ export const FORME = {
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const v = j / nv * (R.length - 1), k = Math.min(R.length - 2, v | 0), f = v - k, r = R[k][0] + (R[k + 1][0] - R[k][0]) * f, y = R[k][1] + (R[k + 1][1] - R[k][1]) * f, a = (i / nu - .5) * 5.55 + PI, giu = Math.max(0, j / nv - .3), o = 1 + .10 * giu * Math.sin(i * .95) + .05 * giu * Math.sin(i * 2.3 + 1); pos.push(Math.sin(a) * r * o * 1.02, y + .02 * giu * Math.sin(i * .6), Math.cos(a) * r * o * .72 - .012); const st = Math.abs((j / nv * 9 + i * 0) % 3 - 1.5) < .42 ? '#e9dfc8' : j % 7 === 3 ? '#24406b' : '#a5282c'; C.set(st); col.push(C.r, C.g, C.b) }
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = j * (nu + 1) + i; idx.push(q, q + nu + 1, q + 1, q + 1, q + nu + 1, q + nu + 2) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return [[g, lana]] },
   scarpone: () => [-1, 1].flatMap((s) => [[tinta(new THREE.CapsuleGeometry(.048, .17, 5, 12).rotateX(PI / 2).scale(1, .82, 1).translate(s * .075, .044, .02), '#e9e6dc'), lucido], [tinta(scatola(.088, .022, .285, s * .075, .011, .02), '#1a1c20'), opaco], [tinta(new THREE.CylinderGeometry(.062, .056, .19, 14, 1, true).scale(1, 1, 1.18).rotateX(.24).translate(s * .078, .17, -.045), '#e9e6dc'), lucido], [tinta(new THREE.CylinderGeometry(.056, .050, .20, 14).scale(1, 1, 1.15).rotateX(.24).translate(s * .078, .178, -.043), '#22252b'), opaco], ...[.10, .16, .22].map((y) => [tinta(scatola(.05, .010, .012, s * .078, y, .030 + (y - .1) * .25 + (y < .12 ? .02 : 0)), '#c8232a'), lucido])]),
-  casco0: () => [[cascoLieve(0xe9ebee, 0xc8232a), lucido]], casco1: () => [[cascoLieve(0x15181d, 0x2fae9a), lucido]], casco2: () => [[cascoLieve(0x1c4f8f, 0xf2b01e), lucido]],
+  // pari: mascherina sugli occhi; dispari: alzata sul casco (e così stanno sui tavoli)
+  casco0: () => testa(cascoGente(0xe9ebee, 0xc8232a, 'occhi', 0xc9602a)), casco1: () => testa(cascoGente(0x23272e, 0x2fae9a, 'su', 0x3f8f7c)), casco2: () => testa(cascoGente(0x1c4f8f, 0xe9ebee, 'occhi', 0x5a6fc0)), casco3: () => testa(cascoGente(0x8f1f2c, 0xf0ede4, 'su', 0xb98a3a)), casco4: () => testa(cascoGente(0x5d6b58, 0xe08a2c, 'su', 0x6b4a9a)),
+  mascherina: () => testa(mascheraSulBerretto(0xf0ede4, 0xc9602a)), sole0: () => testa(daSole(0x15171a, 0x4a4f58)), sole1: () => testa(daSole(0x7a4a22, 0xa8743a)),
 }
 const M = new THREE.Matrix4(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
 export class Cose {
