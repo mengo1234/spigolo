@@ -98,7 +98,7 @@ class Edificio {
   /** Un passo per fotogramma finché l'edificio è pronto; con `next(true)` si monta tutto adesso, qui nella pagina. */
   * passi(subito) {
     const attesa = chiedi({ che: 'monta', id: this.id, lavoro: this.lavoro }); let d; attesa.then((q) => { d = q })
-    while (d === undefined && !subito) subito = yield
+    while (d === undefined && !subito) subito = yield 'attesa' // il lavoratore non ha finito: inutile insistere in questo fotogramma
     if (d) { yield* this.contorno(d.dati); for (const m of d.dati.maglie) { this.metti(m); yield } this.finita(d.dati); return this.R }
     const q = costruisci(this.lavoro); yield* this.contorno(q); for (const m of q.maglie) { const o = maglia(m, sciolta(m.v), false); this.basi.push(o); this.R.add(o) }
     attesa.then((e) => { if (!e) return; const vecchie = this.basi; this.basi = []; const nuove = e.dati.maglie.map((m) => () => { this.metti(m).visible = false }); for (const f of nuove) accoda(f); accoda(() => { if (this.buttato) return; for (const o of vecchie) { this.R.remove(o); o.geometry.dispose() } for (const o of this.basi) o.visible = true; this.finita(e.dati); this.prima = null }) })

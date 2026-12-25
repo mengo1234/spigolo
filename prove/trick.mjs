@@ -15,7 +15,7 @@ await p.evaluate(() => { __s.S.d.cade = false; __s.S.gente?.togli(); __s.S.gente
 // 1) ogni figura, vista dalla fotocamera: la riconosce? e le altre pose no?
 const leggi = () => p.evaluate(() => T.filter((t) => __s.S.m.manoS && t.ok(__s.S.m)).map((t) => t.id).join(',') || '-')
 console.log('in posizione da sci riconosce:', await leggi())
-for (let i of [2, 4]) {
+for (let i of [1, 2, 4]) {
   const id = await p.evaluate((i) => { attore.posa(T[i].posa); return T[i].id }, i); await dormi(2200)
   const m = await p.evaluate(() => { const m = __s.S.m; return [m.manoS.alta, m.manoD.alta, m.manoS.larga, m.manoD.larga, m.manoS.basso, m.manoD.basso, m.piegaS, m.giroSpalle].map((v) => +(v ?? 0).toFixed(2)).join(' ') })
   console.log(id, '→', await leggi(), '| mani alte, larghe, sul ginocchio, piega, giro:', m, '| fase', await p.evaluate(() => __s.S.fase))

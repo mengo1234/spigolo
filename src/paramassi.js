@@ -18,7 +18,7 @@ export function guardrail(p, dentro, altezza) {
     ferri.push([new THREE.BoxGeometry(0.1, 1.25, 0.06), 0x8d9498, x, y + 0.16, z, 0, Math.atan2(nx, nz)]); if (i % 3 === 1) ferri.push([new THREE.BoxGeometry(0.06, 0.1, 0.03), i % 2 ? 0xd8261c : 0xf3f3ee, x + nx * 0.17, y + 0.82, z + nz * 0.17, 0, Math.atan2(nx, nz)])
   })
   let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g = g.toNonIndexed(); g.computeVertexNormals()
-  return new THREE.Mesh(colorati([...ferri, [g, ZINCO, 0, 0, 0]]), doppio())
+  const o = new THREE.Mesh(colorati([...ferri, [g, ZINCO, 0, 0, 0]]), doppio()); o.userData.muri = [{ p, tipo: 'ferro', alto: 0.8 }]; return o // barriere.js
 }
 let _doppio
 const doppio = () => { if (!_doppio) { _doppio = palo().clone(); _doppio.side = THREE.DoubleSide; _doppio.metalness = 0.4 } return _doppio }
@@ -39,7 +39,7 @@ function barriera(p, su, altezza, seme) {
     for (const [h, r] of [[0, 0.016], [0.45, 0.01], [1, 0.014]]) for (let k = 0; k < 2; k++) { const P = (t) => fra(fra(d.su, c.su, t, 0.22), fra(d.base, c.base, t, 0), h, 0); ferri.push([asta(P(k / 2), P((k + 1) / 2), r, 3), CAVO]) }
   })
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals()
-  const G = new THREE.Group(), m = new THREE.Mesh(g, materialeRete('#6d6a66')), f = new THREE.Mesh(colorati(ferri), palo()); m.renderOrder = 1; f.castShadow = true; G.add(f, m); return G
+  const G = new THREE.Group(), m = new THREE.Mesh(g, materialeRete('#6d6a66')), f = new THREE.Mesh(colorati(ferri), palo()); m.renderOrder = 1; f.castShadow = true; G.add(f, m); G.userData.muri = [{ p, tipo: 'ferro', alto: H }]; return G
 }
 
 /** Tutta la strada: restituisce i pezzi da accendere con la distanza, { o, x, z, r, d }. */

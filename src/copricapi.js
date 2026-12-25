@@ -10,7 +10,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), F = () => forma('
 
 // ───────── Attrezzi
 /** Tante superfici in una geometria sola: pelle(nu, nv, p(u, v) → [x, y, z], uv(u, v), tinta(u, v)). Le normali vengono dalla forma. */
-class Pelle {
+export class Pelle {
   constructor() { this.P = []; this.U = []; this.C = []; this.N = []; this.I = [] }
   stendi(nu, nv, p, uv = (u, v) => [u, v], tinta = null, { giro = false, rovescia = false } = {}) {
     const da = this.P.length / 3, W = nu + 1, Q = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) Q.push(p(i / nu, j / nv))
@@ -32,7 +32,7 @@ class Pelle {
   forma() { const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', this.P, 3], ['normal', this.N, 3], ['uv', this.U, 2], ['color', this.C, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex(this.I); return g }
 }
 /** Pelo: fili piatti che si assottigliano, piegati; più scuri alla radice (si fanno ombra) e chiari in punta. peli: [{ p, d, l, w, c, giu }] */
-function pelo(peli) {
+export function pelo(peli) {
   const P = [], N = [], C = [], I = [], d = V(), l = V(), n = V(), q = V()
   for (const [i, k] of peli.entries()) {
     d.set(...k.d).normalize(); l.set(caso(i, 1) - 0.5, caso(i, 2) - 0.5, caso(i, 3) - 0.5).cross(d).normalize(); const da = P.length / 3, giu = k.giu ?? [0, 0, 0]
@@ -44,7 +44,7 @@ function pelo(peli) {
 }
 const lin = (c) => { const q = new THREE.Color(c); return [q.r, q.g, q.b] }
 /** Da un disegno in grigio (l'altezza) alle tre trame: colore (scuro nei solchi), rilievo, ruvidezza. */
-function trameDa(W, H, disegna, { fondo, cima, ruvido = [0.7, 0.2], macchie = 0 }) {
+export function trameDa(W, H, disegna, { fondo, cima, ruvido = [0.7, 0.2], macchie = 0 }) {
   const k = document.createElement('canvas'); k.width = W; k.height = H; const x = k.getContext('2d', { willReadFrequently: true }); disegna(x, W, H); const A = x.getImageData(0, 0, W, H).data, c = document.createElement('canvas'), r = document.createElement('canvas'); c.width = r.width = W; c.height = r.height = H
   const xc = c.getContext('2d'), xr = r.getContext('2d'), ic = xc.createImageData(W, H), ir = xr.createImageData(W, H), a = fondo, b = cima
   for (let i = 0; i < W * H; i++) { const h = A[i * 4] / 255, m = macchie ? macchie * (caso(Math.floor(i % W / 37), Math.floor(i / W / 31)) - 0.5) : 0, t = lim(h * 1.15 - 0.08 + m, 0, 1), o = i * 4; for (let q = 0; q < 3; q++) ic.data[o + q] = a[q] + (b[q] - a[q]) * t; ic.data[o + 3] = 255; const z = 255 * (ruvido[0] + (ruvido[1] - ruvido[0]) * t); ir.data[o] = ir.data[o + 1] = ir.data[o + 2] = z; ir.data[o + 3] = 255 }
@@ -52,11 +52,11 @@ function trameDa(W, H, disegna, { fondo, cima, ruvido = [0.7, 0.2], macchie = 0 
   return { map: T(c, true), bumpMap: T(k), roughnessMap: T(r) }
 }
 /** Un tratto in rilievo: tondo di profilo, come un filo sbalzato. */
-const sbalzo = (x, w, traccia, da = 95, a = 235) => { x.lineCap = x.lineJoin = 'round'; for (let k = 0; k < 9; k++) { const t = k / 8, g = Math.round(da + (a - da) * Math.sin(t * PI / 2)); x.strokeStyle = `rgb(${g},${g},${g})`; x.lineWidth = w * Math.cos(t * PI / 2 * 0.94); x.beginPath(); traccia(x); x.stroke() } }
+export const sbalzo = (x, w, traccia, da = 95, a = 235) => { x.lineCap = x.lineJoin = 'round'; for (let k = 0; k < 9; k++) { const t = k / 8, g = Math.round(da + (a - da) * Math.sin(t * PI / 2)); x.strokeStyle = `rgb(${g},${g},${g})`; x.lineWidth = w * Math.cos(t * PI / 2 * 0.94); x.beginPath(); traccia(x); x.stroke() } }
 const goccia = (x, a, b, r, su = 240, giu = 80) => { const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, `rgb(${su},${su},${su})`); g.addColorStop(0.55, `rgb(${su - 28},${su - 28},${su - 28})`); g.addColorStop(0.94, `rgb(${giu},${giu},${giu})`); g.addColorStop(1, `rgba(${giu},${giu},${giu},0)`); x.fillStyle = g; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill() }
 
 const materia = {}, uno = (k, f) => (materia[k] ??= f())
-const fibra = () => uno('fibra', () => new THREE.MeshPhysicalMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.95, sheen: 0.6, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ffffff') }))
+export const fibra = () => uno('fibra', () => new THREE.MeshPhysicalMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.95, sheen: 0.6, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ffffff') }))
 /** Pietra tagliata: la luce entra, rimbalza sulle facce di sotto e torna su colorata; sopra, il riflesso netto del tavolo. */
 const gemma = (c) => uno('gemma' + c, () => { const m = new THREE.MeshBasicMaterial({ color: c }); m.onBeforeCompile = (s) => {
   s.uniforms.uSoleL = { value: SOLE }
@@ -67,7 +67,7 @@ const gemma = (c) => uno('gemma' + c, () => { const m = new THREE.MeshBasicMater
     vec3 R=reflect(-V,N); float f=.08+.92*pow(1.-max(0.,dot(N,V)),5.); outgoingLight=luce*diffuse*1.7+fuori(R)*f+vec3(1.,.95,.85)*pow(max(0.,dot(R,uSoleL)),400.)*9.;
     #include <opaque_fragment>`)
 }; m.customProgramCacheKey = () => 'gemma'; return m })
-const pezzo = (G, g, m, ombra = true) => { const o = new THREE.Mesh(g, m); o.castShadow = ombra; o.receiveShadow = true; G.add(o); return o }
+export const pezzo = (G, g, m, ombra = true) => { const o = new THREE.Mesh(g, m); o.castShadow = ombra; o.receiveShadow = true; G.add(o); return o }
 
 // ───────── I quattro copricapi. d: dettaglio (0 da vicino); q = quanti peli
 export const COPRICAPI = {
