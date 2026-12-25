@@ -258,7 +258,7 @@ function prepara(c, dt) {
 }
 function fermo(g) { const p = S.campioni[Math.max(0, S.campioni.length - 12)]; return !p || (Math.abs(p.gambaS - g.gambaS) < p.gambaS * 0.05 && Math.abs(p.cx - g.cx) < 0.05 && Math.abs(p.gambe - g.gambe) < 5) }
 
-async function conto() {
+async function conto() { scena.perIlCorpo(posa.ms)
   const mia = S; S.fase = 'conto'; suono.bene(); guida(S.lezione.nome, S.lezione.guarda[0], 100, '', 'bene')
   await voce.di(S.lezione.intro, { ritmo: 1.02 }); if (S !== mia) return
   if (!voce.accesa) await new Promise((r) => setTimeout(r, 2500))

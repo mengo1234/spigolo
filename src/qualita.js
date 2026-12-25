@@ -89,6 +89,12 @@ export class Regolatore {
   /** Quanto ci mette il riconoscimento quando la grafica riposa: è il metro per capire se gli stiamo rubando tempo. */
   corpoLibero(ms) { if (ms > 0) this.corpoBase = this.corpoBase ? Math.min(this.corpoBase * 1.02, this.corpoBase * 0.9 + ms * 0.1) : ms }
 
+  /** Prima di partire con la fotocamera: ms è quanto dura una lettura mentre la grafica riposa. Se già da sola è lenta si parte bassi, e si sale solo se c'è posto. */
+  perIlCorpo(ms) {
+    const tetto = Math.min(ms > 40 ? 0 : ms > 28 ? 2 : ms > 20 ? 4 : this.max, this.conCorpo ?? this.max)
+    if (ms > 0) this.sposta(Math.max(this.min, Math.min(this.tacca, tetto))); return this.tacca
+  }
+
   scendi(passi, perche) {
     const da = this.tacca, fallita = this.prova?.a === da; if (fallita) passi = 1 // la tacca di prima andava bene: si torna lì
     const a = Math.min(da, Math.max(perche === 'corpo' ? this.minCorpo : this.min, da - passi))
@@ -114,6 +120,7 @@ export class Regolatore {
     this.corpoOra = corpo
     // ───── il corpo prima di tutto
     if (corpo > 0) {
+      this.conCorpo = this.tacca // dove si stava con la fotocamera accesa: la volta dopo si riparte da qui
       const base = this.corpoBase || (this.corpoBase = Math.min(corpo, 24)), lento = corpo > Math.max(base * 1.3, base + 5) && corpo > 20
       if (corpo < base) this.corpoBase += (corpo - base) * Math.min(1, dt * 0.4)
       if (this.eraCorpo && this.t - this.eraCorpo.t > 3.5) { // scendere è servito? Se no il collo di bottiglia è altrove
