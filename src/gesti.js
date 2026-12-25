@@ -69,6 +69,7 @@ export class Gesti {
   get caricata() { return this.carica.S ? 'S' : this.carica.D ? 'D' : null }
 }
 
+const TREMA = 0.07 // secondi
 /** I cenni di chi parla con la gente: saluti con una mano (`parla`), ti pieghi a destra (`si`) o a sinistra (`no`) e tieni.
  *  leggi(m, { scelta, vicino }) → [{ che, giu }]. `scelta`: c'è una scelta aperta (solo allora si legge il corpo piegato, e solo se prima
  *  sei tornato dritto). `vicino`: c'è qualcuno a cui parlare. `tenuta`: { che, k } mentre tieni, per l'anello sullo schermo. */
@@ -113,6 +114,8 @@ export class Cenni {
   }
   /** Due cambi di verso larghi almeno una spanna. */
   conta(O, x, t, l) {
+    // una mano ferma in alto trema di una spanna da una lettura all'altra: si toglie il tremolio, l'onda vera (due al secondo) resta
+    const dt = O.tx === undefined ? 1 : (t - O.tx) / 1000; O.tx = t; x = O.x = O.x === undefined ? x : O.x + (x - O.x) * (1 - Math.exp(-dt / TREMA))
     O.min = Math.min(O.min, x); O.max = Math.max(O.max, x)
     if (O.verso >= 0 && O.max - x > 0.17) { if (O.verso) O.giri.push(t); O.verso = -1; O.min = x; O.max = x } // qui gira verso il centro
     else if (O.verso <= 0 && x - O.min > 0.17) { if (O.verso) O.giri.push(t); O.verso = 1; O.min = x; O.max = x }
