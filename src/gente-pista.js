@@ -47,9 +47,11 @@ export class AltriSciatori {
     percorsi.forEach((q, i) => { for (let s = 0; s < q.lunga - 20; s += 14) { const [x, z] = q.p(s); this.campioni.push([x, z, i, s]) } })
     folla().then((F) => F.muoviti().then(async () => {
       if (this.chiusa) return
-      if (soste) { this.cercaPosti(); await F.fermati() }
+      this.F = F; this.crea(); this.pronti = true // chi scia compare subito; chi si ferma appena sono pronte le sue mosse
+      if (!soste) return
+      await F.fermati()
       if (this.chiusa) return
-      this.F = F; this.crea(); this.pronti = true
+      this.cercaPosti(); this.fermiPronti = true
     })).catch((e) => console.warn('[sciatori]', e))
   }
 
@@ -255,7 +257,7 @@ export class AltriSciatori {
   }
 
   turni(dt, d) {
-    if (!this.soste) return
+    if (!this.fermiPronti) return
     for (let i = this.gruppi.length - 1; i >= 0; i--) {
       const g = this.gruppi[i]
       g.membri = g.membri.filter((n) => n.gruppo === g && n.vivo)
@@ -277,6 +279,7 @@ export class AltriSciatori {
   scuola(d, primo) {
     const m = this.lista.find((n) => n.ruolo === 'maestro')
     if (!m || m.vivo || !this.semina(m, d, d.rotta, primo)) return
+    this.hoScuola = true
     this.allievi.forEach((n, k) => { this.parte(n, m.qi, Math.max(0, m.s - 3.2 * (k + 1)), 0); Object.assign(n, { capo: m, dietro: 3.2 * (k + 1), blend: 0, scarto: 0, vc: m.v, x: m.x, z: m.z }) })
   }
 
@@ -286,7 +289,7 @@ export class AltriSciatori {
     let colpito = null; const primo = !this.nati
     this.t += dt
     this.turni(dt, d)
-    if (this.soste) this.scuola(d, primo)
+    if (this.fermiPronti) this.scuola(d, !this.hoScuola)
     for (const n of this.lista) {
       if (!n.vivo) { if (n.ruolo === 'scia' && this.semina(n, d, d.rotta, primo)) this.nati = true; else { n.g.visible = false; continue } }
       const dist = Math.hypot(d.x - n.x, d.z - n.z)
