@@ -235,15 +235,15 @@ export class Paesaggio {
           // il bosco: contorni veri dov'è disegnato sulla mappa, più lontano a quota. Verso l'alto si dirada pianta per pianta; nei canaloni passano le valanghe e non cresce
           vec2 bu=(vM.xz-uBoscoDa+(r2.rb-.5)*22.)/uBoscoDim; float fuoriMappa=smoothstep(.485,.498,max(abs(bu.x-.5),abs(bu.y-.5)));
           float limite=1.-smoothstep(1780.,2110.,quota+(r1.r-.5)*300.-cresta*160.+max(0.,acc)*170.);
-          float prati=max((1.-smoothstep(.008,.034,ripido+(r2.r-.5)*.012))*(1.-smoothstep(1250.,1420.,quota)), smoothstep(.70,.76,r1.b)*(1.-smoothstep(.07,.13,ripido)));   // fondivalle e malghe sono prati
+          float distante=smoothstep(5000.,11000.,dst), tetto_=mix(1330.,1080.,distante); float prati=max((1.-smoothstep(.008,.034,ripido+(r2.r-.5)*.012*(1.-distante)+.010*distante))*(1.-smoothstep(tetto_-80.,tetto_+90.,quota)), smoothstep(.70,.76,r1.b)*(1.-smoothstep(.07,.13,ripido))*(1.-distante));   // fondivalle e malghe sono prati
           float aQuota=limite*(1.-prati)*(1.-smoothstep(.42,.66,acc)*smoothstep(.12,.22,ripido))*(1.-smoothstep(.42,.60,ripido));
           float selva=mix(smoothstep(.35,.65,texture2D(uBosco,bu).r)*(.62+.38*limite),aQuota,fuoriMappa), chioma=0.;
           if(selva>.02){
             float lontano=smoothstep(1300.,3200.,dst), fitto=clamp(selva*(1.18-smoothstep(.34,.55,ripido)*.5)+(r2.b-.5)*.30*(1.-lontano),0.,1.)*smoothstep(.02,.12,selva); vec4 ch=vec4(0.);
             if(lontano<1.){ ch=texture2D(uChiome,vM.xz/137.+r2.ba*.08); chioma=smoothstep(.95-fitto*1.02,1.05-fitto*1.02,ch.r+.02)*step(.03,fitto); }
-            float punti=smoothstep(.40,.60,fitto*1.12-.06+((r3.a-.5)*1.25+(r2.a-.5)*.12)*(1.-smoothstep(.75,1.,fitto)*.8)); chioma=mix(chioma,punti*clamp(.95+.7*(r3.b-.40),.72,1.),lontano);
+            float punti=smoothstep(.40,.60,fitto*1.12-.06+((r3.a-.5)*1.25+(r2.a-.5)*.12)*(1.-smoothstep(.75,1.,fitto)*.8)*(1.-.75*distante)); chioma=mix(chioma,punti*clamp(.95+.7*(r3.b-.40),mix(.72,.93,distante),1.),lontano);
             chioma=max(chioma,smoothstep(.45,.8,fitto)*.88*(1.-smoothstep(3300.,3900.,dst)));                                     // fra una fila e l'altra è buio, non neve
-            col=mix(col,mix(vec3(.010,.014,.010),vec3(.050,.056,.032),mix(ch.g*ch.g*.7+r2.a*.35,smoothstep(.3,.75,r3.a*.65+r2.a*.35),lontano)),chioma*.97); scoperto=max(scoperto,chioma); dn=dn*(1.-chioma)+vec3(r3.r-.5,0.,r3.g-.5)*1.1*chioma*lontano;
+            col=mix(col,mix(vec3(.010,.014,.010),vec3(.050,.056,.032),mix(ch.g*ch.g*.7+r2.a*.35,smoothstep(.3,.75,r3.a*.65+r2.a*.35),lontano)),chioma*.97); scoperto=max(scoperto,chioma); dn=dn*(1.-chioma)+vec3(r3.r-.5,0.,r3.g-.5)*1.1*chioma*lontano*(1.-.65*distante);
           }
           diffuseColor.rgb=col;`)
         .replace('#include <normal_fragment_maps>', `
