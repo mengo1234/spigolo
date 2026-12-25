@@ -2,10 +2,10 @@
 // in tanti: poche migliaia di triangoli, i colori sui vertici (netti, a zone) e un solo atlante di dettagli (viso, cerniere,
 // cuciture, lente a specchio). La forma non dipende dai colori: la stessa maglia veste persone diverse.
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { posaCaduta } from './caduta.js'
 import { PIEDI_TAVOLA, attacco, attaccoMorbido, cella, coloriGente, facce, riempiFoglio, sceltaGente, suFoglio } from './attrezzi-gente.js'
 import { COSA, FORME_SCI, FORME_TAVOLA } from './attrezzi-forme.js'
+import { calma } from './qualita.js'
 import { forma, fondoOrecchio, pelleOrecchio, OCCHIALI } from './caschi.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Y = V(0, 1, 0), R = Math.PI / 180
@@ -898,7 +898,7 @@ const ZONE = [['busto', 12], ['braccio', 5], ['gamba', 8], ['viso', 1], ['casco'
 const INDICE = new Map(ZONE.map((z, i) => [z, i]))
 /** Aggiunge alla geometria (una volta) l'indice di tavolozza di ogni vertice. */
 function indicizza(g) {
-  if (!g.attributes.tinta) g.setAttribute('tinta', new THREE.Float32BufferAttribute(g.userData.zone.map((z) => INDICE.get(z) ?? 0), 1))
+  if (!g.attributes.tinta) g.setAttribute('tinta', new THREE.Float32BufferAttribute(Array.from(g.userData.zone, (z) => INDICE.get(z) ?? 0), 1))
   return g
 }
 function materialePersona(P) {
@@ -945,11 +945,18 @@ export const FESTAIOLI = [
 ]
 // chi scia: ogni tanto un bambino o uno con la tavola
 const CORPO_PISTA = [0, 2, 1, 8, 5, 6, 4, 0, 2, 9, 1, 6, 5, 0]
-/** La maglia che si muove, per una corporatura (tre finezze). Fra una posa e l'altra lascia respirare il fotogramma. */
-async function prepara(corpo, lod, fermo = false) {
-  const C = CORPI[corpo]
-  return conMosse(C, fermo ? (C.tavola ? mosseFermoTavola() : mosseFermo()) : C.tavola ? mosseTavola() : mosseSci(), lod)
+/** La maglia che si muove: `serie` = scia, fermo, festa (n di FESTAIOLI) o passo (n di CAMMINATORI). La chiama anche folla.worker.js. */
+export function modella(serie, n, lod) {
+  if (serie === 'festa') return conMosse({ ...CORPI[FESTAIOLI[n].corpo], zaino: false, boccale: FESTAIOLI[n].birra }, POSE_FESTA, lod)
+  if (serie === 'passo') return conMosse({ ...CORPI[CAMMINATORI[n].corpo], zaino: !CAMMINATORI[n].sci && ['cresta', 'vetta', 'lampo'][n % 3] }, mossePasso(CAMMINATORI[n].sci), lod)
+  const C = CORPI[n]
+  return conMosse(C, serie === 'fermo' ? (C.tavola ? mosseFermoTavola() : mosseFermo()) : C.tavola ? mosseTavola() : mosseSci(), lod)
 }
+/** Chi le costruisce fuori dal filo principale (officina.js); senza, si fanno qui. */
+let fuori = null
+export const chiModella = (f) => { fuori = f }
+const modellata = async (...q) => { try { if (fuori) return await fuori(...q) } catch (e) { console.warn('[folla]', e) } return modella(...q) }
+const prepara = (corpo, lod, fermo = false) => modellata(fermo ? 'fermo' : 'scia', corpo, lod)
 /** La prima mossa fa la maglia, le altre diventano bersagli di deformazione. */
 function conMosse(C, mosse, lod) {
   const basi = geometria(costruisci(mosse[0], C, lod)), pos = [], nor = []
@@ -1024,13 +1031,15 @@ export function folla() {
       }
       return g
     }
+    /** Le maglie di festaioli e camminatori fatte prima dall'operaio: `festaiolo` e `camminatore` le trovano pronte. */
+    const anticipate = new Map(), anticipa = async (serie, n, lod) => { anticipate.set(`${serie}:${n}:${lod}`, await modellata(serie, n, lod)) }
     const feste = new Map()
     /** Il festaiolo numero `n` di FESTAIOLI con le mosse di FESTA (serve per le istanze). */
     const festaiolo = (n, lod = 1) => {
       const k = `${n}:${lod}`
       let g = feste.get(k)
       if (!g) {
-        const q = FESTAIOLI[n], C = { ...CORPI[q.corpo], zaino: false, boccale: q.birra }, P = vestito(q.chi), da = conMosse(C, POSE_FESTA, lod)
+        const q = FESTAIOLI[n], P = vestito(q.chi), da = anticipate.get(`festa:${k}`) ?? modella('festa', n, lod)
         g = vesti(da, P); g.morphAttributes = da.morphAttributes; g.morphTargetsRelative = true; g.boundingSphere = new THREE.Sphere(V(0, 1, 0), 1.3)
         feste.set(k, g)
       }
@@ -1042,7 +1051,7 @@ export function folla() {
       const k = `${n}:${lod}`
       let g = passi.get(k)
       if (!g) {
-        const q = CAMMINATORI[n], da = conMosse({ ...CORPI[q.corpo], zaino: !q.sci && ['cresta', 'vetta', 'lampo'][n % 3] }, mossePasso(q.sci), lod)
+        const q = CAMMINATORI[n], da = anticipate.get(`passo:${k}`) ?? modella('passo', n, lod)
         g = vesti(da, vestito(q.chi)); g.morphAttributes = da.morphAttributes; g.morphTargetsRelative = true; g.boundingSphere = new THREE.Sphere(V(0, 1, 0), 1.6)
         passi.set(k, g)
       }
@@ -1056,24 +1065,41 @@ export function folla() {
     }
     /** Di che corporatura è lo sciatore `i`: `tavola` e `bimbo` servono a chi decide come si muove. */
     const corporatura = (i, corpo = corpoPista(i)) => CORPI[corpo]
-    return { persona, muoviti, animata, fermati, ferma, figura, festaiolo, camminatore, corporatura }
+    return { persona, muoviti, animata, fermati, ferma, figura, festaiolo, camminatore, corporatura, anticipa }
   }))
 }
 
 const M4 = new THREE.Matrix4(), QU = new THREE.Quaternion()
-const unisci = (F, posti, lod) => mergeGeometries(posti.map((p) => F.persona(p.posa, p.giacca, lod).clone().applyMatrix4(M4.compose(V(p.x, p.y, p.z), QU.setFromAxisAngle(Y, p.giro ?? 0), V(1, 1, 1).multiplyScalar(p.scala ?? 1)))))
+/** Tante persone in una maglia sola: si copiano i numeri a mano, senza geometrie di passaggio. */
+function unisci(F, posti, lod) {
+  const G = posti.map((p) => F.persona(p.posa, p.giacca, lod)); let nv = 0, ni = 0; for (const g of G) { nv += g.attributes.position.count; ni += g.index.count }
+  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = new Float32Array(nv * 2), C = new Float32Array(nv * 3), L = new Float32Array(nv), I = nv < 65536 ? new Uint16Array(ni) : new Uint32Array(ni)
+  let v = 0, k = 0
+  G.forEach((g, n) => {
+    const q = posti[n], a = g.attributes, m = a.position.count, scala = q.scala ?? 1, p = a.position.array, r = a.normal.array, x = g.index.array, e = M4.compose(V(q.x, q.y, q.z), QU.setFromAxisAngle(Y, q.giro ?? 0), V(scala, scala, scala)).elements
+    for (let i = 0; i < m; i++) { const o = i * 3, d = (v + i) * 3; for (let c = 0; c < 3; c++) { P[d + c] = e[c] * p[o] + e[c + 4] * p[o + 1] + e[c + 8] * p[o + 2] + e[c + 12]; N[d + c] = (e[c] * r[o] + e[c + 4] * r[o + 1] + e[c + 8] * r[o + 2]) / scala } }
+    U.set(a.uv.array, v * 2); C.set(a.color.array, v * 3); L.set(a.lucido.array, v)
+    for (let i = 0; i < x.length; i++) I[k + i] = x[i] + v
+    v += m; k += x.length
+  })
+  const g = new THREE.BufferGeometry(); for (const [nome, A, s] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3], ['lucido', L, 1]]) g.setAttribute(nome, new THREE.BufferAttribute(A, s))
+  return g.setIndex(new THREE.BufferAttribute(I, 1))
+}
 
 /** La gente di un posto: particolareggiata da vicino, una maglia sola sempre più leggera da lontano, niente oltre mezzo chilometro. */
 export function genteViva(F, posti, ombre = true) {
   // qualcuno di quelli in piedi sta andando o tornando, con gli sci in spalla
   const tutti = posti.map((p, n) => (p.posa === 'riposo' && vestito(p.giacca).posa % 5 < 2 ? { ...p, posa: 'spalla' } : p))
   const L = new THREE.LOD(), vicina = new THREE.Group()
-  for (const p of tutti) {
-    const o = new THREE.Mesh(F.persona(p.posa, p.giacca, true), materialeGente); o.position.set(p.x, p.y, p.z); o.rotation.y = p.giro ?? 0; o.scale.setScalar(p.scala ?? 1); o.castShadow = o.receiveShadow = ombre; o.userData.condivisa = true; vicina.add(o)
-  }
   L.addLevel(vicina, 0)
-  for (const [lod, da] of [[1, 22], [2, 80]]) { const o = new THREE.Mesh(unisci(F, tutti, lod), materialeGente); o.castShadow = o.receiveShadow = ombre; L.addLevel(o, da) }
+  const livelli = [[1, 22], [2, 80]].map(([lod, da]) => { const o = new THREE.Mesh(new THREE.BufferGeometry(), materialeGente); o.visible = false; o.castShadow = o.receiveShadow = ombre; const q = new THREE.Group(); q.add(o); L.addLevel(q, da); return [o, lod] })
   L.addLevel(new THREE.Group(), 550)
+  ;(async () => { // una persona per volta: sono tante e chi scia non deve accorgersene
+    for (const [o, lod] of livelli.reverse()) { for (const p of tutti) { F.persona(p.posa, p.giacca, lod); await calma() } o.geometry = unisci(F, tutti, lod); o.visible = true; await calma() }
+    for (const p of tutti) {
+      const o = new THREE.Mesh(F.persona(p.posa, p.giacca, true), materialeGente); o.position.set(p.x, p.y, p.z); o.rotation.y = p.giro ?? 0; o.scale.setScalar(p.scala ?? 1); o.castShadow = o.receiveShadow = ombre; o.userData.condivisa = true; vicina.add(o); await calma()
+    }
+  })().catch((e) => console.warn('[folla]', e))
   return L
 }
 

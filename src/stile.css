@@ -10,7 +10,11 @@
 }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent }
 html, body { height: 100%; overflow: hidden; background: #9fc0e6; color: var(--testo); font: 500 17px/1.4 var(--c); overscroll-behavior: none; user-select: none; -webkit-user-select: none }
-#pista { position: fixed; inset: 0; width: 100%; height: 100% }
+/* La copertina si vede subito: una foto della scena, e appena la montagna vera è pronta (data-vivo) prende il suo posto. */
+body::before { content: ""; position: fixed; inset: 0; background: url(./copertina-v.webp) center / cover }
+@media (orientation: landscape) { body::before { background-image: url(./copertina-o.webp) } }
+#pista { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0 }
+[data-vivo] #pista { opacity: 1; transition: opacity .5s }
 h1, h2, h3, b, button { font-family: var(--t); font-weight: 700; line-height: 1.02 }
 button { font-size: 21px; color: inherit; background: none; border: 0; min-height: 52px; padding: 8px 14px; cursor: pointer; border-radius: 14px; touch-action: manipulation }
 button:focus-visible, summary:focus-visible { outline: 4px solid var(--oro); outline-offset: 2px }
@@ -237,17 +241,17 @@ body:has(#compito.su) :is(#avviso:not(.caduta), .pillole, #trickCarta) { opacity
 .fila button .ico { width: 34px; height: 34px; color: var(--blu) } .fila button span { font-size: 20px; line-height: 1; min-height: 2em; display: flex; align-items: center; justify-content: center; text-wrap: balance; overflow-wrap: break-word; max-width: 100% } .fila button small { font: 700 16px/1.1 var(--t); color: var(--tenue); white-space: nowrap }
 .fila button.gara { background: linear-gradient(180deg, #fff, #ffeceb) } .fila button.gara .ico { color: var(--rossa) } .fila button.gara small b { color: var(--bene); font-size: 17px }
 .fila button.parco { background: linear-gradient(180deg, #8d55f0, #5423b8); color: #fff; box-shadow: 0 5px 0 #2c0f6e } .fila button.parco .ico { color: #ffd94d } .fila button.parco small { color: #e6dbff }
-#cartina .tasti { grid-template-columns: repeat(5, 1fr) } #cartina .tasti button { min-height: 76px }
+#cartina .tasti { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px } #cartina .tasti button { min-height: 76px; padding-inline: 2px } #cartina .tasti small { font-size: clamp(12.5px, 3.3vw, 16px) }
 .fila button.oro .ico { color: #f0a800 } .fila button.argento .ico { color: #8fa0ba } .fila button.bronzo .ico { color: #c9753a }
 #chiudiCartina { min-height: 76px; font-size: 34px } #chiudiCartina .ico { width: .7em; height: .7em }
 @media (orientation: landscape) {
   .cartina #cartina { grid-template-columns: minmax(0, 1fr) minmax(330px, 46%); grid-template-rows: minmax(0, 1fr) auto auto; gap: 10px 16px; padding: 10px calc(12px + var(--dx)) 14px calc(12px + var(--sx)) }
-  .mappa { grid-area: 1 / 1 / -1 / 2 } #partenze { grid-area: 1 / 2; overflow-y: auto; scrollbar-width: none; justify-content: safe center; gap: 8px } #cartina .tasti { grid-area: 2 / 2; gap: 8px } #chiudiCartina { grid-area: 3 / 2 }
+  .mappa { grid-area: 1 / 1 / -1 / 2 } #partenze { grid-area: 1 / 2; overflow-y: auto; scrollbar-width: none; justify-content: safe center; gap: 8px } #cartina .tasti { grid-area: 2 / 2 } #chiudiCartina { grid-area: 3 / 2 }
   .fila { margin: 0; padding-inline: 2px }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .fila button { flex-basis: 122px; padding-block: 5px } .fila button .ico { display: none } .fila button span { font-size: 19px }
-  #cartina .tasti button { min-height: 58px; padding-block: 6px } #cartina .tasti .ico { width: 26px; height: 26px } #chiudiCartina { min-height: 58px; font-size: 28px }
+  #cartina .tasti { gap: 10px 6px } #cartina .tasti button { flex-direction: row; min-height: 44px; padding: 4px; border-radius: 16px } #cartina .tasti .ico { width: 22px; height: 22px } #cartina .tasti small { font-size: 14px } #partenze .fila { flex-shrink: 0 } #chiudiCartina { min-height: 58px; font-size: 28px }
 }
 @media (min-width: 700px) and (min-height: 1000px) { .fila { flex-wrap: wrap; justify-content: center; overflow: visible } .fila button { flex-basis: 126px; padding-inline: 4px } .cartina #cartina { padding-inline: 24px; gap: 18px } .fila { margin: 0 -10px } }
 
@@ -373,3 +377,4 @@ body:has(#trickCarta.su, #trickOra.su) #avviso { opacity: 0 }
 @media (orientation: portrait) { #mio.guarda .foglio { top: 54% } }
 @media (orientation: landscape) { #pezzo { left: calc(86px + var(--sx)); right: auto; bottom: 0; width: calc(100vw - min(560px, 54vw) - 104px - var(--sx)) } }
 .capo.guardato { outline: 4px solid var(--blu) }
+@media (min-width: 1200px) and (orientation: landscape) { #cartina .tasti { grid-template-columns: repeat(8, minmax(0, 1fr)) } }

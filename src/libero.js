@@ -1,4 +1,5 @@
 // Sci libero a Racines: vai dove vuoi, la pendenza è quella vera, le seggiovie ti riportano su.
+import { calma } from './qualita.js'
 import { Discesa, raccoltoDa, spigoloDa } from './fisica.js'
 import { limita } from './corpo.js'
 import { avanza, imbarca, uscita } from './salita.js'
@@ -131,21 +132,23 @@ export class Giro {
 
 /** La cartina: rilievo ombreggiato, piste, impianti, rifugi e dove sei. */
 export class Mappa {
+  /** `pronta`: il disegno arriva a righe, senza fermare la pagina. */
   constructor(mondo) {
-    this.M = mondo; const M = mondo.M, w = M.w, h = M.h
+    this.M = mondo; const M = mondo.M; this.P = (p) => [(p[0] - M.x0) / M.passo, (p[1] - M.z0) / M.passo]
+    this.pronta = this.rilievo(mondo, M, M.w, M.h)
+  }
+  async rilievo(mondo, M, w, h) {
     const base = this.base = document.createElement('canvas'); base.width = w; base.height = h
     const x = base.getContext('2d'), img = x.createImageData(w, h), q = mondo.q
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    for (let j = 0; j < h; j++, await calma()) for (let i = 0; i < w; i++) {
       const k = j * w + i, gx = (q[j * w + Math.min(w - 1, i + 2)] - q[j * w + Math.max(0, i - 2)]) / 20, gz = (q[Math.min(h - 1, j + 2) * w + i] - q[Math.max(0, j - 2) * w + i]) / 20
       const luce = limita(0.82 + (gx * 0.55 + gz * 0.55) * 0.5, 0.45, 1.05), quota = q[k] + M.h0
       const bosco = mondo.bosco(M.x0 + i * M.passo, M.z0 + j * M.passo, q[k], mondo.piste.vicina(M.x0 + i * M.passo, M.z0 + j * M.passo, this.p ??= {}).margine) > 0.45
-      const c = bosco ? [150, 182, 163] : [236, 241, 248]
-      img.data.set([c[0] * luce, c[1] * luce, c[2] * luce, 255], k * 4)
+      const D = img.data, K = k * 4; D[K] = (bosco ? 150 : 236) * luce; D[K + 1] = (bosco ? 182 : 241) * luce; D[K + 2] = (bosco ? 163 : 248) * luce; D[K + 3] = 255
     }
     x.putImageData(img, 0, 0)
     // Il solo rilievo serve alla cartina grande, che ridisegna piste e impianti a fuoco.
     const suolo = this.suolo = document.createElement('canvas'); suolo.width = w; suolo.height = h; suolo.getContext('2d').drawImage(base, 0, 0)
-    this.P = (p) => [(p[0] - M.x0) / M.passo, (p[1] - M.z0) / M.passo]
     this.tracciati(x, 1)
   }
   /** Piste, impianti e rifugi; `u` è quanto vale un punto della cartina. */

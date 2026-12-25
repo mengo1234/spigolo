@@ -5,7 +5,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Pro
 const p = await b.newPage(); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 2 })
 p.on('pageerror', (e) => console.log('ERR', e.message))
 const dormi = (ms) => new Promise((r) => setTimeout(r, ms))
-await p.goto(process.env.INDIRIZZO ?? 'http://127.0.0.1:5410/'); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 40000 }); await dormi(1500)
+await p.goto(process.env.INDIRIZZO ?? 'http://127.0.0.1:5410/'); await p.waitForFunction("document.body.dataset.vivo", { timeout: 40000 }); await dormi(1500)
 await p.addScriptTag({ type: 'module', url: '/prove/attore.js' }); await p.waitForFunction('window.attore')
 await p.evaluate(() => { window.lunghi = []; window.t0 = performance.now(); let u = t0; const f = (t) => { const S = __s.S, sc = __s.scena; if (t - u > 60) lunghi.push([Math.round(t - t0), Math.round(t - u), S?.passo ?? '-', S?.fase ?? '-', S?.d ? Math.round(S.d.s) : 0, sc.r.info.programs.length]); u = t; requestAnimationFrame(f) }; requestAnimationFrame(f) })
 await p.evaluate(() => attore.posa(attore.POSE.dritto)); p.evaluate((i) => __s.avvia(__s.GARE.find((l) => l.id === i)), pista)

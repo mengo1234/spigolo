@@ -9,7 +9,7 @@
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icona.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/src/stile.css">
 </head>
-<body data-schermo="carica">
+<body data-schermo="casa">
 <!-- Le figurine dei tasti, disegnate qui: niente file da scaricare. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-via" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.9c0-1.2 1.3-1.9 2.3-1.3l11 6.9c1 .6 1 2.1 0 2.7l-11 6.9c-1 .6-2.3-.1-2.3-1.3z"/></symbol>
@@ -26,6 +26,7 @@
   <symbol id="i-sci" viewBox="0 0 24 24"><circle fill="currentColor" cx="16" cy="3.8" r="2.6"/><path fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" d="M13.2 8.2L9 11.6l4.6 3-1.8 4.2M13.2 8.2l3 3.6 4-.4"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M2.6 15.4l15.6 5.8c1.3.4 2.6 0 3.2-1"/></symbol>
   <symbol id="i-voce" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9.5C3 8.700 3.7 8 4.5 8H7l4.500-3.8c.6-.5 1.5-.1 1.500.7v14.200c0 .8-.9 1.2-1.5.7L7 16H4.5c-.8 0-1.5-.7-1.5-1.5z"/><path class="onde" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" d="M16.3 8.8a4.6 4.6 0 0 1 0 6.400M19 6a8.700 8.700 0 0 1 0 12"/><path class="muta" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" d="M16.500 9.500l5 5m0-5l-5 5"/></symbol>
   <symbol id="i-timbro" viewBox="0 0 24 24"><rect fill="currentColor" x="8" y="2" width="8" height="13" rx="4"/><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" d="M5 11a7 7 0 0 0 14 0M12 18v3.500M8.500 21.700h7"/></symbol>
+  <symbol id="i-qualita" viewBox="0 0 24 24"><path fill="currentColor" d="M3.500 14h2A1.500 1.500 0 0 1 7 15.500v4A1.500 1.500 0 0 1 5.500 21h-2A1.500 1.500 0 0 1 2 19.500v-4A1.500 1.500 0 0 1 3.500 14zM11 8.500h2a1.500 1.500 0 0 1 1.500 1.500v9.500A1.500 1.500 0 0 1 13 21h-2a1.500 1.500 0 0 1-1.500-1.500V10A1.500 1.500 0 0 1 11 8.500zM18.500 3h2A1.500 1.500 0 0 1 22 4.500v15a1.500 1.500 0 0 1-1.500 1.500h-2a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 18.500 3z"/></symbol>
   <symbol id="i-foto" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M8.6 3.800c.3-.5.8-.8 1.400-.8h4c.6 0 1.100.3 1.400.8L16.6 6H19a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h2.400zM12 9a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zm0 2.200a2.300 2.300 0 1 1 0 4.600 2.300 2.300 0 0 1 0-4.600z"/></symbol>
   <symbol id="i-tempo" viewBox="0 0 24 24"><circle fill="currentColor" cx="12" cy="13.500" r="9.500"/><path fill="currentColor" d="M9 1.200h6v2.800H9z"/><path fill="none" style="stroke:var(--lancette,#0b2a52)" stroke-width="2.400" stroke-linecap="round" d="M12 8.600v5.100l3.300 2"/></symbol>
   <symbol id="i-velocita" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.500A11 11 0 0 1 23 14.500c0 2.1-.6 4-1.600 5.700-.3.5-.8.8-1.300.8H3.900c-.6 0-1.100-.3-1.300-.8A11 11 0 0 1 12 3.500z"/><path fill="none" style="stroke:var(--lancette,#0b2a52)" stroke-width="2.600" stroke-linecap="round" d="M12 14.500l4.500-4.500"/><circle style="fill:var(--lancette,#0b2a52)" cx="12" cy="14.500" r="2.200"/></symbol>
@@ -127,6 +128,7 @@
       <button id="opzVoce" aria-pressed="true" aria-label="Voce del maestro"><svg class="ico"><use href="#i-voce"/></svg><small>Voce</small></button>
       <button id="opzTimbro" aria-label="Cambia la voce"><svg class="ico"><use href="#i-timbro"/></svg><small>Timbro</small></button>
       <button id="opzCam" aria-label="Cambia fotocamera"><svg class="ico"><use href="#i-foto"/></svg><small>Davanti</small></button>
+      <button id="opzQual" aria-label="Qualità della grafica"><svg class="ico"><use href="#i-qualita"/></svg><small>Automatica</small></button>
       <button id="opzRitardo" aria-pressed="false" aria-label="Prova ritardo: mostra i numeri mentre scii"><svg class="ico"><use href="#i-tempo"/></svg><small>Ritardo</small></button>
     </nav>
     <button id="chiudiCartina" class="grande"><svg class="ico"><use href="#i-via"/></svg>Torna in pista</button>
@@ -161,6 +163,8 @@
   <b>Spigolo</b><span id="attesaT">Preparo la montagna</span>
   <div class="puntini" aria-hidden="true"><i></i><i></i><i></i></div>
 </div>
+<script>/* chi tocca Entra prima che il gioco sia arrivato non aspetta due volte: main.js riprende da qui */
+document.getElementById('aperta').onclick = function () { window.tocco = true; document.getElementById('attesaT').textContent = 'Un attimo'; document.body.dataset.schermo = 'carica' }</script>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
