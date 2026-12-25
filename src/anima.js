@@ -51,7 +51,7 @@ export class Anima {
     }
     const pianta = [0, 0]
     for (const [i, l] of ['S', 'D'].entries()) {
-      const w = sola ? 1 : fermo[l], p = pianta[i] = Math.sin(this.punta[i] * Math.PI) * (1 - uovo) * w, s = braccia['sotto' + l], a = braccia['sopra' + l], fuori = i ? 1 : -1
+      const w = sola ? 1 : fermo[l], q = this.punta[i], p = pianta[i] = (q > 0.75 ? (1 - q) / 0.25 : sfuma(0, 0.75, q)) * (1 - uovo) * w, s = braccia['sotto' + l], a = braccia['sopra' + l], fuori = i ? 1 : -1
       if (this.gioco) { s[2] += 0.3 * p; s[1] -= 0.12 * p; a[2] += 0.4 * p; a[0] += fuori * 0.5 * p; s[0] += fuori * 0.3 * p } // il braccio si apre e va avanti: si vede anche da dietro
       else { s[2] += 0.25 * p; s[1] -= 0.45 * p; a[2] += 0.3 * p } // nelle lezioni resta vicino a come stai davvero
       a[0] += fuori * ((0.1 * curva + (this.gioco ? 0.16 * fresca * (1 - uovo) : 0)) * w + (this.gioco ? 0.7 * spinge : 0)); s[1] += 0.02 * trema
@@ -61,7 +61,7 @@ export class Anima {
     const piega = posa.piega + this.molla + trema * 1.2 + curva * vel * 6 + Math.sin(this.t * 2.1) * 0.6 + (d.aria ? 8 : 0) + fresca * (5 + 3 * Math.sin(this.t * 6.5)) * limita(d.v / 8, 0, 1) + (this.gioco ? 14 * spinta : 0)
     const busto = Math.max(posa.bustoAvanti, this.gioco ? 20 + posa.piega * 0.22 : 0) + this.molla * 0.5 + vel * 4 + (this.gioco ? 30 * spinta : (d.raccolto ?? 0) * 20)
     return {
-      ...posa, braccia, uovo, punta: this.gioco ? pianta : [0, 0], spinge,
+      ...posa, braccia, uovo, punta: this.gioco ? pianta : [0, 0], fasePunta: [...this.punta], spinge, fresca: d.aria ? 0 : d.fresca ?? 0,
       angolazione: posa.angolazione * (1 - 0.5 * uovo),
       piega: limita(misto(piega, Math.max(piega, 102), uovo), 4, 105),
       bustoAvanti: misto(busto, Math.max(busto, 76), uovo),
