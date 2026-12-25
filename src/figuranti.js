@@ -103,7 +103,7 @@ export class Figuranti {
     if (Math.min(dv, dm) > MISURE.figuranti) return this.nascondi()
     this.n = 1; const W = this.base(capo), K = i.corsa
     // l'addetto: fa tre passi, si ferma a guardare la linea, torna
-    let [ax, az] = capo === 'valle' ? (this.cabine ? [-5.6, -2] : [-4.9, -0.6]) : (this.cabine ? [5.4, -3] : [5.3, 0.4]); const giro = 14, arrivi = capo === 'monte' && ((i.mia && i.mia.s > i.L - 9 ? (this.ospite = ora) : this.ospite ?? -99) > ora - 9), u = arrivi ? 0 : (ora % giro) / giro, va = smooth(0.08, 0.3, u) - smooth(0.58, 0.8, u), strada = va * 3.2, mosso = (u > 0.08 && u < 0.3) || (u > 0.58 && u < 0.8)
+    let [ax, az] = capo === 'valle' ? (this.cabine ? [-5.6, -3.9] : [-4.9, -0.6]) : (this.cabine ? [5.4, -3] : [5.3, 0.4]); const giro = 14, arrivi = capo === 'monte' && ((i.mia && i.mia.s > i.L - 9 ? (this.ospite = ora) : this.ospite ?? -99) > ora - 9), u = arrivi ? 0 : (ora % giro) / giro, va = smooth(0.08, 0.3, u) - smooth(0.58, 0.8, u), strada = va * 3.2, mosso = (u > 0.08 && u < 0.3) || (u > 0.58 && u < 0.8)
     const guarda = capo === 'valle' ? 1.15 : -1.15, dritto = u < 0.44 ? 0 : Math.PI, k = mosso ? 1 : 0, svolta = smooth(0.02, 0.08, u) * (1 - smooth(0.3, 0.36, u)) + smooth(0.52, 0.58, u) * (1 - smooth(0.8, 0.86, u))
     if (arrivi) { if (this.cabine) ax = 8.4, az = -6; else ax = 5.8, az = -5.2 } // arrivi tu: ti lascia passare
     const fine = Math.min(dv, dm) < 22 && this.vesti[1]; this.addetto.geometry = fine || this.vesti[0]
@@ -152,16 +152,16 @@ export class Figuranti {
       if (c % 4 === 1) continue
       const q = ((t + c * K.ogni) % K.T + K.T) % K.T
       for (let j = 0; j < 4 && n < this.piedi.length; j++) {
-        const s0 = valle ? -2.6 + j * 0.75 : i.L - 1.6 + j * 0.8, tq = K.quando(s0 - K.da) // quando la porta gli passa davanti
+        const s0 = valle ? -1.9 + j * 0.75 : i.L - 1.6 + j * 0.8, tq = K.quando(s0 - K.da) // quando la porta gli passa davanti
         if (valle) {
           const tau = ((tq - q) % K.T + K.T) % K.T; if (tau > K.ogni * 2) continue
-          const entra = 1 - smooth(0, 1.5, tau), r = Math.max(0, tau / K.ogni - 0.3), fila = r * 3.6, z = -s0 + 1.35 * (1 - entra) + Math.min(fila, 3.6 * 1.7), x = lato * (2.5 + 0.55 + 1.35 * (1 - entra) + 0.25 * (j % 2) * (1 - entra)), va = tau < 1.5 || r > 0
-          const o = this.piedi[n]; o.geometry = tau < 1.25 ? o.userData.senza : o.userData.con // sulla porta gli sci sono già nel portasci
-          this.passo(this.piedi[n++], W(x, z, su), Math.PI - lato * 1.1 * entra * (1 - entra) * 4 * -1, fila + entra * 1.6, va ? 0 : 1)
+          const entra = 1 - smooth(0, 2.6, tau), r = Math.max(0, tau / K.ogni - 0.3), fila = r * 3.6, z = -s0 + 1.1 * (1 - entra) ** 2 + Math.min(fila, 3.6 * 1.7), x = lato * (3.05 + (2.3 + 0.25 * (j % 2)) * (1 - entra * entra)), va = tau < 2.6 || r > 0 // la fila sta fuori dalle colonne: prima si va avanti, poi si taglia verso la porta
+          const o = this.piedi[n]; o.geometry = tau < 1.5 ? o.userData.senza : o.userData.con // sulla porta gli sci sono già nel portasci
+          this.passo(this.piedi[n++], W(x, z, su), Math.PI - lato * 1.1 * entra * (1 - entra) * 4 * -1, fila + entra * 2.7, va ? 0 : 1)
         } else {
           const tau = q - tq; if (tau < 0 || tau > 11) continue
           const esce = smooth(0, 1.6, tau), d = Math.max(0, tau - 1.1) * 1.15, o = this.piedi[n]; o.geometry = tau < 1.1 ? o.userData.senza : o.userData.con // appena fuori li sfila e se li mette in spalla
-          this.passo(this.piedi[n++], W(lato * (3.05 + 1.5 * esce + 0.05 * d), 1.6 - j * 0.8 + 0.8 * esce + d, su), lato * 1.4 * (1 - smooth(1, 2.2, tau)), esce * 1.5 + d, 0)
+          this.passo(this.piedi[n++], W(lato * (3.05 + 2.5 * esce + 0.02 * d), 1.2 - j * 0.8 + 0.8 * esce * esce + d, su), lato * 1.4 * (1 - smooth(1, 2.2, tau)), esce * 2.6 + d, 0)
         }
       }
     }

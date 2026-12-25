@@ -1,4 +1,4 @@
-// node prove/meccanica.mjs (server acceso, PORTA=5410): fune, morse, gomme e veicoli di ogni impianto vanno insieme? Confronta quello che dicono gli shader (fasi, passo) con dove stanno davvero i veicoli.
+// node prove/meccanica.mjs (server acceso, PORTA=5410): fune, morse, gomme e veicoli di ogni impianto vanno insieme, e la gente non attraversa le colonne? Confronta quello che dicono gli shader (fasi, passo) con dove stanno davvero i veicoli.
 import puppeteer from 'puppeteer-core'
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 400000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 const p = await b.newPage(); await p.setViewport({ width: 480, height: 320 }); p.setDefaultTimeout(200000); p.on('pageerror', (e) => console.log('ERR', e.message))
@@ -14,6 +14,11 @@ const R = await p.evaluate(async () => { const { teso } = await import('/src/fun
   } }
   for (let s = 14; s < i.L - 14; s += 0.5) { const a = teso(i, s, 1), c = teso(i, s + 0.5, 1); out.su = Math.max(out.su, a); out.salto = Math.max(out.salto, Math.abs(a - c)) }
   return out }) })
-let male = 0
+// chi sale e scende dalle cabine non deve passare dentro colonne e steccati
+const G = await p.evaluate(async () => { const A = __s.scena.ap, out = []; for (const i of A.impianti.filter((k) => k.tipo === 'cabinovia')) { A.prepara(i.valle[0], i.valle[1])
+  for (const q of i.stazioni) { const muri = (q.S.userData.muri ?? []).filter((m) => m.chiuso); let dentro = 0, tot = 0; q.S.updateMatrixWorld(true); const inv = q.S.matrixWorld.clone().invert()
+    for (let t = 0; t < 60; t += 0.25) { i.vivi?.muovi(q.x, q.z, 40 + t, 40 + t); for (const o of i.vivi?.piedi ?? []) if (o.visible) { const l = o.position.clone().applyMatrix4(inv); tot++; if (muri.some((m) => { const X = m.p.map((k) => k[0]), Z = m.p.map((k) => k[1]); return l.x > Math.min(...X) - 0.2 && l.x < Math.max(...X) + 0.2 && l.z > Math.min(...Z) - 0.2 && l.z < Math.max(...Z) + 0.2 })) dentro++ } }
+    out.push({ nome: i.nome, stazione: i.stazioni.indexOf(q) ? 'monte' : 'valle', visti: tot, dentro }) } } return out })
+let male = 0; for (const g of G) { const ok = g.dentro === 0 && g.visti > 0; if (!ok) male++; console.log(ok ? 'OK  ' : 'MALE', 'gente in stazione', JSON.stringify(g)) }
 for (const r of R) { const ok = r.fuori < 0.002 && r.tesa < 0.002 && r.gomme < 0.02 && r.su < 0.8 && r.salto < 0.06; if (!ok) male++; for (const k of ['fuori', 'tesa', 'su', 'gomme', 'salto']) r[k] = +r[k].toFixed(4); console.log(ok ? 'OK  ' : 'MALE', JSON.stringify(r)) }
-console.log(male ? `${male} impianti fuori passo` : 'Fune, morse, gomme e veicoli vanno insieme su tutti gli impianti'); await b.close(); process.exitCode = male ? 1 : 0
+console.log(male ? `${male} cose fuori posto` : 'Fune, morse, gomme e veicoli vanno insieme su tutti gli impianti'); await b.close(); process.exitCode = male ? 1 : 0
