@@ -1,0 +1,121 @@
+// La musica dei rifugi, suonata al volo con WebAudio: cassa dritta, tuba in «um-pa», fisarmonica e il coro che fa «hey!».
+// Il motivo è nostro (sedici battute in fa maggiore): nessun file e nessuna canzone esistente.
+export const BPM = 132
+const SEDICESIMO = 60 / BPM / 4
+/** A che battito siamo: un orologio solo, così chi balla va a tempo con quello che si sente. */
+export const battito = () => (performance.now() / 1000) * BPM / 60
+
+const nota = (m) => 440 * 2 ** ((m - 69) / 12)
+// accordi: [basso fondamentale, basso di quinta, le tre voci del «pa»]
+const FA = [41, 36, [57, 60, 65]], REm = [38, 45, [57, 62, 65]], SIb = [46, 41, [58, 62, 65]], DO7 = [36, 43, [55, 58, 64]]
+const GIRO = [FA, REm, SIb, DO7, FA, REm, DO7, FA, SIb, FA, DO7, FA, SIb, FA, DO7, FA] // strofa (8) e ritornello (8)
+// il motivo, una battuta per riga in ottavi: numero = nota, _ = continua, . = pausa
+const MOTIVO = [
+  '72 . 69 72 77 _ 76 72', '74 _ 69 . 74 76 77 .', '74 . 74 72 70 _ 74 77', '76 _ 72 _ 67 . 70 .',
+  '72 . 69 72 77 _ 79 81', '81 _ 77 . 74 77 81 .', '79 77 76 74 72 74 76 79', '77 _ _ . 72 . 77 .',
+  '74 77 . 74 82 _ 81 .', '81 . 77 . 72 _ . .', '79 . 76 79 82 _ 79 76', '77 _ 81 _ 77 . . .',
+  '74 77 . 74 82 _ 84 .', '81 . 84 . 81 77 . 72', '76 79 82 81 79 76 74 76', '77 _ _ _ . . . .',
+].map((riga) => riga.split(' '))
+
+const DURATA = 256 * SEDICESIMO // le sedici battute del giro
+
+/** L'arrangiamento si scrive una volta sola in un contesto fuori linea (a pezzetti, per non fermare il gioco) e poi si suona
+ *  in ciclo: in gara non si crea più una nota, c'è una sola sorgente che gira. */
+let disco = null
+export const incidi = () => (disco ??= (async () => {
+  const c = new OfflineAudioContext(1, Math.ceil(32000 * DURATA), 32000), o = new Orchestra(c)
+  for (let i = 0; i < 256; i++) { o.scrivi(i, i * SEDICESIMO); if (i % 3 === 2) await new Promise((r) => setTimeout(r, 12)) }
+  o.lfo.stop(DURATA)
+  return c.startRendering()
+})())
+
+/** La festa come la sente chi scia: volume, ovattata da lontano, da che parte. */
+export class Schlager {
+  constructor() { this.c = null; this.forza = 0; this.buf = null; this.sorgente = null }
+
+  collega(c, uscita) {
+    if (this.c === c) return
+    this.chiudi(); this.c = c
+    this.volume = c.createGain(); this.volume.gain.value = 0
+    this.lontano = c.createBiquadFilter(); this.lontano.type = 'lowpass'; this.lontano.frequency.value = 800 // da lontano arriva ovattata
+    this.lato = c.createStereoPanner ? c.createStereoPanner() : c.createGain()
+    this.lontano.connect(this.volume).connect(this.lato).connect(uscita)
+    incidi().then((b) => (this.buf = b)).catch((e) => console.warn('[musica]', e))
+  }
+
+  /** Da chiamare a ogni quadro. forza 0–1 (quanto si sente), taglio in Hz, lato −1..1. Se smetti di chiamarlo, sfuma da sola. */
+  suona(forza, taglio, lato) {
+    const c = this.c; if (!c || c.state !== 'running') return
+    const t = c.currentTime, v = this.volume.gain
+    v.cancelScheduledValues(t); v.setTargetAtTime(forza * 0.55, t, 0.12); v.setTargetAtTime(0, t + 0.6, 0.08)
+    this.lontano.frequency.setTargetAtTime(taglio, t, 0.15)
+    this.lato.pan?.setTargetAtTime(lato, t, 0.1)
+    this.forza = forza
+    if (forza < 0.004 || !this.buf) return // zitta: la sorgente si ferma da sé
+    // il disco gira a tempo con l'orologio comune (chi balla segue quello): se si sfasa, per esempio dopo una pausa, si rimette a posto
+    const giusto = (battito() % 64) * SEDICESIMO * 4
+    if (this.sorgente) {
+      const va = (t - this.partita) % DURATA, scarto = Math.abs(va - giusto)
+      if (Math.min(scarto, DURATA - scarto) < 0.09) return void this.sorgente.stop(t + 2) // se nessuno chiama più (pausa, uscita) si spegne da sé
+      this.ferma()
+    }
+    const s = c.createBufferSource(); s.buffer = this.buf; s.loop = true; s.connect(this.lontano); s.start(t, giusto); s.stop(t + 2)
+    s.onended = () => { s.disconnect(); if (this.sorgente === s) this.sorgente = null }
+    this.sorgente = s; this.partita = t - giusto
+  }
+  ferma() { try { this.sorgente?.stop() } catch { /* già ferma */ } this.sorgente?.disconnect(); this.sorgente = null }
+  chiudi() { if (!this.c) return; this.ferma(); this.volume.disconnect(); this.lato.disconnect(); this.c = null }
+}
+
+/** Gli strumenti, dentro un contesto qualsiasi. */
+class Orchestra {
+  constructor(c) {
+    this.c = c
+    const stretta = c.createDynamicsCompressor(); stretta.threshold.value = -14; stretta.ratio.value = 4; stretta.release.value = 0.18
+    this.bus = c.createGain(); this.bus.gain.value = 0.9
+    this.bus.connect(stretta).connect(c.destination)
+    const n = c.sampleRate, b = c.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1
+    this.fruscio = b
+    // il tremolo della fisarmonica: un mantice solo per tutte le note
+    this.mantice = c.createGain(); this.mantice.gain.value = 1; this.mantice.connect(this.bus)
+    const lfo = c.createOscillator(), q = c.createGain(); lfo.frequency.value = 6.2; q.gain.value = 0.16; lfo.connect(q).connect(this.mantice.gain); lfo.start(); this.lfo = lfo
+  }
+
+  scrivi(passo, t) {
+    const s = passo % 16, battuta = Math.floor(passo / 16) % GIRO.length, [fondo, quinta, voci] = GIRO[battuta], ritornello = battuta >= 8
+    if (s % 4 === 0) this.cassa(t)
+    if (s === 4 || s === 12) this.mani(t)
+    if (s % 4 === 2) { this.piatto(t); for (const m of voci) this.onda(t, nota(m), 0.11, 0.05, 'sawtooth', 1900) } // il «pa» in levare
+    if (s % 4 === 0) this.tuba(t, nota(s % 8 === 0 ? fondo : quinta)) // l'«um» sul battere
+    if (ritornello && s % 2 === 1) this.piatto(t, 0.02)
+    if (s % 2 === 0) { // il motivo
+      const riga = MOTIVO[battuta], k = s / 2, m = riga[k]
+      if (m !== '.' && m !== '_') { let lunga = 1; while (riga[k + lunga] === '_') lunga++; this.fisa(t, nota(+m), lunga * SEDICESIMO * 2) }
+    }
+    if (ritornello && battuta % 2 === 1 && s === 12) this.hey(t) // tutti insieme
+  }
+
+  /** Inviluppo: attacco netto e coda. */
+  env(t, vol, durata, dove = this.bus, attacco = 0.006) { const g = this.c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attacco); g.gain.exponentialRampToValueAtTime(0.001, t + durata); g.connect(dove); return g }
+  osc(tipo, f, t, fine) { const o = this.c.createOscillator(); o.type = tipo; o.frequency.setValueAtTime(f, t); o.start(t); o.stop(fine + 0.02); return o }
+  filtro(tipo, f, q = 0.7) { const k = this.c.createBiquadFilter(); k.type = tipo; k.frequency.value = f; k.Q.value = q; return k }
+  onda(t, f, durata, vol, tipo, taglio) { const k = this.filtro('lowpass', taglio); this.osc(tipo, f, t, t + durata).connect(k).connect(this.env(t, vol, durata)) }
+  sbuffo(t, durata, vol, tipo, f, q) { const s = this.c.createBufferSource(); s.buffer = this.fruscio; const k = this.filtro(tipo, f, q); s.connect(k).connect(this.env(t, vol, durata, this.bus, 0.002)); s.start(t, Math.random() * 0.5, durata + 0.03) }
+  cassa(t) { const o = this.osc('sine', 155, t, t + 0.2); o.frequency.exponentialRampToValueAtTime(46, t + 0.13); o.connect(this.env(t, 0.75, 0.2, this.bus, 0.002)) }
+  mani(t) { for (const d of [0, 0.011, 0.024]) this.sbuffo(t + d, d > 0.02 ? 0.13 : 0.02, 0.26, 'bandpass', 1700, 1.1) }
+  piatto(t, vol = 0.075) { this.sbuffo(t, 0.05, vol, 'highpass', 7200, 0.7) }
+  tuba(t, f) { this.onda(t, f, 0.21, 0.24, 'square', 340); this.onda(t, f, 0.25, 0.2, 'sine', 900) }
+  fisa(t, f, durata) {
+    const k = this.filtro('lowpass', 2900), g = this.c.createGain(), fine = t + durata
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.072, t + 0.025); g.gain.setValueAtTime(0.064, Math.max(t + 0.03, fine - 0.05)); g.gain.linearRampToValueAtTime(0, fine)
+    k.connect(g).connect(this.mantice)
+    for (const [tipo, cent, ottava] of [['sawtooth', -9, 1], ['sawtooth', 9, 1], ['square', 0, 0.5]]) { const o = this.osc(tipo, f * ottava, t, fine); o.detune.value = cent; o.connect(k) }
+  }
+  /** La folla che urla «hey!»: cinque voci stonate fra loro dentro le due formanti della «e». */
+  hey(t) {
+    const durata = 0.34, a = this.filtro('bandpass', 620, 4), b = this.filtro('bandpass', 1850, 6), g = this.env(t, 0.55, durata, this.bus, 0.03)
+    a.connect(g); b.connect(g)
+    for (const f of [176, 209, 233, 294, 352]) { const o = this.osc('sawtooth', f * 0.94, t, t + durata); o.frequency.linearRampToValueAtTime(f * 1.12, t + 0.09); o.frequency.linearRampToValueAtTime(f * 0.9, t + durata); o.connect(a); o.connect(b) }
+    this.sbuffo(t, 0.09, 0.1, 'bandpass', 2400, 0.8) // l'«h»
+  }
+}

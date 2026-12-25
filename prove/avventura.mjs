@@ -33,7 +33,7 @@ await p.waitForFunction('!__s.S.R.extra.gare.attiva', { timeout: 20000 }).catch(
 for (let k = 0; k < 5; k++) {
   const r = await p.evaluate((k) => { const r = __s.S.R.extra.sorprese.rampe[k]; return [r.x - r.tx * 9, r.z - r.tz * 9, Math.atan2(r.tx, -r.tz)] }, k)
   await vai(...r, 10); await stato(() => { __s.S.d.immune = 9 })
-  const volo = await p.evaluate(async () => { const t = performance.now(); let alto = 0, aria = 0; while (performance.now() - t < 2200) { const d = __s.S.d; if (d.aria) { aria = Math.max(aria, d.aria); alto = Math.max(alto, d.y - d.mondo.altezza(d.x, d.z)) } await new Promise((r) => requestAnimationFrame(r)) } return [+aria.toFixed(2), +alto.toFixed(2)] })
+  const volo = await p.evaluate(async () => { const t = performance.now(); let alto = 0, aria = 0; while (performance.now() - t < 9000 && !(aria && !__s.S.d.aria && performance.now() - t > 2200)) { const d = __s.S.d; if (d.aria) { aria = Math.max(aria, d.aria); alto = Math.max(alto, d.y - d.mondo.altezza(d.x, d.z)) } await new Promise((r) => requestAnimationFrame(r)) } return [+aria.toFixed(2), +alto.toFixed(2)] })
   console.log('trampolino', k, '[secondi in aria, metri]', volo)
   if (k === 0) { await vai(...r, 10); await dormi(1050); await foto('a_salto') }
 }

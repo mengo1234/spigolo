@@ -148,7 +148,7 @@ function spezzata(a, b, c, morbido = 0.1) {
 }
 
 // ───────── Zone: ognuna è un pezzo di un certo colore (parte * 64 + numero)
-const PARTE = { busto: 1, braccio: 2, gamba: 3, viso: 4, casco: 5, maschera: 6, berretto: 7, guanto: 8, scarpa: 9, sci: 10, bastone: 11, capelli: 12, sciarpa: 13, zaino: 14, tazza: 15, tavola: 16, collo: 17 }
+const PARTE = { busto: 1, braccio: 2, gamba: 3, viso: 4, casco: 5, maschera: 6, berretto: 7, guanto: 8, scarpa: 9, sci: 10, bastone: 11, capelli: 12, sciarpa: 13, zaino: 14, tazza: 15, tavola: 16, collo: 17, boccale: 18, birra: 19 }
 const Z = (parte, k = 0) => PARTE[parte] * 64 + k
 
 // ───────── Lo scheletro: dalla posa (in coordinate della persona: +z avanti, +x la sua sinistra, piedi a y = 0) ai punti del corpo
@@ -286,7 +286,7 @@ function busto(B, J, C, lod) {
 function braccio(B, J, C, i, lod) {
   const l = i ? -1 : 1, s = J.spalle[i], pre = s.clone().addScaledVector(J.sx, -l * 0.055).addScaledVector(J.su, -0.008)
   const P = spezzata(pre, J.gomiti[i], J.mani[i], 0.12)
-  const tagli = [[0, 0.07, 0.16, 0.24, 0.31, 0.4, 0.5, 0.58, 0.68, 0.79, 0.87, 0.93, 1], [0, 0.1, 0.24, 0.31, 0.45, 0.58, 0.79, 0.87, 1], [0, 0.24, 0.55, 0.79, 1]][lod]
+  const tagli = [[0, 0.07, 0.16, 0.24, 0.31, 0.39, 0.45, 0.5, 0.55, 0.61, 0.7, 0.79, 0.87, 0.93, 1], [0, 0.1, 0.24, 0.31, 0.43, 0.5, 0.58, 0.79, 0.87, 1], [0, 0.24, 0.5, 0.79, 1]][lod]
   const banda = (t) => (t < 0.24 ? 0 : t < 0.31 ? 1 : t < 0.58 ? 2 : t < 0.87 ? 3 : 4)
   tubo(B, { tagli, lati: [9, 6, 4][lod], centro: P, assi: J.sx.clone().add(V(0, 0.001, 0)), giro: i ? -Math.PI : 0, raggi: (t) => { const [a, b] = tab(MANICA, t), g = 1 + (C.piuma && t < 0.85 && t > 0.05 ? 0.1 * Math.abs(Math.sin(t * 6 * Math.PI)) : 0), k = (C.largo > 1 ? 1.14 : C.donna ? 0.93 : 1) * g; return [a * k, b * k] }, zona: (i_) => Z('braccio', banda((tagli[i_] + tagli[i_ + 1]) / 2)), uv: (u, t) => uvQ(Q.manica, u, 1 - t) })
   // guanto: manicotto, mano chiusa e pollice
@@ -298,12 +298,12 @@ function braccio(B, J, C, i, lod) {
   } else palla(B, w.clone().addScaledVector(v, 0.045), 0.045, 0.06, 0.05, q, 2, 4, Z('guanto'))
 }
 function gamba(B, J, C, i, lod) {
-  const st = J.cav[i], fine = J.ginocchia[i].clone().lerp(st, 0.83), P = spezzata(J.anche[i].clone().addScaledVector(J.su, 0.03), J.ginocchia[i], fine, 0.11)
-  const tagli = [[0, 0.1, 0.22, 0.34, 0.45, 0.52, 0.6, 0.72, 0.84, 0.92, 0.99, 1], [0, 0.15, 0.45, 0.6, 0.84, 0.99, 1], [0, 0.45, 0.6, 0.99, 1]][lod], lati = [10, 6, 4][lod]
+  const st = J.cav[i], fine = J.ginocchia[i].clone().lerp(st, 0.86), P = spezzata(J.anche[i].clone().addScaledVector(J.su, 0.03), J.ginocchia[i], fine, 0.13)
+  const tagli = [[0, 0.1, 0.22, 0.34, 0.41, 0.46, 0.5, 0.55, 0.61, 0.72, 0.84, 0.92, 0.985, 1], [0, 0.15, 0.4, 0.5, 0.6, 0.84, 0.99, 1], [0, 0.45, 0.6, 0.99, 1]][lod], lati = [10, 6, 4][lod]
   const banda = (t) => (t < 0.45 ? 0 : t < 0.6 ? 1 : t < 0.84 ? 2 : 3)
   tubo(B, {
     tagli, lati, centro: P, assi: J.assB.clone().add(V(0, 0.001, 0)),
-    raggi: (t) => { if (t > 0.995) return [0.02, 0.02]; const [a, b] = tab(CALZONE, t), k = C.largo > 1 ? 1.16 + 0.1 * t : C.donna ? 0.92 : 1; return [a * k, b * k] },
+    raggi: (t) => { if (t > 0.995) return [0.062, 0.07]; const [a, b] = tab(CALZONE, t), k = C.largo > 1 ? 1.16 + 0.1 * t : C.donna ? 0.92 : 1; return [a * k, b * k] }, // l'orlo si stringe sul gambale
     zona: (i_, j) => { const a = -Math.PI / 2 + (j + 0.5) / lati * Math.PI * 2, fuori = (i ? -1 : 1) * Math.cos(a) > 0.85; return Z('gamba', banda((tagli[i_] + tagli[i_ + 1]) / 2) * 2 + (fuori ? 1 : 0)) },
     uv: (u, t) => uvQ(Q.gamba, u, 1 - t),
   })
@@ -357,6 +357,17 @@ function tavola(B, pos, q, lod) {
   }
 }
 
+/** Il boccale in mano: birra, schiuma e manico di vetro. `b` = quanto è inclinato verso la bocca (radianti). */
+function boccale(B, J, b, lod) {
+  const mano = J.mani[1], su = V(0, 1, 0).applyAxisAngle(V(1, 0, 0), -b), c = mano.clone().addScaledVector(mano.clone().sub(J.gomiti[1]).normalize(), 0.08).addScaledVector(su, 0.02)
+  const asta = (da, a, r, zona, lucido, lati) => tubo(B, { tagli: [0, 0.04, 0.96, 1], lati, centro: (t) => c.clone().addScaledVector(su, da + t * (a - da)), assi: V(1, 0, 0), raggi: (t) => (t < 0.01 || t > 0.99 ? [0.001, 0.001] : [r, r]), zona, lucido })
+  asta(-0.085, 0.06, 0.052, Z('birra'), 1, lod ? 6 : 9)
+  asta(0.055, 0.105, 0.057, Z('boccale'), 0, lod ? 6 : 9)
+  const lato = V(-1, 0, 0)
+  for (const [y, z] of [[0.035, 0.075], [-0.045, 0.075]]) scatola(B, c.clone().addScaledVector(su, y).addScaledVector(lato, z), 0.05, 0.016, 0.016, null, Z('boccale', 1), 1)
+  scatola(B, c.clone().addScaledVector(su, -0.005).addScaledVector(lato, 0.1), 0.016, 0.096, 0.016, null, Z('boccale', 1), 1)
+}
+
 /** Dalla posa risolta a tutti i pezzi. */
 function figura(B, J, C, lod) {
   busto(B, J, C, lod)
@@ -374,6 +385,7 @@ function figura(B, J, C, lod) {
     tavola(B, J.tavola.p, J.tavola.q, lod)
     if (lod < 2) for (const f of J.piedi) { const M = new THREE.Matrix4().compose(f.p, f.q, V(1, 1, 1)); scatola(B, V(0, -0.102, 0.02).applyMatrix4(M), 0.15, 0.025, 0.26, f.q, Z('tavola', 2), 1); scatola(B, V(0, 0.0, -0.092).applyMatrix4(M), 0.11, 0.19, 0.022, f.q, Z('tavola', 2), 1) }
   }
+  if (C.boccale && lod < 2) boccale(B, J, J.sorso ?? 0, lod)
   if (J.spalla) { // gli sci in spalla, soletta contro soletta
     const q = J.spalla.q; for (const s of [-1, 1]) sci(B, J.spalla.p.clone().add(V(s * 0.022, 0, 0).applyQuaternion(q)), q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), s * Math.PI / 2)), lod)
   }
@@ -401,20 +413,22 @@ const piantati = (J, x, z) => [0, 1].map((i) => ({ p: J.mani[i].clone().addScale
 const impugnati = (J, dirs_) => [0, 1].map((i) => dirs_[i] && { p: J.mani[i].clone().addScaledVector(J.mani[i].clone().sub(J.gomiti[i]).normalize(), 0.055), d: dirs_[i](i) })
 
 /** Posa dello sci: piega, spigolo (+ = curva a destra), busto, braccia; come quella del maestro. */
-function posaSci({ piega = 52, spigolo = 0, avanti = 30, braccia = [[0.4, -0.78, 0.46], [0.02, -0.05, 1]], punta = null }) {
+function posaSci({ piega = 52, spigolo = 0, avanti = 30, braccia = [[0.4, -0.78, 0.46], [0.02, -0.05, 1]], punta = null, torsione = 0 }) {
   const e = spigolo, s = Math.sign(e), fi = e * 0.74 * R, b = 0.165 + 0.02 * Math.min(1, Math.abs(e) / 40), G = gambe(piega)
   const anca = V(-Math.sin(fi) * (G.h - SUOLA), SUOLA + Math.cos(fi) * (G.h - SUOLA), -G.dietro)
   const piedi = [0, 1].map((i) => { const interno = lato(i) === -s, z = (interno ? 0.09 : -0.03) * Math.min(1, Math.abs(e) / 35), q = euler(0, 0, e * R * (interno ? 0.94 : 1)); return { p: V(lato(i) * b, SUOLA + 0.012, z), q, sci: true } })
   const inclinazione = (e * 0.74 - s * Math.min(26, Math.abs(e) * 0.52) * 1.35)
   const br = dirs(braccia)
   if (punta !== null) br[punta] = { d: [V(lato(punta) * 0.34, -0.66, 0.66), V(lato(punta) * 0.06, -0.12, 1)] }
+  const qt = new THREE.Quaternion().setFromAxisAngle(Y, torsione * R) // spalle e braccia guardano a valle mentre gli sci girano (+ = verso la sua sinistra)
+  br.forEach((b) => b.d.forEach((v) => v.applyQuaternion(qt)))
   return {
-    ...inclina(avanti, inclinazione), anca, piedi, braccia: br, assB: V(Math.cos(e * 0.3 * R), Math.sin(e * 0.3 * R), 0),
+    ...inclina(avanti, inclinazione, torsione), anca, piedi, braccia: br, assB: V(Math.cos(e * 0.3 * R), Math.sin(e * 0.3 * R), 0),
     ginocchia: [0, 1].map((i) => V(-Math.sin(e * R) * 0.35 + lato(i) * 0.06, 0.1, 1)), senzaZaino: false,
     rifinisci: (J) => {
       J.sci = J.piedi.map((f) => ({ p: f.p.clone().add(V(0, -SUOLA, 0).applyQuaternion(f.q)), q: f.q }))
       J.sci.forEach((c) => (c.p.y = Math.max(c.p.y, 0)))
-      J.bastoni = impugnati(J, [0, 1].map((i) => () => (punta === i ? V(lato(i) * 0.3, -0.92, 0.12) : V(lato(i) * 0.2 - Math.sin(fi) * 0.25, -0.66, -0.72))))
+      J.bastoni = impugnati(J, [0, 1].map((i) => () => (punta === i ? V(lato(i) * 0.3, -0.92, 0.12) : V(lato(i) * 0.2 - Math.sin(fi) * 0.25, -0.66, -0.72)).applyQuaternion(qt)))
     },
   }
 }
@@ -590,6 +604,8 @@ function tinta(P, zona) {
     case PARTE.zaino: return k ? colore(B) : scuro(A === '#f4f6f8' ? '#3a4048' : A, 0.42)
     case PARTE.tazza: return colore(P.posa % 2 ? '#f4f2ec' : '#b8202a')
     case PARTE.tavola: return colore(k === 0 ? P.sci : '#15181d')
+    case PARTE.birra: return colore('#d98a0b')
+    case PARTE.boccale: return colore(k ? '#dfe6ee' : '#fff6e0')
   }
   return colore('#ffffff')
 }
@@ -630,24 +646,191 @@ const SPORT = { piega: 52, avanti: 30 }
 const mosseSci = () => [
   () => posaSci(SPORT), () => posaSci({ spigolo: 34, piega: 58, avanti: 32 }), () => posaSci({ spigolo: -34, piega: 58, avanti: 32 }), () => posaSci({ piega: 78, avanti: 46, braccia: [[0.3, -0.7, 0.64], [-0.2, 0.1, 0.97]] }),
   ...CADUTA_ALTRI.map((t) => () => cadutaSci(t)), () => protesta([[-0.5, 0.45, 0.74], [0.1, 1, 0.15]]), () => protesta([[-0.62, 0.3, 0.72], [0.45, 0.75, 0.48]]),
-  () => posaSci({ ...SPORT, punta: 0 }), () => posaSci({ ...SPORT, punta: 1 }),
+  () => posaSci({ ...SPORT, punta: 0 }), () => posaSci({ ...SPORT, punta: 1 }), () => spazzaneve(),
+  // 14-15 la conduzione dell'esperto: tanto angolo, molto giù; 16 la distensione fra una curva e l'altra
+  () => posaSci({ spigolo: 50, piega: 70, avanti: 36, braccia: [[0.54, -0.66, 0.5], [0.14, 0.02, 1]] }), () => posaSci({ spigolo: -50, piega: 70, avanti: 36, braccia: [[0.54, -0.66, 0.5], [0.14, 0.02, 1]] }),
+  () => posaSci({ piega: 32, avanti: 22, braccia: [[0.42, -0.82, 0.4], [0.05, -0.24, 0.97]] }),
+  // 17-18 il busto girato a destra e a sinistra (contro-rotazione), 19-20 lo spazzaneve che gira, 21-22 la frenata a sci di traverso
+  () => posaSci({ ...SPORT, torsione: -30 }), () => posaSci({ ...SPORT, torsione: 30 }), () => spazzaneve(1), () => spazzaneve(-1),
+  () => frenata(1), () => frenata(-1),
 ]
+/** La frenata «da hockey»: lamine piantate (lean verso destra se s = 1), giù col sedere, il busto che guarda dove si andava. */
+const frenata = (s) => posaSci({ spigolo: 40 * s, piega: 76, avanti: 30, torsione: 34 * s, braccia: [[0.8, -0.42, 0.44], [0.26, 0.06, 0.96]] })
+/** La «pizza» del principiante: code larghe, punte vicine, busto un po' rigido e braccia avanti.
+ *  `gira` (+1 a destra, −1 a sinistra): per girare si mette il peso sullo sci di fuori, con tutto il busto. */
+function spazzaneve(gira = 0) {
+  const p = posaSci({ piega: 44, avanti: 22, braccia: [[0.55, -0.66 + Math.abs(gira) * 0.06, 0.5], [0.15, -0.05, 1]] })
+  p.piedi.forEach((f, i) => { f.p.x = lato(i) * 0.31; f.p.z = gira ? lato(i) * gira * -0.03 : 0; f.q = euler(0, -lato(i) * 0.3, lato(i) * (0.14 + (lato(i) * gira > 0 ? 0.1 : -0.05) * Math.abs(gira))) })
+  p.anca.y -= 0.03; p.anca.x += gira * 0.09 // il peso va sul piede di fuori (+x è il suo sinistro)
+  Object.assign(p, inclina(22, -gira * 11, gira * -8))
+  return p
+}
 const protesta = (d) => ({
   ...posaSci({ piega: 10, avanti: 10 }), braccia: [mano(0, 0.19, 1.05, 0.03, [1, 0.1, -0.5]), { d: d.map((a) => V(a[0], a[1], a[2])) }],
   rifinisci: (J) => { J.sci = J.piedi.map((f) => ({ p: f.p.clone().setY(0), q: f.q })); J.bastoni = impugnati(J, [(i) => V(0.25, -0.85, -0.45), (i) => V(-0.2, 0.85, -0.45)]) },
 })
+const PUNTE = () => dirs([[0.66, -0.72, 0.2], [0.55, -0.62, 0.56]], [[0.6, -0.78, 0.1], [0.3, -0.7, 0.65]])
+const TALLONI = () => dirs([[0.66, -0.3, 0.68], [0.36, -0.06, 0.93]], [[0.45, -0.5, 0.74], [0.1, -0.22, 0.97]])
 const mosseTavola = () => [
-  () => posaTavola({}), () => posaTavola({ taglio: 30, piega: 62, avanti: 30 }), () => posaTavola({ taglio: -30, piega: 58, avanti: 6 }), () => posaTavola({ piega: 82, avanti: 34 }),
+  () => posaTavola({}), () => posaTavola({ taglio: 30, piega: 56, avanti: 10, braccia: PUNTE() }), () => posaTavola({ taglio: -30, piega: 68, avanti: 36, braccia: TALLONI() }), () => posaTavola({ piega: 82, avanti: 34 }),
   ...CADUTA_ALTRI.map((_, n) => () => cadutaTavola(n)),
   () => posaTavola({ piega: 14, avanti: 8, braccia: [mano(0, 0.19, 1.05, 0.03), { d: [V(-0.5, 0.45, 0.74), V(0.1, 1, 0.15)] }] }),
   () => posaTavola({ piega: 14, avanti: 8, braccia: [mano(0, 0.19, 1.05, 0.03), { d: [V(-0.62, 0.3, 0.72), V(0.45, 0.75, 0.48)] }] }),
-  () => posaTavola({}), () => posaTavola({}),
+  () => posaTavola({}), () => posaTavola({}), () => posaTavola({ piega: 40, avanti: 16 }),
+  () => posaTavola({ taglio: 46, piega: 62, avanti: 10, braccia: PUNTE() }), () => posaTavola({ taglio: -46, piega: 74, avanti: 42, braccia: TALLONI() }), () => posaTavola({ piega: 30, avanti: 14 }),
+  () => posaTavola({}), () => posaTavola({}), () => posaTavola({}), () => posaTavola({}),
+  () => posaTavola({ taglio: 48, piega: 68, avanti: 16 }), () => posaTavola({ taglio: -48, piega: 76, avanti: 40 }),
+]
+
+// ───────── Chi sta fermo a bordo pista, sci ai piedi. L'ordine è quello di FERMO.
+export const FERMO = { in: 0, appoggiato: 1, sinistra: 2, destra: 3, parla: 4, indica: 5, allaccia: 6, seduto: 7, spinta: 8, saluta: 9, pesoS: 10, pesoD: 11, frenaD: 12, frenaS: 13, via: 14 }
+const conSci = (J) => (J.sci = J.piedi.map((f) => ({ p: f.p.clone().add(V(0, -SUOLA, 0).applyQuaternion(f.q)), q: f.q })))
+const piediSci = () => [0, 1].map((i) => ({ p: V(lato(i) * 0.14, SUOLA + 0.012, i ? 0.02 : -0.02), q: euler(0, lato(i) * 0.03, 0), sci: true }))
+/** Braccio destro dato per direzioni (x negativo = in fuori), il sinistro tiene il bastone piantato. */
+function fermoSci({ avanti = 7, fianco = 0, anca = [0, 0.95, -0.03], mani = null, destra = null, testa = [0, 0, 0], bastoni = [0.36, 0.34] }) {
+  const br = mani ?? [mano(0, 0.3, 1.01, 0.22), destra ?? mano(1, 0.3, 1.01, 0.22)]
+  return {
+    ...inclina(avanti, fianco), anca: V(...anca), piedi: piediSci(), ginocchia: [V(0.06, 0, 1), V(-0.06, 0, 1)], braccia: br, testa, senzaZaino: false,
+    rifinisci: (J) => {
+      conSci(J); J.bastoni = piantati(J, ...bastoni)
+      if (destra) J.bastoni[1] = { p: J.mani[1].clone(), d: V(-0.12, -1, 0.1) } // il bastone penzola dalla mano che gesticola
+    },
+  }
+}
+const mosseFermo = () => [
+  () => fermoSci({}),
+  () => fermoSci({ avanti: 30, anca: [0, 0.88, -0.14], mani: [mano(0, 0.1, 1.08, 0.42, [1, -0.6, -0.2]), mano(1, 0.1, 1.08, 0.42, [1, -0.6, -0.2])], testa: [-0.25, 0, 0], bastoni: [0.22, 0.62] }),
+  () => fermoSci({ testa: [0, 1.05, 0] }),
+  () => fermoSci({ testa: [-0.05, -1.05, 0] }),
+  () => fermoSci({ destra: { d: [V(-0.4, -0.66, 0.62), V(0.1, 0.36, 0.93)] }, testa: [0.06, 0.25, 0.1] }),
+  () => fermoSci({ avanti: 3, destra: { d: [V(-0.5, 0.18, 0.85), V(-0.1, 0.42, 0.9)] }, testa: [-0.12, -0.3, 0] }),
+  () => ({
+    ...inclina(58), anca: V(0, 0.66, -0.3), piedi: piediSci(), ginocchia: [V(0.3, 0, 1), V(-0.3, 0, 1)], braccia: [mano(0, 0.17, 0.4, 0.2, [1, 0, -0.3]), mano(1, 0.1, 0.34, 0.16, [1, 0, -0.3])], testa: [0.25, 0, 0],
+    rifinisci: (J) => { conSci(J); J.bastoni = [0, 1].map((i) => ({ p: V(lato(i) * (0.46 + i * 0.1), 0.05, 0.55), d: V(lato(i) * 0.04, 0, -1) })) },
+  }),
+  () => ({
+    ...inclina(-24), anca: V(0, 0.16, -0.46), piedi: [0, 1].map((i) => ({ p: V(lato(i) * 0.2, SUOLA + 0.012, 0.32 + i * 0.09), q: euler(0, lato(i) * 0.12, 0), sci: true })), ginocchia: [V(0.12, 1, 0.25), V(-0.12, 1, 0.25)],
+    braccia: [mano(0, 0.33, 0.1, -0.6, [1, 0.4, -0.3]), mano(1, 0.24, 0.62, 0.0, [1, -0.6, -0.2])], testa: [0.05, -0.2, 0.12],
+    rifinisci: (J) => { conSci(J); J.bastoni = [0, 1].map((i) => ({ p: V(lato(i) * (0.55 + i * 0.12), 0.05, -0.5 + i * 0.2), d: V(lato(i) * 0.1, 0, 1) })) },
+  }),
+  () => ({
+    ...inclina(46), anca: V(0, 0.84, -0.1), piedi: piediSci(), ginocchia: [V(0.06, 0, 1), V(-0.06, 0, 1)], braccia: [mano(0, 0.24, 0.74, -0.14, [0.4, 0.2, -1]), mano(1, 0.24, 0.74, -0.14, [0.4, 0.2, -1])], testa: [-0.42, 0, 0],
+    rifinisci: (J) => { conSci(J); J.bastoni = piantati(J, 0.32, -0.95) },
+  }),
+  () => fermoSci({ destra: { d: [V(-0.75, 0.62, 0.22), V(0.12, 1, 0.12)] }, testa: [-0.05, -0.15, -0.08] }),
+  () => fermoSci({ anca: [0.085, 0.93, -0.03], fianco: 5, testa: [0.02, 0.12, -0.05] }), () => fermoSci({ anca: [-0.085, 0.93, -0.03], fianco: -5, testa: [0.02, -0.12, 0.05] }),
+  () => frenata(1), () => frenata(-1), () => posaSci(SPORT),
+]
+/** Lo stesso per chi ha la tavola: in piedi di traverso, oppure seduto nella neve con la tavola davanti. */
+function fermoTavola({ avanti = 6, anca = [0, 0.95, 0], braccia = null, testa = [0, 0, 0] }) {
+  const q = euler(0, -Math.PI / 2, 0), f = (i) => ({ p: V(lato(i) * 0.27, SUOLA + 0.012, 0), q: euler(0, lato(i) * 0.15, 0), sci: true })
+  return { ...inclina(avanti), anca: V(...anca), piedi: [f(0), f(1)], ginocchia: [V(0.2, 0, 1), V(-0.2, 0, 1)], braccia: braccia ?? dirs([[0.24, -0.97, 0.04], [0.1, -0.95, 0.3]]), testa, rifinisci: (J) => (J.tavola = { p: V(0, 0.002, 0), q }) }
+}
+function sedutoTavola({ avanti = -6, braccia = null, testa = [0, 0, 0] }) {
+  const incl = euler(-0.42, 0, 0)
+  return {
+    ...inclina(avanti), anca: V(0, 0.17, -0.36), piedi: [0, 1].map((i) => ({ p: V(lato(i) * 0.27, 0.22, 0.3), q: incl.clone().multiply(euler(0, lato(i) * 0.15, 0)), sci: true })),
+    ginocchia: [V(0.25, 1, 0.2), V(-0.25, 1, 0.2)], braccia: braccia ?? [mano(0, 0.3, 0.1, -0.56, [1, 0.4, -0.3]), mano(1, 0.3, 0.1, -0.56, [1, 0.4, -0.3])], testa, senzaZaino: false,
+    rifinisci: (J) => (J.tavola = { p: V(0, 0.13, 0.33), q: incl.clone().multiply(euler(0, -Math.PI / 2, 0)) }),
+  }
+}
+const mosseFermoTavola = () => [
+  () => fermoTavola({}),
+  () => sedutoTavola({ avanti: 12, braccia: [mano(0, 0.2, 0.62, 0.05), mano(1, 0.2, 0.62, 0.05)] }),
+  () => fermoTavola({ testa: [0, 1.05, 0] }),
+  () => fermoTavola({ testa: [0, -1.05, 0] }),
+  () => fermoTavola({ braccia: [mano(0, 0.26, 0.92, 0.08), { d: [V(-0.4, -0.66, 0.62), V(0.1, 0.36, 0.93)] }], testa: [0.06, 0.2, 0.1] }),
+  () => fermoTavola({ braccia: [mano(0, 0.26, 0.92, 0.08), { d: [V(-0.5, 0.18, 0.85), V(-0.1, 0.42, 0.9)] }], testa: [-0.12, -0.3, 0] }),
+  () => sedutoTavola({ avanti: 30, braccia: [mano(0, 0.24, 0.42, 0.2), mano(1, 0.24, 0.42, 0.2)], testa: [0.2, 0, 0] }),
+  () => sedutoTavola({ testa: [0, -0.35, 0.1] }),
+  () => fermoTavola({ avanti: 28, anca: [0, 0.82, -0.12], braccia: dirs([[0.6, -0.7, 0.3], [0.4, -0.5, 0.75]]) }),
+  () => fermoTavola({ braccia: [mano(0, 0.26, 0.92, 0.08), { d: [V(-0.75, 0.62, 0.22), V(0.12, 1, 0.12)] }] }),
+  () => fermoTavola({ anca: [0.1, 0.92, 0], testa: [0, 0.2, 0] }), () => fermoTavola({ anca: [-0.1, 0.92, 0], testa: [0, -0.2, 0] }),
+  () => posaTavola({ taglio: 48, piega: 68, avanti: 16 }), () => posaTavola({ taglio: -48, piega: 76, avanti: 40 }), () => posaTavola({}),
+]
+
+// ───────── A piedi con gli scarponi: passo corto, caviglia bloccata. Sei fotogrammi del ciclo più quello da fermo.
+export const PASSO = 0.96 // metri percorsi in un ciclo: chi cammina avanza di questo e il piede a terra non scivola
+const A = PASSO / 4
+function posaPasso(k, conGliSci) {
+  const piedi = [0, 1].map((i) => {
+    const u = k === null ? 0 : (k + i * 0.5) % 1, v = u * 2 - 1
+    const [z, y, punta] = k === null ? [i ? 0.03 : -0.01, 0, 0] : u < 0.5 ? [A - 4 * A * u, 0, u > 0.34 ? 0.16 : u < 0.01 ? -0.2 : 0] : [-A + 2 * A * v, Math.sin(Math.PI * v) * 0.11, 0.38 * Math.cos(Math.PI * v)]
+    return piede(lato(i) * 0.11, SUOLA + y + Math.max(0, punta) * 0.07, z, lato(i) * 0.09, punta)
+  })
+  const s = k === null ? 0 : Math.sin(2 * Math.PI * k), z0 = piedi[0].p.z
+  const base = { ...inclina(k === null ? 4 : 9, -s * 3, -z0 * 16), anca: V(s * 0.035, 0.915 + Math.abs(s) * 0.028, 0), piedi, ginocchia: [V(0.05, 0, 1), V(-0.05, 0, 1)], senzaZaino: conGliSci, testa: [0, 0, 0] }
+  if (!conGliSci) return { ...base, braccia: [0, 1].map((i) => { const a = -lato(i) * z0 * 1.5; return { d: [V(lato(i) * 0.2, -0.96, a), V(lato(i) * 0.03, -0.9, a + 0.3)] } }) }
+  return {
+    ...base, braccia: [mano(0, 0.25, 0.9, 0.08 - z0 * 0.5), mano(1, 0.2, 1.37, 0.27, [0.7, -1, 0.3])],
+    rifinisci: (J) => { J.bastoni = impugnati(J, [() => V(0.06, -0.98, 0.1 - z0 * 0.6), null]); J.spalla = { p: V(-0.2, J.petto.y + 0.09, J.petto.z + 0.08), q: euler(0.22, -0.04, 0) } },
+  }
+}
+const mossePasso = (conGliSci) => [...[0, 1, 2, 3, 4, 5].map((n) => () => posaPasso(n / 6, conGliSci)), () => posaPasso(null, conGliSci)]
+/** Chi va e viene a piedi: due con gli sci in spalla, due a mani libere. */
+export const CAMMINATORI = [{ corpo: 0, chi: 17, sci: true }, { corpo: 2, chi: 33, sci: false }, { corpo: 4, chi: 48, sci: true }, { corpo: 5, chi: 71, sci: false }]
+
+// ───────── Colori per persona senza copiare la maglia: in GPU le mosse sono una texture per geometria, quindi la geometria
+// è una per corporatura e i colori arrivano da una tavolozza nel materiale (uno a persona, tutti con lo stesso programma).
+const ZONE = [['busto', 12], ['braccio', 5], ['gamba', 8], ['viso', 1], ['casco', 3], ['maschera', 4], ['berretto', 3], ['guanto', 2], ['scarpa', 2], ['sci', 3], ['bastone', 2], ['capelli', 1], ['sciarpa', 1], ['zaino', 2], ['tazza', 1], ['tavola', 3], ['collo', 1], ['boccale', 2], ['birra', 1]]
+  .flatMap(([parte, n]) => Array.from({ length: n }, (_, k) => Z(parte, k)))
+const INDICE = new Map(ZONE.map((z, i) => [z, i]))
+/** Aggiunge alla geometria (una volta) l'indice di tavolozza di ogni vertice. */
+function indicizza(g) {
+  if (!g.attributes.tinta) g.setAttribute('tinta', new THREE.Float32BufferAttribute(g.userData.zone.map((z) => INDICE.get(z) ?? 0), 1))
+  return g
+}
+function materialePersona(P) {
+  const m = new THREE.MeshStandardMaterial({ map: mappa, roughness: 0.74, side: THREE.DoubleSide })
+  const uTinte = { value: ZONE.map((z) => tinta(P, z)) }, uViso = { value: (P.viso ?? 0) * 0.25 }
+  m.onBeforeCompile = (s) => {
+    materialeGente.onBeforeCompile(s)
+    s.uniforms.uTinte = uTinte; s.uniforms.uViso = uViso
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tinta; uniform vec3 uTinte[${ZONE.length}]; uniform float uViso; varying vec3 vTinta;`)
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n if (lucido < -0.5) vMapUv.x += uViso;\n#endif')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTinta = uTinte[int(tinta + 0.5)];')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTinta;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vTinta;')
+  }
+  m.customProgramCacheKey = () => 'gente-tavolozza'
+  return m
+}
+
+// ───────── La festa dopo lo sci: in piedi con gli scarponi, ai tavoli, sul palco. L'ordine è quello di FESTA.
+export const FESTA = { balloA: 0, balloB: 1, hey: 2, mani: 3, brindisi: 4, sorso: 5, calmo: 6, seduto: 7, mangia: 8, alza: 9, piegato: 10, dj: 11, fisaA: 12, fisaB: 13 }
+const inFesta = ({ avanti = 4, fianco = 0, anca = [0, 0.95, 0], piedi = 0.17, braccia, testa = [0, 0, 0], sorso = 0 }) => ({
+  ...inclina(avanti, fianco), anca: V(...anca), piedi: [piede(piedi, SUOLA, 0.02, 0.22), piede(-piedi, SUOLA, -0.02, -0.22)], ginocchia: [V(0.22, 0, 1), V(-0.22, 0, 1)], braccia, testa, senzaZaino: true, rifinisci: (J) => (J.sorso = sorso),
+})
+const aTavola = (avanti, braccia, testa, sorso = 0) => ({ ...seduta(0.66, avanti, braccia, testa), rifinisci: (J) => (J.sorso = sorso) })
+const POSE_FESTA = [
+  () => inFesta({ fianco: 7, anca: [0.06, 0.91, 0], braccia: [mano(0, 0.44, 1.56, 0.12, [1, -1, -0.2]), mano(1, 0.3, 1.14, 0.3)], testa: [0, 0.25, 0.12] }),
+  () => inFesta({ fianco: -7, anca: [-0.07, 0.9, 0], braccia: [mano(0, 0.32, 1.1, 0.3), mano(1, 0.44, 1.6, 0.12, [1, -1, -0.2])], testa: [0, -0.25, -0.12] }),
+  () => inFesta({ avanti: -6, anca: [0, 0.99, 0], braccia: [mano(0, 0.34, 1.86, 0.06, [1, 0, -0.3]), mano(1, 0.34, 1.86, 0.06, [1, 0, -0.3])], testa: [-0.22, 0, 0] }),
+  () => inFesta({ avanti: 10, anca: [0, 0.88, -0.04], braccia: [mano(0, 0.04, 1.28, 0.4), mano(1, 0.04, 1.28, 0.4)], testa: [0.1, 0, 0] }),
+  () => inFesta({ avanti: 0, braccia: [mano(0, 0.26, 0.94, 0.06), { d: [V(-0.3, 0.5, 0.8), V(0.12, 0.82, 0.55)] }], testa: [-0.12, 0.15, 0] }),
+  () => inFesta({ avanti: -7, braccia: [mano(0, 0.26, 0.94, 0.02), mano(1, 0.06, 1.46, 0.23, [1, -0.5, 0])], testa: [-0.3, 0, 0], sorso: 0.95 }),
+  () => inFesta({ braccia: [dirs(GIU)[0], mano(1, 0.2, 1.1, 0.26)], testa: [0, 0.2, 0.04] }),
+  () => aTavola(8, [mano(0, 0.15, 0.845, 0.36, [1, -0.4, -0.5]), mano(1, 0.15, 0.89, 0.36, [1, -0.4, -0.5])], [0.04, 0.25, 0]),
+  () => aTavola(17, [mano(0, 0.14, 0.845, 0.34, [1, -0.3, -0.5]), mano(1, 0.07, 1.24, 0.3, [1, -1, 0])], [0.18, -0.05, 0], 0.6),
+  () => aTavola(-4, [mano(0, 0.15, 0.845, 0.34, [1, -0.3, -0.5]), { d: [V(-0.32, 0.4, 0.82), V(0.05, 0.88, 0.42)] }], [-0.14, 0.2, 0]),
+  () => inFesta({ avanti: 62, anca: [0, 0.8, -0.2], piedi: 0.22, braccia: [mano(0, 0.21, 0.55, 0.14, [1, 0, -0.5]), mano(1, 0.21, 0.55, 0.14, [1, 0, -0.5])], testa: [0.45, 0, 0], sorso: -1 }),
+  () => inFesta({ avanti: 17, anca: [0, 0.93, -0.03], braccia: [mano(0, 0.2, 1.08, 0.4), mano(1, 0.24, 1.1, 0.38)], testa: [0.14, 0.1, 0.08] }),
+  () => inFesta({ avanti: -5, fianco: 5, braccia: [mano(0, 0.34, 1.14, 0.24, [1, -1, -0.2]), mano(1, 0.34, 1.14, 0.24, [1, -1, -0.2])], testa: [-0.05, 0.2, 0.12] }),
+  () => inFesta({ avanti: -3, fianco: -5, braccia: [mano(0, 0.12, 1.15, 0.29, [1, -1, -0.2]), mano(1, 0.12, 1.15, 0.29, [1, -1, -0.2])], testa: [0, -0.2, -0.12] }),
+]
+/** La gente della festa: otto facce diverse, tutte adulte; `birra` = ha il boccale. */
+export const FESTAIOLI = [
+  { corpo: 0, chi: 3, birra: true }, { corpo: 2, chi: 11, birra: true }, { corpo: 4, chi: 26, birra: false }, { corpo: 5, chi: 40, birra: true },
+  { corpo: 3, chi: 57, birra: true }, { corpo: 7, chi: 62, birra: false }, { corpo: 1, chi: 75, birra: true }, { corpo: 0, chi: 88, birra: false },
 ]
 // chi scia: ogni tanto un bambino o uno con la tavola
 const CORPO_PISTA = [0, 2, 1, 8, 5, 6, 4, 0, 2, 9, 1, 6, 5, 0]
 /** La maglia che si muove, per una corporatura (tre finezze). Fra una posa e l'altra lascia respirare il fotogramma. */
-async function prepara(corpo, lod) {
-  const C = CORPI[corpo], mosse = C.tavola ? mosseTavola() : mosseSci()
+async function prepara(corpo, lod, fermo = false) {
+  const C = CORPI[corpo]
+  return conMosse(C, fermo ? (C.tavola ? mosseFermoTavola() : mosseFermo()) : C.tavola ? mosseTavola() : mosseSci(), lod)
+}
+/** La prima mossa fa la maglia, le altre diventano bersagli di deformazione. */
+function conMosse(C, mosse, lod) {
   const basi = geometria(costruisci(mosse[0], C, lod)), pos = [], nor = []
   for (let n = 1; n < mosse.length; n++) {
     const B = costruisci(mosse[n], C, lod), P = new Float32Array(B.P), N = new Float32Array(B.N), a = basi.attributes.position.array, b = basi.attributes.normal.array
@@ -690,17 +873,69 @@ export function folla() {
       }
     }
     /** Chi scia: la forma è di tutti quelli della sua corporatura, cambia solo il colore. Dopo `muoviti()`. */
-    const animata = (i, fine = false) => {
-      const lod = fine === true ? 0 : fine === false ? 1 : fine, k = `mossa:${i}:${lod}`
+    const animata = (i, fine = false, corpo = corpoPista(i)) => {
+      const lod = fine === true ? 0 : fine === false ? 1 : fine, k = `mossa:${i}:${corpo}:${lod}`
       let g = fatte.get(k)
       if (!g) {
-        const da = pronte.get(`${corpoPista(i)}:${lod}`); g = vesti(da, vestito(i * 5 + 2))
+        const da = pronte.get(`${corpo}:${lod}`); g = vesti(da, vestito(i * 5 + 2))
         g.morphAttributes = da.morphAttributes; g.morphTargetsRelative = true
         fatte.set(k, g)
       }
       return g
     }
-    return { persona, muoviti, animata }
+    const ferme = new Map(), prontiFermi = new Map()
+    /** Prepara le maglie di chi sta fermo a bordo pista. */
+    const fermati = async (corpi = [...new Set(CORPO_PISTA)]) => {
+      for (const corpo of corpi) for (let lod = 0; lod < 3; lod++) {
+        const k = `${corpo}:${lod}`
+        if (!ferme.has(k)) ferme.set(k, prepara(corpo, lod, true).then((g) => prontiFermi.set(k, g)))
+        await ferme.get(k); await respiro()
+      }
+    }
+    /** La stessa persona di `animata(i)`, con le mosse di chi è fermo (ordine di FERMO). Dopo `fermati()`. */
+    const ferma = (i, fine = false, corpo = corpoPista(i)) => {
+      const lod = fine === true ? 0 : fine === false ? 1 : fine, k = `ferma:${i}:${corpo}:${lod}`
+      let g = fatte.get(k)
+      if (!g) {
+        const da = prontiFermi.get(`${corpo}:${lod}`); g = vesti(da, vestito(i * 5 + 2))
+        g.morphAttributes = da.morphAttributes; g.morphTargetsRelative = true
+        fatte.set(k, g)
+      }
+      return g
+    }
+    const feste = new Map()
+    /** Il festaiolo numero `n` di FESTAIOLI con le mosse di FESTA (serve per le istanze). */
+    const festaiolo = (n, lod = 1) => {
+      const k = `${n}:${lod}`
+      let g = feste.get(k)
+      if (!g) {
+        const q = FESTAIOLI[n], C = { ...CORPI[q.corpo], zaino: false, boccale: q.birra }, P = vestito(q.chi), da = conMosse(C, POSE_FESTA, lod)
+        g = vesti(da, P); g.morphAttributes = da.morphAttributes; g.morphTargetsRelative = true; g.boundingSphere = new THREE.Sphere(V(0, 1, 0), 1.3)
+        feste.set(k, g)
+      }
+      return g
+    }
+    const passi = new Map()
+    /** Chi cammina numero `n` di CAMMINATORI: sei fotogrammi del passo (maglia + 5 mosse) e la sesta mossa da fermo. */
+    const camminatore = (n, lod = 1) => {
+      const k = `${n}:${lod}`
+      let g = passi.get(k)
+      if (!g) {
+        const q = CAMMINATORI[n], da = conMosse({ ...CORPI[q.corpo], zaino: !q.sci }, mossePasso(q.sci), lod)
+        g = vesti(da, vestito(q.chi)); g.morphAttributes = da.morphAttributes; g.morphTargetsRelative = true; g.boundingSphere = new THREE.Sphere(V(0, 1, 0), 1.6)
+        passi.set(k, g)
+      }
+      return g
+    }
+    const materiali = new Map()
+    /** Per chi si muove nel mondo aperto: [geometria condivisa fra tutti quelli di quella corporatura, materiale della persona i]. */
+    const figura = (i, lod, corpo = corpoPista(i), ferma = false) => {
+      let m = materiali.get(i); if (!m) materiali.set(i, (m = materialePersona(vestito(i * 5 + 2))))
+      return [indicizza((ferma ? prontiFermi : pronte).get(`${corpo}:${lod}`)), m]
+    }
+    /** Di che corporatura è lo sciatore `i`: `tavola` e `bimbo` servono a chi decide come si muove. */
+    const corporatura = (i, corpo = corpoPista(i)) => CORPI[corpo]
+    return { persona, muoviti, animata, fermati, ferma, figura, festaiolo, camminatore, corporatura }
   }))
 }
 
