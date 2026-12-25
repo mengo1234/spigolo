@@ -12,7 +12,7 @@ export class Suono {
       if (Math.random() < 260 / R) q = 0.5 + Math.random() ** 2 * 2.2 // un granello grosso che salta
       e[i] = (Math.random() * 2 - 1) * (0.12 + q); q *= 0.994
     }
-    const fine = c.createDynamicsCompressor(); fine.threshold.value = -12; fine.ratio.value = 4; fine.connect(c.destination)
+    const fine = c.createDynamicsCompressor(); fine.threshold.value = -12; fine.ratio.value = 4; fine.connect(c.destination); this.fine = fine
     this.g = c.createGain(); this.g.gain.value = 1; this.g.connect(fine); this.buf = liscio; this.grani = grani
     const voce = (buf, tipi, uscita = this.g) => {
       const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = 0.85 + Math.random() * 0.3
