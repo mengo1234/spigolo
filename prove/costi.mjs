@@ -8,7 +8,8 @@ await new Promise((r) => setTimeout(r, 4000))
 const r = await p.evaluate(() => new Promise((fine) => {
   const sc = window.__s.scena, M = sc.ap, t = {}
   const misura = (o, n) => { const f = o[n].bind(o); o[n] = (...a) => { const i = performance.now(); const v = f(...a); const d = performance.now() - i; const s = (t[n] ??= { volte: 0, totale: 0, peggiore: 0, sopra20: 0 }); s.volte++; s.totale += d; s.peggiore = Math.max(s.peggiore, d); if (d > 20) s.sopra20++; return v } }
-  for (const n of ['tassello', 'aggiornaNeve', 'aggiornaBosco', 'foresta', 'aggiornaRifugi', 'aggiornaSegnali', 'muoviImpianti']) misura(M, n)
+  for (const n of ['tassello', 'aggiornaNeve', 'aggiornaRifugi', 'aggiornaSegnali', 'muoviImpianti']) misura(M, n)
+  for (const n of ['aggiorna', 'foresta', 'raccogli', 'smista']) misura(M.boschi, n) // il bosco (src/alberi.js)
   for (const n of ['scorri', 'disegna']) misura(sc, n)
   // si attraversa la zona in fretta, per far nascere tasselli, bosco e rifugi
   const S = window.__s.S; let k = 0

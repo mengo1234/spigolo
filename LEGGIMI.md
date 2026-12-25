@@ -21,6 +21,8 @@ Piste del gioco in `src/piste.js`; il salto vero si riconosce in `src/salto.js`.
 Veri: terreno (5 m vicino, 50 e 200 m le montagne lontane), tracciati e colori delle piste, linee degli impianti, posizione e nome dei rifugi, contorni dei boschi (OpenStreetMap: `Spigolo-dati/lavoro/boschi.py`), posizione e ingombro a occhio degli edifici del paese.
 Inventati: larghezza delle piste, neve, il singolo albero dentro al bosco (e oltre 5 km dalla zona i boschi si vanno a quota), piazzali, gente. I rifugi senza foto sono varianti di uno stesso modello.
 
+**Il bosco** (`src/alberi.js`): abete rosso in tre forme, larice spoglio d'inverno (a gruppi), cirmolo verso il limite del bosco (circa 2070 m), alberelli ai margini. Tre livelli di dettaglio che si sfumano: modelli veri entro 30 m, leggeri entro 95 m, poi un cartello di due triangoli per albero fino a 1,3 km. La proporzione fra le specie e la posizione dei singoli alberi sono inventate.
+
 Simulatore di sci con maestro virtuale. La fotocamera legge il corpo, tu scii su una pista 3D e il maestro ti corregge a voce.
 
 ```
@@ -73,4 +75,4 @@ Provato con un attore 3D dagli angoli noti ripreso da una finta fotocamera (`pro
 
 MediaPipe (libreria, wasm e modelli Pose Landmarker) di Google, Apache 2.0. three.js, MIT. Caratteri Barlow, SIL OFL 1.1.
 
-Modelli fatti in Blender: `strumenti/tuta.py` (completo da sci), `strumenti/scarpone.py` (scarpone e attacco), `strumenti/ramo.py` (ramo di abete).
+Modelli fatti in Blender: `strumenti/tuta.py` (completo da sci), `strumenti/scarpone.py` (scarpone e attacco), `strumenti/alberi.py` (rami di abete rosso, larice e cirmolo, corteccia e neve: `public/alberi/atlante.webp`).

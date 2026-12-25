@@ -1,6 +1,6 @@
 // Racines mondo aperto: il rilievo vero, le piste, gli impianti e i rifugi alle loro coordinate (x = est, z = sud).
 import * as THREE from 'three'
-import { abete, materialeAbete } from './mondo.js'
+import { Bosco } from './alberi.js'
 import { Impianti, stazione, scarpata, annesso, ANNESSI, cupolaMondo } from './impianti.js'
 import { seggiola, cabina, targaCabina, genteSeduta, genteCabina, sciSeduti } from './veicoli.js'
 import { fune } from './funi.js'
@@ -68,7 +68,7 @@ export class Aperto {
     this.piazzaAnnessi()
     posaRifugi(M.rifugi)
     this.spiana()
-    this.luci(); this.cielo(); this.terreno(); this.montagne(); this.alberi(); this.risalite(); this.rifugi(); this.segnaletica()
+    this.luci(); this.cielo(); this.terreno(); this.montagne(); this.piantaBosco(); this.risalite(); this.rifugi(); this.segnaletica()
     this.paese = new Paese(this)
     this.ultimo = new THREE.Vector3(1e9, 0, 0)
   }
@@ -359,66 +359,8 @@ export class Aperto {
     })
   }
 
-  // ───────── Bosco: rami veri vicino, abeti leggeri a media distanza, sagome lontano
-  alberi() {
-    const mat = materialeAbete()
-    const ist = (g, m, n, ombra) => { const o = new THREE.InstancedMesh(g, m, n); o.castShadow = ombra; o.frustumCulled = false; o.count = 0; const c = new THREE.Color(); for (let k = 0; k < n; k++) { const q = 0.7 + 0.45 * caso(k, 3); o.setColorAt(k, c.setRGB(q * (0.9 + 0.2 * caso(k, 5)), q, q * (0.93 + 0.14 * caso(k, 9)))) } this.scena.add(o); return o }
-    const quadro = new THREE.BufferGeometry(), P = [], U = [], N = [], I = []
-    for (let k = 0; k < 2; k++) { const c = Math.cos(k * Math.PI / 2 + 0.4) * 0.29, s = Math.sin(k * Math.PI / 2 + 0.4) * 0.29, b = k * 4; P.push(-c, -0.07, -s, c, -0.07, s, -c, 1.07, -s, c, 1.07, s); U.push(0, 0, 1, 0, 0, 1, 1, 1); for (let q = 0; q < 4; q++) N.push(0, 1, 0); I.push(b, b + 1, b + 2, b + 2, b + 1, b + 3) }
-    quadro.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); quadro.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); quadro.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); quadro.setIndex(I)
-    const medio = abete(14, 6, 9, 1.15)
-    this.sagoma = new THREE.WebGLRenderTarget(128, 256, { samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); this.sagoma.texture.colorSpace = THREE.SRGBColorSpace
-    // la sagoma è fotografata già illuminata come gli alberi veri, quindi poi non riceve altra luce
-    const ms = new THREE.MeshBasicMaterial({ map: this.sagoma.texture, color: 0xe4ebf0, alphaTest: 0.34, side: THREE.DoubleSide, alphaToCoverage: true })
-    this.tronchi = [ist(abete(26, 8, 1, 0.85), mat, 110, true), ist(abete(9, 5, 9, 1.5), mat, 1400, false), ist(quadro, ms, 26000, false)]
-    this.codaBosco = []; this.nati = 0; this.foreste = new Map()
-    this.pronto = (async () => { // la sagoma si fotografa quando gli aghi sono arrivati
-      for (let t = 0; t < 200 && !mat.map.image?.complete; t++) await new Promise((r) => setTimeout(r, 50))
-      const s = new THREE.Scene(), c = new THREE.OrthographicCamera(-0.29, 0.29, 1.07, -0.07, 0, 4); c.position.set(0, 0, 2); const sole = new THREE.DirectionalLight(new THREE.Color(1, 0.86, 0.66), 2.6); sole.position.set(-0.7, 0.55, 0.45); s.add(new THREE.Mesh(medio, mat), sole, new THREE.HemisphereLight(new THREE.Color(0.36, 0.56, 1), new THREE.Color(0.5, 0.54, 0.66), 1.5))
-      const prima = this.r.getClearAlpha(), col = this.r.getClearColor(new THREE.Color()); this.r.setRenderTarget(this.sagoma); this.r.setClearColor(0x3a5448, 0); this.r.clear(); this.r.render(s, c); this.r.setRenderTarget(null); this.r.setClearColor(col, prima)
-    })()
-  }
-
-  foresta(i, j) {
-    const k = j * 100 + i; let f = this.foreste.get(k); if (f) return f
-    const out = [], x0 = this.min[0] + i * TASS, z0 = this.min[1] + j * TASS, P = 6.4, p = {}
-    for (let cz = Math.floor(z0 / P); cz * P < z0 + TASS; cz++) for (let cx = Math.floor(x0 / P); cx * P < x0 + TASS; cx++) {
-      const x = (cx + caso(cx, cz)) * P, z = (cz + caso(cz + 17, cx)) * P
-      if (x < x0 || z < z0 || x >= x0 + TASS || z >= z0 + TASS || x >= this.max[0] || z >= this.max[1]) continue
-      this.piste.vicina(x, z, p); const h = this.grezza(x, z), den = this.bosco(x, z, h, p.margine)
-      if (caso(cx + 91, cz + 3) >= den) continue
-      if (Math.hypot(this.grezza(x + 3, z) - h, this.grezza(x, z + 3) - h) > 3.6) continue // sulle pareti non cresce
-      const limite = 2070, giovane = 1 - 0.45 * smooth(limite - 200, limite, h + this.M.h0), alto = (5.5 + 11 * caso(cx, cz + 41) ** 1.3) * giovane
-      out.push(x, h + this.cunette(x, z, p.margine) - 0.3, z, alto, caso(cx + 5, cz + 5) * 6.283)
-    }
-    f = new Float32Array(out); this.foreste.set(k, f); return f
-  }
-
-  /** Prepara un tassello di bosco per volta, quelli più vicini per primi: così mentre scii non si ferma niente. */
-  boscoInCoda() {
-    const q = this.codaBosco; if (!q.length) return
-    const [, i, j] = q.pop(); this.foresta(i, j)
-    if (!q.length || (++this.nati % 6) === 0) this.boscoDaRifare = true
-  }
-
-  aggiornaBosco(x, z, tutto) {
-    this.codaBosco.length = 0
-    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), n = [0, 0, 0]
-    const R = 920
-    for (let j = Math.max(0, Math.floor((z - R - this.min[1]) / TASS)); j <= Math.min(this.nz - 1, Math.floor((z + R - this.min[1]) / TASS)); j++) for (let i = Math.max(0, Math.floor((x - R - this.min[0]) / TASS)); i <= Math.min(this.nx - 1, Math.floor((x + R - this.min[0]) / TASS)); i++) {
-      const lontano = Math.hypot(this.min[0] + (i + 0.5) * TASS - x, this.min[1] + (j + 0.5) * TASS - z)
-      if (lontano > R + 110) continue
-      if (!tutto && !this.foreste.has(j * 100 + i)) { this.codaBosco.push([lontano, i, j]); continue }
-      const f = this.foresta(i, j)
-      for (let k = 0; k < f.length; k += 5) {
-        const d = Math.hypot(f[k] - x, f[k + 2] - z); if (d > R) continue
-        const t = d < 34 ? 0 : d < 110 ? 1 : 2, o = this.tronchi[t]; if (n[t] >= o.instanceMatrix.count) continue
-        const h = f[k + 3]; M.compose(V.set(f[k], f[k + 1], f[k + 2]), Q.setFromAxisAngle(Y, f[k + 4]), S.set(h, h, h)); o.setMatrixAt(n[t]++, M)
-      }
-    }
-    this.tronchi.forEach((o, t) => { o.count = n[t]; o.instanceMatrix.needsUpdate = true })
-    this.codaBosco.sort((a, b) => b[0] - a[0]); this.boscoDaRifare = false
-  }
+  // ───────── Bosco (src/alberi.js)
+  piantaBosco() { this.boschi = new Bosco(this); this.foreste = this.boschi.foreste; this.pronto = this.boschi.pronto }
 
   /** C'è un tronco, un muro o un pilone entro un metro e mezzo? Restituisce il punto da cui allontanarsi. */
   urto(x, z) {
@@ -671,16 +613,15 @@ export class Aperto {
   }
 
   /** Costruisce tutto quello che si vede da (x, z) prima di mostrare la scena. */
-  prepara(x, z) { this.aggiornaNeve(x, z, true); this.aggiornaBosco(x, z, true); this.aggiornaRifugi(x, z, true); this.aggiornaSegnali(x, z); this.ultimo.set(x, 0, z) }
+  prepara(x, z) { this.aggiornaNeve(x, z, true); this.boschi.prepara(x, z); this.aggiornaRifugi(x, z, true); this.aggiornaSegnali(x, z); this.ultimo.set(x, 0, z) }
 
   aggiorna(camera, sciatore, t) {
     const { x, y, z } = sciatore
     this.volta.position.copy(camera.position); this.volta.material.uniforms.uTempo.value = t
     this.aggiornaNeve(x, z)
     const passo = Math.hypot(x - this.ultimo.x, z - this.ultimo.z)
-    if (passo > 14) { this.ultimo.set(x, 0, z); this.aggiornaBosco(x, z); this.aggiornaSegnali(x, z) }
-    else if (this.boscoDaRifare) this.aggiornaBosco(x, z)
-    else this.boscoInCoda()
+    if (passo > 14) { this.ultimo.set(x, 0, z); this.aggiornaSegnali(x, z) }
+    this.boschi.aggiorna(camera)
     this.aggiornaRifugi(x, z); this.muoviImpianti(x, z, t, y)
     const k = 96 / 2048 * 4; this.sole.target.position.set(Math.round(x / k) * k, Math.round(y / k) * k, Math.round(z / k) * k); this.sole.position.copy(this.sole.target.position).addScaledVector(SOLE, 130)
   }
