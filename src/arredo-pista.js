@@ -1,0 +1,46 @@
+// L'attrezzatura attorno alle piste: motoslitta e akja del soccorso in cima agli impianti, rastrelliere, cestini e slittini ai rifugi e a valle,
+// panchine dove si vede lontano, webcam. Ogni cosa sta in piano, fuori pista, e chi ci va addosso si ferma. I modelli sono in src/macchine.js.
+import { akja, cestino, motoslitta, panchina, rastrelliera, slittino, webcam } from './macchine.js'
+import { scorta } from './scorta.js'
+
+const PI = Math.PI
+export function arredaPista({ mondo, altezza: h, libero }) {
+  const S = scorta(mondo.scena), tutti = [], posti = {}, M = mondo.piste, e = 0.9
+  const serie = {
+    motoslitta: S.modello('motoslitta', motoslitta, { tipo: 'macchine', quanti: [2, 5, 14] }), akja: S.modello('akja', akja, { quanti: [2, 5, 14] }), slittino: S.modello('slittino', slittino, { quanti: [6, 16, 40] }),
+    rastrelliera: S.modello('rastrelliera', rastrelliera, { quanti: [3, 10, 30] }), cestino: S.modello('cestino', cestino, { quanti: [4, 14, 40] }), panchina: S.modello('panchina', panchina, { quanti: [4, 12, 30] }), webcam: S.modello('webcam', webcam, { quanti: [2, 5, 14] }),
+  }
+  const pend = (x, z) => [(h(x + e, z) - h(x - e, z)) / (2 * e), (h(x, z + e) - h(x, z - e)) / (2 * e)]
+  const lago = (x, z) => mondo.paesaggio?.centro && Math.hypot(x - mondo.paesaggio.centro[0], z - mondo.paesaggio.centro[1]) < 150 && mondo.paesaggio.riva(x, z) < 6
+  const buono = (x, z, { r = 1.6, ripido = 0.2, fuori = 1.5, vicino = 2.4 } = {}) => libero(x, z) && M.vicina(x, z).margine < -fuori && !lago(x, z) && mondo.coperto(x, z) < 0.2 && !mondo.paese?.occupato(x, z) && Math.hypot(...pend(x, z)) < ripido
+    && [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].every(([a, b]) => !mondo.urto(x + a, z + b)) && tutti.every((q) => Math.hypot(q.x - x, q.z - z) > vicino)
+  /** piedi: ostacoli [di fianco, in avanti, raggio] nelle coordinate dell'oggetto. Le cose basse si stendono sul pendio, i pali stanno dritti. */
+  const metti = (tipo, x, z, giro, piedi, { steso = true, giu = 0.02 } = {}) => {
+    const [gx, gz] = pend(x, z), g = Math.hypot(gx, gz); serie[tipo].metti({ x, z, y: h(x, z) - giu, giro, ...(steso ? { storto: Math.atan(g), verso: Math.atan2(gx, -gz) } : { gx, gz }) })
+    const c = Math.cos(giro), s = Math.sin(giro); for (const [a, b, r] of piedi) S.ostacolo(x + a * c + b * s, z - a * s + b * c, r); const q = { tipo, x, z, giro, da: [Math.sin(giro + 0.5), Math.cos(giro + 0.5)] }; tutti.push(q); (posti[tipo] ??= []).push(q); return q
+  }
+  const cerca = (cx, cz, r0, r1, a0, opz) => { for (let r = r0; r <= r1; r += 2.5) for (let k = 0; k < 14; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.42, x = cx + Math.sin(a) * r, z = cz + Math.cos(a) * r; if (buono(x, z, opz)) return { x, z, a } } return null }
+
+  // ai rifugi: sci in rastrelliera, il cestino accanto, gli slittini in fila e una panchina
+  for (const [i, c] of mondo.case.entries()) {
+    const [cx, cz] = c.p, R = (c.raggio ?? 12) * 0.8, q = cerca(cx, cz, R, R + 24, c.rot, { r: 1.9 }); if (!q) continue
+    const g = q.a, L = (d, k = 0) => [q.x + Math.cos(g) * d + Math.sin(g) * k, q.z - Math.sin(g) * d + Math.cos(g) * k]; metti('rastrelliera', q.x, q.z, g, [[-0.8, 0.1, 0.8], [0.8, 0.1, 0.8]])
+    for (const d of [3.4, -3.4]) { const [x, z] = L(d); if (buono(x, z, { r: 1.9 })) { metti('rastrelliera', x, z, g + 0.06 * Math.sign(d), [[-0.8, 0.1, 0.8], [0.8, 0.1, 0.8]]); break } }
+    for (const d of [-2.3, 2.3, 5.6, -5.6]) { const [x, z] = L(d, 0.3); if (buono(x, z, { r: 0.5, vicino: 1.9 })) { metti('cestino', x, z, g, [[0, 0, 0.5]], { steso: false }); break } }
+    if (i % 2 === 0) { const s = cerca(q.x, q.z, 5, 14, g + 1.2, { r: 1.6 }); if (s) for (let k = 0; k < 3; k++) { const x = s.x + Math.cos(g) * (k - 1) * 0.85, z = s.z - Math.sin(g) * (k - 1) * 0.85; metti('slittino', x, z, g + 0.12 * Math.sin(k * 5 + i), [[0, 0, 0.4]]) } }
+  }
+  // le stazioni: a monte il soccorso con motoslitta e akja e la webcam, a valle rastrelliera e cestino
+  for (const [i, imp] of mondo.impianti.entries()) {
+    const su = Math.atan2(imp.ux, imp.uz), [mx, mz] = imp.monte, [vx, vz] = imp.valle
+    const m = cerca(mx, mz, 26, 54, su, { r: 2.2, ripido: 0.3 }); if (m) { const g = m.a + PI * 0.5; metti('motoslitta', m.x, m.z, g, [[0, 0.75, 0.75], [0, -0.75, 0.75]]); for (const [d, k] of [[2.3, 0], [-2.3, 0], [2.6, 1.6], [-2.6, 1.6], [0.3, -3.8], [0.3, 3.8]]) { const x = m.x + Math.cos(g) * d + Math.sin(g) * k, z = m.z - Math.sin(g) * d + Math.cos(g) * k; if (buono(x, z, { r: 0.8, ripido: 0.42, vicino: 1.9 })) { metti('akja', x, z, g + 0.1, [[0, 0.6, 0.5], [0, -0.6, 0.5]]); break } } }
+    const w = i % 2 ? null : cerca(mx, mz, 24, 50, su + 1.4, { r: 0.6, ripido: 0.4 }); if (w) metti('webcam', w.x, w.z, su, [[0, 0, 0.35]], { steso: false })
+    const v = cerca(vx, vz, 25, 48, su + PI + 0.9, { r: 1.9 }); if (v) { metti('rastrelliera', v.x, v.z, v.a, [[-0.8, 0.1, 0.8], [0.8, 0.1, 0.8]]); for (const d of [2.4, -2.4]) { const x = v.x + Math.cos(v.a) * d, z = v.z - Math.sin(v.a) * d; if (buono(x, z, { r: 0.5, vicino: 1.9 })) { metti('cestino', x, z, v.a, [[0, 0, 0.5]], { steso: false }); break } } }
+  }
+  // le panchine: appena fuori pista, dove davanti il terreno scende e non c'è bosco
+  const viste = []; for (const p of mondo.M.piste) for (let i = 1; i + 1 < p.p.length; i += 2) for (const l of [-1, 1]) {
+    const [x0, z0] = p.p[i], [bx, bz] = p.p[i + 1], L = Math.hypot(bx - x0, bz - z0) || 1, nx = -(bz - z0) / L * l, nz = (bx - x0) / L * l, x = x0 + nx * (p.w / 2 + 3.4), z = z0 + nz * (p.w / 2 + 3.4); if (Math.hypot(...pend(x, z)) > 0.26) continue
+    const y = h(x, z), a = y - h(x + nx * 45, z + nz * 45), b = y - h(x + nx * 140, z + nz * 140); if (a < 4 || b < 18 || [12, 24, 36].some((d) => mondo.coperto(x + nx * d, z + nz * d) > 0.25)) continue; viste.push([a + b * 0.6, x, z, Math.atan2(nx, nz)])
+  }
+  viste.sort((a, b) => b[0] - a[0]); for (const [, x, z, g] of viste) { if ((posti.panchina?.length ?? 0) >= 12) break; if ((posti.panchina ?? []).some((q) => Math.hypot(q.x - x, q.z - z) < 260) || !buono(x, z, { r: 1.2, ripido: 0.26 })) continue; metti('panchina', x, z, g, [[-0.5, 0, 0.55], [0.5, 0, 0.55]]) }
+  return { tutti, posti }
+}

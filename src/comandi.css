@@ -1,0 +1,74 @@
+/* Levette sullo schermo, segni dei tasti e schermata della scelta. */
+#leve { position: absolute; inset: 0; z-index: 2; display: none; touch-action: none } .leva #leve { display: block }
+.seggiovia #leve .bottoni, .seggiovia #leve .l-sin, .inPausa #leve, .cartina #leve { display: none }
+.zona { position: absolute; bottom: 0; top: 26%; touch-action: none } .z-sin { left: 0; width: 46% } .z-des { right: 0; width: 54% }
+.leva #leve .leva { --r: clamp(118px, 34vmin, 184px); position: absolute; width: var(--r); height: var(--r); margin: calc(var(--r) / -2) 0 0 calc(var(--r) / -2); border-radius: 50%; border: 3px solid rgba(255, 255, 255, .5); background: radial-gradient(circle, rgba(11, 42, 82, .16) 40%, rgba(11, 42, 82, .42)); pointer-events: none; opacity: .62; transition: opacity .2s }
+#leve .leva i { position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; margin: -23% 0 0 -23%; border-radius: 50%; background: radial-gradient(circle at 40% 32%, #fff, #c4d6ef); box-shadow: 0 4px 0 rgba(4, 17, 40, .55), 0 8px 14px rgba(8, 30, 66, .35) }
+#leve .leva.su { opacity: 1; border-color: #fff } #leve .l-sin { left: calc(clamp(118px, 34vmin, 184px) * .5 + 20px + var(--sx)); top: calc(100% - clamp(118px, 34vmin, 184px) * .5 - 26px - var(--giu)) }
+#leve .l-des { opacity: 0 !important; scale: .72 } #leve .l-des.su { opacity: .85 !important }
+.bottoni { --b: clamp(62px, 17vmin, 96px); position: absolute; right: calc(14px + var(--dx)); bottom: calc(18px + var(--giu)); width: calc(var(--b) * 2.75); height: calc(var(--b) * 3.5); pointer-events: none }
+.tasto { position: absolute; display: grid; place-items: center; width: var(--b); height: var(--b); min-height: 0; padding: 0; border-radius: 50%; color: #fff; border: 3px solid rgba(255, 255, 255, .8); background: linear-gradient(180deg, rgba(36, 86, 143, .82), rgba(11, 42, 82, .82)); box-shadow: 0 4px 0 rgba(4, 17, 40, .5), 0 8px 16px rgba(8, 30, 66, .3); pointer-events: auto; touch-action: none; transition: scale .06s, translate .06s }
+.tasto .ico { width: 52%; height: 52%; pointer-events: none } .tasto.giu { translate: 0 3px; scale: .94; background: linear-gradient(180deg, #ffb13b, #f0680a) } .tasto > b { display: none }
+.tasto .dir { position: absolute; width: 30%; height: 30%; border-radius: 50%; background: #fff; opacity: 0; pointer-events: none } .t-trick.giu .dir { opacity: 1 } .t-trick.giu { outline: 2px dashed rgba(255, 255, 255, .7); outline-offset: 24px }
+.t-salto { right: 0; bottom: 0; width: calc(var(--b) * 1.34); height: calc(var(--b) * 1.34); background: linear-gradient(180deg, rgba(255, 177, 59, .94), rgba(240, 104, 10, .94)) } .t-trick { right: calc(var(--b) * 1.5); bottom: calc(var(--b) * .12) } .t-usa { right: calc(var(--b) * .92); bottom: calc(var(--b) * 1.32) }
+.t-mira { right: calc(var(--b) * .02); bottom: calc(var(--b) * 2.05) } .t-spara { right: calc(var(--b) * 1.02); bottom: calc(var(--b) * 2.42) } .t-parla { right: calc(var(--b) * 1.96); bottom: calc(var(--b) * 1.2) } .t-zaino { right: calc(var(--b) * 1.96); bottom: calc(var(--b) * 2.2) }
+#leve:not(.mondo) :is(.t-mira, .t-spara, .t-parla, .t-zaino), #leve:not(.miro) .t-spara { display: none } .t-mira, .t-parla, .t-zaino { scale: .84 } .t-spara { background: linear-gradient(180deg, #ff5146, #c9170f) }
+body:not([data-leva=tocco]) #leve :is(.leva, .bottoni) { display: none }
+
+/* il segno di un tasto: rotondo per i pad, quadrato per la tastiera */
+.segno { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; padding: 0 .3em; vertical-align: middle; border-radius: 1em; font: 700 1em/1 var(--t); color: #fff; background: #1a2433; border: 2px solid #fff; box-shadow: 0 .12em 0 rgba(4, 17, 40, .6); text-shadow: none } .segno .ico { width: 1em; height: 1em } .segno.tasti { grid-template-columns: auto; gap: 0; border-radius: .35em; background: #fff; color: var(--notte); border-color: #b9c8de }
+.segno.xbox.s-salto { background: #2f8f3a } .segno.xbox.s-usa { background: #b8322c } .segno.xbox.s-zaino { background: #2b62b5 } .segno.xbox:is(.s-parla, .s-rifai) { background: #c59110 }
+
+/* con le levette il corpo non si misura: via specchio, piega e peso; si vede la montagna */
+.leva :is(#specchio, .piega, .peso, #piegaOra) { display: none !important }
+.leva .alto { --g: clamp(92px, 24vmin, 176px) } .leva .pillole > span { font-size: clamp(22px, 5vmin, 36px) }
+.leva #nomePista { bottom: calc(14px + var(--giu)) }
+@media (orientation: portrait) { .leva #nomePista { bottom: calc(clamp(118px, 34vmin, 184px) + 44px + var(--giu)); max-width: calc(100vw - 24px) } .leva:has(#leve.mondo) #nomePista { max-width: 54vw } .leva[data-leva=tocco] #nomePista { left: calc(12px + var(--sx)); right: auto; translate: none } }
+.leva:not([data-leva=tocco]) #nomePista { bottom: calc(18px + var(--giu)) }
+.leva #cuboBox { --l: clamp(74px, 20vmin, 132px); top: auto; right: calc(14px + var(--dx)); bottom: calc(clamp(62px, 17vmin, 96px) * 3.62 + 30px + var(--giu)) } .leva #cuboBox :is(.fig, b) { display: none } .leva.data-leva #cuboBox { bottom: 30px } .leva:not([data-leva=tocco]) #cuboBox { bottom: calc(24px + var(--giu)) }
+.leva #cuboBox::after { content: none } #cuboBox .segno { display: none } .leva:not([data-leva=tocco]) #cuboBox .segno { display: inline-grid; margin-top: 4px; font-size: 26px }
+.leva #trickCarta .segno { font-size: 1.1em } .leva #trickCarta small .ico { width: 1.7em; height: 1.7em; color: var(--oro) }
+#compito .levetta { overflow: visible } #compito .levetta .buca { fill: rgba(4, 17, 40, .35); stroke: #fff; stroke-width: 5 } .levetta .pomo { animation: spingi 1.5s ease-in-out infinite } #compito .levetta .pomo circle { stroke: none } #compito .levetta .pomo circle:first-child { fill: #0b2a52 } #compito .levetta .pomo circle:last-child { fill: #d5e3f7 } #compito .levetta .verso { fill: var(--oro); stroke: none } #compito .levetta .occhio { fill: none; stroke: #0b2a52; stroke-width: 4 } #compito .levetta .occhio.p { fill: #0b2a52; stroke: none }
+@keyframes spingi { 0%, 15% { transform: none } 45%, 80% { transform: translate(var(--x), var(--y)) } }
+#compito .grosso { display: grid; place-items: center; font-size: clamp(38px, 10vmin, 76px) } #compito .grosso .segno { animation: premi 1.4s ease-in-out infinite; background: linear-gradient(180deg, #ffb13b, #f0680a); color: #fff } @keyframes premi { 40%, 70% { translate: 0 .12em; scale: .92; box-shadow: none } }
+
+/* ───── La scelta ───── */
+[data-schermo=scelta] #scelta { display: block }
+#scelta::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 56, 120, .35), transparent 26%, rgba(6, 28, 62, .15) 40%, rgba(6, 28, 62, .82)) }
+.indietro-s { position: absolute; z-index: 2; left: calc(14px + var(--sx)); top: calc(14px + var(--su)) }
+.banco { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: clamp(12px, 2.2vh, 20px); padding: 0 max(16px, calc(50% - 300px)) calc(20px + var(--giu)) }
+.coppia-s { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+.pezzo { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: clamp(128px, 20.5vh, 240px); padding: 10px 8px 12px; border-radius: 30px; border: 4px solid rgba(255, 255, 255, .5); color: #fff; background: linear-gradient(180deg, rgba(45, 98, 160, .78), rgba(11, 42, 82, .86)); box-shadow: 0 6px 0 rgba(4, 17, 40, .6), 0 12px 24px rgba(4, 17, 40, .3); transition: background .15s, border-color .15s, opacity .15s; opacity: .8 }
+.pezzo svg { height: clamp(78px, 13.5vh, 170px); max-width: 100%; filter: drop-shadow(0 5px 0 rgba(4, 17, 40, .3)) } .pezzo b { font-size: clamp(25px, 3.4vh, 38px) }
+.pezzo[aria-checked=true] { opacity: 1; border-color: #fff; background: linear-gradient(180deg, #ffb13b, #f0680a); box-shadow: 0 6px 0 #a54500, 0 14px 26px rgba(4, 17, 40, .4), inset 0 3px 0 rgba(255, 255, 255, .45) }
+.pezzo[aria-checked=true]::after { content: "✓"; position: absolute; right: -6px; top: -12px; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 4px solid #fff; background: linear-gradient(180deg, #39d985, #12894a); font: 700 24px/1 var(--t) }
+.pezzo.botto svg { animation: botto .35s cubic-bezier(.2, 1.8, .4, 1) } .pezzo:active { translate: 0 4px }
+.pezzo[aria-checked=true] .muove { animation: molleggia .9s ease-in-out infinite alternate; transform-origin: 60px 118px } @keyframes molleggia { from { transform: rotate(-6deg) } to { transform: rotate(6deg) scaleY(.94) } }
+.pezzo[aria-checked=true] .pomo1 { animation: gira 1.6s linear infinite } .pezzo[aria-checked=true] .pomo2 { animation: gira 2.3s linear infinite reverse } @keyframes gira { 0%, 100% { transform: translate(4px, 0) } 25% { transform: translate(0, 4px) } 50% { transform: translate(-4px, 0) } 75% { transform: translate(0, -4px) } }
+.fondo-s { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: stretch } .via-s { min-height: clamp(74px, 10vh, 104px); border-radius: 40px; border: 4px solid #fff; background: linear-gradient(180deg, #39d985, #12894a); box-shadow: 0 7px 0 #07542c, 0 13px 24px rgba(4, 17, 40, .35), inset 0 3px 0 rgba(255, 255, 255, .4) } .via-s:active { box-shadow: 0 2px 0 #07542c } .via-s .ico { width: 46px; height: 46px }
+.piede { display: none; align-content: center; justify-items: center; gap: 2px; width: 118px; color: #fff; border: 3px solid rgba(255, 255, 255, .8); border-radius: 30px; background: var(--lastra); box-shadow: var(--rilievo) } .piede.su { display: grid } .piede:not(.su) + .via-s { grid-column: 1 / -1 } .piede svg { width: 76px } .piede b { font-size: 21px } .piede.goofy svg { scale: -1 1 }
+@media (orientation: landscape) {
+  #scelta::before { background: linear-gradient(90deg, transparent 32%, rgba(6, 28, 62, .7) 62%) }
+  .banco { left: 40%; top: 0; align-content: center; gap: clamp(10px, 2.6vh, 24px); padding: 14px calc(20px + var(--dx)) calc(14px + var(--giu)) 0; max-width: 760px } .pezzo { min-height: 0; padding: 6px 8px 8px; border-radius: 26px } .pezzo svg { height: clamp(66px, 21vh, 190px) } .pezzo b { font-size: clamp(21px, 5vh, 38px) } .via-s { min-height: clamp(58px, 14vh, 104px) } .piede { width: 108px; min-height: 0; padding: 4px } .piede svg { width: 60px } .piede b { font-size: 18px }
+}
+@media (prefers-reduced-motion: reduce) { .pezzo *, .levetta .pomo, #compito .segno { animation: none !important } }
+/* la leggenda dei tasti, in pausa */
+#legenda { display: none; grid-template-columns: repeat(2, auto); justify-content: center; gap: 8px 18px; margin: 10px 0 14px; font: 700 20px/1.1 var(--t); text-align: left } .leva #legenda { display: grid } #legenda span { display: flex; align-items: center; gap: 8px }
+.leva[data-leva=tocco] #legenda { display: none }
+/* il riquadro della gara: in alto e sottile, mai sopra chi scia né sotto i tasti */
+.leva.libero #garaBox.su { top: calc(56vmin + 10px + var(--su)); bottom: auto; flex-wrap: nowrap; max-width: calc(100vw - 24px) } .leva #garaBox .nome { display: none } .leva #garaBox .crono { flex-basis: auto; font-size: 1.5em }
+@media (orientation: landscape) { .leva.libero #garaBox.su { top: calc(14px + var(--su)) } .leva:has(#compito.su) #garaBox.su { left: 56% } }
+@media (orientation: portrait) { .leva:has(#compito.su) #garaBox.su { top: calc(56vmin + 44px + var(--su)) } }
+/* i primi passi con le levette: una targhetta di fianco, chi scia resta tutto in vista */
+.leva #compito.su { --w: clamp(56px, 15vmin, 104px); grid-template-columns: var(--w) auto; justify-items: start; align-items: center; column-gap: 12px; width: max-content; max-width: min(58vw, 520px); padding: 9px 18px 11px 11px; border-radius: 30px; text-align: left }
+.leva #compito > :first-child { grid-row: 1 / 3; width: var(--w); height: var(--w) } .leva #compito b { font-size: clamp(25px, 6.6vmin, 46px) } .leva #compito .punti { gap: 6px; margin-top: 2px } .leva #compito .punti i { width: 12px; height: 12px; border-width: 2.5px } .leva #compito .ico { rotate: none }
+@media (orientation: landscape) {
+  .leva #compito.su { left: calc(clamp(92px, 24vmin, 176px) + 26px + var(--sx)); right: auto; top: calc(14px + var(--su)); max-width: 40vw }
+  .leva[data-leva=tocco] #nomePista { left: calc(clamp(118px, 34vmin, 184px) + 34px + var(--sx)); right: auto; bottom: calc(12px + var(--giu)); font-size: 21px; max-width: 30vw }
+  .leva[data-leva=tocco] #cuboBox { bottom: auto; top: calc(14px + var(--su)); right: calc(33vmin + 44px + var(--dx)) }
+}
+/* la pausa con le levette: i tasti al posto dell'omino con le mani su, e tutto sta nello schermo */
+.leva #pausa .gesto { display: none } .leva #pausa .scheda { display: flex; width: min(520px, 100%); gap: 14px } .leva #pausa .scheda > * { align-self: stretch } .leva #pausa h2 { font-size: clamp(50px, 11vmin, 84px) } .leva #pausa p:empty { display: none } .leva #pausa .grande { min-height: clamp(64px, 12vmin, 96px); font-size: clamp(38px, 6vmin, 50px) }
+#pausaScelta { font-size: 28px; color: var(--notte); background: #fff; box-shadow: 0 4px 0 #b4c5de; border-radius: 20px } .leva #finisci { font-size: 26px; min-height: 44px }
+#legenda span { white-space: nowrap; justify-content: flex-start } #legenda .segno, #cuboBox .segno { flex: none; width: auto; white-space: nowrap; justify-self: center }
+#gIco[href="#i-fianco"] { fill: #fff }

@@ -1,8 +1,9 @@
 // Le Folate: pedane di vento caldo posate sulla pista. Ci passi sopra e il föhn ti spinge per un paio di secondi.
 // Da lontano le segnano due maniche a vento; sulla neve scorrono le onde d'aria verso valle.
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { VENTO, grumo, metti, scatola, tinto, tubo } from './oggetti.js'
+import { VENTO } from './oggetti.js'
+import { formaManica, formaTelaio } from './premi.js'
+import { sostanza } from './sostanze.js'
 import { frenando } from './frenata.js'
 
 export const LARGA = 3.6, LUNGA = 5.6
@@ -31,41 +32,40 @@ export function posata(o, altezza, su = 0) {
 export class Pedane {
   constructor({ scena, altezza, posti: P }) {
     this.lista = P.map((p) => ({ ...p, calda: 0 })); this.t = 0; this.tempo = 0; this.meta = 0
-    const w = LARGA / 2, l = LUNGA / 2, S = []
-    // il telaio: bordo di gomma scura con la testa arrotondata, quattro picchetti e neve accumulata agli angoli
-    for (const q of [-1, 1]) { S.push(tubo([q * w, 0.07, -l], [q * w, 0.07, l], 0.085, '#0d2440', 8), tubo([-w, 0.07, q * l], [w, 0.07, q * l], 0.085, '#0d2440', 8)); for (const r of [-1, 1]) S.push(tinto(metti(new THREE.SphereGeometry(0.12, 10, 7), [q * w, 0.08, r * l]), '#0d2440'), tinto(metti(grumo(0.34, 0.08, q + r * 2, 10), [q * (w + 0.12), -0.04, r * (l + 0.1)], [0, 0, 0], [1.2, 0.5, 1.2]), '#eef4fc')) }
-    // le maniche a vento
-    for (const q of [-1, 1]) {
-      const x = q * (w + 1.35), z = l - 0.4; S.push(tubo([x, -0.4, z], [x, 2.9, z], 0.026, '#e8eef6', 7), tinto(metti(new THREE.TorusGeometry(0.21, 0.025, 6, 14), [x, 2.75, z + 0.06]), '#0d2440'), tinto(metti(grumo(0.24, 0.08, q, 10), [x, 0, z], [0, 0, 0], [1, 0.5, 1]), '#eef4fc'))
-      for (let k = 0; k < 5; k++) { const a = 0.205 - k * 0.022, b = a - 0.022; S.push(tinto(new THREE.CylinderGeometry(b, a, 0.3, 12, 1, true).rotateX(Math.PI / 2).translate(x, 2.75 - k * k * 0.018, z + 0.22 + k * 0.29), k % 2 ? '#ffffff' : '#7a3cff')) }
-    }
-    const telaio = mergeGeometries(S); for (const g of S) g.dispose()
-    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide })
-    this.telai = new THREE.InstancedMesh(telaio, mat, P.length); this.telai.castShadow = true; this.telai.frustumCulled = false
+    const pezzo = (g, n) => { const o = new THREE.InstancedMesh(g, sostanza(), n); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.userData.senzaPiede = true; return o }
+    this.telai = pezzo(formaTelaio(LARGA, LUNGA), P.length); this.maniche = pezzo(formaManica(), P.length * 2) // le maniche a vento stanno dritte anche se la pista pende
     const piano = new THREE.PlaneGeometry(LARGA, LUNGA, 6, 10).rotateX(-Math.PI / 2).translate(0, 0.075, 0); piano.setAttribute('calda', this.calde = new THREE.InstancedBufferAttribute(new Float32Array(P.length), 1))
     this.onde = new THREE.InstancedMesh(piano, new THREE.ShaderMaterial({
       uniforms: { uT: VENTO }, side: THREE.DoubleSide,
       vertexShader: 'attribute float calda; varying vec2 vP; varying float vC,vD; void main(){ vP=position.xz; vC=calda; vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.); vD=-p.z; gl_Position=projectionMatrix*p; }',
       fragmentShader: /* glsl */`
         varying vec2 vP; varying float vC,vD; uniform float uT;
+        float casoP(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); } float rumore(vec2 p){ p+=40.; vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(casoP(i),casoP(i+vec2(1,0)),f.x),mix(casoP(i+vec2(0,1)),casoP(i+vec2(1,1)),f.x),f.y); }
         void main(){
           vec2 p=vP; float bordo=smoothstep(0.,.35,1.8-abs(p.x))*smoothstep(0.,.35,2.8-abs(p.y));
           // tre riccioli d'aria che corrono a valle e si aprono
           float onda=0.;
           for(int i=0;i<3;i++){ float f=float(i), y=p.y-.55*abs(p.x)*(1.+.25*sin(uT*2.+f)); float k=fract((y+2.8)/2.6-uT*1.25+f*.333); float amp=smoothstep(0.,.25,k)*smoothstep(.62,.25,k)*1.; amp*=step(k,.62); onda=max(onda,amp*(1.-.42*abs(p.x)/1.8)); }
           float filo=smoothstep(.06,.0,abs(fract((p.x+.35*sin(p.y*1.7-uT*6.))*1.15)-.5)*.5)*.55;
-          vec3 base=mix(vec3(.015,.045,.12),vec3(.03,.10,.26),.5+.5*p.y/2.8);
-          vec3 acceso=mix(vec3(.0,.95,.80),vec3(.55,.18,1.),clamp(.5+p.y/5.6+.2*sin(uT*3.+p.x),0.,1.));
-          vec3 c=base+acceso*(onda*1.7+filo*.6)*bordo+acceso*(1.-bordo)*.9+vC*vC*vec3(.35,.7,.8);
+          vec3 acceso=mix(vec3(.0,.80,.72),vec3(.50,.16,1.),clamp(.5+p.y/5.6+.2*sin(uT*3.+p.x),0.,1.));
+          // una rete di gomma con le lucine cucite dentro: da vicino si vedono una per una, da lontano fanno una riga sola
+          vec2 g=p/.075, cella=fract(g)-.5; float fw=length(fwidth(g)), vicino=1.-smoothstep(.25,.9,fw), led=smoothstep(.30,.12,length(cella)), alone=smoothstep(.75,.0,length(cella));
+          vec2 m=abs(fract(p/.0125)-.5); float maglia=mix(.75,smoothstep(.12,.34,max(m.x,m.y)),1.-smoothstep(.2,.7,fwidth(p.x/.0125)));
+          float luce=(.10+onda*2.1+filo*.4)*bordo+(1.-bordo)*.5;
+          vec3 c=mix(vec3(.012,.018,.030),vec3(.035,.048,.070),maglia);
+          c+=mix(acceso*luce*.85,(acceso*alone*.55+mix(acceso,vec3(1.),.35)*led*1.9)*luce,vicino)+vC*vC*vec3(.35,.7,.8);
+          // la neve portata dagli sci, più fitta verso i bordi
+          float n=rumore(p*3.1)*.55+rumore(p*9.)*.3+rumore(p*31.)*.15, orlo=min(1.8-abs(p.x),2.8-abs(p.y)); c=mix(c,vec3(.80,.86,.95),smoothstep(.50,.60,n+.42*smoothstep(.45,.0,orlo)-.20)*.9);
           gl_FragColor=vec4(c,1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }` }), P.length); this.onde.frustumCulled = false
     this.M = this.lista.map((o) => posata(o, altezza))
-    scena.add(this.telai, this.onde); this.vedi({ x: 1e9, z: 0 })
+    this.V = this.lista.map((o) => [-1, 1].map((q) => { const l = q * (LARGA / 2 + 1.35), a = LUNGA / 2 - 0.4, x = o.x + o.tz * l + o.tx * a, z = o.z - o.tx * l + o.tz * a; return new THREE.Matrix4().makeRotationY(Math.atan2(o.tx, o.tz)).setPosition(x, altezza(x, z), z) }))
+    scena.add(this.telai, this.onde, this.maniche); this.vedi({ x: 1e9, z: 0 })
     this.scie(scena)
   }
-  vedi(d) { let k = 0; this.lista.forEach((o, i) => { o.k = -1; if (Math.hypot(d.x - o.x, d.z - o.z) > 260) return; this.telai.setMatrixAt(k, this.M[i]); this.onde.setMatrixAt(k, this.M[i]); this.calde.setX(k, Math.min(1, o.calda)); o.k = k++ }); this.telai.count = this.onde.count = k; this.calde.needsUpdate = this.telai.instanceMatrix.needsUpdate = this.onde.instanceMatrix.needsUpdate = true }
+  vedi(d) { let k = 0; this.lista.forEach((o, i) => { o.k = -1; if (Math.hypot(d.x - o.x, d.z - o.z) > 260) return; this.telai.setMatrixAt(k, this.M[i]); this.onde.setMatrixAt(k, this.M[i]); this.maniche.setMatrixAt(k * 2, this.V[i][0]); this.maniche.setMatrixAt(k * 2 + 1, this.V[i][1]); this.calde.setX(k, Math.min(1, o.calda)); o.k = k++ }); this.telai.count = this.onde.count = k; this.maniche.count = k * 2; this.maniche.instanceMatrix.needsUpdate = true; this.calde.needsUpdate = this.telai.instanceMatrix.needsUpdate = this.onde.instanceMatrix.needsUpdate = true }
 
   /** Le linee di vento attorno a te mentre la spinta dura. */
   scie(scena) {
