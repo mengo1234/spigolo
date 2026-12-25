@@ -478,21 +478,22 @@ export class Aperto {
       return { ...r, rot, o: null }
     })
   }
+  /** tutto: true = tutti adesso; 1 = uno solo, anche lontano. Dice quanti ne ha fatti. */
   aggiornaRifugi(x, z, tutto) {
     let fatti = 0
     for (const c of this.case) {
       const d = Math.hypot(c.p[0] - x, c.p[1] - z)
-      if (!c.o && (tutto || (d < 900 && !fatti))) {
+      if (!c.o && (tutto === true || ((tutto || d < 900) && !fatti))) {
         fatti++
         const R = creaRifugio(c.n); R.position.set(c.p[0], this.altezza(c.p[0], c.p[1]) - 0.15, c.p[1]); R.rotation.y = c.rot
         c.terra = R.userData.terra; c.distanza = R.userData.distanza
         const t = this.scritta(c.n); t.position.set(0, c.alta ?? 9.5, 0); t.scale.set(10, 1.9, 1); R.add(t)
         c.o = new THREE.Group(); c.o.add(R); this.scena.add(c.o)
       }
-      if (c.o && !c.neve && (tutto || fatti < 1)) { fatti++; c.o.add((c.neve = appoggia(this, { x: c.p[0], y: c.o.children[0].position.y, z: c.p[1], rot: c.rot }, c.terra))) } // la neve attorno al passo dopo: niente scatti
+      if (c.o && !c.neve && (tutto === true || fatti < 1)) { fatti++; c.o.add((c.neve = appoggia(this, { x: c.p[0], y: c.o.children[0].position.y, z: c.p[1], rot: c.rot }, c.terra))) } // la neve attorno al passo dopo: niente scatti
       if (c.o) { c.o.visible = d < 1500 * qualita.ora.impianti; c.distanza?.(d); if (c.neve) c.neve.visible = d < 330 }
     }
-    this.paese?.aggiorna(x, z, tutto)
+    this.paese?.aggiorna(x, z, tutto === true); return fatti
   }
   scritta(testo, tinta = null) {
     const c = document.createElement('canvas'); c.width = 512; c.height = 96; const x = c.getContext('2d')
@@ -542,6 +543,12 @@ export class Aperto {
   }
 
   /** Costruisce tutto quello che si vede da (x, z) prima di mostrare la scena. */
+  /** Lo stesso lavoro di `prepara`, a pezzetti: dopo, `prepara` trova quasi tutto fatto. */
+  *accosta(x, z) {
+    this.aggiornaNeve(x, z, true); yield; yield* this.boschi.semina(x, z)
+    while (this.aggiornaRifugi(x, z, 1)) yield
+    for (const Q = this.paese?.quartiere; Q?.lavoro;) { this.paese.aggiorna(x, z, false); yield }
+  }
   prepara(x, z) { this.aggiornaNeve(x, z, true); this.boschi.prepara(x, z); this.aggiornaRifugi(x, z, true); this.aggiornaSegnali(x, z); this.paesaggio.aggiorna(x, z, null, true); this.lontaniVia(x, z); this.ultimo.set(x, 0, z) }
 
   /** Stazioni e capannoni a due chilometri sono pochi punti sullo schermo e decine di migliaia di triangoli: non si disegnano. */

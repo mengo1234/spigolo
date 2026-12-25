@@ -291,7 +291,7 @@ export class Paesaggio {
     }
     return m
   }
-  montagne() {
+  *montagne() { // un pezzo per volta
     this.cartaLontana()
     const ap = this.ap, m = this.materialeMontagne(), H0 = ap.M.h0
     const dentro = (x, z, k) => x > ap.min[0] + k && x < ap.max[0] - k && z > ap.min[1] + k && z < ap.max[1] - k
@@ -322,7 +322,7 @@ export class Paesaggio {
         }
         if (!idx.length) continue
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('alberi', new THREE.Float32BufferAttribute(alb, 1)); g.setIndex(idx); g.computeBoundingSphere()
-        const o = new THREE.Mesh(g, m); o.matrixAutoUpdate = false; ap.scena.add(o); this.pezzi.push(o)
+        const o = new THREE.Mesh(g, m); o.matrixAutoUpdate = false; ap.scena.add(o); this.pezzi.push(o); yield
       }
     }
   }
@@ -395,7 +395,7 @@ export class Paesaggio {
     return null
   }
 
-  costruisci() { this.montagne(); this.massi(); this.lago(); this.torrenti() }
+  *costruisci() { yield* this.montagne(); this.massi(); yield; this.lago(); this.torrenti() }
   aggiorna(x, z, t, tutto) {
     this.U.uTempo.value = t ?? this.U.uTempo.value
     if (tutto || Math.hypot(x - this.ultimo.x, z - this.ultimo.y) > 22) { this.ultimo.set(x, z); this.aggiornaMassi(x, z, tutto) }

@@ -313,6 +313,12 @@ export class Bosco {
     return f
   }
 
+  /** Gli alberi che `servono(…, true)` vorrà subito, un tassello per volta. */
+  *semina(x, z) {
+    const M = this.M, R = SUBITO + TASS * 1.5
+    for (let j = Math.max(0, Math.floor((z - R - M.min[1]) / TASS)); j <= Math.min(M.nz - 1, Math.floor((z + R - M.min[1]) / TASS)); j++) for (let i = Math.max(0, Math.floor((x - R - M.min[0]) / TASS)); i <= Math.min(M.nx - 1, Math.floor((x + R - M.min[0]) / TASS)); i++) { this.foresta(i, j); yield }
+  }
+
   /** I cartelli lontani di un quadrato di 2×2 tasselli: si costruiscono una volta e restano. */
   cartelli(I, J) {
     const M = this.M, dati = [], specie = []; let y0 = 1e9, y1 = -1e9

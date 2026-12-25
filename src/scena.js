@@ -11,11 +11,12 @@ import { vestiCielo } from './cielo.js'
 import { Sciatore, posaIdeale } from './sciatore.js'
 import { limita } from './corpo.js'
 import { Anima } from './anima.js'
-import { qualita, metti, macchina, indovina, taccaDi, TACCHE, LIVELLI, Regolatore, Cronometro } from './qualita.js'
+import { qualita, metti, macchina, indovina, taccaDi, TACCHE, LIVELLI, Regolatore, Cronometro, calma } from './qualita.js'
 import { Pellicola } from './pellicola.js'
 import { ritaglia } from './sole.js'
 import { grana } from './grana.js'
 import { chiCompila } from './ombre.js'
+import { apriOfficina } from './officina.js'
 import { folla } from './folla.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
@@ -44,7 +45,7 @@ export class Scena {
     this.modo = 'casa'; this.t = 0; this.scala = 1; this.media = 16
     this.pos = V(); this.mira = V(); this.gradi = 13; this.anima = new Anima(); this.salta = true; this.casa = 210; this.evid = { parte: null, f: 0 }
     this.scegli(scelta.livello ?? 'auto')
-    chiCompila((o) => this.compila([o], this.scenaAp ?? this.s))
+    apriOfficina(); chiCompila((o) => this.compila([o], this.scenaAp ?? this.s))
     addEventListener('resize', () => { this.scala = this.finezza(); this.dimensiona() })
   }
 
@@ -97,7 +98,7 @@ export class Scena {
     const attese = [], cam = this.c
     for (let i = 0; i < lista.length; i += 5) { const pezzo = lista.slice(i, i + 5); attese.push(this.r.compileAsync({ traverse: (f) => pezzo.forEach(f), traverseVisible() {} }, cam, scena)); await respiro(pausa) }
     await Promise.all(attese)
-    for (const q of [...this.r.info.programs]) if (!q.usato) { q.usato = true; q.getUniforms(); q.getAttributes(); await respiro(pausa) } // anche la prima chiacchierata con la scheda si fa adesso
+    for (const q of [...this.r.info.programs]) if (!q.usato) { q.usato = true; for (let k = 0; k < 400 && !q.isReady(); k++) await respiro(20); q.getUniforms(); q.getAttributes(); await respiro(pausa) } // anche la prima chiacchierata con la scheda si fa adesso
     return lista
   }
   /** Le immagini salgono sulla scheda grafica una per volta. */
@@ -114,7 +115,7 @@ export class Scena {
 
   /** La montagna aperta: i suoi effetti, il cielo, e tutti i programmi pronti prima di entrarci. */
   async arreda(mondo, x, z) {
-    this.vesti(mondo); mondo.prepara(x, z); await respiro()
+    this.vesti(mondo); await respiro(); for (const _ of mondo.accosta(x, z)) await calma(); mondo.prepara(x, z); await respiro()
     this.applica(true)
     await this.carica(await this.compila([mondo.scena, this.tu.gruppo], mondo.scena))
     folla().then((F) => F.muoviti()).then(() => respiro(300)).then(() => this.compila([mondo.scena], mondo.scena, { pausa: 40 })).catch((e) => console.warn('[programmi]', e)) // gli altri sciatori arrivano dopo

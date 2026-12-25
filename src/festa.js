@@ -349,8 +349,8 @@ export class Festa {
     // le maglie della gente si preparano con calma, una per volta, prima che servano
     folla().then(async (F) => {
       const respiro = () => new Promise((r) => setTimeout(r, 30))
-      for (let v = 0; v < FESTAIOLI.length; v++) for (const lod of [1, 2]) { await respiro(); F.festaiolo(v, lod) }
-      for (let v = 0; v < CAMMINATORI.length; v++) for (const lod of [1, 2]) { await respiro(); F.camminatore(v, lod) }
+      for (let v = 0; v < FESTAIOLI.length; v++) for (const lod of [1, 2]) { await F.anticipa('festa', v, lod); await respiro(); F.festaiolo(v, lod) }
+      for (let v = 0; v < CAMMINATORI.length; v++) for (const lod of [1, 2]) { await F.anticipa('passo', v, lod); await respiro(); F.camminatore(v, lod) }
       incidi().catch((e) => console.warn('[musica]', e)) // il disco si incide con calma, prima di servire
       this.F = F
     }).catch((e) => console.warn('[festa]', e))

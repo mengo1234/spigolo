@@ -517,6 +517,6 @@ try {
   scena.suTacca = (tacca) => { io.grafica = { tacca, gpu: scena.macchina.gpu }; memoria.scrivi(io) }
   siApre(); await scena.copertina(); requestAnimationFrame(ciclo)
   // mentre guardi la copertina la montagna arriva; dove c'è forza da vendere si prepara già
-  setTimeout(() => { scaricata ??= scaricaRacines(); scaricata.catch(() => { scaricata = null }); if (['alta', 'ultra'].includes(scena.nomeQualita)) setTimeout(() => apriRacines().catch(() => {}), 2000) }, 800)
+  setTimeout(() => { scaricata ??= scaricaRacines(); scaricata.catch(() => { scaricata = null }); if (scena.nomeQualita !== 'leggera') setTimeout(() => apriRacines().catch(() => {}), 2000) }, 800)
 } catch (e) { console.error(e); $('attesaT').textContent = 'Questo browser non riesce a mostrare la grafica 3D. Prova con Chrome aggiornato.' }
 if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js').catch((e) => console.warn(e))
