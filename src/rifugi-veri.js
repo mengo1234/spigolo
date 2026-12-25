@@ -458,7 +458,7 @@ function* stubn(M) {
   yield
   // il corpo grande: un solo tetto col colmo verso la strada, largo quanto si vede dal satellite; sulla neve esce solo l'ultimo piano
   const W = 18.6, X = 0.4, R = -15.3, F = -5.85, D = 12.2, sabbia = M.T('intonaco', 0xd9cfb8)
-  C.impronta(X, -4.6, W, 3); C.impronta(X, (R - 6) / 2, W, -6 - R, 0, false, F) // la neve si ammucchia a due livelli: sopra la terrazza, sotto la strada
+  C.impronta(X, -4.6, W, 3, 0, false, 0, 1.05); C.impronta(X, -8.2, W, 4.4, 0, false, F) // la neve si ammucchia a due livelli: sopra la terrazza, sotto la strada; davanti alle arcate è spalata
   corpo(C, M, { x: X, z: R + D / 2, w: W, d: D, h: 3.5, pend: 0.4, giu: 6.4, quota: null, base: chiara, muto: 'r', fasce: [{ a: 2.75, m: M.panna }, { m: ambraV, sp: 0.12 }], ap: { f: [...[3.4, 5.4, 7.6].map((x) => fin({ x })), fin({ x: 2.4, y: 3.7, w: 0.85, h: 1.1 }), fin({ x: 4.6, y: 3.7, w: 0.85, h: 1.1 })], s: fila(4, 2.7, fin({})), d: fila(4, 2.7, fin({})) }, copri: { manto: M.scandoleScure, sporto: 0.9, sf: 0.7, sfr: 1.9, sp: 0.5, legno: M.vecchio, seme: 2 } })
   davanti(C, X, R + D / 2, 0, D, () => balcone(C, M, { x: 3.7, y: 3.45, w: 4.6, p: 0.95, m: M.scuro, legno: M.scuro, fiori: 0.7, taglio: 'barocco' }))
   yield

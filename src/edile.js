@@ -132,7 +132,7 @@ export class Cantiere {
     this.gente.push({ x: e[0] * x + e[8] * z + e[12], y: y + e[13], z: e[2] * x + e[10] * z + e[14], giacca: i, giro: g0 + giro + (vario - 0.5) * 0.3, scala: 0.95 + 0.09 * caso(i * 4.1), posa: seduta ? (vario < 0.6 ? 'seduto' : 'curvo') : vario < 0.5 ? 'riposo' : 'parla' })
   }
   /** Un rettangolo di muri (per l'ombra a terra, i cumuli di neve e gli urti) o, con `piano`, solo lo spiazzo che serve. */
-  impronta(x, z, w, d, giro = 0, piano = false, y = 0) { const e = this.M4.elements; (piano ? this.piani : this.muri).push({ x: e[0] * x + e[8] * z + e[12], z: e[2] * x + e[10] * z + e[14], w: w / 2, d: d / 2, g: Math.atan2(e[8], e[0]) + giro, y }) }
+  impronta(x, z, w, d, giro = 0, piano = false, y = 0, pend) { const e = this.M4.elements; (piano ? this.piani : this.muri).push({ x: e[0] * x + e[8] * z + e[12], z: e[2] * x + e[10] * z + e[14], w: w / 2, d: d / 2, g: Math.atan2(e[8], e[0]) + giro, y, pend }) }
   /** Vialetto di neve pestata: punti nel sistema di adesso. */
   sentiero(punti, largo = 1.6) { const e = this.M4.elements; this.sentieri.push({ p: punti.map(([x, z]) => [e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14]]), largo }) }
   chiudi({ lato = 0.75, voxel = 0.24, suolo = 0.05 } = {}) {
