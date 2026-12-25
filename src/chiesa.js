@@ -1,0 +1,46 @@
+// La parrocchiale di Sant'Andrea a Racines di Dentro, da vicino: navata bianca col tetto ripido, abside tonda, campanile snello
+// coi quattro frontoni e la guglia rossa appuntita. Le misure in pianta sono quelle del contorno di OpenStreetMap.
+import { materiali, corpo, faccia, coltre, lanterna } from './edile.js'
+import * as THREE from 'three'
+
+const PI = Math.PI
+/** Le misure comuni alla versione da lontano (paese.js): navata x0…x1, larga l, alta h, tetto alto al; campanile in (cu, cv), lato, alto ht, guglia. */
+export const PIANTA = { x0: -10, x1: 8, l: 11.4, h: 7.6, al: 6.6, r: 4.3, cu: -7.4, cv: 7.6, lato: 4.4, ht: 23.5, punta: 3.2, guglia: 17 }
+
+export function* chiesa(C, giu) {
+  const M = materiali(), { x0, x1, l, h, al, r, cu, cv, lato, ht, punta, guglia } = PIANTA, muro = M.panna, L = x1 - x0, xc = (x0 + x1) / 2, tegola = M.scandoleArdesia
+  const finestre = [-0.31, 0, 0.31].map((t) => ({ x: t * L, y: 2.5, w: 1.25, h: 3.7, arco: 1, p: 0.34, telaio: M.telaio, croce: [2, 5], fine: 0.06, bordo: 0.2, soglia: M.pietraChiara }))
+  // la navata: il colmo corre lungo u, il portale guarda a levante
+  corpo(C, M, { x: xc, giro: PI / 2, w: l, d: L, y: 0, h, pend: al / (l / 2), giu, zoccolo: 0.7, base: M.pietraChiara, quota: null, fasce: [{ a: null, m: muro }],
+    ap: { f: [{ x: 0, y: 0.02, w: 1.9, h: 3, arco: 1, tipo: 'porta', m: M.vecchio, doppia: true, vetro: false }, { x: 0, y: 6.6, w: 1.3, h: 1.3, arco: 1, p: 0.3, telaio: M.telaio, davanzale: false }], r: [], d: finestre, s: finestre.slice(1) },
+    copri: { pend: al / (l / 2), sporto: 0.4, sf: 0.35, sfr: 0.2, manto: tegola, neve: 0.62, sp: 0.22, legno: M.scuro, saette: false, travetti: 0.8, ghiaccio: 0, pluviali: false } })
+  C.entro(x1, 0, 0, PI / 2, () => { C.scatola(3.2, 0.16, 1.5, M.lastre, 0, -0.06, 0.75); C.scatola(3.9, 0.16, 2.2, M.lastre, 0, -0.2, 1.1); for (const s of [-1, 1]) C.asta([s * 1.12, 0, 0.05], [s * 1.12, 2.1, 0.05], 0.22, 0.12, M.pietraChiara); lanterna(C, M, 1.7, 2.2, 0.02) })
+  yield
+  // l'abside: otto facce di muro, tre finestre, il mezzo cono col suo velo di neve
+  const N = 10, P = (k, R, y) => { const a = PI / 2 + k / N * PI; return [x0 + R * Math.cos(a), y, R * Math.sin(a)] }, col = C.tinta({ ...muro, mosso: 0 }), ha = h - 0.9
+  for (let k = 0; k < N; k++) {
+    const a = P(k + 1, r, 0), b = P(k, r, 0), w = Math.hypot(a[0] - b[0], a[2] - b[2]), g = Math.atan2((a[0] + b[0]) / 2 - x0, (a[2] + b[2]) / 2)
+    C.entro((a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2, g, () => { faccia(C, M, { w: w + 0.02, y0: 0.7, cima: [[-w / 2, ha], [w / 2, ha]], fasce: [{ a: null, m: muro }], ap: k === 2 || k === 4 || k === 7 ? [{ x: 0, y: 2.6, w: 0.85, h: 3, arco: 1, p: 0.3, telaio: M.telaio, croce: [2, 4], fine: 0.05 }] : [] }); C.quad(M.pietraChiara, [-w / 2 - 0.02, -giu, 0.07], [w / 2 + 0.02, -giu, 0.07], [w / 2 + 0.02, 0.72, 0.07], [-w / 2 - 0.02, 0.72, 0.07]) })
+    const q = P(k + 1, r + 0.4, ha - 0.25), s = P(k, r + 0.4, ha - 0.25), top = [x0, ha + 4.1, 0]
+    C.quad(tegola, q, s, top, top); C.quad(M.scuro, s, q, [q[0], q[1] - 0.16, q[2]], [s[0], s[1] - 0.16, s[2]])
+  }
+  coltre(C, M, { a0: 0, a1: N, b0: 0.15, b1: 0.72, sp: 0.2, seme: 4, liberi: [0, 0, 0, 1], base: () => 0, punto: (a, b, y) => { const p = P(a, (r + 0.4) * b, 0); return [p[0], ha + 4.1 - 4.35 * b + 0.04 + y, p[2]] }, dir: 1 })
+  void col; yield
+  // il campanile: quattro facce che finiscono a frontone, bifore, cornici, quadranti
+  C.entro(cu, 0, cv, 0, () => {
+    const m = lato / 2, orecchio = [[-m, ht], [0, ht + punta], [m, ht]]
+    for (let k = 0; k < 4; k++) C.entro(m * Math.sin(k * PI / 2), 0, m * Math.cos(k * PI / 2), k * PI / 2, () => {
+      faccia(C, M, { w: lato, y0: -giu, cima: orecchio, fasce: [{ a: 0.7, m: M.pietraChiara, sp: 0.06 }, { a: null, m: muro }], ap: [...[-0.68, 0.68].map((x) => ({ x, y: ht - 4.6, w: 0.92, h: 3, arco: 1, tipo: 'buia', p: 0.42 })), { x: 0, y: 12.2, w: 0.55, h: 1.5, arco: 1, tipo: 'buia', p: 0.4 }, { x: 0, y: 6.4, w: 0.4, h: 1.1, tipo: 'buia', p: 0.4 }] })
+      for (const y of [9.6, ht - 5.6, ht - 0.1]) C.asta([-m - 0.09, y, 0.05], [m + 0.09, y, 0.05], 0.18, 0.22, M.pietraChiara, [0, 0, 1])
+      C.scatola(0.14, 2.6, 0.14, M.pietraChiara, 0, ht - 3.4, -0.1)
+      const g = new THREE.CircleGeometry(0.78, 20); C.metti(g, M.bianco, 0, ht + 0.95, 0.03); C.in(1, () => { C.asta([0, ht + 0.95, 0.06], [0, ht + 1.5, 0.06], 0.06, 0.03, M.ferro, [0, 0, 1]); C.asta([0, ht + 0.95, 0.06], [0.36, ht + 0.82, 0.06], 0.06, 0.03, M.ferro, [0, 0, 1]); C.metti(new THREE.RingGeometry(0.74, 0.84, 20), M.ferro, 0, ht + 0.95, 0.04) })
+      // le due faldine del frontone, che entrano nella guglia
+      for (const s of [-1, 1]) { const a = [s * (m + 0.22), ht - 0.32, 0.26], b = [0, ht + punta + 0.08, 0.26], c = [0, ht + punta + 0.08, -m], d = [s * (m + 0.22), ht - 0.32, -0.22]; C.quad(M.scandoleRosse, ...(s > 0 ? [a, d, c, b] : [b, c, d, a])); C.asta([a[0], a[1] - 0.05, 0.22], [b[0], b[1] - 0.05, 0.22], 0.1, 0.14, M.scuro) }
+    })
+    const R = m * 1.02, yb = ht + 0.55
+    for (let k = 0; k < 8; k++) { const A = (k - 0.5) / 8 * 2 * PI, B = (k + 0.5) / 8 * 2 * PI, Q = (a, R, y) => [R * Math.sin(a), y, R * Math.cos(a)], a = Q(A, R, yb), b = Q(B, R, yb), c = Q(B, R * 0.62, yb + guglia * 0.3), d = Q(A, R * 0.62, yb + guglia * 0.3), t = [0, yb + guglia, 0], s = 2; C.quad(M.scandoleRosse, a, b, c, d, [[0, 0], [1.7 / s, 0], [1.4 / s, 2.6], [0.3 / s, 2.6]]); C.quad(M.scandoleRosse, d, c, t, t, [[0.3 / s, 2.6], [1.4 / s, 2.6], [0.85 / s, 8], [0.85 / s, 8]]) }
+    C.metti(new THREE.SphereGeometry(0.3, 10, 7), M.ocra, 0, yb + guglia + 0.1, 0); C.scatola(0.09, 1.7, 0.09, M.ocra, 0, yb + guglia + 1.1, 0); C.scatola(0.8, 0.09, 0.09, M.ocra, 0, yb + guglia + 1.4, 0)
+  })
+  C.impronta(xc, 0, L, l, 0, false, -60); C.impronta(x0, 0, r * 2, r * 2, 0, false, -60); C.impronta(cu, cv, lato, lato, 0, false, -60)
+  C.sentiero([[x1 + 0.8, 0], [x1 + 4, 0.4], [x1 + 8, 2.4]], 2)
+}
