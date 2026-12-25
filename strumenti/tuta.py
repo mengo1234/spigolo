@@ -160,7 +160,7 @@ def fine_giac(p):
             d+=0.0032*solco(abs(t)-0.006,0.0026)-0.0022*solco(t,0.0018)
         # toppa
         if 0.105<x<0.15 and abs(z-(sz-0.09))<0.013: d+=0.0026
-    if z<orlo+0.032: d+=0.004-0.0022*solco(z-(orlo+0.03),0.002)+0.0006*math.sin((x+f)*900)
+    if z<orlo+0.032: d+=0.0014-0.0022*solco(z-(orlo+0.03),0.002)+0.0006*math.sin((x+f)*900)
     return d
 def fine_collo(p):
     x,f,z=p; return stoffa(p,0.5)+cucitura(z-(nz+0.05),x+f)+(0.0022*solco(abs(x)-0.01,0.003) if f>J['Neck'][1] else 0)+cucitura(z-(nz-0.02),x+f)
@@ -207,10 +207,19 @@ pieghe(po,p_pant); alta(po,fine_pant); decima(po,12500)
 # ── giacca: busto misurato, spalle, maniche
 an=[]; orlo=pz-0.062
 alte=list(np.linspace(orlo,sz-0.06,15))+[sz-0.04,sz-0.018,sz+0.004,sz+0.024,sz+0.042,sz+0.058,nz-0.004]
-for z in alte:
+petto=sz-0.14
+def misure_giacca(z):
     s=sezione(z,0.03) or (0.15,0.1,0.1)
-    a,fr,die=s[0]+0.03,s[1]+0.028,s[2]+0.026
-    if z<pz+0.12: a=max(a,(sezione(hz+0.04) or (0.16,0,0))[0]+0.022)
+    return [s[0]+0.03,s[1]+0.028,s[2]+0.026]
+alto_=misure_giacca(petto)
+fianchi=sezione(hz+0.04) or (0.16,0.1,0.11)
+basso_=[fianchi[0]+0.016,misure_giacca(orlo)[1]-0.004,misure_giacca(orlo)[2]-0.004]   # dietro deve coprire il sedere dei pantaloni
+for z in alte:
+    a,fr,die=misure_giacca(z)
+    if z<petto:
+        k=(z-orlo)/(petto-orlo); dritto=[b+(t-b)*k for b,t in zip(basso_,alto_)]
+        meta=liscia(0,0.22,k)   # in fondo comanda l'elastico, sopra la caduta dritta
+        a,fr,die=[d+(max(v,d)-d)*meta*0.35 for v,d in zip((a,fr,die),dritto)]
     a=min(a,sx+0.012)
     if z>sz-0.05:
         a=float(np.interp(z,[sz-0.05,sz-0.018,sz+0.004,sz+0.024,sz+0.042,sz+0.058,nz],[sx-0.008,sx-0.032,sx*0.75,sx*0.6,sx*0.48,0.087,0.074]))
@@ -221,18 +230,11 @@ giac=[loft(an)]
 for s in 'LR':
     sp,go,po_=[mondo(*J[s+'_'+n]) for n in ('UpperArm','Forearm','Hand')]
     interno=sp.lerp(mondo(0,J['Spine2'][1],J[s+'_UpperArm'][2]-0.05),0.45)
-    P=[interno,sp,sp.lerp(go,0.28),sp.lerp(go,0.65),go,go.lerp(po_,0.35),go.lerp(po_,0.82),go.lerp(po_,0.93)]
-    R=[0.06,0.058,0.059,0.056,0.058,0.057,0.043,0.037]
+    P=[interno,sp-UP*0.018,sp.lerp(go,0.28),sp.lerp(go,0.65),go,go.lerp(po_,0.35),go.lerp(po_,0.82),go.lerp(po_,0.93)]
+    R=[0.056,0.05,0.056,0.056,0.058,0.057,0.043,0.037]
     giac.append(tubo(P,R))
     lato=1 if J[s+'_UpperArm'][0]>0 else -1; ys=J[s+'_UpperArm'][1]; yc=J['Spine2'][1]
-    giac.append(tubo([mondo(lato*0.03,yc,nz-0.028),mondo(lato*sx*0.52,(yc+ys)/2,sz+0.002),mondo(lato*sx*0.88,ys,sz-0.02),sp.lerp(go,0.24)],[0.044,0.043,0.049,0.056])) # trapezio e deltoide in un solo pendio
-def schiena(z):
-    s=sezione(z,0.03) or (0.15,0.1,0.11); return J['Spine1'][1]-(s[2]+0.02)
-capp=[]
-for z,w,sp,fuori in ((sz+0.022,0.05,0.008,-0.012),(sz+0.004,0.084,0.017,-0.004),(sz-0.022,0.1,0.022,0.0),(sz-0.05,0.096,0.023,0.004),(sz-0.085,0.074,0.017,0.004),(sz-0.112,0.043,0.01,0.002),(sz-0.124,0.012,0.004,0.0)):
-    fy=min(schiena(min(z,sz-0.02)),J['Neck'][1]-0.05 if z>sz else 1)
-    capp.append((mondo(0,fy-fuori+0.004,z),L,F,w,sp,sp,0.8))
-giac.append(loft(capp,30))
+    giac.append(tubo([mondo(lato*0.03,yc,nz-0.028),mondo(lato*sx*0.52,(yc+ys)/2,sz+0.008),mondo(lato*sx*0.88,ys,sz-0.022),sp.lerp(go,0.24)],[0.044,0.043,0.046,0.054])) # trapezio e deltoide in un solo pendio
 go_=unisci('giacca',giac,0.0068,14)
 vg=go_.vertex_groups.new(name='spalle')
 for v in go_.data.vertices:
@@ -249,7 +251,7 @@ def p_giac(p):
     busto=1-liscia(sx-0.01,sx+0.05,ax)
     d-=0.0038*busto*abs(math.cos((z-orlo)/0.086*math.pi))**10*(1-liscia(sz-0.17,sz-0.11,z))   # trapunte
     d+=0.004*busto*math.exp(-((z-(pz+0.13))/0.06)**2)*math.sin(z*150+x*25)           # stoffa sopra la vita
-    if z<orlo+0.03: d+=0.006                                                          # elastico in fondo
+    if z<orlo+0.03: d+=0.0015                                                         # elastico in fondo
     if ax>sx: d+=pieghe_gomito(p,0.0042)
     yc=J['Spine1'][1]
     if f<yc and ax<sx:   # schiena: scapole in rilievo e solco della colonna

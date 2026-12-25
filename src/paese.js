@@ -2,6 +2,7 @@
 // Posizioni, misure e versi letti dalle mappe viste dall'alto; le forme e i disegni sono nostri, nessuna immagine è copiata.
 import * as THREE from 'three'
 import { inverno } from './ombre.js'
+import { CASE_VERE } from './case-vere.js'
 
 /** Il posto vero di ogni rifugio: punto, verso del davanti (gradi), raggio spianato, piazzale [mezza larghezza, da, a], altezza del nome. */
 const POSTI = {
@@ -215,8 +216,9 @@ export class Paese {
     this.celle = new Set(); this.muri = new Map(); this._p = {}
     this.zone = new Map()
     const annessi = mondo.impianti.flatMap((i) => [...i.annessi.map((a) => [a.x, a.z, Math.max(a.D.w, a.D.d) / 2 - 2]), [i.valle[0], i.valle[1], 9], [i.monte[0], i.monte[1], 9]])
-    for (const [t, px, py, w, d, g, piani, tipo] of CASE) {
-      const [x, z] = t ? mappa(t, px, py) : [px, py], giro = g * Math.PI / 180
+    // i contorni veri di OpenStreetMap; CASE (a occhio) serve a dare tipo e colori, vedi strumenti/edifici.mjs
+    for (const [x, z, w, d, g, piani, tipo] of CASE_VERE) {
+      const giro = g * Math.PI / 180
       const posto = this.posto(x, z, w, d, giro, annessi)
       if (posto) this.casa(posto[0], posto[1], w, d, giro, piani, tipo)
     }
