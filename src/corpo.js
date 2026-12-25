@@ -61,7 +61,7 @@ const filoMondo = (i) => { const k = i >= 13 && i <= 16 ? [0.7, 15] : [0.39, 15]
 
 // Il ritardo di fotocamera e riconoscimento si recupera andando avanti con la velocità (ms al massimo). I punti nello spazio sono più
 // rumorosi e si osa meno. Il rimbalzo quando ti fermi di colpo lo toglie segui.js.
-const ANTICIPO = 130, OSA = { x: 1, y: 1, mondo: 0.4 }
+const ANTICIPO = 130, OSA = { x: 1, y: 1.1, mondo: 0.4 }
 const MOLLA = 0.68 // le anche lette da sotto i vestiti ballano: gli scarti della gamba dalla sua media nell'ultimo secondo contano per questa parte
 
 export class Corpo {
@@ -82,7 +82,8 @@ export class Corpo {
     if (nuovo) {
       const f = this.fili = { img: [], w: [] }; for (const i of IMMAGINE) f.img[i] = filoImg(i < 11 ? 0.0009 : 0.0018); for (const i of MONDO) f.w[i] = filoMondo(i)
       // spalle: le più stabili. Tronco: dalle anche alle spalle, cambia di rado, quindi il rumore delle anche si media lì.
-      f.spalle = filoImg(0.0006); f.largo = filoImg(0.0006); f.tronco = filoImg(0.0022); f.bacino = filoImg(0.0005)
+      // Di lato però va seguito svelto come le spalle: se resta indietro, le anche, che si ricavano da tutti e due, scappano oltre.
+      f.spalle = filoImg(0.0006); f.largo = filoImg(0.0006); f.tronco = [new Filo(0.0009, 0.18, 5.3), new Filo(0.0022, 0.18, 5.3)]; f.bacino = filoImg(0.0005)
     } else this.raddrizza(p, w, dt)
     if (this.estraneo(p, nuovo)) { this.fili = null; return null }
     const f = this.fili, dubbio = (v) => 1 + 6 * Math.max(0, 0.75 - v), due = (F, x, y, v) => { F[0].passa(x, dt, dubbio(v)); F[1].passa(y, dt, dubbio(v)) }
