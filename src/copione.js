@@ -77,7 +77,8 @@ export class Copione {
   /** Si può? Mai a scuola, senza fotocamera, nei primi passi, in gara o in seggiovia. */
   puo(S) { const X = S?.R?.extra; return !!S?.giro && !S.demo && !S.passi && !S.giro.salita && S.fase !== 'pausa' && !(X?.gare?.attiva || X?.gare?.griglia) }
   passo(S, dt, A) {
-    this.attivo = this.puo(S); if (!this.attivo) { if (this.dialogo || this.storia.ora) this.interrompi(); return }
+    this.attivo = this.puo(S) && !S.d?.scena; // al banco, con lo zaino aperto o nel finale nessuno attacca discorso
+    if (!this.attivo) { if (this.dialogo || this.storia.ora) this.interrompi(); return }
     if (S !== this.S) { this.interrompi(); this.S = S; this.incontri.nuovoGiro() } this.A = A; const d = this.d = S.d; this.m = S.fluida ?? S.m; this.t += dt; this.sparo = Math.max(0, this.sparo - dt)
     const X = S.R?.extra; if (X?.giochi?.percorsi?.attiva) { if (this.storia.ora) X.giochi.percorsi.lascia?.(); else { this.misura(dt); return } }
     if (S.m && S.m !== this.letta) { this.letta = S.m; const D = this.dialogo; for (const e of this.cenni.leggi(S.m, { scelta: !!D?.scelta, vicino: !!D || (this.storia.ora ? this.fermo : !!this.vicino(15) || this.incontri.sentito) })) this.filo.manda('comando', e) }

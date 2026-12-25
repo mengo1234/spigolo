@@ -60,7 +60,8 @@ class Vita {
 
   passo(S, dt, A) {
     this.S = S; this.A = A; const d = S.d, X = S.R.extra, G = X.gare, { fiato, zaino, banco, locanda, finale, scena } = this, sal = !!S.giro.salita, gara = !!(G.attiva || G.griglia)
-    this.accesa = !(S.demo || S.passi || gara); const fuori = !!X.giochi.percorsi.attiva; document.body.classList.toggle('senzaVita', !this.accesa); d.ritocca ??= (p, q) => this.posa(p, q); d.ripresa ??= (a, b) => this.ripresa(a, b)
+    const storia = X.vivi?.mio && !locanda.attiva && !finale.attivo; // mentre si parla con qualcuno o si fa una missione il fiato aspetta
+    this.accesa = !(S.demo || S.passi || gara || storia); const fuori = !!X.giochi.percorsi.attiva; document.body.classList.toggle('senzaVita', !this.accesa); d.ritocca ??= (p, q) => this.posa(p, q); d.ripresa ??= (a, b) => this.ripresa(a, b)
     if (!this.accesa) { this.via(); d.rollio = 0; S.fermati = d.scena = false; return }
     if (!locanda.attiva) for (const p of this.posti) if (!p.sodo && banco.verifica(p) && X.guida.chiave === 'rifugio') X.guida.chiave = null // il banco si è spostato: la freccia lo segue
     if (finale.attivo) finale.passo(dt); else if (locanda.attiva) { fiato.v.ebbro = Math.max(0, fiato.v.ebbro - dt / 260); fiato.fase += dt * 0.25; locanda.passo(dt, S.m) } else if (this.aperto.attiva) { d.trattieni = true; fiato.fase += dt * 0.3; this.aperto.passo(dt, S.m); if (d.caduta || sal) this.aperto.chiudi() } else this.scia(dt, d, { sal, fuori })
