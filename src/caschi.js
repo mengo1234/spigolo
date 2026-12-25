@@ -15,10 +15,10 @@ const monte = (x, c, l) => Math.exp(-(((x - c) / l) ** 2)), potenza = (x, e) => 
 
 // ───────── La testa vera: quanto sporge (mm) a ogni quota e direzione, misurata sui modelli del giocatore e del maestro (il più largo dei due)
 const T_AZ = [0, 10, 20, 30, 45, 60, 75, 90, 110, 130, 150, 180].map((g) => g * PI / 180), T_Y = [0.1, 0.08, 0.06, 0.04, 0.02, 0, -0.01, -0.02, -0.03, -0.04, -0.05, -0.06, -0.07, -0.08, -0.1, -0.12]
-const T_R = [[20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20], [88, 86, 82, 75, 62, 58, 56, 57, 59, 66, 70, 81], [93, 94, 93, 91, 85, 77, 75, 77, 82, 90, 97, 101], [99, 100, 100, 97, 91, 86, 86, 88, 95, 101, 109, 116],
-  [108, 109, 107, 104, 96, 90, 89, 93, 99, 107, 115, 121], [113, 113, 113, 110, 96, 90, 89, 93, 100, 112, 118, 125], [115, 115, 117, 110, 97, 90, 88, 91, 100, 111, 118, 124], [115, 114, 114, 110, 97, 89, 86, 89, 97, 110, 117, 124],
-  [114, 104, 105, 107, 97, 89, 84, 87, 95, 107, 116, 123], [119, 103, 106, 106, 98, 89, 83, 84, 92, 104, 114, 120], [126, 108, 108, 108, 99, 89, 84, 87, 88, 101, 110, 116], [135, 109, 111, 109, 100, 89, 84, 84, 100, 97, 107, 112],
-  [139, 109, 111, 110, 99, 89, 84, 85, 96, 91, 101, 107], [138, 114, 109, 109, 97, 88, 82, 86, 80, 88, 94, 102], [120, 115, 108, 103, 93, 85, 78, 83, 73, 79, 87, 94], [120, 114, 107, 99, 88, 78, 68, 68, 70, 73, 76, 81]]
+const T_R = [[20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20], [88, 86, 82, 75, 62, 58, 56, 69, 73, 78, 87, 89], [93, 94, 93, 91, 85, 77, 75, 84, 89, 99, 103, 107], [99, 100, 100, 97, 91, 86, 86, 93, 102, 107, 116, 118],
+  [108, 109, 107, 104, 96, 90, 89, 97, 104, 113, 120, 123], [113, 113, 113, 110, 96, 90, 89, 96, 105, 114, 121, 125], [115, 115, 117, 110, 97, 90, 88, 95, 105, 114, 121, 125], [115, 114, 114, 110, 97, 89, 86, 95, 104, 114, 120, 124],
+  [114, 104, 105, 107, 97, 89, 84, 95, 102, 113, 120, 124], [119, 103, 106, 106, 98, 89, 83, 99, 102, 111, 119, 123], [126, 108, 108, 108, 99, 89, 84, 99, 104, 108, 116, 119], [135, 109, 111, 109, 100, 89, 84, 94, 104, 104, 112, 115],
+  [139, 109, 111, 110, 99, 89, 84, 92, 99, 100, 108, 111], [138, 114, 109, 109, 97, 88, 82, 90, 96, 94, 102, 106], [120, 115, 108, 103, 93, 85, 78, 86, 87, 85, 94, 97], [120, 114, 107, 99, 88, 78, 68, 70, 72, 75, 83, 86]]
 /** Quanto sporge la testa, in metri, alla quota y verso l'angolo az (0 davanti). */
 export function testa(az, y) {
   az = Math.abs(Math.atan2(Math.sin(az), Math.cos(az))); let i = 0, j = 0; while (i < T_AZ.length - 2 && az > T_AZ[i + 1]) i++; while (j < T_Y.length - 2 && y < T_Y[j + 1]) j++
@@ -35,7 +35,7 @@ export const CASCHI = {
     onda: (a, s) => 0.0032 * monte(Math.sin(a) * Math.sin(s), 0, 0.2) * sfuma(1.5, 1.2, s) + 0.0022 * monte(Math.abs(Math.sin(a) * Math.sin(s)), 0.62, 0.1) * sfuma(1.45, 1.1, s) - 0.002 * sfuma(1.32, 1.36, s),
     prese: [[21, 0.82, 0.026, 0.0074, 0.12, 0.35], [47, 0.86, 0.026, 0.0072, 0.34, 0.35], [84, 0.6, 0.023, 0.0066, 0.85, 0.2], [128, 0.8, 0.028, 0.0076, -0.4, -0.3], [157, 0.82, 0.027, 0.0074, -0.12, -0.3]] },
   // da gara: guscio intero anche sulle orecchie, liscio, col paramento
-  gara: { r: [0.117, 0.123, 0.142], fronte: 0.0145, orecchio: -0.1, nuca: -0.07, cima: 0.93, sigla: 'SALETTA GS', finitura: 'lucida', grafica: 'lampo', mentoniera: true,
+  gara: { r: [0.117, 0.123, 0.142], fronte: 0.0145, orecchio: -0.1, nuca: -0.07, cima: 0.93, sigla: 'SALETTA GS', finitura: 'lucida', grafica: 'lampo', mentoniera: true, scende: 1.1,
     onda: (a, s) => 0.003 * monte(Math.abs(a), PI, 0.5) * monte(s, 1.45, 0.3) + 0.0025 * monte(Math.abs(a), 1.65, 0.38) * monte(s, 1.98, 0.28), prese: [[14, 1.02, 0.011, 0.0034, 0, 0], [98, 2.02, 0.0045, 0.0045, 0, 0], [84, 2.02, 0.0045, 0.0045, 0, 0], [91, 1.9, 0.0045, 0.0045, 0, 0], [91, 2.14, 0.0045, 0.0045, 0, 0]] },
   // da parco: tondo e corto, tutto uguale, buchi piccoli in fila
   parco: { r: [0.119, 0.122, 0.139], fronte: 0.015, orecchio: -0.018, nuca: -0.044, cima: 1, morbide: true, sigla: 'LARICE', finitura: 'opaca', grafica: 'schizzi', bordino: 0.0026,
@@ -49,7 +49,7 @@ export const CASCHI = {
     onda: (a, s) => 0.002 * sfuma(0.5, 0.44, Math.abs(Math.sin(a) * Math.sin(s))) * sfuma(1.4, 1.1, s), prese: [[40, 0.72, 0.017, 0.0045, 0.25, 0.3], [140, 0.8, 0.02, 0.005, -0.25, -0.3]] },
   // di cuoio, come nelle foto dei bisnonni: salsicciotti imbottiti, cuciture e paraorecchie allacciati
   cuoio: { r: [0.112, 0.118, 0.135], fronte: 0.012, orecchio: -0.03, nuca: -0.05, cima: 0.95, morbide: true, cuoio: true, sigla: '', finitura: 'cuoio', grafica: 'nessuna', bordino: 0.0034,
-    onda: (a, s) => { const x = Math.sin(a) * Math.sin(s); return Math.abs(x) < 0.84 ? 0.0052 * Math.abs(Math.cos(x / 0.24 * PI * 0.5 * 0.857)) ** 0.6 * sfuma(1.45, 1.3, s) : 0 }, prese: [] },
+    onda: (a, s) => { const x = Math.sin(a) * Math.sin(s); return Math.abs(x) < 0.84 ? 0.0085 * Math.abs(Math.cos(x / 0.24 * PI * 0.5 * 0.857)) ** 0.6 * sfuma(1.45, 1.3, s) : 0 }, prese: [] },
   // da bambino: tondo, colori accesi, due orecchie da orso
   bimbo: { r: [0.119, 0.125, 0.139], fronte: 0.0145, orecchio: -0.022, nuca: -0.048, cima: 1, morbide: true, orso: true, rotella: true, sigla: 'ORSETTO', finitura: 'lucida', grafica: 'bolli',
     onda: () => 0, prese: [[30, 0.95, 0.011, 0.005, 0.2, 0], [150, 0.95, 0.011, 0.005, -0.2, 0]] },
@@ -64,7 +64,7 @@ const forme = new Map()
 export function forma(tipo = 'monte') {
   let F = forme.get(tipo); if (F) return F
   const T = CASCHI[tipo] ?? CASCHI.monte, [RX, RY, RZ] = T.r
-  const bordo = (a) => { const q = Math.abs(a); return T.fronte + (T.orecchio - T.fronte) * sfuma(0.94, 1.36, q) + (T.nuca - T.orecchio) * sfuma(2.0, 2.75, q) }
+  const bordo = (a) => { const q = Math.abs(a); return T.fronte + (T.orecchio - T.fronte) * sfuma(T.scende ?? 0.94, 1.36, q) + (T.nuca - T.orecchio) * sfuma(2.0, 2.75, q) }
   const verso = (y) => (y >= 0 ? Math.acos(Math.min(1, (y / RY) ** (1 / T.cima))) : PI / 2 - y / RY) // da quota a radianti
   const punto = (a, s, e = 0) => {
     const giu = Math.max(0, s - PI / 2), y = giu ? -giu * RY : RY * Math.cos(s) ** T.cima, w = giu ? 1 - 0.115 * giu - 0.13 * giu * giu : Math.sin(s)
@@ -124,7 +124,7 @@ function tela(F, C, dettaglio) {
   const chiaro = (c) => { const q = new THREE.Color(c); return q.r * 0.3 + q.g * 0.6 + q.b * 0.1 > 0.18 }, sopra = C.grafica === 'cresta' || C.finitura === 'carbonio' ? '#f4f6f8' : chiaro(C.base) ? '#12161b' : '#f4f6f8'
   if (T.sigla) { const s = C.grafica === 'cresta' ? 1.24 : T.mentoniera ? 1.2 : T.fasce ? 1.05 : 1.27, h = T.fasce ? 0.016 : 0.0135; for (const a of [-1.62, 1.62]) scritta(T.sigla, a, s, h, sopra, { contorno: T.mentoniera || C.grafica === 'cresta' ? scuro : null }); scritta(T.sigla, PI - 0.0001, T.fasce ? 1.05 : 1.16, h * 0.7, sopra); scritta(T.sigla, -PI + 0.0001, T.fasce ? 1.05 : 1.16, h * 0.7, sopra) }
   // adesivi di chi ne ha viste tante
-  for (let i = 0; i < (C.adesivi ?? 0); i++) { const [t, f, c] = ADESIVI[Math.floor(caso(i, seme) * 6 + i) % 6], a = [2.35, -2.2, 2.0, -2.6][i % 4], s = [0.98, 1.02, 0.62, 0.7][i % 4]; x.save(); x.translate(X(a), Y(s)); x.scale(1 / Math.sin(s) * W / (PI2 * 0.128) / 1000, H / (S_MAX * 0.124) / 1000); x.rotate((caso(i, 6) - 0.5) * 0.7); x.font = '800 13px "Barlow Condensed", sans-serif'; const w = x.measureText(t).width + 10; x.fillStyle = '#fff'; x.beginPath(); x.roundRect(-w / 2 - 1.4, -10.4, w + 2.8, 20.8, 4); x.fill(); x.fillStyle = f; x.beginPath(); x.roundRect(-w / 2, -9, w, 18, 3); x.fill(); x.fillStyle = c; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 0, 0.8); x.restore() }
+  for (let i = 0; i < (C.adesivi ?? 0); i++) { const [t, f, c] = ADESIVI[Math.floor(caso(i, seme) * 6 + i) % 6], a = [2.3, -2.3, 0.98, -0.98][i % 4], s = [1.22, 1.22, 1.2, 1.2][i % 4]; x.save(); x.translate(X(a), Y(s)); x.scale(1 / Math.sin(s) * W / (PI2 * 0.128) / 1000, H / (S_MAX * 0.124) / 1000); x.rotate((caso(i, 6) - 0.5) * 0.7); x.font = '800 13px "Barlow Condensed", sans-serif'; const w = x.measureText(t).width + 10; x.fillStyle = '#fff'; x.beginPath(); x.roundRect(-w / 2 - 1.4, -10.4, w + 2.8, 20.8, 4); x.fill(); x.fillStyle = f; x.beginPath(); x.roundRect(-w / 2, -9, w, 18, 3); x.fill(); x.fillStyle = c; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 0, 0.8); x.restore() }
   // graffi sottili e colpi, soprattutto in alto e dietro
   const usura = C.usura ?? 0.4; for (let i = 0; i < 90 * usura; i++) { const a = (caso(i, seme + 1) - 0.5) * PI2, s = 0.3 + 1.1 * caso(i, 51), l = 0.02 + 0.13 * caso(i, 52) ** 3, r = caso(i, 53) * PI; linea([[a, s], [a + Math.cos(r) * l, s + Math.sin(r) * l * 0.5]], 0.8 + 1.1 * caso(i, 54), i % 3 ? 'rgba(255,255,255,.17)' : 'rgba(0,0,0,.2)') }
   // i buchi, e un'ombra attorno
@@ -138,7 +138,7 @@ function tela(F, C, dettaglio) {
 const FINITURE = { lucida: { roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.05, metalness: 0 }, opaca: { roughness: 0.58, clearcoat: 0.18, clearcoatRoughness: 0.5, metalness: 0 }, carbonio: { roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.03, metalness: 0.25 }, scaglie: { roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.05, metalness: 0.45 }, metallo: { roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03, metalness: 0.9 }, cuoio: { roughness: 0.62, clearcoat: 0.12, clearcoatRoughness: 0.55, metalness: 0 } }
 /** Neve e brina su caschi e lenti: 0 pulito, 1 appena usciti da una nevicata. Un numero solo per tutti. */
 export const BRINA = { value: 0.12 }
-const RUMORE = 'float hc(vec3 p){ p=fract(p*.3183+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }\nfloat rc(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(hc(i),hc(i+vec3(1,0,0)),f.x),mix(hc(i+vec3(0,1,0)),hc(i+vec3(1,1,0)),f.x),f.y),mix(mix(hc(i+vec3(0,0,1)),hc(i+vec3(1,0,1)),f.x),mix(hc(i+vec3(0,1,1)),hc(i+vec3(1,1,1)),f.x),f.y),f.z); }\n'
+export const RUMORE = 'float hc(vec3 p){ p=fract(p*.3183+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }\nfloat rc(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(hc(i),hc(i+vec3(1,0,0)),f.x),mix(hc(i+vec3(0,1,0)),hc(i+vec3(1,1,0)),f.x),f.y),mix(mix(hc(i+vec3(0,0,1)),hc(i+vec3(1,0,1)),f.x),mix(hc(i+vec3(0,1,1)),hc(i+vec3(1,1,1)),f.x),f.y),f.z); }\n'
 function vernice(F, C, dettaglio) {
   const f = FINITURE[C.finitura] ?? FINITURE.lucida, m = new THREE.MeshPhysicalMaterial({ map: tela(F, C, dettaglio), alphaTest: 0.5, side: THREE.DoubleSide, shadowSide: THREE.BackSide, envMapIntensity: 1.5, ...f, clearcoat: dettaglio > 1 ? 0 : f.clearcoat }), scaglie = C.finitura === 'scaglie', buccia = C.finitura === 'cuoio' ? 1 : C.finitura === 'opaca' ? 0.16 : 0
   if (dettaglio < 2) m.onBeforeCompile = (s) => {
@@ -155,7 +155,13 @@ function vernice(F, C, dettaglio) {
   m.customProgramCacheKey = () => `casco${dettaglio < 2}${scaglie}${buccia}${C.finitura === 'cuoio'}`; return m
 }
 
-const SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
+/** Quello che sta attorno a chi scia, per i riflessi netti: cielo, cime, neve. Vuole RUMORE. */
+export const FUORI = `vec3 fuori(vec3 r){ // quello che c'è attorno a chi scia: cielo, cime innevate con la roccia, neve
+        float g=atan(r.x,r.z), cima=.17+.07*sin(g*2.+1.)+.055*abs(sin(g*4.5+.4))+.03*abs(sin(g*11.))+.008*sin(g*37.), e=r.y/max(.001,length(r.xz));
+        vec3 cielo=mix(vec3(.62,.78,1.),vec3(.10,.24,.62),smoothstep(0.,.9,r.y)), neve=mix(vec3(.80,.87,1.),vec3(1.05,1.02,.96),.5+.5*sin(g*5.+e*9.));
+        float roccia=smoothstep(.5,.72,rc(vec3(g*9.+e*6.,e*16.,1.)))*smoothstep(.02,.12,e);
+        vec3 m=mix(neve,vec3(.16,.18,.23),roccia*.6); return mix(m,cielo,smoothstep(-.006,.006,e-cima)); }`
+export const SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
 /** La lente: dietro si vede l'occhio quanto basta; davanti riflette cielo, cime e neve, e la specchiatura cambia colore con l'angolo. */
 export function lente({ colori = ['#ff7a18', '#ffd23b', '#38c172'], velo = 0.92, specchio = 1, fondo = '#1a1210' } = {}) {
   const m = new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide }), c = (h) => ({ value: new THREE.Color(h) })
@@ -164,11 +170,7 @@ export function lente({ colori = ['#ff7a18', '#ffd23b', '#38c172'], velo = 0.92,
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 orlo; varying vec3 vO, vNl, vPl, vLoc;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=orlo; vLoc=position; vNl=mat3(modelMatrix)*normal; vPl=(modelMatrix*vec4(position,1.)).xyz;')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vO, vNl, vPl, vLoc; uniform vec3 uA,uB,uC,uFondo,uSoleL; uniform float uVelo,uSpec,uBrina; ${RUMORE}
-      vec3 fuori(vec3 r){ // quello che c'è attorno a chi scia: cielo, cime innevate con la roccia, neve
-        float g=atan(r.x,r.z), cima=.17+.07*sin(g*2.+1.)+.055*abs(sin(g*4.5+.4))+.03*abs(sin(g*11.))+.008*sin(g*37.), e=r.y/max(.001,length(r.xz));
-        vec3 cielo=mix(vec3(.62,.78,1.),vec3(.10,.24,.62),smoothstep(0.,.9,r.y)), neve=mix(vec3(.80,.87,1.),vec3(1.05,1.02,.96),.5+.5*sin(g*5.+e*9.));
-        float roccia=smoothstep(.5,.72,rc(vec3(g*9.+e*6.,e*16.,1.)))*smoothstep(.02,.12,e), pini=smoothstep(.02,-.01,abs(e-.005)-.03*rc(vec3(g*45.,2.,3.)))*smoothstep(.3,.6,rc(vec3(g*5.,0.,3.)));
-        vec3 m=mix(neve,vec3(.16,.18,.23),max(roccia*.85,pini*.9)); return mix(m,cielo,smoothstep(-.006,.006,e-cima)); }`)
+      ${FUORI}`)
       .replace('#include <opaque_fragment>', `
       vec3 N=normalize(vNl)*(gl_FrontFacing?1.:-1.), V=normalize(cameraPosition-vPl);
       { vec3 p=vLoc*420., i=floor(p); float h=hc(i); if(h>.985-.03*uBrina){ vec3 d=fract(p)-.5; float q=dot(d,d); if(q<.16) N=normalize(N+d*1.6*smoothstep(.16,.02,q)); } } // gocce
@@ -217,7 +219,7 @@ export function casco(tipo = 'monte', colori = {}, dettaglio = 0) {
   if (T.mentoniera) mentoniera(B, C, F)
   if (T.orso) for (const l of [-1, 1]) { const [a, s] = [l * 0.92, 0.74], p = F.punto(a, s, -0.004), o = F.punto(a, s, 0.03), d = V(...o).sub(V(...p)).normalize(), q = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d)); P.qui(p, [q.x, q.y, q.z], () => P.griglia(18, 10, (u, v) => { const g = u * PI2, h = v * PI * 0.96, c = Math.cos(g), z = Math.sin(g), conca = z < 0 ? 0.4 : 1; return [c * Math.sin(h) * 0.026, 0.016 + Math.cos(h) * 0.026, z * Math.sin(h) * 0.013 * conca] }, { giro: true, rovescia: true, zona: PIENO, stampa: () => uv(2.0 * l, 0.02) })) }
   sottogola(B, F, C)
-  if (grado) dietro(B, F, C)
+  dietro(B, F, C)
   if (T.lampada && grado) for (const a of [-0.3, 0.3, 2.6, -2.6]) attacco(B, F, a, F.verso(0.05), '#1a1d21')
   if (T.cuoio && grado) for (let i = 0; i < 8; i++) { const p = F.punto((i + 0.5) / 8 * PI2, 1.38, 0.0008); B.con('#b08a4a', 'zinco'); B.qui(p, [0, -(i + 0.5) / 8 * PI2 + PI, 0], () => B.tornio([[0, 0.0022], [0.0024, 0.0016], [0.0036, 0]], 8, [0, 0, 0], [PI / 2, 0, 0])) }
   const g = new THREE.Mesh(P.forma(), vernice(F, C, dettaglio)), c = new THREE.Mesh(B.forma(), sostanza()); for (const o of [g, c]) { o.castShadow = o.receiveShadow = true; o.userData.finito = true; G.add(o) }
@@ -228,19 +230,22 @@ export function casco(tipo = 'monte', colori = {}, dettaglio = 0) {
 /** L'orecchio di stoffa imbottita: un cuscino che esce da sotto il guscio e copre l'orecchio fino alla mascella. */
 const L_OR = [1.12, 2.18] // da che angolo a che angolo
 export const fondoOrecchio = (a) => { const l = lim((Math.abs(a) - (L_OR[0] + L_OR[1]) / 2) / ((L_OR[1] - L_OR[0]) / 2), -1, 1); return -0.103 + 0.052 * Math.abs(l) ** 2.6 }
+/** La pelle del cuscino: segue il guscio ma non sta mai più in dentro dell'orecchio vestito. */
+export function pelleOrecchio(F, a, y, e) { const f = F.quota(a, y, e), az = Math.atan2(f[0], -f[2]), r = Math.max(Math.hypot(f[0], f[2]), testa(az, y) + 0.0165 * sfuma(0, 0.3, (F.bordo(a) + 0.012 - y) / 0.06) + e); return [Math.sin(az) * r, y, -Math.cos(az) * r] }
 function orecchio(B, F, C, l) {
+  const sopra = (a, y, e) => pelleOrecchio(F, a, y, e)
   const [a0, a1] = L_OR, cuoio = F.T.cuoio, col = cuoio ? mescola(C.base, '#1a0c04', 0.25) : C.fodera, n = B.tondo(22)
   const giro = (u, v) => { // v 0–1: fuori in alto → fuori in basso → sotto → dentro
-    const a = l * (a0 + (a1 - a0) * u), su = F.bordo(a) + 0.012, giu = fondoOrecchio(a), k = Math.min(1, v / 0.62), y = su + (giu - su) * Math.sin(k * PI / 2) ** 0.9, gonfio = Math.sin(PI * Math.min(1, u * 1.0)) ** 0.5 * Math.sin(PI * (0.2 + 0.8 * k)) , f = F.quota(a, y, -0.0035 + 0.0065 * gonfio), az = Math.atan2(f[0], -f[2]), r0 = Math.max(Math.hypot(f[0], f[2]), testa(az, y) + 0.0135 * sfuma(0, 0.4, v)) // mai più dentro dell'orecchio
-    if (v <= 0.62) return [Math.sin(az) * r0, y, -Math.cos(az) * r0]
+    const a = l * (a0 + (a1 - a0) * u), su = F.bordo(a) + 0.012, giu = fondoOrecchio(a), k = Math.min(1, v / 0.62), y = su + (giu - su) * Math.sin(k * PI / 2) ** 0.9, gonfio = Math.sin(PI * Math.min(1, u * 1.0)) ** 0.5 * Math.sin(PI * (0.2 + 0.8 * k)) , f = sopra(a, y, -0.0035 + 0.0065 * gonfio), az = Math.atan2(f[0], -f[2]), r0 = Math.hypot(f[0], f[2])
+    if (v <= 0.62) return f
     const q = (v - 0.62) / 0.38, yy = giu - 0.004 * Math.sin(q * PI) + 0.03 * Math.max(0, q - 0.5) * 2, r = r0 + (Math.min(r0 - 0.004, testa(az, yy) + 0.002) - r0) * Math.min(1, q * 1.6); return [Math.sin(az) * r, yy, -Math.cos(az) * r]
   }
   B.con(col, 'tessuto'); B.griglia(n, B.tondo(20), giro, { rovescia: l < 0, metri: [0.12, 0.13] })
   if (B.grado < 2) return
   // la cucitura che lo tiene, e lo sfogo per sentire
-  const c = (f, d) => Array.from({ length: 41 }, (_, i) => { const t = i / 40 * PI, u = 0.5 - 0.5 * f * Math.cos(t), a = l * (a0 + (a1 - a0) * u), su = F.bordo(a), y = su + (fondoOrecchio(a) - su) * (0.12 + 0.66 * f * Math.sin(t) ** 0.7); return F.quota(a, y, 0.0025 + d) })
+  const c = (f, d) => Array.from({ length: 41 }, (_, i) => { const t = i / 40 * PI, u = 0.5 - 0.5 * f * Math.cos(t), a = l * (a0 + (a1 - a0) * u), su = F.bordo(a), y = su + (fondoOrecchio(a) - su) * (0.12 + 0.66 * f * Math.sin(t) ** 0.7); return sopra(a, y, 0.0028 + d) })
   B.con(cuoio ? '#e6cd98' : mescola(C.fodera, '#ffffff', 0.18), 'corda'); const q = c(0.8, 0.0006); for (let i = 1; i < 39; i++) { const p = q[i], w = q[i + 1]; B.tubo([p, [p[0] + (w[0] - p[0]) * 0.62, p[1] + (w[1] - p[1]) * 0.62, p[2] + (w[2] - p[2]) * 0.62]], 0.0007, 5, { tappi: false }) }
-  const m = l * 1.62; B.con('#0f1114', 'gomma'); for (let i = 0; i < 7; i++) { const t = i / 6 * PI2, p = F.quota(m + (i ? Math.cos(t) * 0.07 : 0), -0.058 + (i ? Math.sin(t) * 0.0085 : 0), 0.0032); B.qui(p, [0, l * -m * l + 0, 0], () => B.tornio([[0, 0.0004], [0.0021, 0.0006], [0.003, 0]], 8, [0, 0, 0], [-PI / 2, 0, 0])) }
+  const m = l * 1.62; B.con('#0f1114', 'gomma'); for (let i = 0; i < 7; i++) { const t = i / 6 * PI2, p = sopra(m + (i ? Math.cos(t) * 0.07 : 0), -0.058 + (i ? Math.sin(t) * 0.0085 : 0), 0.0034); B.qui(p, [0, l * -m * l + 0, 0], () => B.tornio([[0, 0.0004], [0.0021, 0.0006], [0.003, 0]], 8, [0, 0, 0], [-PI / 2, 0, 0])) }
 }
 
 /** Il cinturino: nasce dalle orecchie, passa sotto la mascella, la fibbia a calamita da una parte. */
@@ -263,6 +268,7 @@ function attacco(B, F, a, s, colore) { const p = F.punto(a, s, 0.002); B.con(col
 function dietro(B, F, C) {
   const cuoio = F.T.cuoio, y = 0.004, L = (dy, e) => F.quota(PI, y + dy, e), w = 0.0085
   B.con(cuoio ? '#4a2a14' : '#15181c', cuoio ? 'tessuto' : 'corda'); B.griglia(4, 12, (u, v) => { const t = v, e = 0.0025 + 0.0058 * Math.sin(PI * t) ** 0.4, p = L(0.034 - 0.066 * t, e); return [p[0] + (0.5 - u) * 2 * w, p[1], p[2]] }, { metri: [0.02, 0.07], rovescia: false })
+  if (!B.grado) return
   B.con(cuoio ? '#b08a4a' : '#2a2f35', cuoio ? 'zinco' : 'pvc'); const p = L(-0.029, 0.007); B.qui(p, [0, 0, 0], () => B.tornio([[0, 0.0036], [0.0048, 0.0032], [0.0064, 0.0014], [0.0068, 0]], 16, [0, 0, 0], [PI / 2, 0, 0])); const q = L(0.034, 0.003); B.scatola([0.024, 0.009, 0.004], q, [-0.35, 0, 0], 0.0014)
   if (!F.T.rotella) return
   const f = F.punto(PI, F.fondo(PI) - 0.02, 0.001), z = testa(PI, f[1] - 0.012) + 0.0085; B.con('#1b1e22', 'pvc'); B.scatola([0.074, 0.017, 0.006], [0, f[1] - 0.007, z - 0.003], [0.1, 0, 0], 0.0028); B.con('#30353b', 'gomma')
@@ -283,10 +289,11 @@ function mentoniera(B, C, F) {
   for (const s of [0, n]) { const p = pt[s], l = s ? 1 : -1; B.con('#1b1e22', 'pvc'); B.scatola([0.007, 0.024, 0.036], [p[0] + l * 0.0005, p[1], p[2] + 0.012], [0, l * 0.12, 0], 0.003); if (B.grado) for (const z of [0.002, 0.022]) B.bullone(p[0] + l * 0.0045, p[1], p[2] + z, 0.0042, [0, l * PI / 2, 0]) }
 }
 
+const VISIERA = { colori: ['#1f4560', '#3f7ea6', '#5f6fb8'], velo: 0.9, specchio: 0.75, fondo: '#141a20' }
 function visieraIntera(F, C, dettaglio) {
   const n = QUALITA_CASCHI.lente[dettaglio], B = new Banco(2 - dettaglio), A = 1.42
   const f = (u, v, e = 0) => { const a = (u - 0.5) * 2 * A, l = Math.abs(a) / A, naso = Math.exp(-((a / 0.2) ** 2)), y1 = 0.046 - 0.034 * l ** 3, y0 = -0.066 + 0.02 * naso + 0.05 * l ** 3.2, y = y1 + (y0 - y1) * v; const p = F.quota(a, Math.max(y, 0), 0.0065 + e), giu = Math.max(0, -y); return [p[0] * (1 + 0.04 * (1 - l)), y, p[2] - 0.007 * (1 - l * l) - 0.05 * giu * Math.cos(a)] }
-  const g = lamina(n, 12, f, (u, v) => { const l = Math.abs(2 * u - 1); return [2 * u - 1, 1 - v, Math.min((1 - l) * A * 130, Math.min(v, 1 - v) * 95)] }), o = new THREE.Mesh(g, lente(C.lente)); o.renderOrder = 2; o.userData.finito = true
+  const g = lamina(n, 12, f, (u, v) => { const l = Math.abs(2 * u - 1); return [2 * u - 1, 1 - v, Math.min((1 - l) * A * 130, Math.min(v, 1 - v) * 95)] }), o = new THREE.Mesh(g, lente({ ...VISIERA, ...C.lente })); o.renderOrder = 2; o.userData.finito = true
   B.con('#101215', 'gomma'); B.tubo([...Array.from({ length: n + 1 }, (_, i) => f(i / n, 0)), ...Array.from({ length: n + 1 }, (_, i) => f(1 - i / n, 1))], 0.0022, 7); B.con(C.riga, 'pvc'); if (B.grado) B.scatola([0.05, 0.004, 0.006], f(0.5, 0, 0.003), [0.3, 0, 0], 0.0018)
   // la spugna sul naso e sugli zigomi, che chiude col viso
   B.con('#1a1d21', 'materasso'); B.griglia(n, 2, (u, v) => { const p = f(0.06 + u * 0.88, 0.985), az = Math.atan2(p[0], -p[2]), r0 = Math.hypot(p[0], p[2]) - 0.002, r = r0 + (Math.min(r0, testa(az, p[1]) + 0.001) - r0) * v; return [Math.sin(az) * r, p[1] + 0.003 * Math.sin(v * PI), -Math.cos(az) * r] }, { metri: [0.25, 0.03], rovescia: true })
@@ -307,15 +314,15 @@ function lamina(nu, nv, p, orlo) {
 export const OCCHIALI = {
   cilindro: { nome: 'BORA', alto: 0.0285, basso: 0.031, lato: 1.05, angoli: 7, bombo: 0.0004, telaio: 0.0066, naso: [0.017, 0.2], elastico: 0.04, colori: ['#ff5a1f', '#ffc02e', '#4fd08a'] },
   sfera: { nome: 'BELVEDERE', alto: 0.031, basso: 0.033, lato: 1.08, angoli: 3.4, bombo: 0.0075, telaio: 0.0058, naso: [0.018, 0.21], elastico: 0.04, colori: ['#1565ff', '#23c4ff', '#b46bff'] },
-  aperta: { nome: 'ORIZZONTE', alto: 0.0325, basso: 0.035, lato: 1.12, angoli: 4.2, bombo: 0.006, telaio: 0, naso: [0.02, 0.19], elastico: 0.042, colori: ['#c7d2dc', '#eef3f7', '#7fc8ff'] },
+  aperta: { nome: 'ORIZZONTE', alto: 0.0325, basso: 0.035, lato: 1.05, angoli: 4.2, bombo: 0.006, telaio: 0, naso: [0.02, 0.19], elastico: 0.042, colori: ['#c7d2dc', '#eef3f7', '#7fc8ff'] },
   calamita: { nome: 'CLAC', alto: 0.03, basso: 0.0325, lato: 1.08, angoli: 5, bombo: 0.0032, telaio: 0.0062, naso: [0.018, 0.2], elastico: 0.04, calamite: true, colori: ['#13a36b', '#8be04a', '#ffe14a'] },
-  gara: { nome: 'SALETTA', alto: 0.0235, basso: 0.0275, lato: 1.04, angoli: 4.5, bombo: 0.0008, telaio: 0.0056, naso: [0.015, 0.19], elastico: 0.036, colori: ['#d61f3a', '#ff6a3d', '#ffc23d'] },
-  sopra: { nome: 'DUE VISTE', alto: 0.0325, basso: 0.036, lato: 1.12, angoli: 6, bombo: 0.0022, telaio: 0.0078, naso: [0.016, 0.2], elastico: 0.042, fondo: 0.006, velo: 0.5, colori: ['#ffb765', '#ffd9a0', '#ffe9c9'], specchio: 0.25, tinta: '#c9662a' },
-  aviatore: { nome: '', tonde: 0.0258, telaio: 0.0042, elastico: 0.024, cuoio: true, velo: 0.42, specchio: 0.16, colori: ['#e9e2c6', '#fff7dd', '#ffffff'], tinta: '#8a6a30' },
-  ghiacciaio: { nome: '', tonde: 0.0236, telaio: 0.0018, stanghette: true, paraocchi: true, velo: 0.93, specchio: 0.42, colori: ['#4a4038', '#8a7a66', '#b9c6d2'], tinta: '#0c0a08' },
-  sportivi: { nome: '', alto: 0.018, basso: 0.0225, lato: 0.98, angoli: 3, bombo: 0.002, telaio: 0.0026, naso: [0.018, 0.17], stanghette: true, mezza: true, colori: ['#7b2dff', '#ff4fa3', '#ffb13d'] },
+  gara: { nome: 'SALETTA', alto: 0.0305, basso: 0.0275, lato: 1.04, angoli: 4.5, bombo: 0.0008, telaio: 0.0056, naso: [0.015, 0.19], elastico: 0.036, colori: ['#d61f3a', '#ff6a3d', '#ffc23d'] },
+  sopra: { nome: 'DUE VISTE', alto: 0.0325, basso: 0.036, lato: 0.985, angoli: 6, bombo: 0.0022, telaio: 0.0078, naso: [0.016, 0.2], elastico: 0.042, fondo: 0.006, velo: 0.5, colori: ['#ffb765', '#ffd9a0', '#ffe9c9'], specchio: 0.12, tinta: '#c9662a' },
+  aviatore: { nome: '', tonde: 0.0272, telaio: 0.0042, elastico: 0.024, cuoio: true, velo: 0.34, specchio: 0.05, colori: ['#e9e2c6', '#fff7dd', '#ffffff'], tinta: '#8a6a30' },
+  ghiacciaio: { nome: '', tonde: 0.0252, telaio: 0.0018, stanghette: true, paraocchi: true, velo: 0.95, specchio: 0.14, colori: ['#4a4038', '#8a7a66', '#b9c6d2'], tinta: '#0c0a08' },
+  sportivi: { nome: '', alto: 0.018, basso: 0.0225, lato: 0.80, angoli: 3, bombo: 0.002, telaio: 0.0026, naso: [0.018, 0.17], stanghette: true, mezza: true, colori: ['#7b2dff', '#ff4fa3', '#ffb13d'] },
 }
-const YC = -0.0285, LX = 0.1135, LZ = 0.1345 // quota degli occhi, e la curva su cui stanno le montature
+const YC = -0.0285, LX = 0.101, LZ = 0.1345 // quota degli occhi, e la curva su cui stanno le montature
 
 /** Dove poggiano: P(a, s, k, d) = a lato (0 davanti), s su (metri), k da 0 (pelle o guscio) a 1 (piano della lente), d ancora più in fuori. */
 function appoggio(dove, F) {
@@ -352,10 +359,10 @@ export function occhiali(tipo = 'sfera', colori = {}, dettaglio = 0, { casco: su
     const r = O.telaio
     if (O.stanghette) { giro([[-0.0012, 1, 0.0006], [0, 1, 0.0016], [r, 1, 0.001], [r + 0.0003, 1, -0.0012], [0.0002, 1, -0.0022]], O.mezza ? C.telaio : '#a9afb5', O.mezza ? 'pvc' : 'zinco', [0.3, 0.006], O.mezza ? [0, 0.5] : null) } else if (r) {
       giro([[-0.0018, 1, 0.0012], [-0.0004, 1, 0.0026], [r * 0.5, 1, 0.0026], [r * 0.86, 1, 0.0008], [r, 1, -0.0028], [r * 0.96, 0.62, 0], [r * 0.7, 0.4, 0]], C.telaio, O.cuoio ? 'tessuto' : 'pvc')
-      giro([[r * 0.62, 0.42, 0], [r * 0.9, 0.3, 0], [r * 0.95, 0.1, 0], [r * 0.5, 0, 0], [-0.004, 0, 0]], O.cuoio ? '#c9b48c' : '#22262b', O.cuoio ? 'tessuto' : 'materasso')
+      giro([[r * 0.62, 0.42, 0], [r * 0.9, 0.3, 0], [r * 0.95, 0.1, 0], [r * 0.5, 0, 0], [0.0004, 0.03, 0], [-0.0016, 0.3, 0], [-0.0008, 0.94, 0]], O.cuoio ? '#c9b48c' : '#22262b', O.cuoio ? 'tessuto' : 'materasso')
       if (grado === 2 && !O.cuoio) { giro([[r * 0.64, 0.425, 0], [r * 0.9, 0.4, 0], [r * 0.9, 0.365, 0]], C.filo, 'tessuto') } // il filo colorato fra telaio e spugna
     } else { // senza montatura: la lente sporge, sotto c'è una struttura scura rientrata
-      giro([[0.0062, 1, 0.0036], [0.0066, 1, 0.0024], [0.0055, 1, 0.001], [0.001, 1, -0.001], [0.0028, 0.7, 0], [0.0032, 0.42, 0]], '#0e1013', 'pvc'); giro([[0.003, 0.44, 0], [0.0058, 0.32, 0], [0.006, 0.1, 0], [0.003, 0, 0], [-0.004, 0, 0]], '#22262b', 'materasso')
+      giro([[0.0062, 1, 0.0036], [0.0066, 1, 0.0024], [0.0055, 1, 0.001], [0.001, 1, -0.001], [0.0028, 0.7, 0], [0.0032, 0.42, 0]], '#0e1013', 'pvc'); giro([[0.003, 0.44, 0], [0.0058, 0.32, 0], [0.006, 0.1, 0], [0.003, 0, 0], [0.0012, 0.03, 0], [-0.0006, 0.3, 0], [0.0008, 0.96, 0]], '#22262b', 'materasso')
     }
     if (O.paraocchi) { // la pelle ai lati, che tiene fuori il riverbero
       B.con('#3c2414', 'tessuto'); B.griglia(14, 4, (u, v) => { const t = l > 0 ? -0.2 + u * 0.4 : 0.3 + u * 0.4, [a, s] = K(t, 0.0012 + v * 0.004, 1), aa = l > 0 ? a : a - 0.584; return P(aa + l * v * 0.12, s * (1 - 0.12 * v), 1 - 0.86 * v, 0) }, { metri: [0.04, 0.03], rovescia: l > 0 })
@@ -380,10 +387,15 @@ function lenteGeo(nt, nr, p, orlo, specchiata) {
 }
 function unisciLenti(l) { const g = new THREE.BufferGeometry(), n = l[0].attributes.position.count; for (const k of ['position', 'normal', 'orlo']) { const a = new Float32Array(n * 6); a.set(l[0].attributes[k].array); a.set(l[1].attributes[k].array, n * 3); g.setAttribute(k, new THREE.BufferAttribute(a, 3)) } g.setIndex([...l[0].index.array, ...Array.from(l[1].index.array, (i) => i + n)]); return g }
 
+/** La superficie più esterna del casco, guscio o cuscino che sia. */
+function sulCasco(F, a, y, e) {
+  const g = F.quota(a, y, e), q = Math.abs(a); if (!F.T.morbide || y > F.bordo(a) + 0.016) return g
+  const k = sfuma(1.0, 1.16, q) * (1 - sfuma(2.14, 2.34, q)) * sfuma(0.016, 0.004, y - F.bordo(a)), c = pelleOrecchio(F, a, y, e + 0.0036); return Math.hypot(c[0], c[2]) > Math.hypot(g[0], g[2]) ? g.map((x, i) => x + (c[i] - x) * k) : g
+}
 /** La fascia: esce dal telaio, passa sul guscio seguendone la forma, e dietro sta nel laccetto. Il nome è tessuto. */
 function elastico(B, P, O, C, F, dove, su) {
   const h = O.elastico / 2, alto = dove === 'casco' ? 0.062 : YC, a0 = O.tonde ? 0.292 + O.tonde / 0.12 : O.lato, n = B.tondo(40)
-  const fuori = (a, y) => dove === 'collo' ? P(a, y - YC, 0.1, 0) : su ? F.quota(a, y, 0.0036) : (() => { const r = testa(a, y) + 0.004; return [Math.sin(a) * r, y, -Math.cos(a) * r] })()
+  const fuori = (a, y) => dove === 'collo' ? P(a, y - YC, 0.1, 0) : su ? sulCasco(F, a, y, 0.0036) : (() => { const r = testa(a, y) + 0.004; return [Math.sin(a) * r, y, -Math.cos(a) * r] })()
   const fascia = tipografia().zona(`fascia:${O.nome}${C.fascia}${C.scritta}${C.filo}`, 512, 48, (x, w, H) => {
     x.fillStyle = C.fascia; x.fillRect(0, 0, w, H); if (O.cuoio) { x.strokeStyle = '#e6cd98'; x.setLineDash([7, 5]); x.lineWidth = 1.6; for (const y of [5, H - 5]) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke() } x.setLineDash([]); return }
     x.fillStyle = C.filo; x.fillRect(0, 5, w, 3); x.fillRect(0, H - 8, w, 3); x.fillStyle = C.scritta; x.font = 'italic 800 27px "Barlow Condensed", sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center'; for (const u of [0.17, 0.5, 0.83]) x.fillText(O.nome, w * u, H / 2 + 1)
