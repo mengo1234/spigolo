@@ -115,6 +115,8 @@ export class Storia {
   }
   /** Si può sempre smettere: il punto raggiunto resta lì, da chi te l'ha chiesto. */
   lascia(perche = 'Missione lasciata') { const O = this.ora; if (!O) return; O.t?.finisci(); this.ora = null; this.H.sgombra(); this.H.libera(); this.H.torna(O.g); this.H.avviso(perche, 'info', 1900); this.no.set(O.g.chiave, { via: false }); if (O.M.lavoro) this.via(O.g); this.H.salva() }
+  /** Fermo in mezzo a una missione, saluti con la mano: lasci o continui. Intanto tutto aspetta. */
+  chiede() { const O = this.ora; if (!O?.t) return; this.H.apri([{ scelte: [['via', 'Lascio', 'lascia'], ['si', 'Continuo', 'segue']], muto: 'segue', t: 9 }, '#lascia', { fa: 'lascia' }, '>fine', '#segue'], {}, { fa: () => { O.smette = true } }, () => { if (this.ora === O && O.smette) this.lascia() }) }
   via(g) { const l = this.lavoretti.find((q) => q.chiave === g.chiave); if (l) l.fatto = true; this.rinfresca() }
   finale(come) {
     const O = this.ora, F = FINALI[come]; O.x.arrivo = null; O.t?.finisci(); O.t = null; this.H.sgombra()

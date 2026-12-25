@@ -68,6 +68,9 @@ for (const [come, F] of Object.entries(FINI)) {
 // ───────── sbagliare, riprovare, mollare, riprendere
 { const G = gioca(nuovo(), { livello: () => (G.errori >= 2 ? true : false) }); const ok = G.missione('lama'); prova('sbaglia, riprova dal punto raggiunto, e ce la fa', ok && G.errori >= 2 && G.io.trama.fatte.lama < 3, `${G.errori} errori, ${G.io.trama.fatte.lama} stelle`)
   const s = G.fatti.map((e) => e.stato); prova('i fatti «missione» raccontano tutto', s[0] === 'parte' && s.includes('persa') && s.includes('passo') && s.at(-1) === 'fatta', s.join(' ')) }
+{ const G = gioca(nuovo(), { sceglie: { segue: 1 } }), saluta = () => { G.filo.manda('comando', { che: 'parla', giu: true }); return !!G.H.dialogo }; const g = G.H.storia.datori.find((q) => q.M.id === 'lama'); G.S.giro.vai(g.x, g.z, 0); G.fino(() => G.H.storia.ora?.t && G.S.d.v > 5)
+  const inCorsa = saluta(), t = G.H.storia.ora?.t, s = t?.t; G.livello = () => 'fermo'; G.S.d.v = 0; const daFermo = saluta(); G.fino(() => !G.H.dialogo, 12); const segue = G.H.storia.ora?.t === t && t.t - s < 0.1
+  G.S.d.v = 0; G.sceglie = { lascia: 1 }; saluta(); G.fino(() => !G.H.dialogo, 12); prova('con la mano, solo da fermi: si continua o si lascia', !inCorsa && daFermo && segue && !G.H.storia.ora && G.filo.padrone === null, [inCorsa, daFermo, segue, !!G.H.storia.ora].join(' ')) }
 { const G = gioca(nuovo()); G.missione('lama'); const g = G.H.storia.datori.find((q) => q.M.id === 'brodo'); G.S.giro.vai(g.x, g.z, 0); G.fino(() => G.H.storia.ora?.i === 1 && G.H.storia.ora.t?.t > 3); G.H.storia.lascia()
   prova('si molla a metà: tutto libero, il punto resta', !G.H.storia.ora && !G.H.comparse.length && !G.H.cose.length && G.filo.padrone === null && G.io.trama.ora?.tappa === 1, JSON.stringify(G.io.trama.ora))
   G.H.dialogo = null; const nt = G.t; G.fino(() => G.H.dialogo, 12); prova('chi ha appena mollato non viene richiamato subito', !G.H.dialogo, `${Math.round(G.t - nt)} s`)

@@ -61,10 +61,12 @@ export class Copione {
   interrompi(da) { this.dialogo = this.dopo = null; if (!this.storia.ora) { for (const C of this.comparse) { const g = this.storia.datori.find((q) => q.C === C); if (g) this.torna(g); else this.incontri.saluta(C, null) } this.comparse = [] } if (this.storia.ora) this.storia.lascia(da === 'arresto' ? 'Missione rimandata' : 'Missione lasciata'); this.incontri.smetti(); this.filo.lascia('incontro'); this.filo.lascia('missione') }
 
   // ───────── comandi
+  get fermo() { return this.d.v < 1.5 && !this.d.aria && !this.d.caduta }
   comando(che) {
     if (!this.attivo) return
     if (this.dialogo) { if (this.dialogo.comando(che)) this.suona('scelta'); return }
-    if (che === 'parla' && !this.storia.ora) { const g = this.vicino(15); if (g) this.proponi(g); else this.incontri.chiama() }
+    if (che === 'parla' && this.storia.ora) { if (this.fermo) this.storia.chiede(); return } // a mano: da lontano non si tocca lo schermo
+    if (che === 'parla') { const g = this.vicino(15); if (g) this.proponi(g); else this.incontri.chiama() }
   }
   vicino(r) { let m = null; for (const g of this.storia.datori) { const l = Math.hypot(g.x - this.d.x, g.z - this.d.z); if (l < r) { r = l; m = g } } return m }
   proponi(g) { if (!this.filo.occupa('incontro', 1)) return false; this.incontri.smetti(); this.storia.propone(g); const f = this.dopo; this.dopo = (D) => { this.filo.lascia('incontro'); this.torna(g); f(D) }; return true }
@@ -78,7 +80,7 @@ export class Copione {
     this.attivo = this.puo(S); if (!this.attivo) { if (this.dialogo || this.storia.ora) this.interrompi(); return }
     if (S !== this.S) { this.interrompi(); this.S = S; this.incontri.nuovoGiro() } this.A = A; const d = this.d = S.d; this.m = S.fluida ?? S.m; this.t += dt; this.sparo = Math.max(0, this.sparo - dt)
     const X = S.R?.extra; if (X?.giochi?.percorsi?.attiva) { if (this.storia.ora) X.giochi.percorsi.lascia?.(); else { this.misura(dt); return } }
-    if (S.m && S.m !== this.letta) { this.letta = S.m; const D = this.dialogo; for (const e of this.cenni.leggi(S.m, { scelta: !!D?.scelta, vicino: !!D || !this.storia.ora && (!!this.vicino(15) || this.incontri.sentito) })) this.filo.manda('comando', e) }
+    if (S.m && S.m !== this.letta) { this.letta = S.m; const D = this.dialogo; for (const e of this.cenni.leggi(S.m, { scelta: !!D?.scelta, vicino: !!D || (this.storia.ora ? this.fermo : !!this.vicino(15) || this.incontri.sentito) })) this.filo.manda('comando', e) }
     this.misura(dt)
     if (this.dialogo) {
       d.trattieni = true; d.immune = Math.max(d.immune ?? 0, 1.5); S.giro.riposo = Math.max(S.giro.riposo ?? 0, 1.5); if (X?.gare) X.gare.tregua = 3
