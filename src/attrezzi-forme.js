@@ -29,7 +29,7 @@ export const FORME_TAVOLA = {
   bimba: { avanti: 0.66, dietro: 0.64, larghi: [0.268, 0.236, 0.266], tocca: [0.42, 0.42], alza: [0.062, 0.058], ponte: 0, alto: 0.0095, piena: [2.3, 2.3] },
   mista: { avanti: 0.8, dietro: 0.77, larghi: [0.302, 0.256, 0.299], tocca: [0.5, 0.52], alza: [0.078, 0.066], ponte: 0.003, alto: 0.0116, piena: [2.6, 3.4] },
 }
-export const FLETTE = 0.025, RIGIDO = 0.1 // la forma «piegata» vale 25 mm dove la soletta si stacca; sotto lo scarpone non si piega
+export const FLETTE = 0.025, RIGIDO = 0.2 // la forma «piegata» vale 25 mm dove la soletta si stacca; sotto lo scarpone non si piega
 
 const limita = (v, a, b) => Math.min(b, Math.max(a, v)), tra = (a, b, k) => a + (b - a) * k
 /** Contorno e profilo a una certa z: mezza larghezza, mezza fessura della coda a rondine, quota della soletta, spessore. */
@@ -38,11 +38,11 @@ export function taglio(F, z) {
   let w = wc + (W - wc) * (a / W0) ** 2, h = 0; const s = W0 * 0.93, q = limita((a - s) / (L - s), 0, 1), n = F.piena[d], chiude = Math.max(0, 1 - q ** n) ** (1 / Math.min(2.4, Math.max(1.8, n * 0.7)))
   w = Math.min(w, W + (w - W) * 0.25)
   if (d && F.rondine) { const [lc, fondo] = F.rondine, t = limita((a - L + fondo) / fondo, 0, 1); w = lc + (w - lc) * chiude; h = t > 0 ? lc * (1 - Math.sqrt(1 - t * t)) : 0 } else w *= chiude
-  const p = limita((a - C) / (L - C), 0, 1), y = F.alza[d] * p ** (F.ponte > 0.004 ? 1.9 : 1.65), sp = tra(F.alto * 0.36, F.alto, Math.exp(-((a / (L * 0.46)) ** 2)))
+  const p = limita((a - C) / (L - C), 0, 1), y = F.alza[d] * p ** (F.ponte > 0.004 ? 1.9 : 1.65), sp = tra(F.alto * 0.36, F.alto, Math.exp(-((Math.max(0, a - 0.3) / (L * 0.33)) ** 2))) // piena sotto lo scarpone e gli attacchi, poi si assottiglia
   return { w: Math.max(0.0025, w), h, y, sp }
 }
 /** Di quanto si piega la forma (0..1 e oltre) alla quota z, dalla parte della punta o della coda. */
-export const flette = (F, z) => { const a = Math.abs(z), C = F.tocca[z > 0 ? 1 : 0]; return (Math.max(0, a - RIGIDO) / (C - RIGIDO)) ** 2 }
+export const flette = (F, z) => { const u = (Math.abs(z) - RIGIDO) / (F.tocca[z > 0 ? 1 : 0] - RIGIDO), x = u - 1; return u <= 0 ? 0 : u <= 1 ? u * u : 1 + 2 * x / (1 + 0.9 * x) } // oltre il contatto si raddrizza: la spatola è rigida
 
 /** La lamina intera. livello 0 (computer e telefoni forti), 1, 2 (telefoni deboli). fianco: colore. tavola: sezione da tavola, più piatta. */
 export function lamina(F, { livello = 0, fianco = 0xffffff, tavola = false, ombre = [] } = {}) {

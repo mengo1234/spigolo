@@ -12,9 +12,10 @@ export const SUOLA_SCI = 0.056, SNODO_SCI = V(0, 0.186, 0.048), PENDE_SCI = 0.29
 function manica(anelli, lato, { quadro = [0.86, 0.6], rilievo = null, da = 0 } = {}) {
   const n = anelli.length, val = (t, k) => { t = limita(t + da, 0, n - 1); const i = Math.min(n - 2, Math.floor(t)), f = t - i, p = (j) => anelli[limita(j, 0, n - 1)][k] ?? 0, a = p(i - 1), b = p(i), c = p(i + 1), d = p(i + 2); return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a))) }
   const pot = (v, e) => Math.sign(v) * Math.abs(v) ** e
+  const noti = new Map(), riga = (t) => { let q = noti.get(t); if (!q) { if (noti.size > 400) noti.clear(); noti.set(t, q = [0, 1, 2, 3, 4, 5, 6].map((k) => val(t, k))) } return q }
   const nudo = (t, a) => {
-    const fy = val(t, 0), fz = val(t, 1), by = val(t, 2), bz = val(t, 3), w = val(t, 4), s = Math.sin(a), c = Math.cos(a), su = pot(s, s > 0 ? quadro[0] : quadro[1]), stretto = 1 - val(t, 5) * Math.max(0, su) ** 1.6
-    return V(lato * (pot(c, s > 0 ? 0.92 : 0.66) * w * stretto + val(t, 6)), (fy + by) / 2 + (fy - by) / 2 * su, (fz + bz) / 2 + (fz - bz) / 2 * su)
+    const [fy, fz, by, bz, w, str, dl] = riga(t), s = Math.sin(a), c = Math.cos(a), su = pot(s, s > 0 ? quadro[0] : quadro[1]), stretto = 1 - str * Math.max(0, su) ** 1.6
+    return V(lato * (pot(c, s > 0 ? 0.92 : 0.66) * w * stretto + dl), (fy + by) / 2 + (fy - by) / 2 * su, (fz + bz) / 2 + (fz - bz) / 2 * su)
   }
   const normale = (t, a) => { const h = 0.02, T = limita(t, h - da, n - 1 - h - da), d1 = nudo(T + h, a).sub(nudo(T - h, a)), d2 = nudo(T, a + h).sub(nudo(T, a - h)), m = d1.cross(d2).multiplyScalar(-lato); return m.lengthSq() < 1e-16 ? V(0, 0, -1) : m.normalize() }
   const S = (t, a, fuori = 0) => nudo(t, a).addScaledVector(normale(t, a), fuori + (rilievo ? rilievo(t, a) : 0))
@@ -227,4 +228,9 @@ export function foglioScarpone(id) {
   const o = new THREE.CanvasTexture(k); o.colorSpace = THREE.SRGBColorSpace; o.anisotropy = 8; FOGLI.set(id, o); return o
 }
 const FORME = new Map()
-export const geometriaScarpone = (id, lato, livello) => { const k = `${id},${lato},${livello}`; if (!FORME.has(k)) FORME.set(k, id.startsWith('m-') ? geometriaTavola(id, lato, livello) : geometriaSci(id, lato, livello)); return FORME.get(k) }
+/** Lo specchio: il sinistro nasce dal destro (metà del lavoro); la scritta resta dritta. */
+export function specchio(g) {
+  const o = g.clone(); for (const n of ['position', 'normal']) { const a = o.attributes[n]; for (let i = 0; i < a.count; i++) a.setX(i, -a.getX(i)) } const I = o.index.array, U = o.attributes.uv, T = o.attributes.strato; for (let i = 0; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]
+  for (let i = 0; i < U.count; i++) if (T.getX(i) === COSA.stampa) U.setX(i, 1 - U.getX(i)); return o
+}
+export const geometriaScarpone = (id, lato, livello) => { const k = `${id},${lato},${livello}`; if (!FORME.has(k)) FORME.set(k, lato < 0 ? specchio(geometriaScarpone(id, 1, livello)) : id.startsWith('m-') ? geometriaTavola(id, 1, livello) : geometriaSci(id, 1, livello)); return FORME.get(k) }

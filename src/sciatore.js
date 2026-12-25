@@ -4,7 +4,9 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { limita } from './corpo.js'
 import { Atleta, atletiPronti } from './atleta.js'
-import { materiali, piede, bastone, casco, guanto, attrezziPronti, SNODO } from './attrezzi.js'
+import { materiali, casco, guanto } from './attrezzi.js'
+import { Attrezzatura, passoRigido } from './attrezzatura.js'
+import { SNODO_SCI as SNODO, SUOLA_SCI, PENDE_SCI } from './scarponi.js'
 const R = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const COSCIA = 0.44, TIBIA = 0.43, SUOLA = 0.13, TALLONE = 0.055 // la caviglia sta nel terzo posteriore dello scarpone
 const LUNGA = 1.11 // dal pugno al puntale del bastone
@@ -89,8 +91,8 @@ function piegaIn(a, c, l1, l2, polo) {
 }
 
 const COLORI = {
-  tu: { guanti: 0x22272e, giacca: 0xf08a12, spalle: 0x17222f, pantaloni: 0x2b3b52, filo: 0xeef1f5, scritta: 'SPIGOLO', casco: 0xf4f6f8, zaino: 0x243444, sci: ['#17222f', '#f08a12', '#eef2f6'], fianco: 0xb9640a },
-  maestro: { guanti: 0x22272e, giacca: 0xc0161f, spalle: 0xeceef1, pantaloni: 0x262a31, filo: 0xf6f7f9, scritta: 'MAESTRO', casco: 0xb8141c, zaino: 0x8f0f16, sci: ['#b8141c', '#1a1a1a', '#ffffff'], fianco: 0x1a1a1a },
+  tu: { guanti: 0x22272e, giacca: 0xf08a12, spalle: 0x17222f, pantaloni: 0x2b3b52, filo: 0xeef1f5, scritta: 'SPIGOLO', casco: 0xf4f6f8, zaino: 0x243444, attrezzi: { sci: 'cresta', scarponi: 's-cresta' } },
+  maestro: { guanti: 0x22272e, giacca: 0xc0161f, spalle: 0xeceef1, pantaloni: 0x262a31, filo: 0xf6f7f9, scritta: 'MAESTRO', casco: 0xb8141c, zaino: 0x8f0f16, attrezzi: { sci: 'brace', scarponi: 's-brace' } },
 }
 
 export const BRACCIA = { sopraS: [-0.42, -0.78, 0.46], sottoS: [0.02, 0.12, 0.99], sopraD: [0.42, -0.78, 0.46], sottoD: [-0.02, 0.12, 0.99] }
@@ -151,21 +153,12 @@ export class Sciatore {
     // Mani, bastoncini
     this.guanti = [-1, 1].map((l) => { const q = guanto(this.mat.mani, M, l); g.add(q.mano, q.polso); return q })
     this.mani = this.guanti.map((q) => q.mano)
-    this.bastoni = [0, 1].map(() => { const q = bastone(M, liscio(tipo === 'tu' ? 0xf08a12 : 0xe8eaee, { metalness: 0.4 })); g.add(q); return q })
-    // Sci, attacchi e scarponi
-    const grafica = this.graficaSci(C.sci), sciG = geometriaSci()
-    this.piedi = [0, 1].map((i) => {
-      const p = new THREE.Group(); g.add(p)
-      const s = agg(sciG, [new THREE.MeshPhysicalMaterial({ map: grafica, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08 }), new THREE.MeshPhysicalMaterial({ color: C.fianco, roughness: 0.3, clearcoat: 0.8 }),
-        new THREE.MeshStandardMaterial({ color: 0xd4d9de, metalness: 0.95, roughness: 0.18 }), new THREE.MeshStandardMaterial({ color: 0x23272c, roughness: 0.6 })], p); s.position.y = 0.01
-      // sci e attacco stanno insieme (nelle cadute si sganciano), lo scarpone resta al piede
-      const q = piede(M, i ? 1 : -1), sci = p.userData.sci = new THREE.Group(); p.userData.lama = s; sci.add(s, q.userData.attacco); p.add(sci, q)
-      return p
-    })
+    // Sci, attacchi, scarponi e bastoni (attrezzatura.js)
+    const Q = this.attrezzi = new Attrezzatura(this, C.attrezzi); this.piedi = Q.piedi; this.bastoni = Q.bastoni; g.add(...this.piedi, ...this.bastoni)
     this.posa = posaIdeale(0)
     this.punti = {}
     this.applica(this.posa)
-    this.pronto = Promise.all([atletiPronti, attrezziPronti]).then(() => this.vesti(tipo, C)).catch((e) => console.warn('[atleta]', e)) // senza modello resta il disegno semplice
+    this.pronto = Promise.all([atletiPronti, this.attrezzi.pronti]).then(() => this.vesti(tipo, C)).catch((e) => console.warn('[atleta]', e)) // senza modello resta il disegno semplice
   }
 
   /** Arrivato il modello: al posto delle sagome entra la persona vestita. Restano casco, mascherina, sci e bastoni. */
@@ -180,47 +173,18 @@ export class Sciatore {
   /** Quanto è fine lo sciatore: 0 tutto, 1 telefoni medi, 2 telefoni deboli (meno triangoli, vernici semplici, niente grana e neve sulla tuta).
    *  Si può chiamare quando si vuole, anche prima che il modello sia arrivato. */
   dettaglio(livello = 0) {
-    this.fine = livello; const vernici = new Set()
+    this.fine = livello; this.attrezzi.dettaglio(livello); this.tavola3d?.dettaglio(livello); const vernici = new Set()
     this.gruppo.traverse((o) => {
       if (!o.isMesh || !o.geometry.attributes.normal) return
+      for (const m of [o.material].flat()) vernici.add(m); if (o.userData.fatto) return // gli attrezzi hanno i loro livelli
       const intera = o.userData.intera ??= o.geometry, passo = o.isSkinnedMesh ? 0 : [0, 0.005, 0.009][livello] // la tuta resta intera: diradata si aprirebbe nelle cuciture
       o.geometry = passo ? snella(intera, passo) : intera
-      for (const m of [o.material].flat()) vernici.add(m)
     })
     for (const m of vernici) {
       if (m.isMeshPhysicalMaterial) { m.userData.vernice ??= m.clearcoat; const c = livello > 1 ? 0 : m.userData.vernice; if (!c !== !m.clearcoat) m.needsUpdate = true; m.clearcoat = c }
-      if ((m.userData.tuta || m.userData.alleggeribile) && !!m.defines?.LEGGERA !== livello > 1) { m.defines ??= {}; if (livello > 1) m.defines.LEGGERA = ''; else delete m.defines.LEGGERA; m.needsUpdate = true }
+      if ((m.userData.tuta || m.userData.alleggeribile || m.userData.alleggerisci) && !!m.defines?.LEGGERA !== livello > 1) { m.defines ??= {}; if (livello > 1) m.defines.LEGGERA = ''; else delete m.defines.LEGGERA; m.needsUpdate = true }
     }
     return this
-  }
-
-  graficaSci([a, b, c]) { // la punta è in alto (v = 1), la coda in basso
-    const W = 256, H = 2048, k = document.createElement('canvas'); k.width = W; k.height = H; const x = k.getContext('2d')
-    const forma = (colore, ...p) => { x.fillStyle = colore; x.beginPath(); x.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.fill() }
-    const scritta = (testo, y, corpo, colore, dx = 0) => { x.save(); x.translate(W / 2 + dx, y); x.rotate(-Math.PI / 2); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `italic 800 ${corpo}px "Barlow Condensed", sans-serif`; x.fillStyle = colore; x.fillText(testo, 0, 0); x.restore() }
-    // Disegno originale «cresta»: cime in punta e in coda, con le curve di livello della montagna.
-    x.fillStyle = a; x.fillRect(0, 0, W, H)
-    const cresta = (y, verso, colore, alte) => forma(colore, 0, y, ...alte.flatMap(([px, py]) => [px * W, y + py * verso]), W, y, W, y - 900 * verso, 0, y - 900 * verso)
-    const curve = (cx, cy, da, a_, colore) => { x.strokeStyle = colore; x.lineWidth = 3.5; for (let r = da; r < a_; r += 30) { x.beginPath(); for (let i = 0; i <= 72; i++) { const u = i / 72 * Math.PI * 2, q = r * (1 + 0.13 * Math.sin(u * 3 + r * 0.021) + 0.07 * Math.sin(u * 7 - r * 0.037)); x[i ? 'lineTo' : 'moveTo'](cx + Math.cos(u) * q * 0.8, cy + Math.sin(u) * q * 1.35) } x.stroke() } }
-    // punta: campo acceso, curve di livello, tre cime che scendono nel blu
-    const CIME = [[0.14, 90], [0.3, 20], [0.52, 190], [0.68, 70], [0.82, 130]]
-    cresta(560, 1, c, CIME.map(([u, v]) => [u, v + 34]))
-    x.save(); x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); x.lineTo(W, 560); for (let i = CIME.length - 1; i >= 0; i--) x.lineTo(CIME[i][0] * W, 560 + CIME[i][1]); x.lineTo(0, 560); x.clip()
-    x.fillStyle = b; x.fillRect(0, 0, W, 800); curve(W * 0.62, 250, 24, 460, 'rgba(0,0,0,.2)'); x.restore()
-    scritta('SPIGOLO', 318, 96, a, -8)
-    // centro (sotto l'attacco): fine, con le righe sui fianchi
-    curve(W * 0.2, 1120, 40, 300, 'rgba(255,255,255,.08)')
-    for (const px of [20, W - 26]) { x.fillStyle = b; x.fillRect(px, 760, 6, 760) }
-    scritta('CRESTA GS', 900, 58, c, -44); scritta('172 · R17', 1270, 40, '#aeb7c0', 52)
-    // coda: quella che vedi sempre — cima grande, fascia chiara e il nome
-    cresta(1640, -1, c, [[0.18, -20], [0.42, 150], [0.6, 60], [0.76, 110], [0.9, 30]].map(([u, v]) => [u, v + 30]))
-    x.save(); x.beginPath(); x.moveTo(0, 1640); for (const [u, v] of [[0.18, -20], [0.42, 150], [0.6, 60], [0.76, 110], [0.9, 30]]) x.lineTo(u * W, 1640 - v); x.lineTo(W, 1640); x.lineTo(W, H); x.lineTo(0, H); x.clip()
-    x.fillStyle = b; x.fillRect(0, 1200, W, H); curve(W * 0.4, 1760, 20, 380, 'rgba(0,0,0,.2)'); x.restore()
-    scritta('SPIGOLO', 1818, 70, a)
-    // salvapunta e salvacoda in metallo scuro
-    x.fillStyle = '#20262d'; x.fillRect(0, 0, W, 58); x.fillRect(0, H - 44, W, 44)
-    x.fillStyle = '#8b939b'; x.fillRect(0, 58, W, 9); x.fillRect(0, H - 52, W, 8)
-    const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
   }
 
   /** Neve addosso [corpo, gambe]: si attacca cadendo, e in fresca sotto il ginocchio; poi cade via da sola in qualche secondo. */
@@ -236,7 +200,7 @@ export class Sciatore {
    *  In volo anche: raccolta (0..1, i piedi salgono sotto il bacino), apre (0..1, gambe larghe e sci a ventaglio),
    *  presa [S, D] (0..1, la mano va ad afferrare lo sci), beccheggio e rollio del corpo intero (gradi, li usa colloca). */
   applica(p) {
-    this.posa = p; { const [n, g] = this.addosso = this.innevato(p); this.M.neve.value = n * 1.05; this.M.neveGiu.value = Math.max(n, g) }
+    this.posa = p; { const [n, g] = this.addosso = this.innevato(p); this.M.neve.value = n * 1.05; this.M.neveGiu.value = Math.max(n, g); this.attrezzi.neve(n, g) }
     const lato = Math.sign(p.spigolo) || 1, e = p.spigolo, fi = e * 0.74 * R
     const b = 0.17 * limita(p.base ?? 1, 0.55, 1.5) + 0.02 * Math.min(1, Math.abs(e) / 40), piega = limita(p.piega, 4, 105)
     // Bacino: altezza e arretramento dalla piega, con la tibia che va avanti insieme al ginocchio
@@ -262,15 +226,15 @@ export class Sciatore {
       // Spazzaneve: punte vicine, code larghe e sci sulle lamine interne. Le punte restano a una spanna, senza incrociarsi.
       const conv = verso * Math.asin(limita((Math.abs(st.x) - 0.06) / 0.9, 0, 0.36)) * spazza * (1 - k), giu = Math.asin(limita(alza[i] * 0.55, 0, 0.22))
       const P = this.piedi[i]; P.rotation.set(-giu + 0.12 * apre * (i ? 1 : 0.6), conv - verso * (0.3 * apre + (passo[i]?.apri ?? 0)), -e * R * (i === (lato > 0 ? 1 : 0) ? 0.94 : 1) + verso * (0.17 * spazza + 0.36 * apre + (passo[i]?.lamina ?? 0)))
-      // di quanto deve piegarsi perché tutta la lamina tocchi la neve, e quanto la spatola sale in fresca
-      const lama = P.userData.lama.morphTargetInfluences; lama[0] = Math.tan(Math.min(1.05, Math.abs(P.rotation.z))) * (1 - k); lama[1] = limita(p.fresca ?? 0, 0, 1) * (1 - k)
-      P.position.set(st.x - Math.sin(conv) * TALLONE, Math.abs(Math.sin(e * R)) * 0.03 + 0.006 * spazza + alza[i] + tira, st.z - Math.cos(conv) * TALLONE)
+      const scarico = limita(Math.max(alza[i] * 12, tira * 9, apre * 3), 0, 1); this.attrezzi.piega(P, P.rotation.z, limita(p.fresca ?? 0, 0, 1), scarico, 1 - k); this.attrezzi.apri(P, limita(C ? C.sganci[i] * 5 : 0, 0, 1))
+      P.position.set(st.x - Math.sin(conv) * TALLONE, this.attrezzi.spigolo(P.rotation.z) + alza[i] + tira - SUOLA_SCI * (p.scalzo ?? 0), st.z - Math.cos(conv) * TALLONE)
       return conv
     })
     if (!C) { // il corpo intero segue le caviglie, così le gambe tengono la forma che hai
       const sposta = V()
       for (const i of [0, 1]) { const q = V(0, SUOLA, TALLONE).applyQuaternion(this.piedi[i].quaternion).add(this.piedi[i].position); sposta.addScaledVector(q.clone().sub(cav[i]), 0.5); cav[i].copy(q) }
       anche.add(sposta); for (const q of ank) q.add(sposta)
+      if (p.scalzo) passoRigido(this.piedi, p.scalzo, ank, cav, (i) => piegaIn(ank[i], cav[i], COSCIA, TIBIA, V(i ? -0.25 : 0.25, 0.1, -1)), SUOLA, TALLONE)
     }
     // La gamba esterna non può allungarsi oltre la sua misura: se serve, abbassa il bacino.
     for (let k = 0; k < 6; k++) for (let i = 0; i < 2; i++) { const d = ank[i].distanceTo(cav[i]) - (COSCIA + TIBIA) * 0.985; if (d > 0) { const v = cav[i].clone().sub(ank[i]).normalize().multiplyScalar(d); ank[0].add(v); ank[1].add(v); anche.add(v) } }
@@ -302,7 +266,8 @@ export class Sciatore {
           P.quaternion.copy(diritto).slerp(assettoPiede(vec(C.sc[i]), gi.clone().sub(st)), k)
           P.position.copy(pos).lerp(st.clone().sub(V(0, SUOLA, TALLONE).applyQuaternion(P.quaternion)), k)
           let sotto = 0
-          for (const z of sganciato ? [-0.14, 0.14] : [-0.93, -0.5, 0, 0.45, 0.75]) for (const x of [-0.06, 0.06]) sotto = Math.min(sotto, V(x, 0.015, z).applyQuaternion(P.quaternion).y + P.position.y)
+          const F = this.attrezzi.F
+          for (const z of sganciato ? [-0.17, 0.16] : [-F.avanti * 0.97, -0.5, 0, 0.45, F.dietro * 0.97]) for (const x of [-0.045, 0.045]) sotto = Math.min(sotto, V(x, sganciato ? SUOLA_SCI : 0, z).applyQuaternion(P.quaternion).y + P.position.y)
           if (giro || sotto > -0.01) { P.position.y -= sotto * k; break }
           st.y -= sotto * k; gi = piegaIn(ank[i], st, COSCIA, TIBIA, polo)
         }
@@ -374,7 +339,7 @@ export class Sciatore {
       const st = A ? A.gambe[i].caviglia : cav[i], gi = A ? A.gambe[i].ginocchio : ginocchia[i]
       const inv = P.quaternion.clone().invert(), a = st.clone().sub(P.position).applyQuaternion(inv), v = gi.clone().sub(st).applyQuaternion(inv).normalize()
       const t = (SNODO.y - a.y) / Math.max(0.3, v.y), av = limita(Math.atan2(-v.z, v.y), -0.3, 0.85)
-      gamb.position.set(a.x + v.x * t, SNODO.y, a.z + v.z * t); gamb.rotation.set(-(av - 0.291), 0, limita(Math.atan2(-v.x, v.y), -0.4, 0.4))
+      gamb.position.set(a.x + v.x * t, SNODO.y, a.z + v.z * t); gamb.rotation.set(-(av - PENDE_SCI), 0, limita(Math.atan2(-v.x, v.y), -0.4, 0.4))
     }
     // Il puntale di solito va indietro; sotto le braccia a uovo; sulla neve quando punti o spingi.
     const punte = this.punti.punte = []
@@ -439,38 +404,6 @@ export class Sciatore {
       g.position.add(perno.clone().sub(perno.clone().applyQuaternion(giro)).applyQuaternion(g.quaternion)); g.quaternion.multiply(giro)
     }
     this.gruppo.updateMatrixWorld()
+    if (this.tavola3d?.addosso) this.tavola3d.terreno(mondo, p.caduto?.t < 5 ? 0 : limita(1 - alto / 0.05, 0, 1)); else if (!p.caduto) this.attrezzi.terreno(mondo, limita(1 - alto / 0.05, 0, 1) * (1 - limita(p.scalzo ?? 0, 0, 1)))
   }
-}
-
-/** Lo sci da gigante: spatola, coda rialzata, sciancratura, fianchetti inclinati, lamine in acciaio e soletta. */
-function geometriaSci() {
-  const n = 90, avanti = 0.95, dietro = 0.77, pos = [], uv = [], gruppi = [[], [], [], []] // grafica, fianchetti, lamine, soletta
-  // sezione da destra a sinistra passando sopra: [larghezza relativa, quota relativa allo spessore, gruppo della striscia che segue]
-  const sez = [[1, 0, 2], [1.018, 0.2, 1], [0.985, 0.25, 1], [0.9, 0.86, 0], [0.84, 1, 0], [0.45, 1.1, 0], [0, 1.14, 0], [-0.45, 1.1, 0], [-0.84, 1, 0], [-0.9, 0.86, 1], [-0.985, 0.25, 1], [-1.018, 0.2, 2], [-1, 0, 2], [-0.93, -0.01, 3], [0.93, -0.01, 2]]
-  const k = sez.length
-  for (let i = 0; i <= n; i++) {
-    const t = i / n, z = -avanti + t * (avanti + dietro)
-    const punta = Math.max(0, 1 - t / 0.085), coda = Math.max(0, (t - 0.972) / 0.028)
-    // sciancratura: 118 mm in spatola, 68 al centro, 100 in coda
-    let w = t < 0.55 ? 0.034 + 0.025 * ((0.55 - t) / 0.47) ** 2 : 0.034 + 0.016 * ((t - 0.55) / 0.45) ** 2
-    w *= Math.sqrt(Math.max(0.0016, 1 - punta ** 2.2)) * Math.sqrt(1 - 0.55 * coda ** 2)
-    const y = 0.092 * Math.max(0, 1 - t / 0.15) ** 2.2 + 0.016 * Math.max(0, (t - 0.94) / 0.06) ** 2
-    const sp = 0.0095 + 0.0095 * Math.exp(-(((t - 0.55) / 0.26) ** 2)) // più spesso sotto l'attacco
-    for (const [a, q] of sez) { pos.push(a * w, y + q * sp, z); uv.push(a * 0.5 + 0.5, 1 - t) }
-  }
-  for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const a = i * k + j, b = i * k + (j + 1) % k; gruppi[sez[j][2]].push(a, b, a + k, b, b + k, a + k) }
-  for (const [i, verso] of [[0, 1], [n, 0]]) for (let j = 1; j < k - 1; j++) { const b = i * k; gruppi[1].push(...(verso ? [b, b + j + 1, b + j] : [b, b + j, b + j + 1])) }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
-  let inizio = 0; gruppi.forEach((q, m) => { g.addGroup(inizio, q.length, m); inizio += q.length }); g.setIndex(gruppi.flat())
-  // spigoli netti dove cambia materiale: maglia non indicizzata per gruppo
-  const o = g.toNonIndexed(); o.clearGroups(); inizio = 0; gruppi.forEach((q, m) => { o.addGroup(inizio, q.length, m); inizio += q.length }); o.computeVertexNormals()
-  // due forme in più, dosate dalla posa: piegato sulla lamina (quanto è più largo che al centro) e spatola che galleggia in fresca
-  const P = o.attributes.position, lama = new Float32Array(P.count * 3), galla = new Float32Array(P.count * 3)
-  for (let i = 0; i < P.count; i++) {
-    const z = P.getZ(i), t = (z + avanti) / (avanti + dietro)
-    lama[i * 3 + 1] = t < 0.55 ? 0.025 * ((0.55 - t) / 0.47) ** 2 : 0.016 * ((t - 0.55) / 0.45) ** 2
-    galla[i * 3 + 1] = 0.25 * Math.max(0, -z / avanti) ** 1.7
-  }
-  o.morphTargetsRelative = true; o.morphAttributes.position = [new THREE.BufferAttribute(lama, 3), new THREE.BufferAttribute(galla, 3)]
-  return o
 }

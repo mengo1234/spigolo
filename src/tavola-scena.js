@@ -3,7 +3,6 @@
 import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { Posa } from './tavola-posa.js'
-import { LARGA, MEZZA } from './tavola-3d.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
 
 const R = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), destra = V(), punto = V()
@@ -11,7 +10,7 @@ const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return 
 const tra = (a, b) => a + (b - a) * Math.random(), quante = (ritmo, dt) => Math.floor(ritmo * dt + Math.random())
 
 /** La posa della tavola, che nasce la prima volta che serve. */
-const posaDi = (scena) => { const P = (scena.posaT ??= new Posa(scena.tu)), c = scena.tu.capoSci; if (c) P.T.colora(c); return P }
+const posaDi = (scena) => { const P = (scena.posaT ??= new Posa(scena.tu)), t = scena.tu; P.T.veste({ tavola: t.capoTavola, morbidi: t.capoMorbidi }); return P }
 /** Rimette gli sci (scuola, casa, armadio). */
 export const togliTavola = (scena) => scena.posaT?.T.metti(false)
 
@@ -50,7 +49,7 @@ export function inTavolaAPiedi(scena, S, p, alzato) {
 
 /** Neve e traccia. `fx`: gli effetti della scena; torna la forza del colpo, come Effetti.scia. */
 export function sciaTavola(fx, dt, d, centro, dir, uovo = 0) {
-  const sp = fx.sp, v = d.v, fr = d.fresca ?? 0, gelo = d.gelo ?? 0, e = limita(Math.abs(d.spigolo) / 50, 0, 1), corsa = d.corsa ?? Math.atan2(dir.x, -dir.z), cx = Math.sin(corsa), cz = -Math.cos(corsa)
+  const { mezza: MEZZA, larga: LARGA } = scena.posaT.T, sp = fx.sp, v = d.v, fr = d.fresca ?? 0, gelo = d.gelo ?? 0, e = limita(Math.abs(d.spigolo) / 50, 0, 1), corsa = d.corsa ?? Math.atan2(dir.x, -dir.z), cx = Math.sin(corsa), cz = -Math.cos(corsa)
   const beta = Math.abs(Math.sin(d.rotta - corsa)), sk = d.sbando ?? 0, lato = Math.sign(d.spigolo) || 1, C = [centro]
   destra.set(-dir.z, 0, dir.x) // il fianco destro della tavola
   fx.colpo = 0; fx.botta = Math.max(0, fx.botta - dt * 2.4)

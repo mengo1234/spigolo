@@ -201,7 +201,7 @@ function scatto(S, L, fermo) {
 const T = new THREE.Vector3(), G = new THREE.Quaternion(), I = new THREE.Quaternion(), IN_SPALLA = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.3, 0.06, 0))
 function cammina(tu, posaIdeale, S, k) {
   const c = smooth(0, 0.42, S.calza ?? 0), fase = S.q / 1.5 * 2 * Math.PI, va = (1 - c) * k, passo = [0, 1].map((i) => Math.sin(fase + i * Math.PI)), su = [0, 1].map((i) => Math.max(0, Math.cos(fase + i * Math.PI))), B = posaIdeale(0).braccia, m = (a, b) => a.map((q, j) => q + (b[j] - q) * va)
-  tu.applica({ ...posaIdeale(0), piega: 98 - 74 * k + 10 * c, bustoAvanti: 8 + 2 * k + 14 * c, base: 1 - 0.35 * va, rotta: 0, spigolo: 0, giroSpalle: 5 * passo[0] * va, passi: passo.map((q) => 0.3 * q * va), alzaS: 0.13 * su[0] * va, alzaD: 0.13 * su[1] * va,
+  tu.applica({ ...posaIdeale(0), scalzo: va, piega: 98 - 74 * k + 10 * c, bustoAvanti: 8 + 2 * k + 14 * c, base: 1 - 0.35 * va, rotta: 0, spigolo: 0, giroSpalle: 5 * passo[0] * va, passi: passo.map((q) => 0.3 * q * va), alzaS: 0.13 * su[0] * va, alzaD: 0.13 * su[1] * va,
     braccia: { ...B, sopraS: m(B.sopraS, [-0.3, -0.93, 0.2 + 0.25 * passo[1]]), sottoS: m(B.sottoS, [0, -0.55, 0.8]), sopraD: m(B.sopraD, [0.38, -0.55, 0.72]), sottoD: m(B.sottoD, [-0.05, 0.72, 0.68]) } })
   for (const i of [0, 1]) { // gli sci: dalla spalla destra ai piedi
     const P = tu.piedi[i], sci = P.userData.sci, w = 1 - c; if (w <= 0) continue

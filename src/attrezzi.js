@@ -1,4 +1,4 @@
-// Sci, attacchi, scarponi e bastoni modellati pezzo per pezzo, come quelli veri.
+// Casco, mascherina e guanti modellati pezzo per pezzo, e il banco che li monta. Sci, scarponi e bastoni stanno in attrezzatura.js.
 // Le parti dello stesso materiale sono unite, così il dettaglio non costa fluidità.
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -48,61 +48,6 @@ export function materiali(tipo) {
   M.neve = { value: 0 }; M.neveGiu = { value: 0 }
   for (const k of ['scafo', 'gambale', 'nero']) innevabile(M[k], M.neveGiu)
   return M
-}
-
-/** Gli scarponi modellati in Blender (strumenti/scarpone.py): una maglia per materiale, destro e sinistro. */
-const SCARPONI = {}
-async function scarpone(lato) {
-  const base = `${import.meta.env.BASE_URL}attrezzi/scarpone_${lato}`
-  const [parti, b] = await Promise.all([fetch(base + '.json').then((r) => r.json()), fetch(base + '.bin').then((r) => r.arrayBuffer())])
-  let o = 0; const leggi = (T, k) => { const a = new T(b, o, k); o += Math.ceil(a.byteLength / 4) * 4; return a }
-  SCARPONI[lato] = parti.map(({ m, v, i }) => {
-    const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.BufferAttribute(leggi(Float32Array, v * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(leggi(Float32Array, v * 3), 3))
-    g.setIndex(new THREE.BufferAttribute(leggi(Uint16Array, i), 1)); return { m, g }
-  })
-}
-export const attrezziPronti = Promise.all(['d', 's'].map(scarpone))
-
-export const SNODO = new THREE.Vector3(0, 0.186, 0.048)
-/** Scarpone e attacco. Origine sotto il piede, sulla neve; la punta guarda −z.
- *  L'attacco (userData.attacco) è un gruppo a parte: nelle cadute lo sci si sgancia e lo porta con sé. */
-export function piede(M, lato) {
-  const G = new THREE.Group()
-  // il gambale ruota attorno allo snodo, come in uno scarpone vero
-  const gambale = new THREE.Group(), dentro = new THREE.Group(), attacco = G.userData.attacco = new THREE.Group(); gambale.position.copy(SNODO); dentro.position.copy(SNODO).negate(); gambale.add(dentro); G.add(gambale); G.userData.gambale = gambale
-  attrezziPronti.then(() => {
-    const metti = (g, mat, dove) => { const o = new THREE.Mesh(g, mat); o.castShadow = o.receiveShadow = true; dove.add(o) }, verniciati = []
-    for (const { m, g } of SCARPONI[lato > 0 ? 'd' : 's']) {
-      const nome = m.replace(/^[ca]_/, '')
-      if (m.startsWith('a_') && nome !== 'metallo') verniciati.push(tinto(g.clone(), M[nome].color)) // i pezzi verniciati dell'attacco: una maglia sola
-      else metti(g, M[nome], m.startsWith('c_') ? dentro : m.startsWith('a_') ? attacco : G)
-    }
-    M.fuso ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.1 })
-    if (verniciati.length) metti(mergeGeometries(verniciati), M.fuso, attacco)
-  })
-  return G
-}
-
-/** Bastone: impugnatura sagomata, asta che si assottiglia, rotella a raggi e puntale. Origine nel pugno, punta verso −y. */
-export function bastone(M, asta) {
-  const b = new Banco(), giro = (p, lati = 14) => new THREE.LatheGeometry(p.map(([r, y]) => new THREE.Vector2(r, y)), lati)
-  // asta: più grossa in mano, fine in fondo
-  b.metti(giro([[0.0048, -1.055], [0.0062, -0.86], [0.0098, -0.26], [0.0102, 0]], 10), asta)
-  // impugnatura: svaso in basso, tre scanalature per le dita, testa larga col naso all'indietro
-  b.metti(giro([[0.0105, -0.084], [0.0165, -0.074], [0.0135, -0.056], [0.0162, -0.04], [0.0143, -0.026], [0.0172, -0.01], [0.0153, 0.004], [0.0178, 0.022], [0.0165, 0.042], [0.0185, 0.062], [0.022, 0.076], [0.021, 0.086], [0, 0.092]]), M.nero)
-  b.metti(scatola(0.02, 0.022, 0.03, 0.008), M.nero, 0, 0.078, 0.016)
-  b.metti(scatola(0.014, 0.007, 0.022, 0.003), M.acceso, 0, 0.091, 0.012)
-  b.metti(new THREE.TorusGeometry(0.0176, 0.0024, 6, 20), M.acceso, 0, 0.056, 0, Math.PI / 2)
-  // fasce sull'asta
-  for (const [y, h] of [[-0.135, 0.05], [-0.2, 0.012], [-0.225, 0.006]]) b.metti(new THREE.CylinderGeometry(0.0108, 0.0106, h, 10, 1, true), M.nero, 0, y)
-  b.metti(new THREE.CylinderGeometry(0.0085, 0.008, 0.07, 10, 1, true), M.acceso, 0, -0.62)
-  // rotella: mozzo, corona e sei raggi
-  b.metti(giro([[0.006, -1.028], [0.013, -1.012], [0.015, -0.998], [0.008, -0.975], [0.0062, -0.96]], 10), M.nero)
-  b.metti(new THREE.TorusGeometry(0.044, 0.0052, 6, 24), M.nero, 0, -1.004, 0, Math.PI / 2)
-  for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; b.metti(scatola(0.036, 0.0045, 0.009, 0.0018), M.nero, Math.cos(a) * 0.027, -1.002, Math.sin(a) * 0.027, 0, -a) }
-  b.metti(giro([[0, -1.113], [0.0022, -1.092], [0.005, -1.075], [0.0064, -1.055], [0.0052, -1.045]], 8), M.metallo)
-  return b.monta(new THREE.Group())
 }
 
 /** Un dito di guanto: tubo lungo i punti, con le falangi imbottite e strette alle nocche, polpastrello tondo.

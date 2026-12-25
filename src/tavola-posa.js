@@ -6,7 +6,7 @@ import { limita } from './corpo.js'
 import { BRACCIA } from './sciatore.js'
 import { DURATA } from './caduta.js'
 import { faccia } from './tavola.js'
-import { PASSO, SOPRA, Tavola, giroPiede } from './tavola-3d.js'
+import { PASSO, Tavola, giroPiede } from './tavola-3d.js'
 
 const R = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), COSCIA = 0.44, TIBIA = 0.43, SUOLA = 0.13, TALLONE = 0.055
 const dolce = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, tra = (a, b, k) => a + (b - a) * k
@@ -67,7 +67,8 @@ export class Posa {
     let piega = limita(p.piega + 6 + 10 * tall + 14 * carica + 24 * raccolta, 12, 112); piega = tra(piega, presa?.piega ?? 0, w); piega = tra(piega, 30, spinge)
     const tib = (4 + piega * 0.34) * R, cos = piega * R - tib, dritte = TIBIA * Math.cos(tib) + COSCIA * Math.cos(cos), h = Math.sqrt(Math.max(0.09, dritte * dritte - (PASSO * 0.62) ** 2)), dietro = -TIBIA * Math.sin(tib) + COSCIA * Math.sin(cos)
     // la tavola: sulla lamina si alza dall'altra parte; per l'ollie la coda si carica; in volo ci si gioca
-    const su = Math.sin(Math.abs(e) * R) * 0.128, pop = d?.aria ? Math.exp(-(((d.aria - 0.12) / 0.09) ** 2)) : 0, tira = 0.2 * raccolta * (1 - w) + 0.16 * w
+    const sl = Math.sin(Math.abs(e) * R), su = sl * this.T.larga - 0.005 * Math.min(1, sl / 0.3), SOPRA = this.T.sopra, // la lamina incide mezzo centimetro
+      pop = d?.aria ? Math.exp(-(((d.aria - 0.12) / 0.09) ** 2)) : 0, tira = 0.2 * raccolta * (1 - w) + 0.16 * w
     const t = [22 * pop - 8 * raccolta * (1 - w), 0, -e]; if (w) for (let i = 0; i < 3; i++) t[i] = tra(t[i], presa.t[i], w)
     const c = [0, su + tira, 0]
     // il bacino: sopra la tavola, verso le punte o seduto indietro; la caviglia sta un po' dietro il centro del piede
@@ -88,7 +89,7 @@ export class Posa {
       if (q > 0) { const o = Math.sin(E.t * 1.7) * 0.012 * q; m[0] = mischia(m[0], [petto[0] + 0.1, petto[1] - 0.46 + o, petto[2] - 0.33], q * 0.85); m[1] = mischia(m[1], [petto[0] + 0.06, petto[1] - 0.47 - o, petto[2] + 0.33], q * 0.85) }
     }
     const g = [[-0.25, -0.5, -0.5], [-0.3, -0.5, 0.5]], gi = [[1, 0.12, -0.42 - 0.2 * tall], [1, 0.12, 0.42 - 0.35 * punte]]
-    const f = { a, su: busto, fr, m, g, c, t, te: [(p.testaS ?? 0) * 0.5 - fa / R * 0.42 + 4, this.testa], gi, curva: Math.tan(Math.min(1, Math.abs(e) * R)) * (1 - tr) + 0, galla: (d?.fresca ?? 0) * dolce(1, 7, v) * (1 - aria), carica: carica + pop * 0.7, w, presa, mie }
+    const f = { a, su: busto, fr, m, g, c, t, te: [(p.testaS ?? 0) * 0.5 - fa / R * 0.42 + 4, this.testa], gi, curva: Math.tan(Math.min(1, Math.abs(e) * R)) * (1 - tr) + 0, galla: (d?.fresca ?? 0) * dolce(1, 7, v) * (1 - aria), scarico: d?.aria ? dolce(0, 0.12, d.aria) : 0, carica: carica + pop * 0.7, w, presa, mie }
     if (spinge > 0) this.spinta(f, d, spinge)
     return f
   }
@@ -136,8 +137,8 @@ export class Posa {
     const S = (a) => V(a[0] * F, a[1], a[2]), D = F > 0 ? 0 : 1, I = 1 - D // D: quale piede (0 sinistro, 1 destro) sta davanti
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(f.t[0] * R, f.t[1] * R * F, f.t[2] * R * F, 'YXZ')), c = S(f.c); if (f.gira) q1.setFromAxisAngle(Y, f.gira * R * F)
     // la lamina non entra nella neve: se serve la tavola sale
-    if (!f.diritto && !d?.aria) { let sotto = 0; for (const x of [-0.128, 0.128]) for (const z of [-0.6, 0.6]) sotto = Math.min(sotto, V(x, 0, z).applyQuaternion(q).y + c.y); c.y -= sotto }
-    const zeta = [], gira = [], fissi = [], piedi = []
+    if (!f.diritto && !d?.aria) { const T = this.T; let sotto = 0; for (const x of [-T.larga, T.larga]) for (const z of [-0.55, 0.55]) sotto = Math.min(sotto, V(x, 0, z).applyQuaternion(q).y + c.y); c.y -= Math.min(0, sotto + 0.005 * Math.min(1, Math.abs(f.t[2]) / 17)) }
+    const zeta = [], gira = [], fissi = [], piedi = [], SOPRA = this.T.sopra
     for (const i of [0, 1]) { const davanti = i === D; zeta[i] = davanti ? -PASSO : PASSO; gira[i] = giroPiede(F, davanti); fissi[i] = q.clone().multiply(q2.setFromAxisAngle(Y, gira[i])); piedi[i] = V(0, SOPRA - 0.0, zeta[i]).applyQuaternion(q).add(c).add(V(0, SUOLA - SOPRA + 0.0, TALLONE).applyQuaternion(fissi[i])).add(V(0, SOPRA, 0).applyQuaternion(q)) }
     for (const [L, I] of [[f.libero, 1 - D], [f.avanti, D]]) if (L) { // il piede fuori dall'attacco
       const qa = new THREE.Quaternion().setFromEuler(new THREE.Euler(-L.alza, L.giro * R * F, 0, 'YXZ')); fissi[I].slerp(qa, L.w); piedi[I].lerp(S(L.p).add(V(0, SUOLA, TALLONE).applyQuaternion(qa)), L.w)
@@ -154,7 +155,7 @@ export class Posa {
     const A = (v) => [v.x, v.y, v.z], C = this.C ??= { k: 1, sganci: [0, 0], cadute: [0, 0], sc: [[0, 0, -1], [0, 0, -1]], as: [[0, -1, 0], [0, -1, 0]] }
     Object.assign(C, { a: A(o.a), su: A(o.su), fr: A(o.fr), m: o.m.map(A), g: o.g.map(A), gi: o.gi.map(A), p: piedi.map(A), te: [f.te[0], f.te[1] * F], fissi, t: d?.caduta ? d.caduta.t : 9, s: d?.caduta?.s ?? 0, lato: F, causa: d?.caduta?.causa })
     this.T.metti(true); this.tu.applica({ ...p, spigolo: 0, spazza: 0, apre: 0, raccolta: 0, presa: null, caduto: C })
-    Object.assign(this.o, { centro: c, q, z: zeta, gira, rovescia: d?.fakie, curva: f.curva, galla: f.galla, carica: f.carica }); this.T.segui(this.o)
+    Object.assign(this.o, { centro: c, q, z: zeta, gira, rovescia: d?.fakie, curva: f.curva, galla: f.galla, carica: f.carica, scarico: f.scarico }); this.T.segui(this.o)
   }
 
   /** In modalità corpo le braccia sono le tue: la camera ti vede di fianco, quindi il verso della corsa è lo stesso degli sci. */
