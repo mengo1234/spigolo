@@ -1,6 +1,11 @@
 // Gli zaini da sci. Non sono scatole appese: si costruiscono sopra la giacca che trovano (la superficie vera della tuta a riposo) e ne copiano i pesi delle ossa,
 // così spallacci, cintura e schienale seguono spalle, braccia e busto in ogni posa. Ogni pezzo è calcolato due volte, pieno e vuoto: riempi(0–1) passa dall'uno all'altro.
 // Zaino(atleta, tipo, colori) → { riempi(0–1), apri(), chiudi(), porta(oggetto), mano, termos, passo(dt, moto), dettaglio(n) }. I tipi stanno in ZAINI.
+// ── Per gli altri file (firme stabili) ──
+//   sciatore.zaino                                  lo zaino del giocatore: riempi(0–1), apri(), chiudi(); mano e termos sono Object3D (dove si fruga, dove sta il termos)
+//   sciatore.zaino.porta(oggetto)                   sci o tavola in diagonale sul dorso; porta(null) li toglie
+//   sciatore.metti(tipo, COLORI_ZAINI.x)            cambia modello: cresta, vetta, lampo, rullo, scuola
+//   new Zaino({ gruppo, B: { Spine2 }, scala: 1, pelle, rapporto }, tipo, colori)   addosso a un altro corpo; poi passo(dt, velocità, neve) a ogni fotogramma e libera() alla fine
 import * as THREE from 'three'
 
 const PI = Math.PI, PI2 = PI * 2, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), lim = (x, a, b) => Math.min(b, Math.max(a, x)), sfuma = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, pot = (x, k) => Math.sign(x) * Math.abs(x) ** k
@@ -31,8 +36,9 @@ const tra = (a0, a1, u) => angolo(arco(a0) + (arco(a1) - arco(a0)) * u)
 
 /** La giacca a riposo, interrogabile: dov'è la stoffa vicino a un punto, dove guarda, quali ossa la muovono. */
 class Giacca {
-  constructor(g) {
-    const P = this.P = g.attributes.position, D = g.attributes.disegno; this.N = g.attributes.normal; this.W = g.attributes.skinWeight; this.J = g.attributes.skinIndex; this.G = new Map(); this.schiena = new Map()
+  /** k: quanto è grande questo corpo rispetto alla tuta del giocatore (spalle a 1,43 m). Dentro si lavora sempre a misura di giocatore. */
+  constructor(g, k = 1) {
+    this.k = k; const P = this.P = k === 1 ? g.attributes.position : new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count * 3 }, (_, i) => g.attributes.position.array[i] / k), 3), D = g.attributes.disegno; this.N = g.attributes.normal; this.W = g.attributes.skinWeight; this.J = g.attributes.skinIndex; this.G = new Map(); this.schiena = new Map()
     for (let i = 0; i < P.count; i++) { if (D && (D.getW(i) < 0.5 || D.getW(i) > 2.05)) continue; const k = this.cella(P.getX(i), P.getY(i), P.getZ(i)); (this.G.get(k) ?? this.G.set(k, []).get(k)).push(i) }
   }
   cella(x, y, z) { return (Math.floor(x / 0.02) + 64) * 16384 + (Math.floor(y / 0.02)) * 128 + Math.floor(z / 0.02) + 64 }
@@ -157,6 +163,7 @@ function cuci(G, Z, C, pieno, lod) {
   }
   // maniglia, cucita tra gli spallacci
   { const q = V(0, giu(y1) - 0.022, G.dorso(giu(y1 - 0.03)).z - 0.022), r = []; for (let i = 0; i <= 18; i++) { const t = i / 18, g = t * PI; r.push({ p: q.clone().add(V((t - 0.5) * 0.085, 0.036 * Math.sin(g) ** 0.55, 0.006 * Math.sin(g))), n: V((t - 0.5) * 1.5, Math.sin(g), -0.35).normalize() }) } B.con(nastri, 1, { pesi: y1 - 0.05 }); B.nastro(r, 0.021, (t) => 0.002 + 0.003 * Math.sin(t * PI) ** 4, { lati: 4 }) }
+  B.corpo = B.I.length // fin qui il sacco, da qui le cinghie che abbracciano chi lo porta
   // spallacci: imbottiti, a S; partono alti sulla schiena, scavalcano la spalla, girano sotto l'ascella
   const righe = []
   for (const s of [-1, 1]) {
@@ -239,11 +246,11 @@ const stampe = new Map()
 function stampa(nome, C) { const k = nome + C.scritta; if (!stampe.has(k)) { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'); x.fillStyle = C.scritta ?? '#f4f6f8'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'italic 800 84px "Barlow Condensed", sans-serif'; x.fillText(nome, 256, 66, 480); x.fillStyle = '#e9ecef'; x.fillRect(4, 132, 152, 118); x.fillStyle = '#15181c'; x.beginPath(); x.moveTo(16, 218); x.lineTo(58, 150); x.lineTo(80, 184); x.lineTo(98, 160); x.lineTo(144, 218); x.fill(); x.font = '800 24px "Barlow Condensed", sans-serif'; x.fillText('VAL RIDANNA', 80, 235, 140); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; stampe.set(k, t) } return stampe.get(k) }
 
 const giacche = new WeakMap(), pronte = new Map(); let numero = 0; const numeri = new WeakMap()
-function geometria(tuta, tipo, C, lod) {
+function geometria(tuta, tipo, C, lod, rapporto = 1) {
   if (!numeri.has(tuta)) numeri.set(tuta, ++numero); const k = `${numeri.get(tuta)}|${tipo}|${lod}|${C.base}|${C.secondo}|${C.nastri}|${C.vivo}`; let r = pronte.get(k); if (r) return r
-  let G = giacche.get(tuta); if (!G) giacche.set(tuta, (G = new Giacca(tuta))); const Z = ZAINI[tipo], a = cuci(G, Z, C, 1, lod), b = cuci(G, Z, C, 0, lod), g = new THREE.BufferGeometry(), f = (n, x, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(x, k))
-  f('position', a.P, 3); f('normal', a.N, 3); f('metri', a.U, 2); f('color', a.C, 3); f('tipo', a.S, 1); f('cucito', a.E, 1); f('vivo', a.L, 2); f('vuotoP', a.P.map((x, i) => b.P[i] - x), 3); f('vuotoN', a.N.map((x, i) => b.N[i] - x), 3); f('skinWeight', a.W, 4); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(a.J, 4)); g.setIndex(a.I)
-  r = { g, punti: a.punti, vuoti: b.punti, G }; pronte.set(k, r); return r
+  let G = giacche.get(tuta); if (!G) giacche.set(tuta, (G = new Giacca(tuta, rapporto))); const Z = ZAINI[tipo], a = cuci(G, Z, C, 1, lod), b = cuci(G, Z, C, 0, lod), g = new THREE.BufferGeometry(), f = (n, x, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(x, k))
+  const K = (l) => (G.k === 1 ? l : l.map((x) => x * G.k)); f('position', K(a.P), 3); f('normal', a.N, 3); f('metri', a.U, 2); f('color', a.C, 3); f('tipo', a.S, 1); f('cucito', a.E, 1); f('vivo', a.L, 2); f('vuotoP', K(a.P.map((x, i) => b.P[i] - x)), 3); f('vuotoN', a.N.map((x, i) => b.N[i] - x), 3); f('skinWeight', a.W, 4); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(a.J, 4)); g.setIndex(a.I)
+  const solo = new THREE.BufferGeometry(); for (const n in g.attributes) if (!n.startsWith('skin')) solo.setAttribute(n, g.attributes[n]); solo.setIndex(g.index); solo.setDrawRange(0, a.corpo); r = { g, solo, punti: a.punti, vuoti: b.punti, G }; pronte.set(k, r); return r
 }
 
 export const COLORI_ZAINI = {
@@ -253,14 +260,16 @@ export const COLORI_ZAINI = {
 /** Chi porta che cosa. */
 export const ZAINI_DI = { tu: ['cresta', COLORI_ZAINI.tu], maestro: ['scuola', COLORI_ZAINI.maestro] }
 
-/** Lo zaino addosso a un Atleta (src/atleta.js). Le ossa sono le sue: non c'è niente da spostare a mano. */
+/** Lo zaino addosso a un Atleta (src/atleta.js) o a un altro corpo con lo scheletro: allora `atleta` = { gruppo, B: { Spine2: osso del petto }, scala: 1,
+ *  pelle: SkinnedMesh della giacca (a riposo in piedi, metri, y in su, davanti = +z), rapporto: altezza delle spalle / 1.43 }.
+ *  Le ossa sono le sue: non c'è niente da spostare a mano. Per chi è lontano: dettaglio(2), o la sagoma di src/folla.js. */
 export class Zaino {
   constructor(atleta, tipo = 'cresta', colori = COLORI_ZAINI.tu) {
-    let pelle = null; atleta.gruppo.traverse((o) => { if (o.isSkinnedMesh && o.userData.tuta) pelle = o }); this.pelle = pelle; this.tipo = tipo; this.colori = colori; this.atleta = atleta; const T = geometria(pelle.geometry, tipo, colori, 0)
-    this.u = { uPieno: { value: 1 }, uApre: { value: 0 }, uMoto: { value: V() }, uTempo: { value: new THREE.Vector2() }, uNeve: { value: 0 }, uCerniera: { value: V(0, ZAINI[tipo].y[1] - 0.045, T.G.dorso(ZAINI[tipo].y[1] - 0.05).z - 0.02) }, uStampa: { value: stampa(ZAINI[tipo].nome, colori) } }
+    let pelle = atleta.pelle ?? null; const k = this.rapporto = atleta.rapporto ?? 1; if (!pelle) atleta.gruppo.traverse((o) => { if (o.isSkinnedMesh && o.userData.tuta) pelle = o }); this.pelle = pelle; this.tipo = tipo; this.colori = colori; this.atleta = atleta; const T = geometria(pelle.geometry, tipo, colori, 0, k)
+    this.u = { uPieno: { value: 1 }, uApre: { value: 0 }, uMoto: { value: V() }, uTempo: { value: new THREE.Vector2() }, uNeve: { value: 0 }, uCerniera: { value: V(0, ZAINI[tipo].y[1] - 0.045, T.G.dorso(ZAINI[tipo].y[1] - 0.05).z - 0.02).multiplyScalar(k) }, uStampa: { value: stampa(ZAINI[tipo].nome, colori) } }
     const m = this.maglia = new THREE.SkinnedMesh(T.g, stoffa(this.u)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.finito = m.userData.zaino = true; m.bind(pelle.skeleton, pelle.bindMatrix); pelle.parent.add(m)
     // i punti si attaccano all'osso della schiena: seguono il busto
-    const osso = this.osso = atleta.B.Spine2, i = pelle.skeleton.bones.indexOf(osso), inv = pelle.skeleton.boneInverses[i].clone().multiply(pelle.bindMatrix), punto = (p) => { const o = new THREE.Object3D(); inv.decompose(o.position, o.quaternion, o.scale); o.position.copy(p).applyMatrix4(inv); osso.add(o); return o }
+    const osso = this.osso = atleta.B.Spine2, i = pelle.skeleton.bones.indexOf(osso), inv = pelle.skeleton.boneInverses[i].clone().multiply(pelle.bindMatrix), punto = (p) => { const o = new THREE.Object3D(); inv.decompose(o.position, o.quaternion, o.scale); o.position.copy(p).multiplyScalar(k).applyMatrix4(inv); osso.add(o); return o }
     /** Dove va la mano per frugare, dove sta il termos (asse y = in piedi), dove si legano gli sci. */
     this.mano = punto(T.punti.mano); this.termos = punto(T.punti.termos); this.legati = punto(T.punti.porta); this.pieno = 1; this.va = { pieno: 1, apre: 0 }; this.v = V(); this.vecchio = null; this.q = new THREE.Quaternion(); this.a = V(); this.b = V(); this.fine = 0
   }
@@ -273,7 +282,17 @@ export class Zaino {
   get aperto() { return this.u.uApre.value > 0.5 }
   /** Lega un oggetto (gli sci, la tavola) in diagonale sul dorso; null lo toglie. L'oggetto è lungo y, sottile in z. */
   porta(o) { if (this.carico) this.legati.remove(this.carico); this.carico = o; if (o) { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0.42); this.legati.add(o) } }
-  dettaglio(n) { if (n === this.fine) return; this.fine = n; this.maglia.geometry = geometria(this.pelle.geometry, this.tipo, this.colori, n).g }
+  dettaglio(n) { if (n === this.fine) return; this.fine = n; const T = geometria(this.pelle.geometry, this.tipo, this.colori, n); this.maglia.geometry = T.g; if (this.grembo) this.grembo.geometry = T.solo }
+  /** Sulla seggiola: via dalle spalle, disteso sulle cosce. gambe: [{ anca, ginocchio }] nello spazio del gruppo. */
+  sulleGinocchia(si, gruppo, gambe) {
+    if (!si) { if (this.grembo?.visible) { this.grembo.visible = false; this.maglia.visible = this.vede } return }
+    if (!this.grembo) { this.grembo = new THREE.Mesh(geometria(this.pelle.geometry, this.tipo, this.colori, this.fine).solo, this.maglia.material); this.grembo.castShadow = this.grembo.receiveShadow = true; this.grembo.userData.finito = true; this.grembo.visible = false }
+    const o = this.grembo; if (o.parent !== gruppo) gruppo.add(o); if (!o.visible) { this.vede = this.maglia.visible; this.maglia.visible = false; o.visible = this.vede }
+    const p = this.a.set(0, 0, 0), g = this.b.set(0, 0, 0); for (const q of gambe) { p.addScaledVector(q.anca, 0.5); g.addScaledVector(q.ginocchio, 0.5) } g.sub(p); const su = Math.max(0, g.y) // dalle anche alle ginocchia
+    const Z = ZAINI[this.tipo], k = this.atleta.scala ?? 1, kk = this.rapporto, alza = 0.62, c = Math.cos(alza), s = Math.sin(alza), l = Math.hypot(g.x, g.z) || 1, fx = g.x / l, fz = g.z / l // il fondo sulle ginocchia, la testa appoggiata alla pancia, la tasca in su
+    const y = V(-fx * c, s, -fz * c), z = V(-fx * s, -c, -fz * s), x = V().crossVectors(y, z); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); o.scale.setScalar(k)
+    o.position.copy(p).addScaledVector(g, 0.72).y += 0.215; o.position.sub(g.set(0, (Z.y[0] + Z.y[1]) / 2, -0.17).multiplyScalar(k * kk).applyQuaternion(o.quaternion))
+  }
   /** Ogni fotogramma: le cinghie restano indietro quando acceleri, giri e salti, e sbattono nel vento. velocita in m/s, neve 0–1. */
   passo(dt, velocita = 0, neve = 0) {
     const u = this.u, k = 1 - Math.exp(-dt * 3); this.pieno += (this.va.pieno - this.pieno) * k; u.uPieno.value = this.pieno; u.uApre.value += (this.va.apre - u.uApre.value) * (1 - Math.exp(-dt * 7)); u.uNeve.value = neve; u.uTempo.value.set(u.uTempo.value.x + dt, lim((velocita - 3) / 20, 0, 1))
@@ -281,5 +300,5 @@ export class Zaino {
     const b = this.b.copy(p).sub(this.vecchio).divideScalar(dt); this.vecchio.copy(p); if (b.lengthSq() > 3600) { this.w.set(0, 0, 0); this.v.set(0, 0, 0); return } const ax = b.x - this.w.x, ay = b.y - this.w.y, az = b.z - this.w.z; this.w.copy(b)
     const s = Math.min(1, dt * 30), M = u.uMoto.value; this.maglia.getWorldQuaternion(this.q).invert(); this.a.set(-ax, -ay, -az).multiplyScalar(Math.min(1, dt * 60) * 0.010).applyQuaternion(this.q); this.v.addScaledVector(this.a, 1).addScaledVector(M, -s * 4.2 * dt * 30).multiplyScalar(Math.exp(-dt * 5)); M.addScaledVector(this.v, dt * 6); const l = M.length(); if (l > 0.055) M.multiplyScalar(0.055 / l)
   }
-  libera() { this.maglia.removeFromParent(); this.maglia.material.dispose(); for (const o of [this.mano, this.termos, this.legati]) o.removeFromParent() }
+  libera() { this.maglia.removeFromParent(); this.grembo?.removeFromParent(); this.maglia.material.dispose(); for (const o of [this.mano, this.termos, this.legati]) o.removeFromParent() }
 }

@@ -132,6 +132,8 @@ export class Paesaggio {
     for (let i = 0; i < w; i++) { let s = 0; for (let j = -R; j < h; j++) { if (j + R < h) s += somma[(j + R) * w + i]; if (j - R - 1 >= 0) s -= somma[(j - R - 1) * w + i]; if (j >= 0) sfoca[j * w + i] = s / (2 * R + 1) } }
     this.pietrisco = sfoca
     for (let c = 0; c < n; c++) { d[c * 4] = this.prato[c] ? 0 : 16 + (this.roc[c] * 239) / 255; d[c * 4 + 1] = Math.max(0, Math.min(255, (meglio[c] + 6) * 25.5)); d[c * 4 + 2] = Math.max(0, Math.min(255, (lato[c] / 48 + 0.5) * 255)); d[c * 4 + 3] = Math.min(255, sfoca[c] * 2.2) }
+    // attorno alle stazioni degli impianti le scarpate le ha fatte il gatto: neve, non pareti
+    for (const I of this.ap.M.impianti) for (const [x, z] of [I.valle, I.monte]) for (let j = Math.max(0, Math.ceil((z - 38 - z0) / p)); j <= Math.min(h - 1, (z + 38 - z0) / p); j++) for (let i = Math.max(0, Math.ceil((x - 38 - x0) / p)); i <= Math.min(w - 1, (x + 38 - x0) / p); i++) { const c = (j * w + i) * 4; d[c] *= smooth(28, 38, Math.hypot(x0 + i * p - x, z0 + j * p - z)) }
     const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat)
     t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true
     this.U.uMappa.value = t

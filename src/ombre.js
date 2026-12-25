@@ -6,6 +6,7 @@ const fatti = new Map()
 /** Copia del materiale con neve posata, colore un po' vissuto e, se serve, l'occlusione nei vertici. */
 export function inverno(m, ao = false) {
   if (Array.isArray(m) || m.transparent || !m.isMeshStandardMaterial) return m
+  if (m.userData.inverno) return m.userData.inverno(ao) // la neve ce l'ha già di suo (materia.js)
   const chiave = m.uuid + ao; let c = fatti.get(chiave); if (c) return c
   c = m.clone()
   c.onBeforeCompile = (s) => {
@@ -75,7 +76,7 @@ function* stringi(g) {
     let k = ''; for (const [, a] of A) for (let j = 0; j < a.itemSize; j++) k += Math.round(a.array[i * a.itemSize + j] * 500) + ','
     let q = noti.get(k); if (q === undefined) { noti.set(k, (q = primi.length)); primi.push(i) } idx[i] = q; if (i % 900 === 0) yield
   }
-  const r = new THREE.BufferGeometry(), TIPI = { normal: [Int8Array, 127, 4], color: [Uint8Array, 255, 4] }
+  const r = new THREE.BufferGeometry(), TIPI = { normal: [Int8Array, 127, 4], color: [Uint8Array, 255, 4], mat: [Uint8Array, 255, 4], fibra: [Int8Array, 127, 4] }
   for (const [nome, a] of A) {
     const [T, m, s] = TIPI[nome] ?? [Float32Array, 1, a.itemSize], v = new T(primi.length * s)
     primi.forEach((i, q) => { for (let j = 0; j < a.itemSize; j++) v[q * s + j] = m === 1 ? a.array[i * a.itemSize + j] : Math.round(Math.max(-1, Math.min(1, a.array[i * a.itemSize + j])) * m) })
@@ -83,6 +84,10 @@ function* stringi(g) {
   }
   r.setIndex(new THREE.BufferAttribute(primi.length < 65535 ? new Uint16Array(idx) : idx, 1)); return r
 }
+
+/** Chi disegna lo dice qui: un materiale nuovo si compila a parte e si mette solo quando è pronto, senza fermare il fotogramma. */
+export const preparazione = { compila: null }
+const cambi = [], cambia = (f) => { if (cambi.push(f) === 1) setTimeout(uno, 30) }, uno = () => { cambi[0](); cambi.shift(); if (cambi.length) setTimeout(uno, 40) } // una maglia nuova per volta: caricarle tutte insieme si sente
 
 /** Neve subito, occlusione appena pronta, per tutti i pezzi di un edificio. */
 export function occludi(G, suolo = 0.05, voxel = 0.24) {
@@ -134,6 +139,8 @@ function* calcola(maglie, originali, suolo, V = 0.24) {
       }
       ao[i] = v
     }
-    g.setAttribute('ao', new THREE.BufferAttribute(ao, 1)); o.geometry.dispose(); o.geometry = g; o.material = inverno(originali[m], true)
+    g.setAttribute('ao', new THREE.BufferAttribute(ao, 1)); const nuovo = inverno(originali[m], true), metti = () => { o.geometry.dispose(); o.geometry = g; o.material = nuovo }
+    if (!preparazione.compila) { metti(); continue }
+    const prova = new THREE.Mesh(g, nuovo); prova.receiveShadow = o.receiveShadow; preparazione.compila(prova).then(() => cambia(metti), () => cambia(metti))
   }
 }
