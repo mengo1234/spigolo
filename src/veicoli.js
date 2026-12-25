@@ -72,20 +72,46 @@ export function griglia(ni, nj, f) {
 }
 
 // ───────── La morsa: segue la pendenza della fune, quindi è una maglia a parte. Stringe la fune (l'origine) e sta tutta di fuori
-const ACCIAIO = 0xb4bcc3, SCURO = 0x14171b
+const ACCIAIO = 0xb4bcc3, SCURO = 0x14171b, GIALLO_M = 0xe0b01c
+/** Una molla a elica fra due quote, col filo tondo. */
+function molla(x, y0, y1, z, R, r, giri) { const P = [], n = giri * 9; for (let i = 0; i <= n; i++) { const a = i / 9 * 2 * PI; P.push(new THREE.Vector3(x + Math.cos(a) * R, y0 + (y1 - y0) * Math.min(1, Math.max(0, (i - 5) / (n - 10))), z + Math.sin(a) * R)) } return anelli(P, r, 5) }
+/** Perno della leva, quanto ruota quando la rotaia la preme, e dove appoggiano le molle. */
+const LEVA = { x: 0.085, y: 0.035, giro: 0.3, molla: [0.055, 0.2] }
+/** La morsa ad ammorsamento automatico: ganascia fissa sotto e di fianco alla fune, ganascia mobile sopra, tutt'uno con la leva; due molle la tengono chiusa.
+ *  In stazione una rotaia preme il rullo della leva: le molle si schiacciano e la bocca si apre («apre», per istanza). Sopra, la piastra su cui spingono le gomme. */
 export function morsa() {
-  const p = [
-    [box(0.1, 0.1, 0.34), ACCIAIO, 0.045, 0.02], [box(0.05, 0.13, 0.22), 0x8b949c, -0.045, 0.0], [box(0.3, 0.09, 0.2), ACCIAIO, 0.2, 0.03], [cil(0.055, 0.055, 0.3, 10), 0x7d868e, 0.33, 0.02, 0, PI / 2],
-    // le due molle nel loro barile, inclinate verso l'esterno
-    ...[-0.075, 0.075].flatMap((z) => [[cil(0.062, 0.062, 0.3, 12), SCURO, 0.22, 0.2, z, 0, 0, -0.95], [cil(0.07, 0.07, 0.03, 12), ACCIAIO, 0.1, 0.115, z, 0, 0, -0.95], [cil(0.07, 0.07, 0.03, 12), ACCIAIO, 0.345, 0.29, z, 0, 0, -0.95], ...[-0.08, -0.03, 0.02, 0.07].map((k) => [cil(0.066, 0.066, 0.012, 12), 0x2b3138, 0.22 + k * 0.81, 0.2 + k * 0.58, z, 0, 0, -0.95])]),
-    // la leva col rullo bianco che in stazione apre la morsa, e il braccio laterale
-    [box(0.05, 0.05, 0.05), ACCIAIO, 0.08, 0.17], [cil(0.022, 0.022, 0.34, 8), ACCIAIO, 0.55, 0.06, 0, 0, 0, PI / 2], [cil(0.045, 0.045, 0.06, 12), 0xe9edf0, 0.73, 0.06, 0, 0, 0, PI / 2], [cil(0.05, 0.05, 0.04, 12), 0xc9a21a, 0.04, 0.26, 0, 0, 0, PI / 2], [box(0.035, 0.14, 0.05), ACCIAIO, 0.04, 0.19],
-  ]
-  for (const s of [-1, 1]) { // rulli di corsa e lingue che accompagnano la fune sotto i rulli dei piloni
-    p.push([cil(0.075, 0.075, 0.05, 14), 0xdfe4e8, 0.12, 0.06, s * 0.21, 0, 0, PI / 2], [cil(0.03, 0.03, 0.07, 8), SCURO, 0.12, 0.06, s * 0.21, 0, 0, PI / 2])
-    const L = new THREE.CylinderGeometry(0.012, 0.045, 0.42, 6, 1); p.push([L, 0x3a424a, 0, 0.012, s * 0.37, s * PI / 2])
+  const GHISA = 0x6f787f, MOLLA = 0xb8321f, LISCIO = 0xd3d9de, fermi = [], leva = [], molle = [], S = (pts) => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), est = (pts, l, b = 0.006) => new THREE.ExtrudeGeometry(S(pts), { depth: l - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b * 0.6, bevelSegments: 1 }).translate(0, 0, -l / 2 + b)
+  // ganascia fissa: il labbro sotto la fune, la gola e il corpo di ghisa con le nervature
+  fermi.push([est([[-0.03, -0.044], [0.05, -0.052], [0.13, -0.085], [0.3, -0.085], [0.33, -0.05], [0.33, 0.035], [0.27, 0.05], [0.1, 0.045], [0.05, 0.02], [0.034, 0.002], [0.026, -0.018], [0, -0.031], [-0.022, -0.026]], 0.2), GHISA])
+  for (const z of [-0.105, 0.105]) fermi.push([est([[0.07, -0.05], [0.14, -0.1], [0.36, -0.1], [0.38, 0.03], [0.24, 0.12], [0.13, 0.12], [0.06, 0.04]], 0.026, 0.004), GHISA, 0, 0, z])
+  fermi.push([cil(0.024, 0.024, 0.27, 10), LISCIO, LEVA.x, LEVA.y, 0, PI / 2]); for (const z of [-0.138, 0.138]) fermi.push([cil(0.036, 0.036, 0.014, 6), ACCIAIO, LEVA.x, LEVA.y, z, PI / 2], [cil(0.02, 0.02, 0.02, 6), 0x5b636a, 0.3, -0.05, z * 0.9, PI / 2], [cil(0.02, 0.02, 0.02, 6), 0x5b636a, 0.2, -0.07, z * 0.9, PI / 2])
+  // la piastra di spinta, lucidata dalle gomme, su due montanti
+  fermi.push([est([[-0.29, 0], [0.29, 0], [0.25, 0.022], [-0.25, 0.022]], 0.12, 0.004).rotateY(PI / 2), LISCIO, 0.18, 0.325]); for (const z of [-0.2, 0.2]) fermi.push([est([[0.13, 0], [0.23, 0], [0.21, 0.24], [0.15, 0.24]], 0.03, 0.004), GHISA, 0, 0.085, z], [box(0.1, 0.05, 0.2), GHISA, 0.18, 0.06, z * 0.75])
+  // i rulli di corsa sui loro assi e il perno del braccio
+  for (const z of [-0.2, 0.2]) fermi.push([cil(0.022, 0.022, 0.2, 8), LISCIO, 0.4, 0.02, z * 0.55, 0, 0, PI / 2], [box(0.05, 0.05, 0.24), GHISA, 0.36, 0.02, z * 0.7], [cil(0.066, 0.066, 0.045, 16), 0xe6eaed, 0.47, 0.02, z, 0, 0, PI / 2], [cil(0.03, 0.03, 0.06, 8), SCURO, 0.47, 0.02, z, 0, 0, PI / 2], [cil(0.018, 0.018, 0.12, 6), LISCIO, 0.42, 0.02, z, 0, 0, PI / 2])
+  fermi.push([cil(0.06, 0.06, 0.16, 14), ACCIAIO, 0.33, -0.02, 0, PI / 2], [cil(0.03, 0.03, 0.2, 6), 0x5b636a, 0.33, -0.02, 0, PI / 2])
+  // le lingue: accompagnano la fune, così le ruote dei piloni salgono sulla morsa senza scalino
+  for (const s of [-1, 1]) fermi.push([new THREE.CylinderGeometry(0.0285, 0.037, 0.3, 8, 1), 0x4a525a, 0, 0, s * 0.25, s * PI / 2])
+  // ganascia mobile e leva, con la testa che schiaccia le molle e il rullo di comando
+  leva.push([est([[-0.028, 0.03], [-0.012, 0.03], [0.004, 0.0275], [0.022, 0.012], [0.05, 0.02], [0.1, 0.01], [0.13, 0.06], [0.15, 0.17], [0.3, 0.2], [0.3, 0.232], [0.11, 0.232], [0.07, 0.1], [0.02, 0.046], [-0.024, 0.04]], 0.15), 0x838c94], [cil(0.02, 0.02, 0.1, 8), LISCIO, 0.33, 0.216, 0, 0, 0, PI / 2], [cil(0.048, 0.048, 0.04, 14), 0xe9edf0, 0.39, 0.216, 0, 0, 0, PI / 2], [box(0.04, 0.03, 0.1), GIALLO_M, 0.13, 0.247]) // la tacca gialla dice se è chiusa
+  for (const z of [-0.055, 0.055]) { molle.push([molla(0.225, LEVA.molla[0], LEVA.molla[1], z, 0.036, 0.0085, 6), MOLLA]); fermi.push([cil(0.017, 0.017, 0.1, 7), LISCIO, 0.225, 0.09, z], [cil(0.05, 0.05, 0.014, 12), GHISA, 0.225, 0.052, z]); leva.push([cil(0.05, 0.05, 0.012, 12), GHISA, 0.225, 0.197, z]) }
+  const dice = (g, tipo) => { const P = g.attributes.position, a = new Float32Array(P.count * 2); for (let i = 0; i < P.count; i++) { a[i * 2] = tipo; a[i * 2 + 1] = tipo === 2 ? Math.min(1, Math.max(0, (P.getY(i) - LEVA.molla[0]) / (LEVA.molla[1] - LEVA.molla[0]))) : 0 } g.setAttribute('leva', new THREE.BufferAttribute(a, 2)); return g }
+  return mergeGeometries([dice(colorati(fermi), 0), dice(colorati(leva), 1), dice(colorati(molle), 2)])
+}
+/** La vecchia morsa fissa della biposto: due ganasce strette coi bulloni, sempre chiuse. */
+export function morsaFissa() {
+  const g = colorati([[box(0.12, 0.1, 0.3), 0x7d868e, 0.05, 0], [box(0.05, 0.11, 0.24), 0x8b949c, -0.045, 0], [cil(0.06, 0.06, 0.2, 12), ACCIAIO, 0.2, 0, 0, 0, 0, PI / 2], [cil(0.075, 0.075, 0.1, 12), 0x5d666e, 0.31, 0, 0, PI / 2], ...[-0.09, 0, 0.09].flatMap((z) => [[cil(0.014, 0.014, 0.24, 6), 0xc3cad0, 0.0, 0.052, z, 0, 0, PI / 2], [cil(0.026, 0.026, 0.02, 6), 0xc3cad0, 0.115, 0.052, z, 0, 0, PI / 2], [cil(0.026, 0.026, 0.02, 6), 0xc3cad0, -0.076, 0.052, z, 0, 0, PI / 2]]), ...[-1, 1].map((s) => [new THREE.CylinderGeometry(0.0285, 0.04, 0.24, 8, 1), 0x3a424a, 0, 0, s * 0.26, s * PI / 2])])
+  g.setAttribute('leva', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return g
+}
+/** Il materiale delle morse: il ferro vissuto dei veicoli, con la leva e le molle che si muovono. */
+function materialeMorsa(ferro) {
+  const m = ferro.clone()
+  m.onBeforeCompile = (s) => {
+    ferro.onBeforeCompile(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 leva; attribute float apre;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        if(leva.x>.5&&apre>0.){ float al=-${LEVA.giro}*apre, cc=cos(al), kk=sin(al); vec2 pv=vec2(${LEVA.x},${LEVA.y}), dd=transformed.xy-pv, nuovo=pv+vec2(dd.x*cc-dd.y*kk,dd.x*kk+dd.y*cc); transformed.xy=mix(nuovo,mix(transformed.xy,nuovo,leva.y),step(1.5,leva.x)); }`)
   }
-  return colorati(p)
+  m.customProgramCacheKey = () => 'morsa'; return m
 }
 /** Il braccio, dalla morsa al centro del giogo: esce, scende e rientra. */
 const BRACCIO = (y1) => [[0.33, 0.02, 0], [0.38, -0.2, 0], [0.4, -0.52, 0], [0.36, -0.86, 0], [0.2, y1 + 0.24, 0], [0, y1, 0]]
@@ -385,8 +411,9 @@ export function materialiVeicoli() {
     }
     m.customProgramCacheKey = () => 'usata' + pelle; return m
   }
+  const ferro = usata(std({ metalness: 0.6, roughness: 0.4 }), false)
   return {
-    lontano: std({ metalness: 0.15, roughness: 0.5, side: THREE.DoubleSide }), ferro: usata(std({ metalness: 0.6, roughness: 0.4 }), false), sedile: usata(std({ metalness: 0.05, roughness: 0.62 }), true), scocca: vissuta(std({ metalness: 0.12, roughness: 0.22, envMapIntensity: 1.25, side: THREE.DoubleSide, shadowSide: THREE.BackSide })), numeri: numeri(),
+    lontano: std({ metalness: 0.15, roughness: 0.5, side: THREE.DoubleSide }), ferro, morsa: materialeMorsa(ferro), sedile: usata(std({ metalness: 0.05, roughness: 0.62 }), true), scocca: vissuta(std({ metalness: 0.12, roughness: 0.22, envMapIntensity: 1.25, side: THREE.DoubleSide, shadowSide: THREE.BackSide })), numeri: numeri(),
     vetri: new Map(),
     cupola(C) { // una per impianto: ognuno ha il suo colore
       let m = this.vetri.get(C.vetro); if (!m) this.vetri.set(C.vetro, (m = vetrata({ color: C.vetro, roughness: 0.05, metalness: 0.65, opacity: C.opacita, envMapIntensity: 1.6 })))

@@ -2,7 +2,6 @@
 import * as THREE from 'three'
 import { Bosco } from './alberi.js'
 import { Impianti, annesso, ANNESSI, inStazione } from './impianti.js'
-import { fune } from './funi.js'
 import { provini } from './materia.js'
 import { sostegni, quotaFune } from './linea.js'
 import { MISURE } from './misure.js'
@@ -437,7 +436,7 @@ export class Aperto {
   puntoFune(imp, s) { return [imp.valle[0] + imp.ux * s, imp.valle[1] + imp.uz * s] }
   quotaFune(imp, s) { return quotaFune(imp.sostegni, imp.curve, s) }
   risalite() {
-    const I = this.funi, M = I.m
+    const I = this.funi
     for (const imp of this.impianti) {
       const suolo = (s) => this.altezza(...this.puntoFune(imp, s))
       // la fune esce piatta da sotto la stazione, sale a un primo pilone basso e poi prende la sua altezza
@@ -449,17 +448,7 @@ export class Aperto {
       const cartelli = cartelliPiloni(imp.piloni.map((p, i) => ({ m: p.base, n: i + 1 }))); if (cartelli) this.scena.add(cartelli)
 
       // la fune: un anello solo, su da una parte e giù dall'altra, attorno alle due pulegge
-      const da = 3.4, a = imp.L - 3.4, passi = [da, a]
-      for (let s = da; s < a; s += 6) passi.push(s)
-      for (const c of imp.curve) if (c) for (let k = -3; k <= 3; k++) { const s = c.s + c.w * k / 3; if (s > da && s < a) passi.push(s) }
-      passi.sort((p, q) => p - q)
-      const fitti = passi.filter((s, i) => !i || s - passi[i - 1] > 0.3)
-      const punto = (s, lato, q = s) => { const [x, z] = this.puntoFune(imp, s); return new THREE.Vector3(x + lx * lato, this.quotaFune(imp, q), z + lz * lato) }
-      const anello = fitti.map((s) => punto(s, DIST))
-      for (let k = 1; k < 12; k++) { const g = Math.PI * k / 12; anello.push(punto(a + DIST * Math.sin(g), DIST * Math.cos(g), a)) }
-      for (let i = fitti.length - 1; i >= 0; i--) anello.push(punto(fitti[i], -DIST))
-      for (let k = 1; k <= 12; k++) { const g = Math.PI * k / 12; anello.push(punto(da - DIST * Math.sin(g), -DIST * Math.cos(g), da)) }
-      for (const f of fune(anello, M.funeSottile)) this.scena.add(f)
+      for (const f of I.funi(imp)) this.scena.add(f)
 
       // stazioni: l'asse z locale guarda fuori dalla linea
       for (const { capo, D, x, z } of imp.annessi) {
