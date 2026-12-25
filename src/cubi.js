@@ -147,7 +147,7 @@ export class Cubi {
     const o = this.o; let k0 = 0 // si mandano alla scheda grafica solo quelli vicini
     this.lista.forEach((q) => {
       const l = Math.hypot(d.x - q.x, d.z - q.z)
-      if (!q.rotto && l < 1.75 && !d.caduta && Math.abs((d.y ?? q.y) - q.y) < 1.7) { q.rotto = this.t; G.cubo(); this.rompi(q, d); if (this.ho || S.passi) { /* nei primi passi niente oggetti in mano */ A.moneta(2); out.push({ tipo: 'doppio' }) } else out.push({ tipo: 'preso', id: this.dai() }) }
+      if (!q.rotto && l < 1.75 && !d.caduta && Math.abs((d.y ?? q.y) - q.y) < 1.7) { q.rotto = this.t; G.cubo(); this.rompi(q, d); if (this.ho || S.passi) { /* nei primi passi niente oggetti in mano */ A.moneta(2); out.push({ tipo: 'doppio' }) } else { const arma = this.armi?.trova(S); out.push(arma ? { tipo: 'arma', id: arma } : { tipo: 'preso', id: this.dai() }) } }
       if (q.rotto && this.t - q.rotto > 15 && l > 25) q.rotto = 0
       if (q.rotto || l > 240) return
       const k = (1 + Math.max(0, l - 70) / 220) * Math.min(1, (240 - l) / 40)
