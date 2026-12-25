@@ -1,0 +1,77 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;overflow:hidden}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+// Lo sciatore in movimento, fotogramma per fotogramma, nella discesa vera: sopra come lo vede il gioco, sotto di lato. Si usa con prove/film.mjs
+import * as THREE from 'three'
+import { Scena } from '../src/scena.js'
+import { Discesa } from '../src/fisica.js'
+import { PISTE } from '../src/piste.js'
+import { profilo } from '../src/pista.js'
+import { centro } from '../src/mondo.js'
+import { posaIdeale, BRACCIA } from '../src/sciatore.js'
+import { cadi } from '../src/caduta.js'
+import { Trick, TRICK, giraTrick } from '../src/trick.js'
+const S = window.S = new Scena(document.getElementById('c')); S.bloccaQualita = true; S.scala = 1.5
+const P = PISTE.find((p) => p.id === 'parco'), pr = profilo(P.tratti), D = window.D = new Discesa({ pendenza: 13 })
+D.profilo = pr; D.terreno = (x, s) => S.mondo.altezza(centro(s) + x, -s); S.gara({ ...P, oggetti: [] }, D, pr)
+await S.mondo.pronto; await S.tu.pronto; S.maestro.gruppo.visible = false
+const disegna = S.disegna.bind(S); let vedi = false; S.disegna = (dt) => { if (vedi) disegna(dt) }
+const sp = (v) => [-v[0], v[1], v[2]], misto = (a, b, k) => Object.fromEntries(Object.keys(a).map((n) => [n, a[n].map((v, i) => v + (b[n][i] - v) * k)]))
+const GIU = { sopraS: [-0.2, -0.98, 0.02], sottoS: [-0.05, -0.95, 0.3], sopraD: [0.2, -0.98, 0.02], sottoD: [0.05, -0.95, 0.3] }
+const solo = (a, b, B = BRACCIA) => ({ ...B, sopraD: a, sottoD: b })
+/** Fotogrammi delle braccia: [[t, braccia], ...] */
+const chiavi = (K, t) => { let i = 0; while (i < K.length - 1 && t >= K[i + 1][0]) i++; if (i >= K.length - 1) return K.at(-1)[1]; return misto(K[i][1], K[i + 1][1], Math.min(1, (t - K[i][0]) / (K[i + 1][0] - K[i][0]))) }
+const TIRO = [[0, BRACCIA], [0.3, solo([0.75, 0.4, -0.35], [0.1, 0.97, -0.2])], [0.6, solo([0.75, 0.4, -0.35], [0.1, 0.97, -0.2])], [0.67, solo([0.6, 0.35, 0.5], [0.05, 0.6, 0.8])], [0.74, solo([0.3, 0, 0.95], [0, -0.1, 1])], [0.82, solo([0.12, -0.6, 0.8], [0, -0.65, 0.75])], [1.2, BRACCIA]]
+const SORSO = [[0, BRACCIA], [0.35, solo([0.5, -0.22, 0.84], [-0.62, 0.74, -0.25])], [1, solo([0.5, -0.22, 0.84], [-0.62, 0.74, -0.25])], [1.3, BRACCIA]]
+const SU = { sopraS: [-0.95, 0.2, 0.1], sottoS: [-0.45, 0.88, 0.1], sopraD: [0.95, 0.2, 0.1], sottoD: [0.45, 0.88, 0.1] }, RUGGITO = [[0, BRACCIA], [0.3, SU], [1, SU], [1.3, BRACCIA]]
+const A1 = { sopraS: [-0.3, -0.2, 0.93], sottoS: [0, 0.5, 0.86], sopraD: [0.3, -0.2, 0.93], sottoD: [0, 0.5, 0.86] }, A2 = { sopraS: [-0.2, -0.85, -0.5], sottoS: [0, -0.7, -0.7], sopraD: [0.2, -0.85, -0.5], sottoD: [0, -0.7, -0.7] }
+const SPINTA = [[0, BRACCIA], [0.3, A1], [0.62, A2], [0.8, A2], [1.15, A1], [1.45, A2], [1.8, BRACCIA]]
+const finto = () => { const e = document.createElement('div'); return e }
+/** Cosa fa chi gioca, al tempo t: { m: misure in più, posa: posa in più } */
+const COPIONI = {
+  curve: { v: 13, dura: 2.6, fai: (t) => ({ g: 13 * Math.sin(t * 2.6) }) }, curveGiu: { v: 13, dura: 2.6, fai: (t) => ({ g: 13 * Math.sin(t * 2.6), braccia: GIU }) },
+  uovo: { v: 15, dura: 2, fai: (t) => ({ piega: t < 0.4 ? 45 : 85, busto: t < 0.4 ? 28 : 45 }) },
+  tiro: { v: 11, dura: 1.3, fai: (t) => ({ braccia: chiavi(TIRO, t) }) }, sorso: { v: 11, dura: 1.4, fai: (t) => ({ braccia: chiavi(SORSO, t) }) }, ruggito: { v: 11, dura: 1.4, fai: (t) => ({ braccia: chiavi(RUGGITO, t) }) },
+  spinta: { v: 3, dura: 1.9, fai: (t) => ({ braccia: chiavi(SPINTA, t), busto: t > 0.35 && t < 0.9 ? 40 : 20 }) },
+  spazza: { v: 7, dura: 1.6, fai: (t) => ({ spazza: Math.min(1, t / 0.6) }) }, frena: { v: 12, dura: 1.8, fai: (t) => ({ lato: Math.min(60, t * 200) }) }, piede: { v: 9, dura: 1.6, fai: (t) => ({ alzaS: Math.min(0.3, t) }) },
+  salto: { v: 14, salto: true, dura: 2.2, fai: () => ({ piega: D.aria ? 45 : 60 }) },
+}
+for (const q of TRICK) COPIONI[q.id] = { v: 15, salto: true, dura: 2.2, trick: q, fai: () => (D.aria ? { braccia: { ...BRACCIA, ...q.posa.braccia }, piega: q.posa.piega ?? 45, busto: q.posa.bustoAvanti ?? 28 } : { piega: 55 }) }
+for (const c of ['interno', 'busto', 'avanti', 'atterraggio', 'urto', 'scontro', 'trick', 'valanga']) for (const l of [1, -1]) COPIONI[`cade-${c}${l < 0 ? '-s' : ''}`] = { v: c === 'scontro' ? 10 : 14, dura: 3.3, cade: c, lato: l, fai: () => ({}) }
+window.COPIONI = COPIONI
+let casi = 0
+const passo = (dt, C, t, T) => {
+  const q = C.fai(t), g = q.g ?? 0, piega = q.piega ?? 45
+  const m = { piegaS: piega, piegaD: piega, gambe: g, busto: -g * 0.3, angolazione: g * 1.3, bustoAvanti: q.busto ?? 28, caricoD: g > 0 ? 0.32 : 0.68, giroSpalle: 0, base: 0.85, visto: 1, braccia: q.braccia ?? BRACCIA, lato: q.lato, manoS: { alta: 0.4, v: 1 }, manoD: { alta: 0.4, v: 1 } }
+  D.passo(m, dt); if (q.spazza !== undefined) D.spazza = q.spazza; if (q.lato !== undefined) D.derapata = Math.min(1, q.lato / 60)
+  if (T) { const j = P.salti.find((j) => j.s > D.s - 3 && j.h >= 1); T.passo(dt, D, m, j && !D.aria && D.s < j.s ? j.s - D.s : D.aria ? 1 : null, true) }
+  S.passo(dt, { piega, angolazione: m.angolazione, bustoAvanti: m.bustoAvanti, giroSpalle: 0, avanti: 0, base: 1, braccia: m.braccia, alzaS: q.alzaS ?? 0, alzaD: 0, testaG: q.testa ?? 0 })
+}
+/** opz: { n fotogrammi, w, h, viste: ['gioco','lato','davanti'], da, a (secondi) } → una striscia per vista */
+window.film = (nome, { n = 9, w = 250, h = 300, viste = ['gioco', 'lato'], da = 0, a = null } = {}) => {
+  const C = COPIONI[nome], dt = 1 / 60; let T = null; const vero = Math.random
+  Object.assign(D, { caduta: null, immune: 0, cade: false, rotta: 0, y: null, vy: 0, aria: 0, trick: null, spigolo: 0, sbando: 0, derapata: 0, spazza: 0, spinta: 0, daAtterrare: 0, rincorsa: 0, x: 0, s: 40 })
+  const j = P.salti.filter((q) => q.h >= 1)[0]; if (C.salto) { D.s = j.s - 40; D.x = j.l }
+  if (C.trick) { T = new Trick({ carta: finto(), targhetta: finto() }); T.ultimo = null; Math.random = () => (TRICK.indexOf(C.trick) + 0.5) / TRICK.length }
+  D.v = C.v; S.salta = true; vedi = false
+  const base = { fai: () => C.salto ? { piega: 50 } : C.fai(0) }
+  if (C.salto) { let k = 0; while (D.s < j.s - 6 && k++ < 600) { D.v = C.v; passo(dt, base, 0, T) } } else for (let i = 0; i < 40; i++) { D.v = C.v; passo(dt, base, 0, null) }
+  if (C.cade) { D.cade = true; D.immune = 0; cadi(D, C.cade, C.lato) }
+  Math.random = vero
+  const fino = a ?? C.dura, F = document.createElement('canvas'); F.width = n * w; F.height = viste.length * h; const x = F.getContext('2d'); let t = 0
+  for (let i = 0; i < n; i++) {
+    const quando = da + (fino - da) * i / (n - 1); while (t < quando - 1e-6) { passo(dt, C, t, T); t += dt }
+    viste.forEach((v, r) => {
+      const g = S.tu.gruppo, p = g.position.clone(), cam = S.c
+      if (v === 'gioco') { S.r.setPixelRatio(1.5); S.r.setSize(412, 915, false); cam.aspect = 412 / 915; cam.updateProjectionMatrix() }
+      else { S.r.setPixelRatio(1); S.r.setSize(w, h, false); cam.userData = { f: cam.fov, pos: cam.position.clone(), q: cam.quaternion.clone() }; cam.aspect = w / h; cam.fov = 30; cam.updateProjectionMatrix(); const rot = D.rotta, az = v === 'lato' ? 1.35 : v === 'davanti' ? Math.PI * 0.86 : v === 'tre4' ? 0.6 : 0
+        const dist = 5.4, ax = rot + az; cam.position.set(p.x + Math.sin(ax) * -0 + Math.cos(rot) * Math.sin(az) * dist - Math.sin(rot) * Math.cos(az) * dist, p.y + 1.5, p.z + Math.sin(rot) * Math.sin(az) * dist + Math.cos(rot) * Math.cos(az) * dist); cam.lookAt(p.x, p.y + 0.8, p.z) }
+      S.r.render(S.s, cam)
+      if (v === 'gioco') { const q = p.clone(); q.y += 0.85; q.project(cam); const cx = (q.x * 0.5 + 0.5) * 618, cy = (0.5 - q.y * 0.5) * 1372, K = 1.35; x.drawImage(S.r.domElement, cx - w * K / 2, cy - h * K / 2, w * K, h * K, i * w, r * h, w, h) }
+      else { x.drawImage(S.r.domElement, i * w, r * h); cam.fov = cam.userData.f; cam.position.copy(cam.userData.pos); cam.quaternion.copy(cam.userData.q); cam.aspect = 412 / 915; cam.updateProjectionMatrix() }
+    })
+    const et = `${nome} ${quando.toFixed(2)}`; x.font = '600 14px sans-serif'; x.fillStyle = '#000a'; x.fillRect(i * w, 0, x.measureText(et).width + 10, 20); x.fillStyle = '#fff'; x.fillText(et, i * w + 5, 15)
+  }
+  return F.toDataURL('image/jpeg', 0.9)
+}
+window.pronto = true
+</script>
