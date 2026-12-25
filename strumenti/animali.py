@@ -323,7 +323,8 @@ def costruisci(nome, S, verboso=True):
     media = lambda A: np.einsum('ij,ijk->ik', b, A[ft]); p, nn, w, dd = media(V), media(N), media(W), media(D); nn /= np.linalg.norm(nn, axis=1)[:, None] + 1e-9; mm = M[ft[np.arange(len(ft)), b.argmax(1)]]
     ctx = Contesto(S, J, H, av, su, p, nn, w, dd, mm); col, pelo = S['colore'](ctx)
     ao = 1 # ombra negli incavi, dal campo di distanze
-    for h in S.get('ombra', (.02, .05, .10, .16)): e, _ = s.distanza(np.abs(p + nn * h) * [1, 0, 0] + (p + nn * h) * [0, 1, 1]); ao = ao - .27 * np.clip(1 - np.clip(e, 0, h) / h, 0, 1)
+    corpo_ = np.clip(ctx.tronco + ctx.coscia + ctx.spalla + ctx.collo, 0, 1) if 'fianchi' in S else 0; forza = .27 * (1 - S.get('schiarisci', .55) * corpo_) # sul tronco i solchi dei muscoli ingannano il campo e farebbero chiazze
+    for h in S.get('ombra', (.02, .05, .10, .16)): e, _ = s.distanza(np.abs(p + nn * h) * [1, 0, 0] + (p + nn * h) * [0, 1, 1]); ao = ao - forza * np.clip(1 - np.clip(e, 0, h) / h, 0, 1)
     ao = np.where(np.isin(mm, (4,)), 1, np.clip(ao, .35, 1)); col = col * (.42 + .58 * ao)[:, None]
     img = np.zeros((NT, NT, 3)); img[ok] = np.clip(col, 0, 1); manca = ~ok; idx = ndimage.distance_transform_edt(manca, return_distances=False, return_indices=True); img = img[tuple(idx)]
     srgb = np.where(img <= .0031308, img * 12.92, 1.055 * np.maximum(img, 1e-9) ** (1 / 2.4) - .055); FUORI.mkdir(exist_ok=True, parents=True)
