@@ -2,6 +2,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { colorati } from './veicoli.js'
+import { corpo, vesti } from './materia.js'
 import { doppio, fondi, foglio, pannello, scatola, tinto } from './oggetti.js'
 
 const PI = Math.PI
@@ -108,6 +109,16 @@ export function pontiNeve({ altezza, vicina, bosco, occupato, impianti, piste })
 
 // ───────── Attorno alle stazioni: la cartina delle piste, il tabellone luminoso e le frecce di legno
 const TINTE_PISTA = { blu: '#1160c2', rossa: '#d3231f', nera: '#16191d' }, FONT = '"Barlow Condensed", "Arial Narrow", sans-serif'
+/** Pezzi di legno, ferro e neve in una maglia sola col materiale delle stazioni: chi è marrone ha le venature lungo il lato lungo. */
+function legname(pezzi) {
+  const c = new THREE.Vector3(), su = new THREE.Vector3(0, 1, 0)
+  for (const g of pezzi) {
+    const [r, v, b] = g.attributes.color.array, p = g.attributes.position; g.computeBoundingBox(); g.boundingBox.getSize(c); const ritto = c.y > Math.hypot(c.x, c.z)
+    let mx = 0, mz = 0, xx = 0, zz = 0, xz = 0; for (let i = 0; i < p.count; i++) { mx += p.getX(i) / p.count; mz += p.getZ(i) / p.count } for (let i = 0; i < p.count; i++) { const x = p.getX(i) - mx, z = p.getZ(i) - mz; xx += x * x; zz += z * z; xz += x * z }
+    vesti(g, r > b * 2.2 && v < 0.4 ? (r > v * 5 ? 'lucido' : 'legno') : 'opaco', ritto ? 1 : 0, ritto ? null : new THREE.Quaternion().setFromAxisAngle(su, -0.5 * Math.atan2(2 * xz, xx - zz)))
+  }
+  const o = new THREE.Mesh(mergeGeometries(pezzi), corpo()); o.castShadow = o.receiveShadow = true; return o
+}
 /** La cartina disegnata dai dati del gioco: rilievo ombreggiato, piste coi numeri, impianti. */
 function cartina(altezza, piste, impianti) {
   return zona('cartina', 512, 320, (x, w, h) => {
@@ -149,7 +160,9 @@ export function arrediImpianti({ altezza, impianti, piste, vicina, occupato }) {
     if (m) { // la bacheca di legno col tettuccio
       const S = [], T = [pannello(mappa, 3.1, 1.94, [0, 1.95, 0.075])]
       for (const l of [-1, 1]) S.push(scatola(0.15, 3.7, 0.15, LEGNO, [l * 1.72, 1.35, 0]), scatola(0.1, 0.1, 1.0, LEGNO, [l * 1.72, 3.08, 0.12]), tinto(new THREE.ConeGeometry(0.42, 0.26, 8, 1, true).translate(l * 1.72, 0.05, 0), NEVE_))
-      S.push(scatola(3.34, 2.16, 0.06, CHIARO_, [0, 1.95, 0]), scatola(3.4, 0.1, 0.14, LEGNO, [0, 0.9, 0.03]), scatola(3.4, 0.1, 0.14, LEGNO, [0, 3.0, 0.03]), scatola(4.0, 0.07, 1.05, LEGNO, [0, 3.24, 0.12], [0.16, 0, 0]), scatola(3.92, 0.2, 0.98, NEVE_, [0, 3.37, 0.12], [0.16, 0, 0]))
+      for (let k = 0; k < 9; k++) S.push(scatola(0.355, 2.1 + 0.05 * ((k * 5) % 3) / 2, 0.05, ['#a87a49', '#9c6d3f', '#b08555'][(k * 2 + (k >> 2)) % 3], [-1.48 + k * 0.37, 1.95, 0])) // tavole dritte, tenute da due traverse
+      for (const y of [1.3, 2.6]) S.push(scatola(3.3, 0.14, 0.05, LEGNO, [0, y, -0.05])); for (const l of [-1, 1]) S.push(scatola(0.09, 2.1, 0.09, LEGNO, [l * 1.72, 0.85, -0.55], [0.52, 0, 0])) // e i puntoni contro il vento
+      S.push( scatola(3.4, 0.1, 0.14, LEGNO, [0, 0.9, 0.03]), scatola(3.4, 0.1, 0.14, LEGNO, [0, 3.0, 0.03]), scatola(4.0, 0.07, 1.05, LEGNO, [0, 3.24, 0.12], [0.16, 0, 0]), scatola(3.92, 0.2, 0.98, NEVE_, [0, 3.37, 0.12], [0.16, 0, 0]))
       mettiA(m, N - Math.sign(m.a) * 0.25 * (capo === 'valle' ? 1 : -1), S, T)
     }
     if (capo === 'valle') { const q = trova(2, [7.5, -8.5, 13.5, -14.5, 17, -18], [16, 19, 13, 22]); if (q) mettiA(q, -Math.sign(q.a) * 0.3, [scatola(0.2, 4.4, 0.2, '#6d757c', [0, 1.8, -0.12]), scatola(1.9, 1.7, 0.2, '#14181c', [0, 3.15, 0]), scatola(1.9, 0.12, 0.28, NEVE_, [0, 4.05, 0]), scatola(2.0, 0.04, 0.34, '#2a2f35', [0, 4.0, 0.03]), tinto(new THREE.CylinderGeometry(0.26, 0.28, 1.4, 10).translate(0, 0.7, -0.12), '#e05a1a'), tinto(new THREE.ConeGeometry(0.7, 0.34, 9, 1, true).translate(0, 0.06, -0.12), NEVE_)], [], [pannello(led, 1.76, 1.54, [0, 3.15, 0.106])]) } else {
@@ -167,7 +180,7 @@ export function arrediImpianti({ altezza, impianti, piste, vicina, occupato }) {
       }
     }
     if (!solidi.length) continue
-    const G = new THREE.Group(); G.add(fondi(solidi)); if (teli.length) G.add(new THREE.Mesh(mergeGeometries(teli), cartoleria().stampa)); if (luci.length) G.add(new THREE.Mesh(mergeGeometries(luci), (_led ??= new THREE.MeshBasicMaterial({ map: cartoleria().mappa, color: 0xffffff }))))
+    const G = new THREE.Group(); G.add(legname(solidi)); if (teli.length) G.add(new THREE.Mesh(mergeGeometries(teli), cartoleria().stampa)); if (luci.length) G.add(new THREE.Mesh(mergeGeometries(luci), (_led ??= new THREE.MeshBasicMaterial({ map: cartoleria().mappa, color: 0xffffff }))))
     fuori.push({ o: G, x: ox, z: oz, r: 26, d: 'cartelloni' })
   }
   return fuori
