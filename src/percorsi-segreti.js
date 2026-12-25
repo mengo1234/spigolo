@@ -184,6 +184,9 @@ export class Percorsi {
     if (A.s > V.lunga - 8) { const { t, cadute } = A; this.lascia(); this.tregua = 6; V.premio?.(this.t); out.push({ tipo: 'fine', V, tempo: t, cadute }) }
     return out
   }
-  /** La scritta mentre ci sei dentro. */
-  riquadro() { const A = this.attiva; if (!A) return ''; return `${A.V.nome} · ${A.V.vivo?.scritta?.(A) ?? `${Math.max(0, Math.round((A.V.lunga - A.s) / 10) * 10)} m`}` }
+  /** Il riquadro mentre ci sei dentro: nome · tempo · quello che conta · metri che mancano. */
+  riquadro() {
+    const A = this.attiva; if (!A) return ''; const m = Math.max(0, Math.round((A.V.lunga - A.s) / 10) * 10)
+    return `${A.V.nome} · ${A.t.toFixed(1).replace('.', ',')} s · ${A.V.vivo?.scritta?.(A) ?? `${Math.min(100, Math.round(A.s / A.V.lunga * 100))}%`} · ${m} m`
+  }
 }

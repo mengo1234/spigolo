@@ -1,6 +1,6 @@
 // Pedane, cubi e percorsi segreti: chi li crea, chi li fa andare avanti, e che cosa dicono al giocatore.
 import { Percorsi, VIE } from './percorsi-segreti.js'
-import { FIGURE, Zampillo, figura } from './percorsi-porte.js'
+import { Zampillo, figura } from './percorsi-porte.js'
 import { COLORI, DISEGNI, bollino } from './segnali.js'
 import { SuoniGioco } from './suoni-gioco.js'
 import { Polvere } from './mondo.js'
@@ -42,7 +42,7 @@ export class Giochi {
     }
   }
   /** Per i pulsanti della cartina: nome e dove ti porta. */
-  mete() { return this.percorsi.lista.map((V) => ({ nome: V.nome, colore: V.colore, figura: FIGURE[V.id] && V.id, vai: this.percorsi.davanti(V) })) }
+mete() { return this.percorsi.lista.map((V) => ({ id: V.id, nome: V.nome, lunga: Math.round(V.lunga / 10) * 10, vai: this.percorsi.davanti(V, 20), icona: () => { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.cssText = 'width:38px;height:38px'; const x = c.getContext('2d'); x.scale(0.75, 0.75); x.fillStyle = V.colore; x.beginPath(); x.arc(64, 64, 63, 0, 7); x.fill(); figura(x, V.id); return c } })) }
 
   passo(S, dt, A) {
     const d = S.d, P = this.percorsi, gara = this.gara; A.gioco ??= new SuoniGioco(A.suono); const G = A.gioco
@@ -56,6 +56,7 @@ export class Giochi {
     for (const e of this.cubi.passo(dt, S, A, G)) this.cubo(e, S, A, G)
     this.nevischio.aggiorna(dt, innerHeight * this.M.r.getPixelRatio(), 60); this.zampillo.passo(dt, d)
     P.lista.forEach((V, i) => { const b = this.segni[i], l = Math.hypot(d.x - V.X[0], d.z - V.Z[0]); b.visible = !gara && !T && l > 26 && l < 420; if (b.visible) { b.position.set(V.X[0], this.altezza(V.X[0], V.Z[0]) + 9.5, V.Z[0]); b.userData.metri(l); b.material.opacity = Math.min(1, (420 - l) / 110 + 0.2) } })
+    if (this.tinta !== T?.V) { this.tinta = T?.V; const b = document.getElementById('garaBox'); if (b) b.style.background = T ? T.V.colore : '' }
     return P.riquadro()
   }
 
@@ -97,7 +98,7 @@ export class Giochi {
       const prima = A.record[chiave], nuovo = !prima || e.tempo < prima, pulito = e.cadute === 0, premio = (prima ? 10 : 25) + (pulito ? 10 : 0)
       if (nuovo) { A.record[chiave] = e.tempo; A.salva() }
       A.moneta(premio); G.premio(); this.zampillo.parti(V.baule); const quante = VIE.filter((v) => A.record[`segreto:${v.id}`]).length
-      A.avviso(!prima ? `${V.nome}: scoperto! ${quante} di ${VIE.length} · +${premio}` : `${secondi(e.tempo)}${nuovo ? ' · record' : ''} · +${premio}`, 'bene', 4200)
+      A.avviso(!prima ? `Scoperto! ${quante} di ${VIE.length} · +${premio}` : `${secondi(e.tempo)}${nuovo ? ' · record' : ''} · +${premio}`, 'bene', 4200)
       A.voce.di(!prima ? `Percorso segreto scoperto. ${quante} di ${VIE.length}` : nuovo ? 'Nuovo record!' : 'Fuori!', { forza: false })
     }
   }

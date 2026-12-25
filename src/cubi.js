@@ -18,9 +18,9 @@ export const OGGETTI = {
     figura: figura({ dur: 1.1, quando: '0;0.35;0.5;0.62;1', bd: [FERMO.bd, 'M60 46 L82 40 L88 18', 'M60 46 L82 40 L88 18', 'M60 46 L84 52 L104 62', FERMO.bd] }, '<circle r="7" cx="88" cy="14"><animate attributeName="cx" dur="1.1s" repeatCount="indefinite" values="78;88;88;106;150" keyTimes="0;0.35;0.5;0.62;1"/><animate attributeName="cy" dur="1.1s" repeatCount="indefinite" values="78;12;12;56;70" keyTimes="0;0.35;0.5;0.62;1"/></circle>') },
   pallone: { nome: 'Pallone gigante', quante: 1, gesto: 'lancio', come: 'Lancialo!', peso: 0.16, colore: '#0f8a9c',
     figura: figura({ dur: 1.2, quando: '0;0.35;0.5;0.62;1', bd: [FERMO.bd, 'M60 46 L82 40 L88 20', 'M60 46 L82 40 L88 20', 'M60 46 L84 54 L102 68', FERMO.bd] }, '<circle r="14" cx="92" cy="22"><animate attributeName="cx" dur="1.2s" repeatCount="indefinite" values="86;92;92;112;150" keyTimes="0;0.35;0.5;0.62;1"/><animate attributeName="cy" dur="1.2s" repeatCount="indefinite" values="84;20;20;78;104" keyTimes="0;0.35;0.5;0.62;1"/></circle>') },
-  tazza: { nome: 'Cioccolata calda', quante: 1, gesto: 'sorso', come: 'Mano alla bocca', peso: 0.2, colore: '#a34a1c',
+  tazza: { nome: 'Cioccolata calda', quante: 1, gesto: 'sorso', come: 'Mano alla bocca', breve: 'Bevi!', peso: 0.2, colore: '#a34a1c',
     figura: figura({ dur: 1.4, quando: '0;0.35;0.8;1', bd: [FERMO.bd, 'M60 46 L82 56 L70 34', 'M60 46 L82 56 L70 34', FERMO.bd] }) },
-  yeti: { nome: 'Urlo dello yeti', quante: 1, gesto: 'ruggito', come: 'Braccia larghe, su!', peso: 0.18, colore: '#5b2bc4',
+  yeti: { nome: 'Urlo dello yeti', quante: 1, gesto: 'ruggito', come: 'Braccia larghe, su!', breve: 'Ruggisci!', peso: 0.18, colore: '#5b2bc4',
     figura: figura({ dur: 1.3, quando: '0;0.35;0.8;1', bs: [FERMO.bs, 'M60 46 L36 40 L26 18', 'M60 46 L36 40 L26 18', FERMO.bs], bd: [FERMO.bd, 'M60 46 L84 40 L94 18', 'M60 46 L84 40 L94 18', FERMO.bd] }) },
 }
 const ICONE = {
@@ -30,11 +30,12 @@ const ICONE = {
   yeti: '<svg viewBox="0 0 64 64"><path d="M14 17C8 15 6 8 8 4c4 5 9 6 13 7M50 17c6-2 8-9 6-13-4 5-9 6-13 7" fill="#f0c27a"/><path d="M32 6l5 5 7-2 2 7 8 2-2 8 6 6-6 6 2 8-7 2-1 8-8-1-6 6-6-6-8 1-1-8-7-2 2-8-6-6 6-6-2-8 8-2 2-7 7 2Z" fill="#eaf5ff"/><ellipse cx="32" cy="34" rx="16" ry="15" fill="#6fa6dc"/><path d="M19 27l9 3M45 27l-9 3" stroke="#eaf5ff" stroke-width="4" stroke-linecap="round"/><circle cx="26" cy="32" r="2.8" fill="#10233c"/><circle cx="38" cy="32" r="2.8" fill="#10233c"/><path d="M22 38c4-2 16-2 20 0 0 12-20 12-20 0Z" fill="#7a1420"/><path d="M25 38l2 5 2-5M35 38l2 5 2-5" fill="#fff"/></svg>',
 }
 
-const STILE = `#cuboBox{position:absolute;z-index:5;right:calc(14px + env(safe-area-inset-right));bottom:calc(150px + env(safe-area-inset-bottom));width:92px;border-radius:24px;padding:8px 6px 9px;display:grid;justify-items:center;gap:1px;color:#fff;text-align:center;border:2px solid rgba(255,255,255,.75);box-shadow:0 4px 0 rgba(5,20,44,.55);opacity:0;transform:translateX(130%) rotate(8deg);transition:transform .3s,opacity .2s;pointer-events:none}
-#cuboBox.su{opacity:1;transform:none;transition:transform .42s cubic-bezier(.2,1.7,.4,1),opacity .12s}#cuboBox .ico2{width:60px;height:60px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.28))}#cuboBox .ico2 svg{width:100%;height:100%;display:block}
-#cuboBox .fig svg{width:56px;height:60px;fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;display:block}#cuboBox .fig circle{fill:#fff;stroke:none}#cuboBox b{font:700 19px/1 var(--t,sans-serif);text-shadow:0 2px 0 rgba(0,0,0,.3)}
-#cuboBox .n{position:absolute;left:-9px;top:-9px;min-width:32px;height:32px;border-radius:16px;background:#fff;color:#10233c;font:700 21px/32px var(--t,sans-serif)}#cuboBox .n:empty{display:none}#cuboBox.carico{outline:4px solid #ffd24a;outline-offset:2px}
-@media (orientation:landscape) and (max-height:520px){#cuboBox{bottom:calc(70px + env(safe-area-inset-bottom));display:flex;width:auto;align-items:center}#cuboBox .ico2{width:46px;height:46px}#cuboBox .fig svg{height:46px}}`
+const STILE = `#cuboBox{--l:clamp(104px,27vmin,210px);position:absolute;z-index:4;right:calc(12px + var(--dx,0px));top:calc(max(330px,46%) + var(--su,0px));width:var(--l);border-radius:calc(var(--l)*.24);padding:calc(var(--l)*.06) 4px calc(var(--l)*.08);display:grid;justify-items:center;color:#fff;text-align:center;border:4px solid #fff;box-shadow:0 7px 0 rgba(4,17,40,.55),0 14px 26px rgba(8,30,66,.4);opacity:0;transform:translateX(130%) rotate(8deg);transition:transform .3s,opacity .2s;pointer-events:none}
+#cuboBox.su{opacity:1;transform:none;transition:transform .42s cubic-bezier(.2,1.7,.4,1),opacity .12s}#cuboBox .ico2{width:62%;filter:drop-shadow(0 4px 0 rgba(0,0,0,.28))}#cuboBox .ico2 svg{width:100%;display:block}
+#cuboBox .fig{width:64%;margin-top:-2%}#cuboBox .fig svg{width:100%;fill:none;stroke:#fff;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;display:block}#cuboBox .fig circle{fill:#fff;stroke:none}#cuboBox b{font:700 calc(var(--l)*.2)/.95 var(--t,sans-serif);text-shadow:0 3px 0 rgba(0,0,0,.3);text-wrap:balance}
+#cuboBox .n{position:absolute;left:-14px;top:-14px;min-width:1.5em;border-radius:1em;background:#fff;color:#0b2a52;font:700 calc(var(--l)*.27)/1.45 var(--t,sans-serif);box-shadow:0 4px 0 rgba(4,17,40,.4)}#cuboBox .n:empty{display:none}#cuboBox.carico{outline:6px solid #ffd24a;outline-offset:2px}
+.inPausa #cuboBox,.cartina #cuboBox,.seggiovia #cuboBox{opacity:0}
+@media (orientation:landscape){#cuboBox{--l:clamp(92px,24vmin,200px);top:auto;bottom:calc(112px + var(--giu,0px))}#cuboBox .fig{width:52%}#cuboBox .ico2{width:52%}}`
 
 export class Cubi {
   constructor({ scena, altezza, posti, polvere, gente, sorprese, urto }) {
@@ -94,7 +95,7 @@ export class Cubi {
     if (this.box) return; const s = document.createElement('style'); s.textContent = STILE; document.head.append(s)
     this.box = Object.assign(document.createElement('div'), { id: 'cuboBox' }); dove.append(this.box)
   }
-  mostra() { const h = this.ho; if (!this.box) return; this.box.classList.toggle('su', !!h); if (!h) return; const O = OGGETTI[h.id]; this.box.style.background = `linear-gradient(180deg, ${O.colore}, #10233c 160%)`; this.box.innerHTML = `<span class="n">${h.n > 1 ? h.n : ''}</span><span class="ico2">${ICONE[h.id]}</span><span class="fig">${O.figura}</span><b>${O.come}</b>` }
+  mostra() { const h = this.ho; if (!this.box) return; this.box.classList.toggle('su', !!h); if (!h) return; const O = OGGETTI[h.id]; this.box.style.background = `linear-gradient(180deg, ${O.colore}, #10233c 160%)`; this.box.innerHTML = `<span class="n">${h.n > 1 ? h.n : ''}</span><span class="ico2">${ICONE[h.id]}</span><span class="fig">${O.figura}</span><b>${O.breve ?? O.come}</b>` }
 
   dai(id) {
     if (!id) { const C = Object.entries(OGGETTI).filter(([k]) => k !== this.ultimo || k === 'palla'); let r = Math.random() * C.reduce((s, [, o]) => s + o.peso, 0); id = C.find(([, o]) => (r -= o.peso) <= 0)?.[0] ?? 'palla' }
@@ -141,7 +142,7 @@ export class Cubi {
 
   /** S: la sessione; A.mano(i): dov'è il guanto. Restituisce gli eventi. */
   passo(dt, S, A, G) {
-    const d = S.d, out = []; this.t += dt; this.carta(A.riquadro.parentElement)
+    const d = S.d, out = []; this.t += dt; this.carta(document.getElementById('sci') ?? document.body)
     // ── i cubi
     const o = this.o; let k0 = 0 // si mandano alla scheda grafica solo quelli vicini
     this.lista.forEach((q) => {

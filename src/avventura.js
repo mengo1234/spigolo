@@ -117,7 +117,6 @@ export function incontri(S, dt, A) {
   // il riquadro della gara in corso, o del percorso segreto
   const G = gare.attiva, b = A.riquadro
   b.classList.toggle('su', !!G || !!via)
-  b.style.background = via && !G ? S.R.extra.giochi.percorsi.attiva.V.colore : ''
   if (via && !G) b.textContent = via
   if (G) b.textContent = `${G.g.nome} · ${secondi(G.t + G.saltate * 3)} · porte ${G.prese}/${G.porte.lista.length} · ${Math.max(0, Math.round(G.g.lunga - G.s))} m`
 }
