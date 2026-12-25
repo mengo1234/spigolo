@@ -158,12 +158,12 @@ def fusto(alto,r,storto=0.0,seme=1,col=(0.105,0.072,0.052)):
     posa(pz.maglia()); return P
 
 # ───────── Le sagome intere: alte 1, da z=0
-def sagoma_abete(sc,neve=0.44,strati=36,raggio=0.196,piede=0.085,seme=5,giro=8):
+def sagoma_abete(sc,neve=0.13,strati=36,raggio=0.196,piede=0.085,seme=5,giro=8):
     R=random.Random(seme)
     # rami di quattro età: in basso ricadono e risalgono in punta, in alto puntano in su
     famiglie=[]
     for f,(pende,c) in enumerate(((0.95,lambda t:0.10*t-0.46*t*t+0.20*t**3),(0.8,lambda t:0.12*t-0.34*t*t+0.13*t**3),(0.55,lambda t:0.16*t-0.20*t*t+0.06*t**3),(0.3,lambda t:0.34*t-0.18*t*t))):
-        famiglie.append([ramo_abete(seme*10+f*5+k,neve,1.1,pende,c,largo=0.40,vuoti=0.52).maglia() for k in range(3)])
+        famiglie.append([ramo_abete(seme*10+f*5+k,neve,1.1,pende,c,largo=0.40,vuoti=0.68).maglia() for k in range(3)])
     fusto(1.0,0.0135)
     for i in range(strati):
         t=i/(strati-1); L0=raggio*(1-t)**0.86+0.016; z=piede+(0.965-piede)*t**0.93
@@ -171,10 +171,10 @@ def sagoma_abete(sc,neve=0.44,strati=36,raggio=0.196,piede=0.085,seme=5,giro=8):
         for q in range(n):
             if R.random()<0.05: continue
             a=(q+0.75*R.random())/n*2*math.pi+i*2.4; L=L0*R.uniform(0.74,1.16)*(1.0 if R.random()>0.1 else 0.7); f=min(3,int(t*4.2+R.uniform(-.4,.4))) if t>0.06 else 0; f=max(0,f)
-            M=Matrix.Translation((0,0,z+R.uniform(-.012,.012)))@Matrix.Rotation(a,4,'Z')@Matrix.Rotation(R.uniform(-.10,.07),4,'X')@Matrix.Scale(L,4)@Matrix.Translation((0,0.5,0))
+            M=Matrix.Translation((0,0,z+R.uniform(-.012,.012)))@Matrix.Rotation(a,4,'Z')@Matrix.Rotation(R.uniform(-.10,.07)+0.75*max(0,t-0.72)/0.28,4,'X')@Matrix.Scale(L,4)@Matrix.Translation((0,0.5,0))
             posa(famiglie[f][R.randrange(3)],M)
     # la cima: un germoglio dritto
-    m=ramo_abete(seme+77,0.25,1.0,0.0,largo=0.20).maglia(); posa(m,Matrix.Translation((0,0,0.945))@Matrix.Rotation(math.radians(88),4,'X')@Matrix.Scale(0.075,4)@Matrix.Translation((0,0.5,0)))
+    m=ramo_abete(seme+77,0.0,1.0,0.0,largo=0.20).maglia(); posa(m,Matrix.Translation((0,0,0.945))@Matrix.Rotation(math.radians(88),4,'X')@Matrix.Diagonal((0.030,0.062,0.030,1))@Matrix.Translation((0,0.5,0)))
 
 def ramo_larice(seme,neve=1.0,fine=1.0,pende=0.25,curva=None,passo=0.0045):
     """Ramo nudo d'inverno: rametti sottili color paglia, coi brachiblasti appena accennati."""
@@ -207,7 +207,7 @@ def ramo_larice(seme,neve=1.0,fine=1.0,pende=0.25,curva=None,passo=0.0045):
     return pz
 
 def sagoma_larice(sc,seme=9):
-    R=random.Random(seme); fam=[ramo_larice(seme*7+k,0.62,1,0.5,(lambda t:-0.02*t-0.38*t*t+0.42*t**3.0) if k<3 else (lambda t:0.30*t-0.16*t*t)).maglia() for k in range(5)]
+    R=random.Random(seme); fam=[ramo_larice(seme*7+k,0.28,1,0.5,(lambda t:-0.02*t-0.38*t*t+0.42*t**3.0) if k<3 else (lambda t:0.30*t-0.16*t*t)).maglia() for k in range(5)]
     fusto(1.0,0.0125,0.006,3,(0.150,0.108,0.078))
     for i in range(34):
         t=i/33; L0=0.168*(1-t)**0.72+0.024; z=0.13+0.83*t
@@ -230,7 +230,7 @@ def ciuffo_cirmolo(seme,neve=1.0):
 
 def sagoma_cirmolo(sc,seme=4):
     """Il cirmolo: tronco grosso, palchi irregolari, chioma tonda e larga in mezzo, due cime."""
-    R=random.Random(seme); fam=[ciuffo_cirmolo(seme*9+k,1.0).maglia() for k in range(5)]; scuri=[ciuffo_cirmolo(seme*9+20+k,0.45).maglia() for k in range(3)]
+    R=random.Random(seme); fam=[ciuffo_cirmolo(seme*9+k,0.42).maglia() for k in range(5)]; scuri=[ciuffo_cirmolo(seme*9+20+k,0.45).maglia() for k in range(3)]
     fusto(0.90,0.025,0.012,seme,(0.125,0.098,0.080)); pz=Pezzo(); lm=pz.materiale(mat('rami',(0.090,0.066,0.050),0.95,0.06))
     for i in range(46):
         t=(i+0.5*R.random())/46; pancia=math.sin(math.pi*(0.17+0.69*t))**0.62; a=i*2.399+R.random()*0.8; L=0.300*pancia*R.uniform(0.58,1.14); z=0.13+0.72*t; sale=0.10+0.45*t
@@ -244,7 +244,7 @@ def sagoma_cirmolo(sc,seme=4):
 
 def ciuffi(sc):
     """La carta dei ciuffi: un ramo di cirmolo visto un po' da sopra e di fianco."""
-    R=random.Random(31); fam=[ciuffo_cirmolo(200+k,1.0).maglia() for k in range(4)]; pz=Pezzo(); lm=pz.materiale(mat('rami',(0.090,0.066,0.050),0.95,0.06))
+    R=random.Random(31); fam=[ciuffo_cirmolo(200+k,0.45).maglia() for k in range(4)]; pz=Pezzo(); lm=pz.materiale(mat('rami',(0.090,0.066,0.050),0.95,0.06))
     for i in range(24):
         a=i*2.4; r=0.36*math.sqrt((i+0.4)/24); c=np.array((r*math.cos(a)*1.1,R.uniform(-.12,.12)+0.10*(1-r/0.36),r*math.sin(a)*0.86)); pz.stecco(np.array((0.,0.05,-0.30)),c,0.012,0.006,lm,5)
         posa(fam[R.randrange(4)],Matrix.Translation(Vector(c))@Matrix.Rotation(R.uniform(0,6.28),4,'Z')@Matrix.Scale(R.uniform(0.12,0.165),4))
@@ -316,14 +316,14 @@ def fai(nome,w,h,scala,cosa,**k):
     sc=scena('fianco' in k); cosa(sc); print('foto',nome,flush=True); return foto(sc,nome,w,h,scala,tmp,**k)
 fuori=lambda *p:(lambda sc:posa(ramo_abete(*p[:1],**p[1]).maglia()))
 # il lato lungo dell'inquadratura vale `scala`
-RAMO=fai('ramo',640,1024,1.03,fuori(7,dict(neve=0.56,pende=0.25,passo=0.0026,largo=0.285,vuoti=0.46)))
+RAMO=fai('ramo',640,1024,1.03,fuori(7,dict(neve=0.33,pende=0.25,passo=0.0026,largo=0.285,vuoti=0.56)))
 SOTTO=fai('sotto',320,512,1.03,lambda sc:posa(ramo_abete(7,neve=0,pende=0.25,largo=0.285,folto=0.55).maglia(),Matrix.Rotation(math.pi,4,'Y')))[:,::-1]
 ABETE=fai('abete',448,1024,1.05,lambda sc:sagoma_abete(sc),fianco=0.505)
 CEMBRO=fai('cembro',448,576,1.04,lambda sc:sagoma_cirmolo(sc),fianco=0.50)
 CIUFFO=fai('ciuffo',448,448,1.02,ciuffi,da=((0,-4.2,2.4),(math.radians(60),0,0)))
-RLARICE=fai('rlarice',256,512,1.02,lambda sc:posa(ramo_larice(11,1.0,passo=0.002).maglia()))
+RLARICE=fai('rlarice',256,512,1.02,lambda sc:posa(ramo_larice(11,0.62,passo=0.002).maglia()))
 LARICE=fai('larice',448,1024,1.05,lambda sc:sagoma_larice(sc),fianco=0.505)
-PICCOLO=fai('piccolo',448,512,1.10,lambda sc:sagoma_abete(sc,0.66,17,0.33,0.0,8,8),fianco=0.52)
+PICCOLO=fai('piccolo',448,512,1.10,lambda sc:sagoma_abete(sc,0.30,17,0.33,0.0,8,8),fianco=0.52)
 CESP=fai('cespuglio',512,512,1.16,cespuglio,fianco=0.52)
 
 A=np.zeros((1536,2048,4),np.float32)

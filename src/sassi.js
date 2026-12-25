@@ -18,14 +18,15 @@ export function creaSassi({ V, G, altezza, mondo }) {
   // le monete girano attorno ai giganti
   giganti.forEach(([s, l], i) => { const m = -Math.sign(l) * 3.7; for (const d of [-3.5, 0, 3.5]) V.monete.push([s + d, m, 0.9]); const q = giganti[i + 1]; if (q) V.monete.push([(s + q[0]) / 2, 0, 0.9]) })
 
+  mondo.contatti?.aggiungi(lista.map((q) => [q.x, q.z, q.r * 0.95]))
   // vicino pietre scolpite con la loro ombra, lontano le stesse a grana grossa
-  const mat = materialePietra(mondo), o = new THREE.Object3D(), pose = lista.map((q) => { o.position.set(q.x, altezza(q.x, q.z) + q.r * q.alto * 0.42, q.z); o.rotation.set(0.12 * Math.sin(q.giro * 3), q.giro, 0.12 * Math.cos(q.giro * 2)); o.scale.set(q.r, q.r * q.alto, q.r); o.updateMatrix(); return o.matrix.clone() })
-  const maglie = [7, 2].map((fine) => [1, 2, 3].map((k) => { const I = new THREE.InstancedMesh(masso(k * 7, fine, 1.05), mat, Math.ceil(lista.length / 3)); I.count = 0; I.receiveShadow = true; I.castShadow = fine > 5; I.frustumCulled = false; G.add(I); return I })); let giro = 0
+  const mat = materialePietra(mondo), matGiu = materialePietra(mondo, { piano: true }), o = new THREE.Object3D(), pose = lista.map((q) => { o.position.set(q.x, altezza(q.x, q.z) + q.r * q.alto * 0.16, q.z); o.rotation.set(0.12 * Math.sin(q.giro * 3), q.giro, 0.12 * Math.cos(q.giro * 2)); o.scale.set(q.r, q.r * q.alto, q.r); o.updateMatrix(); const e = q.r; q.suolo = [(altezza(q.x + e, q.z) - altezza(q.x - e, q.z)) / (2 * e), (altezza(q.x, q.z + e) - altezza(q.x, q.z - e)) / (2 * e), altezza(q.x, q.z)]; return o.matrix.clone() })
+  const maglie = [7, 2].map((fine) => [1, 2, 3].map((k) => { const g = masso(k * 7, fine, 1.05), q = Math.ceil(lista.length / 3), I = new THREE.InstancedMesh(g, matGiu, q); g.setAttribute('suolo', new THREE.InstancedBufferAttribute(new Float32Array(q * 3), 3)); I.count = 0; I.receiveShadow = true; I.castShadow = fine > 5; I.frustumCulled = false; G.add(I); return I })); let giro = 0
   const anima = (t, dt, d) => {
     if (giro++ % 10) return
     const n = [[0, 0, 0], [0, 0, 0]]
-    lista.forEach((q, i) => { const lod = Math.hypot(q.x - d.x, q.z - d.z) < 45 + q.r * 5 ? 0 : 1; maglie[lod][q.f].setMatrixAt(n[lod][q.f]++, pose[i]) })
-    maglie.forEach((m, l) => m.forEach((I, f) => { I.count = n[l][f]; I.visible = I.count > 0; I.instanceMatrix.needsUpdate = true }))
+    lista.forEach((q, i) => { const lod = Math.hypot(q.x - d.x, q.z - d.z) < 45 + q.r * 5 ? 0 : 1; const I = maglie[lod][q.f]; I.geometry.attributes.suolo.setXYZ(n[lod][q.f], ...q.suolo); I.setMatrixAt(n[lod][q.f]++, pose[i]) })
+    maglie.forEach((m, l) => m.forEach((I, f) => { I.count = n[l][f]; I.visible = I.count > 0; I.instanceMatrix.needsUpdate = I.geometry.attributes.suolo.needsUpdate = true }))
   }
   // l'arco dei giganti
   { const T = telaio(V, V.lunga - 48, altezza), mz = V.P.mezza + 1.6, a = new THREE.Mesh(arcoRoccia({ mezzo: mz, alto: 9.5, spesso: 2.1, seme: 4, piede: [T.suolo(-mz, 0), T.suolo(mz, 0)] }), mat); a.castShadow = a.receiveShadow = true; T.o.add(a); G.add(T.o)
