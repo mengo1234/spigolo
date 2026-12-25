@@ -56,6 +56,30 @@ export function tramaRumore(n = 256) {
   return trama(n, d)
 }
 
+/** Le file di abeti lontane: quattro disegni affiancati (tre file piene e un gruppetto). R luce, G neve sui rami, B verso (0 sinistra, 1 destra), A sagoma. */
+export function tramaFilari(L = 512) {
+  const w = L / 4, h = L / 4, d = new Uint8Array(L * h * 4)
+  for (let v = 0; v < 4; v++) {
+    const alberi = [], n = v < 3 ? 9 : 4
+    for (let k = 0; k < n; k++) { const f = k % 2, x = v < 3 ? (k + 0.5 + 0.8 * (caso(k, v, 3) - 0.5)) / n : 0.2 + 0.19 * k + 0.06 * caso(k, v, 3); alberi.push([x, 0.46 + 0.52 * caso(k, v, 5 + (v === 3)), (v < 3 ? 0.085 : 0.15) * (0.75 + 0.5 * caso(k, v, 8)), f, 0.75 + 0.5 * caso(k, v, 9)]) }
+    alberi.sort((a, b) => a[3] - b[3]) // prima quelli dietro
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const X = (x + 0.5) / w, Y = (y + 0.5) / h, o = (y * L + v * w + x) * 4; let c = null, u = 0, giu = 0
+      for (const a of alberi) {
+        const t = Y / a[1]; if (t >= 1) continue
+        const palchi = t * 13 + a[0] * 7, dente = palchi - Math.floor(palchi), largo = a[2] * (0.45 + 0.55 * a[1]) * Math.pow(1 - t, 0.85) * (1.12 - 0.42 * dente) + 0.004, e = (X - a[0]) / largo // i rami scendono a palchi
+        if (Math.abs(e) < 1) { c = a; u = e; giu = dente }
+      }
+      const pieno = v < 3 && Y < 0.2 + 0.16 * caso(x >> 2, v, 4) // fra un tronco e l'altro si vede altro bosco, scuro
+      if (c) {
+        const t = Y / c[1], g = caso(x, y, v); d[o] = b8((0.26 + 0.6 * Math.min(1, t * 1.15)) * c[4] * (0.62 + 0.5 * (1 - giu)) * (0.75 + 0.5 * g)); d[o + 1] = b8((giu < 0.42 ? 0.9 : 0.15) * (0.4 + 0.9 * caso(x >> 1, y >> 1, 12)) * (0.6 + 0.4 * t)); d[o + 2] = b8(0.5 + 0.5 * u); d[o + 3] = 255
+      } else { d[o] = pieno ? 42 : 60; d[o + 1] = 0; d[o + 2] = 128; d[o + 3] = pieno ? 255 : 0 }
+    }
+  }
+  const t = new THREE.DataTexture(d, L, h, THREE.RGBAFormat); t.wrapS = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true
+  return t
+}
+
 /** Il bosco visto da lontano: R quanto si è dentro una chioma, G il lato al sole. Un riquadro = 128 m, 16 abeti per lato. */
 export function tramaChiome(n = 256) {
   const G = 16, d = new Uint8Array(n * n * 4)

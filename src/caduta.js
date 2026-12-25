@@ -44,7 +44,7 @@ export function aTerra(d, dt) {
   const c = d.caduta; c.v0 ??= Math.max(d.v, 8); c.t += dt
   // contro un albero ci si ferma di colpo; in uno scontro quasi; il resto scivola
   const secco = c.causa === 'urto' ? 5 : c.causa === 'scontro' ? 2 : c.causa === 'atterraggio' ? 1.1 : c.causa === 'avanti' ? 0.8 : 1
-  d.v = Math.max(0, d.v - (5 + d.v) * dt * (c.t < 0.25 ? 1.4 : 0.95) * secco) // dopo la botta si scivola: più andavi forte, più lontano; d.giro = 0; d.sbando = c.t < 1 ? 1 : 0; d.piega = 0
+  d.v = Math.max(0, d.v - (5 + d.v) * dt * (c.t < 0.25 ? 1.4 : 0.95) * secco); d.giro = 0; d.sbando = c.t < 1 ? 1 : 0; d.piega = 0 // dopo la botta si scivola: più andavi forte, più lontano
   c.s = (c.s ?? 0) + d.v * dt
   d.spigolo += -d.spigolo * Math.min(1, dt * 6)
   if (c.t >= DURATA) { d.caduta = null; d.immune = 2.6; d.v = 3; d.sbando = 0; d.eventi.push({ tipo: 'rialzo' }) }

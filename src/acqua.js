@@ -1,0 +1,87 @@
+// Il lago dell'innevamento e i torrenti. Sono metodi di Paesaggio (src/paesaggio.js).
+import * as THREE from 'three'
+
+const caso = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n) }
+
+export const ACQUA = {
+  lago() {
+    const P = this.contorno, [cx, cz] = this.centro, anelli = [-2.5, 0, 2.5, 5.5, 10, 18, 30], n = P.length, pos = [], riva = [], idx = []
+    for (const d of anelli) for (const [x, z] of P) { const L = Math.hypot(cx - x, cz - z) || 1, t = Math.min(0.96, d / L); pos.push(x + (cx - x) * t, this.livello, z + (cz - z) * t); riva.push(d) }
+    pos.push(cx, this.livello, cz); riva.push(45)
+    for (let a = 0; a + 1 < anelli.length; a++) for (let i = 0; i < n; i++) { const p = a * n + i, q = a * n + (i + 1) % n, r = p + n, s = q + n; idx.push(p, r, q, q, r, s) }
+    for (let i = 0; i < n; i++) idx.push((anelli.length - 1) * n + i, pos.length / 3 - 1, (anelli.length - 1) * n + (i + 1) % n)
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('riva', new THREE.Float32BufferAttribute(riva, 1)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx)
+    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.008, 0.062, 0.070), roughness: 0.06, metalness: 0, envMapIntensity: 1.7, side: THREE.DoubleSide })
+    m.onBeforeCompile = (s) => {
+      s.uniforms.uRumore = this.U.uRumore; s.uniforms.uTempo = this.U.uTempo
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float riva; varying float vR; varying vec3 vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=riva; vM=position;')
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRumore; uniform float uTempo; varying float vR; varying vec3 vM;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          vec4 r1=texture2D(uRumore,vM.xz/61.), r2=texture2D(uRumore,vM.xz/15.);
+          float ghiaccio=smoothstep(9.5,5.5,vR+(r1.r-.5)*16.+(r2.g-.5)*4.), orlo=smoothstep(3.4,1.6,vR+(r2.r-.5)*5.);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.40,.49)*(.85+.3*r2.b),ghiaccio);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.85,.93),orlo);`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.32,ghiaccio),.9,orlo);')
+        .replace('#include <normal_fragment_maps>', `
+          { vec2 w=(texture2D(uRumore,vM.xz/17.+uTempo*vec2(.011,.008)).rg+texture2D(uRumore,vM.xz/7.-uTempo*vec2(.009,.015)).ba-1.)*.075*(1.-ghiaccio);
+            normal=normalize(normal+(viewMatrix*vec4(w.x,0.,w.y,0.)).xyz); }`)
+    }
+    const acqua = new THREE.Mesh(g, m); acqua.receiveShadow = true; this.ap.scena.add(acqua)
+    // la recinzione sull'argine
+    const posti = [], fili = []
+    for (let i = 0; i <= n; i++) {
+      const [x, z] = P[i % n], L = Math.hypot(x - cx, z - cz) || 1, px = x + (x - cx) / L * 4.2, pz = z + (z - cz) / L * 4.2
+      posti.push(this.ap.piste.vicina(px, pz).margine < -2 ? [px, this.ap.altezza(px, pz), pz] : null)
+    }
+    for (let i = 0; i < n; i++) if (posti[i] && posti[i + 1]) for (const su of [0.55, 1.05]) fili.push(posti[i][0], posti[i][1] + su, posti[i][2], posti[i + 1][0], posti[i + 1][1] + su, posti[i + 1][2])
+    const veri = posti.slice(0, n).filter(Boolean), legno = new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 0.9 })
+    const pali = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.085, 1.25, 5).translate(0, 0.5, 0), legno, veri.length), o = new THREE.Object3D()
+    veri.forEach((p, i) => { o.position.set(...p); o.updateMatrix(); pali.setMatrixAt(i, o.matrix) })
+    pali.castShadow = true; pali.computeBoundingSphere()
+    const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(fili, 3))
+    this.ap.scena.add(pali, new THREE.LineSegments(f, new THREE.LineBasicMaterial({ color: 0x3a2c22 })))
+  },
+
+  // ───────── I torrenti: dove l'acqua scende davvero sul rilievo, qua e là coperti di neve
+  torrenti() {
+    const ap = this.ap, dentro = (x, z) => x > ap.min[0] && x < ap.max[0] && z > ap.min[1] && z < ap.max[1], blocchi = new Map()
+    for (const r of this.D.J.torrenti) {
+      const P = []
+      for (let i = 0; i + 1 < r.length; i++) { const [ax, az, aw] = r[i], [bx, bz, bw] = r[i + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4.5)); for (let k = 0; k < n; k++) P.push([ax + (bx - ax) * k / n, az + (bz - az) * k / n, aw + (bw - aw) * k / n]) }
+      P.push(r[r.length - 1])
+      let lun = caso(r[0][0], r[0][1]) * 500, prima = null
+      for (let i = 0; i < P.length; i++) {
+        const [x, z, w] = P[i], a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L
+        lun += i ? Math.hypot(x - P[i - 1][0], z - P[i - 1][1]) : 0
+        const vicino = dentro(x, z), libero = !vicino || (ap.piste.vicina(x, z).margine < -1.5 && !ap.paese?.occupato(x, z) && this.riva(x, z) > 6), qui = []
+        for (const l of [-1, 0, 1]) { const px = x + nx * l * w * 1.5, pz = z + nz * l * w * 1.5; qui.push(px, (vicino ? ap.altezza(px, pz) + (l ? 0.22 : 0.12) : this.quotaLontana(px, pz) + 0.8), pz) }
+        const chiave = Math.floor(x / 900) * 4096 + Math.floor(z / 900); let B = blocchi.get(chiave); if (!B) blocchi.set(chiave, (B = { pos: [], dat: [], idx: [] }))
+        if (prima && (libero || prima.libero)) {
+          const k = B.pos.length / 3
+          B.pos.push(...prima.qui, ...qui); for (const [t, s] of [[prima.lun, prima.libero], [lun, libero]]) for (const l of [-1, 0, 1]) B.dat.push(l, t, s ? 1 : 0)
+          for (const c of [0, 1]) B.idx.push(k + c, k + 3 + c, k + c + 1, k + c + 1, k + 3 + c, k + 4 + c)
+        }
+        prima = { qui, lun, libero }
+      }
+    }
+    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.010, 0.040, 0.055), roughness: 0.16, metalness: 0, envMapIntensity: 1.1, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 })
+    m.onBeforeCompile = (s) => {
+      s.uniforms.uRumore = this.U.uRumore
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 corso; varying vec3 vC;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=corso;')
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRumore; varying vec3 vC;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          vec4 r1=texture2D(uRumore,vec2(vC.y/150.,.31)), r2=texture2D(uRumore,vec2(vC.y/23.,vC.x*.21+.6));
+          float a=abs(vC.x)+(r2.r-.5)*.85+(r1.g-.5)*.4;
+          float scoperto=smoothstep(.36,.5,r1.r+(r2.g-.5)*.35);                 // i ponti di neve
+          float acqua=(1.-smoothstep(.26,.46,a))*scoperto, sponda=(1.-smoothstep(.46,.92,a))*(.3+.5*scoperto);
+          diffuseColor.rgb=mix(vec3(.30,.41,.57),diffuseColor.rgb,acqua/max(.001,max(acqua,sponda)));
+          diffuseColor.a=max(acqua,sponda*.7)*step(.5,vC.z)*smoothstep(1.,.85,abs(vC.x));`)
+    }
+    for (const B of blocchi.values()) {
+      if (!B.idx.length) continue
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); g.setAttribute('corso', new THREE.Float32BufferAttribute(B.dat, 3)); g.setIndex(B.idx); g.computeVertexNormals(); g.computeBoundingSphere()
+      const no = g.attributes.normal; for (let i = 0; i < no.count; i++) if (no.getY(i) < 0) no.setXYZ(i, -no.getX(i), -no.getY(i), -no.getZ(i))
+      const o = new THREE.Mesh(g, m); o.renderOrder = 1; this.ap.scena.add(o)
+    }
+  }
+}
