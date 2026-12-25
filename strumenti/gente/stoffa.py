@@ -23,14 +23,15 @@ def segmento(P, a, b):
     """Quanto si è avanti lungo a->b (0..1), distanza dall'asse e angolo attorno (0 = su)."""
     a, b = np.asarray(a, float), np.asarray(b, float); u = b - a; L = np.linalg.norm(u); u /= L; q = P - a; t = q @ u; r = q - t[..., None] * u; su = np.array([0, 1., 0]) if abs(u[1]) < .97 else np.array([0, 0, 1.]); su = su - u * (u @ su); su /= np.linalg.norm(su); av = np.cross(u, su); return t / L, np.linalg.norm(r, axis=-1), np.arctan2(r @ av, r @ su), t
 def verso_fuori(V, F): return F if np.einsum('ij,ij->i', V[F[:, 0]], np.cross(V[F[:, 1]], V[F[:, 2]])).sum() > 0 else F[:, ::-1]
-def guscio(D, dentro, da):
+def guscio(D, dentro, da, passo=None):
     """Superficie D = 0 tagliata dove `dentro` (campo, positivo = si tiene) cambia segno, con il bordo ben allineato al taglio."""
+    PASSO = passo or globals()['PASSO']
     V, F, _, _ = marching_cubes(D, 0, spacing=(PASSO,) * 3); V = V.astype(float); F = verso_fuori(V, F)
     r = map_coordinates(dentro, (V / PASSO).T, order=1); V += da; g = np.stack(np.gradient(dentro, PASSO), 0)
     F = F[(r[F] > 0).sum(1) >= 2]; bordo = np.unique(F[(r[F] > 0).sum(1) == 2]); bordo = bordo[np.abs(r[bordo]) < PASSO * 1.6]
     e = np.stack([map_coordinates(g[i], ((V[bordo] - da) / PASSO).T, order=1) for i in range(3)], 1); V[bordo] -= e * (r[bordo] / np.maximum((e * e).sum(1), .05))[:, None]
     u, inv = np.unique(F, return_inverse=True); V, F = V[u], inv.reshape(-1, 3); return pezzi_grossi(V, F)
-def regola(V, F, minimo=.45, giri=14):
+def regola(V, F, minimo=.45, giri=14, PASSO=PASSO):
     """Maglia regolare: fonde i vertici troppo vicini e fa scivolare gli altri sulla superficie (i triangoli a scheggia fanno esplodere la stoffa)."""
     import bmesh; bm = bmesh.new(); vs = [bm.verts.new(p) for p in V]
     for f in F:
@@ -167,3 +168,18 @@ class Foglio:
     def zona(s, i, pt, canale=0): s.m[..., canale] = np.maximum(s.m[..., canale], liscio(-.7, .7, s.dentro(i, pt)))
     def coste(s, i, da, a, passo=4.5, alto=1.2):
         x, y, w, h = s.c[i].r; q = (s.Y > (y + h * da) * s.l) & (s.Y < (y + h * a) * s.l) & (s.X > x * s.l - 6) & (s.X < (x + w) * s.l + 6); s.alt += np.where(q, alto * 1e-3 * np.abs(np.sin(s.X / s.mm / passo * np.pi)), 0)
+
+class Riquadro:
+    """Una griglia più fitta attorno alla testa: x, y, z, distanza dal corpo, giro (0 = davanti) attorno all'asse del cranio."""
+    def __init__(s, c, da=(-.2, 1.36, -.24), a=(.2, 2.0, .24), passo=.0045):
+        s.da, s.passo = np.array(da), passo; n = np.ceil((np.array(a) - s.da) / passo).astype(int); s.G = np.stack(np.meshgrid(*[s.da[i] + np.arange(n[i]) * passo for i in range(3)], indexing='ij'), -1); s.x, s.y, s.z = [s.G[..., i] for i in range(3)]; s.D = map_coordinates(c.D, ((s.G.reshape(-1, 3) - c.da) / PASSO).T, order=3, mode='nearest').reshape(n); s.th = np.arctan2(s.x, s.z - .008)
+    def fai(s, D, dentro=None, sfuma=.8, giri=4):
+        D = gaussian_filter(D, sfuma); V, F = guscio(D, np.full(D.shape, 1.) if dentro is None else dentro, s.da, s.passo); return regola(spiana(V, F, giri), F, PASSO=s.passo)
+    def filo(s, punti, raggi):
+        """Distanza da un tubo che passa per i punti."""
+        out = np.full(s.x.shape, 9.); P = np.asarray(punti, float)
+        for i in range(len(P) - 1):
+            u = P[i + 1] - P[i]; q = s.G - P[i]; t = np.clip((q @ u) / (u @ u), 0, 1); out = np.minimum(out, np.linalg.norm(q - t[..., None] * u, axis=-1) - (raggi[i] * (1 - t) + raggi[i + 1] * t))
+        return out
+    def palla(s, c, r): q = (s.G - np.asarray(c)) / np.asarray(r); k = np.linalg.norm(q, axis=-1); return (k - 1) * np.min(r)
+def fondi(a, b, k): h = np.clip(.5 + .5 * (b - a) / k, 0, 1); return b * (1 - h) + a * h - k * h * (1 - h)
