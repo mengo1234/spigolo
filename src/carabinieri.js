@@ -65,7 +65,7 @@ export class Carabinieri {
     }
     if (!u.terra) {
       n.vc = u.v
-      if (u.tipo === 'moto') { const m = u.mezzo ?? (u.mezzo = this.slitta()); m.passo(dt, u, l < 90 ? this.az.scena?.fxAp.sp : null); if (n.g.parent !== m.telaio) { m.telaio.add(n.g); n.corpo.rotation.set(0, 0, 0); n.corpo.position.set(0, 0, 0) } n.g.position.set(0, 0, 0); n.g.quaternion.identity(); n.x = u.x; n.z = u.z; n.yaw = u.yaw }
+      if (u.tipo === 'moto') { const m = u.mezzo ?? (u.mezzo = this.slitta()); m.passo(dt, u, l < 90 ? this.az.scena?.fxAp.sp : null); if (n.g.parent !== m.telaio) { m.telaio.add(n.g); n.corpo.rotation.set(0, 0, 0); n.corpo.position.set(0, 0, 0) } n.g.position.set(0, 0, 0); n.g.quaternion.identity(); n.corpo.rotation.z = -limita(u.curva ?? 0, -1, 1) * 0.07; n.x = u.x; n.z = u.z; n.yaw = u.yaw }
       else { G.posa(n, u.x, u.z, u.yaw, 0.035); const sp = this.az.scena?.fxAp.sp; if (sp && l < 55 && Math.abs(u.curva) > 0.35 && u.v > 6) for (let q = 0; q < 2; q++) { const s = Math.sign(u.curva); sp.lancia(u.x, u.y + 0.06, u.z, -Math.cos(u.yaw) * s * caso(1.5, 4) + Math.sin(u.yaw) * u.v * 0.3, caso(0.8, 2.6), Math.sin(u.yaw) * s * caso(1.5, 4) + Math.cos(u.yaw) * u.v * 0.3, q ? 0.3 : 0.045, q) } }
       if (n.arma.visible) { const s = u.tipo === 'moto' ? [-0.06, 1.42, 0.34] : u.v < 2.5 || this.arresto ? [-0.005, 1.42, 0.6] : [-0.1, 1.31, 0.82]; n.arma.position.set(...s) }
     }

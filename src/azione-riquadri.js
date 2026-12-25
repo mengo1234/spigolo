@@ -19,7 +19,8 @@ const STILE = `#armaBox{--l:clamp(104px,27vmin,210px);position:absolute;z-index:
 .inPausa #armaBox,.cartina #armaBox,.seggiovia #armaBox,.cartina #ricercato,.cartina #feriteBox,.cartina #presaBox,.inPausa #ricercato{opacity:0;pointer-events:none}
 /* con le levette sta a sinistra, sopra la levetta: a destra ci sono i tasti */
 .leva #armaBox{right:auto;left:calc(12px + var(--sx,0px));bottom:calc(clamp(118px,34vmin,184px) + 104px + var(--giu,0px));transform:translateX(-130%) rotate(-6deg)}.leva #armaBox.su{transform:none}.leva:not([data-leva=tocco]) #armaBox{bottom:calc(84px + var(--giu,0px))}
-@media (orientation:landscape){#armaBox{--l:clamp(80px,21vmin,190px);right:auto;left:calc(94px + var(--sx,0px));bottom:calc(16px + var(--giu,0px));transform:translateY(130%)}.leva[data-leva=tocco] #armaBox{left:calc(clamp(118px,34vmin,184px) + 40px + var(--sx,0px));bottom:calc(16px + var(--giu,0px))}#ricercato{top:calc(12px + var(--su,0px));right:calc(clamp(132px,35vmin,270px) + 150px + var(--dx,0px));width:clamp(120px,30vmin,230px)}}`
+@media (orientation:landscape){#armaBox{--l:clamp(80px,21vmin,190px);right:auto;left:calc(clamp(86px,17.5vmin,190px) + 22px + var(--sx,0px));bottom:calc(16px + var(--giu,0px));transform:translateY(130%)}.leva[data-leva=tocco] #armaBox{left:calc(clamp(118px,34vmin,184px) + 40px + var(--sx,0px));bottom:calc(16px + var(--giu,0px))}#ricercato{top:calc(12px + var(--su,0px));right:calc(clamp(132px,35vmin,270px) + 150px + var(--dx,0px));width:clamp(120px,30vmin,230px)}}
+@media (orientation:landscape) and (max-height:520px){body:not(.leva) #armaBox{--l:62px;left:calc(92px + var(--sx,0px));border-width:3px}#armaBox .n{right:-10px;top:-12px}}`
 
 export class Riquadro {
   constructor(azione) { this.az = azione }

@@ -8,16 +8,22 @@ const doppio = (id, da) => { const l = new THREE.LOD(); l.addLevel(modello(id, '
 let alone = null
 function luce(colore, dim) { if (!alone) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); alone = new THREE.CanvasTexture(c) } const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: alone, color: colore, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); s.scale.setScalar(dim); return s }
 
+/** Il buio stretto sotto lo scafo: le ombre del sole basso cadono lontano, è questo che la appoggia sulla neve. */
+let buioSotto; const sotto = () => {
+  if (!buioSotto) { const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 64, 128); x.filter = 'blur(6px)'; x.fillStyle = '#fff'; x.fillRect(20, 16, 24, 74); for (const k of [8, 48]) x.fillRect(k, 84, 8, 26); const t = new THREE.CanvasTexture(c); buioSotto = [new THREE.PlaneGeometry(1.5, 3.7).rotateX(-Math.PI / 2).rotateY(Math.PI), new THREE.MeshBasicMaterial({ color: 0x14264a, alphaMap: t, transparent: true, opacity: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -6 })] }
+  const o = new THREE.Mesh(...buioSotto); o.position.y = 0.045; o.renderOrder = 2; return o
+}
+
 export class Motoslitta {
   constructor(scena, altezza) {
-    this.scena = scena; this.altezza = altezza; this.g = new THREE.Group(); this.telaio = new THREE.Group(); this.corpo = doppio('motoslitta', 14); this.corpo.rotation.y = Math.PI; this.telaio.add(this.corpo); this.g.add(this.telaio); scena.add(this.g); this.piega = 0; this.salto = 0
+    this.scena = scena; this.altezza = altezza; this.g = new THREE.Group(); this.telaio = new THREE.Group(); this.corpo = doppio('motoslitta', 14); this.corpo.rotation.y = Math.PI; this.telaio.add(this.corpo); this.g.add(this.telaio); scena.add(this.g); this.piega = 0; this.salto = 0; this.g.add(sotto())
     this.blu = luce(0x3a6bff, 1.5); this.blu.position.set(-0.17, 1.32, -1.26); this.faro = luce(0xfff3d6, 0.42); this.faro.position.set(0, 0.5, 1.25); this.telaio.add(this.blu, this.faro)
   }
-  /** x, z e yaw di chi guida (avanti = +z del gruppo, come la gente in pista). */
+  /** Cingolo e pattini restano affondati nella neve: rollio e beccheggio sono piccoli, si sporge chi guida. x, z e yaw di chi guida (avanti = +z del gruppo, come la gente in pista). */
   passo(dt, u, sp) {
     const g = this.g, H = this.altezza, s = Math.sin(u.yaw), c = Math.cos(u.yaw), y = (H(u.x + s * 1.1, u.z + c * 1.1) + H(u.x - s * 1.1, u.z - c * 1.1)) / 2; this.t = (this.t ?? 0) + dt
-    N.set(H(u.x - 1, u.z) - H(u.x + 1, u.z), 2, H(u.x, u.z - 1) - H(u.x, u.z + 1)).normalize(); g.position.set(u.x, y + 0.05, u.z); g.quaternion.copy(A.setFromUnitVectors(SU, N).multiply(B.setFromAxisAngle(SU, u.yaw)))
-    this.piega += (-(u.curva ?? 0) * 0.16 - this.piega) * Math.min(1, dt * 6); const v = u.v ?? 0; this.telaio.rotation.z = this.piega; this.telaio.rotation.x = -Math.min(0.06, Math.max(-0.05, ((v - (this.v0 ?? v)) / Math.max(dt, 0.001)) * 0.006)) + 0.008 * Math.sin(this.t * 31) * Math.min(1, v / 8); this.v0 = (this.v0 ?? v) + (v - (this.v0 ?? v)) * Math.min(1, dt * 5); this.telaio.position.y = 0.012 * Math.sin(this.t * 23) * Math.min(1, v / 8)
+    N.set(H(u.x - 1, u.z) - H(u.x + 1, u.z), 2, H(u.x, u.z - 1) - H(u.x, u.z + 1)).normalize(); g.position.set(u.x, Math.min(y, H(u.x, u.z) + 0.03) - 0.025, u.z); g.quaternion.copy(A.setFromUnitVectors(SU, N).multiply(B.setFromAxisAngle(SU, u.yaw)))
+    this.piega += (-(u.curva ?? 0) * 0.035 - this.piega) * Math.min(1, dt * 6); const v = u.v ?? 0; this.telaio.rotation.z = this.piega; this.telaio.rotation.x = -Math.min(0.012, Math.max(-0.01, (v - (this.v0 ?? v)) * 0.02)) + 0.004 * Math.sin(this.t * 31) * Math.min(1, v / 8); this.v0 = (this.v0 ?? v) + (v - (this.v0 ?? v)) * Math.min(1, dt * 5); this.telaio.position.y = 0.006 * Math.sin(this.t * 23) * Math.min(1, v / 8)
     const l = (this.t * 2.6) % 1; this.blu.material.opacity = l < 0.12 || (l > 0.2 && l < 0.32) ? 1 : 0.08
     if (sp && v > 2) for (let k = 0; k < Math.min(5, v * 0.3); k++) { const q = Math.random(); sp.lancia(u.x - s * 1.5 + c * caso(-0.2, 0.2), y + 0.1, u.z - c * 1.5 - s * caso(-0.2, 0.2), -s * v * 0.35 + caso(-0.8, 0.8), caso(1.2, 3.6), -c * v * 0.35 + caso(-0.8, 0.8), q < 0.6 ? 0.045 : 0.5, q < 0.6 ? 0 : 1) }
     this.g.visible = true
