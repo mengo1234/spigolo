@@ -10,6 +10,7 @@ import { dice } from './gente-pista.js'
 import { cadi } from './caduta.js'
 import { limita } from './corpo.js'
 import { vivo } from './vivo.js'
+import { COLORI_DIVISA, divisa, puntiDi } from './corpo-vero.js'
 
 const caso = (a, b) => a + Math.random() * (b - a), uno = (l) => l[Math.random() * l.length | 0], verso = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), liscio = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const CORPI = ['c0', 'c1', 'c2'], DURA = { mani: 1.5, manette: 3.7, buio: 4.4, via: 5.0, fine: 6.0 }
@@ -22,7 +23,7 @@ export class Carabinieri {
       coperto: (x, z) => { const m = mondo.piste.vicina(x, z, q).margine; return m > -4 ? 0 : Math.max(0, mondo.coperto(x, z)) * limita((-4 - m) / 7, 0, 1) },
       nascita: (c, min, max) => { const L = gente?.campioni ?? []; for (let k = 0; k < 40 && L.length; k++) { const p = L[Math.random() * L.length | 0], l = Math.hypot(p[0] - c.x, p[1] - c.z); if (l > min && l < max) return [p[0] + caso(-4, 4), p[1] + caso(-4, 4)] } const a = caso(0, 6.28), l = caso(min, max); return [c.x + Math.sin(a) * l, c.z + Math.cos(a) * l] },
     }
-    this.caccia = new Caccia(this.T); vivo.su('reato', (e) => this.reato(e))
+    this.caccia = new Caccia(this.T); this.veri = azione.veri; vivo.su('reato', (e) => this.reato(e))
   }
   get occupato() { return !!this.arresto }
   get lento() { return this.arresto && this.arresto.t < 1 ? 0.55 : 1 }
@@ -45,7 +46,7 @@ export class Carabinieri {
     }
     Object.assign(n, { preso: u, vivo: true, azione: null, giu: 0, yaw: u.yaw, x: u.x, z: u.z, vc: u.v, parla: 0 }); n.w.fill(0); n.w[P.sci] = 1; if (n.fum) n.fum.visible = false; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0); this.az.sangue.pulisci(n.maglie[0]); u.f = n; return n
   }
-  lascia(u) { const n = u.f; if (n) { if (n.g.parent !== this.M.scena) this.M.scena.add(n.g); n.g.scale.setScalar(1); n.preso = null; n.vivo = false; n.g.visible = false; n.arma.visible = false; u.f = null } if (u.mezzo) { u.mezzo.g.visible = false; u.mezzo.libera = true; u.mezzo = null } }
+  lascia(u) { const n = u.f; if (n) { this.veri.lascia(n); if (n.g.parent !== this.M.scena) this.M.scena.add(n.g); n.g.scale.setScalar(1); n.preso = null; n.vivo = false; n.g.visible = false; n.arma.visible = false; u.f = null } if (u.mezzo) { u.mezzo.g.visible = false; u.mezzo.libera = true; u.mezzo = null } }
   parla(u, testo, s = 2.2) { if (u?.f && Math.hypot(u.x - this.d.x, u.z - this.d.z) < 60) dice(u.f, testo, s, 2.35) }
 
   /** Le forme e i pesi: morbidi, come per la gente. */
@@ -69,6 +70,7 @@ export class Carabinieri {
       if (n.arma.visible) { const s = u.tipo === 'moto' ? [-0.06, 1.42, 0.34] : u.v < 2.5 || this.arresto ? [-0.005, 1.42, 0.6] : [-0.1, 1.31, 0.82]; n.arma.position.set(...s) }
     }
     const f = Math.min(1, dt * k), w = n.w, m = n.maglie[0].morphTargetInfluences; for (let i = 0; i < SERVIZIO; i++) { w[i] += (T[i] - w[i]) * f; if (i) m[i - 1] = w[i] } G.pesi(n, m); const o = l < 45; if (n.ombra !== o) { n.ombra = o; for (const q of n.maglie) q.castShadow = o }
+    const c = this.az.scena?.c.position, chi = (this.agenti ??= [5, 12, 23].map((seme, i) => ({ nome: `agente${i}`, spec: divisa(seme), colori: COLORI_DIVISA, mosse: (this.punti ??= puntiDi(mosseServizio())) })))[n.i % 3]; if (c) this.veri.veste(n, chi, w, Math.hypot(u.x - c.x, u.y + 1 - c.y, u.z - c.z), dt) // da vicino il corpo con le ossa
   }
   slitta() { let m = this.moto.find((q) => q.libera); if (!m) { m = new Motoslitta(this.M.scena, (x, z) => this.T.altezza(x, z)); this.moto.push(m) } m.libera = false; return m }
 

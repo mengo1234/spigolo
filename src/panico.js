@@ -5,6 +5,7 @@ import { protetto } from './armi.js'
 import { corpoDi, mosseSpavento, mosseSpaventoTavola, P, preparaFigure, QUANTE } from './figure-azione.js'
 import { dice } from './gente-pista.js'
 import { limita } from './corpo.js'
+import { officina as O } from './folla.js'
 
 const caso = (a, b) => a + Math.random() * (b - a), uno = (l) => l[Math.random() * l.length | 0], liscio = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, verso = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
 const GRIDA = ['Aiuto!', 'Ha un fucile!', 'Scappate!', 'Oddio!', 'Via, via!', 'Sparano!'], FILMA = ['Ma stai vedendo?!', 'Lo sto filmando!', 'Non ci credo…'], CHIAMA = ['Pronto? Carabinieri?', 'Venite subito!', 'C’è uno che spara!'], MALE = ['Ahi! La gamba!', 'Mi ha preso!', 'Ahia…', 'Un medico!'], RESA = ['Non sparare!', 'Ti prego, no!']
@@ -94,6 +95,10 @@ export class Panico {
   ferite(n, a, e) {
     if (!this.sangue.acceso || !(e.come === 'sparo' || (e.come === 'botto' && e.k > 0.45))) return null; const m = n.maglie[1] ?? n.maglie[0], w = a.w, I = m.morphTargetInfluences; if (I) for (let i = 1; i < w.length; i++) I[i - 1] = w[i]
     this.sporchi.add(n); const l = Math.hypot(e.vx, e.vz) || 1, d = e.dir ? new THREE.Vector3(e.dir.x, e.dir.y, e.dir.z) : new THREE.Vector3(e.vx / l, 0.05, e.vz / l), y0 = n.g.position.y, o = new THREE.Vector3(), da = (dx, y) => o.set(e.dir ? e.x : n.x, e.dir ? e.y : y0 + y, e.dir ? e.z : n.z).addScaledVector(d, -1.2).add(new THREE.Vector3(-d.z * dx, e.dir ? y : 0, d.x * dx)), S = this.sangue
+    const su = (m) => this.segnaColpo(S, m, da, d, e), lontano = su(m); if (!n.ossuto) return lontano; const F = su(n.ossuto.carne); if (F) F.f.riserva = lontano?.f; return F ?? lontano
+  }
+  /** Lo stesso colpo su una pelle qualunque. `da(fianco, quota)` è il punto da cui parte la retta. */
+  segnaColpo(S, m, da, d, e) {
     if (e.come === 'botto') { const F = S.ferisci(m, da(caso(-0.1, 0.1), 1.1), d, { raggio: 0.09, esce: false }); S.ferisci(m, da(caso(-0.15, 0.15), 0.6), d, { raggio: 0.07, esce: false }); S.ferisci(m, da(caso(-0.2, 0.2), 1.3), d, { raggio: 0.05, esce: false }); return F }
     if (e.rosa) { const F = S.ferisci(m, da(0, 0), d, { raggio: 0.115, esce: false }); for (let i = 0; i < 3; i++) S.ferisci(m, da(caso(-0.13, 0.13), caso(-0.16, 0.16)), d, { raggio: caso(0.035, 0.06), esce: false, cola: 0.12 }); return F }
     return S.ferisci(m, da(0, 0), d, { raggio: 0.085 + 0.035 * Math.min(1.4, e.forza), cola: 0.34 })
@@ -118,6 +123,7 @@ export class Panico {
       if (a.fa !== 'fugge' && a.fa !== 'zoppica' && t > a.dura) return this.poi(n, a, dist)
     }
     const f = Math.min(1, dt * k), w = a.w, m = n.maglie[0].morphTargetInfluences; for (let i = 0; i < QUANTE; i++) { w[i] += (T[i] - w[i]) * f; if (i) m[i - 1] = w[i] } G.pesi(n, m)
+    const c = this.az.scena?.c.position; if (c) this.az.veri.sciatore(n, n.P ??= O.vestito(n.i * 5 + 2), G.F.corporatura(n.i, n.taglia), w, Math.hypot(n.x - c.x, n.z - c.z), dt) // da vicino il corpo con le ossa
   }
   gira(n, yaw, k) { this.gente.posa(n, n.x, n.z, n.yaw + verso(n.yaw, yaw) * Math.min(1, k), n.tavola ? 0.065 : 0.035) }
   /** Finita una reazione viene la prossima: chi è ancora vicino al pericolo scappa, gli altri si calmano. */
@@ -191,6 +197,7 @@ export class Panico {
     }
     // i bambini e la scuola escono di scena: via veloci lungo la pista, e appena non si vedono più non ci sono più
     if (this.nonDaBambini) for (const n of this.gente.lista) if (n.vivo && protetto(n)) { this.via(n); n.viaT = (n.viaT ?? 0) + dt; const l = this.dist(n), dietro = (n.x - this.d.x) * Math.sin(this.d.rotta) - (n.z - this.d.z) * Math.cos(this.d.rotta) < 0; if (l > 95 || (dietro && l > 7) || (n.viaT > 3 && l > 40) || (n.viaT > 5 && l > 22) || n.viaT > 8) { this.gente.spegni(n); n.viaT = 0 } } else n.viaT = 0
+    for (const n of this.gente.lista) if (n.ossuto && (!n.azione || !n.vivo)) this.az.veri.lascia(n)
     // la musica del rifugio tace finché c'è paura lì vicino
     const F = this.az.festa; if (F?.musica && !this.M.persone && !F.musica.paura) { const suona = F.musica.suona.bind(F.musica); F.musica.suona = (f, ...r) => suona(this.livello > 0.15 ? 0 : f, ...r); F.musica.paura = true }
   }

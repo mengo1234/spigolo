@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { modello } from './armi-modelli.js'
 import { cadi } from './caduta.js'
+import { bestie } from './armi.js'
 import { Gesti } from './gesti.js'
 import { grumo } from './oggetti.js'
 import { FUMO, FUOCO, SCINTILLA, Fumo } from './fumo.js'
@@ -95,7 +96,7 @@ export class Granate {
     // la spinta: più vicino, più forte; chi ha un muro in mezzo la sente meno
     const colpisci = (tipo, o, px, py, pz) => { const ax = px - x, az2 = pz - z, l = Math.hypot(ax, az2), k = 1 - l / R0; if (k <= 0 || Math.abs(py - y) > 5) return; const f = (neve ? 3.4 : 8.5) * (0.35 + 0.65 * k), ux = ax / (l || 1), uz = az2 / (l || 1); az.travolto(S, tipo, o, { x: px, y: py + 0.9, z: pz, vx: ux * f, vy: (neve ? 1.6 : 4.6) * k + 1, vz: uz * f, come: neve ? 'palla' : 'botto', forza: 0.5 + k, k }) }
     for (const q of az.armi.bersagli(S, az.carabinieri?.lista)) if (!q.vietato && q.tipo !== 'cubo') colpisci(q.tipo, q.o, q.x, q.y, q.z); else if (q.tipo === 'cubo' && Math.hypot(q.x - x, q.z - z) < R0 * 0.6) az.armi.rompi('cubo', q.o, V(q.x - x, 0, q.z - z).normalize())
-    for (const p of this.M.persone?.vicine?.(x, z, R0, []) ?? []) colpisci('festa', p, p.x, p.y, p.z); for (const p of this.M.animali?.vicini?.(x, z, R0) ?? []) colpisci('animale', p, p.x, p.y, p.z)
+    for (const p of this.M.persone?.vicine?.(x, z, R0, []) ?? []) colpisci('festa', p, p.x, p.y, p.z); for (const p of [...bestie(this.M, x, z, R0)]) colpisci('animale', p.rif, p.x, p.petto - 0.9, p.z)
     for (const q of this.M.segni?.qui ?? []) { const l = Math.hypot(q.x - x, q.z - z); if (l < R0 * 1.2 && !q.colpo?.giu) { q.colpo = { ax: (q.x - x) / l, az: (q.z - z) / l, a: 0.1, w: 9 * (1 - l / R0 / 1.3), giu: l < R0 * 0.6 }; this.M.segni.piegate.add(q) } }
     az.armi.scrollaRami({ x, z }, scena, neve ? 0.4 : 1.6)
     if (dist < R0 * 0.75 && !d.caduta) { d.immune = 0; const era = d.v; if (cadi(d, neve ? 'valanga' : 'botto', (d.x - x) * Math.cos(d.rotta) + (d.z - z) * Math.sin(d.rotta) > 0 ? 1 : -1)) { d.v = Math.max(era, 7); if (!neve) az.ferito?.(S, 0.3 * (1 - dist / R0), x, z) } }

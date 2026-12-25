@@ -43,7 +43,7 @@ function vertice(m, i, o) {
 }
 const altra = new THREE.Vector3()
 /** Dov'è adesso la ferita: fra entrata e uscita, quella più in basso (è lei che tocca la neve). */
-export function doveOra(f, o) { f.m.updateWorldMatrix(true, false); vertice(f.m, f.i, o).applyMatrix4(f.m.matrixWorld); if (f.j >= 0 && vertice(f.m, f.j, altra).applyMatrix4(f.m.matrixWorld).y < o.y) o.copy(altra); return o }
+export function doveOra(f, o) { if (f.g) return f.m.viva || !f.riserva ? f.m.doveOra(f, o) : doveOra(f.riserva, o); f.m.updateWorldMatrix(true, false); vertice(f.m, f.i, o).applyMatrix4(f.m.matrixWorld); if (f.j >= 0 && vertice(f.m, f.j, altra).applyMatrix4(f.m.matrixWorld).y < o.y) o.copy(altra); return o }
 const Q = new THREE.Vector3()
 /** Il raggio contro la persona com'è posata in questo istante: { entra, esce, parte } coi posti sul corpo a riposo. */
 export function tocca(m, o, dir) {

@@ -613,6 +613,8 @@ function tinta(P, zona) {
 }
 
 /** La forma di una posa per una corporatura: la geometria senza colori, con le zone. */
+/** I punti di una mossa (mani, gomiti, piedi, sci…) senza farne la maglia: li usa chi ha un corpo con le ossa (corpo-vero.js). */
+function giunti(posa) { const p = typeof posa === 'function' ? posa() : posa, J = scheletro(p); p.prima?.(J); p.rifinisci?.(J); return J }
 function costruisci(posa, C, lod) {
   const p = typeof posa === 'function' ? posa() : posa
   if (C.bimbo) { // i bambini si fanno più piccoli alla fine: sulle panche però il sedere sta alla quota delle panche
@@ -968,4 +970,4 @@ export function gruppoDiGente(F, posti) {
 }
 
 /** Il laboratorio delle figure, per chi inventa mosse nuove con lo stesso corpo (src/figure-azione.js). */
-export const officina = { V, R, verso, cadutaSci, SUOLA, CORPI, PARTE, lato, euler, inclina, piede, dirs, mano, gambe, piantati, impugnati, conSci, piediSci, posaSci, posaTavola, fermoSci, fermoTavola, sedutoTavola, cadutaTavola, seduta, mosseSci, vestito, materialePersona, indicizza, conMosse }
+export const officina = { V, R, verso, cadutaSci, SUOLA, CORPI, PARTE, lato, euler, inclina, piede, dirs, mano, gambe, piantati, impugnati, conSci, piediSci, posaSci, posaTavola, fermoSci, fermoTavola, sedutoTavola, cadutaTavola, seduta, mosseSci, vestito, materialePersona, indicizza, conMosse, giunti, tinta }

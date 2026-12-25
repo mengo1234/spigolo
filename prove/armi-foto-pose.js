@@ -5,6 +5,8 @@ export async function FOTO(nomi) {
   const dai = async (id) => { via(); B.passo(); z.raccogli(id, S, B.A); const g = z.armi.modelli?.[id] ?? z.armi.gruppo; await g?.userData?.pronto; await attendi(300) }, tu = (da, a = [0, 1, 0], fov = 42) => foto({ x: d.x, z: d.z, r: d.rotta, da, a, fov })
   const attesa = async (f) => { for (let i = 0; i < 160 && !f(); i++) { B.passo(); await attendi(120) } return f() }, pronto = async () => { z.panico.prepara(); await attesa(() => z.panico.pronto) }, ricercato = (n) => { for (let i = 0; i < n + 1; i++) B.vivo.manda('reato', { tipo: 'ferito', x: d.x, z: d.z, gravita: 3 }); z.carabinieri.caccia.voci.push({ t: 0, x: d.x, z: d.z, peso: n }) }
   const colpisci = (n, forza, parte, alto = parte === 'gamba' ? 0.55 : 1.2, lato = 0) => { const x = n.x - d.x, y = n.z - d.z, l = Math.hypot(x, y), dir = { x: x / l, y: 0, z: y / l }; z.S = S; z.A = B.A; z.preso('gente', n, { x: n.x - dir.x * 0.2 - dir.z * lato, y: n.y + alto, z: n.z - dir.z * 0.2 + dir.x * lato, dir, forza, parte, quota: alto / 1.75, dist: l }) }
+  /** Aspetta che chi è vicino prenda il corpo con le ossa. */
+  const vero = async (n) => { const c = scena.c.position; for (let i = 0; i < 120 && !((n.ossuto?.mix ?? 0) >= 1); i++) { d.v = 0; B.passo(); c.set(d.x, scena.ap.altezza(d.x, d.z) + 2, d.z); await attendi(n.ossuto ? 0 : 100) } if (!n.ossuto) console.log('niente corpo vero') }
   const F = {
     async schiena() { for (const id of ['caccia', 'doppietta', 'biathlon', 'neve']) { await dai(id); giri(0.8, null, true); await salva(`schiena-${id}`, tu([0.9, 1.5, 1.9], [0, 0.95, 0], 40)) } },
     async mira() { for (const id of ['caccia', 'doppietta', 'biathlon', 'neve']) { await dai(id); comando('mira', true, { dx: 0, dy: 0 }); giri(1.2, null, true); await salva(`mira-${id}`, tu([1.8, 1.5, -1.2], [0, 1.2, -0.4], 40)); await salva(`mira-${id}-s`, tu([-1.7, 1.5, -1.5], [0, 1.15, -0.4], 44)); if (id === 'caccia') { scena.salta = false; giri(0.5, null, true); await salva('mira-gioco', foto()) } comando('mira', false) } },
@@ -20,7 +22,7 @@ export async function FOTO(nomi) {
     async sangue() {
       await dai('caccia'); await pronto(); await attendi(600)
       for (const [nome, alto, lato] of [['petto', 1.22, 0], ['gamba', 0.55, 0.1], ['braccio', 1.15, 0.24], ['testa', 1.48, 0]]) {
-        togliGente(); via(0.1, 0); const n = persona(T, 7, 0, 0); n.yaw = Math.atan2(-T.tx, -T.tz); S.gente.posa(n, n.x, n.z, n.yaw); giri(0.1); colpisci(n, 1.25, nome === 'gamba' ? 'gamba' : 'busto', alto, lato); giri(0.25, null, true); const o = { x: n.x, z: n.z, r: T.rotta }
+        togliGente(); via(0.1, 0); const n = persona(T, 7, 0, 0); n.yaw = Math.atan2(-T.tx, -T.tz); S.gente.posa(n, n.x, n.z, n.yaw); giri(0.1); colpisci(n, 1.25, nome === 'gamba' ? 'gamba' : 'busto', alto, lato); await vero(n); giri(0.2, null, true); const o = { x: n.x, z: n.z, r: T.rotta }
         await salva(`s-${nome}-1`, foto({ ...o, da: [0.9, 1.45, 1.7], a: [0, 1.0, -0.1], fov: 44 })); giri(3.6, () => { d.v = 0 }, true); const q = n.azione?.fer ? z.sangue.dove(n.azione.fer, n.g.position.clone()) : n, c = { x: q.x, z: q.z, r: Math.PI - n.yaw }; await salva(`s-${nome}-2`, foto({ ...c, da: [0.9, 1.25, 0.3], a: [0, 0.1, 0], fov: 48 })); if (nome === 'petto' || nome === 'gamba') { giri(9, () => { d.v = 0 }, true); await salva(`s-${nome}-3`, foto({ ...c, da: [0.5, 2.1, 0.3], a: [0, 0, 0], fov: 52 })) }
       }
       togliGente(); via(); const m = persona(T, 14, -1.5, 11); giri(0.3, null, true); const x0 = m.x, z0 = m.z; colpisci(m, 1.25, 'busto'); giri(3.6, null, true); const r = Math.atan2(m.x - x0, z0 - m.z), l = Math.hypot(m.x - x0, m.z - z0), e = m.azione; console.log('striscia: ' + l.toFixed(1) + ' m, ' + z.sangue.k + ' macchie, parte ' + e?.parte); await salva('s-striscia-1', foto({ x: m.x, z: m.z, r, da: [1.2, 2.4, -2.6], a: [0, 0, 5], fov: 58 })); await salva('s-striscia-2', foto({ x: m.x, z: m.z, r, da: [1.6, 1.6, 3.4], a: [0, 0, 1.2], fov: 52 }))
@@ -51,6 +53,22 @@ export async function FOTO(nomi) {
     },
     async arresto() {
       await dai('caccia'); z.carabinieri.prepara(); await attesa(() => z.carabinieri.pronti); const K = z.carabinieri.caccia; ricercato(2); z.io.monete = 100; for (let i = 0; i < 70 && !(K.vicina(d) && Math.hypot(K.vicina(d).x - d.x, K.vicina(d).z - d.z) < 12); i++) giri(0.5); comando('resa', true); for (let i = 0; i < 12 && !z.carabinieri.arresto; i++) giri(0.25, null, true); if (!z.carabinieri.arresto) K.arresta('resa'); for (const [i, t] of [0.9, 0.9, 1.1, 0.7].entries()) { giri(t, null, true); await salva(`arresto-${i + 1}`, foto()) } giri(4, null, true); await salva('arresto-5', foto())
+    },
+    /** I carabinieri da vicino, una mossa per foto. */
+    async divisa() {
+      z.crea(); z.carabinieri.prepara(); await attesa(() => z.carabinieri.pronti); const C = z.carabinieri, { P } = await import('/src/figure-azione.js'), U = [], MOSSE = ['sci', 'destra', 'uovo', 'alt', 'mira', 'miraSci', 'radio', 'manette', 'prono', 'supino', 'spingeA', 'seduto']; C.d = d; C.S = S
+      const giu = tratto(20); for (let i = 0; i < 4; i++) U.push({ x: T.x + T.tx * 4 - T.tz * (i - 1.5) * 1.5, z: T.z + T.tz * 4 + T.tx * (i - 1.5) * 1.5, yaw: Math.atan2(-T.tx, -T.tz) + 0.5, v: 0, curva: 0, tipo: 'sci', mira: 0 }); metti(T.x, T.z, T.rotta, 0)
+      const veste = () => { for (const u of U) { C.veste(u, 1 / 30, d) } }
+      const scatto = () => foto({ x: T.x, z: T.z, r: T.rotta, da: [0, 1.6, 0.4], a: [0, 0.5, -4], fov: 56 }); scatto(); for (let k = 0; k < 400 && !(U.length && U.every((u) => u.f?.ossuto)); k++) { veste(); await new Promise((r) => setTimeout(r, 100)) }
+      for (let g = 0; g < 3; g++) { for (let k = 0; k < 30; k++) { veste(); for (const [i, u] of U.entries()) { u.f.w.fill(0); u.f.w[P[MOSSE[g * 4 + i]]] = 1 } } U.forEach((u, i) => { u.f.w.fill(0); const w = u.f.w; w[P[MOSSE[g * 4 + i]]] = 1; if (u.f.ossuto) C.veri.posa(u.f.ossuto, w, {}) }); if (U.some((u) => !u.f.ossuto)) throw new Error('corpi non pronti'); await salva('divisa' + g, scatto()) }
+    },
+    /** La gente di un rifugio: un colpo, il panico, la pozza sulla pedana. */
+    async rifugio() {
+      await dai('caccia'); const q = z.festa.posti.find((f) => f.grande) ?? z.festa.posti[0], r = -q.rot; metti(q.x + Math.sin(q.rot) * 16, q.z + Math.cos(q.rot) * 16, r, 0); scena.c.position.set(d.x, scena.ap.altezza(d.x, d.z) + 2, d.z)
+      await attesa(() => q.scena); const G = q.scena.gruppo; await attesa(() => { B.passo(); return G.pronto }); giri(1); const chi = (f) => G.gente.filter((p) => !p.rif.bambino && f(p)).sort((a, b) => Math.hypot(a.rif.x - d.x, a.rif.z - d.z) - Math.hypot(b.rif.x - d.x, b.rif.z - d.z)), p = chi((p) => p.d.fa !== 'siede' && !p.d.sul)[0], v = p.rif, o = () => ({ x: v.x, z: v.z, r })
+      const colpo = (p, h, come) => { const v = p.rif, l = Math.hypot(v.x - d.x, v.z - d.z), D = { x: (v.x - d.x) / l, y: 0, z: (v.z - d.z) / l }; z.preso('festa', v, { x: v.x, y: v.y + h, z: v.z, dir: D, forza: 1.25, parte: 'busto', quota: 0.7, dist: l }) }
+      const vede = async (n, da, a, f) => { const m = q.y - z.M.altezza(v.x, v.z); await salva('rifugio-' + n, foto({ ...o(), da: [da[0], da[1] + m, da[2]], a: [a[0], a[1] + m, a[2]], fov: f })) }
+      colpo(p, 1.25); giri(0.3, null, true); await vede(1, [1, 1.5, 2.2], [0, 1, 0], 48); giri(3, null, true); await vede(2, [1.2, 1.8, 2], [0, 0.1, 0], 50); giri(7, null, true); await vede(3, [0.4, 2.4, 1.6], [0, 0, 0], 52); await vede(4, [2, 3, 9], [0, 0.6, -2], 62); console.log('stato', v.stato, 'riga', p.riga, 'macchie', z.sangue.k, 'pozza', JSON.stringify(z.festaColpita.lista.map((x) => [x.t, x.pozza, x.parte])))
     },
     /** La schermata intera, com'è sul telefono: carta dell'arma, lampeggianti, mappina, ferite. (LATO largo e ALTO alto) */
     async schermo() {

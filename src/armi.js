@@ -19,6 +19,8 @@ export const ARMI = {
 }
 /** Chi non si mira e non si colpisce mai. */
 export const protetto = (n) => !!(n.bimbo || n.bambino || n.ruolo === 'allievo' || n.ruolo === 'maestro')
+/** Gli animali che si possono colpire qui attorno: { x, z, petto (quota), rif }. I cani no. */
+export function* bestie(mondo, x, z, r) { const A = mondo.animali; if (A) for (const L of [A.vivi, A.uccelli]) for (const b of L) if (b.vivo && !b.nascosto && b.nome !== 'cane' && Math.hypot(b.x - x, b.z - z) < r) yield { x: b.x, z: b.z, petto: b.C ? b.y + b.C.O.anca * b.k * 0.9 : b.y, rif: b } }
 const PARTI = (q) => (q > 0.86 ? 'testa' : q > 0.5 ? 'busto' : 'gamba')
 
 /** Dove una retta incontra un cilindro in piedi: la distanza, o −1. */
@@ -71,6 +73,7 @@ export class Armi {
     for (const c of carabinieri ?? []) if (c.vivo && !c.terra) metti('carabiniere', c, c.x, c.y, c.z, c.raggio ?? 0.36, c.alto ?? 1.8, false)
     for (const p of S.R?.extra.sorprese.pupazzi ?? []) if (!p.rotto && Math.abs(p.x - d.x) < 120 && Math.abs(p.z - d.z) < 120) metti('pupazzo', p, p.x, this.M.altezza(p.x, p.z), p.z, 0.55, 1.7, false)
     for (const q of S.R?.extra.giochi.cubi?.lista ?? []) if (!q.rotto && Math.abs(q.x - d.x) < 120 && Math.abs(q.z - d.z) < 120) metti('cubo', q, q.x, q.y + 0.45, q.z, 0.6, 1.25, false)
+    for (const g of this.M.persone?.gruppi ?? []) if (g.pronto) for (const { rif: p } of g.gente) if (p.bambino && p.stato !== 'via' && Math.hypot(p.x - d.x, p.z - d.z) < 230) metti('bimbo', p, p.x, p.y, p.z, 0.32, p.alto, true) // ai rifugi: persone.mira li salta, qui fermano il colpo
     L.length = n; return L
   }
   /** Il primo tronco sulla retta, entro `max`. */
@@ -93,7 +96,7 @@ export class Armi {
     }
     let ferma = null // un bambino sulla traiettoria: non si spara proprio
     for (const q of this.L) { const s = cilindro(o.x, o.y, o.z, v.x, v.y, v.z, q.x, q.y, q.z, q.vietato ? q.r + 0.55 : q.r, q.alto + (q.vietato ? 1.7 : 0)); if (s < 0 || s > t + (q.vietato ? 5 : 0)) continue; if (q.vietato) { if (!ferma || s < ferma.t) ferma = { t: s } } else { t = s; tipo = q.tipo; chi = q.o; this.quota01 = limita((o.y + v.y * s - q.y) / q.alto, 0, 1) } }
-    const A = this.M.animali?.mira?.(o.x, o.y, o.z, v.x, v.y, v.z, t); if (A && A.t < t) { t = A.t; tipo = 'animale'; chi = A.rif }
+    const A = this.M.animali?.mira?.(o.x, o.y, o.z, v.x, v.y, v.z, t); if (A && A.dist < t) { t = A.dist; tipo = 'animale'; chi = A.rif; this.dove = A.parte }
     const P = this.M.persone?.mira?.(o.x, o.y, o.z, v.x, v.y, v.z, t); if (P && P.t < t && protetto(P.rif)) ferma = { t: P.t }; else if (P && P.t < t) { t = P.t; tipo = 'festa'; chi = P.rif; this.quota01 = limita((P.y - P.rif.y) / (P.rif.alto || 1.7), 0, 1) }
     return { tipo, chi, t, x: o.x + v.x * t, y: o.y + v.y * t, z: o.z + v.z * t, fermo: !!ferma && ferma.t < t + 5 }
   }
@@ -149,7 +152,7 @@ export class Armi {
   aiuta(o, v, S, dt) {
     let meglio = null, voto = 0.17; const prova = (x, y, z, tipo) => { const ax = x - o.x, ay = y - o.y, az = z - o.z, l = Math.hypot(ax, ay, az); if (l < 2.5 || l > 150) return; const c = (ax * v.x + az * v.z) / Math.hypot(ax, az) / Math.hypot(v.x, v.z), fianco = Math.acos(limita(c, -1, 1)), alto = Math.abs(Math.asin(ay / l) - Math.asin(v.y)); if (c < 0.9 || alto > 0.3) return; const q = Math.hypot(fianco, alto * 0.45) + (tipo === 'pupazzo' || tipo === 'cubo' ? 0.045 : 0); if (q < voto) { voto = q; meglio = [ax / l, ay / l, az / l] } }
     for (const q of this.L) if (!q.vietato) prova(q.x, q.y + q.alto * 0.62, q.z, q.tipo)
-    for (const q of this.M.animali?.vicini?.(o.x, o.z, 120) ?? []) prova(q.x, q.y + (q.alto ?? 1) * 0.6, q.z, 'animale')
+    for (const q of bestie(this.M, o.x, o.z, 120)) prova(q.x, q.petto, q.z, 'animale')
     this.lista ??= []; this.lista.length = 0; for (const q of this.M.persone?.vicine?.(o.x, o.z, 90, this.lista) ?? []) if (!protetto(q)) prova(q.x, q.y + q.alto * 0.62, q.z, 'festa')
     const w = meglio ? 0.94 * (1 - liscio(0.075, 0.17, voto)) : 0; this.aiutoK = (this.aiutoK ?? 0) + (w - (this.aiutoK ?? 0)) * Math.min(1, dt * 12); if (meglio) this.versoAiuto = meglio
     if (this.aiutoK > 0.01 && this.versoAiuto && meglio) { v.x += (meglio[0] - v.x) * this.aiutoK; v.y += (meglio[1] - v.y) * this.aiutoK; v.z += (meglio[2] - v.z) * this.aiutoK; v.normalize() }

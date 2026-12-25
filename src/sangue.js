@@ -72,17 +72,17 @@ export class Sangue {
   // ───────── Addosso
   /** Trova dove passa il colpo e macchia lì (e dove esce). Torna { parte, f } — f si dà a `dove`. */
   ferisci(maglia, o, dir, { raggio = 0.1, esce = true, cola = 0.3 } = {}) {
-    const T = tocca(maglia, o, dir); if (!T) return null; const R = raggio * (T.parte === 'braccio' ? 0.62 : T.parte === 'testa' ? 0.7 : T.parte === 'gamba' ? 0.85 : 1), giu = cola * (T.parte === 'gamba' ? 1.2 : T.parte === 'braccio' ? 0.5 : 1)
-    this.segna(maglia, T.entra.p, R, 0, giu); if (esce && T.esce) this.segna(maglia, T.esce.p, R * 1.25, 1, giu * 1.2); return { parte: T.parte, f: { m: maglia, i: T.entra.i, j: esce && T.esce ? T.esce.i : -1 } }
+    const T = maglia.tocca ? maglia.tocca(o, dir) : tocca(maglia, o, dir); if (!T) return null; const R = raggio * (T.parte === 'braccio' ? 0.62 : T.parte === 'testa' ? 0.7 : T.parte === 'gamba' ? 0.85 : 1), giu = cola * (T.parte === 'gamba' ? 1.2 : T.parte === 'braccio' ? 0.5 : 1)
+    this.segna(maglia, T.entra.p, R, 0, giu); if (esce && T.esce) this.segna(maglia, T.esce.p, R * 1.25, 1, giu * 1.2); return { parte: T.parte, f: { m: maglia, g: T.g, i: T.entra.i, j: esce && T.esce ? T.esce.i : -1 } }
   }
-  segna(maglia, p, raggio, tipo, cola) { const F = maglia?.material?.userData?.sangue; if (!F || !this.acceso) return; let i = F.posti.findIndex((q) => !q.w); if (i < 0) i = F.giro = ((F.giro ?? -1) + 1) % F.posti.length; F.posti[i].set(p.x, p.y, p.z, raggio); F.tempi[i].set(0, Math.random() * 40, 0, tipo); (F.nati ??= [])[i] = { t: this.t, cola: cola * fra(0.7, 1.3) }; this.vive.add(F) }
+  segna(maglia, p, raggio, tipo, cola) { const F = maglia?.ferite ?? maglia?.material?.userData?.sangue; if (!F || !this.acceso) return; let i = F.posti.findIndex((q) => !q.w); if (i < 0) i = F.giro = ((F.giro ?? -1) + 1) % F.posti.length; F.posti[i].set(p.x, p.y, p.z, raggio); F.tempi[i].set(0, Math.random() * 40, 0, tipo); (F.nati ??= [])[i] = { t: this.t, cola: cola * fra(0.7, 1.3) }; this.vive.add(F); F.scrivi?.() }
   dove(f, o) { return doveOra(f, o) }
   pulisci(maglia) { const F = maglia?.material?.userData?.sangue; if (F) { for (const v of F.posti) v.w = 0; this.vive.delete(F) } }
-  accendi(si) { this.acceso = si; if (!si) { this.k = 0; this.g.instanceCount = 0; this.m.visible = false; this.volo = []; this.goccia.count = 0; for (const F of this.vive) for (const v of F.posti) v.w = 0; this.vive.clear() } }
+  accendi(si) { this.acceso = si; if (!si) { this.k = 0; this.g.instanceCount = 0; this.m.visible = false; this.volo = []; this.goccia.count = 0; for (const F of this.vive) { for (const v of F.posti) v.w = 0; F.scrivi?.() } this.vive.clear() } }
 
   passo(dt) {
     this.t += dt; this.U.uT.value = this.t; if (this.sole && this.m.visible) this.U.uSole.value.subVectors(this.sole.position, this.sole.target.position).normalize()
-    for (const F of this.vive) { let vivo = false; F.posti.forEach((v, i) => { if (!v.w) return; const eta = this.t - F.nati[i].t, T = F.tempi[i]; T.x = 1 - Math.exp(-(eta + 0.12) / 2.6); T.z = F.nati[i].cola * (1 - Math.exp(-Math.max(0, eta - 0.4) / 5)); if (eta < 30) vivo = true }); if (!vivo) this.vive.delete(F) }
+    for (const F of this.vive) { let vivo = false; F.posti.forEach((v, i) => { if (!v.w) return; const eta = this.t - F.nati[i].t, T = F.tempi[i]; T.x = 1 - Math.exp(-(eta + 0.12) / 2.6); T.z = F.nati[i].cola * (1 - Math.exp(-Math.max(0, eta - 0.4) / 5)); if (eta < 30) vivo = true }); F.scrivi?.(); if (!vivo) this.vive.delete(F) }
     const V = this.volo; if (!V.length) { if (this.goccia.count) this.goccia.count = 0; return }
     for (let i = V.length - 1; i >= 0; i--) { const q = V[i]; q.vy -= 9.81 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y < this.quota(q.x, q.z)) { if (q.segna) this.macchia(q.x, q.z, 3, q.piccola ? fra(0.14, 0.26) : 0.2 + 0.14 * q.r, undefined, undefined, 0.95); V[i] = V.at(-1); V.pop() } }
     const o = this.o; V.forEach((q, i) => { o.position.set(q.x, q.y, q.z); o.lookAt(q.x + q.vx, q.y + q.vy, q.z + q.vz); o.scale.set(q.r, q.r, q.r * (1 + Math.hypot(q.vx, q.vy, q.vz) * 0.42)); o.updateMatrix(); this.goccia.setMatrixAt(i, o.matrix) }); this.goccia.count = V.length; this.goccia.instanceMatrix.needsUpdate = true
