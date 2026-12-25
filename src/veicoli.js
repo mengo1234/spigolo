@@ -343,6 +343,7 @@ export function cabina() {
   ANTE.forEach(([p, q], k) => {
     const o = k ? p : q, e = k ? q : p, S = (u, f) => [Math.min(u, u + f), Math.max(u, u + f)], v = k ? 1 : -1
     ante[k].push([lembo(BASSO, SOTTO, p, q, 0.004), CHIARO], [lembo(SOTTO - 0.035, SOTTO + 0.02, p, q, 0.012), NERO], [lembo(SOPRA - 0.035, SOPRA, p, q, 0.012), NERO], [lembo(SOTTO, SOPRA, ...S(o, v * 0.022), 0.014), NERO], [lembo(SOTTO, SOPRA, ...S(e, -v * 0.02), 0.012), NERO], [lembo(BASSO, SOTTO, ...S(e, -v * 0.03), 0.012), CHIARO], ...angoli(p + 0.012, q - 0.012, SOTTO + 0.015, SOPRA - 0.03, 0.013, 0.12),
+      [lembo(BASSO + 0.07, SOTTO - 0.05, p, q, -0.03, 2), 0x8b939a], [lembo(BASSO + 0.02, SOPRA, k ? p - 0.007 : q - 0.004, k ? p + 0.004 : q + 0.007, k ? 0.001 : -0.002), NERO], // dentro il pannello grigio, in mezzo le due gomme che si toccano
       [box(0.05, 0.1, 0.05), 0x6b747c, 0.875, -1.79, v * 0.2], [box(0.05, 0.1, 0.05), 0x6b747c, 0.875, -1.79, v * 0.55], [cil(0.024, 0.024, 0.05, 8), SCURO, 0.86, -1.755, v * 0.2, 0, 0, PI / 2], [cil(0.024, 0.024, 0.05, 8), SCURO, 0.86, -1.755, v * 0.55, 0, 0, PI / 2],
       [lembo(BASSO + 0.02, BASSO + 0.05, p, q, 0.008), 0x3a4148], [lembo(SOTTO - 0.2, SOTTO - 0.185, p + 0.03, q - 0.03, 0.007), 0xb9c1c8]) // la fuga in basso e la piega della lamiera
   })
