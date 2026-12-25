@@ -119,6 +119,24 @@ FOGLI.vero = () => {
   d.z = n.z - 30; d.x = n.x + 8; foto('da davanti', 7, Math.PI, 9)
   return f.toDataURL('image/jpeg', 0.92)
 }
+/** Da vicino, prima e dopo: a sinistra la figura leggera, a destra il corpo vero (src/corpi-pista.js). window.chi = [[persona, azimut, distanza, mossa, quota, ferma]] */
+FOGLI.corpi = async () => {
+  vuota(); const celle = window.chi ?? [[0, 30, 1.6, 'liscio', 1.35], [1, 160, 1.6, 'liscio', 1.3], [2, 150, 1.6, 'liscio', 1.35], [5, 40, 1.6, 'liscio', 1.35]], w = window.lato ?? 480, h = Math.round(w * 1.15), f = document.createElement('canvas'), col = window.colonne ?? 4; f.width = col * w; f.height = Math.ceil(celle.length * 2 / col) * h; const g = f.getContext('2d')
+  const MO = { liscio: [], destra: [[0, 1]], sinistra: [[1, 1]], uovo: [[2, 1]], caduta1: [[4, 1]], caduta3: [[6, 1]], caduta5: [[8, 1]], protesta: [[9, 1]], spazzaneve: [[13, 1]], frenata: [[20, 1]] }, C = A.corpi, foto = (et, i, [, az, d, , y]) => {
+    const r = az * Math.PI / 180; S.r.setPixelRatio(1); S.r.setSize(w, h, false); S.c.fov = 36; S.c.near = 0.05; S.c.aspect = w / h; S.c.updateProjectionMatrix(); S.c.position.set(x0 + Math.sin(r) * d, y0 + y + d * 0.1, z0 + Math.cos(r) * d); S.c.lookAt(x0, y0 + y - d * 0.08, z0); S.mondo.aggiorna(S.c, S.casa, S.t); S.r.render(S.s, S.c)
+    const x = i % col * w, yy = Math.floor(i / col) * h; g.drawImage(S.r.domElement, x, yy); g.font = '600 15px sans-serif'; g.fillStyle = '#000a'; g.fillRect(x, yy, g.measureText(et).width + 12, 22); g.fillStyle = '#fff'; g.fillText(et, x + 6, yy + 16) }
+  if (window.ferma) await F.fermati(); let k = 0
+  for (const c of celle) {
+    const n = A.lista[c[0]] ?? A.lista[0]; for (const o of A.lista) { C.svesti(o); o.vivo = false; o.g.visible = false }
+    A.vestiForma(n, c[5] ? 'ferma' : 'scia'); n.vivo = true; n.giu = 0; n.fai = 'riposa'; n.g.visible = true; n.g.position.set(x0, y0, z0); n.g.rotation.set(0, 0, 0); n.corpo.rotation.set(0, 0, 0); n.corpo.scale.x = 1; const W = n.maglie[0].morphTargetInfluences; W.fill(0); for (const [q, v] of c[5] ? [[c[5] - 1, 1]] : MO[c[3]]) W[q] = v; A.pesi(n, W)
+    foto(`${c[0]} prima ${c[2]} m`, k++, c); const q = C.Q.quanti; const dist = Math.max(0.5, c[2])
+    for (let i = 0; i < 3000 && !n.corpoVero; i++) { C.veste(n, n.stoffa ?? F.corporatura(n.i, n.taglia), Math.min(dist, 8), 0.05); C.fine(); await new Promise((ok) => setTimeout(ok, 10)) } if (!n.corpoVero) throw new Error('corpo non arrivato')
+    for (let i = 0; i < 8; i++) { C.veste(n, n.stoffa, dist, 0.05); C.fine() } foto(`${c[0]} dopo ${c[2]} m`, k++, c)
+  }
+  return f.toDataURL('image/jpeg', 0.92)
+}
+/** Quanto pesa un corpo vero in confronto alla figura leggera. */
+window.pesoCorpi = () => [...A.corpi.pronti.values()].map((o) => ({ i: o.n.i, corpo: o.maglie.map((m) => m && tri(m.geometry)), altro: o.ferri.map((m) => tri(m.geometry) * m.count), testa: o.teste.map((T) => { let t = 0, c = 0; T.traverse((m) => { if (m.isMesh) { t += tri(m.geometry); c++ } }); return [Math.round(t), c] }), zaino: o.zaini?.map((m) => tri(m.geometry)), leggera: tri(o.n.maglie[0].geometry) }))
 window.fai = (n) => FOGLI[n]()
 window.nomi = Object.keys(FOGLI)
 
@@ -139,5 +157,6 @@ window.misure = () => {
   out.scena = { chiamate: con.calls - senza.calls, triangoli: con.triangles - senza.triangles, msConGente: +msCon.toFixed(2), msSenza: +msSenza.toFixed(2) }
   return out
 }
+window.palestra = { A, F, S, x0, y0, z0 }
 window.pronto = true
 </script>

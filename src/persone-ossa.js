@@ -70,7 +70,16 @@ export class Posa {
       qPer(T, 12, T, 0, R, i * 4); const x = T[12], y = T[13], z = T[14], w = T[15], a = i * 3; let px = P[a], py = P[a + 1], pz = P[a + 2]; if (s && (s[a] || s[a + 1] || s[a + 2])) { ruota(T, 24, R, PADRE[i] * 4, s[a], s[a + 1], s[a + 2]); px += T[24]; py += T[25]; pz += T[26] } ruota(T, 20, T, 0, px, py, pz); const rx = r[a], ry = r[a + 1], rz = r[a + 2]
       const m0 = (1 - 2 * (y * y + z * z)) * k, m1 = 2 * (x * y - z * w) * k, m2 = 2 * (x * z + y * w) * k, m4 = 2 * (x * y + z * w) * k, m5 = (1 - 2 * (x * x + z * z)) * k, m6 = 2 * (y * z - x * w) * k, m8 = 2 * (x * z - y * w) * k, m9 = 2 * (y * z + x * w) * k, m10 = (1 - 2 * (x * x + y * y)) * k
       D[o] = m0; D[o + 1] = m1; D[o + 2] = m2; D[o + 3] = this.x + T[20] * k - (m0 * rx + m1 * ry + m2 * rz); D[o + 4] = m4; D[o + 5] = m5; D[o + 6] = m6; D[o + 7] = this.y + T[21] * k - (m4 * rx + m5 * ry + m6 * rz); D[o + 8] = m8; D[o + 9] = m9; D[o + 10] = m10; D[o + 11] = this.z + T[22] * k - (m8 * rx + m9 * ry + m10 * rz)
-    } comune.ossaT.value.needsUpdate = true
+    }
+    for (let j = 0; j < 2; j++) this._aiuto(D, o + j * 12, INDICE[j ? 'R_Clavicle' : 'L_Clavicle'], INDICE[j ? 'R_UpperArm' : 'L_UpperArm'], k)
+    comune.ossaT.value.needsUpdate = true
+  }
+  /** L'osso d'aiuto della spalla: perno sulla spalla, rotazione a metà fra clavicola e braccio (vedi spalle_tonde in strumenti/gente/cuci.py). Usa T[0..3] = la rotazione della persona, lasciata da scrivi(). */
+  _aiuto(D, o, c, b, k) {
+    const { R, P, r } = this; c *= 4; const h = b * 4, g = R[c] * R[h] + R[c + 1] * R[h + 1] + R[c + 2] * R[h + 2] + R[c + 3] * R[h + 3] < 0 ? -1 : 1; let n = 0; for (let a = 0; a < 4; a++) { T[40 + a] = R[c + a] + R[h + a] * g; n += T[40 + a] ** 2 } n = 1 / Math.sqrt(n || 1); for (let a = 0; a < 4; a++) T[40 + a] *= n
+    qPer(T, 12, T, 0, T, 40); ruota(T, 20, T, 0, P[b * 3], P[b * 3 + 1], P[b * 3 + 2]); const x = T[12], y = T[13], z = T[14], w = T[15], rx = r[b * 3], ry = r[b * 3 + 1], rz = r[b * 3 + 2]
+    D[o] = (1 - 2 * (y * y + z * z)) * k; D[o + 1] = 2 * (x * y - z * w) * k; D[o + 2] = 2 * (x * z + y * w) * k; D[o + 4] = 2 * (x * y + z * w) * k; D[o + 5] = (1 - 2 * (x * x + z * z)) * k; D[o + 6] = 2 * (y * z - x * w) * k; D[o + 8] = 2 * (x * z - y * w) * k; D[o + 9] = 2 * (y * z + x * w) * k; D[o + 10] = (1 - 2 * (x * x + y * y)) * k
+    D[o + 3] = this.x + T[20] * k - (D[o] * rx + D[o + 1] * ry + D[o + 2] * rz); D[o + 7] = this.y + T[21] * k - (D[o + 4] * rx + D[o + 5] * ry + D[o + 6] * rz); D[o + 11] = this.z + T[22] * k - (D[o + 8] * rx + D[o + 9] * ry + D[o + 10] * rz)
   }
   /** Punto di un osso nel mondo del gruppo, con uno scarto nel suo sistema. */
   punto(o, osso, x = 0, y = 0, z = 0) { const i = typeof osso === 'string' ? INDICE[osso] : osso; ruota(T, 0, this.R, i * 4, x, y, z); const px = (this.P[i * 3] + T[0]) * this.scala, py = (this.P[i * 3 + 1] + T[1]) * this.scala, pz = (this.P[i * 3 + 2] + T[2]) * this.scala; qAsse(T, 4, 0, 1, 0, this.giro); if (this.piega || this.lato) { qAsse(T, 8, 1, 0, 0, this.piega); qPer(T, 12, T, 4, T, 8); qAsse(T, 8, 0, 0, 1, this.lato); qPer(T, 4, T, 12, T, 8) } ruota(T, 0, T, 4, px, py, pz); o.x = T[0] + this.x; o.y = T[1] + this.y; o.z = T[2] + this.z; return o }
