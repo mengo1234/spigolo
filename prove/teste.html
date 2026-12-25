@@ -3,14 +3,14 @@
 // Teste con casco e occhiali, da vicino, con la luce del gioco; e il controllo degli incastri. Si usa con: node prove/caschi.mjs
 import * as THREE from 'three'
 import '../src/scena.js'
-import { Aperto } from '../src/aperto.js'
+import { luceStudio } from '/prove/luce-studio.js'
 import { Sciatore, posaIdeale } from '../src/sciatore.js'
 import { Banco } from '../src/banco.js'
 import { trame } from '../src/sostanze.js'
 import * as K from '../src/caschi.js'
 import { cappello, CAPPELLI } from '../src/berretti.js'
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76
-const A = { r, scena: new THREE.Scene() }; Aperto.prototype.luci.call(A); Aperto.prototype.cielo.call(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, 0.02, 500), SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
+const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, 0.02, 500), SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
 Object.assign(A.sole.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5 }); A.sole.shadow.camera.updateProjectionMatrix(); A.sole.position.copy(SOLE).multiplyScalar(80)
 const T = new Banco(2); T.con('#e4eaf4', 'neve'); T.griglia(40, 40, (u, v) => [(u - 0.5) * 60, 0, (v - 0.5) * 60], { metri: [60, 60], rovescia: true }); s.add(T.maglia(false))
 await document.fonts.load('italic 800 40px "Barlow Condensed"'); trame(); await trame().userData.pronto

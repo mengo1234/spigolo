@@ -3,11 +3,11 @@
 // Un oggetto di pista da solo sulla neve, con la luce e il cielo del gioco: per rifinirlo in fretta. Si usa con: node prove/oggetti.mjs banco cartella nomi
 import * as THREE from 'three'
 import '../src/scena.js'
-import { Aperto } from '../src/aperto.js'
+import { luceStudio } from '/prove/luce-studio.js'
 import { Banco } from '../src/banco.js'
 import { trame, tipografia, sostanza } from '../src/sostanze.js'
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76
-const A = { r, scena: new THREE.Scene() }; Aperto.prototype.luci.call(A); Aperto.prototype.cielo.call(A); const s = A.scena, c = new THREE.PerspectiveCamera(40, 1, 0.05, 500), SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
+const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(40, 1, 0.05, 500), SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
 Object.assign(A.sole.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14 }); A.sole.position.copy(SOLE).multiplyScalar(80)
 // la neve attorno: la stessa sostanza dei cumuli
 export const suolo = (x, z) => 0.035 * Math.sin(x * 1.3 + z * 0.4) * Math.sin(z * 0.9 + 1)
