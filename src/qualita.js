@@ -151,4 +151,5 @@ let fetta = 0, sospeso = false
 /** Mentre si scia altrove la montagna in preparazione aspetta: processore e scheda grafica servono al riconoscimento del corpo. */
 export const sospendi = (si) => { sospeso = si }
 export const turno = async () => { while (sospeso) await new Promise((si) => setTimeout(si, 200)) }
-export const calma = async (ms = 8) => { await turno(); if (performance.now() - fetta < ms) return; await new Promise((si) => setTimeout(si, 0)); fetta = performance.now() }
+export const calma = async (ms = 8) => { await turno(); const dove = globalThis.document?.body.dataset.schermo; if (dove !== 'sci') ms = Math.max(ms, dove === 'carica' ? 45 : 16) // davanti al caricamento si vuole solo che finisca
+  if (performance.now() - fetta < ms) return; await new Promise((si) => setTimeout(si, 0)); fetta = performance.now() }

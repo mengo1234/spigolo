@@ -11,7 +11,7 @@ import { creaRifugio } from './rifugio.js'
 import { appoggia, urtoMuri } from './appoggio.js'
 import { Paese, posaRifugi, livella } from './paese.js'
 import { grana, GLSL_GRANA } from './grana.js'
-import { qualita, turno } from './qualita.js'
+import { qualita, calma } from './qualita.js'
 import { OmbreLontane, stendi } from './sole.js'
 import { Paesaggio, scaricaPaesaggio, GLSL_ROCCIA } from './paesaggio.js'
 import { Contatti, GLSL_CONTATTI } from './contatti.js'
@@ -21,7 +21,7 @@ import { regolaPaesaggio } from './paesaggio-misure.js'
 import { GLSL_GNEISS, tramaGneiss } from './pietra.js'
 
 /** Lascia che il browser disegni e ascolti prima di continuare. */
-export const respiro = () => turno().then(() => new Promise((si) => { const c = new MessageChannel(); c.port1.onmessage = () => setTimeout(si, 0); c.port2.postMessage(0) }))
+export const respiro = () => calma()
 const TASS = 160, DIST = 2.5, TRA = 19, SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
 export const TINTA = { blu: 0x1160c2, rossa: 0xd3231f, nera: 0x16191d }
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -89,7 +89,7 @@ export class Aperto {
       () => this.luci(), () => this.cielo(), () => this.terreno(), () => this.piantaBosco(), () => this.risalite(), () => this.rifugi(),
       () => { this.paese = new Paese(this) }, () => this.paesaggio.costruisci(),
     ]
-    for (const f of passi) { const t = import.meta.env.DEV && performance.now(); const g = f(); if (g?.next) while (!g.next().done) await respiro(); if (t) (this.tempi ??= []).push([String(f).slice(6, 46), Math.round(performance.now() - t)]); await respiro() }
+    for (const f of passi) { const t = import.meta.env.DEV && performance.now(); const g = f(); if (g?.next) while (!g.next().done) await respiro(); if (t) (this.tempi ??= []).push([String(f).slice(6, 46), Math.round(performance.now() - t)]); if (this.tasselli) this.suPezzo?.(this); await respiro() }
     await this.boschi.pronto
   }
 

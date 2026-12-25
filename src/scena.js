@@ -112,6 +112,8 @@ export class Scena {
     for (const q of [...this.r.info.programs]) if (!q.usato) { q.usato = true; for (let k = 0; k < 400 && !q.isReady(); k++) await respiro(20); q.getUniforms(); q.getAttributes(); await respiro(pausa) } // anche la prima chiacchierata con la scheda si fa adesso
     return lista
   }
+  /** Mentre la montagna cresce la scheda grafica prepara già i programmi dei pezzi arrivati: due lavori insieme invece che in fila. */
+  anticipa(mondo) { this.fila_ = (this.fila_ ?? Promise.resolve()).then(() => this.compila([mondo.scena], mondo.scena)).catch((e) => console.warn('[programmi]', e)) }
   /** Le immagini salgono sulla scheda grafica una per volta. */
   async carica(lista) {
     const viste = new Set()

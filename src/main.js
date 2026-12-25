@@ -43,7 +43,7 @@ const LIBERO = { id: 'libero', tipo: 'libero', nome: 'Racines aperta', intro: 'S
 let racines = null
 /** La montagna intera si prepara una volta sola, quando serve. */
 let scaricata = null
-const apriRacines = () => (racines ??= (scaricata ??= scaricaRacines()).then(async (dati) => { const mondo = new Aperto(scena.r, dati); await mondo.pronto; const giro = new Giro(mondo); await respiro(); const mappa = new Mappa(mondo); await respiro(); const extra = riempiRacines(mondo, mappa, io.stelle); giro.d.extra = (x, z) => extra.sorprese.quota(x, z); await respiro(); const via = partenzaDi(mondo); await scena.arreda(mondo, ...via.valle); return { mondo, giro, mappa, extra } }).catch((e) => { racines = scaricata = null; throw e }))
+const apriRacines = () => (racines ??= (scaricata ??= scaricaRacines()).then(async (dati) => { const mondo = new Aperto(scena.r, dati); mondo.suPezzo = (m) => scena.anticipa(m); await mondo.pronto; const giro = new Giro(mondo); await respiro(); const mappa = new Mappa(mondo); await mappa.pronta; const extra = await riempiRacines(mondo, mappa, io.stelle); giro.d.extra = (x, z) => extra.sorprese.quota(x, z); await respiro(); const via = partenzaDi(mondo); await scena.arreda(mondo, ...via.valle); return { mondo, giro, mappa, extra } }).catch((e) => { racines = scaricata = null; throw e }))
 const partenzaDi = (mondo) => mondo.impianti.find((i) => i.nome === io.partenza) ?? mondo.impianti.find((i) => i.nome === 'Saxner')
 /** Senza fotocamera: uno sciatore tranquillo che segue la pista con curve larghe. */
 const giretto = () => (d, t) => {
@@ -363,6 +363,7 @@ function ciclo(t) {
   const s = document.body.dataset.schermo
   sospendi(!!S && S.lezione.tipo !== 'libero')
   if (s === 'prepara') { scena.regola.corpoLibero(posa.ms); return } // qui si vede solo la fotocamera: la grafica 3D riposa, e si misura quanto ci mette il riconoscimento da solo
+  if (s === 'carica') return // dietro al caricamento non si vede: tutto il fiato a chi prepara
   scena.corpoMs = S && !S.demo && posa.attiva ? posa.ms : 0
   if (S?.fase === 'scia') {
     S.tempo += dt
@@ -519,6 +520,6 @@ try {
   scena.suTacca = (tacca) => { io.grafica = { tacca, gpu: scena.macchina.gpu }; memoria.scrivi(io) }
   siApre(); await scena.copertina(); requestAnimationFrame((t) => { ciclo(t); document.body.dataset.vivo = 1 })
   // mentre guardi la copertina la montagna arriva; dove c'è forza da vendere si prepara già
-  setTimeout(() => { scaricata ??= scaricaRacines(); scaricata.catch(() => { scaricata = null }); if (scena.nomeQualita !== 'leggera') setTimeout(() => apriRacines().catch(() => {}), 2000) }, 800)
+  setTimeout(() => { scaricata ??= scaricaRacines(); scaricata.catch(() => { scaricata = null }); if (scena.nomeQualita !== 'leggera') setTimeout(() => apriRacines().catch(() => {}), 700) }, 500)
 } catch (e) { console.error(e); schermo('carica'); $('attesaT').textContent = 'Questo browser non riesce a mostrare la grafica 3D. Prova con Chrome aggiornato.' }
 if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js').catch((e) => console.warn(e))
