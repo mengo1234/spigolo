@@ -97,16 +97,17 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 			if ( b > 0.0 ) {
 				vec4 t = texture2D( uSuolo, u + .5 ); float h = P.y - uSuoloDove.z - t.r;
 				if ( h < 2.2 && h > - 3.0 ) {
-					vec3 S = normalize( vec3( t.g, 1.0, t.b ) ); vec2 q = vec2( P.x + P.z, P.y * 1.7 + P.x * .4 ); vec4 g = texture2D( uGrana, q * .43 ), f = texture2D( uGrana, q * 2.7 );
+					vec3 S = normalize( vec3( t.g, 1.0, t.b ) ); float steso = smoothstep( .70, .90, abs( N.y ) ); vec2 q = steso > .5 ? P.xz * .6 : vec2( P.x + P.z, P.y * 1.7 + P.x * .4 ); vec4 g = texture2D( uGrana, q * .43 ), f = texture2D( uGrana, q * 2.7 );
 					float contro = max( 0.0, dot( N.xz, vec2( - .8, .6 ) ) );                                    // la faccia che prende il vento ne tiene di più
-					float su = ( .05 + .19 * g.r * g.r + .20 * contro * g.b ) * ( 1.0 + .6 * ( f.g - .5 ) );
+					float su = ( .05 + .19 * g.r * g.r + .20 * contro * g.b ) * ( 1.0 + .6 * ( f.g - .5 ) ) * ( 1.0 - .72 * steso );      // su un piano la neve arriva appena, a velo
 					float neve = b * uMateria.y * ( 1.0 - smoothstep( su * .72, su * 1.12, h + ( f.r - .5 ) * .06 ) );
-					float schizzi = b * uMateria.y * smoothstep( .60, .72, f.b + .12 * contro ) * ( 1.0 - smoothstep( su, su + .38, h ) ) * .75;
+					float schizzi = b * uMateria.y * ( 1.0 - steso ) * smoothstep( .60, .72, f.b + .12 * contro ) * ( 1.0 - smoothstep( su, su + .38, h ) ) * .75;
 					float bagnato = b * uMateria.y * ( 1.0 - smoothstep( su, su + .30 + .3 * g.g, h ) ) * .22;
 					insAO = 1.0 - b * .42 * exp( - max( h, 0.0 ) / .32 ) * ( 1.0 - .5 * max( 0.0, N.y ) );
-					c *= 1.0 - bagnato; neve = max( neve, schizzi ); c = mix( c, vec3( .80, .83, .88 ), neve ); ru = mix( ru, .92, neve ); me *= 1.0 - neve;
+					float bianca = smoothstep( .40, .55, min( c.r, min( c.g, c.b ) ) ) * smoothstep( .66, .84, c.r / max( c.b, .01 ) ) * ( 1.0 - smoothstep( .985, 1.0, c.r / max( c.b, .01 ) ) );      // è già neve: si raccorda al manto piano, senza schizzi né bagnato
+					neve = max( neve, schizzi ) * ( 1.0 - bianca ); bagnato *= 1.0 - bianca; c *= 1.0 - bagnato; c = mix( c, vec3( .80, .83, .88 ), neve ); ru = mix( ru, .92, neve ); me *= 1.0 - neve;
 					float gia = smoothstep( .50, .66, min( c.r, min( c.g, c.b ) ) ) * smoothstep( .12, .3, c.r / max( c.b, .01 ) - .62 ) * smoothstep( - .1, .4, N.y );      // cumuli e berretti di neve si sciolgono nel manto: stessa tinta, stessa pendenza
-					float fonde = max( neve * ( .35 + .5 * ( 1.0 - smoothstep( .0, .10, h ) ) ), b * uMateria.y * gia * ( 1.0 - smoothstep( .03, .55, h ) ) );
+					float fonde = max( neve * ( .35 + .5 * ( 1.0 - smoothstep( .0, .10, h ) ) ), b * uMateria.y * max( gia * ( 1.0 - smoothstep( .03, .55, h ) ), bianca * .95 * ( 1.0 - smoothstep( .0, .42, h ) ) ) );
 					n = normalize( mix( n, ( viewMatrix * vec4( S, 0.0 ) ).xyz, fonde ) ); c = mix( c, vec3( .80, .815, .845 ), max( 0.0, fonde - neve ) );
 				}
 			}

@@ -13,7 +13,7 @@ import { cartelliPiloni, cannoni } from './arredo.js'
 import { inverno } from './ombre.js'
 import { creaRifugio } from './rifugio.js'
 import { Rilievo, RILIEVO, GLSL_ALZA, GLSL_RILIEVO } from './rilievo.js'
-import { appoggia, cumuli, urtoMuri } from './appoggio.js'
+import { appoggia, cumuli, scarpate, urtoMuri } from './appoggio.js'
 import { Paese, posaRifugi, livella } from './paese.js'
 import { Paesaggio, scaricaPaesaggio, GLSL_ROCCIA } from './paesaggio.js'
 import { Contatti, GLSL_CONTATTI } from './contatti.js'
@@ -65,6 +65,7 @@ class Piste {
   }
 }
 
+const sottoStrada = (T, x, z) => { let t = 1e9; for (const [a, b, nx, nz, m, y] of T) { const dx = x - a, dz = z - b; if (Math.abs(dx * nz - dz * nx) > 2.7) continue; const e = Math.max(0, Math.abs(dx * nx + dz * nz) - m - 1.4); t = Math.min(t, y - 0.12 + e * 1.2 + e * e * 0.3) } return t }
 export class Aperto {
   constructor(renderer, dati) {
     this.r = renderer; this.M = dati.M; this.q = dati.vicino; this.selva = dati.bosco
@@ -81,6 +82,7 @@ export class Aperto {
     this.paesaggio.scava(); this.paesaggio.carta()
     this.luci(); this.volta_(); this.terreno(); this.piantaBosco(); this.risalite(); this.rifugi()
     this.paese = new Paese(this)
+    { const S = scarpate(this, this.paese.scarpate); this.cumuli.push(...S); this.scena.add(...S) }
     this.paesaggio.costruisci()
     this.ombre = new OmbreLontane(this, SOLE); this.suolo = new Suolo(this); this.rilievo = new Rilievo(this)
     this.ultimo = new THREE.Vector3(1e9, 0, 0)
@@ -96,7 +98,17 @@ export class Aperto {
     return cubica(riga(-1), riga(0), riga(1), riga(2), b)
   }
   /** La neve: liscia in pista, con cunette e accumuli fuori. */
-  altezza(x, z) { const p = this.piste.vicina(x, z, this._p); return this.grezza(x, z) + (this.celleStrada?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) ? 0 : this.cunette(x, z, p.margine)) }
+  altezza(x, z) { return this.quotaNeve(x, z, this.piste.vicina(x, z, this._p).margine) }
+  /** Una formula sola per tutti: il terreno disegnato, gli sci, gli alberi e quello che si posa. */
+  quotaNeve(x, z, margine) {
+    const k = Math.floor(x / 4) * 8192 + Math.floor(z / 4), h = this.grezza(x, z) + (this.celleStrada?.has(k) ? 0 : this.cunette(x, z, margine)), T = this.tettoStrada?.get(k)
+    return T ? Math.min(h, sottoStrada(T, x, z)) : h
+  }
+  /** Una strada passa di qui a questa quota: la neve resta sotto l'asfalto, e di lato risale con una scarpata (fra due tornanti la maglia da 5 m non basta). */
+  passaStrada(x, z, nx, nz, m, y) {
+    const T = (this.tettoStrada ??= new Map()), R = m + 6, q = [x, z, nx, nz, m, y]
+    for (let i = Math.floor((x - R) / 4); i <= Math.floor((x + R) / 4); i++) for (let j = Math.floor((z - R) / 4); j <= Math.floor((z + R) / 4); j++) { const k = i * 8192 + j, l = T.get(k); if (l) l.push(q); else T.set(k, [q]) }
+  }
   cunette(x, z, margine) { const k = this.lontanoDaStazioni(x, z); return k ? k * this.gobbette(x, z, margine) : 0 }
   /** Attorno alle stazioni la neve la spiana il gatto: niente gobbe (0) fino a 17 m, poi tornano piano. («battuto» è già dei percorsi segreti) */
   lontanoDaStazioni(x, z) { for (const [px, pz] of this.spiazzi?.get(Math.floor(x / 64) * 4096 + Math.floor(z / 64)) ?? []) { const d = Math.hypot(x - px, z - pz); if (d < 28) return smooth(17, 28, d) } return 1 }
@@ -272,9 +284,9 @@ export class Aperto {
             diffuseColor.rgb*=mix(vec3(1.),vec3(.90,.875,.83),smoothstep(.44,.66,v5)*dosso*.8);      // sotto un velo di neve si intuisce il prato
             diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.36,.27,.14),vec3(.17,.135,.085),smoothstep(.35,.65,r9.a))*(.7+.6*r9.r),spunta*.92); }
           // il pietrisco sotto le rocce: punte scure che bucano la neve
-          if(carta.a>.02 && dst<220.){ vec4 r7=texture2D(uRumore,vM.xz/3.1), r8=texture2D(uRumore,vM.zx/1.3); float grana=1.-smoothstep(35.,110.,dst);
+          if(carta.a>.02 && dst<220.){ vec4 r7=texture2D(uRumore,vM.xz/3.1), r8=texture2D(uRumore,vM.zx/1.3); float grana=1.-smoothstep(110.,220.,dst);
             float campo=smoothstep(.62,.78,texture2D(uRumore,vM.xz/23.).a)*smoothstep(.02,.3,carta.a)*smoothstep(.42,.62,ru.a)*(1.-bt)*(1.-smoothstep(130.,220.,dst)), pezzi=smoothstep(.50,.58,r7.g*.5+r8.b*.5+(campo-.6)*.22);
-            diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.10,.09,.078),vec3(.23,.20,.165),r8.r),campo*mix(.45,pezzi,grana)*.92); }
+            diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.10,.09,.078),vec3(.23,.20,.165),r8.r),campo*mix(.30,pezzi,grana)*.92); }
           diffuseColor.rgb=mix(diffuseColor.rgb,colSasso,roccia);
           float selva=dst<600. ? vD.z : mix(vD.z,smoothstep(.35,.65,texture2D(uBosco,(vM.xz-uBoscoDa+(ru.rb-.5)*12.)/uBoscoDim).r)*smoothstep(.02,.35,vD.z)*(1.-smoothstep(-5.5,-3.,marg)),smoothstep(600.,1200.,dst));   // lontano: contorni veri del bosco (paesaggio.js)
           diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.44,.5,.56),vec3(.075,.080,.062),smoothstep(700.,1250.,dst)),selva*smoothstep(90.,420.,dst));  // da lontano il suolo del bosco e' scuro
@@ -319,7 +331,7 @@ export class Aperto {
     const alt = new Float32Array(E * E), mar = new Float32Array(E * E), lat = new Float32Array(E * E), p = {}
     for (let b = 0; b < E; b++) for (let a = 0; a < E; a++) {
       const x = Math.min(this.max[0], x0 + (a - 1) * passo), z = Math.min(this.max[1], z0 + (b - 1) * passo), k = b * E + a
-      this.piste.vicina(x, z, p); mar[k] = p.margine; lat[k] = p.lat; alt[k] = this.grezza(x, z) + this.cunette(x, z, p.margine)
+      this.piste.vicina(x, z, p); mar[k] = p.margine; lat[k] = p.lat; alt[k] = this.quotaNeve(x, z, p.margine)
     }
     const nV = W * W + 4 * W, pos = new Float32Array(nV * 3), nor = new Float32Array(nV * 3), dati = new Float32Array(nV * 3), idx = []
     const rado = n < 32 // il bosco al suolo serve solo a distanza

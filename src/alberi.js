@@ -269,7 +269,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
         vec4 colto=texture2D(map,uvA);
         if(abs(vFronda)<.05){ float g=dot(colto.rgb,vec3(.3,.6,.1)); colto.rgb=mix(colto.rgb,mix(vec3(g),colto.rgb,.38)*.74,smoothstep(.02,.08,colto.r-colto.b)); } // corteccia grigia e bruna, non arancio
         if(vFronda>.02 && vFronda<.06) colto.rgb=vec3(dot(colto.rgb,vec3(.4,.5,.1)))*vec3(1.15,1.12,1.06)+.03; // i sassi delle zolle
-        piede_=abs(vFronda)<.02 ? 1.-smoothstep(.0,.16,vAlto-colto.r*1.1-.04*sin(atan(vNormal.z,vNormal.x)*3.)) : 0.; colto.rgb=mix(colto.rgb,vec3(.60,.63,.69),piede_*.9); // la neve soffiata resta attaccata al piede della corteccia
+        piede_=abs(vFronda)<.02 ? 1.-smoothstep(.0,.07,vAlto-colto.r*.8-.04*sin(atan(vNormal.z,vNormal.x)*3.)) : 0.; colto.rgb=mix(colto.rgb,vec3(.60,.63,.69),piede_*.75); // la neve soffiata resta attaccata al piede della corteccia
         if(vFronda>.5) colto.rgb=mix(colto.rgb,vec3(.50,.57,.70),1.-smoothstep(.0,.20,vAlto-colto.g*.5+.05)); // i rami bassi entrano nella neve e ne escono imbiancati, senza un taglio netto
         #ifdef USE_FOG
         if(uInsieme>.5 && !rovescio){ // la neve sta a cuscini sui rami, più fitta verso le punte alte: le righe bianche del disegno, da sole, sembrano nervature
@@ -414,12 +414,12 @@ export class Bosco {
       const c = caso(cx + 91, cz + 3), c2 = caso(cx + 37, cz + 53)
       if (c >= fitto + 0.13 * smooth(0.05, 0.4, den)) { // dove non cresce un albero: a volte un cespuglio che buca la neve, un ceppo, un tronco caduto
         const k = caso(cx + 7, cz + 77), macchia = smooth(0.56, 0.76, rumore(x / 24 + 70, z / 24)) * (1 - 0.6 * den)
-        if (k < 0.34 * macchia && p.margine < -6) cespi.push(x, h + M.cunette(x, z, p.margine) - 0.1, z, 0.7 + 1.1 * c2, c2 * 40, 0.85 + 0.3 * caso(cx, cz + 5), 0, 0)
-        else if (k > 0.965 && den > 0.25 && p.margine < -7) { const lungo = k > 0.988, s = lungo ? 0.8 + 0.35 * c2 : 0.45 + 0.35 * c2, g = Math.atan2(M.grezza(x + 2, z) - M.grezza(x - 2, z), M.grezza(x, z + 2) - M.grezza(x, z - 2)); legna.push(x, h + M.cunette(x, z, p.margine) + 0.02, z, s, lungo ? g + 0.35 * (c2 - 0.5) : c2 * 6, lungo ? 8 : 7, 0, 0) } // i tronchi si fermano di traverso al pendio
+        if (k < 0.34 * macchia && p.margine < -6) cespi.push(x, M.quotaNeve(x, z, p.margine) - 0.1, z, 0.7 + 1.1 * c2, c2 * 40, 0.85 + 0.3 * caso(cx, cz + 5), 0, 0)
+        else if (k > 0.965 && den > 0.25 && p.margine < -7) { const lungo = k > 0.988, s = lungo ? 0.8 + 0.35 * c2 : 0.45 + 0.35 * c2, g = Math.atan2(M.grezza(x + 2, z) - M.grezza(x - 2, z), M.grezza(x, z + 2) - M.grezza(x, z - 2)); legna.push(x, M.quotaNeve(x, z, p.margine) + 0.02, z, s, lungo ? g + 0.35 * (c2 - 0.5) : c2 * 6, lungo ? 8 : 7, 0, 0) } // i tronchi si fermano di traverso al pendio
         continue
       }
       const gx = (M.grezza(x + 3, z) - h) / 3, gz = (M.grezza(x, z + 3) - h) / 3; if (Math.hypot(gx, gz) > 1.2) continue // sulle pareti non cresce
-      const quota = h + M.M.h0, y = h + M.cunette(x, z, p.margine) - 0.25, giro = caso(cx + 5, cz + 5) * 6.283
+      const quota = h + M.M.h0, y = M.quotaNeve(x, z, p.margine) - 0.25, giro = caso(cx + 5, cz + 5) * 6.283
       const tinta = 0.78 + 0.36 * caso(cx + 2, cz + 9)
       if (c >= fitto) { giovani.push(x, y + 0.15, z, 1.1 + 2.6 * c2 * c2, giro, tinta * 1.05, gx, gz); continue } // ai margini e nei varchi i piccoli
       // specie: l'abete rosso domina; salendo arrivano i cirmoli, i larici a gruppi dove c'è luce

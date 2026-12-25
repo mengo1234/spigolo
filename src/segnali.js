@@ -61,7 +61,8 @@ export class Segnali {
     const stella = new THREE.Shape()
     for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, r = i % 2 ? 0.08 : 0.19; stella[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r) }
     const geo = mergeGeometries([tinto(new THREE.CylinderGeometry(0.3, 0.3, 0.06, 24).rotateX(Math.PI / 2), '#ffc21a'), tinto(new THREE.TorusGeometry(0.31, 0.055, 8, 28), '#f08a00'), tinto(new THREE.ExtrudeGeometry(stella, { depth: 0.13, bevelEnabled: false }).translate(0, 0, -0.065), '#fff1a8')])
-    this.disco = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0x6e3c00, roughness: 0.3, metalness: 0.45 }), M.length)
+    const inAria = (o) => { o.userData.inAria = true; return o } // le monete girano sospese apposta (prove/appoggi.mjs)
+    this.disco = inAria(new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0x6e3c00, roughness: 0.3, metalness: 0.45 }), M.length))
     this.disco.frustumCulled = false; this.scena.add(this.disco)
     // l'alone ambrato sulla neve sotto ogni moneta: sul bianco è quello che si vede da lontano
     const tela = document.createElement('canvas'); tela.width = tela.height = 64; const c = tela.getContext('2d'), sfuma = c.createRadialGradient(32, 32, 0, 32, 32, 32)

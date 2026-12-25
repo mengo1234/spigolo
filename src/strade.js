@@ -101,10 +101,14 @@ const NV = (k) => 0.77 + 0.2 * caso(k, 3) // dove pescare nella colonna della ne
 export function strade(tracciati, q) {
   // dove passa l'asfalto di ciascuna
   const celle = new Map()
-  tracciati.forEach(({ p, largo }, id) => p.forEach(([x, z]) => { const k = Math.floor(x / 8) * 8192 + Math.floor(z / 8); let c = celle.get(k); if (!c) celle.set(k, (c = [])); c.push([x, z, largo / 2, id]) }))
+  tracciati.forEach(({ p, largo }, id) => p.forEach(([x, z], j) => { const k = Math.floor(x / 8) * 8192 + Math.floor(z / 8); let c = celle.get(k); if (!c) celle.set(k, (c = [])); c.push([x, z, largo / 2, id, j]) }))
   const altra = (x, z, id) => {
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b, m, o] of celle.get((Math.floor(x / 8) + i) * 8192 + Math.floor(z / 8) + j) ?? []) if (o !== id && Math.hypot(x - a, z - b) < m + 0.8) return true
     return false
+  }
+  q.posto = (x, z, id, k) => { // metri liberi fino all'asfalto più vicino che non sia questo pezzo di strada
+    let d = 9; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const [a, b, m, o, l] of celle.get((Math.floor(x / 8) + i) * 8192 + Math.floor(z / 8) + j) ?? []) if (o !== id || Math.abs(l - k) > 5) d = Math.min(d, Math.hypot(x - a, z - b) - m - 1)
+    return Math.max(0.6, d)
   }
   tracciati.forEach((t, id) => una(t, id, q, altra))
 }
@@ -121,6 +125,7 @@ function una({ p, largo }, id, q, altra) {
   // dove il terreno spunterebbe dall'asfalto (i tornanti uno sopra l'altro) la strada si alza di un palmo, con garbo
   const alza = p.map((_, k) => { let t = 0; for (const s of [-0.95, -0.5, 0, 0.5, 0.95]) t = Math.max(t, q.suolo(...su(k, 1, s * m)) + 0.09 - y0[k]); return t > 0.6 ? 0 : t })
   for (let k = 0; k < n; k++) y0[k] += Math.max(alza[k], 0.7 * Math.max(alza[k - 1] ?? 0, alza[k + 1] ?? 0), 0.35 * Math.max(alza[k - 2] ?? 0, alza[k + 2] ?? 0))
+  if (q.passa) for (let k = 0; k < n; k++) if (ok[k]) q.passa(...p[k], ...N[k], m, y0[k])
   // che cosa c'è ai due lati: a valle (parapetto), a monte (muretto e scarpata), in piano (neve spalata)
   const lati = [-1, 1].map((s) => {
     const diff = p.map((_, k) => q.suolo(...su(k, s, m + 7.5)) - y0[k]) // oltre la fascia spianata
@@ -132,6 +137,10 @@ function una({ p, largo }, id, q, altra) {
   const col = main ? [8 / 512, 232 / 512] : [264 / 512, 376 / 512]
   // i vertici del passo prima, ricopiati se si è cambiato quartiere (e quindi foglio)
   const porta = (da, a, ids) => ids.map((i) => a.punto(da.p[i * 3], da.p[i * 3 + 1], da.p[i * 3 + 2], da.u[i * 2], da.u[i * 2 + 1], { r: da.c[i * 3], g: da.c[i * 3 + 1], b: da.c[i * 3 + 2] }))
+  // sotto i muri di sostegno la neve fa una scarpata sola, cucita al terreno (src/appoggio.js): qui si dice dove passa e quanto posto ha prima della strada di sotto
+  if (q.scarpata) for (const { s, tipo } of lati) for (let k = 0, giro = []; k <= n; k++) {
+    if (k < n && ok[k] && tipo[k] === 'valle') { const [x, z] = su(k, s, m + 0.98); giro.push({ x, z, nx: N[k][0] * s, nz: N[k][1] * s, y: y0[k], posto: q.posto(x, z, id, k) }) } else { if (giro.length > 1) q.scarpata(giro); giro = [] }
+  }
   let prima = null, lungo = 0
   for (let k = 0; k < n; k++) {
     if (k) lungo += Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1])

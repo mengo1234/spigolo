@@ -18,6 +18,8 @@ export const VISTE = {
 }
 const [, , cartella = 'prove/uscite/amalgama', scelti = ''] = process.argv, PORTA = process.env.PORTA ?? 5410, [W, H] = (process.env.LATO ?? '960x600').split('x').map(Number)
 mkdirSync(cartella, { recursive: true })
+// QUI="x,z,distanza,giro,altezza,campo;…" fotografa un punto qualsiasi
+;(process.env.QUI ?? '').split(';').filter(Boolean).forEach((q, k) => { VISTE[`qui${k}`] = ['q', ...q.split(',').map(Number)] })
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 400000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); await p.setViewport({ width: W, height: H })
 p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => /error|warn/i.test(m.type()) && !/404|toNonIndexed|GPU stall/.test(m.text()) && console.log('·', m.text().slice(0, 1500)))
@@ -37,6 +39,7 @@ for (const [nome, V] of Object.entries(VISTE)) {
     const guarda = (ox, oz, dist, giro, su, f, alto = 0.6) => { x = ox + Math.sin(giro * rad) * dist; z = oz - Math.cos(giro * rad) * dist; y = M.altezza(x, z) + su; tx = ox; tz = oz; ty = M.altezza(ox, oz) + alto; fov = f }
     if (V[0] === 'p') { const [, a, b2, su, dir, tilt, f] = V; x = a; z = b2; y = M.altezza(x, z) + su; tx = x + Math.sin(dir * rad) * Math.cos(tilt * rad) * 100; ty = y + Math.sin(tilt * rad) * 100; tz = z - Math.cos(dir * rad) * Math.cos(tilt * rad) * 100; fov = f }
     if (V[7]) { for (const _ of [0]) M.prepara(x, z); await M.pronto; let d = 0; const vicino = (a, b) => { let m = 99; for (const f of M.foreste.values()) for (let k = 0; k < f.length; k += 5) m = Math.min(m, Math.hypot(f[k] - a, f[k + 2] - b) - f[k + 3] * 0.2); return m }; const [x0, z0] = [x, z]; while (vicino(x, z) < V[7] && d < 400) { d++; x = x0 + Math.cos(d * 2.4) * Math.sqrt(d); z = z0 + Math.sin(d * 2.4) * Math.sqrt(d) } y = M.altezza(x, z) + V[3]; const q = V[4] * rad; tx = x + Math.sin(q) * 100; tz = z - Math.cos(q) * 100; ty = y + Math.tan(V[5] * rad) * 100 } // un posto libero fra gli alberi
+    if (V[0] === 'q') guarda(V[1], V[2], V[3] || 7, V[4] || 0, V[5] || 1.8, V[6] || 50)
     if (V[0] === 'r') { const q = M.case.find((o) => o.n === V[1]); guarda(q.p[0], q.p[1], V[2], 180 - q.rot / rad + V[3], V[4], V[5], 2.4) } // dal davanti, girando di V[3] gradi
     if (V[0] === 's') { const i = M.impianti.find((o) => o.nome === V[1]), q = i[V[2]]; guarda(q[0], q[1], V[3], V[4], V[5], V[6], 2.6) }
     if (V[0] === 'c') { // dietro a chi è appena sceso dalla seggiovia, verso la partenza della pista

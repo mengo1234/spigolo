@@ -199,7 +199,7 @@ export function arco({ solidi, teli }, { mezzo, alto = 5.6, piede = [0, 0], colo
   const p = g.attributes.position, uv = g.attributes.uv
   for (let i = 0; i < p.count; i++) { const s = uv.getX(i) * tot, c = tratti.getPointAt(uv.getX(i)), k = 1 - 0.09 * Math.max(0, Math.cos(s * 6.283 / 1.15)) ** 12; p.setXYZ(i, c.x + (p.getX(i) - c.x) * k, c.y + (p.getY(i) - c.y) * k, c.z + (p.getZ(i) - c.z) * k) }
   g.computeVertexNormals()
-  solidi.push(tinto(g, (x, y) => (y < 1.5 && y > 1.1 ? '#f4f6fa' : y < 0.55 ? '#1a1f29' : colore)))
+  solidi.push(tinto(g, (x, y) => (y < 0.42 + piede[x < 0 ? 0 : 1] ? '#1a1f29' : colore)))
   const r = striscione(testo, fondo, scacchi), w = mezzo * 2 - 0.66, h = Math.min(1.5, w / 5 * 1.1)
   teli.push(...doppio(r, w, h, [0, alto - 0.34 - h / 2, 0], 0.05))
   for (const [i, l] of [-1, 1].entries()) {

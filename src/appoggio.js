@@ -81,6 +81,26 @@ export function cumuli(ap, posti) {
     const m = new THREE.Mesh(g, neveAttorno(ap)); m.receiveShadow = true; m.renderOrder = -1; m.matrixAutoUpdate = false; g.computeBoundingSphere(); const s = g.boundingSphere; m.userData.centro = [s.center.x, s.center.z, s.radius]; return m
   })
 }
+/** Scarpate sotto un muro lungo (i sostegni della strada): il terreno lì è a denti, perché fra due tornanti la maglia non ha posto per
+ *  scendere. La neve li riempie: lungo il muro la quota è quella dei denti più alti, lisciata, e verso fuori torna al terreno.
+ *  file: [[{ x, z, nx, nz (verso fuori), y (la strada sopra), posto (metri liberi) }]]. */
+export function scarpate(ap, file) {
+  const terreno = disegnato(ap), RIGHE = [-0.12, 0.35, 0.9, 1.6, 2.5, 3.6, 4.9, 6.2], p = {}
+  return file.map((fila) => {
+    const col = []; fila.forEach((a, k) => { const b = fila[k + 1]; for (let j = 0; j < (b ? 4 : 1); j++) { const t = j / 4, o = {}; for (const c of ['x', 'z', 'nx', 'nz', 'y', 'posto']) o[c] = b ? a[c] + (b[c] - a[c]) * t : a[c]; col.push(o) } })
+    const n = col.length, P = [], C = [], D = [], I = [], quote = RIGHE.map((d) => col.map((c) => terreno(c.x + c.nx * d, c.z + c.nz * d)))
+    const colma = quote.map((q) => { const alto = q.map((_, k) => { let m = -1e9; for (let j = Math.max(0, k - 3); j <= Math.min(n - 1, k + 3); j++) m = Math.max(m, q[j]); return m }); return alto.map((_, k) => { let t = 0, w = 0; for (let j = Math.max(0, k - 5); j <= Math.min(n - 1, k + 5); j++) { const g = 6 - Math.abs(j - k); t += alto[j] * g; w += g } return t / w }) })
+    RIGHE.forEach((d, r) => col.forEach((c, k) => {
+      const largo = Math.min(RIGHE.at(-1), c.posto), u = Math.min(1, Math.max(0, d) / largo), capo = liscio(0, 3, Math.min(k, n - 1 - k)), T = quote[r][k], X = c.x + c.nx * d, Z = c.z + c.nz * d
+      const su = Math.max(0, Math.min(colma[r][k] + 0.16, c.y + 0.3) - T) * (1 - liscio(0.35, 1, u)) * capo, b = 1 - 0.16 * (1 - liscio(0, 0.9, d))
+      P.push(X, T + 0.012 + su, Z); C.push(b, b, 0.86 * b + 0.14, (1 - liscio(0.7, 0.98, u)) * capo); ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
+    }))
+    for (let r = 0; r + 1 < RIGHE.length; r++) for (let k = 0; k + 1 < n; k++) { const a = r * n + k, b = a + 1, c = a + n, d = c + 1, v = col[k], w = col[k + 1]; if ((w.x - v.x) * v.nz - (w.z - v.z) * v.nx > 0) I.push(a, b, c, b, d, c); else I.push(a, c, b, b, c, d) }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('dati', new THREE.Float32BufferAttribute(D, 3)); g.setIndex(I); g.computeVertexNormals()
+    let su = 0; const N = g.attributes.normal; for (let k = 0; k < N.count; k++) su += N.getY(k); if (su < 0) { for (let k = 0; k < I.length; k += 3) [I[k], I[k + 1]] = [I[k + 1], I[k]]; g.setIndex(I); g.computeVertexNormals() }
+    const m = new THREE.Mesh(g, neveAttorno(ap)); m.receiveShadow = true; m.renderOrder = -1; m.matrixAutoUpdate = false; g.computeBoundingSphere(); const s = g.boundingSphere; m.userData.centro = [s.center.x, s.center.z, s.radius]; return m
+  })
+}
 /** Nastri con le impronte, stesi sulla neve. */
 export function vialetti(sentieri, quota) {
   const p = [], u = [], c = [], I = []
