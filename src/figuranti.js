@@ -6,6 +6,7 @@ import { materialeGente, gruppoDiGente, CAMMINATORI, PASSO } from './folla.js'
 import { occupati, seduto, sciAiPiedi } from './veicoli.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { MISURE } from './misure.js'
+import { uscita } from './salita.js'
 
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
 const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(1, 1, 1), SU = new THREE.Vector3(0, 1, 0)
@@ -16,18 +17,20 @@ const CANCELLO = { 'Malga Calice': 7.9, Blosegg: 2.4 } // dove aspetta la prima 
 // ───────── Una fila è una maglia sola, ma ognuno si muove per conto suo: ogni vertice sa di chi è («chi»: centro x, z e numero), ogni fila
 // porta gli scarti di tutti (fino a otto), e chi si siede o si alza piega le ginocchia. Passi corti e alternati finché si sta in coda.
 const RITARDO = [0.1, 0.42, 0, 0.55, 0.24, 0.66, 0.16, 0.5], FILE = 10
+const VANNO = 13, SPARSI = 5.2 // dopo quanti secondi, ormai lontani, si cominciano a perdere di vista, e in quanti l'ultimo è andato: uno per volta, mai la fila intera
 const PERSONA = `
   int cq=int(chi.z+.5); vec4 cm=cq<2?m0:cq<4?m1:cq<6?m2:m3; vec2 co=(cq&1)==0?cm.xy:cm.zw; float cr[8]=float[8](${RITARDO.map((v) => v.toFixed(2)).join(',')});
   float ck=max(mossa.x,1.-smoothstep(0.,.42,mossa.z-cr[cq])), cy=transformed.y, cl=transformed.x>chi.x?1.:-1.;
   transformed.z+=cl*.15*sin((max(mossa.y+co.y,7.6)-7.6)*5.6+chi.z*1.7)*(1.-smoothstep(0.,.9,cy))*step(-90.,mossa.y);
   float cg=smoothstep(.42,.9,cy); transformed.y=cy-ck*(.4*cg); transformed.z-=ck*.34*cg; transformed.z+=ck*.05*(1.-cg);
-  transformed.x+=co.x; transformed.z-=co.y*(mossa.y<-90.?-1.:1.);`
-const DICHIARA = 'attribute vec3 chi, mossa; attribute vec4 m0, m1, m2, m3;\n'
+  transformed.x+=co.x; transformed.z-=co.y*(mossa.y<-90.?-1.:1.); vVia=mossa.y<-90.?clamp((mossa.z-${VANNO}.-cr[cq]*5.)/1.6,0.,1.):0.;`
+const SVANISCE = 'if(vVia>.001&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<vVia) discard;\n'
+const DICHIARA = 'attribute vec3 chi, mossa; attribute vec4 m0, m1, m2, m3; varying float vVia;\n'
 function personale(base, chiave) {
-  const m = base.clone(); m.onBeforeCompile = (s, r) => { base.onBeforeCompile?.(s, r); s.vertexShader = s.vertexShader.replace('#include <common>', DICHIARA + '#include <common>').replace('#include <begin_vertex>', '#include <begin_vertex>' + PERSONA) }
+  const m = base.clone(); m.onBeforeCompile = (s, r) => { base.onBeforeCompile?.(s, r); s.vertexShader = s.vertexShader.replace('#include <common>', DICHIARA + '#include <common>').replace('#include <begin_vertex>', '#include <begin_vertex>' + PERSONA); s.fragmentShader = 'varying float vVia;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', SVANISCE + '#include <clipping_planes_fragment>') }
   m.customProgramCacheKey = () => 'fila-' + chiave; return m
 }
-const BUIO = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); BUIO.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', DICHIARA + '#include <common>').replace('#include <begin_vertex>', '#include <begin_vertex>' + PERSONA) }; BUIO.customProgramCacheKey = () => 'fila-buio'
+const BUIO = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); BUIO.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', DICHIARA + '#include <common>').replace('#include <begin_vertex>', '#include <begin_vertex>' + PERSONA); s.fragmentShader = 'varying float vVia;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', SVANISCE + '#include <clipping_planes_fragment>') }; BUIO.customProgramCacheKey = () => 'fila-buio'
 let GENTE = null; const FERRI = new Map()
 const conChi = (g, x, z, n) => { const q = g.attributes.position.count, a = new Float32Array(q * 3); for (let i = 0; i < q; i++) { a[i * 3] = x; a[i * 3 + 1] = z; a[i * 3 + 2] = n } g.setAttribute('chi', new THREE.BufferAttribute(a, 3)); return g }
 
@@ -55,6 +58,28 @@ export class Figuranti {
     const i = this.imp, valle = capo === 'valle', q = valle ? 0 : i.L, [x, z] = i.punto(q), a = i.giro(q) + (valle ? Math.PI : 0), c = Math.cos(a), s = Math.sin(a)
     return (u, v, su = 0) => { const X = x + u * c + v * s, Z = z - u * s + v * c; return [X, i.suolo(X, Z) + su, Z, a] }
   }
+  /** Dove va chi scende: la stessa curva d'uscita che fai tu, un po' di qua o un po' di là, poi verso la pista e in giù, girando largo da reti e parapetti. Un punto ogni metro e mezzo: [x, z, direzione]. */
+  via(verso) {
+    const i = this.imp, W = this.base('monte'), PASSI = 72, p = W(2.5, -0.5), via = [[p[0], p[2], p[3]]], U = uscita(i), primi = Math.floor(U.L / 1.5); let a = p[3], [x, , z] = p
+    for (let k = 1; k < PASSI; k++) {
+      if (k <= primi) { // il lato si prende a poco a poco
+        const q = U.a(k * 1.5), l = verso * 1.1 * smooth(3, 14, k * 1.5), g = Math.PI - q.rot - a, s = smooth(0, 4, k * 1.5), X = q.x - Math.cos(q.rot) * l, Z = q.z - Math.sin(q.rot) * l
+        a += Math.atan2(Math.sin(g), Math.cos(g)); const r = W(2.5, -0.5 + k * 1.5); x = r[0] + (X - r[0]) * s; z = r[2] + (Z - r[2]) * s; via.push([x, z, a]); continue
+      }
+      {
+        const h = i.suolo(x, z); let meglio = 0, voto = -1e9
+        for (let g = -6; g <= 6; g++) {
+          const A = a + g * 0.17; let v = -Math.abs(g) * 0.12 + (k < primi + 12 ? g * verso * 0.09 : 0)
+          for (const d of [5, 11, 18]) { const X = x + Math.sin(A) * d, Z = z + Math.cos(A) * d, giu = h - i.suolo(X, Z); v += Math.max(-2, Math.min(1, giu / d * 5)) + (i.margine ? Math.max(-9, Math.min(4, i.margine(X, Z))) * 0.3 : 0) }
+          if (i.sbarra) for (let d = 0; d < 10; d += 1.5) if (i.sbarra(x + Math.sin(A) * d, z + Math.cos(A) * d, x + Math.sin(A) * (d + 1.5), z + Math.cos(A) * (d + 1.5))) { v -= 14 - d; break }
+          if (v > voto) { voto = v; meglio = g * 0.17 }
+        }
+        a += Math.max(-0.085, Math.min(0.085, meglio * 0.4))
+      }
+      x += Math.sin(a) * 1.5; z += Math.cos(a) * 1.5; via.push([x, z, a])
+    }
+    return via
+  }
   passo(o, [x, y, z, a], giro, strada, fermo) { // strada: metri fatti a piedi, così il piede a terra non scivola
     o.visible = true; o.position.set(x, y, z); o.rotation.y = a + giro
     const w = o.morphTargetInfluences, k = ((strada / PASSO) % 1 + 1) % 1 * 6, i = Math.floor(k), f = k - i; w.fill(0)
@@ -76,9 +101,9 @@ export class Figuranti {
     this.passo(this.addetto, W(ax, az + strada, 0.02), guarda * (1 - svolta) + (dritto || 0) * svolta, strada, 1 - k * svolta)
     if (this.cabine) return this.conCabine(W, K, t, capo)
     let conta = 0; const N = this.posti.length
-    const metti = (p, yaw, inclina, siede, dove, alzata, scarto) => { // scarto(n) → [di lato, lungo] nelle coordinate di stazione, rispetto alla fila
+    const metti = (p, yaw, inclina, siede, dove, alzata, scarto, fianco = 0) => { // scarto(n) → [di lato, lungo] nelle coordinate di stazione, rispetto alla fila
       if (conta >= FILE) return
-      Q.setFromAxisAngle(SU, yaw); if (inclina) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), inclina)); M.compose(P.set(...p), Q, S); this.sci[0].setMatrixAt(conta, M); this.gente[0].setMatrixAt(conta, M)
+      Q.setFromAxisAngle(SU, yaw); if (inclina) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), inclina)); if (fianco) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), fianco)); M.compose(P.set(...p), Q, S); this.sci[0].setMatrixAt(conta, M); this.gente[0].setMatrixAt(conta, M)
       this.mosse.setXYZ(conta, siede, dove, alzata); for (let n = 0; n < N; n++) { const [u, v] = scarto(n), A = this.scarti[n >> 1].array, k = conta * 4 + (n & 1) * 2; A[k] = u; A[k + 1] = v } conta++
     }
     const sale = K.da < 0.5 ? 0.5 - K.da : 0, scende = i.L - 0.5 - K.da // strada fatta quando ci si siede e quando ci si alza
@@ -99,12 +124,13 @@ export class Figuranti {
           const parte = R * 1.5, resta = 1 - smooth(parte, parte + 3.4, aperto); return [largo * resta, (NASTRO * Math.min(aperto, parte) + storto * (1 - smooth(0, 1, aperto))) * resta]
         })
       } else {
-        const tau = q - tScende; if (tau < 0 || tau > 9.6) continue
-        // ci si alza uno alla volta, la rampa dà la spinta a ognuno la sua, e ci si apre a ventaglio
-        const d = tau * 1.4 + 0.24 * tau * tau, verso = n % 2 ? 1 : -1, apre = smooth(3, 22, d), w = W(2.5 + verso * apre * 3, -0.5 + d, 0.03), sotto = W(2.5 + verso * apre * 3, 0.4 + d)
-        metti(w, w[3] + verso * apre * 0.2, Math.atan((w[1] - 0.03 - sotto[1]) / 0.9), 0, -99, tau, (k) => {
-          const R = RITARDO[k], via = Math.max(0, tau - R), D = Math.min(tau, R) * 1.25 + via * (1.4 + 0.3 * Math.sin(n + k * 2.6)) + (0.2 + 0.07 * Math.sin(n * 2.2 + k * 1.9)) * via * via; return [this.centri[k] * 0.55 * smooth(2, 16, D), D - d]
-        })
+        const tau = q - tScende; if (tau < 0 || tau > VANNO + SPARSI) continue
+        // ci si alza uno alla volta, la rampa dà la spinta a ognuno la sua, e si va giù per la pista
+        const L = (this.vie ??= [this.via(-1), this.via(1)])[n % 2], corre = Math.min(tau, 9), d = tau * 1.4 + 0.24 * corre * corre + 0.24 * 18 * (tau - corre), u = Math.min(L.length - 1.01, d / 1.5), e = Math.floor(u), f = u - e, A = L[e], B = L[e + 1]
+        const X = A[0] + (B[0] - A[0]) * f, Z = A[1] + (B[1] - A[1]) * f, yaw = A[2] + (B[2] - A[2]) * f, sx = Math.sin(yaw), sz = Math.cos(yaw), h = (l, s) => i.suolo(X + sz * l + sx * s, Z - sx * l + sz * s), piano = smooth(2, 7, d)
+        metti([X, h(0, 0) * (1 - piano) + (h(0, -1.4) + h(0, 1.4)) / 2 * piano + 0.03, Z], yaw, Math.atan((h(0, -1.2) - h(0, 1.2)) / 2.4), 0, -99, tau, (k) => {
+          const R = RITARDO[k], via = Math.max(0, tau - R), va = Math.min(via, 9), D = Math.min(tau, R) * 1.25 + via * (1.4 + 0.3 * Math.sin(n + k * 2.6)) + (0.2 + 0.07 * Math.sin(n * 2.2 + k * 1.9)) * (va * va + 18 * (via - va)); return [this.centri[k] * 0.55 * smooth(2, 16, D), Math.max(-7, Math.min(7, D - d))]
+        }, Math.atan((h(1.6, 0) - h(-1.6, 0)) / 3.2) * piano)
       }
     }
     for (const o of [this.gente[0], this.sci[0]]) { o.count = conta; o.visible = conta > 0; o.instanceMatrix.needsUpdate = true } this.mosse.needsUpdate = true; for (const a of this.scarti) a.needsUpdate = true

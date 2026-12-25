@@ -440,7 +440,7 @@ export class Aperto {
       // la fune esce piatta da sotto la stazione, sale a un primo pilone basso e poi prende la sua altezza
       const linea = sostegni(imp, suolo, inStazione(imp)), P = linea.P; imp.sostegni = P; imp.curve = linea.curve; imp.conto = linea // piloni veri e altezze: src/linea.js
       const yaw = Math.atan2(imp.ux, imp.uz), lx = imp.uz, lz = -imp.ux
-      imp.punto = (s) => this.puntoFune(imp, s); imp.quota = (s) => this.quotaFune(imp, s); imp.giro = () => yaw; imp.suolo = (x, z) => this.altezza(x, z); imp.pali = P.map(([s], i) => [s, imp.curve[i]]).slice(2, -2)
+      imp.punto = (s) => this.puntoFune(imp, s); imp.quota = (s) => this.quotaFune(imp, s); imp.giro = () => yaw; imp.suolo = (x, z) => this.altezza(x, z); imp.margine = (x, z) => this.piste.vicina(x, z, {}).margine; imp.sbarra = (a, b, c, d) => this.barriere?.tocca(a, b, c, d); imp.pali = P.map(([s], i) => [s, imp.curve[i]]).slice(2, -2)
       imp.proietta = (x, z) => { const dx = x - imp.valle[0], dz = z - imp.valle[1]; return [Math.min(imp.L, Math.max(0, dx * imp.ux + dz * imp.uz)), dx * lx + dz * lz] }
       I.monta(imp, this.scena) // piloni e veicoli
       const cartelli = cartelliPiloni(imp.piloni.map((p, i) => ({ m: p.base, n: i + 1 }))); if (cartelli) this.scena.add(cartelli)
