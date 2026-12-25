@@ -201,7 +201,7 @@ export class Impianti {
     // i veicoli: interi da vicino, sagome leggere più in là
     const v = m.veicoli, nv = 24, lontani = 90, F = imp.tipo === 'cabinovia' ? this.forme('cabina', cabina) : this.forme('s' + imp.posti + imp.nome, () => seggiola(imp.posti, imp.nome)), avvisa = (e) => console.warn('[folla]', e)
     imp.numeri = this.numeri(imp, F, gruppo, nv); imp.valle0 = imp.punto(0); imp.monte0 = imp.punto(imp.L); folla().then((f) => { imp.vivi = new Figuranti(imp, gruppo, f, v.ferro) }).catch(avvisa)
-    imp.gente = []; imp.cupole = []; imp.morse = ist(this.apribile(this.forme(imp.posti <= 2 ? 'morsaFissa' : 'morsa', () => ({ g: imp.posti <= 2 ? morsaFissa() : morsa() })).g, nv), v.morsa, nv, true)
+    imp.gente = []; imp.cupole = []; imp.morse = ist(this.apribile(this.forme(imp.posti <= 2 ? 'morsaFissa' : 'morsa', () => ({ g: imp.posti <= 2 ? morsaFissa() : morsa() })).g, nv), v.morsa, nv)
     if (imp.tipo === 'cabinovia') {
       const t = this.forme('targa', targaCabina)
       imp.veicoli = [ist(F.ferro, v.ferro, nv, true), ist(F.guscio, v.scocca, nv, true), ist(F.vetro, m.cabina, nv), ist(F.nero, v.sedile, nv, true), ist(t.g, t.m, nv)]
@@ -217,7 +217,7 @@ export class Impianti {
 
   apribile(geo, nv) { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(geo.attributes)) g.setAttribute(k, a); g.setAttribute('apre', new THREE.InstancedBufferAttribute(new Float32Array(nv), 1)); return g }
   /** Le funi di un impianto del mondo aperto: l'anello traente e il cavo dei comandi sopra i piloni. */
-  funi(imp) { return [...corde(imp, imp.mFune, DIST), ...cavoAlto(imp, imp.mFune)] }
+  funi(imp) { const F = corde(imp, imp.mFune, DIST), alto = cavoAlto(imp, imp.mFune); if (alto.length) { const o = F[0]; o.geometry = mergeGeometries([o.geometry, ...alto.map((q) => q.geometry)]); o.geometry.computeBoundingSphere(); o.geometry.boundingSphere.radius += 1.5 } return F } // il cavo sta nella prima maglia: un disegno in meno
   numeri(imp, F, gruppo, nv) { // il numero di ogni veicolo: la cella della tela la sceglie l'istanza
     const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(F.numero.attributes)) g.setAttribute(k, a); g.setIndex(F.numero.index); g.setAttribute('cella', new THREE.InstancedBufferAttribute(new Float32Array(nv), 1))
     const o = new THREE.InstancedMesh(g, this.m.veicoli.numeri, nv); o.count = 0; o.frustumCulled = false; gruppo.add(o); return o

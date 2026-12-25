@@ -34,7 +34,7 @@ export function materialeFune(base, punti = 1.35) {
       .replace('#include <begin_vertex>', `vec3 transformed=position; float arco=giroF.x; vS=filo.x; vLato=filo.y;
         if(abs(filo.y)>.5){ // filo: metro della linea, verso, distanza dagli appoggi prima e dopo; tang.y porta la freccia in fondo
           float su=step(0.,filo.y), q=mod(filo.x-mix(uFase.y+(-uCorda),uFase.x+uCorda,su),uPasso), g=q<uPasso*.5?-q:uPasso-q, da=filo.z, dp=filo.w;
-          if(abs(g)<1.55&&min(da+g,dp-g)>${ZONA.toFixed(1)}){ transformed+=tang*g*(su*2.-1.); da+=g; dp-=g; q=0.; arco+=g*(su*2.-1.); vS+=g; }
+          if(abs(g)<2.05&&min(da+g,dp-g)>${ZONA.toFixed(1)}){ transformed+=tang*g*(su*2.-1.); da+=g; dp-=g; q=0.; arco+=g*(su*2.-1.); vS+=g; }
           float a=max(0.,min(q,da-${ZONA.toFixed(1)})), b=max(0.,min(uPasso-q,dp-${ZONA.toFixed(1)})), L=da+dp, arcoTeso=a*b/(.25*uPasso*uPasso);
           float dietro=su>.5?mod(uPasso-q+da,uPasso):mod(q+dp,uPasso); // quanto ha già fatto la morsa che ha appena passato il pilone
           transformed.y+=giroF.y*a*b+.014*arcoTeso*exp(-dietro*.16)*sin(dietro*3.1+filo.x*.35)*smoothstep(${ZONA.toFixed(1)},9.,min(da,dp));
@@ -52,7 +52,7 @@ export function materialeFune(base, punti = 1.35) {
 }
 
 /** Maglie di fune da una o più spezzate. Ogni punto: { p, s, lato (+1 sale, −1 scende, più piccolo in stazione, 0 sulla puleggia), da, dp (metri dall'appoggio prima e dopo), k (freccia) }. */
-export function fune(punti, materiale, raggio = RF, ogni = 160, lati = 6) {
+export function fune(punti, materiale, raggio = RF, ogni = 480, lati = 5) {
   const t = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), su = new THREE.Vector3(0, 1, 0), N = punti.length, lungo = [0], fuori = []
   for (let i = 1; i < N; i++) { const A = punti[i - 1], B = punti[i]; lungo.push(lungo[i - 1] + (A.lato && A.lato * B.lato > 0 ? Math.abs(B.s - A.s) : B.p.distanceTo(A.p))) } // in metri di linea, come i veicoli: così i trefoli non scivolano sotto le morse
   for (let da = 0; da < N - 1; da += ogni) {
@@ -77,7 +77,7 @@ export function fune(punti, materiale, raggio = RF, ogni = 160, lati = 6) {
 /** Tutte le funi di un impianto. `imp`: L, punto, quota, giro, sostegni [[s, quota]…], freccia(l), cala(s) (quanto la fune scende sotto le morse aperte in stazione); capi: dove c'è la puleggia. */
 export function corde(imp, materiale, DIST, { valle = true, monte = true } = {}) {
   const da = valle ? 3.4 : 0, a = monte ? imp.L - 3.4 : imp.L, S = imp.sostegni, passi = [da, a]
-  for (let s = da + 3; s < a - 1; s += 3) passi.push(s)
+  for (let s = da + 4; s < a - 1; s += 4) passi.push(s)
   for (const c of imp.curve) if (c) for (let k = -3; k <= 3; k++) { const s = c.s + c.w * k / 3; if (s > da && s < a) passi.push(s) }
   const fitti = passi.sort((p, q) => p - q).filter((s, i, t) => !i || s - t[i - 1] > 0.3), y = (s) => imp.quota(s) - imp.cala(s)
   const punto = (s, lato, q = s) => { const [x, z] = imp.punto(s), g = imp.giro(Math.min(imp.L, Math.max(0, s))); return new THREE.Vector3(x + Math.cos(g) * lato, y(q), z - Math.sin(g) * lato) }
@@ -93,7 +93,7 @@ export function corde(imp, materiale, DIST, { valle = true, monte = true } = {})
 export function cavoAlto(imp, materiale, su = 1.77) {
   const a = imp.pali[0]?.[0], b = imp.pali.at(-1)?.[0]; if (!(b - a > 5)) return []
   const q = [], teste = imp.pali.map(([s]) => s); for (let i = 0; i + 1 < teste.length; i++) { const l = teste[i + 1] - teste[i], n = Math.max(3, Math.ceil(l / 9)), y0 = imp.quota(teste[i]), y1 = imp.quota(teste[i + 1]); for (let k = i ? 1 : 0; k <= n; k++) { const t = k / n, [x, z] = imp.punto(teste[i] + l * t); q.push({ p: new THREE.Vector3(x, y0 + (y1 - y0) * t + su - Math.min(4, l * 0.02) * 4 * t * (1 - t), z) }) } }
-  return fune(q, materiale, 0.012, 160, 4)
+  return fune(q, materiale, 0.012, 1e9, 4)
 }
 
 // ───────── La treccia: dieci metri di fune coi trefoli in rilievo, attorno al punto più vicino all'occhio

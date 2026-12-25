@@ -194,7 +194,7 @@ export function seggiola(posti, nome) {
   if (!C.senzaCupola) Object.assign(out, cupola(posti, C, M))
 
   // da lontano: poche facce, ma la stessa sagoma: braccio, giogo, anello, sedili, gente e cupola alzata o chiusa
-  const poco = [[box(0.34, 0.2, 0.36), SCURO, 0.16, 0.08], [asta([0.36, 0, 0], [0.38, -0.8, 0], 0.05, 4), F], [asta([0.38, -0.8, 0], [0, C.semplice ? -1.85 : YG, C.semplice ? -0.3 : 0], 0.05, 4), F],
+  const poco = [[box(0.32, 0.3, 0.32), 0x6f787f, 0.2, 0.05], ...(C.semplice ? [] : [[box(0.12, 0.03, 0.58), 0xc3c9ce, 0.18, 0.335]]), [asta([0.36, 0, 0], [0.38, -0.8, 0], 0.05, 4), F], [asta([0.38, -0.8, 0], [0, C.semplice ? -1.85 : YG, C.semplice ? -0.3 : 0], 0.05, 4), F],
     [box(L, 0.72, 0.09), C.sedile, 0, -2.56, -0.32, -0.1], [box(L, 0.09, 0.42), C.inserto, 0, -2.94, 0], [box(L, 0.04, 0.04), F, 0, -2.66, 0.34], [box(L, 0.04, 0.05), F, 0, -3.47, 0.09]]
   if (!C.semplice) poco.push([lamiera([[-M * 0.72, YG - 0.2], [M * 0.72, YG - 0.2], [0.14, YG - 0.1 + C.alto], [-0.14, YG - 0.1 + C.alto]], 0.1, 0.004), C.giogo, 0, 0, -0.05])
   poco.push([gomiti([[-X, -2.98, -0.38], [-X, -2.45, -0.46], [-X, YA, zA], [X, YA, zA], [X, -2.45, -0.46], [X, -2.98, -0.38]], 0.045, 0.32, 3), F])
@@ -353,7 +353,7 @@ export function cabina() {
   nero.push([griglia(10, 10, (i, j) => { const u = i / 5 - 1, v = j / 5 - 1, m = Math.max(Math.abs(u), Math.abs(v)), k = Math.max(0, 1 - m ** 6); return [-u * 0.73, -1.655 + 0.15 * k ** 0.5 + 0.012 * Math.sin(u * 7 + v * 5), v * 0.78, 0xeff4fa] }), null])
   const vetro = lembo(SOTTO, SOPRA, ...VANO, -0.006)
   const numero = mergeGeometries([[2.38, 2.62], [6.38, 6.62], [4.42, 4.58]].map(([a, b]) => lembo(-3.4, -3.2, a, b, 0.006)))
-  const lontano = colorati([[box(0.34, 0.2, 0.36), SCURO, 0.16, 0.08], [asta([0.36, 0, 0], [0.38, -0.85, 0], 0.055, 4), 0x8d959d], [asta([0.38, -0.85, 0], [0, -1.5, 0], 0.055, 4), 0x8d959d], [lembo(-3.68, SOTTO, 0, 8, 0, 1), CHIARO], [lembo(SOTTO, SOPRA, 0, 8, -0.004, 1), 0x1a2530], [lembo(SOPRA, -1.585, 0, 8, 0, 1), CHIARO], [box(0.4, 0.006, 0.5), CHIARO, 0, -1.584],
+  const lontano = colorati([[box(0.32, 0.3, 0.32), 0x6f787f, 0.2, 0.05], [box(0.12, 0.03, 0.58), 0xc3c9ce, 0.18, 0.335], [asta([0.36, 0, 0], [0.38, -0.85, 0], 0.055, 4), 0x8d959d], [asta([0.38, -0.85, 0], [0, -1.5, 0], 0.055, 4), 0x8d959d], [lembo(-3.68, SOTTO, 0, 8, 0, 1), CHIARO], [lembo(SOTTO, SOPRA, 0, 8, -0.004, 1), 0x1a2530], [lembo(SOPRA, -1.585, 0, 8, 0, 1), CHIARO], [box(0.4, 0.006, 0.5), CHIARO, 0, -1.584],
     ...[1, 3, 5, 7].map((c) => [lembo(SOTTO, SOPRA, c - 0.05, c + 1.05, 0.012, 1), CHIARO]), ...[0, 4].flatMap((c) => [0.27, 0.73].map((u) => [lembo(SOTTO, SOPRA, c + u - 0.016, c + u + 0.016, 0.01, 1), CHIARO])), ...[-1, 1].map((s) => [box(0.12, 0.36, 1.5), 0x7d868e, s * 1.02, -3.25])])
   return { ferro: colorati(ferro), guscio: colorati(guscio), vetro, nero: colorati(nero), ante: ante.map(colorati), vetriAnte: ANTE.map(([a, b]) => lembo(SOTTO, SOPRA, a, b, -0.004)), numero, lontano }
 }
