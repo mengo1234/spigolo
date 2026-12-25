@@ -22,7 +22,7 @@ export class DiscesaLibera extends Discesa {
   }
   get gradi() { return this.ripido }
 
-  metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, derapata: 0, spazza: 0, rincorsa: 0, fresca: 0, affondo: 0, sprofonda: 0, gelo: 0, corsa: undefined, via: null, moto: undefined, sotto: undefined, trav: 0, spinge: 0, piedeFuori: 0, fakie: false, gira: 0 }) }
+  metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, derapata: 0, spazza: 0, rincorsa: 0, fresca: 0, affondo: 0, sprofonda: 0, tonfo: null, gelo: 0, corsa: undefined, via: null, moto: undefined, sotto: undefined, trav: 0, spinge: 0, piedeFuori: 0, fakie: false, gira: 0 }) }
 
   passo(m, dt) {
     if (this.attrezzo === 'tavola') return passoTavola(this, m, dt) // src/tavola.js

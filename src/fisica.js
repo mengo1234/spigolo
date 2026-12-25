@@ -1,6 +1,7 @@
 // La discesa: dalla posizione del corpo allo spigolo, dallo spigolo alla curva.
 import { equilibrio, aTerra, cadi } from './caduta.js'
 import { limita } from './corpo.js'
+import { tocca } from './atterraggio.js'
 import { Racchette } from './racchette.js'
 import { attrito, frenando, leggiFreno, strisciata } from './frenata.js'
 const g = 9.81, RAD = Math.PI / 180
@@ -98,13 +99,14 @@ export class Discesa {
     const libero = this.y + this.vy * dt - g * dt * dt / 2
     if (this.spinta && !this.aria) { this.vy = Math.max(0, this.vy) + this.spinta; this.spinta = 0; this.y += this.vy * dt; this.aria = dt; this.alto = 0; this.eventi.push({ tipo: 'stacco' }); return }
     this.spinta = 0
-    if (this.aria || libero > suolo + 0.09) {
+    if (this.aria || libero > suolo + 0.09 + (this.tonfo ? this.affondo ?? 0 : 0)) { // con le gambe nella neve non si saltella
       if (!this.aria) this.eventi.push({ tipo: 'stacco' })
       this.aria += dt; this.vy -= g * dt; if (this.aria > 0.25) this.ammortizzo = Math.max(this.ammortizzo ?? 0, piega); this.y = libero; this.alto = Math.max(this.alto, this.y - suolo)
       if (this.y <= suolo) {
         const durata = this.aria; this.aria = 0; this.y = suolo
         this.impatto = Math.max(0, scende - this.vy) // la botta vera: solo la velocità contro il pendio. Atterrare in discesa è morbido, sul piano no
         this.eventi.push({ tipo: 'atterra', durata, alto: this.alto, impatto: this.impatto })
+        tocca(this, this.impatto, this.alto, piega) // src/atterraggio.js: quanto si sprofonda, quanto è secco, se si cade
         this.vy = Math.min(0, scende); this.daAtterrare = durata > 0.35 ? 0.45 : 0; this.piegaVolo = piega; this.piegaMax = this.ammortizzo ?? piega; this.ammortizzo = 0; this.volato = durata
       }
     } else {

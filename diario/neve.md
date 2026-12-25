@@ -1,0 +1,3 @@
+# Neve: atterraggi, neve spostata, valanga (punto 10)
+- 26/12, pezzo 1 FATTO: `src/atterraggio.js`, solo conti. A ogni atterraggio nasce `d.tonfo` = { neve: 'ghiaccio'|'battuta'|'fuoripista'|'fresca', fondo (metri sotto), colpo (g), secco, tuffo (0..1, atterraggio bello nella farina), rischio, t }; chi vuole premiarlo o raccontarlo lo legge da lì. In pista 1–2 cm e botta secca, fuori 35–85 cm, si perde velocità e ci si tira fuori in circa un secondo. Prova: `node prove/atterraggi.mjs`. Toccati `neve.js`, e poche righe in `fisica.js` e `libero.js`.
+- Pezzo 2 in corso: cratere e solchi con la forma vera (`src/solchi.js`, nuovo), zolle che rotolano, nuvola che ricade.
