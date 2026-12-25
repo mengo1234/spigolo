@@ -321,7 +321,7 @@ export function tetto(C, M, { w, d, y, pend = 0.42, sporto = 0.95, sf = 1.1, sfr
     if (travetti) for (let z = z0 + 0.35; z < z1 - 0.2; z += travetti) C.asta([l * (w / 2 - 0.1), q(w / 2 - 0.1) - 0.09, z], [l * (m - 0.08), giu - 0.06, z], 0.11, 0.15, legno)
     if (gronda) C.in(1, () => {
       const g = new THREE.CylinderGeometry(0.085, 0.085, D - 0.1, 6, 1, true, 0, PI); g.rotateX(PI / 2); g.rotateZ(-PI / 2); C.metti(g, M.lamiera, l * (m + 0.1), giu + 0.03, zc)
-      if (pluviali) for (const z of [-d / 2 + 0.22, d / 2 - 0.22]) { C.tondo([l * (m + 0.08), giu - 0.03, z], [l * (w / 2 + 0.1), giu - 0.5, z], 0.045, M.lamiera, 6, 0.045, false); C.tondo([l * (w / 2 + 0.1), giu - 0.48, z], [l * (w / 2 + 0.1), 0, z], 0.045, M.lamiera, 6, 0.045, false) }
+      if (pluviali) for (const z of [-d / 2 + 0.22, d / 2 - 0.22]) { C.tondo([l * (m + 0.08), giu - 0.03, z], [l * (w / 2 + 0.1), giu - 0.5, z], 0.045, M.lamiera, 6, 0.045, false); C.tondo([l * (w / 2 + 0.1), giu - 0.48, z], [l * (w / 2 + 0.1), 0, z], 0.045, M.lamiera, 6, 0.045, false); for (const e of [0.18, 0.55, 0.92]) C.scatola(0.13, 0.035, 0.12, M.zinco, l * (w / 2 + 0.085), (giu - 0.5) * e, z) } // i collari che lo tengono al muro
     })
     if (ghiaccio && neve > 0.95) ghiaccioli(C, M, z0 + 0.3, z1 - 0.3, (z, h) => [l * (m + 0.08), giu - 0.05 - h, z], seme + l, ghiaccio)
     if (neve < 0.95) { const f = m * 0.86; C.tondo([l * f, q(f) + S + 0.14, z0 + 0.3], [l * f, q(f) + S + 0.14, z1 - 0.3], 0.03, M.ferro, 5) } // il tubo fermaneve
@@ -470,7 +470,12 @@ export function ombrellone(C, M, x, z, { y = 0.57, aperto = false, m = M.telaCre
     const n = 8
     if (aperto) for (let k = 0; k < n; k++) { const a = k / n * 2 * PI, b = (k + 1) / n * 2 * PI, P = (w, R, q) => [Math.sin(w) * R, q, Math.cos(w) * R], F = k % 2 ? m2 : m, u = P(a, r, h - 0.42), v = P(b, r, h - 0.42), c = [0, h + 0.05, 0]; const uv = [[0, 0], [0, 0], [0, 0], [0, 0]]; C.quad(F, u, v, c, c, uv); C.quad(F, v, u, [0, h + 0.02, 0], [0, h + 0.02, 0], uv); C.quad(F, [u[0], u[1] - 0.18, u[2]], [v[0], v[1] - 0.18, v[2]], v, u, uv); C.quad(F, [v[0], v[1] - 0.18, v[2]], [u[0], u[1] - 0.18, u[2]], u, v, uv); C.in(1, () => { C.asta([0, h - 0.02, 0], [u[0] * 0.985, u[1] - 0.045, u[2] * 0.985], 0.03, 0.035, asciutto(M.miele)); C.asta([0, h - 0.95, 0], [u[0] * 0.5, h - 0.245, u[2] * 0.5], 0.02, 0.028, asciutto(M.miele)) }) } // sotto si vedono le stecche e i puntoni
     if (aperto) C.in(1, () => { C.tondo([0, h - 1.02, 0], [0, h - 0.9, 0], 0.075, M.ferroA, 8); C.tondo([0, h - 0.1, 0], [0, h, 0], 0.08, M.ferroA, 8) })
-    if (!aperto) { const K = [[h + 0.02, 0.03], [h - 0.25, 0.1], [h - 0.95, 0.15], [h - 1.02, 0.09], [h - 1.1, 0.14], [h - 1.55, 0.19]], N = 12, P = (k, j) => { const a = k / N * 2 * PI, q = K[j][1] * (k % 2 ? 0.72 : 1.12); return [Math.sin(a) * q, K[j][0], Math.cos(a) * q] }; for (let j = 0; j + 1 < K.length; j++) for (let k = 0; k < N; k++) C.quad(m, P(k, j + 1), P(k + 1, j + 1), P(k + 1, j), P(k, j), [[0, 0], [0, 0], [0, 0], [0, 0]]) }
+    if (!aperto) { // chiuso: la tela cade a pieghe, stretta dalla cinghia, col lembo che finisce a punte
+      const K = [[h + 0.03, 0.025], [h - 0.16, 0.075], [h - 0.55, 0.125], [h - 0.96, 0.135], [h - 1.02, 0.088], [h - 1.09, 0.125], [h - 1.36, 0.17], [h - 1.58, 0.2]], N = 16, sm = caso(x * 3 + z) * 9
+      const P = (k, j) => { k %= N; const a = (k + 0.35 * Math.sin(j * 0.8 + k * 2.1 + sm)) / N * 2 * PI, q = K[j][1] * (k % 2 ? 0.66 + 0.1 * caso(k + sm) : 1.1 + 0.16 * caso(k * 3 + sm)); return [Math.sin(a) * q, K[j][0] + (j === K.length - 1 ? (k % 2 ? 0.09 : -0.03) + 0.05 * caso(k + sm) : 0), Math.cos(a) * q] }
+      for (let j = 0; j + 1 < K.length; j++) for (let k = 0; k < N; k++) C.quad(m, P(k, j + 1), P(k + 1, j + 1), P(k + 1, j), P(k, j), [[0, 0], [0, 0], [0, 0], [0, 0]])
+      C.tondo([0, h - 1.05, 0], [0, h - 0.99, 0], 0.112, M.ferroA, 10, 0.112, false); cuscino(C, M, 0.12, 0.05, 0.12, 0, h + 0.09, 0)
+    }
   }))
 }
 /** Sci piantati nella neve, in fila. */
@@ -506,11 +511,17 @@ export function legnaia(C, M, x, z, w, h, giro = 0, y = 0.57) {
     cuscino(C, M, w + 0.1, 0.13, 0.4, 0, h + 0.1, 0.18)
   }))
 }
-/** Un alberello addobbato nel suo mastello: tre ritagli incrociati. */
+/** Un piccolo abete vero nel suo mastello: sei palchi di rami che pendono e una fila di lucine. */
 export function alberello(C, M, x, z, y = 0.57, h = 1.4, vaso = M.vecchio) {
   C.entro(x, y, z, caso(x + z) * 3, () => C.in(2, () => {
     C.tondo([0, 0, 0], [0, 0.4, 0], 0.22, asciutto(vaso), 9, 0.28); C.tondo([0, 0.1, 0], [0, 0.14, 0], 0.247, M.ferroA, 9, 0.252, false); cuscino(C, M, 0.44, 0.07, 0.44, 0, 0.38, 0)
-    const r = h * 0.44; for (let k = 0; k < 3; k++) { const a = k * PI / 3, c = Math.cos(a) * r, s = Math.sin(a) * r; C.ritaglia(M.stampa, 'albero', [-c, 0.36, -s], [c, 0.36, s], [c, 0.42 + h, s], [-c, 0.42 + h, -s], k % 2 ? [1, 0, 0, 1] : [0, 1, 0, 1]) }
+    C.tondo([0, 0.38, 0], [0, 0.36 + h, 0], 0.03, M.scuro, 5, 0.008, false)
+    const palchi = 6, seme = x * 3.1 + z, verde = { ...M.stampa, neve: 0.2 }
+    for (let p = 0; p < palchi; p++) { const t = p / (palchi - 1), n = p > 4 ? 4 : 6, L = h * (0.4 - 0.29 * t), q = 0.56 + (h - 0.4) * t
+      for (let k = 0; k < n; k++) { const a = (k + 0.5 * (p % 2)) / n * 2 * PI + 0.35 * (caso(p * 7 + k + seme) - 0.5), l = L * (0.88 + 0.24 * caso(p + k * 3 + seme)), s = Math.sin(a), c = Math.cos(a), w = l * 0.52, giu = l * (0.5 - 0.62 * t), P = (r, f, e) => [s * r + c * f, q + e, c * r - s * f]
+        C.ritaglia(verde, k % 2 ? 'ramo' : 'ramo2', P(0, -w, 0.02), P(l, -w, -giu - 0.05), P(l, w, -giu - 0.05), P(0, w, 0.02)); if (p < 5) C.ritaglia(verde, 'ramo', P(0, 0, -w * 0.75), P(l * 0.9, 0, -giu - w * 0.7), P(l * 0.9, 0, -giu + w * 0.62), P(0, 0, w * 0.75))
+        if (!(k % 2)) { const d = 0.014, [u, v, o] = P(l * 0.72, w * 0.2, -giu * 0.72 + 0.03); C.quad(M.luce, [u - c * d, v - d, o + s * d], [u + c * d, v - d, o - s * d], [u + c * d, v + d, o - s * d], [u - c * d, v + d, o + s * d]) } } }
+    for (let k = 0; k < 2; k++) { const a = k * PI / 2, c = Math.cos(a) * 0.09, s = Math.sin(a) * 0.09; C.ritaglia(M.stampa, 'ramaglia', [-c, 0.2 + h, -s], [c, 0.2 + h, s], [c * 0.2, 0.44 + h, s * 0.2], [-c * 0.2, 0.44 + h, -s * 0.2], [0.3, 0.5, 0, 1]) }
   }))
 }
 /** Il cavalletto col menù scritto col gesso. */
@@ -526,7 +537,7 @@ export function slitta(C, M, x, z, y = 0.57, giro = 0, dritta = false) {
   C.entro(x, y, z, giro, () => C.in(2, () => { const T = dritta ? (u, h, l) => [u, l + 0.55, 0.32 - h - 0.12 * l] : (u, h, l) => [u, h, l]; for (const s of [-0.2, 0.2]) { C.asta(T(s, 0.02, -0.5), T(s, 0.02, 0.38), 0.03, 0.04, M.miele); C.asta(T(s, 0.02, 0.38), T(s, 0.3, 0.6), 0.03, 0.04, M.miele); C.asta(T(s, 0.28, -0.45), T(s, 0.3, 0.6), 0.03, 0.04, M.miele); for (const l of [-0.32, 0.18]) C.asta(T(s, 0.03, l), T(s, 0.28, l), 0.03, 0.035, M.miele, [0, 0, 1]) } for (const u of [-0.16, -0.05, 0.06, 0.17]) C.asta(T(u, 0.31, -0.48), T(u, 0.32, 0.5), 0.075, 0.018, M.larice) }))
 }
 /** Il fungo che scalda la terrazza. */
-export function fungo(C, M, x, z, y = 0.57) { C.entro(x, y, z, 0, () => C.in(2, () => { C.tondo([0, 0, 0], [0, 0.78, 0], 0.22, M.inox, 10, 0.19); C.tondo([0, 0.78, 0], [0, 1.95, 0], 0.035, M.inox, 6, 0.035, false); C.tondo([0, 1.93, 0], [0, 2.1, 0], 0.09, M.brace, 8, 0.13, false); C.tondo([0, 2.1, 0], [0, 2.2, 0], 0.44, M.inox, 12, 0.06); C.tondo([0, 2.09, 0], [0, 2.1, 0], 0.42, M.inox, 12, 0.44) })) }
+export function fungo(C, M, x, z, y = 0.57) { C.entro(x, y, z, 0, () => C.in(2, () => { C.tondo([0, 0, 0], [0, 0.78, 0], 0.22, M.inox, 10, 0.19); C.tondo([0, 0.78, 0], [0, 1.95, 0], 0.035, M.inox, 6, 0.035, false); C.tondo([0, 1.93, 0], [0, 2.1, 0], 0.085, M.brace, 12, 0.12, false); for (const [h, q] of [[1.94, 0.1], [1.98, 0.11], [2.02, 0.12], [2.06, 0.13]]) C.tondo([0, h, 0], [0, h + 0.014, 0], q, M.ferroA, 12, q); for (let k = 0; k < 6; k++) { const a = k * PI / 3; C.asta([Math.sin(a) * 0.1, 1.92, Math.cos(a) * 0.1], [Math.sin(a) * 0.14, 2.11, Math.cos(a) * 0.14], 0.012, 0.012, M.ferroA) } C.tondo([0, 2.1, 0], [0, 2.2, 0], 0.44, M.inox, 12, 0.06); C.tondo([0, 2.09, 0], [0, 2.1, 0], 0.42, M.inox, 12, 0.44) })) }
 /** Pelle di pecora buttata su una panca: sul sedile e giù dal bordo. */
 export function pelle(C, M, x, y, z, giro = 0) { C.entro(x, y, z, giro, () => C.in(2, () => { C.ritaglia(M.stampaA, 'pelle', [-0.26, 0.012, 0.2], [0.26, 0.012, 0.2], [0.26, 0.012, -0.19], [-0.26, 0.012, -0.19], [0, 1, 0.3, 1]); C.ritaglia(M.stampaA, 'pelle', [-0.26, -0.17, 0.225], [0.26, -0.17, 0.225], [0.26, 0.012, 0.2], [-0.26, 0.012, 0.2], [0, 1, 0, 0.3]) })) }
 /** Panca col poggiaschiena contro un muro, con le pelli. */

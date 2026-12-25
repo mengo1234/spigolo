@@ -389,7 +389,7 @@ function* rinneralm(M) {
     C.scritta('Entrance', 1.9, -1.4, 3.55, 0.03, { colore: '#3a3d40', alto: 0.16 }); for (const x of [-4.3, 1.5]) alberello(C, M, x, 0.55, 0.57, 1.7, M.antracite)
     // la balconata bianca
     C.scatola(2 * W + 1, 0.34, 11.2, M.cemento, 0, 3.98, 2.6); C.scatola(2 * W + 1, 1.15, 0.24, M.intonaco, 0, 4.55, 8.1); for (const l of [-1, 1]) C.scatola(0.24, 1.15, 8, M.intonaco, l * (W + 0.4), 4.55, 4.1); cuscino(C, M, 2 * W + 1, 0.1, 0.26, 0, 5.12, 8.1)
-    for (let x = -15.6; x <= 16; x += 6.24) C.tondo([x, 0.1, 7.2], [x, 3.85, 7.2], 0.16, M.ferro, 10)
+    for (let x = -15.6; x <= 16; x += 6.24) { C.tondo([x, 0.1, 7.2], [x, 3.85, 7.2], 0.16, M.ferro, 14); C.in(1, () => { C.scatola(0.52, 0.04, 0.52, M.ferro, x, 0.6, 7.2); C.scatola(0.46, 0.05, 0.46, M.ferro, x, 3.79, 7.2); for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) C.tondo([x + i * 0.2, 0.62, 7.2 + j * 0.2], [x + i * 0.2, 0.655, 7.2 + j * 0.2], 0.026, M.zinco, 6); for (const z of [2.2, 5]) { C.tondo([x + 3.1, 3.77, z], [x + 3.1, 3.82, z], 0.13, M.zinco, 12, 0.13, false); C.tondo([x + 3.1, 3.78, z], [x + 3.1, 3.82, z], 0.11, M.luce, 12) } }) }
     // il piano di sopra, tutto vetro sotto la fascia piegata
     C.entro(0, 0, 5.2, 0, () => { const n = 22; for (let k = 0; k < n; k++) { const x0 = -W + 0.6 + k * (2 * W - 1.2) / n, x1 = x0 + (2 * W - 1.2) / n; C.entro((x0 + x1) / 2, 0, 0, 0, () => faccia(C, M, { w: x1 - x0, y0: 4.1, cima: [[-(x1 - x0) / 2, 7.4], [(x1 - x0) / 2, 7.4]], fasce: [{ m: M.telaioScuro }], ap: [{ x: 0, y: 4.2, w: x1 - x0 - 0.1, h: 3.1, tipo: 'vetrata', croce: [1, 1], telaio: M.telaioScuro, p: 0.05 }] })) } })
     const F = (x, q) => { for (let i = 1; i < q.length; i++) if (x <= q[i][0]) return q[i - 1][1] + (q[i][1] - q[i - 1][1]) * (x - q[i - 1][0]) / (q[i][0] - q[i - 1][0]); return q.at(-1)[1] }
@@ -457,7 +457,7 @@ function* stubn(M) {
   const C = new Cantiere(), ambra = M.T('legno', 0xc98544), ambraV = M.T('legno', 0xc98544, { vert: true }), rosso = '#7e1512', fin = (o) => ({ y: 0.9, w: 0.95, h: 1.15, cornice: ambra, telaio: M.telaioLegno, ...o }), crema = M.T('tinta', 0xf3ead6), chiara = M.T('pietra', 0xffffff); chiara.c = new THREE.Color(1.75, 1.66, 1.5)
   yield
   // il corpo grande: un solo tetto col colmo verso la strada, largo quanto si vede dal satellite; sulla neve esce solo l'ultimo piano
-  const W = 18.6, X = 0.4, R = -15.3, F = -5.3, D = 12.2, sabbia = M.T('intonaco', 0xd9cfb8)
+  const W = 18.6, X = 0.4, R = -15.3, F = -5.85, D = 12.2, sabbia = M.T('intonaco', 0xd9cfb8)
   C.impronta(X, -4.6, W, 3); C.impronta(X, (R - 6) / 2, W, -6 - R, 0, false, F) // la neve si ammucchia a due livelli: sopra la terrazza, sotto la strada
   corpo(C, M, { x: X, z: R + D / 2, w: W, d: D, h: 3.5, pend: 0.4, giu: 6.4, quota: null, base: chiara, muto: 'r', fasce: [{ a: 2.75, m: M.panna }, { m: ambraV, sp: 0.12 }], ap: { f: [...[3.4, 5.4, 7.6].map((x) => fin({ x })), fin({ x: 2.4, y: 3.7, w: 0.85, h: 1.1 }), fin({ x: 4.6, y: 3.7, w: 0.85, h: 1.1 })], s: fila(4, 2.7, fin({})), d: fila(4, 2.7, fin({})) }, copri: { manto: M.scandoleScure, sporto: 0.9, sf: 0.7, sfr: 1.9, sp: 0.5, legno: M.vecchio, seme: 2 } })
   davanti(C, X, R + D / 2, 0, D, () => balcone(C, M, { x: 3.7, y: 3.45, w: 4.6, p: 0.95, m: M.scuro, legno: M.scuro, fiori: 0.7, taglio: 'barocco' }))
@@ -465,8 +465,8 @@ function* stubn(M) {
   // il lato della strada, guardato in Street View: due piani di pietra chiara a mosaico con le arcate alte, l'insegna sul pilastro, il ballatoio lungo tutta la casa, il timpano intagliato con la bandiera
   C.entro(X, 0, R, PI, () => {
     const arc = [-6.7, -2.35, 2.0], L = 3.6, H = W / 2, alto = 4.07, colmo = alto + 0.4 * H
-    faccia(C, M, { w: W + 0.14, y0: F - 1.6, cima: [[-H - 0.07, 0.42], [H + 0.07, 0.42]], fasce: [{ a: null, m: chiara, sp: 0.12 }], ap: arc.map((x) => ({ x, y: F, w: L, h: 4.95, tipo: 'buia', arco: 0.62, p: 1.7, spalla: chiara })) })
-    C.scatola(5.2, 6.4, 0.4, chiara, 6.75, F + 2.5, 0.22); C.scatola(5.36, 0.12, 0.56, M.lastre, 6.75, 0.46, 0.24)
+    faccia(C, M, { w: W + 0.14, y0: F - 1.6, cima: [[-H - 0.07, 0.42], [H + 0.07, 0.42]], fasce: [{ a: null, m: chiara, sp: 0.12 }], ap: arc.map((x) => ({ x, y: F, w: L, h: 5.45, tipo: 'buia', arco: 0.62, p: 1.7, spalla: chiara })) })
+    C.scatola(5.2, 7, 0.4, chiara, 6.75, F + 2.75, 0.22); C.scatola(5.36, 0.12, 0.56, M.lastre, 6.75, 0.46, 0.24)
     for (const [k, x] of arc.entries()) C.entro(x, 0, -1.55, 0, () => {
       faccia(C, M, { w: L, y0: F, cima: [[-L / 2, -0.2], [L / 2, -0.2]], fasce: [{ a: null, m: M.panna }], ap: [k === 1 ? { x: 0, y: F, w: 1.9, h: 2.2, tipo: 'porta', doppia: true, m: M.scuro, cornice: M.scuro } : { x: 0, y: F + 0.35, w: 2.9, h: 1.85, tipo: 'vetrata', n: 3, telaio: M.bianco, luce: true }, { x: 0, y: F + 3.05, w: 2.5, h: 1.45, tipo: 'vetrata', n: 3, telaio: M.telaioLegno, luce: k !== 0 }] })
       C.scatola(L, 0.24, 1.5, M.scuro, 0, F + 2.62, 0.75); parapetto(C, M, [[-L / 2, 1.5], [L / 2, 1.5]], F + 2.74, { m: ambra, legno: ambra, alto: 0.95, taglio: 'fessure', neve: false })
