@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#889}canvas{display:block}</style><script type="module">
+// Sala di posa delle mani: guanto e mano nuda da soli, a un palmo dall'obiettivo. Vedi prove/mani.mjs
+import * as THREE from 'three'
+import * as M from '/src/mani.js'
+import * as PR from '/src/prese.js'
+import { modello } from '/src/cibi.js'
+import { luceStudio } from './luce-studio.js'
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; document.body.append(r.domElement)
+const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .02, 100), A = luceStudio({ r, scena: s })
+await M.carica(); window.ST = { THREE, M, PR, modello, s, c, r, A }
+ST.scatta = (mira, az, dist, alzo, campo = 30) => { const a = az * Math.PI / 180, e = alzo * Math.PI / 180; c.fov = campo; c.updateProjectionMatrix(); c.position.set(mira[0] + Math.sin(a) * Math.cos(e) * dist, mira[1] + Math.sin(e) * dist, mira[2] + Math.cos(a) * Math.cos(e) * dist); c.lookAt(...mira); A.sole.position.set(...mira).add(new THREE.Vector3(-3, 5, 4)); A.sole.target.position.set(...mira); Object.assign(A.sole.shadow.camera, { left: -.4, right: .4, top: .4, bottom: -.4, near: 1, far: 12 }); A.sole.shadow.camera.updateProjectionMatrix(); A.sole.shadow.normalBias = .0006; A.sole.shadow.bias = -.0002; r.render(s, c) }
+window.pronto = true
+</script>

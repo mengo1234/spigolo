@@ -56,6 +56,11 @@ export class Posa {
   }
   /** Dita: chiusura 0 (tese) .. 1 (pugno); largo = il diametro di quello che tengono, così la presa non lo attraversa. */
   dita(lato, chiuse, pollice = chiuse, sparse = 0) { for (const { i, k, g, asse } of this.M[lato].f) { const a = k ? chiuse * (g === 0 ? 64 : g === 1 ? 84 : 50) * (1 + (k - 2.5) * .05) : pollice * (g === 0 ? 30 : 34); qAsse(this.q, i * 4, asse[0], asse[1], asse[2], a * Math.PI / 180); if (!g && k && sparse) this.gira(`${lato}_Finger${k}`, 0, (k - 2.4) * (lato === 'L' ? -1 : 1) * sparse * 9) } }
+  /** Dita una per una (src/mani.js): P = 21 gradi. 0..11 le tre falangi di indice, medio, anulare e mignolo; 12..15 quanto ognuno va verso il pollice; 16 pollice contro il palmo, 17 verso l'indice, 18..20 le sue falangi. */
+  presa(lato, P) {
+    const M = this.M[lato], { d, n } = M, k = Math.PI / 180, q = this.q; if (!M.apre) { const I = INDICE, r = this.r, a = I[lato + '_Finger4'] * 3, b = I[lato + '_Finger1'] * 3, v = [r[b] - r[a], r[b + 1] - r[a + 1], r[b + 2] - r[a + 2]], s = v[0] * d[0] + v[1] * d[1] + v[2] * d[2], y = v.map((x, i) => x - d[i] * s), l = Math.hypot(...y), c = (e, f) => [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]; for (let i = 0; i < 3; i++) y[i] /= l; M.apre = c(d, y); M.contro = c(y, n) }
+    for (const { i, k: f, g, asse } of M.f) { const o = i * 4; qAsse(q, o, asse[0], asse[1], asse[2], (f ? P[(f - 1) * 3 + g] : P[18 + g]) * k); if (g) continue; const { apre: a, contro: c } = M; qAsse(T, 0, a[0], a[1], a[2], (f ? P[11 + f] : P[17]) * k); qPer(T, 4, T, 0, q, o); if (f) for (let z = 0; z < 4; z++) q[o + z] = T[4 + z]; else { qAsse(T, 0, c[0], c[1], c[2], P[16] * k); qPer(T, 8, T, 0, T, 4); for (let z = 0; z < 4; z++) q[o + z] = T[8 + z] } }
+  }
   /** Rotazione locale di un osso da tre angoli in gradi (piega x, giro y, lato z), senza sommarsi a quella di prima. */
   metti(osso, x, y, z) { const i = typeof osso === 'number' ? osso * 4 : INDICE[osso] * 4, k = Math.PI / 360, a = Math.sin(x * k), b = Math.cos(x * k), c = Math.sin(y * k), d = Math.cos(y * k), e = Math.sin(z * k), f = Math.cos(z * k), q = this.q; q[i] = a * d * f + b * c * e; q[i + 1] = b * c * f - a * d * e; q[i + 2] = b * d * e - a * c * f; q[i + 3] = b * d * f + a * c * e }
   /** Il viso: tutto 0..1 tranne sguardo (gradi). */
