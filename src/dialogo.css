@@ -47,3 +47,8 @@ body:has(#impresa.su) #nomePista { visibility: hidden }
 .stampa { position: absolute; z-index: 6; right: 5vw; top: 22%; width: min(62vw, 380px); padding: 10px 10px 34px; background: #fbfaf5; border-radius: 3px; box-shadow: 0 14px 40px rgba(0, 0, 0, .5); pointer-events: none; animation: stampa 3.6s both } .stampa canvas { display: block; width: 100% }
 @keyframes stampa { 0% { opacity: 0; transform: rotate(9deg) scale(1.3) } 9%, 86% { opacity: 1; transform: rotate(-4deg) } 100% { opacity: 0; transform: rotate(-7deg) translateY(30px) } }
 #partenze .storia svg { background: #e08a10; border-radius: 50%; color: #fff; padding: 3px } #partenze .lavoro svg { background: #2f86c9 } #partenze .lascia svg { background: #b3301c }
+/* la cartina col telefono in piedi: le righe sono quattro, la montagna deve restare grande */
+@media (orientation: portrait) and (max-width: 699px) {
+  .cartina #cartina { grid-template-rows: minmax(33vh, 1fr) auto auto auto; gap: 10px } #partenze { gap: 6px; min-height: 0 }
+  #partenze .fila { padding-bottom: 6px } #partenze .fila button { padding: 6px 8px 7px; border-radius: 18px } #partenze .fila button .ico { display: none } #partenze .fila button span { font-size: 19px }
+  #cartina .tasti { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px 6px } #cartina .tasti button { flex: 0 0 19%; min-height: 66px } }

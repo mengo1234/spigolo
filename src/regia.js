@@ -52,10 +52,10 @@ export class Regia {
     const fermo = C.fa === 'seduto' || C.fa === 'caduto'
     if (a?.pronto && a.s.gruppo.visible) a.occhio(A); else A.set(C.x, mondo.altezza(C.x, C.z) + (fermo ? 0.9 : 1.62), C.z)
     tu.occhio(B); const chiave = `${D.cambi}`, piano = D.scelta ? (this.pianoScelta ?? 'spalla') : D.piano
-    if (chiave !== this.chiave) { this.chiave = chiave; this.scatto = 0; this.lato = D.cambi % 3 ? 1 : -1; this.fermoA = A.clone(); this.fermoB = B.clone(); if (D.scelta) this.pianoScelta = D.cambi % 2 ? 'spalla' : 'due' }
+    if (chiave !== this.chiave || D !== this.di) { this.chiave = chiave; this.di = D; this.scatto = 0; this.lato = D.cambi % 3 ? 1 : -1; this.fermoA = A.clone(); this.fermoB = B.clone(); if (D.scelta) this.pianoScelta = D.cambi % 2 ? 'spalla' : 'due' }
     this.scatto += dt; const alto = camera.aspect < 0.8, fa = this.fermoA, fb = this.fermoB
     fa.lerp(A, 1 - Math.exp(-dt * 5)); fb.lerp(B, 1 - Math.exp(-dt * 5)) // la testa si muove, l'operatore la segue con un attimo di ritardo
-    let dx = fb.x - fa.x, dz = fb.z - fa.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const sx = -dz * this.lato, sz = dx * this.lato // di fianco
+    let dx = fb.x - fa.x, dz = fb.z - fa.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; let sx = -dz * this.lato, sz = dx * this.lato // di fianco
     const zoom = Math.min(0.1, this.scatto * 0.018); let fov = 34
     const prova = () => {
       if (piano === 'primo') { const d = (alto ? 1.32 : 1.2) - zoom; P.set(fa.x + (dx * 0.9 + sx * 0.42) * d, fa.y + 0.03, fa.z + (dz * 0.9 + sz * 0.42) * d); M.set(fa.x, fa.y - (alto ? 0.13 : 0.085), fa.z); fov = 34 }
@@ -65,11 +65,14 @@ export class Regia {
         const mx = (fa.x + fb.x) / 2, mz = (fa.z + fb.z) / 2, largo = piano === 'totale', d = (largo ? 5.4 : 3.5) * (alto ? 1.2 : 1), k = alto ? 0.5 : 0.97, q = alto ? 0.92 : 0.24; P.set(mx + (sx * k + dx * q) * d, Math.max(fa.y, fb.y) + (largo ? 0.5 : 0.12), mz + (sz * k + dz * q) * d); M.set(mx, (fa.y + fb.y) / 2 - (alto ? 0.62 : 0.4), mz); fov = alto ? 46 : 34 }
     }
     prova()
-    // niente muri, alberi o neve davanti all'obiettivo: se il posto è occupato si passa dall'altra parte
-    if (this.scatto <= dt && this.occupato(mondo, P, M)) P.set(P.x - 2 * sx * ((P.x - fa.x) * sx + (P.z - fa.z) * sz), P.y, P.z - 2 * sz * ((P.x - fa.x) * sx + (P.z - fa.z) * sz))
+    // niente muri, alberi, pali o neve davanti all'obiettivo: se il posto è occupato si passa dall'altra parte, e ci si resta
+    if (this.scatto <= dt && this.occupato(mondo, P, M)) { const gira = () => { this.lato *= -1; sx *= -1; sz *= -1; prova() }; gira(); if (this.occupato(mondo, P, M)) gira() }
     const h = mondo.altezza(P.x, P.z) + 0.42; if (P.y < h) P.y = h
     const t = this.t; P.x += Math.sin(t * 0.9) * 0.006; P.y += Math.sin(t * 1.3 + 1) * 0.005 // a mano, appena
     camera.position.copy(P); camera.up.set(0, 1, 0); camera.lookAt(M); this.fov = fov; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix() } camera.updateMatrixWorld()
   }
-  occupato(mondo, p, m) { for (let k = 0; k <= 1; k += 0.34) { L.lerpVectors(p, m, k * 0.75); if (mondo.urto(L.x, L.z)) return true } return false }
+  occupato(mondo, p, m) {
+    const dx = m.x - p.x, dz = m.z - p.z, l2 = dx * dx + dz * dz || 1
+    for (const q of mondo.segni?.qui ?? []) { const k = ((q.x - p.x) * dx + (q.z - p.z) * dz) / l2; if (k > -0.15 && k < 0.92 && Math.hypot(p.x + dx * k - q.x, p.z + dz * k - q.z) < 0.24) return true } // le paline della pista
+    for (let k = 0; k <= 1; k += 0.34) { L.lerpVectors(p, m, k * 0.75); if (mondo.urto(L.x, L.z)) return true } return false }
 }

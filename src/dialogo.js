@@ -34,7 +34,7 @@ export class Dialogo {
       this.riga.voce = { tono: 1, ritmo: 1, timbro: 0, ...C.chi.voce, lingua }
       if (o.u === 'arrabbiato') { this.riga.voce.ritmo *= 1.12; this.riga.voce.tono *= 1.1 }
     }
-    this.piano = o.p ?? (this.cambi % 4 === 2 ? 'spalla' : 'primo'); this.cambi++
+    this.piano = o.p ?? (this.cambi % 4 === 2 || /accusa|spinta|lancio/.test(o.g) ? 'spalla' : 'primo'); this.cambi++
   }
   /** Il giocatore ha scelto, o ha fretta e salta la battuta. */
   comando(che) {

@@ -48,6 +48,11 @@ export class CorpoAttore {
   }
   /** Le feste possono spegnersi e rinascere: la riga resta mia. */
   casaMia(mondo) { const C = mondo.persone; if (!C || C === this.casa) return; this.casa = C; const i = C.righe.indexOf(this.riga); if (i >= 0) C.righe.splice(i, 1); for (const m of this.maglie) { m.material = C.mat.m; m.customDepthMaterial = C.mat.d } this.tingi(this.a.abito ?? {}) }
+  /** Quando la mano gira, gira anche l'avambraccio: la rotazione non sta tutta nel polso, se no il guanto buca il polsino. */
+  torci(l) {
+    const P = this.P, q = P.q, r = P.r, a = K.INDICE[l + '_Forearm'], h = K.INDICE[l + '_Hand'], f = a * 4, m = h * 4; X.set(r[h * 3] - r[a * 3], r[h * 3 + 1] - r[a * 3 + 1], r[h * 3 + 2] - r[a * 3 + 2]).normalize()
+    let g = 2 * Math.atan2(q[m] * X.x + q[m + 1] * X.y + q[m + 2] * X.z, q[m + 3]); g = Math.atan2(Math.sin(g), Math.cos(g)) * 0.62; Q1.setFromAxisAngle(X, g); Q2.fromArray(q, f).multiply(Q1).toArray(q, f); Q2.fromArray(q, m).premultiply(Q1.invert()).toArray(q, m)
+  }
   /** Copia le ossa già calcolate dallo sciatore, poi apre e chiude le dita. */
   passo(dt, C, lontano = 0) {
     const P = this.P, A = this.a.s.atleta, W = A.W, I = K.INDICE, q = P.q; P.azzera()
@@ -62,11 +67,11 @@ export class CorpoAttore {
       const b = A.braccia[i]; F.copy(b.polso).sub(b.gomito).normalize().set(-F.x, F.y, -F.z)
       if (tieni) { N.set(0, 1, 0).applyQuaternion(s.bastoni[i].quaternion); N.set(-N.x, N.y, -N.z) } else { const su = Math.max(0, F.y); N.set(0, 1 - su, 0).add(X.set(i ? 1 : -1, 0, 0).multiplyScalar(su)); if (C.gesto?.nome === 'spalle') N.set(0, 0, -1) }
       N.addScaledVector(F, -N.dot(F)); if (N.lengthSq() < 1e-3) N.set(0, 0, 1).addScaledVector(F, -F.z); N.normalize(); X.crossVectors(F, N).multiplyScalar(i ? -1 : 1)
-      P.palmo(l, F.x, F.y, F.z, X.x, X.y, X.z); P.dita(l, f.chiuse, f.pollice, f.sparse); if (f.indice < f.chiuse - 0.02) for (const e of P.M[l].f) if (e.k === 1) { const v = f.indice * (e.g === 0 ? 64 : e.g === 1 ? 84 : 50) * Math.PI / 360, z = Math.sin(v); q[e.i * 4] = e.asse[0] * z; q[e.i * 4 + 1] = e.asse[1] * z; q[e.i * 4 + 2] = e.asse[2] * z; q[e.i * 4 + 3] = Math.cos(v) }
+      P.palmo(l, F.x, F.y, F.z, X.x, X.y, X.z); this.torci(l); P.dita(l, f.chiuse, f.pollice, f.sparse); if (f.indice < f.chiuse - 0.02) for (const e of P.M[l].f) if (e.k === 1) { const v = f.indice * (e.g === 0 ? 64 : e.g === 1 ? 84 : 50) * Math.PI / 360, z = Math.sin(v); q[e.i * 4] = e.asse[0] * z; q[e.i * 4 + 1] = e.asse[1] * z; q[e.i * 4 + 2] = e.asse[2] * z; q[e.i * 4 + 3] = Math.cos(v) }
     }
     P.avanti(); P.scrivi(this.riga)
     const vuole = lontano < (this.L ? 6.5 : 7.5) ? 0 : 1; if (vuole !== this.L && this.mix >= 1) { this.L = vuole; this.mix = 0 } this.mix = Math.min(1, this.mix + dt / 0.28)
     const o = this.riga * K.RIGA + LIV, B = K.datiOssa; B[o] = this.L; B[o + 1] = 1 - this.L; B[o + 2] = this.mix; B[o + 3] = 1; this.maglie.forEach((m, l) => { m.visible = l === this.L || this.mix < 1 })
   }
 }
-const T = [0, 0, 0, 1], R = [], F = V(), N = V(), X = V()
+const T = [0, 0, 0, 1], R = [], F = V(), N = V(), X = V(), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion()
