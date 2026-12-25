@@ -27,7 +27,7 @@ function neveAttorno(ap) {
 }
 
 /** La neve attorno a un edificio, già nelle coordinate del mondo. `o` = { x, y, z, rot }; terra = { muri, piani, sentieri, bordo, pend }. */
-export function appoggia(ap, o, { muri, piani = [], sentieri = [], bordo = 1.1, pend = 0.62 }, { passo = 0.75, orlo = 9, cumulo = 0.42, piano = 0.0 } = {}) {
+export function appoggia(ap, o, { muri, piani = [], sentieri = [], bordo = 1.1, pend = 0.62, taglio = false }, { passo = 0.75, orlo = 9, cumulo = 0.42, piano = 0.0 } = {}) {
   const G = new THREE.Group(), tutti = [...muri, ...piani], ck = Math.cos(o.rot), sk = Math.sin(o.rot), terreno = disegnato(ap), via = ap.paese?.asfalto, p = {}
   const mondo = (x, z) => [o.x + x * ck + z * sk, o.z - x * sk + z * ck]
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9
@@ -45,11 +45,13 @@ export function appoggia(ap, o, { muri, piani = [], sentieri = [], bordo = 1.1, 
     return { X, Z, y: strada ? h - 0.8 : base + 0.02 + mucchio - 0.05 * pestata, dm, dt, pestata, strada, vale: Math.max(liscio(0.0, 0.07, base + mucchio - h), Math.exp(-Math.max(0, dm - 0.4) / 0.7), pestata * 0.7) * (1 - liscio(orlo - 2.2, orlo - 0.6, dt)) }
   }
   for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) {
-    const x = x0 + i * passo, z = z0 + j * passo, f = forma(x, z); P[k * 3] = f.X; P[k * 3 + 1] = f.y + o.y; P[k * 3 + 2] = f.Z; tolto[k] = f.strada || f.vale < 0.01 || f.dt < -1.4 ? 1 : 0
+    let x = x0 + i * passo, z = z0 + j * passo
+    if (taglio) for (const r of piani) { const q = dalMuro(r, x, z); if (q > 0 && q < passo * 1.02) { const c = Math.cos(r.g), s = Math.sin(r.g), dx = x - r.x, dz = z - r.z, u = Math.max(-r.w, Math.min(r.w, dx * c - dz * s)), v = Math.max(-r.d, Math.min(r.d, dx * s + dz * c)); x = r.x + u * c + v * s; z = r.z - u * s + v * c } } // sul ciglio di un muro la neve finisce netta
+    const f = forma(x, z); P[k * 3] = f.X; P[k * 3 + 1] = f.y + o.y; P[k * 3 + 2] = f.Z; tolto[k] = f.strada || f.vale < 0.01 || f.dt < -1.4 ? 1 : 0
     ap.piste.vicina(f.X, f.Z, p); D[k * 3] = p.lat; D[k * 3 + 1] = Math.max(-4, Math.min(4, p.margine))
     const b = 1 - 0.42 * Math.exp(-Math.max(0, f.dm) / 0.55), q = f.pestata * 0.12; C[k * 4] = b * (1 - q); C[k * 4 + 1] = b * (1 - q * 0.93); C[k * 4 + 2] = (b * 0.84 + 0.16) * (1 - q * 0.78); C[k * 4 + 3] = Math.min(1, f.vale)
   }
-  for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) if (i < nx && j < nz) { const a = k, b = k + nx + 1, c = b + 1, d = k + 1; if (!(tolto[a] && tolto[b] && tolto[c] && tolto[d])) I.push(a, b, d, d, b, c) }
+  for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) if (i < nx && j < nz) { const a = k, b = k + nx + 1, c = b + 1, d = k + 1; if (taglio && Math.max(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1], P[d * 3 + 1]) - Math.min(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1], P[d * 3 + 1]) > 1.1) continue; if (!(tolto[a] && tolto[b] && tolto[c] && tolto[d])) I.push(a, b, d, d, b, c) }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 4)); g.setAttribute('dati', new THREE.BufferAttribute(D, 3)); g.setIndex(I); g.computeVertexNormals()
   const M = new THREE.Mesh(g, neveAttorno(ap)); M.receiveShadow = true; M.renderOrder = -1; G.add(M)
   if (sentieri.length) { const s = vialetti(sentieri, (x, z) => forma(x, z).y); s.position.set(o.x, o.y, o.z); s.rotation.y = o.rot; G.add(s) }

@@ -65,11 +65,11 @@ function granito(m) {
 /** Muro di pietra a spacco: 3,2 × 1,6 m per ripetizione, coi giunti e la luce dall'alto già disegnata. */
 export function sassi() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d')
-  x.fillStyle = '#4a453f'; x.fillRect(0, 0, 512, 256)
+  x.fillStyle = '#7d786f'; x.fillRect(0, 0, 512, 256)
   for (let r = 0, y = 0; y < 256; r++) {
     const a = Math.min(256 - y, [44, 36, 50, 40, 46, 40][r % 6])
     for (let k = 0, u = -caso(r, 2) * 40; u < 512; k++) {
-      const w = 40 + 62 * caso(r * 17, k), v = 96 + 80 * caso(k * 5, r), caldo = 14 * (caso(r, k + 9) - 0.4)
+      const w = 40 + 62 * caso(r * 17, k), v = 138 + 66 * caso(k * 5, r), caldo = 14 * (caso(r, k + 9) - 0.4)
       for (const du of [0, 512, -512]) {
         const X = u + du, punti = [[4, 5], [w * 0.4, 2], [w - 5, 4], [w - 2, a * 0.55], [w - 6, a - 4], [w * 0.45, a - 2], [3, a - 5], [2, a * 0.45]]
         x.beginPath(); punti.forEach(([p, q], i) => x[i ? 'lineTo' : 'moveTo'](X + p + (caso(k + i, r) - 0.5) * 5, y + q + (caso(r + i, k) - 0.5) * 4)); x.closePath()

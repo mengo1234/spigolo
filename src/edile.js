@@ -86,7 +86,7 @@ const DISEGNI = {
   intonaco: () => trama((x, y, w) => {
     x.fillStyle = '#f1efea'; x.fillRect(0, 0, w, w); y.fillStyle = '#808080'; y.fillRect(0, 0, w, w)
     for (let k = 0; k < 2600; k++) { const X = caso(k) * w, Y = caso(k * 1.7) * w, r = 1 + 5 * caso(k * 3); x.fillStyle = caso(k * 5) > 0.5 ? 'rgba(255,255,255,.08)' : 'rgba(150,140,124,.05)'; x.beginPath(); x.ellipse(X, Y, r * 1.6, r, caso(k) * 3, 0, 7); x.fill(); y.fillStyle = caso(k * 7) > 0.5 ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.12)'; y.beginPath(); y.ellipse(X, Y, r, r * 0.6, caso(k) * 3, 0, 7); y.fill() }
-    for (let k = 0; k < 9; k++) { const X = caso(k * 3) * w, l = 60 + 200 * caso(k), g = x.createLinearGradient(0, 0, 0, l); g.addColorStop(0, 'rgba(110,98,80,.10)'); g.addColorStop(1, 'rgba(110,98,80,0)'); x.fillStyle = g; x.fillRect(X, 0, 5 + 14 * caso(k * 9), l) }
+    for (let k = 0; k < 9; k++) { const X = caso(k * 3) * w, l = 40 + 120 * caso(k), su = caso(k * 13) * (w - l), m = 9 + 12 * caso(k * 9); for (let i = 0; i < m; i++) { const al = 0.045 * Math.sin((i + 0.5) / m * Math.PI) ** 2, g = x.createLinearGradient(0, su, 0, su + l); g.addColorStop(0, 'rgba(110,98,80,0)'); g.addColorStop(0.25, `rgba(110,98,80,${al})`); g.addColorStop(1, 'rgba(110,98,80,0)'); x.fillStyle = g; x.fillRect(X + i, su, 1, l) } }
   }, { lato: 256, forza: 0.5 }),
 }
 /** I vetri: quattro file di quadrotti. 0 stanze buie col cielo riflesso e le tende, 1 le stesse accese, 2 e 3 vetrate grandi. */
@@ -138,7 +138,7 @@ export function materiali() {
   function pronto(m, metri, tipo = '') { m.userData.metri = metri; m.userData.tipo = tipo; if (tipo !== 'vetro' && tipo !== 'neve') m.userData.tenue = 0.1; return m }
   /** Una tinta: `vert` assi in piedi, `neve` quanta se ne posa sopra (0–1), `mosso` quanto cambia da pezzo a pezzo. */
   const T = (base, hex, o = {}) => ({ get base() { return B[base] }, c: new THREE.Color(hex), vert: false, neve: 1, mosso: base === 'legno' ? 0.13 : 0.03, ...o })
-  const legni = { miele: 0xd39a5c, legno: 0xb87c4a, larice: 0xc4814a, vecchio: 0x8a6446, scuro: 0x5c3f2a, nero: 0x3f2d22, grigio: 0x9a9083, chiaro: 0xe2b880, rossiccio: 0xa05a34, arancio: 0xc87a3a, taupe: 0x7c6c5e }
+  const legni = { miele: 0xd39a5c, legno: 0xb87c4a, larice: 0xc4814a, vecchio: 0x8a6446, scuro: 0x5c3f2a, nero: 0x3f2d22, grigio: 0x9a9083, chiaro: 0xe2b880, rossiccio: 0xa05a34, arancio: 0xbd7d4a, taupe: 0x7c6c5e }
   const M = { T, B, legni }
   for (const [n, h] of Object.entries(legni)) { M[n] = T('legno', h); M[n + 'V'] = T('legno', h, { vert: true }); M[n + 'P'] = T('legno', h, { neve: 0.32 }) } // P: spazzato, ci resta poca neve
   const s = (n, h, o) => { M['scandole' + n] = T('scandole', h, o) }; s('', 0xa06a44); s('Scure', 0x6b4a34); s('Grigie', 0x9c9184); s('Nere', 0x55504c); s('Rosse', 0x9a4a34); s('Ardesia', 0x6c737b); s('Cotto', 0xb46a48)
@@ -237,7 +237,7 @@ export class Cantiere {
     occludi(R, suolo, voxel)
     for (const [testo, w, m, o] of this.cartelli) { const s = cartello(testo, w, o); s.applyMatrix4(m); s.userData.gruppo = 0; R.add(s) }
     if (this.gente.length) folla().then((F) => R.add(genteViva(F, this.gente))).catch((e) => console.warn('[folla]', e))
-    R.userData.terra = { muri: this.muri, piani: this.piani, sentieri: this.sentieri, ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1] }) }
+    R.userData.terra = { muri: this.muri, piani: this.piani, sentieri: this.sentieri, ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) }
     /** Da lontano spariscono telai, ghiaccioli, tazze e tavoli: a quella distanza sono meno di un punto. */
     let prima = null; R.userData.distanza = (d) => { const k = d < 95 ? 0 : d < 260 ? 1 : 2; if (k === prima) return; prima = k; for (const o of R.children) if (o.userData.gruppo) o.visible = o.userData.gruppo === 1 ? k === 0 : k < 2 }
     return R

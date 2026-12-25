@@ -657,11 +657,11 @@ export class Paese {
     // il mucchio dello spazzaneve, dove non passa la strada
     const { A } = this.zona(x, z), strada = (a, b) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (this.asfalto.has((Math.floor(a / 4) + i) * 8192 + Math.floor(b / 4) + j)) return true; return false }, bianca = new THREE.Color(0xf1f5fc)
     for (const [ax, az, bx, bz] of [[-w / 2, -d / 2, w / 2, -d / 2], [w / 2, -d / 2, w / 2, d / 2], [w / 2, d / 2, -w / 2, d / 2], [-w / 2, d / 2, -w / 2, -d / 2]]) {
-      const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 1.6), ux = (bx - ax) / L, uz = (bz - az) / L; let prima = null
+      const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 1.3), ux = (bx - ax) / L, uz = (bz - az) / L, no = Array.from({ length: n + 1 }, (_, k) => { const [a, , b] = P(ax + ux * k / n * L, 0, az + uz * k / n * L); return k === 0 || k === n || strada(a, b) || this.margine(a, b) > -5 }); let prima = null
       for (let k = 0; k <= n; k++) {
-        const s = k / n * L, [ca, , cb] = P(ax + ux * s, 0, az + uz * s); if (strada(ca, cb) || this.margine(ca, cb) > -5) { prima = null; continue }
-        const alto = (0.28 + 0.75 * onda(s * 0.8, seme) * (0.6 + 0.6 * caso(k, seme))) * Math.min(1, 0.25 + 0.4 * Math.min(k, n - k))
-        const ids = [[-0.35, -0.1], [0.15, 0.55], [0.6, 1], [1.15, 0.8], [1.8, 0.25], [2.6, -0.12]].map(([o, f], i) => { const [a, , b] = P(ax + ux * s + uz * o, 0, az + uz * s - ux * o); return A.punto(a, this.suolo(a, b) + (f > 0 ? alto * f : f), b, 0.785 + 0.03 * i, s / 6, bianca) })
+        const s = k / n * L, [ca, , cb] = P(ax + ux * s, 0, az + uz * s); const fuori = Math.min(...no.map((v, i) => (v ? Math.abs(i - k) : 99))); if (no[k] && k && k < n && no[k - 1] && no[k + 1]) { prima = null; continue } // alle bocche il mucchio cala fino a terra
+        const alto = (0.28 + 0.75 * onda(s * 0.8, seme) * (0.6 + 0.6 * caso(k, seme))) * Math.min(1, fuori / 3)
+        const ids = [[-0.35, -0.1], [0.15, 0.55], [0.6, 1], [1.15, 0.8], [1.8, 0.25], [2.6, -0.3]].map(([o, f], i) => { const [a, , b] = P(ax + ux * s + uz * o, 0, az + uz * s - ux * o); return A.punto(a, this.suolo(a, b) + (f > 0 ? alto * f - 0.12 * (1 - Math.min(1, fuori / 2)) : f), b, 0.785 + 0.03 * i, s / 6, bianca) })
         if (prima) for (let i = 0; i < 5; i++) A.faccia(prima[i], prima[i + 1], ids[i + 1], ids[i]); prima = ids
       }
     }
