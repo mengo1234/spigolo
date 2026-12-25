@@ -2,7 +2,7 @@
 // gli arredi e chi c'è stanno in terrazza.js, i corpi in persone.js, i gesti in movimenti.js.
 import { lanterne, guardaSole } from './lanterne.js'
 import * as THREE from 'three'
-import { attese } from './folla.js'
+import { attese, folla, CAMMINATORI } from './folla.js'
 import { fumetto } from './gente-pista.js'
 import { Schlager, incidi, battito } from './schlager.js'
 import { Persone, Via, eHey, eCoro } from './persone.js'
@@ -190,6 +190,8 @@ export class Festa {
       }
       return [{ ...f, ...q, dietro, dietroYaw: c.rot + Math.PI + 0.7, scena: null, casa: c }]
     })
+    // chi cammina alle stazioni viene ancora dalla folla: le sue maglie le prepara l'operaio con calma, prima che servano
+    folla().then(async (F) => { for (let v = 0; v < CAMMINATORI.length; v++) for (const lod of [1, 2]) { await F.anticipa('passo', v, lod); await new Promise((r) => setTimeout(r, 30)); F.camminatore(v, lod) } }).catch((e) => console.warn('[folla]', e))
     this.via = [vivo.su('sparo', () => (this.tace = 24)), vivo.su('paura', (e) => { if (e.perche !== 'rapina') this.tace = Math.max(this.tace, 12) })]
     // non si scia in mezzo alla festa
     const urto = mondo.urto.bind(mondo)

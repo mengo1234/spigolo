@@ -36,7 +36,7 @@ Se ti serve, unisci quel ramo nel tuo (`git merge origin/claude/<ramo>`); non ri
 | trusting-cray | `storia.js`, `incontri.js`, `dialogo.js`, `personaggi.js`, `volti.js`, `attori.js`, `comparse.js`, `figure.js` (disegni delle scelte) |
 | gallant-tesla | `luce.js`, `aria.js`: sole, cielo e luce a ogni ora; `rilievo.js`, `lontano.js`, `suolo.js`, `ombre-lontane.js` |
 | adoring-knuth | `fabbrica.js`, `muri-forme.js`, `pezzi.js`, `occlusione.js`, `edifici-livelli.js`: muri, tetti e finestre in rilievo |
-| in casa | `qualita.js` (livelli), `materia.js`, `grana.js`, `barriere.js`, `officina.js` (impianti), nuove soglie dei gesti |
+| in casa | `qualita.js` (livelli), `materia.js`, `grana.js`, `barriere.js`, `officina.js`, nuove soglie dei gesti |
 
 ### Incroci da rispettare
 - Persone: chi modifica `persone*.js` lo fa sul ramo stoic-mendel; gli altri le usano e basta.
@@ -45,7 +45,7 @@ Se ti serve, unisci quel ramo nel tuo (`git merge origin/claude/<ramo>`); non ri
 - Berretti e fasce: quelli di `berretti.js` valgono per testa rigida (giocatore, maestro, incontri); la gente delle feste ha i suoi, cuciti nella maglia unica della persona (`strumenti/gente/accessori.py`), perché costano zero disegni in più. Restano finché `berretti.js` non dà anche una versione da cucire.
 - Animali: si modificano solo su bold-curie.
 - Notte: `notte.js` decide quando e quanto; la luce a quell'ora la calcola `luce.js`, quando c'è.
-- `officina.js` è degli impianti: quello degli edifici prende un altro nome.
+- `officina.js` è dei livelli di grafica (prepara le figure in secondo piano): quello degli edifici prende un altro nome.
 - Ordine di unione previsto: lavori in casa, gente e caschi, sci e scarponi, animali, armi, stanchezza, storia, luce, edifici.
 
 ## Regole comuni

@@ -25,7 +25,7 @@ if (cosa === 'banco') {
 }
 
 const [cartella = 'prove/uscite/oggetti', scelti = ''] = arg; mkdirSync(cartella, { recursive: true })
-await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'")
+await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction("document.body.dataset.vivo")
 await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci'"); await new Promise((r) => setTimeout(r, 1500))
 await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important } .schermo, .schermo * { visibility: hidden !important }' })
 /** I soggetti: { x, z, su (quota del centro sopra la neve), da: [x, z] verso chi guarda, alto: camera sopra la neve } */

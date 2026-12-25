@@ -4,10 +4,11 @@
 import * as THREE from 'three'
 import { BORDI } from './paesaggio-misure.js'
 import { NATURA } from './natura.js'
+import { ombraCartelli } from './sole.js'
 
 const TASS = 160, PASSO = 5.1, LIMITE = 2070
 // Dove un livello lascia il posto al successivo, metri: chi arriva è pieno (a metà fascia) prima che l'altro cominci a sparire, così nessun albero diventa trasparente.
-const VICINO = [], MEDIO = [], LONTANO = [], SOTTOBOSCO = [], SUBITO = 950 // oltre SUBITO, al via, si riempie in pochi fotogrammi
+const VICINO = [], MEDIO = [], LONTANO = [], SOTTOBOSCO = [], SUBITO = 950, ABBONDA = 1.9 // oltre SUBITO, al via, si riempie in pochi fotogrammi
 function fasce() { // da src/natura.js: la sfumatura fra un livello e l'altro è una parte fissa della distanza
   const N = NATURA, f = (v, d, k) => { v[0] = d * (1 - k); v[1] = d * (1 + k) }
   f(VICINO, N.alberiVicini, 0.133); f(MEDIO, Math.max(N.alberiMedi, N.alberiVicini * 1.5), 0.085); f(LONTANO, N.alberiLontani, 0.061); f(SOTTOBOSCO, N.sottobosco * 0.86, 0.16)
@@ -269,7 +270,8 @@ export class Bosco {
     ARIA_BOSCO.uSole.value = mondo.volta?.material.uniforms?.uSole?.value ?? ARIA_BOSCO.uSole.value; ARIA_BOSCO.uVento.value = NATURA.vento
 
     const ombra = (o) => { o.castShadow = true; const da = o.geometry.userData.ombra; if (da) { o.onBeforeShadow = () => o.geometry.setDrawRange(da, Infinity); o.onAfterShadow = () => o.geometry.setDrawRange(0, Infinity) } return o } // l'ombra la danno alla neve; fra i rami c'è già il buio disegnato
-    const ist = (g, m, n) => {
+    const ist = (g, m, base) => {
+      const n = Math.ceil(base * ABBONDA) // posto anche per il livello più ricco
       const o = new THREE.InstancedMesh(g, m, n); o.frustumCulled = false; o.count = 0
       o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.instanceColor.setUsage(THREE.DynamicDrawUsage)
       this.scena.add(o); return o
@@ -405,6 +407,12 @@ export class Bosco {
     return [x, h + M.cunette(x, z, p.margine) - 0.02, z, 0.8 + 0.7 * caso(cx + 3, cz + 9), caso(cx, cz) * 6.283, 0.85 + 0.3 * caso(cz, cx), gx, gz]
   }
 
+  /** Gli alberi che `servono(…, true)` vorrà subito, una fila per volta. */
+  *spargi(x, z) {
+    const M = this.M, R = SUBITO + TASS * 1.5
+    for (let j = Math.max(0, Math.floor((z - R - M.min[1]) / TASS)); j <= Math.min(M.nz - 1, Math.floor((z + R - M.min[1]) / TASS)); j++) for (let i = Math.max(0, Math.floor((x - R - M.min[0]) / TASS)); i <= Math.min(M.nx - 1, Math.floor((x + R - M.min[0]) / TASS)); i++) if (!this.foreste.has(j * 100 + i)) yield* this.semina(i, j)
+  }
+
   /** I cartelli lontani di un quadrato di 2×2 tasselli: si costruiscono una volta e restano. */
   cartelli(I, J) {
     const M = this.M, dati = [], specie = []; let y0 = 1e9, y1 = -1e9
@@ -420,7 +428,7 @@ export class Bosco {
     g.setAttribute('albero', new THREE.InstancedBufferAttribute(new Float32Array(dati), 4)); g.setAttribute('specie', new THREE.InstancedBufferAttribute(new Float32Array(specie), 2)); g.instanceCount = dati.length / 4
     const cx = M.min[0] + (I * 2 + 1) * TASS, cz = M.min[1] + (J * 2 + 1) * TASS
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, (y0 + y1) / 2, cz), Math.hypot(TASS * 1.42, (y1 - y0) / 2) + 12)
-    const o = new THREE.Mesh(g, this.matLontano); o.matrixAutoUpdate = false; this.scena.add(o)
+    const o = new THREE.Mesh(g, this.matLontano); o.matrixAutoUpdate = false; o.customDepthMaterial = this.matOmbra ??= ombraCartelli(this.colori.texture, TIPI, this.M.sole0 ?? new THREE.Vector3(0, 1, 1)); this.scena.add(o)
     return o
   }
 
