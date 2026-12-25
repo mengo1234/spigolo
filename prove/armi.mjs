@@ -2,7 +2,6 @@
 // node prove/armi.mjs [conti] [gioco] [corpo] [gioco:nome,nome]   (senza niente: tutto; per gioco e corpo serve il server acceso; PORTA, CHROME, ANGOLO)
 const chiesti = process.argv.slice(2), fa = (n) => !chiesti.length || chiesti.some((c) => c.split(':')[0] === n), righe = []
 const nota = (ok, t, d = '') => { righe.push(!!ok); console.log(ok ? 'ok ' : 'NO ', t, d) }
-void pathToFileURL
 
 // ───────── I conti
 if (fa('conti')) {
