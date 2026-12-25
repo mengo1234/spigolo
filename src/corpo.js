@@ -163,6 +163,9 @@ export class Corpo {
       spostato: Math.hypot(g.cx - d.cx, (g.cy - d.cy) * 1.5) / d.spalleLarghe,
       visto: g.visto, polsiSu: g.polsiSu, yS: g.yS, yD: g.yD, anche: g.anche,
       braccia: braccia(c.w),
+      // per frenare: di quanto ti sei girato di lato (spalle e anche, + = a sinistra) e quanto hai allargato i piedi
+      lato: (g.giroSpalle - s.giroSpalle + g.giroAnche - s.giroAnche) / 2,
+      largo: (g.piedi / Math.max(g.spalleLarghe, 0.02)) / Math.max(s.piedi / Math.max(s.spalleLarghe, 0.02), 0.3),
     }
   }
 

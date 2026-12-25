@@ -21,6 +21,7 @@ import { scaricaRacines, Aperto, TINTA } from './aperto.js'
 import { Giro, Mappa } from './libero.js'
 import { PERCHE } from './caduta.js'
 import { Trick } from './trick.js'
+import { frenando } from './frenata.js'
 import { riempiRacines, genteInPista, incontri } from './avventura.js'
 
 const $ = (id) => document.getElementById(id)
@@ -209,7 +210,8 @@ function vista(d) {
   if (S.giro?.salita) return // in seggiovia ci si riposa
   if (S.salto && S.fase === 'scia' && S.d) { const g = S.corpo.grezze(c); if (g.visto > 0.35 && S.salto.passo(g, d.t) === 'stacco') S.d.salta() }
   const prof = S.lezione.tipo === 'profilo', m = prof ? S.corpo.profilo(c) : S.corpo.misura(c); if (!m) return
-  if (m.visto > 0.35) { S.ultimaPosa = ora; S.tornato = (S.tornato ?? 0) + dt } else S.tornato = 0
+  // Girato di lato per frenare, la gamba lontana si vede poco: non è un buon motivo per fermare il gioco.
+  if (m.visto > 0.35 || (Math.abs(m.lato ?? 0) > 18 && m.visto > 0.08)) { S.ultimaPosa = ora; S.tornato = (S.tornato ?? 0) + dt } else S.tornato = 0
   // Mani sopra la testa = pausa / riprendi, così non devi toccare il telefono.
   S.mani = m.polsiSu && !S.d?.trick ? (S.mani ?? 0) + dt : 0 // nel trick le mani al cielo non fermano il gioco
   if (S.mani > 1.1 && ora > (S.gestoDopo ?? 0)) { S.gestoDopo = ora + 2500; S.fase === 'scia' ? pausa('Alza di nuovo le mani sopra la testa per ripartire.') : riprendi(); return }
@@ -217,7 +219,7 @@ function vista(d) {
   S.prec = S.m; S.m = m
   if (S.lezione.tipo === 'gara') return
   if (prof) { S.stato = S.maestro.passo(m, dt); controlli(S.stato) } else {
-    if (!S.d.aria && !S.salto?.aria && !S.d.caduta && !S.d.trick) S.maestro.passo(m, S.d.spigolo, dt)
+    if (!S.d.aria && !S.salto?.aria && !S.d.caduta && !S.d.trick && !frenando(S.d)) S.maestro.passo(m, S.d.spigolo, dt)
     if (S.lezione.molla) S.ritmo.push([(m.piegaS + m.piegaD) / 2, 0.5 - 0.5 * Math.cos(S.d.s * 0.2992)])
     if (m.spostato > 1.3) { S.fuori = (S.fuori ?? 0) + dt; if (S.fuori > 2) { S.fuori = -8; voce.di('Torna sul segno di partenza'); avviso('Torna sul segno di partenza', 'info') } } else S.fuori = Math.min(0, (S.fuori ?? 0) + dt)
   }
