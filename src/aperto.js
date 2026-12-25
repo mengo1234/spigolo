@@ -16,7 +16,7 @@ import { GLSL_NEVE, tramaNeve } from './trame-neve.js'
 import { NEVE_FINE } from './natura.js'
 import { GLSL_GNEISS, tramaGneiss } from './pietra.js'
 
-const TASS = 160, DIST = 2.5, TRA = 19, SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
+const TASS = 160, BLOCCO = 4, DIST = 2.5, TRA = 19, SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
 export const TINTA = { blu: 0x1160c2, rossa: 0xd3231f, nera: 0x16191d }
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const caso = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n) }
@@ -333,20 +333,21 @@ export class Aperto {
   }
 
   terreno() {
-    this.matNeve = this.materialeNeve(); this.tasselli = new Map(); this.gruppoNeve = new THREE.Group(); this.scena.add(this.gruppoNeve)
+    this.matNeve = this.materialeNeve(); this.tasselli = new Map(); this.blocchi = new Map(); this.gruppoNeve = new THREE.Group(); this.scena.add(this.gruppoNeve)
     this.nx = Math.ceil((this.max[0] - this.min[0]) / TASS); this.nz = Math.ceil((this.max[1] - this.min[1]) / TASS)
     this.coda = []; this.fuochi = []
   }
 
-  tassello(i, j, n) {
-    const passo = TASS / n, x0 = this.min[0] + i * TASS, z0 = this.min[1] + j * TASS, W = n + 1, E = n + 3
+  /** `lati`: quanti tasselli prende per lato (i blocchi lontani sono un disegno solo). */
+  tassello(i, j, n, lati = 1) {
+    const passo = TASS * lati / n, x0 = this.min[0] + i * TASS, z0 = this.min[1] + j * TASS, W = n + 1, E = n + 3
     const alt = new Float32Array(E * E), mar = new Float32Array(E * E), lat = new Float32Array(E * E), p = {}
     for (let b = 0; b < E; b++) for (let a = 0; a < E; a++) {
       const x = Math.min(this.max[0], x0 + (a - 1) * passo), z = Math.min(this.max[1], z0 + (b - 1) * passo), k = b * E + a
       this.piste.vicina(x, z, p); mar[k] = p.margine; lat[k] = p.lat; alt[k] = this.grezza(x, z) + this.cunette(x, z, p.margine)
     }
     const nV = W * W + 4 * W, pos = new Float32Array(nV * 3), nor = new Float32Array(nV * 3), dati = new Float32Array(nV * 3), idx = []
-    const rado = n < 32 // il bosco al suolo serve solo a distanza
+    const rado = passo > 5.01 // il bosco al suolo serve solo a distanza
     for (let b = 0; b < W; b++) for (let a = 0; a < W; a++) {
       const k = b * W + a, e = (b + 1) * E + a + 1, x = Math.min(this.max[0], x0 + a * passo), z = Math.min(this.max[1], z0 + b * passo)
       pos.set([x, alt[e], z], k * 3)
@@ -373,19 +374,25 @@ export class Aperto {
   aggiornaNeve(x, z, tutto) {
     if (tutto || !this.coda.length) {
       this.coda.length = 0
-      for (let j = 0; j < this.nz; j++) for (let i = 0; i < this.nx; i++) {
+      for (let J = 0; J < this.nz; J += BLOCCO) for (let I = 0; I < this.nx; I += BLOCCO) { const qui = this.coda.length, blocco = this.blocchi.get(J * 100 + I); let grosso = true, vicina = 1e9
+      for (let j = J; j < Math.min(this.nz, J + BLOCCO); j++) for (let i = I; i < Math.min(this.nx, I + BLOCCO); i++) {
         const cx = this.min[0] + (i + 0.5) * TASS, cz = this.min[1] + (j + 0.5) * TASS, o = this.tasselli.get(j * 100 + i); let d = Math.hypot(cx - x, cz - z); for (const f of this.fuochi) d = Math.min(d, Math.hypot(cx - f[0], cz - f[1]))
         let n = d < 185 ? 64 : d < 420 ? 32 : d < 900 ? 16 : 8
         if (o && n < o.userData.n && d < (o.userData.n === 64 ? 215 : o.userData.n === 32 ? 470 : 980)) n = o.userData.n // un margine, per non fare avanti e indietro
-        if (!o || o.userData.n !== n) this.coda.push([d, i, j, n])
+        if (n > 8) grosso = false; vicina = Math.min(vicina, d); if (!o || o.userData.n !== n) this.coda.push([d, i, j, n])
       }
+      if (grosso) { this.coda.length = qui; if (!blocco) this.coda.push([vicina, I, J, 0]) } } // tutto lontano: un pezzo solo invece di sedici
       this.coda.sort((a, b) => b[0] - a[0])
     }
     let spesa = 0
     while (this.coda.length && (tutto || spesa < 4200)) {
-      const [, i, j, n] = this.coda.pop(), k = j * 100 + i, vecchio = this.tasselli.get(k), o = this.tassello(i, j, n)
-      if (vecchio) { this.gruppoNeve.remove(vecchio); vecchio.geometry.dispose() }
+      const [, i, j, n] = this.coda.pop(), k = j * 100 + i, togli = (o) => { this.gruppoNeve.remove(o); o.geometry.dispose() }, figli = (I, J) => { const f = []; for (let b = J; b < Math.min(this.nz, J + BLOCCO); b++) for (let a = I; a < Math.min(this.nx, I + BLOCCO); a++) f.push(b * 100 + a); return f }
+      if (!n) { const o = this.tassello(i, j, 8 * BLOCCO, BLOCCO); this.gruppoNeve.add(o); this.blocchi.set(k, o); for (const f of figli(i, j)) if (this.tasselli.has(f)) { togli(this.tasselli.get(f)); this.tasselli.delete(f) } spesa += 1300; continue }
+      const vecchio = this.tasselli.get(k), o = this.tassello(i, j, n)
+      if (vecchio) togli(vecchio)
       this.gruppoNeve.add(o); this.tasselli.set(k, o); spesa += n * n + 200
+      const I = i - i % BLOCCO, J = j - j % BLOCCO, B = this.blocchi.get(J * 100 + I); if (!B) continue
+      const F = figli(I, J).map((f) => this.tasselli.get(f)), pronti = F.every(Boolean); for (const f of F) if (f) f.visible = pronti; if (pronti) { togli(B); this.blocchi.delete(J * 100 + I) } // il blocco se ne va quando ci sono tutti i suoi pezzi
     }
   }
 
@@ -533,7 +540,7 @@ export class Aperto {
     const passo = Math.hypot(x - this.ultimo.x, z - this.ultimo.z)
     if (passo > 14) { this.ultimo.set(x, 0, z); this.segni?.aggiorna(x, z) }
     this.boschi.aggiorna(camera, t)
-    this.aggiornaRifugi(x, z); this.muoviImpianti(x, z, t, y); this.segni?.muovi(x, y, z, t); this.barriere?.muovi(t); this.paesaggio.aggiorna(x, z, t); this.contatti.aggiorna(x, z)
+    this.funi.guarda(camera); this.aggiornaRifugi(x, z); this.muoviImpianti(x, z, t, y); this.segni?.muovi(x, y, z, t); this.barriere?.muovi(t); this.paesaggio.aggiorna(x, z, t); this.contatti.aggiorna(x, z)
     const k = 96 / 2048 * 4; this.sole.target.position.set(Math.round(x / k) * k, Math.round(y / k) * k, Math.round(z / k) * k); this.sole.position.copy(this.sole.target.position).addScaledVector(SOLE, 130)
   }
 }

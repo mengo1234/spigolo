@@ -27,7 +27,7 @@ export const giroDi = (nome, capo) => { const g = GIRO[nome] ?? 2.6; return type
 // ───────── Materiali: pochi e in comune, il colore sta sui vertici. Una stazione intera sono pochissime maglie
 const std = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o })
 const CLASSI = {
-  gira: std({ metalness: 0.6, roughness: 0.42 }), // la puleggia: niente macchie nel mondo, scivolerebbero girando
+  gira: std({ metalness: 0.6, roughness: 0.42, userData: { piccola: true } }), // la puleggia: niente macchie nel mondo, scivolerebbero girando
   vetro: std({ metalness: 0.85, roughness: 0.08, envMapIntensity: 1.7, side: THREE.DoubleSide }),
   cristallo: std({ metalness: 0.4, roughness: 0.05, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }),
 }

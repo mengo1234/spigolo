@@ -48,7 +48,7 @@ export function tubi(linea, raggio, ogni = 48, lati = 6) {
 }
 
 /** Le maglie della fune, pronte da aggiungere alla scena. */
-export function fune(linea, materiale, raggio = 0.034, ogni = 48) {
+export function fune(linea, materiale, raggio = 0.034, ogni = 160) {
   return tubi(linea, raggio, ogni).map((g) => {
     const o = new THREE.Mesh(g, materiale); o.matrixAutoUpdate = false
     o.onBeforeRender = (r) => { r.getCurrentViewport(vista); alto.value = vista.w; via.value = MISURE.funeVia }
