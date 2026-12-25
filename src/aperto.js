@@ -83,12 +83,6 @@ export class Aperto {
 
   // ───────── Quote
   grezza(x, z) {
-    const s = this.scavo; if (!s || Math.abs(x - s.x) > 19 || Math.abs(z - s.z) > 19) return this.piega(x, z)
-    // attorno al terrazzino di Blosegg il riporto di neve si toglie: ai piedi del muro il terreno è già quello di cinque metri più in là
-    const dx = x - s.x, dz = z - s.z, r = Math.hypot(dx, dz), h = this.piega(x, z), verso = smooth(-6.4, -4.2, (dx * s.ux + dz * s.uz) * 8.6 / Math.max(r, 1)), k = smooth(4.6, 6.4, r) * (1 - smooth(10.5, 18.5, r)) * verso; if (k < 0.001) return h // lo scalino cade dentro il muro, sotto il piano: le maglie larghe della neve non lo bucano
-    const f = (Math.max(r, 8.6) + 6 * k) / r; return Math.min(h, h + (this.piega(s.x + dx * f, s.z + dz * f) - h) * k)
-  }
-  piega(x, z) {
     const M = this.M, w = M.w, q = this.q
     let u = (x - M.x0) / M.passo, v = (z - M.z0) / M.passo
     u = Math.min(w - 1.001, Math.max(0, u)); v = Math.min(M.h - 1.001, Math.max(0, v))
@@ -97,7 +91,7 @@ export class Aperto {
     return cubica(riga(-1), riga(0), riga(1), riga(2), b)
   }
   /** La neve: liscia in pista, con cunette e accumuli fuori. */
-  altezza(x, z) { const s = this.scavo; if (s && Math.hypot(x - s.x, z - s.z) < 8.55) return Math.max(s.h, this.piega(x, z)) // sul terrazzino si sta sul piano, non sulla scarpata che c'è sotto
+  altezza(x, z) {
     const p = this.piste.vicina(x, z, this._p); return this.grezza(x, z) + (this.celleStrada?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) ? 0 : this.cunette(x, z, p.margine)) }
   cunette(x, z, margine) { const k = this.lontanoDaStazioni(x, z); return k ? k * this.gobbette(x, z, margine) : 0 }
   /** Attorno alle stazioni la neve la spiana il gatto: niente gobbe (0) fino a 17 m, poi tornano piano. («battuto» è già dei percorsi segreti) */
@@ -150,7 +144,6 @@ export class Aperto {
     }
     livella(this)
     const b = this.impianti.find((i) => i.nome === 'Blosegg'); if (b) fai(...this.accanto(b, 'valle', 0, 0.8), 9.6, 5, this.grezza(...this.accanto(b, 'valle', -11, -4))) // il terrazzino di Blosegg: alla quota del parcheggio, sopra la strada
-    if (b) { const [x, z] = this.accanto(b, 'valle', 0, 0.8); this.scavo = { x, z, ux: -b.ux, uz: -b.uz, h: this.grezza(...b.valle) } }
     for (const i of this.impianti) this.corsia(i)
   }
   /** Sotto la fune, negli ultimi metri prima dell'arrivo, il gatto toglie il dosso: gli sci di chi sale non devono finire nella neve. */

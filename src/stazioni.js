@@ -561,29 +561,6 @@ function baracca(C, x, z) {
   const qx = x + 0.2, qz = z - 4.1, q = C.suolo(qx, qz); C.add([[cil(0.62, 0.62, 2.0, 18), qx, q + 0.95, qz, 0, 0, PI / 2]], C.bianco); C.add([[scatola(0.14, 0.7, 1.0), qx - 0.6, q + 0.2, qz], [scatola(0.14, 0.7, 1.0), qx + 0.6, q + 0.2, qz]], C.cemento); C.add([[scatola(1.7, 0.14, 0.6, 0.06), qx, q + 1.58, qz]], C.neve)
   const ceppi = [[], []], lx = x - w / 2 - 0.45; for (let r = 0; r < 6; r++) for (let k = 0; k < 14; k++) ceppi[(r * 3 + k * 5) % 2].push([cil(0.105, 0.105, 0.7, 6), lx, C.suolo(lx, z) + 0.12 + r * 0.19, z - 1.5 + k * 0.21 + (r % 2) * 0.1, 0, 0, PI / 2]); C.minuto(ceppi[0], C.larice, true); C.minuto(ceppi[1], C.legno, true); C.add([[scatola(0.9, 0.16, 3.2, 0.06), lx, C.suolo(lx, z) + 1.3, z]], C.neve)
 }
-/** Blosegg a valle sta su un terrazzino sopra il parcheggio: dove il terreno cade si regge col muro di pietra e cemento, ringhiera in cima e passerella verso la strada. */
-function muraglione(C) {
-  const N = 30, R = 8.6, Z0 = 0.8, P = Array.from({ length: N + 1 }, (_, i) => { const a = -0.6 + i / N * (PI + 1.2); return [Math.cos(a) * R, Z0 + Math.sin(a) * R] }), giu = P.map(([x, z]) => Math.min(C.suolo(x * 1.12, Z0 + (z - Z0) * 1.12), C.suolo(x * 1.35, Z0 + (z - Z0) * 1.35)))
-  const blocchi = [[], [], []], cordolo = [], ferri = [], neve = []; let da = -1, a = -1
-  for (let i = 0; i < N; i++) {
-    const [x0, z0] = P[i], [x1, z1] = P[i + 1], h = Math.min(giu[i], giu[i + 1]); if (h > -0.6) continue
-    if (da < 0) da = i; a = i
-    const L = Math.hypot(x1 - x0, z1 - z0), g = Math.atan2(-(z1 - z0), x1 - x0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, fondo = h - 0.8, righe = Math.max(1, Math.round((0 - fondo) / 0.55))
-    for (let r = 0; r < righe; r++) for (let k = 0; k < 2; k++) blocchi[Math.floor(caso(i * 7 + r * 3 + k) * 3)].push([scatola(L / 2 - 0.03, -fondo / righe - 0.03, 0.5 + 0.1 * caso(i + r * 9 + k)), cx + (x1 - x0) / L * (k - 0.5) * L / 2, fondo + (r + 0.5) * -fondo / righe, cz + (z1 - z0) / L * (k - 0.5) * L / 2, 0, g])
-    cordolo.push([scatola(L + 0.06, 0.24, 0.62), cx, 0.1, cz, 0, g]); neve.push([scatola(L * 0.96, 0.1, 0.42, 0.04), cx, 0.25, cz, 0, g])
-    for (const y of [0.62, 1.12]) ferri.push([asta([x0, y + 0.1, z0], [x1, y + 0.1, z1], 0.024, 5)]); ferri.push([asta([x0, 0.1, z0], [x0, 1.22, z0], 0.026, 5)])
-  }
-  if (da < 0) return
-  blocchi.forEach((q, i) => C.add(q, [T('sasso', 0xa9a69d), T('sasso', 0x98948a), T('sasso', 0xb6b0a2)][i])); C.add(cordolo, C.cemento); C.add(neve, C.neve, false); C.minuto(ferri, C.verde, true); C.G.userData.muri.push({ p: P.slice(da, a + 2), tipo: 'ferro', alto: 1.3 })
-  { // il terrapieno dietro il muro: piano, fin sotto la stazione
-    const pos = []; for (let i = 0; i < N; i++) { if (Math.min(giu[i], giu[i + 1]) > -0.03) continue; const A = P[i], B = P[i + 1]; pos.push(0, 0.02, 0.4, B[0], 0.02, B[1], A[0], 0.02, A[1]) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); C.add([[g]], C.neve, false)
-  }
-  // la passerella verso il parcheggio: dalla parte dove di là si torna prima alla stessa quota, e fin dove tocca terra
-  let i = -1, L = 9; P.forEach(([x, z], k) => { const v = Math.hypot(x, z - Z0); if (giu[k] < -0.5) for (let q = 1.5; q < L; q += 0.25) if (Math.abs(C.suolo(x * (R + q) / v, Z0 + (z - Z0) * (R + q) / v)) < 0.32) { L = q; i = k } }); if (i < 0) return
-  L += 0.9; const [px, pz] = P[i], v = Math.hypot(px, pz - Z0), ux = px / v, uz = (pz - Z0) / v, giro = Math.atan2(ux, uz), assi = [], par = [], fine = C.suolo(px + ux * L, pz + uz * L) + 0.02, y = (q) => 0.14 + (fine - 0.14) * Math.max(0, q) / L, n = Math.round((L + 0.6) / 0.28), campi = Math.max(1, Math.round((L + 0.4) / 1.4))
-  for (let k = 0; k < n; k++) { const q = -0.6 + k * 0.28; assi.push([scatola(1.7, 0.06, 0.25), px + ux * q, y(q), pz + uz * q, 0, giro]) } C.add(assi, C.asse, false)
-  for (const l of [-0.85, 0.85]) { const A = (q, su) => [px + ux * q + uz * l, y(q) + su, pz + uz * q - ux * l]; for (const h of [0.55, 1.05]) par.push([asta(A(-0.6, h), A(L - 0.2, h), 0.024, 5)]); for (let k = 0; k <= campi; k++) { const q = -0.6 + (L + 0.4) * k / campi; par.push([asta(A(q, -0.05), A(q, 1.05), 0.024, 5)]) } par.push([asta(A(-0.6, -0.1), A(L - 0.1, -0.1), 0.08, 6)]) } C.minuto(par, C.verde, true)
-}
 /** Blosegg, la vecchia biposto ad ammorsamento fisso: ferro verde scuro, disco tondo sulla puleggia, casotto di legno. */
 function blo(C, capo) {
   const y = C.corda(-3.4)
@@ -594,7 +571,6 @@ function blo(C, capo) {
     const costole = []; for (let k = 0; k < 12; k++) costole.push([scatola(2.8, 0.12, 0.05), Math.cos(k * PI / 6) * 1.7, y + 0.27, -3.4 - Math.sin(k * PI / 6) * 1.7, 0, k * PI / 6]); C.minuto(costole, C.scuro)
     casotto(C, -6.1, -2, { stile: 'legno', w: 2.4, d: 2.8 }); C.steccato([[-4.8, -9.6], [-4.8, -4]]); C.steccato([[-4.8, 0], [-4.8, 4]]); C.steccato([[4.6, 1.5], [4.6, 8]]); C.add([[scatola(2.0, 0.2, 2.6), -DIST - 0.1, -0.04, -2.2]], C.nero, false); C.coda = [[-2.9, 2.4], [-2.0, 2.7], [-2.8, 4.6]]
     C.paletto(-4.2, -5.2); C.cartelli([[60, -4.2, 2.0, -5.12, 0], [62, -4.2, 1.4, -5.12, 0, 0.5]]); C.paletto(-4.9, 5.5, 3.4, C.verde); C.paletto(-0.9, 5.5, 3.4, C.verde); C.scritta('Blosegg', 'Seggiovia biposto', 4.2, -2.9, C.suolo(-2.9, 5.5) + 2.95, 5.56, 0, { fondo: '#f4f6f4', tinta: '#1d4a34', sotto: '#1d4a34' })
-    muraglione(C)
   } else {
     // davanti alla puleggia il portale quadrato di trave (la sua ombra si vede dall'alto), di fianco la baracca col tetto verde, il serbatoio e la legnaia
     for (const l of [-1, 1]) { C.add([[scatola(0.26, y + 2.1, 0.26), l * 3.6, (y + 1.5) / 2 - 0.3, 0.6]], C.verde); C.plinto(l * 3.6, 0.6, 0.9, 0.9, 0.3, 0.15) } C.add([[scatola(7.5, 0.28, 0.28), 0, y + 1.35, 0.6], [scatola(7.5, 0.2, 0.2), 0, y + 0.75, 0.6]], C.verde); C.minuto([-2.4, -1.2, 0, 1.2, 2.4].map((u) => [scatola(0.1, 0.5, 0.1), u, y + 1.05, 0.6]), C.verde)
