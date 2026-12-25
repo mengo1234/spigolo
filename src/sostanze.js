@@ -58,7 +58,7 @@ export function tipografia() {
   if (_tipo) return _tipo
   const q = ARREDO.stampe, L = 2048 * q, A = 4096 * q, tela = document.createElement('canvas'), alti = new Uint16Array(L / 8), zone = new Map(); tela.width = L; tela.height = A // alti: fin dove è occupata ogni striscia di otto punti
   const mappa = new THREE.CanvasTexture(tela), x = tela.getContext('2d'); mappa.colorSpace = THREE.SRGBColorSpace; mappa.anisotropy = 8
-  _tipo = { mappa, zone, get libero() { return 1 - Math.max(...alti) / A }, zona(chiave, w0, h0, disegna) {
+  _tipo = { mappa, zone, get libero() { return 1 - alti.reduce((s, a) => s + a, 0) / alti.length / A }, zona(chiave, w0, h0, disegna) {
     const gia = zone.get(chiave); if (gia) return gia
     const w = Math.ceil(w0 * q), h = Math.ceil(h0 * q), n = Math.ceil((w + 4) / 8), s = { x: 0, y: 1e9 }; let spreco = 1e9
     for (let i = 0; i + n <= alti.length; i++) { let y = 0; for (let k = i; k < i + n; k++) y = Math.max(y, alti[k]); if (y > s.y) continue; let v = 0; for (let k = i; k < i + n; k++) v += y - alti[k]; if (y < s.y || v < spreco) { s.y = y; s.x = i * 8; spreco = v } } // il posto più in alto, e a parità quello che spreca meno
