@@ -42,6 +42,7 @@ const accoda = (f) => { coda.push(f); if (!gira) { gira = true; setTimeout(avant
 function avanti() { const t = performance.now(); while (coda.length && performance.now() - t < 3) coda.shift()(); if (coda.length) setTimeout(avanti, 16); else gira = false }
 /** Quando non c'è più niente in lavorazione (per le prove). */
 export const finito = async () => { while (coda.length || attese.size) await new Promise((r) => setTimeout(r, 60)) }
+globalThis.__fabbrica = { finito }
 
 // ───────── Le maglie
 const passa = () => { TEMPO.value = (performance.now() / 1000) % 3600 }

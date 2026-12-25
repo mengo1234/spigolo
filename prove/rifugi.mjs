@@ -39,7 +39,7 @@ for (const [nome, R] of Object.entries(RIFUGI)) {
     M.prepara(c.p[0], c.p[1]); await M.pronto; M.prepara(c.p[0], c.p[1]); M.paesaggio.filari?.aggiorna(c.p[0], c.p[1], true)
     for (const q of M.case) for (const s of q.o?.children[0].children ?? []) if (s.isSprite) s.visible = false // niente cartellini col nome
     // l'ombra negli angoli si calcola a fettine: si aspetta
-const F = await import('/src/fabbrica.js'); window.__F = F; await F.finito()
+await window.__fabbrica.finito()
     return true
   }, nome); void m
   for (const [k, che] of [['f', 'fronte'], ['s', 'spigolo'], ['e', 'entrata']]) for (const d of DIST) {
@@ -50,7 +50,7 @@ const F = await import('/src/fabbrica.js'); window.__F = F; await F.finito()
       const ty = q + y0 + (d < 3 ? 1.35 : d < 8 ? 1.9 : d < 20 ? 3 : 4)
       sc.c.position.set(X, y, Z); sc.c.up.set(0, 1, 0); sc.c.fov = d > 30 ? 34 : d > 8 ? 55 : 60; sc.c.near = 0.1; sc.c.far = 60000; sc.c.updateProjectionMatrix(); sc.c.lookAt(TX, ty, TZ)
       for (let i = 0; i < 3 || (M.boschi?.coda?.length && i < 600); i++) M.aggiorna(sc.c, { x: X, y, z: Z }, 3)
-      for (let i = 0; i < 2; i++) { M.paese?.quartiere?.aggiorna(X, Z, true); for (const q of M.case) q.distanza?.(Math.hypot(q.p[0] - X, q.p[1] - Z), X, Z); await window.__F.finito() } M.paese?.quartiere?.aggiorna(X, Z, true); for (const q of M.case) q.distanza?.(Math.hypot(q.p[0] - X, q.p[1] - Z), X, Z)
+      for (let i = 0; i < 2; i++) { M.paese?.quartiere?.aggiorna(X, Z, true); for (const q of M.case) q.distanza?.(Math.hypot(q.p[0] - X, q.p[1] - Z), X, Z); await window.__fabbrica.finito() } M.paese?.quartiere?.aggiorna(X, Z, true); for (const q of M.case) q.distanza?.(Math.hypot(q.p[0] - X, q.p[1] - Z), X, Z)
       sc.r.info.autoReset = false; sc.r.info.reset(); sc.r.shadowMap.needsUpdate = true; sc.r.render(M.scena, sc.c); const o = { tri: sc.r.info.render.triangles, chiamate: sc.r.info.render.calls }
       const u = sc.r.domElement.toDataURL('image/jpeg', 0.9); sc.r.info.autoReset = true; return { ...o, u }
     }, [R[k], R.y, d])

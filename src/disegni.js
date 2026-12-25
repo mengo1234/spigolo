@@ -73,6 +73,8 @@ export function muratura() {
     if (f.includes('vAO')) f = f.replace(/posata\*=vColor\.a;/, 'posata*=vColor.a*smoothstep(.5,.8,vAO);') // sotto le gronde la neve non arriva
     f = sost(f, '#include <roughnessmap_fragment>', 'float roughnessFactor=RUV[st];'); f = sost(f, '#include <metalnessmap_fragment>', 'float metalnessFactor=MET[st];')
     f = sost(f, '#include <emissivemap_fragment>', 'if(st==9) totalEmissiveRadiance+=vColor.rgb*1.15;')
+    // la neve al sole rimanda la luce in su, sulle pareti in ombra: così la pietra e le assi si leggono anche dietro casa
+    f = sost(f, '#include <aomap_fragment>', `{ vec3 nW=inverseTransformDirection(normal,viewMatrix); float su=.5-.5*nW.y; reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.95,.88)*(.05+.42*su*su)${f.includes('vAO') ? '*smoothstep(.2,1.,vAO)' : ''}; }\n#include <aomap_fragment>`)
     f = sost(f, '#include <normal_fragment_maps>', `{ vec3 rn=vec3(rnm.xy*2.-1.,0.); rn.z=sqrt(max(.05,1.-dot(rn.xy,rn.xy))); vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec2 s0=dFdx(vUvM), s1=dFdy(vUvM);
       if(fo>=0){ vec3 a=cross(q1,normal), b=cross(normal,q0), T=a*s0.x+b*s1.x, B=a*s0.y+b*s1.y; float dd=max(dot(T,T),dot(B,B)); if(dd>0.){ dd=inversesqrt(dd); normal=normalize(T*dd*rn.x+B*dd*rn.y+normal*rn.z); } }
       if(st==7&&lungi<${crosta}){ // la neve vera non è liscia: gobbe del vento, crosta, grani

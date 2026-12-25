@@ -122,10 +122,10 @@ export class Cantiere {
     this.pila.push(this.M4.clone()); this.M4.multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z)); fai(); this.M4 = this.pila.pop()
   }
   /** Tronco o palo tondo fra due punti, liscio, con la vena per il lungo. */
-  tondo(A, B, r, m, lati = 8, r2 = r, tappi = true) {
+  tondo(A, B, r, m, lati = 8, r2 = r, tappi = true, muro = false) {
     const a = V(A), b = V(B), d = b.clone().sub(a), L = d.length(), t = d.normalize(), S = Math.abs(t.y) > 0.9 ? V([1, 0, 0]) : V([0, 1, 0]), X = new THREE.Vector3().crossVectors(S, t).normalize(), Y = new THREE.Vector3().crossVectors(t, X)
     const F = this.foglio(m), col = this.tinta(m), s = m.base.userData.metri, u0 = caso(this.n * 3.3) * 5, tav = Math.floor(caso(this.n * 7.7) * TAVOLE)
-    if (m.base.userData.tipo === 'legno' && r >= 0.05) this.segna({ k: 'tronco', A, B, r, r2, col, tav, u0, tappi, X: [X.x, X.y, X.z], Y: [Y.x, Y.y, Y.z] })
+    if (m.base.userData.tipo === 'legno' && r >= 0.05) this.segna({ k: 'tronco', A, B, r, r2, col, tav, u0, tappi, fuori: muro ? Math.atan2(Y.z, X.z) || 2 * PI : 0, X: [X.x, X.y, X.z], Y: [Y.x, Y.y, Y.z] })
     const N = (k) => { const w = k / lati * 2 * PI; return [X.x * Math.cos(w) + Y.x * Math.sin(w), X.y * Math.cos(w) + Y.y * Math.sin(w), X.z * Math.cos(w) + Y.z * Math.sin(w)] }
     const P = (e, n) => { const o = e ? b : a, q = e ? r2 : r; return [o.x + n[0] * q, o.y + n[1] * q, o.z + n[2] * q] }, v = (k) => (tav + 0.15 + 0.75 * Math.abs(((2 * k / lati) % 2) - 1)) / TAVOLE
     for (let k = 0; k < lati; k++) {
@@ -156,7 +156,7 @@ const norma = (a, b, c) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2]
 
 // ───────── Muri con le aperture
 /** Una facciata nel piano z = 0, che guarda +z. `cima` = spezzata del bordo di sopra; `fasce` = [{ a, m, sp, tronchi }] dal basso; `ap` = aperture (y dal pavimento). */
-export function faccia(C, M, { w, y0, cima, fasce, ap = [] }) {
+export function faccia(C, M, { w, y0, cima, fasce, ap = [], angoli = false, par = 0 }) {
   const alto = (x) => { for (let i = 1; i < cima.length; i++) if (x <= cima[i][0] + 1e-6) { const [a, b] = [cima[i - 1], cima[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0] || 1) } return cima.at(-1)[1] }
   let da = y0
   for (const f of fasce) {
@@ -168,24 +168,36 @@ export function faccia(C, M, { w, y0, cima, fasce, ap = [] }) {
     for (let i = 1; i < X.length; i++) {
       const [x0, x1] = [X[i - 1], X[i]]; if (x1 - x0 < 1e-4) continue
       const t0 = Math.min(a, alto(x0)), t1 = Math.min(a, alto(x1)), xm = (x0 + x1) / 2; if ((t0 + t1) / 2 <= da + 1e-4) continue
-      let y = da; const cuci = (b0, b1) => { if ((b0 + b1) / 2 > y + 1e-3) C.quad(M0, [x0, y, sp], [x1, y, sp], [x1, b1, sp], [x0, b0, sp], null, col) }
+      C.zitto++; let y = da; const cuci = (b0, b1) => { if ((b0 + b1) / 2 > y + 1e-3) C.quad(M0, [x0, y, sp], [x1, y, sp], [x1, b1, sp], [x0, b0, sp], null, col) }
       for (const q of mie.filter((q) => xm > q.x - q.w / 2 && xm < q.x + q.w / 2).sort((p, q) => p.y - q.y)) { cuci(q.y, q.y); y = Math.max(y, q.y + q.h) }
-      cuci(t0, t1)
+      cuci(t0, t1); C.zitto--
+    }
+    const tipo = f.m.base.userData.tipo; if (!f.tronchi && tipo in VESTITI) { // la commessa per pezzi.js: la fascia intera, col profilo di sopra e i buchi delle aperture
+      const su = [...new Set([-w / 2, w / 2, ...cima.map((p) => p[0]), ...X])].filter((x) => x >= -w / 2 - 1e-6 && x <= w / 2 + 1e-6).sort((p, q) => q - p).map((x) => [x, Math.min(a, alto(x)), sp]).filter((p) => p[1] > da + 1e-4), R = []
+      for (const p of su) { const b = R.at(-1), c = R.at(-2); if (b && c && Math.abs((b[0] - c[0]) * (p[1] - c[1]) - (b[1] - c[1]) * (p[0] - c[0])) < 1e-6) R.pop(); R.push(p) }
+      const sotto = (x) => [x, da, sp], pieno = su.length && su[0][0] >= w / 2 - 1e-3, inizio = su.length && su.at(-1)[0] <= -w / 2 + 1e-3
+      if (su.length > 1) for (const Q of convessi([pieno ? sotto(w / 2) : null, ...R, inizio ? sotto(-w / 2) : null].filter(Boolean), da, sp)) C.segna({ k: 'piano', tipo, vert: !!f.m.vert, col, N: [0, 0, 1], p: Q, buchi: mie.map((q) => [q.x - q.w / 2, q.y, q.x + q.w / 2, q.y + q.h]), sx: angoli, dx: angoli, par, alto: 0.85 })
     }
     if (sp && da > y0) C.quad(M.scuro, [-w / 2, da, 0], [w / 2, da, 0], [w / 2, da, sp], [-w / 2, da, sp]) // il gocciolatoio sotto il rivestimento
     if (f.tronchi) { // tronchi tondi, interrotti dalle aperture; le teste sporgono agli angoli una fila sì e una no
       const r = f.tronchi, passo = r * 1.86
-      for (let y = da + r * 0.9, k = 0; y < Math.min(a, Math.max(...cima.map((p) => p[1]))) - r * 0.4; y += passo, k++) {
-        let l = -w / 2 - (k % 2 ? 0.28 : -0.02), d = w / 2 + (k % 2 ? 0.28 : -0.02)
+      for (let y = da + r * (0.9 - par * 0.93), k = 0; y < Math.min(a, Math.max(...cima.map((p) => p[1]))) - r * 0.4; y += passo, k++) {
+        const esce = angoli ? 0.2 + 0.09 * caso(k * 3.7 + par) : -0.02; let l = -w / 2 - esce, d = w / 2 + 0.2 * (angoli ? 1 + 0.45 * caso(k * 5.3 + par) : -0.1)
         if (cima.length === 3) { const larg = Math.max(0, (cima[1][1] - y - r) / (cima[1][1] - cima[0][1])) * w / 2; if (larg < w / 2) { l = -larg; d = larg } }
         if (d - l < 0.5) continue
-        let x = l; for (const q of mie.filter((q) => y > q.y - r * 0.6 && y < q.y + q.h + r * 0.6).sort((p, q) => p.x - q.x)) { const e = q.x - q.w / 2 - 0.06; if (e - x > 0.1) C.tondo([x, y, sp], [e, y, sp], r, f.m, 8); x = Math.max(x, q.x + q.w / 2 + 0.06) }
-        if (d - x > 0.1) C.tondo([x, y, sp], [d, y, sp], r, f.m, 8)
+        let x = l; for (const q of mie.filter((q) => y > q.y - r * 0.6 && y < q.y + q.h + r * 0.6).sort((p, q) => p.x - q.x)) { const e = q.x - q.w / 2 - 0.06; if (e - x > 0.1) C.tondo([x, y, sp], [e, y, sp], r, f.m, 8, r, true, true); x = Math.max(x, q.x + q.w / 2 + 0.06) }
+        if (d - x > 0.1) C.tondo([x, y, sp], [d, y, sp], r, f.m, 8, r, true, true)
       }
     }
     for (const q of mie) if (q.y >= da - 1e-6) apertura(C, M, q, f)
     da = a
   }
+}
+const VESTITI = { pietra: 1, conci: 1, legno: 1, scandole: 1 }
+/** Un profilo che sale e scende si divide in trapezi; se è già convesso resta intero. */
+function convessi(R, da, sp) {
+  const n = R.length; let ok = true; for (let i = 0; i < n; i++) { const a = R[i], b = R[(i + 1) % n], c = R[(i + 2) % n]; if ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) < -1e-6) ok = false }
+  if (ok) return [R]; const su = R.filter((p) => p[1] > da + 1e-4), o = []; for (let i = 1; i < su.length; i++) { const a = su[i - 1], b = su[i]; if (a[0] - b[0] > 1e-3) o.push([[a[0], da, sp], a, b, [b[0], da, sp]]) } return o
 }
 /** Finestre, porte e vetrate dentro il muro: spalle, vetro con la stanza dietro, telaio, davanzale con la neve, imposte, fiori. */
 function apertura(C, M, q, f) {
@@ -357,9 +369,9 @@ export function corpo(C, M, o) {
       const cima = mono != null ? (k === 'f' || k === 'r' ? [[-L / 2, alto + (k === 'f' ? 0 : mono)], [L / 2, alto + (k === 'f' ? 0 : mono)]] : [[-L / 2, alto + (k === 'd' ? 0 : mono)], [L / 2, alto + (k === 'd' ? mono : 0)]]) : (k === 'f' || k === 'r') && pend && copri !== null ? [[-L / 2, alto], [0, alto + col], [L / 2, alto]] : [[-L / 2, alto], [L / 2, alto]]
       C.entro(cx, 0, cz, g, () => {
         const mie = (ap[k] ?? []).map((q) => ({ ...q, y: y + (q.y ?? 0), terra: q.terra ?? (q.y ?? 0) < 0.3 }))
-        faccia(C, M, { w: L, y0: y, cima, fasce: Y(k), ap: mie })
+        faccia(C, M, { w: L, y0: y, cima, fasce: Y(k), ap: mie, angoli: !muto, par: k === 'd' || k === 's' ? 1 : 0 })
         if (base) { // la fondazione: scende sotto la neve, un filo più larga del muro
-          const S = 0.07, H = y + zoccolo, porte = mie.filter((q) => q.y < H).sort((a, b) => a.x - b.x); let u = -L / 2 - S; const pezzo = (a, b, top) => { if (b - a > 0.02) { C.quad(base, [a, y - giu, S], [b, y - giu, S], [b, top, S], [a, top, S]); C.quad(base, [a, top, S], [b, top, S], [b, top, -0.02], [a, top, -0.02]) } }
+          const S = 0.07, H = y + zoccolo, par = k === 'd' || k === 's' ? 1 : 0, porte = mie.filter((q) => q.y < H).sort((a, b) => a.x - b.x); let u = -L / 2 - S; const pezzo = (a, b, top) => { if (b - a > 0.02) { C.quad(base, [a, y - giu, S], [b, y - giu, S], [b, top, S], [a, top, S], null, undefined, { sx: !muto && a < -L / 2, dx: !muto && b > L / 2, par, alto: 1.25 }); C.quad(base, [a, top, S], [b, top, S], [b, top, -0.02], [a, top, -0.02]) } }
           for (const q of porte) { pezzo(u, q.x - q.w / 2, H); pezzo(q.x - q.w / 2, q.x + q.w / 2, q.y); u = q.x + q.w / 2 } pezzo(u, L / 2 + S, H)
         }
       })
@@ -415,7 +427,7 @@ export function terrazza(C, M, { x0, x1, z0, z1, y = 0.57, giu = 2.4, piano = 'a
   C.impronta((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0)
   const p = piano === 'lastre' ? M.lastre : m
   C.quad(p, [x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0])
-  for (const [a, b] of [[[x0, z1], [x1, z1]], [[x1, z1], [x1, z0]], [[x0, z0], [x0, z1]], [[x1, z0], [x0, z0]]]) { C.quad(muro, [a[0], y - giu, a[1]], [b[0], y - giu, b[1]], [b[0], y - 0.12, b[1]], [a[0], y - 0.12, a[1]]) }
+  for (const [a, b] of [[[x0, z1], [x1, z1]], [[x1, z1], [x1, z0]], [[x0, z0], [x0, z1]], [[x1, z0], [x0, z0]]]) { C.quad(muro, [a[0], y - giu, a[1]], [b[0], y - giu, b[1]], [b[0], y - 0.12, b[1]], [a[0], y - 0.12, a[1]], null, undefined, { sx: 1, dx: 1, par: a[1] === b[1] ? 0 : 1, alto: 1.3 }) }
   if (pestata) { const e = 0.02, k = 3.1; C.quad({ ...M.pesta, neve: pestata }, [x0, y + e, z1], [x1, y + e, z1], [x1, y + e, z0], [x0, y + e, z0], [[x0 / k, -z1 / k], [x1 / k, -z1 / k], [x1 / k, -z0 / k], [x0 / k, -z0 / k]]) }
   const o = 0.05; C.asta([x0 - o, y - 0.06, z1 + o], [x1 + o, y - 0.06, z1 + o], 0.12, 0.13, M.scuro); C.asta([x1 + o, y - 0.06, z1], [x1 + o, y - 0.06, z0], 0.12, 0.13, M.scuro); C.asta([x0 - o, y - 0.06, z1], [x0 - o, y - 0.06, z0], 0.12, 0.13, M.scuro)
   if (recinto) { if (lati.f) parapetto(C, M, [[x0, z1], [x1, z1]], y, { ...recinto, varchi: varchi.map(([a, b]) => [a - x0, b - x0]) }); if (lati.d) parapetto(C, M, [[x1, z1], [x1, z0]], y, recinto); if (lati.s) parapetto(C, M, [[x0, z0], [x0, z1]], y, recinto) }
