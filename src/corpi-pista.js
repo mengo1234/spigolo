@@ -3,7 +3,6 @@
 // gomiti, ginocchia, piedi, sci, bastoni) e il corpo ci arriva con la cinematica inversa; fra una figura e l'altra si passa sciogliendo.
 // Chi è spaventato o colpito (n.azione) lo veste corpo-vero.js: qui lo si lascia stare. Il metodo dei punti è quello di quel file.
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as K from './persone-corpo.js'
 import { Posa, spegni } from './persone-ossa.js'
 import { tinteggia, vesti } from './persone-guardaroba.js'
@@ -11,11 +10,10 @@ import { misuraCapo, misuraSchiena, livelloDi } from './persone.js'
 import { zainoGente } from './persone-cose.js'
 import { qualita } from './qualita.js'
 import { sarto as F } from './folla.js'
-import { Banco, bastone, materiali, piede, attrezziPronti } from './attrezzi.js'
+import { PIEDI_TAVOLA, geometriaGente, materiaGente, sceltaGente } from './attrezzi-gente.js'
+import { geometriaBastone } from './attacchi.js'
 import { casco, occhiali } from './caschi.js'
 import { cappello } from './berretti.js'
-import { geometriaSci } from './sciatore.js'
-import { Tavola, PASSO, SOPRA, ATTACCHI } from './tavola-3d.js'
 
 /**
  * Quanti e fin dove, per livello di grafica:
@@ -29,7 +27,7 @@ export const QUALITA_PISTA = {
   alta: { quanti: 4, tieni: 6, entra: 18, fine: 5, caschi: [1, 2], ms: 2 },
   ultra: { quanti: 9, tieni: 14, entra: 40, fine: 14, caschi: [0, 1], ms: 4 },
 }
-const N = 83, LIV = 215 * 4, TALLONE = 0.055, CARNAGIONE = [0xc9a08c, 0xc9a08c, 0xb98a72, 0xc7a797, 0xa9775a, 0x8a5d42, 0xbf9079, 0x6b4531]
+const N = 83, LIV = 215 * 4, AVANTI = 0.03, SOPRA = 0.036, CARNAGIONE = [0xc9a08c, 0xc9a08c, 0xb98a72, 0xc7a797, 0xa9775a, 0x8a5d42, 0xbf9079, 0x6b4531]
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q_ = () => new THREE.Quaternion(), Y = V(0, 1, 0), MEZZO = Q_().setFromAxisAngle(Y, Math.PI), M4 = new THREE.Matrix4(), UNO = V(1, 1, 1), respiro = () => new Promise((r) => setTimeout(r, 0))
 
 // ───────── Le mosse come numeri
@@ -45,7 +43,7 @@ function punti(mossa, prima, k) {
   if (J.tavola) { // le punte dei piedi stanno sempre dalla stessa parte, e ogni piede sta nel suo attacco (folla.js li mette accanto)
     const T = J.tavola.q.clone(), punte = V(0, 0, 1).applyQuaternion(J.piedi[0].q).add(V(0, 0, 1).applyQuaternion(J.piedi[1].q)); if (punte.dot(V(1, 0, 0).applyQuaternion(T)) < 0) T.multiply(MEZZO); v(76, J.tavola.p); r(79, T)
     const da = J.piedi[0].p.clone().sub(J.piedi[1].p).dot(V(0, 0, 1).applyQuaternion(T)) < 0 ? 0 : 1
-    for (let i = 0; i < 2; i++) { const n = i ? 1 - da : da; v(27 + i * 3, V(-0.05, F.SUOLA + SOPRA - 0.022, n ? PASSO : -PASSO).applyQuaternion(T).add(J.tavola.p)); r(33 + i * 4, T.clone().multiply(Q_().setFromAxisAngle(Y, Math.PI / 2 + ATTACCHI[n] * Math.PI / 180))) }
+    for (let i = 0; i < 2; i++) { const n = i ? 1 - da : da; v(27 + i * 3, V(-0.05, F.SUOLA + SOPRA - 0.022, n ? PIEDI_TAVOLA : -PIEDI_TAVOLA).applyQuaternion(T).add(J.tavola.p)); r(33 + i * 4, T.clone().multiply(Q_().setFromAxisAngle(Y, Math.PI / 2 + (n ? -0.2 : 0.2)))) }
   } else o[82] = 1
   if (prima) for (const i of QUATERNI) { let s = 0; for (let j = 0; j < 4; j++) s += o[i + j] * prima[i + j]; if (s < 0) for (let j = 0; j < 4; j++) o[i + j] *= -1 }
   return o
@@ -54,43 +52,10 @@ const MOSSE = new Map()
 /** Le mosse di chi scia o di chi è fermo, con gli sci o la tavola; k rimpicciolisce i bambini, come fa folla.js. */
 function mosse(tavola, ferma, k) { const c = `${+tavola}${+ferma}${k}`; let L = MOSSE.get(c); if (!L) { L = []; for (const m of F.mosse(tavola, ferma)) L.push(punti(m, L[0], k)); MOSSE.set(c, L) } return L }
 
-// ───────── L'attrezzatura: uno sci e un bastone (due copie per persona, una chiamata), o la tavola; i colori stanno sui vertici, la tinta sulla copia
-const smalto = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, side: THREE.DoubleSide, envMapIntensity: 1.2 })
-smalto.onBeforeCompile = (s) => {
-  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 ruvo; varying vec2 vRuvo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRuvo = ruvo;')
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vRuvo;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRuvo.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vRuvo.y;')
-}
-smalto.customProgramCacheKey = () => 'smalto-pista'
-/** Tutte le maglie di un oggetto in una sola, col colore dei loro materiali sui vertici. */
-function fondi(o) {
-  const fatte = []; o.updateMatrixWorld(true); o.traverse((m) => {
-    if (!m.isMesh) return; const g0 = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, L = Array.isArray(m.material) ? m.material : [m.material], n = g0.attributes.position.count, c = new Float32Array(n * 3), l = new Float32Array(n * 2), W = L[0].vertexColors && g0.attributes.color
-    for (const q of L.length > 1 ? g0.groups : [{ start: 0, count: n, materialIndex: 0 }]) { const t = L[q.materialIndex]; for (let i = q.start; i < Math.min(n, q.start + q.count); i++) { c[i * 3] = t.color.r * (W ? W.getX(i) : 1); c[i * 3 + 1] = t.color.g * (W ? W.getY(i) : 1); c[i * 3 + 2] = t.color.b * (W ? W.getZ(i) : 1); l[i * 2] = t.clearcoat ? Math.min(t.roughness, 0.24) : t.roughness; l[i * 2 + 1] = t.metalness ?? 0 } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', g0.attributes.position.clone()); g.setAttribute('normal', g0.attributes.normal.clone()); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setAttribute('ruvo', new THREE.BufferAttribute(l, 2)); fatte.push(g.applyMatrix4(m.matrixWorld))
-  }); return mergeGeometries(fatte)
-}
-let ferri = null
-/** Le versioni leggere, per chi è oltre la distanza del corpo intero: stesse misure e stessi colori, un decimo dei triangoli. */
-function leggeri() {
-  const M = (c, r = 0.35, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m }), nero = M(0x14181f, 0.6), metti = (G, g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); G.add(o); return o }
-  const lama = (lungo, dietro, largo, sale) => { const g = new THREE.BoxGeometry(1, 0.018, 1, 1, 1, 18), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getZ(i) + 0.5, z = -lungo + t * (lungo + dietro), [w, y] = largo(t, sale); p.setXYZ(i, p.getX(i) * 2 * w * (p.getY(i) > 0 ? 0.9 : 1), p.getY(i) + y + 0.012, z) } g.computeVertexNormals(); return g }
-  const sci = new THREE.Group(), a = new THREE.Group(), t = new THREE.Group(), L8 = (q, n = 7) => new THREE.LatheGeometry(q.map(([r, y]) => new THREE.Vector2(r, y)), n)
-  metti(sci, lama(0.95, 0.77, (u) => [(u < 0.55 ? 0.034 + 0.025 * ((0.55 - u) / 0.47) ** 2 : 0.034 + 0.016 * ((u - 0.55) / 0.45) ** 2) * (u < 0.06 ? Math.sqrt(u / 0.06 + 0.02) : 1), 0.092 * Math.max(0, 1 - u / 0.15) ** 2.2]), M(0xffffff, 0.24))
-  for (const [w, h, l, y, z] of [[0.05, 0.03, 0.09, 0.045, -0.2], [0.058, 0.02, 0.5, 0.03, 0.02], [0.05, 0.06, 0.1, 0.06, 0.2]]) metti(sci, new THREE.BoxGeometry(w, h, l), nero, 0, y, z)
-  metti(a, L8([[0.0048, -1.055], [0.0062, -0.86], [0.0098, -0.26], [0.0102, 0]], 6), M(0xffffff, 0.3, 0.3)); metti(a, L8([[0.0105, -0.084], [0.017, -0.06], [0.016, 0.03], [0.022, 0.076], [0, 0.092]]), nero); metti(a, new THREE.TorusGeometry(0.043, 0.006, 4, 12), nero, 0, -1.0).rotation.x = Math.PI / 2
-  metti(t, lama(0.785, 0.785, (u) => { const z = Math.abs(u * 2 - 1); return [(0.128 + 0.024 * z * z) * Math.sqrt(Math.max(0.01, 1 - Math.max(0, (z - 0.76) / 0.24) ** 2.5)), 0.072 * Math.max(0, (z - 0.69) / 0.31) ** 1.9] }), M(0xffffff, 0.24))
-  for (const z of [-PASSO, PASSO]) { metti(t, new THREE.BoxGeometry(0.24, 0.03, 0.11), nero, 0, 0.035, z); metti(t, new THREE.BoxGeometry(0.02, 0.2, 0.12), nero, -0.12, 0.14, z) }
-  return { sci: fondi(sci), asta: fondi(a), tavola: fondi(t) }
-}
-const attrezzatura = () => (ferri ??= (async () => {
-  const M = materiali('tu'), pieno = (c, r = 0.3) => new THREE.MeshPhysicalMaterial({ color: c, roughness: r, clearcoat: 0.8 }); M.acceso.color.set(0xf4f6f8); M.attacco.color.set(0x1c222a)
-  const s = new THREE.Group(), g = geometriaSci(); g.morphAttributes = {}; const lama = new THREE.Mesh(g, [pieno(0xffffff, 0.22), pieno(0x30343a), M.metallo, M.nero]); lama.position.y = 0.01; s.add(lama)
-  const f = new Banco(); for (const [z, l, c] of [[-0.62, 0.1, 0x14181f], [-0.5, 0.03, 0xf4f6f8], [-0.44, 0.015, 0xf4f6f8], [0.34, 0.06, 0x14181f], [0.42, 0.02, 0xf4f6f8]]) f.metti(new THREE.BoxGeometry(0.062, 0.002, l), pieno(c), 0, 0.0325 + (z < -0.55 ? -0.006 : 0), z); f.monta(s); const ferma = piede(M, 1).userData.attacco; ferma.scale.z = 0.9; s.add(ferma); await attrezziPronti; await respiro() // l'attacco arriva col modello degli scarponi
-  const E = { sci: fondi(s), asta: fondi(bastone(M, pieno(0xffffff, 0.3))), tavola: () => (E.asse ??= (() => {
-    const T = new Tavola(null), G = T.gruppo; T.lama.geometry.morphAttributes = {}; T.mat[0].map = null; T.mat[0].color.set(0xffffff); T.mat[1].color.set(0x22262d)
-    for (const i of [0, 1]) { T.attacchi[i].position.set(0, 0.0125, i ? PASSO : -PASSO); T.attacchi[i].rotation.y = -Math.PI / 2 + ATTACCHI[i] * Math.PI / 180 } return fondi(G)
-  })()), lievi: leggeri() }; return E
-})())
+// ───────── L'attrezzatura: gli stessi sci, bastoni e tavole di chi gioca (attrezzi-gente.js), ognuno col suo disegno; due copie per persona, una chiamata
+const ASTE = new Map(), asta = (id, l) => { const k = `${id}${l}`; if (!ASTE.has(k)) ASTE.set(k, geometriaBastone(id, l)); return ASTE.get(k) }
+/** Quelli che la persona ha già ai piedi da lontano: [forma fine, forma leggera] di sci (o tavola) e bastoni. */
+function attrezzi(i, C) { const A = sceltaGente(i * 5 + 2, C.bimbo), id = C.tavola ? A.tavola : A.sci; return { assi: ['vicino', 'medio'].map((l) => geometriaGente(id, l)), aste: C.tavola ? null : [0, 2].map((l) => asta(id, l)) } }
 
 // ───────── Come si veste
 const hex = (P, parte, k = 0) => F.tinta(P, F.PARTE[parte] * 64 + k).getHex(), css = (n) => `#${n.toString(16).padStart(6, '0')}`
@@ -157,8 +122,8 @@ export class CorpiPista {
 
   /** All'arrivo nel mondo, mentre si carica: attrezzi, tavola e zaini si cuciono qui, così dopo non c'è nessuno scatto. gente: [[numero, corporatura]]. */
   async scalda(gente) {
-    if (!this.Q.quanti) return; await K.carica(); await K.caricaTrame(); const A = await attrezzatura(); await respiro()
-    for (const [i, C] of gente) { if (this.chiuso) return; if (C.tavola) A.tavola(); if (C.zaino) for (const f of this.Q.caschi) { zaino(F.vestito(i * 5 + 2), C, f); await respiro() } }
+    if (!this.Q.quanti) return; await K.carica(); await K.caricaTrame(); await materiaGente().userData.pronta
+    for (const [i, C] of gente) { if (this.chiuso) return; attrezzi(i, C); await respiro(); if (C.zaino) for (const f of this.Q.caschi) { zaino(F.vestito(i * 5 + 2), C, f); await respiro() } }
   }
 
   /** A ogni quadro, per ogni sciatore vivo, dopo che si è mosso. C: la sua corporatura in folla.js. */
@@ -192,12 +157,12 @@ export class CorpiPista {
     this.attesa = null; this.vicino = 1e9
   }
   async cuci(n) {
-    await K.carica(); await K.caricaTrame(); await attrezziPronti; const S = this.fonte, C = n.stoffa, Q = this.Q; if (this.chiuso || !S.righe.length) return
-    const A = await attrezzatura(), P = F.vestito(n.i * 5 + 2), spec = abito(n, P, C), riga = S.righe.pop(), k = C.bimbo ? 0.73 : 1; tinteggia(spec, riga); spegni(riga); await respiro()
+    await K.carica(); await K.caricaTrame(); const S = this.fonte, C = n.stoffa, Q = this.Q; if (this.chiuso || !S.righe.length) return
+    const A = attrezzi(n.i, C), P = F.vestito(n.i * 5 + 2), spec = abito(n, P, C), riga = S.righe.pop(), k = C.bimbo ? 0.73 : 1; tinteggia(spec, riga); spegni(riga); await respiro()
     const o = { n, C, riga, spec, k, P: new Posa(spec.forma, spec.scala), X: new Float32Array(N), g: new THREE.Group(), maglie: [null, null], ferri: [], teste: [], mix: 0, L: 1, visto: this.giro, capo: misuraCapo(spec.forma), cav: [V(), V()], qp: [Q_(), Q_()] }, mia = (m) => { m.frustumCulled = false; m.userData.condivisa = true; o.g.add(m); return m }
     for (const l of Q.fine ? [1, 0] : [1]) { const f = K.cuciPiano([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > Q.ms) { await respiro(); t0 = performance.now() } cavallo(r.value); const m = o.maglie[l] = mia(new THREE.Mesh(colletto(r.value, spec.forma, l), S.mat.m)); m.customDepthMaterial = S.mat.d; m.castShadow = m.receiveShadow = true; await respiro() }
-    const copie = (g, lieve, quante, tinta) => { const m = mia(new THREE.InstancedMesh(g, smalto, quante)); m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); for (let i = 0; i < quante; i++) m.setColorAt(i, tinta); m.userData.forme = [g, lieve]; o.ferri.push(m); return m }, tinta = new THREE.Color(F.tinta(P, F.PARTE[C.tavola ? 'tavola' : 'sci'] * 64))
-    if (C.tavola) o.tavola = copie(A.tavola(), A.lievi.tavola, 1, tinta); else { o.sci = copie(A.sci, A.lievi.sci, 2, tinta); o.aste = copie(A.asta, A.lievi.asta, 2, new THREE.Color(0xc9ced5)) } await respiro()
+    const copie = (forme, quante) => { const m = mia(new THREE.InstancedMesh(forme[0], materiaGente(), quante)); m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.forme = forme; o.ferri.push(m); return m }
+    if (C.tavola) o.tavola = copie(A.assi, 1); else { o.sci = copie(A.assi, 2); o.aste = copie(A.aste, 2) } await respiro()
     for (const f of Q.caschi) { const T = testa(P, C, f); T.scale.setScalar(o.capo[1] * spec.scala); T.visible = false; o.g.add(T); o.teste.push(T); await respiro() }
     if (C.zaino) { o.schiena = misuraSchiena(spec.forma); o.zaini = []; for (const f of Q.caschi) { const [g, m] = zaino(P, C, f); const M = mia(new THREE.Mesh(g, m)); M.castShadow = M.receiveShadow = true; o.zaini.push(M); await respiro() } }
     o.g.visible = false; if (this.chiuso) return this.libera(o); this.pronti.set(n, o)
@@ -226,7 +191,7 @@ export class CorpiPista {
     const T = P.R, VISO_ = VISO; VISO_.occhi = Math.sin(this.giro * 0.05 + n.i * 9) > 0.995 ? 1 : 0; VISO_.sorriso = n.fai === 'chiacchiera' ? 0.55 : n.giu ? 0 : 0.18; VISO_.bocca = n.parla > 0 ? 0.35 + 0.35 * Math.sin(this.giro * 0.4) : n.giu && n.giu < 2 ? 0.7 : 0; VISO_.stupore = n.giu && n.giu < 2 ? 1 : 0; VISO_.broncio = n.giu >= 2 ? 1 : 0; P.viso(VISO_); P.avanti(); this.segna(o.riga); P.scrivi(o.riga)
     // gli attrezzi, il casco e lo zaino seguono le ossa
     if (o.sci) {
-      for (let i = 0; i < 2; i++) { q.fromArray(X, 51 + i * 4).normalize().multiply(MEZZO); a.set(0, 0, -TALLONE).applyQuaternion(q); a.x += X[45 + i * 3]; a.y += X[46 + i * 3]; a.z += X[47 + i * 3]; o.sci.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k)))
+      for (let i = 0; i < 2; i++) { q.fromArray(X, 51 + i * 4).normalize(); a.set(0, 0, AVANTI * o.k).applyQuaternion(q); a.x += X[45 + i * 3]; a.y += X[46 + i * 3]; a.z += X[47 + i * 3]; o.sci.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k)))
         P.punto(a, i ? I.R_Hand : I.L_Hand, 0, 0, 0); P.punto(t, i ? I.R_Finger2 : I.L_Finger2, 0, 0, 0); a.lerp(t, 0.9); a.lerp(c.fromArray(X, 59 + i * 3), 1 - X[74 + i]); b.fromArray(X, 65 + i * 3).normalize(); q.setFromUnitVectors(c.set(0, -1, 0), b); o.aste.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k))) }
       o.sci.instanceMatrix.needsUpdate = o.aste.instanceMatrix.needsUpdate = true
     } else { q.fromArray(X, 79).normalize(); a.fromArray(X, 76); o.tavola.setMatrixAt(0, M4.compose(a, q, UNO)); o.tavola.instanceMatrix.needsUpdate = true }

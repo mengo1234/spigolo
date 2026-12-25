@@ -1,0 +1,40 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;overflow:hidden}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+// Sci, tavole, attacchi, scarponi e bastoni da 0,6, 2 e 6 metri, con la luce del gioco. Si usa con prove/attrezzi.mjs
+import * as THREE from 'three'
+import { Scena } from '../src/scena.js'
+import { centro } from '../src/mondo.js'
+import { posaIdeale, BRACCIA } from '../src/sciatore.js'
+import { Posa } from '../src/tavola-posa.js'
+import { ARMADIO } from '../src/progressi.js'
+import { vesti } from '../src/guardaroba.js'
+const S = window.S = new Scena(document.getElementById('c')); S.bloccaQualita = true; S.scala = 1; S.vaiCasa(); S.maestro.gruppo.visible = false
+await document.fonts.load('italic 800 80px "Barlow Condensed"').catch(() => {}); await S.mondo.pronto; await S.tu.pronto
+for (let i = 0; i < 4; i++) S.passo(1 / 60, S.tu.posa)
+const tu = S.tu, x0 = centro(S.casa), z0 = -S.casa, y0 = S.mondo.altezza(x0, z0), posa = new Posa(tu), Q = new URLSearchParams(location.search)
+const veste = (o = {}) => vesti(tu, Object.fromEntries(Object.entries(ARMADIO).map(([k, l]) => [k, l.find((q) => q.id === o[k]) ?? l[0]])))
+const sci = (p = {}, o = {}) => () => { posa.T.metti(false); veste(o); tu.applica({ ...posaIdeale(p.spigolo ?? 0), braccia: BRACCIA, tempo: S.t, ...p }); if (p.fresca) for (let i = 0; i < 40; i++) tu.innevato({ ...p, tempo: 1 + i * 0.1 }); if (p.sciolta) { tu.addosso = [0.35, 0.2, 0.8]; tu.attrezzi.neve(0.35, 0.2, 0.8) } tu.colloca(x0, z0, S.mondo, 0, p.su ? y0 + p.su : null) }
+const tav = (d = {}, p = {}, o = {}) => () => { veste(o); posa.T.veste({ tavola: tu.capoTavola, morbidi: tu.capoMorbidi }); posa.F = 1; posa.testa = -62; posa.apre = 24; if (d.sciolta) tu.innevato = () => [0.35, 0.2, 0.8]; else delete tu.innevato; posa.applica({ ...posaIdeale(0), braccia: BRACCIA, tempo: S.t, ...p }, { v: 12, spigolo: 0, piega: 0, guardia: 'regular', fakie: false, fresca: 0, ...d }, 0); tu.colloca(x0, z0, S.mondo, 0, p.su ? y0 + p.su : null) }
+/** vista: [azimut (0 = da dietro), quota del bersaglio, distanza, alzo, obiettivo, bersaglio x, z] */
+const scatta = ([az, y, d, alzo, fov, bx = 0, bz = 0], w, h, su = 0) => {
+  const a = az * Math.PI / 180, by = y0 + y + su
+  S.r.setPixelRatio(1); S.r.setSize(w, h, false); S.c.clearViewOffset(); S.c.fov = fov; S.c.aspect = w / h; S.c.near = 0.05; S.c.updateProjectionMatrix(); S.c.up.set(0, 1, 0)
+  S.c.position.set(x0 + bx + Math.sin(a) * Math.cos(alzo) * d, by + Math.sin(alzo) * d, z0 + bz + Math.cos(a) * Math.cos(alzo) * d); S.c.lookAt(x0 + bx, by, z0 + bz)
+  S.mondo.aggiorna(S.c, S.casa, S.t); S.r.render(S.s, S.c); return S.r.domElement
+}
+const IND = { indy: { aria: 0.5, trick: { fatto: true, aria: 0.5, t: { presa: 'indy' } } } }
+const volo = { raccolta: 0.8, tocca: 0.6, su: 1.1 }
+const VISTE = {
+  attacco: [sci(), [62, 0.06, 0.6, 0.5, 40, 0.17, 0.02]], scarpone: [sci(), [128, 0.14, 0.6, 0.22, 46, 0.17, 0]], punta: [sci(), [28, 0.03, 0.6, 0.62, 44, 0.17, -0.72]], coda: [sci(), [20, 0.02, 0.6, 0.6, 46, 0.17, 0.62]], fianco: [sci(), [92, 0.02, 0.6, 0.12, 46, 0.2, -0.3]],
+  sci2: [sci(), [42, 0.22, 2, 0.42, 40, 0, -0.12]], sci2b: [sci({ spigolo: 38 }), [18, 0.3, 2, 0.3, 46]], sci6: [sci({ spigolo: 26 }), [15, 0.7, 6, 0.25, 34]], soletta: [sci(volo), [70, 0.1, 2, -0.42, 46], 1.1], fresca: [sci({ fresca: 0.8 }), [40, 0.1, 1.1, 0.55, 46, 0.1, -0.35]],
+  piastra: [sci(), [40, 0.02, 0.6, 0.75, 40, 0.17, -0.5]], soletta1: [sci({ ...volo, su: 1.5 }), [70, 0.02, 0.7, -0.5, 46, 0.17, -0.5], 1.5], sciolta: [sci({ sciolta: 1 }), [40, 0.02, 0.6, 0.75, 40, 0.17, -0.5]], tSciolta: [tav({ sciolta: 1 }), [60, 0.02, 0.6, 0.75, 46, 0, 0]], tSoletta1: [tav(IND.indy, { ...volo, su: 1.5 }), [75, 0.1, 0.8, -0.5, 50, 0, 0.3], 1.5],
+  bastone: [sci(), [60, 0.86, 0.6, 0.2, 40, 0.38, -0.3]], rotella: [sci(), [60, 0.12, 0.6, 0.3, 40, 0.46, 0.25]],
+  tAttacco: [tav(), [70, 0.08, 0.6, 0.5, 52, 0, -0.27]], tPunta: [tav(), [30, 0.03, 0.6, 0.65, 50, 0, -0.55]], tFianco: [tav(), [95, 0.03, 0.6, 0.12, 50, 0.1, 0.45]], tCoda: [tav(), [25, 0.03, 0.6, 0.7, 50, 0, 0.55]],
+  tScarpone: [tav(), [150, 0.12, 0.6, 0.2, 46, 0, -0.27]], scritta: [sci(), [92, 0.1, 0.6, 0.1, 40, 0.17, 0]], tScritta: [tav(), [20, 0.1, 0.6, 0.15, 40, 0, 0.27]],
+  t2: [tav(), [55, 0.2, 2, 0.45, 42]], t2b: [tav({ spigolo: 40, piega: 38 }), [20, 0.3, 2, 0.3, 46]], t6: [tav({ spigolo: 28, piega: 26 }), [15, 0.7, 6, 0.25, 34]], tSoletta: [tav(IND.indy, volo), [75, 0.25, 2, -0.35, 50], 1.1],
+}
+window.nomi = Object.keys(VISTE)
+window.fai = (n, w = 640, h = 440, o = {}) => { const [f, v, su = 0] = VISTE[n], id = o.id; f(); if (id) { const [a, b] = id.split('+'); if (n[0] === 't') { veste({ tavola: a, morbidi: b }); posa.T.veste({ tavola: a, morbidi: tu.capoMorbidi }) } else veste({ sci: a, scarponi: b }) } return scatta(v, w, h, su).toDataURL('image/jpeg', 0.93) }
+window.conta = (n) => { const [f, v, su = 0] = VISTE[n]; f(); S.r.info.autoReset = false; const uno = () => { S.r.info.reset(); scatta(v, 412, 915, su); return { ...S.r.info.render } }; const a = uno(); tu.gruppo.visible = false; const b = uno(); tu.gruppo.visible = true; S.r.info.autoReset = true; return { chiamate: a.calls - b.calls, triangoli: a.triangles - b.triangles } }
+window.tu = tu; window.posaT = posa; window.pronto = true
+</script>

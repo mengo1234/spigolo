@@ -7,7 +7,7 @@ const s = new THREE.Scene(); s.background = new THREE.Color(0xb9ada0)
 const pav = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshStandardMaterial({ color: 0x7a5a3c })); pav.rotation.x = -Math.PI / 2; s.add(pav)
 const muro = new THREE.Mesh(new THREE.PlaneGeometry(9, 5), new THREE.MeshStandardMaterial({ color: 0xcfc6ba })); muro.position.set(0, 2, 2.2); muro.rotation.y = Math.PI; s.add(muro)
 s.add(new THREE.HemisphereLight(0xffffff, 0x887766, 2.2)); const l = new THREE.DirectionalLight(0xffffff, 2); l.position.set(2, 3, -3); s.add(l)
-const a = new Sciatore('tu'); s.add(a.gruppo); for (const o of [...a.bastoni, a.zaino]) o.visible = false; for (const p of a.piedi) p.children.forEach((c, i) => { if (i === 0 || i > 4) c.visible = false })
+const a = new Sciatore('tu'); s.add(a.gruppo); for (const o of [...a.bastoni, a.zaino]) o.visible = false; for (const p of a.piedi) p.userData.sci.visible = false
 const cam = new THREE.PerspectiveCamera(44, W / H, 0.1, 20); cam.position.set(0, 0.95, -3); cam.lookAt(0, 0.88, 0)
 const GIU = { sopraS: [-0.2, -0.98, 0.02], sottoS: [-0.05, -0.99, 0.1], sopraD: [0.2, -0.98, 0.02], sottoD: [0.05, -0.99, 0.1] }
 export const POSE = { dritto: { piega: 4, spigolo: 0, angolazione: 0, bustoAvanti: 2, avanti: 0, base: 1, braccia: BRACCIA }, sci: { piega: 54, spigolo: 0, angolazione: 0, bustoAvanti: 27, avanti: 0, base: 1, braccia: BRACCIA } }

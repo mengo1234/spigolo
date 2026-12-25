@@ -11,6 +11,7 @@ import { gomiti, asta, griglia, vetrata, cabina, materialiVeicoli } from './veic
 import { MISURE } from './misure.js'
 import { rete, portale, marchio, quadretti } from './arredo.js'
 import { occludi, inverno } from './ombre.js'
+import { piantato, lasciati, posati } from './attrezzi-gente.js'
 import { corpo, vesti, CLASSE } from './materia.js'
 
 const PI = Math.PI, DIST = 2.5
@@ -353,7 +354,7 @@ function lama(C, z0, z1, alto = 3.45, testa = 1.5, m = C.cemento) {
 // ───────── L'imbarco a valle, lo sbarco a monte
 /** Cancelletti a tubo curvo, uno per posto, davanti al nastro bianco con le righe rosse. */
 function imbarco(C, posti, { zN = 7.4, zC = 9.4, xc = -DIST } = {}) {
-  const w = Math.max(2.6, Math.min(4.4, posti * 0.56)), z0 = 0.4, L = zN - z0, z1 = z0 + L / 2
+  const w = Math.max(2.6, Math.min(4.4, posti * 0.56)), z0 = 0.4, L = zN - z0, z1 = z0 + L / 2; C.G.userData.nastro = zN // figuranti.js: dove si sta sulla gomma e non sulla neve
   C.add([[scatola(w + 0.7, 0.24, L + 0.5), xc, -0.02, z1]], C.nero, false); C.add([[scatola(w, 0.03, L), xc, 0.112, z1]], T('opaco', 0xb4bec6), false)
   { const coste = []; for (let z = z0 + 0.13; z < zN; z += 0.13) coste.push([scatola(w - 0.02, 0.003, 0.028), xc, 0.128, z]); C.minuto(coste, T('opaco', 0x8d989f)); C.minuto([-1, 1].map((l) => [scatola(0.09, 0.05, L + 0.3), xc + l * (w / 2 + 0.05), 0.125, z1]), C.chiaro) } // gomma a coste, spazzata, fra due profili di ferro
   const righe = [], rulli = []; for (let k = 0; k <= posti; k++) for (let z = z0 + 0.15; z < zN - 0.2; z += 0.52) righe.push([scatola(0.045, 0.006, 0.3), xc - w / 2 + 0.06 + k * (w - 0.12) / posti, 0.13, z])
@@ -604,8 +605,8 @@ function padiglione(C) {
   const stecche = []; for (let k = 0; k < 3; k++) { const x = x0 + (k - 1) * 3.5; C.add([[scatola(3.1, 0.5, 0.4), x, 2.95, z1 - 0.24]], C.chiaro); for (let y = 2.76; y < 3.16; y += 0.09) stecche.push([scatola(3.0, 0.012, 0.03), x, y, z1 - 0.03]); C.minuto([[scatola(1.2, 0.05, 0.16), x, 3.5, zc]], C.luce) } C.minuto(stecche, C.pannello2)
   C.add([[scatola(W - 0.3, 0.05, z1 - z0 - 0.3), x0, -0.13, zc]], C.asfalto, false); C.transenne([[x0 - 1.75, z0 + 0.4], [x0 - 1.75, z1 - 1.2]]); C.transenne([[x0 + 1.75, z0 + 0.4], [x0 + 1.75, z1 - 1.2]])
   { // la rastrelliera a cavalletto con gli sci, e il cartello di legno sulla neve battuta
-    const rx = x0 - 4.6, rz = z1 + 2.6, y = C.suolo(rx, rz), L = [], S = [[], [], []]; for (const q of [-1.3, 1.3]) for (const l of [-1, 1]) L.push([asta([rx + q, y - 0.1, rz + l * 0.55], [rx + q, y + 1.35, rz], 0.045, 6)]); L.push([asta([rx - 1.5, y + 1.32, rz], [rx + 1.5, y + 1.32, rz], 0.05, 6)], [asta([rx - 1.4, y + 0.5, rz + 0.38], [rx + 1.4, y + 0.5, rz + 0.38], 0.03, 5)], [asta([rx - 1.4, y + 0.5, rz - 0.38], [rx + 1.4, y + 0.5, rz - 0.38], 0.03, 5)]); C.minuto(L, C.legno, true)
-    for (let k = 0; k < 9; k++) { const u = rx - 1.15 + k * 0.29, l = k % 2 ? 1 : -1; for (const e of [0, 0.095]) S[k % 3].push([scatola(0.08, 1.68, 0.02), u + e, y + 0.84, rz + l * 0.3, -l * 0.3]) } C.minuto(S[0], C.rosso, true); C.minuto(S[1], C.celeste, true); C.minuto(S[2], C.antracite, true)
+    const rx = x0 - 4.6, rz = z1 + 2.6, y = C.suolo(rx, rz), L = []; for (const q of [-1.3, 1.3]) for (const l of [-1, 1]) L.push([asta([rx + q, y - 0.1, rz + l * 0.55], [rx + q, y + 1.35, rz], 0.045, 6)]); L.push([asta([rx - 1.5, y + 1.32, rz], [rx + 1.5, y + 1.32, rz], 0.05, 6)], [asta([rx - 1.4, y + 0.5, rz + 0.38], [rx + 1.4, y + 0.5, rz + 0.38], 0.03, 5)], [asta([rx - 1.4, y + 0.5, rz - 0.38], [rx + 1.4, y + 0.5, rz - 0.38], 0.03, 5)]); C.minuto(L, C.legno, true)
+    C.G.add(posati(Array.from({ length: 9 }, (_, k) => { const q = lasciati(k * 5 + 1), l = k % 2 ? 1 : -1; return { ...q, m: piantato(q.id, rx - 1.15 + k * 0.29, y - 0.02, rz + l * 0.52, { indietro: l * 0.33 }) } })))
     const cx = x0 + 5.4, cz = z1 + 2.2, cy = C.suolo(cx, cz); C.minuto([[scatola(0.09, 2.0, 0.09), cx - 0.5, cy + 0.8, cz], [scatola(0.09, 2.0, 0.09), cx + 0.5, cy + 0.8, cz], [scatola(1.3, 0.85, 0.05), cx, cy + 1.35, cz + 0.06]], C.larice2, true); C.cartelli([[59, cx - 0.3, 1.35, cz + 0.1, 0, 0.5], [62, cx + 0.3, 1.35, cz + 0.1, 0, 0.5]]); C.piede(rx, rz, 3, 1); C.piede(cx, cz, 1.2, 0.2)
   }
   for (let k = 0; k <= 3; k++) { const x = x0 + (k - 1.5) * 3.5; tel.push([scatola(0.3, 3.6, 0.3), x, 1.9, z1 - 0.2]); C.plinto(x, z1 + 0.05, 0.6, 0.6, 0.45, 0.1) }
@@ -627,11 +628,9 @@ export function stazione(imp, capo, sito = {}) {
 
 /** Chi c'è in stazione: la coda ai cancelletti, l'addetto, e in cima chi si sistema prima di partire. */
 function vita(C, imp, capo) {
-  const n = imp.nome.length, sci = [], gente = [], y = (x, z) => C.suolo(x, z) + 0.05
-  if (imp.tipo === 'cabinovia') (C.coda ?? []).forEach(([x, z], i) => { if ((i + n) % 5) gente.push({ posa: 'riposo', giacca: i * 3 + n, x, y: y(x, z), z, giro: PI + ((i * 7 + n) % 5 - 2) * 0.07, scala: 0.96 + ((i + n) % 3) * 0.03 }) })
+  const n = imp.nome.length, gente = [], y = (x, z) => C.suolo(x, z) + 0.05
+  if (imp.tipo === 'cabinovia') (C.coda ?? []).forEach(([x, z], i) => { if ((i + n) % 5) gente.push({ posa: 'spalla', giacca: i * 3 + n, x, y: y(x, z), z, giro: PI + ((i * 7 + n) % 5 - 2) * 0.07, scala: 0.96 + ((i + n) % 3) * 0.03 }) })
   if (capo === 'monte' && imp.tipo !== 'cabinovia') [[8.4, 9, 0.5], [9.7, 10.2, -0.6]].forEach(([x, z, giro], i) => gente.push({ posa: 'riposo', giacca: n + i * 5, x, y: y(x, z), z, giro, scala: 0.98 }))
-  for (const { x, y, z, giro } of gente) for (const d of [-0.11, 0.11]) { const c = Math.cos(giro), s = Math.sin(giro), P = (u, v) => [x + u * c + v * s, z - u * s + v * c], [ax, az] = P(d, 0.1), [bx, bz] = P(d, 0.95); sci.push(posa(new THREE.BoxGeometry(0.085, 0.022, 1.6), ax, y, az, 0, giro), posa(new THREE.BoxGeometry(0.08, 0.02, 0.14), bx, y + 0.025, bz, 0, giro)) }
-  if (sci.length) { const o = new THREE.Mesh(vesti(tinta(mergeGeometries(sci), [0xd9201c, 0x1657b8, 0x10161e][n % 3]), 'lucido'), corpo(true)); o.castShadow = true; C.G.add(o) }
   if (!gente.length) return // la fila, chi scende e l'addetto si muovono: figuranti.js
   folla().then((F) => { const q = new THREE.Mesh(gruppoDiGente(F, gente), materialeGente); q.castShadow = q.receiveShadow = true; C.G.add(q) }).catch((e) => console.warn('[folla]', e))
 }

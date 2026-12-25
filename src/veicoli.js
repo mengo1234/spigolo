@@ -3,6 +3,8 @@
 // Coordinate di un veicolo: l'origine è sulla fune, +z è il verso di marcia, +x guarda fuori dalla linea.
 import * as THREE from 'three'
 import { gruppoDiGente } from './folla.js'
+import { piantato, portata, sceltaGente } from './attrezzi-gente.js'
+import { unite } from './attrezzi-forme.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const PI = Math.PI
@@ -214,18 +216,6 @@ export const seduto = (posti, i) => (i + 0.5 - posti / 2) * largoPosto(posti)
 export function genteSeduta(F, posti) {
   return gruppoDiGente(F, occupati(posti).map((i) => ({ posa: 'sospeso', giacca: i * 7 + posti, x: seduto(posti, i), y: -3.38, z: -0.08, giro: (i % 3 - 1) * 0.08, scala: posti > 6 ? 0.93 : 0.97 })))
 }
-/** I loro sci, appesi agli scarponi con le punte avanti. */
-export function sciSeduti(posti) {
-  const p = []
-  for (const i of occupati(posti)) for (const l of [-1, 1]) {
-    const x = seduto(posti, i) + l * 0.115, colore = [0x1b56a8, 0xc72a22, 0x14161b, 0xd9a016][(i * 3 + posti) % 4]
-    p.push([box(0.085, 0.022, 1.3), colore, x, -3.395, 0.26, 0.02], [box(0.082, 0.02, 0.14), colore, x, -3.39, 0.96, -0.2], [box(0.07, 0.018, 0.11), colore, x, -3.35, 1.07, -0.55], [box(0.05, 0.05, 0.3), 0x22262c, x, -3.365, 0.24])
-  }
-  return colorati(p)
-}
-
-/** Gli sci di chi sta in piedi, a terra: posti = [[x, z]...]. */
-export const sciAiPiedi = (posti = [[0, 0]]) => colorati(posti.flatMap(([X, Z]) => [-0.11, 0.11].flatMap((x) => [[box(0.085, 0.022, 1.5), 0x1657b8, X + x, -0.005, Z + 0.1], [box(0.08, 0.02, 0.15), 0x1657b8, X + x, 0.022, Z + 0.92, -0.32], [box(0.07, 0.035, 0.3), 0x1d2126, X + x, 0.02, Z]])))
 
 // ───────── La cabina da otto: più larga a metà che in cima, montanti chiari, grandi vetri scuri, porte sui fianchi
 // Ogni riga del profilo: [quota, mezza larghezza, mezza profondità, raggio degli spigoli]
@@ -301,8 +291,8 @@ export function cabina() {
   })
   // dentro: due panche coi cuscini uno per posto, schienali, pavimento di gomma chiara a righe, il palo in mezzo e la plafoniera
   for (const z of [-1, 1]) {
-    nero.push([box(1.66, 0.05, 0.42), 0x59626a, 0, -3.08, z * 0.66], [box(1.5, 0.5, 0.04), 0x737c84, 0, -3.32, z * 0.84], [box(1.72, 0.03, 0.04), ARG, 0, -2.52, z * 0.93])
-    for (let k = 0; k < 4; k++) nero.push([box(0.385, 0.08, 0.38), 0x23406e, -0.6 + k * 0.4, -3.02, z * 0.66], [box(0.385, 0.4, 0.06), 0x23406e, -0.6 + k * 0.4, -2.77, z * 0.9, z * 0.1])
+    nero.push([box(1.66, 0.05, 0.42), 0x59626a, 0, -3.19, z * 0.66], [box(1.5, 0.38, 0.04), 0x737c84, 0, -3.38, z * 0.84], [box(1.72, 0.03, 0.04), ARG, 0, -2.52, z * 0.93])
+    for (let k = 0; k < 4; k++) nero.push([box(0.385, 0.08, 0.38), 0x23406e, -0.6 + k * 0.4, -3.13, z * 0.66], [box(0.385, 0.5, 0.06), 0x23406e, -0.6 + k * 0.4, -2.82, z * 0.9, z * 0.1])
   }
   nero.push([box(1.62, 0.02, 1.62), 0x6a7178, 0, -3.56], [asta([0, -3.56, 0], [0, -1.72, 0], 0.02, 8), ARG], [box(0.7, 0.03, 0.16), 0xfffaf0, 0, -1.7])
   for (let k = -3; k <= 3; k++) nero.push([box(1.5, 0.012, 0.03), 0x3f454b, 0, -3.546, k * 0.13])
@@ -326,12 +316,10 @@ export function targaCabina() {
   return { g, m: new THREE.MeshStandardMaterial({ map: t, roughness: 0.25, metalness: 0.2, side: THREE.DoubleSide, transparent: true }) }
 }
 /** Quattro persone sedute in cabina, due per panca, faccia a faccia. */
-export const genteCabina = (F) => gruppoDiGente(F, [[-0.42, -0.6, 0, 1], [0.42, -0.6, 0, 3], [-0.42, 0.6, PI, 4], [0.42, 0.6, PI, 6]].map(([x, z, giro, giacca]) => ({ posa: 'sospeso', giacca, x, y: -3.54, z, giro, scala: 0.88 })))
+export const genteCabina = (F) => gruppoDiGente(F, [[-0.42, -0.6, 0, 1], [0.42, -0.6, 0, 3], [-0.42, 0.6, PI, 4], [0.42, 0.6, PI, 6]].map(([x, z, giro, giacca]) => ({ posa: 'cabina', giacca, x, y: -3.54, z, giro, scala: 0.88 })))
 /** I loro sci, in piedi nei portasci delle porte. */
 export function sciCabina() {
-  const p = []
-  for (const s of [-1]) for (const [z, c] of (s > 0 ? [[-0.38, 0x1b56a8]] : [[-0.52, 0xc72a22], [-0.38, 0x1b56a8], [0.38, 0xd9a016], [0.52, 0x14161b]])) for (const d of [-0.02, 0.02]) p.push([box(0.022, 1.62, 0.085), c, s * (1.045 + d), -2.58, z, 0, 0, s * 0.07], [box(0.022, 0.16, 0.08), c, s * (1.045 + d * 3 - 0.06), -1.7, z, 0, 0, s * (d > 0 ? -0.3 : 0.4)])
-  return colorati(p)
+  return unite([[-0.52, 3], [-0.38, 8], [0.38, 13], [0.52, 20]].map(([z, n]) => { const id = sceltaGente(n).sci; return portata(id, { livello: 'lontano' }).clone().applyMatrix4(new THREE.Matrix4().makeRotationZ(-0.07).setPosition(-1.1, -3.42, z).multiply(piantato(id, 0, 0, 0, { giro: 0 }))) }))
 }
 
 const RUMORE = `float hV(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }

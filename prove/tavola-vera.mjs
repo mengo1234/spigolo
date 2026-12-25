@@ -1,7 +1,7 @@
 // La tavola col corpo e il riconoscimento vero: un attore di fianco davanti alla finta fotocamera. node prove/tavola-vera.mjs   (server acceso)
 import puppeteer from 'puppeteer-core'
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'default'}`, '--ignore-gpu-blocklist'] })
-const p = await b.newPage(); p.on('pageerror', (e) => console.log('ERR', e.message)); await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/prove/tavola-vera.html`); await p.waitForFunction('window.pronto', { timeout: 120000 })
+const p = await b.newPage(); p.on('pageerror', (e) => console.log('ERR', e.message)); await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/prove/tavola-vera.html`); await p.waitForFunction('window.pronto', { timeout: 120000, polling: 200 })
 let male = 0; const ok = (n, si, d) => { if (!si) male++; console.log(si ? 'ok ' : 'NO ', n, JSON.stringify(d)) }
 console.log('riconoscimento su', await p.evaluate(() => window.delegato))
 for (const goofy of [false, true]) {

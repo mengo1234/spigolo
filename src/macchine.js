@@ -2,6 +2,8 @@
 // Ogni funzione è un generatore: costruisce attorno all'origine (il davanti guarda +z) e ogni tanto cede il passo, così si fa a fette mentre si scia.
 import { tipografia } from './sostanze.js'
 import { cerchio, targa } from './banco.js'
+import { SCI, foglioAttrezzo, formaSci } from './attrezzi-grafiche.js'
+import { sceltaGente } from './attrezzi-gente.js'
 
 const PI = Math.PI, font = (px, peso = 800) => `${peso} ${px}px "Barlow Condensed", "Arial Narrow", sans-serif`
 const T = (chiave, w, h, f) => tipografia().zona(chiave, w, h, f)
@@ -252,13 +254,13 @@ export function* slittino(B) {
   B.con('#b3261e', 'corda').fune([-0.15, 0.31, 0.68], [0.15, 0.31, 0.68], 0.006, 0.24, 10); B.cappello([0.4, 0.6], [0, 0.3, -0.18], null, 0.05, 8)
 }
 
-const SCI = [['#b5232a', '#f1efe8'], ['#1f4f8f', '#e8c22a'], ['#22262b', '#d9641e'], ['#e6e4da', '#207a6a'], ['#d9a21c', '#22262b'], ['#5c2f7a', '#e6e4da']]
-/** Uno sci in piedi, appoggiato: 1,7 m, punta che curva, attacco, spatola di legno sul fianco. */
+const esa = (c) => '#' + c.toString(16).padStart(6, '0'), sciDi = (i) => sceltaGente(i * 7 + 2).sci
+/** Uno sci in piedi, appoggiato: gli stessi disegni e misure di quelli che si portano (attrezzi-grafiche.js), punta che curva, attacco, anima di legno sul fianco. */
 export function sci(B, i) {
-  const [a, b] = SCI[i % SCI.length], L = 1.62 + (i % 3) * 0.06, p = (u, v0, d) => { const v = 1 - (1 - v0) ** 1.7, y = v * L, k = Math.max(0, v - 0.93) / 0.07, w = (0.052 - 0.017 * Math.sin(Math.min(1, v / 0.93) * PI) ** 2) * Math.sqrt(Math.max(0, 1 - k ** 2.4)); return [(u - 0.5) * 2 * Math.max(0.004, w), y, d + 0.075 * (Math.max(0, v - 0.88) / 0.12) ** 1.7 + 0.012 * Math.sin(v * PI)] }
-  const z = T(`sci${i % SCI.length}`, 48, 512, (x) => { x.fillStyle = a; x.fillRect(0, 0, 48, 512); x.fillStyle = b; x.beginPath(); x.moveTo(0, 90); x.lineTo(48, 30); x.lineTo(48, 120); x.lineTo(0, 190); x.fill(); x.fillRect(0, 440, 48, 26); x.save(); x.translate(26, 330); x.rotate(-PI / 2); x.fillStyle = b; x.font = 'italic ' + font(34); x.textBaseline = 'middle'; x.fillText(['VETTA', 'LIMA 3', 'FÖHN', 'CENGIA', 'STUBE', 'CURVA'][i % 6], -60, 0, 170); x.restore() })
+  const id = sciDi(i), D = SCI[id], F = formaSci(id), L = F.avanti + F.dietro, W = Math.max(...F.larghi) / 2, p = (u, v0, d) => { const v = 1 - (1 - v0) ** 1.7, y = v * L, k = Math.max(0, v - 0.93) / 0.07, w = W * (1 - 0.32 * Math.sin(Math.min(1, v / 0.93) * PI) ** 2) * Math.sqrt(Math.max(0, 1 - k ** 2.4)); return [(u - 0.5) * 2 * Math.max(0.004, w), y, d + 0.075 * (Math.max(0, v - 0.88) / 0.12) ** 1.7 + 0.012 * Math.sin(v * PI)] }
+  const z = T('sci-' + id, 48, 512, (x) => { const f = foglioAttrezzo(id, 512), k = f.image; x.drawImage(k, 0, 0, k.width / 2, k.height, 0, 0, 48, 512); f.dispose() })
   B.con('#ffffff', 'liscio', 0.12).griglia(2, B.grado > 1 ? 18 : 5, (u, v) => p(u, v, 0.007), { zona: z, stampa: (u, v) => [u, 1 - (1 - v) ** 1.7], metri: [0.1, L] }); B.con('#26292c', 'pvc', 0.1).griglia(2, B.grado > 1 ? 18 : 5, (u, v) => p(u, v, -0.007), { metri: [0.1, L], rovescia: true }); B.con('#c3a06a', 'legno'); for (const l of [0, 1]) B.griglia(1, B.grado > 1 ? 18 : 5, (u, v) => p(l, v, l ? 0.007 - u * 0.014 : -0.007 + u * 0.014), { metri: [0.014, L], rovescia: false })
-  if (B.grado) { B.con('#1c1e20', 'gomma', 0.3).scatola([0.062, 0.1, 0.045], [0, L * 0.4, 0.042], null, 0.012).scatola([0.066, 0.075, 0.05], [0, L * 0.4 + 0.34, 0.044], null, 0.014); B.con('#8b9297', 'alluminio').scatola([0.05, 0.38, 0.01], [0, L * 0.4 + 0.17, 0.024], null, 0.003) }
+  if (B.grado) { B.con(esa(D.c1), 'gomma', 0.3).scatola([0.062, 0.1, 0.045], [0, L * 0.4, 0.042], null, 0.012).scatola([0.066, 0.075, 0.05], [0, L * 0.4 + 0.34, 0.044], null, 0.014); B.con('#8b9297', 'alluminio').scatola([0.05, 0.38, 0.01], [0, L * 0.4 + 0.17, 0.024], null, 0.003) }
 }
 /** La rastrelliera: cavalletti di larice, traverse coi pioli, sci e bastoncini appoggiati. */
 export function* rastrelliera(B, quanti = 9) {
@@ -266,7 +268,7 @@ export function* rastrelliera(B, quanti = 9) {
   for (const l of [-1, 1]) { B.con(LEGNO, 'legno', 0.35).scatola([0.09, 1.5, 0.09], [l * W / 2, 0.62, -0.18], [0.22, 0, 0], 0.012).scatola([0.09, 1.5, 0.09], [l * W / 2, 0.62, 0.3], [-0.3, 0, 0], 0.012); B.bullone(l * (W / 2 + 0.046), 1.2, 0.06, 0.018, [0, l * PI / 2, 0]); B.cumulo(l * W / 2, -0.36, 0.26, 0.07, 0.05).cumulo(l * W / 2, 0.5, 0.26, 0.07, 0.05) }
   B.con(LEGNO, 'legno', 0.6).scatola([W + 0.3, 0.1, 0.09], [0, 1.24, 0.03], null, 0.014).scatola([W + 0.1, 0.09, 0.06], [0, 0.32, 0.33], null, 0.012); B.cappello([W + 0.24, 0.1], [0, 1.29, 0.03], null, 0.045, 2)
   B.con('#a87342', 'legno'); if (B.grado) for (let k = 0; k <= 14; k++) B.tubo([[-W / 2 + 0.1 + k * (W - 0.2) / 14, 1.23, 0.06], [-W / 2 + 0.1 + k * (W - 0.2) / 14, 1.27, 0.23]], 0.013, 6); yield
-  for (let i = 0; i < quanti; i++) { const x = -W / 2 + 0.24 + i * (W - 0.46) / Math.max(1, quanti - 1); for (const d of [0, 0.055]) B.qui([x + d * 1.1 - 0.02, 0.0, 0.5 + d * 0.3], [-0.31 + 0.02 * Math.sin(i * 7), 0.12 * Math.sin(i * 5 + d * 30), 0.03 * Math.sin(i * 3)], () => sci(B, i)); if (i % 2 === 0 && B.grado) for (const d of [0, 0.03]) { B.con(SCI[(i + 2) % 6][0], 'alluminio').tubo([[x + 0.13 + d, 0, 0.5], [x + 0.14 + d, 1.12, 0.17]], 0.0085, 6); B.con('#1c1e20', 'gomma').tubo([[x + 0.14 + d, 1.12, 0.17], [x + 0.142 + d, 1.25, 0.13]], 0.015, 6); B.tornio([[0.005, 0.015], [0.045, 0], [0.05, -0.004]], 10, [x + 0.13 + d, 0.07, 0.48]) } yield }
+  for (let i = 0; i < quanti; i++) { const x = -W / 2 + 0.24 + i * (W - 0.46) / Math.max(1, quanti - 1); for (const d of [0, 0.055]) B.qui([x + d * 1.1 - 0.02, 0.0, 0.5 + d * 0.3], [-0.31 + 0.02 * Math.sin(i * 7), 0.12 * Math.sin(i * 5 + d * 30), 0.03 * Math.sin(i * 3)], () => sci(B, i)); if (i % 2 === 0 && B.grado) for (const d of [0, 0.03]) { B.con(esa(SCI[sciDi(i)].asta), 'alluminio').tubo([[x + 0.13 + d, 0, 0.5], [x + 0.14 + d, 1.12, 0.17]], 0.0085, 6); B.con('#1c1e20', 'gomma').tubo([[x + 0.14 + d, 1.12, 0.17], [x + 0.142 + d, 1.25, 0.13]], 0.015, 6); B.tornio([[0.005, 0.015], [0.045, 0], [0.05, -0.004]], 10, [x + 0.13 + d, 0.07, 0.48]) } yield }
 }
 /** Il cestino della pista: tamburo di doghe con l'anello d'acciaio, coperchio con la neve, sacco. */
 export function* cestino(B) {

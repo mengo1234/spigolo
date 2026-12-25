@@ -3,7 +3,7 @@
 // si vedono sedute, quindi il passaggio dal nastro al sedile non salta. Tutto è funzione del tempo del convoglio: niente stato.
 import * as THREE from 'three'
 import { materialeGente, gruppoDiGente, CAMMINATORI, PASSO } from './folla.js'
-import { occupati, seduto, sciAiPiedi } from './veicoli.js'
+import { occupati, seduto } from './veicoli.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { MISURE } from './misure.js'
 import { uscita } from './salita.js'
@@ -11,7 +11,8 @@ import { uscita } from './salita.js'
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
 const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(1, 1, 1), SU = new THREE.Vector3(0, 1, 0)
 const NASTRO = 1.05, RIGA = 1.7, RIGHE = 3 // velocità del nastro, distanza fra le file, quante file oltre a chi è sul nastro
-const NASTRI = new Set(['Blosegg', 'Malga Calice']) // chi non ha il nastro d'imbarco alto un palmo
+/** Quanto è alto, sopra la quota della stazione, il pavimento d'imbarco: prima il tappeto, poi il nastro (stazioni.js, imbarco). Gli sci ci salgono dolcemente. */
+const pavimento = ({ zN }, z) => Math.max(0.133 * smooth(zN + 0.95, zN + 0.25, z), 0.064 * smooth(zN + 2.6, zN + 1.9, z)) * smooth(-0.5, 0.1, z)
 const CANCELLO = { 'Malga Calice': 7.9, Blosegg: 2.4 } // dove aspetta la prima fila (z di stazione)
 
 // ───────── Una fila è una maglia sola, ma ognuno si muove per conto suo: ogni vertice sa di chi è («chi»: centro x, z e numero), ogni fila
@@ -31,21 +32,22 @@ function personale(base, chiave) {
   m.customProgramCacheKey = () => 'fila-' + chiave; return m
 }
 const BUIO = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); BUIO.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', DICHIARA + '#include <common>').replace('#include <begin_vertex>', '#include <begin_vertex>' + PERSONA); s.fragmentShader = 'varying float vVia;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', SVANISCE + '#include <clipping_planes_fragment>') }; BUIO.customProgramCacheKey = () => 'fila-buio'
-let GENTE = null; const FERRI = new Map()
-const conChi = (g, x, z, n) => { const q = g.attributes.position.count, a = new Float32Array(q * 3); for (let i = 0; i < q; i++) { a[i * 3] = x; a[i * 3 + 1] = z; a[i * 3 + 2] = n } g.setAttribute('chi', new THREE.BufferAttribute(a, 3)); return g }
+let GENTE = null
+// chi ha la tavola avanza tutto intero (il suo centro è messo lontano): a passi alternati la tavola si piegherebbe a metà
+const conChi = (g, x, z, n, tavola) => { if (tavola) x -= 9; const q = g.attributes.position.count, a = new Float32Array(q * 3); for (let i = 0; i < q; i++) { a[i * 3] = x; a[i * 3 + 1] = z; a[i * 3 + 2] = n } g.setAttribute('chi', new THREE.BufferAttribute(a, 3)); return g }
 
 export class Figuranti {
-  constructor(imp, gruppo, F, ferro) {
+  constructor(imp, gruppo, F) {
     this.imp = imp; this.cabine = imp.tipo === 'cabinovia'; this.gruppo = new THREE.Group(); gruppo.add(this.gruppo); this.n = 0
     const metti = (g, m, q) => { const o = new THREE.InstancedMesh(g, m, q); o.count = 0; o.visible = false; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; this.gruppo.add(o); return o }
     if (!this.cabine) {
       this.posti = occupati(imp.posti)
       const luogo = this.posti.map((i) => [seduto(imp.posti, i) * 1.03, 0.12 * Math.sin(i * 2.3)]); this.centri = luogo.map((q) => q[0])
-      if (!GENTE) GENTE = personale(materialeGente, 'gente'); if (!FERRI.has(ferro)) FERRI.set(ferro, personale(ferro, 'sci'))
-      const gg = mergeGeometries(this.posti.map((i, n) => conChi(gruppoDiGente(F, [{ posa: 'coda', giacca: i * 7 + imp.posti, x: luogo[n][0], y: 0, z: luogo[n][1] }]), ...luogo[n], n))), gs = mergeGeometries(luogo.map((q, n) => conChi(sciAiPiedi([q]), ...q, n)))
+      GENTE ??= personale(materialeGente, 'gente')
+      const gg = mergeGeometries(this.posti.map((i, n) => conChi(gruppoDiGente(F, [{ posa: 'coda', giacca: i * 7 + imp.posti, x: luogo[n][0], y: 0, z: luogo[n][1] }]), ...luogo[n], n, F.persona('coda', i * 7 + imp.posti, 1).userData.tavola)))
       this.scarti = [0, 1, 2, 3].map(() => new THREE.InstancedBufferAttribute(new Float32Array(FILE * 4), 4)); this.mosse = new THREE.InstancedBufferAttribute(new Float32Array(FILE * 3), 3)
-      for (const g of [gg, gs]) { this.scarti.forEach((a, k) => g.setAttribute('m' + k, a)); g.setAttribute('mossa', this.mosse) }
-      this.gente = [metti(gg, GENTE, FILE)]; this.sci = [metti(gs, FERRI.get(ferro), FILE)]; this.gente[0].customDepthMaterial = BUIO; this.sci[0].castShadow = false
+      this.scarti.forEach((a, k) => gg.setAttribute('m' + k, a)); gg.setAttribute('mossa', this.mosse)
+      this.gente = [metti(gg, GENTE, FILE)]; this.gente[0].customDepthMaterial = BUIO
     } else this.gente = []
     this.piedi = [] // chi cammina davvero: maglie coi fotogrammi del passo
     const cammina = (v) => { const o = new THREE.Mesh(F.camminatore(v, 1), materialeGente); o.visible = false; o.castShadow = o.receiveShadow = true; o.updateMorphTargets(); this.gruppo.add(o); return o }
@@ -87,7 +89,7 @@ export class Figuranti {
     for (const [j, p] of [[i, 1 - f], [(i + 1) % 6, f]]) if (j) w[j - 1] += p * (1 - fermo)
     w[5] = fermo
   }
-  nascondi() { if (this.n === 0) return; this.n = 0; for (const o of [...this.gente, ...(this.sci ?? [])]) { o.count = 0; o.visible = false } for (const o of this.piedi) o.visible = false; this.addetto.visible = false }
+  nascondi() { if (this.n === 0) return; this.n = 0; for (const o of this.gente) { o.count = 0; o.visible = false } for (const o of this.piedi) o.visible = false; this.addetto.visible = false }
 
   /** `t` è il tempo del convoglio, `ora` quello vero; (x, z) chi guarda; tuo: ci sei seduto tu. */
   muovi(x, z, t, ora) {
@@ -104,7 +106,7 @@ export class Figuranti {
     let conta = 0; const N = this.posti.length
     const metti = (p, yaw, inclina, siede, dove, alzata, scarto, fianco = 0) => { // scarto(n) → [di lato, lungo] nelle coordinate di stazione, rispetto alla fila
       if (conta >= FILE) return
-      Q.setFromAxisAngle(SU, yaw); if (inclina) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), inclina)); if (fianco) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), fianco)); M.compose(P.set(...p), Q, S); this.sci[0].setMatrixAt(conta, M); this.gente[0].setMatrixAt(conta, M)
+      Q.setFromAxisAngle(SU, yaw); if (inclina) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), inclina)); if (fianco) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), fianco)); M.compose(P.set(...p), Q, S); this.gente[0].setMatrixAt(conta, M)
       this.mosse.setXYZ(conta, siede, dove, alzata); for (let n = 0; n < N; n++) { const [u, v] = scarto(n), A = this.scarti[n >> 1].array, k = conta * 4 + (n & 1) * 2; A[k] = u; A[k + 1] = v } conta++
     }
     const sale = K.da < 0.5 ? 0.5 - K.da : 0, scende = i.L - 0.5 - K.da // strada fatta quando ci si siede e quando ci si alza
@@ -117,7 +119,7 @@ export class Figuranti {
       if (capo === 'valle') {
         const tau = ((tSale - q) % K.T + K.T) % K.T; if (tau > fila + K.ogni * RIGHE) continue
         const r = Math.max(0, (tau - fila) / K.ogni), b = Math.floor(r), f = r - b, coda = (u) => zC + RIGA * (b + smooth(0.55, 0.8, u)), zq = tau < fila ? -0.5 + tau * NASTRO : coda(f), aperto = fila - tau
-        const w = W(-2.5, zq, 0.03); w[1] += (NASTRI.has(i.nome) ? 0 : 0.115) * smooth(7.8, 7.3, zq) * smooth(-0.5, 0.1, zq)
+        const w = W(-2.5, zq, 0.03); { const su = i.nastro && pavimento(i.nastro, zq); if (su) w[1] = Math.max(w[1], i.nastro.y + su) }
         // in coda ci si fa avanti uno dopo l'altro e nessuno sta allineato; aperto il cancelletto si parte chi prima chi dopo, e sul nastro si è pari
         metti(w, w[3] + Math.PI, 0, smooth(0.42, 0.04, tau), zq, 99, (k) => {
           const R = RITARDO[(k + n * 3) % 8], storto = 0.2 * Math.sin(n * 3.1 + k * 2.3), largo = 0.1 * Math.sin(n * 1.7 + k * 4.1)
@@ -134,7 +136,7 @@ export class Figuranti {
         }, Math.atan((h(1.6, 0) - h(-1.6, 0)) / 3.2) * piano)
       }
     }
-    for (const o of [this.gente[0], this.sci[0]]) { o.count = conta; o.visible = conta > 0; o.instanceMatrix.needsUpdate = true } this.mosse.needsUpdate = true; for (const a of this.scarti) a.needsUpdate = true
+    for (const o of this.gente) { o.count = conta; o.visible = conta > 0; o.instanceMatrix.needsUpdate = true } this.mosse.needsUpdate = true; for (const a of this.scarti) a.needsUpdate = true
   }
 
   /** Cabinovia: quattro per volta, entrano mentre la cabina passa piano lungo il marciapiede. */

@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import { folla, genteViva } from './folla.js'
 import { occludi } from './ombre.js'
+import { piantato, lasciati, posati } from './attrezzi-gente.js'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { caso, TAVOLE, STRATI, TEMPO, ritaglio, muratura, vetri, stampe, orme, pesta, fumo, insegne, pronti, scalda } from './disegni.js'
 
@@ -38,7 +39,6 @@ export function materiali() {
     bianco: T('tinta', 0xf4f2ec), telaio: T('tinta', 0xece6d8), telaioLegno: T('tinta', 0x9a663c), telaioScuro: T('tinta', 0x33261c), buio: T('tinta', 0x0b0806, { neve: 0 }), rosso: T('tinta', 0xa8201c), vermiglio: T('tinta', 0xb3282a), mattone: T('tinta', 0x7c2020), ocra: T('tinta', 0xd29a26), verde: T('tinta', 0x2f6b45), verdone: T('tinta', 0x1f4a34), azzurro: T('tinta', 0x2a5585, { neve: 0.35 }), giallo: T('tinta', 0xf0b722, { neve: 0.35 }), arancione: T('tinta', 0xe07820), abete: T('tinta', 0x1f4a30), tela: T('tinta', 0xf2efe6, { neve: 0.35 }), telaCrema: T('tinta', 0xe8dcc0), vimini: T('tinta', 0x4a3626), roccia: T('tinta', 0x77716a), birra: T('tinta', 0xe0a030, { neve: 0 }), ceramica: T('tinta', 0xf4f1ea, { neve: 0 }), feltro: T('tinta', 0x7a2230, { neve: 0 }), pelo: T('tinta', 0xd8cdbb, { neve: 0 }), terracotta: T('tinta', 0x9a5636),
     ferro: T('metallo', 0x2b3036), lamiera: T('metallo', 0x3a4046), zinco: T('metallo', 0x9aa1a8), rame: T('metallo', 0x8a4a30), inox: T('metallo', 0xc4c8cc), pannello: T('metallo', 0x151d33, { neve: 0.25 }), vermiglioMet: T('metallo', 0xa8282a), ferroA: T('metallo', 0x24282c, { neve: 0 }), ottone: T('metallo', 0xb08a48, { neve: 0 }), brace: T('luce', 0xff6a24, { neve: 0 }),
     neve: T('neve', 0xf2f6fc), vetro: T('vetro', 0xffffff), lastra: T('lastra', 0xbcd8ea, { neve: 0.3 }), ghiaccio: T('lastra', 0xd8ecff, { neve: 0.72 }), orme: T('orme', 0xffffff), pesta: T('pesta', 0xffffff), stampa: T('stampe', 0xffffff, { neve: 0.4 }), stampaA: T('stampe', 0xffffff, { neve: 0 }), luce: T('luce', 0xffc66a, { neve: 0 }), drappoRosso: T('drappo', 0xa8201c, { neve: 0 }), drappoBianco: T('drappo', 0xf4f2ec, { neve: 0 }), drappoVerde: T('drappo', 0x2f6b45, { neve: 0 }),
-    sci: [0xd9201c, 0x1657b8, 0xf2b705, 0x10161e, 0x17a3a8, 0xe8e8ea].map((c) => T('tinta', c, { neve: 0.3 })),
   })
   return (BASI = M)
 }
@@ -51,11 +51,13 @@ const stampato = (M, m, neve = 0) => ({ base: M.B.stampe, c: m.c, vert: false, n
 // ───────── Il cantiere
 /** Raccoglie i pezzi per materiale. Tre gruppi: 0 la struttura, 1 i particolari (spariscono da lontano, senza ombra), 2 gli arredi. */
 export class Cantiere {
-  constructor() { this.maglie = new Map(); this.M4 = new THREE.Matrix4(); this.pila = []; this.gente = []; this.cartelli = []; this.fumi = []; this.gruppo = 0; this.n = 0; this.muri = []; this.piani = []; this.sentieri = []; this.piedi = [] }
+  constructor() { this.maglie = new Map(); this.M4 = new THREE.Matrix4(); this.pila = []; this.gente = []; this.attrezzi = []; this.cartelli = []; this.fumi = []; this.gruppo = 0; this.n = 0; this.muri = []; this.piani = []; this.sentieri = []; this.piedi = [] }
   /** Un palo piantato nella neve: lì sotto la neve si scava e fa ombra (contatti.js). */
   piede(x, z, r) { const e = this.M4.elements; this.piedi.push([e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14], r]) }
   /** Tutto quello che `fai` monta sta in un sistema spostato e girato. */
   entro(x, y, z, giro, fai) { this.pila.push(this.M4.clone()); this.M4.multiply(new THREE.Matrix4().makeRotationY(giro).setPosition(x, y, z)); fai(); this.M4 = this.pila.pop() }
+  /** Gli attrezzi che ha lasciato qui la persona n (attrezzi-gente.js): un paio di sci coi bastoni o una tavola. */
+  sci(n, x, y, z, o) { const q = lasciati(n); this.attrezzi.push({ ...q, m: this.M4.clone().multiply(piantato(q.id, x, y, z, o)) }) }
   in(gruppo, fai) { const g = this.gruppo; this.gruppo = Math.max(g, gruppo); fai(); this.gruppo = g }
   /** La maglia dove va un pezzo. La muratura è una sola per gruppo; la neve dei tetti sta a parte perché basta una maglia più larga. */
   foglio(m) {
@@ -146,6 +148,7 @@ export class Cantiere {
     }
     occludi(R, suolo, voxel); let daUnire = R.children.filter((o) => o.geometry?.attributes.strato)
     if (this.cartelli.length) { const s = insegne(this.cartelli); s.userData.gruppo = 0; R.add(s) }
+    if (this.attrezzi.length) { const s = posati(this.attrezzi); s.userData.gruppo = 2; R.add(s) }
     if (this.fumi.length) { const s = fumo(this.fumi); s.userData.gruppo = 3; R.add(s) }
     if (this.gente.length) folla().then((F) => R.add(genteViva(F, this.gente))).catch((e) => console.warn('[folla]', e))
     R.userData.terra = { muri: this.muri, piani: this.piani, sentieri: this.sentieri, piedi: this.piedi, ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) }
@@ -480,18 +483,11 @@ export function ombrellone(C, M, x, z, { y = 0.57, aperto = false, m = M.telaCre
 }
 /** Sci piantati nella neve, in fila. */
 export function sciPiantati(C, M, x, z, quanti, passo = 0.4, seme = 1, y = -0.05, giro = 0) {
-  C.entro(x, y, z, giro, () => C.in(2, () => {
-    for (let i = 0; i < quanti; i++) {
-      const px = i * passo + (caso(i + seme) - 0.5) * 0.12, h = 1.5 + 0.3 * caso(i * 3 + seme), inc = (caso(i * 7 + seme) - 0.5) * 0.16, m = M.sci[Math.floor(caso(i * 11 + seme) * 6)]; if (y < 0.3) C.piede(px, 0, 0.07)
-      if (caso(i * 13 + seme) > 0.86) { C.scatola(0.27, 1.45, 0.025, m, px, 0.62, 0, 0, 0, inc); continue }
-      for (const d of [-0.05, 0.05]) { const cx = (v) => px + d - Math.sin(inc) * v; C.asta([cx(0), -0.15, 0], [cx(h), h - 0.15, 0.01], 0.078, 0.02, m, [0, 0, 1]); C.asta([cx(h), h - 0.15, 0.01], [cx(h + 0.13), h - 0.03, 0.08], 0.07, 0.018, m, [0, 0, 1]); C.in(1, () => C.scatola(0.06, 0.24, 0.05, M.ferro, cx(h * 0.42), h * 0.42 - 0.12, 0.035)) }
-      if (i % 3 === 1) for (const d of [-0.17, 0.17]) { C.tondo([px + d, -0.1, 0.07], [px + d * 0.8, 1.2, 0.07], 0.011, M.zinco, 4, 0.011, false); C.scatola(0.03, 0.13, 0.03, M.ferro, px + d * 0.8, 1.15, 0.07) }
-    }
-  }))
+  C.entro(x, y, z, giro, () => { for (let i = 0; i < quanti; i++) { const px = i * passo + (caso(i + seme) - 0.5) * 0.12, a = caso(i * 7 + seme) - 0.5; if (y < 0.3) C.piede(px, 0, 0.07); C.sci(i + seme * 5, px, -0.16, 0, { fianco: a * 0.16, indietro: a * 0.1, giro: PI / 2 + (caso(i * 3 + seme) - 0.5) * 1.1 }) } })
 }
 /** Rastrelliera di tronchi con gli sci appoggiati. */
 export function rastrelliera(C, M, x, z, L = 4, seme = 3, giro = 0) {
-  C.entro(x, 0, z, giro, () => C.in(2, () => { for (const l of [-1, 1]) for (const s of [-1, 1]) C.piede(l * L / 2, s * 0.42, 0.06); for (const l of [-1, 1]) for (const s of [-1, 1]) C.tondo([l * L / 2, -0.2, s * 0.45], [l * L / 2, 1.05, s * 0.03], 0.06, M.vecchio, 6); C.tondo([-L / 2 - 0.25, 0.98, 0], [L / 2 + 0.25, 0.98, 0], 0.065, M.vecchio, 7); for (let u = -L / 2 + 0.25, k = 0; u < L / 2 - 0.2; u += 0.31, k++) { if (caso(k * 5 + seme) > 0.8) continue; const m = M.sci[Math.floor(caso(k * 3 + seme) * 6)]; for (const d of [-0.045, 0.045]) C.asta([u + d, -0.05, 0.42], [u + d, 1.6, -0.2], 0.075, 0.02, m) } }))
+  C.entro(x, 0, z, giro, () => C.in(2, () => { for (const l of [-1, 1]) for (const s of [-1, 1]) C.piede(l * L / 2, s * 0.42, 0.06); for (const l of [-1, 1]) for (const s of [-1, 1]) C.tondo([l * L / 2, -0.2, s * 0.45], [l * L / 2, 1.05, s * 0.03], 0.06, M.vecchio, 6); C.tondo([-L / 2 - 0.25, 0.98, 0], [L / 2 + 0.25, 0.98, 0], 0.065, M.vecchio, 7); for (let u = -L / 2 + 0.25, k = 0; u < L / 2 - 0.2; u += 0.31, k++) { if (caso(k * 5 + seme) > 0.8) continue; C.sci(k + seme * 7, u, -0.04, 0.46, { indietro: 0.38, fianco: (caso(k * 7 + seme) - 0.5) * 0.08 }) } }))
 }
 /** Bandiera sull'asta: il telo lo muove il vento nello shader (u va dall'asta alla punta). */
 export function bandiera(C, M, x, z, h = 7, colori = [M.bianco, M.rosso], y = 0) {

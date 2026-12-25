@@ -3,8 +3,9 @@
 // A Racines seguono il tracciato vero rispetto alla pista, anche dove la incrociano.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { materiaGente } from './attrezzi-gente.js'
 import { folla, materialeGente } from './folla.js'
-import { seggiola, cabina, morsa, targaCabina, genteSeduta, genteCabina, sciSeduti, sciCabina, vetroCabina, materialiVeicoli, colorati, gomiti, asta, PERNO, ALZATA, antaAperta, barraMossa } from './veicoli.js'
+import { seggiola, cabina, morsa, targaCabina, genteSeduta, genteCabina, sciCabina, vetroCabina, materialiVeicoli, colorati, gomiti, asta, PERNO, ALZATA, antaAperta, barraMossa } from './veicoli.js'
 import { Figuranti } from './figuranti.js'
 import { MISURE } from './misure.js'
 import { tubi, materialeFune } from './funi.js'
@@ -185,18 +186,18 @@ export class Impianti {
 
     // i veicoli: interi da vicino, sagome leggere più in là
     const v = m.veicoli, nv = 24, lontani = 90, F = imp.tipo === 'cabinovia' ? this.forme('cabina', cabina) : this.forme('s' + imp.posti + imp.nome, () => seggiola(imp.posti, imp.nome)), avvisa = (e) => console.warn('[folla]', e)
-    imp.numeri = this.numeri(imp, F, gruppo, nv); imp.valle0 = imp.punto(0); imp.monte0 = imp.punto(imp.L); folla().then((f) => { imp.vivi = new Figuranti(imp, gruppo, f, v.ferro) }).catch(avvisa)
+    imp.numeri = this.numeri(imp, F, gruppo, nv); imp.valle0 = imp.punto(0); imp.monte0 = imp.punto(imp.L); folla().then((f) => { imp.vivi = new Figuranti(imp, gruppo, f) }).catch(avvisa)
     imp.corsa = corsa(imp); imp.gente = []; imp.cupole = []; imp.morse = ist(this.forme('morsa', () => ({ g: morsa() })).g, v.ferro, nv, true)
     if (imp.tipo === 'cabinovia') {
       const t = this.forme('targa', targaCabina)
       imp.veicoli = [ist(F.ferro, v.ferro, nv, true), ist(F.guscio, v.scocca, nv, true), ist(F.vetro, m.cabina, nv), ist(F.nero, v.sedile, nv, true), ist(t.g, t.m, nv)]
       imp.ante = [ist(F.ante[0], v.scocca, nv), ist(F.ante[1], v.scocca, nv), ist(F.vetriAnte[0], m.cabinaMia, nv), ist(F.vetriAnte[1], m.cabinaMia, nv)]; imp.leggeri = [ist(F.lontano, v.scocca, lontani), null]
       imp.vetroMio = ist(F.vetro, m.cabinaMia, 1) // il vetro della tua cabina è più chiaro: ti si deve vedere
-      imp.gente.push(ist(this.forme('sci-cabina', () => ({ g: sciCabina() })).g, v.ferro, nv)); folla().then((f) => imp.gente.push(ist(this.forme('gc', () => ({ g: genteCabina(f) })).g, materialeGente, nv))).catch(avvisa)
+      imp.gente.push(ist(this.forme('sci-cabina', () => ({ g: sciCabina() })).g, materiaGente(), nv)); folla().then((f) => imp.gente.push(ist(this.forme('gc', () => ({ g: genteCabina(f) })).g, materialeGente, nv))).catch(avvisa)
     } else {
       imp.veicoli = [ist(F.telaio, v.ferro, nv, true), ist(F.sedili, v.sedile, nv, true)]; imp.barra = ist(F.barra, v.ferro, nv); imp.leggeri = [ist(F.lontanoSu, v.lontano, lontani), ist(F.lontanoGiu, v.lontano, lontani)]
       if (F.vetro) imp.cupole = [ist(F.vetro, v.cupola(F.stile), nv), ist(F.bordo, v.scocca, nv)]
-      imp.gente.push(ist(this.forme('sci' + imp.posti, () => ({ g: sciSeduti(imp.posti) })).g, v.ferro, nv)); folla().then((f) => imp.gente.push(ist(this.forme('g' + imp.posti, () => ({ g: genteSeduta(f, imp.posti) })).g, materialeGente, nv, true))).catch(avvisa)
+      folla().then((f) => imp.gente.push(ist(this.forme('g' + imp.posti, () => ({ g: genteSeduta(f, imp.posti) })).g, materialeGente, nv, true))).catch(avvisa)
     }
   }
 
@@ -209,7 +210,7 @@ export class Impianti {
   posaStazione(imp, capo) {
     const valle = capo === 'valle', [x, z] = imp.punto(valle ? 0 : imp.L), giro = imp.giro(valle ? 0 : imp.L) + (valle ? PI : 0), y = imp.suolo(x, z), c = Math.cos(giro), s = Math.sin(giro)
     const S = stazione(imp, capo, { suolo: (a, b) => imp.suolo(x + a * c + b * s, z - a * s + b * c) - y, corda: (b) => imp.quota(Math.min(imp.L - 3.4, Math.max(3.4, valle ? -b : imp.L + b))) - y })
-    S.position.set(x, y, z); S.rotation.y = giro; S.userData.corsa = () => (imp.tempo ?? 0) * imp.corsa.v; imp.stazioni.push({ S, x, z, via: null, n: 0 }); return S
+    S.position.set(x, y, z); S.rotation.y = giro; if (valle && S.userData.nastro) imp.nastro = { y, zN: S.userData.nastro }; S.userData.corsa = () => (imp.tempo ?? 0) * imp.corsa.v; imp.stazioni.push({ S, x, z, via: null, n: 0 }); return S
   }
 
   /** Da che parte si guarda: quello che sta alle spalle, oltre l'ombra che può fare, non si disegna. */

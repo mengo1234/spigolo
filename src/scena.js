@@ -36,7 +36,7 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
   return c*mix(vec3(.955,.99,1.055),vec3(1.072,1.008,.918),smoothstep(.14,.72,l)); }`)
 
 const respiro = (ms = 0) => new Promise((si) => setTimeout(si, ms))
-import { casaTavola, inTavola, sciaTavola, togliTavola, vetrina } from './tavola-scena.js'
+import { armadio, casaTavola, inTavola, sciaTavola, togliTavola, vetrina } from './tavola-scena.js'
 
 export class Scena {
   /** scelta: { livello: 'auto' o il nome, tacca: quella dell'ultima volta su questo dispositivo, adagio: la si costruisce scorrendo `passi`, così la copertina resta viva } */
@@ -204,7 +204,7 @@ export class Scena {
   scorri(dt, posa) {
     const d = this.d, M = this.ap, S = this.giro.salita, Z = this.tu.zaino; if (!S) Z.sulleGinocchia?.(false) // sulla seggiola lo zaino si toglie dalle spalle e si tiene sulle ginocchia
     if (S && !S.sciando) {
-      guarda(this, S, dt, posaIdeale); Z.sulleGinocchia?.(!S.via && S.imp.tipo !== 'cabinovia' && (S.t ?? 9) > 0.8, this.tu.gruppo, this.tu.atleta?.gambe); this.trAp.ult = null; this.saliva = true // la salita, la camera e il dondolio: src/salita.js
+      guarda(this, S, dt, posaIdeale); Z.sulleGinocchia?.(!S.via && (S.t ?? 9) > 0.8, this.tu.gruppo, this.tu.atleta?.gambe); this.trAp.ult = null; this.saliva = true // la salita, la camera e il dondolio: src/salita.js
       this.libera?.applica(this.c, S.quadro === 'sedile' ? null : this.tu.gruppo.position.clone().setY(this.tu.gruppo.position.y + 0.8), (a, b) => M.altezza(a, b))
       return
     }
@@ -215,7 +215,7 @@ export class Scena {
     this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); if (!T) corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick) // nella neve fresca sci e scarponi spariscono sotto
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
     if (!T) this.sbuffi(p, this.fxAp.sp, dt)
-    if (this.salta) this.fxAp.salto(); else this.colpo(T ? sciaTavola(this.fxAp, dt, d, this.tu.gruppo.localToWorld(V()), dir, p.uovo) : this.fxAp.scia(dt, d, piedi, dir, p.uovo))
+    if (this.salta) this.fxAp.salto(); else this.colpo(T ? sciaTavola(this.fxAp, this.posaT.T, dt, d, this.tu.gruppo.localToWorld(V()), dir, p.uovo) : this.fxAp.scia(dt, d, piedi, dir, p.uovo))
     if (this.salta) this.yaw = rot
     const vai = d.corsa ?? rot // frenando la camera guarda dove scivoli, e vedi gli sci di traverso
     this.yaw += Math.atan2(Math.sin(vai - this.yaw), Math.cos(vai - this.yaw)) * (1 - Math.exp(-dt * 3.4))
@@ -299,11 +299,13 @@ export class Scena {
       this.maestro.applica(posaIdeale(0)); this.maestro.colloca(x, z - 2.1, this.mondo, 0)
       const y = this.mondo.altezza(x, z), D = lato ? 6.6 : 5
       this.inquadra(V(x - D, y + 1.0, z - 1.05), V(x, y + (lato ? 0.4 : 1.15), z - 1.05), dt, 3, 0)
+    } else if (this.solo) { // l'armadio: ai piedi quello che scegli, e la camera ci va vicino
+      if (!casaTavola(this, posaIdeale(0))) this.tu.applica({ ...this.tua, spigolo: this.spC, rotta: 0, tempo: this.t }); this.tu.colloca(x, z, this.mondo, 0); if (!this.vetrina?.passo(x, z, dt)) armadio(this, x, z, dt)
     } else {
-      this.tu.applica({ ...this.tua, spigolo: this.spC, rotta: 0 }); this.tu.colloca(x + (this.solo ? 0 : 0.95), z, this.mondo, 0)
+      this.tu.applica({ ...this.tua, spigolo: this.spC, rotta: 0 }); this.tu.colloca(x + 0.95, z, this.mondo, 0)
       this.maestro.applica(posaIdeale(this.spC)); this.maestro.colloca(x - 0.95, z, this.mondo, 0)
-      const a = Math.PI + 0.5 * Math.sin(this.t * 0.35), D = (lato ? 8.2 : 5.6) * (this.solo ? 0.62 : 1), y = this.mondo.altezza(x, z)
-      this.inquadra(V(x + Math.sin(a) * D, y + 0.9 , z + Math.cos(a) * D), V(x, y + (lato ? (this.solo ? -0.75 : -1.6) : 0.6), z), dt, 3, 0)
+      const a = Math.PI + 0.5 * Math.sin(this.t * 0.35), D = lato ? 8.2 : 5.6, y = this.mondo.altezza(x, z)
+      this.inquadra(V(x + Math.sin(a) * D, y + 0.9 , z + Math.cos(a) * D), V(x, y + (lato ? -1.6 : 0.6), z), dt, 3, 0)
       if (!lato) this.c.setViewOffset(innerWidth, innerHeight, innerWidth * 0.17, 0, innerWidth, innerHeight)
     }
   }

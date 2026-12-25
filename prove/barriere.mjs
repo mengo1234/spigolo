@@ -1,6 +1,6 @@
 // PORTA=5454 node prove/barriere.mjs (server acceso): contro reti, guardrail, paramassi, staccionate e basamenti ci si ferma, e le uscite dagli impianti restano libere
 import puppeteer from 'puppeteer-core'
-const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 400000, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 400000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 const p = await b.newPage(); p.setDefaultTimeout(200000); p.setDefaultNavigationTimeout(200000); await p.setViewport({ width: 480, height: 320 }); p.on('pageerror', (e) => console.log('ERR', e.message))
 await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'"); await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("__s.S?.giro && __s.S.R?.mondo.barriere")
 const r = await p.evaluate(async () => {

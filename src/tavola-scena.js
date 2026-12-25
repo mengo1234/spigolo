@@ -3,7 +3,6 @@
 import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { Posa } from './tavola-posa.js'
-import { LARGA, MEZZA } from './tavola-3d.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
 
 const R = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), destra = V(), punto = V()
@@ -11,7 +10,7 @@ const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return 
 const tra = (a, b) => a + (b - a) * Math.random(), quante = (ritmo, dt) => Math.floor(ritmo * dt + Math.random())
 
 /** La posa della tavola, che nasce la prima volta che serve. */
-const posaDi = (scena) => { const P = (scena.posaT ??= new Posa(scena.tu)), c = scena.tu.capoSci; if (c) P.T.colora(c); return P }
+const posaDi = (scena) => { const P = (scena.posaT ??= new Posa(scena.tu)), t = scena.tu; P.T.veste({ tavola: t.capoTavola, morbidi: t.capoMorbidi }); return P }
 /** Rimette gli sci (scuola, casa, armadio). */
 export const togliTavola = (scena) => scena.posaT?.T.metti(false)
 
@@ -37,20 +36,28 @@ export function vetrina(scena, x, z, dt) {
   const w = innerWidth, h = innerHeight; if (L) scena.c.setViewOffset(w, h, 0, h * 0.27, w, h); else scena.c.setViewOffset(w, h, w * 0.27, 0, w, h)
 }
 
+/** La camera dell'armadio: vicino a quello che stai scegliendo (`scena.capo`: la fila dell'armadio) [quota, distanza, alzata]. Il pannello copre il resto dello schermo. */
+const VICINO = { sci: [0.3, 3.1, 0.75], tavola: [0.3, 3.1, 0.75], scarponi: [0.2, 1.75, 0.45], morbidi: [0.22, 1.75, 0.45], testa: [1.42, 1.9, 0.1], occhiali: [1.44, 1.6, 0.05] }
+export function armadio(scena, x, z, dt) {
+  const L = scena.verticale, [q, D, su] = VICINO[scena.capo] ?? [0.86, 5.2, 0.4], a = 0.55 + 0.4 * Math.sin(scena.t * 0.35), y = scena.mondo.altezza(x, z), w = innerWidth, h = innerHeight, k = L ? 1.12 : 1
+  scena.inquadra(V(x + Math.sin(a) * D * k, y + q + su, z - Math.cos(a) * D * k), V(x, y + q, z), dt, 5, 0)
+  if (L) scena.c.setViewOffset(w, h, 0, h * 0.29, w, h); else scena.c.setViewOffset(w, h, w * 0.23, 0, w, h)
+}
+
 /** In seggiovia: un piede solo legato. Prende il posto di tu.applica in salita.js. */
-export function siedi(scena, p, alzato, scende = 0) {
+export function siedi(scena, p, alzato, scende = 0, cabina = false) {
   if (scena.d?.attrezzo !== 'tavola') { togliTavola(scena); scena.tu.applica(p); return }
-  posaDi(scena).applica({ ...p, tempo: scena.t }, null, 0, { seduto: 1 - alzato, passo: scende ? Math.max(0, Math.sin(scende * 5)) : 0, guardia: scena.d.guardia })
+  posaDi(scena).applica({ ...p, tempo: scena.t }, null, 0, { seduto: 1 - alzato, passo: scende ? Math.max(0, Math.sin(scende * 5)) : 0, guardia: scena.d.guardia, cabina })
 }
 /** Fuori dalla cabina: si cammina con la tavola sotto braccio, poi la si posa e ci si salta sopra. */
 export function inTavolaAPiedi(scena, S, p, alzato) {
   if (scena.d?.attrezzo !== 'tavola') return false
-  posaDi(scena).applica({ ...p, rotta: 0, spigolo: 0, tempo: scena.t }, null, 0, { cammina: { k: alzato, fase: S.q / 1.5 * 6.283, posa: liscio(0, 0.42, S.calza ?? 0) }, seduto: 1 - alzato, guardia: scena.d.guardia }); return true
+  posaDi(scena).applica({ ...p, rotta: 0, spigolo: 0, tempo: scena.t }, null, 0, { cammina: { k: alzato, fase: S.q / 1.5 * 6.283, posa: liscio(0, 0.42, S.calza ?? 0) }, seduto: 1 - alzato, cabina: true, guardia: scena.d.guardia }); return true
 }
 
 /** Neve e traccia. `fx`: gli effetti della scena; torna la forza del colpo, come Effetti.scia. */
-export function sciaTavola(fx, dt, d, centro, dir, uovo = 0) {
-  const sp = fx.sp, v = d.v, fr = d.fresca ?? 0, gelo = d.gelo ?? 0, e = limita(Math.abs(d.spigolo) / 50, 0, 1), corsa = d.corsa ?? Math.atan2(dir.x, -dir.z), cx = Math.sin(corsa), cz = -Math.cos(corsa)
+export function sciaTavola(fx, tavola, dt, d, centro, dir, uovo = 0) {
+  const { mezza: MEZZA, larga: LARGA } = tavola, sp = fx.sp, v = d.v, fr = d.fresca ?? 0, gelo = d.gelo ?? 0, e = limita(Math.abs(d.spigolo) / 50, 0, 1), corsa = d.corsa ?? Math.atan2(dir.x, -dir.z), cx = Math.sin(corsa), cz = -Math.cos(corsa)
   const beta = Math.abs(Math.sin(d.rotta - corsa)), sk = d.sbando ?? 0, lato = Math.sign(d.spigolo) || 1, C = [centro]
   destra.set(-dir.z, 0, dir.x) // il fianco destro della tavola
   fx.colpo = 0; fx.botta = Math.max(0, fx.botta - dt * 2.4)

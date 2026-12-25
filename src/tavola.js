@@ -5,6 +5,7 @@ import { limita } from './corpo.js'
 import { PERCHE, cadi, equilibrio } from './caduta.js'
 import { spigoloDa } from './fisica.js'
 import { sogliaUrto } from './aiuto.js'
+import { NEUTRO, vibra } from './carattere.js'
 import { GALLA, frenoNeve, neveSotto, tenutaNeve } from './neve.js'
 
 const g = 9.81, RAD = Math.PI / 180, DI_LATO = Math.PI / 2
@@ -30,13 +31,13 @@ export function passoTavola(d, m, dt) {
   if (d.trattieni) { d.trattieni = false; d.v = 0; d.spigolo *= 0.9; d.corsa = undefined; return }
   if (d.caduta && d.corsa !== undefined) { d.caduta.storta = giro(d.rotta - d.corsa); d.rotta = d.corsa; d.corsa = undefined }
   if (equilibrio(d, null, dt)) { d.trav = 0; d.derapata = 0; d.spinge = d.piedeFuori = 0; return d.scivola(dt) }
-  const M = d.mondo, piega = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : 45) : 45, detta = d.corsa ?? d.rotta, prima = d.moto !== undefined && Math.abs(giro(d.moto - detta)) < 0.03 ? d.moto : detta, aria0 = d.aria
+  const C = d.carattere ?? NEUTRO, M = d.mondo, piega = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : 45) : 45, detta = d.corsa ?? d.rotta, prima = d.moto !== undefined && Math.abs(giro(d.moto - detta)) < 0.03 ? d.moto : detta, aria0 = d.aria
   d.pieg = piega
   let corsa = prima, th = d.rotta, vx = Math.sin(corsa) * d.v, vz = -Math.cos(corsa) * d.v
   // il pendio e la neve
   const gx = (M.altezza(d.x + 1.2, d.z) - M.altezza(d.x - 1.2, d.z)) / 2.4, gz = (M.altezza(d.x, d.z + 1.2) - M.altezza(d.x, d.z - 1.2)) / 2.4
   const G = Math.hypot(gx, gz), piano = 1 / Math.hypot(1, G), massima = G > 0.004 ? Math.atan2(-gx, gz) : corsa
-  const p = M.piste.vicina(d.x, d.z, d.dove); neveSotto(d, M, p, dt, GALLA.tavola); const neve = d.fresca // src/neve.js: una tavola larga galleggia prima
+  const p = M.piste.vicina(d.x, d.z, d.dove); neveSotto(d, M, p, dt, C.galla ?? GALLA.tavola); const neve = d.fresca // src/neve.js: una tavola larga galleggia prima
 
   // ── di traverso: quanto e da che parte
   const chiesto = m && !(d.trick && !d.trick.libera) && !d.aria ? limita(m.traverso ?? 0, 0, 1) : 0
@@ -50,17 +51,17 @@ export function passoTavola(d, m, dt) {
   const taglio = m ? spigoloDa(m) : 0, piena = s * Math.max(12, m?.lamina ?? 34)
   const voluto = d.aria ? 0 : taglio + (piena - taglio) * liscio(0.06, 0.4, tr)
   d.spigolo += (voluto - d.spigolo) * (1 - Math.exp(-dt * (d.aria ? 9 : 17)))
-  const lato = Math.sign(d.spigolo) || 1, e = Math.min(1.1, Math.abs(d.spigolo) * RAD), presa = Math.min(1, e / 0.5), piatta = 1 - presa
-  const tenuta = (0.86 + 0.14 * Math.min(1, piega / 45)) * (d.fakie ? 0.92 : 1), massimo = tenutaNeve(d, e, piano) * tenuta
+  const lato = Math.sign(d.spigolo) || 1, e = Math.min(1.1, Math.abs(d.spigolo) * RAD), presa = Math.min(1, e / (0.5 * C.entra)), piatta = 1 - presa
+  const tenuta = (0.86 + 0.14 * Math.min(1, piega / 45)) * (d.fakie ? 0.92 : 1), massimo = tenutaNeve(d, e, piano) * tenuta * (1 - vibra(C, d.v))
 
   // ── la tavola gira: la sciancratura in conduzione, le spalle quando la butti di traverso
   if (d.aria) { // in volo gira chi si avvita; negli ultimi istanti la tavola cerca da sola il verso di marcia
     const x = d.trick && !d.trick.libera ? 0 : limita(m?.avvita ?? 0, -1, 1), alto = d.y - d.terreno(d.x, d.s), tocca = (d.vy + Math.sqrt(Math.max(0, d.vy * d.vy + 19.6 * Math.max(0, alto)))) / g
-    d.gira = (d.gira ?? 0) + (x * 4.6 * liscio(0.12, 0.35, d.aria) - (d.gira ?? 0)) * (1 - Math.exp(-dt * 9)); th += d.gira * dt
+    d.gira = (d.gira ?? 0) + (x * 4.6 * C.gira * liscio(0.12, 0.35, d.aria) - (d.gira ?? 0)) * (1 - Math.exp(-dt * 9)); th += d.gira * dt
     if (tocca < 0.3 && Math.abs(x) < 0.3) { let q = giro(corsa - th); if (Math.abs(q) > DI_LATO) q = giro(q + Math.PI); if (Math.abs(q) < 1.05) th += q * (1 - Math.exp(-dt * 11)) }
   } else {
-    d.gira = 0; const va = vx * Math.sin(th) - vz * Math.cos(th), raggio = Math.max(6, 10.5 * Math.cos(e)) * (1 + 0.25 * neve)
-    const conduce = lato * presa * Math.min(Math.abs(va) / raggio, (1.04 + 0.5 * d.gelo) * massimo / Math.max(2, d.v))
+    d.gira = 0; const va = vx * Math.sin(th) - vz * Math.cos(th), raggio = Math.max(6, 10.5 * Math.cos(e)) * C.raggio * (1 + 0.25 * neve)
+    const conduce = lato * presa * Math.min(Math.abs(va) / raggio, (1.04 + (0.5 - 2.5 * C.ghiaccio) * d.gelo) * massimo / Math.max(2, d.v))
     const ferma = 1 - liscio(0.6, 2.2, d.v), segue = giro(corsa - th) * (1 - ferma) * 4.2 * (1 - 0.45 * presa) + Math.sin(massima - th) * (Math.min(1, G * 4) * piatta * (0.45 + 1.6 * ferma)) // piatta: torna in linea e cerca la massima pendenza
     let gira = conduce + segue
     if (tr > 0.02) { // si va all'angolo chiesto; i due capi si equivalgono
