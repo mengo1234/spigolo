@@ -71,9 +71,13 @@ export class Corpo {
   leggi(punti, mondo, aspetto, t) {
     if (!punti?.length) return null
     const buco = this.t === null ? 0 : t - this.t
-    if (buco > 400) this.fili = this.lente = null
+    if (buco > 400) this.fili = this.lente = this.svela = null
     const dt = limita(this.t === null ? 1 / 30 : buco / 1000, 1 / 200, 0.4); this.t = t; this.aspetto = aspetto
     const p = punti.map((a) => ({ x: -(a.x - 0.5) * aspetto, y: 0.5 - a.y, v: a.visibility ?? 1 })), w = mondo.map((b) => ({ x: -b.x, y: -b.y, f: -b.z }))
+    // Quanto si vede un punto il modello lo dice già smorzato (nove decimi di prima, uno di adesso): una mano sparita resta "vista" per dieci letture,
+    // su un telefono lento più di un secondo. Per le mani si toglie lo smorzamento e si fa la media di due letture.
+    const o = this.svela, vivo = {}; for (const i of [P.polsoS, P.polsoD]) { const v = p[i].v, u = o ? limita((v - 0.9 * o[i].v) / 0.1, 0, 1) : v; vivo[i] = { v, u, m: o ? (u + o[i].u) / 2 : v } }
+    this.svela = vivo
     const nuovo = !this.fili
     if (nuovo) {
       const f = this.fili = { img: [], w: [] }; for (const i of IMMAGINE) f.img[i] = filoImg(i < 11 ? 0.0009 : 0.0018); for (const i of MONDO) f.w[i] = filoMondo(i)
@@ -128,7 +132,7 @@ export class Corpo {
     const S = q(f.spalle, 11), l = q(f.largo, 11), T = q(f.tronco, 23), b = q(f.bacino, 23)
     const metti = (i, c, m, k) => { img[i] = { x: c.x + k * m.x, y: c.y + k * m.y, f: 0, v: V[i] } }, A = { x: S.x - T.x, y: S.y - T.y }
     metti(P.spallaS, S, l, -1); metti(P.spallaD, S, l, 1); metti(P.ancaS, A, b, -1); metti(P.ancaD, A, b, 1)
-    return { img, w, aspetto: this.aspetto, t }
+    return { img, w, aspetto: this.aspetto, t, vive: this.svela }
   }
 
   /** I punti di questo istante, dentro il limite di quanto ci si fida ad andare avanti. */
@@ -192,8 +196,8 @@ export class Corpo {
       const go = P['gomito' + l], gomito = dentro(go, 0.5) ? (p[go].y - p[P['anca' + l]].y) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3) : 0
       // Braccio su, giudicato dal solo gomito: molto in alto, oppure all'altezza delle spalle ma vicino (a braccia larghe sta a più di 0,45 busti di lato).
       const fuori = Math.abs(p[go].x - p[P['spalla' + l]].x) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3), sale = gomito > GOMITO_SU || (gomito > 0.85 && fuori < 0.36)
-      // A braccio alzato la mano appena uscita sopra il bordo viene ripiegata dentro, creduta a metà (0,45-0,7): una mano vista davvero lassù non scende sotto 0,75.
-      const nota = dentro(P['polso' + l], gomito > 0.85 ? 0.72 : 0.5)
+      // A braccio alzato la mano appena uscita sopra il bordo viene ripiegata dentro, creduta poco (0,2-0,5): una mano vista davvero, anche mossa, non scende sotto 0,6.
+      const nota = dentro(P['polso' + l], 0) && (c.vive?.[P['polso' + l]].m ?? c.img[P['polso' + l]].v) > (gomito > 0.85 ? 0.6 : 0.5)
       // Senza vedere la mano il modello cambia idea a ogni lettura, braccio su e braccio giù: un braccio visto salire resta su finché la mano non si rivede.
       const alzato = sale || (!nota && c.t - this.salito[l] < RESTA_SU)
       const po = w[P['polso' + l]], sp = w[P['spalla' + l]], an = w[P['anca' + l]]

@@ -68,14 +68,16 @@ export class Trick {
     }
     T.da += dt
     const vede = prova || (m && (m.visto ?? 1) > 0.5 && m.manoS && nota(m.manoS, m) && nota(m.manoD, m)) // mani che non si vedono: né riuscito né mancato; nella dimostrazione riesce sempre
-    if (vede && T.fase !== 'annuncio') T.visto += dt
+    // Per dire "mancato", e farti cadere, le mani vanno viste bene: credute a metà (sopra il bordo, dietro il corpo) non provano niente.
+    const certo = vede && (prova || m.fianco || [m.manoS, m.manoD].every((h) => h.alzato || (h.v ?? 1) > 0.7))
+    if (certo && T.fase !== 'annuncio') T.visto += dt
     if (T.fase === 'annuncio') {
       if (d.aria && avanti !== null && avanti < 3) { T.fase = 'aria'; this.carta.classList.remove('su'); this.targhetta.textContent = `${T.t.nome} · ${T.t.come}`; this.targhetta.classList.add('su') }
       else if (T.da > 4 || (T.da > 0.4 && avanti === null)) { this.togli(d); return null } // hai girato al largo
       return null
     }
     // in volo, e un attimo dopo aver toccato
-    if (vede && (prova || T.t.ok(m))) T.buono += dt; else if (vede) T.buono = Math.max(0, T.buono - dt * 0.5)
+    if (vede && (prova || T.t.ok(m))) T.buono += dt; else if (certo) T.buono = Math.max(0, T.buono - dt * 0.5)
     if (!T.fatto && T.buono > 0.14) { T.fatto = true; this.targhetta.textContent = `${T.t.nome} ✓`; this.targhetta.classList.add('ok') }
     if (d.aria) { T.aria += dt; T.giu = 0; return null }
     if ((T.giu += dt) < 0.22) return null
