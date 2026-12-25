@@ -24,7 +24,7 @@ export class Notturna {
     const M = this.mondo, C = typeof M.cielo?.ora === 'function' ? M.cielo : null
     if (k && !this.prima) {
       this.prima = { e: r.toneMappingExposure, c: M.sole.color.clone(), i: M.sole.intensity, a: M.scena.environmentIntensity, ora: C?.ora() }
-      if (!this.lampada) { this.lampada = new THREE.SpotLight(new THREE.Color(1, 0.93, 0.8), 0, 130, 1.12, 1, 0.55); this.lampada.castShadow = false; this.cono = this.fiocchi(); if (!C) this.stelle = this.cielo() }
+      if (!this.lampada) { this.lampada = new THREE.SpotLight(new THREE.Color(1, 0.93, 0.8), 0, 130, 0.95, 1, 0.35); this.lampada.castShadow = false; this.cono = this.fiocchi(); if (!C) this.stelle = this.cielo() }
       M.scena.add(this.lampada, this.lampada.target, this.cono); if (this.stelle) M.scena.add(this.stelle); C?.ora(ORA); if (!C) SCURO.value.setRGB(0.36, 0.45, 0.66)
     } else if (!k && this.prima) {
       const P = this.prima; if (C) C.ora(P.ora); else { r.toneMappingExposure = P.e; M.sole.color.copy(P.c); M.sole.intensity = P.i; M.scena.environmentIntensity = P.a; SCURO.value.setRGB(1, 1, 1) }
@@ -33,8 +33,8 @@ export class Notturna {
     if (!k) return
     if (!C) { r.toneMappingExposure = this.prima.e * ESPOSTA; M.sole.color.setRGB(0.55, 0.72, 1); M.sole.intensity = this.prima.i * 0.6; M.scena.environmentIntensity = this.prima.a * 0.9 }
     const e = C?.esposizione ?? r.toneMappingExposure; if (Math.abs(e - (this.esposta ?? 0)) > 1e-4) { this.esposta = e; for (const [m, c] of this.tinte) this.regola(m, c) }
-    const L = this.lampada, s = Math.sin(d.rotta), c = -Math.cos(d.rotta), x = d.x + s * 24, z = d.z + c * 24; L.intensity = 15 / e
-    L.position.set(occhi.x + s * 0.25, occhi.y + 0.25, occhi.z + c * 0.25); L.target.position.set(x, M.altezza(x, z) + 0.6, z)
+    const L = this.lampada, s = Math.sin(d.rotta), c = -Math.cos(d.rotta), x = d.x + s * 24, z = d.z + c * 24; L.intensity = 11.5 / e
+    L.position.set(occhi.x + s * 0.1, occhi.y + 0.9, occhi.z + c * 0.1); L.target.position.set(x, M.altezza(x, z) + 4, z)
     const u = this.cono.material.uniforms; u.uDa.value.copy(L.position); u.uVerso.value.copy(AVANTI.copy(L.target.position).sub(L.position).normalize()); u.uCentro.value.copy(L.position).addScaledVector(AVANTI, 9); u.uTempo.value = t; u.uForza.value = 1 / e
     this.stelle?.position.copy(camera.position)
   }

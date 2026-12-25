@@ -5,7 +5,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Pro
 const p = await b.newPage(); p.setDefaultNavigationTimeout(150000); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 0.5 })
 let no = 0; const vero = (ok, t, nota = '') => { console.log(ok ? 'ok ' : 'NO ', t, ok ? '' : nota); if (!ok) no++ }, errori = []
 p.on('pageerror', (e) => errori.push(e.stack.split('\n').slice(0, 4).join(' | '))); const dormi = (ms) => new Promise((r) => setTimeout(r, ms))
-await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 200000 })
+await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo && document.body.dataset.schermo==='casa'", { timeout: 200000 })
 await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("__s.S?.fase === 'scia' && __s.S.gente?.pronti", { timeout: 400000 })
 await p.evaluate(() => { window.R = __s.S.R; window.H = R.extra.vivi.H; H.salva = () => {}; window.luce = __s.scena.r.toneMappingExposure
   window.stato = () => ({ attivo: !!H.attivo, missione: H.storia.ora?.M?.id ?? null, dialogo: !!H.dialogo, riquadro: getComputedStyle(document.getElementById('impresa') ?? document.createElement('i')).opacity !== '0' && !!document.getElementById('impresa')?.classList.contains('su'), scena: document.body.classList.contains('dialogo'), luce: +(__s.scena.r.toneMappingExposure / luce).toFixed(2), comparse: H.comparse.length })
