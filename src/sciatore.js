@@ -141,8 +141,8 @@ export class Sciatore {
     // Testa: casco, mascherina, viso
     const testa = this.testa = new THREE.Group(); g.add(testa)
     agg(new THREE.SphereGeometry(0.102, 24, 18), new THREE.MeshStandardMaterial({ color: 0xd9a583, roughness: 0.7 }), testa).scale.set(0.86, 1.1, 0.95)
-    const nero = new THREE.MeshStandardMaterial({ color: 0x14171b, roughness: 0.55 }), M = materiali(tipo)
-    testa.add(casco(M, C.casco, tipo === 'tu' ? 0xf08a12 : 0xf2f3f5))
+    const nero = new THREE.MeshStandardMaterial({ color: 0x14171b, roughness: 0.55 }), M = this.M = materiali(tipo)
+    testa.add(this.casco = casco(M, C.casco, tipo === 'tu' ? 0xf08a12 : 0xf2f3f5))
     // Zaino
     const z = this.zaino = new THREE.Group(); g.add(z)
     const zm = mat(C.zaino, { roughness: 0.7 })
@@ -189,7 +189,7 @@ export class Sciatore {
     })
     for (const m of vernici) {
       if (m.isMeshPhysicalMaterial) { m.userData.vernice ??= m.clearcoat; const c = livello > 1 ? 0 : m.userData.vernice; if (!c !== !m.clearcoat) m.needsUpdate = true; m.clearcoat = c }
-      if (m.userData.tuta && !!m.defines.LEGGERA !== livello > 1) { if (livello > 1) m.defines.LEGGERA = ''; else delete m.defines.LEGGERA; m.needsUpdate = true }
+      if ((m.userData.tuta || m.userData.alleggeribile) && !!m.defines?.LEGGERA !== livello > 1) { m.defines ??= {}; if (livello > 1) m.defines.LEGGERA = ''; else delete m.defines.LEGGERA; m.needsUpdate = true }
     }
     return this
   }
@@ -236,7 +236,7 @@ export class Sciatore {
    *  In volo anche: raccolta (0..1, i piedi salgono sotto il bacino), apre (0..1, gambe larghe e sci a ventaglio),
    *  presa [S, D] (0..1, la mano va ad afferrare lo sci), beccheggio e rollio del corpo intero (gradi, li usa colloca). */
   applica(p) {
-    this.posa = p
+    this.posa = p; { const [n, g] = this.addosso = this.innevato(p); this.M.neve.value = n * 1.05; this.M.neveGiu.value = Math.max(n, g) }
     const lato = Math.sign(p.spigolo) || 1, e = p.spigolo, fi = e * 0.74 * R
     const b = 0.17 * limita(p.base ?? 1, 0.55, 1.5) + 0.02 * Math.min(1, Math.abs(e) / 40), piega = limita(p.piega, 4, 105)
     // Bacino: altezza e arretramento dalla piega, con la tibia che va avanti insieme al ginocchio
@@ -244,7 +244,10 @@ export class Sciatore {
     const h = TIBIA * Math.cos(tib) + COSCIA * Math.cos(cos) - 0.035 * (p.uovo ?? 0), dietro = -TIBIA * Math.sin(tib) + COSCIA * Math.sin(cos) - limita((p.avanti ?? 0) / 100, -0.35, 0.2) * 0.87
     const spazza = limita(p.spazza ?? 0, 0, 1), apre = limita(p.apre ?? 0, 0, 1), tira = 0.27 * limita(p.raccolta ?? 0, 0, 1), alza = [limita(p.alzaS ?? 0, 0, 0.45), limita(p.alzaD ?? 0, 0, 0.45)] // spazzaneve e piede alzato
     const cav = [0, 1].map((i) => { const l = i ? 1 : -1, interno = l === lato; return V(l * (b + 0.17 * spazza + 0.27 * apre), SUOLA + alza[i] + tira, (interno ? -0.07 : 0.03) * Math.min(1, Math.abs(e) / 35) - (p.passi?.[i] ?? 0)) }) // passi: i piedi avanti e indietro di chi cammina (salita.js)
-    const anche = V(Math.sin(fi) * h + (alza[0] - alza[1]) * 0.14, SUOLA + Math.cos(fi) * (h + tira * 0.3), dietro) // su un piede il bacino va sopra quello che regge
+    // Passo pattinato: ogni gamba posa stretta, scivola aprendosi, spinge distesa sulla lamina interna, poi si alza e torna sotto.
+    const N = p.pattina, passo = [0, 1].map((i) => { const q = N?.quanto ?? 0; if (!q) return null; const u = N.fase - (i ? 0 : Math.PI), su = Math.max(0, -Math.sin(u)); return { su: 0.15 * q * su, fuori: q * (0.09 - 0.15 * Math.cos(u)), dietro: q * (0.1 - 0.1 * Math.cos(u - 0.45)), apri: q * (0.27 - 0.1 * su), lamina: q * 0.26 * Math.max(0, Math.sin(u) * 0.35 - Math.cos(u) * 0.8) * (1 - su) } })
+    if (N) for (const i of [0, 1]) { cav[i].x += (i ? 1 : -1) * passo[i].fuori; cav[i].z += passo[i].dietro; alza[i] += passo[i].su; cav[i].y += passo[i].su }
+    const anche = V(Math.sin(fi) * h + (alza[0] - alza[1]) * 0.14 + (N ? N.quanto * 0.12 * Math.sin(N.fase) : 0), SUOLA + Math.cos(fi) * (h + tira * 0.3), dietro) // su un piede il bacino va sopra quello che regge
     const inclBac = (e * 0.3) * R, giroB = limita((p.giroSpalle ?? 0) * 0.4, -14, 14) * R // il bacino accompagna le spalle, meno di loro
     const assB = V(Math.cos(inclBac) * Math.cos(giroB), -Math.sin(inclBac), -Math.cos(inclBac) * Math.sin(giroB))
     // Caduta: il corpo intero arriva dai fotogrammi di caduta.js e prende il posto della posa (k 0..1).
@@ -258,7 +261,7 @@ export class Sciatore {
       const st = cav[i], verso = i ? 1 : -1
       // Spazzaneve: punte vicine, code larghe e sci sulle lamine interne. Le punte restano a una spanna, senza incrociarsi.
       const conv = verso * Math.asin(limita((Math.abs(st.x) - 0.06) / 0.9, 0, 0.36)) * spazza * (1 - k), giu = Math.asin(limita(alza[i] * 0.55, 0, 0.22))
-      const P = this.piedi[i]; P.rotation.set(-giu + 0.12 * apre * (i ? 1 : 0.6), conv - verso * 0.3 * apre, -e * R * (i === (lato > 0 ? 1 : 0) ? 0.94 : 1) + verso * (0.17 * spazza + 0.36 * apre))
+      const P = this.piedi[i]; P.rotation.set(-giu + 0.12 * apre * (i ? 1 : 0.6), conv - verso * (0.3 * apre + (passo[i]?.apri ?? 0)), -e * R * (i === (lato > 0 ? 1 : 0) ? 0.94 : 1) + verso * (0.17 * spazza + 0.36 * apre + (passo[i]?.lamina ?? 0)))
       // di quanto deve piegarsi perché tutta la lamina tocchi la neve, e quanto la spatola sale in fresca
       const lama = P.userData.lama.morphTargetInfluences; lama[0] = Math.tan(Math.min(1.05, Math.abs(P.rotation.z))) * (1 - k); lama[1] = limita(p.fresca ?? 0, 0, 1) * (1 - k)
       P.position.set(st.x - Math.sin(conv) * TALLONE, Math.abs(Math.sin(e * R)) * 0.03 + 0.006 * spazza + alza[i] + tira, st.z - Math.cos(conv) * TALLONE)
@@ -359,8 +362,9 @@ export class Sciatore {
     this.punti = { cav, ginocchia, ank, anche, petto, gomiti, manine, testa: this.testa.position }
     const A = this.atleta, polsi = manine, avambracci = [0, 1].map((i) => manine[i].clone().sub(gomiti[i]).normalize())
     if (A) {
+      A.coperto.value = this.casco.visible ? 1 : 0
       const versi = C && k > 0.999 ? null : [0, 1].map((i) => { const l = i ? 'D' : 'S', w = 1 - limita(p.presa?.[i] ?? 0, 0, 1) - k; return w <= 0.001 ? null : { w, sopra: dirB(B['sopra' + l]), sotto: dirB(B['sotto' + l]) } })
-      A.applica({ versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.innevato(p) })
+      A.applica({ versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.addosso, pende: limita((p.spigolo ?? 0) / 60, -1, 1) * 0.6 * (1 - k), molle: p.dondolo && { x: (p.dondolo[0].x + p.dondolo[1].x) / 2, z: (p.dondolo[0].z + p.dondolo[1].z) / 2 } })
       this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
     }
     if (A) this.punti.manine = A.braccia.map((b) => b.polso.clone().addScaledVector(b.polso.clone().sub(b.gomito).normalize(), 0.07)) // dove stringi davvero: lì vanno gli oggetti

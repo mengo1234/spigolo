@@ -3,20 +3,20 @@
 // Le paline seguono l'uso italiano: aste del colore della pista con le fasce rifrangenti, e la punta arancione solo sul bordo destro
 // (scendendo). Chi ci va addosso le piega; chi ci va forte le butta giù.
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { TINTA } from './aperto.js'
-import { rete, corda, pontiNeve, arrediImpianti, cartoleria } from './arredo.js'
-import { doppio, fondi, scatola, tinto, tubo } from './oggetti.js'
+import { cordone, recinto } from './recinti.js'
+import { COLORI, piantaCartelli } from './cartelli.js'
+import { Banco } from './banco.js'
+import { CIMA, SUOLO, TINTA as TINTA_PISTA, sostanza } from './sostanze.js'
+import { pontiNeve } from './arredo.js'
 import { MISURE } from './misure.js'
+import { scorta } from './scorta.js'
 import { lungoLaStrada, guardrail } from './paramassi.js'
 
 const caso = (n) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v) }
-const esa = (c) => '#' + (TINTA[c] ?? 0xd3231f).toString(16).padStart(6, '0')
-const FONT = '"Barlow Condensed", "Arial Narrow", sans-serif'
-const sigla = (p) => String(p.r || (p.n || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 2)).slice(0, 3)
-const PASSO = 5, zona = (...a) => cartoleria().zona(...a)
+const PASSO = 5
 
-export function segnaPiste({ scena, altezza, piste, vicina, sgombro = () => true, impianti = [], occupato = () => false, bosco = () => 0, strade = [], rifugi = [] }) {
+export function segnaPiste({ scena, altezza, piste, vicina, sgombro = () => true, impianti = [], occupato = () => false, bosco = () => 0, strade = [], rifugi = [], cannoni = [] }) {
   const nastro = new Map(), dentro = new Map(), frecce = new Map(), pali = [], mucchi = [], orli = []
   const nel = (m, c) => m.get(c) ?? m.set(c, []).get(c)
   const punto = (v, x, z, su) => v.push(x, altezza(x, z) + su, z)
@@ -60,16 +60,16 @@ export function segnaPiste({ scena, altezza, piste, vicina, sgombro = () => true
     }
   }
   stendi(nastro, 0.36, dentro); stendi(frecce, 0.2)
-  cartelli(scena, altezza, piste, sgombro, mucchi)
   protezioni({ scena, altezza, orli, sgombro, occupato, mucchi })
   const ponti = pontiNeve({ altezza, vicina, bosco, occupato, impianti, piste }); if (ponti) { scena.add(ponti.o); mucchi.push({ o: ponti.o, x: ponti.x, z: ponti.z, r: ponti.r, d: 900 }) }
-  for (const q of arrediImpianti({ altezza, impianti, piste, vicina, occupato })) { scena.add(q.o); mucchi.push(q) }
+  const quadri = piantaCartelli({ scena, altezza, piste, vicina, libero: sgombro, occupato, impianti, rifugi, cannoni }) // src/cartelli.js
+  for (const o of orli) for (const q of o.fini ?? []) quadri.avvisa('fine', q.x, q.z, q.giro)
   for (const q of lungoLaStrada({ strade, altezza, vicina, occupato })) { scena.add(q.o); mucchi.push(q) }
   const hut = rifugi.find((r) => r.nome === 'Panorama-Hütte'); if (hut) { // il guardrail dietro il piazzale della Panorama-Hütte
     const c = Math.cos(hut.rot), s = Math.sin(hut.rot), p = Array.from({ length: 10 }, (_, k) => { const u = -15 + k * 3.4, v = -9.2 + Math.max(0, Math.abs(u) - 11) * 0.5; return [hut.x + u * c + v * s, hut.z - u * s + v * c] })
     const o = guardrail(p, -1, altezza); scena.add(o); mucchi.push({ o, x: hut.x, z: hut.z, r: 20, d: 'guardrail' })
   }
-  return new Paline(scena, altezza, pali, mucchi, ponti)
+  return Object.assign(new Paline(scena, altezza, pali, mucchi, ponti), { quadri })
 }
 
 const BORDO = { value: new THREE.Vector2(MISURE.bordiPieni, MISURE.bordiVia) }
@@ -88,46 +88,32 @@ function spruzza(m, largo) {
 }
 
 // ───────── Le paline
-/** peso: 0 colore suo, 1 colore della pista, 2 la cima (arancione sul bordo destro). */
-function formaPalina(lati, minima) {
-  const pezzi = [], B = (r1, r2, y0, y1, colore, peso, l = lati, aperto = true) => {
-    const g = tinto(new THREE.CylinderGeometry(r1, r2, y1 - y0, l, 1, aperto).translate(0, (y0 + y1) / 2, 0), colore), n = g.attributes.position.count
-    g.setAttribute('peso', new THREE.BufferAttribute(new Float32Array(n).fill(peso), 1)); pezzi.push(g)
-  }
-  if (minima) { B(0.034, 0.036, 0, 1.62, '#ffffff', 1); B(0.036, 0.036, 1.62, 2.06, '#ffffff', 2) } else {
-    B(0.026, 0.028, -0.4, 1.12, '#ffffff', 1); B(0.0275, 0.0275, 1.12, 1.2, '#ffffff', 0); B(0.026, 0.026, 1.2, 1.3, '#ffffff', 1); B(0.0275, 0.0275, 1.3, 1.38, '#ffffff', 0); B(0.0255, 0.026, 1.38, 1.66, '#ffffff', 1)
-    B(0.029, 0.029, 1.66, 2.02, '#ffffff', 2); B(0.031, 0.031, 1.78, 1.88, '#ffffff', 0); B(0.014, 0.029, 2.02, 2.06, '#ffffff', 2, lati, false)
-    B(0.045, 0.06, 0.02, 0.12, '#2a2e33', 0) // il manicotto di gomma che la fa piegare
-    const n = 9, c = new THREE.LatheGeometry([[0.03, 0.17], [0.1, 0.14], [0.2, 0.06], [0.36, -0.06]].map(([a, b]) => new THREE.Vector2(a, b)), n) // il colletto di neve
-    const p = c.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), r = Math.hypot(p.getX(i), p.getZ(i)); p.setY(i, p.getY(i) + 0.025 * Math.sin(a * 2 + 1) * (r > 0.05 ? 1 : 0)) } c.computeVertexNormals()
-    const g = tinto(c, '#eef3fa'); g.setAttribute('peso', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(-1), 1)); pezzi.push(g)
-  }
-  return mergeGeometries(pezzi)
-}
-function materialePalina() {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide })
-  m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float peso; attribute vec4 pista; varying float vRiflesso;')
-      .replace('#include <color_vertex>', 'vColor=vec4(color,1.); if(peso>1.5) vColor.rgb=pista.a>.5?vec3(.93,.16,.012):pista.rgb; else if(peso>.5) vColor.rgb=pista.rgb; vRiflesso=(peso>-.5&&peso<.5&&color.r>.9)?1.:0.;')
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRiflesso;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vRiflesso*.22+diffuseColor.rgb*.07;')
-  }
-  m.customProgramCacheKey = () => 'palina'; return m
+/** L'asta di polietilene: fasce rifrangenti in leggero rilievo, tappo, manicotto di gomma con la ghiera, e il collare di neve che resta fermo quando l'asta si piega. */
+function formaPalina(grado) {
+  const B = new Banco(grado), T1 = { segni: TINTA_PISTA }, su = { segni: TINTA_PISTA | CIMA }, n = 16, L = (r, y0, y1) => B.tornio([[r - 0.001, y0], [r, y0 + 0.003], [r, y1 - 0.003], [r - 0.001, y1]], n)
+  if (!grado) { B.con('#ffffff', 'liscio', 0, T1).tornio([[0.034, 0], [0.034, 1.1], [0.034, 1.62]], 8).con('#f4f4f0', 'rifrangente').tornio([[0.0355, 1.14], [0.0355, 1.36]], 8).con('#ffffff', 'liscio', 0, su).tornio([[0.036, 1.62], [0.036, 2.02], [0, 2.06]], 8); return B.forma() }
+  B.con('#ffffff', 'liscio', 0.14, T1).tornio([[0.0255, 0.1], [0.0255, 0.6], [0.0255, 1.14]], n); L(0.0255, 1.21, 1.29); L(0.0255, 1.36, 1.66); B.con('#f4f4f0', 'rifrangente', 0.06); L(0.0268, 1.14, 1.21); L(0.0268, 1.29, 1.36)
+  B.con('#ffffff', 'liscio', 0.12, su); L(0.0285, 1.66, 1.78); L(0.0285, 1.87, 2.0); B.con('#f4f4f0', 'rifrangente', 0.06); L(0.0298, 1.78, 1.87); B.con('#ffffff', 'liscio', 0.8, su).tornio([[0.0285, 2.0], [0.031, 2.003], [0.031, 2.03], [0.024, 2.045], [0, 2.05]], n)
+  B.con('#1c1e21', 'gomma', 0.25).tornio([[0.0275, 0.13], [0.0325, 0.135], [0.034, 0.2], [0.030, 0.205], [0.030, 0.225], [0.034, 0.23], [0.032, 0.31], [0.0265, 0.32]], n)
+  if (grado > 1) { B.con('#8b9297', 'zinco').tornio([[0.0345, 0.150], [0.0355, 0.152], [0.0355, 0.170], [0.0345, 0.172]], n).scatola([0.012, 0.018, 0.016], [0.04, 0.161, 0], null, 0.002); B.con('#f4f4f0', 'pvc'); for (const a of [0, 1.57]) B.tubo([[-0.0262 * Math.cos(a), 1.9, -0.0262 * Math.sin(a)], [0.0262 * Math.cos(a), 1.9, 0.0262 * Math.sin(a)]], 0.002, 4) }
+  B.con('#1c1e21', 'gomma', 0, { peso: 1 }).tornio([[0.045, -0.35], [0.045, 0.08], [0.036, 0.125], [0.028, 0.13]], n); B.con('#ffffff', 'neve', 0, { peso: 1 }); B.t.peso = 1
+  const c = B.v.bind(B); B.v = (...a) => { B.t.peso = 1; return c(...a) }; B.cumulo(0, 0, 0.33, 0.13, 0.042, 3, SUOLO); return B.forma()
 }
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), S = new THREE.Vector3(), V = new THREE.Vector3(), asse = new THREE.Vector3(), SU = new THREE.Vector3(0, 1, 0), col = new THREE.Color()
 /** Tutte le paline della montagna in due maglie (vicine e lontane); più quello che si accende e si spegne con la distanza. */
 class Paline {
   constructor(scena, altezza, pali, mucchi, ponti) {
+    this.scorta = scorta(scena)
     Object.assign(this, { altezza, pali, mucchi, ponti, piegate: new Set(), qui: [], prima: null, tPrima: 0, colpite: 0 })
     pali.forEach((q, i) => { q.y = altezza(q.x, q.z); q.giro = caso(i) * 6.28; q.pende = 0.012 + 0.075 * caso(i * 3 + 1) ** 2; q.verso = caso(i * 7) * 6.28; q.alta = 0.93 + 0.12 * caso(i * 5) })
-    const m = materialePalina(), fa = (g, n, ombra) => { const c = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); g.setAttribute('pista', c); const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.castShadow = ombra; scena.add(o); return o }
-    this.vicine = fa(formaPalina(8), 60, true); this.lontane = fa(formaPalina(3, true), 420, false)
+    const m = sostanza({ serie: true, pieghe: true }), fa = (g, n, ombra) => { for (const [k, d] of [['tintaI', 4], ['stampaI', 4], ['piegaI', 4], ['pianoI', 2]]) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(n * d), d)); const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.castShadow = ombra; o.receiveShadow = true; o.userData.senzaPiede = true; scena.add(o); return o }
+    this.vicine = fa(formaPalina(2), 60, true); this.lontane = fa(formaPalina(0), 420, false); const e = 0.4; for (const q of pali) { q.gx = (altezza(q.x + e, q.z) - altezza(q.x - e, q.z)) / (2 * e); q.gz = (altezza(q.x, q.z + e) - altezza(q.x, q.z - e)) / (2 * e) }
   }
   posa(o, n, q, grossa = 1) {
     Q.setFromAxisAngle(asse.set(Math.cos(q.verso), 0, Math.sin(q.verso)), q.pende).multiply(Q2.setFromAxisAngle(SU, q.giro))
-    if (q.colpo) Q.premultiply(Q2.setFromAxisAngle(asse.set(q.colpo.az, 0, -q.colpo.ax), q.colpo.a))
     o.setMatrixAt(n, M.compose(V.set(q.x, q.y, q.z), Q, S.set(grossa, q.alta, grossa)))
-    const c = o.geometry.attributes.pista; col.setHex(TINTA[q.c] ?? 0xd3231f); c.setXYZW(n, col.r, col.g, col.b, q.destro ? 1 : 0)
+    const A = o.geometry.attributes, c = Math.cos(q.giro), s = Math.sin(q.giro), k = q.colpo; col.set(COLORI[q.c] ?? COLORI.rossa); A.tintaI.setXYZW(n, col.r, col.g, col.b, q.destro ? 1 : 0); A.pianoI.setXY(n, q.gx * c - q.gz * s, q.gx * s + q.gz * c); A.piegaI.setXYZW(n, k ? (k.ax * c - k.az * s) * k.a : 0, k ? (k.ax * s + k.az * c) * k.a : 0, 0, 0)
   }
   /** Ogni tanto: chi è vicino e chi è lontano. */
   aggiorna(x, z) {
@@ -137,11 +123,12 @@ class Paline {
       const d = Math.hypot(dx, dz); if (d > D.palineLontane) continue
       if (d < D.palineVicine && a < 60) { q.n = a; this.qui.push(q); this.posa(this.vicine, a++, q) } else if (b < 420) this.posa(this.lontane, b++, q, 1 + d / 110) // lontane si ingrossano appena, se no sfarfallano
     }
-    for (const [o, n] of [[this.vicine, a], [this.lontane, b]]) { o.count = n; o.visible = n > 0; o.instanceMatrix.needsUpdate = o.geometry.attributes.pista.needsUpdate = true }
+    for (const [o, n] of [[this.vicine, a], [this.lontane, b]]) { o.count = n; o.visible = n > 0; const A = o.geometry.attributes; o.instanceMatrix.needsUpdate = A.tintaI.needsUpdate = A.pianoI.needsUpdate = A.piegaI.needsUpdate = true }
     for (const m of this.mucchi) m.o.visible = Math.hypot(m.x - x, m.z - z) < (typeof m.d === 'string' ? D[m.d] : m.d) + m.r
   }
   /** A ogni fotogramma: chi ci passa sopra le piega, poi il manicotto le rimette su (o restano a terra). */
   muovi(x, y, z, t) {
+    this.scorta.passo(x, z)
     const dt = Math.min(0.05, t - this.tPrima); this.tPrima = t; if (dt <= 0) return
     const P = this.prima; this.prima = [x, z]; if (!P) return
     const mx = x - P[0], mz = z - P[1], passo = Math.hypot(mx, mz)
@@ -158,9 +145,9 @@ class Paline {
       if (q.n < this.vicine.count && this.qui[q.n] === q) this.posa(this.vicine, q.n, q)
       if (Math.abs(c.w) < 0.02 && Math.abs(c.a - (c.giu ? 1.47 : 0)) < 0.02) { this.piegate.delete(q); if (!c.giu) q.colpo = null }
     }
-    this.vicine.instanceMatrix.needsUpdate = true
+    this.vicine.instanceMatrix.needsUpdate = this.vicine.geometry.attributes.piegaI.needsUpdate = true
   }
-  urto(x, z) { return this.ponti?.urto(x, z) ?? null }
+  urto(x, z) { return this.scorta.urto(x, z) ?? this.ponti?.urto(x, z) ?? null }
 }
 
 /** Dove fuori dal bordo si cade: rete rossa coi pali; dove scende ma non troppo: corda coi fiocchi. */
@@ -174,8 +161,9 @@ function protezioni({ scena, altezza, orli, sgombro, occupato, mucchi }) {
         const P = fila.map((q) => { const dx = q.fuori[0] - q.a[0], dz = q.fuori[1] - q.a[1], m = Math.hypot(dx, dz); return [q.a[0] + dx / m * 1.3, q.a[1] + dz / m * 1.3] })
         for (let i = 0; i + 1 < P.length; i += 12) {
           const Z = P.slice(i, i + 13); if (Z.length < 2) break
-          const o = tipo === 'rete' ? rete(Z, '#d8261d', 1.75, altezza) : corda(Z, altezza), c = Z[Z.length >> 1]
-          scena.add(o); mucchi.push({ o, x: c[0], z: c[1], r: Z.length * 2.5, d: tipo === 'rete' ? 'reti' : 'corde' })
+          const o = tipo === 'rete' ? recinto(Z, { altezza, scena }) : cordone(Z, { altezza, scena }), c = Z[Z.length >> 1]
+          mucchi.push({ o, x: c[0], z: c[1], r: Z.length * 2.5, d: tipo === 'rete' ? 'reti' : 'corde' })
+          if (tipo === 'corda' && !i && P.length > 6) { const m = P.length >> 1, dx = P[m][0] - P[m - 1][0], dz = P[m][1] - P[m - 1][1]; (orlo.fini ??= []).push({ x: P[m][0], z: P[m][1], giro: Math.atan2(-dx, -dz) }) }
           if (tipo === 'rete') metriRete += Z.length * PASSO; else metriCorda += Z.length * PASSO
         }
       }
@@ -187,62 +175,5 @@ function protezioni({ scena, altezza, orli, sgombro, occupato, mucchi }) {
       if (t || (tipo && s > 3.4)) { tipo ??= t; fila.push(q) } else chiudi()
     }
     chiudi()
-  }
-}
-
-/** All'inizio di ogni pista un cartellone col nome, e lungo il bordo destro i bolli col numero e il nome, come in montagna. */
-function cartelli(scena, altezza, piste, libero, mucchi) {
-  const fatti = [], casse = new Map()
-  const cassa = (x, z) => { const i = Math.floor(x / 260), j = Math.floor(z / 260), k = i * 4096 + j; return casse.get(k) ?? casse.set(k, { solidi: [], teli: [], x: (i + 0.5) * 260, z: (j + 0.5) * 260 }).get(k) }
-  const bollo = (p) => zona(`b${sigla(p)}${p.c}${p.n ?? ''}`, 96, 128, (x) => {
-    x.fillStyle = '#fff'; x.beginPath(); x.arc(48, 48, 47, 0, 7); x.fill(); x.fillStyle = esa(p.c); x.beginPath(); x.arc(48, 48, 41, 0, 7); x.fill()
-    x.fillStyle = '#fff'; x.font = `800 ${sigla(p).length > 2 ? 42 : 56}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(sigla(p), 48, 51)
-    if (!p.n) return
-    x.fillStyle = '#fff'; x.fillRect(0, 98, 96, 28); x.fillStyle = '#15202e'; x.font = `700 23px ${FONT}`; x.fillText(p.n, 48, 113, 90)
-  })
-  const neve = '#eef3fa'
-  for (const p of piste) {
-    if (p.p.length < 2) continue
-    let P = p.p
-    if (altezza(...P.at(-1)) > altezza(...P[0])) P = [...P].reverse()
-    // il verso della discesa e il punto a `q` metri dall'inizio, sul bordo destro
-    const lungo = (q) => {
-      let i = 0, L = 0
-      for (; i + 1 < P.length; i++) { L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); if (q <= L) break; q -= L }
-      if (i + 1 >= P.length) return null
-      const [ax, az] = P[i], [bx, bz] = P[i + 1], tx = (bx - ax) / (L || 1), tz = (bz - az) / (L || 1), d = p.w / 2 + 1.1
-      return { x: ax + tx * q - tz * d, z: az + tz * q + tx * d, tx, tz }
-    }
-    const faccia = (K, r, w, h, [x, y, z], s) => { const giro = Math.atan2(-s.tx, -s.tz); for (const g of doppio(r, w, h, [0, 0, 0], 0.03)) { g.applyMatrix4(new THREE.Matrix4().makeRotationY(giro).setPosition(x, y, z)); K.teli.push(g) } }
-    for (let q = 90, s; sigla(p) && (s = lungo(q)); q += 140) {
-      if (!libero(s.x, s.z)) continue // non fra le code degli impianti e contro i rifugi
-      const K = cassa(s.x, s.z), y = altezza(s.x, s.z), T = esa(p.c)
-      K.solidi.push(tubo([s.x, y - 0.4, s.z], [s.x, y + 1.35, s.z], 0.035, T, 8), tubo([s.x, y + 1.35, s.z], [s.x, y + 1.5, s.z], 0.037, '#ffffff', 8), tubo([s.x, y + 1.5, s.z], [s.x, y + 3.0, s.z], 0.034, '#aeb6bd', 8), tinto(new THREE.ConeGeometry(0.4, 0.2, 9, 1, true).translate(s.x, y + 0.05, s.z), neve))
-      faccia(K, bollo(p), 0.84, 1.12, [s.x, y + 2.5, s.z], s)
-      const g = Math.atan2(-s.tx, -s.tz); K.solidi.push(scatola(0.3, 0.05, 0.07, neve, [s.x, y + 3.08, s.z], [0, g, 0]))
-    }
-    // il cartellone va al primo posto sgombro dall'inizio (non dentro le code di un impianto)
-    const s = [10, 28, 46, 66, 90].map(lungo).find((s) => s && [-1.6, 1.6, 4].every((d) => libero(s.x - s.tz * d, s.z + s.tx * d))), [x0, z0] = P[0]
-    if (!s || !p.n || p.w < 26 || fatti.some(([n, a, b]) => n === p.n && Math.hypot(a - x0, b - z0) < 250)) continue
-    fatti.push([p.n, x0, z0])
-    const grado = { blu: 'facile', rossa: 'media', nera: 'difficile' }[p.c] ?? ''
-    const r = zona(`p${p.n}${p.r}${p.c}`, 384, 96, (x) => {
-      x.fillStyle = '#f6f8fa'; x.fillRect(0, 0, 384, 96); x.fillStyle = esa(p.c); x.fillRect(0, 0, 100, 96); x.fillRect(0, 86, 384, 10)
-      x.fillStyle = '#fff'; x.beginPath(); x.arc(50, 44, 35, 0, 7); x.fill(); x.fillStyle = esa(p.c); x.font = `800 ${sigla(p).length > 2 ? 34 : 44}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(sigla(p), 50, 47)
-      x.textAlign = 'left'; x.fillStyle = '#101a28'; x.font = `800 52px ${FONT}`; x.fillText(p.n, 114, grado ? 34 : 46, 216)
-      if (grado) { x.fillStyle = '#4a5563'; x.font = `600 23px ${FONT}`; x.fillText(`Pista ${grado}`, 115, 70, 200) }
-      x.fillStyle = esa(p.c); x.beginPath(); x.moveTo(356, 72); x.lineTo(336, 44); x.lineTo(348, 44); x.lineTo(348, 18); x.lineTo(364, 18); x.lineTo(364, 44); x.lineTo(376, 44); x.fill() // giù di qua
-    })
-    const giro = Math.atan2(-s.tx, -s.tz), lx = Math.cos(giro), lz = -Math.sin(giro), largo = 4.4, K = cassa(s.x, s.z)
-    // il cartellone sporge verso fuori, i due pali ai lati coi materassi al piede
-    const cx = s.x - s.tz * 1.6, cz = s.z + s.tx * 1.6, y = Math.max(altezza(cx - lx * largo / 2, cz - lz * largo / 2), altezza(cx + lx * largo / 2, cz + lz * largo / 2))
-    for (const l of [-1, 1]) { const px = cx + lx * l * (largo / 2 - 0.4), pz = cz + lz * l * (largo / 2 - 0.4), b = altezza(px, pz); K.solidi.push(tubo([px, b - 0.4, pz], [px, y + 3.36, pz], 0.055, '#8f989f', 8), tubo([px, b - 0.1, pz], [px, b + 1.25, pz], 0.17, '#e05a1a', 10), tubo([px, b + 1.0, pz], [px, b + 1.08, pz], 0.176, '#f4f5f2', 10), tinto(new THREE.ConeGeometry(0.62, 0.34, 10, 1, true).translate(px, b + 0.08, pz), neve)) }
-    faccia(K, r, largo, 1.1, [cx, y + 2.8, cz], s)
-    for (const h of [2.23, 3.37]) K.solidi.push(scatola(largo + 0.08, 0.05, 0.09, '#8f989f', [cx, y + h, cz], [0, giro, 0]))
-    K.solidi.push(scatola(largo * 0.94, 0.11, 0.16, neve, [cx, y + 3.45, cz], [0, giro, 0]))
-  }
-  for (const K of casse.values()) {
-    const G = new THREE.Group(); G.add(fondi(K.solidi, undefined, true)); if (K.teli.length) G.add(new THREE.Mesh(mergeGeometries(K.teli), cartoleria().stampa))
-    scena.add(G); mucchi.push({ o: G, x: K.x, z: K.z, r: 184, d: 'cartelloni' })
   }
 }
