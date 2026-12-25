@@ -29,7 +29,7 @@ if (quale === 'demo') {
       await p.evaluate((x) => attore.posa(x), q); await dormi(1300)
       const [v, m] = await p.evaluate(async () => { const v = attore.vero(), k = {}, N = 15; for (let i = 0; i < N; i++) { for (const q of ['piegaS', 'piegaD', 'gambe', 'busto', 'caricoD', 'avanti', 'giroSpalle', 'bustoAvanti']) k[q] = (k[q] ?? 0) + __s.S.m[q] / N; await new Promise((r) => setTimeout(r, 40)) } return [v, k] })
       n++; for (const k of ['piegaS', 'piegaD', 'gambe', 'busto']) (err[k] ??= []).push(m[k] - v[k])
-      console.log(JSON.stringify(q).padEnd(48), Object.keys(v).map((k) => `${k} ${v[k].toFixed(0)}→${m[k].toFixed(0)}`).join('  '), `| caricoD ${m.caricoD.toFixed(2)} avanti ${m.avanti.toFixed(0)} giro ${m.giroSpalle.toFixed(0)} bustoAv ${m.bustoAvanti.toFixed(0)}`)
+      console.log(JSON.stringify(q).padEnd(48), Object.keys(v).map((k) => `${k} ${v[k].toFixed(0)}→${m[k].toFixed(0)}`).join('  '), `| caricoD ${m.caricoD.toFixed(2)} avanti ${m.avanti?.toFixed(0) ?? 'non si vede'} giro ${m.giroSpalle.toFixed(0)} bustoAv ${m.bustoAvanti.toFixed(0)}`)
     }
     for (const k in err) console.log(k, 'errore medio', (err[k].reduce((a, c) => a + Math.abs(c), 0) / n).toFixed(1) + '°'); await foto('sci_vero')
   } else if (quale === 'errori') {

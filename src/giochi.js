@@ -79,6 +79,7 @@ export class Giochi {
   }
 
   cubo(e, S, A, G) {
+    if (e.tipo === 'preso' || e.tipo === 'doppio') A.fatto?.('cubo')
     if (e.tipo === 'preso') { const O = OGGETTI[e.id]; A.avviso(`${O.nome}!`, 'info', 1500); if (!this.spiegati.has(e.id)) { this.spiegati.add(e.id); A.voce.di(`${O.nome}. ${O.voce ?? O.come}`, { forza: false }) } }
     else if (e.tipo === 'doppio') A.avviso('+2 monete', 'info', 900)
     else if (e.tipo === 'usa' && e.id === 'tazza') { this.pedane.spingi(S.d, 3.2, 8); A.avviso('Che buona!', 'bene', 1400) }
@@ -100,6 +101,7 @@ export class Giochi {
     else if (e.tipo === 'riporta') A.avviso('Di nuovo sul sentiero', 'info', 1500)
     else if (e.tipo === 'lasciata') A.avviso(`Hai lasciato ${V.nome}`, 'info', 1800)
     else if (e.tipo === 'fine') {
+      A.fatto?.('via', { id: V.id, stelle: 1 + (e.cadute === 0) + (e.cadute === 0 && e.tempo <= V.lunga / 9.5) })
       const prima = A.record[chiave], nuovo = !prima || e.tempo < prima, pulito = e.cadute === 0, premio = (prima ? 10 : 25) + (pulito ? 10 : 0)
       if (nuovo) { A.record[chiave] = e.tempo; A.salva() }
       A.moneta(premio); G.premio(); this.zampillo.parti(V.baule); const quante = VIE.filter((v) => A.record[`segreto:${v.id}`]).length

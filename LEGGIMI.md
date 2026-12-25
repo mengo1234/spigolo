@@ -49,6 +49,14 @@ In copertina c’è solo «Entra», che porta nel mondo aperto di Racines. La Sc
 
 **Lo sciatore** fa quello che fai tu: braccia e bastoni (gli aiuti di postura valgono solo a braccia ferme lungo i fianchi), un piede alzato, la testa che gira, si alza e si piega (`src/corpo.js`; di fronte il su/giù e l'inclinazione si leggono con meno precisione della rotazione). Con `spazza` (0..1) nella posa mette gli sci a spazzaneve. Ogni causa di caduta ha la sua caduta a corpo intero, con sci e bastoni che si sganciano (`src/caduta.js`). `node prove/studio.mjs cartella [foglio]` fa i fogli di primi piani in tutte le pose (server acceso, `PORTA` per cambiare porta).
 
+**Il maestro** (`src/maestro.js`) giudica a curva finita e tiene una correzione sola finché non migliora, poi loda. Le regole sono state confrontate con fonti pubbliche: fondamentali PSIA (peso sullo sci esterno, gambe che girano sotto il busto), iloveski.org (sci esterno, dallo spazzaneve al parallelo), Human Kinetics (mani a metà fra anca e spalla), Zorko e altri 2015 (flessione del ginocchio esterno). La fotocamera di fronte non vede il peso avanti o indietro. Il punto del giorno, con un esercizio per casa e uno per la neve, sta nella scuola.
+
+**Progressi** (`src/progressi.js`): cinque gradi da cinque traguardi (ne bastano quattro), una sfida al giorno scelta dalla data, tute, sci e copricapi con le monete. Tutto resta nel telefono (`localStorage`, chiave `spigolo`; i fantasmi in `spigolo-fantasmi`).
+
+**Gare** (`src/gare-aperte.js`, `src/fantasma.js`): conto alla rovescia, porte e tempi secondo il livello, due parziali, pista chiusa agli altri. La prima volta corri contro un rivale che vale la medaglia dopo la tua, poi contro la tua discesa migliore. Una mano in alto all'arrivo: si riparte.
+
+**Guida** (`src/guida.js`): rete di piste e impianti, una meta sola alla volta con freccia e metri. Chi resta fermo o fuori pista viene riportato. `src/aiuto.js` rende le cose più facili dopo ogni caduta e torna indietro sciando bene. `src/primi-passi.js` insegna i sei gesti la prima volta.
+
 ## Ritardo
 Dalla fotocamera allo sciatore: `src/posa.js` e `src/posa.worker.js` (le immagini vanno dritte al riconoscimento, sempre e solo la più nuova, senza passare dalla pagina che disegna; se il browser non lo permette si torna alla copia dal video), `src/corpo.js` (punti seguiti da `src/segui.js`, misure, dove sei adesso), `src/scorri.js` (da una lettura all'altra senza scalini).
 
@@ -82,6 +90,8 @@ Provato con un attore 3D dagli angoli noti ripreso da una finta fotocamera (`pro
 | Tibia, ginocchio, busto, appoggio | profilo | buona, 1-4° |
 
 ## Prove
+
+Senza server: `node prove/maestro.mjs` (posture sbagliate, una correzione giusta) e `node prove/progressi.mjs`. Con il server: `node prove/guida.mjs` (guida, fantasma, aiuto, Giganti di Pietra, medaglie; `SOLO=guida|fantasma|aiuto|giganti|gare` per una parte sola).  `node prove/mano.mjs` prova il gesto che salta la salita.
 
 `node prove/misure.mjs` (misure, maestro, fisica), `node prove/replica.mjs` (lettura del corpo registrata). Mondo aperto, con il server acceso: `node prove/aperto.mjs`, `prove/giro.mjs o:Saxner r:Kalcheralm`, `prove/fluido.mjs`, `prove/costi.mjs`. Con il server acceso: `node prove/tara.mjs`, `node prove/interprete.mjs errori|profilo|misura|demo`.
 
