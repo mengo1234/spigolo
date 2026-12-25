@@ -164,8 +164,8 @@ export function geometriaSci(id, lato, livello = 0) {
   { const L = manica([[0.31, -0.052, 0.295, 0.075, 0.053], [0.335, -0.06, 0.325, 0.068, 0.0555], [0.355, -0.0655, 0.35, 0.062, 0.0565], [0.366, -0.066, 0.361, 0.058, 0.054], [0.366, -0.056, 0.362, 0.048, 0.045], [0.34, -0.045, 0.335, 0.05, 0.041]], lato, { quadro: [0.9, 0.9] })
     telo(o, L, tutto(0, L.fine), 12, 34, 0, C.stoffa, D.scuro, { chiusi: [0, 0, 0, 0] })
     telo(o, L, (u, v) => [u * 2.7, P2 - 0.8 + v * 1.6], 8, 12, 0.0062, C.stoffa, D.fascia === 0x15181c ? 0x3a4149 : D.fascia, { orlo: 0.008 }) }
-  // la scritta sul gambale, fuori
-  telo(o, K, (u, v) => { const a = (lato > 0 ? 0 : 0) + (-1.02 + 0.92 * (lato > 0 ? v : v)); return [2.62 + u * 0.95, a] }, 4, 14, 0.0049, C.stampa, 0xffffff, { orlo: 0.0002, uv: (u, v) => [lato > 0 ? v : 1 - v, 1 - (1 - u) * 1] })
+  // la scritta sul guscio, fuori, sotto le leve: più su la coprirebbe la ghetta
+  telo(o, S, (u, v) => [3.7 + u * 2.6, -0.42 + v * 0.35], 14, 5, 0.0032, C.stampa, 0xffffff, { orlo: 0.0002, uv: (u, v) => [1 - u, v] })
   K.punti = {}; K.dentro = dentroDi(K, 1.2, 6, 0.0066); ghetta(o, K, { O: SNODO_SCI, R: new THREE.Quaternion().setFromEuler(new THREE.Euler(-PENDE_SCI, 0, 0)) })
   return o.geometria()
 }
@@ -215,8 +215,8 @@ export function geometriaTavola(id, lato, livello = 0) {
       o.metti(new THREE.CylinderGeometry(r * 1.16, r * 1.3, 0.004, 22), C.plastica, D.scuro, 0, 0.0015, 0); o.metti(new THREE.CylinderGeometry(r * 0.94, r, 0.0085, livello ? 14 : 28), C.gomma, D.scuro, 0, 0.0072, 0); if (livello < 1) for (let k = 0; k < 14; k++) o.scatola(0.0018, 0.0075, 0.0026, C.gomma, D.scuro, Math.cos(k / 14 * 6.283) * r, 0.0072, Math.sin(k / 14 * 6.283) * r, 0, -k / 14 * 6.283, 0, 0.0006); o.metti(new THREE.CylinderGeometry(r * 0.72, r * 0.8, 0.0022, 20), C.vernice, c, 0, 0.0122, 0) })
     rot(8.2, 0.42, D.rotella[0]); if (due) rot(4.6, 0.62, D.rotella[1], 0.0125)
   }
-  // la scritta di fianco, in alto, ricamata
-  telo(o, S, (u, v) => { const a = -0.72 + 0.86 * v; return [10.15 + u * 1.15, a] }, 5, 14, 0.0036, C.stampa, 0xffffff, { orlo: 0.0002, uv: (u, v) => [lato > 0 ? v : 1 - v, u] })
+  // la scritta di fianco, sul tallone, ricamata
+  telo(o, S, (u, v) => [3.55 + u * 2.6, -0.2 + v * 0.42], 14, 5, 0.0032, C.stampa, 0xffffff, { orlo: 0.0002, uv: (u, v) => [1 - u, v] })
   if (D.cuoio && livello < 2) for (const t of [2.2, 2.9]) telo(o, S, (u, v) => [t + u * 0.12, -0.1 + v * (Math.PI + 0.2)], 2, 30, 0.0022, C.cuoio, D.scuro, { orlo: 0.0012 }) // doppia cucitura sul puntale, in rilievo
   S.punti = {}; S.dentro = dentroDi(S, 8, fine, 0.0036); o.pesa = 1; ghetta(o, S, { O: V(0, 0.186, 0.055), R: new THREE.Quaternion() })
   return o.geometria()
