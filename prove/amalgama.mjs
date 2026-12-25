@@ -67,7 +67,7 @@ for (const [nome, V] of Object.entries(VISTE)) {
       if (V[1] === 'albero') { let m = 1e9; for (const f of M.foreste.values()) for (let k = 0; k < f.length; k += 5) { const d = Math.hypot(f[k] + 470, f[k + 2] + 430); if (d < m && f[k + 3] > 11) { m = d; q = [f[k], f[k + 2]] } } }
       guarda(q[0], q[1], V[2], V[3], V[4], V[5])
     }
-    M.prepara(x, z); await M.pronto; M.prepara(x, z); M.paesaggio.filari?.aggiorna(x, z, true); c.position.set(x, y, z); c.up.set(0, 1, 0); c.fov = fov; c.near = 0.3; c.far = 60000; c.updateProjectionMatrix(); c.lookAt(tx, ty, tz); c.updateMatrixWorld()
+    M.prepara(x, z); await M.pronto; M.prepara(x, z); M.paesaggio.filari?.aggiorna(x, z, true); c.position.set(x, y, z); c.up.set(0, 1, 0); c.fov = fov; c.near = 0.3; c.far = 70000; c.updateProjectionMatrix(); c.lookAt(tx, ty, tz); c.updateMatrixWorld()
     const L = Math.hypot(tx - x, ty - y, tz - z), f = Math.min(9, L), qui = { x: x + (tx - x) / L * f, y: y + (ty - y) / L * f, z: z + (tz - z) / L * f }
     for (let k = 0; k < 6 || (M.boschi?.coda?.length && k < 900); k++) M.aggiorna(c, qui, 40 + k * 0.016)
     M.ombre?.aggiorna(c, qui.x, qui.y, qui.z, true); M.suolo?.aggiorna(qui.x, qui.z, true)

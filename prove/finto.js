@@ -1,7 +1,7 @@
 // Una persona sintetica con angoli noti: genera i 33 punti come farebbe il modello. Serve a verificare le misure.
 const R = Math.PI / 180
 export function persona(o = {}) {
-  const { piegaS = 0, piegaD = 0, gambe = 0, busto = 0, bustoAvanti = 0, dietro = 0, giro = 0, manoAlta = 0.35, manoAvanti = 0.35, dist = 2.8, altezza = 1, f = 1.05, yaw = 0, base = 0.3, rumore = 0, aspetto = 16 / 9 } = o
+  const { piegaS = 0, piegaD = 0, gambe = 0, busto = 0, bustoAvanti = 0, dietro = 0, giro = 0, manoAlta = 0.35, manoAvanti = 0.35, dist = 2.8, altezza = 1, f = 1.05, yaw = 0, base = 0.3, rumore = 0, pende = 0, torce = 0, aspetto = 16 / 9 } = o
   const L = 0.42, B = 0.5
   // bacino sopra i piedi, inclinato di lato; altezza dalla media delle due gambe
   const cavS = [-base / 2, 0.09, 0], cavD = [base / 2, 0.09, 0]
@@ -36,6 +36,9 @@ export function persona(o = {}) {
   for (const i of [17, 19, 21]) p[i] = poS; for (const i of [18, 20, 22]) p[i] = poD
   p[23] = ancS; p[24] = ancD; p[25] = gin(ancS, cavS); p[26] = gin(ancD, cavD); p[27] = cavS; p[28] = cavD
   p[29] = [cavS[0], 0.03, -0.05]; p[30] = [cavD[0], 0.03, -0.05]; p[31] = [cavS[0], 0.02, 0.18]; p[32] = [cavD[0], 0.02, 0.18]
+  // per la tavola: tutto il corpo che pende avanti (+) o indietro sulle caviglie, e anche e spalle che ruotano sopra i piedi fermi (+ = verso sinistra)
+  if (torce) { const a = torce * R; for (const i of [...Array(27).keys()]) if (i !== 25 && i !== 26) { const [x, y, z] = p[i], dx = x - bx, dz = z + dietro; p[i] = [bx + dx * Math.cos(a) - dz * Math.sin(a), y, -dietro + dx * Math.sin(a) + dz * Math.cos(a)] } }
+  if (pende) { const a = pende * R; for (let i = 0; i < 27; i++) { const [x, y, z] = p[i], h = y - 0.09; p[i] = [x, 0.09 + h * Math.cos(a) - z * Math.sin(a), z * Math.cos(a) + h * Math.sin(a)] } }
   const cy = Math.cos(yaw * R), syw = Math.sin(yaw * R), camY = 0.85
   const n = () => (Math.random() + Math.random() + Math.random() - 1.5) * rumore
   const mondo = [], punti = []

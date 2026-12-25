@@ -1,5 +1,6 @@
 // Il paesaggio naturale di Racines: rocce e massi dove il rilievo vero è aspro, le montagne lontane con le loro
 // forme e ombre, il lago dell'innevamento e i torrenti. Dati in public/racines da strumenti/paesaggio.py.
+import { scaricaOrizzonte, cartaOrizzonte, maglieOrizzonte, quotaOrizzonte } from './orizzonte.js'
 import { CASE_VERE } from './case-vere.js'
 import * as THREE from 'three'
 import { MASSI } from './massi.js'
@@ -22,14 +23,12 @@ const LAGO = [[376, 425], [408, 423], [436, 430], [464, 442], [490, 462], [510, 
 const QUOTA_LAGO = 1869.4
 
 export async function scaricaPaesaggio(base) {
-  const [J, g] = await Promise.all([fetch(base + 'paesaggio.json').then((r) => r.json()), fetch(base + 'paesaggio.dat').then((r) => r.arrayBuffer())])
+  const [J, g, orizzonte] = await Promise.all([fetch(base + 'paesaggio.json').then((r) => r.json()), fetch(base + 'paesaggio.dat').then((r) => r.arrayBuffer()), scaricaOrizzonte(base)])
   const primi = new Uint8Array(g, 0, 2), b = primi[0] === 0x1f && primi[1] === 0x8b ? await new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : g
   const n = J.fine.w * J.fine.h, L = J.lontano.w, res = new Int8Array(b, 0, n), roccia = new Uint8Array(b, n, n)
   const d = new DataView(b, 2 * n, L * L * 2), q = new Uint16Array(L * L) // differenze nei due versi: si rifanno le somme
   for (let j = 0; j < L; j++) { let s = 0; for (let i = 0; i < L; i++) { s = (s + d.getUint16((j * L + i) * 2, true)) & 0xffff; q[j * L + i] = (s + (j ? q[(j - 1) * L + i] : 0)) & 0xffff } }
-  const C = J.cinta, e = new DataView(b, 2 * n + L * L * 3), cinta = new Uint16Array(C.w * C.h)
-  for (let j = 0; j < C.h; j++) { let s = 0; for (let i = 0; i < C.w; i++) cinta[j * C.w + i] = s = (s + e.getUint16((j * C.w + i) * 2, true)) & 0xffff }
-  return { J, res, roccia, q, cinta, ombra: new Uint8Array(b, 2 * n + L * L * 2, L * L) }
+  return { J, res, roccia, q, orizzonte, ombra: new Uint8Array(b, 2 * n + L * L * 2, L * L) }
 }
 
 // ───────── Pezzi di shader in comune: pietra, cenge innevate, marmo
@@ -64,7 +63,7 @@ export class Paesaggio {
     for (let k = 0; k < this.lon.length; k++) this.lon[k] = dati.q[k] + 500 - h0
     this.liscia(this.lon, L.w) // le quote lontane sono al metro: senza questo passaggio i pendii verrebbero a gradini
     this.sponde()
-    this.U = { uRoccia: { value: tramaRoccia(PAESAGGIO.tramaRoccia) }, uRumore: { value: tramaRumore() }, uChiome: { value: tramaChiome() }, uMappa: { value: null },
+    this.U = { uRoccia: { value: tramaRoccia(PAESAGGIO.tramaRoccia) }, uRumore: { value: tramaRumore() }, uChiome: { value: tramaChiome() }, uMappa: { value: null }, uOrizzonte: { value: null },
       uMappaDa: { value: new THREE.Vector2(this.x0 - this.p / 2, this.z0 - this.p / 2) }, uMappaDim: { value: new THREE.Vector2(this.w * this.p, this.h * this.p) }, uLago: { value: new THREE.Vector2(...this.centro) },
       uTempo: { value: 0 },
       uBosco: { value: this.cartaBosco() }, uBoscoDa: { value: M.bosco.x0 - M.bosco.passo / 2 }, uBoscoDim: { value: M.bosco.w * M.bosco.passo }, uQuota0: { value: h0 } }
@@ -191,17 +190,19 @@ export class Paesaggio {
     const w = this.LW, u = Math.min(w - 1.001, Math.max(0, (x - this.L0) / this.LP)), v = Math.min(w - 1.001, Math.max(0, (z - this.L0) / this.LP)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * w + i, q = this.lon
     return (q[k] * (1 - a) + q[k + 1] * a) * (1 - b) + (q[k + w] * (1 - a) + q[k + w + 1] * a) * b
   }
-  materialeMontagne() {
+  /** cinta: le catene oltre il quadrato di 25,6 km, che hanno la loro carta di pendenze e creste (src/orizzonte.js). */
+  materialeMontagne(cinta) {
     const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, envMapIntensity: 0.55 }); m.userData.insieme = [0, 0] // le ombre delle montagne le mette src/luce.js, a ogni ora
     m.onBeforeCompile = (s) => {
-      for (const n of ['uRoccia', 'uRumore', 'uChiome', 'uBosco', 'uBoscoDa', 'uBoscoDim', 'uQuota0']) s.uniforms[n] = this.U[n]
+      for (const n of ['uRoccia', 'uRumore', 'uChiome', 'uBosco', 'uBoscoDa', 'uBoscoDim', 'uQuota0', 'uOrizzonte']) s.uniforms[n] = this.U[n]
+      if (cinta) Object.assign(s.uniforms, this.ombreFuori) // le ombre che le catene si fanno fra loro, da una carta di 120 km
       Object.assign(s.uniforms, RILIEVO, { uNeve: { value: tramaNeve() }, uGneiss: { value: tramaGneiss() }, uNeveFine: NEVE_FINE })
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vM;' + GLSL_ALZA).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y+=alza_(position); vM=transformed;')
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vM;' + (cinta ? 'attribute vec2 aCarta; varying vec2 vCarta;' : GLSL_ALZA)).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (cinta ? 'vCarta=aCarta;' : 'transformed.y+=alza_(position);') + ' vM=transformed;')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vM; uniform sampler2D uChiome, uBosco; uniform float uBoscoDa, uBoscoDim, uQuota0;
+        varying vec3 vM; ${cinta ? 'uniform sampler2D uOrizzonte; varying vec2 vCarta;' : ''} uniform sampler2D uChiome, uBosco; uniform float uBoscoDa, uBoscoDim, uQuota0;
         ${GLSL_ROCCIA + GLSL_NEVE + GLSL_GNEISS + GLSL_RILIEVO}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
-          float dst=length(vViewPosition); vec4 L=largo_(vM.xz); vec3 n0=normalize(vec3(-L.x,1.,-L.y));
+          float dst=length(vViewPosition); ${cinta ? 'vec4 L=vec4(0.); { vec4 o=texture2D(uOrizzonte,vCarta); L.w=o.b-.5; L.xy=1.-o.rg*2.; } vec3 n0; n0.xz=-L.xy; n0.y=sqrt(max(.04,1.-dot(n0.xz,n0.xz)));' : 'vec4 L=largo_(vM.xz); vec3 n0=normalize(vec3(-L.x,1.,-L.y));'}
           float acc=L.z, cresta=L.w, quota=vM.y+uQuota0, ripido=1.-n0.y, mm=marmo(vM.xz);   // acc: neve accumulata (canaloni, sottovento) o spazzata (costole)
           // le macchie grandi stanno ferme sul terreno; il disegno fine si allarga a raddoppi con la distanza, così è nitido ovunque e non si ripete mai
           const mat2 GI=mat2(.81,.59,-.59,.81); vec4 r1=(texture2D(uRumore,vM.xz/2310.+.3)+texture2D(uRumore,GI*vM.xz/730.))*.5; r1=(r1-.5)*1.35+.5;
@@ -209,7 +210,11 @@ export class Paesaggio {
           vec4 r2=vec4(0.); if(kf<.995) r2+=texture2D(uRumore,vM.xz/sm)*(1.-kf); if(kf>.005) r2+=texture2D(uRumore,GI*vM.xz/(sm*2.))*kf;
           vec4 r3=texture2D(uRumore,GI*vM.xz/(sm*.27*(1.+step(.5,kf)))+.4);      // grana fine: orli sbriciolati, chiome, neve soffiata fra i sassi
           float orlo=(r3.r-.5)*.55+(r3.a-.5)*.45;
-          vec3 dn=vec3(0.), neve=vec3(.83,.85,.89)*(.95+.10*r2.g)*(1.+cresta*.05), col=neve; float scoperto=0.;
+          vec3 dn=vec3(0.); ${cinta ? `
+          { // costole e canaloni che scendono: larghi un mezzo grado visti dalle piste, a qualunque distanza
+            vec2 u=vec2(vCarta.x*90.+(r1.a-.5)*.5,vM.y/(length(vM.xz)*.42)); vec2 g0=texture2D(uRumore,u).ra, g1=texture2D(uRumore,u+vec2(.012,0.)).ra;
+            float forte=smoothstep(.04,.18,ripido), solchi=g0.x-.5+(g0.y-.5)*.6; acc=clamp(-solchi*2.2*forte-cresta*1.1,-1.,1.); vec2 lungo=normalize(vec2(-vM.z,vM.x)); dn.xz-=lungo*dot(g1-g0,vec2(1.,.6))*3.4*forte; n0=normalize(n0+dn); ripido=1.-n0.y; dn=vec3(0.); }` : ''}
+          vec3 neve=vec3(.83,.85,.89)*(.95+.10*r2.g)*(1.+cresta*.05), col=neve; float scoperto=0.;
           float ghiaccio=smoothstep(2720.,2980.,quota+(r1.r-.5)*260.)*smoothstep(.02,.09,ripido)*(1.-smoothstep(.17,.26,ripido));      // i ghiacciai: lisci, azzurri dove si rompono
           col=mix(col,vec3(.60,.735,.83),ghiaccio*(.12+.55*smoothstep(.56,.70,r2.b+(ripido-.1)*.8)));
           float alSole=dot(n0.xz,vec2(-.30,.95));
@@ -217,24 +222,24 @@ export class Paesaggio {
           float roccia=smoothstep(.225,.345,ripido+orlo*.13+(r2.r-.5)*.15+(r1.g-.5)*.08+cresta*.24-acc*.13+mm*.055+smoothstep(2300.,2800.,quota)*.02);
           if(nudo+roccia>.004){ // strati e fratture, nella misura che si legge a questa distanza
             float kr=max(0.,log2(dst*uPixel/80.)), ka=floor(kr), kg=smoothstep(.25,.75,kr-ka), sc=.08*exp2(-ka); if(uFine<.5) kg=step(.5,kg); vec3 g1=vec3(0.),g2=vec3(0.); vec2 v1=vec2(0.),v2=vec2(0.);
-            if(kg<.995) v1=strato(vM,n0,sc,g1); if(kg>.005) v2=strato(vM.zyx+9.1,n0.zyx,sc*.5,g2); vec2 st=mix(v1,v2,kg); st.x=(st.x-.48)*1.4+.48; dn=mix(g1,g2.zyx,kg);
+            if(kg<.995) v1=strato(vM,n0,sc,g1); if(kg>.005) v2=strato(vM.zyx+9.1,n0.zyx,sc*.5,g2); vec2 st=mix(v1,v2,kg); st.x=(st.x-.48)*1.05+.48+(r3.b-.5)*.28+(r2.r-.5)*.25; dn=mix(g1,g2.zyx,kg)*.85+vec3(r3.g-.5,0.,r3.b-.5)*.35;   // strati appena accennati: da lontano una parete è fatta di spigoli e ombre, non di righe
             vec3 erba=mix(vec3(.088,.066,.042),vec3(.225,.176,.112),smoothstep(.28,.72,r2.b*.55+r3.g*.45)); erba=mix(erba,vec3(.046,.046,.030),smoothstep(.50,.64,r2.a*.6+r1.a*.4)*.8);   // erba secca, rododendri, ghiaia
             float chiazze=smoothstep(.42,.58,nudo*.82+(r2.a-.5)*.34+orlo*.62-acc*.22); col=mix(col,erba,chiazze*(.80+.18*r3.b));
-            float nv=smoothstep(.50,.60,n0.y*.72+(st.x-.48)*.62+orlo*.34+acc*.22+(r2.g-.5)*.26+smoothstep(2200.,2900.,quota)*.03);      // la neve resta su cenge e in canalini
-            vec3 sasso_=mix(pietra(st.x,mm,r1.b),tintaSasso(st,mm,r1.b)*vec3(1.02,1.05,1.08),.65); float viva=roccia*(1.-nv); col=mix(col,sasso_,viva);
+            float nv=smoothstep(.50,.60,n0.y*.72+(st.x-.48)*.42+orlo*.60+acc*.30+(r2.g-.5)*.46+smoothstep(2200.,2900.,quota)*.03);      // la neve resta su cenge e in canalini
+            vec3 sasso_=mix(pietra(st.x,mm,r1.b),tintaSasso(st,mm,r1.b)*vec3(1.02,1.05,1.08),.65); float viva=roccia*(1.-nv); sasso_=mix(sasso_,vec3(dot(sasso_,vec3(.3,.6,.1))),.38); col=mix(col,sasso_,viva);
             scoperto=max(chiazze,viva); dn=dn*roccia*1.7+vec3(r3.r-.5,0.,r3.g-.5)*chiazze*.5;
           }
           col*=1.-.10*smoothstep(.02,-.22,cresta)*(1.-scoperto)*vec3(1.,.75,.4);
           // il bosco: contorni veri dov'è disegnato sulla mappa, più lontano a quota. Verso l'alto si dirada pianta per pianta; nei canaloni passano le valanghe e non cresce
           vec2 bu=(vM.xz-uBoscoDa+(r2.rb-.5)*22.)/uBoscoDim; float fuoriMappa=smoothstep(.485,.498,max(abs(bu.x-.5),abs(bu.y-.5)));
           float limite=1.-smoothstep(1780.,2110.,quota+(r1.r-.5)*300.-cresta*160.+max(0.,acc)*170.);
-          float prati=max((1.-smoothstep(.015,.055,ripido+(r2.r-.5)*.03))*(1.-smoothstep(1250.,1420.,quota)), smoothstep(.62,.70,r1.b)*(1.-smoothstep(.10,.20,ripido)));   // fondivalle e malghe sono prati
-          float aQuota=limite*(1.-prati)*(1.-smoothstep(.30,.52,acc)*smoothstep(.12,.22,ripido))*(1.-smoothstep(.42,.60,ripido));
+          float prati=max((1.-smoothstep(.008,.034,ripido+(r2.r-.5)*.012))*(1.-smoothstep(1250.,1420.,quota)), smoothstep(.70,.76,r1.b)*(1.-smoothstep(.07,.13,ripido)));   // fondivalle e malghe sono prati
+          float aQuota=limite*(1.-prati)*(1.-smoothstep(.42,.66,acc)*smoothstep(.12,.22,ripido))*(1.-smoothstep(.42,.60,ripido));
           float selva=mix(smoothstep(.35,.65,texture2D(uBosco,bu).r)*(.62+.38*limite),aQuota,fuoriMappa), chioma=0.;
           if(selva>.02){
             float lontano=smoothstep(1300.,3200.,dst), fitto=clamp(selva*(1.18-smoothstep(.34,.55,ripido)*.5)+(r2.b-.5)*.30*(1.-lontano),0.,1.)*smoothstep(.02,.12,selva); vec4 ch=vec4(0.);
             if(lontano<1.){ ch=texture2D(uChiome,vM.xz/137.+r2.ba*.08); chioma=smoothstep(.95-fitto*1.02,1.05-fitto*1.02,ch.r+.02)*step(.03,fitto); }
-            float punti=smoothstep(.40,.60,fitto*1.12-.06+((r3.a-.5)*.95+(r2.a-.5)*.45)*(1.-smoothstep(.75,1.,fitto)*.8)); chioma=mix(chioma,punti*clamp(.95+.7*(r3.b-.40),.72,1.),lontano);
+            float punti=smoothstep(.40,.60,fitto*1.12-.06+((r3.a-.5)*1.25+(r2.a-.5)*.12)*(1.-smoothstep(.75,1.,fitto)*.8)); chioma=mix(chioma,punti*clamp(.95+.7*(r3.b-.40),.72,1.),lontano);
             chioma=max(chioma,smoothstep(.45,.8,fitto)*.88*(1.-smoothstep(3300.,3900.,dst)));                                     // fra una fila e l'altra è buio, non neve
             col=mix(col,mix(vec3(.010,.014,.010),vec3(.050,.056,.032),mix(ch.g*ch.g*.7+r2.a*.35,smoothstep(.3,.75,r3.a*.65+r2.a*.35),lontano)),chioma*.97); scoperto=max(scoperto,chioma); dn=dn*(1.-chioma)+vec3(r3.r-.5,0.,r3.g-.5)*1.1*chioma*lontano;
           }
@@ -243,10 +248,17 @@ export class Paesaggio {
           { vec3 nn=n0+dn; if(scoperto<.97){ vec2 pelle=ventata_(vM.xz,dst,.25+.4*max(0.,acc))*.30*(1.-scoperto); nn-=vec3(pelle.x,0.,pelle.y); }
             normal=normalize((viewMatrix*vec4(normalize(nn),0.)).xyz); }`)
     }
+    if (cinta) m.customProgramCacheKey = () => 'cinta'
     return m
   }
-  /** Fino all'orizzonte in una maglia sola (src/lontano.js). Le quote della cinta stanno nel file dei dati. */
-  montagne() { this.lontano = new Lontano(this); this.pezzi = this.lontano.maglie(this.materialeMontagne()); for (const o of this.pezzi) this.ap.scena.add(o) }
+  /** Il quadrato vero di 25,6 km in una maglia sola (src/lontano.js), poi le catene vere fino a 60 km (src/orizzonte.js). */
+  quotaFuori() { const f = quotaOrizzonte(this.D.orizzonte, this.ap.M.h0), L = -this.L0; return (x, z) => (Math.max(Math.abs(x), Math.abs(z)) < L ? this.quotaLontana(x, z) : f(x, z)) }
+  montagne() {
+    this.ombreFuori = { uMonti: { value: this.U.uRumore.value }, uMontiDove: { value: new THREE.Vector4(0, 1, 0, 40) } }
+    this.lontano = new Lontano(this); this.pezzi = this.lontano.maglie(this.materialeMontagne())
+    const O = this.D.orizzonte; this.U.uOrizzonte.value = cartaOrizzonte(O.carta); this.pezzi.push(...maglieOrizzonte(O, this.ap.M.h0, (x, z) => this.quotaLontana(x, z), this.materialeMontagne(true)))
+    for (const o of this.pezzi) this.ap.scena.add(o)
+  }
 
   costruisci() { this.montagne(); this.filari = new Filari(this.ap, this); this.massi(); this.lago(); this.torrenti() }
   aggiorna(x, z, t, tutto) {

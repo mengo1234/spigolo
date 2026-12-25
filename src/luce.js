@@ -17,7 +17,7 @@ export const LUCE = {
   uMonti: { value: vuota }, uMontiDove: { value: V4(0, 1, 0, 1) }, // da, lato, quanta, margine
   uNubi: { value: vuota }, uNubiDove: { value: V4(0, 0, 2600, 0) }, uNubiQ: { value: V4(0.6, 0.8, 0, 0) }, // vento x z, quota, scala · soglia, piena, ombra
   uSuolo: { value: vuota }, uSuoloDove: { value: V4(0, 0, 0, 0) }, // x, z, quota di riferimento, lato (0 = spenta)
-  uGrana: { value: vuota },
+  uPolvere: { value: vuota },
   uPixel: { value: 1 }, // quanto è grande un punto dello schermo rispetto a una vista normale: più piccolo su PC e col teleobiettivo, e i disegni lontani si infittiscono
   uFine: { value: 1 }, // finezza dei disegni: 0 telefono debole, 1 telefono forte, 2 PC (src/aspetto.js, `finezza`)
   uGiorno: { value: V4(1, 1, 1, 0) }, // luce sulla neve rispetto al giorno pieno, finestre, tinta delle insegne non illuminate, notte 0–1
@@ -54,7 +54,7 @@ export const GLSL_NUBI = /* glsl */`
 cambia('fog_pars_vertex', 'varying float vFogDepth;', 'varying float vFogDepth; varying vec3 vFoschiaDir;')
 cambia('fog_vertex', 'vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z; vFoschiaDir = mvPosition.xyz * mat3( viewMatrix );')
 cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float vFogDepth; varying vec3 vFoschiaDir;
-	uniform float uInsieme; uniform vec3 uRay, uRimbalzo, uCubo[ 6 ]; uniform vec4 uAria, uMontiDove, uSuoloDove, uGiorno, uCase[ 4 ]; uniform sampler2D uMonti, uSuolo, uGrana; uniform vec2 uMateria;
+	uniform float uInsieme; uniform vec3 uRay, uRimbalzo, uCubo[ 6 ]; uniform vec4 uAria, uMontiDove, uSuoloDove, uGiorno, uCase[ 4 ]; uniform sampler2D uMonti, uSuolo, uPolvere; uniform vec2 uMateria;
 	float insAO = 1.0, insGrande = 1.0; vec3 insBase = vec3( 0.0 );
 	${GLSL_CIELO}
 	${GLSL_NUBI}
@@ -69,7 +69,7 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 	float ombraGrande( vec3 P ) {
 		float s = 1.0;
 		vec2 m = ( P.xz - uMontiDove.x ) / uMontiDove.y;
-		if ( uMontiDove.z > 0.0 && max( abs( m.x - .5 ), abs( m.y - .5 ) ) < .498 ) { float t = texture2D( uMonti, m ).r - P.y; s -= uMontiDove.z * smoothstep( uMontiDove.w, uMontiDove.w + 16.0, t ); }
+		if ( uMontiDove.z > 0.0 && max( abs( m.x - .5 ), abs( m.y - .5 ) ) < .498 ) { float t = texture2D( uMonti, m ).r - P.y; s -= uMontiDove.z * smoothstep( uMontiDove.w, uMontiDove.w * 4.2, t ); }
 		if ( uNubiQ.z > 0.0 ) { vec2 q = P.xz + uSoleV.xz / max( uSoleV.y, .12 ) * ( uNubiDove.z - P.y ); s *= 1.0 - uNubiQ.z * smoothstep( uNubiQ.x, uNubiQ.y, nubeSopra( q ) ); }
 		return s;
 	}
@@ -90,7 +90,7 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 			vec3 v = mix( c, vec3( l ), .04 + .20 * smoothstep( .62, 1.0, sa ) * smoothstep( .05, .4, mx ) ); v = min( v, vec3( 1.0 ) ) * .86 + .014;
 			if ( vicino > 0.0 && uFine > .5 ) { // la polvere, le colature e il sole di anni: niente superfici uguali da un capo all'altro
 				vec2 q = abs( N.y ) > .7 ? P.xz : vec2( abs( N.x ) > abs( N.z ) ? P.z : P.x, P.y );
-				vec4 g = texture2D( uGrana, q * .37 ), h = texture2D( uGrana, q * vec2( 1.9, .16 ) + .31 );
+				vec4 g = texture2D( uPolvere, q * .37 ), h = texture2D( uPolvere, q * vec2( 1.9, .16 ) + .31 );
 				float verticale = 1.0 - smoothstep( .3, .6, abs( N.y ) );
 				v *= 1.0 + vicino * ( ( g.r - .5 ) * .20 + ( g.b - .5 ) * .10 - verticale * smoothstep( .56, .80, h.g ) * .13 );
 				ru = clamp( ru + vicino * ( g.a - .5 ) * .16 * step( .12, ru ), .04, 1.0 );
@@ -102,7 +102,7 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 			if ( b > 0.0 ) {
 				vec4 t = texture2D( uSuolo, u + .5 ); float h = P.y - uSuoloDove.z - t.r;
 				if ( h < 2.2 && h > - 3.0 ) {
-					vec3 S = normalize( vec3( t.g, 1.0, t.b ) ); float steso = smoothstep( .70, .90, abs( N.y ) ); vec2 q = steso > .5 ? P.xz * .6 : vec2( P.x + P.z, P.y * 1.7 + P.x * .4 ); vec4 g = texture2D( uGrana, q * .43 ), f = texture2D( uGrana, q * 2.7 );
+					vec3 S = normalize( vec3( t.g, 1.0, t.b ) ); float steso = smoothstep( .70, .90, abs( N.y ) ); vec2 q = steso > .5 ? P.xz * .6 : vec2( P.x + P.z, P.y * 1.7 + P.x * .4 ); vec4 g = texture2D( uPolvere, q * .43 ), f = texture2D( uPolvere, q * 2.7 );
 					float contro = max( 0.0, dot( N.xz, vec2( - .8, .6 ) ) );                                    // la faccia che prende il vento ne tiene di più
 					float su = ( .05 + .19 * g.r * g.r + .20 * contro * g.b ) * ( 1.0 + .6 * ( f.g - .5 ) ) * ( 1.0 - .72 * steso );      // su un piano la neve arriva appena, a velo
 					float neve = b * uMateria.y * ( 1.0 - smoothstep( su * .72, su * 1.12, h + ( f.r - .5 ) * .06 ) );
@@ -225,7 +225,7 @@ const PRO = THREE.Material.prototype, propri = new WeakMap(), chiavi = new WeakM
 export function aggancia(m, s) {
   if (s.skinning && !m.userData.insieme) { m.userData.insieme = [1, 0] } // chi si muove non si porta dietro la neve del posto
   if (s.insieme_) return; s.insieme_ = true // un materiale che chiama il gancio di un altro non lo riceve due volte
-  Object.assign(s.uniforms, LUCE, { uMateria: materia(m) })
+  s.uniforms.uMateria = materia(m); for (const k in LUCE) s.uniforms[k] ??= LUCE[k] // chi ne ha già uno suo (le catene lontane, le loro ombre) se lo tiene
   if (m.isMeshBasicMaterial || m.isSpriteMaterial && m.toneMapped) s.fragmentShader = '#define PIATTO\n' + s.fragmentShader
   if (m.isMeshStandardMaterial || m.isMeshLambertMaterial) s.fragmentShader = '#if NUM_DIR_LIGHT_SHADOWS > 1\n#define LUCE_DUE\n#endif\n' + s.fragmentShader
 }

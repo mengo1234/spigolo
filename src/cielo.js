@@ -12,9 +12,9 @@ import { tramaCielo } from './cielo-trame.js'
 // nubi: quanto cielo coprono i cumuli · veli: cirri · grigio: strato uniforme · foschia: metri a cui l'aria si mangia due terzi del colore
 // valle: lo stesso, per il velo in fondovalle · neve: fiocchi che cadono · vento: folate e pennacchi sulle creste
 export const TEMPI = {
-  sereno: { nubi: 0.16, veli: 0.22, grigio: 0, foschia: 110e3, valle: 24e3, neve: 0, vento: 0.8 },
-  variabile: { nubi: 0.42, veli: 0.32, grigio: 0.03, foschia: 80e3, valle: 17e3, neve: 0, vento: 1 },
-  velato: { nubi: 0.12, veli: 1, grigio: 0.3, foschia: 48e3, valle: 13e3, neve: 0, vento: 0.7 },
+  sereno: { nubi: 0.16, veli: 0.22, grigio: 0, foschia: 260e3, valle: 60e3, neve: 0, vento: 0.8 },
+  variabile: { nubi: 0.42, veli: 0.32, grigio: 0.03, foschia: 170e3, valle: 40e3, neve: 0, vento: 1 },
+  velato: { nubi: 0.12, veli: 1, grigio: 0.3, foschia: 90e3, valle: 26e3, neve: 0, vento: 0.7 },
   coperto: { nubi: 0.72, veli: 0.5, grigio: 0.85, foschia: 17e3, valle: 9e3, neve: 0.12, vento: 0.9 },
   nevicata: { nubi: 0.8, veli: 0, grigio: 1, foschia: 1500, valle: 2600, neve: 0.7, vento: 0.8 },
   bufera: { nubi: 0.9, veli: 0, grigio: 1, foschia: 240, valle: 900, neve: 1, vento: 2.6 },
@@ -34,9 +34,9 @@ export class Cielo {
     this.grezzo = new Float32Array(W * H * 4); this.pronto = new Float32Array(W * H * 4)
     const t = this.tela = new THREE.DataTexture(new Uint16Array(W * H * 4).fill(15360), W, H, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter
     LUCE.uCieloT.value = t; LUCE.uSoleV.value = sole
-    const trame = tramaCielo(); LUCE.uNubi.value = trame; LUCE.uNubiDove.value.set(3100, 700, 2300, 1 / 15500); LUCE.uGrana.value = ap.paesaggio.U.uRumore.value
+    const trame = tramaCielo(); LUCE.uNubi.value = trame; LUCE.uNubiDove.value.set(3100, 700, 2300, 1 / 15500); LUCE.uPolvere.value = ap.paesaggio.U.uRumore.value
     this.vS = new THREE.Vector3(); this.vL = new THREE.Vector3(); this.fotoVerso = new THREE.Vector3(); this.scorso = 0
-    this.monti = new OmbraMonti(ap.paesaggio); this.tempo = 0; this.passata = -1e9; this.volta(); this.finito = true; this.subito(); this.via = seCambia(() => { this.volta(); this.applica() })
+    { const P = ap.paesaggio; this.monti = new OmbraMonti((x, z) => P.quotaLontana(x, z), P.L0, P.LP * (P.LW - 1)); this.catene = new OmbraMonti(P.quotaFuori(), -60000, 120000, P.ombreFuori, 40) } this.tempo = 0; this.passata = -1e9; this.volta(); this.finito = true; this.subito(); this.via = seCambia(() => { this.volta(); this.applica() })
   }
 
   // ───────── I comandi
@@ -55,7 +55,8 @@ export class Cielo {
     this.versoTempo = { da: { ...this.T }, a: TEMPI[nome], t: 0, s: secondi }; return this
   }
   /** Tutto pronto adesso, senza aspettare i fotogrammi. */
-  subito() { this.astri(); this.lavoro = this.rifai(); while (!this.lavoro.next().done); this.lavoro = null; this.applica(); for (const _ of this.monti.calcola(this.sole)); this.mLavoro = null; this.riflessi(true) }
+  * ombreMonti(sole) { yield* this.monti.calcola(sole); yield* this.catene.calcola(sole) }
+  subito() { this.astri(); this.lavoro = this.rifai(); while (!this.lavoro.next().done); this.lavoro = null; this.applica(); for (const _ of this.ombreMonti(this.sole)); this.mLavoro = null; this.riflessi(true) }
 
   // ───────── Ogni fotogramma
   aggiorna(t, camera, x, y, z) {
@@ -66,7 +67,7 @@ export class Cielo {
     // la carta del cielo si rifà una riga per volta; quando è pronta cambia tutto insieme
     if (!this.lavoro && t - this.passata > (corre ? 0 : 6)) { this.passata = t; this.astri(); this.lavoro = this.rifai() }
     if (this.lavoro) for (let k = 0; k < (corre ? 5 : 1) && this.lavoro; k++) if (this.lavoro.next().done) { this.lavoro = null; this.applica(); this.riflessi() }
-    if (!this.mLavoro && ASPETTO.ombraMonti > 0 && this.monti.verso.dot(this.sole) < (corre ? 0.9999 : 0.99997)) this.mLavoro = this.monti.calcola(this.sole.clone())
+    if (!this.mLavoro && ASPETTO.ombraMonti > 0 && this.monti.verso.dot(this.sole) < (corre ? 0.9999 : 0.99997)) this.mLavoro = this.ombreMonti(this.sole.clone())
     if (this.mLavoro?.next().done) this.mLavoro = null
     const v = LUCE.uNubiDove.value, w = 5 + 4 * this.T.vento; v.x += dt * w * 0.8; v.y -= dt * w * 0.6
     LUCE.uPresa.value.z = Math.max(0, Math.round(ASPETTO.grana * 5)) + (t * 7 % 1) // la grana si muove, come nella pellicola
@@ -105,7 +106,7 @@ export class Cielo {
     const C = cuboDi(p, ...this.az), piano = this.sole.y, terra = [0, 1, 2].map((c) => D[c] * piano + C[2][c])
     for (let f = 0; f < 6; f++) { const o = f === 2 ? 0.05 : f === 3 ? 0 : 0.10, e = [0, 1, 2].map((c) => C[f][c] + terra[c] * NEVE * o), l = lum(e); LUCE.uCubo.value[f].set(...e.map((v) => mescola(v, l, 0.24))) }
     LUCE.uRimbalzo.value.set(...terra.map((v, c) => v * NEVE * 0.58 * [1, 0.985, 0.97][c]))
-    const E = lum(terra), rif = this.rif ??= E, r = Math.max(1e-3, E / rif), espo = Math.min(3.4, Math.max(0.85, r ** -0.70)); this.esposizione = ESPOSTA * espo
+    const E = lum(terra), rif = this.rif ??= E, r = Math.max(1e-3, E / rif), espo = Math.min(3.4, Math.max(0.98, r ** -0.70)); this.esposizione = ESPOSTA * espo
     const vista = r * espo // quanto pare luminosa la neve rispetto al primo pomeriggio
     LUCE.uGiorno.value.set(vista / espo, mescola(0.4, 1.5, liscio(0.25, 0.8, n)), vista / espo, liscio(0.25, 0.85, n))
     const tinta = terra.map((v) => v / Math.max(1e-4, E)), chi = Math.min(1.05, vista ** 0.48); LUCE.uNeveLuce.value.set(...tinta.map((v) => chi * mescola(1, Math.min(1.3, v) ** 0.45, 0.6)))

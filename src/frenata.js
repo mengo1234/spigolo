@@ -6,7 +6,7 @@ const morbido = (k) => { const q = limita(k, 0, 1); return q * q * (3 - 2 * q) }
 
 /** Aggiorna d.spazza (0..1) e d.derapata (-1..1, + = sci girati a destra). Nei salti e nei trick non si frena. */
 export function leggiFreno(d, m, dt) {
-  const no = !m || d.trick || d.aria || d.caduta, lato = no ? 0 : m.lato ?? 0
+  const no = !m || (d.trick && !d.trick.libera) || d.aria || d.caduta, lato = no ? 0 : m.lato ?? 0
   const di = morbido((Math.abs(lato) - 18) / 42), spazza = no || Math.abs(lato) > 18 ? 0 : morbido(((m.largo ?? 1) - 1.2) / 0.45)
   const a = 1 - Math.exp(-dt * 9)
   d.derapata = (d.derapata ?? 0) + (-Math.sign(lato) * di - (d.derapata ?? 0)) * a

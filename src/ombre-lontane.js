@@ -57,9 +57,10 @@ export class OmbreLontane {
 
 /** Fin dove arriva, in altezza, l'ombra delle montagne: per ogni punto della carta il tetto d'ombra. Chi sta sotto è in ombra. */
 export class OmbraMonti {
-  constructor(paesaggio) {
-    const w = this.w = 512, P = paesaggio, L = this.L = P.LP * (P.LW - 1), da = this.da = P.L0, q = this.q = new Float32Array(w * w); this.passo = L / (w - 1)
-    for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) q[j * w + i] = P.quotaLontana(da + i * this.passo, da + j * this.passo)
+  /** quota(x, z) in un quadrato che comincia a «da» e misura «L»; U: dove scrivere la carta; margine: metri sotto il tetto prima che sia ombra. */
+  constructor(quota, da, L, U = LUCE, margine = 5) {
+    const w = this.w = 512, q = this.q = new Float32Array(w * w); this.L = L; this.da = da; this.U = U; this.margine = margine; this.passo = L / (w - 1)
+    for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) q[j * w + i] = quota(da + i * this.passo, da + j * this.passo)
     this.t = new THREE.DataTexture(new Uint16Array(w * w), w, w, THREE.RedFormat, THREE.HalfFloatType); this.t.minFilter = this.t.magFilter = THREE.LinearFilter; this.t.internalFormat = 'R16F'
     this.s = new Float32Array(w * w); this.verso = new THREE.Vector3()
   }
@@ -77,6 +78,6 @@ export class OmbraMonti {
       if (n % 16 === 15) yield
     }
     this.t.needsUpdate = true; this.verso.copy(sole)
-    LUCE.uMonti.value = this.t; LUCE.uMontiDove.value.set(this.da - passo / 2, this.L + passo, ASPETTO.ombraMonti, 5)
+    this.U.uMonti.value = this.t; this.U.uMontiDove.value.set(this.da - passo / 2, this.L + passo, ASPETTO.ombraMonti, this.margine)
   }
 }

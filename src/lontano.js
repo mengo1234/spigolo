@@ -1,7 +1,6 @@
-// Le montagne fino all'orizzonte: un solo campo di quote e una sola maglia, senza anelli e senza giunture.
-//   1. il rilievo vero (25 m) e, dove finisce, la cinta: `cinta` in paesaggio.json/.dat, di qualunque passo ed estensione, anche tutt'attorno.
-//      Se arrivano quote migliori basta cambiare quel file: qui nessuna cima è disegnata a mano;
-//   2. quello che il dato non può avere (creste rotte, costole, canaloni) lo aggiunge una volta sola la scheda grafica, in proporzione al passo del dato;
+// Le montagne attorno alle piste: un solo campo di quote e una sola maglia, senza anelli e senza giunture.
+//   1. il rilievo vero, un punto ogni 25 m, per un quadrato di 25,6 km; più in là ci sono le catene di src/orizzonte.js;
+//   2. quello che il dato non può avere (creste rotte, costole, canaloni) lo aggiunge una volta sola la scheda grafica;
 //   3. la maglia si infittisce dove serve a chi guarda dalle piste: sui crinali e sulle pareti, non nei prati (triangoli a metà a metà, mai fessure).
 import * as THREE from 'three'
 import { ASPETTO } from './aspetto.js'
@@ -23,12 +22,12 @@ export const VERTICE_CARTA = 'varying vec2 vU; void main(){ vU=uv; gl_Position=v
 
 const FINE = /* glsl */`
   ${GLSL_FORME}
-  uniform sampler2D uLarghe; uniform vec2 uDa; uniform float uLato, uPasso, uMezzo, uQuota0, uGrezzo; uniform vec4 uVicino;
+  uniform sampler2D uLarghe; uniform vec2 uDa; uniform float uLato, uPasso, uQuota0; uniform vec4 uVicino;
   float Q(ivec2 c){ return texelFetch(uLarghe,clamp(c,ivec2(0),ivec2(int(uLato)-1)),0).r; }
   void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec2 p=uDa+vec2(c)*uPasso; float hq=Q(c), h=0.;
     int e=int(75./uPasso), E=int(200./uPasso); vec2 g=vec2(Q(c+ivec2(e,0))-Q(c-ivec2(e,0)),Q(c+ivec2(0,e))-Q(c-ivec2(0,e)))/(2.*float(e)*uPasso);
     float pend=length(g), conca=(Q(c+ivec2(E,0))+Q(c-ivec2(E,0))+Q(c+ivec2(0,E))+Q(c-ivec2(0,E)))*.25-hq;
-    float fuori=max(abs(p.x),abs(p.y))-uMezzo, amp=mix(13.,uGrezzo*.34,smoothstep(-900.,500.,fuori));      // il dato a 25 m ha già quasi tutto; quello a 100 m è una bozza
+    const float amp=13.;      // il dato a 25 m ha già quasi tutto
     vec2 v4=abs(p-uVicino.xy); float vale=smoothstep(uVicino.z,uVicino.w,max(v4.x,v4.y));                  // vicino ci pensa la carta fine
     if(vale>0.){
       vec2 lato=vec2(-g.y,g.x)/max(pend,.06), cu=p/540.+vec2(due(p/900.),due(p/900.+9.))*1.6; vec3 s=vec3(0.); float a=.55, f=1.;
@@ -42,44 +41,22 @@ const FINE = /* glsl */`
 
 export class Lontano {
   constructor(P) {
-    this.P = P; const { ap } = P, C = P.D.J.cinta, L = P.LP * (P.LW - 1), a = P.L0, b = a + L, estremo = Math.max(b, -a, -C.x0, -C.z0, C.x0 + (C.w - 1) * C.passo, C.z0 + (C.h - 1) * C.passo)
-    this.passo = estremo > 25600 ? 50 : 25; this.N = 2049; this.o = -this.passo * 1024
-    this.area = [Math.min(a, C.x0), Math.min(a, C.z0), Math.max(b, C.x0 + (C.w - 1) * C.passo), Math.max(b, C.z0 + (C.h - 1) * C.passo)]
-    this.quote(C, a, b); this.spezza(ap, C, b)
+    this.P = P; this.passo = P.LP; this.N = P.LW; this.o = P.L0; this.H = Float32Array.from(P.lon); this.vale = new Uint8Array(this.N * this.N).fill(1)
+    this.spezza(P.ap)
   }
-  /** Le quote ogni 25 m: dentro quelle vere, fuori la cinta, raccordata al bordo in poche centinaia di metri. */
-  quote(C, a, b) {
-    const { P, N, passo, o } = this, h0 = P.ap.M.h0, H = this.H = new Float32Array(N * N), V = this.vale = new Uint8Array(N * N), q = P.D.cinta, lon = P.lon, r = passo / P.LP
-    const cub = (s, i, m, t) => { const k = (n) => q[s + Math.min(m, Math.max(0, i + n))], A = k(-1), B = k(0), D = k(1), E = k(2); return B + 0.5 * t * (D - A + t * (2 * A - 5 * B + 4 * D - E + t * (3 * (B - D) + E - A))) }
-    const cinta = (x, z) => { const u = Math.min(C.w - 1.001, Math.max(0, (x - C.x0) / C.passo)), v = Math.min(C.h - 1.001, Math.max(0, (z - C.z0) / C.passo)), i = u | 0, j = v | 0, t = v - j, R = (n) => cub(Math.min(C.h - 1, Math.max(0, j + n)) * C.w, i, C.w - 1, u - i), A = R(-1), B = R(0), D = R(1), E = R(2); return B + 0.5 * t * (D - A + t * (2 * A - 5 * B + 4 * D - E + t * (3 * (B - D) + E - A))) + 500 - h0 }
-    const nella = (x, z) => x >= C.x0 && z >= C.z0 && x <= C.x0 + (C.w - 1) * C.passo && z <= C.z0 + (C.h - 1) * C.passo
-    for (let j = 0; j < N; j++) { const z = o + j * passo; for (let i = 0; i < N; i++) {
-      const x = o + i * passo, k = j * N + i
-      if (x >= a && x <= b && z >= a && z <= b) { H[k] = lon[Math.round((z - a) / P.LP) * P.LW + Math.round((x - a) / P.LP)]; V[k] = 1; continue }
-      if (!nella(x, z)) continue
-      const ex = Math.min(b, Math.max(a, x)), ez = Math.min(b, Math.max(a, z)), d = Math.hypot(x - ex, z - ez); let h = cinta(x, z)
-      if (d < 700) { const t = d / 700; h += (P.quotaLontana(ex, ez) - cinta(ex, ez)) * (1 - t * t * (3 - 2 * t)) }
-      H[k] = h; V[k] = 1
-    } }
-  }
-  /** Le quote della sola parte che c'è, in un quadrato: da qui le leggono le carte. */
+  /** Le quote come le leggono le carte dei versanti. */
   ritaglio() {
     if (this.tenute) { const { d, n, passo, da } = this.tenute, t = new THREE.DataTexture(d, n, n, THREE.RedFormat, THREE.FloatType); t.needsUpdate = true; return { t, n, passo, da } }
-    const { area, passo, o, N, H } = this, i0 = Math.round((area[0] - o) / passo), j0 = Math.round((area[1] - o) / passo), n = Math.round(Math.max(area[2] - area[0], area[3] - area[1]) / passo) + 1, d = new Float32Array(n * n)
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) d[j * n + i] = H[Math.min(N - 1, j0 + j) * N + Math.min(N - 1, i0 + i)]
-    const t = new THREE.DataTexture(d, n, n, THREE.RedFormat, THREE.FloatType); t.needsUpdate = true; return { t, d, n, i0, j0, passo, da: new THREE.Vector2(area[0], area[1]) }
+    const { passo, o, N: n, H: d } = this
+    const t = new THREE.DataTexture(d, n, n, THREE.RedFormat, THREE.FloatType); t.needsUpdate = true; return { t, d, n, passo, da: new THREE.Vector2(o, o) }
   }
-  spezza(ap, C, mezzo) {
-    const { N, H, vale, P, passo, o } = this, R = this.ritaglio(), n = R.n, cx = Math.round((ap.min[0] + ap.max[0]) / 2), cz = Math.round((ap.min[1] + ap.max[1]) / 2)
-    const m = new THREE.ShaderMaterial({ vertexShader: VERTICE_CARTA, fragmentShader: FINE, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { uLarghe: { value: R.t }, uDa: { value: R.da }, uLato: { value: n }, uPasso: { value: passo }, uMezzo: { value: mezzo }, uQuota0: { value: ap.M.h0 }, uGrezzo: { value: C.passo }, uVicino: { value: new THREE.Vector4(cx, cz, 3800, 4600) } } })
+  spezza(ap) {
+    const { H, P, passo } = this, R = this.ritaglio(), n = R.n, cx = Math.round((ap.min[0] + ap.max[0]) / 2), cz = Math.round((ap.min[1] + ap.max[1]) / 2)
+    const m = new THREE.ShaderMaterial({ vertexShader: VERTICE_CARTA, fragmentShader: FINE, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { uLarghe: { value: R.t }, uDa: { value: R.da }, uLato: { value: n }, uPasso: { value: passo }, uQuota0: { value: ap.M.h0 }, uVicino: { value: new THREE.Vector4(cx, cz, 3800, 4600) } } })
     const rt = new THREE.WebGLRenderTarget(n, n, { depthBuffer: false, generateMipmaps: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), s = new THREE.Scene(), g = new THREE.PlaneGeometry(2, 2), q = new THREE.Mesh(g, m), r = ap.r, prima = r.getRenderTarget(), d = new Uint8Array(n * n * 4); q.frustumCulled = false; s.add(q)
     r.setRenderTarget(rt); r.render(s, new THREE.Camera()); r.readRenderTargetPixels(rt, 0, 0, n, n, d); r.setRenderTarget(prima)
     let letto = false; for (let k = 0; k < 4000 && !letto; k++) letto = d[k * 4] > 0 // se la scheda non ha risposto restano le quote del dato
-    if (letto) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      const c = (j * n + i) * 4, k = (R.j0 + j) * N + R.i0 + i; if (R.j0 + j >= N || R.i0 + i >= N || !vale[k]) continue
-      H[k] += (d[c] * 256 + d[c + 1]) / 65535 * 256 - 128
-      const x = o + (R.i0 + i) * passo, z = o + (R.j0 + j) * passo, u = (x - P.L0) / P.LP, v = (z - P.L0) / P.LP; if (u >= 0 && v >= 0 && u < P.LW && v < P.LW && passo === P.LP) P.lon[v * P.LW + u] = H[k]
-    }
+    if (letto) { for (let k = 0; k < H.length; k++) H[k] += (d[k * 4] * 256 + d[k * 4 + 1]) / 65535 * 256 - 128; P.lon.set(H) }
     rt.dispose(); m.dispose(); g.dispose(); R.t.dispose()
   }
   /** Quanto sbaglierebbe la maglia lasciando fuori ogni punto, rispetto a quello che si nota da dove si scia; i punti più fini riportano ai più larghi. */
