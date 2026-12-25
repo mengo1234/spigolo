@@ -16,7 +16,7 @@ const r = await p.evaluate(async ([quale, su3]) => {
   const C1 = 0.5, chiave = (x, z) => Math.round(x / C1) * 65536 + Math.round(z / C1)
   const segna = (o) => { const P = o.geometry.attributes.position, e = o.matrixWorld.elements, I = o.geometry.index, q = (k) => { const x = P.getX(k), y = P.getY(k), z = P.getZ(k); return [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]] }
     for (let t = 0; t < I.count; t += 3) { const A = q(I.getX(t)), D = q(I.getX(t + 1)), E = q(I.getX(t + 2)); for (const [u, v] of [[0, 0], [1, 0], [0, 1], [0.5, 0], [0, 0.5], [0.5, 0.5], [0.33, 0.33]]) { const w = 1 - u - v, X = A[0] * w + D[0] * u + E[0] * v, Y = A[1] * w + D[1] * u + E[1] * v, k = chiave(X, A[2] * w + D[2] * u + E[2] * v); if (!(neve.get(k) > Y)) neve.set(k, Y) } } }
-  const nome = (o) => { const l = []; for (let q = o; q && q !== M.scena; q = q.parent) l.unshift(q.name || q.userData.nome || q.type); return l.join('/') }
+  const nome = (o) => { const l = []; for (let q = o; q && q !== M.scena; q = q.parent) l.unshift((q.name || q.userData.nome || q.type) + (q.isMesh ? '(' + (q.material.name || q.material.type.replace('Mesh', '').replace('Material', '')) + ' ' + q.geometry.attributes.position.count + (q.isInstancedMesh ? ' ×' + q.count : '') + ')' : '')); return l.join('/') }
   // i pezzi uniti di una maglia: di ognuno qualche vertice e la scatola
   const pezzi = (g) => {
     let f = forme.get(g); if (f) return f; const P = g.attributes.position, n = P.count, su = new Int32Array(n), I = g.index, fin = new Map(); for (let k = 0; k < n; k++) su[k] = k
@@ -56,9 +56,12 @@ const r = await p.evaluate(async ([quale, su3]) => {
     // chi si tocca (a meno di 12 cm) è un oggetto solo
     const R = T.map((_, k) => k), capo = (k) => { while (R[k] !== k) k = R[k] = R[R[k]]; return k }, G = new Map(), L = 3, e = 0.12
     T.forEach((t, k) => { const [x0, y0, z0, x1, y1, z1] = t.S; if (x1 - x0 > 60 || z1 - z0 > 60) { t.via = true; return } const p6 = [[x0, y0, z0], [x1, y0, z0], [x0, y0, z1], [x1, y0, z1], [(x0 + x1) / 2, y0, (z0 + z1) / 2], [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], [(x0 + x1) / 2, y1, (z0 + z1) / 2]]; t.preso = p6.some(([a, b2, d]) => lunghi.has(voce(a, b2, d)) || lunghi.has(voce(a, b2 - 0.2, d)) || lunghi.has(voce(a, b2 + 0.2, d))); for (let a = Math.floor((x0 - e) / L); a <= Math.floor((x1 + e) / L); a++) for (let b2 = Math.floor((z0 - e) / L); b2 <= Math.floor((z1 + e) / L); b2++) { const q = a * 65536 + b2, m = G.get(q) ?? G.set(q, []).get(q); for (const j of m) { const s = T[j].S; if (s[0] - e < x1 && s[3] + e > x0 && s[1] - e < y1 && s[4] + e > y0 && s[2] - e < z1 && s[5] + e > z0) R[capo(k)] = capo(j) } m.push(k) } })
+    // finestre, porte e insegne stanno dentro una parete più grande di loro: le regge quella
+    const pareti = T.filter((t) => t.S[4] - t.S[1] > 2 && Math.max(t.S[3] - t.S[0], t.S[5] - t.S[2]) > 3)
+    for (const t of T) if (!t.preso) { const s = t.S, cx = (s[0] + s[3]) / 2, cy = (s[1] + s[4]) / 2, cz = (s[2] + s[5]) / 2; t.preso = pareti.some((q) => q !== t && q.S[4] - q.S[1] > s[4] - s[1] && cx > q.S[0] - 0.4 && cx < q.S[3] + 0.4 && cy > q.S[1] - 0.2 && cy < q.S[4] + 0.2 && cz > q.S[2] - 0.4 && cz < q.S[5] + 0.4) }
     const U = new Map(); T.forEach((t, k) => { const a = capo(k), u = U.get(a) ?? U.set(a, { giu: 1e9, su: -1e9, n: 0, p: t }).get(a); u.n++; u.preso ||= t.preso || t.via; if (t.giu < u.giu) { u.giu = t.giu; u.p = t } u.su = Math.max(u.su, t.su) })
     for (const u of U.values()) { const [X, Z] = u.p.dove ?? [0, 0], k = Math.round(X * 2) + ',' + Math.round(Z * 2) + ',' + Math.round(u.su * 2); if (gia.has(k)) continue; gia.add(k); guardati++
-      if (u.preso && u.giu > 0) continue; const male = u.giu > 0.10 && u.giu < 2.5 ? 'sospeso' : u.su < -0.02 ? 'sepolto' : null; if (!male) continue
+      if (u.preso) continue; const male = u.giu > 0.10 && u.giu < 2.5 ? 'sospeso' : u.su < -0.02 ? 'sepolto' : null; if (!male) continue
       const N = male + ' ' + nome(u.p.o) + ' #' + u.p.o.geometry.id, g = mal.get(N) ?? { quanti: 0, peggio: 0 }; g.quanti++; const quanto = male === 'sospeso' ? u.giu : -u.su; if (quanto >= g.peggio) { g.peggio = quanto; g.dove = [Math.round(X), Math.round(Z)]; g.alto = +(u.su - u.giu).toFixed(2); g.pezzi = u.n } mal.set(N, g) }
     tempi.pezzi += performance.now() - t1
     // alberi, cespugli e massi: il piede

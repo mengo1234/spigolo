@@ -214,6 +214,7 @@ export class Impianti {
       if (F.vetro) imp.cupole = [ist(F.vetro, v.cupola(F.stile), nv), ist(F.bordo, v.scocca, nv)]
       folla().then((f) => imp.gente.push(ist(this.forme('g' + imp.posti, () => ({ g: genteSeduta(f, imp.posti) })).g, materialeGente, nv, true))).catch(avvisa)
     }
+    for (const o of [...imp.veicoli, ...(imp.ante ?? []), ...imp.cupole, ...imp.leggeri, ...imp.gente, imp.barra, imp.morse, imp.numeri, imp.vetroMio]) if (o) o.userData.inAria = true // appesi alla fune: la prova degli appoggi li lascia stare
   }
 
   apribile(geo, nv) { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(geo.attributes)) g.setAttribute(k, a); g.setAttribute('apre', new THREE.InstancedBufferAttribute(new Float32Array(nv), 1)); g.userData.gradini = geo.userData.gradini; return g }
