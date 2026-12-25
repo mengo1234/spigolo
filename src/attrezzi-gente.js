@@ -146,11 +146,25 @@ export function attrezzo(id, { livello = 'medio', colori, bastoni = false, inPie
   const F = eTavola(id) ? formaTavola(id) : formaSci(id), o = maglia(portata(id, { livello, colori, bastoni })); if (!inPiedi) return o
   const G = new THREE.Group(); o.rotation.x = -Math.PI / 2; o.position.y = F.dietro; G.add(o); return G
 }
+/** Una forma con meno triangoli: i vertici uguali che cadono nello stesso dado di lato `passo` diventano uno. Sostanze e tinte restano separate; `stacca`: di quanti metri si allontanano gli strati, che così sgrossati si mangerebbero a vicenda (quelli di fuori sono fatti dopo). */
+function sfoltita(g, passo, stacca = 0) {
+  const A = g.attributes, n = A.position.count, dadi = new Map(), di = new Uint32Array(n), nomi = Object.keys(A), somme = nomi.map(() => []), quanti = [], P = A.position, ordine = []
+  for (let i = 0; i < n; i++) {
+    const k = [P.getX(i), P.getY(i), P.getZ(i)].map((v) => Math.round(v / passo)).join() + '|' + (A.strato ? A.strato.getX(i) : 0) + '|' + (A.color ? [0, 1, 2].map((c) => A.color.getComponent(i, c).toFixed(2)).join() : '')
+    let q = dadi.get(k); if (q === undefined) { dadi.set(k, q = quanti.length); quanti.push(0); ordine.push(i % (n / 2) / n); nomi.forEach((m, a) => { for (let c = 0; c < A[m].itemSize; c++) somme[a].push(0) }) }
+    di[i] = q; quanti[q]++; nomi.forEach((m, a) => { const l = A[m].itemSize; for (let c = 0; c < l; c++) somme[a][q * l + c] += A[m].getComponent(i, c) })
+  }
+  const o = new THREE.BufferGeometry(), I = [], visti = new Set(), J = g.index
+  nomi.forEach((m, a) => { const l = A[m].itemSize, v = somme[a].map((x, i) => x / quanti[Math.floor(i / l)]); if (m === 'normal') for (let i = 0; i < v.length; i += 3) { const d = Math.hypot(v[i], v[i + 1], v[i + 2]) || 1; for (let c = 0; c < 3; c++) v[i + c] /= d } o.setAttribute(m, new THREE.Float32BufferAttribute(v, l)) })
+  for (let i = 0; i < J.count; i += 3) { const t = [di[J.getX(i)], di[J.getX(i + 1)], di[J.getX(i + 2)]]; if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) continue; const k = [...t].sort((a, b) => a - b).join(); if (visti.has(k)) continue; visti.add(k); I.push(...t) }
+  if (stacca) for (let q = 0, p = o.attributes.position, v = o.attributes.normal; q < p.count; q++) p.setXYZ(q, p.getX(q) + v.getX(q) * stacca * ordine[q], p.getY(q) + v.getY(q) * stacca * ordine[q], p.getZ(q) + v.getZ(q) * stacca * ordine[q])
+  o.setIndex(I); return o
+}
 /** Un paio di scarponi in piedi, uno accanto all'altro, punta verso +z. */
 export function geometriaPaio(id, livello = 'medio') {
   const k = `paio,${id},${livello}`; if (FATTE.has(k)) return FATTE.get(k); const l = { vicino: 0, medio: 1 }[livello] ?? 2
   const p = [1, -1].map((s) => { const g = pulita(geometriaScarpone(id, s, l)), T = g.attributes.strato, I = [], J = g.index.array ?? g.index; for (let i = 0; i < J.length; i += 3) if (T.getX(J[i]) !== COSA.stampa) I.push(J[i], J[i + 1], J[i + 2]); g.setIndex(I); return spostata(g, M(-s * 0.075, 0, 0, 0, Math.PI - s * 0.09)) }) // la scritta sta su un foglio suo: qui si salta
-  const g = unite(p); FATTE.set(k, g); return g
+  const g = l ? sfoltita(unite(p), l > 1 ? 0.017 : 0.0115, l > 1 ? 0.014 : 0) : unite(p); FATTE.set(k, g); return g
 }
 export const scarponi = (id, livello) => maglia(geometriaPaio(id, livello))
 /** Tanti attrezzi fermi in una maglia sola: [{ id, m: Matrix4, livello, colori, coppia }]. */
