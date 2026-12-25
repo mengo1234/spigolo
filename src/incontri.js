@@ -32,7 +32,7 @@ export const TIPI = {
   tavola: { peso: 2, posa: 'seduto', centro: true, gesto: 'saluta', copione: [
     ['p', una(['Tranquillo, c’è posto. Un metro di qua, uno di là.', 'Sto aspettando gli altri. Da stamattina.']), { g: 'spalle', u: 'sornione' }], { scelte: [['pugno', 'Spostati!', 'sposta'], ['calma', 'È pericoloso', 'calma']], muto: 'calma' },
     '#calma', ['p', 'Dici? …Dietro il dosso non mi vede nessuno. Hai ragione.', { g: 'testa', u: 'stupito' }], { fa: 'alza' }, ['p', 'Mi fermo a bordo. Promesso.', { g: 'annuisce', u: 'felice' }], { fa: 'bene', n: 1, esito: 'spostato' }, '>fine', '#sposta', { fa: 'alza' }, { fa: 'lite', r: 1 }, '>fine' ] },
-  ubriaco: { peso: 4, rifugio: true, gesto: 'beve', ubriaco: true, copione: [
+  ubriaco: { peso: 4, rifugio: true, gesto: 'beve', cosa: 'boccale', ubriaco: true, copione: [
     ['p', una(['Tu! Tu sei uguale a… a uno. Uno uguale a te.', 'La montagna gira. Diglielo tu di stare ferma.']), { g: 'beve', u: 'felice' }], { scelte: [['brinda', 'Alla neve!', 'brinda'], ['calma', 'Niente sci', 'calma']], muto: 'calma' },
     '#brinda', ['p', 'Alla neve! E a chi la… la… stende!', { g: 'beve', u: 'felice' }], { fa: 'bene', n: 1, esito: 'brindisi' }, '>fine', '#calma', ['p', 'Hai ragione. Scendo in cabina. La cabina non beve.', { g: 'annuisce', u: 'triste' }], { fa: 'bene', n: 1, monete: 5, esito: 'aiutato' } ] },
   tedesco: { peso: 2, gesto: 'annuisce', copione: [

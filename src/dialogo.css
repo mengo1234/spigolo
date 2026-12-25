@@ -22,7 +22,8 @@
 #dialogo .attesa i { display: block; height: 100%; background: #fff; transform-origin: left; transform: scaleX(var(--k, 1)) }
 /* la radio: qualcuno parla mentre scii */
 #dialogo.radio .riga { bottom: calc(max(122px, 13.5vmin + 8px) + 74px + var(--giu, 0px)); width: min(62vw, 640px) } #dialogo.radio .riga span { font-size: clamp(20px, 5.4vmin, 34px); padding: .1em .45em; border-radius: .35em; background: rgba(6, 18, 36, .62); box-decoration-break: clone; -webkit-box-decoration-break: clone }
-@media (orientation: landscape) { #dialogo.conScelta .riga { bottom: auto; top: 8.5vmin } #dialogo.radio .riga { bottom: auto; top: calc(18px + 13vmin + var(--su, 0px)); width: 52vw } }
+@media (orientation: landscape) { #dialogo.conScelta .riga { bottom: auto; top: 8.5vmin } #dialogo.radio .riga { bottom: auto; top: calc(18px + 13vmin + var(--su, 0px)); width: 52vw }
+  body:has(#dialogo.radio) #avviso:not(.lieve, .conta) { top: calc(24px + 27vmin + var(--su, 0px)) } }
 /* durante una scena restano solo i volti */
 body.dialogo #sci > *:not(#dialogo):not(.chiudi) { opacity: 0 !important; pointer-events: none; transition: opacity .25s }
 body.dialogo #sci > .chiudi { opacity: .75; z-index: 10; pointer-events: auto }

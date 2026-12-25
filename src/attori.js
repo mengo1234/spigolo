@@ -108,7 +108,7 @@ export class Attore {
     // bastoni in mano solo quando scia; fermo li ha piantati nella neve (li disegna la compagnia) e le mani sono libere
     for (const b of S.bastoni) b.visible = C.bastoni === 'mano' && C.fa !== 'seduto'
     for (const q of S.piedi) q.userData.sci.visible = C.sci !== false
-    this.tieni(C.cosa); this.faccia(d, C, parla)
+    this.tieni(C.cosa ?? (g?.nome === 'beve' ? 'thermos' : null)); this.faccia(d, C, parla)
   }
   tieni(nome) {
     if (nome === this.inMano) return
