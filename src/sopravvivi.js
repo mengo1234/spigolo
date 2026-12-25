@@ -87,12 +87,12 @@ class Vita {
       }
     }
     // finita: quello che c'è nello zaino si mangia da solo; se non c'è niente, il tempo per un ultimo tentativo e poi la notte
-    if (fiato.energia <= 0) { if (zaino.quanti && !zaino.ora) this.mangia(); else if (!zaino.ora && fiato.sfinito > GRAZIA && !d.caduta && !d.aria) { zaino.lascia(); this.finale.parti({ S, A, scena: this.scena, io: this.io, persi: riscatto(this.io.monete) }) } else if (fiato.sfinito > 6 && !this.scaldata) { this.scaldata = true; this.finale.notte.scalda(this.scena.r, this.scena.c) } }
+    if (fiato.energia <= 0) { if (zaino.quanti && !zaino.ora) this.mangia(); else if (!zaino.ora && fiato.sfinito > GRAZIA && !d.caduta && !d.aria) { zaino.lascia(); this.finale.parti({ S, A, scena: this.scena, io: this.io, persi: riscatto(this.io.monete) }) } else if (fiato.sfinito > 6 && !this.scaldata) { this.scaldata = true; this.finale.scalda(this.scena) } }
   }
 
   /** Il fiato che si vede: uno sbuffo a ogni respiro, più grosso e più fitto se sei stanco. */
   sbircia(dt, sal) {
-    const f = this.fiato, giro = Math.floor(f.fase), q = f.fase - giro; if (sal || this.scena.salta || this.finale.t > 6.4 && this.finale.attivo) return
+    const f = this.fiato, giro = Math.floor(f.fase), q = f.fase - giro; if (sal || this.scena.salta || this.finale.t > 10.7 && this.finale.attivo) return
     if (q < 0.42) { if ((this.sb = (this.sb ?? 0) - dt) <= 0) { this.sb = 0.075; this.sbuffo(0.35 + 0.9 * f.stanco) } } if (giro !== this.giro) { this.giro = giro; if (f.stanco > 0.35 && !this.locanda.attiva) this.ansima(0.3 + 0.7 * f.stanco) }
   }
   sbuffo(k) {

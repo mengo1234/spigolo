@@ -4,14 +4,17 @@ import * as THREE from 'three'
 import { vivo } from './vivo.js'
 import { Corpo3 } from './pose-vita.js'
 import { Notte } from './notte.js'
+import { NUVOLA } from './spruzzi.js'
 import { SuoniGioco } from './suoni-gioco.js'
 import { ulula, ringhia, cuore } from './voci-notte.js'
+import { orlaCorpo, orlaPelo } from './controluce.js'
 import { scaricaAnimale } from './animali-disegno.js'
 import { SPECIE } from './animali-specie.js'
 import { togliBollini, rimettiBollini } from './scelta-corpo.js'
 
 const sfuma = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 export const TITOLO = 12.6, FINE = 15.4
+const STACCHI = [0, 3.7, 6.1, 7.7, 9.3, 10.7] // ginocchia, neve, bosco, capobranco, addosso, da fuori
 const caso = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
 
 /** La macchia sulla neve: una tela sola, schizzi e scie disegnati una volta. */
@@ -45,7 +48,7 @@ export class Finale {
 
   parti({ S, A, scena, io, persi }) {
     if (this.attivo || !vivo.occupa('finale', 4)) return false
-    this.gioco ??= new SuoniGioco(A.suono); Object.assign(this, { attivo: true, t: 0, S, A, scena, io, persi, lupi: null, fatti: new Set(), rif: { x: S.d.x, z: S.d.z, rotta: S.d.rotta }, v0: S.d.v }); this.via = this.capo = this.stretta = this.dove = null; this.prepara(); this.corpo.a = null; this.corpo.posa('neve'); this.corpo.vai(S.d.attrezzo === 'tavola' ? 'piegato' : 'sfinito', 0.01); this.k = 0
+    this.gioco ??= new SuoniGioco(A.suono); Object.assign(this, { attivo: true, t: 0, S, A, scena, io, persi, lupi: null, fatti: new Set(), rif: { x: S.d.x, z: S.d.z, rotta: S.d.rotta }, v0: S.d.v }); this.capo = this.dove = this.contro = this.scelto = null; this.quale = this.rottaCapo = this.verso = this.su = undefined; this.sbuffi = 0; this.prepara(); orlaCorpo(scena.tu.gruppo); orlaPelo(this.mondo.animali?.disegno?.specie.get('lupo')); this.corpo.a = null; this.corpo.posa('neve'); this.corpo.vai(S.d.attrezzo === 'tavola' ? 'piegato' : 'sfinito', 0.01); this.k = 0
     document.body.classList.add('allaFine'); this.box.querySelector('.m').innerHTML = persi ? `<svg class="ico"><use href="#i-moneta"/></svg>−${persi}` : ''
     this.cartelli = togliBollini(this.mondo.scena) // niente bollini sul finale
     S.d.caduta = null; S.d.trick = null; return true
@@ -60,8 +63,10 @@ export class Finale {
   /** Quando il fiato è corto: i lupi devono essere già scesi dalla rete, prima della notte. */
   prepara() {
     const A = this.mondo.animali; if (!A?.disegno || this.arriva || A.disegno.specie.has('lupo')) return
-    this.arriva = A.pronto.then(async () => { if (!A.disegno.specie.has('lupo')) A.disegno.aggiungi(await scaricaAnimale('lupo'), SPECIE.lupo) }).catch(() => {}).then(() => { this.arriva = null })
+    this.arriva = A.pronto.then(async () => { if (!A.disegno.specie.has('lupo')) A.disegno.aggiungi(await scaricaAnimale('lupo'), SPECIE.lupo) }).catch(() => {}).then(() => { this.arriva = null; orlaPelo(A.disegno.specie.get('lupo')) })
   }
+  /** Gli shader della notte pronti prima che cali il buio. */
+  scalda(scena) { orlaCorpo(scena.tu.gruppo); orlaPelo(this.mondo.animali?.disegno?.specie.get('lupo')); this.notte.scalda(scena.r, scena.c) }
   /** Al primo tocco si va dritti al titolo, al secondo ci si sveglia. */
   salta() { if (!this.attivo || this.t < 1.2) return; if (this.t < TITOLO - 0.2) { this.t = TITOLO; this.saltato = true } else if (this.t > TITOLO + 0.7) this.t = FINE }
   una(nome, quando, f) { if (this.t >= quando && !this.fatti.has(nome)) { this.fatti.add(nome); f() } }
@@ -72,7 +77,7 @@ export class Finale {
     if (t < 1.8 && !this.saltato) d.v = Math.min(d.v, Math.max(0, this.v0 * (1 - t / 1.8))); else { d.v = 0; d.trattieni = true }
     if (t < 1.85) { rif.x = d.x; rif.z = d.z; rif.rotta = d.rotta }
     this.k = sfuma(0.5, 1.6, t); if (t > 5.2) this.corpo.vai('steso', 1.1); else if (t > 4.1) this.corpo.vai('mano', 0.8); else if (t > 2.6) this.corpo.vai('ginocchia', 0.75); this.corpo.passo(dt)
-    this.notte.imposta(sfuma(1.2, 7, t), dt); this.notte.nevica(t > 1.6, dt, scena.c, scena.t)
+    this.notte.imposta(sfuma(1, 4.6, t), dt); this.notte.nevica(t > 1.6, dt, scena.c, scena.t)
     this.una('cuore1', 2.7, () => cuore(s, 0.34)); this.una('cuore2', 4.2, () => cuore(s, 0.28)); this.una('cuore3', 6, () => cuore(s, 0.2)); this.una('neve', 5.6, () => this.gioco.neve())
     this.una('ulula', 4.4, () => { ulula(s, 0, 1, 0.75); ulula(s, 1.5, 1.19, 0.5); ulula(s, 2.4, 0.86, 0.35) }); this.una('voce', 5.9, () => A.voce.di('Lupi…', { forza: true }))
     this.una('branco', 1.9, () => { this.lupi = M.animali?.branco?.({ x: rif.x, z: rif.z, quanti: 5, da: 26 }) ?? null }) // i lupi veri: src/animali-branco.js. Partono dal bosco, lontano, e ci mettono qualche secondo
@@ -82,30 +87,59 @@ export class Finale {
     this.una('attacca', 8.7, () => this.lupi?.attacca()); this.una('addosso', 10.4, () => { for (let i = 0; i < 6; i++) ringhia(s, i * 0.33, 0.6 + 0.3 * Math.random(), 0.24) })
     this.una('sangue', 11.3, () => { if (this.io.sangue === false) return; this.rosso ??= macchia(); const g = this.rosso.geometry.attributes.position, y0 = M.altezza(rif.x, rif.z); this.rosso.position.set(rif.x, y0, rif.z); for (let i = 0; i < g.count; i++) g.setY(i, M.altezza(rif.x + g.getX(i), rif.z + g.getZ(i)) - y0 + 0.05); g.needsUpdate = true; this.rosso.geometry.computeVertexNormals(); M.scena.add(this.rosso) })
     if (this.rosso?.parent) this.rosso.material.opacity = sfuma(11.3, 12.6, t) * 0.96
-    this.lupi?.passo(dt)
+    this.lupi?.passo(dt); this.fiatoLupi(dt)
     this.una('grigio', TITOLO - 0.9, () => document.body.classList.add('grigio')); this.una('titolo', TITOLO, () => { this.box.classList.add('su'); s.nota(41, 2.6, 0.4); s.nota(61.5, 2.2, 0.2, 0.05); ulula(s, 0.8, 1, 0.85) })
     if (t >= FINE) this.chiudi(true)
   }
 
+  /** Il fiato dei lupi nella luce della luna, e il capobranco che scopre i denti. */
+  fiatoLupi(dt) {
+    const l = this.lupi?.lupi, t = this.t; if (!l?.length || t < 6 || this.saltato) return; const c = this.capo; if (c?.vivo && t > 7.9 && t < 9.4) c.C.bocca = Math.max(c.C.bocca, 0.62 + 0.16 * Math.sin(t * 23)) * sfuma(7.9, 8.4, t)
+    if ((this.sbuffi -= dt) > 0) return; this.sbuffi = 0.09; const M = this.mondo
+    for (const b of l) { if (!b.vivo || Math.sin(t * 5.2 + b.i * 1.9) < 0.1) continue; const sx = Math.sin(b.rotta), sz = Math.cos(b.rotta), x = b.x + sx * 0.98, z = b.z + sz * 0.98, y = M.altezza(b.x, b.z) + 0.74; this.scena.fxAp.sp.lancia(x, y, z, sx * (0.6 + b.v * 0.7) + 0.2 * (Math.random() - 0.5), 0.22 + 0.15 * Math.random(), sz * (0.6 + b.v * 0.7) + 0.2 * (Math.random() - 0.5), 0.1, NUVOLA, y - 2.2, 0.36) }
+  }
   /** Il corpo: la posizione della scena prende il posto di quella sciata. */
   posa(p) { return this.k > 0 ? { ...p, caduto: this.corpo.caduto(this.k), spigolo: p.spigolo * (1 - this.k) } : p }
 
-  /** La camera: di fronte e bassa finché cadi, dalla parte opposta al bosco quando si accendono gli occhi, poi su e lontano. */
+  /** La camera: sei inquadrature, un soggetto per volta, con la luna alle spalle di chi si guarda. */
   ripresa(pos, mira) {
-    const t = this.t, { rif } = this, M = this.mondo, bosco = this.dove ?? this.bosco(), davanti = Math.atan2(Math.sin(rif.rotta), -Math.cos(rif.rotta))
-    const giro = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k
-    const via = this.dove === null ? bosco + Math.PI + 0.32 : (this.via ??= this.sgombra(bosco + Math.PI + 0.16)), a = giro(giro(davanti + Math.PI, davanti + 0.75, sfuma(0.4, 3, t)), via, sfuma(3.8, 5.9, t)) + 0.05 * (t - 6) * sfuma(6, 9, t)
-    const r = 4.9 - 1.5 * sfuma(0.4, 3, t) + 1.2 * sfuma(3.8, 5.6, t) + 3 * sfuma(7.4, 10.2, t) + 8.5 * sfuma(10.5, 12.8, t), h = 1.9 - 0.75 * sfuma(0.4, 3, t) - 0.42 * sfuma(4, 5.6, t) + 1.97 * sfuma(7.4, 10.2, t) + 8 * sfuma(10.5, 12.8, t)
-    const x = rif.x + Math.sin(a) * r, z = rif.z + Math.cos(a) * r, y0 = M.altezza(rif.x, rif.z), k = sfuma(0.2, 1.8, t)
-    V.set(x, Math.max(y0 + h, M.altezza(x, z) + 0.75 + 0.1 * r), z); pos.lerp(V, k)
-    const occhi = sfuma(5, 6.4, t) * (1 - sfuma(8.4, 10.4, t)), verso = occhi * (this.lontani ?? 20), mx = rif.x + Math.sin(bosco) * verso, mz = rif.z + Math.cos(bosco) * verso, giu = y0 + 0.95 - 0.55 * sfuma(3, 6, t); V.set(mx, giu + (M.altezza(mx, mz) + 0.4 - giu) * occhi, mz); mira.lerp(V, k); this.muso(t, pos, mira); this.zoom(this.stretta || this.saltato ? 1 : 1 + 1.5 * sfuma(6.1, 8.6, t) * (t < 8.75)) // si stringe sul bosco, dove si accendono gli occhi
+    const t = this.t, n = this.saltato ? 5 : STACCHI.findLastIndex((q) => t >= q), M = this.mondo, { rif } = this, alto = this.scena.verticale, y0 = M.altezza(rif.x, rif.z), davanti = Math.atan2(Math.sin(rif.rotta), -Math.cos(rif.rotta))
+    if (n !== this.quale) { if (n && this.quale !== undefined) this.scena.salta = true; this.quale = n; this.da = t; if (n) this.accendi() }
+    const s = t - this.da, P = (a, r, h) => { const x = rif.x + Math.sin(a) * r, z = rif.z + Math.cos(a) * r; pos.set(x, Math.max(y0 + h, M.altezza(x, z) + 0.28 + 0.03 * r), z) }; let zoom = 1
+    if (n === 0) { // 1. ti fermi e vai in ginocchio
+      const k = sfuma(0.2, 1.8, t), a = davanti + Math.PI + (0.75 - Math.PI) * sfuma(0.4, 2.6, t), r = 4.9 - 1.9 * sfuma(0.4, 3, t); V.copy(pos); P(a, r, 1.9 - 1.05 * sfuma(0.4, 3, t)); V2.copy(pos); pos.lerpVectors(V, V2, k); V.set(rif.x, y0 + 0.95 - 0.2 * sfuma(2, 4, t), rif.z); mira.lerp(V, k)
+    } else if (n === 1) { // 2. da vicino, bassa: la neve, il fiato nella luce
+      const c = this.testa(V2); const q = alto ? 0.8 : 0.5; P(this.contro + 0.42 - 0.05 * s, alto ? 2.7 : 2.3, 0.42); mira.set(rif.x + (c.x - rif.x) * q, Math.max(y0 + 0.2, y0 + (c.y - y0) * 0.55 + 0.08), rif.z + (c.z - rif.z) * q); if (alto) pos.x += (c.x - rif.x) * 0.6, pos.z += (c.z - rif.z) * 0.6
+    } else if (n === 2) { // 3. dal bosco, col teleobiettivo
+      const b = this.primo(); P(this.dove ?? this.bosco(), 2.6, 0.75); if (b) { const g = this.gruppo(b); this.su ??= this.scavalca(pos, g); pos.y += this.su; mira.copy(g); zoom = this.stringi(pos.distanceTo(g), alto ? 2 : 4.6) * (1 + 0.06 * s) } else mira.set(rif.x + Math.sin(this.bosco()) * 20, y0 + 1, rif.z + Math.cos(this.bosco()) * 20)
+    } else if (n === 3 && this.muso(pos, mira, alto)) zoom = 1 // 4. il capobranco
+    else if (n === 4 || n === 3) { // 5. da dietro chi è a terra: ti vengono addosso
+      const g = this.gruppo(this.primo()), a = Math.atan2(g.x - rif.x, g.z - rif.z); this.verso ??= a; P(this.verso + Math.PI + 0.3, alto ? 2.7 : 2.75, 0.55); mira.set(rif.x + Math.sin(this.verso) * 3, y0 + 0.5, rif.z + Math.cos(this.verso) * 3); if (alto) { const c = this.testa(V); for (const o of [pos, mira]) { o.x += (c.x - rif.x) * 1.05; o.z += (c.z - rif.z) * 1.05 } }
+    } else { // 6. il branco addosso; senza sangue lo sguardo sale alla luna e si sente soltanto
+      const su = this.io.sangue === false && !this.saltato ? sfuma(0.1, 1.3, s) : 0; P(this.contro - 0.35 + 0.05 * s, (alto ? 5.2 : 3.6) + 0.9 * s, 1 + 0.55 * s); mira.set(rif.x + Math.sin(this.contro + Math.PI) * 6 * su, y0 + 0.45 + 5.4 * su, rif.z + Math.cos(this.contro + Math.PI) * 6 * su)
+    }
+    if (alto && n > 0) { const q = pos.distanceTo(mira) / zoom; mira.y += [0, 0.16, 0.26, 0.16, 0.2, 0.17][n] * q * (this.saltato ? 0 : 1) }
+    this.zoom(zoom)
   }
-  /** Un secondo e mezzo sul capobranco: la camera corre bassa davanti al muso, poi si torna lontano. */
-  muso(t, pos, mira) {
-    const l = this.lupi?.lupi, M = this.mondo, vicino = t > 8.75 && t < 10.3 && !this.saltato; if (vicino && !this.capo) this.capo = l?.[0] ?? null // il primo che parte
-    const c = vicino && this.capo?.vivo && this.capo.stato !== 'addosso' ? this.capo : null; if (!!c !== !!this.stretta) { this.stretta = !!c; this.scena.salta = true; this.rottaCapo = c?.rotta } if (!c) return
-    this.rottaCapo += Math.atan2(Math.sin(c.rotta - this.rottaCapo), Math.cos(c.rotta - this.rottaCapo)) * 0.06; const a = this.rottaCapo + 0.36, r = this.scena.verticale ? 3.2 : 2.35, x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r, y = M.altezza(c.x, c.z)
-    pos.set(x, Math.max(y + 0.62, M.altezza(x, z) + 0.42), z); mira.set(c.x + Math.sin(c.rotta) * 0.45, y + 0.74, c.z + Math.cos(c.rotta) * 0.45)
+  /** Al primo stacco la luna si mette dietro al bosco da cui arrivano; `contro` è il lato da cui guardare per averla di fronte. */
+  accendi() {
+    if (this.contro !== null) return; const M = this.mondo, { x, z } = this.rif, y = M.altezza(x, z), a0 = this.dove ?? this.bosco(); let meglio = a0, voto = 1e9
+    for (let i = 0; i < 11; i++) { const w = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.16; let v = i * 0.35; for (let r = 4; r < 34; r += 3) { const u = x + Math.sin(w) * r, q = z + Math.cos(w) * r, h = M.altezza(u, q) - y + (M.coperto(u, q) > 0.3 ? 15 : 0); if (h > r * 0.68) v += 1 } if (v < voto) { voto = v; meglio = w } }
+    this.contro = this.sgombra(meglio + Math.PI); this.notte.luna(meglio)
+  }
+  testa(v) { const tu = this.scena.tu, t = tu.punti.testa ?? tu.testa; if (!t) return v.set(this.rif.x, this.mondo.altezza(this.rif.x, this.rif.z) + 0.4, this.rif.z); return t.isVector3 ? tu.gruppo.localToWorld(v.copy(t)) : t.getWorldPosition(v) }
+  /** Il lupo più vicino al centro del gruppo che si guarda, tenuto finché dura l'inquadratura. */
+  primo() { const l = this.lupi?.lupi; if (!l?.length) return null; if (this.scelto?.q === this.quale) return this.scelto.b; const { x, z } = this.rif, b = l.reduce((a, c) => { const s = (o) => Math.abs(Math.atan2(Math.sin(Math.atan2(o.x - x, o.z - z) - this.dove), Math.cos(Math.atan2(o.x - x, o.z - z) - this.dove))) * 9 + 0.12 * Math.hypot(o.x - x, o.z - z); return s(c) < s(a) ? c : a }); this.scelto = { q: this.quale, b }; return b }
+  gruppo(b) { const M = this.mondo; if (!b) return V2.set(this.rif.x, M.altezza(this.rif.x, this.rif.z), this.rif.z); let x = 0, z = 0, n = 0; for (const o of this.lupi.lupi) if (Math.hypot(o.x - b.x, o.z - b.z) < (this.scena.verticale ? 0.1 : 3.6)) { x += o.x; z += o.z; n++ } x /= n; z /= n; return V2.set(x, M.altezza(x, z) + 0.55, z) }
+  /** Quanto alzarsi perché un dosso non nasconda le zampe. */
+  scavalca(p, g) { const M = this.mondo; let su = 0; for (let i = 1; i < 12; i++) { const k = i / 12, h = M.altezza(p.x + (g.x - p.x) * k, p.z + (g.z - p.z) * k) - (p.y + (g.y - 0.35 - p.y) * k); if (h > 0) su = Math.max(su, h / (1 - k)) } return Math.min(1.8, su) }
+  /** Quanto stringere perché a quella distanza il quadro sia largo così, in metri. */
+  stringi(D, largo) { const c = this.scena.c; return Math.min(6, Math.max(1, Math.tan(c.fov * Math.PI / 360) * c.aspect * 2 * D / largo)) }
+  /** Il capobranco: la camera corre bassa davanti al muso. */
+  muso(pos, mira, alto) {
+    const M = this.mondo; this.capo ??= this.primo(); const c = this.capo; if (!c?.vivo || c.stato === 'addosso') return false; this.rottaCapo ??= c.rotta
+    this.rottaCapo += Math.atan2(Math.sin(c.rotta - this.rottaCapo), Math.cos(c.rotta - this.rottaCapo)) * 0.06; const a = this.rottaCapo + 0.42, r = alto ? 3 : 2.1, x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r, y = M.altezza(c.x, c.z)
+    pos.set(x, Math.max(y + 0.46, M.altezza(x, z) + 0.3), z); mira.set(c.x + Math.sin(c.rotta) * 0.7, y + 0.66, c.z + Math.cos(c.rotta) * 0.7); return true
   }
   bosco() { if (this.B?.x === this.rif.x) return this.B.a; let a = 0, q = -1; for (let i = 0; i < 16; i++) { const w = i * Math.PI / 8; let s = 0; for (const r of [18, 26, 34]) s += this.mondo.coperto(this.rif.x + Math.sin(w) * r, this.rif.z + Math.cos(w) * r); if (s > q) { q = s; a = w } } this.B = { x: this.t > 1.85 ? this.rif.x : NaN, a }; return a }
 
@@ -120,4 +154,4 @@ export class Finale {
     if (sveglia) { vivo.manda('fine', { come: 'lupi' }); this.svegliati(this.persi) }
   }
 }
-const V = new THREE.Vector3()
+const V = new THREE.Vector3(), V2 = new THREE.Vector3()
