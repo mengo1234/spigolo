@@ -17,7 +17,7 @@ export class Filo {
   /** rumore: scarto tipico di una lettura; piano, forte: accelerazioni tipiche (unità al s²). */
   constructor(rumore, piano, forte) {
     this.r0 = this.r = rumore; this.acc = [0, piano, forte]
-    this.x = null; this.v = 0; this.da = this.colmo = 0; this.verso = 1; this.oltre = OLTRE; this.a1 = this.a2 = 0; this.fiducia = 1; this.presa = this.detta = 0
+    this.x = null; this.v = 0; this.da = this.colmo = 0; this.verso = 1; this.oltre = OLTRE; this.a1 = this.a2 = 0; this.fiducia = this.f1 = this.f2 = 1; this.conto = new Float64Array(4); this.zeta = this.passo = null; this.contro = 0; this.presa = this.detta = 0
     this.X = new Float64Array(3); this.V = new Float64Array(3); this.A = new Float64Array(3); this.B = new Float64Array(3); this.C = new Float64Array(3) // stato e incertezza [A B; B C] di ogni ipotesi
     this.mu = new Float64Array([0.8, 0.15, 0.05])
   }
@@ -29,7 +29,12 @@ export class Filo {
   /** z: la lettura; dt: secondi dalla precedente; dubbio: 1 = punto ben visibile, di più = ci si fida meno. */
   passa(z, dt, dubbio = 1) {
     if (this.x === null) { this.parti(z); return z }
-    const { X, V, A, B, C, mu } = this, R = (this.r * dubbio) ** 2, n = nuovi
+    // Il rumore si misura anche mentre ti muovi: due passi di seguito di un movimento vero vanno d'accordo, due di tremolio si contraddicono.
+    if (dubbio < 1.5) {
+      if (this.zeta !== null) { const d = z - this.zeta, tetto = 36 * this.r0 ** 2; if (this.passo !== null) this.contro += (Math.max(-tetto, Math.min(tetto, -d * this.passo)) - this.contro) * (1 - Math.exp(-dt / 2)); this.passo = d }
+      this.zeta = z
+    }
+    const { X, V, A, B, C, mu } = this, R = (Math.max(this.r, Math.min(4 * this.r0, Math.sqrt(Math.max(0, this.contro)))) * dubbio) ** 2, n = nuovi
     const era = this.x, v1 = V[1], v2 = V[2], detta = (mu[1] * v1 + mu[2] * v2) * dt
     // si mescolano le ipotesi secondo quanto è probabile passare dall'una all'altra
     for (let j = 0; j < 3; j++) {
@@ -54,7 +59,12 @@ export class Filo {
     // lo spostamento previsto e quello avvenuto: il loro rapporto, pesato sul recente, è la parte di previsione che conviene credere
     const k = Math.exp(-dt / MEMORIA), poco = (1.6 * this.r0) ** 2; this.presa = this.presa * k + (this.x - era) * detta; this.detta = this.detta * k + detta * detta
     this.fiducia = Math.min(1, Math.max(0, (this.presa + poco) / (this.detta + poco)))
+    // Con letture fitte ogni ipotesi risponde delle sue previsioni: il tremolio scambiato per scatti (poca luce) non toglie credito al movimento piccolo e regolare
+    const w1 = mu[1], w2 = mu[2], p1 = v1 * dt, p2 = v2 * dt, fatto = this.x - era, g = this.conto
+    g[0] = g[0] * k + w1 * fatto * p1; g[1] = g[1] * k + w1 * p1 * p1; g[2] = g[2] * k + w2 * fatto * p2; g[3] = g[3] * k + w2 * p2 * p2
     this.oltre += (Math.min(MASSIMO, OLTRE + RADE * Math.max(0, dt - 0.05)) - this.oltre) * 0.3
+    const rade = (this.oltre - OLTRE) / (MASSIMO - OLTRE), parte = (a, b) => rade * this.fiducia + (1 - rade) * Math.min(1, Math.max(0, (a + poco) / (b + poco)))
+    this.f1 = parte(g[0], g[1]); this.f2 = parte(g[2], g[3])
     // da dove è partito questo movimento: riparte quando stai fermo o torni indietro
     const x = this.x
     if (mu[0] > 0.8) this.da = this.colmo = x
@@ -69,7 +79,7 @@ export class Filo {
     const { V, mu, a1, a2 } = this, strada = Math.abs(this.x - this.da), tetto = this.oltre * strada * Math.min(1, strada / (LUNGO * this.r0))
     const piccolo = V[1] * s + (a1 * V[1] > 0 ? a1 * s * s / 2 : 0) // se sta prendendo velocità si conta anche quella
     let brusco = V[2] * s; if (a2 * V[2] < 0) { const a = a2 * FRENO, ferma = -V[2] / a; brusco = s < ferma ? brusco + a * s * s / 2 : V[2] * ferma / 2 }
-    return this.x + this.fiducia * mu[1] * piccolo + Math.max(-tetto, Math.min(tetto, this.fiducia * mu[2] * brusco))
+    return this.x + this.f1 * mu[1] * piccolo + Math.max(-tetto, Math.min(tetto, this.f2 * mu[2] * brusco))
   }
 }
 const nuovi = { c: new Float64Array(3), x: new Float64Array(3), v: new Float64Array(3), a: new Float64Array(3), b: new Float64Array(3), d: new Float64Array(3) }

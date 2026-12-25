@@ -62,7 +62,7 @@ const filoMondo = (i) => { const k = i >= 13 && i <= 16 ? [0.7, 15] : [0.39, 15]
 // Il ritardo di fotocamera e riconoscimento si recupera andando avanti con la velocità (ms al massimo). I punti nello spazio sono più
 // rumorosi e si osa meno. Il rimbalzo quando ti fermi di colpo lo toglie segui.js.
 const ANTICIPO = 130, OSA = { x: 1, y: 1.1, mondo: 0.4 }
-const MOLLA = 0.68 // le anche lette da sotto i vestiti ballano: gli scarti della gamba dalla sua media nell'ultimo secondo contano per questa parte
+const MOLLA = 0.68 // le anche lette da sotto i vestiti ballano: gli scarti della gamba dalla sua media negli ultimi due o tre secondi contano per questa parte
 
 export class Corpo {
   constructor() { this.fili = null; this.t = null; this.dritto = null; this.sci = null; this.scambi = 0; this.pende = 0; this.salito = { S: -1e9, D: -1e9 } }
@@ -93,7 +93,7 @@ export class Corpo {
     due(f.spalle, (s.x + d.x) / 2, (s.y + d.y) / 2, vs); due(f.largo, (d.x - s.x) / 2, (d.y - s.y) / 2, vs)
     due(f.tronco, (s.x + d.x - a.x - b.x) / 2, (s.y + d.y - a.y - b.y) / 2, Math.min(vs, va)); due(f.bacino, (b.x - a.x) / 2, (b.y - a.y) / 2, va)
     this.vede = p.map((q) => q.v); this.crudi = p
-    const c = this.fra(t); if (this.sci) { const g = this.grezze(c); this.avvicinati(g, dt); for (const l of ['S', 'D']) { const h = g['mano' + l]; if (h.nota) this.salito[l] = -1e9; else if (h.sale) this.salito[l] = t } }
+    const c = this.qui = this.fra(t); if (this.sci) { const g = this.grezze(c); this.avvicinati(g, dt); for (const l of ['S', 'D']) { const h = g['mano' + l]; if (h.nota) this.salito[l] = -1e9; else if (h.sale) this.salito[l] = t } }
     return c
   }
 
@@ -105,7 +105,7 @@ export class Corpo {
   avvicinati(g, dt) {
     const s = this.sci, a = s.cy < -0.1 ? g.cy / s.cy - 1 : 0, b = g.spalleLarghe / s.spalleLarghe - 1, vale = a * b > 0 ? Math.sign(a) * Math.min(Math.abs(a), Math.abs(b), 0.15) : 0
     this.scala = (this.scala ?? 1) + (1 + vale - (this.scala ?? 1)) * (1 - Math.exp(-dt / 0.3))
-    const o = { busto: g.bustoLungo, yS: g.yS, yD: g.yD, gamba: (g.gambaS + g.gambaD) / 2 }, L = this.lente ??= { ...o }, k = 1 - Math.exp(-dt); for (const q in L) L[q] += (o[q] - L[q]) * k
+    const o = { busto: g.bustoLungo, yS: g.yS, yD: g.yD, gamba: (g.gambaS + g.gambaD) / 2, lato: g.gambe }, L = this.lente ??= { ...o }, k = 1 - Math.exp(-dt / 2.5); for (const q in L) L[q] += (o[q] - L[q]) * k
   }
 
   /**
@@ -137,7 +137,7 @@ export class Corpo {
   }
 
   /** I punti di questo istante, dentro il limite di quanto ci si fida ad andare avanti. */
-  anticipa(ora) { return this.fra(this.t + limita(ora - this.t, 0, ANTICIPO), OSA) }
+  anticipa(ora) { const c = this.fra(this.t + limita(ora - this.t, 0, ANTICIPO), OSA); c.qui = this.qui; return c }
 
   /** Le misure di questo istante, non quelle dell'ultima foto: recupera il tempo di fotocamera e riconoscimento. */
   adesso(ora, profilo = false) {
@@ -189,6 +189,10 @@ export class Corpo {
     const caviglie = media(p[P.cavigliaS], p[P.cavigliaD]), anche = media(p[P.ancaS], p[P.ancaD]), spalle = media(p[P.spallaS], p[P.spallaD])
     const wa = media(w[P.ancaS], w[P.ancaD]), ws = media(w[P.spallaS], w[P.spallaD])
     const bar = baricentro(p)
+    // Andando avanti nel tempo ogni punto va dritto, ma la gamba che passa da un lato all'altro gira sulla caviglia: misurata fra i punti spostati
+    // sembrerebbe allungarsi (25° di ginocchia persi per un attimo). Le lunghezze vanno avanti solo lungo la loro direzione.
+    const p0 = c.qui && livella(c.qui.img, this.pende, Math.max(1, c.aspetto) * OBIETTIVO), m2 = (q, [i, j]) => (j === undefined ? q[i] : media(q[i], q[j]))
+    const lungo = (a, b) => { const A = m2(p, a), B = m2(p, b); if (!p0) return dist(A, B); const A0 = m2(p0, a), B0 = m2(p0, b), x = A0.x - B0.x, y = A0.y - B0.y, L = Math.hypot(x, y) || 1e-6; return Math.max(L / 2, ((A.x - B.x) * x + (A.y - B.y) * y) / L) }
     const larg = p[P.cavigliaD].x - p[P.cavigliaS].x
     const busto = Math.hypot(ws.x - wa.x, ws.y - wa.y, ws.f - wa.f) || 0.5
     // Una mano fuori dall'inquadratura o nascosta il modello la inventa: `nota` dice se si vede davvero. Il gomito, che di solito si vede ancora, dice se il braccio è su.
@@ -207,12 +211,12 @@ export class Corpo {
     const manoS = mano('S'), manoD = mano('D'), sopra = (h, i) => (h.nota ? p[i].y > p[P.naso].y + 0.03 : h.alzato)
     const giro = (a, b) => Math.atan2(w[b].f - w[a].f, w[b].x - w[a].x) * G // + = ruotato a sinistra
     return {
-      gambaS: dist(p[P.ancaS], p[P.cavigliaS]), gambaD: dist(p[P.ancaD], p[P.cavigliaD]),
+      gambaS: lungo([P.ancaS], [P.cavigliaS]), gambaD: lungo([P.ancaD], [P.cavigliaD]),
       ginS: 180 - angolo(w[P.ancaS], w[P.ginocchioS], w[P.cavigliaS]), ginD: 180 - angolo(w[P.ancaD], w[P.ginocchioD], w[P.cavigliaD]),
       gambe: Math.atan2(anche.x - caviglie.x, anche.y - caviglie.y) * G,
       busto: Math.atan2(spalle.x - anche.x, spalle.y - anche.y) * G,
       spalle: Math.atan2(p[P.spallaD].y - p[P.spallaS].y, p[P.spallaD].x - p[P.spallaS].x) * G,
-      bustoLungo: dist(spalle, anche), spalleY: spalle.y, chino: Math.atan2(ws.f - wa.f, ws.y - wa.y) * G, formato: Math.max(1, c.aspetto),
+      bustoLungo: lungo([P.spallaS, P.spallaD], [P.ancaS, P.ancaD]), spalleY: spalle.y, chino: Math.atan2(ws.f - wa.f, ws.y - wa.y) * G, formato: Math.max(1, c.aspetto),
       // Di fronte la rotazione delle spalle quasi non si legge (35° veri → 5-10°). Le mani davanti invece si spostano di lato in modo netto.
       maniFuori: (media(p[P.polsoS], p[P.polsoD]).x - spalle.x) / (dist(spalle, anche) || 1e-3), maniViste: manoS.nota && manoD.nota ? Math.min(manoS.v, manoD.v) : 0,
       // In curva sulla neve la forza che ti regge è inclinata come le gambe (gravità + centrifuga). In casa la
@@ -220,7 +224,7 @@ export class Corpo {
       // busto che cade dentro = peso sullo sci interno, busto che compensa fuori = peso sullo sci esterno.
       fuoriAsse: fuoriAsse(bar, caviglie, anche),
       piedi: larg, ginocchia: p[P.ginocchioD].x - p[P.ginocchioS].x,
-      spalleLarghe: Math.hypot(p[P.spallaD].x - p[P.spallaS].x, p[P.spallaD].y - p[P.spallaS].y),
+      spalleLarghe: lungo([P.spallaD], [P.spallaS]),
       giroSpalle: giro(P.spallaS, P.spallaD), giroAnche: giro(P.ancaS, P.ancaD),
       manoS, manoD, largaS: manoS.larga, largaD: manoD.larga, altaS: manoS.alta, altaD: manoD.alta,
       cx: caviglie.x, cy: caviglie.y, yS: p[P.cavigliaS].y, yD: p[P.cavigliaD].y, piedoni: p[P.cavigliaS].y - p[P.cavigliaD].y, anche: anche.y,
@@ -240,7 +244,7 @@ export class Corpo {
     const s = this.sci = mediana(campioni), d = this.dritto ?? s; this.scala = 1; 
     // Quanto sei chino in posizione da sci si legge male (vicino alla verticale mezzo centimetro sono 6°): si fa a metà con quanto lo è di solito chi si mette così.
     s.avanti = 9 + 0.5 * chinato(s, d, s, (piega(s.gambaS, d.gambaS, s.ginS, d.ginS) + piega(s.gambaD, d.gambaD, s.ginD, d.ginD)) / 2)
-    this.lente = { busto: s.bustoLungo, yS: s.yS, yD: s.yD, gamba: (s.gambaS + s.gambaD) / 2 }
+    this.lente = { busto: s.bustoLungo, yS: s.yS, yD: s.yD, gamba: (s.gambaS + s.gambaD) / 2, lato: s.gambe }
   }
 
   /** Le misure pronte per il maestro, di fronte. */
@@ -251,11 +255,11 @@ export class Corpo {
     // fermi e il busto, se non ti chini, è sempre lungo uguale: gli scarti piccoli da come stavano nell'ultimo secondo sono errori.
     let largo = 0
     if (this.lente) {
-      const L = this.lente, solo = (v, l, s) => v - l - morta(v - l, s, 9), b = solo(g.bustoLungo, L.busto, d.bustoLungo * 0.065) * 0.87
+      const L = this.lente, calmo = Math.max(0, 1 - Math.abs(g.gambe - L.lato) / 20), solo = (v, l, s) => v - l - morta(v - l, s, 9), b = solo(g.bustoLungo, L.busto, d.bustoLungo * 0.065) * 0.87 * calmo
       // Chinandoti le spalle vengono avanti e si allargano, e il bacino va indietro: la gamba sembra più corta di quanto è. Vale se lo dice anche la profondità.
       const apre = g.spalleLarghe / s.spalleLarghe / (this.scala ?? 1) - 1, chino = g.chino - s.chino; largo = apre * chino > 0 ? limita(apre, -0.12, 0.12) * Math.min(1, Math.abs(chino) / 0.8) : 0
       const indietro = 0.44 * d.bustoLungo * largo
-      g.gambaS += indietro + b + solo(g.yS, L.yS, d.gambaS * 0.013); g.gambaD += indietro + b + solo(g.yD, L.yD, d.gambaD * 0.013); g.bustoLungo -= b * 0.3
+      g.gambaS += indietro + b + solo(g.yS, L.yS, d.gambaS * 0.015); g.gambaD += indietro + b + solo(g.yD, L.yD, d.gambaD * 0.015); g.bustoLungo -= b * 0.3
       const scarto = ((g.gambaS + g.gambaD) / 2 - L.gamba) * (1 - MOLLA); g.gambaS -= scarto; g.gambaD -= scarto
     }
     for (const k of ['gambaS', 'gambaD', 'bustoLungo', 'piedi', 'spalleLarghe', 'fuoriAsse']) g[k] /= this.scala ?? 1
