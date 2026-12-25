@@ -10,12 +10,12 @@ const giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)) // angolo fra -π e π
 /** Come la discesa delle lezioni, ma su un terreno vero: rotta è la bussola (0 = nord, + = est). */
 export class DiscesaLibera extends Discesa {
   constructor(mondo) {
-    super({}); this.mondo = mondo; this.z = 0; this.ripido = 12; this.dove = {}
+    super({}); this.mondo = mondo; this.z = 0; this.ripido = 12; this.dove = {}; this.fresca = 0; this.affondo = 0
     this.terreno = (x, s) => mondo.altezza(x, -s) + (this.extra?.(x, -s) ?? 0) // extra: i trampolini
   }
   get gradi() { return this.ripido }
 
-  metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0 }) }
+  metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, rincorsa: 0, fresca: 0, affondo: 0 }) }
 
   passo(m, dt) {
     dt = Math.min(dt, 0.05)
@@ -27,14 +27,17 @@ export class DiscesaLibera extends Discesa {
     const tiene = limita(0.45 + ((m ? (lato > 0 ? 1 - m.caricoD : m.caricoD) : 0.6) - 0.3) * 1.6, 0.4, 1)
     this.sbando += ((1 - tiene) * Math.min(1, e * 1.8) - this.sbando) * (1 - Math.exp(-dt * 5))
     const raggio = Math.max(7.5, 22 * Math.cos(Math.min(e, 1.2))), presa = Math.min(1, e / 0.55), piatti = 1 - presa
-    this.giro = lato * presa * tiene * this.v / raggio * (this.aria ? 0.15 : 1)
     // Il pendio sotto di te.
     const gx = (M.altezza(this.x + 1.2, this.z) - M.altezza(this.x - 1.2, this.z)) / 2.4, gz = (M.altezza(this.x, this.z + 1.2) - M.altezza(this.x, this.z - 1.2)) / 2.4
     const G = Math.hypot(gx, gz), massima = Math.atan2(-gx, gz), giu = -(gx * Math.sin(this.rotta) - gz * Math.cos(this.rotta))
+    // Fuori pista la neve è alta e pesante: ci affondi, frena e gli sci girano con più fatica.
+    const p = M.piste.vicina(this.x, this.z, this.dove), fr = limita((-0.5 - p.margine) / 3, 0, 1)
+    this.fresca = fr * fr * (3 - 2 * fr)
+    this.affondo = this.aria ? 0 : this.fresca * (0.25 - 0.07 * limita(this.v / 14, 0, 1)) * (1 + 0.22 * Math.sin((this.x + this.z) * 1.3)) // da piano affondi di più, e galleggi a ondate
+    this.giro = lato * presa * tiene * this.v / raggio * (this.aria ? 0.15 : 1) * (1 - 0.22 * this.fresca)
     this.rotta += this.giro * dt
     if (!this.aria) this.rotta += Math.sin(massima - this.rotta) * Math.min(1, G * 4) * 0.4 * piatti * dt // sci piatti: cercano la massima pendenza
     // In pista, se non stai curvando, la segui: basta stare in posizione.
-    const p = M.piste.vicina(this.x, this.z, this.dove)
     if (p.margine > -7 && piatti > 0.1 && !this.aria) {
       let a = Math.atan2(p.tx, -p.tz), verso = 1
       if (Math.cos(a - this.rotta) < -0.25) { a += Math.PI; verso = -1 }
@@ -49,10 +52,11 @@ export class DiscesaLibera extends Discesa {
     const cosa = 1 / Math.hypot(1, giu)
     this.raccolto = limita((piega - 55) / 25, 0, 1)
     const forma = piega > 55 ? 1 - 0.45 * this.raccolto : 1 + 0.35 * limita((30 - piega) / 25, 0, 1)
-    const neve = p.margine < -1.5 ? 1 : 0 // fuori pista la neve fresca frena
+    const neve = this.fresca
     const freno = this.aria ? 0.0045 * this.v * this.v * forma
-      : g / Math.hypot(1, G) * (0.04 + 0.32 * this.sbando + neve * 0.05) + (0.0068 + neve * 0.004) * this.v * this.v * forma + Math.abs(this.giro) * 0.55
+      : g / Math.hypot(1, G) * (0.04 + 0.32 * this.sbando + neve * 0.07) + (0.0068 + neve * 0.008) * this.v * this.v * forma + Math.abs(this.giro) * (0.55 + neve * 0.5)
     this.v = limita(this.v + ((this.aria ? 0 : g * giu * cosa) - freno) * dt, 2.8, 27) // sotto i 10 km/h ti spingi coi bastoni
+    this.spingi(m, dt, 1 - 0.45 * neve) // nella fresca la spinta rende meno
     this.x += Math.sin(this.rotta) * this.v * dt; this.z -= Math.cos(this.rotta) * this.v * dt
     const u = !this.aria && M.urto(this.x, this.z)
     if (u) {

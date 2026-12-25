@@ -7,6 +7,7 @@ import { Atleta, atletiPronti } from './atleta.js'
 import { materiali, piede, bastone, casco, attrezziPronti, SNODO } from './attrezzi.js'
 const R = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const COSCIA = 0.44, TIBIA = 0.43, SUOLA = 0.13, TALLONE = 0.055 // la caviglia sta nel terzo posteriore dello scarpone
+const LUNGA = 1.11 // dal pugno al puntale del bastone
 
 let pieghe = null
 function tessuto() {
@@ -164,14 +165,14 @@ export class Sciatore {
     const b = 0.17 * limita(p.base ?? 1, 0.55, 1.5) + 0.02 * Math.min(1, Math.abs(e) / 40), piega = limita(p.piega, 4, 105)
     // Bacino: altezza e arretramento dalla piega, con la tibia che va avanti insieme al ginocchio
     const tib = (3 + piega * 0.33) * R, cos = piega * R - tib
-    const h = TIBIA * Math.cos(tib) + COSCIA * Math.cos(cos), dietro = -TIBIA * Math.sin(tib) + COSCIA * Math.sin(cos) - limita((p.avanti ?? 0) / 100, -0.35, 0.2) * 0.87
+    const h = TIBIA * Math.cos(tib) + COSCIA * Math.cos(cos) - 0.035 * (p.uovo ?? 0), dietro = -TIBIA * Math.sin(tib) + COSCIA * Math.sin(cos) - limita((p.avanti ?? 0) / 100, -0.35, 0.2) * 0.87
     const cav = [0, 1].map((i) => { const l = i ? 1 : -1, interno = l === lato; return V(l * b, SUOLA, (interno ? -0.07 : 0.03) * Math.min(1, Math.abs(e) / 35)) })
     const anche = V(Math.sin(fi) * h, SUOLA + Math.cos(fi) * h, dietro)
     const inclBac = (e * 0.3) * R, assB = V(Math.cos(inclBac), -Math.sin(inclBac), 0)
     const ank = [anche.clone().addScaledVector(assB, -0.095), anche.clone().addScaledVector(assB, 0.095)]
     // La gamba esterna non può allungarsi oltre la sua misura: se serve, abbassa il bacino.
     for (let k = 0; k < 6; k++) for (let i = 0; i < 2; i++) { const d = ank[i].distanceTo(cav[i]) - (COSCIA + TIBIA) * 0.985; if (d > 0) { const v = cav[i].clone().sub(ank[i]).normalize().multiplyScalar(d); ank[0].add(v); ank[1].add(v); anche.add(v) } }
-    const psi = limita(fi / R - (p.angolazione ?? 0) * 1.35, -30, 58) * R, fa = limita(p.bustoAvanti ?? 27, -5, 75) * R
+    const psi = limita(fi / R - (p.angolazione ?? 0) * 1.35, -30, 58) * R, fa = limita(p.bustoAvanti ?? 27, -5, 84) * R
     const giro = limita((p.giroSpalle ?? 0) + (p.rotta ?? 0) * 0.65, -70, 70) * R
     const su = V(Math.sin(psi), Math.cos(psi) * Math.cos(fa), -Math.cos(psi) * Math.sin(fa)).normalize()
     const petto = anche.clone().addScaledVector(su, 0.47)
@@ -221,14 +222,30 @@ export class Sciatore {
       this.maniche[i].posa(c, c.map((_, k) => { const t = k / 19, r = tra([[0, 0.075, 0.08], [0.12, 0.084, 0.088], [0.35, 0.069, 0.072], [0.58, 0.061, 0.063], [0.85, 0.053, 0.055], [1, 0.05, 0.052]], t), f = 1 + 0.045 * Math.sin(t * 52) * (0.4 + Math.exp(-(((t - 0.58) / 0.14) ** 2))); return [r[0] * f, r[1] * f] }), V(1, 0.01, 0))
       const v = ma.clone().sub(go).normalize(); this.polsini[i].posa([0, 1, 2, 3].map((k) => ma.clone().addScaledVector(v, -0.015 + k * 0.018)), [[0.05, 0.052], [0.053, 0.055], [0.051, 0.053], [0.044, 0.046]], V(1, 0.01, 0))
       this.mani[i].position.copy(ma).addScaledVector(v, 0.065); this.mani[i].lookAt(this.gruppo.localToWorld(this.mani[i].position.clone().addScaledVector(v, -1)))
-      const asta = V((i ? 1 : -1) * 0.16 + Math.sin(fi) * 0.25, -0.72, 0.68).normalize(); this.bastoni[i].position.copy(this.mani[i].position); this.bastoni[i].quaternion.setFromUnitVectors(V(0, -1, 0), asta)
+      this.bastoni[i].position.copy(this.mani[i].position)
     }
     this.punti = { cav, ginocchia, ank, anche, petto, gomiti, manine, testa: this.testa.position }
     const A = this.atleta
-    if (!A) return
-    A.applica({ anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation })
-    this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
-    for (const i of [0, 1]) this.bastoni[i].position.copy(A.palmi[i])
+    if (A) {
+      A.applica({ anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation, uovo: p.uovo ?? 0 })
+      this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
+      for (const i of [0, 1]) this.bastoni[i].position.copy(A.palmi[i])
+    }
+    this.orientaBastoni(p, fi)
+  }
+
+  /** Dove va il puntale: di solito indietro; sotto le braccia a uovo; sulla neve quando punti o spingi. */
+  orientaBastoni(p, fi) {
+    const punte = this.punti.punte = []
+    for (const i of [0, 1]) {
+      const l = i ? 1 : -1, b = this.bastoni[i], asta = V(l * 0.16 + Math.sin(fi) * 0.25, -0.72, 0.68).normalize()
+      if (p.uovo) asta.lerp(V(l * 0.3, -0.04, 1).normalize(), p.uovo).normalize()
+      const giu = limita((b.position.y - 0.03) / LUNGA, 0.05, 0.995), oltre = Math.sqrt(1 - giu * giu) // l'inclinazione che porta il puntale sulla neve
+      if (p.spinge > 0) asta.lerp(V(l * 0.2 * oltre, -giu, oltre), limita(p.spinge * 1.4, 0, 1)).normalize()
+      if (p.punta?.[i] > 0) asta.lerp(V(l * 0.75 * oltre, -giu, -0.66 * oltre), limita(p.punta[i] * 1.3, 0, 1)).normalize()
+      b.quaternion.setFromUnitVectors(V(0, -1, 0), asta)
+      punte.push(b.position.clone().addScaledVector(asta, LUNGA))
+    }
   }
 
   /** Accende la parte del corpo da correggere. forza 0..1, bene = verde */

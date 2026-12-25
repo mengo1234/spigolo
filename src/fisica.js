@@ -1,6 +1,7 @@
 // La discesa: dalla posizione del corpo allo spigolo, dallo spigolo alla curva.
 import { equilibrio, aTerra, cadi } from './caduta.js'
 import { limita } from './corpo.js'
+import { Racchette } from './racchette.js'
 const g = 9.81, RAD = Math.PI / 180
 
 /** Spigolo degli sci in gradi (+ = curva a destra). In casa ti pieghi poco: qui viene amplificato. */
@@ -12,9 +13,16 @@ export function spigoloDa(m) {
 }
 
 export class Discesa {
-  constructor({ pendenza = 13, pista = null, corridoio = 15 }) { Object.assign(this, { pendenza, pista, corridoio }); this.x = 0; this.s = 0; this.v = 4; this.rotta = 0; this.spigolo = 0; this.sbando = 0; this.giro = 0; this.max = 0; this.y = null; this.vy = 0; this.aria = 0; this.alto = 0; this.eventi = [] }
+  constructor({ pendenza = 13, pista = null, corridoio = 15 }) { Object.assign(this, { pendenza, pista, corridoio }); this.x = 0; this.s = 0; this.v = 4; this.rotta = 0; this.spigolo = 0; this.sbando = 0; this.giro = 0; this.max = 0; this.y = null; this.vy = 0; this.aria = 0; this.alto = 0; this.eventi = []; this.racchette = new Racchette(); this.rincorsa = 0 }
 
   get gradi() { return this.profilo?.pendenza(this.s) ?? this.pendenza }
+
+  /** La racchettata: da piano ti dà un po' di velocità. resa: quanto rende (0 = si vede soltanto). */
+  spingi(m, dt, resa) {
+    if (this.racchette.passo(m?.braccia, dt) && !this.aria) this.rincorsa += 1.8
+    const d = Math.min(this.rincorsa, dt * 5); this.rincorsa -= d
+    this.v += d * resa * Math.max(0, 1 - this.v / 9)
+  }
 
   /** Il tuo salto vero: ti stacca dalla neve (di più se sei sulla rampa). */
   salta() { if (!this.aria) { this.spinta = 3.3; } }
@@ -60,6 +68,7 @@ export class Discesa {
     const spinta = g * Math.sin(a) * Math.cos(this.rotta)
     const freno = this.aria ? 0.0045 * this.v * this.v * forma : g * Math.cos(a) * (0.045 + 0.32 * this.sbando) + 0.0068 * this.v * this.v * forma + Math.abs(this.giro) * 0.55
     this.v = limita(this.v + ((this.aria ? 0 : spinta) - freno) * dt, 3.2, 27)
+    this.spingi(m, dt, this.profilo ? 1 : 0)
     this.x += Math.sin(this.rotta) * this.v * dt
     this.s += Math.cos(this.rotta) * this.v * dt
     this.max = Math.max(this.max, this.v)
