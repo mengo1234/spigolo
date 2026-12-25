@@ -75,7 +75,7 @@ export class Posa {
     const alto = SUOLA + SOPRA - 0.02 + h * (1 - 0.0 * w) + tira * 0.35
     const a = [sx * Math.cos(L) + alto * Math.sin(L), alto * Math.cos(L) - sx * Math.sin(L), avanti - 0.1 * spinge]
     // busto: piegato verso le punte, resta più dritto delle gambe; le spalle si aprono verso valle
-    const fa = limita(tra((p.bustoAvanti ?? 26) * 0.62 + 6 + 17 * tall - 7 * punte + 10 * raccolta, presa?.inarca ? -10 : 46, w), -14, 78) * R, ps = L * 0.52 + fa
+    const vx = (p.vita?.x ?? 0) * F, fa = limita(tra(((p.bustoAvanti ?? 26) * 0.62 + 6 + 17 * tall - 7 * punte + 10 * raccolta) - 10 * vx, presa?.inarca ? -10 : 46, w), -14, 78) * R, ps = L * 0.52 + fa
     const vuole = tra(limita(24 - (p.giroSpalle ?? 0) * F * 0.9 + 16 * (d?.raccolto ?? 0) + 30 * tr * 0, -40, 66), 50, spinge); this.apre += (vuole - this.apre) * (dt ? k(9) : 1); const ap = this.apre * R
     const busto = unito([Math.sin(ps), Math.cos(ps), -0.07 - 0.1 * dolce(5, 18, v) * (1 - aria) + 0.16 * carica]), fr = [Math.cos(ap), -Math.sin(ps) * 0.6, -Math.sin(ap)]
     const guarda = -(90 - this.apre) * 0.86; this.testa += (limita(guarda - (p.testaG ?? 0) * 0.4 * F, -78, 60) - this.testa) * (dt ? k(7) : 1)
@@ -83,6 +83,10 @@ export class Posa {
     const petto = [a[0] + busto[0] * 0.47, a[1] + busto[1] * 0.47, a[2] + busto[2] * 0.47], B = p.braccia, mie = !finte(B) && !p.assetto, mu = Math.sin((p.tempo ?? 0) * 7) * aria, vel = dolce(4, 16, v)
     let m = [[petto[0] + 0.16 - 0.1 * punte + 0.1 * tall, petto[1] - 0.24 + 0.1 * vel + 0.22 * aria + 0.1 * mu, petto[2] - 0.47], [petto[0] + 0.05 + 0.16 * tall - 0.06 * punte, petto[1] - 0.25 + 0.06 * vel + 0.26 * aria - 0.1 * mu, petto[2] + 0.46]]
     if (p.uovo) { const u = p.uovo; m = [mischia(m[0], [petto[0] + 0.22, petto[1] - 0.3, petto[2] - 0.34], u), mischia(m[1], [petto[0] - 0.24, petto[1] - 0.22, petto[2] + 0.28], u)] }
+    const E = p.vita && !mie && !w ? p.vita : null, q = E ? E.quieto * (1 - spinge) : 0; if (E) { // le braccia sono il bilanciere: una scende dove cadi, l'altra sale; da fermi pendono morbide
+      const x = E.x * F * (1 - (p.uovo ?? 0)), z = E.z; m[0][0] -= 0.2 * x; m[1][0] -= 0.26 * x; m[0][1] += 0.16 * Math.abs(x) + 0.1 * z; m[1][1] += 0.24 * Math.abs(x) - 0.12 * z; m[0][2] -= 0.1 * Math.abs(x); m[1][2] += 0.12 * Math.abs(x) - 0.12 * z; m[0][0] += 0.12 * E.g * F; m[1][0] -= 0.14 * E.g * F
+      if (q > 0) { const o = Math.sin(E.t * 1.7) * 0.012 * q; m[0] = mischia(m[0], [petto[0] + 0.1, petto[1] - 0.46 + o, petto[2] - 0.33], q * 0.85); m[1] = mischia(m[1], [petto[0] + 0.06, petto[1] - 0.47 - o, petto[2] + 0.33], q * 0.85) }
+    }
     const g = [[-0.25, -0.5, -0.5], [-0.3, -0.5, 0.5]], gi = [[1, 0.12, -0.42 - 0.2 * tall], [1, 0.12, 0.42 - 0.35 * punte]]
     const f = { a, su: busto, fr, m, g, c, t, te: [(p.testaS ?? 0) * 0.5 - fa / R * 0.42 + 4, this.testa], gi, curva: Math.tan(Math.min(1, Math.abs(e) * R)) * (1 - tr) + 0, galla: (d?.fresca ?? 0) * dolce(1, 7, v) * (1 - aria), carica: carica + pop * 0.7, w, presa, mie }
     if (spinge > 0) this.spinta(f, d, spinge)

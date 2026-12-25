@@ -16,7 +16,7 @@
 body:not([data-leva=tocco]) #leve :is(.leva, .bottoni) { display: none }
 
 /* il segno di un tasto: rotondo per i pad, quadrato per la tastiera */
-.segno { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; padding: 0 .3em; vertical-align: middle; border-radius: 1em; font: 700 1em/1 var(--t); color: #fff; background: #1a2433; border: 2px solid #fff; box-shadow: 0 .12em 0 rgba(4, 17, 40, .6); text-shadow: none } .segno .ico { width: 1em; height: 1em } .segno.tasti { border-radius: .35em; background: #fff; color: var(--notte); border-color: #b9c8de }
+.segno { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; padding: 0 .3em; vertical-align: middle; border-radius: 1em; font: 700 1em/1 var(--t); color: #fff; background: #1a2433; border: 2px solid #fff; box-shadow: 0 .12em 0 rgba(4, 17, 40, .6); text-shadow: none } .segno .ico { width: 1em; height: 1em } .segno.tasti { grid-template-columns: auto; gap: 0; border-radius: .35em; background: #fff; color: var(--notte); border-color: #b9c8de }
 .segno.xbox.s-salto { background: #2f8f3a } .segno.xbox.s-usa { background: #b8322c } .segno.xbox.s-zaino { background: #2b62b5 } .segno.xbox:is(.s-parla, .s-rifai) { background: #c59110 }
 
 /* con le levette il corpo non si misura: via specchio, piega e peso; si vede la montagna */
@@ -55,7 +55,20 @@ body:not([data-leva=tocco]) #leve :is(.leva, .bottoni) { display: none }
 /* la leggenda dei tasti, in pausa */
 #legenda { display: none; grid-template-columns: repeat(2, auto); justify-content: center; gap: 8px 18px; margin: 10px 0 14px; font: 700 20px/1.1 var(--t); text-align: left } .leva #legenda { display: grid } #legenda span { display: flex; align-items: center; gap: 8px }
 .leva[data-leva=tocco] #legenda { display: none }
-/* il riquadro della gara: in basso, mai sopra chi scia */
-.leva #garaBox { bottom: calc(18px + var(--giu)); top: auto }
-@media (orientation: portrait) { .leva #garaBox { bottom: calc(clamp(118px, 34vmin, 184px) + 44px + var(--giu)) } }
+/* il riquadro della gara: in alto e sottile, mai sopra chi scia né sotto i tasti */
+.leva.libero #garaBox.su { top: calc(56vmin + 10px + var(--su)); bottom: auto; flex-wrap: nowrap; max-width: calc(100vw - 24px) } .leva #garaBox .nome { display: none } .leva #garaBox .crono { flex-basis: auto; font-size: 1.5em }
+@media (orientation: landscape) { .leva.libero #garaBox.su { top: calc(14px + var(--su)) } .leva:has(#compito.su) #garaBox.su { left: 56% } }
+@media (orientation: portrait) { .leva:has(#compito.su) #garaBox.su { top: calc(56vmin + 44px + var(--su)) } }
+/* i primi passi con le levette: una targhetta di fianco, chi scia resta tutto in vista */
+.leva #compito.su { --w: clamp(56px, 15vmin, 104px); grid-template-columns: var(--w) auto; justify-items: start; align-items: center; column-gap: 12px; width: max-content; max-width: min(58vw, 520px); padding: 9px 18px 11px 11px; border-radius: 30px; text-align: left }
+.leva #compito > :first-child { grid-row: 1 / 3; width: var(--w); height: var(--w) } .leva #compito b { font-size: clamp(25px, 6.6vmin, 46px) } .leva #compito .punti { gap: 6px; margin-top: 2px } .leva #compito .punti i { width: 12px; height: 12px; border-width: 2.5px } .leva #compito .ico { rotate: none }
+@media (orientation: landscape) {
+  .leva #compito.su { left: calc(clamp(92px, 24vmin, 176px) + 26px + var(--sx)); right: auto; top: calc(14px + var(--su)); max-width: 40vw }
+  .leva[data-leva=tocco] #nomePista { left: calc(clamp(118px, 34vmin, 184px) + 34px + var(--sx)); right: auto; bottom: calc(12px + var(--giu)); font-size: 21px; max-width: 30vw }
+  .leva[data-leva=tocco] #cuboBox { bottom: auto; top: calc(14px + var(--su)); right: calc(33vmin + 44px + var(--dx)) }
+}
+/* la pausa con le levette: i tasti al posto dell'omino con le mani su, e tutto sta nello schermo */
+.leva #pausa .gesto { display: none } .leva #pausa .scheda { display: flex; width: min(520px, 100%); gap: 14px } .leva #pausa .scheda > * { align-self: stretch } .leva #pausa h2 { font-size: clamp(50px, 11vmin, 84px) } .leva #pausa p:empty { display: none } .leva #pausa .grande { min-height: clamp(64px, 12vmin, 96px); font-size: clamp(38px, 6vmin, 50px) }
+#pausaScelta { font-size: 28px; color: var(--notte); background: #fff; box-shadow: 0 4px 0 #b4c5de; border-radius: 20px } .leva #finisci { font-size: 26px; min-height: 44px }
+#legenda span { white-space: nowrap; justify-content: flex-start } #legenda .segno, #cuboBox .segno { flex: none; width: auto; white-space: nowrap; justify-self: center }
 #gIco[href="#i-fianco"] { fill: #fff }
