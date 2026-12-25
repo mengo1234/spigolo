@@ -111,7 +111,10 @@ body:not(.aScuola) #casa .foglio { position: absolute; left: 0; right: 0; bottom
 /* ───── In discesa ───── */
 .alto { --g: clamp(120px, 31vmin, 230px); position: absolute; left: calc(12px + var(--sx)); top: calc(12px + var(--su)); display: grid; grid-template-columns: auto auto; justify-content: start; align-items: start; justify-items: start; gap: 8px 10px; pointer-events: none }
 #specchio { grid-area: 1 / 1; width: clamp(92px, 23vmin, 190px); aspect-ratio: .72; border-radius: 20px; border: 3px solid #fff; background: var(--notte); box-shadow: var(--rilievo); cursor: pointer; pointer-events: auto }
-#conti { position: fixed; z-index: 30; margin: 0; max-width: 200px; padding: 8px 10px; border-radius: 12px; background: rgba(8, 30, 66, .88); color: #fff; font-size: 14px; pointer-events: none }
+#conti { position: fixed; z-index: 30; margin: 0; max-width: min(330px, 86vw); padding: 8px 10px; border-radius: 12px; background: rgba(8, 30, 66, .88); color: #fff; font-size: 14px; pointer-events: none }
+#conti p { margin: 0; white-space: pre-line; font-variant-numeric: tabular-nums }
+#conti button { margin-top: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #fff; color: #081e42; font: inherit; font-weight: 700; pointer-events: auto }
+.cartina #conti { display: none }  #opzRitardo[aria-pressed=true] { color: var(--bene) }
 .dati { grid-row: 1; color: #fff }
 .tachimetro { --v: 0; position: relative; width: var(--g); aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 35%, #2a66ab, #0b2a52 72%) padding-box, conic-gradient(from 225deg, #35d583, #ffd24a calc(var(--v) * 200deg), #ff5a36 calc(var(--v) * 270deg), rgba(255, 255, 255, .25) 0 270deg, transparent 0) border-box; border: calc(var(--g) * .085) solid transparent; box-shadow: 0 0 0 3px #fff, var(--rilievo) }
 .tachimetro b { font-size: calc(var(--g) * .5); line-height: .86; font-variant-numeric: tabular-nums; text-shadow: 0 3px 0 rgba(0, 0, 0, .35) } .tachimetro small { font: 700 calc(var(--g) * .12)/1 var(--t); opacity: .85 }
