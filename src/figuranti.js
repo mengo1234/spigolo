@@ -60,9 +60,10 @@ export class Figuranti {
   }
   /** Dove va chi scende: la stessa curva d'uscita che fai tu, un po' di qua o un po' di là, poi verso la pista e in giù, girando largo da reti e parapetti. Un punto ogni metro e mezzo: [x, z, direzione]. */
   via(verso) {
-    const i = this.imp, W = this.base('monte'), PASSI = 72, p = W(2.5, -0.5), via = [[p[0], p[2], p[3]]], U = uscita(i), primi = Math.floor(U.L / 1.5); let a = p[3], [x, , z] = p
+    const i = this.imp, W = this.base('monte'), PASSI = 72, p = W(2.5, -0.5), via = [[p[0], p[2], p[3]]], U = i.monte ? uscita(i) : null, primi = U ? Math.floor(U.L / 1.5) : 4; let a = p[3], [x, , z] = p
     for (let k = 1; k < PASSI; k++) {
       if (k <= primi) { // il lato si prende a poco a poco
+        if (!U) { x += Math.sin(a) * 1.5; z += Math.cos(a) * 1.5; via.push([x, z, a]); continue } // le piste della scuola: diritto sulla rampa
         const q = U.a(k * 1.5), l = verso * 1.1 * smooth(3, 14, k * 1.5), g = Math.PI - q.rot - a, s = smooth(0, 4, k * 1.5), X = q.x - Math.cos(q.rot) * l, Z = q.z - Math.sin(q.rot) * l
         a += Math.atan2(Math.sin(g), Math.cos(g)); const r = W(2.5, -0.5 + k * 1.5); x = r[0] + (X - r[0]) * s; z = r[2] + (Z - r[2]) * s; via.push([x, z, a]); continue
       }
