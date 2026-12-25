@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs'
 const [, , file, specie, viste = 'vicino,branco,lontano'] = process.argv, PORTA = process.env.PORTA ?? 5410, L = +(process.env.L ?? 640), H = +(process.env.A ?? 440), QUALE = +(process.env.QUALE ?? 0)
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 200000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); await p.setViewport({ width: 320, height: 200 }); p.on('pageerror', (e) => console.log('ERR', e.stack?.split('\n').slice(0, 4).join(' | ')))
-p.setDefaultTimeout(180000); await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'", { timeout: 120000 })
+p.setDefaultTimeout(180000); await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.vivo", { timeout: 120000 })
 await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci' && __s.S?.R?.mondo.animali", { timeout: 200000 })
 await p.evaluate(async (L, H) => { window.THREE = await import('/node_modules/.vite/deps/three.js')
   const sc = __s.scena, r = sc.r, S = __s.S, M = window.M = S.R.mondo, A = window.A = M.animali, c = sc.c.clone(); window.requestAnimationFrame = () => 0; await new Promise((q) => setTimeout(q, 300)); window.disegnaVero = r.render.bind(r); r.render = () => {}; __s.S.fase = 'prova'; await A.pronto; A.disegno.finisci(); A.quieto = true; A.tregua = 1e9; sc.tu.gruppo.visible = false

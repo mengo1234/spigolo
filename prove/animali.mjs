@@ -5,7 +5,7 @@ const [, , dove = 'prove/uscite', parti = 'luoghi,fughe,mira,colpi,lupi,tempi'] 
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 200000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); await p.setViewport({ width: 320, height: 200 }); let male = 0
 p.on('pageerror', (e) => { male++; console.log('ERR', e.stack?.split('\n').slice(0, 4).join(' | ')) }); p.on('console', (m) => /error|warn/.test(m.type()) && !/404|GPU stall|GL Driver/.test(m.text()) && console.log('·', m.text().slice(0, 300)))
-p.setDefaultTimeout(180000); await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'", { timeout: 120000 })
+p.setDefaultTimeout(180000); await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.vivo", { timeout: 120000 })
 await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci' && __s.S?.R?.mondo.animali", { timeout: 200000 }); await p.evaluate(() => __s.S.R.mondo.animali.pronto)
 const prova = (nome, ok, dati = '') => { if (!ok) male++; console.log(ok ? 'bene ' : 'MALE ', nome, typeof dati === 'string' ? dati : JSON.stringify(dati)) }
 // il gioco si ferma e gli animali si fanno andare a mano: i risultati non dipendono dalla velocità di questo computer

@@ -1,7 +1,7 @@
 // node prove/animali-costo.mjs (server acceso): quanto costano gli animali alla scheda grafica, con e senza, nello stesso fotogramma.
 import puppeteer from 'puppeteer-core'
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 200000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
-const p = await b.newPage(); await p.setViewport({ width: 480, height: 270 }); p.setDefaultTimeout(180000); await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'", { timeout: 120000 })
+const p = await b.newPage(); await p.setViewport({ width: 480, height: 270 }); p.setDefaultTimeout(180000); await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.vivo", { timeout: 120000 })
 await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci' && __s.S?.R?.mondo.animali", { timeout: 200000 })
 console.log(JSON.stringify(await p.evaluate(async () => {
   const S = __s.S, M = S.R.mondo, A = M.animali, r = __s.scena.r, c = __s.scena.c.clone(), out = {}; window.requestAnimationFrame = () => 0; await new Promise((q) => setTimeout(q, 300)); S.fase = 'prova'; await A.pronto; A.disegno.finisci(); A.quieto = true; A.tregua = 1e9; const muovi = A.muovi.bind(A), gl = r.getContext(), px = new Uint8Array(4)
