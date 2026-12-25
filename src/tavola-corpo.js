@@ -16,7 +16,7 @@ export function guardiaDi(c) {
 }
 
 export class CorpoTavola {
-  constructor(corpo) { this.corpo = corpo; this.dritto = this.posa = null; this.guardia = null; this.ampiezza = { punte: 5.5, talloni: 5.5 }; this.cambia = 0; this.passo = 'inquadra'; this.campioni = []; this.ok = 0 }
+  constructor(corpo) { this.corpo = corpo; corpo.siGira = true; this.dritto = this.posa = null; this.guardia = null; this.ampiezza = { punte: 5.5, talloni: 5.5 }; this.cambia = 0; this.passo = 'inquadra'; this.campioni = []; this.ok = 0 }
   get F() { return this.guardia === 'goofy' ? -1 : 1 }
 
   /** Le grandezze di fianco, prima della calibrazione. */

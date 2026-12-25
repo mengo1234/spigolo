@@ -9,9 +9,9 @@ import { persona } from './finto.js'
 let male = 0; const prova = (ok, n, d = '') => { if (!ok) male++; console.log(ok ? 'ok ' : 'NO ', n, d) }
 const POSA = { piegaS: 42, piegaD: 42, dietro: 0.1, bustoAvanti: 22, manoAlta: 0.3, manoAvanti: 0.2, base: 0.5 }
 /** Una persona messa di fianco: yaw +90 = regular (sinistro verso il telefono). */
-function nuovo({ goofy = false, storto = 0, dist = 2.8, altezza = 1, rumore = 0.003 } = {}) {
+function nuovo({ goofy = false, storto = 0, dist = 2.8, altezza = 1, rumore = 0.003, passo = 33 } = {}) {
   const corpo = new Corpo(), T = new CorpoTavola(corpo), yaw = (goofy ? -90 : 90) + storto; let t = 0
-  const vedi = (q) => { const p = persona({ dist, altezza, rumore, yaw, ...q }); return corpo.leggi(p.punti, p.mondo, p.aspetto, (t += 33)) }, serie = (q, n = 45) => Array.from({ length: n }, () => vedi(q)).slice(-20)
+  const vedi = (q) => { const p = persona({ dist, altezza, rumore, yaw, ...q }); return corpo.leggi(p.punti, p.mondo, p.aspetto, (t += passo)) }, serie = (q, n = 45) => Array.from({ length: n }, () => vedi(q)).slice(-20)
   T.calibraDritto(serie({ base: 0.5 }).map((c) => T.grezze(c))); T.guardia = guardiaDi(serie({ base: 0.5 }).at(-1)).guardia; T.calibraPosa(serie(POSA).map((c) => T.grezze(c)))
   return { T, vedi, mis: (q, d) => { let m; for (let i = 0; i < 40; i++) m = T.misura(vedi({ ...POSA, ...q }), d, 0.033); return m }, F: goofy ? -1 : 1, serie }
 }
@@ -34,6 +34,10 @@ for (const goofy of [false, true]) { // aprire il petto: talloni; girare la schi
     for (let i = 0; i < 170; i++) { m = M.T.misura(M.vedi({ ...POSA, torce: verso * M.F * 55 }), d, 0.033); d.passo(m, 1 / 60); d.passo(m, 1 / 60); if (i === 25) lam = d.lamina; if (fermo === null && d.v < 0.6) fermo = i * 0.033 }
     prova(m.traverso > 0.8 && fermo !== null && fermo < 4.5 && !d.caduta && lam === giusta, `${chi}, ${nome}: frena sui ${giusta}`, `${m.traverso.toFixed(2)}, fermo in ${fermo?.toFixed(1)} s, ${lam}`)
   }
+}
+for (const goofy of [false, true]) for (const ms of [33, 100, 160]) { // dal petto alla schiena dentro un buco fra due letture: non deve restare al contrario
+  const N = nuovo({ goofy, passo: ms }), F = N.F, vai = (torce, n) => { let m; for (let i = 0; i < n; i++) m = N.T.misura(N.vedi({ ...POSA, torce }), null, ms / 1000); return m }
+  const a = vai(F * 55, 12), b = vai(-F * 55, Math.ceil(600 / ms)); prova(a.traverso > 0.6 && b.traverso > 0.6 && a.verso === -b.verso, `${goofy ? 'goofy' : 'regular'}, girato di colpo con letture ogni ${ms} ms: capisce la schiena`, `${a.traverso.toFixed(2)} → ${b.traverso.toFixed(2)}`)
 }
 { // girarsi dall'altra parte: mezzo giro con un saltello, e si è in switch
   const d = new DiscesaTavola({ pendio: 14, cade: true }); d.v = 9; const N = nuovo(); let volo = false
