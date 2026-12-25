@@ -189,13 +189,14 @@ export class Maestro {
     if (!giudicati) return
     trovati.sort((a, b) => b.peso - a.peso)
     this.pulite = trovati.length ? 0 : this.pulite + 1
+    if (this.muto) this.inCorso = null // durante gare, salti e percorsi si guarda e basta
     const I = this.inCorso, ora = this.tempo, zitto = ora - this.ultimaVoce
     if (I && c.voci[I.id]?.t >= MINIMO && (!I.lato || !s || I.lato === s)) {
       const v = c.voci[I.id].male / c.voci[I.id].t
       if (v <= PULITO + 0.04) { this.inCorso = null; if (zitto > 1.2) return this.di(DIFETTI[I.id].lode, { bene: true, id: I.id }) }
     }
-    if (!trovati.length) { if (this.pulite >= 4 && zitto > (this.leggero ? 60 : 20) && c.lato) { this.pulite = 0; this.di(LODI[this.lode++ % LODI.length], { bene: true }) } return }
-    if (zitto < (this.leggero ? 25 : 5)) return
+    if (!trovati.length) { if (!this.muto && this.pulite >= 4 && zitto > (this.leggero ? 60 : 20) && c.lato) { this.pulite = 0; this.di(LODI[this.lode++ % LODI.length], { bene: true }) } return }
+    if (this.muto || zitto < (this.leggero ? 25 : 5)) return
     // Una cosa alla volta: finché lavori su una correzione le altre aspettano. Dopo tre volte si cambia discorso.
     const pronto = trovati.find(({ id }) => {
       const D = this.dette[id]

@@ -2,6 +2,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { rete } from './arredo.js'
+import { Fantasmi, Registro, Rivale } from './fantasma.js'
 import { arco, festoni, fondi, metti, scatola, solido, stampa, striscia, tinto, tubo, vela, vernice } from './oggetti.js'
 
 const passi = (punti) => { const s = [0]; for (let i = 1; i < punti.length; i++) s.push(s[i - 1] + Math.hypot(punti[i][0] - punti[i - 1][0], punti[i][1] - punti[i - 1][1])); return s }
@@ -38,6 +39,13 @@ export function discese(piste, quota) {
 /** La stessa spezzata, a partire da `da` metri. */
 const taglia = (punti, da) => { const via = percorso(punti, 0), s = passi(punti); return [via.p(da), ...punti.filter((_, i) => s[i] > da)] }
 
+/** Per livello: quanto le porte escono dal centro, quanto spazio c'è attorno, e quanto serve per oro e argento rispetto a chi scia bene. */
+const FUORI = { base: 2.4, medio: 3.4, esperto: 4 }
+const LARGHE = { base: 1.6, medio: 1, esperto: 0.7 }
+const SOGLIE = { base: [1.1, 1.35], medio: [0.99, 1.15], esperto: [0.91, 1.03] }
+const PERSE = { base: [1, 4], medio: [0, 3], esperto: [0, 1] } // porte che si possono saltare per l'oro e per l'argento
+export const PREMI = ['', 'Bronzo', 'Argento', 'Oro']
+
 export class GareAperte {
   /** libero(x, z): non ci sono piloni, stazioni o rifugi. */
   constructor({ scena, altezza, piste, quota, libero = () => true }) {
@@ -56,7 +64,7 @@ export class GareAperte {
       scelte.push({ id: `gara${scelte.length}`, nome, via, a, lunga: lunga - 12, w: q.w, tipo: scelte.length % 3 === 2 ? 'Discesa' : 'Gigante' })
       if (scelte.length >= 8) break
     }
-    this.lista = scelte
+    this.lista = scelte; this.quota = quota; this.livello = 'medio'; this.fantasmi = new Fantasmi(); this.griglia = null; this.vinte = {} // vinte: la medaglia migliore di ogni gara
     this.pali = {}
     const fascio = new THREE.CylinderGeometry(0.55, 0.55, 46, 12, 1, true).translate(0, 29, 0), luce = luceFaro()
     for (const g of scelte) {
@@ -68,6 +76,39 @@ export class GareAperte {
 
   /** Un punto della gara con la sua direzione. */
   posto(g, s) { const q = 12 + s, [x, z] = g.via.p(q), [a, b] = g.via.p(q + 3), [c, e] = g.via.p(q - 3), L = Math.hypot(a - c, b - e) || 1; return { x, z, tx: (a - c) / L, tz: (b - e) / L } }
+
+  /** Il tempo di uno sciatore bravo su questa gara: la pendenza vera, metro per metro. */
+  passoBravo(g) {
+    if (g.bravo) return g.bravo
+    let v = 6, t = 0; const h = (s) => { const P = this.posto(g, s); return this.quota(P.x, P.z) }
+    for (let s = 0; s < g.lunga; s += 3) { const i = (h(s - 4) - h(s + 7)) / 11, a = 9.81 * (i / Math.hypot(1, i) - 0.045 / Math.hypot(1, i)) - 0.0068 * v * v - 0.15; v = Math.sqrt(Math.max(20, v * v + 6 * a)); t += 3 / v }
+    return (g.bravo = t * 1.03)
+  }
+  /** [oro, argento] in secondi, per il livello scelto. */
+  soglie(g) { return (SOGLIE[this.livello] ?? SOGLIE.medio).map((k) => Math.round(this.passoBravo(g) * k * 10) / 10) }
+  medaglia(g, tempo, saltate) { const [oro, argento] = this.soglie(g), [a, b] = PERSE[this.livello] ?? PERSE.medio; return tempo <= oro && saltate <= a ? 3 : tempo <= argento && saltate <= b ? 2 : 1 }
+
+  /** Al cancelletto: tre, due, uno. */
+  allinea(g) { this.lascia(); this.tregua = 0; this.griglia = { g, t: 3.6, n: 4 } }
+  /** Con chi si corre: il tuo record, o un rivale al passo della prossima medaglia. */
+  sfidante(g, porte) {
+    const mio = this.fantasmi.leggi(g.nome); if (mio) return mio
+    const [oro, argento] = this.soglie(g), m = Math.min(3, (this.vinte[g.nome] ?? 0) + 1), R = new Rivale({ t: m === 3 ? oro : m === 2 ? argento : argento * 1.12, lunga: g.lunga, posto: (s) => this.posto(g, s), porte: porte.map((q) => ({ s: q.s, l: q.l + q.verso * 2 })) })
+    R.medaglia = m; return R
+  }
+  parti(g, d) {
+    const porte = this.porte(g), rif = this.sfidante(g, porte.lista)
+    this.attiva = { g, t: 0, s: 0, prese: 0, saltate: 0, i: 0, porte, rif, registro: new Registro(), parziale: 1, scarto: null }
+    g.fine.visible = true; g.faro.visible = false; const arrivo = g.fine.children[0]; arrivo.add(this.tabellone); this.tabellone.position.set(...arrivo.userData.tabellone); for (const q of this.lista) if (q !== g) { q.arco.visible = false; q.faro.visible = false }
+    d.v = Math.min(Math.max(d.v, 4), 9); return { tipo: 'via', g, rif }
+  }
+  /** La strada della gara resta sotto gli sci anche ai bivi; chi ha bisogno di aiuto viene accompagnato verso la porta dopo. */
+  mira(x, z, rotta) {
+    const A = this.attiva; if (!A) return null
+    const k = Math.min(1, ((this.aiuto ?? 0) - 0.3) * 1.4), s = A.s + 14, P = this.posto(A.g, s), q = A.porte.lista[A.i], qui = Math.max(-A.g.w / 2, Math.min(A.g.w / 2, A.l ?? 0)) * 0.9
+    const l = k > 0 && q ? qui * (1 - k) + (q.l + q.verso * 1.4) * k : qui, a = Math.atan2(P.x + P.tz * l - x, z - P.z + P.tx * l), e = Math.atan2(Math.sin(a - rotta), Math.cos(a - rotta))
+    return Math.abs(e) < 1.2 ? a : null
+  }
 
   /** Il posto di un arco: gruppo girato verso valle e il terreno nelle sue coordinate (x di traverso, z in giù). */
   base(g, s) {
@@ -145,7 +186,7 @@ export class GareAperte {
   porte(g) {
     const o = new THREE.Group(), lista = [], dipinti = []
     for (let s = 38, k = 0; s < g.lunga - 25; s += g.tipo === 'Gigante' ? 36 : 62, k++) {
-      const P = this.posto(g, s), verso = k % 2 ? 1 : -1, l = verso * Math.min(5, g.w * 0.17), x = P.x + P.tz * l, z = P.z - P.tx * l, y = this.altezza(x, z)
+      const P = this.posto(g, s), verso = k % 2 ? 1 : -1, l = verso * Math.min(FUORI[this.livello] ?? 3.4, g.w * 0.17), x = P.x + P.tz * l, z = P.z - P.tx * l, y = this.altezza(x, z)
       if (!this.libero(x, z)) continue
       const colore = k % 2 ? '#1160d2' : '#dd231c', forma = (this.pali[colore] ??= formaPorta(colore))
       const porta = new THREE.Group(), dentro = new THREE.Mesh(forma, solido()); dentro.castShadow = true; porta.add(dentro)
@@ -153,7 +194,7 @@ export class GareAperte {
       const fuori = new THREE.Mesh(forma, solido()), ox = x + P.tz * verso * 4.5, oz = z - P.tx * verso * 4.5
       fuori.position.set(verso * 4.5, this.altezza(ox, oz) - y, 0); fuori.castShadow = true; porta.add(fuori)
       porta.position.set(x, y - 0.05, z); porta.rotation.y = Math.atan2(P.tx, P.tz); o.add(porta)
-      lista.push({ s, l, o: porta })
+      lista.push({ s, l, verso, o: porta })
       // la vernice che segna la curva, si vede da lontano
       const M = (lx, lz) => [x + P.tz * lx + P.tx * lz, z - P.tx * lx + P.tz * lz]
       const sin = [], des = []
@@ -174,7 +215,7 @@ export class GareAperte {
   }
 
   lascia() {
-    const A = this.attiva; if (!A) return
+    this.griglia = null; const A = this.attiva; if (!A) return
     this.scena.remove(A.porte.o); A.porte.o.traverse((m) => m.isMesh && m.material === vernice() && m.geometry.dispose()); A.g.fine.visible = false; for (const g of this.lista) { g.arco.visible = true; g.faro.visible = true }
     this.attiva = null; this.tregua = 6
   }
@@ -182,15 +223,20 @@ export class GareAperte {
   /** d: la discesa libera. Restituisce gli eventi di questo istante. */
   passo(dt, d) {
     const out = []; this.tregua = Math.max(0, this.tregua - dt)
-    const A = this.attiva
+    this.aiuto = d.aiuto; const A = this.attiva, C = this.griglia
+    if (C) {
+      d.v = 0; d.trattieni = true; C.t -= dt; const n = Math.ceil(C.t - 0.3)
+      if (n < C.n && n > 0) { C.n = n; out.push({ tipo: 'conta', n }) }
+      if (C.t <= 0.3) { d.trattieni = false; d.v = 6; this.griglia = null; out.push(this.parti(C.g, d)) }
+      return out
+    }
     if (!A) {
       if (this.tregua > 0 || d.caduta) return out
       for (const g of this.lista) {
-        if (Math.hypot(d.x - g.a[0], d.z - g.a[1]) > 8) continue
+        const lontano = Math.hypot(d.x - g.a[0], d.z - g.a[1]); if (lontano > 30) continue
         const P = this.posto(g, 0); if (Math.sin(d.rotta) * P.tx - Math.cos(d.rotta) * P.tz < 0.2) continue
-        this.attiva = { g, t: 0, s: 0, prese: 0, saltate: 0, i: 0, porte: this.porte(g) }
-        g.fine.visible = true; g.faro.visible = false; const arrivo = g.fine.children[0]; arrivo.add(this.tabellone); this.tabellone.position.set(...arrivo.userData.tabellone); for (const q of this.lista) if (q !== g) { q.arco.visible = false; q.faro.visible = false }
-        out.push({ tipo: 'via', g })
+        if (lontano > 8) { if (d.v > 9 && Math.abs((d.x - P.x) * P.tz - (d.z - P.z) * P.tx) < 7) d.v = Math.max(9, d.v - 9 * dt); continue } // si parte tutti alla stessa velocità
+        out.push(this.parti(g, d))
         break
       }
       return out
@@ -198,16 +244,18 @@ export class GareAperte {
     A.t += dt; this.segnaTempo((A.t + A.saltate * 3).toFixed(1).replace('.', ','))
     const P = this.proietta(A.g, d.x, d.z, A.s)
     if (P.d > 55) { this.lascia(); out.push({ tipo: 'annullata' }); return out }
-    A.s = Math.max(A.s, P.s)
+    A.s = Math.max(A.s, P.s); A.l = P.l; A.registro.passo(dt, d, A.s)
+    const mio = A.t + A.saltate * 3; A.scarto = A.t > 3 ? mio - A.rif.tempo(A.s) : null
+    if (A.parziale < 3 && A.s >= A.g.lunga * A.parziale / 3) out.push({ tipo: 'intermedio', n: A.parziale++, tempo: mio, scarto: A.scarto })
     const L = A.porte.lista
     while (A.i < L.length && A.s >= L[A.i].s) {
-      const q = L[A.i++], ok = Math.abs(P.l - q.l) < 4.2
+      const q = L[A.i++], u = (P.l - q.l) * q.verso, largo = (LARGHE[this.livello] ?? 1.3) + 1.2 * (d.aiuto ?? 0), ok = u > -largo && u < 4.5 + largo // si passa in mezzo ai due pali
       if (ok) A.prese++; else A.saltate++
       q.o.visible = !ok; out.push({ tipo: 'porta', ok })
     }
     if (A.s >= A.g.lunga - 1) {
-      const tempo = A.t + A.saltate * 3, v = A.g.lunga / tempo
-      out.push({ tipo: 'arrivo', g: A.g, tempo, prese: A.prese, tot: L.length, medaglia: v > 12.5 && !A.saltate ? 'Oro' : v > 9.5 && A.saltate < 2 ? 'Argento' : 'Bronzo' })
+      const tempo = A.t + A.saltate * 3, m = this.medaglia(A.g, tempo, A.saltate), [oro, argento] = this.soglie(A.g)
+      out.push({ tipo: 'arrivo', g: A.g, tempo, prese: A.prese, tot: L.length, medaglia: m, manca: m === 3 ? 0 : Math.max(0, tempo - (m === 2 ? oro : argento)), saltate: A.saltate, rif: A.rif, scarto: tempo - A.rif.t, traccia: A.registro.fine(tempo) })
       this.lascia()
     }
     return out

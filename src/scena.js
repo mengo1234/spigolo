@@ -81,7 +81,7 @@ export class Scena {
   }
   vaiCasa() { this.lascia(); this.modo = 'casa'; this.salta = true; this.mondo.rifugiVeri = null; this.mondo.zona('racines'); this.mondo.prepara({ pendenza: 13 }); this.pulisci(); this.maestro.gruppo.visible = false }
   vaiProfilo() { this.lascia(); this.modo = 'profilo'; this.salta = true; this.mondo.prepara({ pendenza: 13 }); this.pulisci(); this.maestro.gruppo.visible = true }
-  vaiConfronto(tua, spigolo) { this.lascia(); this.modo = 'confronto'; this.salta = true; this.mondo.prepara({ pendenza: 13 }); this.pulisci(); this.tua = tua; this.spC = spigolo; this.maestro.gruppo.visible = true }
+  vaiConfronto(tua, spigolo, solo = false) { this.solo = solo; this.lascia(); this.modo = 'confronto'; this.salta = true; this.mondo.prepara({ pendenza: 13 }); this.pulisci(); this.tua = tua; this.spC = spigolo; this.maestro.gruppo.visible = !solo }
 
   /** Neve intatta e aria pulita: comincia un'altra pista. */
   pulisci() { this.fx.salto(); this.fx.tr.svuota(); this.trMa.svuota(); this.giu = this.giuV = 0 }
@@ -205,10 +205,10 @@ export class Scena {
       const y = this.mondo.altezza(x, z), D = lato ? 6.6 : 5
       this.inquadra(V(x - D, y + 1.0, z - 1.05), V(x, y + (lato ? 0.4 : 1.15), z - 1.05), dt, 3, 0)
     } else {
-      this.tu.applica({ ...this.tua, spigolo: this.spC, rotta: 0 }); this.tu.colloca(x + 0.95, z, this.mondo, 0)
+      this.tu.applica({ ...this.tua, spigolo: this.spC, rotta: 0 }); this.tu.colloca(x + (this.solo ? 0 : 0.95), z, this.mondo, 0)
       this.maestro.applica(posaIdeale(this.spC)); this.maestro.colloca(x - 0.95, z, this.mondo, 0)
-      const a = Math.PI + 0.5 * Math.sin(this.t * 0.35), D = lato ? 8.2 : 5.6, y = this.mondo.altezza(x, z)
-      this.inquadra(V(x + Math.sin(a) * D, y + 0.9 , z + Math.cos(a) * D), V(x, y + (lato ? -1.6 : 0.6), z), dt, 3, 0)
+      const a = Math.PI + 0.5 * Math.sin(this.t * 0.35), D = (lato ? 8.2 : 5.6) * (this.solo ? 0.62 : 1), y = this.mondo.altezza(x, z)
+      this.inquadra(V(x + Math.sin(a) * D, y + 0.9 , z + Math.cos(a) * D), V(x, y + (lato ? (this.solo ? -0.75 : -1.6) : 0.6), z), dt, 3, 0)
       if (!lato) this.c.setViewOffset(innerWidth, innerHeight, innerWidth * 0.17, 0, innerWidth, innerHeight)
     }
   }

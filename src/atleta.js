@@ -60,8 +60,10 @@ export class Atleta {
 
   completo(m, T, C) {
     const mat = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0, side: THREE.DoubleSide, normalMap: T.rilievo, normalScale: new THREE.Vector2(0.9, 0.9) }), col = (c) => ({ value: new THREE.Color(c) }), Mi = T.misure
+    const tinte = { cG: col(C.giacca), cS: col(C.spalle), cP: col(C.pantaloni), cL: col(C.filo) } // colora(): l'armadio cambia questi quattro colori
+    this.colora = (c) => { const n = { ...C, ...c }; tinte.cG.value.set(n.giacca); tinte.cS.value.set(n.spalle); tinte.cP.value.set(n.pantaloni); tinte.cL.value.set(n.filo) }
     mat.onBeforeCompile = (q) => {
-      Object.assign(q.uniforms, { uFletti: this.fletti, uVento: this.vento, cG: col(C.giacca), cS: col(C.spalle), cP: col(C.pantaloni), cL: col(C.filo), tinta: this.tinta, scelta: this.scelta, scritta: { value: scritta(C) },
+      Object.assign(q.uniforms, { uFletti: this.fletti, uVento: this.vento, ...tinte, tinta: this.tinta, scelta: this.scelta, scritta: { value: scritta(C) },
         mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) }, mis2: { value: new THREE.Vector2(Mi.ginocchio, Mi.caviglia) } })
       q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; varying vec4 vD; uniform vec2 uFletti; uniform vec2 uVento; uniform vec4 mis; uniform vec2 mis2;').replace('#include <begin_vertex>', `#include <begin_vertex>
 vD=disegno;

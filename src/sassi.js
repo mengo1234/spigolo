@@ -10,6 +10,9 @@ export function creaSassi({ V, G, altezza, mondo }) {
   // in mezzo, un po' da una parte e un po' dall'altra: dritto non si passa
   const giganti = []; for (let s = 62, k = 0; s < V.lunga - 74; s += 29 + 4 * caso(k, 2), k++) giganti.push([s, (k % 2 ? 1 : -1) * (1.5 + 0.8 * caso(k, 1)), 2.3 + 0.75 * caso(k, 3)])
   for (const [s, l, r] of giganti) { metti(s, l, r); metti(s + 1.5, l + Math.sign(l) * (r + 1.15), 1 + 0.4 * caso(s, 5)) }
+  // la linea buona: dalla parte libera di ogni gigante, e dolce fra l'uno e l'altro
+  const nodi = [[0, 0], ...giganti.map(([s, l, r]) => [s, l - Math.sign(l) * (r + 2.9)]), [V.lunga - 48, 0], [V.lunga, 0]]
+  V.linea = (s) => { let i = 1; while (i < nodi.length - 1 && nodi[i][0] < s) i++; const [a, u] = nodi[i - 1], [b, v] = nodi[i], t = Math.min(1, Math.max(0, (s - a) / (b - a))); return u + (v - u) * t * t * (3 - 2 * t) }
   // le quinte ai lati, fuori dalla via
   for (let s = 30, k = 0; s < V.lunga - 40; s += 13, k++) for (const lato of [-1, 1]) if (caso(k, lato + 3) > 0.35) metti(s + 6 * caso(k, lato), lato * (V.P.mezza + 2.6 + 5 * caso(k, 7 + lato)), 1 + 2.1 * caso(k, 11 + lato) ** 2)
   // le monete girano attorno ai giganti

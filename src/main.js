@@ -23,6 +23,12 @@ import { PERCHE } from './caduta.js'
 import { Trick } from './trick.js'
 import { frenando } from './frenata.js'
 import { riempiRacines, genteInPista, incontri } from './avventura.js'
+import { Progressi, MEDAGLIE, giornoDi } from './progressi.js'
+import { Aiuto } from './aiuto.js'
+import { Ombra } from './fantasma.js'
+import { mete } from './guida.js'
+import { PrimiPassi, figura } from './primi-passi.js'
+import { vesti } from './guardaroba.js'
 
 const $ = (id) => document.getElementById(id)
 const ico = (nome, classe = '') => `<svg class="ico ${classe}" aria-hidden="true"><use href="#i-${nome}"/></svg>`
@@ -36,12 +42,15 @@ const treStelle = (n, classe) => `<span class="${classe}" aria-label="${n} stell
 const memoria = { leggi() { try { return JSON.parse(localStorage.getItem('spigolo')) ?? {} } catch { return {} } }, scrivi(v) { try { localStorage.setItem('spigolo', JSON.stringify(v)) } catch { /* memoria piena o vietata: si continua */ } } }
 const io = { livello: 'medio', voce: true, lato: 'user', voti: {}, storia: [], record: {}, ...memoria.leggi() }
 io.record ??= {}
+const nuovo = !io.storia?.length && !Object.keys(io.record).length && !io.pro // mai giocato: servono i primi passi
+const salva = () => memoria.scrivi(io), pro = new Progressi(io, salva), aiuto = new Aiuto(io, salva)
+if (!nuovo) io.pratico ??= true
 const GARE = PISTE.map((p) => ({ id: p.id, tipo: 'gara', nome: p.nome, gara: p, intro: `${p.nome}. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.`, guarda: ['Accucciati per andare forte', 'Salta sulle rampe'] }))
 const voce = new Voce(), suono = new Suono(); voce.accesa = io.voce; voce.voluta = io.timbro
-const LIBERO = { id: 'libero', tipo: 'libero', nome: 'Racines aperta', intro: 'Scia dove vuoi. In pista basta stare in posizione, piegati per curvare. In fondo a un impianto ti porta su lui. Tocca la cartina per cambiare zona.', guarda: ['Tocca la cartina per spostarti'] }
+const LIBERO = { id: 'libero', tipo: 'libero', nome: 'Racines aperta', intro: 'Scia dove vuoi. Segui la freccia.', guarda: ['Segui la freccia'] }
 let racines = null
 /** La montagna intera si prepara una volta sola, quando serve. */
-const apriRacines = () => (racines ??= scaricaRacines().then(async (dati) => { const mondo = new Aperto(scena.r, dati); await mondo.pronto; const giro = new Giro(mondo), mappa = new Mappa(mondo), extra = riempiRacines(mondo, mappa, io.stelle); giro.d.extra = (x, z) => extra.sorprese.quota(x, z); return { mondo, giro, mappa, extra } }).catch((e) => { racines = null; throw e }))
+const apriRacines = () => (racines ??= scaricaRacines().then(async (dati) => { const mondo = new Aperto(scena.r, dati); await mondo.pronto; const giro = new Giro(mondo), mappa = new Mappa(mondo), extra = riempiRacines(mondo, mappa, io.stelle, (i) => giro.uscita(i)); extra.gare.vinte = pro.p.gare; giro.d.extra = (x, z) => extra.sorprese.quota(x, z); return { mondo, giro, mappa, extra } }).catch((e) => { racines = null; throw e }))
 /** Senza fotocamera: uno sciatore tranquillo che segue la pista con curve larghe. */
 const giretto = () => (d, t) => {
   const p = d.dove ?? {}; let errore = 0
@@ -55,7 +64,10 @@ const schermo = (n) => { document.body.dataset.schermo = n }
 const orologio = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 // ───────── Casa
-const prossima = () => LEZIONI.find((l) => (io.voti[l.id] ?? 0) < 75) ?? LEZIONI.at(-1)
+const mie = () => LEZIONI.filter((l) => !l.livelli || l.livelli.includes(io.livello))
+/** Prima quello che manca; se è tutto fatto, la lezione che allena il punto di oggi. */
+const prossima = () => mie().find((l) => (io.voti[l.id] ?? 0) < 75) ?? LEZIONI.find((l) => l.fuoco?.[0] === pro.punto(null, contaDi)) ?? LEZIONI.at(-1)
+const contaDi = (id) => DIFETTI[id]?.conta ?? 0
 function casa(scuola = false) {
   chiudi(); schermo('casa'); scena.vaiCasa(); document.body.classList.toggle('aScuola', scuola === true)
   const p = prossima()
@@ -67,9 +79,34 @@ function casa(scuola = false) {
     const h = document.createElement('h3'); h.textContent = `Giorno ${g}`; e.append(h)
     for (const l of LEZIONI.filter((q) => q.giorno === g)) { const b = document.createElement('button'); b.className = 'lez'; b.innerHTML = `<span class="disco ${l.colore}">${l.n}</span><b>${l.nome}</b>${treStelle(stelleDi(io.voti[l.id]), 'stelline')}`; b.onclick = () => avvia(l); e.append(b) }
   }
+  const punto = scuola === true && DIFETTI[pro.punto(null, contaDi)]; $('puntoOggi').hidden = !punto
+  if (punto) $('puntoOggi').innerHTML = `<small>Il tuo punto di oggi</small><h3>${punto.titolo}</h3><p>${punto.come}</p><p><b>A casa.</b> ${punto.esercizio}</p><p><b>Sulla neve.</b> ${punto.neve}</p>`
+  const sf = pro.sfida(); $('sfidaCasa').innerHTML = `${ico(sf.fatta ? 'coppa' : sf.figura)}<span><small>${sf.fatta ? 'Sfida di oggi: fatta!' : 'Sfida di oggi'}</small><b>${sf.nome}</b></span>`
+  $('sfidaCasa').classList.toggle('fatta', sf.fatta); $('sfidaCasa').onclick = () => avvia(LIBERO); $('mioCasa').onclick = () => mio(); $('mioNome').textContent = pro.nomeGrado
   $('aperta').onclick = () => avvia(LIBERO); $('giretto').onclick = () => avvia(LIBERO, true)
   $('opzVoce').ariaPressed = io.voce; nomeFotocamera()
 }
+/** La pagina dello sciatore: grado, sfida, traguardi e armadio. Si torna da dove si era venuti. */
+function mio(torna = casa) {
+  schermo('mio'); scena.vaiConfronto(posaIdeale(0), 0, true); const E = $('mioFoglio'), alto = E.scrollTop
+  const riga = (t, fatto) => `<li class="${fatto ? 'fatto' : ''}">${ico(t.figura)}<span>${t.nome}</span><b>${fatto ? '✓' : t.fino > 1 ? `${String(t.n).replace('.', ',')}/${t.fino}` : ''}</b><i style="width:${Math.min(100, t.n / t.fino * 100)}%"></i></li>`, sf = pro.sfida(), fila = pro.fila()
+  E.innerHTML = `<div class="grado"><h2>${pro.nomeGrado}</h2><span>${ico('stella')}${pro.stelle()}</span><span>${ico('moneta')}${io.monete ?? 0}</span></div>
+    <h3 class="t">Sfida di oggi${fila > 1 ? ` · ${fila} giorni di fila` : ''}</h3><ul class="traguardi oro">${riga(sf, sf.fatta)}</ul>
+    <h3 class="t">Traguardi${pro.grado < 5 ? ` · 4 su 5 per salire` : ''}</h3><ul class="traguardi">${pro.traguardi().map((t) => riga(t, t.fatto)).join('')}</ul><div id="armadio"></div>`
+  for (const [f, nome] of [['tuta', 'Tuta'], ['sci', 'Sci'], ['testa', 'In testa']]) {
+    const h = Object.assign(document.createElement('h3'), { className: 't', textContent: nome }), F = document.createElement('div'); F.className = 'fila'; F.role = 'group'; F.ariaLabel = nome
+    for (const q of pro.capi(f)) {
+      const b = document.createElement('button'), esa = (c) => (typeof c === 'number' ? '#' + c.toString(16).padStart(6, '0') : c), tinte = f === 'testa' ? null : f === 'tuta' ? [q.c.giacca, q.c.spalle, q.c.pantaloni, q.c.filo].map(esa) : q.c
+      b.className = `capo ${q.addosso ? 'addosso' : ''} ${q.chiuso && !q.mio ? 'chiuso' : ''}`; b.ariaPressed = q.addosso
+      b.innerHTML = `${tinte ? `<i class="tinta ${f}" style="--1:${tinte[0]};--2:${tinte[1]};--3:${tinte[2]};--4:${tinte[3] ?? tinte[2]}"></i>` : `<svg class="ico"><use href="#i-t-${q.id}"/></svg>`}<span>${q.nome}</span><small>${q.addosso ? '✓' : q.mio ? 'Metti' : q.chiuso ? `Grado ${q.da + 1}` : `${ico('moneta')}${q.costa}`}</small>`
+      b.onclick = () => { const e = pro.prendi(f, q.id); if (e === 'caro' || e === 'chiuso') { suono.correggi(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return } suono.avvia(); suono.nota(e === 'comprato' ? 1046 : 784, 0.15); vestiti(); if (e === 'comprato') festa(); mio(torna) }
+      F.append(b)
+    }
+    $('armadio').append(h, F)
+  }
+  E.scrollTop = alto; $('mioChiudi').onclick = () => torna()
+}
+const vestiti = () => vesti(scena.tu, { tuta: pro.capo('tuta'), sci: pro.capo('sci'), testa: pro.capo('testa') })
 const nomeFotocamera = () => { $('opzCam').querySelector('small').textContent = io.lato === 'user' ? 'Davanti' : 'Dietro' }
 $('opzVoce').onclick = () => { io.voce = voce.accesa = !io.voce; memoria.scrivi(io); $('opzVoce').ariaPressed = io.voce; if (io.voce) voce.di('Ti seguo io') }
 $('opzCam').onclick = () => { io.lato = io.lato === 'user' ? 'environment' : 'user'; memoria.scrivi(io); nomeFotocamera(); if (S && !S.demo && posa.flusso) { posa.spegni(); posa.accendi(io.lato).then(() => posa.prepara()).catch((e) => intoppo(e, S.lezione)) } }
@@ -95,11 +132,13 @@ async function avvia(lezione, demo = false) {
   if (lezione.tipo === 'libero') apriRacines().catch(() => {})
   if (demo) { S.pilota = lezione.tipo === 'libero' ? giretto() : pilota(); return partenza() }
   schermo('prepara'); $('sagoma').classList.remove('ok'); $('grandeSpecchio').getContext('2d').clearRect(0, 0, 1e5, 1e5)
-  guida('Un attimo', 'Consenti la fotocamera', 0, '', 'camera')
+  const primaVolta = io.sicuro !== giornoDi() // una volta al giorno: spazio e riscaldamento
+  guida(primaVolta ? 'Fai spazio' : 'Un attimo', primaVolta ? 'Due metri liberi, niente tappeti' : 'Consenti la fotocamera', 0, '', 'camera')
   try {
     await posa.accendi(io.lato); if (S !== mia) return posa.spegni()
     await posa.prepara(); if (S !== mia) return
   } catch (e) { if (S === mia) intoppo(e, lezione); return }
+  if (primaVolta) { io.sicuro = giornoDi(); salva(); guida('Fai spazio', 'Due metri liberi, niente tappeti', 0, '', 'dritto'); await voce.di('Prima cosa: due metri liberi intorno a te, niente tappeti che scivolano. Scalda le gambe con dieci piegamenti leggeri. Se qualcosa fa male, fermati'); if (!voce.accesa) await new Promise((r) => setTimeout(r, 3500)); if (S !== mia) return; S.tardi = true }
   guida(lezione.tipo === 'profilo' ? 'Mettiti di profilo' : 'Fai qualche passo indietro', 'Telefono in piedi, all’altezza del bacino', 0, '', 'indietro')
   voce.di(lezione.tipo === 'profilo' ? 'Appoggia il telefono, allontanati, e mettiti di profilo' : 'Appoggia il telefono e fai qualche passo indietro. Devo vederti dalla testa ai piedi'); S.detto = performance.now() + 2500
 }
@@ -117,7 +156,7 @@ function intoppo(e, lezione) {
 let blocco = null
 async function veglia() { try { blocco = await navigator.wakeLock?.request('screen') } catch { /* lo schermo si spegnerà da solo */ } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S?.fase === 'scia') pausa('Hai lasciato l’app', false, 'pausa') } else if (S) veglia() })
-function chiudi() { document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); conti?.remove(); conti = null; document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
+function chiudi() { ombra?.esci(); S?.R?.extra.gare.lascia(); compito.className = ''; $('tabella').classList.remove('su'); coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); conti?.remove(); conti = null; document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
 
 // ───────── Preparazione: inquadratura e calibrazione, senza toccare lo schermo
 // `segno` sceglie la freccia sopra l'immagine e la figurina nell'anello.
@@ -138,6 +177,7 @@ function dici(chiave, testo, ogni = 5000) { const t = performance.now(); if (t <
 
 function prepara(c, dt) {
   const L = S.lezione, prof = L.tipo === 'profilo', male = S.corpo.inquadratura(c, prof)
+  if (io.sicuro !== giornoDi()) return // sto ancora dicendo di fare spazio
   disegnaSpecchio($('grandeSpecchio'), posa.video, c, { riempi: true, specchia: io.lato === 'user' })
   $('sagoma').classList.toggle('ok', !male)
   if (male) { S.ok = Math.max(0, S.ok - dt * 2); S.campioni = []; if (S.passo !== 'inquadra' && S.ok <= 0) S.passo = 'inquadra'; guida(...INDICA[male], 0, '', male); dici(male, INDICA[male][0]); return }
@@ -185,26 +225,37 @@ async function partenza() {
   suono.nota(1046, 0.35); schermo('sci'); scritti.clear(); contaMonete(); $('lezN').textContent = S.demo ? 'Demo' : L.nome
   document.body.classList.toggle('profilo', L.tipo === 'profilo'); document.body.classList.toggle('gara', L.tipo === 'gara'); $('specchio').style.display = S.demo ? 'none' : ''
   S.prec = S.m = S.fluida = null; $('punti').textContent = '0'
-  const comune = { livello: io.livello, parla: (t) => voce.di(t), suCorrezione: corregge }
+  const comune = { livello: io.livello, punto: S.demo ? null : pro.punto(null, contaDi), parla: (t) => voce.di(t), suCorrezione: corregge }
   trick.togli(); genteGara?.togli(); genteGara = null; S.gente = null; S.instabile = 0
   const terreno = (x, q) => scena.mondo.altezza(centro(q) + x, -q)
   if (R) {
-    S.R = R; S.giro = R.giro; S.d = R.giro.d; S.km = 0; S.risalite = 0; S.ogni = 0; S.maestro = new Maestro(comune); S.d.eventi.length = 0; S.d.max = 0
+    S.R = R; S.giro = R.giro; S.d = R.giro.d; S.km = 0; S.risalite = 0; S.ogni = 0; S.maestro = new Maestro({ ...comune, leggero: true }); S.d.eventi.length = 0; S.d.max = 0
     R.giro.parti(R.mondo.impianti.find((i) => i.nome === io.partenza) ?? R.mondo.impianti.find((i) => i.nome === 'Saxner'))
     scena.libero(R.mondo, R.giro); document.body.classList.add('libero')
-    R.extra.gare.lascia(); R.extra.gare.tregua = 6; S.gente = R.extra.gente; S.d.cade = !S.demo; S.d.caduta = null
-  } else if (L.tipo === 'gara') { const P = L.gara, pr = profilo(P.tratti); S.d = new Discesa({ pendenza: 13 }); S.d.profilo = pr; S.d.terreno = terreno; scena.gara(P, S.d, pr); S.gente = genteGara = genteInPista(scena, P.lunga); S.d.cade = !S.demo; S.punti = 0; S.combo = 1; S.io = 0; S.gettoni = 0; S.porte = 0; S.voli = 0 } else if (L.tipo === 'profilo') { S.maestro = new MaestroProfilo(comune); scena.vaiProfilo() } else { S.maestro = new Maestro({ ...comune, fuoco: S.demo ? null : L.fuoco }); S.d = new Discesa({ pendenza: L.pendenza, pista: L.pista }); S.d.terreno = terreno; scena.pista(L, S.d); S.ritmo = []; S.girate = 0; S.lato = 0 }
+    R.extra.gare.livello = io.livello; R.extra.guida.spento = S.demo; R.extra.guida.chiave = null; R.extra.guida.corsa = null; S.meta = 0; if (!S.demo && !io.pratico) S.passi = new PrimiPassi()
+    R.extra.gare.lascia(); R.extra.gare.tregua = S.passi ? 60 : 6; S.gente = R.extra.gente; S.d.cade = !S.demo; S.d.caduta = null
+  } else if (L.tipo === 'gara') { const P = L.gara, pr = profilo(P.tratti); S.d = new Discesa({ pendenza: 13 }); S.d.profilo = pr; S.d.terreno = terreno; scena.gara(P, S.d, pr); S.gente = genteGara = genteInPista(scena, P.lunga); S.d.cade = !S.demo; S.punti = 0; S.combo = 1; S.io = 0; S.gettoni = 0; S.porte = 0; S.voli = 0 } else if (L.tipo === 'profilo') { S.maestro = new MaestroProfilo(comune); scena.vaiProfilo() } else { S.maestro = new Maestro({ ...comune, fuoco: S.demo ? null : L.fuoco }); S.d = new Discesa({ pendenza: L.pendenza, pista: L.pista }); S.d.terreno = terreno; scena.pista(L, S.d); S.ritmo = []; S.girate = 0; S.lato = 0; S.frena = { t: 4, giu: false, ok: 0, n: 0 } }
   S.durata = L.tipo === 'libero' ? Infinity : L.tipo === 'gara' ? 600 : S.demo ? 62 : L.durata; S.ultimaPosa = performance.now(); S.fase = 'scia'
   avviso(L.guarda[0], 'info', 3500)
 }
 
-let spegni = 0
-function avviso(testo, tipo = '', ms = 2600) {
-  const a = $('avviso'), m = /^(Oro|Argento|Bronzo)! ([\d.,]+ s) · porte (\d+\/\d+)( · record)?$/.exec(testo)
+let spegni = 0, scade = 0, ombra = null
+// ───────── Premi: si contano subito, si festeggiano quando c'è un momento tranquillo
+const coda = []
+const SOPRA = { traguardo: 'Traguardo!', sfida: 'Sfida del giorno!', grado: 'Nuovo grado!' }
+function fatto(tipo, q) { if (!S || S.demo) return; coda.push(...pro.segna(tipo, q)); contaMonete() }
+function festeggia() {
+  if (!coda.length || performance.now() < scade + 400 || S.R?.extra.gare.attiva || S.R?.extra.gare.griglia || S.R?.extra.giochi.percorsi.attiva || S.d?.aria || S.d?.caduta || S.d?.trick || S.passi) return
+  const n = coda.shift(); avviso(n.nome, '', 3000, { premio: n.tipo === 'grado' ? 'coppa' : n.figura ?? 'stella', sopra: n.stelle ? '★'.repeat(n.stelle) : `${SOPRA[n.tipo]} +${n.premio}` }); suono.bene()
+  if (n.tipo === 'grado') { festa(); voce.di(`Nuovo grado: ${n.nome}`, { forza: false }) } else if (n.tipo === 'sfida') voce.di('Sfida del giorno fatta!', { forza: false })
+}
+/** dati.medaglia: { nome, tempo, porte, record, manca, ancora } — l'arrivo di una gara. dati.premio: la figurina di un traguardo. */
+function avviso(testo, tipo = '', ms = 2600, dati = {}) {
+  const a = $('avviso'), m = dati.medaglia; scade = performance.now() + ms
   if (m) { // l'arrivo di una gara diventa una medaglia
-    a.innerHTML = `<span class="disco-m">${ico('coppa')}</span><span class="m-nome">${m[1]}!</span><span class="m-tempo">${m[2]}</span><span class="m-sotto"><span>Porte ${m[3]}</span>${m[4] ? '<span class="nuovo">Record!</span>' : ''}</span>`
-    tipo = `medaglia ${m[1].toLowerCase()}`; festa()
-  } else a.textContent = testo
+    a.innerHTML = `<span class="disco-m">${ico('coppa')}</span><span class="m-nome">${m.nome}!</span><span class="m-tempo">${m.tempo}</span><span class="m-sotto"><span>Porte ${m.porte}</span>${m.record ? '<span class="nuovo">Record!</span>' : ''}${m.manca ? `<span class="manca">${m.manca}</span>` : ''}</span>${m.ancora ? '<span class="m-ancora">Mano su: ancora</span>' : ''}`
+    tipo = `medaglia ${m.nome.toLowerCase()}`; festa()
+  } else if (dati.premio) { a.innerHTML = `${ico(dati.premio)}<small></small><span></span>`; a.children[1].textContent = dati.sopra; a.children[2].textContent = testo; tipo = 'premio' } else a.textContent = testo
   a.className = `su ${tipo}`; clearTimeout(spegni); spegni = setTimeout(() => a.classList.remove('su'), ms)
 }
 let fineFesta = 0
@@ -214,7 +265,7 @@ function festa() {
   c.replaceChildren(...Array.from({ length: 40 }, (_, i) => { const e = document.createElement('i'); e.style.cssText = `left:${Math.random() * 100}%;background:${colori[i % 6]};animation-delay:${Math.random() * 0.5}s;--x:${Math.random() * 180 - 90}px;--r:${Math.random() * 900 - 450}deg`; return e }))
   clearTimeout(fineFesta); fineFesta = setTimeout(() => c.replaceChildren(), 3400)
 }
-function corregge({ testo, parte, bene }) { S.parte = parte ?? S.parte; S.bene = !!bene; S.parteFino = performance.now() + 2600; avviso(testo, bene ? 'bene' : ''); scena.evidenzia(bene ? (S.parte ?? 'tutto') : parte, bene); if (bene) suono.bene(); else suono.correggi() }
+function corregge({ testo, parte, bene }) { S.parte = parte ?? S.parte; S.bene = !!bene; S.parteFino = performance.now() + 2600; if (S.giro) avviso(testo, 'lieve', 2400); else avviso(testo, bene ? 'bene' : ''); scena.evidenzia(bene ? (S.parte ?? 'tutto') : parte, bene); if (bene) suono.bene(); else suono.correggi() }
 
 // Toccando lo specchio compaiono i numeri veri del telefono, per capire da dove viene un eventuale ritardo.
 let conti = null, etaMedia = 0
@@ -232,6 +283,8 @@ function mostraConti(t) {
 
 function vista(d) {
   if (!S) return
+  if (document.body.dataset.schermo === 'mio') return
+  S.ultimaVista = performance.now()
   if (conti) mostraConti(d.t)
   const c = S.corpo.leggi(d.punti, d.mondo, d.aspetto, d.t), ora = performance.now(), dt = limita((d.t - (S.tPosa ?? d.t)) / 1000, 0, 0.25); S.tPosa = d.t; S.c = c
   if (S.fase === 'prepara') return prepara(c, dt)
@@ -239,7 +292,12 @@ function vista(d) {
   const acceso = ora < (S.parteFino ?? 0)
   disegnaSpecchio($('specchio'), posa.video, c, { parte: acceso ? S.parte : null, bene: S.bene, specchia: io.lato === 'user' })
   if (!c) return
-  if (S.giro?.salita) return // in seggiovia ci si riposa
+  if (S.giro?.salita || S.ancora) { // una mano sola in alto: salta la salita, o rifai la gara
+    const g = S.giro.salita ? S.corpo.misura(c) : S.m, su = g?.manoS && g.visto > 0.35 && !g.polsiSu && !S.d.trick && (g.manoS.v > 0.5 && g.manoS.alta > 1.15 && g.manoD.alta < 0.75 || g.manoD.v > 0.5 && g.manoD.alta > 1.15 && g.manoS.alta < 0.75)
+    S.ultimaPosa = ora; S.unaMano = su ? (S.unaMano ?? 0) + dt : 0
+    if (S.unaMano > 0.7) { S.unaMano = 0; if (S.giro.salita) $('salta').onclick(); else rifai() }
+    if (S.giro.salita) return // in seggiovia ci si riposa
+  }
   if (S.salto && S.fase === 'scia' && S.d) { const g = S.corpo.grezze(c); if (g.visto > 0.35 && S.salto.passo(g, d.t) === 'stacco') S.d.salta() }
   const prof = S.lezione.tipo === 'profilo', m = prof ? S.corpo.profilo(c) : S.corpo.misura(c); if (!m) return
   // Girato di lato per frenare, la gamba lontana si vede poco: non è un buon motivo per fermare il gioco.
@@ -251,7 +309,12 @@ function vista(d) {
   S.prec = S.m; S.m = m
   if (S.lezione.tipo === 'gara') return
   if (prof) { S.stato = S.maestro.passo(m, dt); controlli(S.stato) } else {
-    if (!S.d.aria && !S.salto?.aria && !S.d.caduta && !S.d.trick && !frenando(S.d)) S.maestro.passo(m, S.d.spigolo, dt)
+    if (!S.d.aria && !S.salto?.aria && !S.d.caduta && !S.d.trick && !frenando(S.d)) {
+      const M = S.maestro, n = M.curve.length, X = S.R?.extra
+      if (X) M.muto = !!(S.passi || X.gare.attiva || X.gare.griglia || X.giochi.percorsi.attiva || ora < scade || S.tempo < 12)
+      M.passo(m, S.d.spigolo, dt)
+      if (X && M.curve.length > n) { const buona = M.pulite > 0; X.guida.curva(buona); if (buona) fatto('curva') }
+    }
     if (S.lezione.molla) S.ritmo.push([(m.piegaS + m.piegaD) / 2, 0.5 - 0.5 * Math.cos(S.d.s * 0.2992)])
     if (m.spostato > 1.3) { S.fuori = (S.fuori ?? 0) + dt; if (S.fuori > 2) { S.fuori = -8; voce.di('Torna sul segno di partenza'); avviso('Torna sul segno di partenza', 'info') } } else S.fuori = Math.min(0, (S.fuori ?? 0) + dt)
   }
@@ -259,7 +322,7 @@ function vista(d) {
 
 function controlli(st) { const u = $('controlli'); if (u.children.length !== st.length) u.innerHTML = st.map(() => '<li><b></b><span></span></li>').join(''); st.forEach((q, i) => { const li = u.children[i]; li.className = q.ok ? 'ok' : ''; li.firstChild.textContent = q.val; li.lastChild.textContent = q.nome }) }
 
-function pausa(testo, auto = false, figura = auto ? 'persa' : 'mani') { if (!S || S.fase !== 'scia') return; S.fase = 'pausa'; S.auto = auto; S.tornato = 0; $('pausaT').textContent = testo; $('pausaIco').setAttribute('href', `#i-${figura}`); document.body.classList.add('inPausa'); suono.ferma(); voce.di(auto ? 'Non ti vedo più. Torna davanti alla fotocamera' : 'Pausa') }
+function pausa(testo, auto = false, figura = auto ? 'persa' : 'mani') { if (!S || S.fase !== 'scia') return; S.fase = 'pausa'; S.auto = auto; S.tornato = 0; $('pausaT').textContent = testo; $('pausaIco').setAttribute('href', `#i-${figura}`); document.body.classList.add('inPausa'); suono.ferma(); $('ricomincia').hidden = !S.giro || !(S.R.extra.gare.attiva || S.ancora); voce.di(auto ? 'Non ti vedo più. Torna davanti alla fotocamera' : 'Pausa') }
 function riprendi() { if (S?.fase !== 'pausa') return; S.fase = 'scia'; S.ultimaPosa = performance.now(); document.body.classList.remove('inPausa', 'cartina'); suono.nota(784, 0.2); voce.di('Si riparte') }
 
 /** Dalle misure alla posa dello sciatore 3D. */
@@ -305,7 +368,7 @@ function gioca() {
 function eventi() {
   for (const e of S.d.eventi.splice(0)) {
     if (e.tipo === 'atterra' && e.durata > 0.15) suono.atterra(e.durata)
-    if (e.tipo === 'caduta') { S.combo = 1; suono.botta(); avviso(PERCHE[e.causa], 'caduta', 3400); voce.di(PERCHE[e.causa]) }
+    if (e.tipo === 'caduta') { S.combo = 1; suono.botta(); avviso(PERCHE[e.causa], 'caduta', 3000); voce.di(PERCHE[e.causa]); if (S.giro) fatto('caduta') }
     else if (e.tipo === 'rialzo') avviso('Di nuovo in piedi', 'info', 1100)
     else if (e.tipo === 'stacco') suono.nota(660, 0.12)
     else if (e.tipo === 'atterra' && e.durata > 0.35) { if (S.lezione.tipo === 'gara') { S.punti += Math.round(e.durata * 200); S.voli++ } avviso(`Volo ${e.durata.toFixed(1).replace('.', ',')} s`, 'info', 1400) }
@@ -331,19 +394,50 @@ function salti(dt) {
   if (S.giro?.salita || !(S.giro || S.lezione.tipo === 'gara')) return
   const e = trick.passo(dt, S.d, S.m, S.giro ? S.R.extra.sorprese.davanti(S.d.x, S.d.z, S.d.rotta) : saltoDavanti(S.lezione.gara, S.d), S.demo)
   if (e?.tipo === 'annuncio') { suono.nota(784, 0.1); suono.nota(1175, 0.18, 0.1, 0.14); voce.di(`${e.t.nome}! ${e.t.come}`, { forza: false, ritmo: 1.2 }) }
-  else if (e?.tipo === 'fatto') { if (S.lezione.tipo === 'gara') S.punti += 500 * S.combo; suono.bene(); avviso(`${e.t.nome}! +500`, 'trick', 1800); voce.di('Trick!') }
+  else if (e?.tipo === 'fatto') { if (S.lezione.tipo === 'gara') S.punti += 500 * S.combo; suono.bene(); if (S.giro) { azioni.moneta(5); fatto('trick', e.t.id) } avviso(S.giro ? `${e.t.nome}! +5` : `${e.t.nome}! +500`, 'trick', 1800); voce.di('Trick!') }
 }
 const scatola = Object.assign(document.createElement('div'), { id: 'garaBox' }); $('sci').append(scatola)
 const caselle = ['nome', 'crono', 'dato', 'dato'].map((c) => Object.assign(document.createElement('span'), { className: c })); scatola.append(...caselle)
-// La gara scrive una riga sola («nome · tempo · porte · metri»): qui diventa un cronometro grande.
-let rigaGara = ''
-const riquadro = { classList: scatola.classList, set textContent(v) {
-  if (v === rigaGara) return
-  const q = (rigaGara = v).split(' · '), metri = q.pop(), porte = q.pop(), crono = q.pop()
-  ;[q.join(' · '), crono, porte, metri].forEach((t, i) => { if (caselle[i].textContent !== t) caselle[i].textContent = t })
+// Gara o percorso in corso: { nome, crono, dati: [porte, distacco o metri], bene }. bene: sei davanti (true), dietro (false) o non si sa.
+const riquadro = { classList: scatola.classList, mostra({ nome, crono, dati, bene = null }) {
+  ;[nome, `${crono.toFixed(1).replace('.', ',')} s`, ...dati].forEach((t, i) => { if (caselle[i].textContent !== t) caselle[i].textContent = t })
+  const c = bene === null ? 'dato' : bene ? 'dato davanti' : 'dato dietro'; if (caselle[3].className !== c) caselle[3].className = c
 } }
 const contaMonete = () => { $('monete').textContent = io.monete ?? 0 }
-const azioni = { mano: (i) => scena.tu.punti.manine && scena.tu.gruppo.localToWorld(scena.tu.punti.manine[i].clone()), moneta: (n) => { io.monete = (io.monete ?? 0) + n; contaMonete(); memoria.scrivi(io) }, avviso, voce, suono, riquadro, record: io.record, salva: () => memoria.scrivi(io), stelle: (v) => { io.stelle = v; memoria.scrivi(io) } }
+const azioni = { mano: (i) => scena.tu.punti.manine && scena.tu.gruppo.localToWorld(scena.tu.punti.manine[i].clone()), moneta: (n) => { io.monete = (io.monete ?? 0) + n; contaMonete(); memoria.scrivi(io) }, avviso, voce, suono, riquadro, record: io.record, salva, stelle: (v) => { io.stelle = v; coda.push(...pro.controlla()); contaMonete(); salva() }, fatto, ombra: inCorsa, ancora: (g) => { S.ancora = { g, t: 9 } } }
+/** Chi scende con te in gara: il tuo record, chiaro come il ghiaccio, o un rivale del colore della medaglia che porta. */
+const GHIACCIO = { giacca: 0xbfe4ff, spalle: 0xf4fbff, pantaloni: 0x9ccdf0, filo: 0xffffff }, METALLO = [0, 0xc77436, 0xc3ccd8, 0xf2b711]
+function inCorsa(rif) {
+  if (!rif) return ombra?.esci()
+  S.ancora = null; ombra ??= new Ombra(scena, posaIdeale); if (S.demo) return
+  ombra.entra(rif, rif.mio ? GHIACCIO : { giacca: METALLO[rif.medaglia], spalle: 0x1c222b, pantaloni: 0x1c222b, filo: METALLO[rif.medaglia] })
+}
+/** Di nuovo al cancelletto della stessa gara. */
+function rifai() {
+  const g = S.R.extra.gare, q = S.ancora?.g ?? g.attiva?.g; if (!q) return
+  S.ancora = null; $('avviso').classList.remove('su'); scade = 0; allaPartenza(q); if (S.fase === 'pausa') riprendi()
+}
+function allaPartenza(g) { const G = S.R.extra.gare, P = G.posto(g, -3); ombra?.esci(); S.R.extra.giochi.percorsi.lascia(); S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); G.allinea(g); S.d.trattieni = true; scena.salta = true; scena.trAp.azzera(); scena.ap.prepara(P.x, P.z) }
+$('ricomincia').onclick = () => rifai()
+
+/** I primi passi: la carta con la figurina, un gesto per volta. */
+const compito = $('compito')
+function impara(dt) {
+  const e = S.passi.passo(dt, S.m, S.d); if (!e) return
+  if (e.tipo === 'nuovo') { compito.innerHTML = `${e.p.id === 'freccia' ? ico('freccia') : figura(e.p)}<b>${e.p.nome}</b><span class="punti">${'<i></i>'.repeat(6)}</span>`; for (let i = 0; i < e.i; i++) compito.lastChild.children[i].className = 'ok'; compito.className = 'su'; voce.di(e.p.voce) }
+  else if (e.tipo === 'riuscito') { compito.classList.add('ok'); compito.lastChild.children[e.i].className = 'ok'; suono.bene() }
+  else if (e.tipo === 'fine') { compito.className = ''; const n = S.passi.riusciti; S.passi = null; io.pratico = true; azioni.moneta(n * 5); S.R.extra.gare.tregua = 0; avviso(`Pronto! +${n * 5}`, 'bene', 1800); voce.di('Sei pronto. La montagna è tua'); festa() }
+}
+
+/** Dove andare: la sfida di oggi, poi il traguardo più vicino. La guida trova la strada. */
+function scegliMeta() {
+  const s = pro.sfida(), t = pro.prossimi().find((q) => q.dove), G = S.R.extra.guida, corsa = G.corsa
+  let dove = !s.fatta && !(t && pro.grado === 0) ? s.dove : t?.dove ?? 'pista'
+  if (G.campo && !G.strada && !corsa) S.altrove = 20 // da qui non ci si arriva: intanto una pista che c'è
+  if ((S.altrove = (S.altrove ?? 0) - 1) > 0) dove = 'pista'
+  if (corsa) { const [x, z] = corsa.punti.at(-1); G.cerca(`giu:${corsa.nome}`, [{ x, z, y: scena.ap.grezza(x, z), nome: corsa.nome.replace(/^Collegamento /, ''), figura: 'sci' }]); return }
+  const p = pro.p; G.cerca(`${dove}:${Object.keys(p.piste).length}:${Object.values(p.gare).join('')}:${Object.keys(p.vie).length}:${io.stelle?.length ?? 0}`, mete(dove, { extra: S.R.extra, mondo: scena.ap, piste: G.piste, pro: p, stelle: io.stelle }))
+}
 let prima = 0
 function ciclo(t) {
   requestAnimationFrame(ciclo)
@@ -354,13 +448,14 @@ function ciclo(t) {
   const s = document.body.dataset.schermo
   if (s === 'prepara') return // qui si vede solo la fotocamera: la grafica 3D riposa
   if (S?.fase === 'scia') {
-    S.tempo += dt
-    if (S.demo) { S.m = S.pilota(S.d, S.tempo, dt); S.m.t = performance.now(); S.maestro?.passo(S.m, S.d.spigolo, dt) } else if (performance.now() - S.ultimaPosa > 1800) pausa('Torna davanti: riparto da solo', true)
+    S.tempo += dt; S.passato = dt
+    if (S.demo) { S.m = S.pilota(S.d, S.tempo, dt); S.m.t = performance.now(); S.maestro?.passo(S.m, S.d.spigolo, dt) } else if (performance.now() - S.ultimaPosa > (performance.now() - (S.ultimaVista ?? 0) > 700 ? 5000 : 1800)) pausa('Torna davanti: riparto da solo', true) // se è il telefono a rallentare, non è colpa tua: si aspetta di più
     if (S.m) S.fluida = morbida(S.fluida, adesso(performance.now()), 1 - Math.exp(-dt * 90))
     if (S.d) {
-      if (S.giro) { const cambio = S.giro.passo(S.fluida, dt); if (cambio) risalita(cambio); if (!S.giro.salita) S.km += S.d.v * dt / 1000; racconta(dt) } else S.d.passo(S.fluida, dt)
+      if (S.giro) { const cambio = S.giro.passo(S.fluida, dt); if (cambio) risalita(cambio); if (!S.giro.salita) { const m = S.d.v * dt / 1000; S.km += m; if ((S.kmOra = (S.kmOra ?? 0) + m) > 0.1) { fatto('km', S.kmOra); S.kmOra = 0 } if (!S.demo) aiuto.passo(dt, S.d); accompagna(dt) } racconta(dt) } else S.d.passo(S.fluida, dt)
       if (!S.giro?.salita) incontri(S, dt, azioni)
-      salti(dt); atterraggio()
+      if (!S) return
+      salti(dt); atterraggio(); if (S.giro) festeggia()
       if ((S.d.rischio ?? 0) > 0.45 && S.tempo > S.instabile) { S.instabile = S.tempo + 3; avviso('Attento!', 'occhio', 1100); suono.correggi() }
       const fermo = !!S.giro?.salita; suono.scia(fermo ? 0 : S.d.v, S.d.aria || fermo ? 0 : S.d.spigolo, S.d.aria || fermo ? 0 : S.d.sbando, fermo ? null : S.d); eventi(); if (S.lezione.tipo !== 'gara' && !S.giro) chiama()
       scrivi('pendenza', Math.round(S.d.gradi))
@@ -378,14 +473,26 @@ function ciclo(t) {
     scrivi('tempo', orologio(S.lezione.tipo === 'gara' || S.giro ? S.tempo : Math.max(0, S.durata - S.tempo)))
     if (S.tempo >= S.durata) { termina(); return }
   }
-  if (S?.fase !== 'pausa') scena.passo(dt, S?.fluida ? (S.lezione.tipo === 'profilo' ? posaProfilo(S.fluida) : posaDa(S.fluida)) : posaIdeale(0))
+  if (s === 'mio') scena.passo(dt, posaIdeale(0)); else if (S?.fase !== 'pausa') scena.passo(dt, S?.fluida ? (S.lezione.tipo === 'profilo' ? posaProfilo(S.fluida) : posaDa(S.fluida)) : posaIdeale(0))
 }
 
+/** Nel mondo aperto: i primi passi, il fantasma, e una mano se ti sei perso. */
+function accompagna(dt) {
+  const X = S.R.extra, d = S.d, G = X.gare
+  if (S.passi) impara(dt)
+  if (G.attiva) ombra?.passo(G.attiva.t, d)
+  if (S.ancora && (S.ancora.t -= dt) <= 0) S.ancora = null
+  if (S.demo) return
+  const via = X.guida.perso(dt, d, { margine: d.dove?.margine ?? 0, frena: frenando(d), occupato: !!(G.attiva || G.griglia || X.giochi.percorsi.attiva || S.passi || S.fermati) })
+  if (via) { S.giro.vai(...via); d.immune = 2; scena.salta = true; scena.trAp.azzera(); scena.ap.prepara(d.x, d.z); avviso('Ti riporto in pista', 'info', 1800); voce.di('Ti riporto in pista') }
+}
+/** In seggiovia si guarda a che punto sei. */
+function tabella() { $('tabella').innerHTML = `<h3>${pro.nomeGrado}</h3>${[{ ...pro.sfida(), oggi: true, fatto: pro.sfida().fatta }, ...pro.traguardi()].map((t) => `<div class="${t.fatto ? 'fatto' : ''} ${t.oggi ? 'oggi' : ''}">${ico(t.figura)}<span>${t.nome}</span><b>${t.fatto ? '✓' : t.fino > 1 ? `${String(t.n).replace('.', ',')}/${t.fino}` : ''}</b></div>`).join('')}` }
 /** Seggiovia: si sale da soli, si riparte in cima. */
 function risalita(cambio) {
   const i = S.giro.salita?.imp ?? S.giro.arrivato
-  if (cambio === 'sali') { S.risalite++; document.body.classList.add('seggiovia'); avviso(`${i.tipo === 'cabinovia' ? 'Cabinovia' : 'Seggiovia'} ${i.nome}`, 'info', 2600); voce.di('Si sale'); return }
-  document.body.classList.remove('seggiovia'); scena.salta = true; scena.trAp.azzera(); scena.ap.prepara(S.d.x, S.d.z); avviso(`In cima: ${i.nome}`, 'info', 2200)
+  if (cambio === 'sali') { S.risalite++; S.ancora = null; fatto('risalita'); if (!S.demo) { tabella(); $('tabella').classList.add('su') } document.body.classList.add('seggiovia'); avviso(`${i.tipo === 'cabinovia' ? 'Cabinovia' : 'Seggiovia'} ${i.nome}`, 'info', 2600); voce.di('Si sale'); return }
+  $('tabella').classList.remove('su'); document.body.classList.remove('seggiovia'); scena.salta = true; scena.trAp.azzera(); scena.ap.prepara(S.d.x, S.d.z); avviso(`In cima: ${i.nome}`, 'info', 2200)
 }
 $('salta').onclick = () => { if (S?.giro?.salita) S.giro.salita.s = S.giro.salita.imp.L }
 
@@ -395,9 +502,20 @@ function racconta(dt) {
   S.ogni = 0.2
   const sal = S.giro.salita, p = !sal && S.giro.pista(), t = $('nomePista'), M = scena.ap
   const x = sal ? M.puntoFune(sal.imp, sal.s) : [S.d.x, S.d.z], quota = Math.round((sal ? M.quotaFune(sal.imp, sal.s) : M.altezza(S.d.x, S.d.z)) + M.M.h0)
-  t.firstChild.style.background = p ? '#' + TINTA[p.c].toString(16).padStart(6, '0') : 'transparent'
-  t.lastChild.textContent = `${sal ? sal.imp.nome : p ? [p.r, p.n || 'Pista'].filter(Boolean).join(' ') : 'Fuori pista'} · ${quota} m`
+  const qui = t.lastElementChild; metti('tinta', p ? '#' + TINTA[p.c].toString(16).padStart(6, '0') : 'transparent', (c) => { qui.firstChild.style.background = c })
+  metti('dove', `${sal ? sal.imp.nome : p ? [p.r, p.n || 'Pista'].filter(Boolean).join(' ') : 'Fuori pista'} · ${quota} m`, (v) => { qui.lastChild.textContent = v })
   S.R.mappa.piccola($('minimappa'), x[0], x[1], sal ? Math.atan2(sal.imp.ux, -sal.imp.uz) : S.d.rotta)
+  if (S.demo || sal || S.passi?.i < 5) return metti('meta', '', () => t.classList.remove('meta-su'))
+  // la meta: una freccia, un nome, i metri
+  const G = S.R.extra.guida, finita = G.guarda(S.d); G.spento = !!(S.R.extra.gare.griglia || S.R.extra.giochi.percorsi.attiva)
+  if (finita) { fatto('pista', finita); coda.unshift({ tipo: 'pista', nome: finita.nome.replace(/^Collegamento /, ''), figura: 'sci', stelle: finita.stelle }) }
+  if ((S.meta -= 0.2) <= 0) { S.meta = 1; scegliMeta() }
+  const V = G.strada, imp = V?.imp, nome = V && (imp ? imp.nome : V.meta.nome), giro = V && G.verso(S.d)
+  metti('meta', nome ?? '', (n) => { t.classList.toggle('meta-su', !!n); $('metaNome').textContent = n; if (n) $('metaIco').setAttribute('href', `#i-${imp ? 'impianto' : V.meta.figura}`) })
+  if (!V) return
+  metti('metaM', `${V.lunga > 995 ? (V.lunga / 1000).toFixed(1).replace('.', ',') + ' k' : Math.max(10, Math.round(V.lunga / 10) * 10) + ' '}m`, (m) => { $('metaM').textContent = m }); metti('metaG', Math.round(giro * 57.3 / 5) * 5, (g) => { $('metaF').style.rotate = `${g}deg` })
+  const c = $('minimappa').getContext('2d'), L = 240, [a, b] = S.R.mappa.P(x), k = L / 160
+  c.strokeStyle = '#ffc62b'; c.lineWidth = 7; c.lineCap = c.lineJoin = 'round'; c.setLineDash([1, 13]); c.beginPath(); c.moveTo(L / 2, L / 2); for (const q of V.punti) { const [u, v] = S.R.mappa.P(q); c.lineTo(L / 2 + (u - a) * k, L / 2 + (v - b) * k) } c.stroke(); c.setLineDash([])
 }
 
 const disegnaCartina = () => S.R.mappa.grande($('cartina').querySelector('canvas'), S.d.x, S.d.z, S.d.rotta)
@@ -416,16 +534,24 @@ $('minimappa').onclick = () => {
   const fila = (nome, figli) => { const f = document.createElement('div'); f.className = 'fila'; f.role = 'group'; f.ariaLabel = nome; f.append(...figli); return f }
   const impianti = M.impianti.map((i) => meta('', 'impianto', i.nome, `${Math.round(M.grezza(...i.monte) + M.M.h0)} m`, () => { S.giro.parti(i); io.partenza = i.nome; memoria.scrivi(io); arriva() }))
   const salti = parco ? [meta('parco', 'salto', 'Snowpark', '5 salti', () => { gare.lascia(); S.giro.vai(parco.x - parco.tx * 24, parco.z - parco.tz * 24, Math.atan2(parco.tx, -parco.tz)); arriva() })] : []
-  const corse = gare.lista.map((g) => { const meglio = io.record[`aperta:${g.nome}`]; return meta('gara', 'gara', g.nome.replace(/^Collegamento /, ''), meglio ? `<b>★ ${decimo(meglio)} s</b>` : `${g.tipo} · ${Math.round(g.lunga)} m`, () => { const P = gare.posto(g, -11); gare.lascia(); gare.tregua = 0; S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); arriva() }) })
+  const corse = gare.lista.map((g) => { const meglio = io.record[`aperta:${g.nome}`], m = pro.p.gare[g.nome] ?? 0, [oro, argento] = gare.soglie(g); return meta(`gara ${(MEDAGLIE[m] || 'niente').toLowerCase()}`, m ? 'coppa' : 'gara', g.nome.replace(/^Collegamento /, ''), `${meglio ? `<b>${decimo(meglio)}</b> · ` : ''}${m >= 3 ? 'Oro' : `${m === 2 ? 'Oro' : 'Argento'} ${decimo(m === 2 ? oro : argento)} s`}`, () => { allaPartenza(g); arriva() }) })
+  const sf = pro.sfida(); $('striscia').innerHTML = `${ico(sf.fatta ? 'coppa' : sf.figura)}<span>${sf.nome}</span><b>${sf.fatta ? '✓' : `${String(sf.n).replace('.', ',')}/${sf.fino}`}</b>`
   const giochi = S.R.extra.giochi, segreti = giochi.mete().map((q) => { const meglio = io.record[`segreto:${q.id}`], b = meta('segreto', 'stella', q.nome, meglio ? `<b>★ ${decimo(meglio)} s</b>` : `${q.lunga} m`, () => { gare.lascia(); giochi.percorsi.lascia(); S.giro.vai(...q.vai); arriva() }); b.firstElementChild.replaceWith(q.icona()); return b })
   $('partenze').replaceChildren(fila('Impianti', impianti), ...(innerWidth > innerHeight && innerHeight < 600 ? [fila('Percorsi segreti, gare e snowpark', [...segreti, ...salti, ...corse])] : [fila('Percorsi segreti', segreti), fila('Gare e snowpark', [...salti, ...corse])]))
   disegnaCartina()
 }
+$('opzMio').onclick = () => { if (S?.fase === 'pausa') mio(() => { schermo('sci'); scena.libero(scena.ap, S.giro); scena.salta = true; disegnaCartina() }) }
 $('chiudiCartina').onclick = () => riprendi()
 
 /** Il maestro chiama le prime curve, finché il ritmo è tuo. */
 function chiama() {
   const L = S.lezione, d = S.d
+  if (L.frena && !S.demo) { // «Frena» e «Vai», a turno: conta quante volte ti fermi davvero
+    const F = S.frena; F.t -= S.passato
+    if (F.giu && (d.v < 1.2 || F.t <= 0)) { if (d.v < 1.2) { F.ok++; suono.bene(); avviso('Fermo! Perfetto', 'bene', 1500) } F.giu = false; F.t = 6.5; setTimeout(() => { if (S?.frena === F) voce.di('Vai', { forza: false }) }, 900) }
+    else if (!F.giu && F.t <= 0) { F.giu = true; F.t = 6; F.n++; avviso('Frena!', 'occhio', 1800); voce.di('Frena') }
+    return
+  }
   if (L.molla) { const alto = Math.sin((d.s + d.v * 0.55) * 0.2992) > 0 ? 1 : -1; if (alto !== S.lato && S.girate < 8) { S.lato = alto; S.girate++; if (S.tempo > 3 && S.maestro.tempo - S.maestro.ultimaVoce > 1.6) voce.di(alto > 0 ? 'Giù' : 'Su') } return }
   if (!L.pista?.a || S.demo) return
   const k = d.s + d.v * 0.9, curv = d.linea(k + 3) + d.linea(k - 3) - 2 * d.linea(k), l = Math.abs(curv) > 0.05 ? Math.sign(curv) : S.lato
@@ -443,7 +569,7 @@ function sali(el) {
 }
 
 function termina() {
-  const s = S; s.fase = 'fine'; posa.spegni(); suono.ferma(); document.body.classList.remove('inPausa'); const L = s.lezione, E = $('esito')
+  const s = S; s.fase = 'fine'; ombra?.esci(); s.R?.extra.gare.lascia(); compito.className = ''; $('tabella').classList.remove('su'); posa.spegni(); suono.ferma(); document.body.classList.remove('inPausa'); const L = s.lezione, E = $('esito')
   let voto, frase, sotto = '', html = ''
   const tessera = (figura, valore, nome) => `<div>${ico(figura)}<b>${valore}</b><small>${nome}</small></div>`
   const barra = (n, v) => `<div class="barra ${v < 50 ? 'male' : v < 75 ? 'medio' : ''}"><span>${n}</span><div><i style="width:${v}%"></i></div><b>${v}</b></div>`
@@ -469,11 +595,13 @@ function termina() {
     document.body.classList.remove('libero', 'seggiovia', 'cartina')
     if (L.tipo === 'libero') html += `<div class="tessere">${tessera('sci', s.km.toFixed(1).replace('.', ','), 'km')}${tessera('velocita', Math.round(s.d.max * 3.6), 'km/h')}${tessera('impianto', s.risalite, 'Risalite')}${tessera('tempo', orologio(s.tempo), 'Tempo')}</div>`
     if (L.molla) { const c = correlazione(s.ritmo); if (c !== null) { r.voti.ritmo = Math.round(limita(35 + c * 75, 0, 100)); r.voto = Math.round((r.voto + r.voti.ritmo * 2) / 3) } }
-    voto = r.voto ?? 0; const D = r.difetti[0], d = D && DIFETTI[D.id], [sn, de] = r.lati
+    if (L.frena && s.frena?.n) { r.voti.ritmo = Math.round(100 * s.frena.ok / s.frena.n); r.voto = Math.round(((r.voto ?? r.voti.ritmo) + r.voti.ritmo * 2) / 3) }
+    const oggi = s.demo ? null : pro.punto(r.gravita, contaDi)
+    voto = r.voto ?? 0; const D = r.difetti.find((q) => q.id === oggi) ?? r.difetti[0], d = D && DIFETTI[D.id], [sn, de] = r.lati
     frase = r.voto === null ? 'Troppo breve per giudicare. Riprova una discesa intera.' : d ? `Da migliorare per prima cosa: ${d.titolo.toLowerCase()}.` : 'Discesa pulita. Nessun difetto da correggere.'
     sotto = r.voto === null ? 'Troppo breve: riprova' : d ? '' : 'Discesa pulita!'
-    if (d) html += `<div class="primo"><h3>${d.titolo}</h3><details><summary>Come si fa</summary><p>${d.come}</p><dl><dt>Perché</dt><dd>${d.perche}</dd><dt>Esercizio</dt><dd>${d.esercizio}</dd></dl></details></div>`
-    const voci = Object.entries(r.voti).map(([k, v]) => barra(ABILITA[k] ?? 'Ritmo sulle gobbe', v)).join('')
+    if (d) html += `<div class="primo"><small>Il tuo punto di oggi</small><h3>${d.titolo}</h3><p class="voce">${d.voce(0, r.peggio?.m ?? s.m ?? {})}</p>${D.giuste[1] > 3 ? `<p>Giusto ${D.giuste[0]} volte su ${D.giuste[1]}</p>` : ''}<details><summary>Come si fa</summary><p>${d.come}</p><dl><dt>Perché</dt><dd>${d.perche}</dd><dt>A casa</dt><dd>${d.esercizio}</dd><dt>Sulla neve</dt><dd>${d.neve}</dd></dl></details></div>`
+    const voci = Object.entries(r.voti).map(([k, v]) => barra(ABILITA[k] ?? (L.frena ? 'Frenate riuscite' : 'Ritmo sulle gobbe'), v)).join('')
     if (voci) html += `<h3 class="t">Come hai sciato</h3>${voci}`
     let numeri = ''
     if (sn.n && de.n) {
@@ -488,7 +616,7 @@ function termina() {
     if (w) { const p = DIFETTI[w.id].parte; scena.evidenzia(typeof p === 'function' ? p(w.lato) : p); scena.evid.f = 4 }
   }
   const prima = io.voti[L.id]
-  if (!s.demo && voto) { io.voti[L.id] = Math.max(prima ?? 0, voto); io.storia = [...io.storia, { l: L.id, v: voto, t: Date.now() }].slice(-60); memoria.scrivi(io) }
+  if (!s.demo && voto) { io.voti[L.id] = Math.max(prima ?? 0, voto); io.storia = [...io.storia, { l: L.id, v: voto, t: Date.now() }].slice(-60); pro.controlla(); memoria.scrivi(io) }
   const meglio = Math.max(prima ?? 0, voto), riga = [sotto, !s.demo && prima ? `Migliore: ${meglio}` : ''].filter(Boolean).join(' · ')
   E.innerHTML = `<div class="voto1">${treStelle(stelleDi(voto), 'tre')}<div class="anello-voto" style="--p:${voto}"><b class="punti-voto">${voto}</b></div><h2>${s.demo ? 'Demo' : L.nome}</h2>${riga ? `<p>${riga}</p>` : ''}</div>${html}`
   const dopo = LEZIONI[LEZIONI.indexOf(L) + 1], bravo = voto >= 75 && dopo && !s.demo && L.tipo !== 'libero'
@@ -501,6 +629,6 @@ function termina() {
 // ───────── Avvio
 await Promise.race([document.fonts.load('700 40px "Barlow Condensed"'), new Promise((r) => setTimeout(r, 1500))])
 await new Promise((r) => setTimeout(r, 30))
-try { scena = new Scena($('pista')); casa(); await scena.mondo.pronto; requestAnimationFrame(ciclo) } catch (e) { console.error(e); $('attesaT').textContent = 'Questo browser non riesce a mostrare la grafica 3D. Prova con Chrome aggiornato.' }
-if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, LEZIONI, GARE, LIBERO, io }
+try { scena = new Scena($('pista')); vestiti(); casa(); await scena.mondo.pronto; requestAnimationFrame(ciclo) } catch (e) { console.error(e); $('attesaT').textContent = 'Questo browser non riesce a mostrare la grafica 3D. Prova con Chrome aggiornato.' }
+if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, pro, aiuto, mio, rifai, allaPartenza, incontri: azioni, get ombra() { return ombra }, LEZIONI, GARE, LIBERO, io }
 if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js').catch((e) => console.warn(e))
