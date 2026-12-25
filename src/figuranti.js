@@ -2,7 +2,7 @@
 // chi entra ed esce dalle cabine con la porta aperta, e l'addetto che va avanti e indietro. Sono le stesse persone che poi
 // si vedono sedute, quindi il passaggio dal nastro al sedile non salta. Tutto è funzione del tempo del convoglio: niente stato.
 import * as THREE from 'three'
-import { materialeGente, CAMMINATORI, PASSO } from './folla.js'
+import { materialeGente, gruppoDiGente, CAMMINATORI, PASSO } from './folla.js'
 import { occupati, seduto, sciAiPiedi } from './veicoli.js'
 import { MISURE } from './misure.js'
 
@@ -17,11 +17,12 @@ export class Figuranti {
     const metti = (g, m, q) => { const o = new THREE.InstancedMesh(g, m, q); o.count = 0; o.visible = false; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; this.gruppo.add(o); return o }
     if (!this.cabine) {
       this.posti = occupati(imp.posti)
-      this.gente = this.posti.map((i) => metti(F.persona('coda', i * 7 + imp.posti, false), materialeGente, 10)); this.sci = metti(sciAiPiedi(), ferro, this.posti.length * 10)
+      const m = Math.ceil(this.posti.length / 2); this.meta = [this.posti.slice(0, m), this.posti.slice(m)].filter((q) => q.length) // due mezze file: una maglia e un disegno ciascuna
+      this.gente = this.meta.map((q) => metti(gruppoDiGente(F, q.map((i) => ({ posa: 'coda', giacca: i * 7 + imp.posti, x: seduto(imp.posti, i) * 1.03, y: 0, z: 0.12 * Math.sin(i * 2.3) }))), materialeGente, 10)); this.sci = this.meta.map((q) => metti(sciAiPiedi(q.map((i) => [seduto(imp.posti, i) * 1.03, 0.12 * Math.sin(i * 2.3)])), ferro, 10))
     } else this.gente = []
     this.piedi = [] // chi cammina davvero: maglie coi fotogrammi del passo
     const cammina = (v) => { const o = new THREE.Mesh(F.camminatore(v, 1), materialeGente); o.visible = false; o.castShadow = o.receiveShadow = true; o.updateMorphTargets(); this.gruppo.add(o); return o }
-    if (this.cabine) this.piedi = Array.from({ length: 12 }, (_, i) => cammina([0, 2, 1, 0][i % 4] % CAMMINATORI.length))
+    if (this.cabine) this.piedi = Array.from({ length: 8 }, (_, i) => cammina([0, 2, 1, 0][i % 4] % CAMMINATORI.length))
     this.addetto = cammina(imp.nome.length % 2 ? 1 : 3)
   }
 
@@ -36,7 +37,7 @@ export class Figuranti {
     for (const [j, p] of [[i, 1 - f], [(i + 1) % 6, f]]) if (j) w[j - 1] += p * (1 - fermo)
     w[5] = fermo
   }
-  nascondi() { if (this.n === 0) return; this.n = 0; for (const o of [...this.gente, this.sci]) if (o) { o.count = 0; o.visible = false } for (const o of this.piedi) o.visible = false; this.addetto.visible = false }
+  nascondi() { if (this.n === 0) return; this.n = 0; for (const o of [...this.gente, ...(this.sci ?? [])]) { o.count = 0; o.visible = false } for (const o of this.piedi) o.visible = false; this.addetto.visible = false }
 
   /** `t` è il tempo del convoglio, `ora` quello vero; (x, z) chi guarda; tuo: ci sei seduto tu. */
   muovi(x, z, t, ora) {
@@ -48,10 +49,10 @@ export class Figuranti {
     const guarda = capo === 'valle' ? 1.15 : -1.15, dritto = u < 0.44 ? 0 : Math.PI, k = mosso ? 1 : 0, svolta = smooth(0.02, 0.08, u) * (1 - smooth(0.3, 0.36, u)) + smooth(0.52, 0.58, u) * (1 - smooth(0.8, 0.86, u))
     this.passo(this.addetto, W(ax, az + strada, 0.02), guarda * (1 - svolta) + (dritto || 0) * svolta, strada, 1 - k * svolta)
     if (this.cabine) return this.conCabine(W, K, t, capo)
-    const conta = this.gente.map(() => 0); let ns = 0
+    const conta = this.gente.map(() => 0)
     const metti = (j, p, yaw, inclina = 0) => {
       const o = this.gente[j]; if (conta[j] >= 10) return
-      Q.setFromAxisAngle(SU, yaw); if (inclina) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), inclina)); M.compose(P.set(...p), Q, S); o.setMatrixAt(conta[j]++, M); this.sci.setMatrixAt(ns++, M)
+      Q.setFromAxisAngle(SU, yaw); if (inclina) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), inclina)); M.compose(P.set(...p), Q, S); this.sci[j].setMatrixAt(conta[j], M); o.setMatrixAt(conta[j]++, M)
     }
     const sale = K.da < 0.5 ? 0.5 - K.da : 0, scende = i.L - 0.5 - K.da // strada fatta quando ci si siede e quando ci si alza
     const tSale = K.quando(sale), tScende = K.quando(scende), zC = CANCELLO[i.nome] ?? 9.9, fila = (zC + 0.5) / NASTRO
@@ -63,15 +64,15 @@ export class Figuranti {
       if (capo === 'valle') {
         const tau = ((tSale - q) % K.T + K.T) % K.T; if (tau > fila + K.ogni * RIGHE) continue
         const r = Math.max(0, (tau - fila) / K.ogni), b = Math.floor(r), zq = tau < fila ? -0.5 + tau * NASTRO : zC + RIGA * (b + smooth(0.72, 1, r - b))
-        this.posti.forEach((p, j) => { const sfasa = tau < fila ? 0 : 0.16 * Math.sin(n * 3.1 + p * 2.3), w = W(-2.5 + seduto(i.posti, p) * (tau < fila ? 1 : 1.06), zq + sfasa, 0.03); if (zq < 7.6 && zq > 0) w[1] += 0.09; metti(j, w, w[3] + Math.PI + 0.05 * Math.sin(n + p * 1.7)) })
+        this.meta.forEach((p, j) => { const w = W(-2.5, zq + (tau < fila ? 0 : 0.14 * Math.sin(n * 3.1 + j * 2.3)), 0.03); if (zq < 7.6 && zq > 0) w[1] += 0.09; metti(j, w, w[3] + Math.PI + 0.02 * Math.sin(n + j * 1.7)) })
       } else {
         const tau = q - tScende; if (tau < 0 || tau > 9) continue
         // ci si alza, la rampa dà la spinta, e ci si apre a ventaglio
         const d = tau * 1.5 + 0.24 * tau * tau, verso = n % 2 ? 1 : -1
-        this.posti.forEach((p, j) => { const l = seduto(i.posti, p), piano = 1 - 0.06 * (j % 3), D = d * piano, apre = smooth(3, 22, D), X = 2.5 + l * (1 + apre * 0.9) + verso * apre * 3.2, w = W(X, -0.5 + D, 0.03), sotto = W(X, 0.4 + D); metti(j, w, w[3] + verso * apre * 0.22 + l * 0.03, Math.atan((w[1] - 0.03 - sotto[1]) / 0.9)) })
+        this.meta.forEach((p, j) => { const l = this.meta.length < 2 ? 0 : j ? 1 : -1, D = d * (1 - 0.07 * ((j + n) % 2)), apre = smooth(3, 22, D), X = 2.5 + l * apre * 1.1 + verso * apre * 3.2, w = W(X, -0.5 + D, 0.03), sotto = W(X, 0.4 + D); metti(j, w, w[3] + verso * apre * 0.22 + l * 0.03, Math.atan((w[1] - 0.03 - sotto[1]) / 0.9)) })
       }
     }
-    this.gente.forEach((o, j) => { o.count = conta[j]; o.visible = conta[j] > 0; o.instanceMatrix.needsUpdate = true }); this.sci.count = ns; this.sci.visible = ns > 0; this.sci.instanceMatrix.needsUpdate = true
+    this.gente.forEach((o, j) => { o.count = conta[j]; o.visible = conta[j] > 0; o.instanceMatrix.needsUpdate = true }); this.sci.forEach((o, j) => { o.count = conta[j]; o.visible = conta[j] > 0; o.instanceMatrix.needsUpdate = true })
   }
 
   /** Cabinovia: quattro per volta, entrano mentre la cabina passa piano lungo il marciapiede. */

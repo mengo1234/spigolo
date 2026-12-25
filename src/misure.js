@@ -9,6 +9,9 @@ export const MISURE = {
   minuterie: 90, // bulloni, ringhiere, scale e cartelli delle stazioni
   figuranti: 130, // chi sale, scende e lavora in stazione si muove entro questa distanza
   palineVicine: 48, palineLontane: 330,
-  reti: 380, corde: 200, cartelloni: 420,
+  reti: 300, corde: 180, cartelloni: 340,
   cannoni: 420,
+  guardrail: 260, paramassi: 420, // lungo la strada del passo
+  bordiPieni: 170, bordiVia: 520, // la riga di colore sulla neve: fin dove si legge bene, dove è sparita
+  funeVia: 1500, // la fune si assottiglia da sola con la distanza; qui è sparita del tutto
 }

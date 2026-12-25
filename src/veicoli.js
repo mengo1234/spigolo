@@ -224,8 +224,8 @@ export function sciSeduti(posti) {
   return colorati(p)
 }
 
-/** Il paio di sci di chi sta in piedi: uno per persona, a terra. */
-export const sciAiPiedi = () => colorati([-0.11, 0.11].flatMap((x) => [[box(0.085, 0.022, 1.5), 0x1657b8, x, -0.005, 0.1], [box(0.08, 0.02, 0.15), 0x1657b8, x, 0.022, 0.92, -0.32], [box(0.07, 0.035, 0.3), 0x1d2126, x, 0.02, 0]]))
+/** Gli sci di chi sta in piedi, a terra: posti = [[x, z]...]. */
+export const sciAiPiedi = (posti = [[0, 0]]) => colorati(posti.flatMap(([X, Z]) => [-0.11, 0.11].flatMap((x) => [[box(0.085, 0.022, 1.5), 0x1657b8, X + x, -0.005, Z + 0.1], [box(0.08, 0.02, 0.15), 0x1657b8, X + x, 0.022, Z + 0.92, -0.32], [box(0.07, 0.035, 0.3), 0x1d2126, X + x, 0.02, Z]])))
 
 // ───────── La cabina da otto: più larga a metà che in cima, montanti chiari, grandi vetri scuri, porte sui fianchi
 // Ogni riga del profilo: [quota, mezza larghezza, mezza profondità, raggio degli spigoli]

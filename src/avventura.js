@@ -4,6 +4,7 @@ import { GareAperte, discese, percorso } from './gare-aperte.js'
 import { Sorprese } from './sorprese.js'
 import { Segnali } from './segnali.js'
 import { segnaPiste } from './bordi.js'
+import { tracciati } from './paese.js'
 import { cadi } from './caduta.js'
 import { Festa } from './festa.js'
 import { centro } from './mondo.js'
@@ -31,7 +32,7 @@ export function riempiRacines(mondo, mappa, stelleSalvate) {
   const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, quanti: 14, soste: { vicina: (x, z) => mondo.piste.vicina(x, z), evita,
     // né sulle vie segrete, né addosso a pedane e cubi (che a quel punto ci sono già: i posti si cercano dopo)
     libero: (x, z) => libero(x, z) && !giochi.percorsi.occupa(x, z, 6) && [...(giochi.pedane?.lista ?? []), ...(giochi.cubi?.lista ?? [])].every((q) => Math.hypot(x - q.x, z - q.z) > 9) } })
-  mondo.segni = segnaPiste({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), sgombro: libero, impianti: mondo.impianti, occupato: (x, z) => mondo.urto(x, z), bosco: (x, z) => mondo.coperto(x, z) }) // paline, reti, cartelli: src/bordi.js
+  mondo.segni = segnaPiste({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), sgombro: libero, impianti: mondo.impianti, occupato: (x, z) => mondo.urto(x, z), bosco: (x, z) => mondo.coperto(x, z), strade: tracciati().filter((s) => s.largo === 7.5), rifugi: mondo.case.map((c) => ({ nome: c.n, x: c.p[0], z: c.p[1], rot: c.rot })) }) // paline, reti, cartelli: src/bordi.js
   giochi.arreda({ altezza, libero, gare, sorprese, mappa, percorsi, gente })
   parcheggiaGatti(mondo, altezza, (x, z) => libero(x, z) && festa.posti.every((q) => Math.hypot(x - q.x, z - q.z) > 22))
   // niente massi addosso alle sorprese, sugli atterraggi e sui gatti

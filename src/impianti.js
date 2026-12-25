@@ -219,9 +219,9 @@ export class Impianti {
       const d = Math.hypot(p.x - x, p.z - z)
       if (d < MISURE.piloniVicini && a < imp.piedi.instanceMatrix.count) { for (const o of imp.vicini) o.setMatrixAt(a, p.m); imp.piedi.setMatrixAt(a, p.neve); a++; const k = p.giu ? 1 : 0, T = imp.teste[k]; T.setMatrixAt(h[k], p.testa); T.geometry.attributes.piega.setX(h[k]++, p.piega) } else if (d < MISURE.piloniLontani) imp.lontani.setMatrixAt(f++, p.m)
     }
-    for (const o of [...imp.vicini, imp.piedi]) { o.count = a; o.instanceMatrix.needsUpdate = true }
+    for (const o of [...imp.vicini, imp.piedi]) { o.count = a; o.visible = a > 0; o.instanceMatrix.needsUpdate = true }
     imp.teste.forEach((o, k) => { o.count = h[k]; o.visible = h[k] > 0; o.instanceMatrix.needsUpdate = o.geometry.attributes.piega.needsUpdate = true })
-    imp.lontani.count = f; imp.lontani.instanceMatrix.needsUpdate = true
+    imp.lontani.count = f; imp.lontani.visible = f > 0; imp.lontani.instanceMatrix.needsUpdate = true
 
     const K = imp.corsa, [sc0] = imp.proietta(x, z), sc = imp.mia ? Math.min(imp.L, imp.mia.s) : sc0, [cx, cz] = imp.punto(sc), vicino = Math.hypot(cx - x, cz - z) < 800, soglia = imp.tipo === 'cabinovia' ? MISURE.cabineVicine : MISURE.seggioleVicine, quanti = Math.min(23, MISURE.veicoliVicini)
     const mia = imp.mia, sopra = !!mia // sei su questo impianto? Allora sotto di te c'è la tua seggiola (o la tua cabina)
@@ -262,10 +262,10 @@ export class Impianti {
       M.compose(V, Q.setFromEuler(E.set(mia.dondola, yaw, mia.rolla)), uno); intero(false, mia.cupola, imp.nome.length * 7, mia.s, false, mia.barra); tua = 1; if (imp.vetroMio) imp.vetroMio.setMatrixAt(0, M)
     }
     imp.numeri.geometry.attributes.cella.needsUpdate = true; imp.vivi?.muovi(x, z, imp.tempo, t)
-    for (const o of [...imp.veicoli, ...imp.cupole, imp.morse, imp.numeri, ...(imp.ante ?? []), ...(imp.barra ? [imp.barra] : [])]) { o.count = imp.vetroMio && o === imp.veicoli[2] ? n - tua : n; o.instanceMatrix.needsUpdate = true }
-    if (imp.vetroMio) { imp.vetroMio.count = tua; imp.vetroMio.instanceMatrix.needsUpdate = true }
-    imp.leggeri.forEach((o, k) => { if (o) { o.count = l[k]; o.instanceMatrix.needsUpdate = true } })
-    for (const o of imp.gente) { o.count = g; o.instanceMatrix.needsUpdate = true }
+    for (const o of [...imp.veicoli, ...imp.cupole, imp.morse, imp.numeri, ...(imp.ante ?? []), ...(imp.barra ? [imp.barra] : [])]) { o.count = imp.vetroMio && o === imp.veicoli[2] ? n - tua : n; o.visible = o.count > 0; o.instanceMatrix.needsUpdate = true }
+    if (imp.vetroMio) { imp.vetroMio.count = tua; imp.vetroMio.visible = tua > 0; imp.vetroMio.instanceMatrix.needsUpdate = true }
+    imp.leggeri.forEach((o, k) => { if (o) { o.count = l[k]; o.visible = l[k] > 0; o.instanceMatrix.needsUpdate = true } })
+    for (const o of imp.gente) { o.count = g; o.visible = g > 0; o.instanceMatrix.needsUpdate = true }
   }
 
   /** Le linee di gara e di lezione: qui si parla in metri di pista (z = −s, il monte sta all'inizio). */

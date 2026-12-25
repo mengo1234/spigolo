@@ -25,7 +25,7 @@ export function marchio(x, px, py, l) {
 
 // ───────── Reti di protezione: maglia a rombi che si vede attraverso, funi sopra e sotto, pali che pendono un poco
 const reti = new Map()
-function materialeRete(colore) {
+export function materialeRete(colore) {
   let m = reti.get(colore); if (m) return m
   const t = tela(128, 128, (x) => { // sotto la trama c'è la stessa tinta a zero: da lontano la rete si fa velo, non bordo nero
     const c = new THREE.Color(colore), rgb = `${c.r * 255 | 0},${c.g * 255 | 0},${c.b * 255 | 0}`; x.fillStyle = `rgba(${rgb},.05)`; x.fillRect(0, 0, 128, 128); x.strokeStyle = colore; x.lineWidth = 4.4
@@ -174,7 +174,7 @@ export function arrediImpianti({ altezza, impianti, piste, vicina, occupato }) {
 }
 let _led = null
 let _palo = null
-const palo = () => (_palo ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.25 }))
+export const palo = () => (_palo ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.25 }))
 
 // ───────── Il portale d'imbarco: il nome dell'impianto e i cartelli blu con i pittogrammi
 function pittogramma(x, cx, cy, r, tipo) {

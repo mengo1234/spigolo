@@ -46,6 +46,7 @@ CLASSI.vetro.onBeforeCompile = (s) => {
 #include <opaque_fragment>`)
 }
 CLASSI.vetro.customProgramCacheKey = () => 'finestra'
+let SAGOMA = null
 /** La neve ammucchiata: stesso bianco e stesse ombre azzurre di quella del terreno, con un po' di grana. */
 export function neveSmossa() {
   const m = std({ metalness: 0, roughness: 0.85, envMapIntensity: 0.55 })
@@ -118,7 +119,10 @@ export function cantiere(sito = {}) {
       casse.clear()
       if (vicino.children.length) { const L = new THREE.LOD(); L.addLevel(vicino, 0); L.addLevel(new THREE.Group(), fin); G.add(L) }
       if (appoggi.length) G.add(orme(C))
-      occludi(G); return G
+      // l'ombra di tutta la costruzione la fa una sagoma sola, che non si vede: un disegno invece di otto, e uno per ogni cascata
+      const fanno = []; for (const o of [...G.children, ...neve.children]) if (o.isMesh && o.castShadow && !o.material.map) { const g = new THREE.BufferGeometry(); g.setAttribute('position', o.geometry.attributes.position); if (o.geometry.index) g.setIndex(o.geometry.index); fanno.push(g.index ? g.toNonIndexed() : g); o.castShadow = false }
+      occludi(G); if (fanno.length) { const o = new THREE.Mesh(mergeGeometries(fanno), (SAGOMA ??= new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }))); o.castShadow = true; o.renderOrder = 5; neve.add(o) }
+      return G
     },
     scritta(testo, sotto, w, x, y, z, ry, stile) {
       const o = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 200 / 1024), new THREE.MeshStandardMaterial({ map: insegna(testo, sotto, stile), roughness: 0.4, transparent: !stile?.fondo }))

@@ -8,6 +8,7 @@ import { TINTA } from './aperto.js'
 import { rete, corda, pontiNeve, arrediImpianti, cartoleria } from './arredo.js'
 import { doppio, fondi, scatola, tinto, tubo } from './oggetti.js'
 import { MISURE } from './misure.js'
+import { lungoLaStrada, guardrail } from './paramassi.js'
 
 const caso = (n) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v) }
 const esa = (c) => '#' + (TINTA[c] ?? 0xd3231f).toString(16).padStart(6, '0')
@@ -15,7 +16,7 @@ const FONT = '"Barlow Condensed", "Arial Narrow", sans-serif'
 const sigla = (p) => String(p.r || (p.n || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 2)).slice(0, 3)
 const PASSO = 5, zona = (...a) => cartoleria().zona(...a)
 
-export function segnaPiste({ scena, altezza, piste, vicina, sgombro = () => true, impianti = [], occupato = () => false, bosco = () => 0 }) {
+export function segnaPiste({ scena, altezza, piste, vicina, sgombro = () => true, impianti = [], occupato = () => false, bosco = () => 0, strade = [], rifugi = [] }) {
   const nastro = new Map(), dentro = new Map(), frecce = new Map(), pali = [], mucchi = [], orli = []
   const nel = (m, c) => m.get(c) ?? m.set(c, []).get(c)
   const punto = (v, x, z, su) => v.push(x, altezza(x, z) + su, z)
@@ -58,23 +59,30 @@ export function segnaPiste({ scena, altezza, piste, vicina, sgombro = () => true
       m.renderOrder = 1; scena.add(m)
     }
   }
-  stendi(nastro, 0.5, dentro); stendi(frecce, 0.2)
+  stendi(nastro, 0.36, dentro); stendi(frecce, 0.2)
   cartelli(scena, altezza, piste, sgombro, mucchi)
   protezioni({ scena, altezza, orli, sgombro, occupato, mucchi })
   const ponti = pontiNeve({ altezza, vicina, bosco, occupato, impianti, piste }); if (ponti) { scena.add(ponti.o); mucchi.push({ o: ponti.o, x: ponti.x, z: ponti.z, r: ponti.r, d: 900 }) }
   for (const q of arrediImpianti({ altezza, impianti, piste, vicina, occupato })) { scena.add(q.o); mucchi.push(q) }
+  for (const q of lungoLaStrada({ strade, altezza, vicina, occupato })) { scena.add(q.o); mucchi.push(q) }
+  const hut = rifugi.find((r) => r.nome === 'Panorama-Hütte'); if (hut) { // il guardrail dietro il piazzale della Panorama-Hütte
+    const c = Math.cos(hut.rot), s = Math.sin(hut.rot), p = Array.from({ length: 10 }, (_, k) => { const u = -15 + k * 3.4, v = -9.2 + Math.max(0, Math.abs(u) - 11) * 0.5; return [hut.x + u * c + v * s, hut.z - u * s + v * c] })
+    const o = guardrail(p, -1, altezza); scena.add(o); mucchi.push({ o, x: hut.x, z: hut.z, r: 20, d: 'guardrail' })
+  }
   return new Paline(scena, altezza, pali, mucchi, ponti)
 }
 
-/** La riga di colorante: da vicino granulosa e sottile, da lontano si allarga verso il centro e diventa piena. */
+const BORDO = { value: new THREE.Vector2(MISURE.bordiPieni, MISURE.bordiVia) }
+/** La riga di colorante: da vicino granulosa e sottile, da lontano si allarga un poco e diventa piena, poi svanisce: sul versante di fronte si vede solo la neve battuta. */
 function spruzza(m, largo) {
   m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${largo ? 'attribute vec3 dentro;' : ''} varying float vLontano; varying vec2 vSuolo;`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvSuolo=position.xz; vLontano=smoothstep(35.,320.,distance(transformed,cameraPosition)); ${largo ? 'transformed+=dentro*vLontano*2.1;' : ''} transformed.y+=vLontano*.4;`)
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vLontano; varying vec2 vSuolo;
+    s.uniforms.uBordo = BORDO
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying float vD; ${largo ? 'attribute vec3 dentro;' : ''} varying float vLontano; varying vec2 vSuolo;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvSuolo=position.xz; vD=distance(transformed,cameraPosition); vLontano=smoothstep(35.,320.,vD); ${largo ? 'transformed+=dentro*vLontano*.95;' : ''} transformed.y+=vLontano*.4;`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec2 uBordo; varying float vD, vLontano; varying vec2 vSuolo;
       float hS(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
       float gS(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hS(i),hS(i+vec2(1,0)),f.x),mix(hS(i+vec2(0,1)),hS(i+vec2(1,1)),f.x),f.y); }`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\nfloat gr=gS(vSuolo*9.)*.6+gS(vSuolo*1.3)*.6; diffuseColor.a=mix(diffuseColor.a*smoothstep(.2,.95,gr),${largo ? '.6' : 'diffuseColor.a*.7'},smoothstep(.05,.5,vLontano));`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\nfloat gr=gS(vSuolo*9.)*.6+gS(vSuolo*1.3)*.6; diffuseColor.a=mix(diffuseColor.a*smoothstep(.2,.95,gr),${largo ? '.4' : 'diffuseColor.a*.7'},smoothstep(.05,.5,vLontano)); diffuseColor.a*=1.-smoothstep(uBordo.x,uBordo.y,vD)*1.; if(diffuseColor.a<.01) discard;`)
   }
   m.customProgramCacheKey = () => 'spruzza' + largo
 }
@@ -123,7 +131,7 @@ class Paline {
   }
   /** Ogni tanto: chi è vicino e chi è lontano. */
   aggiorna(x, z) {
-    let a = 0, b = 0; const D = MISURE; this.qui.length = 0
+    let a = 0, b = 0; const D = MISURE; BORDO.value.set(D.bordiPieni, D.bordiVia); this.qui.length = 0
     for (const q of this.pali) {
       const dx = Math.abs(q.x - x), dz = Math.abs(q.z - z); if (dx > D.palineLontane || dz > D.palineLontane) { if (q.colpo) { q.colpo = null; this.piegate.delete(q) } continue }
       const d = Math.hypot(dx, dz); if (d > D.palineLontane) continue
