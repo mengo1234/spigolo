@@ -16,7 +16,7 @@ export function guardiaDi(c) {
 }
 
 export class CorpoTavola {
-  constructor(corpo) { this.corpo = corpo; this.dritto = this.posa = null; this.guardia = null; this.ampiezza = { punte: 5.5, talloni: 5.5 }; this.cambia = 0; this.passo = 'inquadra'; this.campioni = []; this.ok = 0 }
+  constructor(corpo) { this.corpo = corpo; corpo.siGira = true; this.dritto = this.posa = null; this.guardia = null; this.ampiezza = { punte: 5.5, talloni: 5.5 }; this.cambia = 0; this.passo = 'inquadra'; this.campioni = []; this.ok = 0 }
   get F() { return this.guardia === 'goofy' ? -1 : 1 }
 
   /** Le grandezze di fianco, prima della calibrazione. */
@@ -39,9 +39,9 @@ export class CorpoTavola {
   calibraPosa(v) { this.posa = mediana(v) }
 
   /** La misura che leggono fisica, posa, trick e maestro. `d`: la discesa, per sapere se si è in volo o già di traverso. */
-  misura(c, d = null, dt = 1 / 30) {
+  misura(c, d = null, dt = 1 / 30, occhiata = false) {
     const g = this.grezze(c), a = this.dritto, b = this.posa ?? a; if (!a) return null
-    this.segui(c, d, dt); const F = this.F, piega = Math.max(0, g.ginocchio - Math.min(a.ginocchio, 30))
+    if (!occhiata) this.segui(c, d, dt); const F = this.F, piega = Math.max(0, g.ginocchio - Math.min(a.ginocchio, 30))
     const k = limita(piega / Math.max(12, b.ginocchio - Math.min(a.ginocchio, 30)), 0, 2.2), atteso = (n) => a[n] + (b[n] - a[n]) * k // piegandosi il bacino va indietro da solo: quello non è un tallone
     const pende = g.pende - atteso('pende'), bacino = g.bacino - atteso('bacino'), segnale = pende + 0.22 * bacino, amp = segnale * F > 0 ? this.ampiezza.punte : this.ampiezza.talloni, y = limita(segnale / (amp * (1 + 0.5 * Math.max(0, k - 1))), -1.8, 1.8), x = y - limita(y, -0.07, 0.07)
     this.segnale = segnale
@@ -57,6 +57,12 @@ export class CorpoTavola {
     if (tr <= 0.7) this.traversoG = undefined
     if (this.gira) { if (!d || d.fakie === this.gira.fakie || (this.gira.t -= dt) < 0) this.gira = null; else { m.traverso = 0; m.avvita = d.aria && Math.cos(d.rotta - (d.corsa ?? d.rotta)) < -0.8 ? 0 : this.gira.verso } } // si completa il mezzo giro
     return m
+  }
+  /** La misura di questo istante, fra una lettura e l'altra: un'occhiata avanti che non sposta cambi di guardia, foglia e giri in corso. */
+  adesso(ora, d = null) {
+    if (!this.corpo.fili || !this.dritto) return null
+    const { traversoG, gira, segnale } = this, m = this.misura(this.corpo.anticipa(ora), d, 0, true)
+    Object.assign(this, { traversoG, gira, segnale }); return m
   }
   /** Ti sei girato dall'altra parte: anche la tavola fa mezzo giro, con un saltello, e sei in switch. */
   segui(c, d, dt) {

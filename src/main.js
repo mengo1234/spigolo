@@ -374,7 +374,7 @@ function pausa(testo, auto = false, figura = auto ? 'persa' : 'mani') { if (!S |
 function riprendi() { if (S?.fase !== 'pausa') return; S.fase = 'scia'; S.ultimaPosa = performance.now(); document.body.classList.remove('inPausa', 'cartina'); suono.nota(784, 0.2); voce.di('Si riparte') }
 
 /** Dalle misure alla posa dello sciatore 3D. */
-const posaDa = (m) => ({ leva: m.leva, spigolo: m.leva ? spigoloDa(m) : 0, piega: m.piegaPosa ?? (m.piegaS + m.piegaD) / 2, angolazione: m.angolazione, bustoAvanti: m.bustoAvanti * 1.4 /* le spalle dello sciatore si chinano meno del numero che gli si dà */, giroSpalle: m.giroSpalle, avanti: 0, base: limita(m.base / 0.85, 0.6, 1.4), braccia: m.braccia ?? BRACCIA, testaG: m.testaGiro, testaS: m.testaSu, testaL: m.testaLato, alzaS: m.alzaS, alzaD: m.alzaD })
+const posaDa = (m) => ({ leva: m.leva, spigolo: m.leva ? spigoloDa(m) : 0, piega: m.piegaPosa ?? (m.piegaS + m.piegaD) / 2, angolazione: m.angolazione, bustoAvanti: m.bustoAvanti * (m.leva || m.fianco ? 1 : 1.4) /* le spalle dello sciatore si chinano meno del numero che gli si dà */, giroSpalle: m.giroSpalle, avanti: 0, base: limita(m.base / 0.85, 0.6, 1.4), braccia: m.braccia ?? BRACCIA, testaG: m.testaGiro, testaS: m.testaSu, testaL: m.testaLato, alzaS: m.alzaS, alzaD: m.alzaD })
 const posaProfilo = (m) => ({ piega: m.ginocchio, angolazione: 0, bustoAvanti: m.busto, giroSpalle: 0, avanti: (m.appoggio - 0.55) * 28, base: 1, braccia: m.mano > 0.3 ? BRACCIA : { ...BRACCIA, sopraS: [-0.15, -0.98, -0.1], sopraD: [0.15, -0.98, -0.1], sottoS: [0, -0.9, 0.4], sottoD: [0, -0.9, 0.4] } })
 /** Porte, gettoni, salti e arrivo. */
 function gioca() {
@@ -477,7 +477,7 @@ function ciclo(t) {
   if (S?.fase === 'scia') {
     S.tempo += dt; S.passato = dt
     if (S.demo) { S.m = S.pilota(S.d, S.tempo, dt); S.m.t = performance.now(); S.maestro?.passo(S.m, S.d.spigolo, dt) } else if (S.leva) { S.m = comandi.leggi(S.giro.salita ? null : S.d, dt); S.ultimaPosa = performance.now() } else if (performance.now() - S.ultimaPosa > (performance.now() - (S.ultimaVista ?? 0) > 700 ? 5000 : 1800)) pausa('Torna davanti: riparto da solo', true) // se è il telefono a rallentare, non è colpa tua: si aspetta di più
-    if (S.leva) S.fluida = S.m; else if (S.m) { const ora = performance.now(); S.fluida = morbida(S.fluida, (!S.demo && S.corpo.adesso(ora, S.lezione.tipo === 'profilo')) || S.m, quanto(dt)); if (!S.demo) prova.disegnato(ora - S.m.t, dt) }
+    if (S.leva) S.fluida = S.m; else if (S.m) { const ora = performance.now(); S.fluida = morbida(S.fluida, (!S.demo && (S.fianco ? S.fianco.adesso(ora, S.d) : S.corpo.adesso(ora, S.lezione.tipo === 'profilo'))) || S.m, quanto(dt)); if (!S.demo) prova.disegnato(ora - S.m.t, dt) }
     if (S.d) {
       if (S.giro) { const cambio = S.giro.passo(S.fluida, dt); if (cambio) risalita(cambio); if (!S.giro.salita) { const m = S.d.v * dt / 1000; S.km += m; if ((S.kmOra = (S.kmOra ?? 0) + m) > 0.1) { fatto('km', S.kmOra); S.kmOra = 0 } if (!S.demo) aiuto.passo(dt, S.d); accompagna(dt) } racconta(dt) } else S.d.passo(S.fluida, dt)
       if (S.giro) vivi(S, dt, azioni, scena, io) // fiato, rifugi, zaino, notte: src/sopravvivi.js
