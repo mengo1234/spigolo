@@ -210,7 +210,7 @@ export class Armi {
   /** La camera sopra la spalla destra mentre miri. */
   regia(d, pos, mira) {
     const k = this.kk ?? 0; if (k < 0.01 || !this.gruppo) return; const v = this.dir, l = Math.hypot(v.x, v.z) || 1, fx = v.x / l, fz = v.z / l, y0 = d.y ?? this.M.altezza(d.x, d.z)
-    const px = d.x - fx * 2.5 - fz * 0.72, pz = d.z - fz * 2.5 + fx * 0.72, py = Math.max(y0 + 1.72 - v.y * 2.3, this.M.altezza(px, pz) + 0.9)
+    const lato = limita(0.62 + 0.42 * innerWidth / innerHeight, 0.78, 1.25), px = d.x - fx * 2.5 - fz * lato, pz = d.z - fz * 2.5 + fx * lato, py = Math.max(y0 + 1.72 - v.y * 2.3, this.M.altezza(px, pz) + 0.9)
     pos.x += (px - pos.x) * k; pos.y += (py - pos.y) * k; pos.z += (pz - pos.z) * k; mira.x += (px + v.x * 9 - mira.x) * k; mira.y += (py + v.y * 9 - 0.12 - mira.y) * k; mira.z += (pz + v.z * 9 - mira.z) * k
   }
   get zoom() { return this.gruppo ? (ARMI[this.arma?.id]?.zoom ?? 6) * (this.kk ?? 0) : 0 }

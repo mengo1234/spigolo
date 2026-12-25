@@ -37,24 +37,28 @@ export class Riquadro {
     if (nuova) { B.classList.add('nuova'); clearTimeout(this.via); this.via = setTimeout(() => B.classList.remove('nuova'), 6000) }
   }
   stelle(n, su) { if (!this.pronto) return; this.ric.classList.toggle('su', n > 0); this.ric.setAttribute('aria-label', n ? `Ricercato, livello ${n}` : ''); [...this.ric.children].forEach((e, i) => e.classList.toggle('si', i < n)); if (su && n) this.ric.animate?.([{ transform: 'scale(1.35)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,1.7,.4,1)' }) }
-  /** Il sangue che ti è schizzato davanti agli occhi: gli stessi disegni della neve, dai bordi verso il centro, scuro dov'è spesso e lucido in alto. */
-  async dipingi() {
-    const forma = innerWidth > innerHeight; if (this.dipinto === forma) return; this.dipinto = forma; const f = this.foglio ??= new Image(); if (!f.src) f.src = `${import.meta.env?.BASE_URL ?? '/'}sangue.webp`; try { await f.decode() } catch { this.dipinto = null; return }
-    const tela = () => Object.assign(document.createElement('canvas'), forma ? { width: 860, height: 400 } : { width: 400, height: 860 }), c = tela(), t = tela(), W = c.width, H = c.height, x = t.getContext('2d', { willReadFrequently: true }), Q = f.width / 4, caso = Math.random
-    x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'lighten'; x.filter = 'blur(.7px)'
-    const metti = (q, u, v, giro, l) => { x.save(); x.translate(u, v); x.rotate(giro); x.drawImage(f, (q % 4) * Q + 4, (q >> 2) * Q + 4, Q - 8, Q - 8, -l / 2, -l * 0.12, l, l); x.restore() }, bordo = () => { const s = caso() * 2 * (W + H); return s < W ? [s, 0] : s < W + H ? [W, s - W] : s < 2 * W + H ? [s - W - H, H] : [0, s - 2 * W - H] }
-    for (let i = 0; i < 15; i++) { const [u, v] = bordo(); metti([3, 4, 5, 12, 13][i % 5], u, v, Math.atan2(u - W / 2, H / 2 - v) + (caso() - 0.5) * 0.9, 90 + caso() * 130) }
-    for (let i = 0; i < 9; i++) { const [u, v] = bordo(); metti([9, 10, 11, 15][i % 4], u + (caso() - 0.5) * 40, v + (caso() - 0.5) * 40, caso() * 6.28, 70 + caso() * 130) }
+  /** Il sangue sulla lente: gocce che si fondono e colano, dai bordi verso il centro; sottile e trasparente ai margini, quasi nero dov'è spesso. Si ridipinge a ogni ferita nuova. */
+  dipingi() {
+    const L = 760 / Math.max(innerWidth, innerHeight), W = Math.round(innerWidth * L), H = Math.round(innerHeight * L), t = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = t.getContext('2d', { willReadFrequently: true }), caso = (a = 0, b = 1) => a + (b - a) * Math.random()
+    this.dipinto = `${innerWidth}x${innerHeight}`; x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'lighter'
+    const goccia = (u, v, r, forza = 1, lunga = 1, giro = 0) => { x.save(); x.translate(u, v); x.rotate(giro); x.scale(1, lunga); const g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(255,255,255,${0.62 * forza})`); g.addColorStop(0.45, `rgba(255,255,255,${0.4 * forza})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(-r, -r, 2 * r, 2 * r); x.restore() }
+    const bordo = () => { const q = caso() * 2 * (W + H); return q < W ? [q, 0] : q < W + H ? [W, q - W] : q < 2 * W + H ? [q - W - H, H] : [0, q - 2 * W - H] }, M = Math.min(W, H)
+    for (let n = 0; n < 9; n++) { // ogni schizzo: una macchia irregolare, gocce sempre più piccole lontano da lì, ogni tanto una colata
+      const [u, v] = bordo(), dentro = Math.atan2(H / 2 - v, W / 2 - u) + caso(-0.7, 0.7), R = M * caso(0.025, 0.07), c = Math.cos(dentro), k = Math.sin(dentro)
+      for (let i = 0; i < 9; i++) { const a = caso(0, 6.283), l = R * caso(0, 1.1); goccia(u + Math.cos(a) * l + c * R * 0.4, v + Math.sin(a) * l + k * R * 0.4, R * caso(0.35, 0.95)) }
+      for (let i = 0; i < 26; i++) { const q = caso() ** 1.6, l = R * (1.3 + 6 * q), a = dentro + caso(-0.5, 0.5) * (1.3 - q), r = R * caso(0.05, 0.26) * (1 - 0.6 * q) + 1.4; goccia(u + Math.cos(a) * l, v + Math.sin(a) * l, r, 1.25, caso(1, 1 + 1.6 * q), a - Math.PI / 2) }
+      if (n % 3 === 0 && v < H * 0.7) { let a = u + c * R * 0.6, b = v + k * R * 0.5, r = R * 0.26; const giu = M * caso(0.12, 0.34); for (let l = 0; l < giu; l += r * 0.4) { a += caso(-0.25, 0.25); goccia(a, b + l, r * (1 - 0.45 * l / giu), 0.55) } goccia(a, b + giu, r * 1.35, 1, 1.35) }
+    }
     const d = x.getImageData(0, 0, W, H), p = d.data, F = new Float32Array(W * H), liscio = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v) }; for (let i = 0; i < F.length; i++) F[i] = p[i * 4] / 255
     for (let j = 0, i = 0; j < H; j++) for (let k = 0; k < W; k++, i++) {
-      const v = F[i], a = liscio(0.3, 0.42, v), s = liscio(0.34, 0.85, v), gx = (F[i + 2] ?? 0) - (F[i - 2] ?? 0), gy = (F[i + 2 * W] ?? 0) - (F[i - 2 * W] ?? 0), luce = a * liscio(0.035, 0.12, gx * 0.6 + gy) * 0.75
-      const u = k / W * 2 - 1, w = j / H * 2 - 1, r = Math.pow(Math.abs(u) ** 3 + Math.abs(w) ** 3, 1 / 3), velo = liscio(0.62, 1.16, r) * 0.62 * (1 - a), A = a * (0.86 + 0.12 * s) + velo, q = a / (a + velo + 1e-6)
-      p[i * 4] = (150 - 78 * s) * q + 96 * (1 - q) + luce * 150; p[i * 4 + 1] = (9 - 5 * s) * q + 4 * (1 - q) + luce * 120; p[i * 4 + 2] = (12 - 6 * s) * q + 7 * (1 - q) + luce * 120; p[i * 4 + 3] = 255 * Math.min(1, A)
+      const v = F[i], a = liscio(0.2, 0.36, v), spesso = liscio(0.3, 1, v), gx = (F[i - 2] ?? 0) - (F[i + 2] ?? 0), gy = (F[i - 2 * W] ?? 0) - (F[i + 2 * W] ?? 0), luce = a * liscio(0.10, 0.20, -(gx * 0.5 + gy)) * liscio(0.42, 0.7, v) * 0.35
+      const u = k / W * 2 - 1, w = j / H * 2 - 1, r = Math.pow(Math.abs(u) ** 3 + Math.abs(w) ** 3, 1 / 3), velo = liscio(0.6, 1.2, r) * 0.5 * (1 - a), A = a * (0.66 + 0.3 * spesso) + velo, q = a / (a + velo + 1e-6)
+      p[i * 4] = (124 - 82 * spesso) * q + 62 * (1 - q) + luce * 190; p[i * 4 + 1] = 3 * q + 2 * (1 - q) + luce * 165; p[i * 4 + 2] = 5 * q + 5 * (1 - q) + luce * 165; p[i * 4 + 3] = 255 * Math.min(1, A)
     }
-    c.getContext('2d').putImageData(d, 0, 0); this.fer.replaceChildren(c)
+    x.putImageData(d, 0, 0); this.fer.replaceChildren(t)
   }
   passo() {
-    if (!this.pronto) return; const z = this.az, C = z.carabinieri, k = Math.min(1, z.ferite * 1.7 + z.dolore * 0.8) * (z.io.sangue ? 1 : 0.35); if (k > 0.01 && this.dipinto !== innerWidth > innerHeight) this.dipingi(); const metti = (e, n, v) => { v = Math.round(v * 50) / 50; if (this[n] !== v) { this[n] = v; e.style.opacity = v } }
+    if (!this.pronto) return; const z = this.az, C = z.carabinieri, k = Math.min(1, z.ferite * 1.7 + z.dolore * 0.8) * (z.io.sangue ? 1 : 0.35); if (k > 0.01 && (!(this.kf > 0) || this.dipinto !== `${innerWidth}x${innerHeight}`)) this.dipingi(); const metti = (e, n, v) => { v = Math.round(v * 50) / 50; if (this[n] !== v) { this[n] = v; e.style.opacity = v } }
     metti(this.fer, 'kf', k); metti(this.pre, 'kp', C.arresto ? 0 : (C.caccia?.presa ?? 0) * 0.85); metti(this.bui, 'kb', C.buio ?? 0); const calma = C.caccia?.stato === 'cerca'; if (calma !== this.calma) { this.calma = calma; this.ric.classList.toggle('calma', calma) }
   }
 }
