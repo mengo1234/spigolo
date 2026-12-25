@@ -80,7 +80,7 @@ export class Cantiere {
     const F = this.foglio(m), n = norma4(a, b, c, d), s = m.base.userData.metri
     const U = uv ?? [a, b, c, d].map((p) => { const [ax, ay, az] = n.map(Math.abs), q = ax > az && ax > ay ? [p[2] / s, p[1] / s] : ay > ax && ay > az ? [p[0] / s, p[2] / s] : [p[0] / s, p[1] / s]; return m.vert ? [q[1], q[0]] : q })
     this.tri(F, col, a, b, c, n, n, n, U[0], U[1], U[2]); this.tri(F, col, a, c, d, n, n, n, U[0], U[2], U[3])
-    const tipo = m.base.userData.tipo; if (!uv && (tipo === 'pietra' || tipo === 'conci' || tipo === 'legno' || tipo === 'scandole')) this.segna({ k: 'piano', tipo, vert: !!m.vert, col, N: n, p: [a, b, c, d], ...o })
+    const tipo = m.base.userData.tipo; if (!uv && !o?.liscio && (tipo === 'pietra' || tipo === 'conci' || tipo === 'legno' || tipo === 'scandole')) this.segna({ k: 'piano', tipo, vert: !!m.vert, col, N: n, p: [a, b, c, d], ...o })
   }
   /** Una geometria di three qualunque, nello spazio di adesso. */
   metti(g, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
@@ -188,7 +188,7 @@ export function faccia(C, M, { w, y0, cima, fasce, ap = [], angoli = false, par 
       const su = [...new Set([-W, W, ...cima.map((p) => p[0]), ...X])].filter((x) => x >= -W - 1e-6 && x <= W + 1e-6).sort((p, q) => q - p).map((x) => [x, Math.min(a, alto(x)), sp]).filter((p) => p[1] > da + 1e-4), R = []
       for (const p of su) { const b = R.at(-1), c = R.at(-2); if (b && c && Math.abs((b[0] - c[0]) * (p[1] - c[1]) - (b[1] - c[1]) * (p[0] - c[0])) < 1e-6) R.pop(); R.push(p) }
       const sotto = (x) => [x, da, sp], pieno = su.length && su[0][0] >= W - 1e-3, inizio = su.length && su.at(-1)[0] <= -W + 1e-3
-      if (su.length > 1) for (const Q of convessi([pieno ? sotto(W) : null, ...R, inizio ? sotto(-W) : null].filter(Boolean), da, sp)) C.segna({ k: 'piano', tipo, vert: !!f.m.vert, col, N: [0, 0, 1], p: Q, buchi: mie.map((q) => [q.x - q.w / 2, q.y, q.x + q.w / 2, q.y + q.h]), sx: angoli, dx: angoli, par, alto: 0.85 })
+      if (su.length > 1) for (const Q of convessi([pieno ? sotto(W) : null, ...R, inizio ? sotto(-W) : null].filter(Boolean), da, sp)) C.segna({ k: 'piano', tipo, vert: !!f.m.vert, col, N: [0, 0, 1], p: Q, buchi: mie.map((q) => [q.x - q.w / 2, q.y, q.x + q.w / 2, q.y + q.h, q.cornice || q.arco ? 1 : 0]), sx: angoli, dx: angoli, par, alto: 0.85 })
     }
     if (sp && da > y0) C.quad(M.scuro, [-W, da, 0], [W, da, 0], [W, da, sp], [-W, da, sp]) // il gocciolatoio sotto il rivestimento
     if (f.tronchi) { // tronchi tondi, interrotti dalle aperture; le teste sporgono agli angoli una fila sì e una no
@@ -214,7 +214,8 @@ function convessi(R, da, sp) {
 /** Finestre, porte e vetrate dentro il muro: spalle, vetro con la stanza dietro, telaio, davanzale con la neve, imposte, fiori. */
 function apertura(C, M, q, f) {
   const sp = (f.sp ?? 0) + (f.tronchi ? f.tronchi : 0), murata = ['intonaco', 'pietra', 'conci'].includes(f.m.base.userData.tipo), p = q.p ?? (q.tipo === 'vetrata' ? 0.17 : murata ? 0.27 : 0.15), z = -p, { x, y, w, h } = q, x0 = x - w / 2, x1 = x + w / 2, y1 = y + h, sm = asciutto(q.spalla ?? (f.m.base.userData.tipo === 'legno' || f.tronchi ? M.vecchio : f.m))
-  C.quad(sm, [x0, y, sp], [x0, y, z], [x0, y1, z], [x0, y1, sp]); C.quad(sm, [x1, y, z], [x1, y, sp], [x1, y1, sp], [x1, y1, z]); C.quad(sm, [x0, y1, z], [x1, y1, z], [x1, y1, sp], [x0, y1, sp]); C.quad(sm, [x0, y, sp], [x1, y, sp], [x1, y, z], [x0, y, z])
+  const liscia = ['legno', 'scandole'].includes(sm.base.userData.tipo) ? { liscio: 1 } : null // la spalla di legno è un'asse sola
+  C.quad(sm, [x0, y, sp], [x0, y, z], [x0, y1, z], [x0, y1, sp], null, undefined, liscia); C.quad(sm, [x1, y, z], [x1, y, sp], [x1, y1, sp], [x1, y1, z], null, undefined, liscia); C.quad(sm, [x0, y1, z], [x1, y1, z], [x1, y1, sp], [x0, y1, sp], null, undefined, liscia); C.quad(sm, [x0, y, sp], [x1, y, sp], [x1, y, z], [x0, y, z], null, undefined, liscia)
   const caselle = (X0, X1, Y0, Y1, grande, seme, zz = z + 0.01) => { const accesa = q.luce ?? caso(seme * 3.1 + x * 7.7 + y * 3.3) > 0.62, riga = (grande ? 2 : 0) + (accesa ? 1 : 0), k = Math.floor(caso(seme + x * 5.1 + y) * (grande ? 2 : 4)), l = grande ? 0.5 : 0.25, u = k * l + 0.004, v = 1 - (riga + 1) * 0.25 + 0.004, U = l - 0.008, Vv = 0.242; C.quad(M.vetro, [X0, Y0, zz], [X1, Y0, zz], [X1, Y1, zz], [X0, Y1, zz], [[u, v], [u + U, v], [u + U, v + Vv], [u, v + Vv]]) }
   if (q.tipo === 'porta' || q.tipo === 'garage' || (q.tipo === 'vetrata' && y < 0.5)) C.soglia(x, y, sp, w)
   const te = asciutto(q.telaio ?? M.telaio), bar = (a, b, l, t = 0.07) => C.lista(a, b, l, t, te)

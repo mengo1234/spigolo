@@ -131,6 +131,7 @@ export function pezzi(commesse, cielo, suolo) {
   const tratto = (S, v) => { let a = -1e9, b = 1e9; for (const [p, q, c] of S) { const t = c - q * v; if (Math.abs(p) < 1e-9) { if (t < -1e-6) return null } else if (p > 0) b = Math.min(b, t / p); else a = Math.max(a, t / p) } return a < b ? [a, b] : null }
   /** Una parete, un soffitto o un tavolato: un'asse per volta, ognuna col suo spessore, la sua curva, le giunte e i chiodi. u corre lungo le assi. */
   function assi(o, F, R, buchi) {
+    contorni(o, F, R, buchi)
     const L = METRI.legno / TAVOLE, S = semipiani(R), [, y0, , y1] = riquadro(R), sdraiate = F.asse === 1, aperta = !sdraiate && !o.vert
     for (let k = Math.floor(y0 / L + 1e-4); k * L < y1 - 0.012; k++) {
       const v0 = Math.max(k * L, y0), v1 = Math.min((k + 1) * L, y1); if (v1 - v0 < 0.02) continue
@@ -148,6 +149,14 @@ export function pezzi(commesse, cielo, suolo) {
         for (const [a, c] of tr) coprigiunto(F, o.anta ? a + 0.012 : a - 0.012 * caso(k * 3.3), o.anta ? c - 0.012 : c, k * L + 0.006 * (caso(k * 1.9) - 0.5), k)
       }
     }
+  }
+  /** Dove le teste delle assi arrivano a un'apertura senza cornice: un listello dritto le copre. u = da che parte sta, `l` verso il muro. */
+  function coprifilo(F, u, l, v0, v1, col, seme) {
+    const w = F.P(u, (v0 + v1) / 2, 0); if (sepolto(...w)) return; qui(w); const L = 0.056, h = 0.04, m = METRI.legno, dv = caso(seme) * 3, tono = 0.8 + 0.3 * caso(seme + 5), b = M.n, a = u, c = u + l * L
+    for (const v of [v0, v1]) { const A = luce(F.P((a + c) / 2, v, 0), F.Z); for (const [x, z, nu, nz, ao] of [[a, -0.03, -l, 0.1, 0.6], [a, h - 0.006, -l, 0.35, 0.95], [a + l * 0.006, h, -l * 0.3, 1, 1], [c - l * 0.006, h, l * 0.3, 1, 1], [c, h - 0.006, l, 0.35, 0.9], [c, 0, l, 0.1, 0.45]]) M.vertice(...F.P(x, v, z), ...F.N(nu, 0, nz), v / m + dv, (x - u + dv) / m, col, tono, LEGNO, A * ao) }
+    const dritto = F.giusto === l > 0; for (let j = 0; j < 5; j++) { const p = b + j, q = p + 6; dritto ? (M.tri(p, p + 1, q + 1), M.tri(p, q + 1, q)) : (M.tri(p, q + 1, p + 1), M.tri(p, q, q + 1)) }
+    const t = M.n; for (const [x, z] of [[a, 0], [a, h], [c, h], [c, 0]]) M.vertice(...F.P(x, v1, z), ...F.N(0, 1, 0), v1 / m, x / m, col, 0.7, LEGNO, 0.8); dritto ? (M.tri(t, t + 1, t + 2), M.tri(t, t + 2, t + 3)) : (M.tri(t, t + 2, t + 1), M.tri(t, t + 3, t + 2))
+    for (let v = v0 + 0.09; v < v1; v += 0.5) chiodo(F, (a + c) / 2, v, h + 0.001, 0.005)
   }
   function asse(F, a, c, d, f, v0, v1, seme, { aperta, sdraiate, capo, coda }) {
     const w = F.P((a + c) / 2, (v0 + v1) / 2, 0); if (sepolto(...w) || c - a < 0.03) return
@@ -174,7 +183,11 @@ export function pezzi(commesse, cielo, suolo) {
     for (let u = a + 0.2; u < c - 0.05; u += 0.85) chiodo(F, u, v, h + 0.001, 0.0055)
   }
   /** Un muro di scandole: ogni scandola è un cuneo, spesso in basso. */
+  function contorni(o, F, R, buchi) {
+    const S = semipiani(R); for (const b of buchi) { if (b[4] || S.some(([p, q, c]) => p * (b[0] + b[2]) / 2 + q * (b[1] + b[3]) / 2 > c)) continue; for (const [u, l] of [[b[0], -1], [b[2], 1]]) coprifilo(F, u, l, b[1] - 0.03, b[3] + 0.03, o.col, u * 7.3 + b[1]) }
+  }
   function scandole(o, F, R, buchi) {
+    if (!o.vert) contorni(o, F, R, buchi)
     const { metri, file, lista } = SCANDOLE, [x0, y0, x1, y1] = riquadro(R), S = semipiani(R), a = metri / file
     for (let j = Math.floor(y0 / metri); j <= Math.floor(y1 / metri); j++) for (let i = Math.floor(x0 / metri) - 1; i <= Math.floor(x1 / metri); i++) lista.forEach(([p, q, riga, giu, mm], k) => {
       let u0 = i * metri + p / 4096 * metri + 0.002, u1 = i * metri + q / 4096 * metri - 0.002; const v0 = Math.max(y0, j * metri + riga * a - giu / 4096 * metri), v1 = Math.min(y1, j * metri + (riga + 1) * a); if (u1 < x0 || u0 > x1 || v1 - v0 < 0.02) return
@@ -314,7 +327,7 @@ export function pezzi(commesse, cielo, suolo) {
     if (ALTRI[o.k]) ALTRI[o.k](o)
     else if (o.k === 'piano') {
       const F = piano(o, o.tipo === 'legno' && o.vert), R = (o.R ?? o.p).map((p) => F.uv(p)), A = Math.abs(area(R)); if (A < 0.04) continue; const [a, b, c, d] = riquadro(R); if (Math.min((c - a) * F.lu, (d - b) * F.lv) < 0.1) continue
-      VESTI[o.tipo](o, F, R, (o.buchi ?? []).map((q) => { const [p, r] = [F.uv([q[0], q[1], 0]), F.uv([q[2], q[3], 0])]; return [Math.min(p[0], r[0]), Math.min(p[1], r[1]), Math.max(p[0], r[0]), Math.max(p[1], r[1])] }))
+      VESTI[o.tipo](o, F, R, (o.buchi ?? []).map((q) => { const [p, r] = [F.uv([q[0], q[1], 0]), F.uv([q[2], q[3], 0])]; return [Math.min(p[0], r[0]), Math.min(p[1], r[1]), Math.max(p[0], r[0]), Math.max(p[1], r[1]), q[4]] }))
     }
   }
   return [...celle.values()].filter((m) => m.ni).map((m) => m.chiudi())
