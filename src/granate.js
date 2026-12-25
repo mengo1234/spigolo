@@ -28,6 +28,8 @@ export function vola(q, dt, altezza) {
   const f = Math.exp(-dt * (vn < -1.6 ? 14 : q.attrito ?? 2.2)); q.vx *= f; q.vz *= f; q.vy *= f; return vn < -1.2 // sulla neve rotola: sul ripido continua piano
 }
 
+/** L'onda dello scoppio: un velo tondo che sfuma da tutte e due le parti e sta coricato sul pendio. */
+function anello() { const g = new THREE.RingGeometry(0.5, 1, 72, 6).rotateX(-Math.PI / 2), p = g.attributes.position, c = new Float32Array(p.count * 4).fill(1); for (let i = 0; i < p.count; i++) { const r = (Math.hypot(p.getX(i), p.getZ(i)) - 0.5) / 0.5; c[i * 4 + 3] = r * r * Math.min(1, (1 - r) * 4) * 1.6 } g.setAttribute('color', new THREE.BufferAttribute(c, 4)); return g }
 export class Granate {
   constructor({ mondo, suoni }) { Object.assign(this, { M: mondo, suoni, ho: null, volo: [], palle: [], gesti: new Gesti(), botti: [], slavine: [], crateri: [], t: 0, braccio: 9, premuto: false, dx: 0, dy: 0, k: 0 }); this.alt = (x, z) => mondo.altezza(x, z) }
   crea(scena, scena3) {
@@ -36,7 +38,7 @@ export class Granate {
     this.cerchio = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff7a45, transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); this.cerchio.visible = false; scena.add(this.cerchio)
     this.nevi = new THREE.InstancedMesh(grumo(1, 0.12, 5, 14), new THREE.MeshStandardMaterial({ color: 0xf6faff, roughness: 1, emissive: 0x2c4468, emissiveIntensity: 0.35 }), 12); this.nevi.frustumCulled = false; this.nevi.count = 0; this.nevi.castShadow = true; scena.add(this.nevi)
     this.lampo = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); this.lampo.visible = false; this.lampoT = 9; scena.add(this.lampo)
-    this.onda = new THREE.Mesh(new THREE.RingGeometry(0.72, 1, 56, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); this.onda.visible = false; scena.add(this.onda); this.o = new THREE.Object3D()
+    this.onda = new THREE.Mesh(anello(), new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); this.onda.visible = false; scena.add(this.onda); this.o = new THREE.Object3D()
   }
   trova(id) { this.ho = { id, n: LANCI[id].quante }; this.gesti.azzera(); modello(id); this.mostra?.(); return LANCI[id] }
   via() { this.ho = null; if (this.inMano) this.inMano.visible = false; if (this.punti) { this.punti.count = 0; this.cerchio.visible = false } this.mostra?.() }
@@ -82,7 +84,7 @@ export class Granate {
   scoppia(S, scena, az, x, y, z, id) {
     const neve = id === 'granataNeve', R0 = LANCI[id].raggio, sp = scena.fxAp.sp, d = S.d, dist = Math.hypot(d.x - x, (d.y ?? y) - y, d.z - z), F = this.fumo
     if (neve) this.suoni.neve(); else this.suoni.botto(dist); if (!neve) { this.lampo.position.set(x, y + 0.4, z); this.lampoR = 1.5; this.lampoT = 0; this.lampo.visible = true }
-    this.onda.position.set(x, y + 0.35, z); this.lampoR = 1.5; this.ondaT = 0; this.onda.visible = true
+    this.onda.position.set(x, y + 0.35, z); { const h = (a, b) => this.M.altezza(x + a, z + b); this.onda.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(h(-3, 0) - h(3, 0), 6, h(0, -3) - h(0, 3)).normalize()) }  this.lampoR = 1.5; this.ondaT = 0; this.onda.visible = true
     for (let k = 0; k < 150; k++) { const a = Math.random() * 6.283, q = Math.random() ** 0.7, su = caso(5, neve ? 9 : 19) * (1 - q * 0.62), r = q * caso(3, neve ? 9 : 7); sp.lancia(x + Math.cos(a) * 0.4, y + 0.1, z + Math.sin(a) * 0.4, Math.cos(a) * r, su, Math.sin(a) * r, k % 3 ? caso(0.03, 0.09) : caso(0.5, 1.25), k % 3 ? GRANELLO : NUVOLA, y - 0.1, 1) }
     for (let k = 0; k < 36; k++) { const a = k / 36 * 6.283, r = caso(7, 12); sp.lancia(x + Math.cos(a), y + 0.15, z + Math.sin(a), Math.cos(a) * r, caso(0.4, 1.8), Math.sin(a) * r, caso(0.35, 0.8), NUVOLA, y - 0.1, 0.9) }
     if (!neve) {

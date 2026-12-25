@@ -26,7 +26,7 @@ export class FestaColpita {
       const q = this.lista[i], p = q.p, giu = p.rif.stato === 'giu'; q.t += dt
       if (!p.gruppo.pronto || !p.carne.viva || p.rif.stato === 'festa' || p.rif.stato === 'via' || !this.sangue.acceso) { p.carne.lava(); this.lista.splice(i, 1); continue }
       if (p.dist > 90) continue; const w = this.sangue.dove(q.f, this.w ??= new THREE.Vector3()), h = w.y - this.quota(w.x, w.z, this.M.altezza(w.x, w.z)), v = p.fis ? Math.hypot(p.fis.vx, p.fis.vz) : 0, poco = q.parte === 'braccio' ? 0.55 : 1
-      if (giu && h < 0.34) { if (v > 0.25) this.sangue.striscia(q, w.x, w.z, limita(v / 5, 0.12, 1) * poco); if (q.t > 1.6 && v < 0.25 && !q.pozza) { q.pozza = 1; this.sangue.macchia(w.x, w.z, 0, 0.85 * poco, 0.75 * poco, undefined, 1, 5) } }
+      if (giu && h < 0.34 && h > -0.3) { if (v > 0.25) this.sangue.striscia(q, w.x, w.z, limita(v / 5, 0.12, 1) * poco); if (q.t > 1.6 && v < 0.25 && !q.pozza) { q.pozza = 1; this.sangue.macchia(w.x, w.z, 0, 0.85 * poco, 0.75 * poco, undefined, 1, 5) } }
       else if (q.t < 25 && Math.random() < dt * (giu ? 12 : 5) * poco) this.sangue.gocciola(w)
     }
   }
