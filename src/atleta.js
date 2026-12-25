@@ -39,7 +39,7 @@ export class Atleta {
   constructor(tipo, colori) {
     const g = this.gruppo = new THREE.Group(), m = clone(MODELLI[tipo]); g.add(m); g.updateMatrixWorld(true)
     const B = this.B = {}; m.traverse((o) => { if (o.isBone) B[o.name] = o })
-    this.tinta = { value: new THREE.Vector4(1, 0.05, 0.03, 0) }; this.scelta = { value: 0 }
+    this.tinta = { value: new THREE.Vector4(1, 0.05, 0.03, 0) }; this.scelta = { value: 0 }; this.fletti = { value: new THREE.Vector2() }
     this.completo(m, TUTE[tipo], colori) // va cucito sullo scheletro a riposo, prima di girarlo e scalarlo
     m.rotation.y = Math.PI; g.updateMatrixWorld(true)
     // Stessa lunghezza di gamba dello sciatore che calcola la fisica.
@@ -61,9 +61,17 @@ export class Atleta {
   completo(m, T, C) {
     const mat = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0, side: THREE.DoubleSide, normalMap: T.rilievo, normalScale: new THREE.Vector2(0.9, 0.9) }), col = (c) => ({ value: new THREE.Color(c) }), Mi = T.misure
     mat.onBeforeCompile = (q) => {
-      Object.assign(q.uniforms, { cG: col(C.giacca), cS: col(C.spalle), cP: col(C.pantaloni), cL: col(C.filo), tinta: this.tinta, scelta: this.scelta, scritta: { value: scritta(C) },
+      Object.assign(q.uniforms, { uFletti: this.fletti, cG: col(C.giacca), cS: col(C.spalle), cP: col(C.pantaloni), cL: col(C.filo), tinta: this.tinta, scelta: this.scelta, scritta: { value: scritta(C) },
         mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) }, mis2: { value: new THREE.Vector2(Mi.ginocchio, Mi.caviglia) } })
-      q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; varying vec4 vD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvD=disegno;')
+      q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; varying vec4 vD; uniform vec2 uFletti; uniform vec4 mis;').replace('#include <begin_vertex>', `#include <begin_vertex>
+vD=disegno;
+if(disegno.w>.5 && disegno.w<1.5){ // coscia che sale: il davanti del bordo le passa sopra, come fa il tessuto vero
+  float basso=(1.-smoothstep(mis.x+.02,mis.x+.27,disegno.y))*smoothstep(-.02,.09,disegno.z)*(1.-smoothstep(mis.w-.03,mis.w+.01,abs(disegno.x)));
+  float su=basso*mix(uFletti.y,uFletti.x,smoothstep(-.07,.07,disegno.x));
+  transformed+=vec3(0.,.036,.102)*su;
+}
+// e la vita dei pantaloni, nascosta sotto la giacca, rientra invece di sbucarle dal davanti
+if(disegno.w<.5) transformed.z-=.05*max(uFletti.x,uFletti.y)*smoothstep(mis.x-.025,mis.x+.03,disegno.y)*smoothstep(-.02,.06,disegno.z);`)
       q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>
 uniform vec3 cG,cS,cP,cL; uniform vec4 tinta,mis; uniform vec2 mis2; uniform float scelta; uniform sampler2D scritta; varying vec4 vD;
 float riga(float d, float w){ float f=fwidth(d)+1e-6; return 1.-smoothstep(w-f, w+f, abs(d)); }
@@ -108,15 +116,15 @@ float sopra(float a, float b){ float f=fwidth(b)+1e-6; return smoothstep(a-f, a+
           p=mix(p,cP*.45,riga(f-.022,.0026)*est*step(mis.z-.3,z)*step(z,mis.z-.09));                // cerniera di ventilazione
           p=mix(p,cL,est*step(abs(f-.022),.004)*step(abs(z-(mis.z-.1)),.012));
           p=mix(p,cP*.6,sopra(mis.z+.072,z));                                                       // cintura
-          float para=1.-sopra(mis2.y+.108+.075*(1.-sopra(gx-.028,ax)),z);                            // paracolpi contro le lamine
+          float para=1.-sopra(mis2.y+.134+.07*(1.-sopra(gx-.028,ax)),z);                            // paracolpi contro le lamine
           p=mix(p,vec3(.028,.03,.033),para);
-          p=mix(p,cL*.8,riga(z-(mis2.y+.118),.003)*sopra(gx-.028,ax));
+          p=mix(p,cL*.8,riga(z-(mis2.y+.144),.003)*sopra(gx-.028,ax));
           // ── colletto
           vec3 orlo=mix(cS,vec3(.02),riga(x,.0045)*step(0.,f));
           vec3 cc=pant*p+giac*g+collo*mix(orlo,cS*.75,fodera);
           vec2 tr=floor(vec2(x+f,z)*520.); float grana=fract(sin(dot(tr,vec2(12.9,78.2)))*437.5);
           cc*=.955+.09*grana*(1.-clamp(fwidth(x+f+z)*400.,0.,1.))+.045*clamp(fwidth(x+f+z)*400.,0.,1.);
-          diffuseColor.rgb=cc;`)
+          diffuseColor.rgb=gl_FrontFacing?cc:cP*.35; // il rovescio e' la fodera scura`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(.86,.66,giac),.82,clamp(carre*giac+para*pant+collo,0.,1.)),.95,fodera); roughnessFactor=mix(roughnessFactor,.45,clamp(liscio*giac+filetto*giac,0.,1.));')
         .replace('#include <opaque_fragment>', `{ float acc = scelta<.5?0.: scelta<1.5?pant: scelta<2.5?giac+collo: scelta<3.5?0.: scelta<5.5?1.: scelta<6.5?pant*step(0.,x):pant*step(x,0.);
           float w=acc*tinta.a, b=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.); outgoingLight=mix(outgoingLight,tinta.rgb*(.35+dot(outgoingLight,vec3(.6))),w*.62)+tinta.rgb*b*w*1.3; }
@@ -182,6 +190,9 @@ float sopra(float a, float b){ float f=fwidth(b)+1e-6; return smoothstep(a-f, a+
       const k = this.piega(H, J.cav[i], this.lun.cos, this.lun.tib, J.ginocchia[i].clone().add(J.avantiG?.[i] ?? V(0, 0, -0.25))), cer = V().crossVectors(k.d, k.n).normalize()
       this.osso(s + '_Thigh', ternaY(k.mezzo.clone().sub(H), cer).multiply(R[s + 'cos'])); this.B[s + '_Thigh'].position.copy(this.locale(H, this.B[s + '_Thigh'].parent.name)); W[s + '_Thigh'].p = H
       this.osso(s + '_Calf', ternaY(k.fine.clone().sub(k.mezzo), cer).multiply(R[s + 'tib'])); W[s + '_Calf'].p = k.mezzo
+      // quanto la coscia è salita verso la pancia (0 in piedi, 1 a uovo pieno)
+      const flesso = Math.acos(limita(-k.mezzo.clone().sub(H).normalize().dot(V(0, 1, 0).applyQuaternion(qB)), -1, 1))
+      this.fletti.value.setComponent(i, limita((flesso - 0.75) / 0.85, 0, 1))
       const fw = V(0, 0, -1).applyQuaternion(qB).setY(0).normalize(), qp = terna(V().crossVectors(fw, U), U)
       this.gambe[i] = { anca: H, ginocchio: k.mezzo, caviglia: k.fine }
       if (J.piedi) qp.slerp(J.piedi[i], J.k) // a terra il piede sta nello scarpone, non girato col bacino
