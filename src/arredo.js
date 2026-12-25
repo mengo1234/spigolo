@@ -60,6 +60,7 @@ function pittogramma(x, cx, cy, r, tipo) {
   if (tipo === 0) { testa(-0.05, -0.5); riga(-0.05, -0.3, -0.15, 0.1, 0.25, 0.1, 0.3, 0.45); riga(-0.6, 0.62, 0.6, 0.5) } // seduti, sci in su
   else if (tipo === 1) { riga(-0.5, -0.3, 0.5, -0.3); riga(-0.3, -0.3, -0.3, 0.35); riga(0.3, -0.3, 0.3, 0.35); riga(-0.5, 0.45, 0.5, 0.45) } // chiudere la barra
   else if (tipo === 2) { testa(-0.25, -0.45); testa(0.28, -0.3); riga(-0.25, -0.25, -0.25, 0.5); riga(0.28, -0.1, 0.28, 0.5); riga(-0.25, 0, 0.28, 0.1) } // bambini accompagnati
+  else if (tipo === 4) { riga(-0.5, 0.45, 0.5, 0.45); riga(0, 0.2, 0, -0.5); riga(-0.25, -0.25, 0, -0.52, 0.25, -0.25) } // alzare la barra e uscire
   else { testa(0, -0.45); riga(0, -0.25, 0, 0.15, -0.3, 0.5); riga(0, 0.15, 0.3, 0.5); riga(-0.55, 0.55, 0.55, -0.55) }
 }
 export function portale(nome, sotto) {
@@ -96,10 +97,13 @@ export function tornelli(z = 7.6) {
 // ───────── Numeri e divieti sui piloni: tutti quelli di un impianto in una maglia sola
 let _atlante = null
 const atlante = () => (_atlante ??= new THREE.MeshStandardMaterial({ roughness: 0.5, alphaTest: 0.5, map: tela(1024, 1024, (x) => {
-  for (let k = 0; k < 63; k++) { const u = (k % 8) * 128, v = Math.floor(k / 8) * 128
+  for (let k = 0; k < 59; k++) { const u = (k % 8) * 128, v = Math.floor(k / 8) * 128
     x.fillStyle = '#f4f5f2'; x.fillRect(u + 6, v + 18, 116, 92); x.fillStyle = '#14171c'; x.fillRect(u + 12, v + 24, 104, 80); x.fillStyle = '#fff'; x.font = '800 74px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(k + 1), u + 64, v + 68) }
-  pittogramma(x, 896 + 64, 896 + 64, 58, 3)
+  for (const [k, tipo] of [[59, 1], [60, 0], [61, 4], [62, 2], [63, 3]]) pittogramma(x, (k % 8) * 128 + 64, Math.floor(k / 8) * 128 + 64, 58, tipo)
 }) }))
+const riquadro = (g, cella) => { const uv = g.attributes.uv, u = cella % 8, v = Math.floor(cella / 8); for (let i = 0; i < uv.count; i++) uv.setXY(i, (u + uv.getX(i)) / 8, 1 - (v + 1 - uv.getY(i)) / 8); return g }
+/** Cartelli singoli attorno alle stazioni: [{ tipo (cella dell'atlante), x, y, z, ry, lato }], una maglia sola. */
+export const quadretti = (lista) => new THREE.Mesh(mergeGeometries(lista.map((q) => riquadro(new THREE.PlaneGeometry(q.lato, q.lato), q.tipo).rotateY(q.ry).translate(q.x, q.y, q.z))), atlante())
 /** piloni: [{ m: Matrix4 alla base, n: numero }]. Il cartello sta sul lato da cui si sale (−z). */
 export function cartelliPiloni(piloni) {
   const quadro = (cella, lato, y) => {
@@ -108,7 +112,7 @@ export function cartelliPiloni(piloni) {
     return g
   }
   const pezzi = []
-  for (const { m, n } of piloni) for (const q of [quadro((n - 1) % 63, 0.62, 2.95), quadro(63, 0.46, 3.55)]) pezzi.push(q.applyMatrix4(m))
+  for (const { m, n } of piloni) for (const q of [quadro((n - 1) % 59, 0.62, 2.95), quadro(63, 0.46, 3.55)]) pezzi.push(q.applyMatrix4(m))
   if (!pezzi.length) return null
   const g = mergeGeometries(pezzi); g.computeBoundingSphere()
   return new THREE.Mesh(g, atlante())
