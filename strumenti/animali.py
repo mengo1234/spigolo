@@ -61,9 +61,12 @@ def curva(P, n=4):
 
 class Scultura:
     def __init__(s): s.pezzi = []
-    def tubo(s, P, k, tag, n=4, uovo=0., meno=False):
-        """P: righe x y z r_di_lato r_nel_piano. k: quanto si fonde col resto."""
-        P = curva(P, n) if n > 1 else A3(P); P[:, 3:] = np.maximum(P[:, 3:], 1e-3); s.pezzi.append((P, k, tag, uovo, meno))
+    def tubo(s, P, k, tag, n=4, uovo=0., meno=False, su=(0, 1, 0)):
+        """P: righe x y z e poi i raggi: di lato, nel piano [oppure: di lato, sopra, sotto, forma sopra, forma sotto]. k: quanto si fonde col resto.
+        Forma: 2 ellisse, meno di 2 a tetto, più di 2 squadrata. su: da che parte guarda il «sopra» (per le zampe: avanti)."""
+        P = A3(P)
+        if P.shape[1] == 5: P = np.column_stack([P, P[:, 4], np.full(len(P), 2.), np.full(len(P), 2.)])
+        P = curva(P, max(n, 9)) if n > 1 else P; P[:, 3:6] = np.maximum(P[:, 3:6], 1e-3); P[:, 6:] = np.clip(P[:, 6:], 1.3, 5); s.pezzi.append((P, k, tag, (uovo, A3(su)), meno))
     def palla(s, c, r, k, tag, asse=(0, 0, 1), meno=False):
         """Ellissoide: r = (di lato, su, lungo l'asse)."""
         a = A3(asse) / np.linalg.norm(asse); L = max(r[2] - .5 * (r[0] + r[1]), 1e-3) if r[2] > max(r[0], r[1]) else 0
@@ -74,10 +77,10 @@ class Scultura:
         d = np.full(len(X), 9.); chi = np.full(len(X), -1, int); dm = np.full(len(X), 9.)
         for i, (P, k, tag, uovo, meno) in enumerate(s.pezzi):
             if isinstance(P, tuple): lo, hi = P[1] - P[2].max(), P[1] + P[2].max()
-            else: lo, hi = (P[:, :3] - P[:, 3:].max(1)[:, None]).min(0), (P[:, :3] + P[:, 3:].max(1)[:, None]).max(0)
+            else: lo, hi = (P[:, :3] - P[:, 3:6].max(1)[:, None]).min(0), (P[:, :3] + P[:, 3:6].max(1)[:, None]).max(0)
             m = np.all((X > lo - k - .03) & (X < hi + k + .03), axis=1)
             if not m.any(): continue
-            q = X[m]; e = s._ell(q, *P[1:]) if isinstance(P, tuple) else s._tubo(q, P, uovo)
+            q = X[m]; e = s._ell(q, *P[1:]) if isinstance(P, tuple) else np.concatenate([s._tubo(q[i:i + 200000], P, *uovo) for i in range(0, len(q), 200000)])
             if meno: a = d[m]; h = np.clip(.5 - .5 * (a + e) / k, 0, 1); d[m] = a * (1 - h) - e * h + k * h * (1 - h); continue
             a = d[m]; h = np.clip(.5 + .5 * (a - e) / k, 0, 1); d[m] = a * (1 - h) + e * h - k * h * (1 - h)
             c = chi[m]; dd = dm[m]; v = e < dd; c[v] = i; dd[v] = e[v]; chi[m] = c; dm[m] = dd
@@ -89,17 +92,24 @@ class Scultura:
         v = q - c; l = np.array([1., 0, 0]); l = l - a * (l @ a); l /= np.linalg.norm(l); u = np.cross(a, l)
         return Scultura._k(np.stack([v @ l, v @ u, v @ a], -1), r)
     @staticmethod
-    def _tubo(q, P, uovo):
-        best = np.full(len(q), 9.)
-        for a, b in zip(P[:-1], P[1:]):
-            ab = b[:3] - a[:3]; L = ab @ ab
-            if L < 1e-10: continue
-            v = q - a[:3]; h = np.clip(v @ ab / L, 0, 1); r = a[3:] + (b[3:] - a[3:]) * h[:, None]; t = ab / np.sqrt(L); w = v - ab * h[:, None]
-            l = np.array([1., 0, 0]); l = l - t * (l @ t); l /= np.linalg.norm(l); u = np.cross(t, l)
-            if u[1] < 0: u = -u
-            cu = w @ u; r1 = r[:, 0] * (1 + uovo * np.clip(cu / r[:, 1], -1, 1)); rc = np.minimum(r[:, 0], r[:, 1])
-            best = np.minimum(best, s_k(np.stack([w @ l, cu, w @ t], -1), np.stack([r1, r[:, 1], rc], -1)))
-        return best
+    def _tubo(q, P, uovo, su):
+        n = len(P); T = np.gradient(P[:, :3], axis=0); T /= np.linalg.norm(T, axis=1)[:, None] + 1e-12; l = np.array([1., 0, 0]) - T * T[:, :1]; l /= np.linalg.norm(l, axis=1)[:, None] + 1e-9; u = np.cross(T, l); u *= np.where(u @ su < 0, -1., 1.)[:, None]
+        i = np.clip(cKDTree(P[:, :3]).query(q)[1], 0, n - 1); best = None
+        for j in (np.clip(i - 1, 0, n - 2), np.clip(i, 0, n - 2)): # il pezzetto di curva prima o dopo: vince il più vicino
+            a, ab = P[j, :3], P[j + 1, :3] - P[j, :3]; h = np.clip(((q - a) * ab).sum(1) / ((ab * ab).sum(1) + 1e-14), 0, 1); w = q - a - ab * h[:, None]; d = (w * w).sum(1)
+            if best is None: best = [d, j, h, w]
+            else: m = d < best[0]; best = [np.where(m, d, best[0]), np.where(m, j, best[1]), np.where(m, h, best[2]), np.where(m[:, None], w, best[3])]
+        _, j, h, w = best; mix = lambda A: A[j] * (1 - h)[:, None] + A[j + 1] * h[:, None]; r = mix(P[:, 3:]); t, L, U = mix(T), mix(l), mix(u); a, b, z = (w * L).sum(1), (w * U).sum(1), (w * t).sum(1)
+        sopra = b > 0; ry = np.where(sopra, r[:, 1], r[:, 2]); p = np.where(sopra, r[:, 3], r[:, 4]); rx = r[:, 0] * (1 + uovo * np.clip(b / ry, -1, 1)); rc = np.minimum(rx, ry)
+        A, B = np.abs(a) / rx + 1e-6, np.abs(b) / ry + 1e-6; ro = (A ** p + B ** p) ** (1 / p); g = ro ** (1 - p) * np.sqrt((A ** (p - 1) / rx) ** 2 + (B ** (p - 1) / ry) ** 2)
+        Z = z / rc; r2 = np.sqrt(ro ** 2 + Z ** 2); return (r2 - 1) / np.sqrt((ro / r2 * g) ** 2 + (Z / r2 / rc) ** 2 + 1e-9)
+    def fianco(s, z, y, da=.0, a=.45):
+        """Dove sta la pelle di lato, all'altezza y e alla quota z lungo il corpo."""
+        z, y = np.atleast_1d(A3(z)), np.atleast_1d(A3(y)); t = np.linspace(a, da, 260); X = np.stack(np.broadcast_arrays(t[None, :], y[:, None], z[:, None]), -1).reshape(-1, 3); d = s.distanza(X)[0].reshape(len(z), -1); j = np.argmax(d < 0, axis=1); return np.where((d < 0).any(1), t[j], da)
+    def muscolo(s, P, k, tag, spesso=.55, meno=False):
+        """Un muscolo disegnato sul fianco: righe z y mezza-larghezza rilievo. La pelle sotto decide da sola quanto sta in fuori."""
+        P = curva(A3(P), 5); x = s.fianco(P[:, 0], P[:, 1]); x = ndimage.gaussian_filter1d(x, 1.5, mode='nearest'); sp = np.maximum(P[:, 2] * spesso, np.abs(P[:, 3]) * 1.6)
+        s.tubo(np.column_stack([x + (P[:, 3] - sp) * (-1 if meno else 1), P[:, 1], P[:, 0], sp, P[:, 2]]), k, tag, n=2, meno=meno)
 s_k = Scultura._k
 
 # ───────── Maglie disegnate a mano: orecchie, corna, occhi, denti
@@ -144,9 +154,9 @@ def orecchio(base, punta, largo, conca, avanti, spesso=.006, lungo=9, giro=7, fo
     return np.array(V), np.array(F)
 def specchio(V, F): return V * [-1, 1, 1], F[:, ::-1]
 
-def palpebre(s, c, g, r, alto=.54, basso=.44, largo=.95, avanti=(0, 0, 1), giro=26):
+def palpebre(s, c, g, r, alto=.54, basso=.44, largo=.95, avanti=(0, 0, 1), giro=26, obliquo=0.):
     """Un anello di pelle attorno all'occhio: il bordo a mandorla tocca il bulbo, l'orlo esterno si perde nella testa."""
-    lat = A3(avanti); lat = lat - g * (lat @ g); lat /= np.linalg.norm(lat); up = np.cross(g, lat); up = up if up[1] > 0 else -up; V, F, M = [], [], []
+    lat = A3(avanti); lat = lat - g * (lat @ g); lat /= np.linalg.norm(lat); up = np.cross(g, lat); up = up if up[1] > 0 else -up; lat, up = lat * np.cos(obliquo) - up * np.sin(obliquo), up * np.cos(obliquo) + lat * np.sin(obliquo); V, F, M = [], [], []
     for quanto, rr, mat in ((.97, .985, 9), (1.0, 1.085, 9), (1.20, 1.10, 9), (1.45, 1.02, 0), (1.95, None, 0)):
         for i in range(giro):
             a = 2 * np.pi * i / giro; x = np.cos(a) * largo * quanto; y = np.sin(a); y = (alto if y > 0 else basso) * np.sign(y) * abs(y) ** 1.05 * (quanto if quanto < 1.1 else quanto * 1.12); y += .10 * x * (1 if quanto < 1.5 else 0) * 0
@@ -159,8 +169,11 @@ def palpebre(s, c, g, r, alto=.54, basso=.44, largo=.95, avanti=(0, 0, 1), giro=
     V, F = np.array(V), np.array(F); n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]).sum(0); return V, (F if n @ g > 0 else F[:, ::-1]), np.array(M, float)
 
 # ───────── Il quadrupede
+def sculture(S):
+    import animali_anatomia; return animali_anatomia.sculture(S)
 def quadrupede(S):
     """Dalla scheda alle sculture e allo scheletro. Torna scultura, posizioni delle articolazioni, segmenti d'osso con raggio."""
+    if 'fianchi' in S: return sculture(S)
     s = Scultura(); d = np.array(S['dorso'], float); go, R = S['jA']['gomito'], (d_ := A3(S['dorso']), (d_[:, 1] - d_[:, 2]).max() / 2)[1]; st_ = liscio(go[2] - .55 * R, go[2] + .35 * R, d[:, 0]) * S.get('petto', 1.); d[:, 3] *= 1 - .24 * st_; d[:, 2] += .22 * R * st_; S['dorso'] = [tuple(v) for v in d]
     s.tubo(np.stack([0 * d[:, 0], (d[:, 1] + d[:, 2]) / 2, d[:, 0], d[:, 3], (d[:, 1] - d[:, 2]) / 2], 1), .05, 'tronco', uovo=S.get('uovo', .18))
     c = A3(S['collo']); K = S.get('morbido', 1.)
@@ -217,7 +230,7 @@ def maglia(s, vox, lo, hi):
     g = 5; gx, gy, gz = (np.arange(-(-len(a) // g) + 1) * vox * g + a[0] for a in (xs, ys, zs)); G = np.stack(np.meshgrid(gx, gy, gz, indexing='ij'), -1).reshape(-1, 3); d, _ = s.distanza(G); d = d.reshape(len(gx), len(gy), len(gz))
     A = [np.interp(np.arange(len(a)) / g, np.arange(d.shape[i]), np.arange(d.shape[i])) for i, a in enumerate((xs, ys, zs))]; D = ndimage.map_coordinates(np.clip(d, -.2, .2), np.meshgrid(*A, indexing='ij'), order=1)
     m = np.abs(D) < vox * g * 1.6; i, j, k = np.nonzero(m); D[m], _ = s.distanza(np.stack([xs[i], ys[j], zs[k]], 1))
-    D = np.concatenate([D[:0:-1], D], 0); D = ndimage.gaussian_filter(D, .7)
+    D = np.maximum(D, -ys[None, :, None] - .0005) if ys[0] < .01 and s.__dict__.get('piatto', 1) else D; D = np.concatenate([D[:0:-1], D], 0); D = ndimage.gaussian_filter(D, .7)
     V, F, _, _ = measure.marching_cubes(D, 0, spacing=(vox,) * 3); V += [-xs[-1], lo[1], lo[2]]
     # tiene solo il pezzo più grande
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
@@ -268,7 +281,7 @@ BOZZA = bool(os.environ.get('BOZZA')) # per provare in fretta: texture piccola
 def costruisci(nome, S, verboso=True):
     if BOZZA: S['lato'] = 512
     t0 = time.time(); s, J, H, av, su = quadrupede(S) if S.get('tipo', 'quadrupede') == 'quadrupede' else S['scolpisci'](S)
-    allP = [q[0] if not isinstance(q[0], tuple) else np.array([[*q[0][1], *q[0][2][:2]]]) for q in s.pezzi]; pt = np.vstack([p[:, :3] for p in allP]); r = max(p[:, 3:].max() for p in allP)
+    allP = [q[0] if not isinstance(q[0], tuple) else np.array([[*q[0][1], *q[0][2][:2]]]) for q in s.pezzi]; pt = np.vstack([p[:, :3] for p in allP]); r = max(p[:, 3:6].max() for p in allP)
     lo, hi = pt.min(0) - r - .02, pt.max(0) + r + .02; m = max(abs(lo[0]), hi[0]); lo[0], hi[0] = -m, m
     V, F = maglia(s, S['voxel'] * (.86 if BOZZA else .66), lo, hi)
     V, F = semplifica(V, F, S.get('triangoli', 11000))
@@ -319,7 +332,7 @@ def costruisci(nome, S, verboso=True):
     cv = Contesto(S, J, H, av, su, V, N, W, D, M); _, pv = S['colore'](cv)
     if '_occhio' in S: c, g, r = S['_occhio']; q = np.linalg.norm(np.abs(V) * [1, 0, 0] + V * [0, 1, 1] - c, axis=1) / r; pv = np.where(q < 1.22, 0, pv * liscio(1.3, 3.6, q) + .0016 * liscio(1.2, 1.5, q))
     if 'materia' in S: M = np.where(M == 0, S['materia'](cv), M)
-    pv = np.where(M == 0, pv, np.where(M == 5, .3 * pv, 0))
+    pv = np.where(M == 0, pv, np.where(M == 5, pv if 'fianchi' in S else .3 * pv, 0))
     lod = [F]
     for quanti, att in S.get('livelli', ((2600, .3), (700, .15))):
         dst = np.zeros(len(F) * 3, np.uint32); Vq = V.astype(np.float32); attr = np.hstack([N * .5, uv]).astype(np.float32)
@@ -333,7 +346,7 @@ def volume_locale(v, f): c = v.mean(0); return volume(v - c, f)
 class Contesto:
     """Quello che serve per scegliere il colore di un punto: dove sta sul corpo."""
     def __init__(c, S, J, H, av, su, p, n, w, verso, m):
-        c.S, c.J, c.H, c.p, c.n, c.w, c.verso, c.m, c.av, c.su = S, J, H, p, n, w, verso, m, av, su; c.x, c.y, c.z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; o = H(0, 0); c.hs, c.hh = (p - o) @ av, (p - o) @ su
+        c.S, c.J, c.H, c.p, c.n, c.w, c.verso, c.m, c.av, c.su = S, J, H, p, n, w, verso, m, av, su; c.x, c.y, c.z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; o = H(0, 0); K = S.get('testaK', 1.); c.hs, c.hh = (p - o) @ av / K, (p - o) @ su / K; c.x = c.x / (1 + (K - 1) * sum(w[:, ID[q]] for q in ('testa', 'mascella', 'orecchioS', 'orecchioD')))
         c.osso = lambda *nomi: sum(w[:, ID[k]] for k in nomi)
         due = lambda k: c.osso(k + 'S', k + 'D')
         c.testa, c.collo, c.masc = c.osso('testa', 'mascella', 'orecchioS', 'orecchioD'), c.osso('collo1', 'collo2'), c.osso('mascella'); c.zA, c.zP = due('radio') + due('metaA') + due('piedeA'), due('tibia') + due('metaP') + due('piedeP')
