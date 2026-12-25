@@ -129,7 +129,8 @@ export class Aperto {
     this.spiazzi = new Map(); for (const i of this.impianti) for (const p of [i.valle, i.monte]) for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) { const k = (Math.floor(p[0] / 64) + u) * 4096 + Math.floor(p[1] / 64) + v; this.spiazzi.set(k, [...(this.spiazzi.get(k) ?? []), p]) }
     for (const i of this.impianti) { fai(i.valle[0], i.valle[1], 12, 16); fai(i.monte[0], i.monte[1], 12, 16) }
     for (const i of this.impianti) for (const { D, x, z, capo } of i.annessi) fai(x, z, Math.max(D.w, D.d) / 2 + 2, 10, D.tipo === 'partenza' ? undefined : this.grezza(...i[capo])) // il capannone sta al livello della sua stazione
-    for (const r of M.rifugi) { // lo spiazzo arriva fin sotto la pista più vicina, se c'è posto
+    for (const r of M.rifugi) if (r.piane) { const h = this.grezza(...r.p); for (const [x, z, q, sfuma, giu] of r.piane) fai(x, z, q, sfuma, h + giu) } // chi ha il piazzale più in basso del suo punto sulla mappa
+    for (const r of M.rifugi) if (!r.piane) { // lo spiazzo arriva fin sotto la pista più vicina, se c'è posto
       const libero = M.piste.reduce((m, p) => p.p.reduce((n, [x, z]) => Math.min(n, Math.hypot(x - r.p[0], z - r.p[1])), m), 1e9)
       fai(r.p[0], r.p[1], Math.max(r.raggio ?? 0, Math.min(17, Math.max(11, libero - 4))), 15)
     }

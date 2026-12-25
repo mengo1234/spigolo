@@ -27,10 +27,11 @@ const POSTI = {
   Flecknerhütte: { p: [-1432, 1448], g: 3, alta: 14 },
   "Ratschingser Stub'n": { p: [219, -1313], g: -20, piazzale: [9, -5, 10], alta: 11.5 },
   'Pizzeria zum Sepp': { p: [794, -1427], g: 10, alta: 17, piazzale: [9, -5, 8] },
-  'Tenne Lodges': { p: [62, -1389], g: 12, alta: 18.5, piazzale: [17, -5, 6] },
+  // il piazzale sta al livello della strada, non a metà pendio: [x, z, raggio, sfumatura, quota] nelle coordinate del rifugio
+  'Tenne Lodges': { p: [62, -1389], g: 12, alta: 24, piazzale: [17, -5, 6], piane: [[-35, 3, 9, 7, -5.0], [-26, 3, 9, 7, -5.3], [-16, 3, 9, 7, -5.5], [28, 2, 12, 8, -6.3], [15, 2, 10, 7, -5.8], [-6, 3, 10, 7, -5.5], [5, 3, 10, 7, -5.5]] },
 }
 export function posaRifugi(rifugi) {
-  for (const r of rifugi) { const q = POSTI[r.n]; if (q) Object.assign(r, { p: [...q.p], rot: q.g * Math.PI / 180, raggio: q.raggio, piazzale: q.piazzale, alta: q.alta }) }
+  for (const r of rifugi) { const q = POSTI[r.n]; if (q) Object.assign(r, { p: [...q.p], rot: q.g * Math.PI / 180, raggio: q.raggio, piazzale: q.piazzale, alta: q.alta, piane: q.piane?.map(([x, z, ...o]) => { const g = q.g * Math.PI / 180, s = Math.sin(g), c = Math.cos(g); return [q.p[0] + x * c + z * s, q.p[1] - x * s + z * c, ...o] }) }) }
 }
 
 /** Le impronte da costruire: senza quelle che fanno già parte dei modelli dei rifugi. */
