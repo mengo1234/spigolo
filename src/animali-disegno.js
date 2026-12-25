@@ -2,7 +2,7 @@
 // di una tabella (una texture di numeri), la scheda grafica piega la maglia da sola. Da vicino il pelo è vero volume: la stessa maglia
 // ripetuta in gusci sempre più larghi, pettinati nel verso del pelo, con le ciocche che finiscono ad altezze diverse.
 import * as THREE from 'three'
-import { N_OSSA, Ossatura } from './animali-corpo.js'
+import { N_OSSA, Ossatura, limita } from './animali-corpo.js'
 import { OssaturaAli } from './animali-volo.js'
 
 const RIGHE = 80, LARGO = N_OSSA * 3
@@ -112,6 +112,7 @@ export class Disegno {
           if(uBrilla>0.&&vPelo.y>3.5&&vPelo.y<4.5) transformed+=objectNormal*uBrilla*clamp(-(modelViewMatrix*vec4(transformed,1.)).z-3.,0.,60.)*.0011;   // al buio, da lontano, restano due punti accesi
           vSangue=chi.w*(1.-smoothstep(.25,1.,distance(qui,ferita.xyz)/max(ferita.w,.001)));
           ${guscio ? 'float hG=chi.y, lG=min(pelo.x*uPelo,uTetto)*length(MP[1]); transformed+=objectNormal*lG*hG*(1.-.40*hG)*.70+pett*lG*hG*(.35+.95*hG)-vec3(0.,.16*lG*hG*hG,0.)+uVento.xyz*lG*hG*hG*(.6+.4*sin(uVento.w+dot(transformed,vec3(9.,5.,7.))));' : ''}
+          ${guscio || ciuffo ? '' : 'transformed+=(objectNormal*.42+pett*.36-vec3(0.,.10,0.))*pelo.x*uPelo*length(MP[1])*chi.y;'} // chi è troppo lontano per avere i peli tiene il volume del mantello (chi.y: quanto)
           ${ciuffo ? `{ vNastro=nastro; float t=nastro.x, r=nastro.z, r2=fract(nastro.w), lC=pelo.x*uPelo*length(MP[1])*(.75+.55*r2); vec3 L=normalize(cross(pett,objectNormal)+vec3(1e-4,0.,0.)), dir=normalize(pett*(.95+.25*r)+objectNormal*(.62-.34*r)+L*(r2-.5)*.38), lato=normalize(L+objectNormal*(r-.5)*1.1);
             transformed+=dir*lC*t+(pett*.22-vec3(0.,.30,0.)-objectNormal*.16)*lC*t*t+lato*nastro.y*lC*(.135+.08*r)*(1.-.25*t)-objectNormal*lC*.05+uVento.xyz*lC*t*t*(.7+.5*sin(uVento.w+dot(transformed,vec3(9.,5.,7.)))); }` : ''}`)
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vChi; varying vec2 vPelo; ${VARIE} uniform sampler2D uCiocche; uniform vec3 uIride; uniform float uPupilla, uBrilla, uBrina, uFascia, uLucido; ${ciuffo ? 'varying vec4 vNastro; uniform sampler2D uCiuffi;' : ''}`)
@@ -127,9 +128,9 @@ export class Disegno {
           float corto=1.-smoothstep(.08,.30,vPelo.x); diffuseColor.rgb*=mix((.42+1.00*smoothstep(0.,.85,hG))*(.82+.40*cio.g)*(.88+.22*ciuffo),(.80+.34*hG)*(.93+.14*cio.g),corto);`
     : ciuffo ? `if(vPelo.x<.012) discard; vec4 pen=texture2D(uCiuffi,vec2((floor(vNastro.w)+.5+vNastro.y*.47)*.25,vNastro.x*.98+.01)); diffuseColor.a=smoothstep(.12,.62,pen.a); if(diffuseColor.a<.05) discard; float hG=vNastro.x;
           diffuseColor.rgb*=(.50+.72*smoothstep(0.,.75,hG))*(.80+.40*pen.r)*(.86+.28*fract(vNastro.w*7.3)); cio.g=pen.r; cio.r=pen.g; ciuffo=.55;`
-    : 'float corto=1.-smoothstep(.08,.30,vPelo.x); diffuseColor.rgb*=mix(1.,mix((.86+.22*cio.g+.18*cio.r)*(.90+.16*ciuffo),.94+.12*cio.g,corto),ePelo);'}
+    : 'float corto=1.-smoothstep(.08,.30,vPelo.x); diffuseColor.rgb*=mix(1.,mix((.86+.22*cio.g+.18*cio.r)*(.90+.16*ciuffo),.94+.12*cio.g,corto),ePelo); if(vChi.y>0.){ vec2 uvL=vMapUv*' + ((F.fitto ?? 9) / 5).toFixed(2) + ', pL=lungoPelo*' + ((F.fitto ?? 9) / 5 * (F.scala ?? 1) * 0.022).toFixed(5) + '; float cg=0.; for(float i=-2.;i<2.5;i++) cg+=texture2D(uCiocche,uvL+pL*i).g*.2; float lume=dot(diffuseColor.rgb,vec3(.33)); diffuseColor.rgb*=mix(1.,(mix(.82,.94,lume)+mix(.62,.18,lume)*(cg-.5))*(1.-.10*uFascia),vChi.y*ePelo*(1.-corto)); }'}
           ${guscio || ciuffo ? 'diffuseColor.rgb*=1.+uFascia*(.55*exp(-pow((hG-.60)/.17,2.))-.62*smoothstep(.74,.97,hG))*step(.16,vPelo.x);' : ''} // ogni pelo ha una fascia chiara e la punta scura
-          { float neve=uBrina*smoothstep(.55,.98,vOcchio.w)*smoothstep(.50,.74,cio.b*.55+ciuffo*.45+(cio.g-.5)*.25)*ePelo; ${guscio || ciuffo ? 'neve*=smoothstep(.35,.95,hG);' : 'neve*=.5;'} diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.89,.94),neve*.8); } // brina sul dorso, solo in punta al pelo
+          { float neve=uBrina*smoothstep(.55,.98,vOcchio.w)*smoothstep(.50,.74,cio.b*.55+ciuffo*.45+(cio.g-.5)*.25)*ePelo; ${guscio || ciuffo ? 'neve*=smoothstep(.35,.95,hG);' : 'neve*=.5-.32*vChi.y;'} diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.89,.94),neve*.8); } // brina sul dorso, solo in punta al pelo
           if(vSangue>.01){ float bagna=smoothstep(.62,.30,(1.-vSangue)*.8+cio.b*.25+(.5-cio.r)*.35); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.004,.004)*(.6+.8*cio.g),bagna*.93*(1.-eOcchio)); umido=max(umido,bagna*.6); }
           vec3 brillaO=vec3(0.);
           if(eOcchio>.5){ float R=length(vOcchio.xy), P=length(vec2(vOcchio.x/uPupilla,vOcchio.y*(uPupilla>1.5?1.5:1.)))/.27, raggi=.72+.56*fract(sin(floor(atan(vOcchio.y,vOcchio.x)*14.)*43.7)*91.3);
@@ -180,8 +181,8 @@ export class Disegno {
     if (this.righe >= RIGHE) return false
     const V = this.accanto; for (let i = 0, d = dist; i < V.length; i++) if (d < V[i]) { const q = V[i]; V[i] = d; d = q }
     const lod = dist < QUANTI.fitto && dist < this.primi ? 0 : dist < QUANTI.vicini * 1.6 ? 1 : 2, L = X.livelli[lod]; if (L.n >= L.max) return false
-    const r = this.righe++; corpo.scrivi(this.dati, r * LARGO * 4, this.ox, this.oy, this.oz); L.fer.setXYZW(L.n, fe[0], fe[1], fe[2], fe[3]); L.chi.setXYZW(L.n++, r, 0, tinta, sporco)
-    if (dist < QUANTI.pelo && dist < this.secondi) { const n = Math.max(6, Math.round(QUANTI.gusci * (1 - 0.5 * dist / QUANTI.pelo))), G = X.gusci[lod]; for (let i = 1; i <= n && G.n < G.max; i++) { G.fer.setXYZW(G.n, fe[0], fe[1], fe[2], fe[3]); G.chi.setXYZW(G.n++, r, i / n, tinta, sporco) }
+    const r = this.righe++; corpo.scrivi(this.dati, r * LARGO * 4, this.ox, this.oy, this.oz); L.fer.setXYZW(L.n, fe[0], fe[1], fe[2], fe[3]); const peloso = dist < QUANTI.pelo && dist < this.secondi; L.chi.setXYZW(L.n++, r, peloso ? limita(dist / QUANTI.pelo * 2 - 1, 0, 1) : 1, tinta, sporco)
+    if (peloso) { const n = Math.max(6, Math.round(QUANTI.gusci * (1 - 0.5 * dist / QUANTI.pelo))), G = X.gusci[lod]; for (let i = 1; i <= n && G.n < G.max; i++) { G.fer.setXYZW(G.n, fe[0], fe[1], fe[2], fe[3]); G.chi.setXYZW(G.n++, r, i / n, tinta, sporco) }
       const K = X.ciuffi; if (K && K.n < K.max) { K.fer.setXYZW(K.n, fe[0], fe[1], fe[2], fe[3]); K.chi.setXYZW(K.n++, r, 0, tinta, sporco) } }
     return true
   }
