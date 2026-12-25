@@ -2,6 +2,7 @@
 // Tre livelli di dettaglio che si sfumano uno nell'altro: modelli veri vicino, modelli leggeri a media distanza,
 // lontano un cartello per albero (due triangoli) illuminato dalle sue normali.
 import * as THREE from 'three'
+import { BORDI } from './paesaggio-misure.js'
 import { NATURA } from './natura.js'
 
 const TASS = 160, PASSO = 5.7, LIMITE = 2070
@@ -195,7 +196,7 @@ const SOGLIE = 'vSoglie=vec2(smoothstep(uEntra.x,uEntra.y,lontananza), smoothste
 const GRANDE = '2048.,1536.'
 
 export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
-  const m = new THREE.MeshLambertMaterial({ map: texture(), vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.34, alphaToCoverage: true })
+  const m = new THREE.MeshLambertMaterial({ map: texture(), vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.34, ...BORDI })
   const u = m.userData.u = { uEntra: { value: new THREE.Vector2(...entra) }, uEsce: { value: new THREE.Vector2(...esce) } }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u, ARIA_BOSCO)
@@ -300,7 +301,7 @@ export class Bosco {
   }
 
   materialeLontano() {
-    const m = new THREE.MeshLambertMaterial({ map: this.colori.texture, alphaTest: 0.42, alphaToCoverage: true, side: THREE.DoubleSide })
+    const m = new THREE.MeshLambertMaterial({ map: this.colori.texture, alphaTest: 0.42, ...BORDI, side: THREE.DoubleSide })
     const u = { uNorm: { value: this.normali.texture }, uEntra: { value: new THREE.Vector2(...arriva(MEDIO)) }, uEsce: { value: new THREE.Vector2(...LONTANO) } }; m.userData.u = u
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u, { uSole: ARIA_BOSCO.uSole })
