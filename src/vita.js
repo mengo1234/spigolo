@@ -47,11 +47,20 @@ class Vita {
     const { S, A, io, fiato } = this, d = S.d, [p] = this.banco.vicino(d.x, d.z); if (persi) A.moneta(-persi)
     fiato.v.energia = 0.55; fiato.v.caldo = 0.5; fiato.v.ebbro = 0; fiato.dai(0); this.detto = false; A.salva(); this.locanda.entra({ S, A, scena: this.scena, io, posto: p, sveglio: true }); this.locanda.t = 0.33
   }
+  /** Dove si arriva a un rifugio: da ogni pista che gli passa vicino e non sta più in basso, così non si gira in tondo. */
+  arrivi(rete) {
+    return this.posti.flatMap((p) => {
+      const y = this.mondo.grezza(...p.tu), m = (x, z) => ({ x, z, y: this.mondo.grezza(x, z), nome: p.nome, figura: 'casa', p }), D = new Map(); for (const i of rete.attorno(...p.tu, 100)) { if (rete.P[i] < 0 || rete.Q[i] < y - 1) continue; const l = Math.hypot(rete.X[i] - p.tu[0], rete.Z[i] - p.tu[1]), q = D.get(rete.P[i]); if (!q || l < q[0]) D.set(rete.P[i], [l, i]) }
+      return D.size ? [...D.values()].map(([, i]) => m(rete.X[i], rete.Z[i])) : [m(...p.tu)]
+    })
+  }
   /** Meta della guida: un rifugio, quando il fiato è corto. */
   meta(S) {
-    const G = S.R.extra.guida, serve = !!(this.accesa && (this.cerca = this.fiato.energia < (this.cerca ? 0.5 : 0.3))); if (!serve || G.corsa && this.fiato.energia > 0.18) return false
-    if (this.lontano > this.fiato.t) return false; if (G.chiave === 'rifugio' && G.campo && !G.strada) { this.lontano = this.fiato.t + 20; return false } // da qui non ci si arriva: riprova più avanti
-    G.corsa = null; G.cerca('rifugio', this.posti.map((p) => ({ x: p.tu[0], z: p.tu[1], y: this.mondo.grezza(...p.tu), nome: p.nome, figura: 'casa' }))); return true
+    const G = S.R.extra.guida, serve = !!(this.accesa && !this.finale.attivo && (this.cerca = this.fiato.energia < (this.cerca ? 0.5 : 0.3))); if (!serve) return false
+    if (G.chiave === 'rifugio' && G.campo && G.strada) return true; if (this.lontano > this.fiato.t) return false
+    G.cerca('rifugio', this.arrivi(G.rete)); for (const m of G.campo?.mete ?? []) if (m.p) { m.x = m.p.tu[0]; m.z = m.p.tu[1] } // la strada finisce sul cerchio davanti al banco
+    if (!(G.strada = G.rete.strada(G.campo, S.d.x, S.d.z))) { this.lontano = this.fiato.t + 12; G.chiave = null; return false } // da qui non ci si arriva: riprova più avanti
+    G.corsa = null; return true
   }
 
   passo(S, dt, A) {

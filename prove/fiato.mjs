@@ -65,3 +65,66 @@ for (const [tipo, morti, ogni] of [['turista', [0, 0.35], [9, 24]], ['sportivo',
 }
 const fine = () => { console.log(righe.join('\n')); console.log(errori.length ? `\n${errori.length} cose non vanno: ${errori.join(', ')}` : '\ntutto bene'); process.exit(errori.length ? 1 : 0) }
 if (solo === 'conti') fine()
+
+// ───────── Nel gioco vero, a passo fisso. Due pagine insieme: una prova la vita al rifugio e il finale, l'altra le strade verso i rifugi.
+const { default: puppeteer } = await import('puppeteer-core')
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+async function apri(cosa) {
+  const cx = await b.createBrowserContext(), p = await cx.newPage(); p.setDefaultTimeout(300000); p.setDefaultNavigationTimeout(300000); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 0.5 })
+  p.on('pageerror', (e) => { errori.push('errore nella pagina'); console.log('ERR', e.stack.split('\n').slice(0, 4).join(' | ')) })
+  await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.schermo==='casa'")
+  await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("__s.S?.fase === 'scia' && __s.S.gente?.pronti")
+  await p.evaluate(async () => {
+    const S = __s.S, sc = __s.scena, V = await import('/src/vita.js'), { vivo } = await import('/src/vivo.js'), { incontri } = await import('/src/avventura.js'), { Aiuto } = await import('/src/aiuto.js'); S.fase = 'prova'; S.demo = false; S.passi = null; const X = S.R.extra; X.gare.tregua = 1e9; X.giochi.percorsi.tregua = 1e9; for (const n of S.gente.lista) { n.vivo = false; n.g.visible = false } S.gente.semina = () => false
+    const vero = sc.passo.bind(sc); sc.passo = () => {}; const aiuto = new Aiuto({ livello: 'medio' }); let ora = 1000
+    window.corpo = (lato = 0, altro = {}) => ({ t: (ora += 1000 / 60), piegaS: 48, piegaD: 48, gambe: lato, busto: lato, angolazione: 0, spalle: 0, bustoAvanti: 30, caricoD: 0.5, giroSpalle: 0, base: 0.85, largo: 1, lato: 0, asseGinocchia: 1, visto: 1, polsiSu: false, spostato: 0, uovo: 0, spazza: 0, braccia: S.m?.braccia, manoS: { alta: 0.4, v: 1 }, manoD: { alta: 0.4, v: 1 }, ...altro })
+    // un passo di gioco: la discesa, l'aiuto, la vita; si disegna solo se serve
+    window.passo = (m = corpo(), dt = 1 / 60, scia = true) => { S.m = S.fluida = m; if (scia) S.giro.passo(m, dt); if (!S.giro.salita && scia) aiuto.passo(dt, S.d); V.vivi(S, dt, __s.incontri, sc, __s.io); if (!S.giro.salita && !S.fermati) incontri(S, dt, __s.incontri); S.d.eventi.length = 0 }
+    window.vai = (sec, m, f) => { for (let t = 0; t < sec; t += 1 / 60) { passo(m?.(t)); if (f?.(t)) return t } return sec }; window.disegna = () => vero(1 / 60, { piega: 45, angolazione: 0, bustoAvanti: 28, giroSpalle: 0, avanti: 0, base: 1, braccia: S.m.braccia })
+    window.vivo = vivo; window.V = V; window.vita = V.dentro; window.preme = (che) => { vivo.manda('comando', { che, giu: true, dx: 0, dy: 0 }); vivo.manda('comando', { che, giu: false, dx: 0, dy: 0 }) }
+    window.R = []; window.ok = (nome, si, note = '') => R.push([nome, !!si, String(note)]); d0: { S.giro.vai(S.d.x, S.d.z, 0) } passo()
+  })
+  await cosa(p); for (const [n, s, q] of await p.evaluate(() => R)) ok(n, s, q); await cx.close()
+}
+
+const rifugio = (p) => p.evaluate(async () => {
+  const S = __s.S, io = __s.io, d = S.d, A = __s.incontri, W = vita(), L = W.locanda, f = W.fiato, fatti = []; for (const n of ['acquisto', 'consuma', 'rifugio', 'energia', 'fine']) vivo.su(n, (q) => fatti.push([n, q])); const visto = (n, q = () => true) => fatti.some(([a, b]) => a === n && q(b)), detti = [], di = A.voce.di; A.voce.di = (t, o) => { detti.push(t); return di.call(A.voce, t, o) }
+  const posto = W.posti.find((q) => /Stub/.test(q.nome)), arriva = () => { L.lasciato = null; L.dopo = 0; S.giro.vai(posto.tu[0] , posto.tu[1], posto.rotta); d.v = 1; return vai(6, null, () => L.fase === 'menu') < 6 }, pronto = () => { L.quando = 0 }, scegli = (id) => { let k = 0; while (L.voci[L.i].id !== id && k++ < 20) { pronto(); preme('no') } pronto(); preme('si') }
+  // al banco con il corpo: piegarsi a sinistra scorre, a destra prende
+  io.monete = 60; f.v.energia = 0.35; f.v.zaino = {}; ok('fermi sulla terrazza si entra', arriva() && visto('rifugio', (q) => q.dentro)); vai(0.4); const i0 = L.i; vai(0.8, () => corpo(-18)); ok('piegati a sinistra: la prossima', L.i === (i0 + 1) % L.voci.length); vai(0.5); const v = L.voci[L.i], m0 = io.monete, e0 = f.energia; vai(0.9, () => corpo(18)); ok('piegati a destra: preso e pagato', io.monete === m0 - v.prezzo && visto('acquisto'), `${v.nome} ${v.prezzo}`)
+  disegna(); ok('mentre mangia il corpo è al banco', L.fase === 'tavola' || L.fase === 'riempie'); vai(9, null, () => L.fase === 'menu'); ok('la forza torna', v.tipo === 'zaino' || f.energia > e0 + 0.05, `${e0.toFixed(2)} → ${f.energia.toFixed(2)}`)
+  // comandi e zaino
+  io.monete = 100; L.carte(); f.v.zaino = {}; f.v.energia = 0.5; scegli('panino'); vai(3, null, () => L.fase === 'menu'); ok('il panino va nello zaino', f.v.zaino.panino === 1 && io.monete === 86); scegli('esci'); vai(2); ok('si riparte sulla neve', !L.attiva && d.v > 0 && !vivo.padrone)
+  const e1 = f.energia; W.scena.tu.punti.manine || disegna(); preme('zaino'); vai(0.6); disegna(); ok('dallo zaino mentre si scia', !!W.zaino.ora && !L.attiva); vai(6, null, () => !W.zaino.ora); ok('mangiato: più forza, zaino vuoto', f.energia > e1 + 0.3 && !W.zaino.quanti && visto('consuma', (q) => q.id === 'panino'), `${e1.toFixed(2)} → ${f.energia.toFixed(2)}`)
+  // senza monete
+  io.monete = 0; f.v.energia = 0.2; arriva(); ok('senza monete: il tè è offerto', L.voci[L.i].id === 'te' && L.voci[L.i].offerto); pronto(); preme('si'); vai(9, null, () => L.fase === 'menu'); ok('il tè scalda e non costa', io.monete === 0 && f.energia > 0.3 && f.v.caldo > 0.3); scegli('lavoro'); ok('porta i piatti', L.fase === 'lavoro')
+  vai(20, () => corpo(L.V ? -Math.max(-17, Math.min(17, (L.V.a * 5 + L.V.w * 1.6) * 17)) : 0), () => L.fase === 'menu'); ok('il lavoretto paga', io.monete >= 13, `+${io.monete}`); scegli('esci'); vai(2)
+  // brilli
+  f.v.ebbro = 0.95; f.v.energia = 1; d.v = 9; let r = 0; vai(2, null, () => { r = Math.max(r, Math.abs(d.rollio)); return false }); ok('con tre bicchieri la vista ondeggia', r > 0.03, r.toFixed(3)); f.v.ebbro = 0; passo(); ok('sobri sta ferma', d.rollio === 0)
+  // stanchi: voce una volta, freccia, corpo
+  detti.length = 0; f.v.energia = 0.31; S.giro.vai(posto.tu[0] - 80, posto.tu[1] - 120, 0.4); f.passo(0.01, { v: 0 }); f.v.energia = 0.29; passo(); for (let k = 0; k < 6; k++) { d.v = 0; vai(1, null) } ok('la voce avvisa una volta sola', detti.filter((t) => /stanco/.test(t)).length === 1, detti.join(' / ')); ok('la freccia va al rifugio', V.affamato(S) && S.R.extra.guida.chiave === 'rifugio')
+  const base = { piega: 45, bustoAvanti: 28, braccia: { sopraS: [-0.5, -0.7, 0.4], sottoS: [-0.2, -0.3, 0.9], sopraD: [0.5, -0.7, 0.4], sottoD: [0.2, -0.3, 0.9] } }, q = f.posa({ ...base }, 0.016, 0.35); f.v.energia = 0.05; const q2 = f.posa({ ...base }, 0.016, 0.35); ok('la stanchezza si vede addosso', q2.bustoAvanti > q.bustoAvanti + 3 && q2.braccia.sopraS[1] < base.braccia.sopraS[1] - 0.1)
+  // il finale, intero
+  const luci = () => { const l = []; W.mondo.scena.traverse((o) => { if (o.isLight) l.push(+o.intensity.toFixed(4), o.color.getHexString()) }); return l.join() + W.scena.r.toneMappingExposure }, prima = luci()
+  const muori = () => { io.monete = 100; f.v.zaino = {}; f.v.energia = 0.0001; f.sfinito = 0; S.giro.vai(posto.tu[0] - 150, posto.tu[1] - 160, 0.4); return vai(60, null, () => W.finale.attivo) }
+  const attesa = muori(); ok('a zero c’è ancora tempo, poi fa notte', attesa > 15 && attesa < 40, `${attesa.toFixed(0)} s`); vai(8, null); disegna(); ok('di notte la luce è un’altra, i lupi ci sono', luci() !== prima && (W.finale.lupi?.lupi?.length ?? 0) >= 3 && vivo.padrone === 'finale', W.finale.lupi?.lupi?.length)
+  const dura = 8 + vai(14, null, () => !W.finale.attivo); ok('il finale dura una quindicina di secondi', dura > 12 && dura < 18, dura.toFixed(1)); vai(3, null, () => L.fase === 'menu'); const vicino = W.posti.reduce((a, c) => (Math.hypot(c.x - posto.tu[0] + 150, c.z - posto.tu[1] + 160) < Math.hypot(a.x - posto.tu[0] + 150, a.z - posto.tu[1] + 160) ? c : a))
+  ok('ti svegli al rifugio più vicino', L.attiva && L.sveglio && L.posto === vicino && visto('fine', (q) => q.come === 'lupi'), L.posto?.nome); ok('un quinto delle monete, la forza torna', io.monete === 80 && f.energia > 0.5); ok('la luce torna com’era', luci() === prima); scegli('esci'); vai(2)
+  muori(); vai(3); preme('si'); vai(3, null, () => !W.finale.attivo); ok('il finale si salta', !W.finale.attivo && luci() === prima, W.finale.attivo); vai(3); L.attiva && (scegli('esci'), vai(2))
+  io.sangue = false; muori(); vai(12); ok('senza sangue la neve resta bianca', !W.finale.macchia?.visible); io.sangue = true; vai(8); L.attiva && (scegli('esci'), vai(2))
+  // dove non deve esserci
+  const fermo = (nome, metti, togli) => { f.v.energia = 0.4; metti(); const e = f.energia; for (let k = 0; k < 300; k++) V.vivi(S, 1 / 60, A, W.scena, io); ok(`niente fame ${nome}`, f.energia === e && document.body.classList.contains('senzaVita')); togli(); passo() }
+  const G = S.R.extra.gare; fermo('in dimostrazione', () => { S.demo = true }, () => { S.demo = false }); fermo('nei primi passi', () => { S.passi = {} }, () => { S.passi = null }); const at = Object.getOwnPropertyDescriptor(G, 'attiva'); fermo('in gara', () => Object.defineProperty(G, 'attiva', { value: {}, configurable: true, writable: true }), () => Object.defineProperty(G, 'attiva', at ?? { value: null, configurable: true, writable: true }))
+  f.v.energia = 0.42; A.salva(); await new Promise((r) => setTimeout(r, 400)); ok('salvata con il resto', Object.keys(localStorage).some((k) => { try { return Math.abs(JSON.parse(localStorage[k]).vita.energia - 0.42) < 0.01 } catch { return false } })); V.smetti(); ok('uscendo sparisce tutto', !vivo.padrone && !document.body.classList.contains('senzaVita') && !W.scena.tu.zaino?.visible)
+})
+
+const strade = async (p) => { const N = await p.evaluate(() => __s.S.R.mondo.impianti.length); for (let i = 0; i < N; i++) await p.evaluate((i) => {
+  const S = __s.S, d = S.d, W = vita(), L = W.locanda, G = S.R.extra.guida, f = W.fiato, imp = S.R.mondo.impianti[i]; window.T = window.T ?? { arrivi: 0, tempi: [], persi: [], monete: 0, min: 0 }
+  L.sgombra(); d.caduta = null; G.chiave = null; G.campo = G.strada = G.corsa = null; S.giro.parti(imp); f.v.energia = 1; __s.io.monete = 0; for (let k = 0; k < 60 * 100 && !S.giro.salita; k++) passo(); T.monete += __s.io.monete; T.min += 100 / 60 // quante monete si trovano scendendo e basta
+  L.sgombra(); W.zaino.lascia(); G.chiave = null; G.corsa = null; W.lontano = 0; d.caduta = null; S.giro.parti(imp); L.lasciato = null; L.dopo = 0; f.v.energia = 0.29; f.v.ebbro = 0; f.v.zaino = {}; __s.io.monete = 0; G.spento = false; let t = 0, dove = null
+  for (; t < 60 * 330 && !dove; t++) { if (S.giro.salita) { passo(corpo(), 1 / 60); continue } if (t % 12 === 0) { G.guarda(d); if (t % 60 === 0) V.affamato(S) } passo(corpo()); const via = G.perso(1 / 60, d, { margine: d.dove?.margine ?? 0, frena: false, occupato: !!S.giro.salita || L.attiva }); if (via) S.giro.vai(...via); if (L.attiva) dove = L.posto.nome; if (W.finale.attivo) break }
+  if (dove) { T.arrivi++; T.tempi.push(t / 60) } else T.persi.push(`${imp.nome}${W.finale.attivo ? ' (lupi)' : ''} → ${G.strada?.meta.nome ?? 'nessuna strada'}`); if (W.finale.attivo) W.finale.chiudi()
+}, i)
+  await p.evaluate((N) => ok('stanchi in cima: la freccia porta a un rifugio prima dei lupi', T.arrivi === N, `${T.arrivi}/${N}, in media ${(T.tempi.reduce((a, c) => a + c, 0) / Math.max(1, T.tempi.length)).toFixed(0)} s, il più lungo ${Math.max(...T.tempi).toFixed(0)} s${T.persi.length ? ' · ' + T.persi.join(', ') : ''}`), N); await p.evaluate(() => ok('scendendo si trovano monete', T.monete > 0, `${(T.monete / T.min).toFixed(1)} al minuto senza cercarle`))
+}
+await Promise.all([!solo || solo === 'rifugio' ? apri(rifugio) : 0, !solo || solo === 'strade' ? apri(strade) : 0]); await b.close(); fine()
