@@ -6,6 +6,8 @@ import { Segnali } from './segnali.js'
 import { segnaPiste } from './bordi.js'
 import { cadi } from './caduta.js'
 import { centro } from './mondo.js'
+import * as THREE from 'three'
+import { VENTO, gatto } from './oggetti.js'
 
 const secondi = (t) => `${t.toFixed(1).replace('.', ',')} s`
 
@@ -18,12 +20,37 @@ export function riempiRacines(mondo, mappa, stelleSalvate) {
   const sorprese = new Sorprese({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), coperto: (x, z) => mondo.coperto(x, z), rifugi: mondo.M.rifugi, libero, centro: mondo.impianti.find((i) => i.nome === 'Saxner')?.monte, salvate: stelleSalvate })
   const percorsi = discese(piste, quota).filter((q) => q.lunga > 150).map((q) => percorso(q.punti, q.w))
   const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, quanti: 14 })
-  segnaPiste({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z) })
+  segnaPiste({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), sgombro: libero })
+  // i cartelloni veri di bordi.js prendono il posto delle targhette sospese
+  for (const t of mondo.cartelli ?? []) mondo.scena.remove(t)
+  parcheggiaGatti(mondo, altezza, libero)
   // bandierine delle gare sulla cartina
   const c = mappa.base.getContext('2d')
   for (const g of gare.lista) { const [x, y] = mappa.P(g.a); c.fillStyle = '#10233c'; c.fillRect(x - 1.5, y - 16, 3, 18); c.fillStyle = '#d3231f'; c.beginPath(); c.moveTo(x + 1.5, y - 16); c.lineTo(x + 15, y - 11); c.lineTo(x + 1.5, y - 6); c.fill() }
   if (sorprese.parco.length) { const [x, y] = mappa.P([sorprese.parco[0].x, sorprese.parco[0].z]); c.fillStyle = '#5b2bc4'; c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '700 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('P', x, y + 1) }
   return { gare, sorprese, gente, segnali: new Segnali({ scena: mondo.scena, altezza, gare, sorprese }) }
+}
+
+/** Qualche gatto delle nevi fermo accanto alle stazioni, fuori pista; chi ci va addosso si ferma. */
+function parcheggiaGatti(mondo, altezza, libero) {
+  const posti = [], su = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3()
+  for (const i of mondo.impianti) for (const [cx, cz] of [i.monte, i.valle]) {
+    if (posti.length >= 4 || posti.some(([a, b]) => Math.hypot(a - cx, b - cz) < 320)) continue
+    cerca: for (let r = 26; r <= 56; r += 6) for (let k = 0; k < 16; k++) {
+      const x = cx + Math.cos(k * Math.PI / 8) * r, z = cz + Math.sin(k * Math.PI / 8) * r, m = mondo.piste.vicina(x, z).margine
+      const gx = (altezza(x + 2.5, z) - altezza(x - 2.5, z)) / 5, gz = (altezza(x, z + 2.5) - altezza(x, z - 2.5)) / 5
+      if (m > -6 || Math.hypot(gx, gz) > 0.24 || !libero(x, z) || mondo.coperto(x, z) > 0.15 || mondo.paese?.occupato(x, z)) continue
+      const g = gatto(); g.position.set(x, altezza(x, z) - 0.08, z)
+      g.quaternion.setFromUnitVectors(su, n.set(-gx, 1, -gz).normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(su, Math.atan2(-gz, gx)))
+      mondo.scena.add(g); posti.push([x, z]); break cerca
+    }
+  }
+  const urto = mondo.urto.bind(mondo)
+  mondo.urto = (x, z) => {
+    for (const [a, b] of posti) { const d = Math.hypot(x - a, z - b); if (d < 2.7 && d > 0.01) return [a + (x - a) / d * 0.9, b + (z - b) / d * 0.9] }
+    return urto(x, z)
+  }
+  mondo.gatti = posti
 }
 
 /** Qualche sciatore anche sulle piste delle gare di partenza. */
@@ -42,6 +69,7 @@ export function incontri(S, dt, A) {
   }
   if (S.gente?.detto) { A.voce.di(S.gente.detto, { forza: false, ritmo: 1.18 }); A.avviso(`«${S.gente.detto}»`, 'info', 2600); S.gente.detto = null }
   if (!S.giro) return
+  VENTO.value += dt
   const { gare, sorprese } = S.R.extra
   for (const e of gare.passo(dt, d)) {
     if (e.tipo === 'via') { A.avviso(`Via! ${e.g.tipo} ${e.g.nome}`, 'bene', 2200); A.suono.nota(523, 0.12); A.suono.nota(1046, 0.3, 0.16, 0.14); A.voce.di('Via!') }
