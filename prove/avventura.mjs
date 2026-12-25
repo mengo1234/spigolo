@@ -23,7 +23,7 @@ await dormi(900); await foto('a_scontro'); console.log('scontro', await stato(()
 // sbilanciamento: peso tutto sullo sci interno in curva
 await dormi(4000)
 await stato(() => { const S = __s.S; S.d.immune = 0; S.d.v = 13; S.pilota = () => ({ ...dritto(), gambe: 16, angolazione: 14, caricoD: 0.95 }) })
-await dormi(3500); console.log('interno', await stato(() => [__s.S.d.caduta?.causa ?? '-', document.getElementById('avviso').textContent])); await stato(() => { __s.S.pilota = dritto }); await dormi(3500)
+await dormi(3500); console.log('interno', await stato(() => [__s.S.d.caduta?.causa ?? '-', +__s.S.d.v.toFixed(1), +__s.S.d.spigolo.toFixed(0), document.getElementById('avviso').textContent])); await stato(() => { __s.S.pilota = dritto }); await dormi(3500)
 // gara
 const g = await stato(() => { const G = __s.S.R.extra.gare, g = G.lista[0], P = G.posto(g, -9); G.tregua = 0; return [P.x, P.z, Math.atan2(P.tx, -P.tz)] })
 await vai(...g, 8); await dormi(900); await foto('a_partenza'); await dormi(2500); await foto('a_gara'); console.log('gara', await stato(() => [__s.S.R.extra.gare.attiva?.g.nome, document.getElementById('garaBox').textContent]))

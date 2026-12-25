@@ -126,7 +126,7 @@ export class Sorprese {
     const petalo = new THREE.SphereGeometry(0.2, 16, 10).scale(0.55, 0.2, 1.5).translate(0, 0, 0.3)
     for (let k = 0; k < 8; k++) { const p = new THREE.Mesh(petalo, oro); p.rotation.y = k * Math.PI / 4; p.scale.setScalar(k % 2 ? 0.78 : 1); g.add(p) }
     g.add(new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), new THREE.MeshStandardMaterial({ color: 0xfff3b0, emissive: 0xc99a10 })))
-    const fascio = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.25, 9, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd34a, transparent: true, opacity: 0.2, depthWrite: false })); fascio.position.y = 4.5
+    const fascio = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.45, 16, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd34a, transparent: true, opacity: 0.38, depthWrite: false })); fascio.position.y = 8
     const tutto = new THREE.Group(); tutto.add(g, fascio); const y = this.altezza(q.x, q.z); g.position.y = 1; g.rotation.x = 0.5; tutto.position.set(q.x, y, q.z); tutto.visible = !this.prese.has(i); this.scena.add(tutto)
     return { ...q, i, o: tutto, fiore: g }
   }

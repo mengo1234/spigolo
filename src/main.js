@@ -108,7 +108,7 @@ function intoppo(e, lezione) {
 let blocco = null
 async function veglia() { try { blocco = await navigator.wakeLock?.request('screen') } catch { /* lo schermo si spegnerà da solo */ } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S?.fase === 'scia') pausa('Hai lasciato l’app.') } else if (S) veglia() })
-function chiudi() { trick.togli(); conti?.remove(); conti = null; document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
+function chiudi() { document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); conti?.remove(); conti = null; document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
 
 // ───────── Preparazione: inquadratura e calibrazione, senza toccare lo schermo
 function guida(t, p, perc, n = '') { $('gTitolo').textContent = t; $('gTesto').textContent = p; $('anello').style.setProperty('--p', perc); $('anelloN').textContent = n }
@@ -164,7 +164,7 @@ async function partenza() {
     await new Promise((r) => setTimeout(r, 30))
     if (S !== mia) return
   }
-  suono.nota(1046, 0.35); schermo('sci'); $('lezN').textContent = S.demo ? 'Dimostrazione' : L.nome
+  suono.nota(1046, 0.35); schermo('sci'); contaMonete(); $('lezN').textContent = S.demo ? 'Dimostrazione' : L.nome
   document.body.classList.toggle('profilo', L.tipo === 'profilo'); document.body.classList.toggle('gara', L.tipo === 'gara'); $('specchio').style.display = S.demo ? 'none' : ''
   S.prec = S.m = S.fluida = null; $('punti').textContent = '0'
   const comune = { livello: io.livello, parla: (t) => voce.di(t), suCorrezione: corregge }
@@ -276,7 +276,7 @@ function eventi() {
     else if (e.tipo === 'rialzo') avviso('Di nuovo in piedi', 'info', 1100)
     else if (e.tipo === 'stacco') suono.nota(660, 0.12)
     else if (e.tipo === 'atterra' && e.durata > 0.35) { if (S.lezione.tipo === 'gara') { S.punti += Math.round(e.durata * 200); S.voli++ } avviso(`Volo ${e.durata.toFixed(1).replace('.', ',')} s`, 'info', 1400) }
-    else if (e.tipo === 'morbido') { if (S.lezione.tipo === 'gara') S.punti += 100; suono.bene(); avviso('Atterraggio morbido', 'bene', 1400) }
+    else if (e.tipo === 'morbido') { if (S.lezione.tipo === 'gara') S.punti += 100; suono.bene(); avviso('Atterraggio perfetto!', 'bene', 1400) }
     else if (e.tipo === 'urto') { suono.correggi(); avviso('Attento agli ostacoli', '', 1500) }
     else if (e.tipo === 'duro') { S.combo = 1; suono.correggi(); avviso('Ammortizza con le ginocchia', '', 2000); voce.di('Atterra piegando le ginocchia') }
   }
@@ -284,6 +284,14 @@ function eventi() {
 
 const trick = new Trick({ carta: Object.assign(document.createElement('div'), { id: 'trickCarta' }), targhetta: Object.assign(document.createElement('div'), { id: 'trickOra' }) })
 $('sci').append(trick.carta, trick.targhetta)
+// Un attimo prima di toccare: è il momento di piegare le ginocchia.
+const piegaOra = Object.assign(document.createElement('div'), { id: 'piegaOra', textContent: 'PIEGA!' }); $('sci').append(piegaOra)
+function atterraggio() {
+  const d = S.d, alto = d.aria > 0.3 && d.vy < 0 && d.terreno ? d.y - d.terreno(d.x, d.s) : 9
+  const su = !d.caduta && (alto < 1.1 || d.daAtterrare > 0)
+  if (su && !piegaOra.classList.contains('su')) suono.nota(990, 0.12, 0, 0.14)
+  piegaOra.classList.toggle('su', su)
+}
 /** Il prossimo salto grande della pista, se ci stai andando: metri al ciglio. */
 const saltoDavanti = (P, d) => { const j = P.salti.find((q) => q.h >= 1 && q.s - d.s > -6 && Math.abs(q.l - d.x) < 7); return j ? j.s - d.s : null }
 function salti(dt) {
@@ -293,7 +301,8 @@ function salti(dt) {
   else if (e?.tipo === 'fatto') { if (S.lezione.tipo === 'gara') S.punti += 500 * S.combo; suono.bene(); avviso(`${e.t.nome}! +500`, 'bene', 1800); voce.di('Trick!') }
 }
 const riquadro = Object.assign(document.createElement('div'), { id: 'garaBox' }); $('sci').append(riquadro)
-const azioni = { avviso, voce, suono, riquadro, record: io.record, salva: () => memoria.scrivi(io), stelle: (v) => { io.stelle = v; memoria.scrivi(io) } }
+const contaMonete = () => { $('monete').textContent = io.monete ?? 0 }
+const azioni = { moneta: (n) => { io.monete = (io.monete ?? 0) + n; contaMonete(); memoria.scrivi(io) }, avviso, voce, suono, riquadro, record: io.record, salva: () => memoria.scrivi(io), stelle: (v) => { io.stelle = v; memoria.scrivi(io) } }
 let prima = 0
 function ciclo(t) {
   requestAnimationFrame(ciclo)
@@ -310,7 +319,7 @@ function ciclo(t) {
     if (S.d) {
       if (S.giro) { const cambio = S.giro.passo(S.fluida, dt); if (cambio) risalita(cambio); if (!S.giro.salita) S.km += S.d.v * dt / 1000; racconta(dt) } else S.d.passo(S.fluida, dt)
       if (!S.giro?.salita) incontri(S, dt, azioni)
-      salti(dt)
+      salti(dt); atterraggio()
       if ((S.d.rischio ?? 0) > 0.45 && S.tempo > S.instabile) { S.instabile = S.tempo + 3; avviso('Attento, ti stai sbilanciando!', '', 1100); suono.correggi() }
       const fermo = !!S.giro?.salita; suono.scia(fermo ? 0 : S.d.v, S.d.aria || fermo ? 0 : S.d.spigolo, S.d.aria || fermo ? 0 : S.d.sbando); eventi(); if (S.lezione.tipo !== 'gara' && !S.giro) chiama()
       $('pendenza').textContent = Math.round(S.d.gradi)

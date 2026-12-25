@@ -2,6 +2,8 @@
 import { AltriSciatori } from './gente-pista.js'
 import { GareAperte, discese, percorso } from './gare-aperte.js'
 import { Sorprese } from './sorprese.js'
+import { Segnali } from './segnali.js'
+import { segnaPiste } from './bordi.js'
 import { cadi } from './caduta.js'
 import { centro } from './mondo.js'
 
@@ -16,11 +18,12 @@ export function riempiRacines(mondo, mappa, stelleSalvate) {
   const sorprese = new Sorprese({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), coperto: (x, z) => mondo.coperto(x, z), rifugi: mondo.M.rifugi, libero, centro: mondo.impianti.find((i) => i.nome === 'Saxner')?.monte, salvate: stelleSalvate })
   const percorsi = discese(piste, quota).filter((q) => q.lunga > 150).map((q) => percorso(q.punti, q.w))
   const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, quanti: 14 })
+  segnaPiste({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z) })
   // bandierine delle gare sulla cartina
   const c = mappa.base.getContext('2d')
   for (const g of gare.lista) { const [x, y] = mappa.P(g.a); c.fillStyle = '#10233c'; c.fillRect(x - 1.5, y - 16, 3, 18); c.fillStyle = '#d3231f'; c.beginPath(); c.moveTo(x + 1.5, y - 16); c.lineTo(x + 15, y - 11); c.lineTo(x + 1.5, y - 6); c.fill() }
   if (sorprese.parco.length) { const [x, y] = mappa.P([sorprese.parco[0].x, sorprese.parco[0].z]); c.fillStyle = '#5b2bc4'; c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '700 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('P', x, y + 1) }
-  return { gare, sorprese, gente }
+  return { gare, sorprese, gente, segnali: new Segnali({ scena: mondo.scena, altezza, gare, sorprese }) }
 }
 
 /** Qualche sciatore anche sulle piste delle gare di partenza. */
@@ -56,6 +59,8 @@ export function incontri(S, dt, A) {
     else if (e.tipo === 'pupazzo') { A.suono.botta(); A.avviso('Povero pupazzo!', 'info', 1600) }
     else if (e.tipo === 'yeti') { A.avviso('Lo yeti!? Allora esiste…', 'info', 3200); A.suono.nota(196, 0.5, 0.2); A.voce.di('Hai visto? Lo yeti!', { forza: false }) }
   }
+  const prese = S.R.extra.segnali.passo(dt, d)
+  if (prese) { A.moneta(prese); A.suono.nota(1760, 0.07, 0, 0.12); A.suono.nota(2349, 0.12, 0.05, 0.1) }
   // il riquadro della gara in corso
   const G = gare.attiva, b = A.riquadro
   b.classList.toggle('su', !!G)

@@ -101,7 +101,7 @@ export class Discesa {
       if (this.y <= suolo) {
         const durata = this.aria; this.aria = 0; this.y = suolo
         this.eventi.push({ tipo: 'atterra', durata, alto: this.alto })
-        this.vy = 0; this.daAtterrare = durata > 0.35 ? 0.3 : 0; this.piegaVolo = piega; this.piegaMax = this.ammortizzo ?? piega; this.ammortizzo = 0; this.volato = durata
+        this.vy = 0; this.daAtterrare = durata > 0.35 ? 0.45 : 0; this.piegaVolo = piega; this.piegaMax = this.ammortizzo ?? piega; this.ammortizzo = 0; this.volato = durata
       }
     } else {
       const v = (suolo - this.y) / dt
@@ -109,8 +109,8 @@ export class Discesa {
     }
     // Atterraggio: entro un attimo le ginocchia devono cedere, come sulla neve vera.
     if (this.daAtterrare > 0) {
-      if (piega > 32 || this.piegaMax > 32 || piega - this.piegaVolo > 14) { this.daAtterrare = 0; this.eventi.push({ tipo: 'morbido' }) }
-      else if ((this.daAtterrare -= dt) <= 0) { this.v *= 0.72; this.eventi.push({ tipo: 'duro' }); if (this.volato > 0.9 && piega < 22 && this.piegaMax < 22) cadi(this, 'atterraggio') }
+      if (piega > 32 || piega - this.piegaVolo > 14) { this.daAtterrare = 0; this.eventi.push({ tipo: 'morbido' }) } // contano le ginocchia quando tocchi, non quelle di prima
+      else if ((this.daAtterrare -= dt) <= 0) { this.v *= 0.72; this.eventi.push({ tipo: 'duro' }); if (this.volato > 0.7 && piega < 26) cadi(this, 'atterraggio') }
     }
   }
 }

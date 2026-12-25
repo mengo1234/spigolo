@@ -33,6 +33,8 @@ In copertina c’è solo «Entra», che porta nel mondo aperto di Racines. La Sc
 
 **Frenare** (`src/frenata.js`): ti giri di lato con tutto il corpo e gli sci vanno di traverso (da circa 20°, pieno a 60°), fino a fermarti; allarghi i piedi per lo spazzaneve, che ferma solo sul facile. La fotocamera non legge bene le punte dei piedi, quindi lo spazzaneve si riconosce dai piedi larghi. `node prove/frenata.mjs` prova la fisica.
 
+**Non perdersi** (`src/segnali.js`, `src/bordi.js`): cartellini con i metri sopra gare, porte, arrivo, stelle e snowpark; monete in fila sulle gare e sopra i salti; bordi, paline e frecce del colore della pista. **Atterraggio:** quando compare «PIEGA!» si cedono le ginocchia; dopo un salto lungo, restare rigidi fa cadere.
+
 ## Ritardo
 Toccando il riquadro con la tua immagine, durante la discesa, compaiono i numeri veri del telefono: fotogrammi della fotocamera, letture del corpo al secondo e millisecondi fra lo scatto e la lettura. `node prove/ritardo.mjs` misura il ritardo con l'attore 3D.
 

@@ -63,7 +63,7 @@ export class Trick {
     if (d.aria) { T.aria += dt; T.giu = 0; return null }
     if ((T.giu += dt) < 0.22) return null
     const esito = T.fatto ? { tipo: 'fatto', t: T.t } : T.aria < 0.3 || T.visto < 0.2 ? null : { tipo: 'mancato', t: T.t }
-    this.togli(d); this.pausa = 2.5; d.daAtterrare = 0 // braccia e gambe erano per il trick, non per l'atterraggio
+    this.togli(d); this.pausa = 2.5
     if (esito?.tipo === 'mancato') cadi(d, 'trick')
     return esito
   }
