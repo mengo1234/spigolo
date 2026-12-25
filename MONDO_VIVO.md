@@ -64,6 +64,14 @@ Ogni persona ha un **`rif`**, un oggetto solo che resta lo stesso finché la fes
 
 Basta **una** delle due strade: chiamare `persone.butta(rif, …)`, oppure mandare `colpito` con `chi: 'gente'` e `rif` di una persona: le feste lo ascoltano e la buttano da sole (se è già a terra non succede niente due volte). Le feste ascoltano anche `sparo` e `paura`: la musica si ferma, ognuno reagisce a modo suo, i bambini escono di scena per primi. I ragazzi delle feste mandano `reato` solo se glielo chiede la storia: il conto con i carabinieri lo tiene chi spara.
 
+**Aggiungere persone** (incontri, storia): `const g = mondo.persone?.gruppo({ G, nome, gente, suolo: (x, z) => y, ostacoli: [{ x, z, w, d, giro }] })`. `G` è un `Object3D` già in scena, `gente` è una lista di `{ tipo, fa, x, z, giro, y, m, cose: [['R', 'boccale']] }` nel sistema di `G`; ogni voce di `g.gente` ha `corpo` (pose e bersagli), `rif`, `m`. Tipi: `sciatore`, `sciatrice`, `maestro`, `piumino`, `montanaro`, `nonno`, `nonna`, `tirolese`, `dirndl`, `cameriera`, `cameriere`, `anni80`, `mucca`, `leopardo`, `marmotta`, `dj`, `bagnante`, `bagnina`, `bambino`, `bambina` (`src/persone-guardaroba.js`: lo stesso `seme` dà sempre la stessa persona).
+
+**Movimenti** (`src/movimenti.js`): `AZIONI[fa](corpo, t, m)` scrive i bersagli, `corpo.quadro(dt, riga)` li insegue con molle, tiene i piedi piantati e porta le mani dove servono. Ci sono `sta`, `parla`, `beve`, `balla`, `siede` (`fa2`: `mangia`, `canta`, `dorme`, `batte`, `scarponi`), `abbraccio`, `trenino`, `brinda`, `scigrappa`, `instabile`, `selfie`, `fuma`, `scalda`, `sdraio`, `vassoio`, `dj`, `fisa`, `bagno`, `male`, `trema`, `angelo`, `gioca`, `paura`. Una recita tutta sua passa da `recita(p, dt, persone)` (esempi in `src/follie.js`).
+
+**Caschi**: solo a chi ha i capelli che ci stanno dentro (`spec.casco`); ricci, lunghi e coda portano la fascetta. Misure in `src/caschi-gente.js`, controllate da `prove/volti.mjs`.
+
+**Livelli**: tutti i numeri (quante persone intere, a che distanza cambiano, ogni quanto si muovono, ombre, trame, invitati in più) stanno in `QUALITA` di `src/persone.js`: `leggera`, `media`, `alta`, `ultra`. `persone.qualita('alta')` li cambia mentre si gioca; se c'è `src/qualita.js` si usa il suo `ora.gente` e si ascolta `suCambio`. Le stoffe a 2048 (`public/gente/alta`, 2,9 MB) le scarica solo `ultra` e restano fuori dalla copia per giocare senza rete.
+
 ## Una scena per volta
 `vivo.occupa(nome, peso)` prima di prendersi schermo, voce o camera; `vivo.lascia(nome)` alla fine. Pesi: incontro 1, rifugio 2, missione 2, arresto 3, finale 4.
 
