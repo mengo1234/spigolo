@@ -506,6 +506,8 @@ export class Paese {
     for (const p of c.parti) { this.corpo(Z, c, p); const [cx, cz] = nelMondo(c, p.u, p.v); this.ingombra(cx, cz, p.w, p.d, c.giro + p.g) }
     const fette = ['F', 'T', 'R'].map((k, i) => ({ M: Z[k], da: da[i], a: Z[k].p.length }))
     c.nascondi = (si) => { for (const q of fette) spegni(q, si) }
+    /** Attorno a (u, v) della casa, per r metri: niente strada, pista o altri muri. Serve al cortile, che si monta quando il paese è già tutto posato. */
+    c.libero = (u, v, r) => { for (let k = 0; k < 9; k++) { const a = k * Math.PI / 4, [x, z] = nelMondo(c, u + (k < 8 ? r * Math.cos(a) : 0), v + (k < 8 ? r * Math.sin(a) : 0)); if (this.asfalto.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) || this.margine(x, z) > -3 || this.urto(x, z)) return false } return true }
     this.quartiere.aggiungi(c)
   }
 

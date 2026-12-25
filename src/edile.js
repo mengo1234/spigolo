@@ -34,7 +34,7 @@ export function materiali() {
   const s = (n, h, o) => { M['scandole' + n] = T('scandole', h, o) }; s('', 0xa06a44); s('Scure', 0x6b4a34); s('Grigie', 0x9c9184); s('Nere', 0x55504c); s('Rosse', 0x9a4a34); s('Ardesia', 0x6c737b); s('Cotto', 0xb46a48)
   Object.assign(M, {
     pietra: T('pietra', 0xffffff), pietraChiara: T('conci', 0xfff8ea), conci: T('conci', 0xf0ebe2), pietraScura: T('pietra', 0xa8a29a), pietraGrigia: T('pietra', 0xe4e6e8), lastre: T('conci', 0xdedad2, { neve: 0.3 }), cemento: T('intonaco', 0xa9a8a4), antracite: T('intonaco', 0x4a4d50), rovere: T('legno', 0xb4946c),
-    intonaco: T('intonaco', 0xffffff), crema: T('intonaco', 0xf4e6c8), panna: T('intonaco', 0xfaf2e2), rosato: T('intonaco', 0xf2d9c8), salvia: T('intonaco', 0xdfe3d2), sabbia: T('intonaco', 0xe9d7b4), perla: T('intonaco', 0xe6e6e4),
+    intonaco: T('intonaco', 0xffffff), crema: T('intonaco', 0xf4e6c8), panna: T('intonaco', 0xfaf2e2), rosato: T('intonaco', 0xf2d9c8), salvia: T('intonaco', 0xdfe3d2), sabbia: T('intonaco', 0xe9d7b4), perla: T('intonaco', 0xe6e6e4), ocraMuro: T('intonaco', 0xeccb8a),
     bianco: T('tinta', 0xf4f2ec), telaio: T('tinta', 0xece6d8), telaioLegno: T('tinta', 0x9a663c), telaioScuro: T('tinta', 0x33261c), buio: T('tinta', 0x0b0806, { neve: 0 }), rosso: T('tinta', 0xa8201c), vermiglio: T('tinta', 0xb3282a), mattone: T('tinta', 0x7c2020), ocra: T('tinta', 0xd29a26), verde: T('tinta', 0x2f6b45), verdone: T('tinta', 0x1f4a34), azzurro: T('tinta', 0x2a5585, { neve: 0.35 }), giallo: T('tinta', 0xf0b722, { neve: 0.35 }), arancione: T('tinta', 0xe07820), abete: T('tinta', 0x1f4a30), tela: T('tinta', 0xf2efe6, { neve: 0.35 }), telaCrema: T('tinta', 0xe8dcc0), vimini: T('tinta', 0x4a3626), roccia: T('tinta', 0x77716a), birra: T('tinta', 0xe0a030, { neve: 0 }), ceramica: T('tinta', 0xf4f1ea, { neve: 0 }), feltro: T('tinta', 0x7a2230, { neve: 0 }), pelo: T('tinta', 0xd8cdbb, { neve: 0 }), terracotta: T('tinta', 0x9a5636),
     ferro: T('metallo', 0x2b3036), lamiera: T('metallo', 0x3a4046), zinco: T('metallo', 0x9aa1a8), rame: T('metallo', 0x8a4a30), inox: T('metallo', 0xc4c8cc), pannello: T('metallo', 0x151d33, { neve: 0.25 }), vermiglioMet: T('metallo', 0xa8282a), ferroA: T('metallo', 0x24282c, { neve: 0 }), ottone: T('metallo', 0xb08a48, { neve: 0 }), brace: T('luce', 0xff6a24, { neve: 0 }),
     neve: T('neve', 0xf2f6fc), vetro: T('vetro', 0xffffff), lastra: T('lastra', 0xbcd8ea, { neve: 0.3 }), ghiaccio: T('lastra', 0xd8ecff, { neve: 0.72 }), orme: T('orme', 0xffffff), pesta: T('pesta', 0xffffff), stampa: T('stampe', 0xffffff, { neve: 0.4 }), stampaA: T('stampe', 0xffffff, { neve: 0 }), luce: T('luce', 0xffc66a, { neve: 0 }), drappoRosso: T('drappo', 0xa8201c, { neve: 0 }), drappoBianco: T('drappo', 0xf4f2ec, { neve: 0 }), drappoVerde: T('drappo', 0x2f6b45, { neve: 0 }),
@@ -57,7 +57,7 @@ export class Cantiere {
   in(gruppo, fai) { const g = this.gruppo; this.gruppo = Math.max(g, gruppo); fai(); this.gruppo = g }
   /** La maglia dove va un pezzo. La muratura è una sola per gruppo; la neve dei tetti sta a parte perché basta una maglia più larga. */
   foglio(m) {
-    const b = m.base, t = b.userData.strato, n = b.userData.tipo, g = n === 'vetro' || (n === 'lastra' && this.gruppo === 2) ? 0 : n === 'stampe' && this.gruppo === 1 ? 2 : this.gruppo
+    const b = m.base, t = b.userData.strato, n = b.userData.tipo, g = this.raccolto && (n === 'stampe' || this.gruppo === 2) ? 0 : n === 'vetro' || (n === 'lastra' && this.gruppo === 2) ? 0 : n === 'stampe' && this.gruppo === 1 ? 2 : this.gruppo
     const k = (t === undefined ? n : t === STRATI.neve && !g ? 'neve' : 'muratura') + g; let q = this.maglie.get(k); if (!q) this.maglie.set(k, (q = { t, n: [], g, p: [], u: [], c: [], s: [], m: t === undefined ? b : null, larga: k === 'neve0' || n === 'stampe' }))
     q.strato = t; return q
   }
@@ -139,10 +139,10 @@ export class Cantiere {
       const m = q.m ?? mur, g = new THREE.BufferGeometry()
       g.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(q.u, 2))
       if (m.vertexColors) g.setAttribute('color', new THREE.Float32BufferAttribute(q.c, 4)); if (m === mur) g.setAttribute('strato', new THREE.Float32BufferAttribute(q.s, 1))
-      const o = new THREE.Mesh(g, m); o.castShadow = q.g !== 1 && !m.transparent; o.receiveShadow = true; o.userData.gruppo = q.g; o.userData.lato = q.larga ? 2.2 : q.g ? Math.max(1.5, lato) : lato; R.add(o)
+      const o = new THREE.Mesh(g, m); o.castShadow = q.g !== 1 && !m.transparent && m !== materiali().B.vetro; o.receiveShadow = true; o.userData.gruppo = q.g; o.userData.lato = q.larga ? 2.2 : q.g ? Math.max(1.5, lato) : lato; R.add(o)
       if (m === mur && !vento) { vento = true; o.onBeforeRender = passa }
     }
-    occludi(R, suolo, voxel)
+    occludi(R, suolo, voxel); unisci(R)
     if (this.cartelli.length) { const s = insegne(this.cartelli); s.userData.gruppo = 0; R.add(s) }
     if (this.fumi.length) { const s = fumo(this.fumi); s.userData.gruppo = 3; R.add(s) }
     if (this.gente.length) folla().then((F) => R.add(genteViva(F, this.gente))).catch((e) => console.warn('[folla]', e))
@@ -150,6 +150,18 @@ export class Cantiere {
     /** Da lontano spariscono telai, ghiaccioli, tazze e tavoli: a quella distanza sono meno di un punto. */
     let prima = null; R.userData.distanza = (d) => { const k = (d < DISTANZE.particolari ? 1 : 0) + (d < DISTANZE.arredi ? 2 : 0) + (d < DISTANZE.fumo ? 4 : 0); if (k === prima) return; prima = k; for (const o of R.children) if (o.userData.gruppo) o.visible = !!(k & (1 << (o.userData.gruppo - 1))) }
     return R
+  }
+}
+/** Le maglie che dopo il calcolo delle ombre hanno lo stesso materiale e lo stesso gruppo diventano una sola: meno chiamate, stessi triangoli. */
+function unisci(R) {
+  const per = new Map()
+  for (const o of [...R.children]) {
+    if (!o.isMesh || !o.geometry.attributes.strato) continue
+    const k = o.material.uuid + (o.userData.gruppo ?? 0) + o.castShadow, a = per.get(k); if (!a) { per.set(k, o); continue }
+    const A = a.geometry, B = o.geometry, G = new THREE.BufferGeometry(); if (!!A.index !== !!B.index || Object.keys(A.attributes).length !== Object.keys(B.attributes).length) continue
+    for (const [n, x] of Object.entries(A.attributes)) { const y = B.attributes[n], v = new x.array.constructor(x.array.length + y.array.length); v.set(x.array); v.set(y.array, x.array.length); G.setAttribute(n, new THREE.BufferAttribute(v, x.itemSize, x.normalized)) }
+    if (A.index) { const n = A.attributes.position.count, i = new Uint32Array(A.index.count + B.index.count); i.set(A.index.array); for (let k = 0; k < B.index.count; k++) i[A.index.count + k] = B.index.array[k] + n; G.setIndex(new THREE.BufferAttribute(i, 1)) }
+    a.geometry = G; if (o.onBeforeRender === passa) a.onBeforeRender = passa; A.dispose(); B.dispose(); R.remove(o)
   }
 }
 const passa = () => { TEMPO.value = (performance.now() / 1000) % 3600 }

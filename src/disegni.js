@@ -326,15 +326,15 @@ export function pesta() {
 let matFumo = null
 export function fumo(punti) {
   if (!matFumo) {
-    const c = tela(64), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.8)'); g.addColorStop(0.45, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64)
-    matFumo = new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(c), color: 0xdfe4ec, transparent: true, depthWrite: false, opacity: 0.8 })
+    const c = tela(64), x = c.getContext('2d'); for (let k = 0; k < 16; k++) { const w = k * 2.4, d = k ? 5 + 9 * caso(k) : 0, u = 32 + d * Math.cos(w), v = 32 + d * Math.sin(w), r = k ? 8 + 9 * caso(k, 2) : 22, g = x.createRadialGradient(u, v, 0, u, v, r), l = 214 + Math.round(41 * caso(k, 5)); g.addColorStop(0, `rgba(${l},${l},${l + 0},.5)`); g.addColorStop(1, `rgba(${l},${l},${l},0)`); x.fillStyle = g; x.fillRect(0, 0, 64, 64) }
+    matFumo = new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(c), color: 0xe6ebf2, emissive: 0x39424e, transparent: true, depthWrite: false })
     matFumo.onBeforeCompile = (s) => {
       s.uniforms.tempo = TEMPO
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fase; uniform float tempo; varying float vFu;')
-        .replace('#include <project_vertex>', `float tf=fract(fase+tempo*.085); vec2 ang=uv*2.-1.; vFu=smoothstep(0.,.08,tf)*pow(1.-tf,1.4);
+        .replace('#include <project_vertex>', `float tf=fract(fase+tempo*.085); vec2 ang=uv*2.-1.; vFu=smoothstep(0.,.08,tf)*(1.-tf);
           vec3 cen=position+vec3((.5+1.9*tf)*tf*1.6+.16*sin(tf*9.+fase*40.), 4.6*pow(tf,.8), .35*sin(tf*5.+fase*17.)*tf);
-          vec4 mvPosition=modelViewMatrix*vec4(cen,1.); mvPosition.xy+=ang*(.24+1.3*tf); gl_Position=projectionMatrix*mvPosition;`)
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFu;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a*=vFu;')
+          vec4 mvPosition=modelViewMatrix*vec4(cen,1.); mvPosition.xy+=ang*(.26+1.0*tf); gl_Position=projectionMatrix*mvPosition;`)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFu;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a=min(1.,diffuseColor.a*1.7)*vFu;')
     }
     matFumo.customProgramCacheKey = () => 'fumo'
   }
@@ -356,7 +356,7 @@ function dipingi(k, testo, W, H, { fondo = null, colore = '#4a2d18', tavola = fa
   const go = stile === 'gotica' && gotico(testo) !== testo, tipo = (f) => `${corsivo ? 'italic ' : ''}${go ? 400 : 700} ${f}px ${serif || stile === 'gotica' ? 'Georgia, "Noto Serif", serif' : '"Barlow Condensed", sans-serif'}`, T = stile === 'gotica' ? gotico(testo) : testo
   if (fondo) {
     k.save(); k.beginPath()
-    if (tavola) { const a = H * 0.05, r = H * 0.24, onda = (x0, x1, y, s) => k.bezierCurveTo(x0 + (x1 - x0) * 0.3, y + s * a, x0 + (x1 - x0) * 0.7, y - s * a * 0.7, x1, y); k.moveTo(r, a); onda(r, W - r, a, 0.8); for (const [x0, l] of [[W, 1], [0, -1]]) { if (l < 0) onda(W - r, r, H - a, -0.8); const b = x0 - l * r, c = x0 - l * r * 0.55; k.quadraticCurveTo(c, l > 0 ? a : H - a, c, l > 0 ? H * 0.24 : H * 0.76); k.quadraticCurveTo(x0, l > 0 ? H * 0.3 : H * 0.7, x0 - l * 2, H / 2); k.quadraticCurveTo(x0, l > 0 ? H * 0.7 : H * 0.3, c, l > 0 ? H * 0.76 : H * 0.24); k.quadraticCurveTo(c, l > 0 ? H - a : a, b, l > 0 ? H - a : a) } k.closePath() } // teste sagomate a punta else k.rect(0, 0, W, H)
+    if (tavola) { const a = H * 0.05, r = H * 0.24, onda = (x0, x1, y, s) => k.bezierCurveTo(x0 + (x1 - x0) * 0.3, y + s * a, x0 + (x1 - x0) * 0.7, y - s * a * 0.7, x1, y); k.moveTo(r, a); onda(r, W - r, a, 0.8); for (const [x0, l] of [[W, 1], [0, -1]]) { if (l < 0) onda(W - r, r, H - a, -0.8); const b = x0 - l * r, c = x0 - l * r * 0.55; k.quadraticCurveTo(c, l > 0 ? a : H - a, c, l > 0 ? H * 0.24 : H * 0.76); k.quadraticCurveTo(x0, l > 0 ? H * 0.3 : H * 0.7, x0 - l * 2, H / 2); k.quadraticCurveTo(x0, l > 0 ? H * 0.7 : H * 0.3, c, l > 0 ? H * 0.76 : H * 0.24); k.quadraticCurveTo(c, l > 0 ? H - a : a, b, l > 0 ? H - a : a) } k.closePath() } else k.rect(0, 0, W, H) // la tavola ha le teste sagomate a punta
     k.clip(); k.fillStyle = fondo; k.fillRect(0, 0, W, H); for (let i = 0; i < 34; i++) { k.strokeStyle = `rgba(44,26,14,${0.06 + 0.18 * caso(i * 3)})`; k.lineWidth = 0.8 + 2 * caso(i); const y = H * (i + 0.5) / 34; k.beginPath(); k.moveTo(0, y); k.bezierCurveTo(W * 0.3, y + H * 0.05 * (caso(i) - 0.5), W * 0.62, y - H * 0.06 * (caso(i + 9) - 0.5), W, y + H * 0.03 * (caso(i + 4) - 0.5)); k.stroke() }
     k.restore()
   }
