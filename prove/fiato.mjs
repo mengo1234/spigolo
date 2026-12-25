@@ -72,7 +72,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Pro
 async function apri(cosa) {
   const cx = await b.createBrowserContext(), p = await cx.newPage(); p.setDefaultTimeout(300000); p.setDefaultNavigationTimeout(300000); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 0.5 })
   p.on('pageerror', (e) => { errori.push('errore nella pagina'); console.log('ERR', e.stack.split('\n').slice(0, 4).join(' | ')) })
-  await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.schermo==='casa'")
+  await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo")
   await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("__s.S?.fase === 'scia' && __s.S.gente?.pronti")
   await p.evaluate(async () => {
     const S = __s.S, sc = __s.scena, V = await import('/src/sopravvivi.js'), { vivo } = await import('/src/vivo.js'), { incontri } = await import('/src/avventura.js'), { Aiuto } = await import('/src/aiuto.js'); S.fase = 'prova'; S.demo = false; S.passi = null; const X = S.R.extra; X.gare.tregua = 1e9; X.giochi.percorsi.tregua = 1e9; for (const n of S.gente.lista) { n.vivo = false; n.g.visible = false } S.gente.semina = () => false
