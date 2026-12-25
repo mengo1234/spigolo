@@ -113,7 +113,7 @@ export class Animali {
       for (let k = 0; k < 24; k++) { const a = r() * 6.283, d = Math.sqrt(r()) * largo, u = g.x + Math.cos(a) * d, w = g.z + Math.sin(a) * d; if ((g.casa || this.sgombro(u, w)) && !this.mondo.urto(u, w) && g.lista.every((q) => Math.hypot(q.x - u, q.z - w) > S.raggio * 3)) { x = u; z = w; break } }
       if (g.casa && this.mondo.urto(x, z)) [x, z] = this.postoLibero(g, 3, r)
       const b = this.nuovo(g.s, x, z, r, g); if (g.s === 'cervo' && i === 0) b.k = b.C.k = 1.02; if (g.s === 'lepre' || g.s === 'marmotta' && i === 0 || g.s === 'cane') b.stato = 'siede'
-      g.lista.push(b); this.vivi.push(b); if (g.s === 'marmotta' && i === 0) this.tracce.metti(I.solco, g.x, g.z, 0.32, 0, 1)
+      g.lista.push(b); this.vivi.push(b); if (g.s === 'marmotta' && i === 0) this.tracce.metti(I.tana, g.x, g.z, 0.26, 0, 1)
     }
   }
   /** Attorno a un rifugio, un punto dove posarsi fuori da muri, tavoli e gente: si allarga finché lo trova. */

@@ -59,7 +59,7 @@ export class Crollo {
     for (let g = 0; g < giri; g++) {
       this.t += h; const muscolo = Math.max(0, 1 - this.t / this.molle)
       if (this.t > this.molle * 0.5 && this.t < 4.5) { // il petto è una chiglia: non resta seduto sulle zampe, si corica su un fianco
-        const lx = x[0] - x[3], ly = x[1] - x[4], lz = x[2] - x[5], n = Math.hypot(lx, ly, lz) || 1; let c = ly / n; const verso = Math.abs(c) > 0.2 ? Math.sign(c) : -this.lato, q = Math.min(0.5, Math.max(0, 0.985 - Math.abs(c)) * 3) * 26 * h * verso, sx = lx / n * q * 0.5, sz = lz / n * q * 0.5
+        const lx = x[0] - x[3], ly = x[1] - x[4], lz = x[2] - x[5], n = Math.hypot(lx, ly, lz) || 1; let c = ly / n; const verso = Math.abs(c) > 0.2 ? Math.sign(c) : -this.lato, q = Math.min(0.5, Math.max(0, 0.985 - Math.abs(c)) * 3) * (this.sotto ? 38 : 26) * h * verso, sx = lx / n * q * 0.5, sz = lz / n * q * 0.5
         for (const i of [0, 2]) v[i * 3 + 1] += q; for (const i of [1, 3]) v[i * 3 + 1] -= q; for (const l of verso > 0 ? [0, 2] : [1, 3]) v[(L0 + l * 3 + 2) * 3 + 1] -= q * 0.6; for (const i of [4]) { v[i * 3] -= sx * 1.4; v[i * 3 + 2] -= sz * 1.4 } for (const i of [5, 6]) { v[i * 3] += sx; v[i * 3 + 2] += sz }
         for (let l = 0; l < 4; l++) for (let j = 0; j < 3; j++) { const o = (L0 + l * 3 + j) * 3; v[o] += sx * 1.2; v[o + 2] += sz * 1.2 }
       }
@@ -81,7 +81,7 @@ export class Crollo {
         }
         if (i < 7) mosso = Math.max(mosso, Math.hypot(v[o], v[o + 1], v[o + 2]))
       }
-      this.quieto = mosso < 0.10 ? this.quieto + h : 0
+      this.quieto = mosso < (this.sotto ? 0.03 : 0.10) ? this.quieto + h : 0
     }
     this.andatura = Math.hypot(v[0], v[2]); if ((this.quieto > 0.9 && this.t > 1.2) || this.t > 14) this.fermo = true
     this.scrivi(); return true
