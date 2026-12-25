@@ -41,7 +41,7 @@ const asciutti = new WeakMap()
 /** Lo stesso legno al riparo: su telai, porte e cornici la neve non si posa. */
 const asciutto = (m) => { let q = asciutti.get(m); if (!q) asciutti.set(m, (q = { ...m, neve: 0 })); return q }
 /** Un legno preso dalle stampe (intagli, rami): stesso colore, altro foglio. */
-const stampato = (M, m, neve = 0) => ({ base: M.B.stampe, c: new THREE.Color(m.c.r * 0.98, m.c.g * 0.8, m.c.b * 0.62), vert: false, neve, mosso: 0.05 })
+const stampato = (M, m, neve = 0) => ({ base: M.B.stampe, c: new THREE.Color(m.c.r * 0.84, m.c.g * 1.2, m.c.b * 2.6), vert: false, neve, mosso: 0.05 })
 
 // ───────── Il cantiere
 /** Raccoglie i pezzi per materiale. Tre gruppi: 0 la struttura, 1 i particolari (spariscono da lontano, senza ombra), 2 gli arredi. */
