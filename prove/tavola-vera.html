@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf8><script type=module>
+// L'attore di attore.js messo di fianco, letto dal riconoscimento vero: serve a prove/tavola-vera.mjs
+import './attore.js'
+import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision'
+import { Corpo } from '../src/corpo.js'
+import { CorpoTavola, guardiaDi } from '../src/tavola-corpo.js'
+import { spigoloDa } from '../src/fisica.js'
+const f = await FilesetResolver.forVisionTasks('/node_modules/@mediapipe/tasks-vision/wasm')
+let M; for (const delegate of ['GPU', 'CPU']) try { M = await PoseLandmarker.createFromOptions(f, { baseOptions: { modelAssetPath: '/modelli/pose_full.task', delegate }, runningMode: 'IMAGE', numPoses: 1 }); M.detect(attore.tela); window.delegato = delegate; break } catch (e) { console.warn(delegate, e.message) }
+const dormi = (ms) => new Promise((r) => setTimeout(r, ms))
+window.prova = async (goofy, casi) => {
+  const C = new Corpo(), T = new CorpoTavola(C), out = []; let t = 0
+  const leggi = async (q, n = 5) => { attore.gira((goofy ? 1 : -1) * (90 - (q.apre ?? 0)), (q.pende ?? 0)); attore.subito(q.posa ?? {}); await dormi(30); const v = []; for (let i = 0; i < n; i++) { const r = M.detect(attore.tela); if (!r.landmarks[0]) return null; v.push(C.leggi(r.landmarks[0], r.worldLandmarks[0], 1280 / 720, (t += 100))) } return v }
+  const D = await leggi({ posa: attore.POSE.dritto }, 8); if (!D) return ['non visto']; T.calibraDritto(D.slice(-4).map((c) => T.grezze(c))); T.guardia = guardiaDi(D.at(-1)).guardia; const s = guardiaDi(D.at(-1)); const P = await leggi({}, 8); T.calibraPosa(P.slice(-4).map((c) => T.grezze(c)))
+  out.push({ nome: 'guardia', guardia: T.guardia, sicuro: +s.sicuro.toFixed(2), diLato: T.diLato(D.at(-1)) })
+  for (const q of casi) { const v = await leggi(q, 7); if (!v) { out.push({ nome: q.nome, visto: false }); continue } const m = T.misura(v.at(-1)); out.push({ nome: q.nome, spigolo: Math.round(spigoloDa(m)), piega: Math.round(m.piegaS), traverso: +m.traverso.toFixed(2), verso: m.verso, segnale: +T.segnale.toFixed(1), visto: +m.visto.toFixed(2), apre: +(T.grezze(v.at(-1)).apre - T.posa.apre).toFixed(2) }) }
+  return out
+}
+window.pronto = true
+</script>

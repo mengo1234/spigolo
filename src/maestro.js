@@ -127,9 +127,9 @@ export class Maestro {
   /** @param fuoco difetti che la lezione allena, in ordine di importanza.  @param punto il punto di oggi: a parità di errori viene prima.
    *  @param leggero nel mondo aperto: parla di rado, e solo se l'errore si ripete. */
   /** postura: quanto leggeva la piega nella tua posizione da sci, all'inizio. Con pantaloni larghi si legge meno del vero: si corregge, ma non oltre un terzo. */
-  constructor({ livello = 'medio', fuoco = null, punto = null, leggero = false, postura = null, parla, suCorrezione }) {
-    Object.assign(this, { livello, k: LIVELLI[livello].k, parla, suCorrezione, punto, leggero, fuoco, lettura: postura ? limita(postura / 40, 0.65, 1) : 1 })
-    this.attivi = Object.entries(DIFETTI).filter(([id, d]) => (!d.livelli || d.livelli.includes(livello)) && (!fuoco || fuoco.includes(id)))
+  constructor({ difetti = DIFETTI, livello = 'medio', fuoco = null, punto = null, leggero = false, postura = null, parla, suCorrezione }) {
+    Object.assign(this, { difetti, livello, k: LIVELLI[livello].k, parla, suCorrezione, punto, leggero, fuoco, lettura: postura ? limita(postura / 40, 0.65, 1) : 1 })
+    this.attivi = Object.entries(difetti).filter(([id, d]) => (!d.livelli || d.livelli.includes(livello)) && (!fuoco || fuoco.includes(id)))
     this.azzera()
   }
 
@@ -195,7 +195,7 @@ export class Maestro {
     const I = this.inCorso, ora = this.tempo, zitto = ora - this.ultimaVoce
     if (I && c.voci[I.id]?.t >= MINIMO && (!I.lato || !s || I.lato === s)) {
       const v = c.voci[I.id].male / c.voci[I.id].t
-      if (v <= PULITO + 0.04) { this.inCorso = null; if (zitto > 1.2) return this.di(DIFETTI[I.id].lode, { bene: true, id: I.id }) }
+      if (v <= PULITO + 0.04) { this.inCorso = null; if (zitto > 1.2) return this.di(this.difetti[I.id].lode, { bene: true, id: I.id }) }
     }
     if (!trovati.length) { if (!this.muto && this.pulite >= 4 && zitto > (this.leggero ? 60 : 20) && c.lato) { this.pulite = 0; this.di(LODI[this.lode++ % LODI.length], { bene: true }) } return }
     if (this.muto || zitto < (this.leggero ? 25 : 5)) return
@@ -236,7 +236,7 @@ export class Maestro {
     }
     const v = Object.values(voti)
     const difetti = Object.entries(this.somma).map(([id, S]) => ({ id, gravita: S.t > 1.5 ? S.male / S.t : 0, volte: this.conta[id] ?? 0, giuste: this.giuste[id] ?? [0, 0] }))
-      .filter((d) => d.gravita > 0.12).sort((a, b) => b.gravita * DIFETTI[b.id].conta - a.gravita * DIFETTI[a.id].conta)
+      .filter((d) => d.gravita > 0.12).sort((a, b) => b.gravita * this.difetti[b.id].conta - a.gravita * this.difetti[a.id].conta)
     const lati = [-1, 1].map((l) => {
       const c = this.curve.filter((q) => q.lato === l), m = (k) => (c.length ? c.reduce((x, q) => x + q[k], 0) / c.length : 0)
       return { lato: l, n: c.length, picco: m('picco'), angolazione: m('angolazione'), carico: m('carico'), interna: m('interna'), esterna: m('esterna') }
