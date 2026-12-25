@@ -45,6 +45,12 @@ function cercaPosto(mondo, c, w, d) {
   for (let giro = 0; giro <= 12; giro += 2) for (let l = -12; l <= 12; l += 3) prova(l, a + d / 2 + 0.5 + giro, 1.5)
   return meglio && { ...meglio, y: meglio.alto + 0.12 }
 }
+/** Siamo sul torrente gelato? Lì la superficie sta più su della neve e i piedi ci finirebbero dentro. */
+function gelato(mondo, x, z) {
+  const P = mondo.paesaggio; if (!P?.greti) return false; const G = P.greti(), i = Math.floor(z / 80), j = Math.floor(x / 80)
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const [tx, tz, w] of G.get((i + a) * 4096 + j + b) ?? []) if (Math.hypot(tx - x, tz - z) < w + 1.2) return true
+  return false
+}
 /** La neve che si vede: attorno alle case i piazzali battuti stanno più su del terreno vero, e chi ci sta sopra affonderebbe.
  *  Le maglie lì attorno si proiettano dall'alto su una griglia di mezzo metro nel sistema della pedana; oltre, vale il terreno. */
 export function neveVista(mondo, q, oltre = 12) {
@@ -122,9 +128,14 @@ function monta(festa, q) {
   const F = festoni(G, W, D, q.grande, tranquilla), sventola = bandiere(G, (q.grande ? F.pali : F.pali.slice(2, 3)).map(([x, z, h]) => [x, h - .1, z]))
   if (S.cosa.insegna) { const [testo, sotto, largo] = S.cosa.insegna, o = scrittaGrande(testo, sotto, largo); o.position.set(0, q.grande ? 5.05 : 3.1, -D / 2 + .12); G.add(o) }
   // il lato libero dove stanno i bambini, l'angelo di neve e gli sci da infilare: fuori pista e in piano
-  const lati = [1, -1].map((s) => ({ s, ok: [1.4, 3, 5].every((a) => [0, 2.5, 5].every((b) => libero(s * (W / 2 + a), b))) })), lato = (lati.find((l) => l.ok) ?? null)?.s
-  if (lato && S.fuori) for (const [tipo, fa, fa2, dx, z, giro] of S.fuori) { const x = lato * (W / 2 + dx); S.uno(tipo, fa, x, z, lato * giro, { fa2, y: suolo(x, z), cose: fa2 === 'neve' ? [['R', 'palla']] : [] }) }
-  if (lato && S.pupazzo) { const x = lato * (W / 2 + S.pupazzo[0]), z = S.pupazzo[1], y = suolo(x, z), neve = new THREE.MeshStandardMaterial({ color: 0xf1f5fb, roughness: .95 }), nero = PIEGA[0], P = new THREE.Group(); const o = (g, m, a, b, c) => { const k = new THREE.Mesh(g, m); k.position.set(a, b, c); k.castShadow = k.receiveShadow = true; P.add(k) }; o(new THREE.IcosahedronGeometry(.42, 3).scale(1, .86, 1), neve, 0, .30, 0); o(new THREE.IcosahedronGeometry(.29, 3).scale(1, .9, 1), neve, .01, .80, 0); o(new THREE.IcosahedronGeometry(.19, 3), neve, 0, 1.18, .01); for (const u of [-.06, .06]) o(new THREE.SphereGeometry(.018, 8, 6), nero, u, 1.23, .185); o(new THREE.ConeGeometry(.024, .18, 9).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xe0701c }), 0, 1.17, .27); for (let k = 0; k < 3; k++) o(new THREE.SphereGeometry(.02, 8, 6), nero, 0, .70 + k * .10, .26 - .012 * k); P.position.set(x, y, z); P.rotation.y = -lato * 1.2; G.add(P); S.ostacoli.push({ x, z, w: .6, d: .6 }) }
+  const inCasa = (x, z) => { const c = q.casa, [m, da, a] = c?.piazzale ?? [10.5, -5, 11]; if (!c) return false; const k = Math.cos(c.rot), n = Math.sin(c.rot), dx = x - c.p[0], dz = z - c.p[1], lx = dx * k - dz * n, lz = dx * n + dz * k; return Math.abs(lx) < m + .6 && lz > da - 1 && lz < a + .6 }
+  const buono = (u, v) => { const [x, z] = mondoDa(u, v); return libero(u, v) && !gelato(mondo, x, z) && !inCasa(x, z) }
+  const sgombro = (s, dx, dz) => { for (let a = 1.8; a < 6; a += .6) for (let b = .8; b < 5.8; b += .6) { const [x, z] = mondoDa(s * (W / 2 + a + dx), b + dz); if (mondo.urto?.(x, z)) return false } return true } // niente slittini o panchine in mezzo ai giochi
+  let lato = 0, piuX = 0, piuZ = 0 // prima di fianco, poi davanti (oltre chi passa) o dietro la terrazza
+  if (S.fuori) { const posti = []; for (const dx of [0, 2, 4]) for (const dz of [0, 2, -2, 4, -4, -7]) posti.push([dx, dz]); for (const dz of [D / 2 + 5, -D / 2 - 7.5, D / 2 + 8]) for (const dx of [-3, -6, -W / 2 - 3.5, 0, 3]) posti.push([dx, dz])
+    cerca: for (const [dx, dz] of posti) for (const s of [1, -1]) if ([1.8, 3.6, 5.8].every((a) => [.8, 3, 5.4].every((b) => buono(s * (W / 2 + a + dx), b + dz))) && sgombro(s, dx, dz)) { lato = s; piuX = dx; piuZ = dz; break cerca } }
+  if (lato && S.fuori) for (const [tipo, fa, fa2, dx, z, giro] of S.fuori) { const x = lato * (W / 2 + dx + piuX), zz = z + piuZ; S.uno(tipo, fa, x, zz, lato * giro, { fa2, y: suolo(x, zz), cose: fa2 === 'neve' ? [['R', 'palla']] : [] }) }
+  if (lato && S.pupazzo) { const x = lato * (W / 2 + S.pupazzo[0] + piuX), z = S.pupazzo[1] + piuZ, y = suolo(x, z), neve = new THREE.MeshStandardMaterial({ color: 0xf1f5fb, roughness: .95 }), nero = PIEGA[0], P = new THREE.Group(); const o = (g, m, a, b, c) => { const k = new THREE.Mesh(g, m); k.position.set(a, b, c); k.castShadow = k.receiveShadow = true; P.add(k) }; o(new THREE.IcosahedronGeometry(.42, 3).scale(1, .86, 1), neve, 0, .30, 0); o(new THREE.IcosahedronGeometry(.29, 3).scale(1, .9, 1), neve, .01, .80, 0); o(new THREE.IcosahedronGeometry(.19, 3), neve, 0, 1.18, .01); for (const u of [-.06, .06]) o(new THREE.SphereGeometry(.018, 8, 6), nero, u, 1.23, .185); o(new THREE.ConeGeometry(.024, .18, 9).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xe0701c }), 0, 1.17, .27); for (let k = 0; k < 3; k++) o(new THREE.SphereGeometry(.02, 8, 6), nero, 0, .70 + k * .10, .26 - .012 * k); P.position.set(x, y, z); P.rotation.y = -lato * 1.2; G.add(P); S.ostacoli.push({ x, z, w: .6, d: .6 }) }
   if (S.angelo) for (const s of [-1, 1]) { const x = s * (W / 2 + 2.3), z = S.angelo[1]; if (libero(x, z)) { S.uno('bagnante', 'angelo', x, z, s * .5, { y: suolo(x, z) + .02 }); break } }
   // chi va e viene sulla neve lungo la pedana, dove il pendio lo permette
   for (const [z, t, o] of [[D / 2 + 2.6, 'sciatore', 0], [D / 2 + 4.4, 'sciatrice', 9]]) { let ok = true; for (let u = -W / 2 - 1; u <= W / 2 + 1; u += 1) ok &&= libero(u, z, -.6); if (!ok) continue; const via = new Via([[-W / 2 - .5, z], [0, z + .15], [W / 2 + .5, z], [W / 2 + .7, z + .9], [0, z + 1.05], [-W / 2 - .7, z + .9]]); S.uno(t, 'cammina', 0, 0, 0, { via, s: o, v: .95 + o * .01, soste: [[W * .6, 3], [W * 1.5, 5]] }) }

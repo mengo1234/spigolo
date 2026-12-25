@@ -69,6 +69,7 @@ export function* cuciPiano(persone, livello) {
     for (let k = 0; k < n; k++) {
       const o = (v0 + k) * 22, h = o >> 1, q = v + k; p[0] = B.i16[h] * sc; p[1] = B.i16[h + 1] * sc; p[2] = B.i16[h + 2] * sc; const fuori = (c.gonfia || 0) + (st && Math.abs(p[0]) < .28 ? st[2] * S(st[0], st[1], p[1]) : 0) - (c.sotto ? (.032 + .009 * livello) * S(c.sotto[0], c.sotto[0] + .07, p[1]) * (1 - S(c.sotto[1] - .06, c.sotto[1], p[1])) : 0); if (fuori) for (let a = 0; a < 3; a++) p[a] += B.i8[o + 6 + a] / 127 * fuori
       if (c.cima && p[1] > c.cima) p[1] = c.cima; if (c.fondo && p[1] < c.fondo && Math.abs(p[0]) < .3) { p[1] = c.fondo; p[0] *= .8; p[2] *= .8 }   // costume a vita bassa; camicia che finisce dentro la cintura
+      if (c.cavallo && p[1] > .38 && p[1] < .88) { const k = (1 - S(.02, .085, Math.abs(p[0]))) * c.cavallo; p[1] += k * (p[1] < .55 ? S(.38, .55, p[1]) : 1 - (p[1] - .55) / .33) }   // il cavallo dei calzoni sta dove sta, non a metà coscia
       if (c.alto && p[1] > .17) { const k = Math.min(1, (p[1] - .17) / .12); p[1] += .085 * k; p[2] += .010 * k }   // a gambe scoperte si vede il gambetto intero, fino a metà polpaccio
       if (c.cala && p[2] < -.088 && p[1] < 1.80) { const k = S(-.088, -.112, p[2]); p[1] -= .055 * k; p[2] += .040 * k }   // sotto il berretto la coda esce più in basso, alla nuca
       deforma(p, forma); pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]; for (let a = 0; a < 3; a++) nor[q * 4 + a] = B.i8[o + 6 + a]

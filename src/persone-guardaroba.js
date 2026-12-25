@@ -37,7 +37,7 @@ export function vesti(tipo, seme, senza = {}) {
     case 'bambino': case 'bambina': { const a = r.uno(VIVI), b = r.uno(VIVI); su(r.si(.5) ? 'piumino' : 'giacca', r.si(.35) ? D.righe : D.liscio, a, b, r.uno(CHIARI), null, .55); giu(r.uno([b, ...SCURI])); scarponi(r.uno(VIVI)); guanti(); k5(P.guanti, b, b, b, null, null, .7); berretto(); break }
   }
   // chi sta sotto e chi sopra: i calzoni entrano sotto la giacca, la camicia dentro i calzoni di cuoio
-  for (const x of capi) { if (x.n === 'calzoni') { x.stringi = [.82, .87, -.026]; x.cima = .95 } if (x.n === 'maglione' && capi.some((q) => q.n === 'cuoio')) { x.fondo = .99; x.stringi = [1.10, 1.055, -.026] } if (x.n === 'cuoio') { x.gonfia = nudo ? .002 : .012; if (nudo) x.cima = .965 } }
+  for (const x of capi) { if (x.n === 'calzoni') { x.stringi = [.82, .87, -.026]; x.cima = .95; x.cavallo = .17 } if (x.n === 'maglione' && capi.some((q) => q.n === 'cuoio')) { x.fondo = .99; x.stringi = [1.10, 1.055, -.026] } if (x.n === 'cuoio') { x.gonfia = nudo ? .002 : .012; if (nudo) x.cima = .965 } }
   if (!capi.some((x) => x.n === 'calzoni')) for (const x of capi) if (x.n === 'scarponi') x.alto = 1
   if (nudo) for (const x of capi) { if (x.n === 'gambe') x.stringi = [.780, .810, -.005]; if (x.n === 'bacino') x.stringi = [.782, .756, -.013] }   // coscia e bacino si danno il cambio una volta sola
   if (nudo && !donna) for (const x of capi) if (x.n === 'bacino' || x.n === 'gambe') x.sotto = [.55, .985]

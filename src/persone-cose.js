@@ -7,6 +7,7 @@ import { copricapo } from './copricapi.js'
 import { zainoFermo, COLORI_ZAINI } from './zaini.js'
 import { cuci, RIPOSO, INDICE } from './persone-corpo.js'
 import { vesti } from './persone-guardaroba.js'
+import { sci, tavola, QUANTI_SCI, QUANTE_TAVOLE } from './sci-fermi.js'
 import { Banco } from './banco.js'
 import { sostanza } from './sostanze.js'
 const C = new THREE.Color(), PI = Math.PI
@@ -24,11 +25,6 @@ const vestito = (tipo, colori, o, co, dove = 'occhi') => (d) => testa(casco(tipo
 const buffo = (sopra, ...q) => { const V = vestito(...q); return (d) => [...V(d), ...testa(copricapo(sopra, d + 1))] }
 const lana = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .97, side: THREE.DoubleSide })
 const lucido = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .26, metalness: .08, side: THREE.DoubleSide })
-/** Uno sci (o una tavola): lungo z, punta davanti che si alza, attacco al centro, origine sotto la suola. */
-function asse(lungo, largo, sopra, sotto) {
-  const g = new THREE.BoxGeometry(largo, .014, lungo, 2, 1, 26), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getZ(i) / (lungo / 2), a = Math.abs(u); p.setX(i, p.getX(i) * (1 - .16 * Math.cos(u * 2.2)) * (a > .92 ? Math.sqrt(Math.max(.02, 1 - ((a - .92) / .08) ** 2)) : 1)); p.setY(i, p.getY(i) - .020 + Math.max(0, u - .78) ** 2 * 1.9 + Math.max(0, -u - .9) ** 2 * 1.4) } g.computeVertexNormals()
-  return [[tinta(g, sopra), lucido], [tinta(new THREE.BoxGeometry(largo * .42, .003, lungo * .5).translate(0, -.0115, lungo * .02), sotto), lucido]]
-}
 /** Ogni oggetto: y = alto, x = verso delle dita, z = fuori dal palmo; origine dove lo si stringe. */
 export const FORME = {
   boccale: () => [[giro([[.0, -.062], [.038, -.062], [.041, -.055], [.038, .02], [.041, .078], [.0385, .078], [.0355, .02], [.036, -.050], [0, -.050]], 14), vetro], [ansa(.034, .0065, .038, .005), vetro], [tinta(cil(.0352, .0362, .098, -.049), '#c97a12'), liquido, 1], [tinta(giro([[.0372, .046], [.0395, .062], [.037, .073], [.02, .080], [0, .081]], 14), '#fff4dc'), liquido, 1]],
@@ -45,8 +41,8 @@ export const FORME = {
   cuffie: () => [[tinta(new THREE.TorusGeometry(.112, .010, 7, 22, PI).translate(0, .035, 0), '#17181c'), opaco], ...[-1, 1].map((s) => [tinta(new THREE.CylinderGeometry(.040, .042, .034, 16).rotateZ(PI / 2).translate(s * .108, .015, 0), '#22242a'), opaco]), ...[-1, 1].map((s) => [tinta(new THREE.CylinderGeometry(.026, .026, .038, 16).rotateZ(PI / 2).translate(s * .110, .015, 0), '#e0721a'), opaco])],
   piatto: () => [[tinta(giro([[0, 0], [.085, 0], [.132, .016], [.134, .020], [.085, .007], [0, .006]], 24), '#f0ede4'), opaco], [tinta(new THREE.SphereGeometry(.034, 12, 9).scale(1, .82, 1).translate(-.038, .030, .012), '#c98a3e'), opaco], [tinta(new THREE.SphereGeometry(.034, 12, 9).scale(1, .82, 1).translate(.026, .030, .038), '#b8782f'), opaco], [tinta(new THREE.CapsuleGeometry(.0125, .10, 4, 9).rotateZ(PI / 2).rotateY(.5).translate(.022, .020, -.036), '#7a2f1a'), opaco], [tinta(new THREE.SphereGeometry(.045, 9, 6).scale(1, .32, .8).translate(-.045, .012, -.045), '#8c9a3a'), opaco]],
   cucchiaio: () => [[mergeGeometries([scatola(.12, .006, .003, -.02), new THREE.SphereGeometry(.016, 9, 6).scale(1.4, 1, .35).translate(.058, 0, 0).toNonIndexed()].map((g) => { const q = g.index ? g.toNonIndexed() : g; return q })), metallo]],
-  scio: () => [...asse(1.68, .098, '#16181d', '#e8402c'), [tinta(scatola(.055, .030, .10, 0, .004, .16), '#d8dade'), lucido], [tinta(scatola(.055, .042, .09, 0, .008, -.17), '#d8dade'), lucido]],
-  snow: () => [...asse(1.54, .285, '#f2efe6', '#1f7fb8'), ...[-.24, .24].flatMap((z) => [[tinta(scatola(.25, .020, .12, 0, -.002, z), '#1b1d22'), opaco], [tinta(new THREE.TorusGeometry(.058, .013, 6, 14, PI).rotateY(PI / 2).translate(.06, .01, z), '#1b1d22'), opaco]])],
+  scio: () => [sci(0)], ...Object.fromEntries(Array.from({ length: QUANTI_SCI }, (_, i) => ['sci' + i, () => [sci(i, 1.58 + .05 * (i * 3 % 5))]])), ...Object.fromEntries(Array.from({ length: QUANTE_TAVOLE }, (_, i) => ['tavola' + i, () => [tavola(i)]])),
+  snow: () => [tavola(0)],
   slitta: () => [[tinta(giro([[0, .004], [.20, .004], [.235, .035], [.243, .034], [.205, -.004], [0, -.004]], 26).scale(1, 1, 1.12), '#d21f2b'), lucido], ...[-1, 1].map((s) => [tinta(new THREE.TorusGeometry(.036, .008, 6, 12).rotateX(PI / 2).translate(s * .245, .034, 0), '#8c1019'), lucido])],
   magnum: () => [[tinta(giro([[0, -.16], [.047, -.16], [.049, -.15], [.049, .02], [.017, .10], [.0145, .19], [.0175, .19], [.0175, .205], [0, .205]], 16), '#1c4a2a'), lucido], [tinta(giro([[.0497, -.12], [.0497, -.01]], 16), '#f0e6cc'), opaco], [tinta(giro([[.0182, .13], [.0166, .192], [.0190, .194], [.0190, .206], [0, .208]], 14), '#d2a63c'), lucido]],
   coperta: () => { // una coperta di lana sulle spalle, aperta davanti, a falde

@@ -2,7 +2,7 @@
 // Ogni rifugio ha la sua: scatenata, di famiglia, da ristorante. Qui si decide anche chi c'è e cosa fa (i gesti stanno in movimenti.js).
 import { dalTetto, tavoloCheCrolla, coperta, griglia, spruzza } from './follie.js'
 import * as THREE from 'three'
-import { Cantiere, materiali, tavolo, ombrellone, sciPiantati, rastrelliera, bandiera, botte, legnaia, alberello, lavagna, caso } from './edile.js'
+import { Cantiere, materiali, tavolo, ombrellone, sciPiantati, bandiera, botte, legnaia, alberello, lavagna, caso } from './edile.js'
 import { Via } from './persone.js'
 const PI = Math.PI, C3 = new THREE.Color()
 let MM
@@ -59,6 +59,15 @@ function stese(W, D, suolo) {
 }
 
 // ───────── Chi c'è. Ogni attività occupa posti misurati: nessuno sta dentro un tavolo.
+/** Rastrelliera di tronchi: gli sci appoggiati sono quelli veri di src/sci-fermi.js, ognuno col suo disegno, qualcuno manca e qua e là c'è una tavola. */
+function rastrelliera(C, M, S, x, z, L = 4, seme = 3) {
+  C.entro(x, S.suolo(x, z + .2), z, 0, () => C.in(2, () => { for (const l of [-1, 1]) for (const s of [-1, 1]) { C.piede(l * L / 2, s * .42, .06); C.tondo([l * L / 2, -.2, s * .45], [l * L / 2, 1.05, s * .03], .06, M.vecchio, 8) } C.tondo([-L / 2 - .25, .98, 0], [L / 2 + .25, .98, 0], .065, M.vecchio, 9) }))
+  for (let u = -L / 2 + .3, k = 0; u < L / 2 - .2; k++) {
+    const q = caso(k * 5 + seme), y = S.suolo(x + u, z + .4); if (q > .82) { u += .3; continue }
+    if (q < .14 && u < L / 2 - .5) { S.fermi.push({ tipo: 'tavola' + Math.floor(caso(k * 7 + seme) * 4), x: x + u + .06, y: y + .70, z: z + .205, giro: PI, su: -PI / 2 + .37, rollio: (caso(k + seme) - .5) * .06 }); u += .42; continue }
+    const n = Math.floor(caso(k * 3 + seme) * 8), storto = (caso(k * 11 + seme) - .5) * .05; for (const d of [-1, 1]) S.fermi.push({ tipo: 'sci' + n, x: x + u + d * .058, y: y + .765 + (d > 0 ? .012 : 0), z: z + .205, giro: PI, su: -PI / 2 + .37 + d * .006, rollio: storto - d * .008 }); u += .31
+  }
+}
 class Copione {
   constructor() { this.gente = []; this.ostacoli = []; this.fermi = []; this.piani = []; this.mobili = []; this.fumi = []; this.quandoNasce = [] }
   uno(tipo, fa, x, z, giro = 0, o = {}) { this.gente.push({ tipo, fa, x, z, giro, ...o }); return this.gente.length - 1 }
@@ -113,7 +122,7 @@ function scatenata(C, M, S, W, D, cosa) {
   S.uno('cameriera', 'vassoio', 0, 0, 0, { via: new Via([[-3.80, -2.9], [-3.80, 2.6], [-3.75, 5.4], [-3.05, 5.4], [-3.05, 2.6], [-3.62, 2.2], [-3.62, -2.9]]), v: .85, soste: [[8.2, 3], [16, 4]], cose: [['L', 'vassoio']] })
   S.uno('piumino', 'fuma', -7.2, 3.4, .9, { cose: [['R', 'sigaretta']] }); S.uno('piumino', 'sta', 6.9, 1.7, -1.9, { m: { mani: 'conserte' } }); S.uno('maestro', 'parla', 6.2, 2.25, 1.6, { m: { bicchiere: 1 }, cose: [['R', 'boccale']] })
   S.uno('tirolese', 'parla', -.25, 5.62, 0, { m: { bicchiere: 1 }, cose: [['R', 'boccale']], ospite: true }); S.vassoiSi = true; S.sopra(T3, [['casco0', .55, -.08, .4], ['casco1', -.95, -.12, -.7]]); S.sopra(T4, [['casco2', -.88, .1, 1.1]]); S.appoggia([['snow', -6.9, D / 2 + .94, .1], ['snow', -6.5, D / 2 + .94, -.08], ['snow', 7.1, D / 2 + 1.04, .05]]); S.fermi.push({ tipo: 'scarpone', x: -6.95, y: 0, z: 5.6, giro: .4 }, { tipo: 'scarpone', x: 6.9, y: 0, z: 5.75, giro: -.6 }, { tipo: 'scarpone', x: 7.2, y: 0, z: 3.4, giro: -1.9 }, { tipo: 'magnum', x: -5.2, y: 1.25, z: -4.6, giro: 0 }, { tipo: 'magnum', x: -6.95, y: 1.25, z: -4.5, giro: 1 }); S.angelo = [-W / 2 - 2.4, 2.6]; botte(C, M, -7.3, -3.1, 0, M.vecchio); botte(C, M, 7.3, -5.9, 0, M.vecchio); S.ostacoli.push({ x: -7.3, z: -3.1, w: .7, d: .7 }, { x: 7.3, z: -5.9, w: .7, d: .7 })
-  pelle(C, M.pelle, -5.3, .47, 3.75, 0, .9, .3, 3); rastrelliera(C, M, -4.4, D / 2 + 1.2, 5, 11); rastrelliera(C, M, 4.6, D / 2 + 1.3, 4, 23); cosa.insegna = ['APRÈS-SKI', 'Heute Party · Stimmung bis Liftschluss', 6.6]
+  pelle(C, M.pelle, -5.3, .47, 3.75, 0, .9, .3, 3); rastrelliera(C, M, S, -4.4, D / 2 + 1.2, 5, 11); rastrelliera(C, M, S, 4.6, D / 2 + 1.3, 4, 23); cosa.insegna = ['APRÈS-SKI', 'Heute Party · Stimmung bis Liftschluss', 6.6]
 }
 /** Saxnerhütte: la domenica in famiglia. I bambini giocano sulla neve, lontano dai bicchieri. */
 function famiglia(C, M, S, W, D, cosa) {
@@ -126,7 +135,7 @@ function famiglia(C, M, S, W, D, cosa) {
   braciere(C, M, 1.2, 2.75); S.ostacoli.push({ x: 1.2, z: 2.75, w: .9, d: .9 }); S.fuoco = { x: 1.2, y: .6, z: 2.75 }; S.uno('piumino', 'scalda', 1.2 - .85, 2.6, 1.4); S.uno('sciatrice', 'scalda', 1.65, 3.5, PI + .5)
   S.uno('cameriera', 'vassoio', 0, 0, 0, { via: new Via([[-4.75, -2.6], [-4.75, .65], [-1.4, .65], [-1.4, -2.25], [1.9, -2.25], [1.9, -2.6]]), v: .8, soste: [[3.8, 4], [12, 3]], cose: [['L', 'vassoio']] })
   S.fuori = [['bambino', 'gioca', 'neve', 3.2, 1.2, 1.9], ['bambina', 'gioca', 'neve', 5.6, 2.6, -1.4], ['bambino', 'gioca', 'costruisce', 3.45, 4.2, .9], ['bambina', 'gioca', 'costruisce', 4.7, 5.05, -2.1]]; S.pupazzo = [4.05, 4.65]; S.uno('maestro', 'parla', -.25, 3.72, 0, { m: { bicchiere: 1 }, cose: [['R', 'bombardino']], ospite: true }); griglia(C, M, S, -4.6, -3.3, PI / 2, 'montanaro'); S.sopra(T1, [['casco1', -.02, .16, .5]]); S.sopra(T2, [['casco0', .82, .12, -1.2]]); S.appoggia([['snow', .1, D / 2 + .9, -.1]]); S.fermi.push({ tipo: 'scarpone', x: -4.25, y: 0, z: 2.3, giro: .5 }, { tipo: 'scarpone', x: -.75, y: 0, z: 3.5, giro: -.4 })
-  rastrelliera(C, M, -2.6, D / 2 + 1.2, 4, 31); alberello(C, M, -4.7, 3.6, 0, 1.3); lavagna(C, M, 4.6, 3.5, 0, -.4); ombrellone(C, M, -1.4, -3.45, { y: 0, aperto: true, m: M.telaV, m2: M.tela2, r: 1.7, h: 2.7 }); cosa.insegna = ['Familienhütte', '', 3.6]
+  rastrelliera(C, M, S, -2.6, D / 2 + 1.2, 4, 31); alberello(C, M, -4.7, 3.6, 0, 1.3); lavagna(C, M, 4.6, 3.5, 0, -.4); ombrellone(C, M, -1.4, -3.45, { y: 0, aperto: true, m: M.telaV, m2: M.tela2, r: 1.7, h: 2.7 }); cosa.insegna = ['Familienhütte', '', 3.6]
 }
 /** Kalcheralm: tovaglie, vino, si parla piano. */
 function ristorante(C, M, S, W, D, cosa) {
@@ -137,7 +146,7 @@ function ristorante(C, M, S, W, D, cosa) {
   S.uno('cameriere', 'vassoio', 0, 0, 0, { via: new Via([[-4.7, -3.5], [2.5, -3.5], [2.5, 0], [-4.7, 0]]), v: .8, soste: [[7.6, 2], [12.5, 5], [18, 3]], cose: [['L', 'vassoio']] })
   const s1 = S.uno('sciatore', 'abbraccio', 3.95, 2.9, .55, { m: { bicchiere: -1 } }), s2 = S.uno('sciatrice', 'abbraccio', 4.4, 2.63, .55, {}); S.gente[s1].vicini = [s2, null]; S.gente[s2].vicini = [null, s1]
   sdraio(C, M, 4.2, -.6, .3, M.telaV); S.ostacoli.push({ x: 4.2, z: -.6, w: .75, d: 1.4 }); S.uno('piumino', 'sdraio', 4.2, -.58, .3, { m: { quota: .22, fa: 'nuca' } }); S.uno('montanaro', 'fisa', 3.7, -2.4, -.7, { fisso: true, fisarmonica: true }); S.uno('sciatrice', 'sta', 3.2, 3.4, .5, { m: { mani: 'tasche' } })
-  ombrellone(C, M, -1.4, -2.9, { y: 0, aperto: true, m: M.tela2, m2: M.tela2, r: 1.8, h: 2.7 }); ombrellone(C, M, -1.4, 3.0, { y: 0, aperto: true, m: M.tela2, m2: M.tela2, r: 1.8, h: 2.7 }); for (const [x, z] of [[-4.8, 3.7], [4.85, -3.85]]) alberello(C, M, x, z, 0, 1.5); lavagna(C, M, 3.0, -3.7, 0, .2); legnaia(C, M, 0, -D / 2 - .1, 3, 1, 0, 0); S.lanterne = [[-W / 2 + .3, -1], [-W / 2 + .3, 2.4], [W / 2 - .3, 1], [W / 2 - .3, -2.4]]; rastrelliera(C, M, -2.4, D / 2 + 1.2, 4, 51); cosa.insegna = null
+  ombrellone(C, M, -1.4, -2.9, { y: 0, aperto: true, m: M.tela2, m2: M.tela2, r: 1.8, h: 2.7 }); ombrellone(C, M, -1.4, 3.0, { y: 0, aperto: true, m: M.tela2, m2: M.tela2, r: 1.8, h: 2.7 }); for (const [x, z] of [[-4.8, 3.7], [4.85, -3.85]]) alberello(C, M, x, z, 0, 1.5); lavagna(C, M, 3.0, -3.7, 0, .2); legnaia(C, M, 0, -D / 2 - .1, 3, 1, 0, 0); S.lanterne = [[-W / 2 + .3, -1], [-W / 2 + .3, 2.4], [W / 2 - .3, 1], [W / 2 - .3, -2.4]]; rastrelliera(C, M, S, -2.4, D / 2 + 1.2, 4, 51); cosa.insegna = null
 }
 export const TEMI = { "Ratschingser Stub'n": { fai: scatenata, volume: 1 }, 'Saxnerhütte': { fai: famiglia, volume: .5 }, Kalcheralm: { fai: ristorante, volume: .22 } }
 /** Monta la terrazza di `nome`: { G, S } con dentro tutto quello che serve a festa.js. suolo(x, z) = neve vista, nel sistema della pedana. */
