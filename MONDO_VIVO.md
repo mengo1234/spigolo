@@ -61,3 +61,20 @@ Gli animali ascoltano `sparo`, `paura` e `colpito`. `mondo.animali.notte` (0..1)
 
 ## Prove su un altro computer
 `CHROME=/percorso/di/chrome ANGOLO=swiftshader node prove/avventura.mjs` (server: `node node_modules/vite/bin/vite.js --port 5410 --strictPort`). Senza queste variabili valgono i percorsi di Windows.
+
+## Caschi e occhiali (`src/caschi.js`)
+
+Chi disegna una testa usa queste funzioni; il vecchio `casco` di `src/attrezzi.js` resta solo come ripiego.
+
+- `casco(tipo, colori, dettaglio)` → `THREE.Group`. Origine al centro della testa, il viso guarda −z, metri. `dettaglio`: 0 da vicino, 1 a media distanza, 2 da lontano; la sagoma è la stessa. Tipi in `CASCHI`: `monte`, `gara`, `parco`, `bosco`, `visiera`, `cuoio`, `bimbo`, `soccorso`. Colori: `{ base, riga, terzo, finitura, grafica, fodera, adesivi, usura, seme }`; finiture `opaca lucida carbonio scaglie metallo cuoio`, disegni `cresta curve lampo fascia bolli schizzi schegge nessuna`.
+- `occhiali(tipo, colori, dettaglio, { casco, dove })` → `THREE.Group`, stessa origine. Tipi in `OCCHIALI`: `cilindro`, `sfera`, `aperta`, `calamita`, `gara`, `sopra`, `aviatore`, `ghiacciaio`, `sportivi`. `casco` è il tipo di casco su cui gira l'elastico (`null` = testa senza casco), `dove` è `'occhi'`, `'casco'` o `'collo'`. Colori: `{ telaio, fascia, scritta, filo, lente: { colori, velo, specchio, fondo } }`.
+- `forma(tipo)` dà le superfici del casco (`punto`, `quota`, `bordo`), `testa(az, y)` quanto sporge la testa: per appoggiarci altro senza buchi.
+- `abbina(n)` → `{ casco, occhiali }`: un insieme che sta bene, sempre lo stesso per lo stesso numero.
+- `BRINA.value` (0–1): neve e brina su tutti i caschi e le lenti.
+- Lo sciatore cambia con `sciatore.acconcia({ casco: { tipo, colori }, occhiali: { tipo, colori, dove } })`; `occhiali: null` li toglie.
+
+- `src/copricapi.js`: `copricapo(id, dettaglio)` → gruppo da appendere alla testa sopra il casco `monte` (corona, pompon, punte, stambecco); lo usa `vesti()` in `src/guardaroba.js`.
+- `src/ghiaccio.js`: `formaGhiaccio(d)`, `formaPacco(d)` (solo la neve in cima: il pacco lo disegna lo shader), `formaScheggia()`, `materialeGhiaccio(passi)`. In `src/cubi.js` due finezze, cambio a `VICINO` metri.
+- Misure giuste su una testa larga 15–16 cm: casco 20,5–24,5 × 25,5–29,5 cm, mascherina 16–18,5 × 6,6–10 cm, occhiali da sole 13–15,5 × 3,8–5,2 cm. `node prove/caschi.mjs` le controlla su ogni casco, ogni occhiale e ogni corporatura della folla: chi aggiunge un tipo la rilanci.
+- Per le altre persone: `vestiTesta(abbina(n), { larga: 0.156, dettaglio, davanti })` (`src/caschi.js`) dà casco e occhiali già a misura di quella testa; da lontano `testaLeggera(abbina(n), { larga, lod })` (`src/folla.js`) dà una geometria sola da usare con `materialeGente`.
+- **Zaini** (`src/zaini.js`): cuciti sulla giacca con le stesse ossa, quindi non c'è nessuna posizione da regolare. `sciatore.zaino` ha `riempi(0–1)`, `apri()`, `chiudi()`, `porta(oggetto)` (sci in diagonale), e i punti `mano` (dove si fruga) e `termos`, che seguono il busto. `sciatore.metti(tipo, colori)` cambia modello: `cresta`, `vetta`, `lampo`, `rullo`, `scuola`; finezza con `QUALITA_ZAINI`. Se cambia la tuta si riadatta da solo; poi va rilanciato `node prove/zaini.mjs`. Sulla seggiola passa da solo sulle ginocchia. Per un altro corpo con lo scheletro: `new Zaino({ gruppo, B: { Spine2 }, scala: 1, pelle, rapporto }, tipo, colori)`.
