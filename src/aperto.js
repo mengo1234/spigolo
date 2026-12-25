@@ -5,8 +5,9 @@ import { Impianti, annesso, ANNESSI, inStazione } from './impianti.js'
 import { fune } from './funi.js'
 import { sostegni, quotaFune } from './linea.js'
 import { MISURE } from './misure.js'
-import { cartelliPiloni, cannoni } from './arredo.js'
-import { inverno } from './ombre.js'
+import { cartelliPiloni } from './arredo.js'
+import { lancia, ventola } from './macchine.js'
+import { scorta } from './scorta.js'
 import { creaRifugio } from './rifugio.js'
 import { appoggia, urtoMuri } from './appoggio.js'
 import { Paese, posaRifugi, livella } from './paese.js'
@@ -436,7 +437,7 @@ export class Aperto {
 
   /** Lance e cannoni lungo gli impianti, sul bordo delle piste e mai in mezzo. */
   innevamento() {
-    const G = cannoni(), posti = [[], []], p = {}
+    const posti = [[], []], p = {}
     let k = 0
     for (const imp of this.impianti) {
       const lx = imp.uz, lz = -imp.ux
@@ -449,14 +450,15 @@ export class Aperto {
         if (!scelto) continue
         const [x, z] = scelto, m = (dx, dz) => this.piste.vicina(x + dx, z + dz, p).margine
         const verso = Math.atan2(m(3, 0) - m(-3, 0), m(0, 3) - m(0, -3)) // guardano la pista
-        posti[k++ % 2].push({ x, z, m: new THREE.Matrix4().compose(new THREE.Vector3(x, this.altezza(x, z) - 0.1, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), verso), new THREE.Vector3(1, 1, 1)) }); fatti++
+        posti[k++ % 2].push({ x, z, verso }); fatti++
       }
     }
-    this.cannoni = posti.map((lista, i) => { const o = new THREE.InstancedMesh(i ? G.ventola : G.lancia, inverno(G.m), Math.max(1, lista.length)); o.count = 0; o.frustumCulled = false; o.castShadow = true; this.scena.add(o); return { o, lista } })
+    // i modelli stanno in src/macchine.js; la scorta decide quanto dettaglio dare a ognuno e respinge chi ci va addosso
+    const S = scorta(this.scena), e = 0.8, h = (x, z) => this.altezza(x, z)
+    this.cannoni = posti.map((lista, i) => { const s = S.modello(i ? 'ventola' : 'lancia', i ? ventola : lancia, { tipo: 'macchine', quanti: [6, 14, 60] }); for (const c of lista) s.metti({ x: c.x, z: c.z, y: h(c.x, c.z) - 0.03, giro: c.verso, gx: (h(c.x + e, c.z) - h(c.x - e, c.z)) / (2 * e), gz: (h(c.x, c.z + e) - h(c.x, c.z - e)) / (2 * e) }); return { lista } })
   }
 
   muoviImpianti(x, z, t, y = 0) {
-    for (const { o, lista } of this.cannoni) { let n = 0; for (const c of lista) if (Math.hypot(c.x - x, c.z - z) < MISURE.cannoni) o.setMatrixAt(n++, c.m); o.count = n; o.instanceMatrix.needsUpdate = true }
     for (const imp of this.impianti) this.funi.muoviLinea(imp, x, y, z, t)
   }
 

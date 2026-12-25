@@ -94,7 +94,7 @@ export class Segnali {
     this.sorprese.stelle.forEach((s, i) => { if (A || this.sorprese.prese.has(s.i)) this.stelle[i].visible = false; else mostra(this.stelle[i], s.x, s.z, 3, 170) })
     if (this.parco) { const r = this.sorprese.parco[0]; if (A) this.parco.visible = false; else mostra(this.parco, r.x - r.tx * 16, r.z - r.tz * 16, 5.5, 900) }
     const q = A?.porte.lista[A.i]
-    if (q) { mostra(this.porta, q.o.position.x, q.o.position.z, 2.4 + 0.25 * Math.sin(this.t * 6), 300); q.o.children[0].scale.setScalar(1.25 + 0.08 * Math.sin(this.t * 8)) } else this.porta.visible = false
+    if (q) { mostra(this.porta, q.o.position.x, q.o.position.z, 2.3 + 0.2 * Math.sin(this.t * 6), 300) } else this.porta.visible = false
     if (A) { const F = this.gare.posto(A.g, A.g.lunga); mostra(this.arrivo, F.x, F.z, 5.5, 1500) } else this.arrivo.visible = false
     return prese
   }

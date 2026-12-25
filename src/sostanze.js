@@ -1,0 +1,143 @@
+// Di che cosa sono fatte le cose di pista: tela gonfiata, telone, zinco, legno, gomma, pellicola rifrangente, ghiaccio…
+// Un materiale solo per tutto: ogni vertice dice di che sostanza è, che colore ha, che stampa porta, quanta neve ci si ferma e quanto lo muove il vento.
+// Così un arco intero, con corde, cuciture, bulloni e scritte, costa una chiamata di disegno. Le trame le calcola strumenti/sostanze.py.
+import * as THREE from 'three'
+import { VENTO } from './oggetti.js'
+
+/** I numeri della qualità per gli oggetti di pista: si cambiano con regolaArredo({ … }), anche mentre si scia. */
+export const ARREDO = {
+  trame: 1,           // 0–1: quanto si vedono le trame (0 = non si leggono nemmeno: vale per i telefoni lenti)
+  puntiTrame: 512,    // lato di ogni trama (256 costa un quarto di memoria): si legge all'avvio
+  stampe: 1,          // 1 o 0,5: finezza delle scritte (a metà la tela costa un quarto): si legge all'avvio
+  vento: 1,           // 0–1: quanto si muovono teli, bandiere e nastri
+  archiVicini: 46, archiMedi: 150, archiLontani: 1500, // metri: pezzo per pezzo, senza minuterie, sagoma
+  pezziVicini: 26, pezziMedi: 85, pezziLontani: 340,   // cartelli, panchine, cestini, slitte
+  macchineVicine: 34, macchineMedie: 120, macchineLontane: 620, // gatti, cannoni, motoslitte
+  porteVicine: 34, porteMedie: 110, porteLontane: 900,
+  reti: 300, corde: 190,
+  attesa: 210,        // metri: da qui si comincia a costruire, un poco per volta, quello che si vedrà da vicino
+  fetta: 2.2,         // millisecondi per fotogramma per costruire
+}
+const uTrame = { value: 1 }, uVento = { value: 1 }, uTempo = { value: 0 }
+export function regolaArredo(valori = {}) { Object.assign(ARREDO, valori); uTrame.value = ARREDO.trame; uVento.value = ARREDO.vento }
+
+/** nome: [riquadro, metri coperti da una trama, metallo, forza del rilievo, quanta luce passa attraverso] */
+const TAVOLA = {
+  liscio: [0, 0.5, 0, 0.5, 0], pvc: [1, 0.5, 0, 0.8, 0.12], gonfiato: [2, 1.1, 0, 1.0, 0.10], zinco: [3, 0.55, 0.62, 0.5, 0], alluminio: [4, 0.4, 0.55, 0.2, 0], legno: [5, 0.62, 0, 1.0, 0],
+  neve: [6, 0.8, 0, 0.75, 0], materasso: [7, 0.9, 0, 1.0, 0], gomma: [8, 0.3, 0, 0.9, 0], tessuto: [9, 0.7, 0, 0.9, 0.55], rifrangente: [10, 0.22, 0, 0.35, 0], corda: [11, 0.05, 0, 1.2, 0],
+  vernice: [12, 0.9, 0.08, 0.8, 0], vetro: [13, 1.3, 0, 0.4, 0], oro: [14, 0.3, 0.92, 0.5, 0], ghiaccio: [15, 1.2, 0, 1.0, 0.35],
+}
+export const SOSTANZE = Object.fromEntries(Object.entries(TAVOLA).map(([k, v]) => [k, v[0]]))
+export const TAGLIA = Object.values(TAVOLA).map((v) => v[1])
+/** Segni sui vertici: tinta e stampa di ogni esemplare di una serie, piede che segue la pendenza, scritta incisa, punta arancione. */
+export const TINTA = 1, STAMPA = 2, SUOLO = 4, INCISO = 8, CIMA = 16
+const V2 = (k, n) => `const ${n}[16]=float[16](${Object.values(TAVOLA).map((v) => v[k].toFixed(3)).join(',')});`
+
+let _trame = null
+/** Le trame: finché il file non arriva valgono grigio piatto. */
+export function trame() {
+  if (_trame) return _trame
+  const piatto = new Uint8Array(16 * 4); for (let i = 0; i < 16; i++) piatto.set([128, 128, 128, 120], i * 4)
+  const t = (_trame = new THREE.DataArrayTexture(piatto, 1, 1, 16)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true
+  t.userData.pronto = (async () => {
+    const f = await fetch(`${import.meta.env.BASE_URL}attrezzi/sostanze.webp`).then((r) => r.blob()).then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })), n = Math.min(ARREDO.puntiTrame, f.width / 4)
+    const c = document.createElement('canvas'); c.width = n * 4; c.height = n; const x = c.getContext('2d', { willReadFrequently: true }), d = new Uint8Array(n * n * 16 * 4), s = f.width / 4
+    const riga = (r) => { x.drawImage(f, 0, r * s, s * 4, s, 0, 0, n * 4, n); return x.getImageData(0, 0, n * 4, n).data }
+    for (let r = 0; r < 4; r++) { // una riga di quattro trame per volta, con una pausa: mai un blocco lungo
+      const a = riga(r), b = riga(r + 4); for (let q = 0; q < 4; q++) { let o = (r * 4 + q) * n * n * 4; for (let y = 0; y < n; y++) for (let k = (y * 4 + q) * n * 4, e = k + n * 4; k < e; k += 4, o += 4) { d[o] = a[k]; d[o + 1] = a[k + 1]; d[o + 2] = a[k + 2]; d[o + 3] = b[k] } }
+      await new Promise((r) => setTimeout(r))
+    }
+    f.close(); t.dispose(); t.image = { data: d, width: n, height: n, depth: 16 }; t.needsUpdate = true
+  })().catch((e) => console.warn('[sostanze]', e))
+  return t
+}
+
+let _tipo = null
+/** La tela di tutte le stampe degli oggetti di pista: tipografia().zona(chiave, w, h, disegna). Si disegna all'avvio, non mentre si scia. */
+export function tipografia() {
+  if (_tipo) return _tipo
+  const q = ARREDO.stampe, L = 2048 * q, A = 4096 * q, tela = document.createElement('canvas'), righe = [], zone = new Map(); tela.width = L; tela.height = A; let fondo = 0
+  const mappa = new THREE.CanvasTexture(tela), x = tela.getContext('2d'); mappa.colorSpace = THREE.SRGBColorSpace; mappa.anisotropy = 8
+  _tipo = { mappa, zone, get libero() { return 1 - fondo / A }, zona(chiave, w0, h0, disegna) {
+    const gia = zone.get(chiave); if (gia) return gia
+    const w = Math.ceil(w0 * q), h = Math.ceil(h0 * q); let s = null; for (const r of righe) if (r.h >= h && r.h <= h * 1.3 + 4 && r.x + w + 4 <= L && (!s || r.h < s.h)) s = r
+    if (!s) { righe.push((s = { x: 0, y: fondo, h })); fondo += h + 4 } if (s.y + h > A) console.warn('[sostanze] tela delle stampe piena', chiave)
+    x.save(); x.translate(s.x, s.y); x.beginPath(); x.rect(0, 0, w, h); x.clip(); x.scale(w / w0, h / h0); disegna(x, w0, h0); x.restore()
+    const r = { u0: (s.x + 1) / L, u1: (s.x + w - 1) / L, v0: 1 - (s.y + h - 1) / A, v1: 1 - (s.y + 1) / A }; s.x += w + 4; zone.set(chiave, r); mappa.needsUpdate = true; return r
+  } }
+  _tipo.bianco = _tipo.zona('bianco', 16, 16, (x) => { x.fillStyle = '#fff'; x.fillRect(0, 0, 16, 16) }); return _tipo
+}
+
+const SOLE = { value: new THREE.Vector3(-0.56, 0.47, 0.68).normalize() }
+const materiali = new Map()
+/** serie: esemplari uguali in una maglia sola (tinta, stampa e pendenza di ognuno). pieghe: i pali delle porte che si piegano. */
+export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
+  const chiave = `${serie}${pieghe}${forte}`, gia = materiali.get(chiave); if (gia) return gia
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, map: tipografia().mappa, roughness: 1, metalness: 1, side: THREE.DoubleSide, shadowSide: THREE.BackSide }); if (serie) m.defines = { ...m.defines, SERIE: 1 }; if (pieghe) m.defines = { ...m.defines, PIEGHE: 1 }
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uTrame, uVento, uTempo: VENTO, uGrana: { value: trame() }, uSoleM: SOLE, uForte: { value: forte } })
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+      attribute vec4 grana, vento; uniform float uTempo, uVento;
+      #ifdef SERIE
+        attribute vec4 tintaI, stampaI; attribute vec2 pianoI;
+      #endif
+      #ifdef PIEGHE
+        attribute vec4 piegaI;
+        vec3 curva(vec3 p, vec2 a){ float l=length(a); if(l<.001||p.y<.05) return p; vec2 d=a/l; float y=p.y-.05, g=l*min(1.,.55+y*.5); return vec3(p.x+d.x*sin(g)*y,.05+cos(g)*y,p.z+d.y*sin(g)*y); }
+      #endif
+      varying vec3 vNm, vPm; varying vec4 vGr; flat varying float vSo; varying vec2 vOnda;`)
+      .replace('#include <uv_vertex>', `#include <uv_vertex>
+      float so=mod(grana.z,16.), seg=floor(grana.z/16.); vSo=so; vGr=vec4(grana.xy,step(8.,mod(seg,16.)),color.a);`)
+      .replace('#include <color_vertex>', `#include <color_vertex>
+      vColor=vec4(color.rgb,1.);
+      #ifdef SERIE
+        if(mod(seg,2.)>.5) vColor.rgb*=(mod(seg,32.)>15.5&&tintaI.a>.5)?vec3(.93,.16,.012):tintaI.rgb;
+        if(mod(seg,4.)>1.5) vMapUv=stampaI.xy+uv*stampaI.zw;
+      #endif`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+      #ifdef PIEGHE
+        { vec2 a=mix(piegaI.xy,piegaI.zw,grana.w); float l=length(a); if(l>.001){ vec2 d=a/l; float c=cos(l), z=sin(l), k=dot(objectNormal.xz,d), h=objectNormal.y; objectNormal+=vec3(d.x,0.,d.y)*(k*(c-1.)+h*z)+vec3(0.,1.,0.)*(h*(c-1.)-k*z); } }
+      #endif`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef PIEGHE
+        transformed=mix(curva(transformed,piegaI.xy),curva(transformed,piegaI.zw),grana.w);
+      #endif
+      #ifdef SERIE
+        if(mod(seg,8.)>3.5) transformed.y+=dot(pianoI,position.xz);
+      #endif
+      vOnda=vec2(0.);
+      { float am=dot(vento.xyz,vento.xyz); if(am>.00001){ vec3 dove=(modelMatrix*vec4(position,1.)).xyz; float f=uTempo*(so>8.5&&so<9.5?5.4:1.1)+vento.w*12.566+dot(dove,vec3(.31,.0,.27)); transformed+=vento.xyz*.5*uVento*(sin(f)+.38*sin(f*2.17+1.3)); vOnda=vec2(cos(f)+.8*cos(f*2.17+1.3),min(1.,sqrt(am)*3.))*uVento; } }
+      { mat3 mm=mat3(modelMatrix); vec4 pm=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+        mm=mm*mat3(instanceMatrix); pm=instanceMatrix*pm;
+      #endif
+      vNm=mm*objectNormal; vPm=(modelMatrix*pm).xyz; }`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      precision highp sampler2DArray;
+      uniform sampler2DArray uGrana; uniform float uTrame, uForte; const float uSbuccia=.25; uniform vec3 uSoleM; varying vec3 vNm, vPm; varying vec4 vGr; flat varying float vSo; varying vec2 vOnda;
+      ${V2(2, 'float METALLO')} ${V2(3, 'float RILIEVO')} ${V2(4, 'float PASSA')}
+      vec4 gr; float nevosa; vec2 incisa; int so;`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+      so=int(vSo+.5); gr=uTrame>0.?mix(vec4(.50196,.50196,.50196,.45),texture(uGrana,vec3(vGr.xy,float(so))),uTrame):vec4(.50196,.50196,.50196,.45);
+      incisa=vec2(0.); if(vGr.z>.5){ const vec3 L=vec3(.3,.6,.1); float q=dot(sampledDiffuseColor.rgb,L); incisa=vec2(dFdx(q),dFdy(q)); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      diffuseColor.rgb*=so==15?1.:gr.b*2.; if(so==12&&gr.b<uSbuccia) diffuseColor.rgb=vec3(.42,.43,.45);
+      { vec3 nm=normalize(vNm)*(gl_FrontFacing?1.:-1.); float a=vGr.w; nevosa=0.;
+        if(a>.004){ vec4 g1=texture(uGrana,vec3(vPm.xz*.9+vPm.y*.37,6.)), g2=texture(uGrana,vec3(vPm.xz*3.1+vPm.yy*2.3,6.)); float n=(g1.r+g2.g)-1.;
+          nevosa=smoothstep(0.,.10,nm.y+n*1.5-mix(1.25,.50,a)); float brina=a*smoothstep(.02,.42,n+nm.y*.22+dot(nm.xz,vec2(-.8,.6))*.12)*.34;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.90,.955),max(nevosa,brina)); nevosa=max(nevosa,brina*.6); } }`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(gr.a,.82,nevosa);')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=METALLO[so]*(1.-nevosa); if(so==12&&gr.b<uSbuccia) metalnessFactor=.6*(1.-nevosa);')
+      .replace('#include <normal_fragment_maps>', `
+      { vec2 pend=(gr.rg-.50196)*2.4*RILIEVO[so]*(1.-nevosa); if(so==9) pend.x+=vOnda.x*vOnda.y*.34;
+        vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec2 s0=dFdx(vGr.xy), s1=dFdy(vGr.xy);
+        vec3 a1=cross(q1,normal), a0=cross(normal,q0); vec3 T=a1*s0.x+a0*s1.x, B=a1*s0.y+a0*s1.y; float d=max(dot(T,T),dot(B,B)); if(d>0.) normal=normalize(normal-(T*pend.x+B*pend.y)*inversesqrt(d));
+        if(vGr.z>.5){ float det=dot(q0,a1); normal=normalize(abs(det)*normal-sign(det)*(incisa.x*a1+incisa.y*a0)*.010); } }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      { vec3 V=normalize(cameraPosition-vPm), nm=normalize(vNm)*(gl_FrontFacing?1.:-1.); float sole=dot(nm,uSoleM);
+        totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.9,.75)*PASSA[so]*(1.-nevosa)*max(0.,-sole)*1.5;                         // il telo in controluce si accende
+        if(so==10) totalEmissiveRadiance+=diffuseColor.rgb*(.06+.75*pow(max(0.,dot(V,uSoleM)),5.)*step(0.,sole))*(1.-nevosa);     // la pellicola rimanda il sole a chi ce l'ha alle spalle
+        if(so==14) totalEmissiveRadiance+=diffuseColor.rgb*.22*uForte; }`)
+  }
+  m.customProgramCacheKey = () => `sostanza${chiave}`; materiali.set(chiave, m); return m
+}

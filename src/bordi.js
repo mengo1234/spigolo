@@ -5,18 +5,18 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { TINTA } from './aperto.js'
-import { rete, corda, pontiNeve, arrediImpianti, cartoleria } from './arredo.js'
-import { doppio, fondi, scatola, tinto, tubo } from './oggetti.js'
+import { cordone, recinto } from './recinti.js'
+import { piantaCartelli } from './cartelli.js'
+import { pontiNeve } from './arredo.js'
+import { tinto } from './oggetti.js'
 import { MISURE } from './misure.js'
+import { scorta } from './scorta.js'
 import { lungoLaStrada, guardrail } from './paramassi.js'
 
 const caso = (n) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v) }
-const esa = (c) => '#' + (TINTA[c] ?? 0xd3231f).toString(16).padStart(6, '0')
-const FONT = '"Barlow Condensed", "Arial Narrow", sans-serif'
-const sigla = (p) => String(p.r || (p.n || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 2)).slice(0, 3)
-const PASSO = 5, zona = (...a) => cartoleria().zona(...a)
+const PASSO = 5
 
-export function segnaPiste({ scena, altezza, piste, vicina, sgombro = () => true, impianti = [], occupato = () => false, bosco = () => 0, strade = [], rifugi = [] }) {
+export function segnaPiste({ scena, altezza, piste, vicina, sgombro = () => true, impianti = [], occupato = () => false, bosco = () => 0, strade = [], rifugi = [], cannoni = [] }) {
   const nastro = new Map(), dentro = new Map(), frecce = new Map(), pali = [], mucchi = [], orli = []
   const nel = (m, c) => m.get(c) ?? m.set(c, []).get(c)
   const punto = (v, x, z, su) => v.push(x, altezza(x, z) + su, z)
@@ -60,16 +60,16 @@ export function segnaPiste({ scena, altezza, piste, vicina, sgombro = () => true
     }
   }
   stendi(nastro, 0.36, dentro); stendi(frecce, 0.2)
-  cartelli(scena, altezza, piste, sgombro, mucchi)
   protezioni({ scena, altezza, orli, sgombro, occupato, mucchi })
   const ponti = pontiNeve({ altezza, vicina, bosco, occupato, impianti, piste }); if (ponti) { scena.add(ponti.o); mucchi.push({ o: ponti.o, x: ponti.x, z: ponti.z, r: ponti.r, d: 900 }) }
-  for (const q of arrediImpianti({ altezza, impianti, piste, vicina, occupato })) { scena.add(q.o); mucchi.push(q) }
+  const quadri = piantaCartelli({ scena, altezza, piste, vicina, libero: sgombro, occupato, impianti, rifugi, cannoni }) // src/cartelli.js
+  for (const o of orli) for (const q of o.fini ?? []) quadri.avvisa('fine', q.x, q.z, q.giro)
   for (const q of lungoLaStrada({ strade, altezza, vicina, occupato })) { scena.add(q.o); mucchi.push(q) }
   const hut = rifugi.find((r) => r.nome === 'Panorama-Hütte'); if (hut) { // il guardrail dietro il piazzale della Panorama-Hütte
     const c = Math.cos(hut.rot), s = Math.sin(hut.rot), p = Array.from({ length: 10 }, (_, k) => { const u = -15 + k * 3.4, v = -9.2 + Math.max(0, Math.abs(u) - 11) * 0.5; return [hut.x + u * c + v * s, hut.z - u * s + v * c] })
     const o = guardrail(p, -1, altezza); scena.add(o); mucchi.push({ o, x: hut.x, z: hut.z, r: 20, d: 'guardrail' })
   }
-  return new Paline(scena, altezza, pali, mucchi, ponti)
+  return Object.assign(new Paline(scena, altezza, pali, mucchi, ponti), { quadri })
 }
 
 const BORDO = { value: new THREE.Vector2(MISURE.bordiPieni, MISURE.bordiVia) }
@@ -118,6 +118,7 @@ const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quater
 /** Tutte le paline della montagna in due maglie (vicine e lontane); più quello che si accende e si spegne con la distanza. */
 class Paline {
   constructor(scena, altezza, pali, mucchi, ponti) {
+    this.scorta = scorta(scena)
     Object.assign(this, { altezza, pali, mucchi, ponti, piegate: new Set(), qui: [], prima: null, tPrima: 0, colpite: 0 })
     pali.forEach((q, i) => { q.y = altezza(q.x, q.z); q.giro = caso(i) * 6.28; q.pende = 0.012 + 0.075 * caso(i * 3 + 1) ** 2; q.verso = caso(i * 7) * 6.28; q.alta = 0.93 + 0.12 * caso(i * 5) })
     const m = materialePalina(), fa = (g, n, ombra) => { const c = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); g.setAttribute('pista', c); const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.castShadow = ombra; scena.add(o); return o }
@@ -142,6 +143,7 @@ class Paline {
   }
   /** A ogni fotogramma: chi ci passa sopra le piega, poi il manicotto le rimette su (o restano a terra). */
   muovi(x, y, z, t) {
+    this.scorta.passo(x, z)
     const dt = Math.min(0.05, t - this.tPrima); this.tPrima = t; if (dt <= 0) return
     const P = this.prima; this.prima = [x, z]; if (!P) return
     const mx = x - P[0], mz = z - P[1], passo = Math.hypot(mx, mz)
@@ -160,7 +162,7 @@ class Paline {
     }
     this.vicine.instanceMatrix.needsUpdate = true
   }
-  urto(x, z) { return this.ponti?.urto(x, z) ?? null }
+  urto(x, z) { return this.scorta.urto(x, z) ?? this.ponti?.urto(x, z) ?? null }
 }
 
 /** Dove fuori dal bordo si cade: rete rossa coi pali; dove scende ma non troppo: corda coi fiocchi. */
@@ -174,8 +176,9 @@ function protezioni({ scena, altezza, orli, sgombro, occupato, mucchi }) {
         const P = fila.map((q) => { const dx = q.fuori[0] - q.a[0], dz = q.fuori[1] - q.a[1], m = Math.hypot(dx, dz); return [q.a[0] + dx / m * 1.3, q.a[1] + dz / m * 1.3] })
         for (let i = 0; i + 1 < P.length; i += 12) {
           const Z = P.slice(i, i + 13); if (Z.length < 2) break
-          const o = tipo === 'rete' ? rete(Z, '#d8261d', 1.75, altezza) : corda(Z, altezza), c = Z[Z.length >> 1]
-          scena.add(o); mucchi.push({ o, x: c[0], z: c[1], r: Z.length * 2.5, d: tipo === 'rete' ? 'reti' : 'corde' })
+          const o = tipo === 'rete' ? recinto(Z, { altezza, scena }) : cordone(Z, { altezza, scena }), c = Z[Z.length >> 1]
+          mucchi.push({ o, x: c[0], z: c[1], r: Z.length * 2.5, d: tipo === 'rete' ? 'reti' : 'corde' })
+          if (tipo === 'corda' && !i && P.length > 6) { const m = P.length >> 1, dx = P[m][0] - P[m - 1][0], dz = P[m][1] - P[m - 1][1]; (orlo.fini ??= []).push({ x: P[m][0], z: P[m][1], giro: Math.atan2(-dx, -dz) }) }
           if (tipo === 'rete') metriRete += Z.length * PASSO; else metriCorda += Z.length * PASSO
         }
       }
@@ -187,62 +190,5 @@ function protezioni({ scena, altezza, orli, sgombro, occupato, mucchi }) {
       if (t || (tipo && s > 3.4)) { tipo ??= t; fila.push(q) } else chiudi()
     }
     chiudi()
-  }
-}
-
-/** All'inizio di ogni pista un cartellone col nome, e lungo il bordo destro i bolli col numero e il nome, come in montagna. */
-function cartelli(scena, altezza, piste, libero, mucchi) {
-  const fatti = [], casse = new Map()
-  const cassa = (x, z) => { const i = Math.floor(x / 260), j = Math.floor(z / 260), k = i * 4096 + j; return casse.get(k) ?? casse.set(k, { solidi: [], teli: [], x: (i + 0.5) * 260, z: (j + 0.5) * 260 }).get(k) }
-  const bollo = (p) => zona(`b${sigla(p)}${p.c}${p.n ?? ''}`, 96, 128, (x) => {
-    x.fillStyle = '#fff'; x.beginPath(); x.arc(48, 48, 47, 0, 7); x.fill(); x.fillStyle = esa(p.c); x.beginPath(); x.arc(48, 48, 41, 0, 7); x.fill()
-    x.fillStyle = '#fff'; x.font = `800 ${sigla(p).length > 2 ? 42 : 56}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(sigla(p), 48, 51)
-    if (!p.n) return
-    x.fillStyle = '#fff'; x.fillRect(0, 98, 96, 28); x.fillStyle = '#15202e'; x.font = `700 23px ${FONT}`; x.fillText(p.n, 48, 113, 90)
-  })
-  const neve = '#eef3fa'
-  for (const p of piste) {
-    if (p.p.length < 2) continue
-    let P = p.p
-    if (altezza(...P.at(-1)) > altezza(...P[0])) P = [...P].reverse()
-    // il verso della discesa e il punto a `q` metri dall'inizio, sul bordo destro
-    const lungo = (q) => {
-      let i = 0, L = 0
-      for (; i + 1 < P.length; i++) { L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); if (q <= L) break; q -= L }
-      if (i + 1 >= P.length) return null
-      const [ax, az] = P[i], [bx, bz] = P[i + 1], tx = (bx - ax) / (L || 1), tz = (bz - az) / (L || 1), d = p.w / 2 + 1.1
-      return { x: ax + tx * q - tz * d, z: az + tz * q + tx * d, tx, tz }
-    }
-    const faccia = (K, r, w, h, [x, y, z], s) => { const giro = Math.atan2(-s.tx, -s.tz); for (const g of doppio(r, w, h, [0, 0, 0], 0.03)) { g.applyMatrix4(new THREE.Matrix4().makeRotationY(giro).setPosition(x, y, z)); K.teli.push(g) } }
-    for (let q = 90, s; sigla(p) && (s = lungo(q)); q += 140) {
-      if (!libero(s.x, s.z)) continue // non fra le code degli impianti e contro i rifugi
-      const K = cassa(s.x, s.z), y = altezza(s.x, s.z), T = esa(p.c)
-      K.solidi.push(tubo([s.x, y - 0.4, s.z], [s.x, y + 1.35, s.z], 0.035, T, 8), tubo([s.x, y + 1.35, s.z], [s.x, y + 1.5, s.z], 0.037, '#ffffff', 8), tubo([s.x, y + 1.5, s.z], [s.x, y + 3.0, s.z], 0.034, '#aeb6bd', 8), tinto(new THREE.ConeGeometry(0.4, 0.2, 9, 1, true).translate(s.x, y + 0.05, s.z), neve))
-      faccia(K, bollo(p), 0.84, 1.12, [s.x, y + 2.5, s.z], s)
-      const g = Math.atan2(-s.tx, -s.tz); K.solidi.push(scatola(0.3, 0.05, 0.07, neve, [s.x, y + 3.08, s.z], [0, g, 0]))
-    }
-    // il cartellone va al primo posto sgombro dall'inizio (non dentro le code di un impianto)
-    const s = [10, 28, 46, 66, 90].map(lungo).find((s) => s && [-1.6, 1.6, 4].every((d) => libero(s.x - s.tz * d, s.z + s.tx * d))), [x0, z0] = P[0]
-    if (!s || !p.n || p.w < 26 || fatti.some(([n, a, b]) => n === p.n && Math.hypot(a - x0, b - z0) < 250)) continue
-    fatti.push([p.n, x0, z0])
-    const grado = { blu: 'facile', rossa: 'media', nera: 'difficile' }[p.c] ?? ''
-    const r = zona(`p${p.n}${p.r}${p.c}`, 384, 96, (x) => {
-      x.fillStyle = '#f6f8fa'; x.fillRect(0, 0, 384, 96); x.fillStyle = esa(p.c); x.fillRect(0, 0, 100, 96); x.fillRect(0, 86, 384, 10)
-      x.fillStyle = '#fff'; x.beginPath(); x.arc(50, 44, 35, 0, 7); x.fill(); x.fillStyle = esa(p.c); x.font = `800 ${sigla(p).length > 2 ? 34 : 44}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(sigla(p), 50, 47)
-      x.textAlign = 'left'; x.fillStyle = '#101a28'; x.font = `800 52px ${FONT}`; x.fillText(p.n, 114, grado ? 34 : 46, 216)
-      if (grado) { x.fillStyle = '#4a5563'; x.font = `600 23px ${FONT}`; x.fillText(`Pista ${grado}`, 115, 70, 200) }
-      x.fillStyle = esa(p.c); x.beginPath(); x.moveTo(356, 72); x.lineTo(336, 44); x.lineTo(348, 44); x.lineTo(348, 18); x.lineTo(364, 18); x.lineTo(364, 44); x.lineTo(376, 44); x.fill() // giù di qua
-    })
-    const giro = Math.atan2(-s.tx, -s.tz), lx = Math.cos(giro), lz = -Math.sin(giro), largo = 4.4, K = cassa(s.x, s.z)
-    // il cartellone sporge verso fuori, i due pali ai lati coi materassi al piede
-    const cx = s.x - s.tz * 1.6, cz = s.z + s.tx * 1.6, y = Math.max(altezza(cx - lx * largo / 2, cz - lz * largo / 2), altezza(cx + lx * largo / 2, cz + lz * largo / 2))
-    for (const l of [-1, 1]) { const px = cx + lx * l * (largo / 2 - 0.4), pz = cz + lz * l * (largo / 2 - 0.4), b = altezza(px, pz); K.solidi.push(tubo([px, b - 0.4, pz], [px, y + 3.36, pz], 0.055, '#8f989f', 8), tubo([px, b - 0.1, pz], [px, b + 1.25, pz], 0.17, '#e05a1a', 10), tubo([px, b + 1.0, pz], [px, b + 1.08, pz], 0.176, '#f4f5f2', 10), tinto(new THREE.ConeGeometry(0.62, 0.34, 10, 1, true).translate(px, b + 0.08, pz), neve)) }
-    faccia(K, r, largo, 1.1, [cx, y + 2.8, cz], s)
-    for (const h of [2.23, 3.37]) K.solidi.push(scatola(largo + 0.08, 0.05, 0.09, '#8f989f', [cx, y + h, cz], [0, giro, 0]))
-    K.solidi.push(scatola(largo * 0.94, 0.11, 0.16, neve, [cx, y + 3.45, cz], [0, giro, 0]))
-  }
-  for (const K of casse.values()) {
-    const G = new THREE.Group(); G.add(fondi(K.solidi, undefined, true)); if (K.teli.length) G.add(new THREE.Mesh(mergeGeometries(K.teli), cartoleria().stampa))
-    scena.add(G); mucchi.push({ o: G, x: K.x, z: K.z, r: 184, d: 'cartelloni' })
   }
 }
