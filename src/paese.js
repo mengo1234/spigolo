@@ -102,7 +102,7 @@ const STRADE = [
   ['u', 4.5, 250, 470, 245, 230, 196, 46], ['u', 4, 0, 146, 196, 46, 420, 8], ['u', 4, 245, 230, 450, 185, 486, 213],
   ['u', 4, 290, 480, 300, 590, 380, 680, 460, 740, 600, 790, 730, 806, 940, 786, 1085, 876],
   ['c', 4.5, 0, 712, 180, 692, 600, 590, 700, 602, 1210, 720],
-  ['e', 4, 0, 648, 230, 680, 300, 715, 410, 820, 610, 850],
+  ['e', 4, 38, 688, 230, 680, 300, 715, 410, 820, 610, 850],
   ['w', 4.5, 750, 662, 800, 788, 1210, 796],
   ['n', 4.5, 620, 900, 690, 826, 740, 745, 766, 736], ['n', 4, 0, 650, 70, 560, 140, 525, 246, 508],
 ]
@@ -665,17 +665,18 @@ export class Paese {
     this.asfalto = new Set()
     for (const { p, largo } of tracciati()) for (const [x, z] of p) if (this.margine(x, z) <= -1.5 - largo / 2) for (let u = -largo / 2 - 1; u <= largo / 2 + 1; u += 2) for (let v = -largo / 2 - 1; v <= largo / 2 + 1; v += 2) this.asfalto.add(Math.floor((x + u) / 4) * 8192 + Math.floor((z + v) / 4))
     for (const [x, z, w, d, g] of PIAZZE) { const P = posa(x, z, g * Math.PI / 180); for (let u = -w / 2 + 1; u <= w / 2 - 1; u += 2) for (let v = -d / 2 + 1; v <= d / 2 - 1; v += 2) { const [a, , b] = P(u, 0, v); this.asfalto.add(Math.floor(a / 4) * 8192 + Math.floor(b / 4)) } }
-    const vetta = (x, z, y) => { const { T } = this.zona(x, z), P = posa(x, z, 0); scatola(T, P, 0, y + 0.8, 0, 0.09, 1.6, 0.09, col(0xe0601c)); scatola(T, P, 0, y + 1.5, 0, 0.11, 0.22, 0.11, col(0x17181a), true) }
+    const piedi = [], vetta = (x, z, y) => { piedi.push([x, z, 0.06]); const { T } = this.zona(x, z), P = posa(x, z, 0); scatola(T, P, 0, y + 0.8, 0, 0.09, 1.6, 0.09, col(0xe0601c)); scatola(T, P, 0, y + 1.5, 0, 0.11, 0.22, 0.11, col(0x17181a), true) }
     const steccato = ([ax, az], [bx, bz]) => { // due stanghe e il paletto, come quelli dei prati di Racines
       const L = Math.hypot(bx - ax, bz - az), g = Math.atan2(-(bz - az), bx - ax), { T } = this.zona(ax, az)
       const ya = this.suolo(ax, az), yb = this.suolo(bx, bz), c = Math.cos(g), sn = Math.sin(g)
-      scatola(T, posa(ax, az, g), 0, ya + 0.5, 0, 0.13, 1.05, 0.13, col(0x6b5138))
+      piedi.push([ax, az, 0.07]); scatola(T, posa(ax, az, g), 0, ya + 0.5, 0, 0.13, 1.05, 0.13, col(0x6b5138))
       for (const h of [0.42, 0.78]) { const P = (u, y, v) => [ax + u * c + v * sn, y + h + ya + (yb - ya) * (u / L), az - u * sn + v * c]; scatola(T, P, L / 2, 0, 0, L, 0.09, 0.05, col(0x8a6c4c), true) }
     }
     strade(tracciati(), {
       suolo: (x, z) => this.suolo(x, z), grezza: (x, z) => this.mondo.grezza(x, z), margine: (x, z) => this.margine(x, z),
       zona: (x, z) => this.zona(x, z), occupa: (x, z, r) => this.occupa(x, z, r), casa: (x, z) => !!this.urto(x, z), piazza: (x, z) => inPiazza(x, z, 0), palo: vetta, steccato,
     })
+    this.mondo.contatti?.aggiungi(piedi) // conca e ombra al piede di paline e steccati
   }
   /** Una chiazza senza neve (erba d'inverno, ghiaia, asfalto pulito), sfumata nel bianco intorno. */
   chiazza(B, x, z, rx, rz, giro, hex, seme, forma = 1) {

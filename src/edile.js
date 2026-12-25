@@ -51,7 +51,9 @@ const stampato = (M, m, neve = 0) => ({ base: M.B.stampe, c: m.c, vert: false, n
 // ───────── Il cantiere
 /** Raccoglie i pezzi per materiale. Tre gruppi: 0 la struttura, 1 i particolari (spariscono da lontano, senza ombra), 2 gli arredi. */
 export class Cantiere {
-  constructor() { this.maglie = new Map(); this.M4 = new THREE.Matrix4(); this.pila = []; this.gente = []; this.cartelli = []; this.fumi = []; this.gruppo = 0; this.n = 0; this.muri = []; this.piani = []; this.sentieri = [] }
+  constructor() { this.maglie = new Map(); this.M4 = new THREE.Matrix4(); this.pila = []; this.gente = []; this.cartelli = []; this.fumi = []; this.gruppo = 0; this.n = 0; this.muri = []; this.piani = []; this.sentieri = []; this.piedi = [] }
+  /** Un palo piantato nella neve: lì sotto la neve si scava e fa ombra (contatti.js). */
+  piede(x, z, r) { const e = this.M4.elements; this.piedi.push([e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14], r]) }
   /** Tutto quello che `fai` monta sta in un sistema spostato e girato. */
   entro(x, y, z, giro, fai) { this.pila.push(this.M4.clone()); this.M4.multiply(new THREE.Matrix4().makeRotationY(giro).setPosition(x, y, z)); fai(); this.M4 = this.pila.pop() }
   in(gruppo, fai) { const g = this.gruppo; this.gruppo = Math.max(g, gruppo); fai(); this.gruppo = g }
@@ -146,7 +148,7 @@ export class Cantiere {
     if (this.cartelli.length) { const s = insegne(this.cartelli); s.userData.gruppo = 0; R.add(s) }
     if (this.fumi.length) { const s = fumo(this.fumi); s.userData.gruppo = 3; R.add(s) }
     if (this.gente.length) folla().then((F) => R.add(genteViva(F, this.gente))).catch((e) => console.warn('[folla]', e))
-    R.userData.terra = { muri: this.muri, piani: this.piani, sentieri: this.sentieri, ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) }
+    R.userData.terra = { muri: this.muri, piani: this.piani, sentieri: this.sentieri, piedi: this.piedi, ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) }
     /** Da lontano spariscono telai, ghiaccioli, tazze e tavoli: a quella distanza sono meno di un punto. */
     let prima = null; R.userData.distanza = (d) => { if (daUnire && daUnire.every((o) => o.geometry.attributes.ao)) { daUnire = null; unisci(R) } const k = (d < DISTANZE.particolari ? 1 : 0) + (d < DISTANZE.arredi ? 2 : 0) + (d < DISTANZE.fumo ? 4 : 0); if (k === prima) return; prima = k; for (const o of R.children) if (o.userData.gruppo) o.visible = !!(k & (1 << (o.userData.gruppo - 1))) }
     return R
@@ -474,7 +476,7 @@ export function ombrellone(C, M, x, z, { y = 0.57, aperto = false, m = M.telaCre
 export function sciPiantati(C, M, x, z, quanti, passo = 0.4, seme = 1, y = -0.05, giro = 0) {
   C.entro(x, y, z, giro, () => C.in(2, () => {
     for (let i = 0; i < quanti; i++) {
-      const px = i * passo + (caso(i + seme) - 0.5) * 0.12, h = 1.5 + 0.3 * caso(i * 3 + seme), inc = (caso(i * 7 + seme) - 0.5) * 0.16, m = M.sci[Math.floor(caso(i * 11 + seme) * 6)]
+      const px = i * passo + (caso(i + seme) - 0.5) * 0.12, h = 1.5 + 0.3 * caso(i * 3 + seme), inc = (caso(i * 7 + seme) - 0.5) * 0.16, m = M.sci[Math.floor(caso(i * 11 + seme) * 6)]; if (y < 0.3) C.piede(px, 0, 0.07)
       if (caso(i * 13 + seme) > 0.86) { C.scatola(0.27, 1.45, 0.025, m, px, 0.62, 0, 0, 0, inc); continue }
       for (const d of [-0.05, 0.05]) { const cx = (v) => px + d - Math.sin(inc) * v; C.asta([cx(0), -0.15, 0], [cx(h), h - 0.15, 0.01], 0.078, 0.02, m, [0, 0, 1]); C.asta([cx(h), h - 0.15, 0.01], [cx(h + 0.13), h - 0.03, 0.08], 0.07, 0.018, m, [0, 0, 1]); C.in(1, () => C.scatola(0.06, 0.24, 0.05, M.ferro, cx(h * 0.42), h * 0.42 - 0.12, 0.035)) }
       if (i % 3 === 1) for (const d of [-0.17, 0.17]) { C.tondo([px + d, -0.1, 0.07], [px + d * 0.8, 1.2, 0.07], 0.011, M.zinco, 4, 0.011, false); C.scatola(0.03, 0.13, 0.03, M.ferro, px + d * 0.8, 1.15, 0.07) }
@@ -483,11 +485,11 @@ export function sciPiantati(C, M, x, z, quanti, passo = 0.4, seme = 1, y = -0.05
 }
 /** Rastrelliera di tronchi con gli sci appoggiati. */
 export function rastrelliera(C, M, x, z, L = 4, seme = 3, giro = 0) {
-  C.entro(x, 0, z, giro, () => C.in(2, () => { for (const l of [-1, 1]) for (const s of [-1, 1]) C.tondo([l * L / 2, -0.2, s * 0.45], [l * L / 2, 1.05, s * 0.03], 0.06, M.vecchio, 6); C.tondo([-L / 2 - 0.25, 0.98, 0], [L / 2 + 0.25, 0.98, 0], 0.065, M.vecchio, 7); for (let u = -L / 2 + 0.25, k = 0; u < L / 2 - 0.2; u += 0.31, k++) { if (caso(k * 5 + seme) > 0.8) continue; const m = M.sci[Math.floor(caso(k * 3 + seme) * 6)]; for (const d of [-0.045, 0.045]) C.asta([u + d, -0.05, 0.42], [u + d, 1.6, -0.2], 0.075, 0.02, m) } }))
+  C.entro(x, 0, z, giro, () => C.in(2, () => { for (const l of [-1, 1]) for (const s of [-1, 1]) C.piede(l * L / 2, s * 0.42, 0.06); for (const l of [-1, 1]) for (const s of [-1, 1]) C.tondo([l * L / 2, -0.2, s * 0.45], [l * L / 2, 1.05, s * 0.03], 0.06, M.vecchio, 6); C.tondo([-L / 2 - 0.25, 0.98, 0], [L / 2 + 0.25, 0.98, 0], 0.065, M.vecchio, 7); for (let u = -L / 2 + 0.25, k = 0; u < L / 2 - 0.2; u += 0.31, k++) { if (caso(k * 5 + seme) > 0.8) continue; const m = M.sci[Math.floor(caso(k * 3 + seme) * 6)]; for (const d of [-0.045, 0.045]) C.asta([u + d, -0.05, 0.42], [u + d, 1.6, -0.2], 0.075, 0.02, m) } }))
 }
 /** Bandiera sull'asta: il telo lo muove il vento nello shader (u va dall'asta alla punta). */
 export function bandiera(C, M, x, z, h = 7, colori = [M.bianco, M.rosso], y = 0) {
-  C.tondo([x, y - 0.4, z], [x, y + h, z], 0.05, M.bianco, 7, 0.035); C.metti(new THREE.IcosahedronGeometry(0.08, 1), M.ottone, x, y + h + 0.05, z)
+  C.piede(x, z, 0.06); C.tondo([x, y - 0.4, z], [x, y + h, z], 0.05, M.bianco, 7, 0.035); C.metti(new THREE.IcosahedronGeometry(0.08, 1), M.ottone, x, y + h + 0.05, z)
   const f = caso(x * 3 + z) * 6
   colori.forEach((m, k) => { const n = 6, H = 0.95 / colori.length, y0 = y + h - 0.15 - k * H, t = { base: M.B.drappo, c: m.c, vert: false, neve: 0, mosso: 0 }; for (let i = 0; i < n; i++) { const P = (j, q) => [x + 0.04 + j / n * 1.45, q - 0.12 * (j / n) ** 2, z], a = P(i, y0 - H), b = P(i + 1, y0 - H), c = P(i + 1, y0), d = P(i, y0), u = i / n, v = (i + 1) / n; C.quad(t, a, b, c, d, [[u, f], [v, f], [v, f], [u, f]]); C.quad(t, b, a, d, c, [[v, f], [u, f], [u, f], [v, f]]) } })
 }
@@ -529,7 +531,7 @@ export function pelle(C, M, x, y, z, giro = 0) { C.entro(x, y, z, giro, () => C.
 /** Panca col poggiaschiena contro un muro, con le pelli. */
 export function panca(C, M, x, z, L = 2, y = 0.57, giro = 0, m = M.vecchioP) { C.entro(x, y, z, giro, () => C.in(2, () => { C.scatola(L, 0.05, 0.4, m, 0, 0.45, 0); C.scatola(L, 0.2, 0.04, m, 0, 0.82, -0.17, -0.12); for (const l of [-1, 1]) { C.scatola(0.07, 0.45, 0.36, m, l * (L / 2 - 0.16), 0.22, 0); C.scatola(0.06, 0.55, 0.05, m, l * (L / 2 - 0.16), 0.68, -0.18) } for (let k = 0, n = Math.max(1, Math.round(L / 1.1)); k < n; k++) if (caso(k + x * 3) > 0.25) pelle(C, M, -L / 2 + (k + 0.5) * L / n, 0.475, 0) })) }
 /** Steccato rustico di pali spaccati lungo una spezzata [x, z]. */
-export function steccato(C, M, punti, y = 0, { m = M.grigio, alto = 0.95 } = {}) { C.in(2, () => { for (let i = 1; i < punti.length; i++) { const [a, b] = [punti[i - 1], punti[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 2.1)), P = (t, h) => [a[0] + (b[0] - a[0]) * t, y + h, a[1] + (b[1] - a[1]) * t]; for (let k = 0; k <= n; k++) C.tondo(P(k / n, -0.5), P(k / n, alto + 0.12 * caso(k + i)), 0.055, m, 5, 0.045); for (let k = 0; k < n; k++) for (const h of [0.42, 0.8]) C.tondo(P((k - 0.08) / n, h * alto + 0.05 * caso(k + h)), P((k + 1.08) / n, h * alto + 0.05 * caso(k * 3 + h)), 0.04, m, 5, 0.034) } }) }
+export function steccato(C, M, punti, y = 0, { m = M.grigio, alto = 0.95 } = {}) { C.in(2, () => { for (let i = 1; i < punti.length; i++) { const [a, b] = [punti[i - 1], punti[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 2.1)), P = (t, h) => [a[0] + (b[0] - a[0]) * t, y + h, a[1] + (b[1] - a[1]) * t]; for (let k = 0; k <= n; k++) C.piede(P(k / n, 0)[0], P(k / n, 0)[2], 0.06); for (let k = 0; k <= n; k++) C.tondo(P(k / n, -0.5), P(k / n, alto + 0.12 * caso(k + i)), 0.055, m, 5, 0.045); for (let k = 0; k < n; k++) for (const h of [0.42, 0.8]) C.tondo(P((k - 0.08) / n, h * alto + 0.05 * caso(k + h)), P((k + 1.08) / n, h * alto + 0.05 * caso(k * 3 + h)), 0.04, m, 5, 0.034) } }) }
 /** Lucine appese a un filo fra due punti. */
 export function lucine(C, M, a, b, n = 12, pancia = 0.35) { C.in(1, () => { const P = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - pancia * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]; for (let k = 0; k < n; k++) { C.asta(P(k / n), P((k + 1) / n), 0.012, 0.012, M.ferro); const p = P((k + 0.5) / n); C.metti(new THREE.OctahedronGeometry(0.045, 0), M.luce, p[0], p[1] - 0.05, p[2]) } }) }
 /** Gente in piedi: [x, z, giro, y]. */

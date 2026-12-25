@@ -657,7 +657,8 @@ function partenza(C, D) {
   const timpano = new THREE.Shape([new THREE.Vector2(-ad / 2, 0), new THREE.Vector2(ad / 2, 0), new THREE.Vector2(0, Math.tan(pend) * ad / 2)])
   for (const l of [-1, 1]) C.add([[new THREE.ExtrudeGeometry(timpano, { depth: 0.2, bevelEnabled: false }).translate(0, 0, -0.1), ax + l * (ala / 2 - 0.2), 7.0, z, 0, PI / 2, 0]], larice[0])
   // davanti: il piazzale pulito, il torrente fra i sassi e il ponte con la ringhiera
-  const zf = davanti + 11, lungo = D.w + 30, sassi = [[], []]
+  const zf = davanti + 11, lungo = D.w - 4, sassi = [[], []] // il torrente finisce dove finisce lo spiazzo, in due bocche di cemento: più lungo restava per aria
+  C.add([-1, 1].map((l) => [scatola(0.7, 1.9, 5.4, 0.05), D.x + l * (lungo / 2 + 0.2), -0.2, zf]), C.cemento)
   C.add([[new THREE.BoxGeometry(D.w + 14, 0.6, 7), D.x, 0.1, davanti + 3.8]], C.asfalto, false)
   C.add([[new THREE.BoxGeometry(lungo, 0.6, 4.2), D.x, 0.19, zf]], C.acqua, false)
   for (let u = -lungo / 2, k = 0; u < lungo / 2; u += 0.85, k++) for (const l of [-1, 1]) {
