@@ -44,7 +44,7 @@ export function segnaPiste({ scena, altezza, piste, vicina, sgombro = () => true
       m.renderOrder = 1; scena.add(m)
     }
   }
-  stendi(nastro, 0.55, dentro); stendi(frecce, 0.38)
+  stendi(nastro, 0.4, dentro); stendi(frecce, 0.28)
   cartelli(scena, altezza, piste, sgombro)
   const asta = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.06, 1.7, 5, 1, true).translate(0, 0.85, 0), new THREE.MeshBasicMaterial(), pali.length)
   // poche facce: ce ne sono più di mille, sempre disegnate
@@ -62,7 +62,7 @@ function allarga(m) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 dentro; varying float vLontano;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLontano=smoothstep(45.,320.,distance(transformed,cameraPosition)); transformed+=dentro*vLontano*2.3; transformed.y+=vLontano*.5;')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLontano;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a=mix(diffuseColor.a,.93,vLontano);')
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a=mix(diffuseColor.a,.66,vLontano);')
   }
   m.customProgramCacheKey = () => 'allarga'
 }
