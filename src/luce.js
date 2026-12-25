@@ -1,0 +1,236 @@
+// La luce che tiene insieme tutto. Un gancio solo, comune a ogni materiale del gioco (anche a quelli che verranno): stesso sole,
+// stesso cielo, stessa luce rimbalzata dalla neve, stesse ombre lontane, stessa aria in mezzo, colori da cose vere e il piede
+// di ogni oggetto dentro la neve. Vale nel mondo aperto (uInsieme = 1); le piste della Scuola restano com'erano.
+// Chi scrive un materiale non deve fare niente. Se vuole starne fuori: materiale.userData.insieme = [colori, piede] (0–1 ciascuno).
+import * as THREE from 'three'
+
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), V4 = (x = 0, y = 0, z = 0, w = 0) => new THREE.Vector4(x, y, z, w)
+const vuota = (() => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); t.needsUpdate = true; return t })()
+/** I numeri della luce, gli stessi oggetti per tutti i materiali: li muove src/cielo.js. */
+export const LUCE = {
+  uInsieme: { value: 0 },
+  uSoleV: { value: V3(-0.56, 0.47, 0.68).normalize() }, // verso il sole (o la luna, di notte)
+  uSoleA: { value: new THREE.Vector2(-0.636, 0.772) }, // il sole in pianta: anche di notte la carta del cielo si legge da lui
+  uCubo: { value: Array.from({ length: 6 }, () => V3()) }, // la luce del cielo su +x −x +y −y +z −z
+  uRimbalzo: { value: V3() }, // quella che torna su dalla neve al sole
+  uCieloT: { value: vuota }, uRay: { value: V3() }, uAria: { value: V4(0, 0, 200, 0) }, // foschia: ovunque, di fondovalle, spessore, quota
+  uMonti: { value: vuota }, uMontiDove: { value: V4(0, 1, 0, 1) }, // da, lato, quanta, margine
+  uNubi: { value: vuota }, uNubiDove: { value: V4(0, 0, 2600, 0) }, uNubiQ: { value: V4(0.6, 0.8, 0, 0) }, // vento x z, quota, scala · soglia, piena, ombra
+  uSuolo: { value: vuota }, uSuoloDove: { value: V4(0, 0, 0, 0) }, // x, z, quota di riferimento, lato (0 = spenta)
+  uGrana: { value: vuota },
+  uGiorno: { value: V4(1, 1, 1, 0) }, // luce sulla neve rispetto al giorno pieno, finestre, tinta delle insegne non illuminate, notte 0–1
+  uNeveLuce: { value: V3(1, 1, 1) }, // la tinta della neve in aria (spruzzi, fiocchi) rispetto al giorno pieno
+  uCase: { value: Array.from({ length: 4 }, () => V4(0, 0, 0, 0)) }, // di notte: x, y, z, raggio del chiarore attorno ai rifugi
+  uPresa: { value: V4(0, 0, 0, 0) }, // 1 = mondo aperto, vignetta, grana, saturazione
+  uSchermo: { value: new THREE.Vector2(1, 1) },
+}
+
+// ───────── I pezzi di shader
+const C = THREE.ShaderChunk
+const stretto = (t) => t.replace(/^\s*\n/gm, '') // three.js pubblicato non ha righe vuote né commenti; i sorgenti sì
+for (const n of ['lights_fragment_begin', 'shadowmap_pars_fragment', 'lights_fragment_maps']) C[n] = stretto(C[n])
+const cambia = (nome, da, a) => { da = stretto(da); if (!C[nome].includes(da)) console.warn('luce: manca un pezzo in', nome, da.slice(0, 60)); C[nome] = C[nome].replace(da, a) }
+
+export const GLSL_CIELO = /* glsl */`
+	uniform sampler2D uCieloT; uniform vec3 uSoleV; uniform vec2 uSoleA;
+	// il cielo senza nuvole nel verso r: una carta piccola, calcolata da src/aria.js (di qua quanto si è lontani dal sole, di là quanto si è alti)
+	vec3 cieloVerso( vec3 r ) {
+		float c = dot( r.xz, uSoleA ) / max( length( r.xz ), 1e-4 );
+		return texture2D( uCieloT, vec2( sqrt( max( 0.0, .5 - .5 * c ) ) * .96875 + .015625, sqrt( max( r.y, 0.0 ) ) * .96875 + .015625 ) ).rgb;
+	}`
+export const GLSL_NUBI = /* glsl */`
+	uniform sampler2D uNubi; uniform vec4 uNubiDove, uNubiQ;
+	// quanta nuvola c'è sopra il punto q (metri): due disegni che scorrono uno sull'altro, così non si ripete mai uguale
+	float nubeSopra( vec2 q ) {
+		vec2 u = ( q + uNubiDove.xy ) * uNubiDove.w;
+		return texture2D( uNubi, u ).r * .68 + texture2D( uNubi, mat2( .37, .93, -.93, .37 ) * u * .43 + .37 ).g * .32;
+	}`
+
+cambia('fog_pars_vertex', 'varying float vFogDepth;', 'varying float vFogDepth; varying vec3 vFoschiaDir;')
+cambia('fog_vertex', 'vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z; vFoschiaDir = mvPosition.xyz * mat3( viewMatrix );')
+cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float vFogDepth; varying vec3 vFoschiaDir;
+	uniform float uInsieme; uniform vec3 uRay, uRimbalzo, uCubo[ 6 ]; uniform vec4 uAria, uMontiDove, uSuoloDove, uGiorno, uCase[ 4 ]; uniform sampler2D uMonti, uSuolo, uGrana; uniform vec2 uMateria;
+	float insAO = 1.0, insGrande = 1.0; vec3 insBase = vec3( 0.0 );
+	${GLSL_CIELO}
+	${GLSL_NUBI}
+	/** L'aria in mezzo: quella pulita di montagna (azzurra solo su molti chilometri) e il velo del fondovalle, più denso in basso. */
+	vec3 aria_( vec3 c ) {
+		float d = length( vFoschiaDir ); vec3 r = vFoschiaDir / max( d, 1e-3 );
+		float dy = vFoschiaDir.y / uAria.z, e0 = exp( - max( cameraPosition.y - uAria.w, - uAria.z ) / uAria.z ), k = abs( dy ) < 1e-3 ? e0 : e0 * ( 1.0 - exp( - clamp( dy, -30.0, 30.0 ) ) ) / dy;
+		vec3 T = exp( - d * ( uRay + uAria.x + uAria.y * min( k, 3.0 ) ) );
+		return c * T + cieloVerso( vec3( r.x, max( r.y, .035 ), r.z ) ) * ( 1.0 - T );
+	}
+	/** Ombre grandi: le montagne (la carta dice fin dove arriva l'ombra in altezza) e le nuvole. 1 = sole pieno. */
+	float ombraGrande( vec3 P ) {
+		float s = 1.0;
+		vec2 m = ( P.xz - uMontiDove.x ) / uMontiDove.y;
+		if ( uMontiDove.z > 0.0 && max( abs( m.x - .5 ), abs( m.y - .5 ) ) < .498 ) { float t = texture2D( uMonti, m ).r - P.y; s -= uMontiDove.z * smoothstep( uMontiDove.w, uMontiDove.w + 16.0, t ); }
+		if ( uNubiQ.z > 0.0 ) { vec2 q = P.xz + uSoleV.xz / max( uSoleV.y, .12 ) * ( uNubiDove.z - P.y ); s *= 1.0 - uNubiQ.z * smoothstep( uNubiQ.x, uNubiQ.y, nubeSopra( q ) ); }
+		return s;
+	}
+	/** La luce del cielo su una faccia girata verso n, più quella che la neve al sole manda in su. */
+	vec3 luceCielo( vec3 n, float aperta ) {
+		vec3 q = n * n;
+		vec3 s = q.x * ( n.x > 0.0 ? uCubo[ 0 ] : uCubo[ 1 ] ) + q.y * ( n.y > 0.0 ? uCubo[ 2 ] : uCubo[ 3 ] ) + q.z * ( n.z > 0.0 ? uCubo[ 4 ] : uCubo[ 5 ] );
+		return s + uRimbalzo * ( .5 - .5 * n.y ) * ( .3 + .7 * aperta );
+	}
+	vec3 luceCase( vec3 P, vec3 n ) { vec3 t = vec3( 0.0 ); for ( int i = 0; i < 4; i ++ ) { vec3 v = uCase[ i ].xyz - P; float d2 = dot( v, v ), r = max( uCase[ i ].w, .01 ); t += vec3( 1.0, .60, .26 ) * ( .35 + .65 * max( 0.0, dot( n, v ) / sqrt( d2 + 1.0 ) ) ) * step( .02, uCase[ i ].w ) / ( 1.0 + d2 / ( r * r ) * ( 1.0 + d2 / ( r * r ) ) ); } return t; }
+	/** Colori da cose vere e piede nella neve. c: colore, ru: ruvidezza, me: metallo, n: faccia (nello spazio della camera). */
+	void insieme_( inout vec3 c, inout float ru, inout float me, inout vec3 n ) {
+		vec3 P = cameraPosition + vFoschiaDir, N = normalize( n * mat3( viewMatrix ) );
+		insGrande = ombraGrande( P );
+		float vicino = 1.0 - smoothstep( 60.0, 140.0, vFogDepth );
+		if ( uMateria.x > 0.0 ) { // niente tinte pure, niente nero assoluto, niente bianco più bianco della neve
+			float k = uMateria.x, mx = max( c.r, max( c.g, c.b ) ), mn = min( c.r, min( c.g, c.b ) ), sa = ( mx - mn ) / max( mx, 1e-3 ), l = dot( c, vec3( .2126, .7152, .0722 ) );
+			vec3 v = mix( c, vec3( l ), .10 + .26 * smoothstep( .55, 1.0, sa ) * smoothstep( .05, .4, mx ) ); v = min( v, vec3( 1.0 ) ) * .80 + .018;
+			if ( vicino > 0.0 ) { // la polvere, le colature e il sole di anni: niente superfici uguali da un capo all'altro
+				vec2 q = abs( N.y ) > .7 ? P.xz : vec2( abs( N.x ) > abs( N.z ) ? P.z : P.x, P.y );
+				vec4 g = texture2D( uGrana, q * .37 ), h = texture2D( uGrana, q * vec2( 1.9, .16 ) + .31 );
+				float verticale = 1.0 - smoothstep( .3, .6, abs( N.y ) );
+				v *= 1.0 + vicino * ( ( g.r - .5 ) * .20 + ( g.b - .5 ) * .10 - verticale * smoothstep( .56, .80, h.g ) * .13 );
+				ru = clamp( ru + vicino * ( g.a - .5 ) * .16 * step( .12, ru ), .04, 1.0 );
+			}
+			c = mix( c, v, k ); if ( me < .5 && ru > .12 ) ru = mix( ru, max( ru, .34 ), k );
+		}
+		if ( uMateria.y > 0.0 && uSuoloDove.w > 0.0 ) {
+			vec2 u = ( P.xz - uSuoloDove.xy ) / uSuoloDove.w; float b = 1.0 - smoothstep( .42, .49, max( abs( u.x ), abs( u.y ) ) );
+			if ( b > 0.0 ) {
+				vec4 t = texture2D( uSuolo, u + .5 ); float h = P.y - uSuoloDove.z - t.r;
+				if ( h < 2.2 && h > - 3.0 ) {
+					vec3 S = normalize( vec3( t.g, 1.0, t.b ) ); vec2 q = vec2( P.x + P.z, P.y * 1.7 + P.x * .4 ); vec4 g = texture2D( uGrana, q * .43 ), f = texture2D( uGrana, q * 2.7 );
+					float contro = max( 0.0, dot( N.xz, vec2( - .8, .6 ) ) );                                    // la faccia che prende il vento ne tiene di più
+					float su = ( .05 + .19 * g.r * g.r + .20 * contro * g.b ) * ( 1.0 + .6 * ( f.g - .5 ) );
+					float neve = b * uMateria.y * ( 1.0 - smoothstep( su * .72, su * 1.12, h + ( f.r - .5 ) * .06 ) );
+					float schizzi = b * uMateria.y * smoothstep( .60, .72, f.b + .12 * contro ) * ( 1.0 - smoothstep( su, su + .38, h ) ) * .75;
+					float bagnato = b * uMateria.y * ( 1.0 - smoothstep( su, su + .30 + .3 * g.g, h ) ) * .22;
+					insAO = 1.0 - b * .42 * exp( - max( h, 0.0 ) / .32 ) * ( 1.0 - .5 * max( 0.0, N.y ) );
+					c *= 1.0 - bagnato; neve = max( neve, schizzi ); c = mix( c, vec3( .80, .83, .88 ), neve ); ru = mix( ru, .92, neve ); me *= 1.0 - neve;
+					n = normalize( mix( n, ( viewMatrix * vec4( S, 0.0 ) ).xyz, neve * ( .35 + .5 * ( 1.0 - smoothstep( .0, .10, h ) ) ) ) );
+				}
+			}
+		}
+	}`)
+cambia('fog_fragment', 'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', 'if ( uInsieme < .5 ) gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );')
+// l'aria si mette sulla luce vera, prima che diventi colore dello schermo
+C.opaque_fragment += `
+#ifdef USE_FOG
+	if ( uInsieme > .5 ) {
+		#ifdef PIATTO
+			gl_FragColor.rgb *= uGiorno.z * mix( vec3( 1.0 ), uCubo[ 2 ] / max( .001, dot( uCubo[ 2 ], vec3( .3333 ) ) ), .25 );
+		#endif
+		gl_FragColor.rgb = aria_( gl_FragColor.rgb );
+	}
+#endif`
+const prima = (ru, me) => /* glsl */`
+#ifdef USE_FOG
+	if ( uInsieme > .5 ) {
+		insieme_( diffuseColor.rgb, ${ru}, ${me}, normal );
+		#ifdef USE_EMISSIVEMAP
+			totalEmissiveRadiance *= uGiorno.y;
+		#else
+			totalEmissiveRadiance *= max( totalEmissiveRadiance.r, totalEmissiveRadiance.g ) > .9 ? uGiorno.y : uGiorno.x;
+		#endif
+	}
+#endif
+`
+C.lights_physical_fragment = prima('roughnessFactor', 'metalnessFactor') + C.lights_physical_fragment
+C.lights_lambert_fragment = 'float insRu = 1.0, insMe = 0.0;' + prima('insRu', 'insMe') + C.lights_lambert_fragment
+
+// ───── Il sole: ombra vicina nitida, ombra lontana di bosco ed edifici, e quelle grandi di monti e nuvole
+cambia('lights_fragment_begin', `		directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;
+		#endif
+
+		RE_Direct(`, `		#if NUM_DIR_LIGHT_SHADOWS > 1 && UNROLLED_LOOP_INDEX == 0
+		if ( receiveShadow ) {
+			vec2 dalCentro = abs( vDirectionalShadowCoord[ 0 ].xy - .5 ); float fuori = smoothstep( .27, .37, max( dalCentro.x, dalCentro.y ) ), om = 1.0;
+			if ( fuori < 1.0 || max( dalCentro.x, dalCentro.y ) < .5 ) om = getShadow( directionalShadowMap[ 0 ], directionalLightShadow.shadowMapSize, 1.0, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ 0 ] );
+			if ( fuori > 0.0 ) { vec2 dalBordo = abs( vDirectionalShadowCoord[ 1 ].xy - .5 ); float dentro = 1.0 - smoothstep( .42, .49, max( dalBordo.x, dalBordo.y ) );
+				if ( dentro > 0.0 ) om = min( om, mix( 1.0, getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1.0, directionalLightShadows[ 1 ].shadowBias, 1.0, vDirectionalShadowCoord[ 1 ] ), fuori * dentro ) ); }
+			directLight.color *= om;
+		}
+		#elif NUM_DIR_LIGHT_SHADOWS < 2
+		directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;
+		#endif
+		#endif
+		#ifdef USE_FOG
+		if ( uInsieme > .5 ) directLight.color *= insGrande;
+		#endif
+
+		#if !defined( LUCE_DUE ) || UNROLLED_LOOP_INDEX == 0
+		RE_Direct(`)
+// chiudo l'#if aperto qui sopra, dopo la chiamata
+C.lights_fragment_begin = C.lights_fragment_begin.replace(/(#if !defined\( LUCE_DUE \) \|\| UNROLLED_LOOP_INDEX == 0\s*RE_Direct\([^;]*;)/, '$1\n\t\t#endif')
+cambia('lights_fragment_begin', 'vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );', `vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );
+	#ifdef USE_FOG
+	if ( uInsieme > .5 ) { vec3 insN = normalize( geometryNormal * mat3( viewMatrix ) ); irradiance = luceCielo( insN, insGrande ) * insAO; if ( uGiorno.w > .01 ) irradiance += luceCase( cameraPosition + vFoschiaDir, insN ) * uGiorno.w; }
+	#endif`)
+cambia('lights_fragment_maps', 'irradiance += getIBLIrradiance( geometryNormal );', `
+			#ifdef USE_FOG
+			if ( uInsieme < .5 )
+			#endif
+			irradiance += getIBLIrradiance( geometryNormal );`)
+cambia('lights_fragment_maps', 'radiance += iblRadiance;', `
+	#ifdef USE_FOG
+	if ( uInsieme > .5 ) iblRadiance *= insAO * ( .45 + .55 * insGrande );
+	#endif
+	radiance += iblRadiance;`)
+
+// ───── L'ombra filtrata senza sorteggi: quattro letture ai posti giusti fanno una sfumatura liscia. Quelle a caso di three.js lasciavano righe sottili.
+const inizio = C.shadowmap_pars_fragment.indexOf('vec2 texelSize = vec2( 1.0 ) / shadowMapSize;'), fine = C.shadowmap_pars_fragment.indexOf(') * 0.2;', inizio)
+if (inizio < 0 || fine < 0) console.warn('luce: il filtro delle ombre di three.js è cambiato')
+else C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.slice(0, inizio) + /* glsl */`
+				vec2 insM = shadowMapSize, insU = shadowCoord.xy * insM, insB = floor( insU + .5 ), insS = insU + .5 - insB; insB = ( insB - .5 ) / insM;
+				vec2 w0 = 3. - 2. * insS, w1 = 1. + 2. * insS, p0 = ( ( 2. - insS ) / w0 - 1. ) / insM * shadowRadius, p1 = ( insS / w1 + 1. ) / insM * shadowRadius;
+				shadow = ( w0.x * w0.y * texture( shadowMap, vec3( insB + p0, shadowCoord.z ) ) + w1.x * w0.y * texture( shadowMap, vec3( insB + vec2( p1.x, p0.y ), shadowCoord.z ) )
+					+ w0.x * w1.y * texture( shadowMap, vec3( insB + vec2( p0.x, p1.y ), shadowCoord.z ) ) + w1.x * w1.y * texture( shadowMap, vec3( insB + p1, shadowCoord.z ) ) ) / 16.;` + C.shadowmap_pars_fragment.slice(fine + ') * 0.2;'.length)
+
+// ───── Dalla luce allo schermo. La neve al sole tiene il disegno (spalla morbida), le ombre restano aperte e appena azzurre.
+cambia('tonemapping_pars_fragment', 'vec3 CustomToneMapping( vec3 color ) { return color; }', /* glsl */`
+uniform vec4 uPresa; uniform vec2 uSchermo;
+vec3 curva_( vec3 x ) { // dritta in mezzo, piede corto, spalla lunga (Uchimura)
+	const float m=.20, l=.42, c=1.16; const float l0=l*(1.-m), S0=m+l0, S1=m+l0, C2=1./(1.-S1);
+	vec3 w0=1.-smoothstep(0.,m,x), w2=step(m+l0,x), w1=1.-w0-w2;
+	return m*pow(max(x,0.)/m,vec3(c))*w0+x*w1+(1.-(1.-S1)*exp(-C2*(x-S0)))*w2; }
+vec3 CustomToneMapping( vec3 color ) {
+	if ( uPresa.x < .5 ) { // Scuola e piste di partenza
+		vec3 c=NeutralToneMapping(color); float l=dot(c,vec3(.2126,.7152,.0722)); c=max(vec3(0.),mix(vec3(l),c,1.09)); c=mix(c,c*c*(3.-2.*c),.27);
+		return c*mix(vec3(.955,.99,1.055),vec3(1.072,1.008,.918),smoothstep(.14,.72,l)); }
+	vec3 x=color*toneMappingExposure; vec2 q=gl_FragCoord.xy/uSchermo-.5;
+	x*=1.-uPresa.y*smoothstep(.10,.60,dot(q,q)*1.15)*.62;                                          // vignetta: meno luce ai bordi, come in un obiettivo
+	float l=dot(x,vec3(.2126,.7152,.0722)), L=curva_(vec3(l)).x; vec3 c=mix(curva_(x), min(vec3(1.),x*(L/max(l,1e-4))), .35);   // un po' per canale, un po' tenendo la tinta
+	float g=dot(c,vec3(.2126,.7152,.0722)); c=max(vec3(0.),mix(vec3(g),c,uPresa.w));
+	c*=mix(vec3(.985,.997,1.02),vec3(1.012,1.002,.982),smoothstep(.12,.7,g));                                  // un soffio: ombre fredde, luci calde
+	float n=fract(52.9829189*fract(dot(gl_FragCoord.xy+floor(fract(uPresa.z*64.)*64.)*5.588,vec2(.06711056,.00583715))))-.5;
+	return max(vec3(0.),c+n*floor(uPresa.z)*.0011*(1.2-g)); }`)
+
+// ───────── Il gancio: ogni materiale, mentre si prepara, riceve i numeri della luce
+const PRO = THREE.Material.prototype, propri = new WeakMap(), chiavi = new WeakMap()
+function aggancia(m, s) {
+  if (s.insieme_) return; s.insieme_ = true // un materiale che chiama il gancio di un altro non lo riceve due volte
+  Object.assign(s.uniforms, LUCE, { uMateria: materia(m) })
+  if (m.isMeshBasicMaterial || m.isSpriteMaterial && m.toneMapped) s.fragmentShader = '#define PIATTO\n' + s.fragmentShader
+  if (m.isMeshStandardMaterial || m.isMeshLambertMaterial) s.fragmentShader = '#if NUM_DIR_LIGHT_SHADOWS > 1\n#define LUCE_DUE\n#endif\n' + s.fragmentShader
+}
+const numeri = new WeakMap()
+/** Quanto un materiale segue i colori comuni e quanto si sporca di neve al piede. */
+export function materia(m) {
+  let u = numeri.get(m); if (!u) numeri.set(m, (u = { value: new THREE.Vector2(1, 1) }))
+  const v = m.userData?.insieme; if (v) u.value.set(v[0], v[1]); else if (m.isShaderMaterial || m.transparent) u.value.set(m.transparent ? 0.6 : 0, 0)
+  return u
+}
+/** Fuori dall'attacco a terra (chi si muove: sciatori, sci, veicoli). Si può chiamare quando si vuole, anche a scena avviata. */
+export function senzaPiede(o, colori = 1) {
+  o.traverse?.((q) => { for (const m of Array.isArray(q.material) ? q.material : q.material ? [q.material] : []) { if (!m.userData.insieme) { m.userData.insieme = [colori, 0]; materia(m) } } })
+  if (o.isMaterial) { o.userData.insieme = [colori, 0]; materia(o) }
+  return o
+}
+Object.defineProperty(PRO, 'onBeforeCompile', {
+  configurable: true,
+  set(f) { propri.set(this, f); chiavi.delete(this) },
+  get() {
+    let g = chiavi.get(this); if (g) return g
+    const m = this, suo = propri.get(m)
+    g = function (s, r) { suo?.call(m, s, r); aggancia(m, s) }; g.toString = () => 'insieme:' + (suo ? suo.toString() : '') // three.js riconosce i materiali uguali da qui
+    chiavi.set(m, g); return g
+  },
+})

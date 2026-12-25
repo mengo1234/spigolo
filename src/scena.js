@@ -2,6 +2,7 @@
 import { corica, posaCaduta } from './caduta.js'
 import { giraTrick, posaTrick } from './trick.js'
 import * as THREE from 'three'
+import { LUCE } from './luce.js'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
@@ -11,7 +12,6 @@ import { Effetti } from './effetti.js'
 import { Tracce } from './tracce.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
 import { Meteo, velo } from './meteo.js'
-import { vestiCielo } from './cielo.js'
 import { Sciatore, posaIdeale } from './sciatore.js'
 import { limita } from './corpo.js'
 import { guarda, lascia } from './salita.js'
@@ -19,11 +19,6 @@ import { Anima } from './anima.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
-
-// Un filo di contrasto in più, ombre fredde e luci calde: meno "plastica".
-THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `vec3 CustomToneMapping( vec3 color ) {
-  vec3 c=NeutralToneMapping(color); float l=dot(c,vec3(.2126,.7152,.0722)); c=max(vec3(0.),mix(vec3(l),c,1.09)); c=mix(c,c*c*(3.-2.*c),.27);
-  return c*mix(vec3(.955,.99,1.055),vec3(1.072,1.008,.918),smoothstep(.14,.72,l)); }`)
 
 export class Scena {
   constructor(tela) {
@@ -54,7 +49,7 @@ export class Scena {
     if (this.scenaAp !== mondo.scena) {
       this.scenaAp = mondo.scena; const sole = mondo.volta.material.uniforms?.uSole?.value ?? V(-0.56, 0.47, 0.68).normalize()
       this.fxAp = new Effetti(mondo.scena, mondo, sole); this.trAp = this.fxAp.tr // main.js alza la matita da qui
-      this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo); vestiCielo(mondo, sole)
+      this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo)
     }
     mondo.scena.add(this.tu.gruppo); this.fxAp.salto(); this.c.near = 0.4; this.c.far = 32000; this.c.updateProjectionMatrix()
     mondo.prepara(giro.d.x, giro.d.z); this.r.compile(mondo.scena, this.c) // shader pronti prima di partire: niente scatti al primo rifugio
@@ -220,8 +215,15 @@ export class Scena {
     this.salta = false; this.c.position.copy(this.pos); this.c.up.set(Math.sin(-rollio), Math.cos(rollio), 0); this.c.lookAt(this.mira)
   }
 
+  /** Una foto: il mondo aperto con la luce comune (src/luce.js), la Scuola con la sua di sempre. */
+  ritrae() {
+    const fuori = this.modo === 'libero', r = this.r, L = LUCE; L.uInsieme.value = L.uPresa.value.x = fuori ? 1 : 0
+    if (fuori) { r.toneMappingExposure = this.ap.cielo.esposizione; r.getDrawingBufferSize(L.uSchermo.value) } else r.toneMappingExposure = 0.76
+    if (this.bagliore && !fuori) this.comp.render(); else r.render(fuori ? this.ap.scena : this.s, this.c)
+  }
+
   disegna(dt) {
-    if (this.bagliore && this.modo !== 'libero') this.comp.render(); else this.r.render(this.modo === 'libero' ? this.ap.scena : this.s, this.c)
+    this.ritrae()
     // Qualità adattiva: la fluidità viene prima, perché il corpo deve comandare senza ritardo.
     this.media = this.media * 0.96 + dt * 1000 * 0.04
     if (this.bloccaQualita) return

@@ -1,5 +1,9 @@
 // Racines mondo aperto: il rilievo vero, le piste, gli impianti e i rifugi alle loro coordinate (x = est, z = sud).
 import * as THREE from 'three'
+import './luce.js'
+import { Cielo } from './cielo.js'
+import { OmbreLontane } from './ombre-lontane.js'
+import { Suolo } from './suolo.js'
 import { Bosco } from './alberi.js'
 import { Impianti, annesso, ANNESSI, inStazione } from './impianti.js'
 import { fune } from './funi.js'
@@ -74,9 +78,10 @@ export class Aperto {
     posaRifugi(M.rifugi)
     this.spiana()
     this.paesaggio.scava(); this.paesaggio.carta()
-    this.luci(); this.cielo(); this.terreno(); this.piantaBosco(); this.risalite(); this.rifugi()
+    this.luci(); this.volta_(); this.terreno(); this.piantaBosco(); this.risalite(); this.rifugi()
     this.paese = new Paese(this)
     this.paesaggio.costruisci()
+    this.ombre = new OmbreLontane(this, SOLE); this.suolo = new Suolo(this)
     this.ultimo = new THREE.Vector3(1e9, 0, 0)
   }
 
@@ -175,42 +180,13 @@ export class Aperto {
 
   // ───────── Luce e cielo
   luci() {
-    this.sole = new THREE.DirectionalLight(new THREE.Color(1, 0.86, 0.66), 4.5)
-    this.sole.castShadow = true; this.sole.shadow.mapSize.set(2048, 2048)
-    Object.assign(this.sole.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 260 })
-    this.sole.shadow.bias = -0.00006; this.sole.shadow.normalBias = 0.02; this.sole.shadow.radius = 2
-    this.scena.add(this.sole, this.sole.target, new THREE.HemisphereLight(new THREE.Color(0.36, 0.56, 1), new THREE.Color(0.66, 0.68, 0.78), 0.85))
+    // colore, forza e verso li decide src/cielo.js; le ombre lontane src/ombre-lontane.js; la luce del cielo e della neve src/luce.js
+    this.sole = new THREE.DirectionalLight(0xffffff, 4.5); this.sole.castShadow = true
+    Object.assign(this.sole.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 260 }); this.scena.add(this.sole, this.sole.target)
   }
-
-  cielo() {
-    const m = new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { uSole: { value: SOLE }, uTempo: { value: 0 } },
-      vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: /* glsl */`
-      varying vec3 d; uniform vec3 uSole; uniform float uTempo;
-      float hh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
-      float nn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
-      float fbm(vec2 p){ float s=0.,a=.5; for(int k=0;k<5;k++){ s+=a*nn(p); p=p*2.13+vec2(7.3,3.1); a*=.5; } return s; }
-      void main(){ vec3 r=normalize(d); float y=max(r.y,0.), s=max(dot(r,uSole),0.);
-        vec3 c=mix(vec3(.45,.63,.90),vec3(.028,.13,.44),pow(y,.5));
-        c+=vec3(1.,.72,.42)*(pow(s,5.)*.16+pow(s,60.)*.4)+vec3(1.,.93,.8)*smoothstep(.9992,.99965,s)*9.;
-        vec2 p=r.xz/(y+.13)*1.25+vec2(uTempo*.003,0.);
-        float n=fbm(p*vec2(1.,1.35)), velo=fbm(p*vec2(.6,3.4)+21.);
-        c=mix(c,vec3(.72,.82,.98),smoothstep(.5,.85,velo)*.38*smoothstep(.05,.3,y));
-        float nube=smoothstep(.55,.8,n)*smoothstep(.015,.14,y);
-        float ombra=smoothstep(.45,.8,fbm(p*vec2(1.,1.35)+uSole.xz*.16));
-        c=mix(c,mix(vec3(1.06,1.02,.98),vec3(.40,.50,.70),ombra)*(1.+pow(s,4.)*.3),nube*.93);
-        c=mix(vec3(.36,.53,.83),c,smoothstep(-.02,.09,r.y));
-        gl_FragColor=vec4(c,1.);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-    })
-    this.volta = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 32), m); this.volta.renderOrder = -10; this.volta.frustumCulled = false; this.scena.add(this.volta)
-    const s = new THREE.Scene(), c = this.volta.clone(); c.renderOrder = 0
-    const terra = new THREE.Mesh(new THREE.CircleGeometry(55, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.7, 0.78, 0.92) }))
-    terra.rotation.x = -Math.PI / 2; terra.position.y = -2; s.add(c, terra)
-    const p = new THREE.PMREMGenerator(this.r); this.scena.environment = p.fromScene(s, 0.03).texture; this.scena.environmentIntensity = 0.4; p.dispose()
+  volta_() {
+    this.volta = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 32)); this.volta.frustumCulled = false; this.scena.add(this.volta)
+    this.cielo = new Cielo(this, SOLE)
   }
 
   // ───────── La neve vicina, a tasselli
@@ -496,16 +472,16 @@ export class Aperto {
 
   // ───────── Paline ai bordi e cartelli all'inizio delle piste
   /** Costruisce tutto quello che si vede da (x, z) prima di mostrare la scena. */
-  prepara(x, z) { this.aggiornaNeve(x, z, true); this.boschi.prepara(x, z); this.aggiornaRifugi(x, z, true); this.segni?.aggiorna(x, z); this.paesaggio.aggiorna(x, z, null, true); this.ultimo.set(x, 0, z); this.contatti.aggiorna(x, z, true) }
+  prepara(x, z) { this.aggiornaNeve(x, z, true); this.boschi.prepara(x, z); this.aggiornaRifugi(x, z, true); this.segni?.aggiorna(x, z); this.paesaggio.aggiorna(x, z, null, true); this.ultimo.set(x, 0, z); this.contatti.aggiorna(x, z, true); this.suolo.aggiorna(x, z, true) }
 
   aggiorna(camera, sciatore, t) {
     const { x, y, z } = sciatore
-    this.volta.position.copy(camera.position); this.volta.material.uniforms.uTempo.value = t
+    this.cielo.aggiorna(t, camera, x, y, z)
     this.aggiornaNeve(x, z)
     const passo = Math.hypot(x - this.ultimo.x, z - this.ultimo.z)
     if (passo > 14) { this.ultimo.set(x, 0, z); this.segni?.aggiorna(x, z) }
     this.boschi.aggiorna(camera, t)
     this.aggiornaRifugi(x, z); this.muoviImpianti(x, z, t, y); this.segni?.muovi(x, y, z, t); this.paesaggio.aggiorna(x, z, t); this.contatti.aggiorna(x, z)
-    const k = 96 / 2048 * 4; this.sole.target.position.set(Math.round(x / k) * k, Math.round(y / k) * k, Math.round(z / k) * k); this.sole.position.copy(this.sole.target.position).addScaledVector(SOLE, 130)
+    this.ombre.aggiorna(camera, x, y, z); this.suolo.aggiorna(x, z)
   }
 }

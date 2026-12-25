@@ -1,0 +1,20 @@
+// L'aspetto comune (luce, ombre, cielo, aria, attacco a terra, finitura): un numero solo per ogni costo, così i livelli di
+// qualità li spostano senza toccare altro. Si cambiano con regolaAspetto(scena, { ombraLontana: 0, … }) anche mentre si scia.
+export const ASPETTO = {
+  ombraVicina: 2048,   // punti di lato dell'ombra attorno a chi scia (96 m); 1024 sui telefoni deboli
+  ombraLontana: 1024,  // punti di lato dell'ombra di alberi ed edifici fino a `raggioOmbra` (0 = spenta). Si rifà solo ogni tanto
+  raggioOmbra: 300,    // metri
+  ombraMonti: 1,       // 0–1: le montagne fanno ombra a tutto (una lettura di trama)
+  ombraNubi: 1,        // 0–1: le ombre delle nuvole che passano (una lettura di trama)
+  nubi: 2,             // 0 niente nuvole · 1 nuvole piatte · 2 nuvole con la luce dentro
+  suolo: 256,          // punti di lato della carta della neve attorno a chi scia: serve all'attacco a terra (0 = spento)
+  fiocchi: 420,        // cristalli e fiocchi nell'aria
+  grana: 0.6,          // 0–1: grana della pellicola (toglie anche le fasce nel cielo; non costa)
+  vignetta: 0.55,      // 0–1: bordi un poco più scuri (non costa)
+  passate: 0,          // 1 = si disegna in alta gamma e poi si rifinisce: serve a bagliore e sfocato (solo schede forti)
+  bagliore: 0.5,       // 0–1: quanto sbava la luce forte (solo con passate)
+  sfocato: 0,          // 0–1: sfondo sfocato, solo nelle pose ferme (solo con passate)
+}
+const ascolta = new Set()
+export const seCambia = (f) => { ascolta.add(f); return () => ascolta.delete(f) }
+export function regolaAspetto(scena, valori = {}) { Object.assign(ASPETTO, valori); for (const f of ascolta) f(ASPETTO); return ASPETTO }

@@ -1,75 +1,196 @@
-// Il cielo di Racines aperta: azzurro profondo, cumuli col bordo acceso, veli d'alta quota, il sole con il suo alone;
-// e l'aria fra te e le montagne. Le nuvole stanno in un'immagine di rumore fatta all'avvio: costa meno che ricalcolarle
-// a ogni punto, e il cielo si disegna per ultimo, solo dove si vede davvero.
+// Il cielo di Racines aperta: l'ora del giorno, il tempo che fa, le nuvole che passano, la luna. Da qui escono tutti i numeri
+// della luce (src/luce.js), calcolati dall'aria vera (src/aria.js), così sole, ombre, foschia e neve vanno sempre d'accordo.
+//   mondo.cielo.ora(17.5, 60)          → arriva alle 17:30 in un minuto; senza numeri dice che ora è
+//   mondo.cielo.meteo('nevicata', 40)  → sereno · variabile · velato · coperto · nevicata · bufera · nebbia; senza nome dice che tempo fa
 import * as THREE from 'three'
+import { LUCE, GLSL_CIELO, GLSL_NUBI } from './luce.js'
+import { ASPETTO, seCambia } from './aspetto.js'
+import { W, H, cieloDi, solePieno, cuboDi, soleAlle, lunaAlle, liscio } from './aria.js'
+import { OmbraMonti } from './ombre-lontane.js'
+import { tramaCielo } from './cielo-trame.js'
 
-// ───── La foschia: più calda e chiara verso il sole, e un filo di latte nel fondovalle. Vale solo per il mondo aperto
-// (le piste del gioco hanno la nebbia molto più fitta e restano com'erano).
-const C = THREE.ShaderChunk
-C.fog_pars_vertex = C.fog_pars_vertex.replace('varying float vFogDepth;', 'varying float vFogDepth; varying vec3 vFoschiaDir;')
-C.fog_vertex = C.fog_vertex.replace('vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z; vFoschiaDir = mvPosition.xyz * mat3( viewMatrix );')
-C.fog_pars_fragment = C.fog_pars_fragment.replace('varying float vFogDepth;', 'varying float vFogDepth; varying vec3 vFoschiaDir;')
-C.fog_fragment = C.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', /* glsl */`vec3 aria = fogColor;
-	#ifdef FOG_EXP2
-	if ( fogDensity < 0.0005 ) {
-		vec3 verso = normalize( vFoschiaDir );
-		float alSole = max( dot( verso, vec3( -0.5601, 0.4701, 0.6802 ) ), 0.0 ), lontano = smoothstep( 60.0, 2600.0, vFogDepth );
-		aria = mix( fogColor, vec3( 0.86, 0.82, 0.80 ), ( pow( alSole, 4.0 ) * 0.75 + pow( alSole, 24.0 ) * 0.25 ) * lontano );
-		fogFactor = 1.0 - ( 1.0 - fogFactor ) * exp( - smoothstep( 250.0, 2800.0, vFogDepth ) * smoothstep( 0.04, -0.22, verso.y ) * 0.34 );
-	}
-	#endif
-	gl_FragColor.rgb = mix( gl_FragColor.rgb, aria, fogFactor );`)
-
-/** Rumore che si ripete senza cuciture: R nuvole, G grana, B veli stirati. */
-function rumori(L = 256) {
-  const caso = (x, y, s) => { const n = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return n - Math.floor(n) }
-  const giro = (x, y, px, py, s) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), I = (i + 1) % px, J = (j + 1) % py, p = i % px, q = j % py
-    return (caso(p, q, s) * (1 - a) + caso(I, q, s) * a) * (1 - b) + (caso(p, J, s) * (1 - a) + caso(I, J, s) * a) * b }
-  const fbm = (u, v, px, py, ottave, s) => { let q = 0, a = 0.5, tot = 0; for (let o = 0; o < ottave; o++) { const k = 1 << o; q += a * giro(u * px * k, v * py * k, px * k, py * k, s + o); tot += a; a *= 0.55 } return q / tot }
-  const d = new Uint8Array(L * L * 4)
-  for (let j = 0; j < L; j++) for (let i = 0; i < L; i++) {
-    const u = i / L, v = j / L, k = (j * L + i) * 4, piega = (fbm(u, v, 3, 3, 3, 40) - 0.5) * 0.35
-    d[k] = 255 * fbm(u, v, 5, 5, 5, 1); d[k + 1] = 255 * fbm(u, v, 16, 16, 3, 9); d[k + 2] = 255 * fbm((u + piega * 0.3) % 1 + 1, (v + piega) % 1 + 1, 2, 22, 4, 23); d[k + 3] = 255
-  }
-  const t = new THREE.DataTexture(d, L, L); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true
-  return t
+// nubi: quanto cielo coprono i cumuli · veli: cirri · grigio: strato uniforme · foschia: metri a cui l'aria si mangia due terzi del colore
+// valle: lo stesso, per il velo in fondovalle · neve: fiocchi che cadono · vento: folate e pennacchi sulle creste
+export const TEMPI = {
+  sereno: { nubi: 0.16, veli: 0.22, grigio: 0, foschia: 110e3, valle: 24e3, neve: 0, vento: 0.8 },
+  variabile: { nubi: 0.42, veli: 0.32, grigio: 0.03, foschia: 80e3, valle: 17e3, neve: 0, vento: 1 },
+  velato: { nubi: 0.12, veli: 1, grigio: 0.3, foschia: 48e3, valle: 13e3, neve: 0, vento: 0.7 },
+  coperto: { nubi: 0.72, veli: 0.5, grigio: 0.85, foschia: 17e3, valle: 9e3, neve: 0.12, vento: 0.9 },
+  nevicata: { nubi: 0.8, veli: 0, grigio: 1, foschia: 1500, valle: 2600, neve: 0.7, vento: 0.8 },
+  bufera: { nubi: 0.9, veli: 0, grigio: 1, foschia: 240, valle: 900, neve: 1, vento: 2.6 },
+  nebbia: { nubi: 0.5, veli: 0, grigio: 0.9, foschia: 260, valle: 500, neve: 0, vento: 0.2 },
 }
+const NOMI = Object.keys(TEMPI.sereno), RITMO = 0.06 / 60 // ore al secondo, mentre si gioca: un'ora ogni diciassette minuti
+const FORZA = 5.2, BILANCIA = [1.104, 1.182, 1.306] // il sole fuori dall'aria, e il bianco della macchina da presa: fisso, così la sera resta calda
+const ESPOSTA = 0.80, NEVE = 0.8, lum = (c) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722
+const mescola = (a, b, t) => a + (b - a) * t
+/** I tempi vanno mescolati per «quanto si vede», non per metri: da 260 m a 110 km si passa per i valori di mezzo. */
+const fra = (n, a, b, t) => (n === 'foschia' || n === 'valle' ? Math.exp(mescola(Math.log(a), Math.log(b), t)) : mescola(a, b, t))
 
-let nuvole = null
-/** Cambia il materiale della volta del mondo aperto (l'illuminazione, già calcolata, resta quella). */
-export function vestiCielo(mondo, sole) {
-  const m = new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uSole: { value: sole }, uTempo: { value: 0 }, mappa: { value: (nuvole ??= rumori()) } },
-    vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=(projectionMatrix*modelViewMatrix*vec4(position,1.)).xyww; }', // in fondo a tutto
-    fragmentShader: /* glsl */`
-    varying vec3 d; uniform vec3 uSole; uniform float uTempo; uniform sampler2D mappa;
-    void main(){
-      vec3 r=normalize(d); float y=max(r.y,0.), s=max(dot(r,uSole),0.);
-      vec3 c=mix(vec3(.47,.66,.91),vec3(.13,.31,.66),smoothstep(0.,.3,y)); c=mix(c,vec3(.022,.105,.40),smoothstep(.22,.95,y));
-      float verso=max(0.,dot(normalize(r.xz+1e-4),normalize(uSole.xz)));
-      c=mix(c,vec3(.82,.80,.80),pow(1.-y,7.)*(.25+.5*verso*verso));                       // l'orizzonte lattiginoso, di più sotto il sole
-      c+=vec3(1.,.70,.40)*(pow(s,6.)*.14+pow(s,48.)*.34)+vec3(1.,.86,.62)*pow(s,420.)*1.1;   // l'alone
-      vec2 p=r.xz/(y+.16), vento=vec2(uTempo*.0007,uTempo*.00025);
-      float velo=texture2D(mappa,p*.085+vento*.6+.31).b;
-      c=mix(c,vec3(.78,.86,1.)+vec3(.25,.1,0.)*pow(s,5.),smoothstep(.5,.78,velo)*.5*smoothstep(.04,.28,y)*(1.-smoothstep(.55,.95,y)*.6));
-      if(r.y>0.){
-        vec2 q=p*.17+vento;
-        float grana=texture2D(mappa,q*3.1).g, n=texture2D(mappa,q).r+(grana-.5)*.2;
-        float nube=smoothstep(.548,.71,n)*smoothstep(.02,.13,y);
-        if(nube>.002){
-          float verso_sole=texture2D(mappa,q+normalize(uSole.xz)*.022).r+(grana-.5)*.2;     // più neve d'aria verso il sole = più in ombra
-          float ombra=clamp((verso_sole-.53)*5.5,0.,1.)*.75+clamp((n-.64)*3.,0.,1.)*.25;
-          vec3 bianco=vec3(1.05,1.01,.97)+vec3(.3,.18,.06)*pow(s,7.), grigio=vec3(.47,.57,.76);
-          vec3 k=mix(bianco,grigio,ombra)+vec3(1.,.9,.7)*pow(s,9.)*(1.-smoothstep(.55,.8,n))*.55; // contro il sole i bordi si accendono
-          c=mix(c,mix(vec3(.62,.72,.90),k,smoothstep(.01,.2,y)),nube*.9);
-        }
+export class Cielo {
+  constructor(ap, sole) {
+    this.ap = ap; this.sole = sole; this.h = 14.4; this.nome = 'sereno'; this.T = { ...TEMPI.sereno }; this.versoOra = null; this.versoTempo = null
+    this.auto = true; this.prossimo = 200 + 200 * Math.random() // da solo il tempo cambia ogni qualche minuto; chi racconta una storia mette auto = false
+    this.grezzo = new Float32Array(W * H * 4); this.pronto = new Float32Array(W * H * 4)
+    const t = this.tela = new THREE.DataTexture(new Uint16Array(W * H * 4).fill(15360), W, H, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter
+    LUCE.uCieloT.value = t; LUCE.uSoleV.value = sole
+    const trame = tramaCielo(); LUCE.uNubi.value = trame; LUCE.uNubiDove.value.set(3100, 700, 2300, 1 / 15500); LUCE.uGrana.value = ap.paesaggio.U.uRumore.value
+    this.vS = new THREE.Vector3(); this.vL = new THREE.Vector3(); this.fotoVerso = new THREE.Vector3(); this.scorso = 0
+    this.monti = new OmbraMonti(ap.paesaggio); this.tempo = 0; this.passata = -1e9; this.volta(); this.finito = true; this.subito(); this.via = seCambia(() => { this.volta(); this.applica() })
+  }
+
+  // ───────── I comandi
+  ora(h, secondi = 0) {
+    if (h === undefined) return this.h
+    h = ((h % 24) + 24) % 24
+    if (!(secondi > 0)) { this.h = h; this.versoOra = null; this.subito(); return this }
+    let d = h - this.h; if (d < -3) d += 24; else if (d > 21) d -= 24 // si va avanti, passando dalla notte; indietro solo per un ritocco
+    this.versoOra = { da: this.h, d, t: 0, s: secondi }; return this
+  }
+  meteo(nome, secondi = 0) {
+    if (nome === undefined) return this.nome
+    if (!TEMPI[nome]) { console.warn('cielo: tempo sconosciuto', nome); return this }
+    this.nome = nome; this.prossimo = 420
+    if (!(secondi > 0)) { this.T = { ...TEMPI[nome] }; this.versoTempo = null; this.subito(); return this }
+    this.versoTempo = { da: { ...this.T }, a: TEMPI[nome], t: 0, s: secondi }; return this
+  }
+  /** Tutto pronto adesso, senza aspettare i fotogrammi. */
+  subito() { this.astri(); this.lavoro = this.rifai(); while (!this.lavoro.next().done); this.lavoro = null; this.applica(); for (const _ of this.monti.calcola(this.sole)); this.mLavoro = null; this.riflessi(true) }
+
+  // ───────── Ogni fotogramma
+  aggiorna(t, camera, x, y, z) {
+    const dt = Math.min(0.1, Math.max(0, t - this.tempo)); this.tempo = t; const corre = !!(this.versoOra || this.versoTempo)
+    if (this.versoOra) { const q = this.versoOra; q.t += dt; const k = Math.min(1, q.t / q.s); this.h = (q.da + q.d * k + 24) % 24; if (k >= 1) this.versoOra = null } else if (this.auto && this.h > 7 && this.h < 17.2) this.h += dt * RITMO // il pomeriggio scorre piano; la notte non arriva da sola
+    if (this.versoTempo) { const q = this.versoTempo; q.t += dt; const k = liscio(0, 1, q.t / q.s); for (const n of NOMI) this.T[n] = fra(n, q.da[n], q.a[n], k); if (q.t >= q.s) this.versoTempo = null }
+    else if (this.auto && (this.prossimo -= dt) < 0) { const r = Math.random(); this.meteo(r < 0.42 ? 'sereno' : r < 0.74 ? 'variabile' : r < 0.89 ? 'velato' : 'nevicata', 100); this.prossimo = 260 + 260 * Math.random() }
+    // la carta del cielo si rifà una riga per volta; quando è pronta cambia tutto insieme
+    if (!this.lavoro && t - this.passata > (corre ? 0 : 6)) { this.passata = t; this.astri(); this.lavoro = this.rifai() }
+    if (this.lavoro) for (let k = 0; k < (corre ? 5 : 1) && this.lavoro; k++) if (this.lavoro.next().done) { this.lavoro = null; this.applica(); this.riflessi() }
+    if (!this.mLavoro && ASPETTO.ombraMonti > 0 && this.monti.verso.dot(this.sole) < (corre ? 0.9999 : 0.99997)) this.mLavoro = this.monti.calcola(this.sole.clone())
+    if (this.mLavoro?.next().done) this.mLavoro = null
+    const v = LUCE.uNubiDove.value, w = 5 + 4 * this.T.vento; v.x += dt * w * 0.8; v.y -= dt * w * 0.6
+    LUCE.uPresa.value.z = Math.max(0, Math.round(ASPETTO.grana * 5)) + (t * 7 % 1) // la grana si muove, come nella pellicola
+    this.vm.uniforms.uTempo.value = t; this.ap.volta.position.copy(camera.position)
+    if (LUCE.uGiorno.value.w > 0.01 && (this.conta = (this.conta ?? 0) + 1) % 20 === 1) this.lumi(x, z)
+  }
+
+  /** Dove stanno sole e luna, e chi dei due fa luce. */
+  astri() {
+    const S = soleAlle(this.h, this.vS), L = lunaAlle(this.h, this.vL); this.notte = 1 - liscio(-0.17, -0.02, S.y)
+    this.luna = liscio(0.11, 0.17, -S.y) * liscio(0.03, 0.2, L.y); const q = Math.hypot(S.x, S.z) || 1; this.az = [S.x / q, S.z / q]
+    if (S.y > -0.10) { this.sole.copy(S); if (S.y < 0.02) { this.sole.y = 0.02; this.sole.normalize() } } else { this.sole.copy(L); this.sole.y = Math.max(0.12, L.y); this.sole.normalize() } // si danno il cambio quando non fa luce nessuno dei due
+  }
+  * rifai() { yield* cieloDi(Math.max(-0.35, this.vS.y), 0.9 + 1.6 * (1 - liscio(9e3, 9e4, this.T.foschia)), this.grezzo) }
+
+  /** Dalla carta grezza ai numeri della luce. */
+  applica() {
+    const T = this.T, seno = this.vS.y, S = solePieno(seno).map((v, i) => v * BILANCIA[i] * FORZA), n = this.notte, G = T.grigio, g = this.grezzo, p = this.pronto, d = this.tela.image.data
+    const luna = [0.21, 0.27, 0.38].map((v) => v * this.luna), su = Math.max(0, seno)
+    // lo strato grigio lascia passare un terzo della luce e la sparge: più chiaro in alto che all'orizzonte
+    let alto = 0; for (let i = 0; i < 3; i++) alto += (S[i] * su + luna[i] * 0.6) * 0.34 / 3
+    const chiaro = (alto + 0.42 * FORZA * 0.16 * liscio(-0.2, 0.1, seno) + 0.02 * n) / Math.PI
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const k = (j * W + i) * 4, y = (j / (H - 1)) ** 2, a = [0, 1, 2].map((c) => g[k + c] * BILANCIA[c] * FORZA), l = lum(a), ng = 0.55 + 0.75 * (1 - Math.sqrt(y))
+      for (let c = 0; c < 3; c++) {
+        let v = mescola(a[c], l, 0.16) + [0.0060, 0.0105, 0.0235][c] * n * ng * (0.35 + 0.65 * this.luna)   // l'azzurro pieno della formula, un poco smorzato: l'aria vera ha polvere e vapore
+        v = mescola(v, chiaro * [0.965, 0.995, 1.05][c] * (1.05 + 0.25 * y) , G * 0.97); p[k + c] = v; d[k + c] = THREE.DataUtils.toHalfFloat(v)
       }
-      c+=vec3(1.,.93,.80)*smoothstep(.99928,.99968,s)*11.;                                  // il disco
-      c=mix(vec3(.40,.56,.84),c,smoothstep(-.03,.05,r.y));
-      gl_FragColor=vec4(c,1.);
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
-    }`,
-  })
-  const v = mondo.volta; v.material.dispose(); v.material = m; v.renderOrder = 1000
+      p[k + 3] = 1; d[k + 3] = 15360
+    }
+    this.tela.needsUpdate = true; LUCE.uSoleA.value.set(...this.az)
+    // il sole (o la luna): lo strato grigio lo spegne, i veli lo ammorbidiscono
+    const resta = (1 - G) ** 1.5 * (1 - 0.18 * T.veli), D = seno > -0.1 ? S.map((v) => v * resta) : luna.map((v) => v * resta); this.diretta = D
+    const luce = this.ap.sole, M = Math.max(1e-4, ...D); luce.color.setRGB(D[0] / M, D[1] / M, D[2] / M); luce.intensity = M > 1e-3 ? M : 0
+    // la luce dal cielo sulle sei facce, con le montagne innevate che stanno sull'orizzonte e rimandano il sole
+    const C = cuboDi(p, ...this.az), piano = this.sole.y, terra = [0, 1, 2].map((c) => D[c] * piano + C[2][c])
+    for (let f = 0; f < 6; f++) { const o = f === 2 ? 0.05 : f === 3 ? 0 : 0.10, e = [0, 1, 2].map((c) => C[f][c] + terra[c] * NEVE * o), l = lum(e); LUCE.uCubo.value[f].set(...e.map((v) => mescola(v, l, 0.24))) }
+    LUCE.uRimbalzo.value.set(...terra.map((v, c) => v * NEVE * 0.58 * [1, 0.985, 0.97][c]))
+    const E = lum(terra), rif = this.rif ??= E, r = Math.max(1e-3, E / rif), espo = Math.min(3.4, Math.max(0.85, r ** -0.70)); this.esposizione = ESPOSTA * espo
+    const vista = r * espo // quanto pare luminosa la neve rispetto al primo pomeriggio
+    LUCE.uGiorno.value.set(vista / espo, mescola(1, 2.6 / Math.max(1, espo * 0.55), liscio(0.25, 0.8, n)), vista / espo, liscio(0.25, 0.85, n))
+    const tinta = terra.map((v) => v / Math.max(1e-4, E)), chi = Math.min(1.05, vista ** 0.48); LUCE.uNeveLuce.value.set(...tinta.map((v) => chi * mescola(1, Math.min(1.3, v) ** 0.45, 0.6)))
+    LUCE.uRay.value.set(5.0e-6, 10.6e-6, 23.5e-6)
+    LUCE.uAria.value.set(1 / T.foschia, 1 / T.valle, 210, -560) // il velo sta in fondo alla valle: a 600 m di dislivello è già sottile
+    const q = T.nubi, soglia = mescola(0.70, 0.36, q); LUCE.uNubiQ.value.set(soglia, soglia + 0.10, ASPETTO.nubi && ASPETTO.ombraNubi && seno > 0.03 ? ASPETTO.ombraNubi * 0.80 * (1 - G) * liscio(0.05, 0.16, q) : 0, 0)
+    LUCE.uMontiDove.value.z = ASPETTO.ombraMonti
+    const e = LUCE.uPresa.value; e.x = 1; e.y = ASPETTO.vignetta; e.w = 1.07
+    const u = this.vm.uniforms; u.uSoleC.value.set(...D); u.uDisco.value = seno > -0.1 ? (1 - G) ** 3 : 0; u.uLunaV.value.copy(this.vL); u.uStelle.value = n * n * (1 - G) * (1 - 0.7 * T.veli); u.uVeli.value = T.veli * (1 - G); u.uSoleVero.value.copy(this.vS)
+  }
+
+  /** Quello che vedono vetri, ghiaccio e metallo: una foto del cielo, rifatta solo quando è cambiato davvero. */
+  riflessi(forza) {
+    const e = LUCE.uGiorno.value.x, chiave = this.T.grigio * 3 + this.T.nubi
+    if (!forza && this.fotoVerso.dot(this.sole) > 0.996 && Math.abs(chiave - this.fotoChiave) < 0.3 && Math.abs(Math.log(e / this.fotoLuce)) < 0.25) return
+    this.fotoVerso.copy(this.sole); this.fotoChiave = chiave; this.fotoLuce = e
+    const ap = this.ap, s = this.fotoScena ??= new THREE.Scene()
+    if (!this.fotoTerra) { this.fotoTerra = new THREE.Mesh(new THREE.CircleGeometry(55, 24), new THREE.MeshBasicMaterial({ fog: false })); this.fotoTerra.rotation.x = -Math.PI / 2; this.fotoTerra.position.y = -2; this.fotoVolta = new THREE.Mesh(ap.volta.geometry, this.vm); this.fotoVolta.frustumCulled = false; s.add(this.fotoTerra, this.fotoVolta) }
+    this.fotoVolta.material = this.vm; const D = this.diretta, c = LUCE.uCubo.value[2]; this.fotoTerra.material.color.setRGB((D[0] * this.sole.y * 0.7 + c.x) * NEVE / Math.PI, (D[1] * this.sole.y * 0.7 + c.y) * NEVE / Math.PI, (D[2] * this.sole.y * 0.7 + c.z) * NEVE / Math.PI)
+    this.vm.uniforms.uFoto.value = 1; const pm = this.pm ??= new THREE.PMREMGenerator(ap.r), rt = pm.fromScene(s, 0.02); this.vm.uniforms.uFoto.value = 0
+    this.fotoRt?.dispose(); this.fotoRt = rt; ap.scena.environment = rt.texture; ap.scena.environmentIntensity = 1
+  }
+  /** Di notte la luce calda delle finestre arriva sulla neve attorno ai rifugi più vicini. */
+  lumi(x, z) {
+    const l = (this.ap.case ?? []).map((c) => [Math.hypot(c.p[0] - x, c.p[1] - z), c]).filter(([d, c]) => d < 420 && c.o).sort((a, b) => a[0] - b[0])
+    LUCE.uCase.value.forEach((v, i) => { const c = l[i]?.[1]; if (c) v.set(c.p[0], this.ap.altezza(c.p[0], c.p[1]) + 3.2, c.p[1], 11); else v.w = 0 })
+  }
+
+  volta() {
+    const N = ASPETTO.nubi, m = new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false, defines: { STRATI: N > 1 ? 5 : 1, NUBI: N },
+      uniforms: { uSole: { value: this.sole }, uTempo: { value: 0 }, uFoto: { value: 0 }, uSoleC: { value: new THREE.Vector3() }, uSoleVero: { value: new THREE.Vector3() }, uDisco: { value: 1 }, uLunaV: { value: new THREE.Vector3() }, uStelle: { value: 0 }, uVeli: { value: 0 }, ...Object.fromEntries(['uCieloT', 'uSoleV', 'uSoleA', 'uNubi', 'uNubiDove', 'uNubiQ', 'uCubo', 'uRay', 'uAria', 'uRimbalzo'].map((n) => [n, LUCE[n]])) },
+      vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=(projectionMatrix*modelViewMatrix*vec4(position,1.)).xyww; }', // in fondo a tutto
+      fragmentShader: /* glsl */`
+      varying vec3 d; uniform vec3 uSole, uSoleC, uSoleVero, uLunaV, uCubo[6], uRay, uRimbalzo; uniform vec4 uAria; uniform float uTempo, uDisco, uStelle, uVeli, uFoto;
+      ${GLSL_CIELO}
+      ${GLSL_NUBI}
+      float hh(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+      float quanto(float y, float h){ const float R=6.36e6; return sqrt(y*y*R*R+2.*R*h)-y*R; }   // quanta strada fino a uno strato alto h: la terra è tonda, le nuvole scendono dietro l'orizzonte
+      void main(){
+        vec3 r=normalize(d); float y=max(r.y,0.), s=max(dot(r,uSoleVero),0.);
+        vec3 fondo=cieloVerso(r), c=fondo;
+        c+=uSoleC*uDisco*(pow(s,18.)*.0045+pow(s,140.)*.016+pow(s,900.)*.09);                       // l'alone: polvere e cristalli attorno al sole
+        if(uStelle>.01 && r.y>.0){
+          vec3 q=r*190., i=floor(q), f=fract(q)-.5; float h=hh(i); vec3 o=vec3(hh(i+7.),hh(i+13.),hh(i+29.))-.5;
+          float st=step(.988,h)*exp(-dot(f-o*.6,f-o*.6)*60.)*(.35+2.6*pow(fract(h*917.),5.))*(.75+.25*sin(uTempo*3.+h*900.));
+          c+=st*uStelle*mix(vec3(1.,.86,.7),vec3(.75,.86,1.),fract(h*331.))*.42*smoothstep(.0,.16,r.y);
+          float l=dot(r,uLunaV), m=acos(clamp(l,-1.,1.));                                              // la luna, con i suoi mari
+          if(m<.03){ vec3 a=normalize(cross(uLunaV,vec3(0.,1.,0.))), b=cross(a,uLunaV); vec2 p=vec2(dot(r,a),dot(r,b))/.0105; float bordo=1.-smoothstep(.93,1.,length(p)); float mari=smoothstep(.42,.62,texture2D(uNubi,p*.11+.2).g*.7+texture2D(uNubi,p*.31).a*.3); c=mix(c,vec3(.95,.93,.86)*(1.-.42*mari)*.62*uStelle+c*.4,bordo*uStelle); }
+          c+=vec3(.55,.66,.85)*uStelle*(pow(max(l,0.),900.)*.05+pow(max(l,0.),60.)*.012);
+        }
+        float D=min(dot(r,uSole)*.5+.5,1.), avanti=.55+1.7*pow(D,10.)+2.8*pow(D,60.);                    // verso il sole le nuvole si accendono
+        #if NUBI > 0
+        if(uVeli>.01 && y>.01){ // cirri: ciuffi e fibre a sette chilometri, sparsi, mai a raggiera
+          float L=quanto(y,7000.); vec2 p=(r.xz*L+uNubiDove.xy*2.4)/52000.;
+          vec2 pi=(texture2D(uNubi,p*.37+.13).rg-.5)*.22; float zona=smoothstep(.46,.68,texture2D(uNubi,p*.31+.55).g+.10*uVeli);
+          float f=texture2D(uNubi,p*mat2(.86,.5,-.5,.86)+pi).b, v=smoothstep(.34,.92,f)*zona+uVeli*uVeli*.32*smoothstep(.25,.6,texture2D(uNubi,p*.8+pi).r);
+          float T=exp(-L*uRay.y*.55); c=mix(c,(uSoleC*.115*avanti+uCubo[2]*.20)*T+fondo*(1.-T),clamp(v*uVeli*1.1,0.,.86)*smoothstep(.01,.12,y));
+        }
+        if(y>.004){ // cumuli: qualche strato uno sull'altro dà loro la pancia; la luce si conta guardando quanta nuvola c'è verso il sole
+          float base=uNubiDove.z-cameraPosition.y, op=0.; vec3 col=vec3(0.); vec2 dir=r.xz; float L0=quanto(y,base), passo=L0*.0018+.5; vec2 so=uSole.xz/max(uSole.y,.25);
+          for(int i=0;i<STRATI;i++){
+            float a=(float(i)+.5)/float(STRATI), h=a*620., L=quanto(y,base+h); vec2 q=cameraPosition.xz+dir*L;
+            float n=nubeSopra(q)+(texture2D(uNubi,(q+uNubiDove.xy*1.3)/2100.).a-.5)*.115+(texture2D(uNubi,(q+uNubiDove.xy*1.7)/610.).a-.5)*.045*(1.-smoothstep(9e3,3e4,L));
+            float de=smoothstep(uNubiQ.x+a*a*.085,uNubiQ.y+a*a*.085+.03,n); if(de<.004) continue;
+            float verso=0.;
+            #if NUBI > 1
+              verso=max(0.,nubeSopra(q+so*170.)-uNubiQ.x-.02)*5.5+max(0.,nubeSopra(q+so*420.)-uNubiQ.x-.03)*3.8;
+            #else
+              verso=max(0.,n-uNubiQ.x)*3.;
+            #endif
+            float dentro=max(0.,n-uNubiQ.x)*(1.15-a)*5.; float lum=exp(-(verso*(1.1-a*.55)+dentro*.55))*.86+.14*exp(-verso*.35);
+            vec3 k=uSoleC*lum*(.215*avanti+.05)+uCubo[2]*(.16+.17*a)+uRimbalzo*.10*(1.-a);
+            float w=de*(STRATI>1?.52:.92)*(1.-op); col+=k*w; op+=w; if(op>.97) break;
+          }
+          if(op>.003){ vec3 T=exp(-L0*(uRay+uAria.x*.8)*.62); col=col*T+fondo*op*(1.-T); c=c*(1.-op)+col; }
+        }
+        #endif
+        c+=uSoleC*uDisco*smoothstep(.999962,.999985,s)*60.*(1.-step(.5,uFoto));                             // il disco: mezzo grado, come il vero
+        if(uFoto>.5){ gl_FragColor=vec4(min(c,vec3(6.)),1.); return; }
+        gl_FragColor=vec4(c,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    })
+    const v = this.ap.volta, vecchio = this.vm; this.vm = m; v.material = m; v.renderOrder = 1000; vecchio?.dispose()
+  }
 }

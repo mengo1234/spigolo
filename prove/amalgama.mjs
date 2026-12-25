@@ -1,0 +1,62 @@
+// L'insieme: venticinque viste sempre uguali di Racines aperta, per giudicare se le cose stanno insieme come in una foto.
+// node prove/amalgama.mjs cartella [nomi o prefissi separati da virgola]   (server acceso)
+// ORA=17.5 e METEO=nevicata cambiano il cielo · MISURA=1 dice i tempi · PARTE=0/2 fa solo una vista su due (per dividersi il lavoro) · LATO=960x600
+import puppeteer from 'puppeteer-core'
+import { mkdirSync } from 'node:fs'
+
+// Ogni vista: [che cosa, …]. «p»: punto della mappa e direzione della bussola. «a»: attorno a un oggetto, da vicino, alla sua base.
+export const VISTE = {
+  '01-pista-saxner': ['p', -1105, 1010, 2.2, 30, -4, 62], '02-pista-valle': ['p', -420, -330, 2.2, 20, -6, 62], '03-pista-alta': ['p', 632, 1033, 2.2, 320, -6, 62], '04-pista-nera': ['p', 198, 770, 2.2, 335, -8, 62],
+  '05-bosco': ['p', -545, -500, 1.8, 60, 2, 62], '06-bosco-controsole': ['p', -470, -430, 1.8, 215, 6, 62], '07-margine-bosco': ['p', -300, -250, 1.9, 285, 0, 55],
+  '08-rifugio-kalcher': ['r', 'Kalcheralm', 26, 35, 2.2, 55], '09-rifugio-saxner': ['r', 'Saxnerhütte', 28, -30, 2.2, 55], '10-rifugio-rinner': ['r', 'Bergrestaurant Rinneralm', 34, 25, 3, 55], '11-muro-rifugio': ['r', 'Waldhütte', 13, 40, 1.6, 50],
+  '12-stazione-valle': ['s', 'Racines-Giovo', 'valle', 38, 150, 3, 58], '13-stazione-monte': ['s', 'Saxner', 'monte', 24, 60, 2.4, 58],
+  '14-paese': ['p', 150, -1500, 9, 165, -4, 60], '15-strada-paese': ['p', 330, -1405, 1.8, 285, 2, 60], '16-lago': ['p', 545, 540, 6, 285, -8, 62], '17-passo': ['p', 1290, 1400, 2.4, 330, 0, 70],
+  '18-cresta': ['p', -1500, 1290, 2.5, 292, 0, 70], '19-panorama-nord': ['p', 760, 1330, 6, 350, -2, 75], '20-panorama-est': ['p', 760, 1330, 6, 75, 0, 75], '21-dall-alto': ['p', 19, 514, 60, 345, -14, 75],
+  '22-base-pilone': ['a', 'pilone', 5.2, 200, 1.7, 46], '23-base-cannone': ['a', 'cannone', 4.4, 30, 1.6, 46], '24-base-masso': ['a', 'masso', 4.6, 60, 1.6, 46], '25-base-albero': ['a', 'albero', 4.6, 160, 1.5, 50],
+}
+const [, , cartella = 'prove/uscite/amalgama', scelti = ''] = process.argv, PORTA = process.env.PORTA ?? 5410, [W, H] = (process.env.LATO ?? '960x600').split('x').map(Number)
+mkdirSync(cartella, { recursive: true })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 400000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+const p = await b.newPage(); await p.setViewport({ width: W, height: H })
+p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => /error|warn/i.test(m.type()) && !/404|toNonIndexed|GPU stall/.test(m.text()) && console.log('·', m.text().slice(0, 1500)))
+await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'", { timeout: 200000 })
+await p.evaluate(() => { window.__s.scena.bloccaQualita = true; window.__s.scena.disegna = () => {}; document.getElementById('giretto').click() }) // si disegna solo quando serve la foto
+await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 300000 })
+await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important } .schermo, .schermo * { visibility: hidden !important }' })
+const prefissi = scelti.split(',').filter(Boolean), [quale, su] = (process.env.PARTE ?? '0/1').split('/').map(Number); let k = 0
+for (const [nome, V] of Object.entries(VISTE)) {
+  if (prefissi.length && !prefissi.some((q) => nome.startsWith(q))) continue
+  if (k++ % su !== quale) continue
+  const via = Date.now()
+  const r = await p.evaluate(async ([V, ORA, METEO, MISURA]) => {
+    const S = window.__s.S, sc = window.__s.scena, M = sc.ap, rad = Math.PI / 180, c = sc.c; S.fase = 'foto'; sc.passo = () => {}; sc.tu.gruppo.visible = false
+    if (ORA) M.cielo?.ora?.(+ORA, 0); if (METEO) M.cielo?.meteo?.(METEO, 0)
+    let x, z, y, tx, ty, tz, fov
+    const guarda = (ox, oz, dist, giro, su, f, alto = 0.6) => { x = ox + Math.sin(giro * rad) * dist; z = oz - Math.cos(giro * rad) * dist; y = M.altezza(x, z) + su; tx = ox; tz = oz; ty = M.altezza(ox, oz) + alto; fov = f }
+    if (V[0] === 'p') { const [, a, b2, su, dir, tilt, f] = V; x = a; z = b2; y = M.altezza(x, z) + su; tx = x + Math.sin(dir * rad) * Math.cos(tilt * rad) * 100; ty = y + Math.sin(tilt * rad) * 100; tz = z - Math.cos(dir * rad) * Math.cos(tilt * rad) * 100; fov = f }
+    if (V[0] === 'r') { const q = M.case.find((o) => o.n === V[1]); guarda(q.p[0], q.p[1], V[2], 180 - q.rot / rad + V[3], V[4], V[5], 2.4) } // dal davanti, girando di V[3] gradi
+    if (V[0] === 's') { const i = M.impianti.find((o) => o.nome === V[1]), q = i[V[2]]; guarda(q[0], q[1], V[3], V[4], V[5], V[6], 2.6) }
+    if (V[0] === 'a') {
+      M.prepara(-470, -430); await M.pronto
+      const i = M.impianti.find((o) => o.nome === 'Saxner'); let q
+      if (V[1] === 'pilone') { const o = i.piloni[3]; q = [o.x, o.z] }
+      if (V[1] === 'cannone') { const o = M.cannoni[1].lista[4]; q = [o.x, o.z] }
+      if (V[1] === 'masso') { M.prepara(-1330, 900); let m = 0; for (const f of M.paesaggio.massiPer.values()) for (let k = 0; k < f.length; k += 7) if (f[k + 3] > 0.7 && f[k + 3] < 1.5 && Math.hypot(f[k] + 1330, f[k + 2] - 900) < 300 && f[k + 3] > m) { m = f[k + 3]; q = [f[k], f[k + 2]] } q ??= [-1330, 900] }
+      if (V[1] === 'albero') { let m = 1e9; for (const f of M.foreste.values()) for (let k = 0; k < f.length; k += 5) { const d = Math.hypot(f[k] + 470, f[k + 2] + 430); if (d < m && f[k + 3] > 11) { m = d; q = [f[k], f[k + 2]] } } }
+      guarda(q[0], q[1], V[2], V[3], V[4], V[5])
+    }
+    M.prepara(x, z); await M.pronto; M.prepara(x, z); M.paesaggio.filari?.aggiorna(x, z, true); c.position.set(x, y, z); c.up.set(0, 1, 0); c.fov = fov; c.near = 0.3; c.far = 60000; c.updateProjectionMatrix(); c.lookAt(tx, ty, tz); c.updateMatrixWorld()
+    const L = Math.hypot(tx - x, ty - y, tz - z), f = Math.min(9, L), qui = { x: x + (tx - x) / L * f, y: y + (ty - y) / L * f, z: z + (tz - z) / L * f }
+    for (let k = 0; k < 6 || (M.boschi?.coda?.length && k < 900); k++) M.aggiorna(c, qui, 40 + k * 0.016)
+    M.ombre?.aggiorna(c, qui.x, qui.y, qui.z, true); M.suolo?.aggiorna(qui.x, qui.z, true)
+    const scatta = () => (sc.ritrae ? sc.ritrae() : sc.r.render(M.scena, c)), gl = sc.r.getContext(), px = new Uint8Array(4)
+    scatta(); scatta()
+    for (let k = 0; k < 260; k++) M.contatti.aggiorna(qui.x, qui.z); M.contatti.aggiorna(qui.x, qui.z, true); scatta() // i segni di contatto si trovano da soli, un pezzetto per volta
+    const out = { x: Math.round(x), z: Math.round(z), tri: sc.r.info.render.triangles, chiamate: sc.r.info.render.calls }
+    if (MISURA) { const giri = []; for (let k = 0; k < 7; k++) { const t = performance.now(); scatta(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); giri.push(performance.now() - t) } giri.sort((a, b2) => a - b2); out.ms = Math.round(giri[2]) }
+    scatta(); out.foto = sc.r.domElement.toDataURL('image/jpeg', 0.92); return out
+  }, [V, process.env.ORA, process.env.METEO, process.env.MISURA])
+  ;(await import('node:fs')).writeFileSync(`${cartella}/${nome}.jpg`, Buffer.from(r.foto.split(',')[1], 'base64'))
+  console.log(`${nome} (${r.x}, ${r.z}) ${(r.tri / 1e6).toFixed(2)} M triangoli, ${r.chiamate} chiamate${r.ms ? `, ${r.ms} ms` : ''} · ${((Date.now() - via) / 1000).toFixed(0)} s`)
+}
+await b.close()
