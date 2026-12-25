@@ -74,7 +74,7 @@ export function lamina(F, { livello = 0, fianco = 0xffffff, tavola = false, ombr
     if (livello < 2) striscia(COSA.acciaio, (s) => { const q = m(s); return [[q.xs, q.ya, 1], [s.w, q.ya * 0.88, 0.9]] }, v)
     striscia(COSA.acciaio, (s) => { const q = m(s); return [[livello < 2 ? s.w : q.xs, q.ya * (livello < 2 ? 0.88 : 1), 0.9], [s.w, 0, 0]] }, v)
     striscia(COSA.acciaio, (s) => [[s.w, 0, 0], [m(s).xl, 0, 0.4]], v)
-    striscia(COSA.soletta, (s) => [[m(s).xl, 0, 0], [tra(m(s).xl, s.h, 0.5), 0, 0], [s.h, 0, 0]], v)
+    striscia(COSA.soletta, (s) => [[m(s).xl, 0, 1], [tra(m(s).xl, s.h, 0.5), 0, 0.5], [s.h, 0, 0]], v)
     if (F.rondine) striscia(COSA.fianco, (s) => [[s.h, 0, 0], [s.h, cima(s, s.h, m(s).xc), 1]], v, (a, b) => b.h > 0)
     // i due tappi, in punta e in coda
     for (const [i, giro] of [[0, 1], [n, -1]]) {
@@ -166,6 +166,8 @@ export class Officina {
     return g
   }
 }
+/** I pezzi montati fuori dagli attacchi si piegano con la lamina: le stesse due forme, punta e coda. */
+export function piegaCon(g, F) { const P = g.attributes.position, M = g.morphAttributes.position; for (let i = 0; i < P.count; i++) { const z = P.getZ(i); if (Math.abs(z) > RIGIDO) M[z < 0 ? 0 : 1].setY(i, FLETTE * flette(F, z)) } return g }
 /** Unisce lamina e pezzi in una maglia sola, con le stesse forme. */
 export function unite(pezzi) {
   const g = new THREE.BufferGeometry(), nomi = Object.keys(pezzi[0].attributes), somma = pezzi.reduce((s, p) => s + p.attributes.position.count, 0), forme = Math.max(...pezzi.map((p) => p.morphAttributes.position?.length ?? 0)), I = []

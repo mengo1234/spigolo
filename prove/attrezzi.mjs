@@ -1,4 +1,4 @@
-// PORTA=5412 node prove/attrezzi.mjs cartella [vista ... | conta]  → foto degli attrezzi da 0,6, 2 e 6 m con la luce del gioco (server acceso). ID=laguna per un disegno dell'armadio, FINE=1|2 per i livelli leggeri
+// PORTA=5412 node prove/attrezzi.mjs cartella [vista ... | conta]  → foto degli attrezzi da 0,6, 2 e 6 m con la luce del gioco (server acceso). ID=laguna per un disegno dell'armadio, FINE=1|2 per i livelli leggeri, GRANDE=2 per foto doppie
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 const [cartella = 'attrezzi', ...voglio] = process.argv.slice(2), dir = `prove/uscite/${cartella}`; mkdirSync(dir, { recursive: true })
@@ -9,6 +9,6 @@ try {
   if (process.env.FINE) await p.evaluate((l) => { tu.dettaglio(+l) }, process.env.FINE)
   for (const n of voglio.length ? voglio : await p.evaluate(() => window.nomi)) {
     if (n === 'conta') { console.log(JSON.stringify(await p.evaluate(() => ({ sci: conta('sci6'), tavola: conta('t6') })))); continue }
-    for (const id of (process.env.ID ?? '').split(',')) { const u = await p.evaluate((k, id) => window.fai(k, 640, 440, { id }), n, id); writeFileSync(`${dir}/${id ? id + '_' : ''}${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')) }
+    for (const id of (process.env.ID ?? '').split(',')) { const u = await p.evaluate((k, id, z) => window.fai(k, 640 * z, 440 * z, { id }), n, id, +(process.env.GRANDE ?? 1)); writeFileSync(`${dir}/${id ? id + '_' : ''}${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')) }
   }
 } finally { await b.close() }

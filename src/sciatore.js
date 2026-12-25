@@ -214,16 +214,16 @@ export class Sciatore {
   innevato(p) {
     const C = p.caduto, N = this.neve ??= [0, 0], presa = C ? limita((C.t - 0.3) / 0.7, 0, 1) * (C.causa === 'valanga' ? 1 : 0.8) : 0
     if (p.tempo === undefined) return [presa, 0.7 * limita(p.fresca ?? 0, 0, 1)]
-    const dt = limita(p.tempo - (this.ora ?? p.tempo), 0, 0.2); this.ora = p.tempo
+    const dt = limita(p.tempo - (this.ora ?? p.tempo), 0, 0.2); this.ora = p.tempo; const prima = N[0] + N[1]
     N[0] = C && C.t < 2.3 ? Math.max(N[0], presa) : Math.max(0, N[0] - dt * (C ? 0.22 : 0.085)) // ti scrolli rialzandoti, il resto vola via sciando
-    N[1] += limita(0.75 * limita(p.fresca ?? 0, 0, 1) - N[1], -0.14 * dt, 0.5 * dt); return N
+    N[1] += limita(0.75 * limita(p.fresca ?? 0, 0, 1) - N[1], -0.14 * dt, 0.5 * dt); const via = Math.max(0, prima - N[0] - N[1]); N[2] = limita((N[2] ?? 0) + via * 1.6 - dt * 0.018, 0, 1); return N // [2]: bagnato, da dove la neve si è sciolta; asciuga in un minuto
   }
 
   /** p: { piega, spigolo, angolazione, bustoAvanti, giroSpalle, avanti, braccia, rotta } in gradi, + = destra.
    *  In volo anche: raccolta (0..1, i piedi salgono sotto il bacino), apre (0..1, gambe larghe e sci a ventaglio),
    *  presa [S, D] (0..1, la mano va ad afferrare lo sci), beccheggio e rollio del corpo intero (gradi, li usa colloca). */
   applica(p) {
-    this.posa = p; { const [n, g] = this.addosso = this.innevato(p); this.M.neve.value = n * 1.05; this.M.neveGiu.value = Math.max(n, g); this.attrezzi.neve(n, g) }
+    this.posa = p; { const [n, g] = this.addosso = this.innevato(p); this.M.neve.value = n * 1.05; this.M.neveGiu.value = Math.max(n, g); this.attrezzi.neve(n, g, this.addosso[2]) }
     const lato = Math.sign(p.spigolo) || 1, e = p.spigolo, fi = e * 0.74 * R
     const b = 0.17 * limita(p.base ?? 1, 0.55, 1.5) + 0.02 * Math.min(1, Math.abs(e) / 40), piega = limita(p.piega, 4, 105)
     // Bacino: altezza e arretramento dalla piega, con la tibia che va avanti insieme al ginocchio

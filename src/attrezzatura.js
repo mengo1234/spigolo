@@ -67,7 +67,7 @@ export class Attrezzatura {
     for (const P of this.piedi) P.userData.scarpa.forma(idS, l); this.matS.map = foglioScarpone(idS)
   }
   /** Neve addosso [corpo, gambe] 0..1, più quella che c'è sempre sul dorso. */
-  neve(n, g) { this.mat.userData.U.uNeve.value = 0.2 + 0.5 * Math.max(n, g); this.matS.userData.U.uNeve.value = 0.08 + 0.72 * Math.max(n, g) }
+  neve(n, g, bagnato = 0) { this.mat.userData.U.uSciolta.value = this.matS.userData.U.uSciolta.value = bagnato; this.mat.userData.U.uNeve.value = 0.2 + 0.5 * Math.max(n, g); this.matS.userData.U.uNeve.value = 0.08 + 0.72 * Math.max(n, g) }
   /** Di quanto si alza lo sci sulla lamina perché tocchi con lo spigolo e non con la mezzeria; la lamina incide qualche millimetro. */
   spigolo(e) { const s = Math.abs(Math.sin(e)); return s * this.F.larghi[1] / 2 - 0.005 * Math.min(1, s / 0.3) }
   /** e: angolo sulla lamina (rad), scarico 0..1, resta 0..1 (1 − caduta). */

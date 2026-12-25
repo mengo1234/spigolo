@@ -1,7 +1,7 @@
 // Gli attacchi da sci (gara, pista, fuoripista, salita, bambini) e da tavola, i bastoni, e l'attrezzo intero in una maglia sola.
 // Misure prese dallo scarpone: risalto davanti a z −0,186 (alto 19 mm), dietro a z 0,169 (30 mm), suola a quota SUOLA_SCI.
 import * as THREE from 'three'
-import { COSA, Officina, lamina, taglio, unite } from './attrezzi-forme.js'
+import { COSA, Officina, lamina, piegaCon, taglio, unite } from './attrezzi-forme.js'
 import { SCI, TAVOLE, formaSci, formaTavola } from './attrezzi-grafiche.js'
 import { SUOLA_SCI, superficieMorbida, telo } from './scarponi.js'
 
@@ -126,16 +126,31 @@ export function geometriaBastone(id, livello = 0) {
   return o.geometria()
 }
 
+/** Quello che sta avvitato o incollato sul dorso lontano dagli attacchi: piastre di alluminio, viti, borchie, para-coda. y segue il dorso, che sale verso le spatole. */
+function ferramenta(o, F, tipo, c1, c2, tavola) {
+  if (o.livello === 2) return; const cima = (z) => { const t = taglio(F, z); return t.y + t.sp * (tavola ? 1.028 : 1.066) }, largo = (z) => taglio(F, z).w
+  /** Una piastra sottile che segue il dorso, con le sue viti. k: quanta larghezza copre. */
+  const piastra = (z0, z1, k, alta, cosa, colore, viti, e = 0.22) => { const n = 7, S = []; for (let i = 0; i <= n; i++) { const z = z0 + (z1 - z0) * i / n, f = i === 0 || i === n ? 0.72 : 1; S.push([z, largo(z) * k * f, cima(z) - 0.0015, cima(z) + alta * (i === 0 || i === n ? 0.3 : 1)]) } o.corpo(S, cosa, colore, { e, lati: 12 }); for (const [z, u] of viti) for (const s of u ? [-1, 1] : [0]) o.vite(s * largo(z) * k * u, cima(z) + alta - 0.0006, z, 0.0034) }
+  if (tavola) { // le bussole filettate, a file di quattro: quelle libere si vedono attorno agli attacchi
+    for (const s of [-1, 1]) for (const z of [0.15, 0.19, 0.36, 0.4]) for (const x of [-0.02, 0.02]) { const Z = s * z; o.metti(new THREE.CylinderGeometry(0.0052, 0.0056, 0.0008, 12), C.metallo, FERRO, x, cima(Z) + 0.0002, Z); o.metti(new THREE.CylinderGeometry(0.003, 0.003, 0.0003, 8), C.gomma, 0x08090a, x, cima(Z) + 0.0007, Z) }
+    return
+  }
+  const T = F.tocca[0], K = F.tocca[1]
+  if (tipo === 'gara') { const P = 0.4 - F.avanti; piastra(P, -0.315, 0.62, 0.0021, C.metallo, 0x4a5159, [[P + 0.015, 0], [P + 0.07, 0.62], [-0.38, 0.62], [-0.33, 0]]); piastra(0.33, 0.56, 0.6, 0.0021, C.metallo, 0x4a5159, [[0.345, 0], [0.42, 0.62], [0.5, 0.62], [0.545, 0]]); piastra(P + 0.035, -0.35, 0.2, 0.0034, C.gomma, c2, []); piastra(0.36, 0.53, 0.2, 0.0034, C.gomma, c2, []) } // piastre di alluminio e smorzatore
+  else if (tipo === 'pista') { piastra(-0.46, -0.32, 0.46, 0.0017, C.plastica, c1, [[-0.445, 0], [-0.335, 0]]); piastra(-0.43, -0.35, 0.17, 0.0027, C.vernice, c2, []) }
+  else if (tipo === 'alpinismo') { o.scatola(0.02, 0.0026, 0.03, C.metallo, FERRO, 0, cima(K - 0.02) + 0.0008, K - 0.02, 0, 0, 0, 0.001); o.vite(0, cima(K - 0.02) + 0.0016, K - 0.026); o.vite(0, cima(K - 0.02) + 0.0016, K - 0.013) } // il gancio delle pelli
+  else for (const z of [-T * 0.98, K * 0.98]) for (const s of [-1, 1]) { const x = s * largo(z) * 0.55; o.metti(new THREE.CylinderGeometry(0.0055, 0.0062, 0.0014, 14), C.metallo, FERRO, x, cima(z) + 0.0002, z); o.metti(new THREE.CylinderGeometry(0.0026, 0.0026, 0.0003, 8), C.metallo, 0x70767d, x, cima(z) + 0.001, z) } // le borchie che tengono insieme gli strati sulle spatole
+}
 /** Uno sci (con l'attacco) o una tavola (col cuscinetto per il piede libero e il laccio): una maglia sola, tre forme: punta, coda, e «aperto» per lo sci o «carica» per la tavola. */
 export function geometriaAttrezzo(id, livello = 0) {
   if (!id.startsWith('t-')) {
-    const D = SCI[id] ?? SCI.cresta, F = formaSci(id), y = F.alto * 1.055, o = new Officina(livello); daSci(o, F.attacco, y, F.larghi[1] / 2, D.c1, D.c2)
-    return unite([lamina(F, { livello, fianco: D.fianco, ombre: [[-0.3, -0.12, 0.034], [0.09, 0.3, 0.032]] }), o.geometria(3)])
+    const D = SCI[id] ?? SCI.cresta, F = formaSci(id), y = F.alto * 1.055, o = new Officina(livello); daSci(o, F.attacco, y, F.larghi[1] / 2, D.c1, D.c2); ferramenta(o, F, F.attacco, D.c1, D.c2)
+    return unite([lamina(F, { livello, fianco: D.fianco, ombre: [[-0.3, -0.12, 0.034], [0.09, 0.3, 0.032]] }), piegaCon(o.geometria(3), F)])
   }
   const D = TAVOLE[id] ?? TAVOLE['t-cresta'], F = formaTavola(id), y = taglio(F, 0.06).sp * 1.025, o = new Officina(livello), n = livello === 2 ? 2 : 3
   // cuscinetto antiscivolo dove poggia il piede libero salendo sugli impianti
   o.corpo([[0.03, 0.038, y - 0.001, y + 0.0022], [0.034, 0.045, y - 0.001, y + 0.0032], [0.116, 0.045, y - 0.001, y + 0.0032], [0.12, 0.038, y - 0.001, y + 0.0022]], C.gomma, 0x1b1f24, { e: 0.25, lati: 10 }); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) o.metti(new THREE.ConeGeometry(0.0065, 0.006, livello === 2 ? 4 : 6), C.gomma, D.c2, (i - (n - 1) / 2) * 0.026, y + 0.0058, 0.075 + (j - (n - 1) / 2) * 0.024, 0, 0.4, 0)
-  o.filo([[0.054, y + 0.01, -0.2], [0.075, y + 0.004, -0.17], [0.082, y + 0.0028, -0.12], [0.07, y + 0.0028, -0.085], [0.05, y + 0.003, -0.1], [0.046, y + 0.009, -0.15]], 0.0022, C.laccio, D.c2, { passi: 22, chiuso: false }); o.scatola(0.008, 0.007, 0.014, C.metallo, FERRO, 0.071, y + 0.004, -0.09)
-  const g = unite([lamina(F, { livello, fianco: D.fianco, tavola: true, ombre: [[-0.4, -0.15, 0.058], [0.15, 0.4, 0.058]] }), o.geometria(3)]), P = g.attributes.position, c = g.morphAttributes.position[2]
+  o.filo([[0.054, y + 0.01, -0.2], [0.075, y + 0.004, -0.17], [0.082, y + 0.0028, -0.12], [0.07, y + 0.0028, -0.085], [0.05, y + 0.003, -0.1], [0.046, y + 0.009, -0.15]], 0.0022, C.laccio, D.c2, { passi: 22, chiuso: false }); o.scatola(0.008, 0.007, 0.014, C.metallo, FERRO, 0.071, y + 0.004, -0.09); ferramenta(o, F, null, D.c1, D.c2, true)
+  const g = unite([lamina(F, { livello, fianco: D.fianco, tavola: true, ombre: [[-0.4, -0.15, 0.058], [0.15, 0.4, 0.058]] }), piegaCon(o.geometria(3), F)]), P = g.attributes.position, c = g.morphAttributes.position[2]
   for (let i = 0; i < P.count; i++) c.setY(i, 0.13 * Math.max(0, (P.getZ(i) - 0.2) / F.dietro) ** 1.5); return g // la coda che si carica prima di un ollie
 }
