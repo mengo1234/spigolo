@@ -85,9 +85,9 @@ const DISEGNI = {
   /** Intonaco a frattazzo: quasi bianco, con le gore dell'acqua e un'ombra di sporco. */
   intonaco: () => trama((x, y, w) => {
     x.fillStyle = '#f1efea'; x.fillRect(0, 0, w, w); y.fillStyle = '#808080'; y.fillRect(0, 0, w, w)
-    for (let k = 0; k < 2600; k++) { const X = caso(k) * w, Y = caso(k * 1.7) * w, r = 1 + 5 * caso(k * 3); x.fillStyle = caso(k * 5) > 0.5 ? 'rgba(255,255,255,.10)' : 'rgba(120,108,90,.07)'; x.beginPath(); x.ellipse(X, Y, r * 1.6, r, caso(k) * 3, 0, 7); x.fill(); y.fillStyle = caso(k * 7) > 0.5 ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.12)'; y.beginPath(); y.ellipse(X, Y, r, r * 0.6, caso(k) * 3, 0, 7); y.fill() }
+    for (let k = 0; k < 2600; k++) { const X = caso(k) * w, Y = caso(k * 1.7) * w, r = 1 + 5 * caso(k * 3); x.fillStyle = caso(k * 5) > 0.5 ? 'rgba(255,255,255,.08)' : 'rgba(150,140,124,.05)'; x.beginPath(); x.ellipse(X, Y, r * 1.6, r, caso(k) * 3, 0, 7); x.fill(); y.fillStyle = caso(k * 7) > 0.5 ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.12)'; y.beginPath(); y.ellipse(X, Y, r, r * 0.6, caso(k) * 3, 0, 7); y.fill() }
     for (let k = 0; k < 9; k++) { const X = caso(k * 3) * w, l = 60 + 200 * caso(k), g = x.createLinearGradient(0, 0, 0, l); g.addColorStop(0, 'rgba(110,98,80,.10)'); g.addColorStop(1, 'rgba(110,98,80,0)'); x.fillStyle = g; x.fillRect(X, 0, 5 + 14 * caso(k * 9), l) }
-  }, { lato: 256, forza: 1.1 }),
+  }, { lato: 256, forza: 0.5 }),
 }
 /** I vetri: quattro file di quadrotti. 0 stanze buie col cielo riflesso e le tende, 1 le stesse accese, 2 e 3 vetrate grandi. */
 function vetri() {
@@ -113,9 +113,9 @@ function vetri() {
 function orme() {
   const c = document.createElement('canvas'); c.width = 128; c.height = 256; const x = c.getContext('2d')
   const g = x.createLinearGradient(0, 0, 128, 0); g.addColorStop(0, 'rgba(150,160,178,0)'); g.addColorStop(0.25, 'rgba(150,160,178,.42)'); g.addColorStop(0.75, 'rgba(150,160,178,.42)'); g.addColorStop(1, 'rgba(150,160,178,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 256)
-  for (let k = 0; k < 46; k++) { const X = 26 + 76 * caso(k * 3), Y = caso(k * 7) * 256, a = (caso(k) - 0.5) * 0.7 + (k % 2 ? 0 : PI); for (const dy of [-256, 0, 256]) { x.save(); x.translate(X, Y + dy); x.rotate(a); x.fillStyle = `rgba(${84 + 30 * caso(k)},${96 + 26 * caso(k)},122,${0.35 + 0.3 * caso(k * 9)})`; x.beginPath(); x.ellipse(0, -4, 4.4, 7, 0, 0, 7); x.ellipse(0, 7, 3.6, 4, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.4)'; x.fillRect(-5, 11, 10, 1.6); x.restore() } }
+  for (let k = 0; k < 46; k++) { const X = 26 + 76 * caso(k * 3), Y = caso(k * 7) * 256, a = (caso(k) - 0.5) * 0.7 + (k % 2 ? 0 : PI); for (const dy of [-256, 0, 256]) { x.save(); x.translate(X, Y + dy); x.rotate(a); x.fillStyle = `rgba(${120 + 30 * caso(k)},${134 + 26 * caso(k)},164,${0.3 + 0.25 * caso(k * 9)})`; x.beginPath(); x.ellipse(0, -4, 4.4, 7, 0, 0, 7); x.ellipse(0, 7, 3.6, 4, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.4)'; x.fillRect(-5, 11, 10, 1.6); x.restore() } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4
-  return new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })
+  return new THREE.MeshStandardMaterial({ map: t, vertexColors: true, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })
 }
 
 let BASI
@@ -145,7 +145,7 @@ export function materiali() {
   Object.assign(M, {
     pietra: T('pietra', 0xffffff), pietraChiara: T('pietra', 0xfff8ec), pietraScura: T('pietra', 0xa8a29a), lastre: T('pietra', 0xe6e2da, { neve: 0.3 }), cemento: T('intonaco', 0xa9a8a4), antracite: T('intonaco', 0x4a4d50), rovere: T('legno', 0xb4946c),
     intonaco: T('intonaco', 0xffffff), crema: T('intonaco', 0xf4e6c8), panna: T('intonaco', 0xfaf2e2),
-    bianco: T('tinta', 0xf4f2ec), telaio: T('tinta', 0xece6d8), telaioLegno: T('tinta', 0x9a663c), telaioScuro: T('tinta', 0x33261c), buio: T('tinta', 0x0b0806, { neve: 0 }), rosso: T('tinta', 0xa8201c), vermiglio: T('tinta', 0xb3282a), mattone: T('tinta', 0x7c2020), ocra: T('tinta', 0xd29a26), verde: T('tinta', 0x2f6b45), verdone: T('tinta', 0x1f4a34), azzurro: T('tinta', 0x2a5585), giallo: T('tinta', 0xf0b722), arancione: T('tinta', 0xe07820), abete: T('tinta', 0x1f4a30), tela: T('tinta', 0xf2efe6), telaCrema: T('tinta', 0xe8dcc0), vimini: T('tinta', 0x4a3626), roccia: T('tinta', 0x77716a), birra: T('tinta', 0xe0a030, { neve: 0 }), ceramica: T('tinta', 0xf4f1ea, { neve: 0 }), feltro: T('tinta', 0x7a2230, { neve: 0 }), pelo: T('tinta', 0xd8cdbb, { neve: 0 }), terracotta: T('tinta', 0x9a5636),
+    bianco: T('tinta', 0xf4f2ec), telaio: T('tinta', 0xece6d8), telaioLegno: T('tinta', 0x9a663c), telaioScuro: T('tinta', 0x33261c), buio: T('tinta', 0x0b0806, { neve: 0 }), rosso: T('tinta', 0xa8201c), vermiglio: T('tinta', 0xb3282a), mattone: T('tinta', 0x7c2020), ocra: T('tinta', 0xd29a26), verde: T('tinta', 0x2f6b45), verdone: T('tinta', 0x1f4a34), azzurro: T('tinta', 0x2a5585, { neve: 0.35 }), giallo: T('tinta', 0xf0b722, { neve: 0.35 }), arancione: T('tinta', 0xe07820), abete: T('tinta', 0x1f4a30), tela: T('tinta', 0xf2efe6, { neve: 0.35 }), telaCrema: T('tinta', 0xe8dcc0), vimini: T('tinta', 0x4a3626), roccia: T('tinta', 0x77716a), birra: T('tinta', 0xe0a030, { neve: 0 }), ceramica: T('tinta', 0xf4f1ea, { neve: 0 }), feltro: T('tinta', 0x7a2230, { neve: 0 }), pelo: T('tinta', 0xd8cdbb, { neve: 0 }), terracotta: T('tinta', 0x9a5636),
     ferro: T('metallo', 0x2b3036), lamiera: T('metallo', 0x3a4046), zinco: T('metallo', 0x9aa1a8), rame: T('metallo', 0x8a4a30), inox: T('metallo', 0xc4c8cc), vermiglioMet: T('metallo', 0xa8282a),
     neve: T('neve', 0xffffff), vetro: T('vetro', 0xffffff), lastra: T('lastra', 0xffffff), ghiaccio: T('ghiaccio', 0xffffff), orme: T('orme', 0xffffff),
     sci: [0xd9201c, 0x1657b8, 0xf2b705, 0x10161e, 0x17a3a8, 0xe8e8ea].map((c) => T('tinta', c, { neve: 0.3 })),
@@ -172,7 +172,7 @@ export class Cantiere {
   }
   /** Quattro angoli in senso antiorario; il disegno in metri se non si dice altro. */
   quad(m, a, b, c, d, uv = null, col = this.tinta(m)) {
-    const F = this.foglio(m), n = norma(a, b, c), s = m.base.userData.metri
+    const F = this.foglio(m), n = norma4(a, b, c, d), s = m.base.userData.metri
     const U = uv ?? [a, b, c, d].map((p) => { const [ax, ay, az] = n.map(Math.abs), q = ax > az && ax > ay ? [p[2] / s, p[1] / s] : ay > ax && ay > az ? [p[0] / s, p[2] / s] : [p[0] / s, p[1] / s]; return m.vert ? [q[1], q[0]] : q })
     this.tri(F, col, a, b, c, n, n, n, U[0], U[1], U[2]); this.tri(F, col, a, c, d, n, n, n, U[0], U[2], U[3])
   }
@@ -223,7 +223,7 @@ export class Cantiere {
     this.gente.push({ x: e[0] * x + e[8] * z + e[12], y: y + e[13], z: e[2] * x + e[10] * z + e[14], giacca: i, giro: g0 + giro + (vario - 0.5) * 0.3, scala: 0.95 + 0.09 * caso(i * 4.1), posa: seduta ? (vario < 0.6 ? 'seduto' : 'curvo') : vario < 0.5 ? 'riposo' : 'parla' })
   }
   /** Un rettangolo di muri (per l'ombra a terra, i cumuli di neve e gli urti) o, con `piano`, solo lo spiazzo che serve. */
-  impronta(x, z, w, d, giro = 0, piano = false) { const e = this.M4.elements; (piano ? this.piani : this.muri).push({ x: e[0] * x + e[8] * z + e[12], z: e[2] * x + e[10] * z + e[14], w: w / 2, d: d / 2, g: Math.atan2(e[8], e[0]) + giro }) }
+  impronta(x, z, w, d, giro = 0, piano = false, y = 0) { const e = this.M4.elements; (piano ? this.piani : this.muri).push({ x: e[0] * x + e[8] * z + e[12], z: e[2] * x + e[10] * z + e[14], w: w / 2, d: d / 2, g: Math.atan2(e[8], e[0]) + giro, y }) }
   /** Vialetto di neve pestata: punti nel sistema di adesso. */
   sentiero(punti, largo = 1.6) { const e = this.M4.elements; this.sentieri.push({ p: punti.map(([x, z]) => [e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14]]), largo }) }
   chiudi() {
@@ -237,20 +237,24 @@ export class Cantiere {
     occludi(R)
     for (const [testo, w, m, o] of this.cartelli) { const s = cartello(testo, w, o); s.applyMatrix4(m); s.userData.gruppo = 0; R.add(s) }
     if (this.gente.length) folla().then((F) => R.add(genteViva(F, this.gente))).catch((e) => console.warn('[folla]', e))
-    R.userData.terra = { muri: this.muri, piani: this.piani, sentieri: this.sentieri }
+    R.userData.terra = { muri: this.muri, piani: this.piani, sentieri: this.sentieri, ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1] }) }
     /** Da lontano spariscono telai, ghiaccioli, tazze e tavoli: a quella distanza sono meno di un punto. */
     let prima = null; R.userData.distanza = (d) => { const k = d < 95 ? 0 : d < 260 ? 1 : 2; if (k === prima) return; prima = k; for (const o of R.children) if (o.userData.gruppo) o.visible = o.userData.gruppo === 1 ? k === 0 : k < 2 }
     return R
   }
 }
+/** La normale di un quadrilatero anche se due angoli coincidono (i triangoli dei timpani). */
+const norma4 = (a, b, c, d) => norma([0, 0, 0], [c[0] - a[0], c[1] - a[1], c[2] - a[2]], [d[0] - b[0], d[1] - b[1], d[2] - b[2]])
 const norma = (a, b, c) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l] }
 
 /** Una scritta dipinta su una tavola. */
 function cartello(testo, w, { fondo = null, colore = '#4a2d18', tavola = false, serif = false, corsivo = false, abete = false, alto = 0.2 } = {}) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * alto); const H = c.height, k = c.getContext('2d')
+  const c = document.createElement('canvas'), k = c.getContext('2d'), tipo = (f) => `${corsivo ? 'italic ' : ''}700 ${f}px ${serif ? 'Georgia, serif' : '"Barlow Condensed", sans-serif'}`
+  k.font = tipo(100); const lungo = k.measureText(testo).width / 100, posto = abete ? 390 : 490, f = Math.min(posto / lungo, 512 * alto * 0.82); if (!fondo) alto = Math.min(alto, f * 1.25 / 512)
+  c.width = 512; c.height = Math.max(24, Math.round(512 * alto)); const H = c.height
   if (fondo) { k.fillStyle = fondo; if (tavola) { k.beginPath(); for (let i = 0; i <= 24; i++) k.lineTo(4 + i * 21, H * (0.04 + 0.1 * caso(i))); for (let i = 24; i >= 0; i--) k.lineTo(4 + i * 21, H * (0.96 - 0.1 * caso(i + 50))); k.fill(); for (let i = 0; i < 9; i++) { k.strokeStyle = 'rgba(50,28,12,.28)'; k.lineWidth = 1.2; k.beginPath(); k.moveTo(10, H * (0.15 + 0.08 * i)); k.bezierCurveTo(150, H * (0.12 + 0.085 * i), 330, H * (0.2 + 0.075 * i), 500, H * (0.14 + 0.08 * i)); k.stroke() } } else k.fillRect(0, 0, 512, H) }
-  k.fillStyle = colore; k.textAlign = 'center'; k.textBaseline = 'middle'; const f = H * 0.62; k.font = serif ? `${corsivo ? 'italic ' : ''}700 ${f}px Georgia, serif` : `${corsivo ? 'italic ' : ''}700 ${f}px "Barlow Condensed", sans-serif`
-  k.fillText(testo, abete ? 300 : 256, H * 0.54, abete ? 390 : 480)
+  k.fillStyle = colore; k.textAlign = 'center'; k.textBaseline = 'middle'; k.font = tipo(f)
+  k.fillText(testo, abete ? 306 : 256, H * 0.54, posto)
   if (abete) { k.fillStyle = '#1f6b3a'; for (const [dy, l] of [[0, 0.22], [0.2, 0.32], [0.4, 0.42]]) { k.beginPath(); k.moveTo(56, H * (0.08 + dy)); k.lineTo(56 + H * l, H * (0.44 + dy)); k.lineTo(56 - H * l, H * (0.44 + dy)); k.fill() } k.fillStyle = '#5a3a20'; k.fillRect(52, H * 0.84, 9, H * 0.12) }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
   const o = new THREE.Mesh(new THREE.PlaneGeometry(w, w * alto), new THREE.MeshStandardMaterial({ map: t, alphaTest: !fondo || tavola ? 0.45 : 0, roughness: 0.75, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.1 })); o.receiveShadow = true; return o
@@ -325,7 +329,7 @@ function apertura(C, M, q, f) {
   cornice(C, M, q, sp)
   if (q.arco) { // l'arco: gli angoli di sopra chiusi da due spicchi di muro
     const r = w / 2, S = 7, m = f.m, col = C.tinta({ ...m, mosso: 0 })
-    for (const l of [-1, 1]) for (let k = 0; k < S; k++) { const A = k / S * PI / 2, B = (k + 1) / S * PI / 2, P = (a) => [x + l * r * Math.sin(a), y1 - r * q.arco + r * q.arco * Math.cos(a), sp + 0.012], c = [x + l * r, y1, sp + 0.012], t3 = [P(A), P(B), c]; if (l > 0) t3.reverse(); const g = C.foglio(m), n = [0, 0, 1], s = m.base.userData.metri; C.tri(g, col, ...t3, n, n, n, ...t3.map((o) => [o[0] / s, o[1] / s])) }
+    for (const l of [-1, 1]) for (let k = 0; k < S; k++) { const A = k / S * PI / 2, B = (k + 1) / S * PI / 2, P = (a) => [x + l * r * Math.sin(a), y1 - r * q.arco + r * q.arco * Math.cos(a), sp + 0.012], c = [x + l * r, y1, sp + 0.012], t3 = [P(A), P(B), c]; if (l < 0) t3.reverse(); const g = C.foglio(m), n = [0, 0, 1], s = m.base.userData.metri; C.tri(g, col, ...t3, n, n, n, ...t3.map((o) => [o[0] / s, o[1] / s])) }
   }
   if (q.davanzale !== false && q.tipo !== 'vetrata') C.in(1, () => {
     C.scatola(w + 0.24, 0.06, 0.22 + sp, q.soglia ?? M.vecchio, x, y - 0.03, 0.08 + sp / 2)
@@ -430,7 +434,7 @@ export function camino(C, M, x, z, y0, y1, { lato = 0.75, m = M.intonaco, tipo =
  *  `fasce` = [{ a: altezza dal pavimento, m, sp, tronchi }] per tutte le facce, o { f: [...], r: … } diverse. */
 export function corpo(C, M, o) {
   const { x = 0, z = 0, giro = 0, w, d, y = 0.57, h, pend = 0.42, giu = 2.8, zoccolo = 0.35, base = M.pietra, ap = {}, fasce, copri = {}, mono = null, muto = '' } = o
-  C.impronta(x, z, w, d, giro)
+  if (o.quota !== null) C.impronta(x, z, w, d, giro, false, o.quota ?? 0)
   let T = null
   C.entro(x, 0, z, giro, () => {
     const Y = (k) => (Array.isArray(fasce) ? fasce : fasce[k] ?? fasce.f).map((f) => ({ ...f, a: f.a == null ? null : y + f.a })), alto = y + h, col = pend * w / 2

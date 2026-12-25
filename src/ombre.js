@@ -24,6 +24,9 @@ export function inverno(m, ao = false) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         float su=dot(vNm,cameraPosition-vPm)<0.?-vNm.y:vNm.y, grana=in3(vPm*6.), macchia=in3(vPm*.9);
         float posata=smoothstep(.8,.95, su+.22*(in3(vPm*2.4)-.5));
+        #ifdef USE_COLOR_ALPHA
+          posata*=vColor.a; // quanta neve tiene il pezzo: la tinta la porta nel quarto canale
+        #endif
         diffuseColor.rgb*=.9+.14*macchia+.07*grana;
         diffuseColor.rgb=mix(diffuseColor.rgb, vec3(.84,.88,.95)*(.95+.08*grana), posata);
         ${ao ? 'diffuseColor.rgb*=vAO;' : ''}`)
@@ -65,6 +68,22 @@ function avanti() {
   if (coda.length) setTimeout(avanti, 24); else gira = false
 }
 
+/** Toglie i vertici doppi e li scrive in pochi byte: metà memoria sul telefono. */
+function* stringi(g) {
+  const A = Object.entries(g.attributes), n = g.attributes.position.count, noti = new Map(), idx = new Uint32Array(n), primi = []
+  for (let i = 0; i < n; i++) {
+    let k = ''; for (const [, a] of A) for (let j = 0; j < a.itemSize; j++) k += Math.round(a.array[i * a.itemSize + j] * 500) + ','
+    let q = noti.get(k); if (q === undefined) { noti.set(k, (q = primi.length)); primi.push(i) } idx[i] = q; if (i % 900 === 0) yield
+  }
+  const r = new THREE.BufferGeometry(), TIPI = { normal: [Int8Array, 127, 4], color: [Uint8Array, 255, 4] }
+  for (const [nome, a] of A) {
+    const [T, m, s] = TIPI[nome] ?? [Float32Array, 1, a.itemSize], v = new T(primi.length * s)
+    primi.forEach((i, q) => { for (let j = 0; j < a.itemSize; j++) v[q * s + j] = m === 1 ? a.array[i * a.itemSize + j] : Math.round(Math.max(-1, Math.min(1, a.array[i * a.itemSize + j])) * m) })
+    r.setAttribute(nome, new THREE.BufferAttribute(v, s, m !== 1)); yield
+  }
+  r.setIndex(new THREE.BufferAttribute(primi.length < 65535 ? new Uint16Array(idx) : idx, 1)); return r
+}
+
 /** Neve subito, occlusione appena pronta, per tutti i pezzi di un edificio. */
 export function occludi(G, suolo = 0.05) {
   const maglie = G.children.filter((o) => o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !o.material.transparent && o.material.isMeshStandardMaterial)
@@ -77,16 +96,16 @@ export function occludi(G, suolo = 0.05) {
 /** Voxel da 25 cm, poi da ogni vertice si guarda quanto cielo si vede. */
 function* calcola(maglie, originali, suolo) {
   const box = new THREE.Box3(), nuove = []
-  for (const o of maglie) { o.updateMatrix(); const g = yield* fitta(o.geometry, 0.62); g.computeBoundingBox(); box.union(g.boundingBox.clone().applyMatrix4(o.matrix)); nuove.push(g) }
+  for (const o of maglie) { o.updateMatrix(); let g = yield* fitta(o.geometry, o.userData.lato ?? 0.62); if (o.userData.lato) g = yield* stringi(g); g.computeBoundingBox(); box.union(g.boundingBox.clone().applyMatrix4(o.matrix)); nuove.push(g) }
   box.expandByScalar(0.6)
   const V = 0.24, nx = Math.ceil((box.max.x - box.min.x) / V), ny = Math.ceil((box.max.y - box.min.y) / V), nz = Math.ceil((box.max.z - box.min.z) / V)
   const pieni = new Uint8Array(nx * ny * nz), x0 = box.min.x, y0 = box.min.y, z0 = box.min.z
   const cella = (x, y, z) => { const i = Math.floor((x - x0) / V), j = Math.floor((y - y0) / V), k = Math.floor((z - z0) / V); return i < 0 || j < 0 || k < 0 || i >= nx || j >= ny || k >= nz ? -1 : (k * ny + j) * nx + i }
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3()
   for (let m = 0; m < maglie.length; m++) {
-    const o = maglie[m], p = nuove[m].attributes.position
-    for (let i = 0; i < p.count; i += 3) {
-      a.fromBufferAttribute(p, i).applyMatrix4(o.matrix); b.fromBufferAttribute(p, i + 1).applyMatrix4(o.matrix).sub(a); c.fromBufferAttribute(p, i + 2).applyMatrix4(o.matrix).sub(a)
+    const o = maglie[m], p = nuove[m].attributes.position, ix = nuove[m].index, q3 = ix ? (i) => ix.getX(i) : (i) => i, quanti = ix ? ix.count : p.count
+    for (let i = 0; i < quanti; i += 3) {
+      a.fromBufferAttribute(p, q3(i)).applyMatrix4(o.matrix); b.fromBufferAttribute(p, q3(i + 1)).applyMatrix4(o.matrix).sub(a); c.fromBufferAttribute(p, q3(i + 2)).applyMatrix4(o.matrix).sub(a)
       const q = Math.min(12, Math.ceil(Math.max(b.length(), c.length()) / (V * 0.7)) || 1)
       for (let u = 0; u <= q; u++) for (let v = 0; v <= q - u; v++) { const k = cella(a.x + (b.x * u + c.x * v) / q, a.y + (b.y * u + c.y * v) / q, a.z + (b.z * u + c.z * v) / q); if (k >= 0) pieni[k] = 1 }
       if (i % 900 === 0) yield

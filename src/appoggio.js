@@ -1,0 +1,82 @@
+// Come gli edifici poggiano a terra: la neve attorno ai muri (piatta sotto, ammucchiata contro le pareti, scavata davanti
+// alle porte), la scarpata che scende dove il pendio cala, i vialetti pestati e l'ombra morbida al piede dei muri.
+import * as THREE from 'three'
+import { materiali } from './edile.js'
+
+const liscio = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
+/** Distanza (negativa dentro) da un rettangolo girato { x, z, w, d, g }: w e d sono i mezzi lati. */
+export function dalMuro(r, x, z) {
+  const c = Math.cos(r.g), s = Math.sin(r.g), dx = x - r.x, dz = z - r.z, u = Math.abs(dx * c - dz * s) - r.w, v = Math.abs(dx * s + dz * c) - r.d
+  return u > 0 && v > 0 ? Math.hypot(u, v) : Math.max(u, v)
+}
+function dalSegmento(p, x, z) {
+  let m = 1e9
+  for (let i = 1; i < p.length; i++) { const [ax, az] = p[i - 1], [bx, bz] = p[i], ux = bx - ax, uz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); m = Math.min(m, Math.hypot(x - ax - ux * t, z - az - uz * t)) }
+  return m
+}
+/** La quota del terreno com'è disegnato (la maglia fine dei tasselli, 2,5 m, tagliata lungo la stessa diagonale). */
+function disegnato(ap) {
+  const passo = 2.5, noti = new Map(), nodo = (i, j) => { const k = i * 65536 + j; let h = noti.get(k); if (h === undefined) noti.set(k, (h = ap.altezza(ap.min[0] + i * passo, ap.min[1] + j * passo))); return h }
+  return (x, z) => { const u = (x - ap.min[0]) / passo, v = (z - ap.min[1]) / passo, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return a + b < 1 ? nodo(i, j) * (1 - a - b) + nodo(i + 1, j) * a + nodo(i, j + 1) * b : nodo(i + 1, j + 1) * (a + b - 1) + nodo(i, j + 1) * (1 - a) + nodo(i + 1, j) * (1 - b) }
+}
+/** Lo stesso manto del terreno, con l'ombra ai piedi dei muri nei vertici e i bordi che sfumano. */
+function neveAttorno(ap) {
+  if (ap.matAttorno) return ap.matAttorno
+  const m = ap.materialeNeve(); m.vertexColors = true; m.transparent = true; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2
+  m.customProgramCacheKey = () => 'neveAttorno'; return (ap.matAttorno = m)
+}
+
+/** La neve attorno a un edificio, già nelle coordinate del mondo. `o` = { x, y, z, rot }; terra = { muri, piani, sentieri, bordo, pend }. */
+export function appoggia(ap, o, { muri, piani = [], sentieri = [], bordo = 1.1, pend = 0.62 }, { passo = 0.75, orlo = 9, cumulo = 0.42, piano = 0.0 } = {}) {
+  const G = new THREE.Group(), tutti = [...muri, ...piani], ck = Math.cos(o.rot), sk = Math.sin(o.rot), terreno = disegnato(ap), via = ap.paese?.asfalto, p = {}
+  const mondo = (x, z) => [o.x + x * ck + z * sk, o.z - x * sk + z * ck]
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9
+  for (const r of tutti) { const c = Math.abs(Math.cos(r.g)), s = Math.abs(Math.sin(r.g)), a = r.w * c + r.d * s, b = r.w * s + r.d * c; x0 = Math.min(x0, r.x - a); x1 = Math.max(x1, r.x + a); z0 = Math.min(z0, r.z - b); z1 = Math.max(z1, r.z + b) }
+  x0 -= orlo; x1 += orlo; z0 -= orlo; z1 += orlo
+  const nx = Math.ceil((x1 - x0) / passo), nz = Math.ceil((z1 - z0) / passo), N = (nx + 1) * (nz + 1), P = new Float32Array(N * 3), C = new Float32Array(N * 4), D = new Float32Array(N * 3), tolto = new Uint8Array(N), I = []
+  const forma = (x, z) => {
+    const [X, Z] = mondo(x, z), h = terreno(X, Z) - o.y; let dm = 1e9, dt = 1e9; for (const r of muri) dm = Math.min(dm, dalMuro(r, x, z)); dt = dm; for (const r of piani) dt = Math.min(dt, dalMuro(r, x, z))
+    let ds = 1e9; for (const s of sentieri) ds = Math.min(ds, dalSegmento(s.p, x, z) - s.largo / 2)
+    const onda = 0.55 + 0.45 * Math.sin(x * 0.7 + z * 0.31) * Math.sin(z * 0.53 - x * 0.23), pestata = 1 - liscio(-0.1, 0.9, ds)
+    let spiazzo = -1e9; for (const r of tutti) { const q = Math.max(0, dalMuro(r, x, z) - bordo); spiazzo = Math.max(spiazzo, piano + r.y - q * pend * liscio(0, 1.4, q)) }
+    // il piano dello spiazzo, poi una scarpata che raggiunge il terreno
+    const base = Math.max(h, spiazzo)
+    const mucchio = dm < 2.6 ? cumulo * onda * Math.exp(-Math.max(0, dm - 0.05) / 0.62) * (1 - pestata) : 0, strada = via?.has(Math.floor(X / 4) * 8192 + Math.floor(Z / 4))
+    return { X, Z, y: strada ? h - 0.8 : base + 0.02 + mucchio - 0.05 * pestata, dm, dt, pestata, strada, vale: Math.max(liscio(0.0, 0.07, base + mucchio - h), Math.exp(-Math.max(0, dm - 0.4) / 0.7), pestata * 0.7) * (1 - liscio(orlo - 2.2, orlo - 0.6, dt)) }
+  }
+  for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) {
+    const x = x0 + i * passo, z = z0 + j * passo, f = forma(x, z); P[k * 3] = f.X; P[k * 3 + 1] = f.y + o.y; P[k * 3 + 2] = f.Z; tolto[k] = f.strada || f.vale < 0.01 || f.dt < -1.4 ? 1 : 0
+    ap.piste.vicina(f.X, f.Z, p); D[k * 3] = p.lat; D[k * 3 + 1] = Math.max(-4, Math.min(4, p.margine))
+    const b = 1 - 0.42 * Math.exp(-Math.max(0, f.dm) / 0.55), q = f.pestata * 0.12; C[k * 4] = b * (1 - q); C[k * 4 + 1] = b * (1 - q * 0.93); C[k * 4 + 2] = (b * 0.84 + 0.16) * (1 - q * 0.78); C[k * 4 + 3] = Math.min(1, f.vale)
+  }
+  for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) if (i < nx && j < nz) { const a = k, b = k + nx + 1, c = b + 1, d = k + 1; if (!(tolto[a] && tolto[b] && tolto[c] && tolto[d])) I.push(a, b, d, d, b, c) }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 4)); g.setAttribute('dati', new THREE.BufferAttribute(D, 3)); g.setIndex(I); g.computeVertexNormals()
+  const M = new THREE.Mesh(g, neveAttorno(ap)); M.receiveShadow = true; M.renderOrder = -1; G.add(M)
+  if (sentieri.length) { const s = vialetti(sentieri, (x, z) => forma(x, z).y); s.position.set(o.x, o.y, o.z); s.rotation.y = o.rot; G.add(s) }
+  return G
+}
+/** Nastri con le impronte, stesi sulla neve. */
+export function vialetti(sentieri, quota) {
+  const p = [], u = [], c = [], I = []
+  for (const { p: punti, largo } of sentieri) {
+    const Q = []; let s = 0
+    for (let i = 1; i < punti.length; i++) { const [a, b] = [punti[i - 1], punti[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 0.7)); for (let k = i === 1 ? 0 : 1; k <= n; k++) Q.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]) }
+    const b0 = p.length / 3
+    Q.forEach(([x, z], i) => { const [ax, az] = Q[Math.max(0, i - 1)], [bx, bz] = Q[Math.min(Q.length - 1, i + 1)], l = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / l, nz = (bx - ax) / l; if (i) s += Math.hypot(x - Q[i - 1][0], z - Q[i - 1][1]); for (let k = 0; k < 4; k++) { const t = (k / 3 - 0.5) * largo * 1.15, X = x + nx * t, Z = z + nz * t; p.push(X, quota(X, Z) + 0.03, Z); u.push(k / 3, s / 2.4); c.push(1, 1, 1, Math.min(1, i / 3, (Q.length - 1 - i) / 3)) } if (i) for (let k = 0; k < 3; k++) { const a = b0 + (i - 1) * 4 + k; I.push(a, a + 1, a + 5, a, a + 5, a + 4) } })
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setIndex(I); g.computeVertexNormals()
+  if (g.attributes.normal.getY(0) < 0) { for (let i = 0; i < I.length; i += 3) [I[i], I[i + 1]] = [I[i + 1], I[i]]; g.setIndex(I); g.computeVertexNormals() }
+  const m = new THREE.Mesh(g, materiali().orme.base); m.receiveShadow = true; m.renderOrder = 2; return m
+}
+/** Il punto da cui allontanarsi se (x, z) del mondo sta dentro i muri del rifugio `c` ({ p, rot, terra }). */
+export function urtoMuri(c, x, z) {
+  const dx = x - c.p[0], dz = z - c.p[1]; if (Math.abs(dx) > 55 || Math.abs(dz) > 55) return null
+  if (!c.terra) return Math.hypot(dx, dz) < 7.5 ? c.p : null
+  const k = Math.cos(c.rot), s = Math.sin(c.rot), u = dx * k - dz * s, v = dx * s + dz * k
+  for (const r of c.terra.muri) {
+    if (dalMuro(r, u, v) > 0.6) continue
+    const g = Math.cos(r.g), h = Math.sin(r.g), a = (u - r.x) * g - (v - r.z) * h, b = (u - r.x) * h + (v - r.z) * g, A = Math.max(0, r.w - 1.5), B = Math.max(0, r.d - 1.5), ca = Math.max(-A, Math.min(A, a)), cb = Math.max(-B, Math.min(B, b))
+    const U = r.x + ca * g + cb * h, W = r.z - ca * h + cb * g; return [c.p[0] + U * k + W * s, c.p[1] - U * s + W * k]
+  }
+  return null
+}

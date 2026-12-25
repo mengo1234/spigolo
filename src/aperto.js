@@ -1,14 +1,14 @@
 // Racines mondo aperto: il rilievo vero, le piste, gli impianti e i rifugi alle loro coordinate (x = est, z = sud).
 import * as THREE from 'three'
 import { Bosco } from './alberi.js'
-import { Impianti, stazione, scarpata, annesso, ANNESSI, cupolaMondo } from './impianti.js'
+import { Impianti, stazione, annesso, ANNESSI, cupolaMondo } from './impianti.js'
 import { seggiola, cabina, targaCabina, genteSeduta, genteCabina, sciSeduti } from './veicoli.js'
 import { fune } from './funi.js'
 import { cartelliPiloni, cannoni } from './arredo.js'
 import { folla, materialeGente } from './folla.js'
 import { inverno } from './ombre.js'
 import { creaRifugio } from './rifugio.js'
-import { INGOMBRO } from './rifugi-veri.js'
+import { appoggia, urtoMuri } from './appoggio.js'
 import { Paese, posaRifugi, livella } from './paese.js'
 import { Paesaggio, scaricaPaesaggio, GLSL_ROCCIA } from './paesaggio.js'
 
@@ -337,7 +337,7 @@ export class Aperto {
     if (f) for (let k = 0; k < f.length; k += 5) if (Math.abs(f[k] - x) < 1.2 && Math.abs(f[k + 2] - z) < 1.2) return [f[k], f[k + 2]]
     for (const imp of this.impianti) for (const p of imp.piloni) if (Math.abs(p.x - x) < 1.1 && Math.abs(p.z - z) < 1.1) return [p.x, p.z]
     for (const c of this.cannoni) for (const p of c.lista) if (Math.abs(p.x - x) < 0.9 && Math.abs(p.z - z) < 0.9) return [p.x, p.z]
-    for (const r of this.M.rifugi) if (Math.hypot(r.p[0] - x, r.p[1] - z) < (INGOMBRO[r.n] ?? 7.5)) return r.p
+    for (const c of this.case) { const q = urtoMuri(c, x, z); if (q) return q }
     for (const i of this.impianti) for (const a of i.annessi) if (Math.hypot(a.x - x, a.z - z) < Math.min(a.D.w, a.D.d) / 2 + 1) return [a.x, a.z]
     return this.paese?.urto(x, z) ?? this.paesaggio.urto(x, z)
   }
@@ -518,7 +518,6 @@ export class Aperto {
       const rot = r.rot ?? (best && d2 < 160 ? Math.atan2(best[0] - r.p[0], best[1] - r.p[1]) : Math.atan2(this.grezza(r.p[0] - 6, r.p[1]) - this.grezza(r.p[0] + 6, r.p[1]), this.grezza(r.p[0], r.p[1] - 6) - this.grezza(r.p[0], r.p[1] + 6)))
       return { ...r, rot, o: null }
     })
-    this.neveCase = new THREE.MeshStandardMaterial({ color: 0xeef3fa, roughness: 0.93 })
   }
   aggiornaRifugi(x, z, tutto) {
     let fatti = 0
@@ -527,11 +526,12 @@ export class Aperto {
       if (!c.o && (tutto || (d < 900 && !fatti))) {
         fatti++
         const R = creaRifugio(c.n); R.position.set(c.p[0], this.altezza(c.p[0], c.p[1]) - 0.15, c.p[1]); R.rotation.y = c.rot
-        const piazzale = scarpata((a, b) => this.altezza(a, b), R, ...(c.piazzale ?? [10.5, -5, 11]), this.neveCase); piazzale.position.copy(R.position); piazzale.rotation.y = c.rot
+        c.terra = R.userData.terra; c.distanza = R.userData.distanza
         const t = this.scritta(c.n); t.position.set(0, c.alta ?? 9.5, 0); t.scale.set(10, 1.9, 1); R.add(t)
-        c.o = new THREE.Group(); c.o.add(R, piazzale); this.scena.add(c.o)
+        c.o = new THREE.Group(); c.o.add(R); this.scena.add(c.o)
       }
-      if (c.o) c.o.visible = d < 1500
+      if (c.o && !c.neve && (tutto || fatti < 1)) { fatti++; c.o.add((c.neve = appoggia(this, { x: c.p[0], y: c.o.children[0].position.y, z: c.p[1], rot: c.rot }, c.terra))) } // la neve attorno al passo dopo: niente scatti
+      if (c.o) { c.o.visible = d < 1500; c.distanza?.(d) }
     }
   }
   scritta(testo, tinta = null) {

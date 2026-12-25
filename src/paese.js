@@ -3,29 +3,33 @@
 import * as THREE from 'three'
 import { inverno } from './ombre.js'
 import { segnaStrade } from './impianti.js'
-import { CASE_VERE } from './case-vere.js'
+import { CASE_VERE as TUTTE } from './case-vere.js'
+import { TOLTE } from './case-segni.js'
 import { strade, materialiStrade, Tela } from './strade.js'
 
 /** Il posto vero di ogni rifugio: punto, verso del davanti (gradi), raggio spianato, piazzale [mezza larghezza, da, a], altezza del nome. */
 const POSTI = {
-  Kalcheralm: { p: [1344, 245], g: -28, raggio: 19, piazzale: [12.5, -9, 14] },
-  Saxnerhütte: { p: [-1140, 650], g: -12, raggio: 19, piazzale: [14, -10, 15] },
-  Waldhütte: { p: [-170, 441], g: -30, raggio: 19, piazzale: [13, -7, 11] },
-  'Midls Kostn': { p: [-158, -956], g: -25 },
-  'Wasserfaller Alm': { p: [-606, 782], g: -63, raggio: 19, piazzale: [14, -9, 16] },
-  Edelweisshütte: { p: [1237, 1446], g: 59 },
-  'Panorama-Hütte': { p: [1316, 1349], g: 30, piazzale: [8, -6, 7] },
-  Jaufenalm: { p: [565, 1832], g: -35 },
-  Enzianhütte: { p: [-139.5, 1556], g: -8 },
-  'Bergrestaurant Rinneralm': { p: [68, 408], g: -10, raggio: 31, piazzale: [23, -17, 22], alta: 17.5 },
-  Flecknerhütte: { p: [-1432, 1448], g: 3 },
-  "Ratschingser Stub'n": { p: [219, -1313], g: -20, piazzale: [9, -5, 10] },
-  'Pizzeria zum Sepp': { p: [794, -1427], g: 10, alta: 12.5, piazzale: [9, -5, 8] },
-  'Tenne Lodges': { p: [62, -1389], g: 12, alta: 13, piazzale: [17, -5, 6] },
+  Kalcheralm: { p: [1344, 245], g: -28, raggio: 19, piazzale: [12.5, -9, 14], alta: 10.8 },
+  Saxnerhütte: { p: [-1140, 650], g: -12, raggio: 19, piazzale: [14, -10, 15], alta: 9.8 },
+  Waldhütte: { p: [-170, 441], g: -30, raggio: 19, piazzale: [13, -7, 11], alta: 10 },
+  'Midls Kostn': { p: [-158, -956], g: -25, alta: 17 },
+  'Wasserfaller Alm': { p: [-606, 782], g: -63, raggio: 19, piazzale: [14, -9, 16], alta: 11.5 },
+  Edelweisshütte: { p: [1237, 1446], g: 59, alta: 10 },
+  'Panorama-Hütte': { p: [1316, 1349], g: 30, piazzale: [8, -6, 7], alta: 8.6 },
+  Jaufenalm: { p: [565, 1832], g: -35, alta: 13 },
+  Enzianhütte: { p: [-139.5, 1556], g: -8, alta: 14.5 },
+  'Bergrestaurant Rinneralm': { p: [68, 408], g: -10, raggio: 31, piazzale: [23, -17, 22], alta: 15.5 },
+  Flecknerhütte: { p: [-1432, 1448], g: 3, alta: 14 },
+  "Ratschingser Stub'n": { p: [219, -1313], g: -20, piazzale: [9, -5, 10], alta: 11.5 },
+  'Pizzeria zum Sepp': { p: [794, -1427], g: 10, alta: 17, piazzale: [9, -5, 8] },
+  'Tenne Lodges': { p: [62, -1389], g: 12, alta: 18.5, piazzale: [17, -5, 6] },
 }
 export function posaRifugi(rifugi) {
   for (const r of rifugi) { const q = POSTI[r.n]; if (q) Object.assign(r, { p: [...q.p], rot: q.g * Math.PI / 180, raggio: q.raggio, piazzale: q.piazzale, alta: q.alta }) }
 }
+
+/** Le impronte da costruire: senza quelle che fanno già parte dei modelli dei rifugi. */
+const CASE_VERE = TUTTE.filter(([x, z]) => !TOLTE.some(([a, b]) => Math.hypot(a - x, b - z) < 3))
 
 // ───────── Il paese. Ogni tavola è un riquadro di mappa: [centro x, centro z], 0,345 m per punto.
 const TAVOLE = { c: [145.7, -1401], e: [550, -1390], u: [955, -1420], w: [-260, -1420], o: [-600, -1450], s: [145, -1190], n: [300, -1640] }
