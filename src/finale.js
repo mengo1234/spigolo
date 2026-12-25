@@ -50,6 +50,12 @@ export class Finale {
     this.cartelli = togliBollini(this.mondo.scena) // niente bollini sul finale
     S.d.caduta = null; S.d.trick = null; return true
   }
+  /** Da che parte guardare: in mezzo ai lupi più vicini, piano. */
+  cerca(dt) {
+    const l = this.lupi?.lupi, { rif } = this; if (!l?.length) return; let x = 0, z = 0; for (const b of l) { const dx = b.x - rif.x, dz = b.z - rif.z, w = 1 / (dx * dx + dz * dz + 1); x += dx * w; z += dz * w }
+    const a = Math.atan2(x, z); let D = 0; for (const b of l) D += Math.hypot(b.x - rif.x, b.z - rif.z) / l.length; this.lontani = D; if (this.dove === null) this.dove = a; else this.dove += Math.atan2(Math.sin(a - this.dove), Math.cos(a - this.dove)) * (1 - Math.exp(-dt * 1.6))
+  }
+  zoom(k) { const c = this.scena?.c; if (c && Math.abs(c.zoom - k) > 1e-3) { c.zoom = k; c.updateProjectionMatrix() } }
   /** Quando il fiato è corto: i lupi devono essere già scesi dalla rete, prima della notte. */
   prepara() {
     const A = this.mondo.animali; if (!A?.disegno || this.arriva || A.disegno.specie.has('lupo')) return
@@ -68,9 +74,9 @@ export class Finale {
     this.notte.imposta(sfuma(1.2, 7, t), dt); this.notte.nevica(t > 1.6, dt, scena.c, scena.t)
     this.una('cuore1', 2.7, () => cuore(s, 0.34)); this.una('cuore2', 4.2, () => cuore(s, 0.28)); this.una('cuore3', 6, () => cuore(s, 0.2)); this.una('neve', 5.6, () => this.gioco.neve())
     this.una('ulula', 4.4, () => { ulula(s, 0, 1, 0.75); ulula(s, 1.5, 1.19, 0.5); ulula(s, 2.4, 0.86, 0.35) }); this.una('voce', 5.9, () => A.voce.di('Lupi…', { forza: true }))
-    this.una('branco', 1.9, () => { this.lupi = M.animali?.branco?.({ x: rif.x, z: rif.z, quanti: 5 }) ?? null }) // i lupi veri: src/animali-branco.js. Partono dal bosco, lontano, e ci mettono qualche secondo
-    if (this.dove === null) { const l = this.lupi?.lupi?.[0]; if (l) this.dove = Math.atan2(l.x - rif.x, l.z - rif.z) }
-    if (M.animali) M.animali.notte = sfuma(2.4, 6, t) // gli occhi che si accendono
+    this.una('branco', 1.9, () => { this.lupi = M.animali?.branco?.({ x: rif.x, z: rif.z, quanti: 5, da: 26 }) ?? null }) // i lupi veri: src/animali-branco.js. Partono dal bosco, lontano, e ci mettono qualche secondo
+    this.cerca(dt)
+    if (M.animali) M.animali.notte = sfuma(2.4, 4.5, t) + 1.3 * sfuma(4.5, 6, t) * (1 - sfuma(8.2, 8.7, t)) // gli occhi che si accendono fra gli alberi, più forti del solito
     this.una('corre', 7.6, () => { this.lupi?.corre(rif.x, rif.z); ringhia(s, 0.6, 1, 0.13); ringhia(s, 1.7, 1.2, 0.17) }); this.una('ringhia', 9.6, () => { ringhia(s, 0, 1.1, 0.2); ringhia(s, 0.7, 0.9, 0.18) })
     this.una('attacca', 8.7, () => this.lupi?.attacca()); this.una('addosso', 10.4, () => { for (let i = 0; i < 6; i++) ringhia(s, i * 0.33, 0.6 + 0.3 * Math.random(), 0.24) })
     this.una('sangue', 11.3, () => { if (this.io.sangue === false) return; this.rosso ??= macchia(); const g = this.rosso.geometry.attributes.position, y0 = M.altezza(rif.x, rif.z); this.rosso.position.set(rif.x, y0, rif.z); for (let i = 0; i < g.count; i++) g.setY(i, M.altezza(rif.x + g.getX(i), rif.z + g.getZ(i)) - y0 + 0.05); g.needsUpdate = true; this.rosso.geometry.computeVertexNormals(); M.scena.add(this.rosso) })
@@ -87,11 +93,11 @@ export class Finale {
   ripresa(pos, mira) {
     const t = this.t, { rif } = this, M = this.mondo, bosco = this.dove ?? this.bosco(), davanti = Math.atan2(Math.sin(rif.rotta), -Math.cos(rif.rotta))
     const giro = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k
-    const via = this.via ??= this.sgombra(bosco + Math.PI + 0.32), a = giro(giro(davanti + Math.PI, davanti + 0.75, sfuma(0.4, 3, t)), via, sfuma(3.8, 5.9, t)) + 0.05 * (t - 6) * sfuma(6, 9, t)
+    const via = this.dove === null ? bosco + Math.PI + 0.32 : (this.via ??= this.sgombra(bosco + Math.PI + 0.16)), a = giro(giro(davanti + Math.PI, davanti + 0.75, sfuma(0.4, 3, t)), via, sfuma(3.8, 5.9, t)) + 0.05 * (t - 6) * sfuma(6, 9, t)
     const r = 4.9 - 1.5 * sfuma(0.4, 3, t) + 1.2 * sfuma(3.8, 5.6, t) + 3 * sfuma(7.4, 10.2, t) + 8.5 * sfuma(10.5, 12.8, t), h = 1.9 - 0.75 * sfuma(0.4, 3, t) - 0.42 * sfuma(4, 5.6, t) + 1.97 * sfuma(7.4, 10.2, t) + 8 * sfuma(10.5, 12.8, t)
     const x = rif.x + Math.sin(a) * r, z = rif.z + Math.cos(a) * r, y0 = M.altezza(rif.x, rif.z), k = sfuma(0.2, 1.8, t)
     V.set(x, Math.max(y0 + h, M.altezza(x, z) + 0.75 + 0.1 * r), z); pos.lerp(V, k)
-    const occhi = sfuma(5, 6.4, t) * (1 - sfuma(8.4, 10.4, t)), verso = occhi * 8; V.set(rif.x + Math.sin(bosco) * verso, y0 + 0.95 - 0.55 * sfuma(3, 6, t) + occhi * (this.scena.verticale ? 2.1 : 1.9), rif.z + Math.cos(bosco) * verso); mira.lerp(V, k); this.muso(t, pos, mira)
+    const occhi = sfuma(5, 6.4, t) * (1 - sfuma(8.4, 10.4, t)), verso = occhi * (this.lontani ?? 20), mx = rif.x + Math.sin(bosco) * verso, mz = rif.z + Math.cos(bosco) * verso, giu = y0 + 0.95 - 0.55 * sfuma(3, 6, t); V.set(mx, giu + (M.altezza(mx, mz) + 0.4 - giu) * occhi, mz); mira.lerp(V, k); this.muso(t, pos, mira); this.zoom(this.stretta || this.saltato ? 1 : 1 + 1.5 * sfuma(6.1, 8.6, t) * (t < 8.75)) // si stringe sul bosco, dove si accendono gli occhi
   }
   /** Un secondo e mezzo sul capobranco: la camera corre bassa davanti al muso, poi si torna lontano. */
   muso(t, pos, mira) {
@@ -108,7 +114,7 @@ export class Finale {
     for (let i = 0; i < 17; i++) { const w = a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.24; let v = i * 0.5; for (const r of [1.5, 3, 4.6, 6.5, 9, 12, 15]) { const u = x + Math.sin(w) * r, q = z + Math.cos(w) * r, h = M.altezza(u, q) - y, occhio = 0.5 + r * 0.12 + Math.max(0, r - 6) * 0.45; if (h > occhio) v += 4 + h - occhio; if (M.urto(u, q) || M.paese?.occupato(u, q)) v += 7; if (r < 9) v += 3 * (M.coperto(u, q) > 0.35) } if (v < voto) { voto = v; meglio = w } } return meglio
   }
   chiudi(sveglia = false) {
-    if (!this.attivo) return; this.attivo = false; this.saltato = false; this.cartelli = rimettiBollini(this.cartelli); this.lupi?.togli(); this.lupi = null; if (this.mondo.animali) { this.mondo.animali.notte = 0; this.mondo.animali.tregua = 200 } if (this.rosso) this.mondo.scena.remove(this.rosso)
+    if (!this.attivo) return; this.attivo = false; this.saltato = false; this.zoom(1); this.cartelli = rimettiBollini(this.cartelli); this.lupi?.togli(); this.lupi = null; if (this.mondo.animali) { this.mondo.animali.notte = 0; this.mondo.animali.tregua = 200 } if (this.rosso) this.mondo.scena.remove(this.rosso)
     this.notte.spegni(); this.notte.nevica(false); this.k = 0; document.body.classList.remove('allaFine', 'grigio'); this.box.classList.remove('su'); vivo.lascia('finale')
     if (sveglia) { vivo.manda('fine', { come: 'lupi' }); this.svegliati(this.persi) }
   }
