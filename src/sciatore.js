@@ -385,6 +385,7 @@ export class Sciatore {
       verso(l * 0.75 * oltre, -giu, (-0.66 + 1.05 * passato) * oltre, limita((p.punta?.[i] ?? 0) * 1.3, 0, 1))
       verso(l * 0.75, 0.12, 0.66, p.presa?.[i] ?? 0)
       if (p.sede) { const { w, appesi } = p.sede; if (appesi) verso(l * 0.1, -1, -0.1, w); else verso(l * 0.12, -giu, -oltre, w) } // da seduti: penzolano fuori dalle ginocchia, o puntano sul pavimento della cabina
+      verso(l * 0.38, -1, -0.12, p.ciondola?.[i] ?? 0) // la mano fa altro: il bastone pende dal laccio
       if (C) voluta.lerp(vec(C.as[i]), k)
       this.impugna(i, polso, v, voluta, sciolto * (1 - k), p.sede?.appesi ? p.sede.w : 0); if (kT(i) > 0.02) this.afferra(i, polso, v, T[i], p); else if (!C && p.appeso?.[i] > 0.02) this.appendi(i, polso, p, limita(p.appeso[i], 0, 1))
       const b = this.bastoni[i], via = C ? C.cadute[i] : 0
