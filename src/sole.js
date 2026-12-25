@@ -97,7 +97,7 @@ export function ombraCartelli(colori, tipi, verso) {
     s.uniforms.uAlberi = { value: colori }
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 albero; attribute vec2 specie; varying vec2 vAl;')
       .replace('#include <begin_vertex>', `vAl=vec2((specie.x+position.x+.5)/${tipi}.,position.y);
-        vec3 transformed=albero.xyz+vec3(${(verso.z / h).toFixed(4)}*position.x*.72,position.y*1.1-.06,${(-verso.x / h).toFixed(4)}*position.x*.72)*albero.w;`)
+        float lg=specie.x<2.5?.65:.72; vec3 transformed=albero.xyz+vec3(${(verso.z / h).toFixed(4)}*position.x*lg,position.y*1.1-.06,${(-verso.x / h).toFixed(4)}*position.x*lg)*albero.w;`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uAlberi; varying vec2 vAl;')
       .replace('#include <alphatest_fragment>', 'if(texture2D(uAlberi,vAl).a<.4) discard;')
   }

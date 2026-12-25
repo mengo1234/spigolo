@@ -53,7 +53,7 @@ def impacca(h):
     q = np.clip(np.round((h - 500) * 10), 0, 65535).astype(np.int64)
     d = np.diff(np.concatenate([np.zeros((q.shape[0], 1), np.int64), q], axis=1), axis=1)   # differenze lungo la riga: si comprimono bene
     return (d % 65536).astype('<u2').tobytes()
-with open(os.path.join(USCITA, 'rilievo.dat'), 'wb') as f: f.write(gzip.compress(impacca(vicino) + b''.join(impacca(a['h']) for a in anelli), 9, mtime=0))
+with open(os.path.join(USCITA, 'rilievo.dat'), 'wb') as f: f.write(gzip.compress(impacca(vicino), 9, mtime=0))   # le montagne lontane stanno in paesaggio.dat
 
 # x = est, z = sud (come nel gioco)
 loc = lambda e, n: [round(e - CE, 1), round(CN - n, 1)]

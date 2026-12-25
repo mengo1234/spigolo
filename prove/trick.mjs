@@ -29,8 +29,11 @@ const prova = async (fa, nome) => {
   const id = await p.evaluate((fa) => { const t = __s.S.d.trick?.t; if (t && fa) attore.posa(t.posa); return t?.id }, fa)
   await dormi(350); await foto(`t_${nome}_anteprima`)
   await p.waitForFunction("__s.S.d.aria > 0.35", { timeout: 8000, polling: 'raf' }).catch(() => {}); await foto(`t_${nome}_volo`)
+  // riuscita la figura si scende piegando le ginocchia, come si deve: a gambe dritte da un salto lungo si cade, ed è giusto
+  const visto = p.waitForFunction(() => { const c = document.getElementById('avviso').textContent; return /\+500|mancato/.test(c) && c }, { timeout: 8000, polling: 'raf' }).then((h) => h.jsonValue()).catch(() => 'nessun esito')
+  if (fa) { await p.waitForFunction("!__s.S.d.trick || __s.S.d.trick.fatto", { timeout: 8000, polling: 'raf' }).catch(() => {}); await p.evaluate(() => attore.posa({ piega: 62, bustoAvanti: 34 })) }
   await p.waitForFunction("!__s.S.d.trick", { timeout: 8000 }).catch(() => {}); await dormi(500); await foto(`t_${nome}_dopo`)
-  console.log(nome, id, '→', await p.evaluate(() => [document.getElementById('avviso').textContent, __s.S.d.caduta?.causa ?? 'in piedi', __s.S.fase].join(' | ')))
+  console.log(nome, id, '→', await visto, '|', await p.evaluate(() => [document.getElementById('avviso').textContent, __s.S.d.caduta?.causa ?? 'in piedi', __s.S.fase].join(' | ')))
   await p.evaluate(() => attore.posa({})); await dormi(4000)
 }
 await prova(true, 'fatto1'); await prova(false, 'niente')

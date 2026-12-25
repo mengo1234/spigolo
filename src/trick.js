@@ -7,23 +7,28 @@ export const TRICK = [
   { id: 'stella', nome: 'STELLA', come: 'Braccia larghe',
     ok: (m) => m.manoS.larga > 0.55 && m.manoD.larga > 0.55 && m.manoS.alta > 0.7 && m.manoD.alta > 0.7,
     figura: { bs: 'M60 46 L38 42 L16 36', bd: 'M60 46 L82 42 L104 36', gs: 'M60 78 L38 92 L22 112', gd: 'M60 78 L82 92 L98 112' },
-    posa: { base: 1.55, braccia: { sopraS: [-1, 0.15, 0], sottoS: [-1, 0.25, 0], sopraD: [1, 0.15, 0], sottoD: [1, 0.25, 0] } } },
+    posa: { base: 1.55, braccia: { sopraS: [-1, 0.15, 0], sottoS: [-1, 0.25, 0], sopraD: [1, 0.15, 0], sottoD: [1, 0.25, 0] } },
+    volo: { piega: 10, bustoAvanti: 4, apre: 1, testaS: 8 } }, // volo: quello che fa solo lo sciatore sullo schermo
   { id: 'razzo', nome: 'RAZZO', come: 'Mani al cielo',
     ok: (m) => m.manoS.alta > 1.35 && m.manoD.alta > 1.35,
     figura: { bs: 'M60 46 L48 28 L46 8', bd: 'M60 46 L72 28 L74 8', gs: 'M60 78 L54 98 L53 118', gd: 'M60 78 L66 98 L67 118' },
-    posa: { piega: 8, bustoAvanti: 6, braccia: { sopraS: [-0.25, 0.97, 0.05], sottoS: [-0.05, 1, 0], sopraD: [0.25, 0.97, 0.05], sottoD: [0.05, 1, 0] } } },
+    posa: { piega: 8, bustoAvanti: 6, braccia: { sopraS: [-0.25, 0.97, 0.05], sottoS: [-0.05, 1, 0], sopraD: [0.25, 0.97, 0.05], sottoD: [0.05, 1, 0] } },
+    volo: { base: 0.6, bustoAvanti: -4, beccheggio: 7, testaS: 22 } },
   { id: 'grab', nome: 'GRAB', come: 'Tocca le ginocchia',
     ok: (m) => Math.max(m.manoS.basso, m.manoD.basso) < 0.45 && (m.piegaS + m.piegaD) / 2 > 25,
     figura: { bs: 'M60 56 L46 76 L48 96', bd: 'M60 56 L74 76 L72 96', gs: 'M60 82 L40 92 L48 116', gd: 'M60 82 L80 92 L72 116' },
-    posa: { piega: 92, bustoAvanti: 46, braccia: { sopraS: [-0.2, -0.75, 0.62], sottoS: [0, -0.95, 0.3], sopraD: [0.2, -0.75, 0.62], sottoD: [0, -0.95, 0.3] } } },
+    posa: { piega: 92, bustoAvanti: 54, braccia: { sopraS: [-0.12, -0.95, 0.15], sottoS: [0.3, -0.95, 0.12], sopraD: [0.12, -0.95, 0.15], sottoD: [-0.3, -0.95, 0.12] } },
+    volo: { piega: 100, raccolta: 1, bustoAvanti: 58, presa: 1, rollio: 9, giroSpalle: -16, testaS: 10, alta: [-0.8, 0.45, -0.25] } },
   { id: 'aereo', nome: 'AEREO', come: 'Un braccio su, uno giù',
     ok: (m) => Math.abs(m.manoS.alta - m.manoD.alta) > 0.9 && Math.max(m.manoS.alta, m.manoD.alta) > 1.05,
     figura: { bs: 'M60 46 L48 30 L40 10', bd: 'M60 46 L80 58 L98 72', gs: 'M60 78 L48 96 L40 116', gd: 'M60 78 L72 96 L80 116' },
-    posa: { base: 1.25, braccia: { sopraS: [-0.45, 0.89, 0], sottoS: [-0.3, 0.95, 0], sopraD: [0.75, -0.66, 0], sottoD: [0.75, -0.66, 0] } } },
+    posa: { base: 1.25, braccia: { sopraS: [-0.45, 0.89, 0], sottoS: [-0.3, 0.95, 0], sopraD: [0.75, -0.66, 0], sottoD: [0.75, -0.66, 0] } },
+    volo: { piega: 30, bustoAvanti: 8, apre: 0.55, rollio: 20, testaS: 6 } },
   { id: 'giro', nome: '360', come: 'Braccia tutte da un lato', gira: true,
     ok: (m) => Math.abs(m.giroSpalle) > 26,
     figura: { bs: 'M60 46 L80 50 L100 44', bd: 'M60 46 L82 60 L102 56', gs: 'M60 78 L52 98 L50 118', gd: 'M60 78 L68 98 L70 118' },
-    posa: { braccia: { sopraS: [0.3, -0.3, 0.9], sottoS: [1, 0.05, 0.3], sopraD: [0.9, -0.3, 0.3], sottoD: [0.7, 0.1, 0.7] } } },
+    posa: { braccia: { sopraS: [0.3, -0.3, 0.9], sottoS: [1, 0.05, 0.3], sopraD: [0.9, -0.3, 0.3], sottoD: [0.7, 0.1, 0.7] } },
+    volo: { piega: 66, raccolta: 0.55, bustoAvanti: 20 } },
 ]
 
 const disegno = (t) => {
@@ -69,20 +74,33 @@ export class Trick {
   }
 }
 
-/** La posa dello sciatore durante un trick: si vedono le tue braccia vere, e quando riesce la figura si fa piena. */
+const dolce = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t) }
+/** La posa dello sciatore durante un trick: si vedono le tue braccia vere, e quando riesce la figura si fa piena.
+ *  Poco prima di toccare la neve la figura si chiude e le gambe tornano sotto, pronte ad assorbire. */
 export function posaTrick(p, tua, T) {
   if (!T || T.fase === 'annuncio') return p
-  const k = T.fatto ? Math.min(1, (T.aria - 0.02) / 0.22) * (T.giu ? Math.max(0, 1 - T.giu / 0.2) : 1) : 0, V = T.t.posa
+  T.durata = T.giu ? T.durata : Math.max(T.durata ?? 0, T.aria + (p.tocca ?? 0.5))
+  const chiude = p.tocca === undefined ? 1 : dolce(p.tocca / 0.26)
+  const k = T.fatto ? dolce((T.aria - 0.02) / 0.24) * (T.giu ? Math.max(0, 1 - T.giu / 0.2) : 1) * chiude : 0, V = { ...T.t.posa, ...T.t.volo }
   const out = { ...p, braccia: tua.braccia ?? p.braccia }
   if (k <= 0) return out
-  for (const q of ['piega', 'bustoAvanti', 'base']) if (V[q] !== undefined) out[q] = (out[q] ?? 1) + (V[q] - (out[q] ?? 1)) * k
-  out.braccia = Object.fromEntries(Object.entries(out.braccia).map(([n, v]) => { const w = v.map((q, i) => q + (V.braccia[n][i] - q) * k), l = Math.hypot(...w) || 1; return [n, w.map((q) => q / l)] }))
+  for (const q of ['piega', 'bustoAvanti', 'base', 'apre', 'raccolta', 'rollio', 'beccheggio', 'giroSpalle', 'testaS']) if (V[q] !== undefined) { const da = out[q] ?? (q === 'base' ? 1 : 0); out[q] = da + (V[q] - da) * k }
+  if (V.presa) out.presa = [0, dolce((k - 0.25) / 0.75)]
+  const giro = T.t.gira ? avvita(T) : 0 // nel 360 le braccia si caricano da un lato, si chiudono al petto mentre giri e si riaprono per fermarti
+  out.braccia = Object.fromEntries(Object.entries(out.braccia).map(([n, v]) => {
+    let mira = V.braccia[n]
+    if (V.presa && n.endsWith('S')) mira = V.alta // la mano libera resta larga e alta, per l'equilibrio
+    if (T.t.gira) { const f = n.endsWith('S') ? -1 : 1, chiuso = n.startsWith('sopra') ? [f * 0.35, -0.8, 0.5] : [-f * 0.75, 0.35, 0.55], c = Math.sin(Math.PI * Math.min(1, giro * 1.15)) ** 0.7; mira = mira.map((q, i) => q + (chiuso[i] - q) * c) }
+    const w = v.map((q, i) => q + (mira[i] - q) * k), l = Math.hypot(...w) || 1; return [n, w.map((q) => q / l)] }))
+  if (T.t.gira) { out.testaG = (out.testaG ?? 0) - 48 * Math.sin(Math.PI * giro) * k; out.giroSpalle = (out.giroSpalle ?? 0) - (26 * Math.sin(Math.PI * Math.min(1, giro * 1.6)) * (giro < 0.625 ? 1 : 0)) * k } // la testa gira per prima e cerca l'atterraggio
   return out
 }
+
+/** Quanto del giro è fatto (0..1): parte deciso, finisce un attimo prima di toccare. */
+const avvita = (T) => { const k = Math.min(1, Math.max(0, T.aria / Math.max(0.5, (T.durata ?? 0.8) - 0.1))); return k * k * (3 - 2 * k) * 0.55 + (1 - (1 - k) ** 1.6) * 0.45 }
 
 /** Il 360: un giro intero mentre sei in aria, se l'hai fatto. */
 export function giraTrick(gruppo, T) {
   if (!T?.t.gira || !T.fatto || T.giu) return
-  const k = Math.min(1, T.aria / 0.75), morbido = k * k * (3 - 2 * k)
-  gruppo.rotateY(morbido * Math.PI * 2); gruppo.updateMatrixWorld()
+  gruppo.rotateY(-avvita(T) * Math.PI * 2); gruppo.updateMatrixWorld()
 }

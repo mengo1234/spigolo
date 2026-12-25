@@ -16,6 +16,8 @@ import { Pellicola } from './pellicola.js'
 import { ritaglia } from './sole.js'
 import { grana } from './grana.js'
 import { chiCompila } from './ombre.js'
+import { regolaNatura } from './natura.js'
+import { regolaPaesaggio } from './paesaggio-misure.js'
 import { apriOfficina } from './officina.js'
 import { folla } from './folla.js'
 
@@ -76,7 +78,7 @@ export class Scena {
     this.lavori = [
       () => { ritaglia(M.sole, Q, tranquillo); if (A?.sole) ritaglia(A.sole, Q, tranquillo) },
       () => { if (A?.dettaglio) A.dettaglio.value = Q.dettaglio; for (const m of [this.meteo, this.meteoAp]) m?.quanti(Q.fiocchi); for (const f of [this.fx, this.fxAp]) f?.quanto(Q.particelle, Q.tracce) },
-      () => A?.boschi?.misura(), () => A?.ombre?.regola(Q.lontane, tranquillo), ...qualita.avvisi(),
+      () => { if (A?.boschi) regolaNatura(A, Q.natura) }, () => { if (A?.boschi) regolaPaesaggio(A, Q.paesaggio) }, () => { for (const o of [this.tu, this.maestro]) if (tranquillo || (o.fine ?? 0) < 2) o.dettaglio(tranquillo ? Q.corpo : Math.min(1, Q.corpo)) }, () => A?.ombre?.regola(Q.lontane, tranquillo), ...qualita.avvisi(),
     ]
     if (tranquillo) { this.nitide(Q.aniso); for (const f of this.lavori) f(); this.lavori = [] }
   }

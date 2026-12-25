@@ -5,15 +5,23 @@
 export const NOMI = ['leggera', 'media', 'alta', 'ultra']
 /**
  * punti: milioni di punti disegnati, al massimo. scala: punti veri per punto dello schermo, al massimo. ombra: lato della mappa; raggio: metri attorno a te; morbida: sfumatura.
- * lontane: lato della mappa delle ombre lontane (boschi e case fino a 250 m), 0 = niente. alberi/gente/impianti/massi: distanze.
- * bosco: metri a cui finiscono gli alberi. neve: finezza dei tasselli. dettaglio: quanto lavora lo shader della neve (0-3).
+ * lontane: lato della mappa delle ombre lontane (boschi e case fino a 250 m), 0 = niente. gente/impianti: distanze.
+ * natura, paesaggio: le misure di natura.js e paesaggio-misure.js. corpo: finezza dello sciatore (0 = tutta). neve: finezza dei tasselli. dettaglio: quanto lavora lo shader della neve (0-3).
  * ao, bagliore, raggi: passate sull'immagine finita. particelle, fiocchi, tracce: quante. aniso: nitidezza delle trame di sbieco.
  */
 export const LIVELLI = {
-  leggera: { punti: 1.0, scala: 1, ombra: 1024, raggio: 30, morbida: 1.2, lontane: 0, alberi: 0.65, bosco: 800, gente: 0.6, impianti: 0.65, massi: 0.6, neve: 0.8, dettaglio: 0, ao: 0, bagliore: 0, raggi: 0, particelle: 0.45, fiocchi: 110, tracce: 420, aniso: 2 },
-  media: { punti: 2.1, scala: 1.4, ombra: 2048, raggio: 42, morbida: 1.8, lontane: 0, alberi: 0.85, bosco: 1100, gente: 0.85, impianti: 0.9, massi: 0.85, neve: 1, dettaglio: 1, ao: 0, bagliore: 0, raggi: 0, particelle: 0.75, fiocchi: 260, tracce: 800, aniso: 4 },
-  alta: { punti: 3.2, scala: 1.6, ombra: 2048, raggio: 48, morbida: 2, lontane: 1024, alberi: 1, bosco: 1500, gente: 1, impianti: 1, massi: 1, neve: 1, dettaglio: 2, ao: 1, bagliore: 1, raggi: 0, particelle: 1, fiocchi: 420, tracce: 1100, aniso: 8 },
-  ultra: { punti: 5.6, scala: 2, ombra: 4096, raggio: 56, morbida: 2.4, lontane: 2048, alberi: 1.35, bosco: 2100, gente: 1.3, impianti: 1.4, massi: 1.3, neve: 1.35, dettaglio: 3, ao: 2, bagliore: 1, raggi: 1, particelle: 1.3, fiocchi: 640, tracce: 1100, aniso: 16 },
+  leggera: { punti: 1.0, scala: 1, ombra: 1024, raggio: 30, morbida: 1.2, lontane: 0, gente: 0.6, impianti: 0.65, neve: 0.8, dettaglio: 0, ao: 0, bagliore: 0, raggi: 0, particelle: 0.45, fiocchi: 110, tracce: 420, aniso: 2, corpo: 2,
+    natura: { alberiVicini: 20, alberiMedi: 62, alberiLontani: 800, sottobosco: 34, massi: 200, massiVicini: 42, contatti: 1, vento: 1, cascate: 0, neveFine: 0 },
+    paesaggio: { boscoLontano: 1900, nervature: 0, tramaRoccia: 256, tramaBosco: 256 } },
+  media: { punti: 2.1, scala: 1.4, ombra: 2048, raggio: 42, morbida: 1.8, lontane: 0, gente: 0.85, impianti: 0.9, neve: 1, dettaglio: 1, ao: 0, bagliore: 0, raggi: 0, particelle: 0.75, fiocchi: 260, tracce: 800, aniso: 4, corpo: 1,
+    natura: { alberiVicini: 26, alberiMedi: 80, alberiLontani: 1100, sottobosco: 56, massi: 280, massiVicini: 58, contatti: 1, vento: 1, cascate: 0.7, neveFine: 1 },
+    paesaggio: { boscoLontano: 2900, nervature: 1, tramaRoccia: 512, tramaBosco: 512 } },
+  alta: { punti: 3.2, scala: 1.6, ombra: 2048, raggio: 48, morbida: 2, lontane: 1024, gente: 1, impianti: 1, neve: 1, dettaglio: 2, ao: 1, bagliore: 1, raggi: 0, particelle: 1, fiocchi: 420, tracce: 1100, aniso: 8, corpo: 0,
+    natura: { alberiVicini: 30, alberiMedi: 94, alberiLontani: 1400, sottobosco: 70, massi: 330, massiVicini: 70, contatti: 1, vento: 1, cascate: 1, neveFine: 1 },
+    paesaggio: { boscoLontano: 3800, nervature: 1, tramaRoccia: 512, tramaBosco: 512 } },
+  ultra: { punti: 5.6, scala: 2, ombra: 4096, raggio: 56, morbida: 2.4, lontane: 2048, gente: 1.3, impianti: 1.4, neve: 1.35, dettaglio: 3, ao: 2, bagliore: 1, raggi: 1, particelle: 1.3, fiocchi: 640, tracce: 1100, aniso: 16, corpo: 0,
+    natura: { alberiVicini: 40, alberiMedi: 126, alberiLontani: 2000, sottobosco: 94, massi: 430, massiVicini: 92, contatti: 1, vento: 1, cascate: 1, neveFine: 1 },
+    paesaggio: { boscoLontano: 4800, nervature: 1, tramaRoccia: 512, tramaBosco: 512 } },
 }
 // Le tacche della regolazione: dentro un livello si tocca prima la finezza dell'immagine, che non si nota e costa molto.
 export const TACCHE = NOMI.flatMap((nome, l) => [0.8, 1].map((k) => ({ nome, k })))
@@ -21,8 +29,8 @@ export const taccaDi = (nome, k = 1) => NOMI.indexOf(nome) * 2 + (k < 1 ? 0 : 1)
 
 const ascolta = new Set()
 /**
- * Per i moduli nuovi. Chi rilegge le distanze a ogni giro usa `qualita.ora.alberi` (gente, impianti, massi…) e basta.
- * Chi deve rifare qualcosa si iscrive: `qualita.suCambio((Q) => natura.densita(Q.massi))`. La scena lo chiama a ogni cambio di livello,
+ * Per i moduli nuovi. Chi rilegge le distanze a ogni giro usa `qualita.ora.gente` (impianti…) e basta.
+ * Chi deve rifare qualcosa si iscrive: `qualita.suCambio((Q) => mioModulo.densita(Q.gente))`. La scena lo chiama a ogni cambio di livello,
  * uno per fotogramma mentre si scia e tutti insieme da fermi: dentro solo numeri (uniform, count, visible), mai `defines` o materiali nuovi.
  */
 export const qualita = { nome: 'media', ora: { ...LIVELLI.media }, suCambio(f) { ascolta.add(f); return () => ascolta.delete(f) }, avvisi: () => [...ascolta].map((f) => () => f(qualita.ora, qualita.nome)) }
