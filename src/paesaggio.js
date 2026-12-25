@@ -1,5 +1,6 @@
 // Il paesaggio naturale di Racines: rocce e massi dove il rilievo vero è aspro, le montagne lontane con le loro
 // forme e ombre, il lago dell'innevamento e i torrenti. Dati in public/racines da strumenti/paesaggio.py.
+import { scaricaOrizzonte, cartaOrizzonte, maglieOrizzonte } from './orizzonte.js'
 import { CASE_VERE } from './case-vere.js'
 import * as THREE from 'three'
 import { MASSI } from './massi.js'
@@ -17,14 +18,12 @@ const LAGO = [[376, 425], [408, 423], [436, 430], [464, 442], [490, 462], [510, 
 const QUOTA_LAGO = 1869.4
 
 export async function scaricaPaesaggio(base) {
-  const [J, g] = await Promise.all([fetch(base + 'paesaggio.json').then((r) => r.json()), fetch(base + 'paesaggio.dat').then((r) => r.arrayBuffer())])
+  const [J, g, orizzonte] = await Promise.all([fetch(base + 'paesaggio.json').then((r) => r.json()), fetch(base + 'paesaggio.dat').then((r) => r.arrayBuffer()), scaricaOrizzonte(base)])
   const primi = new Uint8Array(g, 0, 2), b = primi[0] === 0x1f && primi[1] === 0x8b ? await new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : g
   const n = J.fine.w * J.fine.h, L = J.lontano.w, res = new Int8Array(b, 0, n), roccia = new Uint8Array(b, n, n)
   const d = new DataView(b, 2 * n, L * L * 2), q = new Uint16Array(L * L) // differenze nei due versi: si rifanno le somme
   for (let j = 0; j < L; j++) { let s = 0; for (let i = 0; i < L; i++) { s = (s + d.getUint16((j * L + i) * 2, true)) & 0xffff; q[j * L + i] = (s + (j ? q[(j - 1) * L + i] : 0)) & 0xffff } }
-  const C = J.cinta, e = new DataView(b, 2 * n + L * L * 3), cinta = new Uint16Array(C.w * C.h)
-  for (let j = 0; j < C.h; j++) { let s = 0; for (let i = 0; i < C.w; i++) cinta[j * C.w + i] = s = (s + e.getUint16((j * C.w + i) * 2, true)) & 0xffff }
-  return { J, res, roccia, q, cinta, ombra: new Uint8Array(b, 2 * n + L * L * 2, L * L) }
+  return { J, res, roccia, q, orizzonte, ombra: new Uint8Array(b, 2 * n + L * L * 2, L * L) }
 }
 
 // ───────── Pezzi di shader in comune: pietra, cenge innevate, marmo
@@ -59,7 +58,7 @@ export class Paesaggio {
     for (let k = 0; k < this.lon.length; k++) this.lon[k] = dati.q[k] + 500 - h0
     this.liscia(this.lon, L.w) // le quote lontane sono al metro: senza questo passaggio i pendii verrebbero a gradini
     this.sponde()
-    this.U = { uRoccia: { value: tramaRoccia(PAESAGGIO.tramaRoccia) }, uRumore: { value: tramaRumore() }, uChiome: { value: tramaChiome() }, uMappa: { value: null }, uLontano: { value: null },
+    this.U = { uRoccia: { value: tramaRoccia(PAESAGGIO.tramaRoccia) }, uRumore: { value: tramaRumore() }, uChiome: { value: tramaChiome() }, uMappa: { value: null }, uLontano: { value: null }, uOrizzonte: { value: null },
       uMappaDa: { value: new THREE.Vector2(this.x0 - this.p / 2, this.z0 - this.p / 2) }, uMappaDim: { value: new THREE.Vector2(this.w * this.p, this.h * this.p) }, uLago: { value: new THREE.Vector2(...this.centro) },
       uLonDa: { value: L.x0 - L.passo / 2 }, uLonDim: { value: L.w * L.passo }, uTempo: { value: 0 },
       uBosco: { value: this.cartaBosco() }, uBoscoDa: { value: M.bosco.x0 - M.bosco.passo / 2 }, uBoscoDim: { value: M.bosco.w * M.bosco.passo }, uQuota0: { value: h0 }, uNerv: { value: PAESAGGIO.nervature } }
@@ -188,14 +187,14 @@ export class Paesaggio {
   materialeMontagne(cinta) {
     const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, envMapIntensity: 0.55 })
     m.onBeforeCompile = (s) => {
-      for (const n of ['uRoccia', 'uRumore', 'uChiome', 'uLontano', 'uLonDa', 'uLonDim', 'uBosco', 'uBoscoDa', 'uBoscoDim', 'uQuota0', 'uNerv']) s.uniforms[n] = this.U[n]
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vM, vNb;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvM=position; vNb=normal;')
+      for (const n of ['uRoccia', 'uRumore', 'uChiome', 'uLontano', 'uOrizzonte', 'uLonDa', 'uLonDim', 'uBosco', 'uBoscoDa', 'uBoscoDim', 'uQuota0', 'uNerv']) s.uniforms[n] = this.U[n]
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vM; ${cinta ? 'attribute vec2 aCarta; varying vec2 vCarta;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvM=position; ${cinta ? 'vCarta=aCarta;' : ''}`)
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vM, vNb; uniform sampler2D uLontano, uChiome, uBosco; uniform float uLonDa, uLonDim, uBoscoDa, uBoscoDim, uQuota0, uNerv;
+        varying vec3 vM; ${cinta ? 'uniform sampler2D uOrizzonte; varying vec2 vCarta;' : ''} uniform sampler2D uLontano, uChiome, uBosco; uniform float uLonDa, uLonDim, uBoscoDa, uBoscoDim, uQuota0, uNerv;
         ${GLSL_ROCCIA}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
-          ${cinta ? 'vec4 l=vec4(.5,.5,.5,0.); vec3 n0=normalize(vNb);' : `vec4 l=texture2D(uLontano,(vM.xz-uLonDa)/uLonDim);
-          vec3 n0; n0.xz=l.rg*2.-1.; n0.y=sqrt(max(.04,1.-dot(n0.xz,n0.xz)));`}
+          vec4 l=${cinta ? 'vec4(texture2D(uOrizzonte,vCarta).rgb,0.)' : 'texture2D(uLontano,(vM.xz-uLonDa)/uLonDim)'};
+          vec3 n0; n0.xz=l.rg*2.-1.; n0.y=sqrt(max(.04,1.-dot(n0.xz,n0.xz)));
           float dst=length(vViewPosition), cresta=l.b-.5, quota=vM.y+uQuota0, ripido=1.-n0.y;
           vec4 r1=texture2D(uRumore,vM.xz/610.), r2=texture2D(uRumore,vM.xz/137.);
           float mm=marmo(vM.xz);
@@ -251,15 +250,10 @@ export class Paesaggio {
     if (cinta) m.customProgramCacheKey = () => 'cinta'
     return m
   }
-  /** Oltre il confine: la catena dalla Zuckerhütl ai Tribulaun, cime vere e selle approssimate. */
+  /** Oltre il quadrato di 25,6 km: le catene vere fino a 60 km. */
   cinta() {
-    const C = this.D.J.cinta, h0 = this.ap.M.h0, q = this.D.cinta, pos = new Float32Array(C.w * C.h * 3), idx = []
-    for (let j = 0; j < C.h; j++) for (let i = 0; i < C.w; i++) {
-      const x = C.x0 + i * C.passo, z = C.z0 + j * C.passo, k = j * C.w + i, unito = j === C.h - 1 && Math.abs(x) <= -this.L0
-      pos.set([x, unito ? this.quotaLontana(x, z) : q[k] + 500 - h0, z], k * 3); if (i && j) idx.push(k - C.w - 1, k - 1, k - C.w, k - C.w, k - 1, k)
-    }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere()
-    const o = new THREE.Mesh(g, this.materialeMontagne(true)); o.matrixAutoUpdate = false; this.ap.scena.add(o); this.pezzi.push(o)
+    const O = this.D.orizzonte; this.U.uOrizzonte.value = cartaOrizzonte(O.carta)
+    for (const o of maglieOrizzonte(O, this.ap.M.h0, (x, z) => this.quotaLontana(x, z), this.materialeMontagne(true))) { this.ap.scena.add(o); this.pezzi.push(o) }
   }
   montagne() {
     this.cartaLontana()
