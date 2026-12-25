@@ -135,7 +135,7 @@ export function guarda(scena, S, dt, posaIdeale) {
     const giro = S.scene ? (S.k % 2 ? 1 : -1) * (0.62 - 0.95 * smooth(0, 1, e)) : 0.34 * Math.sin(S.tq * 0.32) * smooth(0, 3, S.tq), su = S.scene ? -0.2 + 0.1 * e : -0.14 + 0.05 * Math.sin(S.tq * 0.21) - 0.5 * (1 - smooth(1.2, 3.6, S.tq))
     pos = nel(POSTO, K ? -2.62 : -2.45, K ? -0.3 : 0.26); mira = pos.clone().add(V(Math.sin(yaw + giro) * 8, su * 8 + 8 * limita((i.quota(Math.min(L - 4, s + 24)) - y) / 24, -0.2, 0.5) * 0.8, Math.cos(yaw + giro) * 8)); fov = scena.verticale ? 72 : 60; svelta = 90; rolla = mia.rolla * 0.5
   } else if (quadro === 'dietro') { // da dietro e di fianco: la linea che sale e la cima che arriva
-    pos = F(4.6 - e * 1.2, 0.5 + e * 0.9, -6.4 - e * 1.4); mira = F(-0.4, -1.9, 5)
+    pos = sopra(F(4.6 - e * 1.2, 0.5 + e * 0.9, -6.4 - e * 1.4), 1.6); mira = F(-0.4, -1.9, 5)
   } else if (quadro === 'pilone') { // la testa del pilone ti sfila accanto
     const p = i.piloni.reduce((a, b) => (Math.abs(b.s - S.scene[S.k].da) < Math.abs(a.s - S.scene[S.k].da) ? b : a)); S.fisso ??= [p.x + lx * 7.4 + i.ux * 5.4, p.y - 0.4, p.z + lz * 7.4 + i.uz * 5.4]
     pos = V(...S.fisso); mira = F(0, -1.7, 0.6); fov += 4
@@ -147,7 +147,7 @@ export function guarda(scena, S, dt, posaIdeale) {
   } else if (quadro === 'alto') { pos = sopra(F(12.5 - e * 2.5, 4 + e * 1.6, -11 + e * 2.5), 4); mira = F(-0.6, -1.6, 2.6)
   } else if (quadro === 'arrivo') { // dietro le spalle, com'è mentre scii: da qui al comando non si stacca più
     ;({ pos, mira } = inseguitore(scena, S, dt, yaw, posto)); fov = scena.verticale ? 60 : 46; svelta = 14
-  } else { pos = F(4.6, -1.1, 6.2); mira = F(0, -2.6, -1.5) }
+  } else { pos = sopra(F(4.6, -1.1, 6.2), 1.6); mira = F(0, -2.6, -1.5) }
   if (quadro !== 'arrivo') scena.yaw = Math.atan2(i.ux, -i.uz)
   if (Math.abs(fov - scena.c.fov) > 0.05) { scena.c.fov = scena.salta || dentro ? fov : scena.c.fov + (fov - scena.c.fov) * (1 - Math.exp(-dt * 3)); scena.c.updateProjectionMatrix() }
   scena.inquadra(pos, mira, dt, svelta, rolla)
