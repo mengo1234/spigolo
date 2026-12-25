@@ -29,16 +29,16 @@ function foglio() {
   const via = (x, y, x0, w, metri, righe) => {
     const s = (x - x0) / w * metri, bordo = Math.min(s, metri - s), lento = n(x, y, 1 / 48, 1 / 128), medio = n(x + 40, y, 1 / 14, 1 / 32), fino = G[(x * 131 + y * 977) & 65535]
     // l'asfalto: grigio, più scuro dove passano le gomme, con rattoppi e macchie di bagnato
-    let l = 98 + 16 * (lento - 0.5) + 14 * (medio - 0.5) + 11 * (fino - 0.5)
+    let l = 104 + 6 * (lento - 0.5) + 9 * (medio - 0.5) + 11 * (fino - 0.5)
     let gomme = 0; for (const u of righe ? [1.35, 2.75, 4.25, 5.65] : [1.35, 3.15]) gomme = Math.max(gomme, Math.exp(-(((s - u) / (righe ? 0.34 : 0.4)) ** 2)))
-    l -= 20 * gomme * (0.6 + 0.8 * lento); if (righe && s > 4.1 && s < 5.4 && y > 300 && y < 470) l -= 12
+    l -= 15 * gomme * (0.85 + 0.3 * lento)
     col[0] = l; col[1] = l + 3; col[2] = l + 7
     const mista = (r, g, b, a) => { col[0] += (r - col[0]) * a; col[1] += (g - col[1]) * a; col[2] += (b - col[2]) * a }
     if (righe) { const usura = 0.55 + 0.4 * passo(0.25, 0.6, medio), riga = (q, m) => 1 - passo(m, m + 0.045, Math.abs(s - q)); mista(226, 228, 230, usura * Math.max(riga(0.42, 0.06), riga(metri - 0.42, 0.06), y % 512 < 256 ? riga(metri / 2, 0.06) : 0)) }
     // la neve: poltiglia grigia ai lati, un velo al centro; sulla stradina resta battuta fra le due carreggiate
     const orlo = (righe ? 0.16 : 0.34) + (righe ? 0.34 : 0.55) * n(x * 0.3, y + 200, 1 / 12, 1 / 64) + 0.16 * (medio - 0.5) + 0.05 * fino
     mista(140, 137, 131, 0.55 * (1 - passo(orlo, orlo + 0.3, bordo)))
-    if (!righe) { const v = (1 - passo(0.2, 0.8, gomme + 0.5 * (medio - 0.5))) * (0.55 + 0.45 * lento); mista(196, 202, 211, 0.88 * v) } else mista(190, 196, 206, 0.24 * passo(0.45, 0.85, lento) * (1 - gomme) * (0.4 + 0.6 * medio))
+    if (!righe) { const v = (1 - passo(0.2, 0.8, gomme + 0.5 * (medio - 0.5))) * (0.55 + 0.45 * lento); mista(196, 202, 211, 0.88 * v) } else mista(190, 196, 206, 0.16 * passo(0.3, 0.9, lento) * (1 - gomme) * (0.4 + 0.6 * medio))
     mista(222 + 8 * fino, 228 + 8 * fino, 237 + 8 * fino, 1 - passo(orlo - 0.14, orlo + 0.06, bordo))
   }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -118,6 +118,9 @@ function una({ p, largo }, id, q, altra) {
   const y0 = h.map((v) => v + 0.3 + id * 0.004 + (main ? 0.03 : 0))
   const N = p.map((_, k) => { const a = p[Math.max(0, k - 1)], b = p[Math.min(n - 1, k + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / L, (b[0] - a[0]) / L] })
   const su = (k, s, d) => [p[k][0] + N[k][0] * s * d, p[k][1] + N[k][1] * s * d]
+  // dove il terreno spunterebbe dall'asfalto (i tornanti uno sopra l'altro) la strada si alza di un palmo, con garbo
+  const alza = p.map((_, k) => { let t = 0; for (const s of [-0.95, -0.5, 0, 0.5, 0.95]) t = Math.max(t, q.suolo(...su(k, 1, s * m)) + 0.09 - y0[k]); return t > 0.6 ? 0 : t })
+  for (let k = 0; k < n; k++) y0[k] += Math.max(alza[k], 0.7 * Math.max(alza[k - 1] ?? 0, alza[k + 1] ?? 0), 0.35 * Math.max(alza[k - 2] ?? 0, alza[k + 2] ?? 0))
   // che cosa c'è ai due lati: a valle (parapetto), a monte (muretto e scarpata), in piano (neve spalata)
   const lati = [-1, 1].map((s) => {
     const diff = p.map((_, k) => q.suolo(...su(k, s, m + 7.5)) - y0[k]) // oltre la fascia spianata
