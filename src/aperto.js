@@ -195,7 +195,7 @@ export class Aperto {
     this.sole = new THREE.DirectionalLight(new THREE.Color(1, 0.86, 0.66), 4.5)
     this.sole.castShadow = true; this.sole.shadow.mapSize.set(2048, 2048)
     Object.assign(this.sole.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 260 })
-    this.sole.shadow.bias = -0.00006; this.sole.shadow.normalBias = 0.02; this.sole.shadow.radius = 2
+    this.sole.shadow.bias = -0.00006; this.sole.shadow.normalBias = 0.035; this.sole.shadow.radius = 2
     this.scena.add(this.sole, this.sole.target, new THREE.HemisphereLight(new THREE.Color(0.36, 0.56, 1), new THREE.Color(0.66, 0.68, 0.78), 0.85))
     this.ombre = new OmbreLontane(this.scena, this.sole, SOLE, { boschi: () => this.boschi.lontani.values() }) // dopo il sole: per lo shader la prima luce è lui
   }
