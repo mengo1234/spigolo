@@ -24,7 +24,7 @@ import { PERCHE } from './caduta.js'
 import { Trick } from './trick.js'
 import { frenando } from './frenata.js'
 import { riempiRacines, genteInPista, incontri } from './avventura.js'
-import { vivi, affamato, smetti } from './vita.js'
+import { vivi, affamato, smetti } from './sopravvivi.js'
 import { Progressi, MEDAGLIE, giornoDi } from './progressi.js'
 import { Aiuto } from './aiuto.js'
 import { Ombra } from './fantasma.js'
@@ -467,7 +467,7 @@ function ciclo(t) {
     if (S.m) S.fluida = morbida(S.fluida, adesso(performance.now()), 1 - Math.exp(-dt * 90))
     if (S.d) {
       if (S.giro) { const cambio = S.giro.passo(S.fluida, dt); if (cambio) risalita(cambio); if (!S.giro.salita) { const m = S.d.v * dt / 1000; S.km += m; if ((S.kmOra = (S.kmOra ?? 0) + m) > 0.1) { fatto('km', S.kmOra); S.kmOra = 0 } if (!S.demo) aiuto.passo(dt, S.d); accompagna(dt) } racconta(dt) } else S.d.passo(S.fluida, dt)
-      if (S.giro) vivi(S, dt, azioni, scena, io) // fiato, rifugi, zaino, notte: src/vita.js
+      if (S.giro) vivi(S, dt, azioni, scena, io) // fiato, rifugi, zaino, notte: src/sopravvivi.js
       if (!S.giro?.salita) incontri(S, dt, azioni)
       if (!S) return
       salti(dt); atterraggio(); if (S.giro) festeggia()

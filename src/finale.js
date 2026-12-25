@@ -6,7 +6,7 @@ import { Corpo3 } from './pose-vita.js'
 import { Notte } from './notte.js'
 import { SuoniGioco } from './suoni-gioco.js'
 import { branco, ulula, ringhia, cuore } from './lupi.js'
-import { togliBollini, rimettiBollini } from './scelta.js'
+import { togliBollini, rimettiBollini } from './scelta-corpo.js'
 
 const sfuma = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 export const TITOLO = 12.6, FINE = 15.4

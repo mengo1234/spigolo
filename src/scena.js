@@ -132,7 +132,7 @@ export class Scena {
     const pos = V(px, Math.max(quota - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira = V(x + fx * 5, quota + 5 * m + (this.verticale ? 0.75 : 1.05), z + fz * 5)
     gira(this, dt, pos, mira, x, z) // appena scesi dalla seggiovia
     d.regia?.(pos, mira) // valanga e botti spostano la camera (giochi.js)
-    d.ripresa?.(pos, mira) // rifugio e finale hanno la loro inquadratura (vita.js)
+    d.ripresa?.(pos, mira) // rifugio e finale hanno la loro inquadratura (sopravvivi.js)
     this.inquadra(pos, mira, dt, 9, d.spigolo * -0.0016 - (d.derapata ?? 0) * 0.018 + (d.rollio ?? 0)); this.scuoti(d, giu)
   }
 

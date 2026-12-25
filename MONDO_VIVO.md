@@ -39,10 +39,10 @@ Chi ha bisogno di un gesto non legge né la fotocamera né i tasti: ascolta `viv
 
 Il joystick manda i suoi comandi da `src/comandi.js`; quelli del corpo li manda il modulo che li inventa, passando da `src/gesti.js`. In prova si simulano con `vivo.manda('comando', …)`.
 
-Il corpo: `src/scelta.js` manda `si` e `no` (piegarsi e tenere) e `zaino`. Chi deve far scegliere usa `new Scelta()` e chiama `passo(m, dt)` solo mentre la scelta è aperta.
+Il corpo: `src/scelta-corpo.js` manda `si` e `no` (piegarsi e tenere) e `zaino`. Chi deve far scegliere usa `new Scelta()` e chiama `passo(m, dt)` solo mentre la scelta è aperta.
 
 ## Stanchezza, rifugi, zaino, finale
-`src/vita.js` tiene insieme tutto: `vivi` a ogni quadro, `smetti` quando si esce, `affamato(S)` prima di scegliere la meta della guida, `dentro()` per le prove.
+`src/sopravvivi.js` tiene insieme tutto: `vivi` a ogni quadro, `smetti` quando si esce, `affamato(S)` prima di scegliere la meta della guida, `dentro()` per le prove.
 - `src/fiato.js` energia, caldo e giri di testa; `src/dispensa.js` cibi, prezzi e carte dei rifugi (solo numeri: si provano da riga di comando).
 - `src/bancone.js`, `src/locanda.js`, `src/lavoretto.js` il banco, il menu e il vassoio; `src/zaino.js` lo zaino; `src/finale.js`, `src/notte.js`, `src/lupi.js` la notte e i lupi di riserva.
 - `src/scultura.js` è la bottega dei modelli morbidi: forme fuse, tornio, legno, vetro, pasta. Va bene per qualunque oggetto nuovo.
