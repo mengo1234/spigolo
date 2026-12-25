@@ -75,8 +75,19 @@ export class Posa {
     })
     this.video.srcObject = this.flusso
     await this.video.play()
-    this.attiva = true; this.ultimo = null; this.fps = 0
+    this.attiva = true; this.ultimo = null; this.fps = 0; this.bolla()
     this.scarto = null; this.collega(); this.ciclo(); this.tara()
+  }
+
+  /**
+   * Di quanti gradi la fotocamera guarda in su, dai sensori del telefono: senza chiedere permessi (dove servono, iPhone, non arriva niente e
+   * resta null). L'asse che esce dallo schermo si alza di asin(cos β · cos γ), come dalla matrice della specifica W3C.
+   */
+  bolla() {
+    this.alza = null; const verso = { user: 1, environment: -1 }[this.flusso.getVideoTracks()[0]?.getSettings?.().facingMode]
+    if (!verso || !matchMedia('(pointer: coarse)').matches) return // sui portatili gli assi sono quelli della tastiera
+    this.senti ??= (e) => { if (e.beta === null || e.gamma === null) return; const R = Math.PI / 180, a = this.verso * Math.asin(Math.cos(e.beta * R) * Math.cos(e.gamma * R)) / R; this.alza = this.alza === null ? a : this.alza + (a - this.alza) * 0.1 }
+    this.verso = verso; addEventListener('deviceorientation', this.senti)
   }
 
   /** La via diretta: le immagini vanno dalla fotocamera al riconoscimento senza aspettare la pagina, che intanto disegna. */
@@ -137,5 +148,5 @@ export class Posa {
     } catch (e) { console.warn('[posa]', e?.message ?? e); return !si }
   }
 
-  spegni() { this.attiva = false; this.via = ''; clearTimeout(this.guardia); this.worker?.postMessage({ tipo: 'basta' }); this.flusso?.getTracks().forEach((t) => t.stop()); this.flusso = null; this.video.srcObject = null }
+  spegni() { this.attiva = false; this.via = ''; if (this.senti) removeEventListener('deviceorientation', this.senti); clearTimeout(this.guardia); this.worker?.postMessage({ tipo: 'basta' }); this.flusso?.getTracks().forEach((t) => t.stop()); this.flusso = null; this.video.srcObject = null }
 }
