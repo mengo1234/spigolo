@@ -41,7 +41,7 @@ Chi ha bisogno di un gesto non legge né la fotocamera né i tasti: ascolta `viv
 Il joystick manda i suoi comandi da `src/comandi.js`; quelli del corpo li manda il modulo che li inventa, passando da `src/gesti.js`. In prova si simulano con `vivo.manda('comando', …)`.
 
 ## Animali
-`mondo.animali?.branco({ x, z, quanti })` torna `{ passo(dt), corre(x, z), attacca(), togli(), lupi }`. Se manca, chi lo chiede se la cava da solo. Questi lupi li muove solo il `passo(dt)` di chi li ha chiesti: si avvicinano fra gli alberi e girano attorno finché non si chiama `attacca()`. In più ci sono `modo` ('accosta', 'gira', 'attacca', 'via') e `addosso` (quanti sono arrivati).
+`mondo.animali?.branco({ x, z, quanti, da })` (`da`: da quanti metri partono, di solito 54) torna `{ passo(dt), corre(x, z), attacca(), togli(), lupi }`. Se manca, chi lo chiede se la cava da solo. Questi lupi li muove solo il `passo(dt)` di chi li ha chiesti: si avvicinano fra gli alberi e girano attorno finché non si chiama `attacca()`. In più ci sono `modo` ('accosta', 'gira', 'attacca', 'via') e `addosso` (quanti sono arrivati). Vengono avanti uniti e si aprono solo nell'ultimo tratto. `mondo.animali.notte` (0 giorno, 1 notte) accende gli occhi: lo scrive chi fa la notte. Gocce e pozze passano da `mondo.animali.tracce.metti(IMPRONTA.goccia | IMPRONTA.pozza, …)`: chi ha un sangue suo può prenderle da lì.
 
 `mondo.animali.mira(x, y, z, dx, dy, dz)` torna il primo animale sulla linea, `{ rif, x, y, z, dist, parte }`, o `null`. `parte` è 'testa', 'collo', 'cuore', 'corpo' o 'zampa'. I cani dei rifugi non si mirano né si colpiscono. Poi si manda `colpito` con `chi: 'animale'` e quel `rif`; `giu: true` abbatte, `giu: false` ferisce soltanto, senza `giu` decide il punto.
 
