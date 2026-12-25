@@ -8,7 +8,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Pro
 const p = await b.newPage(); await p.setViewport({ width: W, height: H })
 p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => /error|warn/i.test(m.type()) && !/404|toNonIndexed|Motivo/.test(m.text()) && console.log('·', m.text().slice(0, 900)))
 await p.goto('http://127.0.0.1:5410/'); await p.waitForFunction('window.__s?.scena', { timeout: 90000 })
-await p.waitForFunction("document.body.dataset.schermo === 'casa'", { timeout: 90000 })
+await p.waitForFunction("document.body.dataset.vivo", { timeout: 90000 })
 const t0 = Date.now(); await p.evaluate(() => document.getElementById('giretto').click())
 await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 120000 }).catch(async () => console.log('non parte', await p.evaluate(() => document.body.dataset.schermo)))
 console.log('avvio s', (Date.now() - t0) / 1000)

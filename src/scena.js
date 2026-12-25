@@ -2,10 +2,6 @@
 import { corica, posaCaduta } from './caduta.js'
 import { giraTrick, posaTrick } from './trick.js'
 import * as THREE from 'three'
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { Mondo, centro, SOLE } from './mondo.js'
 import { Effetti } from './effetti.js'
 import { Tracce } from './tracce.js'
@@ -13,11 +9,23 @@ import { GRANELLO, NUVOLA } from './spruzzi.js'
 import { Meteo, velo } from './meteo.js'
 import { vestiCielo } from './cielo.js'
 import { Sciatore, posaIdeale } from './sciatore.js'
-import { preparazione } from './ombre.js'
 import { limita } from './corpo.js'
 import { equilibra } from './vita.js'
 import { gira, guarda, lascia, raccorda } from './salita.js'
 import { Anima } from './anima.js'
+import { qualita, metti, macchina, indovina, taccaDi, TACCHE, LIVELLI, Regolatore, Cronometro, calma, turno } from './qualita.js'
+import { Pellicola } from './pellicola.js'
+import { ritaglia } from './sole.js'
+import { grana } from './grana.js'
+import { chiCompila } from './ombre.js'
+import { regolaNatura } from './natura.js'
+import { regolaPaesaggio } from './paesaggio-misure.js'
+import { MISURE } from './misure.js'
+import { apriOfficina } from './officina.js'
+import { folla } from './folla.js'
+
+// Impianti e bordi pista: le misure del livello alto, che ogni livello allunga o accorcia.
+const PIENE = { ...MISURE }, regolaMisure = (k) => { for (const n of ['piloniVicini', 'piloniLontani', 'cabineVicine', 'seggioleVicine', 'veicoliLontani', 'minuterie', 'figuranti', 'palineVicine', 'palineLontane', 'reti', 'corde', 'cartelloni', 'treccia', 'cannoni', 'guardrail', 'paramassi']) MISURE[n] = PIENE[n] * k; MISURE.veicoliVicini = Math.min(23, Math.round(PIENE.veicoliVicini * k)) }
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
@@ -27,41 +35,122 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
   vec3 c=NeutralToneMapping(color); float l=dot(c,vec3(.2126,.7152,.0722)); c=max(vec3(0.),mix(vec3(l),c,1.09)); c=mix(c,c*c*(3.-2.*c),.27);
   return c*mix(vec3(.955,.99,1.055),vec3(1.072,1.008,.918),smoothstep(.14,.72,l)); }`)
 
+const respiro = (ms = 0) => new Promise((si) => setTimeout(si, ms))
 import { casaTavola, inTavola, sciaTavola, togliTavola, vetrina } from './tavola-scena.js'
 
 export class Scena {
-  constructor(tela) {
+  /** scelta: { livello: 'auto' o il nome, tacca: quella dell'ultima volta su questo dispositivo, adagio: la si costruisce scorrendo `passi`, così la copertina resta viva } */
+  constructor(tela, scelta = {}) {
     this.r = new THREE.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance' })
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap
     this.r.toneMapping = THREE.CustomToneMapping; this.r.toneMappingExposure = 0.76
+    this.r.debug.checkShaderErrors = import.meta.env.DEV // in produzione non si aspetta il compilatore per leggere errori che non ci sono
+    this.macchina = macchina(this.r.getContext()); this.crono = new Cronometro(this.r.getContext()); this.regola = new Regolatore(); this.lavori = []; this.pellicola = new Pellicola(this.r)
+    this.regola.tacca = scelta.tacca ?? indovina(this.macchina); metti(TACCHE[this.regola.tacca].nome)
     this.s = new THREE.Scene(); this.c = new THREE.PerspectiveCamera(52, 1, 0.2, 6000)
-    this.mondo = new Mondo(this.s, this.r)
-    this.tu = new Sciatore('tu'); this.maestro = new Sciatore('maestro'); this.s.add(this.tu.gruppo, this.maestro.gruppo)
-    this.fx = new Effetti(this.s, this.mondo, SOLE); this.meteo = new Meteo(this.s, SOLE, this.fx.sp, this.mondo, 220); this.trMa = new Tracce(this.s, this.mondo, SOLE, 420); this.velo = velo(); this.giu = 0; this.giuV = 0
-    this.modo = 'casa'; this.t = 0; this.scala = Math.min(devicePixelRatio, 1.6); this.bagliore = false; // il bagliore rubava la scheda grafica al riconoscimento del corpo
-    this.lenti = 0; this.media = 16
+    this.passi = this.nasce(scelta); if (!scelta.adagio) for (const _ of this.passi);
+  }
+  *nasce(scelta) {
+    yield; this.mondo = new Mondo(this.s, this.r, true); for (const _ of this.mondo.passi) yield
+    yield; this.tu = new Sciatore('tu'); yield; this.maestro = new Sciatore('maestro'); yield; this.s.add(this.tu.gruppo, this.maestro.gruppo)
+    this.fx = new Effetti(this.s, this.mondo, SOLE); this.meteo = new Meteo(this.s, SOLE, this.fx.sp, this.mondo, 640); this.trMa = new Tracce(this.s, this.mondo, SOLE, 420); this.velo = velo(); yield; this.giu = 0; this.giuV = 0
+    this.modo = 'casa'; this.t = 0; this.scala = 1; this.media = 16
     this.pos = V(); this.mira = V(); this.gradi = 13; this.anima = new Anima(); this.salta = true; this.casa = 210; this.evid = { parte: null, f: 0 }
-    this.comp = new EffectComposer(this.r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }))
-    this.comp.addPass(new RenderPass(this.s, this.c)); this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.16, 0.7, 1.0); this.comp.addPass(this.bloom); this.comp.addPass(new OutputPass())
-    this.dimensiona(); addEventListener('resize', () => this.dimensiona())
+    this.scegli(scelta.livello ?? 'auto'); yield
+    apriOfficina(); chiCompila((o) => this.compila([o], this.scenaAp ?? this.s))
+    addEventListener('resize', () => { this.scala = this.finezza(); this.dimensiona() })
   }
 
   dimensiona() {
     const w = innerWidth, h = innerHeight
-    this.r.setPixelRatio(this.scala); this.r.setSize(w, h, false); this.comp.setPixelRatio(this.scala); this.comp.setSize(w, h); this.bloom.setSize(w * this.scala / 3, h * this.scala / 3)
+    this.r.setPixelRatio(this.scala); this.r.setSize(w, h, false);
     this.c.aspect = w / h; this.verticale = h > w; this.c.fov = this.verticale ? 62 : 48; this.c.updateProjectionMatrix(); this.salta = true
+  }
+
+  // ───────── Qualità (src/qualita.js decide, qui si applica)
+  get nomeQualita() { return qualita.nome }
+  finezza() { const T = TACCHE[this.regola.tacca], Q = LIVELLI[T.nome]; return Math.max(0.6, Math.min(devicePixelRatio, Q.scala, Math.sqrt(Q.punti * 1e6 / (innerWidth * innerHeight))) * T.k) }
+  /** 'auto' o un livello scelto a mano: allora si tocca solo la finezza (e di più solo se soffre il riconoscimento del corpo). */
+  /** Durante il conto alla rovescia, a scena ferma: spazio al riconoscimento del corpo. */
+  perIlCorpo(ms) { const R = this.regola, prima = R.tacca; if (R.perIlCorpo(ms) !== prima) this.applica(true) }
+  scegli(nome) {
+    const R = this.regola; if (LIVELLI[nome] && !LIVELLI[this.scelta]) this.trovata = R.sicura // la tacca che l'automatico aveva trovato: ci si torna
+    this.scelta = nome
+    if (LIVELLI[nome]) R.fissa(taccaDi(nome), taccaDi(nome, 0.8), taccaDi(nome)); else { R.fissa(this.trovata ?? R.sicura, 0, TACCHE.length - 1); this.trovata = null }
+    this.applica(true)
+  }
+  /** I numeri del livello arrivano a chi disegna. Tranquillo: siamo fermi e si può fare tutto adesso; se no un pezzetto per fotogramma. */
+  applica(tranquillo = false) {
+    const T = TACCHE[this.regola.tacca]; if (qualita.nome !== T.nome) metti(T.nome)
+    const Q = qualita.ora, M = this.mondo, A = this.ap, scala = this.finezza()
+    if (Math.abs(scala - this.scala) > 0.01 || !this.pronto_) { const s = this.salta, f = this.c.fov, gia = this.pronto_; this.scala = scala; this.dimensiona(); this.salta = s || !gia; this.pronto_ = true; if (gia && !s) { this.c.fov = f; this.c.updateProjectionMatrix() } }
+    if (this.livelloMesso === T.nome && !tranquillo) return
+    this.livelloMesso = T.nome
+    const passate = Q.ao || Q.bagliore || Q.raggi; if (passate) this.pellicola.prepara(); else if (tranquillo) this.pellicola.libera()
+    this.lavori = [
+      () => { ritaglia(M.sole, Q, tranquillo); if (A?.sole) ritaglia(A.sole, Q, tranquillo) },
+      () => { if (A?.dettaglio) A.dettaglio.value = Q.dettaglio; for (const m of [this.meteo, this.meteoAp]) m?.quanti(Q.fiocchi); for (const f of [this.fx, this.fxAp]) f?.quanto(Q.particelle, Q.tracce) },
+      () => { if (A?.boschi) regolaNatura(A, Q.natura) }, () => { if (A?.boschi) regolaPaesaggio(A, Q.paesaggio) }, () => regolaMisure(Q.impianti), () => { if (tranquillo) for (const o of [this.tu, this.maestro]) if (o.fine !== Q.corpo) o.dettaglio(Q.corpo) /* rifà casco e materiali: mai mentre si scia */ }, () => A?.ombre?.regola(Q.lontane, tranquillo), ...qualita.avvisi(),
+    ]
+    if (tranquillo) { this.nitide(Q.aniso); for (const f of this.lavori) f(); this.lavori = [] }
+  }
+  /** Trame più nitide di sbieco: si cambia il numero sulla scheda grafica, senza ricaricare le immagini. */
+  nitide(n) {
+    const r = this.r, g = r.getContext(), e = g.getExtension('EXT_texture_filter_anisotropic'); if (!e) return
+    const max = Math.min(n, r.capabilities.getMaxAnisotropy()), viste = new Set()
+    const una = (t) => { if (!t?.isTexture || viste.has(t) || !(t.generateMipmaps || t.mipmaps?.length)) return; viste.add(t); if (t.anisotropy === max) return; const p = r.properties.get(t); t.anisotropy = max; if (p.__webglTexture) { r.state.bindTexture(g.TEXTURE_2D, p.__webglTexture); g.texParameterf(g.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, max) } }
+    una(grana(r).value); una(this.scenaAp && this.ap?.paesaggio?.U.uOrizzonte.value); for (const s of [this.s, this.scenaAp]) s?.traverse((o) => { for (const m of [o.material].flat()) if (m) for (const k of ['map', 'normalMap', 'roughnessMap']) una(m[k]) })
+    r.state.unbindTexture()
+  }
+  /** Prepara i programmi della scheda grafica tutti insieme, senza fermare la pagina: prima si aspettavano uno a uno al primo disegno. */
+  async compila(radici, scena, { nascosti = true, pausa = 0, cede = false } = {}) {
+    const visti = new Set(), lista = [], prendi = (o) => {
+      if (!o.material || !(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return
+      const a = o.geometry?.attributes ?? {}
+      for (const m of [o.material].flat()) if (m.transparent && !m.depthWrite && m.polygonOffset) m.forceSinglePass = true // tinte stese a terra: dritto e rovescio insieme, metà disegni e metà programmi
+      for (const m of [o.material].flat()) { const k = [m.uuid, o.isInstancedMesh ? 1 : 0, o.instanceColor ? 1 : 0, o.isSkinnedMesh ? 1 : 0, Object.values(o.geometry?.morphAttributes ?? {}).map((v) => v.length), o.receiveShadow ? 1 : 0, a.color?.itemSize, a.uv ? 1 : 0, a.uv1 ? 1 : 0, a.normal ? 1 : 0, a.tangent ? 1 : 0].join(); if (!visti.has(k)) { visti.add(k); lista.push(o) } }
+    }
+    for (const q of radici) if (nascosti) q.traverse(prendi); else q.traverseVisible(prendi)
+    const attese = [], cam = this.c
+    for (let i = 0; i < lista.length; i += 5) { if (cede) await turno(); const pezzo = lista.slice(i, i + 5); attese.push(this.r.compileAsync({ traverse: (f) => pezzo.forEach(f), traverseVisible() {} }, cam, scena)); await respiro(pausa) }
+    await Promise.all(attese)
+    for (const q of [...this.r.info.programs]) if (!q.usato) { if (cede) await turno(); q.usato = true; for (let k = 0; k < 400 && !q.isReady(); k++) await respiro(20); q.getUniforms(); q.getAttributes(); await (pausa ? respiro(pausa) : calma()) } // anche la prima chiacchierata con la scheda si fa adesso
+    return lista
+  }
+  /** Mentre la montagna cresce la scheda grafica prepara già i programmi dei pezzi arrivati: due lavori insieme invece che in fila. */
+  anticipa(mondo) { this.fila_ = (this.fila_ ?? Promise.resolve()).then(() => this.compila(this.scenaAp === mondo.scena ? [mondo.scena, this.tu.gruppo] : [mondo.scena], mondo.scena, { cede: true })).catch((e) => console.warn('[programmi]', e)) }
+  /** Le immagini salgono sulla scheda grafica una per volta. */
+  async carica(lista) {
+    const viste = new Set()
+    for (const o of lista) for (const m of [o.material].flat()) for (const t of [...Object.values(m), ...Object.values(this.r.properties.get(m).uniforms ?? {}).map((u) => u?.value)]) if (t?.isTexture && !t.isRenderTargetTexture && t.image && t.image.complete !== false && !viste.has(t)) { viste.add(t); if (!this.r.properties.get(t).__webglTexture) { this.r.initTexture(t); await respiro() } }
+  }
+  /** La copertina: appena ha i suoi pezzi si preparano i programmi di quello che si vede; il resto dopo, senza fretta. */
+  async copertina() {
+    await this.mondo.pronto; await Promise.race([this.tu.pronto, respiro(6000)])
+    await this.carica(await this.compila([this.s], this.s, { nascosti: false }))
+    this.maestro.pronto?.then(() => respiro(1500)).then(() => this.compila([this.s], this.s, { pausa: 60, cede: true })).catch((e) => console.warn('[programmi]', e))
+  }
+
+  /** La montagna aperta: i suoi effetti, il cielo, e tutti i programmi pronti prima di entrarci. */
+  async arreda(mondo, x, z) {
+    this.vesti(mondo); await respiro(); for (const _ of mondo.accosta(x, z)) await calma(); mondo.prepara(x, z); await respiro()
+    this.applica(true)
+    await this.carica(await this.compila([mondo.scena, this.tu.gruppo], mondo.scena))
+    folla().then((F) => F.muoviti()).then(() => respiro(300)).then(() => this.compila([mondo.scena], mondo.scena, { pausa: 40 })).catch((e) => console.warn('[programmi]', e)) // gli altri sciatori arrivano dopo
+  }
+  vesti(mondo) {
+    if (this.scenaAp === mondo.scena) return
+    this.ap = mondo; this.scenaAp = mondo.scena; const sole = this.soleAp = mondo.volta.material.uniforms?.uSole?.value ?? V(-0.56, 0.47, 0.68).normalize()
+    this.fxAp = new Effetti(mondo.scena, mondo, sole); this.trAp = this.fxAp.tr // main.js alza la matita da qui
+    this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo, 640); vestiCielo(mondo, sole)
   }
 
   /** Racines aperta: un'altra scena, con il suo cielo; lo sciatore ci si trasferisce. */
   libero(mondo, giro) {
     this.modo = 'libero'; this.salta = true; this.ap = mondo; this.giro = giro; this.d = giro.d; this.anima.gioco = true; this.maestro.gruppo.visible = false
-    if (this.scenaAp !== mondo.scena) {
-      this.scenaAp = mondo.scena; const sole = mondo.volta.material.uniforms?.uSole?.value ?? V(-0.56, 0.47, 0.68).normalize()
-      this.fxAp = new Effetti(mondo.scena, mondo, sole); this.trAp = this.fxAp.tr // main.js alza la matita da qui
-      this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo); vestiCielo(mondo, sole)
-    }
+    this.vesti(mondo)
     mondo.scena.add(this.tu.gruppo); this.fxAp.salto(); this.c.near = 0.4; this.c.far = 70000; this.c.updateProjectionMatrix()
-    mondo.prepara(giro.d.x, giro.d.z); this.r.compile(mondo.scena, this.c); preparazione.compila = (o) => this.r.compileAsync(o, this.c, mondo.scena) // shader pronti prima di partire: niente scatti al primo rifugio
+    mondo.prepara(giro.d.x, giro.d.z); this.applica(true)
   }
   lascia() {
     togliTavola(this)
@@ -103,12 +192,12 @@ export class Scena {
       this.scorri(dt, posa); this.fxAp.sp.eroe.copy(this.tu.gruppo.position).y += 0.9; this.fxAp.sp.aggiorna(dt, this.c.position); this.meteoAp.aggiorna(dt, this.c, this.t)
       this.velo(this.giro.salita ? 0.2 : 0.3 + 0.7 * liscio(7, 23, this.d.v))
       this.ap.aggiorna(this.c, this.tu.gruppo.position, this.t)
-      return this.disegna(dt)
+      return this.disegna()
     }
     if (this.modo === 'sci') this.scia(dt, posa); else this.fermo(dt, posa)
     this.fx.sp.eroe.copy(this.tu.gruppo.position).y += 0.9; this.fx.sp.aggiorna(dt, this.c.position); this.meteo.aggiorna(dt, this.c, this.t); this.velo(this.modo === 'sci' ? 0.3 + 0.7 * liscio(7, 23, this.d.v) : 0)
     this.mondo.aggiorna(this.c, this.sVista, this.t)
-    this.disegna(dt)
+    this.disegna()
   }
 
   /** Sci libero: camera dietro le spalle che segue la rotta; in seggiovia guarda la salita. */
@@ -228,12 +317,24 @@ export class Scena {
     this.salta = false; this.c.position.copy(this.pos); this.c.up.set(Math.sin(-rollio), Math.cos(rollio), 0); this.c.lookAt(this.mira)
   }
 
-  disegna(dt) {
-    if (this.bagliore && this.modo !== 'libero') this.comp.render(); else this.r.render(this.modo === 'libero' ? this.ap.scena : this.s, this.c)
+  disegna() {
+    const libero = this.modo === 'libero', s = libero ? this.ap.scena : this.s, Q = qualita.ora, r = this.r, ora = performance.now()
+    const ms = ora - (this.oraPrima ?? ora - 16); this.oraPrima = ora; if (ms < 400) this.media = this.media * 0.96 + ms * 0.04
+    // La fluidità viene prima, e prima ancora il corpo, che deve comandare senza ritardo: qui si decide se scendere o salire. Si fa prima di disegnare, perché cambiando misura il quadro si svuota.
+    if (!this.bloccaQualita) {
+      const R = this.regola, prima = R.tacca
+      if (R.passo(ms, { gpu: this.crono.leggi(), corpo: this.corpoMs ?? 0, sali: libero || this.modo === 'sci' }) !== prima) this.applica(false)
+      if (this.scelta === 'auto' && R.sicura !== this.ultimaSicura) { this.ultimaSicura = R.sicura; this.suTacca?.(R.sicura) }
+    }
+    this.lavori.shift()?.()
+    if (!this.bloccaQualita) this.crono.via()
+    r.info.autoReset = false; r.info.reset()
+    if ((Q.ao || Q.bagliore || Q.raggi) && this.pellicola.pronta) {
+      const c = r.domElement; this.pellicola.misura(c.width, c.height)
+      this.pellicola.disegna(s, this.c, libero ? Q : { ao: Q.ao, bagliore: Q.bagliore, raggi: 0 }, libero ? this.soleAp : SOLE)
+    } else r.render(s, this.c)
     this.dopo?.() // la dissolvenza della salita copia il fotogramma appena disegnato
-    // Qualità adattiva: la fluidità viene prima, perché il corpo deve comandare senza ritardo.
-    this.media = this.media * 0.96 + dt * 1000 * 0.04
-    if (this.bloccaQualita) return
-    if (this.media > 21) { if (++this.lenti > 70) { this.lenti = -60; if (this.bagliore && this.scala <= 1.5) this.bagliore = false; else if (this.scala > 0.8) { this.scala = Math.max(0.8, this.scala * 0.85); const f = this.c.fov; this.dimensiona(); this.salta = false; this.c.fov = f; this.c.updateProjectionMatrix(); this.r.render(this.modo === 'libero' ? this.ap.scena : this.s, this.c) /* cambiando misura il quadro si svuota: senza ridisegnare lampeggia */ } } } else this.lenti = Math.max(-60, this.lenti - 1)
+    if (libero) this.ap.ombre?.dopo()
+    this.crono.stop()
   }
 }

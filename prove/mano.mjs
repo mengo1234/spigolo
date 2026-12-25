@@ -3,7 +3,7 @@ import puppeteer from 'puppeteer-core'
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); p.setDefaultNavigationTimeout(150000); p.setDefaultTimeout(150000); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 1 }); p.on('pageerror', (e) => console.log('ERR', e.stack.slice(0, 400)))
 const dormi = (ms) => new Promise((r) => setTimeout(r, ms))
-await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("window.__s && document.body.dataset.schermo==='casa'", { timeout: 90000 })
+await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo", { timeout: 90000 })
 await p.addScriptTag({ type: 'module', url: '/prove/attore.js' }); await p.waitForFunction('window.attore')
 await p.evaluate(() => { const g = new Date(), f = __s.io; f.pratico = true; f.scelto = true; f.modo = "corpo"; f.attrezzo = "sci"; attore.posa(attore.POSE.dritto); document.getElementById('aperta').click() })
 await p.waitForFunction("__s.S?.passo === 'sci'", { timeout: 100000 }); await p.evaluate(() => attore.posa({})); await p.waitForFunction("__s.S?.fase === 'scia'", { timeout: 90000 })

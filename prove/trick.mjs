@@ -6,7 +6,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Pro
 const p = await b.newPage(); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 1.5 })
 let n = 0; p.on('pageerror', (e) => { if (n++ < 3) console.log('ERR', e.stack.split('\n').slice(0, 4).join(' | ')) })
 const dormi = (ms) => new Promise((r) => setTimeout(r, ms)), foto = async (n) => writeFileSync(`prove/uscite/${n}.jpg`, await p.screenshot({ type: 'jpeg', quality: 84 }))
-p.setDefaultNavigationTimeout(150000); p.setDefaultTimeout(150000); await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 40000 }); await dormi(1000)
+p.setDefaultNavigationTimeout(150000); p.setDefaultTimeout(150000); await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo", { timeout: 40000 }); await dormi(1000)
 await p.addScriptTag({ type: 'module', url: '/prove/attore.js' }); await p.waitForFunction('window.attore')
 await p.evaluate(async () => { window.T = (await import('/src/trick.js')).TRICK; attore.posa(attore.POSE.dritto) }); p.evaluate(() => __s.avvia(__s.GARE.find((l) => l.id === 'parco')))
 await p.waitForFunction("__s.S?.passo === 'sci'", { timeout: 60000 }); await p.evaluate(() => attore.posa({}))
@@ -15,7 +15,7 @@ await p.evaluate(() => { __s.S.d.cade = false; __s.S.gente?.togli(); __s.S.gente
 // 1) ogni figura, vista dalla fotocamera: la riconosce? e le altre pose no?
 const leggi = () => p.evaluate(() => T.filter((t) => __s.S.m.manoS && t.ok(__s.S.m)).map((t) => t.id).join(',') || '-')
 console.log('in posizione da sci riconosce:', await leggi())
-for (let i of [2, 4]) {
+for (let i of [1, 2, 4]) {
   const id = await p.evaluate((i) => { attore.posa(T[i].posa); return T[i].id }, i); await dormi(2200)
   const m = await p.evaluate(() => { const m = __s.S.m; return [m.manoS.alta, m.manoD.alta, m.manoS.larga, m.manoD.larga, m.manoS.basso, m.manoD.basso, m.piegaS, m.giroSpalle].map((v) => +(v ?? 0).toFixed(2)).join(' ') })
   console.log(id, '→', await leggi(), '| mani alte, larghe, sul ginocchio, piega, giro:', m, '| fase', await p.evaluate(() => __s.S.fase))

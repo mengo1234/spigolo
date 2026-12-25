@@ -7,7 +7,8 @@ import { Tracce } from './tracce.js'
 const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 const tra = (a, b) => a + (b - a) * Math.random()
 /** Quante particelle questo fotogramma, dato il ritmo al secondo (le frazioni escono a caso). */
-const quante = (ritmo, dt) => Math.floor(ritmo * dt + Math.random())
+let quota = 1 // secondo il livello di qualità
+const quante = (ritmo, dt) => Math.floor(ritmo * quota * dt + Math.random())
 
 export class Effetti {
   constructor(scena, mondo, sole) {
@@ -15,6 +16,9 @@ export class Effetti {
     this.sp = new Spruzzi(scena, sole); this.tr = new Tracce(scena, mondo, sole)
     this.aria = 0; this.vy = 0; this.giu = false; this.botta = 0; this.colpo = 0
   }
+
+  /** Quante particelle e quanto a lungo restano le tracce, secondo il livello di qualità. */
+  quanto(particelle, tracce) { quota = particelle; this.sp.tetto(particelle); this.tr.lunga(tracce) }
 
   /** Cambio di posto (partenza, seggiovia, cartina): la matita si alza e l'aria si pulisce; le tracce restano. */
   salto() { this.tr.azzera(); this.sp.azzera(); this.aria = 0; this.giu = false; this.botta = 0 }
@@ -106,6 +110,7 @@ export class Effetti {
 
   /** Uno sbuffo tondo: n nuvole e g granelli attorno al punto f, trascinati avanti di (ax, az). */
   scoppio(f, n, g, ax, az, forza) {
+    n *= Math.min(1, quota); g *= quota
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = tra(0.5, 3) * forza; this.sp.lancia(f.x + Math.cos(a) * 0.2, f.y + 0.08, f.z + Math.sin(a) * 0.2, ax + Math.cos(a) * r, tra(0.2, 1.3) * forza, az + Math.sin(a) * r, tra(0.14, 0.27) * (0.6 + 0.4 * forza), NUVOLA, f.y - 0.04) }
     for (let i = 0; i < g; i++) { const a = Math.random() * 6.283, r = tra(0.8, 4) * forza; this.sp.lancia(f.x + Math.cos(a) * 0.25, f.y + 0.05, f.z + Math.sin(a) * 0.25, ax * 1.2 + Math.cos(a) * r, tra(0.8, 4) * forza, az * 1.2 + Math.sin(a) * r, tra(0.02, 0.055), GRANELLO, f.y - 0.1) }
   }

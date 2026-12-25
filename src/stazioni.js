@@ -124,12 +124,13 @@ export function cantiere(sito = {}) {
       for (const { m, ombra, fine, g } of casse.values()) {
         const o = new THREE.Mesh(mergeGeometries(g), fine ? inverno(m) : m); o.castShadow = ombra && m !== CLASSI.cristallo; o.receiveShadow = true; o.userData.lato = lato; if (m === CLASSI.cupola) o.castShadow = false; (m === CLASSI.neve || m === CLASSI.vetro || m === CLASSI.cupola ? neve : fine ? vicino : G).add(o)
       }
-      if (targhe.length) G.add(quadretti(targhe)); casse.clear(); const gira = giranti.maglia(); if (gira) { gira.onBeforeRender = () => { gira.material.userData.tempo.value = G.userData.tempo?.() ?? 0 }; G.add(gira) }
+      if (targhe.length) G.add(quadretti(targhe)); casse.clear();
       if (vicino.children.length) { const L = new THREE.LOD(); L.addLevel(vicino, 0); L.addLevel(new THREE.Group(), fin); G.add(L) }
       if (appoggi.length) G.add(orme(C))
       // l'ombra di tutta la costruzione la fa una sagoma sola, che non si vede: un disegno invece di otto, e uno per ogni cascata
       const fanno = []; for (const o of [...G.children, ...neve.children]) if (o.isMesh && o.castShadow && !o.material.map) { const g = new THREE.BufferGeometry(); g.setAttribute('position', o.geometry.attributes.position); if (o.geometry.index) g.setIndex(o.geometry.index); fanno.push(g.index ? g.toNonIndexed() : g); o.castShadow = false }
-      occludi(G); if (fanno.length) { const o = new THREE.Mesh(mergeGeometries(fanno), (SAGOMA ??= new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }))); o.castShadow = true; o.renderOrder = 5; neve.add(o) }
+      occludi(G); const gira = giranti.maglia(); if (gira) { gira.onBeforeRender = () => { gira.material.userData.tempo.value = G.userData.tempo?.() ?? 0 }; G.add(gira) } // dopo l'occlusione: ha il suo materiale, e l'ombra negli angoli girerebbe con lei
+      if (fanno.length) { const o = new THREE.Mesh(mergeGeometries(fanno), (SAGOMA ??= new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }))); o.castShadow = true; o.renderOrder = 5; neve.add(o) }
       return G
     },
     scritta(testo, sotto, w, x, y, z, ry, stile) {

@@ -253,11 +253,11 @@ export class Paesaggio {
     return m
   }
   /** Oltre il quadrato di 25,6 km: le catene vere fino a 60 km. */
-  cinta() {
+  *cinta() {
     const O = this.D.orizzonte; this.U.uOrizzonte.value = cartaOrizzonte(O.carta)
-    for (const o of maglieOrizzonte(O, this.ap.M.h0, (x, z) => this.quotaLontana(x, z), this.materialeMontagne(true))) { this.ap.scena.add(o); this.pezzi.push(o) }
+    for (const o of maglieOrizzonte(O, this.ap.M.h0, (x, z) => this.quotaLontana(x, z), this.materialeMontagne(true))) { this.ap.scena.add(o); this.pezzi.push(o); yield }
   }
-  montagne() {
+  *montagne() { // un pezzo per volta
     this.cartaLontana()
     const ap = this.ap, m = this.materialeMontagne()
     const dentro = (x, z, k) => x > ap.min[0] + k && x < ap.max[0] - k && z > ap.min[1] + k && z < ap.max[1] - k
@@ -283,12 +283,12 @@ export class Paesaggio {
         }
         if (!idx.length) continue
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); g.computeBoundingSphere()
-        const o = new THREE.Mesh(g, m); o.matrixAutoUpdate = false; ap.scena.add(o); this.pezzi.push(o)
+        const o = new THREE.Mesh(g, m); o.matrixAutoUpdate = false; ap.scena.add(o); this.pezzi.push(o); yield
       }
     }
   }
 
-  costruisci() { this.montagne(); this.cinta(); this.filari = new Filari(this.ap, this); this.massi(); this.lago(); this.torrenti() }
+  *costruisci() { yield* this.montagne(); yield* this.cinta(); yield; this.filari = new Filari(this.ap, this); yield; this.massi(); yield; this.lago(); this.torrenti() }
   aggiorna(x, z, t, tutto) {
     this.U.uTempo.value = t ?? this.U.uTempo.value
     this.filari.aggiorna(x, z)

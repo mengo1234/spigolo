@@ -19,12 +19,13 @@ import { PISTE } from './piste.js'
 import { profilo } from './pista.js'
 import { centro } from './mondo.js'
 import { Salto } from './salto.js'
-import { scaricaRacines, Aperto, TINTA } from './aperto.js'
+import { scaricaRacines, Aperto, TINTA, respiro } from './aperto.js'
 import { Giro, Mappa } from './libero.js'
 import { saltaSalita } from './salita.js'
 import { PERCHE } from './caduta.js'
 import { Trick } from './trick.js'
 import { frenando } from './frenata.js'
+import { calma, indovina, sospendi } from './qualita.js'
 import { riempiRacines, genteInPista, incontri } from './avventura.js'
 import { ARMADIO, Progressi, MEDAGLIE, giornoDi } from './progressi.js'
 import { Aiuto } from './aiuto.js'
@@ -59,7 +60,9 @@ const voce = new Voce(), suono = new Suono(); voce.accesa = io.voce; voce.voluta
 const LIBERO = { id: 'libero', tipo: 'libero', nome: 'Racines aperta', intro: 'Scia dove vuoi. Segui la freccia.', guarda: ['Segui la freccia'] }
 let racines = null
 /** La montagna intera si prepara una volta sola, quando serve. */
-const apriRacines = () => (racines ??= scaricaRacines().then(async (dati) => { const mondo = new Aperto(scena.r, dati); await mondo.pronto; const giro = new Giro(mondo), mappa = new Mappa(mondo), extra = riempiRacines(mondo, mappa, io.stelle, (i) => giro.uscita(i)); extra.gare.vinte = pro.p.gare; giro.d.extra = (x, z) => extra.sorprese.quota(x, z); return { mondo, giro, mappa, extra } }).catch((e) => { racines = null; throw e }))
+let scaricata = null
+const apriRacines = () => (racines ??= (scaricata ??= scaricaRacines()).then(async (dati) => { const mondo = new Aperto(scena.r, dati); mondo.suPezzo = (m) => scena.anticipa(m); await mondo.pronto; scena.vesti(mondo); scena.anticipa(mondo); const giro = new Giro(mondo); await respiro(); const mappa = new Mappa(mondo); await mappa.pronta; const extra = await riempiRacines(mondo, mappa, io.stelle, (i) => giro.uscita(i)); extra.gare.vinte = pro.p.gare; giro.d.extra = (x, z) => extra.sorprese.quota(x, z); await respiro(); const [ux, uz] = giro.uscita(partenzaDi(mondo)); await scena.arreda(mondo, ux, uz); return { mondo, giro, mappa, extra } }).catch((e) => { racines = scaricata = null; throw e }))
+const partenzaDi = (mondo) => mondo.impianti.find((i) => i.nome === io.partenza) ?? mondo.impianti.find((i) => i.nome === 'Saxner')
 /** Senza fotocamera: uno sciatore tranquillo che segue la pista con curve larghe. */
 const giretto = () => (d, t) => {
   const p = d.dove ?? {}; let errore = 0
@@ -67,8 +70,9 @@ const giretto = () => (d, t) => {
   const gambe = limita(errore * 22, -11, 11) + 5.5 * Math.sin(t * 1.1), s = Math.sign(gambe) || 1
   return { t: t * 1000, piegaS: 48, piegaD: 48, gambe, busto: -s * 4, angolazione: gambe + s * 4, spalle: 0, bustoAvanti: 30, caricoD: 0.5 - s * 0.22, giroSpalle: 0, base: 0.85, asseGinocchia: 1, manoS: { alta: 0.4, v: 1 }, manoD: { alta: 0.4, v: 1 }, spostato: 0, visto: 1, polsiSu: false, braccia: BRACCIA }
 }
-let scena, S = null // S = sessione in corso
+let scena, siApre, S = null // S = sessione in corso
 let genteGara = null // gli altri sciatori sulle piste di partenza
+const scenaPronta = new Promise((r) => { siApre = r }) // il menu si tocca subito, la grafica arriva mentre leggi
 const schermo = (n) => { document.body.dataset.schermo = n }
 const orologio = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
@@ -78,7 +82,7 @@ const mie = () => LEZIONI.filter((l) => !l.livelli || l.livelli.includes(io.live
 const prossima = () => mie().find((l) => (io.voti[l.id] ?? 0) < 75) ?? LEZIONI.find((l) => l.fuoco?.[0] === pro.punto(null, contaDi)) ?? LEZIONI.at(-1)
 const contaDi = (id) => DIFETTI[id]?.conta ?? 0
 function casa(scuola = false) {
-  chiudi(); schermo('casa'); scena.vaiCasa(); document.body.classList.toggle('aScuola', scuola === true)
+  chiudi(); schermo('casa'); scena?.vaiCasa(); document.body.classList.toggle('aScuola', scuola === true)
   const p = prossima()
   $('cTitolo').textContent = p.nome; $('cSotto').textContent = p.sotto
   $('comincia').onclick = () => avvia(p)
@@ -92,9 +96,13 @@ function casa(scuola = false) {
   if (punto) $('puntoOggi').innerHTML = `<small>Il tuo punto di oggi</small><h3>${punto.titolo}</h3><details><summary>Come si fa</summary><p>${punto.come}</p><dl><dt>A casa</dt><dd>${punto.esercizio}</dd><dt>Sulla neve</dt><dd>${punto.neve}</dd></dl></details>`
   const sf = pro.sfida(); $('sfidaCasa').innerHTML = `${ico(sf.fatta ? 'coppa' : sf.figura)}<span><small>${sf.fatta ? 'Sfida di oggi: fatta!' : 'Sfida di oggi'}</small><b>${sf.nome}</b></span>`
   $('sfidaCasa').classList.toggle('fatta', sf.fatta); $('sfidaCasa').onclick = () => entra(); $('mioCasa').onclick = () => mio(); $('mioNome').textContent = pro.nomeGrado
-  $('aperta').onclick = () => entra(); scena.inPiedi = io; $('giretto').onclick = () => avvia(LIBERO, true)
-  $('opzVoce').ariaPressed = io.voce; nomeFotocamera()
+  $('aperta').onclick = () => entra(); if (scena) scena.inPiedi = io; $('giretto').onclick = () => avvia(LIBERO, true)
+  $('opzVoce').ariaPressed = io.voce; nomeFotocamera(); nomeQualita()
 }
+// La qualità della grafica: automatica, o un livello scelto a mano. Ogni tocco passa al successivo.
+const QUALITA = { auto: 'Automatica', leggera: 'Leggera', media: 'Media', alta: 'Alta', ultra: 'Ultra' }
+const nomeQualita = () => { $('opzQual').querySelector('small').textContent = QUALITA[io.qualita] ?? QUALITA.auto }
+$('opzQual').onclick = () => { const k = Object.keys(QUALITA); io.qualita = k[(k.indexOf(io.qualita ?? 'auto') + 1) % k.length]; memoria.scrivi(io); nomeQualita(); scena?.scegli(io.qualita); scena?.disegna() }
 // public/attrezzi/armadio.webp: una fotografia per capo, in quest'ordine (la fa prove/caschi.mjs ritratti)
 const RITRATTI = [...ARMADIO.testa, ...ARMADIO.occhiali].map((q) => q.id)
 /** La pagina dello sciatore: grado, sfida, traguardi e armadio. Si torna da dove si era venuti. */
@@ -137,7 +145,7 @@ const posa = new Posa({ suPosa: vista })
 // ───────── Come giochi e cosa hai ai piedi: src/scelta.js, src/comandi.js
 /** Dopo «Entra»: la prima volta si sceglie, poi si va. */
 const entra = () => (io.scelto ? avvia(LIBERO) : scelta.apri(() => { salva(); avvia(LIBERO) }, () => casa()))
-const scelta = new Scelta({ io, clic: () => { suono.avvia(); suono.nota(784, 0.1) }, prova: (attrezzo, guardia) => { scena.inPiedi = { attrezzo, guardia } } })
+const scelta = new Scelta({ io, clic: () => { suono.avvia(); suono.nota(784, 0.1) }, prova: (attrezzo, guardia) => { if (scena) scena.inPiedi = { attrezzo, guardia } } })
 /** Dal menu di pausa: si cambia senza tornare alla copertina, e si riparte da dove si era. */
 function cambia() {
   const s = S, d = s.d, qui = [d.x, d.z, d.corsa ?? d.rotta], rientra = () => { schermo('sci'); scena.libero(scena.ap, s.giro); scena.salta = true }
@@ -237,7 +245,7 @@ function prepara(c, dt) {
     // Con le braccia lungo i fianchi e vestiti larghi le anche si leggono troppo in basso, e poi le ginocchia risultano 10° meno piegate.
     if (Math.min(g.manoS.alta, g.manoD.alta) < 0.15) { S.campioni = []; dici('mani', 'Porta le mani avanti', 6000); return }
     if (fermo(g) && (g.ginS + g.ginD) / 2 < 48) S.campioni.push(g); else { S.campioni = []; dici('dritto', 'Stai dritto e fermo', 6000) }
-    if (S.campioni.length >= 26) { S.corpo.calibraDritto(S.campioni); S.passo = 'sci'; S.campioni = []; S.attendi = performance.now() + 2800; suono.bene(); voce.di('Bene. Ora mettiti in posizione da sci, ginocchia piegate e mani davanti') }
+    if (S.campioni.length >= 26) { S.corpo.calibraDritto(S.campioni, posa.alza ?? 0); S.passo = 'sci'; S.campioni = []; S.attendi = performance.now() + 2800; suono.bene(); voce.di('Bene. Ora mettiti in posizione da sci, ginocchia piegate e mani davanti') }
     return
   }
   const m = S.corpo.misura(c), piega = (m.piegaS + m.piegaD) / 2
@@ -250,7 +258,7 @@ function prepara(c, dt) {
 }
 function fermo(g) { const p = S.campioni[Math.max(0, S.campioni.length - 12)]; return !p || (Math.abs(p.gambaS - g.gambaS) < p.gambaS * 0.05 && Math.abs(p.cx - g.cx) < 0.05 && Math.abs(p.gambe - g.gambe) < 5) }
 
-async function conto() {
+async function conto() { scena.perIlCorpo(posa.ms)
   const mia = S; S.fase = 'conto'; suono.bene(); guida(S.lezione.nome, S.lezione.guarda[0], 100, '', 'bene')
   await voce.di(S.lezione.intro, { ritmo: 1.02 }); if (S !== mia) return
   if (!voce.accesa) await new Promise((r) => setTimeout(r, 2500))
@@ -262,6 +270,7 @@ async function conto() {
 async function partenza() {
   const L = S.lezione
   let R = null
+  if (!scena) { const mia = S; $('attesaT').textContent = 'Un attimo'; schermo('carica'); await scenaPronta; if (S !== mia) return }
   if (L.tipo === 'libero') {
     const mia = S; S.fase = 'carica'; $('attesaT').textContent = 'Preparo Racines'; schermo('carica')
     try { R = await apriRacines() } catch (e) { if (S === mia) intoppo(e, L); return }
@@ -276,7 +285,7 @@ async function partenza() {
   const terreno = (x, q) => scena.mondo.altezza(centro(q) + x, -q)
   if (R) {
     S.R = R; S.giro = R.giro; S.d = R.giro.d; S.km = 0; S.risalite = 0; S.ogni = 0; S.maestro = new Maestro({ ...comune, leggero: true, ...(S.fianco && { difetti: DIFETTI_TAVOLA, punto: null }) }); S.d.eventi.length = 0; S.d.max = 0
-    R.giro.parti(R.mondo.impianti.find((i) => i.nome === io.partenza) ?? R.mondo.impianti.find((i) => i.nome === 'Saxner'))
+    R.giro.parti(partenzaDi(R.mondo))
     equipaggia(); levette(!!S.leva); if (S.qui) R.giro.vai(...S.qui)
     scena.libero(R.mondo, R.giro); document.body.classList.add('libero')
     R.extra.gare.livello = io.livello; R.extra.guida.spento = S.demo; R.extra.guida.chiave = null; R.extra.guida.corsa = null; S.meta = 0; if (!S.demo && !io.pratico) S.passi = new PrimiPassi(S.leva ? passiLeva(io.attrezzo === 'tavola', (k) => comandi.segno(k)) : io.attrezzo === 'tavola' ? PASSI_TAVOLA : undefined)
@@ -341,7 +350,7 @@ function vista(d) {
   // Girato di lato per frenare, la gamba lontana si vede poco: non è un buon motivo per fermare il gioco.
   if (m.visto > 0.35 || (Math.abs(m.lato ?? 0) > 18 && m.visto > 0.08)) { S.ultimaPosa = ora; S.tornato = (S.tornato ?? 0) + dt } else S.tornato = 0
   // Mani sopra la testa = pausa / riprendi, così non devi toccare il telefono.
-  S.mani = m.polsiSu && !S.d?.trick ? (S.mani ?? 0) + dt : 0 // nel trick le mani al cielo non fermano il gioco
+  S.mani = S.d?.trick ? 0 : m.polsiSu ? (S.mani ?? 0) + dt : Math.max(0, (S.mani ?? 0) - 3 * dt) // una lettura persa non azzera il conto; nel trick le mani al cielo non fermano il gioco
   if (S.mani > 1.1 && ora > (S.gestoDopo ?? 0)) { S.gestoDopo = ora + 2500; S.fase === 'scia' ? pausa('Mani in alto per ripartire') : riprendi(); return }
   if (S.fase === 'pausa') { if (S.auto && S.tornato > 1.2) riprendi(); return }
   S.m = m
@@ -364,8 +373,8 @@ const leggiCorpo = (c, dt) => (S.fianco ? S.fianco.misura(c, S.d, dt) : S.corpo.
 /** Da quanto è alzata una mano sola. Alzandola esce spesso dall'inquadratura: se si perde mentre era su, vale ancora. */
 function manoSu(g, dt) {
   if (!g?.manoS || !g.manoD || !(g.visto > 0.35) || g.polsiSu || S.d.trick) return 0
-  const M = [g.manoS, g.manoD], q = M.findIndex((h, i) => h.v > 0.3 && h.alta > 1.1 && M[1 - i].alta < 0.75), k = S.unaMano ?? 0
-  const persa = q < 0 && k > 0 && M[S.qualeMano].v < S.vistaMano - 0.004 && M[1 - S.qualeMano].alta < 0.75
+  const M = [g.manoS, g.manoD], giu = (h) => h.alta < Math.max(0.75, (h.alta0 ?? 0) + 0.15), q = M.findIndex((h, i) => (h.nota === false ? h.alzato : h.v > 0.3 && h.alta > 1.1) && giu(M[1 - i])), k = S.unaMano ?? 0
+  const persa = q < 0 && k > 0 && M[S.qualeMano].v < S.vistaMano - 0.004 && giu(M[1 - S.qualeMano])
   if (q >= 0) S.qualeMano = q
   if (q >= 0 || persa) S.vistaMano = M[S.qualeMano].v
   return q >= 0 || persa ? k + dt : 0
@@ -472,7 +481,10 @@ function ciclo(t) {
   const dt = limita((t - prima) / 1000, 0.001, 0.1); prima = t
   if (!scena) return
   const s = document.body.dataset.schermo; comandi.passo(dt)
-  if (s === 'prepara') return // qui si vede solo la fotocamera: la grafica 3D riposa
+  sospendi(!!S && S.lezione.tipo !== 'libero')
+  if (s === 'prepara') { scena.regola.corpoLibero(posa.ms); return } // qui si vede solo la fotocamera: la grafica 3D riposa, e si misura quanto ci mette il riconoscimento da solo
+  if (s === 'carica') return // dietro al caricamento non si vede: tutto il fiato a chi prepara
+  scena.corpoMs = S && !S.demo && posa.attiva ? posa.ms : 0
   if (S?.fase === 'scia') {
     S.tempo += dt; S.passato = dt
     if (S.demo) { S.m = S.pilota(S.d, S.tempo, dt); S.m.t = performance.now(); S.maestro?.passo(S.m, S.d.spigolo, dt) } else if (S.leva) { S.m = comandi.leggi(S.giro.salita ? null : S.d, dt); S.ultimaPosa = performance.now() } else if (performance.now() - S.ultimaPosa > (performance.now() - (S.ultimaVista ?? 0) > 700 ? 5000 : 1800)) pausa('Torna davanti: riparto da solo', true) // se è il telefono a rallentare, non è colpa tua: si aspetta di più
@@ -494,8 +506,6 @@ function ciclo(t) {
       metti('pesoDove', spigolo > 0 ? '6%' : '60%', (x) => { $('pesoE').style.left = x })
       metti('pesoQuanto', Math.round(limita((Math.abs(spigolo) - 12) / 12, 0, 1) * 10) / 10, (o) => { $('pesoE').style.opacity = o })
     }
-    // Il corpo viene prima della grafica: se il riconoscimento rallenta, si disegna un po' meno fitto.
-    if (!S.demo && posa.ms > 28 && scena.scala > 0.8 && S.tempo > (S.alleggerito ?? 3)) { S.alleggerito = S.tempo + 4; scena.scala = Math.max(0.8, scena.scala * 0.82); scena.dimensiona(); scena.salta = false }
     scrivi('tempo', orologio(S.lezione.tipo === 'gara' || S.giro ? S.tempo : Math.max(0, S.durata - S.tempo)))
     if (S.tempo >= S.durata) { termina(); return }
   }
@@ -659,8 +669,17 @@ function termina() {
 }
 
 // ───────── Avvio
-await Promise.race([document.fonts.load('700 40px "Barlow Condensed"'), new Promise((r) => setTimeout(r, 1500))])
-await new Promise((r) => setTimeout(r, 30))
-try { scena = new Scena($('pista')); vestiti(); casa(); await scena.mondo.pronto; requestAnimationFrame(ciclo) } catch (e) { console.error(e); $('attesaT').textContent = 'Questo browser non riesce a mostrare la grafica 3D. Prova con Chrome aggiornato.' }
-if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, pro, aiuto, mio, rifai, allaPartenza, incontri: azioni, get ombra() { return ombra }, LEZIONI, GARE, LIBERO, io, comandi, scelta }
+casa(); if (window.tocco) entra() // il tasto toccato mentre il gioco arrivava
+await Promise.race([document.fonts.load('700 40px "Barlow Condensed"'), new Promise((r) => setTimeout(r, 1500))]) // le scritte nella scena vogliono il carattere
+await new Promise((r) => setTimeout(r, 60))
+try {
+  const nuova = new Scena($('pista'), { livello: io.qualita, tacca: io.grafica?.tacca, adagio: true }); for (const _ of nuova.passi) await calma(4)
+  nuova.vaiCasa(); scena = nuova; scena.inPiedi = io; vestiti(); await calma(4)
+  if (io.grafica && io.grafica.gpu !== scena.macchina.gpu) { io.grafica = null; scena.regola.tacca = indovina(scena.macchina); scena.scegli(io.qualita ?? 'auto') } // stessa memoria, altra scheda grafica: si riparte da capo
+  if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, pro, aiuto, mio, rifai, allaPartenza, incontri: azioni, get ombra() { return ombra }, LEZIONI, GARE, LIBERO, io, comandi, scelta }
+  scena.suTacca = (tacca) => { io.grafica = { tacca, gpu: scena.macchina.gpu }; memoria.scrivi(io) }
+  siApre(); await scena.copertina(); requestAnimationFrame((t) => { ciclo(t); document.body.dataset.vivo = 1 })
+  // mentre guardi la copertina la montagna arriva; dove c'è forza da vendere si prepara già
+  setTimeout(() => { scaricata ??= scaricaRacines(); scaricata.catch(() => { scaricata = null }); if (scena.nomeQualita !== 'leggera') setTimeout(() => apriRacines().catch(() => {}), 700) }, 500)
+} catch (e) { console.error(e); schermo('carica'); $('attesaT').textContent = 'Questo browser non riesce a mostrare la grafica 3D. Prova con Chrome aggiornato.' }
 if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js').catch((e) => console.warn(e))
