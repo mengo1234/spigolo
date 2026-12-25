@@ -138,9 +138,10 @@ async function avvia(lezione, demo = false) {
     await posa.accendi(io.lato); if (S !== mia) return posa.spegni()
     await posa.prepara(); if (S !== mia) return
   } catch (e) { if (S === mia) intoppo(e, lezione); return }
-  if (primaVolta) { io.sicuro = giornoDi(); salva(); guida('Fai spazio', 'Due metri liberi, niente tappeti', 0, '', 'dritto'); await voce.di('Prima cosa: due metri liberi intorno a te, niente tappeti che scivolano. Scalda le gambe con dieci piegamenti leggeri. Se qualcosa fa male, fermati'); if (!voce.accesa) await new Promise((r) => setTimeout(r, 3500)); if (S !== mia) return; S.tardi = true }
+  if (primaVolta) { mia.spazio = true; io.sicuro = giornoDi(); salva(); guida('Fai spazio', 'Due metri liberi, niente tappeti', 0, '', 'dritto'); await voce.di('Prima cosa: due metri liberi intorno a te, niente tappeti che scivolano. Scalda le gambe con dieci piegamenti leggeri. Se qualcosa fa male, fermati'); if (!voce.accesa) await new Promise((r) => setTimeout(r, 3500)); mia.spazio = false; if (S !== mia) return; S.tardi = true }
   guida(lezione.tipo === 'profilo' ? 'Mettiti di profilo' : 'Fai qualche passo indietro', 'Telefono in piedi, all’altezza del bacino', 0, '', 'indietro')
-  voce.di(lezione.tipo === 'profilo' ? 'Appoggia il telefono, allontanati, e mettiti di profilo' : 'Appoggia il telefono e fai qualche passo indietro. Devo vederti dalla testa ai piedi'); S.detto = performance.now() + 2500
+  setTimeout(() => { if (S === mia && S.fase === 'prepara' && S.passo === 'inquadra' && S.ok <= 0) voce.di(lezione.tipo === 'profilo' ? 'Appoggia il telefono, allontanati, e mettiti di profilo' : 'Appoggia il telefono e fai qualche passo indietro. Devo vederti dalla testa ai piedi') }, 700) // chi è già al suo posto non se lo sente dire
+  S.detto = performance.now() + 2500
 }
 
 function intoppo(e, lezione) {
@@ -177,7 +178,7 @@ function dici(chiave, testo, ogni = 5000) { const t = performance.now(); if (t <
 
 function prepara(c, dt) {
   const L = S.lezione, prof = L.tipo === 'profilo', male = S.corpo.inquadratura(c, prof)
-  if (io.sicuro !== giornoDi()) return // sto ancora dicendo di fare spazio
+  if (S.spazio || io.sicuro !== giornoDi()) return // sto ancora dicendo di fare spazio
   disegnaSpecchio($('grandeSpecchio'), posa.video, c, { riempi: true, specchia: io.lato === 'user' })
   $('sagoma').classList.toggle('ok', !male)
   if (male) { S.ok = Math.max(0, S.ok - dt * 2); S.campioni = []; if (S.passo !== 'inquadra' && S.ok <= 0) S.passo = 'inquadra'; guida(...INDICA[male], 0, '', male); dici(male, INDICA[male][0]); return }
@@ -265,7 +266,7 @@ function festa() {
   c.replaceChildren(...Array.from({ length: 40 }, (_, i) => { const e = document.createElement('i'); e.style.cssText = `left:${Math.random() * 100}%;background:${colori[i % 6]};animation-delay:${Math.random() * 0.5}s;--x:${Math.random() * 180 - 90}px;--r:${Math.random() * 900 - 450}deg`; return e }))
   clearTimeout(fineFesta); fineFesta = setTimeout(() => c.replaceChildren(), 3400)
 }
-function corregge({ testo, parte, bene }) { S.parte = parte ?? S.parte; S.bene = !!bene; S.parteFino = performance.now() + 2600; if (S.giro) avviso(testo, 'lieve', 2400); else avviso(testo, bene ? 'bene' : ''); scena.evidenzia(bene ? (S.parte ?? 'tutto') : parte, bene); if (bene) suono.bene(); else suono.correggi() }
+function corregge({ testo, parte, bene }) { S.parte = parte ?? S.parte; S.bene = !!bene; S.parteFino = performance.now() + 2600; if (S.giro) avviso(testo, bene ? 'lieve brava' : 'lieve', 2400); else avviso(testo, bene ? 'bene' : ''); scena.evidenzia(bene ? (S.parte ?? 'tutto') : parte, bene); if (bene) suono.bene(); else suono.correggi() }
 
 // Toccando lo specchio compaiono i numeri veri del telefono, per capire da dove viene un eventuale ritardo.
 let conti = null, etaMedia = 0
