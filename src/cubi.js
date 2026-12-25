@@ -3,6 +3,8 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { VENTO, grumo, metti, scatola, tinto, tubo } from './oggetti.js'
+import { formaGhiaccio, formaPacco, materialeGhiaccio } from './premi.js'
+import { sostanza } from './sostanze.js'
 import { fumetto } from './gente-pista.js'
 import { Gesti } from './gesti.js'
 import { posata } from './pedane.js'
@@ -46,29 +48,9 @@ export class Cubi {
   }
 
   crea() {
-    const n = this.lista.length, L = 1.15, h = L / 2, P = []
-    // dentro: il pacchetto rosso col nastro, appeso in mezzo; fuori: neve sul coperchio e spigoli brinati
-    P.push(scatola(0.5, 0.42, 0.5, '#e02f4a', [0, -0.05, 0]), scatola(0.56, 0.12, 0.56, '#f0506a', [0, 0.2, 0]), scatola(0.12, 0.57, 0.57, '#ffffff', [0, 0.0, 0]), scatola(0.58, 0.57, 0.12, '#ffffff', [0, 0.0, 0]))
-    for (const q of [-1, 1]) P.push(tinto(metti(new THREE.TorusGeometry(0.1, 0.035, 6, 12), [q * 0.1, 0.34, 0], [0, 0, q * 0.6], [1, 0.75, 1]), '#ffffff'))
-    P.push(tinto(metti(grumo(0.62, 0.07, 4, 12), [0, h + 0.02, 0], [0, 0, 0], [1.02, 0.24, 1.02]), (x, y) => (y < h ? '#cfe0f7' : '#f8fbff'))); for (let k = 0; k < 7; k++) { const a = k * 0.9, r = 0.55; P.push(tinto(metti(new THREE.ConeGeometry(0.05, 0.2 + 0.16 * caso(k), 6), [Math.cos(a) * r, h - 0.1, Math.sin(a) * r], [Math.PI, 0, 0]), '#dcebfc')) }
-    const spigolo = (a, b) => P.push(tubo(a, b, 0.032, '#e9f6ff', 5)); for (const a of [-h, h]) for (const b of [-h, h]) { spigolo([a, -h, b], [a, h, b]); spigolo([-h, a, b], [h, a, b]); spigolo([a, b, -h], [a, b, h]) }
-    this.dentro = new THREE.InstancedMesh(mergeGeometries(P), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, emissive: 0x1a2a40, emissiveIntensity: 0.6 }), n); this.dentro.castShadow = true
-    this.guscio = new THREE.InstancedMesh(new THREE.BoxGeometry(L, L, L, 1, 1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: VENTO },
-      vertexShader: 'varying vec3 vN,vV,vP; varying vec2 vU; void main(){ vU=uv; vP=position; vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.); vN=normalMatrix*mat3(instanceMatrix)*normal; vV=-p.xyz; gl_Position=projectionMatrix*p; }',
-      fragmentShader: /* glsl */`
-        varying vec3 vN,vV,vP; varying vec2 vU; uniform float uT;
-        float h2(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
-        void main(){ vec3 n=normalize(vN),v=normalize(vV); float f=pow(1.-abs(dot(n,v)),2.);
-          vec2 e=min(vU,1.-vU); float brina=smoothstep(.2,.0,min(e.x,e.y));
-          // crepe: celle spezzate
-          vec2 g=vU*3.2+floor(n.xy*2.), i=floor(g), r=fract(g); float a=9.,b=9.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 o=vec2(float(x),float(y)); vec2 c=o+vec2(h2(i+o),h2(i+o+7.3))-r; float d=dot(c,c); if(d<a){b=a;a=d;}else if(d<b)b=d; }
-          float crepa=smoothstep(.08,.0,sqrt(b)-sqrt(a));
-          float lampo=pow(max(0.,1.-abs(fract(vU.x*.5+vU.y*.5-uT*.32)-.5)*9.),2.);
-          vec3 c=mix(vec3(.10,.55,.95),vec3(.75,.95,1.),clamp(f+brina*.7+crepa*.35,0.,1.));
-          gl_FragColor=vec4(c+lampo*.55,clamp(.34+.45*f+.5*brina+.3*crepa+.5*lampo,0.,.96));
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-        }` }), n); this.guscio.renderOrder = 2
+    const n = this.lista.length // il pacchetto nel ghiaccio: forme e materiali stanno in premi.js
+    this.dentro = new THREE.InstancedMesh(formaPacco(), sostanza(), n); this.dentro.castShadow = this.dentro.receiveShadow = true; this.dentro.userData.senzaPiede = true
+    this.guscio = new THREE.InstancedMesh(formaGhiaccio(), materialeGhiaccio(), n); this.guscio.renderOrder = 2
     // l'alone azzurro sulla neve
     const tela = document.createElement('canvas'); tela.width = tela.height = 64; const c = tela.getContext('2d'), q = c.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(20,90,230,.62)'); q.addColorStop(0.6, 'rgba(30,150,255,.4)'); q.addColorStop(0.78, 'rgba(90,220,255,.55)'); q.addColorStop(1, 'rgba(90,220,255,0)'); c.fillStyle = q; c.fillRect(0, 0, 64, 64)
     const mappa = new THREE.CanvasTexture(tela); mappa.colorSpace = THREE.SRGBColorSpace
