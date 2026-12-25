@@ -304,7 +304,9 @@ export class Aperto {
             if(dst<150.){
               gr=neveDa(cruda,cuscini)*(mix(.05,aperta,fr)+.10*ciglio)*l1;                                          // creste del vento, o cuscini nel bosco
               if(fr*l1>.02) gr+=neveTrama(vM.xz+31.,47.,mix(.6,1.,cuscini))*.30*fr*l1;                          // lo stesso disegno in grande
-              if(uNeveFine>.5 && dst<28.) gr+=neveTrama(vM.xz+vM.zx*.21,2.7,max(riparo,ciglio))*(.16*fr+.34*ciglio+.035*bt)*vic; }   // increspature e zolle
+              if(uNeveFine>.5 && dst<28.) gr+=neveTrama(vM.xz+vM.zx*.21,2.7,max(riparo,ciglio))*(.16*fr+.34*ciglio+.035*bt)*vic;   // increspature e zolle
+              if(uFine>.5 && dst<11.){ float qv=1.-smoothstep(4.,11.,dst); gr+=neveTrama(vM.zx*1.03+vM.xz*.33,.74,.88)*(.30*fr+.13*bt)*(1.-gelo)*qv;   // a un passo si vedono i grani: croste, fiocchi, briciole
+                if(uFine>1.5 && dst<5.) gr+=neveTrama(vM.xz*.91-vM.zx*.4,.19,1.)*(.26*fr+.15*bt)*(1.-gelo)*(1.-smoothstep(1.8,5.,dst)); } }
             float cordone=(fract(fc+.5)-.5)*4.6; riga+=cordone*7.*exp(-cordone*cordone*26.)*.22*via*(1.-smoothstep(30.,70.,dst))*step(fwidth(fc),.3);   // il cordolo fra una passata del gatto e l'altra
             if(dst>30.) gr+=ventata_(vM.xz,dst,riparo)*mix(.045,.34-.12*acc,fr)*smoothstep(30.,115.,dst);   // la pelle del vento, nitida a ogni distanza
             gr=gr*(1.-.6*min(1.,pd.z*2.))+pd.xy;

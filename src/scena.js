@@ -5,6 +5,8 @@ import * as THREE from 'three'
 import { LUCE } from './luce.js'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { Finitura } from './finitura.js'
+import { ASPETTO } from './aspetto.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { Mondo, centro, SOLE } from './mondo.js'
@@ -225,7 +227,8 @@ export class Scena {
   ritrae() {
     const fuori = this.modo === 'libero', r = this.r, L = LUCE; L.uInsieme.value = L.uPresa.value.x = fuori ? 1 : 0
     if (fuori) { r.toneMappingExposure = this.ap.cielo.esposizione; r.getDrawingBufferSize(L.uSchermo.value); L.uPixel.value = Math.min(1.6, Math.max(0.25, 1400 / (this.c.projectionMatrix.elements[5] * L.uSchermo.value.y))) } else r.toneMappingExposure = 0.76
-    if (this.bagliore && !fuori) this.comp.render(); else r.render(fuori ? this.ap.scena : this.s, this.c)
+    if (fuori && ASPETTO.passate) { const F = (this.finitura ??= new Finitura(r)), su = this.giro?.salita && this.tu.gruppo.visible; F.fuoco = su ? Math.max(2, this.c.position.distanceTo(this.tu.gruppo.position)) : 0; F.ritrae(this.ap.scena, this.c) } // sfondo sfocato solo in seggiovia
+    else if (this.bagliore && !fuori) this.comp.render(); else r.render(fuori ? this.ap.scena : this.s, this.c)
   }
 
   disegna(dt) {
