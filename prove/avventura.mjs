@@ -19,7 +19,7 @@ await stato(() => { const d = __s.S.d; d.cade = true; d.immune = 0; d.v = 11; d.
 await dormi(800); await foto('a_caduta'); await dormi(5200); console.log('dopo la caduta', await stato(() => [!!__s.S.d.caduta, +__s.S.d.v.toFixed(1)]))
 // scontro con uno sciatore
 await stato(() => { const S = __s.S, n = S.gente.lista.find((n) => n.vivo && !n.giu); window.n = n; S.d.caduta = null; const fx = Math.sin(S.d.rotta), fz = -Math.cos(S.d.rotta); S.d.x = n.x - fx * 0.8; S.d.z = n.z - fz * 0.8; S.d.y = null; S.d.v = 9; S.d.immune = 0; n.tregua = 0; __s.scena.salta = true; __s.scena.ap.prepara(S.d.x, S.d.z) })
-await dormi(900); await foto('a_scontro'); console.log('scontro', await stato(() => [n.giu > 0, __s.S.d.caduta?.causa])); await dormi(2800); await foto('a_protesta'); console.log('protesta', await stato(() => [+n.giu.toFixed(1), n.arrabbiato.visible]))
+await dormi(900); await foto('a_scontro'); console.log('scontro', await stato(() => [n.giu > 0, __s.S.d.caduta?.causa])); await dormi(2800); await foto('a_protesta'); console.log('protesta', await stato(() => [+n.giu.toFixed(1), !!n.fum?.visible]))
 // sbilanciamento: peso tutto sullo sci interno in curva
 await dormi(4000)
 await stato(() => { const S = __s.S; S.d.immune = 0; S.d.v = 13; S.pilota = () => ({ ...dritto(), gambe: 16, angolazione: 14, caricoD: 0.95 }) })
@@ -28,7 +28,7 @@ await dormi(3500); console.log('interno', await stato(() => [__s.S.d.caduta?.cau
 const g = await stato(() => { const G = __s.S.R.extra.gare, g = G.lista[0], P = G.posto(g, -9); G.tregua = 0; return [P.x, P.z, Math.atan2(P.tx, -P.tz)] })
 await vai(...g, 8); await dormi(900); await foto('a_partenza'); await dormi(2500); await foto('a_gara'); console.log('gara', await stato(() => [__s.S.R.extra.gare.attiva?.g.nome, document.getElementById('garaBox').textContent]))
 await stato(() => { const A = __s.S.R.extra.gare.attiva; if (!A) return; const P = __s.S.R.extra.gare.posto(A.g, A.g.lunga - 6); A.s = A.g.lunga - 8; A.i = A.porte.lista.length; __s.S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); __s.S.d.v = 9; __s.scena.salta = true; __s.scena.ap.prepara(P.x, P.z) })
-await dormi(1500); await foto('a_arrivo'); console.log('arrivo', await stato(() => [!__s.S.R.extra.gare.attiva, document.getElementById('avviso').textContent]))
+await dormi(3500); await foto('a_arrivo'); console.log('arrivo', await stato(() => [!__s.S.R.extra.gare.attiva, document.getElementById('avviso').textContent]))
 // trampolino
 for (let k = 0; k < 3; k++) {
   const r = await p.evaluate((k) => { const r = __s.S.R.extra.sorprese.rampe[k]; return [r.x - r.tx * 9, r.z - r.tz * 9, Math.atan2(r.tx, -r.tz)] }, k)
