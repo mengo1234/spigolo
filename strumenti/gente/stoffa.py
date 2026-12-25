@@ -122,9 +122,13 @@ def ombra(V, F, altri=(), raggio=.12, campioni=40):
     """Occlusione per vertice (Cycles)."""
     vista.pulisci(); o = vista.oggetto('ao', V, F); o.data.materials.append(vista.materiale()); [vista.oggetto('x', *a) for a in altri]; sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = campioni; sc.world = bpy.data.worlds.new('w'); sc.world.light_settings.distance = raggio
     a = o.data.color_attributes.new('ao', 'FLOAT_COLOR', 'POINT'); o.data.color_attributes.active_color = a; bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.bake(type='AO', target='VERTEX_COLORS'); v = np.empty(len(V) * 4, np.float32); a.data.foreach_get('color', v); return v.reshape(-1, 4)[:, 0]
-def rilievo(alto, basso, carte, scegli, lato, ao, altezza=None, forza=1.):
+def da_dentro(V, F, N):
+    """L'ordine in cui dipingere le facce che cadono sullo stesso punto del foglio: per ultima quella più in fuori, che è quella che si vede."""
+    c, n = V[F].mean(1) - [0, 0, .008], N[F].mean(1); r = np.maximum(np.hypot(c[:, 0], c[:, 2]), 1e-6); return np.argsort(r + 1. * ((c[:, 0] * n[:, 0] + c[:, 2] * n[:, 2]) / r > -.1), kind='stable')
+def rilievo(alto, basso, carte, scegli, lato, ao, altezza=None, forza=1., fuori=False):
     """RG = normale in tangente (alto rispetto a basso, stesse UV), B = occlusione. `altezza` (lato x lato, in metri) aggiunge cuciture, zip e trapunte."""
     (Vh, Fh), (Vb, Fb) = alto, basso; Nh, Nb = normali(Vh, Fh), normali(Vb, Fb); ih, uh, Th, _ = srotola(Vh, Fh, Nh, carte, scegli); ib, ub, Tb, _ = srotola(Vb, Fb, Nb, carte, scegli)
+    if fuori: Th, Tb = Th[da_dentro(Vh, Fh, Nh)], Tb[da_dentro(Vb, Fb, Nb)]
     H, ph = stendi(uh, Th, np.c_[Nh[ih], ao[ih]], lato); L, pl = stendi(ub, Tb, np.c_[Nb[ib], Vb[ib]], lato); ok = (ph & pl).astype(np.uint8)
     P = L[..., 3:]; du = np.gradient(P, axis=1); dv = np.gradient(P, axis=0); Nl = L[..., :3] / np.maximum(np.linalg.norm(L[..., :3], axis=2, keepdims=True), 1e-6); T = du - Nl * (du * Nl).sum(2, keepdims=True); sc = np.linalg.norm(T, axis=2); T /= np.maximum(sc, 1e-9)[..., None]; Bt = np.cross(Nl, T); verso = np.sign((Bt * dv).sum(2)); Bt *= verso[..., None]
     h = H[..., :3]; x, y, z = (h * T).sum(2), (h * Bt).sum(2), np.maximum((h * Nl).sum(2), .15); x, y = x / z * forza, y / z * forza

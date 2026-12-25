@@ -60,9 +60,9 @@ def zone(n, C):
 def tutti(c, quali=None, lato=1024):
     R = S.Riquadro(c); fo = S.Foglio(lato, [], 1.28); disegna(fo); img = np.zeros((lato, lato, 3), np.float32) + [.5, .5, 1]; out = {}; X = np.linalg.norm
     for n in quali or FACCE:
-        V, F = globals()[n](R); V = S.orlo_liscio(V, F, 40, .012); L, sc = carta(n, V[:, 1].min(), V[:, 1].max()); liv = [S.riduci(S.spiana(V, F, 2 if k == 0 else 4), F, m) for k, m in enumerate(FACCE[n])]; ao = S.ombra(V, F, [] if n == 'marmotta' else [(c.P, c.I)], .06, 24); i, ok = S.rilievo((V, F), liv[0], L, sc, lato, ao, fo.alt, 1.2 if n in ('berretto', 'barbone', 'fascia', 'corti', 'lunghi') else 0.); x, y, w, h = [int(v * lato) for v in RIQ[n]]; img[y:y + h, x:x + w] = i[y:y + h, x:x + w]; 
+        V, F = globals()[n](R); V = S.orlo_liscio(V, F, 40, .012); L, sc = carta(n, V[:, 1].min(), V[:, 1].max()); liv = [S.riduci(S.spiana(V, F, 2 if k == 0 else 4), F, m) for k, m in enumerate(FACCE[n])]; ao = S.ombra(V, F, [] if n == 'marmotta' else [(c.P, c.I)], .06, 24); i, ok = S.rilievo((V, F), liv[0], L, sc, lato, ao, fo.alt, 1.2 if n in ('berretto', 'barbone', 'fascia', 'corti', 'lunghi') else 0., n != 'marmotta'); x, y, w, h = [int(v * lato) for v in RIQ[n]]; img[y:y + h, x:x + w] = i[y:y + h, x:x + w]; 
         if n in PELOSI:   # quanto manca al bordo: lo shader ci scioglie le ciocche
-            from scipy.spatial import cKDTree; B = V[np.unique(S.bordo_di(F))]; b = np.minimum(cKDTree(B).query(V)[0] / .022, 1.) if len(B) else np.ones(len(V)); ii, uu, tt, _ = S.srotola(V, F, S.normali(V, F), L, sc); g, p = S.stendi(uu, tt, b[ii][:, None], lato); g = S.allarga(np.dstack([g, g]), p)[..., :1]; fo.m[y:y + h, x:x + w, 1] = g[y:y + h, x:x + w, 0]
+            from scipy.spatial import cKDTree; B = V[np.unique(S.bordo_di(F))]; b = np.minimum(cKDTree(B).query(V)[0] / .022, 1.) if len(B) else np.ones(len(V)); ii, uu, tt, _ = S.srotola(V, F, S.normali(V, F), L, sc); g, p = S.stendi(uu, tt[S.da_dentro(V, F, S.normali(V, F))], b[ii][:, None], lato); g = S.allarga(np.dstack([g, g]), p)[..., :1]; fo.m[y:y + h, x:x + w, 1] = g[y:y + h, x:x + w, 0]
         out[n] = dict(alto=(V, F), livelli=liv, carte=L, scegli=sc); print(n, len(V), [len(f) for _, f in liv], flush=True)
     return out, img, fo.m
 def mostra(quali):

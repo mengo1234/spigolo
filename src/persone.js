@@ -11,8 +11,8 @@ import { vivo } from './vivo.js'
 
 /** Quanto dettaglio, per livello di qualità. vicini/medi: quante persone; d0..d3: fin dove (m); ogni: secondi fra due pose per livello. */
 export const QUALITA = {
-  alta: { vicini: 7, medi: 16, d0: 7.5, d1: 20, d2: 52, d3: 380, ogni: [0, 0, .031, .09], ombre: 26, cose: 24 },
-  media: { vicini: 4, medi: 12, d0: 5.5, d1: 15, d2: 42, d3: 320, ogni: [0, .015, .045, .13], ombre: 18, cose: 18 },
+  alta: { vicini: 7, medi: 16, d0: 7.5, d1: 20, d2: 52, d3: 380, ogni: [0, .022, .04, .1], ombre: 26, cose: 24 },
+  media: { vicini: 4, medi: 12, d0: 5.5, d1: 15, d2: 42, d3: 320, ogni: [0, .025, .05, .14], ombre: 18, cose: 18 },
   bassa: { vicini: 2, medi: 7, d0: 4, d1: 11, d2: 30, d3: 240, ogni: [0, .031, .06, .2], ombre: 0, cose: 13 },
 }
 const LIV = 215 * 4, PI = Math.PI, M = new THREE.Matrix4(), I4 = new THREE.Matrix4(), V = new THREE.Vector3(), V2 = new THREE.Vector3(), VA = { x: 0, y: 0, z: 0 }, VB = { x: 0, y: 0, z: 0 }, COLPO = { rif: null, t: 0, x: 0, y: 0, z: 0 }, HERO = { x: 0, y: 0, z: 0 }
@@ -25,7 +25,11 @@ export const eCoro = (b) => Math.floor(b / 4) % 16 >= 8
 
 /** Un percorso a passo d'uomo: punti [x, z], angoli arrotondati, misurato in metri. */
 export class Via {
-  constructor(punti, chiusa = true) { const c = new THREE.CatmullRomCurve3(punti.map(([x, z]) => new THREE.Vector3(x, 0, z)), chiusa, 'centripetal', .5); this.n = Math.max(24, punti.length * 10); const q = c.getSpacedPoints(this.n); this.p = new Float32Array(q.flatMap((v) => [v.x, v.z])); this.lunga = c.getLength(); this.chiusa = chiusa }
+  constructor(punti, chiusa = true, curva = .45) {
+    const n = punti.length, q = [], L = [0]; for (let i = 0; i < n; i++) { const [x, z] = punti[i]; if (!chiusa && (i === 0 || i === n - 1)) { q.push([x, z]); continue } const [ax, az] = punti[(i + n - 1) % n], [bx, bz] = punti[(i + 1) % n], da = Math.hypot(ax - x, az - z), db = Math.hypot(bx - x, bz - z), ka = Math.min(curva, da * .45) / da, kb = Math.min(curva, db * .45) / db; for (let k = 0; k <= 6; k++) { const t = k / 6, u = (1 - t) * (1 - t), w = t * t, v = 2 * t * (1 - t); q.push([(x + (ax - x) * ka) * u + x * v + (x + (bx - x) * kb) * w, (z + (az - z) * ka) * u + z * v + (z + (bz - z) * kb) * w]) } }
+    if (chiusa) q.push(q[0]); for (let i = 1; i < q.length; i++) L.push(L[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1])); this.lunga = L[L.length - 1]; this.chiusa = chiusa; this.n = Math.max(8, Math.ceil(this.lunga / .15)); this.p = new Float32Array((this.n + 1) * 2)
+    for (let i = 0, j = 0; i <= this.n; i++) { const d = i / this.n * this.lunga; while (j < L.length - 2 && L[j + 1] < d) j++; const k = (d - L[j]) / (L[j + 1] - L[j] || 1); this.p[i * 2] = q[j][0] + (q[j + 1][0] - q[j][0]) * k; this.p[i * 2 + 1] = q[j][1] + (q[j + 1][1] - q[j][1]) * k }
+  }
   /** Scrive in o x, z e la direzione g alla distanza s. */
   a(s, o) { const L = this.lunga; s = this.chiusa ? ((s % L) + L) % L : Math.min(L, Math.max(0, s)); const u = s / L * this.n, i = Math.min(this.n - 1, u | 0), k = u - i, p = this.p, dx = p[i * 2 + 2] - p[i * 2], dz = p[i * 2 + 3] - p[i * 2 + 1]; o.x = p[i * 2] + dx * k; o.z = p[i * 2 + 1] + dz * k; o.g = Math.atan2(dx, dz); return o }
 }
@@ -36,10 +40,10 @@ class Persona {
     this.gruppo = gruppo; this.d = d; this.seme = seme; this.spec = vesti(d.tipo, seme, d); this.riga = -1; this.liv = 3; this.prima = 3; this.mix = 1; this.maglie = [null, null]; this.resto = Math.random() * .1; this.dist = 1e9; this.davanti = true
     this.corpo = new Corpo(new Posa(this.spec.forma, this.spec.scala * (d.scala ?? 1)), seme, d.energia ?? .35 + .6 * ((seme * 7919 % 97) / 97)); const c = this.corpo; c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.suolo = (x, z) => gruppo.suolo(x, z, this)
     this.m = { b: 0, coro: false, hey: false, fa: d.fa2, bicchiere: -1, ...d.m }; this.rif = { id: contaId++, x: 0, y: 0, z: 0, r: .32, alto: 1.7, bambino: this.spec.bambino, stato: 'festa', rifugio: gruppo.nome }
-    this.t = (seme * 37 % 100); this.saluta = 0; this.riposoSaluto = 0; this.allarme = null; this.pieno = .55 + .45 * ((seme * 31 % 17) / 17); this.cose = []; this.s = d.s ?? 0; this.fermo = 0; this.vista = false
+    this.t = (seme * 37 % 100); this.saluta = 0; this.riposoSaluto = 0; this.allarme = null; this.pieno = .55 + .45 * ((seme * 31 % 17) / 17); this.cose = []; this.s = d.s ?? 0; this.fermo = 0; this.vista = false; this.rientra = 0; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z; c.giro = QUI.g; c.y = c.suolo(c.x, c.z) }
   }
   /** Rimette la persona al suo posto, come se niente fosse. */
-  aCasa() { const { corpo: c, d } = this; c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.vx = c.vz = 0; c.posa.piega = c.posa.lato = 0; c.crollo = 0; c.nuovo = true; this.rif.stato = 'festa'; this.allarme = null; this.fis = null; this.ritorno = false }
+  aCasa() { const { corpo: c, d } = this; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z } else if (Math.hypot(c.x - d.x, c.z - d.z) < 1) this.rientra = 1.2; else { c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.nuovo = true } c.vx = c.vz = 0; c.posa.piega = c.posa.lato = 0; c.crollo = 0; c.alza = 0; this.rif.stato = 'festa'; this.allarme = null; this.fis = null; this.ritorno = false; this.meta = this.amico = null; this.zoppo = false }
 }
 
 export class Gruppo {
@@ -120,6 +124,7 @@ export class Persone {
   /** La vita normale: la sua attività, chi arriva da salutare, la strada da fare. */
   vive(p, dt) {
     const { corpo: c, m, gruppo: g, d } = p, t = p.t
+    if (p.rientra > 0) { p.rientra -= dt; const k = 1 - Math.exp(-dt * 6); c.x += (d.x - c.x) * k; c.z += (d.z - c.z) * k; c.y += ((d.y ?? 0) - c.y) * k; c.giro += gira((d.giro ?? 0) - c.giro) * k }
     if (p.allarme) { if ((p.allarme.fra -= dt) <= 0) { this.reagisce(p); return this.scappa(p, dt) } }
     if (d.via) this.cammina(p, dt); else { c.vx = c.vz = 0 }
     p.riposoSaluto -= dt; p.saluta -= dt; const dx = g.eroe.x - c.x, dz = g.eroe.z - c.z, de = Math.hypot(dx, dz), libero = !d.via && !m.davanti && d.fa !== 'siede' && d.fa !== 'abbraccio' && d.fa !== 'sdraio' && d.fa !== 'male' && d.fa !== 'scigrappa' && d.fa !== 'fisa' && d.fa !== 'dj' && d.fa !== 'gioca' && d.fa !== 'brinda' && d.fa !== 'angelo' && !d.sul
@@ -150,20 +155,22 @@ export class Persone {
     const g = p.gruppo, r = dado(p.seme * 5 + (this.t * 3 | 0)), n = r(), c = p.corpo; p.allarme = null; p.ritorno = false; p.da = g.da; c.siede = 0; c.posa.piega = c.posa.lato = 0; p.tf = 0; p.lasciate = p.d.fa !== 'siede' || r.si(.7)
     if (p.rif.bambino) { p.reaz = 'fugge'; p.rif.stato = 'fugge'; p.vf = 3.6 } else if (n < .52) { p.reaz = 'fugge'; p.rif.stato = 'fugge'; p.vf = r.fra(2.7, 4.1) } else { p.reaz = n < .72 ? 'copre' : n < .82 ? 'sotto' : n < .90 ? 'ferma' : 'filma'; p.rif.stato = 'paura'; p.poi = r.fra(2.5, 7) }
     p.scivola = !p.rif.bambino && r.si(.22) ? r.fra(.6, 2.2) : -1
-    // via di fuga: lontano dallo sparo, allargandosi a ventaglio
-    const a = Math.atan2(c.x - g.da.x, c.z - g.da.z) + r.fra(-.9, .9), l = r.fra(22, 42); p.meta = { x: c.x + Math.sin(a) * l, z: c.z + Math.cos(a) * l }
+    p.meta = this.viaDiFuga(p, r.fra(-.9, .9), r.fra(22, 42))
     if (p.lasciate && p.cose.length && p.dist < 40) { const q = p.cose[0]; if (/boccale|bombardino|vino|vassoio/.test(q.tipo)) { c.posa.punto(VA, 'R_Hand', 0, 0, 0); this.nelMondo(g, VA); for (let i = 0; i < 10; i++) this.schizzi.butta(V.x, V.y, V.z, (Math.random() - .5) * 2.4, 1 + Math.random() * 1.6, (Math.random() - .5) * 2.4, i % 3 ? '#d8942a' : '#fff4dc', .009, V.y - 1.15) } }
   }
+  /** Lontano dallo sparo, allargandosi a ventaglio. */
+  viaDiFuga(p, scarto, l) { const c = p.corpo, da = p.gruppo.da ?? { x: 0, z: 0 }, a = Math.atan2(c.x - da.x, c.z - da.z) + scarto; return { x: c.x + Math.sin(a) * l, z: c.z + Math.cos(a) * l } }
   /** Muove verso un punto scansando tavoli e muri. */
-  versoPunto(p, x, z, v, dt) {
+  versoPunto(p, x, z, v, dt, passa = false) {
     const c = p.corpo, g = p.gruppo; let dx = x - c.x, dz = z - c.z; const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d; p.vero = (p.vero ?? 0) + (v - (p.vero ?? 0)) * Math.min(1, dt * 4); let nx = c.x + dx * p.vero * dt, nz = c.z + dz * p.vero * dt
-    for (const o of g.ostacoli) { const s = Math.sin(o.giro ?? 0), k = Math.cos(o.giro ?? 0), ux = (nx - o.x) * k - (nz - o.z) * s, uz = (nx - o.x) * s + (nz - o.z) * k, fx = o.w / 2 + .3 - Math.abs(ux), fz = o.d / 2 + .3 - Math.abs(uz); if (fx <= 0 || fz <= 0) continue; const q = Math.min(Math.min(fx, fz), 3.2 * dt); let a = 0, b = 0; if (fx < fz) a = Math.sign(ux) || 1; else b = Math.sign(uz) || 1; nx += (a * k + b * s) * q; nz += (-a * s + b * k) * q; if (fx < fz) { const t = Math.sign(-dx * s * -1 + dz * k) || 1; nx += s * t * v * dt * .7; nz += k * t * v * dt * .7 } else { const t = Math.sign(dx * k - dz * s) || 1; nx += k * t * v * dt * .7; nz -= s * t * v * dt * .7 } }
+    if (!passa) for (const o of g.ostacoli) { const s = Math.sin(o.giro ?? 0), k = Math.cos(o.giro ?? 0), ux = (nx - o.x) * k - (nz - o.z) * s, uz = (nx - o.x) * s + (nz - o.z) * k, fx = o.w / 2 + .3 - Math.abs(ux), fz = o.d / 2 + .3 - Math.abs(uz); if (fx <= 0 || fz <= 0) continue; const q = Math.min(Math.min(fx, fz), 3.2 * dt); let a = 0, b = 0; if (fx < fz) a = Math.sign(ux) || 1; else b = Math.sign(uz) || 1; nx += (a * k + b * s) * q; nz += (-a * s + b * k) * q; if (fx < fz) { const t = Math.sign(-dx * s * -1 + dz * k) || 1; nx += s * t * v * dt * .7; nz += k * t * v * dt * .7 } else { const t = Math.sign(dx * k - dz * s) || 1; nx += k * t * v * dt * .7; nz -= s * t * v * dt * .7 } }
     c.vx = (nx - c.x) / dt; c.vz = (nz - c.z) / dt; c.x = nx; c.z = nz; c.giro += gira(Math.atan2(c.vx, c.vz) - c.giro) * Math.min(1, dt * 7); const y = c.suolo(nx, nz); c.y = y < c.y ? Math.max(y, c.y - dt * 3.4) : Math.min(y, c.y + dt * 2.6); return d
   }
   scappa(p, dt) {
     const { corpo: c, rif, m, gruppo: g } = p; p.tf += dt; m.da = p.da; c.fretta = 1.25
-    if (p.ritorno) { const d = this.versoPunto(p, p.d.x, p.d.z, 1.15, dt); AZIONI.cammina(c, p.t, m); if (d < .35 || p.tf > 60) { p.aCasa() } return }
+    if (p.ritorno) { if (p.d.via) { p.d.via.a(p.s, QUI); V2.set(QUI.x, 0, QUI.z) } else V2.set(p.d.x, 0, p.d.z); const lontana = Math.hypot(V2.x - c.x, V2.z - c.z), d = this.versoPunto(p, V2.x, V2.z, p.zoppo ? 1.2 : 1.7, dt, lontana < 2.4); AZIONI.cammina(c, p.t, m); if (d < .3 || p.tf > 60) p.aCasa(); return }
     if (rif.stato === 'fugge') {
+      p.meta ??= this.viaDiFuga(p, (p.seme % 9 - 4) * .2, 26)
       const d = this.versoPunto(p, p.meta.x, p.meta.z, p.vf * (p.zoppo ? .45 : 1), dt); AZIONI.corre(c, p.t, m)
       if (p.scivola > 0 && (p.scivola -= dt) <= 0) { this.crolla(p, Math.sin(c.giro) * 2.4, 0, Math.cos(c.giro) * 2.4, 'scivola'); return }
       if (rif.bambino && (p.tf > 3.2 || Math.hypot(c.x - p.d.x, c.z - p.d.z) > 13)) { rif.stato = 'via'; p.tf = 0; return }
@@ -187,7 +194,7 @@ export class Persone {
     const h = 1.4 * f.avanti, pend = Math.atan2(giu - c.suolo(c.x + Math.sin(c.giro) * h, c.z + Math.cos(c.giro) * h), 1.4), fine = PI / 2 + Math.max(-.5, Math.min(.5, pend))
     if (!su) { f.w += (9.8 * .75 * Math.sin(Math.max(.05, f.ang)) - f.w * .4) * dt; f.ang += f.w * dt; if (f.ang > fine) { f.ang = fine; if (f.w > 1.2 && !f.botta) { f.botta = true; if (p.dist < 30) { this.nelMondo(g, c); for (let i = 0; i < 9; i++) this.schizzi.butta(V.x + Math.random() - .5, V.y + .08, V.z + Math.random() - .5, (Math.random() - .5) * 2, .8 + Math.random(), (Math.random() - .5) * 2, '#f2f6fc', .014, V.y) } } f.w *= -.18 } } else { f.su = Math.min(1, (f.su ?? 0) + dt / 1.7); f.ang = fine * (1 - liscio(.25, 1, f.su)) }
     const a = f.ang / (PI / 2); c.posa.piega = f.ang * f.avanti; c.crollo = Math.min(1, a * 1.5); m.ang = Math.min(1, a); m.verso = f.avanti > 0 ? 1 : -1; m.muove = f.ang > 1.4 ? liscio(1.5, 3, f.t) : 0; AZIONI.giu(c, p.t, m); c.T[B.su] = Math.sin(Math.min(PI / 2, f.ang)) * 0; c.alza = Math.sin(Math.min(PI / 2, f.ang)) * .125
-    if (su && f.su > .3) { c.T[B.by] = -.45 * (1 - f.su); c.T[B.sx] = 30 * (1 - f.su) } if (su && f.su >= 1) { c.posa.piega = 0; c.crollo = 0; c.alza = 0; p.fis = null; c.fermi = false; c.pianta(); p.rif.stato = 'fugge'; p.reaz = 'fugge'; p.vf = 3; p.tf = 0; p.scivola = -1; const r = p.gruppo.da ?? { x: 0, z: 0 }; const q = Math.atan2(c.x - r.x, c.z - r.z); p.meta ??= { x: c.x + Math.sin(q) * 20, z: c.z + Math.cos(q) * 20 } }
+    if (su && f.su > .3) { c.T[B.by] = -.45 * (1 - f.su); c.T[B.sx] = 30 * (1 - f.su) } if (su && f.su >= 1) { c.posa.piega = 0; c.crollo = 0; c.alza = 0; p.fis = null; c.fermi = false; c.pianta(); p.rif.stato = 'fugge'; p.reaz = 'fugge'; p.vf = 3; p.tf = 0; p.scivola = -1 }
   }
   aggiornaRif(p) { const { corpo: c, rif, gruppo: g } = p; this.nelMondo(g, c); rif.x = V.x; rif.y = V.y; rif.z = V.z; rif.alto = (rif.stato === 'giu' ? .5 : c.siede ? 1.32 : c.T[B.ginocchia] > .3 ? 1.1 : 1.76) * c.k; rif.r = rif.stato === 'giu' ? .6 : .32 }
   mira(ox, oy, oz, dx, dy, dz, lontano = 200) {
