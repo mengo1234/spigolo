@@ -12,6 +12,7 @@ export const NATURA = {
   cascate: 1,          // 0–1: quanto spesso la neve cade dai rami vicino a chi scia
   neveFine: 1,         // 0–1: increspature, sastrugi e grana della neve vicino a chi guarda (0 = solo le forme grandi)
 }
+export const NEVE_FINE = { value: 1 }
 export function regolaNatura(mondo, valori = {}) {
-  Object.assign(NATURA, valori); mondo?.boschi?.distanze(); mondo?.paesaggio?.regola?.()
+  Object.assign(NATURA, valori); NEVE_FINE.value = NATURA.neveFine; mondo?.boschi?.distanze(); mondo?.paesaggio?.regolaMassi?.(); mondo?.contatti?.regola()
 }

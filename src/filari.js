@@ -45,8 +45,8 @@ export class Filari {
           float via=smoothstep(uSoglie.y*1.3,uSoglie.w*.8,length(vViewPosition)); t.rg=mix(t.rg,vec2(.34+.3*vS.z,.22),via*.75); float su=mix(vS.w,.5,via*.8);   // da lontano le file non devono fare righe
           vec3 verde=mix(vec3(.010,.014,.010),vec3(.072,.078,.042),t.r)*(.72+.56*su);
           verde=mix(verde,mix(vec3(.03,.022,.016),vec3(.17,.115,.066),t.r),vS.z);           // i larici spogli
-          float vicino=1.-smoothstep(uSoglie.y*.95,uSoglie.y*1.9,length(vViewPosition)); verde*=1.+vicino*.9;   // passaggio dolce dai cartelli dei singoli alberi, più innevati
-          diffuseColor=vec4(mix(verde,vec3(.62,.68,.78),t.g*mix(uNeve,.8,vicino)*(1.-.5*vS.z)),t.a);`)
+          float vicino=1.-smoothstep(uSoglie.y*.95,uSoglie.y*1.9,length(vViewPosition)); verde*=1.+vicino*.45;   // passaggio dolce dai cartelli dei singoli alberi, più innevati
+          diffuseColor=vec4(mix(verde,vec3(.62,.68,.78),t.g*mix(uNeve,.35,vicino)*(1.-.5*vS.z)),t.a);`)
         .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(vN+vDestra*lato_*.75+vec3(0.,.25*su,0.),0.)).xyz);')
         .replace('#include <opaque_fragment>', `outgoingLight-=reflectedLight.directDiffuse*vS.x*.86;   // le ombre delle montagne
           #include <opaque_fragment>`)
