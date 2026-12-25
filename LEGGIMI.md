@@ -97,7 +97,7 @@ Provato con un attore 3D dagli angoli noti ripreso da una finta fotocamera (`pro
 
 ## Prove
 
-Senza server: `node prove/storia.mjs` (la storia intera fino a ogni finale, sbagliando, riprovando, lasciando a metà, con salvataggi rotti), `node prove/maestro.mjs` (posture sbagliate, una correzione giusta) e `node prove/progressi.mjs`. Con il server: `node prove/guida.mjs` (guida, fantasma, aiuto, Giganti di Pietra, medaglie; `SOLO=guida|fantasma|aiuto|giganti|gare` per una parte sola).  `node prove/confini.mjs` controlla che storia e incontri restino nel mondo aperto. `node prove/mano.mjs` prova il gesto che salta la salita.
+Senza server: `node prove/cenni.mjs` (saluto, sì e no col corpo su letture vere registrate), `node prove/storia.mjs` (la storia intera fino a ogni finale, sbagliando, riprovando, lasciando a metà, con salvataggi rotti), `node prove/maestro.mjs` (posture sbagliate, una correzione giusta) e `node prove/progressi.mjs`. Con il server: `node prove/guida.mjs` (guida, fantasma, aiuto, Giganti di Pietra, medaglie; `SOLO=guida|fantasma|aiuto|giganti|gare` per una parte sola).  `node prove/confini.mjs` controlla che storia e incontri restino nel mondo aperto. `node prove/mano.mjs` prova il gesto che salta la salita.
 
 `node prove/misure.mjs` (misure, maestro, fisica), `node prove/replica.mjs` (lettura del corpo registrata). Mondo aperto, con il server acceso: `node prove/aperto.mjs`, `prove/giro.mjs o:Saxner r:Kalcheralm`, `prove/fluido.mjs`, `prove/costi.mjs`. Con il server acceso: `node prove/tara.mjs`, `node prove/interprete.mjs errori|profilo|misura|demo`.
 
