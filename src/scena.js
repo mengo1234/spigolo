@@ -12,7 +12,7 @@ import { Tracce } from './tracce.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
 import { Meteo, velo } from './meteo.js'
 import { vestiCielo } from './cielo.js'
-import { Sciatore, posaIdeale } from './sciatore.js'
+import { Sciatore, posaIdeale, finezza } from './sciatore.js'
 import { preparazione } from './ombre.js'
 import { limita } from './corpo.js'
 import { equilibra } from './vita.js'
@@ -36,7 +36,7 @@ export class Scena {
     this.r.toneMapping = THREE.CustomToneMapping; this.r.toneMappingExposure = 0.76
     this.s = new THREE.Scene(); this.c = new THREE.PerspectiveCamera(52, 1, 0.2, 6000)
     this.mondo = new Mondo(this.s, this.r)
-    this.tu = new Sciatore('tu'); this.maestro = new Sciatore('maestro'); this.s.add(this.tu.gruppo, this.maestro.gruppo)
+    this.tu = new Sciatore('tu'); this.maestro = new Sciatore('maestro'); this.s.add(this.tu.gruppo, this.maestro.gruppo); for (const q of [this.tu, this.maestro]) q.dettaglio(finezza())
     this.fx = new Effetti(this.s, this.mondo, SOLE); this.meteo = new Meteo(this.s, SOLE, this.fx.sp, this.mondo, 220); this.trMa = new Tracce(this.s, this.mondo, SOLE, 420); this.velo = velo(); this.giu = 0; this.giuV = 0
     this.modo = 'casa'; this.t = 0; this.scala = Math.min(devicePixelRatio, 1.6); this.bagliore = false; // il bagliore rubava la scheda grafica al riconoscimento del corpo
     this.lenti = 0; this.media = 16

@@ -134,6 +134,9 @@ function snella(geo, passo) {
   return (C[passo] = g)
 }
 
+/** Con che finezza si parte: 0 sul PC, 1 sul telefono (da vicino quasi non si distingue), 2 se il telefono ha poca memoria. Si può sempre cambiare con sciatore.dettaglio(n). */
+export const finezza = () => (!matchMedia('(pointer: coarse)').matches ? 0 : (navigator.deviceMemory ?? 8) <= 4 ? 2 : 1)
+
 export class Sciatore {
   constructor(tipo = 'tu') {
     const C = COLORI[tipo], g = this.gruppo = new THREE.Group()
