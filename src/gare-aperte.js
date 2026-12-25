@@ -236,7 +236,7 @@ export class GareAperte {
     }
     if (A.s >= A.g.lunga - 1) {
       const tempo = A.t + A.saltate * 3, m = this.medaglia(A.g, tempo, A.saltate), [oro, argento] = this.soglie(A.g)
-      out.push({ tipo: 'arrivo', g: A.g, tempo, prese: A.prese, tot: L.length, medaglia: m, manca: m === 3 ? 0 : Math.max(0, tempo - (m === 2 ? oro : argento)), saltate: A.saltate, rif: A.rif, scarto: tempo - A.rif.t, traccia: A.registro.fine(tempo) })
+      out.push({ tipo: 'arrivo', g: A.g, tempo, prese: A.prese, tot: L.length, medaglia: m, manca: m === 3 ? 0 : Math.max(0, tempo - (m === 2 ? oro : argento)), saltate: A.saltate, rif: A.rif, scarto: tempo - A.rif.t, traccia: A.registro.fine(tempo, d, A.s, A.t) })
       this.lascia()
     }
     return out

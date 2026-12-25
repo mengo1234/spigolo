@@ -43,6 +43,9 @@ export class Segnali {
     this.creaMonete()
   }
 
+  /** In seggiovia niente cartellini davanti al panorama: tornano da soli appena si scia. */
+  nascondi() { for (const b of [...this.partenze, ...this.stelle, this.parco, this.porta, this.arrivo]) if (b) b.visible = false }
+
   creaMonete() {
     const M = []
     for (const g of this.gare.lista) for (let s = 56, k = 0; s < g.lunga - 30; s += 7, k++) {
