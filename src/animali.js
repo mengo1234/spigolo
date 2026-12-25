@@ -20,6 +20,7 @@ const P = {}, morbido = (x) => x * x * (3 - 2 * x)
 /** Un dado che esce sempre uguale: gli animali stanno dove li hai lasciati la volta prima. */
 const dado = (seme) => () => { seme = (seme + 0x6d2b79f5) | 0; let t = Math.imul(seme ^ (seme >>> 15), 1 | seme); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
 
+const LEPRE = [[0.055, 0.16, 1], [-0.055, 0.15, 1], [0.012, -0.04, 0.55], [-0.014, -0.17, 0.55]] // le due dietro davanti a tutte, larghe; le due davanti in fila
 export class Animali {
   /** libero(x, z): lontano da impianti e rifugi; occupa(x, z): dentro una via segreta o altro posto di gioco. */
   constructor(mondo, { libero = () => true, occupa = () => false, feste = [], base } = {}) {
@@ -79,7 +80,7 @@ export class Animali {
     for (const c of M.case) { // ai rifugi: i gracchi sempre, un cane in tre, la volpe che gira attorno a due
       const fermo = this.accanto(c, 9, 24, r); if (!fermo) continue
       this.gruppi.push({ s: 'gracchio', x: fermo[0], z: fermo[1], n: 6 + Math.floor(r() * 4), seme: Math.floor(r() * 1e9), acceso: false, lista: [], casa: c, vola: 0 })
-      const cani = this.gruppi.filter((g) => g.s === 'cane'), q = this.accanto(c, 8, 18, r); if (cani.length < 4 && q && cani.every((g) => Math.hypot(g.x - q[0], g.z - q[1]) > 200)) { this.gruppi.push({ s: 'cane', x: q[0], z: q[1], n: 1, seme: Math.floor(r() * 1e9), acceso: false, lista: [], casa: c }); continue }
+      const cani = this.gruppi.filter((g) => g.s === 'cane'), q = this.accanto(c, 13, 27, r, 2.2); if (cani.length < 4 && q && cani.every((g) => Math.hypot(g.x - q[0], g.z - q[1]) > 200)) { this.gruppi.push({ s: 'cane', x: q[0], z: q[1], n: 1, seme: Math.floor(r() * 1e9), acceso: false, lista: [], casa: c }); continue }
       const ladre = this.gruppi.filter((g) => g.s === 'volpe' && g.casa); if (ladre.length < 3) for (let k = 0; k < 40; k++) { const a = r() * 6.283, d = 34 + 26 * r(), x = c.p[0] + Math.cos(a) * d, z = c.p[1] + Math.sin(a) * d; if (this.sgombro(x, z, 7) && !M.urto(x, z)) { this.gruppi.push({ s: 'volpe', x, z, x0: x, z0: z, n: 1, seme: Math.floor(r() * 1e9), acceso: false, lista: [], casa: c, tavola: fermo, verso: 0, presto: 0 }); break } }
     }
     // l'aquila gira sulle creste
@@ -87,8 +88,8 @@ export class Animali {
     for (const p of cime) if (scelte.length < 4 && scelte.every((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) > 700)) { scelte.push(p); this.gruppi.push({ s: 'aquila', x: p[0], z: p[1], n: 1, seme: Math.floor(r() * 1e9), acceso: false, lista: [] }) }
   }
   /** Un posto libero vicino a un rifugio, fuori dai muri e dalla pista e non in mezzo a chi balla. */
-  accanto(c, da, a, r) {
-    for (let k = 0; k < 60; k++) { const w = r() * 6.283, d = da + (a - da) * (k / 60) + 2 * r(), x = c.p[0] + Math.cos(w) * d, z = c.p[1] + Math.sin(w) * d; if (this.margine(x, z) < -3 && !this.mondo.urto(x, z) && this.pende(x, z, 2) < 0.4 && this.feste.every((f) => Math.hypot(f.x - x, f.z - z) > Math.max(f.w ?? 10, f.d ?? 10) * 0.62)) return [x, z] }
+  accanto(c, da, a, r, aria = 0) {
+    for (let k = 0; k < 60; k++) { const w = r() * 6.283, d = da + (a - da) * (k / 60) + 2 * r(), x = c.p[0] + Math.cos(w) * d, z = c.p[1] + Math.sin(w) * d; if (this.margine(x, z) < -3 && !this.mondo.urto(x, z) && this.pende(x, z, 2) < 0.4 && (!aria || ![0, 1, 2, 3, 4, 5, 6, 7].some((q) => this.mondo.urto(x + Math.cos(q * 0.785) * aria, z + Math.sin(q * 0.785) * aria))) && this.feste.every((f) => Math.hypot(f.x - x, f.z - z) > Math.max(f.w ?? 10, f.d ?? 10) * 0.62)) return [x, z] }
     return null
   }
 
@@ -105,13 +106,16 @@ export class Animali {
     if (!this.disegno.specie.has(g.s)) return
     const r = dado(g.seme), S = SPECIE[g.s]; g.acceso = true; g.lista.length = 0; g.allarme = 0; g.meta = null; g.stufa = 5 + 20 * r()
     for (let i = 0; i < g.n; i++) {
-      if (S.battito) { const b = this.nuovo(g.s, g.x + (r() - 0.5) * 9, g.z + (r() - 0.5) * 9, r, g); this.avviaVolo(b, g.s === 'aquila'); g.lista.push(b); this.uccelli.push(b); continue }
+      if (S.battito) { let x = g.x, z = g.z; if (g.casa) [x, z] = this.postoLibero(g, 5, r); const b = this.nuovo(g.s, x, z, r, g); this.avviaVolo(b, g.s === 'aquila'); g.lista.push(b); this.uccelli.push(b); continue }
       let x = g.x, z = g.z; const largo = g.s === 'cane' || g.casa ? 0.5 : g.s === 'marmotta' ? 5 : 3 + g.n * 1.6
       for (let k = 0; k < 24; k++) { const a = r() * 6.283, d = Math.sqrt(r()) * largo, u = g.x + Math.cos(a) * d, w = g.z + Math.sin(a) * d; if ((g.casa || this.sgombro(u, w)) && !this.mondo.urto(u, w) && g.lista.every((q) => Math.hypot(q.x - u, q.z - w) > S.raggio * 3)) { x = u; z = w; break } }
+      if (g.casa && this.mondo.urto(x, z)) [x, z] = this.postoLibero(g, 3, r)
       const b = this.nuovo(g.s, x, z, r, g); if (g.s === 'cervo' && i === 0) b.k = b.C.k = 1.02; if (g.s === 'lepre' || g.s === 'marmotta' && i === 0 || g.s === 'cane') b.stato = 'siede'
       g.lista.push(b); this.vivi.push(b); if (g.s === 'marmotta' && i === 0) this.tracce.metti(I.solco, g.x, g.z, 0.32, 0, 1)
     }
   }
+  /** Attorno a un rifugio, un punto dove posarsi fuori da muri, tavoli e gente: si allarga finché lo trova. */
+  postoLibero(g, largo, r) { for (let k = 0; k < 60; k++) { const a = r() * 6.283, d = Math.sqrt(r()) * (largo + k * 0.35), x = g.x + Math.cos(a) * d, z = g.z + Math.sin(a) * d; if (!this.mondo.urto(x, z) && this.margine(x, z) < -1) return [x, z] } return [g.x, g.z] }
   spegni(g) { g.acceso = false; for (const b of g.lista) { const L = b.X.F.uccello ? this.uccelli : this.vivi, i = L.indexOf(b); if (i >= 0) L.splice(i, 1); if (!b.vivo) g.n = Math.max(0, g.n - 1) } g.lista.length = 0; if (g.x0 !== undefined) { g.x = g.x0; g.z = g.z0 } }
 
   // ───────── Come sentono
@@ -267,7 +271,9 @@ export class Animali {
   /** Chi è fermo lì da un po' ha già pestato la neve attorno: le zampe nei loro buchi e un pezzo della strada fatta per arrivare. */
   calpesta(b) {
     const [forma, r] = b.S.orma, fondo = limita(b.fondoVero / 0.16, 0.08, 1), h = b.C.O.anca * b.k; if (b.roccia > 0.45) return; for (const p of b.C.piedi) this.tracce.metti(forma, p.x, p.z, r * b.k, b.rotta, fondo)
-    if (b.v > 0.5) return; let x = b.x, z = b.z, a = b.rotta; for (let i = 0; i < 26; i++) { a += 0.35 * Math.sin(i * 0.9 + b.base); x -= Math.sin(a) * h * 0.55; z -= Math.cos(a) * h * 0.55; const l = (i & 1 ? 1 : -1) * h * 0.09; if (this.margine(x, z) > -3) break; this.tracce.metti(forma, x + Math.cos(a) * l, z - Math.sin(a) * l, r * b.k, a, fondo * (0.7 + 0.3 * Math.sin(i))) }
+    if (b.v > 0.5) return; let x = b.x, z = b.z, a = b.rotta
+    if (b.S.corsa === 'lepre') { for (let i = 0; i < 9; i++) { a += 0.3 * Math.sin(i * 1.3 + b.base); const s = Math.sin(a), c = Math.cos(a), q = 0.62 + 0.25 * Math.sin(i * 2.1); x -= s * q; z -= c * q; if (this.margine(x, z) > -3) break; for (const [l, v, k] of LEPRE) this.tracce.metti(forma, x + c * l + s * v, z - s * l + c * v, r * b.k * k, a, fondo) } return }
+    for (let i = 0; i < 26; i++) { a += 0.35 * Math.sin(i * 0.9 + b.base); x -= Math.sin(a) * h * 0.55; z -= Math.cos(a) * h * 0.55; const l = (i & 1 ? 1 : -1) * h * 0.09; if (this.margine(x, z) > -3) break; this.tracce.metti(forma, x + Math.cos(a) * l, z - Math.sin(a) * l, r * b.k, a, fondo * (0.7 + 0.3 * Math.sin(i))) }
   }
   /** Le ombre di contatto di chi è vicino. */
   ombreDi(b, d) {
@@ -280,7 +286,7 @@ export class Animali {
   testa(b, dt, dx, dz, D) {
     const C = b.C, vista = b.stato === 'allerta' || b.stato === 'siede' && D < b.S.vede * 0.7 || b.stato === 'saluta' || b.stato === 'guarda' || !!b.branco && !b.branco.guardaAvanti || b.stato === 'ruba' && Math.sin(this.t * 0.9 + b.base) > 0.5, e = Math.min(1, dt * (vista ? 6 : 2.5)), q = giro(Math.atan2(b.gx !== undefined ? b.gx - b.x : dx, b.gz !== undefined ? b.gz - b.z : dz) - b.rotta)
     const yaw = vista ? limita(q, -1.25, 1.25) : b.stato === 'fugge' ? 0.10 * Math.sin(this.t * 1.7 + b.base) : 0.5 * Math.sin(this.t * 0.35 + b.base) * (b.stato === 'pascola' ? 0.5 : 1), alto = limita(Math.atan2(this.me.y + 1.2 - (b.y + C.O.anca * b.k * 1.4), D), -0.5, 0.6)
-    C.gYaw += (yaw - C.gYaw) * e; C.gSu += ((vista ? alto + (b.branco ? -0.15 : 0.22) : b.stato === 'ruba' ? -0.3 : 0) - C.gSu) * e; b.girati = (vista && Math.abs(q) > 1.15 && b.stato !== 'siede') ; if (b.girati && !b.vuole && !b.branco) b.verso = b.rotta + limita(q, -1.2, 1.2)
+    C.gYaw += (yaw - C.gYaw) * e; C.gSu += ((vista ? b.branco ? Math.min(alto, 0.12) - 0.42 : alto + 0.22 : b.stato === 'ruba' ? -0.3 : 0) - C.gSu) * e; b.girati = (vista && Math.abs(q) > 1.15 && b.stato !== 'siede') ; if (b.girati && !b.vuole && !b.branco) b.verso = b.rotta + limita(q, -1.2, 1.2)
     const su = b.stato === 'pascola' && !(b.t % 7 > 5.4) || b.stato === 'ruba' && b.ruba > 0 ? 1 : 0; C.bruca += (su - C.bruca) * Math.min(1, dt * 2.2)
     for (let i = 0; i < 2; i++) { const v = vista ? limita(q * (i ? -1 : 1) * 0.4, -0.5, 0.8) : Math.sin(this.t * (0.5 + 0.13 * i) + b.base * (i + 1)) > 0.6 ? 0.9 : 0; C.orecchie[i] += (v - C.orecchie[i]) * Math.min(1, dt * 7) }
     const sied = (b.stato === 'siede' || b.stato === 'guarda' && b.t > 1.2) && b.v < 0.1 ? 1 : 0; C.siede += (sied - C.siede) * Math.min(1, dt * 3.2); C.ansima = b.affanno * (b.v < 2 ? 1 : 0.4); if (C.bocca > 0 && !b.branco) C.bocca = Math.max(0, C.bocca - dt * 1.6)

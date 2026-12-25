@@ -135,9 +135,9 @@ export class Corpo {
     const B = this.bruca, gy = this.gYaw, gs = this.gSu, onda = this.v > 0.1 ? Math.sin(this.fase * Math.PI * 4 + 0.8) * 0.035 * this.moto : 0, U = this.ulula, corsa = liscio(2.5, 7, this.v ?? 0) * (S.colloCorsa ?? 0.30)
     const giu = B * (S.brucaCollo ?? 1.05) + this.brucaA * B + corsa - becca * (1 - B) * 0.45 - gs * 0.45 + onda - U * 0.30 - sied * (S.siede ?? 0.5) * 0.25
     osso(3, gy * 0.34 + g * 0.35, giu, 0); osso(4, gy * 0.30 + g * 0.35, giu * 0.62 - U * 0.25, 0)
-    osso(5, gy * 0.36, -giu * (B > 0.02 ? mix(1.0, S.brucaTesta ?? 0.55, B) : 1.0) - becca * 0.3 * (1 - B) + arco * 0.2 - gs * 0.55 - U * 0.75 + onda * -1.2 - sied * (S.siede ?? 0.5) * 0.25, gy * 0.10 * (1 - B))
+    osso(5, gy * 0.36, -giu * (B > 0.02 ? mix(1.0, S.brucaTesta ?? 0.55, B) : 1.0) - becca * 0.3 * (1 - B) + arco * 0.2 - gs * 0.55 - U * 0.75 + onda * -1.2 + sied * (S.siede ?? 0.5) * 0.95 * (1 - U), gy * 0.10 * (1 - B))
     const mastica = B > 0.5 ? 0.05 + 0.05 * Math.sin(t * 9) : 0; osso(6, 0, (S.chiudi ?? 0) * (1 - Math.min(1, this.bocca + this.ansima * 0.45)) + mastica - this.bocca * 0.12, 0)
-    const vO = liscio(5, 9, this.v ?? 0) * 0.5; for (let i = 0; i < 2; i++) { const l = i ? -1 : 1; osso(7 + i, l * this.orecchie[i] * 0.9, -vO - 0.10 * Math.abs(this.orecchie[i]), l * -vO * 0.3 + 0.05 * Math.sin(t * 23 + i) * (Math.sin(t * 0.9 + i * 2.1) > 0.94 ? 1 : 0) * 5) }
+    const vO = liscio(5, 9, this.v ?? 0) * 0.5; for (let i = 0; i < 2; i++) { const l = i ? -1 : 1; osso(7 + i, l * this.orecchie[i] * 0.9, (S.orecchieSu ?? 0) * (1 - vO * 2) - vO - 0.10 * Math.abs(this.orecchie[i]), l * -vO * 0.3 + 0.05 * Math.sin(t * 23 + i) * (Math.sin(t * 0.9 + i * 2.1) > 0.94 ? 1 : 0) * 5) }
     const cW = this.scodinzola, cc = this.coda; for (let i = 9; i < 12; i++) osso(i, cW * Math.sin(t * (S.codaFreq ?? 3) - i * 0.6) * 0.5 - g * 0.3, cc * (i === 9 ? 0.9 : 0.35) + (S.codaCorsa ?? 0) * vO * (i === 9 ? 1.4 : 0.2), 0)
     osso(30, 0, 0, 0)
     if (this.collo !== 1) for (let i = 3; i < 5; i++) for (let j = 0; j < 3; j++) R[i * 9 + j] *= this.collo // la femmina ha il collo sottile

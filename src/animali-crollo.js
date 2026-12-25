@@ -1,7 +1,7 @@
 // Quando un animale cade non recita una posa: le articolazioni diventano punti con un peso, legati fra loro, che cadono, rimbalzano poco,
 // scivolano dove il pendio li porta e si fermano come capita. All'inizio i muscoli tengono ancora un attimo, poi mollano.
 import { N_OSSA, OSSO as K } from './animali-corpo.js'
-const N = 23, L0 = 11, GAMBE = [['omeroS', 'radioS', 'metaAS', 'piedeAS'], ['omeroD', 'radioD', 'metaAD', 'piedeAD'], ['femoreS', 'tibiaS', 'metaPS', 'piedePS'], ['femoreD', 'tibiaD', 'metaPD', 'piedePD']]
+const N = 25, L0 = 11, GAMBE = [['omeroS', 'radioS', 'metaAS', 'piedeAS'], ['omeroD', 'radioD', 'metaAD', 'piedeAD'], ['femoreS', 'tibiaS', 'metaPS', 'piedePS'], ['femoreD', 'tibiaD', 'metaPD', 'piedePD']]
 const M9 = new Float32Array(9)
 /** Terna da «avanti» e «di lato» (per colonne: lato, su, avanti). */
 function base(m, o, fx, fy, fz, sx, sy, sz) {
@@ -18,10 +18,12 @@ function riposo(O) {
   const sS = G('omeroS'), aS = G('femoreS'), go = G('radioS'), sc = G('scapolaS')
   q.push(sS, G('omeroD'), aS, G('femoreD'), [0, sc[1] * 1.02, sS[2] * 0.55 + sc[2] * 0.45], [0, go[1] * 0.97, sS[2] * 0.5 + go[2] * 0.5], [0, aS[1] * 0.80, aS[2] * 0.75], G('collo2'), G('testa'), [...O.muso], [...O.codaF])
   for (const g of GAMBE) for (let i = 1; i < 4; i++) q.push(G(g[i]))
+  const te = G('testa'), pu = O.S.punte ?? [0, te[1], te[2]]; q.push([pu[0], pu[1], pu[2]], [-pu[0], pu[1], pu[2]]) // le punte dei palchi: toccano terra prima della testa e la tengono di lato
   const P = new Float32Array(N * 3); q.forEach((v, i) => P.set(v, i * 3)); const h = O.anca, D = (a, b) => Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]), leg = []
   const lega = (a, b, min, max, forza, muscolo = 0) => leg.push([a, b, D(a, b) * min, D(a, b) * max, forza, muscolo])
   for (let a = 0; a < 7; a++) for (let b = a + 1; b < 7; b++) lega(a, b, 1, 1, 1)
-  for (const a of [0, 1, 4, 5]) lega(a, 7, 0.94, 1.05, 0.7); lega(7, 8, 1, 1, 1); lega(8, 9, 1, 1, 1); lega(4, 8, 0.72, 1.12, 0.6); lega(5, 8, 0.62, 1.12, 0.6); lega(7, 9, 0.8, 1.15, 0.8); lega(2, 10, 0.9, 1.1, 0.5); lega(3, 10, 0.9, 1.1, 0.5)
+  for (const a of [0, 1, 4, 5]) lega(a, 7, 0.94, 1.05, 0.7); lega(7, 8, 1, 1, 1); lega(8, 9, 1, 1, 1); lega(4, 8, 0.72, 1.12, 0.6); lega(5, 8, 0.80, 1.12, 0.8); lega(5, 9, 0.85, 1.25, 0.8); lega(6, 8, 1.18, 1.5, 0.45); lega(2, 8, 1.05, 1.45, 0.2); lega(3, 8, 1.05, 1.45, 0.2); lega(7, 9, 0.8, 1.15, 0.8); lega(2, 10, 0.9, 1.1, 0.5); lega(3, 10, 0.9, 1.1, 0.5)
+  for (const c of [23, 24]) for (const a of [7, 8, 9]) lega(a, c, 1, 1, O.S.punte ? 1 : 0); lega(23, 24, 1, 1, O.S.punte ? 1 : 0)
   for (let l = 0; l < 4; l++) {
     const p = l, a = L0 + l * 3, altro = l ^ 1, lungo = D(p, a) + D(a, a + 1), lungo2 = D(a, a + 1) + D(a + 1, a + 2)
     lega(p, a, 1, 1, 1); lega(a, a + 1, 1, 1, 1); lega(a + 1, a + 2, 1, 1, 1); leg.push([p, a + 1, lungo * 0.58, lungo * 0.985, 1, 0]); leg.push([a, a + 2, lungo2 * 0.55, lungo2 * 0.99, 1, 0]); lega(altro, a, 0.86, 1.25, 0.8); lega(l < 2 ? 5 : 6, a, 0.7, 1.6, 0.6); leg.push([L0 + (altro) * 3 + 2, a + 2, h * 0.10, 9, 0.5, 0])
@@ -32,7 +34,7 @@ function riposo(O) {
   const seg = {}, S0 = (n, a, b) => { const t = new Float32Array(9); base(t, 0, b[0] - a[0], b[1] - a[1], b[2] - a[2], 1, 0, 0); seg[n] = t }
   S0('collo1', G('collo1'), G('collo2')); S0('collo2', G('collo2'), G('testa')); S0('testa', G('testa'), [...O.muso]); S0('coda1', G('coda1'), [...O.codaF])
   for (const g of GAMBE) for (let i = 0; i < 3; i++) S0(g[i], G(g[i]), G(g[i + 1]))
-  const raggi = new Float32Array(N).fill(0.022 * h); raggi[0] = raggi[1] = raggi[2] = raggi[3] = 0.075 * h; raggi[4] = 0.03 * h; raggi[5] = raggi[6] = 0.05 * h; raggi[7] = 0.10 * h; raggi[8] = 0.075 * h; raggi[9] = 0.035 * h
+  const raggi = new Float32Array(N).fill(0.034 * h); raggi[0] = raggi[1] = raggi[2] = raggi[3] = 0.115 * h; raggi[4] = 0.05 * h; raggi[5] = raggi[6] = 0.075 * h; raggi[23] = raggi[24] = O.S.punte ? -0.10 * h : -9; raggi[7] = 0.10 * h; raggi[8] = 0.075 * h; raggi[9] = 0.035 * h
   return (O.crollo = { P, leg, T0, seg, raggi, mezzoS: [(P[0] + P[3]) / 2, (P[1] + P[4]) / 2, (P[2] + P[5]) / 2], mezzoA: [(P[6] + P[9]) / 2, (P[7] + P[10]) / 2, (P[8] + P[11]) / 2] })
 }
 
@@ -43,7 +45,8 @@ export class Crollo {
     const { P: r0 } = this.D, k = corpo.k, x = this.x = new Float32Array(N * 3), v = this.v = new Float32Array(N * 3), T = 2 * 9, R = corpo.R, B = corpo.P, r = corpo.O.r
     const da = (i, osso) => { for (let j = 0; j < 3; j++) x[i * 3 + j] = B[osso * 3 + j] }, col = (i, osso) => { const o = osso * 9, dx = (r0[i * 3] - r[osso * 3]) * k, dy = (r0[i * 3 + 1] - r[osso * 3 + 1]) * k, dz = (r0[i * 3 + 2] - r[osso * 3 + 2]) * k; for (let j = 0; j < 3; j++) x[i * 3 + j] = B[osso * 3 + j] + R[o + j] * dx + R[o + 3 + j] * dy + R[o + 6 + j] * dz }
     void T; da(0, K.omeroS); da(1, K.omeroD); da(2, K.femoreS); da(3, K.femoreD); col(4, 2); col(5, 2); col(6, 0); da(7, K.collo2); da(8, K.testa); x.set(corpo.muso, 27); da(10, K.coda3)
-    GAMBE.forEach((g, l) => { for (let i = 1; i < 4; i++) da(L0 + l * 3 + i - 1, K[g[i]]) })
+    for (const i of [23, 24]) col(i, K.testa); this.corna = corpo.O.S.punte && corpo.corna > 0.3
+    this.lato = lato; GAMBE.forEach((g, l) => { for (let i = 1; i < 4; i++) da(L0 + l * 3 + i - 1, K[g[i]]) })
     const c = Math.cos(corpo.rotta), s = Math.sin(corpo.rotta), h = corpo.O.anca * k
     for (let i = 0; i < N; i++) { const alto = Math.max(0, Math.min(1.3, (x[i * 3 + 1] - corpo.y) / h)); v[i * 3] = vx * (0.55 + 0.45 * alto) + sx * (i < 10 ? 1 : 0.4) + c * lato * 0.9 * alto; v[i * 3 + 1] = sy; v[i * 3 + 2] = vz * (0.55 + 0.45 * alto) + sz * (i < 10 ? 1 : 0.4) - s * lato * 0.9 * alto }
     this.p = new Float32Array(N * 3)
@@ -51,9 +54,14 @@ export class Crollo {
   get dove() { return this.x }
   passo(dt) {
     if (this.fermo) return false
-    const { x, v, p, D } = this, k = this.C.k, giri = Math.max(1, Math.min(4, Math.ceil(dt / 0.0084))), h = dt / giri
+    const { x, v, p, D } = this, k = this.C.k, quanti = this.corna ? N : 23, giri = Math.max(1, Math.min(4, Math.ceil(dt / 0.0084))), h = dt / giri
     for (let g = 0; g < giri; g++) {
       this.t += h; const muscolo = Math.max(0, 1 - this.t / this.molle)
+      if (this.t > this.molle * 0.5 && this.t < 4.5) { // il petto è una chiglia: non resta seduto sulle zampe, si corica su un fianco
+        const lx = x[0] - x[3], ly = x[1] - x[4], lz = x[2] - x[5], n = Math.hypot(lx, ly, lz) || 1; let c = ly / n; const verso = Math.abs(c) > 0.2 ? Math.sign(c) : -this.lato, q = Math.min(0.5, Math.max(0, 0.985 - Math.abs(c)) * 3) * 26 * h * verso, sx = lx / n * q * 0.5, sz = lz / n * q * 0.5
+        for (const i of [0, 2]) v[i * 3 + 1] += q; for (const i of [1, 3]) v[i * 3 + 1] -= q; for (const l of verso > 0 ? [0, 2] : [1, 3]) v[(L0 + l * 3 + 2) * 3 + 1] -= q * 0.6; for (const i of [4]) { v[i * 3] -= sx * 1.4; v[i * 3 + 2] -= sz * 1.4 } for (const i of [5, 6]) { v[i * 3] += sx; v[i * 3 + 2] += sz }
+        for (let l = 0; l < 4; l++) for (let j = 0; j < 3; j++) { const o = (L0 + l * 3 + j) * 3; v[o] += sx * 1.2; v[o + 2] += sz * 1.2 }
+      }
       for (let i = 0; i < N * 3; i += 3) { p[i] = x[i]; p[i + 1] = x[i + 1]; p[i + 2] = x[i + 2]; v[i + 1] -= 9.81 * h; const f = Math.exp(-h * 0.5); v[i] *= f; v[i + 1] *= f; v[i + 2] *= f; x[i] += v[i] * h; x[i + 1] += v[i + 1] * h; x[i + 2] += v[i + 2] * h }
       for (let n = 0; n < 7; n++) {
         for (const q of D.leg) {
@@ -61,13 +69,13 @@ export class Crollo {
           const a = q[0] * 3, b = q[1] * 3; let dx = x[b] - x[a], dy = x[b + 1] - x[a + 1], dz = x[b + 2] - x[a + 2]; const d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-4, min = q[2] * k, max = q[3] * k, e = d < min ? d - min : d > max ? d - max : 0; if (!e) continue
           const wa = q[0] < 7 ? 0.25 : 1, wb = q[1] < 7 ? 0.25 : 1, s = f * e / d / (wa + wb); dx *= s; dy *= s; dz *= s; x[a] += dx * wa; x[a + 1] += dy * wa; x[a + 2] += dz * wa; x[b] -= dx * wb; x[b + 1] -= dy * wb; x[b + 2] -= dz * wb
         }
-        for (let i = 0; i < N; i++) { const o = i * 3, y = this.suolo(x[o], x[o + 2]) - this.fondo * (i < 11 ? 0.7 : 1) + D.raggi[i] * k; if (x[o + 1] < y) x[o + 1] = y }
+        for (let i = 0; i < quanti; i++) { const o = i * 3, y = this.suolo(x[o], x[o + 2]) - this.fondo * (i < 11 ? 0.6 : 0.1) + D.raggi[i] * k; if (x[o + 1] < y) x[o + 1] = y }
       }
       let mosso = 0
       for (let i = 0; i < N; i++) {
         const o = i * 3; v[o] = (x[o] - p[o]) / h; v[o + 1] = (x[o + 1] - p[o + 1]) / h; v[o + 2] = (x[o + 2] - p[o + 2]) / h; const l = Math.hypot(v[o], v[o + 1], v[o + 2]); if (l > 25) { const q = 25 / l; v[o] *= q; v[o + 1] *= q; v[o + 2] *= q }
-        const y = this.suolo(x[o], x[o + 2]) - this.fondo * (i < 11 ? 0.7 : 1) + D.raggi[i] * k
-        if (x[o + 1] < y + 0.012) { // tocca la neve: striscia, e il pelo frena più di uno sci
+        const y = this.suolo(x[o], x[o + 2]) - this.fondo * (i < 11 ? 0.6 : 0.1) + D.raggi[i] * k
+        if (i < quanti && x[o + 1] < y + 0.012) { // tocca la neve: striscia, e il pelo frena più di uno sci
           const f = Math.max(0, 1 - (5.2 * h) / Math.max(0.05, Math.hypot(v[o], v[o + 2]))) * Math.exp(-h * 1.2); v[o] *= f; v[o + 2] *= f; if (v[o + 1] > 0) v[o + 1] *= 0.2
         }
         if (i < 7) mosso = Math.max(mosso, Math.hypot(v[o], v[o + 1], v[o + 2]))
