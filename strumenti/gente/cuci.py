@@ -79,11 +79,24 @@ def alta(lato=2048):
     for n in CAPI: r = getattr(capi, 'fai_' + n)(c, False); k = STRATI.index(n); j(r['img'], f'r{k}.jpg', 80); j(r['masch'], f'c{k}.jpg', 74); print(n, flush=True)
     _, i, m = pelle.corpo(c, lato); k = STRATI.index('corpo'); j(i, f'r{k}.jpg', 78); j(m, f'c{k}.jpg', 74); _, i, m = accessori.tutti(c, lato=lato); k = STRATI.index('accessori'); j(i, f'r{k}.jpg', 80); j(m, f'c{k}.jpg', 78)
     print('alta', sum(os.path.getsize(f'{d}/{f}') for f in os.listdir(d)) // 1024, 'kB')
+def nel_polsino(c, P):
+    """Il gambale del guanto si stringe dove entra nella manica: prima spuntava a macchie dalla stoffa."""
+    P = P.copy(); u, _ = capi.braccio(c, P)
+    for v in (1, -1): p, q = capi.bracci(c, v); d = (q - p) / np.linalg.norm(q - p); k = P[:, 0] * v > 0; C = p + ((P - p) @ d)[:, None] * d; m = (.42 * S.liscio(.985, .945, u))[:, None]; P[k] = (P * (1 - m) + C * m)[k]
+    return P
+def spalle_tonde(W, tutti):
+    """Due ossa d'aiuto in coda (vedi AIUTI in src/persone-corpo.js): girano a metà fra clavicola e braccio. Prendono i punti contesi fra petto e braccio, così il deltoide resta tondo e la manica fa la piega sotto l'ascella invece di schiacciarsi."""
+    k = {n: i for i, n in enumerate(tutti)}; W = np.c_[W, np.zeros((len(W), 2))]; petto = [k[n] for n in ('Spine', 'Spine1', 'Spine2', 'Neck')]
+    for j, l in enumerate('LR'):
+        b = k[l + '_UpperArm']; T = petto + [k[l + '_Clavicle']]; wt = W[:, T].sum(1); m = np.minimum(W[:, b], wt) * .92; W[:, T] *= (1 - m / np.maximum(wt, 1e-6))[:, None]; W[:, b] -= m; W[:, len(tutti) + j] = 2 * m
+    return W
 def cuci():
     out, img, mas, tutti = pickle.load(open(QUI + '/pezzi.pkl', 'rb')); c = capi.corpo(); VV, II, meta, nv, ni = [], [], {}, 0, 0
     for n, l in out.items():
         meta[n] = dict(strato=strato(n), liv=[])
         for P, N, uv, W, F, t in l:
+            W = spalle_tonde(W, tutti)
+            if n == 'guanti': P = nel_polsino(c, P)
             o = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, o, 1); w = w / w.sum(1, keepdims=True); q = np.floor(w * 255).astype(int); q[:, 0] += 255 - q.sum(1); o = np.where(q > 0, o, o[:, :1]); r = np.zeros(len(P), np.dtype([('p', '<i2', 3), ('n', 'i1', 3), ('t', 'u1'), ('u', '<u2', 2), ('b', 'u1', 4), ('w', 'u1', 4)]))
             r['p'] = np.round(P / 2.2 * 32767); r['n'] = np.round(np.clip(N, -1, 1) * 127); r['t'] = t; r['u'] = np.round(np.clip(uv, 0, 1) * 65535); r['b'] = o; r['w'] = q; F = F[np.ptp(F, axis=1) > 0]; VV.append(r.tobytes()); II.append(F.astype('<u2').tobytes()); meta[n]['liv'].append([nv, len(P), ni, F.size]); nv += len(P); ni += F.size
     v, i = b''.join(VV), b''.join(II); open(FUORI + '/persone.bin', 'wb').write(v + i); P0 = c.ossa; ossa = [[n, tutti.index(pa) if (pa := c.padri[n] if n in P0 else testa.OSSA_VISO[n][0]) in tutti else -1, *[round(float(x), 5) for x in (P0[n] if n in P0 else testa.OSSA_VISO[n][1])]] for n in tutti]

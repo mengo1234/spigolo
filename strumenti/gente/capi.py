@@ -52,7 +52,9 @@ def cuoci(nome, c, V, F, fermo, abb, carte, scegli, disegno=None, facce=(5200, 1
 def finisci(nome, c, Q, F, carte, scegli, disegno=None, facce=(5200, 1500, 420), lato=1024, forza=1.5):
     t = time.time(); ost = (c.P, c.I)
     if nome in ('giacca', 'piumino', 'maglione'): k = (S.liscio(1.30, 1.41, Q[:, 1]) * (np.abs(Q[:, 0]) < .26) * .85)[:, None]; Q = S.scosta(Q * (1 - k) + S.spiana(Q, F, 60) * k, c, .010)   # sulle spalle la stoffa è tesa
-    Q = S.orlo_liscio(Q, F); liv = [S.riduci(S.spiana(Q, F, 9), F, n) for n in facce]; ao = S.ombra(Q, F, [ost]); fo = S.Foglio(lato, carte, 1.28); disegno and disegno(fo); img, ok = S.rilievo((Q, F), liv[0], carte, scegli, lato, ao, fo.alt, forza); print(nome, [len(f) for _, f in liv], 'cotta', round(time.time() - t, 1), flush=True)
+    if nome in ('giacca', 'piumino', 'maglione'): Q = deltoide(c, Q, F, .002 if nome == 'maglione' else .009)
+    if nome == 'piumino': Q, F = camere(c, Q, F)
+    Q = S.orlo_liscio(Q, F); liv = [S.riduci(S.spiana(Q, F, 2 if nome == 'piumino' else 9), F, n) for n in facce]; ao = S.ombra(Q, F, [ost]); fo = S.Foglio(lato, carte, 1.28); disegno and disegno(fo); img, ok = S.rilievo((Q, F), liv[0], carte, scegli, lato, ao, fo.alt, forza); print(nome, [len(f) for _, f in liv], 'cotta', round(time.time() - t, 1), flush=True)
     r = dict(nome=nome, alto=(Q, F), livelli=liv, carte=carte, scegli=scegli, masch=fo.m, img=img, ok=ok, W=[S.pesi(v, c, F=f, giri=4) for v, f in liv]); return r
 def guarda(r, file, col=(.75, .12, .08), extra=(), viste=None):
     import vista; from PIL import Image
@@ -69,6 +71,22 @@ def corri(nome, c, prepara, carte, disegno, rifai, **k):
     V, F, fe, ab = prepara(); return cuoci(nome, c, V, F, fe, ab * la, L, sc, disegno, sim=dict(dict(riposo=riposo(V) if riposo else None, passi=22, qualita=5, piega=1.5, gravita=.4), **sim), **k)
 def fai_giacca(c, r=True): return corri('giacca', c, lambda: giacca(c), carte_busto(c, .78, 1.58), segni_giacca, r, largo=0, riposo=lambda V: taglia(c, V, .2, .26, largo=-.01), sim=dict(piega=2, gravita=.12, passi=26))
 # --- piumino: salsicciotti trapuntati, gonfi davvero nella forma
+def deltoide(c, Q, F, largo):
+    """La spalla è tonda: la manica parte da una capsula attorno al deltoide, più piena della stoffa appoggiata sull'osso."""
+    Q = Q.copy(); D = np.zeros_like(Q)
+    for v in (1, -1):
+        p, q = bracci(c, v); a = p + [-.012 * v, -.022, -.004]; b = p + (q - p) * .42; t, rr, _, _ = segmento(Q, a, b); k = np.clip(t, 0, 1); C = a + (b - a) * k[:, None]; d = Q - C; r = np.maximum(np.linalg.norm(d, axis=1), 1e-5); R = .070 + largo - .012 * k
+        n = d / r[:, None]; fuori = liscio(-.55, .25, n[:, 0] * v + n[:, 1] * .7) * (Q[:, 0] * v > .10); g = R - r; g = np.where(g > -.03, .5 * (g + np.sqrt(g * g + .009 ** 2)), 0) * fuori * (1 - liscio(.8, 1.25, t)); D += n * g[:, None]
+    a, b, c_ = S.vicini(F, len(Q))
+    for _ in range(12): D = .5 * D + .5 * np.stack([np.bincount(a, D[b, i], len(Q)) / c_ for i in range(3)], 1)
+    return Q + D
+def camere(c, Q, F):
+    """Le camere di piuma: dalla stoffa simulata restano il taglio e un'ombra di pieghe, poi ogni camera si gonfia fra due cuciture e lì si strozza. Gonfia la forma, non solo il rilievo: si vede nel profilo."""
+    e = np.sort(np.r_[F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], 1); L, inv = np.unique(e, axis=0, return_inverse=True); a, b, d = (inv.ravel() + len(Q)).reshape(3, -1); Q = np.r_[Q, Q[L].mean(1)]; F = np.r_[np.c_[F[:, 0], a, d], np.c_[a, F[:, 1], b], np.c_[d, b, F[:, 2]], np.c_[a, b, d]]
+    B = S.spiana(Q, F, 160); B = B + (S.spiana(Q, F, 12) - B) * .10; N = S.normali(S.spiana(B, F, 30), F); u, _ = braccio(c, B); x, y = np.abs(B[:, 0]), B[:, 1]
+    m = liscio(-.012, .012, x - (.185 + np.clip(1.42 - y, 0, .2) * .12)) * (y < 1.5); tb, tm = (y - .80) / .078, u * 8.5; giro = np.arctan2(B[:, 0], B[:, 2]) * 11 + np.sin(B[:, 2] * 40)
+    def gonfio(t, w, k): f = np.abs(np.sin(t * np.pi)); n = np.floor(t); return (f ** .52) * (1 + .10 * np.sin(n * 2.4 + k)) - .05 * np.exp(-(f / .30) ** 2) * (1 + np.sin(w * 3.1 + n * 1.7) * np.sin(w * 1.3 + n)) + .03 * f * np.sin(w * .5 + n * 2.1)
+    g = (1 - m) * gonfio(tb, giro, 0) * liscio(.79, .815, y) * (1 - .55 * liscio(1.46, 1.53, y)) + m * gonfio(tm, giro * .8, 1) * .84 * (1 - liscio(.90, .955, u)); return S.scosta(B + N * (.0215 * g - .003)[:, None], c, .008), F
 def piumino(c):
     G = c.G; u, _ = braccio(c, G); x = np.abs(G[..., 0]); m = liscio(.17, .26, x - np.clip(G[..., 1] - 1.42, 0, 1)); gon = (1 - m) * np.abs(np.sin((G[..., 1] - .80) / .078 * np.pi)) ** .55 + m * np.abs(np.sin(u * 8.5 * np.pi)) ** .55
     D0 = c.D; c.D = D0 - .017 * gon * (1 - liscio(1.47, 1.53, G[..., 1]) * .4)
@@ -77,14 +95,14 @@ def piumino(c):
 def segni_piumino(F):
     y = lambda m: (m - .78) / .80; q = .80
     while q < 1.5:
-        for i in (0, 1): F.cucitura(i, [(-1, y(q)), (1, y(q))], 1.8, False, 1.6)
+        for i in (0, 1): F.cucitura(i, [(-1, y(q)), (1, y(q))], .8, False, .25)
         q += .078
     for i in (2, 3):
         F.zona(i, [(-1.1, -.1), (1.1, -.1), (1.1, .27), (-1.1, .27)])
-        for k in range(1, 9): t = (k / 8.5 + .22 / 1.22 * 0) ; F.cucitura(i, [(-1, (t + .22) / 1.22 / 1.02), (1, (t + .22) / 1.22 / 1.02)], 1.8, False, 1.6)
+        for k in range(1, 9): t = (k / 8.5 + .22 / 1.22 * 0) ; F.cucitura(i, [(-1, (t + .22) / 1.22 / 1.02), (1, (t + .22) / 1.22 / 1.02)], .8, False, .25)
         F.zona(i, [(-1.1, .86), (1.1, .86), (1.1, 1.1), (-1.1, 1.1)], 2)
     F.zip(0, [(0, y(1.555)), (0, y(.80))], 1.2); [F.zip(0, [(s * .52, y(1.02)), (s * .60, y(.90))], .8) for s in (-1, 1)]; [F.zona(i, [(-1.2, y(1.27)), (1.2, y(1.27)), (1.2, 1.1), (-1.2, 1.1)]) for i in (0, 1)]
-def fai_piumino(c, r=True): return corri('piumino', c, lambda: piumino(c), carte_busto(c, .78, 1.58), segni_piumino, r, largo=.2, riposo=lambda V: taglia(c, V, .10, .14, largo=.05), facce=(6000, 1500, 420), sim=dict(passi=14), esagera=1.3)
+def fai_piumino(c, r=True): return corri('piumino', c, lambda: piumino(c), carte_busto(c, .78, 1.58), segni_piumino, r, largo=.2, riposo=lambda V: taglia(c, V, .10, .14, largo=.05), facce=(8600, 2600, 520), sim=dict(passi=14), esagera=1.3)
 # --- maglione e camicia
 def maglione(c): return giacca(c, .008, .016, .84, 1.515)
 def segni_maglione(F):
