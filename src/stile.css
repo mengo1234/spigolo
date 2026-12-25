@@ -115,7 +115,10 @@ body:not(.aScuola) #casa .foglio { position: absolute; left: 0; right: 0; bottom
 /* ───── In discesa ───── */
 .alto { --g: clamp(120px, 31vmin, 230px); position: absolute; left: calc(12px + var(--sx)); top: calc(12px + var(--su)); display: grid; grid-template-columns: auto auto; justify-content: start; align-items: start; justify-items: start; gap: 8px 10px; pointer-events: none }
 #specchio { grid-area: 1 / 1; width: clamp(92px, 23vmin, 190px); aspect-ratio: .72; border-radius: 20px; border: 3px solid #fff; background: var(--notte); box-shadow: var(--rilievo); cursor: pointer; pointer-events: auto }
-#conti { position: fixed; z-index: 30; margin: 0; max-width: 200px; padding: 8px 10px; border-radius: 12px; background: rgba(8, 30, 66, .88); color: #fff; font-size: 14px; pointer-events: none }
+#conti { position: fixed; z-index: 30; margin: 0; max-width: min(330px, 86vw); padding: 8px 10px; border-radius: 12px; background: rgba(8, 30, 66, .88); color: #fff; font-size: 14px; pointer-events: none }
+#conti p { margin: 0; white-space: pre-line; font-variant-numeric: tabular-nums }
+#conti button { margin-top: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #fff; color: #081e42; font: inherit; font-weight: 700; pointer-events: auto }
+.cartina #conti { display: none }  #opzRitardo[aria-pressed=true] { color: var(--bene) }
 .dati { grid-row: 1; color: #fff }
 .tachimetro { --v: 0; position: relative; width: var(--g); aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 35%, #2a66ab, #0b2a52 72%) padding-box, conic-gradient(from 225deg, #35d583, #ffd24a calc(var(--v) * 200deg), #ff5a36 calc(var(--v) * 270deg), rgba(255, 255, 255, .25) 0 270deg, transparent 0) border-box; border: calc(var(--g) * .085) solid transparent; box-shadow: 0 0 0 3px #fff, var(--rilievo) }
 .tachimetro b { font-size: calc(var(--g) * .5); line-height: .86; font-variant-numeric: tabular-nums; text-shadow: 0 3px 0 rgba(0, 0, 0, .35) } .tachimetro small { font: 700 calc(var(--g) * .12)/1 var(--t); opacity: .85 }
@@ -238,17 +241,17 @@ body:has(#compito.su) :is(#avviso:not(.caduta), .pillole, #trickCarta) { opacity
 .fila button .ico { width: 34px; height: 34px; color: var(--blu) } .fila button span { font-size: 20px; line-height: 1; min-height: 2em; display: flex; align-items: center; justify-content: center; text-wrap: balance; overflow-wrap: break-word; max-width: 100% } .fila button small { font: 700 16px/1.1 var(--t); color: var(--tenue); white-space: nowrap }
 .fila button.gara { background: linear-gradient(180deg, #fff, #ffeceb) } .fila button.gara .ico { color: var(--rossa) } .fila button.gara small b { color: var(--bene); font-size: 17px }
 .fila button.parco { background: linear-gradient(180deg, #8d55f0, #5423b8); color: #fff; box-shadow: 0 5px 0 #2c0f6e } .fila button.parco .ico { color: #ffd94d } .fila button.parco small { color: #e6dbff }
-#cartina .tasti { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px } #cartina .tasti button { min-height: 76px; padding-inline: 2px } #cartina .tasti small { font-size: clamp(12.5px, 3.3vw, 16px) }
+#cartina .tasti { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px } #cartina .tasti button { min-height: 76px; padding-inline: 2px } #cartina .tasti small { font-size: clamp(12.5px, 3.3vw, 16px) }
 .fila button.oro .ico { color: #f0a800 } .fila button.argento .ico { color: #8fa0ba } .fila button.bronzo .ico { color: #c9753a }
 #chiudiCartina { min-height: 76px; font-size: 34px } #chiudiCartina .ico { width: .7em; height: .7em }
 @media (orientation: landscape) {
   .cartina #cartina { grid-template-columns: minmax(0, 1fr) minmax(330px, 46%); grid-template-rows: minmax(0, 1fr) auto auto; gap: 10px 16px; padding: 10px calc(12px + var(--dx)) 14px calc(12px + var(--sx)) }
-  .mappa { grid-area: 1 / 1 / -1 / 2 } #partenze { grid-area: 1 / 2; overflow-y: auto; scrollbar-width: none; justify-content: safe center; gap: 8px } #cartina .tasti { grid-area: 2 / 2; gap: 8px } #chiudiCartina { grid-area: 3 / 2 }
+  .mappa { grid-area: 1 / 1 / -1 / 2 } #partenze { grid-area: 1 / 2; overflow-y: auto; scrollbar-width: none; justify-content: safe center; gap: 8px } #cartina .tasti { grid-area: 2 / 2 } #chiudiCartina { grid-area: 3 / 2 }
   .fila { margin: 0; padding-inline: 2px }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .fila button { flex-basis: 122px; padding-block: 5px } .fila button .ico { display: none } .fila button span { font-size: 19px }
-  #cartina .tasti button { min-height: 58px; padding-block: 6px } #cartina .tasti .ico { width: 26px; height: 26px } #chiudiCartina { min-height: 58px; font-size: 28px }
+  #cartina .tasti { gap: 10px 6px } #cartina .tasti button { flex-direction: row; min-height: 44px; padding: 4px; border-radius: 16px } #cartina .tasti .ico { width: 22px; height: 22px } #cartina .tasti small { font-size: 14px } #partenze .fila { flex-shrink: 0 } #chiudiCartina { min-height: 58px; font-size: 28px }
 }
 @media (min-width: 700px) and (min-height: 1000px) { .fila { flex-wrap: wrap; justify-content: center; overflow: visible } .fila button { flex-basis: 126px; padding-inline: 4px } .cartina #cartina { padding-inline: 24px; gap: 18px } .fila { margin: 0 -10px } }
 
@@ -362,3 +365,4 @@ body:has(#trickCarta.su, #trickOra.su) #avviso { opacity: 0 }
 
 @media (min-width: 700px) and (min-height: 1000px) { #mio .fila { flex-wrap: nowrap; gap: 8px } #mio .fila .capo { flex: 1 1 0; min-width: 92px; max-width: 150px; padding-inline: 4px } }
 .seggiovia #garaBox { display: none !important } /* si sale: la gara è lasciata */
+@media (min-width: 1200px) and (orientation: landscape) { #cartina .tasti { grid-template-columns: repeat(7, minmax(0, 1fr)) } }
