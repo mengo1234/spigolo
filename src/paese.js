@@ -5,7 +5,7 @@ import { inverno } from './ombre.js'
 import { segnaStrade } from './impianti.js'
 import { CASE_VERE as TUTTE } from './case-vere.js'
 import { TOLTE } from './case-segni.js'
-import { risolvi, nelMondo, LATI, piano, balconiDi, alzata } from './casa.js'
+import { risolvi, nelMondo, LATI, piano, balconiDi, alzata, sosta } from './casa.js'
 import { PIANTA } from './chiesa.js'
 import { automobili } from './auto.js'
 import { Quartiere } from './quartiere.js'
@@ -508,6 +508,7 @@ export class Paese {
     }
     this.strade()
     this.parchi = []; for (const q of PARCHI) this.parcheggio(suolo, ...q); for (const [x, z, w, d, g] of PIAZZE) this.parcheggio(suolo, x, z, w, d, g, 0, true)
+    this.sottoCasa()
     segnaStrade((x, z) => this.asfalto.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)))
     // si cuce tutto in poche maglie, una terna per quartiere
     const matF = inverno(new THREE.MeshStandardMaterial({ ...facciate(), vertexColors: true, roughness: 0.85, emissive: 0xffffff, emissiveIntensity: 0.8 }))
@@ -573,7 +574,9 @@ export class Paese {
     c.nascondi = (si) => { for (const q of fette) spegni(q, si) }
     /** In (u, v) della casa c'è una strada, una pista o un altro muro. Serve al cortile, che si monta quando il paese è già tutto posato. */
     c.preso = (u, v) => { const [x, z] = nelMondo(c, u, v); return this.asfalto.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) || this.margine(x, z) > -3 || !!this.urto(x, z) }
-    this.quartiere.aggiungi(c)
+    // la strada attorno, per i vialetti: [u, v, mezza larghezza] nel sistema della casa
+    c.vie = []; const co = Math.cos(c.giro), se = Math.sin(c.giro); for (const { p, largo } of tracciati()) for (const [x, z] of p) { const dx = x - c.x, dz = z - c.z; if (Math.abs(dx) < 42 && Math.abs(dz) < 42) c.vie.push([dx * co - dz * se, dx * se + dz * co, largo / 2]) }
+    this.quartiere.aggiungi(c); this.auto ??= []; this.auto.push(c)
   }
 
   /** Un corpo di fabbrica visto da lontano: muri col disegno dei piani, balconi, tetto, abbaini e camini. */
@@ -743,11 +746,27 @@ export class Paese {
     for (const [f, v] of file.entries()) for (let u = -w / 2 + 1.6; u < w / 2 - 1.2; u += 2.75) {
       const s = caso(u * 3.1 + x, f * 7 + z); if (s > pieno) continue
       const [a, , b] = P(u, 0, v); if (this.margine(a, b) > -4 || capo(a, b) < 12) continue
-      const G = giro + (caso(s * 91) > 0.5 ? Math.PI : 0) + (caso(s * 37) - 0.5) * 0.1, Q = posa(a, b, G), h = (p, q) => { const [i, , j] = Q(p, 0, q); return this.suolo(i, j) }, ff = h(0, 1.4), rr = h(0, -1.4), dd = h(0.8, 0), ss = h(-0.8, 0)
-      if (Math.abs(ff - rr) > 0.5 || Math.abs(dd - ss) > 0.3 || this.mondo.M.rifugi.some((r) => Math.hypot(a - r.p[0], b - r.p[1]) < 15)) continue // niente macchine su un pendio o contro un rifugio
-      av.set(Math.sin(G) * 2.8, ff - rr, Math.cos(G) * 2.8).normalize(); lato.set(Math.cos(G) * 1.6, dd - ss, -Math.sin(G) * 1.6).normalize(); su.crossVectors(av, lato).normalize(); lato.crossVectors(su, av)
-      const m = new THREE.Matrix4().makeBasis(lato, su, av).scale(new THREE.Vector3(0.95 + 0.08 * caso(s, 4), 0.95 + 0.2 * caso(s, 5) ** 2, 0.88 + 0.16 * caso(s, 6))).setPosition(a, (ff + rr) / 2 + 0.1, b); posti.push({ m, seme: s * 997 })
+      const G = giro + (caso(s * 91) > 0.5 ? Math.PI : 0) + (caso(s * 37) - 0.5) * 0.1, m = this.ferma(a, b, G, s); if (m) posti.push({ m, seme: s * 997 })
     }
     if (posti.length) { const o = automobili(posti, caso); this.gruppo.add(o); this.parchi.push([o, x, z, Math.max(w, d) / 2]) }
+  }
+  /** La matrice di una macchina ferma in (a, b) girata di G, sdraiata sul terreno; null su un pendio o contro un rifugio. */
+  ferma(a, b, G, s) {
+    const Q = posa(a, b, G), h = (p, q) => { const [i, , j] = Q(p, 0, q); return this.suolo(i, j) }, ff = h(0, 1.4), rr = h(0, -1.4), dd = h(0.8, 0), ss = h(-0.8, 0), su = new THREE.Vector3(), av = new THREE.Vector3(), lato = new THREE.Vector3()
+    if (Math.abs(ff - rr) > 0.5 || Math.abs(dd - ss) > 0.3 || this.mondo.M.rifugi.some((r) => Math.hypot(a - r.p[0], b - r.p[1]) < 15)) return null
+    av.set(Math.sin(G) * 2.8, ff - rr, Math.cos(G) * 2.8).normalize(); lato.set(Math.cos(G) * 1.6, dd - ss, -Math.sin(G) * 1.6).normalize(); su.crossVectors(av, lato).normalize(); lato.crossVectors(su, av)
+    return new THREE.Matrix4().makeBasis(lato, su, av).scale(new THREE.Vector3(0.95 + 0.08 * caso(s, 4), 0.95 + 0.2 * caso(s, 5) ** 2, 0.88 + 0.16 * caso(s, 6))).setPosition(a, (ff + rr) / 2 + 0.1, b)
+  }
+  /** Dove ogni casa tiene la macchina (`sosta`, che serve anche ai solchi del vialetto) e le macchine davanti ai garage, in gruppi da 150 m che da lontano spariscono. */
+  sottoCasa() {
+    const zone = new Map()
+    for (const c of this.auto) {
+      const q = (c.sosta = sosta(c)); if (!q?.auto) continue; const via = () => { if (!c.parti[0].rimessa) c.sosta = null } // senza garage e senza macchina, niente solchi
+      const [a, b] = nelMondo(c, q.u, q.v), G = c.giro + q.g, P = posa(a, b, G); if ([[-1.1, -2.2], [1.1, -2.2], [1.1, 2.4], [-1.1, 2.4], [0, 0]].some(([u, v]) => { const [i, , j] = P(u, 0, v); return this.margine(i, j) > -4 || this.asfalto.has(Math.floor(i / 4) * 8192 + Math.floor(j / 4)) || c.parti.some((p) => { const k = Math.cos(p.g), s = Math.sin(p.g), [U, V] = [(i - c.x) * Math.cos(c.giro) - (j - c.z) * Math.sin(c.giro) - p.u, (i - c.x) * Math.sin(c.giro) + (j - c.z) * Math.cos(c.giro) - p.v]; return Math.abs(U * k - V * s) < p.w / 2 + 0.2 && Math.abs(U * s + V * k) < p.d / 2 + 0.2 }) }) || this.urto(a, b)) { via(); continue }
+      const m = this.ferma(a, b, G, c.seme * 0.13); if (!m) { via(); continue }
+      const k = Math.round(a / 150) * 1000 + Math.round(b / 150); if (!zone.has(k)) zone.set(k, []); zone.get(k).push({ m, seme: c.seme, a, b })
+    }
+    for (const L of zone.values()) { const x = L.reduce((t, q) => t + q.a, 0) / L.length, z = L.reduce((t, q) => t + q.b, 0) / L.length, o = automobili(L, caso); this.gruppo.add(o); this.parchi.push([o, x, z, -260]) }
+    delete this.auto
   }
 }

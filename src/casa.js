@@ -1,10 +1,13 @@
 // Le case del paese. Ogni casa è una lista di corpi (dal contorno vero di OpenStreetMap) con piani, materiali, balconi e tetto:
 // i dati particolari, edificio per edificio, stanno in case-segni.js; qui c'è come si monta quella che si vede da vicino.
 import * as THREE from 'three'
-import { materiali, parapetto, corpo, tetto, faccia, balcone, camino, tettoia, lanterna, coltre, cuscino, legnaia, alberello, slitta, panca, rami, caso } from './edile.js'
+import { materiali, parapetto, corpo, tetto, faccia, balcone, camino, tettoia, lanterna, coltre, cuscino, legnaia, alberello, slitta, panca, rami } from './edile.js'
 import { STILI, SEGNI, taglio } from './case-segni.js'
+import { calce, cornicione, cantonali, marcapiano, vuoto, meridiana, ingresso, contatore, parabola, chiusura } from './facciate.js'
 
 const PI = Math.PI, GR = PI / 180
+/** A due numeri, come in paese.js: la casa da vicino e quella da lontano pescano le stesse sorti. */
+const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
 /** Il punto (u, v) della casa nel mondo. */
 export const nelMondo = (e, u, v) => { const c = Math.cos(e.giro), s = Math.sin(e.giro); return [e.x + u * c + v * s, e.z - u * s + v * c] }
 const nellaCasa = (p, x, z) => { const c = Math.cos(p.g), s = Math.sin(p.g); return [p.u + x * c + z * s, p.v - x * s + z * c] }
@@ -17,7 +20,7 @@ const coperto = (casa, p, u, v, y) => casa.parti.some((q) => { if (q === p) retu
 /** Dai dati grezzi alla casa: corpi, piani, quota del pavimento. `quota(x, z)` è il terreno. Serve uguale da vicino e da lontano. */
 export function risolvi(e, quota) {
   const segno = SEGNI.find((s) => Math.hypot(s.p[0] - e.x0, s.p[1] - e.z0) < 4), seme = Math.abs(Math.round(e.x0 * 0.7 + e.z0 * 1.3)), fa = STILI[e.tipo] ?? STILI.casa
-  const stile = { ...STILI.base, taglio: taglio(caso(seme, 31)), ...(typeof fa === 'function' ? fa((k) => caso(seme, k), e) : fa), ...segno }, casa = { ...e, seme, nome: segno?.nome, stile }
+  const stile = { ...STILI.base, taglio: taglio(caso(seme, 31)), ...(typeof fa === 'function' ? fa((k) => caso(seme, k), e) : fa), ...(segno && { dipinta: caso(seme, 40) > 0.45 ? { forma: 'fascia', tinta: ['bianco', 'grigio', 'ocra', 'salvia'][Math.floor(caso(seme, 42) * 4)], fascia: caso(seme, 44) > 0.6 } : null }), ...segno }, casa = { ...e, seme, nome: segno?.nome, stile }
   const vicini = segno?.mondo?.map(([x, z, w, d, g, o]) => { const c = Math.cos(e.giro), s = Math.sin(e.giro), dx = x - e.x0, dz = z - e.z0; return [dx * c - dz * s, dx * s + dz * c, w, d, { colmo: 'v', ...o, g: g - e.giro / GR }] })
   const grezzi = vicini ?? segno?.corpi ?? e.parti?.filter(([, , w, d], k) => !k || (w > 3 && d > 3 && w * d > 22)) ?? [[0, 0, e.w, e.d]], A = grezzi[0][2] * grezzi[0][3]
   casa.parti = grezzi.map(([u, v, w, d, o = {}], k) => {
@@ -60,8 +63,8 @@ function aperture(M, casa, p, l, balconi, porta) {
       else if (tipo === 'garage') { if (libera(x, y + 0.5) && l === p.portaLato) A.push({ x, y: y + 0.02, w: Math.min(2.7, p.passo * 0.84), h: 2.25, tipo: 'garage', m: p.garageM ? M[p.garageM] : M.larice, vetro: false }); else if (libera(x, y + 1.2)) A.push({ x, y: y + 1.3, w: 0.9, h: 0.65, telaio: te }) }
       else if (tipo === 'semi') { const [u, v] = sulLato(p, l, x, 0.6); if (libera(x, y + 1.1)) { if (casa.suolo(u, v) < y + 0.35 && casa.suolo(u, v) > y - 0.5 && l !== 'R' && sceglie > 0.72) A.push({ x, y: y + 0.03, w: 2.5, h: 2.15, tipo: 'garage', m: M.larice, vetro: false }); else A.push({ x, y: y + 1.15, w: 0.95, h: 0.8, telaio: te }) } }
       else if (p.rimessa === l && k === casa.sotto && p.primo && i === (l === 'D' ? 0 : nf - 1) && nf > 1 && casa.suolo(...sulLato(p, l, x, 2)) > y - 0.7 && libera(x, y + 0.6)) A.push({ x, y: y + 0.02, w: Math.min(2.5, (L - 0.9) / nf - 0.35), h: 2.15, tipo: 'garage', m: M[p.portaM] ?? M.larice, vetro: false })
-      else if (sceglie < p.cieche && l !== 'F') continue
-      else if (libera(x, y + 0.9)) { const larga = p.larghe && sceglie > 0.55; A.push({ x, y: y + 0.92, w: larga ? 1.5 : p.fw, h: 1.28, telaio: te, cornice: cor, ante: larga ? null : ante, fiori: p.fioriF && sceglie > 0.5, spalla: legno ? M.vecchio : undefined }) }
+      else if (sceglie < p.cieche && l !== 'F') { if (sceglie < p.cieche * 0.45 && libera(x, y + 1.2)) A.push({ x, y: y + 1.32, w: 0.55, h: 0.75, telaio: te, cornice: cor, croce: [1, 1] }) } // il bagno o la scala
+      else if (libera(x, y + 0.9)) { const larga = p.larghe && sceglie > 0.55; A.push({ x, y: y + 0.92, w: larga ? 1.5 : p.fw, h: 1.28, telaio: te, cornice: cor, ante: larga ? null : ante, fiori: p.fioriF && sceglie > 0.5, spalla: legno ? M.vecchio : undefined }); const f = A.at(-1), v = caso(casa.seme + i * 5 + k, l.charCodeAt()); if (f.ante && v < 0.13) { f.chiusa = f.ante; f.ante = f.fiori = null } else if (!ante && p.avvolgibili && v < 0.4) f.cala = v < 0.1 ? 1 : 0.12 + v * 1.3 }
     }
   }
   if (porta && porta.l === l) A.push({ x: porta.x, y: porta.k * p.hp + 0.03, w: porta.w, h: 2.15, tipo: 'porta', m: M[p.portaM], doppia: porta.w > 1.5, cornice: M[p.legnoScuro], bordo: 0.14 })
@@ -81,6 +84,30 @@ function trovaPorta(casa, p) {
   return b
 }
 
+/** Da un punto davanti a casa al bordo della strada più vicina, girando al più attorno a uno spigolo: [[u, v]…] o null se non c'è posto.
+ *  `casa.vie` = i punti di strada attorno, [u, v, mezza larghezza], li mette paese.js. */
+export function allaStrada(casa, A, ripido = 0.42) {
+  const pieno = (u, v) => casa.libero ? !casa.libero(u, v, 0.6) : casa.preso?.(u, v), corpo = (u, v) => coperto(casa, null, u, v, 0) || casa.parti.some((q) => { const c = Math.cos(q.g), s = Math.sin(q.g); return Math.abs((u - q.u) * c - (v - q.v) * s) < q.w / 2 + 0.9 && Math.abs((u - q.u) * s + (v - q.v) * c) < q.d / 2 + 0.9 })
+  /** Quanto è lungo il tratto libero; -1 se sbatte. Vicino alla meta la strada stessa non conta. */
+  const tratto = ([a, b], [c, d], fine) => { const L = Math.hypot(c - a, d - b), n = Math.ceil(L / 0.8); let h = casa.suolo(a, b); for (let k = 1; k <= n; k++) { const u = a + (c - a) * k / n, v = b + (d - b) * k / n, q = casa.suolo(u, v); if (corpo(u, v) || Math.abs(q - h) > ripido || (pieno(u, v) && !(fine && L * (1 - k / n) < 5.5))) return -1; h = q } return L }
+  const p = casa.parti[0], spigoli = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const u = a * (p.w / 2 + 2.6), v = b * (p.d / 2 + 2.6), c = Math.cos(p.g), s = Math.sin(p.g); return [p.u + u * c + v * s, p.v - u * s + v * c] }); let m = null
+  for (const [u, v, mezza] of casa.vie ?? []) for (const giro of [null, ...spigoli]) {
+    const B = giro ?? A, D = Math.hypot(u - B[0], v - B[1]), stima = D + (giro ? Math.hypot(giro[0] - A[0], giro[1] - A[1]) + 4 : 0); if (D < mezza + 1 || stima > 34 || (m && stima > m.l)) continue
+    const k = (D - mezza + 0.3) / D, E = [B[0] + (u - B[0]) * k, B[1] + (v - B[1]) * k]; if ((giro && tratto(A, giro) < 0) || tratto(B, E, true) < 0) continue; m = { l: stima, P: [A, ...(giro ? [giro] : []), E] }
+  }
+  return m?.P ?? null
+}
+/** Dove si lascia la macchina: davanti al garage o, se non c'è, su un fianco da cui si arriva alla strada. { u, v, g (giro nella casa), auto, P (i solchi) } o null.
+ *  La sceglie paese.js quando strade e case sono tutte posate; qui sotto `monta` disegna i solchi. */
+export function sosta(casa) {
+  const p = casa.parti[0], r = caso(casa.seme, 33); if (p.rustico || casa.stile.rustico || casa.tipo === 'garage' || (!p.rimessa && r < 0.35)) return null
+  for (const l of p.rimessa ?? 'DSF') for (const lato of p.rimessa ? [p.rimessa === 'D' ? -1 : 1] : [1, -1]) {
+    const x = lato * (LATI(p)[l][0] / 2 - 2), [u, v] = sulLato(p, l, x, 3.7), A = sulLato(p, l, x, 5.6), y = casa.suolo(u, v); if (coperto(casa, null, u, v, 0) || Math.abs(y - casa.suolo(...A)) > 0.6 || casa.preso(u, v) || casa.preso(...A)) continue
+    const via = allaStrada(casa, A, 0.2); if (!via && !p.rimessa) continue
+    const da = sulLato(p, l, x, p.rimessa ? 0.4 : 3); return { u, v, g: p.g + LATI(p)[l][3] + (r > 0.75 ? PI : 0), auto: r > 0.2, P: via ? [da, ...via] : [da, sulLato(p, l, x, 6.5)] }
+  }
+  return null
+}
 /** Monta la casa nel cantiere, che ha già l'origine sul suo pavimento. */
 export function* monta(C, casa) {
   const M = materiali(), principale = casa.parti[0], porta = casa.stile.rustico || principale.terra === 'stalla' ? null : trovaPorta(casa, principale)
@@ -96,20 +123,40 @@ export function* monta(C, casa) {
       const T = corpo(C, M, { giro: u0 ? PI / 2 : 0, w: u0 ? p.d : p.w, d: u0 ? p.w : p.d, y: 0, h, giu, quota: null, zoccolo: p.zoccolo, base: M[p.base], fasce, copri, pend: p.piatto ? 0 : p.pend, ap: u0 ? { f: ap.D, d: ap.R, r: ap.S, s: ap.F } : { f: ap.F, d: ap.D, r: ap.R, s: ap.S },
         extra: (T) => { if (T) sulTetto(C, M, casa, p, T, h, u0 ? p.d : p.w, u0 ? p.w : p.d) } })
       void T
+      for (const l of 'FDRS') C.entro(lati[l][1], 0, lati[l][2], lati[l][3], () => facciata(C, M, casa, p, l, ap[l], balconi.filter((b) => b[0] === l), po))
       if (p.piatto) piatto(C, M, p, h)
       for (const [l, k, f, o] of balconi) { const [L, cx, cz, g] = lati[l], w = Math.min(L - 0.3, L * f - (f < 1 ? 0 : 0.3)); C.entro(cx, 0, cz, g, () => balcone(C, M, { taglio: p.taglio, x: o * L, y: k * p.hp, w, p: p.sbalzo, tipo: p.ringhiera === 'assi' && w > 15 ? 'pannello' : p.ringhiera, m: M[p.ringhieraM], legno, fiori: p.fiori, pali: p.pali && k === casa.sotto + 1 ? 0.01 : 0, alto: 1.02 })) }
       for (const l of p.croci ?? '') if (l !== ' ') croci(C, M, lati[l], p, ap[l], casa)
       if (p.scritta) { const [t, l, k, w = 5, col = '#4a2d18'] = p.scritta, [L, cx, cz, g] = lati[l]; void L; C.entro(cx, 0, cz, g, () => C.scritta(t, w, 0, (k + casa.sotto) * p.hp - 0.32, 0.09, { colore: col, serif: true })) }
-      if (po) soglia(C, M, lati[po.l], po, p, balconi)
+      if (po) { soglia(C, M, lati[po.l], po, p, balconi); C.entro(lati[po.l][1], 0, lati[po.l][2], lati[po.l][3], () => C.in(1, () => ingresso(C, M, po, po.k * p.hp, 1 + casa.seme % 97, casa.seme))) }
     })
     C.impronta(p.u, p.v, p.w, p.d, p.g, false, -60); yield
   }
   if (porta) { // il vialetto pestato che esce dalla porta
-    const P = (f, dx = 0) => sulLato(principale, porta.l, porta.x + dx, f), s = caso(casa.seme, 5) - 0.5; C.sentiero([P(0.5 + Math.max(0, porta.giu)), P(2.6, s), P(5.2, s * 4)], 1.5)
+    const P = (f, dx = 0) => sulLato(principale, porta.l, porta.x + dx, f), s = caso(casa.seme, 5) - 0.5; const via = allaStrada(casa, P(2.4 + Math.max(0, porta.giu), s)); C.sentiero([P(0.5 + Math.max(0, porta.giu)), ...(via ?? [P(2.6, s), P(5.2, s * 4)])], via ? 1.3 : 1.5)
   }
-  if (principale.rimessa) { const l = principale.rimessa, L = LATI(principale)[l][0], x = (l === 'D' ? -1 : 1) * (L / 2 - 2); C.sentiero([sulLato(principale, l, x, 0.3), sulLato(principale, l, x, 6)], 2.6) }
+  if (casa.sosta) C.sentiero(casa.sosta.P, 2.6, true)
   if (ATTORNO[casa.nome]) { yield; ATTORNO[casa.nome](C, M, casa) }
   yield; C.in(2, () => cortile(C, M, casa, principale, porta))
+}
+/** Il pennello e le cose da niente su una facciata: cornici, cantonali, fascia fra i piani, meridiana, contatore, parabola. */
+function facciata(C, M, casa, p, l, ap, balconi, porta) {
+  const [L, , , g] = LATI(p)[l], D = p.dipinta, r = (k) => caso(casa.seme, 40 + k), liscio = (m) => M[m].base.userData.tipo === 'intonaco', muro = (k) => k >= 0 && k < p.n && liscio(piano(casa, p, k).m), T = D && calce(M)[D.tinta]
+  C.in(1, () => { for (const q of ap) if (q.chiusa) chiusura(C, M, q, q.chiusa); else if (q.cala) chiusura(C, M, q, M[p.telaio]) })
+  if (p.rustico) return
+  let da = 0; while (da < p.n && !muro(da)) da++
+  let cima = da; while (muro(cima)) cima++ // da dove a dove il muro è d'intonaco
+  if (T) C.in(1, () => {
+    for (const q of ap) if (q.tipo !== 'garage' && q.tipo !== 'porta' && !q.cornice && q.w < 2 && muro(Math.floor(q.y / p.hp))) cornicione(C, M, q, D.forma, T)
+    if (D.conci && cima > da) cantonali(C, T, L, Math.max(da, casa.sotto) * p.hp + (da > casa.sotto ? 0.1 : p.zoccolo + 0.05), cima * p.hp - 0.35, ap)
+  })
+  if (T && D.fascia) for (let k = Math.max(da, casa.sotto) + 1; k < cima; k++) if (!balconi.some((b) => b[1] === k)) marcapiano(C, T, L, k * p.hp + 0.12, 0.16, ap)
+  // dove batte il sole: lo stesso sud per tutte
+  const sud = Math.cos(casa.giro + p.g + g), B = balconi.map(([, k, f, o]) => [k, f, o]); if (porta && porta.l === l) B.push([porta.k + 1.1, 3.4 / L, porta.x / L])
+  const posto = (w, h, y0, y1, k) => { const q = vuoto(L, ap, B, p.hp, w, h, y0, y1, casa.seme + k); if (!q) return null; const [u, v] = sulLato(p, l, q.x, 0.5); if (coperto(casa, p, u, v, q.y) || !muro(Math.floor((q.y - h / 2) / p.hp)) || q.y + h / 2 > cima * p.hp - 0.15) return null; ap.push({ x: q.x, y: q.y - h / 2, w, h }); return q }
+  if (p.primo && D && sud > 0.35 && r(1) < 0.55 && !casa.sole) { const q = posto(1.5, 1.3, (casa.sotto + (p.n - casa.sotto > 1 ? 1 : 0)) * p.hp + 0.4, cima * p.hp - 0.2, 1) ?? posto(1.2, 1.05, casa.sotto * p.hp + 1.2, cima * p.hp - 0.2, 2); if (q) { casa.sole = [l, q.x, q.y]; C.in(1, () => meridiana(C, M, q.x, q.y, calce(M)[D.tinta], 1.3)) } }
+  if (p.primo && !casa.luce_ && l !== porta?.l && l !== 'F') { const q = posto(0.6, 0.9, casa.sotto * p.hp + 0.75, casa.sotto * p.hp + 2.1, 3); if (q) { const [u, v] = sulLato(p, l, q.x, 0.5); if (casa.suolo(u, v) < q.y - 0.8 && casa.suolo(u, v) > q.y - 2.4) { casa.luce_ = true; C.in(1, () => contatore(C, M, q.x, q.y)) } } }
+  if (p.primo && !casa.tv && sud > -0.75 && r(2) < 0.7 && l !== 'F') { const q = posto(0.9, 0.9, (p.n - 1) * p.hp + 0.6, p.n * p.hp - 0.05, 4); if (q) { casa.tv = [l, q.x, q.y]; C.in(1, () => parabola(C, M, q.x, q.y, -(casa.giro + p.g + g))) } }
 }
 /** Quello che si vede in strada davanti a certi edifici, guardato in Street View. */
 const ATTORNO = {
@@ -165,7 +212,8 @@ function cortile(C, M, casa, p, porta) {
   const r = (k) => caso(casa.seme, 70 + k), rustico = casa.stile.rustico, piano = casa.sotto * p.hp, legno = M[p.legnoScuro]
   if (casa.w * casa.d > 620) return
   /** Terra libera (niente strade, piste, altre case) e quasi alla quota della casa. */
-  const posto = (u, v, raggio) => (casa.libero?.(u, v, raggio) ?? true) && !coperto(casa, null, u, v, 0) && Math.abs(casa.suolo(u, v) - piano) < 1.6
+  const solchi = casa.sosta?.P ?? [], passa = (u, v) => solchi.some((b, i) => { if (!i) return false; const a = solchi[i - 1], x = b[0] - a[0], y = b[1] - a[1], t = Math.min(1, Math.max(0, ((u - a[0]) * x + (v - a[1]) * y) / (x * x + y * y || 1))); return Math.hypot(u - a[0] - x * t, v - a[1] - y * t) < 2.2 }) // lì passa o sta la macchina
+  const posto = (u, v, raggio) => !passa(u, v) && (casa.libero?.(u, v, raggio) ?? true) && !coperto(casa, null, u, v, 0) && Math.abs(casa.suolo(u, v) - piano) < 1.6
   const lungo = (l, x, fuori) => { const [u, v] = sulLato(p, l, x, fuori); return { u, v, y: casa.suolo(u, v), g: p.g + LATI(p)[l][3], ok: (q) => posto(u, v, q) } }
   const altroLato = (...no) => [...'SDR'].filter((l) => !no.includes(l))
   // la catasta: contro il muro sul fianco più riparato, sotto lo sporto
@@ -182,7 +230,7 @@ function cortile(C, M, casa, p, porta) {
   // il capanno: assi in piedi, tetto a due falde, la porticina
   if (!rustico && r(8) > 0.5) {
     const l = altroLato(porta?.l, p.rimessa)[Math.floor(r(9) * 2)] ?? 'R', L = LATI(p)[l][0], w = 2.3 + 0.9 * r(10), d = 1.9, h = 1.95, q = lungo(l, (r(11) - 0.5) * L * 0.7, 3.3), m = M[['vecchioV', 'mieleV', 'scuroV', 'rossiccioV'][Math.floor(r(12) * 4)]]
-    if (q.ok(2.2)) C.entro(q.u, q.y - 0.1, q.v, q.g, () => {
+    if (q.ok(2.2) && !passa(...sulLato(p, l, (r(11) - 0.5) * L * 0.7, 4.6))) C.entro(q.u, q.y - 0.1, q.v, q.g, () => {
       C.scatola(w, h + 0.7, d, m, 0, h / 2 - 0.35, 0); C.scatola(w + 0.06, 1.3, d + 0.06, M.conci, 0, -0.55, 0); for (const s of [-1, 1]) { const A = [[-w / 2, h, s * d / 2], [w / 2, h, s * d / 2], [0, h + 0.62, s * d / 2]]; if (s < 0) A.reverse(); C.quad(m, A[0], A[1], A[2], A[2]) }
       tetto(C, M, { w, d, y: h, pend: 0.54, sporto: 0.3, sf: 0.35, sfr: 0.3, manto: M.scandoleScure, neve: 1, sp: 0.26, legno, gronda: false, saette: false, ghiaccio: 0, pluviali: false, travetti: 0 })
       C.scatola(0.85, 1.7, 0.05, legno, 0, 0.9, d / 2 + 0.03); C.scatola(0.16, 0.03, 0.05, M.ferroA, 0.28, 0.95, d / 2 + 0.07)
@@ -195,12 +243,12 @@ function cortile(C, M, casa, p, porta) {
     if (s * (x1 - x0) > 3) for (let i = 1; i < 4; i++) {
       const [a, b] = [giro[i - 1], giro[i]], D = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(D / 1.9)); let prima = null
       for (let k = 0; k <= n; k++) {
-        const q = lungo(l, a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n), si = casa.libero?.(q.u, q.v, 0.5) ?? true
+        const q = lungo(l, a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n), si = !passa(q.u, q.v) && (casa.libero?.(q.u, q.v, 0.5) ?? true)
         if (si) { C.scatola(0.09, 1.3, 0.09, m, q.u, q.y + 0.3, q.v, 0, q.g); if (prima) for (const h of [0.38, 0.72]) C.asta([prima.u, prima.y + h, prima.v], [q.u, q.y + h, q.v], 0.035, 0.1, m) }
         prima = si ? q : null
       }
     }
-    for (let k = 0; k < 3; k++) { const q = lungo(l, x0 + (x1 - x0) * (0.25 + 0.25 * k), 1.2 + (f - 2.2) * r(17 + k)), t = 0.7 + 0.5 * r(20 + k); if (r(24 + k) > 0.35 && casa.libero?.(q.u, q.v, 0.6) !== false) { C.entro(q.u, q.y, q.v, r(k) * 6, () => rami(C, M, -t / 2, t / 2, 0.35, 0)); cuscino(C, M, t, 0.42 * t, t * 0.9, q.u, q.y + 0.22, q.v) } }
+    for (let k = 0; k < 3; k++) { const q = lungo(l, x0 + (x1 - x0) * (0.25 + 0.25 * k), 1.2 + (f - 2.2) * r(17 + k)), t = 0.7 + 0.5 * r(20 + k); if (r(24 + k) > 0.35 && !passa(q.u, q.v) && casa.libero?.(q.u, q.v, 0.6) !== false) { C.entro(q.u, q.y, q.v, r(k) * 6, () => rami(C, M, -t / 2, t / 2, 0.35, 0)); cuscino(C, M, t, 0.42 * t, t * 0.9, q.u, q.y + 0.22, q.v) } }
     if (r(28) > 0.86) { // un pupazzo di neve
       const q = lungo(l, (x0 + x1) / 2, f * 0.62); if (q.ok(0.8)) C.entro(q.u, q.y, q.v, q.g, () => { for (const [y, t] of [[0.3, 0.42], [0.88, 0.3], [1.32, 0.2]]) C.metti(new THREE.SphereGeometry(t, 9, 7), M.neve, 0, y, 0); C.tondo([0, 1.33, 0.18], [0, 1.31, 0.42], 0.03, M.arancione, 5, 0.006); C.tondo([0, 1.46, 0], [0, 1.72, 0], 0.13, M.ferroA, 8); C.tondo([0, 1.47, 0], [0, 1.49, 0], 0.22, M.ferroA, 8); C.tondo([0, 1.12, 0], [0, 1.19, 0], 0.2, M.rosso, 8, 0.19) })
     }
