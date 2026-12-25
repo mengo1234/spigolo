@@ -125,7 +125,7 @@ export class Scena {
     this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); if (!T) corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick) // nella neve fresca sci e scarponi spariscono sotto
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
     if (!T) this.sbuffi(p, this.fxAp.sp, dt)
-    if (this.salta) this.fxAp.salto(); else this.colpo(T ? sciaTavola(this.fxAp, dt, d, this.tu.gruppo.localToWorld(V()), dir, p.uovo) : this.fxAp.scia(dt, d, piedi, dir, p.uovo))
+    if (this.salta) this.fxAp.salto(); else this.colpo(T ? sciaTavola(this.fxAp, this.posaT.T, dt, d, this.tu.gruppo.localToWorld(V()), dir, p.uovo) : this.fxAp.scia(dt, d, piedi, dir, p.uovo))
     if (this.salta) this.yaw = rot
     const vai = d.corsa ?? rot // frenando la camera guarda dove scivoli, e vedi gli sci di traverso
     this.yaw += Math.atan2(Math.sin(vai - this.yaw), Math.cos(vai - this.yaw)) * (1 - Math.exp(-dt * 3.4))

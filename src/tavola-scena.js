@@ -48,8 +48,8 @@ export function inTavolaAPiedi(scena, S, p, alzato) {
 }
 
 /** Neve e traccia. `fx`: gli effetti della scena; torna la forza del colpo, come Effetti.scia. */
-export function sciaTavola(fx, dt, d, centro, dir, uovo = 0) {
-  const { mezza: MEZZA, larga: LARGA } = scena.posaT.T, sp = fx.sp, v = d.v, fr = d.fresca ?? 0, gelo = d.gelo ?? 0, e = limita(Math.abs(d.spigolo) / 50, 0, 1), corsa = d.corsa ?? Math.atan2(dir.x, -dir.z), cx = Math.sin(corsa), cz = -Math.cos(corsa)
+export function sciaTavola(fx, tavola, dt, d, centro, dir, uovo = 0) {
+  const { mezza: MEZZA, larga: LARGA } = tavola, sp = fx.sp, v = d.v, fr = d.fresca ?? 0, gelo = d.gelo ?? 0, e = limita(Math.abs(d.spigolo) / 50, 0, 1), corsa = d.corsa ?? Math.atan2(dir.x, -dir.z), cx = Math.sin(corsa), cz = -Math.cos(corsa)
   const beta = Math.abs(Math.sin(d.rotta - corsa)), sk = d.sbando ?? 0, lato = Math.sign(d.spigolo) || 1, C = [centro]
   destra.set(-dir.z, 0, dir.x) // il fianco destro della tavola
   fx.colpo = 0; fx.botta = Math.max(0, fx.botta - dt * 2.4)

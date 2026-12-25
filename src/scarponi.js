@@ -126,7 +126,7 @@ export function geometriaSci(id, lato, livello = 0) {
   const k = D.gara ? 0.955 : D.tondo ? 1.03 : 1, A = [[0.095, -0.1838, 0.079, -0.1838, 0.006, 0], [0.108, -0.1812, 0.0725, -0.1808, 0.034, 0.06], [0.1185, -0.173, 0.071, -0.174, 0.0468, 0.1], [0.1275, -0.151, 0.07, -0.152, 0.0528, 0.15], [0.1355, -0.119, 0.07, -0.12, 0.0562, 0.2], [0.148, -0.082, 0.07, -0.077, 0.0555, 0.26], [0.164, -0.05, 0.07, -0.02, 0.0515, 0.28], [0.178, -0.0305, 0.07, 0.055, 0.0485, 0.24], [0.187, -0.021, 0.072, 0.112, 0.047, 0.16], [0.193, -0.015, 0.088, 0.1455, 0.0475, 0.1], [0.2, -0.0125, 0.12, 0.149, 0.0498, 0.02], [0.207, -0.013, 0.157, 0.13, 0.0505, 0], [0.216, -0.013, 0.196, 0.106, 0.049, 0]].map((r) => [r[0], r[1], r[2], r[3], r[4] * k, r[5], -0.0025 * Math.max(0, -r[1] / 0.18)])
   const S = manica(A, lato, { quadro: [D.tondo ? 0.86 : 0.74, 0.52], rilievo: sovr, da: 1 }), tutto = (t0, t1) => (u, v) => [t0 + (t1 - t0) * u, -P2 + v * Math.PI * 2]
   telo(o, S, tutto(-1, S.fine), 46, 52, 0, C.guscio, D.guscio, { chiusi: [0, 0, 0, 0], tutto: true })
-  telo(o, S, (u, v) => [S.fine - 3 + 3 * u, v * Math.PI * 2], 3, 26, -0.0005, C.stoffa, D.scuro, { chiusi: [0, 0, 0, 0], tutto: true, rovescio: true }) // la fodera del collo
+  telo(o, S, (u, v) => [S.fine - 3 + 3 * u, v * Math.PI * 2], 3, 26, -0.0005 - 0.0016 * livello, C.stoffa, D.scuro, { chiusi: [0, 0, 0, 0], tutto: true, rovescio: true }) // la fodera del collo
   // riparo sulla punta e sul tallone, di un'altra plastica
   telo(o, S, (u, v) => [-1 + u * (3.1 + 0.45 * Math.cos((v - 0.5) * 6.28)), -0.25 + v * (Math.PI + 0.5)], 14, 32, 0.0014, C.plastica, D.scuro, { chiusi: [0, 1, 1, 1] })
   telo(o, S, (u, v) => [7.2 + u * 2.7, Math.PI + 0.42 + v * (Math.PI - 0.84)], 12, 30, 0.0017, C.plastica, D.scuro)
