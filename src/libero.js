@@ -74,6 +74,7 @@ export class DiscesaLibera extends Discesa {
       : g * piano * 0.32 * this.sbando * (1 - 0.5 * this.gelo) + frenoNeve(this, piano, this.v) + 0.0068 * this.v * this.v * forma + Math.abs(this.giro) * (0.55 + neve * 0.5)
     this.v = limita(this.v + ((this.aria ? 0 : g * giu * cosa - attrito(this, piano) * (1 - 0.45 * this.gelo)) - freno) * dt, frenando(this) ? 0 : Math.min(p.margine > 0 ? 4.4 : 2.8, this.v + 2.2 * dt), 27) // sui falsipiani della pista si pattina: non si striscia per un minuto. Frenando ci si ferma; se no sotto i 10 km/h ti spingi coi bastoni
     this.spingi(m, dt, 1 - 0.45 * neve) // nella fresca la spinta rende meno
+    const x0 = this.x, z0 = this.z
     this.x += Math.sin(this.rotta) * this.v * dt; this.z -= Math.cos(this.rotta) * this.v * dt
     // Ti giri di lato: gli sci si mettono di traverso a dove stai andando, tanto più quanto ti giri.
     if (!this.aria && Math.abs(this.derapata) > 0.05) { this.corsa = this.rotta; this.rotta += this.derapata * 1.52 }
@@ -84,6 +85,7 @@ export class DiscesaLibera extends Discesa {
       if (this.v > sogliaUrto(this) && !cadi(this, 'urto')) this.eventi.push({ tipo: 'urto' })
       if (!this.caduta) this.v = 2.8
     }
+    M.barriere?.ferma(this, x0, z0, dt, massima) // reti, guardrail, staccionate: src/barriere.js
     this.s = -this.z; this.max = Math.max(this.max, this.v); this.ripido = Math.max(0, Math.atan(G) / RAD)
     this.verticale(dt, piega)
     this.piega = Math.atan(this.v * Math.abs(this.giro) / g) / RAD * lato
@@ -92,8 +94,9 @@ export class DiscesaLibera extends Discesa {
 
 DiscesaLibera.prototype.scivola = function (dt) {
   aTerra(this, dt)
-  const x = this.x + Math.sin(this.rotta) * this.v * dt, z = this.z - Math.cos(this.rotta) * this.v * dt
+  const x0 = this.x, z0 = this.z, x = x0 + Math.sin(this.rotta) * this.v * dt, z = z0 - Math.cos(this.rotta) * this.v * dt
   if (this.mondo.urto(x, z)) this.v = 0; else { this.x = x; this.z = z }
+  this.mondo.barriere?.ferma(this, x0, z0, dt)
   this.s = -this.z; this.piega = 0; this.verticale(dt, 60)
 }
 

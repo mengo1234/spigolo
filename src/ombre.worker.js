@@ -23,7 +23,7 @@ const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])
 function stringi(forma, fuori, ao) {
   const noti = new Map(), primi = [], idx = new Uint32Array(fuori.length)
   fuori.forEach((q, i) => { let k = Math.round(ao[i] * 100) + ''; for (const x of q) k += ',' + Math.round(x * 500); let n = noti.get(k); if (n === undefined) { noti.set(k, (n = primi.length)); primi.push(i) } idx[i] = n })
-  const TIPI = { normal: [Int8Array, 127, 4], color: [Uint8Array, 255, 4] }, n = primi.length; let o = 0
+  const TIPI = { normal: [Int8Array, 127, 4], color: [Uint8Array, 255, 4], mat: [Uint8Array, 255, 4], fibra: [Int8Array, 127, 4] }, n = primi.length; let o = 0
   const vertici = forma.map(({ nome, passo }) => {
     const [T, m, s] = TIPI[nome] ?? [Float32Array, 1, passo], v = new T(n * s)
     primi.forEach((i, q) => { for (let j = 0; j < s; j++) { const x = j < passo ? fuori[i][o + j] : nome === 'color' ? 1 : 0; v[q * s + j] = m === 1 ? x : Math.round(Math.max(-1, Math.min(1, x)) * m) } })

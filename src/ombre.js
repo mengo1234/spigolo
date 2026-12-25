@@ -6,6 +6,7 @@ const fatti = new Map()
 /** Copia del materiale con neve posata, colore un po' vissuto e, se serve, l'occlusione nei vertici. */
 export function inverno(m, ao = false) {
   if (Array.isArray(m) || m.transparent || !m.isMeshStandardMaterial) return m
+  if (m.userData.inverno) return m.userData.inverno(ao) // la neve ce l'ha già di suo (materia.js)
   const chiave = m.uuid + ao; let c = fatti.get(chiave); if (c) return c
   c = m.clone()
   c.onBeforeCompile = (s) => {
@@ -52,6 +53,8 @@ function manda(dati, trasferisci) {
 }
 const numeri = (a) => { if (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) return a.array.slice(0, a.count * a.itemSize); const v = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let j = 0; j < a.itemSize; j++) v[i * a.itemSize + j] = a.getComponent(i, j); return v }
 
+const cambi = [], cambia = (f) => { if (cambi.push(f) === 1) setTimeout(uno, 30) }, uno = () => { cambi[0](); cambi.shift(); if (cambi.length) setTimeout(uno, 40) } // una maglia nuova per volta: caricarle tutte insieme si sente
+
 /** Neve subito, occlusione appena pronta, per tutti i pezzi di un edificio. */
 export function occludi(G, suolo = 0.05, voxel = 0.24) {
   const maglie = G.children.filter((o) => o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !o.material.transparent && o.material.isMeshStandardMaterial)
@@ -64,7 +67,7 @@ export function occludi(G, suolo = 0.05, voxel = 0.24) {
     const vesti = nuove.map((g, k) => inverno(originali[k], true)), finti = new THREE.Group()
     nuove.forEach((g, k) => { const o = new THREE.Mesh(g, vesti[k]); o.receiveShadow = maglie[k].receiveShadow; finti.add(o) })
     await compila(finti).catch(() => {})
-    maglie.forEach((o, k) => { o.geometry.dispose(); o.geometry = nuove[k]; o.material = vesti[k] })
+    maglie.forEach((o, k) => cambia(() => { o.geometry.dispose(); o.geometry = nuove[k]; o.material = vesti[k] }))
   }).catch((e) => console.warn('[ombre]', e))
   return G
 }
