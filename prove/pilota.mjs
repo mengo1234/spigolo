@@ -1,14 +1,22 @@
 // Chi scia nelle prove, senza telecamera: uno bravo (lamina, uovo, frenata) e uno che sta solo in piedi. Gira in Node e nel browser.
 import { lungo, posto } from '../src/comparse.js'
+import { misura, SPIGOLO } from '../src/comandi.js'
 
 const limita = (x, a, b) => Math.min(b, Math.max(a, x)), giro = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 /** Un corpo che vuole quello spigolo, quella piega, quella frenata. */
 export const corpo = ({ spigolo = 0, piega = 45, lato = 0, largo = 1, carico = 0.86 }, t) => {
-  const a = Math.min(Math.abs(spigolo), 58), s = Math.sign(spigolo) || 1, g = a < 1 ? 0 : s * (1.6 - 9.5 * Math.log(1 - a / 64)); return { gambe: g, busto: 0, angolazione: 0, bustoLato: 0, piegaS: piega, piegaD: piega, piega, caricoD: a < 1 ? 0.5 : s > 0 ? 1 - carico : carico, lato, largo, t }
+  const a = Math.min(Math.abs(spigolo), 58), s = Math.sign(spigolo) || 1, g = a < 1 ? 0 : s * (1.6 - 9.5 * Math.log(1 - a / 64)); return { gambe: g, busto: 0, angolazione: 0, bustoLato: 0, piegaS: piega, piegaD: piega, piega, caricoD: a < 1 ? 0.5 : s > 0 ? 1 - carico : carico, lato, largo, t, vuole: { spigolo, piega, lato, largo } }
 }
 /** Curva verso un punto: quanto spigolo serve. `max`: quanto osa piegarsi. */
 export function verso(d, x, z, max = 45, gua = 60) { if (d.v < 2.2) return 0 // da quasi fermi gli sci piatti si rimettono da soli lungo la pista
   const e = giro(Math.atan2(x - d.x, -(z - d.z)) - (d.corsa ?? d.rotta)); return limita(e * gua, -max, max) }
+
+/** La stessa intenzione, ma con il pollice su una levetta: solo quello che le dita sanno chiedere, tradotto da comandi.js. */
+export function dita(m, d) {
+  const v = m.vuole; if (!v) return m
+  const p = m.piegaS, frena = v.lato > 30 ? 1 : v.largo > 1.05 ? limita(0.38 + (v.largo - 1) * 0.38, 0, 0.58) : 0, su = frena ? 0 : p > 70 ? 1 : p > 55 ? 0.6 : 0
+  return misura({ x: limita(v.spigolo / SPIGOLO[d.attrezzo === 'tavola' ? 'tavola' : 'sci'], -1, 1), y: frena ? -frena : su }, d, { t: m.t })
+}
 
 const sfrega = (ora) => { const p = 50 + 22 * Math.sin(ora / 260); return { piegaS: p, piegaD: p } }
 /** Chi scia: legge la tappa in corso e muove il corpo. bravo: usa lamina, uovo e frenata; altrimenti sta in piedi e va dove capita. */

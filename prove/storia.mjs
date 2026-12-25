@@ -1,6 +1,7 @@
 // Tutta la storia giocata di calcolo, sulla montagna vera e con la fisica vera: ogni finale, chi sbaglia, chi riprova, chi molla a metà,
 // chi ricarica, chi ha il salvataggio rotto; e poi gli incontri: quanti sono, e quando non devono esserci. node prove/storia.mjs (niente server)
 import { montagna, partita, sciatore, corpo } from './montagna.mjs'
+import { dita } from './pilota.mjs'
 import { Copione } from '../src/copione.js'
 import { Vivo } from '../src/vivo.js'
 import { MISSIONI, FINALI, LAVORETTI, CAPI } from '../src/trama.js'
@@ -15,12 +16,12 @@ const T = montagna(), seme = (s) => () => { s = (s * 16807) % 2147483647; return
 const nuovo = () => { const io = { monete: 0, record: {} }; new Progressi(io); return io }
 
 /** Una partita: chi gioca, cosa sceglie, quando molla. */
-function gioca(io, { caso = seme(11), sceglie = {}, livello = true, fermati = false } = {}) {
-  const filo = new Vivo(), S = partita(T); S.fermati = fermati; let salvi = 0
+function gioca(io, { caso = seme(11), sceglie = {}, livello = true, fermati = false, leva = false, attrezzo = 'sci' } = {}) {
+  const filo = new Vivo(), S = partita(T); S.fermati = fermati; S.d.attrezzo = attrezzo; S.d.guardia = 'regular'; let salvi = 0
   const H = new Copione({ io, salva: () => { salvi++ }, vie: T.vie, quota: T.quota, mondo: T.mondo, rifugi: T.rifugi, filo, caso }); T.mondo.mira = (x, z, r) => H.mira(x, z, r); H.incontri.attesa = 1e9
   const G = { io, S, H, filo, t: 0, log: [], errori: 0, livello, sceglie, get salvi() { return salvi }, fatti: [] }; filo.su('missione', (e) => G.fatti.push(e))
   G.passo = () => {
-    G.t += DT; S.m = S.fluida = sciatore(H, S, typeof G.livello === 'function' ? G.livello(H) : G.livello); S.giro.passo(S.fluida, DT); H.passo(S, DT); const D = H.dialogo; if (!D) return
+    G.t += DT; let m = sciatore(H, S, typeof G.livello === 'function' ? G.livello(H) : G.livello); if (leva) m = dita(m, S.d); S.m = S.fluida = m; S.giro.passo(S.fluida, DT); H.passo(S, DT); const D = H.dialogo; if (!D) return
     if (D.riga && !D.riga.chi && D.riga.testo && !D.visto) { D.visto = true; G.errori++; G.log.push(D.riga.testo) }
     if (D.scelta) { if (D.scelta.t > 0.3) { const q = D.scelta.opzioni.find((o) => G.sceglie[o.segno]) ?? D.scelta.opzioni.find((o) => ['si', 'rifai', 'corro'].includes(o.segno)) ?? D.scelta.opzioni[0]; filo.manda('comando', { che: q.che, giu: true }) } } else if (D.riga?.t > 0.7) filo.manda('comando', { che: 'parla', giu: true })
   }
@@ -60,6 +61,13 @@ for (const [come, F] of Object.entries(FINI)) {
 }
 { // dopo un finale si può rifare la Discesa e vederne un altro
   const G = ricarica(dopoOro, { fermati: true }); G.io.trama.scelte.fonduta = 1; const m = G.io.monete; G.missione('finale'); prova('dopo la fine si rifà la Discesa e cambia finale', G.io.trama.fini.oro === 1 && G.io.trama.fini.corda === 1 && G.io.trama.fine === 'corda', Object.keys(G.io.trama.fini).join()); prova('il premio nuovo arriva, quello vecchio non si ripete', G.io.monete > m) }
+
+// ───────── le stesse dodici missioni con le levette, e con lo snowboard: nessuna deve chiedere quello che lì non si può fare
+for (const [nome, q] of Object.entries({ 'sci e levette': { leva: true }, 'snowboard e levette': { leva: true, attrezzo: 'tavola' } })) {
+  let G = gioca(nuovo(), { ...q, sceglie: FINI.oro.scelte }); const male = [], errori = {}
+  for (const M of MISSIONI) { const ok = G.missione(M.id, 1200); if (G.errori) errori[M.id] = G.log.join(' / '); if (!ok) { male.push(M.id); G.H.storia.lascia?.(); G.io.trama.fatte[M.id] = 1 } G = ricarica(G, { ...q, sceglie: FINI.oro.scelte, caso: seme(31 + male.length) }) }
+  prova(`tutta la storia con ${nome}`, !male.length, `${male.length ? 'non riesce: ' + male.join() + ' · ' : ''}${Object.entries(errori).map(([k, v]) => `${k}: ${v}`).join(' · ').slice(0, 900)}`)
+}
 
 // ───────── la gara finale chiede tutto quello che si è imparato
 { const corre = (livello, fonduta = 0) => { const G = ricarica(dopoOro, { livello, sceglie: { lascia: 1 } }); G.H.storia.T.scelte.fonduta = fonduta; G.H.storia.T.fini = {}; G.io.trama.fini = G.H.storia.T.fini; G.missione('finale', 500); return !!G.H.storia.T.fini.oro }
