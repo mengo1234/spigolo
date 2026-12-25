@@ -13,6 +13,7 @@ export const VISTE = {
   // le terrazze degli altri rifugi: r: = la persona numero n della terrazza (x), guardata da davanti
   ...Object.fromEntries(['Waldhütte', 'Wasserfaller Alm', 'Midls Kostn', 'Enzianhütte', 'Bergrestaurant Rinneralm', 'Jaufenalm', 'Panorama-Hütte', 'Edelweisshütte', 'Flecknerhütte'].flatMap((n) => [[`${n.split(' ').pop().toLowerCase().slice(0, 7)}-3`, [`r:${n}`, 0, 0, 1, 25, 3, 0.25, 45]], [`${n.split(' ').pop().toLowerCase().slice(0, 7)}-14`, [`r:${n}`, 0, 0, 1.2, 25, 14, 0.3, 45]]])),
 }
+if (process.env.SOLO) for (const k of Object.keys(VISTE)) delete VISTE[k]
 if (process.env.VISTE) Object.assign(VISTE, JSON.parse(readFileSync(process.env.VISTE, 'utf8')))
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--no-sandbox', '--autoplay-policy=no-user-gesture-required'] })
 try {

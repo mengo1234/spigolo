@@ -7,6 +7,7 @@ import { Schlager, incidi, battito } from './schlager.js'
 import { Persone, Via, eHey, eCoro } from './persone.js'
 import { terrazza, TEMI } from './terrazza.js'
 import { vivo } from './vivo.js'
+import { corsaVassoi, GaraDiBallo } from './follie.js'
 
 /** Quali rifugi fanno festa. La prima è quella grande, accanto alla cabinovia di partenza. */
 const FESTE = [
@@ -48,8 +49,8 @@ function cercaPosto(mondo, c, w, d) {
  *  Le maglie lì attorno si proiettano dall'alto su una griglia di mezzo metro nel sistema della pedana; oltre, vale il terreno. */
 export function neveVista(mondo, q, oltre = 12) {
   const passo = .5, nx = Math.ceil((q.w + oltre * 2) / passo) + 1, nz = Math.ceil((q.d + oltre * 2) / passo) + 1, x0 = -(nx - 1) * passo / 2, z0 = -(nz - 1) * passo / 2, c = Math.cos(q.rot), s = Math.sin(q.rot)
-  const terra = (u, v) => mondo.altezza(q.x + u * c + v * s, q.z - u * s + v * c) - q.y, H = new Float32Array(nx * nz), T = new Float32Array(nx * nz)
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) T[j * nx + i] = H[j * nx + i] = terra(x0 + i * passo, z0 + j * passo)
+  const terra = (u, v) => mondo.altezza(q.x + u * c + v * s, q.z - u * s + v * c) - q.y, H = new Float32Array(nx * nz), T = new Float32Array(nx * nz), A = new Float32Array(nx * nz)
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) T[j * nx + i] = H[j * nx + i] = A[j * nx + i] = terra(x0 + i * passo, z0 + j * passo)
   const inv = new THREE.Matrix4().makeRotationY(q.rot).setPosition(q.x, q.y, q.z).invert(), m = new THREE.Matrix4(), palla = new THREE.Sphere(), centro = new THREE.Vector3(q.x, q.y, q.z), R = Math.hypot(nx, nz) * passo / 2
   mondo.scena.traverse((o) => {
     if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.userData.condivisa || !o.geometry.attributes.position || o.material.transparent) return
@@ -59,10 +60,11 @@ export function neveVista(mondo, q, oltre = 12) {
       for (let k = 0; k < 3; k++) { const i = ix ? ix.getX(t + k) : t + k, x = p.getX(i), y = p.getY(i), z = p.getZ(i); V[k * 3] = e[0] * x + e[4] * y + e[8] * z + e[12]; V[k * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; V[k * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14] }
       const [ax, ay, az, bx, by, bz, cx, cy, cz] = V, den = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (den > -1e-5 && den < 1e-5) continue
       const i0 = Math.max(0, Math.ceil((Math.min(ax, bx, cx) - x0) / passo)), i1 = Math.min(nx - 1, Math.floor((Math.max(ax, bx, cx) - x0) / passo)), j0 = Math.max(0, Math.ceil((Math.min(az, bz, cz) - z0) / passo)), j1 = Math.min(nz - 1, Math.floor((Math.max(az, bz, cz) - z0) / passo))
-      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = x0 + i * passo, z = z0 + j * passo, a = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / den, b = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / den; if (a < -1e-4 || b < -1e-4 || a + b > 1.0001) continue; const y = a * ay + b * by + (1 - a - b) * cy, k = j * nx + i; if (y > H[k] && y < T[k] + 1.3) H[k] = y }
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = x0 + i * passo, z = z0 + j * passo, a = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / den, b = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / den; if (a < -1e-4 || b < -1e-4 || a + b > 1.0001) continue; const y = a * ay + b * by + (1 - a - b) * cy, k = j * nx + i; if (y > H[k] && y < T[k] + 1.3) H[k] = y; if (y > A[k] && y < T[k] + 16) A[k] = y }
     }
   })
-  return (u, v) => { const a = (u - x0) / passo, b = (v - z0) / passo, i = Math.floor(a), j = Math.floor(b); if (i < 0 || j < 0 || i >= nx - 1 || j >= nz - 1) return terra(u, v); const f = a - i, g = b - j, k = j * nx + i; return (H[k] * (1 - f) + H[k + 1] * f) * (1 - g) + (H[k + nx] * (1 - f) + H[k + nx + 1] * f) * g }
+  const legge = (Q) => (u, v) => { const a = (u - x0) / passo, b = (v - z0) / passo, i = Math.floor(a), j = Math.floor(b); if (i < 0 || j < 0 || i >= nx - 1 || j >= nz - 1) return terra(u, v); const f = a - i, g = b - j, k = j * nx + i; return (Q[k] * (1 - f) + Q[k + 1] * f) * (1 - g) + (Q[k + nx] * (1 - f) + Q[k + nx + 1] * f) * g }
+  const neve = legge(H); neve.cima = legge(A); return neve // cima: la cosa più alta sopra quel punto (i tetti)
 }
 function scrittaGrande(testo, sotto, largo) {
   const c = document.createElement('canvas'); c.width = 768; c.height = 192; const x = c.getContext('2d')
@@ -129,16 +131,19 @@ function monta(festa, q) {
   // chi si infila gli sci: seduto sul bordo della pedana, chino sugli scarponi
   if (libero(-W * .22, D / 2 + .8, -.6)) S.uno('sciatrice', 'siede', -W * .22, D / 2 - .16, 0, { fa2: 'scarponi', y: Math.max(-.42, suolo(-W * .22, D / 2 + .5)), m: { quota: Math.min(.42, -suolo(-W * .22, D / 2 + .5)), tavolo: .5 } })
   // dietro il rifugio, uno che ha alzato troppo il gomito
+  if (S.vassoiSi) corsaVassoi(S, W, suolo, (u, v) => libero(u, v, -.8))
+  // chi arriva dalle piste il casco ce l'ha: in testa, non ai fornelli né nell'acqua
+  S.gente.forEach((p, i) => { if (['sciatore', 'sciatrice', 'maestro', 'bambino', 'bambina'].includes(p.tipo) && !p.recita && !(p.cose ?? []).some((c) => c[0] === 'T') && (i * 7 + q.nome.length) % 10 < (/^bamb/.test(p.tipo) ? 5 : 3)) { p.cappello = 1; p.casco = true; p.cose = [...p.cose ?? [], ['T', 'casco' + i % 3, .115]] } })
   let male = -1; if (q.grande && q.dietro) { const dx = q.dietro[0] - q.x, dz = q.dietro[1] - q.z, u = dx * cr - dz * sr, v = dx * sr + dz * cr; male = S.uno('sciatore', 'male', u, v, q.dietroYaw - q.rot, { y: suolo(u, v), m: { fase: 0 } }) }
   const fisa = S.gente.findIndex((p) => p.fisarmonica), mantice = fisa >= 0 ? fisarmonica() : null; if (mantice) G.add(mantice.f)
   const brindisi = S.gente.map((p, i) => (p.fa === 'brinda' ? i : -1)).filter((i) => i >= 0), dentro = (x, z) => Math.abs(x) <= W / 2 + .02 && Math.abs(z) <= D / 2 + .02
   // dove si poggiano i piedi: pedana, palco, neve; chi balla su un tavolo o su una panca resta su quel piano
-  const suoloDi = (x, z, p) => { if (p?.d.sul || p?.d.fa === 'dj' || p?.d.fa === 'fisa') { if (p.rif?.stato === 'festa' && !p.m.giu) return p.d.y } if (p?.d.fa === 'siede' && p.rif?.stato === 'festa') return p.d.y ?? 0; return dentro(x, z) ? 0 : suolo(x, z) }
+  const suoloDi = (x, z, p) => { if (p?.d.suolo && p.rif?.stato === 'festa') return p.d.suolo(x, z, p); if (p?.d.sul || p?.d.fa === 'dj' || p?.d.fa === 'fisa') { if (p.rif?.stato === 'festa' && !p.m.giu) return p.d.y } if (p?.d.fa === 'siede' && p.rif?.stato === 'festa') return p.d.y ?? 0; return dentro(x, z) ? 0 : suolo(x, z) }
   const bolle = new Map(Object.entries(FRASI).map(([k, l]) => [k, l.map((t) => { const f = fumetto(t); f.material.depthTest = true; f.material.sizeAttenuation = false; f.visible = false; G.add(f); return f })]))
   const scena = { G, S, gente: S.gente, luci: F.luci, lampadine: F.n, sventola, bolle, battuta: -1, male, tranquilla, coriandoli: q.grande ? coriandoli(G) : null, mantice, sciTavola: null, fermi: null }
   scena.gruppo = persone.gruppo({
     G, nome: q.nome, gente: S.gente, suolo: suoloDi, ostacoli: S.ostacoli, musica: true, seme: q.nome.length * 7, scene: {
-      nasce(g, P) { scena.fermi = S.fermi.map((f) => { const h = P.cose.prendi(f.tipo); if (h) P.cose.metti(h, M5.multiplyMatrices(G.matrixWorld, M4.makeRotationY(f.giro).setPosition(f.x, f.y, f.z)), f.pieno); return h }).filter(Boolean); if (S.sci) scena.sciTavola = { h: P.cose.prendi('sci'), b: S.sci.gente.map(() => P.cose.prendi('grappino')) } },
+      nasce(g, P) { for (const f of S.quandoNasce) f(g); scena.fermi = S.fermi.map((f) => { const h = P.cose.prendi(f.tipo); if (h) P.cose.metti(h, M5.multiplyMatrices(G.matrixWorld, M4.compose(P3.set(f.x, f.y, f.z), Q.setFromEuler(EU.set(f.su ?? 0, f.giro, f.rollio ?? 0, 'YXZ')), S3)), f.pieno ?? 1); EU.order = 'XYZ'; return h }).filter(Boolean); if (S.sci) scena.sciTavola = { h: P.cose.prendi('sci'), b: S.sci.gente.map(() => P.cose.prendi('grappino')) } },
       muore(g, P) { for (const h of scena.fermi ?? []) P.cose.lascia(h); scena.fermi = null; if (scena.sciTavola) { P.cose.lascia(scena.sciTavola.h); for (const b of scena.sciTavola.b) if (b) P.cose.lascia(b); scena.sciTavola = null } },
       passo(g, dt, b, P) { festa.regia(q, scena, g, dt, b, P, brindisi, fisa) },
       panico() { festa.grida(scena, 'paura', S.gente[2].x, 2.3, S.gente[2].z, 1.6, Math.random() * 3 | 0) },
@@ -209,8 +214,8 @@ export class Festa {
     if (this.audio?.c) { this.musica.collega(this.audio.c, this.audio.g); this.musica.suona(this.muta || this.tace > 0 ? 0 : forza, taglio, lato) }
     this.forza = forza
   }
-  /** Si monta quando il rifugio accanto c'è già, altrimenti la neve del suo piazzale non si vede ancora (ma non si aspetta per sempre). */
-  aspetta(q, dt) { return (q.attesa = (q.attesa ?? 0) + dt) > 6 }
+  /** Si monta quando il rifugio accanto c'è già, altrimenti la neve del suo piazzale non si vede ancora né il tetto da cui si salta (ma non si aspetta per sempre). */
+  aspetta(q, dt) { return (q.attesa = (q.attesa ?? 0) + dt) > 25 }
 
   anima(q, b, dt, dist) {
     const S = q.scena, B = Math.floor(b), zitta = this.tace > 0
@@ -230,10 +235,12 @@ export class Festa {
     for (const i of brindisi) { const p = g.gente[i], f = frac(t / 9.6 + .2 * (p.d.brindisi % 3)); p.m.fase = f; p.m.pieno = p.pieno; if (f > .135 && !p.toccato && p.rif.stato === 'festa') { p.toccato = true; if (g.visto < 20 && i === p.d.brindisi) for (let k = 0; k < 9; k++) { P3.set(p.m.punto.x, p.m.punto.y + .09, p.m.punto.z).applyMatrix4(w); P.schizzi.butta(P3.x, P3.y, P3.z, (Math.random() - .5) * 1.3, .9 + Math.random(), (Math.random() - .5) * 1.3, k % 2 ? '#fff4dc' : '#e0a040', .006 + Math.random() * .004, P3.y - 1.5) } } else if (f < .1) p.toccato = false }
     if (S.sciTavola && T.sci) { const f = frac(t / 13), l = T.sci.gente, a = g.gente[l[0]], festa = l.every((i) => g.gente[i].rif.stato === 'festa') && vicina && P.Q.cose > 0; for (const i of l) g.gente[i].m.fase = f
       if (!festa) { P.cose.nascondi(S.sciTavola.h); for (const h of S.sciTavola.b) if (h) P.cose.nascondi(h) } else { const y = a.m.alto ?? 1.12, be = a.m.bevi ?? 0, z = T.sci.gente.length && a.d.z + .285 + .087 - .05 * liscio(1.12, 1.5, y); EU.set(-.95 * be, 0, 0); M4.compose(P3.set(T.sci.x, y, z), Q.setFromEuler(EU), S3); P.cose.metti(S.sciTavola.h, M5.multiplyMatrices(w, M4)); l.forEach((i, k) => { const h = S.sciTavola.b[k]; if (!h) return; M4.compose(P3.set(g.gente[i].d.x, y + .040 * Math.cos(.95 * be), z - .040 * Math.sin(.95 * be)), Q.setFromEuler(EU), S3); P.cose.metti(h, M5.multiplyMatrices(w, M4), f > .5 ? .08 : 1) }) } }
-    if (S.mantice) { const p = g.gente[fisa], c = p.corpo, f = S.mantice.f, si = p.rif.stato === 'festa'; f.visible = g.visto < 120 && si; if (f.visible) { const k = c.k, sz = c.posa.punto(P3, 'Chest', 0, .02, 0); void sz; f.position.set(P3.x + Math.sin(c.giro) * .235 * k, c.y + 1.13 * k, P3.z + Math.cos(c.giro) * .235 * k); f.rotation.set(0, c.giro, 0); f.scale.setScalar(k); S.mantice.apri(p.m.apre ?? .5) } }
+    if (S.mantice) { const p = g.gente[fisa], c = p.corpo, f = S.mantice.f, si = p.rif.stato === 'festa'; f.visible = g.visto < 120 && si; if (f.visible) { const k = c.k, sz = c.posa.punto(P3, 'Spine2', 0, .02, 0); void sz; f.position.set(P3.x + Math.sin(c.giro) * .235 * k, c.y + 1.13 * k, P3.z + Math.cos(c.giro) * .235 * k); f.rotation.set(0, c.giro, 0); f.scale.setScalar(k); S.mantice.apri(p.m.apre ?? .5) } }
     if (S.male >= 0) { const p = g.gente[S.male], f = p.m.fase = frac(t / 24); if (g.calma > 24 && f > .335 && f < .50 && Math.sin((f - .33) * 60) > .3 && vicina) { p.corpo.posa.punto(P3, 'Head', 0, .02, .11); P3.applyMatrix4(w); const a = p.corpo.giro + q.rot; for (let k = 0; k < 2; k++) P.schizzi.butta(P3.x, P3.y, P3.z, Math.sin(a) * (.5 + Math.random() * .4), -.3, Math.cos(a) * (.5 + Math.random() * .4), k ? '#a8b45a' : '#c9b26a', .009 + Math.random() * .006, w.elements[13] + p.d.y + .01, 2.4) } }
-    // braci, vapore della tinozza
+    for (const m of T.mobili) if (g.visto < 120) m.passo(g, dt, P)
+    // braci, vapore della tinozza, la griglia
     S.sbuffo = (S.sbuffo ?? 0) - dt; if (S.sbuffo <= 0 && g.visto < 90) { S.sbuffo = .09; if (T.fuoco && Math.random() < .5) { P3.set(T.fuoco.x + (Math.random() - .5) * .3, T.fuoco.y + .1, T.fuoco.z + (Math.random() - .5) * .3).applyMatrix4(w); P.fumo.sbuffa(P3.x, P3.y, P3.z, .11, .16, 2.6, .75) } if (T.vapore) { const a = Math.random() * 6.3, r = Math.random() * T.vapore.r; P3.set(T.vapore.x + Math.sin(a) * r, T.vapore.y, T.vapore.z + Math.cos(a) * r).applyMatrix4(w); P.fumo.sbuffa(P3.x, P3.y, P3.z, .20, .22, 2.8, .40) } }
+    S.arrosto = (S.arrosto ?? 0) - dt; if (S.arrosto <= 0 && g.visto < 110) { S.arrosto = .16; for (const f of T.fumi) { P3.set(f.x + (Math.random() - .5) * .3, f.y, f.z + (Math.random() - .5) * .3).applyMatrix4(w); P.fumo.sbuffa(P3.x, P3.y, P3.z, .13, .20, 3.4, .85) } }
     // il fiato di chi è vicino, nel freddo
     if (g.visto < 14) for (const p of g.gente) if (p.liv < 2 && p.dist < 9 && Math.random() < dt * .9) { p.corpo.posa.punto(P3, 'Head', 0, .02, .13); P3.applyMatrix4(w); const a = p.corpo.giro + q.rot; P.fumo.sbuffa(P3.x, P3.y, P3.z, .035, .13, .9, .10, Math.sin(a) * .45, Math.cos(a) * .45) }
   }
@@ -264,6 +271,22 @@ export class Festa {
   arrivano() {
     for (let i = attese.length - 1; i >= 0; i--) { const a = attese[i]; let su = a.G; while (su.parent) su = su.parent; if (su !== this.mondo.scena) continue; attese.splice(i, 1); a.G.updateWorldMatrix(true, false); const e = a.G.matrixWorld.elements, c = this.mondo.case.find((c) => Math.hypot(c.p[0] - e[12], c.p[1] - e[14]) < 26), nome = c?.n ?? 'rifugio', gente = aTavola(a.posti, nome); this.terrazze.set(nome, gente.map((p) => ({ x: p.x, z: p.z, giro: p.giro, quota: p.y + e[13] }))); this.persone.gruppo({ G: a.G, nome, gente, seme: nome.length * 11 + 5, suolo: (x, z, p) => (p && Math.hypot(x - p.d.x, z - p.d.z) < 2.5 ? p.d.y : this.mondo.altezza(e[12] + x * e[0] + z * e[8], e[14] + x * e[2] + z * e[10]) - e[13]) }) }
   }
+
+  /** La gara di ballo e il bicchiere offerto a chi si ferma davanti alla festa. d: la discesa del giocatore; A: le azioni di main.js. Una riga in avventura.js. */
+  ospite(d, dt, A) {
+    const P = this.persone; let q = null, vicino = 7; for (const f of this.posti) { if (!f.scena?.gruppo.pronto) continue; const e = f.scena.gruppo.eroe, a = Math.max(Math.abs(e.x) - f.w / 2, Math.abs(e.z) - f.d / 2); if (a < vicino) { vicino = a; q = f } }
+    const calma = q && this.tace <= 0 && !q.scena.gruppo.spaventati, g = q?.scena.gruppo, piano = Math.abs(d.v) < 1.2
+    this.offerto = (this.offerto ?? 0) - dt
+    if (calma && piano && this.offerto <= 0) for (const p of g.gente) if (p.d.ospite && p.saluta > 0 && p.saluta < 1.8 && Math.hypot(p.corpo.x - g.eroe.x, p.corpo.z - g.eroe.z) < 5.4) { this.offerto = 70; p.pieno = .12; A.suono?.nota?.(2350, .10); A.suono?.nota?.(3140, .16, .09, .05); A.avviso?.('Prost! Offre la casa', 'bene', 2200); vivo.manda('brindisi', { rifugio: q.nome, rif: p.rif }); for (let i = 0; i < 9; i++) P.schizzi.butta(p.rif.x, p.rif.y + 1.4, p.rif.z, (Math.random() - .5) * 1.6, 1 + Math.random(), (Math.random() - .5) * 1.6, i % 2 ? '#fff4dc' : '#e0a040', .008, p.rif.y + .02); break }
+    for (const e of (this.ballo ??= new GaraDiBallo()).passo(dt, calma && piano && !!q.grande && vicino < 6 && this.forza > .1, d.spigolo ?? 0, battito())) {
+      if (e.tipo === 'invito') A.avviso?.('Gara di ballo! Ondeggia a tempo', 'info', 3200)
+      else if (e.tipo === 'via') { A.avviso?.('Vai! A tempo!', 'bene', 1400); this.tifo(q) }
+      else if (e.tipo === 'tempo') A.avviso?.(e.voto > .6 ? 'Che ritmo!' : e.voto > .3 ? 'Così!' : 'Senti la cassa…', e.voto > .3 ? 'bene' : 'info', 1300)
+      else if (e.tipo === 'fine') { A.avviso?.(`${e.voto > .72 ? 'Re della pista!' : e.voto > .45 ? 'Bravo!' : 'Un ballo è un ballo'} +${e.premio}`, 'bene', 2600); A.moneta?.(e.premio); this.tifo(q); this.spara(q.scena); vivo.manda('ballo', { rifugio: q.nome, voto: e.voto }) }
+    }
+  }
+  /** Quelli vicini al bordo si girano e fanno il tifo. */
+  tifo(q) { for (const p of q.scena.gruppo.gente) if (!p.d.via && !p.d.sul && !p.d.recita && p.rif.stato === 'festa' && ['balla', 'parla', 'sta'].includes(p.d.fa) && Math.hypot(p.corpo.x - q.scena.gruppo.eroe.x, p.corpo.z - q.scena.gruppo.eroe.z) < 13) { p.saluta = 3 + p.seme % 3; p.m.saluto = p.seme % 3 ? 'acclama' : 'saluta' } }
 
   togli() { attese.attiva = false; for (const f of this.via) f(); this.persone.togli(); if (this.mondo.persone === this.persone) this.mondo.persone = null; for (const q of this.posti) if (q.scena) { this.mondo.scena.remove(q.scena.G); q.scena = null } this.musica.chiudi() }
 }

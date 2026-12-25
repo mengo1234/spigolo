@@ -14,7 +14,7 @@ PEZZI = {'gambe': (1500, 460, 150), 'bacino': (800, 260, 70), 'busto': (1500, 42
 def carte(c):
     q = np.pi / 2; P = lambda y: np.array([0, y, 0.]); L = [S.Carta(P(.98), P(1.56), .01 + .25 * i, .51, .235, .30, (-q * 1.1, q * 1.1), volta=i * np.pi) for i in (0, 1)] + [S.Carta(P(.60), P(1.06), .01 + .25 * i, .01, .235, .235, (-q * 1.1, q * 1.1), volta=i * np.pi) for i in (0, 1)]
     for i, v in enumerate((1, -1)): p, g, f = capi.gamba(c, v); L.append(S.Carta(f + [0, -.08, 0], p, .51 + .25 * i, .01, .235, .48, volta=0, lungo=(0, .85)))
-    for i, v in enumerate((1, -1)): p, m = capi.bracci(c, v); L.append(S.Carta(p - (m - p) * .15, m, .51 + .25 * i, .51, .235, .48, lungo=(0, 1.02)))
+    for i, v in enumerate((1, -1)): p, m = capi.bracci(c, v); L.append(S.Carta(p - (m - p) * .15, m, .51 + .25 * i, .51, .235, .48, lungo=(0, 1.02)).piega(np.array([v * abs(c.o('L_Forearm')[0]), *c.o('L_Forearm')[1:]])))
     return L
 SC = {'busto': lambda C, N: (np.abs(np.arctan2(C[:, 0], C[:, 2])) > np.pi / 2).astype(int), 'bacino': lambda C, N: 2 + (np.abs(np.arctan2(C[:, 0], C[:, 2])) > np.pi / 2), 'gambe': lambda C, N: np.where(C[:, 0] > 0, 4, 5), 'braccia': lambda C, N: np.where(C[:, 0] > 0, 6, 7)}
 def segni(F):
@@ -30,8 +30,8 @@ def segni(F):
     for i in (2, 3): F.zona(i, [(-1.2, b(.965)), (1.2, b(.965)), (1.2, b(.90)), (.60, b(.87)), (.24, b(.80)), (.0, b(.785)), (-.24, b(.80)), (-.60, b(.87)), (-1.2, b(.90))], 1)
     F.alt += .0016 * cv2.GaussianBlur(F.m[..., 1], (0, 0), 1.2); F.alt += .00016 * cv2.GaussianBlur(np.random.default_rng(5).normal(size=F.alt.shape).astype(np.float32), (0, 0), 1.1) * 3
 def corpo(c, lato=1024):
-    D = nudo(c); G = c.G; y, x = G[..., 1], np.abs(G[..., 0]); u, _ = capi.braccio(c, G); L = carte(c); braccio_ = (x > .185) & (y > .86) & (y < 1.52); F = S.Foglio(lato, L, 2.56); segni(F); img = np.zeros((lato, lato, 3), np.float32) + [.5, .5, 1]; out = {}
-    reg = {'gambe': np.minimum(np.minimum(.665 - y, y - .15), np.where(x > .3, -1, 1)), 'bacino': np.minimum(np.minimum(1.03 - y, y - .655), np.where(braccio_ | (x > .3), -.2, .2)), 'busto': np.minimum(np.minimum(1.535 - y, y - 1.02), (.12 - u) * .5 + np.where(x < .15, 1, 0)), 'braccia': np.where(x < .15, -.2, np.minimum((u - .10) * .5, (.985 - u) * .5))}
+    D = nudo(c); G = c.G; y, x = G[..., 1], np.abs(G[..., 0]); u, vicino = capi.braccio(c, G); L = carte(c); braccio_ = (x > .185) & (y > .86) & (y < 1.52); F = S.Foglio(lato, L, 2.56); segni(F); img = np.zeros((lato, lato, 3), np.float32) + [.5, .5, 1]; out = {}
+    reg = {'gambe': np.minimum(np.minimum(.665 - y, y - .15), np.where(x > .3, -1, 1)), 'bacino': np.minimum(np.minimum(1.03 - y, y - .655), np.where((braccio_ & (vicino < .115)) | (x > .3), -.2, .2)), 'busto': np.minimum(np.minimum(1.535 - y, y - 1.02), (.12 - u) * .5 + np.where((x < .15) | ((vicino > .115) & (x < .3)), 1, 0)), 'braccia': np.where((x < .15) | (vicino > .115), -.2, np.minimum((u - .10) * .5, (.985 - u) * .5))}
     for n, r in reg.items():
         V, T = S.guscio(D, r, c.da); V, T = S.regola(S.spiana(V, T, 6), T); liv = [S.riduci(V, T, k) for k in PEZZI[n]]; im, ok = S.rilievo((V, T), liv[0], L, SC[n], lato, np.ones(len(V)), F.alt, 1.); img[ok > 0] = im[ok > 0]; out[n] = dict(livelli=liv, carte=L, scegli=SC[n], alto=(V, T)); out[n]['ok'] = ok
     pieno = np.max([o.pop('ok') for o in out.values()], 0); return out, S.allarga(img, pieno), np.clip(F.m, 0, 1)

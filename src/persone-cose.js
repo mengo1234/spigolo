@@ -1,7 +1,8 @@
 // Gli oggetti che la gente tiene in mano o posa sul tavolo: boccali col livello che scende, bombardini, bicchierini, posate, telefoni…
 // Una maglia a istanze per tipo, un materiale opaco e uno di vetro per tutti. Schizzi e fumo stanno qui: sono due vasche sole.
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
+import { casco } from './attrezzi.js'
 const C = new THREE.Color(), PI = Math.PI
 const opaco = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .05 }), metallo = new THREE.MeshStandardMaterial({ color: 0xd4d8dc, roughness: .22, metalness: .95 })
 const vetro = new THREE.MeshPhysicalMaterial({ color: 0xf4fbff, roughness: .04, metalness: 0, transparent: true, opacity: .26, depthWrite: false, side: THREE.DoubleSide, specularIntensity: 1, envMapIntensity: 1.6 })
@@ -9,6 +10,24 @@ const liquido = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 
 const tinta = (g, hex) => { g = g.index ? g.toNonIndexed() : g; for (const n of Object.keys(g.attributes)) if (n !== 'position' && n !== 'normal') g.deleteAttribute(n); C.set(hex); const n = g.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { c[i * 3] = C.r; c[i * 3 + 1] = C.g; c[i * 3 + 2] = C.b } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g }
 const giro = (punti, lati = 18) => new THREE.LatheGeometry(punti.map(([r, y]) => new THREE.Vector2(r, y)), lati), cil = (r0, r1, h, y, lati = 16) => new THREE.CylinderGeometry(r1, r0, h, lati).translate(0, y + h / 2, 0), scatola = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z)
 const ansa = (R, r, x, y) => new THREE.TorusGeometry(R, r, 6, 14, PI * 1.05).rotateZ(-PI / 2 - .08).translate(x, y, 0)
+/** Il casco vero (attrezzi.js, con la mascherina) alleggerito per stare in molti: i vertici vicini si fondono, i colori vanno nei vertici. Faccia verso +z. */
+function cascoLieve(colore, riga, cella = .0072) {
+  const G = casco({ nero: new THREE.MeshStandardMaterial({ color: 0x17191c }), attacco: new THREE.MeshStandardMaterial({ color: 0x3a3d42 }) }, colore, riga), pos = [], col = [], P = new THREE.Vector3()
+  G.traverse((o) => {
+    if (!o.isMesh) return; o.updateMatrix(); const a = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : a.count, celle = new Map(), id = new Int32Array(n), S = []
+    for (let i = 0; i < n; i++) { P.fromBufferAttribute(a, ix ? ix.getX(i) : i); const k = Math.round(P.x / cella) + ',' + Math.round(P.y / cella) + ',' + Math.round(P.z / cella); let q = celle.get(k); if (q === undefined) { q = S.length; celle.set(k, q); S.push([0, 0, 0, 0]) } const s = S[q]; s[0] += P.x; s[1] += P.y; s[2] += P.z; s[3]++; id[i] = q }
+    const visti = new Set(), c = o.material.metalness > .9 ? C.set(0xd06a2a) : C.copy(o.material.color); for (let i = 0; i < n; i += 3) { const t = [id[i], id[i + 1], id[i + 2]]; if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) continue; const k = [...t].sort((x, y) => x - y).join(); if (visti.has(k)) continue; visti.add(k); for (const q of t) { const s = S[q]; pos.push(-s[0] / s[3], s[1] / s[3], -s[2] / s[3]); col.push(c.r, c.g, c.b) } }
+    o.geometry.dispose()
+  })
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); let q = mergeVertices(g, 1e-5); q.computeVertexNormals(); q = q.toNonIndexed(); q.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return q
+}
+const lana = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .97, side: THREE.DoubleSide })
+const lucido = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .26, metalness: .08, side: THREE.DoubleSide })
+/** Uno sci (o una tavola): lungo z, punta davanti che si alza, attacco al centro, origine sotto la suola. */
+function asse(lungo, largo, sopra, sotto) {
+  const g = new THREE.BoxGeometry(largo, .014, lungo, 2, 1, 26), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getZ(i) / (lungo / 2), a = Math.abs(u); p.setX(i, p.getX(i) * (1 - .16 * Math.cos(u * 2.2)) * (a > .92 ? Math.sqrt(Math.max(.02, 1 - ((a - .92) / .08) ** 2)) : 1)); p.setY(i, p.getY(i) - .020 + Math.max(0, u - .78) ** 2 * 1.9 + Math.max(0, -u - .9) ** 2 * 1.4) } g.computeVertexNormals()
+  return [[tinta(g, sopra), lucido], [tinta(new THREE.BoxGeometry(largo * .42, .003, lungo * .5).translate(0, -.0115, lungo * .02), sotto), lucido]]
+}
 /** Ogni oggetto: y = alto, x = verso delle dita, z = fuori dal palmo; origine dove lo si stringe. */
 export const FORME = {
   boccale: () => [[giro([[.0, -.062], [.038, -.062], [.041, -.055], [.038, .02], [.041, .078], [.0385, .078], [.0355, .02], [.036, -.050], [0, -.050]], 14), vetro], [ansa(.034, .0065, .038, .005), vetro], [tinta(cil(.0352, .0362, .098, -.049), '#c97a12'), liquido, 1], [tinta(giro([[.0372, .046], [.0395, .062], [.037, .073], [.02, .080], [0, .081]], 14), '#fff4dc'), liquido, 1]],
@@ -25,6 +44,16 @@ export const FORME = {
   cuffie: () => [[tinta(new THREE.TorusGeometry(.112, .010, 7, 22, PI).translate(0, .035, 0), '#17181c'), opaco], ...[-1, 1].map((s) => [tinta(new THREE.CylinderGeometry(.040, .042, .034, 16).rotateZ(PI / 2).translate(s * .108, .015, 0), '#22242a'), opaco]), ...[-1, 1].map((s) => [tinta(new THREE.CylinderGeometry(.026, .026, .038, 16).rotateZ(PI / 2).translate(s * .110, .015, 0), '#e0721a'), opaco])],
   piatto: () => [[tinta(giro([[0, 0], [.085, 0], [.132, .016], [.134, .020], [.085, .007], [0, .006]], 24), '#f0ede4'), opaco], [tinta(new THREE.SphereGeometry(.034, 12, 9).scale(1, .82, 1).translate(-.038, .030, .012), '#c98a3e'), opaco], [tinta(new THREE.SphereGeometry(.034, 12, 9).scale(1, .82, 1).translate(.026, .030, .038), '#b8782f'), opaco], [tinta(new THREE.CapsuleGeometry(.0125, .10, 4, 9).rotateZ(PI / 2).rotateY(.5).translate(.022, .020, -.036), '#7a2f1a'), opaco], [tinta(new THREE.SphereGeometry(.045, 9, 6).scale(1, .32, .8).translate(-.045, .012, -.045), '#8c9a3a'), opaco]],
   cucchiaio: () => [[mergeGeometries([scatola(.12, .006, .003, -.02), new THREE.SphereGeometry(.016, 9, 6).scale(1.4, 1, .35).translate(.058, 0, 0).toNonIndexed()].map((g) => { const q = g.index ? g.toNonIndexed() : g; return q })), metallo]],
+  scio: () => [...asse(1.68, .098, '#16181d', '#e8402c'), [tinta(scatola(.055, .030, .10, 0, .004, .16), '#d8dade'), lucido], [tinta(scatola(.055, .042, .09, 0, .008, -.17), '#d8dade'), lucido]],
+  snow: () => [...asse(1.54, .285, '#f2efe6', '#1f7fb8'), ...[-.24, .24].flatMap((z) => [[tinta(scatola(.25, .020, .12, 0, -.002, z), '#1b1d22'), opaco], [tinta(new THREE.TorusGeometry(.058, .013, 6, 14, PI).rotateY(PI / 2).translate(.06, .01, z), '#1b1d22'), opaco]])],
+  slitta: () => [[tinta(giro([[0, .004], [.20, .004], [.235, .035], [.243, .034], [.205, -.004], [0, -.004]], 26).scale(1, 1, 1.12), '#d21f2b'), lucido], ...[-1, 1].map((s) => [tinta(new THREE.TorusGeometry(.036, .008, 6, 12).rotateX(PI / 2).translate(s * .245, .034, 0), '#8c1019'), lucido])],
+  magnum: () => [[tinta(giro([[0, -.16], [.047, -.16], [.049, -.15], [.049, .02], [.017, .10], [.0145, .19], [.0175, .19], [.0175, .205], [0, .205]], 16), '#1c4a2a'), lucido], [tinta(giro([[.0497, -.12], [.0497, -.01]], 16), '#f0e6cc'), opaco], [tinta(giro([[.0182, .13], [.0166, .192], [.0190, .194], [.0190, .206], [0, .208]], 14), '#d2a63c'), lucido]],
+  coperta: () => { // una coperta di lana sulle spalle, aperta davanti, a falde
+    const nu = 34, nv = 14, pos = [], col = [], idx = [], R = [[.075, .17], [.13, .13], [.215, .06], [.232, -.05], [.225, -.25], [.255, -.50], [.285, -.72]]
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const v = j / nv * (R.length - 1), k = Math.min(R.length - 2, v | 0), f = v - k, r = R[k][0] + (R[k + 1][0] - R[k][0]) * f, y = R[k][1] + (R[k + 1][1] - R[k][1]) * f, a = (i / nu - .5) * 5.55 + PI, giu = Math.max(0, j / nv - .3), o = 1 + .10 * giu * Math.sin(i * .95) + .05 * giu * Math.sin(i * 2.3 + 1); pos.push(Math.sin(a) * r * o * 1.02, y + .02 * giu * Math.sin(i * .6), Math.cos(a) * r * o * .72 - .012); const st = Math.abs((j / nv * 9 + i * 0) % 3 - 1.5) < .42 ? '#e9dfc8' : j % 7 === 3 ? '#24406b' : '#a5282c'; C.set(st); col.push(C.r, C.g, C.b) }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = j * (nu + 1) + i; idx.push(q, q + nu + 1, q + 1, q + 1, q + nu + 1, q + nu + 2) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return [[g, lana]] },
+  scarpone: () => [-1, 1].flatMap((s) => [[tinta(new THREE.CapsuleGeometry(.048, .17, 5, 12).rotateX(PI / 2).scale(1, .82, 1).translate(s * .075, .044, .02), '#e9e6dc'), lucido], [tinta(scatola(.088, .022, .285, s * .075, .011, .02), '#1a1c20'), opaco], [tinta(new THREE.CylinderGeometry(.062, .056, .19, 14, 1, true).scale(1, 1, 1.18).rotateX(.24).translate(s * .078, .17, -.045), '#e9e6dc'), lucido], [tinta(new THREE.CylinderGeometry(.056, .050, .20, 14).scale(1, 1, 1.15).rotateX(.24).translate(s * .078, .178, -.043), '#22252b'), opaco], ...[.10, .16, .22].map((y) => [tinta(scatola(.05, .010, .012, s * .078, y, .030 + (y - .1) * .25 + (y < .12 ? .02 : 0)), '#c8232a'), lucido])]),
+  casco0: () => [[cascoLieve(0xe9ebee, 0xc8232a), lucido]], casco1: () => [[cascoLieve(0x15181d, 0x2fae9a), lucido]], casco2: () => [[cascoLieve(0x1c4f8f, 0xf2b01e), lucido]],
 }
 const M = new THREE.Matrix4(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
 export class Cose {

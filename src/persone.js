@@ -43,7 +43,7 @@ class Persona {
     this.t = (seme * 37 % 100); this.saluta = 0; this.riposoSaluto = 0; this.allarme = null; this.pieno = .55 + .45 * ((seme * 31 % 17) / 17); this.cose = []; this.s = d.s ?? 0; this.fermo = 0; this.vista = false; this.rientra = 0; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z; c.giro = QUI.g; c.y = c.suolo(c.x, c.z) }
   }
   /** Rimette la persona al suo posto, come se niente fosse. */
-  aCasa() { const { corpo: c, d } = this; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z } else if (Math.hypot(c.x - d.x, c.z - d.z) < 1) this.rientra = 1.2; else { c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.nuovo = true } c.vx = c.vz = 0; c.posa.piega = c.posa.lato = 0; c.crollo = 0; c.alza = 0; this.rif.stato = 'festa'; this.allarme = null; this.fis = null; this.ritorno = false; this.meta = this.amico = null; this.zoppo = false }
+  aCasa() { const { corpo: c, d } = this; this.m.f = 0; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z } else if (Math.hypot(c.x - d.x, c.z - d.z) < 1) this.rientra = 1.2; else { c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.nuovo = true } c.vx = c.vz = 0; c.posa.piega = c.posa.lato = 0; c.crollo = 0; c.alza = 0; this.rif.stato = 'festa'; this.allarme = null; this.fis = null; this.ritorno = false; this.meta = this.amico = null; this.zoppo = false }
 }
 
 export class Gruppo {
@@ -99,7 +99,7 @@ export class Persone {
       if (!p.davanti && vuole < 2) vuole = p.maglie[vuole] ? vuole : 2; if (vuole === 0) n0++; else if (vuole === 1) n1++
       if (vuole < 2 && !p.maglie[vuole]) { this.chiedi(p, vuole); vuole = vuole === 0 && p.maglie[1] ? 1 : p.maglie[vuole] ? vuole : p.liv < 2 && p.maglie[p.liv] ? p.liv : 2 }
       if (vuole !== p.liv && p.mix >= 1) { p.prima = p.liv; p.liv = vuole; p.mix = 0 }
-      if (p.mix < 1) p.mix = Math.min(1, p.mix + dt / .28); if (p.liv < 4) this.conti[p.liv]++
+      if (p.mix < 1) p.mix = Math.min(1, p.mix + (this.fretta ? 1 : dt / .28)); if (p.liv < 4) this.conti[p.liv]++
       this.muovi(p, dt, b, coro, hey)
     }
     for (const g of this.gruppi) if (g.pronto) { let a = false, c = false; for (const p of g.gente) { const s = p.mix < 1; if (p.liv === 2 || s && p.prima === 2) a = true; if (p.liv === 3 || s && p.prima === 3) c = true } g.maglia[2].visible = a; g.maglia[2].castShadow = Q.ombre > 0 && g.visto < 60; g.maglia[3].visible = c }
@@ -126,6 +126,7 @@ export class Persone {
     const { corpo: c, m, gruppo: g, d } = p, t = p.t
     if (p.rientra > 0) { p.rientra -= dt; const k = 1 - Math.exp(-dt * 6); c.x += (d.x - c.x) * k; c.z += (d.z - c.z) * k; c.y += ((d.y ?? 0) - c.y) * k; c.giro += gira((d.giro ?? 0) - c.giro) * k }
     if (p.allarme) { if ((p.allarme.fra -= dt) <= 0) { this.reagisce(p); return this.scappa(p, dt) } }
+    if (d.recita) { p.saluta = 0; d.recita(p, dt, this); return } // chi segue un copione suo (follie.js)
     if (d.via) this.cammina(p, dt); else { c.vx = c.vz = 0 }
     p.riposoSaluto -= dt; p.saluta -= dt; const dx = g.eroe.x - c.x, dz = g.eroe.z - c.z, de = Math.hypot(dx, dz), libero = !d.via && !m.davanti && d.fa !== 'siede' && d.fa !== 'abbraccio' && d.fa !== 'sdraio' && d.fa !== 'male' && d.fa !== 'scigrappa' && d.fa !== 'fisa' && d.fa !== 'dj' && d.fa !== 'gioca' && d.fa !== 'brinda' && d.fa !== 'angelo' && !d.sul
     if (libero && de < 5.5 && p.riposoSaluto <= 0 && g.accolti < 4) { p.saluta = 3.2 + (p.seme % 5) * .5; p.riposoSaluto = 26 + p.seme % 13; g.accolti++; g.ultimoSaluto = this.t; m.saluto = m.bicchiere >= 0 || (p.seme % 3 === 0 && p.cose.length) ? 'offre' : p.seme % 2 ? 'saluta' : 'acclama' }
@@ -212,6 +213,7 @@ export class Persone {
   }
   posaCose(p, dt) {
     const g = p.gruppo, c = p.corpo, via = p.dist > this.Q.cose || p.rif.stato !== 'festa' && p.lasciate !== false; p.vista = !via; for (const q of p.cose) {
+      if (q.lato === 'X') { if (via) this.cose.nascondi(q.h); continue }
       if (via || q.tipo === 'palla' && !c.palla) { if (q.tipo === 'palla' && q.era && !via) this.lancia(p, q); q.era = false; this.cose.nascondi(q.h); continue } q.era = true
       if (q.lato === 'T') { const P = c.posa, i = K.INDICE.Head, e = M.elements; P.punto(HERO, i, 0, q.dopo ?? .09, .01); P.punto(VA, i, 1, (q.dopo ?? .09), .01); P.punto(VB, i, 0, 1 + (q.dopo ?? .09), .01); e[0] = VA.x - HERO.x; e[1] = VA.y - HERO.y; e[2] = VA.z - HERO.z; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = e[1] * e[6] - e[2] * e[5]; e[9] = e[2] * e[4] - e[0] * e[6]; e[10] = e[0] * e[5] - e[1] * e[4]; e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 } else this.presa(p, q.lato, M, FUORI[q.tipo] ?? .03, LUNGO[q.tipo] ?? .088)
       const pieno = /boccale|bombardino|vino|grappino/.test(q.tipo) ? p.pieno : 1; if (pieno < 1 || p.m.bicchiere >= 0) { const alza = M.elements[5] / c.k; if (alza < .72 && c.X[B.tx] < 0) { p.pieno -= dt * .10; if (p.pieno < .12) p.pieno = 1 } const vel = Math.hypot(M.elements[12] - (q.x ?? M.elements[12]), M.elements[13] - (q.y ?? M.elements[13]), M.elements[14] - (q.z ?? M.elements[14])) / Math.max(dt, .008); if (vel > 1.5 && p.dist < 14 && Math.random() < .3) { V.set(M.elements[12], M.elements[13] + .07, M.elements[14]).applyMatrix4(g.G.matrixWorld); this.schizzi.butta(V.x, V.y, V.z, (Math.random() - .5) * .9, .7 + Math.random() * .8, (Math.random() - .5) * .9, Math.random() < .5 ? '#fff4dc' : '#e0a040', .005 + Math.random() * .004, V.y - 1.1) } q.x = M.elements[12]; q.y = M.elements[13]; q.z = M.elements[14] }
@@ -221,4 +223,4 @@ export class Persone {
   lancia(p, q) { const g = p.gruppo, a = p.corpo.giro + g.angolo; p.corpo.posa.punto(VA, 'R_Hand', 0, 0, 0); this.nelMondo(g, VA); this.schizzi.butta(V.x, V.y, V.z, Math.sin(a) * 6, 2.6, Math.cos(a) * 6, '#f6f9fd', .045, V.y - 1.0, 2) }
   togli() { for (const f of this.via) f(); for (const g of this.gruppi) if (g.pronto) g.spegni(); this.gruppi.length = 0; this.cose.togli(); this.schizzi.togli(); this.fumo.togli(); this.mat.m.dispose(); this.mat.d.dispose() }
 }
-const FUORI = { boccale: .052, bombardino: .042, grappino: .032, vino: .022, forchetta: .022, coltello: .022, telefono: .024, vassoio: .030, sigaretta: .004, palla: .050, cucchiaio: .022 }, LUNGO = { forchetta: .150, coltello: .150, cucchiaio: .150, telefono: .11, vassoio: .10, sigaretta: .150, vino: .10, grappino: .11 }
+const FUORI = { boccale: .052, bombardino: .042, grappino: .032, vino: .022, magnum: .055, slitta: .03, forchetta: .022, coltello: .022, telefono: .024, vassoio: .030, sigaretta: .004, palla: .050, cucchiaio: .022 }, LUNGO = { forchetta: .150, coltello: .150, cucchiaio: .150, telefono: .11, vassoio: .10, sigaretta: .150, vino: .10, magnum: .09, slitta: .10, grappino: .11 }

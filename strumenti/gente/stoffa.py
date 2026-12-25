@@ -90,7 +90,11 @@ def pesi(V, corpo, quali=None, k=10, F=None, giri=12):
 class Carta:
     """asse a->b, raggio medio, spigolo (angolo della cucitura), rettangolo nel foglio (x, y, w, h in metri di foglio) e finestra (angolo da, a; lungo da, a)."""
     def __init__(s, a, b, x, y, w, h, giro=(-np.pi, np.pi), lungo=(0, 1), volta=0): s.a, s.b, s.r, s.giro, s.lungo, s.volta = a, b, (x, y, w, h), giro, lungo, volta
+    def piega(s, g):
+        """L'asse passa anche da g (il gomito): si raddrizza il punto prima di srotolarlo, così l'asse non esce mai dal braccio."""
+        u = s.b - s.a; s.tg = float((g - s.a) @ u / (u @ u)); s.og = g - s.a - s.tg * u; return s
     def uv(s, P, rif=None):
+        if hasattr(s, 'og'): t = segmento(P, s.a, s.b)[0]; P = P - np.interp(t, [0, s.tg, 1], [0, 1, 0])[..., None] * s.og
         t, _, an, _ = segmento(P, s.a, s.b); an = (an - s.volta + np.pi) % (2 * np.pi) - np.pi
         if rif is not None: an = an + 2 * np.pi * np.round((rif - an) / (2 * np.pi))
         x, y, w, h = s.r; return np.stack([x + w * (an - s.giro[0]) / (s.giro[1] - s.giro[0]), y + h * (t - s.lungo[0]) / (s.lungo[1] - s.lungo[0])], -1), an
