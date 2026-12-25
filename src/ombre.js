@@ -6,6 +6,7 @@ const fatti = new Map()
 /** Copia del materiale con neve posata, colore un po' vissuto e, se serve, l'occlusione nei vertici. */
 export function inverno(m, ao = false) {
   if (Array.isArray(m) || m.transparent || !m.isMeshStandardMaterial) return m
+  if (m.userData.inverno) return m.userData.inverno(ao) // la neve ce l'ha già di suo (materia.js)
   const chiave = m.uuid + ao; let c = fatti.get(chiave); if (c) return c
   c = m.clone()
   c.onBeforeCompile = (s) => {
@@ -75,7 +76,7 @@ function* stringi(g) {
     let k = ''; for (const [, a] of A) for (let j = 0; j < a.itemSize; j++) k += Math.round(a.array[i * a.itemSize + j] * 500) + ','
     let q = noti.get(k); if (q === undefined) { noti.set(k, (q = primi.length)); primi.push(i) } idx[i] = q; if (i % 900 === 0) yield
   }
-  const r = new THREE.BufferGeometry(), TIPI = { normal: [Int8Array, 127, 4], color: [Uint8Array, 255, 4] }
+  const r = new THREE.BufferGeometry(), TIPI = { normal: [Int8Array, 127, 4], color: [Uint8Array, 255, 4], mat: [Uint8Array, 255, 4], fibra: [Int8Array, 127, 4] }
   for (const [nome, a] of A) {
     const [T, m, s] = TIPI[nome] ?? [Float32Array, 1, a.itemSize], v = new T(primi.length * s)
     primi.forEach((i, q) => { for (let j = 0; j < a.itemSize; j++) v[q * s + j] = m === 1 ? a.array[i * a.itemSize + j] : Math.round(Math.max(-1, Math.min(1, a.array[i * a.itemSize + j])) * m) })

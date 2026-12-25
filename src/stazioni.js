@@ -10,6 +10,7 @@ import { gomiti, asta, griglia, vetrata, cabina, materialiVeicoli } from './veic
 import { MISURE } from './misure.js'
 import { rete, portale, marchio, quadretti } from './arredo.js'
 import { occludi, inverno } from './ombre.js'
+import { corpo, vesti, CLASSE } from './materia.js'
 
 const PI = Math.PI, DIST = 2.5
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -26,10 +27,8 @@ export const giroDi = (nome, capo) => { const g = GIRO[nome] ?? 2.6; return type
 // ───────── Materiali: pochi e in comune, il colore sta sui vertici. Una stazione intera sono pochissime maglie
 const std = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o })
 const CLASSI = {
-  lucido: std({ metalness: 0.15, roughness: 0.34, side: THREE.DoubleSide, shadowSide: THREE.BackSide }), metallo: std({ metalness: 0.6, roughness: 0.42 }), opaco: std({ metalness: 0, roughness: 0.88 }),
-  vetro: std({ metalness: 0.85, roughness: 0.08, envMapIntensity: 1.7, side: THREE.DoubleSide }), sasso: std({ metalness: 0, roughness: 1, flatShading: true }),
-  luce: std({ emissive: 0xffe2ae, emissiveIntensity: 1.5 }), acqua: std({ metalness: 0.3, roughness: 0.14 }),
-  cielo: std({ metalness: 0.8, roughness: 0.08, emissive: 0x243f5c, emissiveIntensity: 0.45 }), stoffa: std({ roughness: 0.75, side: THREE.DoubleSide }),
+  gira: std({ metalness: 0.6, roughness: 0.42 }), // la puleggia: niente macchie nel mondo, scivolerebbero girando
+  vetro: std({ metalness: 0.85, roughness: 0.08, envMapIntensity: 1.7, side: THREE.DoubleSide }),
   cristallo: std({ metalness: 0.4, roughness: 0.05, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }),
 }
 // le cupole: vetro vero, si vedono le macchine e la luce che passa; di taglio riflette il cielo
@@ -68,20 +67,26 @@ export function neveSmossa() {
   }
   m.customProgramCacheKey = () => 'neve-smossa'; return m
 }
-CLASSI.neve = neveSmossa(); CLASSI.asse = std({ metalness: 0, roughness: 0.86 }) // le assi spalate: niente neve posata sopra
+CLASSI.neve = neveSmossa()
 const T = (k, c) => ({ k, c })
 const TINTE = {
   bianco: T('lucido', 0xe9edf1), avorio: T('lucido', 0xd0d5d9), blu: T('lucido', 0x14499c), celeste: T('lucido', 0x2f74c9), turchese: T('lucido', 0x1b8c96), antracite: T('lucido', 0x2d3238), pannello: T('lucido', 0x8b9196), pannello2: T('lucido', 0x7d8388),
   rosso: T('lucido', 0xcf241d), arancio: T('opaco', 0xdb4a1c), giallo: T('lucido', 0xe3b01a), verde: T('lucido', 0x1d4a34), vetro: T('vetro', 0x2c3d4e), cupola: T('cupola', 0x567083), volta: T('cupola', 0x3d5262), specchio: T('vetro', 0x24506e), cristallo: T('cristallo', 0xc4dbe9),
-  grigio: T('metallo', 0x9aa3ab), chiaro: T('metallo', 0xc5ccd2), scuro: T('metallo', 0x20262d), nero: T('opaco', 0x15181c), cemento: T('opaco', 0x9a9992), cemento2: T('opaco', 0x85847e), intonaco: T('opaco', 0xe7e5df),
-  neve: T('neve', 0xeff4fa), asse: T('asse', 0x9a7046), asse2: T('asse', 0x82593a), asse3: T('asse', 0xab8258), legno: T('opaco', 0x8a5f38), legno2: T('opaco', 0x74502f), vecchio: T('opaco', 0x5b4a3c), larice: T('opaco', 0xb48250), larice2: T('opaco', 0xa27243), larice3: T('opaco', 0xc08f5c), tetto: T('opaco', 0x6b4a38),
+  grigio: T('metallo', 0x9aa3ab), chiaro: T('metallo', 0xc5ccd2), scuro: T('metallo', 0x20262d), nero: T('opaco', 0x15181c), cemento: T('cemento', 0x9a9992), cemento2: T('cemento', 0x85847e), intonaco: T('intonaco', 0xe7e5df),
+  neve: T('neve', 0xeff4fa), asse: T('asse', 0x9a7046), asse2: T('asse', 0x82593a), asse3: T('asse', 0xab8258), legno: T('legno', 0x8a5f38), legno2: T('legno', 0x74502f), vecchio: T('legno', 0x5b4a3c), larice: T('legno', 0xb48250), larice2: T('legno', 0xa27243), larice3: T('legno', 0xc08f5c), tetto: T('legno', 0x6b4a38),
   luce: T('luce', 0xfff3d6), sasso: T('sasso', 0x7b786f), acqua: T('acqua', 0x2f6f8c), asfalto: T('opaco', 0x6b6f76),
 }
 
+const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _b = new THREE.Vector3()
+/** Un pezzo della materia comune (materia.js): sa di che classe è e da che parte corre. */
+const pezzoDi = (geo, m, p) => {
+  geo.boundingBox ?? geo.computeBoundingBox(); geo.boundingBox.getSize(_b); const g = posa(geo, ...p), asse = geo.userData.asse ?? (_b.x > _b.y && _b.x > _b.z ? 0 : _b.y >= _b.z ? 1 : 2)
+  if (!g.attributes.color) tinta(g, m.c); return vesti(g, m.k, asse, _q.setFromEuler(_e.set(p[3] ?? 0, p[4] ?? 0, p[5] ?? 0)))
+}
 function posa(geo, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
   const q = geo.index ? geo.toNonIndexed() : geo.clone()
   if (x || y || z || rx || ry || rz) q.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1)))
-  for (const k of Object.keys(q.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'color') q.deleteAttribute(k)
+  for (const k of Object.keys(q.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'color' && k !== 'mat' && k !== 'fibra') q.deleteAttribute(k)
   return q
 }
 const tinta = (g, c) => { const col = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = col.r; a[i * 3 + 1] = col.g; a[i * 3 + 2] = col.b } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g }
@@ -105,16 +110,16 @@ export function cantiere(sito = {}) {
     /** pezzi = [geometria, x, y, z, rx, ry, rz]; m = una tinta (o un materiale suo). fine: solo da vicino. */
     add(pezzi, m, ombra = true, fine = false) {
       if (!pezzi.length) return
-      const suo = m.isMaterial, chiave = (suo ? m.uuid : m.k) + ombra + fine
-      let q = casse.get(chiave); if (!q) casse.set(chiave, (q = { m: suo ? m : CLASSI[m.k], ombra, fine, g: [] }))
-      for (const [geo, ...p] of pezzi) { const g = posa(geo, ...p); q.g.push(g.attributes.color ? g : tinta(g, suo ? 0xffffff : m.c)) }
+      const suo = m.isMaterial, K = !suo && CLASSE[m.k], chiave = (suo ? m.uuid : K ? 'corpo' + !!K[4] : m.k) + ombra + fine
+      let q = casse.get(chiave); if (!q) casse.set(chiave, (q = { m: suo ? m : K ? corpo(!!K[4]) : CLASSI[m.k], ombra, fine, g: [] }))
+      for (const [geo, ...p] of pezzi) { if (K) { q.g.push(pezzoDi(geo, m, p)); continue } const g = posa(geo, ...p); q.g.push(g.attributes.color ? g : tinta(g, suo ? 0xffffff : m.c)) }
     },
     minuto(pezzi, m, ombra = false) { C.add(pezzi, m, ombra, true) },
     /** Fonde tutto: i pezzi grossi prendono l'occlusione, le minuterie spariscono oltre una certa distanza. */
     chiudi(fin = MISURE.minuterie, lato = 0.9) {
       const vicino = new THREE.Group(), neve = new THREE.Group(); G.add(neve) // la neve e i vetri stanno a parte: l'occlusione dei muri li sporcherebbe
       for (const { m, ombra, fine, g } of casse.values()) {
-        const o = new THREE.Mesh(mergeGeometries(g), fine ? inverno(m) : m); o.castShadow = ombra && m !== CLASSI.cristallo; o.receiveShadow = true; o.userData.lato = lato; if (m === CLASSI.cupola) o.castShadow = false; (m === CLASSI.neve || m === CLASSI.asse || m === CLASSI.vetro || m === CLASSI.cupola ? neve : fine ? vicino : G).add(o)
+        const o = new THREE.Mesh(mergeGeometries(g), fine ? inverno(m) : m); o.castShadow = ombra && m !== CLASSI.cristallo; o.receiveShadow = true; o.userData.lato = lato; if (m === CLASSI.cupola) o.castShadow = false; (m === CLASSI.neve || m === CLASSI.vetro || m === CLASSI.cupola ? neve : fine ? vicino : G).add(o)
       }
       casse.clear()
       if (vicino.children.length) { const L = new THREE.LOD(); L.addLevel(vicino, 0); L.addLevel(new THREE.Group(), fin); G.add(L) }
@@ -281,7 +286,7 @@ function puleggia(C, colore = 0xd8a818, R = DIST) {
   metti(new THREE.LatheGeometry(profilo, 44), colore); metti(anello(R - 0.03, 0.05, 5, 44), 0x16191d, 0, 0, 0, PI / 2)
   for (let i = 0; i < 6; i++) { const a = i * PI / 3, u = Math.cos(a) * (R / 2 + 0.05), v = -Math.sin(a) * (R / 2 + 0.05); metti(scatola(R - 0.55, 0.2, 0.05), colore, u, 0, v, 0, a); metti(scatola(R - 0.55, 0.03, 0.2), colore, u, 0.1, v, 0, a); metti(scatola(R - 0.55, 0.03, 0.2), colore, u, -0.1, v, 0, a) }
   metti(cil(0.42, 0.42, 0.5, 20), 0x3a4148); for (const s of [-1, 1]) metti(cil(0.62, 0.62, 0.08, 20), colore, 0, s * 0.12); for (let i = 0; i < 10; i++) metti(cil(0.03, 0.03, 0.34, 5), 0x9aa3ab, Math.cos(i * PI / 5) * 0.52, 0, Math.sin(i * PI / 5) * 0.52)
-  const o = new THREE.Mesh(mergeGeometries(p), CLASSI.metallo), gruppo = new THREE.Group(); gruppo.position.set(0, y, -3.4); o.castShadow = o.receiveShadow = true; gruppo.add(o); C.G.add(gruppo)
+  const o = new THREE.Mesh(mergeGeometries(p), CLASSI.gira), gruppo = new THREE.Group(); gruppo.position.set(0, y, -3.4); o.castShadow = o.receiveShadow = true; gruppo.add(o); C.G.add(gruppo)
   o.onBeforeRender = () => { o.rotation.y = -(C.G.userData.corsa?.() ?? 0) / R; o.updateMatrix(); o.matrixWorld.multiplyMatrices(gruppo.matrixWorld, o.matrix) }
 }
 /** Rotaia di stazione: le gomme che spingono le morse, la guida e il castello. */
@@ -555,7 +560,7 @@ function baracca(C, x, z) {
 }
 /** Blosegg a valle sta su un terrazzino sopra il parcheggio: dove il terreno cade si regge col muro di pietra e cemento, ringhiera in cima e passerella verso la strada. */
 function muraglione(C) {
-  const N = 26, R = 8.6, Z0 = 0.8, P = Array.from({ length: N + 1 }, (_, i) => { const a = -0.35 + i / N * (PI + 0.7); return [Math.cos(a) * R, Z0 + Math.sin(a) * R] }), giu = P.map(([x, z]) => Math.min(C.suolo(x * 1.12, Z0 + (z - Z0) * 1.12), C.suolo(x * 1.35, Z0 + (z - Z0) * 1.35)))
+  const N = 30, R = 8.6, Z0 = 0.8, P = Array.from({ length: N + 1 }, (_, i) => { const a = -0.6 + i / N * (PI + 1.2); return [Math.cos(a) * R, Z0 + Math.sin(a) * R] }), giu = P.map(([x, z]) => Math.min(C.suolo(x * 1.12, Z0 + (z - Z0) * 1.12), C.suolo(x * 1.35, Z0 + (z - Z0) * 1.35)))
   const blocchi = [[], [], []], cordolo = [], ferri = [], neve = []; let da = -1, a = -1
   for (let i = 0; i < N; i++) {
     const [x0, z0] = P[i], [x1, z1] = P[i + 1], h = Math.min(giu[i], giu[i + 1]); if (h > -0.6) continue
@@ -566,14 +571,15 @@ function muraglione(C) {
     for (const y of [0.62, 1.12]) ferri.push([asta([x0, y + 0.1, z0], [x1, y + 0.1, z1], 0.024, 5)]); ferri.push([asta([x0, 0.1, z0], [x0, 1.22, z0], 0.026, 5)])
   }
   if (da < 0) return
-  blocchi.forEach((q, i) => C.add(q, [T('opaco', 0xa9a69d), T('opaco', 0x98948a), T('opaco', 0xb6b0a2)][i])); C.add(cordolo, C.cemento); C.add(neve, C.neve, false); C.minuto(ferri, C.verde, true); C.G.userData.muri.push({ p: P.slice(da, a + 2), tipo: 'ferro', alto: 1.3 })
+  blocchi.forEach((q, i) => C.add(q, [T('sasso', 0xa9a69d), T('sasso', 0x98948a), T('sasso', 0xb6b0a2)][i])); C.add(cordolo, C.cemento); C.add(neve, C.neve, false); C.minuto(ferri, C.verde, true); C.G.userData.muri.push({ p: P.slice(da, a + 2), tipo: 'ferro', alto: 1.3 })
   { // il terrapieno dietro il muro: piano, fin sotto la stazione
-    const pos = []; for (let i = da; i <= a; i++) { const A = P[i], B = P[i + 1]; pos.push(0, 0.02, 0.4, B[0], 0.02, B[1], A[0], 0.02, A[1]) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); C.add([[g]], C.neve, false)
+    const pos = []; for (let i = 0; i < N; i++) { if (Math.min(giu[i], giu[i + 1]) > -0.03) continue; const A = P[i], B = P[i + 1]; pos.push(0, 0.02, 0.4, B[0], 0.02, B[1], A[0], 0.02, A[1]) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); C.add([[g]], C.neve, false)
   }
-  // la passerella dal punto dove il terreno torna alto
-  const i = a + 1 < N ? a + 1 : da, [px, pz] = P[i], v = Math.hypot(px, pz - Z0), ux = px / v, uz = (pz - Z0) / v, giro = Math.atan2(ux, uz), assi = [], par = []
-  for (let k = 0; k < 24; k++) { const q = -0.6 + k * 0.28; assi.push([scatola(1.7, 0.06, 0.25), px + ux * q, 0.16, pz + uz * q, 0, giro]) } C.add(assi, C.asse, false)
-  for (const l of [-0.85, 0.85]) { const A = (q, y) => [px + ux * q + uz * l, y, pz + uz * q - ux * l]; for (const y of [0.7, 1.2]) par.push([asta(A(-0.6, y), A(5.9, y), 0.024, 5)]); for (let q = -0.6; q <= 5.95; q += 1.3) par.push([asta(A(q, 0.1), A(q, 1.2), 0.024, 5)]); par.push([asta(A(-0.6, 0.06), A(5.9, 0.06), 0.08, 6)]) } C.minuto(par, C.verde, true)
+  // la passerella verso il parcheggio: dalla parte dove di là si torna prima alla stessa quota, e fin dove tocca terra
+  let i = -1, L = 9; P.forEach(([x, z], k) => { const v = Math.hypot(x, z - Z0); if (giu[k] < -0.5) for (let q = 1.5; q < L; q += 0.25) if (Math.abs(C.suolo(x * (R + q) / v, Z0 + (z - Z0) * (R + q) / v)) < 0.32) { L = q; i = k } }); if (i < 0) return
+  L += 0.9; const [px, pz] = P[i], v = Math.hypot(px, pz - Z0), ux = px / v, uz = (pz - Z0) / v, giro = Math.atan2(ux, uz), assi = [], par = [], fine = C.suolo(px + ux * L, pz + uz * L) + 0.02, y = (q) => 0.14 + (fine - 0.14) * Math.max(0, q) / L, n = Math.round((L + 0.6) / 0.28), campi = Math.max(1, Math.round((L + 0.4) / 1.4))
+  for (let k = 0; k < n; k++) { const q = -0.6 + k * 0.28; assi.push([scatola(1.7, 0.06, 0.25), px + ux * q, y(q), pz + uz * q, 0, giro]) } C.add(assi, C.asse, false)
+  for (const l of [-0.85, 0.85]) { const A = (q, su) => [px + ux * q + uz * l, y(q) + su, pz + uz * q - ux * l]; for (const h of [0.55, 1.05]) par.push([asta(A(-0.6, h), A(L - 0.2, h), 0.024, 5)]); for (let k = 0; k <= campi; k++) { const q = -0.6 + (L + 0.4) * k / campi; par.push([asta(A(q, -0.05), A(q, 1.05), 0.024, 5)]) } par.push([asta(A(-0.6, -0.1), A(L - 0.1, -0.1), 0.08, 6)]) } C.minuto(par, C.verde, true)
 }
 /** Blosegg, la vecchia biposto ad ammorsamento fisso: ferro verde scuro, disco tondo sulla puleggia, casotto di legno. */
 function blo(C, capo) {
@@ -646,7 +652,7 @@ function vita(C, imp, capo) {
   if (imp.tipo === 'cabinovia') (C.coda ?? []).forEach(([x, z], i) => { if ((i + n) % 5) gente.push({ posa: 'riposo', giacca: i * 3 + n, x, y: y(x, z), z, giro: PI + ((i * 7 + n) % 5 - 2) * 0.07, scala: 0.96 + ((i + n) % 3) * 0.03 }) })
   if (capo === 'monte' && imp.tipo !== 'cabinovia') [[8.4, 9, 0.5], [9.7, 10.2, -0.6]].forEach(([x, z, giro], i) => gente.push({ posa: 'riposo', giacca: n + i * 5, x, y: y(x, z), z, giro, scala: 0.98 }))
   for (const { x, y, z, giro } of gente) for (const d of [-0.11, 0.11]) { const c = Math.cos(giro), s = Math.sin(giro), P = (u, v) => [x + u * c + v * s, z - u * s + v * c], [ax, az] = P(d, 0.1), [bx, bz] = P(d, 0.95); sci.push(posa(new THREE.BoxGeometry(0.085, 0.022, 1.6), ax, y, az, 0, giro), posa(new THREE.BoxGeometry(0.08, 0.02, 0.14), bx, y + 0.025, bz, 0, giro)) }
-  if (sci.length) { const o = new THREE.Mesh(tinta(mergeGeometries(sci), [0xd9201c, 0x1657b8, 0x10161e][n % 3]), CLASSI.lucido); o.castShadow = true; C.G.add(o) }
+  if (sci.length) { const o = new THREE.Mesh(vesti(tinta(mergeGeometries(sci), [0xd9201c, 0x1657b8, 0x10161e][n % 3]), 'lucido'), corpo(true)); o.castShadow = true; C.G.add(o) }
   if (!gente.length) return // la fila, chi scende e l'addetto si muovono: figuranti.js
   folla().then((F) => { const q = new THREE.Mesh(gruppoDiGente(F, gente), materialeGente); q.castShadow = q.receiveShadow = true; C.G.add(q) }).catch((e) => console.warn('[folla]', e))
 }

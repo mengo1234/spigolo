@@ -648,7 +648,7 @@ export class Paese {
     const giro = g * Math.PI / 180, P = posa(x, z, giro), W = w + 3, D = d + 3, nu = Math.ceil(W / 1.25), nv = Math.ceil(D / 1.25), seme = x * 0.13 + z * 0.07, asf = new THREE.Color(0x5d6269), neve = new THREE.Color(0xc4cad3)
     const onda = (u, v) => 0.5 + 0.25 * Math.sin(u * 0.9 + seme) * Math.sin(v * 1.3 + u * 0.21) + 0.25 * Math.sin(u * 0.37 - v * 0.6 + seme * 3)
     const nodo = (i, j) => {
-      const u = -W / 2 + W * i / nu, v = -D / 2 + D * j / nv, [a, , b] = P(u, 0, v), orlo = Math.min(W / 2 - Math.abs(u), D / 2 - Math.abs(v)) - 1.1 * onda(u * 1.7, v * 1.7), al = Math.min(1, Math.max(0, orlo / 1.1))
+      const u = -W / 2 + W * i / nu, v = -D / 2 + D * j / nv, [a, , b] = P(u, 0, v), orlo = Math.min(W / 2 - Math.abs(u), D / 2 - Math.abs(v)) - 1.1 * onda(u * 1.7, v * 1.7), al = Math.min(1, Math.max(0, orlo / 1.1)) * Math.min(1, Math.max(0, (0.34 - Math.hypot(this.suolo(a + 1, b) - this.suolo(a - 1, b), this.suolo(a, b + 1) - this.suolo(a, b - 1)) / 2) / 0.12)) // sulla scarpata l'asfalto finisce
       const t = Math.min(1, Math.max(0, 1.5 * onda(u, v) - 0.45 + 0.5 * (caso(i + j * 91, seme) - 0.5) + (Math.abs(Math.abs(v) - (d > 13 ? d / 2 - 2.6 : 0)) < 2.2 ? 0.28 : -0.12)))
       return { p: [a, this.suolo(a, b) + 0.1, b], c: [asf.r + (neve.r - asf.r) * t, asf.g + (neve.g - asf.g) * t, asf.b + (neve.b - asf.b) * t, al * 0.96] }
     }
@@ -657,7 +657,7 @@ export class Paese {
     // il mucchio dello spazzaneve, dove non passa la strada
     const { A } = this.zona(x, z), strada = (a, b) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (this.asfalto.has((Math.floor(a / 4) + i) * 8192 + Math.floor(b / 4) + j)) return true; return false }, bianca = new THREE.Color(0xf1f5fc)
     for (const [ax, az, bx, bz] of [[-w / 2, -d / 2, w / 2, -d / 2], [w / 2, -d / 2, w / 2, d / 2], [w / 2, d / 2, -w / 2, d / 2], [-w / 2, d / 2, -w / 2, -d / 2]]) {
-      const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 1.3), ux = (bx - ax) / L, uz = (bz - az) / L, no = Array.from({ length: n + 1 }, (_, k) => { const [a, , b] = P(ax + ux * k / n * L, 0, az + uz * k / n * L); return k === 0 || k === n || strada(a, b) || this.margine(a, b) > -5 }); let prima = null
+      const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 1.3), ux = (bx - ax) / L, uz = (bz - az) / L, no = Array.from({ length: n + 1 }, (_, k) => { const [a, , b] = P(ax + ux * k / n * L, 0, az + uz * k / n * L); return k === 0 || k === n || strada(a, b) || this.margine(a, b) > -5 || Math.abs(this.suolo(a + 1.5, b) - this.suolo(a - 1.5, b)) + Math.abs(this.suolo(a, b + 1.5) - this.suolo(a, b - 1.5)) > 1.3 }); let prima = null
       for (let k = 0; k <= n; k++) {
         const s = k / n * L, [ca, , cb] = P(ax + ux * s, 0, az + uz * s); const fuori = Math.min(...no.map((v, i) => (v ? Math.abs(i - k) : 99))); if (no[k] && k && k < n && no[k - 1] && no[k + 1]) { prima = null; continue } // alle bocche il mucchio cala fino a terra
         const alto = (0.28 + 0.75 * onda(s * 0.8, seme) * (0.6 + 0.6 * caso(k, seme))) * Math.min(1, fuori / 3)
