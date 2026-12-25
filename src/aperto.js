@@ -201,7 +201,7 @@ export class Aperto {
     const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.86, 0.9, 0.955), roughness: 0.8, metalness: 0, envMapIntensity: 0.55 })
     m.onBeforeCompile = (s) => {
       s.uniforms.uSole = { value: SOLE }
-      for (const n of ['uRoccia', 'uRumore', 'uMappa', 'uMappaDa', 'uMappaDim', 'uLago']) s.uniforms[n] = this.paesaggio.U[n]
+      for (const n of ['uRoccia', 'uRumore', 'uMappa', 'uMappaDa', 'uMappaDim', 'uLago', 'uBosco', 'uBoscoDa', 'uBoscoDim']) s.uniforms[n] = this.paesaggio.U[n]
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 dati; varying vec3 vM,vD,vN;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvM=position; vD=dati; vN=normal;')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
@@ -209,7 +209,7 @@ export class Aperto {
         float hh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
         float nn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
         float gb(vec2 p){ return nn(p)*.6+nn(p*2.3+7.)*.28+nn(p*5.1+3.)*.12; }
-        uniform sampler2D uMappa; uniform vec2 uMappaDa, uMappaDim, uLago;
+        uniform sampler2D uMappa, uBosco; uniform vec2 uMappaDa, uMappaDim, uLago; uniform float uBoscoDa, uBoscoDim;
         ${GLSL_ROCCIA}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
           vec4 carta=texture2D(uMappa,(vM.xz-uMappaDa)/uMappaDim);        // roccia, dentro la pista, dal mezzo, pietrisco
@@ -247,7 +247,8 @@ export class Aperto {
           // il pietrisco sotto le rocce: punte scure che bucano la neve
           if(carta.a>.02 && dst<220.) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.066,.056),smoothstep(.70,.80,texture2D(uRumore,vM.xz/23.).a)*smoothstep(.02,.3,carta.a)*smoothstep(.42,.62,ru.a)*(1.-bt)*.85*(1.-smoothstep(130.,220.,dst)));
           diffuseColor.rgb=mix(diffuseColor.rgb,colSasso,roccia);
-          diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.44,.5,.56),vec3(.075,.080,.062),smoothstep(700.,1250.,dst)),vD.z*smoothstep(90.,420.,dst));  // da lontano il suolo del bosco e' scuro
+          float selva=dst<600. ? vD.z : mix(vD.z,smoothstep(.35,.65,texture2D(uBosco,(vM.xz-uBoscoDa+(ru.rb-.5)*12.)/uBoscoDim).r)*smoothstep(.02,.35,vD.z)*(1.-smoothstep(-5.5,-3.,marg)),smoothstep(600.,1200.,dst));   // lontano: contorni veri del bosco (paesaggio.js)
+          diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.44,.5,.56),vec3(.075,.080,.062),smoothstep(700.,1250.,dst)),selva*smoothstep(90.,420.,dst));  // da lontano il suolo del bosco e' scuro
           diffuseColor.rgb*=1.-.14*vD.z;`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.95,roccia);')
         .replace('#include <normal_fragment_maps>', `

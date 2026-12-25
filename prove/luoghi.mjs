@@ -10,6 +10,8 @@ export const LUOGHI = {
   'monte-ovest': [46.84782, 11.30487, 45, 266, 0, 80], 'monte-nord': [46.84782, 11.30487, 45, 341, 0, 80], 'monte-est': [46.84782, 11.30487, 45, 61, 0, 80], 'monte-sud': [46.84782, 11.30487, 45, 171, 0, 80],
   // sfera di novembre dall'alto sopra la cima Rinneralm (bussola girata di 180°)
   'rinner-nordovest': [46.84006, 11.31403, 40, 290, 0, 80], 'rinner-nord': [46.84006, 11.31403, 40, 10, 0, 80], 'rinner-est': [46.84006, 11.31403, 40, 80, 0, 80], 'rinner-sud': [46.84006, 11.31403, 40, 150, 0, 80],
+  // le stesse sfere, da vicino: pareti e bordi del bosco
+  'tele-parete': [46.84006, 11.31403, 40, 325, -3, 24], 'tele-botzer': [46.84006, 11.31403, 40, 312, 2, 20], 'tele-tribulaun': [46.84006, 11.31403, 40, 352, 1, 24], 'tele-valle': [46.84782, 11.30487, 45, 350, -6, 26], 'tele-hochwart': [46.84006, 11.31403, 40, 172, 1, 28], 'tele-dosso': [46.84574, 11.29638, 10, 292, 4, 20], 'tele-est': [46.84006, 11.31403, 40, 40, 0, 40],
   // sfere e Street View ad altezza d'uomo
   'kalcher': [46.85001, 11.32216, 2, 0, 0, 80], 'wasserfaller': [46.84574, 11.29638, 2, 290, 0, 80], 'saxner-cima': [46.8414, 11.2843, 2, 300, 0, 80], 'laghetto': [46.84846, 11.3107, 2, 330, 0, 80],
   'statale-sud': [46.83909, 11.30442, 2.4, 190, 0, 80], 'statale-ovest': [46.83909, 11.30442, 2.4, 250, 0, 80], 'passo': [46.83985, 11.32191, 2.4, 340, 0, 80], 'paese-ovest': [46.86531, 11.31158, 2.4, 250, 5, 80], 'paese-nord': [46.86531, 11.31158, 2.4, 335, 10, 80],
@@ -41,7 +43,8 @@ for (const [nome, [lat, lon, su, dir, tilt, fov]] of Object.entries(LUOGHI)) {
     const dentro = x > M.min[0] && x < M.max[0] && z > M.min[1] && z < M.max[1], y = (dentro ? M.altezza(x, z) : M.paesaggio.quotaLontana(x, z)) + su
     M.prepara(x, z); await M.pronto; M.prepara(x, z); M.paesaggio.filari?.aggiorna(x, z, true); sc.c.position.set(x, y, z); sc.c.up.set(0, 1, 0); sc.c.fov = fov; sc.c.near = 0.4; sc.c.far = 60000; sc.c.updateProjectionMatrix()
     const v = [Math.sin(dir * rad) * Math.cos(tilt * rad), Math.sin(tilt * rad), -Math.cos(dir * rad) * Math.cos(tilt * rad)]; sc.c.lookAt(x + v[0] * 100, y + v[1] * 100, z + v[2] * 100)
-    for (let k = 0; k < 4; k++) { M.aggiorna(sc.c, { x: x + v[0] * 9, y: y + v[1] * 9, z: z + v[2] * 9 }, 3); sc.r.render(M.scena, sc.c) }
+    for (let k = 0; k < 4 || (M.boschi?.coda?.length && k < 600); k++) { M.aggiorna(sc.c, { x: x + v[0] * 9, y: y + v[1] * 9, z: z + v[2] * 9 }, 3); if (k < 4 || !M.boschi?.coda?.length) sc.r.render(M.scena, sc.c) }
+    for (let k = 0; k < 2; k++) sc.r.render(M.scena, sc.c) // boschi tutti piantati
     const out = { quota: Math.round(y + M.M.h0), tri: sc.r.info.render.triangles, chiamate: sc.r.info.render.calls }
     if (misura) { const gl = sc.r.getContext(), px = new Uint8Array(4), giri = []; for (let k = 0; k < 24; k++) { const t = performance.now(); sc.r.render(M.scena, sc.c); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); giri.push(performance.now() - t) } giri.sort((a, b) => a - b); out.ms = +giri[12].toFixed(1) }
     document.getElementById('cimeProva')?.remove()

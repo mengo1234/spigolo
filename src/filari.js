@@ -25,7 +25,7 @@ export class Filari {
   regola() { const L = NATURA.alberiLontani, F = PAESAGGIO.boscoLontano; this.u.uSoglie.value.set(L * 0.9, L * 0.99, F * 0.86, F); this.u.uNeve.value = PAESAGGIO.neveSulBosco; this.dove.x = 1e9 }
 
   materiale() {
-    const m = new THREE.MeshLambertMaterial({ map: tramaFilari(), alphaTest: 0.45, alphaToCoverage: true, side: THREE.DoubleSide })
+    const m = new THREE.MeshLambertMaterial({ map: tramaFilari(PAESAGGIO.tramaBosco), alphaTest: 0.45, alphaToCoverage: true, side: THREE.DoubleSide })
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, this.u)
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -40,11 +40,12 @@ export class Filari {
           transformed.y+=dot(pend,vDestra.xz)*lato*step(.01,cresce)-(1.-cresce)*2.;
           vN=normalize(normalize(vec3(-pend.x,1.,-pend.y))*.8+vec3(verso.x,0.,verso.y)*.3); vS=vec4(terra.zw,segno.w,position.y);
           if(cresce<=.01) transformed=vec3(0.,-9999.,0.);`)
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vN, vDestra; varying vec4 vS; uniform float uNeve; float lato_;')
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vN, vDestra; varying vec4 vS; uniform float uNeve; uniform vec4 uSoglie; float lato_;')
         .replace('#include <map_fragment>', `vec4 t=texture2D(map,vMapUv); lato_=t.b*2.-1.;
           vec3 verde=mix(vec3(.010,.014,.010),vec3(.072,.078,.042),t.r)*(.72+.56*vS.y);
           verde=mix(verde,mix(vec3(.03,.022,.016),vec3(.17,.115,.066),t.r),vS.z);           // i larici spogli
-          diffuseColor=vec4(mix(verde,vec3(.62,.68,.78),t.g*uNeve*(1.-.5*vS.z)),t.a);`)
+          float vicino=1.-smoothstep(uSoglie.y*.95,uSoglie.y*1.9,length(vViewPosition)); verde*=1.+vicino*.9;   // passaggio dolce dai cartelli dei singoli alberi, più innevati
+          diffuseColor=vec4(mix(verde,vec3(.62,.68,.78),t.g*mix(uNeve,.8,vicino)*(1.-.5*vS.z)),t.a);`)
         .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(vN+vDestra*lato_*.75+vec3(0.,.25*vS.w,0.),0.)).xyz);')
         .replace('#include <opaque_fragment>', `outgoingLight-=reflectedLight.directDiffuse*vS.x*.86;   // le ombre delle montagne
           #include <opaque_fragment>`)
@@ -52,13 +53,13 @@ export class Filari {
     return m
   }
 
-  /** Le file di un riquadro: dentro il bosco vero, strette ai margini. */
-  pianta(x0, z0) {
+  /** Le file di un riquadro, dentro il bosco vero e strette ai margini; si ferma a ogni riga, così si può fare un po' per fotogramma. */
+  *pianta(x0, z0) {
     const ap = this.ap, M = ap.M, W = this.P, posto = [], terra = [], segno = [], p = {}; let y0 = 1e9, y1 = -1e9
     const dentro = (x, z) => x > ap.min[0] + 6 && x < ap.max[0] - 6 && z > ap.min[1] + 6 && z < ap.max[1] - 6
     const fitto = (x, z) => { if (!dentro(x, z)) return ap.coperto(x, z); const h = ap.grezza(x, z); ap.piste.vicina(x, z, p); return ap.bosco(x, z, h, p.margine) }
     const alto = (x, z) => (dentro(x, z) ? ap.grezza(x, z) : W.quotaLontana(x, z)), L = W.LW, om = W.D.ombra
-    for (let cz = Math.floor(z0 / PZ); cz * PZ < z0 + LATO; cz++) for (let cx = Math.floor(x0 / PX); cx * PX < x0 + LATO; cx++) {
+    for (let cz = Math.floor(z0 / PZ); cz * PZ < z0 + LATO; cz++, yield) for (let cx = Math.floor(x0 / PX); cx * PX < x0 + LATO; cx++) {
       const x = (cx + 0.15 + 0.7 * caso(cx, cz)) * PX, z = (cz + 0.15 + 0.7 * caso(cz + 17, cx)) * PZ
       if (x < x0 || z < z0 || x >= x0 + LATO || z >= z0 + LATO || fitto(x, z) < 0.45) continue
       const pieno = Math.min(fitto(x - 13, z), fitto(x + 13, z), fitto(x, z - 13), fitto(x, z + 13)) > 0.4
@@ -78,12 +79,16 @@ export class Filari {
     this.ap.scena.add(o); this.pezzi.push(o); this.dove.x = 1e9
   }
 
-  /** Un riquadro nuovo per volta (tutti, se serve subito) e si spengono quelli troppo vicini o troppo lontani. */
+  /** Un paio di millisecondi di semina per volta (tutto, se serve subito) e si spengono quelli troppo vicini o troppo lontani. */
   aggiorna(x, z, tutto) {
     if (!PAESAGGIO.boscoLontano) { for (const o of this.pezzi) o.visible = false; return }
-    if (this.coda.length) {
+    if (this.coda.length || this.semina) {
       if (!this.ordinata) { this.coda.sort((a, b) => Math.hypot(b[0] + LATO / 2 - x, b[1] + LATO / 2 - z) - Math.hypot(a[0] + LATO / 2 - x, a[1] + LATO / 2 - z)); this.ordinata = true }
-      do this.pianta(...this.coda.pop()); while (tutto && this.coda.length)
+      const via = performance.now()
+      do {
+        this.semina ??= this.pianta(...this.coda.pop())
+        if (this.semina.next().done) this.semina = null
+      } while ((this.semina || this.coda.length) && (tutto || performance.now() - via < 2))
     }
     if (Math.hypot(x - this.dove.x, z - this.dove.y) < 40) return
     this.dove.set(x, z); const s = this.u.uSoglie.value

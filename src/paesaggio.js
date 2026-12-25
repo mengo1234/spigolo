@@ -213,7 +213,8 @@ export class Paesaggio {
           // il bosco: contorni veri dov'è disegnato sulla mappa, più lontano a quota
           vec2 bu=(vM.xz-uBoscoDa+(r2.rb-.5)*22.)/uBoscoDim; float fuoriMappa=smoothstep(.485,.498,max(abs(bu.x-.5),abs(bu.y-.5)));
           float limite=1.-smoothstep(1880.,2060.,quota+(r1.r-.5)*330.+(r2.g-.5)*90.+nerv*260.);
-          float aQuota=limite*smoothstep(1150.,1300.,quota+(r1.b-.5)*300.)*smoothstep(.30,.46,r1.g+.10+cresta*.5+nerv*.35)*(1.-smoothstep(.42,.60,ripido));
+          float prati=(1.-smoothstep(.015,.055,ripido+(r2.r-.5)*.03))*(1.-smoothstep(1250.,1420.,quota));   // i fondivalle piani sono prati
+          float aQuota=limite*(1.-prati)*smoothstep(.10,.24,r1.g*.55+r1.b*.35+cresta*.5+nerv*.35-.06)*(1.-smoothstep(.42,.60,ripido));
           float selva=mix(smoothstep(.35,.65,texture2D(uBosco,bu).r),aQuota,fuoriMappa);
           // dove la neve scivola via: i versanti ripidi al sole, più in basso di più; restano erba secca, cespugli e ghiaia
           float alSole=dot(n0.xz,vec2(-.30,.95));
@@ -234,7 +235,8 @@ export class Paesaggio {
           vec4 ch=texture2D(uChiome,vM.xz/137.+r2.ba*.08);
           float fitto=clamp(selva*(1.18-smoothstep(.34,.55,ripido)*.5)+(r2.b-.5)*.30*step(.03,selva),0.,1.)*smoothstep(.02,.12,selva);
           float chioma=smoothstep(.95-fitto*1.02,1.05-fitto*1.02,ch.r+.02)*step(.03,fitto);
-          chioma=mix(chioma,fitto*clamp(.80+1.1*(texture2D(uRumore,vM.xz/290.).a-.40),.35,1.),smoothstep(1500.,3800.,dst));   // lontano: macchie, non vernice
+          chioma=mix(chioma,smoothstep(.12,.5,fitto)*clamp(.90+.7*(texture2D(uRumore,vM.xz/290.).a-.40),.70,1.),smoothstep(1500.,3800.,dst));   // lontano: macchie, non vernice
+          chioma=max(chioma,smoothstep(.45,.8,fitto)*.88*(1.-smoothstep(3300.,3900.,dst)));                                     // fra una fila e l'altra è buio, non neve
           vec3 verde=mix(vec3(.010,.014,.010),vec3(.050,.056,.032),ch.g*ch.g*.7+r2.a*.35)*(1.+nerv*.8);
           col=mix(col,verde,chioma*.97); scoperto=max(scoperto,chioma);
           diffuseColor.rgb=col;`)
