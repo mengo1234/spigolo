@@ -22,6 +22,7 @@ Racines diventa un gioco a mondo aperto, come i grandi giochi d'azione ma sugli 
 | `acquisto`, `consuma` | `{ id, prezzo }` | rifugio, zaino |
 | `energia` | `{ quanta: 0..1, livello: 'piena', 'media', 'bassa' o 'finita' }` (solo ai cambi di livello) | stanchezza |
 | `fine` | `{ come: 'lupi' }` | finale |
+| `animale` | `{ specie, stato: 'ferito', 'morto' o 'scontro', x, z, rif, come }` | animali |
 | `missione` | `{ id, stato: 'parte', 'passo', 'fatta' o 'persa' }` | storia |
 
 ## Comandi
@@ -40,7 +41,11 @@ Chi ha bisogno di un gesto non legge né la fotocamera né i tasti: ascolta `viv
 Il joystick manda i suoi comandi da `src/comandi.js`; quelli del corpo li manda il modulo che li inventa, passando da `src/gesti.js`. In prova si simulano con `vivo.manda('comando', …)`.
 
 ## Animali
-`mondo.animali?.branco({ x, z, quanti })` torna `{ passo(dt), corre(x, z), attacca(), togli(), lupi }`. Se manca, chi lo chiede se la cava da solo.
+`mondo.animali?.branco({ x, z, quanti })` torna `{ passo(dt), corre(x, z), attacca(), togli(), lupi }`. Se manca, chi lo chiede se la cava da solo. Questi lupi li muove solo il `passo(dt)` di chi li ha chiesti: si avvicinano fra gli alberi e girano attorno finché non si chiama `attacca()`. In più ci sono `modo` ('accosta', 'gira', 'attacca', 'via') e `addosso` (quanti sono arrivati).
+
+`mondo.animali.mira(x, y, z, dx, dy, dz)` torna il primo animale sulla linea, `{ rif, x, y, z, dist, parte }`, o `null`. `parte` è 'testa', 'collo', 'cuore', 'corpo' o 'zampa'. I cani dei rifugi non si mirano né si colpiscono. Poi si manda `colpito` con `chi: 'animale'` e quel `rif`; `giu: true` abbatte, `giu: false` ferisce soltanto, senza `giu` decide il punto.
+
+Gli animali ascoltano `sparo`, `paura` e `colpito`. `mondo.animali.notte` (0..1) accende gli occhi al buio e fa avvicinare i lupi. Nel giro senza fotocamera, nei primi passi e in gara restano sullo sfondo: niente scontri, lupi o abbai. Il sangue segue `io.sangue`.
 
 ## Una scena per volta
 `vivo.occupa(nome, peso)` prima di prendersi schermo, voce o camera; `vivo.lascia(nome)` alla fine. Pesi: incontro 1, rifugio 2, missione 2, arresto 3, finale 4.
