@@ -166,7 +166,7 @@ export class AltriSciatori {
   /** Mette uno sciatore in un punto non troppo vicino, meglio se davanti a te. */
   semina(n, d, rotta, primo) {
     const c = this.punto(d, rotta, primo ? 18 : 55, 230)
-    if (!c) return false
+    if (!c || this.chiusa?.(c[0], c[1])) return false // la pista della gara è chiusa
     const [x, z, q, s] = c
     if (this.lista.some((o) => o.vivo && Math.hypot(o.x - x, o.z - z) < 7)) return false
     const P = this.percorsi[q]

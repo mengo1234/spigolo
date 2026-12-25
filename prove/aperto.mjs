@@ -4,7 +4,7 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync } from 'node:fs'
 mkdirSync('prove/uscite', { recursive: true })
 const W = +(process.argv[2] ?? 412), H = +(process.argv[3] ?? 892)
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 120000, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 120000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); await p.setViewport({ width: W, height: H })
 p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => /error|warn/i.test(m.type()) && !/404|toNonIndexed|Motivo/.test(m.text()) && console.log('·', m.text().slice(0, 900)))
 await p.goto('http://127.0.0.1:5410/'); await p.waitForFunction('window.__s?.scena', { timeout: 90000 })

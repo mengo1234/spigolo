@@ -10,10 +10,10 @@ function rumore(x, z) { const i = Math.floor(x), j = Math.floor(z), u = x - i, v
 export const MASSI = {
   // ───────── Massi e spuntoni: dove il rilievo vero è roccia, e sparsi subito sotto
   massi() {
-    // tre forme; di ognuna un gruppo vicino, scolpito e con l'ombra, e uno lontano a grana grossa
+    // tre forme; di ognuna un gruppo vicino, scolpito e con l'ombra, uno a media distanza a grana grossa e uno lontano di poche facce
     const m = materialePietra(this.ap, { piano: true })
-    this.gruppi = [3, 1].flatMap((fine) => [[11, 0.78], [23, 0.92], [37, 1.12]].map(([seme, alto]) => {
-      const g = masso(seme, fine, alto), n = fine > 1 ? 40 : 380, o = new THREE.InstancedMesh(g, m, n); g.setAttribute('suolo', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+    this.gruppi = [2, 1, 0].flatMap((fine) => [[11, 0.78], [23, 0.92], [37, 1.12]].map(([seme, alto]) => {
+      const g = masso(seme, fine, alto), n = fine > 1 ? 40 : fine ? 200 : 380, o = new THREE.InstancedMesh(g, m, n); g.setAttribute('suolo', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
       o.count = 0; o.castShadow = fine > 1; o.receiveShadow = true; o.frustumCulled = false; this.ap.scena.add(o); return o
     }))
   },
@@ -61,7 +61,7 @@ export const MASSI = {
   regolaMassi() { this.daFare = true },
   /** Rimette i massi attorno a (x, z). Se non è «tutto», prepara al più un riquadro nuovo per volta. */
   aggiornaMassi(x, z, tutto) {
-    const T = 80, R = NATURA.massi, V = NATURA.massiVicini, su = new THREE.Vector3(0, 1, 0), nn = new THREE.Vector3(), Q = new THREE.Quaternion(), o = new THREE.Object3D(), n = [0, 0, 0, 0, 0, 0], lista = []
+    const T = 80, R = NATURA.massi, V = NATURA.massiVicini, su = new THREE.Vector3(0, 1, 0), nn = new THREE.Vector3(), Q = new THREE.Quaternion(), o = new THREE.Object3D(), n = [0, 0, 0, 0, 0, 0, 0, 0, 0], lista = []
     for (let j = Math.floor((z - R) / T); j <= Math.floor((z + R) / T); j++) for (let i = Math.floor((x - R) / T); i <= Math.floor((x + R) / T); i++) { const d = Math.hypot((i + 0.5) * T - x, (j + 0.5) * T - z); if (d < R + 57) lista.push([d, i, j]) }
     lista.sort((a, b) => a[0] - b[0])
     let nuovi = 0; this.daFare = false
@@ -70,13 +70,13 @@ export const MASSI = {
       const f = this.semina(i, j)
       for (let k = 0; k < f.length; k += 7) {
         const d = Math.hypot(f[k] - x, f[k + 2] - z); if (d > R || (f[k + 3] < 0.9 && d > 150)) continue
-        const t = f[k + 6] + (d < V && n[f[k + 6]] < 40 ? 0 : 3), g = this.gruppi[t]; if (n[t] >= g.instanceMatrix.count) continue
+        const t = f[k + 6] + (d < V * Math.min(1, 0.25 + f[k + 3] * 0.6) && n[f[k + 6]] < 40 ? 0 : d < V * (0.9 + f[k + 3] * 0.7) && n[f[k + 6] + 3] < 200 ? 3 : 6), g = this.gruppi[t]; if (n[t] >= g.instanceMatrix.count) continue
         // coricato un poco col pendio, mezzo sepolto; «suolo» dice alla neve fin dove risalire
         const s = f[k + 3], [gx, gz, y] = this.sotto(f, k); o.position.set(f[k], f[k + 1], f[k + 2]); o.rotation.set(f[k + 5], f[k + 4], f[k + 5] * 0.6); o.quaternion.premultiply(Q.setFromUnitVectors(su, nn.set(-gx * 0.55, 1, -gz * 0.55).normalize())); o.scale.setScalar(s); o.updateMatrix()
         g.geometry.attributes.suolo.setXYZ(n[t], gx, gz, y); g.setMatrixAt(n[t]++, o.matrix)
       }
     }
-    this.gruppi.forEach((g, t) => { g.count = n[t]; g.instanceMatrix.needsUpdate = g.geometry.attributes.suolo.needsUpdate = true })
+    this.gruppi.forEach((g, t) => { g.count = n[t]; g.visible = n[t] > 0; g.instanceMatrix.needsUpdate = g.geometry.attributes.suolo.needsUpdate = true })
   },
 
   /** Il lago o un masso grosso in mezzo alla strada: il punto da cui allontanarsi. */

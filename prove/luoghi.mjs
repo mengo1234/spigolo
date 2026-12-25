@@ -28,7 +28,7 @@ function utm32(lat, lon) {
 // le cime principali (OpenStreetMap): [nome, est, sud, quota]
 const CIME = [['Botzer', -8397, -8509, 3251], ['Hohe Kreuzspitze', -6909, -77, 2743], ['Weißen', -7268, -2339, 2822], ['Zirmaid', -7465, -1781, 2793], ['Rinner Spitz', -8024, -3902, 2822], ['Moarer', -6204, -6785, 2808], ['Hochgewänd', -7699, -8807, 3189], ['Wilder Freiger', -9130, -12870, 3418], ['Hochwart', 1220, 6727, 2748], ['Alplerspitz', -39, 10069, 2750], ['Tribulaun', 2147, -14839, 3097], ['Weißwand', -782, -14558, 3016], ['Lorenzen', -3475, -11647, 2926], ['Ö.Feuerstein', -5009, -13119, 3267], ['Schwarzseesp.', -8148, -6635, 2988], ['Timmels', -8168, -7280, 3037], ['Kolbensp.', -11764, 9213, 2868], ['Königshof', -9286, -9121, 3133]]
 
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 240000, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 240000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); await p.setViewport({ width: 1200, height: 900 })
 p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => /error/i.test(m.type()) && !/404/.test(m.text()) && console.log('·', m.text().slice(0, 900)))
 await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction("document.body.dataset.vivo", { timeout: 120000 })

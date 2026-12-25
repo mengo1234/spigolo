@@ -10,7 +10,7 @@ import { Meteo, velo } from './meteo.js'
 import { vestiCielo } from './cielo.js'
 import { Sciatore, posaIdeale } from './sciatore.js'
 import { limita } from './corpo.js'
-import { guarda, lascia } from './salita.js'
+import { gira, guarda, lascia, raccorda } from './salita.js'
 import { Anima } from './anima.js'
 import { qualita, metti, macchina, indovina, taccaDi, TACCHE, LIVELLI, Regolatore, Cronometro, calma, turno } from './qualita.js'
 import { Pellicola } from './pellicola.js'
@@ -79,7 +79,7 @@ export class Scena {
   applica(tranquillo = false) {
     const T = TACCHE[this.regola.tacca]; if (qualita.nome !== T.nome) metti(T.nome)
     const Q = qualita.ora, M = this.mondo, A = this.ap, scala = this.finezza()
-    if (Math.abs(scala - this.scala) > 0.01 || !this.pronto_) { const s = this.salta; this.scala = scala; this.dimensiona(); this.salta = s || !this.pronto_; this.pronto_ = true }
+    if (Math.abs(scala - this.scala) > 0.01 || !this.pronto_) { const s = this.salta, f = this.c.fov, gia = this.pronto_; this.scala = scala; this.dimensiona(); this.salta = s || !gia; this.pronto_ = true; if (gia && !s) { this.c.fov = f; this.c.updateProjectionMatrix() } }
     if (this.livelloMesso === T.nome && !tranquillo) return
     this.livelloMesso = T.nome
     const passate = Q.ao || Q.bagliore || Q.raggi; if (passate) this.pellicola.prepara(); else if (tranquillo) this.pellicola.libera()
@@ -170,7 +170,7 @@ export class Scena {
   }
   vaiCasa() { this.lascia(); this.modo = 'casa'; this.salta = true; this.mondo.rifugiVeri = null; this.mondo.zona('racines'); this.mondo.prepara({ pendenza: 13 }); this.pulisci(); this.maestro.gruppo.visible = false }
   vaiProfilo() { this.lascia(); this.modo = 'profilo'; this.salta = true; this.mondo.prepara({ pendenza: 13 }); this.pulisci(); this.maestro.gruppo.visible = true }
-  vaiConfronto(tua, spigolo) { this.lascia(); this.modo = 'confronto'; this.salta = true; this.mondo.prepara({ pendenza: 13 }); this.pulisci(); this.tua = tua; this.spC = spigolo; this.maestro.gruppo.visible = true }
+  vaiConfronto(tua, spigolo, solo = false) { this.solo = solo; this.lascia(); this.modo = 'confronto'; this.salta = true; this.mondo.prepara({ pendenza: 13 }); this.pulisci(); this.tua = tua; this.spC = spigolo; this.maestro.gruppo.visible = !solo }
 
   /** Neve intatta e aria pulita: comincia un'altra pista. */
   pulisci() { this.fx.salto(); this.fx.tr.svuota(); this.trMa.svuota(); this.giu = this.giuV = 0 }
@@ -197,14 +197,13 @@ export class Scena {
   /** Sci libero: camera dietro le spalle che segue la rotta; in seggiovia guarda la salita. */
   scorri(dt, posa) {
     const d = this.d, M = this.ap, S = this.giro.salita
-    if (S) {
-      guarda(this, S, dt, posaIdeale); const i = S.imp // la salita, la camera e il dondolio: src/salita.js
-      this.yaw = Math.atan2(i.ux, -i.uz); this.trAp.ult = null; this.saliva = true
+    if (S && !S.sciando) {
+      guarda(this, S, dt, posaIdeale); this.trAp.ult = null; this.saliva = true // la salita, la camera e il dondolio: src/salita.js
       return
     }
-    if (this.saliva) lascia(M.impianti, this.tu); this.saliva = false; this.tu.gruppo.rotation.order = 'XYZ'
+    if (this.saliva) lascia(M.impianti, this.tu, this); this.saliva = false; this.tu.gruppo.rotation.order = 'XYZ'
     const rot = d.rotta, x = d.x, z = d.z, suolo = M.altezza(x, z), quota = d.y ?? suolo
-    const p = { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0, spazza: d.spazza ?? 0 }
+    const p = raccorda(this, S, { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0, spazza: d.spazza ?? 0 }, dt)
     this.tu.applica(posaCaduta(posaTrick(p, posa, d.trick), d.caduta)); this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick) // nella neve fresca sci e scarponi spariscono sotto
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
     this.sbuffi(p, this.fxAp.sp, dt)
@@ -219,6 +218,7 @@ export class Scena {
     const giu = this.molleggia(dt)
     const px = x - fx * die, pz = z - fz * die, m = limita(this.pendio, -0.6, 0.35)
     const pos = V(px, Math.max(quota - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira = V(x + fx * 5, quota + 5 * m + (this.verticale ? 0.75 : 1.05), z + fz * 5)
+    gira(this, dt, pos, mira, x, z) // appena scesi dalla seggiovia
     d.regia?.(pos, mira) // valanga e botti spostano la camera (giochi.js)
     this.inquadra(pos, mira, dt, 9, d.spigolo * -0.0016 - (d.derapata ?? 0) * 0.018); this.scuoti(d, giu)
   }
@@ -283,18 +283,18 @@ export class Scena {
     if (this.modo === 'casa') {
       const r = { ...posaIdeale(26 * Math.sin(this.t * 0.55)), rotta: 0 }; r.piega += 3 * Math.sin(this.t * 1.3)
       this.tu.applica(r); this.tu.colloca(x, z, this.mondo, 0)
-      const a = -0.62 + 0.13 * Math.sin(this.t * 0.11), D = lato ? 4.6 : 4.3, y = this.mondo.altezza(x, z)
-      this.inquadra(V(x + Math.sin(a) * D, y + (lato ? 1.45 : 1.55), z + Math.cos(a) * D), lato ? V(x + 0.1, y - 0.55, z) : V(x - 1.5, y + 0.62, z - 0.6), dt, 3, 0)
+      const a = -0.62 + 0.13 * Math.sin(this.t * 0.11), libera = !document.body.classList.contains('aScuola'), D = lato ? (libera ? 4.1 : 4.6) : 4.3, y = this.mondo.altezza(x, z) // libera: la copertina, con l'omino fra il logo e il pulsante
+      this.inquadra(V(x + Math.sin(a) * D, y + (lato ? 1.45 : 1.55), z + Math.cos(a) * D), lato ? V(x + 0.1, y + (libera ? 1.02 : -0.55), z) : V(x - 1.5, y + 0.62, z - 0.6), dt, 3, 0)
     } else if (this.modo === 'profilo') {
       this.tu.applica({ ...posa, spigolo: 0, rotta: 0 }); this.tu.colloca(x, z, this.mondo, 0)
       this.maestro.applica(posaIdeale(0)); this.maestro.colloca(x, z - 2.1, this.mondo, 0)
       const y = this.mondo.altezza(x, z), D = lato ? 6.6 : 5
       this.inquadra(V(x - D, y + 1.0, z - 1.05), V(x, y + (lato ? 0.4 : 1.15), z - 1.05), dt, 3, 0)
     } else {
-      this.tu.applica({ ...this.tua, spigolo: this.spC, rotta: 0 }); this.tu.colloca(x + 0.95, z, this.mondo, 0)
+      this.tu.applica({ ...this.tua, spigolo: this.spC, rotta: 0 }); this.tu.colloca(x + (this.solo ? 0 : 0.95), z, this.mondo, 0)
       this.maestro.applica(posaIdeale(this.spC)); this.maestro.colloca(x - 0.95, z, this.mondo, 0)
-      const a = Math.PI + 0.5 * Math.sin(this.t * 0.35), D = lato ? 8.2 : 5.6, y = this.mondo.altezza(x, z)
-      this.inquadra(V(x + Math.sin(a) * D, y + 0.9 , z + Math.cos(a) * D), V(x, y + (lato ? -1.6 : 0.6), z), dt, 3, 0)
+      const a = Math.PI + 0.5 * Math.sin(this.t * 0.35), D = (lato ? 8.2 : 5.6) * (this.solo ? 0.62 : 1), y = this.mondo.altezza(x, z)
+      this.inquadra(V(x + Math.sin(a) * D, y + 0.9 , z + Math.cos(a) * D), V(x, y + (lato ? (this.solo ? -0.75 : -1.6) : 0.6), z), dt, 3, 0)
       if (!lato) this.c.setViewOffset(innerWidth, innerHeight, innerWidth * 0.17, 0, innerWidth, innerHeight)
     }
   }
@@ -311,6 +311,12 @@ export class Scena {
   disegna() {
     const libero = this.modo === 'libero', s = libero ? this.ap.scena : this.s, Q = qualita.ora, r = this.r, ora = performance.now()
     const ms = ora - (this.oraPrima ?? ora - 16); this.oraPrima = ora; if (ms < 400) this.media = this.media * 0.96 + ms * 0.04
+    // La fluidità viene prima, e prima ancora il corpo, che deve comandare senza ritardo: qui si decide se scendere o salire. Si fa prima di disegnare, perché cambiando misura il quadro si svuota.
+    if (!this.bloccaQualita) {
+      const R = this.regola, prima = R.tacca
+      if (R.passo(ms, { gpu: this.crono.leggi(), corpo: this.corpoMs ?? 0, sali: libero || this.modo === 'sci' }) !== prima) this.applica(false)
+      if (this.scelta === 'auto' && R.sicura !== this.ultimaSicura) { this.ultimaSicura = R.sicura; this.suTacca?.(R.sicura) }
+    }
     this.lavori.shift()?.()
     if (!this.bloccaQualita) this.crono.via()
     r.info.autoReset = false; r.info.reset()
@@ -318,12 +324,8 @@ export class Scena {
       const c = r.domElement; this.pellicola.misura(c.width, c.height)
       this.pellicola.disegna(s, this.c, libero ? Q : { ao: Q.ao, bagliore: Q.bagliore, raggi: 0 }, libero ? this.soleAp : SOLE)
     } else r.render(s, this.c)
+    this.dopo?.() // la dissolvenza della salita copia il fotogramma appena disegnato
     if (libero) this.ap.ombre?.dopo()
     this.crono.stop()
-    // La fluidità viene prima, e prima ancora il corpo, che deve comandare senza ritardo: qui si decide se scendere o salire.
-    if (this.bloccaQualita) return
-    const R = this.regola, prima = R.tacca, scia = libero || this.modo === 'sci'
-    if (R.passo(ms, { gpu: this.crono.leggi(), corpo: this.corpoMs ?? 0, sali: scia }) !== prima) this.applica(false)
-    if (this.scelta === 'auto' && R.sicura !== this.ultimaSicura) { this.ultimaSicura = R.sicura; this.suTacca?.(R.sicura) }
   }
 }

@@ -56,17 +56,17 @@ export class Contatti {
   }
 
   /** Cose fisse che non si trovano da sole: [[x, z, raggio], …]. Si può chiamare da qualunque file. */
-  aggiungi(lista) { this.fissi.push(...lista); this.centro.x = 1e9 }
+  aggiungi(lista) { this.fissi.push(...lista); this.penna = null; this.centro.x = 1e9 }
 
   // ───────── Le cose posate da altri file: si cercano i vertici che toccano la neve, un pezzetto per fotogramma
   * cerca(x, z) {
     const { ap } = this, v = new THREE.Vector3(), sfera = new THREE.Sphere(), M = new THREE.Matrix4(), CELLA = 0.36, R = LATO * 0.8, nostri = new Set([ap.gruppoNeve, ap.volta, ...ap.case.map((c) => c.o), ap.boschi.cascata.o, ...ap.boschi.modelli, ...ap.boschi.leggeri, ...ap.boschi.sotto, ...(ap.paesaggio.gruppi ?? []), ...(ap.paesaggio.pezzi ?? [])])
     const pila = [...ap.scena.children]; let fatti = 0, visti = 0
     while (pila.length) {
-      if (++visti % 12 === 0) yield
+      if (++visti % 4 === 0) yield
       const o = pila.pop(); if (!o || nostri.has(o) || o.isSkinnedMesh || o.isSprite || o.userData.senzaPiede) continue
       pila.push(...o.children); if (!o.isMesh || !o.geometry?.attributes.position || o.isInstancedMesh && o.instanceMatrix.usage === THREE.DynamicDrawUsage) continue
-      if (!o.geometry.boundingSphere) { if (o.geometry.attributes.position.count > 60000) continue; o.geometry.computeBoundingSphere() }
+      if (!o.geometry.boundingSphere) { const e = o.matrixWorld.elements; if (Math.hypot(e[12] - x, e[14] - z) > R + 20) continue; o.geometry.computeBoundingSphere(); yield } // calcolarla a tutti costerebbe millisecondi
       const e = o.matrixWorld.elements, firma = Math.round(e[0] * 1000) + Math.round(e[12] * 100) * 1.7 + Math.round(e[13] * 100) * 3.1 + Math.round(e[14] * 100) * 7.3 + o.geometry.id * 0.013 + (o.count ?? 0) * 0.00071, noto = this.noti.get(o)
       if (noto?.firma === firma && noto.punti) continue
       if (!o.isInstancedMesh) { sfera.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); if (!(Math.hypot(sfera.center.x - x, sfera.center.z - z) < R + sfera.radius)) continue }
@@ -78,11 +78,11 @@ export class Contatti {
         for (let k = 0; k < p.count; k++) {
           v.fromBufferAttribute(p, k).applyMatrix4(M); const c = Math.floor(v.x / CELLA) * 262144 + Math.floor(v.z / CELLA), q = celle.get(c)
           if (!q) celle.set(c, [v.x, v.z, v.y, v.y, 1]); else { q[0] += v.x; q[1] += v.z; q[2] = Math.min(q[2], v.y); q[3] = Math.max(q[3], v.y); q[4]++ }
-          if (++fatti % 1500 === 0) yield
+          if (++fatti % 300 === 0) yield
         }
       }
       const punti = []
-      for (const [a, b, y0, y1, n] of celle.values()) { if (y1 - y0 > 0.4) { const X = a / n, Z = b / n, h = ap.altezza(X, Z); if (y0 < h + 0.22 && y1 > h + 0.4) punti.push([X, Z, 0.1]) } if (++fatti % 60 === 0) yield }
+      for (const [a, b, y0, y1, n] of celle.values()) { if (y1 - y0 > 0.4) { const X = a / n, Z = b / n, h = ap.altezza(X, Z); if (y0 < h + 0.22 && y1 > h + 0.4) punti.push([X, Z, 0.1]) } if (++fatti % 12 === 0) yield }
       noto.punti = punti.length > 900 ? [] : punti; if (punti.length) this.sporco = true
     }
     if (this.noti.size > 3000) this.noti.clear()
@@ -96,12 +96,13 @@ export class Contatti {
   }
 
   /** Le piste di lepri, volpi e caprioli in un riquadro di 80 m: [x, z, raggio, dx, dz, …]. Mai sulle piste da sci. */
-  orme(i, j) {
+  * orme(i, j) {
     const chiave = j * 4096 + i, note = (this.passi ??= new Map()); let f = note.get(chiave); if (f) return f
     const ap = this.ap, out = [], P = {}
     if (caso(i + 0.3, j + 0.7) < 0.42) {
       let x = (i + caso(i, j + 9)) * 80, z = (j + caso(i + 9, j)) * 80, a = caso(i + 4, j + 4) * 6.283; const lepre = caso(i + 2, j) < 0.5, n = 90
       for (let k = 0; k < n; k++) {
+        yield
         a += 0.16 * Math.sin(k * 0.21 + i) + 0.10 * Math.sin(k * 0.083 + j); const passo = lepre ? 1.15 : 0.52, dx = Math.cos(a), dz = Math.sin(a); x += dx * passo; z += dz * passo
         ap.piste.vicina(x, z, P); if (P.margine > -2.5 || ap.paese?.occupato(x, z) || ap.paesaggio.riva(x, z) < 3 || ap.case.some((c) => Math.hypot(c.p?.[0] - x, c.p?.[1] - z) < 14)) continue
         // la lepre: due zampe davanti in fila, due dietro affiancate; volpe e capriolo quasi su una linea
@@ -113,20 +114,21 @@ export class Contatti {
   }
 
   /** Dopo un cambio di livello (src/natura.js). */
-  regola() { this.centro.x = 1e9 }
+  regola() { this.penna = null; this.centro.x = 1e9 }
 
-  /** Ridisegna la carta attorno a (x, z). */
-  disegna(x, z, tutto) {
-    const ap = this.ap, r = ap.r, R = LATO / 2 + 2, qui = (a, b) => Math.abs(a - x) < R && Math.abs(b - z) < R; this.n = 0; let nuove = 0
+  /** Prepara la carta attorno a (x, z) un pezzetto per volta e alla fine la disegna: intanto resta buona quella di prima. */
+  * disegna(x, z) {
+    const ap = this.ap, R = LATO / 2 + 2, qui = (a, b) => Math.abs(a - x) < R && Math.abs(b - z) < R; this.n = 0; let g = 0
     const F = NATURA.contatti
-    for (let j = Math.floor((z - R) / 80) - 1; j <= Math.floor((z + R) / 80) + 1; j++) for (let i = Math.floor((x - R) / 80) - 1; i <= Math.floor((x + R) / 80) + 1; i++) { if (!tutto && !this.passi?.has(j * 4096 + i)) { if (nuove++) { this.sporco = true; continue } } const f = this.orme(i, j); for (let k = 0; k < f.length; k += 5) if (qui(f[k], f[k + 1]) && this.n < QUANTI * 0.5) { this.A.setXYZW(this.n, f[k], f[k + 1], f[k + 2], ORMA); this.B.setXYZW(this.n++, f[k + 3], f[k + 4], F, 0) } }
-    const [buf, n] = ap.boschi.vicini; for (let k = 0; k < n; k++) { const o = k * 24, t = buf[o + 16], a = buf[o + 17], b = buf[o + 18]; if (!qui(a, b)) continue; const h = buf[o + 5]; if (t < 5) this.metti(a, b, t === 4 ? 0.026 * h : 0.0165 * h, TRONCO, F * Math.min(1, h / 9)); else if (t === 5) this.metti(a, b, 0.3 * h, TRONCO, 0.45 * F); else if (t === 6) this.metti(a, b, 0.12, TRONCO, 0.4 * F); else if (t === 7) this.metti(a, b, 0.5 * h, TRONCO, 0.6 * F) }
-    const P = ap.paesaggio; for (let j = Math.floor((z - R) / 80); j <= Math.floor((z + R) / 80); j++) for (let i = Math.floor((x - R) / 80); i <= Math.floor((x + R) / 80); i++) { const f = P.massiPer.get(j * 4096 + i); if (f) for (let k = 0; k < f.length; k += 7) if (qui(f[k], f[k + 2])) this.metti(f[k], f[k + 2], f[k + 3] * 0.95, MASSO, F) }
+    for (let j = Math.floor((z - R) / 80) - 1; j <= Math.floor((z + R) / 80) + 1; j++) for (let i = Math.floor((x - R) / 80) - 1; i <= Math.floor((x + R) / 80) + 1; i++) { const f = yield* this.orme(i, j); yield; for (let k = 0; k < f.length; k += 5) if (qui(f[k], f[k + 1]) && this.n < QUANTI * 0.5) { this.A.setXYZW(this.n, f[k], f[k + 1], f[k + 2], ORMA); this.B.setXYZW(this.n++, f[k + 3], f[k + 4], F, 0) } }
+    const [buf, n] = ap.boschi.vicini; for (let k = 0; k < n; k++) { const o = k * 24, t = buf[o + 16], a = buf[o + 17], b = buf[o + 18]; if (!qui(a, b)) continue; if (++g % 3 === 0) yield; const h = buf[o + 5]; if (t < 5) this.metti(a, b, t === 4 ? 0.026 * h : 0.0165 * h, TRONCO, F * Math.min(1, h / 9)); else if (t === 5) this.metti(a, b, 0.3 * h, TRONCO, 0.45 * F); else if (t === 6) this.metti(a, b, 0.12, TRONCO, 0.4 * F); else if (t === 7) this.metti(a, b, 0.5 * h, TRONCO, 0.6 * F); else if (t === 9) this.metti(a, b, 0.22 * h, TRONCO, 0.3 * F) }
+    const P = ap.paesaggio; for (let j = Math.floor((z - R) / 80); j <= Math.floor((z + R) / 80); j++) for (let i = Math.floor((x - R) / 80); i <= Math.floor((x + R) / 80); i++) { const f = P.massiPer.get(j * 4096 + i); if (f) for (let k = 0; k < f.length; k += 7) if (qui(f[k], f[k + 2])) { if (++g % 3 === 0) yield; this.metti(f[k], f[k + 2], f[k + 3] * 0.95, MASSO, F) } }
     for (const i of ap.impianti) for (const p of i.piloni) if (qui(p.x, p.z)) this.metti(p.x, p.z, 0.75, TRONCO, F)
     for (const c of ap.cannoni) for (const p of c.lista) if (qui(p.x, p.z)) this.metti(p.x, p.z, 0.42, TRONCO, 0.8 * F)
-    for (const q of ap.segni?.pali ?? []) if (qui(q.x, q.z)) this.metti(q.x, q.z, 0.045, PALO, F)
+    for (const q of ap.segni?.pali ?? []) if (qui(q.x, q.z)) { if (++g % 3 === 0) yield; this.metti(q.x, q.z, 0.045, PALO, F) }
     for (const [a, b, s] of this.fissi) if (qui(a, b)) this.metti(a, b, s, s > 0.9 ? MASSO : s > 0.35 ? TRONCO : PALO, F)
-    for (const [o, { punti }] of this.noti) if (punti?.length && o.visible) for (const [a, b, s] of punti) if (qui(a, b)) this.metti(a, b, s, PALO, F)
+    for (const [o, { punti }] of this.noti) if (punti?.length && o.visible) for (const [a, b, s] of punti) if (qui(a, b)) { if (++g % 3 === 0) yield; this.metti(a, b, s, PALO, F) }
+    yield; const r = ap.r
     const T = LATO / PUNTI; this.U.uPiediDove.value.set(Math.round(x / T) * T, Math.round(z / T) * T, LATO); this.centro.set(x, z)
     this.g.instanceCount = this.n; for (const a of [this.A, this.B]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * 4); a.needsUpdate = true }
     if (!this.rt) { this.rt = new THREE.WebGLRenderTarget(PUNTI, PUNTI, { depthBuffer: false, generateMipmaps: false }); this.U.uPiedi.value = this.rt.texture }
@@ -138,9 +140,11 @@ export class Contatti {
   /** A ogni fotogramma. Con `subito` disegna adesso, senza aspettare che chi guarda si sposti. */
   aggiorna(x, z, subito) {
     if (!NATURA.contatti) { this.U.uPiediDove.value.z = 0; return }
-    if (this.pausa > 0) this.pausa--
-    else { const t0 = performance.now(); this.lavoro ??= this.cerca(x, z); do { if (this.lavoro.next().done) { this.lavoro = null; this.pausa = 90; break } } while (performance.now() - t0 < 0.35) }
-    const d = Math.hypot(x - this.centro.x, z - this.centro.y)
-    if (subito || d > PASSO || (this.sporco && d > 1.5)) { this.sporco = false; this.disegna(x, z, subito) }
+    const via = performance.now(), tempo = () => performance.now() - via < 0.4, d = Math.hypot(x - this.centro.x, z - this.centro.y)
+    if (subito) { this.penna = null; this.sporco = false; for (const _ of this.disegna(x, z)); return }
+    if (!this.penna && (d > PASSO || (this.sporco && d > 1.5))) { this.sporco = false; this.penna = this.disegna(x, z) }
+    if (this.penna) { do { if (this.penna.next().done) { this.penna = null; break } } while (tempo()); return } // un lavoro per volta
+    if (this.pausa > 0) { this.pausa--; return }
+    this.lavoro ??= this.cerca(x, z); do { if (this.lavoro.next().done) { this.lavoro = null; this.pausa = 90; break } } while (tempo())
   }
 }

@@ -1,6 +1,6 @@
 // Tiene insieme quello che succede oltre a sciare: gli altri sciatori, le gare in giro per Racines e le sorprese.
 import { AltriSciatori } from './gente-pista.js'
-import { GareAperte, discese, percorso } from './gare-aperte.js'
+import { GareAperte, PREMI, discese, percorso } from './gare-aperte.js'
 import { Sorprese } from './sorprese.js'
 import { Segnali } from './segnali.js'
 import { segnaPiste } from './bordi.js'
@@ -12,22 +12,26 @@ import * as THREE from 'three'
 import { VENTO, gatto } from './oggetti.js'
 import { Giochi } from './giochi.js'
 import { calma } from './qualita.js'
+import { Guida, Rete } from './guida.js'
 
+const scarto = (t) => `${t < 0 ? '−' : '+'}${Math.abs(t).toFixed(1).replace('.', ',')}`
 const secondi = (t) => `${t.toFixed(1).replace('.', ',')} s`
 
 /** Si prepara una volta sola, con il mondo aperto. */
-export async function riempiRacines(mondo, mappa, stelleSalvate) {
+export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   const altezza = (x, z) => mondo.altezza(x, z), quota = (x, z) => mondo.grezza(x, z), piste = mondo.M.piste
   const lontano = (x, z, [a, b], r) => Math.hypot(x - a, z - b) > r
   const libero = (x, z) => mondo.impianti.every((i) => i.piloni.every((p) => lontano(x, z, [p.x, p.z], 9)) && lontano(x, z, i.valle, 24) && lontano(x, z, i.monte, 24) && i.annessi.every((a) => lontano(x, z, [a.x, a.z], Math.max(a.D.w, a.D.d) / 2 + 6))) && mondo.cannoni.every((c) => c.lista.every((p) => lontano(x, z, [p.x, p.z], 4))) && mondo.M.rifugi.every((r) => lontano(x, z, r.p, r.raggio ?? 16))
   const giochi = new Giochi(mondo) // percorsi segreti, pedane e cubi: per primi, modellano il terreno
-  await calma(); const gare = new GareAperte({ scena: mondo.scena, altezza, piste, quota, libero })
+  await calma(); const gare = new GareAperte({ scena: mondo.scena, altezza, piste, quota, libero, cime: mondo.impianti.map((i) => uscita?.(i) ?? i.monte) })
   await calma(); const sorprese = new Sorprese({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), coperto: (x, z) => (giochi.percorsi.occupa(x, z) ? 1 : mondo.coperto(x, z)), rifugi: mondo.M.rifugi, libero, evita: gare.lista.map((g) => g.a), centro: mondo.impianti.find((i) => i.nome === 'Saxner')?.monte, salvate: stelleSalvate })
-  mondo.mira = (x, z, rotta) => giochi.percorsi.mira(x, z, rotta) ?? sorprese.mira(x, z, rotta)
+  const intere = discese(piste, quota), nomi = new Set(), rete = new Rete({ piste, impianti: mondo.impianti, quota, uscita })
+  const guida = new Guida({ rete, piste: intere.filter((q) => q.nome && q.lunga > 380 && !nomi.has(q.nome) && nomi.add(q.nome)) })
+  mondo.mira = (x, z, rotta) => gare.attiva ? gare.mira(x, z, rotta) : giochi.percorsi.mira(x, z, rotta) ?? sorprese.mira(x, z, rotta) ?? guida.mira(x, z, rotta)
   // l'après-ski ai rifugi: segue il mondo aperto a ogni quadro (anche in seggiovia); in pausa non lo chiama nessuno e tace
   await calma(); const festa = new Festa(mondo), aggiorna = mondo.aggiorna.bind(mondo)
   mondo.aggiorna = (camera, sciatore, t) => { aggiorna(camera, sciatore, t); festa.passo(camera, sciatore) }
-  const percorsi = discese(piste, quota).filter((q) => q.lunga > 150).map((q) => percorso(q.punti, q.w))
+  const percorsi = intere.filter((q) => q.lunga > 150).map((q) => percorso(q.punti, q.w))
   // ci si ferma a bordo pista dove spiana: non sui trampolini, sulle partenze, davanti a pupazzi e stazioni
   const evita = [...gare.lista.map((g) => [...g.a, 40]), ...sorprese.rampe.map((r) => [r.x, r.z, 30]), ...sorprese.pupazzi.map((p) => [p.x, p.z, 8])]
   const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, quanti: 14, soste: { vicina: (x, z) => mondo.piste.vicina(x, z), evita,
@@ -47,7 +51,7 @@ export async function riempiRacines(mondo, mappa, stelleSalvate) {
   for (const g of gare.lista) { const [x, y] = mappa.P(g.a); c.fillStyle = '#10233c'; c.fillRect(x - 1.5, y - 16, 3, 18); c.fillStyle = '#d3231f'; c.beginPath(); c.moveTo(x + 1.5, y - 16); c.lineTo(x + 15, y - 11); c.lineTo(x + 1.5, y - 6); c.fill() }
   for (const q of festa.posti) { const [x, y] = mappa.P([q.x, q.z]); c.fillStyle = '#e0246f'; c.beginPath(); c.arc(x + 9, y - 9, q.grande ? 10 : 8, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '700 15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('♪', x + 9, y - 8) }
   if (sorprese.parco.length) { const [x, y] = mappa.P([sorprese.parco[0].x, sorprese.parco[0].z]); c.fillStyle = '#5b2bc4'; c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '700 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('P', x, y + 1) }
-  return { gare, sorprese, gente, festa, giochi, segnali: new Segnali({ scena: mondo.scena, altezza, gare, sorprese, altre: giochi.percorsi.monete() }) }
+  return { gare, sorprese, gente, festa, giochi, guida, segnali: new Segnali({ scena: mondo.scena, altezza, gare, sorprese, altre: giochi.percorsi.monete() }) }
 }
 
 /** Qualche gatto delle nevi fermo accanto alle stazioni, fuori pista; chi ci va addosso si ferma. */
@@ -91,6 +95,9 @@ export function genteInPista(scena, lunga) {
   return new AltriSciatori({ scena: scena.s, altezza: (x, z) => scena.mondo.altezza(x, z), percorsi: [{ p: (s) => [centro(s), -s], lunga, w: 17 }], quanti: 7 })
 }
 
+/** Al cancelletto: il tempo da battere. */
+const traguardo = (gare, g) => { const oro = (gare.vinte[g.nome] ?? 0) >= 2; return { nome: g.nome, crono: gare.soglie(g)[oro ? 0 : 1], dati: [oro ? 'Oro' : 'Argento'] } }
+
 /** Un passo di incontri. `A` sono le cose che il gioco sa fare: avviso, voce, suono, record, salva. */
 export function incontri(S, dt, A) {
   const d = S.d, x = S.giro ? d.x : centro(d.s) + d.x, z = S.giro ? d.z : -d.s
@@ -104,16 +111,26 @@ export function incontri(S, dt, A) {
   if (!S.giro) return
   VENTO.value += dt
   const { gare, sorprese, festa } = S.R.extra
+  const corsa = gare.griglia?.g ?? gare.attiva?.g ?? null
+  if (S.gente && corsa !== S.chiusa) { // in gara la pista è tua: chi ci scia sopra lascia il posto, chi arriva passa altrove
+    S.chiusa = corsa; S.gente.chiusa = corsa && ((x, z) => gare.sopra(corsa, x, z))
+    if (corsa) for (const n of S.gente.lista) if (n.vivo && n.stato === 'scia' && S.gente.chiusa(n.x, n.z)) S.gente.spegni(n)
+  }
   festa.audio = A.suono; festa.voce = A.voce // l'interruttore con l'altoparlante zittisce anche la festa
   for (const e of gare.passo(dt, d)) {
-    if (e.tipo === 'via') { A.avviso(`Via! ${e.g.tipo} ${e.g.nome}`, 'bene', 2200); A.suono.nota(523, 0.12); A.suono.nota(1046, 0.3, 0.16, 0.14); A.voce.di('Via!') }
-    else if (e.tipo === 'porta') { if (e.ok) A.suono.nota(880, 0.1); else A.avviso('Porta saltata: +3 secondi', 'info', 1400) }
-    else if (e.tipo === 'annullata') A.avviso('Gara lasciata', 'info', 1800)
+    if (e.tipo === 'conta') { A.avviso(String(e.n), 'conta', 800); A.suono.nota(523, 0.15) }
+    else if (e.tipo === 'via') { A.avviso('Via!', 'bene', 1500); A.suono.nota(523, 0.12); A.suono.nota(1046, 0.3, 0.16, 0.14); A.voce.di('Via!'); A.ombra?.(e.rif) }
+    else if (e.tipo === 'intermedio') { const su = e.scarto <= 0; A.avviso(`${scarto(e.scarto)} s`, su ? 'bene' : 'occhio', 1700); if (su) A.suono.bene() }
+    else if (e.tipo === 'porta') { if (e.ok) A.suono.nota(880, 0.1); else A.avviso('Porta saltata: +3 s', 'occhio', 1400) }
+    else if (e.tipo === 'annullata') { A.avviso('Gara lasciata', 'info', 1800); A.ombra?.(null) }
     else if (e.tipo === 'arrivo') {
       const chiave = `aperta:${e.g.nome}`, prima = A.record[chiave], nuovo = !prima || e.tempo < prima
       if (nuovo) { A.record[chiave] = e.tempo; A.salva() }
-      A.avviso(`${e.medaglia}! ${secondi(e.tempo)} · porte ${e.prese}/${e.tot}${nuovo ? ' · record' : ''}`, 'bene', 5000); A.suono.bene()
-      A.voce.di(`Arrivo. Medaglia ${e.medaglia === 'Argento' ? "d'argento" : e.medaglia === 'Oro' ? "d'oro" : 'di bronzo'}${nuovo ? ', nuovo record' : ''}`)
+      if (nuovo || !gare.fantasmi.leggi(e.g.nome)) gare.fantasmi.scrivi(e.g.nome, e.traccia)
+      const nome = PREMI[e.medaglia], batte = !e.rif.mio && e.scarto < 0
+      A.avviso(`${nome}! ${secondi(e.tempo)}`, 'bene', 7000, { medaglia: { nome, tempo: secondi(e.tempo), porte: `${e.prese}/${e.tot}`, record: nuovo, manca: e.manca ? `${PREMI[e.medaglia + 1]} −${e.manca.toFixed(1).replace('.', ',')} s` : '', ancora: true } }); A.suono.bene(); A.ombra?.(null)
+      A.voce.di(`${['', 'Bronzo', "Argento", 'Oro'][e.medaglia]}${batte ? ', hai battuto il rivale' : nuovo && prima ? ', nuovo record' : ''}. Alza una mano per rifarla`)
+      A.fatto?.('gara', { nome: e.g.nome, medaglia: e.medaglia }); A.ancora?.(e.g)
     }
   }
   for (const e of sorprese.passo(dt, d)) {
@@ -122,12 +139,12 @@ export function incontri(S, dt, A) {
     else if (e.tipo === 'yeti') { A.avviso('Lo yeti!? Allora esiste…', 'info', 3200); A.suono.nota(196, 0.5, 0.2); A.voce.di('Hai visto? Lo yeti!', { forza: false }) }
   }
   const prese = S.R.extra.segnali.passo(dt, d)
-  if (prese) { A.moneta(prese); A.suono.nota(1760, 0.07, 0, 0.12); A.suono.nota(2349, 0.12, 0.05, 0.1) }
+  if (prese) { A.moneta(prese); A.fatto?.('moneta', prese); A.suono.nota(1760, 0.07, 0, 0.12); A.suono.nota(2349, 0.12, 0.05, 0.1) }
   S.R.extra.giochi.gara = !!gare.attiva
   const via = S.R.extra.giochi.passo(S, dt, A)
   // il riquadro della gara in corso, o del percorso segreto
   const G = gare.attiva, b = A.riquadro
-  b.classList.toggle('su', !!G || !!via)
-  if (via && !G) b.textContent = via
-  if (G) b.textContent = `${G.g.nome} · ${secondi(G.t + G.saltate * 3)} · porte ${G.prese}/${G.porte.lista.length} · ${Math.max(0, Math.round(G.g.lunga - G.s))} m`
+  b.classList.toggle('su', !!G || !!via || !!gare.griglia)
+  const dati = G ? { nome: G.g.nome, crono: G.t + G.saltate * 3, dati: [`${G.prese}/${G.porte.lista.length}`, G.scarto === null ? `${Math.max(0, Math.round(G.g.lunga - G.s))} m` : `${scarto(G.scarto)} s`], bene: G.scarto === null ? null : G.scarto <= 0 } : gare.griglia ? traguardo(gare, gare.griglia.g) : via
+  if (dati) b.mostra ? b.mostra(dati) : (b.textContent = [dati.nome, secondi(dati.crono), ...dati.dati].join(' · '))
 }
