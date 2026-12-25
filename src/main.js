@@ -257,7 +257,7 @@ function pausa(testo, auto = false, figura = auto ? 'persa' : 'mani') { if (!S |
 function riprendi() { if (S?.fase !== 'pausa') return; S.fase = 'scia'; S.ultimaPosa = performance.now(); document.body.classList.remove('inPausa', 'cartina'); suono.nota(784, 0.2); voce.di('Si riparte') }
 
 /** Dalle misure alla posa dello sciatore 3D. */
-const posaDa = (m) => ({ piega: m.piegaPosa ?? (m.piegaS + m.piegaD) / 2, angolazione: m.angolazione, bustoAvanti: m.bustoAvanti, giroSpalle: m.giroSpalle, avanti: 0, base: limita(m.base / 0.85, 0.6, 1.4), braccia: m.braccia ?? BRACCIA, testaG: m.testaGiro, testaS: m.testaSu, testaL: m.testaLato, alzaS: m.alzaS, alzaD: m.alzaD })
+const posaDa = (m) => ({ piega: m.piegaPosa ?? (m.piegaS + m.piegaD) / 2, angolazione: m.angolazione, bustoAvanti: m.bustoAvanti * 1.4 /* le spalle dello sciatore si chinano meno del numero che gli si dà */, giroSpalle: m.giroSpalle, avanti: 0, base: limita(m.base / 0.85, 0.6, 1.4), braccia: m.braccia ?? BRACCIA, testaG: m.testaGiro, testaS: m.testaSu, testaL: m.testaLato, alzaS: m.alzaS, alzaD: m.alzaD })
 const posaProfilo = (m) => ({ piega: m.ginocchio, angolazione: 0, bustoAvanti: m.busto, giroSpalle: 0, avanti: (m.appoggio - 0.55) * 28, base: 1, braccia: m.mano > 0.3 ? BRACCIA : { ...BRACCIA, sopraS: [-0.15, -0.98, -0.1], sopraD: [0.15, -0.98, -0.1], sottoS: [0, -0.9, 0.4], sottoD: [0, -0.9, 0.4] } })
 /** Porte, gettoni, salti e arrivo. */
 function gioca() {

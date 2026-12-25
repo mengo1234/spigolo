@@ -52,7 +52,7 @@ const filoMondo = (i) => { const k = i >= 13 && i <= 16 ? [0.7, 15] : [0.39, 15]
 
 // Quanto del ritardo si recupera andando avanti con la velocità. Tutto farebbe rimbalzare lo sciatore quando ti fermi di
 // colpo: di lato la lettura è più pulita e si osa di più che in su e in giù.
-const ANTICIPO = 130, OSA = { x: 0.45, y: 0.3, mondo: 0.3 }
+const ANTICIPO = 130, OSA = { x: 0.6, y: 0.4, mondo: 0.4 }
 
 export class Corpo {
   constructor() { this.fili = null; this.t = null; this.dritto = null; this.sci = null; this.scambi = 0 }
@@ -168,7 +168,7 @@ export class Corpo {
       gambe: Math.atan2(anche.x - caviglie.x, anche.y - caviglie.y) * G,
       busto: Math.atan2(spalle.x - anche.x, spalle.y - anche.y) * G,
       spalle: Math.atan2(p[P.spallaD].y - p[P.spallaS].y, p[P.spallaD].x - p[P.spallaS].x) * G,
-      bustoLungo: dist(spalle, anche),
+      bustoLungo: dist(spalle, anche), spalleY: spalle.y, chino: Math.atan2(ws.f - wa.f, ws.y - wa.y) * G, formato: Math.max(1, c.aspetto),
       // Di fronte la rotazione delle spalle quasi non si legge (35° veri → 5-10°). Le mani davanti invece si spostano di lato in modo netto.
       maniFuori: (media(p[P.polsoS], p[P.polsoD]).x - spalle.x) / (dist(spalle, anche) || 1e-3), maniViste: Math.min(p[P.polsoS].v, p[P.polsoD].v),
       // In curva sulla neve la forza che ti regge è inclinata come le gambe (gravità + centrifuga). In casa la
@@ -196,8 +196,8 @@ export class Corpo {
     const piega = (corta, lunga, mondo, mondo0) => {
       const geometrica = 2 * Math.acos(limita(corta / lunga, 0.2, 1)) * G
       const stimata = limita(mondo - Math.min(mondo0, 45), 0, geometrica + 20)
-      // Vicino alla gamba tesa la geometria è molto sensibile al rumore: lì pesa di più il modello.
-      const k = limita(0.5 + (geometrica - 10) / 30, 0.5, 0.95)
+      // Vicino alla gamba tesa la geometria è molto sensibile al rumore: lì pesa di più il modello. Oltre, il modello legge troppo poco e tirerebbe giù.
+      const k = limita(0.5 + (geometrica - 10) / 30, 0.5, 1)
       return geometrica * k + stimata * (1 - k)
     }
     // Il punto zero passa da come stavi dritto a come stavi in posizione da sci (dove ti si è chiesto di stare pari sui due
@@ -217,7 +217,7 @@ export class Corpo {
       gambe, busto, // inclinazione laterale, + = a destra
       angolazione: gambe - busto, // + = gambe a destra e busto che compensa a sinistra
       spalle: g.spalle - d.spalle,
-      bustoAvanti: Math.acos(limita(g.bustoLungo / d.bustoLungo, 0.3, 1)) * G, // il busto che si china si accorcia nell'immagine
+      bustoAvanti: chinato(g, d, s, media2),
       // Il busto è un po' più vicino al telefono dei piedi: spostandoti di lato sembra scivolare in fuori, e si toglie. Con un piede alzato il peso è tutto sull'altro.
       caricoD: carico + ((su.alzaS > 0 ? 1 : 0) - carico) * sola,
       giroSpalle: Math.min(g.manoS.alta, g.manoD.alta) > 0.12 && g.maniViste > 0.5 ? -Math.asin(limita((g.maniFuori - s.maniFuori) / 0.85, -0.95, 0.95)) * G : 0, // + = a sinistra
@@ -270,6 +270,17 @@ function testa(p) {
     testaLato: -Math.atan2(od.y - os.y, Math.abs(od.x - os.x) || 1e-6) * G,
     testaVista: Math.min(n.v, os.v, od.v, Math.max(s.v, d.v)),
   }
+}
+/**
+ * Quanto ti chini in avanti, in gradi. Chinandoti il busto si accorcia nell'immagine, ma le spalle vengono verso il telefono e lo
+ * riallungano, mentre il bacino va indietro: si tolgono la prospettiva (distanza dalla lunghezza del busto da dritto, obiettivo
+ * di circa 70° sul lato lungo) e il bacino. Fino a una ventina di gradi due inclinazioni danno la stessa immagine: lì sceglie
+ * la profondità stimata dal modello, che i gradi li sbaglia ma il verso no.
+ */
+function chinato(g, d, s, piega) {
+  const f = g.formato * 0.714, su = g.spalleY / f, C = g.bustoLungo / f * (f / d.bustoLungo + 0.2 * limita(piega / 50, 0, 1.4))
+  const mezzo = Math.atan(su) * G, apre = Math.acos(limita(C / Math.hypot(1, su), 0, 1)) * G
+  return limita(mezzo + apre + 4 * Math.min(0, g.chino - s.chino + 1), Math.max(0, mezzo - apre), 85)
 }
 /** Zona morta: il tremolio della lettura non muove niente, senza filtri che ritardino. */
 const morta = (v, zona, tetto) => limita(v - limita(v, -zona, zona), -tetto, tetto)

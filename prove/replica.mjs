@@ -9,7 +9,7 @@ import { COPIONI, INIZIO } from './copioni.mjs'
 import * as K from './conti.mjs'
 const dir = process.env.CARTELLA ?? 'prove/registrazioni', ritardo = +(process.env.RITARDO ?? 60), M = await import(pathToFileURL(process.env.TUBO ?? 'prove/tubo.mjs')), breve = process.argv.includes('breve')
 const file = (n) => `${dir}/${n.replaceAll(' ', '_').replace('±', '')}.gz`, tutti = {}
-const fai = (n) => (tutti[n] ??= existsSync(file(n)) ? (() => { const T = leggiNastro(file(n)); return { T, ...K.replica(T, M, { ritardo }) } })() : null)
+const fai = (n) => (tutti[n] ??= existsSync(file(n)) ? (() => { const T = leggiNastro(file(n)); K.vera(T.righe); return { T, ...K.replica(T, M, { ritardo }) } })() : null)
 let no = 0; const R = {}
 const riga = (n, testo, ok = true) => { if (!ok) no++; console.log(`${ok ? '   ' : 'NO '}${n.padEnd(26)}${testo}`) }
 const PIEGA = [(m) => m.piegaPosa ?? (m.piegaS + m.piegaD) / 2, (v) => (v.piegaS + v.piegaD) / 2], INCLINA = [(m) => m.gambe, (v) => v.gambe]
@@ -41,7 +41,7 @@ if (!breve) {
     for (let i = 24; i < r.T.righe.length; i++) {
       const q = r.T.righe[i], p = r.T.righe[i - 20]?.vero, v = q.vero; if (q.t < INIZIO || !p || ['piegaS', 'piegaD', 'gambe', 'busto', 'bustoAvanti'].some((k) => Math.abs(p[k] - v[k]) > 0.02)) continue
       const m = r.misure.find(([t]) => t === q.t)?.[1]; if (!m) continue
-      for (const [k, e] of [['ginocchio S', m.piegaS - v.piegaS], ['ginocchio D', m.piegaD - v.piegaD], ['gambe di lato', m.gambe - v.gambe], ['peso (centesimi)', (m.caricoD - v.carico) * 100]]) if (n !== 'un piede' || k[0] !== 'p') (tenute[k] ??= []).push(e)
+      for (const [k, e] of [['ginocchio S', m.piegaS - v.piegaS], ['ginocchio D', m.piegaD - v.piegaD], ['gambe di lato', m.gambe - v.gambe], ['busto in avanti', m.bustoAvanti - v.bustoAvanti], ['peso (centesimi)', (m.caricoD - v.carico) * 100]]) if (n !== 'un piede' || k[0] !== 'p') (tenute[k] ??= []).push(e)
     }
   }
   for (const [k, v] of Object.entries(tenute)) riga(k, `${K.media(v.map(Math.abs)).toFixed(1)} (${K.media(v).toFixed(1)})`, K.media(v.map(Math.abs)) < 8)

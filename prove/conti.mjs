@@ -31,5 +31,13 @@ export function replica(nastro, { Corpo, Tubo }, { ritardo = 60, hz = 60 } = {})
   }
   return { out, misure, corpo: c }
 }
+/** I gradi veri come li può vedere una fotocamera: quanto ti pieghi rispetto a come stai dritto (l'attore dritto ha già 20° nelle
+ *  ginocchia), e il busto misurato alle spalle del corpo che si vede, che si chinano 0,7 volte il numero dato all'attore. */
+export function vera(righe) {
+  const d = righe.filter((r) => r.t > 500 && r.t < 1450), p0 = media(d.map((r) => (r.vero.piegaS + r.vero.piegaD) / 2)), R = Math.PI / 180, k = Math.cos(p0 / 2 * R)
+  const rel = (p) => 2 * Math.acos(Math.min(1, Math.cos(p / 2 * R) / k)) / R
+  for (const r of righe) r.vero = { ...r.vero, piegaS: rel(r.vero.piegaS), piegaD: rel(r.vero.piegaD), bustoAvanti: r.vero.bustoAvanti * 0.7 }
+  return righe
+}
 /** Media della serie fra due istanti. */
 export const medio = (S, da, a) => media(S.filter(([t]) => t >= da && t <= a).map((q) => q[1]))

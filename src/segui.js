@@ -3,6 +3,7 @@
 // dal rumore, anche se è di pochi gradi, passa a seguirlo con la sua velocità, e la velocità dice dove sei adesso.
 // Il rumore si impara da soli mentre stai fermo: con poca luce il filtro si fa più prudente, con tanta più pronto.
 const PASSA = [[0.955, 0.039, 0.006], [0.01, 0.985, 0.005], [0.016, 0.03, 0.954]] // probabilità di cambiare ipotesi fra due letture (numeri tarati con prove/replica.mjs)
+const BREVE = 0.03 // secondi
 
 export class Filo {
   /** rumore: scarto tipico di una lettura; piano, forte: accelerazioni tipiche (unità al s²). */
@@ -42,7 +43,10 @@ export class Filo {
     this.x = mu[0] * X[0] + mu[1] * X[1] + mu[2] * X[2]; this.v = mu[1] * V[1] + mu[2] * V[2]
     return this.x
   }
-  /** Dove sarà fra s secondi. */
-  fra(s) { return this.x === null ? 0 : this.x + this.v * s }
+  /** Dove sarà fra s secondi. Un movimento brusco finisce presto: la sua velocità si smorza, così quando ti fermi di colpo non si va oltre. */
+  fra(s) {
+    if (this.x === null) return 0
+    return this.x + this.mu[1] * this.V[1] * s + this.mu[2] * this.V[2] * (s > 0 ? BREVE * (1 - Math.exp(-s / BREVE)) : s)
+  }
 }
 const nuovi = { c: new Float64Array(3), x: new Float64Array(3), v: new Float64Array(3), a: new Float64Array(3), b: new Float64Array(3), d: new Float64Array(3) }
