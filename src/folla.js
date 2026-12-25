@@ -23,7 +23,7 @@ const uvQ = (q, u, v) => [(q[0] + 2 + u * (q[2] - 4)) / LATO, 1 - (q[1] + 2 + (1
 const BIANCO = uvQ(Q.bianco, 0.5, 0.5)
 // ritaglio del viso nelle texture dei modelli Rocketbox (1024 px): x da 184 per 656, y da 70 per 600
 const RITAGLIO = [184, 70, 656, 600]
-const uvViso = (sx, sy) => [limita((sx - RITAGLIO[0]) / RITAGLIO[2], 0.004, 0.996) * 0.25, 1 - limita((sy - RITAGLIO[1]) / RITAGLIO[3], 0.004, 0.996) * 0.25]
+const uvViso = (sx, sy) => [limita((sx - RITAGLIO[0]) / RITAGLIO[2], 0.004, 0.996) * 0.25, 1 - limita((sy - RITAGLIO[1]) / RITAGLIO[3], 0.004, 0.996) * 256 / ALTO]
 
 function disegnaAtlante(x, visi) {
   x.fillStyle = '#fff'; x.fillRect(0, 0, LATO, ALTO)

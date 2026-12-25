@@ -148,5 +148,12 @@ window.misure = () => {
   out.scena = { chiamate: con.calls - senza.calls, triangoli: con.triangles - senza.triangles, msConGente: +msCon.toFixed(2), msSenza: +msSenza.toFixed(2) }
   return out
 }
+/** Il viso legge davvero il suo ritaglio nell'atlante? Ogni punto del viso e del collo deve cadere dentro, sulla pelle e non sul bianco dei vestiti. */
+window.visi = () => {
+  const m = materialeGente.map.image, L = m.width / 4, x = m.getContext('2d'), I = x.getImageData(0, 0, m.width, L).data; let punti = 0, fuori = 0
+  for (let i = 0; i < 24; i++) for (const lod of [0, 1, 2]) { const g = F.persona('riposo', i, lod), uv = g.attributes.uv; g.userData.zone.forEach((z, k) => { if (z >> 6 !== 4) return; punti++
+    const px = Math.floor(uv.getX(k) * m.width), py = Math.floor((1 - uv.getY(k)) * m.height), o = (py * m.width + px) * 4; if (py >= L || Math.min(I[o], I[o + 1], I[o + 2]) > 225) fuori++ }) }
+  return { punti, fuori }
+}
 window.pronto = true
 </script>
