@@ -230,6 +230,7 @@ export class Scena {
 
   disegna(dt) {
     if (this.bagliore && this.modo !== 'libero') this.comp.render(); else this.r.render(this.modo === 'libero' ? this.ap.scena : this.s, this.c)
+    this.sopra?.(this.r, dt) // lo zaino aperto si disegna sopra il gioco: src/sacca.js
     this.dopo?.() // la dissolvenza della salita copia il fotogramma appena disegnato
     // Qualità adattiva: la fluidità viene prima, perché il corpo deve comandare senza ritardo.
     this.media = this.media * 0.96 + dt * 1000 * 0.04

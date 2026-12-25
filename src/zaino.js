@@ -14,7 +14,7 @@ export class Zaino {
   get quanti() { return posti(this.dentro) }
 
   /** Tira fuori quello che serve. Torna l'id, o null se è vuoto o hai già le mani occupate. */
-  apri() { if (this.ora) return null; const id = boccone(this.dentro, this.fiato.energia); if (!id) return null; this.fiato.togli(id); this.ora = { id, t: 0, dura: 1.25 + CIBI[id].secondi, morsi: 0 }; return id }
+  apri(voglio = null) { if (this.ora) return null; const id = voglio && this.dentro[voglio] ? voglio : boccone(this.dentro, this.fiato.energia); if (!id) return null; this.fiato.togli(id); this.ora = { id, t: 0, dura: 1.25 + CIBI[id].secondi, morsi: 0 }; return id }
   /** Interrotto (caduta, scena): quello che avevi in mano torna nello zaino. */
   lascia() { if (this.ora && this.ora.t < 1.25 && this.quanti < POSTI) this.fiato.metti(this.ora.id); else if (this.ora) this.fiato.consuma(this.ora.id); this.ora = null; this.mano.visible = false }
 
@@ -44,9 +44,14 @@ export class Zaino {
     const alto = this.ora?.id === 'thermos'; this.mano.position.copy(m).add(V.set(0, alto ? -0.1 : 0.045, alto ? 0 : -0.01)); if (g) this.mano.rotation.set(alto ? 0.5 * sfuma(1.2, 1.5, this.ora.t) : -0.35, Math.atan2(m.x - g.x, m.z - g.z) + Math.PI * 0.5, 0)
   }
 
+  /** Lo zaino modellato in zaini.js, quando c'è: `riempi(0..1)`, `apri()`, `chiudi()`. Qui restano il contenuto e i gesti. */
+  vero(tu) { const z = tu.zaino; for (const q of [z, z?.userData, z?.userData?.zaino, tu.zainoVero]) if (typeof q?.riempi === 'function') return q; return null }
   /** Lo zaino sulle spalle, più gonfio se è pieno, con il thermos nella tasca di fianco e il pane che spunta. */
   addosso(tu) {
     const z = tu.zaino; if (!z) return; z.visible = true
+    const Z = this.vero(tu); if (Z) { // si gonfia e si apre da solo: gli si dice solo quanto è pieno e quando la mano ci va
+      if (this.pieno !== this.quanti) { this.pieno = this.quanti; Z.riempi(this.quanti / POSTI) } const su = !!this.ora && this.ora.t < 1.1; if (su !== !!this.eAperto) { this.eAperto = su; su ? Z.apri?.() : Z.chiudi?.() } return
+    }
     if (!this.cime || this.cime.parent !== z) { const C = (this.cime = new THREE.Group()); z.add(C); for (const c of z.children) if (c !== C) c.position.z += 0.035; const t = modello('thermos'); t.scale.setScalar(1.05); t.position.set(0.155, -0.17, 0.045); const p = modello('panino'); p.position.set(-0.03, 0.165, 0.04); p.rotation.set(0.9, 0, 0.35); const s = modello('stecca'); s.position.set(0.055, 0.19, 0.045); s.rotation.set(1.45, 0, -0.2); C.add(t, p, s); this.pieno = -1 }
     const q = this.quanti, D = this.dentro, chiave = q * 8 + (D.thermos ? 1 : 0) + (D.panino ? 2 : 0) + (D.stecca || D.barretta ? 4 : 0)
     if (chiave !== this.pieno) { this.pieno = chiave; const [t, p, s] = this.cime.children; t.visible = !!D.thermos; p.visible = !!D.panino; s.visible = !!(D.stecca || D.barretta); z.scale.set(1.05 + 0.02 * q, 1.05 + 0.01 * q, 0.95 + 0.13 * q) }

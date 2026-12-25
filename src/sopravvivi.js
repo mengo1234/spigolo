@@ -5,6 +5,7 @@ import { vivo } from './vivo.js'
 import { Fiato, svolta } from './fiato.js'
 import { CIBI, POSTI, riscatto } from './dispensa.js'
 import { Zaino } from './zaino.js'
+import { Sacca } from './sacca.js'
 import { Bancone, cercaPosti } from './bancone.js'
 import { Locanda, DISEGNI } from './locanda.js'
 import { Finale } from './finale.js'
@@ -24,16 +25,17 @@ class Vita {
   constructor(S, A, scena, io) {
     this.io = io; this.scena = scena; this.mondo = scena.ap; this.fiato = new Fiato(io, { suCambio: (l) => { vivo.manda('energia', { quanta: this.fiato.energia, livello: l }); if (l !== 'bassa' && l !== 'finita') this.detto = false }, salva: () => A.salva() })
     const X = S.R.extra; this.zaino = new Zaino(this.fiato); const regole = { feste: X.festa.posti, sgombro: (x, z) => !X.giochi.percorsi.occupa(x, z, 6) && X.gare.lista.every((g) => Math.hypot(g.a[0] - x, g.a[1] - z) > 26) && this.mondo.impianti.every((i) => [i.valle, i.monte].every(([a, b]) => Math.hypot(a - x, b - z) > 22)) }; this.posti = cercaPosti(this.mondo, regole)
-    this.banco = new Bancone(this.mondo, this.posti, regole); this.locanda = new Locanda({ fiato: this.fiato, zaino: this.zaino, banco: this.banco, mondo: this.mondo }); this.finale = new Finale({ mondo: this.mondo, svegliati: (p) => this.svegliati(p) }); this.scelta = new Scelta(); this.gioco = new SuoniGioco(A.suono)
-    vivo.su('comando', ({ che, giu }) => { if (che === 'zaino' && giu) this.mangia() })
+    this.banco = new Bancone(this.mondo, this.posti, regole); this.locanda = new Locanda({ fiato: this.fiato, zaino: this.zaino, banco: this.banco, mondo: this.mondo }); this.finale = new Finale({ mondo: this.mondo, svegliati: (p) => this.svegliati(p) }); this.scelta = new Scelta(); this.gioco = new SuoniGioco(A.suono); this.aperto = new Sacca({ fiato: this.fiato, scelta: this.scelta, A, r: scena.r, scena, mangia: (id) => { this.zaino.apri(id); this.gioco.graffio() } })
+    vivo.su('comando', ({ che, giu }) => { if (che === 'zaino' && giu) this.mangia(true) })
     document.head.append(Object.assign(document.createElement('style'), { textContent: STILE })); const P = document.querySelector('.pillole')
     this.barra = Object.assign(document.createElement('span'), { className: 'vita', innerHTML: `${DISEGNI.forza}<div><i></i></div>` }); this.barra.setAttribute('role', 'meter'); this.barra.setAttribute('aria-label', 'Energia'); this.sacca = Object.assign(document.createElement('span'), { className: 'sacca', innerHTML: `${DISEGNI.zaino}<b>0</b>` }); this.sacca.setAttribute('role', 'button'); this.sacca.setAttribute('aria-label', 'Mangia dallo zaino'); this.sacca.onclick = () => vivo.manda('comando', { che: 'zaino', giu: true, dx: 0, dy: 0, da: 'dito' }); P.append(this.barra, this.sacca)
     this.ombra = Object.assign(document.createElement('div'), { id: 'ombraVita' }); document.getElementById('sci').prepend(this.ombra)
     this.nome = {}
   }
   /** Mangia al volo dallo zaino. */
-  mangia() {
-    const S = this.S; if (!S?.d || S.fase === 'pausa' || !this.accesa || this.locanda.attiva || this.finale.attivo || S.giro.salita || S.d.caduta || S.d.aria) return
+  mangia(scegli = false) {
+    const S = this.S; if (!S?.d || S.fase === 'pausa' || !this.accesa || this.locanda.attiva || this.finale.attivo || this.aperto.attiva || S.giro.salita || S.d.caduta || S.d.aria) return
+    if (scegli && S.d.v < 2.2 && this.zaino.quanti && !this.zaino.ora && this.aperto.apri(S)) { this.gioco.graffio(); return } // da fermi si guarda dentro e si sceglie; in corsa esce da sé la cosa giusta
     if (this.zaino.apri()) { this.gioco.graffio(); return } if (!this.zaino.ora && !(this.vuotoDetto > this.fiato.t)) { this.vuotoDetto = this.fiato.t + 20; this.A.voce.di('Lo zaino è vuoto') }
   }
   svegliati(persi) {
@@ -61,8 +63,8 @@ class Vita {
     this.accesa = !(S.demo || S.passi || gara); const fuori = !!X.giochi.percorsi.attiva; document.body.classList.toggle('senzaVita', !this.accesa); d.ritocca ??= (p, q) => this.posa(p, q); d.ripresa ??= (a, b) => this.ripresa(a, b)
     if (!this.accesa) { this.via(); d.rollio = 0; S.fermati = d.scena = false; return }
     if (!locanda.attiva) for (const p of this.posti) if (!p.sodo && banco.verifica(p) && X.guida.chiave === 'rifugio') X.guida.chiave = null // il banco si è spostato: la freccia lo segue
-    if (finale.attivo) finale.passo(dt); else if (locanda.attiva) { fiato.v.ebbro = Math.max(0, fiato.v.ebbro - dt / 260); fiato.fase += dt * 0.25; locanda.passo(dt, S.m) } else this.scia(dt, d, { sal, fuori })
-    S.fermati = d.scena = locanda.attiva || finale.attivo // d.scena: niente salti con le levette, il tasto dice «sì»
+    if (finale.attivo) finale.passo(dt); else if (locanda.attiva) { fiato.v.ebbro = Math.max(0, fiato.v.ebbro - dt / 260); fiato.fase += dt * 0.25; locanda.passo(dt, S.m) } else if (this.aperto.attiva) { d.trattieni = true; fiato.fase += dt * 0.3; this.aperto.passo(dt, S.m); if (d.caduta || sal) this.aperto.chiudi() } else this.scia(dt, d, { sal, fuori })
+    S.fermati = d.scena = locanda.attiva || finale.attivo || this.aperto.attiva // d.scena: niente salti con le levette, il tasto dice «sì»
     banco.passo(dt, d.x, d.z, { segno: !S.fermati && !sal, stanco: fiato.stanco }); this.guarda(dt)
     d.rollio = S.fermati || sal ? 0 : fiato.giri * (0.085 * Math.sin(fiato.t * 0.9) + 0.03 * Math.sin(fiato.t * 2.1)); this.sbircia(dt, sal)
   }
@@ -113,9 +115,9 @@ class Vita {
     const f = this.fiato, N = this.nome, e = Math.round(f.energia * 50) / 50, q = this.zaino.quanti, serve = q > 0 && f.energia < 0.35 && !this.zaino.ora
     if (N.e !== e) { N.e = e; this.barra.querySelector('i').style.transform = `scaleX(${e})`; this.barra.setAttribute('aria-valuenow', Math.round(e * 100)) } if (N.l !== f.livello) { N.l = f.livello; this.barra.className = `vita ${f.livello}` }
     if (N.q !== q || N.s !== serve) { N.q = q; N.s = serve; this.sacca.lastElementChild.textContent = q; this.sacca.className = `sacca${q ? '' : ' vuota'}${serve ? ' serve' : ''}`; this.sacca.title = `${q} di ${POSTI}` }
-    const o = this.finale.attivo || this.locanda.attiva ? 0 : Math.round(Math.max(0, (0.16 - f.energia) / 0.16) * (0.75 + 0.25 * Math.sin(f.fase * 6.283)) * 40) / 40; if (N.o !== o) { N.o = o; this.ombra.style.opacity = o }
+    const o = this.finale.attivo || this.locanda.attiva || this.aperto.attiva ? 0 : Math.round(Math.max(0, (0.16 - f.energia) / 0.16) * (0.75 + 0.25 * Math.sin(f.fase * 6.283)) * 40) / 40; if (N.o !== o) { N.o = o; this.ombra.style.opacity = o }
   }
-  via() { this.locanda.sgombra(); this.finale.chiudi(); this.zaino.lascia(); if (this.nome.o) { this.nome.o = 0; this.ombra.style.opacity = 0 } if (this.banco.segno) this.banco.segno.visible = false }
+  via() { this.aperto.chiudi(true); this.locanda.sgombra(); this.finale.chiudi(); this.zaino.lascia(); if (this.nome.o) { this.nome.o = 0; this.ombra.style.opacity = 0 } if (this.banco.segno) this.banco.segno.visible = false }
 }
 const V = new THREE.Vector3()
 let vita = null

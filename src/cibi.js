@@ -136,6 +136,8 @@ function monta(r) {
   const sole = new THREE.DirectionalLight(0xffe9c8, 2.7); sole.position.set(-1.4, 2.2, 1.5); const di = new THREE.DirectionalLight(0xbcd6ff, 1.3); di.position.set(2, 0.8, -1.6)
   s.add(sole, di); return { s, c, L, t: new THREE.WebGLRenderTarget(L, L, { type: THREE.HalfFloatType, samples: 4 }) }
 }
+/** I riflessi dello studio, per chi mette in scena i modelli dal vivo (sacca.js). */
+export const riflessi = (r) => (studio ??= monta(r)).s.environment
 /** L'immagine di `id` (una tela). r: il disegnatore del gioco. */
 export function fotografa(r, id) {
   let k = foto.get(id); if (k) return k
