@@ -139,3 +139,5 @@ class Edificio {
 }
 /** Un edificio a passi: il valore finale è il gruppo, con userData.terra e userData.distanza(d, x, z). */
 export const edificio = (lavoro, subito = false) => new Edificio(lavoro).passi(subito)
+/** Un cantiere aperto nella pagina, montato adesso; l'ombra negli angoli arriva dal lavoratore un attimo dopo. */
+export function posa(C, come) { const g = edificio({ tipo: 'pronto', dati: C.chiudi(come) }, true); let q = g.next(); while (!q.done) q = g.next(true); return q.value }

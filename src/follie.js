@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { AZIONI, B, balla, liscio, ridi, tieni } from './movimenti.js'
 import { INDICE } from './persone-corpo.js'
 import { Cantiere } from './edile.js'
+import { posa as montaSubito } from './fabbrica.js'
 const PI = Math.PI, H = { x: 0, y: 0, z: 0, g: 0 }, Q3 = { x: 0, y: 0, z: 0 }, M4 = new THREE.Matrix4(), M5 = new THREE.Matrix4(), P3 = new THREE.Vector3(), E3 = new THREE.Euler(0, 0, 0, 'YXZ'), Q4 = new THREE.Quaternion(), S1 = new THREE.Vector3(1, 1, 1), S3 = new THREE.Vector3()
 const lerp = (a, b, t) => a + (b - a) * t, gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), VUOTO = {}
 /** I piedi incollati sotto il corpo (sugli sci, in volo): niente passi. */
@@ -52,7 +53,7 @@ export function tavoloCheCrolla(C, M, S, x, z, giro, tipi, durata = 47) {
   C.entro(x, 0, z, giro, () => { for (const v of [-1, 1]) { C.scatola(L, .045, .27, M.arancioP ?? M.mieleP, 0, .45, v * .60); for (const u of [-.75, .75]) for (const q of [-1, 1]) C.asta([u, 0, v * .60 + q * .10], [u, .43, v * .60 + q * .08], .03, .03, M.verde) } })
   const D = new Cantiere(), G = new Cantiere(), G2 = new Cantiere(); for (let i = 0; i < 3; i++) D.scatola(L, .035, .52 / 3 - .006, M.arancioP ?? M.mieleP, -perno, .02, -.52 / 2 + (i + .5) * .52 / 3); for (const u of [-.7, 0, .7]) D.scatola(.06, .025, .48, M.verde, u - perno, -.01, 0)
   for (const g of [G, G2]) { for (const q of [-1, 1]) g.asta([0, 0, q * .17], [0, -.73, q * .22], .034, .034, M.verde); g.asta([0, -.38, -.19], [0, -.38, .19], .028, .028, M.verde) }
-  const chiuso = (c) => c.chiudi({ lato: 40, voxel: .2, suolo: -9 }), O = new THREE.Group(), piano = new THREE.Group(), gamba = new THREE.Group(), ferma = chiuso(G2); O.position.set(x, 0, z); O.rotation.y = giro; piano.position.set(perno, .73, 0); ferma.position.set(perno, .73, 0); gamba.position.set(-2 * perno, 0, 0); gamba.add(chiuso(G)); piano.add(chiuso(D), gamba); O.add(piano, ferma)
+  const chiuso = (c) => montaSubito(c, { lato: 40, voxel: .2, suolo: -9 }), O = new THREE.Group(), piano = new THREE.Group(), gamba = new THREE.Group(), ferma = chiuso(G2); O.position.set(x, 0, z); O.rotation.y = giro; piano.position.set(perno, .73, 0); ferma.position.set(perno, .73, 0); gamba.position.set(-2 * perno, 0, 0); gamba.add(chiuso(G)); piano.add(chiuso(D), gamba); O.add(piano, ferma)
   const alto = (u) => .775 - (perno - u) * Math.sin(st.ang), max = Math.asin(.71 / (perno + L / 2))
   S.ostacoli.push({ x, z, w: L + .1, d: 1.5, giro }); for (const v of [-1, 1]) { const [px, pz] = P(0, v * .6); S.piani.push({ x: px, z: pz, w: L, d: .27, giro, y: .472 }) }
   S.mobili.push({ o: O, passo(g, dt, eng) {
