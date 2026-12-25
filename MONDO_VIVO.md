@@ -82,6 +82,7 @@ Basta **una** delle due strade: chiamare `persone.butta(rif, …)`, oppure manda
 - `S.fermati` è vero durante un dialogo o una missione: chi mette altro in pista (cubi, cartelli, percorsi) si fa da parte. `segnali.zitti` spegne i cartellini di gare e stelle.
 - Un dialogo occupa `incontro` (peso 1), una missione `missione` (peso 2): chi occupa con un peso più alto li chiude puliti, e la missione resta da rifare.
 - `S.R.extra.vivi.H` è il copione: `H.storia.ora` la missione in corso, `H.dialogo` il dialogo aperto. Si legge, non si scrive.
+- Chi ascolta `comando` solo per parlare lo dichiara nella funzione (`soli: ['parla', 'si', 'no']`, come in `src/copione.js`): con le levette si accendono allora solo parla, sì e no, senza mira e colpo.
 - Le missioni leggono `sparo` (spaventa il camoscio e chi pedini) e `ricercato`; non mandano `fine`.
 
 ## Misura

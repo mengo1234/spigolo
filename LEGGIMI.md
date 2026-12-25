@@ -73,7 +73,9 @@ In copertina c’è solo «Entra», che porta nel mondo aperto di Racines. La Sc
 - Contenuto: `src/trama.js` (missioni, battute, lavoretti), `src/incontri.js` (cosa può capitare e ogni quanto), `src/personaggi.js` (facce, vestiti, voci: tutti inventati).
 - Regole, senza grafica: `src/copione.js` (chi parla e quando), `src/dialogo.js`, `src/storia.js` (salvata in `io.trama`), `src/imprese.js` (le prove), `src/comparse.js`, `src/vie.js`. Per questo `node prove/storia.mjs` gioca tutta la storia in dieci secondi, senza browser.
 - Scena: `src/palco.js` tiene insieme `src/attori.js` (corpi e gesti), `src/volti.js` (labbra, occhi, denti, barbe), `src/regia.js` (camera e sottotitoli), `src/scenografia.js` (oggetti, notte, valanga, fari), `src/figure.js`.
-- Foto: `node prove/scatti-storia.mjs cartella tutte t,d,g`; volti da vicino: `node prove/facce.mjs cartella`.
+- Corpi: `src/corpo-attore.js` veste chi incontri coi corpi della gente dei rifugi (vestiti, mani, dita) e tiene la testa, le labbra, gli sci e le cadute della storia. Il vestito di ognuno è `veste` in `src/personaggi.js`. Senza `mondo.persone` resta la tuta di prima.
+- Uscendo dal mondo aperto `Palco.esci()` chiude dialogo e missione, riaccende il giorno e nasconde tutti.
+- Foto: `node prove/scatti-storia.mjs cartella tutte t,d,g` (o `lite,greta` al posto di `tutte`; `LEVA=1` con le levette, `TAVOLA=1` sullo snowboard, `DPR=2` più nitide); da vicino, senza mondo: `node prove/facce.mjs cartella [volti gesti figura vicino colli]` (`TUTA=1` mostra la tuta di prima). I fogli sono in `prove/fogli/storia-*.jpg`.
 
 **Guida** (`src/guida.js`): rete di piste e impianti, una meta sola alla volta con freccia e metri. Chi resta fermo o fuori pista viene riportato. `src/aiuto.js` rende le cose più facili dopo ogni caduta e torna indietro sciando bene. `src/primi-passi.js` insegna i sei gesti la prima volta.
 
@@ -111,7 +113,7 @@ Provato con un attore 3D dagli angoli noti ripreso da una finta fotocamera (`pro
 
 ## Prove
 
-Senza server: `node prove/cenni.mjs` (saluto, sì e no col corpo su letture vere registrate, di fronte e di fianco come sulla tavola), `node prove/storia.mjs` (la storia intera fino a ogni finale, sbagliando, riprovando, lasciando a metà, con salvataggi rotti), `node prove/maestro.mjs` (posture sbagliate, una correzione giusta) e `node prove/progressi.mjs`. Con il server: `node prove/guida.mjs` (guida, fantasma, aiuto, Giganti di Pietra, medaglie; `SOLO=guida|fantasma|aiuto|giganti|gare` per una parte sola).  `node prove/confini.mjs` controlla che storia e incontri restino nel mondo aperto. `node prove/mano.mjs` prova il gesto che salta la salita.
+Senza server: `node prove/cenni.mjs` (saluto, sì e no col corpo su letture vere registrate, di fronte e di fianco come sulla tavola), `node prove/storia.mjs` (la storia intera fino a ogni finale, sbagliando, riprovando, lasciando a metà, con salvataggi rotti), `node prove/maestro.mjs` (posture sbagliate, una correzione giusta) e `node prove/progressi.mjs`. Con il server: `node prove/guida.mjs` (guida, fantasma, aiuto, Giganti di Pietra, medaglie; `SOLO=guida|fantasma|aiuto|giganti|gare` per una parte sola).  `node prove/confini.mjs` controlla che storia e incontri restino nel mondo aperto. `LENTO=12 node prove/gesti.mjs` rallenta il video finto: serve sui computer senza scheda grafica, dove le letture sarebbero troppo poche; `SOLO=gesti|cenni` per una parte sola. `node prove/mano.mjs` prova il gesto che salta la salita.
 
 Tavola, neve e levette: `node prove/tavola.mjs`, `prove/neve.mjs`, `prove/tavola-corpo.mjs` (conti, senza server); con il server: `node prove/comandi.mjs` (gamepad finto, tocco, tastiera, menu e corpo, dalla copertina al traguardo; `node prove/comandi.mjs pad` per una parte sola) e `node prove/tavola-vera.mjs` (riconoscimento vero con l'attore di fianco). `PORTA=` cambia la porta del server.
 
