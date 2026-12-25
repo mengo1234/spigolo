@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { Bosco } from './alberi.js'
 import { Impianti, annesso, ANNESSI, inStazione } from './impianti.js'
 import { fune } from './funi.js'
+import { sostegni, quotaFune } from './linea.js'
 import { cartelliPiloni, cannoni } from './arredo.js'
 import { inverno } from './ombre.js'
 import { creaRifugio } from './rifugio.js'
@@ -10,9 +11,8 @@ import { appoggia, urtoMuri } from './appoggio.js'
 import { Paese, posaRifugi, livella } from './paese.js'
 import { Paesaggio, scaricaPaesaggio, GLSL_ROCCIA } from './paesaggio.js'
 
-const TASS = 160, ALTO = 12.6, BASSO = 8.4, DIST = 2.5, TRA = 19, SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
+const TASS = 160, DIST = 2.5, TRA = 19, SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
 export const TINTA = { blu: 0x1160c2, rossa: 0xd3231f, nera: 0x16191d }
-const pancia = (l) => Math.min(2.2, l * 0.018) // quanto la fune si abbassa in mezzo a una campata
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const caso = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n) }
 function rumore(x, z) { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (caso(i, j) * (1 - a) + caso(i + 1, j) * a) * (1 - b) + (caso(i, j + 1) * (1 - a) + caso(i + 1, j + 1) * a) * b }
@@ -346,36 +346,13 @@ export class Aperto {
 
   // ───────── Impianti di risalita
   puntoFune(imp, s) { return [imp.valle[0] + imp.ux * s, imp.valle[1] + imp.uz * s] }
-  quotaFune(imp, s) {
-    const P = imp.sostegni; let i = 0; while (i < P.length - 2 && s > P[i + 1][0]) i++
-    const a = P[i], b = P[i + 1], t = Math.min(1, Math.max(0, (s - a[0]) / (b[0] - a[0])))
-    let y = a[1] + (b[1] - a[1]) * t - pancia(b[0] - a[0]) * 4 * t * (1 - t)
-    for (const c of [imp.curve[i], imp.curve[i + 1]]) if (c) { const d = c.w - Math.abs(s - c.s); if (d > 0) y += c.delta * d * d / (4 * c.w) } // sulle rulliere la fune gira tonda, senza spigolo
-    return y
-  }
+  quotaFune(imp, s) { return quotaFune(imp.sostegni, imp.curve, s) }
   risalite() {
     const I = this.funi, M = I.m
     for (const imp of this.impianti) {
       const suolo = (s) => this.altezza(...this.puntoFune(imp, s))
       // la fune esce piatta da sotto la stazione, sale a un primo pilone basso e poi prende la sua altezza
-      const h0 = inStazione(imp), P = [[0, suolo(0) + h0], [9, suolo(9) + h0 + 0.12], [24, suolo(24) + BASSO]]
-      for (let s = 68; s < imp.L - 58; s += 68) P.push([s, suolo(s) + ALTO])
-      P.push([imp.L - 24, suolo(imp.L - 24) + BASSO], [imp.L - 9, suolo(imp.L - 9) + h0 + 0.12], [imp.L, suolo(imp.L) + h0])
-      imp.sostegni = P; imp.curve = []
-      for (let giro = 0; giro < 30; giro++) { // dove il terreno si avvicina troppo alla fune, un pilone in più
-        let peggio = 0, dove = null
-        for (let s = 26; s < imp.L - 26; s += 4) { const v = suolo(s) + 6.5 - this.quotaFune(imp, s); if (v > peggio) { peggio = v; dove = s } }
-        if (dove === null) break
-        let k = 0; while (P[k + 1][0] < dove) k++
-        P.splice(k + 1, 0, [dove, suolo(dove) + ALTO])
-      }
-      // pendenza della fune prima e dopo ogni appoggio: da qui la curva sulle rulliere e l'inclinazione delle teste
-      const pend = P.map((p, i) => {
-        if (!i || i === P.length - 1) return null
-        const a = P[i - 1], b = P[i + 1], l1 = p[0] - a[0], l2 = b[0] - p[0]
-        return [(p[1] - a[1]) / l1 + 4 * pancia(l1) / l1, (b[1] - p[1]) / l2 - 4 * pancia(l2) / l2, Math.min(3.2, l1 / 2, l2 / 2)]
-      })
-      imp.curve = P.map((p, i) => pend[i] && { s: p[0], delta: pend[i][1] - pend[i][0], w: pend[i][2] })
+      const linea = sostegni(imp, suolo, inStazione(imp)), P = linea.P; imp.sostegni = P; imp.curve = linea.curve; imp.conto = linea // piloni veri e altezze: src/linea.js
       const yaw = Math.atan2(imp.ux, imp.uz), lx = imp.uz, lz = -imp.ux
       imp.punto = (s) => this.puntoFune(imp, s); imp.quota = (s) => this.quotaFune(imp, s); imp.giro = () => yaw; imp.suolo = (x, z) => this.altezza(x, z); imp.pali = P.map(([s], i) => [s, imp.curve[i]]).slice(2, -2)
       imp.proietta = (x, z) => { const dx = x - imp.valle[0], dz = z - imp.valle[1]; return [Math.min(imp.L, Math.max(0, dx * imp.ux + dz * imp.uz)), dx * lx + dz * lz] }
