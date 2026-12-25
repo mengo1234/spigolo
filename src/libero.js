@@ -42,8 +42,10 @@ export class DiscesaLibera extends Discesa {
     this.giro = lato * presa * tiene * this.v / raggio * (this.aria ? 0.15 : 1) * (1 - 0.22 * this.fresca)
     this.rotta += this.giro * dt
     if (!this.aria) this.rotta += Math.sin(massima - this.rotta) * Math.min(1, G * 4) * 0.4 * piatti * dt // sci piatti: cercano la massima pendenza
-    // In pista, se non stai curvando, la segui: basta stare in posizione.
-    if (p.margine > -7 && piatti > 0.1 && !this.aria && !frenando(this)) {
+    // In pista, se non stai curvando, la segui: basta stare in posizione. Davanti a un trampolino vai in centro al trampolino.
+    const guida = piatti > 0.1 && !this.aria && !frenando(this), mira = guida ? M.mira?.(this.x, this.z, this.rotta) : null
+    if (mira != null) this.rotta += giro(mira - this.rotta) * Math.min(1, 3 * piatti * dt)
+    else if (guida && p.margine > -7) {
       let a = Math.atan2(p.tx, -p.tz), verso = 1
       if (Math.cos(a - this.rotta) < -0.25) { a += Math.PI; verso = -1 }
       const scarto = giro(a + limita(p.lat * verso / p.w * 1.4, -0.5, 0.5) - this.rotta)

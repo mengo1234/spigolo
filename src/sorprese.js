@@ -13,7 +13,7 @@ const profiloBox = (u) => (u < -SU || u > PIANO + GIU ? 0 : ALTO_BOX * (u < 0 ? 
 const caso = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v) }
 
 export class Sorprese {
-  constructor({ scena, altezza, piste, vicina, coperto, rifugi, libero = () => true, centro = [0, 0], salvate = [] }) {
+  constructor({ scena, altezza, piste, vicina, coperto, rifugi, libero = () => true, centro = [0, 0], salvate = [], evita = [] }) {
     Object.assign(this, { scena, altezza, vicina, coperto })
     this.prese = new Set(salvate); this.t = 0
     const liberi = this.bordi(piste, rifugi)
@@ -21,6 +21,7 @@ export class Sorprese {
     this.box = []
     // i trampolini guardano a valle (non lungo la pista, o il pendio ti porta di lato) e stanno abbastanza fuori da non farti riprendere dalla pista
     this.rampe = liberi.map((q) => this.aValle(q)).filter(Boolean).filter((_, i) => i % 2 === 0).slice(0, 26).map((q) => this.rampa(q))
+    this.evita = evita
     this.parco = this.creaParco(piste, centro, libero)
     if (this.parco.length) { this.rampe.unshift(...this.parco.map((q, i) => this.rampa(q, i + 1))); this.insegna(this.parco[0]); this.arredaParco(libero) }
     const altri = liberi.filter((q) => !this.rampe.some((r) => Math.hypot(r.x - q.x, r.z - q.z) < 25)).sort((a, b) => caso(a.k, 5) - caso(b.k, 5))
@@ -47,6 +48,9 @@ export class Sorprese {
         if (!va) continue
         const scarto = Math.max(3, p.w / 4)
         const rampe = [5, 12, 19, 26, 33].map((k) => { const [ux, uz] = verso(P[i + k - 1], P[i + k + 1]); return { x: P[i + k][0] - uz * scarto, z: P[i + k][1] + ux * scarto, tx: ux, tz: uz, scarto, largo: p.w } })
+        // lontano dalle partenze delle gare: due archi in fila confondono, e entrando nel parco partiva il cronometro
+        const porta = { x: rampe[0].x - rampe[0].tx * 16, z: rampe[0].z - rampe[0].tz * 16 }
+        if (this.evita.some(([a, b]) => [porta, ...rampe].some((q) => Math.hypot(q.x - a, q.z - b) < 50))) continue
         if (rampe.every((r) => libero(r.x, r.z))) meglio = { dist, rampe }
       }
     }
@@ -162,6 +166,19 @@ export class Sorprese {
       if (lato > 0) return profiloBox(u) * Math.min(1, lato)
     }
     return 0
+  }
+
+  /** La rotta che porta in centro al trampolino che hai davanti, se stai già andando lì: basta stare in posizione. */
+  mira(x, z, rotta) {
+    const fx = Math.sin(rotta), fz = -Math.cos(rotta)
+    for (const r of this.rampe) {
+      const dx = x - r.x, dz = z - r.z; if (Math.abs(dx) > 50 || Math.abs(dz) > 50) continue
+      const u = dx * r.tx + dz * r.tz, v = dx * r.tz - dz * r.tx
+      if (u < -45 || u > LUNGO / 2 || Math.abs(v) > 5 || fx * r.tx + fz * r.tz < 0.75) continue
+      const a = u + 7 // un punto sull'asse del trampolino, qualche metro più avanti
+      return Math.atan2(r.x + r.tx * a - x, z - r.z - r.tz * a)
+    }
+    return null
   }
 
   /** Metri al ciglio del trampolino che stai puntando, altrimenti null. */
