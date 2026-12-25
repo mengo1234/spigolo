@@ -317,7 +317,8 @@ function facciate() {
   }
   mk.putImageData(n, 0, 0)
   const tex = (img, colore) => { const t = new THREE.CanvasTexture(img); if (colore) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t }
-  return { map: tex(c, true), normalMap: tex(m), emissiveMap: tex(cl, true) }
+  const luci = document.createElement('canvas'); luci.width = W; luci.height = H; luci.getContext('2d').drawImage(cl, 0, 0, W, H) // le luci bastano a metà risoluzione (meno memoria)
+  return { map: tex(c, true), normalMap: tex(m), emissiveMap: tex(luci, true) }
 }
 
 /** Un mucchio di triangoli dello stesso materiale: posizione, colore e, per le facciate, il punto del disegno. */
