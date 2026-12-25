@@ -81,12 +81,14 @@ export class Animali {
       const fermo = this.accanto(c, 9, 24, r); if (!fermo) continue
       this.gruppi.push({ s: 'gracchio', x: fermo[0], z: fermo[1], n: 6 + Math.floor(r() * 4), seme: Math.floor(r() * 1e9), acceso: false, lista: [], casa: c, vola: 0 })
       const cani = this.gruppi.filter((g) => g.s === 'cane'), q = this.accanto(c, 13, 27, r, 2.2); if (cani.length < 4 && q && cani.every((g) => Math.hypot(g.x - q[0], g.z - q[1]) > 200)) { this.gruppi.push({ s: 'cane', x: q[0], z: q[1], n: 1, seme: Math.floor(r() * 1e9), acceso: false, lista: [], casa: c }); continue }
-      const ladre = this.gruppi.filter((g) => g.s === 'volpe' && g.casa); if (ladre.length < 3) for (let k = 0; k < 40; k++) { const a = r() * 6.283, d = 34 + 26 * r(), x = c.p[0] + Math.cos(a) * d, z = c.p[1] + Math.sin(a) * d; if (this.sgombro(x, z, 7) && !M.urto(x, z)) { this.gruppi.push({ s: 'volpe', x, z, x0: x, z0: z, n: 1, seme: Math.floor(r() * 1e9), acceso: false, lista: [], casa: c, tavola: fermo, verso: 0, presto: 0 }); break } }
+      const ladre = this.gruppi.filter((g) => g.s === 'volpe' && g.casa); if (ladre.length < 3) for (let k = 0; k < 120; k++) { const a = r() * 6.283, d = 32 + 22 * r(), x = c.p[0] + Math.cos(a) * d, z = c.p[1] + Math.sin(a) * d; if (this.sgombro(x, z, 7) && !M.urto(x, z) && this.strada(x, z, fermo[0], fermo[1])) { this.gruppi.push({ s: 'volpe', x, z, x0: x, z0: z, n: 1, seme: Math.floor(r() * 1e9), acceso: false, lista: [], casa: c, tavola: fermo, verso: 0, presto: 0 }); break } }
     }
     // l'aquila gira sulle creste
     const cime = M.impianti.map((i) => i.monte).filter((p) => p).sort((a, b) => M.grezza(b[0], b[1]) - M.grezza(a[0], a[1])), scelte = []
     for (const p of cime) if (scelte.length < 4 && scelte.every((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) > 700)) { scelte.push(p); this.gruppi.push({ s: 'aquila', x: p[0], z: p[1], n: 1, seme: Math.floor(r() * 1e9), acceso: false, lista: [] }) }
   }
+  /** C'è strada dritta fra due punti, senza muri né tavoli in mezzo? */
+  strada(x, z, u, w) { const l = Math.hypot(u - x, w - z), n = Math.ceil(l / 0.8); for (let i = 1; i < n; i++) if (this.mondo.urto(x + (u - x) * i / n, z + (w - z) * i / n)) return false; return true }
   /** Un posto libero vicino a un rifugio, fuori dai muri e dalla pista e non in mezzo a chi balla. */
   accanto(c, da, a, r, aria = 0) {
     for (let k = 0; k < 60; k++) { const w = r() * 6.283, d = da + (a - da) * (k / 60) + 2 * r(), x = c.p[0] + Math.cos(w) * d, z = c.p[1] + Math.sin(w) * d; if (this.margine(x, z) < -3 && !this.mondo.urto(x, z) && this.pende(x, z, 2) < 0.4 && (!aria || ![0, 1, 2, 3, 4, 5, 6, 7].some((q) => this.mondo.urto(x + Math.cos(q * 0.785) * aria, z + Math.sin(q * 0.785) * aria))) && this.feste.every((f) => Math.hypot(f.x - x, f.z - z) > Math.max(f.w ?? 10, f.d ?? 10) * 0.62)) return [x, z] }
