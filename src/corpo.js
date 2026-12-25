@@ -120,10 +120,13 @@ export class Corpo {
     return { img, w, aspetto: this.aspetto, t }
   }
 
+  /** I punti di questo istante, dentro il limite di quanto ci si fida ad andare avanti. */
+  anticipa(ora) { return this.fra(this.t + limita(ora - this.t, 0, ANTICIPO), OSA) }
+
   /** Le misure di questo istante, non quelle dell'ultima foto: recupera il tempo di fotocamera e riconoscimento. */
   adesso(ora, profilo = false) {
     if (!this.fili || !(profilo || this.dritto)) return null
-    const c = this.fra(this.t + limita(ora - this.t, 0, ANTICIPO), OSA); return profilo ? this.profilo(c) : this.misura(c)
+    const c = this.anticipa(ora); return profilo ? this.profilo(c) : this.misura(c)
   }
 
   /** Il modello ogni tanto scambia destra e sinistra (di lato, o a gambe vicine): se i punti tornano al loro posto scambiandoli, si scambiano. */
