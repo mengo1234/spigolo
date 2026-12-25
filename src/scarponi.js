@@ -25,14 +25,14 @@ function manica(anelli, lato, { quadro = [0.86, 0.6], rilievo = null, da = 0 } =
   return S
 }
 /** Un telo sulla superficie: `dove(u, v)` dice [t, a]; `alto` quanto sta sopra; il bordo scende morbido fino alla superficie. q dà la distanza dal bordo, per le cuciture. */
-export function telo(o, S, dove, nu, nv, alto, cosa, colore, { orlo = 0.006, chiusi = [1, 1, 1, 1], gonfio = 0, uv = null, tutto = false, rovescio = false } = {}) {
+export function telo(o, S, dove, nu, nv, alto, cosa, colore, { orlo = 0.006, chiusi = [1, 1, 1, 1], gonfio = 0, uv = null, tutto = false, rovescio = false, fondo = -0.0008 } = {}) {
   const k = [1, 0.62, 0.4][o.livello]; nu = Math.max(2, Math.round(nu * k)); nv = Math.max(2, Math.round(nv * k)); const P = [], N = [], U = [], Q = [], I = [], w = nv + 1, base = []
   for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const u = i / nu, v = j / nv, [t, a] = dove(u, v); base.push([t, a, S(t, a)]) }
   const at = (i, j) => base[i * w + j][2], riga = Array.from({ length: nv + 1 }, () => 0), Lu = [], Lv = []
   for (let i = 0; i <= nu; i++) { let l = 0; for (let j = 0; j <= nv; j++) { if (i) riga[j] += at(i, j).distanceTo(at(i - 1, j)); if (j) l += at(i, j).distanceTo(at(i, j - 1)); Lu.push(riga[j]); Lv.push(l) } }
   for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
     const q = i * w + j, [t, a] = base[q], d = Math.min(chiusi[0] ? Lu[q] : 9, chiusi[1] ? riga[j] - Lu[q] : 9, chiusi[2] ? Lv[q] : 9, chiusi[3] ? Lv[i * w + nv] - Lv[q] : 9), e = limita(d / orlo, 0, 1), h = typeof alto === 'function' ? alto(i / nu, j / nv) : alto
-    const p = S(t, a, -0.0008 + (h + 0.0008) * Math.sqrt(1 - (1 - e) ** 2) + gonfio * dolce(0, 0.018, d)); P.push(p.x, p.y, p.z); N.push(0, 0, 0); if (uv) U.push(...uv(i / nu, j / nv)); else U.push(Lu[q], Lv[q]); Q.push(tutto ? 0 : 1 - limita(d / 0.0125, 0, 1))
+    const p = S(t, a, fondo + (h - fondo) * Math.sqrt(1 - (1 - e) ** 2) + gonfio * dolce(0, 0.018, d)); P.push(p.x, p.y, p.z); N.push(0, 0, 0); if (uv) U.push(...uv(i / nu, j / nv)); else U.push(Lu[q], Lv[q]); Q.push(tutto ? 0 : 1 - limita(d / 0.0125, 0, 1))
   }
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * w + j, b = a + 1, c = a + w, d = c + 1; I.push(a, b, c, b, d, c) }
   // il verso giusto lo dice la superficie
@@ -126,6 +126,7 @@ export function geometriaSci(id, lato, livello = 0) {
   const k = D.gara ? 0.955 : D.tondo ? 1.03 : 1, A = [[0.095, -0.1838, 0.079, -0.1838, 0.006, 0], [0.108, -0.1812, 0.0725, -0.1808, 0.034, 0.06], [0.1185, -0.173, 0.071, -0.174, 0.0468, 0.1], [0.1275, -0.151, 0.07, -0.152, 0.0528, 0.15], [0.1355, -0.119, 0.07, -0.12, 0.0562, 0.2], [0.148, -0.082, 0.07, -0.077, 0.0555, 0.26], [0.164, -0.05, 0.07, -0.02, 0.0515, 0.28], [0.178, -0.0305, 0.07, 0.055, 0.0485, 0.24], [0.187, -0.021, 0.072, 0.112, 0.047, 0.16], [0.193, -0.015, 0.088, 0.1455, 0.0475, 0.1], [0.2, -0.0125, 0.12, 0.149, 0.0498, 0.02], [0.207, -0.013, 0.157, 0.13, 0.0505, 0], [0.216, -0.013, 0.196, 0.106, 0.049, 0]].map((r) => [r[0], r[1], r[2], r[3], r[4] * k, r[5], -0.0025 * Math.max(0, -r[1] / 0.18)])
   const S = manica(A, lato, { quadro: [D.tondo ? 0.86 : 0.74, 0.52], rilievo: sovr, da: 1 }), tutto = (t0, t1) => (u, v) => [t0 + (t1 - t0) * u, -P2 + v * Math.PI * 2]
   telo(o, S, tutto(-1, S.fine), 46, 52, 0, C.guscio, D.guscio, { chiusi: [0, 0, 0, 0], tutto: true })
+  telo(o, S, (u, v) => [S.fine - 3 + 3 * u, v * Math.PI * 2], 3, 26, -0.0005, C.stoffa, D.scuro, { chiusi: [0, 0, 0, 0], tutto: true, rovescio: true }) // la fodera del collo
   // riparo sulla punta e sul tallone, di un'altra plastica
   telo(o, S, (u, v) => [-1 + u * (3.1 + 0.45 * Math.cos((v - 0.5) * 6.28)), -0.25 + v * (Math.PI + 0.5)], 14, 32, 0.0014, C.plastica, D.scuro, { chiusi: [0, 1, 1, 1] })
   telo(o, S, (u, v) => [7.2 + u * 2.7, Math.PI + 0.42 + v * (Math.PI - 0.84)], 12, 30, 0.0017, C.plastica, D.scuro)
@@ -149,6 +150,7 @@ export function geometriaSci(id, lato, livello = 0) {
   const falda = (v) => 0.0016 + 0.0024 * dolce(0.02, 0.2, v) + 0.0022 * dolce(0.8, 0.9, v)
   telo(o, K, (u, v) => { const a = inizio + v * giro; return [basso(a) + (alto(a) - basso(a)) * u, a] }, 26, 72, (u, v) => falda(v) + 0.0011 * Math.exp(-(((u - 0.06) / 0.03) ** 2)), C.guscio, D.gambale, { orlo: 0.0022 })
   telo(o, K, (u, v) => { const a = inizio + v * giro; return [alto(a) - 0.2 - 0.9 * u, a] }, 4, 40, -0.0008, C.plastica, D.scuro, { chiusi: [0, 0, 0, 0] }) // la parete di dentro
+  telo(o, K, (u, v) => { const a = v * Math.PI * 2; return [basso(a) + 0.03 + 4 * u, a] }, 3, 26, -0.0004, C.stoffa, D.scuro, { chiusi: [0, 0, 0, 0], tutto: true, rovescio: true }) // la fodera: quando il gambale si apre non si vede il vuoto
   // rinforzo dietro, vite della flessione o leva per camminare
   telo(o, K, (u, v) => [1.1 + u * 4.6, Math.PI * 1.5 - 0.62 + v * 1.24 * (1 - 0.35 * u)], 20, 14, 0.0058, C.plastica, D.scuro)
   if (D.cammina) o.sopra(K.qui(2.3, Math.PI * 1.5, 0.007), () => { o.scatola(0.02, 0.006, 0.052, C.vernice, D.acceso, 0, 0.003, 0, 0, 0, 0, 0.002); o.scatola(0.012, 0.004, 0.018, C.metallo, 0xb8bec4, 0, 0.0065, 0.014, 0, 0, 0, 0.0015) })

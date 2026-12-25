@@ -153,9 +153,9 @@ export class Officina {
       const t = i / passi, p = c.getPointAt(t), tg = c.getTangentAt(t), l = new THREE.Vector3(0, 0, 1).addScaledVector(tg, -tg.z).normalize(), f = new THREE.Vector3().crossVectors(l, tg).normalize(), w = (typeof larga === 'function' ? larga(t) : larga) / 2, s = (typeof spessa === 'function' ? spessa(t) : spessa) / 2
       for (let j = 0; j < k; j++) { const [a, b] = prof[j % prof.length]; P.push(p.x + l.x * a * w + f.x * b * s, p.y + l.y * a * w + f.y * b * s, p.z + l.z * a * w + f.z * b * s); N.push(0, 0, 0); U.push(t * L, a * w); Q.push(b > 0 ? a : 0) }
     }
-    for (let i = 0; i < passi; i++) for (let j = 0; j < k - 1; j++) { const a = i * k + j, b = a + 1, d = a + k, e = d + 1; I.push(a, d, b, b, d, e) }
-    normali(P, N, I); const s = Q.length; for (let i = 0; i <= passi; i++) for (let q = 0; q < 3; q++) { const a = i * k * 3 + q, b = a + (k - 1) * 3, v = N[a] + N[b]; N[a] = N[b] = v }
-    for (const [i, v] of [[0, 1], [passi, -1]]) { const da = P.length / 3; for (let j = 0; j < k - 1; j++) { const a = (i * k + j) * 3; P.push(P[a], P[a + 1], P[a + 2]); N.push(N[a], N[a + 1], N[a + 2]); U.push(0, 0); Q.push(0) } for (let j = 1; j < k - 2; j++) I.push(...(v > 0 ? [da, da + j, da + j + 1] : [da, da + j + 1, da + j])) } void s
+    for (let i = 0; i < passi; i++) for (let j = 0; j < k - 1; j++) { const a = i * k + j, b = a + 1, d = a + k, e = d + 1; I.push(a, b, d, b, e, d) }
+    normali(P, N, I); for (let i = 0; i <= passi; i++) for (let q = 0; q < 3; q++) { const a = i * k * 3 + q, b = a + (k - 1) * 3, v = N[a] + N[b]; N[a] = N[b] = v }
+    for (const [i, v] of [[0, 1], [passi, -1]]) { const da = P.length / 3; for (let j = 0; j < k - 1; j++) { const a = (i * k + j) * 3; P.push(P[a], P[a + 1], P[a + 2]); N.push(N[a], N[a + 1], N[a + 2]); U.push(0, 0); Q.push(0) } for (let j = 1; j < k - 2; j++) I.push(...(v < 0 ? [da, da + j, da + j + 1] : [da, da + j + 1, da + j])) }
     return this.aggiungi(P, N, I, cosa, colore, U, Q)
   }
   /** La maglia finita; `forme`: quante forme deve avere (per unirla a una lamina). */

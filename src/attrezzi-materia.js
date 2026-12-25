@@ -20,7 +20,7 @@ export function tramaUsura() {
 const sost = (s, dove, che) => { if (!s.includes(dove)) throw new Error('[attrezzi] manca ' + dove); return s.replace(dove, () => che) }
 /** map: la grafica (metà sinistra dorso, metà destra soletta; dove è trasparente si vede il carbonio). neve e consumo: 0..1, si cambiano al volo in userData. */
 export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5 } = {}) {
-  const m = new THREE.MeshPhysicalMaterial({ map, vertexColors: true, roughness: 0.4, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.07 }), U = m.userData.U = { uUsura: { value: tramaUsura() }, uNeve: { value: neve }, uConsumo: { value: consumo }, uPieghe: { value: 0.25 } } // pieghe: quanto è flessa la caviglia dello scarpone morbido (0..1)
+  const m = new THREE.MeshPhysicalMaterial({ map, vertexColors: true, roughness: 0.4, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.07, side: THREE.DoubleSide, shadowSide: THREE.BackSide }), U = m.userData.U = { uUsura: { value: tramaUsura() }, uNeve: { value: neve }, uConsumo: { value: consumo }, uPieghe: { value: 0.25 } } // pieghe: quanto è flessa la caviglia dello scarpone morbido (0..1)
   m.userData.alleggerisci = true // sciatore.js: ai telefoni deboli toglie smalto e particolari (define LEGGERA)
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U)

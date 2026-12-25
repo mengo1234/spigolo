@@ -69,11 +69,13 @@ const base4 = new THREE.Matrix4()
 const terna = (x, y) => { const a = x.clone().normalize(), z = V().crossVectors(a, y).normalize(), u = V().crossVectors(z, a); return new THREE.Quaternion().setFromRotationMatrix(base4.makeBasis(a, u, z)) }
 /** Come sta il piede in caduta: punta verso `punta`, gambale sulla tibia (un po' piegato in avanti, come nello scarpone). */
 function assettoPiede(punta, tibia) {
-  const f = punta.normalize(), u = tibia.normalize().addScaledVector(f, -0.3); u.addScaledVector(f, -u.dot(f))
+  const f = punta.normalize(), u = tibia.normalize().clone().addScaledVector(f, -0.3); u.addScaledVector(f, -u.dot(f))
   if (u.lengthSq() < 0.01) u.set(0, 1, 0).addScaledVector(f, -f.y)
-  const z = f.negate(); u.normalize()
-  return new THREE.Quaternion().setFromRotationMatrix(base4.makeBasis(V().crossVectors(u, z), u, z))
+  // lo scarpone lascia andare la tibia solo fra dritta e mezza flessione: oltre si gira il piede, con lo sci finché può, poi scatta l'attacco e lo sci resta dov'è
+  u.normalize(); const pende = Math.atan2(tibia.dot(f) + 0.3, tibia.dot(u)), gira = limita(pende, 0.14, 0.62) - pende, insieme = limita(gira, -0.05, 0.3), z = f.negate()
+  const q = new THREE.Quaternion().setFromRotationMatrix(base4.makeBasis(V().crossVectors(u, z), u, z)); return { q: q.multiply(QX(gira)), molla: gira - insieme }
 }
+const ASSE_X = new THREE.Vector3(1, 0, 0), QX = (a) => new THREE.Quaternion().setFromAxisAngle(ASSE_X, a)
 
 const tra = (tab, t) => { let i = 0; while (i < tab.length - 2 && t > tab[i + 1][0]) i++; const a = tab[i], b = tab[i + 1], k = limita((t - a[0]) / (b[0] - a[0]), 0, 1), q = k * k * (3 - 2 * k); return [a[1] + (b[1] - a[1]) * q, a[2] + (b[2] - a[2]) * q] }
 /** Punti lungo a→b→c con lo spigolo in b ammorbidito. */
@@ -226,7 +228,7 @@ export class Sciatore {
       // Spazzaneve: punte vicine, code larghe e sci sulle lamine interne. Le punte restano a una spanna, senza incrociarsi.
       const conv = verso * Math.asin(limita((Math.abs(st.x) - 0.06) / 0.9, 0, 0.36)) * spazza * (1 - k), giu = Math.asin(limita(alza[i] * 0.55, 0, 0.22))
       const P = this.piedi[i]; P.rotation.set(-giu + 0.12 * apre * (i ? 1 : 0.6), conv - verso * (0.3 * apre + (passo[i]?.apri ?? 0)), -e * R * (i === (lato > 0 ? 1 : 0) ? 0.94 : 1) + verso * (0.17 * spazza + 0.36 * apre + (passo[i]?.lamina ?? 0)))
-      const scarico = limita(Math.max(alza[i] * 12, tira * 9, apre * 3), 0, 1); this.attrezzi.piega(P, P.rotation.z, limita(p.fresca ?? 0, 0, 1), scarico, 1 - k); this.attrezzi.apri(P, limita(C ? C.sganci[i] * 5 : 0, 0, 1))
+      const scarico = limita(Math.max(alza[i] * 12, tira * 9, apre * 3), 0, 1); this.attrezzi.piega(P, P.rotation.z, limita(p.fresca ?? 0, 0, 1), scarico, 1 - k)
       P.position.set(st.x - Math.sin(conv) * TALLONE, this.attrezzi.spigolo(P.rotation.z) + alza[i] + tira - SUOLA_SCI * (p.scalzo ?? 0), st.z - Math.cos(conv) * TALLONE)
       return conv
     })
@@ -258,18 +260,18 @@ export class Sciatore {
       const polo = V(Math.sin(e * R) * 0.35 + (i ? 0.05 : -0.05) - (i ? 0.3 : -0.3) * spazza, 0.1, -1)
       if (C) polo.lerp(vec(C.gi[i]), k)
       let gi = piegaIn(ank[i], cav[i], COSCIA, TIBIA, polo)
-      const P = this.piedi[i]
+      const P = this.piedi[i], lascia = { q: new THREE.Quaternion(), p: V(), quanto: 0 } // lascia: dove sta lo sci rispetto allo scarpone quando l'attacco è scattato
       if (C?.fissi) { P.quaternion.copy(C.fissi[i]); P.position.copy(st).sub(V(0, SUOLA, TALLONE).applyQuaternion(P.quaternion)) } // legati alla tavola (tavola-posa.js)
       else if (C) { // lo scarpone segue la tibia e la punta dello sci va dove dice la caduta; niente sci sotto la neve
         const diritto = P.quaternion.clone(), pos = P.position.clone(), sganciato = C.sganci[i] > 0.5
-        for (let giro = 0; giro < 2; giro++) {
-          P.quaternion.copy(diritto).slerp(assettoPiede(vec(C.sc[i]), gi.clone().sub(st)), k)
+        for (let giro = 0, su = 0; giro < 4; giro++) {
+          const { q, molla } = assettoPiede(vec(C.sc[i]), gi.clone().sub(st)), perno = V(0, SUOLA_SCI, molla < 0 ? -0.186 : 0.169); P.quaternion.copy(diritto).slerp(q, k); lascia.q.copy(QX(-molla * k)); lascia.p.copy(perno).sub(perno.clone().applyQuaternion(lascia.q)); lascia.quanto = Math.abs(molla) * k
           P.position.copy(pos).lerp(st.clone().sub(V(0, SUOLA, TALLONE).applyQuaternion(P.quaternion)), k)
-          let sotto = 0
+          let sotto = 9
           const F = this.attrezzi.F
-          for (const z of sganciato ? [-0.17, 0.16] : [-F.avanti * 0.97, -0.5, 0, 0.45, F.dietro * 0.97]) for (const x of [-0.045, 0.045]) sotto = Math.min(sotto, V(x, sganciato ? SUOLA_SCI : 0, z).applyQuaternion(P.quaternion).y + P.position.y)
-          if (giro || sotto > -0.01) { P.position.y -= sotto * k; break }
-          st.y -= sotto * k; gi = piegaIn(ank[i], st, COSCIA, TIBIA, polo)
+          for (const z of sganciato ? [-0.17, 0.16] : [-F.avanti * 0.97, -0.5, 0, 0.45, F.dietro * 0.97]) for (const x of [-0.045, 0.045]) { const v = V(x, sganciato ? SUOLA_SCI : 0, z); if (!sganciato) v.applyQuaternion(lascia.q).add(lascia.p); sotto = Math.min(sotto, v.applyQuaternion(P.quaternion).y + P.position.y) }
+          const alza = Math.max(0, su - sotto) - su; if (giro > 2 || Math.abs(alza) < 0.004) { P.position.y += alza * k; break } // sale quanto serve perché niente entri nella neve, e ridiscende se il piede si è girato
+          su += alza; st.y += alza * k; gi = piegaIn(ank[i], st, COSCIA, TIBIA, polo)
         }
         if (gi.y < 0.085) gi = piegaIn(ank[i], st, COSCIA, TIBIA, polo.clone().setY(polo.y + 1.2))
       }
@@ -281,10 +283,11 @@ export class Sciatore {
       const sci = P.userData.sci, via = C ? C.sganci[i] : 0
       if (via > 0) {
         const S = C.sciVia?.[i], mira = S ? vec(S.p) : V(verso * 0.82 + C.lato * 0.12, 0.012, (i ? 0.15 : 0.6) + limita(C.s * 0.16, 0, 1)), gira = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, S ? S.giro : i ? 0.55 : -0.85, 0))
-        const dove = P.position.clone().lerp(mira, via); dove.y += (C.t < 1.5 ? 0.22 : 0.02) * Math.sin(Math.PI * via) // quando lo riprendi striscia sulla neve fin sotto lo scarpone
+        const qs = P.quaternion.clone().multiply(lascia.q), dove = lascia.p.clone().applyQuaternion(P.quaternion).add(P.position).lerp(mira, via); dove.y += (C.t < 1.5 ? 0.22 : 0.02) * Math.sin(Math.PI * via) // quando lo riprendi striscia sulla neve fin sotto lo scarpone
         const inv = P.quaternion.clone().invert()
-        sci.quaternion.copy(inv).multiply(P.quaternion.clone().slerp(gira, via)); sci.position.copy(dove.sub(P.position).applyQuaternion(inv))
-      } else { sci.position.set(0, 0, 0); sci.quaternion.identity() }
+        sci.quaternion.copy(inv).multiply(qs.slerp(gira, via)); sci.position.copy(dove.sub(P.position).applyQuaternion(inv))
+      } else { sci.position.copy(lascia.p); sci.quaternion.copy(lascia.q) }
+      this.attrezzi.apri(P, limita(Math.max(via * 5, lascia.quanto * 5), 0, 1))
     }
     // Busto: dal bordo della giacca al collo
     const giu = anche.clone().addScaledVector(su, -0.13).lerp(ginocchia[0].clone().add(ginocchia[1]).multiplyScalar(0.5), 0.13)

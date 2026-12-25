@@ -6,7 +6,7 @@ import { limita } from './corpo.js'
 import { BRACCIA } from './sciatore.js'
 import { DURATA } from './caduta.js'
 import { faccia } from './tavola.js'
-import { PASSO, Tavola, giroPiede } from './tavola-3d.js'
+import { INDIETRO, PASSO, Tavola, giroPiede } from './tavola-3d.js'
 
 const R = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), COSCIA = 0.44, TIBIA = 0.43, SUOLA = 0.13, TALLONE = 0.055
 const dolce = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, tra = (a, b, k) => a + (b - a) * k
@@ -136,12 +136,12 @@ export class Posa {
   metti(p, f, F, d) {
     const S = (a) => V(a[0] * F, a[1], a[2]), D = F > 0 ? 0 : 1, I = 1 - D // D: quale piede (0 sinistro, 1 destro) sta davanti
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(f.t[0] * R, f.t[1] * R * F, f.t[2] * R * F, 'YXZ')), c = S(f.c); if (f.gira) q1.setFromAxisAngle(Y, f.gira * R * F)
-    // la lamina non entra nella neve: se serve la tavola sale
-    if (!f.diritto && !d?.aria) { const T = this.T; let sotto = 0; for (const x of [-T.larga, T.larga]) for (const z of [-0.55, 0.55]) sotto = Math.min(sotto, V(x, 0, z).applyQuaternion(q).y + c.y); c.y -= Math.min(0, sotto + 0.005 * Math.min(1, Math.abs(f.t[2]) / 17)) }
-    const zeta = [], gira = [], fissi = [], piedi = [], SOPRA = this.T.sopra
-    for (const i of [0, 1]) { const davanti = i === D; zeta[i] = davanti ? -PASSO : PASSO; gira[i] = giroPiede(F, davanti); fissi[i] = q.clone().multiply(q2.setFromAxisAngle(Y, gira[i])); piedi[i] = V(0, SOPRA - 0.0, zeta[i]).applyQuaternion(q).add(c).add(V(0, SUOLA - SOPRA + 0.0, TALLONE).applyQuaternion(fissi[i])).add(V(0, SOPRA, 0).applyQuaternion(q)) }
+    const SOPRA = this.T.sopra // la lamina non entra nella neve: se serve la tavola sale
+    if (!f.diritto && !d?.aria) { const T = this.T; let sotto = 0; for (const x of [-T.larga, T.larga]) for (const z of [-0.55, 0.55]) sotto = Math.min(sotto, V(x, 0, z).applyQuaternion(q).y + c.y); if (d?.caduta) for (const x of [-0.165, 0.165]) for (const z of [-PASSO, PASSO]) sotto = Math.min(sotto, V(x, SOPRA + 0.012, z).applyQuaternion(q).y + c.y); c.y -= Math.min(0, sotto + 0.005 * Math.min(1, Math.abs(f.t[2]) / 17)) }
+    const aperti = [0, 0], zeta = [], gira = [], fissi = [], piedi = []
+    for (const i of [0, 1]) { const davanti = i === D; zeta[i] = davanti ? -PASSO : PASSO; gira[i] = giroPiede(F, davanti); fissi[i] = q.clone().multiply(q2.setFromAxisAngle(Y, gira[i])); piedi[i] = V(0, SOPRA - 0.0, zeta[i]).applyQuaternion(q).add(c).add(V(0, SUOLA - SOPRA + 0.0, TALLONE + INDIETRO).applyQuaternion(fissi[i])).add(V(0, SOPRA, 0).applyQuaternion(q)) }
     for (const [L, I] of [[f.libero, 1 - D], [f.avanti, D]]) if (L) { // il piede fuori dall'attacco
-      const qa = new THREE.Quaternion().setFromEuler(new THREE.Euler(-L.alza, L.giro * R * F, 0, 'YXZ')); fissi[I].slerp(qa, L.w); piedi[I].lerp(S(L.p).add(V(0, SUOLA, TALLONE).applyQuaternion(qa)), L.w)
+      aperti[I] = Math.min(1, L.w * 1.6);      const qa = new THREE.Quaternion().setFromEuler(new THREE.Euler(-L.alza, L.giro * R * F, 0, 'YXZ')); fissi[I].slerp(qa, L.w); piedi[I].lerp(S(L.p).add(V(0, SUOLA, TALLONE).applyQuaternion(qa)), L.w)
     }
     const o = { a: S(f.a), su: S(f.su), fr: S(f.fr), m: [], g: [], gi: [] }; for (const n of ['m', 'g', 'gi']) { o[n][D] = S(f[n][0]); o[n][I] = S(f[n][1]) }
     if (f.mie && !f.w) this.tueBraccia(p, o)
@@ -155,7 +155,7 @@ export class Posa {
     const A = (v) => [v.x, v.y, v.z], C = this.C ??= { k: 1, sganci: [0, 0], cadute: [0, 0], sc: [[0, 0, -1], [0, 0, -1]], as: [[0, -1, 0], [0, -1, 0]] }
     Object.assign(C, { a: A(o.a), su: A(o.su), fr: A(o.fr), m: o.m.map(A), g: o.g.map(A), gi: o.gi.map(A), p: piedi.map(A), te: [f.te[0], f.te[1] * F], fissi, t: d?.caduta ? d.caduta.t : 9, s: d?.caduta?.s ?? 0, lato: F, causa: d?.caduta?.causa })
     this.T.metti(true); this.tu.applica({ ...p, spigolo: 0, spazza: 0, apre: 0, raccolta: 0, presa: null, caduto: C })
-    Object.assign(this.o, { centro: c, q, z: zeta, gira, rovescia: d?.fakie, curva: f.curva, galla: f.galla, carica: f.carica, scarico: f.scarico }); this.T.segui(this.o)
+    Object.assign(this.o, { aperti, centro: c, q, z: zeta, gira, rovescia: d?.fakie, curva: f.curva, galla: f.galla, carica: f.carica, scarico: f.scarico }); this.T.segui(this.o)
   }
 
   /** In modalità corpo le braccia sono le tue: la camera ti vede di fianco, quindi il verso della corsa è lo stesso degli sci. */

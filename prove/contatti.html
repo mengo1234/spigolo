@@ -1,0 +1,46 @@
+<!doctype html><meta charset=utf8><canvas id=c></canvas>
+<script type=module>
+// Gli attrezzi toccano davvero? In ogni posa: sci e tavola sulla neve, suole a terra, e nessun buco fra pantalone, ghetta, scarpone e attacco
+// (tutto si disegna nero e il ROVESCIO delle superfici rosso: se da sotto, di fianco o da dietro si vede rosso, c'è un buco). Con prove/contatti.mjs
+import * as THREE from 'three'
+import { Sciatore, posaIdeale, BRACCIA } from '../src/sciatore.js'
+import { Posa } from '../src/tavola-posa.js'
+import { posaCaduta } from '../src/caduta.js'
+const W = 300, r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: false, preserveDrawingBuffer: true }); r.setSize(W, W, false); r.toneMapping = THREE.NoToneMapping
+const s = new THREE.Scene(), tu = window.tu = new Sciatore('tu'), P = new Posa(tu), cam = new THREE.PerspectiveCamera(30, 1, 0.05, 20); s.add(tu.gruppo); s.add(new THREE.HemisphereLight(0xffffff, 0x99aabb, 2.4)); const sole = new THREE.DirectionalLight(0xffffff, 2.2); sole.position.set(2, 3, 1); s.add(sole)
+const mondo = { altezza: () => 0, normale: () => new THREE.Vector3(0, 1, 0) }; await tu.pronto; await new Promise((q) => setTimeout(q, 300))
+const sci = (p) => () => { P.T.metti(false); tu.applica({ ...posaIdeale(p.spigolo ?? 0), braccia: BRACCIA, ...p }) }
+const cade = (causa, t) => () => { P.T.metti(false); tu.applica(posaCaduta({ ...posaIdeale(0), braccia: BRACCIA }, { t, causa, lato: 1, s: 2, v0: 11 })) }
+const tav = (d, p = {}, e) => () => { P.F = 1; P.testa = -62; P.apre = 24; P.prima = null; P.applica({ ...posaIdeale(0), braccia: BRACCIA, ...p }, d && { v: 12, spigolo: 0, piega: 0, guardia: 'regular', fakie: false, fresca: 0, ...d }, 0, e) }
+const passo = (f) => sci({ scalzo: 1, piega: 24, bustoAvanti: 10, base: 0.65, passi: [0, 1].map((i) => 0.3 * Math.sin(f + i * Math.PI)), alzaS: 0.13 * Math.max(0, Math.cos(f)), alzaD: 0.13 * Math.max(0, Math.cos(f + Math.PI)) })
+/** nome: [posa, che cosa deve toccare] — 'neve' sci o tavola, 'suola' lo scarpone, 'aria' niente, 'giu' solo non entrare nella neve */
+const POSE = {
+  dritto: [sci({ piega: 8 }), 'neve'], pronto: [sci({}), 'neve'], uovo: [sci({ piega: 98, bustoAvanti: 70, uovo: 1 }), 'neve'], accosciato: [sci({ piega: 105 }), 'neve'], lamina30: [sci({ spigolo: 30 }), 'neve'], lamina58: [sci({ spigolo: -58 }), 'neve'], spazzaneve: [sci({ spazza: 1 }), 'neve'], fresca: [sci({ fresca: 1 }), 'neve'], salto: [sci({ raccolta: 1, tocca: 0.5 }), 'aria'],
+  seggiovia: [sci({ piega: 98, bustoAvanti: 8 }), 'neve'], ...Object.fromEntries([0, 0.8, 1.6, 2.4, 3.1, 4.7].map((f) => ['passo' + f, [passo(f), 'suola']])),
+  ...Object.fromEntries(['urto', 'interno', 'avanti', 'busto'].flatMap((c) => [0.3, 0.9, 1.7, 2.6].map((t) => [`${c}${t}`, [cade(c, t), 'giu']]))),
+  tPronto: [tav({}), 'neve'], tPunte: [tav({ spigolo: 45, piega: 40 }), 'neve'], tTalloni: [tav({ spigolo: -45, piega: -40 }), 'neve'], tGiu: [tav({ carica: 1 }, { piega: 100 }), 'neve'], tFresca: [tav({ fresca: 1 }), 'neve'], tIndietro: [tav({ fakie: true, spigolo: 20 }), 'neve'], tPresa: [tav({ aria: 0.5, trick: { fatto: true, aria: 0.5, t: { presa: 'indy' } } }, { raccolta: 0.8, tocca: 0.6 }), 'aria'], tSpinge: [tav({ piedeFuori: 1, passata: 0.25, v: 2 }), 'neve'], tSeduto: [tav(null, {}, { seduto: 1 }), 'aria'],
+  ...Object.fromEntries([0, 1.2, 2.4, 3.6].map((f) => ['tPasso' + f, [tav(null, {}, { seduto: 0, cammina: { k: 1, fase: f, posa: 0 } }), 'suola']])), ...Object.fromEntries(['controlamina'].flatMap((c) => [0.3, 0.7, 1.2, 2.2].map((t) => [`t${c}${t}`, [tav({ caduta: { t, causa: c, lato: 1, s: 2, v0: 9 } }), 'giu']]))),
+}
+window.nomi = Object.keys(POSE)
+const v = new THREE.Vector3(), nm = new THREE.Vector3(), vista = (o) => { for (; o && o !== s; o = o.parent) if (!o.visible) return false; return true }
+/** I punti più bassi di una maglia [y, z locale], con forme e ossa. solo: quali pezzi (strato.x). */
+const basso = (m, solo) => { if (!vista(m)) return null; const g = m.geometry, T = g.attributes.strato; let y = 9; for (let i = 0; i < g.attributes.position.count; i += 2) if (!solo || solo.includes(T.getX(i))) { m.getVertexPosition(i, v); y = Math.min(y, v.applyMatrix4(m.matrixWorld).y) } return y }
+const LONTANO = { value: 1 }, ROVESCIO = new Map(), // si guardano solo 25 cm attorno allo scarpone (17 per la stoffa: più su è giacca, foderata); il resto copre ma non conta
+  rovescio = (m) => { if (!ROVESCIO.has(m)) { const suo = m.userData.tuta || m.vertexColors === false, q = suo ? m.clone() : new THREE.MeshBasicMaterial(), prima = suo ? m.onBeforeCompile : () => {}, k = suo ? m.customProgramCacheKey() : 'semplice'; // la tuta tiene le sue pieghe, il resto basta semplice
+  q.side = THREE.DoubleSide; q.onBeforeCompile = (h, R) => { prima(h, R); h.uniforms.lontano = LONTANO; h.vertexShader = 'varying vec3 vRo;\n' + h.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvRo=mvPosition.xyz;'); h.fragmentShader = 'varying vec3 vRo; uniform float lontano;\n' + h.fragmentShader; const i = h.fragmentShader.lastIndexOf('}'); h.fragmentShader = h.fragmentShader.slice(0, i) + '\ngl_FragColor=(gl_FrontFacing||length(vRo+vec3(0.,0.,lontano))>' + (suo ? '.17' : '.25') + ')?vec4(0.,.12,.12,1.):vec4(1.,0.,0.,1.);}' }; q.customProgramCacheKey = () => k + 'rovescio' + suo; ROVESCIO.set(m, q) } return ROVESCIO.get(m) }
+/** Le viste attorno a uno scarpone: [azimut, alzo]. */
+const VISTE = { sotto: [90, -58], fianco: [90, 4], dentro: [-90, -12], dietro: [0, -14], davanti: [180, -10], alto: [140, 30] }
+const punta = (i, [az, al], d = 0.95) => { const c = tu.piedi[i].localToWorld(new THREE.Vector3(0, 0.16, 0)), a = az * Math.PI / 180, l = al * Math.PI / 180, o = new THREE.Vector3(Math.sin(a) * Math.cos(l), Math.sin(l), Math.cos(a) * Math.cos(l)).applyQuaternion(tu.piedi[i].quaternion).multiplyScalar(d).add(c); cam.position.copy(o); LONTANO.value = d; cam.up.set(0, 1, 0).applyQuaternion(tu.piedi[i].quaternion); cam.lookAt(c) }
+const mettiti = (n) => { POSE[n][0](); tu.colloca(0, 0, mondo, 0) }
+window.prova = (n) => {
+  mettiti(n); const T = P.T.addosso, che = POSE[n][1], out = { che }
+  if (T) out.neve = [basso(P.T.lama)]; else out.neve = tu.piedi.map((p) => basso(p.userData.lama, [0, 1, 2, 3])); const scarpe = T ? P.T.scarponi : tu.piedi.map((p) => p.userData.scarpa); out.suola = scarpe.map((q) => basso(q.maglia))
+  const cambi = []; tu.gruppo.traverse((o) => { if (o.isMesh) { cambi.push([o, o.material]); o.material = Array.isArray(o.material) ? o.material.map(rovescio) : rovescio(o.material) } }); s.background = new THREE.Color(0); const via = [P.T.lama, ...tu.piedi.map((p) => p.userData.sci)].filter((o) => o.visible); for (const o of via) o.visible = false // sci e tavola non devono coprire i buchi
+  const gl = r.getContext(), D = new Uint8Array(W * W * 4); out.buchi = {}
+  for (const i of [0, 1]) for (const k in VISTE) { punta(i, VISTE[k]); r.render(s, cam); gl.readPixels(0, 0, W, W, gl.RGBA, gl.UNSIGNED_BYTE, D); let q = 0; for (let j = 0; j < D.length; j += 4) if (D[j] > 200) q++; if (q) out.buchi[(i ? 'D ' : 'S ') + k] = q }
+  for (const o of via) o.visible = true; for (const [o, m] of cambi) o.material = m; return out
+}
+/** foto di una posa: normale o col rovescio in rosso */
+window.foto = (n, i, vista, rosso = false, d) => { mettiti(n); const cambi = [], dopo = []; if (rosso) for (const o of [P.T.lama, ...tu.piedi.map((p) => p.userData.sci)]) if (o.visible) { o.visible = false; dopo.push(o) } if (rosso) tu.gruppo.traverse((o) => { if (o.isMesh) { cambi.push([o, o.material]); o.material = Array.isArray(o.material) ? o.material.map(rovescio) : rovescio(o.material) } }); s.background = new THREE.Color(rosso ? 0x334455 : 0xdfe6ee); punta(i, VISTE[vista] ?? vista, d); r.render(s, cam); for (const o of dopo) o.visible = true; for (const [o, m] of cambi) o.material = m; return r.domElement.toDataURL('image/jpeg', 0.92) }
+window.pronto = true
+</script>

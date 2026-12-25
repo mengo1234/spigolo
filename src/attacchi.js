@@ -84,22 +84,24 @@ export function attaccoTavola(lato, livello, c1, c2, leggero = false) {
   // archetto del tallone e ala: seguono lo scarpone, e l'ala ha la sua inclinazione in avanti
   sopra(() => {
 
-    telo(o, S, (u, v) => [6.9 + u * 1.5, Math.PI + 0.12 + v * (Math.PI - 0.24)], 8, 30, 0.0115, C.vernice, c2, { orlo: 0.004 })
+    telo(o, S, (u, v) => [6.9 + u * 1.5, Math.PI + 0.12 + v * (Math.PI - 0.24)], 8, 30, 0.0115, C.vernice, c2, { orlo: 0.004 }); telo(o, S, (u, v) => [6.93 + u * 1.44, Math.PI + 0.13 + v * (Math.PI - 0.26)], 4, 20, 0.0003, C.gomma, 0x24292f, { chiusi: [0, 0, 0, 0], rovescio: true })
     const ala = (u, v) => { const w = (0.92 - 0.12 * u) * Math.sqrt(1 - 0.55 * u ** 7), b = (v * 2 - 1); return [8.15 + u * 4.3 - 0.35 * u * b * b, Math.PI * 1.5 + b * w] }
-    telo(o, S, ala, 26, 22, (u, v) => 0.0125 + 0.0022 * Math.exp(-(((v - 0.5) / 0.09) ** 2)) + 0.0018 * Math.exp(-(((Math.abs(v - 0.5) - 0.36) / 0.06) ** 2)), C.plastica, c1, { orlo: 0.005 }); telo(o, S, ala, 18, 16, 0.0048, C.gomma, 0x24292f, { chiusi: [0, 0, 0, 0], rovescio: true })
-    if (!leggero && L < 2) for (const s of [-1, 1]) for (const [a, b] of [[0.2, 0.42], [0.48, 0.72]]) telo(o, S, (u, v) => { const p = ala(a + (b - a) * u, 0.5 + s * (0.13 + 0.15 * v)); return p }, 6, 5, 0.0152, C.gomma, 0x090a0c, { orlo: 0.0025 }) // feritoie
-    telo(o, S, (u, v) => ala(0.8 + 0.12 * u, 0.28 + 0.44 * v), 4, 10, 0.0166, C.vernice, c2, { orlo: 0.003 }); o.sopra(S.qui(9, Math.PI * 1.5, 0.0152), () => { o.scatola(0.02, 0.007, 0.028, C.vernice, c2, 0, 0.002, 0, 0, 0, 0, 0.002); o.scatola(0.012, 0.003, 0.012, C.metallo, FERRO, 0, 0.006, 0.004, 0, 0, 0, 0.001) }) // il cursore dell'inclinazione
+    telo(o, S, ala, 26, 22, (u, v) => 0.0125 + 0.0022 * Math.exp(-(((v - 0.5) / 0.09) ** 2)) + 0.0018 * Math.exp(-(((Math.abs(v - 0.5) - 0.36) / 0.06) ** 2)), C.plastica, c1, { orlo: 0.005, fondo: 0.0046 }); telo(o, S, ala, 26, 22, 0.0048, C.gomma, 0x24292f, { chiusi: [0, 0, 0, 0], rovescio: true })
+    if (!leggero && L < 2) for (const s of [-1, 1]) for (const [a, b] of [[0.2, 0.42], [0.48, 0.72]]) telo(o, S, (u, v) => { const p = ala(a + (b - a) * u, 0.5 + s * (0.13 + 0.15 * v)); return p }, 6, 5, 0.0152, C.gomma, 0x090a0c, { orlo: 0.0025, fondo: 0.009 }) // feritoie
+    telo(o, S, (u, v) => ala(0.8 + 0.12 * u, 0.28 + 0.44 * v), 4, 10, 0.0166, C.vernice, c2, { orlo: 0.003, fondo: 0.009 }); o.sopra(S.qui(9, Math.PI * 1.5, 0.0152), () => { o.scatola(0.02, 0.007, 0.028, C.vernice, c2, 0, 0.002, 0, 0, 0, 0, 0.002); o.scatola(0.012, 0.003, 0.012, C.metallo, FERRO, 0, 0.006, 0.004, 0, 0, 0, 0.001) }) // il cursore dell'inclinazione
     // fasce: imbottite, cucite, con la cremagliera che entra nella ganascia dalla parte di fuori
     const fascia = (tc, dentro, mezzaT, spessa, aCric) => {
-      telo(o, S, (u, v) => { const a = -0.62 + v * (Math.PI + 1.24), w = mezzaT(a); return [tc(a) + (u * 2 - 1) * w, a] }, 10, 40, (u) => spessa * (0.8 + 0.2 * Math.sin(Math.PI * u)), C.cuoio, c1, { orlo: 0.005, gonfio: 0.001 })
+      { const H = S(tc(Math.PI), Math.PI + 0.45).add(new THREE.Vector3(0, su, 0)), g = Math.sign(H.x) * 1.95; o.muovi = (v) => { const x = v.x - H.x, y = v.y - H.y; v.x = H.x + x * Math.cos(g) + y * Math.sin(g); v.y = H.y + y * Math.cos(g) - x * Math.sin(g) } } // senza il piede la fascia si apre all'infuori
+      telo(o, S, (u, v) => { const a = -0.62 + v * (Math.PI + 1.24), w = mezzaT(a); return [tc(a) + (u * 2 - 1) * w, a] }, 10, 40, 0.0004, C.cuoio, 0x1b1f24, { chiusi: [0, 0, 0, 0], rovescio: true })
+      telo(o, S, (u, v) => { const a = -0.62 + v * (Math.PI + 1.24), w = mezzaT(a); return [tc(a) + (u * 2 - 1) * w, a] }, 10, 40, (u) => spessa * (0.8 + 0.2 * Math.sin(Math.PI * u)), C.cuoio, c1, { orlo: 0.005, gonfio: 0.001, fondo: 0.0004 })
       telo(o, S, (u, v) => { const a = 0.75 + v * (Math.PI - 1.5), w = mezzaT(a) * 0.56; return [tc(a) + (u * 2 - 1) * w, a] }, 6, 24, spessa + 0.0024, C.stoffa, c2, { orlo: 0.004 })
       telo(o, S, (u, v) => { const a = -0.55 + v * 1.55, w = 0.13 + 0.05 * Math.max(0, Math.sin(a)); return [tc(a) + (u * 2 - 1) * w, a] }, 4, 16, spessa + 0.0032, C.plastica, 0x24292f, { orlo: 0.002 })
       if (L < 1) for (let k = 0; k < 9; k++) o.sopra(S.qui(tc(-0.3 + k * 0.06), -0.3 + k * 0.06, spessa + 0.0034), () => o.scatola(0.0016, 0.0016, 0.0085, C.plastica, 0x3d444c))
       o.sopra(S.qui(tc(aCric), aCric, spessa + 0.003), () => { o.scatola(0.034, 0.0075, 0.021, C.metallo, 0x8c9299, 0, 0.0035, 0, 0, 0, 0, 0.002); for (const z of [-1, 1]) o.scatola(0.03, 0.0125, 0.0028, C.metallo, FERRO, 0.001, 0.006, z * 0.0112, 0, 0, 0, 0.001); o.tondo([-0.007, 0.0105, -0.0135], [-0.007, 0.0105, 0.0135], 0.0022, C.metallo, FERRO, 8); o.entro(-0.004, 0.0125, 0, 0, 0, 0.16, () => o.corpo([[-0.0095, 0.017, -0.001, 0.0015, 0.013], [-0.0085, 0.02, -0.0018, 0.0024, 0.013], [0.0085, 0.02, -0.0018, 0.0024, 0.013], [0.0095, 0.017, -0.001, 0.0015, 0.013]], C.vernice, c2, { e: 0.35, lati: 12 })) })
     }
-    fascia((a) => 6.2, 0, (a) => 0.24 + 0.72 * Math.max(0, Math.sin(a)) ** 1.4, 0.0062, 0.42); fascia((a) => 2.5 - 0.25 * Math.max(0, Math.sin(a)), 0, (a) => 0.3 + 0.22 * Math.max(0, Math.sin(a)) ** 1.4, 0.0052, 0.4)
+    fascia(() => 6.2, 0, (a) => 0.24 + 0.72 * Math.max(0, Math.sin(a)) ** 1.4, 0.0062, 0.42); fascia((a) => 2.5 - 0.25 * Math.max(0, Math.sin(a)), 0, (a) => 0.3 + 0.22 * Math.max(0, Math.sin(a)) ** 1.4, 0.0052, 0.4)
   })
-  return o.geometria()
+  o.muovi = null; return o.geometria(3)
 }
 
 /** I bastoni: asta che si assottiglia, impugnatura, rotella per il terreno, puntale. Origine nel pugno, il puntale guarda −y, a −1,113. */
