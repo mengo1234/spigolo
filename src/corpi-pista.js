@@ -62,7 +62,7 @@ const hex = (P, parte, k = 0) => F.tinta(P, F.PARTE[parte] * 64 + k).getHex(), c
 function abito(n, P, C) {
   const s = vesti(C.bimbo ? (n.i % 2 ? 'bambina' : 'bambino') : C.donna ? 'sciatrice' : 'sciatore', n.i * 7 + 3, { cappello: true, casco: true }), S = K.POSTO, D = K.DISEGNO, chioma = C.capelli ?? (C.berretto && !C.donna ? 'corti' : null), piuma = C.piuma
   s.capi = [...s.capi.filter((c) => c.n.startsWith('testa') || c.n === 'barbone'), { n: piuma ? 'piumino' : 'giacca', posto: S.sopra, disegno: piuma ? D.trapunta : D.liscio }, { n: 'calzoni', posto: S.gambe, disegno: D.liscio, stringi: [0.82, 0.87, -0.026], cima: 0.95 }, { n: 'guanti', posto: S.guanti, disegno: D.liscio }, { n: 'scarponi', posto: S.scarponi, disegno: D.scarpone }]
-  if (chioma) s.capi.push({ n: chioma, posto: S.capelli, disegno: D.capelli, lana: 'berretto', ...(chioma === 'coda' && { cala: 1 }) })
+  if (chioma) s.capi.push({ n: chioma, posto: S.capelli, disegno: D.ciocche, testa: 'tu', seme: n.i % 6, lana: C.berretto ? 'berretto' : 'casco', ...(chioma === 'coda' && { cala: 1 }) })
   if (!C.zaino && !C.capelli && n.i % 3 !== 1) s.capi.push({ n: 'cappuccio', posto: S.cappuccio, disegno: piuma ? D.trapunta : D.liscio })
   const t = (p, l, r) => l.forEach((h, k) => s.tinte.push([p + k, h, r])), A = hex(P, 'busto', 4), B = hex(P, 'busto', 10), c = hex(P, 'busto', 8), g = hex(P, 'gamba', 4), q = hex(P, 'guanto'), z = hex(P, 'scarpa'), pelo = hex(P, 'capelli')
   t(S.sopra, [A, B, c, c], 0.62); t(S.cappuccio, [A, B, B], 0.66); t(S.gambe, [g, g, hex(P, 'gamba', 3), g], 0.7); t(S.guanti, [q, hex(P, 'guanto', 1), q], 0.7); t(S.scarponi, [z, 0x17191d, hex(P, 'busto', 4), 0x121315], C.tavola ? 0.72 : 0.38); t(S.capelli, [pelo, pelo, pelo, pelo, pelo], 0.5); t(S.barba, [pelo, pelo, pelo, pelo, pelo], 0.7)
@@ -188,7 +188,7 @@ export class CorpiPista {
       const f = c.copy(a).sub(b).normalize(), tiene = X[74 + i], v = f.dot(su), z = Math.abs(v); t.copy(su).multiplyScalar(1 - z).addScaledVector(v > 0 ? sx : fr, z * (v > 0 ? -S : 1)); if (tiene > 0.02) t.lerp(b.set(-X[65 + i * 3], -X[66 + i * 3], -X[67 + i * 3]), tiene)
       t.addScaledVector(f, -t.dot(f)).normalize(); b.crossVectors(f, t).multiplyScalar(S); P.palmo(l, f.x, f.y, f.z, b.x, b.y, b.z); P.dita(l, 0.22 + 0.66 * tiene, 0.2 + 0.4 * tiene)
     }
-    const T = P.R, VISO_ = VISO; VISO_.occhi = Math.sin(this.giro * 0.05 + n.i * 9) > 0.995 ? 1 : 0; VISO_.sorriso = n.fai === 'chiacchiera' ? 0.55 : n.giu ? 0 : 0.18; VISO_.bocca = n.parla > 0 ? 0.35 + 0.35 * Math.sin(this.giro * 0.4) : n.giu && n.giu < 2 ? 0.7 : 0; VISO_.stupore = n.giu && n.giu < 2 ? 1 : 0; VISO_.broncio = n.giu >= 2 ? 1 : 0; P.viso(VISO_); P.avanti(); this.segna(o.riga); P.scrivi(o.riga)
+    const T = P.R, VISO_ = VISO; VISO_.occhi = Math.sin(this.giro * 0.05 + n.i * 9) > 0.995 ? 1 : 0; VISO_.sorriso = n.fai === 'chiacchiera' ? 0.55 : n.giu ? 0 : 0.18; VISO_.bocca = n.parla > 0 ? 0.35 + 0.35 * Math.sin(this.giro * 0.4) : n.giu && n.giu < 2 ? 0.7 : 0; VISO_.stupore = n.giu && n.giu < 2 ? 1 : 0; VISO_.broncio = n.giu >= 2 ? 1 : 0; P.viso(VISO_); P.avanti(); this.segna(o.riga); P.marcia(o.g); P.scrivi(o.riga)
     // gli attrezzi, il casco e lo zaino seguono le ossa
     if (o.sci) {
       for (let i = 0; i < 2; i++) { q.fromArray(X, 51 + i * 4).normalize(); a.set(0, 0, AVANTI * o.k).applyQuaternion(q); a.x += X[45 + i * 3]; a.y += X[46 + i * 3]; a.z += X[47 + i * 3]; o.sci.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k)))

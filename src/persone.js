@@ -7,6 +7,7 @@ import { vesti, tinteggia, dado } from './persone-guardaroba.js'
 import { Corpo, AZIONI, B, liscio } from './movimenti.js'
 import { Cose, Schizzi, Fumo } from './persone-cose.js'
 import { battito } from './schlager.js'
+import { NATURA } from './natura.js'
 import { vivo } from './vivo.js'
 
 /**
@@ -115,7 +116,7 @@ export class Persone {
 
   // ───────── A ogni quadro
   passo(dt, camera, eroe) {
-    this.t += dt; this.cose.guarda(camera.position, this.Q.casco); const b = battito(), Q = this.Q, coro = eCoro(b), hey = eHey(b), e = camera.matrixWorld.elements, cp = camera.position; this.tocca = false
+    this.t += dt; const raf = NATURA.vento * (1.5 + 1.1 * Math.sin(this.t * .31) + .8 * Math.sin(this.t * .83 + 2)); K.aria(this.t, raf * .8, 0, -raf * .6); this.cose.guarda(camera.position, this.Q.casco); const b = battito(), Q = this.Q, coro = eCoro(b), hey = eHey(b), e = camera.matrixWorld.elements, cp = camera.position; this.tocca = false
     for (const g of this.gruppi) {
       g.G.updateWorldMatrix(true, false); const w = g.G.matrixWorld.elements, d = Math.hypot(w[12] - cp.x, w[14] - cp.z), de = Math.hypot(w[12] - eroe.x, w[14] - eroe.z); g.visto = Math.min(d, de)
       if (g.visto < Q.d3 * .8 && !g.pronto && !g.monta) { g.via = false; g.attiva() } else if (g.visto > Q.d3 && g.pronto) g.spegni(); else if (g.visto > Q.d3 && g.monta) g.via = true

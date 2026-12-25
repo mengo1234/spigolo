@@ -13,6 +13,7 @@ import { geometriaGente, materiaGente, sceltaGente } from './attrezzi-gente.js'
 import { geometriaBastone } from './attacchi.js'
 import { casco, occhiali } from './caschi.js'
 import { misuraCapo } from './persone.js'
+import { CHIOME } from './capelli.js'
 
 const N = 76, LIV = 215 * 4, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), Y = V(0, 1, 0), MEZZO = Q().setFromAxisAngle(Y, Math.PI), M4 = new THREE.Matrix4(), VICINI = 4
 const QUATERNI = [33, 37, 41, 51, 55], AVANTI = 0.03
@@ -95,7 +96,7 @@ export class CorpiVeri {
       const f = c.copy(m).sub(g).normalize(), tiene = X[74 + i], v = f.dot(su), z = Math.abs(v); t.copy(su).multiplyScalar(1 - z).addScaledVector(v > 0 ? sx : fr, z * (v > 0 ? -S : 1)); if (tiene > 0.02) t.lerp(b.set(-X[65 + i * 3], -X[66 + i * 3], -X[67 + i * 3]), tiene)
       t.addScaledVector(f, -t.dot(f)).normalize(); b.crossVectors(f, t).multiplyScalar(S); P.palmo(l, f.x, f.y, f.z, b.x, b.y, b.z); const pugno = Math.max(tiene, chi.pugno ?? 0); P.dita(l, 0.22 + 0.66 * pugno, 0.2 + 0.4 * pugno)
     }
-    P.viso(chi.viso ?? {}); P.avanti(); P.scrivi(o.riga)
+    P.viso(chi.viso ?? {}); P.avanti(); P.marcia(o.g); P.scrivi(o.riga)
     for (let i = 0; i < 2; i++) { const e = o.sci[i]; e.quaternion.fromArray(X, 51 + i * 4).normalize(); e.position.set(0, 0, AVANTI).applyQuaternion(e.quaternion); e.position.x += X[45 + i * 3]; e.position.y += X[46 + i * 3]; e.position.z += X[47 + i * 3]; const d = o.aste[i]; P.punto(a, I[(i ? 'R' : 'L') + '_Hand'], 0, 0, 0); b.fromArray(X, 65 + i * 3).normalize(); d.quaternion.setFromUnitVectors(c.set(0, -1, 0), b); d.position.fromArray(X, 59 + i * 3); if (X[74 + i] > 0.5) { P.punto(t, I[(i ? 'R' : 'L') + '_Finger2'], 0, 0, 0); d.position.set(a.x, a.y, a.z).lerp(t, 0.9); c.fromArray(X, 59 + i * 3); d.position.lerp(c, 1 - X[74 + i]) } }
     if (o.caschi) { const h2 = I.Head, [alto, largo] = o.misura, c = o.caschi[o.L]; P.punto(a, h2, 0, alto + 0.004, 0.01 * largo - 0.004); c.position.copy(a); c.quaternion.fromArray(P.R, h2 * 4).multiply(MEZZO); c.scale.setScalar(largo * k) }
   }
@@ -112,6 +113,6 @@ export const COLORI_DIVISA = { casco: { tipo: 'monte', base: '#f1f3f6', riga: '#
 /** Chi scia: giacca, calzoni, guanti e casco; i colori arrivano dalla persona di folla.js che sostituisce. */
 const COLORI_PISTA = { casco: { tipo: 'monte', base: '#ffffff', riga: '#c8ccd2', terzo: '#7a808a', finitura: 'opaca', grafica: 'curve', seme: 8 }, occhi: { telaio: '#17191d', fascia: '#17191d', filo: '#c8ccd2' }, sci: 'cresta', proprio: true }
 const pista = (donna, berretto) => () => {
-  const s = vesti(donna ? 'sciatrice' : 'sciatore', donna ? 14 : 31, { cappello: !berretto, casco: !berretto }), P = K.POSTO, D = K.DISEGNO; s.capi = [...s.capi.filter((c) => c.n.startsWith('testa') || (berretto && ['lunghi', 'coda'].includes(c.n))), { n: 'giacca', posto: P.sopra, disegno: D.liscio }, { n: 'calzoni', posto: P.gambe, disegno: D.liscio, taglia: 0.89, stringi: [0.8, 0.87, -0.024] }, { n: 'guanti', posto: P.guanti, disegno: D.liscio }, { n: 'scarponi', posto: P.scarponi, disegno: D.scarpone }]
+  const s = vesti(donna ? 'sciatrice' : 'sciatore', donna ? 14 : 31, { cappello: !berretto, casco: !berretto }), P = K.POSTO, D = K.DISEGNO; s.capi = [...s.capi.filter((c) => c.n.startsWith('testa') || (berretto && CHIOME.includes(c.n))), { n: 'giacca', posto: P.sopra, disegno: D.liscio }, { n: 'calzoni', posto: P.gambe, disegno: D.liscio, taglia: 0.89, stringi: [0.8, 0.87, -0.024] }, { n: 'guanti', posto: P.guanti, disegno: D.liscio }, { n: 'scarponi', posto: P.scarponi, disegno: D.scarpone }]
   if (berretto) s.capi.push({ n: 'berretto', posto: P.cappello, disegno: D.maglia }); [0x23272e, 0xdfe1e2, 0xc02026, 0x121315].forEach((x, i) => s.tinte.push([P.scarponi + i, x, 0.38])); return s
 }
