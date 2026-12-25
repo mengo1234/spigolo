@@ -1,7 +1,6 @@
 // I corpi delle persone: pezzi modellati in Blender (strumenti/gente) cuciti insieme sulla corporatura di ciascuno.
 // Una persona = una maglia sola con tutti i pezzi; ossa e tinte stanno in due texture condivise, quindi il materiale è uno per tutti.
 import * as THREE from 'three'
-import { insanguinaOssa } from './ferite-ossa.js'
 const DOVE = `${import.meta.env.BASE_URL}gente/`
 export const PESO = { tessuto: 1024, maschere: 512, pelli: 1024, filo: 4, posti: 188 }
 const GRANDI = 8   // le prime otto stoffe esistono anche a 2048 (public/gente/alta): le scaricano solo i computer
@@ -113,15 +112,18 @@ export function numeri(riga, slot, a, b, c, d) { const o = (riga * SLOT + slot) 
 // ---- il materiale
 const VERT = /* glsl */`
 attribute vec4 chi; attribute vec2 uvp; attribute vec4 ossa4; attribute vec4 pesi4; uniform highp sampler2D ossaT;
-varying vec2 vUvp; varying vec3 vRest; flat varying vec4 vChi; flat varying float vDis;
+varying vec2 vUvp; varying vec3 vRest; flat varying vec4 vChi; flat varying float vDis; flat varying float vVia;
+vec3 osso(int o, int y, vec3 p){ vec4 q = vec4(p, 1.); return vec3(dot(texelFetch(ossaT, ivec2(o * 3, y), 0), q), dot(texelFetch(ossaT, ivec2(o * 3 + 1, y), 0), q), dot(texelFetch(ossaT, ivec2(o * 3 + 2, y), 0), q)); }
 void riga3(int o, int y, float w, inout vec4 a, inout vec4 b, inout vec4 c){ a += w * texelFetch(ossaT, ivec2(o, y), 0); b += w * texelFetch(ossaT, ivec2(o + 1, y), 0); c += w * texelFetch(ossaT, ivec2(o + 2, y), 0); }
 void posa(out vec4 a, out vec4 b, out vec4 c){ a = b = c = vec4(0.); int y = int(chi.y + .5); for (int k = 0; k < 4; k++) if (pesi4[k] > .003) riga3(int(ossa4[k] + .5) * 3, y, pesi4[k], a, b, c);
   // il livello di dettaglio mostrato sta nell'ultima casella della riga: [adesso, prima, quanto e' entrato, 1]
-  vec4 li = texelFetch(ossaT, ivec2(215, y), 0); float L = floor(chi.w / 32. + .01); vDis = 2.; if (li.w > .5) { if (abs(L - li.x) < .5) vDis = li.z >= .99 ? 2. : li.z; else if (abs(L - li.y) < .5 && li.z < .99) vDis = -max(li.z, .02); else a = b = c = vec4(0.); } }
+  vec4 li = texelFetch(ossaT, ivec2(215, y), 0); float L = floor(chi.w / 32. + .01); vDis = 2.; if (li.w > .5) { if (abs(L - li.x) < .5) vDis = li.z >= .99 ? 2. : li.z; else if (abs(L - li.y) < .5 && li.z < .99) vDis = -max(li.z, .02); else a = b = c = vec4(0.); }
+  // chi finisce addosso alla camera svanisce tutto insieme (distanza dall'asse bacino-testa): a pezzi si vedrebbe dentro la testa
+  vec3 pa = osso(0, y, vec3(0., .95, 0.)), pb = osso(13, y, vec3(0., 1.70, .02)), u = pb - pa, q = cameraPosition - pa; vVia = distance(q, u * clamp(dot(q, u) / dot(u, u), 0., 1.)); }
 `
 const FRAG = /* glsl */`
 uniform mediump sampler2DArray rilievo; uniform mediump sampler2DArray masch; uniform mediump sampler2DArray pelli; uniform sampler2D tinteT; uniform float ora;
-varying vec2 vUvp; varying vec3 vRest; flat varying vec4 vChi; flat varying float vDis; float gRuvido, gMetallo, gOcc, gVello; vec3 gNorm; float gAlt;
+varying vec2 vUvp; varying vec3 vRest; flat varying vec4 vChi; flat varying float vDis; flat varying float vVia; float gRuvido, gMetallo, gOcc, gVello; vec3 gNorm; float gAlt;
 vec4 tinta(float k){ vec4 c = texelFetch(tinteT, ivec2(int(vChi.x + k + .5), int(vChi.y + .5)), 0); c.rgb = pow(c.rgb, vec3(2.2)); return c; }
 vec4 grezza(float k){ return texelFetch(tinteT, ivec2(int(k + .5), int(vChi.y + .5)), 0); }
 vec3 lin(vec4 c){ return pow(c.rgb, vec3(2.2)); }
@@ -130,7 +132,7 @@ float onde(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); 
 float norve(vec2 p){ vec2 q = floor(abs(fract(p) - .5) * 17.); float d = q.x + q.y; float s = step(d, 7.5) * step(.5, abs(q.x - q.y)) * step(1.5, abs(d - 4.)) + step(d, .5); return clamp(s + step(abs(d - 8.), .4) * step(q.y, 2.5), 0., 1.); }
 `
 const COLORE = /* glsl */`
-  { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (vDis >= 0. ? n > vDis : n < -vDis) discard; if (n > smoothstep(.30, .62, length(vViewPosition))) discard; }  // chi finisce addosso alla camera si scioglie
+  { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (vDis >= 0. ? n > vDis : n < -vDis) discard; if (n > smoothstep(.42, .74, vVia)) discard; }  // chi finisce addosso alla camera si scioglie
  
   int strato = int(vChi.z + .5), tipo = int(vChi.w + .5); bool muso = tipo == 18; if (muso) tipo = 5; vec3 col = vec3(.5); gMetallo = 0.; gRuvido = .75; gOcc = 1.; gVello = 0.; gAlt = 0.; gNorm = vec3(.5, .5, 1.);
   float lont = length(vViewPosition), vic = 1. - smoothstep(5., 11., lont); vec2 mm = vUvp * 1280.;   // sui capi 1 = 1,28 m
@@ -168,7 +170,7 @@ const COLORE = /* glsl */`
     else if (tipo == 5) { float n = onde(vUvp * vec2(420., 110.)) * .55 + onde(vUvp * vec2(900., 260.) + 5.) * .45, g = onde(vRest.xy * 46. + vRest.z * 40.); if (strato < 6) { col = mix(col, t1.rgb, smoothstep(.10, .075, length(vec2(vRest.x, (vRest.y - 1.12) * .55))) * step(0., vRest.z) * step(float(strato), 2.)); } col *= mix(.95, .50 + .55 * n + .35 * g, vic * .6 + .4); gAlt = (n * .0020 + g * .003) * vic; gRuvido = .97; gVello = 1.; gNorm.xy = mix(gNorm.xy, vec2(.5), .6); }
     else if (tipo == 11) { float n = onde(mm * .16) * .6 + onde(mm * .45) * .4; col *= .75 + .4 * n; gAlt = n * .0006 * vic; gRuvido = .62 + .2 * n; float ri = strato == 4 ? smoothstep(.0, 1., sin(vUvp.x * 160.) * sin(vUvp.y * 160.)) : 0.; col *= 1. + 0. * ri; }
     else if (tipo == 17) { gRuvido = .95; gVello = .5; float n = onde(vRest.xy * 210. + vRest.z * 170.); col *= .88 + .2 * n; gAlt = n * .0004 * vic; }
-    else { float n = onde(mm * .035) , tr = sin(mm.x * 3.9) * sin(mm.y * 3.9); gAlt = tr * .00006 * vic; col *= .93 + .12 * n; gVello = tipo == 15 ? .05 : .16; if (tipo == 15) gRuvido = min(gRuvido, .42); }
+    else { float n = onde(mm * .035) , tr = sin(mm.x * 3.9) * sin(mm.y * 3.9); gAlt = tr * .00006 * vic; col *= .93 + .12 * n; gVello = tipo == 15 ? .05 : .16; if (tipo == 15) gRuvido = min(gRuvido, .52); }
     if (muso) { vec3 q = vec3(abs(vRest.x), vRest.yz); float oc = length((q - vec3(.058, 1.735, .143)) / vec3(.0185, .0225, .0205)), na = length((q - vec3(0., 1.688, .192)) / vec3(.026, .019, .020)), de = max(abs(q.x - .009) / .0085, max(abs(q.y - 1.583) / .026, (.168 - q.z) / .001)); if (oc < 1. || na < 1.) { col = vec3(.012); gRuvido = oc < 1. ? .06 : .32; gAlt = 0.; gVello = 0.; } else if (de < 1.) { col = lin(grezza(39.)); gRuvido = .3; gAlt = 0.; gVello = 0.; } }
     if (tipo == 19) { float b = vRest.y > .795 && strato < 6 && vChi.x < 24.5 ? smoothstep(.030, .028, abs(vRest.y - 1.285)) : smoothstep(.024, .022, abs(vRest.z + .012)) * step(.13, abs(vRest.x)); col = mix(col, t2.rgb * (.9 + .2 * onde(mm * .5)), b); }   // la divisa: la banda sul petto e sulle maniche, e lungo la gamba
     if (strato < 6 && strato != 2) { float bag = smoothstep(.34, .10, vRest.y); col = mix(col, col * .62 + vec3(.05), bag * (.35 + .4 * onde(mm * .03))); }   // l'orlo dei calzoni bagnato di neve sporca
@@ -179,6 +181,9 @@ const NORMALE = /* glsl */`
   { vec2 n2 = gNorm.xy * 2. - 1.; mat3 tn = getTangentFrame(-vViewPosition, normal, vUvp); normal = normalize(tn * vec3(n2 * mix(1.15, .8, smoothstep(6., 20., lont)), sqrt(max(.05, 1. - dot(n2, n2)))));
     if (gAlt != 0.) { vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition); vec3 r1 = cross(py, normal), r2 = cross(normal, px); float de = dot(px, r1); vec3 g = sign(de) * (dFdx(gAlt) * r1 + dFdy(gAlt) * r2); normal = normalize(abs(de) * normal + clamp(g, -abs(de), abs(de)) * 1.); } }
 `
+/** Chi vuole aggiungere qualcosa alla pelle e ai vestiti di tutti (macchie, neve…) mette qui una funzione che riceve lo shader, prima che nasca la prima persona.
+ *  Le caselle 198-206 della riga delle ossa sono libere per questo. */
+export const GANCI = []
 export function materiale() {
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1, metalness: 1 }), d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })
   m.onBeforeCompile = (s) => {
@@ -188,7 +193,7 @@ export function materiale() {
 mat3 getTangentFrame(vec3 eye_pos, vec3 surf_norm, vec2 uv){ vec3 q0 = dFdx(eye_pos), q1 = dFdy(eye_pos); vec2 st0 = dFdx(uv), st1 = dFdy(uv); vec3 N = surf_norm, q1perp = cross(q1, N), q0perp = cross(N, q0); vec3 T = q1perp * st0.x + q0perp * st1.x, B = q1perp * st0.y + q0perp * st1.y; float det = max(dot(T, T), dot(B, B)); float sc = det == 0. ? 0. : inversesqrt(det); return mat3(T * sc, B * sc, N); }`)
       .replace('#include <map_fragment>', COLORE).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRuvido, .05, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetallo;').replace('#include <normal_fragment_maps>', NORMALE)
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gOcc; reflectedLight.indirectSpecular *= gOcc * gOcc; { float bordo = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); reflectedLight.indirectDiffuse *= 1. + gVello * bordo * 1.6; if (tipo >= 7 && tipo <= 9) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(.10, .025, .012) * bordo * 2.; }')
-    insanguinaOssa(s)
+    for (const f of GANCI) f(s)
   }
   d.onBeforeCompile = (s) => { Object.assign(s.uniforms, comune); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec4 pR = vec4(position, 1.); vec3 transformed = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); transformed -= vec3(dot(oA.xyz, normal), dot(oB.xyz, normal), dot(oC.xyz, normal)) * .012;') }
   m.customProgramCacheKey = () => 'persone'; d.customProgramCacheKey = () => 'personeOmbra'; return { m, d }

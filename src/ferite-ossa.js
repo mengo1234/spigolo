@@ -2,7 +2,7 @@
 // Le ferite viaggiano nella riga delle ossa di ognuno, in caselle che nessuno usa: niente materiali in più, e restano attaccate alla pelle.
 import * as THREE from 'three'
 import { FERITE_GLSL, QUANTE_FERITE, nuoveFerite } from './ferite.js'
-import { OSSA, RIGA, datiOssa } from './persone-corpo.js'
+import { GANCI, OSSA, RIGA, datiOssa } from './persone-corpo.js'
 
 const CASA = 198 * 4, SEGNO = 206 * 4 // caselle 198-201 posti, 202-205 tempi, 206 quante sono
 const DOVE = (n) => (/Head|Neck|Mandib|Occhio|Palpebra|Labbro|Sopra|Angolo/.test(n) ? 'testa' : /Arm|Forearm|Hand|Finger/.test(n) ? 'braccio' : /Thigh|Calf|Foot|Toe/.test(n) ? 'gamba' : 'busto')
@@ -48,3 +48,4 @@ export function insanguinaOssa(s) {
     .replace('col *= mix(1., gOcc, .35); diffuseColor.rgb = col;', `col *= mix(1., gOcc, .35); diffuseColor.rgb = col;
   if (vFer > .5) { int y = int(vChi.y + .5); for (int i = 0; i < ${QUANTE_FERITE}; i++) { uFer[i] = texelFetch(ossaT, ivec2(198 + i, y), 0); uFerT[i] = texelFetch(ossaT, ivec2(202 + i, y), 0); } vec3 fer = ferite(vRest); diffuseColor.rgb = insanguina(diffuseColor.rgb, fer); gRuvido = mix(gRuvido, mix(.42, .17, fer.y), fer.x * .9); gVello *= 1. - fer.x; }`)
 }
+GANCI.push(insanguinaOssa) // il materiale della gente la chiama quando si compila

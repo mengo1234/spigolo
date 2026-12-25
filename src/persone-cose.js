@@ -2,7 +2,9 @@
 // Una maglia a istanze per tipo, un materiale opaco e uno di vetro per tutti. Schizzi e fumo stanno qui: sono due vasche sole.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { cascoGente, mascheraSulBerretto, daSole } from './caschi-gente.js'
+import { casco, occhiali } from './caschi.js'
+import { Banco } from './banco.js'
+import { sostanza } from './sostanze.js'
 const C = new THREE.Color(), PI = Math.PI
 const opaco = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .05 }), metallo = new THREE.MeshStandardMaterial({ color: 0xd4d8dc, roughness: .22, metalness: .95 })
 const vetro = new THREE.MeshPhysicalMaterial({ color: 0xf4fbff, roughness: .04, metalness: 0, transparent: true, opacity: .26, depthWrite: false, side: THREE.DoubleSide, specularIntensity: 1, envMapIntensity: 1.6 })
@@ -10,8 +12,11 @@ const liquido = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 
 const tinta = (g, hex) => { g = g.index ? g.toNonIndexed() : g; for (const n of Object.keys(g.attributes)) if (n !== 'position' && n !== 'normal') g.deleteAttribute(n); C.set(hex); const n = g.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { c[i * 3] = C.r; c[i * 3 + 1] = C.g; c[i * 3 + 2] = C.b } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g }
 const giro = (punti, lati = 18) => new THREE.LatheGeometry(punti.map(([r, y]) => new THREE.Vector2(r, y)), lati), cil = (r0, r1, h, y, lati = 16) => new THREE.CylinderGeometry(r1, r0, h, lati).translate(0, y + h / 2, 0), scatola = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z)
 const ansa = (R, r, x, y) => new THREE.TorusGeometry(R, r, 6, 14, PI * 1.05).rotateZ(-PI / 2 - .08).translate(x, y, 0)
-const PARTI = () => ({ guscio: lucido, opaco, lente: specchio }), testa = (parti) => parti.map(([g, hex, m]) => [tinta(g, hex), PARTI()[m]])
-const specchio = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .07, metalness: 1, envMapIntensity: 1.7, side: THREE.DoubleSide })
+/** Caschi, mascherine e occhiali sono quelli di src/caschi.js, girati verso +z e portati sulla testa della gente (la differenza fra le due è 4 mm). */
+const testa = (...gruppi) => gruppi.flatMap((G) => { const l = []; G.traverse((o) => { if (o.isMesh) l.push([o.geometry.rotateY(PI).translate(0, .004, -.004), o.material, 0, true]) }); return l })
+/** Il cinturino di caschi.js finisce nello scaldacollo di chi scia: qui il collo è nudo e si chiude sotto il mento. */
+const sottoMento = (d) => { const B = new Banco(2 - d); B.con('#15181c', 'corda'); B.tubo(Array.from({ length: 13 }, (_, i) => { const u = i / 6 - 1, k = Math.abs(u); return [u * .060, -.158 + .021 * k ** 1.6, -.060 - .012 * k] }), .0030, 6); return new THREE.Group().add(new THREE.Mesh(B.forma(), sostanza())) }
+const vestito = (tipo, colori, o, co, dove = 'occhi') => (d) => testa(casco(tipo, colori, d), sottoMento(d), occhiali(o, co, d, { casco: tipo, dove }))
 const lana = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .97, side: THREE.DoubleSide })
 const lucido = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .26, metalness: .08, side: THREE.DoubleSide })
 /** Uno sci (o una tavola): lungo z, punta davanti che si alza, attacco al centro, origine sotto la suola. */
@@ -44,25 +49,42 @@ export const FORME = {
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const v = j / nv * (R.length - 1), k = Math.min(R.length - 2, v | 0), f = v - k, r = R[k][0] + (R[k + 1][0] - R[k][0]) * f, y = R[k][1] + (R[k + 1][1] - R[k][1]) * f, a = (i / nu - .5) * 5.55 + PI, giu = Math.max(0, j / nv - .3), o = 1 + .10 * giu * Math.sin(i * .95) + .05 * giu * Math.sin(i * 2.3 + 1); pos.push(Math.sin(a) * r * o * 1.02, y + .02 * giu * Math.sin(i * .6), Math.cos(a) * r * o * .72 - .012); const st = Math.abs((j / nv * 9 + i * 0) % 3 - 1.5) < .42 ? '#e9dfc8' : j % 7 === 3 ? '#24406b' : '#a5282c'; C.set(st); col.push(C.r, C.g, C.b) }
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = j * (nu + 1) + i; idx.push(q, q + nu + 1, q + 1, q + 1, q + nu + 1, q + nu + 2) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return [[g, lana]] },
   scarpone: () => [-1, 1].flatMap((s) => [[tinta(new THREE.CapsuleGeometry(.048, .17, 5, 12).rotateX(PI / 2).scale(1, .82, 1).translate(s * .075, .044, .02), '#e9e6dc'), lucido], [tinta(scatola(.088, .022, .285, s * .075, .011, .02), '#1a1c20'), opaco], [tinta(new THREE.CylinderGeometry(.062, .056, .19, 14, 1, true).scale(1, 1, 1.18).rotateX(.24).translate(s * .078, .17, -.045), '#e9e6dc'), lucido], [tinta(new THREE.CylinderGeometry(.056, .050, .20, 14).scale(1, 1, 1.15).rotateX(.24).translate(s * .078, .178, -.043), '#22252b'), opaco], ...[.10, .16, .22].map((y) => [tinta(scatola(.05, .010, .012, s * .078, y, .030 + (y - .1) * .25 + (y < .12 ? .02 : 0)), '#c8232a'), lucido])]),
-  // pari: mascherina sugli occhi; dispari: alzata sul casco (e così stanno sui tavoli)
-  casco0: () => testa(cascoGente(0xe9ebee, 0xc8232a, 'occhi', 0xc9602a)), casco1: () => testa(cascoGente(0x23272e, 0x2fae9a, 'su', 0x3f8f7c)), casco2: () => testa(cascoGente(0x1c4f8f, 0xe9ebee, 'occhi', 0x5a6fc0)), casco3: () => testa(cascoGente(0x8f1f2c, 0xf0ede4, 'su', 0xb98a3a)), casco4: () => testa(cascoGente(0x5d6b58, 0xe08a2c, 'su', 0x6b4a9a)),
-  mascherina: () => testa(mascheraSulBerretto(0xf0ede4, 0xc9602a)), sole0: () => testa(daSole(0x15171a, 0x4a4f58)), sole1: () => testa(daSole(0x7a4a22, 0xa8743a)),
+}
+/** Quelli in testa hanno due finezze (vicino, lontano): la funzione riceve il dettaglio di caschi.js. */
+export const IN_TESTA = {
+  casco0: vestito('monte', { base: '#eef1f4', riga: '#c8232a', terzo: '#3b4653', finitura: 'lucida', adesivi: 1, seme: 3 }, 'cilindro', { fascia: '#17191d', filo: '#c8232a' }),
+  casco1: vestito('parco', { base: '#23272e', riga: '#2fae9a', terzo: '#5d646e', finitura: 'opaca', grafica: 'schizzi', adesivi: 3, seme: 5 }, 'calamita', { fascia: '#17191d', filo: '#2fae9a' }, 'casco'),
+  casco2: vestito('bosco', { base: '#1c4f8f', riga: '#eef1f4', terzo: '#8fb8dd', finitura: 'opaca', seme: 9 }, 'sfera', { fascia: '#f1f3f5', scritta: '#16191e', filo: '#1c4f8f' }),
+  casco3: vestito('monte', { base: '#8f1f2c', riga: '#f0ede4', terzo: '#3a0c12', finitura: 'lucida', grafica: 'fascia', usura: .8, seme: 11 }, 'cilindro', { fascia: '#f0ede4', scritta: '#16191e', filo: '#8f1f2c' }, 'casco'),
+  casco4: vestito('bosco', { base: '#5d6b58', riga: '#e08a2c', terzo: '#2d342b', finitura: 'opaca', adesivi: 2, seme: 14 }, 'aperta', { fascia: '#1b1f25', filo: '#e08a2c' }, 'casco'),
+  casco5: vestito('bimbo', { base: '#f2b90f', riga: '#1c4f9c', finitura: 'lucida', seme: 21 }, 'cilindro', { fascia: '#1c4f9c', filo: '#f2b90f' }),
+  casco6: vestito('bimbo', { base: '#e8578a', riga: '#eef1f4', finitura: 'lucida', seme: 24 }, 'cilindro', { fascia: '#f1f3f5', scritta: '#16191e', filo: '#e8578a' }),
+  mascherina: (d) => testa(occhiali('sfera', { fascia: '#f0ede4', scritta: '#16191e', filo: '#c9602a' }, d, { casco: 'monte', dove: 'casco' })), // sopra il berretto
+  sole0: (d) => testa(occhiali('sportivi', { telaio: '#15171a' }, d, { casco: null })), sole1: (d) => testa(occhiali('ghiacciaio', { telaio: '#7a4a22' }, d, { casco: null })),
 }
 const M = new THREE.Matrix4(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
 export class Cose {
-  constructor(scena, posti = 96) { this.scena = scena; this.posti = posti; this.vasche = new Map() }
+  constructor(scena, posti = 96) { this.scena = scena; this.posti = posti; this.vasche = new Map(); this.fini = [1, 2]; this.fermi = [] }
+  /** Un casco posato: sta fermo ma cambia finezza quando ci si avvicina. */
+  posa(h, m) { this.metti(h, m, 1, true); this.fermi.push({ h, m: m.clone() }) }
+  guarda(cp, vicino) { for (const f of this.fermi) { const e = f.m.elements, b = Math.hypot(e[12] - cp.x, e[13] - cp.y, e[14] - cp.z) > vicino * (f.h.banda ? 1 : 1.15) ? 1 : 0; if (b !== f.h.banda) this.metti(f.h, f.m, 1, b === 1) } }
   vasca(tipo) {
     let v = this.vasche.get(tipo); if (v) return v
-    const gruppi = new Map(); for (const [g, m, pieno] of FORME[tipo]()) { const k = m.uuid + (pieno ? 'p' : ''); (gruppi.get(k) ?? gruppi.set(k, { m, pieno, l: [] }).get(k)).l.push(g) }
-    const maglie = [...gruppi.values()].map(({ m, pieno, l }) => { l = l.map((g) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); if (m === vetro || m === metallo) g.deleteAttribute('color'); return g }); const o = new THREE.InstancedMesh(mergeGeometries(l), m, this.posti); o.frustumCulled = false; o.count = 0; o.castShadow = m !== vetro; o.userData.condivisa = true; o.renderOrder = m === vetro ? 3 : 0; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(o); return { o, pieno } })
-    v = { maglie, liberi: [], n: 0 }; this.vasche.set(tipo, v); return v
+    const gruppi = new Map(), T = IN_TESTA[tipo], parti = T ? [0, 1].flatMap((banda) => T(this.fini[banda]).map((q) => [...q, banda])) : FORME[tipo]() // banda: 0 da vicino, 1 da lontano
+    for (const [g, m, pieno, intera, banda] of parti) { const k = m.uuid + (pieno ? 'p' : '') + (banda ?? ''); (gruppi.get(k) ?? gruppi.set(k, { m, pieno, intera, banda, l: [] }).get(k)).l.push(g) }
+    const maglie = [...gruppi.values()].map(({ m, pieno, intera, banda, l }) => { if (!intera) l = l.map((g) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); if (m === vetro || m === metallo) g.deleteAttribute('color'); return g }); const o = new THREE.InstancedMesh(l.length > 1 ? mergeGeometries(l) : l[0], m, T ? Math.min(40, this.posti) : this.posti); o.frustumCulled = false; o.count = 0; o.castShadow = !m.transparent && banda !== 1; o.userData.condivisa = true; o.renderOrder = m.transparent ? 3 : 0; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(o); return { o, pieno, banda } })
+    v = { maglie, liberi: [], n: 0, posti: maglie[0].o.instanceMatrix.count, bande: [0, 0] }; this.vasche.set(tipo, v); return v
   }
   /** Prende un oggetto dalla vasca; torna una maniglia da passare a metti() e lascia(). */
-  prendi(tipo) { const v = this.vasca(tipo), i = v.liberi.pop() ?? (v.n < this.posti ? v.n++ : -1); if (i < 0) return null; const h = { v, i, visto: false }; if (v.accesi === undefined) { v.accesi = 0; for (const { o } of v.maglie) o.visible = false } for (const { o } of v.maglie) { o.count = v.n; o.setMatrixAt(i, ZERO); o.instanceMatrix.needsUpdate = true } return h }
-  /** pieno 0..1: quanto liquido resta (il livello scende, l'oggetto no). */
-  metti(h, m, pieno = 1) { if (!h.visto) { h.visto = true; if (h.v.accesi++ === 0) for (const { o } of h.v.maglie) o.visible = true } for (const { o, pieno: p } of h.v.maglie) { if (p && pieno < .98) { M.copy(m); const e = M.elements, k = Math.max(.04, pieno), d = -.05 * (1 - k); e[12] += e[4] * d; e[13] += e[5] * d; e[14] += e[6] * d; e[4] *= k; e[5] *= k; e[6] *= k; o.setMatrixAt(h.i, M) } else o.setMatrixAt(h.i, m); o.instanceMatrix.needsUpdate = true } }
-  nascondi(h) { if (!h.visto) return; h.visto = false; if (--h.v.accesi === 0) for (const { o } of h.v.maglie) o.visible = false; for (const { o } of h.v.maglie) { o.setMatrixAt(h.i, ZERO); o.instanceMatrix.needsUpdate = true } }
-  lascia(h) { this.nascondi(h); h.v.liberi.push(h.i) }
+  prendi(tipo) { const v = this.vasca(tipo), i = v.liberi.pop() ?? (v.n < v.posti ? v.n++ : -1); if (i < 0) return null; const h = { v, i, visto: false }; if (v.accesi === undefined) { v.accesi = 0; for (const { o } of v.maglie) o.visible = false } for (const { o } of v.maglie) { o.count = v.n; o.setMatrixAt(i, ZERO); o.instanceMatrix.needsUpdate = true } return h }
+  /** pieno 0..1: quanto liquido resta (il livello scende, l'oggetto no). lontano: per le cose in testa, la versione leggera. */
+  metti(h, m, pieno = 1, lontano = false) {
+    const v = h.v, banda = +lontano; if (!h.visto) { h.visto = true; h.banda = banda; v.bande[banda]++; v.accesi++; this.accendi(v) } else if (h.banda !== banda) { v.bande[h.banda]--; v.bande[banda]++; h.banda = banda; for (const q of v.maglie) if (q.banda !== undefined && q.banda !== banda) { q.o.setMatrixAt(h.i, ZERO); q.o.instanceMatrix.needsUpdate = true } this.accendi(v) }
+    for (const { o, pieno: p, banda: b } of v.maglie) { if (b !== undefined && b !== banda) continue; if (p && pieno < .98) { M.copy(m); const e = M.elements, k = Math.max(.04, pieno), d = -.05 * (1 - k); e[12] += e[4] * d; e[13] += e[5] * d; e[14] += e[6] * d; e[4] *= k; e[5] *= k; e[6] *= k; o.setMatrixAt(h.i, M) } else o.setMatrixAt(h.i, m); o.instanceMatrix.needsUpdate = true }
+  }
+  accendi(v) { for (const { o, banda } of v.maglie) o.visible = banda === undefined ? v.accesi > 0 : v.bande[banda] > 0 }
+  nascondi(h) { if (!h.visto) return; h.visto = false; h.v.accesi--; h.v.bande[h.banda]--; this.accendi(h.v); for (const { o } of h.v.maglie) { o.setMatrixAt(h.i, ZERO); o.instanceMatrix.needsUpdate = true } }
+  lascia(h) { for (let i = this.fermi.length; i--;) if (this.fermi[i].h === h) this.fermi.splice(i, 1); this.nascondi(h); h.v.liberi.push(h.i) }
   togli() { for (const v of this.vasche.values()) for (const { o } of v.maglie) { this.scena.remove(o); o.geometry.dispose(); o.dispose() } this.vasche.clear() }
 }
 /** Gocce, coriandoli e neve che volano: una vasca sola, le piu' vecchie lasciano il posto. */

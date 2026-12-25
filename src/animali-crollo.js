@@ -54,7 +54,7 @@ export class Crollo {
   }
   get dove() { return this.x }
   passo(dt) {
-    if (this.fermo || !(dt > 0)) return false // a tempo fermo le velocità sarebbero 0/0
+    if (this.fermo) return false
     const { x, v, p, D } = this, k = this.C.k, quanti = this.corna ? N : 23, giri = Math.max(1, Math.min(4, Math.ceil(dt / 0.0084))), h = dt / giri
     for (let g = 0; g < giri; g++) {
       this.t += h; const muscolo = Math.max(0, 1 - this.t / this.molle)

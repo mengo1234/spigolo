@@ -10,7 +10,9 @@ import { protetto } from './armi.js'
 import { mosseSpavento } from './figure-azione.js'
 import { tinteggia, vesti } from './persone-guardaroba.js'
 import { officina as O } from './folla.js'
-import { Banco, bastone, casco, materiali, piede, attrezziPronti } from './attrezzi.js'
+import { Banco, bastone, materiali, piede, attrezziPronti } from './attrezzi.js'
+import { casco, occhiali } from './caschi.js'
+import { misuraCapo } from './persone.js'
 import { geometriaSci } from './sciatore.js'
 
 const N = 76, LIV = 215 * 4, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), Y = V(0, 1, 0), MEZZO = Q().setFromAxisAngle(Y, Math.PI), M4 = new THREE.Matrix4(), VICINI = 4
@@ -37,8 +39,14 @@ function attrezzi(colori) {
   const k = JSON.stringify(colori); let q = PEZZI.get(k); if (q) return q
   const M = materiali('tu'), pieno = (c, r = 0.3) => new THREE.MeshPhysicalMaterial({ color: c, roughness: r, clearcoat: 0.8 }); M.acceso.color.set(colori.riga); M.attacco.color.set(0x1c222a)
   const sci = (i) => { const o = new THREE.Group(), g = geometriaSci(); g.morphAttributes = {}; const s = new THREE.Mesh(g, [pieno(colori.sci[0], 0.22), pieno(colori.sci[1]), M.metallo, M.nero]); s.position.y = 0.01; o.add(s); const f = new Banco(); for (const [z, l] of [[-0.62, 0.1], [-0.5, 0.03], [0.34, 0.06]]) f.metti(new THREE.BoxGeometry(0.062, 0.002, l), pieno(colori.sci[1]), 0, 0.0325 + (z < -0.55 ? -0.006 : 0), z); f.monta(o); o.add(piede(M, i ? 1 : -1).userData.attacco); return o }
-  const testa = casco(M, colori.casco, colori.riga)
-  q = { sci: [0, 1].map((i) => mergeGeometries(colora(sci(i), []))), asta: mergeGeometries(colora(bastone(M, pieno(colori.asta, 0.3)), [])), casco: mergeGeometries(colora(testa, [])) }; PEZZI.set(k, q); return q
+  q = { sci: [0, 1].map((i) => mergeGeometries(colora(sci(i), []))), asta: mergeGeometries(colora(bastone(M, pieno(colori.asta, 0.3)), [])) }; PEZZI.set(k, q); return q
+}
+
+/** Casco e mascherina di src/caschi.js in una finezza: le maglie sono in comune, la vernice è tinta su chi la vuole sua. */
+const CAPI = new Map()
+function capo(colori, fine) {
+  const k = JSON.stringify([colori.casco, colori.occhi, fine]); let q = CAPI.get(k); if (!q) { const { tipo, ...C } = colori.casco, a = casco(tipo, C, fine), b = occhiali('cilindro', colori.occhi, fine, { casco: tipo }); q = [...a.children, ...b.children]; q[0].userData.vernice = true; CAPI.set(k, q) }
+  const G = new THREE.Group(); for (const m of q) { const c = m.clone(); c.userData = { ...m.userData, condivisa: true }; if (m.userData.vernice && colori.proprio) { c.material = m.material.clone(); c.material.onBeforeCompile = m.material.onBeforeCompile; c.material.customProgramCacheKey = m.material.customProgramCacheKey; G.userData.vernice = c.material } G.add(c) } return G
 }
 
 // ───────── Una persona
@@ -59,14 +67,14 @@ export class CorpiVeri {
     await K.carica(); await K.caricaTrame(); await attrezziPronti; const C = this.persone; if (!C?.righe.length) return; const respiro = () => new Promise((r) => setTimeout(r, 0)), riga = C.righe.pop(); tinteggia(spec, riga); spegni(riga)
     const o = { nome, riga, spec, mosse, P: new Posa(spec.forma, spec.scala), X: new Float32Array(N), g: new THREE.Group(), maglie: [], mix: 0, L: 1 }, A = attrezzi(colori); await respiro()
     for (const l of [0, 1]) { const f = K.cuciPiano([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > 3) { await respiro(); t0 = performance.now() } const m = new THREE.Mesh(r.value, C.mat.m); m.customDepthMaterial = C.mat.d; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.condivisa = true; o.maglie.push(m); o.g.add(m); await respiro() }
-    const pezzo = (g) => { const m = new THREE.Mesh(g, colori.proprio ? smalto(true) : smalto()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.condivisa = true; o.g.add(m); return m }; o.sci = A.sci.map(pezzo); o.aste = [0, 1].map(() => pezzo(A.asta)); o.casco = colori.casco === null ? null : pezzo(A.casco); o.g.visible = false; o.carne = new Carne(riga, () => o.maglie[1]); this.tutti.push(o); this.liberi.push(o)
+    const pezzo = (g) => { const m = new THREE.Mesh(g, colori.proprio ? smalto(true) : smalto()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.condivisa = true; o.g.add(m); return m }; o.sci = A.sci.map(pezzo); o.aste = [0, 1].map(() => pezzo(A.asta)); if (colori.casco) { o.caschi = []; for (const f of C.Q?.caschi ?? [1, 2]) { const c = capo(colori, f); o.g.add(c); o.caschi.push(c); await respiro() } o.misura = misuraCapo(spec.forma) } o.g.visible = false; o.carne = new Carne(riga, () => o.maglie[1]); this.tutti.push(o); this.liberi.push(o)
   }
   /** Lascia il corpo: torna quello leggero. */
   lascia(n) { const o = n.ossuto; if (!o) return; o.g.visible = false; o.g.removeFromParent(); o.mix = 0; o.carne.lava(); this.liberi.push(o); n.ossuto = null; n.maglie[0].parent.visible = true }
   /** A ogni quadro, per chi è vicino. n: { corpo, maglie } di gente-pista; w: i pesi delle mosse. */
   veste(n, chi, w, dist, dt) {
     this.conta(); if (dist > 34 || (!n.ossuto && this.usati >= VICINI + 2)) { if (n.ossuto) { n.ossuto.mix -= dt * 5; if (n.ossuto.mix <= 0 || dist > 60) return this.lascia(n) } else return } else if (!n.ossuto) { if (dist > 28) return; const o = this.chiedi(chi.nome, chi); if (!o) return; n.ossuto = o; o.mix = 0; n.corpo.add(o.g); chi.tingi?.(o); o.nato = true } else n.ossuto.mix = Math.min(1, n.ossuto.mix + dt * 5)
-    const o = n.ossuto, L = dist < (o.L ? 6.5 : 7.5) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV; o.L = L; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = o.mix; D[k + 3] = 1; o.maglie[0].visible = !L; o.maglie[1].visible = !!L; n.maglie[0].parent.visible = o.mix < 1; const cose = o.mix > 0.5; for (const m of [...o.sci, ...o.aste, o.casco]) if (m) m.visible = cose
+    const o = n.ossuto, L = dist < (o.L ? 6.5 : 7.5) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV; o.L = L; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = o.mix; D[k + 3] = 1; o.maglie[0].visible = !L; o.maglie[1].visible = !!L; n.maglie[0].parent.visible = o.mix < 1; const cose = o.mix > 0.5; for (const m of [...o.sci, ...o.aste]) m.visible = cose; if (o.caschi) o.caschi.forEach((c, i) => { c.visible = cose && i === L })
     this.posa(o, w, chi); if (o.nato) { o.nato = false; this.eredita(n, o) }
   }
   /** Era già ferito quando era lontano: le stesse ferite passano sul corpo nuovo, nel punto più vicino. */
@@ -83,7 +91,7 @@ export class CorpiVeri {
   sciatore(n, P, C, w, dist, dt) {
     if (n.tavola || protetto(n)) return; const nome = `pista${C.donna ? 'D' : 'U'}${C.berretto ? 'b' : ''}`, h = (c) => c.getHex(), t = (parte, k = 0) => h(O.tinta(P, O.PARTE[parte] * 64 + k))
     this.veste(n, { nome, mosse: this.mosse ??= puntiDi(mosseSpavento()), spec: pista(C.donna, C.berretto), colori: C.berretto ? { ...COLORI_PISTA, casco: null } : COLORI_PISTA, tingi: (o) => {
-      const S = K.POSTO, A = t('busto', 10), B = t('busto', 4), c = t('busto', 8), g = t('gamba', 4), q = t('guanto'); [A, B, c, c].forEach((x, i) => K.tingi(o.riga, S.sopra + i, x, 0.6)); [g, g, t('gamba', 3), g].forEach((x, i) => K.tingi(o.riga, S.gambe + i, x, 0.68)); [q, q, q].forEach((x, i) => K.tingi(o.riga, S.guanti + i, x, 0.7)); if (C.berretto) [t('berretto', 0), t('berretto', 1)].forEach((x, i) => K.tingi(o.riga, S.cappello + i, x, 0.95)); o.casco?.material.color.copy(O.tinta(P, O.PARTE.casco * 64)); for (const s of o.sci) s.material.color.copy(O.tinta(P, O.PARTE.busto * 64 + 10)).lerp(new THREE.Color(1, 1, 1), 0.25)
+      const S = K.POSTO, A = t('busto', 10), B = t('busto', 4), c = t('busto', 8), g = t('gamba', 4), q = t('guanto'); [A, B, c, c].forEach((x, i) => K.tingi(o.riga, S.sopra + i, x, 0.6)); [g, g, t('gamba', 3), g].forEach((x, i) => K.tingi(o.riga, S.gambe + i, x, 0.68)); [q, q, q].forEach((x, i) => K.tingi(o.riga, S.guanti + i, x, 0.7)); if (C.berretto) [t('berretto', 0), t('berretto', 1)].forEach((x, i) => K.tingi(o.riga, S.cappello + i, x, 0.95)); for (const c of o.caschi ?? []) c.userData.vernice?.color.copy(O.tinta(P, O.PARTE.casco * 64)); for (const s of o.sci) s.material.color.copy(O.tinta(P, O.PARTE.busto * 64 + 10)).lerp(new THREE.Color(1, 1, 1), 0.25)
     } }, w, dist, dt)
   }
   posa(o, w, chi = {}) {
@@ -103,7 +111,7 @@ export class CorpiVeri {
     }
     P.viso(chi.viso ?? {}); P.avanti(); P.scrivi(o.riga)
     for (let i = 0; i < 2; i++) { const e = o.sci[i]; e.quaternion.fromArray(X, 51 + i * 4).normalize().multiply(MEZZO); e.position.set(0, 0, -TALLONE).applyQuaternion(e.quaternion); e.position.x += X[45 + i * 3]; e.position.y += X[46 + i * 3]; e.position.z += X[47 + i * 3]; const d = o.aste[i]; P.punto(a, I[(i ? 'R' : 'L') + '_Hand'], 0, 0, 0); b.fromArray(X, 65 + i * 3).normalize(); d.quaternion.setFromUnitVectors(c.set(0, -1, 0), b); d.position.fromArray(X, 59 + i * 3); if (X[74 + i] > 0.5) { P.punto(t, I[(i ? 'R' : 'L') + '_Finger2'], 0, 0, 0); d.position.set(a.x, a.y, a.z).lerp(t, 0.9); c.fromArray(X, 59 + i * 3); d.position.lerp(c, 1 - X[74 + i]) } }
-    if (o.casco) { const h2 = I.Head; P.punto(a, h2, 0, 0.128, 0.012); o.casco.position.set(a.x, a.y, a.z); o.casco.quaternion.fromArray(P.R, h2 * 4).multiply(MEZZO); o.casco.scale.setScalar(0.94 * k) }
+    if (o.caschi) { const h2 = I.Head, [alto, largo] = o.misura, c = o.caschi[o.L]; P.punto(a, h2, 0, alto + 0.004, 0.01 * largo - 0.004); c.position.copy(a); c.quaternion.fromArray(P.R, h2 * 4).multiply(MEZZO); c.scale.setScalar(largo * k) }
   }
   conta() { let n = 0; for (const o of this.tutti) if (o.g.parent) n++; this.usati = n }
 }
@@ -113,10 +121,10 @@ export const divisa = (seme) => () => {
   const s = vesti('sciatore', seme, { cappello: true, casco: true }), P = K.POSTO, D = K.DISEGNO, BLU = 0x16264f, SCURO = 0x0d1733, ROSSO = 0xc4141f; s.capi = [...s.capi.filter((c) => c.n.startsWith('testa')), { n: 'giacca', posto: P.sopra, disegno: D.banda }, { n: 'calzoni', posto: P.gambe, disegno: D.banda, taglia: 0.89, stringi: [0.8, 0.87, -0.024] }, { n: 'guanti', posto: P.guanti, disegno: D.liscio }, { n: 'scarponi', posto: P.scarponi, disegno: D.scarpone }]
   const cinque = (p, a, b, c, d, r) => [a, b, c, d].forEach((h, i) => s.tinte.push([p + i, h, r])); cinque(P.sopra, BLU, SCURO, ROSSO, ROSSO, 0.6); cinque(P.gambe, SCURO, SCURO, ROSSO, SCURO, 0.66); cinque(P.guanti, 0x15181e, 0x15181e, 0x15181e, 0x15181e, 0.7); cinque(P.scarponi, 0x1a1d22, 0x2a2f38, ROSSO, 0x121315, 0.36); s.num.push([P.viso + 1, 0.5, 0.5, 0.5, 1]); s.scala = Math.min(1.04, Math.max(0.98, s.scala)); return s
 }
-export const COLORI_DIVISA = { casco: 0xf1f3f6, riga: 0xc4141f, sci: [0x16264f, 0xc4141f], asta: 0xdfe3e8 }
+export const COLORI_DIVISA = { casco: { tipo: 'monte', base: '#f1f3f6', riga: '#c4141f', terzo: '#f1f3f6', finitura: 'lucida', grafica: 'fascia', seme: 3 }, occhi: { telaio: '#14181f', fascia: '#16264f', filo: '#c4141f' }, riga: 0xc4141f, sci: [0x16264f, 0xc4141f], asta: 0xdfe3e8 }
 
 /** Chi scia: giacca, calzoni, guanti e casco; i colori arrivano dalla persona di folla.js che sostituisce. */
-const COLORI_PISTA = { casco: 0xffffff, riga: 0xc8ccd2, sci: [0xffffff, 0x30343a], asta: 0xc9ced5, proprio: true }
+const COLORI_PISTA = { casco: { tipo: 'monte', base: '#ffffff', riga: '#c8ccd2', terzo: '#7a808a', finitura: 'opaca', grafica: 'curve', seme: 8 }, occhi: { telaio: '#17191d', fascia: '#17191d', filo: '#c8ccd2' }, riga: 0xc8ccd2, sci: [0xffffff, 0x30343a], asta: 0xc9ced5, proprio: true }
 const pista = (donna, berretto) => () => {
   const s = vesti(donna ? 'sciatrice' : 'sciatore', donna ? 14 : 31, { cappello: !berretto, casco: !berretto }), P = K.POSTO, D = K.DISEGNO; s.capi = [...s.capi.filter((c) => c.n.startsWith('testa') || (berretto && ['lunghi', 'coda'].includes(c.n))), { n: 'giacca', posto: P.sopra, disegno: D.liscio }, { n: 'calzoni', posto: P.gambe, disegno: D.liscio, taglia: 0.89, stringi: [0.8, 0.87, -0.024] }, { n: 'guanti', posto: P.guanti, disegno: D.liscio }, { n: 'scarponi', posto: P.scarponi, disegno: D.scarpone }]
   if (berretto) s.capi.push({ n: 'berretto', posto: P.cappello, disegno: D.maglia }); [0x23272e, 0xdfe1e2, 0xc02026, 0x121315].forEach((x, i) => s.tinte.push([P.scarponi + i, x, 0.38])); return s

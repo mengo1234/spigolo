@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { VENTO, grumo, metti, scatola, tinto, tubo } from './oggetti.js'
-import { formaGhiaccio, formaPacco, materialeGhiaccio } from './premi.js'
+import { formaGhiaccio, formaPacco, formaScheggia, materialeGhiaccio } from './premi.js'
 import { sostanza } from './sostanze.js'
 import { fumetto } from './gente-pista.js'
 import { Gesti } from './gesti.js'
@@ -39,6 +39,8 @@ const STILE = `#cuboBox{--l:clamp(104px,27vmin,210px);position:absolute;z-index:
 .inPausa #cuboBox,.cartina #cuboBox,.seggiovia #cuboBox{opacity:0}
 @media (orientation:landscape){#cuboBox{--l:clamp(92px,24vmin,200px);top:auto;bottom:calc(18px + var(--giu,0px))}#cuboBox .fig{width:52%}#cuboBox .ico2{width:52%}}`
 
+const VICINO = 24
+
 export class Cubi {
   constructor({ scena, altezza, posti, polvere, gente, sorprese, urto }) {
     Object.assign(this, { scena, altezza, polvere, gente, sorprese, urto, t: 0, gesti: new Gesti(), ho: null, palle: [], ultimo: null })
@@ -49,15 +51,16 @@ export class Cubi {
 
   crea() {
     const n = this.lista.length // il pacchetto nel ghiaccio: forme e materiali stanno in premi.js
-    this.dentro = new THREE.InstancedMesh(formaPacco(), sostanza(), n); this.dentro.castShadow = this.dentro.receiveShadow = true; this.dentro.userData.senzaPiede = true
-    this.guscio = new THREE.InstancedMesh(formaGhiaccio(), materialeGhiaccio(), n); this.guscio.renderOrder = 2
+    // due finezze: tutto fino a VICINO metri, poi poche facce e meno passi di luce
+    const coppia = (d) => { const neve = new THREE.InstancedMesh(formaPacco(d), sostanza(), n), ghiaccio = new THREE.InstancedMesh(formaGhiaccio(d), materialeGhiaccio(d ? 14 : 26), n); neve.receiveShadow = true; neve.castShadow = ghiaccio.castShadow = !d; neve.userData.senzaPiede = ghiaccio.userData.senzaPiede = true; return { neve, ghiaccio, k: 0 } }
+    this.finezze = [coppia(0), coppia(1)]
     // l'alone azzurro sulla neve
     const tela = document.createElement('canvas'); tela.width = tela.height = 64; const c = tela.getContext('2d'), q = c.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(20,90,230,.62)'); q.addColorStop(0.6, 'rgba(30,150,255,.4)'); q.addColorStop(0.78, 'rgba(90,220,255,.55)'); q.addColorStop(1, 'rgba(90,220,255,0)'); c.fillStyle = q; c.fillRect(0, 0, 64, 64)
     const mappa = new THREE.CanvasTexture(tela); mappa.colorSpace = THREE.SRGBColorSpace
     this.alone = new THREE.InstancedMesh(new THREE.PlaneGeometry(2.3, 2.3).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: mappa, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), n); this.alone.renderOrder = 1
     this.lista.forEach((q) => { q.piatto = posata(q, this.altezza, 0.09) })
     // i cocci, le palle in volo, la neve appiccicata addosso, l'onda dell'urlo, il mirino
-    this.cocci = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.22), new THREE.MeshStandardMaterial({ color: 0x9fdcff, roughness: 0.15, emissive: 0x2a7fc0, emissiveIntensity: 0.6, transparent: true, opacity: 0.85 }), 16); this.pezzi = []; this.cocci.visible = false
+    this.cocci = new THREE.InstancedMesh(formaScheggia(), this.finezze[1].ghiaccio.material, 16); this.pezzi = []; this.cocci.visible = false
     this.neve = new THREE.MeshStandardMaterial({ color: 0xf6faff, roughness: 1, emissive: 0x2c4468, emissiveIntensity: 0.4 })
     this.tiri = new THREE.InstancedMesh(grumo(1, 0.12, 5, 14), this.neve, 8); this.tiri.castShadow = true
     this.onda = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 64, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xbfe8ff, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); this.onda.visible = false; this.ondaT = 9
@@ -68,7 +71,7 @@ export class Cubi {
       tazza: new THREE.Mesh(mergeGeometries([tinto(new THREE.CylinderGeometry(0.1, 0.085, 0.2, 14), '#e0483b'), tinto(new THREE.CylinderGeometry(0.102, 0.1, 0.04, 14).translate(0, -0.02, 0), '#ffffff'), tinto(metti(new THREE.TorusGeometry(0.06, 0.02, 6, 12), [0.12, 0, 0]), '#e0483b'), tinto(metti(grumo(0.09, 0.1, 3, 10), [0, 0.1, 0], [0, 0, 0], [1, 0.5, 1]), '#fff6e8')]), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4 })),
       yeti: new THREE.Mesh(new THREE.OctahedronGeometry(0.17).scale(0.75, 1.3, 0.75), new THREE.MeshStandardMaterial({ color: 0x8a6bff, emissive: 0x5b2bff, emissiveIntensity: 1.3, roughness: 0.2, flatShading: true })) }
     for (const m of Object.values(this.mani)) { m.visible = false; m.castShadow = true; this.scena.add(m) }
-    for (const m of [this.dentro, this.guscio, this.alone, this.cocci, this.tiri]) { m.frustumCulled = false; this.scena.add(m) } this.scena.add(this.onda, this.mirino)
+    for (const m of [...this.finezze.flatMap((f) => [f.neve, f.ghiaccio]), this.alone, this.cocci, this.tiri]) { m.frustumCulled = false; this.scena.add(m) } this.scena.add(this.onda, this.mirino)
     this.macchie = Array.from({ length: 6 }, (_, k) => { const g = new THREE.Mesh(mergeGeometries([[0, 0, 0.2], [0.13, 0.09, 0.12], [-0.14, 0.05, 0.13], [0.04, -0.15, 0.12], [-0.08, 0.17, 0.09], [0.17, -0.09, 0.08]].map(([x, y, r], i) => metti(grumo(r, 0.2, i + k, 10), [x, y, 0], [0, 0, 0], [1, 1, 0.42]))), this.neve); g.visible = false; return { g, t: 9 } })
   }
 
@@ -126,15 +129,15 @@ export class Cubi {
   passo(dt, S, A, G) {
     const d = S.d, out = []; this.t += dt; this.carta(document.getElementById('sci') ?? document.body)
     // ── i cubi
-    const o = this.o; let k0 = 0 // si mandano alla scheda grafica solo quelli vicini
+    const o = this.o; let k0 = 0; for (const f of this.finezze) f.k = 0 // si mandano alla scheda grafica solo quelli vicini
     this.lista.forEach((q) => {
       const l = Math.hypot(d.x - q.x, d.z - q.z)
       if (!q.rotto && l < 1.75 && !d.caduta && Math.abs((d.y ?? q.y) - q.y) < 1.7) { q.rotto = this.t; G.cubo(); this.rompi(q, d); if (this.ho || S.passi) { /* nei primi passi niente oggetti in mano */ A.moneta(2); out.push({ tipo: 'doppio' }) } else { const arma = this.armi?.trova(S); out.push(arma ? { tipo: 'arma', id: arma } : { tipo: 'preso', id: this.dai() }) } }
       if (q.rotto && this.t - q.rotto > 15 && l > 25) q.rotto = 0
       if (q.rotto || l > 240) return
       const k = (1 + Math.max(0, l - 70) / 220) * Math.min(1, (240 - l) / 40)
-      o.position.set(q.x, q.y + 1.06 + 0.1 * Math.sin(this.t * 2.2 + q.fase), q.z); o.rotation.set(0.16, this.t * 0.9 + q.fase, 0.12); o.scale.setScalar(k); o.updateMatrix(); this.dentro.setMatrixAt(k0, o.matrix); this.guscio.setMatrixAt(k0, o.matrix); this.alone.setMatrixAt(k0++, q.piatto)
-    }); this.dentro.count = this.guscio.count = this.alone.count = k0; this.dentro.instanceMatrix.needsUpdate = this.guscio.instanceMatrix.needsUpdate = this.alone.instanceMatrix.needsUpdate = true
+      o.position.set(q.x, q.y + 1.06 + 0.1 * Math.sin(this.t * 2.2 + q.fase), q.z); o.rotation.set(0.16, this.t * 0.9 + q.fase, 0.12); o.scale.setScalar(k); o.updateMatrix(); const f = this.finezze[l < VICINO ? 0 : 1]; f.neve.setMatrixAt(f.k, o.matrix); f.ghiaccio.setMatrixAt(f.k++, o.matrix); this.alone.setMatrixAt(k0++, q.piatto)
+    }); this.alone.count = k0; this.alone.instanceMatrix.needsUpdate = true; for (const f of this.finezze) { f.neve.count = f.ghiaccio.count = f.k; f.neve.visible = f.ghiaccio.visible = f.k > 0; f.neve.instanceMatrix.needsUpdate = f.ghiaccio.instanceMatrix.needsUpdate = true }
     this.cocci.visible = this.pezzi.length > 0
     if (this.cocci.visible) { this.pezzi.forEach((p, i) => { p.t += dt; p.vy -= 9 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; o.position.set(p.x, p.y, p.z); o.rotation.set(p.t * 9 + i, p.t * 7, 0); o.scale.setScalar(Math.max(0, 1 - p.t / 0.9) * p.k); o.updateMatrix(); this.cocci.setMatrixAt(i, o.matrix) }); this.cocci.instanceMatrix.needsUpdate = true; if (this.pezzi[0].t > 0.9) this.pezzi = [] }
 
