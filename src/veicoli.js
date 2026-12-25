@@ -104,6 +104,9 @@ export const STILI = {
   Blosegg: { ferro: 0xaeb6bd, giogo: 0xaeb6bd, sedile: 0xb3261f, inserto: 0xb3261f, semplice: true, senzaCupola: true },
 }
 export const PERNO = new THREE.Vector3(0, -2.2, -0.3), ALZATA = -1.75 // dove gira la cupola, e di quanto quando è alzata
+export const BARRA = new THREE.Vector3(0, -2.4, -0.44), BARRA_SU = -1.72 // il perno della barra, e di quanto gira quando è su
+/** Rettangoli per il numero del veicolo: [largo, alto, x, y, z, giro]. La cella giusta la sceglie l'istanza. */
+const targhette = (lista) => mergeGeometries(lista.map(([w, h, x, y, z, g]) => new THREE.PlaneGeometry(w, h).rotateY(g).translate(x, y, z)))
 export const largoPosto = (posti) => (posti > 6 ? 0.5 : posti > 4 ? 0.54 : 0.56)
 
 /** Un sedile: guscio, fianchetti imbottiti, inserto colorato con le cuciture e poggiatesta. */
@@ -124,7 +127,7 @@ function sedile(largo, base, dentro) {
 export function seggiola(posti, nome) {
   const C = STILI[nome] ?? STILI.Enzian, P = largoPosto(posti), L = posti * P, M = L / 2, F = C.ferro, X = M + 0.06, YG = -1.42
   const xs = Array.from({ length: posti }, (_, i) => -M + P / 2 + i * P), bordoZ = -0.3
-  const ferro = []
+  const ferro = [], barra = [] // la barra coi poggiapiedi si alza in stazione: è una maglia a parte
   if (C.semplice) { // la vecchia biposto: un braccio solo a manico d'ombrello, tubi in vista
     ferro.push([gomiti([[0.3, 0, 0], [0.34, -0.5, 0], [0.34, -1.2, 0], [0, -1.62, -0.1], [0, -1.85, -0.3]], 0.04, 0.3), F], [asta([-X, -1.85, -0.3], [X, -1.85, -0.3], 0.03, 7), F])
   } else {
@@ -143,18 +146,24 @@ export function seggiola(posti, nome) {
   for (const s of [-1, 1]) {
     const x = s * X
     ferro.push([gomiti([[x, -2.98, -0.38], [x, -3.05, -0.1], [x, -2.98, 0.2]], R * 0.9, 0.12), F],
-      [gomiti([[x, -2.4, -0.44], [x, -2.46, -0.1], [x, -2.62, 0.3], [x - s * 0.1, -2.66, 0.34]], 0.024, 0.12), F], [box(0.05, 0.05, 0.3), SCURO, x, -2.6, -0.02, 0.16])
+      [box(0.05, 0.09, 0.09), SCURO, x, BARRA.y, BARRA.z])
+    barra.push([gomiti([[x, BARRA.y, BARRA.z], [x, -2.46, -0.1], [x, -2.62, 0.3], [x - s * 0.1, -2.66, 0.34]], 0.024, 0.12), F], [box(0.06, 0.06, 0.3), SCURO, x, -2.49, -0.02, 0.32])
     if (!C.semplice) ferro.push([box(0.05, 0.36, 0.42), 0x1a1e23, s * (M + 0.03), -2.78, -0.12], [cil(0.05, 0.05, 0.08, 12), SCURO, x, PERNO.y, PERNO.z - 0.06, 0, 0, PI / 2]) // fianchetto e perno della cupola
   }
-  ferro.push([asta([-X + 0.1, -2.66, 0.34], [X - 0.1, -2.66, 0.34], 0.026, 8), F], [asta([-X + 0.16, -2.66, 0.34], [X - 0.16, -2.66, 0.34], 0.036, 8), SCURO])
+  barra.push([asta([-X + 0.1, -2.66, 0.34], [X - 0.1, -2.66, 0.34], 0.026, 8), F], [asta([-X + 0.16, -2.66, 0.34], [X - 0.16, -2.66, 0.34], 0.036, 8), SCURO])
   // un poggiapiedi per posto: l'asta scende fra le ginocchia, la traversa sta sotto gli sci
   const passi = C.semplice ? [0] : xs
-  for (const x of passi) ferro.push([gomiti([[x, -2.66, 0.34], [x, -3.0, 0.37], [x, -3.36, 0.28], [x, -3.47, 0.1]], 0.017, 0.16, 5), F], [asta([x - (C.semplice ? 0.5 : 0.19), -3.47, 0.09], [x + (C.semplice ? 0.5 : 0.19), -3.47, 0.09], 0.02, 6), C.semplice ? F : SCURO])
+  for (const x of passi) barra.push([gomiti([[x, -2.66, 0.34], [x, -3.0, 0.37], [x, -3.36, 0.28], [x, -3.47, 0.1]], 0.017, 0.16, 5), F], [asta([x - (C.semplice ? 0.5 : 0.19), -3.47, 0.09], [x + (C.semplice ? 0.5 : 0.19), -3.47, 0.09], 0.02, 6), C.semplice ? F : SCURO])
   const sedili = []
   if (C.semplice) { // doghe rosse
     for (let k = 0; k < 5; k++) sedili.push([box(L - 0.02, 0.028, 0.085), C.sedile, 0, -2.905 - 0.012 * Math.abs(k - 2), 0.17 - k * 0.095], [box(L - 0.02, 0.085, 0.028), C.sedile, 0, -2.76 + k * 0.095, -0.275 - k * 0.018, -0.18])
   } else xs.forEach((x, i) => { const pieno = C.alterno && i % 2 === 0; sedili.push([sedile(P - 0.012, C.sedile, C.alterno && !pieno ? 0x1b2028 : C.inserto), null, x]) })
-  const out = { telaio: colorati(ferro), sedili: colorati(sedili), stile: C, semplice: !!C.semplice }
+  if (!C.semplice) { // un filo di neve sul tubo alto e sul giogo, e lo strato consumato sul bordo dei sedili
+    const NEVE = 0xeef3f9; sedili.push([asta([-X + 0.3, YA + 0.03, zA], [X - 0.3, YA + 0.03, zA], 0.03, 5), NEVE], [box(M * 0.5, 0.035, 0.1), NEVE, -M * 0.4, YG - 0.02 + C.alto * 0.36, -0.05, 0, 0, Math.atan2(C.alto - 0.06, M * 0.72) * 0.95], [box(M * 0.5, 0.035, 0.1), NEVE, M * 0.4, YG - 0.02 + C.alto * 0.36, -0.05, 0, 0, -Math.atan2(C.alto - 0.06, M * 0.72) * 0.95])
+  }
+  // il numero sta sul giogo, davanti e dietro (sulla biposto, sul tubo)
+  const yn = C.semplice ? -1.42 : YG - 0.09, xn = C.semplice ? 0.24 : 0, zn = C.semplice ? 0.06 : 0.058
+  const out = { barra: colorati(barra), numero: targhette([[0.3, 0.17, xn, yn, zn - 0.05, 0], [0.3, 0.17, xn, yn, -zn - 0.05, PI]]), telaio: colorati(ferro), sedili: colorati(sedili), stile: C, semplice: !!C.semplice }
   if (!C.senzaCupola) Object.assign(out, cupola(posti, C, M))
 
   // da lontano: poche facce, ma la stessa sagoma: braccio, giogo, anello, sedili, gente e cupola alzata o chiusa
@@ -200,7 +209,7 @@ function cupola(posti, C, M) {
 }
 
 export const occupati = (posti) => Array.from({ length: posti }, (_, i) => i).filter((i) => posti <= 2 || (i * 5 + posti) % 3 !== 0)
-const seduto = (posti, i) => (i + 0.5 - posti / 2) * largoPosto(posti)
+export const seduto = (posti, i) => (i + 0.5 - posti / 2) * largoPosto(posti)
 /** Sciatori seduti, rivolti dove va la seggiola. */
 export function genteSeduta(F, posti) {
   return gruppoDiGente(F, occupati(posti).map((i) => ({ posa: 'sospeso', giacca: i * 7 + posti, x: seduto(posti, i), y: -3.38, z: -0.08, giro: (i % 3 - 1) * 0.08, scala: posti > 6 ? 0.93 : 0.97 })))
@@ -214,6 +223,9 @@ export function sciSeduti(posti) {
   }
   return colorati(p)
 }
+
+/** Il paio di sci di chi sta in piedi: uno per persona, a terra. */
+export const sciAiPiedi = () => colorati([-0.11, 0.11].flatMap((x) => [[box(0.085, 0.022, 1.5), 0x1657b8, x, -0.005, 0.1], [box(0.08, 0.02, 0.15), 0x1657b8, x, 0.022, 0.92, -0.32], [box(0.07, 0.035, 0.3), 0x1d2126, x, 0.02, 0]]))
 
 // ───────── La cabina da otto: più larga a metà che in cima, montanti chiari, grandi vetri scuri, porte sui fianchi
 // Ogni riga del profilo: [quota, mezza larghezza, mezza profondità, raggio degli spigoli]
@@ -246,40 +258,54 @@ function lembo(y0, y1, p0, p1, f = 0, fitto = 4) {
 }
 const SOTTO = -3.06, SOPRA = -1.8 // dove cominciano e finiscono i vetri
 
+/** Il vano della porta sul lato +x (quello del marciapiede): fra questi due punti del giro la scocca è aperta. */
+const VANO = [0.985, 8.015], ANTE = [[0.015, 0.497], [0.503, 0.985]], BASSO = -3.6
 export function cabina() {
   const CHIARO = 0xe6eaee, NERO = 0x12151a, ARG = 0xa7b0b8, TETTO = -1.6
   const ferro = [...braccio(-1.42, 0x8d959d, 0.055), [box(0.24, 0.12, 0.3), 0x6b747c, 0, -1.45], [cil(0.05, 0.05, 0.34, 10), SCURO, 0, -1.45, 0, PI / 2],
     // il castelletto sul tetto: due staffe, le longherine e gli ammortizzatori
     [box(0.1, 0.2, 0.09), 0x7d868e, 0, -1.54, 0.2], [box(0.1, 0.2, 0.09), 0x7d868e, 0, -1.54, -0.2], [box(1.2, 0.05, 0.1), 0x9aa3ab, 0, TETTO + 0.03, 0.2], [box(1.2, 0.05, 0.1), 0x9aa3ab, 0, TETTO + 0.03, -0.2]]
   for (const s of [-1, 1]) ferro.push([gomiti([[s * 0.6, -1.7, -0.72], [s * 0.6, -1.56, -0.6], [s * 0.6, -1.56, 0.6], [s * 0.6, -1.7, 0.72]], 0.024, 0.12), ARG], [cil(0.032, 0.032, 0.26, 8), SCURO, s * 0.32, -1.52, 0, 0, 0, s * 0.9])
-  const guscio = [[lembo(-3.68, SOTTO, 0, 8), CHIARO], [lembo(SOPRA, -1.585, 0, 8), CHIARO], [box(0.4, 0.006, 0.5), CHIARO, 0, -1.584], [box(1.24, 0.02, 1.26), 0x4d545b, 0, -3.675]]
+  const guscio = [[lembo(-3.68, BASSO, 0, 8), CHIARO], [lembo(BASSO, SOTTO, ...VANO), CHIARO], [lembo(SOPRA, -1.585, 0, 8), CHIARO], [box(0.4, 0.006, 0.5), CHIARO, 0, -1.584], [box(1.24, 0.02, 1.26), 0x4d545b, 0, -3.675]]
   // montanti sugli spigoli e sui lati delle porte
   for (const c of [1, 3, 5, 7]) guscio.push([lembo(SOTTO - 0.02, SOPRA + 0.02, c - 0.045, c + 1.045, 0.014), CHIARO])
-  for (const c of [0, 4]) for (const u of [0.27, 0.73]) guscio.push([lembo(SOTTO, SOPRA, c + u - 0.014, c + u + 0.014, 0.012), CHIARO])
-  const nero = []
+  for (const c of [4]) for (const u of [0.27, 0.73]) guscio.push([lembo(SOTTO, SOPRA, c + u - 0.014, c + u + 0.014, 0.012), CHIARO])
+  const nero = [], ante = [[], []]
   // guarnizioni di gomma: sopra, sotto, attorno ai montanti, in mezzo alle porte; fughe della scocca
-  nero.push([lembo(SOTTO - 0.035, SOTTO + 0.02, 0, 8, 0.006), NERO], [lembo(SOPRA - 0.02, SOPRA + 0.03, 0, 8, 0.006), NERO], [lembo(-3.5, -3.485, 0, 8, 0.004), 0x3a4148], [lembo(-1.752, -1.74, 0, 8, 0.004), 0x3a4148])
+  nero.push([lembo(SOTTO - 0.035, SOTTO + 0.02, ...VANO, 0.006), NERO], [lembo(SOPRA - 0.02, SOPRA + 0.03, 0, 8, 0.006), NERO], [lembo(-3.5, -3.485, ...VANO, 0.004), 0x3a4148], [lembo(-1.752, -1.74, 0, 8, 0.004), 0x3a4148])
   for (const c of [1, 3, 5, 7]) nero.push([lembo(SOTTO, SOPRA, c - 0.062, c + 1.062, 0.007), NERO])
   for (const c of [0, 4]) {
-    const s = c ? -1 : 1
-    nero.push([lembo(-3.6, SOPRA, c + 0.485, c + 0.515, 0.013), NERO]); for (const u of [0.02, 0.98]) nero.push([lembo(-3.6, SOTTO, c + u - 0.006, c + u + 0.006, 0.006), 0x3a4148])
+    const s = c ? -1 : 1, A = (z) => (c ? nero : ante[z < 0 ? 0 : 1]) // quello che sta sulla porta del marciapiede si muove con le ante
+    if (c) nero.push([lembo(-3.6, SOPRA, c + 0.485, c + 0.515, 0.013), NERO]); for (const u of [0.02, 0.98]) nero.push([lembo(-3.6, SOTTO, c + u - 0.006, c + u + 0.006, 0.006), 0x3a4148])
     nero.push([box(0.05, 0.035, 1.5), ARG, s * 0.86, -1.79], [box(0.05, 0.05, 1.6), 0x5d656d, s * 0.88, -3.52]) // le guide delle porte
     // il portasci su ogni anta: vaschetta, pettine e archetto
     for (const z of [-0.45, 0.45]) {
-      nero.push([box(0.15, 0.03, 0.62), 0x5d656d, s * 1.0, -3.42, z], [box(0.02, 0.09, 0.62), ARG, s * 1.075, -3.38, z], [box(0.02, 0.34, 0.6), ARG, s * 1.0, -3.23, z, 0, 0, s * 0.28])
-      for (let k = 0; k < 5; k++) nero.push([box(0.13, 0.05, 0.018), ARG, s * 1.075, -3.1, z - 0.29 + k * 0.145], [box(0.14, 0.05, 0.018), ARG, s * 1.03, -3.36, z - 0.29 + k * 0.145])
+      A(z).push([box(0.15, 0.03, 0.62), 0x5d656d, s * 1.0, -3.42, z], [box(0.02, 0.09, 0.62), ARG, s * 1.075, -3.38, z], [box(0.02, 0.34, 0.6), ARG, s * 1.0, -3.23, z, 0, 0, s * 0.28])
+      for (let k = 0; k < 5; k++) A(z).push([box(0.13, 0.05, 0.018), ARG, s * 1.075, -3.1, z - 0.29 + k * 0.145], [box(0.14, 0.05, 0.018), ARG, s * 1.03, -3.36, z - 0.29 + k * 0.145])
     }
-    nero.push([box(0.03, 0.26, 0.035), ARG, s * 1.06, -2.62, -0.1], [box(0.03, 0.26, 0.035), ARG, s * 1.06, -2.62, 0.1]) // maniglie
+    for (const z of [-0.1, 0.1]) A(z).push([box(0.03, 0.26, 0.035), ARG, s * 1.06, -2.62, z]) // maniglie
   }
   // i paracolpi tondi nel punto più largo e lo zoccolo
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) nero.push([new THREE.SphereGeometry(0.12, 12, 8).scale(1, 0.8, 0.75), SCURO, sx * 0.98, -2.78, sz * 0.99], [box(0.2, 0.06, 0.2), 0x8d959d, sx * 0.66, -3.67, sz * 0.68])
-  // dentro: panche contro le due testate, imbottitura blu, pavimento e mancorrente
-  for (const z of [-1, 1]) nero.push([box(1.62, 0.09, 0.4), 0x1d2c44, 0, -3.02, z * 0.66], [box(1.7, 0.4, 0.07), 0x1d2c44, 0, -2.78, z * 0.9, z * 0.1], [box(1.5, 0.05, 0.06), 0x8d959d, 0, -3.1, z * 0.5])
-  nero.push([box(1.6, 0.02, 1.6), 0x2a2f35, 0, -3.56], [asta([-0.7, -1.86, 0], [0.7, -1.86, 0], 0.018, 6), ARG], [box(0.5, 0.02, 0.12), 0xfff6df, 0, -1.7])
-  const vetro = lembo(SOTTO, SOPRA, 0, 8, -0.006)
+  // le due ante: pannello, cornice chiara attorno al vetro, gomma sullo spigolo che chiude
+  ANTE.forEach(([p, q], k) => {
+    const o = k ? p : q, e = k ? q : p, S = (u, f) => [Math.min(u, u + f), Math.max(u, u + f)], v = k ? 1 : -1
+    ante[k].push([lembo(BASSO, SOTTO, p, q, 0.004), CHIARO], [lembo(SOTTO - 0.035, SOTTO + 0.02, p, q, 0.012), NERO], [lembo(SOPRA - 0.05, SOPRA, p, q, 0.012), CHIARO], [lembo(SOTTO, SOPRA, ...S(o, v * 0.022), 0.014), NERO], [lembo(BASSO, SOPRA, ...S(e, -v * 0.03), 0.012), CHIARO], [lembo(SOTTO, SOPRA, ...S(k ? 0.73 : 0.27, v * 0.028), 0.012), CHIARO])
+  })
+  // dentro: due panche coi cuscini uno per posto, schienali, pavimento di gomma chiara a righe, il palo in mezzo e la plafoniera
+  for (const z of [-1, 1]) {
+    nero.push([box(1.66, 0.05, 0.42), 0x59626a, 0, -3.08, z * 0.66], [box(1.5, 0.5, 0.04), 0x737c84, 0, -3.32, z * 0.84], [box(1.72, 0.03, 0.04), ARG, 0, -2.52, z * 0.93])
+    for (let k = 0; k < 4; k++) nero.push([box(0.385, 0.08, 0.38), 0x23406e, -0.6 + k * 0.4, -3.02, z * 0.66], [box(0.385, 0.4, 0.06), 0x23406e, -0.6 + k * 0.4, -2.77, z * 0.9, z * 0.1])
+  }
+  nero.push([box(1.62, 0.02, 1.62), 0x6a7178, 0, -3.56], [asta([0, -3.56, 0], [0, -1.72, 0], 0.02, 8), ARG], [box(0.7, 0.03, 0.16), 0xfffaf0, 0, -1.7])
+  for (let k = -3; k <= 3; k++) nero.push([box(1.5, 0.012, 0.03), 0x3f454b, 0, -3.546, k * 0.13])
+  // la neve che viaggia sul tetto: più alta in mezzo, mangiata dove passa il castelletto
+  nero.push([griglia(10, 10, (i, j) => { const u = i / 5 - 1, v = j / 5 - 1, m = Math.max(Math.abs(u), Math.abs(v)), k = Math.max(0, 1 - m ** 6); return [-u * 0.73, -1.655 + 0.15 * k ** 0.5 + 0.012 * Math.sin(u * 7 + v * 5), v * 0.78, 0xeff4fa] }), null])
+  const vetro = lembo(SOTTO, SOPRA, ...VANO, -0.006)
+  const numero = mergeGeometries([[2.38, 2.62], [6.38, 6.62], [4.42, 4.58]].map(([a, b]) => lembo(-3.4, -3.2, a, b, 0.006)))
   const lontano = colorati([[box(0.34, 0.2, 0.36), SCURO, 0.16, 0.08], [asta([0.36, 0, 0], [0.38, -0.85, 0], 0.055, 4), 0x8d959d], [asta([0.38, -0.85, 0], [0, -1.5, 0], 0.055, 4), 0x8d959d], [lembo(-3.68, SOTTO, 0, 8, 0, 1), CHIARO], [lembo(SOTTO, SOPRA, 0, 8, -0.004, 1), 0x1a2530], [lembo(SOPRA, -1.585, 0, 8, 0, 1), CHIARO], [box(0.4, 0.006, 0.5), CHIARO, 0, -1.584],
     ...[1, 3, 5, 7].map((c) => [lembo(SOTTO, SOPRA, c - 0.05, c + 1.05, 0.012, 1), CHIARO]), ...[0, 4].flatMap((c) => [0.27, 0.73].map((u) => [lembo(SOTTO, SOPRA, c + u - 0.016, c + u + 0.016, 0.01, 1), CHIARO])), ...[-1, 1].map((s) => [box(0.12, 0.36, 1.5), 0x7d868e, s * 1.02, -3.25])])
-  return { ferro: colorati(ferro), guscio: colorati(guscio), vetro, nero: colorati(nero), lontano }
+  return { ferro: colorati(ferro), guscio: colorati(guscio), vetro, nero: colorati(nero), ante: ante.map(colorati), vetriAnte: ANTE.map(([a, b]) => lembo(SOTTO, SOPRA, a, b, -0.004)), numero, lontano }
 }
 /** Il marchio della skiarea in basso sulle due testate vetrate, come sulle cabine vere. */
 export function targaCabina() {
@@ -297,27 +323,58 @@ export const genteCabina = (F) => gruppoDiGente(F, [[-0.42, -0.6, 0, 1], [0.42, 
 /** I loro sci, in piedi nei portasci delle porte. */
 export function sciCabina() {
   const p = []
-  for (const s of [-1, 1]) for (const [z, c] of (s > 0 ? [[-0.38, 0x1b56a8], [0.38, 0xd9a016], [0.52, 0x14161b]] : [[-0.52, 0xc72a22], [-0.38, 0x1b56a8]])) for (const d of [-0.02, 0.02]) p.push([box(0.022, 1.62, 0.085), c, s * (1.045 + d), -2.58, z, 0, 0, s * 0.07], [box(0.022, 0.16, 0.08), c, s * (1.045 + d * 3 - 0.06), -1.7, z, 0, 0, s * (d > 0 ? -0.3 : 0.4)])
+  for (const s of [-1]) for (const [z, c] of (s > 0 ? [[-0.38, 0x1b56a8]] : [[-0.52, 0xc72a22], [-0.38, 0x1b56a8], [0.38, 0xd9a016], [0.52, 0x14161b]])) for (const d of [-0.02, 0.02]) p.push([box(0.022, 1.62, 0.085), c, s * (1.045 + d), -2.58, z, 0, 0, s * 0.07], [box(0.022, 0.16, 0.08), c, s * (1.045 + d * 3 - 0.06), -1.7, z, 0, 0, s * (d > 0 ? -0.3 : 0.4)])
   return colorati(p)
 }
 
+/** Quanto si apre la porta (0–1) per l'anta 0 o 1: prima esce di qualche centimetro, poi scorre lungo la cabina. */
+export const antaAperta = (m, k, u) => { const fuori = Math.min(1, u * 5), va = Math.max(0, (u - 0.12) / 0.88); return m.makeTranslation(0.075 * fuori, 0, (k ? 1 : -1) * 0.66 * va * va * (3 - 2 * va)) }
+export const barraMossa = (m, u) => { const a = BARRA_SU * u, c = Math.cos(a), s = Math.sin(a), { y, z } = BARRA; return m.set(1, 0, 0, 0, 0, c, -s, y - c * y + s * z, 0, s, c, z - s * y - c * z, 0, 0, 0, 1) }
+
 /** Il vetro vero riflette di più di taglio: lì diventa quasi pieno, di fronte si guarda dentro. */
-function vetrata(o) {
+export function vetrata(o) {
   const m = new THREE.MeshStandardMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, ...o })
   m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '{ float taglio=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.5); diffuseColor.a=mix(diffuseColor.a,.94,taglio); }\n#include <opaque_fragment>') }
   m.customProgramCacheKey = () => 'vetrata'; return m
 }
-export const vetroCabina = () => vetrata({ color: 0x1b2f3c, roughness: 0.05, metalness: 0.75, opacity: 0.5, envMapIntensity: 1.5 })
+export const vetroCabina = () => vetrata({ color: 0x2c4654, roughness: 0.05, metalness: 0.7, opacity: 0.3, envMapIntensity: 1.5 })
 
 /** Materiali comuni dei veicoli: il colore sta sui vertici, quindi bastano pochi. */
 export function materialiVeicoli() {
   const std = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o })
+  // la vernice di chi sta fuori tutto l'inverno: lucida in alto, velo di sale e graffi in basso, qualche colatura
+  const vissuta = (m) => {
+    m.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMio;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMio=position;')
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec3 vMio; float hV(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
+        float gV(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hV(i),hV(i+vec2(1,0)),f.x),mix(hV(i+vec2(0,1)),hV(i+vec2(1,1)),f.x),f.y); }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+        float giroV=vMio.x*1.3+vMio.z, sale=smoothstep(-2.75,-3.7,vMio.y)*(.35+.65*gV(vec2(giroV*7.,vMio.y*5.))), cola=smoothstep(.62,.9,gV(vec2(giroV*16.,vMio.y*.9)))*.5, graffio=smoothstep(.93,.97,gV(vec2(giroV*3.+vMio.y*22.,vMio.y*3.)))*smoothstep(-2.6,-3.1,vMio.y);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.63,.66),clamp(sale*.5+cola*.1,0.,1.)); diffuseColor.rgb*=1.-graffio*.35;`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+sale*.4+cola*.12,0.,1.);')
+    }
+    m.customProgramCacheKey = () => 'vissuta'; return m
+  }
   return {
-    lontano: std({ metalness: 0.15, roughness: 0.5, side: THREE.DoubleSide }), ferro: std({ metalness: 0.6, roughness: 0.4 }), sedile: std({ metalness: 0.05, roughness: 0.62 }), scocca: std({ metalness: 0.2, roughness: 0.26, side: THREE.DoubleSide, shadowSide: THREE.BackSide }),
+    lontano: std({ metalness: 0.15, roughness: 0.5, side: THREE.DoubleSide }), ferro: std({ metalness: 0.6, roughness: 0.4 }), sedile: std({ metalness: 0.05, roughness: 0.62 }), scocca: vissuta(std({ metalness: 0.12, roughness: 0.22, envMapIntensity: 1.25, side: THREE.DoubleSide, shadowSide: THREE.BackSide })), numeri: numeri(),
     vetri: new Map(),
     cupola(C) { // una per impianto: ognuno ha il suo colore
       let m = this.vetri.get(C.vetro); if (!m) this.vetri.set(C.vetro, (m = vetrata({ color: C.vetro, roughness: 0.05, metalness: 0.65, opacity: C.opacita, envMapIntensity: 1.6 })))
       return m
     },
   }
+}
+
+/** I numeri da 1 a 100 su una tela sola: ogni istanza dice la sua cella (attributo «cella»). */
+function numeri() {
+  const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'), L = 102.4
+  for (let k = 0; k < 100; k++) {
+    const u = (k % 10) * L, v = Math.floor(k / 10) * L; x.fillStyle = '#14181d'; x.fillRect(u, v, L, L); x.fillStyle = '#f4f6f8'; x.fillRect(u + 5, v + 8, L - 10, L - 16)
+    x.fillStyle = '#10151b'; x.font = '800 86px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(u + L / 2, v + L / 2 + 4); x.scale(k > 98 ? 0.72 : 1, 1); x.fillText(String(k + 1), 0, 0); x.restore()
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
+  const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.4 })
+  m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float cella;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=vec2((mod(cella,10.)+clamp(uv.x,.03,.97))/10.,1.-(floor(cella/10.)+1.-clamp(uv.y,.03,.97))/10.);') }
+  m.customProgramCacheKey = () => 'numeri'; return m
 }

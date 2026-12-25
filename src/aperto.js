@@ -4,6 +4,7 @@ import { Bosco } from './alberi.js'
 import { Impianti, annesso, ANNESSI, inStazione } from './impianti.js'
 import { fune } from './funi.js'
 import { sostegni, quotaFune } from './linea.js'
+import { MISURE } from './misure.js'
 import { cartelliPiloni, cannoni } from './arredo.js'
 import { inverno } from './ombre.js'
 import { creaRifugio } from './rifugio.js'
@@ -68,7 +69,7 @@ export class Aperto {
     posaRifugi(M.rifugi)
     this.spiana()
     this.paesaggio.scava(); this.paesaggio.carta()
-    this.luci(); this.cielo(); this.terreno(); this.piantaBosco(); this.risalite(); this.rifugi(); this.segnaletica()
+    this.luci(); this.cielo(); this.terreno(); this.piantaBosco(); this.risalite(); this.rifugi()
     this.paese = new Paese(this)
     this.paesaggio.costruisci()
     this.ultimo = new THREE.Vector3(1e9, 0, 0)
@@ -127,7 +128,7 @@ export class Aperto {
       }
     }
     this.spiazzi = new Map(); for (const i of this.impianti) for (const p of [i.valle, i.monte]) for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) { const k = (Math.floor(p[0] / 64) + u) * 4096 + Math.floor(p[1] / 64) + v; this.spiazzi.set(k, [...(this.spiazzi.get(k) ?? []), p]) }
-    for (const i of this.impianti) { fai(i.valle[0], i.valle[1], 12, 16); fai(i.monte[0], i.monte[1], 12, 16) }
+    for (const i of this.impianti) { fai(i.valle[0], i.valle[1], 12, 16); fai(i.monte[0], i.monte[1], 12, 16); const [mx, mz] = i.monte, q = this.grezza(mx, mz); if (i.tipo !== 'cabinovia' && this.grezza(mx + i.ux * 15, mz + i.uz * 15) > q + 0.1) fai(mx + i.ux * 9, mz + i.uz * 9, 10, 14, q) } // in cima si scende sempre in piano, mai contro un dosso
     for (const i of this.impianti) for (const { D, x, z, capo } of i.annessi) fai(x, z, Math.max(D.w, D.d) / 2 + 2, 10, D.tipo === 'partenza' ? undefined : this.grezza(...i[capo])) // il capannone sta al livello della sua stazione
     for (const r of M.rifugi) { // lo spiazzo arriva fin sotto la pista più vicina, se c'è posto
       const libero = M.piste.reduce((m, p) => p.p.reduce((n, [x, z]) => Math.min(n, Math.hypot(x - r.p[0], z - r.p[1])), m), 1e9)
@@ -341,7 +342,7 @@ export class Aperto {
     for (const c of this.cannoni) for (const p of c.lista) if (Math.abs(p.x - x) < 0.9 && Math.abs(p.z - z) < 0.9) return [p.x, p.z]
     for (const c of this.case) { const q = urtoMuri(c, x, z); if (q) return q }
     for (const i of this.impianti) for (const a of i.annessi) if (Math.hypot(a.x - x, a.z - z) < Math.min(a.D.w, a.D.d) / 2 + 1) return [a.x, a.z]
-    return this.paese?.urto(x, z) ?? this.paesaggio.urto(x, z)
+    return this.segni?.urto(x, z) ?? this.paese?.urto(x, z) ?? this.paesaggio.urto(x, z)
   }
 
   // ───────── Impianti di risalita
@@ -405,7 +406,7 @@ export class Aperto {
   }
 
   muoviImpianti(x, z, t, y = 0) {
-    for (const { o, lista } of this.cannoni) { let n = 0; for (const c of lista) if (Math.hypot(c.x - x, c.z - z) < 420) o.setMatrixAt(n++, c.m); o.count = n; o.instanceMatrix.needsUpdate = true }
+    for (const { o, lista } of this.cannoni) { let n = 0; for (const c of lista) if (Math.hypot(c.x - x, c.z - z) < MISURE.cannoni) o.setMatrixAt(n++, c.m); o.count = n; o.instanceMatrix.needsUpdate = true }
     for (const imp of this.impianti) this.funi.muoviLinea(imp, x, y, z, t)
   }
 
@@ -444,54 +445,17 @@ export class Aperto {
   }
 
   // ───────── Paline ai bordi e cartelli all'inizio delle piste
-  segnaletica() {
-    this.paline = []
-    for (const p of this.M.piste) {
-      let resto = 0
-      for (let k = 0; k + 1 < p.p.length; k++) {
-        const [ax, az] = p.p[k], [bx, bz] = p.p[k + 1], L = Math.hypot(bx - ax, bz - az); let t = resto
-        for (; t < L; t += 34) for (const l of [-1, 1]) {
-          const x = ax + (bx - ax) * t / L + (bz - az) / L * l * (p.w / 2 + 0.6), z = az + (bz - az) * t / L - (bx - ax) / L * l * (p.w / 2 + 0.6)
-          if (this.piste.vicina(x, z).margine > 0.3) continue // agli incroci niente pali in mezzo
-          this.paline.push([x, z, TINTA[p.c], l])
-        }
-        resto = t - L
-      }
-    }
-    const ist = (g, m, n) => { const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.castShadow = true; this.scena.add(o); return o }
-    this.pali = ist(new THREE.CylinderGeometry(0.035, 0.035, 1.9, 8).translate(0, 0.95, 0), new THREE.MeshStandardMaterial({ roughness: 0.6 }), 260)
-    this.punte = ist(new THREE.CylinderGeometry(0.042, 0.042, 0.42, 8).translate(0, 2.1, 0), new THREE.MeshStandardMaterial({ color: 0xf2601d, roughness: 0.5 }), 260)
-    for (let k = 0; k < 260; k++) this.pali.setColorAt(k, new THREE.Color(1, 1, 1))
-    this.cartelli = []
-    const fatti = []
-    for (const p of this.M.piste) {
-      if (!p.n || p.w < 26) continue
-      const [x, z] = p.p[0]; if (fatti.some(([n, a, b]) => n === p.n && Math.hypot(a - x, b - z) < 250)) continue
-      fatti.push([p.n, x, z])
-      const t = this.scritta(p.r ? `${p.r}  ${p.n}` : p.n, TINTA[p.c]); t.position.set(x, this.altezza(x, z) + 6, z); t.scale.set(9, 1.7, 1); this.scena.add(t); this.cartelli.push(t)
-    }
-  }
-  aggiornaSegnali(x, z) {
-    const M = new THREE.Matrix4(), c = new THREE.Color(); let n = 0
-    for (const [px, pz, col] of this.paline) {
-      if (n >= 260 || Math.abs(px - x) > 190 || Math.abs(pz - z) > 190 || Math.hypot(px - x, pz - z) > 190) continue
-      M.makeTranslation(px, this.altezza(px, pz), pz); this.pali.setMatrixAt(n, M); this.punte.setMatrixAt(n, M); this.pali.setColorAt(n, c.set(col)); n++
-    }
-    this.pali.count = this.punte.count = n; this.pali.instanceMatrix.needsUpdate = this.punte.instanceMatrix.needsUpdate = true; this.pali.instanceColor.needsUpdate = true
-    for (const t of this.cartelli) { const d = Math.hypot(t.position.x - x, t.position.z - z); t.visible = d < 300 && d > 9 }
-  }
-
   /** Costruisce tutto quello che si vede da (x, z) prima di mostrare la scena. */
-  prepara(x, z) { this.aggiornaNeve(x, z, true); this.boschi.prepara(x, z); this.aggiornaRifugi(x, z, true); this.aggiornaSegnali(x, z); this.paesaggio.aggiorna(x, z, null, true); this.ultimo.set(x, 0, z) }
+  prepara(x, z) { this.aggiornaNeve(x, z, true); this.boschi.prepara(x, z); this.aggiornaRifugi(x, z, true); this.segni?.aggiorna(x, z); this.paesaggio.aggiorna(x, z, null, true); this.ultimo.set(x, 0, z) }
 
   aggiorna(camera, sciatore, t) {
     const { x, y, z } = sciatore
     this.volta.position.copy(camera.position); this.volta.material.uniforms.uTempo.value = t
     this.aggiornaNeve(x, z)
     const passo = Math.hypot(x - this.ultimo.x, z - this.ultimo.z)
-    if (passo > 14) { this.ultimo.set(x, 0, z); this.aggiornaSegnali(x, z) }
+    if (passo > 14) { this.ultimo.set(x, 0, z); this.segni?.aggiorna(x, z) }
     this.boschi.aggiorna(camera)
-    this.aggiornaRifugi(x, z); this.muoviImpianti(x, z, t, y); this.paesaggio.aggiorna(x, z, t)
+    this.aggiornaRifugi(x, z); this.muoviImpianti(x, z, t, y); this.segni?.muovi(x, y, z, t); this.paesaggio.aggiorna(x, z, t)
     const k = 96 / 2048 * 4; this.sole.target.position.set(Math.round(x / k) * k, Math.round(y / k) * k, Math.round(z / k) * k); this.sole.position.copy(this.sole.target.position).addScaledVector(SOLE, 130)
   }
 }
