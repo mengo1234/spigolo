@@ -29,7 +29,7 @@ function neveAttorno(ap) {
 /** Tutta in una volta. */
 export function appoggia(...a) { const g = appoggiaAPassi(...a); let q = g.next(); while (!q.done) q = g.next(); return q.value }
 /** A passi di pochi millesimi, uno per fotogramma. La neve attorno a un edificio, già nelle coordinate del mondo. `o` = { x, y, z, rot }; terra = { muri, piani, sentieri, bordo, pend }. */
-export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce = [], bordo = 1.1, pend = 0.62, taglio = false }, { passo = 0.6, orlo = 9, cumulo = 0.42, piano = 0.0 } = {}) {
+export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce = [], soglie = [], bordo = 1.1, pend = 0.62, taglio = false }, { passo = 0.6, orlo = 9, cumulo = 0.42, piano = 0.0 } = {}) {
   const G = new THREE.Group(), tutti = [...muri, ...piani], ck = Math.cos(o.rot), sk = Math.sin(o.rot), terreno = disegnato(ap), via = ap.paese?.asfalto, p = {}
   const mondo = (x, z) => [o.x + x * ck + z * sk, o.z - x * sk + z * ck]
   const vx = 0.8 * ck + 0.6 * sk, vz = 0.8 * sk - 0.6 * ck // il vento di qui (lo stesso di contatti.js), nelle coordinate dell'edificio
@@ -37,10 +37,11 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
   for (const r of tutti) { const c = Math.abs(Math.cos(r.g)), s = Math.abs(Math.sin(r.g)), a = r.w * c + r.d * s, b = r.w * s + r.d * c; x0 = Math.min(x0, r.x - a); x1 = Math.max(x1, r.x + a); z0 = Math.min(z0, r.z - b); z1 = Math.max(z1, r.z + b) }
   x0 -= orlo; x1 += orlo; z0 -= orlo; z1 += orlo
   const nx = Math.ceil((x1 - x0) / passo), nz = Math.ceil((z1 - z0) / passo), N = (nx + 1) * (nz + 1), P = new Float32Array(N * 3), C = new Float32Array(N * 4), D = new Float32Array(N * 3), tolto = new Uint8Array(N), I = []
+  const davanti = (x, z) => { let m = 0; for (const [a, b, u, v, l] of soglie) { const dx = x - a, dz = z - b, f = dx * u + dz * v; if (f < -0.7 || f > 3) continue; m = Math.max(m, (1 - liscio(l + 0.2, l + 0.95, Math.abs(dx * v - dz * u))) * (1 - liscio(1.7, 3, f))) } return m } // spalato davanti alle porte
   const forma = (x, z) => {
     const [X, Z] = mondo(x, z), h = terreno(X, Z) - o.y; let dm = 1e9, dt = 1e9; for (const r of muri) dm = Math.min(dm, dalMuro(r, x, z)); dt = dm; for (const r of piani) dt = Math.min(dt, dalMuro(r, x, z))
     let ds = 1e9; for (const s of sentieri) ds = Math.min(ds, dalSegmento(s.p, x, z) - s.largo / 2)
-    const onda = 0.55 + 0.45 * Math.sin(x * 0.7 + z * 0.31) * Math.sin(z * 0.53 - x * 0.23), pestata = 1 - liscio(-0.1, 0.9, ds)
+    const onda = 0.55 + 0.45 * Math.sin(x * 0.7 + z * 0.31) * Math.sin(z * 0.53 - x * 0.23), pulito = dt < 3.4 ? davanti(x, z) : 0, pestata = Math.max(1 - liscio(-0.1, 0.9, ds), pulito)
     let spiazzo = -1e9; for (const r of tutti) { const q = Math.max(0, dalMuro(r, x, z) - bordo); spiazzo = Math.max(spiazzo, piano + r.y - q * (r.pend ?? pend) * liscio(0, 1.4, q)) }
     // il piano dello spiazzo, poi una scarpata che raggiunge il terreno
     const base = Math.max(h, spiazzo)
@@ -49,7 +50,7 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
     const a = Math.max(0, dm - 0.05), duna = riparo > 0 ? (1 + 1.15 * riparo) * Math.exp(-((a / (0.75 + 0.95 * riparo)) ** 1.35)) : (1 + 0.62 * riparo) * Math.exp(-a / 0.5) - 0.22 * riparo * Math.exp(-(((a - 1.5) / 0.5) ** 2))
     // ai lati di chi passa resta la neve spalata, a blocchi
     const spalata = ds > 0 && ds < 1.6 && dt > -0.2 ? 0.36 * Math.exp(-(((ds - 0.55) / 0.36) ** 2)) * (0.55 + 0.45 * Math.sin(x * 2.9 + z * 1.7) * Math.sin(z * 3.3 - x * 1.1)) : 0
-    const mucchio = (dm < 4.5 ? cumulo * onda * duna * (1 - pestata) : 0) + spalata, strada = via?.has(Math.floor(X / 4) * 8192 + Math.floor(Z / 4))
+    const mucchio = (dm < 4.5 ? cumulo * onda * duna * (1 - pestata) : 0) + spalata * (1 - pulito), strada = via?.has(Math.floor(X / 4) * 8192 + Math.floor(Z / 4))
     return { X, Z, y: strada ? h - 0.8 : base + 0.02 + mucchio - 0.05 * pestata, dm, dt, pestata, strada, vale: Math.max(liscio(0.0, 0.07, base + mucchio - h), Math.exp(-Math.max(0, dm - 0.4) / 0.7), pestata * 0.7) * (1 - liscio(orlo - 2.2, orlo - 0.6, dt)) }
   }
   let ora = performance.now(); const basta = () => performance.now() - ora > 3

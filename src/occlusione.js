@@ -4,13 +4,13 @@ export const PASSO = 13
 
 /** Spezza i triangoli grandi (l'ombra sta sui vertici) e toglie i doppioni: { v, n, i }. Con `cielo` un lato si spezza solo dove l'ombra cambia
  *  davvero, da `lato` metri in su: un muro libero resta in due triangoli, sotto la gronda si infittisce. */
-export function infittisci(v, lato, cielo = null) {
+export function infittisci(v, lato, cielo = null, soglia = 0.13, massimo = 2.4) {
   const buio = new Map(), chi = (x, y, z, a, b, c) => ((Math.round(x * 50) * 73856093) ^ (Math.round(y * 50) * 19349663) ^ (Math.round(z * 50) * 83492791)) * 8 + (a > 0.5 ? 1 : a < -0.5 ? 2 : b > 0.5 ? 3 : b < -0.5 ? 4 : c > 0 ? 5 : 6)
   const ombra = (x, y, z, a, b, c) => { const l = Math.hypot(a, b, c) || 1; a /= l; b /= l; c /= l; const k = chi(x, y, z, a, b, c); let o = buio.get(k); if (o === undefined) buio.set(k, (o = cielo(x, y, z, a, b, c))); return o }
   const serve = (p, q, d) => { // l'ombra a metà del lato è diversa da quella che verrebbe fra i due capi?
-    if (d <= lato) return false; if (!cielo) return true; if (d > 2.4) return true
+    if (d <= lato) return false; if (!cielo) return true; if (d > massimo) return true
     const a = p * PASSO, b = q * PASSO, N = [V[a + 3] + V[b + 3], V[a + 4] + V[b + 4], V[a + 5] + V[b + 5]]
-    return Math.abs(ombra(V[a], V[a + 1], V[a + 2], V[a + 3], V[a + 4], V[a + 5]) + ombra(V[b], V[b + 1], V[b + 2], V[b + 3], V[b + 4], V[b + 5]) - 2 * ombra((V[a] + V[b]) / 2, (V[a + 1] + V[b + 1]) / 2, (V[a + 2] + V[b + 2]) / 2, ...N)) > 0.13
+    return Math.abs(ombra(V[a], V[a + 1], V[a + 2], V[a + 3], V[a + 4], V[a + 5]) + ombra(V[b], V[b + 1], V[b + 2], V[b + 3], V[b + 4], V[b + 5]) - 2 * ombra((V[a] + V[b]) / 2, (V[a + 1] + V[b + 1]) / 2, (V[a + 2] + V[b + 2]) / 2, ...N)) > soglia
   }
   let n = v.length / PASSO, V = new Float32Array(Math.max(PASSO * 64, v.length * 2)); V.set(v); const idx = []
   const dist = (a, b) => Math.hypot(V[a * PASSO] - V[b * PASSO], V[a * PASSO + 1] - V[b * PASSO + 1], V[a * PASSO + 2] - V[b * PASSO + 2])

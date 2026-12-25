@@ -264,9 +264,9 @@ def conci():
 
 def sasso():
     """La superficie di un blocco solo, senza giunti: cantonali, architravi, massi."""
-    metri = 1.6; f, g, m, b = gneiss(360); fine = fbm(90, 90, 379, 3) - 0.5; h = 0.055 * (f - 0.5) + 0.02 * (g - 0.5) + 0.005 * fine; r = np.random.default_rng(3)
+    metri = 1.6; f, g, m, b = gneiss(360); fine = fbm(90, 90, 379, 3) - 0.5; h = 0.02 * (gauss(f, 3 * punti_) - 0.5) + 0.008 * (g - 0.5) + 0.004 * fine; r = np.random.default_rng(3)
     for k in range(9):  # colpi di mazza: conche piatte
-        cx, cy, R = r.random(), r.random(), 0.05 + 0.07 * r.random(); d = np.hypot((U - cx + 0.5) % 1 - 0.5, (V - cy + 0.5) % 1 - 0.5) / R; h = h - 0.006 * passo(1, 0.6, d)
+        cx, cy, R = r.random(), r.random(), 0.05 + 0.07 * r.random(); d = np.hypot((U - cx + 0.5) % 1 - 0.5, (V - cy + 0.5) % 1 - 0.5) / R; h = h - 0.0035 * passo(1, 0.6, d)
     c = mix(rgb(188, 183, 173)[None, None], rgb(160, 156, 150)[None, None], passo(0.4, 0.62, b)[..., None]) * (0.86 + 0.18 * f + 0.22 * (g - 0.5) + 0.2 * (m - 0.5) + 0.14 * fine)[..., None]; c = mix(c, c * rgb(238, 200, 156), (0.5 * passo(0.55, 0.74, fbm(5, 5, 391, 4)))[..., None]); c = mix(c, rgb(176, 180, 158)[None, None] * (0.8 + 0.3 * m)[..., None], (0.45 * passo(0.67, 0.75, fbm(12, 12, 395, 4)))[..., None])
     scrivi('sasso', c, h, metri, 0.7)
 

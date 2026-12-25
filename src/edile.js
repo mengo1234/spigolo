@@ -46,7 +46,7 @@ const stampato = (M, m, neve = 0) => ({ base: M.B.stampe, c: new THREE.Color(m.c
 // ───────── Il cantiere
 /** Raccoglie i pezzi per materiale. Tre gruppi: 0 la struttura, 1 i particolari (spariscono da lontano, senza ombra), 2 gli arredi. */
 export class Cantiere {
-  constructor() { this.maglie = new Map(); this.M4 = new THREE.Matrix4(); this.pila = []; this.gente = []; this.cartelli = []; this.fumi = []; this.gruppo = 0; this.n = 0; this.nc = 0; this.muri = []; this.piani = []; this.sentieri = []; this.gocce = []; this.piedi = []; this.commesse = []; this.zitto = 0 }
+  constructor() { this.maglie = new Map(); this.M4 = new THREE.Matrix4(); this.pila = []; this.gente = []; this.cartelli = []; this.fumi = []; this.gruppo = 0; this.n = 0; this.nc = 0; this.muri = []; this.piani = []; this.sentieri = []; this.gocce = []; this.soglie = []; this.piedi = []; this.commesse = []; this.zitto = 0 }
   /** Lascia scritto che cosa c'è qui, nel sistema di adesso: pezzi.js lo rifà per davvero quando ci si avvicina. */
   segna(o) { if (!this.zitto && this.gruppo < 2) { const e = this.M4.elements; o.e = [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10], e[12], e[13], e[14]]; o.n = ++this.nc; this.commesse.push(o) } }
   /** Quello che `fai` monta non lascia commesse. */
@@ -147,11 +147,13 @@ export class Cantiere {
   /** Vialetto di neve pestata: punti nel sistema di adesso. */
   /** Dove gocciola una gronda: sotto, la neve resta scavata (lo fa appoggio.js). */
   goccia(a, b) { const e = this.M4.elements, g = ([x, z]) => [e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14]]; this.gocce.push([g(a), g(b)]) }
+  /** Davanti a una porta o a una vetrata che arriva a terra si spala: niente cumuli. */
+  soglia(x, y, z, w) { const e = this.M4.elements; if (e[1] * x + e[5] * y + e[9] * z + e[13] < 1.3) this.soglie.push([e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14], e[8], e[10], w / 2]) }
   sentiero(punti, largo = 1.6) { const e = this.M4.elements; this.sentieri.push({ p: punti.map(([x, z]) => [e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14]]), largo }) }
   /** Tutto quello che serve a fabbrica.js: numeri e basta, passano da un lavoratore alla pagina. */
   chiudi({ lato = 0.75, voxel = 0.24, suolo = 0.05 } = {}) {
     const maglie = [...this.maglie.values()].filter((q) => q.n).map((q) => ({ tipo: q.tipo, g: q.g, v: q.v.slice(0, q.n), lato: q.larga ? 2.2 : q.g ? Math.max(1.5, lato) : lato, ombra: q.g !== 1 && q.tipo !== 'vetro' && !['lastra', 'orme', 'pesta'].includes(q.tipo) }))
-    return { maglie, cartelli: this.cartelli.map(([t, w, m, o]) => [t, w, [...m.elements], o]), fumi: this.fumi, gente: this.gente, commesse: this.commesse, voxel, suolo, terra: { muri: this.muri, piani: this.piani, sentieri: this.sentieri, gocce: this.gocce, piedi: this.piedi, ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) } }
+    return { maglie, cartelli: this.cartelli.map(([t, w, m, o]) => [t, w, [...m.elements], o]), fumi: this.fumi, gente: this.gente, commesse: this.commesse, voxel, suolo, terra: { muri: this.muri, piani: this.piani, sentieri: this.sentieri, gocce: this.gocce, soglie: this.soglie, piedi: this.piedi, ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) } }
   }
 }
 /** La normale di un quadrilatero anche se due angoli coincidono (i triangoli dei timpani). */
@@ -214,6 +216,7 @@ function apertura(C, M, q, f) {
   const sp = (f.sp ?? 0) + (f.tronchi ? f.tronchi : 0), murata = ['intonaco', 'pietra', 'conci'].includes(f.m.base.userData.tipo), p = q.p ?? (q.tipo === 'vetrata' ? 0.17 : murata ? 0.27 : 0.15), z = -p, { x, y, w, h } = q, x0 = x - w / 2, x1 = x + w / 2, y1 = y + h, sm = asciutto(q.spalla ?? (f.m.base.userData.tipo === 'legno' || f.tronchi ? M.vecchio : f.m))
   C.quad(sm, [x0, y, sp], [x0, y, z], [x0, y1, z], [x0, y1, sp]); C.quad(sm, [x1, y, z], [x1, y, sp], [x1, y1, sp], [x1, y1, z]); C.quad(sm, [x0, y1, z], [x1, y1, z], [x1, y1, sp], [x0, y1, sp]); C.quad(sm, [x0, y, sp], [x1, y, sp], [x1, y, z], [x0, y, z])
   const caselle = (X0, X1, Y0, Y1, grande, seme, zz = z + 0.01) => { const accesa = q.luce ?? caso(seme * 3.1 + x * 7.7 + y * 3.3) > 0.62, riga = (grande ? 2 : 0) + (accesa ? 1 : 0), k = Math.floor(caso(seme + x * 5.1 + y) * (grande ? 2 : 4)), l = grande ? 0.5 : 0.25, u = k * l + 0.004, v = 1 - (riga + 1) * 0.25 + 0.004, U = l - 0.008, Vv = 0.242; C.quad(M.vetro, [X0, Y0, zz], [X1, Y0, zz], [X1, Y1, zz], [X0, Y1, zz], [[u, v], [u + U, v], [u + U, v + Vv], [u, v + Vv]]) }
+  if (q.tipo === 'porta' || q.tipo === 'garage' || (q.tipo === 'vetrata' && y < 0.5)) C.soglia(x, y, sp, w)
   const te = asciutto(q.telaio ?? M.telaio), bar = (a, b, l, t = 0.07) => C.lista(a, b, l, t, te)
   const arco = () => { // l'arco: gli angoli di sopra chiusi da due spicchi di muro
     const r = w / 2, S = 7, m = f.m, col = C.tinta({ ...m, mosso: 0 })
@@ -223,7 +226,7 @@ function apertura(C, M, q, f) {
   if (q.tipo === 'buia') { C.quad(M.buio, [x0, y, z], [x1, y, z], [x1, y1, z], [x0, y1, z]); return }
   if (q.tipo === 'porta' || q.tipo === 'garage') {
     const m = asciutto(q.m ?? M.vecchio), dop = q.doppia ? 2 : 1, vert = m.vert === undefined ? m : { ...m, vert: true }, porta = q.tipo === 'porta', ferma = q.terra !== false && porta
-    C.quad(vert, [x0, y, z + 0.02], [x1, y, z + 0.02], [x1, y1, z + 0.02], [x0, y1, z + 0.02])
+    C.quad(vert, [x0, y, z + 0.02], [x1, y, z + 0.02], [x1, y1, z + 0.02], [x0, y1, z + 0.02], null, undefined, { anta: 1 })
     C.in(1, () => {
       if (!porta) for (let k = 1; k < 5; k++) C.lista([x0 + 0.03, y + h * k / 5, z + 0.035], [x1 - 0.03, y + h * k / 5, z + 0.035], 0.05, 0.03, m) // il portone a doghe del garage
       for (let k = 0; k < dop; k++) {
