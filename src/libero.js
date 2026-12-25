@@ -4,6 +4,7 @@ import { limita } from './corpo.js'
 import { avanza } from './salita.js'
 import { equilibrio, aTerra, cadi } from './caduta.js'
 import { TINTA } from './aperto.js'
+import { sogliaUrto } from './aiuto.js'
 import { attrito, frenando, leggiFreno, strisciata } from './frenata.js'
 
 const g = 9.81, RAD = Math.PI / 180
@@ -21,6 +22,7 @@ export class DiscesaLibera extends Discesa {
 
   passo(m, dt) {
     dt = Math.min(dt, 0.05)
+    if (this.trattieni) { this.trattieni = false; this.v = 0; this.spigolo *= 0.9; return } // al cancelletto di partenza
     // Mentre freni di traverso gli sci puntano da una parte e tu scivoli ancora dall'altra: `corsa` è dove vai.
     if (this.corsa !== undefined) { this.rotta = this.corsa; this.corsa = undefined }
     if (equilibrio(this, frenando(this) ? null : m, dt)) return this.scivola(dt)
@@ -63,7 +65,7 @@ export class DiscesaLibera extends Discesa {
     const neve = this.fresca
     const freno = this.aria ? 0.0045 * this.v * this.v * forma
       : g / Math.hypot(1, G) * (0.04 + 0.32 * this.sbando + neve * 0.07) + (0.0068 + neve * 0.008) * this.v * this.v * forma + Math.abs(this.giro) * (0.55 + neve * 0.5)
-    this.v = limita(this.v + ((this.aria ? 0 : g * giu * cosa - attrito(this, 1 / Math.hypot(1, G))) - freno) * dt, frenando(this) ? 0 : Math.min(2.8, this.v + 2.2 * dt), 27) // frenando ci si ferma; se no sotto i 10 km/h ti spingi coi bastoni
+    this.v = limita(this.v + ((this.aria ? 0 : g * giu * cosa - attrito(this, 1 / Math.hypot(1, G))) - freno) * dt, frenando(this) ? 0 : Math.min(p.margine > 0 ? 4.4 : 2.8, this.v + 2.2 * dt), 27) // sui falsipiani della pista si pattina: non si striscia per un minuto. Frenando ci si ferma; se no sotto i 10 km/h ti spingi coi bastoni
     this.spingi(m, dt, 1 - 0.45 * neve) // nella fresca la spinta rende meno
     this.x += Math.sin(this.rotta) * this.v * dt; this.z -= Math.cos(this.rotta) * this.v * dt
     // Ti giri di lato: gli sci si mettono di traverso a dove stai andando, tanto più quanto ti giri.
@@ -72,7 +74,7 @@ export class DiscesaLibera extends Discesa {
     if (u) {
       const dx = this.x - u[0], dz = this.z - u[1], L = Math.hypot(dx, dz) || 1, R = Math.hypot(u[0] - this.x, u[1] - this.z) < 3 ? 1.9 : 7.7
       this.x = u[0] + dx / L * R; this.z = u[1] + dz / L * R; this.rotta += (Math.sign(giro(massima - this.rotta)) || 1) * 0.5
-      if (this.v > 5 && !cadi(this, 'urto')) this.eventi.push({ tipo: 'urto' })
+      if (this.v > sogliaUrto(this) && !cadi(this, 'urto')) this.eventi.push({ tipo: 'urto' })
       if (!this.caduta) this.v = 2.8
     }
     this.s = -this.z; this.max = Math.max(this.max, this.v); this.ripido = Math.max(0, Math.atan(G) / RAD)
