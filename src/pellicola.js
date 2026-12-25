@@ -21,12 +21,12 @@ export class Pellicola {
         vec3 p=qui(v); float d=-p.z; if(d>95.){ gl_FragColor=vec4(1.); return; }
         vec3 dx=qui(v+vec2(uPunto.x,0.))-p, sx=p-qui(v-vec2(uPunto.x,0.)), dy=qui(v+vec2(0.,uPunto.y))-p, sy=p-qui(v-vec2(0.,uPunto.y));
         vec3 n=normalize(cross(abs(dx.z)<abs(sx.z)?dx:sx, abs(dy.z)<abs(sy.z)?dy:sy));
-        float R=mix(.55,2.2,smoothstep(8.,60.,d)), giro=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.283, chiuso=0.;
+        float R=mix(.7,2.4,smoothstep(8.,60.,d)), giro=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.283, chiuso=0.;
         vec2 raggio=min(vec2(.12),R/(d*uCampo*2.));
         for(int i=0;i<14;i++){ if(float(i)>=uGiri) break;
           float k=(float(i)+.6)/uGiri, a=giro+float(i)*2.39996; vec3 q=qui(v+vec2(cos(a),sin(a))*raggio*k)-p;
           float l=length(q)+1e-4; chiuso+=max(0.,dot(q/l,n)-.12-.0006*d)*smoothstep(R*1.6,R*.4,l); }
-        float o=clamp(1.-chiuso/uGiri*2.5,0.,1.);
+        float o=clamp(1.-chiuso/uGiri*3.8,0.,1.);
         gl_FragColor=vec4(mix(o,1.,smoothstep(55.,95.,d)), floor(d*2.)/255., fract(d*2.), 1.);
       }`)
     this.mSfoca = passata({ tDa: U.tDa, uVerso: U.uVerso }, /* glsl */`uniform sampler2D tDa; uniform vec2 uVerso;
@@ -53,7 +53,7 @@ export class Pellicola {
           if(d<95.){ vec2 o=uPunto; float s=0., w=1e-4;                                       // fra i quattro vicini conta chi sta alla stessa distanza: niente aloni sui bordi
             for(int i=0;i<4;i++){ vec4 t=texture2D(tAo,v+o*vec2(i<2?-.5:.5, (i==0||i==2)?-.5:.5)); float k=1./(.02+abs(m(t)-d)/d*12.); s+=t.r*k; w+=k; }
             float o1=mix(1.,s/w,uQuanto.x), l=dot(c,vec3(.3,.6,.1));
-            c*=mix(vec3(1.),mix(vec3(.50,.60,.80),vec3(1.),o1),1.-.45*smoothstep(.7,.95,l)); } } // la neve in pieno sole si scurisce meno, e verso l'azzurro
+            c*=mix(vec3(1.),mix(vec3(.50,.60,.80),vec3(1.),o1),1.-.25*smoothstep(.7,.95,l)); } } // la neve in pieno sole si scurisce meno, e verso l'azzurro
         vec3 b=(texture2D(tLuce,v).rgb*.6+texture2D(tLuce2,v).rgb*.9)*uQuanto.y+texture2D(tRaggi,v).rgb*uQuanto.z;
         c=1.-(1.-c)*(1.-clamp(b,0.,1.));
         c+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;
@@ -98,7 +98,7 @@ export class Pellicola {
       U.uGiri.value = Q.ao > 1 ? 14 : 8; this.fai(this.mAo, this.ao[0])
       U.tDa.value = this.ao[0].texture; U.uVerso.value.set(U.uPunto.value.x, 0); this.fai(this.mSfoca, this.ao[1])
       U.tDa.value = this.ao[1].texture; U.uVerso.value.set(0, U.uPunto.value.y); this.fai(this.mSfoca, this.ao[0])
-      U.tAo.value = this.ao[0].texture; U.uQuanto.value.x = 0.9
+      U.tAo.value = this.ao[0].texture; U.uQuanto.value.x = 1
     }
     if (Q.bagliore) {
       this.fai(this.mForti, this.l1[0])

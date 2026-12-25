@@ -281,9 +281,9 @@ export class Aperto {
               float l=l0+float(k), peso=k==0?1.-fract(passo):fract(passo); if(uDettaglio<1.5){ l=0.; peso=.5*(1.-smoothstep(5.,18.,dst)); }
               vec2 cel=floor(vM.xz*140./exp2(l))+l*17.; float r1=hh(cel), r2=hh(cel+91.7);
               vec3 gm=normalize(vec3(r1-.5,.62,r2-.5));
-              br+=pow(max(dot((viewMatrix*vec4(gm,0.)).xyz,H),0.),260.)*step(quanti+.012*min(l,6.),hh(cel+13.1))*peso; }
+              br+=pow(max(dot((viewMatrix*vec4(gm,0.)).xyz,H),0.),uDettaglio>1.5?120.:260.)*step(quanti+.012*min(l,6.),hh(cel+13.1))*peso; }
             if(uDettaglio>1.5) br*=1.-smoothstep(35.,120.,dst);
-            outgoingLight+=vec3(1.,.95,.86)*br*9.*accesa;
+            outgoingLight+=vec3(1.,.95,.86)*br*(uDettaglio>1.5?22.:9.)*accesa;
             outgoingLight+=vec3(.015,.035,.07)*(1.-smoothstep(.0,.45,diretta))*(1.-roccia);
             if(uDettaglio>1.5){ // la luce che entra nella neve: ombre che sfumano nell'azzurro, creste accese controsole
               float nl=dot(normal,S), contro=pow(max(-dot(V,S),0.),4.);
