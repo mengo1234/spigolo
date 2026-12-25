@@ -90,10 +90,10 @@ function abete(k, leggero) {
       const a = ((q + 0.7 * F.r()) / giro) * 6.283 + i * 2.4, L = R * (leggero ? 0.94 : 0.8 + 0.4 * F.r()), y = D.piede + (0.945 - D.piede) * Math.pow(t, 0.95) + 0.02 * (F.r() - 0.3)
       // in basso i rami ricadono e risalgono in punta, in alto puntano in su
       const giu = 0.5 * (1 - t) ** 0.7 + 0.12 * F.r() - 0.04, su = 0.1 + 0.26 * t * t, punta = 0.2 * (1 - t)
-      F.ramo(RAMO, a, y, L, L * (leggero ? 0.8 : 0.66), (u) => u * su - giu * u * u + punta * u * u * u, leggero ? [0, 1] : [0, 0.5, 1], !leggero, 0.72 + 0.3 * t)
+      F.ramo(RAMO, a, y, L, L * (leggero ? 0.8 : 0.68 - 0.27 * t), (u) => u * su - giu * u * u + punta * u * u * u, leggero ? [0, 1] : [0, 0.5, 1], !leggero, 0.72 + 0.3 * t)
     }
   }
-  F.sagoma(SAGOMA.abete, 3, D.largo * (leggero ? 1 : 0.86), leggero ? 0.9 : 0.6, 0.4, 0.72, leggero ? 0 : -1)
+  F.sagoma(SAGOMA.abete, 3, D.largo * (leggero ? 1 : 0.86), leggero ? 0.9 : 0.6, 0.4, 0.72, leggero ? -0.3 : -1)
   if (!leggero) F.tronco(9, 0.017, 0.9, 1)
   return F.chiudi()
 }
@@ -108,7 +108,7 @@ function larice(leggero) {
       F.ramo(LARICE, a, 0.15 + 0.79 * t + 0.03 * (F.r() - 0.5), L, L * 0.6, (u) => (t < 0.7 ? -0.3 * u * u + 0.36 * u * u * u : 0.24 * u), [0, 0.55, 1], true, 1.0)
     }
   }
-  F.sagoma(SAGOMA.larice, 3, 1, leggero ? 1.02 : 0.92, 0.4, 0.95, leggero ? 0 : -1)
+  F.sagoma(SAGOMA.larice, 3, 1, leggero ? 1.02 : 0.92, 0.4, 0.95, leggero ? -0.3 : -1)
   if (!leggero) F.tronco(9, 0.0155, 0.96, 1.15)
   return F.chiudi()
 }
@@ -121,7 +121,7 @@ function cembro(leggero) {
     const a = i * 2.399 + F.r() * 0.6, r = 0.27 * pancia * (0.45 + 0.6 * F.r()), d = (0.25 - 0.06 * t) * (0.8 + 0.45 * F.r()) * (leggero ? 1.3 : 1)
     F.ciuffo(a, r, 0.21 + 0.68 * t + 0.05 * (F.r() - 0.5), d, 0.7 + 0.28 * (r / 0.3) + 0.12 * t, !leggero)
   }
-  F.sagoma(SAGOMA.cembro, 3, leggero ? 1 : 0.88, leggero ? 0.94 : 0.66, 0.4, 0.72, leggero ? 0 : -1)
+  F.sagoma(SAGOMA.cembro, 3, leggero ? 1 : 0.88, leggero ? 0.94 : 0.66, 0.4, 0.72, leggero ? -0.3 : -1)
   if (!leggero) F.tronco(9, 0.03, 0.8, 0.95)
   return F.chiudi()
 }
@@ -175,6 +175,9 @@ function texture() {
 const PUNTINI = /* glsl */`
   float pu=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   if(pu>=vSoglie.x || pu<vSoglie.y) discard;`
+// un piano visto di taglio è solo una riga scura: si dirada prima di arrivarci
+const TAGLIO = `
+  if(vFronda<-.1 && pu>7.*abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),normalize(vViewPosition)))-.35) discard;`
 // il pieno in mezzo ai rami sparisce tutto insieme quando si arriva addosso all'albero
 const ADDOSSO = 'if(fronda<-.5) vSoglie.x*=smoothstep(6.,8.,lontananza);'
 // Vento, sole e tempo sono gli stessi per tutto il bosco. uVento: 0 fermo, 1 brezza.
@@ -207,12 +210,13 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
             transformed.y+=r*k*(.022*sin(uTempo*1.7+pie.x+atan(position.z,position.x)*2.+position.y*17.)+.01*sin(uTempo*3.9+position.y*31.+pie.z)); } }`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFronda,vVelo,vAlto; varying vec2 vSoglie; uniform vec3 uSole; bool rovescio;')
       .replace('#include <opaque_fragment>', LUCE)
-      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + PUNTINI)
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + PUNTINI + TAGLIO)
       // visto da sotto un ramo di abete è un altro disegno: niente neve, rametti e aghi in ombra
       .replace('#include <map_fragment>', `
         rovescio=!gl_FrontFacing && vFronda>.5; bool ramo=rovescio && vFronda<1.5;
         vec2 uvA=ramo ? (vMapUv-vec2(${RAMO[0].toFixed(5)},${RAMO[1].toFixed(5)}))*vec2(${(SOTTO[2] / RAMO[2]).toFixed(5)},${(SOTTO[3] / RAMO[3]).toFixed(5)})+vec2(${SOTTO[0].toFixed(5)},${SOTTO[1].toFixed(5)}) : vMapUv;
         vec4 colto=texture2D(map,uvA);
+        if(abs(vFronda)<.05){ float g=dot(colto.rgb,vec3(.3,.6,.1)); colto.rgb=mix(colto.rgb,mix(vec3(g),colto.rgb,.62)*.74,smoothstep(.02,.08,colto.r-colto.b)); } // corteccia grigia e bruna, non arancio
         if(abs(vFronda)<.5) colto.rgb=mix(colto.rgb,vec3(.36,.47,.68),.88*(1.-smoothstep(.0,.13,vAlto-colto.r*.8))); // la neve soffiata resta attaccata al piede della corteccia
         diffuseColor*=colto;`)
       // da lontano gli aghi e i rametti non si assottigliano fino a sparire

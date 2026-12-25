@@ -158,7 +158,7 @@ def fusto(alto,r,storto=0.0,seme=1,col=(0.105,0.072,0.052)):
     posa(pz.maglia()); return P
 
 # ───────── Le sagome intere: alte 1, da z=0
-def sagoma_abete(sc,neve=0.44,strati=36,raggio=0.196,piede=0.085,seme=5,giro=8):
+def sagoma_abete(sc,neve=0.38,strati=36,raggio=0.196,piede=0.085,seme=5,giro=8):
     R=random.Random(seme)
     # rami di quattro età: in basso ricadono e risalgono in punta, in alto puntano in su
     famiglie=[]
@@ -171,10 +171,10 @@ def sagoma_abete(sc,neve=0.44,strati=36,raggio=0.196,piede=0.085,seme=5,giro=8):
         for q in range(n):
             if R.random()<0.05: continue
             a=(q+0.75*R.random())/n*2*math.pi+i*2.4; L=L0*R.uniform(0.74,1.16)*(1.0 if R.random()>0.1 else 0.7); f=min(3,int(t*4.2+R.uniform(-.4,.4))) if t>0.06 else 0; f=max(0,f)
-            M=Matrix.Translation((0,0,z+R.uniform(-.012,.012)))@Matrix.Rotation(a,4,'Z')@Matrix.Rotation(R.uniform(-.10,.07),4,'X')@Matrix.Scale(L,4)@Matrix.Translation((0,0.5,0))
+            M=Matrix.Translation((0,0,z+R.uniform(-.012,.012)))@Matrix.Rotation(a,4,'Z')@Matrix.Rotation(R.uniform(-.10,.07)+0.75*max(0,t-0.72)/0.28,4,'X')@Matrix.Scale(L,4)@Matrix.Translation((0,0.5,0))
             posa(famiglie[f][R.randrange(3)],M)
     # la cima: un germoglio dritto
-    m=ramo_abete(seme+77,0.25,1.0,0.0,largo=0.20).maglia(); posa(m,Matrix.Translation((0,0,0.945))@Matrix.Rotation(math.radians(88),4,'X')@Matrix.Scale(0.075,4)@Matrix.Translation((0,0.5,0)))
+    m=ramo_abete(seme+77,0.0,1.0,0.0,largo=0.20).maglia(); posa(m,Matrix.Translation((0,0,0.945))@Matrix.Rotation(math.radians(88),4,'X')@Matrix.Diagonal((0.030,0.062,0.030,1))@Matrix.Translation((0,0.5,0)))
 
 def ramo_larice(seme,neve=1.0,fine=1.0,pende=0.25,curva=None,passo=0.0045):
     """Ramo nudo d'inverno: rametti sottili color paglia, coi brachiblasti appena accennati."""
