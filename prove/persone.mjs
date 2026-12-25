@@ -1,6 +1,6 @@
 // node prove/persone.mjs cartella [filtro]   (server acceso; PORTA, CHROME, ANGOLO come le altre prove)
 // Fotografa la gente dei rifugi e delle feste nel mondo aperto, alle distanze di un volto, di una figura, di un gruppo e del rifugio intero.
-// p:rifugio, n = la persona numero n della festa, ritratta da davanti
+// p:rifugio, n = la persona numero n della festa, ritratta da davanti (n può essere quello che fa: 'canta', 0 = il primo che canta)
 // VISTE=file.json aggiunge o cambia i punti: { nome: [rifugio, x, z (nel sistema della festa o del rifugio), quota, azimut, distanza, alzo, campo] }
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, readFileSync } from 'node:fs'
@@ -37,7 +37,7 @@ try {
       for (let k = 0; k < 60 && (festa.pronta === false || (tipo !== 'r' && !q.scena)); k++) { await dormi(500); await giro(q.x, q.y ?? 0, q.z, 1) }
       const P = M.persone; if (P) { P.fretta = true; const vicino = () => P.gruppi.filter((g) => Math.hypot(g.G.matrixWorld.elements[12] - q.x, g.G.matrixWorld.elements[14] - q.z) < 26); for (let k = 0; k < 120 && !(vicino().length && vicino().every((g) => g.pronto)); k++) { await dormi(120); await giro(q.x, q.y ?? 0, q.z, 1) } }
       let X, Z, Y, rot = q.rot ?? 0
-      if (tipo === 'p') { const g = q.scena.gruppo.gente, c = g[x % g.length].corpo; for (let k = 0; k < tempo * 20; k++) P.passo(1 / 20, sc.c, { x: q.x, y: q.y, z: q.z + 60 }); X = q.x + c.x * Math.cos(rot) + c.z * Math.sin(rot); Z = q.z - c.x * Math.sin(rot) + c.z * Math.cos(rot); Y = q.y + c.y; rot += c.giro; tempo = .1 } else if (tipo === 'f') { X = q.x + x * Math.cos(rot) + z * Math.sin(rot); Z = q.z - x * Math.sin(rot) + z * Math.cos(rot); Y = q.y } else {
+      if (tipo === 'p') { const g = q.scena.gruppo.gente, c = (typeof x === 'string' ? g.filter((w) => w.d.fa === x)[z] ?? g[0] : g[x % g.length]).corpo; for (let k = 0; k < tempo * 20; k++) P.passo(1 / 20, sc.c, { x: q.x, y: q.y, z: q.z + 60 }); X = q.x + c.x * Math.cos(rot) + c.z * Math.sin(rot); Z = q.z - c.x * Math.sin(rot) + c.z * Math.cos(rot); Y = q.y + c.y; rot += c.giro; tempo = .1 } else if (tipo === 'f') { X = q.x + x * Math.cos(rot) + z * Math.sin(rot); Z = q.z - x * Math.sin(rot) + z * Math.cos(rot); Y = q.y } else {
         let T = S.R.extra.festa.terrazze?.get(n) // le persone del rifugio, nel suo sistema
         if (!T) { M.scena.traverse((o) => { if (!T && o.isLOD && o.levels[0]?.object.children[0]?.userData.condivisa) { const e = o.matrixWorld.elements; if (Math.hypot(e[12] - q.x, e[14] - q.z) < 25) T = o.levels[0].object.children.map((m) => ({ x: m.position.x, z: m.position.z, giro: m.rotation.y, quota: e[13] + m.position.y })) } }) }
         T ??= []; const g = T[x || Math.floor(T.length / 2)]

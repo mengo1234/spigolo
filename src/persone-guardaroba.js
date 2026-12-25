@@ -37,7 +37,7 @@ export function vesti(tipo, seme, senza = {}) {
     case 'bambino': case 'bambina': { const a = r.uno(VIVI), b = r.uno(VIVI); su(r.si(.5) ? 'piumino' : 'giacca', r.si(.35) ? D.righe : D.liscio, a, b, r.uno(CHIARI), null, .55); giu(r.uno([b, ...SCURI])); scarponi(r.uno(VIVI)); guanti(); k5(P.guanti, b, b, b, null, null, .7); berretto(); break }
   }
   // chi sta sotto e chi sopra: i calzoni entrano sotto la giacca, la camicia dentro i calzoni di cuoio
-  for (const x of capi) { if (x.n === 'calzoni') x.stringi = [.82, .87, -.016]; if (x.n === 'maglione' && capi.some((q) => q.n === 'cuoio')) x.fondo = 1.0; if (x.n === 'cuoio') { x.gonfia = nudo ? .002 : .010; if (nudo) x.cima = .965 } }
+  for (const x of capi) { if (x.n === 'calzoni') { x.stringi = [.82, .87, -.026]; x.cima = .95 } if (x.n === 'maglione' && capi.some((q) => q.n === 'cuoio')) { x.fondo = .99; x.stringi = [1.10, 1.055, -.026] } if (x.n === 'cuoio') { x.gonfia = nudo ? .002 : .012; if (nudo) x.cima = .965 } }
   if (nudo && !donna) for (const x of capi) if (x.n === 'bacino' || x.n === 'gambe') x.sotto = [.55, .985]
   // sotto il casco i capelli stanno tutti dentro: chi ha una chioma che non ci sta porta la fascetta, non il casco
   if (senza.cappello) cappello = null; const casco = !!senza.casco && !['ricci', 'lunghi', 'coda'].includes(chioma); if (senza.casco && !casco) fascia()
