@@ -3,20 +3,27 @@ import base, numpy as np, cv2, os
 from PIL import Image
 OSSA_VISO = {  # osso: (padre, punto attorno a cui gira)
     'Mandibola': ('Head', (0, 1.652, .022)), 'OcchioS': ('Head', (.0325, 1.686, .0945)), 'OcchioD': ('Head', (-.0325, 1.686, .0945)), 'PalpebraS': ('Head', (.0325, 1.686, .0945)), 'PalpebraD': ('Head', (-.0325, 1.686, .0945)),
-    'SopraS': ('Head', (.036, 1.703, .115)), 'SopraD': ('Head', (-.036, 1.703, .115)), 'AngoloS': ('Head', (.0245, 1.619, .119)), 'AngoloD': ('Head', (-.0245, 1.619, .119)),
+    'Labbro': ('Head', (0, 1.622, .131)), 'SopraS': ('Head', (.036, 1.703, .115)), 'SopraD': ('Head', (-.036, 1.703, .115)), 'AngoloS': ('Head', (.0245, 1.619, .119)), 'AngoloD': ('Head', (-.0245, 1.619, .119)),
 }
 def liscio(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def pesi_viso(t, nomi):
     """Aggiunge ai pesi del modello quelli delle ossa del viso: mandibola, occhi, palpebre, sopracciglia, angoli della bocca."""
     P, U, V = t['P'], t['UV'][:, 0] * 1024, t['UV'][:, 1] * 1024; tutti = nomi + list(OSSA_VISO); W = np.zeros((len(P), len(tutti))); W[:, :len(nomi)] = t['W']; k = {n: i for i, n in enumerate(tutti)}
-    occhio = (U > 205) & (V > 890); dentro = (V > 620) & ~occhio; viso = ~occhio & ~dentro; H = W[:, k['Head']].copy()
+    occhio = (U > 205) & (V > 890); dentro = (V > 620) & ~occhio & (P[:, 1] > 1.55); viso = ~occhio & ~dentro; H = W[:, k['Head']].copy()
     def dai(osso, w):
         w = np.clip(w, 0, 1); W[:] *= (1 - w)[:, None]; W[:, k[osso]] += w
-    # la bocca: la riga fra le labbra sale appena verso gli angoli (nel disegno sta a 408)
-    riga = 408 - 5 * np.clip(np.abs(U - 512) / 49, 0, 1) ** 2; sotto = liscio(-1.5, 1.5, V - riga)
-    largo = np.abs(U - 512); bordo = np.where(largo < 49, sotto, liscio(-16, 60, V - riga - (largo - 49) * .1))           # oltre gli angoli la guancia cede piano
-    m = viso * bordo * (1 - liscio(95, 215, largo)) * (1 - liscio(505, 585, V)) * liscio(-.03, .05, P[:, 2])
-    m = np.where(dentro, (P[:, 1] < 1.6155).astype(float), m); dai('Mandibola', m)
+    # la bocca è chiusa e la fessura è di un decimo di millimetro: labbro di sopra e di sotto si distinguono da dove stanno le facce attorno
+    I = np.asarray(t['I']).reshape(-1, 3); salda = np.unique(np.round(P, 5), axis=0, return_inverse=True)[1].ravel(); largo = np.abs(U - 512); orlo = np.where(viso & np.isin(salda, salda[dentro]) & (np.abs(V - 410) < 15) & (largo < 70))[0]
+    giu = np.array([V[I[(I == i).any(1)]].mean() > V[i] + (.05 if largo[i] < 43 else 0) for i in orlo]); ordine = np.argsort(U[orlo]); riga = np.interp(U, U[orlo][ordine], cv2.blur(V[orlo][ordine].astype(np.float32).reshape(-1, 1), (1, 3), borderType=cv2.BORDER_REPLICATE).ravel())
+    dy = V - riga; sotto = dy > 0; sotto[orlo] = giu; ang = liscio(24, 45, largo); fuori = liscio(45, 62, largo); labbro = np.where(sotto, 1 - .56 * ang * np.exp(-(dy / 30) ** 2), .44 * ang * np.exp(-(dy / 22) ** 2)); m = labbro * (1 - fuori) + liscio(-30, 46, dy) * fuori
+    m = viso * m * (1 - liscio(95, 215, largo)) * (1 - liscio(505, 585, V)) * liscio(-.03, .05, P[:, 2])
+    # dentro: denti di sopra fermi, denti di sotto e lingua con la mandibola, la pelle interna fa da ponte (media dei vicini)
+    n = salda.max() + 1; v = np.full(n, .5); fisso = np.zeros(n, bool)
+    def ferma(q, x): v[salda[q]] = x; fisso[salda[q]] = True
+    ferma(dentro & (P[:, 1] > 1.621), 0); ferma(dentro & (P[:, 1] < 1.606), 1); ferma(dentro & (U > 70) & (U < 145) & (V > 748) & (V < 916), 0); ferma(dentro & (U < 66) & (V > 748) & (V < 916), 1); ferma(dentro & (U > 38) & (U < 101) & (V > 800) & (V < 863) & (P[:, 1] < 1.6145), 1)
+    v[salda[orlo]] = m[orlo]; fisso[salda[orlo]] = True; J = salda[I]; aa = np.r_[J[:, 0], J[:, 1], J[:, 2], J[:, 1], J[:, 2], J[:, 0]]; bb = np.r_[J[:, 1], J[:, 2], J[:, 0], J[:, 0], J[:, 1], J[:, 2]]; gr = np.maximum(np.bincount(aa, minlength=n), 1)
+    for _ in range(60): v = np.where(fisso, v, np.bincount(aa, v[bb], n) / gr)
+    m = np.where(dentro, v[salda], m); dai('Mandibola', m); dai('Labbro', viso * ~sotto * np.exp(-(largo / 38) ** 4 - ((V - 404) / 15) ** 2) * .95)
     for s, o in ((1, 'S'), (-1, 'D')):
         W[occhio & (P[:, 0] * s > 0)] = 0; W[occhio & (P[:, 0] * s > 0), k['Occhio' + o]] = 1
         du, dv = U - (512 + s * 71), V - 291
@@ -57,10 +64,10 @@ def cuoci(uscita):
     barba = np.exp(-(((X - 512) / 165) ** 4 + ((Y - 468) / 88) ** 4)) * (1 - np.exp(-(((X - 512) / 58) ** 4 + ((Y - 409) / 17) ** 4))); basso = sfoca(lab, 9); lab2 = lab + (guancia - basso) * (barba * .85)[..., None]; lab2[..., 0] = np.where(barba > .3, sfoca(lab2[..., 0], 1.2), lab2[..., 0]); f = cv2.cvtColor(lab2.astype(np.float32), cv2.COLOR_Lab2RGB)
     for s in (-1, 1):
         soc = np.exp(-(((X - 512 - s * 72) / 62) ** 6 + ((Y - 258) / 22) ** 6)); liscia_ = riempi(f, 1 - (soc > .25).astype(np.float32)) + (rumore(1.2, 8) * .008)[..., None]; f = f * (1 - soc[..., None]) + liscia_ * soc[..., None]
-        arco = linea([(512 + s * a, b) for a, b in ((36, 262), (52, 253), (72, 246), (92, 247), (112, 257), (120, 264))], 4.2); pelo = .82 + .16 * cv2.GaussianBlur(rumore(.8, 9), (0, 0), sigmaX=2.4, sigmaY=.6) * 2; f = f * (1 - (arco * .8 * pelo.clip(.3, 1))[..., None]) + np.array([.2, .12, .08]) * (arco * .8 * pelo.clip(.3, 1))[..., None]
+        arco = linea([(512 + s * a, b) for a, b in ((35, 263), (52, 257), (72, 251), (92, 250), (110, 256), (120, 263))], 4.4); pelo = .82 + .16 * cv2.GaussianBlur(rumore(.8, 9), (0, 0), sigmaX=2.4, sigmaY=.6) * 2; f = f * (1 - (arco * .8 * pelo.clip(.3, 1))[..., None]) + np.array([.27, .175, .12]) * (arco * .8 * pelo.clip(.3, 1))[..., None]
         cig = linea([(512 + s * a, b) for a, b in ((44, 292), (55, 283), (71, 279), (86, 282), (98, 291), (106, 287))], 2.6); f = f * (1 - cig[..., None] * .85) + np.array([.06, .035, .03]) * cig[..., None] * .85
         ombr = np.exp(-(((X - 512 - s * 74) / 36) ** 2 + ((Y - 272) / 11) ** 2)); f = f * (1 - ombr[..., None] * np.array([.1, .2, .2]))
-        guan = np.exp(-(((X - 512 - s * 104) / 48) ** 2 + ((Y - 366) / 36) ** 2)); f = f * (1 - guan[..., None] * np.array([-.02, .1, .08]))
+        guan = np.exp(-(((X - 512 - s * 104) / 48) ** 2 + ((Y - 366) / 36) ** 2)); f = f * (1 - guan[..., None] * np.array([-.01, .055, .045]))
     lb = np.exp(-(((X - 512) / 47) ** 4 + ((Y - 409) / 13.5) ** 4)); f = f * (1 - lb[..., None] * np.array([.05, .34, .27])); pelli['donna'] = f.clip(0, 1)
     for n, p in pelli.items(): Image.fromarray((p * 255).astype(np.uint8)).save(f'{uscita}/pelle_{n}.png')
     # maschere: R capelli rasati, G barba (corta, con i peli), B baffi e pizzetto, A ciocche dei capelli corti

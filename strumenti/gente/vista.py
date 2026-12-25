@@ -1,6 +1,7 @@
 # Guardare in fretta quello che si modella (Cycles, pochi campioni): vista.foto(file, [pezzi], [viste], ...)
 import bpy, math, numpy as np
 from mathutils import Vector
+import os; TMP = f'/tmp/_v{os.getpid()}.png'
 def pulisci(): bpy.ops.wm.read_factory_settings(use_empty=True)
 def B(P): P = np.asarray(P, float); return np.c_[P[:, 0], -P[:, 2], P[:, 1]]      # gioco -> Blender
 def G(P): P = np.asarray(P, float); return np.c_[P[:, 0], P[:, 2], -P[:, 1]]      # Blender -> gioco
@@ -27,10 +28,10 @@ def scatta(file, viste, w=600, h=600, campioni=12):
     from PIL import Image
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = campioni; sc.cycles.use_denoising = True; sc.render.threads_mode = 'AUTO'; sc.view_settings.view_transform = 'Standard'
     if not sc.world: sc.world = bpy.data.worlds.new('w'); sc.world.use_nodes = True
-    f = sc.world.node_tree.nodes['Background']; f.inputs[0].default_value = (.62, .74, .95, 1); f.inputs[1].default_value = .75
-    l = bpy.data.lights.new('sole', 'SUN'); l.energy = 3.2; l.angle = .02; lo = bpy.data.objects.new('sole', l); lo.rotation_euler = (.85, .15, .65); sc.collection.objects.link(lo)
+    f = sc.world.node_tree.nodes['Background']; f.inputs[0].default_value = (.62, .74, .95, 1); f.inputs[1].default_value = .42
+    l = bpy.data.lights.new('sole', 'SUN'); l.energy = 2.1; l.angle = .02; lo = bpy.data.objects.new('sole', l); lo.rotation_euler = (.95, .15, .95); sc.collection.objects.link(lo)
     c = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', c); c.clip_start = .01; sc.collection.objects.link(co); sc.camera = co; sc.render.resolution_x = w; sc.render.resolution_y = h; F = Image.new('RGB', (w * len(viste), h))
     for k, (m, az, d, alzo, fov) in enumerate(viste):
         a = math.radians(az); M = Vector((m[0], -m[2], m[1])); p = M + Vector((math.sin(a) * d, -math.cos(a) * d, alzo * d)); co.location = p; co.rotation_euler = (M - p).to_track_quat('-Z', 'Y').to_euler(); c.angle = math.radians(fov)
-        sc.render.filepath = '/tmp/_v.png'; bpy.ops.render.render(write_still=True); F.paste(Image.open('/tmp/_v.png').convert('RGB'), (k * w, 0))
+        sc.render.filepath = TMP; bpy.ops.render.render(write_still=True); F.paste(Image.open(TMP).convert('RGB'), (k * w, 0))
     F.save(file, quality=88); bpy.data.objects.remove(lo); bpy.data.objects.remove(co)
