@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { Scena } from '../src/scena.js'
 import { centro } from '../src/mondo.js'
-import { folla, materialeGente, genteViva, gruppoDiGente, CADUTA_ALTRI } from '../src/folla.js'
+import { folla, testaLeggera, materialeGente, genteViva, gruppoDiGente, CADUTA_ALTRI } from '../src/folla.js'
 import { AltriSciatori } from '../src/gente-pista.js'
 import { seggiola, genteSeduta, sciSeduti, materialiVeicoli } from '../src/veicoli.js'
 import { creaRifugio } from '../src/rifugio.js'
@@ -81,6 +81,10 @@ const FOGLI = {
   pose: () => foglio(POSE.flatMap((p, k) => [uno(p, k * 5 + 1, 25), uno(p, k * 7 + 2, 120), uno(p, k * 3 + 4, -150)]), 6, 320, 420),
   gente: () => foglio(Array.from({ length: 18 }, (_, i) => uno('riposo', i, i % 3 === 2 ? 155 : 20)), 6, 320, 420),
   vicino: () => foglio(Array.from({ length: 8 }, (_, i) => [`viso ${i}`, () => mesh(F.persona('riposo', i, true)), [i % 2 ? 35 : -5, 1.45, 1.55, 0.05, 30]]), 4, 420, 420),
+  berretti: () => { const chi = Array.from({ length: 90 }, (_, i) => i).filter((i) => F.persona('riposo', i, true).userData.zone?.some((z) => z >> 6 === 7)), l = [chi[0], chi.find((i) => F.persona('riposo', i, true).index.count !== F.persona('riposo', chi[0], true).index.count) ?? chi[1], ...chi.slice(2, 4)]
+    const t = (tipo, n) => () => { const m = mesh(testaLeggera({ cappello: { tipo, colori: { base: ['#b3202a', '#2f6b46', '#1d3f78'][n], secondo: '#f3ece0', terzo: '#1b2c4f' } } }, { lod: 0 })); m.position.y = 1.62; return m }
+    return foglio([...[[0, 150, 0.7], [1, 30, 0.7], [2, 100, 0.7], [3, 40, 3]].map(([k, az, d]) => [`berretto ${d} m`, () => mesh(F.persona('riposo', l[k], true)), [az, 1.62, d, 0.1, 34]]), ...['pompon', 'fascia', 'cappellino', 'marinaio'].map((n, i) => [n, t(n, i % 3), [30, 1.66, 0.7, 0.1, 34]])], 4, 480, 480) },
+  zaini: () => { const chi = Array.from({ length: 60 }, (_, i) => i).filter((i) => F.persona('riposo', i, true).userData.zone?.some((z) => z >> 6 === 14)); const l = chi.slice(0, 2); return foglio([[0, 150, 1.6], [1, 215, 1.6], [0, 95, 1.6], [1, 20, 1.7], [0, 150, 4], [1, 200, 10]].map(([k, az, d]) => [`zaino ${d} m`, () => mesh(F.persona(d < 2 && az === 95 ? 'scia' : 'riposo', l[k], true)), [az, 1.15, d, 0.1, 40]]), 3, 560, 560) },
   mosse: () => foglio([0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => [mossa(i, [], 'base', 30), mossa(i, [[0, 1]], 'destra', 0)]), 4, 420, 420),
   cadute: () => foglio([0, 3, 5].flatMap((i) => CADUTA_ALTRI.map((t, k) => mossa(i, [[3 + k, 1]], `caduta ${t}`, 60, 0.5)).concat([mossa(i, [[9, 1]], 'protesta', 20), mossa(i, [[10, 1]], 'protesta2', 60)])), 8, 320, 320),
   tavoli: () => foglio([['tavoli', tavolata, [30, 0.8, 8.5, 0.4, 36]], ['tavoli vicino', tavolata, [-35, 0.9, 3.6, 0.22, 36, 1.3, -0.5]], ['in piedi', tavolata, [15, 0.9, 4.2, 0.15, 36, 1.8, 2]], ['tavoli dietro', tavolata, [200, 0.8, 6, 0.35, 36]]], 2, 800, 560),

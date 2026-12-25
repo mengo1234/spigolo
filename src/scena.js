@@ -15,6 +15,7 @@ import { Tracce } from './tracce.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
 import { Meteo, velo } from './meteo.js'
 import { Sciatore, posaIdeale } from './sciatore.js'
+import { preparazione } from './ombre.js'
 import { limita } from './corpo.js'
 import { equilibra } from './vita.js'
 import { gira, guarda, lascia, raccorda } from './salita.js'
@@ -56,7 +57,7 @@ export class Scena {
       this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo)
     }
     mondo.scena.add(this.tu.gruppo); this.fxAp.salto(); this.c.near = 0.4; this.c.far = 70000; this.c.updateProjectionMatrix()
-    mondo.prepara(giro.d.x, giro.d.z); this.r.compile(mondo.scena, this.c) // shader pronti prima di partire: niente scatti al primo rifugio
+    mondo.prepara(giro.d.x, giro.d.z); this.r.compile(mondo.scena, this.c); preparazione.compila = (o) => this.r.compileAsync(o, this.c, mondo.scena) // shader pronti prima di partire: niente scatti al primo rifugio
   }
   lascia() {
     togliTavola(this)
@@ -108,9 +109,9 @@ export class Scena {
 
   /** Sci libero: camera dietro le spalle che segue la rotta; in seggiovia guarda la salita. */
   scorri(dt, posa) {
-    const d = this.d, M = this.ap, S = this.giro.salita
+    const d = this.d, M = this.ap, S = this.giro.salita, Z = this.tu.zaino; if (!S) Z.sulleGinocchia?.(false) // sulla seggiola lo zaino si toglie dalle spalle e si tiene sulle ginocchia
     if (S && !S.sciando) {
-      guarda(this, S, dt, posaIdeale); this.trAp.ult = null; this.saliva = true // la salita, la camera e il dondolio: src/salita.js
+      guarda(this, S, dt, posaIdeale); Z.sulleGinocchia?.(!S.via && S.imp.tipo !== 'cabinovia' && (S.t ?? 9) > 0.8, this.tu.gruppo, this.tu.atleta?.gambe); this.trAp.ult = null; this.saliva = true // la salita, la camera e il dondolio: src/salita.js
       this.libera?.applica(this.c, S.quadro === 'sedile' ? null : this.tu.gruppo.position.clone().setY(this.tu.gruppo.position.y + 0.8), (a, b) => M.altezza(a, b))
       return
     }

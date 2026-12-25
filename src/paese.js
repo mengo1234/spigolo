@@ -720,8 +720,9 @@ export class Paese {
   parcheggio(S, x, z, w, d, g, pieno, pulito = false) {
     const giro = g * Math.PI / 180, P = posa(x, z, giro), W = w + 3, D = d + 3, nu = Math.ceil(W / 1.25), nv = Math.ceil(D / 1.25), seme = x * 0.13 + z * 0.07, asf = new THREE.Color(pulito ? 0x9b9b9a : 0x85878a), neve = new THREE.Color(0xc4cad3)
     const onda = (u, v) => 0.5 + 0.25 * Math.sin(u * 0.9 + seme) * Math.sin(v * 1.3 + u * 0.21) + 0.25 * Math.sin(u * 0.37 - v * 0.6 + seme * 3)
+    const capo = (a, b) => Math.min(99, ...this.mondo.impianti.flatMap((i) => [i.valle, i.monte]).map((q) => Math.hypot(a - q[0], b - q[1]))) // davanti alle stazioni degli impianti niente asfalto, mucchi e macchine
     const nodo = (i, j) => {
-      const u = -W / 2 + W * i / nu, v = -D / 2 + D * j / nv, [a, , b] = P(u, 0, v), orlo = Math.min(W / 2 - Math.abs(u), D / 2 - Math.abs(v)) - 1.1 * onda(u * 1.7, v * 1.7), ripido = Math.max(Math.abs(this.suolo(a + 1.2, b) - this.suolo(a - 1.2, b)), Math.abs(this.suolo(a, b + 1.2) - this.suolo(a, b - 1.2))) / 2.4, al = Math.min(1, Math.max(0, orlo / (pulito ? 2.4 : 1.6))) * Math.min(1, Math.max(0, (0.42 - ripido) / 0.2)) // sulla scarpata l'asfalto sfuma nella neve
+      const u = -W / 2 + W * i / nu, v = -D / 2 + D * j / nv, [a, , b] = P(u, 0, v), orlo = Math.min(W / 2 - Math.abs(u), D / 2 - Math.abs(v)) - 1.1 * onda(u * 1.7, v * 1.7), ripido = Math.max(Math.abs(this.suolo(a + 1.2, b) - this.suolo(a - 1.2, b)), Math.abs(this.suolo(a, b + 1.2) - this.suolo(a, b - 1.2))) / 2.4, al = Math.min(1, Math.max(0, orlo / (pulito ? 2.4 : 1.6))) * Math.min(1, Math.max(0, (0.42 - ripido) / 0.2)) * Math.min(1, Math.max(0, (capo(a, b) - 8 - 1.5 * onda(u * 1.3, v * 1.3)) / 2)) // sulla scarpata l'asfalto sfuma nella neve
       const t = Math.min(1, Math.max(0, 1.5 * onda(u, v) - (pulito ? 0.95 : 0.45) + 0.5 * (caso(i + j * 91, seme) - 0.5) + (Math.abs(Math.abs(v) - (d > 13 ? d / 2 - 2.6 : 0)) < 2.2 ? 0.28 : -0.12)))
       return { p: [a, this.suolo(a, b) + 0.1, b], c: [asf.r + (neve.r - asf.r) * t, asf.g + (neve.g - asf.g) * t, asf.b + (neve.b - asf.b) * t, al * 0.96] }
     }
@@ -730,7 +731,7 @@ export class Paese {
     // il mucchio dello spazzaneve, dove non passa la strada
     const { A } = this.zona(x, z), strada = (a, b) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (this.asfalto.has((Math.floor(a / 4) + i) * 8192 + Math.floor(b / 4) + j)) return true; return false }, bianca = new THREE.Color(0xf1f5fc)
     for (const [ax, az, bx, bz] of [[-w / 2, -d / 2, w / 2, -d / 2], [w / 2, -d / 2, w / 2, d / 2], [w / 2, d / 2, -w / 2, d / 2], [-w / 2, d / 2, -w / 2, -d / 2]]) {
-      const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 1.3), ux = (bx - ax) / L, uz = (bz - az) / L, no = Array.from({ length: n + 1 }, (_, k) => { const [a, , b] = P(ax + ux * k / n * L, 0, az + uz * k / n * L); return k === 0 || k === n || pulito || strada(a, b) || this.margine(a, b) > -5 }); let prima = null
+      const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 1.3), ux = (bx - ax) / L, uz = (bz - az) / L, no = Array.from({ length: n + 1 }, (_, k) => { const [a, , b] = P(ax + ux * k / n * L, 0, az + uz * k / n * L); return k === 0 || k === n || pulito || strada(a, b) || capo(a, b) < 13 || this.margine(a, b) > -5 || Math.abs(this.suolo(a + 1.5, b) - this.suolo(a - 1.5, b)) + Math.abs(this.suolo(a, b + 1.5) - this.suolo(a, b - 1.5)) > 1.3 }); let prima = null
       for (let k = 0; k <= n; k++) {
         const s = k / n * L, [ca, , cb] = P(ax + ux * s, 0, az + uz * s); const fuori = Math.min(...no.map((v, i) => (v ? Math.abs(i - k) : 99))); if (no[k] && k && k < n && no[k - 1] && no[k + 1]) { prima = null; continue } // alle bocche il mucchio cala fino a terra
         const alto = (0.28 + 0.75 * onda(s * 0.8, seme) * (0.6 + 0.6 * caso(k, seme))) * Math.min(1, fuori / 3)
@@ -741,7 +742,7 @@ export class Paese {
     const file = d > 13 ? [-d / 2 + 2.6, d / 2 - 2.6] : [0], posti = [], su = new THREE.Vector3(), av = new THREE.Vector3(), lato = new THREE.Vector3()
     for (const [f, v] of file.entries()) for (let u = -w / 2 + 1.6; u < w / 2 - 1.2; u += 2.75) {
       const s = caso(u * 3.1 + x, f * 7 + z); if (s > pieno) continue
-      const [a, , b] = P(u, 0, v); if (this.margine(a, b) > -4) continue
+      const [a, , b] = P(u, 0, v); if (this.margine(a, b) > -4 || capo(a, b) < 12) continue
       const G = giro + (caso(s * 91) > 0.5 ? Math.PI : 0) + (caso(s * 37) - 0.5) * 0.1, Q = posa(a, b, G), h = (p, q) => { const [i, , j] = Q(p, 0, q); return this.suolo(i, j) }, ff = h(0, 1.4), rr = h(0, -1.4), dd = h(0.8, 0), ss = h(-0.8, 0)
       if (Math.abs(ff - rr) > 0.5 || Math.abs(dd - ss) > 0.3 || this.mondo.M.rifugi.some((r) => Math.hypot(a - r.p[0], b - r.p[1]) < 15)) continue // niente macchine su un pendio o contro un rifugio
       av.set(Math.sin(G) * 2.8, ff - rr, Math.cos(G) * 2.8).normalize(); lato.set(Math.cos(G) * 1.6, dd - ss, -Math.sin(G) * 1.6).normalize(); su.crossVectors(av, lato).normalize(); lato.crossVectors(su, av)

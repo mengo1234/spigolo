@@ -7,7 +7,7 @@ import { TINTA } from './aperto.js'
 import { cordone, recinto } from './recinti.js'
 import { COLORI, piantaCartelli } from './cartelli.js'
 import { Banco } from './banco.js'
-import { CIMA, SUOLO, TINTA as TINTA_PISTA, sostanza } from './sostanze.js'
+import { graffi, CIMA, SUOLO, TINTA as TINTA_PISTA, sostanza } from './sostanze.js'
 import { pontiNeve } from './arredo.js'
 import { MISURE } from './misure.js'
 import { scorta } from './scorta.js'
@@ -89,20 +89,21 @@ function spruzza(m, largo) {
 
 // ───────── Le paline
 /** L'asta di polietilene: fasce rifrangenti in leggero rilievo, tappo, manicotto di gomma con la ghiera, e il collare di neve che resta fermo quando l'asta si piega. */
-function formaPalina(grado) {
-  const B = new Banco(grado), T1 = { segni: TINTA_PISTA }, su = { segni: TINTA_PISTA | CIMA }, n = 16, L = (r, y0, y1) => B.tornio([[r - 0.001, y0], [r, y0 + 0.003], [r, y1 - 0.003], [r - 0.001, y1]], n)
+export function formaPalina(grado) {
+  const B = new Banco(grado), T1 = { segni: TINTA_PISTA }, su = { segni: TINTA_PISTA | CIMA }, n = 20, L = (r, y0, y1) => B.tornio([[r - 0.001, y0], [r, y0 + 0.003], [r, y1 - 0.003], [r - 0.001, y1]], n)
   if (!grado) { B.con('#ffffff', 'liscio', 0, T1).tornio([[0.034, 0], [0.034, 1.1], [0.034, 1.62]], 8).con('#f4f4f0', 'rifrangente').tornio([[0.0355, 1.14], [0.0355, 1.36]], 8).con('#ffffff', 'liscio', 0, su).tornio([[0.036, 1.62], [0.036, 2.02], [0, 2.06]], 8); return B.forma() }
-  B.con('#ffffff', 'liscio', 0.14, T1).tornio([[0.0255, 0.1], [0.0255, 0.6], [0.0255, 1.14]], n); L(0.0255, 1.21, 1.29); L(0.0255, 1.36, 1.66); B.con('#f4f4f0', 'rifrangente', 0.06); L(0.0268, 1.14, 1.21); L(0.0268, 1.29, 1.36)
-  B.con('#ffffff', 'liscio', 0.12, su); L(0.0285, 1.66, 1.78); L(0.0285, 1.87, 2.0); B.con('#f4f4f0', 'rifrangente', 0.06); L(0.0298, 1.78, 1.87); B.con('#ffffff', 'liscio', 0.8, su).tornio([[0.0285, 2.0], [0.031, 2.003], [0.031, 2.03], [0.024, 2.045], [0, 2.05]], n)
+  const consumo = { zona: graffi(), avvolta: [0.1, 2.05] }, fila = (r, y0, y1, k) => Array.from({ length: k + 1 }, (_, i) => [r, y0 + (y1 - y0) * i / k]), LG = (r, y0, y1) => B.tornio([[r - 0.001, y0], [r, y0 + 0.003], [r, y1 - 0.003], [r - 0.001, y1]], n, undefined, undefined, consumo) // tanti anelli: quando si piega fa un arco, non uno spigolo
+  B.con('#ffffff', 'liscio', 0.14, T1).tornio(fila(0.0255, 0.1, 1.14, grado > 1 ? 12 : 5), n, undefined, undefined, consumo); LG(0.0255, 1.21, 1.29); LG(0.0255, 1.36, 1.66); B.con('#f4f4f0', 'rifrangente', 0.06); L(0.0268, 1.14, 1.21); L(0.0268, 1.29, 1.36)
+  B.con('#ffffff', 'liscio', 0.12, su); LG(0.0285, 1.66, 1.78); LG(0.0285, 1.87, 2.0); B.con('#f4f4f0', 'rifrangente', 0.06); L(0.0298, 1.78, 1.87); B.con('#ffffff', 'liscio', 0.8, su).tornio([[0.0285, 2.0], [0.031, 2.003], [0.031, 2.03], [0.024, 2.045], [0, 2.05]], n)
   B.con('#1c1e21', 'gomma', 0.25).tornio([[0.0275, 0.13], [0.0325, 0.135], [0.034, 0.2], [0.030, 0.205], [0.030, 0.225], [0.034, 0.23], [0.032, 0.31], [0.0265, 0.32]], n)
   if (grado > 1) { B.con('#8b9297', 'zinco').tornio([[0.0345, 0.150], [0.0355, 0.152], [0.0355, 0.170], [0.0345, 0.172]], n).scatola([0.012, 0.018, 0.016], [0.04, 0.161, 0], null, 0.002); B.con('#f4f4f0', 'pvc'); for (const a of [0, 1.57]) B.tubo([[-0.0262 * Math.cos(a), 1.9, -0.0262 * Math.sin(a)], [0.0262 * Math.cos(a), 1.9, 0.0262 * Math.sin(a)]], 0.002, 4) }
   B.con('#1c1e21', 'gomma', 0, { peso: 1 }).tornio([[0.045, -0.35], [0.045, 0.08], [0.036, 0.125], [0.028, 0.13]], n); B.con('#ffffff', 'neve', 0, { peso: 1 }); B.t.peso = 1
-  const c = B.v.bind(B); B.v = (...a) => { B.t.peso = 1; return c(...a) }; B.cumulo(0, 0, 0.33, 0.13, 0.042, 3, SUOLO); return B.forma()
+  const c = B.v.bind(B); B.v = (...a) => { B.t.peso = 1; return c(...a) }; B.cumulo(0, 0, 0.36, 0.12, 0.042, 3, SUOLO, grado > 1 ? 2 : 1); return B.forma()
 }
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), S = new THREE.Vector3(), V = new THREE.Vector3(), asse = new THREE.Vector3(), SU = new THREE.Vector3(0, 1, 0), col = new THREE.Color()
 /** Tutte le paline della montagna in due maglie (vicine e lontane); più quello che si accende e si spegne con la distanza. */
-class Paline {
+export class Paline {
   constructor(scena, altezza, pali, mucchi, ponti) {
     this.scorta = scorta(scena)
     Object.assign(this, { altezza, pali, mucchi, ponti, piegate: new Set(), qui: [], prima: null, tPrima: 0, colpite: 0 })
