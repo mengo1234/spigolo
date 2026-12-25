@@ -26,8 +26,8 @@ const esito = await p.evaluate(async () => {
     const o = G.pedane.lista[0]; metti(o.x - o.tx * 6, o.z - o.tz * 6, Math.atan2(o.tx, -o.tz), 26); vm2(); function vm2() { let m = 0; for (let i = 0; i < 200; i++) { passo(corpo()); m = Math.max(m, d.v) } ok('pedane: a 94 km/h restano dentro il massimo', m <= 27.01, `${(m * 3.6).toFixed(0)} km/h`) } }
 
   // ── cubi
-  { const C = G.cubi; let presi = 0, prova = 0
-    for (let i = 0; i < C.lista.length; i += 5) { const q = C.lista[i]; C.posa(); q.rotto = 0; metti(q.x - q.tx * 7, q.z - q.tz * 7, Math.atan2(q.tx, -q.tz)); d.rotta = Math.atan2(q.tx, -q.tz); prova++; for (let k = 0; k < 90 && !C.ho; k++) { d.rotta = Math.atan2(q.x - d.x, d.z - q.z); passo(corpo()) } if (C.ho) presi++ }
+  { const C = G.cubi, az = S.R.extra.azione, premio = () => C.ho || az.armi.arma || az.granate.ho; let presi = 0, prova = 0 // un oggetto da usare, oppure un'arma o qualcosa da lanciare
+    for (let i = 0; i < C.lista.length; i += 5) { const q = C.lista[i]; C.posa(); az.armi.via(); az.granate.via(); q.rotto = 0; metti(q.x - q.tx * 7, q.z - q.tz * 7, Math.atan2(q.tx, -q.tz)); d.rotta = Math.atan2(q.tx, -q.tz); prova++; for (let k = 0; k < 90 && !premio(); k++) { d.rotta = Math.atan2(q.x - d.x, d.z - q.z); passo(corpo()) } if (premio()) presi++ } az.azzera()
     ok('cubi: ogni cubo dà un oggetto', presi === prova, `${presi}/${prova}`)
     const q = C.lista[0]; C.posa(); q.rotto = 0; metti(q.x - q.tx * 4, q.z - q.tz * 4, Math.atan2(q.tx, -q.tz)); for (let k = 0; k < 60 && !q.rotto; k++) { d.rotta = Math.atan2(q.x - d.x, d.z - q.z); passo(corpo()) } const rotto = !!q.rotto; metti(q.x + 60, q.z, 0); for (let k = 0; k < 60 * 16; k++) { d.x = q.x + 60; d.z = q.z; passo(corpo()) } ok('cubi: ricompaiono dopo un po’', rotto && !q.rotto); C.posa() }
 
