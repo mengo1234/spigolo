@@ -9,6 +9,8 @@ const sfuma = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t
 export const MINUTI = 12
 const BASE = 1 / (MINUTI * 60)
 export const LIVELLI = { piena: 0.6, media: 0.3, bassa: 0.0001 }
+/** Sotto questa soglia si va avanti a riserva: secondo avviso, poi la caramella in tasca, poi la notte. */
+export const RISERVA = 0.12, CARAMELLA = 0.17
 export const livelloDi = (e) => (e >= LIVELLI.piena ? 'piena' : e >= LIVELLI.media ? 'media' : e >= LIVELLI.bassa ? 'bassa' : 'finita')
 const STANCHE = { sopraS: [-0.16, -0.98, 0.06], sottoS: [-0.1, -0.95, 0.22], sopraD: [0.16, -0.98, 0.06], sottoD: [0.1, -0.95, 0.22] }
 
@@ -17,7 +19,7 @@ export function ordina(io) {
   const v = io.vita && typeof io.vita === 'object' ? io.vita : {}, n = (x, a, b, se) => (Number.isFinite(x) ? limita(x, a, b) : se), zaino = {}
   let q = 0
   for (const [id, k] of Object.entries(v.zaino && typeof v.zaino === 'object' ? v.zaino : {})) if (CIBI[id]?.tipo === 'zaino') { const m = Math.min(POSTI - q, Math.floor(n(k, 0, POSTI, 0))); if (m > 0) { zaino[id] = m; q += m } }
-  io.vita = { ...v, energia: n(v.energia, 0, 1, 1), zaino, caldo: n(v.caldo, 0, 1, 0), ebbro: n(v.ebbro, 0, 1, 0) }
+  io.vita = { ...v, energia: n(v.energia, 0, 1, 1), zaino, caldo: n(v.caldo, 0, 1, 0), ebbro: n(v.ebbro, 0, 1, 0), tasca: v.tasca !== false }
   return io.vita
 }
 
@@ -28,7 +30,7 @@ export class Fiato {
   /** suCambio(livello): a ogni cambio di livello. */
   constructor(io, { suCambio = () => {}, salva = () => {} } = {}) {
     this.io = io; this.v = ordina(io); this.suCambio = suCambio; this.salva = salva
-    this.livello = livelloDi(this.v.energia); this.t = 0; this.fase = 0; this.sfinito = 0; this.inciampo = 0; this.prossimo = 9; this.giu = false; this.y = null; this.ogni = 0; this.sbandata = 0; this.seduto = 0
+    this.livello = livelloDi(this.v.energia); this.t = 0; this.fase = 0; this.sfinito = 0; this.inciampo = 0; this.prossimo = 9; this.giu = false; this.y = null; this.ogni = 0; this.sbandata = 0; this.seduto = 0; this.detti = new Set()
   }
   get energia() { return this.v.energia }
   /** 0 = fresco, 1 = non ce la fai più. */
@@ -60,6 +62,14 @@ export class Fiato {
     this.guarda(); if (V.energia <= 0 && !salita) this.sfinito += dt; else this.sfinito = 0
     this.fase += dt * (0.24 + 0.42 * this.stanco + 0.1 * limita(d.v / 20, 0, 1)) // giri di respiro al secondo
     if ((this.ogni += dt) > 10) { this.ogni = 0; this.salva() }
+  }
+
+  /** Cosa dire adesso, e mai due volte nella stessa stanchezza: 'stanco', 'riserva', 'tasca' (la caramella dimenticata, che dà ancora due minuti: la rimette l'oste). */
+  avviso() {
+    const V = this.v, e = V.energia, D = this.detti, una = (n) => !D.has(n) && !!D.add(n); if (e > 0.45) { D.clear(); return null }
+    if (e <= 0 && V.tasca && !posti(V.zaino)) { V.tasca = false; D.add('stanco'); D.add('riserva'); this.dai(CARAMELLA); this.salva(); return una('tasca') ? 'tasca' : null }
+    if (e <= RISERVA) { D.add('stanco'); return una('riserva') ? 'riserva' : null }
+    return e < LIVELLI.media && una('stanco') ? 'stanco' : null
   }
 
   /** La velocità che le gambe reggono ancora, m/s. */
@@ -107,6 +117,7 @@ export class Fiato {
   consuma(id, rifugio = null) {
     const C = CIBI[id], V = this.v, prima = V.energia; if (!C) return 0
     V.caldo = Math.min(1, V.caldo + C.caldo); V.ebbro = Math.min(1, V.ebbro * (C.tipo === 'mangia' ? 0.7 : 1) + C.gradi) // lo stomaco pieno aiuta
+    if (rifugio) V.tasca = true // l'oste ti infila sempre una caramella in tasca
     this.dai(rende(id, rifugio)); this.salva(); return V.energia - prima
   }
   /** Nello zaino: vero se ci sta. */

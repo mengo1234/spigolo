@@ -2,7 +2,7 @@
 // Vale solo in giro per la montagna: mai a scuola, in dimostrazione, nei primi passi o in gara.
 import * as THREE from 'three'
 import { vivo } from './vivo.js'
-import { Fiato, svolta } from './fiato.js'
+import { Fiato, RISERVA, svolta } from './fiato.js'
 import { CIBI, POSTI, riscatto } from './dispensa.js'
 import { Zaino } from './zaino.js'
 import { Sacca } from './sacca.js'
@@ -23,7 +23,7 @@ const STILE = `@media (orientation:landscape){.libero:not(.inLocanda) .pillole{f
 
 class Vita {
   constructor(S, A, scena, io) {
-    this.io = io; this.scena = scena; this.mondo = scena.ap; this.fiato = new Fiato(io, { suCambio: (l) => { vivo.manda('energia', { quanta: this.fiato.energia, livello: l }); if (l !== 'bassa' && l !== 'finita') this.detto = false }, salva: () => A.salva() })
+    this.io = io; this.scena = scena; this.mondo = scena.ap; this.fiato = new Fiato(io, { suCambio: (l) => { vivo.manda('energia', { quanta: this.fiato.energia, livello: l }) }, salva: () => A.salva() })
     const X = S.R.extra; this.zaino = new Zaino(this.fiato); const regole = { feste: X.festa.posti, sgombro: (x, z) => !X.giochi.percorsi.occupa(x, z, 6) && X.gare.lista.every((g) => Math.hypot(g.a[0] - x, g.a[1] - z) > 26) && this.mondo.impianti.every((i) => [i.valle, i.monte].every(([a, b]) => Math.hypot(a - x, b - z) > 22)) }; this.posti = cercaPosti(this.mondo, regole)
     this.banco = new Bancone(this.mondo, this.posti, regole); this.locanda = new Locanda({ fiato: this.fiato, zaino: this.zaino, banco: this.banco, mondo: this.mondo }); this.finale = new Finale({ mondo: this.mondo, svegliati: (p) => this.svegliati(p) }); this.scelta = new Scelta(); this.gioco = new SuoniGioco(A.suono); this.aperto = new Sacca({ fiato: this.fiato, scelta: this.scelta, A, r: scena.r, scena, mangia: (id) => { this.zaino.apri(id); this.gioco.graffio() } })
     vivo.su('comando', ({ che, giu }) => { if (che === 'zaino' && giu) this.mangia(true) })
@@ -40,7 +40,7 @@ class Vita {
   }
   svegliati(persi) {
     const { S, A, io, fiato } = this, d = S.d, [p] = this.banco.vicino(d.x, d.z); if (persi) A.moneta(-persi)
-    fiato.v.energia = 0.55; fiato.v.caldo = 0.5; fiato.v.ebbro = 0; fiato.dai(0); this.detto = false; A.salva(); this.locanda.entra({ S, A, scena: this.scena, io, posto: p, sveglio: true }); this.locanda.t = 0.33
+    fiato.v.energia = 0.7; fiato.v.caldo = 0.5; fiato.v.ebbro = 0; fiato.v.tasca = true; fiato.dai(0); fiato.avviso(); A.salva(); this.locanda.entra({ S, A, scena: this.scena, io, posto: p, sveglio: true }); this.locanda.t = 0.33
   }
   /** Dove si arriva a un rifugio: da ogni pista che gli passa vicino e non sta più in basso, così non si gira in tondo. */
   arrivi(rete) {
@@ -76,13 +76,13 @@ class Vita {
     const z = zaino.passo(dt, this.scena.tu); if (z === 'morso') this.gioco.soffio(1900, 700, 0.12, 0.16, { q: 2 }); else if (z?.finito) { vivo.manda('consuma', { id: z.finito, prezzo: CIBI[z.finito].prezzo }); this.gioco.premio() }
     if (!zaino.ora && S.m && !d.caduta && !d.aria) this.scelta.schiena(S.m, S.leva)
     if (fiato.livello === 'bassa') this.finale.prepara()
-    // detto una volta sola
-    if (fiato.livello === 'bassa' && !this.detto && !d.caduta && !fuori) { this.detto = true; A.voce.di(zaino.quanti ? 'Sei stanco. Una mano alla schiena: mangia qualcosa' : 'Sei stanco. Segui la freccia: c’è un rifugio', { forza: true }) }
+    if (!fuori && !vivo.padrone && !d.caduta && !d.aria) this.avvisa(fiato.avviso())
+    if (fiato.energia < RISERVA && fiato.energia > 0 && !fuori && !vivo.padrone && (this.cuore = (this.cuore ?? 0) - dt) <= 0) { this.cuore = 1.05; this.gioco.scivola(74, 42, 0.13, 0.3, 'sine'); this.gioco.scivola(66, 38, 0.15, 0.2, 'sine', 0.24) } // a riserva si sente il cuore
     if (fuori || vivo.padrone) return
     // il rifugio: ci si ferma sul cerchio, e chi è stanco viene aiutato a frenare
     const [p, D] = banco.vicino(d.x, d.z); if (p && banco.qui === p && !d.caduta && !d.aria) {
       const vuole = this.cerca || fiato.energia < 0.5; if (locanda.lasciato === p && locanda.dopo > 0 && !(D > 25)) { if (D > 14) locanda.dopo = Math.min(locanda.dopo, 1) } else {
-        if (D < 17 && vuole) { const a = Math.atan2(p.tu[0] - d.x, d.z - p.tu[1]) - (d.corsa ?? d.rotta), w = Math.atan2(Math.sin(a), Math.cos(a)); svolta(d, Math.max(-1.6, Math.min(1.6, w)) * dt * 1.7); d.v += (Math.min(d.v, 2.4 + D * 0.32) - d.v) * (1 - Math.exp(-dt * 3)) }
+        if (D < (fiato.energia < RISERVA ? 30 : 17) && vuole) { const a = Math.atan2(p.tu[0] - d.x, d.z - p.tu[1]) - (d.corsa ?? d.rotta), w = Math.atan2(Math.sin(a), Math.cos(a)); svolta(d, Math.max(-1.6, Math.min(1.6, w)) * dt * 1.7); d.v += (Math.min(d.v, 2.4 + D * 0.32) - d.v) * (1 - Math.exp(-dt * 3)) }
         if (D < (vuole ? 5 : 3) && d.v < (vuole ? 6 : 3.4)) { locanda.entra({ S, A, scena: this.scena, io: this.io, posto: p }); return }
       }
     }
@@ -90,6 +90,14 @@ class Vita {
     if (fiato.energia <= 0) { if (zaino.quanti && !zaino.ora) this.mangia(); else if (!zaino.ora && fiato.sfinito > GRAZIA && !d.caduta && !d.aria) { zaino.lascia(); this.finale.parti({ S, A, scena: this.scena, io: this.io, persi: riscatto(this.io.monete) }) } else if (fiato.sfinito > 6 && !this.scaldata) { this.scaldata = true; this.finale.scalda(this.scena) } }
   }
 
+  /** Tre avvisi, ognuno più forte e mai ripetuto: la freccia, la distanza col cuore che batte, la caramella in tasca. */
+  avvisa(che) {
+    if (!che) return; const { zaino, banco, S, A } = this, d = S.d, [p, D] = banco.vicino(d.x, d.z), m = p ? Math.max(50, Math.round(D / 50) * 50) : 0, dove = !p ? 'cerca un rifugio' : m < 1000 ? `il rifugio è a ${m} metri` : `il rifugio è a ${String(Math.round(m / 100) / 10).replace('.', ',')} chilometri`
+    if (che === 'stanco') A.voce.di(zaino.quanti ? 'Sei stanco. Una mano alla schiena: mangia qualcosa' : 'Sei stanco. Segui la freccia: c’è un rifugio', { forza: true })
+    else if (che === 'riserva') A.voce.di(zaino.quanti ? 'Ultime forze: mangia dallo zaino!' : `Ultime forze: ${dove}`, { forza: true })
+    else { A.voce.di(`Toh, una caramella in tasca! Ancora due minuti: ${dove}`, { forza: true }); A.avviso?.('Caramella!', 'bene', 1800); this.gioco.premio() }
+    vivo.manda('avviso', { che })
+  }
   /** Il fiato che si vede: uno sbuffo a ogni respiro, più grosso e più fitto se sei stanco. */
   sbircia(dt, sal) {
     const f = this.fiato, giro = Math.floor(f.fase), q = f.fase - giro; if (sal || this.scena.salta || this.finale.t > 10.7 && this.finale.attivo) return
