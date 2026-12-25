@@ -35,6 +35,7 @@ const mettiti = (n) => { POSE[n][0](); tu.colloca(0, 0, mondo, 0) }
 window.prova = (n) => {
   mettiti(n); const T = P.T.addosso, che = POSE[n][1], out = { che }
   if (T) out.neve = [basso(P.T.lama)]; else out.neve = tu.piedi.map((p) => basso(p.userData.lama, [0, 1, 2, 3])); const scarpe = T ? P.T.scarponi : tu.piedi.map((p) => p.userData.scarpa); out.suola = scarpe.map((q) => basso(q.maglia))
+  out.caviglia = [0, 1].map((i) => { const Q = tu.piedi[i], g = tu.atleta.gambe[i], q = Q.quaternion.clone().invert(), t = g.ginocchio.clone().sub(g.caviglia).applyQuaternion(q).normalize(), c = g.caviglia.clone().sub(Q.position).applyQuaternion(q); return [Math.atan2(-t.z, t.y) * 57.3, Math.asin(t.x) * 57.3, Math.hypot(c.x, c.y - 0.13, c.z - 0.055) * 1000] }) // quanto piega avanti e di lato (gradi) e di quanti mm la gamba esce dallo scarpone
   const cambi = []; tu.gruppo.traverse((o) => { if (o.isMesh) { cambi.push([o, o.material]); o.material = Array.isArray(o.material) ? o.material.map(rovescio) : rovescio(o.material) } }); s.background = new THREE.Color(0); const via = [P.T.lama, ...tu.piedi.map((p) => p.userData.sci)].filter((o) => o.visible); for (const o of via) o.visible = false // sci e tavola non devono coprire i buchi
   const gl = r.getContext(), D = new Uint8Array(W * W * 4); out.buchi = {}
   for (const i of [0, 1]) for (const k in VISTE) { punta(i, VISTE[k]); r.render(s, cam); gl.readPixels(0, 0, W, W, gl.RGBA, gl.UNSIGNED_BYTE, D); let q = 0; for (let j = 0; j < D.length; j += 4) if (D[j] > 200) q++; if (q) out.buchi[(i ? 'D ' : 'S ') + k] = q }

@@ -351,7 +351,7 @@ export class Sciatore {
     if (A) {
       A.coperto.value = this.inTesta.casco.tipo === 'visiera' ? 0 : 1
       const versi = C && k > 0.999 ? null : [0, 1].map((i) => { const l = i ? 'D' : 'S', w = 1 - limita(p.presa?.[i] ?? 0, 0, 1) - k; return w <= 0.001 ? null : { w, sopra: dirB(B['sopra' + l]), sotto: dirB(B['sotto' + l]) } })
-      A.applica({ versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.addosso, pende: limita((p.spigolo ?? 0) / 60, -1, 1) * 0.6 * (1 - k), molle: p.dondolo && { x: (p.dondolo[0].x + p.dondolo[1].x) / 2, z: (p.dondolo[0].z + p.dondolo[1].z) / 2 } })
+      const J = { versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.addosso, pende: limita((p.spigolo ?? 0) / 60, -1, 1) * 0.6 * (1 - k), molle: p.dondolo && { x: (p.dondolo[0].x + p.dondolo[1].x) / 2, z: (p.dondolo[0].z + p.dondolo[1].z) / 2 } }; A.applica(J); if (C && !C.fissi && this.raddrizza(A.gambe, k)) A.applica(J) // in caduta lo scarpone va dove arriva la gamba vera, e la gamba riprende il piede
       const q = A.neve.value; this.gruppo.updateWorldMatrix(true, false); this.zaino.passo(limita((p.tempo ?? 0) - (this.oraZaino ?? 0), 0, 0.05), (p.vento ?? 0) * 18 + (p.vento ? 4 : 0), Math.max(q.x, q.y * 0.6)); this.oraZaino = p.tempo ?? 0
       this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
     }
@@ -402,6 +402,22 @@ export class Sciatore {
     const su = asta.clone().negate(), indietro = v.clone().negate().addScaledVector(su, v.dot(su)).normalize(), x = V().crossVectors(su, indietro)
     const g = this.guanti[i]; g.mano.position.copy(pugno); g.mano.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, su, indietro))
     g.polso.position.copy(polso); g.polso.quaternion.setFromUnitVectors(V(0, 0, 1), v.clone().negate())
+  }
+
+  /** In caduta: nessuna caviglia rotta. La tibia sta nello scarpone solo fra quasi dritta e mezza flessione e pochi gradi di lato: oltre, gira lo scarpone; e la caviglia resta attaccata alla gamba. Lo sci sganciato non si muove. Torna se ha cambiato qualcosa. */
+  raddrizza(gambe, k) {
+    let mosso = false
+    for (const i of [0, 1]) {
+      const P = this.piedi[i], sci = P.userData.sci, inv = P.quaternion.clone().invert(), cav = gambe[i].caviglia, v = gambe[i].ginocchio.clone().sub(cav).applyQuaternion(inv).normalize(), libero = sci.position.length() > 0.1 && [sci.position.clone().applyQuaternion(P.quaternion).add(P.position), P.quaternion.clone().multiply(sci.quaternion)]
+      const lato = Math.asin(limita(v.x, -1, 1)), pende = Math.atan2(-v.z, v.y), l = limita(lato, -0.2, 0.2), a = limita(pende, 0.02, 0.76), giusta = V(Math.sin(l), Math.cos(l) * Math.cos(a), -Math.cos(l) * Math.sin(a)), d = new THREE.Quaternion().setFromUnitVectors(giusta, v)
+      const gira = giusta.angleTo(v), q = P.quaternion.clone(); if (gira > 0.01) q.multiply(new THREE.Quaternion().slerp(d, k))
+      const dove = cav.clone().sub(V(0, SUOLA, TALLONE).applyQuaternion(q)), via = dove.distanceTo(P.position); if (gira <= 0.01 && via < 0.004) continue
+      P.quaternion.copy(q); P.position.lerp(dove, k > 0.05 ? 1 : k * 20); mosso = true
+      if (libero) { inv.copy(q).invert(); sci.position.copy(libero[0].sub(P.position).applyQuaternion(inv)); sci.quaternion.copy(inv).multiply(libero[1]) }
+      else if (gira > 0.01) { const via = new THREE.Quaternion().slerp(d, k), perno = V(0, SUOLA_SCI, via.x * via.w < 0 ? -0.186 : 0.169); via.invert(); sci.position.sub(perno).applyQuaternion(via).add(perno); sci.quaternion.premultiply(via)
+        let sotto = 0; const F = this.attrezzi.F; for (const z of [-F.avanti * 0.97, -0.4, 0.4, F.dietro * 0.97]) for (const x of [-0.045, 0.045]) sotto = Math.min(sotto, V(x, 0, z).applyQuaternion(sci.quaternion).add(sci.position).applyQuaternion(P.quaternion).y + P.position.y); if (sotto < -0.004) sci.position.add(V(0, -0.004 - sotto, 0).applyQuaternion(inv.copy(P.quaternion).invert())) } // l'attacco cede e lo sci resta disteso, incernierato alla punta o al tacco
+    }
+    return mosso
   }
 
   /** Accende la parte del corpo da correggere. forza 0..1, bene = verde */
