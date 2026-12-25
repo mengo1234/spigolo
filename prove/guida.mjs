@@ -1,7 +1,7 @@
 // Guida, aiuto, partenze, fantasma: passo fisso dentro il mondo vero, senza muovere il corpo. PORTA=5452 node prove/guida.mjs (server acceso)
 import puppeteer from 'puppeteer-core'
 const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
-const p = await b.newPage(); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 0.5 })
+const p = await b.newPage(); p.setDefaultNavigationTimeout(150000); p.setDefaultTimeout(150000); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 0.5 })
 p.on('pageerror', (e) => console.log('ERR', e.stack.split('\n').slice(0, 4).join(' | ')))
 await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 120000 })
 await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("__s.S?.fase === 'scia' && __s.S.gente?.pronti", { timeout: 300000 })
