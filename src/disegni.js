@@ -130,7 +130,10 @@ function conOpera(m, nome, opera) {
 const sost = (s, dove, che) => s.replace(dove, () => che)
 /** Che cos'è ogni pezzo della muratura: il numero sta nell'attributo `strato`. I primi cinque sono i fogli della pila. */
 export const STRATI = { legno: 0, scandole: 1, pietra: 2, intonaco: 3, conci: 4, tinta: 5, metallo: 6, neve: 7, drappo: 8, luce: 9 }
+/** Fin dove il materiale dei muri calcola lo sporco delle pareti e la crosta della neve sui tetti, in metri. Li può abbassare il livello di grafica prima di costruire i materiali (0: spenti). */
+export const DISTANZE_MURI = { sporco: 26, crosta: 20 }
 export function muratura() {
+  const sporco = `${DISTANZE_MURI.sporco}.`, crosta = `${DISTANZE_MURI.crosta}.`
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })
   return conOpera(m, 'muratura', (s) => {
     s.uniforms.tavole = { value: trame.colori }; s.uniforms.rilievi = { value: trame.rilievi }; s.uniforms.tempo = TEMPO
@@ -149,8 +152,8 @@ export function muratura() {
         float asse=floor(vUvM.y*${TAVOLE}.), ta=fract(sin(asse*12.9898+floor(vUvM.x*.23)*4.1)*43758.5453); diffuseColor.rgb*=.86+.28*ta;
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.5,.2)))*vec3(1.06,1.,.92),.16+.2*ta*ta); }
       ${f.includes('vAO') ? `if(st==0){ float esp=smoothstep(.66,.98,vAO)*smoothstep(.2,.8,in3(vPm*vec3(.8,1.7,.8))); diffuseColor.rgb=mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb,vec3(.34,.42,.24)))*vec3(1.04,1.,.94), .42*esp); }` : ''} // dove prende sole e pioggia il larice ingrigisce
-      ${f.includes('vAO') ? `if(st<5&&lungi<60.){ // le pareti si sporcano: colature sotto gronde e davanzali, schizzi e umido al piede del muro
-        float par=(1.-smoothstep(.35,.7,abs(vNm.y)))*(1.-smoothstep(30.,60.,lungi)), riga=in3(vec3((vPm.x+vPm.z*.83)*5.5,vPm.y*.32,vPm.x-vPm.z)), cola=smoothstep(.6,.92,riga)*(.4+.6*in3(vPm*1.3));
+      ${f.includes('vAO') ? `if(st<5&&lungi<${sporco}){ // le pareti si sporcano: colature sotto gronde e davanzali, schizzi e umido al piede del muro
+        float par=(1.-smoothstep(.35,.7,abs(vNm.y)))*(1.-smoothstep(${sporco}*.5,${sporco},lungi)), riga=in3(vec3((vPm.x+vPm.z*.83)*5.5,vPm.y*.32,vPm.x-vPm.z)), cola=smoothstep(.6,.92,riga)*(.4+.6*in3(vPm*1.3));
         float umido=(1.-smoothstep(.5,.95,vAO))*(.45+.55*in3(vPm*vec3(2.6,1.1,2.6)));
         diffuseColor.rgb*=mix(vec3(1.),st==3?vec3(.7,.68,.63):vec3(.66,.63,.6),par*cola)*(st==3?.84+.2*in3(vPm*.8)*in3(vPm*3.1+4.):1.); diffuseColor.rgb*=mix(vec3(1.),st==3?vec3(.74,.69,.6):vec3(.62,.57,.52),par*umido*.85); }` : ''}`)
     if (f.includes('vAO')) f = f.replace(/posata\*=vColor\.a;/, 'posata*=vColor.a*smoothstep(.5,.8,vAO);') // sotto le gronde la neve non arriva
@@ -158,8 +161,8 @@ export function muratura() {
     f = sost(f, '#include <emissivemap_fragment>', 'if(st==9) totalEmissiveRadiance+=vColor.rgb*1.15;')
     f = sost(f, '#include <normal_fragment_maps>', `{ vec3 rn=texture(rilievi,vec3(vUvM,float(min(st,4)))).xyz*2.-1.; vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec2 s0=dFdx(vUvM), s1=dFdy(vUvM);
       if(st>1) rn.xy*=st==3?1.9:1.25; if(st<5){ vec3 a=cross(q1,normal), b=cross(normal,q0), T=a*s0.x+b*s1.x, B=a*s0.y+b*s1.y; float dd=max(dot(T,T),dot(B,B)); if(dd>0.){ dd=inversesqrt(dd); normal=normalize(T*dd*rn.x+B*dd*rn.y+normal*rn.z); } }
-      if(st==7&&lungi<20.){ // la neve vera non è liscia: gobbe del vento, crosta, grani
-        float qn=1.-smoothstep(7.,20.,lungi), hn=.05*in3(vPm*1.6)+.011*(1.-smoothstep(6.,15.,lungi))*in3(vPm*6.)+(lungi<8.?.003*in3(vPm*30.):0.); vec3 r1=cross(q1,normal), r2=cross(normal,q0); float de=dot(q0,r1);
+      if(st==7&&lungi<${crosta}){ // la neve vera non è liscia: gobbe del vento, crosta, grani
+        float qn=1.-smoothstep(${crosta}*.35,${crosta},lungi), hn=.05*in3(vPm*1.6)+.011*(1.-smoothstep(6.,15.,lungi))*in3(vPm*6.)+(lungi<8.?.003*in3(vPm*30.):0.); vec3 r1=cross(q1,normal), r2=cross(normal,q0); float de=dot(q0,r1);
         vec3 gr2=sign(de)*(dFdx(hn)*r1+dFdy(hn)*r2); float lim=abs(de)*.55, lg=length(gr2); if(lg>lim) gr2*=lim/lg; normal=normalize(abs(de)*normal-qn*gr2); } }`)
     s.fragmentShader = f
   })
