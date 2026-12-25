@@ -45,8 +45,9 @@ export class Figuranti {
     if (Math.min(dv, dm) > MISURE.figuranti) return this.nascondi()
     this.n = 1; const W = this.base(capo), K = i.corsa
     // l'addetto: fa tre passi, si ferma a guardare la linea, torna
-    const [ax, az] = capo === 'valle' ? (this.cabine ? [-5.6, -2] : [-4.9, -0.6]) : (this.cabine ? [5.4, -3] : [5.3, 0.4]), giro = 14, u = (ora % giro) / giro, va = smooth(0.08, 0.3, u) - smooth(0.58, 0.8, u), strada = va * 3.2, mosso = (u > 0.08 && u < 0.3) || (u > 0.58 && u < 0.8)
+    let [ax, az] = capo === 'valle' ? (this.cabine ? [-5.6, -2] : [-4.9, -0.6]) : (this.cabine ? [5.4, -3] : [5.3, 0.4]); const giro = 14, arrivi = capo === 'monte' && ((i.mia && i.mia.s > i.L - 9 ? (this.ospite = ora) : this.ospite ?? -99) > ora - 9), u = arrivi ? 0 : (ora % giro) / giro, va = smooth(0.08, 0.3, u) - smooth(0.58, 0.8, u), strada = va * 3.2, mosso = (u > 0.08 && u < 0.3) || (u > 0.58 && u < 0.8)
     const guarda = capo === 'valle' ? 1.15 : -1.15, dritto = u < 0.44 ? 0 : Math.PI, k = mosso ? 1 : 0, svolta = smooth(0.02, 0.08, u) * (1 - smooth(0.3, 0.36, u)) + smooth(0.52, 0.58, u) * (1 - smooth(0.8, 0.86, u))
+    if (arrivi) { if (this.cabine) ax = 8.4, az = -6; else ax = 5.8, az = -5.2 } // arrivi tu: ti lascia passare
     this.passo(this.addetto, W(ax, az + strada, 0.02), guarda * (1 - svolta) + (dritto || 0) * svolta, strada, 1 - k * svolta)
     if (this.cabine) return this.conCabine(W, K, t, capo)
     const conta = this.gente.map(() => 0)

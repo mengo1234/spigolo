@@ -62,7 +62,7 @@ export const MISSIONI = [
 
   { id: 'gatta', atto: 1, titolo: 'Brunhilde', chi: 'sepp', figura: 'spia', dove: { pista: 'Waldabfahrt', s: 40, lato: -6 }, dopo: ['brodo', 'smarrito'], impara: 'Guarda due curve avanti, non le punte.',
     proposta: [
-      ['sepp', 'Grüß Gott. Du bist der, der alles umfährt?', { g: 'annuisce', de: 'Grüß Gott. Du bist der, der alles umfährt?' }], ['sepp', 'Sepp. Guido Brunhilde. Undici tonnellate, gran carattere.', { g: 'petto', u: 'felice' }],
+      ['sepp', 'Grüß Gott. Du bist der, der alles umfährt?', { g: 'annuisce', de: 'Grüß Gott. Du bist der, der alles umfährt?' }], ['sepp', 'Luis. Guido Brunhilde. Undici tonnellate, gran carattere.', { g: 'petto', u: 'felice' }],
       ['sepp', 'Stanotte la valle è buia e i fari sono rotti. Rotti bene.', { g: 'spalle', u: 'sornione' }], ['sepp', 'Tu scendi con la lampada e segui le torce. Io vengo dopo.', { g: 'indica' }],
       SI('spia', 'Accendo'), ...accetta, '#no', ['sepp', 'Gut. Brunhilde dorme volentieri.', { g: 'conserte', de: 'Gut. Brunhilde schläft gern.' }],
     ],

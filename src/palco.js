@@ -23,7 +23,7 @@ export class Palco {
     const abito = (i) => { const c = vestito(i); return { giacca: c.giacca ?? TINTE.giacca, spalle: c.secondo ?? c.giacca ?? TINTE.spalle, pantaloni: c.pantaloni ?? TINTE.pantaloni, filo: c.terzo ?? TINTE.filo } }
     this.H = new Copione({ io, salva, vie: vie(mondo.M.piste, quota), quota, mondo, occupato, rampe: extra.sorprese.rampe, parco: extra.sorprese.parco[0] ?? null, rifugi: mondo.M.rifugi.map((r) => ({ nome: r.n, x: r.p[0], z: r.p[1] })), gente: extra.gente, vestito: abito }); this.H.scena = this
     this.regia = new Regia(); this.regia.lascia = () => this.H.storia.lascia(); this.compagnia = new Compagnia(mondo); this.scenografia = new Scenografia(mondo); this.quadro = 0; this.conta = 0
-    // chi ti aspetta ha le sue cose accanto: Sepp la Brunhilde, Greta il baracchino
+    // chi ti aspetta ha le sue cose accanto: Luis la Brunhilde, Greta il baracchino
     this.arredi = [['brodo', 'baracchino', 2.4, 2.2], ['gatta', 'gatto', 5.2, 1]].map(([id, tipo, lato, dietro]) => { const M = MISSIONI.find((m) => m.id === id), P = this.H.storia.dove(M.dove), l = Math.sign(M.dove.lato); return { tipo, id, x: P.x - P.tz * l * lato - P.tx * dietro, z: P.z + P.tx * l * lato - P.tz * dietro, rotta: Math.atan2(P.tx, -P.tz) - l * 1.2 } })
     const urto = mondo.urto.bind(mondo); mondo.urto = (x, z) => { for (const a of this.arredi) { const d = Math.hypot(x - a.x, z - a.z), r = a.tipo === 'gatto' ? 2.6 : 1.5; if (d < r && d > 0.01) return [a.x + (x - a.x) / d * (r - 1.8), a.z + (z - a.z) / d * (r - 1.8)] } return urto(x, z) }
     const mira = mondo.mira; mondo.mira = (x, z, r) => this.H.mira(x, z, r) ?? mira(x, z, r)
@@ -52,10 +52,10 @@ export class Palco {
   }
   /** Dal mondo aperto, a ogni fotogramma, dopo la camera del gioco. */
   fotogramma(camera, t) {
-    const H = this.H, S = H.S, dt = Math.min(0.05, Math.max(0.001, t - (this.tPrima ?? t))); this.tPrima = t; this.regia.passo(dt); if (!S || !H.attivo && !this.eraAttivo) return; this.eraAttivo = H.attivo; const d = H.d, tu = this.tu; tu.x = d.x; tu.z = d.z
+    const H = this.H, S = H.S, dt = Math.min(0.05, Math.max(0.001, t - (this.tPrima ?? t))); this.tPrima = t; this.regia.passo(dt); const su = !!S?.giro?.salita; if (su !== this.inSalita) { this.inSalita = su; if (su) { H.interrompi(); this.regia.mostra(null); this.regia.scriviCompito(null) } } if (!S || !H.attivo && !this.eraAttivo) return; this.eraAttivo = H.attivo; const d = H.d, tu = this.tu; tu.x = d.x; tu.z = d.z
     const notte = H.attivo && H.aria.notte ? 1 : 0; if (notte !== this.eraNotte) { if (this.eraNotte !== undefined) this.tenda(notte ? 900 : 500); this.eraNotte = notte; if (notte) requestAnimationFrame(() => this.scena.r.compileAsync?.(this.mondo.scena, camera).catch(() => {})) } this.scenografia.buio(notte, this.scena.r, camera, d, tu.occhio(A))
     const L = H.tutte(); for (const C of L) if (C.fa === 'seduto' && H.storia.ora?.t?.sl && C === H.storia.ora.t.C) C.y = this.mondo.altezza(C.x, C.z) + 0.16
-    this.scenografia.passo(dt, { cose: this.tutte(H), aria: H.aria, storia: H.storia, dialogo: H.dialogo, attivo: H.attivo }, camera, d); this.compagnia.passo(dt, L, camera, tu, H.dialogo ? 4 : 3); this.inMano(d)
+    this.scenografia.passo(dt, { cose: this.tutte(H), aria: H.aria, storia: H.storia, dialogo: H.dialogo, attivo: H.attivo && !su }, camera, d); this.compagnia.passo(dt, L, camera, tu, H.dialogo ? 4 : 3); this.inMano(d)
     if (H.dialogo) { this.regia.inquadra(camera, H.dialogo, this.compagnia, this.mondo, tu, dt); this.primaD = true; this.scena.tu.gruppo.visible = true } else if (this.primaD) { this.primaD = false; this.regia.inquadra(camera, null); this.scena.dimensiona() }
   }
   tutte(H) { const L = this.lista ??= []; L.length = 0; for (const c of H.cose) L.push(c); for (const a of this.arredi) if (Math.hypot(a.x - H.d.x, a.z - H.d.z) < 240) L.push(a); return L }

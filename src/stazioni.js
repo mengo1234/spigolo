@@ -3,6 +3,7 @@
 // Coordinate di stazione: le funi corrono lungo z, la linea parte verso z negativa, il giro dei veicoli sta a z positiva;
 // a valle si sale a x = −2,5, a monte si arriva a x = +2,5.
 import * as THREE from 'three'
+import { massa } from './biglietteria.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { folla, gruppoDiGente, materialeGente } from './folla.js'
@@ -365,7 +366,7 @@ function imbarco(C, posti, { zN = 7.4, zC = 9.4, xc = -DIST } = {}) {
 }
 /** A monte: la rampa di neve su cui si scende, i cartelli e lo spazio per andare via. */
 function sbarco(C, x = DIST) {
-  const s = C.suolo(x, -2); C.cumulo(x, 3.6, 5.4, 9, 0.2, 2); C.add([[scatola(4.2, 0.22, 2.4), x, s, -2.0]], C.nero, false); C.minuto([[scatola(4.2, 0.008, 0.14), x, s + 0.115, -1.6]], C.rosso); C.piede(x, -2, 4.2, 2.4)
+  const s = C.suolo(x, -2); C.add([[scatola(4.2, 0.22, 2.4), x, s - 0.07, -2.0]], C.nero, false); C.minuto([[scatola(4.2, 0.008, 0.14), x, s + 0.045, -1.6]], C.rosso); C.piede(x, -2, 4.2, 2.4)
   for (const [px, tipo] of [[x + 2.9, 61], [x - 2.45, 62]]) { C.paletto(px, -4.8, 2.4); C.cartelli([[tipo, px, 2.1, -4.88, PI, 0.62], [tipo === 61 ? 60 : 59, px, 1.45, -4.88, PI, 0.5]]) }
 }
 /** Una porta com'è una porta: telaio, anta con lo specchio di vetro in alto, maniglia, zerbino. Guarda verso +z. */
@@ -642,7 +643,7 @@ export function stazione(imp, capo, sito = {}) {
 function vita(C, imp, capo) {
   const n = imp.nome.length, sci = [], gente = [], y = (x, z) => C.suolo(x, z) + 0.05
   if (imp.tipo === 'cabinovia') (C.coda ?? []).forEach(([x, z], i) => { if ((i + n) % 5) gente.push({ posa: 'riposo', giacca: i * 3 + n, x, y: y(x, z), z, giro: PI + ((i * 7 + n) % 5 - 2) * 0.07, scala: 0.96 + ((i + n) % 3) * 0.03 }) })
-  if (capo === 'monte' && imp.tipo !== 'cabinovia') [[3.4, 9.5, 0.5], [4.8, 10.8, -0.6]].forEach(([x, z, giro], i) => gente.push({ posa: 'riposo', giacca: n + i * 5, x, y: y(x, z), z, giro, scala: 0.98 }))
+  if (capo === 'monte' && imp.tipo !== 'cabinovia') [[8.4, 9, 0.5], [9.7, 10.2, -0.6]].forEach(([x, z, giro], i) => gente.push({ posa: 'riposo', giacca: n + i * 5, x, y: y(x, z), z, giro, scala: 0.98 }))
   for (const { x, y, z, giro } of gente) for (const d of [-0.11, 0.11]) { const c = Math.cos(giro), s = Math.sin(giro), P = (u, v) => [x + u * c + v * s, z - u * s + v * c], [ax, az] = P(d, 0.1), [bx, bz] = P(d, 0.95); sci.push(posa(new THREE.BoxGeometry(0.085, 0.022, 1.6), ax, y, az, 0, giro), posa(new THREE.BoxGeometry(0.08, 0.02, 0.14), bx, y + 0.025, bz, 0, giro)) }
   if (sci.length) { const o = new THREE.Mesh(tinta(mergeGeometries(sci), [0xd9201c, 0x1657b8, 0x10161e][n % 3]), CLASSI.lucido); o.castShadow = true; C.G.add(o) }
   if (!gente.length) return // la fila, chi scende e l'addetto si muovono: figuranti.js
@@ -653,7 +654,7 @@ function vita(C, imp, capo) {
  * Le coordinate sono quelle della stazione: z negativa verso la linea. */
 export const ANNESSI = {
   Enzian: { valle: { tipo: 'deposito', x: 17, z: 0, w: 20, d: 30, h: 5.2 } },
-  'Racines-Giovo': { monte: { tipo: 'vetrata', x: -21.5, z: 0, w: 29, d: 31, h: 5.6 }, valle: { tipo: 'partenza', x: 0, z: 27, w: 84, d: 18, h: 9 } },
+  'Racines-Giovo': { monte: { tipo: 'vetrata', accosto: true, x: -21.5, z: -13, w: 29, d: 31, h: 5.6 }, valle: { tipo: 'partenza', x: 0, z: 27, w: 84, d: 18, h: 9 } },
   Rinneralm: { valle: { tipo: 'deposito', nome: 'Rinneralm', x: 11.4, z: -1, w: 10, d: 28, h: 4.6 } },
   Saxner: { valle: { tipo: 'deposito', x: -13.5, z: 2, w: 9, d: 38, h: 3.6 } },
 }
@@ -767,29 +768,15 @@ function partenza(C, D) {
   for (let k = 0; k < 8; k++) { const u = x - w * 0.42 + k * 2.1; aste.push([cil(0.045, 0.055, 3.4, 8), u, 9.9, davanti + 1.4]); teli.push([new THREE.BoxGeometry(0.72, 2.1, 0.03), u + 0.4, 10.4, davanti + 1.4]) }
   C.add(aste, C.grigio)
   ;[0xc9262e, 0x1f62b0, 0xf2f2ee, 0x2e8b4f, 0xf0b21c, 0xc9262e, 0x2a9fc4, 0xf2f2ee].forEach((c, k) => C.add([teli[k]], T('stoffa', c)))
-  // il chiosco a otto lati sulla terrazza, con la guglia
-  const kx = x - w * 0.38, kz = davanti + 0.6, pali = []
-  for (let k = 0; k < 8; k++) { const a = (k + 0.5) * PI / 4; pali.push([cil(0.09, 0.09, 2.7, 8), kx + Math.sin(a) * 2.5, 5.4, kz + Math.cos(a) * 2.5]) }
-  C.add(pali, larice[1]); C.add([[cil(2.55, 2.55, 1.05, 8), kx, 4.55, kz]], larice[0]); C.add([[cil(2.3, 2.3, 1.5, 8), kx, 5.8, kz]], C.vetro, false)
-  C.add([[cil(0.55, 3.25, 1.7, 8), kx, 7.55, kz]], T('opaco', 0x6b3b28)); C.add([[cil(0.5, 0.62, 0.9, 8), kx, 8.8, kz]], intonaco)
-  C.add([[cil(0.02, 0.66, 2.2, 8), kx, 10.35, kz]], T('opaco', 0x6b3b28)); C.add([[cil(0.035, 0.035, 0.9, 6), kx, 11.8, kz]], C.grigio)
   // la scala per la terrazza, a est
   const gradini = []; for (let k = 0; k < 17; k++) gradini.push([scatola(3.4, 0.24, 0.4), x - w / 2 - 2.4, 0.12 + k * 0.235, davanti + 8.4 - k * 0.4])
   C.add(gradini, C.cemento); C.add([[scatola(3.6, 0.3, 3.4, 0.05), x - w / 2 - 2.3, 3.9, davanti + 0.5]], intonaco)
-  // l'ala a ovest: la casa col tetto a falde, piano terra chiaro e sopra legno con le finestre
-  const ax = x + w / 2 + ala / 2, ad = d + 2
-  C.add([[scatola(ala, 3.4, ad, 0.05), ax, 1.7, z]], intonaco); C.add([[scatola(ala - 0.3, 3.6, ad - 0.3, 0.05), ax, 5.2, z]], larice[1])
-  const finestre = [], cornici = []
-  for (const l of [-1, 1]) for (const y of [1.8, 5.3]) for (let u = -ala / 2 + 2; u <= ala / 2 - 2; u += 3) { finestre.push([scatola(1.3, 1.5, 0.1), ax + u, y, z + l * (ad / 2 + 0.02)]); cornici.push([scatola(1.55, 1.75, 0.07), ax + u, y, z + l * ad / 2]) }
-  C.add(cornici, intonaco, false); C.add(finestre, C.vetro, false)
-  const pend = 0.36, mezza = ad / 2 + 1.1, falda = mezza / Math.cos(pend), alto = 7.0 + Math.tan(pend) * mezza
-  const tetto = T('opaco', 0x6a4a38)
-  for (const l of [-1, 1]) C.add([[new THREE.BoxGeometry(ala + 1.6, 0.28, falda), ax, (7.0 + alto) / 2, z + l * mezza / 2, l * pend, 0, 0]], tetto)
-  for (const l of [-1, 1]) C.add([[new THREE.BoxGeometry(ala + 1.2, 0.14, falda * 0.62), ax, (7.0 + alto) / 2 + Math.tan(pend) * mezza * 0.19 + 0.22, z + l * mezza * 0.31, l * pend, 0, 0]], C.neve)
-  const timpano = new THREE.Shape([new THREE.Vector2(-ad / 2, 0), new THREE.Vector2(ad / 2, 0), new THREE.Vector2(0, Math.tan(pend) * ad / 2)])
-  for (const l of [-1, 1]) C.add([[new THREE.ExtrudeGeometry(timpano, { depth: 0.2, bevelEnabled: false }).translate(0, 0, -0.1), ax + l * (ala / 2 - 0.2), 7.0, z, 0, PI / 2, 0]], larice[0])
+  // a ovest la biglietteria con la scalinata, come in Street View (i particolari li monta biglietteria.js); la casa col tetto a falde lì accanto è la Ratschingser Stub'n vera
+  const sala = massa(scatola), ax = x + w / 2 + ala / 2, sposta = (q) => q.map(([g, a, b, c, ...o]) => [g, ax + a, b, z + c, ...o])
+  C.add(sposta(sala.bianco), intonaco); C.add(sposta(sala.grigio), C.cemento); C.add(sposta(sala.neve), C.neve)
   // davanti: il piazzale pulito, il torrente fra i sassi e il ponte con la ringhiera
-  const zf = davanti + 11, lungo = D.w + 30, sassi = [[], []]
+  const zf = davanti + 11, lungo = D.w - 4, sassi = [[], []] // il torrente finisce dove finisce lo spiazzo, in due bocche di cemento: più lungo restava per aria
+  C.add([-1, 1].map((l) => [scatola(0.7, 1.9, 5.4, 0.05), D.x + l * (lungo / 2 + 0.2), -0.2, zf]), C.cemento)
   C.add([[new THREE.BoxGeometry(D.w + 14, 0.6, 7), D.x, 0.1, davanti + 3.8]], C.asfalto, false)
   C.add([[new THREE.BoxGeometry(lungo, 0.6, 4.2), D.x, 0.19, zf]], C.acqua, false)
   for (let u = -lungo / 2, k = 0; u < lungo / 2; u += 1.15, k++) for (const l of [-1, 1]) {
