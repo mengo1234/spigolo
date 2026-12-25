@@ -38,19 +38,25 @@ const tra = (a0, a1, u) => angolo(arco(a0) + (arco(a1) - arco(a0)) * u)
 class Giacca {
   /** k: quanto è grande questo corpo rispetto alla tuta del giocatore (spalle a 1,43 m). Dentro si lavora sempre a misura di giocatore. */
   constructor(g, k = 1) {
-    this.k = k; const P = this.P = k === 1 ? g.attributes.position : new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count * 3 }, (_, i) => g.attributes.position.array[i] / k), 3), D = g.attributes.disegno; this.N = g.attributes.normal; this.W = g.attributes.skinWeight; this.J = g.attributes.skinIndex; this.G = new Map(); this.schiena = new Map()
+    this.k = k; this.trovati = new Map(); const P = this.P = k === 1 ? g.attributes.position : new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count * 3 }, (_, i) => g.attributes.position.array[i] / k), 3), D = g.attributes.disegno; this.N = g.attributes.normal; this.W = g.attributes.skinWeight; this.J = g.attributes.skinIndex; this.G = new Map(); this.schiena = new Map()
     for (let i = 0; i < P.count; i++) { if (D && (D.getW(i) < 0.5 || D.getW(i) > 2.05)) continue; const k = this.cella(P.getX(i), P.getY(i), P.getZ(i)); (this.G.get(k) ?? this.G.set(k, []).get(k)).push(i) }
   }
   cella(x, y, z) { return (Math.floor(x / 0.02) + 64) * 16384 + (Math.floor(y / 0.02)) * 128 + Math.floor(z / 0.02) + 64 }
   /** Il punto della stoffa più vicino a p, spostato di e verso fuori. */
   su(p, e = 0, w = null) {
+    // gli stessi punti tornano per lo zaino pieno, per quello vuoto e per ogni colore: si cercano una volta sola
+    const chiave = `${Math.round(p.x * 5e4)},${Math.round(p.y * 5e4)},${Math.round(p.z * 5e4)}`; let r = this.trovati.get(chiave); if (!r) this.trovati.set(chiave, (r = this.cerca(p)))
+    if (!r.c) return { p: p.clone(), n: V(0, 0, -1) }; if (w) w.set(r.w); return { p: p.clone().addScaledVector(r.n, r.v.copy(r.c).sub(p).dot(r.n) + e), n: r.n.clone() }
+  }
+  cerca(p) {
+    const w = new Float32Array(this.ossa ?? 32);
     let R = 0.02, l = []; const { P, N } = this
     while (R < 0.16) { l = []; const n = Math.ceil(R / 0.02); for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) for (let c = -n; c <= n; c++) for (const i of this.G.get(this.cella(p.x + a * 0.02, p.y + b * 0.02, p.z + c * 0.02)) ?? []) { const d = Math.hypot(P.getX(i) - p.x, P.getY(i) - p.y, P.getZ(i) - p.z); if (d < R + 0.008) l.push([d, i]) } if (l.length > 6) break; R += 0.02 }
-    if (!l.length) return { p: p.clone(), n: V(0, 0, -1) }
-    l.sort((a, b) => a[0] - b[0]); const d0 = l[0][0], c = V(), n = V(); let t = 0; if (w) w.fill(0)
-    for (const [d, i] of l) { const q = Math.exp(-(((d - d0) / 0.012) ** 2)) + 1e-9; if (q < 0.002) break; c.x += P.getX(i) * q; c.y += P.getY(i) * q; c.z += P.getZ(i) * q; n.x += N.getX(i) * q; n.y += N.getY(i) * q; n.z += N.getZ(i) * q; t += q; if (w) for (let k = 0; k < 4; k++) w[this.J.getComponent(i, k)] += this.W.getComponent(i, k) * q }
-    c.divideScalar(t); n.normalize(); if (w) for (let k = 0; k < w.length; k++) w[k] /= t
-    return { p: p.clone().addScaledVector(n, c.sub(p).dot(n) + e), n }
+    if (!l.length) return {}
+    l.sort((a, b) => a[0] - b[0]); const d0 = l[0][0], c = V(), n = V(); let t = 0; 
+    for (const [d, i] of l) { const q = Math.exp(-(((d - d0) / 0.012) ** 2)) + 1e-9; if (q < 0.002) break; c.x += P.getX(i) * q; c.y += P.getY(i) * q; c.z += P.getZ(i) * q; n.x += N.getX(i) * q; n.y += N.getY(i) * q; n.z += N.getZ(i) * q; t += q; for (let k = 0; k < 4; k++) w[this.J.getComponent(i, k)] += this.W.getComponent(i, k) * q }
+    c.divideScalar(t); n.normalize(); for (let k = 0; k < w.length; k++) w[k] /= t
+    return { c, n, w, v: V() }
   }
   /** Quanto sporge la schiena alla quota y (media tra le scapole) e chi la muove. */
   dorso(y) {
@@ -260,6 +266,13 @@ export const COLORI_ZAINI = {
 /** Chi porta che cosa. */
 export const ZAINI_DI = { tu: ['cresta', COLORI_ZAINI.tu], maestro: ['scuola', COLORI_ZAINI.maestro] }
 
+/** Lo zaino da solo, per la folla o posato a terra: { geometria, materiale, punti }. giacca: una geometria con position, normal, skinIndex e skinWeight, su cui si cuce. */
+const fermi = new Map()
+export function zainoFermo(giacca, tipo = 'cresta', colori = COLORI_ZAINI.tu, lod = 1, pieno = .85) {
+  const T = geometria(giacca, tipo, colori, lod), Z = ZAINI[tipo], k = `${tipo}|${colori.base}|${colori.scritta}|${pieno}`; let materiale = fermi.get(k)
+  if (!materiale) fermi.set(k, (materiale = stoffa({ uPieno: { value: pieno }, uApre: { value: 0 }, uMoto: { value: V() }, uTempo: { value: new THREE.Vector2() }, uNeve: { value: 0 }, uCerniera: { value: V(0, Z.y[1] - 0.045, T.G.dorso(Z.y[1] - 0.05).z - 0.02) }, uStampa: { value: stampa(Z.nome, colori) } })))
+  return { geometria: T.g, materiale, punti: T.punti }
+}
 /** Lo zaino addosso a un Atleta (src/atleta.js) o a un altro corpo con lo scheletro: allora `atleta` = { gruppo, B: { Spine2: osso del petto }, scala: 1,
  *  pelle: SkinnedMesh della giacca (a riposo in piedi, metri, y in su, davanti = +z), rapporto: altezza delle spalle / 1.43 }.
  *  Le ossa sono le sue: non c'è niente da spostare a mano. Per chi è lontano: dettaglio(2), o la sagoma di src/folla.js. */

@@ -39,7 +39,7 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   const percorsi = intere.filter((q) => q.lunga > 150).map((q) => percorso(q.punti, q.w))
   // ci si ferma a bordo pista dove spiana: non sui trampolini, sulle partenze, davanti a pupazzi e stazioni
   const evita = [...gare.lista.map((g) => [...g.a, 40]), ...sorprese.rampe.map((r) => [r.x, r.z, 30]), ...sorprese.pupazzi.map((p) => [p.x, p.z, 8])]
-  const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, quanti: 14, soste: { vicina: (x, z) => mondo.piste.vicina(x, z), evita,
+  const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, quanti: 14, persone: () => mondo.persone, soste: { vicina: (x, z) => mondo.piste.vicina(x, z), evita,
     // né sulle vie segrete, né addosso a pedane e cubi (che a quel punto ci sono già: i posti si cercano dopo)
     libero: (x, z) => libero(x, z) && !giochi.percorsi.occupa(x, z, 6) && [...(giochi.pedane?.lista ?? []), ...(giochi.cubi?.lista ?? [])].every((q) => Math.hypot(x - q.x, z - q.z) > 9) } })
   await calma(); mondo.segni = segnaPiste({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), sgombro: libero, impianti: mondo.impianti, occupato: (x, z) => mondo.urto(x, z), bosco: (x, z) => mondo.coperto(x, z), strade: tracciati().filter((s) => s.largo === 7.5), cannoni: mondo.cannoni.flatMap((c) => c.lista), rifugi: mondo.case.map((c) => ({ nome: c.n, x: c.p[0], z: c.p[1], rot: c.rot })) }) // paline, reti, cartelli: src/bordi.js
@@ -125,6 +125,7 @@ export function incontri(S, dt, A) {
     if (corsa) for (const n of S.gente.lista) if (n.vivo && n.stato === 'scia' && S.gente.chiusa(n.x, n.z)) S.gente.spegni(n)
   }
   festa.audio = A.suono; festa.voce = A.voce // l'interruttore con l'altoparlante zittisce anche la festa
+  if (!S.demo && !S.passi && !corsa) festa.ospite(d, dt, A)
   for (const e of gare.passo(dt, d)) {
     if (e.tipo === 'conta') { A.avviso(String(e.n), 'conta', 800); A.suono.nota(523, 0.15) }
     else if (e.tipo === 'via') { A.avviso('Via!', 'bene', 1500); A.suono.nota(523, 0.12); A.suono.nota(1046, 0.3, 0.16, 0.14); A.voce.di('Via!'); A.ombra?.(e.rif) }

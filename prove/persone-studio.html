@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#889}canvas{display:block}</style><script type="module">
+// Sala di posa delle persone: si vedono da sole, senza il mondo attorno. Vedi prove/persone-studio.mjs
+import * as THREE from 'three'
+import * as K from '/src/persone-corpo.js'
+import { Posa, spegni } from '/src/persone-ossa.js'
+import { vesti, tinteggia, TIPI } from '/src/persone-guardaroba.js'
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(r.domElement)
+const s = new THREE.Scene(); s.background = new THREE.Color(0x9db4cc); s.add(new THREE.HemisphereLight(0xbfd6f2, 0xd9dde2, 1.5)); const sole = new THREE.DirectionalLight(0xfff0dc, 3.4); sole.position.set(-4, 6, 5); sole.castShadow = true; sole.shadow.mapSize.set(2048, 2048); sole.shadow.camera.left = -6; sole.shadow.camera.right = 6; sole.shadow.camera.top = 5; sole.shadow.camera.bottom = -3; sole.shadow.normalBias = .02; sole.shadow.bias = -.0004; s.add(sole)
+const p = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0xe8edf2, roughness: .95 })); p.rotation.x = -Math.PI / 2; p.receiveShadow = true; s.add(p)
+const c = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .05, 200); await K.carica(); await K.caricaTrame(); const mat = K.materiale()
+window.ST = { K, Posa, vesti, tinteggia, TIPI, s, c, r, THREE, gente: [],
+  pulisci() { for (const g of this.gente) { s.remove(g.o); g.o.geometry.dispose() } this.gente.length = 0 },
+  aggiungi(tipo, seme, x = 0, z = 0, liv = 0, giro = 0, senza = {}) { const riga = this.gente.length, spec = vesti(tipo, seme, senza), g = K.cuci([{ ...spec, riga }], liv), o = new THREE.Mesh(g, mat.m); o.customDepthMaterial = mat.d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; s.add(o); tinteggia(spec, riga); const posa = new Posa(spec.forma, spec.scala); posa.x = x; posa.z = z; posa.giro = giro; const q = { o, posa, spec, riga }; this.gente.push(q); return q },
+  scatta(mira, az, dist, alzo, campo) { const a = az * Math.PI / 180; c.fov = campo; c.updateProjectionMatrix(); c.position.set(mira[0] + Math.sin(a) * dist, mira[1] + alzo * dist, mira[2] + Math.cos(a) * dist); c.lookAt(...mira); r.render(s, c); return r.info.render.triangles } }
+window.pronto = true
+</script>
