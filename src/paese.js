@@ -642,15 +642,14 @@ export class Paese {
       T.quad(D(A, 1, yb), D(B, 1, yb), D(B, 0.62, yb + guglia * 0.3), D(A, 0.62, yb + guglia * 0.3), c); T.tri(D(A, 0.62, yb + guglia * 0.3), D(B, 0.62, yb + guglia * 0.3), Q(0, yb + guglia, 0), c)
     }
     scatola(T, Q, 0, y + ht + guglia + 1.6, 0, 0.12, 2, 0.12, col(0xd9a825)); scatola(T, Q, 0, y + ht + guglia + 1.95, 0, 0.8, 0.12, 0.12, col(0xd9a825), true)
-    const fette = [{ M: F, da: da[0], a: F.p.length }, { M: T, da: da[1], a: T.p.length }]
-    this.quartiere.aggiungi({ x, z, y, w: 24, d: 18, giro, nascondi: (si) => { for (const q of fette) spegni(q, si) } }, 'chiesa', y - basso + 1.2)
-    // il camposanto col muretto e le croci
+    // il camposanto col muretto e le croci (da vicino li rifà chiesa.js, con gli stessi posti)
+    const qui = (a, b) => { const dx = a - x, dz = b - z, c = Math.cos(giro), s = Math.sin(giro); return [dx * c - dz * s, dx * s + dz * c] }, muretti = [], croci = []
     const giro2 = [[415, 392], [422, 432], [452, 447], [490, 442], [516, 408], [508, 386]].map((q) => mappa('e', ...q))
     for (let k = 0; k + 1 < giro2.length; k++) {
       const [ax, az] = giro2[k], [bx, bz] = giro2[k + 1], lu = Math.hypot(bx - ax, bz - az), ang = Math.atan2(-(bz - az), bx - ax), n = Math.ceil(lu / 3)
       // a tratti corti che seguono il terreno: intonaco, copertina scura e la neve sopra
       for (let i = 0; i < n; i++) {
-        const l = lu / n, qx = (f) => ax + (bx - ax) * f, qz = (f) => az + (bz - az) * f, ya = this.suolo(qx(i / n), qz(i / n)), yb = this.suolo(qx((i + 1) / n), qz((i + 1) / n)), co = Math.cos(ang), se = Math.sin(ang), ox = qx(i / n), oz = qz(i / n)
+        const l = lu / n, qx = (f) => ax + (bx - ax) * f, qz = (f) => az + (bz - az) * f, ya = this.suolo(qx(i / n), qz(i / n)), yb = this.suolo(qx((i + 1) / n), qz((i + 1) / n)), co = Math.cos(ang), se = Math.sin(ang), ox = qx(i / n), oz = qz(i / n); muretti.push([...qui(ox, oz), ya - y, yb - y, l, ang - giro, i === 0])
         const M = (u, y, v) => [ox + u * co + v * se, y + ya + (yb - ya) * u / l, oz - u * se + v * co]
         scatola(T, M, l / 2, 0.15, 0, l, 2.2, 0.42, col(0xe2dccd, 0.95)); scatola(T, M, l / 2, 1.32, 0, l, 0.14, 0.62, col(0x6a5648), true); scatola(T, M, l / 2, 1.48, 0, l, 0.18, 0.5, col(0xeef3fb), true)
       }
@@ -658,8 +657,10 @@ export class Paese {
     }
     for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) {
       const [a, b] = mappa('e', 434 + i * 12, 392 + j * 12), yy = this.suolo(a, b), M = posa(a, b, giro), c = col(caso(i, j) > 0.5 ? 0x2b2b2e : 0x8c877c)
-      if (caso(i + 9, j) > 0.25) { scatola(T, M, 0, yy + 0.55, 0, 0.1, 1.1, 0.1, c); scatola(T, M, 0, yy + 0.82, 0, 0.55, 0.1, 0.1, c, true) }
+      if (caso(i + 9, j) > 0.25) { croci.push([...qui(a, b), yy - y, caso(i, j) > 0.5]); scatola(T, M, 0, yy + 0.55, 0, 0.1, 1.1, 0.1, c); scatola(T, M, 0, yy + 0.82, 0, 0.55, 0.1, 0.1, c, true) }
     }
+    const fette = [{ M: F, da: da[0], a: F.p.length }, { M: T, da: da[1], a: T.p.length }]
+    this.quartiere.aggiungi({ x, z, y, w: 24, d: 18, giro, nascondi: (si) => { for (const q of fette) spegni(q, si) } }, 'chiesa', { giu: y - basso + 1.2, muretti, croci })
     this.ingombra(...(([a, , b]) => [a, b])(P((x0 - r + x1) / 2, 0, 0)), x1 - x0 + r, l, giro); this.ingombra(tx, tz, lato, lato, giro)
     const nome = this.mondo.scritta('Racines di Dentro'); nome.position.set(x, y + 49, z); nome.scale.set(24, 4.5, 1); this.gruppo.add(nome)
   }

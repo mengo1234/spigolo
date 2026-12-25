@@ -14,7 +14,7 @@ function conTerra(c) {
   const libero = (u, v, r) => { for (let k = 0; k < 9; k++) { const a = k * Math.PI / 4, i = Math.round(in_(u + (k < 8 ? r * Math.cos(a) : 0))), j = Math.round(in_(v + (k < 8 ? r * Math.sin(a) : 0))); if (preso[j * n + i]) return false } return true }
   return { ...c, suolo, libero }
 }
-const COSTRUTTORI = { casa: (c) => (C) => monta(C, conTerra(c)), chiesa: (c, giu) => (C) => chiesa(C, giu), biglietteria: () => biglietteria }
+const COSTRUTTORI = { casa: (c) => (C) => monta(C, conTerra(c)), chiesa: (c, dato) => (C) => chiesa(C, dato), biglietteria: () => biglietteria }
 /** { tipo: 'rifugio', nome } o { tipo: 'isolato', case: [{ che, c, dato, x, y, z, giro }] }: la base, ancora a triangoli sciolti. */
 export function costruisci(L) {
   if (L.tipo === 'rifugio') { const g = VERI[VERI[L.nome] ? L.nome : 'capanna'](materiali()); let q = g.next(); while (!q.done) q = g.next(); return q.value }

@@ -71,7 +71,7 @@ for (const v of (process.env.LIBERE ?? '').split(';').filter(Boolean)) {
     const sc = window.__s.scena, M = sc.ap, giro = async () => { M.paese?.quartiere?.aggiorna(x, z, true); for (const q of M.case) q.distanza?.(Math.hypot(q.p[0] - x, q.p[1] - z), x, z); await (window.__fabbrica?.finito() ?? new Promise((r) => setTimeout(r, 2500))) }
     M.prepara(x, z); await M.pronto; M.prepara(x, z); M.paesaggio.filari?.aggiorna(x, z, true); sc.c.position.set(x, M.altezza(x, z) + y, z); sc.c.up.set(0, 1, 0); sc.c.fov = fov; sc.c.near = 0.1; sc.c.far = 60000; sc.c.updateProjectionMatrix(); sc.c.lookAt(tx, M.altezza(tx, tz) + ty, tz)
     for (let i = 0; i < 3 || (M.boschi?.coda?.length && i < 600); i++) M.aggiorna(sc.c, { x, y: sc.c.position.y, z }, 3)
-    await giro(); await giro(); sc.r.shadowMap.needsUpdate = true; sc.r.render(M.scena, sc.c); return sc.r.domElement.toDataURL('image/jpeg', 0.9)
-  }, n.split(',').map(Number)); writeFileSync(`${cartella}/${nome}.jpg`, Buffer.from(r.split(',')[1], 'base64')); console.log('libera', nome)
+    await giro(); await giro(); sc.r.info.autoReset = false; sc.r.info.reset(); sc.r.shadowMap.needsUpdate = true; sc.r.render(M.scena, sc.c); const o = { tri: sc.r.info.render.triangles, chiamate: sc.r.info.render.calls, u: sc.r.domElement.toDataURL('image/jpeg', 0.9) }; sc.r.info.autoReset = true; return o
+  }, n.split(',').map(Number)); writeFileSync(`${cartella}/${nome}.jpg`, Buffer.from(r.u.split(',')[1], 'base64')); console.log('libera', nome, `${Math.round(r.tri / 1e3)}k/${r.chiamate}`)
 }
 let vecchi = {}; try { vecchi = JSON.parse(readFileSync(`${cartella}/costi.json`)) } catch {}; writeFileSync(`${cartella}/costi.json`, JSON.stringify({ ...vecchi, ...esiti })); await b.close()
