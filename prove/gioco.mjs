@@ -3,7 +3,7 @@ import puppeteer from 'puppeteer-core'
 import { writeFileSync, mkdirSync } from 'node:fs'
 mkdirSync('prove/uscite', { recursive: true })
 const pista = process.argv[2] ?? 'parco', [w, h] = (process.argv[3] ?? '412x915').split('x').map(Number)
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); await p.setViewport({ width: w, height: h, deviceScaleFactor: 2 })
 p.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && console.log('·', m.text().slice(0, 300))); p.on('pageerror', (e) => console.log('ERR', e.message))
 const dormi = (ms) => new Promise((r) => setTimeout(r, ms)), foto = async (n) => writeFileSync(`prove/uscite/${n}.jpg`, await p.screenshot({ type: 'jpeg', quality: 85 }))

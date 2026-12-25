@@ -1,7 +1,7 @@
 // node prove/salite.mjs (server acceso, PORTA=5410): una salita intera su tutti gli impianti, a passi di 1/30 s, con la camera del gioco: scatti, salti di camera, quote, tempi.
 // Poi la risalita vera del gioco, quella breve a inquadrature: deve durare fra 9 e 15 secondi su tutti gli impianti e arrivare senza stacchi.
 import puppeteer from 'puppeteer-core'
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 400000, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 400000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 const p = await b.newPage(); await p.setViewport({ width: 480, height: 320 }); p.setDefaultTimeout(200000); p.setDefaultNavigationTimeout(200000)
 p.on('pageerror', (e) => console.log('ERR', e.message))
 await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'")

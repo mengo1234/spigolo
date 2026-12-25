@@ -195,8 +195,8 @@ export class Scena {
     if (this.modo === 'casa') {
       const r = { ...posaIdeale(26 * Math.sin(this.t * 0.55)), rotta: 0 }; r.piega += 3 * Math.sin(this.t * 1.3)
       this.tu.applica(r); this.tu.colloca(x, z, this.mondo, 0)
-      const a = -0.62 + 0.13 * Math.sin(this.t * 0.11), D = lato ? 4.6 : 4.3, y = this.mondo.altezza(x, z)
-      this.inquadra(V(x + Math.sin(a) * D, y + (lato ? 1.45 : 1.55), z + Math.cos(a) * D), lato ? V(x + 0.1, y - 0.55, z) : V(x - 1.5, y + 0.62, z - 0.6), dt, 3, 0)
+      const a = -0.62 + 0.13 * Math.sin(this.t * 0.11), libera = !document.body.classList.contains('aScuola'), D = lato ? (libera ? 4.1 : 4.6) : 4.3, y = this.mondo.altezza(x, z) // libera: la copertina, con l'omino fra il logo e il pulsante
+      this.inquadra(V(x + Math.sin(a) * D, y + (lato ? 1.45 : 1.55), z + Math.cos(a) * D), lato ? V(x + 0.1, y + (libera ? 1.02 : -0.55), z) : V(x - 1.5, y + 0.62, z - 0.6), dt, 3, 0)
     } else if (this.modo === 'profilo') {
       this.tu.applica({ ...posa, spigolo: 0, rotta: 0 }); this.tu.colloca(x, z, this.mondo, 0)
       this.maestro.applica(posaIdeale(0)); this.maestro.colloca(x, z - 2.1, this.mondo, 0)

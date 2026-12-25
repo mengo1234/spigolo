@@ -30,7 +30,7 @@ const FOGLI = {
   vita: [4, 420, 420, [...['uovo', 'grab', 'sci', 'curva'].map((p) => [`${p} vita davanti`, 'tu', p, [150, 0.72, 1.3, 0.25, 30]]), ...['uovo', 'grab', 'sci', 'curva'].map((p) => [`${p} vita lato`, 'tu', p, [95, 0.72, 1.4, 0.15, 30]])]],
   casa: [3, 480, 640, [['tu 3/4', 'tu', 'sci', [145, 0.85, 3.4, 0.18, 30]], ['tu dietro (gioco)', 'tu', 'curva', [8, 0.95, 4.4, 0.35, 34]], ['maestro', 'maestro', 'sci', [200, 0.85, 3.4, 0.18, 30]]]],
 }
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 240000, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 240000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 try {
   const p = await b.newPage(); await p.setViewport({ width: 800, height: 900 })
   p.on('console', (m) => ['error', 'warn'].includes(m.type()) && console.log(m.text().slice(0, 500))); p.on('pageerror', (e) => console.log('ERR', e.message))

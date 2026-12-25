@@ -3,8 +3,8 @@
 export const NATURA = {
   alberiVicini: 30,    // metri: fin qui gli alberi ramo per ramo (con ombra)
   alberiMedi: 94,      // metri: fin qui le sagome incrociate, poi un cartello per albero
-  alberiLontani: 1225, // metri: dove finiscono i cartelli
-  sottobosco: 70,      // metri: alberelli, cespugli, ceppi e tronchi caduti (0 = niente)
+  alberiLontani: 1000, // metri: dove finiscono i cartelli
+  sottobosco: 70,      // metri: alberelli, cespugli, ceppi, tronchi caduti e ciuffi d'erba sui dossi ventati (0 = niente)
   massi: 330,          // metri: fin dove si seminano i massi
   massiVicini: 70,     // metri: fin qui i massi scolpiti (con ombra), poi quelli a grana grossa
   contatti: 1,         // 0–1: conche, cumuli e ombra al piede di tronchi, massi e pali (0 = la mappa non si disegna)

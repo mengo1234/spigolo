@@ -158,7 +158,7 @@ function intoppo(e, lezione) {
 let blocco = null
 async function veglia() { try { blocco = await navigator.wakeLock?.request('screen') } catch { /* lo schermo si spegnerà da solo */ } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S?.fase === 'scia') pausa('Hai lasciato l’app', false, 'pausa') } else if (S) veglia() })
-function chiudi() { ombra?.esci(); S?.R?.extra.gare.lascia(); compito.className = ''; $('tabella').classList.remove('su'); coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); conti?.remove(); conti = null; document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
+function chiudi() { ombra?.esci(); S?.R?.extra.gare.lascia(); compito.className = ''; coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); conti?.remove(); conti = null; document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
 
 // ───────── Preparazione: inquadratura e calibrazione, senza toccare lo schermo
 // `segno` sceglie la freccia sopra l'immagine e la figurina nell'anello.
@@ -469,8 +469,7 @@ function ciclo(t) {
       if (!S) return
       salti(dt); atterraggio(); if (S.giro) festeggia()
       if ((S.d.rischio ?? 0) > 0.45 && S.tempo > S.instabile) { S.instabile = S.tempo + 3; avviso('Attento!', 'occhio', 1100); suono.correggi() }
-      const fermo = !!S.giro?.salita; if (fermo && S.giro.salita.k === S.giro.salita.scene?.length - 1) $('tabella').classList.remove('su') // l'arrivo si guarda senza riquadri
-      if (fermo && S.giro.salita.tocca) { suono.rulliera(S.giro.salita.tocca); S.giro.salita.tocca = 0 } suono.scia(fermo ? 0 : S.d.v, S.d.aria || fermo ? 0 : S.d.spigolo, S.d.aria || fermo ? 0 : S.d.sbando, fermo ? null : S.d); eventi(); if (S.lezione.tipo !== 'gara' && !S.giro) chiama()
+      const fermo = !!S.giro?.salita; if (fermo && S.giro.salita.tocca) { suono.rulliera(S.giro.salita.tocca); S.giro.salita.tocca = 0 } suono.scia(fermo ? 0 : S.d.v, S.d.aria || fermo ? 0 : S.d.spigolo, S.d.aria || fermo ? 0 : S.d.sbando, fermo ? null : S.d); eventi(); if (S.lezione.tipo !== 'gara' && !S.giro) chiama()
       scrivi('pendenza', Math.round(S.d.gradi))
       if (S.fluida) metti('piega', Math.round((S.fluida.piegaS + S.fluida.piegaD) / 2), (g) => { $('piegaN').textContent = g; $('piegaI').style.transform = `scaleY(${limita(g, 0, 100) / 100})`; $('piegaBox').classList.toggle('uovo', g > 70) })
       if (S.lezione.tipo === 'gara') { gioca(); if (S.fase !== 'scia') return }
@@ -500,12 +499,11 @@ function accompagna(dt) {
   if (via) { S.giro.vai(...via); d.immune = 2; scena.salta = true; scena.trAp.azzera(); scena.ap.prepara(d.x, d.z); avviso('Ti riporto in pista', 'info', 1800); voce.di('Ti riporto in pista') }
 }
 /** In seggiovia si guarda a che punto sei. */
-function tabella() { $('tabella').innerHTML = `<h3>${pro.nomeGrado}</h3>${[{ ...pro.sfida(), oggi: true, fatto: pro.sfida().fatta }, ...pro.traguardi()].map((t) => `<div class="${t.fatto ? 'fatto' : ''} ${t.oggi ? 'oggi' : ''}">${ico(t.figura)}<span>${t.nome}</span><b>${t.fatto ? '✓' : t.fino > 1 ? `${String(t.n).replace('.', ',')}/${t.fino}` : ''}</b></div>`).join('')}` }
 /** Seggiovia: si sale da soli, si riparte in cima. */
 function risalita(cambio) {
   const i = S.giro.salita?.imp ?? S.giro.arrivato
-  if (cambio === 'sali') { S.risalite++; S.ancora = null; S.R.extra.gare.lascia(); S.R.extra.segnali.nascondi(); ombra?.esci(); fatto('risalita'); if (!S.demo) { tabella(); $('tabella').classList.add('su') } document.body.classList.add('seggiovia'); avviso(`${i.tipo === 'cabinovia' ? 'Cabinovia' : 'Seggiovia'} ${i.nome}`, 'info', 2600); voce.di('Si sale'); return }
-  $('tabella').classList.remove('su'); document.body.classList.remove('seggiovia'); avviso(`In cima: ${i.nome}`, 'info', 2200)
+  if (cambio === 'sali') { S.risalite++; S.ancora = null; S.R.extra.gare.lascia(); S.R.extra.segnali.nascondi(); ombra?.esci(); fatto('risalita'); document.body.classList.add('seggiovia'); avviso(`${i.tipo === 'cabinovia' ? 'Cabinovia' : 'Seggiovia'} ${i.nome}`, 'info', 2600); voce.di('Si sale'); return }
+  document.body.classList.remove('seggiovia'); avviso(`In cima: ${i.nome}`, 'info', 2200)
 }
 $('salta').onclick = () => { if (S?.giro?.salita) saltaSalita(S.giro.salita) }
 
@@ -582,7 +580,7 @@ function sali(el) {
 }
 
 function termina() {
-  const s = S; s.fase = 'fine'; ombra?.esci(); s.R?.extra.gare.lascia(); compito.className = ''; $('tabella').classList.remove('su'); posa.spegni(); suono.ferma(); document.body.classList.remove('inPausa'); const L = s.lezione, E = $('esito')
+  const s = S; s.fase = 'fine'; ombra?.esci(); s.R?.extra.gare.lascia(); compito.className = ''; posa.spegni(); suono.ferma(); document.body.classList.remove('inPausa'); const L = s.lezione, E = $('esito')
   let voto, frase, sotto = '', html = ''
   const tessera = (figura, valore, nome) => `<div>${ico(figura)}<b>${valore}</b><small>${nome}</small></div>`
   const barra = (n, v) => `<div class="barra ${v < 50 ? 'male' : v < 75 ? 'medio' : ''}"><span>${n}</span><div><i style="width:${v}%"></i></div><b>${v}</b></div>`
