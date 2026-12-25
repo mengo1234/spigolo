@@ -1,5 +1,5 @@
 // Le foto di incontri, liti e missioni, alle tre misure. node prove/scatti-storia.mjs cartella [scene,...|tutte] [misure: t,d,g] (server acceso)
-// Il gioco vero, a passo fisso: scia il pilota di pilota.mjs, si disegna solo quando serve.
+// DPR=2 per foto da guardare. Il gioco vero, a passo fisso: scia il pilota di pilota.mjs, si disegna solo quando serve.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync } from 'node:fs'
 const [cartella = 'storia', quali = 'tutte', misure = 't,d,g'] = process.argv.slice(2), DOVE = new URL(`uscite/${cartella}/`, import.meta.url); mkdirSync(DOVE, { recursive: true })
@@ -51,7 +51,7 @@ await p.evaluate(async () => {
 for (const n of quali === 'tutte' ? Object.keys(SCENE) : quali.split(',')) {
   const t0 = Date.now(); try {
     await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 1 }); const r = await p.evaluate((C) => window.__scena(C), SCENE[n])
-    for (const m of misure.split(',')) { const [w, h] = MISURE[m]; await p.setViewport({ width: w, height: h, deviceScaleFactor: 1 }); await new Promise((q) => setTimeout(q, 150)); await p.evaluate(() => window.__foto()); if (process.env.VEDI) console.log(await p.evaluate(() => JSON.stringify({ tempi: window.__tempi, cam: __s.scena.c.position.toArray(), fov: __s.scena.c.fov, att: [...__s.S.R.extra.vivi.compagnia.attori].map(([k, a]) => [k, a.pronto, a.s.gruppo.visible, ...a.s.gruppo.position.toArray()]) }))); await p.screenshot({ path: new URL(`${n}-${m}.jpg`, DOVE).pathname, type: 'jpeg', quality: 86 }) }
+    for (const m of misure.split(',')) { const [w, h] = MISURE[m]; await p.setViewport({ width: w, height: h, deviceScaleFactor: +(process.env.DPR ?? 1) }); await new Promise((q) => setTimeout(q, 150)); await p.evaluate(() => window.__foto()); if (process.env.VEDI) console.log(await p.evaluate(() => JSON.stringify({ tempi: window.__tempi, cam: __s.scena.c.position.toArray(), fov: __s.scena.c.fov, att: [...__s.S.R.extra.vivi.compagnia.attori].map(([k, a]) => [k, a.pronto, a.s.gruppo.visible, ...a.s.gruppo.position.toArray()]) }))); await p.screenshot({ path: new URL(`${n}-${m}.jpg`, DOVE).pathname, type: 'jpeg', quality: 86 }) }
     await p.evaluate(() => window.__esci()); console.log(n, r, `${((Date.now() - t0) / 1000).toFixed(0)} s`)
   } catch (e) { console.log('NO', n, e.message.slice(0, 300)) }
 }
