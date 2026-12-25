@@ -8,7 +8,7 @@ const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3
 const DIST = { porte: ['porteVicine', 'porteMedie', 'porteLontane'], archi: ['archiVicini', 'archiMedi', 'archiLontani'], pezzi: ['pezziVicini', 'pezziMedi', 'pezziLontani'], macchine: ['macchineVicine', 'macchineMedie', 'macchineLontane'] }
 
 export class Scorta {
-  constructor(scena) { Object.assign(this, { scena, unici: [], serie: new Map(), coda: null, dove: null, ultimo: null, caselle: new Map() }) }
+  constructor(scena) { Object.assign(this, { scena, unici: [], serie: new Map(), coda: null, fretta: 0, dove: null, ultimo: null, caselle: new Map() }) }
 
   /** Un oggetto unico: fa(B) è un generatore che costruisce attorno all'origine (x di traverso, z in giù) e ogni tanto si ferma (yield).
    *  suolo(lx, lz): la neve nelle sue coordinate. Restituisce il gruppo: si può spegnere e spostare. */
@@ -56,18 +56,18 @@ export class Scorta {
   /** Un esemplare si è mosso o piegato: si riscrive solo lui. */
   tocca(s, e) { if (!s.o || !(e.liv >= 0)) return; const o = s.o[e.liv]; this.scrivi(o, e.n, e); o.instanceMatrix.needsUpdate = true; if (o.geometry.attributes.piegaI) o.geometry.attributes.piegaI.needsUpdate = true }
 
-  /** A ogni fotogramma: ogni quattro metri si rifanno i conti, e intanto si costruisce a fette quello che serve. */
+  /** A ogni fotogramma: ogni quattro metri si rifanno i conti, e intanto si costruisce a fette quello che serve, dal più vicino.
+   *  Arrivati di colpo in un posto si corre per un poco (fettaCorsa), senza mai fermare il fotogramma. */
   passo(x, z) {
     const U = this.ultimo, salto = !U || Math.hypot(x - U[0], z - U[1])
-    if (salto === true || salto > 4) { this.ultimo = U ? (U[0] = x, U[1] = z, U) : [x, z]; this.scegli(x, z, salto === true || salto > 60) }
+    if (salto === true || salto > 4) { this.ultimo = U ? (U[0] = x, U[1] = z, U) : [x, z]; if (salto === true || salto > 60) { this.coda = null; this.fretta = performance.now() + ARREDO.corsa } this.scegli(x, z) }
     if (!this.coda) return
-    const via = performance.now(); do { const c = this.coda, r = c.g.next(); if (r.done) { this.finito(c.u, c.livello, c.B); this.coda = null; this.scegli(x, z); break } } while (performance.now() - via < ARREDO.fetta)
+    const via = performance.now(), tetto = salto === true ? ARREDO.primo : via < this.fretta ? Math.max(ARREDO.fetta, ARREDO.fettaCorsa) : ARREDO.fetta; do { const c = this.coda, r = c.g.next(); if (r.done) { this.finito(c.u, c.livello, c.B); this.coda = null; this.scegli(x, z); if (!this.coda || tetto <= ARREDO.fetta) break } } while (performance.now() - via < tetto)
   }
-  scegli(x, z, subito = false) {
+  scegli(x, z) {
     let meglio = null, voto = 1e9
     for (const u of this.unici) {
       const D = DIST[u.tipo], d = Math.hypot(u.x - x, u.z - z) - u.r, k = u.ora === 2 ? 1.12 : 1, g = d < ARREDO[D[0]] * k ? 2 : d < ARREDO[D[1]] ? 1 : 0
-      if (subito && d < ARREDO.attesa) for (let q = 1; q <= (d < ARREDO[D[0]] * 1.5 ? 2 : 1); q++) if (!u.livelli[q] && u.o.visible) this.costruisci(u, q)
       this.mostra(u, d > ARREDO[D[2]] ? 0 : g); u.livelli[Math.max(0, u.ora)].visible = d < ARREDO[D[2]]; if (d >= ARREDO[D[2]]) u.ora = -1
       if (d < ARREDO.attesa && u.o.visible) for (const q of [1, 2]) if (!u.livelli[q]) { const v = d + (q === 2 ? 60 : 0); if (v < voto) { voto = v; meglio = [u, q] } break }
     }

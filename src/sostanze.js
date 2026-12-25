@@ -17,6 +17,8 @@ export const ARREDO = {
   reti: 300, corde: 190,
   attesa: 210,        // metri: da qui si comincia a costruire, un poco per volta, quello che si vedrà da vicino
   fetta: 2.2,         // millisecondi per fotogramma per costruire
+  fettaCorsa: 5, corsa: 1500, // dopo un salto in un altro posto: millisecondi per fotogramma, e per quanto
+  primo: 60,          // il primo fotogramma, dietro la schermata d'attesa
 }
 const uTrame = { value: 1 }, uVento = { value: 1 }, uTempo = { value: 0 }
 export function regolaArredo(valori = {}) { Object.assign(ARREDO, valori); uTrame.value = ARREDO.trame; uVento.value = ARREDO.vento }
