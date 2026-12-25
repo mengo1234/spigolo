@@ -291,7 +291,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
         if(vFronda>.5) colto.rgb=mix(colto.rgb,vec3(.50,.57,.70),1.-smoothstep(.0,.20,vAlto-colto.g*.5+.05)); // i rami bassi entrano nella neve e ne escono imbiancati, senza un taglio netto
         #ifdef USE_FOG
         if(uInsieme>.5 && !rovescio){ // la neve sta a cuscini sui rami, più fitta verso le punte alte: le righe bianche del disegno, da sole, sembrano nervature
-          vec3 W=cameraPosition+vFoschiaDir; vec2 piano_=vec2(W.x+W.z*.35,W.z-W.x*.35+W.y*.9); vec4 g1=texture2D(uPolvere,piano_*.31), g2=texture2D(uPolvere,piano_*1.7); float riga=smoothstep(.10,.32,min(colto.r,colto.b));
+          vec3 W=cameraPosition+vFoschiaDir; vec2 piano_=vec2(W.x+W.z*.35,W.z-W.x*.35+W.y*.9); vec4 g1=texture2D(uPolvere,piano_*.31), g2=uFine>.5 ? texture2D(uPolvere,piano_*1.7) : g1.gbar; float riga=smoothstep(.10,.32,min(colto.r,colto.b));
           if(vFronda>.5){
             float asse=vFronda<1.7 ? 1.-abs(clamp((vMapUv.x-RX)/RW,0.,1.)*2.-1.) : .55, trama=dot(colto.rgb,vec3(.333));      // sta sul mezzo del ramo; ai lati spuntano gli aghi
             float carico=asse*.85+(g1.r-.5)*1.5+(g2.b-.5)*.8+(g2.r-.5)*.3, cuscino=smoothstep(.54,.82,carico+min(trama,.4)*.5);
@@ -406,7 +406,7 @@ export class Bosco {
         .replace('#include <opaque_fragment>', LUCE)
         .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + PUNTINI)
         .replace('#include <alphatest_fragment>', `diffuseColor.rgb*=vTinta;
-          { vec3 su_=texture2D(uNorm,vMapUv).xyz*2.-1.; vec2 q_=vMapUv*vec2(9.,2.6)+floor(vTinta*97.)*.137; float g_=texture2D(uPolvere,q_).r*.6+texture2D(uPolvere,q_*3.1).b*.4;
+          { vec3 su_=texture2D(uNorm,vMapUv).xyz*2.-1.; vec2 q_=vMapUv*vec2(9.,2.6)+floor(vTinta*97.)*.137; vec4 g1_=texture2D(uPolvere,q_); float g_=g1_.r*.6+(uFine>1.5 ? texture2D(uPolvere,q_*3.1).b : g1_.b)*.4;
             diffuseColor.rgb=mix(diffuseColor.rgb*mix(vec3(1.02,1.05,1.12),vec3(1.),vRado),vec3(.66,.69,.75),smoothstep(.58,.74,g_+su_.y*.06)*.34*(1.-vRado*.7)); }   // gli stessi cuscini di neve dei rami vicini
           diffuseColor.a*=(1.+.7*vRado)*(1.+.22*max(0.,log2(max(length(dFdx(vMapUv*vec2(${192 * TIPI}.,288.))),length(dFdy(vMapUv*vec2(${192 * TIPI}.,288.)))))));
           #include <alphatest_fragment>`)

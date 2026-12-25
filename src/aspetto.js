@@ -20,6 +20,14 @@ export const ASPETTO = {
   bagliore: 0.5,       // 0–1: quanto sbava la luce forte (solo con passate)
   sfocato: 0,          // 0–1: sfondo sfocato, solo nelle pose ferme (solo con passate)
 }
+/** I numeri per livello, in una tabella sola: lo stesso aspetto, più o meno fine. Li sceglie `src/qualita.js`: regolaAspetto(scena, LIVELLI.alta).
+ *  leggera = telefoni deboli (l'unica che toglie cose) · media = telefoni normali · alta = telefoni forti, 60 al secondo · ultra = PC. */
+export const LIVELLI = {
+  leggera: { ombraVicina: 1024, ombraLontana: 0, raggioOmbra: 200, ombraNubi: 0, nubi: 1, rilievo: 1024, rilievoLargo: 1024, scartoMonti: 0.0016, suolo: 128, fiocchi: 160, finezza: 0, trame: 1, passate: 0, sfocato: 0 },
+  media: { ombraVicina: 1536, ombraLontana: 1024, raggioOmbra: 240, ombraNubi: 1, nubi: 2, rilievo: 2048, rilievoLargo: 1024, scartoMonti: 0.0012, suolo: 256, fiocchi: 300, finezza: 0, trame: 2, passate: 0, sfocato: 0 },
+  alta: { ombraVicina: 2048, ombraLontana: 1024, raggioOmbra: 300, ombraNubi: 1, nubi: 2, rilievo: 2048, rilievoLargo: 2048, scartoMonti: 0.0008, suolo: 256, fiocchi: 420, finezza: 1, trame: 2, passate: 0, sfocato: 0 },
+  ultra: { ombraVicina: 4096, ombraLontana: 2048, raggioOmbra: 420, ombraNubi: 1, nubi: 2, rilievo: 4096, rilievoLargo: 4096, scartoMonti: 0.0004, suolo: 512, fiocchi: 900, finezza: 2, trame: 8, passate: 1, sfocato: 1 },
+}
 const ascolta = new Set()
 export const seCambia = (f) => { ascolta.add(f); return () => ascolta.delete(f) }
 const nitide = new Set()

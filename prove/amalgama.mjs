@@ -1,6 +1,6 @@
 // L'insieme: venticinque viste sempre uguali di Racines aperta, per giudicare se le cose stanno insieme come in una foto.
 // node prove/amalgama.mjs cartella [nomi o prefissi separati da virgola]   (server acceso)
-// ORA=17.5 e METEO=nevicata cambiano il cielo · MISURA=1 dice i tempi · PARTE=0/2 fa solo una vista su due (per dividersi il lavoro) · LATO=960x600 · FAI='M.sole.castShadow=false' prova qualcosa subito prima dello scatto
+// LIVELLO=ultra usa i numeri di quel livello (src/aspetto.js) · ORA=17.5 e METEO=nevicata cambiano il cielo · MISURA=1 dice i tempi · PARTE=0/2 fa solo una vista su due (per dividersi il lavoro) · LATO=960x600 · FAI='M.sole.castShadow=false' prova qualcosa subito prima dello scatto
 import puppeteer from 'puppeteer-core'
 import { mkdirSync } from 'node:fs'
 
@@ -29,6 +29,8 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Pro
 const p = await b.newPage(); await p.setViewport({ width: W, height: H })
 p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => /error|warn/i.test(m.type()) && !/404|toNonIndexed|GPU stall/.test(m.text()) && console.log('·', m.text().slice(0, 1500)))
 await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'", { timeout: 200000 })
+// LIVELLO=leggera|media|alta|ultra: i numeri di quel livello, messi prima che il mondo si costruisca
+if (process.env.LIVELLO) await p.evaluate(async (n) => { const f = performance.getEntriesByType('resource').map((q) => q.name).filter((q) => q.includes('/src/aspetto.js')).at(-1), { LIVELLI, regolaAspetto } = await import(f); regolaAspetto(window.__s.scena, LIVELLI[n]) }, process.env.LIVELLO)
 await p.evaluate(() => { window.__s.scena.bloccaQualita = true; window.__s.scena.disegna = () => {}; document.getElementById('giretto').click() }) // si disegna solo quando serve la foto
 await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 300000 })
 await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important } .schermo, .schermo * { visibility: hidden !important }' })

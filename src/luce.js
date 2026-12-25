@@ -63,7 +63,8 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 	${GLSL_NUBI}
 	/** L'aria in mezzo: quella pulita di montagna (azzurra solo su molti chilometri) e il velo del fondovalle, più denso in basso. */
 	vec3 aria_( vec3 c ) {
-		float d = length( vFoschiaDir ); vec3 r = vFoschiaDir / max( d, 1e-3 );
+		float d = length( vFoschiaDir ); if ( d * ( uRay.b + uAria.x + uAria.y * 3.0 ) < .004 ) return c; // così vicino l'aria non si vede: meno di mezzo tono
+		vec3 r = vFoschiaDir / max( d, 1e-3 );
 		float dy = vFoschiaDir.y / uAria.z, e0 = exp( - max( cameraPosition.y - uAria.w, - uAria.z ) / uAria.z ), k = abs( dy ) < 1e-3 ? e0 : e0 * ( 1.0 - exp( - clamp( dy, -30.0, 30.0 ) ) ) / dy;
 		vec3 T = exp( - d * ( uRay + uAria.x + uAria.y * min( k, 3.0 ) ) );
 		return c * T + cieloVerso( vec3( r.x, max( r.y, .035 ), r.z ) ) * ( 1.0 - T );
@@ -85,8 +86,9 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 	vec3 luceCase( vec3 P, vec3 n ) { vec3 t = vec3( 0.0 ); for ( int i = 0; i < 4; i ++ ) { vec3 v = uCase[ i ].xyz - P; float d2 = dot( v, v ), r = max( uCase[ i ].w, .01 ); t += vec3( 1.0, .60, .26 ) * ( .35 + .65 * max( 0.0, dot( n, v ) / sqrt( d2 + 1.0 ) ) ) * step( .02, uCase[ i ].w ) / ( 1.0 + d2 / ( r * r ) * ( 1.0 + d2 / ( r * r ) ) ); } return t; }
 	/** Colori da cose vere e piede nella neve. c: colore, ru: ruvidezza, me: metallo, n: faccia (nello spazio della camera). */
 	void insieme_( inout vec3 c, inout float ru, inout float me, inout vec3 n ) {
-		vec3 P = cameraPosition + vFoschiaDir, N = normalize( n * mat3( viewMatrix ) );
-		insGrande = ombraGrande( P );
+		vec3 P = cameraPosition + vFoschiaDir; insGrande = ombraGrande( P );
+		if ( uMateria.x + uMateria.y <= 0.0 ) return; // alberi e manto: hanno già i colori giusti
+		vec3 N = normalize( n * mat3( viewMatrix ) );
 		float vicino = 1.0 - smoothstep( 60.0, 140.0, vFogDepth );
 		if ( uMateria.x > 0.0 ) { // niente tinte pure, niente nero assoluto, niente bianco più bianco della neve
 			float k = uMateria.x, mx = max( c.r, max( c.g, c.b ) ), mn = min( c.r, min( c.g, c.b ) ), sa = ( mx - mn ) / max( mx, 1e-3 ), l = dot( c, vec3( .2126, .7152, .0722 ) );
