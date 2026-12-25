@@ -13,7 +13,7 @@ if (LENTO > 1) await p.evaluateOnNewDocument((k) => {
   delete window.MediaStreamTrackProcessor // la via diretta porta l'ora vera scritta nelle immagini: qui serve quella della pagina
 }, LENTO)
 const dormi = (ms) => new Promise((r) => setTimeout(r, ms))
-await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 90000 }); await dormi(1000)
+await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo", { timeout: 90000 }); await dormi(1000)
 await p.addScriptTag({ type: 'module', url: '/prove/attore.js' }); await p.waitForFunction('window.attore')
 await p.evaluate(() => { attore.posa(attore.POSE.dritto) }); p.evaluate(() => __s.avvia(__s.LEZIONI.find((l) => l.id === 'spigolo')))
 await p.waitForFunction("__s.S?.passo === 'sci'", { timeout: 90000 }); await p.evaluate(() => attore.posa({}))
