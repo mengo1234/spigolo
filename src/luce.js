@@ -82,7 +82,7 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 		float vicino = 1.0 - smoothstep( 60.0, 140.0, vFogDepth );
 		if ( uMateria.x > 0.0 ) { // niente tinte pure, niente nero assoluto, niente bianco più bianco della neve
 			float k = uMateria.x, mx = max( c.r, max( c.g, c.b ) ), mn = min( c.r, min( c.g, c.b ) ), sa = ( mx - mn ) / max( mx, 1e-3 ), l = dot( c, vec3( .2126, .7152, .0722 ) );
-			vec3 v = mix( c, vec3( l ), .10 + .26 * smoothstep( .55, 1.0, sa ) * smoothstep( .05, .4, mx ) ); v = min( v, vec3( 1.0 ) ) * .80 + .018;
+			vec3 v = mix( c, vec3( l ), .04 + .20 * smoothstep( .62, 1.0, sa ) * smoothstep( .05, .4, mx ) ); v = min( v, vec3( 1.0 ) ) * .86 + .014;
 			if ( vicino > 0.0 ) { // la polvere, le colature e il sole di anni: niente superfici uguali da un capo all'altro
 				vec2 q = abs( N.y ) > .7 ? P.xz : vec2( abs( N.x ) > abs( N.z ) ? P.z : P.x, P.y );
 				vec4 g = texture2D( uGrana, q * .37 ), h = texture2D( uGrana, q * vec2( 1.9, .16 ) + .31 );

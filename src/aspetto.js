@@ -7,6 +7,7 @@ export const ASPETTO = {
   ombraMonti: 1,       // 0–1: le montagne fanno ombra a tutto (una lettura di trama)
   ombraNubi: 1,        // 0–1: le ombre delle nuvole che passano (una lettura di trama)
   nubi: 2,             // 0 niente nuvole · 1 nuvole piatte · 2 nuvole con la luce dentro
+  rilievo: 2048,       // punti di lato della carta dei versanti (8 km): si disegna una volta sola all'apertura; 1024 sui telefoni deboli, 0 = versanti lisci
   suolo: 256,          // punti di lato della carta della neve attorno a chi scia: serve all'attacco a terra (0 = spento)
   fiocchi: 420,        // cristalli e fiocchi nell'aria
   grana: 0.6,          // 0–1: grana della pellicola (toglie anche le fasce nel cielo; non costa)

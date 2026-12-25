@@ -6,13 +6,15 @@ import { mkdirSync } from 'node:fs'
 
 // Ogni vista: [che cosa, …]. «p»: punto della mappa e direzione della bussola. «a»: attorno a un oggetto, da vicino, alla sua base.
 export const VISTE = {
+  // dalla cima dei sette impianti, appena scesi, guardando giù per la pista: i monti da 100 m a 3 km
+  'c1-cima-saxner': ['c', 'Saxner', 'Saxner II'], 'c2-cima-rinneralm': ['c', 'Rinneralm'], 'c3-cima-enzian': ['c', 'Enzian'], 'c4-cima-racines': ['c', 'Racines-Giovo', '', 75], 'c5-cima-wasserfaller': ['c', 'Wasserfalleralm'], 'c6-cima-calice': ['c', 'Malga Calice'], 'c7-cima-blosegg': ['c', 'Blosegg'],
   '01-pista-saxner': ['p', -1105, 1010, 2.2, 30, -4, 62], '02-pista-valle': ['p', -420, -330, 2.2, 20, -6, 62], '03-pista-alta': ['p', 632, 1033, 2.2, 320, -6, 62], '04-pista-nera': ['p', 198, 770, 2.2, 335, -8, 62],
   '05-bosco': ['p', -545, -500, 1.8, 60, 2, 62, 1.2], '06-bosco-controsole': ['p', -555, -470, 1.8, 215, 6, 62, 1.2], '07-margine-bosco': ['p', -300, -250, 1.9, 285, 0, 55, 1.5],
   '08-rifugio-kalcher': ['r', 'Kalcheralm', 26, 35, 2.2, 55], '09-rifugio-saxner': ['r', 'Saxnerhütte', 28, -30, 2.2, 55], '10-rifugio-rinner': ['r', 'Bergrestaurant Rinneralm', 34, 25, 3, 55], '11-muro-rifugio': ['r', 'Waldhütte', 13, 40, 1.6, 50],
   '12-stazione-valle': ['s', 'Racines-Giovo', 'valle', 38, 150, 3, 58], '13-stazione-monte': ['s', 'Saxner', 'monte', 24, 60, 2.4, 58],
   '14-paese': ['p', 150, -1500, 9, 165, -4, 60], '15-strada-paese': ['p', 330, -1405, 1.8, 285, 2, 60], '16-lago': ['p', 545, 540, 6, 285, -8, 62], '17-passo': ['p', 1330, 1500, 2.4, 325, -1, 70],
   '18-cresta': ['p', -1500, 1290, 2.5, 292, 0, 70], '19-panorama-nord': ['p', 860, 1325, 6, 350, -2, 75], '20-panorama-est': ['p', 860, 1325, 6, 75, 0, 75], '21-dall-alto': ['p', 19, 514, 60, 345, -14, 75],
-  '22-base-pilone': ['a', 'pilone', 5.2, 200, 1.7, 46], '23-base-cannone': ['a', 'cannone', 4.4, 30, 1.6, 46], '24-base-masso': ['a', 'masso', 4.6, 60, 1.6, 46], '25-base-albero': ['a', 'albero', 4.6, 160, 1.5, 50],
+  '22-base-pilone': ['a', 'pilone', 5.2, 200, 1.7, 46], '23-base-cannone': ['a', 'cannone', 4.4, 30, 1.6, 46], '24b-massi': ['a', 'masso', 13, 150, 2.2, 52], '24-base-masso': ['a', 'masso', 4.6, 60, 1.6, 46], '25-base-albero': ['a', 'albero', 4.6, 160, 1.5, 50],
 }
 const [, , cartella = 'prove/uscite/amalgama', scelti = ''] = process.argv, PORTA = process.env.PORTA ?? 5410, [W, H] = (process.env.LATO ?? '960x600').split('x').map(Number)
 mkdirSync(cartella, { recursive: true })
@@ -37,6 +39,12 @@ for (const [nome, V] of Object.entries(VISTE)) {
     if (V[7]) { for (const _ of [0]) M.prepara(x, z); await M.pronto; let d = 0; const vicino = (a, b) => { let m = 99; for (const f of M.foreste.values()) for (let k = 0; k < f.length; k += 5) m = Math.min(m, Math.hypot(f[k] - a, f[k + 2] - b) - f[k + 3] * 0.2); return m }; const [x0, z0] = [x, z]; while (vicino(x, z) < V[7] && d < 400) { d++; x = x0 + Math.cos(d * 2.4) * Math.sqrt(d); z = z0 + Math.sin(d * 2.4) * Math.sqrt(d) } y = M.altezza(x, z) + V[3]; const q = V[4] * rad; tx = x + Math.sin(q) * 100; tz = z - Math.cos(q) * 100; ty = y + Math.tan(V[5] * rad) * 100 } // un posto libero fra gli alberi
     if (V[0] === 'r') { const q = M.case.find((o) => o.n === V[1]); guarda(q.p[0], q.p[1], V[2], 180 - q.rot / rad + V[3], V[4], V[5], 2.4) } // dal davanti, girando di V[3] gradi
     if (V[0] === 's') { const i = M.impianti.find((o) => o.nome === V[1]), q = i[V[2]]; guarda(q[0], q[1], V[3], V[4], V[5], V[6], 2.6) }
+    if (V[0] === 'c') { // dietro a chi è appena sceso dalla seggiovia, verso la partenza della pista
+      const i = M.impianti.find((o) => o.nome.startsWith(V[1])) ?? M.impianti[0], m = i.monte, d = (q) => Math.min(...q.p.slice(0, 40).map((a) => Math.hypot(a[0] - m[0], a[1] - m[1]))), P = [...M.M.piste].sort((a, b) => d(a) - d(b)), q = P.find((o) => V[2] && (o.nome ?? o.n ?? '').includes(V[2])) ?? P[0]
+      let k = 0; q.p.forEach((a, j) => { if (j < 40 && Math.hypot(a[0] - m[0], a[1] - m[1]) < Math.hypot(q.p[k][0] - m[0], q.p[k][1] - m[1])) k = j })
+      let e = k, L = 0; while (e + 1 < q.p.length && L < 90) { L += Math.hypot(q.p[e + 1][0] - q.p[e][0], q.p[e + 1][1] - q.p[e][1]); e++ }
+      const [ax, az] = q.p[k], [bx, bz] = q.p[e], D = Math.hypot(bx - ax, bz - az); x = ax + (bx - ax) / D * (V[3] ?? 8); z = az + (bz - az) / D * (V[3] ?? 8); y = M.altezza(x, z) + 2.6; tx = bx; tz = bz; ty = Math.max(M.altezza(bx, bz) + 2.6, y - D * 0.10); fov = 62
+    }
     if (V[0] === 'a') {
       M.prepara(-470, -430); await M.pronto
       const i = M.impianti.find((o) => o.nome === 'Saxner'); let q

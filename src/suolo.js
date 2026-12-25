@@ -8,7 +8,7 @@ const LATO = 128, PASSO = 14
 
 export class Suolo {
   constructor(ap) {
-    this.ap = ap; this.dove = new THREE.Vector2(1e9, 0); this.scena = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-LATO / 2, LATO / 2, LATO / 2, -LATO / 2, 1, 1200); this.firma = 0
+    this.ap = ap; this.dove = new THREE.Vector2(1e9, 0); this.scena = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-LATO / 2, LATO / 2, -LATO / 2, LATO / 2, 1, 1200); this.firma = 0 // alto e basso scambiati: nella carta il sud (z che cresce) sta dove cresce v
     this.cam.up.set(0, 0, -1); this.u = { uZero: { value: 0 } }
     this.m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, toneMapped: false, uniforms: this.u,
       vertexShader: 'uniform float uZero; varying vec3 vN; varying float vH; void main(){ vec4 p=modelMatrix*vec4(position,1.); vN=mat3(modelMatrix)*normal; vH=p.y-uZero; gl_Position=projectionMatrix*viewMatrix*p; }',

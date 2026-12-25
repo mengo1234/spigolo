@@ -22,7 +22,7 @@ export const TEMPI = {
 }
 const NOMI = Object.keys(TEMPI.sereno), RITMO = 0.06 / 60 // ore al secondo, mentre si gioca: un'ora ogni diciassette minuti
 const FORZA = 5.2, BILANCIA = [1.104, 1.182, 1.306] // il sole fuori dall'aria, e il bianco della macchina da presa: fisso, così la sera resta calda
-const ESPOSTA = 0.88, NEVE = 0.8, lum = (c) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722
+const ESPOSTA = 0.96, NEVE = 0.8, lum = (c) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722
 const mescola = (a, b, t) => a + (b - a) * t
 /** I tempi vanno mescolati per «quanto si vede», non per metri: da 260 m a 110 km si passa per i valori di mezzo. */
 const fra = (n, a, b, t) => (n === 'foschia' || n === 'valle' ? Math.exp(mescola(Math.log(a), Math.log(b), t)) : mescola(a, b, t))
