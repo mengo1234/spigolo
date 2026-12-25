@@ -211,6 +211,7 @@ export class Scena {
     if (this.saliva) lascia(M.impianti, this.tu, this); this.saliva = false; this.tu.gruppo.rotation.order = 'XYZ'
     const rot = d.rotta, x = d.x, z = d.z, suolo = M.altezza(x, z), quota = d.y ?? suolo
     const p = raccorda(this, S, { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0, spazza: d.spazza ?? 0 }, dt); equilibra(this, d, p, posa, dt) // src/vita.js
+    d.vesti?.(p) // armi in mano, braccio che lancia (src/azione.js)
     const T = inTavola(this, d, p, posa, dt); if (!T) { const q = posaCaduta(posaTrick(p, posa, d.trick), d.caduta); this.tu.applica(d.ritocca?.(q, dt) ?? q) } // src/tavola-scena.js, sopravvivi.js
     this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); if (!T) corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick) // nella neve fresca sci e scarponi spariscono sotto
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
@@ -264,8 +265,8 @@ export class Scena {
 
   /** Più vai forte, più il mondo si allarga: la velocità si sente. */
   allarga(dt, v) {
-    const fov = (this.verticale ? 60 : 46) + Math.max(0, v - 7) * 0.85
-    if (Math.abs(fov - this.c.fov) > 0.05) { this.c.fov += (fov - this.c.fov) * (1 - Math.exp(-dt * 3)); this.c.updateProjectionMatrix() }
+    const fov = (this.verticale ? 60 : 46) + Math.max(0, v - 7) * 0.85 - (this.d?.zoom ?? 0)
+    if (Math.abs(fov - this.c.fov) > 0.05) { this.c.fov += (fov - this.c.fov) * (1 - Math.exp(-dt * (this.d?.zoom ? 7 : 3))); this.c.updateProjectionMatrix() }
   }
   /** All'atterraggio la camera cede sulle ginocchia insieme a te. */
   colpo(forza) { if (forza) this.giuV -= 1.9 * forza }

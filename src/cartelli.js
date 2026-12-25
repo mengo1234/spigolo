@@ -1,6 +1,7 @@
 // I cartelli delle piste come sono in montagna: lamiera piegata con le guide dietro, fascette sul palo zincato, materasso al piede,
 // pellicola rifrangente, neve sul bordo alto. Frecce di larice ai bivi, insegne intagliate dei rifugi, bacheca con la cartina, tabellone degli impianti.
 // Il davanti guarda +z del modello, cioè chi scende. Ogni tipo è una serie sola (src/scorta.js) e le scritte stanno tutte nella stessa tela.
+import { nomeFinto } from './insegne.js'
 import * as THREE from 'three'
 import { INCISO, STAMPA, SUOLO, TINTA as COLORATO, tipografia } from './sostanze.js'
 import { caso, cerchio, targa } from './banco.js'
@@ -45,7 +46,7 @@ const stampaAvviso = (q) => { const [a, b, f] = AVVISI[q]; return T(`avv${q}`, 1
 const legnoChiaro = (x, w, h) => { x.fillStyle = '#bd9c70'; x.fillRect(0, 0, w, h); x.fillStyle = '#3f2510' }
 const stampaFreccia = (p, destra) => T(`fr${p.n}|${p.r}|${p.c}|${destra}`, 288, 58, (x, w, h) => { legnoChiaro(x, w, h); const u = destra > 0 ? 32 : w - 32, m = nomePista(p), l = w - 116; disco(x, u, h / 2, 25, p, sigla(p).length > 2 ? 22 : 29); x.fillStyle = '#3f2510'; x.textAlign = destra > 0 ? 'left' : 'right'; const X = destra > 0 ? 66 : w - 66; x.textBaseline = 'middle'; if (m[1]) { x.font = font(23); x.fillText(breve(p), X, 20, l); x.font = font(18, 600); x.fillText(m[1].replace('Verbindung ', 'Verb. '), X, 42, l) } else { x.font = font(34); x.fillText(m[0], X, h / 2 + 2, l) } })
 const stampaRifugio = (nome, metri) => T(`rif${nome}`, 320, 104, (x, w, h) => {
-  legnoChiaro(x, w, h); x.font = font(46); centrato(x, nome, w / 2, 38, 296); x.fillRect(24, 64, w - 48, 2.5); x.font = font(23, 700); centrato(x, `ristoro · einkehr · ${metri} m`, w / 2, 84, 260)
+  legnoChiaro(x, w, h); x.font = font(46); centrato(x, nomeFinto(nome), w / 2, 38, 296); x.fillRect(24, 64, w - 48, 2.5); x.font = font(23, 700); centrato(x, `ristoro · einkehr · ${metri} m`, w / 2, 84, 260)
 })
 
 // ───────── I modelli

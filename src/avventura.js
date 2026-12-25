@@ -18,6 +18,7 @@ import { arredaPista } from './arredo-pista.js'
 import { Giochi } from './giochi.js'
 import { calma } from './qualita.js'
 import { Guida, Rete } from './guida.js'
+import { Azione } from './azione.js'
 import { Animali } from './animali.js'
 
 const scarto = (t) => `${t < 0 ? '−' : '+'}${Math.abs(t).toFixed(1).replace('.', ',')}`
@@ -60,7 +61,7 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   for (const g of gare.lista) { const [x, y] = mappa.P(g.a); c.fillStyle = '#10233c'; c.fillRect(x - 1.5, y - 16, 3, 18); c.fillStyle = '#d3231f'; c.beginPath(); c.moveTo(x + 1.5, y - 16); c.lineTo(x + 15, y - 11); c.lineTo(x + 1.5, y - 6); c.fill() }
   for (const q of festa.posti) { const [x, y] = mappa.P([q.x, q.z]); c.fillStyle = '#e0246f'; c.beginPath(); c.arc(x + 9, y - 9, q.grande ? 10 : 8, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '700 15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('♪', x + 9, y - 8) }
   if (sorprese.parco.length) { const [x, y] = mappa.P([sorprese.parco[0].x, sorprese.parco[0].z]); c.fillStyle = '#5b2bc4'; c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '700 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('P', x, y + 1) }
-  return { pista, gare, sorprese, gente, festa, giochi, guida, segnali: new Segnali({ scena: mondo.scena, altezza, gare, sorprese, altre: giochi.percorsi.monete() }) }
+  return { pista, gare, sorprese, gente, festa, giochi, guida, azione: new Azione({ mondo, gente, festa, sorprese, giochi, gare }), segnali: new Segnali({ scena: mondo.scena, altezza, gare, sorprese, altre: giochi.percorsi.monete() }) }
 }
 
 /** Qualche gatto delle nevi fermo accanto alle stazioni, fuori pista; chi ci va addosso si ferma. */
@@ -154,6 +155,7 @@ export function incontri(S, dt, A) {
   S.R.extra.giochi.gara = !!gare.attiva
   S.R.extra.vivi?.passo(S, dt, A) // incontri e storia: src/palco.js
   const via = S.R.extra.giochi.passo(S, dt, A)
+  S.R.extra.azione.passo(S, dt, A) // armi, paura, carabinieri
   // il riquadro della gara in corso, o del percorso segreto
   const G = gare.attiva, b = A.riquadro
   b.classList.toggle('su', !!G || !!via || !!gare.griglia)

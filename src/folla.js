@@ -2,6 +2,7 @@
 // in tanti: poche migliaia di triangoli, i colori sui vertici (netti, a zone) e un solo atlante di dettagli (viso, cerniere,
 // cuciture, lente a specchio). La forma non dipende dai colori: la stessa maglia veste persone diverse.
 import * as THREE from 'three'
+import { insanguinabile, nuoveFerite } from './ferite.js'
 import { posaCaduta } from './caduta.js'
 import { calma } from './qualita.js'
 import { PIEDI_TAVOLA, attacco, attaccoMorbido, cella, coloriGente, facce, riempiFoglio, sceltaGente, suFoglio } from './attrezzi-gente.js'
@@ -686,6 +687,7 @@ const scuro = (hex, k) => { const chiave = hex + k; let c = COLORI.get(chiave); 
 /** Il colore di una zona per quella persona. */
 function tinta(P, zona) {
   const parte = zona >> 6, k = zona & 63, A = P.giacca, B = P.secondo, f = P.fantasia
+  const D = P.divisa?.(parte, k); if (D) return colore(D)
   if (parte === PARTE.scarpa || parte === PARTE.sci || parte === PARTE.tavola || (parte === PARTE.bastone && !k)) return colore(coloriGente(P.attrezzi, parte === PARTE.scarpa ? 'scarpa' : parte === PARTE.sci ? 'sci' : parte === PARTE.tavola ? 'tavola' : 'bastone', k))
   switch (parte) {
     case PARTE.busto: {
@@ -721,6 +723,8 @@ function tinta(P, zona) {
 }
 
 /** La forma di una posa per una corporatura: la geometria senza colori, con le zone. */
+/** I punti di una mossa (mani, gomiti, piedi, sci…) senza farne la maglia: li usa chi ha un corpo con le ossa (corpo-vero.js). */
+function giunti(posa) { const p = typeof posa === 'function' ? posa() : posa, J = scheletro(p); p.prima?.(J); p.rifinisci?.(J); return J }
 function costruisci(posa, C, lod) {
   const p = typeof posa === 'function' ? posa() : posa
   if (C.bimbo) { // i bambini si fanno più piccoli alla fine: sulle panche però il sedere sta alla quota delle panche
@@ -903,16 +907,17 @@ function indicizza(g) {
 }
 function materialePersona(P) {
   const m = new THREE.MeshStandardMaterial({ map: mappa, roughness: 0.74, side: THREE.DoubleSide })
-  const uTinte = { value: ZONE.map((z) => tinta(P, z)) }, uViso = { value: (P.viso ?? 0) * 0.25 }, uDisegni = { value: spostaDisegni(P) }
+  const uTinte = { value: ZONE.map((z) => tinta(P, z)) }, uViso = { value: (P.viso ?? 0) * 0.25 }, uDisegni = { value: spostaDisegni(P) }, ferite = m.userData.sangue = nuoveFerite() // src/ferite.js
   m.onBeforeCompile = (s) => {
     materialeGente.onBeforeCompile(s)
     s.uniforms.uTinte = uTinte; s.uniforms.uViso = uViso; s.uniforms.uDisegni = uDisegni
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tinta; uniform vec3 uTinte[${ZONE.length}]; uniform float uViso; uniform vec2 uDisegni[2]; varying vec3 vTinta;`)
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tinta; uniform vec3 uTinte[${ZONE.length}]; uniform float uViso; uniform vec2 uDisegni[2]; varying vec3 vTinta, vRiposo;`)
       .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n if (lucido < -0.5) vMapUv.x += uViso; else if (lucido > 1.22 && lucido < 1.28) vMapUv += uDisegni[0]; else if (lucido > 1.28 && lucido < 1.35) vMapUv += uDisegni[1];\n#endif')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTinta = uTinte[int(tinta + 0.5)];')
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTinta;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vTinta;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTinta = uTinte[int(tinta + 0.5)]; vRiposo = position;')
+    insanguinabile(s, ferite, 'vRiposo') // prima della tinta, che così resta sotto la macchia
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTinta, vRiposo;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vTinta;')
   }
-  m.customProgramCacheKey = () => 'gente-tavolozza'
+  m.customProgramCacheKey = () => 'gente-tavolozza-3'
   return m
 }
 
@@ -1064,11 +1069,11 @@ export function folla() {
     /** Per chi si muove nel mondo aperto: [geometria condivisa fra tutti quelli di quella corporatura, materiale della persona i]. */
     const figura = (i, lod, corpo = corpoPista(i), ferma = false) => {
       let m = materiali.get(i); if (!m) materiali.set(i, (m = materialePersona(vestitoPer(i * 5 + 2, corpoPista(i)))))
-      return [indicizza((ferma ? prontiFermi : pronte).get(`${corpo}:${lod}`)), m]
+      return [indicizza((ferma?.get ? ferma : ferma ? prontiFermi : pronte).get(`${corpo}:${lod}`)), m]
     }
     /** Di che corporatura è lo sciatore `i`: `tavola` e `bimbo` servono a chi decide come si muove. */
     const corporatura = (i, corpo = corpoPista(i)) => CORPI[corpo]
-    return { persona, muoviti, animata, fermati, ferma, figura, festaiolo, camminatore, corporatura, anticipa }
+    return { persona, muoviti, animata, fermati, ferma, figura, festaiolo, camminatore, corporatura, anticipa, corpoPista }
   }))
 }
 
@@ -1113,3 +1118,6 @@ export const attese = []
 export function gruppoDiGente(F, posti) {
   return unisci(F, posti.map((p) => (p.posa === 'riposo' ? { ...p, posa: 'coda' } : p)), 1)
 }
+
+/** Il laboratorio delle figure, per chi inventa mosse nuove con lo stesso corpo (src/figure-azione.js). */
+export const officina = { V, R, verso, cadutaSci, SUOLA, CORPI, PARTE, lato, euler, inclina, piede, dirs, mano, gambe, piantati, impugnati, conSci, piediSci, posaSci, posaTavola, fermoSci, fermoTavola, sedutoTavola, cadutaTavola, seduta, mosseSci, vestito, materialePersona, indicizza, conMosse, giunti, tinta }

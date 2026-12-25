@@ -13,6 +13,7 @@ Racines diventa un gioco a mondo aperto, come i grandi giochi d'azione ma sugli 
 |---|---|---|
 | `sparo` | `{ x, y, z, dx, dy, dz, da: 'tu' o 'carabiniere' }` | armi |
 | `colpito` | `{ chi: 'gente', 'animale', 'carabiniere' o 'tu', rif, x, y, z, vx, vz, come: 'sparo', 'palla' o 'scontro', giu }` | armi, incontri |
+| `botto` | `{ x, y, z, r, forza: 0..1, tipo: 'granata', 'granataNeve' o 'botti' }`: uno scoppio; chi ha oggetti che volano o si rovesciano li muove da qui | armi |
 | `paura` | `{ x, z, r, perche }` | armi, animali |
 | `reato` | `{ tipo: 'sparo', 'ferito', 'animale' o 'rissa', x, z, gravita: 1..3 }` | armi, incontri |
 | `ricercato` | `{ stelle: 0..5 }` | carabinieri |
@@ -56,6 +57,16 @@ Il corpo: `src/scelta-corpo.js` manda `si` e `no` (piegarsi e tenere) e `zaino`.
 `mondo.animali.mira(x, y, z, dx, dy, dz)` torna il primo animale sulla linea, `{ rif, x, y, z, dist, parte }`, o `null`. `parte` è 'testa', 'collo', 'cuore', 'corpo' o 'zampa'. I cani dei rifugi non si mirano né si colpiscono. Poi si manda `colpito` con `chi: 'animale'` e quel `rif`; `giu: true` abbatte, `giu: false` ferisce soltanto, senza `giu` decide il punto.
 
 Gli animali ascoltano `sparo`, `paura` e `colpito`. `mondo.animali.notte` (0..1) accende gli occhi al buio e fa avvicinare i lupi. Nel giro senza fotocamera, nei primi passi e in gara restano sullo sfondo: niente scontri, lupi o abbai. Il sangue segue `io.sangue`.
+
+## Armi, paura, carabinieri
+Tutto passa da `src/azione.js` (`extra.azione`). Chi porta nel mondo qualcuno o qualcosa che si può colpire non deve chiamare niente: basta che si faccia trovare.
+- **Persone fuori dalle piste** (rifugi, incontri): `mondo.persone = { mira(ox, oy, oz, dx, dy, dz, max), vicine(x, z, r, lista) }`; `mira` torna `{ t, y, rif }`, `rif` ha `x y z alto` e, se è un bambino, `bambino: true`: allora il colpo non parte. La persona presa arriva come `colpito` con `chi: 'gente'` e quel `rif`: a farla cadere pensa chi la muove.
+- **Animali**: vedi sopra; arriva `colpito` con `chi: 'animale'`, senza `giu`.
+- **Sangue**: `azione.sangue.schizzo(x, y, z, dx, dy, dz, forza)`, `.macchia(x, z, disegno, larga, lunga, giro, forza, secondi)`, `.striscia(stato, x, z, forza)`. È a numero chiuso e rispetta già `io.sangue`.
+- **Corpi con le ossa** (`src/corpo-vero.js`): entro 28 m carabinieri e sciatori in azione (spaventati o colpiti) prendono un corpo di `persone-corpo.js`, sei per volta al massimo; oltre 34 m tornano a `folla.js`. `azione.veri.veste(n, chi, giunti, dist, dt)` lo dà a una figura, `azione.veri.lascia(n)` lo rende. Le ferite su questi corpi sono `Carne` (`src/ferite-ossa.js`) e seguono la pelle.
+- **Rifugi e animali**: la gente delle terrazze e gli animali cadono da soli; `src/festa-colpita.js` aggiunge ferite, gocce e pozze, anche sopra la pedana. Gli animali tengono le loro ferite sul pelo e decidono quanto è grave; sulla neve il sangue è uno solo. Chi cerca bersagli usa `bestie(mondo, x, z, r)` di `src/armi.js`; `mondo.animali.mira(…)` torna `{ rif, x, y, z, dist, parte }`.
+- Una posa può tenere un'arma con `p.tiene` anche in tavola: `src/tavola-posa.js` lascia libere le braccia tranne in caduta e nelle prese.
+- `azione.occupato` è vero mentre si mira o si viene arrestati; `azione.carabinieri.caccia.stelle` è il livello di ricerca.
 
 ## Persone (feste e terrazze dei rifugi)
 `mondo.persone` c'è da quando nasce il mondo aperto (`src/persone.js`); chi lo usa si accontenta anche se manca (`mondo.persone?.…`). Tutte le quote e le misure sono in metri, nelle coordinate del mondo.
@@ -103,11 +114,13 @@ Basta **una** delle due strade: chiamare `persone.butta(rif, …)`, oppure manda
 ## Misura
 - Scorre sangue, ma i bambini e i gruppi della scuola di sci non si possono mirare né colpire: se si spara, escono di scena. Nessuna tortura, nessuno smembramento.
 - Niente stemmi, marchi o persone vere. I carabinieri si capiscono dalla divisa blu con la banda rossa.
-- Nessun vicolo cieco: senza monete, senza forze o in arresto si riparte sempre, da un rifugio, con la guida che dice dove andare.
+- Nessun vicolo cieco: senza monete, senza forze o in arresto si riparte sempre (da un rifugio; dopo un arresto dalla stazione a valle più vicina), con la guida che dice dove andare.
 - Il quadro resta entro i 60 al secondo del Pixel 10 Pro XL: poche animazioni vicine, il resto semplificato, niente memoria nuova a ogni quadro.
 
 ## Prove su un altro computer
 `CHROME=/percorso/di/chrome ANGOLO=swiftshader node prove/avventura.mjs` (server: `node node_modules/vite/bin/vite.js --port 5410 --strictPort`). Senza queste variabili valgono i percorsi di Windows.
+
+Le prove dell'azione: `node prove/armi.mjs` (oppure solo `conti`, `gioco`, `corpo`, o una parte: `gioco:arresto,fuga`), `node prove/caccia.mjs 30` per la tabella degli inseguimenti, `node prove/armi-foto.mjs cartella sangue caduta caccia` per le foto.
 
 ## Caschi e occhiali (`src/caschi.js`)
 

@@ -156,7 +156,7 @@ export class Posa {
     if (f.gira) for (const v of [o.a, o.su, o.fr, ...o.m, ...o.g, ...o.gi, ...piedi, c]) v.applyQuaternion(q1)
     if (f.gira) { q.premultiply(q1); for (const v of fissi) v.premultiply(q1) }
     const A = (v) => [v.x, v.y, v.z], C = this.C ??= { k: 1, sganci: [0, 0], cadute: [0, 0], sc: [[0, 0, -1], [0, 0, -1]], as: [[0, -1, 0], [0, -1, 0]] }
-    Object.assign(C, { a: A(o.a), su: A(o.su), fr: A(o.fr), m: o.m.map(A), g: o.g.map(A), gi: o.gi.map(A), p: piedi.map(A), te: [f.te[0], f.te[1] * F], fissi, t: d?.caduta ? d.caduta.t : 9, s: d?.caduta?.s ?? 0, lato: F, causa: d?.caduta?.causa })
+    Object.assign(C, { a: A(o.a), su: A(o.su), fr: A(o.fr), m: o.m.map(A), g: o.g.map(A), gi: o.gi.map(A), p: piedi.map(A), te: [f.te[0], f.te[1] * F], fissi, libere: !!d && !d.caduta && !f.w, t: d?.caduta ? d.caduta.t : 9, s: d?.caduta?.s ?? 0, lato: F, causa: d?.caduta?.causa })
     this.T.metti(true); this.tu.applica({ ...p, spigolo: 0, spazza: 0, apre: 0, raccolta: 0, presa: null, caduto: C })
     Object.assign(this.o, { aperti, centro: c, q, z: zeta, gira, rovescia: d?.fakie, curva: f.curva, galla: f.galla, carica: f.carica, scarico: f.scarico }); this.T.segui(this.o)
   }

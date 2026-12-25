@@ -81,6 +81,7 @@ body:not(.aScuola) #casa .foglio { position: absolute; left: 0; right: 0; bottom
 .tasti button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px 2px 8px; border-radius: 20px; background: linear-gradient(180deg, #fff, #e6eefa); box-shadow: 0 5px 0 #b4c5de; color: var(--notte) }
 .tasti button:active { translate: 0 4px; box-shadow: 0 1px 0 #b4c5de } .tasti .ico { width: 34px; height: 34px } .tasti small { font: 700 16px/1 var(--t) }
 #opzVoce .muta { display: none } #opzVoce[aria-pressed=false] { color: #8797b0 } #opzVoce[aria-pressed=false] .muta { display: inline } #opzVoce[aria-pressed=false] .onde { display: none } #opzVoce[aria-pressed=true] { color: var(--bene) }
+#opzSangue .muta { display: none } #opzSangue[aria-pressed=false] { color: #8797b0 } #opzSangue[aria-pressed=false] .muta { display: inline } #opzSangue[aria-pressed=true] { color: #c01824 }
 
 /* ───── Preparazione: la guida all'inquadratura ───── */
 #prepara { background: var(--fondo) }

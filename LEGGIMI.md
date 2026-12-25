@@ -92,6 +92,13 @@ In copertina c’è solo «Entra», che porta nel mondo aperto di Racines. La Sc
 
 **Guida** (`src/guida.js`): rete di piste e impianti, una meta sola alla volta con freccia e metri. Chi resta fermo o fuori pista viene riportato. `src/aiuto.js` rende le cose più facili dopo ogni caduta e torna indietro sciando bene. `src/primi-passi.js` insegna i sei gesti la prima volta.
 
+**L'azione** (`src/azione.js`, solo nel mondo aperto: mai a Scuola, nel giro dimostrativo, nei primi passi o in gara). Dai cubi «?», circa uno su quattro, escono armi e cose da lanciare: fucile da caccia, doppietta, carabina da biathlon, sparaneve (`src/armi.js`), granata, bomba di neve, scatola di botti (`src/granate.js`). Si mira con le braccia tese avanti e si spara tirando indietro una mano (`Fucile` in `src/gesti.js`), oppure con i comandi del joystick; mirando il tempo rallenta un po' e la canna scivola piano verso il bersaglio. I modelli si rifanno con Blender: `python strumenti/armi.py public/armi`, `python strumenti/mezzi.py public/mezzi`.
+- *Chi viene colpito* (`src/panico.js`, pose in `src/figure-azione.js`) cade secondo dove arriva il colpo, quanto andava forte e quanto è ripido; poi resta giù, si siede o se ne va zoppicando. Il sangue (`src/sangue.js` sulla neve, `src/ferite.js` addosso, disegni in `public/sangue.webp` da `strumenti/sangue.py`) nasce nel punto vero della ferita, si allarga, cola e lascia la striscia; si spegne dalla cartina.
+- *Bambini, allievi e maestri* non si possono mirare, il colpo non parte se sono sulla linea, nessuno scoppio li tocca; al primo sparo lasciano la pista e per un po' non tornano.
+- *Da vicino* (meno di 28 m) carabinieri e sciatori spaventati o colpiti hanno il corpo con le ossa delle terrazze (`src/corpo-vero.js`), e il sangue segue la pelle vera (`src/ferite-ossa.js`); ai rifugi ci pensa `src/festa-colpita.js`.
+- *Gli altri* urlano, si accucciano, alzano le mani, buttano i bastoni, scappano, filmano, telefonano ai carabinieri. La paura passa da uno all'altro e poi si calma.
+- *I carabinieri* (`src/carabinieri.js`, il cervello in `src/inseguimento.js`, i mezzi in `src/mezzi.js`): livello da 0 a 5 secondo quello che fai e chi ti ha visto. Prima intimano l'alt; dal quarto livello motoslitta e spari, al quinto l'elicottero. Si seminano nel bosco, nelle vie segrete, in seggiovia, col tempo o cambiando tuta. Presi o a mani alzate: manette, multa in monete, armi via, si riparte dalla stazione a valle.
+
 ## Ritardo
 Dalla fotocamera allo sciatore: `src/posa.js` e `src/posa.worker.js` (le immagini vanno dritte al riconoscimento, sempre e solo la più nuova, senza passare dalla pagina che disegna; se il browser non lo permette si torna alla copia dal video), `src/corpo.js` (punti seguiti da `src/segui.js`, misure, dove sei adesso), `src/scorri.js` (da una lettura all'altra senza scalini).
 
@@ -137,6 +144,8 @@ Edifici: `node prove/rifugi.mjs cartella [nomi] [viste]` fotografa ogni rifugio 
 - `node prove/contatti.mjs`: in ogni posa sci, tavola e suole toccano la neve, la gamba sta nello scarpone e non ci sono buchi (`FINE=1` o `2` per i livelli leggeri)
 - `node prove/attrezzi.mjs cartella [viste]`: foto di sci, tavole, scarponi e attacchi da 0,6, 2 e 6 m (`ID=laguna` per un disegno dell'armadio)
 - `node prove/zaini.mjs`: gli zaini in tutte le pose (niente cinghie dentro la giacca o per aria, niente braccia nel sacco)
+
+`node prove/armi.mjs` prova armi, sangue, paura, carabinieri, fuga e arresto (con `conti` bastano pochi secondi e non serve il server); `node prove/caccia.mjs 30` simula gli inseguimenti sul rilievo vero.
 
 ## Licenze di terzi
 

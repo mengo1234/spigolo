@@ -1,6 +1,7 @@
 // I disegni degli edifici, tutti nostri (nessuna immagine copiata): le trame dei muri vengono da strumenti/muri.py, qui si fanno le stanze
 // dietro ai vetri, le tende, gli intagli dei balconi, i rami d'abete, le lavagne e le scritte. E i pochi materiali che li usano:
 // uno solo ("muratura") per legni, pietre, tinte, metalli e neve, così un rifugio intero costa una manciata di disegni.
+import { nomeFinto } from './insegne.js'
 import * as THREE from 'three'
 
 import { ADESSO, fissa } from './edifici-livelli.js'
@@ -286,8 +287,8 @@ const gotico = (t) => {
   return gotiche ? [...t].map((c) => (c >= 'A' && c <= 'Z' ? String.fromCodePoint(0x1D56C + c.charCodeAt(0) - 65) : c >= 'a' && c <= 'z' ? String.fromCodePoint(0x1D586 + c.charCodeAt(0) - 97) : c)).join('') : t
 }
 /** Una scritta: `stile` = piena, incisa (scavata nel legno), rilievo (lettere riportate), gotica; `fondo` la tavola dietro. */
-function dipingi(k, testo, W, H, { fondo = null, colore = '#4a2d18', tavola = false, serif = false, corsivo = false, stile = 'piena', abete = false, sotto = null }) {
-  const go = stile === 'gotica' && gotico(testo) !== testo, tipo = (f) => `${corsivo ? 'italic ' : ''}${go ? 400 : 700} ${f}px ${serif || stile === 'gotica' ? 'Georgia, "Noto Serif", serif' : '"Barlow Condensed", sans-serif'}`, T = stile === 'gotica' ? gotico(testo) : testo
+function dipingi(k, vero, W, H, { fondo = null, colore = '#4a2d18', tavola = false, serif = false, corsivo = false, stile = 'piena', abete = false, sotto = null }) {
+  const testo = nomeFinto(vero), go = stile === 'gotica' && gotico(testo) !== testo, tipo = (f) => `${corsivo ? 'italic ' : ''}${go ? 400 : 700} ${f}px ${serif || stile === 'gotica' ? 'Georgia, "Noto Serif", serif' : '"Barlow Condensed", sans-serif'}`, T = stile === 'gotica' ? gotico(testo) : testo
   if (fondo) {
     k.save(); k.beginPath()
     if (tavola) { const a = H * 0.05, r = H * 0.24, onda = (x0, x1, y, s) => k.bezierCurveTo(x0 + (x1 - x0) * 0.3, y + s * a, x0 + (x1 - x0) * 0.7, y - s * a * 0.7, x1, y); k.moveTo(r, a); onda(r, W - r, a, 0.8); for (const [x0, l] of [[W, 1], [0, -1]]) { if (l < 0) onda(W - r, r, H - a, -0.8); const b = x0 - l * r, c = x0 - l * r * 0.55; k.quadraticCurveTo(c, l > 0 ? a : H - a, c, l > 0 ? H * 0.24 : H * 0.76); k.quadraticCurveTo(x0, l > 0 ? H * 0.3 : H * 0.7, x0 - l * 2, H / 2); k.quadraticCurveTo(x0, l > 0 ? H * 0.7 : H * 0.3, c, l > 0 ? H * 0.76 : H * 0.24); k.quadraticCurveTo(c, l > 0 ? H - a : a, b, l > 0 ? H - a : a) } k.closePath() } else k.rect(0, 0, W, H) // la tavola ha le teste sagomate a punta

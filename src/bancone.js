@@ -1,5 +1,6 @@
 // Il bancone dell'oste: una casetta di legno davanti a ogni rifugio, con le bottiglie, la lanterna e chi serve. È uno solo e si sposta
 // al rifugio più vicino: quattro chiamate di disegno in tutto. Il cerchio d'ambra sulla neve dice dove fermarsi.
+import { nomeFinto } from './insegne.js'
 import * as THREE from 'three'
 import { caso, nuvole, F, scolpisci, velo, tornio, pallina, pezzo, filo, materia, fondiMaterie, poni, ricco } from './scultura.js'
 import { Oste } from './oste.js'
@@ -165,7 +166,7 @@ this.fuoco = new THREE.Mesh(braci(), new THREE.MeshBasicMaterial({ color: new TH
   sposta(p) {
     if (this.qui === p) return; this.qui = p; const M = this.mondo, G = this.G
     if (p.visto === undefined) { const y = M.altezza(p.x, p.z), h = neveVista(M, { x: p.x, y, z: p.z, rot: p.rot, w: 2, d: 2 }, 2); p.visto = y + h(0, TU); p.casa = Math.max(y + h(0, 0), y + h(-1, 0), y + h(1, 0), p.visto - 0.12) }
-    G.position.set(p.x, Math.min(p.casa, p.visto + 0.18), p.z); G.rotation.y = p.rot; this.insegna.userData.scrivi(p.nome); this.segno.position.set(p.tu[0], p.visto + 0.05, p.tu[1])
+    G.position.set(p.x, Math.min(p.casa, p.visto + 0.18), p.z); G.rotation.y = p.rot; this.insegna.userData.scrivi(nomeFinto(p.nome)); this.segno.position.set(p.tu[0], p.visto + 0.05, p.tu[1])
   }
 
   /** gesto: 'calmo', 'saluta', 'aspetta'. Servire e brindare: src/oste.js. */

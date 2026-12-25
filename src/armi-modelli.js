@@ -1,0 +1,104 @@
+// Le armi e i mezzi del mondo vivo: scolpiti in Blender (strumenti/armi.py), qui prendono i materiali. Nessuna marca vera.
+// Assi: la canna guarda −z, y in su, l'origine è nel pugno destro. Unità: metri. Una maglia per materiale, ombre delle fessure sui vertici.
+import * as THREE from 'three'
+import { Banco } from './attrezzi.js'
+import { cruscotto, manometro, pelleElicottero, pelleMotoslitta, similpelle } from './pelli-mezzi.js'
+
+const caso = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x) }
+const tela = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); f(x, w, h); return c }
+const trama = (c, colore = false, u = 1, v = u) => { const t = new THREE.CanvasTexture(c); if (colore) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(u, v); t.anisotropy = 8; return t }
+/** Da un'altezza (grigi) alla mappa delle normali. */
+function rilievo(c, forza) {
+  const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, H = (x, y) => d[(((y + h) % h) * w + (x + w) % w) * 4] / 255
+  return tela(w, h, (x) => { const I = x.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = (H(i - 1, j) - H(i + 1, j)) * forza, b = (H(i, j + 1) - H(i, j - 1)) * forza, l = Math.hypot(a, b, 1), k = (j * w + i) * 4; I.data[k] = (a / l * 0.5 + 0.5) * 255; I.data[k + 1] = (-b / l * 0.5 + 0.5) * 255; I.data[k + 2] = (1 / l * 0.5 + 0.5) * 255; I.data[k + 3] = 255 } x.putImageData(I, 0, 0) })
+}
+
+// ───────── Le trame, disegnate una volta: noce fiammato, betulla, zigrinatura a rombi, incisioni, neve, cuoio
+function legno(fondo, vena, chiaro, fiamma, seme) {
+  return tela(1024, 512, (x, W, H) => {
+    x.fillStyle = fondo; x.fillRect(0, 0, W, H); const s = (n) => caso(n + seme * 97)
+    const riga = (y0, k, col, alfa, largo) => { x.strokeStyle = col; x.globalAlpha = alfa; x.lineWidth = largo; x.beginPath(); for (let u = 0; u <= W; u += 8) { const a = u / W * 6.2832, n1 = 46 * Math.exp(-(((u - 330) / 95) ** 2)) * Math.exp(-(((y0 - 210) / 90) ** 2)) * Math.sign(y0 - 210), y = y0 + 9 * Math.sin(a + k) + 5 * Math.sin(2 * a + k * 1.7) + n1; x[u ? 'lineTo' : 'moveTo'](u, y) } x.stroke() }
+    for (let i = 0; i < 26; i++) riga(s(i) * H, s(i + 7) * 6, i % 2 ? vena : chiaro, 0.1 + 0.16 * s(i + 3), 10 + 34 * s(i + 5)) // le bande larghe
+    for (let i = 0; i < 230; i++) riga(s(i + 50) * H, s(i + 9) * 6, i % 4 ? vena : chiaro, 0.07 + 0.22 * s(i + 70), 0.5 + 1.7 * s(i + 90))
+    if (fiamma) for (let i = 0; i < 46; i++) { const u = s(i + 200) * W, l = 20 + 46 * s(i + 210), g = x.createLinearGradient(u, 0, u + l, 0); g.addColorStop(0, 'rgba(255,214,150,0)'); g.addColorStop(0.5, `rgba(255,214,150,${fiamma * (0.4 + s(i + 220))})`); g.addColorStop(1, 'rgba(255,214,150,0)'); x.globalAlpha = 1; x.fillStyle = g; x.save(); x.transform(1, 0, 0.35 * (s(i) - 0.5), 1, 0, 0); x.fillRect(u - 20, 0, l + 40, H); x.restore() } // il marezzo che cambia con la luce
+    x.fillStyle = vena; for (let i = 0; i < 4200; i++) { x.globalAlpha = 0.12 + 0.3 * s(i + 11); x.fillRect(s(i + 300) * W, s(i + 4600) * H, 4 + 15 * s(i + 5), 0.7 + 0.5 * s(i)) } x.globalAlpha = 1 // i pori
+  })
+}
+const rombi = () => tela(256, 256, (x, W) => { const I = x.createImageData(W, W), n = 8; for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const u = Math.abs((((i / W * n + j / W * n) % 1) + 1) % 1 - 0.5) * 2, v = Math.abs((((i / W * n - j / W * n) % 1) + 1) % 1 - 0.5) * 2, h = Math.min(1 - u, 1 - v), k = (j * W + i) * 4, g = 255 * Math.min(1, h * 1.7) * 0.85; I.data[k] = I.data[k + 1] = I.data[k + 2] = g; I.data[k + 3] = 255 } x.putImageData(I, 0, 0) })
+const riccioli = () => tela(512, 512, (x, W) => { // girali d'acanto incisi, inventati
+  x.fillStyle = '#b8b8b8'; x.fillRect(0, 0, W, W); x.lineCap = 'round'; const voluta = (cx, cy, r, v, f) => { for (const [c, w] of [['#303030', 5], ['#f4f4f4', 1.6]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (let t = 0; t < 4.4 * Math.PI; t += 0.12) { const q = r * (1 - t / (4.6 * Math.PI)); x[t ? 'lineTo' : 'moveTo'](cx + Math.cos(t * v + f) * q + (c === '#f4f4f4' ? 1.5 : 0), cy + Math.sin(t * v + f) * q + (c === '#f4f4f4' ? 1.5 : 0)) } x.stroke() } for (let k = 0; k < 7; k++) { const a = f + k * 0.75 * v, px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r; x.strokeStyle = '#3a3a3a'; x.lineWidth = 3; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + Math.cos(a) * r * 0.5, py + Math.sin(a) * r * 0.2, px + Math.cos(a + 0.5 * v) * r * 0.55, py + Math.sin(a + 0.5 * v) * r * 0.55); x.stroke() } }
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) voluta(64 + i * 128, 64 + j * 128, 44, (i + j) % 2 ? 1 : -1, i * 1.3 + j)
+  for (let i = 0; i < 1600; i++) { x.fillStyle = caso(i) > 0.5 ? '#8c8c8c' : '#dedede'; x.fillRect(caso(i + 1) * W, caso(i + 2) * W, 1.4, 1.4) }
+})
+const grana = (n, a, b, w = 256, lungo = 1) => tela(w, w, (x) => { x.fillStyle = '#808080'; x.fillRect(0, 0, w, w); for (let i = 0; i < n; i++) { const g = 128 + (caso(i) - 0.5) * a; x.fillStyle = `rgb(${g},${g},${g})`; const r = b * (0.4 + caso(i + 3)); x.beginPath(); x.ellipse(caso(i + 5) * w, caso(i + 9) * w, r * lungo, r, 0, 0, 7); x.fill() } })
+const tessuto = () => tela(128, 128, (x) => { x.fillStyle = '#777'; x.fillRect(0, 0, 128, 128); for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) { x.fillStyle = (i + j) % 2 ? '#aaa' : '#555'; x.fillRect(i * 4, j * 4, 3, 3) } })
+
+let M = null
+/** I materiali, per nome come escono dal modellatore. `vertexColors` porta l'ombra delle fessure. */
+export function materiali() {
+  if (M) return M
+  const std = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o }), fis = (o) => new THREE.MeshPhysicalMaterial({ vertexColors: true, ...o }), N = (t, k) => ({ normalMap: t, normalScale: new THREE.Vector2(k, k) })
+  const noce = trama(legno('#5d3216', '#1f0f06', '#8f5628', 0.045, 1), true, 1.15, 1), betulla = trama(legno('#d2a56a', '#91602f', '#f0d6a4', 0.05, 2), true, 1.15, 1), R = trama(rilievo(rombi(), 3.2), false, 16, 11), fine = trama(rilievo(grana(5200, 90, 1.1, 256, 9), 0.7), false, 5, 9)
+  const cuoio = trama(rilievo(grana(2600, 120, 3), 1.2), false, 10, 8), buccia = trama(rilievo(grana(5200, 90, 1.5), 0.8), false, 7, 7), cristalli = trama(rilievo(grana(5200, 160, 2.2), 1.6), false, 8, 6), inciso = trama(rilievo(riccioli(), 2.6), false, 2.2, 2.2)
+  M = {
+    noce: fis({ map: noce, roughness: 0.44, clearcoat: 0.42, clearcoatRoughness: 0.34, ...N(fine, 0.25) }), ebano: fis({ color: 0x17100c, roughness: 0.36, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
+    zigrino: std({ map: noce, color: 0xb59a88, roughness: 0.7, ...N(R, 1.1) }), zigrino_b: std({ map: betulla, color: 0xbfae98, roughness: 0.7, ...N(R, 1) }), zigrino_n: std({ color: 0x17191c, roughness: 0.72, ...N(R, 1.1) }), zigrino_f: std({ color: 0xaab0b6, metalness: 0.9, roughness: 0.4, ...N(R, 0.9) }),
+    betulla: fis({ map: betulla, roughness: 0.4, clearcoat: 0.55, clearcoatRoughness: 0.24, ...N(fine, 0.2) }),
+    brunito: std({ color: 0x3a424e, metalness: 0.86, roughness: 0.36, ...N(fine, 0.22) }), scuro: std({ color: 0x15171a, metalness: 0.55, roughness: 0.46, ...N(buccia, 0.18) }), acciaio: std({ color: 0xbfc5cb, metalness: 0.96, roughness: 0.24, ...N(fine, 0.2) }), argento: std({ color: 0xc9c5b8, metalness: 0.92, roughness: 0.3 }), inciso: std({ color: 0xc6c1b2, metalness: 0.9, roughness: 0.33, ...N(inciso, 0.9) }), ottone: std({ color: 0xc9973f, metalness: 0.95, roughness: 0.24 }),
+    nero: std({ color: 0x0f1113, roughness: 0.55 }), polimero: std({ color: 0x17191c, roughness: 0.6, ...N(buccia, 0.5) }), gomma: std({ color: 0x17181a, roughness: 0.88, ...N(buccia, 0.6) }), cuoio: std({ color: 0x5b3216, roughness: 0.66, ...N(cuoio, 0.6) }), tessuto: std({ color: 0x16181c, roughness: 0.95, ...N(trama(rilievo(tessuto(), 1.4), false, 20, 14), 0.8) }), corda: std({ color: 0x1b1c1f, roughness: 0.95 }), cartone: std({ color: 0xb98a55, roughness: 0.92 }), carta: std({ color: 0xc31f2c, roughness: 0.62 }),
+    lente: fis({ color: 0x081022, roughness: 0.03, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.02, iridescence: 0.9, iridescenceIOR: 1.7, emissive: 0x1a0f3c, emissiveIntensity: 0.35, vertexColors: false }), lente_r: fis({ color: 0x07140f, roughness: 0.03, metalness: 0.35, clearcoat: 1, iridescence: 0.7, vertexColors: false }), buio: new THREE.MeshStandardMaterial({ color: 0x030304, roughness: 1, side: THREE.DoubleSide }),
+    rosso: fis({ color: 0xc4161f, roughness: 0.3, clearcoat: 0.7 }), azzurro: fis({ color: 0x1597aa, roughness: 0.3, clearcoat: 0.7, side: THREE.DoubleSide }), vernice: fis({ color: 0x1596a8, roughness: 0.32, clearcoat: 0.85, clearcoatRoughness: 0.12, ...N(buccia, 0.05), side: THREE.DoubleSide }), giallo: fis({ color: 0xf5b51c, roughness: 0.34, clearcoat: 0.6 }), bianco_v: fis({ color: 0xe9edf0, roughness: 0.34, clearcoat: 0.7 }),
+    neve: std({ color: 0xf5f9ff, roughness: 0.96, emissive: 0x2c4468, emissiveIntensity: 0.25, ...N(cristalli, 0.7) }), verde: std({ color: 0x3f4c2b, roughness: 0.56, metalness: 0.3, ...N(buccia, 0.35) }), quadrante: std({ map: trama(manometro(), true), roughness: 0.4 }), scintilla: new THREE.MeshBasicMaterial({ color: 0xffc050, toneMapped: false }),
+    // i mezzi: blu con la banda rossa, vetri, fari e lampeggianti
+    blu: fis({ color: 0x14285a, roughness: 0.34, clearcoat: 0.9, clearcoatRoughness: 0.08 }), rosso_v: fis({ color: 0xc01824, roughness: 0.34, clearcoat: 0.8, side: THREE.DoubleSide }), vetro: fis({ color: 0x0b1218, roughness: 0.05, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.72, side: THREE.DoubleSide }),
+    faro: std({ color: 0xf4f7ff, roughness: 0.15, emissive: 0xdfeaff, emissiveIntensity: 0.9 }), luce_r: std({ color: 0xd01a1a, roughness: 0.25, emissive: 0xff1a10, emissiveIntensity: 0.7 }), lampeggiante: std({ color: 0x1c4cff, roughness: 0.18, emissive: 0x1f55ff, emissiveIntensity: 1.2 }),
+    vetro_c: fis({ color: 0xdfe8f0, roughness: 0.03, clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, vertexColors: false }), arancio: std({ color: 0xff7a12, roughness: 0.25, emissive: 0xff5a00, emissiveIntensity: 0.25 }), luce_v: std({ color: 0x18b34a, roughness: 0.25, emissive: 0x10ff50, emissiveIntensity: 0.6 }), bianco_l: std({ color: 0xffffff, roughness: 0.2, emissive: 0xffffff, emissiveIntensity: 0.8 }),
+    specchio: std({ color: 0xe6edf4, metalness: 1, roughness: 0.03, vertexColors: false }), scarico: std({ color: 0x7a6654, metalness: 0.9, roughness: 0.42, ...N(fine, 0.4) }), pala: std({ color: 0x2a2d31, roughness: 0.5, metalness: 0.15, ...N(buccia, 0.12) }), tuta_p: std({ color: 0x1c2c52, roughness: 0.92 }),
+  }
+  // le pelli dei mezzi sono tele grandi: si disegnano solo quando il primo mezzo arriva davvero
+  const dopo = (nome, f) => Object.defineProperty(M, nome, { configurable: true, enumerable: true, get() { const v = f(); Object.defineProperty(M, nome, { value: v, enumerable: true }); return v } })
+  const verniciata = (f, k) => () => { const { colore, rilievo: r } = f(); return fis({ map: trama(colore, true), roughness: 0.36, clearcoat: 0.9, clearcoatRoughness: 0.09, ...N(trama(rilievo(r, 1.6)), k) }) }
+  dopo('pelle_m', verniciata(pelleMotoslitta, 0.6)); dopo('pelle_e', verniciata(pelleElicottero, 0.7)); dopo('sella', () => std({ color: 0x15171a, roughness: 0.62, ...N(trama(rilievo(similpelle(), 1.5)), 0.7) }))
+  dopo('cruscotto', () => { const t = trama(cruscotto(), true); return std({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.55, roughness: 0.25, vertexColors: false }) })
+  return M
+}
+
+// ───────── Dal file alla scena
+const FILE = new Map(), radice = () => import.meta.env?.BASE_URL ?? '/'
+/** Scarica e scompone un modello (una volta sola). Parti: [materiale, geometria]. */
+export function scarica(id, dove = 'armi') {
+  if (!FILE.has(id)) FILE.set(id, Promise.all([fetch(`${radice()}${dove}/${id}.json`).then((r) => { if (!r.ok) throw new Error(`${id}: ${r.status}`); return r.json() }), fetch(`${radice()}${dove}/${id}.bin`).then((r) => r.arrayBuffer())]).then(([T, b]) => {
+    let o = 0; const leggi = (Q, n) => { const a = new Q(b, o, n); o += a.byteLength; return a }
+    const parti = T.parti.map(({ m, v, i }) => {
+      const q = leggi(Uint16Array, v * 4), n = leggi(Int8Array, v * 4), u = leggi(Float32Array, v * 2), I = v < 65536 ? leggi(Uint16Array, i) : leggi(Uint32Array, i); o = Math.ceil(o / 4) * 4
+      const P = new Float32Array(v * 3), C = new Uint8Array(v * 4); for (let k = 0; k < v; k++) { for (let j = 0; j < 3; j++) P[k * 3 + j] = T.min[j] + q[k * 4 + j] / 65535 * T.passo[j]; C[k * 4] = C[k * 4 + 1] = C[k * 4 + 2] = q[k * 4 + 3] >> 8; C[k * 4 + 3] = 255 }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); return [m, g]
+    })
+    const punti = {}; for (const k of ['bocca', 'calcio', 'avanti', 'espelle', 'sella', 'dietro', 'mani', 'piedi', 'lampo', 'rotore', 'coda', 'faro']) if (T[k]) punti[k] = new THREE.Vector3(...T[k]); for (const k of ['doppia', 'grossa', 'raggio']) punti[k] = T[k]
+    return { parti, punti, dati: T }
+  }).catch((e) => { FILE.delete(id); throw e })) // senza rete si riprova la volta dopo
+  return FILE.get(id)
+}
+/** Il gruppo pronto: compare appena il file è arrivato; in `userData` i punti che servono (bocca, calcio, avanti, espelle). */
+export function modello(id, dove = 'armi') {
+  const g = new THREE.Group(); g.userData = { id, pronto: scarica(id, dove).then(({ parti, punti }) => { Object.assign(g.userData, punti); const m = materiali(); for (const [n, q] of parti) { const o = new THREE.Mesh(q, m[n] ?? m.nero); o.castShadow = o.receiveShadow = true; o.name = n; o.userData.condivisa = true; g.add(o) } return g }) }
+  g.userData.pronto.catch((e) => console.warn('[armi]', e)); return g
+}
+
+// ───────── I bossoli e la vampa
+/** Bossolo: d = 'cartuccia' (plastica rossa e fondello) o 'bossolo' d'ottone. Centrato, lungo y. */
+export function bossolo(d) {
+  const m = materiali(), B = new Banco()
+  if (d === 'cartuccia') { B.metti(new THREE.CylinderGeometry(0.0095, 0.0095, 0.048, 12, 1, true), m.rosso, 0, 0.008, 0); B.metti(new THREE.CylinderGeometry(0.0102, 0.0102, 0.018, 12), m.ottone, 0, -0.024, 0) } else B.metti(new THREE.LatheGeometry([[0, -0.028], [0.0062, -0.028], [0.0062, -0.024], [0.0058, 0.012], [0.0042, 0.018], [0.0042, 0.028]].map(([r, y]) => new THREE.Vector2(r, y)), 12), m.ottone)
+  const g = B.monta(new THREE.Group()); g.traverse((o) => { if (o.isMesh) o.geometry.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(o.geometry.attributes.position.count * 3).fill(255), 3, true)) }); return g
+}
+/** La vampa: quattro lingue e un cuore, disegnate una volta. */
+export function vampa() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.translate(128, 128); x.globalCompositeOperation = 'lighter'
+  for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283 + caso(i) * 0.5, l = 62 + 62 * caso(i + 3), w = 13 + 13 * caso(i + 5), g = x.createLinearGradient(0, 0, l, 0); g.addColorStop(0, 'rgba(255,236,180,.95)'); g.addColorStop(0.4, 'rgba(255,168,60,.7)'); g.addColorStop(1, 'rgba(200,60,10,0)'); x.save(); x.rotate(a); x.fillStyle = g; x.beginPath(); x.moveTo(0, -w); x.quadraticCurveTo(l * 0.6, -w * 0.5, l, 0); x.quadraticCurveTo(l * 0.6, w * 0.5, 0, w); x.fill(); x.restore() }
+  const r = x.createRadialGradient(0, 0, 4, 0, 0, 62); r.addColorStop(0, 'rgba(255,255,245,1)'); r.addColorStop(0.4, 'rgba(255,220,130,.85)'); r.addColorStop(1, 'rgba(255,120,30,0)'); x.fillStyle = r; x.fillRect(-128, -128, 256, 256)
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
+  const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }), G = new THREE.Group()
+  G.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m)); for (const a of [0, Math.PI / 2]) { const o = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.62), m); o.rotation.set(0, Math.PI / 2, 0); o.rotation.order = 'ZYX'; o.rotation.z = a; o.position.z = -0.55; G.add(o) }
+  G.userData.m = m; G.visible = false; return G
+}
