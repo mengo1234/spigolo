@@ -36,6 +36,14 @@ export function vetrina(scena, x, z, dt) {
   const w = innerWidth, h = innerHeight; if (L) scena.c.setViewOffset(w, h, 0, h * 0.27, w, h); else scena.c.setViewOffset(w, h, w * 0.27, 0, w, h)
 }
 
+/** La camera dell'armadio: vicino a quello che stai scegliendo (`scena.capo`: la fila dell'armadio) [quota, distanza, alzata]. Il pannello copre il resto dello schermo. */
+const VICINO = { sci: [0.3, 3.1, 0.75], tavola: [0.3, 3.1, 0.75], scarponi: [0.2, 1.75, 0.45], morbidi: [0.22, 1.75, 0.45], testa: [1.42, 1.9, 0.1], occhiali: [1.44, 1.6, 0.05] }
+export function armadio(scena, x, z, dt) {
+  const L = scena.verticale, [q, D, su] = VICINO[scena.capo] ?? [0.86, 5.2, 0.4], a = 0.55 + 0.4 * Math.sin(scena.t * 0.35), y = scena.mondo.altezza(x, z), w = innerWidth, h = innerHeight, k = L ? 1.12 : 1
+  scena.inquadra(V(x + Math.sin(a) * D * k, y + q + su, z - Math.cos(a) * D * k), V(x, y + q, z), dt, 5, 0)
+  if (L) scena.c.setViewOffset(w, h, 0, h * 0.29, w, h); else scena.c.setViewOffset(w, h, w * 0.23, 0, w, h)
+}
+
 /** In seggiovia: un piede solo legato. Prende il posto di tu.applica in salita.js. */
 export function siedi(scena, p, alzato, scende = 0, cabina = false) {
   if (scena.d?.attrezzo !== 'tavola') { togliTavola(scena); scena.tu.applica(p); return }

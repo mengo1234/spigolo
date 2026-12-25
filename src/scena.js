@@ -26,7 +26,7 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
   vec3 c=NeutralToneMapping(color); float l=dot(c,vec3(.2126,.7152,.0722)); c=max(vec3(0.),mix(vec3(l),c,1.09)); c=mix(c,c*c*(3.-2.*c),.27);
   return c*mix(vec3(.955,.99,1.055),vec3(1.072,1.008,.918),smoothstep(.14,.72,l)); }`)
 
-import { casaTavola, inTavola, sciaTavola, togliTavola, vetrina } from './tavola-scena.js'
+import { armadio, casaTavola, inTavola, sciaTavola, togliTavola, vetrina } from './tavola-scena.js'
 
 export class Scena {
   constructor(tela) {
@@ -209,11 +209,13 @@ export class Scena {
       this.maestro.applica(posaIdeale(0)); this.maestro.colloca(x, z - 2.1, this.mondo, 0)
       const y = this.mondo.altezza(x, z), D = lato ? 6.6 : 5
       this.inquadra(V(x - D, y + 1.0, z - 1.05), V(x, y + (lato ? 0.4 : 1.15), z - 1.05), dt, 3, 0)
+    } else if (this.solo) { // l'armadio: ai piedi quello che scegli, e la camera ci va vicino
+      if (!casaTavola(this, posaIdeale(0))) this.tu.applica({ ...this.tua, spigolo: this.spC, rotta: 0, tempo: this.t }); this.tu.colloca(x, z, this.mondo, 0); armadio(this, x, z, dt)
     } else {
-      this.tu.applica({ ...this.tua, spigolo: this.spC, rotta: 0 }); this.tu.colloca(x + (this.solo ? 0 : 0.95), z, this.mondo, 0)
+      this.tu.applica({ ...this.tua, spigolo: this.spC, rotta: 0 }); this.tu.colloca(x + 0.95, z, this.mondo, 0)
       this.maestro.applica(posaIdeale(this.spC)); this.maestro.colloca(x - 0.95, z, this.mondo, 0)
-      const a = Math.PI + 0.5 * Math.sin(this.t * 0.35), D = (lato ? 8.2 : 5.6) * (this.solo ? 0.62 : 1), y = this.mondo.altezza(x, z)
-      this.inquadra(V(x + Math.sin(a) * D, y + 0.9 , z + Math.cos(a) * D), V(x, y + (lato ? (this.solo ? -0.75 : -1.6) : 0.6), z), dt, 3, 0)
+      const a = Math.PI + 0.5 * Math.sin(this.t * 0.35), D = lato ? 8.2 : 5.6, y = this.mondo.altezza(x, z)
+      this.inquadra(V(x + Math.sin(a) * D, y + 0.9 , z + Math.cos(a) * D), V(x, y + (lato ? -1.6 : 0.6), z), dt, 3, 0)
       if (!lato) this.c.setViewOffset(innerWidth, innerHeight, innerWidth * 0.17, 0, innerWidth, innerHeight)
     }
   }

@@ -99,8 +99,8 @@ function casa(scuola = false) {
 // public/attrezzi/armadio.webp: una fotografia per capo, in quest'ordine (la fa prove/caschi.mjs ritratti)
 const RITRATTI = [...ARMADIO.testa, ...ARMADIO.occhiali].map((q) => q.id)
 /** La pagina dello sciatore: grado, sfida, traguardi e armadio. Si torna da dove si era venuti. */
-function mio(torna = casa) {
-  schermo('mio'); scena.vaiConfronto(posaIdeale(0), 0, true); const E = $('mioFoglio'), alto = E.scrollTop
+function mio(torna = casa, ancora = false) {
+  schermo('mio'); if (!ancora) { scena.capo = null; scena.inPiedi = io; scena.vaiConfronto(posaIdeale(0), 0, true) } const E = $('mioFoglio'), alto = E.scrollTop
   const riga = (t, fatto) => `<li class="${fatto ? 'fatto' : ''}">${ico(t.figura)}<span>${t.nome}</span><b>${fatto ? '✓' : t.fino > 1 ? `${String(t.n).replace('.', ',')}/${t.fino}` : ''}</b><i style="width:${Math.min(100, t.n / t.fino * 100)}%"></i></li>`, sf = pro.sfida(), fila = pro.fila()
   E.innerHTML = `<div class="grado"><h2>${pro.nomeGrado}</h2><span>${ico('stella')}${pro.stelle()}</span><span>${ico('moneta')}${io.monete ?? 0}</span></div>
     <h3 class="t">Sfida di oggi${fila > 1 ? ` · ${fila} giorni di fila` : ''}</h3><ul class="traguardi oro">${riga(sf, sf.fatta)}</ul>
@@ -111,7 +111,7 @@ function mio(torna = casa) {
       const b = document.createElement('button'), esa = (c) => (typeof c === 'number' ? '#' + c.toString(16).padStart(6, '0') : c), tinte = f === 'tuta' && [q.c.giacca, q.c.spalle, q.c.pantaloni, q.c.filo].map(esa)
       b.className = `capo ${q.addosso ? 'addosso' : ''} ${q.chiuso && !q.mio ? 'chiuso' : ''}`; b.ariaPressed = q.addosso
       b.innerHTML = `${tinte ? `<i class="tinta ${f}" style="--1:${tinte[0]};--2:${tinte[1]};--3:${tinte[2]};--4:${tinte[3]}"></i>` : f === 'testa' || f === 'occhiali' ? `<i class="ritratto" style="--n:${RITRATTI.indexOf(q.id)};--t:${RITRATTI.length}"></i>` : figurina(f, q.id)}<span>${q.nome}</span><small>${q.addosso ? '✓' : q.mio ? 'Metti' : q.chiuso ? `Grado ${q.da + 1}` : `${ico('moneta')}${q.costa}`}</small>`
-      b.onclick = () => { const e = pro.prendi(f, q.id); if (f === 'sci' || f === 'scarponi') scena.inPiedi = { attrezzo: 'sci' }; else if (f === 'tavola' || f === 'morbidi') scena.inPiedi = { attrezzo: 'tavola', guardia: io.guardia }; if (e === 'caro' || e === 'chiuso') { suono.correggi(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return } suono.avvia(); suono.nota(e === 'comprato' ? 1046 : 784, 0.15); vestiti(); if (e === 'comprato') festa(); mio(torna) }
+      b.onclick = () => { const e = pro.prendi(f, q.id); scena.capo = f; if (f === 'sci' || f === 'scarponi') scena.inPiedi = { attrezzo: 'sci' }; else if (f === 'tavola' || f === 'morbidi') scena.inPiedi = { attrezzo: 'tavola', guardia: io.guardia }; if (e === 'caro' || e === 'chiuso') { suono.correggi(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return } suono.avvia(); suono.nota(e === 'comprato' ? 1046 : 784, 0.15); vestiti(); if (e === 'comprato') festa(); mio(torna, true) }
       F.append(b)
     }
     $('armadio').append(h, F)
