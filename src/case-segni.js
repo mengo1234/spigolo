@@ -1,6 +1,6 @@
 // Quello che i contorni di OpenStreetMap non dicono, edificio per edificio, guardato in Street View e sulle foto pubbliche.
 /** Impronte già comprese nei modelli dei rifugi (il pub della Wasserfaller, i vecchi tondi della Rinneralm, la Fleckner, il Sepp, i Tenne). */
-export const TOLTE = [[-627.6, 781.2], [50.7, 429.8], [53.1, 438.3], [-1434, 1434], [792.4, -1436], [34.2, -1385], [89, -1397], [59.3, -1402]]
+export const TOLTE = [[-627.6, 781.2], [50.7, 429.8], [53.1, 438.3], [-1434, 1434], [792.4, -1436], [34.2, -1385], [89, -1397], [59.3, -1402], [256.5, -1315.2], [269.2, -1301.4]]
 
 /** Come sono fatte le case di qui, tipo per tipo. Lettere dei lati: F davanti (+v), R dietro, D destra (+u), S sinistra.
  *  Balconi: 'F1' = primo piano davanti; 'F*' = tutti i piani; 'D2:0.5@-0.2' = largo mezza facciata, spostato a sinistra di un quinto.
@@ -12,17 +12,37 @@ const base = {
 }
 const scegli = (v, ...q) => q[Math.min(q.length - 1, Math.floor(v * q.length))]
 const manto = (r) => ({ tetto: scegli(r(1), 'Grigie', 'Scure', 'Grigie', 'Cotto', 'Ardesia'), neve: scegli(r(2), 1, 1, 0.82, 0.66) })
+/** I tagli delle assi dei balconi: ogni falegname ha il suo. */
+export const taglio = (v) => scegli(v, 'cuori', 'barocco', 'fessure', 'rombi', 'fessure', 'barocco')
+/** L'intonaco: quasi sempre bianco, ogni tanto una tinta di terra. */
+const muro = (v) => scegli(v, 'intonaco', 'panna', 'intonaco', 'crema', 'intonaco', 'perla', 'sabbia', 'rosato', 'panna', 'salvia')
+/** Il box dell'auto sta sul fianco: a destra, a sinistra o non c'è. */
+const box = (v) => scegli(v, null, 'D', null, 'S', null)
+const VERSI = {
+  // la casa di sempre: intonaco, frontone di legno, balcone intagliato, imposte
+  tradizione: (r) => ({ muro: muro(r(8)), ante: scegli(r(3), 'miele', 'verdone', 'larice', 'vecchio'), balconi: scegli(r(4), ['F1', 'F2:0.62'], ['F1', 'F2'], ['F2'], ['F1:0.7', 'F2:0.7']), timpano: scegli(r(5), 'mieleV', 'vecchioV', 'rossiccioV', 'legnoV'), legnoScuro: scegli(r(5), 'larice', 'scuro', 'rossiccio', 'vecchio'), ringhieraM: scegli(r(5), 'larice', 'vecchio', 'rossiccio', 'miele'), base: scegli(r(6), 'cemento', 'pietra', 'pietraChiara'), fioriF: r(7) > 0.4, larghe: false }),
+  // l'ultimo piano tutto di legno sopra l'intonaco
+  mezza: (r, e) => ({ muro: muro(r(8)), legnoDa: Math.max(1, e.piani - 1), legno: scegli(r(3), 'miele', 'vecchio', 'larice', 'scuro'), timpano: scegli(r(3), 'mieleV', 'vecchioV', 'larice', 'scuroV'), legnoScuro: scegli(r(3), 'arancio', 'scuro', 'vecchio', 'nero'), ringhieraM: scegli(r(3), 'miele', 'vecchio', 'larice', 'scuro'), balconi: scegli(r(4), ['F1', 'F2'], ['F2'], ['F1', 'D2:0.6'], ['F2', 'S2:0.6']), base: scegli(r(6), 'pietra', 'pietraChiara') }),
+  // gli anni Settanta: larga, tinta calda, balconi chiusi per tutta la facciata, tegole rosse, il garage sotto
+  settanta: (r) => ({ muro: scegli(r(8), 'crema', 'panna', 'sabbia', 'rosato'), timpano: scegli(r(5), 'scuroV', 'rossiccioV', null), legnoScuro: 'scuro', ringhieraM: scegli(r(5), 'scuro', 'rossiccio', 'vecchio'), balconi: ['F1', 'F2'], tetto: scegli(r(1), 'Rosse', 'Cotto', 'Scure'), pend: 0.3, telaio: 'telaio', passo: 3.4, fiori: 0.35, rimessa: box(0.3 + 0.6 * r(9)), cieche: 0.4 }),
+  // rifatta da poco: larice chiaro in verticale, telai scuri, ringhiere leggere, tetto grigio
+  nuova: (r, e) => ({ muro: scegli(r(8), 'intonaco', 'perla'), legnoDa: scegli(r(3), 1, Math.max(1, e.piani - 1), 99), legno: scegli(r(5), 'argentoV', 'chiaroV', 'mieleV'), timpano: scegli(r(5), 'argentoV', 'chiaroV', 'mieleV'), legnoScuro: scegli(r(5), 'grigio', 'miele', 'arancio'), telaio: 'telaioScuro', portaM: 'scuro', ringhiera: scegli(r(4), 'vetro', 'orizz', 'doghe', 'ferro'), ringhieraM: scegli(r(5), 'argento', 'chiaro', 'miele'), balconi: scegli(r(6), ['F1', 'F2'], ['F1', 'D1:0.5'], ['F2']), fiori: 0, tetto: scegli(r(1), 'Ardesia', 'Nere', 'lamiera'), pend: 0.34, vetri: r(7) > 0.5 ? 2.2 : undefined, rimessa: box(r(9)), base: 'antracite', zoccolo: 0.25 }),
+  // la casetta semplice: finestre piccole, niente legno sul frontone, un balconcino e basta
+  semplice: (r) => ({ muro: muro(r(8)), timpano: scegli(r(5), null, null, 'vecchioV'), ante: scegli(r(3), 'verdone', 'vecchio', null, 'rossiccio'), balconi: scegli(r(4), ['F2:0.45'], ['F1:0.5'], []), larghe: false, fw: 0.85, cieche: 0.35, telaio: 'telaio', cornice: r(6) > 0.6 ? 'bianco' : null, sporto: 0.95, sf: 1.1, legnoScuro: 'vecchio', ringhieraM: 'vecchio', rimessa: box(r(9)) }),
+}
+/** Che casa è: le grandi sono più spesso degli anni Settanta, le piccole semplici; a monte del paese vince la tradizione. */
+const verso = (r, e) => { const A = e.w * e.d, v = r(20); return VERSI[A > 260 ? scegli(v, 'settanta', 'tradizione', 'mezza', 'settanta', 'nuova') : A < 120 ? scegli(v, 'semplice', 'tradizione', 'semplice', 'nuova') : scegli(v, 'tradizione', 'mezza', 'nuova', 'settanta', 'tradizione', 'semplice', 'mezza')](r, e) }
 export const STILI = {
   base,
-  casa: (r) => ({ ...manto(r), ante: scegli(r(3), 'miele', null, 'larice', null), balconi: scegli(r(4), ['F1', 'F2:0.62'], ['F1'], ['F1:0.7', 'F2:0.7'], ['F2']), timpano: scegli(r(5), 'mieleV', 'mieleV', 'rossiccioV', null), base: scegli(r(6), 'cemento', 'pietra'), fioriF: r(7) > 0.5 }),
-  giallo: (r) => ({ ...manto(r), muro: 'crema', ante: 'larice', balconi: ['F1', 'F2:0.62'], timpano: 'larice' }),
-  rosa: (r) => ({ ...manto(r), muro: 'panna', balconi: ['F1', 'F2'], timpano: 'mieleV', abbaini: 2, legnoScuro: 'larice' }),
-  chalet: (r) => ({ ...manto(r), legnoDa: 1, legno: scegli(r(3), 'miele', 'legno', 'rossiccio'), balconi: ['F1', 'F2'], timpano: 'mieleV', base: 'pietra' }),
-  maso: (r) => ({ ...manto(r), terraM: scegli(r(3), 'pietraChiara', 'intonaco'), legnoDa: scegli(r(4), 1, 2), legno: scegli(r(5), 'vecchio', 'scuro'), timpano: 'vecchioV', legnoScuro: 'scuro', ringhieraM: 'vecchio', balconi: ['F1', 'F2:0.6'], base: 'pietra' }),
+  casa: (r, e) => ({ ...manto(r), ...verso(r, e) }),
+  giallo: (r, e) => ({ ...manto(r), ...VERSI[scegli(r(20), 'tradizione', 'settanta', 'semplice')](r, e), muro: scegli(r(8), 'crema', 'sabbia', 'ocraMuro') }),
+  rosa: (r) => ({ ...manto(r), muro: 'rosato', balconi: ['F1', 'F2'], timpano: 'mieleV', abbaini: 2, legnoScuro: 'larice' }),
+  chalet: (r) => ({ ...manto(r), terraM: scegli(r(8), 'intonaco', 'pietraChiara', 'pietra'), legnoDa: 1, legno: scegli(r(3), 'miele', 'legno', 'rossiccio', 'vecchio', 'chiaroV', 'argentoV'), balconi: scegli(r(4), ['F1', 'F2'], ['F1', 'S1:0.6'], ['F1'], ['F1', 'D1:0.6']), timpano: scegli(r(3), 'mieleV', 'legnoV', 'rossiccioV', 'vecchioV', 'chiaroV', 'argentoV'), legnoScuro: scegli(r(3), 'arancio', 'vecchio', 'scuro', 'scuro', 'miele', 'grigio'), ringhieraM: scegli(r(3), 'miele', 'larice', 'rossiccio', 'vecchio', 'chiaro', 'argento'), ringhiera: r(3) > 0.66 ? 'orizz' : 'assi', ante: scegli(r(5), null, 'verdone', null, 'vecchio'), base: 'pietra' }),
+  maso: (r, e) => ({ ...manto(r), muro: scegli(r(8), 'intonaco', 'panna', 'intonaco', 'sabbia'), terraM: scegli(r(3), 'pietraChiara', 'intonaco', 'pietra', undefined), legnoDa: scegli(r(4), 1, Math.max(1, e.piani - 1), 99), legno: scegli(r(5), 'vecchio', 'scuro', 'nero', 'argento'), timpano: scegli(r(5), 'vecchioV', 'scuroV', 'neroV', 'argentoV'), legnoScuro: 'scuro', ringhieraM: scegli(r(5), 'vecchio', 'scuro', 'scuro', 'argento'), balconi: scegli(r(6), ['F1', 'F2:0.6'], ['F1'], ['F2'], ['F1', 'S1:0.7']), ante: scegli(r(7), null, 'verdone', 'rossiccio', null), larghe: false, fw: 0.85, base: 'pietra' }),
   albergo: (r) => ({ ...manto(r), balconi: ['F*', 'D2'], ringhieraM: 'miele', timpano: 'mieleV', abbaini: 0, passo: 3.3 }),
   wsh: { tetto: 'Cotto', neve: 0.72 },
   negozio: { terra: 'vetrate', balconi: ['F1'], passo: 3.4 },
-  stalla: (r) => ({ rustico: true, hp: 2.45, terra: 'stalla', terraM: scegli(r(3), 'pietraChiara', 'pietra', 'vecchioV'), legnoDa: 1, legno: 'vecchioV', timpano: 'vecchioV', legnoScuro: 'scuro', balconi: [], tetto: scegli(r(1), 'Scure', 'Nere', 'Grigie'), pend: 0.42, sporto: 0.7, sf: 0.8, base: 'pietra', camini: 0, croci: r(4) > 0.6 ? 'F' : '' }),
+  stalla: (r) => ({ rustico: true, hp: 2.45, terra: 'stalla', terraM: scegli(r(3), 'pietraChiara', 'pietra', 'vecchioV'), legnoDa: 1, legno: scegli(r(5), 'vecchioV', 'scuroV', 'argentoV', 'neroV', 'vecchio', 'rossiccioV'), timpano: scegli(r(5), 'vecchioV', 'scuroV', 'argentoV', 'neroV', 'vecchio', 'rossiccioV'), legnoScuro: scegli(r(5), 'scuro', 'nero', 'grigio', 'nero', 'scuro', 'scuro'), balconi: [], tetto: scegli(r(1), 'Scure', 'Nere', 'Grigie', 'lamiera', 'Scure', 'Rosse'), pend: 0.36 + 0.12 * r(6), sporto: 0.7, sf: 0.8, base: 'pietra', camini: 0, croci: r(4) > 0.6 ? 'F' : '' }),
   stallaRossa: { rustico: true, hp: 2.45, terra: 'stalla', terraM: 'intonaco', legnoDa: 1, legno: 'rossiccioV', timpano: 'rossiccioV', legnoScuro: 'rossiccio', balconi: [], tetto: 'Rosse', pend: 0.4, sporto: 0.7, sf: 0.8, camini: 0 },
   solare: { rustico: true, hp: 2.6, terra: 'stalla', terraM: 'pietra', legnoDa: 1, legno: 'vecchioV', timpano: 'vecchioV', balconi: [], tetto: 'Nere', neve: 0.3, sporto: 0.7, sf: 0.8, camini: 0 },
   pompieri: { terra: 'garage', garageM: 'rosso', muro: 'panna', balconi: [], piatto: true, hp: 3.3, passo: 3.9, larghe: true, bordoM: 'antracite' },
@@ -38,8 +58,10 @@ export const SEGNI = [
   { p: [371.3, -1455.6], nome: 'Berghotel', n: 4, piatto: true, pannelli: true, terra: 'vetrate', hp: 2.95, legnoDa: 1, legno: 'nero', legnoScuro: 'nero', ringhieraM: 'scuro', ringhiera: 'orizz', balconi: ['F*', 'R2'], vetri: 2.4, telaio: 'telaioScuro', cornicione: 1.1, sbalzo: 1.6, fiori: 0, portaW: 2.2, passo: 3.6, scritta: ['Berghotel', 'F', 1, 5, '#f4efe4'] },
   { p: [351.5, -1471.5], nome: 'Berghotel, la casa dietro', n: 3, corpi: [[0, 0, 22.2, 14.4, { colmo: 'u' }]], balconi: ['F1', 'F2', 'D2'], timpano: 'arancioV', legnoScuro: 'arancio', tetto: 'Rosse' },
   { p: [415.8, -1436.9], nome: "Berghotel, l'ingresso", n: 3, terra: 'finestre', timpano: 'mieleV', legnoScuro: 'arancio', ringhieraM: 'miele', tetto: 'Rosse', neve: 0.85, base: 'pietraChiara', balconi: ['F1', 'F2:0.7'], portaW: 2,
-    corpi: [[-8.8, 5, 20.4, 18, { n: 3 }], [7.8, 5.6, 13, 16.6, { n: 3, legnoDa: 1 }], [12.5, -9, 27.4, 12.5, { colmo: 'u', n: 2, balconi: [] }], [-22.7, -0.7, 7.4, 6.5, { n: 1, piatto: true, balconi: [], terra: 'vetrate' }]] },
-  { p: [445.4, -1460.9], nome: 'Haus der Vereine', n: 3, muro: 'panna', legnoDa: 2, legno: 'miele', timpano: 'mieleV', legnoScuro: 'arancio', portaLato: 'D', balconi: ['D2'], croci: 'D', tetto: 'Rosse', neve: 0.85, portaW: 1.9, corpi: [[0, 0, 20.4, 16, { colmo: 'u' }], [-3.4, -9.2, 11, 5.6, { colmo: 'v', n: 2, balconi: [] }]] },
+    corpi: [[-8.8, 5, 20.4, 18, { n: 3 }], [7.8, 5.6, 13, 16.6, { n: 2, terra: 'vetrate', timpano: 'arancioV', balconi: ['D1:0.6'], ringhiera: 'ferro' }], [12.5, -9, 27.4, 12.5, { colmo: 'u', n: 2, balconi: [] }], [-22.7, -0.7, 7.4, 6.5, { n: 1, piatto: true, balconi: [], terra: 'vetrate' }]] },
+  { p: [445.4, -1460.9], nome: 'Haus der Vereine', quotaDa: ['R'], n: 2, muro: 'intonaco', legnoDa: 99, timpano: 'arancioV', legnoScuro: 'arancio', portaLato: 'D', portaM: 'miele', portaW: 1.9, balconi: [], terra: 'vetrate', telaioV: 'telaioLegno', telaio: 'telaioLegno', ante: null, tetto: 'Rosse', neve: 0.85, pend: 0.27, sf: 2.2, sporto: 1.4, passo: 2.9, camini: 1,
+    corpi: [[-0.3, 0, 15.1, 22.8, { colmo: 'u' }], [-9, -6.4, 2.8, 9.9, { n: 1, piatto: true, terra: 'finestre' }]] },
+  { p: [465.3, -1470.6], nome: 'Via Colle 8', quotaDa: ['F'], n: 3, muro: 'intonaco', terra: 'garage', garageM: 'bianco', portaLato: 'F', legnoDa: 99, timpano: null, legnoScuro: 'arancio', ringhiera: 'ferro', balconi: ['F2:0.6'], fiori: 0, telaio: 'telaioScuro', ante: null, tetto: 'Grigie', pend: 0.24, sf: 2, sporto: 1.3, passo: 3.6, fw: 1.3, larghe: true, cieche: 0.1, camini: 1, abbaini: 0 },
   { p: [494.8, -1440.3], nome: 'Hotel Schölzhorn', n: 5, muro: 'crema', timpano: null, legnoScuro: 'rossiccio', ringhieraM: 'rossiccio', tetto: 'Scure', pend: 0.2, sporto: 1.5, sf: 1.4, hp: 2.8, passo: 2.95, telaio: 'telaio', fiori: 0, terra: 'vetrate', telaioV: 'telaioLegno', portaW: 2, camini: 2, scritta: ['Hotel Schölzhorn', 'F', 5, 7],
     corpi: [[4.5, 0, 34, 14.4, { colmo: 'u', balconi: ['F1:0.24@-0.33', 'F2:0.24@-0.33', 'F3:0.24@-0.33', 'F4:0.24@-0.33', 'F1:0.24@0.3', 'F2:0.24@0.3', 'F3:0.24@0.3', 'F4:0.24@0.3', 'S1:0.7', 'S2:0.7', 'S3:0.7', 'S4:0.7', 'D2:0.7', 'D3:0.7'] }], [-17.4, 0.6, 10.2, 12.8, { n: 4, piatto: true, ringhiera: 'vetro', vetri: 2.4, telaio: 'telaioScuro', balconi: ['F1', 'F2', 'F3'] }]] },
   { p: [469.9, -1415.6], nome: 'la casa accanto alla chiesa', n: 3, legnoDa: 2, muro: 'panna', legno: 'mieleV', timpano: 'mieleV', legnoScuro: 'arancio', balconi: ['R1', 'R2', 'F2'], croci: 'D', tetto: 'Rosse', neve: 0.85, sf: 2, portaLato: 'D' },
