@@ -1,0 +1,200 @@
+// Giocare con le dita: levette sullo schermo, joystick vero, tastiera e mouse. Tutto diventa la stessa misura che la fisica legge
+// dal corpo (spigolo, piega, frenata) più quello che serve alla tavola, e i comandi del mondo vivo partono da qui (MONDO_VIVO.md).
+// Si legge nello stesso fotogramma in cui si disegna: zona morta e curva sì, ritardi no.
+import { limita } from './corpo.js'
+import { BRACCIA } from './sciatore.js'
+import { CameraLibera } from './camera-libera.js'
+import { vivo } from './vivo.js'
+
+/** Toglie la zona morta (tonda, non a croce) e curva la risposta: fine al centro, piena ai bordi. */
+export function levetta(x, y, morta = 0.12, curva = 0.45) {
+  const l = Math.hypot(x, y); if (l <= morta) return [0, 0]
+  const q = Math.min(1, (l - morta) / (0.96 - morta)), k = q * (1 - curva + curva * q * q) / l; return [x * k, y * k]
+}
+/** Lo spigolo voluto diventa l'inclinazione delle gambe che lo produce (l'inverso di spigoloDa, in fisica.js). */
+export function gambeDa(spigolo) {
+  const a = Math.min(63, Math.abs(spigolo)), s = Math.sign(spigolo); if (a < 0.4) return { gambe: 0, angolazione: 0 }
+  const spinta = 1.6 - 9.5 * Math.log(1 - a / 64), ang = Math.min(20, a * 0.32); return { gambe: s * Math.max(0.01, spinta - 0.3 * ang), angolazione: s * ang }
+}
+const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+export const SPIGOLO = { sci: 57, tavola: 52 }
+
+/**
+ * Dalle levette alla misura. L: { x, y } già pulita (x destra, y in su); `carica` 0..1 il salto che si prepara; `trick` se il tasto dei trick è giù.
+ * La forma è quella del corpo, così fisica, posa, giochi e primi passi non sanno chi comanda.
+ */
+export function misura(L, d, { t = 0, carica = 0, trick = null, usa = false } = {}) {
+  const T = d?.attrezzo === 'tavola', aria = d?.aria, x = L.x, su = Math.max(0, L.y), giu = Math.max(0, -L.y), frena = aria ? 0 : liscio(0.18, 0.92, giu)
+  const piatto = T ? 1 - frena : 1 - 0.75 * liscio(0.6, 0.95, frena), { gambe, angolazione } = gambeDa(aria ? 0 : x * SPIGOLO[T ? 'tavola' : 'sci'] * piatto), s = Math.sign(x) || 0
+  const piega = limita(43 + 52 * liscio(0.25, 0.95, su) + 30 * carica + 8 * frena + 7 * Math.abs(x), 0, 104)
+  const m = { t, leva: true, piegaS: piega, piegaD: piega, gambe, angolazione, busto: -s * 3 * Math.abs(x), spalle: 0, bustoAvanti: 28 + 24 * su + 8 * carica, caricoD: 0.5 - 0.24 * x * piatto, giroSpalle: 0, base: 0.85, largo: 1, lato: 0, asseGinocchia: 1, spostato: 0, visto: 1, polsiSu: false, manoS: { alta: 0.4, larga: 0.3, basso: 1, v: 1 }, manoD: { alta: 0.4, larga: 0.3, basso: 1, v: 1 }, braccia: BRACCIA, testaGiro: x * 16, usa, trick, sterzo: x, avvita: aria ? x : 0 }
+  if (T) { // la leva indietro mette la tavola di traverso; lì, destra e sinistra lasciano scorrere la foglia morta
+    m.traverso = frena; m.lamina = 17 + 27 * giu * giu; m.foglia = frena > 0.7 ? x : 0; m.spinta = d.v < 5 ? su : 0
+    if (frena > 0.02) m.verso = Math.abs(x) > 0.12 && (d.trav ?? 0) < 0.4 ? Math.sign(x) : (misura.verso ??= 0) || Math.sign(d.spigolo) || 1
+    misura.verso = frena > 0.02 ? m.verso : 0
+  } else if (frena > 0) { // poco: spazzaneve; tutta: ci si mette di traverso dalla parte in cui si girava
+    const q = liscio(0.62, 0.95, frena); if (q > 0) { misura.lato ??= -(Math.abs(x) > 0.1 ? Math.sign(x) : Math.sign(d?.spigolo) || 1); m.lato = misura.lato * (18 + 44 * q) } else { misura.lato = null; m.largo = 1.2 + 0.55 * frena / 0.7 }
+  } else misura.lato = null
+  return m
+}
+
+// ───────── Chi li manda
+const PAD = { salto: 0, usa: 1, zaino: 2, parla: 3, trick: 5, trick2: 4, mira: 6, spara: 7, mappa: 8, pausa: 9, dietro: 11, su: 12, giu: 13, no: 14, si: 15 }
+const TASTI = { Space: 'salto', KeyE: 'usa', KeyQ: 'parla', Tab: 'zaino', KeyI: 'zaino', ShiftLeft: 'trick', ShiftRight: 'trick', KeyM: 'mappa', Escape: 'pausa', KeyP: 'pausa', KeyC: 'dietro', KeyY: 'si', KeyN: 'no', KeyR: 'rifai' }
+const FRECCE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }
+const SEGNI = {
+  xbox: { salto: 'A', usa: 'B', zaino: 'X', parla: 'Y', trick: 'RB', mira: 'LT', spara: 'RT', pausa: '≡', mappa: '⧉', si: '✚▸', no: '◂✚', rifai: 'Y' },
+  ps: { salto: '✕', usa: '○', zaino: '□', parla: '△', trick: 'R1', mira: 'L2', spara: 'R2', pausa: '≡', mappa: '⧉', si: '✚▸', no: '◂✚', rifai: '△' },
+  tasti: { salto: 'Spazio', usa: 'E', zaino: 'I', parla: 'Q', trick: 'Shift', mira: 'Mouse dx', spara: 'Mouse sx', pausa: 'Esc', mappa: 'M', si: 'Y', no: 'N', rifai: 'R' },
+}
+export const VIVI = ['parla', 'zaino', 'usa', 'spara', 'si', 'no'] // quelli che il mondo ascolta così come sono; `mira` porta anche la direzione
+const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`
+
+export class Comandi {
+  /** che(azione): menu, pausa, salto della salita e simili, li fa il gioco. */
+  constructor({ dove, che, stato }) {
+    this.che = che; this.stato = stato; this.camera = new CameraLibera(); this.acceso = false; this.tipo = matchMedia('(pointer: coarse)').matches ? 'tocco' : 'tasti'
+    this.giu = new Set(); this.prima = new Set(); this.premuti = new Set(); this.lasciati = new Set(); this.tasti = new Set(); this.dita = new Set()
+    this.L = { x: 0, y: 0 }; this.C = { x: 0, y: 0 }; this.T = { x: 0, y: 0 }; this.tocco = { x: 0, y: 0, si: false }; this.dito = null; this.sguardo = [0, 0]; this.presaDito = null; this.k = [0, 0]; this.carica = 0; this.mira = false; this.vola = 0
+    this.disegna(dove); this.ascolta(); this.segna()
+  }
+
+  // ── le levette sullo schermo
+  disegna(dove) {
+    const E = this.el = Object.assign(document.createElement('div'), { id: 'leve' })
+    E.innerHTML = `<div class="zona z-sin"></div><div class="zona z-des"></div><div class="leva l-sin"><i></i></div><div class="leva l-des"><i></i></div>
+      <div class="bottoni">${[['salto', 'salto', 'Salta'], ['trick', 'stella', 'Trick'], ['usa', 'mano', 'Usa'], ['mira', 'mira', 'Mira'], ['spara', 'spara', 'Spara'], ['parla', 'fumetto', 'Parla'], ['zaino', 'zaino', 'Zaino']].map(([k, i, n]) => `<button class="tasto t-${k}" data-che="${k}" aria-label="${n}">${ico(i)}<b></b><i class="dir"></i></button>`).join('')}</div>`
+    dove.append(E); this.leva = { sin: E.querySelector('.l-sin'), des: E.querySelector('.l-des') }; this.bottoni = Object.fromEntries([...E.querySelectorAll('.tasto')].map((b) => [b.dataset.che, b]))
+    const raggio = () => limita(Math.min(innerWidth, innerHeight) * 0.15, 46, 84)
+    const metti = (l, x, y, dx = 0, dy = 0) => { l.classList.add('su'); l.style.left = `${x}px`; l.style.top = `${y}px`; l.firstChild.style.transform = `translate(${dx}px, ${dy}px)` }
+    const via = (l) => { l.classList.remove('su'); l.style.left = l.style.top = ''; l.firstChild.style.transform = '' }
+    const zona = (z, giu, muovi, su) => {
+      let id = null, o = null
+      z.addEventListener('pointerdown', (e) => { if (id !== null || !this.acceso || e.pointerType === 'mouse') return; e.preventDefault(); id = e.pointerId; o = [e.clientX, e.clientY]; try { z.setPointerCapture(id) } catch { /* dito già alzato */ } this.usa('tocco'); giu(e, o) })
+      z.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; for (const q of e.getCoalescedEvents?.().slice(-1) ?? []) e = q; muovi(e, o) })
+      const fine = (e) => { if (e.pointerId !== id) return; id = null; su(e) }; z.addEventListener('pointerup', fine); z.addEventListener('pointercancel', fine); z.addEventListener('lostpointercapture', fine)
+    }
+    zona(E.querySelector('.z-sin'), (e, o) => { this.dito = [0, 0]; metti(this.leva.sin, ...o) }, (e, o) => {
+      const r = raggio(); let dx = e.clientX - o[0], dy = e.clientY - o[1]; const l = Math.hypot(dx, dy)
+      if (l > r * 1.25) { const q = 1 - r * 1.25 / l; o[0] += dx * q; o[1] += dy * q; dx -= dx * q; dy -= dy * q } // la leva segue il pollice che scappa
+      const k = Math.min(1, r / (Math.hypot(dx, dy) || 1)); this.dito = [dx * k / r, -dy * k / r]; metti(this.leva.sin, ...o, dx * k, dy * k)
+    }, () => { this.dito = null; via(this.leva.sin) })
+    let u = null
+    zona(E.querySelector('.z-des'), (e, o) => { u = [...o]; metti(this.leva.des, ...o) }, (e, o) => {
+      const k = 4.4 / Math.min(innerWidth, innerHeight), dx = e.clientX - u[0], dy = e.clientY - u[1]; u = [e.clientX, e.clientY]; this.sguardo[0] += dx * k; this.sguardo[1] -= dy * k * 0.8
+      const r = raggio() * 0.8, a = e.clientX - o[0], b = e.clientY - o[1], q = Math.min(1, r / (Math.hypot(a, b) || 1)); metti(this.leva.des, ...o, a * q, b * q); this.C.dito = [a * q / r, -b * q / r]
+    }, () => { this.C.dito = null; via(this.leva.des) })
+    for (const [k, b] of Object.entries(this.bottoni)) { // il tasto dei trick è anche una levetta: lo trascini dove vuoi la presa
+      let id = null, o = null; const dir = b.querySelector('.dir')
+      b.addEventListener('pointerdown', (e) => { if (!this.acceso) return; e.preventDefault(); id = e.pointerId; o = [e.clientX, e.clientY]; try { b.setPointerCapture(id) } catch { /* dito già alzato */ } if (e.pointerType !== 'mouse') this.usa('tocco'); this.dita.add(k); this.colpo.add(k); b.classList.add('giu'); if (k === 'trick') this.presaDito = [0, 0] })
+      b.addEventListener('pointermove', (e) => { if (e.pointerId !== id || k !== 'trick') return; const r = 46, dx = e.clientX - o[0], dy = e.clientY - o[1], q = Math.min(1, r / (Math.hypot(dx, dy) || 1)); this.presaDito = [dx * q / r, -dy * q / r]; dir.style.transform = `translate(${dx * q}px, ${dy * q}px)` })
+      const fine = (e) => { if (e.pointerId !== id) return; id = null; this.dita.delete(k); b.classList.remove('giu'); if (k === 'trick') this.presaDito = null; dir.style.transform = '' }; b.addEventListener('pointerup', fine); b.addEventListener('pointercancel', fine); b.addEventListener('lostpointercapture', fine)
+    }
+    this.colpo = new Set() // toccati anche solo per un istante fra due fotogrammi: non si perdono
+  }
+
+  ascolta() {
+    addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.code
+      if (!TASTI[k] && !FRECCE[k] && k !== 'Enter') return
+      if (!e.repeat && (this.acceso || FRECCE[k])) this.usa('tasti')
+      if (this.gioca) { e.preventDefault(); if (e.repeat) return; if (FRECCE[k]) this.tasti.add(k); else if (TASTI[k]) { this.dita.add(TASTI[k]); this.colpo.add(TASTI[k]) } } else if (!e.repeat) this.menuTasto(e, k)
+    })
+    addEventListener('keyup', (e) => { this.tasti.delete(e.code); if (TASTI[e.code]) this.dita.delete(TASTI[e.code]) })
+    addEventListener('blur', () => this.molla())
+    addEventListener('gamepadconnected', () => this.usa('xbox')); addEventListener('gamepaddisconnected', () => { if (this.tipo === 'xbox' || this.tipo === 'ps') { this.tipo = matchMedia('(pointer: coarse)').matches ? 'tocco' : 'tasti'; this.segna(); if (this.gioca) this.che('pausa') } })
+    // il mouse: si tiene premuto e si guarda; con la mira tenuta, il sinistro spara
+    const tela = this.el; tela.addEventListener('contextmenu', (e) => e.preventDefault())
+    tela.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || !this.gioca || e.target.closest('.tasto')) return; this.usa('tasti'); if (e.button === 2) this.dita.add('mira'); else if (e.button === 0 && this.dita.has('mira')) { this.dita.add('spara'); this.colpo.add('spara') } else this.topo = true; if (!document.pointerLockElement) tela.requestPointerLock?.()?.catch?.(() => {}) })
+    addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') return; if (e.button === 2) this.dita.delete('mira'); else this.dita.delete('spara'); this.topo = false })
+    addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || !this.gioca || !(document.pointerLockElement || this.topo)) return; this.sguardo[0] += e.movementX * 0.0034; this.sguardo[1] -= e.movementY * 0.0028 })
+  }
+  molla() { this.tasti.clear(); this.dita.clear(); this.topo = false; this.dito = this.presaDito = null }
+
+  // ── chi sta comandando: cambiano i segni sui suggerimenti
+  usa(tipo) { if (tipo === 'xbox') { const p = this.pad(); if (p && !/xbox|045e/i.test(p.id) && /054c|dualsense|dualshock|playstation|wireless controller/i.test(p.id)) tipo = 'ps' } if (tipo === this.tipo) return; this.tipo = tipo; this.segna() }
+  segna() { document.body.dataset.leva = this.tipo; for (const [k, b] of Object.entries(this.bottoni ?? {})) b.querySelector('b').textContent = SEGNI[this.tipo]?.[k] ?? ''
+    const l = document.getElementById('legenda'); if (l) l.innerHTML = [['salto', 'Salta'], ['trick', 'Trick'], ['usa', 'Usa'], ['zaino', 'Zaino'], ['mira', 'Mira'], ['spara', 'Spara'], ['parla', 'Parla'], ['mappa', 'Cartina']].map(([k, n]) => `<span>${this.segno(k)}${n}</span>`).join('')
+    const c = document.querySelector('#cuboBox .segno'); if (c) c.outerHTML = this.segno('usa'); this.che('segni')
+  }
+  /** Il disegno di un comando, per scritte e carte. */
+  segno(k) { return this.tipo === 'tocco' ? `<kbd class="segno">${ico({ salto: 'salto', trick: 'stella', usa: 'mano', rifai: 'gara' }[k] ?? k)}</kbd>` : `<kbd class="segno ${this.tipo} s-${k}">${SEGNI[this.tipo][k] ?? ''}</kbd>` }
+  pad() { for (const p of navigator.getGamepads?.() ?? []) if (p?.connected && p.buttons.length > 9) return p; return null }
+
+  accendi(si) { this.acceso = si; document.body.classList.toggle('leva', si); this.molla(); this.giu.clear(); this.prima.clear(); this.colpo.clear(); this.carica = 0; this.camera.azzera(); if (this.mira) this.mandaMira(false); if (!si && document.pointerLockElement) document.exitPointerLock?.() }
+  get gioca() { return this.acceso && this.stato() === 'gioca' }
+
+  /** Una volta per fotogramma, in ogni schermata. */
+  passo(dt) {
+    const st = this.stato(), p = this.pad(), G = this.giu; [this.prima, this.giu] = [G, this.prima]; const ora = this.giu; ora.clear()
+    let lx = 0, ly = 0, cx = 0, cy = 0, morta = 0.05
+    for (const k of this.dita) ora.add(k); for (const k of this.colpo) ora.add(k); this.colpo.clear()
+    if (p) {
+      const [a = 0, b = 0, c = 0, d = 0] = p.axes, mosso = Math.hypot(a, b) > 0.3 || Math.hypot(c, d) > 0.3 || p.buttons.some((q) => q.pressed)
+      if (mosso) this.usa('xbox')
+      if (this.tipo === 'xbox' || this.tipo === 'ps') { lx = a; ly = -b; cx = c; cy = -d; morta = 0.13; for (const k in PAD) { const q = p.buttons[PAD[k]]; if (q && (q.pressed || q.value > 0.35)) ora.add(k === 'trick2' ? 'trick' : k) } }
+    }
+    // la tastiera non ha mezze misure: scatta subito a metà e poi cresce, così si può dosare toccando
+    let kx = 0, ky = 0; for (const k of this.tasti) { kx += FRECCE[k][0]; ky += FRECCE[k][1] } kx = Math.sign(kx); ky = Math.sign(ky)
+    const verso = (v, m, i) => { if (!m) return Math.abs(v) < dt * 9 ? 0 : v - Math.sign(v) * dt * 9; if (Math.sign(v) !== m) v = m * (i ? 0.45 : 0.38); return m * Math.min(1, Math.abs(v) + dt * (i ? 3.4 : 2.6)) }
+    this.k[0] = verso(this.k[0], kx, 0); this.k[1] = verso(this.k[1], ky, 1)
+    if (this.dito) { lx = this.dito[0]; ly = this.dito[1]; morta = 0.07 } else if (Math.abs(this.k[0]) + Math.abs(this.k[1]) > 0) { lx = this.k[0]; ly = this.k[1]; morta = 0 }
+    const [x, y] = levetta(lx, ly, morta, morta ? 0.45 : 0), [vx, vy] = levetta(cx, cy, 0.14, 0.6); this.L.x = x; this.L.y = y; this.C.x = vx; this.C.y = vy; this.grezza = [lx, ly]
+    this.premuti.clear(); this.lasciati.clear(); for (const k of ora) if (!this.prima.has(k)) this.premuti.add(k); for (const k of this.prima) if (!ora.has(k)) this.lasciati.add(k)
+    if (st !== 'gioca' || !this.acceso) { this.sguardo[0] = this.sguardo[1] = 0; this.carica = 0; if (this.mira) this.mandaMira(false); this.menuPad(dt, p); return }
+    // ── le prese: tasto dei trick, e la direzione dal tasto stesso, dalla levetta destra o da quella sinistra
+    const tr = ora.has('trick'), destra = tr && Math.hypot(cx, cy) > 0.4; this.sinistraPresa = tr && !destra && !this.presaDito
+    this.T.giu = tr; [this.T.x, this.T.y] = this.presaDito ?? (destra ? [cx, cy] : tr ? [lx, ly] : [0, 0])
+    // ── la camera, o il mirino
+    const g = this.sguardo; if (!destra) { g[0] += vx * dt * 3.3; g[1] += vy * dt * 2.1 }
+    if (ora.has('mira')) { const d = this.C.dito ?? [vx, vy]; if (this.tipo === 'tasti') { this.mm ??= [0, 0]; this.mm[0] = limita(this.mm[0] + g[0] * 1.6, -1, 1); this.mm[1] = limita(this.mm[1] + g[1] * 1.6, -1, 1) } this.mandaMira(true, ...(this.tipo === 'tasti' ? this.mm : d)) } else { if (this.mira) { this.mandaMira(false); this.mm = null } this.camera.muovi(g[0], g[1]); this.guardato = Math.abs(this.camera.giro) + Math.abs(this.camera.su) }
+    g[0] = g[1] = 0; if (this.premuti.has('dietro')) this.camera.quiete = 9, this.camera.giro *= 0.02, this.camera.su = 0
+    // ── i comandi del mondo vivo e quelli del gioco
+    for (const k of VIVI) { if (this.premuti.has(k)) vivo.manda('comando', { che: k, giu: true, dx: 0, dy: 0 }); else if (this.lasciati.has(k)) vivo.manda('comando', { che: k, giu: false, dx: 0, dy: 0 }) }
+    if (ora.has('usa')) { this.tenuto = (this.tenuto ?? 0) + dt; if (this.tenuto > 0.9 && !this.reso) { this.reso = true; vivo.manda('comando', { che: 'resa', giu: true, dx: 0, dy: 0 }) } } else { if (this.reso) vivo.manda('comando', { che: 'resa', giu: false, dx: 0, dy: 0 }); this.tenuto = 0; this.reso = false }
+    for (const k of ['pausa', 'mappa', 'rifai', 'parla', 'usa', 'salto']) if (this.premuti.has(k)) this.che(k)
+    const M = (vivo.orecchie.get('comando')?.length ?? 0) > 0; if (M !== this.mondo) { this.mondo = M; this.el.classList.toggle('mondo', M) } // i tasti di armi, zaino e parole compaiono quando c'è chi li ascolta
+    this.el.classList.toggle('miro', this.mira)
+  }
+  mandaMira(giu, dx = 0, dy = 0) { if (giu && this.mira && dx === this.ux && dy === this.uy) return; this.mira = giu; this.ux = dx; this.uy = dy; vivo.manda('comando', { che: 'mira', giu, dx, dy }) }
+
+  /** La misura di questo istante; intanto carica e fa partire il salto. */
+  leggi(d, dt) {
+    const su = this.giu.has('salto'), salita = !d
+    if (!salita) {
+      if (su && !d.aria && !d.caduta) this.carica = Math.min(1, (this.carica || 0) + dt * 2.1) // si schiaccia finché tieni, si salta quando molli
+      if ((this.lasciati.has('salto') || (this.premuti.has('salto') && !su)) && !d.aria && !d.caduta) { d.salta(this.carica); this.carica = 0 } else if (!su) this.carica = 0
+      d.carica = this.carica; this.vibra(d)
+      const l = Math.abs(d.spigolo) > 16 && d.v > 4 && !d.aria && !d.caduta ? Math.sign(d.spigolo) : 0 // le curve contano anche con le levette
+      if (l) { if (this.lato && l !== this.lato && this.latoT > 0.45) { this.che('curva', this.sporco / this.latoT < 0.35); this.latoT = this.sporco = 0 } else if (l !== this.lato) this.latoT = this.sporco = 0; this.lato = l; this.latoT = (this.latoT ?? 0) + dt; this.sporco = (this.sporco ?? 0) + dt * (d.sbando ?? 0) }
+    }
+    const L = this.sinistraPresa && d?.aria ? { x: 0, y: 0 } : this.L
+    const m = misura(L, d, { t: performance.now(), carica: this.carica, trick: this.T, usa: this.premuti.has('usa') }); m.guarda = this.guardato; this.camera.passo(dt, d ? d.v : 2, this.mira); return m
+  }
+  /** Il colpo dell'atterraggio, della caduta e della lamina che gratta, nelle mani. */
+  vibra(d) {
+    const p = this.pad()?.vibrationActuator, colpo = (f, l, ms) => { if (this.tipo === 'tocco') navigator.vibrate?.(ms * 0.35 * f | 0); else if (this.tipo !== 'tasti') p?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: f, weakMagnitude: l }).catch?.(() => {}) }
+    if (d.caduta && !this.eraGiu) colpo(1, 0.8, 380); else if (!d.aria && this.vola > 0.3) colpo(Math.min(1, 0.25 + this.vola * 0.5), 0.3, 160)
+    else if (!d.aria && !d.caduta && d.v > 4 && (d.sbando ?? 0) > 0.35 && performance.now() > (this.grattaDopo ?? 0) && this.tipo !== 'tocco') { this.grattaDopo = performance.now() + 110; colpo(0.05 + 0.12 * d.sbando, 0.15 + 0.35 * d.sbando, 120) }
+    this.eraGiu = !!d.caduta; this.vola = d.aria || 0
+  }
+
+  // ── i menu con le levette e coi tasti: si va al bottone più vicino da quella parte
+  bottoniOra() { const s = document.body.dataset.schermo, r = document.getElementById(s === 'sci' ? (document.body.classList.contains('cartina') ? 'cartina' : 'pausa') : s); return [...r?.querySelectorAll('button, summary') ?? []].filter((b) => !b.disabled && b.getClientRects().length && !b.closest('[hidden]')) }
+  vai(dx, dy) {
+    const B = this.bottoniOra(), a = document.activeElement; if (!B.length) return
+    if (!B.includes(a)) return (B.find((b) => b.classList.contains('grande') || b.ariaChecked === 'true') ?? B[0]).focus({ focusVisible: true })
+    const c = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] }, [x, y] = c(a); let meglio = null, voto = 1e9
+    for (const b of B) { if (b === a) continue; const [u, v] = c(b), p = (u - x) * dx + (v - y) * dy, l = Math.abs((u - x) * dy) + Math.abs((v - y) * dx); if (p < 6) continue; const q = p + l * 2.2; if (q < voto) { voto = q; meglio = b } }
+    if (meglio) { meglio.focus({ focusVisible: true }); meglio.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }
+  }
+  menuPad(dt, p) {
+    if (!p || (this.tipo !== 'xbox' && this.tipo !== 'ps')) return
+    const [x, y] = [(this.giu.has('si') ? 1 : 0) - (this.giu.has('no') ? 1 : 0) || (Math.abs(p.axes[0]) > 0.6 ? Math.sign(p.axes[0]) : 0), (this.giu.has('giu') ? 1 : 0) - (this.giu.has('su') ? 1 : 0) || (Math.abs(p.axes[1]) > 0.6 ? Math.sign(p.axes[1]) : 0)], k = `${x},${y}`
+    if (k !== this.dove) { this.dove = k; this.ripeti = 0.36; if (x || y) this.vai(y ? 0 : x, y) } else if ((x || y) && (this.ripeti -= dt) < 0) { this.ripeti = 0.13; this.vai(y ? 0 : x, y) }
+    if (this.premuti.has('salto')) { const a = document.activeElement; if (this.bottoniOra().includes(a)) a.click(); else this.vai(0, 1) } else if (this.premuti.has('usa')) this.che('indietro'); else if (this.premuti.has('pausa')) this.che('pausa'); else if (this.premuti.has('mappa')) this.che('mappa'); else if (this.premuti.has('parla') || this.premuti.has('rifai')) this.che('rifai')
+  }
+  menuTasto(e, k) {
+    if (FRECCE[k]) { e.preventDefault(); const [x, y] = FRECCE[k]; this.vai(x, -y) } else if (k === 'Escape' || k === 'KeyP') this.che(document.body.dataset.schermo === 'sci' ? 'pausa' : 'indietro'); else if (k === 'KeyM') this.che('mappa'); else if (k === 'Tab' || k === 'Space' || k === 'Enter') { if (k !== 'Tab' && !this.bottoniOra().includes(document.activeElement)) { e.preventDefault(); this.vai(0, 1) } }
+  }
+}

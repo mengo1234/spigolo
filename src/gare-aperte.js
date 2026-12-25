@@ -1,9 +1,12 @@
 // Le gare sparse per Racines: passi sotto l'arco di partenza e parte il cronometro, porte fino all'arrivo.
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { rete } from './arredo.js'
 import { Fantasmi, Registro, Rivale } from './fantasma.js'
-import { arco, festoni, fondi, metti, scatola, solido, stampa, striscia, tinto, tubo, vela, vernice } from './oggetti.js'
+import { Cifre, arrivoIntero, bacchetta, dipinto, partenzaIntera, pennellata, riga } from './archi.js'
+import { Banco } from './banco.js'
+import { PorteGara } from './porte-gara.js'
+import { nomePista } from './cartelli.js'
+import { recinto } from './recinti.js'
+import { scorta } from './scorta.js'
 
 const passi = (punti) => { const s = [0]; for (let i = 1; i < punti.length; i++) s.push(s[i - 1] + Math.hypot(punti[i][0] - punti[i - 1][0], punti[i][1] - punti[i - 1][1])); return s }
 
@@ -67,7 +70,7 @@ export class GareAperte {
       if (scelte.length >= 8) break
     }
     this.lista = scelte; this.quota = quota; this.livello = 'medio'; this.fantasmi = new Fantasmi(); this.griglia = null; this.vinte = {} // vinte: la medaglia migliore di ogni gara
-    this.pali = {}
+    this.S = scorta(scena); this.vere = new PorteGara(scena, altezza)
     const fascio = new THREE.CylinderGeometry(0.55, 0.55, 46, 12, 1, true).translate(0, 29, 0), luce = luceFaro()
     for (const g of scelte) {
       g.arco = this.partenza(g); g.fine = this.arrivo(g); g.fine.visible = false
@@ -101,7 +104,7 @@ export class GareAperte {
   parti(g, d) {
     const porte = this.porte(g), rif = this.sfidante(g, porte.lista)
     this.attiva = { g, t: 0, s: 0, prese: 0, saltate: 0, i: 0, porte, rif, registro: new Registro(), parziale: 1, scarto: null }
-    g.fine.visible = true; g.faro.visible = false; const arrivo = g.fine.children[0]; arrivo.add(this.tabellone); this.tabellone.position.set(...arrivo.userData.tabellone); for (const q of this.lista) if (q !== g) { q.arco.visible = false; q.faro.visible = false }
+    g.fine.visible = true; for (const r of g.reti) r.visible = true; g.faro.visible = false; const [tx, ty, tz, tg] = g.fine.userData.tabellone; g.fine.add(this.tabellone); this.tabellone.position.set(tx, ty, tz); this.tabellone.rotation.y = tg; this.S.ultimo = null; for (const q of this.lista) if (q !== g) { q.arco.visible = false; q.faro.visible = false }
     d.v = Math.min(Math.max(d.v, 4), 9); return { tipo: 'via', g, rif }
   }
   /** La strada della gara resta sotto gli sci anche ai bivi; chi ha bisogno di aiuto viene accompagnato verso la porta dopo. */
@@ -121,69 +124,44 @@ export class GareAperte {
     return { o, mondo, suolo, mezzo: Math.min(6.2, Math.max(4.4, g.w * 0.3)) }
   }
 
-  /** Quello che hanno in comune partenza e arrivo: arco, bandiere a vela, festoni, fotocellule e corsia verniciata. */
-  porta(B, { colore, testo, scacchi = false, scritta }) {
-    const { suolo, mezzo } = B, T = { solidi: [], teli: [] }, dipinti = []
-    arco(T, { mezzo, colore, testo, scacchi, piede: [suolo(-mezzo, 0), suolo(mezzo, 0)] })
-    for (const l of [-1, 1]) {
-      vela(T, [l * (mezzo + 1.15), suolo(l * (mezzo + 1.15), -0.4), -0.4], { alto: 5.6, verso: l, testo: scritta, fondo: colore })
-      vela(T, [l * (mezzo + 0.9), suolo(l * (mezzo + 0.9), -11), -11], { alto: 3.8, largo: 0.9, verso: l, testo: scritta, fondo: l < 0 ? colore : '#f08a12' })
-      const px = l * (mezzo + 4.6), y = suolo(px, -6)
-      T.solidi.push(tubo([px, y - 0.2, -6], [px, y + 1.9, -6], 0.04, '#d8dde4'))
-      festoni(T, [l * (mezzo + 0.25), 5.5, -0.1], [px, y + 1.9, -6])
-      // le fotocellule del cronometro
-      const c = l * (mezzo - 0.62), yc = suolo(c, 0.55)
-      T.solidi.push(tubo([c, yc - 0.1, 0.55], [c, yc + 0.95, 0.55], 0.035, '#2a2f3a'), scatola(0.16, 0.22, 0.2, '#f2b30a', [c, yc + 1.03, 0.55]), scatola(0.07, 0.07, 0.03, '#ff2a1a', [c, yc + 1.05, 0.44]))
-      // la corsia: due righe tratteggiate che portano sotto l'arco
-      for (let z = -13; z < -1; z += 2.4) dipinti.push(striscia(suolo, [[l * (mezzo - 0.55), z], [l * (mezzo - 0.55), z + 1.4]], [[l * (mezzo - 0.85), z], [l * (mezzo - 0.85), z + 1.4]], colore))
-    }
-    return { T, dipinti }
-  }
-
-  chiudi(B, T, dipinti) {
-    const tele = new THREE.Mesh(mergeGeometries(T.teli), stampa())
-    B.o.add(fondi(T.solidi), tele, fondi(dipinti, vernice(), false))
-    this.scena.add(B.o)
-  }
-
+  /** L'arco (o il traliccio, nelle discese), le bandiere, il cancelletto e il baracchino: src/archi.js. */
   partenza(g) {
-    const B = this.base(g, 0), { T, dipinti } = this.porta(B, { colore: '#d3231f', testo: `GARA · ${g.nome}`, scritta: 'PARTENZA' }), { suolo, mezzo } = B
-    for (let x = -mezzo + 0.8; x < mezzo - 0.8; x += 0.8) dipinti.push(striscia(suolo, [[x, 0.8], [Math.min(x + 0.8, mezzo - 0.8), 0.8]], [[x, 1.15], [Math.min(x + 0.8, mezzo - 0.8), 1.15]], '#d3231f'))
-    this.chiudi(B, T, dipinti)
-    return B.o
+    const B = this.base(g, 0), { suolo, mezzo } = B, P = B.o.position, discesa = g.tipo === 'Discesa'
+    const o = this.S.unico({ x: P.x, y: P.y, z: P.z, giro: B.o.rotation.y, r: 9, tipo: 'archi', suolo, fa: (Q) => partenzaIntera(Q, { mezzo, nome: nomePista({ n: g.nome })[0].replace('Collegamento ', ''), discesa }), piedi: [[-mezzo, 0, 1], [mezzo, 0, 1], [mezzo + 3.6, 1.2, 1.7], [-mezzo - 1.35, 1.35, 0.7]] })
+    // la corsia: due righe a tratti che portano sotto l'arco, e la linea di partenza
+    const D = [riga(suolo, [[-mezzo + 0.9, 0.95], [mezzo - 0.9, 0.95]], 0.30, '#b3121a')]
+    for (const l of [-1, 1]) for (let z = -13; z < -1; z += 2.4) D.push(riga(suolo, [[l * (mezzo - 0.75), z], [l * (mezzo - 0.75), z + 1.4]], 0.26, l < 0 ? '#b3121a' : '#1240b0'))
+    o.add(dipinto(D)); this.bacchette(g, o, suolo); return o
   }
-
-  arrivo(g) {
-    const B = this.base(g, g.lunga), { T, dipinti } = this.porta(B, { colore: '#0e3f91', testo: 'ARRIVO', scacchi: true, scritta: 'ARRIVO' }), { suolo, mezzo, mondo } = B
-    // il traguardo a scacchi sulla neve
-    const n = Math.floor((mezzo - 0.6) * 2 / 0.6)
-    for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { const x = -n * 0.3 + i * 0.6, z = -0.2 + j * 0.6; dipinti.push(striscia(suolo, [[x, z], [x, z + 0.6]], [[x + 0.6, z], [x + 0.6, z + 0.6]], (i + j) % 2 ? '#f6f8fb' : '#111418')) }
-    // la casetta dei cronometristi, col tetto pieno di neve e il tabellone
-    const cx = -(mezzo + 4.2), cz = 3.5, cy = suolo(cx, cz)
-    T.solidi.push(scatola(2.3, 2.2, 1.8, '#8a5a32', [cx, cy + 1, cz]), scatola(2.7, 0.14, 2.2, '#4a2f1b', [cx, cy + 2.16, cz]), scatola(2.6, 0.2, 2.1, '#eef3fb', [cx, cy + 2.32, cz]), scatola(1.9, 0.7, 0.06, '#10151f', [cx, cy + 1.45, cz - 0.92]))
-    for (let k = -2; k <= 2; k++) T.solidi.push(scatola(0.03, 2.2, 0.03, '#5d3a1e', [cx + k * 0.45, cy + 1, cz - 0.91]))
-    this.chiudi(B, T, dipinti)
-    B.o.userData.tabellone = [cx, cy + 1.45, cz - 0.96]
-    // la zona d'arrivo recintata con le reti arancioni
-    const G = new THREE.Group(); G.add(B.o)
-    for (const l of [-1, 1]) G.add(rete([[l * (mezzo + 1.5), 0.6], [l * (mezzo + 3), 7], [l * (mezzo + 2.8), 17], [l * (mezzo + 0.5), 23]].map(([x, z]) => mondo(x, z)), '#e8581c', 1.2, this.altezza))
-    this.scena.add(G)
-    return G
+  /** Le due bacchette del cancelletto: si aprono quando ci passi, e tornano giù dondolando. */
+  bacchette(g, o, suolo) {
+    this.forma ??= (() => { const B = new Banco(2); bacchetta(B); return B.maglia() })()
+    g.aste = [-1, 1].map((l) => { const m = l < 0 ? this.forma.clone() : this.forma.clone(); m.position.set(l * 0.45, suolo(l * 0.45, 0.46) + 0.5, 0.46); m.rotation.y = l < 0 ? 0 : Math.PI; m.userData.senzaPiede = true; o.add(m); return m }); g.apre = { a: 0, w: 0 }
   }
-
-  /** Il tabellone luminoso accanto al traguardo: uno solo, si sposta sulla gara in corso. */
-  creaTabellone() {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 96
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.66).rotateY(Math.PI), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }))
-    let scritto = null
-    this.tabellone = m
-    this.segnaTempo = (testo) => {
-      if (testo === scritto) return
-      scritto = testo
-      const x = c.getContext('2d'); x.fillStyle = '#05080f'; x.fillRect(0, 0, 256, 96); x.fillStyle = '#ffb31a'; x.font = '800 74px "Barlow Condensed", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(testo, 128, 52, 240); t.needsUpdate = true
+  muoviBacchette(dt, d) {
+    for (const g of this.lista) {
+      const q = g.apre, P = g.arco.position, l = Math.abs(d.x - P.x) + Math.abs(d.z - P.z); for (const m of g.aste) m.visible = l < 70; if (l > 70) continue
+      if (l < 1.6 && !d.caduta) q.w = Math.max(q.w, 11); if (!q.w && !q.a) continue
+      q.w += (-46 * q.a - 5 * q.w) * dt; q.a = Math.min(1.5, q.a + q.w * dt); if (Math.abs(q.a) + Math.abs(q.w) < 0.01) q.a = q.w = 0; g.aste[0].rotation.y = -q.a; g.aste[1].rotation.y = Math.PI + q.a
     }
   }
+
+  /** Arco d'arrivo, tabellone dei tempi, podio, materassi e transenne; attorno, le reti della zona d'arrivo. */
+  arrivo(g) {
+    const B = this.base(g, g.lunga), { suolo, mezzo, mondo } = B, P = B.o.position, discesa = g.tipo === 'Discesa', tab = [-(mezzo + 3.6), 3.2, 0.38]
+    const o = this.S.unico({ x: P.x, y: P.y, z: P.z, giro: B.o.rotation.y, r: 24, tipo: 'archi', suolo, acceso: false, fa: (Q) => arrivoIntero(Q, { mezzo, discesa }), piedi: [[-mezzo, 0, 1], [mezzo, 0, 1], [tab[0], tab[1], 1.7], [mezzo + 4.4, 9.5, 2], ...[[-mezzo - 1.5, 5.6], [-mezzo - 2.1, 7.6], [-mezzo - 2.6, 9.6], [-mezzo - 2.5, 11.6], [-mezzo - 2.4, 13.6], [-mezzo - 2.4, 15.4], [mezzo + 1.9, 2.4], [mezzo + 2.5, 4.3], [mezzo + 2.6, 6.0]].map(([a, b]) => [a, b, 1.05])] })
+    // il traguardo: linea rossa e scacchi spruzzati, poi le due righe blu che invitano a frenare
+    const D = [riga(suolo, [[-mezzo + 0.8, -0.55], [mezzo - 0.8, -0.55]], 0.32, '#b3121a')], n = Math.floor((mezzo - 0.8) * 2 / 0.6)
+    for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) { const x = -n * 0.3 + i * 0.6, z = -0.2 + j * 0.6; D.push(pennellata(suolo, [[x + 0.02, z], [x + 0.02, z + 0.3], [x + 0.02, z + 0.6]], [[x + 0.58, z], [x + 0.58, z + 0.3], [x + 0.58, z + 0.6]], '#10151c', 1.3)) }
+    for (const l of [-1, 1]) { D.push(riga(suolo, [[l * (mezzo - 0.75), -14], [l * (mezzo - 0.75), -1]], 0.3, l < 0 ? '#b3121a' : '#1240b0')); D.push(riga(suolo, [[l * (mezzo - 0.4), 2], [l * (mezzo + 0.6), 9], [l * (mezzo + 0.2), 16], [l * 2, 21]], 0.26, '#1240b0')) }
+    o.add(dipinto(D)); const y = suolo(tab[0], tab[1]), c = Math.cos(tab[2]), s = Math.sin(tab[2]); o.userData.tabellone = [tab[0] - 0.152 * s, y + 2.11, tab[1] - 0.152 * c, tab[2]]
+    // più a monte le reti a doppia fila che stringono verso il traguardo
+    for (const l of [-1, 1]) { const r = recinto([[l * (mezzo + 4.5), -20], [l * (mezzo + 3), -12], [l * (mezzo + 2.2), -4]].map(([x, z]) => mondo(x, z)), { alto: 1.7, altezza: this.altezza, scena: this.scena }); (g.reti ??= []).push(r); r.visible = false }
+    return o
+  }
+
+  /** Il tabellone luminoso accanto al traguardo: uno solo, si sposta sulla gara in corso; le cifre cambiano senza ridisegnare niente. */
+  creaTabellone() { const C = new Cifre(6, 2.8, 0.8); this.tabellone = C.o; this.segnaTempo = (testo) => C.scrivi(testo) }
 
   porte(g) {
     const o = new THREE.Group(), lista = [], dipinti = []; this.passoBravo(g)
@@ -194,21 +172,15 @@ export class GareAperte {
       const E = this.posto(g, s - 25), U = this.posto(g, s + 25), gira = E.tx * U.tz - E.tz * U.tx, verso = Math.abs(gira) > 0.3 ? -Math.sign(gira) : -prima; prima = verso
       const P = this.posto(g, s), l = verso * Math.min(FUORI[this.livello] ?? 3.4, g.w * 0.17, (PRESA[this.livello] ?? 2) * (D / Math.PI / v) ** 2), x = P.x + P.tz * l, z = P.z - P.tx * l, y = this.altezza(x, z)
       if (!this.libero(x, z)) continue
-      const colore = verso > 0 ? '#1160d2' : '#dd231c', forma = (this.pali[colore] ??= formaPorta(colore))
-      const porta = new THREE.Group(), dentro = new THREE.Mesh(forma, solido()); dentro.castShadow = true; porta.add(dentro)
-      // la porta esterna, più in là: ci si passa in mezzo
-      const fuori = new THREE.Mesh(forma, solido()), ox = x + P.tz * verso * 4.5, oz = z - P.tx * verso * 4.5
-      fuori.position.set(verso * 4.5, this.altezza(ox, oz) - y, 0); fuori.castShadow = true; porta.add(fuori)
-      porta.position.set(x, y - 0.05, z); porta.rotation.y = Math.atan2(P.tx, P.tz); o.add(porta)
-      lista.push({ s, l, verso, o: porta })
-      // la vernice che segna la curva, si vede da lontano
-      const M = (lx, lz) => [x + P.tz * lx + P.tx * lz, z - P.tx * lx + P.tz * lz]
-      const sin = [], des = []
-      for (let i = 0; i <= 8; i++) { const t = i / 8, lz = -1.8 + 3.8 * t, lx = -verso * (1.25 - 0.55 * Math.sin(Math.PI * t)); sin.push(M(lx - 0.16, lz)); des.push(M(lx + 0.16, lz)) }
-      dipinti.push(striscia(this.altezza, sin, des, colore))
-      dipinti.push(striscia(this.altezza, [-0.75, 0, 0.75].map((lx) => M(lx, -0.12)), [-0.75, 0, 0.75].map((lx) => M(lx, 0.12)), colore))
+      const colore = verso > 0 ? '#1746a8' : '#b0201a', giro = Math.atan2(P.tx, P.tz), porta = new THREE.Object3D(); porta.position.set(x, y - 0.05, z); porta.rotation.y = giro
+      // la porta interna e quella esterna, più in là: ci si passa in mezzo
+      lista.push({ s, l, verso, o: porta, teli: [this.vere.pianta(x, z, giro, colore), this.vere.pianta(x + P.tz * verso * 4.5, z - P.tx * verso * 4.5, giro, colore)] })
+      // il colorante che segna la curva, si vede da lontano; e quello spruzzato ai piedi dei pali
+      const M = (lx, lz) => [x + P.tz * lx + P.tx * lz, z - P.tx * lx + P.tz * lz], sin = [], des = []
+      for (let i = 0; i <= 10; i++) { const t = i / 10, lz = -2 + 4.2 * t, lx = -verso * (1.35 - 0.55 * Math.sin(Math.PI * t)), w = 0.10 + 0.10 * Math.sin(Math.PI * t); sin.push(M(lx - w, lz)); des.push(M(lx + w, lz)) }
+      dipinti.push(pennellata(this.altezza, sin, des, colore)); for (const k of [0, verso * 4.5]) dipinti.push(riga(this.altezza, [M(k - 0.95, 0), M(k + 0.95, 0)], 0.42, colore, 0.55))
     }
-    if (dipinti.length) { const m = fondi(dipinti, vernice(), false); o.add(m) }
+    if (dipinti.length) o.add(dipinto(dipinti)); this.S.ultimo = null
     this.scena.add(o)
     return { o, lista }
   }
@@ -225,13 +197,13 @@ export class GareAperte {
 
   lascia() {
     this.griglia = null; const A = this.attiva; if (!A) return
-    this.scena.remove(A.porte.o); A.porte.o.traverse((m) => m.isMesh && m.material === vernice() && m.geometry.dispose()); A.g.fine.visible = false; for (const g of this.lista) { g.arco.visible = true; g.faro.visible = true }
+    this.scena.remove(A.porte.o); A.porte.o.traverse((m) => m.isMesh && m.geometry.dispose()); this.vere.togli(); A.g.fine.visible = false; for (const r of A.g.reti) r.visible = false; for (const g of this.lista) { g.arco.visible = true; g.faro.visible = true }
     this.attiva = null; this.tregua = 6
   }
 
   /** d: la discesa libera. Restituisce gli eventi di questo istante. */
   passo(dt, d) {
-    const out = []; this.tregua = Math.max(0, this.tregua - dt)
+    const out = []; this.tregua = Math.max(0, this.tregua - dt); this.muoviBacchette(dt, d); this.vere.passo(dt, d)
     this.aiuto = d.aiuto; const A = this.attiva, C = this.griglia
     if (C) {
       d.v = 0; d.trattieni = true; C.t -= dt; const n = Math.ceil(C.t - 0.3)
@@ -269,14 +241,6 @@ export class GareAperte {
     }
     return out
   }
-}
-
-/** Due paletti snodati, il telo teso con la fascia bianca e le basi nere. */
-function formaPorta(colore) {
-  const pezzi = []
-  for (const x of [-0.78, 0.78]) pezzi.push(tubo([x, 0, 0], [x, 2.3, 0], 0.05, colore), tinto(metti(new THREE.CylinderGeometry(0.075, 0.095, 0.16, 8), [x, 0.09, 0]), '#14171d'))
-  pezzi.push(scatola(1.52, 0.46, 0.03, colore, [0, 2.0, 0]), scatola(1.52, 0.17, 0.034, '#ffffff', [0, 1.685, 0]), scatola(1.52, 0.46, 0.03, colore, [0, 1.37, 0]))
-  return mergeGeometries(pezzi)
 }
 
 /** La colonna di luce sopra le partenze, che sfuma verso il cielo. */

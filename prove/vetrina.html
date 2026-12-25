@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf8"><style>body{margin:0;background:#9db4cc}canvas{display:block}</style><script type="module">
+// La vetrina: lo sciatore in tavola in tante pose, per guardarle da vicino. ?pose=a,b&giro=gradi&zoom=m
+import * as THREE from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { Sciatore, posaIdeale, BRACCIA } from '/src/sciatore.js'
+import { Posa } from '/src/tavola-posa.js'
+const q = new URLSearchParams(location.search), nomi = (q.get('pose') ?? 'dritto,punte,talloni,frena').split(','), giro = +(q.get('giro') ?? 150) * Math.PI / 180, col = +(q.get('col') ?? 4), zoom = +(q.get('zoom') ?? 4.6), alto = +(q.get('alto') ?? 1.5), guar = q.get('guardia') ?? 'regular', mira = +(q.get('mira') ?? 0.75)
+const D = { v: 12, spigolo: 0, piega: 0, guardia: guar, fakie: false, fresca: 0 }
+const P = { dritto: {}, punte: { spigolo: 42, piega: 40 }, talloni: { spigolo: -42, piega: -40 }, frena: { spigolo: -36, trav: 1, v: 6 }, frenaP: { spigolo: 36, trav: 1, v: 6 }, uovo: { raccolto: 1, P: { piega: 80, uovo: 1, bustoAvanti: 60 } }, spinta: { piedeFuori: 1, passata: 0.1, v: 2 }, spinta2: { piedeFuori: 1, passata: 0.45, v: 2 }, spinta3: { piedeFuori: 1, passata: 0.8, v: 2 }, carica: { carica: 1, P: { piega: 72 } }, volo: { aria: 0.5, P: { raccolta: 1, tocca: 0.6 } }, seggiovia: { sedia: 1 }, scende: { sedia: 0.0 },
+  ...Object.fromEntries(['indy', 'melon', 'method', 'nose', 'tail'].map((n) => [n, { aria: 0.5, trick: { fatto: true, aria: 0.5, t: { presa: n } }, P: { raccolta: 0.6, tocca: 0.6 } }])) }
+for (let k = 0; k < 14; k++) for (const [n, lato] of [['F', 1], ['S', -1]]) P['cade' + n + k] = { v: 6, caduta: { t: k * 0.25 + 0.05, causa: 'controlamina', lato, v0: 11, s: 2 } }
+const W = innerWidth, H = innerHeight, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(devicePixelRatio); r.setSize(W, H); r.shadowMap.enabled = true; r.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(r.domElement); r.setScissorTest(true)
+const s = new THREE.Scene(); s.background = new THREE.Color(0xa9c0d8); s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture; s.environmentIntensity = 0.5
+const sole = new THREE.DirectionalLight(0xfff2dd, 3.2); sole.position.set(3, 5, 2.5); sole.castShadow = true; sole.shadow.mapSize.set(2048, 2048); Object.assign(sole.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5 }); sole.shadow.bias = -0.0004; s.add(sole)
+const neve = new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xe8eef6, roughness: 0.9 })); neve.receiveShadow = true; s.add(neve)
+const tu = new Sciatore('tu'); s.add(tu.gruppo); await tu.pronto; const posa = new Posa(tu), c = new THREE.PerspectiveCamera(32, 1, 0.1, 50), rig = Math.ceil(nomi.length / col), w = W / col, h = H / rig
+nomi.forEach((n, i) => {
+  const { P: pp, sedia, ...dd } = P[n], d = { ...D, ...dd }; posa.testa = -62 * (posa.F = guar === 'goofy' ? -1 : 1) * posa.F; posa.apre = 24
+  const p = { ...posaIdeale(0), braccia: BRACCIA, tempo: 1, ...pp }; if (sedia !== undefined) posa.applica(p, null, 0, { seduto: sedia, guardia: guar }); else posa.applica(p, d, 0)
+  c.aspect = w / h; c.position.set(Math.sin(giro) * zoom, alto, -Math.cos(giro) * zoom); c.lookAt(0, mira + (d.aria ? 0.15 : 0), 0); c.updateProjectionMatrix()
+  const x = i % col * w, y = H - (Math.floor(i / col) + 1) * h; r.setViewport(x, y, w, h); r.setScissor(x, y, w, h); r.render(s, c)
+})
+window.C = posa.C; window.o = posa.o; window.pos = tu.punti; window.fatto = true
+</script>
