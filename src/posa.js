@@ -16,7 +16,7 @@ export class Posa {
           this.worker?.terminate(); this.worker = w; this.modello = data.modello; this.delegato = data.delegato; this.inVolo = false; this.ms = 0; this.via = ''; this.collega(); this.suStato(data); si(data)
         } else if (data.tipo === 'errore') { console.warn('[posa]', data.testo); w.terminate(); no(new Error('modello')) }
         else if (data.tipo === 'avviso') console.warn('[posa]', data.testo)
-        else if (w === this.worker) { this.inVolo = false; if (data.tipo === 'posa') { this.ricevi(data); this.spedisci() } else if (data.tipo === 'storta') this.ripiega() }
+        else if (w === this.worker) { if (!data.diretta) this.inVolo = false; if (data.tipo === 'posa') { this.ricevi(data); this.spedisci() } else if (data.tipo === 'storta') this.ripiega() }
       }
       w.onerror = (e) => { console.warn('[posa]', e.message); w.terminate(); no(new Error('worker')) }
       w.postMessage({ tipo: 'carica', modello, delegato, base: new URL(import.meta.env.BASE_URL, location.href).href })
@@ -71,7 +71,11 @@ export class Posa {
     } catch (e) { console.warn('[posa]', e?.message ?? e); this.senzaDiretta = true }
   }
   /** Si torna a fotografare il video dalla pagina. */
-  ripiega() { console.warn('[posa] via diretta non adatta'); this.senzaDiretta = true; this.via = ''; this.inVolo = false; this.worker?.postMessage({ tipo: 'basta' }); this.spedisci() }
+  ripiega() { console.warn('[posa] via diretta non adatta'); this.senzaDiretta = true; this.stacca() }
+  /** Il primo fotogramma parte solo quando il riconoscimento dice di aver finito («saltato»): se no ne resterebbe sempre uno in coda. */
+  stacca() { this.via = ''; this.inVolo = true; this.worker?.postMessage({ tipo: 'basta' }) }
+  /** Per confrontare le due vie sul telefono vero, dalla prova del ritardo. */
+  cambiaVia() { this.tappe = { arrivo: 0, lettura: 0, ritorno: 0 }; if (this.via) this.stacca(); else { this.senzaDiretta = false; this.collega() } }
 
   /** Manda al riconoscimento il fotogramma più fresco, appena è libero. */
   async spedisci() {

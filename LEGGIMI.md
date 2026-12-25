@@ -54,7 +54,7 @@ Il modello ha un filtro interno che sui movimenti di pochi gradi aggiungeva 70-9
 
 - `node prove/replica.mjs` (senza server, pochi secondi, sempre lo stesso risultato): ripassa le registrazioni di `prove/registrazioni` e controlla ritardo, tremolio, precisione, corpi diversi, buio, vestiti larghi, gente dietro. È la prova da usare per ritoccare i filtri. Le registrazioni si rifanno con `node prove/registra.mjs` (movimenti in `prove/copioni.mjs`).
 - `node prove/ritardo.mjs` (server acceso): il ritardo di tutto il gioco sul PC. Dipende da quanto il PC è carico.
-- Sul telefono: «Ritardo» nel menu della cartina, o un tocco sul riquadro con la tua immagine, mostra i numeri veri tappa per tappa. Non escono dal telefono. «Prova posa breve», se la fotocamera lo permette, dimezza il tempo di posa fino alla prossima accensione.
+- Sul telefono: «Ritardo» nel menu della cartina, o un tocco sul riquadro con la tua immagine, mostra i numeri veri tappa per tappa. Non escono dal telefono. «Cambia via delle immagini» confronta la via diretta con la copia dal video. «Prova posa breve», se la fotocamera lo permette, dimezza il tempo di posa fino alla prossima accensione.
 
 ## Com'è fatto
 

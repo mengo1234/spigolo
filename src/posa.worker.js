@@ -37,13 +37,13 @@ async function carica({ base, tipo, delegato }) {
 }
 
 /** Una lettura: `scatto` è l'ora assoluta (ms) in cui la fotocamera ha preso l'immagine. */
-function riconosci(immagine, scatto) {
+function riconosci(immagine, scatto, diretta = false) {
   const inizio = performance.timeOrigin + performance.now(); let r = null
   const largo = immagine.displayWidth ?? immagine.width, alto = immagine.displayHeight ?? immagine.height
   try { r = leggi(immagine) } catch (e) { self.postMessage({ tipo: 'avviso', testo: String(e?.message ?? e) }) }
   immagine.close()
   const fine = performance.timeOrigin + performance.now()
-  self.postMessage({ tipo: 'posa', punti: r?.landmarks?.[0] ?? null, mondo: r?.worldLandmarks?.[0] ?? null, aspetto: largo / alto, scatto, inizio, fine, ms: fine - inizio })
+  self.postMessage({ tipo: 'posa', punti: r?.landmarks?.[0] ?? null, mondo: r?.worldLandmarks?.[0] ?? null, aspetto: largo / alto, scatto, inizio, fine, ms: fine - inizio, diretta })
 }
 
 // ── La via diretta: le immagini arrivano qui dalla fotocamera senza passare dalla pagina, che può essere occupata a disegnare.
@@ -64,7 +64,7 @@ async function segui(lettore) {
     const ora = performance.timeOrigin + performance.now(), t = f.timestamp / 1000; minimo = Math.min(minimo, ora - t)
     // L'ora dello scatto: la dice la pagina (scarto); se non la sa, si conta dall'arrivo più svelto visto finora.
     let scatto = scarto === null ? NaN : t + scarto; if (!(scatto <= ora + 2 && scatto > ora - 300)) scatto = t + minimo
-    riconosci(f, scatto)
+    riconosci(f, scatto, true)
     await respira() // lascia arrivare l'immagine scattata nel frattempo
   }
   ultima?.close()
@@ -78,7 +78,7 @@ self.onmessage = async ({ data }) => {
     occupato = false
   } else if (data.tipo === 'flusso') segui(data.immagini.getReader())
   else if (data.tipo === 'scarto') scarto = data.scarto
-  else if (data.tipo === 'basta') flusso++
+  else if (data.tipo === 'basta') { flusso++; self.postMessage({ tipo: 'saltato' }) }
   else if (data.tipo === 'daCapo') { if (modello && !occupato) leggi(new ImageData(64, 64)) } // un'immagine vuota: perde chi seguiva e alla prossima ricomincia dalla ricerca
   else if (data.tipo === 'fotogramma') {
     if (!modello || occupato) { data.immagine.close(); self.postMessage({ tipo: 'saltato' }); return }

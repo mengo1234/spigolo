@@ -10,6 +10,7 @@ export class ProvaRitardo {
     this.eta = this.quadro = null; this.breve = false; this.dopo = 0
     const r = this.vicino.getBoundingClientRect(), s = this.scheda = Object.assign(document.createElement('div'), { id: 'conti' }), p = this.testo = Object.assign(document.createElement('p'), { textContent: 'Misuro…' })
     s.style.cssText = `left:${r.left}px;top:${r.bottom + 6}px`; s.append(p); document.body.append(s)
+    if (typeof MediaStreamTrackProcessor !== 'undefined') { const b = Object.assign(document.createElement('button'), { textContent: 'Cambia via delle immagini' }); b.onclick = () => { this.posa.cambiaVia(); this.eta = null }; s.append(b) }
     if (this.posa.puoAccorciare()) { const b = Object.assign(document.createElement('button'), { textContent: 'Prova posa breve' }); b.onclick = async () => { this.breve = await this.posa.accorcia(!this.breve); b.textContent = this.breve ? 'Torna alla posa automatica' : 'Prova posa breve' }; s.append(b) }
   }
   /** A ogni quadro: eta = ms passati dallo scatto della lettura che si sta disegnando. */
