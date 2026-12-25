@@ -114,6 +114,7 @@ body:not(.aScuola) #casa .foglio { position: absolute; left: 0; right: 0; bottom
 #conti { position: fixed; z-index: 30; margin: 0; max-width: min(330px, 86vw); padding: 8px 10px; border-radius: 12px; background: rgba(8, 30, 66, .88); color: #fff; font-size: 14px; pointer-events: none }
 #conti p { margin: 0; white-space: pre-line; font-variant-numeric: tabular-nums }
 #conti button { margin-top: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #fff; color: #081e42; font: inherit; font-weight: 700; pointer-events: auto }
+.cartina #conti { display: none }  #opzRitardo[aria-pressed=true] { color: var(--bene) }
 .dati { grid-row: 1; color: #fff }
 .tachimetro { --v: 0; position: relative; width: var(--g); aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 35%, #2a66ab, #0b2a52 72%) padding-box, conic-gradient(from 225deg, #35d583, #ffd24a calc(var(--v) * 200deg), #ff5a36 calc(var(--v) * 270deg), rgba(255, 255, 255, .25) 0 270deg, transparent 0) border-box; border: calc(var(--g) * .085) solid transparent; box-shadow: 0 0 0 3px #fff, var(--rilievo) }
 .tachimetro b { font-size: calc(var(--g) * .5); line-height: .86; font-variant-numeric: tabular-nums; text-shadow: 0 3px 0 rgba(0, 0, 0, .35) } .tachimetro small { font: 700 calc(var(--g) * .12)/1 var(--t); opacity: .85 }
@@ -216,7 +217,7 @@ body:has(#garaBox.su) #nomePista { visibility: hidden }
 .fila button .ico { width: 34px; height: 34px; color: var(--blu) } .fila button span { font-size: 20px; line-height: 1; min-height: 2em; display: flex; align-items: center; justify-content: center; text-wrap: balance; overflow-wrap: break-word; max-width: 100% } .fila button small { font: 700 16px/1.1 var(--t); color: var(--tenue); white-space: nowrap }
 .fila button.gara { background: linear-gradient(180deg, #fff, #ffeceb) } .fila button.gara .ico { color: var(--rossa) } .fila button.gara small b { color: var(--bene); font-size: 17px }
 .fila button.parco { background: linear-gradient(180deg, #8d55f0, #5423b8); color: #fff; box-shadow: 0 5px 0 #2c0f6e } .fila button.parco .ico { color: #ffd94d } .fila button.parco small { color: #e6dbff }
-#cartina .tasti button { min-height: 76px }
+#cartina .tasti { grid-template-columns: repeat(5, 1fr) } #cartina .tasti button { min-height: 76px }
 #chiudiCartina { min-height: 76px; font-size: 34px } #chiudiCartina .ico { width: .7em; height: .7em }
 @media (orientation: landscape) {
   .cartina #cartina { grid-template-columns: minmax(0, 1fr) minmax(330px, 46%); grid-template-rows: minmax(0, 1fr) auto auto; gap: 10px 16px; padding: 10px calc(12px + var(--dx)) 14px calc(12px + var(--sx)) }
