@@ -574,6 +574,7 @@ const scuro = (hex, k) => { const chiave = hex + k; let c = COLORI.get(chiave); 
 /** Il colore di una zona per quella persona. */
 function tinta(P, zona) {
   const parte = zona >> 6, k = zona & 63, A = P.giacca, B = P.secondo, f = P.fantasia
+  const D = P.divisa?.(parte, k); if (D) return colore(D)
   switch (parte) {
     case PARTE.busto: {
       const banda = k >> 1, fianco = k & 1
@@ -782,16 +783,18 @@ function indicizza(g) {
 }
 function materialePersona(P) {
   const m = new THREE.MeshStandardMaterial({ map: mappa, roughness: 0.74, side: THREE.DoubleSide })
-  const uTinte = { value: ZONE.map((z) => tinta(P, z)) }, uViso = { value: (P.viso ?? 0) * 0.25 }
+  const uTinte = { value: ZONE.map((z) => tinta(P, z)) }, uViso = { value: (P.viso ?? 0) * 0.25 }, uSangue = { value: [0, 1, 2].map(() => new THREE.Vector4()) } // macchie: posto sul corpo a riposo e raggio (src/sangue.js)
+  m.userData.sangue = uSangue.value
   m.onBeforeCompile = (s) => {
     materialeGente.onBeforeCompile(s)
-    s.uniforms.uTinte = uTinte; s.uniforms.uViso = uViso
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tinta; uniform vec3 uTinte[${ZONE.length}]; uniform float uViso; varying vec3 vTinta;`)
+    s.uniforms.uTinte = uTinte; s.uniforms.uViso = uViso; s.uniforms.uSangue = uSangue
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tinta; uniform vec3 uTinte[${ZONE.length}]; uniform float uViso; varying vec3 vTinta, vRiposo;`)
       .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n if (lucido < -0.5) vMapUv.x += uViso;\n#endif')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTinta = uTinte[int(tinta + 0.5)];')
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTinta;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vTinta;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTinta = uTinte[int(tinta + 0.5)]; vRiposo = position;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vTinta, vRiposo; uniform vec4 uSangue[3];`).replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= vTinta;
+      for (int i = 0; i < 3; i++) if (uSangue[i].w > 0.) { vec3 q = vRiposo - uSangue[i].xyz; if (q.y < 0.) q.y *= .5; float o = .5 + .5 * sin(vRiposo.x * 61. + sin(vRiposo.y * 43.) * 1.7) * sin(vRiposo.y * 57. + vRiposo.z * 49.); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .004, .008) * (.7 + .5 * o), smoothstep(uSangue[i].w, uSangue[i].w * .55, length(q) + o * uSangue[i].w * .45) * .95); }`)
   }
-  m.customProgramCacheKey = () => 'gente-tavolozza'
+  m.customProgramCacheKey = () => 'gente-tavolozza-2'
   return m
 }
 
@@ -931,11 +934,11 @@ export function folla() {
     /** Per chi si muove nel mondo aperto: [geometria condivisa fra tutti quelli di quella corporatura, materiale della persona i]. */
     const figura = (i, lod, corpo = corpoPista(i), ferma = false) => {
       let m = materiali.get(i); if (!m) materiali.set(i, (m = materialePersona(vestito(i * 5 + 2))))
-      return [indicizza((ferma ? prontiFermi : pronte).get(`${corpo}:${lod}`)), m]
+      return [indicizza((ferma?.get ? ferma : ferma ? prontiFermi : pronte).get(`${corpo}:${lod}`)), m]
     }
     /** Di che corporatura è lo sciatore `i`: `tavola` e `bimbo` servono a chi decide come si muove. */
     const corporatura = (i, corpo = corpoPista(i)) => CORPI[corpo]
-    return { persona, muoviti, animata, fermati, ferma, figura, festaiolo, camminatore, corporatura }
+    return { persona, muoviti, animata, fermati, ferma, figura, festaiolo, camminatore, corporatura, corpoPista }
   }))
 }
 
@@ -960,3 +963,6 @@ export function genteViva(F, posti, ombre = true) {
 export function gruppoDiGente(F, posti) {
   return unisci(F, posti.map((p) => (p.posa === 'riposo' ? { ...p, posa: 'coda' } : p)), 1)
 }
+
+/** Il laboratorio delle figure, per chi inventa mosse nuove con lo stesso corpo (src/figure-azione.js). */
+export const officina = { V, R, verso, cadutaSci, SUOLA, CORPI, PARTE, lato, euler, inclina, piede, dirs, mano, gambe, piantati, impugnati, conSci, piediSci, posaSci, posaTavola, fermoSci, fermoTavola, sedutoTavola, cadutaTavola, seduta, mosseSci, vestito, materialePersona, indicizza, conMosse }

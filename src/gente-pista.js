@@ -32,7 +32,7 @@ export function fumetto(testo) {
 }
 const FUMETTI = new Map() // le frasi sono poche: una texture per frase, per sempre
 /** Un fumetto sopra la testa di n, per `secondi`. */
-function dice(n, testo, secondi = 3, alto = 2.35) {
+export function dice(n, testo, secondi = 3, alto = 2.35) {
   let f = FUMETTI.get(testo); if (!f) FUMETTI.set(testo, (f = fumetto(testo)))
   if (!n.fum) { n.fum = new THREE.Sprite(f.material); n.fum.scale.copy(f.scale); n.fum.renderOrder = 9; n.g.add(n.fum) }
   n.fum.material = f.material; n.fum.position.y = alto; n.fum.visible = true; n.parla = secondi
@@ -101,7 +101,7 @@ export class AltriSciatori {
   vestiForma(n, forma) {
     if (n.forma === forma) return
     n.forma = forma
-    n.maglie.forEach((o, k) => { o.geometry = this.F.figura(n.i, k, n.taglia, forma === 'ferma')[0]; o.updateMorphTargets() })
+    n.maglie.forEach((o, k) => { o.geometry = this.F.figura(n.i, k, n.taglia, this.forme?.[forma] ?? forma === 'ferma')[0]; o.updateMorphTargets() })
   }
 
   pesi(n, w) { for (const o of [n.maglie[1], n.maglie[2]]) o.morphTargetInfluences.splice(0, w.length, ...w) }
@@ -184,7 +184,7 @@ export class AltriSciatori {
   /** Il carattere di chi scia: velocità, ampiezza e ritmo delle curve. */
   parte(n, q, s, liv) {
     const P = this.percorsi[q]
-    this.vestiForma(n, 'scia')
+    this.vestiForma(n, 'scia'); n.azione = null
     const v = liv === 0 ? fra(2.6, 4) : liv === 1 ? fra(5, 7.8) : fra(8.6, 11.8)
     const amp = P.w * (liv === 0 ? fra(0.2, 0.3) : liv === 1 ? fra(0.13, 0.23) : fra(0.09, 0.17))
     const onda = liv === 0 ? fra(34, 48) : liv === 1 ? fra(24, 36) : fra(20, 30)
@@ -195,7 +195,7 @@ export class AltriSciatori {
   }
 
   libera(n) { if (n.posto?.preso === n) n.posto.preso = null; n.posto = null; n.gruppo = null } // il posto di un gruppo lo libera il gruppo
-  spegni(n) { this.libera(n); n.vivo = false; n.g.visible = false; n.giu = 0 }
+  spegni(n) { n.azione = null; this.libera(n); n.vivo = false; n.g.visible = false; n.giu = 0 }
 
   /** Dove sta, di traverso alla pista, chi è arrivato a `s`. */
   lat(n, s) {
@@ -295,7 +295,8 @@ export class AltriSciatori {
       if (!n.vivo) { if (n.ruolo === 'scia' && this.semina(n, d, d.rotta, primo)) this.nati = true; else { n.g.visible = false; continue } }
       const dist = Math.hypot(d.x - n.x, d.z - n.z)
       if (n.parla > 0 && (n.parla -= dt) <= 0 && n.fum) n.fum.visible = false
-      if (n.giu) this.caduto(n, dt, d)
+      if (n.azione) this.azione(n, dt, d, dist) // spaventati e colpiti: src/panico.js
+      else if (n.giu) this.caduto(n, dt, d)
       else if (n.stato === 'fermo' || n.stato === 'parte') this.sta(n, dt, d, dist)
       else this.scia(n, dt, d, dist)
       if (!n.vivo) continue
@@ -434,6 +435,7 @@ export class AltriSciatori {
 
   /** Cade a un paio di metri da te, così poi non ti resta addosso. */
   butta(n, lato, x, z) {
+    n.azione = null
     const dx = n.x - x, dz = n.z - z, l = Math.hypot(dx, dz) || 1
     const fermo = n.stato === 'fermo' || n.stato === 'parte', yaw = n.yaw ?? 0, v = fermo ? 0.6 : (n.vc ?? n.v) * 0.5
     n.prima = fermo ? n.fai : null
