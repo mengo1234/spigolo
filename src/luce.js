@@ -18,6 +18,7 @@ export const LUCE = {
   uNubi: { value: vuota }, uNubiDove: { value: V4(0, 0, 2600, 0) }, uNubiQ: { value: V4(0.6, 0.8, 0, 0) }, // vento x z, quota, scala · soglia, piena, ombra
   uSuolo: { value: vuota }, uSuoloDove: { value: V4(0, 0, 0, 0) }, // x, z, quota di riferimento, lato (0 = spenta)
   uGrana: { value: vuota },
+  uFine: { value: 1 }, // finezza dei disegni: 0 telefono debole, 1 telefono forte, 2 PC (src/aspetto.js, `finezza`)
   uGiorno: { value: V4(1, 1, 1, 0) }, // luce sulla neve rispetto al giorno pieno, finestre, tinta delle insegne non illuminate, notte 0–1
   uNeveLuce: { value: V3(1, 1, 1) }, // la tinta della neve in aria (spruzzi, fiocchi) rispetto al giorno pieno
   uCase: { value: Array.from({ length: 4 }, () => V4(0, 0, 0, 0)) }, // di notte: x, y, z, raggio del chiarore attorno ai rifugi
@@ -38,12 +39,15 @@ export const GLSL_CIELO = /* glsl */`
 		float c = dot( r.xz, uSoleA ) / max( length( r.xz ), 1e-4 );
 		return texture2D( uCieloT, vec2( sqrt( max( 0.0, .5 - .5 * c ) ) * .96875 + .015625, sqrt( max( r.y, 0.0 ) ) * .96875 + .015625 ) ).rgb;
 	}`
+/** La finezza dei disegni, dichiarata una volta sola chiunque la chieda per primo. */
+export const GLSL_FINE = '\n#ifndef FINE_DETTA\n#define FINE_DETTA\nuniform float uFine;\n#endif\n'
 export const GLSL_NUBI = /* glsl */`
+	${GLSL_FINE}
 	uniform sampler2D uNubi; uniform vec4 uNubiDove, uNubiQ;
 	// quanta nuvola c'è sopra il punto q (metri): due disegni che scorrono uno sull'altro, così non si ripete mai uguale
 	float nubeSopra( vec2 q ) {
 		vec2 u = ( q + uNubiDove.xy ) * uNubiDove.w;
-		return texture2D( uNubi, u ).r * .68 + texture2D( uNubi, mat2( .37, .93, -.93, .37 ) * u * .43 + .37 ).g * .32;
+		float a = textureLod( uNubi, u, 1.5 ).r; return a * .68 + ( uFine > .5 ? textureLod( uNubi, mat2( .37, .93, -.93, .37 ) * u * .43 + .37, 1. ).g : a ) * .32; // un'ombra è morbida: niente filtro fine
 	}`
 
 cambia('fog_pars_vertex', 'varying float vFogDepth;', 'varying float vFogDepth; varying vec3 vFoschiaDir;')
@@ -83,7 +87,7 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 		if ( uMateria.x > 0.0 ) { // niente tinte pure, niente nero assoluto, niente bianco più bianco della neve
 			float k = uMateria.x, mx = max( c.r, max( c.g, c.b ) ), mn = min( c.r, min( c.g, c.b ) ), sa = ( mx - mn ) / max( mx, 1e-3 ), l = dot( c, vec3( .2126, .7152, .0722 ) );
 			vec3 v = mix( c, vec3( l ), .04 + .20 * smoothstep( .62, 1.0, sa ) * smoothstep( .05, .4, mx ) ); v = min( v, vec3( 1.0 ) ) * .86 + .014;
-			if ( vicino > 0.0 ) { // la polvere, le colature e il sole di anni: niente superfici uguali da un capo all'altro
+			if ( vicino > 0.0 && uFine > .5 ) { // la polvere, le colature e il sole di anni: niente superfici uguali da un capo all'altro
 				vec2 q = abs( N.y ) > .7 ? P.xz : vec2( abs( N.x ) > abs( N.z ) ? P.z : P.x, P.y );
 				vec4 g = texture2D( uGrana, q * .37 ), h = texture2D( uGrana, q * vec2( 1.9, .16 ) + .31 );
 				float verticale = 1.0 - smoothstep( .3, .6, abs( N.y ) );
@@ -146,9 +150,9 @@ cambia('lights_fragment_begin', `		directLight.color *= ( directLight.visible &&
 		RE_Direct(`, `		#if NUM_DIR_LIGHT_SHADOWS > 1 && UNROLLED_LOOP_INDEX == 0
 		if ( receiveShadow ) {
 			vec2 dalCentro = abs( vDirectionalShadowCoord[ 0 ].xy - .5 ); float fuori = smoothstep( .27, .37, max( dalCentro.x, dalCentro.y ) ), om = 1.0;
-			if ( fuori < 1.0 || max( dalCentro.x, dalCentro.y ) < .5 ) om = getShadow( directionalShadowMap[ 0 ], directionalLightShadow.shadowMapSize, 1.0, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ 0 ] );
+			if ( fuori < 1.0 ) om = getShadow( directionalShadowMap[ 0 ], directionalLightShadow.shadowMapSize, 1.0, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ 0 ] );
 			if ( fuori > 0.0 ) { vec2 dalBordo = abs( vDirectionalShadowCoord[ 1 ].xy - .5 ); float dentro = 1.0 - smoothstep( .42, .49, max( dalBordo.x, dalBordo.y ) );
-				if ( dentro > 0.0 ) om = min( om, mix( 1.0, getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1.0, directionalLightShadows[ 1 ].shadowBias, 1.0, vDirectionalShadowCoord[ 1 ] ), fuori * dentro ) ); }
+				if ( dentro > 0.0 ) om = mix( om, 1.0, fuori ) * mix( 1.0, getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1.0, directionalLightShadows[ 1 ].shadowBias, 1.0, vDirectionalShadowCoord[ 1 ] ), fuori * dentro ); }
 			directLight.color *= om;
 		}
 		#elif NUM_DIR_LIGHT_SHADOWS < 2
@@ -172,6 +176,14 @@ cambia('lights_fragment_maps', 'irradiance += getIBLIrradiance( geometryNormal )
 			if ( uInsieme < .5 )
 			#endif
 			irradiance += getIBLIrradiance( geometryNormal );`)
+// sulle cose ruvide (neve, legno, intonaco) il riflesso è solo il colore medio del cielo da quella parte: è già pronto, non serve la carta grande
+cambia('lights_fragment_maps', 'vec3 iblRadiance = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', `
+			vec3 iblRadiance;
+			#ifdef USE_FOG
+			if ( uInsieme > .5 && material.roughness > .62 ) iblRadiance = luceCielo( normalize( mix( reflect( - geometryViewDir, geometryNormal ), geometryNormal, material.roughness * material.roughness ) * mat3( viewMatrix ) ), insGrande ) * RECIPROCAL_PI * envMapIntensity;
+			else
+			#endif
+			iblRadiance = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );`)
 cambia('lights_fragment_maps', 'radiance += iblRadiance;', `
 	#ifdef USE_FOG
 	if ( uInsieme > .5 ) iblRadiance *= insAO * ( .45 + .55 * insGrande );

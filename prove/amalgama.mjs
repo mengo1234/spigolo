@@ -66,7 +66,7 @@ for (const [nome, V] of Object.entries(VISTE)) {
     for (let k = 0; k < 260; k++) M.contatti.aggiorna(qui.x, qui.z); M.contatti.aggiorna(qui.x, qui.z, true); scatta() // i segni di contatto si trovano da soli, un pezzetto per volta
     const out = { x: Math.round(x), z: Math.round(z), tri: sc.r.info.render.triangles, chiamate: sc.r.info.render.calls }
     if (MISURA) { const giri = []; for (let k = 0; k < 7; k++) { const t = performance.now(); scatta(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); giri.push(performance.now() - t) } giri.sort((a, b2) => a - b2); out.ms = Math.round(giri[2]) }
-    if (FAI) new Function('M', 'sc', FAI)(M, sc)
+    if (FAI) await new (async () => {}).constructor('M', 'sc', 'c', FAI)(M, sc, c)
     scatta(); out.foto = sc.r.domElement.toDataURL('image/jpeg', 0.92); return out
   }, [V, process.env.ORA, process.env.METEO, process.env.MISURA, process.env.FAI])
   ;(await import('node:fs')).writeFileSync(`${cartella}/${nome}.jpg`, Buffer.from(r.foto.split(',')[1], 'base64'))

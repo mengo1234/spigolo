@@ -4,6 +4,7 @@
 //   R, G: pendenza verso est e verso sud, con la radice per non fare gradini · B: quanto si alza il terreno · A: 0 spazzato dal vento, 1 neve accumulata
 import * as THREE from 'three'
 import { ASPETTO, seCambia } from './aspetto.js'
+import { GLSL_FINE } from './luce.js'
 
 export const DIM = 8192, ALZA = 7 // lato della carta e dislivello massimo aggiunto, in metri
 export const RILIEVO = { uRilievo: { value: null }, uRilDa: { value: new THREE.Vector2() }, uRilOk: { value: 0 } }
@@ -14,7 +15,7 @@ export const GLSL_ALZA = /* glsl */`
   float alza_(vec3 p){ if(uRilOk<.01) return 0.; vec2 u=(p.xz-uRilDa)/${DIM}.; vec2 b=abs(u-.5); if(max(b.x,b.y)>.499) return 0.;
     return (textureLod(uRilievo,u,1.).b-.5)*${(2 * ALZA).toFixed(1)}*uRilOk*smoothstep(260.,480.,distance(p,cameraPosition))*(1.-smoothstep(.47,.495,max(b.x,b.y))); }`
 /** Per i punti: pendenza vera più rilievo fine, e la pelle ventata della neve che resta ugualmente nitida a ogni distanza. Vuole GLSL_NEVE e GLSL_ROCCIA prima. */
-export const GLSL_RILIEVO = /* glsl */`
+export const GLSL_RILIEVO = GLSL_FINE + /* glsl */`
   uniform sampler2D uRilievo; uniform vec2 uRilDa; uniform float uRilOk;
   // xy pendenza, z accumulo (−1…1), w quanto vale
   vec4 rilievo_(vec2 p){ vec2 u=(p-uRilDa)/${DIM}., b=abs(u-.5); float ok=uRilOk*(1.-smoothstep(.47,.495,max(b.x,b.y))); if(ok<.01) return vec4(0.);
@@ -24,7 +25,8 @@ export const GLSL_RILIEVO = /* glsl */`
   float chiazze_(vec2 p, float m){ return smoothstep(.50,.72,texture2D(uRumore,p/(m*3.1)+.17).g*.6+texture2D(uRumore,p.yx/(m*1.3)).a*.4); }
   vec2 ventata_(vec2 p, float dst, float soffice){
     float k=max(0.,log2(dst/34.)), a=floor(k), f=smoothstep(.25,.75,k-a), m=13.*exp2(a); soffice=1.-(1.-soffice)*.8*chiazze_(p,m); mat2 R=mat2(.956,.292,-.292,.956); vec2 q=p; if(mod(a,2.)>.5) q=R*q+31.; vec2 q2=mod(a,2.)>.5 ? p : R*p+31.;
-    vec2 g=neveTrama(q,m,soffice), h=neveTrama(q2,m*2.,soffice); if(mod(a,2.)>.5) g=g*R; else h=h*R; return mix(g,h,f); }`
+    if(uFine<.5) f=step(.5,f);
+    vec2 g=vec2(0.), h=vec2(0.); if(f<.995) g=neveTrama(q,m,soffice); if(f>.005) h=neveTrama(q2,m*2.,soffice); if(mod(a,2.)>.5) g=g*R; else h=h*R; return mix(g,h,f); }   // il secondo disegno si legge solo dove i due si sfumano`
 
 const VERTICE = 'varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,0.,1.); }'
 const FORMA = /* glsl */`
@@ -81,7 +83,7 @@ export class Rilievo {
     const U = { uRilDa: RILIEVO.uRilDa, uFetta: { value: new THREE.Vector4() }, uAlte: { value: this.alte }, uAlteDa: { value: new THREE.Vector2(M.x0, M.z0) }, uAlteDim: { value: new THREE.Vector2(M.w, M.h) }, uAltePasso: { value: M.passo }, uLarghe: { value: this.larghe }, uLargheDim: { value: new THREE.Vector2(P.LW, P.LW) }, uLarghePasso: { value: P.LP }, uLargheDa: { value: P.L0 } }
     for (const k of ['uMappa', 'uMappaDa', 'uMappaDim', 'uBosco', 'uBoscoDa', 'uBoscoDim', 'uQuota0']) U[k] = P.U[k]
     this.scena = new THREE.Scene(); this.cam = new THREE.Camera(); this.maglia = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: VERTICE, fragmentShader: FORMA, uniforms: U, depthTest: false, depthWrite: false, toneMapped: false })); this.maglia.frustumCulled = false; this.scena.add(this.maglia)
-    this.rt = new THREE.WebGLRenderTarget(n, n, { depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 8 }); RILIEVO.uRilievo.value = this.rt.texture
+    this.rt = new THREE.WebGLRenderTarget(n, n, { depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 4 }); RILIEVO.uRilievo.value = this.rt.texture
   }
   /** Una fetta per fotogramma, o tutto quando si sta ancora aprendo il mondo. */
   aggiorna(subito) {

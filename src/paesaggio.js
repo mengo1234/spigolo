@@ -249,7 +249,7 @@ export class Paesaggio {
           if(roccia>.002){
             vec3 d1,d2, pm=vM+vec3(0.,(r1.r-.5)*130.+(r2.a-.5)*30.,0.); vec2 a=sasso(pm,n0,1./330.,d1), b=sasso(pm,n0,1./85.,d2);
             float nv=cengiaNeve(a.y*.62+b.y*.38-cresta*.34-nerv*.25-fili*.22-nudo*.13, n0.y);
-            col=mix(col,pietra(a.x*.55+b.x*.45,mm,r1.b),roccia*(1.-nv)); ${cinta ? '' : `if(fatto>.01 && dst<5000.){ float kr=max(0.,log2(dst/90.)), ka=floor(kr), kf=smoothstep(.2,.8,kr-ka), sc=.08*exp2(-ka); vec3 g1,g2; vec2 v1=strato(vM,n0,sc,g1), v2=strato(vM.zyx+9.1,n0.zyx,sc*.5,g2), st=mix(v1,v2,kf); st.x=(st.x-.48)*1.35+.48; float q=fatto*(1.-smoothstep(3000.,5000.,dst));
+            col=mix(col,pietra(a.x*.55+b.x*.45,mm,r1.b),roccia*(1.-nv)); ${cinta ? '' : `if(fatto>.01 && dst<5000.){ float kr=max(0.,log2(dst/90.)), ka=floor(kr), kf=smoothstep(.25,.75,kr-ka), sc=.08*exp2(-ka); if(uFine<.5) kf=step(.5,kf); vec3 g1=vec3(0.),g2=vec3(0.); vec2 v1=vec2(0.), v2=vec2(0.); if(kf<.995) v1=strato(vM,n0,sc,g1); if(kf>.005) v2=strato(vM.zyx+9.1,n0.zyx,sc*.5,g2); vec2 st=mix(v1,v2,kf); st.x=(st.x-.48)*1.35+.48; float q=fatto*(1.-smoothstep(3000.,5000.,dst));
               nv=mix(nv,max(nv*.8,smoothstep(.53,.60,n0.y*.72+(st.x-.48)*.75+acc*.12+(a.y-.5)*.35)),q); col=mix(col,mix(tintaSasso(st,mm,r1.b)*vec3(1.02,1.05,1.08),neve,nv),roccia*q*.7); d1=mix(d1,d1*.5+mix(g1,g2.zyx,kf)*1.8,q); }`}
             dn+=(d1+d2*.7)*roccia; scoperto=max(scoperto,roccia*(1.-nv));
           }
