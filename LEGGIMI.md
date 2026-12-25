@@ -13,6 +13,8 @@ Piste del gioco in `src/piste.js`; il salto vero si riconosce in `src/salto.js`.
 
 **Come i posti veri**: forme e colori dei quattordici rifugi (ognuno il suo modello), capannoni delle seggiole ed edificio di partenza della cabinovia sono rifatti guardando Google Maps, satellite e Street View (solo come riferimento: nessuna immagine è dentro l'app). Gli edifici accanto alle stazioni si spostano da soli se la pista del gioco, più larga del vero, li prenderebbe dentro.
 
+**Impianti** (`src/impianti.js` stazioni e piloni, `src/veicoli.js` seggiole e cabine, `src/funi.js` funi, `src/arredo.js` reti, portali, tornelli, cartelli e cannoni): nel mondo aperto ogni impianto ha una fune ad anello unico che gira sulle pulegge, i piloni con rulliere inclinate come la fune, seggiole e cabine con i loro colori (guardando le foto pubbliche dei costruttori e della skiarea, solo come riferimento) e, sotto chi sale, la sua seggiola o cabina. La posizione dei piloni e dei cannoni è calcolata dal gioco, non è quella vera.
+
 **Racines aperta** (`src/aperto.js`, `src/libero.js`, dati in `public/racines` da `strumenti/aperto.py`): tutta la skiarea sul rilievo vero, si scia dove si vuole e gli impianti riportano in cima.
 Veri: terreno (5 m vicino, 50 e 200 m le montagne lontane), tracciati e colori delle piste, linee degli impianti, posizione e nome dei rifugi, contorni dei boschi (OpenStreetMap: `Spigolo-dati/lavoro/boschi.py`).
 Inventati: larghezza delle piste, neve, il singolo albero dentro al bosco (e oltre 5 km dalla zona i boschi si vanno a quota), piazzali, gente. I rifugi senza foto sono varianti di uno stesso modello.

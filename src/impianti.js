@@ -2,6 +2,9 @@
 // cabine e stazioni. A Racines seguono il tracciato vero rispetto alla pista, anche dove la incrociano.
 import * as THREE from 'three'
 import { folla, gruppoDiGente, materialeGente } from './folla.js'
+import { seggiola, cabina, targaCabina, genteSeduta, genteCabina, sciSeduti, materialiVeicoli, colorati, curvo, PERNO, ALZATA } from './veicoli.js'
+import { tubi, materialeFune } from './funi.js'
+import { rete, tornelli, portale, marchio } from './arredo.js'
 import { occludi, inverno } from './ombre.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -19,47 +22,50 @@ const cil = (r1, r2, h, k = 10) => new THREE.CylinderGeometry(r1, r2, h, k)
 
 const ALTO = 12.6, PASSO = 62, DIST = 2.5, TRA = 19 // altezza della fune, campata, semi-interasse, distanza fra veicoli
 
+/** Il pilone in due pezzi: il fusto, dritto, e la testa con rulliere e passerelle, che si inclina come la fune.
+ *  La testa ha l'origine alla quota della fune, al centro. */
 export function geometrie() {
   const PI = Math.PI, R = 0.175, yR = ALTO + 0.15 - 0.034 - R // le ruote stanno sotto la fune, che ci corre sopra
-  const acciaio = [], nero = [], passerella = [], ruote = []
-  // fusto rastremato con le flange imbullonate, plinto e testa
-  acciaio.push([cil(0.25, 0.46, ALTO - 0.55, 24), 0, (ALTO - 0.55) / 2], [cil(0.62, 0.62, 0.22, 24), 0, 0.11], [cil(0.3, 0.3, 0.42, 20), 0, ALTO - 0.55])
-  for (const y of [0.3, ALTO * 0.34, ALTO * 0.66]) { const r = 0.46 - (y / ALTO) * 0.21; acciaio.push([cil(r + 0.07, r + 0.07, 0.09, 24), 0, y]); for (let k = 0; k < 12; k++) acciaio.push([cil(0.022, 0.022, 0.16, 6), Math.cos(k * PI / 6) * (r + 0.045), y, Math.sin(k * PI / 6) * (r + 0.045)]) }
+  const ZINCO = 0x9aa4ae, NERO = 0x171b20, GRIGLIA = 0x737b82, CALCE = 0x8f8f8a
+  const fusto = [], testa = []
+  // fusto rastremato con le flange imbullonate, plinto di cemento (che scende, per i pendii) e testa
+  fusto.push([cil(0.25, 0.46, ALTO - 0.55, 20), ZINCO, 0, (ALTO - 0.55) / 2], [cil(0.62, 0.62, 0.22, 20), ZINCO, 0, 0.11], [cil(0.82, 0.9, 1.3, 14), CALCE, 0, -0.66], [cil(0.3, 0.3, 0.42, 16), ZINCO, 0, ALTO - 0.55])
+  for (const y of [0.3, ALTO * 0.34, ALTO * 0.66]) { const r = 0.46 - (y / ALTO) * 0.21; fusto.push([cil(r + 0.07, r + 0.07, 0.09, 20), ZINCO, 0, y]); for (let k = 0; k < 8; k++) fusto.push([cil(0.024, 0.024, 0.17, 5), 0x5d646b, Math.cos(k * PI / 4) * (r + 0.045), y, Math.sin(k * PI / 4) * (r + 0.045)]) }
   // traversa a T, più sottile verso le punte
-  const tr = new THREE.BoxGeometry(2 * DIST - 0.5, 0.44, 0.4, 12, 1, 1), p = tr.attributes.position
+  const tr = new THREE.BoxGeometry(2 * DIST - 0.5, 0.44, 0.4, 8, 1, 1), p = tr.attributes.position
   for (let i = 0; i < p.count; i++) if (p.getY(i) < 0) p.setY(i, p.getY(i) * (1 - 1.1 * Math.abs(p.getX(i)) / (2 * DIST - 0.5)))
-  tr.computeVertexNormals(); acciaio.push([tr, 0, ALTO - 0.55])
+  tr.computeVertexNormals(); fusto.push([tr, ZINCO, 0, ALTO - 0.55])
   // castelletto per sollevare la fune
-  acciaio.push([cil(0.07, 0.09, 1.95, 10), 0, ALTO + 0.62], [cil(0.055, 0.055, 2 * DIST + 0.2, 10), 0, ALTO + 1.56, 0, 0, 0, PI / 2], [cil(0.02, 0.02, 0.3, 6), 0, ALTO + 1.72])
+  fusto.push([cil(0.07, 0.09, 1.95, 8), ZINCO, 0, ALTO + 0.62], [cil(0.055, 0.055, 2 * DIST + 0.2, 8), ZINCO, 0, ALTO + 1.56, 0, 0, 0, PI / 2], [cil(0.02, 0.02, 0.3, 5), ZINCO, 0, ALTO + 1.72])
   for (const s of [-1, 1]) {
     const x = s * DIST, dentro = x - s * 0.085
-    acciaio.push([cil(0.035, 0.035, 1.5, 8), s * 0.55, ALTO + 0.98, 0, 0, 0, s * 0.82], [new THREE.TorusGeometry(0.07, 0.016, 6, 14), x, ALTO + 1.46, 0])
-    // otto ruote a coppie, con i bilancieri a tre livelli
+    fusto.push([cil(0.035, 0.035, 1.5, 6), ZINCO, s * 0.55, ALTO + 0.98, 0, 0, 0, s * 0.82], [new THREE.TorusGeometry(0.07, 0.016, 5, 10), ZINCO, x, ALTO + 1.46, 0])
+    // otto ruote gommate a coppie, con i bilancieri a tre livelli
     for (let i = 0; i < 8; i++) {
       const z = -1.47 + i * 0.42
-      ruote.push([new THREE.TorusGeometry(R - 0.035, 0.035, 5, 14), x, yR, z, 0, PI / 2])
-      acciaio.push([cil(R - 0.055, R - 0.055, 0.045, 18), x, yR, z, 0, 0, PI / 2], [cil(0.032, 0.032, 0.17, 8), x - s * 0.05, yR, z, 0, 0, PI / 2])
+      testa.push([new THREE.TorusGeometry(R - 0.035, 0.035, 5, 12), NERO, x, yR, z, 0, PI / 2])
+      testa.push([cil(R - 0.055, R - 0.055, 0.045, 12), 0xb9c0c6, x, yR, z, 0, 0, PI / 2], [cil(0.032, 0.032, 0.17, 6), ZINCO, x - s * 0.05, yR, z, 0, 0, PI / 2])
     }
-    for (const z of [-1.26, -0.42, 0.42, 1.26]) nero.push([scatola(0.05, 0.085, 0.52), dentro, yR - 0.035, z], [cil(0.045, 0.045, 0.1, 10), dentro, yR - 0.1, z, 0, 0, PI / 2])
-    for (const z of [-0.84, 0.84]) nero.push([scatola(0.06, 0.1, 0.98), dentro - s * 0.05, yR - 0.16, z], [cil(0.055, 0.055, 0.12, 10), dentro - s * 0.05, yR - 0.23, z, 0, 0, PI / 2])
-    nero.push([scatola(0.09, 0.14, 1.95), dentro - s * 0.1, yR - 0.31, 0], [cil(0.09, 0.09, 0.18, 14), dentro - s * 0.1, yR - 0.33, 0, 0, 0, PI / 2])
-    acciaio.push([scatola(0.55, 0.16, 0.22), dentro - s * 0.34, ALTO - 0.45, 0])
-    for (const z of [-1.82, 1.82]) nero.push([cil(0.025, 0.025, 0.22, 6), x, yR + 0.06, z, 0, 0, PI / 2], [scatola(0.05, 0.25, 0.06), dentro, yR - 0.08, z * 0.96]) // salvafune
+    for (const z of [-1.26, -0.42, 0.42, 1.26]) testa.push([scatola(0.05, 0.085, 0.52), NERO, dentro, yR - 0.035, z], [cil(0.045, 0.045, 0.1, 8), 0xc9a21a, dentro, yR - 0.1, z, 0, 0, PI / 2])
+    for (const z of [-0.84, 0.84]) testa.push([scatola(0.06, 0.1, 0.98), NERO, dentro - s * 0.05, yR - 0.16, z], [cil(0.055, 0.055, 0.12, 8), 0xc9a21a, dentro - s * 0.05, yR - 0.23, z, 0, 0, PI / 2])
+    testa.push([scatola(0.09, 0.14, 1.95), NERO, dentro - s * 0.1, yR - 0.31, 0], [cil(0.09, 0.09, 0.18, 10), ZINCO, dentro - s * 0.1, yR - 0.33, 0, 0, 0, PI / 2])
+    testa.push([scatola(0.55, 0.16, 0.22), ZINCO, dentro - s * 0.34, ALTO - 0.45, 0])
+    for (const z of [-1.82, 1.82]) testa.push([cil(0.025, 0.025, 0.22, 5), NERO, x, yR + 0.06, z, 0, 0, PI / 2], [scatola(0.05, 0.25, 0.06), NERO, dentro, yR - 0.08, z * 0.96]) // salvafune
     // passerella grigliata esterna con parapetto
-    for (let z = -1.85; z <= 1.86; z += 0.185) passerella.push([scatola(0.62, 0.035, 0.11), x + s * 0.55, ALTO - 0.46, z])
-    for (const dx of [0.25, 0.86]) passerella.push([scatola(0.05, 0.08, 3.85), x + s * dx, ALTO - 0.49, 0])
-    for (let i = 0; i < 5; i++) passerella.push([cil(0.022, 0.022, 1.05, 6), x + s * 0.88, ALTO + 0.05, -1.86 + i * 0.93])
-    for (const y of [0.12, 0.57]) passerella.push([cil(0.022, 0.022, 3.76, 6), x + s * 0.88, ALTO + y, 0, PI / 2])
-    for (const z of [-1.2, 1.2]) acciaio.push([scatola(DIST + 0.4, 0.07, 0.09), x - s * (DIST - 0.45) / 2 + s * 0.4, ALTO - 0.55, z * 0.16])
+    for (let z = -1.85; z <= 1.86; z += 0.185) testa.push([scatola(0.62, 0.035, 0.11), GRIGLIA, x + s * 0.55, ALTO - 0.46, z])
+    for (const dx of [0.25, 0.86]) testa.push([scatola(0.05, 0.08, 3.85), ZINCO, x + s * dx, ALTO - 0.49, 0])
+    for (let i = 0; i < 5; i++) testa.push([cil(0.022, 0.022, 1.05, 5), ZINCO, x + s * 0.88, ALTO + 0.05, -1.86 + i * 0.93])
+    for (const y of [0.12, 0.57]) testa.push([cil(0.022, 0.022, 3.76, 5), ZINCO, x + s * 0.88, ALTO + y, 0, PI / 2])
+    for (const z of [-1.2, 1.2]) fusto.push([scatola(DIST + 0.4, 0.07, 0.09), ZINCO, x - s * (DIST - 0.45) / 2 + s * 0.4, ALTO - 0.55, z * 0.16])
   }
-  for (let y = 2.4; y < ALTO - 0.6; y += 0.32) passerella.push([cil(0.018, 0.018, 0.42, 6), 0, y, 0.5 - (y / ALTO) * 0.2, 0, 0, PI / 2])
-  for (const x of [-0.22, 0.22]) passerella.push([scatola(0.035, ALTO - 2.9, 0.035), x, (ALTO + 1.7) / 2, 0.4, -0.016])
-  for (let y = 3.6; y < ALTO - 0.8; y += 0.9) passerella.push([new THREE.TorusGeometry(0.34, 0.012, 5, 16, PI), 0, y, 0.52 - (y / ALTO) * 0.2, PI / 2]) // gabbia della scala
-  const materasso = [[cil(0.6, 0.68, 2.3, 24), 0, 1.35]]
+  for (let y = 2.4; y < ALTO - 0.6; y += 0.32) fusto.push([cil(0.018, 0.018, 0.42, 5), GRIGLIA, 0, y, -0.5 + (y / ALTO) * 0.2, 0, 0, PI / 2])
+  for (const x of [-0.22, 0.22]) fusto.push([scatola(0.035, ALTO - 2.9, 0.035), GRIGLIA, x, (ALTO + 1.7) / 2, -0.4, 0.016])
+  for (let y = 3.6; y < ALTO - 0.8; y += 0.9) fusto.push([new THREE.TorusGeometry(0.34, 0.012, 4, 10, PI), GRIGLIA, 0, y, -0.52 + (y / ALTO) * 0.2, -PI / 2]) // gabbia della scala, verso valle
+  const materasso = [[cil(0.6, 0.68, 2.3, 20), 0, 1.35]]
   // da lontano bastano fusto, traversa, rulliere e passerelle come sagome
   const lontano = [[cil(0.25, 0.46, ALTO - 0.55, 8), 0, (ALTO - 0.55) / 2], [scatola(2 * DIST - 0.5, 0.3, 0.3), 0, ALTO - 0.55], [scatola(0.1, 1.95, 0.1), 0, ALTO + 0.62], [scatola(2 * DIST + 0.2, 0.09, 0.09), 0, ALTO + 1.56]]
   for (const l of [-1, 1]) lontano.push([scatola(0.14, 0.3, 3.5), l * DIST, ALTO - 0.15], [scatola(0.62, 0.05, 3.8), l * (DIST + 0.55), ALTO - 0.46], [scatola(0.04, 0.06, 3.8), l * (DIST + 0.88), ALTO + 0.55])
-  return { lontano: unisci(lontano), acciaio: unisci(acciaio), nero: unisci(nero), passerella: unisci(passerella), ruote: unisci(ruote), materasso: unisci(materasso) }
+  return { lontano: unisci(lontano), fusto: colorati(fusto), testa: colorati(testa).translate(0, -(ALTO + 0.15), 0), materasso: unisci(materasso) }
 }
 
 /** La fune d'acciaio a trefoli. */
@@ -70,115 +76,10 @@ export function trefoli() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t
 }
 
-/** Una seggiola a N posti: morsetto, stanga, sedili singoli, barra con poggiapiedi. L'origine è sulla fune. */
-export function seggiola(posti) {
-  const L = posti * 0.56, ferro = [], sedili = [], PI = Math.PI
-  ferro.push(...sospensione([[0, 0, 0], [0, -0.24, 0.2], [0, -0.8, 0.33], [0, -1.55, 0.31], [0, -2.08, 0.28]]), [cil(0.05, 0.05, L + 0.16, 12), 0, -2.08, 0.28, 0, 0, PI / 2])
-  for (const x of [-L / 2 - 0.04, L / 2 + 0.04]) ferro.push([cil(0.04, 0.04, 0.95, 6), x, -2.52, 0.3], [cil(0.03, 0.03, 0.72, 6), x, -2.62, -0.02, PI / 2], [cil(0.028, 0.028, 0.55, 6), x, -2.83, -0.36])
-  ferro.push([cil(0.028, 0.028, L, 6), 0, -2.62, -0.38, 0, 0, PI / 2], [cil(0.024, 0.024, L, 6), 0, -3.1, -0.36, 0, 0, PI / 2])
-  for (let i = 0; i < posti; i++) {
-    const x = -L / 2 + 0.28 + i * 0.56
-    sedili.push([new RoundedBoxGeometry(0.49, 0.13, 0.46, 1, 0.06), x, -2.95, 0.04], [new RoundedBoxGeometry(0.48, 0.58, 0.13, 1, 0.064), x, -2.56, 0.29, -0.1], [scatola(0.3, 0.2, 0.12, 0.07), x, -2.2, 0.33, -0.1])
-    ferro.push([scatola(0.3, 0.035, 0.09), x, -3.12, -0.37], [cil(0.018, 0.018, 0.5, 5), x, -2.86, -0.375])
-  }
-  return { ferro: unisci(ferro), sedili: unisci(sedili) }
-}
-export function cupola(posti) {
-  const L = posti * 0.56 + 0.2
-  const vetro = new THREE.CylinderGeometry(0.93, 0.93, L, 24, 1, true, 1.12, 2.3).rotateZ(Math.PI / 2).translate(0, -2.45, 0.14)
-  const bordo = [[scatola(L + 0.04, 0.16, 0.06), 0, -2.9, -0.71], [scatola(L + 0.04, 0.34, 0.08), 0, -2.78, 0.38]]
-  for (const x of [-L / 2, L / 2]) bordo.push([new THREE.TorusGeometry(0.93, 0.022, 6, 24, 2.3), x, -2.45, 0.14, 0, -Math.PI / 2, 1.12 - Math.PI / 2 + Math.PI / 2])
-  return { vetro, bordo: unisci(bordo) }
-}
-/** Sciatori seduti: busto, braccia appoggiate alla barra, cosce, stinchi, scarponi, sci, viso, casco e mascherina. */
-export const occupati = (posti) => Array.from({ length: posti }, (_, i) => i).filter((i) => posti <= 2 || (i * 5 + posti) % 3 !== 0)
-export function genteSeduta(F, posti) {
-  const L = posti * 0.56
-  return gruppoDiGente(F, occupati(posti).map((i) => ({ posa: 'sospeso', giacca: i * 7 + posti, x: -L / 2 + 0.28 + i * 0.56, y: -3.38, z: 0.1, giro: Math.PI + (i % 3 - 1) * 0.08, scala: 0.97 })))
-}
-/** Quattro persone vere sedute in cabina, due per panca, faccia a faccia. */
-export const genteCabina = (F) => gruppoDiGente(F, [[-0.44, -0.62, 0, 1], [0.44, -0.62, 0, 3], [-0.44, 0.62, Math.PI, 4], [0.44, 0.62, Math.PI, 6]].map(([x, z, giro, giacca]) => ({ posa: 'sospeso', giacca, x, y: -3.56, z, giro, scala: 0.93 })))
-export function passeggeri(posti) {
-  const L = posti * 0.56, giacche = [[], [], []], scuro = [], sci = [], casco = [], viso = [], PI = Math.PI
-  const arto = (da, a, r) => { // una capsula da un punto all'altro
-    const A = new THREE.Vector3(...da), B = new THREE.Vector3(...a), d = B.clone().sub(A), g = new THREE.CapsuleGeometry(r, d.length(), 3, 8)
-    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); const m = A.add(B).multiplyScalar(0.5); return [g, m.x, m.y, m.z]
-  }
-  for (let i = 0; i < posti; i += posti > 4 ? 2 : 1) {
-    const x = -L / 2 + 0.28 + i * 0.56, g = giacche[(i * 7 + posti) % 3], inc = (i % 2) * 0.04
-    const busto = new THREE.LatheGeometry([[0, -0.3], [0.135, -0.29], [0.15, -0.14], [0.175, 0.06], [0.185, 0.16], [0.13, 0.25], [0.06, 0.29], [0, 0.3]].map(([r, y]) => new THREE.Vector2(r, y)), 14).scale(1.08, 1, 0.72)
-    g.push([busto, x, -2.56, 0.12 - inc, 0.1 + inc])
-    for (const l of [-1, 1]) {
-      const spalla = [x + l * 0.17, -2.4, 0.11], gomito = [x + l * 0.225, -2.62, 0.02], mano = [x + l * 0.13, -2.64, -0.24]
-      g.push(arto(spalla, gomito, 0.052), arto(gomito, mano, 0.044)); scuro.push([new THREE.SphereGeometry(0.052, 8, 6), ...mano])
-      const anca = [x + l * 0.09, -2.84, 0.1], ginocchio = [x + l * 0.11, -2.83, -0.3], piede = [x + l * 0.11, -3.18, -0.4]
-      scuro.push(arto(anca, ginocchio, 0.078), arto(ginocchio, piede, 0.064), arto([x + l * 0.11, -3.17, -0.37], [x + l * 0.11, -3.2, -0.53], 0.062), arto([x + l * 0.11, -3.05, -0.38], [x + l * 0.11, -3.17, -0.4], 0.066))
-      sci.push([scatola(0.085, 0.022, 1.45), x + l * 0.11, -3.27, -0.5, -0.05], [scatola(0.082, 0.02, 0.12), x + l * 0.11, -3.28, -1.27, 0.22], [scatola(0.076, 0.018, 0.11), x + l * 0.11, -3.249, -1.375, 0.55], [scatola(0.05, 0.05, 0.3), x + l * 0.11, -3.25, -0.45])
-    }
-    viso.push([new THREE.SphereGeometry(0.092, 12, 9), x, -2.14, 0.06 - inc])
-    casco.push([new THREE.SphereGeometry(0.122, 14, 8, 0, PI * 2, 0, PI * 0.56), x, -2.11, 0.07 - inc, 0.15])
-    scuro.push([new THREE.CylinderGeometry(0.119, 0.119, 0.052, 16, 1, true, PI * 0.62, PI * 0.76), x, -2.125, 0.065 - inc], [new THREE.TorusGeometry(0.119, 0.014, 6, 24), x, -2.13, 0.07 - inc, PI / 2])
-  }
-  return { giacche: giacche.map((g) => (g.length ? unisci(g) : new THREE.BufferGeometry())), scuro: unisci(scuro), sci: unisci(sci).translate(0, -0.1, 0), casco: unisci(casco), viso: unisci(viso) }
-}
-/** Morsetto sulla fune e braccio curvo fino al tetto (o alla traversa della seggiola). */
-function sospensione(punti) {
-  const PI = Math.PI, p = [[scatola(0.2, 0.15, 0.62, 0.05), 0, 0.02], [scatola(0.26, 0.09, 0.3, 0.04), 0, 0.13]]
-  for (const z of [-0.37, 0.37]) p.push([cil(0.085, 0.085, 0.08, 16), 0, 0.09, z, 0, 0, PI / 2], [cil(0.03, 0.03, 0.2, 8), 0, 0.09, z, 0, 0, PI / 2])
-  p.push([cil(0.05, 0.05, 0.34, 10), 0, 0.23, 0, PI / 2])
-  p.push([new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punti.map((v) => new THREE.Vector3(...v))), 24, 0.062, 10)])
-  return p
-}
-
-// La cabina da otto: scocca bombata chiara, vetrata scura avvolgente, montanti, porte scorrevoli, gente seduta dentro.
-// Ogni riga del profilo: [quota, mezza larghezza, mezza profondità, squadratura]
-const PROFILO = [[-3.8, 0.72, 0.76, 4], [-3.7, 0.92, 0.98, 4], [-3.4, 1.03, 1.1, 4.5], [-3.0, 1.07, 1.15, 5], [-2.4, 1.09, 1.17, 5], [-1.92, 1.04, 1.12, 4.5], [-1.68, 0.95, 1.02, 4], [-1.53, 0.76, 0.82, 3.4], [-1.46, 0.3, 0.34, 2.4]]
-function sezione(y, a, f = 1) {
-  let i = 0; while (i < PROFILO.length - 2 && y > PROFILO[i + 1][0]) i++
-  const A = PROFILO[i], B = PROFILO[i + 1], t = Math.min(1, Math.max(0, (y - A[0]) / (B[0] - A[0]))), [, w, d, n] = A.map((v, k) => v + (B[k] - v) * t)
-  return [curvo(Math.cos(a), 2 / n) * w * f, y, curvo(Math.sin(a), 2 / n) * d * f]
-}
-/** Un lembo della scocca fra due quote e due angoli, con le coordinate per il disegno. */
-function lembo(y0, y1, a0, a1, f = 1, ny = 8, na = 48) {
-  const pos = [], uv = [], idx = []
-  for (let i = 0; i <= ny; i++) for (let j = 0; j <= na; j++) { pos.push(...sezione(y0 + (y1 - y0) * i / ny, a0 + (a1 - a0) * j / na, f)); uv.push(j / na, i / ny) }
-  for (let i = 0; i < ny; i++) for (let j = 0; j < na; j++) { const q = i * (na + 1) + j, w = q + na + 1; idx.push(q, w, q + 1, w, w + 1, q + 1) }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g
-}
-export function cabina() {
-  const PI = Math.PI, G = 2 * PI
-  const ferro = sospensione([[0, 0, 0], [0, -0.22, 0.2], [0, -0.7, 0.34], [0, -1.16, 0.26], [0, -1.38, 0.05], [0, -1.48, 0]])
-  ferro.push([scatola(0.62, 0.09, 0.34, 0.04), 0, -1.46], [cil(0.03, 0.03, 1.1, 8), 0, -3.84, 0, 0, 0, PI / 2])
-  const guscio = [[lembo(-3.8, -3.06, 0, G)], [lembo(-1.84, -1.46, 0, G)], [new THREE.CircleGeometry(0.34, 24), 0, -1.462, 0, -PI / 2], [new THREE.CircleGeometry(0.74, 32), 0, -3.8, 0, PI / 2]]
-  for (const a of [PI / 4, 3 * PI / 4, 5 * PI / 4, 7 * PI / 4]) guscio.push([lembo(-3.08, -1.82, a - 0.055, a + 0.055, 1.012, 8, 3)]) // montanti
-  const vetro = [[lembo(-3.06, -1.84, 0, G)]]
-  const nero = [[lembo(-3.11, -3.04, 0, G, 1.02, 2)], [lembo(-1.87, -1.8, 0, G, 1.02, 2)], [lembo(-3.56, -3.5, 0, G, 1.012, 2)]]
-  for (const a of [0, PI]) { // porte sui fianchi: battuta centrale, stipiti e maniglie
-    nero.push([lembo(-3.66, -1.72, a - 0.008, a + 0.008, 1.022, 10, 2)])
-    for (const d of [-0.52, 0.52]) nero.push([lembo(-3.66, -1.72, a + d - 0.008, a + d + 0.008, 1.02, 10, 2)])
-    const x = Math.cos(a) * 1.11; nero.push([scatola(0.035, 0.34, 0.05), x, -2.62, -0.16], [scatola(0.035, 0.34, 0.05), x, -2.62, 0.16])
-  }
-  for (const a of [PI / 2, 3 * PI / 2]) nero.push([lembo(-3.04, -1.86, a - 0.006, a + 0.006, 1.015, 8, 2)])
-  // dentro: due panche e quattro persone sedute, che si intravedono dai vetri
-  for (const z of [-0.62, 0.62]) {
-    nero.push([scatola(1.6, 0.12, 0.42, 0.05), 0, -3.12, z], [scatola(1.6, 0.46, 0.08, 0.03), 0, -2.86, z * 1.32])
-  }
-  return { ferro: unisci(ferro), guscio: unisci(guscio), vetro: unisci(vetro), nero: unisci(nero) }
-}
-export function targaCabina() {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 200; const x = c.getContext('2d')
-  x.fillStyle = '#10233f'; x.fillRect(0, 0, 512, 200); x.textBaseline = 'middle'; x.fillStyle = '#d3222a'; x.font = 'italic 800 150px "Barlow Condensed", sans-serif'; x.fillText('R', 30, 104)
-  x.fillStyle = '#fff'; x.font = '700 62px "Barlow Condensed", sans-serif'; x.fillText('RATSCHINGS', 140, 70, 350); x.fillText('RACINES', 140, 138, 350)
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
-  const PI = Math.PI // curve come la scocca, davanti e dietro
-  const dritte = (g, verso) => { const p = g.attributes.position, uv = g.attributes.uv; let m = 0; for (let i = 0; i < p.count; i++) m = Math.max(m, Math.abs(p.getX(i))); for (let i = 0; i < p.count; i++) uv.setX(i, 0.5 + verso * p.getX(i) / (2 * m)); return g }
-  return { g: unisci([[dritte(lembo(-3.46, -3.14, PI / 2 + 0.62, PI / 2 - 0.62, 1.008, 2, 24), 1)], [dritte(lembo(-3.46, -3.14, 3 * PI / 2 + 0.62, 3 * PI / 2 - 0.62, 1.008, 2, 24), -1)]]), m: new THREE.MeshStandardMaterial({ map: t, roughness: 0.4, side: THREE.DoubleSide }) }
-}
-
 function insegna(testo, sotto, chiara = false) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 200; const x = c.getContext('2d')
   if (!chiara) { x.fillStyle = '#0b2a52'; x.fillRect(0, 0, 1024, 200) } x.fillStyle = chiara ? '#14336b' : '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'
-  x.font = 'italic 800 118px "Barlow Condensed", sans-serif'; x.fillText(testo.toUpperCase(), 512, 76, 980); x.font = '600 52px "Barlow Condensed", sans-serif'; x.fillStyle = chiara ? '#3a5f9e' : '#9fd8ff'; x.fillText(sotto, 512, 160, 980)
+  x.font = 'italic 800 118px "Barlow Condensed", sans-serif'; const largo = Math.min(820, x.measureText(testo.toUpperCase()).width); x.fillText(testo.toUpperCase(), 580, 76, 820); marchio(x, 580 - largo / 2 - 134, 26, 96); x.font = '600 52px "Barlow Condensed", sans-serif'; x.fillStyle = chiara ? '#3a5f9e' : '#9fd8ff'; x.fillText(sotto, 512, 160, 980)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t
 }
 
@@ -196,7 +97,6 @@ function pelle(sezioni, n, punto) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals()
   g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); return g
 }
-const curvo = (v, e) => Math.sign(v) * Math.abs(v) ** e
 
 /* Le stazioni: la meccanica è comune, l'involucro è quello di ciascun impianto, ripreso dalle foto di quello vero.
  * Le funi corrono lungo z, la puleggia sta a z = −3.4 e quota 3.72. */
@@ -230,9 +130,8 @@ function cantiere() {
       telaio.push([scatola(7.8, 0.28, 0.3), 0, 4.75, -11])
       C.add(telaio, C.grigio); C.add(gomma, C.scuro, false); C.add(rosso, std(0xc9311f, { roughness: 0.85 }))
     },
-    imbarco() { // cancelletti cromati, transenne, tappeto a righe, cartello di divieto
-      const cromo = []; for (const x of [-3.1, -1.9, -0.6, 0.6, 1.9, 3.1]) cromo.push([cil(0.05, 0.05, 1.15, 10), x, 0.58, 7.6], [new THREE.TorusGeometry(0.2, 0.035, 8, 20, PI), x + 0.2, 1.12, 7.6])
-      C.add(cromo, std(0xd7dde3, { metalness: 0.95, roughness: 0.18 }))
+    imbarco() { // tornelli, transenne, tappeto a righe, cartello di divieto
+      G.add(tornelli())
       const t = []; for (const x of [-3.7, -1.3, 1.3, 3.7]) { t.push([scatola(0.06, 0.06, 5.6, 0.02), x, 0.95, 10.6]); for (let z = 8; z < 13.5; z += 1.37) t.push([cil(0.03, 0.03, 1.02, 8), x, 0.5, z]) }
       C.add(t, C.rosso)
       C.add([[scatola(5.4, 0.07, 7, 0.02), 0, 0.07, 3.2]], std(0x2b3036, { roughness: 0.8 }))
@@ -290,15 +189,17 @@ function involucro(C, S, { fondo = C.bianco, cima = C.vetro, tondo = [0.6, 0.85]
 
 const STAZIONI = {
   // Enzian: scafo lungo, filo blu, grande volta vetrata con le centine
-  Enzian(C) {
+  Enzian(C, nome = 'Enzian', posti = 8) {
     const S = [[-9.6, 1.5, 4.85, 5.55, 5.95], [-9.1, 2.6, 4.45, 5.65, 6.75], [-7.6, 3.55, 4.15, 5.75, 7.6], [-4.5, 4.05, 4.05, 5.8, 8.25], [0, 4.15, 4.05, 5.8, 8.45], [4.5, 4.0, 4.05, 5.78, 8.2], [7.3, 3.5, 4.2, 5.72, 7.45], [8.7, 2.7, 4.5, 5.64, 6.6], [9.2, 1.7, 4.9, 5.55, 5.9]]
     const { volta } = involucro(C, S)
     C.add(fitte(S).filter((s) => Math.abs(s[0]) < 8.8).filter((_, i) => i % 2 === 0).map((s) => C.tubo(Array.from({ length: 33 }, (_, i) => volta(s, i / 32, 1.012)), 0.035)), C.grigio, false)
     C.meccanica(); C.imbarco(); C.cabina(6.2, -3); C.steccato(-5.4)
     C.add([[scatola(1.5, 4.2, 2.3, 0.55), 0, 2.2, 3.4], [scatola(3.4, 0.45, 1.6, 0.15), 0, 3.95, 3.4], [scatola(1.1, 4.0, 1.0, 0.35), 0, 2.1, -6.4]], C.grigio)
     C.add([[scatola(2.6, 0.8, 3.4, 0.12), 0, 0.15, 3.4], [scatola(2, 0.8, 2, 0.12), 0, 0.15, -6.4]], C.cemento); C.scala(0.86, 4.3)
-    for (const [x, ry] of [[4.2, Math.PI / 2], [-4.2, -Math.PI / 2]]) C.scritta('Enzian', 'Seggiovia 8 posti', 5.2, x, 5.05, 0, ry)
+    for (const [x, ry] of [[4.2, Math.PI / 2], [-4.2, -Math.PI / 2]]) C.scritta(nome, `Seggiovia ${posti} posti${C.quote}`, 5.2, x, 5.05, 0, ry)
   },
+  // Rinneralm: la stessa famiglia di Enzian, con il suo nome
+  Rinneralm(C) { STAZIONI.Enzian(C, 'Rinneralm', 6) },
   // Saxner: corta e alta, scafo bianco a barca, volta nera tonda con due strisce bianche, finestre turchesi
   Saxner(C) {
     const S = [[-7.4, 0.5, 5.15, 5.6, 5.9], [-6.6, 2.2, 4.6, 5.7, 7.2], [-4.8, 3.5, 4.15, 5.85, 8.5], [-2, 3.95, 3.95, 5.9, 9.0], [1.5, 3.95, 3.95, 5.9, 9.0], [4.2, 3.5, 4.15, 5.85, 8.4], [5.9, 2.4, 4.5, 5.75, 7.2], [6.5, 0.9, 5.0, 5.65, 6.1]]
@@ -306,7 +207,7 @@ const STAZIONI = {
     for (const u of [0.39, 0.61]) C.add([[pelle(S.slice(1, -1), 5, (s, v) => volta(s, u + (v - 0.5) * 0.055, 1.012))]], C.bianco, false)
     C.meccanica(); C.imbarco(); C.cabina(6.0, -2); C.steccato(-5.4, -7, 7)
     C.colonna(1.6); C.scala(0, 2.35)
-    for (const [x, ry] of [[3.96, Math.PI / 2], [-3.96, -Math.PI / 2]]) C.scritta('Saxner', 'Seggiovia 6 posti', 4.6, x, 5.0, -0.2, ry)
+    for (const [x, ry] of [[3.96, Math.PI / 2], [-3.96, -Math.PI / 2]]) C.scritta('Saxner', `Seggiovia 6 posti${C.quote}`, 4.6, x, 5.0, -0.2, ry)
   },
   // Wasserfalleralm: tetto lungo e piatto con la fascia turchese e le testate oblique
   Wasserfalleralm(C) {
@@ -318,7 +219,7 @@ const STAZIONI = {
     C.colonna(3.2, 4.4); C.colonna(-6.6, 4.4); C.scala(0, 3.95, 4.4)
     const grate = []; for (let z = -9; z <= 8; z += 0.32) grate.push([scatola(0.04, 1.5, 0.04), -5.4, 0.75, z]); for (const y of [0.2, 1.5]) grate.push([scatola(0.06, 0.06, 17.2), -5.4, y, -0.5]); C.add(grate, C.grigio, false)
     C.add([[scatola(0.1, 1.5, 4.6), -5.5, 1.05, 4]], C.blu); C.scritta('Wasserfalleralm', 'Mountain hut', 4.3, -5.57, 1.05, 4, -Math.PI / 2, false)
-    for (const [x, ry] of [[3.97, Math.PI / 2], [-3.97, -Math.PI / 2]]) C.scritta('Wasserfalleralm', 'Seggiovia 4 posti', 4.2, x, 4.82, 0, ry)
+    for (const [x, ry] of [[3.97, Math.PI / 2], [-3.97, -Math.PI / 2]]) C.scritta('Wasserfalleralm', `Seggiovia 4 posti${C.quote}`, 4.2, x, 4.82, 0, ry)
   },
   // Malga Calice a valle (Jaufen Lift): casa rivestita in larice, tetto piano, ruota gialla a vista nel vano
   'Malga Calice'(C) {
@@ -339,12 +240,10 @@ const STAZIONI = {
     involucro(C, S, { tondo: [0.55, 0.8] })
     C.meccanica(); C.cabina(6.6, -4)
     C.colonna(5); C.colonna(-9); C.scala(0, 5.75)
-    const pali = [], reti = []
-    for (const x of [-5.6, 5.2]) for (let z = -9; z <= 16; z += 2.1) { pali.push([cil(0.045, 0.045, 2.3, 8), x, 1.15, z]); if (z < 15) for (const y of [0.5, 0.9, 1.3, 1.7]) reti.push([scatola(0.02, 0.02, 2.1), x, y, z + 1.05]) }
-    C.add(pali, C.rosso); C.add(reti, C.rosso, false)
+    for (const x of [-5.6, 5.2]) C.G.add(rete([[x, -9], [x, 16]], '#d8261c', 2.1))
     const stacc = []; for (const x of [-6.3, 5.9]) { for (let z = -9; z <= 16; z += 2.5) stacc.push([cil(0.085, 0.1, 1.2, 12), x, 0.55, z]); for (const y of [0.55, 0.95]) stacc.push([cil(0.055, 0.055, 25.2, 10), x, y, 3.5, Math.PI / 2]) }
     C.add(stacc, C.legno)
-    for (const [x, ry] of [[4.66, Math.PI / 2], [-4.66, -Math.PI / 2]]) C.scritta('Ratschings-Jaufen', 'Cabinovia 8 posti', 6, x, 5.0, 0, ry)
+    for (const [x, ry] of [[4.66, Math.PI / 2], [-4.66, -Math.PI / 2]]) C.scritta('Ratschings-Jaufen', `Cabinovia 8 posti${C.quote}`, 6, x, 5.0, 0, ry)
   },
   // Blosegg: vecchia biposto. Non ne ho foto: puleggia a vista su un portale d'acciaio, contrappeso e casotto di legno
   Blosegg(C) {
@@ -378,8 +277,13 @@ export function scarpata(quota, oggetto, w, z0, z1, neve) {
 const PIAZZALI = { 'Racines-Giovo': [7, -13, 17], Wasserfalleralm: [6.6, -11, 14] }
 const NEVE = std(0xeef3fa, { roughness: 0.93 })
 
-export function stazione(imp) {
-  const C = cantiere(); (STAZIONI[imp.nome] ?? STAZIONI.Enzian)(C)
+/** `capo` è 'valle' o 'monte' nel mondo aperto, che conosce anche le quote vere dei due capi. */
+export function stazione(imp, capo) {
+  const C = cantiere(); C.quote = imp.quote && capo ? ` · ${imp.quote[0]} – ${imp.quote[1]} m` : ''
+  ;(STAZIONI[imp.nome] ?? STAZIONI.Enzian)(C)
+  if (capo === 'valle' && imp.tipo !== 'cabinovia' && imp.posti > 3 && imp.nome !== 'Malga Calice') { const P = portale(imp.nome, `Seggiovia ${imp.posti} posti${imp.quote ? ` · ${imp.quote[0]} – ${imp.quote[1]} m` : ''}`); P.position.z = 13.6; C.G.add(P) }
+  // la rete arancione che ripara le spalle della stazione
+  if (imp.nome !== 'Racines-Giovo') for (const x of [-7.4, 9]) C.G.add(rete([[x, -13], [x, -4], [x, 5]], '#e8581c', 1.15))
   occludi(C.G)
   vita(C.G, imp)
   return C.G
@@ -442,13 +346,13 @@ export class Impianti {
   constructor(scena, centro) {
     this.centro = centro; this.gruppo = new THREE.Group(); scena.add(this.gruppo); this.lista = []; this.G = geometrie()
     this.m = {
-      acciaio: std(0x9aa4ae, { metalness: 0.65, roughness: 0.42 }), nero: std(0x171b20), passerella: std(0x70797f, { metalness: 0.6 }),
+      acciaio: std(0x9aa4ae, { metalness: 0.65, roughness: 0.42 }), nero: std(0x171b20),
+      pilone: std(0xffffff, { vertexColors: true, metalness: 0.6, roughness: 0.42 }), veicoli: materialiVeicoli(),
       materasso: std(0xc9311f, { roughness: 0.85 }), arancio: std(0xe8641a, { roughness: 0.8 }),
-      vetroBlu: std(0x1d55c8, { roughness: 0.06, metalness: 0.5, transparent: true, opacity: 0.68, side: THREE.DoubleSide }), fune: std(0xffffff, { map: trefoli(), metalness: 0.6, roughness: 0.38 }), sedile: std(0x14181d, { roughness: 0.6 }),
-      vetro: std(0x25343f, { roughness: 0.06, metalness: 0.7, transparent: true, opacity: 0.5, side: THREE.DoubleSide }),
-      cabina: std(0x16262f, { roughness: 0.05, metalness: 0.75, transparent: true, opacity: 0.72, side: THREE.DoubleSide }), cassa: std(0xdde2e8, { roughness: 0.24, metalness: 0.4, side: THREE.DoubleSide }), azzurro: std(0x2f6cae, { roughness: 0.55 }), sci: std(0x1b56a8, { metalness: 0.35, roughness: 0.25 }), casco: std(0xeef1f4, { roughness: 0.3 }),
-      giacche: [std(0x8e1b22, { roughness: 0.75 }), std(0x1d3a5f, { roughness: 0.75 }), std(0xb4761a, { roughness: 0.75 })], viso: std(0xc48d6e, { roughness: 0.8 }),
+      fune: std(0xffffff, { map: trefoli(), metalness: 0.6, roughness: 0.38 }),
+      cabina: std(0x16262f, { roughness: 0.05, metalness: 0.75, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false }),
     }
+    this.m.funeSottile = materialeFune(this.m.fune)
     this.cache = new Map()
   }
 
@@ -495,38 +399,36 @@ export class Impianti {
       imp.piloni = posti.map((s) => [s, altezza(this.x(imp, s), -s) + (inStazione(s) ? 3.55 : ALTO)])
       const interni = imp.piloni.filter(([s]) => !inStazione(s))
       const ist0 = (geo, mat, ombra) => { const o = new THREE.InstancedMesh(geo, mat, Math.max(1, interni.length)); o.count = 0; o.castShadow = ombra; o.frustumCulled = false; this.gruppo.add(o); return o }
-      imp.vicini = [[G.acciaio, M.acciaio, true], [G.nero, M.nero, false], [G.passerella, M.passerella, false], [G.ruote, M.nero, false], [G.materasso, /Saxner|Rinneralm/.test(imp.nome) ? M.arancio : M.materasso, true]].map((q) => ist0(...q))
+      imp.vicini = [ist0(G.fusto, M.pilone, true), ist0(G.materasso, /Saxner|Rinneralm/.test(imp.nome) ? M.arancio : M.materasso, true)]
+      imp.teste = ist0(G.testa, M.pilone, false)
       imp.lontani = ist0(G.lontano, M.acciaio, false)
-      imp.basi = interni.map(([s, y]) => [s, new THREE.Matrix4().makeTranslation(this.x(imp, s), y - ALTO - 0.15, -s)])
-      // le funi, una campata alla volta: così passano esattamente sopra ogni rulliera, senza gomiti
-      const campate = []
+      imp.basi = interni.map(([s, y]) => [s, new THREE.Matrix4().makeTranslation(this.x(imp, s), y - ALTO - 0.15, -s), new THREE.Matrix4().makeTranslation(this.x(imp, s), y, -s)])
+      // le funi, continue da un capo all'altro
       for (const [dx, dy, r] of [[-DIST, 0, 0.034], [DIST, 0, 0.034], [0, 1.72, 0.012]]) {
+        let linea = []
+        const chiudi = () => { if (linea.length > 1) for (const g of tubi(linea, r, 1e9)) { const f = new THREE.Mesh(g, M.funeSottile); f.userData.mio = true; f.frustumCulled = false; this.gruppo.add(f) } linea = [] }
         for (let i = 0; i < imp.piloni.length - 1; i++) {
-          const [a0, ya] = imp.piloni[i], [a1, yb] = imp.piloni[i + 1], n = Math.max(2, Math.ceil((a1 - a0) / 4)), punti = []
-          if (dy && (inStazione(a0) || inStazione(a1))) continue
-          for (let k = 0; k <= n; k++) { const s = a0 + (a1 - a0) * k / n; punti.push(new THREE.Vector3(this.x(imp, s) + dx, (dy ? ya + (yb - ya) * k / n - 0.01 * (a1 - a0) * 4 * (k / n) * (1 - k / n) : this.y(imp, s)) + dy, -s)) }
-          const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punti), n * 2, r, 7), uv = g.attributes.uv
-          for (let q = 0; q < uv.count; q++) uv.setX(q, uv.getX(q) * (a1 - a0) / 0.22)
-          campate.push(g)
+          const [a0, ya] = imp.piloni[i], [a1, yb] = imp.piloni[i + 1], n = Math.max(2, Math.ceil((a1 - a0) / 5))
+          if (dy && (inStazione(a0) || inStazione(a1))) { chiudi(); continue }
+          for (let k = linea.length ? 1 : 0; k <= n; k++) { const s = a0 + (a1 - a0) * k / n; linea.push(new THREE.Vector3(this.x(imp, s) + dx, (dy ? ya + (yb - ya) * k / n - 0.01 * (a1 - a0) * 4 * (k / n) * (1 - k / n) : this.y(imp, s)) + dy, -s)) }
         }
+        chiudi()
       }
-      if (campate.length) { const f = new THREE.Mesh(mergeGeometries(campate), M.fune); f.userData.mio = true; f.frustumCulled = false; this.gruppo.add(f); for (const g of campate) g.dispose() }
       for (const [s, , verso] of capi) { const S = stazione(imp), x = this.x(imp, s); S.position.set(x, altezza(x, -s) - 0.2, -s); S.rotation.y = verso > 0 ? 0 : PI; S.traverse((q) => { q.userData.mio = true }); this.gruppo.add(S)
         const piazzale = scarpata(altezza, S, ...(PIAZZALI[imp.nome] ?? [6.6, -10.5, 14]), NEVE); piazzale.position.copy(S.position); piazzale.rotation.y = S.rotation.y; piazzale.userData.mio = true; this.gruppo.add(piazzale) }
       // veicoli
       const n = 30, ist = (geo, mat, ombra = false) => { const o = new THREE.InstancedMesh(geo, mat, n); o.frustumCulled = false; o.castShadow = ombra; o.count = 0; this.gruppo.add(o); return o }
-      const colore = std(imp.colore ?? 0x1aa6b4, { roughness: 0.3, metalness: 0.2 })
+      const V = M.veicoli
+      imp.gente = []; imp.cupole = []
       if (imp.tipo === 'cabinovia') {
-        const F = this.forme('cabina', cabina)
-        const T = this.forme('targa', targaCabina)
-        imp.veicoli = [ist(F.ferro, M.acciaio), ist(F.guscio, M.cassa, true), ist(F.vetro, M.cabina, true), ist(F.nero, M.nero), ist(T.g, T.m)]; imp.gente = []
+        const F = this.forme('cabina', cabina), T = this.forme('targa', targaCabina)
+        imp.veicoli = [ist(F.ferro, V.ferro), ist(F.guscio, V.scocca, true), ist(F.vetro, M.cabina), ist(F.nero, V.sedile), ist(T.g, T.m)]
         folla().then((F) => imp.gente.push(ist(this.forme('gc', () => ({ g: genteCabina(F) })).g, materialeGente))).catch((e) => console.warn('[folla]', e))
       } else {
-        const F = this.forme('s' + imp.posti, () => seggiola(imp.posti))
-        imp.veicoli = [ist(F.ferro, M.acciaio), ist(F.sedili, imp.nome === 'Enzian' ? M.azzurro : M.sedile, true)]
-        if (imp.cupola) { const C = this.forme('c' + imp.posti, () => cupola(imp.posti)); imp.veicoli.push(ist(C.vetro, imp.nome === 'Malga Calice' ? M.vetroBlu : M.vetro), ist(C.bordo, colore)) }
-        const P = this.forme('p' + imp.posti, () => passeggeri(imp.posti))
-        imp.gente = [ist(P.sci, M.sci)]
+        const F = this.forme('s' + imp.posti + imp.nome, () => seggiola(imp.posti, imp.nome))
+        imp.veicoli = [ist(F.telaio, V.ferro, true), ist(F.sedili, V.sedile)]
+        if (F.vetro) imp.cupole = [ist(F.vetro, V.cupola(F.stile)), ist(F.bordo, V.ferro)]
+        imp.gente.push(ist(this.forme('sci' + imp.posti, () => ({ g: sciSeduti(imp.posti) })).g, V.ferro))
         folla().then((F) => imp.gente.push(ist(this.forme('g' + imp.posti, () => ({ g: genteSeduta(F, imp.posti) })).g, materialeGente))).catch((e) => console.warn('[folla]', e))
       }
       this.lista.push(imp)
@@ -535,14 +437,14 @@ export class Impianti {
 
   /** Fa girare le funi: a destra si sale, a sinistra si scende. Solo i veicoli vicini. */
   muovi(s0, t) {
-    const M = new THREE.Matrix4()
+    const M = new THREE.Matrix4(), A = new THREE.Matrix4(), C = new THREE.Matrix4()
     for (const imp of this.lista) {
       // piloni interi solo vicino allo sciatore, sagome più in là
       let v = 0, f = 0
-      for (const [s, m] of imp.basi) {
-        if (s > s0 - 50 && s < s0 + 130) { for (const o of imp.vicini) o.setMatrixAt(v, m); v++ } else if (s > s0 - 250 && s < s0 + 600) imp.lontani.setMatrixAt(f++, m)
+      for (const [s, m, testa] of imp.basi) {
+        if (s > s0 - 50 && s < s0 + 130) { for (const o of imp.vicini) o.setMatrixAt(v, m); imp.teste.setMatrixAt(v, testa); v++ } else if (s > s0 - 250 && s < s0 + 600) imp.lontani.setMatrixAt(f++, m)
       }
-      for (const o of imp.vicini) { o.count = v; o.instanceMatrix.needsUpdate = true }
+      for (const o of [...imp.vicini, imp.teste]) { o.count = v; o.instanceMatrix.needsUpdate = true }
       imp.lontani.count = f; imp.lontani.instanceMatrix.needsUpdate = true
       let n = 0, g = 0
       for (const lato of [1, -1]) {
@@ -551,13 +453,23 @@ export class Impianti {
           if (s < imp.da + 3 || s > imp.a - 3) continue
           M.makeRotationY(lato > 0 ? 0 : Math.PI); M.setPosition(this.x(imp, s) + lato * DIST, this.y(imp, s), -s)
           for (const o of imp.veicoli) o.setMatrixAt(n, M)
-          n++
           // chi sale è seduto in seggiola; chi scende è quasi sempre vuoto
-          if (lato > 0 && s < s0 + 100 && Math.abs(Math.floor((s - fase) / TRA)) % 3 !== 0) { for (const o of imp.gente) o.setMatrixAt(g, M); g++ }
+          const pieno = lato > 0 && s < s0 + 100 && Math.abs(Math.floor((s - fase) / TRA)) % 3 !== 0
+          if (imp.cupole.length) { cupolaMondo(C, M, A, pieno); for (const o of imp.cupole) o.setMatrixAt(n, C) }
+          n++
+          if (pieno) { for (const o of imp.gente) o.setMatrixAt(g, M); g++ }
         }
       }
-      for (const o of imp.veicoli) { o.count = n; o.instanceMatrix.needsUpdate = true }
+      for (const o of [...imp.veicoli, ...imp.cupole]) { o.count = n; o.instanceMatrix.needsUpdate = true }
       for (const o of imp.gente) { o.count = g; o.instanceMatrix.needsUpdate = true }
     }
   }
+}
+
+/** La cupola gira attorno al suo perno: alzata sopra chi è seduto, abbassata sulle seggiole vuote. */
+export function cupolaMondo(out, veicolo, appoggio, alzata) {
+  if (!alzata) return out.copy(veicolo)
+  appoggio.makeRotationX(ALZATA)
+  const p = PERNO.clone().applyMatrix4(appoggio); appoggio.setPosition(PERNO.x - p.x, PERNO.y - p.y, PERNO.z - p.z)
+  return out.multiplyMatrices(veicolo, appoggio)
 }
