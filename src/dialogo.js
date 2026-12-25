@@ -28,7 +28,7 @@ export class Dialogo {
   battuta([chi, testo, o = {}]) {
     const C = this.persone[chi], frase = typeof testo === 'function' ? testo(this.x) : testo
     if (!frase) return this.avanti()
-    const lingua = o.de ? 'de' : 'it', dura = durata(frase, C?.chi.voce?.ritmo ?? 1); this.riga = { chi, nome: C?.nome ?? C?.chi.nome ?? '', testo: frase, suona: o.de ?? frase, t: 0, dura, voce: null }
+    const lingua = o.de ? 'de' : 'it', dura = C ? durata(frase, C.chi.voce?.ritmo ?? 1) : 0.9; this.riga = { chi, nome: C?.nome ?? C?.chi.nome ?? '', testo: frase, suona: o.de ?? frase, t: 0, dura, voce: null }
     if (C) {
       this.chi = chi; C.dice(frase, dura, lingua); C.guarda ??= 'tu'; if (o.u) C.senti(UMORI[o.u] ?? o.u); if (o.g) C.fai(o.g, Math.max(1.5, Math.min(dura, 3.2)), o.v ?? 0)
       this.riga.voce = { tono: 1, ritmo: 1, timbro: 0, ...C.chi.voce, lingua }

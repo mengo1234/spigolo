@@ -191,16 +191,16 @@ class Foto extends Tappa {
     const via = this.segui(dt); if (via) return via
     const { d } = this.X, b = this.b, r = Math.hypot(b.x - d.x, b.z - d.z); b.t += dt
     if (b.fa === 'fugge') { b.x += b.tx * 11 * dt - b.tz * this.lato * 2 * dt; b.z += b.tz * 11 * dt + b.tx * this.lato * 2 * dt; if (b.t > 3) this.metti(this.sa + 150); return null }
-    const rumore = r < 50 ? Math.max(0, d.v - (r < 24 ? 3.4 : 6.5)) * 0.11 + (d.caduta ? 0.8 : 0) + (this.X.sparo > 0 ? 3 : 0) : 0
+    const rumore = r < 50 ? Math.max(0, d.v - (r < 26 ? 3.4 : 6.5)) * 0.11 + (d.caduta ? 0.8 : 0) + (this.X.sparo > 0 ? 3 : 0) : 0
     this.allarme = limita(this.allarme + (rumore || -0.16) * dt, 0, 1); b.fa = this.allarme > 0.35 ? 'guarda' : 'bruca'
     if (this.allarme >= 1 || r < 3) { this.allarme = 0; if (++this.salti > (this.q.fughe ?? 2)) return { persa: 'È scappato nel bosco' }; Object.assign(b, { fa: 'fugge', t: 0, ...this.punto(this.sa, this.lato * (this.via.w / 2 + 3)) }); this.X.radio(this.q.chi ?? 'greta', this.X.scegli(['Troppo rumore! Si è spostato più giù.', 'Hai frenato come una valanga. Riprova più giù.']), false); return null }
     if (this.s > this.sa + 45) { if (++this.salti > (this.q.fughe ?? 2)) return { persa: 'L’hai passato' }; this.metti(this.sa + 150); return null }
-    this.fermo = r < 19 && d.v < 0.9 && !d.caduta ? this.fermo + dt : Math.max(0, this.fermo - dt * 2)
+    this.fermo = r < 24 && d.v < 0.9 && !d.caduta ? this.fermo + dt : Math.max(0, this.fermo - dt * 2)
     if (this.fermo < 2.4) return null
     this.X.fx('scatto'); this.X.suona('scatto'); this.X.tecnica('freno', 1 - this.salti * 0.4); return 'fatta'
   }
   meta() { return { x: this.b.x, z: this.b.z } }
-  compito() { const r = Math.hypot(this.b.x - this.X.d.x, this.b.z - this.X.d.z); return { figura: 'foto', testo: r < 19 ? 'Fermo…' : `${Math.round(r)} m`, k: r < 19 ? this.fermo / 2.4 : 1 - this.allarme, tono: this.allarme > 0.35 ? 'male' : r < 50 ? 'occhio' : 'bene' } }
+  compito() { const r = Math.hypot(this.b.x - this.X.d.x, this.b.z - this.X.d.z); return { figura: 'foto', testo: r < 24 ? 'Fermo…' : `${Math.round(r)} m`, k: r < 24 ? this.fermo / 2.4 : 1 - this.allarme, tono: this.allarme > 0.35 ? 'male' : r < 50 ? 'occhio' : 'bene' } }
 }
 
 /** La slitta del soccorso: sbanda se curvi secco, e chi c'è sopra lo sente. */

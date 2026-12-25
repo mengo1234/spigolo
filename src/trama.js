@@ -143,7 +143,7 @@ export const MISSIONI = [
       ['sepp', 'Quando Rudi guarda, tu sei neve. Quando non guarda, spalmi.', { g: 'calma' }], SI('segreto', 'Spalmo'), ...accetta, '#no', ['sepp', 'Die Fondue wird kalt. Si fredda.', { g: 'spalle', de: 'Schade. Die Fondue wird kalt.' }],
     ],
     tappe: [
-      { tipo: 'furto', chi: 'rudi', da: 30, a: 150, radio: [[2, 'sepp', 'Piano. E quando si gratta la testa, freni.']] },
+      { tipo: 'furto', chi: 'rudi', da: 30, a: 124, radio: [[2, 'sepp', 'Piano. E quando si gratta la testa, freni.']] },
       { scena: [
         ['sepp', 'Profumano di festa. Contento?', { g: 'ride', u: 'felice' }], ['sepp', 'Però con la fonduta, a cento all’ora… si può fare male.', { g: 'gratta', u: 'serio' }],
         { scelte: [['cuore', 'Li pulisco', 'pulisco'], ['ride', 'Restano così', 'resta']], muto: 'pulisco' },

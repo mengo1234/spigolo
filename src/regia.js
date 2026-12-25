@@ -17,7 +17,7 @@ export class Regia {
   /** Mostra (o toglie) il dialogo. tenuta: { che, k } dell'anello mentre ci si piega. */
   mostra(D, tenuta, voce, manda) {
     const su = !!D && !D.finito
-    if (su !== this.aperto) { this.aperto = su; document.body.classList.toggle('dialogo', su); this.box.classList.toggle('scena', su); if (!su) { this.nuova = this.nuove = null; this.r.children[1].textContent = this.r.children[0].textContent = ''; this.s.replaceChildren(); this.box.classList.remove('scelta') } }
+    if (su !== this.aperto) { this.aperto = su; document.body.classList.toggle('dialogo', su); this.box.classList.toggle('scena', su); if (!su) { this.nuova = this.nuove = null; this.box.classList.remove('conScelta'); this.s.replaceChildren(); this.r.children[1].textContent = this.r.children[0].textContent = ''; this.s.replaceChildren(); this.box.classList.remove('scelta') } }
     this.box.classList.toggle('su', su || !!this.radio); if (!su) return
     if (this.radio) this.radio = null; this.box.classList.remove('radio')
     if (D.riga && D.riga !== this.nuova) { this.nuova = D.riga; if (D.riga.testo) this.scrivi(D.riga, D.persone[D.riga.chi]?.chi.tinta); if (D.riga.voce) this.parla(D.riga.suona, D.riga.voce, voce) }

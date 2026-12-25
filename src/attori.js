@@ -149,7 +149,7 @@ export class Compagnia {
   pianta(i, a, c, dt) {
     let g = this.piantati[i]; if (!g) { g = this.piantati[i] = new THREE.Group(); for (const b of a.s.bastoni) { const q = b.clone(); q.visible = true; g.add(q) } this.mondo.scena.add(g) }
     if (g.di !== c) { g.di = c; g.k = c.bastoni === 'terra' ? 1 : 0 }
-    g.visible = c.fa !== 'scia' && c.sci !== false; g.k += ((c.bastoni === 'terra' ? 1 : 0) - g.k) * Math.min(1, dt * 7); const k = g.k, s = Math.sin(c.rotta), q = Math.cos(c.rotta)
+    g.visible = c.fa !== 'scia' && c.fa !== 'seduto' && c.sci !== false; g.k += ((c.bastoni === 'terra' ? 1 : 0) - g.k) * Math.min(1, dt * 7); const k = g.k, s = Math.sin(c.rotta), q = Math.cos(c.rotta)
     g.children.forEach((b, j) => { const giu = c.fa === 'seduto', l = giu ? (j ? 0.75 : 0.95) : j ? 0.46 : 0.62, av = giu ? -0.8 : j ? 0.16 : -0.06, lx = l * (1 + 0.7 * k * (j ? 1 : 0.4)), lz = av + 0.9 * k * (j ? 1 : 0.5), x = c.x + q * lx + s * lz, z = c.z + s * lx - q * lz, su = 1.06 * (1 - k) + 0.05 * k + Math.sin(Math.PI * k) * 0.4
       b.position.set(x, this.mondo.altezza(x, z) + su, z); b.quaternion.setFromUnitVectors(GIUV, V1.set((0.06 - 0.14 * j) * (1 - k) + (j ? 0.9 : -0.55) * k, -(1 - k) - 0.03, 0.08 * (1 - k) + (j ? 0.4 : 0.85) * k).normalize()) })
   }

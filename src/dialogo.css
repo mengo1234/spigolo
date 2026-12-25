@@ -22,16 +22,17 @@
 #dialogo .attesa i { display: block; height: 100%; background: #fff; transform-origin: left; transform: scaleX(var(--k, 1)) }
 /* la radio: qualcuno parla mentre scii */
 #dialogo.radio .riga { bottom: calc(max(122px, 13.5vmin + 8px) + 74px + var(--giu, 0px)); width: min(62vw, 640px) } #dialogo.radio .riga span { font-size: clamp(20px, 5.4vmin, 34px); padding: .1em .45em; border-radius: .35em; background: rgba(6, 18, 36, .62); box-decoration-break: clone; -webkit-box-decoration-break: clone }
-@media (orientation: landscape) { #dialogo.radio .riga { bottom: calc(176px + var(--giu, 0px)); width: 50vw } }
+@media (orientation: landscape) { #dialogo.conScelta .riga { bottom: auto; top: 8.5vmin } #dialogo.radio .riga { bottom: auto; top: calc(18px + 13vmin + var(--su, 0px)); width: 52vw } }
 /* durante una scena restano solo i volti */
 body.dialogo #sci > *:not(#dialogo):not(.chiudi) { opacity: 0 !important; pointer-events: none; transition: opacity .25s }
 body.dialogo #sci > .chiudi { opacity: .75; z-index: 10; pointer-events: auto }
 /* la missione in corso: figura, quanto manca, barra */
-#impresa { position: absolute; z-index: 4; left: 50%; bottom: calc(max(122px, 13.5vmin + 8px) + var(--giu, 0px)); translate: -50%; display: none; align-items: center; gap: .5em; max-width: 90vw; padding: .28em .75em .28em .34em; border-radius: 999px; background: rgba(8, 26, 52, .78); color: #fff; font: 700 clamp(19px, 5vmin, 32px)/1 "Barlow Condensed", sans-serif; white-space: nowrap } #impresa.su { display: flex }
+body:has(.cartello) .pillole { opacity: 0 }
+#impresa { --c: #39d985; position: absolute; z-index: 4; left: 50%; bottom: calc(max(122px, 13.5vmin + 8px) + var(--giu, 0px)); translate: -50%; display: none; align-items: center; gap: .5em; max-width: 90vw; padding: .28em .75em .28em .34em; border-radius: 999px; background: rgba(8, 26, 52, .78); color: #fff; font: 700 clamp(19px, 5vmin, 32px)/1 "Barlow Condensed", sans-serif; white-space: nowrap } #impresa.su { display: flex }
 #impresa svg { width: 1.7em; height: 1.7em; padding: .22em; border-radius: 50%; background: #e08a10 } #impresa .quanto { width: clamp(80px, 24vmin, 190px); height: .5em; border-radius: 1em; background: rgba(255, 255, 255, .22); overflow: hidden } #impresa .quanto i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(var(--k, 0)); background: var(--c, #39d985) } #impresa.male { --c: #ff5a3c } #impresa.occhio { --c: #ffc62b }
 #impresa button { pointer-events: auto; margin-left: .1em; width: 1.7em; height: 1.7em; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .18); color: #fff; font: inherit; line-height: 1 }
 body:has(#impresa.su) #nomePista { visibility: hidden }
-@media (orientation: landscape) { #impresa { bottom: calc(110px + var(--giu, 0px)); font-size: clamp(17px, 5vmin, 28px) } }
+@media (orientation: landscape) { #impresa { bottom: auto; top: calc(12px + var(--su, 0px)); font-size: clamp(17px, 5vmin, 28px) } }
 #lampo { position: fixed; inset: 0; z-index: 7; background: #fff; opacity: 0; pointer-events: none } #lampo.su { animation: lampo .7s ease-out } @keyframes lampo { 0% { opacity: 1 } 100% { opacity: 0 } }
 #buio { position: fixed; inset: 0; z-index: 9; background: #05080d; opacity: 0; pointer-events: none; transition: opacity .25s } #buio.su { opacity: 1 }
 .cartello { position: absolute; z-index: 6; left: 50%; top: 37%; translate: -50% -50%; display: grid; justify-items: center; gap: .1em; padding: .5em 1.1em .55em; border-radius: .6em; background: linear-gradient(#123a6b, #0a2142); border: 4px solid #fff; color: #fff; box-shadow: 0 12px 40px rgba(0, 0, 0, .45); font: 700 clamp(30px, 8vmin, 60px)/1.05 "Barlow Condensed", sans-serif; text-align: center; width: max-content; max-width: 90vw; pointer-events: none; animation: cartello 5.2s both }
