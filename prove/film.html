@@ -32,6 +32,7 @@ const COPIONI = {
   uovo: { v: 15, dura: 2, fai: (t) => ({ piega: t < 0.4 ? 45 : 85, busto: t < 0.4 ? 28 : 45 }) },
   tiro: { v: 11, dura: 1.3, fai: (t) => ({ braccia: chiavi(TIRO, t) }) }, sorso: { v: 11, dura: 1.4, fai: (t) => ({ braccia: chiavi(SORSO, t) }) }, ruggito: { v: 11, dura: 1.4, fai: (t) => ({ braccia: chiavi(RUGGITO, t) }) },
   spinta: { v: 3, dura: 1.9, fai: (t) => ({ braccia: chiavi(SPINTA, t), busto: t > 0.35 && t < 0.9 ? 40 : 20 }) },
+  pattina: { v: 3, piano: true, dura: 1.8, fai: () => { D.v = 3; return { braccia: GIU, piega: 35 } } }, pattinaIo: { v: 3, piano: true, dura: 1.9, fai: (t) => { D.v = 3; return { braccia: chiavi(SPINTA, t), busto: t > 0.35 && t < 0.9 ? 40 : 20 } } },
   spazza: { v: 7, dura: 1.6, fai: (t) => ({ spazza: Math.min(1, t / 0.6) }) }, frena: { v: 12, dura: 1.8, fai: (t) => ({ lato: Math.min(60, t * 200) }) }, piede: { v: 9, dura: 1.6, fai: (t) => ({ alzaS: Math.min(0.3, t) }) },
   salto: { v: 14, salto: true, dura: 2.2, fai: () => ({ piega: D.aria ? 45 : 60 }) },
 }
@@ -53,7 +54,7 @@ window.film = (nome, { n = 9, w = 250, h = 300, viste = ['gioco', 'lato'], da = 
   Object.assign(D, { caduta: null, immune: 0, cade: false, rotta: 0, y: null, vy: 0, aria: 0, trick: null, spigolo: 0, sbando: 0, derapata: 0, spazza: 0, spinta: 0, daAtterrare: 0, rincorsa: 0, x: 0, s: 40 })
   const j = P.salti.filter((q) => q.h >= 1)[0]; if (C.salto) { D.s = j.s - 40; D.x = j.l }
   if (C.trick) { T = new Trick({ carta: finto(), targhetta: finto() }); T.ultimo = null; Math.random = () => (TRICK.indexOf(C.trick) + 0.5) / TRICK.length }
-  D.v = C.v; S.salta = true; vedi = false
+  D.v = C.v; S.salta = true; vedi = false; D.profilo = C.piano ? Object.assign(Object.create(pr), { pendenza: () => 1.5 }) : pr; if (C.piano) for (let i = 0; i < 60; i++) { D.v = C.v; D.s = 40; passo(1 / 60, { fai: () => C.fai(0) }, 0, null) }
   const base = { fai: () => C.salto ? { piega: 50 } : C.fai(0) }
   if (C.salto) { let k = 0; while (D.s < j.s - 6 && k++ < 600) { D.v = C.v; passo(dt, base, 0, T) } } else for (let i = 0; i < 40; i++) { D.v = C.v; passo(dt, base, 0, null) }
   if (C.rotta) D.rotta = C.rotta
