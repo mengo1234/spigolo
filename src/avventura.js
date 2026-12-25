@@ -85,6 +85,9 @@ export function genteInPista(scena, lunga) {
   return new AltriSciatori({ scena: scena.s, altezza: (x, z) => scena.mondo.altezza(x, z), percorsi: [{ p: (s) => [centro(s), -s], lunga, w: 17 }], quanti: 7 })
 }
 
+/** Al cancelletto: il tempo da battere. */
+const traguardo = (gare, g) => { const oro = (gare.vinte[g.nome] ?? 0) >= 2; return { nome: g.nome, crono: gare.soglie(g)[oro ? 0 : 1], dati: [oro ? 'Oro' : 'Argento'] } }
+
 /** Un passo di incontri. `A` sono le cose che il gioco sa fare: avviso, voce, suono, record, salva. */
 export function incontri(S, dt, A) {
   const d = S.d, x = S.giro ? d.x : centro(d.s) + d.x, z = S.giro ? d.z : -d.s
@@ -125,7 +128,7 @@ export function incontri(S, dt, A) {
   const via = S.R.extra.giochi.passo(S, dt, A)
   // il riquadro della gara in corso, o del percorso segreto
   const G = gare.attiva, b = A.riquadro
-  b.classList.toggle('su', !!G || !!via)
-  const dati = G ? { nome: G.g.nome, crono: G.t + G.saltate * 3, dati: [`${G.prese}/${G.porte.lista.length}`, G.scarto === null ? `${Math.max(0, Math.round(G.g.lunga - G.s))} m` : `${scarto(G.scarto)} s`], bene: G.scarto === null ? null : G.scarto <= 0 } : via
+  b.classList.toggle('su', !!G || !!via || !!gare.griglia)
+  const dati = G ? { nome: G.g.nome, crono: G.t + G.saltate * 3, dati: [`${G.prese}/${G.porte.lista.length}`, G.scarto === null ? `${Math.max(0, Math.round(G.g.lunga - G.s))} m` : `${scarto(G.scarto)} s`], bene: G.scarto === null ? null : G.scarto <= 0 } : gare.griglia ? traguardo(gare, gare.griglia.g) : via
   if (dati) b.mostra ? b.mostra(dati) : (b.textContent = [dati.nome, secondi(dati.crono), ...dati.dati].join(' · '))
 }

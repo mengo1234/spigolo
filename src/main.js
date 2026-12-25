@@ -80,7 +80,7 @@ function casa(scuola = false) {
     for (const l of LEZIONI.filter((q) => q.giorno === g)) { const b = document.createElement('button'); b.className = 'lez'; b.innerHTML = `<span class="disco ${l.colore}">${l.n}</span><b>${l.nome}</b>${treStelle(stelleDi(io.voti[l.id]), 'stelline')}`; b.onclick = () => avvia(l); e.append(b) }
   }
   const punto = scuola === true && DIFETTI[pro.punto(null, contaDi)]; $('puntoOggi').hidden = !punto
-  if (punto) $('puntoOggi').innerHTML = `<small>Il tuo punto di oggi</small><h3>${punto.titolo}</h3><p>${punto.come}</p><p><b>A casa.</b> ${punto.esercizio}</p><p><b>Sulla neve.</b> ${punto.neve}</p>`
+  if (punto) $('puntoOggi').innerHTML = `<small>Il tuo punto di oggi</small><h3>${punto.titolo}</h3><details><summary>Come si fa</summary><p>${punto.come}</p><dl><dt>A casa</dt><dd>${punto.esercizio}</dd><dt>Sulla neve</dt><dd>${punto.neve}</dd></dl></details>`
   const sf = pro.sfida(); $('sfidaCasa').innerHTML = `${ico(sf.fatta ? 'coppa' : sf.figura)}<span><small>${sf.fatta ? 'Sfida di oggi: fatta!' : 'Sfida di oggi'}</small><b>${sf.nome}</b></span>`
   $('sfidaCasa').classList.toggle('fatta', sf.fatta); $('sfidaCasa').onclick = () => avvia(LIBERO); $('mioCasa').onclick = () => mio(); $('mioNome').textContent = pro.nomeGrado
   $('aperta').onclick = () => avvia(LIBERO); $('giretto').onclick = () => avvia(LIBERO, true)
@@ -400,7 +400,7 @@ const scatola = Object.assign(document.createElement('div'), { id: 'garaBox' });
 const caselle = ['nome', 'crono', 'dato', 'dato'].map((c) => Object.assign(document.createElement('span'), { className: c })); scatola.append(...caselle)
 // Gara o percorso in corso: { nome, crono, dati: [porte, distacco o metri], bene }. bene: sei davanti (true), dietro (false) o non si sa.
 const riquadro = { classList: scatola.classList, mostra({ nome, crono, dati, bene = null }) {
-  ;[nome, `${crono.toFixed(1).replace('.', ',')} s`, ...dati].forEach((t, i) => { if (caselle[i].textContent !== t) caselle[i].textContent = t })
+  const v = [nome, `${crono.toFixed(1).replace('.', ',')} s`, ...dati]; caselle.forEach((q, i) => { const t = v[i] ?? ''; if (q.textContent !== t) q.textContent = t })
   const c = bene === null ? 'dato' : bene ? 'dato davanti' : 'dato dietro'; if (caselle[3].className !== c) caselle[3].className = c
 } }
 const contaMonete = () => { $('monete').textContent = io.monete ?? 0 }
