@@ -7,6 +7,7 @@ import { centro } from '../src/mondo.js'
 import { Disegno, scaricaAnimale, QUANTI } from '../src/animali-disegno.js'
 import { SPECIE } from '../src/animali-specie.js'
 import { Corpo } from '../src/animali-corpo.js'
+import { Crollo } from '../src/animali-crollo.js'
 import { Volatile } from '../src/animali-volo.js'
 const S = window.S = new Scena(document.getElementById('c')); S.bloccaQualita = true; S.scala = 1; S.vaiCasa()
 S.maestro.gruppo.visible = false; await S.mondo.pronto; await S.tu.pronto; for (let i = 0; i < 4; i++) S.passo(1 / 60, S.tu.posa); S.tu.gruppo.visible = false
@@ -23,7 +24,8 @@ window.scatta = async (f) => {
     // si muove davvero e arriva qui nel punto giusto del ciclo: prima un giro di prova per sapere dove finisce
     const n = v ? 80 : 50, dt = 1 / 60, corri = (f0) => { Object.assign(C, q.prop ?? {}); C.fase = f0; const da = -v * n * dt; C.posa(qx + Math.sin(rot) * da, qz + Math.cos(rot) * da, rot); for (let k = 1; k <= n; k++) { const s = da + v * k * dt; C.muovi(dt, qx + Math.sin(rot) * s, qz + Math.cos(rot) * s, rot, v, q.andatura ?? 'passo', suolo, aff) } return C.fase }
     if (v) corri((q.fase ?? 0) - corri(0) + 2); else corri(0.1)
-    D.metti(X, C, q.dist ?? d, q.tinta ?? 0, 0)
+    if (q.crolla) { const K = new Crollo(C, Math.sin(rot) * v, Math.cos(rot) * v, suolo, { lato: q.lato ?? 1 }); for (let k = 0; k < q.crolla * 60; k++) K.passo(dt); window.K = K }
+    D.metti(X, C, q.dist ?? d, q.tinta ?? 0, q.sangue ?? 0, q.ferita)
   }
   D.finisci(); const by = y0 + y; S.c.position.set(x0 + (f.bx ?? 0) + Math.sin(a) * d, by + alzo * d, z0 + (f.bz ?? 0) + Math.cos(a) * d); S.c.lookAt(x0 + (f.bx ?? 0), by, z0 + (f.bz ?? 0)); S.mondo.aggiorna(S.c, S.casa, S.t); S.r.render(S.s, S.c); return S.r.domElement
 }
