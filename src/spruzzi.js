@@ -58,7 +58,7 @@ export class Spruzzi {
       varying vec2 vUv, vGiro, vCella; varying float vA, vH, vContro, vTipo; varying vec3 vL;
       void main(){
         vec4 mv=viewMatrix*vec4(centro.xyz,1.); float d=max(.05,-mv.z), tipo=altro.y, seme=altro.x;
-        float lato=min(centro.w, d*.2); // mai un batuffolo che copre lo schermo
+        float nuvola=step(.5,tipo)*step(tipo,1.5), lato=min(centro.w, d*mix(.2,.12,nuvola)); // mai un batuffolo che copre lo schermo: ogni pixel coperto si paga
         vec2 q=position.xy, asse=vec2(cos(seme*6.283),sin(seme*6.283)), sc=vec2(lato);
         if(tipo<.5){ vec2 vv=(mat3(viewMatrix)*moto.xyz).xy; float l=length(vv); if(l>.5){ asse=vv/l; sc.x+=min(l*.011,lato*3.); } } // i granelli veloci lasciano la scia
         else if(tipo>1.5){ vec2 vv=(mat3(viewMatrix)*moto.xyz).xy; asse=normalize(vv+vec2(1e-3,0.)); sc=vec2(lato*2.2,lato*.55); }
@@ -66,12 +66,12 @@ export class Spruzzi {
         vH=centro.y+(vec3(o,0.)*mat3(viewMatrix)).y-altro.z;
         float cella=tipo<.5?2.:(tipo>1.5?3.:(seme<.5?0.:1.));
         vCella=vec2(mod(cella,2.),floor(cella/2.)); vUv=q*.5+.5; vGiro=asse; vTipo=tipo;
-        vA=moto.w*smoothstep(.5,2.2,d);
+        vA=moto.w*smoothstep(.5,mix(2.2,3.6,nuvola),d);
         vec4 io=viewMatrix*vec4(uEroe,1.); float di=-io.z; // la neve fra te e lo sciatore si fa trasparente: ti devi sempre vedere
         if(di>0.){ float sopra=1.-smoothstep(.04,.2, length((mv.xy/d-io.xy/di)*vec2(1.3,.7))-lato/d*.5); vA*=1.-.82*sopra*smoothstep(-.3,.7,di-d); }
         vL=normalize(mat3(viewMatrix)*uSole);
         vContro=pow(max(0.,dot(normalize(centro.xyz-cameraPosition),uSole)),5.);
-        gl_Position=projectionMatrix*(mv+vec4(o,0.,0.));
+        gl_Position=projectionMatrix*(mv+vec4(o*step(.025,vA),0.,0.)); // quello che non si vedrebbe non si disegna affatto
       }`,
       fragmentShader: /* glsl */`
       uniform sampler2D mappa; varying vec2 vUv, vGiro, vCella; varying float vA, vH, vContro, vTipo; varying vec3 vL;
@@ -92,7 +92,7 @@ export class Spruzzi {
 
   /** dim: mezzo lato in metri. suolo: quota della neve sotto, per non tagliare i batuffoli. */
   lancia(x, y, z, vx, vy, vz, dim = 0.05, tipo = GRANELLO, suolo = y - 0.06, forza = 1) {
-    if (tipo !== GRANELLO && this.pieno > TETTO && Math.random() < 0.85) return
+    if (tipo !== GRANELLO && this.pieno > TETTO && Math.random() < 0.95) return
     const i = this.i = (this.i + 1) % this.n, s = this.s, k = i * STATO
     s[k] = x; s[k + 1] = y; s[k + 2] = z; s[k + 3] = vx; s[k + 4] = vy; s[k + 5] = vz
     s[k + 6] = 1; s[k + 7] = dim * (0.7 + 0.6 * Math.random()); s[k + 8] = Math.random(); s[k + 9] = tipo; s[k + 10] = suolo; s[k + 11] = forza
@@ -121,7 +121,7 @@ export class Spruzzi {
       o[q + 4] = s[k + 3]; o[q + 5] = s[k + 4]; o[q + 6] = s[k + 5]
       o[q + 7] = s[k + 11] * (tipo === NUVOLA ? 0.6 * Math.min(1, eta * 9) * v * (0.5 + 0.5 * v) : tipo === VELO ? 0.34 * Math.min(1, eta * 4) * Math.min(1, v * 2.5) : 0.82 * Math.min(1, v * 1.7))
       o[q + 8] = s[k + 8]; o[q + 9] = tipo; o[q + 10] = s[k + 10]
-      if (tipo !== GRANELLO && occhio) { const dx = s[k] - occhio.x, dy = s[k + 1] - occhio.y, dz = s[k + 2] - occhio.z, l = Math.min(0.4, 2 * o[q + 3] / Math.sqrt(dx * dx + dy * dy + dz * dz + 0.01)); pieno += l * l }
+      if (tipo !== GRANELLO && occhio) { const dx = s[k] - occhio.x, dy = s[k + 1] - occhio.y, dz = s[k + 2] - occhio.z, l = Math.min(tipo === NUVOLA ? 0.24 : 0.4, 2 * o[q + 3] / Math.sqrt(dx * dx + dy * dy + dz * dz + 0.01)); pieno += l * l }
     }
     this.vivi = ultimo; this.pieno = pieno
     this.g.instanceCount = n
