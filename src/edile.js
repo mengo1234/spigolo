@@ -138,15 +138,15 @@ export function materiali() {
   function pronto(m, metri, tipo = '') { m.userData.metri = metri; m.userData.tipo = tipo; if (tipo !== 'vetro' && tipo !== 'neve') m.userData.tenue = 0.1; return m }
   /** Una tinta: `vert` assi in piedi, `neve` quanta se ne posa sopra (0–1), `mosso` quanto cambia da pezzo a pezzo. */
   const T = (base, hex, o = {}) => ({ get base() { return B[base] }, c: new THREE.Color(hex), vert: false, neve: 1, mosso: base === 'legno' ? 0.13 : 0.03, ...o })
-  const legni = { miele: 0xd39a5c, legno: 0xb87c4a, larice: 0xc4814a, vecchio: 0x8a6446, scuro: 0x5c3f2a, nero: 0x3f2d22, grigio: 0x9a9083, chiaro: 0xe2b880, rossiccio: 0xa05a34, arancio: 0xe08a34 }
+  const legni = { miele: 0xd39a5c, legno: 0xb87c4a, larice: 0xc4814a, vecchio: 0x8a6446, scuro: 0x5c3f2a, nero: 0x3f2d22, grigio: 0x9a9083, chiaro: 0xe2b880, rossiccio: 0xa05a34, arancio: 0xc87a3a, taupe: 0x7c6c5e }
   const M = { T, B, legni }
   for (const [n, h] of Object.entries(legni)) { M[n] = T('legno', h); M[n + 'V'] = T('legno', h, { vert: true }); M[n + 'P'] = T('legno', h, { neve: 0.32 }) } // P: spazzato, ci resta poca neve
-  const s = (n, h, o) => { M['scandole' + n] = T('scandole', h, o) }; s('', 0xa06a44); s('Scure', 0x6b4a34); s('Grigie', 0x9c9184); s('Nere', 0x55504c); s('Rosse', 0x9a4a34); s('Ardesia', 0x6c737b)
+  const s = (n, h, o) => { M['scandole' + n] = T('scandole', h, o) }; s('', 0xa06a44); s('Scure', 0x6b4a34); s('Grigie', 0x9c9184); s('Nere', 0x55504c); s('Rosse', 0x9a4a34); s('Ardesia', 0x6c737b); s('Cotto', 0xb46a48)
   Object.assign(M, {
     pietra: T('pietra', 0xffffff), pietraChiara: T('pietra', 0xfff8ec), pietraScura: T('pietra', 0xa8a29a), lastre: T('pietra', 0xe6e2da, { neve: 0.3 }), cemento: T('intonaco', 0xa9a8a4), antracite: T('intonaco', 0x4a4d50), rovere: T('legno', 0xb4946c),
     intonaco: T('intonaco', 0xffffff), crema: T('intonaco', 0xf4e6c8), panna: T('intonaco', 0xfaf2e2),
     bianco: T('tinta', 0xf4f2ec), telaio: T('tinta', 0xece6d8), telaioLegno: T('tinta', 0x9a663c), telaioScuro: T('tinta', 0x33261c), buio: T('tinta', 0x0b0806, { neve: 0 }), rosso: T('tinta', 0xa8201c), vermiglio: T('tinta', 0xb3282a), mattone: T('tinta', 0x7c2020), ocra: T('tinta', 0xd29a26), verde: T('tinta', 0x2f6b45), verdone: T('tinta', 0x1f4a34), azzurro: T('tinta', 0x2a5585, { neve: 0.35 }), giallo: T('tinta', 0xf0b722, { neve: 0.35 }), arancione: T('tinta', 0xe07820), abete: T('tinta', 0x1f4a30), tela: T('tinta', 0xf2efe6, { neve: 0.35 }), telaCrema: T('tinta', 0xe8dcc0), vimini: T('tinta', 0x4a3626), roccia: T('tinta', 0x77716a), birra: T('tinta', 0xe0a030, { neve: 0 }), ceramica: T('tinta', 0xf4f1ea, { neve: 0 }), feltro: T('tinta', 0x7a2230, { neve: 0 }), pelo: T('tinta', 0xd8cdbb, { neve: 0 }), terracotta: T('tinta', 0x9a5636),
-    ferro: T('metallo', 0x2b3036), lamiera: T('metallo', 0x3a4046), zinco: T('metallo', 0x9aa1a8), rame: T('metallo', 0x8a4a30), inox: T('metallo', 0xc4c8cc), vermiglioMet: T('metallo', 0xa8282a),
+    ferro: T('metallo', 0x2b3036), lamiera: T('metallo', 0x3a4046), zinco: T('metallo', 0x9aa1a8), rame: T('metallo', 0x8a4a30), inox: T('metallo', 0xc4c8cc), pannello: T('metallo', 0x151d33, { neve: 0.25 }), vermiglioMet: T('metallo', 0xa8282a),
     neve: T('neve', 0xffffff), vetro: T('vetro', 0xffffff), lastra: T('lastra', 0xffffff), ghiaccio: T('ghiaccio', 0xffffff), orme: T('orme', 0xffffff),
     sci: [0xd9201c, 0x1657b8, 0xf2b705, 0x10161e, 0x17a3a8, 0xe8e8ea].map((c) => T('tinta', c, { neve: 0.3 })),
   })
@@ -226,15 +226,15 @@ export class Cantiere {
   impronta(x, z, w, d, giro = 0, piano = false, y = 0) { const e = this.M4.elements; (piano ? this.piani : this.muri).push({ x: e[0] * x + e[8] * z + e[12], z: e[2] * x + e[10] * z + e[14], w: w / 2, d: d / 2, g: Math.atan2(e[8], e[0]) + giro, y }) }
   /** Vialetto di neve pestata: punti nel sistema di adesso. */
   sentiero(punti, largo = 1.6) { const e = this.M4.elements; this.sentieri.push({ p: punti.map(([x, z]) => [e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14]]), largo }) }
-  chiudi() {
+  chiudi({ lato = 0.75, voxel = 0.24, suolo = 0.05 } = {}) {
     const R = new THREE.Group()
     for (const q of this.maglie.values()) {
       const g = new THREE.BufferGeometry()
       g.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3))
       if (q.m.map) g.setAttribute('uv', new THREE.Float32BufferAttribute(q.u, 2)); if (q.m.vertexColors) g.setAttribute('color', new THREE.Float32BufferAttribute(q.c, 4))
-      const o = new THREE.Mesh(g, q.m); o.castShadow = q.g !== 1 && !q.m.transparent; o.receiveShadow = true; o.userData.gruppo = q.g; o.userData.lato = q.g || q.m.userData.tipo === 'neve' ? 1.5 : 0.75; R.add(o)
+      const o = new THREE.Mesh(g, q.m); o.castShadow = q.g !== 1 && !q.m.transparent; o.receiveShadow = true; o.userData.gruppo = q.g; o.userData.lato = q.g || q.m.userData.tipo === 'neve' ? Math.max(1.5, lato) : lato; R.add(o)
     }
-    occludi(R)
+    occludi(R, suolo, voxel)
     for (const [testo, w, m, o] of this.cartelli) { const s = cartello(testo, w, o); s.applyMatrix4(m); s.userData.gruppo = 0; R.add(s) }
     if (this.gente.length) folla().then((F) => R.add(genteViva(F, this.gente))).catch((e) => console.warn('[folla]', e))
     R.userData.terra = { muri: this.muri, piani: this.piani, sentieri: this.sentieri, ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1] }) }
@@ -484,6 +484,9 @@ export function parapetto(C, M, punti, y, { tipo = 'assi', m = M.larice, legno =
         for (let k = 0; k <= n; k++) { const v = p + 0.05 + k * (l - 0.1) / n; if (tipo === 'vetro' || tipo === 'ferro') C.asta([v, -0.05, 0], [v, alto, 0], 0.05, 0.05, M.ferro); else C.asta([v, -0.05, 0], [v, alto + (tipo === 'stanghe' ? 0.12 : 0), 0], 0.12, 0.12, legno) }
         const mano = tipo === 'vetro' || tipo === 'ferro' ? M.ferro : legno; C.asta([p, alto, 0], [q, alto, 0], tipo === 'stanghe' ? 0.09 : 0.13, tipo === 'vetro' || tipo === 'ferro' ? 0.05 : 0.08, mano)
         if (tipo === 'assi') for (let v = p + 0.12; v < q - 0.05; v += 0.168) { const k = Math.round(v / 0.168); C.asta([v, 0.06, 0.02], [v, alto - 0.05, 0.02], 0.115, 0.032, m, [0, 0, 1]); if (k % 4 === 0) C.in(1, () => C.quad(M.buio, [v - 0.026, alto * 0.45, 0.038], [v + 0.026, alto * 0.45, 0.038], [v + 0.026, alto * 0.62, 0.038], [v - 0.026, alto * 0.62, 0.038])) }
+        else if (tipo === 'pannello') { // le balconate lunghe: una tavola sola con le doghe disegnate e gli intagli
+          const t = { ...m, vert: true }; C.quad(t, [p, 0.06, 0.04], [q, 0.06, 0.04], [q, alto - 0.05, 0.04], [p, alto - 0.05, 0.04]); C.quad(t, [q, 0.06, 0], [p, 0.06, 0], [p, alto - 0.05, 0], [q, alto - 0.05, 0]); C.in(1, () => { for (let v = p + 0.35; v < q - 0.2; v += 0.68) C.quad(M.buio, [v - 0.03, alto * 0.42, 0.045], [v + 0.03, alto * 0.42, 0.045], [v + 0.03, alto * 0.62, 0.045], [v - 0.03, alto * 0.62, 0.045]) })
+        }
         else if (tipo === 'doghe') { for (let v = p + 0.1; v < q - 0.04; v += 0.13) C.asta([v, 0.05, 0], [v, alto - 0.04, 0], 0.055, 0.04, m, [0, 0, 1]); C.asta([p, 0.08, 0], [q, 0.08, 0], 0.07, 0.07, m) }
         else if (tipo === 'orizz') for (let h = 0.12; h < alto - 0.08; h += 0.19) C.asta([p, h, 0.05], [q, h, 0.05], 0.03, 0.15, m)
         else if (tipo === 'stanghe') for (const h of [0.38, 0.72]) C.asta([p, h, 0.04], [q, h + 0.02, 0.04], 0.07, 0.12, m)

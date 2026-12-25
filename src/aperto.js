@@ -531,8 +531,9 @@ export class Aperto {
         c.o = new THREE.Group(); c.o.add(R); this.scena.add(c.o)
       }
       if (c.o && !c.neve && (tutto || fatti < 1)) { fatti++; c.o.add((c.neve = appoggia(this, { x: c.p[0], y: c.o.children[0].position.y, z: c.p[1], rot: c.rot }, c.terra))) } // la neve attorno al passo dopo: niente scatti
-      if (c.o) { c.o.visible = d < 1500; c.distanza?.(d) }
+      if (c.o) { c.o.visible = d < 1500; c.distanza?.(d); if (c.neve) c.neve.visible = d < 330 }
     }
+    this.paese?.aggiorna(x, z, tutto)
   }
   scritta(testo, tinta = null) {
     const c = document.createElement('canvas'); c.width = 512; c.height = 96; const x = c.getContext('2d')

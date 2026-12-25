@@ -5,6 +5,9 @@ import { inverno } from './ombre.js'
 import { segnaStrade } from './impianti.js'
 import { CASE_VERE as TUTTE } from './case-vere.js'
 import { TOLTE } from './case-segni.js'
+import { risolvi, nelMondo, LATI, piano, balconiDi, alzata } from './casa.js'
+import { Quartiere } from './quartiere.js'
+import { materiali } from './edile.js'
 import { strade, materialiStrade, Tela } from './strade.js'
 
 /** Il posto vero di ogni rifugio: punto, verso del davanti (gradi), raggio spianato, piazzale [mezza larghezza, da, a], altezza del nome. */
@@ -79,24 +82,6 @@ const CASE = [
 // righe del disegno delle facciate
 const R = { terra: 0, imposte: 1, bianco: 2, legno: 3, chiaro: 4, vetrata: 5, arcate: 6, assi: 7, pietra: 8, chiesa: 9, garage: 10, liscio: 11, ringhiera: 12 }
 const NR = 13 // quante strisce
-const TIPI = {
-  casa: { piani: [R.terra, R.imposte, R.imposte, R.bianco], balconi: 1, tetto: 0x4a3428, timpano: R.legno },
-  giallo: { piani: [R.terra, R.imposte, R.imposte, R.bianco], balconi: 1, tinta: 0xf1d79a, tetto: 0x573023, timpano: R.legno },
-  rosa: { piani: [R.terra, R.imposte, R.imposte, R.bianco], balconi: 1, tinta: 0xedc3ac, tetto: 0x4b4f55, timpano: R.chiaro },
-  chalet: { piani: [R.terra, R.bianco, R.legno, R.legno], balconi: 2, tetto: 0x4a3428, timpano: R.legno },
-  maso: { piani: [R.terra, R.legno, R.legno, R.legno], balconi: 1, tetto: 0x503a2c, timpano: R.assi },
-  albergo: { piani: [R.arcate, R.bianco, R.bianco, R.legno], balconi: 3, tetto: 0x5a4335, timpano: R.chiaro },
-  sepp: { piani: [R.arcate, R.bianco, R.bianco, R.bianco], balconi: 2, tetto: 0x585d63, timpano: R.bianco },
-  wsh: { piani: [R.arcate, R.bianco, R.bianco, R.legno], balconi: 3, tetto: 0x6b4a3a, timpano: R.legno },
-  lodge: { piani: [R.vetrata, R.legno, R.legno, R.legno], balconi: 2, tetto: 0x44494f, timpano: R.legno },
-  negozio: { piani: [R.vetrata, R.bianco, R.bianco], balconi: 0, tetto: 0x53423a, timpano: R.chiaro },
-  stalla: { piani: [R.pietra, R.assi, R.assi], balconi: 0, tetto: 0x55504a, timpano: R.assi, basso: true },
-  stallaRossa: { piani: [R.terra, R.assi, R.assi], balconi: 0, tetto: 0x7a3426, timpano: R.assi, basso: true },
-  solare: { piani: [R.pietra, R.assi], balconi: 0, tetto: 0x262b38, timpano: R.assi, pannelli: true },
-  pompieri: { piani: [R.garage, R.bianco], balconi: 0, tinta: 0xf0e6d8, tetto: 0x8c2a22, timpano: R.bianco },
-  garage: { piani: [R.garage], balconi: 0, tetto: 0x44484c, timpano: R.pietra, piatto: true },
-}
-
 // strade: [tavola, larghezza, punti...]
 const STRADE = [
   ['o', 7, 0, 340, 100, 360, 200, 410, 290, 415, 440, 420, 560, 460, 650, 495, 730, 545, 810, 600, 900, 680, 980, 715, 1080, 730, 1210, 750],
@@ -207,11 +192,11 @@ function impronte(mondo) {
     return true
   }
   const out = []
-  for (const [x, z, w, d, g, piani, tipo] of CASE_VERE) {
+  for (const [x, z, w, d, g, piani, tipo, parti] of CASE_VERE) {
     const giro = g * Math.PI / 180
     let posto = libero(x, z, w, d, giro) ? [x, z] : null
     if (!posto) for (const r of [5, 10, 16]) { for (let k = 0; k < 8 && !posto; k++) { const a = x + r * Math.cos(k * Math.PI / 4), b = z + r * Math.sin(k * Math.PI / 4); if (libero(a, b, w, d, giro)) posto = [a, b] } if (posto) break }
-    if (posto) out.push({ x: posto[0], z: posto[1], w, d, giro, piani, tipo })
+    if (posto) out.push({ x: posto[0], z: posto[1], x0: x, z0: z, w, d, giro, piani, tipo, parti })
   }
   return (mondo.improntePaese = out)
 }
@@ -339,10 +324,20 @@ class Mucchio {
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3))
     if (this.u.length) g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2))
-    g.computeBoundingSphere(); return new THREE.Mesh(g, m)
+    g.computeBoundingSphere(); this.g = g; this.p = this.n = this.c = this.u = null; return new THREE.Mesh(g, m)
   }
 }
+/** Spegne o riaccende una fetta di un mucchio già cucito: i suoi triangoli diventano un punto solo. */
+function spegni(q, si) {
+  if (!q.M.g || q.a === q.da || !!q.via === si) return
+  const P = q.M.g.attributes.position; if (si) { q.via = P.array.slice(q.da, q.a); P.array.fill(0, q.da, q.a) } else { P.array.set(q.via, q.da); q.via = null }
+  P.addUpdateRange(q.da, q.a - q.da); P.needsUpdate = true
+}
 
+const BIANCO = new THREE.Color(0xffffff)
+const scura = (c, k) => c.clone().multiplyScalar(k)
+/** La tinta che, moltiplicata per il disegno di colore `hex`, dà il colore `c`. */
+const tara = (c, hex) => { const d = new THREE.Color(hex); return new THREE.Color(Math.min(2.4, c.r * 0.86 / d.r), Math.min(2.4, c.g * 0.86 / d.g), Math.min(2.4, c.b * 0.86 / d.b)) }
 const tinte = new Map()
 const col = (hex, k = 1) => { const q = hex + ':' + k; let c = tinte.get(q); if (!c) tinte.set(q, (c = new THREE.Color(hex).multiplyScalar(k))); return c }
 /** Da coordinate di un edificio (u lungo la facciata, v verso il davanti) al mondo. */
@@ -379,9 +374,9 @@ function manto() {
 
 /** Il tetto a due falde col colmo lungo v (davanti–dietro) e lo sporto, spesso, con gronde, mantovane, colmo e travetti.
  *  `neve` 0…1: quanta ne resta dal colmo in giù. M = { T: tinta unita, T2: manto col disegno }. */
-function falde(M, P, w, d, y, alzata, hex, sporto = 0.8, neve = 1) {
-  const T = M.T, m = w / 2 + sporto, p = d / 2 + sporto, pend = alzata / (w / 2), yg = y - pend * sporto, ym = y + alzata, s = 0.24
-  const sotto = col(0x3a2416), legno = col(0x4a2f1c), coperto = +neve, bianco = col(0xeef3fb)
+function falde(M, P, w, d, y, alzata, hex, sporto = 0.8, neve = 1, sf = sporto, legno = col(0x4a2f1c)) {
+  const T = M.T, m = w / 2 + sporto, p = d / 2 + sf, pend = alzata / (w / 2), yg = y - pend * sporto, ym = y + alzata, s = 0.24
+  const sotto = col(0x3a2416), coperto = +neve, bianco = col(0xeef3fb)
   for (const l of [-1, 1]) {
     const gira = (a, b, c, e, co) => (l > 0 ? T.quad(a, b, c, e, co) : T.quad(e, c, b, a, co))
     // la falda a fasce: neve dal colmo fin dove è rimasta, sotto si vedono le file di tegole
@@ -423,8 +418,9 @@ export class Paese {
     this.zone = new Map()
     // i contorni veri di OpenStreetMap; CASE (a occhio) serve a dare tipo e colori, vedi strumenti/edifici.mjs
     const suolo = { p: [], c: [] }
-    for (const { x, z, w, d, giro, piani, tipo } of impronte(mondo)) {
-      this.casa(x, z, w, d, giro, piani, tipo)
+    this.quartiere = new Quartiere(mondo, this.gruppo)
+    for (const e of impronte(mondo)) {
+      const { x, z, w, d, giro } = e; this.casa(e)
       if (z > -700) continue
       // in fondo valle: il cortile pulito attorno alla casa e, vicino, un pezzo di prato scoperto
       const cx = x, cz = z, a = caso(cx, cz), b = caso(cz, cx)
@@ -447,7 +443,7 @@ export class Paese {
       const o = M.maglia(mat); o.castShadow = ombra; o.receiveShadow = true; o.matrixAutoUpdate = false; this.gruppo.add(o)
     }
     for (const Z of this.zone.values()) for (const [M, mat] of [[Z.A, vie.via], [Z.W, vie.muro]]) if (M.i.length) this.gruppo.add(M.maglia(mat))
-    this.zone = null
+    this.zone = null; this.quartiere.chiudi()
     if (suolo.p.length) {
       const g = new THREE.BufferGeometry()
       g.setAttribute('position', new THREE.Float32BufferAttribute(suolo.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(suolo.c, 4)); g.computeVertexNormals()
@@ -461,6 +457,8 @@ export class Paese {
   suolo(x, z) { return this.mondo.altezza(x, z) }
   margine(x, z) { return this.mondo.piste.vicina(x, z, this._p).margine }
 
+  /** Le case vicine si montano strada facendo. */
+  aggiorna(x, z, tutto) { this.quartiere.aggiorna(x, z, tutto) }
   occupa(x, z, r) { for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) this.celle.add(i * 8192 + j) }
   /** Qui c'è una casa, una strada o un parcheggio: niente alberi. */
   occupato(x, z) { return this.celle.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) }
@@ -490,88 +488,50 @@ export class Paese {
     return [basso, basso + (alto - basso) * 0.5]
   }
 
-  /** Una casa. Gli alberghi grandi non sono un blocco solo: due ali e un corpo basso in mezzo, o corpi in fila di altezze diverse. */
-  casa(x, z, w, d, giro, piani, tipo) {
-    // il colmo va lungo il lato lungo: se la casa è larga, la si gira di un quarto e il frontone guarda di lato
-    let g = giro, a = w, b = d
-    if (w > d * 1.25) { g = giro + Math.PI / 2; a = d; b = w }
-    const P = posa(x, z, g), [basso, y] = this.appoggio(x, z, a, b, g)
-    const parte = (uc, vc, la, lb, p, t = tipo, giu = 0) => { const [cx, , cz] = P(uc, 0, vc); this.corpo(cx, cz, la, lb, g, p, t, basso, y - giu) }
-    const fila = (uc, la, lb, p) => { // corpi in fila lungo il colmo
-      const n = Math.max(1, Math.round(lb / 26))
-      for (let k = 0; k < n; k++) parte(uc + (n > 1 ? (k % 2 ? 0.7 : -0.7) : 0), -lb / 2 + (k + 0.5) * lb / n, la * (k % 2 && n > 1 ? 0.9 : 1), lb / n - (n > 1 ? 0.4 : 0), Math.max(2, p - (k % 2)))
-    }
-    if (a > 27 && b > 27) {
-      const la = Math.min(17, a * 0.36)
-      fila(-(a - la) / 2, la, b, piani); fila((a - la) / 2, la, b * 0.86, piani)
-      parte(0, -b * 0.18, a - 2 * la + 0.6, Math.min(15, b * 0.4), Math.max(1, piani - 2), 'negozio')
-    } else if (b > 42) fila(0, a, b, piani)
-    else parte(0, 0, a, b, piani)
-    this.ingombra(x, z, w, d, giro)
+  /** Una casa: i corpi (vedi casa.js) in versione semplice, da lontano; da vicino la sostituisce quella montata pezzo per pezzo (quartiere.js). */
+  casa(e) {
+    const c = risolvi(e, (x, z) => this.suolo(x, z)), Z = this.zona(e.x, e.z), da = ['F', 'T', 'R'].map((k) => Z[k].p.length)
+    for (const p of c.parti) { this.corpo(Z, c, p); const [cx, cz] = nelMondo(c, p.u, p.v); this.ingombra(cx, cz, p.w, p.d, c.giro + p.g) }
+    const fette = ['F', 'T', 'R'].map((k, i) => ({ M: Z[k], da: da[i], a: Z[k].p.length }))
+    c.nascondi = (si) => { for (const q of fette) spegni(q, si) }
+    this.quartiere.aggiungi(c)
   }
 
-  /** Un corpo di fabbrica: muri col disegno, zoccolo, balconi, tetto, abbaini e camini. `a` largo, `b` lungo il colmo. */
-  corpo(x, z, a, b, g, piani, tipo, basso, y) {
-    const t = TIPI[tipo], Z = this.zona(x, z), F = Z.F, T = Z.T, P = posa(x, z, g), seme = x * 0.7 + z * 1.3
-    const hPiano = t.basso ? 2.5 : 2.85, h = y + piani * hPiano
-    const tinta = col(t.tinta ?? [0xffffff, 0xfaf1e0, 0xf3f0ea, 0xfff8ea][Math.floor(caso(seme) * 4)])
+  /** Un corpo di fabbrica visto da lontano: muri col disegno dei piani, balconi, tetto, abbaini e camini. */
+  corpo(Z, c, p) {
+    const M = materiali(), { F, T } = Z, [cx, cz] = nelMondo(c, p.u, p.v), g0 = c.giro + p.g, u0 = p.colmo === 'u', a = u0 ? p.d : p.w, b = u0 ? p.w : p.d
+    const P0 = posa(cx, cz, g0), P = posa(cx, cz, g0 + (u0 ? Math.PI / 2 : 0)), { y, basso } = c, h = y + p.n * p.hp, neve = p.neve ?? 1, legno = M[p.legnoScuro].c
     const lati = [[[-a / 2, b / 2], [a / 2, b / 2]], [[a / 2, b / 2], [a / 2, -b / 2]], [[a / 2, -b / 2], [-a / 2, -b / 2]], [[-a / 2, -b / 2], [-a / 2, b / 2]]]
-    for (const [i, [p, q]] of lati.entries()) {
-      // sotto il pavimento: uno zoccolo di pietra; se il terreno scende, un piano seminterrato intonacato con le sue finestre
-      if (y - basso > 1.5) {
-        parete(F, P, p, q, basso - 0.8, basso + 0.35, R.pietra, col(0xffffff, 0.8), col(0xffffff, 0.8), 0.3 * i)
-        const n = Math.ceil((y - basso - 0.35) / 2.85), hs = (y - basso - 0.35) / n
-        for (let k = 0; k < n; k++) parete(F, P, p, q, basso + 0.35 + k * hs, basso + 0.35 + (k + 1) * hs, R.terra, col(tinta.getHex(), 0.9), col(tinta.getHex(), 0.9), 0.25 * (i + k))
-      } else parete(F, P, p, q, basso - 0.8, y + 0.02, R.pietra, col(0xffffff, 0.72), col(0xffffff, 0.95), 0.3 * i)
-      for (let n = 0; n < piani; n++) {
-        const riga = t.piani[Math.min(t.piani.length - 1, n === piani - 1 && piani > 1 ? t.piani.length - 1 : n)]
-        const legno = riga === R.legno || riga === R.chiaro || riga === R.assi || riga === R.pietra
-        const base = legno ? col(0xffffff) : tinta
-        parete(F, P, p, q, y + n * hPiano, y + (n + 1) * hPiano, riga, n === 0 ? col(base.getHex(), 0.82) : base, n === piani - 1 ? col(base.getHex(), 0.74) : base, (i % 2) * 0.25)
-      }
+    const vesti = (nome, finestre) => { // la riga del disegno e la tinta che la porta al colore giusto
+      const m = M[nome], q = m.base.userData.tipo === 'legno' ? (m.vert || p.rustico ? (finestre && !p.rustico ? R.chiaro : R.assi) : m.c.r > 0.35 ? R.chiaro : R.legno) : m.base === M.pietra.base ? R.pietra : R.liscio
+      return [q, q === R.liscio ? m.c : tara(m.c, q === R.chiaro ? 0xb98a58 : q === R.assi ? 0x6d5038 : q === R.legno ? 0x7a4f30 : 0x857f76)]
     }
-    // gli spigoli: i cantonali di pietra o le teste delle travi
-    if (!t.basso) for (const u of [-a / 2, a / 2]) for (const v of [-b / 2, b / 2]) scatola(T, P, u, (y + h) / 2, v, 0.22, h - y, 0.22, col(t.timpano === R.bianco ? 0xcfc6b2 : 0x5a3b24))
-    // quale faccia è il davanti: quella che guarda più a sud
-    const facce = [[0, 1, a, b], [1, 0, b, a], [0, -1, a, b], [-1, 0, b, a]].map(([du, dv, largo, via]) => ({ du, dv, largo, via, sud: du * -Math.sin(g) + dv * Math.cos(g) })).sort((m, n) => n.sud - m.sud)
-    // in paese (in fondo valle) molti tetti sono liberi, del tutto o in parte; in quota restano bianchi
-    const sorte = caso(seme, 7), neve = z > -700 ? 1 : sorte < 0.3 ? 0 : sorte < 0.65 ? 0.3 + sorte * 0.6 : 1
-    for (let k = 0; k < Math.min(t.balconi, piani - 1); k++) {
-      const yb = y + (piani - 1 - k) * hPiano + 0.05
-      for (const f of facce.slice(0, tipo === 'albergo' || tipo === 'wsh' || tipo === 'lodge' ? 2 : 1)) {
-        const fuori = f.via / 2 + 0.55, lu = f.largo - 0.7
-        const Q = (u, yy, v) => (f.dv ? P(f.dv * u, yy, f.dv * v) : P(f.du * v, yy, -f.du * u))
-        scatola(T, Q, 0, yb, fuori, lu, 0.16, 1.15, col(0x3d2a1b), true)
-        const v = fuori + 0.56, x0 = -lu / 2, x1 = lu / 2, v0 = 1 - (R.ringhiera + 1) / NR + 0.0012, v1 = 1 - R.ringhiera / NR - 0.0012, n = lu / 6.4, tono = col(tipo === 'albergo' || tipo === 'sepp' ? 0xd9c2a8 : 0xffffff)
-        F.quad(Q(x0, yb + 0.08, v), Q(x1, yb + 0.08, v), Q(x1, yb + 1.08, v), Q(x0, yb + 1.08, v), tono, tono, [0, v0], [n, v0], [n, v1], [0, v1])
-        for (const l of [-1, 1]) scatola(T, Q, l * lu / 2, yb + 0.58, fuori + 0.05, 0.09, 1.0, 1.05, col(0x5c3d26))
-        scatola(T, Q, 0, yb + 1.12, v, lu + 0.1, 0.08, 0.14, col(neve > 0.5 ? 0xeef3fb : 0x6b4a30))
-        for (let u = x0 + 0.3; u < x1; u += 3.1) scatola(T, Q, u, yb - 0.24, fuori - 0.15, 0.16, 0.32, 0.8, col(0x4a2f1c), true) // le mensole
-      }
+    const righe = []; for (let k = 0; k < p.n; k++) {
+      const { tipo, m } = piano(c, p, k), [q, t] = vesti(m, true), e = { arcate: R.arcate, vetrate: R.vetrata, garage: R.garage }[tipo]
+      righe.push(p.rustico ? [q === R.liscio ? R.liscio : q, t] : e !== undefined ? [e, e === R.vetrata ? BIANCO : t] : q !== R.liscio ? [q, t] : [tipo === 'semi' || k === c.sotto ? R.terra : p.ante ? R.imposte : R.bianco, t])
     }
-    if (t.piatto) scatola(T, P, 0, h + 0.2, 0, a + 0.8, 0.4, b + 0.8, col(t.tetto))
-    else {
-      const alzata = Math.min(a * (tipo === 'stallaRossa' ? 0.22 : 0.23), 4.6), sporto = t.basso ? 0.6 : 0.95
-      for (const l of [-1, 1]) {
-        const v0 = 1 - (t.timpano + 1) / NR, vm = 1 - t.timpano / NR, n = Math.max(1, Math.round(a / 3.2)) / 4, c = col(0xffffff, 0.86)
-        const p = P(-a / 2 * l, h, l * b / 2), q = P(a / 2 * l, h, l * b / 2), m = P(0, h + alzata, l * b / 2)
-        F.tri(p, q, m, c, c, c, [0, v0 + 0.001], [n, v0 + 0.001], [n / 2, vm - 0.001])
-      }
-      falde({ T, T2: Z.R }, P, a, b, h, alzata, t.tetto, sporto, neve)
-      if (!t.basso && a > 9 && b > 12) { // abbaini sulle case grandi
-        const n = Math.min(4, Math.floor(b / 9)), Q = { T, F, P }
-        for (let k = 0; k < n; k++) for (const l of [-1, 1]) if (caso(seme + k, l) > 0.35) abbaino(Q, P, a, h, alzata, l, -b / 2 + (k + 0.5) * b / n, t.piani.at(-1), t.tetto, neve)
-      }
-      const falda = (u) => h + alzata * (1 - Math.abs(u) / (a / 2)) + 0.3
-      if (t.pannelli || (neve < 0.5 && !t.basso && caso(seme, 11) > 0.55)) for (let v = -b / 2 + 2; v < b / 2 - 3; v += 3.4) for (const l of t.pannelli ? [-1, 1] : [caso(seme, 13) > 0.5 ? 1 : -1]) {
-        const q = [P(l * a * 0.42, falda(a * 0.42), v), P(l * a * 0.12, falda(a * 0.12), v), P(l * a * 0.12, falda(a * 0.12), v + 2.9), P(l * a * 0.42, falda(a * 0.42), v + 2.9)]
-        if (l > 0) q.reverse(); Z.S.quad(...q, col(0x14203a))
-      }
-      if (!t.basso) for (let k = 0; k < Math.max(1, Math.min(4, Math.round(a * b / 190))); k++) {
-        const u = (k % 2 ? -1 : 1) * a * (0.12 + 0.14 * caso(seme, k + 2)), v = (-0.5 + (k + 0.5) / Math.max(1, Math.min(4, Math.round(a * b / 190)))) * b * 0.8, yy = falda(u) - 0.3
-        scatola(T, P, u, yy + 0.55, v, 0.7, 1.3, 0.7, col(k % 2 ? 0xd9d2c4 : 0xb9b2a4)); scatola(T, P, u, yy + 1.3, v, 0.95, 0.14, 0.95, col(0x2b3036), true); scatola(T, P, u, yy + 1.46, v, 0.8, 0.12, 0.8, col(neve > 0 ? 0xeef3fb : 0x4a4e54))
-      }
+    for (const [i, [q, s]] of lati.entries()) {
+      parete(F, P, q, s, Math.min(basso, y) - 0.8, y + 0.02, M[p.base].base === M.pietra.base ? R.pietra : R.liscio, col(M[p.base].c.getHex(), 0.9), M[p.base].c, 0.3 * i)
+      righe.forEach(([r, t], k) => parete(F, P, q, s, y + k * p.hp, y + (k + 1) * p.hp, r, k ? t : scura(t, 0.85), k === p.n - 1 ? scura(t, 0.78) : t, (i % 2) * 0.25))
     }
+    for (const [l, k, f, o] of balconiDi(c, p)) {
+      const [L, sx, sz, sg] = LATI(p)[l], co = Math.cos(sg), se = Math.sin(sg), Q = (u, yy, v) => P0(sx + u * co + v * se, yy, sz - u * se + v * co), yb = y + k * p.hp, lu = Math.min(L - 0.3, L * f), m = o * L, B = p.sbalzo, v = B, ferro = p.ringhiera === 'ferro' || p.ringhiera === 'vetro'
+      const x0 = m - lu / 2, x1 = m + lu / 2, v0 = 1 - (R.ringhiera + 1) / NR + 0.0012, v1 = 1 - R.ringhiera / NR - 0.0012, n = lu / 6.4, tono = ferro ? col(0x4a5058) : tara(M[p.ringhieraM].c, 0x8a5a36)
+      scatola(T, Q, m, yb, B / 2, lu, 0.16, B, legno, true)
+      F.quad(Q(x0, yb + 0.08, v), Q(x1, yb + 0.08, v), Q(x1, yb + 1.05, v), Q(x0, yb + 1.05, v), tono, tono, [0, v0], [n, v0], [n, v1], [0, v1])
+      for (const s of [-1, 1]) scatola(T, Q, m + s * lu / 2, yb + 0.56, B / 2, 0.08, 0.98, B, ferro ? col(0x4a5058) : legno)
+      scatola(T, Q, m, yb + 1.1, v, lu + 0.1, 0.08, 0.13, neve > 0.5 && !ferro ? col(0xeef3fb) : legno)
+    }
+    if (p.piatto) { const s = p.cornicione ?? 0.5; scatola(T, P, 0, h + 0.2, 0, a + 2 * s, 0.4, b + 2 * s, M[p.bordoM ?? 'antracite'].c); scatola(T, P, 0, h + 0.46, 0, a + 2 * s - 0.4, 0.18, b + 2 * s - 0.4, col(0xeef3fb)); if (p.pannelli) for (let v = -b / 2 + 2; v < b / 2 - 1; v += 2.6) scatola(T, P, 0, h + 0.9, v, a - 4, 0.5, 1.1, col(0x14203a)); return }
+    const al = alzata(p), [tr, tt] = p.timpano ? vesti(p.timpano, al > 1.75) : p.legnoDa < p.n ? vesti(p.legno, true) : [R.liscio, M[p.muro].c], tetto = (M['scandole' + p.tetto] ?? M[p.tetto]).c.getHex()
+    for (const l of [-1, 1]) {
+      const v0 = 1 - (tr + 1) / NR, vm = 1 - tr / NR, n = Math.max(1, Math.round(a / 3.2)) / 4, e = scura(tt, 0.88)
+      F.tri(P(-a / 2 * l, h, l * b / 2), P(a / 2 * l, h, l * b / 2), P(0, h + al, l * b / 2), e, e, e, [0, v0 + 0.001], [n, v0 + 0.001], [n / 2, vm - 0.001])
+    }
+    falde({ T, T2: Z.R }, P, a, b, h, al, tetto, p.sporto, neve > 0.95 ? 1 : neve * 0.92, p.sf, legno)
+    if (p.abbaini) for (let k = 0; k < p.abbaini; k++) for (const l of p.abbainiLato ?? [-1, 1]) abbaino({ T, F, P }, P, a, h, al, l, (-0.5 + (k + 0.5) / p.abbaini) * b * 0.84, R.chiaro, tetto, neve)
+    const n = p.camini ?? (p.primo ? Math.max(1, Math.min(3, Math.round(a * b / 260))) : 0)
+    for (let k = 0; k < n; k++) { const u = (k % 2 ? 1 : -1) * a * (0.1 + 0.12 * caso(c.seme + p.u * 3, k)), v = (-0.5 + (k + 0.5) / n) * b * 0.72, yy = h + al * (1 - Math.abs(u) / (a / 2)); scatola(T, P, u, yy + 0.65, v, 0.72, 1.6, 0.72, col(k % 2 ? 0x9a948a : 0xe4dfd4)); scatola(T, P, u, yy + 1.6, v, 0.95, 0.2, 0.95, col(0xeef3fb)) }
   }
 
   /** La parrocchiale di Sant'Andrea: navata col tetto ripido d'ardesia, abside tonda e campanile giallo con la guglia rossa. */

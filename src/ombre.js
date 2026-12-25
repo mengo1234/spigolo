@@ -85,20 +85,20 @@ function* stringi(g) {
 }
 
 /** Neve subito, occlusione appena pronta, per tutti i pezzi di un edificio. */
-export function occludi(G, suolo = 0.05) {
+export function occludi(G, suolo = 0.05, voxel = 0.24) {
   const maglie = G.children.filter((o) => o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !o.material.transparent && o.material.isMeshStandardMaterial)
   const originali = maglie.map((o) => o.material)
   maglie.forEach((o) => { o.material = inverno(o.material) })
-  if (maglie.length) { coda.push(calcola(maglie, originali, suolo)); if (!gira) { gira = true; setTimeout(avanti, 30) } }
+  if (maglie.length) { coda.push(calcola(maglie, originali, suolo, voxel)); if (!gira) { gira = true; setTimeout(avanti, 30) } }
   return G
 }
 
 /** Voxel da 25 cm, poi da ogni vertice si guarda quanto cielo si vede. */
-function* calcola(maglie, originali, suolo) {
+function* calcola(maglie, originali, suolo, V = 0.24) {
   const box = new THREE.Box3(), nuove = []
   for (const o of maglie) { o.updateMatrix(); let g = yield* fitta(o.geometry, o.userData.lato ?? 0.62); if (o.userData.lato) g = yield* stringi(g); g.computeBoundingBox(); box.union(g.boundingBox.clone().applyMatrix4(o.matrix)); nuove.push(g) }
   box.expandByScalar(0.6)
-  const V = 0.24, nx = Math.ceil((box.max.x - box.min.x) / V), ny = Math.ceil((box.max.y - box.min.y) / V), nz = Math.ceil((box.max.z - box.min.z) / V)
+  const nx = Math.ceil((box.max.x - box.min.x) / V), ny = Math.ceil((box.max.y - box.min.y) / V), nz = Math.ceil((box.max.z - box.min.z) / V)
   const pieni = new Uint8Array(nx * ny * nz), x0 = box.min.x, y0 = box.min.y, z0 = box.min.z
   const cella = (x, y, z) => { const i = Math.floor((x - x0) / V), j = Math.floor((y - y0) / V), k = Math.floor((z - z0) / V); return i < 0 || j < 0 || k < 0 || i >= nx || j >= ny || k >= nz ? -1 : (k * ny + j) * nx + i }
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3()
@@ -124,8 +124,8 @@ function* calcola(maglie, originali, suolo) {
         let chiuso = 0
         for (const [dx, dy, dz] of DIREZIONI) {
           const ex = t1.x * dx + n.x * dy + t2.x * dz, ey = t1.y * dx + n.y * dy + t2.y * dz, ez = t1.z * dx + n.z * dy + t2.z * dz
-          for (let d = 0.42; d < 2.6; d += 0.26) {
-            const x = a.x + n.x * 0.14 + ex * d, y = a.y + n.y * 0.14 + ey * d, z = a.z + n.z * 0.14 + ez * d
+          for (let d = V * 1.75; d < 2.6; d += V * 1.085) {
+            const x = a.x + n.x * V * 0.58 + ex * d, y = a.y + n.y * V * 0.58 + ey * d, z = a.z + n.z * V * 0.58 + ez * d
             const k = cella(x, y, z)
             if (y < suolo || (k >= 0 && pieni[k])) { chiuso += 1 - d / 3.2; break }
           }
