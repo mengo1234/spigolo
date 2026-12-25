@@ -149,6 +149,9 @@ export function guanto(tessuto, M, lato) {
   // protezione sulle nocche e riga di colore sul dorso
   metti(a, dito([[0.042, 0.038, -0.002], [0.047, 0.012, -0.006], [0.045, -0.016, -0.006], [0.038, -0.038, -0.002]], 0.0075, 0.0065, 10, 8), palmo)
   metti(a, dito([[0.047, 0.02, 0.064], [0.051, 0.004, 0.036], [0.049, -0.016, 0.012]], 0.0045, 0.0038, 8, 6), M.acceso)
+  // il laccetto del bastone: esce dalla cima dell'impugnatura e gira dietro il polso
+  const laccio = new THREE.CatmullRomCurve3([[0, 0.07, 0.008], [0.024, 0.066, 0.036], [0.036, 0.036, 0.066], [0.012, -0.004, 0.084], [-0.028, 0.014, 0.07], [-0.018, 0.056, 0.038]].map((p) => new THREE.Vector3(...p)), true)
+  metti(a, new THREE.TubeGeometry(laccio, 36, 0.0032, 5, true), M.nero)
   // manicotto lungo sopra il polsino della giacca, con cinghietta e orlo
   const polsi = [[-0.012, 0.03, 0.04], [0.006, 0.035, 0.043], [0.022, 0.043, 0.048], [0.05, 0.053, 0.056], [0.084, 0.057, 0.059], [0.097, 0.055, 0.057], [0.092, 0.044, 0.046]]
   metti(b, guscio(polsi.length, 26, (i, c, s) => [Math.sign(c) * Math.abs(c) ** 1.25 * polsi[i][1], Math.sign(s) * Math.abs(s) ** 1.25 * polsi[i][2], polsi[i][0]]), tessuto)
@@ -162,7 +165,7 @@ export function guanto(tessuto, M, lato) {
 /** Casco da sci con mascherina. Origine al centro della testa, il viso guarda −z.
  *  Il bordo scende: alto sulla fronte, giù a coprire le orecchie e la nuca, in un guscio solo. */
 export function casco(M, colore, riga) {
-  const b = new Banco(), RX = 0.117, RY = 0.129, RZ = 0.14
+  const b = new Banco(), RX = 0.116, RY = 0.124, RZ = 0.139
   const calotta = new THREE.MeshPhysicalMaterial({ color: colore, roughness: 0.34, clearcoat: 0.9, clearcoatRoughness: 0.12, side: THREE.DoubleSide })
   const tinta = new THREE.MeshPhysicalMaterial({ color: riga, roughness: 0.35, clearcoat: 0.8, side: THREE.DoubleSide })
   const elastico = new THREE.MeshStandardMaterial({ color: 0x131619, roughness: 0.62, side: THREE.DoubleSide })
@@ -171,11 +174,12 @@ export function casco(M, colore, riga) {
   const lente = new THREE.MeshPhysicalMaterial({ color: 0x8a3a10, metalness: 1, roughness: 0.06, iridescence: 1, iridescenceIOR: 1.7, envMapIntensity: 2.4, side: THREE.DoubleSide })
   // bordo del guscio: a = 0 davanti, ±π dietro
   const liscia = (a, b2, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b2 - a))); return t * t * (3 - 2 * t) }
-  const bordo = (a) => { const q = Math.abs(a); return 0.004 - 0.092 * liscia(0.75, 1.42, q) + 0.03 * liscia(1.95, 2.55, q) }
+  const bordo = (a) => { const q = Math.abs(a); return 0.004 - 0.096 * liscia(0.75, 1.36, q) + 0.028 * liscia(2.2, 2.85, q) } // copre orecchie e nuca
   const sulGuscio = (a, v, f = 1) => { // v: 0 in cima, 1 sul bordo
     const fondo = Math.acos(Math.max(-0.98, Math.min(0.98, bordo(a) / RY))), ph = v * fondo
     const stringe = 1 - 0.1 * liscia(1.6, 2.4, ph) // sotto, si stringe verso il collo
-    return new THREE.Vector3(RX * f * Math.sin(ph) * Math.sin(a) * stringe, RY * f * Math.cos(ph), -RZ * f * Math.sin(ph) * Math.cos(a) * stringe)
+    const coppa = Math.sign(Math.cos(ph)) * Math.abs(Math.cos(ph)) ** 0.86, nuca = 1 + 0.055 * Math.max(0, -Math.cos(a)) * Math.sin(ph) // cima un po' piatta, nuca piena
+    return new THREE.Vector3(RX * f * Math.sin(ph) * Math.sin(a) * stringe, RY * f * coppa, -RZ * f * Math.sin(ph) * Math.cos(a) * stringe * nuca)
   }
   const foglio = (nu, nv, punto) => {
     const pos = [], idx = []
@@ -203,7 +207,7 @@ export function casco(M, colore, riga) {
   }
   // Imbottitura morbida sulle orecchie e sottogola
   for (const s of [-1, 1]) {
-    b.metti(foglio(10, 6, (u, v) => sulGuscio(s * (1.28 + u * 0.66), 0.985 - (0.04 + 0.2 * Math.sin(Math.PI * u) ** 0.6) * (1 - v), 1.018)), M.nero)
+    b.metti(foglio(12, 8, (u, v) => sulGuscio(s * (1.2 + u * 0.98), 0.99 - (0.06 + 0.22 * Math.sin(Math.PI * u) ** 0.6) * (1 - v), 1.02 + 0.035 * Math.sin(Math.PI * u) * Math.sin(Math.PI * v))), M.nero)
     b.metti(tubo([sulGuscio(s * 1.5, 0.99), new THREE.Vector3(s * 0.078, -0.108, -0.016), new THREE.Vector3(s * 0.05, -0.128, -0.05), new THREE.Vector3(0, -0.14, -0.07)], 0.0036, false, 24), M.nero)
   }
   // Mascherina: lente a specchio bombata, telaio, spugna e fascia elastica attorno al casco
@@ -215,12 +219,14 @@ export function casco(M, colore, riga) {
   }
   b.metti(foglio(40, 8, (u, v) => occhi(u, v, 1.1)), lente)
   const contorno = []; for (let i = 0; i <= 24; i++) contorno.push(occhi(i / 24, 0, 1.105)); for (let i = 24; i >= 0; i--) contorno.push(occhi(i / 24, 1, 1.105))
-  b.metti(tubo(contorno, 0.0062, true, 140), M.nero)
+  b.metti(tubo(contorno, 0.0052, true, 120), tinta)
+  const spugna = []; for (let i = 0; i <= 24; i++) spugna.push(occhi(i / 24, -0.02, 1.055)); for (let i = 24; i >= 0; i--) spugna.push(occhi(i / 24, 1.02, 1.055))
+  b.metti(tubo(spugna, 0.0062, true, 96), M.nero)
   b.metti(foglio(40, 2, (u, v) => occhi(u, v * 0.16 - 0.14, 1.06)), M.nero)
   for (const s of [-1, 1]) {
-    const nastro = (dy, f) => Array.from({ length: 14 }, (_, k) => { const a = s * (1.08 + k / 13 * (Math.PI - 1.08)), y = -0.032 + dy, ph = Math.acos(y / RY), q = 1 - 0.1 * liscia(1.6, 2.4, ph); return new THREE.Vector3(RX * f * Math.sin(ph) * Math.sin(a) * q, y, -RZ * f * Math.sin(ph) * Math.cos(a) * q) })
-    b.metti(foglio(13, 4, (u, v) => { const k = Math.round(u * 13); return nastro(-0.023 + v * 0.046, 1.036)[k] }), elastico)
-    for (const dy of [-0.011, 0.011]) b.metti(foglio(13, 1, (u, v) => { const k = Math.round(u * 13); return nastro(dy - 0.0035 + v * 0.007, 1.047)[k] }), tinta)
+    const nastro = (dy, f) => Array.from({ length: 14 }, (_, k) => { const a = s * (1.08 + k / 13 * (Math.PI - 1.08)), y = -0.032 + dy, ph = Math.acos(Math.sign(y) * Math.abs(y / RY) ** (1 / 0.86)), q = 1 - 0.1 * liscia(1.6, 2.4, ph), nuca = 1 + 0.055 * Math.max(0, -Math.cos(a)) * Math.sin(ph); return new THREE.Vector3(RX * f * Math.sin(ph) * Math.sin(a) * q, y, -RZ * f * Math.sin(ph) * Math.cos(a) * q * nuca) })
+    b.metti(foglio(13, 4, (u, v) => { const k = Math.round(u * 13); return nastro(-0.022 + v * 0.044, 1.048)[k] }), elastico)
+    b.metti(foglio(13, 1, (u, v) => { const k = Math.round(u * 13); return nastro(-0.008 + v * 0.016, 1.057)[k] }), tinta)
     b.metti(tubo([sulGuscio(s * 1.02, 0.83, 1.03), sulGuscio(s * 1.02, 0.99, 1.05)], 0.008, false, 4), M.attacco)
   }
   return b.monta(new THREE.Group())
