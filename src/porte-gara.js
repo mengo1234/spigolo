@@ -1,6 +1,6 @@
 // Le porte delle gare: pali con lo snodo alla base che si piegano quando li tocchi e tornano su con la molla, telo cucito con le pieghe,
 // buco nella neve e colorante spruzzato attorno. Tutte le porte sono una maglia sola per livello (vedi src/scorta.js).
-import { TINTA, tipografia } from './sostanze.js'
+import { TINTA, graffi, tipografia } from './sostanze.js'
 import { scorta } from './scorta.js'
 
 const T = (k, w, h, f) => tipografia().zona(k, w, h, f)
@@ -15,7 +15,7 @@ export function* modelloPorta(B) {
   for (const [k, l] of [[0, -1], [1, 1]]) {
     const x = l * MEZZA, o = { segni: TINTA, peso: k }, neutro = { peso: k }
     // il palo gira attorno alla sua base: nel modello sta già al suo posto, la piega lo inclina senza spostarne il piede
-    B.con('#ffffff', 'liscio', 0.10, o).tornio([[0.0145, 0.2], [0.0145, 0.21], [0.0145, 0.5], [0.0145, 1.1], [0.0145, H - 0.06], [0.0145, H - 0.03], [0.012, H - 0.008], [0, H]].map(([r, y]) => [r * 1.15, y]), G > 1 ? 14 : 6, [x, 0, 0])
+    B.con('#ffffff', 'liscio', 0.10, o).tornio([[0.0145, 0.2], ...(G ? Array.from({ length: G > 1 ? 13 : 5 }, (_, i, m = G > 1 ? 13 : 5) => [0.0145, 0.21 + (H - 0.32) * i / (m - 1)]) : [[0.0145, 1.1]]), [0.0145, H - 0.06], [0.0145, H - 0.03], [0.012, H - 0.008], [0, H]].map(([r, y]) => [r * 1.15, y]), G > 1 ? 16 : 6, [x, 0, 0], undefined, G ? { zona: graffi(), avvolta: [0.1, H] } : {})
     if (!G) continue
     // lo snodo: molla fra due boccole nere, e la vite che resta nella neve
     B.con('#1b1d20', 'gomma', 0.1, neutro).tornio([[0.0165, 0.13], [0.024, 0.135], [0.026, 0.17], [0.024, 0.215], [0.0175, 0.22]], 14, [x, 0, 0]); B.con('#8b9297', 'alluminio', 0, neutro); if (G > 1) { const n = 40; B.tubo(Array.from({ length: n + 1 }, (_, i) => [x + Math.cos(i * 0.9) * 0.0165, 0.045 + i / n * 0.09, Math.sin(i * 0.9) * 0.0165]), 0.0035, 4, { tappi: false }) } else B.tornio([[0.017, 0.04], [0.017, 0.14]], 8, [x, 0, 0]); B.con('#1b1d20', 'gomma', 0.1).tornio([[0.022, -0.12], [0.025, 0.03], [0.022, 0.05], [0, 0.052]], 12, [x, 0, 0])
@@ -27,12 +27,12 @@ export function* modelloPorta(B) {
   const piega = (u, v) => { const a = Math.min(u, 1 - u), t = Math.sin(Math.PI * u); return 0.035 * t * Math.sin(Math.PI * (0.25 + v * 0.6)) + (G ? 0.012 * Math.sin((u * 2.2 + v) * 7) * t + 0.010 * Math.sin((v - a * 1.9) * 26) * Math.exp(-a * 5) * t ** 0.3 : 0) }
   const bordo = (u, v) => y0 + h * v + (v > 0.5 ? -1 : 1) * 0.022 * Math.sin(Math.PI * u)
   for (const f of G > 1 ? [1, -1] : [1]) {
-    const riga = (v0, v1, segni, col, zona) => { const n = Math.max(1, Math.round(nv * (v1 - v0))); B.con(col, 'tessuto', 0.05, { segni, vento: (x) => [0, 0, 0.022 * Math.sin(Math.PI * (x / MEZZA + 1) / 2), x * 0.12] }); const da = B.n; B.griglia(nu, n, (u, w) => { const v = v0 + (v1 - v0) * w, U = f > 0 ? u : 1 - u; return [(U - 0.5) * 2 * MEZZA, bordo(U, v), piega(U, v) + f * 0.0015] }, { zona, stampa: (u, w) => [u, v0 + (v1 - v0) * w], metri: [1.5, h * (v1 - v0)] }); for (let i = da; i < B.n; i++) B.G[i * 4 + 3] = Math.max(0, Math.min(1, (B.P[i * 3] / MEZZA + 1) / 2)) }
+    const riga = (v0, v1, segni, col, zona) => { const n = Math.max(1, Math.round(nv * (v1 - v0))); B.con(col, 'tessuto', 0.05, { segni, vento: (x) => [0, 0, 0.022 * Math.sin(Math.PI * (x / MEZZA + 1) / 2), x * 0.12] }); const da = B.n; B.griglia(nu, n, (u, w) => { const v = v0 + (v1 - v0) * w, U = f > 0 ? u : 1 - u; return [(U - 0.5) * 2 * MEZZA, bordo(U, v), piega(U, v) + f * (0.0015 + 0.0075 * Math.sin(Math.PI * v) ** 0.5)] /* i due strati un po' staccati: così il telo non si fa ombra da solo a quadretti */ }, { zona, stampa: (u, w) => [u, v0 + (v1 - v0) * w], metri: [1.5, h * (v1 - v0)] }); for (let i = da; i < B.n; i++) B.G[i * 4 + 3] = Math.max(0, Math.min(1, (B.P[i * 3] / MEZZA + 1) / 2)) }
     riga(0, 0.36, TINTA, '#ffffff', z); riga(0.36, 0.60, 0, '#f1efe8', z); riga(0.60, 1, TINTA, '#ffffff', z)
   }
   if (G) for (const [k, l] of [[0, -1], [1, 1]]) { B.con('#ffffff', 'tessuto', 0.05, { segni: TINTA, peso: k }).tornio([[0.0185, y0], [0.021, y0 + 0.01], [0.021, y0 + h - 0.01], [0.0185, y0 + h]], 10, [l * MEZZA, 0, 0]) }
   // la neve: un foro slabbrato con l'orlo rialzato, e il colore spruzzato attorno
-  if (G) for (const l of [-1, 1]) B.cumulo(l * MEZZA, 0, 0.27, 0.045, 0.034, l * 3, 4)
+  if (G) for (const l of [-1, 1]) B.cumulo(l * MEZZA, 0, 0.27, 0.075, 0.034, l * 3, 4, G > 1 ? 2 : 1)
 }
 
 /** Le porte di una gara: si piegano, si raddrizzano, e costano niente quando non le tocchi. */

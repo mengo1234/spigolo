@@ -15,7 +15,7 @@ const caso = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return
 
 // ───────── L'atlante: 1024×1024, riquadri [x, y, larghezza, altezza] dall'alto
 const LATO = 1024
-const Q = { giacca: [0, 256, 512, 256], piuma: [512, 256, 512, 256], manica: [0, 512, 256, 256], gamba: [256, 512, 256, 256], lente: [512, 512, 256, 128], casco: [768, 512, 256, 256], sci: [0, 768, 512, 64], tavola: [512, 768, 512, 128], scarpa: [0, 896, 256, 128], zaino: [256, 896, 512, 128], spallaccio: [512, 640, 256, 128], bianco: [980, 980, 32, 32] }
+const Q = { giacca: [0, 256, 512, 256], piuma: [512, 256, 512, 256], manica: [0, 512, 256, 256], gamba: [256, 512, 256, 256], lente: [512, 512, 256, 128], casco: [768, 512, 256, 256], sci: [0, 768, 512, 64], tavola: [512, 768, 512, 128], scarpa: [0, 896, 256, 128], zaino: [256, 896, 512, 128], spallaccio: [512, 640, 256, 128], maglia: [768, 896, 208, 128], bianco: [980, 980, 32, 32] }
 /** Da coordinate 0..1 dentro un riquadro (v in su) a quelle della texture. */
 const uvQ = (q, u, v) => [(q[0] + 2 + u * (q[2] - 4)) / LATO, 1 - (q[1] + 2 + (1 - v) * (q[3] - 4)) / LATO]
 const BIANCO = uvQ(Q.bianco, 0.5, 0.5)
@@ -51,6 +51,9 @@ function disegnaAtlante(x, visi) {
     x.fillStyle = '#e8e8e8'; x.beginPath(); x.moveTo(0, h * 0.58); for (let i = 0; i <= 16; i++) x.lineTo(i * w / 16, h * (0.55 - 0.16 * caso(i * 9))); x.lineTo(w, h * 0.6); x.closePath(); x.fill() // le montagne riflesse
     x.fillStyle = 'rgba(255,255,255,.85)'; for (const [a, l] of [[0.16, 0.055], [0.25, 0.018], [0.7, 0.04]]) { x.beginPath(); x.moveTo(w * a, 0); x.lineTo(w * (a + l), 0); x.lineTo(w * (a + l - 0.16), h); x.lineTo(w * (a - 0.16), h); x.closePath(); x.fill() } })
   dentro(Q.casco, (w, h) => { x.fillStyle = '#f6f6f6'; x.fillRect(0, 0, w, h); const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(0.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.24)'); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) riga([caso(i) * w, caso(i + 60) * h, caso(i) * w + 14 * caso(i + 9), caso(i + 60) * h + 6], 1, 'rgba(0,0,0,.12)') })
+  dentro(Q.maglia, (w, h) => { // 8 × 5 punti a V, specchiabile da ogni lato
+    x.fillStyle = '#7d7d7d'; x.fillRect(0, 0, w, h); x.lineCap = 'round'; const a = w / 8, b = h / 5
+    for (let j = -1; j <= 5; j++) for (let i = 0; i < 8; i++) for (const s of [-1, 1]) for (const [l, c] of [[a * 0.44, '#c9c9c9'], [a * 0.26, '#ffffff']]) { x.strokeStyle = c; x.lineWidth = l; x.beginPath(); x.moveTo((i + 0.5 + s * 0.38) * a, j * b - b * 0.12); x.quadraticCurveTo((i + 0.5 + s * 0.34) * a, (j + 0.55) * b, (i + 0.5 + s * 0.09) * a, (j + 0.92) * b); x.stroke() } })
   dentro(Q.sci, (w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = '#1d2229'; x.beginPath(); x.moveTo(w * 0.56, 0); x.lineTo(w * 0.66, 0); x.lineTo(w * 0.6, h); x.lineTo(w * 0.5, h); x.fill(); x.fillRect(0, 0, w * 0.06, h); x.fillStyle = '#c8c8c8'; x.fillRect(w * 0.68, 0, w * 0.03, h); x.fillRect(w * 0.73, 0, w * 0.012, h); x.fillStyle = '#20252c'; x.font = 'italic 800 40px "Barlow Condensed", sans-serif'; x.textBaseline = 'middle'; x.fillText('VETTA 8.1', w * 0.12, h / 2); x.fillStyle = '#fff'; x.fillText('GS', w * 0.8, h / 2) })
   dentro(Q.tavola, (w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); for (let i = 0; i < 9; i++) { x.fillStyle = i % 2 ? '#2a2f37' : '#c9c9c9'; x.beginPath(); x.moveTo(w * (0.08 + i * 0.05), 0); x.lineTo(w * (0.14 + i * 0.05), h / 2); x.lineTo(w * (0.08 + i * 0.05), h); x.lineTo(w * (0.105 + i * 0.05), h); x.lineTo(w * (0.165 + i * 0.05), h / 2); x.lineTo(w * (0.105 + i * 0.05), 0); x.fill() } x.fillStyle = '#1d2229'; x.beginPath(); x.arc(w * 0.76, h / 2, h * 0.3, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(w * 0.73, h * 0.62); x.lineTo(w * 0.76, h * 0.3); x.lineTo(w * 0.79, h * 0.62); x.fill() })
   dentro(Q.zaino, (w, h) => { // il sacco srotolato: i fianchi ai lati, in mezzo la tasca con la rete, le cuciture e il marchio inventato
@@ -264,21 +267,36 @@ function occhialiSole(B, H, lod) {
   griglia(B, fila, n, (i, j, v) => { const k = (0.5 - j / n) * 2, l = Math.abs(k), p = Math.exp(-((k / 0.13) ** 2)), lato = Math.max(0, 1 - Math.abs((l - 0.55) / 0.47) ** 2.6) ** 0.5, y0 = 0.008 - 0.030 * lato + 0.004 * p, y1 = 0.010 + 0.012 * lato - 0.002 * p; v.set(W * k, y0 + (y1 - y0) * i / fila, 0.0955 - 0.040 * l ** 2.4 + 0.002 * Math.sin(i / fila * Math.PI)).applyMatrix4(H) }, Z('maschera'), (i, j) => uvQ(Q.lente, j / n, i / fila), 2, false)
   if (lod < 2) for (const s of [-1, 1]) griglia(B, 1, 2, (i, j, v) => { const t = s > 0 ? j / 2 : 1 - j / 2; v.set(s * (0.0705 + 0.0105 * Math.min(1, t * 2)), 0.008 + (i ? 0.0035 : -0.0035) - 0.004 * t, 0.055 - 0.062 * t).applyMatrix4(H) }, Z('maschera', 1), null, 1, false)
 }
-function berretto(B, H, lod) {
-  const na = [16, 9, 6][lod], V_ = [[0.02, 0.3, 0.55, 0.76, 0.78, 1], [0.03, 0.5, 0.76, 1], [0.05, 0.6, 1]][lod], a_ = (j) => Math.PI - j / na * Math.PI * 2
-  griglia(B, V_.length - 1, na, (i, j, v) => {
-    const a = a_(j), q = V_[V_.length - 1 - i], orlo = 0.048 - 0.072 * liscio(0.8, 1.8, Math.abs(Math.atan2(Math.sin(a), Math.cos(a)))), f = q > 0.76 ? 1.06 : 1
-    const ph = q * Math.acos(limita((orlo - 0.02) / 0.11, -0.95, 0.95))
-    v.set(0.088 * f * Math.sin(ph) * Math.sin(a), 0.11 * Math.cos(ph) + 0.022 - (q < 0.3 ? 0 : 0), 0.104 * f * Math.sin(ph) * Math.cos(a) - 0.004).applyMatrix4(H)
-  }, (i) => (V_[V_.length - 1 - i] > 0.77 ? Z('berretto', 1) : Z('berretto')), null)
-  if (lod < 2) palla(B, V(0, 0.148, -0.012).applyMatrix4(H), 0.033, 0.033, 0.033, null, lod ? 3 : 5, lod ? 6 : 8, Z('berretto', 2))
+/** I copricapi di chi non ha il casco, leggeri (quelli da vicino stanno in berretti.js, con le stesse forme): 'pompon', 'marinaio', 'fascia', 'cappellino'. */
+function berretto(B, H, lod, tipo = 'pompon') {
+  const na = [28, 14, 8][lod], a_ = (j) => Math.PI - j / na * Math.PI * 2, lato = (a) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))), punti = (i, j) => uvQ(Q.maglia, Math.abs(((j * (56 / na) / 8) % 2) - 1), Math.abs((i % 2) - 1))
+  const pelle = (a, y, e, v) => { const [w, da, di] = tab(TL, limita(y, -0.1, 0.116)), c = Math.cos(a); return v.set(Math.sin(a) * (w + e), y, c * ((c > 0 ? da : di) + e)) }
+  const orlo = (a) => 0.040 - 0.056 * liscio(0.6, 1.5, lato(a)) - 0.012 * liscio(1.7, 2.9, lato(a))
+  if (tipo === 'fascia') { const n = [6, 4, 2][lod]; return griglia(B, n, na, (i, j, v) => { const a = a_(j), t = i / n * 2 - 1, y = orlo(a) + 0.020 + t * (0.026 + 0.014 * Math.exp(-(((lato(a) - 1.6) / 0.6) ** 2))); pelle(a, y, 0.0035 + 0.0065 * Math.sqrt(Math.max(0, 1 - Math.abs(t) ** 5)), v).applyMatrix4(H) }, (i) => Z('berretto', lod === 2 || (i > 0 && i < n - 1) ? 0 : 1), punti) }
+  const visiera = tipo === 'cappellino', n = [7, 4, 2][lod], cima = visiera ? 0.127 : tipo === 'marinaio' ? 0.126 : 0.134, largo = visiera ? 0.007 : 0.0068, bordo = visiera ? (a) => 0.050 - 0.030 * liscio(0.7, 1.8, lato(a)) : orlo
+  griglia(B, n, na, (i, j, v) => { // dalla cima all'orlo: sale dritto, poi si chiude tondo
+    const a = a_(j), q = 1 - i / n, y0 = bordo(a), y = y0 + (cima - y0) * Math.cos(q * Math.PI / 2) ** (visiera ? 0.72 : 0.86), f = Math.max(0.01, Math.sin(q * Math.PI / 2)) ** 0.55, [w, da, di] = tab(TL, Math.min(0.045, y0 + 0.02)), c = Math.cos(a), spicchi = lod || visiera ? 0 : 0.0022 * Math.sin(a * 5 + q * 4) * Math.sin(q * Math.PI)
+    v.set(Math.sin(a) * (w + largo + spicchi) * f, y, c * ((c > 0 ? da : di) + largo + spicchi + (visiera && c > 0 ? 0.006 * Math.sin(q * Math.PI) : 0)) * f).applyMatrix4(H)
+  }, (i) => (visiera || lod ? Z('berretto') : Z('berretto', i === 2 ? 1 : i === 3 ? 2 : 0)), visiera ? null : punti)
+  if (visiera) {
+    const nu = [12, 8, 4][lod], nv = lod ? 1 : 3, p = (u, k, e, v) => { const q = u * 2 - 1, a = q * 1.1; pelle(a, bordo(a) + 0.002, 0.005, v); const x = v.x, l = 0.068 * Math.sqrt(Math.max(0, 1 - Math.abs(q) ** 2.5)) * k; v.set(x * (1 + 0.08 * k), v.y - 0.022 * (x / 0.08) ** 2 * k - 0.12 * l + e, v.z + l).applyMatrix4(H) }
+    griglia(B, nv, nu, (i, j, v) => p(1 - j / nu, i / nv, 0.0015, v), Z('berretto', 1), null, 0, false); griglia(B, nv, nu, (i, j, v) => p(j / nu, i / nv, -0.0015, v), Z('berretto', 1), null, 0, false)
+    if (lod < 2) palla(B, V(0, cima + 0.001, 0).applyMatrix4(H), 0.006, 0.004, 0.006, null, 2, 5, Z('berretto', 1)); return
+  }
+  // il risvolto a coste, grosso: sotto, l'orlo tondo, fuori, il labbro di sopra
+  const alto = tipo === 'marinaio' ? 0.044 : 0.054, F = lod === 2 ? [[-0.05, 0.004], [0.1, 0.012], [1, 0.011]] : [[-0.02, 0.002], [-0.06, 0.008], [0.08, 0.0128], [0.55, 0.0138], [0.97, 0.0125], [1.0, 0.006]]
+  griglia(B, F.length - 1, na, (i, j, v) => { const a = a_(j), [h, e] = F[i]; pelle(a, orlo(a) + h * alto, e + (lod ? 0 : (j % 2 ? 0.0009 : -0.0009) * liscio(0.004, 0.012, e)), v).applyMatrix4(H) }, Z('berretto', tipo === 'marinaio' ? 0 : 1), punti)
+  if (tipo === 'pompon' && lod < 2) { // il pompon: una palla di ciuffi, non liscia
+    const nl = lod ? 5 : 9, nn = lod ? 8 : 16, O = V(0, cima + 0.024, -0.004), r = 0.031
+    griglia(B, nl, nn, (i, j, v) => { const b = (i / nl - 0.5) * Math.PI, a = j / nn * Math.PI * 2, k = r * (1 + (i && i < nl ? 0.30 * (caso(i * 31 + (j % nn) * 7) - 0.5) : 0)); v.set(-Math.cos(b) * Math.sin(a) * k, Math.sin(b) * k, Math.cos(b) * Math.cos(a) * k).add(O).applyMatrix4(H) }, Z('berretto', 2), punti)
+  } else if (tipo === 'pompon') palla(B, V(0, cima + 0.022, -0.004).applyMatrix4(H), 0.031, 0.031, 0.031, null, 2, 5, Z('berretto', 2))
 }
 function testaCompleta(B, J, C, lod) {
   const H = new THREE.Matrix4().compose(J.testa, J.qTesta, V(1, 1, 1).multiplyScalar(C.bimbo ? 1.16 : 1))
   viso(B, H, lod)
   const giu = J.petto.clone().addScaledVector(J.su, 0.05), su = V(0, -0.07, -0.006).applyMatrix4(H)
   tubo(B, { tagli: [0, 0.5, 1], lati: [10, 6, 4][lod], centro: (t) => giu.clone().lerp(su, t), assi: J.sx, raggi: () => [0.052, 0.055], zona: Z('viso'), uv: (u) => uvViso(440 + u * 144, 600), lucido: -1 })
-  if (C.berretto) berretto(B, H, lod); else casco(B, H, lod, C.casco)
+  if (C.berretto) berretto(B, H, lod, C.berretto); else casco(B, H, lod, C.casco)
   if (C.maschera === 'giu' || C.maschera === 'su') maschera(B, H, lod, C.maschera === 'su', C.berretto, C.occhiali, forma(C.casco ?? 'monte'))
   else if (C.maschera === 'occhiali') occhialiSole(B, H, lod)
   if (C.capelli === 'lunghi') { const n = [10, 6, 4][lod]; griglia(B, lod ? 1 : 3, n, (i, j, v) => { const q = 1 - i / (lod ? 1 : 3), a = Math.PI + (j / n - 0.5) * -3.3, r = 0.086 + 0.028 * q + 0.004 * Math.sin(j * 4.7) * q; v.set(r * Math.sin(a) * 1.05, -0.005 - 0.165 * q - 0.012 * q * Math.abs(Math.sin(j * 3.1)), r * Math.cos(a) - 0.006).applyMatrix4(H) }, Z('capelli'), null, 0, false) }
@@ -287,10 +305,12 @@ function testaCompleta(B, J, C, lod) {
 }
 
 /** Casco e occhiali in una maglia sola coi colori nei vertici (usa materialeGente): per chi sta lontano. Origine al centro della testa, viso verso +z.
+ *  Con cappello (abbinaCappello(n) di berretti.js) al posto del casco: berretto, fascia o cappellino.
  *  lod 1 circa 330 triangoli, lod 2 circa 90. larga: larghezza della testa in metri. */
-export function testaLeggera({ casco: c, occhiali: o }, { larga = 0.156, lod = 1 } = {}) {
+export function testaLeggera({ casco: c, occhiali: o, cappello: h }, { larga = 0.156, lod = 1 } = {}) {
   const B = nuovoBanco(), H = new THREE.Matrix4().makeScale(larga / 0.156, larga / 0.156, larga / 0.156), t = c?.tipo in DISEGNO ? c.tipo : 'monte', K = c?.colori ?? {}, tinta0 = K.finitura === 'carbonio' ? '#262a30' : K.base ?? '#eef1f4'
-  atlante(); if (c) casco(B, H, lod, t); if (o?.tipo) { if (OCCHIALI[o.tipo]?.stanghette || OCCHIALI[o.tipo]?.tonde) occhialiSole(B, H, lod); else maschera(B, H, lod, o.dove === 'casco', !c, o.tipo, forma(t)) }
+  atlante(); if (h) berretto(B, H, lod, { morbido: 'marinaio', norvegese: 'pompon' }[h.tipo] ?? h.tipo); else if (c) casco(B, H, lod, t); if (o?.tipo) { if (OCCHIALI[o.tipo]?.stanghette || OCCHIALI[o.tipo]?.tonde) occhialiSole(B, H, lod); else maschera(B, H, lod, o.dove === 'casco', !c, o.tipo, forma(t)) }
+  if (h) { const q = h.colori ?? {}; return vesti(geometria(B), { ...vestito(1), viso: 0, giacca: '#010101', casco: q.base ?? '#b3202a', secondo: q.secondo ?? '#f3ece0', terzo: q.terzo ?? '#1b2c4f', lente: '#ff8a1f' }) }
   return vesti(geometria(B), { ...vestito(1), viso: 0, casco: tinta0, rigaCasco: ['cresta', 'schegge'].includes(K.grafica) ? K.riga : `#${new THREE.Color(tinta0).multiplyScalar(0.9).getHexString()}`, terzoCasco: tinta0, lente: (o?.colori?.lente?.colori ?? OCCHIALI[o?.tipo]?.colori ?? ['#ff8a1f'])[1] ?? '#ff8a1f' })
 }
 
@@ -625,8 +645,8 @@ function cadutaSci(t) {
 
 // ───────── Le persone: corporature (cambiano la forma) e vestiti (cambiano i colori)
 const CORPI = [
-  { casco: 'monte', maschera: 'giu', occhiali: 'cilindro' }, { casco: 'bosco', maschera: 'su', occhiali: 'sfera', zaino: 'cresta' }, { casco: 'parco', maschera: 'giu', occhiali: 'aperta', capelli: 'coda', donna: true }, { berretto: true, maschera: 'occhiali' },
-  { casco: 'gara', maschera: 'giu', occhiali: 'gara', sciarpa: true }, { casco: 'visiera', piuma: true, capelli: 'lunghi', donna: true }, { casco: 'bimbo', maschera: 'giu', occhiali: 'cilindro', bimbo: true }, { berretto: true, maschera: 'su', occhiali: 'sfera', capelli: 'lunghi', donna: true, piuma: true },
+  { casco: 'monte', maschera: 'giu', occhiali: 'cilindro' }, { casco: 'bosco', maschera: 'su', occhiali: 'sfera', zaino: 'cresta' }, { casco: 'parco', maschera: 'giu', occhiali: 'aperta', capelli: 'coda', donna: true }, { berretto: 'marinaio', maschera: 'occhiali' },
+  { casco: 'gara', maschera: 'giu', occhiali: 'gara', sciarpa: true }, { casco: 'visiera', piuma: true, capelli: 'lunghi', donna: true }, { casco: 'bimbo', maschera: 'giu', occhiali: 'cilindro', bimbo: true }, { berretto: 'pompon', maschera: 'su', occhiali: 'sfera', capelli: 'lunghi', donna: true, piuma: true },
   { casco: 'parco', maschera: 'giu', occhiali: 'calamita', largo: 1.12, tavola: true }, { casco: 'bosco', maschera: 'giu', occhiali: 'sopra', zaino: 'lampo', largo: 1.12, sciarpa: true, tavola: true },
 ].map((c) => ({ largo: 1, ...c }))
 const GIACCHE = ['#d62828', '#1565c0', '#00a3a8', '#f26b1d', '#f4f6f8', '#23272e', '#7b2d8e', '#2e8b45', '#f2b90f', '#d81b73', '#8fcf2a', '#5bb6e8', '#8a1c2c', '#9aa3ad', '#163a6b', '#ff5a5f']

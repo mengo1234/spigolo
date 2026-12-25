@@ -114,7 +114,8 @@ export class Banco {
   /** Una fune che pende fra due punti. */
   fune(a, b, r, pancia = 0.1, passi = 8, lati = 5) { const n = Math.max(2, this.grado === 2 ? passi : passi >> 1); return this.tubo(Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - pancia * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t] }), r, lati, { tappi: false }) }
   /** Un solido tornito attorno a y: profilo [[raggio, y], …]; un punto ripetuto fa uno spigolo vivo. */
-  tornio(profilo, lati = 20, dove = [0, 0, 0], giro = [], { zona = null } = {}) {
+  tornio(profilo, lati = 20, dove = [0, 0, 0], giro = [], { zona = null, avvolta = null } = {}) {
+    // avvolta: [y0, y1], la stampa gira attorno al pezzo e va da y0 a y1; senza, è vista da sopra
     // il profilo si può dare dal basso o dall'alto: la pelle guarda sempre fuori
     let area = 0; for (let i = 1; i < profilo.length; i++) area += (profilo[i][0] + profilo[i - 1][0]) * (profilo[i][1] - profilo[i - 1][1]); if (area < 0) profilo = [...profilo].reverse()
     return this.qui(dove, giro, () => {
@@ -123,7 +124,7 @@ export class Banco {
         if (i) s += Math.hypot(r - profilo[i - 1][0], y - profilo[i - 1][1])
         const uguale = (a, b) => a && b && Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-6; let a = profilo[i - 1], b = profilo[i + 1]; if (!a || uguale(a, profilo[i])) a = profilo[i]; if (!b || uguale(b, profilo[i])) b = profilo[i]
         const ny = -(b[0] - a[0]), nr = b[1] - a[1], giri = Math.max(1, Math.round(PI2 * r / this.taglia)) * this.taglia
-        for (let k = 0; k <= L; k++) { const g = k / L * PI2, c = Math.cos(g), z = Math.sin(g); this.v(r * c, y, r * z, nr * c, ny, nr * z, k / L * giri, s, zona ? 0.5 + r * z / (this.rz ?? 1) / 2 : undefined, zona ? 0.5 + r * c / (this.rz ?? 1) / 2 : undefined, zona) }
+        for (let k = 0; k <= L; k++) { const g = k / L * PI2, c = Math.cos(g), z = Math.sin(g); this.v(r * c, y, r * z, nr * c, ny, nr * z, k / L * giri, s, zona ? (avvolta ? k / L : 0.5 + r * z / (this.rz ?? 1) / 2) : undefined, zona ? (avvolta ? (y - avvolta[0]) / (avvolta[1] - avvolta[0]) : 0.5 + r * c / (this.rz ?? 1) / 2) : undefined, zona) }
       })
       for (let i = 0; i + 1 < profilo.length; i++) for (let k = 0; k < L; k++) { const a = da + i * S + k; this.quad(a, a + S, a + S + 1, a + 1) }
     })
@@ -179,10 +180,10 @@ export class Banco {
     }, { metri: [w, d], rovescia: true })); this.con(t.colore, t.s, t.brina, t); return this
   }
   /** Il collare di neve attorno a un piede: conca scavata dal vento a ridosso, poi un argine irregolare che muore nella neve attorno. */
-  cumulo(x, z, r = 0.35, alto = 0.10, dentro = 0.04, seme = x * 3.1 + z * 7.7, segni = 0) {
-    const t = { ...this.t }; this.con('#e4eaf4', 'neve', 0, { segni }); const L = this.tondo(26), K = [0, 0.13, 0.28, 0.46, 0.66, 0.85, 1.05], n = this.grado > 1 ? 6 : 3, y0 = this.suolo
+  cumulo(x, z, r = 0.35, alto = 0.10, dentro = 0.04, seme = x * 3.1 + z * 7.7, segni = 0, fitto = 1) {
+    const t = { ...this.t }; this.con('#e4eaf4', 'neve', 0, { segni }); const L = this.tondo(26 * fitto), K = [0, 0.13, 0.28, 0.46, 0.66, 0.85, 1.05], n = this.grado > 1 ? 6 * fitto : 3, y0 = this.suolo
     this.griglia(L, n, (u, v) => {
-      const a = u * PI2, k = K[Math.round(v * 6)], R = r * (1 + 0.22 * Math.sin(a * 2 + seme) + 0.10 * Math.sin(a * 3 + seme * 2.3)), q = dentro + (R - dentro) * k, X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q
+      const a = u * PI2, w = v * 6, i = Math.min(5, Math.floor(w + 1e-6)), k = K[i] + (K[i + 1] - K[i]) * (w - i), R = r * (1 + 0.22 * Math.sin(a * 2 + seme) + 0.10 * Math.sin(a * 3 + seme * 2.3)), q = dentro + (R - dentro) * k, X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q
       const h = alto * (0.55 + 0.45 * Math.sin(a + 2.5 + seme)) * (k < 0.24 ? 0.55 + 0.45 * Math.sin(k / 0.24 * 1.57) : (0.5 + 0.5 * Math.cos(Math.PI * Math.min(1, (k - 0.24) / 0.74)))) * (1 + 0.16 * Math.sin(a * 7 + seme * 5 + k * 6) * Math.sin(k * 3)) - 0.03 * Math.max(0, k - 0.75) * 4
       return [X, y0(X, Z) + h + 0.012 * (1 - k), Z]
     }, { giro: true, uv: (u, v) => [Math.cos(u * PI2) * v * r, Math.sin(u * PI2) * v * r] }); this.con(t.colore, t.s, t.brina, t); return this
