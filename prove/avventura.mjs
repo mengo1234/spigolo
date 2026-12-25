@@ -28,9 +28,9 @@ await dormi(3500); console.log('interno', await stato(() => [__s.S.d.caduta?.cau
 const g = await stato(() => { const G = __s.S.R.extra.gare, g = G.lista[0], P = G.posto(g, -9); G.tregua = 0; return [P.x, P.z, Math.atan2(P.tx, -P.tz)] })
 await vai(...g, 8); await dormi(900); await foto('a_partenza'); await dormi(2500); await foto('a_gara'); console.log('gara', await stato(() => [__s.S.R.extra.gare.attiva?.g.nome, document.getElementById('garaBox').textContent]))
 await stato(() => { const A = __s.S.R.extra.gare.attiva; if (!A) return; const P = __s.S.R.extra.gare.posto(A.g, A.g.lunga - 6); A.s = A.g.lunga - 8; A.i = A.porte.lista.length; __s.S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); __s.S.d.v = 9; __s.scena.salta = true; __s.scena.ap.prepara(P.x, P.z) })
-await dormi(1500); await foto('a_arrivo'); console.log('arrivo', await stato(() => [!__s.S.R.extra.gare.attiva, document.getElementById('avviso').textContent]))
+await dormi(3500); await foto('a_arrivo'); console.log('arrivo', await stato(() => [!__s.S.R.extra.gare.attiva, document.getElementById('avviso').textContent]))
 // trampolino
-for (let k = 0; k < 3; k++) {
+for (let k = 0; k < 5; k++) {
   const r = await p.evaluate((k) => { const r = __s.S.R.extra.sorprese.rampe[k]; return [r.x - r.tx * 9, r.z - r.tz * 9, Math.atan2(r.tx, -r.tz)] }, k)
   await vai(...r, 10); await stato(() => { __s.S.d.immune = 9 })
   const volo = await p.evaluate(async () => { const t = performance.now(); let alto = 0, aria = 0; while (performance.now() - t < 2200) { const d = __s.S.d; if (d.aria) { aria = Math.max(aria, d.aria); alto = Math.max(alto, d.y - d.mondo.altezza(d.x, d.z)) } await new Promise((r) => requestAnimationFrame(r)) } return [+aria.toFixed(2), +alto.toFixed(2)] })

@@ -108,16 +108,16 @@ float sopra(float a, float b){ float f=fwidth(b)+1e-6; return smoothstep(a-f, a+
           p=mix(p,cP*.45,riga(f-.022,.0026)*est*step(mis.z-.3,z)*step(z,mis.z-.09));                // cerniera di ventilazione
           p=mix(p,cL,est*step(abs(f-.022),.004)*step(abs(z-(mis.z-.1)),.012));
           p=mix(p,cP*.6,sopra(mis.z+.072,z));                                                       // cintura
-          float para=1.-sopra(mis2.y+.072+.075*(1.-sopra(gx-.028,ax)),z);                            // paracolpi contro le lamine
+          float para=1.-sopra(mis2.y+.108+.075*(1.-sopra(gx-.028,ax)),z);                            // paracolpi contro le lamine
           p=mix(p,vec3(.028,.03,.033),para);
-          p=mix(p,cL*.8,riga(z-(mis2.y+.082),.003)*sopra(gx-.028,ax));
+          p=mix(p,cL*.8,riga(z-(mis2.y+.118),.003)*sopra(gx-.028,ax));
           // ── colletto
-          vec3 orlo=mix(cS,vec3(.02),riga(x,.0045)*step(0.,f)); orlo=mix(orlo,cL,riga(z-(mis.y+.064),.003));
+          vec3 orlo=mix(cS,vec3(.02),riga(x,.0045)*step(0.,f));
           vec3 cc=pant*p+giac*g+collo*mix(orlo,cS*.75,fodera);
           vec2 tr=floor(vec2(x+f,z)*520.); float grana=fract(sin(dot(tr,vec2(12.9,78.2)))*437.5);
           cc*=.955+.09*grana*(1.-clamp(fwidth(x+f+z)*400.,0.,1.))+.045*clamp(fwidth(x+f+z)*400.,0.,1.);
           diffuseColor.rgb=cc;`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(.86,.66,max(giac,collo)),.82,clamp(carre*giac+para*pant,0.,1.)),.95,fodera); roughnessFactor=mix(roughnessFactor,.45,clamp(liscio*giac+filetto*giac,0.,1.));')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(.86,.66,giac),.82,clamp(carre*giac+para*pant+collo,0.,1.)),.95,fodera); roughnessFactor=mix(roughnessFactor,.45,clamp(liscio*giac+filetto*giac,0.,1.));')
         .replace('#include <opaque_fragment>', `{ float acc = scelta<.5?0.: scelta<1.5?pant: scelta<2.5?giac+collo: scelta<3.5?0.: scelta<5.5?1.: scelta<6.5?pant*step(0.,x):pant*step(x,0.);
           float w=acc*tinta.a, b=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.); outgoingLight=mix(outgoingLight,tinta.rgb*(.35+dot(outgoingLight,vec3(.6))),w*.62)+tinta.rgb*b*w*1.3; }
           outgoingLight+=diffuseColor.rgb*(.12+.2*max(0.,dot(normal,normalize(vViewPosition))))*.55;
@@ -198,7 +198,11 @@ float sopra(float a, float b){ float f=fwidth(b)+1e-6; return smoothstep(a-f, a+
       const S = this.posto(s + '_UpperArm', s + '_Clavicle'), b = this.piega(S, J.manine[i], this.lun.om, this.lun.av, J.gomiti[i])
       const cb = V().crossVectors(b.mezzo.clone().sub(S), b.fine.clone().sub(b.mezzo)); if (cb.length() < 0.004) cb.copy(R[s + 'cer']); cb.normalize()
       const qa = ternaY(b.fine.clone().sub(b.mezzo), cb).multiply(R[s + 'av'])
-      this.osso(s + '_UpperArm', ternaY(b.mezzo.clone().sub(S), cb).multiply(R[s + 'om'])); this.osso(s + '_Forearm', qa); this.osso(s + '_Hand', qa); W[s + '_Hand'].p = b.fine
+      // Il braccio alla spalla non si attorciglia: va dritto dove deve, e della rotazione attorno al suo asse prende
+      // solo una parte (il resto la fa il gomito). Con la torsione intera la spalla si strozzava.
+      const om = b.mezzo.clone().sub(S).normalize(), petto = W[s + '_Clavicle'].D, riposoOm = L[s + '_Forearm'].p.clone().sub(L[s + '_UpperArm'].p).normalize().applyQuaternion(petto)
+      const dritto = Q().setFromUnitVectors(riposoOm, om).multiply(petto)
+      this.osso(s + '_UpperArm', dritto.slerp(ternaY(om, cb).multiply(R[s + 'om']), 0.3)); this.osso(s + '_Forearm', qa); this.osso(s + '_Hand', qa); W[s + '_Hand'].p = b.fine
       this.braccia[i] = { gomito: b.mezzo, polso: b.fine }
     }
     this.cima.copy(this.posto('Head', 'Neck'))
