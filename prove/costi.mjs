@@ -11,6 +11,7 @@ const r = await p.evaluate(() => new Promise((fine) => {
   for (const n of ['tassello', 'aggiornaNeve', 'aggiornaRifugi', 'aggiornaSegnali', 'muoviImpianti']) misura(M, n)
   const vista = []; const conta = setInterval(() => { const i = sc.r.info.render; vista.push([i.triangles, i.calls]) }, 500)
   for (const n of ['aggiorna', 'foresta', 'raccogli', 'smista']) misura(M.boschi, n) // il bosco (src/alberi.js)
+  misura(M.persone, 'passo') // la gente di feste e terrazze (src/persone.js)
   for (const n of ['scorri', 'disegna']) misura(sc, n)
   if (M.segni?.scorta) { const passo = M.segni.scorta.passo.bind(M.segni.scorta); M.segni.scorta.arredo = passo; M.segni.scorta.passo = (...a) => M.segni.scorta.arredo(...a); misura(M.segni.scorta, 'arredo') } // archi, cartelli, macchine (src/scorta.js)
   // si attraversa la zona in fretta, per far nascere tasselli, bosco e rifugi
