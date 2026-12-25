@@ -653,7 +653,7 @@ function vita(C, imp, capo) {
  * Le coordinate sono quelle della stazione: z negativa verso la linea. */
 export const ANNESSI = {
   Enzian: { valle: { tipo: 'deposito', x: 17, z: 0, w: 20, d: 30, h: 5.2 } },
-  'Racines-Giovo': { monte: { tipo: 'vetrata', x: -21.5, z: 0, w: 29, d: 31, h: 5.6 }, valle: { tipo: 'partenza', x: 0, z: 27, w: 84, d: 18, h: 9 } },
+  'Racines-Giovo': { monte: { tipo: 'vetrata', accosto: true, x: -21.5, z: -13, w: 29, d: 31, h: 5.6 }, valle: { tipo: 'partenza', x: 0, z: 27, w: 84, d: 18, h: 9 } },
   Rinneralm: { valle: { tipo: 'deposito', nome: 'Rinneralm', x: 11.4, z: -1, w: 10, d: 28, h: 4.6 } },
   Saxner: { valle: { tipo: 'deposito', x: -13.5, z: 2, w: 9, d: 38, h: 3.6 } },
 }

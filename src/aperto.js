@@ -91,9 +91,9 @@ export class Aperto {
   }
   /** La neve: liscia in pista, con cunette e accumuli fuori. */
   altezza(x, z) { const p = this.piste.vicina(x, z, this._p); return this.grezza(x, z) + (this.celleStrada?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) ? 0 : this.cunette(x, z, p.margine)) }
-  cunette(x, z, margine) { const k = this.battuto(x, z); return k ? k * this.gobbette(x, z, margine) : 0 }
-  /** Attorno alle stazioni la neve la spiana il gatto: niente gobbe (0) fino a 17 m, poi tornano piano. */
-  battuto(x, z) { for (const [px, pz] of this.spiazzi?.get(Math.floor(x / 64) * 4096 + Math.floor(z / 64)) ?? []) { const d = Math.hypot(x - px, z - pz); if (d < 28) return smooth(17, 28, d) } return 1 }
+  cunette(x, z, margine) { const k = this.lontanoDaStazioni(x, z); return k ? k * this.gobbette(x, z, margine) : 0 }
+  /** Attorno alle stazioni la neve la spiana il gatto: niente gobbe (0) fino a 17 m, poi tornano piano. («battuto» è già dei percorsi segreti) */
+  lontanoDaStazioni(x, z) { for (const [px, pz] of this.spiazzi?.get(Math.floor(x / 64) * 4096 + Math.floor(z / 64)) ?? []) { const d = Math.hypot(x - px, z - pz); if (d < 28) return smooth(17, 28, d) } return 1 }
   gobbette(x, z, margine) { const fuori = 1 - smooth(-3, 1, margine), orlo = margine > -5 && margine < 3 ? Math.exp(-(((margine + 1.2) / 1.1) ** 2)) : 0; return fuori * 0.66 * (rumore(x / 11, z / 11) - 0.5) + 0.09 * (rumore(x / 14, z / 14) - 0.5) + orlo * (0.16 + 0.22 * rumore(x / 6, z / 6)) + (this.celleStrada?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) ? 0 : this.paesaggio.scabro(x, z, margine)) }
   normale(x, z, v = new THREE.Vector3()) { const e = 0.8; return v.set(this.altezza(x - e, z) - this.altezza(x + e, z), 2 * e, this.altezza(x, z - e) - this.altezza(x, z + e)).normalize() }
 
@@ -110,7 +110,7 @@ export class Aperto {
       const libero = (dx, dz) => {
         for (let u = -D.w / 2; u <= D.w / 2; u += 3) for (let v = -D.d / 2; v <= D.d / 2; v += 3) {
           const [x, z] = this.accanto(imp, capo, dx + u, dz + v)
-          if (this.piste.vicina(x, z, this._p).margine > -0.5) return false
+          if (this.piste.vicina(x, z, this._p).margine > -0.5 && !(D.accosto && dz + v < 5 && Math.hypot(dx + u, dz + v) < 17)) return false // «accosto»: il piazzale della stazione non è pista
         }
         return true
       }
