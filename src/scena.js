@@ -204,10 +204,11 @@ export class Scena {
     const fx = Math.sin(this.yaw), fz = -Math.cos(this.yaw), die = (this.verticale ? 5.6 : 4.9) - 0.6 * p.uovo - 0.45 * liscio(8, 23, d.v), alt = (this.verticale ? 2.3 : 1.9) - 0.22 * p.uovo - 0.28 * liscio(8, 23, d.v) /* a uovo e in velocità la camera si abbassa con te */
     const avanti = (M.altezza(x + fx * 14, z + fz * 14) - suolo) / 14
     this.pendio = this.salta || this.pendio === undefined ? avanti : this.pendio + (avanti - this.pendio) * (1 - Math.exp(-dt * 2.2))
-    this.allarga(dt, d.v)
+    this.allarga(dt, d.v + (d.turbo ?? 0) * 12) // la spinta delle pedane allarga il mondo
     const giu = this.molleggia(dt)
     const px = x - fx * die, pz = z - fz * die, m = limita(this.pendio, -0.6, 0.35)
     const pos = V(px, Math.max(quota - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira = V(x + fx * 5, quota + 5 * m + (this.verticale ? 0.75 : 1.05), z + fz * 5)
+    d.regia?.(pos, mira) // valanga e botti spostano la camera (giochi.js)
     this.inquadra(pos, mira, dt, 9, d.spigolo * -0.0016 - (d.derapata ?? 0) * 0.018); this.scuoti(d, giu)
   }
 

@@ -352,7 +352,7 @@ const riquadro = { classList: scatola.classList, set textContent(v) {
   ;[q.join(' · '), crono, porte, metri].forEach((t, i) => { if (caselle[i].textContent !== t) caselle[i].textContent = t })
 } }
 const contaMonete = () => { $('monete').textContent = io.monete ?? 0 }
-const azioni = { moneta: (n) => { io.monete = (io.monete ?? 0) + n; contaMonete(); memoria.scrivi(io) }, avviso, voce, suono, riquadro, record: io.record, salva: () => memoria.scrivi(io), stelle: (v) => { io.stelle = v; memoria.scrivi(io) } }
+const azioni = { mano: (i) => scena.tu.punti.manine && scena.tu.gruppo.localToWorld(scena.tu.punti.manine[i].clone()), moneta: (n) => { io.monete = (io.monete ?? 0) + n; contaMonete(); memoria.scrivi(io) }, avviso, voce, suono, riquadro, record: io.record, salva: () => memoria.scrivi(io), stelle: (v) => { io.stelle = v; memoria.scrivi(io) } }
 let prima = 0
 function ciclo(t) {
   requestAnimationFrame(ciclo)
@@ -425,7 +425,8 @@ $('minimappa').onclick = () => {
   const impianti = M.impianti.map((i) => meta('', 'impianto', i.nome, `${Math.round(M.grezza(...i.monte) + M.M.h0)} m`, () => { S.giro.parti(i); io.partenza = i.nome; memoria.scrivi(io); arriva() }))
   const salti = parco ? [meta('parco', 'salto', 'Snowpark', '5 salti', () => { gare.lascia(); S.giro.vai(parco.x - parco.tx * 24, parco.z - parco.tz * 24, Math.atan2(parco.tx, -parco.tz)); arriva() })] : []
   const corse = gare.lista.map((g) => { const meglio = io.record[`aperta:${g.nome}`]; return meta('gara', 'gara', g.nome.replace(/^Collegamento /, ''), meglio ? `<b>★ ${decimo(meglio)} s</b>` : `${g.tipo} · ${Math.round(g.lunga)} m`, () => { const P = gare.posto(g, -11); gare.lascia(); gare.tregua = 0; S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); arriva() }) })
-  $('partenze').replaceChildren(fila('Impianti', impianti), fila('Gare e snowpark', [...salti, ...corse]))
+  const giochi = S.R.extra.giochi, segreti = giochi.mete().map((q) => { const meglio = io.record[`segreto:${q.id}`], b = meta('segreto', 'stella', q.nome, meglio ? `<b>★ ${decimo(meglio)} s</b>` : `${q.lunga} m`, () => { gare.lascia(); giochi.percorsi.lascia(); S.giro.vai(...q.vai); arriva() }); b.firstElementChild.replaceWith(q.icona()); return b })
+  $('partenze').replaceChildren(fila('Impianti', impianti), ...(innerWidth > innerHeight && innerHeight < 600 ? [fila('Percorsi segreti, gare e snowpark', [...segreti, ...salti, ...corse])] : [fila('Percorsi segreti', segreti), fila('Gare e snowpark', [...salti, ...corse])]))
   disegnaCartina()
 }
 $('chiudiCartina').onclick = () => riprendi()

@@ -1,14 +1,12 @@
 // Racines mondo aperto: il rilievo vero, le piste, gli impianti e i rifugi alle loro coordinate (x = est, z = sud).
 import * as THREE from 'three'
 import { Bosco } from './alberi.js'
-import { Impianti, stazione, scarpata, annesso, ANNESSI, cupolaMondo } from './impianti.js'
-import { seggiola, cabina, targaCabina, genteSeduta, genteCabina, sciSeduti } from './veicoli.js'
+import { Impianti, annesso, ANNESSI, inStazione } from './impianti.js'
 import { fune } from './funi.js'
 import { cartelliPiloni, cannoni } from './arredo.js'
-import { folla, materialeGente } from './folla.js'
 import { inverno } from './ombre.js'
 import { creaRifugio } from './rifugio.js'
-import { INGOMBRO } from './rifugi-veri.js'
+import { appoggia, urtoMuri } from './appoggio.js'
 import { Paese, posaRifugi, livella } from './paese.js'
 import { grana, GLSL_GRANA } from './grana.js'
 import { qualita } from './qualita.js'
@@ -99,7 +97,10 @@ export class Aperto {
   }
   /** La neve: liscia in pista, con cunette e accumuli fuori. */
   altezza(x, z) { const p = this.piste.vicina(x, z, this._p); return this.grezza(x, z) + (this.celleStrada?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) ? 0 : this.cunette(x, z, p.margine)) }
-  cunette(x, z, margine) { const fuori = 1 - smooth(-3, 1, margine), orlo = margine > -5 && margine < 3 ? Math.exp(-(((margine + 1.2) / 1.1) ** 2)) : 0; return fuori * 0.66 * (rumore(x / 11, z / 11) - 0.5) + 0.09 * (rumore(x / 14, z / 14) - 0.5) + orlo * (0.16 + 0.22 * rumore(x / 6, z / 6)) + (this.celleStrada?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) ? 0 : this.paesaggio.scabro(x, z, margine)) }
+  cunette(x, z, margine) { const k = this.battuto(x, z); return k ? k * this.gobbette(x, z, margine) : 0 }
+  /** Attorno alle stazioni la neve la spiana il gatto: niente gobbe (0) fino a 17 m, poi tornano piano. */
+  battuto(x, z) { for (const [px, pz] of this.spiazzi?.get(Math.floor(x / 64) * 4096 + Math.floor(z / 64)) ?? []) { const d = Math.hypot(x - px, z - pz); if (d < 28) return smooth(17, 28, d) } return 1 }
+  gobbette(x, z, margine) { const fuori = 1 - smooth(-3, 1, margine), orlo = margine > -5 && margine < 3 ? Math.exp(-(((margine + 1.2) / 1.1) ** 2)) : 0; return fuori * 0.66 * (rumore(x / 11, z / 11) - 0.5) + 0.09 * (rumore(x / 14, z / 14) - 0.5) + orlo * (0.16 + 0.22 * rumore(x / 6, z / 6)) + (this.celleStrada?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) ? 0 : this.paesaggio.scabro(x, z, margine)) }
   normale(x, z, v = new THREE.Vector3()) { const e = 0.8; return v.set(this.altezza(x - e, z) - this.altezza(x + e, z), 2 * e, this.altezza(x, z - e) - this.altezza(x, z + e)).normalize() }
 
   /** Dove cade nel mondo un punto dato nelle coordinate di una stazione. */
@@ -130,15 +131,16 @@ export class Aperto {
 
   /** Rifugi e stazioni stanno in piano: si spiana il rilievo sotto di loro, una volta per tutte. */
   spiana() {
-    const M = this.M, fai = (x, z, r, sfuma) => {
-      const h = this.grezza(x, z); this.paesaggio.piana(x, z, r, sfuma)
+    const M = this.M, fai = (x, z, r, sfuma, h = this.grezza(x, z)) => {
+      this.paesaggio.piana(x, z, r, sfuma)
       for (let j = Math.floor((z - r - sfuma - M.z0) / M.passo); j <= Math.ceil((z + r + sfuma - M.z0) / M.passo); j++) for (let i = Math.floor((x - r - sfuma - M.x0) / M.passo); i <= Math.ceil((x + r + sfuma - M.x0) / M.passo); i++) {
         if (i < 0 || j < 0 || i >= M.w || j >= M.h) continue
         const k = 1 - smooth(r, r + sfuma, Math.hypot(M.x0 + i * M.passo - x, M.z0 + j * M.passo - z)); this.q[j * M.w + i] += (h - this.q[j * M.w + i]) * k
       }
     }
+    this.spiazzi = new Map(); for (const i of this.impianti) for (const p of [i.valle, i.monte]) for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) { const k = (Math.floor(p[0] / 64) + u) * 4096 + Math.floor(p[1] / 64) + v; this.spiazzi.set(k, [...(this.spiazzi.get(k) ?? []), p]) }
     for (const i of this.impianti) { fai(i.valle[0], i.valle[1], 12, 16); fai(i.monte[0], i.monte[1], 12, 16) }
-    for (const i of this.impianti) for (const { D, x, z } of i.annessi) fai(x, z, Math.max(D.w, D.d) / 2 + 2, 10)
+    for (const i of this.impianti) for (const { D, x, z, capo } of i.annessi) fai(x, z, Math.max(D.w, D.d) / 2 + 2, 10, D.tipo === 'partenza' ? undefined : this.grezza(...i[capo])) // il capannone sta al livello della sua stazione
     for (const r of M.rifugi) { // lo spiazzo arriva fin sotto la pista più vicina, se c'è posto
       const libero = M.piste.reduce((m, p) => p.p.reduce((n, [x, z]) => Math.min(n, Math.hypot(x - r.p[0], z - r.p[1])), m), 1e9)
       fai(r.p[0], r.p[1], Math.max(r.raggio ?? 0, Math.min(17, Math.max(11, libero - 4))), 15)
@@ -373,7 +375,7 @@ export class Aperto {
     if (f) for (let k = 0; k < f.length; k += 5) if (Math.abs(f[k] - x) < 1.2 && Math.abs(f[k + 2] - z) < 1.2) return [f[k], f[k + 2]]
     for (const imp of this.impianti) for (const p of imp.piloni) if (Math.abs(p.x - x) < 1.1 && Math.abs(p.z - z) < 1.1) return [p.x, p.z]
     for (const c of this.cannoni) for (const p of c.lista) if (Math.abs(p.x - x) < 0.9 && Math.abs(p.z - z) < 0.9) return [p.x, p.z]
-    for (const r of this.M.rifugi) if (Math.hypot(r.p[0] - x, r.p[1] - z) < (INGOMBRO[r.n] ?? 7.5)) return r.p
+    for (const c of this.case) { const q = urtoMuri(c, x, z); if (q) return q }
     for (const i of this.impianti) for (const a of i.annessi) if (Math.hypot(a.x - x, a.z - z) < Math.min(a.D.w, a.D.d) / 2 + 1) return [a.x, a.z]
     return this.paese?.urto(x, z) ?? this.paesaggio.urto(x, z)
   }
@@ -388,14 +390,13 @@ export class Aperto {
     return y
   }
   *risalite() { // una risalita per volta (vedi costruisci)
-    const I = this.funi, G = I.G, M = I.m, V = M.veicoli, Y = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0), uno = new THREE.Vector3(1, 1, 1)
-    const cabinaMia = M.cabina.clone(); cabinaMia.opacity = 0.2
+    const I = this.funi, M = I.m
     for (const imp of this.impianti) {
       const suolo = (s) => this.altezza(...this.puntoFune(imp, s))
       // la fune esce piatta da sotto la stazione, sale a un primo pilone basso e poi prende la sua altezza
-      const P = [[0, suolo(0) + 3.55], [9, suolo(9) + 3.7], [24, suolo(24) + BASSO]]
+      const h0 = inStazione(imp), P = [[0, suolo(0) + h0], [9, suolo(9) + h0 + 0.12], [24, suolo(24) + BASSO]]
       for (let s = 68; s < imp.L - 58; s += 68) P.push([s, suolo(s) + ALTO])
-      P.push([imp.L - 24, suolo(imp.L - 24) + BASSO], [imp.L - 9, suolo(imp.L - 9) + 3.7], [imp.L, suolo(imp.L) + 3.55])
+      P.push([imp.L - 24, suolo(imp.L - 24) + BASSO], [imp.L - 9, suolo(imp.L - 9) + h0 + 0.12], [imp.L, suolo(imp.L) + h0])
       imp.sostegni = P; imp.curve = []
       for (let giro = 0; giro < 30; giro++) { // dove il terreno si avvicina troppo alla fune, un pilone in più
         let peggio = 0, dove = null
@@ -411,18 +412,11 @@ export class Aperto {
         return [(p[1] - a[1]) / l1 + 4 * pancia(l1) / l1, (b[1] - p[1]) / l2 - 4 * pancia(l2) / l2, Math.min(3.2, l1 / 2, l2 / 2)]
       })
       imp.curve = P.map((p, i) => pend[i] && { s: p[0], delta: pend[i][1] - pend[i][0], w: pend[i][2] })
-      const yaw = Math.atan2(imp.ux, imp.uz), rot = new THREE.Quaternion().setFromAxisAngle(Y, yaw), lx = imp.uz, lz = -imp.ux
-      imp.piloni = P.map((p, i) => [p, i]).slice(2, -2).map(([[s, y], i]) => {
-        const [x, z] = this.puntoFune(imp, s), su = new THREE.Quaternion().setFromAxisAngle(X, -Math.atan((pend[i][0] + pend[i][1]) / 2))
-        const k = Math.min(1, (y - suolo(s) + 0.15) / (ALTO + 0.15)) // i piloni più bassi hanno il fusto più corto
-        return { s, x, y, z, m: new THREE.Matrix4().compose(new THREE.Vector3(x, y - (ALTO + 0.15) * k, z), rot, new THREE.Vector3(1, k, 1)), testa: new THREE.Matrix4().compose(new THREE.Vector3(x, this.quotaFune(imp, s), z), rot.clone().multiply(su), uno) }
-      })
-      const n = imp.piloni.length
-      const ist = (geo, mat, ombra) => { const o = new THREE.InstancedMesh(geo, mat, Math.max(1, n)); o.count = 0; o.castShadow = ombra; o.frustumCulled = false; this.scena.add(o); return o }
-      imp.vicini = [ist(G.fusto, inverno(M.pilone), true), ist(G.materasso, inverno(/Saxner|Rinneralm|Enzian/.test(imp.nome) ? M.arancio : M.materasso), true)]
-      imp.teste = ist(G.testa, inverno(M.pilone), false)
-      imp.lontani = ist(G.lontano, M.acciaio, false)
-      const cartelli = cartelliPiloni(imp.piloni.map((p, i) => ({ m: p.m, n: i + 1 }))); if (cartelli) this.scena.add(cartelli)
+      const yaw = Math.atan2(imp.ux, imp.uz), lx = imp.uz, lz = -imp.ux
+      imp.punto = (s) => this.puntoFune(imp, s); imp.quota = (s) => this.quotaFune(imp, s); imp.giro = () => yaw; imp.suolo = (x, z) => this.altezza(x, z); imp.pali = P.map(([s], i) => [s, imp.curve[i]]).slice(2, -2)
+      imp.proietta = (x, z) => { const dx = x - imp.valle[0], dz = z - imp.valle[1]; return [Math.min(imp.L, Math.max(0, dx * imp.ux + dz * imp.uz)), dx * lx + dz * lz] }
+      I.monta(imp, this.scena) // piloni e veicoli
+      const cartelli = cartelliPiloni(imp.piloni.map((p, i) => ({ m: p.base, n: i + 1 }))); if (cartelli) this.scena.add(cartelli)
 
       // la fune: un anello solo, su da una parte e giù dall'altra, attorno alle due pulegge
       const da = 3.4, a = imp.L - 3.4, passi = [da, a]
@@ -439,33 +433,11 @@ export class Aperto {
 
       // stazioni: l'asse z locale guarda fuori dalla linea
       for (const { capo, D, x, z } of imp.annessi) {
-        const v = capo === 'valle' ? -1 : 1, g = annesso({ ...D, x: 0, z: 0 })
-        g.position.set(x, this.altezza(x, z) - 0.2, z); g.rotation.y = Math.atan2(imp.ux * v, imp.uz * v); this.scena.add(g); (this.stazioni ??= []).push(g)
+        const v = capo === 'valle' ? -1 : 1, g = Math.atan2(imp.ux * v, imp.uz * v), c = Math.cos(g), s = Math.sin(g), y = this.altezza(x, z)
+        const o = annesso({ ...D, x: 0, z: 0, lato: Math.sign(D.x) }, { suolo: (a, b) => this.altezza(x + a * c + b * s, z - a * s + b * c) - y }); o.position.set(x, y, z); o.rotation.y = g; this.scena.add(o); (this.stazioni ??= []).push(o)
       }
       imp.quote = [imp.valle, imp.monte].map((p) => Math.round(this.altezza(p[0], p[1]) + this.M.h0))
-      for (const [p, verso, capo] of [[imp.valle, -1, 'valle'], [imp.monte, 1, 'monte']]) {
-        const S = stazione(imp, capo); S.position.set(p[0], this.altezza(p[0], p[1]) - 0.15, p[1]); S.rotation.y = Math.atan2(imp.ux * verso, imp.uz * verso); this.scena.add(S); (this.stazioni ??= []).push(S)
-      }
-
-      // veicoli: interi da vicino, sagome leggere più in là
-      // due posti in più: la tua seggiola e le due ferme dietro le pulegge
-      const nv = 27, lontani = 62, v = (geo, mat, ombra = false, quanti = nv) => { const o = new THREE.InstancedMesh(geo, mat, quanti); o.frustumCulled = false; o.castShadow = ombra; o.count = 0; this.scena.add(o); return o }
-      imp.fermi = [[da - DIST, da, -1], [a + DIST, a, 1]].map(([s, q, g]) => new THREE.Matrix4().compose(punto(s, 0, q), new THREE.Quaternion().setFromAxisAngle(Y, yaw + g * Math.PI / 2), uno))
-      imp.gente = []; imp.cupole = []
-      if (imp.tipo === 'cabinovia') {
-        const F = I.forme('cabina', cabina), T = I.forme('targa', targaCabina)
-        const pezzi = [[F.ferro, V.ferro, false], [F.guscio, V.scocca, true], [F.vetro, M.cabina, false], [F.nero, V.sedile, false], [T.g, T.m, false]]
-        imp.veicoli = pezzi.map((p) => v(...p)); imp.leggeri = [v(F.lontano, V.scocca, false, lontani), null]
-        imp.vetroMio = v(F.vetro, cabinaMia, false, 1) // il vetro della tua cabina è più chiaro: ti si deve vedere
-        folla().then((F) => imp.gente.push(v(I.forme('gc', () => ({ g: genteCabina(F) })).g, materialeGente))).catch((e) => console.warn('[folla]', e))
-      } else {
-        const F = I.forme('s' + imp.posti + imp.nome, () => seggiola(imp.posti, imp.nome))
-        imp.veicoli = [v(F.telaio, V.ferro, true), v(F.sedili, V.sedile)]
-        imp.leggeri = [v(F.lontanoSu, V.ferro, false, lontani), v(F.lontanoGiu, V.ferro, false, lontani)]
-        if (F.vetro) imp.cupole = [v(F.vetro, V.cupola(F.stile)), v(F.bordo, V.ferro)]
-        imp.gente = [v(I.forme('sci' + imp.posti, () => ({ g: sciSeduti(imp.posti) })).g, V.ferro)]
-        folla().then((F) => imp.gente.push(v(I.forme('g' + imp.posti, () => ({ g: genteSeduta(F, imp.posti) })).g, materialeGente))).catch((e) => console.warn('[folla]', e))
-      }
+      for (const capo of ['valle', 'monte']) { const o = I.posaStazione(imp, capo); this.scena.add(o); (this.stazioni ??= []).push(o) }
       yield
     }
     this.innevamento()
@@ -493,58 +465,8 @@ export class Aperto {
   }
 
   muoviImpianti(x, z, t, y = 0) {
-    const D = qualita.ora.impianti, M = new THREE.Matrix4(), C = new THREE.Matrix4(), A = new THREE.Matrix4(), Y = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1)
-    for (const { o, lista } of this.cannoni) { let n = 0; for (const c of lista) if (Math.hypot(c.x - x, c.z - z) < 420 * D) o.setMatrixAt(n++, c.m); o.count = n; o.instanceMatrix.needsUpdate = true }
-    for (const imp of this.impianti) {
-      let a = 0, f = 0
-      for (const p of imp.piloni) { const d = Math.hypot(p.x - x, p.z - z); if (d < 140 * D) { for (const o of imp.vicini) o.setMatrixAt(a, p.m); imp.teste.setMatrixAt(a, p.testa); a++ } else if (d < 1100 * D) imp.lontani.setMatrixAt(f++, p.m) }
-      for (const o of [...imp.vicini, imp.teste]) { o.count = a; o.instanceMatrix.needsUpdate = true }
-      imp.lontani.count = f; imp.lontani.instanceMatrix.needsUpdate = true
-
-      const sc = Math.min(imp.L, Math.max(0, (x - imp.valle[0]) * imp.ux + (z - imp.valle[1]) * imp.uz)), lx = imp.uz, lz = -imp.ux, yaw = Math.atan2(imp.ux, imp.uz)
-      const lato0 = (x - imp.valle[0]) * lx + (z - imp.valle[1]) * lz
-      const vicino = Math.hypot(imp.valle[0] + imp.ux * sc - x, imp.valle[1] + imp.uz * sc - z) < 700 // anche quelli degli altri impianti, da lontano
-      // sei in seggiovia su questo impianto? Allora sotto di te c'è la tua seggiola (o la tua cabina)
-      const sopra = Math.abs(lato0 - DIST - 0.28) < 0.02 && Math.abs(y - (this.quotaFune(imp, sc) - 3.42)) < 0.02
-      let n = 0, g = 0; const l = [0, 0]
-      if (vicino) for (const lato of [1, -1]) {
-        const fase = ((t * 2.3 * lato) % TRA + TRA) % TRA
-        for (let s = Math.floor((sc - 450) / TRA) * TRA + fase; s < sc + 450; s += TRA) {
-          if (s < 3.5 || s > imp.L - 3.5 || (sopra && lato > 0 && Math.abs(s - sc) < 9)) continue
-          const [px, pz] = this.puntoFune(imp, s)
-          M.compose(V.set(px + lx * DIST * lato, this.quotaFune(imp, s), pz + lz * DIST * lato), Q.setFromAxisAngle(Y, lato > 0 ? yaw : yaw + Math.PI), S)
-          // chi sale è seduto in seggiola; chi scende è quasi sempre vuoto
-          const pieno = lato > 0 && Math.abs(Math.floor((s - fase) / TRA)) % 3 !== 0
-          if (Math.hypot(V.x - x, V.z - z) < (imp.tipo === 'cabinovia' ? 90 : 62) * Math.min(1.25, D) && n < 24) {
-            for (const o of imp.veicoli) o.setMatrixAt(n, M)
-            if (imp.cupole.length) { cupolaMondo(C, M, A, pieno); for (const o of imp.cupole) o.setMatrixAt(n, C) }
-            n++
-            if (pieno) { for (const o of imp.gente) o.setMatrixAt(g, M); g++ }
-          } else { const k = imp.leggeri[1] && !pieno ? 1 : 0; if (l[k] < 60) imp.leggeri[k].setMatrixAt(l[k]++, M) }
-        }
-      }
-      // una seggiola o cabina in più, fuori dal giro: vicina è intera (cupola chiusa o alzata), lontana è la sagoma
-      const posa = (Mx, alzata, vetro = true) => {
-        for (const o of imp.veicoli) if (vetro || !imp.vetroMio || o !== imp.veicoli[2]) o.setMatrixAt(n, Mx)
-        if (imp.cupole.length) { cupolaMondo(C, Mx, A, alzata); for (const o of imp.cupole) o.setMatrixAt(n, C) }
-        n++
-      }
-      if (vicino) for (const F of imp.fermi) {
-        const k = imp.leggeri[1] ? 1 : 0
-        if (Math.hypot(F.elements[12] - x, F.elements[14] - z) < 90) posa(F, false); else imp.leggeri[k].setMatrixAt(l[k]++, F)
-      }
-      let tua = 0
-      if (sopra) { // per ultima, così il vetro comune si ferma prima e la tua cabina ha il suo
-        const q = sc + (imp.tipo === 'cabinovia' ? 0.2 : 0), [px, pz] = this.puntoFune(imp, q)
-        M.compose(V.set(px + lx * DIST, this.quotaFune(imp, q), pz + lz * DIST), Q.setFromAxisAngle(Y, yaw), S)
-        posa(M, true, false); tua = 1
-        if (imp.vetroMio) imp.vetroMio.setMatrixAt(0, M)
-      }
-      for (const o of [...imp.veicoli, ...imp.cupole]) { o.count = imp.vetroMio && o === imp.veicoli[2] ? n - tua : n; o.instanceMatrix.needsUpdate = true }
-      if (imp.vetroMio) { imp.vetroMio.count = tua; imp.vetroMio.instanceMatrix.needsUpdate = true }
-      imp.leggeri.forEach((o, k) => { if (o) { o.count = l[k]; o.instanceMatrix.needsUpdate = true } })
-      for (const o of imp.gente) { o.count = g; o.instanceMatrix.needsUpdate = true }
-    }
+    for (const { o, lista } of this.cannoni) { let n = 0; for (const c of lista) if (Math.hypot(c.x - x, c.z - z) < 420 * qualita.ora.impianti) o.setMatrixAt(n++, c.m); o.count = n; o.instanceMatrix.needsUpdate = true }
+    for (const imp of this.impianti) this.funi.muoviLinea(imp, x, y, z, t)
   }
 
   // ───────── Rifugi: si costruiscono quando ci arrivi vicino
@@ -555,7 +477,6 @@ export class Aperto {
       const rot = r.rot ?? (best && d2 < 160 ? Math.atan2(best[0] - r.p[0], best[1] - r.p[1]) : Math.atan2(this.grezza(r.p[0] - 6, r.p[1]) - this.grezza(r.p[0] + 6, r.p[1]), this.grezza(r.p[0], r.p[1] - 6) - this.grezza(r.p[0], r.p[1] + 6)))
       return { ...r, rot, o: null }
     })
-    this.neveCase = new THREE.MeshStandardMaterial({ color: 0xeef3fa, roughness: 0.93 })
   }
   aggiornaRifugi(x, z, tutto) {
     let fatti = 0
@@ -564,12 +485,14 @@ export class Aperto {
       if (!c.o && (tutto || (d < 900 && !fatti))) {
         fatti++
         const R = creaRifugio(c.n); R.position.set(c.p[0], this.altezza(c.p[0], c.p[1]) - 0.15, c.p[1]); R.rotation.y = c.rot
-        const piazzale = scarpata((a, b) => this.altezza(a, b), R, ...(c.piazzale ?? [10.5, -5, 11]), this.neveCase); piazzale.position.copy(R.position); piazzale.rotation.y = c.rot
+        c.terra = R.userData.terra; c.distanza = R.userData.distanza
         const t = this.scritta(c.n); t.position.set(0, c.alta ?? 9.5, 0); t.scale.set(10, 1.9, 1); R.add(t)
-        c.o = new THREE.Group(); c.o.add(R, piazzale); this.scena.add(c.o)
+        c.o = new THREE.Group(); c.o.add(R); this.scena.add(c.o)
       }
-      if (c.o) c.o.visible = d < 1500 * qualita.ora.impianti
+      if (c.o && !c.neve && (tutto || fatti < 1)) { fatti++; c.o.add((c.neve = appoggia(this, { x: c.p[0], y: c.o.children[0].position.y, z: c.p[1], rot: c.rot }, c.terra))) } // la neve attorno al passo dopo: niente scatti
+      if (c.o) { c.o.visible = d < 1500 * qualita.ora.impianti; c.distanza?.(d); if (c.neve) c.neve.visible = d < 330 }
     }
+    this.paese?.aggiorna(x, z, tutto)
   }
   scritta(testo, tinta = null) {
     const c = document.createElement('canvas'); c.width = 512; c.height = 96; const x = c.getContext('2d')

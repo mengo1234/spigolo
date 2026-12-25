@@ -1,6 +1,6 @@
 // Quanto cielo vede ogni punto di un edificio, calcolato fuori dal filo principale. Entrano i pezzi (vertici e posizione),
 // escono gli stessi pezzi con la maglia più fitta e un numero in più per vertice: `ao`.
-const LATO = 0.7, V = 0.24
+const LATO = 0.7
 const DIREZIONI = Array.from({ length: 11 }, (_, i) => { const y = 0.18 + 0.82 * (i + 0.5) / 11, r = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * r, y, Math.sin(a) * r] })
 
 /** Il pezzo in numeri sciolti: una riga per vertice con tutti i suoi attributi, più posizione e normale nell'edificio. */
@@ -19,7 +19,21 @@ function righe({ a, indice, m }) {
 const meta = (a, b) => a.map((x, k) => (x + b[k]) / 2)
 const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])
 
-function calcola(pezzi, suolo) {
+/** Toglie i vertici doppi e li scrive in pochi byte: metà memoria sul telefono. */
+function stringi(forma, fuori, ao) {
+  const noti = new Map(), primi = [], idx = new Uint32Array(fuori.length)
+  fuori.forEach((q, i) => { let k = Math.round(ao[i] * 100) + ''; for (const x of q) k += ',' + Math.round(x * 500); let n = noti.get(k); if (n === undefined) { noti.set(k, (n = primi.length)); primi.push(i) } idx[i] = n })
+  const TIPI = { normal: [Int8Array, 127, 4], color: [Uint8Array, 255, 4] }, n = primi.length; let o = 0
+  const vertici = forma.map(({ nome, passo }) => {
+    const [T, m, s] = TIPI[nome] ?? [Float32Array, 1, passo], v = new T(n * s)
+    primi.forEach((i, q) => { for (let j = 0; j < s; j++) { const x = j < passo ? fuori[i][o + j] : nome === 'color' ? 1 : 0; v[q * s + j] = m === 1 ? x : Math.round(Math.max(-1, Math.min(1, x)) * m) } })
+    o += passo; return { nome, passo: s, v, norma: m !== 1 }
+  })
+  vertici.push({ nome: 'ao', passo: 1, v: Float32Array.from(primi, (i) => ao[i]) })
+  return { vertici, indice: n < 65535 ? Uint16Array.from(idx) : idx }
+}
+
+function calcola(pezzi, suolo, V = 0.24) {
   const R = pezzi.map(righe), box = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]
   for (const r of R) { r.W = r.V0.map(r.mondo); for (const w of r.W) for (let k = 0; k < 3; k++) { if (w[k] < box[k]) box[k] = w[k]; if (w[k] > box[3 + k]) box[3 + k] = w[k] } }
   const x0 = box[0] - 0.6, y0 = box[1] - 0.6, z0 = box[2] - 0.6, nx = Math.ceil((box[3] + 0.6 - x0) / V), ny = Math.ceil((box[4] + 0.6 - y0) / V), nz = Math.ceil((box[5] + 0.6 - z0) / V)
@@ -41,19 +55,19 @@ function calcola(pezzi, suolo) {
     let chiuso = 0
     for (const [dx, dy, dz] of DIREZIONI) {
       const ex = tx * dx + nX * dy + sx * dz, ey = ty * dx + nY * dy + sy * dz, ez = tz * dx + nZ * dy + sz * dz
-      for (let d = 0.42; d < 2.6; d += 0.26) {
-        const Y = y + nY * 0.14 + ey * d, k = cella(x + nX * 0.14 + ex * d, Y, z + nZ * 0.14 + ez * d)
+      for (let d = V * 1.75; d < 2.6; d += V * 1.085) {
+        const o = V * 0.58, Y = y + nY * o + ey * d, k = cella(x + nX * o + ex * d, Y, z + nZ * o + ez * d)
         if (Y < suolo || (k >= 0 && pieni[k])) { chiuso += 1 - d / 3.2; break }
       }
     }
     v = Math.max(0.34, 1 - 0.9 * chiuso / DIREZIONI.length); noti.set(chiave, v); return v
   }
   return R.map((r, k) => {
-    const fuori = [], ao = []
+    const fuori = [], ao = [], lato = Math.max(LATO, pezzi[k].lato ?? 0)
     // si spezza solo dove l'ombra cambia: su una parete liscia restano pochi triangoli grandi
     const spezza = (A, B, C, giro) => {
       const ab = dist(A.w, B.w), bc = dist(B.w, C.w), ca = dist(C.w, A.w), L = Math.max(ab, bc, ca)
-      if (L > LATO && giro < 11) {
+      if (L > lato && giro < 11) {
         if (L !== ab) [A, B, C] = L === bc ? [B, C, A] : [C, A, B]
         const M = { r: meta(A.r, B.r), w: meta(A.w, B.w) }; M.o = cielo(M.w)
         let cambia = L > 6 || Math.abs(M.o - (A.o + B.o) / 2) > 0.08
@@ -64,10 +78,8 @@ function calcola(pezzi, suolo) {
     }
     const P = r.V0.map((q, i) => ({ r: q, w: r.W[i], o: cielo(r.W[i]) }))
     for (let i = 0; i < r.ordine.length; i += 3) spezza(P[r.ordine[i]], P[r.ordine[i + 1]], P[r.ordine[i + 2]], 0)
-    let o = 0
-    const a = pezzi[k].a.map(({ nome, passo }) => { const v = new Float32Array(fuori.length * passo); fuori.forEach((q, i) => { for (let j = 0; j < passo; j++) v[i * passo + j] = q[o + j] }); o += passo; return { nome, passo, v } })
-    a.push({ nome: 'ao', passo: 1, v: Float32Array.from(ao) }); return a
+    return stringi(pezzi[k].a, fuori, ao)
   })
 }
 
-onmessage = ({ data }) => { const pezzi = calcola(data.pezzi, data.suolo); postMessage({ id: data.id, pezzi }, pezzi.flat().map((q) => q.v.buffer)) }
+onmessage = ({ data }) => { const pezzi = calcola(data.pezzi, data.suolo, data.voxel); postMessage({ id: data.id, pezzi }, pezzi.flatMap((q) => [...q.vertici.map((a) => a.v.buffer), q.indice.buffer])) }

@@ -5,9 +5,11 @@ import { Sorprese } from './sorprese.js'
 import { Segnali } from './segnali.js'
 import { segnaPiste } from './bordi.js'
 import { cadi } from './caduta.js'
+import { Festa } from './festa.js'
 import { centro } from './mondo.js'
 import * as THREE from 'three'
 import { VENTO, gatto } from './oggetti.js'
+import { Giochi } from './giochi.js'
 
 const secondi = (t) => `${t.toFixed(1).replace('.', ',')} s`
 
@@ -16,25 +18,36 @@ export function riempiRacines(mondo, mappa, stelleSalvate) {
   const altezza = (x, z) => mondo.altezza(x, z), quota = (x, z) => mondo.grezza(x, z), piste = mondo.M.piste
   const lontano = (x, z, [a, b], r) => Math.hypot(x - a, z - b) > r
   const libero = (x, z) => mondo.impianti.every((i) => i.piloni.every((p) => lontano(x, z, [p.x, p.z], 9)) && lontano(x, z, i.valle, 24) && lontano(x, z, i.monte, 24) && i.annessi.every((a) => lontano(x, z, [a.x, a.z], Math.max(a.D.w, a.D.d) / 2 + 6))) && mondo.cannoni.every((c) => c.lista.every((p) => lontano(x, z, [p.x, p.z], 4))) && mondo.M.rifugi.every((r) => lontano(x, z, r.p, r.raggio ?? 16))
+  const giochi = new Giochi(mondo) // percorsi segreti, pedane e cubi: per primi, modellano il terreno
   const gare = new GareAperte({ scena: mondo.scena, altezza, piste, quota, libero })
-  const sorprese = new Sorprese({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), coperto: (x, z) => mondo.coperto(x, z), rifugi: mondo.M.rifugi, libero, evita: gare.lista.map((g) => g.a), centro: mondo.impianti.find((i) => i.nome === 'Saxner')?.monte, salvate: stelleSalvate })
-  mondo.mira = (x, z, rotta) => sorprese.mira(x, z, rotta)
+  const sorprese = new Sorprese({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), coperto: (x, z) => (giochi.percorsi.occupa(x, z) ? 1 : mondo.coperto(x, z)), rifugi: mondo.M.rifugi, libero, evita: gare.lista.map((g) => g.a), centro: mondo.impianti.find((i) => i.nome === 'Saxner')?.monte, salvate: stelleSalvate })
+  mondo.mira = (x, z, rotta) => giochi.percorsi.mira(x, z, rotta) ?? sorprese.mira(x, z, rotta)
+  // l'après-ski ai rifugi: segue il mondo aperto a ogni quadro (anche in seggiovia); in pausa non lo chiama nessuno e tace
+  const festa = new Festa(mondo), aggiorna = mondo.aggiorna.bind(mondo)
+  mondo.aggiorna = (camera, sciatore, t) => { aggiorna(camera, sciatore, t); festa.passo(camera, sciatore) }
   const percorsi = discese(piste, quota).filter((q) => q.lunga > 150).map((q) => percorso(q.punti, q.w))
-  const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, quanti: 14 })
+  // ci si ferma a bordo pista dove spiana: non sui trampolini, sulle partenze, davanti a pupazzi e stazioni
+  const evita = [...gare.lista.map((g) => [...g.a, 40]), ...sorprese.rampe.map((r) => [r.x, r.z, 30]), ...sorprese.pupazzi.map((p) => [p.x, p.z, 8])]
+  const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, quanti: 14, soste: { vicina: (x, z) => mondo.piste.vicina(x, z), evita,
+    // né sulle vie segrete, né addosso a pedane e cubi (che a quel punto ci sono già: i posti si cercano dopo)
+    libero: (x, z) => libero(x, z) && !giochi.percorsi.occupa(x, z, 6) && [...(giochi.pedane?.lista ?? []), ...(giochi.cubi?.lista ?? [])].every((q) => Math.hypot(x - q.x, z - q.z) > 9) } })
   segnaPiste({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), sgombro: libero })
   // i cartelloni veri di bordi.js prendono il posto delle targhette sospese
   for (const t of mondo.cartelli ?? []) mondo.scena.remove(t)
-  parcheggiaGatti(mondo, altezza, libero)
+  giochi.arreda({ altezza, libero, gare, sorprese, mappa, percorsi, gente })
+  parcheggiaGatti(mondo, altezza, (x, z) => libero(x, z) && festa.posti.every((q) => Math.hypot(x - q.x, z - q.z) > 22))
   // niente massi addosso alle sorprese, sugli atterraggi e sui gatti
   senzaMassi(mondo, [
+    ...festa.posti.map((q) => [q.x, q.z, q.w / 2 + 3]),
     ...sorprese.rampe.flatMap((r) => [0, 9, 18].map((d) => [r.x + r.tx * d, r.z + r.tz * d, 5])),
-    ...[...sorprese.stelle, ...sorprese.pupazzi].map((q) => [q.x, q.z, 4]), ...(sorprese.yeti ? [[sorprese.yeti.x, sorprese.yeti.z, 7]] : []), ...mondo.gatti.map(([x, z]) => [x, z, 6]),
+    ...[...sorprese.stelle, ...sorprese.pupazzi].map((q) => [q.x, q.z, 4]), ...(sorprese.yeti ? [[sorprese.yeti.x, sorprese.yeti.z, 7]] : []), ...mondo.gatti.map(([x, z]) => [x, z, 6]), ...giochi.percorsi.spazi(),
   ])
   // bandierine delle gare sulla cartina
   const c = mappa.base.getContext('2d')
   for (const g of gare.lista) { const [x, y] = mappa.P(g.a); c.fillStyle = '#10233c'; c.fillRect(x - 1.5, y - 16, 3, 18); c.fillStyle = '#d3231f'; c.beginPath(); c.moveTo(x + 1.5, y - 16); c.lineTo(x + 15, y - 11); c.lineTo(x + 1.5, y - 6); c.fill() }
+  for (const q of festa.posti) { const [x, y] = mappa.P([q.x, q.z]); c.fillStyle = '#e0246f'; c.beginPath(); c.arc(x + 9, y - 9, q.grande ? 10 : 8, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '700 15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('♪', x + 9, y - 8) }
   if (sorprese.parco.length) { const [x, y] = mappa.P([sorprese.parco[0].x, sorprese.parco[0].z]); c.fillStyle = '#5b2bc4'; c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '700 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('P', x, y + 1) }
-  return { gare, sorprese, gente, segnali: new Segnali({ scena: mondo.scena, altezza, gare, sorprese }) }
+  return { gare, sorprese, gente, festa, giochi, segnali: new Segnali({ scena: mondo.scena, altezza, gare, sorprese, altre: giochi.percorsi.monete() }) }
 }
 
 /** Qualche gatto delle nevi fermo accanto alle stazioni, fuori pista; chi ci va addosso si ferma. */
@@ -90,7 +103,8 @@ export function incontri(S, dt, A) {
   if (S.gente?.detto) { A.voce.di(S.gente.detto, { forza: false, ritmo: 1.18 }); A.avviso(`«${S.gente.detto}»`, 'info', 2600); S.gente.detto = null }
   if (!S.giro) return
   VENTO.value += dt
-  const { gare, sorprese } = S.R.extra
+  const { gare, sorprese, festa } = S.R.extra
+  festa.audio = A.suono; festa.voce = A.voce // l'interruttore con l'altoparlante zittisce anche la festa
   for (const e of gare.passo(dt, d)) {
     if (e.tipo === 'via') { A.avviso(`Via! ${e.g.tipo} ${e.g.nome}`, 'bene', 2200); A.suono.nota(523, 0.12); A.suono.nota(1046, 0.3, 0.16, 0.14); A.voce.di('Via!') }
     else if (e.tipo === 'porta') { if (e.ok) A.suono.nota(880, 0.1); else A.avviso('Porta saltata: +3 secondi', 'info', 1400) }
@@ -109,8 +123,11 @@ export function incontri(S, dt, A) {
   }
   const prese = S.R.extra.segnali.passo(dt, d)
   if (prese) { A.moneta(prese); A.suono.nota(1760, 0.07, 0, 0.12); A.suono.nota(2349, 0.12, 0.05, 0.1) }
-  // il riquadro della gara in corso
+  S.R.extra.giochi.gara = !!gare.attiva
+  const via = S.R.extra.giochi.passo(S, dt, A)
+  // il riquadro della gara in corso, o del percorso segreto
   const G = gare.attiva, b = A.riquadro
-  b.classList.toggle('su', !!G)
+  b.classList.toggle('su', !!G || !!via)
+  if (via && !G) b.textContent = via
   if (G) b.textContent = `${G.g.nome} · ${secondi(G.t + G.saltate * 3)} · porte ${G.prese}/${G.porte.lista.length} · ${Math.max(0, Math.round(G.g.lunga - G.s))} m`
 }

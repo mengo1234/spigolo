@@ -30,6 +30,22 @@ function rettangolo(P) {
   }
   return meglio
 }
+/** Una pianta a L o a T si scompone in al più quattro rettangoli [u, v, largo, fondo] nel sistema della casa: il più grande, poi il più grande di quel che resta. */
+function scomponi(P, r, v) {
+  const g = Math.round(v.giro) * Math.PI / 180, c = Math.cos(g), s = Math.sin(g), Q = P.map(([x, z]) => [(x - r.x) * c - (z - r.z) * s, (x - r.x) * s + (z - r.z) * c]), k = 0.5, nx = Math.round(v.w / k), nz = Math.round(v.d / k)
+  const dentro = (x, z) => { let si = false; for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) if ((Q[i][1] > z) !== (Q[j][1] > z) && x < (Q[j][0] - Q[i][0]) * (z - Q[i][1]) / (Q[j][1] - Q[i][1]) + Q[i][0]) si = !si; return si }
+  const M = Array.from({ length: nz }, (_, j) => Array.from({ length: nx }, (_, i) => dentro(-v.w / 2 + (i + 0.5) * v.w / nx, -v.d / 2 + (j + 0.5) * v.d / nz))), pieni = M.flat().filter(Boolean).length
+  if (pieni / (nx * nz) > 0.9) return null
+  const parti = []; let resta = pieni
+  while (parti.length < 4 && resta * k * k > 14) {
+    let b = null; const h = new Array(nx).fill(0)
+    for (let j = 0; j < nz; j++) { for (let i = 0; i < nx; i++) h[i] = M[j][i] ? h[i] + 1 : 0; for (let i = 0; i < nx; i++) for (let e = i, m = 1e9; e < nx && h[e]; e++) { m = Math.min(m, h[e]); const lato = Math.min(m, e - i + 1), a = m * (e - i + 1); if (lato * k >= 2.4 && (!b || a > b.a)) b = { a, i0: i, i1: e + 1, j0: j + 1 - m, j1: j + 1 } } }
+    if (!b || b.a * k * k < 14) break
+    for (let j = b.j0; j < b.j1; j++) for (let i = b.i0; i < b.i1; i++) M[j][i] = false; resta -= b.a
+    const n = (q) => +q.toFixed(1); parti.push([n(-v.w / 2 + (b.i0 + b.i1) / 2 * v.w / nx), n(-v.d / 2 + (b.j0 + b.j1) / 2 * v.d / nz), n((b.i1 - b.i0) * v.w / nx), n((b.j1 - b.j0) * v.d / nz)])
+  }
+  return parti.length ? parti : null
+}
 const scarto = (a) => Math.abs(((a + 540) % 360) - 180)
 const vicinoA = (p, q, r) => Math.hypot(p.x - q[0], p.z - q[1]) < r
 const chiesa = mappa('e', 508, 355)
@@ -52,12 +68,13 @@ for (const e of d) {
   const tipo = s?.tipo ?? (['barn', 'farm_auxiliary', 'shed', 'stable', 'cowshed'].includes(tipoOsm) ? 'stalla' : ['garage', 'garages', 'carport'].includes(tipoOsm) ? 'garage'
     : tipoOsm === 'hotel' || area > 450 ? 'albergo' : area < 70 ? 'stalla' : ['casa', 'chalet', 'maso', 'casa', 'giallo'][e.id % 5])
   vere.push([+r.x.toFixed(1), +r.z.toFixed(1), +v.w.toFixed(1), +v.d.toFixed(1), Math.round(v.giro), Math.min(5, piani), tipo])
+  const parti = scomponi(g.map(xz), r, v); if (parti) vere.at(-1).push(parti)
 }
 // restano le stimate che OpenStreetMap non ha: le stalle accanto ai rifugi (quelle scritte in metri del gioco), il Sepp e le ali delle Tenne Lodges
 const [ox, oz] = xz({ lat: 46.870, lon: 11.283 }), [ex, ez] = xz({ lat: 46.835, lon: 11.323 })
 const tenute = stimate.filter((q) => q.tipo === 'lodge' || q.tipo === 'sepp' || (q.t === '' && !vere.some((v) => Math.hypot(v[0] - q.x, v[1] - q.z) < 18)) || q.x < ox || q.x > ex || q.z < oz || q.z > ez)
   .map((q) => [+q.x.toFixed(1), +q.z.toFixed(1), q.w, q.d, q.g, q.piani, q.tipo])
-writeFileSync(new URL('../src/case-vere.js', import.meta.url), `// Scritto da strumenti/edifici.mjs: contorni © contributori di OpenStreetMap (ODbL). [x, z, largo, fondo, giro, piani, tipo]\nexport const CASE_VERE = ${JSON.stringify([...vere, ...tenute]).replace(/\],\[/g, '],\n  [')}\n`)
+writeFileSync(new URL('../src/case-vere.js', import.meta.url), `// Scritto da strumenti/edifici.mjs: contorni © contributori di OpenStreetMap (ODbL). [x, z, largo, fondo, giro, piani, tipo, parti]\nexport const CASE_VERE = ${JSON.stringify([...vere, ...tenute]).replace(/\],\[/g, '],\n  [')}\n`)
 console.log('osm', d.length, '| case', vere.length, '| tenute a occhio', tenute.length, '| scartate', JSON.stringify(scartate), '| stimate', stimate.length, '| riquadro x', Math.round(ox), Math.round(ex), 'z', Math.round(oz), Math.round(ez))
 const tags = {}; for (const e of d) tags[e.tags?.building] = (tags[e.tags?.building] ?? 0) + 1; console.log(JSON.stringify(tags))
 // quanto erano giuste quelle stimate

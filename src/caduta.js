@@ -12,6 +12,7 @@ export const PERCHE = {
   busto: 'Busto dritto!',
   avanti: 'Piega le gambe!',
   atterraggio: 'Atterra morbido!',
+  valanga: 'Travolto dalla valanga!',
 }
 
 export function cadi(d, causa, lato) {
@@ -120,6 +121,7 @@ const STILI = {
   atterraggio: { chiavi: SEDUTA, giro: 0, sci: [], asta: [1] },
   urto: { chiavi: BOTTA, giro: 0, sci: [1], asta: [0] },
   scontro: { chiavi: VOLO, giro: 1, sci: [1], asta: [0] },
+  valanga: { chiavi: ROTOLA, giro: 1, sci: [0, 1], asta: [0] },
   trick: { chiavi: VOLO, giro: -1, sci: [0, 1], asta: [1] },
 }
 

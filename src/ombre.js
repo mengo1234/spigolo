@@ -24,6 +24,9 @@ export function inverno(m, ao = false) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         float su=dot(vNm,cameraPosition-vPm)<0.?-vNm.y:vNm.y, grana=in3(vPm*6.), macchia=in3(vPm*.9);
         float posata=smoothstep(.8,.95, su+.22*(in3(vPm*2.4)-.5));
+        #ifdef USE_COLOR_ALPHA
+          posata*=vColor.a; // quanta neve tiene il pezzo: la tinta la porta nel quarto canale
+        #endif
         diffuseColor.rgb*=.9+.14*macchia+.07*grana;
         diffuseColor.rgb=mix(diffuseColor.rgb, vec3(.84,.88,.95)*(.95+.08*grana), posata);
         ${ao ? 'diffuseColor.rgb*=vAO;' : ''}`)
@@ -50,14 +53,14 @@ function manda(dati, trasferisci) {
 const numeri = (a) => { if (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) return a.array.slice(0, a.count * a.itemSize); const v = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let j = 0; j < a.itemSize; j++) v[i * a.itemSize + j] = a.getComponent(i, j); return v }
 
 /** Neve subito, occlusione appena pronta, per tutti i pezzi di un edificio. */
-export function occludi(G, suolo = 0.05) {
+export function occludi(G, suolo = 0.05, voxel = 0.24) {
   const maglie = G.children.filter((o) => o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !o.material.transparent && o.material.isMeshStandardMaterial)
   const originali = maglie.map((o) => o.material)
   maglie.forEach((o) => { o.material = inverno(o.material) })
   if (!maglie.length) return G
-  const pezzi = maglie.map((o) => { o.updateMatrix(); return { m: o.matrix.toArray(), indice: o.geometry.index ? Uint32Array.from(o.geometry.index.array) : null, a: Object.entries(o.geometry.attributes).map(([nome, a]) => ({ nome, passo: a.itemSize, v: numeri(a) })) } })
-  manda({ pezzi, suolo }, pezzi.flatMap((q) => [...q.a.map((a) => a.v.buffer), ...(q.indice ? [q.indice.buffer] : [])])).then(async (R) => {
-    const nuove = R.map((a) => { const g = new THREE.BufferGeometry(); for (const { nome, passo, v } of a) g.setAttribute(nome, new THREE.BufferAttribute(v, passo)); g.computeBoundingSphere(); return g })
+  const pezzi = maglie.map((o) => { o.updateMatrix(); return { lato: o.userData.lato, m: o.matrix.toArray(), indice: o.geometry.index ? Uint32Array.from(o.geometry.index.array) : null, a: Object.entries(o.geometry.attributes).map(([nome, a]) => ({ nome, passo: a.itemSize, v: numeri(a) })) } })
+  manda({ pezzi, suolo, voxel }, pezzi.flatMap((q) => [...q.a.map((a) => a.v.buffer), ...(q.indice ? [q.indice.buffer] : [])])).then(async (R) => {
+    const nuove = R.map((a) => { const g = new THREE.BufferGeometry(); for (const { nome, passo, v, norma } of a.vertici) g.setAttribute(nome, new THREE.BufferAttribute(v, passo, !!norma)); g.setIndex(new THREE.BufferAttribute(a.indice, 1)); g.computeBoundingSphere(); return g })
     const vesti = nuove.map((g, k) => inverno(originali[k], true)), finti = new THREE.Group()
     nuove.forEach((g, k) => { const o = new THREE.Mesh(g, vesti[k]); o.receiveShadow = maglie[k].receiveShadow; finti.add(o) })
     await compila(finti).catch(() => {})
