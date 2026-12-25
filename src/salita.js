@@ -5,10 +5,12 @@
 import * as THREE from 'three'
 import { inTavolaAPiedi, siedi } from './tavola-scena.js'
 import { limita } from './corpo.js'
+import { BRACCIA } from './sciatore.js'
 
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
-const DIST = 2.5, POSTO = 0.27
+const DIST = 2.5
+export const POSTO = 0.27, INDIETRO_CABINA = -0.36, PIANO_CABINA = -3.55, PORTASCI = [1.37, 0.13, -0.12] // il tuo sedile, a sinistra del braccio; in cabina la panca è dietro
 
 // ───────── La via d'uscita in cima, in metri dal capolinea: [di lato (+ dalla parte di chi sale), avanti lungo la linea]
 const USCITE = {
@@ -104,6 +106,15 @@ function dondola(S, dt) {
 }
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), UNO = V(1, 1, 1)
+/** Come stai sul sedile (alzato 0) o in piedi sul nastro (1), con sci o tavola. Le prove (prove/sedile.mjs) misurano questa. */
+export function sedutoSu(scena, p, alzato = 0, K = false, scende = 0) {
+  const w = 1 - alzato, m = (a, b) => a.map((q, j) => q + (b[j] - q) * w), B = p.braccia ?? BRACCIA, [so, sg] = K ? [[0.2, -0.88, 0.3], [-0.12, 0.3, 0.95]] : [[0.34, -0.9, -0.14], [0.04, 0.16, 0.95]], sp = (v, l) => [v[0] * l, v[1], v[2]]
+  siedi(scena, { ...p, piega: 98 - 74 * alzato, scalzo: K ? 1 : 0, bustoAvanti: 22 - (K ? 25 : 29) * w, rotta: 0, spigolo: 0, passi: [0, 1].map(() => (K ? 0.16 : 0.36) * w), sede: { w, y: K ? 0.61 : 0.625, z: K ? 0.325 : 0.045, appesi: !K },
+    braccia: { ...B, sopraS: m(B.sopraS, sp(so, -1)), sottoS: m(B.sottoS, sp(sg, -1)), sopraD: m(B.sopraD, so), sottoD: m(B.sottoD, sg) } }, alzato, scende, K)
+  if (K && scena.d?.attrezzo !== 'tavola') for (const i of [0, 1]) inRastrelliera(scena.tu, i)
+}
+/** In cabina gli sci stanno fuori, in piedi nel portasci della porta. */
+function inRastrelliera(tu, i) { const P = tu.piedi[i], sci = P.userData.sci; I.copy(P.quaternion).invert(); sci.quaternion.copy(I).multiply(G.setFromEuler(E.set(Math.PI / 2, (i ? 1 : -1) * Math.PI / 2, -0.07, 'YXZ'))); sci.position.set(PORTASCI[0] + (i ? 0.004 : -0.004), PORTASCI[1] + tu.attrezzi.F.dietro, PORTASCI[2]).sub(P.position).applyQuaternion(I) }
 /** Posa te e la camera. `scena` è Scena3D: si usano tu, inquadra, c, salta, yaw. */
 export function guarda(scena, S, dt, posaIdeale) {
   if (S.nuova) { S.nuova = false; scena.salta = true; S.tq = 0; S.b = S.wb = S.r = S.wr = 0; S.vp = S.v; if (S.imp.mia) S.imp.mia.aggancia = true; tenda(scena).via() }
@@ -114,15 +125,15 @@ export function guarda(scena, S, dt, posaIdeale) {
   mia.barra = fermo ? 0 : 1 - smooth(5, 13, s) * (1 - smooth(L - 26, L - 10, s)); const quadro = S.scene ? S.scene[S.k].tipo : scatto(S, L, fermo), dentro = quadro === 'sedile'
   mia.cupola = 1 - (K || dentro ? 0 : smooth(0.62 * L, 0.62 * L + 30, s) * (1 - smooth(L - 60, L - 30, s)))
   M.compose(V(px + lx * DIST, y + batte, pz + lz * DIST), Q.setFromEuler(E.set(mia.dondola, yaw, mia.rolla)), UNO)
-  const nel = (x, h, z) => V(x, h, z).applyMatrix4(M), posto = nel(POSTO, -3.42, K ? -0.36 : 0), tu = scena.tu
+  const nel = (x, h, z) => V(x, h, z).applyMatrix4(M), posto = nel(POSTO, K ? PIANO_CABINA : -3.42, K ? INDIETRO_CABINA : 0), tu = scena.tu
   tu.gruppo.visible = !(K && dentro) // dentro la cabina non ci si guarda le proprie braccia da vicino
   if (S.via) { // in piedi: sulla rampa con gli sci ai piedi, o fuori dalla cabina con gli sci in spalla
     const P = S.via.a(S.q), k = K ? smooth(0, 0.5, S.scende) : alzato, h = ap.altezza(P.x, P.z)
     posto.x += (P.x - posto.x) * k; posto.z += (P.z - posto.z) * k; posto.y += (h + 0.02 - posto.y) * alzato; if (!K) posto.y = Math.max(posto.y, h + 0.02)
-    if (K && !inTavolaAPiedi(scena, S, posaIdeale(0), alzato)) cammina(tu, posaIdeale, S, alzato); else if (!K) siedi(scena, { ...posaIdeale(0), piega: 98 - 62 * alzato, bustoAvanti: 8 + 18 * alzato, rotta: 0, spigolo: 0 }, alzato, S.scende) // sci o tavola
+    if (!K) sedutoSu(scena, posaIdeale(0), alzato, false, S.scende); else if (!inTavolaAPiedi(scena, S, posaIdeale(0), alzato)) cammina(tu, posaIdeale, S, alzato) // sci o tavola
     tu.gruppo.rotation.order = 'YXZ'; tu.gruppo.position.copy(posto); tu.gruppo.rotation.set(0, -P.rot, 0)
   } else { // in piedi sul nastro → seduto
-    const giu = ap.altezza(posto.x, posto.z); siedi(scena, { ...posaIdeale(0), piega: 98 - 74 * alzato, bustoAvanti: 8 + 14 * alzato, rotta: 0, spigolo: 0 }, alzato); posto.y += (Math.max(giu, posto.y - 0.35) - posto.y) * alzato * 0.8; if (s > L - 8 && !K) posto.y = Math.max(posto.y, giu + 0.05) // le code non entrano nella neve
+    const giu = ap.altezza(posto.x, posto.z); sedutoSu(scena, posaIdeale(0), alzato, K); posto.y += (Math.max(giu, posto.y - 0.35) - posto.y) * alzato * 0.8; if (s > L - 8 && !K) posto.y = Math.max(posto.y, giu + 0.05) // le code non entrano nella neve
     tu.gruppo.rotation.order = 'YXZ'; tu.gruppo.position.copy(posto); tu.gruppo.rotation.set(-mia.dondola * (1 - alzato), yaw + Math.PI, -mia.rolla * (1 - alzato))
   }
   tu.gruppo.updateMatrixWorld(); scena.posaPrima = scena.d?.attrezzo === 'tavola' ? null : tu.posa // la tavola raccorda da sé (tavola-posa.js)

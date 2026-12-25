@@ -284,8 +284,8 @@ export function cabina() {
   })
   // dentro: due panche coi cuscini uno per posto, schienali, pavimento di gomma chiara a righe, il palo in mezzo e la plafoniera
   for (const z of [-1, 1]) {
-    nero.push([box(1.66, 0.05, 0.42), 0x59626a, 0, -3.08, z * 0.66], [box(1.5, 0.5, 0.04), 0x737c84, 0, -3.32, z * 0.84], [box(1.72, 0.03, 0.04), ARG, 0, -2.52, z * 0.93])
-    for (let k = 0; k < 4; k++) nero.push([box(0.385, 0.08, 0.38), 0x23406e, -0.6 + k * 0.4, -3.02, z * 0.66], [box(0.385, 0.4, 0.06), 0x23406e, -0.6 + k * 0.4, -2.77, z * 0.9, z * 0.1])
+    nero.push([box(1.66, 0.05, 0.42), 0x59626a, 0, -3.19, z * 0.66], [box(1.5, 0.38, 0.04), 0x737c84, 0, -3.38, z * 0.84], [box(1.72, 0.03, 0.04), ARG, 0, -2.52, z * 0.93])
+    for (let k = 0; k < 4; k++) nero.push([box(0.385, 0.08, 0.38), 0x23406e, -0.6 + k * 0.4, -3.13, z * 0.66], [box(0.385, 0.5, 0.06), 0x23406e, -0.6 + k * 0.4, -2.82, z * 0.9, z * 0.1])
   }
   nero.push([box(1.62, 0.02, 1.62), 0x6a7178, 0, -3.56], [asta([0, -3.56, 0], [0, -1.72, 0], 0.02, 8), ARG], [box(0.7, 0.03, 0.16), 0xfffaf0, 0, -1.7])
   for (let k = -3; k <= 3; k++) nero.push([box(1.5, 0.012, 0.03), 0x3f454b, 0, -3.546, k * 0.13])

@@ -114,7 +114,7 @@ export class Scena {
   scorri(dt, posa) {
     const d = this.d, M = this.ap, S = this.giro.salita, Z = this.tu.zaino; if (!S) Z.sulleGinocchia?.(false) // sulla seggiola lo zaino si toglie dalle spalle e si tiene sulle ginocchia
     if (S && !S.sciando) {
-      guarda(this, S, dt, posaIdeale); Z.sulleGinocchia?.(!S.via && S.imp.tipo !== 'cabinovia' && (S.t ?? 9) > 0.8, this.tu.gruppo, this.tu.atleta?.gambe); this.trAp.ult = null; this.saliva = true // la salita, la camera e il dondolio: src/salita.js
+      guarda(this, S, dt, posaIdeale); Z.sulleGinocchia?.(!S.via && (S.t ?? 9) > 0.8, this.tu.gruppo, this.tu.atleta?.gambe); this.trAp.ult = null; this.saliva = true // la salita, la camera e il dondolio: src/salita.js
       this.libera?.applica(this.c, S.quadro === 'sedile' ? null : this.tu.gruppo.position.clone().setY(this.tu.gruppo.position.y + 0.8), (a, b) => M.altezza(a, b))
       return
     }

@@ -232,6 +232,7 @@ export class Sciatore {
     const N = p.pattina, passo = [0, 1].map((i) => { const q = N?.quanto ?? 0; if (!q) return null; const u = N.fase - (i ? 0 : Math.PI), su = Math.max(0, -Math.sin(u)); return { su: 0.15 * q * su, fuori: q * (0.09 - 0.15 * Math.cos(u)), dietro: q * (0.1 - 0.1 * Math.cos(u - 0.45)), apri: q * (0.27 - 0.1 * su), lamina: q * 0.26 * Math.max(0, Math.sin(u) * 0.35 - Math.cos(u) * 0.8) * (1 - su) } })
     if (N) for (const i of [0, 1]) { cav[i].x += (i ? 1 : -1) * passo[i].fuori; cav[i].z += passo[i].dietro; alza[i] += passo[i].su; cav[i].y += passo[i].su }
     const anche = V(Math.sin(fi) * h + (alza[0] - alza[1]) * 0.14 + (N ? N.quanto * 0.12 * Math.sin(N.fase) : 0), SUOLA + Math.cos(fi) * (h + tira * 0.3), dietro) // su un piede il bacino va sopra quello che regge
+    if (p.sede) anche.lerp(V(0, p.sede.y, p.sede.z), p.sede.w) // seduti: il bacino sta sul cuscino, non sopra i piedi (salita.js)
     const inclBac = (e * 0.3) * R, giroB = limita((p.giroSpalle ?? 0) * 0.4, -14, 14) * R // il bacino accompagna le spalle, meno di loro
     const assB = V(Math.cos(inclBac) * Math.cos(giroB), -Math.sin(inclBac), -Math.cos(inclBac) * Math.sin(giroB))
     // Caduta: il corpo intero arriva dai fotogrammi di caduta.js e prende il posto della posa (k 0..1).
@@ -258,7 +259,7 @@ export class Sciatore {
     }
     // La gamba esterna non può allungarsi oltre la sua misura: se serve, abbassa il bacino.
     for (let k = 0; k < 6; k++) for (let i = 0; i < 2; i++) { const d = ank[i].distanceTo(cav[i]) - (COSCIA + TIBIA) * 0.985; if (d > 0) { const v = cav[i].clone().sub(ank[i]).normalize().multiplyScalar(d); ank[0].add(v); ank[1].add(v); anche.add(v) } }
-    const psi = psiS, fa = limita(p.bustoAvanti ?? 27, -5, 84) * R
+    const psi = psiS, fa = limita(p.bustoAvanti ?? 27, -12, 84) * R
     const giro = limita((p.giroSpalle ?? 0) + (p.rotta ?? 0) * 0.65, -70, 70) * R
     let su = V(Math.sin(psi), Math.cos(psi) * Math.cos(fa), -Math.cos(psi) * Math.sin(fa)).normalize()
     let assS = V(Math.cos(giro), 0, -Math.sin(giro)).addScaledVector(V(0, -1, 0), Math.sin(psi) * 0.9); assS.addScaledVector(su, -assS.dot(su)).normalize()
@@ -378,8 +379,9 @@ export class Sciatore {
       const passato = limita((0.72 - (p.fasePunta?.[i] ?? 1)) / 0.6, 0, 1)
       verso(l * 0.75 * oltre, -giu, (-0.66 + 1.05 * passato) * oltre, limita((p.punta?.[i] ?? 0) * 1.3, 0, 1))
       verso(l * 0.75, 0.12, 0.66, p.presa?.[i] ?? 0)
+      if (p.sede) { const { w, appesi } = p.sede; if (appesi) verso(l * 0.1, -1, -0.1, w); else verso(l * 0.12, -giu, -oltre, w) } // da seduti: penzolano fuori dalle ginocchia, o puntano sul pavimento della cabina
       if (C) voluta.lerp(vec(C.as[i]), k)
-      this.impugna(i, polso, v, voluta, sciolto * (1 - k))
+      this.impugna(i, polso, v, voluta, sciolto * (1 - k), p.sede?.appesi ? p.sede.w : 0)
       const b = this.bastoni[i], via = C ? C.cadute[i] : 0
       if (via > 0) { // il bastone sfuggito resta sulla neve, coricato
         const S = C.astaVia?.[i], mira = S ? vec(S.p) : V(l * 0.95, 0.045, -0.35 + limita(C.s * 0.12, 0, 0.8))
@@ -391,11 +393,11 @@ export class Sciatore {
   }
 
   /** Mette guanto e bastone: il bastone segue il braccio (il polso si piega solo fin dove può) e non entra nella neve. */
-  impugna(i, polso, avambraccio, voluta, sciolto = 0) {
+  impugna(i, polso, avambraccio, voluta, sciolto = 0, appeso = 0) { // appeso: in seggiovia il puntale pende sotto gli scarponi
     const v = avambraccio, asta = voluta.normalize(), pugno = polso.clone().addScaledVector(v, 0.07)
     asta.y += 0.5 * Math.max(0, v.y) * (1 - sciolto); asta.x += 0.3 * v.x * (1 - sciolto); asta.normalize()
     const c = asta.dot(v), tetto = limita(c, -0.62, 0.45); asta.addScaledVector(v, (tetto - c) * (1 - sciolto)).normalize()
-    const basso = limita((0.03 - pugno.y) / 1.12, -1, 0.3); if (asta.y < basso) { const q = Math.sqrt((1 - basso * basso) / Math.max(1e-4, asta.x * asta.x + asta.z * asta.z)); asta.set(asta.x * q, basso, asta.z * q) }
+    const basso = limita((0.03 - pugno.y) / 1.12, -1, 0.3) - 2 * appeso; if (asta.y < basso) { const q = Math.sqrt((1 - basso * basso) / Math.max(1e-4, asta.x * asta.x + asta.z * asta.z)); asta.set(asta.x * q, basso, asta.z * q) }
     this.bastoni[i].position.copy(pugno); this.bastoni[i].quaternion.setFromUnitVectors(V(0, -1, 0), asta)
     const su = asta.clone().negate(), indietro = v.clone().negate().addScaledVector(su, v.dot(su)).normalize(), x = V().crossVectors(su, indietro)
     const g = this.guanti[i]; g.mano.position.copy(pugno); g.mano.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, su, indietro))

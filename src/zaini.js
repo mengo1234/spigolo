@@ -288,10 +288,10 @@ export class Zaino {
     if (!si) { if (this.grembo?.visible) { this.grembo.visible = false; this.maglia.visible = this.vede } return }
     if (!this.grembo) { this.grembo = new THREE.Mesh(geometria(this.pelle.geometry, this.tipo, this.colori, this.fine).solo, this.maglia.material); this.grembo.castShadow = this.grembo.receiveShadow = true; this.grembo.userData.finito = true; this.grembo.visible = false }
     const o = this.grembo; if (o.parent !== gruppo) gruppo.add(o); if (!o.visible) { this.vede = this.maglia.visible; this.maglia.visible = false; o.visible = this.vede }
-    const p = this.a.set(0, 0, 0), g = this.b.set(0, 0, 0); for (const q of gambe) { p.addScaledVector(q.anca, 0.5); g.addScaledVector(q.ginocchio, 0.5) } g.sub(p); const su = Math.max(0, g.y) // dalle anche alle ginocchia
-    const Z = ZAINI[this.tipo], k = this.atleta.scala ?? 1, kk = this.rapporto, alza = 0.62, c = Math.cos(alza), s = Math.sin(alza), l = Math.hypot(g.x, g.z) || 1, fx = g.x / l, fz = g.z / l // il fondo sulle ginocchia, la testa appoggiata alla pancia, la tasca in su
+    const p = this.a.set(0, 0, 0), g = this.b.set(0, 0, 0); for (const q of gambe) { p.addScaledVector(q.anca, 0.5); g.addScaledVector(q.ginocchio, 0.5) } g.sub(p); // dalle anche alle ginocchia
+    const Z = ZAINI[this.tipo], k = this.atleta.scala ?? 1, kk = this.rapporto, alza = 1.45, c = Math.cos(alza), s = Math.sin(alza), l = Math.hypot(g.x, g.z) || 1, fx = g.x / l, fz = g.z / l // in piedi sulle cosce, fra la pancia e la barra, la tasca in avanti
     const y = V(-fx * c, s, -fz * c), z = V(-fx * s, -c, -fz * s), x = V().crossVectors(y, z); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); o.scale.setScalar(k)
-    o.position.copy(p).addScaledVector(g, 0.72).y += 0.215; o.position.sub(g.set(0, (Z.y[0] + Z.y[1]) / 2, -0.17).multiplyScalar(k * kk).applyQuaternion(o.quaternion))
+    o.position.copy(p).addScaledVector(g, 0.41).y += 0.08 + ((Z.y[1] - Z.y[0]) / 2 * s + Z.d / 2 * c) * k * kk; o.position.sub(g.set(0, (Z.y[0] + Z.y[1]) / 2, -0.17).multiplyScalar(k * kk).applyQuaternion(o.quaternion))
   }
   /** Ogni fotogramma: le cinghie restano indietro quando acceleri, giri e salti, e sbattono nel vento. velocita in m/s, neve 0–1. */
   passo(dt, velocita = 0, neve = 0) {

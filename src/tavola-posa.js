@@ -102,11 +102,14 @@ export class Posa {
     const s = Math.sin(u * 6.283) * 0.13 * w; f.m[0][2] += s; f.m[1][2] += s
   }
 
-  /** In seggiovia: un piede solo legato, la tavola pende dal piede avanti e poggia sull'altro; `alzato` 0 seduti, 1 in piedi. */
-  seggiola(p, { seduto, passo = 0 }) {
-    const s = seduto, y = 0.56 // l'altezza del bacino, come per gli sci: la calcola dalla piega
-    const h = tra(0.96, y, s), f = { a: [0, h, tra(0, 0.4, s)], su: unito([0, 1, tra(-0.12, 0.1, s)]), fr: [tra(0.5, 0.06, s), 0, -1], m: [[-0.2, tra(0.95, 0.72, s), tra(-0.25, 0.1, s)], [0.2, tra(0.95, 0.72, s), tra(-0.2, 0.1, s)]], g: [[-1, -0.4, 0.4], [1, -0.4, 0.4]], c: [0.02, tra(0, 0.02, s), 0.12], t: [0, tra(0, -28, s), tra(0, -8, s)], te: [0, tra(-20, 0, s)], gi: [[0.1, 0.45, -1], [0.25, 0.45, -1]] }
-    f.diritto = true; f.libero = { w: 1, p: [0.24, tra(0, 0.03, s), tra(0.05 + 0.3 * passo, -0.08, s)], giro: -12, alza: 0 }; return f
+  /** In seggiovia: un piede solo legato, la tavola pende dal piede avanti e l'altro le sta accanto; `alzato` 0 seduti, 1 in piedi. In cabina la tavola sta fuori, nel portasci, e i piedi sono liberi.
+      Le quote sono quelle del sedile (veicoli.js, PROFILO_SEDILE): le controlla prove/sedile.mjs. */
+  seggiola(p, { seduto, passo = 0, cabina = false }) {
+    const s = seduto, y = cabina ? 0.6 : 0.625, z = cabina ? 0.325 : 0.04, l = this.F
+    const f = { a: [0, tra(0.96, y, s), tra(0, z, s)], su: unito([0, 1, tra(-0.12, 0.09, s)]), fr: [tra(0.5, 0, s), 0, -1], m: [[-0.2, tra(0.95, y + 0.18, s), tra(-0.25, z - 0.225, s)], [0.2, tra(0.95, y + 0.18, s), tra(-0.2, z - 0.225, s)]], g: [[-1, -0.4, 0.4], [1, -0.4, 0.4]], c: [0.02, 0, tra(0.12, -0.08, s)], t: [0, tra(0, 16, s), 0], te: [0, tra(-20, 0, s)], gi: [[tra(0.1, -0.12, s), 0.45, -1], [tra(0.25, 0.12, s), 0.45, -1]] }
+    f.diritto = true; f.libero = { w: 1, p: [tra(0.24, 0.15, s), tra(0, 0.03, s), tra(0.05 + 0.3 * passo, -0.33, s)], giro: -12, alza: 0 }
+    if (cabina) { f.c = [1.37 * l, 0.13 + this.T.F.dietro, 0.34]; f.t = [90, 90 * l, -4 * l]; f.avanti = { w: 1, p: [-0.11, 0, tra(0, -0.06, s)], giro: 6, alza: 0 }; Object.assign(f.libero, { p: [0.11, 0, tra(0, -0.1, s)], giro: -6 }) }
+    return f
   }
 
   /** A piedi con gli scarponi morbidi: la tavola sotto il braccio, dalla parte del piede dietro. `posa` 0..1: la si mette a terra. */
@@ -116,7 +119,7 @@ export class Posa {
       c: [tra(0.27, 0, posa), tra(0.98, 0, posa) + rimb, tra(-0.06, 0, posa)], t: [tra(-5, 0, posa), 0, tra(-93, 0, posa)], te: [6 + 22 * posa, 0], gi: [[-0.12, 0.3, -1], [0.12, 0.3, -1]], diritto: true, curva: 0, galla: 0, carica: 0, w: 0 }
     f.avanti = { w: 1, p: [-0.12, su[0], -P[0]], giro: 6, alza: 1.4 * su[0] }; f.libero = { w: 1, p: [0.13, su[1], -P[1]], giro: -6, alza: 1.4 * su[1] }
     if (k >= 1) return f
-    const s = this.seggiola(p, e), o = { ...f, ...sfumaF(s, f, k), avanti: { ...f.avanti, w: k } }; return o
+    const s = this.seggiola(p, e), o = { ...f, ...sfumaF(s, f, k), avanti: f.avanti, libero: f.libero }; return o
   }
 
   /** A terra coi piedi legati. Si scivola, la tavola finisce di traverso, ci si rialza e si riparte. */

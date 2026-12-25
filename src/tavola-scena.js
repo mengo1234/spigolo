@@ -37,14 +37,14 @@ export function vetrina(scena, x, z, dt) {
 }
 
 /** In seggiovia: un piede solo legato. Prende il posto di tu.applica in salita.js. */
-export function siedi(scena, p, alzato, scende = 0) {
+export function siedi(scena, p, alzato, scende = 0, cabina = false) {
   if (scena.d?.attrezzo !== 'tavola') { togliTavola(scena); scena.tu.applica(p); return }
-  posaDi(scena).applica({ ...p, tempo: scena.t }, null, 0, { seduto: 1 - alzato, passo: scende ? Math.max(0, Math.sin(scende * 5)) : 0, guardia: scena.d.guardia })
+  posaDi(scena).applica({ ...p, tempo: scena.t }, null, 0, { seduto: 1 - alzato, passo: scende ? Math.max(0, Math.sin(scende * 5)) : 0, guardia: scena.d.guardia, cabina })
 }
 /** Fuori dalla cabina: si cammina con la tavola sotto braccio, poi la si posa e ci si salta sopra. */
 export function inTavolaAPiedi(scena, S, p, alzato) {
   if (scena.d?.attrezzo !== 'tavola') return false
-  posaDi(scena).applica({ ...p, rotta: 0, spigolo: 0, tempo: scena.t }, null, 0, { cammina: { k: alzato, fase: S.q / 1.5 * 6.283, posa: liscio(0, 0.42, S.calza ?? 0) }, seduto: 1 - alzato, guardia: scena.d.guardia }); return true
+  posaDi(scena).applica({ ...p, rotta: 0, spigolo: 0, tempo: scena.t }, null, 0, { cammina: { k: alzato, fase: S.q / 1.5 * 6.283, posa: liscio(0, 0.42, S.calza ?? 0) }, seduto: 1 - alzato, cabina: true, guardia: scena.d.guardia }); return true
 }
 
 /** Neve e traccia. `fx`: gli effetti della scena; torna la forza del colpo, come Effetti.scia. */
