@@ -117,6 +117,7 @@ export class Armi {
     const g = this.gruppo, U = g.userData, kk = this.kk; if (g.parent !== tu.gruppo) tu.gruppo.add(g)
     // sulla schiena: di traverso, la canna oltre la spalla sinistra, di piatto contro la giacca
     const canna = su.clone().multiplyScalar(0.9).addScaledVector(assS, -0.43).normalize(), dietro = fronte.clone().negate(), z = canna.clone().negate(), x = dietro.clone().addScaledVector(z, -dietro.dot(z)).normalize(), y = V().crossVectors(z, x)
+    if (!U.grossa) { const c = Math.cos(1.05), k = Math.sin(1.05), x0 = x.clone(); x.multiplyScalar(c).addScaledVector(y, -k); y.multiplyScalar(c).addScaledVector(x0, k) } // girata sotto: la cinghia passa verso la schiena, non per aria
     const qS = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), pS = petto.clone().addScaledVector(su, -0.17).addScaledVector(assS, 0.085).addScaledVector(fronte, -this.fondo(tu, petto, fronte) - (U.grossa ? 0.055 : 0))
     // alla spalla: il calcio nell'incavo, la canna dove guardi
     const qM = this.qLocale, spalla = petto.clone().addScaledVector(assS, U.grossa ? 0.15 : 0.128).addScaledVector(su, U.grossa ? 0.02 : 0.155).addScaledVector(fronte, 0.1), indietro = V(0, 0, 1).applyQuaternion(qM)

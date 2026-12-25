@@ -22,7 +22,7 @@ export async function FOTO(nomi) {
     /** Il sangue da vicino: ogni parte del corpo, poi la neve sotto, la pozza che cresce, la striscia, la tua tuta. */
     async sangue() {
       await dai('caccia'); await pronto(); await attendi(600)
-      for (const [nome, alto, lato] of [['petto', 1.22, 0], ['gamba', 0.55, 0.1], ['braccio', 1.15, 0.24], ['testa', 1.48, 0]]) {
+      for (const [nome, alto, lato] of [['petto', 1.22, 0], ['gamba', 0.55, 0.1], ['braccio', 1.15, 0.24], ['testa', 1.66, 0]]) {
         togliGente(); via(0.1, 0); const n = persona(T, 7, 0, 0); n.yaw = Math.atan2(-T.tx, -T.tz); S.gente.posa(n, n.x, n.z, n.yaw); giri(0.1); colpisci(n, 1.25, nome === 'gamba' ? 'gamba' : 'busto', alto, lato); await vero(n); giri(0.2, null, true); const o = { x: n.x, z: n.z, r: T.rotta }
         await salva(`s-${nome}-1`, foto({ ...o, da: [0.9, 1.45, 1.7], a: [0, 1.0, -0.1], fov: 44 })); giri(3.6, () => { d.v = 0 }, true); const q = n.azione?.fer ? z.sangue.dove(n.azione.fer, n.g.position.clone()) : n, c = { x: q.x, z: q.z, r: Math.PI - n.yaw }; await salva(`s-${nome}-2`, foto({ ...c, da: [0.9, 1.25, 0.3], a: [0, 0.1, 0], fov: 48 })); if (nome === 'petto' || nome === 'gamba') { giri(9, () => { d.v = 0 }, true); await salva(`s-${nome}-3`, foto({ ...c, da: [0.5, 2.1, 0.3], a: [0, 0, 0], fov: 52 })) }
       }

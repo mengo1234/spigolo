@@ -38,7 +38,7 @@ export class Sangue {
         gl_FragColor=vec4(mix(vec3(.5),c*.5,lontano),1.); }` })
     const lucida = new THREE.ShaderMaterial({ ...base, blending: THREE.AdditiveBlending, fragmentShader: COMUNE + `
       void main(){ float eta,f,s,v; misura(eta,f,s,v); float denso=smoothstep(s+.04,s+.22,f)*v*exp(-eta/45.); if(denso<.01) discard; vec2 p=mod(W.xz,97.); vec3 n=normalize(vec3((rn(p*17.)-.5)*.34+(rn(p*52.)-.5)*.2,1.,(rn(p*17.+9.)-.5)*.34+(rn(p*52.+5.)-.5)*.2)), o=normalize(cameraPosition-W);
-        float b=pow(max(0.,dot(n,normalize(o+uSole))),60.), cielo=.03+.4*pow(1.-max(0.,dot(n,o)),5.); gl_FragColor=vec4((vec3(1.,.8,.68)*b*.55+vec3(.34,.5,.8)*cielo*.2)*denso,1.); }` })
+        float b=pow(max(0.,dot(n,normalize(o+uSole))),340.), cielo=.03+.4*pow(1.-max(0.,dot(n,o)),5.); gl_FragColor=vec4((vec3(1.,.74,.62)*b*.34+vec3(.34,.5,.8)*cielo*.14)*denso /* riflessi piccoli e netti: larghi e forti lo farebbero rosa */,1.); }` })
     this.m = new THREE.Group(); for (const [i, m] of [tinge, lucida].entries()) { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 3 + i * 0.1; this.m.add(o) } this.m.visible = false; scena.add(this.m)
     this.goccia = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0046, 7, 5), new THREE.MeshStandardMaterial({ color: 0x9a0a10, emissive: 0x260103, roughness: 0.16 }), GOCCE); this.goccia.frustumCulled = false; this.goccia.count = 0; scena.add(this.goccia); this.o = new THREE.Object3D()
   }
