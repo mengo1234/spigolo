@@ -32,6 +32,7 @@ import { Ombra } from './fantasma.js'
 import { mete } from './guida.js'
 import { PrimiPassi, figura } from './primi-passi.js'
 import { vesti } from './guardaroba.js'
+import { carattere, tacche } from './carattere.js'
 import { figurina } from './figurine.js'
 import { Comandi } from './comandi.js'
 import { Scelta } from './scelta.js'
@@ -148,7 +149,7 @@ function cambia() {
   }, () => { rientra(); if (document.body.classList.contains('cartina')) disegnaCartina() })
 }
 $('opzScelta').onclick = $('pausaScelta').onclick = () => { if (S?.fase === 'pausa' && S.giro) cambia() }
-const equipaggia = () => { const T = S.fianco && (S.fianco.F > 0 ? ['Talloni', 'Punte'] : ['Punte', 'Talloni']); $('peso').children[0].textContent = T?.[0] ?? 'SX'; $('peso').children[2].textContent = T?.[1] ?? 'DX'; S.d.attrezzo = io.attrezzo ?? 'sci'; S.d.guardia = io.guardia ?? 'regular'; S.d.fakie = false; trick.togli(S.d); scena.inPiedi = io }
+const equipaggia = () => { const T = S.fianco && (S.fianco.F > 0 ? ['Talloni', 'Punte'] : ['Punte', 'Talloni']); $('peso').children[0].textContent = T?.[0] ?? 'SX'; $('peso').children[2].textContent = T?.[1] ?? 'DX'; S.d.attrezzo = io.attrezzo ?? 'sci'; S.d.guardia = io.guardia ?? 'regular'; S.d.fakie = false; S.d.carattere = carattere(pro.capo(S.d.attrezzo === 'tavola' ? 'tavola' : 'sci').id); trick.togli(S.d); scena.inPiedi = io }
 const levette = (si) => { S.leva = si; comandi.accendi(si); scena.libera = si ? comandi.camera : null; S.R.extra.giochi.cubi.segna = () => comandi.segna(); if (si) S.salto = S.fianco = null }
 const comandi = new Comandi({
   dove: $('sci'), stato: () => (document.body.dataset.schermo === 'sci' && S?.fase === 'scia' && S.leva ? 'gioca' : 'menu'),

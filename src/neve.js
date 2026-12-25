@@ -33,6 +33,6 @@ export function neveSotto(d, M, p, dt, chi) {
   d.affondo = limita((d.affondo ?? 0) + d.sprofonda * dt, 0, Math.min(0.55, d.fonda * 1.25 + 0.01))
 }
 /** La resistenza della neve, in m/s²: scorrere, e la fresca da spostare (più sei sotto, più è). `piano` = coseno del pendio. */
-export const frenoNeve = (d, piano, v) => g * piano * (0.044 - 0.016 * d.gelo + d.fresca * (0.02 + 0.3 * d.affondo)) + d.fresca * (0.0016 + 0.02 * d.affondo) * v * v
+export const frenoNeve = (d, piano, v) => g * piano * ((0.044 - 0.016 * d.gelo) * (d.carattere?.scorre ?? 1) + d.fresca * (0.02 + 0.3 * d.affondo)) + d.fresca * (0.0016 + 0.02 * d.affondo) * v * v
 /** Quanta spinta di lato regge la neve, in m/s², con la lamina inclinata di `e` radianti. Sul ghiaccio meno della metà. */
-export const tenutaNeve = (d, e, piano) => g * piano * ((0.3 + 1.75 * Math.sin(Math.min(1.25, e))) * (1 - 0.55 * d.gelo) * (1 - 0.35 * d.fresca) + 0.28 * d.fresca)
+export const tenutaNeve = (d, e, piano) => g * piano * ((0.3 + 1.75 * Math.sin(Math.min(1.25, e))) * (1 - (0.55 - (d.carattere?.ghiaccio ?? 0)) * d.gelo) * (1 - 0.35 * d.fresca) * (d.carattere?.tenuta ?? 1) + 0.28 * d.fresca)

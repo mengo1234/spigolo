@@ -7,27 +7,27 @@ import * as THREE from 'three'
 export const COSA = { grafica: 0, fianco: 1, acciaio: 2, soletta: 3, plastica: 4, vernice: 5, gomma: 6, metallo: 7, stoffa: 8, cuoio: 9, guscio: 10, vetrino: 11, stampa: 12, laccio: 13 }
 
 /** Gli sci. avanti/dietro: dal centro dello scarpone a punta e coda. larghi: punta, centro, coda. tocca: dove la soletta si stacca dalla neve, davanti e dietro.
- *  alza: quanto salgono punta e coda. ponte: quanto si incurva da scarico. piena: quanto è squadrata la forma di punta e coda. */
+ *  alza: quanto salgono punta e coda. ponte: quanto si incurva da scarico. piena: quanto è squadrata la forma di punta e coda. rigido: 0..1, quanto resiste a piegarsi (carattere.js). */
 export const FORME_SCI = {
-  gigante: { avanti: 1.0, dietro: 0.8, larghi: [0.108, 0.068, 0.09], tocca: [0.86, 0.785], alza: [0.074, 0.008], ponte: 0.007, alto: 0.0178, piena: [2.3, 12], attacco: 'gara' },
-  slalom: { avanti: 0.905, dietro: 0.745, larghi: [0.119, 0.067, 0.103], tocca: [0.76, 0.725], alza: [0.082, 0.01], ponte: 0.006, alto: 0.0182, piena: [2.5, 11], attacco: 'gara' },
-  pista: { avanti: 0.925, dietro: 0.755, larghi: [0.124, 0.074, 0.107], tocca: [0.75, 0.72], alza: [0.078, 0.014], ponte: 0.005, alto: 0.0165, piena: [2.6, 8], attacco: 'pista' },
-  tuttofare: { avanti: 0.95, dietro: 0.77, larghi: [0.128, 0.084, 0.112], tocca: [0.7, 0.71], alza: [0.08, 0.02], ponte: 0.004, alto: 0.016, piena: [2.6, 6], attacco: 'pista' },
-  libero: { avanti: 1.01, dietro: 0.81, larghi: [0.137, 0.104, 0.126], tocca: [0.62, 0.66], alza: [0.088, 0.032], ponte: 0.003, alto: 0.0158, piena: [2.8, 4.4], attacco: 'libero' },
-  fresca: { avanti: 1.03, dietro: 0.83, larghi: [0.143, 0.117, 0.131], tocca: [0.48, 0.46], alza: [0.105, 0.05], ponte: 0.001, alto: 0.0155, piena: [3, 5], rondine: [0.036, 0.075], attacco: 'libero' },
-  doppia: { avanti: 0.9, dietro: 0.84, larghi: [0.122, 0.09, 0.118], tocca: [0.66, 0.62], alza: [0.082, 0.07], ponte: 0.002, alto: 0.0158, piena: [2.5, 2.5], attacco: 'libero' },
-  salita: { avanti: 0.93, dietro: 0.76, larghi: [0.12, 0.087, 0.107], tocca: [0.7, 0.71], alza: [0.074, 0.014], ponte: 0.004, alto: 0.0125, piena: [2.4, 7], intaglio: true, attacco: 'alpinismo' },
-  bimbo: { avanti: 0.68, dietro: 0.54, larghi: [0.106, 0.069, 0.09], tocca: [0.54, 0.5], alza: [0.07, 0.014], ponte: 0.002, alto: 0.0135, piena: [2.3, 5], attacco: 'bimbo' },
+  gigante: { rigido: 0.95, avanti: 1.0, dietro: 0.8, larghi: [0.108, 0.068, 0.09], tocca: [0.86, 0.785], alza: [0.074, 0.008], ponte: 0.007, alto: 0.0178, piena: [2.3, 12], attacco: 'gara' },
+  slalom: { rigido: 0.92, avanti: 0.905, dietro: 0.745, larghi: [0.119, 0.067, 0.103], tocca: [0.76, 0.725], alza: [0.082, 0.01], ponte: 0.006, alto: 0.0182, piena: [2.5, 11], attacco: 'gara' },
+  pista: { rigido: 0.8, avanti: 0.925, dietro: 0.755, larghi: [0.124, 0.074, 0.107], tocca: [0.75, 0.72], alza: [0.078, 0.014], ponte: 0.005, alto: 0.0165, piena: [2.6, 8], attacco: 'pista' },
+  tuttofare: { rigido: 0.65, avanti: 0.95, dietro: 0.77, larghi: [0.128, 0.084, 0.112], tocca: [0.7, 0.71], alza: [0.08, 0.02], ponte: 0.004, alto: 0.016, piena: [2.6, 6], attacco: 'pista' },
+  libero: { rigido: 0.68, avanti: 1.01, dietro: 0.81, larghi: [0.137, 0.104, 0.126], tocca: [0.62, 0.66], alza: [0.088, 0.032], ponte: 0.003, alto: 0.0158, piena: [2.8, 4.4], attacco: 'libero' },
+  fresca: { rigido: 0.5, avanti: 1.03, dietro: 0.83, larghi: [0.143, 0.117, 0.131], tocca: [0.48, 0.46], alza: [0.105, 0.05], ponte: 0.001, alto: 0.0155, piena: [3, 5], rondine: [0.036, 0.075], attacco: 'libero' },
+  doppia: { rigido: 0.45, avanti: 0.9, dietro: 0.84, larghi: [0.122, 0.09, 0.118], tocca: [0.66, 0.62], alza: [0.082, 0.07], ponte: 0.002, alto: 0.0158, piena: [2.5, 2.5], attacco: 'libero' },
+  salita: { rigido: 0.55, avanti: 0.93, dietro: 0.76, larghi: [0.12, 0.087, 0.107], tocca: [0.7, 0.71], alza: [0.074, 0.014], ponte: 0.004, alto: 0.0125, piena: [2.4, 7], intaglio: true, attacco: 'alpinismo' },
+  bimbo: { rigido: 0.3, avanti: 0.68, dietro: 0.54, larghi: [0.106, 0.069, 0.09], tocca: [0.54, 0.5], alza: [0.07, 0.014], ponte: 0.002, alto: 0.0135, piena: [2.3, 5], attacco: 'bimbo' },
 }
 /** Le tavole. centro degli attacchi in z = 0; quelle direzionali hanno più tavola davanti che dietro. */
 export const FORME_TAVOLA = {
-  ognidove: { avanti: 0.795, dietro: 0.765, larghi: [0.299, 0.254, 0.297], tocca: [0.58, 0.565], alza: [0.07, 0.062], ponte: 0.006, alto: 0.0118, piena: [2.5, 2.7] },
-  direzionale: { avanti: 0.86, dietro: 0.75, larghi: [0.306, 0.257, 0.288], tocca: [0.56, 0.6], alza: [0.082, 0.03], ponte: 0.004, alto: 0.012, piena: [2.4, 5], rondine: [0.075, 0.12] },
-  lamina: { avanti: 0.87, dietro: 0.76, larghi: [0.284, 0.222, 0.272], tocca: [0.7, 0.71], alza: [0.062, 0.012], ponte: 0.008, alto: 0.0128, piena: [3, 14] },
-  parco: { avanti: 0.76, dietro: 0.76, larghi: [0.294, 0.252, 0.294], tocca: [0.42, 0.42], alza: [0.074, 0.074], ponte: 0, alto: 0.0112, piena: [2.9, 2.9] },
-  pesce: { avanti: 0.8, dietro: 0.66, larghi: [0.33, 0.264, 0.286], tocca: [0.4, 0.5], alza: [0.1, 0.026], ponte: 0.002, alto: 0.0118, piena: [2.1, 4], rondine: [0.09, 0.19] },
-  bimba: { avanti: 0.66, dietro: 0.64, larghi: [0.268, 0.236, 0.266], tocca: [0.42, 0.42], alza: [0.062, 0.058], ponte: 0, alto: 0.0095, piena: [2.3, 2.3] },
-  mista: { avanti: 0.8, dietro: 0.77, larghi: [0.302, 0.256, 0.299], tocca: [0.5, 0.52], alza: [0.078, 0.066], ponte: 0.003, alto: 0.0116, piena: [2.6, 3.4] },
+  ognidove: { rigido: 0.6, avanti: 0.795, dietro: 0.765, larghi: [0.299, 0.254, 0.297], tocca: [0.58, 0.565], alza: [0.07, 0.062], ponte: 0.006, alto: 0.0118, piena: [2.5, 2.7] },
+  direzionale: { rigido: 0.75, avanti: 0.86, dietro: 0.75, larghi: [0.306, 0.257, 0.288], tocca: [0.56, 0.6], alza: [0.082, 0.03], ponte: 0.004, alto: 0.012, piena: [2.4, 5], rondine: [0.075, 0.12] },
+  lamina: { rigido: 0.92, avanti: 0.87, dietro: 0.76, larghi: [0.284, 0.222, 0.272], tocca: [0.7, 0.71], alza: [0.062, 0.012], ponte: 0.008, alto: 0.0128, piena: [3, 14] },
+  parco: { rigido: 0.35, avanti: 0.76, dietro: 0.76, larghi: [0.294, 0.252, 0.294], tocca: [0.42, 0.42], alza: [0.074, 0.074], ponte: 0, alto: 0.0112, piena: [2.9, 2.9] },
+  pesce: { rigido: 0.55, avanti: 0.8, dietro: 0.66, larghi: [0.33, 0.264, 0.286], tocca: [0.4, 0.5], alza: [0.1, 0.026], ponte: 0.002, alto: 0.0118, piena: [2.1, 4], rondine: [0.09, 0.19] },
+  bimba: { rigido: 0.25, avanti: 0.66, dietro: 0.64, larghi: [0.268, 0.236, 0.266], tocca: [0.42, 0.42], alza: [0.062, 0.058], ponte: 0, alto: 0.0095, piena: [2.3, 2.3] },
+  mista: { rigido: 0.7, avanti: 0.8, dietro: 0.77, larghi: [0.302, 0.256, 0.299], tocca: [0.5, 0.52], alza: [0.078, 0.066], ponte: 0.003, alto: 0.0116, piena: [2.6, 3.4] },
 }
 export const FLETTE = 0.025, RIGIDO = 0.2 // la forma «piegata» vale 25 mm dove la soletta si stacca; sotto lo scarpone non si piega
 
