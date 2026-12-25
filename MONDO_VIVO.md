@@ -50,6 +50,28 @@ Tutto passa da `src/azione.js` (`extra.azione`). Chi porta nel mondo qualcuno o 
 - **Sangue**: `azione.sangue.schizzo(x, y, z, dx, dy, dz, forza)`, `.macchia(x, z, disegno, larga, lunga, giro, forza, secondi)`, `.striscia(stato, x, z, forza)`. È a numero chiuso e rispetta già `io.sangue`.
 - `azione.occupato` è vero mentre si mira o si viene arrestati; `azione.carabinieri.caccia.stelle` è il livello di ricerca.
 
+## Persone (feste e terrazze dei rifugi)
+`mondo.persone` c'è da quando nasce il mondo aperto (`src/persone.js`); chi lo usa si accontenta anche se manca (`mondo.persone?.…`). Tutte le quote e le misure sono in metri, nelle coordinate del mondo.
+
+Ogni persona ha un **`rif`**, un oggetto solo che resta lo stesso finché la festa esiste (non copiarlo: i suoi numeri cambiano mentre si muove):
+
+| campo | cosa dice |
+|---|---|
+| `id` | numero che non cambia mai |
+| `x, y, z` | dove ha i piedi adesso (se è sul tavolo, `y` è quella del tavolo) |
+| `r`, `alto` | cilindro da colpire: raggio (circa 0,32) e altezza sopra `y`, adesso (da seduta o a terra è più bassa) |
+| `bambino` | vero: non si mira, non si colpisce, `butta` torna sempre `false` |
+| `stato` | `'festa'`, `'paura'` (urla, si accuccia, filma, resta di sasso), `'fugge'`, `'riparo'`, `'giu'` (a terra), `'via'` (fuori scena, non si può colpire) |
+| `rifugio` | nome del rifugio |
+
+| chiamata | cosa fa |
+|---|---|
+| `persone.butta(rif, { vx, vy = 0, vz, come = 'sparo', forza = 1 })` | la persona passa alla caduta con la fisica, spinta da `vx, vy, vz` (m/s). `come`: `'sparo'`, `'palla'`, `'scontro'`, `'botto'`. Torna `true` se cade, `false` se è un bambino, è già a terra o non è in scena. Dopo un po' si rialza zoppicando (o la portano via gli amici) |
+| `persone.mira(ox, oy, oz, dx, dy, dz, lontano = 200)` | la prima persona sulla traiettoria (direzione lunga 1): `{ rif, t, x, y, z }` oppure `null`. I bambini non fermano il colpo e non tornano mai. L'oggetto è riusato: leggilo subito |
+| `persone.vicine(x, z, r, lista = [])` | aggiunge a `lista` i `rif` colpibili entro `r` metri e la torna (per le granate) |
+
+Basta **una** delle due strade: chiamare `persone.butta(rif, …)`, oppure mandare `colpito` con `chi: 'gente'` e `rif` di una persona: le feste lo ascoltano e la buttano da sole (se è già a terra non succede niente due volte). Le feste ascoltano anche `sparo` e `paura`: la musica si ferma, ognuno reagisce a modo suo, i bambini escono di scena per primi. I ragazzi delle feste mandano `reato` solo se glielo chiede la storia: il conto con i carabinieri lo tiene chi spara.
+
 ## Una scena per volta
 `vivo.occupa(nome, peso)` prima di prendersi schermo, voce o camera; `vivo.lascia(nome)` alla fine. Pesi: incontro 1, rifugio 2, missione 2, arresto 3, finale 4.
 
