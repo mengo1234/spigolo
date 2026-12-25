@@ -47,12 +47,12 @@ const orologio = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padS
 
 // ───────── Casa
 const prossima = () => LEZIONI.find((l) => (io.voti[l.id] ?? 0) < 75) ?? LEZIONI.at(-1)
-function casa() {
-  chiudi(); schermo('casa'); scena.vaiCasa()
+function casa(scuola = false) {
+  chiudi(); schermo('casa'); scena.vaiCasa(); document.body.classList.toggle('aScuola', scuola === true)
   const p = prossima()
   $('cTitolo').textContent = p.nome; $('cSotto').textContent = `Giorno ${p.giorno}. ${p.sotto}`
   $('comincia').onclick = () => avvia(p)
-  $('livelli').replaceChildren(...Object.entries(LIVELLI).map(([id, l]) => { const b = document.createElement('button'); b.textContent = l.nome; b.role = 'radio'; b.ariaChecked = io.livello === id; b.onclick = () => { io.livello = id; memoria.scrivi(io); casa() }; return b }))
+  $('livelli').replaceChildren(...Object.entries(LIVELLI).map(([id, l]) => { const b = document.createElement('button'); b.textContent = l.nome; b.role = 'radio'; b.ariaChecked = io.livello === id; b.onclick = () => { io.livello = id; memoria.scrivi(io); casa(true) }; return b }))
   const e = $('elenco'); e.replaceChildren()
   for (let g = 1; g <= 4; g++) {
     const h = document.createElement('h3'); h.textContent = `Giorno ${g}`; e.append(h)
@@ -63,15 +63,17 @@ function casa() {
 }
 const nomeFotocamera = () => { $('opzCam').querySelector('small').textContent = io.lato === 'user' ? 'Davanti' : 'Dietro' }
 $('opzVoce').onclick = () => { io.voce = voce.accesa = !io.voce; memoria.scrivi(io); $('opzVoce').ariaPressed = io.voce; if (io.voce) voce.di('Ti seguo io') }
-$('opzCam').onclick = () => { io.lato = io.lato === 'user' ? 'environment' : 'user'; memoria.scrivi(io); nomeFotocamera() }
+$('opzCam').onclick = () => { io.lato = io.lato === 'user' ? 'environment' : 'user'; memoria.scrivi(io); nomeFotocamera(); if (S && !S.demo && posa.flusso) { posa.spegni(); posa.accendi(io.lato).then(() => posa.prepara()).catch((e) => intoppo(e, S.lezione)) } }
 // Il timbro: si passa da una voce italiana del telefono all'altra, sentendo come suona.
 $('opzTimbro').onclick = () => { voce.sblocca(); const n = voce.prossima(); if (n) { io.timbro = n; memoria.scrivi(io) } const si = voce.accesa; voce.accesa = true; voce.di('Ciao! Sono il tuo maestro. Andiamo a sciare?'); voce.accesa = si }
-$('scuola').onclick = () => apriScuola(!document.body.classList.contains('aScuola'))
-const apriScuola = (si) => { document.body.classList.toggle('aScuola', si); $('scuola').ariaExpanded = si }
+// La Scuola sci e le impostazioni stanno nel menu del gioco, insieme alla cartina.
+$('scuola').onclick = () => casa(true)
+$('indietro').onclick = () => casa()
+$('menu').onclick = () => $('minimappa').onclick()
 $('demo').onclick = () => avvia(LEZIONI.find((l) => l.id === 'spigolo'), true)
-for (const b of document.querySelectorAll('[data-esci]')) b.onclick = () => { if (S?.fase === 'scia' && S.tempo > 12) termina(); else casa() }
+for (const b of document.querySelectorAll('[data-esci]')) b.onclick = () => { if (S?.fase === 'scia' && S.tempo > 12) termina(); else casa(S?.lezione.tipo !== 'libero') }
 $('riprendi').onclick = () => riprendi(); $('finisci').onclick = () => (S?.tempo > 8 ? termina() : casa())
-$('aCasa').onclick = $('iCasa').onclick = casa
+$('aCasa').onclick = () => casa(true); $('iCasa').onclick = () => casa()
 
 const posa = new Posa({ suPosa: vista })
 

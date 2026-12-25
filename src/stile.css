@@ -142,6 +142,17 @@ button:focus-visible { outline: 3px solid var(--blu); outline-offset: 2px }
 body:has(#trickCarta.su, #trickOra.su) #avviso { opacity: 0 }
 @media (orientation: landscape) { #trickCarta { left: 74%; top: 16%; width: clamp(140px, 36vmin, 230px) } }
 /* In copertina solo il mondo aperto; le lezioni stanno dentro la Scuola sci */
-#aula { display: none } .aScuola #aula { display: block; margin-top: 4px } .aScuola #scuola .freccia { transform: rotate(135deg) }
+#aula { display: none } .aScuola #aula { display: block } .aScuola .entra { display: none }
 .gioca { min-height: 108px } .gioca b { font-size: 34px } .prossima { background: linear-gradient(180deg, #2fc877, #0f7a42); box-shadow: 0 6px 0 #08502a, inset 0 2px 0 rgba(255, 255, 255, .35) } .prossima:active { box-shadow: 0 2px 0 #08502a }
 #partenze button.parco { border-left: 6px solid #5b2bc4 }
+
+/* La copertina: un solo tasto */
+body:not(.aScuola) #casa .foglio { background: none; box-shadow: none; left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: none; max-width: none; border-radius: 0; text-align: center; padding: 0 24px calc(18px + env(safe-area-inset-bottom)) }
+.grande.entra { justify-content: center; gap: 22px; max-width: 420px; margin: 0 auto 16px; min-height: 100px; border-radius: 30px } .entra b { flex: none; font-size: 52px; text-transform: uppercase; letter-spacing: .04em }
+.fonti { font-size: 12px; line-height: 1.35; color: var(--tenue) } body:not(.aScuola) .fonti { color: #fff; text-shadow: 0 1px 6px rgba(8, 34, 74, .95) } .aScuola .fonti { margin-top: 14px }
+#indietro { font-size: 20px; color: var(--blu); padding-inline: 2px; min-height: 40px }
+.tasti.due { grid-template-columns: repeat(2, 1fr) }
+.cartina #cartina { grid-template-rows: minmax(0, 1fr) auto auto auto }
+#cartina .tasti { grid-template-columns: repeat(4, 1fr); margin: 0 0 2px }
+#menu { display: none } .libero #menu { display: grid; place-content: center; position: absolute; z-index: 5; right: calc(78px + env(safe-area-inset-right)); top: calc(14px + env(safe-area-inset-top)); width: 54px; height: 54px; border-radius: 50%; background: rgba(11, 42, 82, .78); box-shadow: 0 4px 0 rgba(5, 20, 44, .6), inset 0 2px 0 rgba(255, 255, 255, .18); padding: 0 }
+#menu i, #menu i::before, #menu i::after { display: block; width: 24px; height: 3px; border-radius: 2px; background: #fff } #menu i::before, #menu i::after { content: ""; position: absolute; left: 15px } #menu i::before { top: 18px } #menu i::after { bottom: 18px }

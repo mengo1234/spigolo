@@ -8,7 +8,7 @@ let primo = true; p.on('pageerror', (e) => { if (primo) console.log('ERR', e.sta
 const dormi = (ms) => new Promise((r) => setTimeout(r, ms)), foto = async (n) => writeFileSync(`prove/uscite/${n}.jpg`, await p.screenshot({ type: 'jpeg', quality: 84 }))
 const stato = (f) => p.evaluate(f)
 await p.goto('http://127.0.0.1:5410/'); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 40000 }); await dormi(1000)
-await p.click('#giretto'); await p.waitForFunction("__s.S?.fase === 'scia'", { timeout: 90000 }); await dormi(5000)
+await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("__s.S?.fase === 'scia'", { timeout: 90000 }); await dormi(5000)
 // si guida dritti, senza il pilota
 await stato(() => { const S = __s.S; S.durata = 1e9; window.dritto = () => ({ t: performance.now(), piegaS: 45, piegaD: 45, gambe: 0, busto: 0, angolazione: 0, bustoAvanti: 28, caricoD: 0.5, giroSpalle: 0, base: 0.85, visto: 1, polsiSu: false, spostato: 0, braccia: S.m.braccia, manoS: { alta: 0.4, v: 1 }, manoD: { alta: 0.4, v: 1 }, asseGinocchia: 1, spalle: 0 }); S.pilota = dritto })
 console.log('sciatori', await stato(() => [__s.S.gente.pronti, __s.S.gente.lista.filter((n) => n.vivo).length]), '| gare', await stato(() => __s.S.R.extra.gare.lista.map((g) => `${g.nome} ${Math.round(g.lunga)}m`)), '| trampolini stelle pupazzi', await stato(() => { const s = __s.S.R.extra.sorprese; return [s.rampe.length, s.stelle.length, s.pupazzi.length, !!s.yeti] }))

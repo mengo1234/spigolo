@@ -13,7 +13,7 @@ const attendi = async (f, ms, n) => { const t = Date.now(); while (Date.now() - 
 await p.goto((process.env.INDIRIZZO ?? 'http://127.0.0.1:5410/') + ''); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 40000 })
 if (quale === 'demo') {
   await dormi(1200); await foto(`casa_${w}`); await p.evaluate(() => { window.detti = []; new MutationObserver(() => { const a = document.getElementById('avviso'); if (a.className.includes('su') && detti.at(-1)?.[1] !== a.textContent) detti.push([__s.S.tempo.toFixed(1), a.textContent]) }).observe(document.getElementById('avviso'), { attributes: true, childList: true }) })
-  await p.click('#demo'); await attendi((s) => s?.avviso === 'Piega di più le gambe', 30000, 'gambe'); await dormi(500); await foto(`demo1_${w}`)
+  await p.evaluate(() => document.getElementById('demo').click()); await attendi((s) => s?.avviso === 'Piega di più le gambe', 30000, 'gambe'); await dormi(500); await foto(`demo1_${w}`)
   await attendi((s) => s?.tempo > 27 && /spalla|piede|Bacino/.test(s.avviso), 26000, 'moto'); await dormi(400); await foto(`demo2_${w}`)
   await p.waitForFunction("document.body.dataset.schermo==='fine'", { timeout: 60000 }); await dormi(1500); await foto(`fine_${w}`); console.log(JSON.stringify(await p.evaluate(() => detti)), 'quadro ms', await p.evaluate(() => __s.scena.media.toFixed(1)))
 } else {

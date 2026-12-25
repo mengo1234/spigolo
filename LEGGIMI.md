@@ -27,7 +27,7 @@ npm run build    # dist/, funziona anche senza rete dopo la prima apertura (serv
 
 ## Il gioco
 
-In copertina ci sono il mondo aperto di Racines e la Scuola sci (le lezioni). Dentro la mappa: otto gare con archi e porte, lo snowpark (cinque salti a lato di una pista), trampolini fuori pista, altri sciatori, stelle alpine, pupazzi e uno yeti. Si cade per urti, scontri, sbilanciamenti, atterraggi duri e trick mancati (`src/caduta.js`, `src/avventura.js`).
+In copertina c’è solo «Entra», che porta nel mondo aperto di Racines. La Scuola sci (le lezioni) e le impostazioni sono nel menu del gioco, con la cartina. Dentro la mappa: otto gare con archi e porte, lo snowpark (cinque salti a lato di una pista), trampolini fuori pista, altri sciatori, stelle alpine, pupazzi e uno yeti. Si cade per urti, scontri, sbilanciamenti, atterraggi duri e trick mancati (`src/caduta.js`, `src/avventura.js`).
 
 **Trick** (`src/trick.js`): prima dei salti grandi compare l'anteprima (stella, razzo, grab, aereo, 360); la figura va fatta davvero in volo. `node prove/trick.mjs` li prova con il riconoscimento vero e l'attore 3D. Le soglie di cadute e trick non sono ancora tarate su persone vere.
 
