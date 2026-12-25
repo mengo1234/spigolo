@@ -28,8 +28,9 @@ export class Corpo3 {
   /** Comincia ad andare verso una posizione, in `dura` secondi. */
   vai(nome, dura = 0.5) { if (this.nome === nome) return; const B = POSE[nome]; if (!this.a) Corpo3.copia(B, this.ora); Corpo3.copia(this.ora, this.da); this.a = B; this.nome = nome; this.t = 0; this.dura = dura }
   passo(dt) {
-    if (!this.a) return; this.t = Math.min(1, this.t + dt / this.dura); const k = sfuma(this.t), A = this.da, B = this.a, O = this.ora, f = (a, b) => a + (b - a) * k
-    for (const n of NOMI) for (let i = 0; i < O[n].length; i++) O[n][i] = f(A[n][i], B[n][i]); for (const n of COPPIE) for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) O[n][j][i] = f(A[n][j][i], B[n][j][i]); O.via = f(A.via, B.via)
+    if (!this.a) return; this.t = Math.min(1, this.t + dt / this.dura); const A = this.da, B = this.a, O = this.ora, T = this.t, corpo = sfuma(T * 1.25), mani = sfuma(T) + 0.05 * Math.sin(Math.PI * Math.max(0, T - 0.55) / 0.45), testa = sfuma(T * 1.3 - 0.3); let k = corpo; const f = (a, b) => a + (b - a) * k // il bacino guida, le mani arrivano dopo e vanno un filo oltre, la testa segue
+    for (const n of NOMI) { k = n === 'te' ? testa : corpo; for (let i = 0; i < O[n].length; i++) O[n][i] = f(A[n][i], B[n][i]) } for (const n of COPPIE) { k = n === 'm' || n === 'g' || n === 'as' ? mani : corpo; for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) O[n][j][i] = f(A[n][j][i], B[n][j][i]) } k = sfuma(T); O.via = f(A.via, B.via)
+    const q = (this.vivo = (this.vivo ?? 0) + dt), s = this.t * (O.a[1] > 0.6 ? 1 : 0.45), r = Math.sin(q * 1.7); O.su[2] += 0.014 * r * s; O.m[0][1] += 0.004 * r * s; O.m[1][1] += 0.004 * r * s; O.a[0] += 0.008 * Math.sin(q * 0.6) * s; O.te[1] += 3 * Math.sin(q * 0.47) * s // respiro, peso da un piede all'altro
   }
   /** Da dare allo sciatore. k: quanto la posizione prende il posto di quella sciata. */
   caduto(k = 1) { const C = this.c, O = this.ora; C.k = k; for (const n of NOMI) C[n] = O[n]; for (const n of COPPIE) C[n] = O[n]; C.sganci[0] = C.sganci[1] = O.via; C.cadute[0] = C.cadute[1] = O.via; return C }

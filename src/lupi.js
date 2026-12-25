@@ -95,40 +95,42 @@ class Lupo {
   constructor(i, x, z, yaw) {
     Object.assign(this, { i, x, z, yaw, v: 0, fase: caso(i), battito: caso(i * 5) * 4, stato: 'fermo', giu: 0.25, morso: 0, gira: 0, piede: ZAMPE.map(() => [0, 0]) })
     this.ossa = OSSA.map(([n]) => Object.assign(new THREE.Bone(), { name: n })); OSSA.forEach(([, padre, p], k) => { const b = this.ossa[k]; if (padre < 0) b.position.set(...p); else { const q = OSSA[padre][2]; b.position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); this.ossa[padre].add(b) } b.userData.riposo = b.position.clone() })
-    this.G = new THREE.Group(); this.G.add(this.ossa[0]); this.G.scale.setScalar(0.97 + 0.16 * caso(i * 7 + 2)); this.G.updateMatrixWorld(true); this.scheletro = new THREE.Skeleton(this.ossa)
+    this.G = new THREE.Group(); this.G.add(this.ossa[0]); this.G.updateMatrixWorld(true); this.scheletro = new THREE.Skeleton(this.ossa) // prima le ossa a riposo, poi la taglia
+    this.G.scale.setScalar(0.97 + 0.16 * caso(i * 7 + 2))
   }
   vesti(mat) { this.maglie = [new THREE.SkinnedMesh(fatto.base, mat[0]), new THREE.SkinnedMesh(fatto.pelo, mat[1])]; for (const m of this.maglie) { m.frustumCulled = false; m.receiveShadow = true; this.G.add(m); m.bind(this.scheletro, new THREE.Matrix4()) } this.maglie[0].castShadow = true }
 
   passo(dt, t, mondo, voluta, vx, vz) {
-    this.v += (voluta - this.v) * (1 - Math.exp(-dt * 4)); let dw = 0; if (vx || vz) { dw = giro(Math.atan2(vx, vz) - this.yaw) * (1 - Math.exp(-dt * 6)); this.yaw += dw } this.gira += (dw / Math.max(dt, 1e-3) - this.gira) * (1 - Math.exp(-dt * 6))
+    this.v += (voluta - this.v) * (1 - Math.exp(-dt * 4)); let dw = 0; if (vx || vz) { const M = 3.4 * dt; dw = Math.max(-M, Math.min(M, giro(Math.atan2(vx, vz) - this.yaw) * (1 - Math.exp(-dt * 6)))); this.yaw += dw } this.gira += (Math.max(-2.6, Math.min(2.6, dw / Math.max(dt, 1e-3))) - this.gira) * (1 - Math.exp(-dt * 6))
     this.x += Math.sin(this.yaw) * this.v * dt; this.z += Math.cos(this.yaw) * this.v * dt; const G = this.G, k = G.scale.x, H = (a, b) => mondo.altezza(a, b)
     G.position.set(this.x, H(this.x, this.z), this.z); V.set(H(this.x - 0.4, this.z) - H(this.x + 0.4, this.z), 0.8, H(this.x, this.z - 0.4) - H(this.x, this.z + 0.4)).normalize(); G.quaternion.setFromUnitVectors(SU, V).multiply(Q.setFromAxisAngle(SU, this.yaw))
-    const corsa = liscia(2.6, 5.5, this.v), va = Math.min(1, this.v / 0.9), O = this.ossa, passoL = 0.62 + corsa * (0.55 + this.v * 0.11), f = Math.max(0.01, this.v / k / passoL * (corsa > 0.5 ? 0.62 : 0.5)); this.fase += f * dt
+    const corsa = liscia(2.6, 5.5, this.v), va = Math.min(1, this.v / 0.9), O = this.ossa, appoggio = 0.62 - 0.27 * corsa, ampia = (0.16 + 0.07 * Math.min(1.6, this.v)) * (1 - corsa) + 0.37 * corsa, f = Math.max(0.01, this.v / k * appoggio / (2 * ampia)); // chi tocca terra non scivola: la frequenza viene dalla falcata
+    this.fase += f * dt
     const w = this.fase * 6.283, m = Math.min(1, this.morso * 3), strappo = m * Math.sin(t * 14 + this.i * 2) * (0.6 + 0.4 * Math.sin(t * 3.1 + this.i)), resp = Math.sin(t * (2.2 + 3 * corsa) + this.i)
     // schiena: al galoppo si piega e si distende, mordendo ci si puntella
-    const salta = corsa * 0.075 * Math.sin(w + 0.6), acc = 0.05 * (1 - corsa) * (this.giu > 0.4 ? 1 : 0.3) + 0.1 * m; O[0].position.y = 0.7 + salta - acc * 0.7 - 0.012 * va * (1 - corsa) * Math.abs(Math.sin(w)); O[0].position.z = -0.4 - 0.05 * m + 0.03 * strappo
-    O[0].rotation.set(0.15 * corsa * Math.sin(w) + 0.12 * m, this.gira * -0.05 + 0.04 * va * (1 - corsa) * Math.sin(w), 0.05 * strappo); O[1].rotation.set(-0.27 * corsa * Math.sin(w + 0.35) + 0.16 * m, this.gira * 0.09 - 0.05 * va * (1 - corsa) * Math.sin(w), 0.07 * strappo); O[3].scale.setScalar(1.14); O[1].scale.set(1 + 0.012 * resp, 1 + 0.012 * resp, 1)
-    const g = this.giu; O[2].rotation.set(0.62 * g + 0.62 * m - 0.1 * corsa * Math.sin(w), this.gira * 0.1 + 0.2 * strappo, 0); O[3].rotation.set(-0.28 * g + 0.22 * m + (this.v < 0.3 && !m ? 0.05 * Math.sin(t * 0.9 + this.i) : 0), 0.35 * strappo + (this.v < 0.3 && !m ? 0.22 * Math.sin(t * 0.6 + this.i * 2) : this.gira * 0.1), 0.4 * strappo)
-    O[4].rotation.x = m ? 0.12 + 0.4 * Math.max(0, Math.sin(t * 9 + this.i)) : this.stato === 'fermo' ? 0.05 : 0.2 + 0.08 * resp; O[5].rotation.set(-0.25 - 0.75 * corsa - 0.1 * m + 0.05 * Math.sin(w), 0.2 * Math.sin(w * 0.5 + this.i) + 0.1 * strappo, 0); O[6].rotation.set(0.3 * corsa - 0.18 * Math.sin(w - 0.8) * va, 0.22 * Math.sin(w * 0.5 + this.i - 0.8), 0)
+    const salta = corsa * 0.075 * Math.sin(w + 0.6), acc = 0.05 * (1 - corsa) * (this.giu > 0.4 ? 1 : 0.3) + 0.1 * m; O[0].position.y = 0.7 + salta - acc * 0.7 - 0.13 * corsa - 0.035 * va * (1 - corsa) - 0.012 * va * (1 - corsa) * Math.abs(Math.sin(w)); O[0].position.z = -0.4 - 0.05 * m + 0.03 * strappo
+    O[0].rotation.set(0.15 * corsa * Math.sin(w) + 0.05 * m, this.gira * -0.05 + 0.04 * va * (1 - corsa) * Math.sin(w), 0.05 * strappo); O[1].rotation.set(-0.27 * corsa * Math.sin(w + 0.35) + 0.06 * m, this.gira * 0.09 - 0.05 * va * (1 - corsa) * Math.sin(w), 0.07 * strappo); O[3].scale.setScalar(1.14); O[1].scale.set(1 + 0.012 * resp, 1 + 0.012 * resp, 1)
+    const g = this.giu; O[2].rotation.set(0.62 * g + 0.8 * m - 0.1 * corsa * Math.sin(w), this.gira * 0.1 + 0.2 * strappo, 0); O[3].rotation.set(-0.28 * g + 0.22 * m + (this.v < 0.3 && !m ? 0.05 * Math.sin(t * 0.9 + this.i) : 0), 0.35 * strappo + (this.v < 0.3 && !m ? 0.22 * Math.sin(t * 0.6 + this.i * 2) : this.gira * 0.1), 0.4 * strappo)
+    O[4].rotation.x = m ? 0.12 + 0.4 * Math.max(0, Math.sin(t * 9 + this.i)) : this.stato === 'fermo' ? 0.05 : 0.2 + 0.08 * resp; O[5].rotation.set(-0.2 + 0.5 * corsa + 0.15 * m + 0.08 * Math.sin(w), 0.2 * Math.sin(w * 0.5 + this.i) + 0.1 * strappo, 0); O[6].rotation.set(0.3 * corsa - 0.18 * Math.sin(w - 0.8) * va, 0.22 * Math.sin(w * 0.5 + this.i - 0.8), 0)
     O[0].updateMatrixWorld(true); G.updateMatrixWorld(true)
     // le zampe: il piede sta fermo a terra finché il corpo ci passa sopra, poi si alza e va avanti
-    const F1 = corsa > 0.5 ? FASI.galoppo : FASI.passo, appoggio = 0.62 - 0.28 * corsa, ampia = passoL * (corsa > 0.5 ? 0.42 : 0.31) * va
+    const F1 = corsa > 0.5 ? FASI.galoppo : FASI.passo 
     ZAMPE.forEach((Z, n) => {
       const u = ((this.fase + F1[n]) % 1 + 1) % 1, a = OSSA[Z.o], b = OSSA[Z.o + 1], c = OSSA[Z.o + 2], a0 = a[2], b0 = b[2], c0 = c[2], p0 = c[3]; let pz, py = 0
-      if (u < appoggio) pz = ampia * (1 - 2 * u / appoggio); else { const s = (u - appoggio) / (1 - appoggio); pz = ampia * (-1 + 2 * liscia(0, 1, s)); py = (0.09 + 0.13 * corsa) * Math.sin(Math.PI * s) * va }
+      if (u < appoggio) pz = ampia * va * (1 - 2 * u / appoggio); else { const s = (u - appoggio) / (1 - appoggio); pz = ampia * va * (-1 + 2 * liscia(0, 1, s)); py = (0.09 + (Z.dietro ? 0.11 : 0.07) * corsa) * Math.sin(Math.PI * s) * va }
       pz += Z.dietro ? -0.07 * m : 0.1 * m; const alza = py * 3.4, off = Z.dietro ? [0, 0.22 + 0.03 * alza, -0.07 - 0.35 * py] : [0, 0.15, -0.06 - 0.7 * py]
       // in coordinate del padre dell'osso alto
-      const O1 = O[Z.o], O2 = O[Z.o + 1], O3 = O[Z.o + 2], padre = O1.parent; V.set(p0[0], py + 0.005, p0[2] + pz); G.localToWorld(V); if (u < appoggio || va < 0.05) V.y = Math.max(V.y, 0) && H(V.x, V.z) + 0.02 * k; padre.worldToLocal(V); VV.set(...off); const tx = V.x, ty = V.y + off[1], tz = V.z + off[2], hx = O1.position.x, hy = O1.position.y, hz = O1.position.z
-      const dy = ty - hy, dz = tz - hz, L1 = Math.hypot(b0[1] - a0[1], b0[2] - a0[2]), L2 = Math.hypot(c0[1] - b0[1], c0[2] - b0[2]), D = Math.min(L1 + L2 - 0.002, Math.max(Math.abs(L1 - L2) + 0.01, Math.hypot(dy, dz))), dir = Math.atan2(dz, -dy), A = Math.acos(Math.min(1, Math.max(-1, (L1 * L1 + D * D - L2 * L2) / (2 * L1 * D)))), verso = Z.dietro ? 1 : -1
-      const r1 = dir + verso * A, kz = Math.sin(r1) * L1, ky = -Math.cos(r1) * L1, r2 = Math.atan2(dz - kz, -(dy - ky)), z1 = Math.atan2(b0[2] - a0[2], -(b0[1] - a0[1])), z2 = Math.atan2(c0[2] - b0[2], -(c0[1] - b0[1])), z3 = Math.atan2(p0[2] - c0[2], -(p0[1] - c0[1])), r3 = Math.atan2(-off[2], off[1]) - (Z.dietro ? 0.2 : 0.9) * py * 4
-      O1.rotation.set(-(r1 - z1), 0, 0); O2.rotation.set(-(r2 - z2) + (r1 - z1), 0, 0); O3.rotation.set(-(r3 - z3) + (r2 - z2), 0, 0); void tx; void hx
+      const O1 = O[Z.o], O2 = O[Z.o + 1], O3 = O[Z.o + 2], padre = O1.parent; V.set(p0[0], py + 0.005, p0[2] + pz); G.localToWorld(V); if (u < appoggio || va < 0.05) V.y = H(V.x, V.z) + 0.02 * k; padre.worldToLocal(V); VV.set(...off); const ty = V.y + off[1], tz = V.z + off[2], hy = O1.position.y, hz = O1.position.z
+      const dy = ty - hy, dz = tz - hz, L1 = Math.hypot(b0[1] - a0[1], b0[2] - a0[2]), L2 = Math.hypot(c0[1] - b0[1], c0[2] - b0[2]), D = Math.min(L1 + L2 - 0.002, Math.max((L1 + L2) * (Z.dietro ? 0.6 : 0.68), Math.hypot(dy, dz))), dir = Math.atan2(dz, -dy), A = Math.acos(Math.min(1, Math.max(-1, (L1 * L1 + D * D - L2 * L2) / (2 * L1 * D)))), verso = Z.dietro ? 1 : -1
+      const r1 = dir + verso * A, kz = Math.sin(r1) * L1, ky = -Math.cos(r1) * L1, r2 = Math.atan2(Math.sin(dir) * D - kz, Math.cos(dir) * D + ky), z1 = Math.atan2(b0[2] - a0[2], -(b0[1] - a0[1])), z2 = Math.atan2(c0[2] - b0[2], -(c0[1] - b0[1])), z3 = Math.atan2(p0[2] - c0[2], -(p0[1] - c0[1])), r3 = Math.atan2(-off[2], off[1]) - (Z.dietro ? 0.2 : 0.9) * py * 4
+      O1.rotation.set(-(r1 - z1), 0, 0); O2.rotation.set(-(r2 - z2) + (r1 - z1), 0, 0); O3.rotation.set(-(r3 - z3) + (r2 - z2), 0, 0)
     })
   }
 }
 
 export function branco(mondo, { x, z, quanti = 5 }) {
   while (!preparaLupi(50)); const S = mondo.scena, mat = materie()
-  const occhi = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 v; void main(){ v=uv*2.-1.; vec4 c=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.); float l=length(instanceMatrix[0].xyz)*max(1.,-c.z*.095); gl_Position=projectionMatrix*(c+vec4(position.xy*l,.03,0.)); }', fragmentShader: 'varying vec2 v; uniform float k; void main(){ float r=length(v), a=smoothstep(1.,0.,r); gl_FragColor=vec4(vec3(1.,.74,.2)*(pow(a,3.)*.6+smoothstep(.27,.1,r)*1.5)*k,1.); }' }), quanti * 2)
+  const occhi = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 v; void main(){ v=uv*2.-1.; vec4 c=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.); float l=length(instanceMatrix[0].xyz)*max(1.,-c.z*.13); gl_Position=projectionMatrix*(c+vec4(position.xy*l,.03,0.)); }', fragmentShader: 'varying vec2 v; uniform float k; void main(){ float r=length(v), a=smoothstep(1.,0.,r); gl_FragColor=vec4(vec3(1.,.74,.2)*(pow(a,3.)*.6+smoothstep(.27,.1,r)*1.5)*k,1.); }' }), quanti * 2)
   occhi.frustumCulled = false; occhi.renderOrder = 2000; occhi.instanceMatrix.setUsage(THREE.DynamicDrawUsage); S.add(occhi)
   // si parte dal bosco: la direzione con più alberi, a una trentina di metri
   let dove = 0, folto = -1; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; let q = 0; for (const r of [18, 26, 34]) q += mondo.coperto?.(x + Math.sin(a) * r, z + Math.cos(a) * r) ?? 0; if (q > folto) { folto = q; dove = a } }

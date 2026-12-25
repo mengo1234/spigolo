@@ -42,7 +42,7 @@ export class Finale {
 
   parti({ S, A, scena, io, persi }) {
     if (this.attivo || !vivo.occupa('finale', 4)) return false
-    this.gioco ??= new SuoniGioco(A.suono); Object.assign(this, { attivo: true, t: 0, S, A, scena, io, persi, lupi: null, fatti: new Set(), rif: { x: S.d.x, z: S.d.z, rotta: S.d.rotta }, v0: S.d.v }); this.via = null; this.corpo.a = null; this.corpo.posa('neve'); this.corpo.vai('sfinito', 0.01); this.k = 0
+    this.gioco ??= new SuoniGioco(A.suono); Object.assign(this, { attivo: true, t: 0, S, A, scena, io, persi, lupi: null, fatti: new Set(), rif: { x: S.d.x, z: S.d.z, rotta: S.d.rotta }, v0: S.d.v }); this.via = this.capo = this.stretta = null; this.corpo.a = null; this.corpo.posa('neve'); this.corpo.vai('sfinito', 0.01); this.k = 0
     document.body.classList.add('allaFine'); this.box.querySelector('.m').innerHTML = persi ? `<svg class="ico"><use href="#i-moneta"/></svg>−${persi}` : ''
     this.cartelli = []; this.mondo.scena.traverse((o) => { if (o.isSprite && o.layers.isEnabled(0)) { o.layers.disable(0); this.cartelli.push(o) } }) // niente bollini sul finale
     S.d.caduta = null; S.d.trick = null; return true
@@ -81,7 +81,14 @@ export class Finale {
     const r = 4.9 - 1.5 * sfuma(0.4, 3, t) + 1.2 * sfuma(3.8, 5.6, t) + 3 * sfuma(7.4, 10.2, t) + 8.5 * sfuma(10.5, 12.8, t), h = 1.9 - 0.75 * sfuma(0.4, 3, t) - 0.42 * sfuma(4, 5.6, t) + 1.97 * sfuma(7.4, 10.2, t) + 8 * sfuma(10.5, 12.8, t)
     const x = rif.x + Math.sin(a) * r, z = rif.z + Math.cos(a) * r, y0 = M.altezza(rif.x, rif.z), k = sfuma(0.2, 1.8, t)
     V.set(x, Math.max(y0 + h, M.altezza(x, z) + 0.75 + 0.1 * r), z); pos.lerp(V, k)
-    const occhi = sfuma(5, 6.4, t) * (1 - sfuma(8.4, 10.4, t)), verso = occhi * 8; V.set(rif.x + Math.sin(bosco) * verso, y0 + 0.95 - 0.55 * sfuma(3, 6, t) + occhi * (this.scena.verticale ? 2.1 : 1.9), rif.z + Math.cos(bosco) * verso); mira.lerp(V, k)
+    const occhi = sfuma(5, 6.4, t) * (1 - sfuma(8.4, 10.4, t)), verso = occhi * 8; V.set(rif.x + Math.sin(bosco) * verso, y0 + 0.95 - 0.55 * sfuma(3, 6, t) + occhi * (this.scena.verticale ? 2.1 : 1.9), rif.z + Math.cos(bosco) * verso); mira.lerp(V, k); this.muso(t, pos, mira)
+  }
+  /** Un secondo e mezzo sul capobranco: la camera corre bassa davanti al muso, poi si torna lontano. */
+  muso(t, pos, mira) {
+    const l = this.lupi?.lupi, M = this.mondo, vicino = t > 8.75 && t < 10.55 && !this.saltato; if (vicino && !this.capo) this.capo = l?.reduce((a, b) => (Math.hypot(b.x - this.rif.x, b.z - this.rif.z) < Math.hypot(a.x - this.rif.x, a.z - this.rif.z) ? b : a)) ?? null
+    const c = vicino && Number.isFinite(this.capo?.yaw) ? this.capo : null; if (!!c !== !!this.stretta) { this.stretta = !!c; this.scena.salta = true; this.rottaCapo = c?.yaw } if (!c) return
+    this.rottaCapo += Math.atan2(Math.sin(c.yaw - this.rottaCapo), Math.cos(c.yaw - this.rottaCapo)) * 0.06; const a = this.rottaCapo + 0.36, r = this.scena.verticale ? 3.2 : 2.35, x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r, y = M.altezza(c.x, c.z)
+    pos.set(x, Math.max(y + 0.62, M.altezza(x, z) + 0.42), z); mira.set(c.x + Math.sin(c.yaw) * 0.45, y + 0.74, c.z + Math.cos(c.yaw) * 0.45)
   }
   bosco() { if (this.B?.x === this.rif.x) return this.B.a; let a = 0, q = -1; for (let i = 0; i < 16; i++) { const w = i * Math.PI / 8; let s = 0; for (const r of [18, 26, 34]) s += this.mondo.coperto(this.rif.x + Math.sin(w) * r, this.rif.z + Math.cos(w) * r); if (s > q) { q = s; a = w } } this.B = { x: this.t > 1.85 ? this.rif.x : NaN, a }; return a }
 
