@@ -54,7 +54,7 @@ export class Tracce {
           return -h*(.35+.35*vC.z)-buca*vC.z*1.05+orlo*vC.z*.16*(.5+.8*nn(q*2.)); }
         void main(){
           float lontano=1.-smoothstep(38.,60.,vLontano), fitto=max(fwidth(vQ.x),fwidth(vQ.y)); if(lontano<=0.) discard;
-          if(vC.y>6.5){ float r=length(vQ)+(nn(vQ*3.+vC.w*20.)-.5)*.28, b=(r-.98)*5., k=mix(.05,1.,smoothstep(.42,.86,r))*(1.+.14*exp(-b*b)); gl_FragColor=vec4(vec3(mix(1.,k,lontano*(1.-smoothstep(1.1,1.28,length(vQ)))))*.5,1.); return; } // la bocca della tana
+          if(vC.y>6.5){ float r=length(vQ)+(nn(vQ*3.+vC.w*20.)-.5)*.28, b=(r-.98)*5., k=mix(.10,1.,smoothstep(.34,.92,r))*(1.+.07*exp(-b*b)); gl_FragColor=vec4(vec3(mix(1.,k,lontano*(1.-smoothstep(1.1,1.28,length(vQ)))))*.5,1.); return; } // la bocca della tana
           if(vC.y>4.5){ // il sangue: gocce tonde con gli schizzi, o la macchia che si allarga
             float r=length(vQ), a=atan(vQ.y,vQ.x), n=nn(vQ*(vC.y>5.5?2.6:3.4)+vC.w*50.), k; k=1.-smoothstep(.55,.72,r+(n-.5)*.75+(vC.y>5.5?0.:.12*sin(a*7.+vC.w*40.)));
             vec2 c=floor(vQ*5.5), f=fract(vQ*5.5)-.5; float g=step(.80,hh(c+vC.w*91.))*(1.-smoothstep(.14,.30,length(f)))*step(r,1.25); k=max(k,g*.9)*vC.z*lontano; if(k<.01) discard;
