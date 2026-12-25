@@ -15,12 +15,15 @@ export function creaSassi({ V, G, altezza, mondo }) {
   // le monete girano attorno ai giganti
   giganti.forEach(([s, l], i) => { const m = -Math.sign(l) * 3.7; for (const d of [-3.5, 0, 3.5]) V.monete.push([s + d, m, 0.9]); const q = giganti[i + 1]; if (q) V.monete.push([(s + q[0]) / 2, 0, 0.9]) })
 
-  const mat = materialePietra(mondo), forme = [1, 2, 3].map((k) => masso(k * 7, 7, 1.05)), o = new THREE.Object3D()
-  forme.forEach((g, f) => {
-    const qui = lista.filter((q) => q.f === f), I = new THREE.InstancedMesh(g, mat, qui.length); I.castShadow = I.receiveShadow = true
-    qui.forEach((q, i) => { o.position.set(q.x, altezza(q.x, q.z) + q.r * q.alto * 0.42, q.z); o.rotation.set(0.12 * Math.sin(q.giro * 3), q.giro, 0.12 * Math.cos(q.giro * 2)); o.scale.set(q.r, q.r * q.alto, q.r); o.updateMatrix(); I.setMatrixAt(i, o.matrix) })
-    I.computeBoundingSphere(); G.add(I)
-  })
+  // vicino pietre scolpite con la loro ombra, lontano le stesse a grana grossa
+  const mat = materialePietra(mondo), o = new THREE.Object3D(), pose = lista.map((q) => { o.position.set(q.x, altezza(q.x, q.z) + q.r * q.alto * 0.42, q.z); o.rotation.set(0.12 * Math.sin(q.giro * 3), q.giro, 0.12 * Math.cos(q.giro * 2)); o.scale.set(q.r, q.r * q.alto, q.r); o.updateMatrix(); return o.matrix.clone() })
+  const maglie = [7, 2].map((fine) => [1, 2, 3].map((k) => { const I = new THREE.InstancedMesh(masso(k * 7, fine, 1.05), mat, Math.ceil(lista.length / 3)); I.count = 0; I.receiveShadow = true; I.castShadow = fine > 5; I.frustumCulled = false; G.add(I); return I })); let giro = 0
+  const anima = (t, dt, d) => {
+    if (giro++ % 10) return
+    const n = [[0, 0, 0], [0, 0, 0]]
+    lista.forEach((q, i) => { const lod = Math.hypot(q.x - d.x, q.z - d.z) < 45 + q.r * 5 ? 0 : 1; maglie[lod][q.f].setMatrixAt(n[lod][q.f]++, pose[i]) })
+    maglie.forEach((m, l) => m.forEach((I, f) => { I.count = n[l][f]; I.visible = I.count > 0; I.instanceMatrix.needsUpdate = true }))
+  }
   // l'arco dei giganti
   { const T = telaio(V, V.lunga - 48, altezza), mz = V.P.mezza + 1.6, a = new THREE.Mesh(arcoRoccia({ mezzo: mz, alto: 9.5, spesso: 2.1, seme: 4, piede: [T.suolo(-mz, 0), T.suolo(mz, 0)] }), mat); a.castShadow = a.receiveShadow = true; T.o.add(a); G.add(T.o)
     for (const l of [-1, 1]) { const [x, z] = T.mondo(l * (mz + 0.4), 0); V.ostacoli.push([x, z, 3.6]) } }
@@ -29,5 +32,5 @@ export function creaSassi({ V, G, altezza, mondo }) {
     for (const [s, l, r] of giganti) { const p = V.posto(s - 1, l - Math.sign(l) * (r + 0.7)), B = { solidi: [], teli: [] }, giro = Math.atan2(-p.tx, -p.tz); vela(B, [0, 0, 0], { alto: 2.7, largo: 0.6, verso: Math.sign(l), fondo: '#ff7a1a', sopra: '#ffffff' })
       for (const g of [...B.solidi, ...B.teli]) g.applyMatrix4(new THREE.Matrix4().makeRotationY(giro).setPosition(p.x, altezza(p.x, p.z), p.z)); S.solidi.push(...B.solidi); S.teli.push(...B.teli) }
     G.add(fondi(S.solidi), new THREE.Mesh(mergeGeometries(S.teli), stampa())) }
-  return {}
+  return { anima }
 }

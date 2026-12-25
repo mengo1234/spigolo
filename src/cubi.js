@@ -35,7 +35,7 @@ const STILE = `#cuboBox{--l:clamp(104px,27vmin,210px);position:absolute;z-index:
 #cuboBox .fig{width:64%;margin-top:-2%}#cuboBox .fig svg{width:100%;fill:none;stroke:#fff;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;display:block}#cuboBox .fig circle{fill:#fff;stroke:none}#cuboBox b{font:700 calc(var(--l)*.2)/.95 var(--t,sans-serif);text-shadow:0 3px 0 rgba(0,0,0,.3);text-wrap:balance}
 #cuboBox .n{position:absolute;left:-14px;top:-14px;min-width:1.5em;border-radius:1em;background:#fff;color:#0b2a52;font:700 calc(var(--l)*.27)/1.45 var(--t,sans-serif);box-shadow:0 4px 0 rgba(4,17,40,.4)}#cuboBox .n:empty{display:none}#cuboBox.carico{outline:6px solid #ffd24a;outline-offset:2px}
 .inPausa #cuboBox,.cartina #cuboBox,.seggiovia #cuboBox{opacity:0}
-@media (orientation:landscape){#cuboBox{--l:clamp(92px,24vmin,200px);top:auto;bottom:calc(112px + var(--giu,0px))}#cuboBox .fig{width:52%}#cuboBox .ico2{width:52%}}`
+@media (orientation:landscape){#cuboBox{--l:clamp(92px,24vmin,200px);top:auto;bottom:calc(18px + var(--giu,0px))}#cuboBox .fig{width:52%}#cuboBox .ico2{width:52%}}`
 
 export class Cubi {
   constructor({ scena, altezza, posti, polvere, gente, sorprese, urto }) {
@@ -161,7 +161,7 @@ export class Cubi {
     if (h) {
       h.t += dt; const O = OGGETTI[h.id], libero = !d.caduta && !d.trick && h.t > 0.35
       let via = null
-      if (S.demo) { if (h.t > 2.2 && (O.gesto !== 'lancio' || this.bersaglio(d) || h.t > 6)) via = { mano: 'D' } } else if (libero) via = this.gesti.leggi(S.m, O.gesto); else this.gesti.azzera()
+      if (S.demo) { if (h.t > 2.2 && (O.gesto !== 'lancio' || this.bersaglio(d) || h.t > 6)) via = { mano: 'D' } } else if (libero) { via = this.gesti.leggi(S.m, O.gesto); if (via?.gesto === 'ruggito') S.mani = -0.8 } else this.gesti.azzera()
       const l = this.gesti.caricata ?? 'D'; this.box?.classList.toggle('carico', !!this.gesti.caricata)
       const m = this.mani[h.id], p = A.mano?.(l === 'S' ? 0 : 1); for (const q of Object.values(this.mani)) q.visible = q === m && !!p && !d.caduta
       if (p) { m.position.copy(p); m.position.y += h.id === 'pallone' ? 0.24 : 0.12; m.rotation.y = this.t * (h.id === 'yeti' ? 3 : 0.6) }

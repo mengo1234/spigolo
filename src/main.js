@@ -418,7 +418,7 @@ $('minimappa').onclick = () => {
   const salti = parco ? [meta('parco', 'salto', 'Snowpark', '5 salti', () => { gare.lascia(); S.giro.vai(parco.x - parco.tx * 24, parco.z - parco.tz * 24, Math.atan2(parco.tx, -parco.tz)); arriva() })] : []
   const corse = gare.lista.map((g) => { const meglio = io.record[`aperta:${g.nome}`]; return meta('gara', 'gara', g.nome.replace(/^Collegamento /, ''), meglio ? `<b>★ ${decimo(meglio)} s</b>` : `${g.tipo} · ${Math.round(g.lunga)} m`, () => { const P = gare.posto(g, -11); gare.lascia(); gare.tregua = 0; S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); arriva() }) })
   const giochi = S.R.extra.giochi, segreti = giochi.mete().map((q) => { const meglio = io.record[`segreto:${q.id}`], b = meta('segreto', 'stella', q.nome, meglio ? `<b>★ ${decimo(meglio)} s</b>` : `${q.lunga} m`, () => { gare.lascia(); giochi.percorsi.lascia(); S.giro.vai(...q.vai); arriva() }); b.firstElementChild.replaceWith(q.icona()); return b })
-  $('partenze').replaceChildren(fila('Impianti', impianti), fila('Percorsi segreti', segreti), fila('Gare e snowpark', [...salti, ...corse]))
+  $('partenze').replaceChildren(fila('Impianti', impianti), ...(innerWidth > innerHeight && innerHeight < 600 ? [fila('Percorsi segreti, gare e snowpark', [...segreti, ...salti, ...corse])] : [fila('Percorsi segreti', segreti), fila('Gare e snowpark', [...salti, ...corse])]))
   disegnaCartina()
 }
 $('chiudiCartina').onclick = () => riprendi()

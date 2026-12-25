@@ -3,7 +3,7 @@ import { Percorsi, VIE } from './percorsi-segreti.js'
 import { Zampillo, figura } from './percorsi-porte.js'
 import { COLORI, DISEGNI, bollino } from './segnali.js'
 import { SuoniGioco } from './suoni-gioco.js'
-import { Polvere } from './mondo.js'
+import { Nevischio } from './nevischio.js'
 import { Pedane, posti } from './pedane.js'
 import { Cubi, OGGETTI } from './cubi.js'
 
@@ -17,7 +17,7 @@ export class Giochi {
   arreda({ altezza, libero, gare, sorprese, mappa, percorsi, gente }) {
     const { M, percorsi: P } = this, scena = M.scena
     this.altezza = altezza; this.sorprese = sorprese
-    this.nevischio = new Polvere(scena, 420, { durata: 0.75, peso: 3.2, attrito: 1.5, grande: 220, opaco: 0.8 })
+    this.nevischio = new Nevischio(scena, M, 500)
     P.polvere = this.nevischio; P.arreda(scena); this.zampillo = new Zampillo(scena)
     this.segni = P.lista.map((V) => { const b = bollino(V.id); b.visible = false; scena.add(b); return b })
     this.sullaCartina(mappa)
@@ -33,16 +33,20 @@ export class Giochi {
   }
   /** Sulla cartina: la linea tratteggiata e il medaglione della porta. */
   sullaCartina(mappa) {
-    const c = mappa.base.getContext('2d')
+    const prima = mappa.tracciati.bind(mappa)
+    mappa.tracciati = (c, u) => { prima(c, u); this.linee(mappa, c, u) } // la cartina grande si ridisegna a fuoco ogni volta
+    this.linee(mappa, mappa.base.getContext('2d'), 1)
+  }
+  linee(mappa, c, u) {
     for (const V of this.percorsi.lista) {
-      c.save(); c.lineCap = 'round'; c.setLineDash([1, 7]); c.strokeStyle = '#fff'; c.lineWidth = 6; const via = () => { c.beginPath(); for (let i = 0; i <= V.n; i += 3) c[i ? 'lineTo' : 'moveTo'](...mappa.P([V.X[i], V.Z[i]])); c.stroke() }
-      via(); c.strokeStyle = V.colore; c.lineWidth = 4; via(); c.restore()
-      const [x, y] = mappa.P([V.X[0], V.Z[0]]); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 14, 0, 7); c.fill(); c.fillStyle = V.colore; c.beginPath(); c.arc(x, y, 12, 0, 7); c.fill()
-      c.save(); c.translate(x - 15.4, y - 15.4); c.scale(0.24, 0.24); figura(c, V.id); c.restore()
+      c.save(); c.lineCap = 'round'; c.setLineDash([u, 7 * u]); c.strokeStyle = '#fff'; c.lineWidth = 6 * u; const via = () => { c.beginPath(); for (let i = 0; i <= V.n; i += 3) c[i ? 'lineTo' : 'moveTo'](...mappa.P([V.X[i], V.Z[i]])); c.stroke() }
+      via(); c.strokeStyle = V.colore; c.lineWidth = 4 * u; via(); c.restore()
+      const [x, y] = mappa.P([V.X[0], V.Z[0]]); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 14 * u, 0, 7); c.fill(); c.fillStyle = V.colore; c.beginPath(); c.arc(x, y, 12 * u, 0, 7); c.fill()
+      c.save(); c.translate(x - 15.4 * u, y - 15.4 * u); c.scale(0.24 * u, 0.24 * u); figura(c, V.id); c.restore()
     }
   }
   /** Per i pulsanti della cartina: nome e dove ti porta. */
-mete() { return this.percorsi.lista.map((V) => ({ id: V.id, nome: V.nome, lunga: Math.round(V.lunga / 10) * 10, vai: this.percorsi.davanti(V, 20), icona: () => { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.cssText = 'width:38px;height:38px'; const x = c.getContext('2d'); x.scale(0.75, 0.75); x.fillStyle = V.colore; x.beginPath(); x.arc(64, 64, 63, 0, 7); x.fill(); figura(x, V.id); return c } })) }
+  mete() { return this.percorsi.lista.map((V) => ({ id: V.id, nome: V.nome, lunga: Math.round(V.lunga / 10) * 10, vai: this.percorsi.davanti(V, 20), icona: () => { const c = document.createElement('canvas'); c.width = c.height = 96; c.className = 'ico'; const x = c.getContext('2d'); x.scale(0.75, 0.75); x.fillStyle = V.colore; x.beginPath(); x.arc(64, 64, 63, 0, 7); x.fill(); figura(x, V.id); return c } })) }
 
   passo(S, dt, A) {
     const d = S.d, P = this.percorsi, gara = this.gara; A.gioco ??= new SuoniGioco(A.suono); const G = A.gioco
@@ -50,11 +54,12 @@ mete() { return this.percorsi.lista.map((V) => ({ id: V.id, nome: V.nome, lunga:
     const T = P.attiva; G.rombo(T?.V.id === 'slavina' && T.preso === false ? T.forza ?? 0.1 : T?.preso ? 0.4 : 0)
     if (T?.dentro && Math.random() < dt * 0.9) G.goccia()
     d.scossa = Math.max(0, (d.scossa ?? 0) - dt * 2.2); d.regia ??= (pos, mira) => this.regia(d, pos, mira)
+    if (this.grida && (this.grida = Math.max(0, this.grida - dt)) === 0 && T) A.avviso('Giù a uovo!', '', 1800) // prima la vedi, poi la scritta: non deve coprirla
     if (T?.sguardo) T.sguardo = T.sguardo < 1.9 ? T.sguardo + dt : 0
     if (T) for (const b of S.R.extra.segnali.partenze) b.visible = false // dentro un percorso i cartellini delle gare distraggono
     const f = this.pedane.passo(dt, d); if (f) { G.pedana(); A.avviso('Folata!', 'bene', 1000) }
     for (const e of this.cubi.passo(dt, S, A, G)) this.cubo(e, S, A, G)
-    this.nevischio.aggiorna(dt, innerHeight * this.M.r.getPixelRatio(), 60); this.zampillo.passo(dt, d)
+    this.nevischio.passo(dt, d); this.zampillo.passo(dt, d)
     P.lista.forEach((V, i) => { const b = this.segni[i], l = Math.hypot(d.x - V.X[0], d.z - V.Z[0]); b.visible = !gara && !T && l > 26 && l < 420; if (b.visible) { b.position.set(V.X[0], this.altezza(V.X[0], V.Z[0]) + 9.5, V.Z[0]); b.userData.metri(l); b.material.opacity = Math.min(1, (420 - l) / 110 + 0.2) } })
     if (this.tinta !== T?.V) { this.tinta = T?.V; const b = document.getElementById('garaBox'); if (b) b.style.background = T ? T.V.colore : '' }
     return P.riquadro()
@@ -68,7 +73,7 @@ mete() { return this.percorsi.lista.map((V) => ({ id: V.id, nome: V.nome, lunga:
       for (const v of [pos, mira]) { const x = v.x - d.x, z = v.z - d.z; v.x = d.x + x * c - z * s; v.z = d.z + x * s + z * c }
       pos.y += (Math.max(y + 1.3, this.altezza(pos.x, pos.z) + 1.3) - pos.y) * k
       // guarda il fronte che arriva, non i tuoi piedi
-      const F = T.V.posto(T.V.vivo.f ?? 0), yF = this.altezza(F.x, F.z) + 5, L = Math.hypot(F.x - pos.x, F.z - pos.z) || 1; mira.x += (pos.x + (F.x - pos.x) / L * 9 - mira.x) * k; mira.z += (pos.z + (F.z - pos.z) / L * 9 - mira.z) * k; mira.y += (pos.y + (yF - pos.y) / L * 5.6 - mira.y) * k
+      const F = T.V.posto((T.V.vivo.f ?? 0) + 12), yF = this.altezza(F.x, F.z) + 5, L = Math.hypot(F.x - pos.x, F.z - pos.z) || 1; mira.x += (pos.x + (F.x - pos.x) / L * 9 - mira.x) * k; mira.z += (pos.z + (F.z - pos.z) / L * 9 - mira.z) * k; mira.y += (pos.y + (yF - pos.y) / L * 5.6 - mira.y) * k
     }
     if (f > 0.02) { const t = performance.now() / 1000; mira.x += Math.sin(t * 47) * 0.3 * f; mira.y += Math.sin(t * 61 + 1) * 0.34 * f; pos.y += Math.sin(t * 39 + 2) * 0.12 * f }
   }
@@ -84,7 +89,7 @@ mete() { return this.percorsi.lista.map((V) => ({ id: V.id, nome: V.nome, lunga:
   racconta(e, S, A, G) {
     const V = e.V, chiave = `segreto:${V.id}`
     if (e.tipo === 'entra') { G.segreto(); A.avviso(V.nome, 'bene', 2400); A.voce.di(`${V.nome}. ${V.invito}`, { forza: false }) }
-    else if (e.tipo === 'stacco') { G.crepa(); A.avviso('VALANGA! Giù a uovo!', '', 2600); A.voce.di('Valanga! Scappa, giù a uovo!') }
+    else if (e.tipo === 'stacco') { G.crepa(); this.grida = 1.5; A.voce.di('Valanga! Scappa, giù a uovo!') }
     else if (e.tipo === 'preso') G.crepa()
     else if (e.tipo === 'giu') { A.avviso('Tronco! Piegati!', 'info', 1900); A.suono.nota(784, 0.12); A.voce.di('Giù!') }
     else if (e.tipo === 'sotto') { A.avviso('Passato sotto!', 'bene', 1300); A.suono.bene() }

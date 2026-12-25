@@ -7,7 +7,7 @@ const mano = (B, l) => { const a = B['sopra' + l], b = B['sotto' + l]; return [0
 
 export class Gesti {
   constructor() { this.azzera() }
-  azzera() { this.storia = []; this.carica = { S: null, D: null }; this.dopo = 0; this.tieni = 0; this.ultimo = null }
+  azzera() { this.storia = []; this.carica = { S: null, D: null }; this.dopo = 0; this.tieni = 0; this.fatto = false; this.ultimo = null }
 
   /** Una lettura nuova del corpo. Restituisce { gesto, mano } nell'istante in cui il gesto cerca() si compie. */
   leggi(m, cerca) {
@@ -19,15 +19,16 @@ export class Gesti {
     if (cerca === 'lancio') return this.lancio(q, m)
     let si = false
     if (cerca === 'sorso') si = !m.polsiSu && ['S', 'D'].some((l) => this.bocca(q, m, l))
-    else if (cerca === 'ruggito') si = !m.polsiSu && Math.min(m.manoS.alta, m.manoD.alta) > 0.85 && Math.min(m.manoS.larga, m.manoD.larga) > 0.3
+    else if (cerca === 'ruggito') si = Math.min(m.manoS.alta, m.manoD.alta) > 0.85 && Math.min(m.manoS.larga, m.manoD.larga) > (m.polsiSu ? 0.45 : 0.3) // larghe anche sopra la testa: strette in alto è la pausa
+    if (!si) this.fatto = false; else if (this.fatto) return null // prima di rifarlo bisogna riabbassare le mani
     this.tieni = si ? this.tieni + dt : Math.max(0, this.tieni - dt * 2)
-    if (this.tieni > (cerca === 'sorso' ? 0.32 : 0.28) && q.t > this.dopo) { this.tieni = 0; this.dopo = q.t + 900; return { gesto: cerca, mano: q.aS > q.aD ? 'S' : 'D' } }
+    if (this.tieni > (cerca === 'sorso' ? 0.32 : 0.28) && q.t > this.dopo) { this.tieni = 0; this.fatto = true; this.dopo = q.t + 900; return { gesto: cerca, mano: q.aS > q.aD ? 'S' : 'D' } }
     return null
   }
   /** Una mano sola vicino al viso, l'altra resta giù. */
   bocca(q, m, l) {
     const a = 'a' + l, altra = 'a' + (l === 'S' ? 'D' : 'S'), dentro = (l === 'S' ? 1 : -1) * q[l][0] // verso il centro del corpo
-    return q[a] > 0.88 && q[a] < 1.75 && q[altra] < 0.8 && dentro > -0.06 && dentro < 0.4 && m['mano' + l].v > 0.4
+    return q[a] > 0.84 && q[a] < 1.75 && q[altra] < 0.8 && dentro > -0.06 && dentro < 0.4 && m['mano' + l].v > 0.4
   }
   lancio(q, m) {
     for (const l of ['S', 'D']) {
