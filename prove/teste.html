@@ -1,0 +1,88 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=/src/stile.css><style>body{margin:0;overflow:hidden;background:#222}canvas{display:block;position:static!important}</style><canvas id=c></canvas>
+<script type=module>
+// Teste con casco e occhiali, da vicino, con la luce del gioco; e il controllo degli incastri. Si usa con: node prove/caschi.mjs
+import * as THREE from 'three'
+import '../src/scena.js'
+import { Aperto } from '../src/aperto.js'
+import { Sciatore, posaIdeale } from '../src/sciatore.js'
+import { Banco } from '../src/banco.js'
+import { trame } from '../src/sostanze.js'
+import * as K from '../src/caschi.js'
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76
+const A = { r, scena: new THREE.Scene() }; Aperto.prototype.luci.call(A); Aperto.prototype.cielo.call(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, 0.02, 500), SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
+Object.assign(A.sole.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5 }); A.sole.shadow.camera.updateProjectionMatrix(); A.sole.position.copy(SOLE).multiplyScalar(80)
+const T = new Banco(2); T.con('#e4eaf4', 'neve'); T.griglia(40, 40, (u, v) => [(u - 0.5) * 60, 0, (v - 0.5) * 60], { metri: [60, 60], rovescia: true }); s.add(T.maglia(false))
+await document.fonts.load('italic 800 40px "Barlow Condensed"'); trame(); await trame().userData.pronto
+const chi = { tu: new Sciatore('tu'), maestro: new Sciatore('maestro') }; for (const k in chi) { await chi[k].pronto; s.add(chi[k].gruppo); chi[k].gruppo.visible = false; chi[k].applica({ ...posaIdeale(0), piega: 12, bustoAvanti: 8, rotta: 0 }) }
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
+window.K = K
+/** celle: [{ n, chi, casco: [tipo, colori], occhiali: [tipo, colori, dove], v: [az (0 = di fronte), distanza, alzo, fov], fine, brina }] */
+window.foglio = (celle, colonne, w, h) => {
+  const F = document.createElement('canvas'), g = F.getContext('2d'); F.width = colonne * w; F.height = Math.ceil(celle.length / colonne) * h; r.setPixelRatio(1); r.setSize(w, h, false)
+  celle.forEach((q, i) => {
+    const S = chi[q.chi ?? 'tu']; for (const k in chi) chi[k].gruppo.visible = chi[k] === S; K.BRINA.value = q.brina ?? 0.12
+    S.gruppo.rotation.y = (q.gira ?? 0) * Math.PI / 180; S.fine = q.fine ?? 0; S.acconcia({ casco: { tipo: q.casco?.[0] ?? 'monte', colori: q.casco?.[1] ?? {} }, occhiali: q.occhiali === null ? null : { tipo: q.occhiali?.[0] ?? 'sfera', colori: q.occhiali?.[1] ?? {}, dove: q.occhiali?.[2] ?? 'occhi' } })
+    s.updateMatrixWorld(true); const t = S.testa.getWorldPosition(V()), [az, d, alzo = 0.05, fov = 30, su = -0.02] = q.v, a = (az + 180) * Math.PI / 180; c.fov = fov; c.aspect = w / h; c.updateProjectionMatrix(); c.position.set(t.x + Math.sin(a) * d, t.y + su + alzo * d, t.z + Math.cos(a) * d); c.lookAt(t.x, t.y + su, t.z); A.volta.position.copy(c.position); A.sole.target.position.copy(t); A.sole.position.copy(t).addScaledVector(SOLE, 30); A.sole.target.updateMatrixWorld(); r.render(s, c)
+    const X = (i % colonne) * w, Y = Math.floor(i / colonne) * h; g.drawImage(r.domElement, X, Y); if (q.n) { g.font = '600 15px sans-serif'; g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(X, Y + h - 22, g.measureText(q.n).width + 12, 22); g.fillStyle = '#fff'; g.fillText(q.n, X + 6, Y + h - 6) }
+  })
+  return F.toDataURL('image/jpeg', 0.92).split(',')[1]
+}
+/** Gli incastri: raggi orizzontali dall'asse della testa, ogni 4° e ogni 4 mm, contro le maglie vere. Restituisce quello che non va. */
+const NA = 90, Y0 = -0.13, NY = 64, PASSO = 0.004
+const raggi = (maglie, minimo = false) => { // il punto più in fuori (o più in dentro) di queste maglie
+  const R = new Float32Array(NA * NY).fill(minimo ? 9 : 0), a = V(), b = V(), c = V()
+  for (const g of maglie) { const P = g.attributes.position, I = g.index; for (let k = 0; k < I.count; k += 3) {
+    a.fromBufferAttribute(P, I.getX(k)); b.fromBufferAttribute(P, I.getX(k + 1)); c.fromBufferAttribute(P, I.getX(k + 2)); const y0 = Math.min(a.y, b.y, c.y), y1 = Math.max(a.y, b.y, c.y)
+    for (let j = Math.max(0, Math.ceil((y0 - Y0) / PASSO)); j < NY && Y0 + j * PASSO <= y1; j++) { const y = Y0 + j * PASSO, q = []; for (const [p, w] of [[a, b], [b, c], [c, a]]) if ((p.y - y) * (w.y - y) < 0) { const t = (y - p.y) / (w.y - p.y); q.push([p.x + (w.x - p.x) * t, p.z + (w.z - p.z) * t]) } if (q.length < 2) continue
+      const g0 = Math.atan2(q[0][0], -q[0][1]); let g1 = Math.atan2(q[1][0], -q[1][1]); if (g1 - g0 > Math.PI) g1 -= Math.PI * 2; if (g0 - g1 > Math.PI) g1 += Math.PI * 2; const d = Math.PI * 2 / NA
+      for (let i = Math.ceil(Math.min(g0, g1) / d); i * d <= Math.max(g0, g1); i++) { const s_ = Math.sin(i * d), c_ = -Math.cos(i * d), ex = q[1][0] - q[0][0], ez = q[1][1] - q[0][1], den = s_ * ez - c_ * ex; if (Math.abs(den) < 1e-9) continue; const r_ = (q[0][0] * ez - q[0][1] * ex) / den, k_ = ((i % NA + NA) % NA) * NY + j; if (r_ > 0) R[k_] = minimo ? Math.min(R[k_], r_) : Math.max(R[k_], r_) } }
+  } }
+  return R
+}
+const maglieDi = (o) => { const l = []; o.traverse((m) => m.isMesh && l.push(m.geometry)); return l }
+const teste = {}
+for (const k in chi) { const S = chi[k], inv = S.testa.matrixWorld.clone(); S.gruppo.updateMatrixWorld(true); inv.copy(S.testa.matrixWorld).invert(); const l = []; S.atleta.gruppo.traverse((o) => { if (!o.isSkinnedMesh || o.userData.tuta || !o.visible) return; const n = o.geometry.attributes.position.count, P = new Float32Array(n * 3), v = V(); o.skeleton.update(); for (let i = 0; i < n; i++) { o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld).applyMatrix4(inv); P.set([v.x, v.y, v.z], i * 3) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(o.geometry.index); l.push(g) }); teste[k] = raggi(l) }
+/** Le proporzioni: larghezze e altezze vere (cm) contro la testa, per ogni casco e occhiale e per ogni corporatura della folla. */
+window.proporzioni = async () => {
+  const out = [], righe = [], cm = (x) => +(x * 100).toFixed(1), sta = (chi, cosa, x, a, b) => { if (x < a || x > b) out.push(`${chi}: ${cosa} ${cm(x)} cm, doveva stare tra ${cm(a)} e ${cm(b)}`) }
+  const largaTesta = Math.max(...Object.values(teste).map((R) => { let w = 0; for (let j = 0; j < NY; j++) if (Y0 + j * PASSO > -0.01) w = Math.max(w, R[Math.round(NA / 4) * NY + j] + R[Math.round(NA * 3 / 4) * NY + j]); return w })), box = (o) => new THREE.Box3().setFromObject(o).getSize(V())
+  righe.push(`testa del giocatore ${cm(largaTesta)}`)
+  for (const t in K.CASCHI) { const F = K.forma(t); let w = 0, l = 0; for (let s_ = 0.3; s_ < 1.6; s_ += 0.05) { w = Math.max(w, F.punto(Math.PI / 2, s_, 0)[0] * 2); l = Math.max(l, F.punto(Math.PI, s_, 0)[2] - F.punto(0, s_, 0)[2]) } righe.push(`${t} ${cm(w)}×${cm(l)}`); sta(t, 'casco largo', w, 0.205, 0.245); sta(t, 'casco lungo', l, 0.255, 0.295) }
+  for (const o in K.OCCHIALI) { const g = K.occhiali(o, {}, 0, { casco: 'monte' }), L = box(lenteDi(g)), sole = K.OCCHIALI[o].stanghette || K.OCCHIALI[o].tonde; L.x += 2 * (K.OCCHIALI[o].telaio ?? 0) * 0.5; L.y += 2 * (K.OCCHIALI[o].telaio ?? 0); righe.push(`${o} ${cm(L.x)}×${cm(L.y)}`); if (sole) { const T = K.OCCHIALI[o].tonde; sta(o, 'lenti larghe', L.x, T ? 0.095 : 0.13, T ? 0.13 : 0.155); sta(o, 'lenti alte', L.y, 0.038, T ? 0.066 : 0.052) } else { sta(o, 'montatura larga', L.x, 0.16, 0.187); sta(o, 'montatura alta', L.y, 0.066, 0.10) } }
+  const { misureTeste } = await import('/src/folla.js'); misureTeste().forEach(({ C, viso, casco, occhiali }, i) => { const n = `corpo ${i}`, T = viso.x1 - viso.x0; righe.push(`${n} testa ${cm(T)}` + (casco ? ` casco ${cm(casco.x1 - casco.x0)}×${cm(casco.z1 - casco.z0)}` : '') + (occhiali ? ` occhiali ${cm(occhiali.x1 - occhiali.x0)}×${cm(occhiali.y1 - occhiali.y0)}` : ''))
+    if (casco) { sta(n, 'casco largo', casco.x1 - casco.x0, T * 1.28, T * 1.52); sta(n, 'casco lungo', casco.z1 - casco.z0, 0.23, 0.30) } if (occhiali) { sta(n, 'montatura larga', occhiali.x1 - occhiali.x0, T * 1.0, T * 1.16); sta(n, 'montatura alta', occhiali.y1 - occhiali.y0, 0.062, 0.10); sta(n, 'lente davanti al viso', occhiali.z1 - 0.084, 0.018, 0.034) } })
+  return { righe, out }
+}
+const lenteDi = (g) => g.children.find((m) => m.material?.customProgramCacheKey?.() === 'lente') ?? g
+window.incastri = () => {
+  const out = [], mm = (x) => (x * 1000).toFixed(1), angolo = (i) => { const a = i / NA * Math.PI * 2; return a > Math.PI ? a - Math.PI * 2 : a }; let quante = 0
+  const caschi = {}; for (const t in K.CASCHI) {
+    const F = K.forma(t), g = K.casco(t, {}, 0), R = raggi(maglieDi(g)), box = [0, 1, 2].map((d) => new THREE.Box3().setFromObject(K.casco(t, {}, d))); caschi[t] = { F, R }
+    for (const d of [1, 2]) for (const e of ['min', 'max']) for (const x of ['x', 'y', 'z']) { const s_ = Math.abs(box[0][e][x] - box[d][e][x]); if (s_ > 0.005) out.push(`${t}: la sagoma da lontano (${d}) cambia di ${mm(s_)} mm (${e} ${x})`) }
+    for (const k in teste) { let peggio = 0, dove = ''; for (let i = 0; i < NA; i++) { const a = angolo(i), giu = K.CASCHI[t].morbide && Math.abs(a) > 1.3 && Math.abs(a) < 2.0 ? K.fondoOrecchio(a) + 0.01 : F.bordo(a) + 0.003; for (let j = 0; j < NY; j++) { const y = Y0 + j * PASSO; if (y < giu || y > 0.09) continue; const s_ = teste[k][i * NY + j] + (Math.abs(a) > 1.3 && Math.abs(a) < 2 ? 0.0065 : 0) - R[i * NY + j]; if (s_ > peggio) { peggio = s_; dove = `${Math.round(a * 57.3)}° y ${mm(y)}` } } } quante++; if (peggio > 0.0005) out.push(`${t} su ${k}: la testa esce di ${mm(peggio)} mm a ${dove}`) }
+  }
+  for (const o in K.OCCHIALI) for (const t in K.CASCHI) { if (t === 'visiera') continue
+    const { F, R } = caschi[t], g = K.occhiali(o, {}, 0, { casco: t }), ger = maglieDi(g), max = raggi(ger); let buco = 0, su = 0, dentro = 0, dd = '', aperto = 0
+    for (let i = 0; i < NA; i++) { const a = angolo(i), q = Math.abs(a), b = F.bordo(a); let alto = -1; for (let j = 0; j < NY; j++) { const y = Y0 + j * PASSO, r_ = max[i * NY + j]; if (!r_) continue; alto = y
+        if (!K.OCCHIALI[o].stanghette && (y > b + 0.003 || q > 1.2 && q < 2.1 && y > -0.05) && q < 3) // dietro la fascia passa apposta sotto il laccetto
+          { const s_ = R[i * NY + j] - r_; if (s_ > dentro) { dentro = s_; dd = `${Math.round(a * 57.3)}° y ${mm(y)}` } } }
+      if (q < 0.75 && !K.OCCHIALI[o].tonde && !K.OCCHIALI[o].stanghette) { aperto = Math.max(aperto, b - alto - PASSO) ; if (alto > b + 0.002) su = Math.max(su, alto - b) } }
+    for (const k in teste) { let m = 0, dv = ''; const min = raggi([ger[ger.length - 1]], true); for (let i = 0; i < NA * NY; i++) if (min[i] < 9 && teste[k][i] - min[i] > m) { m = teste[k][i] - min[i]; dv = `${Math.round(angolo(Math.floor(i / NY)) * 57.3)}° y ${mm(Y0 + (i % NY) * PASSO)}` } quante++; if (m > 0.0005) out.push(`${o} su ${k}: la lente entra nel viso di ${mm(m)} mm a ${dv}`) }
+    quante++; if (dentro > 0.0015) out.push(`${o} con ${t}: entra nel casco di ${mm(dentro)} mm a ${dd}`); if (aperto > 0.011) out.push(`${o} con ${t}: fronte scoperta di ${mm(aperto)} mm`)
+  }
+  return { quante, out }
+}
+/** Le fotografie dell'armadio: un quadretto per capo, in fila, senza sfondo. */
+window.ritratti = async (lato = 144) => {
+  const { ARMADIO } = await import('../src/progressi.js'), { vesti } = await import('../src/guardaroba.js'), tutti = [...ARMADIO.testa, ...ARMADIO.occhiali], F = document.createElement('canvas'), g = F.getContext('2d'); F.width = lato * tutti.length; F.height = lato; r.setPixelRatio(1); r.setSize(lato * 3, lato * 3, false)
+  const cielo = s.background, visti = s.children.filter((o) => o.isMesh || o.isGroup), prima = visti.map((o) => o.visible); s.background = null; r.setClearColor(0, 0); visti.forEach((o) => { o.visible = false }); K.BRINA.value = 0
+  tutti.forEach((q, i) => {
+    const G = new THREE.Group(); s.add(G)
+    if (q.occhiali) G.add(K.occhiali(q.occhiali.tipo, q.occhiali.colori, 0, { casco: 'monte' })); else vesti({ testa: G, sciAddosso: 'cresta', acconcia: ({ casco }) => G.add(K.casco(casco.tipo, casco.colori, 0)) }, { tuta: { c: {} }, sci: { id: 'cresta' }, testa: q })
+    const b = new THREE.Box3().setFromObject(G), m = b.getCenter(V()), a = (180 + 32) * Math.PI / 180, d = 2.2; c.aspect = 1; c.fov = 2 * Math.atan(b.getSize(V()).length() * 0.42 / d) * 57.3; c.updateProjectionMatrix(); c.position.set(m.x + Math.sin(a) * d, m.y + 0.45, m.z + Math.cos(a) * d); c.lookAt(m); A.sole.target.position.copy(m); A.sole.position.set(-14, 16, -20); s.updateMatrixWorld(true); r.render(s, c)
+    g.imageSmoothingQuality = 'high'; g.drawImage(r.domElement, i * lato, 0, lato, lato); s.remove(G)
+  })
+  s.background = cielo; visti.forEach((o, i) => { o.visible = prima[i] }); return F.toDataURL('image/webp', 0.86).split(',')[1]
+}
+window.chi = chi; window.THREE_ = THREE; window.pronto = true
+</script>
