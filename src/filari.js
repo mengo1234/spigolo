@@ -25,7 +25,7 @@ export class Filari {
   regola() { const L = NATURA.alberiLontani, F = PAESAGGIO.boscoLontano; this.u.uSoglie.value.set(L * 0.9, L * 0.99, F * 0.86, F); this.u.uNeve.value = PAESAGGIO.neveSulBosco; this.dove.x = 1e9 }
 
   materiale() {
-    const m = new THREE.MeshLambertMaterial({ map: tramaFilari(PAESAGGIO.tramaBosco), alphaTest: 0.45, ...BORDI, side: THREE.DoubleSide })
+    const m = new THREE.MeshLambertMaterial({ map: tramaFilari(PAESAGGIO.tramaBosco), alphaTest: 0.45, ...BORDI, side: THREE.DoubleSide }); m.userData.insieme = [0, 0]
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, this.u)
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -48,8 +48,7 @@ export class Filari {
           float vicino=1.-smoothstep(uSoglie.y*.95,uSoglie.y*1.9,length(vViewPosition)); verde*=1.+vicino*.45;   // passaggio dolce dai cartelli dei singoli alberi, più innevati
           diffuseColor=vec4(mix(verde,vec3(.62,.68,.78),t.g*mix(uNeve,.35,vicino)*(1.-.5*vS.z)),t.a);`)
         .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(vN+vDestra*lato_*.75+vec3(0.,.25*su,0.),0.)).xyz);')
-        .replace('#include <opaque_fragment>', `outgoingLight-=reflectedLight.directDiffuse*vS.x*.86;   // le ombre delle montagne
-          #include <opaque_fragment>`)
+        
     }
     return m
   }

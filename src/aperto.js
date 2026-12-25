@@ -12,7 +12,7 @@ import { MISURE } from './misure.js'
 import { cartelliPiloni, cannoni } from './arredo.js'
 import { inverno } from './ombre.js'
 import { creaRifugio } from './rifugio.js'
-import { appoggia, urtoMuri } from './appoggio.js'
+import { appoggia, cumuli, urtoMuri } from './appoggio.js'
 import { Paese, posaRifugi, livella } from './paese.js'
 import { Paesaggio, scaricaPaesaggio, GLSL_ROCCIA } from './paesaggio.js'
 import { Contatti, GLSL_CONTATTI } from './contatti.js'
@@ -191,7 +191,7 @@ export class Aperto {
 
   // ───────── La neve vicina, a tasselli
   materialeNeve() {
-    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.86, 0.9, 0.955), roughness: 0.8, metalness: 0, envMapIntensity: 0.55 })
+    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.87, 0.885, 0.912), roughness: 0.8, metalness: 0, envMapIntensity: 0.55 }); m.userData.insieme = [0, 0] // la neve è la terra di tutti: le altre cose si adattano a lei
     m.onBeforeCompile = (s) => {
       s.uniforms.uSole = { value: SOLE }; Object.assign(s.uniforms, this.contatti.U, { uNeve: { value: tramaNeve() }, uGneiss: { value: tramaGneiss() }, uNeveFine: NEVE_FINE })
       for (const n of ['uRoccia', 'uRumore', 'uMappa', 'uMappaDa', 'uMappaDim', 'uLago', 'uBosco', 'uBoscoDa', 'uBoscoDim']) s.uniforms[n] = this.paesaggio.U[n]
@@ -213,7 +213,8 @@ export class Aperto {
           vec3 pd=piede(vM.xz);                                          // tronchi, massi e pali vicini: pendenza e ombra al piede
           vec4 carta=texture2D(uMappa,(vM.xz-uMappaDa)/uMappaDim);        // roccia, dentro la pista, dal mezzo, pietrisco
           float marg=carta.g*10.-6., dstm=carta.b*48.-24.;
-          float lat=vD.x, bt=smoothstep(-.4,.7,marg), dst=length(vViewPosition);
+          float dst=length(vViewPosition); marg+=(texture2D(uRumore,vM.xz/9.).r-.5)*mix(.9,2.2,smoothstep(20.,120.,dst))+(texture2D(uRumore,vM.xz/2.7).g-.5)*.6;   // il ciglio lo fa il gatto, non il righello
+          float lat=vD.x, bt=smoothstep(-.7,1.,marg);
           float fr=1.-smoothstep(-2.8,-.6,marg), ciglio=exp(-pow((marg+.9)/.8,2.)), qui=1.-smoothstep(25.,110.,dst);   // neve fresca, e la neve spinta sul ciglio
           vec3 nm=normalize(vN); float ripido=1.-nm.y;
           vec4 ru=texture2D(uRumore,vM.xz/53.);
@@ -250,18 +251,18 @@ export class Aperto {
             vec2 cu=neveTrama(vM.xz,13.,riparo); diffuseColor.rgb*=1.+fr*qui*vec3(.34,.25,.12)*clamp(dot(cu,vec2(-.62,.55)),-.3,.3);      // le conche fra un accumulo e l'altro, azzurrine
           }
           // la pista battuta si deve capire da lontano: passate del gatto, bordo morbido, e il fuori pista più freddo e mosso
-          float via=smoothstep(-.35,.5,marg), lontano=smoothstep(12.,80.,dst), fc=dstm/4.6;
+          float via=smoothstep(-1.1,1.3,marg), lontano=smoothstep(12.,80.,dst), fc=dstm/4.6;
           float passata=clamp(sin(fc*3.14159)*4.,-1.,1.)*(1.-smoothstep(.2,.6,fwidth(fc)));
           diffuseColor.rgb*=1.+via*.035*passata*(.35+.65*lontano);
           diffuseColor.rgb*=mix(vec3(1.),vec3(1.03,1.018,.995),via*lontano);
-          diffuseColor.rgb*=mix(vec3(1.),vec3(.845,.885,.955),(1.-via)*lontano*(1.-.5*vD.z));
+          diffuseColor.rgb*=mix(vec3(1.),vec3(.925,.94,.968),(1.-via)*lontano*(1.-.5*vD.z));
           diffuseColor.rgb*=1.-(1.-via)*lontano*.065*smoothstep(.42,.75,texture2D(uRumore,vM.xz/190.).b)*vec3(1.,.75,.45);
-          diffuseColor.rgb*=1.-(1.-smoothstep(0.,max(.9,fwidth(marg)*1.7),abs(marg+.45)))*.14*lontano*vec3(1.,.8,.45);
+          diffuseColor.rgb*=1.-(1.-smoothstep(0.,max(.9,fwidth(marg)*1.7),abs(marg+.45)))*.08*lontano*vec3(1.,.8,.45);
           // sui dossi ventati la neve e' sottile: spuntano sassi e ciuffi d'erba secca
           if(dst<160. && fr>.5){ vec4 r5=texture2D(uRumore,vM.xz/2.3), r6=texture2D(uRumore,vM.xz/37.), r9=texture2D(uRumore,vM.zx/.62);   // stesso disegno in src/alberi.js, ventata()
-            float dosso=smoothstep(.52,.66,r6.r*.7+r6.b*.3)*smoothstep(.02,.05,ripido)*(1.-smoothstep(.16,.24,ripido))*(1.-smoothstep(.1,.3,vD.z))*(1.-smoothstep(90.,160.,dst))*(1.-smoothstep(-5.9,-5.4,marg))*smoothstep(-60.,60.,vM.y);
-            float v5=r5.a*.55+r5.g*.45+dosso*.10, spunta=smoothstep(.585,.66,v5+(r9.g-.5)*.26)*dosso; spoglio=spunta;
-            diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.83,.77),smoothstep(.50,.66,v5)*dosso*.8);      // sotto un velo di neve si intuisce il prato
+            float dosso=smoothstep(.58,.74,r6.r*.7+r6.b*.3)*smoothstep(.02,.05,ripido)*(1.-smoothstep(.16,.24,ripido))*(1.-smoothstep(.1,.3,vD.z))*(1.-smoothstep(90.,160.,dst))*(1.-smoothstep(-5.9,-5.4,marg))*smoothstep(-60.,60.,vM.y);
+            float v5=r5.a*.55+r5.g*.45+dosso*.10, spunta=smoothstep(.585,.70,v5+(r9.g-.5)*.34)*dosso*(.55+.45*r9.b); spoglio=spunta;
+            diffuseColor.rgb*=mix(vec3(1.),vec3(.90,.875,.83),smoothstep(.44,.66,v5)*dosso*.8);      // sotto un velo di neve si intuisce il prato
             diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.36,.27,.14),vec3(.17,.135,.085),smoothstep(.35,.65,r9.a))*(.7+.6*r9.r),spunta*.92); }
           // il pietrisco sotto le rocce: punte scure che bucano la neve
           if(carta.a>.02 && dst<220.){ vec4 r7=texture2D(uRumore,vM.xz/3.1), r8=texture2D(uRumore,vM.zx/1.3); float grana=1.-smoothstep(35.,110.,dst);
@@ -294,7 +295,8 @@ export class Aperto {
             float br=pow(max(dot(normalize((viewMatrix*vec4(gm,0.)).xyz),H),0.),260.)*step(.8-.18*(1.-smoothstep(-2.8,-.6,vD.y)),hh(cel+13.1))*(1.-roccia)*(1.-spoglio);
             float diretta=dot(reflectedLight.directDiffuse,vec3(.33));
             outgoingLight+=vec3(1.,.95,.86)*br*9.*(1.-smoothstep(5.,18.,dst))*smoothstep(.12,.5,diretta);
-            outgoingLight+=vec3(.015,.035,.07)*(1.-smoothstep(.0,.45,diretta))*(1.-roccia)*(1.-spoglio); }
+            // controsole la luce entra nella neve e ne esce appena oltre il bordo: orli e creste si accendono invece di finire di colpo
+            float lu=dot(normal,directionalLights[0].direction), contro=pow(max(0.,dot(-V,directionalLights[0].direction)),3.); outgoingLight+=diffuseColor.rgb*directionalLights[0].color*insGrande*vec3(.92,.98,1.05)*(1.-roccia)*(1.-spoglio)*(.012+.075*contro)*smoothstep(-.45,.05,lu)*(1.-smoothstep(.05,.55,lu)); }
           #include <opaque_fragment>`)
     }
     return m
@@ -408,6 +410,10 @@ export class Aperto {
       for (const capo of ['valle', 'monte']) this.scena.add(I.posaStazione(imp, capo))
     }
     this.innevamento()
+    // la neve al piede di piloni e cannoni è quella del terreno (src/appoggio.js), non un mucchietto appoggiato sopra
+    for (const imp of this.impianti) imp.piedi?.removeFromParent()
+    this.cumuli = cumuli(this, [...this.impianti.flatMap((i) => i.piloni.map((p) => ({ x: p.x, z: p.z, r: 0.62, alto: 0.46, largo: 2.3, zoccolo: [1.08, 0.24] }))), ...this.cannoni.flatMap((c) => c.lista.map((p) => ({ x: p.x, z: p.z, r: 0.4, alto: 0.32, largo: 1.6, zoccolo: [0.6, 0.12] })))])
+    this.scena.add(...this.cumuli)
   }
 
   /** Lance e cannoni lungo gli impianti, sul bordo delle piste e mai in mezzo. */
@@ -480,7 +486,8 @@ export class Aperto {
     this.aggiornaNeve(x, z)
     const passo = Math.hypot(x - this.ultimo.x, z - this.ultimo.z)
     if (passo > 14) { this.ultimo.set(x, 0, z); this.segni?.aggiorna(x, z) }
-    this.boschi.aggiorna(camera, t)
+    this.boschi.tocca(x, y, z, t); this.boschi.aggiorna(camera, t)
+    if (passo > 14) for (const m of this.cumuli) { const [a, b, r] = m.userData.centro; m.visible = Math.hypot(a - x, b - z) < 190 + r }
     this.aggiornaRifugi(x, z); this.muoviImpianti(x, z, t, y); this.segni?.muovi(x, y, z, t); this.paesaggio.aggiorna(x, z, t); this.contatti.aggiorna(x, z)
     this.ombre.aggiorna(camera, x, y, z); this.suolo.aggiorna(x, z)
   }

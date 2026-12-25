@@ -22,7 +22,7 @@ export const TEMPI = {
 }
 const NOMI = Object.keys(TEMPI.sereno), RITMO = 0.06 / 60 // ore al secondo, mentre si gioca: un'ora ogni diciassette minuti
 const FORZA = 5.2, BILANCIA = [1.104, 1.182, 1.306] // il sole fuori dall'aria, e il bianco della macchina da presa: fisso, così la sera resta calda
-const ESPOSTA = 0.80, NEVE = 0.8, lum = (c) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722
+const ESPOSTA = 0.88, NEVE = 0.8, lum = (c) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722
 const mescola = (a, b, t) => a + (b - a) * t
 /** I tempi vanno mescolati per «quanto si vede», non per metri: da 260 m a 110 km si passa per i valori di mezzo. */
 const fra = (n, a, b, t) => (n === 'foschia' || n === 'valle' ? Math.exp(mescola(Math.log(a), Math.log(b), t)) : mescola(a, b, t))
@@ -107,7 +107,7 @@ export class Cielo {
     LUCE.uRimbalzo.value.set(...terra.map((v, c) => v * NEVE * 0.58 * [1, 0.985, 0.97][c]))
     const E = lum(terra), rif = this.rif ??= E, r = Math.max(1e-3, E / rif), espo = Math.min(3.4, Math.max(0.85, r ** -0.70)); this.esposizione = ESPOSTA * espo
     const vista = r * espo // quanto pare luminosa la neve rispetto al primo pomeriggio
-    LUCE.uGiorno.value.set(vista / espo, mescola(1, 2.6 / Math.max(1, espo * 0.55), liscio(0.25, 0.8, n)), vista / espo, liscio(0.25, 0.85, n))
+    LUCE.uGiorno.value.set(vista / espo, mescola(0.4, 1.5, liscio(0.25, 0.8, n)), vista / espo, liscio(0.25, 0.85, n))
     const tinta = terra.map((v) => v / Math.max(1e-4, E)), chi = Math.min(1.05, vista ** 0.48); LUCE.uNeveLuce.value.set(...tinta.map((v) => chi * mescola(1, Math.min(1.3, v) ** 0.45, 0.6)))
     LUCE.uRay.value.set(5.0e-6, 10.6e-6, 23.5e-6)
     LUCE.uAria.value.set(1 / T.foschia, 1 / T.valle, 210, -560) // il velo sta in fondo alla valle: a 600 m di dislivello è già sottile
@@ -136,7 +136,7 @@ export class Cielo {
 
   volta() {
     const N = ASPETTO.nubi, m = new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, fog: false, defines: { STRATI: N > 1 ? 5 : 1, NUBI: N },
+      side: THREE.BackSide, depthWrite: false, fog: false, defines: { FILE: N > 1 ? 2 : 1, NUBI: N },
       uniforms: { uSole: { value: this.sole }, uTempo: { value: 0 }, uFoto: { value: 0 }, uSoleC: { value: new THREE.Vector3() }, uSoleVero: { value: new THREE.Vector3() }, uDisco: { value: 1 }, uLunaV: { value: new THREE.Vector3() }, uStelle: { value: 0 }, uVeli: { value: 0 }, ...Object.fromEntries(['uCieloT', 'uSoleV', 'uSoleA', 'uNubi', 'uNubiDove', 'uNubiQ', 'uCubo', 'uRay', 'uAria', 'uRimbalzo'].map((n) => [n, LUCE[n]])) },
       vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=(projectionMatrix*modelViewMatrix*vec4(position,1.)).xyww; }', // in fondo a tutto
       fragmentShader: /* glsl */`
@@ -148,7 +148,7 @@ export class Cielo {
       void main(){
         vec3 r=normalize(d); float y=max(r.y,0.), s=max(dot(r,uSoleVero),0.);
         vec3 fondo=cieloVerso(r), c=fondo;
-        c+=uSoleC*uDisco*(pow(s,18.)*.0045+pow(s,140.)*.016+pow(s,900.)*.09);                       // l'alone: polvere e cristalli attorno al sole
+        c+=uSoleC*uDisco*(pow(s,14.)*.008+pow(s,120.)*.035+pow(s,900.)*.22+pow(s,9000.)*1.6);                       // l'alone: polvere e cristalli attorno al sole
         if(uStelle>.01 && r.y>.0){
           vec3 q=r*190., i=floor(q), f=fract(q)-.5; float h=hh(i); vec3 o=vec3(hh(i+7.),hh(i+13.),hh(i+29.))-.5;
           float st=step(.988,h)*exp(-dot(f-o*.6,f-o*.6)*60.)*(.35+2.6*pow(fract(h*917.),5.))*(.75+.25*sin(uTempo*3.+h*900.));
@@ -161,27 +161,31 @@ export class Cielo {
         #if NUBI > 0
         if(uVeli>.01 && y>.01){ // cirri: ciuffi e fibre a sette chilometri, sparsi, mai a raggiera
           float L=quanto(y,7000.); vec2 p=(r.xz*L+uNubiDove.xy*2.4)/52000.;
-          vec2 pi=(texture2D(uNubi,p*.37+.13).rg-.5)*.22; float zona=smoothstep(.46,.68,texture2D(uNubi,p*.31+.55).g+.10*uVeli);
-          float f=texture2D(uNubi,p*mat2(.86,.5,-.5,.86)+pi).b, v=smoothstep(.34,.92,f)*zona+uVeli*uVeli*.32*smoothstep(.25,.6,texture2D(uNubi,p*.8+pi).r);
+          vec2 pi=(texture2D(uNubi,p*.23+.13).rg-.5)*.10; float zona=smoothstep(.50,.78,texture2D(uNubi,p*.31+.55).g*.8+texture2D(uNubi,p*.9).r*.2+.10*uVeli);
+          float f=texture2D(uNubi,p*mat2(.86,.5,-.5,.86)+pi).b, v=smoothstep(.36,.80,f)*zona*.8+uVeli*uVeli*.32*smoothstep(.25,.6,texture2D(uNubi,p*.8+pi).r);
           float T=exp(-L*uRay.y*.55); c=mix(c,(uSoleC*.115*avanti+uCubo[2]*.20)*T+fondo*(1.-T),clamp(v*uVeli*1.1,0.,.86)*smoothstep(.01,.12,y));
         }
-        if(y>.004){ // cumuli: qualche strato uno sull'altro dà loro la pancia; la luce si conta guardando quanta nuvola c'è verso il sole
-          float base=uNubiDove.z-cameraPosition.y, op=0.; vec3 col=vec3(0.); vec2 dir=r.xz; float L0=quanto(y,base), passo=L0*.0018+.5; vec2 so=uSole.xz/max(uSole.y,.25);
-          for(int i=0;i<STRATI;i++){
-            float a=(float(i)+.5)/float(STRATI), h=a*620., L=quanto(y,base+h); vec2 q=cameraPosition.xz+dir*L;
-            float n=nubeSopra(q)+(texture2D(uNubi,(q+uNubiDove.xy*1.3)/2100.).a-.5)*.115+(texture2D(uNubi,(q+uNubiDove.xy*1.7)/610.).a-.5)*.045*(1.-smoothstep(9e3,3e4,L));
-            float de=smoothstep(uNubiQ.x+a*a*.085,uNubiQ.y+a*a*.085+.03,n); if(de<.004) continue;
-            float verso=0.;
-            #if NUBI > 1
-              verso=max(0.,nubeSopra(q+so*170.)-uNubiQ.x-.02)*5.5+max(0.,nubeSopra(q+so*420.)-uNubiQ.x-.03)*3.8;
-            #else
-              verso=max(0.,n-uNubiQ.x)*3.;
-            #endif
-            float dentro=max(0.,n-uNubiQ.x)*(1.15-a)*5.; float lum=exp(-(verso*(1.1-a*.55)+dentro*.55))*.86+.14*exp(-verso*.35);
-            vec3 k=uSoleC*lum*(.215*avanti+.05)+uCubo[2]*(.16+.17*a)+uRimbalzo*.10*(1.-a);
-            float w=de*(STRATI>1?.52:.92)*(1.-op); col+=k*w; op+=w; if(op>.97) break;
-          }
-          if(op>.003){ vec3 T=exp(-L0*(uRay+uAria.x*.8)*.62); col=col*T+fondo*op*(1.-T); c=c*(1.-op)+col; }
+        // i cumuli: quelli lontani, visti di fianco sopra le creste, stanno su un cilindro (base piatta e testa gonfia); quelli sopra la testa su un piano
+        vec2 V=uNubiDove.xy; float az=atan(r.z,r.x), elS=atan(uSole.y,length(uSole.xz)), azS=atan(uSole.z,uSole.x), daz=atan(sin(azS-az),cos(azS-az)), el=asin(clamp(r.y,0.,1.));
+        vec2 versoSole=normalize(vec2(daz*max(.2,cos(el)),elS-el)+1e-4);
+        for(int k=0;k<FILE;k++){
+          float K=float(k), lon=k==0?46e3:19e3, giu=k==0?.030:.085, su=k==0?.17:.36; if(el<giu*.4||el>su*1.35) continue;
+          vec2 p=vec2(az*(k==0?1.5915:.79577)+K*.37+(V.x-V.y)/lon*.12,el*(k==0?1.75:.92)+K*.21);                    // numeri interi di giri: nessuna cucitura dietro le spalle
+          float massa=texture2D(uNubi,vec2(p.x*.5+.13*K,.31+K*.3+(V.x+V.y)*4e-6)).g, base=giu*(1.+.5*massa), q=(el-base)/(su*(.45+.8*massa)-base);
+          float soglia=uNubiQ.x-.045+K*.02, forma=max(0.,q)*max(0.,q)*.30+(1.-smoothstep(-.10,.05,q))*.6;
+          float n=texture2D(uNubi,p).r*.62+texture2D(uNubi,p*2.3+.4).r*.16+massa*.30-.04, fine=(texture2D(uNubi,p*5.1).a-.5)*.13+(texture2D(uNubi,p*13.).a-.5)*.055; n+=fine-forma;
+          float de=smoothstep(soglia,soglia+.075,n); if(de<.004) continue;
+          float dietro=max(0.,texture2D(uNubi,p+versoSole*.028).r*.62+massa*.30-.04-forma*.7-soglia)*4.6+max(0.,texture2D(uNubi,p+versoSole*.07).r*.62+massa*.30-.04-forma*.5-soglia)*2.6;
+          float pieno=max(0.,n-soglia), lum=exp(-dietro*1.15)*(.62+.38*smoothstep(-.1,.55,q))*(1.-.25*smoothstep(.1,.35,pieno))+.10;
+          vec3 kc=uSoleC*lum*(.20*avanti+.075)+uCubo[2]*(.15+.10*clamp(q,0.,1.))+uRimbalzo*.10*(1.-clamp(q,0.,1.)), T=exp(-lon*(uRay+uAria.x)*.9); kc=kc*T+fondo*(1.-T);
+          c=mix(c,kc,de*smoothstep(giu*.4,giu,el)*.96);
+        }
+        float alta=smoothstep(.24,.42,y);
+        if(alta>.0){
+          float base=uNubiDove.z-cameraPosition.y, L=quanto(y,base); vec2 q=cameraPosition.xz+r.xz*L, so=uSole.xz/max(uSole.y,.3);
+          float n=nubeSopra(q)+(texture2D(uNubi,(q+V*1.3)/2600.).a-.5)*.13+(texture2D(uNubi,(q+V*1.7)/800.).a-.5)*.05, de=smoothstep(uNubiQ.x,uNubiQ.y+.04,n)*alta;
+          if(de>.004){ float pieno=max(0.,n-uNubiQ.x), dietro=max(0.,nubeSopra(q+so*260.)-uNubiQ.x)*3.4+max(0.,nubeSopra(q+so*620.)-uNubiQ.x)*2.2, lum=exp(-dietro-pieno*2.6)*.86+.14;
+            c=mix(c,uSoleC*lum*(.17*avanti+.06)+uCubo[2]*.18+uRimbalzo*.10,de*.95); }
         }
         #endif
         c+=uSoleC*uDisco*smoothstep(.999962,.999985,s)*60.*(1.-step(.5,uFoto));                             // il disco: mezzo grado, come il vero

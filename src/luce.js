@@ -105,7 +105,9 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 					float bagnato = b * uMateria.y * ( 1.0 - smoothstep( su, su + .30 + .3 * g.g, h ) ) * .22;
 					insAO = 1.0 - b * .42 * exp( - max( h, 0.0 ) / .32 ) * ( 1.0 - .5 * max( 0.0, N.y ) );
 					c *= 1.0 - bagnato; neve = max( neve, schizzi ); c = mix( c, vec3( .80, .83, .88 ), neve ); ru = mix( ru, .92, neve ); me *= 1.0 - neve;
-					n = normalize( mix( n, ( viewMatrix * vec4( S, 0.0 ) ).xyz, neve * ( .35 + .5 * ( 1.0 - smoothstep( .0, .10, h ) ) ) ) );
+					float gia = smoothstep( .50, .66, min( c.r, min( c.g, c.b ) ) ) * smoothstep( .12, .3, c.r / max( c.b, .01 ) - .62 ) * smoothstep( - .1, .4, N.y );      // cumuli e berretti di neve si sciolgono nel manto: stessa tinta, stessa pendenza
+					float fonde = max( neve * ( .35 + .5 * ( 1.0 - smoothstep( .0, .10, h ) ) ), b * uMateria.y * gia * ( 1.0 - smoothstep( .03, .55, h ) ) );
+					n = normalize( mix( n, ( viewMatrix * vec4( S, 0.0 ) ).xyz, fonde ) ); c = mix( c, vec3( .80, .815, .845 ), max( 0.0, fonde - neve ) );
 				}
 			}
 		}
@@ -206,6 +208,7 @@ vec3 CustomToneMapping( vec3 color ) {
 // ───────── Il gancio: ogni materiale, mentre si prepara, riceve i numeri della luce
 const PRO = THREE.Material.prototype, propri = new WeakMap(), chiavi = new WeakMap()
 function aggancia(m, s) {
+  if (s.skinning && !m.userData.insieme) { m.userData.insieme = [1, 0] } // chi si muove non si porta dietro la neve del posto
   if (s.insieme_) return; s.insieme_ = true // un materiale che chiama il gancio di un altro non lo riceve due volte
   Object.assign(s.uniforms, LUCE, { uMateria: materia(m) })
   if (m.isMeshBasicMaterial || m.isSpriteMaterial && m.toneMapped) s.fragmentShader = '#define PIATTO\n' + s.fragmentShader

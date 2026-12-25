@@ -186,7 +186,7 @@ export class Paesaggio {
     this.U.uLontano.value = t
   }
   materialeMontagne(cinta) {
-    const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, envMapIntensity: 0.55 })
+    const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, envMapIntensity: 0.55 }); m.userData.insieme = [0, 0] // le ombre delle montagne le mette src/luce.js, a ogni ora
     m.onBeforeCompile = (s) => {
       for (const n of ['uRoccia', 'uRumore', 'uChiome', 'uLontano', 'uLonDa', 'uLonDim', 'uBosco', 'uBoscoDa', 'uBoscoDim', 'uQuota0', 'uNerv']) s.uniforms[n] = this.U[n]
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vM, vNb;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvM=position; vNb=normal;')
@@ -220,7 +220,7 @@ export class Paesaggio {
           float alSole=dot(n0.xz,vec2(-.30,.95));
           float nudo=smoothstep(.30,.62, ripido*1.25+alSole*.62-smoothstep(1500.,2350.,quota)*.34-smoothstep(2300.,2700.,quota)*.5+cresta*.30+nerv*.55+(r2.r-.5)*.34+(r1.g-.5)*.25);
           float roccia=smoothstep(.215,.33,ripido+(r2.r-.5)*.12+(r1.g-.5)*.08+cresta*.24+nerv*.16+mm*.055);
-          vec3 neve=vec3(.80,.85,.94)*(.93+.14*r2.g)*(1.+cresta*.05), col=neve; float scoperto=0.;
+          vec3 neve=vec3(.83,.85,.89)*(.93+.14*r2.g)*(1.+cresta*.05), col=neve; float scoperto=0.;
           if(nudo>.002){
             vec3 erba=mix(vec3(.105,.078,.050),vec3(.235,.180,.112),smoothstep(.3,.7,r2.b)); erba=mix(erba,vec3(.052,.050,.034),smoothstep(.52,.66,r2.a)*.8);   // erba secca, rododendri
             float chiazze=smoothstep(.30,.56,nudo*.62+(r2.a-.5)*.25+fili*.75+nerv*.35+(texture2D(uRumore,vM.xz/41.).a-.5)*.4); scoperto=chiazze; col=mix(col,erba,chiazze*.94);
@@ -243,10 +243,6 @@ export class Paesaggio {
         .replace('#include <normal_fragment_maps>', `
           { vec3 nn=normalize(n0+dn*1.25+vec3(r2.r-.5,0.,r2.g-.5)*.13*(1.-chioma));
             normal=normalize((viewMatrix*vec4(nn,0.)).xyz); }`)
-        .replace('#include <opaque_fragment>', `
-          outgoingLight-=reflectedLight.directDiffuse*l.a*.86;              // le ombre delle montagne
-          outgoingLight+=vec3(.004,.012,.035)*l.a*(1.-scoperto);
-          #include <opaque_fragment>`)
     }
     if (cinta) m.customProgramCacheKey = () => 'cinta'
     return m

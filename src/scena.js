@@ -48,7 +48,7 @@ export class Scena {
     this.modo = 'libero'; this.salta = true; this.ap = mondo; this.giro = giro; this.d = giro.d; this.anima.gioco = true; this.maestro.gruppo.visible = false
     if (this.scenaAp !== mondo.scena) {
       this.scenaAp = mondo.scena; const sole = mondo.volta.material.uniforms?.uSole?.value ?? V(-0.56, 0.47, 0.68).normalize()
-      this.fxAp = new Effetti(mondo.scena, mondo, sole); this.trAp = this.fxAp.tr // main.js alza la matita da qui
+      this.fxAp = new Effetti(mondo.scena, mondo, sole); mondo.spruzzi = this.fxAp.sp; this.trAp = this.fxAp.tr // main.js alza la matita da qui
       this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo)
     }
     mondo.scena.add(this.tu.gruppo); this.fxAp.salto(); this.c.near = 0.4; this.c.far = 32000; this.c.updateProjectionMatrix()

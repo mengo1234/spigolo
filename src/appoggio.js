@@ -57,6 +57,30 @@ export function appoggia(ap, o, { muri, piani = [], sentieri = [], bordo = 1.1, 
   if (sentieri.length) { const s = vialetti(sentieri, (x, z) => forma(x, z).y); s.position.set(o.x, o.y, o.z); s.rotation.y = o.rot; G.add(s) }
   return G
 }
+/** Neve ammucchiata al piede delle cose: è lo stesso manto del terreno (stesso materiale, stessa trama, stessa quota), solo più alto
+ *  vicino all'oggetto, e verso fuori sfuma fino a sparire. Così non c'è un bordo che lo stacca.
+ *  posti: [{ x, z, r (raggio dell'oggetto), alto = .4, largo = 1.6, zoccolo: [raggio, altezza] di un basamento da coprire anche a valle }]. Torna una maglia per ogni zona di 200 m, da aggiungere alla scena. */
+export function cumuli(ap, posti) {
+  const zone = new Map(), terreno = disegnato(ap), LATI = 22, GIRI = [0, 0.1, 0.24, 0.42, 0.64, 0.84, 1], p = {}
+  for (const q of posti) { const k = Math.floor(q.x / 200) + ',' + Math.floor(q.z / 200); if (!zone.has(k)) zone.set(k, []); zone.get(k).push(q) }
+  return [...zone.values()].map((L) => {
+    const P = [], C = [], D = [], I = []
+    for (const { x, z, r, alto = 0.4, largo = 1.6, zoccolo } of L) {
+      const b0 = P.length / 3, centro = terreno(x, z), giro = x * 0.7 + z * 1.3
+      GIRI.forEach((t, j) => { for (let i = 0; i < LATI; i++) {
+        const a = i / LATI * 6.2832, c = Math.cos(a), s = Math.sin(a), contro = 0.5 + 0.5 * (c * -0.8 + s * 0.6) // il vento da ponente ammucchia da una parte e scava dall'altra
+        const R = r * 0.8 + t * largo * (0.8 + 0.5 * contro + 0.16 * Math.sin(a * 2 + giro) + 0.10 * Math.sin(a * 3 - giro * 2)), X = x + c * R, Z = z + s * R
+        const h = alto * (0.45 + 0.75 * contro + 0.15 * Math.sin(a * 3 + giro)) * (1 - liscio(0.02, 0.95, t)) * (1 - 0.25 * (1 - liscio(0, 0.12, t)))
+        const T = terreno(X, Z), piena = zoccolo ? centro + zoccolo[1] - Math.max(0, R - zoccolo[0]) * 0.95 - T : 0, Y = Math.max(h, piena * (1 - liscio(0.9, 1, t)))
+        P.push(X, T + 0.012 + Y, Z); const b = 1 - 0.20 * (1 - liscio(0, 0.22, t)); C.push(b, b, 0.86 * b + 0.14, Math.max(1 - liscio(0.42, 0.97, t), liscio(0.02, 0.10, Y)) * (1 - liscio(0.9, 1, t)))
+        ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
+      } })
+      for (let j = 0; j + 1 < GIRI.length; j++) for (let i = 0; i < LATI; i++) { const a = b0 + j * LATI + i, b = b0 + j * LATI + (i + 1) % LATI, c = a + LATI, d = b + LATI; I.push(a, b, c, b, d, c) }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('dati', new THREE.Float32BufferAttribute(D, 3)); g.setIndex(I); g.computeVertexNormals()
+    const m = new THREE.Mesh(g, neveAttorno(ap)); m.receiveShadow = true; m.renderOrder = -1; m.matrixAutoUpdate = false; g.computeBoundingSphere(); const s = g.boundingSphere; m.userData.centro = [s.center.x, s.center.z, s.radius]; return m
+  })
+}
 /** Nastri con le impronte, stesi sulla neve. */
 export function vialetti(sentieri, quota) {
   const p = [], u = [], c = [], I = []

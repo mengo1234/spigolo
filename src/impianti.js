@@ -65,7 +65,7 @@ export function geometrie() {
   fusto.push([asta([0.1, 0.4, r(0.4) + 0.02], [0.05, H - 0.1, r(H) + 0.02], 0.025, 5), 0x23282e], [scatola(0.34, 0.46, 0.2), CHIARO, 0.05, 2.9, r(2.9) + 0.1])
   const materasso = colorati([[cil(0.56, 0.6, 1.9, 22), 0xffffff, 0, 1.35], [new THREE.TorusGeometry(0.55, 0.045, 5, 22), 0xffffff, 0, 2.29, 0, PI / 2], [cil(0.585, 0.595, 0.05, 22), 0x2a2020, 0, 0.95], [cil(0.572, 0.582, 0.05, 22), 0x2a2020, 0, 1.75]])
   // la neve attorno al plinto: un collare irregolare, più scuro dove tocca il ferro
-  const anelli = [[0.5, 0.42, 0.62], [0.72, 0.4, 0.8], [1.05, 0.3, 0.95], [1.5, 0.13, 1], [2.0, 0.0, 1], [2.5, -0.35, 1]], pos = [], col = [], idx = [], n = 22
+  const anelli = [[0.5, 0.40, 0.74], [0.64, 0.42, 0.86], [0.82, 0.35, 0.95], [1.02, 0.23, 1], [1.28, 0.10, 1], [1.6, -0.04, 1], [2.1, -0.4, 1]], pos = [], col = [], idx = [], n = 30
   anelli.forEach(([q, h, c], i) => { for (let k = 0; k <= n; k++) { const a = k % n / n * 2 * PI, m = 1 + (i ? 0.14 * Math.sin(a * 2 + 1) + 0.09 * Math.sin(a * 5) : 0); pos.push(Math.cos(a) * q * m, h * (1 + 0.25 * Math.sin(a * 3 + 2)), Math.sin(a) * q * m); col.push(0.86 * c, 0.9 * c, 0.955 * c + 0.03 * (1 - c)) } })
   for (let i = 0; i + 1 < anelli.length; i++) for (let k = 0; k < n; k++) { const q = i * (n + 1) + k, w = q + n + 1; idx.push(q, q + 1, w, w, q + 1, w + 1) }
   const neve = new THREE.BufferGeometry(); neve.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); neve.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); neve.setIndex(idx); neve.computeVertexNormals()

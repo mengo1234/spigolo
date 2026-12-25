@@ -24,7 +24,7 @@ export function tramaCielo(L = 512) {
   for (let j = 0; j < L; j++) for (let i = 0; i < L; i++) {
     const u = i / L, v = j / L, a = (pie1(u, v) - 0.5) * 0.30, b = (pie2(u, v) - 0.5) * 0.30, k = (j * L + i) * 4
     // le fibre: lo stesso rumore letto stirato lungo un verso che curva piano
-    const fu = u + a * 0.9, fv = v + b * 1.6, fibra = f[0](fu, fv * 3) * 0.5 + f[1](fu, fv * 4) * 0.3 + f[2](fu, fv * 4) * 0.2
+    const fu = u + a * 0.16, fv = v + b * 0.16, fibra = f[0](fu, fv * 2) * 0.42 + f[1](fu, fv * 3) * 0.33 + f[2](fu, fv * 3) * 0.25
     const q = [massa(u + a * 0.3, v + b * 0.3) * 0.62 + batuffoli(u + a * 0.2, v + b * 0.2) * 0.38, grandi(u + b * 0.3, v + a * 0.3) * 0.8 + batuffoli(v + 0.3, u + 0.1) * 0.2, fibra * 0.72 + fibre(u, v) * 0.28, sfila(u + a * 0.15, v + b * 0.15) * 0.62 + sfila2(u, v) * 0.38]
     for (let c = 0; c < 4; c++) { d[k + c] = q[c]; if (q[c] < min[c]) min[c] = q[c]; if (q[c] > max[c]) max[c] = q[c] }
   }
