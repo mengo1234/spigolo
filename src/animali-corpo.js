@@ -83,7 +83,7 @@ export class Corpo {
     if (!fermo) this.fase = (this.fase + dt / T) % 1
     let toccate = 0; const zF = this.siede
     for (let i = 0; i < 4; i++) {
-      const p = this.piedi[i], G = O.gambe[i], stretto = G.x * k * (1 - 0.45 * liscio(1.2, 4, v)), lz = (G.z - (i > 1 ? 0 : 0)) * k, vx = sn * v, vz = cs * v
+      const p = this.piedi[i], G = O.gambe[i], stretto = G.x * k * (S.corsa === 'lepre' ? (i > 1 ? 1.35 : 0.6) : 1 - 0.45 * liscio(1.2, 4, v)), lz = (G.z - (i > 1 ? 0 : 0)) * k, vx = sn * v, vz = cs * v
       // dove starebbe la zampa se il corpo fosse fermo qui
       const nx = x + cs * stretto + sn * lz, nz = z - sn * stretto + cs * lz; p.tocca = false
       if (this.salta) { p.x = p.x0 = nx; p.z = p.z0 = nz; p.y = p.y0 = suolo(nx, nz) - affonda(nx, nz); p.su = false; p.u = 0; p.alto = 0; continue }

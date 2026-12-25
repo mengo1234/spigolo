@@ -63,10 +63,11 @@ export class Disegno {
     if (guscio) { m.alphaToCoverage = true; m.alphaTest = 0.02 }
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U)
-      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${PIEGA}\n${VARIE}\nuniform vec4 uVento;`)
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${PIEGA}\n${VARIE}\nuniform vec4 uVento; uniform float uBrilla;`)
         .replace('#include <beginnormal_vertex>', `mat4x3 MP=piega(); vec3 pett=normalize(mat3(MP)*verso+vec3(0.,1e-4,0.)); vec3 objectNormal=normalize(mat3(MP)*normal);`)
         .replace('#include <begin_vertex>', `vec3 qui=position*uScatola.w+uScatola.xyz; vec3 transformed=MP*vec4(qui,1.); vChi=chi; vPelo=vec2(pelo.x,pelo.y*12.75); vPett=normalMatrix*pett;
           { vec3 g=normalize(verso), l=normalize(cross(vec3(0.,1.,0.),g)+vec3(1e-4,0.,0.)); vOcchio=vec4(dot(normal,l),dot(normal,cross(g,l)),dot(normal,g),objectNormal.y); }
+          if(uBrilla>0.&&vPelo.y>3.5&&vPelo.y<4.5) transformed+=objectNormal*uBrilla*clamp(-(modelViewMatrix*vec4(transformed,1.)).z-3.,0.,60.)*.0011;   // al buio, da lontano, restano due punti accesi
           vSangue=chi.w*(1.-smoothstep(.25,1.,distance(qui,ferita.xyz)/max(ferita.w,.001)));
           ${guscio ? 'float hG=chi.y, lG=pelo.x*uPelo*length(MP[1]); transformed+=objectNormal*lG*hG*(1.-.40*hG)*.70+pett*lG*hG*(.35+.95*hG)-vec3(0.,.16*lG*hG*hG,0.)+uVento.xyz*lG*hG*hG*(.6+.4*sin(uVento.w+dot(transformed,vec3(9.,5.,7.))));' : ''}`)
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vChi; varying vec2 vPelo; ${VARIE} uniform sampler2D uCiocche; uniform vec3 uIride; uniform float uPupilla, uBrilla;`)
@@ -85,7 +86,7 @@ export class Disegno {
           vec3 brillaO=vec3(0.);
           if(eOcchio>.5){ float R=length(vOcchio.xy), P=length(vec2(vOcchio.x/uPupilla,vOcchio.y*(uPupilla>1.5?1.5:1.)))/.27, raggi=.72+.56*fract(sin(floor(atan(vOcchio.y,vOcchio.x)*14.)*43.7)*91.3);
             vec3 iri=uIride*raggi*(1.1+1.2*smoothstep(.6,.25,R)); iri=mix(vec3(.003),iri,smoothstep(.85,1.12,P)); iri=mix(iri,vec3(.008,.006,.005),smoothstep(.62,.74,R)); diffuseColor.rgb=mix(iri,vec3(.05,.035,.03),smoothstep(.80,.92,R))*(1.-.65*smoothstep(.15,.62,vOcchio.y));
-            brillaO=uBrilla*vec3(.55,.95,.45)*smoothstep(1.3,.4,P*.5)*pow(max(dot(normalize(vViewPosition),normalize(vNormal)),0.),6.); }`)
+            { float verso=max(dot(normalize(vViewPosition),normalize(vNormal)),0.); brillaO=uBrilla*vec3(.75,1.25,.50)*(smoothstep(.25,.9,verso)*2.2+.25); } }`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           vec3 Tp=normalize(vPett-normal*dot(vPett,normal)+vec3(1e-5)), Bp=cross(normal,Tp);
           normal=normalize(normal+ePelo*(Tp*(cio.g-.5)*.42+Bp*((cio.g-.5)*.5+(ciuffo-.55)*.75))+umido*(1.-ePelo)*(Tp*(cio.r-.4)*.5+Bp*(cio.g-.5)*.4));`)
