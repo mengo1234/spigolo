@@ -40,6 +40,8 @@ Se ti serve, unisci quel ramo nel tuo (`git merge origin/claude/<ramo>`); non ri
 
 ### Incroci da rispettare
 - Persone: chi modifica `persone*.js` lo fa sul ramo stoic-mendel; gli altri le usano e basta.
+- In `persone-corpo.js` ci sono già la `banda` della divisa, `taglia` (toglie quello che sta sotto la giacca) e 188 posti; per le macchie `GANCI.push(insanguinaOssa)` invece dell'import diretto. Chi si unisce tiene la versione di stoic-mendel.
+- Caschi e occhiali: un sistema solo, `src/caschi.js`. Da stoic-mendel sono entrati il casco `jet`, gli occhiali `classici`, la lente `ARANCIO`, il cinturino chiuso per chi ha il collo nudo (`mento`) e la correzione delle lenti bianche; `copricapi.js` ha il dettaglio 3 per la folla; `zaini.js` ha `zainoFermo()`. Confronti in `prove/fogli/caschi-confronto-*.jpg`.
 - Animali: si modificano solo su bold-curie.
 - Notte: `notte.js` decide quando e quanto; la luce a quell'ora la calcola `luce.js`, quando c'è.
 - `officina.js` è degli impianti: quello degli edifici prende un altro nome.

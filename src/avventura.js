@@ -122,6 +122,7 @@ export function incontri(S, dt, A) {
     if (corsa) for (const n of S.gente.lista) if (n.vivo && n.stato === 'scia' && S.gente.chiusa(n.x, n.z)) S.gente.spegni(n)
   }
   festa.audio = A.suono; festa.voce = A.voce // l'interruttore con l'altoparlante zittisce anche la festa
+  if (!S.demo && !S.passi && !corsa) festa.ospite(d, dt, A)
   for (const e of gare.passo(dt, d)) {
     if (e.tipo === 'conta') { A.avviso(String(e.n), 'conta', 800); A.suono.nota(523, 0.15) }
     else if (e.tipo === 'via') { A.avviso('Via!', 'bene', 1500); A.suono.nota(523, 0.12); A.suono.nota(1046, 0.3, 0.16, 0.14); A.voce.di('Via!'); A.ombra?.(e.rif) }
