@@ -10,7 +10,7 @@ p.setDefaultNavigationTimeout(150000); p.setDefaultTimeout(150000); await p.goto
 await p.addScriptTag({ type: 'module', url: '/prove/attore.js' }); await p.waitForFunction('window.attore')
 await p.evaluate(async () => { window.T = (await import('/src/trick.js')).TRICK; attore.posa(attore.POSE.dritto) }); p.evaluate(() => __s.avvia(__s.GARE.find((l) => l.id === 'parco')))
 await p.waitForFunction("__s.S?.passo === 'sci'", { timeout: 60000 }); await p.evaluate(() => attore.posa({}))
-await p.waitForFunction("__s.S?.fase === 'scia'", { timeout: 40000 }); await dormi(1500)
+await p.waitForFunction("__s.S?.fase === 'scia' && __s.S.m", { timeout: 40000 }); await dormi(1500)
 await p.evaluate(() => { __s.S.d.cade = false; __s.S.gente?.togli(); __s.S.gente = null })
 // 1) ogni figura, vista dalla fotocamera: la riconosce? e le altre pose no?
 const leggi = () => p.evaluate(() => T.filter((t) => __s.S.m.manoS && t.ok(__s.S.m)).map((t) => t.id).join(',') || '-')
