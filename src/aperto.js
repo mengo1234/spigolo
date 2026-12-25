@@ -9,7 +9,7 @@ import { folla, materialeGente } from './folla.js'
 import { inverno } from './ombre.js'
 import { creaRifugio } from './rifugio.js'
 import { INGOMBRO } from './rifugi-veri.js'
-import { Paese, posaRifugi } from './paese.js'
+import { Paese, posaRifugi, livella } from './paese.js'
 
 const TASS = 160, ALTO = 12.6, BASSO = 8.4, DIST = 2.5, TRA = 19, SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
 export const TINTA = { blu: 0x1160c2, rossa: 0xd3231f, nera: 0x16191d }
@@ -83,7 +83,7 @@ export class Aperto {
     return cubica(riga(-1), riga(0), riga(1), riga(2), b)
   }
   /** La neve: liscia in pista, con cunette e accumuli fuori. */
-  altezza(x, z) { const p = this.piste.vicina(x, z, this._p); return this.grezza(x, z) + this.cunette(x, z, p.margine) }
+  altezza(x, z) { const p = this.piste.vicina(x, z, this._p); return this.grezza(x, z) + (this.celleStrada?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) ? 0 : this.cunette(x, z, p.margine)) }
   cunette(x, z, margine) { const fuori = 1 - smooth(-3, 1, margine), orlo = margine > -5 && margine < 3 ? Math.exp(-(((margine + 1.2) / 1.1) ** 2)) : 0; return fuori * 0.66 * (rumore(x / 11, z / 11) - 0.5) + 0.09 * (rumore(x / 14, z / 14) - 0.5) + orlo * (0.16 + 0.22 * rumore(x / 6, z / 6)) }
   normale(x, z, v = new THREE.Vector3()) { const e = 0.8; return v.set(this.altezza(x - e, z) - this.altezza(x + e, z), 2 * e, this.altezza(x, z - e) - this.altezza(x, z + e)).normalize() }
 
@@ -128,6 +128,7 @@ export class Aperto {
       const libero = M.piste.reduce((m, p) => p.p.reduce((n, [x, z]) => Math.min(n, Math.hypot(x - r.p[0], z - r.p[1])), m), 1e9)
       fai(r.p[0], r.p[1], Math.max(r.raggio ?? 0, Math.min(17, Math.max(11, libero - 4))), 15)
     }
+    livella(this)
   }
 
   /** Quanto è fitto il bosco qui (0–1): sotto il limite degli alberi, fuori da piste, impianti e spiazzi. */

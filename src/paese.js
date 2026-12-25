@@ -127,6 +127,46 @@ const PARCHI = [
   [-262, -1456, 26, 11, -5, 0.6], [358, -1433, 22, 9, 25, 0.6], [1244, 1419, 22, 14, 30, 0.8], [1334, 1343, 16, 11, 30, 0.6],
 ]
 
+/** Le strade in metri del gioco: la spezzata letta dalla mappa diventa una curva morbida, un punto ogni 4 m. */
+let TRACCIATI
+function tracciati() {
+  if (TRACCIATI) return TRACCIATI
+  const fa = (punti, largo) => {
+    const curva = new THREE.CatmullRomCurve3(punti.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal')
+    return { largo, p: curva.getSpacedPoints(Math.max(2, Math.ceil(curva.getLength() / 4))).map((q) => [q.x, q.z]) }
+  }
+  return (TRACCIATI = [
+    ...STRADE.map(([t, largo, ...q]) => { const punti = []; for (let k = 0; k < q.length; k += 2) punti.push(mappa(t, q[k], q[k + 1])); return fa(punti, largo) }),
+    ...STATALE.map((q) => fa(q, 7.5)),
+  ])
+}
+/** Una strada non sale e scende a ogni gobba: se ne liscia il profilo e si porta il terreno (lontano dalle piste) a quel livello. */
+export function livella(mondo) {
+  const M = mondo.M, meglio = new Map(), celle = new Set(), P = {}
+  for (const { p, largo } of tracciati()) {
+    let y = p.map(([x, z]) => mondo.grezza(x, z))
+    for (let giro = 0; giro < 3; giro++) y = y.map((_, k) => { const n = Math.min(9, k, y.length - 1 - k); let t = 0; for (let j = k - n; j <= k + n; j++) t += y[j]; return t / (2 * n + 1) })
+    const m = largo / 2, R = m + 15
+    p.forEach(([x, z], k) => {
+      for (let j = Math.ceil((z - R - M.z0) / M.passo); j <= (z + R - M.z0) / M.passo; j++) for (let i = Math.ceil((x - R - M.x0) / M.passo); i <= (x + R - M.x0) / M.passo; i++) {
+        if (i < 0 || j < 0 || i >= M.w || j >= M.h) continue
+        const d = Math.hypot(M.x0 + i * M.passo - x, M.z0 + j * M.passo - z) - m, n = j * M.w + i, q = meglio.get(n)
+        if (d < 15 && (!q || d < q.d)) meglio.set(n, { d, h: y[k] })
+      }
+      for (let u = -m - 3; u <= m + 3; u += 2) for (let v = -m - 3; v <= m + 3; v += 2) celle.add(Math.floor((x + u) / 4) * 8192 + Math.floor((z + v) / 4))
+    })
+  }
+  for (const [n, { d, h }] of meglio) {
+    const x = M.x0 + (n % M.w) * M.passo, z = M.z0 + Math.floor(n / M.w) * M.passo
+    if (mondo.piste.vicina(x, z, P).margine > -7) continue // sulla neve battuta il pendio resta quello
+    if (mondo.impianti.some((i) => i.annessi.some((a) => Math.abs(x - a.x) < a.D.d / 2 + 4 && Math.abs(z - a.z) < a.D.d / 2 + 4))) continue
+    if (d > 1.5 && (CASE_VERE.some(([a, b, w, p]) => Math.abs(x - a) < Math.max(w, p) / 2 + 4 && Math.abs(z - b) < Math.max(w, p) / 2 + 4) || M.rifugi.some((r) => Math.hypot(x - r.p[0], z - r.p[1]) < 20))) continue
+    const t = Math.min(1, Math.max(0, (d - 4) / 10))
+    mondo.q[n] += Math.max(-4, Math.min(4, h - 0.05 - mondo.q[n])) * (1 - t * t * (3 - 2 * t))
+  }
+  mondo.celleStrada = celle
+}
+
 const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
 
 /** Il disegno delle facciate: dodici strisce alte un piano, larghe quattro finestre (12,8 m). */
@@ -196,13 +236,18 @@ function parete(F, P, a, b, y0, y1, riga, c, c2 = c, sfasa = 0) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u1 = sfasa + Math.max(1, Math.round(L / 3.2)) / 4, v0 = 1 - (riga + 1) / 12 + 0.0012, v1 = 1 - riga / 12 - 0.0012
   F.quad(P(a[0], y0, a[1]), P(b[0], y0, b[1]), P(b[0], y1, b[1]), P(a[0], y1, a[1]), c, c2, [sfasa, v0], [u1, v0], [u1, v1], [sfasa, v1])
 }
-/** Il tetto a due falde col colmo lungo v (davanti–dietro) e lo sporto, spesso, con la neve sopra. */
-function falde(T, P, w, d, y, alzata, hex, sporto = 0.8, neve = true) {
+/** Il tetto a due falde col colmo lungo v (davanti–dietro) e lo sporto, spesso. `neve` 0…1: quanta ne resta dal colmo in giù. */
+function falde(T, P, w, d, y, alzata, hex, sporto = 0.8, neve = 1) {
   const m = w / 2 + sporto, p = d / 2 + sporto, pend = alzata / (w / 2), yg = y - pend * sporto, ym = y + alzata, s = 0.24
-  const orlo = col(hex), sotto = col(0x3a2416), sopra = neve ? col(0xeef3fb) : col(hex, 1.15)
+  const orlo = col(hex), sotto = col(0x3a2416), coperto = +neve, bianco = col(0xeef3fb)
   for (const l of [-1, 1]) {
     const gira = (a, b, c, e, co) => (l > 0 ? T.quad(a, b, c, e, co) : T.quad(e, c, b, a, co))
-    gira(P(l * m, yg + s, p), P(l * m, yg + s, -p), P(0, ym + s, -p), P(0, ym + s, p), sopra)
+    // la falda a fasce: neve dal colmo fin dove è rimasta, sotto si vedono le file di tegole
+    const punto = (f, v) => P(l * m * f, ym + s - (ym - yg) * f, v), fasce = coperto >= 1 ? [0, 1] : [0, ...[1, 2, 3, 4, 5, 6, 7].map((k) => k / 7)]
+    for (let k = 0; k + 1 < fasce.length; k++) {
+      const a = fasce[k], b = fasce[k + 1], nevosa = a < coperto - 0.01
+      gira(punto(b, p), punto(b, -p), punto(a, -p), punto(a, p), nevosa ? bianco : col(hex, k % 2 ? 1.28 : 1.02))
+    }
     gira(P(l * m, yg, -p), P(l * m, yg, p), P(0, ym, p), P(0, ym, -p), sotto)
     gira(P(l * m, yg, p), P(l * m, yg, -p), P(l * m, yg + s, -p), P(l * m, yg + s, p), orlo)
     gira(P(l * m, yg, p), P(l * m, yg + s, p), P(0, ym + s, p), P(0, ym, p), orlo)
@@ -217,26 +262,38 @@ export class Paese {
     this.zone = new Map()
     const annessi = mondo.impianti.flatMap((i) => [...i.annessi.map((a) => [a.x, a.z, Math.max(a.D.w, a.D.d) / 2 - 2]), [i.valle[0], i.valle[1], 9], [i.monte[0], i.monte[1], 9]])
     // i contorni veri di OpenStreetMap; CASE (a occhio) serve a dare tipo e colori, vedi strumenti/edifici.mjs
+    const suolo = { p: [], c: [] }
     for (const [x, z, w, d, g, piani, tipo] of CASE_VERE) {
       const giro = g * Math.PI / 180
       const posto = this.posto(x, z, w, d, giro, annessi)
-      if (posto) this.casa(posto[0], posto[1], w, d, giro, piani, tipo)
+      if (!posto) continue
+      this.casa(posto[0], posto[1], w, d, giro, piani, tipo)
+      if (posto[1] > -700) continue
+      // in fondo valle: il cortile pulito attorno alla casa e, vicino, un pezzo di prato scoperto
+      const [cx, cz] = posto, a = caso(cx, cz), b = caso(cz, cx)
+      this.chiazza(suolo, cx, cz, w / 2 + 3 + a * 2, d / 2 + 3 + b * 2, giro, a > 0.5 ? 0x8f9298 : 0x9d9a92, a * 9, 0.4)
+      if (b > 0.3) for (let k = 0; k < 4; k++) this.chiazza(suolo, cx + (caso(cx, k) - 0.5) * 40, cz + (caso(cz, k + 3) - 0.5) * 40, 2 + caso(a, k) * 3.5, 1.5 + caso(b, k) * 3, caso(cx, k + 7) * 6, caso(cz, k) > 0.5 ? 0xa29c6e : 0xb3a57c, b * 11 + k)
     }
     this.chiesa(...mappa('e', 508, 355), 17 * Math.PI / 180)
     this.cappella(584, 1625, 0.3)
-    for (const [t, largo, ...q] of STRADE) { const punti = []; for (let k = 0; k < q.length; k += 2) punti.push(mappa(t, q[k], q[k + 1])); this.strada(punti, largo) }
-    for (const q of STATALE) this.strada(q, 7.5)
+    for (const t of tracciati()) this.strada(t.p, t.largo)
     for (const q of PARCHI) this.parcheggio(...q)
     // si cuce tutto in poche maglie, una terna per quartiere
     const mappaF = facciate()
     const matF = inverno(new THREE.MeshStandardMaterial({ map: mappaF, vertexColors: true, roughness: 0.85, emissiveMap: mappaF, emissive: 0xffffff, emissiveIntensity: 0.06 }))
-    const matT = inverno(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.05 }))
+    const matT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.05 })
     const matS = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 })
     for (const Z of this.zone.values()) for (const [M, mat, ombra] of [[Z.F, matF, true], [Z.T, matT, true], [Z.S, matS, false]]) {
       if (!M.p.length) continue
       const o = M.maglia(mat); o.castShadow = ombra; o.receiveShadow = true; o.matrixAutoUpdate = false; this.gruppo.add(o)
     }
     this.zone = null
+    if (suolo.p.length) {
+      const g = new THREE.BufferGeometry()
+      g.setAttribute('position', new THREE.Float32BufferAttribute(suolo.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(suolo.c, 4)); g.computeVertexNormals()
+      const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 }))
+      o.receiveShadow = true; o.matrixAutoUpdate = false; o.renderOrder = -1; this.gruppo.add(o)
+    }
     mondo.scena.add(this.gruppo)
   }
 
@@ -308,6 +365,8 @@ export class Paese {
     }
     // quale faccia è il davanti: quella che guarda più a sud
     const facce = [[0, 1, a, b], [1, 0, b, a], [0, -1, a, b], [-1, 0, b, a]].map(([du, dv, largo, via]) => ({ du, dv, largo, via, sud: du * -Math.sin(g) + dv * Math.cos(g) })).sort((m, n) => n.sud - m.sud)
+    // in paese (in fondo valle) molti tetti sono liberi, del tutto o in parte; in quota restano bianchi
+    const sorte = caso(seme, 7), neve = z > -700 ? 1 : sorte < 0.3 ? 0 : sorte < 0.65 ? 0.3 + sorte * 0.6 : 1
     for (let k = 0; k < Math.min(t.balconi, piani - 1); k++) {
       const yb = y + (piani - 1 - k) * hPiano + 0.05
       for (const f of facce.slice(0, tipo === 'albergo' || tipo === 'wsh' || tipo === 'lodge' ? 2 : 1)) {
@@ -317,7 +376,7 @@ export class Paese {
         const M = f.dv < 0 || f.du < 0 ? rovescio(T) : T
         scatola(M, Q, 0, yb, fuori, lu, 0.16, 1.15, col(0x3d2a1b), true)
         scatola(M, Q, 0, yb + 0.62, fuori + 0.54, lu, 0.86, 0.07, col(tipo === 'albergo' || tipo === 'sepp' ? 0x6b4428 : 0x7c5535), true)
-        scatola(M, Q, 0, yb + 1.1, fuori + 0.54, lu + 0.1, 0.1, 0.14, col(0xeef3fb))
+        scatola(M, Q, 0, yb + 1.1, fuori + 0.54, lu + 0.1, 0.1, 0.14, col(neve > 0.5 ? 0xeef3fb : 0x5a3d28))
       }
     }
     if (t.piatto) scatola(T, P, 0, h + 0.2, 0, a + 0.8, 0.4, b + 0.8, col(t.tetto))
@@ -328,7 +387,7 @@ export class Paese {
         const p = P(-a / 2 * l, h, l * b / 2), q = P(a / 2 * l, h, l * b / 2), m = P(0, h + alzata, l * b / 2)
         F.tri(p, q, m, c, c, c, [0, v0 + 0.001], [n, v0 + 0.001], [n / 2, vm - 0.001])
       }
-      falde(T, P, a, b, h, alzata, t.tetto, sporto)
+      falde(T, P, a, b, h, alzata, t.tetto, sporto, neve)
       if (t.pannelli) for (let v = -b / 2 + 2; v < b / 2 - 1; v += 3.4) for (const l of [-1, 1]) {
         const yy = (u) => h + alzata * (1 - Math.abs(u) / (a / 2)) + 0.3, p = [P(l * a * 0.42, yy(a * 0.42), v), P(l * a * 0.1, yy(a * 0.1), v), P(l * a * 0.1, yy(a * 0.1), v + 2.6), P(l * a * 0.42, yy(a * 0.42), v + 2.6)]
         if (l < 0) p.reverse(); Z.S.quad(...p, col(0x16213a))
@@ -418,30 +477,52 @@ export class Paese {
   }
 
   /** Strada spalata: asfalto scuro in mezzo, ai bordi il muretto di neve; segue il terreno. */
-  strada(punti, largo) {
-    const fitti = []
-    for (let k = 0; k + 1 < punti.length; k++) {
-      const [ax, az] = punti[k], [bx, bz] = punti[k + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / 5.5))
-      for (let i = 0; i < n; i++) fitti.push([ax + (bx - ax) * i / n, az + (bz - az) * i / n])
-    }
-    fitti.push(punti[punti.length - 1])
-    const asfalto = col(0x5b5f66), neve = col(0xe6ecf6), m = largo / 2
-    const fianco = [[-m - 1.6, 0.02, neve], [-m - 0.55, 0.66, neve], [-m + 0.15, 0.3, asfalto], [0, 0.34, asfalto], [m - 0.15, 0.3, asfalto], [m + 0.55, 0.66, neve], [m + 1.6, 0.02, neve]]
-    let prima = null
+  strada(fitti, largo) {
+    const m = largo / 2
+    let prima = null, fatta = 0
     for (let k = 0; k < fitti.length; k++) {
       const [x, z] = fitti[k], a = fitti[Math.max(0, k - 1)], b = fitti[Math.min(fitti.length - 1, k + 1)]
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L
       if (this.margine(x, z) > -1.5 - largo / 2) { prima = null; continue } // dove passa una pista, la strada si interrompe
-      const ora = fianco.map(([s, su]) => { const px = x + nx * s, pz = z + nz * s; return [px, this.suolo(px, pz) + su, pz] })
+      const valle = z < -700, q = 0.8 + 0.4 * caso(k, m)   // in paese poca neve ai lati, in quota i muretti dello spazzaneve
+      const bordo = col(valle ? 0xb9b4a8 : 0xe2e8f2, q > 1 ? 1 : 0.94), terra = col(valle ? 0x827a68 : 0xcfd6e2, q), asfalto = col(0x44484f, 0.95 + 0.1 * caso(k, 3))
+      const alto = valle ? 0.34 * q : 0.6 * q
+      const fianco = [[-m - (valle ? 1.5 : 1.8), 0.02, terra], [-m - 0.6, alto, bordo], [-m - 0.05, 0.27, asfalto], [-m * 0.5, 0.33, asfalto], [0, 0.34, asfalto], [m * 0.5, 0.33, asfalto], [m + 0.05, 0.27, asfalto], [m + 0.6, alto, bordo], [m + (valle ? 1.5 : 1.8), 0.02, terra]]
+      const asse = this.mondo.grezza(x, z) // in piano da un bordo all'altro; le banchine di fuori si raccordano al terreno
+      const ora = fianco.map(([s, su, c], i) => { const px = x + nx * s, pz = z + nz * s, giu = this.suolo(px, pz); return { p: [px, i === 0 || i === 8 ? giu + su : Math.max(asse + su, giu + su * 0.4), pz], c } })
+      ora.lato = (s) => { const px = x + nx * s, pz = z + nz * s; return [px, Math.max(asse + 0.375, this.suolo(px, pz) + 0.19), pz] }
       this.occupa(x, z, largo / 2 + 1.5)
-      if (prima) { const S = this.zona(x, z).S; for (let i = 0; i < 6; i++) { // fra il muretto e l'asfalto lo stacco è netto
-        const c1 = i === 2 || i === 3 ? asfalto : neve, c2 = c1
-        S.tri(prima[i], prima[i + 1], ora[i + 1], c1, c2, c2); S.tri(prima[i], ora[i + 1], ora[i], c1, c2, c1) } }
+      if (prima) {
+        const S = this.zona(x, z).S
+        for (let i = 0; i < 8; i++) {
+          const piano = i > 1 && i < 6 // l'asfalto è di un colore solo, lo stacco dai bordi è netto
+          const c0 = piano ? asfalto : ora[i].c, c1 = piano ? asfalto : ora[i + 1].c
+          S.tri(prima[i].p, prima[i + 1].p, ora[i + 1].p, c0, c1, c1); S.tri(prima[i].p, ora[i + 1].p, ora[i].p, c0, c1, c0)
+        }
+        if (largo >= 4.4) { // righe bianche ai lati e, sulle strade larghe, la mezzeria tratteggiata
+          const bianco = col(0xd9dde2), riga = (s, meta) => { const a0 = prima.lato(s - meta), a1 = prima.lato(s + meta), b0 = ora.lato(s - meta), b1 = ora.lato(s + meta); S.quad(a0, a1, b1, b0, bianco) }
+          riga(-m + 0.45, 0.09); riga(m - 0.45, 0.09)
+          if (largo >= 6 && fatta++ % 2 === 0) riga(0, 0.1)
+        }
+      }
       prima = ora
     }
   }
-
-  /** Piazzale sterrato mezzo innevato, con le macchine in fila. */
+  /** Una chiazza senza neve (erba d'inverno, ghiaia, asfalto pulito), sfumata nel bianco intorno. */
+  chiazza(B, x, z, rx, rz, giro, hex, seme, forma = 1) {
+    if (Math.abs(this.suolo(x + rx, z) - this.suolo(x - rx, z)) > rx * 0.7 || Math.abs(this.suolo(x, z + rz) - this.suolo(x, z - rz)) > rz * 0.7) return // sui pendii ripidi la neve resta
+    const P = posa(x, z, giro), spicchi = 22, anelli = [0, 0.35, 0.62, 0.82, 1], tinta = new THREE.Color(hex)
+    const nodo = (a, i) => {
+      const t = (a % spicchi) / spicchi * Math.PI * 2, mosso = 1 + 0.34 * (caso(a % spicchi, seme) - 0.5) + 0.16 * Math.sin(t * 3 + seme), r = anelli[i] * (i ? mosso : 1)
+      const co = Math.cos(t), se = Math.sin(t), [px, , pz] = P(Math.sign(co) * Math.abs(co) ** forma * rx * r, 0, Math.sign(se) * Math.abs(se) ** forma * rz * r), k = 0.93 + 0.14 * caso(px * 0.7, pz * 0.7)
+      return { p: [px, this.suolo(px, pz) + 0.09, pz], c: [tinta.r * k, tinta.g * k, tinta.b * k, i === 4 ? 0 : i === 3 ? 0.5 : 0.88] }
+    }
+    for (let a = 0; a < spicchi; a++) for (let i = 0; i + 1 < anelli.length; i++) {
+      const q = [nodo(a, i), nodo(a, i + 1), nodo(a + 1, i + 1), nodo(a + 1, i)]
+      if (this.margine(q[1].p[0], q[1].p[2]) > -3) continue
+      for (const j of i ? [0, 2, 1, 0, 3, 2] : [0, 2, 1]) { B.p.push(...q[j].p); B.c.push(...q[j].c) }
+    }
+  }
   parcheggio(x, z, w, d, g, pieno) {
     const giro = g * Math.PI / 180, P = posa(x, z, giro), { S, T } = this.zona(x, z), nu = Math.ceil(w / 5), nv = Math.ceil(d / 5)
     const q = (i, j) => { const [a, , b] = P(-w / 2 + w * i / nu, 0, -d / 2 + d * j / nv); return [a, this.suolo(a, b) + 0.16, b] }
