@@ -362,8 +362,8 @@ const leggiCorpo = (c, dt) => (S.fianco ? S.fianco.misura(c, S.d, dt) : S.corpo.
 /** Da quanto è alzata una mano sola. Alzandola esce spesso dall'inquadratura: se si perde mentre era su, vale ancora. */
 function manoSu(g, dt) {
   if (!g?.manoS || !g.manoD || !(g.visto > 0.35) || g.polsiSu || S.d.trick) return 0
-  const M = [g.manoS, g.manoD], q = M.findIndex((h, i) => (h.nota === false ? h.gomito > 1.15 : h.v > 0.3 && h.alta > 1.1) && M[1 - i].alta < 0.75), k = S.unaMano ?? 0
-  const persa = q < 0 && k > 0 && M[S.qualeMano].v < S.vistaMano - 0.004 && M[1 - S.qualeMano].alta < 0.75
+  const M = [g.manoS, g.manoD], giu = (h) => h.alta < Math.max(0.75, (h.alta0 ?? 0) + 0.15), q = M.findIndex((h, i) => (h.nota === false ? h.gomito > 1.05 : h.v > 0.3 && h.alta > 1.1) && giu(M[1 - i])), k = S.unaMano ?? 0
+  const persa = q < 0 && k > 0 && M[S.qualeMano].v < S.vistaMano - 0.004 && giu(M[1 - S.qualeMano])
   if (q >= 0) S.qualeMano = q
   if (q >= 0 || persa) S.vistaMano = M[S.qualeMano].v
   return q >= 0 || persa ? k + dt : 0

@@ -5,13 +5,14 @@
 const PASSA = [[0.955, 0.039, 0.006], [0.01, 0.985, 0.005], [0.016, 0.03, 0.954]] // probabilità di cambiare ipotesi fra due letture (numeri tarati con prove/replica.mjs)
 // Andando avanti con la velocità si può fare al massimo questa parte della strada già fatta: un colpetto si ferma dove lo fermi tu, senza
 // rimbalzo, e un movimento lungo (oltre LUNGO volte il rumore) si recupera quasi tutto.
-const OLTRE = 0.2, LUNGO = 200
+// Con poche letture al secondo si deve guardare più lontano, e la parte cresce con la distanza fra una lettura e l'altra.
+const OLTRE = 0.2, LUNGO = 200, RADE = 14, MASSIMO = 1.2
 
 export class Filo {
   /** rumore: scarto tipico di una lettura; piano, forte: accelerazioni tipiche (unità al s²). */
   constructor(rumore, piano, forte) {
     this.r0 = this.r = rumore; this.acc = [0, piano, forte]
-    this.x = null; this.v = 0; this.da = this.colmo = 0; this.verso = 1
+    this.x = null; this.v = 0; this.da = this.colmo = 0; this.verso = 1; this.oltre = OLTRE
     this.X = new Float64Array(3); this.V = new Float64Array(3); this.A = new Float64Array(3); this.B = new Float64Array(3); this.C = new Float64Array(3) // stato e incertezza [A B; B C] di ogni ipotesi
     this.mu = new Float64Array([0.8, 0.15, 0.05])
   }
@@ -43,6 +44,7 @@ export class Filo {
     for (let j = 0; j < 3; j++) mu[j] /= tot
     if (mu[0] > 0.9 && dubbio < 1.5) { const e = z - X[0], s = this.r * this.r; this.r = Math.min(4 * this.r0, Math.max(0.35 * this.r0, Math.sqrt(s + (Math.min(e * e, 9 * s) * 1.05 - s) * 0.03))) }
     this.x = mu[0] * X[0] + mu[1] * X[1] + mu[2] * X[2]; this.v = mu[1] * V[1] + mu[2] * V[2]
+    this.oltre += (Math.min(MASSIMO, OLTRE + RADE * Math.max(0, dt - 0.05)) - this.oltre) * 0.3
     // da dove è partito questo movimento: riparte quando stai fermo o torni indietro
     const x = this.x
     if (mu[0] > 0.8) this.da = this.colmo = x
@@ -53,7 +55,7 @@ export class Filo {
   /** Dove sarà fra s secondi (o dov'era). Un movimento brusco finisce presto: più in là di un tanto non si scommette. */
   fra(s) {
     if (this.x === null) return 0
-    const strada = Math.abs(this.x - this.da), tetto = s > 0 ? OLTRE * strada * Math.min(1, strada / (LUNGO * this.r0)) : Infinity, brusco = this.mu[2] * this.V[2] * s
+    const strada = Math.abs(this.x - this.da), tetto = s > 0 ? this.oltre * strada * Math.min(1, strada / (LUNGO * this.r0)) : Infinity, brusco = this.mu[2] * this.V[2] * s
     return this.x + this.mu[1] * this.V[1] * s + Math.max(-tetto, Math.min(tetto, brusco))
   }
 }

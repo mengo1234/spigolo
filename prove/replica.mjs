@@ -20,6 +20,12 @@ titolo(`Movimento continuo (ritardo della macchina: ${ritardo} ms)`)
 for (const [n, q, L, C] of [['piega ±22', PIEGA, 45, 0.97], ['piega ±6', PIEGA, 60, 0.95], ['piega ±3', PIEGA, 80, 0.88], ['inclina ±22', INCLINA, 42, 0.98], ['inclina ±8', INCLINA, 45, 0.97], ['inclina ±3', INCLINA, 60, 0.95]]) {
   const s = confronta(n, q); if (s) { R[n] = s; riga(n, `ritardo ${String(s.L).padStart(4)} ms   somiglianza ${s.c.toFixed(3)}   ampiezza ×${s.guadagno.toFixed(2)}`, Math.abs(s.L) <= L && s.c >= C) }
 }
+titolo('Telefono lento: 10 letture al secondo, 130 ms dallo scatto alla lettura')
+for (const [n, [f, g], tetto] of [['piega ±22', PIEGA, 120], ['piega ±6', PIEGA, 110], ['inclina ±22', INCLINA, 120], ['inclina ±8', INCLINA, 110]]) {
+  const r = fai(n); if (!r) continue
+  const s = K.sfasamento(r.T.righe.map((q) => [q.t, g(q.vero)]), K.replica({ ...r.T, righe: r.T.righe.filter((q, i) => q.t < INIZIO || i % 3 === 0) }, M, { ritardo: 130 }).out.map(([t, m]) => [t, f(m)]), INIZIO + 600, 1e9)
+  riga(n, `ritardo ${String(s.L).padStart(4)} ms   somiglianza ${s.c.toFixed(3)}   ampiezza ×${s.guadagno.toFixed(2)}`, s.L <= tetto && s.c > 0.95)
+}
 titolo('Scatti di pochi gradi: quando si vede metà del movimento, rispetto a quando l’hai fatto')
 for (const [n, [f, g], tetto] of [['scatti piega', PIEGA, 110], ['scatti inclina', INCLINA, 90]]) {
   const r = fai(n); if (!r) continue

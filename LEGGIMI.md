@@ -72,7 +72,7 @@ Dalla fotocamera allo sciatore: `src/posa.js` e `src/posa.worker.js` (le immagin
 
 Il modello ha un filtro interno che sui movimenti di pochi gradi aggiungeva 70-90 ms: è neutralizzato dandogli tempi lontanissimi fra loro. Al suo posto ogni punto è seguito con tre ipotesi (fermo, piano, brusco) che imparano da sole il rumore della ripresa.
 
-- `node prove/replica.mjs` (senza server, pochi secondi, sempre lo stesso risultato): ripassa le registrazioni di `prove/registrazioni` e controlla ritardo, tremolio, precisione, corpi diversi, buio, vestiti larghi, gente dietro. È la prova da usare per ritoccare i filtri. Le registrazioni si rifanno con `node prove/registra.mjs` (movimenti in `prove/copioni.mjs`).
+- `node prove/replica.mjs` (senza server, pochi secondi, sempre lo stesso risultato): ripassa le registrazioni di `prove/registrazioni` e controlla ritardo, tremolio, precisione, corpi diversi, buio, vestiti larghi, gente dietro. È la prova da usare per ritoccare i filtri. Sotto ogni numero cambiato stampa quello di prima (`prove/registrazioni/prima.json`: si rifà con `SALVA=1` prima di toccare i filtri). `SENSORI=0` la fa girare come su un telefono che non dice la sua inclinazione. Le registrazioni si rifanno con `node prove/registra.mjs` (movimenti in `prove/copioni.mjs`).
 - `node prove/ritardo.mjs` (server acceso): il ritardo di tutto il gioco sul PC. Dipende da quanto il PC è carico.
 - Sul telefono: «Ritardo» nel menu della cartina, o un tocco sul riquadro con la tua immagine, mostra i numeri veri tappa per tappa. Non escono dal telefono. «Cambia via delle immagini» confronta la via diretta con la copia dal video. «Prova posa breve», se la fotocamera lo permette, dimezza il tempo di posa fino alla prossima accensione.
 
