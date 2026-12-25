@@ -40,15 +40,15 @@ export class Schlager {
   suona(forza, taglio, lato) {
     const c = this.c; if (!c || c.state !== 'running') return
     const t = c.currentTime, v = this.volume.gain
-    v.cancelScheduledValues(t); v.setTargetAtTime(forza * 0.55, t, 0.12); v.setTargetAtTime(0, t + 0.3, 0.08)
+    v.cancelScheduledValues(t); v.setTargetAtTime(forza * 0.55, t, 0.12); v.setTargetAtTime(0, t + 0.6, 0.08)
     this.lontano.frequency.setTargetAtTime(taglio, t, 0.15)
     this.lato.pan?.setTargetAtTime(lato, t, 0.1)
     this.forza = forza
     if (forza < 0.004) return
-    // si scrivono le note un quarto di secondo avanti, sul reticolo dell'orologio comune
+    // si scrivono le note un terzo di secondo avanti, sul reticolo dell'orologio comune
     const ora = battito() * 4
     if (this.passo_ < ora - 1 || this.passo_ > ora + 8) this.passo_ = Math.ceil(ora)
-    while (this.passo_ < ora + 0.25 / SEDICESIMO) {
+    while (this.passo_ < ora + 0.35 / SEDICESIMO) {
       this.scrivi(this.passo_, t + Math.max(0, this.passo_ - ora) * SEDICESIMO + 0.02)
       this.passo_++
     }

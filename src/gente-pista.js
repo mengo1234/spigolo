@@ -2,7 +2,7 @@
 // Ogni tanto si fermano sul bordo, dove spiana: a chiacchierare, a riprendere fiato, a sistemarsi lo scarpone, il principiante
 // seduto nella neve. Mai sul ripido e mai in mezzo alla pista. C'è anche la scuola sci, in fila dietro il maestro.
 import * as THREE from 'three'
-import { folla, materialeGente, CADUTA_ALTRI, FERMO } from './folla.js'
+import { folla, CADUTA_ALTRI, FERMO } from './folla.js'
 
 const PROTESTE = ['Ehi! Ma guarda dove vai!', 'Sei matto?! Vai piano!', 'Ero davanti io: la precedenza è mia!', 'Ma dai, il mio ginocchio!', 'La pista è larga, eh!', 'Al rifugio offri tu, capito?']
 const PROTESTE_BIMBI = ['Maestrooo!', 'Uffa, mi ero quasi alzato!', 'Lo dico alla mamma!']
@@ -16,7 +16,9 @@ const uno = (l) => l[Math.random() * l.length | 0]
 const SU = new THREE.Vector3(0, 1, 0), NORMALE = new THREE.Vector3(), QA = new THREE.Quaternion(), QB = new THREE.Quaternion()
 const PIU_RIPIDO = Math.tan(9.5 * Math.PI / 180), PIU_RIPIDO_INTORNO = Math.tan(11 * Math.PI / 180)
 const DA_FERMI = 12, BAMBINI = 4 // posti in più per i gruppi fermi, e gli allievi della scuola
-const ORDINE_PLOW = 13 // il bersaglio dello spazzaneve fra le mosse di chi scia
+// i bersagli fra le mosse di chi scia (vedi mosseSci in folla.js)
+const M = { destra: 0, sinistra: 1, uovo: 2, protesta: 9, puntaS: 11, puntaD: 12, plow: 13, condD: 14, condS: 15, alto: 16, busD: 17, busS: 18, plowD: 19, plowS: 20, frenaD: 21, frenaS: 22 }
+const QUANTE_FERMO = Object.keys(FERMO).length
 
 export function fumetto(testo) {
   const c = document.createElement('canvas'); c.width = 640; c.height = 130; const x = c.getContext('2d')
@@ -80,14 +82,14 @@ export class AltriSciatori {
       const scolaro = i > this.quanti + DA_FERMI, corpo = scolaro ? 6 : undefined
       const g = new THREE.Group(), tronco = new THREE.Group()
       // una maglia sola (con sci e bastoni, o la tavola) che si muove fra le pose; più è lontano, più è leggera
-      const maglie = [0, 1, 2].map((livello) => { const o = new THREE.Mesh(this.F.animata(i, livello, corpo), materialeGente); o.castShadow = true; o.userData.condivisa = true; return o })
+      const maglie = [0, 1, 2].map((livello) => { const o = new THREE.Mesh(...this.F.figura(i, livello, corpo)); o.castShadow = true; o.userData.condivisa = true; return o })
       const lod = new THREE.LOD(); maglie.forEach((o, k) => lod.addLevel(o, [0, 16, 60][k])); tronco.add(lod)
       g.add(tronco); g.visible = false; this.scena.add(g)
       const C = this.F.corporatura(i, corpo)
       this.lista.push({
         g, corpo: tronco, maglie, i, vero: corpo, forma: 'scia', tavola: !!C.tavola, bimbo: !!C.bimbo,
         ruolo: i < this.quanti ? 'scia' : i < this.quanti + DA_FERMI ? 'gruppo' : i === this.quanti + DA_FERMI ? 'maestro' : 'allievo',
-        stato: 'scia', vivo: false, giu: 0, q: null, pesi: new Float32Array(10), t: 0,
+        stato: 'scia', vivo: false, giu: 0, q: null, pesi: new Float32Array(QUANTE_FERMO), t: 0, ritmo: 0.78 + ((i * 0.618) % 1) * 0.5,
       })
     }
     this.allievi = this.lista.filter((n) => n.ruolo === 'allievo')
@@ -97,46 +99,55 @@ export class AltriSciatori {
   vestiForma(n, forma) {
     if (n.forma === forma) return
     n.forma = forma
-    n.maglie.forEach((o, k) => { o.geometry = forma === 'ferma' ? this.F.ferma(n.i, k, n.vero) : this.F.animata(n.i, k, n.vero); o.updateMorphTargets() })
+    n.maglie.forEach((o, k) => { o.geometry = this.F.figura(n.i, k, n.vero, forma === 'ferma')[0]; o.updateMorphTargets() })
   }
 
   pesi(n, w) { for (const o of [n.maglie[1], n.maglie[2]]) o.morphTargetInfluences.splice(0, w.length, ...w) }
 
   /** La posa di chi scia: in curva (`curva` + a destra), caduto (`giu` secondi) o in piedi che protesta.
-   *  `punta` (−1 sinistra, +1 destra) pianta il bastone fra una curva e l'altra; `plow` = spazzaneve; `uovo` = raccolto. */
-  muovi(n, curva, punta = 0, plow = 0, uovo = n.basso ?? 0) {
-    const w = n.maglie[0].morphTargetInfluences, F = CADUTA_ALTRI.length, P = 3 + F; w.fill(0)
+   *  `punta` (−1 sinistra, +1 destra) pianta il bastone; `plow` = spazzaneve; `uovo` = raccolto. `altro` aggiunge i fondamentali
+   *  in più, per nome come in M (conduzione, distensione, busto, frenata). */
+  muovi(n, curva, punta = 0, plow = 0, uovo = n.basso ?? 0, altro = null) {
+    const w = n.maglie[0].morphTargetInfluences, F = CADUTA_ALTRI.length; w.fill(0)
     const t = n.giu
     if (!t) {
-      w[0] = Math.max(0, curva); w[1] = Math.max(0, -curva); w[2] = uovo * Math.max(0, 1 - Math.abs(curva)); w[P + 2] = Math.max(0, -punta); w[P + 3] = Math.max(0, punta)
-      w[ORDINE_PLOW] = plow
+      w[M.destra] = Math.max(0, curva); w[M.sinistra] = Math.max(0, -curva); w[M.uovo] = uovo * Math.max(0, 1 - Math.abs(curva)); w[M.puntaS] = Math.max(0, -punta); w[M.puntaD] = Math.max(0, punta)
+      w[M.plow] = plow
+      if (altro) for (const k in altro) w[M[k]] = altro[k]
     } else if (t < CADUTA_ALTRI[F - 1]) { // fra un fotogramma e l'altro della caduta
       let i = 0; while (i < F - 1 && t > CADUTA_ALTRI[i]) i++
-      const u = (t - (i ? CADUTA_ALTRI[i - 1] : 0)) / (CADUTA_ALTRI[i] - (i ? CADUTA_ALTRI[i - 1] : 0))
+      const u = liscio(0, 1, (t - (i ? CADUTA_ALTRI[i - 1] : 0)) / (CADUTA_ALTRI[i] - (i ? CADUTA_ALTRI[i - 1] : 0)))
       w[3 + i] = u; if (i) w[2 + i] = 1 - u
     } else { // in piedi, scuote il bastone
       const su = liscio(2.55, 2.95, t), torna = liscio(7.9, 8.5, t), agita = 0.5 + 0.5 * Math.sin(t * 9), k = su * (1 - torna)
-      w[2 + F] = (1 - su); w[P] = k * (1 - agita); w[P + 1] = k * agita
+      w[2 + F] = (1 - su); w[M.protesta] = k * (1 - agita); w[M.protesta + 1] = k * agita
     }
     this.pesi(n, w)
   }
 
-  /** Le mosse di chi è fermo: i pesi vanno morbidi verso quello che sta facendo. */
+  /** Le mosse di chi è fermo: i pesi vanno morbidi verso quello che sta facendo. Ognuno ha il suo ritmo: nessuno è la copia di un altro. */
   muoviFermo(n, dt) {
-    const T = n.pesi, t = this.t + n.i * 7.3, F = FERMO, v = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    const T = n.pesi, t = this.t * n.ritmo + n.i * 7.3, F = FERMO, v = new Array(QUANTE_FERMO).fill(0)
     const batte = (per, parte) => ((t / per) % 1 < parte ? 1 : 0)
     if (n.stato === 'parte') {
       if (n.t < 1.1) v[n.lato > 0 ? F.destra : F.sinistra] = 1 // prima di partire si guarda a monte
-      else v[F.spinta] = 0.65 + 0.35 * Math.sin((n.t - 1.1) * 9)
+      else { const via = liscio(1.55, 2.05, n.t); v[F.spinta] = (0.65 + 0.35 * Math.sin((n.t - 1.1) * 9)) * (1 - via); v[F.via] = via }
     } else if (n.fai === 'chiacchiera') {
-      if (batte(7.5, 0.45)) { const a = 0.5 + 0.5 * Math.sin(t * 2.3); v[F.parla] = a; v[F.indica] = (1 - a) * 0.8 } else { v[F.appoggiato] = 0.25 + 0.2 * Math.sin(t * 0.7); v[n.testa > 0 ? F.sinistra : F.destra] = 0.45 + 0.25 * Math.sin(t * 1.1) }
+      if (batte(7.5, 0.45)) { const a = 0.5 + 0.5 * Math.sin(t * 2.3); v[F.parla] = a; v[F.indica] = (1 - a) * 0.8 } else { v[F.appoggiato] = 0.18 + 0.14 * Math.sin(t * 0.7); v[n.testa > 0 ? F.sinistra : F.destra] = 0.45 + 0.25 * Math.sin(t * 1.1) }
       if (batte(17, 0.06)) { v.fill(0); v[F.saluta] = 0.85 + 0.15 * Math.sin(t * 9) }
     } else if (n.fai === 'guarda') {
-      const a = Math.sin(t * 0.45); v[F.sinistra] = liscio(0.3, 0.9, a); v[F.destra] = liscio(0.3, 0.9, -a); v[F.appoggiato] = 0.12 + 0.08 * Math.sin(t * 1.4)
-    } else if (n.fai === 'riposa') v[F.appoggiato] = 0.86 + 0.08 * Math.sin(t * 2.6) // il fiatone
-    else if (n.fai === 'allaccia') { if (batte(11, 0.62)) v[F.allaccia] = 1; else v[F.parla] = 0.15 } else if (n.fai === 'seduto') { v[F.seduto] = 0.96 + 0.04 * Math.sin(t * 1.7) }
+      const a = Math.sin(t * 0.45); v[F.sinistra] = liscio(0.3, 0.9, a); v[F.destra] = liscio(0.3, 0.9, -a); v[F.appoggiato] = 0.1 + 0.07 * Math.sin(t * 1.4)
+    } else if (n.fai === 'riposa') { // il fiatone sui bastoni, poi ci si tira su e si guarda giù
+      if (batte(9, 0.62)) v[F.appoggiato] = 0.82 + 0.14 * Math.sin(t * 2.6)
+      else v[n.testa > 0 ? F.sinistra : F.destra] = liscio(-0.2, 0.8, Math.sin(t * 0.9)) * 0.9
+    }
+    else if (n.fai === 'allaccia') { if (batte(11, 0.62)) { v[F.allaccia] = 0.94 + 0.06 * Math.sin(t * 7) } else v[F.parla] = 0.15 } else if (n.fai === 'seduto') { v[F.seduto] = 0.93 + 0.07 * Math.sin(t * 1.7); v[F.saluta] = batte(13, 0.1) * 0.18 }
+    if (n.stato === 'fermo' && n.fai !== 'seduto' && n.fai !== 'allaccia') { // il peso va da una gamba all'altra, e il fiato
+      const p = Math.sin(t * 0.53), q = 1 - v.reduce((a, b) => a + b, 0) * 0.5
+      v[F.pesoS] = liscio(0.15, 0.85, p) * 0.75 * q; v[F.pesoD] = liscio(0.15, 0.85, -p) * 0.75 * q; v[F.appoggiato] += 0.035 * Math.sin(t * 1.9)
+    }
     const k = Math.min(1, dt * 5), w = n.maglie[0].morphTargetInfluences
-    for (let i = 1; i < 10; i++) w[i - 1] = T[i] += (v[i] - T[i]) * k
+    for (let i = 1; i < QUANTE_FERMO; i++) w[i - 1] = T[i] += (v[i] - T[i]) * k
     this.pesi(n, w)
   }
 
@@ -193,10 +204,10 @@ export class AltriSciatori {
     return [ax + tz * l, az - tx * l, tx, tz]
   }
 
-  /** Appoggiato al terreno, girato di `yaw`. */
-  posa(n, x, z, yaw) {
+  /** Appoggiato al terreno, girato di `yaw`: sci sulla neve anche di traverso al pendio. */
+  posa(n, x, z, yaw, su = 0.035) {
     const y = this.altezza(x, z)
-    n.g.position.set(x, y + 0.035, z) // un filo sopra: la neve disegnata è a quadretti e coprirebbe gli sci
+    n.g.position.set(x, y + su, z) // un filo sopra: la neve disegnata è a quadretti e coprirebbe gli sci
     NORMALE.set(this.altezza(x - 0.8, z) - this.altezza(x + 0.8, z), 1.6, this.altezza(x, z - 0.8) - this.altezza(x, z + 0.8)).normalize()
     n.g.quaternion.copy(QA.setFromUnitVectors(SU, NORMALE).multiply(QB.setFromAxisAngle(SU, yaw)))
     n.corpo.rotation.set(0, 0, 0)
@@ -235,11 +246,12 @@ export class AltriSciatori {
     this.gruppi.push(gruppo)
   }
 
-  fermati(n, x, z, yaw, fai) {
+  fermati(n, x, z, yaw, fai, frena = 0) {
     this.vestiForma(n, 'ferma')
     Object.assign(n, { stato: 'fermo', fai, vc: 0, t: 0 })
-    n.pesi.fill(0); this.posa(n, x, z, yaw); n.pesi[fai === 'seduto' ? FERMO.seduto : 0] = 1
-    this.muoviFermo(n, 1)
+    n.pesi.fill(0); this.posa(n, x, z, yaw, n.tavola ? 0.065 : 0.035)
+    if (frena) { n.pesi[frena] = 1; this.muoviFermo(n, 0.02) } // dalla frenata ci si raddrizza, senza scatti
+    else { if (fai === 'seduto') n.pesi[FERMO.seduto] = 1; this.muoviFermo(n, 1) }
   }
 
   turni(dt, d) {
@@ -298,7 +310,7 @@ export class AltriSciatori {
     if (dist > 290) { if (n.ruolo === 'scia') this.spegni(n); return }
     if (n.stato === 'parte') {
       const aValle = Math.atan2(n.posto?.tx ?? 0, n.posto?.tz ?? 1)
-      if (n.t > 1.1) this.posa(n, n.x, n.z, n.yaw + verso(n.yaw, aValle) * Math.min(1, dt * 3.5))
+      if (n.t > 1.1) this.posa(n, n.x, n.z, n.yaw + verso(n.yaw, aValle) * Math.min(1, dt * 3.5), n.tavola ? 0.065 : 0.035)
       if (n.t > 2.1) { // si va: dal bordo si rientra piano sulla linea delle curve
         const posto = n.posto, s = posto?.s ?? n.s, x = n.x, z = n.z
         this.libera(n); this.parte(n, n.qi, s, n.liv)
@@ -339,7 +351,7 @@ export class AltriSciatori {
         if (n.stato === 'frena') { n.t += dt; meta = liscio(0, 0.8, n.t) }
         if (n.stato === 'frena' && (manca < 0.6 || n.t > 1.6)) { // fermo: ci si gira verso la pista
           const p = n.posto, yaw = n.tavola ? Math.atan2(p.tx, p.tz) : Math.atan2(-p.tz * p.lato, p.tx * p.lato)
-          this.fermati(n, x, z, yaw, n.liv === 0 && Math.random() < 0.45 ? 'seduto' : uno(['guarda', 'riposa', 'riposa', 'allaccia']))
+          this.fermati(n, x, z, yaw, Math.random() < (n.tavola ? 0.65 : n.liv === 0 ? 0.45 : 0) ? 'seduto' : uno(['guarda', 'riposa', 'riposa', 'allaccia']), p.lato > 0 ? FERMO.frenaD : FERMO.frenaS)
           n.lato = p.lato; n.quanto = fra(7, 26)
           return
         }
@@ -360,21 +372,36 @@ export class AltriSciatori {
     n.s += n.vc * dt
     const [bx, bz] = this.dove(n, n.s + 1.2)
     let yaw = Math.atan2(bx - x, bz - z)
-    const k = 6.283 / n.onda, mordente = [0.14, 0.42, 0.56][n.liv]
-    let rollio = -Math.cos(n.s * k + n.fase) * Math.min(mordente, n.amp * k * n.v * 0.07) * (1 - n.blend * 0.8)
-    if (meta) { // l'arresto: sci di traverso, lamine nella neve, piegati indietro
+    // la curva va con la curvatura della traiettoria (il seno): piena all'apice, piatta al cambio di spigolo
+    const fase = n.s * 6.283 / n.onda + n.fase, forza = Math.min(1, n.amp * 6.283 / n.onda * n.v * [0.16, 0.2, 0.24][n.liv]) * (1 - n.blend * 0.8)
+    const curva = Math.sin(fase) * forza
+    if (meta && n.liv > 0 && !n.tavola) { // l'arresto: sci di traverso, lamine nella neve, piegati indietro
       const p = n.posto, alCentro = Math.atan2(-p.tz * p.lato, p.tx * p.lato)
-      if (n.liv > 0) { yaw += verso(yaw, alCentro) * meta * 0.92; rollio = -p.lato * 0.42 * Math.sin(Math.min(1, meta * 1.2) * Math.PI * 0.6) }
+      yaw += verso(yaw, alCentro) * meta * 0.92
     }
     n.tregua = Math.max(0, (n.tregua ?? 0) - dt)
-    n.x = x; n.z = z; n.yaw = yaw
-    const y = this.altezza(x, z); n.y = y
-    n.g.position.set(x, y, z); n.g.rotation.set(0, yaw, 0)
-    // inclinato come il pendio, poi in curva
-    n.corpo.rotation.set(-Math.atan(su) * Math.max(0, Math.cos(verso(yaw, Math.atan2(tx, tz)))), 0, 0, 'YXZ')
-    if (dist < 140) { // alla fine di una curva si punta il bastone dalla parte della prossima
-      const curva = rollio / 0.42, punta = n.liv > 0 && !meta ? Math.max(0, 1 - Math.abs(curva) / 0.45) * Math.sign(Math.sin(n.s * k + n.fase)) : 0
-      this.muovi(n, curva, punta, plow, meta ? meta * 0.5 : n.basso * (n.liv === 2 ? liscio(0.3, 0.12, discesa) : 1))
+    this.posa(n, x, z, yaw, 0.03)
+    if (dist < 140) {
+      const resta = 1 - meta, altro = {}
+      let c = curva, punta = 0, uovo = n.basso * (n.liv === 2 ? liscio(0.3, 0.12, discesa) : 1)
+      if (n.tavola) { // la tavola: punte a destra, talloni a sinistra, si distende nel cambio
+        c = curva * resta; if (n.liv === 2) { altro.condD = Math.max(0, c); altro.condS = Math.max(0, -c); c = 0 }
+        altro.alto = (1 - Math.abs(curva)) ** 2 * 0.6 * resta
+      } else if (n.liv === 0) { // il principiante: a spazzaneve, col peso su uno sci per volta
+        c = 0; altro.plowD = Math.max(0, curva) * resta; altro.plowS = Math.max(0, -curva) * resta; plow = Math.max(0, plow - Math.abs(curva) * resta)
+      } else {
+        c = curva * resta
+        if (n.liv === 2) { altro.condD = Math.max(0, c); altro.condS = Math.max(0, -c); c = 0 }
+        altro.alto = (1 - Math.abs(curva) / Math.max(0.3, forza)) ** 2 * (n.liv === 2 ? 0.45 : 0.75) * resta * forza
+        // le spalle restano a valle mentre gli sci girano
+        const devia = verso(Math.atan2(tx, tz), yaw), busto = Math.max(-1, Math.min(1, devia / 0.6)) * (n.liv === 2 ? 0.55 : 0.9) * resta
+        altro.busD = Math.max(0, busto); altro.busS = Math.max(0, -busto)
+        // il bastone si pianta un attimo prima di cambiare, dalla parte della curva che viene
+        const f = fase + 0.4
+        punta = Math.max(0, 1 - Math.abs(Math.sin(f)) / 0.45) * Math.sign(Math.cos(f)) * resta * Math.min(1, forza * 2)
+      }
+      if (meta) { const p = n.posto; altro[p.lato > 0 ? 'frenaD' : 'frenaS'] = meta; uovo = 0; punta = 0; plow = n.liv === 0 ? plow : 0 }
+      this.muovi(n, c, punta, plow, uovo, altro)
     }
     if (n.ruolo === 'maestro' && dist < 30 && !n.parla && Math.random() < dt * 0.3) dice(n, uno(SCUOLA), 2.4)
     if (dist > 290 || n.s > P.lunga - 6) { this.spegni(n); if (n.ruolo === 'maestro') for (const a of this.allievi) this.spegni(a) }
@@ -395,8 +422,7 @@ export class AltriSciatori {
       else if (n.stato === 'scia') { const [ax, az, tx, tz] = this.dove(n, n.s); n.scarto += (x - ax) * tz - (z - az) * tx } // riparte da dove è finito
       return
     }
-    n.yaw = yaw; const y = this.altezza(x, z); n.y = y
-    n.g.position.set(x, y, z); n.g.rotation.set(0, yaw, 0); n.corpo.rotation.set(0, 0, 0)
+    this.posa(n, x, z, yaw, 0.03)
     this.muovi(n, 0)
   }
 
@@ -410,5 +436,5 @@ export class AltriSciatori {
     Object.assign(n, { yawGiu: yaw, fx: fermo ? dx / l * v : Math.sin(yaw) * v, fz: fermo ? dz / l * v : Math.cos(yaw) * v })
     n.x = x + dx / l * 2.4; n.z = z + dz / l * 2.4; n.giu = 0.001; n.lato = lato; n.protesta = 0; n.corpo.scale.x = lato // la caduta, specchiata
   }
-  togli() { for (const n of this.lista) this.scena.remove(n.g); this.lista = []; this.pronti = false; this.F = null; this.chiusa = true }
+  togli() { for (const n of this.lista) { this.scena.remove(n.g); n.maglie[0].material.dispose() } this.lista = []; this.pronti = false; this.F = null; this.chiusa = true }
 }

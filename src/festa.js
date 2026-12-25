@@ -3,7 +3,7 @@
 // La gente è a istanze (otto maglie in tutto per festa), lontano non si muove e oltre i 380 m non si disegna.
 import * as THREE from 'three'
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
-import { folla, materialeGente, FESTA, FESTAIOLI } from './folla.js'
+import { folla, materialeGente, FESTA, FESTAIOLI, CAMMINATORI, PASSO } from './folla.js'
 import { fumetto } from './gente-pista.js'
 import { Schlager, battito } from './schlager.js'
 
@@ -240,7 +240,29 @@ function monta(mondo, F, q) {
     bande.push({ o, v, chi, lod: 1 }); G.add(o)
   }
   falso.geometry = bande[0].o.geometry; falso.updateMorphTargets()
-  return { G, gente, bande, falso, sventola, luci, lampadine, coriandoli, gocce, male, fisa, fumetti: new Map(), battuta: -1 }
+  const aPiedi = camminatori(mondo, F, q, G)
+  return { G, gente, aPiedi, bande, falso, sventola, luci, lampadine, coriandoli, gocce, male, fisa, fumetti: new Map(), battuta: -1 }
+}
+
+// ───────── Chi va e viene a piedi con gli scarponi, sulla neve attorno alla pedana
+/** I tratti liberi (fuori pista, fuori dalle case) lungo i tre lati della pedana. */
+function sentieri(mondo, q) {
+  const c = Math.cos(q.rot), s = Math.sin(q.rot), P = (u, v) => [q.x + u * c + v * s, q.z - u * s + v * c]
+  const W = q.w / 2, D = q.d / 2, out = []
+  for (const [a, b] of [[[-W - 1, D + 1.9], [W + 1, D + 1.9]], [[W + 1.8, D + 1], [W + 1.8, -D]], [[-W - 1.8, -D], [-W - 1.8, D + 1]], [[-W, D + 3.1], [W, D + 3.1]]]) {
+    let ok = true
+    for (let i = 0; i <= 10 && ok; i++) { const [x, z] = P(a[0] + (b[0] - a[0]) * i / 10, a[1] + (b[1] - a[1]) * i / 10); ok = mondo.piste.vicina(x, z).margine < -0.8 && !mondo.paese?.occupato(x, z) && Math.abs(mondo.altezza(x, z) - q.y) < 4.5 }
+    if (ok) out.push([a, b])
+  }
+  return out
+}
+function camminatori(mondo, F, q, G) {
+  const vie = sentieri(mondo, q); if (!vie.length) return []
+  return Array.from({ length: q.grande ? 4 : 2 }, (_, i) => {
+    const v = (i + (q.grande ? 0 : 1)) % CAMMINATORI.length, o = new THREE.Mesh(F.camminatore(v, 1), materialeGente)
+    o.castShadow = true; o.userData.condivisa = true; G.add(o)
+    return { o, v, lod: 1, via: vie[i % vie.length], t: caso(i * 5.7 + q.w), verso: i % 2 ? 1 : -1, passo: caso(i), andatura: 0.95 + caso(i * 3) * 0.35, sosta: 0, fermo: 0, yaw: null }
+  })
 }
 
 // ───────── Cosa fa ciascuno, a tempo di musica
@@ -369,6 +391,32 @@ export class Festa {
     if (S.coriandoli?.vivi > 0) this.cadono(S.coriandoli, dt)
     if (S.male) this.maluccio(q, t, dist)
     for (const f of S.fumetti.values()) if (f.visible && (f.userData.fino -= dt) <= 0) f.visible = false
+    this.cammina(q, dt, lod)
+  }
+
+  /** Il passo segue la strada fatta (il piede a terra non scivola); in fondo al tratto ci si ferma, ci si gira e si torna. */
+  cammina(q, dt, lod) {
+    const c = Math.cos(q.rot), s = Math.sin(q.rot)
+    for (const p of q.scena.aPiedi) {
+      if (p.lod !== lod) { p.lod = lod; p.o.geometry = this.F.camminatore(p.v, lod); p.o.castShadow = lod === 1; p.o.updateMorphTargets() }
+      const [a, b] = p.via, L = Math.hypot(b[0] - a[0], b[1] - a[1])
+      const meta = p.sosta > 0 ? 1 : 0
+      p.fermo += Math.max(-dt * 4, Math.min(dt * 4, meta - p.fermo))
+      if (p.sosta > 0) p.sosta -= dt
+      else {
+        const avanti = p.andatura * dt * (1 - p.fermo)
+        p.t += p.verso * avanti / L; p.passo = (p.passo + avanti / PASSO) % 1
+        if (p.t > 1 || p.t < 0) { p.t = Math.max(0, Math.min(1, p.t)); p.verso = -p.verso; p.sosta = 1.5 + Math.random() * 4 }
+      }
+      const u = a[0] + (b[0] - a[0]) * p.t, v = a[1] + (b[1] - a[1]) * p.t, x = q.x + u * c + v * s, z = q.z - u * s + v * c
+      // verso dove si va (o si andrà dopo la sosta): ci si gira piano
+      const yaw = Math.atan2((b[0] - a[0]) * p.verso, (b[1] - a[1]) * p.verso)
+      p.yaw = p.yaw === null ? yaw : p.yaw + Math.atan2(Math.sin(yaw - p.yaw), Math.cos(yaw - p.yaw)) * Math.min(1, dt * 3)
+      p.o.position.set(u, this.mondo.altezza(x, z) - q.y + 0.02, v); p.o.rotation.y = p.yaw
+      // i pesi: fra i due fotogrammi del ciclo vicini, e verso la posa da fermo
+      const w = p.o.morphTargetInfluences, f = p.passo * 6, i = f | 0, k = f - i, va = 1 - p.fermo
+      w.fill(0); for (const [n, x_] of [[i % 6, (1 - k) * va], [(i + 1) % 6, k * va], [6, p.fermo]]) if (n) w[n - 1] += x_
+    }
   }
 
   /** Un fumetto in un punto della festa. */
