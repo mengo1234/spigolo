@@ -68,8 +68,8 @@ export function granito(m) {
             diffuseColor.rgb*=1.+via*(ng(vPg.xz*.11)-.5)*.3;
             float vicino=via*(1.-smoothstep(18.,46.,dg)); vec2 s=vPg.xz+vec2(ng(vPg.xz*1.9),ng(vPg.zx*1.9+7.))*.55;
             float a=abs(ng(s*vec2(.21,.16))-.5), b=abs(ng(s*vec2(.5,.62)+31.)-.5), px=length(fwidth(vPg.xz));
-            float sp=.4+ng(vPg.xz*3.1), crepa=max((1.-smoothstep(.0012*sp,.003*sp+px*.2,a))*smoothstep(.3,.42,ng(vPg.xz*.13+9.)),.8*(1.-smoothstep(.002*sp,.005*sp+px*.5,b))*smoothstep(.42,.55,ng(vPg.xz*.09+4.)));
-            diffuseColor.rgb*=1.-vicino*.42*crepa; } }`)
+            float sp=.4+ng(vPg.xz*3.1), crepa=max((1.-smoothstep(.0008*sp,.0022*sp+px*.16,a))*smoothstep(.3,.42,ng(vPg.xz*.13+9.)),.8*(1.-smoothstep(.0014*sp,.0036*sp+px*.4,b))*smoothstep(.42,.55,ng(vPg.xz*.09+4.)));
+            diffuseColor.rgb*=1.-vicino*.36*crepa; } }`)
       // la neve spalata è a grumi, non liscia: il rilievo piega la luce
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { float dg=length(vViewPosition), quanto=smoothstep(.62,.8,diffuseColor.g)*(1.-smoothstep(16.,36.,dg)); if(quanto>.01){
