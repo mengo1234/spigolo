@@ -3,7 +3,7 @@
 // Oltre `boscoLontano` ci pensa il colore delle montagne (src/paesaggio.js).
 import * as THREE from 'three'
 import { NATURA } from './natura.js'
-import { PAESAGGIO } from './paesaggio-misure.js'
+import { PAESAGGIO, BORDI } from './paesaggio-misure.js'
 import { tramaFilari } from './paesaggio-trame.js'
 
 const LATO = 800, PX = 22, PZ = 17 // lato dei riquadri; una fila ogni PX × PZ metri
@@ -25,7 +25,7 @@ export class Filari {
   regola() { const L = NATURA.alberiLontani, F = PAESAGGIO.boscoLontano; this.u.uSoglie.value.set(L * 0.9, L * 0.99, F * 0.86, F); this.u.uNeve.value = PAESAGGIO.neveSulBosco; this.dove.x = 1e9 }
 
   materiale() {
-    const m = new THREE.MeshLambertMaterial({ map: tramaFilari(PAESAGGIO.tramaBosco), alphaTest: 0.45, alphaToCoverage: true, side: THREE.DoubleSide })
+    const m = new THREE.MeshLambertMaterial({ map: tramaFilari(PAESAGGIO.tramaBosco), alphaTest: 0.45, ...BORDI, side: THREE.DoubleSide })
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, this.u)
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -42,11 +42,12 @@ export class Filari {
           if(cresce<=.01) transformed=vec3(0.,-9999.,0.);`)
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vN, vDestra; varying vec4 vS; uniform float uNeve; uniform vec4 uSoglie; float lato_;')
         .replace('#include <map_fragment>', `vec4 t=texture2D(map,vMapUv); lato_=t.b*2.-1.;
-          vec3 verde=mix(vec3(.010,.014,.010),vec3(.072,.078,.042),t.r)*(.72+.56*vS.y);
+          float via=smoothstep(uSoglie.y*1.3,uSoglie.w*.8,length(vViewPosition)); t.rg=mix(t.rg,vec2(.34+.3*vS.z,.22),via*.75); float su=mix(vS.w,.5,via*.8);   // da lontano le file non devono fare righe
+          vec3 verde=mix(vec3(.010,.014,.010),vec3(.072,.078,.042),t.r)*(.72+.56*su);
           verde=mix(verde,mix(vec3(.03,.022,.016),vec3(.17,.115,.066),t.r),vS.z);           // i larici spogli
           float vicino=1.-smoothstep(uSoglie.y*.95,uSoglie.y*1.9,length(vViewPosition)); verde*=1.+vicino*.9;   // passaggio dolce dai cartelli dei singoli alberi, più innevati
           diffuseColor=vec4(mix(verde,vec3(.62,.68,.78),t.g*mix(uNeve,.8,vicino)*(1.-.5*vS.z)),t.a);`)
-        .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(vN+vDestra*lato_*.75+vec3(0.,.25*vS.w,0.),0.)).xyz);')
+        .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(vN+vDestra*lato_*.75+vec3(0.,.25*su,0.),0.)).xyz);')
         .replace('#include <opaque_fragment>', `outgoingLight-=reflectedLight.directDiffuse*vS.x*.86;   // le ombre delle montagne
           #include <opaque_fragment>`)
     }
