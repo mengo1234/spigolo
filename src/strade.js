@@ -219,7 +219,7 @@ function una({ p, largo }, id, q, altra, aggancia) {
         const Q = (a, b, c, d, va, vb, tinta = BIANCO, M = W) => M.quad(a, b, c, d, [u0, va], [u1, va], [u1, vb], [u0, vb], tinta)
         if (t === 'valle') {
           const giu = [k - 1, k].map((j) => Math.max(-9, Math.min(-0.4, q.suolo(...su(j, s, m + 1.3)) - y0[j] - 0.5)))
-          const cala = (j) => { let d = 0; while (d < 4 && tipo[j - d] === t && tipo[j + d] === t) d++; return 0.62 * Math.min(1, 0.12 + d * 0.24) }, H0 = cala(k - 1), H = cala(k) // in testa il parapetto scende e muore, non si interrompe
+          const cala = (j) => { let d = 0; while (d < 4 && tipo[j - d] === t && tipo[j + d] === t && ok[j - d] && ok[j + d]) d++; return 0.62 * Math.min(1, 0.12 + d * 0.22) }, H0 = cala(k - 1), H = cala(k) // in testa il parapetto scende e muore, non si interrompe
           Q(P(k - 1, 0.55, -0.2), P(k, 0.55, -0.2), P(k, 0.55, H), P(k - 1, 0.55, H0), 0, 0.5) // verso la strada
           Q(P(k - 1, 0.5, H0), P(k, 0.5, H), P(k, 1.0, H), P(k - 1, 1.0, H0), 0.62, 0.94, SCURO) // la copertina
           W.quad(P(k - 1, 1.0, H0), P(k, 1.0, H), P(k, 1.0, giu[1]), P(k - 1, 1.0, giu[0]), [u0, H0 / 1.6], [u1, H / 1.6], [u1, giu[1] / 1.6], [u0, giu[0] / 1.6], BIANCO) // il muro di sostegno
@@ -233,8 +233,9 @@ function una({ p, largo }, id, q, altra, aggancia) {
           A.quad(P(k - 1, 0.95, wh[0] + 0.03), P(k, 0.95, wh[1] + 0.03), P(k, 1.3, wh[1] + 0.12), P(k - 1, 1.3, wh[0] + 0.12), [0.8, u0], [0.8, u1], [0.95, u1], [0.95, u0], NEVE)
         }
         // alle estremità il muro si chiude
-        if ((t === 'valle' || t === 'monte') && (tipo[k - 2] !== t || tipo[k + 1] !== t)) {
-          const j = tipo[k - 2] !== t ? k - 1 : k, H = t === 'valle' ? 0.62 * 0.36 : alzato(diff[j]), d0 = t === 'valle' ? 0.5 : 0.7, B0 = t === 'valle' ? Math.max(-9, Math.min(-0.4, q.suolo(...su(j, s, m + 1)) - y0[j] - 0.5)) : -0.2
+        const prima2 = tipo[k - 2] !== t || !ok[k - 2]
+        if ((t === 'valle' || t === 'monte') && (prima2 || tipo[k + 1] !== t || !ok[k + 1])) {
+          const j = prima2 ? k - 1 : k, H = t === 'valle' ? 0.62 * 0.34 : alzato(diff[j]), d0 = t === 'valle' ? 0.5 : 0.7, B0 = t === 'valle' ? Math.max(-9, Math.min(-0.4, q.suolo(...su(j, s, m + 1)) - y0[j] - 0.5)) : -0.2
           W.quad(P(j, d0, B0), P(j, d0 + 0.5, B0), P(j, d0 + 0.5, H), P(j, d0, H), [0, B0 / 1.6], [0.16, B0 / 1.6], [0.16, H / 1.6], [0, H / 1.6], SCURO)
         }
       }
