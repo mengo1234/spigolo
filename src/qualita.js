@@ -1,0 +1,127 @@
+// La qualità della grafica: quattro livelli, la scelta automatica e chi la regola mentre scii.
+// Regola prima di tutte: il corpo comanda. Se il riconoscimento rallenta, è la grafica a cedere.
+// Gli altri moduli leggono `qualita.ora` (le distanze sono moltiplicatori: 1 = livello alta).
+
+export const NOMI = ['leggera', 'media', 'alta', 'ultra']
+/**
+ * scala: punti veri per punto dello schermo, al massimo. ombra: lato della mappa; raggio: metri attorno a te; morbida: sfumatura.
+ * lontane: lato della mappa delle ombre lontane (boschi e case fino a 250 m), 0 = niente. alberi/gente/impianti/massi: distanze.
+ * bosco: metri a cui finiscono gli alberi. neve: finezza dei tasselli. dettaglio: quanto lavora lo shader della neve (0-3).
+ * ao, bagliore, raggi: passate sull'immagine finita. particelle, fiocchi, tracce: quante. aniso: nitidezza delle trame di sbieco.
+ */
+export const LIVELLI = {
+  leggera: { scala: 1, ombra: 1024, raggio: 30, morbida: 1.2, lontane: 0, alberi: 0.65, bosco: 800, gente: 0.6, impianti: 0.65, massi: 0.6, neve: 0.8, dettaglio: 0, ao: 0, bagliore: 0, raggi: 0, particelle: 0.45, fiocchi: 110, tracce: 420, aniso: 2 },
+  media: { scala: 1.4, ombra: 2048, raggio: 42, morbida: 1.8, lontane: 0, alberi: 0.85, bosco: 1100, gente: 0.85, impianti: 0.9, massi: 0.85, neve: 1, dettaglio: 1, ao: 0, bagliore: 0, raggi: 0, particelle: 0.75, fiocchi: 260, tracce: 800, aniso: 4 },
+  alta: { scala: 1.6, ombra: 2048, raggio: 48, morbida: 2, lontane: 1024, alberi: 1, bosco: 1500, gente: 1, impianti: 1, massi: 1, neve: 1, dettaglio: 2, ao: 1, bagliore: 1, raggi: 0, particelle: 1, fiocchi: 420, tracce: 1100, aniso: 8 },
+  ultra: { scala: 2, ombra: 4096, raggio: 56, morbida: 2.4, lontane: 2048, alberi: 1.35, bosco: 2100, gente: 1.3, impianti: 1.4, massi: 1.3, neve: 1.35, dettaglio: 3, ao: 2, bagliore: 1, raggi: 1, particelle: 1.3, fiocchi: 640, tracce: 1100, aniso: 16 },
+}
+// Le tacche della regolazione: dentro un livello si tocca prima la finezza dell'immagine, che non si nota e costa molto.
+export const TACCHE = NOMI.flatMap((nome, l) => (l ? [0.8, 1] : [0.8, 1]).map((k) => ({ nome, k })))
+export const taccaDi = (nome, k = 1) => NOMI.indexOf(nome) * 2 + (k < 1 ? 0 : 1)
+
+const ascolta = new Set()
+export const qualita = { nome: 'media', ora: { ...LIVELLI.media }, suCambio(f) { ascolta.add(f); return () => ascolta.delete(f) } }
+export function metti(nome) { if (!LIVELLI[nome]) return; qualita.nome = nome; Object.assign(qualita.ora, LIVELLI[nome]); for (const f of ascolta) f(qualita.ora) }
+
+/** Da dove partire, prima di misurare: scheda grafica (se si sa), processore, memoria. Meglio partire bassi e salire. */
+export function indovina({ gpu = '', nuclei = 4, memoria = 4, telefono = false, trama = 4096 } = {}) {
+  const g = gpu.toLowerCase(), n = (r) => +(g.match(r)?.[1] ?? 0)
+  if (/swiftshader|llvmpipe|software|basic render/.test(g)) return taccaDi('leggera', 0.8)
+  if (memoria <= 2 || trama < 4096 || nuclei <= 2) return taccaDi('leggera')
+  if (telefono) {
+    const adreno = n(/adreno[^0-9]*(\d{3,4})/), mali = n(/mali-g(\d{2,3})/)
+    if (adreno >= 740 || /immortalis|apple a1[6-9]|apple a2/.test(g) || mali >= 720) return taccaDi('alta', 0.8)
+    if (adreno >= 640 || mali >= 76 || /powervr|xclipse|apple/.test(g)) return taccaDi('media')
+    if (adreno || mali) return taccaDi('leggera')
+    return nuclei >= 8 && memoria >= 8 ? taccaDi('media') : taccaDi('leggera')
+  }
+  if (/rtx|radeon rx|apple m[1-9]|arc\(tm\) [ab]\d|gtx 1[0-9]{3}/.test(g)) return taccaDi('ultra', 0.8)
+  if (/geforce|radeon|iris|arc|nvidia/.test(g)) return taccaDi('alta', 0.8)
+  if (/intel|uhd|hd graphics|mali|adreno|powervr/.test(g)) return taccaDi('media', 0.8)
+  return nuclei >= 8 ? taccaDi('media') : taccaDi('leggera')
+}
+
+const mediana = (v) => { const q = [...v].sort((a, b) => a - b); return q[q.length >> 1] ?? 0 }
+
+/**
+ * Decide quando scendere e quando salire. Non disegna e non legge orologi: riceve i tempi e torna la tacca, così si prova a tavolino.
+ * Scende in fretta (mezzo secondo di lentezza), sale piano (dieci secondi di agio) e, se una salita va male, torna indietro
+ * e aspetta sempre più a lungo prima di riprovarci: niente avanti e indietro.
+ */
+export class Regolatore {
+  constructor({ tacca = 3, min = 0, max = TACCHE.length - 1, bersaglio = 16.7 } = {}) {
+    Object.assign(this, { tacca, min, max, bersaglio }); this.t = 0; this.quadri = []; this.gpu = []; this.agio = 0; this.assesta = 1; this.riposo = 0; this.prova = null
+    this.attesa = new Map() // per tacca: quanto aspettare prima di riprovarla, e fino a quando
+    this.corpoBase = 0; this.corpoMale = 0; this.inutili = 0; this.stabile = 0
+  }
+  fissa(tacca, min = tacca, max = tacca) { Object.assign(this, { min, max }); this.sposta(Math.min(max, Math.max(min, tacca))); this.prova = null }
+  sposta(n) { if (n === this.tacca) return; this.tacca = n; this.quadri.length = this.gpu.length = 0; this.agio = this.corpoMale = this.stabile = 0; this.assesta = 0.7 }
+
+  /** Quanto ci mette il riconoscimento quando la grafica riposa: è il metro per capire se gli stiamo rubando tempo. */
+  corpoLibero(ms) { if (ms > 0) this.corpoBase = this.corpoBase ? Math.min(this.corpoBase * 1.02, this.corpoBase * 0.9 + ms * 0.1) : ms }
+
+  scendi(passi, perche) {
+    const da = this.tacca, a = Math.max(this.min, da - passi)
+    if (a === da) return
+    // una salita appena fatta che va male: quella tacca non si riprova per un bel po', ogni volta di più
+    const fino = this.attesa.get(da), dura = fino ? Math.min(900, fino.dura * 2.5) : this.prova?.a === da ? 60 : 30
+    this.attesa.set(da, { dura, fino: this.t + dura }); this.prova = null; this.riposo = this.t + 12; this.perche = perche
+    if (perche === 'corpo') this.eraCorpo = { ms: this.corpoOra, t: this.t }
+    this.sposta(a)
+  }
+
+  /**
+   * ms: durata vera del fotogramma. gpu: millisecondi della scheda grafica, se si possono misurare.
+   * corpo: millisecondi di una lettura del corpo, o 0 se la fotocamera è spenta. Torna la tacca giusta adesso.
+   */
+  passo(ms, { gpu = 0, corpo = 0 } = {}) {
+    if (!(ms > 0) || ms > 400) return this.tacca // app tornata in vista: non è lentezza
+    const dt = ms / 1000; this.t += dt
+    if ((this.assesta -= dt) > 0) return this.tacca // il cambio appena fatto costa un paio di fotogrammi: non si giudicano
+    const Q = this.quadri; Q.push(ms); if (Q.length > 40) Q.shift()
+    if (gpu > 0) { this.gpu.push(gpu); if (this.gpu.length > 12) this.gpu.shift() }
+    this.corpoOra = corpo
+    // ───── il corpo prima di tutto
+    if (corpo > 0) {
+      const base = this.corpoBase || (this.corpoBase = Math.min(corpo, 24)), lento = corpo > Math.max(base * 1.3, base + 5) && corpo > 20
+      if (this.eraCorpo && this.t - this.eraCorpo.t > 3.5) { // scendere è servito? Se no il collo di bottiglia è altrove
+        if (corpo > this.eraCorpo.ms * 0.95) { if (++this.inutili >= 2) { this.corpoBase = corpo * 0.95; this.inutili = 0 } } else this.inutili = 0
+        this.eraCorpo = null
+      }
+      this.corpoMale = lento ? this.corpoMale + dt : Math.max(0, this.corpoMale - dt * 2)
+      if (this.corpoMale > 1 && !this.eraCorpo) { this.scendi(corpo > base * 1.8 ? 2 : 1, 'corpo'); return this.tacca }
+    }
+    if (Q.length < 24) return this.tacca
+    // ───── i fotogrammi
+    const m = mediana(Q.slice(-24)), B = this.bersaglio
+    if (m > B * 1.24) { this.scendi(m > B * 2.4 ? 3 : m > B * 1.6 ? 2 : 1, 'fotogrammi'); return this.tacca }
+    this.stabile += dt
+    if (this.prova && this.stabile > 8) { this.attesa.delete(this.prova.a); this.prova = null } // la salita ha retto
+    // ───── salire: solo con agio vero e continuo
+    const g = this.gpu.length > 5 ? mediana(this.gpu) : 0, lunghi = Q.filter((v) => v > B * 1.5).length
+    const comodo = m < B * 1.08 && lunghi <= 2 && (!g || g < B * 0.5) && (!corpo || corpo < Math.max(this.corpoBase * 1.15, this.corpoBase + 2.5))
+    this.agio = comodo ? this.agio + dt : Math.max(0, this.agio - dt * 3)
+    const su = this.tacca + 1, chiusa = this.attesa.get(su)
+    if (su <= this.max && this.t > this.riposo && !(chiusa?.fino > this.t) && this.agio > (g && g < B * 0.3 ? 5 : 10)) { this.sposta(su); this.prova = { a: su } }
+    return this.tacca
+  }
+}
+
+/** Quanto lavora davvero la scheda grafica, quando il browser lo dice; se no resta a 0 e ci si basa sui fotogrammi. */
+export class Cronometro {
+  constructor(gl) { this.gl = gl; this.e = gl.getExtension('EXT_disjoint_timer_query_webgl2'); this.coda = []; this.ms = 0; this.k = 0 }
+  via() { if (!this.e || this.aperta || this.coda.length > 3 || ++this.k % 5) return; const q = this.gl.createQuery(); this.gl.beginQuery(this.e.TIME_ELAPSED_EXT, q); this.aperta = q }
+  stop() { if (this.aperta) { this.gl.endQuery(this.e.TIME_ELAPSED_EXT); this.coda.push(this.aperta); this.aperta = null } }
+  /** L'ultima misura arrivata (una volta sola), o 0. */
+  leggi() {
+    const q = this.coda[0], g = this.gl; if (!q || !g.getQueryParameter(q, g.QUERY_RESULT_AVAILABLE)) return 0
+    this.coda.shift(); const ms = g.getParameter(this.e.GPU_DISJOINT_EXT) ? 0 : g.getQueryParameter(q, g.QUERY_RESULT) / 1e6; g.deleteQuery(q)
+    return ms > 0 && ms < 500 ? (this.ms = ms) : 0
+  }
+}
+
+/** Che macchina è: solo quello che il browser dice, e resta qui. */
+export function macchina(gl) {
+  const e = gl.getExtension('WEBGL_debug_renderer_info'), gpu = String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '')
+  return { gpu, nuclei: navigator.hardwareConcurrency ?? 4, memoria: navigator.deviceMemory ?? 8, telefono: navigator.userAgentData?.mobile ?? /android|iphone|ipad|mobile/i.test(navigator.userAgent), trama: gl.getParameter(gl.MAX_TEXTURE_SIZE) }
+}

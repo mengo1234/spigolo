@@ -4,6 +4,7 @@ import { creaRifugio } from './rifugio.js'
 import { formeBosco } from './alberi.js'
 import { Impianti, scarpata } from './impianti.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { grana, GLSL_GRANA } from './grana.js'
 import { LUNGO, costante, rampa, RAMPA } from './pista.js'
 
 export const SOLE = new THREE.Vector3(-0.74, 0.44, -0.42).normalize()
@@ -32,7 +33,7 @@ float altezza(vec2 p){
 
 export class Mondo {
   constructor(scena, renderer) {
-    this.scena = scena; this.gobbe = 0; this.profilo = costante(13); this.salti = []; this.oggetti = []; this.presi = new Set()
+    this.scena = scena; this.renderer = renderer; this.gobbe = 0; this.profilo = costante(13); this.salti = []; this.oggetti = []; this.presi = new Set()
     this.quote = new THREE.DataTexture(new Float32Array(this.profilo.quota), LUNGO, 1, THREE.RedFormat, THREE.FloatType); this.quote.needsUpdate = true
     this.u = { uProf: { value: this.quote }, uGobbe: { value: 0 }, uTempo: { value: 0 }, uSole: { value: SOLE }, uNSalti: { value: 0 }, uPiano: { value: new THREE.Vector4() }, uSalti: { value: Array.from({ length: MAX_SALTI }, () => new THREE.Vector3()) } }
     scena.fog = new THREE.FogExp2(FOSCHIA, 0.00155)
@@ -120,7 +121,7 @@ export class Mondo {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(idx)
     const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.86, 0.9, 0.955), roughness: 0.82, metalness: 0, envMapIntensity: 0.55 })
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, this.u, { uFoschia: { value: FOSCHIA } })
+      Object.assign(s.uniforms, this.u, { uFoschia: { value: FOSCHIA }, uGrana: grana(this.renderer) })
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vM;' + GLSL_ALTEZZA)
         .replace('#include <beginnormal_vertex>', `vec2 pm=position.xz+modelMatrix[3].xz; float ee=.35;
           vec3 objectNormal=normalize(vec3(altezza(pm-vec2(ee,0.))-altezza(pm+vec2(ee,0.)),2.*ee,altezza(pm-vec2(0.,ee))-altezza(pm+vec2(0.,ee))));`)
@@ -129,8 +130,7 @@ export class Mondo {
         varying vec3 vM; uniform vec3 uSole,uFoschia;
         float centro(float s){ return 11.*sin(s*.0071)+5.*sin(s*.0163+1.3)-4.82; }
         float hh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
-        float nn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
-        float gb(vec2 p){ return nn(p)*.6+nn(p*2.3+7.)*.28+nn(p*5.1+3.)*.12; }
+        ${GLSL_GRANA}
         float battuta(){ return 1.-smoothstep(14.4,15.4,abs(vM.x-centro(-vM.z))); }`)
         .replace('#include <color_fragment>', `#include <color_fragment>
           float bt=battuta(), lat=vM.x-centro(-vM.z), dst=length(vViewPosition);
@@ -138,10 +138,8 @@ export class Mondo {
           diffuseColor.rgb*=.955+.075*gb(vM.xz*vec2(.22,.07));`)
         .replace('#include <normal_fragment_maps>', `
           { float per=.052, fw=fwidth(lat/per), k=bt*(1.-smoothstep(.22,.6,fw));
-            float riga=cos(lat/per*6.28318)*.24*k*(.65+.5*nn(vM.xz*vec2(1.2,.35)));
-            float e=.06, l1=1.-smoothstep(12.,45.,dst); vec2 q=vM.xz*1.6; float g0=gb(q);
-            vec2 gr=vec2(gb(q+vec2(e,0.))-g0,gb(q+vec2(0.,e))-g0)/e*mix(.42,.06,bt)*l1;
-            vec2 q2=vM.xz*.3; float g2=gb(q2); gr+=vec2(gb(q2+vec2(e,0.))-g2,gb(q2+vec2(0.,e))-g2)/e*mix(.5,.05,bt);
+            float riga=cos(lat/per*6.28318)*.24*k*(.65+.5*nn1(vM.xz*vec2(1.2,.35)));
+            vec2 gr=gd(vM.xz*1.6)*mix(.42,.06,bt)*(1.-smoothstep(12.,45.,dst))+gd(vM.xz*.3)*mix(.5,.05,bt);
             normal=normalize(normal-(viewMatrix*vec4(gr.x+riga,0.,gr.y,0.)).xyz); }`)
         .replace('#include <opaque_fragment>', `
           { // cristalli che brillano verso il sole

@@ -10,6 +10,8 @@ import { inverno } from './ombre.js'
 import { creaRifugio } from './rifugio.js'
 import { INGOMBRO } from './rifugi-veri.js'
 import { Paese, posaRifugi, livella } from './paese.js'
+import { grana, GLSL_GRANA } from './grana.js'
+import { qualita } from './qualita.js'
 import { Paesaggio, scaricaPaesaggio, GLSL_ROCCIA } from './paesaggio.js'
 
 const TASS = 160, ALTO = 12.6, BASSO = 8.4, DIST = 2.5, TRA = 19, SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
@@ -198,15 +200,14 @@ export class Aperto {
   materialeNeve() {
     const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.86, 0.9, 0.955), roughness: 0.8, metalness: 0, envMapIntensity: 0.55 })
     m.onBeforeCompile = (s) => {
-      s.uniforms.uSole = { value: SOLE }
+      s.uniforms.uSole = { value: SOLE }; s.uniforms.uGrana = grana(this.r); s.uniforms.uDettaglio = this.dettaglio ??= { value: qualita.ora.dettaglio }
       for (const n of ['uRoccia', 'uRumore', 'uMappa', 'uMappaDa', 'uMappaDim', 'uLago']) s.uniforms[n] = this.paesaggio.U[n]
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 dati; varying vec3 vM,vD,vN;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvM=position; vD=dati; vN=normal;')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
         varying vec3 vM,vD,vN; uniform vec3 uSole;
         float hh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
-        float nn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
-        float gb(vec2 p){ return nn(p)*.6+nn(p*2.3+7.)*.28+nn(p*5.1+3.)*.12; }
+        uniform float uDettaglio; ${GLSL_GRANA}
         uniform sampler2D uMappa; uniform vec2 uMappaDa, uMappaDim, uLago;
         ${GLSL_ROCCIA}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
@@ -232,7 +233,7 @@ export class Aperto {
           if(fr*qui>.002){
             float cuscini=gb(vM.xz*vec2(.55,.38)+3.);
             diffuseColor.rgb*=1.-fr*qui*.11*smoothstep(.52,.2,cuscini)*vec3(1.,.72,.35);      // le conche fra un accumulo e l'altro, azzurrine
-            if(dst<30.) diffuseColor.rgb*=1.+fr*(1.-smoothstep(8.,30.,dst))*.16*(gb(vM.xz*5.2)-.5);         // la grana a fiocchi
+            diffuseColor.rgb*=1.+fr*(1.-smoothstep(8.,30.,dst))*.16*(gb(vM.xz*5.2)-.5);         // la grana a fiocchi
           }
           // la pista battuta si deve capire da lontano: passate del gatto, bordo morbido, e il fuori pista più freddo e mosso
           float via=smoothstep(-.35,.5,marg), lontano=smoothstep(12.,80.,dst), fc=dstm/4.6;
@@ -250,22 +251,35 @@ export class Aperto {
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.95,roccia);')
         .replace('#include <normal_fragment_maps>', `
           { float per=.052, fw=fwidth(lat/per), k=bt*(1.-smoothstep(.12,.34,fw))*(1.-smoothstep(7.,19.,dst));
-            float riga=cos(lat/per*6.28318)*.15*k*(.65+.5*nn(vM.xz*vec2(1.1,.9)));
-            float e=.06, l1=1.-smoothstep(14.,60.,dst); vec2 q=vM.xz*1.5; float g0=gb(q);
-            vec2 gr=vec2(gb(q+vec2(e,0.))-g0,gb(q+vec2(0.,e))-g0)/e*mix(mix(.24,.13,fr),.06,bt)*l1;
-            if(fr*qui>.002){ vec2 q5=vM.xz*vec2(.55,.38)+3.; float g5=gb(q5); gr+=vec2(gb(q5+vec2(e,0.))-g5,gb(q5+vec2(0.,e))-g5)/e*.2*fr*qui; }   // accumuli morbidi
-            if(dst<26. && fr+ciglio>.02){ vec2 q6=vM.xz*3.4; float g6=gb(q6); gr+=vec2(gb(q6+vec2(e,0.))-g6,gb(q6+vec2(0.,e))-g6)/e*(.2*fr+.3*ciglio)*(1.-smoothstep(6.,26.,dst)); }   // zolle
-            vec2 q2=vM.xz*.27; float g2=gb(q2); gr+=vec2(gb(q2+vec2(e,0.))-g2,gb(q2+vec2(0.,e))-g2)/e*mix(mix(.15,.085,fr),.06,bt)*(1.-.85*smoothstep(50.,220.,dst));   // da lontano le gobbette farebbero un mimetico
-                        vec2 q4=vM.xz*.045; float g4=gb(q4); gr+=vec2(gb(q4+vec2(e,0.))-g4,gb(q4+vec2(0.,e))-g4)/e*.11*(1.-bt)*smoothstep(60.,200.,dst);
+            float riga=cos(lat/per*6.28318)*.15*k*(.65+.5*nn1(vM.xz*vec2(1.1,.9)));
+            vec2 gr=gd(vM.xz*1.5)*mix(mix(.24,.13,fr),.06,bt)*(1.-smoothstep(14.,60.,dst));
+            gr+=gd(vM.xz*.27)*mix(mix(.15,.085,fr),.06,bt)*(1.-.85*smoothstep(50.,220.,dst));   // da lontano le gobbette farebbero un mimetico
+            if(uDettaglio>.5){
+              gr+=gd(vM.xz*vec2(.55,.38)+3.)*.2*fr*qui;                                          // accumuli morbidi
+              gr+=gd(vM.xz*3.4)*(.2*fr+.3*ciglio)*(1.-smoothstep(6.,26.,dst));                   // zolle
+              gr+=gd(vM.xz*.045)*.11*(1.-bt)*smoothstep(60.,200.,dst);
+            }
             vec3 lato=normalize(vec3(vN.z,0.,-vN.x)+vec3(1e-4));
             normal=normalize(normal-(viewMatrix*vec4(gr.x,0.,gr.y,0.)).xyz-riga*normalize((viewMatrix*vec4(lato,0.)).xyz)+(viewMatrix*vec4(rilievoSasso,0.)).xyz*1.3); }`)
         .replace('#include <opaque_fragment>', `
-          { vec2 cel=floor(vM.xz*140.); float r1=hh(cel), r2=hh(cel+91.7); vec3 V=normalize(vViewPosition);
-            vec3 gm=normalize(vec3(r1-.5,.62,r2-.5)); vec3 H=normalize(V+(viewMatrix*vec4(uSole,0.)).xyz);
-            float br=pow(max(dot(normalize((viewMatrix*vec4(gm,0.)).xyz),H),0.),260.)*step(.8-.18*(1.-smoothstep(-2.8,-.6,vD.y)),hh(cel+13.1))*(1.-roccia);
-            float diretta=dot(reflectedLight.directDiffuse,vec3(.33));
-            outgoingLight+=vec3(1.,.95,.86)*br*9.*(1.-smoothstep(5.,18.,dst))*smoothstep(.12,.5,diretta);
-            outgoingLight+=vec3(.015,.035,.07)*(1.-smoothstep(.0,.45,diretta))*(1.-roccia); }
+          { vec3 V=normalize(vViewPosition), S=(viewMatrix*vec4(uSole,0.)).xyz, H=normalize(V+S);
+            float diretta=dot(reflectedLight.directDiffuse,vec3(.33)), accesa=smoothstep(.12,.5,diretta)*(1.-roccia);
+            // i cristalli: ognuno con la sua faccetta; di più nella fresca. Nei livelli alti la faccetta cresce con la distanza, così luccica anche lontano
+            float passo=log2(max(1.,max(length(dFdx(vM.xz)),length(dFdy(vM.xz)))*110.)), l0=floor(passo), br=0., quanti=.8-.18*(1.-smoothstep(-2.8,-.6,vD.y));
+            for(int k=0;k<2;k++){
+              float l=l0+float(k), peso=k==0?1.-fract(passo):fract(passo); if(uDettaglio<1.5){ l=0.; peso=.5*(1.-smoothstep(5.,18.,dst)); }
+              vec2 cel=floor(vM.xz*140./exp2(l))+l*17.; float r1=hh(cel), r2=hh(cel+91.7);
+              vec3 gm=normalize(vec3(r1-.5,.62,r2-.5));
+              br+=pow(max(dot((viewMatrix*vec4(gm,0.)).xyz,H),0.),260.)*step(quanti+.012*min(l,6.),hh(cel+13.1))*peso; }
+            if(uDettaglio>1.5) br*=1.-smoothstep(35.,120.,dst);
+            outgoingLight+=vec3(1.,.95,.86)*br*9.*accesa;
+            outgoingLight+=vec3(.015,.035,.07)*(1.-smoothstep(.0,.45,diretta))*(1.-roccia);
+            if(uDettaglio>1.5){ // la luce che entra nella neve: ombre che sfumano nell'azzurro, creste accese controsole
+              float nl=dot(normal,S), contro=pow(max(-dot(V,S),0.),4.);
+              outgoingLight+=vec3(.010,.050,.105)*exp(-nl*nl*22.)*(1.-roccia)*(1.-.6*smoothstep(150.,900.,dst));
+              outgoingLight+=vec3(.30,.27,.22)*contro*accesa*(.35+.65*fr);
+              outgoingLight*=1.+.05*accesa*smoothstep(.45,.85,nl);
+            } }
           #include <opaque_fragment>`)
     }
     return m
