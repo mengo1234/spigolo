@@ -53,23 +53,23 @@ export class Tracce {
   /** La sezione di un solco in q, con direzione dir. o: { largo, fresca, spigolo (-1..1), botta } */
   sezione(q, dir, o) {
     const px = -dir.z, pz = dir.x, e = Math.min(1, Math.abs(o.spigolo)), fr = o.fresca, sk = Math.min(1, o.largo * 1.6)
-    const w = 0.05 + 0.022 * e + o.largo * 0.3 + fr * 0.085 + o.botta * 0.09 + (Math.random() - 0.5) * 0.008
+    const w = 0.063 + 0.022 * e + o.largo * 0.3 + fr * 0.062 + o.botta * 0.09 + (Math.random() - 0.5) * (0.006 + 0.016 * fr) // nella fresca il bordo frana un po'
     const fuori = Math.sign(o.spigolo) > 0 ? -1 : 1 // dalla parte di fuori della curva la lamina butta la neve
     const sole = px * this.sx + pz * this.sz // > 0: il lato +1 guarda il sole, quindi è la sua parete a stare in ombra
-    const prof = 0.6 + 0.4 * Math.max(e, fr, o.botta) - 0.2 * sk
+    const prof = 0.88 + 0.12 * Math.max(e, o.botta) + 0.4 * fr - 0.3 * sk // nella fresca il solco è fondo
     return U.map((t) => {
       const x = q.x + px * t * w, z = q.z + pz * t * w, lato = Math.sign(t), a = Math.abs(t)
       let r = 0.5, g = 0.5, b = 0.5, forza = 1, y = 0.012
       if (a > 1.2) forza = 0
       else if (a > 0.9) { // l'orlo di neve spinta: più alto e chiaro dalla parte di fuori
         const k = 0.55 + (lato === fuori ? 0.55 * e : 0) + 0.3 * fr + 0.2 * sk
-        r += 0.05 * k; g += 0.047 * k; b += 0.04 * k; y += 0.008 + 0.05 * fr + 0.012 * e
+        r += 0.058 * k; g += 0.054 * k; b += 0.045 * k; y += 0.008 + 0.085 * fr + 0.012 * e
       } else if (a > 0) { // parete: in ombra quella che volta le spalle al sole
         const luce = Math.max(-1, Math.min(1, -lato * sole * 1.6)), ombra = (1 - luce) / 2
         const dentro = prof * (lato === fuori ? 1 + 0.5 * e : 1 - 0.25 * e)
-        r += (0.055 * (1 - ombra) - 0.165 * ombra) * dentro; g += (0.045 * (1 - ombra) - 0.12 * ombra) * dentro; b += (0.032 * (1 - ombra) - 0.045 * ombra) * dentro
-        r -= 0.015; g -= 0.01
-      } else { const d = prof * (1 - 0.55 * sk); r -= 0.07 * d; g -= 0.048 * d; b -= 0.008 * d } // il fondo: azzurrino
+        r += (0.05 * (1 - ombra) - 0.175 * ombra) * dentro; g += (0.04 * (1 - ombra) - 0.128 * ombra) * dentro; b += (0.028 * (1 - ombra) - 0.048 * ombra) * dentro
+        r -= 0.03 * dentro; g -= 0.02 * dentro; y += 0.02 * fr
+      } else { const d = prof * (1 - 0.45 * sk); r -= 0.11 * d; g -= 0.077 * d; b -= 0.016 * d } // il fondo: azzurrino
       return [x, this.quota(x, z) + y, z, r, g, b, forza, t]
     })
   }

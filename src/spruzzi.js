@@ -68,7 +68,7 @@ export class Spruzzi {
         vCella=vec2(mod(cella,2.),floor(cella/2.)); vUv=q*.5+.5; vGiro=asse; vTipo=tipo;
         vA=moto.w*smoothstep(.5,2.2,d);
         vec4 io=viewMatrix*vec4(uEroe,1.); float di=-io.z; // la neve fra te e lo sciatore si fa trasparente: ti devi sempre vedere
-        if(di>0.){ float sopra=1.-smoothstep(.04,.2, length((mv.xy/d-io.xy/di)*vec2(1.3,.7))-lato/d*.5); vA*=1.-.68*sopra*smoothstep(-.3,.7,di-d); }
+        if(di>0.){ float sopra=1.-smoothstep(.04,.2, length((mv.xy/d-io.xy/di)*vec2(1.3,.7))-lato/d*.5); vA*=1.-.82*sopra*smoothstep(-.3,.7,di-d); }
         vL=normalize(mat3(viewMatrix)*uSole);
         vContro=pow(max(0.,dot(normalize(centro.xyz-cameraPosition),uSole)),5.);
         gl_Position=projectionMatrix*(mv+vec4(o,0.,0.));

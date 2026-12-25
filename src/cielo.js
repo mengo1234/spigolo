@@ -6,13 +6,13 @@ import * as THREE from 'three'
 // ───── La foschia: più calda e chiara verso il sole, e un filo di latte nel fondovalle. Vale solo per il mondo aperto
 // (le piste del gioco hanno la nebbia molto più fitta e restano com'erano).
 const C = THREE.ShaderChunk
-C.fog_pars_vertex = C.fog_pars_vertex.replace('varying float vFogDepth;', 'varying float vFogDepth; varying vec3 vVerso;')
-C.fog_vertex = C.fog_vertex.replace('vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z; vVerso = mvPosition.xyz * mat3( viewMatrix );')
-C.fog_pars_fragment = C.fog_pars_fragment.replace('varying float vFogDepth;', 'varying float vFogDepth; varying vec3 vVerso;')
+C.fog_pars_vertex = C.fog_pars_vertex.replace('varying float vFogDepth;', 'varying float vFogDepth; varying vec3 vFoschiaDir;')
+C.fog_vertex = C.fog_vertex.replace('vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z; vFoschiaDir = mvPosition.xyz * mat3( viewMatrix );')
+C.fog_pars_fragment = C.fog_pars_fragment.replace('varying float vFogDepth;', 'varying float vFogDepth; varying vec3 vFoschiaDir;')
 C.fog_fragment = C.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', /* glsl */`vec3 aria = fogColor;
 	#ifdef FOG_EXP2
 	if ( fogDensity < 0.0005 ) {
-		vec3 verso = normalize( vVerso );
+		vec3 verso = normalize( vFoschiaDir );
 		float alSole = max( dot( verso, vec3( -0.5601, 0.4701, 0.6802 ) ), 0.0 ), lontano = smoothstep( 60.0, 2600.0, vFogDepth );
 		aria = mix( fogColor, vec3( 0.86, 0.82, 0.80 ), ( pow( alSole, 4.0 ) * 0.75 + pow( alSole, 24.0 ) * 0.25 ) * lontano );
 		fogFactor = 1.0 - ( 1.0 - fogFactor ) * exp( - smoothstep( 250.0, 2800.0, vFogDepth ) * smoothstep( 0.04, -0.22, verso.y ) * 0.34 );
