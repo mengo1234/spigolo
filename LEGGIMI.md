@@ -13,8 +13,10 @@ Piste del gioco in `src/piste.js`; il salto vero si riconosce in `src/salto.js`.
 
 **Come i posti veri**: forme e colori dei quattordici rifugi (ognuno il suo modello), capannoni delle seggiole ed edificio di partenza della cabinovia sono rifatti guardando Google Maps, satellite e Street View (solo come riferimento: nessuna immagine è dentro l'app). Gli edifici accanto alle stazioni si spostano da soli se la pista del gioco, più larga del vero, li prenderebbe dentro.
 
+**Il paese e i rifugi al loro posto** (`src/paese.js`): ai piedi della cabinovia ci sono Racines di Dentro con la parrocchiale di Sant'Andrea, alberghi, case, masi e stalle, la chiesetta sotto il passo, le strade (compresa la statale del Giovo coi tornanti) e i parcheggi con le macchine. Posizioni, misure e versi sono letti dalle mappe viste dall'alto; facciate, colori e altezze sono disegnati da noi e approssimati (le case secondarie sono tipi ripetuti, non ritratti). Ogni rifugio ha il suo punto e il verso del davanti veri (`POSTI`), spostato di pochi metri dove la pista del gioco lo prenderebbe dentro. La Rinneralm oggi è il Summit Mountain Club.
+
 **Racines aperta** (`src/aperto.js`, `src/libero.js`, dati in `public/racines` da `strumenti/aperto.py`): tutta la skiarea sul rilievo vero, si scia dove si vuole e gli impianti riportano in cima.
-Veri: terreno (5 m vicino, 50 e 200 m le montagne lontane), tracciati e colori delle piste, linee degli impianti, posizione e nome dei rifugi, contorni dei boschi (OpenStreetMap: `Spigolo-dati/lavoro/boschi.py`).
+Veri: terreno (5 m vicino, 50 e 200 m le montagne lontane), tracciati e colori delle piste, linee degli impianti, posizione e nome dei rifugi, contorni dei boschi (OpenStreetMap: `Spigolo-dati/lavoro/boschi.py`), posizione e ingombro a occhio degli edifici del paese.
 Inventati: larghezza delle piste, neve, il singolo albero dentro al bosco (e oltre 5 km dalla zona i boschi si vanno a quota), piazzali, gente. I rifugi senza foto sono varianti di uno stesso modello.
 
 Simulatore di sci con maestro virtuale. La fotocamera legge il corpo, tu scii su una pista 3D e il maestro ti corregge a voce.

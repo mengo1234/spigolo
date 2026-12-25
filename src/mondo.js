@@ -254,7 +254,8 @@ export class Mondo {
     for (const o of tutti) o.count = 0
     let rs = Math.round((s0 + 60) / 420) * 420 + 95, latoRifugio = -1, nome = null
     if (this.rifugiVeri) { const r = this.rifugiVeri.find(([q]) => q > s0 - 25) ; rs = r ? r[0] : -1000; latoRifugio = r?.[1] ?? -1; nome = r?.[2] ?? null }
-    const fuori = [27, 44, 62].find((q) => !this.impianti.occupato(latoRifugio * q, rs, 13)) ?? 62 // mai sotto una seggiovia
+    const fuori = ([27, 44, 62].find((q) => !this.impianti.occupato(latoRifugio * q, rs, 13)) ?? 62) // mai sotto una seggiovia
+      + ({ Kalcheralm: 4, 'Saxnerhütte': 4, 'Waldhütte': 5 }[nome] ?? 0) // le case più larghe stanno un po' più in là dalla pista
     const rx = centro(rs) + latoRifugio * fuori, P = this.u.uPiano.value
     P.set(0, 0, 0, 0); const piano = this.altezza(rx - latoRifugio * 8, -rs)
     if (rs > -500) P.set(rx, -rs + 2, piano, 13)

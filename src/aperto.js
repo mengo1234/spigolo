@@ -6,6 +6,7 @@ import { folla, materialeGente } from './folla.js'
 import { inverno } from './ombre.js'
 import { creaRifugio } from './rifugio.js'
 import { INGOMBRO } from './rifugi-veri.js'
+import { Paese, posaRifugi } from './paese.js'
 
 const TASS = 160, ALTO = 12.6, DIST = 2.5, TRA = 19, SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
 export const TINTA = { blu: 0x1160c2, rossa: 0xd3231f, nera: 0x16191d }
@@ -61,8 +62,10 @@ export class Aperto {
     this.funi = new Impianti(new THREE.Group(), () => 0) // ne uso materiali e forme
     this.impianti = M.impianti.map((d) => { const ux = d.monte[0] - d.valle[0], uz = d.monte[1] - d.valle[1], L = Math.hypot(ux, uz); return { ...d, L, ux: ux / L, uz: uz / L } })
     this.piazzaAnnessi()
+    posaRifugi(M.rifugi)
     this.spiana()
     this.luci(); this.cielo(); this.terreno(); this.montagne(); this.alberi(); this.risalite(); this.rifugi(); this.segnaletica()
+    this.paese = new Paese(this)
     this.ultimo = new THREE.Vector3(1e9, 0, 0)
   }
 
@@ -119,7 +122,7 @@ export class Aperto {
     for (const i of this.impianti) for (const { D, x, z } of i.annessi) fai(x, z, Math.max(D.w, D.d) / 2 + 2, 10)
     for (const r of M.rifugi) { // lo spiazzo arriva fin sotto la pista più vicina, se c'è posto
       const libero = M.piste.reduce((m, p) => p.p.reduce((n, [x, z]) => Math.min(n, Math.hypot(x - r.p[0], z - r.p[1])), m), 1e9)
-      fai(r.p[0], r.p[1], Math.min(17, Math.max(11, libero - 4)), 15)
+      fai(r.p[0], r.p[1], Math.max(r.raggio ?? 0, Math.min(17, Math.max(11, libero - 4))), 15)
     }
   }
 
@@ -133,7 +136,7 @@ export class Aperto {
   }
 
   bosco(x, z, h, margine) {
-    if (margine > -4) return 0
+    if (margine > -4 || this.paese?.occupato(x, z)) return 0
     const vero = this.coperto(x, z)
     for (const i of this.impianti) { const dx = x - i.valle[0], dz = z - i.valle[1], t = dx * i.ux + dz * i.uz; if (t > -22 && t < i.L + 22 && Math.abs(dx * i.uz - dz * i.ux) < 10) return 0 }
     for (const i of this.impianti) if (Math.hypot(x - i.valle[0], z - i.valle[1]) < 34 || Math.hypot(x - i.monte[0], z - i.monte[1]) < 34) return 0 // spiazzo delle stazioni
@@ -408,7 +411,7 @@ export class Aperto {
     for (const imp of this.impianti) for (const p of imp.piloni) if (Math.abs(p.x - x) < 1.1 && Math.abs(p.z - z) < 1.1) return [p.x, p.z]
     for (const r of this.M.rifugi) if (Math.hypot(r.p[0] - x, r.p[1] - z) < (INGOMBRO[r.n] ?? 7.5)) return r.p
     for (const i of this.impianti) for (const a of i.annessi) if (Math.hypot(a.x - x, a.z - z) < Math.min(a.D.w, a.D.d) / 2 + 1) return [a.x, a.z]
-    return null
+    return this.paese?.urto(x, z) ?? null
   }
 
   // ───────── Impianti di risalita
@@ -505,7 +508,7 @@ export class Aperto {
     this.case = this.M.rifugi.map((r) => {
       let best = null, d2 = 1e9
       for (const p of this.M.piste) for (const [x, z] of p.p) { const d = Math.hypot(x - r.p[0], z - r.p[1]); if (d < d2 && d > 12) { d2 = d; best = [x, z] } }
-      const rot = best && d2 < 160 ? Math.atan2(best[0] - r.p[0], best[1] - r.p[1]) : Math.atan2(this.grezza(r.p[0] - 6, r.p[1]) - this.grezza(r.p[0] + 6, r.p[1]), this.grezza(r.p[0], r.p[1] - 6) - this.grezza(r.p[0], r.p[1] + 6))
+      const rot = r.rot ?? (best && d2 < 160 ? Math.atan2(best[0] - r.p[0], best[1] - r.p[1]) : Math.atan2(this.grezza(r.p[0] - 6, r.p[1]) - this.grezza(r.p[0] + 6, r.p[1]), this.grezza(r.p[0], r.p[1] - 6) - this.grezza(r.p[0], r.p[1] + 6)))
       return { ...r, rot, o: null }
     })
     this.neveCase = new THREE.MeshStandardMaterial({ color: 0xeef3fa, roughness: 0.93 })
@@ -517,8 +520,8 @@ export class Aperto {
       if (!c.o && (tutto || (d < 900 && !fatti))) {
         fatti++
         const R = creaRifugio(c.n); R.position.set(c.p[0], this.altezza(c.p[0], c.p[1]) - 0.15, c.p[1]); R.rotation.y = c.rot
-        const piazzale = scarpata((a, b) => this.altezza(a, b), R, 10.5, -5, 11, this.neveCase); piazzale.position.copy(R.position); piazzale.rotation.y = c.rot
-        const t = this.scritta(c.n); t.position.set(0, 9.5, 0); t.scale.set(10, 1.9, 1); R.add(t)
+        const piazzale = scarpata((a, b) => this.altezza(a, b), R, ...(c.piazzale ?? [10.5, -5, 11]), this.neveCase); piazzale.position.copy(R.position); piazzale.rotation.y = c.rot
+        const t = this.scritta(c.n); t.position.set(0, c.alta ?? 9.5, 0); t.scale.set(10, 1.9, 1); R.add(t)
         c.o = new THREE.Group(); c.o.add(R, piazzale); this.scena.add(c.o)
       }
       if (c.o) c.o.visible = d < 1500
