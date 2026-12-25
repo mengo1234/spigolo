@@ -56,6 +56,10 @@ if (!breve) {
       for (const [t, m] of r.misure) { if (!m || t < INIZIO) continue; const e = G.leggi(m, 'lancio'); if (!e) continue; const k = Math.floor((t - INIZIO) / 2000), u = (t - INIZIO) % 2000; if (k < 8 && u > 900 && u < 1700 && e.mano === (k % 2 ? 'S' : 'D') && !presi.has(k)) presi.add(k); else falsi++ }
       esiti.push([presi.size, falsi]) }
     riga('lanci a 30, 15, 10 letture', esiti.map(([a, f]) => `${a}/8, falsi ${f}`).join('   '), esiti.every(([a, f]) => a === 8 && !f)) }
+  { const { Gesti } = await import('../src/gesti.js'), giu = [0.42, -0.78, 0.46, -0.02, 0.12, 0.99], su = [0.25, 0.97, 0.05, 0.05, 1, 0]; let falsi = 0, tanti = 0 // mani al cielo e giù, con una mano in ritardo sull'altra e letture rade
+    for (const passo of [33, 66, 100, 130]) for (const tardi of [-150, -80, 0, 80, 150]) for (const dura of [200, 300, 450]) { const G = new Gesti(), k = (t) => Math.max(0, Math.min(1, t / dura)); tanti++
+      for (let t = 0; t < 4000; t += passo) { const m = { t, braccia: {} }; for (const [l, sg, z] of [['S', -1, 0], ['D', 1, tardi]]) { const h = k(t - 1000 - z) * (1 - k(t - 2200 - z)), v = giu.map((a, i) => a + (su[i] - a) * h); m.braccia['sopra' + l] = [v[0] * sg, v[1], v[2]]; m.braccia['sotto' + l] = [v[3] * sg, v[4], v[5]]; m['mano' + l] = { alta: 0.7 + 1.2 * h, v: 1 } } if (G.leggi(m, 'lancio')) { falsi++; break } } }
+    riga('mani al cielo non è lancio', `falsi ${falsi}/${tanti}`, !falsi) }
   { const r = fai('copre e torna'); if (r) { const k = r.misure.filter(([t]) => t > INIZIO + 3000 && t < INIZIO + 6000), altro = k.filter(([, m]) => m).length, torna = r.misure.find(([t, m]) => t > INIZIO + 6300 && m)?.[0]; riga('esci, c’è un altro dietro', `lo segue in ${altro}/${k.length} letture; ti ritrova ${torna - INIZIO - 6600 > 0 ? Math.round(torna - INIZIO - 6600) + ' ms dopo che sei al tuo posto' : 'mentre rientri'}`, !altro && torna < INIZIO + 7600) } }
   console.log('Tuta larga e tuta stretta, e a 10-20 cm dal segno: errore delle ginocchia nelle letture, in gradi (fra parentesi lo scarto fisso)')
   for (const n of ['misto', 'gradi di piega', 'vestiti larghi', 'avanti e indietro']) {
