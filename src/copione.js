@@ -58,7 +58,7 @@ export class Copione {
   meta() { return this.storia.meta() }
   /** Con gli sci piatti, in missione si segue la sua via e non quella che la incrocia. */
   mira(x, z, rotta) { const t = this.attivo && this.storia.ora?.t; if (!t?.via || Math.abs(t.l) > t.via.w / 2 + 6) return null; const [a, b] = t.via.p(t.s + 18), r = Math.atan2(a - x, z - b); return Math.cos(r - rotta) > 0 ? rotta + Math.atan2(Math.sin(r - rotta), Math.cos(r - rotta)) * 0.4 : null }
-  interrompi(da) { this.dialogo = this.dopo = null; if (this.storia.ora) this.storia.lascia(da === 'arresto' ? 'Missione rimandata' : 'Missione lasciata'); this.incontri.smetti(); this.filo.lascia('incontro'); this.filo.lascia('missione') }
+  interrompi(da) { this.dialogo = this.dopo = null; if (!this.storia.ora) { for (const C of this.comparse) { const g = this.storia.datori.find((q) => q.C === C); if (g) this.torna(g); else this.incontri.saluta(C, null) } this.comparse = [] } if (this.storia.ora) this.storia.lascia(da === 'arresto' ? 'Missione rimandata' : 'Missione lasciata'); this.incontri.smetti(); this.filo.lascia('incontro'); this.filo.lascia('missione') }
 
   // ───────── comandi
   comando(che) {

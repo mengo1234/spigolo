@@ -23,6 +23,7 @@ import { PERCHE } from './caduta.js'
 import { Trick } from './trick.js'
 import { frenando } from './frenata.js'
 import { riempiRacines, genteInPista, incontri } from './avventura.js'
+import { Palco } from './palco.js'
 import { Progressi, MEDAGLIE, giornoDi } from './progressi.js'
 import { Aiuto } from './aiuto.js'
 import { Ombra } from './fantasma.js'
@@ -50,7 +51,7 @@ const voce = new Voce(), suono = new Suono(); voce.accesa = io.voce; voce.voluta
 const LIBERO = { id: 'libero', tipo: 'libero', nome: 'Racines aperta', intro: 'Scia dove vuoi. Segui la freccia.', guarda: ['Segui la freccia'] }
 let racines = null
 /** La montagna intera si prepara una volta sola, quando serve. */
-const apriRacines = () => (racines ??= scaricaRacines().then(async (dati) => { const mondo = new Aperto(scena.r, dati); await mondo.pronto; const giro = new Giro(mondo), mappa = new Mappa(mondo), extra = riempiRacines(mondo, mappa, io.stelle, (i) => giro.uscita(i)); extra.gare.vinte = pro.p.gare; giro.d.extra = (x, z) => extra.sorprese.quota(x, z); return { mondo, giro, mappa, extra } }).catch((e) => { racines = null; throw e }))
+const apriRacines = () => (racines ??= scaricaRacines().then(async (dati) => { const mondo = new Aperto(scena.r, dati); await mondo.pronto; const giro = new Giro(mondo), mappa = new Mappa(mondo), extra = riempiRacines(mondo, mappa, io.stelle, (i) => giro.uscita(i)); extra.gare.vinte = pro.p.gare; giro.d.extra = (x, z) => extra.sorprese.quota(x, z); extra.vivi = new Palco({ mondo, scena, io, salva, mappa, extra, azioni, voce, suono }); return { mondo, giro, mappa, extra } }).catch((e) => { racines = null; throw e }))
 /** Senza fotocamera: uno sciatore tranquillo che segue la pista con curve larghe. */
 const giretto = () => (d, t) => {
   const p = d.dove ?? {}; let errore = 0
@@ -442,6 +443,7 @@ function impara(dt) {
 
 /** Dove andare: la sfida di oggi, poi il traguardo più vicino. La guida trova la strada. */
 function scegliMeta() {
+  if (S.R.extra.vivi.meta(S.R.extra.guida)) return // chi ti cerca viene prima
   const s = pro.sfida(), t = pro.prossimi().find((q) => q.dove), G = S.R.extra.guida, corsa = G.corsa
   let dove = !s.fatta && !(t && pro.grado === 0) ? s.dove : t?.dove ?? 'pista'
   if (G.campo && !G.strada && !corsa) S.altrove = 20 // da qui non ci si arriva: intanto una pista che c'è
@@ -517,7 +519,7 @@ function racconta(dt) {
   S.R.mappa.piccola($('minimappa'), x[0], x[1], sal ? Math.atan2(sal.imp.ux, -sal.imp.uz) : S.d.rotta)
   if (S.demo || sal || S.passi?.i < 5) return metti('meta', '', () => t.classList.remove('meta-su'))
   // la meta: una freccia, un nome, i metri
-  const G = S.R.extra.guida, finita = G.guarda(S.d); G.spento = !!(S.R.extra.gare.griglia || S.R.extra.giochi.percorsi.attiva)
+  const G = S.R.extra.guida, finita = G.guarda(S.d); G.spento = !!(S.R.extra.gare.griglia || S.R.extra.giochi.percorsi.attiva || S.R.extra.vivi.H.dialogo)
   if (finita) { fatto('pista', finita); coda.unshift({ tipo: 'pista', nome: finita.nome.replace(/^Collegamento /, ''), figura: 'sci', stelle: finita.stelle }) }
   if ((S.meta -= 0.2) <= 0) { S.meta = 1; scegliMeta() }
   const V = G.strada, imp = V?.imp, nome = V && (imp ? imp.nome : V.meta.nome), giro = V && G.verso(S.d)
@@ -547,7 +549,7 @@ $('minimappa').onclick = () => {
   const corse = gare.lista.map((g) => { const meglio = io.record[`aperta:${g.nome}`], m = pro.p.gare[g.nome] ?? 0, [oro, argento] = gare.soglie(g); return meta(`gara ${(MEDAGLIE[m] || 'niente').toLowerCase()}`, m ? 'coppa' : 'gara', g.nome.replace(/^Collegamento /, ''), `${meglio ? `<b>${decimo(meglio)}</b> · ` : ''}${m >= 3 ? 'Oro' : `${m === 2 ? 'Oro' : 'Argento'} ${decimo(m === 2 ? oro : argento)} s`}`, () => { allaPartenza(g); arriva() }) })
   const sf = pro.sfida(); $('striscia').innerHTML = `${ico(sf.fatta ? 'coppa' : sf.figura)}<span>${sf.nome}</span><b>${sf.fatta ? '✓' : `${String(sf.n).replace('.', ',')}/${sf.fino}`}</b>`
   const giochi = S.R.extra.giochi, segreti = giochi.mete().map((q) => { const meglio = io.record[`segreto:${q.id}`], b = meta('segreto', 'stella', q.nome, meglio ? `<b>★ ${decimo(meglio)} s</b>` : `${q.lunga} m`, () => { gare.lascia(); giochi.percorsi.lascia(); S.giro.vai(...q.vai); arriva() }); b.firstElementChild.replaceWith(q.icona()); return b })
-  $('partenze').replaceChildren(fila('Impianti', impianti), fila('Percorsi segreti', segreti), fila('Gare e snowpark', [...salti, ...corse]))
+  $('partenze').replaceChildren(fila('Storia e lavoretti', S.R.extra.vivi.tasti(meta, arriva, S)), fila('Impianti', impianti), fila('Percorsi segreti', segreti), fila('Gare e snowpark', [...salti, ...corse]))
   disegnaCartina()
 }
 $('opzMio').onclick = () => { if (S?.fase === 'pausa') mio(() => { schermo('sci'); scena.libero(scena.ap, S.giro); scena.salta = true; disegnaCartina() }) }

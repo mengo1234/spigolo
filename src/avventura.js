@@ -103,7 +103,7 @@ export function incontri(S, dt, A) {
   const n = S.gente?.passo(dt, { x, z, y: d.y, rotta: d.rotta, v: d.v, a: d.aria })
   if (n && !d.caduta && !(d.immune > 0)) {
     const lato = Math.random() < 0.5 ? -1 : 1
-    S.gente.butta(n, -lato, x, z); A.suono.botta()
+    S.gente.butta(n, -lato, x, z); A.suono.botta(); S.R?.extra?.vivi?.H.urtato(n)
     if (d.v > 4) cadi(d, 'scontro', lato)
   }
   if (S.gente?.detto) { A.voce.di(S.gente.detto, { forza: false, ritmo: 1.18 }); A.avviso(`«${S.gente.detto}»`, 'info', 2600); S.gente.detto = null }
@@ -140,6 +140,7 @@ export function incontri(S, dt, A) {
   const prese = S.R.extra.segnali.passo(dt, d)
   if (prese) { A.moneta(prese); A.fatto?.('moneta', prese); A.suono.nota(1760, 0.07, 0, 0.12); A.suono.nota(2349, 0.12, 0.05, 0.1) }
   S.R.extra.giochi.gara = !!gare.attiva
+  S.R.extra.vivi?.passo(S, dt, A) // incontri e storia: src/palco.js
   const via = S.R.extra.giochi.passo(S, dt, A)
   // il riquadro della gara in corso, o del percorso segreto
   const G = gare.attiva, b = A.riquadro

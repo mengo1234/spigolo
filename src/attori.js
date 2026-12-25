@@ -48,9 +48,10 @@ const NULLO = {}
 const BOCCHE = { a: [0.72, 0, 0.1], e: [0.46, 0, 0.35], i: [0.24, 0, 0.55], o: [0.5, 0.75, 0], u: [0.22, 1, 0], ò: [0.6, 0.6, 0], à: [0.8, 0, 0.1], è: [0.5, 0, 0.35], ì: [0.26, 0, 0.5], ù: [0.24, 1, 0], ü: [0.22, 1, 0], ä: [0.5, 0, 0.3], ö: [0.4, 0.8, 0], m: [0, 0.1, 0], b: [0, 0.1, 0], p: [0, 0.15, 0], f: [0.06, 0, 0.1], v: [0.08, 0, 0.1], ' ': [0.05, 0, 0], ',': [0, 0, 0], '.': [0, 0, 0], '!': [0.06, 0, 0], '?': [0.05, 0, 0], '…': [0, 0, 0] }, CHIUSA = [0.2, 0.05, 0.1]
 
 const dir = (b, l) => [new THREE.Vector3(b[0][0] * l, b[0][1], b[0][2]).normalize(), new THREE.Vector3(b[1][0] * l, b[1][1], b[1][2]).normalize()]
+export const MATCOSE = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 })
 const COSE = new Map()
 /** Le cose in mano, disegnate una volta. */
-function cosa(nome) {
+export function cosa(nome) {
   let g = COSE.get(nome); if (g) return g
   const P = [], c = new THREE.Color(), metti = (q, tinta) => { q = q.index ? q.toNonIndexed() : q; q.deleteAttribute('uv'); c.set(tinta); const n = q.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); q.setAttribute('color', new THREE.BufferAttribute(a, 3)); P.push(q) }, cil = (r0, r1, h) => new THREE.CylinderGeometry(r0, r1, h, 20), box = (a, b, d) => new THREE.BoxGeometry(a, b, d)
   if (nome === 'boccale') { metti(cil(0.042, 0.04, 0.12), '#d9921e'); metti(cil(0.045, 0.042, 0.028).translate(0, 0.07, 0), '#fff8e6'); metti(new THREE.TorusGeometry(0.032, 0.007, 8, 18).translate(0.058, 0, 0), '#e8eef2') }
@@ -61,7 +62,6 @@ function cosa(nome) {
   else metti(new THREE.IcosahedronGeometry(0.055, 2), '#f6faff') // palla di neve
   g = mergeGeometries(P); COSE.set(nome, g); return g
 }
-const MATCOSE = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 })
 
 export class Attore {
   constructor(chi) {
@@ -150,7 +150,7 @@ export class Compagnia {
     let g = this.piantati[i]; if (!g) { g = this.piantati[i] = new THREE.Group(); for (const b of a.s.bastoni) { const q = b.clone(); q.visible = true; g.add(q) } this.mondo.scena.add(g) }
     if (g.di !== c) { g.di = c; g.k = c.bastoni === 'terra' ? 1 : 0 }
     g.visible = c.fa !== 'scia' && c.sci !== false; g.k += ((c.bastoni === 'terra' ? 1 : 0) - g.k) * Math.min(1, dt * 7); const k = g.k, s = Math.sin(c.rotta), q = Math.cos(c.rotta)
-    g.children.forEach((b, j) => { const l = j ? 0.46 : 0.62, av = j ? 0.16 : -0.06, lx = l * (1 + 0.7 * k * (j ? 1 : 0.4)), lz = av + 0.9 * k * (j ? 1 : 0.5), x = c.x + q * lx + s * lz, z = c.z + s * lx - q * lz, su = 1.06 * (1 - k) + 0.05 * k + Math.sin(Math.PI * k) * 0.4
+    g.children.forEach((b, j) => { const giu = c.fa === 'seduto', l = giu ? (j ? 0.75 : 0.95) : j ? 0.46 : 0.62, av = giu ? -0.8 : j ? 0.16 : -0.06, lx = l * (1 + 0.7 * k * (j ? 1 : 0.4)), lz = av + 0.9 * k * (j ? 1 : 0.5), x = c.x + q * lx + s * lz, z = c.z + s * lx - q * lz, su = 1.06 * (1 - k) + 0.05 * k + Math.sin(Math.PI * k) * 0.4
       b.position.set(x, this.mondo.altezza(x, z) + su, z); b.quaternion.setFromUnitVectors(GIUV, V1.set((0.06 - 0.14 * j) * (1 - k) + (j ? 0.9 : -0.55) * k, -(1 - k) - 0.03, 0.08 * (1 - k) + (j ? 0.4 : 0.85) * k).normalize()) })
   }
 }

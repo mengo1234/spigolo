@@ -5,7 +5,6 @@ import { Comparsa, posto, lungo } from './comparse.js'
 
 /** Ogni quanto: prima volta, dopo un incontro vero, dopo uno ignorato (e quanto si allunga se continui a ignorarli). In secondi. */
 export const PAUSE = { prima: [40, 70], dopo: [130, 210], ignorato: [80, 120], insiste: 1.6, massimo: 420 }
-export const NOMI = { p0: 'Luca', p1: 'Marta', p2: 'Samuel', p3: 'Otto', p4: 'Nives', p5: 'Jonas' }
 const una = (l) => (x) => l[Math.floor(x.caso * 997) % l.length], km = (x) => Math.round(x.tu.kmh), gradi = (x) => Math.round(x.tu.spigolo)
 
 // ───────── Cosa può succedere. `quando` decide se ha senso adesso; `peso` quanto è frequente; posa: come lo trovi.
@@ -119,7 +118,7 @@ export class Incontri {
     const T = Object.entries(TIPI).filter(([k, q]) => k !== this.ultimo && !!q.rifugio === !!giu && (q.quando?.(x) ?? true)), tot = T.reduce((a, [, q]) => a + q.peso, 0); let k = H.caso() * tot; tipo ??= T.find(([, q]) => (k -= q.peso) < 0)?.[0]; const q = TIPI[tipo]; if (!q) return false
     const w = P.via.w / 2, lato = q.centro ? (H.caso() - 0.5) * 4 : (H.caso() < 0.5 ? -1 : 1) * (w - 2.8); let Q = null; for (let i = 0; i < 6 && !Q; i++) { const u = posto(P.via, Math.min(avanti + i * 5, P.via.lunga - 20), lato * (i % 2 && !q.centro ? -1 : 1)); if (!H.occupato(u.x, u.z) && H.storia.datori.every((g) => Math.hypot(g.x - u.x, g.z - u.z) > 45)) Q = u }
     if (!Q) return false
-    const chi = PASSANTI[H.caso() * PASSANTI.length | 0], C = this.C = new Comparsa({ ...chi, nome: NOMI[chi.id] }, { x: Q.x, z: Q.z, rotta: Math.atan2(-Q.tx, Q.tz), fa: q.posa ?? 'fermo', abito: H.vestito?.(PASSANTI.indexOf(chi) * 7 + 3), cosa: q.cosa ?? null, ubriaco: q.ubriaco })
+    const chi = this.libero(H.caso() * PASSANTI.length | 0), C = this.C = new Comparsa(chi, { x: Q.x, z: Q.z, rotta: Math.atan2(-Q.tx, Q.tz), fa: q.posa ?? 'fermo', abito: H.vestito?.(PASSANTI.indexOf(chi) * 7 + 3), cosa: q.cosa ?? null, ubriaco: q.ubriaco })
     const g = this.memoria(chi.id); this.q = { tipo: q.posa || q.rifugio ? tipo : g?.b <= -1 && H.caso() < 0.8 ? 'rancore' : g?.b >= 2 && H.caso() < 0.45 ? 'amico' : tipo, T: q, t: 0, min: 1e9 }; this.ultimo = tipo; C.senti(q.posa === 'seduto' && tipo === 'ferito' ? { triste: 0.7 } : {}); return true
   }
   parla(tipo, C = this.C, extra) {
@@ -144,8 +143,10 @@ export class Incontri {
   fermoVicino(r) { const { H } = this, d = H.d; let m = null; for (const n of H.gente?.lista ?? []) if (n.vivo && !n.bimbo && n.ruolo === undefined && n.stato === 'fermo') { const l = Math.hypot(n.x - d.x, n.z - d.z); if (l < r) { r = l; m = n } } return m }
   /** Hai salutato qualcuno (parla): se c'è uno fermo lì vicino, ti risponde. */
   chiama() { if (this.q) { const r = Math.hypot(this.C.x - this.H.d.x, this.C.z - this.H.d.z); if (r < 14) this.parla(this.q.tipo); return } const n = this.fermoVicino(9); if (n) { const C = this.prendi(n), g = this.memoria(C.chi.id), x = { tu: this.H.tu, stelle: 0 }; this.parla(g?.b <= -1 ? 'rancore' : g?.b >= 2 ? 'amico' : ['consiglio', 'complimento', 'sfotto'].find((k) => TIPI[k].quando(x)) ?? 'tedesco', C) } }
+  /** Una faccia che non sia già lì vicino: di ognuno ce n'è uno solo. */
+  libero(k) { const qui = new Set(this.H.tutte().map((C) => C.chi.id)); for (let i = 0; i < PASSANTI.length; i++) { const p = PASSANTI[(k + i) % PASSANTI.length]; if (!qui.has(p.id)) return p } return PASSANTI[k % PASSANTI.length] }
   /** Uno sciatore qualunque diventa una persona: stesso posto, stessi vestiti, ma con una faccia. */
-  prendi(n) { const { H } = this, k = Math.abs(n.i ?? 0) % PASSANTI.length, chi = PASSANTI[k], C = new Comparsa({ ...chi, nome: NOMI[chi.id] }, { x: n.x, z: n.z, rotta: Math.PI - (n.yaw ?? 0), abito: H.vestito?.((n.i ?? 0) * 5 + 2) }); H.gente.spegni?.(n); return C }
+  prendi(n) { const { H } = this, chi = this.libero(Math.abs(n.i ?? 0)), C = new Comparsa(chi, { x: n.x, z: n.z, rotta: Math.PI - (n.yaw ?? 0), abito: H.vestito?.((n.i ?? 0) * 5 + 2) }); H.gente.spegni?.(n); return C }
   urtato(n) { if (n.bimbo || this.q && Math.hypot(this.C.x - this.H.d.x, this.C.z - this.H.d.z) < 30) return; if (!this.urto) this.urto = { n, t: 0 } }
   /** Dopo uno scontro: se ti fermi lì vicino, si parla. Se te ne vai, se lo ricorda. */
   dopoUrto(dt) {

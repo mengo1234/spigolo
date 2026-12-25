@@ -555,7 +555,7 @@ const pelle = (k) => { let c = PELLE.get(k); if (!c) PELLE.set(k, (c = new THREE
 const scegli = (l, n) => l[Math.floor(caso(n) * l.length) % l.length]
 const VESTITI = new Map()
 /** Chi è la persona numero i: corporatura, colori, fantasia, viso. Sempre la stessa per lo stesso numero. */
-function vestito(i) {
+export function vestito(i) {
   let v = VESTITI.get(i)
   if (v) return v
   const n = ((i % 997) + 997) % 997, k = Math.floor(caso(n * 3.1 + 0.7) * 16), corpo = Math.floor(caso(n * 7.7 + 2.3) * 8), donna = CORPI[corpo].donna

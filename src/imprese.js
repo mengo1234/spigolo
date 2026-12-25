@@ -262,7 +262,7 @@ class Salti extends Tappa {
     const { d } = this.X; this.resta -= dt; const T = d.trick; if (T) { this.T = T; if (T.fatto) this.bello = T.t.nome }
     if (d.aria) this.aria += dt
     else { if (this.aria > 0.3 && !d.caduta) this.atterra = { t: 0.35, a: this.aria, b: this.bello }; if (this.aria) { this.aria = 0; this.bello = null } }
-    if (this.atterra) { if (d.caduta) { this.atterra = null; this.tutti++; this.X.radio(this.q.chi, this.X.scegli(['Atterraggio originale.', 'Era un trick o un ricovero?']), false) } else if ((this.atterra.t -= dt) < 0) { const q = this.atterra, p = Math.round(10 * q.a) + (q.b ? 25 : 5); this.punti += p; this.tutti++; this.puliti++; this.atterra = null; this.X.suona('bene'); this.X.fx('punti', { p, nome: q.b }) } }
+    if (this.atterra) { if (d.caduta) { this.atterra = null; this.tutti++; this.X.radio(this.q.chi, this.X.scegli(['Atterraggio originale.', 'Era un trick o un ricovero?']), false) } else if ((this.atterra.t -= dt) < 0) { const q = this.atterra, p = q.b ? 25 + Math.round(10 * q.a) : q.a > 0.85 ? Math.round(10 * q.a) : 2; this.punti += p; this.tutti++; this.puliti++; this.atterra = null; this.X.suona('bene'); this.X.fx('punti', { p, nome: q.b }) } }
     const serve = this.q.serve ?? 60; this.lui = Math.min(serve - 1, serve * (1 - this.resta / (this.q.secondi ?? 150)) ** 0.8 | 0)
     if (this.punti >= serve) { this.X.tecnica('salti', this.puliti / Math.max(1, this.tutti)); return 'fatta' }
     return this.resta <= 0 ? { persa: 'Ha vinto lui' } : null

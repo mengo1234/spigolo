@@ -27,7 +27,7 @@ export function fumetto(testo) {
   x.beginPath(); x.moveTo(306, 87); x.lineTo(320, 122); x.lineTo(346, 87); x.fill(); x.stroke(); x.fillRect(309, 80, 34, 9)
   x.fillStyle = '#10233c'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(testo, 320, 50, 590)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, depthTest: false, sizeAttenuation: false })); s.scale.set(0.42, 0.085, 1); s.renderOrder = 9
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, depthTest: true, sizeAttenuation: false })); s.scale.set(0.42, 0.085, 1); s.renderOrder = 9
   return s
 }
 const FUMETTI = new Map() // le frasi sono poche: una texture per frase, per sempre

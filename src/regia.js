@@ -10,7 +10,7 @@ const V = () => new THREE.Vector3(), A = V(), B = V(), P = V(), M = V(), L = V()
 export class Regia {
   constructor(dove = document.getElementById('sci')) {
     this.box = el('div'); this.box.id = 'dialogo'; this.box.setAttribute('aria-live', 'polite'); this.box.append(el('div', 'ombra'), (this.r = el('div', 'riga', '<b></b><span></span>')), (this.attesa = el('div', 'attesa', '<i></i>')), (this.s = el('div', 'scelte')))
-    this.compito = el('div', '', '<svg class="ico"></svg><b></b><span class="barra"><i></i></span><button aria-label="Lascia la missione">✕</button>'); this.compito.id = 'impresa'
+    this.compito = el('div', '', '<svg class="ico"></svg><b></b><span class="quanto"><i></i></span><button aria-label="Lascia la missione">✕</button>'); this.compito.id = 'impresa'
     this.lampo = el('div'); this.lampo.id = 'lampo'; this.buio = el('div'); this.buio.id = 'buio'; dove.append(this.compito, this.box, this.lampo, this.buio)
     this.compito.lastChild.onclick = () => this.lascia?.(); this.t = 0; this.scatto = 0
   }
@@ -22,7 +22,7 @@ export class Regia {
     if (this.radio) this.radio = null; this.box.classList.remove('radio')
     if (D.riga && D.riga !== this.nuova) { this.nuova = D.riga; if (D.riga.testo) this.scrivi(D.riga, D.persone[D.riga.chi]?.chi.tinta); if (D.riga.voce) this.parla(D.riga.suona, D.riga.voce, voce) }
     if (D.scelta !== this.nuove) {
-      this.nuove = D.scelta; this.box.classList.toggle('scelta', !!D.scelta); this.s.replaceChildren(...(D.scelta?.opzioni ?? []).map((o) => { const b = el('button', o.che, `<i>${figuraScelta(o.figura)}</i>`); b.append(o.parole); b.dataset.che = o.che; b.onclick = () => manda(o.che); return b }))
+      this.nuove = D.scelta; this.box.classList.toggle('conScelta', !!D.scelta); this.s.replaceChildren(...(D.scelta?.opzioni ?? []).map((o) => { const b = el('button', o.che, `<i>${figuraScelta(o.figura)}</i>`); b.append(o.parole); b.dataset.che = o.che; b.onclick = () => manda(o.che); return b }))
     }
     if (D.scelta) { this.attesa.firstChild.style.setProperty('--k', (1 - D.scelta.t / D.scelta.dura).toFixed(3)); for (const b of this.s.children) { const k = tenuta?.che === b.dataset.che ? tenuta.k : 0; b.classList.toggle('tiene', k > 0); b.firstChild.style.setProperty('--k', k.toFixed(2)) } }
   }
@@ -38,12 +38,17 @@ export class Regia {
     if (c.children[1].textContent !== q.testo) c.children[1].textContent = q.testo
     c.children[2].style.display = q.k == null ? 'none' : ''; if (q.k != null) c.children[2].firstChild.style.setProperty('--k', limita(q.k, 0, 1).toFixed(3)); c.classList.toggle('male', q.tono === 'male'); c.classList.toggle('occhio', q.tono === 'occhio')
   }
+  /** La fotografia appena scattata. */
+  stampa(tela) { const f = el('div', 'stampa'); f.append(tela); this.box.parentNode.append(f); setTimeout(() => f.remove(), 3600) }
+  /** Missione finita. q: { titolo, stelle, monete, capi, atto } */
+  cartello(q) { this.carta?.remove(); const c = this.carta = el('div', 'cartello', `<small>${q.atto ? `Atto ${['', 'primo', 'secondo', 'terzo'][q.atto]} finito` : q.primo ? 'Missione fatta' : 'Fatto'}</small><b></b><span class="st">${'★'.repeat(q.stelle)}<i>${'★'.repeat(3 - q.stelle)}</i></span><span class="mo">+${q.monete}<svg class="ico"><use href="#i-moneta"/></svg>${q.capi.length ? '<em>+ vestito nuovo</em>' : ''}</span>`); c.children[1].textContent = q.titolo; this.box.parentNode.append(c); setTimeout(() => c.remove(), 5200) }
   scatta() { this.lampo.classList.remove('su'); void this.lampo.offsetWidth; this.lampo.classList.add('su') }
 
   /** La camera del dialogo. attori: chi disegna le comparse; tu: { x, z, occhio(v) }. Va chiamata dopo la camera del gioco. */
   inquadra(camera, D, compagnia, mondo, tu, dt) {
     if (!D || D.finito) { if (this.fov) { this.fov = 0; this.chiave = null } return }
-    const C = D.persone[D.chi] ?? Object.values(D.persone)[0], a = compagnia.attori.get(C.chi.id)
+    const C = D.persone[D.chi] ?? Object.values(D.persone)[0]; if (!C) return
+    const a = compagnia.attori.get(C.chi.id)
     const fermo = C.fa === 'seduto' || C.fa === 'caduto'
     if (a?.pronto && a.s.gruppo.visible) a.occhio(A); else A.set(C.x, mondo.altezza(C.x, C.z) + (fermo ? 0.9 : 1.62), C.z)
     tu.occhio(B); const chiave = `${D.cambi}`, piano = D.scelta ? (this.pianoScelta ?? 'spalla') : D.piano
@@ -56,7 +61,8 @@ export class Regia {
       if (piano === 'primo') { const d = (alto ? 1.32 : 1.2) - zoom; P.set(fa.x + (dx * 0.9 + sx * 0.42) * d, fa.y + 0.03, fa.z + (dz * 0.9 + sz * 0.42) * d); M.set(fa.x, fa.y - (alto ? 0.13 : 0.085), fa.z); fov = 34 }
       else if (piano === 'spalla') { const d = alto ? 0.95 : 0.8; P.set(fb.x + dx * d + sx * 0.52, fb.y + 0.2, fb.z + dz * d + sz * 0.52); M.set(fa.x + sx * (alto ? 0.05 : 0.2), fa.y - (alto ? 0.3 : 0.16), fa.z + sz * (alto ? 0.05 : 0.2)); fov = alto ? 42 : 30 }
       else if (piano === 'tu') { P.set(fb.x + (-dx * 0.9 + sx * 0.42) * 1.6, fb.y + 0.02, fb.z + (-dz * 0.9 + sz * 0.42) * 1.6); M.set(fb.x, fb.y - 0.12, fb.z); fov = 34 }
-      else { const mx = (fa.x + fb.x) / 2, mz = (fa.z + fb.z) / 2, d = (piano === 'totale' ? 5.4 : 3.5) * (alto ? 1.32 : 1); P.set(mx + sx * d + dx * 0.4, Math.max(fa.y, fb.y) + (piano === 'totale' ? 0.5 : 0.05), mz + sz * d + dz * 0.4); M.set(mx, (fa.y + fb.y) / 2 - (alto ? 0.75 : 0.4), mz); fov = alto ? 44 : 32 }
+      else { // i due insieme; col telefono in piedi si guarda di sbieco, da dietro la tua spalla, così ci stanno tutti e due
+        const mx = (fa.x + fb.x) / 2, mz = (fa.z + fb.z) / 2, largo = piano === 'totale', d = (largo ? 5.4 : 3.5) * (alto ? 1.2 : 1), k = alto ? 0.5 : 0.97, q = alto ? 0.92 : 0.24; P.set(mx + (sx * k + dx * q) * d, Math.max(fa.y, fb.y) + (largo ? 0.5 : 0.12), mz + (sz * k + dz * q) * d); M.set(mx, (fa.y + fb.y) / 2 - (alto ? 0.62 : 0.4), mz); fov = alto ? 46 : 34 }
     }
     prova()
     // niente muri, alberi o neve davanti all'obiettivo: se il posto è occupato si passa dall'altra parte

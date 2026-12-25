@@ -10,7 +10,7 @@ const D = {
   palla: `<circle ${T} cx="29" cy="20" r="9"/><path ${T} d="M6 36c4-6 7-8 11-10M10 41c3-4 6-6 9-7"/>`,
   ride: `<circle ${T} cx="24" cy="24" r="17"/><path ${T} d="M15 26c2 8 16 8 18 0zM17 18v1M31 18v1"/>`,
   gara: `<path ${T} d="M12 42V7M12 9h24v17H12"/><path fill="currentColor" d="M14 11h7v5h-7zM28 11h7v5h-7zM21 16h7v5h-7zM14 21h7v4h-7zM28 21h7v4h-7z"/>`,
-  aiuto: `<path ${T} d="M24 9v30M9 24h30" stroke-width="9"/>`,
+  aiuto: `<path ${T.replace('4.4', '9')} d="M24 9v30M9 24h30"/>`,
   mappa: `<path ${T} d="M7 13l11-4 12 4 11-4v26l-11 4-12-4-11 4zM18 9v26M30 13v26"/>`,
   soldi: `<circle ${T} cx="24" cy="24" r="16"/><path ${T} d="M30 17c-7-5-14 0-14 7s7 12 14 7M13 22h12M13 27h11"/>`,
   cuore: `<path ${T} d="M24 40S8 30 8 18c0-9 12-11 16-2 4-9 16-7 16 2 0 12-16 22-16 22z"/>`,

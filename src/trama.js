@@ -159,7 +159,7 @@ export const MISSIONI = [
       ['milo', 'Sessanta punti in tre minuti. Io il doppio, ma non si vanta.', { g: 'spalle', u: 'sornione' }], SI('gara', 'Riprendi'), ...accetta, '#no', ['milo', 'Tranquillo. La batteria è al tre per cento da ieri.', { g: 'spalle', u: 'sornione' }],
     ],
     tappe: [
-      { tipo: 'salti', chi: 'milo', serve: 60, secondi: 180, radio: [[0, 'milo', 'Cerca un trampolino! In aria lancia un trick!']] },
+      { tipo: 'salti', chi: 'milo', serve: 90, secondi: 180, radio: [[0, 'milo', 'Cerca un trampolino! In aria lancia un trick!']] },
       { scena: [
         ['milo', 'Bello! Milioni di visualizzazioni. Forse dodici.', { g: 'applaude', u: 'felice' }], ['milo', 'Senti… Toni tiene ancora quel quaderno nella giacca rossa?', { g: 'gratta', u: 'sornione' }], { scelte: [['calma', 'Perché?', 'perche'], ['si', 'Certo', 'certo']], muto: 'perche' },
         '#perche', ['milo', 'Così. Per il video. Per… l’inquadratura.', { g: 'nega', u: 'stupito' }], '>poi', '#certo', ['milo', 'Ah. Tasca destra? No, così, curiosità.', { g: 'annuisce', u: 'sornione' }],
