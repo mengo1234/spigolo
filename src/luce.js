@@ -208,7 +208,8 @@ vec3 CustomToneMapping( vec3 color ) {
 
 // ───────── Il gancio: ogni materiale, mentre si prepara, riceve i numeri della luce
 const PRO = THREE.Material.prototype, propri = new WeakMap(), chiavi = new WeakMap()
-function aggancia(m, s) {
+/** Da chiamare a mano solo da chi si definisce un `onBeforeCompile` tutto suo sull'oggetto (src/disegni.js): gli altri lo ricevono da soli. */
+export function aggancia(m, s) {
   if (s.skinning && !m.userData.insieme) { m.userData.insieme = [1, 0] } // chi si muove non si porta dietro la neve del posto
   if (s.insieme_) return; s.insieme_ = true // un materiale che chiama il gancio di un altro non lo riceve due volte
   Object.assign(s.uniforms, LUCE, { uMateria: materia(m) })

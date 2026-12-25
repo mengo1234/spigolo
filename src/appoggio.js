@@ -38,7 +38,7 @@ export function appoggia(ap, o, { muri, piani = [], sentieri = [], bordo = 1.1, 
     const [X, Z] = mondo(x, z), h = terreno(X, Z) - o.y; let dm = 1e9, dt = 1e9; for (const r of muri) dm = Math.min(dm, dalMuro(r, x, z)); dt = dm; for (const r of piani) dt = Math.min(dt, dalMuro(r, x, z))
     let ds = 1e9; for (const s of sentieri) ds = Math.min(ds, dalSegmento(s.p, x, z) - s.largo / 2)
     const onda = 0.55 + 0.45 * Math.sin(x * 0.7 + z * 0.31) * Math.sin(z * 0.53 - x * 0.23), pestata = 1 - liscio(-0.1, 0.9, ds)
-    let spiazzo = -1e9; for (const r of tutti) { const q = Math.max(0, dalMuro(r, x, z) - bordo); spiazzo = Math.max(spiazzo, piano + r.y - q * pend * liscio(0, 1.4, q)) }
+    let spiazzo = -1e9; for (const r of tutti) { const q = Math.max(0, dalMuro(r, x, z) - bordo); spiazzo = Math.max(spiazzo, piano + r.y - q * (r.pend ?? pend) * liscio(0, 1.4, q)) }
     // il piano dello spiazzo, poi una scarpata che raggiunge il terreno
     const base = Math.max(h, spiazzo)
     const mucchio = dm < 2.6 ? cumulo * onda * Math.exp(-Math.max(0, dm - 0.05) / 0.62) * (1 - pestata) : 0, strada = via?.has(Math.floor(X / 4) * 8192 + Math.floor(Z / 4))
