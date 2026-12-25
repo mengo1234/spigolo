@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { limita } from './corpo.js'
 import { Atleta, atletiPronti } from './atleta.js'
+import { Unita } from './unita.js'
 import { materiali, piede, bastone, casco, guanto, attrezziPronti, SNODO } from './attrezzi.js'
 const R = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const COSCIA = 0.44, TIBIA = 0.43, SUOLA = 0.13, TALLONE = 0.055 // la caviglia sta nel terzo posteriore dello scarpone
@@ -180,9 +181,9 @@ export class Sciatore {
   /** Quanto è fine lo sciatore: 0 tutto, 1 telefoni medi, 2 telefoni deboli (meno triangoli, vernici semplici, niente grana e neve sulla tuta).
    *  Si può chiamare quando si vuole, anche prima che il modello sia arrivato. */
   dettaglio(livello = 0) {
-    this.fine = livello; const vernici = new Set()
+    this.fine = livello; const vernici = new Set(); this.unita?.sciogli()
     this.gruppo.traverse((o) => {
-      if (!o.isMesh || !o.geometry.attributes.normal) return
+      if (!o.isMesh || o.userData.unita || !o.geometry.attributes.normal) return
       const intera = o.userData.intera ??= o.geometry, passo = o.isSkinnedMesh ? 0 : [0, 0.005, 0.009][livello] // la tuta resta intera: diradata si aprirebbe nelle cuciture
       o.geometry = passo ? snella(intera, passo) : intera
       for (const m of [o.material].flat()) vernici.add(m)
@@ -191,8 +192,12 @@ export class Sciatore {
       if (m.isMeshPhysicalMaterial) { m.userData.vernice ??= m.clearcoat; const c = livello > 1 ? 0 : m.userData.vernice; if (!c !== !m.clearcoat) m.needsUpdate = true; m.clearcoat = c }
       if ((m.userData.tuta || m.userData.alleggeribile) && !!m.defines?.LEGGERA !== livello > 1) { m.defines ??= {}; if (livello > 1) m.defines.LEGGERA = ''; else delete m.defines.LEGGERA; m.needsUpdate = true }
     }
+    if (livello > 1) (this.unita ??= new Unita(this.M)).unisci(this.rigidi()) // una maglia per pezzo invece di quattro o cinque
     return this
   }
+
+  /** I gruppi i cui pezzi stanno fermi uno rispetto all'altro. */
+  rigidi() { const G = new Set(); for (const r of [this.casco, ...this.bastoni, ...this.piedi]) r.traverse((o) => { if (o.isMesh && o.parent !== this.gruppo) G.add(o.parent) }); return G }
 
   graficaSci([a, b, c]) { // la punta è in alto (v = 1), la coda in basso
     const W = 256, H = 2048, k = document.createElement('canvas'); k.width = W; k.height = H; const x = k.getContext('2d')

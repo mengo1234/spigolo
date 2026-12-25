@@ -141,7 +141,7 @@ function tinto(g, colore) {
 
 /** Neve che si attacca a casco, guanti e scarponi: a chiazze, di più dove guarda in su. quanta: uniforme 0..1 condivisa. */
 export function innevabile(mat, quanta, prima = null) {
-  mat.userData.alleggeribile = true
+  mat.userData.alleggeribile = true; mat.userData.neveQ = quanta
   mat.onBeforeCompile = (q) => {
     q.uniforms.uNeveQ = quanta
     q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPz=position;')
