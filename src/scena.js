@@ -25,6 +25,8 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
   vec3 c=NeutralToneMapping(color); float l=dot(c,vec3(.2126,.7152,.0722)); c=max(vec3(0.),mix(vec3(l),c,1.09)); c=mix(c,c*c*(3.-2.*c),.27);
   return c*mix(vec3(.955,.99,1.055),vec3(1.072,1.008,.918),smoothstep(.14,.72,l)); }`)
 
+import { inTavola, sciaTavola, togliTavola } from './tavola-scena.js'
+
 export class Scena {
   constructor(tela) {
     this.r = new THREE.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance' })
@@ -60,6 +62,7 @@ export class Scena {
     mondo.prepara(giro.d.x, giro.d.z); this.r.compile(mondo.scena, this.c) // shader pronti prima di partire: niente scatti al primo rifugio
   }
   lascia() {
+    togliTavola(this)
     if (this.tu.gruppo.parent === this.s) return
     this.s.add(this.tu.gruppo); this.c.near = 0.2; this.c.far = 6000; this.c.updateProjectionMatrix()
   }
@@ -117,10 +120,11 @@ export class Scena {
     if (this.saliva) lascia(M.impianti, this.tu); this.saliva = false; this.tu.gruppo.rotation.order = 'XYZ'
     const rot = d.rotta, x = d.x, z = d.z, suolo = M.altezza(x, z), quota = d.y ?? suolo
     const p = { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0, spazza: d.spazza ?? 0 }
-    this.tu.applica(posaCaduta(posaTrick(p, posa, d.trick), d.caduta)); this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick) // nella neve fresca sci e scarponi spariscono sotto
+    const T = inTavola(this, d, p, posa, dt); if (!T) this.tu.applica(posaCaduta(posaTrick(p, posa, d.trick), d.caduta)) // src/tavola-scena.js
+    this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); if (!T) corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick) // nella neve fresca sci e scarponi spariscono sotto
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
-    this.sbuffi(p, this.fxAp.sp, dt)
-    if (this.salta) this.fxAp.salto(); else this.colpo(this.fxAp.scia(dt, d, piedi, dir, p.uovo))
+    if (!T) this.sbuffi(p, this.fxAp.sp, dt)
+    if (this.salta) this.fxAp.salto(); else this.colpo(T ? sciaTavola(this.fxAp, dt, d, this.tu.gruppo.localToWorld(V()), dir, p.uovo) : this.fxAp.scia(dt, d, piedi, dir, p.uovo))
     if (this.salta) this.yaw = rot
     const vai = d.corsa ?? rot // frenando la camera guarda dove scivoli, e vedi gli sci di traverso
     this.yaw += Math.atan2(Math.sin(vai - this.yaw), Math.cos(vai - this.yaw)) * (1 - Math.exp(-dt * 3.4))

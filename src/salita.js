@@ -2,6 +2,7 @@
 // rulliere dei piloni; la vista passa da fuori al tuo posto e torna fuori per l'arrivo; in cima si rallenta, ci si alza e si scivola via.
 // `S` è giro.salita: { imp, s, velocita }. Qui dentro si aggiungono v, t, scende e quello che serve al dondolio.
 import * as THREE from 'three'
+import { siedi } from './tavola-scena.js'
 
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
@@ -47,7 +48,7 @@ export function guarda(scena, S, dt, posaIdeale) {
   const nel = (x, y, z) => V(x, y, z).applyMatrix4(M), posto = nel(POSTO, -3.42, K ? -0.36 : 0)
   // in piedi sul nastro o sulla rampa → seduto
   const tu = scena.tu, giu = scena.ap.altezza(posto.x, posto.z), via = S.scende ? 0.6 * S.scende + 1.1 * S.scende ** 2 : 0
-  tu.applica({ ...posaIdeale(0), piega: 98 - 74 * alzato, bustoAvanti: 8 + 14 * alzato, rotta: 0, spigolo: 0 })
+  siedi(scena, { ...posaIdeale(0), piega: 98 - 74 * alzato, bustoAvanti: 8 + 14 * alzato, rotta: 0, spigolo: 0 }, alzato, S.scende) // sci o tavola
   posto.x += i.ux * via; posto.z += i.uz * via; if (S.scende) posto.y += (scena.ap.altezza(posto.x, posto.z) + 0.03 - posto.y) * alzato; else posto.y += (Math.max(giu, posto.y - 0.35) - posto.y) * alzato * 0.8
   tu.gruppo.rotation.order = 'YXZ'; tu.gruppo.position.copy(posto); tu.gruppo.rotation.set(-mia.dondola * (1 - alzato), yaw + Math.PI, -mia.rolla * (1 - alzato)); tu.gruppo.updateMatrixWorld()
   // le inquadrature
