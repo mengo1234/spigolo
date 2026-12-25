@@ -410,6 +410,7 @@ export class Sciatore {
       const passato = limita((0.72 - (p.fasePunta?.[i] ?? 1)) / 0.6, 0, 1)
       verso(l * 0.75 * oltre, -giu, (-0.66 + 1.05 * passato) * oltre, limita((p.punta?.[i] ?? 0) * 1.3, 0, 1))
       verso(l * 0.75, 0.12, 0.66, p.presa?.[i] ?? 0)
+      verso(l * 0.38, -1, -0.12, p.ciondola?.[i] ?? 0) // la mano fa altro: il bastone pende dal laccio
       if (C) voluta.lerp(vec(C.as[i]), k)
       this.impugna(i, polso, v, voluta, sciolto * (1 - k))
       const b = this.bastoni[i], via = C ? C.cadute[i] : 0
