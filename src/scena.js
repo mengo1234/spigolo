@@ -60,8 +60,9 @@ export class Scena {
   finezza() { const T = TACCHE[this.regola.tacca], Q = LIVELLI[T.nome]; return Math.max(0.6, Math.min(devicePixelRatio, Q.scala, Math.sqrt(Q.punti * 1e6 / (innerWidth * innerHeight))) * T.k) }
   /** 'auto' o un livello scelto a mano: allora si tocca solo la finezza (e di più solo se soffre il riconoscimento del corpo). */
   scegli(nome) {
-    const R = this.regola; this.scelta = nome
-    if (LIVELLI[nome]) R.fissa(taccaDi(nome), taccaDi(nome, 0.8), taccaDi(nome)); else R.fissa(R.sicura, 0, TACCHE.length - 1)
+    const R = this.regola; if (LIVELLI[nome] && !LIVELLI[this.scelta]) this.trovata = R.sicura // la tacca che l'automatico aveva trovato: ci si torna
+    this.scelta = nome
+    if (LIVELLI[nome]) R.fissa(taccaDi(nome), taccaDi(nome, 0.8), taccaDi(nome)); else { R.fissa(this.trovata ?? R.sicura, 0, TACCHE.length - 1); this.trovata = null }
     this.applica(true)
   }
   /** I numeri del livello arrivano a chi disegna. Tranquillo: siamo fermi e si può fare tutto adesso; se no un pezzetto per fotogramma. */
@@ -75,7 +76,7 @@ export class Scena {
     this.lavori = [
       () => { ritaglia(M.sole, Q, tranquillo); if (A?.sole) ritaglia(A.sole, Q, tranquillo) },
       () => { if (A?.dettaglio) A.dettaglio.value = Q.dettaglio; for (const m of [this.meteo, this.meteoAp]) m?.quanti(Q.fiocchi); for (const f of [this.fx, this.fxAp]) f?.quanto(Q.particelle, Q.tracce) },
-      () => A?.boschi?.misura(), () => A?.ombre?.regola(Q.lontane, tranquillo),
+      () => A?.boschi?.misura(), () => A?.ombre?.regola(Q.lontane, tranquillo), ...qualita.avvisi(),
     ]
     if (tranquillo) { this.nitide(Q.aniso); for (const f of this.lavori) f(); this.lavori = [] }
   }

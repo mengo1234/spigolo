@@ -20,8 +20,13 @@ export const TACCHE = NOMI.flatMap((nome, l) => [0.8, 1].map((k) => ({ nome, k }
 export const taccaDi = (nome, k = 1) => NOMI.indexOf(nome) * 2 + (k < 1 ? 0 : 1)
 
 const ascolta = new Set()
-export const qualita = { nome: 'media', ora: { ...LIVELLI.media }, suCambio(f) { ascolta.add(f); return () => ascolta.delete(f) } }
-export function metti(nome) { if (!LIVELLI[nome]) return; qualita.nome = nome; Object.assign(qualita.ora, LIVELLI[nome]); for (const f of ascolta) f(qualita.ora) }
+/**
+ * Per i moduli nuovi. Chi rilegge le distanze a ogni giro usa `qualita.ora.alberi` (gente, impianti, massi…) e basta.
+ * Chi deve rifare qualcosa si iscrive: `qualita.suCambio((Q) => natura.densita(Q.massi))`. La scena lo chiama a ogni cambio di livello,
+ * uno per fotogramma mentre si scia e tutti insieme da fermi: dentro solo numeri (uniform, count, visible), mai `defines` o materiali nuovi.
+ */
+export const qualita = { nome: 'media', ora: { ...LIVELLI.media }, suCambio(f) { ascolta.add(f); return () => ascolta.delete(f) }, avvisi: () => [...ascolta].map((f) => () => f(qualita.ora, qualita.nome)) }
+export function metti(nome) { if (!LIVELLI[nome]) return; qualita.nome = nome; Object.assign(qualita.ora, LIVELLI[nome]) }
 
 /** Da dove partire, prima di misurare: scheda grafica (se si sa), processore, memoria. Meglio partire bassi e salire. */
 export function indovina({ gpu = '', nuclei = 4, memoria = 4, telefono = false, trama = 4096 } = {}) {
@@ -134,5 +139,8 @@ export function macchina(gl) {
 }
 
 /** Lavori lunghi a fette: `await calma()` fra un pezzo e l'altro ridà la mano alla pagina ogni pochi millesimi. */
-let fetta = 0
-export const calma = async (ms = 8) => { if (performance.now() - fetta < ms) return; await new Promise((si) => setTimeout(si, 0)); fetta = performance.now() }
+let fetta = 0, sospeso = false
+/** Mentre si scia altrove la montagna in preparazione aspetta: processore e scheda grafica servono al riconoscimento del corpo. */
+export const sospendi = (si) => { sospeso = si }
+export const turno = async () => { while (sospeso) await new Promise((si) => setTimeout(si, 200)) }
+export const calma = async (ms = 8) => { await turno(); if (performance.now() - fetta < ms) return; await new Promise((si) => setTimeout(si, 0)); fetta = performance.now() }

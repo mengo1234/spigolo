@@ -22,7 +22,7 @@ import { Giro, Mappa } from './libero.js'
 import { PERCHE } from './caduta.js'
 import { Trick } from './trick.js'
 import { frenando } from './frenata.js'
-import { indovina } from './qualita.js'
+import { indovina, sospendi } from './qualita.js'
 import { riempiRacines, genteInPista, incontri } from './avventura.js'
 
 const $ = (id) => document.getElementById(id)
@@ -361,6 +361,7 @@ function ciclo(t) {
   const dt = limita((t - prima) / 1000, 0.001, 0.1); prima = t
   if (!scena) return
   const s = document.body.dataset.schermo
+  sospendi(!!S && S.lezione.tipo !== 'libero')
   if (s === 'prepara') { scena.regola.corpoLibero(posa.ms); return } // qui si vede solo la fotocamera: la grafica 3D riposa, e si misura quanto ci mette il riconoscimento da solo
   scena.corpoMs = S && !S.demo && posa.attiva ? posa.ms : 0
   if (S?.fase === 'scia') {

@@ -9,12 +9,12 @@ import { creaRifugio } from './rifugio.js'
 import { appoggia, urtoMuri } from './appoggio.js'
 import { Paese, posaRifugi, livella } from './paese.js'
 import { grana, GLSL_GRANA } from './grana.js'
-import { qualita } from './qualita.js'
+import { qualita, turno } from './qualita.js'
 import { OmbreLontane, stendi } from './sole.js'
 import { Paesaggio, scaricaPaesaggio, GLSL_ROCCIA } from './paesaggio.js'
 
 /** Lascia che il browser disegni e ascolti prima di continuare. */
-export const respiro = () => new Promise((si) => { const c = new MessageChannel(); c.port1.onmessage = () => setTimeout(si, 0); c.port2.postMessage(0) })
+export const respiro = () => turno().then(() => new Promise((si) => { const c = new MessageChannel(); c.port1.onmessage = () => setTimeout(si, 0); c.port2.postMessage(0) }))
 const TASS = 160, ALTO = 12.6, BASSO = 8.4, DIST = 2.5, TRA = 19, SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
 export const TINTA = { blu: 0x1160c2, rossa: 0xd3231f, nera: 0x16191d }
 const pancia = (l) => Math.min(2.2, l * 0.018) // quanto la fune si abbassa in mezzo a una campata
