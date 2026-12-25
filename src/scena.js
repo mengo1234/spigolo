@@ -1,4 +1,6 @@
 // Regia 3D: mondo, sciatori, camera, qualità adattiva.
+import { corica, posaCaduta } from './caduta.js'
+import { giraTrick, posaTrick } from './trick.js'
 import * as THREE from 'three'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
@@ -100,9 +102,9 @@ export class Scena {
       this.yaw = Math.atan2(i.ux, -i.uz); this.trAp.ult = null
       return
     }
-    const rot = d.rotta, x = d.x, z = d.z, suolo = M.altezza(x, z), quota = d.aria ? d.y : suolo
+    const rot = d.rotta, x = d.x, z = d.z, suolo = M.altezza(x, z), quota = d.y ?? suolo
     const p = { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0 }
-    this.tu.applica(p); this.tu.colloca(x, z, M, rot, quota)
+    this.tu.applica(posaCaduta(posaTrick(p, posa, d.trick), d.caduta)); this.tu.colloca(x, z, M, rot, quota); corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick)
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
     if (!d.aria && !this.salta) this.trAp.aggiungi(piedi, dir, d.sbando)
     const q = d.aria ? 0 : (Math.abs(d.spigolo) / 60 * 0.35 + d.sbando + 0.04) * d.v / 12, lato = -Math.sign(d.spigolo)
@@ -123,7 +125,7 @@ export class Scena {
     const d = this.d, x = centro(d.s) + d.x, z = -d.s, dc = (centro(d.s + 1) - centro(d.s - 1)) / 2, rot = d.rotta + Math.atan(dc)
     this.sVista = d.s
     const p = { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: d.rotta / Math.PI * 180 }
-    this.tu.applica(p); const suolo = this.mondo.altezza(x, z), quota = d.aria ? d.y : suolo; this.tu.colloca(x, z, this.mondo, rot, quota)
+    this.tu.applica(posaCaduta(posaTrick(p, posa, d.trick), d.caduta)); const suolo = this.mondo.altezza(x, z), quota = d.aria ? d.y : suolo; this.tu.colloca(x, z, this.mondo, rot, quota); corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick)
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
     if (!d.aria) this.trTu.aggiungi(piedi, dir, d.sbando)
     // Neve dagli spigoli: più sbandi, più ne alzi.

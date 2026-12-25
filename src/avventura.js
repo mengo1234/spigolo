@@ -1,0 +1,63 @@
+// Tiene insieme quello che succede oltre a sciare: gli altri sciatori, le gare in giro per Racines e le sorprese.
+import { AltriSciatori } from './gente-pista.js'
+import { GareAperte, discese, percorso } from './gare-aperte.js'
+import { Sorprese } from './sorprese.js'
+import { cadi } from './caduta.js'
+import { centro } from './mondo.js'
+
+const secondi = (t) => `${t.toFixed(1).replace('.', ',')} s`
+
+/** Si prepara una volta sola, con il mondo aperto. */
+export function riempiRacines(mondo, mappa, stelleSalvate) {
+  const altezza = (x, z) => mondo.altezza(x, z), quota = (x, z) => mondo.grezza(x, z), piste = mondo.M.piste
+  const lontano = (x, z, [a, b], r) => Math.hypot(x - a, z - b) > r
+  const libero = (x, z) => mondo.impianti.every((i) => i.piloni.every((p) => lontano(x, z, [p.x, p.z], 9)) && lontano(x, z, i.valle, 24) && lontano(x, z, i.monte, 24) && i.annessi.every((a) => lontano(x, z, [a.x, a.z], Math.max(a.D.w, a.D.d) / 2 + 6))) && mondo.M.rifugi.every((r) => lontano(x, z, r.p, 16))
+  const gare = new GareAperte({ scena: mondo.scena, altezza, piste, quota, libero })
+  const sorprese = new Sorprese({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), coperto: (x, z) => mondo.coperto(x, z), rifugi: mondo.M.rifugi, libero, centro: mondo.impianti.find((i) => i.nome === 'Saxner')?.monte, salvate: stelleSalvate })
+  const percorsi = discese(piste, quota).filter((q) => q.lunga > 150).map((q) => percorso(q.punti, q.w))
+  const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, quanti: 14 })
+  // bandierine delle gare sulla cartina
+  const c = mappa.base.getContext('2d')
+  for (const g of gare.lista) { const [x, y] = mappa.P(g.a); c.fillStyle = '#10233c'; c.fillRect(x - 1.5, y - 16, 3, 18); c.fillStyle = '#d3231f'; c.beginPath(); c.moveTo(x + 1.5, y - 16); c.lineTo(x + 15, y - 11); c.lineTo(x + 1.5, y - 6); c.fill() }
+  if (sorprese.parco.length) { const [x, y] = mappa.P([sorprese.parco[0].x, sorprese.parco[0].z]); c.fillStyle = '#5b2bc4'; c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '700 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('P', x, y + 1) }
+  return { gare, sorprese, gente }
+}
+
+/** Qualche sciatore anche sulle piste delle gare di partenza. */
+export function genteInPista(scena, lunga) {
+  return new AltriSciatori({ scena: scena.s, altezza: (x, z) => scena.mondo.altezza(x, z), percorsi: [{ p: (s) => [centro(s), -s], lunga, w: 17 }], quanti: 7 })
+}
+
+/** Un passo di incontri. `A` sono le cose che il gioco sa fare: avviso, voce, suono, record, salva. */
+export function incontri(S, dt, A) {
+  const d = S.d, x = S.giro ? d.x : centro(d.s) + d.x, z = S.giro ? d.z : -d.s
+  const n = S.gente?.passo(dt, { x, z, y: d.y, rotta: d.rotta, v: d.v, a: d.aria })
+  if (n && !d.caduta && !(d.immune > 0)) {
+    const lato = Math.random() < 0.5 ? -1 : 1
+    S.gente.butta(n, -lato, x, z); A.suono.botta()
+    if (d.v > 4) cadi(d, 'scontro', lato)
+  }
+  if (S.gente?.detto) { A.voce.di(S.gente.detto, { forza: false, ritmo: 1.18 }); A.avviso(`«${S.gente.detto}»`, 'info', 2600); S.gente.detto = null }
+  if (!S.giro) return
+  const { gare, sorprese } = S.R.extra
+  for (const e of gare.passo(dt, d)) {
+    if (e.tipo === 'via') { A.avviso(`Via! ${e.g.tipo} ${e.g.nome}`, 'bene', 2200); A.suono.nota(523, 0.12); A.suono.nota(1046, 0.3, 0.16, 0.14); A.voce.di('Via!') }
+    else if (e.tipo === 'porta') { if (e.ok) A.suono.nota(880, 0.1); else A.avviso('Porta saltata: +3 secondi', 'info', 1400) }
+    else if (e.tipo === 'annullata') A.avviso('Gara lasciata', 'info', 1800)
+    else if (e.tipo === 'arrivo') {
+      const chiave = `aperta:${e.g.nome}`, prima = A.record[chiave], nuovo = !prima || e.tempo < prima
+      if (nuovo) { A.record[chiave] = e.tempo; A.salva() }
+      A.avviso(`${e.medaglia}! ${secondi(e.tempo)} · porte ${e.prese}/${e.tot}${nuovo ? ' · record' : ''}`, 'bene', 5000); A.suono.bene()
+      A.voce.di(`Arrivo. Medaglia ${e.medaglia === 'Argento' ? "d'argento" : e.medaglia === 'Oro' ? "d'oro" : 'di bronzo'}${nuovo ? ', nuovo record' : ''}`)
+    }
+  }
+  for (const e of sorprese.passo(dt, d)) {
+    if (e.tipo === 'stella') { A.stelle([...sorprese.prese]); A.avviso(e.n === e.tot ? 'Tutte le stelle alpine! Sei il re di Racines' : `Stella alpina ${e.n} di ${e.tot}`, 'bene', 2600); A.suono.nota(1568, 0.14); A.suono.nota(2093, 0.3, 0.12, 0.1) }
+    else if (e.tipo === 'pupazzo') { A.suono.botta(); A.avviso('Povero pupazzo!', 'info', 1600) }
+    else if (e.tipo === 'yeti') { A.avviso('Lo yeti!? Allora esiste…', 'info', 3200); A.suono.nota(196, 0.5, 0.2); A.voce.di('Hai visto? Lo yeti!', { forza: false }) }
+  }
+  // il riquadro della gara in corso
+  const G = gare.attiva, b = A.riquadro
+  b.classList.toggle('su', !!G)
+  if (G) b.textContent = `${G.g.nome} · ${secondi(G.t + G.saltate * 3)} · porte ${G.prese}/${G.porte.lista.length} · ${Math.max(0, Math.round(G.g.lunga - G.s))} m`
+}

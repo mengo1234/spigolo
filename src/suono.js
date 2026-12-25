@@ -15,6 +15,8 @@ export class Suono {
   }
   ferma() { if (!this.c) return; for (const r of [this.vento, this.neve]) r.g.gain.setTargetAtTime(0, this.c.currentTime, 0.3) }
   nota(f = 660, dur = 0.16, vol = 0.14, quando = 0) { if (!this.c) return; const t = this.c.currentTime + quando, o = this.c.createOscillator(), g = this.c.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + dur); o.connect(g).connect(this.g); o.start(t); o.stop(t + dur + 0.05) }
+  /** Il tonfo di una caduta o di uno scontro. */
+  botta() { this.nota(120, 0.28, 0.3); this.nota(74, 0.4, 0.25, 0.04) }
   bene() { this.nota(784); this.nota(1175, 0.24, 0.12, 0.09) }
   correggi() { this.nota(392, 0.2, 0.16) }
 }

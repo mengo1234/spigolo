@@ -25,5 +25,5 @@ const INVENTATE = [
 ]
 
 // Le piste di Racines hanno lunghezza e pendenze vere. Due piccole rampe sono aggiunte per giocare.
-const vere = RACINES.map((p) => ({ ...p, zona: 'racines', a: 6, l: 66, sotto: `${p.alto} → ${p.basso} m · fino a ${p.massima}°`, salti: [salto(Math.round(p.lunga * 0.34), 0, 0.7), salto(Math.round(p.lunga * 0.7), p.lunga % 7 - 3, 0.9)] }))
+const vere = RACINES.map((p) => ({ ...p, zona: 'racines', a: 6, l: 66, sotto: `${p.alto} → ${p.basso} m · fino a ${p.massima}°`, salti: [salto(Math.round(p.lunga * 0.34), 0, 0.7), salto(Math.round(p.lunga * 0.7), p.lunga % 7 - 3, 1.2)] }))
 export const PISTE = [...vere, ...INVENTATE].map((p) => ({ ...p, oggetti: oggetti(p) }))

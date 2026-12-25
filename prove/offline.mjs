@@ -9,5 +9,5 @@ await p.goto('http://127.0.0.1:5411/'); await p.waitForFunction("document.body.d
 await p.evaluate(() => navigator.serviceWorker.ready); console.log('pronta per l’uso senza rete')
 await new Promise((r) => { srv.httpServer.close(r); srv.httpServer.closeAllConnections() })
 await p.reload(); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 12000 }); console.log('riaperta a rete staccata')
-await p.click('#comincia'); await p.waitForFunction("gTitolo.textContent==='Girati di lato'", { timeout: 30000 }).then(() => console.log('fotocamera e riconoscimento attivi senza rete'), async () => console.log('NO', await p.evaluate(() => [document.body.dataset.schermo, gTitolo.textContent, iTitolo.textContent].join('|'))))
+await p.click('#scuola'); await p.click('#comincia'); await p.waitForFunction("gTitolo.textContent==='Girati di lato'", { timeout: 30000 }).then(() => console.log('fotocamera e riconoscimento attivi senza rete'), async () => console.log('NO', await p.evaluate(() => [document.body.dataset.schermo, gTitolo.textContent, iTitolo.textContent].join('|'))))
 await b.close(); process.exit()

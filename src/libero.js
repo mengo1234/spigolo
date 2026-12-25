@@ -1,6 +1,7 @@
 // Sci libero a Racines: vai dove vuoi, la pendenza è quella vera, le seggiovie ti riportano su.
 import { Discesa, spigoloDa } from './fisica.js'
 import { limita } from './corpo.js'
+import { equilibrio, aTerra, cadi } from './caduta.js'
 import { TINTA } from './aperto.js'
 
 const g = 9.81, RAD = Math.PI / 180
@@ -10,7 +11,7 @@ const giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)) // angolo fra -π e π
 export class DiscesaLibera extends Discesa {
   constructor(mondo) {
     super({}); this.mondo = mondo; this.z = 0; this.ripido = 12; this.dove = {}
-    this.terreno = (x, s) => mondo.altezza(x, -s)
+    this.terreno = (x, s) => mondo.altezza(x, -s) + (this.extra?.(x, -s) ?? 0) // extra: i trampolini
   }
   get gradi() { return this.ripido }
 
@@ -18,6 +19,7 @@ export class DiscesaLibera extends Discesa {
 
   passo(m, dt) {
     dt = Math.min(dt, 0.05)
+    if (equilibrio(this, m, dt)) return this.scivola(dt)
     const M = this.mondo, piega = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : m.piega ?? 45) : 45
     this.pieg = piega
     this.spigolo += ((m ? spigoloDa(m) : 0) - this.spigolo) * (1 - Math.exp(-dt * 20))
@@ -56,13 +58,20 @@ export class DiscesaLibera extends Discesa {
     if (u) {
       const dx = this.x - u[0], dz = this.z - u[1], L = Math.hypot(dx, dz) || 1, R = Math.hypot(u[0] - this.x, u[1] - this.z) < 3 ? 1.9 : 7.7
       this.x = u[0] + dx / L * R; this.z = u[1] + dz / L * R; this.rotta += (Math.sign(giro(massima - this.rotta)) || 1) * 0.5
-      if (this.v > 5) this.eventi.push({ tipo: 'urto' })
-      this.v = 2.8
+      if (this.v > 5 && !cadi(this, 'urto')) this.eventi.push({ tipo: 'urto' })
+      if (!this.caduta) this.v = 2.8
     }
     this.s = -this.z; this.max = Math.max(this.max, this.v); this.ripido = Math.max(0, Math.atan(G) / RAD)
     this.verticale(dt, piega)
     this.piega = Math.atan(this.v * Math.abs(this.giro) / g) / RAD * lato
   }
+}
+
+DiscesaLibera.prototype.scivola = function (dt) {
+  aTerra(this, dt)
+  const x = this.x + Math.sin(this.rotta) * this.v * dt, z = this.z - Math.cos(this.rotta) * this.v * dt
+  if (this.mondo.urto(x, z)) this.v = 0; else { this.x = x; this.z = z }
+  this.s = -this.z; this.piega = 0; this.verticale(dt, 60)
 }
 
 /** Il giro: scii, arrivi alla base di un impianto, sali, riparti. */
@@ -81,6 +90,9 @@ export class Giro {
   }
 
   parti(imp) { this.salita = null; this.d.metti(...this.uscita(imp)); this.riposo = 2; this.arrivato = imp }
+
+  /** Dalla cartina: dritto a un punto, per esempio la partenza di una gara. */
+  vai(x, z, rotta) { this.salita = null; this.d.metti(x, z, rotta); this.d.caduta = null; this.riposo = 2 }
 
   passo(m, dt) {
     const S = this.salita

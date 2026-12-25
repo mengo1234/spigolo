@@ -1,0 +1,47 @@
+// node prove/avventura.mjs (server acceso): cadute, scontri, gare, trampolini e sorprese, forzati e fotografati.
+import puppeteer from 'puppeteer-core'
+import { writeFileSync, mkdirSync } from 'node:fs'
+mkdirSync('prove/uscite', { recursive: true })
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+const p = await b.newPage(); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 1.5 })
+let primo = true; p.on('pageerror', (e) => { if (primo) console.log('ERR', e.stack.split('\n').slice(0, 5).join(' | ')); primo = false }); p.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && console.log('·', m.text().slice(0, 300)))
+const dormi = (ms) => new Promise((r) => setTimeout(r, ms)), foto = async (n) => writeFileSync(`prove/uscite/${n}.jpg`, await p.screenshot({ type: 'jpeg', quality: 84 }))
+const stato = (f) => p.evaluate(f)
+await p.goto('http://127.0.0.1:5410/'); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 40000 }); await dormi(1000)
+await p.click('#giretto'); await p.waitForFunction("__s.S?.fase === 'scia'", { timeout: 90000 }); await dormi(5000)
+// si guida dritti, senza il pilota
+await stato(() => { const S = __s.S; S.durata = 1e9; window.dritto = () => ({ t: performance.now(), piegaS: 45, piegaD: 45, gambe: 0, busto: 0, angolazione: 0, bustoAvanti: 28, caricoD: 0.5, giroSpalle: 0, base: 0.85, visto: 1, polsiSu: false, spostato: 0, braccia: S.m.braccia, manoS: { alta: 0.4, v: 1 }, manoD: { alta: 0.4, v: 1 }, asseGinocchia: 1, spalle: 0 }); S.pilota = dritto })
+console.log('sciatori', await stato(() => [__s.S.gente.pronti, __s.S.gente.lista.filter((n) => n.vivo).length]), '| gare', await stato(() => __s.S.R.extra.gare.lista.map((g) => `${g.nome} ${Math.round(g.lunga)}m`)), '| trampolini stelle pupazzi', await stato(() => { const s = __s.S.R.extra.sorprese; return [s.rampe.length, s.stelle.length, s.pupazzi.length, !!s.yeti] }))
+await foto('a_gente')
+const vai = (x, z, rotta, v = 3) => p.evaluate((x, z, rotta, v) => { const S = __s.S; S.giro.vai(x, z, rotta); S.d.v = v; S.d.immune = 0; __s.scena.salta = true; __s.scena.trAp.azzera(); __s.scena.ap.prepara(x, z) }, x, z, rotta, v)
+// caduta
+await stato(() => { const d = __s.S.d; d.cade = true; d.immune = 0; d.v = 11; d.caduta = { t: 0, causa: 'urto', lato: 1 }; d.eventi.push({ tipo: 'caduta', causa: 'urto' }) })
+await dormi(800); await foto('a_caduta'); await dormi(5200); console.log('dopo la caduta', await stato(() => [!!__s.S.d.caduta, +__s.S.d.v.toFixed(1)]))
+// scontro con uno sciatore
+await stato(() => { const S = __s.S, n = S.gente.lista.find((n) => n.vivo && !n.giu); window.n = n; S.d.caduta = null; const fx = Math.sin(S.d.rotta), fz = -Math.cos(S.d.rotta); S.d.x = n.x - fx * 0.8; S.d.z = n.z - fz * 0.8; S.d.y = null; S.d.v = 9; S.d.immune = 0; n.tregua = 0; __s.scena.salta = true; __s.scena.ap.prepara(S.d.x, S.d.z) })
+await dormi(900); await foto('a_scontro'); console.log('scontro', await stato(() => [n.giu > 0, __s.S.d.caduta?.causa])); await dormi(2800); await foto('a_protesta'); console.log('protesta', await stato(() => [+n.giu.toFixed(1), n.arrabbiato.visible]))
+// sbilanciamento: peso tutto sullo sci interno in curva
+await dormi(4000)
+await stato(() => { const S = __s.S; S.d.immune = 0; S.d.v = 13; S.pilota = () => ({ ...dritto(), gambe: 16, angolazione: 14, caricoD: 0.95 }) })
+await dormi(3500); console.log('interno', await stato(() => [__s.S.d.caduta?.causa ?? '-', document.getElementById('avviso').textContent])); await stato(() => { __s.S.pilota = dritto }); await dormi(3500)
+// gara
+const g = await stato(() => { const G = __s.S.R.extra.gare, g = G.lista[0], P = G.posto(g, -9); G.tregua = 0; return [P.x, P.z, Math.atan2(P.tx, -P.tz)] })
+await vai(...g, 8); await dormi(900); await foto('a_partenza'); await dormi(2500); await foto('a_gara'); console.log('gara', await stato(() => [__s.S.R.extra.gare.attiva?.g.nome, document.getElementById('garaBox').textContent]))
+await stato(() => { const A = __s.S.R.extra.gare.attiva; if (!A) return; const P = __s.S.R.extra.gare.posto(A.g, A.g.lunga - 6); A.s = A.g.lunga - 8; A.i = A.porte.lista.length; __s.S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); __s.S.d.v = 9; __s.scena.salta = true; __s.scena.ap.prepara(P.x, P.z) })
+await dormi(1500); await foto('a_arrivo'); console.log('arrivo', await stato(() => [!__s.S.R.extra.gare.attiva, document.getElementById('avviso').textContent]))
+// trampolino
+for (let k = 0; k < 3; k++) {
+  const r = await p.evaluate((k) => { const r = __s.S.R.extra.sorprese.rampe[k]; return [r.x - r.tx * 9, r.z - r.tz * 9, Math.atan2(r.tx, -r.tz)] }, k)
+  await vai(...r, 10); await stato(() => { __s.S.d.immune = 9 })
+  const volo = await p.evaluate(async () => { const t = performance.now(); let alto = 0, aria = 0; while (performance.now() - t < 2200) { const d = __s.S.d; if (d.aria) { aria = Math.max(aria, d.aria); alto = Math.max(alto, d.y - d.mondo.altezza(d.x, d.z)) } await new Promise((r) => requestAnimationFrame(r)) } return [+aria.toFixed(2), +alto.toFixed(2)] })
+  console.log('trampolino', k, '[secondi in aria, metri]', volo)
+  if (k === 0) { await vai(...r, 10); await dormi(1050); await foto('a_salto') }
+}
+// sorprese
+const posto = async (nome, f, dist) => { const r = await p.evaluate(f, dist); await vai(...r, 0); await dormi(1200); await foto(nome) }
+await posto('a_stella', (d) => { const s = __s.S.R.extra.sorprese.stelle.find((s) => s.o.visible); return [s.x - s.tx * d, s.z - s.tz * d, Math.atan2(s.tx, -s.tz)] }, 6)
+await posto('a_pupazzo', (d) => { const s = __s.S.R.extra.sorprese.pupazzi[0]; return [s.x - s.tx * d, s.z - s.tz * d, Math.atan2(s.tx, -s.tz)] }, 5)
+await posto('a_yeti', (d) => { const s = __s.S.R.extra.sorprese.yeti; return [s.x - s.tx * d, s.z - s.tz * d, Math.atan2(s.tx, -s.tz)] }, 9)
+console.log('yeti', await stato(() => [__s.S.R.extra.sorprese.yeti.visto > 0, document.getElementById('avviso').textContent]))
+console.log('quadro ms', await stato(() => __s.scena.media.toFixed(1)), '| triangoli', await stato(() => __s.scena.r.info.render.triangles))
+await b.close()

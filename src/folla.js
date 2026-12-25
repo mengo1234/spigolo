@@ -13,6 +13,9 @@ const POSE = {
   seduto: { piega: 100, bustoAvanti: 8, base: 0.95, braccia: braccia([0.24, -0.82, 0.5], [-0.22, -0.06, 0.97]) },
   sospeso: { piega: 96, bustoAvanti: 6, base: 0.95, grana: 2.4, braccia: braccia([0.2, -0.86, 0.42], [-0.18, -0.2, 0.96]) }, // in seggiovia, più leggero
   curvo: { piega: 100, bustoAvanti: 26, base: 1.1, braccia: braccia([0.22, -0.7, 0.68], [-0.45, -0.02, 0.89]) },
+  scia: { piega: 42, bustoAvanti: 30, base: 1, braccia: braccia([0.42, -0.78, 0.46], [-0.02, -0.08, 1]) }, // gli altri sciatori
+  sciaBassa: { piega: 70, bustoAvanti: 42, base: 1.15, braccia: braccia([0.3, -0.7, 0.64], [-0.2, 0.1, 0.97]) },
+  arrabbiato: { piega: 8, bustoAvanti: 10, base: 1.2, braccia: { sopraS: [-0.5, -0.86, 0.1], sottoS: [0.5, -0.5, 0.7], sopraD: [0.5, 0.45, 0.74], sottoD: [-0.1, 1, 0.15] } }, // braccio alzato e l'altra mano sul fianco
 }
 export const materialeGente = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68, side: THREE.DoubleSide })
 materialeGente.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*.13;\n#include <opaque_fragment>') }

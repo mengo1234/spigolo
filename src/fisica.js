@@ -1,4 +1,5 @@
 // La discesa: dalla posizione del corpo allo spigolo, dallo spigolo alla curva.
+import { equilibrio, aTerra, cadi } from './caduta.js'
 import { limita } from './corpo.js'
 const g = 9.81, RAD = Math.PI / 180
 
@@ -27,6 +28,7 @@ export class Discesa {
 
   passo(m, dt) {
     dt = Math.min(dt, 0.05)
+    if (equilibrio(this, m, dt)) return this.scivola(dt)
     const piega = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : m.piega ?? 45) : 45
     this.pieg = piega
     const voluto = m ? spigoloDa(m) : 0
@@ -66,6 +68,13 @@ export class Discesa {
     this.piega = Math.atan(this.v * Math.abs(this.giro) / g) / RAD * lato
   }
 
+  /** A terra: si scivola diritti finché non ci si ferma, poi ci si rialza. */
+  scivola(dt) {
+    aTerra(this, dt)
+    this.x += Math.sin(this.rotta) * this.v * dt; this.s += Math.cos(this.rotta) * this.v * dt; this.piega = 0
+    if (this.terreno) this.verticale(dt, 60)
+  }
+
   /** Su e giù: segui la neve finché la gravità basta, altrimenti voli. */
   verticale(dt, piega) {
     const suolo = this.terreno(this.x, this.s)
@@ -79,7 +88,7 @@ export class Discesa {
       if (this.y <= suolo) {
         const durata = this.aria; this.aria = 0; this.y = suolo
         this.eventi.push({ tipo: 'atterra', durata, alto: this.alto })
-        this.vy = 0; this.daAtterrare = durata > 0.35 ? 0.3 : 0; this.piegaVolo = piega; this.piegaMax = this.ammortizzo ?? piega; this.ammortizzo = 0
+        this.vy = 0; this.daAtterrare = durata > 0.35 ? 0.3 : 0; this.piegaVolo = piega; this.piegaMax = this.ammortizzo ?? piega; this.ammortizzo = 0; this.volato = durata
       }
     } else {
       const v = (suolo - this.y) / dt
@@ -88,7 +97,7 @@ export class Discesa {
     // Atterraggio: entro un attimo le ginocchia devono cedere, come sulla neve vera.
     if (this.daAtterrare > 0) {
       if (piega > 32 || this.piegaMax > 32 || piega - this.piegaVolo > 14) { this.daAtterrare = 0; this.eventi.push({ tipo: 'morbido' }) }
-      else if ((this.daAtterrare -= dt) <= 0) { this.v *= 0.72; this.eventi.push({ tipo: 'duro' }) }
+      else if ((this.daAtterrare -= dt) <= 0) { this.v *= 0.72; this.eventi.push({ tipo: 'duro' }); if (this.volato > 0.9 && piega < 22 && this.piegaMax < 22) cadi(this, 'atterraggio') }
     }
   }
 }

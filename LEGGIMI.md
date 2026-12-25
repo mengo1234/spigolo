@@ -25,6 +25,12 @@ npm run dev      # http://127.0.0.1:5410
 npm run build    # dist/, funziona anche senza rete dopo la prima apertura (serve https)
 ```
 
+## Il gioco
+
+In copertina ci sono il mondo aperto di Racines e la Scuola sci (le lezioni). Dentro la mappa: otto gare con archi e porte, lo snowpark (cinque salti a lato di una pista), trampolini fuori pista, altri sciatori, stelle alpine, pupazzi e uno yeti. Si cade per urti, scontri, sbilanciamenti, atterraggi duri e trick mancati (`src/caduta.js`, `src/avventura.js`).
+
+**Trick** (`src/trick.js`): prima dei salti grandi compare l'anteprima (stella, razzo, grab, aereo, 360); la figura va fatta davvero in volo. `node prove/trick.mjs` li prova con il riconoscimento vero e l'attore 3D. Le soglie di cadute e trick non sono ancora tarate su persone vere.
+
 ## Ritardo
 Toccando il riquadro con la tua immagine, durante la discesa, compaiono i numeri veri del telefono: fotogrammi della fotocamera, letture del corpo al secondo e millisecondi fra lo scatto e la lettura. `node prove/ritardo.mjs` misura il ritardo con l'attore 3D.
 
