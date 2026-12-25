@@ -117,7 +117,7 @@ export function guarda(scena, S, dt, posaIdeale) {
   tu.gruppo.visible = !(K && dentro) // dentro la cabina non ci si guarda le proprie braccia da vicino
   if (S.via) { // in piedi: sulla rampa con gli sci ai piedi, o fuori dalla cabina con gli sci in spalla
     const P = S.via.a(S.q), k = K ? smooth(0, 0.5, S.scende) : alzato, h = ap.altezza(P.x, P.z)
-    posto.x += (P.x - posto.x) * k; posto.z += (P.z - posto.z) * k; posto.y += (h + 0.02 - posto.y) * alzato
+    posto.x += (P.x - posto.x) * k; posto.z += (P.z - posto.z) * k; posto.y += (h + 0.02 - posto.y) * alzato; if (!K) posto.y = Math.max(posto.y, h + 0.02)
     if (K) cammina(tu, posaIdeale, S, alzato); else tu.applica({ ...posaIdeale(0), piega: 98 - 62 * alzato, bustoAvanti: 8 + 18 * alzato, rotta: 0, spigolo: 0 })
     tu.gruppo.rotation.order = 'YXZ'; tu.gruppo.position.copy(posto); tu.gruppo.rotation.set(0, -P.rot, 0)
   } else { // in piedi sul nastro → seduto

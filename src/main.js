@@ -504,7 +504,7 @@ function tabella() { $('tabella').innerHTML = `<h3>${pro.nomeGrado}</h3>${[{ ...
 /** Seggiovia: si sale da soli, si riparte in cima. */
 function risalita(cambio) {
   const i = S.giro.salita?.imp ?? S.giro.arrivato
-  if (cambio === 'sali') { S.risalite++; S.ancora = null; S.R.extra.gare.lascia(); ombra?.esci(); fatto('risalita'); if (!S.demo) { tabella(); $('tabella').classList.add('su') } document.body.classList.add('seggiovia'); avviso(`${i.tipo === 'cabinovia' ? 'Cabinovia' : 'Seggiovia'} ${i.nome}`, 'info', 2600); voce.di('Si sale'); return }
+  if (cambio === 'sali') { S.risalite++; S.ancora = null; S.R.extra.gare.lascia(); S.R.extra.segnali.nascondi(); ombra?.esci(); fatto('risalita'); if (!S.demo) { tabella(); $('tabella').classList.add('su') } document.body.classList.add('seggiovia'); avviso(`${i.tipo === 'cabinovia' ? 'Cabinovia' : 'Seggiovia'} ${i.nome}`, 'info', 2600); voce.di('Si sale'); return }
   $('tabella').classList.remove('su'); document.body.classList.remove('seggiovia'); avviso(`In cima: ${i.nome}`, 'info', 2200)
 }
 $('salta').onclick = () => { if (S?.giro?.salita) saltaSalita(S.giro.salita) }

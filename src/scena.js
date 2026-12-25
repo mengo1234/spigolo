@@ -226,6 +226,6 @@ export class Scena {
     // Qualità adattiva: la fluidità viene prima, perché il corpo deve comandare senza ritardo.
     this.media = this.media * 0.96 + dt * 1000 * 0.04
     if (this.bloccaQualita) return
-    if (this.media > 21) { if (++this.lenti > 70) { this.lenti = -60; if (this.bagliore && this.scala <= 1.5) this.bagliore = false; else if (this.scala > 0.8) { this.scala = Math.max(0.8, this.scala * 0.85); this.dimensiona(); this.salta = false } } } else this.lenti = Math.max(-60, this.lenti - 1)
+    if (this.media > 21) { if (++this.lenti > 70) { this.lenti = -60; if (this.bagliore && this.scala <= 1.5) this.bagliore = false; else if (this.scala > 0.8) { this.scala = Math.max(0.8, this.scala * 0.85); const f = this.c.fov; this.dimensiona(); this.salta = false; this.c.fov = f; this.c.updateProjectionMatrix(); this.r.render(this.modo === 'libero' ? this.ap.scena : this.s, this.c) /* cambiando misura il quadro si svuota: senza ridisegnare lampeggia */ } } } else this.lenti = Math.max(-60, this.lenti - 1)
   }
 }
