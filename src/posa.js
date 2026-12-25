@@ -39,6 +39,25 @@ export class Posa {
     if (this.attiva) this.suPosa(d)
   }
 
+  /**
+   * Alla via diretta serve sapere a che ora corrispondono i tempi scritti nelle immagini: partono da uno zero loro, che nessuno
+   * dice. Per un attimo si guardano insieme le due strade: quando il video mostra una foto (con l'ora dello scatto) l'ultima
+   * immagine arrivata è quasi sempre la stessa. A volte è già la successiva: vince la differenza più alta fra quelle frequenti.
+   */
+  async tara() {
+    if (typeof MediaStreamTrackProcessor === 'undefined') return
+    const flusso = this.flusso, traccia = flusso.getVideoTracks()[0].clone(); this.coppie = []; this.letta = null
+    try {
+      const lettore = new MediaStreamTrackProcessor({ track: traccia, maxBufferSize: 1 }).readable.getReader(), fine = performance.now() + 4000
+      while (flusso === this.flusso && this.coppie.length < 40 && performance.now() < fine) { const { value, done } = await lettore.read(); if (done) break; this.letta = value.timestamp / 1000; value.close() }
+      lettore.cancel().catch(() => {})
+    } catch { /* senza taratura si conta dall'arrivo più svelto */ }
+    traccia.stop(); const c = this.coppie; this.coppie = this.letta = null
+    if (flusso !== this.flusso || c.length < 10) return
+    const s = c.sort((a, b) => b - a).find((v) => c.filter((q) => Math.abs(q - v) < 2).length >= c.length * 0.2)
+    if (s !== undefined) { this.scarto = performance.timeOrigin + s; this.worker?.postMessage({ tipo: 'scarto', scarto: this.scarto }) }
+  }
+
   /** Se la via diretta desse immagini girate su un fianco, il corpo sembrerebbe sdraiato fin dalle prime letture: si cambia via. */
   coricato(d) {
     if (this.provate > 12 || !d.punti) return false
@@ -57,7 +76,7 @@ export class Posa {
     this.video.srcObject = this.flusso
     await this.video.play()
     this.attiva = true; this.ultimo = null; this.fps = 0
-    this.collega(); this.ciclo()
+    this.scarto = null; this.collega(); this.ciclo(); this.tara()
   }
 
   /** La via diretta: le immagini vanno dalla fotocamera al riconoscimento senza aspettare la pagina, che intanto disegna. */
@@ -65,7 +84,7 @@ export class Posa {
     if (this.via || !this.worker || !this.flusso || this.senzaDiretta || typeof MediaStreamTrackProcessor === 'undefined') return
     try {
       const { readable } = new MediaStreamTrackProcessor({ track: this.flusso.getVideoTracks()[0], maxBufferSize: 1 })
-      this.worker.postMessage({ tipo: 'flusso', immagini: readable }, [readable])
+      this.worker.postMessage({ tipo: 'flusso', immagini: readable, scarto: this.scarto ?? null }, [readable])
       this.via = 'diretta'; this.provate = this.sdraiate = 0; this.ultimo = null
       clearTimeout(this.guardia); this.guardia = setTimeout(() => { if (this.via === 'diretta' && !this.ultimo && this.attiva) this.ripiega() }, 2500) // non arriva niente: si torna alla via di prima
     } catch (e) { console.warn('[posa]', e?.message ?? e); this.senzaDiretta = true }
@@ -97,8 +116,7 @@ export class Posa {
       const buono = scatto > ora - 250 && scatto <= ora
       this.preso = buono ? scatto : ora; this.fresco = true
       if (this.visto) this.camera = this.camera * 0.95 + 0.05 * 1000 / Math.max(4, ora - this.visto); this.visto = ora
-      // Alla via diretta serve sapere a che ora corrispondono i tempi scritti nelle immagini.
-      if (buono && this.via && info.mediaTime !== undefined) this.worker.postMessage({ tipo: 'scarto', scarto: performance.timeOrigin + scatto - info.mediaTime * 1000 })
+      if (buono && this.letta) this.coppie?.push(scatto - this.letta)
       this.spedisci(); prossimo()
     }
     const prossimo = () => this.video.requestVideoFrameCallback ? this.video.requestVideoFrameCallback(passo) : requestAnimationFrame(passo)

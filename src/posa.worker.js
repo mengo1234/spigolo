@@ -52,7 +52,7 @@ const respira = () => new Promise((r) => { const c = new MessageChannel(); c.por
 async function segui(lettore) {
   const mio = ++flusso; let ultima = null, sveglia = null, finito = false; minimo = Infinity
   const raccogli = async () => { // si tiene solo l'immagine più nuova
-    try { for (;;) { const { value, done } = await lettore.read(); if (done || mio !== flusso) { value?.close(); break } ultima?.close(); ultima = value; sveglia?.() } } catch { /* fotocamera spenta */ }
+    try { for (;;) { const { value, done } = await lettore.read(); if (done || mio !== flusso) { value?.close(); break } ultima?.close(); ultima = value; minimo = Math.min(minimo, performance.timeOrigin + performance.now() - value.timestamp / 1000); sveglia?.() } } catch { /* fotocamera spenta */ }
     finito = true; sveglia?.(); if (mio !== flusso) lettore.cancel().catch(() => {})
   }
   raccogli()
@@ -61,7 +61,7 @@ async function segui(lettore) {
     if (!modello || occupato) { await respira(); await new Promise((r) => setTimeout(r, 30)); continue }
     const f = ultima; ultima = null
     if (f.rotation || f.flip) { f.close(); self.postMessage({ tipo: 'storta' }); break } // immagine da raddrizzare: ci pensa la pagina
-    const ora = performance.timeOrigin + performance.now(), t = f.timestamp / 1000; minimo = Math.min(minimo, ora - t)
+    const ora = performance.timeOrigin + performance.now(), t = f.timestamp / 1000
     // L'ora dello scatto: la dice la pagina (scarto); se non la sa, si conta dall'arrivo più svelto visto finora.
     let scatto = scarto === null ? NaN : t + scarto; if (!(scatto <= ora + 2 && scatto > ora - 300)) scatto = t + minimo
     riconosci(f, scatto, true)
@@ -76,7 +76,7 @@ self.onmessage = async ({ data }) => {
     try { await carica({ ...data, tipo: data.modello }); self.postMessage({ tipo: 'pronto', modello: data.modello, delegato: data.delegato }) }
     catch (e) { self.postMessage({ tipo: 'errore', testo: `${data.delegato}: ${e?.message ?? e}` }) }
     occupato = false
-  } else if (data.tipo === 'flusso') segui(data.immagini.getReader())
+  } else if (data.tipo === 'flusso') { scarto = data.scarto; segui(data.immagini.getReader()) }
   else if (data.tipo === 'scarto') scarto = data.scarto
   else if (data.tipo === 'basta') { flusso++; self.postMessage({ tipo: 'saltato' }) }
   else if (data.tipo === 'daCapo') { if (modello && !occupato) leggi(new ImageData(64, 64)) } // un'immagine vuota: perde chi seguiva e alla prossima ricomincia dalla ricerca
