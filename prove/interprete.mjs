@@ -3,7 +3,7 @@ import puppeteer from 'puppeteer-core'
 import { writeFileSync, mkdirSync } from 'node:fs'
 mkdirSync('prove/uscite', { recursive: true })
 const quale = process.argv[2] ?? 'misura', [w, h] = (process.argv[3] ?? '1280x800').split('x').map(Number)
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); await p.setViewport({ width: w, height: h, deviceScaleFactor: w < 600 ? 2 : 1 })
 p.on('console', (m) => ['error', 'warn'].includes(m.type()) && !/GL Driver|404|GPU stall/.test(m.text()) && console.log('·', m.text().slice(0, 300))); p.on('pageerror', (e) => console.log('ERR', e.message))
 const reti = new Set(); p.on('request', (r) => { const u = new URL(r.url()); if (u.protocol.startsWith('http') && u.host !== '127.0.0.1:5410') reti.add(u.host) })

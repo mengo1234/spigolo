@@ -2,12 +2,12 @@
 import puppeteer from 'puppeteer-core'
 import { writeFileSync, mkdirSync } from 'node:fs'
 mkdirSync('prove/uscite', { recursive: true })
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 1.5 })
 let primo = true; p.on('pageerror', (e) => { if (primo) console.log('ERR', e.stack.split('\n').slice(0, 5).join(' | ')); primo = false }); p.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && console.log('·', m.text().slice(0, 300)))
 const dormi = (ms) => new Promise((r) => setTimeout(r, ms)), foto = async (n) => writeFileSync(`prove/uscite/${n}.jpg`, await p.screenshot({ type: 'jpeg', quality: 84 }))
 const stato = (f) => p.evaluate(f)
-p.setDefaultNavigationTimeout(150000); p.setDefaultTimeout(150000); await p.goto('http://127.0.0.1:5410/'); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 40000 }); await dormi(1000)
+p.setDefaultNavigationTimeout(150000); p.setDefaultTimeout(150000); await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 120000 }); await dormi(1000)
 await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("__s.S?.fase === 'scia'", { timeout: 90000 }); await dormi(5000)
 // si guida dritti, senza il pilota
 await stato(() => { const S = __s.S; S.durata = 1e9; window.dritto = () => ({ t: performance.now(), piegaS: 45, piegaD: 45, gambe: 0, busto: 0, angolazione: 0, bustoAvanti: 28, caricoD: 0.5, giroSpalle: 0, base: 0.85, visto: 1, polsiSu: false, spostato: 0, braccia: S.m.braccia, manoS: { alta: 0.4, v: 1 }, manoD: { alta: 0.4, v: 1 }, asseGinocchia: 1, spalle: 0 }); S.pilota = dritto })
