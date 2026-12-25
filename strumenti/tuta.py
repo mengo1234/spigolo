@@ -111,7 +111,7 @@ def pieghe_gomito(p,forza):
 def fine_pant(p):
     x,f,z=p; ax=abs(x); gx=abs(J['L_Calf'][0]); d=stoffa(p)
     for s in (1,-1):
-        g=(s*gx,J['L_Calf'][1],kz); c=(s*gx,J['L_Foot'][1],az+0.14)
+        g=(s*gx,J['L_Calf'][1],kz); c=(s*gx,J['L_Foot'][1],az+0.18)
         d+=(piegoline(p,g,0.06,0.034,0.0028,0.5*s,1) if f<J['L_Calf'][1] else 0)+piegoline(p,c,0.055,0.03,0.0026,-0.35*s,2)
         if f>J['L_Calf'][1] and abs(x-s*gx)<0.09: d+=cucitura(z-(kz+0.085-9*(x-s*gx)**2),x)+cucitura(z-(kz-0.085+9*(x-s*gx)**2),x)   # toppa del ginocchio
         d+=piegoline(p,(s*0.07,J['L_Thigh'][1]+0.06,hz-0.07),0.08,0.036,0.0036,1.3*s,4)
@@ -132,17 +132,19 @@ def fine_pant(p):
     if hz-0.3<z<hz-0.08 and f>-0.03:
         t=ax-0.155-0.05*max(0,hz-z)
         d+=0.0026*solco(abs(t)-0.007,0.0028)-0.0012*solco(t,0.003)+0.0013*solco(t,0.004)*(1 if math.sin(z*2100)>0 else 0)
-    if z<az+0.1: d+=0.0022*solco(z-(az+0.078),0.0035)-0.002*solco(z-(az+0.07),0.0018)-0.0018*solco(z-(az+0.05),0.002)
+    if z<az+0.14: d+=0.0022*solco(z-(az+0.114),0.0035)-0.002*solco(z-(az+0.106),0.0018)-0.0018*solco(z-(az+0.09),0.002)
     return d
 def fine_giac(p):
     x,f,z=p; ax=abs(x); orlo=pz-0.062; d=stoffa(p,0.55)
     busto=1-liscia(sx-0.02,sx+0.035,ax)
     giogo=sz-0.115
-    # piumino a canali: ogni canale è gonfio e cucito ai bordi
-    if z<giogo-0.012 and busto>0:
-        u=((z-orlo-0.043)/0.086)%1.0
-        gonfio=math.sin(math.pi*u)**0.45
-        d+=busto*(0.0055*(gonfio-0.7)+0.0022*rumore(p,24,60,11))-0.0011*busto*solco(min(u,1-u)*0.086,0.0016)*punti(x+f)
+    # guscio da sci: liscio, con poche cuciture dei pannelli (in vita dietro e ai fianchi) e pieghe larghe
+    if busto>0 and z<giogo-0.012:
+        d+=busto*0.0007*rumore(p,11,17,11)
+        if f<J['Spine1'][1]: d+=busto*cucitura(z-(pz+0.085+0.35*x*x),x)
+        d+=busto*cucitura(f-(J['Spine1'][1]-0.012),z)*(1 if ax>sx-0.085 else 0)
+    for s_ in (1,-1):   # sotto l'ascella la stoffa tira a ventaglio
+        d+=piegoline(p,(s_*(sx-0.045),J['Spine2'][1]-0.02,sz-0.14),0.055,0.036,0.0024,1.5*s_,29)
     if ax>=sx: d+=pieghe_gomito(p,0.0022)
     if z>sz-0.15: d+=cucitura((z-(sz+0.052-(ax-0.055)*(0.175/(sx-0.055))))*0.72,x+f+z)*(1 if 0.05<ax<sx+0.02 else 0)
     d+=piegoline(p,(sx*(1 if x>0 else -1),J['Spine2'][1],sz-0.12),0.05,0.028,0.0026,1.2*(1 if x>0 else -1),17)
@@ -187,8 +189,8 @@ pant=[loft(an)]
 for s in 'LR':
     anca,gin,cav=[mondo(*J[s+'_'+n]) for n in ('Thigh','Calf','Foot')]
     d=(gin-anca); lun=d.length
-    P=[anca+UP*0.035,anca.lerp(gin,0.22),anca.lerp(gin,0.55),anca.lerp(gin,0.86),gin,gin.lerp(cav,0.3),gin.lerp(cav,0.62),gin.lerp(cav,0.78)+F*0.01,gin.lerp(cav,0.915)+F*0.016]
-    R=[0.094,0.1,0.087,0.079,0.08,0.079,(0.086,0.079),(0.097,0.08),(0.106,0.077)]
+    P=[anca+UP*0.035,anca.lerp(gin,0.22),anca.lerp(gin,0.55),anca.lerp(gin,0.86),gin,gin.lerp(cav,0.3),gin.lerp(cav,0.56),gin.lerp(cav,0.7)+F*0.008,gin.lerp(cav,0.815)+F*0.012]
+    R=[0.094,0.1,0.087,0.079,0.08,0.078,(0.081,0.076),(0.088,0.078),(0.094,0.077)]   # in fondo si ferma sul gambale: sotto si vedono i ganci
     pant.append(tubo(P,R))
 po=unisci('pantaloni',pant,0.0072,12)
 def p_pant(p):
@@ -196,9 +198,9 @@ def p_pant(p):
     gk=abs(J['L_Calf'][0]); davanti=f>J['L_Calf'][1]
     d+=(0.0012 if davanti else 0.0055)*math.exp(-((z-kz)/0.06)**2)*math.sin(z*165+x*30)   # pieghe solo nel cavo del ginocchio
     if davanti: d+=0.008*math.exp(-((z-kz)/0.06)**2-((abs(x)-gk)/0.045)**2)               # ginocchio preformato
-    d+=0.0056*math.exp(-((z-(az+0.15))/0.055)**2)*math.sin(z*150+f*40+2*x*30)              # la stoffa che si posa sullo scarpone
-    d+=0.0052*math.exp(-((z-(hz-0.06))/0.05)**2)*math.sin((z+abs(x)*0.6)*140)  # inguine
-    if z<az+0.075: d+=0.0025                                              # orlo rinforzato
+    d+=0.003*math.exp(-((z-(az+0.19))/0.055)**2)*math.sin(z*135+f*55+2*x*30)              # la stoffa che si posa sullo scarpone
+    d+=0.003*math.exp(-((z-(hz-0.06))/0.05)**2)*math.sin((z+abs(x)*0.6)*125)  # inguine
+    if z<az+0.11: d+=0.0025                                              # orlo rinforzato
     if abs(z-(pz+0.085))<0.018: d+=0.002                                  # cintura
     d-=0.0028*math.exp(-((abs(x)-abs(J['L_Calf'][0])-0.055)/0.006)**2)*(1 if z<hz-0.05 else 0)  # cucitura laterale
     return d
@@ -249,10 +251,11 @@ def p_giac(p):
     x,f,z=p; d=0
     ax=abs(x)
     busto=1-liscia(sx-0.01,sx+0.05,ax)
-    d-=0.0038*busto*abs(math.cos((z-orlo)/0.086*math.pi))**10*(1-liscia(sz-0.17,sz-0.11,z))   # trapunte
-    d+=0.004*busto*math.exp(-((z-(pz+0.13))/0.06)**2)*math.sin(z*150+x*25)           # stoffa sopra la vita
-    if z<orlo+0.03: d+=0.0015                                                         # elastico in fondo
-    if ax>sx: d+=pieghe_gomito(p,0.0042)
+    davanti_=liscia(J['Spine1'][1]-0.02,J['Spine1'][1]+0.05,f)
+    d+=0.0022*busto*davanti_*math.exp(-((z-(pz+0.13))/0.055)**2)*math.sin(z*120+x*38+2.5*rumore(p,9,9,31))   # stoffa sopra la vita
+    d+=0.0016*busto*math.exp(-((z-(orlo+0.055))/0.022)**2)                             # sbuffo sopra l'elastico
+    if z<orlo+0.03: d-=0.0022                                                          # elastico che stringe in fondo
+    if ax>sx: d+=pieghe_gomito(p,0.003)
     yc=J['Spine1'][1]
     if f<yc and ax<sx:   # schiena: scapole in rilievo e solco della colonna
         d+=0.0055*math.exp(-((ax-0.085)/0.048)**2-((z-(sz-0.11))/0.065)**2)
@@ -267,7 +270,7 @@ V=[];Fc=[]
 for dz,r,alza in ANELLI:
     for k in range(NC):
         a=k/NC*math.tau; co,se=math.cos(a),math.sin(a)
-        z=nz+dz+alza*(0.014*max(0,-se)-0.009*max(0,se)**2-(0.011*math.exp(-(co/0.17)**2) if se>0 else 0))
+        z=nz+dz+alza*(0.014*max(0,-se)-0.002*max(0,se)**2-(0.007*math.exp(-(co/0.17)**2) if se>0 else 0))
         V.append(mondo(0,J['Neck'][1]+0.012+0.012*alza,z)+L*(co*r*1.04)+F*(se*r*(1.12 if se>0 else 1.18)))
 for i in range(len(ANELLI)-1):
     for k in range(NC):
@@ -301,7 +304,7 @@ def seg_d(p,a,b):
 def w_giac(p):
     x,f,z=p; s='L' if x>0 else 'R'; sp,go,po_=[J[s+'_'+n] for n in ('UpperArm','Forearm','Hand')]
     d1,al1=seg_d(p,sp,go); d2,al2=seg_d(p,go,po_); l1=float(np.linalg.norm(go-sp))
-    braccio=liscia(-0.085,0.115,al1)*(1-liscia(0.075,0.12,min(d1,d2))) if abs(x)>sx-0.085 else 0
+    braccio=liscia(-0.085,0.115,al1)*(1-liscia(0.075,0.12,min(d1,d2)))*liscia(sx-0.115,sx-0.055,abs(x))
     av=liscia(l1-0.065,l1+0.065,al1) if al1<l1+0.07 else 1
     if d2<d1 and d2<0.085 and al2>0.02 and abs(x)>sx: braccio=1; av=liscia(-0.065,0.065,al2) if al2<0.065 else 1
     w={k:v*(1-braccio) for k,v in busto_w(z).items()}
@@ -309,11 +312,27 @@ def w_giac(p):
     for k in w: w[k]*=1-spalla
     w[s+'_Clavicle']=spalla
     w[s+'_UpperArm']=braccio*(1-av); w[s+'_Forearm']=braccio*av
+    # il bordo in fondo si appoggia sui fianchi: accompagna un po' le cosce, se no i pantaloni lo bucano quando ti pieghi
+    k=0.34*(1-liscia(orlo,orlo+0.16,z))*(1-braccio)
+    if k>0:
+        for q in list(w): w[q]*=1-k
+        d=liscia(-0.09,0.09,x); w['L_Thigh']=k*d; w['R_Thigh']=k*(1-d)
     return w
 PEZZI=[(po,0,w_pant),(go_,1,w_giac),(col,2,lambda p:{'Neck':0.8*liscia(nz-0.03,nz+0.06,p[2]),'Spine2':1-0.8*liscia(nz-0.03,nz+0.06,p[2])})]
 for g in gua:
     s=g.name[-1] if g.name[-1] in 'LR' else g.name.split('.')[0][-1]
     PEZZI.append((g,3,(lambda s:(lambda p:{s+'_Forearm':1}))(s)))
+def diffondi(o,wf,giri):
+    """I pesi di ogni vertice si mescolano con quelli dei vicini: niente confini netti fra un osso e l'altro."""
+    me=o.data; n=len(me.vertices); M=np.zeros((n,len(NOMI)))
+    for v in me.vertices:
+        for k,q in wf(loc(v.co)).items(): M[v.index,I[k]]=q
+    M/=np.maximum(M.sum(1,keepdims=True),1e-9)
+    E=np.array([e.vertices for e in me.edges]); grado=np.zeros(n); np.add.at(grado,E[:,0],1); np.add.at(grado,E[:,1],1)
+    for _ in range(giri):
+        S=np.zeros_like(M); np.add.at(S,E[:,0],M[E[:,1]]); np.add.at(S,E[:,1],M[E[:,0]])
+        M=0.5*M+0.5*S/np.maximum(grado,1)[:,None]
+    return M
 BASSE=[po,go_,col]+gua
 for o in BASSE:
     bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm,faces=bm.faces)
@@ -366,6 +385,7 @@ for img,nome,q in ((IN_,'_n.jpg',90),):
 
 P=[];N=[];C=[];SI=[];SW=[];UV=[];IDX=[]
 for o,tipo,wf in PEZZI:
+    MP=diffondi(o,wf,36 if o is go_ else 14 if o is po else 0)
     me=o.data; uvs=me.uv_layers.active.data; visti={}
     norm=[v.normal.copy() for v in me.vertices]
     for f in me.polygons:
@@ -374,7 +394,7 @@ for o,tipo,wf in PEZZI:
             if chiave not in visti:
                 v=me.vertices[vi]; p=loc(v.co); c=v.co; n=norm[vi]
                 visti[chiave]=len(P); P.append((c.x,c.z,-c.y)); N.append((n.x,n.z,-n.y)); C.append((float(p[0]),float(p[2]),float(p[1]),float(tipo)+(0.4 if tipo==2 and vi>=7*NC else 0))); UV.append((uv.x,uv.y))
-                w=sorted(((I[k],q) for k,q in wf(p).items() if q>0.004),key=lambda q:-q[1])[:4]
+                w=sorted(((int(k),float(MP[vi,k])) for k in np.nonzero(MP[vi]>0.004)[0]),key=lambda q:-q[1])[:4]
                 t=sum(q for _,q in w) or 1
                 w=[(i,q/t) for i,q in w]+[(0,0)]*(4-len(w)); SI.append([i for i,_ in w]); SW.append([q for _,q in w])
             IDX.append(visti[chiave])
