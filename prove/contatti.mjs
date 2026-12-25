@@ -6,7 +6,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Pro
 let male = 0; const mm = (q) => q.map((y) => y === null ? '-' : (y * 1000).toFixed(0)).join(' / ')
 try {
   const pagina = async () => { const p = await b.newPage(); p.on('pageerror', (e) => console.log('ERR', e.stack?.slice(0, 500))); p.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && console.log(m.text().slice(0, 1500)))
-  await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/prove/contatti.html`); await p.waitForFunction('window.pronto', { timeout: 120000 }); if (process.env.FINE) await p.evaluate((l) => tu.dettaglio(+l), process.env.FINE); return p }
+  await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/prove/contatti.html`); await p.waitForFunction('window.pronto', { timeout: 120000, polling: 200 }); if (process.env.FINE) await p.evaluate((l) => tu.dettaglio(+l), process.env.FINE); return p }
   const prima = await pagina(), coda = process.argv[2]?.split(',') ?? await prima.evaluate(() => nomi), uno = async (p) => { for (let n; (n = coda.shift());) {
     const o = await p.evaluate((n) => prova(n), n), giu = Math.min(...(o.che === 'suola' ? o.suola : [...o.neve, ...o.suola]).filter((y) => y !== null)), buchi = Object.entries(o.buchi).filter(([, q]) => q > (n === 'tPresa' ? 250 : 100)) // meno di 100 punti su 90.000 è una fessura da un pixel, e il materiale è a due facce; nella presa si vede in più un lembo della giacca, foderato
     // la lamina può incidere 9 mm; in caduta si affonda un poco; chi deve toccare sta entro 6 mm dalla neve

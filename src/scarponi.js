@@ -133,6 +133,8 @@ export function geometriaSci(id, lato, livello = 0) {
   if (D.linguettone) { telo(o, S, (u, v) => [2.7 + u * 8.3, P2 - 0.62 + v * 1.24], 40, 14, (u) => 0.0024 + 0.0016 * Math.max(0, Math.sin(u * 46)) * dolce(0.2, 0.35, u) * (1 - dolce(0.85, 0.95, u)), C.guscio, D.linguettone) }
   else telo(o, S, (u, v) => [2.35 + u * 0.55, P2 - 0.42 + v * 0.84], 6, 10, 0.0013, C.vernice, D.gara ? D.scuro : D.acceso) // il riparo sul collo delle dita
   const fianco = (s, c) => (u, v) => { const b = c(u, v); return [b[0], s > 0 ? b[1] : Math.PI - b[1]] }
+  // la scritta sul guscio, fuori, sotto le leve: più su la coprirebbe la ghetta
+  telo(o, S, (u, v) => [3.7 + u * 2.6, -0.42 + v * 0.35], 14, 5, 0.0032, C.stampa, 0xffffff, { orlo: 0.0002, uv: (u, v) => [1 - u, v] })
   if (D.nervi) for (const s of [-1, 1]) for (let q = 0; q < 4; q++) telo(o, S, fianco(s, (u, v) => [3.2 + q * 0.95 + v * 0.5 + u * 0.5, -0.42 + u * (0.95 - q * 0.08)]), 10, 4, 0.0019, C.guscio, q % 2 ? D.gambale : D.guscio, { orlo: 0.004 }) // costole
   if (D.linguettone) for (const s of [-1, 1]) telo(o, S, fianco(s, (u, v) => [2.6 + u * 5.6, -0.5 + v * (0.34 + 0.5 * u * u)]), 24, 8, 0.0018, C.guscio, D.linguettone, { orlo: 0.004 }) // fascia bassa di colore
   if (D.tondo) for (const s of [-1, 1]) for (const [t, a, q] of [[3.4, 0.2, 0.5], [4.7, 0.05, 0.36], [5.8, 0.3, 0.44]]) telo(o, S, fianco(s, (u, v) => { const g = v * 6.283, k = u * q; return [t + Math.cos(g) * k, a + Math.sin(g) * k * 0.55] }), 4, 14, 0.0014, C.vernice, D.gambale, { chiusi: [0, 1, 0, 0], orlo: 0.002 }) // bolli
@@ -164,8 +166,6 @@ export function geometriaSci(id, lato, livello = 0) {
   { const L = manica([[0.31, -0.052, 0.295, 0.075, 0.053], [0.335, -0.06, 0.325, 0.068, 0.0555], [0.355, -0.0655, 0.35, 0.062, 0.0565], [0.366, -0.066, 0.361, 0.058, 0.054], [0.366, -0.056, 0.362, 0.048, 0.045], [0.34, -0.045, 0.335, 0.05, 0.041]], lato, { quadro: [0.9, 0.9] })
     telo(o, L, tutto(0, L.fine), 12, 34, 0, C.stoffa, D.scuro, { chiusi: [0, 0, 0, 0] })
     telo(o, L, (u, v) => [u * 2.7, P2 - 0.8 + v * 1.6], 8, 12, 0.0062, C.stoffa, D.fascia === 0x15181c ? 0x3a4149 : D.fascia, { orlo: 0.008 }) }
-  // la scritta sul guscio, fuori, sotto le leve: più su la coprirebbe la ghetta
-  telo(o, S, (u, v) => [3.7 + u * 2.6, -0.42 + v * 0.35], 14, 5, 0.0032, C.stampa, 0xffffff, { orlo: 0.0002, uv: (u, v) => [1 - u, v] })
   K.punti = {}; K.dentro = dentroDi(K, 1.2, 6, 0.0066); ghetta(o, K, { O: SNODO_SCI, R: new THREE.Quaternion().setFromEuler(new THREE.Euler(-PENDE_SCI, 0, 0)) })
   return o.geometria()
 }

@@ -34,7 +34,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Pro
 try {
   const p = await b.newPage(); await p.setViewport({ width: 800, height: 900 })
   p.on('console', (m) => ['error', 'warn'].includes(m.type()) && console.log(m.text().slice(0, 500))); p.on('pageerror', (e) => console.log('ERR', e.message))
-  await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5424}/prove/studio.html`); await p.waitForFunction('window.pronto', { timeout: 120000 })
+  await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5424}/prove/studio.html`); await p.waitForFunction('window.pronto', { timeout: 120000, polling: 200 })
   for (const n of voglio.length ? voglio : Object.keys(FOGLI)) {
     const [col, w, h, celle] = FOGLI[n]
     const u = await p.evaluate((c, k, w, h) => window.foglio(c, k, w, h), celle, col, w, h)

@@ -7,7 +7,7 @@ const viste = (process.argv[2] ?? 'lato,fronte,scarpone,curva').split(','), pist
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 const p = await b.newPage(); await p.setViewport({ width: 800, height: 800 })
 p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => /error/i.test(m.type()) && !/404/.test(m.text()) && console.log('·', m.text().slice(0, 600)))
-await p.goto(`http://127.0.0.1:5410/prove/scena.html?modo=gara&l=${pista}&s=${s}`); await p.waitForFunction('window.pronto', { timeout: 60000 }).catch(() => console.log('lento'))
+await p.goto(`http://127.0.0.1:5410/prove/scena.html?modo=gara&l=${pista}&s=${s}`); await p.waitForFunction('window.pronto', { timeout: 60000, polling: 200 }).catch(() => console.log('lento'))
 await p.addScriptTag({ type: 'module', content: "import { posaIdeale } from '/src/sciatore.js'; window.ideale = posaIdeale" }); await p.waitForFunction('window.ideale')
 for (const v of viste) {
   await p.evaluate((v) => {

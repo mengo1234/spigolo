@@ -7,7 +7,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Pro
 try {
   const p = await b.newPage(); await p.setViewport({ width: 900, height: 900 })
   p.on('console', (m) => ['error', 'warn'].includes(m.type()) && console.log(m.text().slice(0, 600))); p.on('pageerror', (e) => console.log('ERR', e.message))
-  await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5433}/prove/gente.html`); await p.waitForFunction('window.pronto', { timeout: 300000 })
+  await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5433}/prove/gente.html`); await p.waitForFunction('window.pronto', { timeout: 300000, polling: 200 })
   for (const n of voglio.length ? voglio : [...await p.evaluate(() => window.nomi), 'misure']) {
     if (n === 'misure') { console.log(JSON.stringify(await p.evaluate(() => window.misure()))); continue }
     const u = await p.evaluate((k) => window.fai(k), n)
