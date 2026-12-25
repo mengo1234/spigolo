@@ -45,7 +45,7 @@ export class Notte {
     const C = typeof M.cielo?.notteCon === 'function' ? M.cielo : null
     if (C) { // il cielo sa farla da sé: il sole cala in fretta, poi al primo stacco c'è la luna
       if (!this.prima) { this.prima = { C, ora: C.ora(), auto: C.auto }; C.auto = false; C.ora(TRAMONTO, 4) }
-      this.k = k; ORLA.uOrla.value = this.controluce ? k * 0.9 / Math.max(1, C.esposizione) : 0; return // il bordo di luna ha la stessa forza qualunque sia l'esposizione
+      this.k = k; NATURA.notte = k > 0.15; ORLA.uOrla.value = this.controluce ? k * 0.9 / Math.max(1, C.esposizione) : 0; return // il bordo di luna ha la stessa forza qualunque sia l'esposizione
     }
     this.prima ??= { sole: sole.intensity, colore: sole.color.clone(), cielo: cielo?.intensity, ambiente: S.environmentIntensity, nebbia: S.fog?.density, aria: S.fog?.color.clone() }
     const P = this.prima; this.k = k; NATURA.notte = k > 0.15; sole.intensity = P.sole * (this.controluce ? 0.74 : 1 - 0.66 * k); sole.color.copy(P.colore).lerp(LUNA, Math.min(1, k * 1.3)); if (cielo) cielo.intensity = P.cielo * (1 - 0.42 * k); S.environmentIntensity = P.ambiente * (1 - 0.4 * k); ORLA.uOrla.value = this.controluce ? k : 0
