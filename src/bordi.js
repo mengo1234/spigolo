@@ -7,7 +7,7 @@ import { TINTA } from './aperto.js'
 import { cordone, recinto } from './recinti.js'
 import { COLORI, piantaCartelli } from './cartelli.js'
 import { Banco } from './banco.js'
-import { graffi, CIMA, SUOLO, TINTA as TINTA_PISTA, sostanza } from './sostanze.js'
+import { graffi, CIMA, SUOLO, TINTA as TINTA_PISTA, sostanza, tipografia } from './sostanze.js'
 import { pontiNeve } from './arredo.js'
 import { MISURE } from './misure.js'
 import { scorta } from './scorta.js'
@@ -88,17 +88,28 @@ function spruzza(m, largo) {
 }
 
 // ───────── Le paline
+const VENTO_PALINE = 0.6 // il lato da cui soffia, nel modello: posa() le gira quasi tutte dalla stessa parte
+const adesivo = () => tipografia().zona('adesivoPalina', 72, 200, (x) => { x.fillStyle = '#e9e7de'; x.fillRect(0, 0, 72, 200); x.fillStyle = '#23262a'; x.fillRect(0, 0, 72, 44); x.fillRect(0, 160, 72, 40); x.save(); x.translate(37, 102); x.rotate(-Math.PI / 2); x.font = '700 34px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('SOS 112', 0, 0, 108); x.restore(); x.fillStyle = '#f4f3ee'; x.font = '700 26px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('R-J', 36, 31); x.fillStyle = 'rgba(233,231,222,.55)'; for (let i = 0; i < 26; i++) { const c = (k) => { const v = Math.sin(i * 12.9 + k * 78.2) * 43758.5; return v - Math.floor(v) }; x.fillRect(c(1) * 72, c(2) * 200, 1 + c(3) * 5, 1 + c(4) * 9) } })
 /** L'asta di polietilene: fasce rifrangenti in leggero rilievo, tappo, manicotto di gomma con la ghiera, e il collare di neve che resta fermo quando l'asta si piega. */
 export function formaPalina(grado) {
   const B = new Banco(grado), T1 = { segni: TINTA_PISTA }, su = { segni: TINTA_PISTA | CIMA }, n = 20, L = (r, y0, y1) => B.tornio([[r - 0.001, y0], [r, y0 + 0.003], [r, y1 - 0.003], [r - 0.001, y1]], n)
   if (!grado) { B.con('#ffffff', 'liscio', 0, T1).tornio([[0.034, 0], [0.034, 1.1], [0.034, 1.62]], 8).con('#f4f4f0', 'rifrangente').tornio([[0.0355, 1.14], [0.0355, 1.36]], 8).con('#ffffff', 'liscio', 0, su).tornio([[0.036, 1.62], [0.036, 2.02], [0, 2.06]], 8); return B.forma() }
   const consumo = { zona: graffi(), avvolta: [0.1, 2.05] }, fila = (r, y0, y1, k) => Array.from({ length: k + 1 }, (_, i) => [r, y0 + (y1 - y0) * i / k]), LG = (r, y0, y1) => B.tornio([[r - 0.001, y0], [r, y0 + 0.003], [r, y1 - 0.003], [r - 0.001, y1]], n, undefined, undefined, consumo) // tanti anelli: quando si piega fa un arco, non uno spigolo
-  B.con('#ffffff', 'liscio', 0.14, T1).tornio(fila(0.0255, 0.1, 1.14, grado > 1 ? 12 : 5), n, undefined, undefined, consumo); LG(0.0255, 1.21, 1.29); LG(0.0255, 1.36, 1.66); B.con('#f4f4f0', 'rifrangente', 0.06); L(0.0268, 1.14, 1.21); L(0.0268, 1.29, 1.36)
-  B.con('#ffffff', 'liscio', 0.12, su); LG(0.0285, 1.66, 1.78); LG(0.0285, 1.87, 2.0); B.con('#f4f4f0', 'rifrangente', 0.06); L(0.0298, 1.78, 1.87); B.con('#ffffff', 'liscio', 0.8, su).tornio([[0.0285, 2.0], [0.031, 2.003], [0.031, 2.03], [0.024, 2.045], [0, 2.05]], n)
-  B.con('#1c1e21', 'gomma', 0.25).tornio([[0.0275, 0.13], [0.0325, 0.135], [0.034, 0.2], [0.030, 0.205], [0.030, 0.225], [0.034, 0.23], [0.032, 0.31], [0.0265, 0.32]], n)
-  if (grado > 1) { B.con('#8b9297', 'zinco').tornio([[0.0345, 0.150], [0.0355, 0.152], [0.0355, 0.170], [0.0345, 0.172]], n).scatola([0.012, 0.018, 0.016], [0.04, 0.161, 0], null, 0.002); B.con('#f4f4f0', 'pvc'); for (const a of [0, 1.57]) B.tubo([[-0.0262 * Math.cos(a), 1.9, -0.0262 * Math.sin(a)], [0.0262 * Math.cos(a), 1.9, 0.0262 * Math.sin(a)]], 0.002, 4) }
+  const F = grado > 1
+  // il fusto, con una costola di stampaggio e le fasce rifrangenti infossate fra due labbri
+  B.con('#ffffff', 'liscio', 0.14, T1).tornio(fila(0.0255, 0.1, 1.135, F ? 12 : 5), n, undefined, undefined, consumo); LG(0.0255, 1.215, 1.285); LG(0.0255, 1.365, 1.66); B.con('#ffffff', 'liscio', 0.12, su); LG(0.0285, 1.66, 1.775); LG(0.0285, 1.875, 1.985)
+  B.con('#f4f4f0', 'rifrangente', 0.05); L(0.0262, 1.139, 1.211); L(0.0262, 1.289, 1.361); L(0.0292, 1.779, 1.871)
+  if (F) { B.con('#ffffff', 'liscio', 0.1, T1); for (const y of [1.137, 1.213, 1.287, 1.363]) B.tornio([[0.025, y - 0.005], [0.0278, y - 0.0025], [0.0278, y + 0.0025], [0.025, y + 0.005]], n); B.con('#ffffff', 'liscio', 0.1, su); for (const y of [1.777, 1.873]) B.tornio([[0.028, y - 0.005], [0.0308, y - 0.0025], [0.0308, y + 0.0025], [0.028, y + 0.005]], n) }
+  // il giunto fra fusto e punta, e il tappo avvitato: gonna zigrinata, spalla tonda, foro
+  B.con('#ffffff', 'liscio', 0.2, su).tornio([[0.0255, 1.632], [0.0300, 1.640], [0.0312, 1.655], [0.0285, 1.668]], n); B.con('#26282b', 'pvc', 0.75).tornio([[0.0285, 1.978], [0.0325, 1.982], [0.0335, 1.990], [0.0335, 2.018], [0.0318, 2.034], [0.0265, 2.047], [0.015, 2.053], [0, 2.054]], n)
+  if (F) { for (let i = 0; i < 18; i++) { const g = i / 18 * 6.2832; B.qui([Math.cos(g) * 0.0333, 2.003, Math.sin(g) * 0.0333], [0, -g, 0], () => B.scatola([0.0028, 0.024, 0.0042], [0, 0, 0], null, 0.001)) } B.con('#eef2f9', 'neve').griglia(14, 5, (u, v) => { const g = u * 6.2832, q = 0.0325 * Math.sin(v * 1.62) * (1 + 0.12 * Math.sin(g * 2 + 1)), h = 0.026 * Math.cos(v * 1.57) ** 0.7 * (1 + 0.25 * Math.sin(g + 0.6)); return [Math.cos(g) * q, 2.036 + h + 0.008 * (1 - v), Math.sin(g) * q] }, { giro: true, metri: [0.2, 0.05], rovescia: true })
+    // l'adesivo col numero di tratto, storto e scolorito, e la neve soffiata sul lato del vento
+    B.con('#ffffff', 'pvc', 0.1).etichetta(adesivo(), 0.0259, -1.55, 0.75, 0.92, 1.085, 10); B.crosta(0, 0, (y) => (y > 1.65 ? 0.0298 : 0.0265), 0.36, 1.97, VENTO_PALINE, 0.012, 4) }
+  // il manicotto di gomma a soffietto, la fascetta con la vite, l'anello di ghiaccio dove il palo entra nella neve
+  B.con('#1c1e21', 'gomma', 0.25).tornio([[0.0275, 0.075], [0.0325, 0.08], [0.0335, 0.13], ...(F ? [0.142, 0.162, 0.182, 0.202].flatMap((y) => [[0.0305, y], [0.0352, y + 0.006], [0.0352, y + 0.010], [0.0305, y + 0.016]]) : [[0.034, 0.21]]), [0.0320, 0.228], [0.0325, 0.31], [0.0312, 0.322], [0.0265, 0.325]], n)
+  if (F) { B.con('#8b9297', 'zinco').tornio([[0.0325, 0.262], [0.0338, 0.264], [0.0338, 0.278], [0.0325, 0.280]], n).scatola([0.016, 0.018, 0.012], [0.038, 0.271, 0], null, 0.003); B.qui([0.038, 0.271, 0.006], [], () => B.bullone(0, 0, 0, 0.0055)); B.tubo([[0.038, 0.271, -0.016], [0.038, 0.271, 0.004]], 0.003, 6) }
   B.con('#1c1e21', 'gomma', 0, { peso: 1 }).tornio([[0.045, -0.35], [0.045, 0.08], [0.036, 0.125], [0.028, 0.13]], n); B.con('#ffffff', 'neve', 0, { peso: 1 }); B.t.peso = 1
-  const c = B.v.bind(B); B.v = (...a) => { B.t.peso = 1; return c(...a) }; B.cumulo(0, 0, 0.36, 0.12, 0.042, 3, SUOLO, grado > 1 ? 2 : 1); return B.forma()
+  const c = B.v.bind(B); B.v = (...a) => { B.t.peso = 1; return c(...a) }; B.cumulo(0, 0, 0.44, 0.08, 0.034, 3, SUOLO, grado > 1 ? 2 : 1); return B.forma()
 }
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), S = new THREE.Vector3(), V = new THREE.Vector3(), asse = new THREE.Vector3(), SU = new THREE.Vector3(0, 1, 0), col = new THREE.Color()
@@ -107,7 +118,7 @@ export class Paline {
   constructor(scena, altezza, pali, mucchi, ponti) {
     this.scorta = scorta(scena)
     Object.assign(this, { altezza, pali, mucchi, ponti, piegate: new Set(), qui: [], prima: null, tPrima: 0, colpite: 0 })
-    pali.forEach((q, i) => { q.y = altezza(q.x, q.z); q.giro = caso(i) * 6.28; q.pende = 0.012 + 0.075 * caso(i * 3 + 1) ** 2; q.verso = caso(i * 7) * 6.28; q.alta = 0.93 + 0.12 * caso(i * 5) })
+    pali.forEach((q, i) => { q.y = altezza(q.x, q.z); q.giro = 0.9 + 1.5 * (caso(i) - 0.5); q.pende = 0.012 + 0.075 * caso(i * 3 + 1) ** 2; q.verso = caso(i * 7) * 6.28; q.alta = 0.93 + 0.12 * caso(i * 5) })
     const m = sostanza({ serie: true, pieghe: true }), fa = (g, n, ombra) => { for (const [k, d] of [['tintaI', 4], ['stampaI', 4], ['piegaI', 4], ['pianoI', 2]]) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(n * d), d)); const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.castShadow = ombra; o.receiveShadow = true; o.userData.senzaPiede = true; scena.add(o); return o }
     this.vicine = fa(formaPalina(2), 60, true); this.lontane = fa(formaPalina(0), 420, false); const e = 0.4; for (const q of pali) { q.gx = (altezza(q.x + e, q.z) - altezza(q.x - e, q.z)) / (2 * e); q.gz = (altezza(q.x, q.z + e) - altezza(q.x, q.z - e)) / (2 * e) }
   }

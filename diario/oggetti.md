@@ -29,4 +29,6 @@
 - Per tutti: `prove/vetrine.js` ora mostra anche `arma`, `mezzo`, `seggiola`, `cabina`, `pilone`, `bosco` (`node prove/oggetti.mjs banco foto.jpg vetrina:seggiola:Enzian,6 "25,4.6,1.6,0.15"`): sei secondi a foto.
 
 ## Lavori
-- In corso: paline, corda, porte, reti e astine.
+- FATTO, paline, corda, porte, reti e astine. Paline con tappo zigrinato, fasce fra due labbri, giunto, adesivo, manicotto a soffietto con fascetta e neve soffiata da un lato; fiamme di stoffa orlate con le pieghe e la guaina; reti con nastro agli orli, fune di mezzo, neve nelle celle basse; porte con fascette e tappo.
+  - Per tutti: `B.cumulo` (collare di neve) è più basso, largo e senza ciambella, cambia da solo dappertutto; `B.crosta(x, z, r, y0, y1, verso)` è la neve soffiata su un palo; `fiamma(B, colore, p, {...})` in `src/archi.js` è una bandierina di stoffa orlata.
+- In corso: cubo «?» e stella.

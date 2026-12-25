@@ -1,7 +1,7 @@
 // La neve lavorata dello snowpark: trampolini tirati dal gatto (corduroy, ciglio dipinto, muro tagliato a pala), box con piano di plastica e filetti d'acciaio, tubi, porta d'ingresso.
 // Le misure sono quelle della fisica (sorprese.js le importa da qui): quello che si vede è quello su cui si scia.
-import { targa } from './banco.js'
-import { T, arcoGonfiabile, bandiera, bandierine, dipinto, font, riga, sponsor, stampaVela } from './archi.js'
+import { caso, targa } from './banco.js'
+import { T, arcoGonfiabile, bandiera, bandierine, dipinto, fiamma, font, riga, sponsor, stampaVela } from './archi.js'
 
 export const LUNGO = 5.5, LARGO = 4, ALTO = 1.2, SU = 2.6, PIANO = 6, GIU = 1.4, ALTO_BOX = 0.32, MEZZO_BOX = 0.6
 const PI = Math.PI, morbido = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t) }
@@ -13,10 +13,11 @@ const spruzzo = { '#1c5fb8': [6, 62, 158], '#c8285a': [150, 9, 38], '#c4521c': [
 
 /** Un paletto di fibra con la fiammella di stoffa. */
 export function astina(B, x, z, colore, alto = 1.15, verso = 1) {
-  const y = B.suolo(x, z), G = B.grado; B.con('#d9c08a', 'legno', 0.1).tubo([[x, y - 0.25, z], [x + 0.01, y + alto * 0.5, z], [x + 0.03 * verso, y + alto, z]], (t) => 0.014 - 0.004 * t, 7)
-  if (G) B.con('#c9b27c', 'legno'); if (G > 1) for (const t of [0.25, 0.5, 0.74]) B.tornio([[0.012, -0.012], [0.016, 0], [0.012, 0.012]], 7, [x + 0.01, y + alto * t, z])
-  const h = 0.24, w = 0.36; B.con(colore, 'tessuto', 0, { vento: (px) => { const k = Math.min(1, Math.abs(px - x) / w); return [0, 0.03 * k, 0.14 * k * k, x * 0.3 + z * 0.17 - k * 0.2] } }).griglia(G ? 8 : 2, G ? 4 : 1, (u, v) => [x + verso * (0.02 + u * w), y + alto - 0.02 - v * h * (1 - 0.55 * u) - 0.04 * u, z + 0.03 * u * Math.sin(u * 7 + v * 2)], { metri: [w, h], rovescia: verso > 0 })
-  if (G) B.cumulo(x, z, 0.2, 0.045, 0.02)
+  const y = B.suolo(x, z), G = B.grado; B.con('#d9c08a', 'legno', 0.1).tubo([[x, y - 0.25, z], [x + 0.01 * verso, y + alto * 0.5, z], [x + 0.03 * verso, y + alto, z]], (t) => 0.014 - 0.004 * t, 7)
+  if (G) B.con('#c9b27c', 'legno'); if (G > 1) for (const t of [0.25, 0.5, 0.74]) B.tornio([[0.012, -0.012], [0.016, 0], [0.012, 0.012]], 7, [x + verso * (t < 0.5 ? 0.02 * t : 0.01 + 0.04 * (t - 0.5)), y + alto * t, z])
+  const h = 0.25, w = 0.38, su = (t) => [x + 0.03 * verso * (1 - 0.3 * t), y + alto - 0.03 - t * h, z]; fiamma(B, colore, su, { largo: h, lungo: w, giu: [verso * 0.97, -0.24, 0], fuori: [0, 0, 1], seme: caso(x, z), vento: (px) => { const k = Math.min(1, Math.abs(px - x) / w); return [0, 0.03 * k, 0.13 * k * k, x * 0.3 + z * 0.17 - k * 0.2] } })
+  if (G > 1) { B.con('#1b1d20', 'gomma', 0.6).tornio([[0.0105, alto - 0.012], [0.0145, alto - 0.010], [0.0145, alto + 0.012], [0.009, alto + 0.022], [0, alto + 0.024]], 10, [x + 0.03 * verso, y, z]); B.con('#1b1d20', 'gomma').tornio([[0.012, alto - h - 0.058], [0.0165, alto - h - 0.054], [0.0165, alto - h - 0.04], [0.012, alto - h - 0.036]], 9, [x + 0.022 * verso, y, z]) }
+  if (G) B.cumulo(x, z, 0.24, 0.06, 0.016)
 }
 
 /** Il trampolino: la rampa sta fra z = −LUNGO/2 e +LUNGO/2, si salta verso +z. */

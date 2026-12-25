@@ -48,3 +48,8 @@ export const pilone = async (scena, giu = 0) => {
 export const bosco = async (scena, nome = 'abete', k = 0, scala = 1) => {
   const { FORME_BOSCO: F, materialeBosco } = await import('../src/alberi.js'), geo = nome === 'abete' ? F.abete(+k, false) : F[nome](false), o = new THREE.InstancedMesh(geo, materialeBosco(), 1); o.setMatrixAt(0, new THREE.Matrix4().makeScale(+scala, +scala, +scala)); o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3).fill(1), 3); geo.setAttribute('pendio', new THREE.InstancedBufferAttribute(new Float32Array(2), 2)); o.frustumCulled = false; o.castShadow = o.receiveShadow = true; scena.add(o); await new Promise((r) => setTimeout(r, 1500))
 }
+/** La rete di protezione, la corda con le fiamme e tre astine dello snowpark. */
+export const reti = async (scena) => {
+  const { recinto, cordone } = await import('/src/recinti.js'), { astina } = await import('/src/parco-neve.js'), { Banco } = await import('/src/banco.js')
+  scena.add(recinto([[-5, -2], [0, -2.4], [5, -2]], { scena }), cordone([[-5, 1], [0, 1.2], [5, 1]], { scena })); const B = new Banco(2); astina(B, -2, 2.6, '#c8285a'); astina(B, 0, 2.6, '#1c5fb8', 1.15, -1); scena.add(B.maglia())
+}
