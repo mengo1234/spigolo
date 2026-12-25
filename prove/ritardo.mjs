@@ -4,7 +4,7 @@ const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chro
 const p = await b.newPage(); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 2 })
 p.on('pageerror', (e) => console.log('ERR', e.message))
 const dormi = (ms) => new Promise((r) => setTimeout(r, ms))
-await p.goto('http://127.0.0.1:5410/'); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 40000 })
+await p.goto('http://127.0.0.1:5410/'); await p.waitForFunction("document.body.dataset.vivo", { timeout: 40000 })
 await p.addScriptTag({ type: 'module', url: '/prove/attore.js' }); await p.waitForFunction('window.attore')
 await p.evaluate(() => attore.posa(attore.POSE.dritto)); p.evaluate(() => __s.avvia(__s.GARE.find((l) => l.id === 'parco')))
 await p.waitForFunction("__s.S?.passo === 'sci'", { timeout: 60000 }); await p.evaluate(() => attore.posa({}))

@@ -3,7 +3,7 @@ import puppeteer from 'puppeteer-core'
 const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] })
 const p = await b.newPage(); await p.setViewport({ width: 412, height: 915 })
 p.setDefaultNavigationTimeout(150000); p.setDefaultTimeout(150000)
-await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.schermo==='casa'")
+await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo")
 await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("__s.S?.fase === 'scia'")
 const r = await p.evaluate(() => {
   const D = __s.S.d, m = { piegaS: 45, piegaD: 45, gambe: 0, busto: 0, angolazione: 0, bustoAvanti: 28, caricoD: 0.5, giroSpalle: 0, base: 0.85, visto: 1 }

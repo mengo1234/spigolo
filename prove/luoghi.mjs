@@ -31,7 +31,7 @@ const CIME = [['Botzer', -8397, -8509, 3251], ['Hohe Kreuzspitze', -6909, -77, 2
 const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 240000, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); await p.setViewport({ width: 1200, height: 900 })
 p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => /error/i.test(m.type()) && !/404/.test(m.text()) && console.log('·', m.text().slice(0, 900)))
-await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'", { timeout: 120000 })
+await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction("document.body.dataset.vivo", { timeout: 120000 })
 const t0 = Date.now(); await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 200000 })
 await new Promise((r) => setTimeout(r, 2500)); await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important } .schermo, .schermo * { visibility: hidden !important }' })
 const prefissi = scelti.split(',').filter(Boolean), esiti = []

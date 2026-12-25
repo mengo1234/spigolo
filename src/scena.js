@@ -32,7 +32,7 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
 const respiro = (ms = 0) => new Promise((si) => setTimeout(si, ms))
 
 export class Scena {
-  /** scelta: { livello: 'auto' o il nome, tacca: quella dell'ultima volta su questo dispositivo } */
+  /** scelta: { livello: 'auto' o il nome, tacca: quella dell'ultima volta su questo dispositivo, adagio: la si costruisce scorrendo `passi`, così la copertina resta viva } */
   constructor(tela, scelta = {}) {
     this.r = new THREE.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance' })
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap
@@ -41,12 +41,15 @@ export class Scena {
     this.macchina = macchina(this.r.getContext()); this.crono = new Cronometro(this.r.getContext()); this.regola = new Regolatore(); this.lavori = []; this.pellicola = new Pellicola(this.r)
     this.regola.tacca = scelta.tacca ?? indovina(this.macchina); metti(TACCHE[this.regola.tacca].nome)
     this.s = new THREE.Scene(); this.c = new THREE.PerspectiveCamera(52, 1, 0.2, 6000)
-    this.mondo = new Mondo(this.s, this.r)
-    this.tu = new Sciatore('tu'); this.maestro = new Sciatore('maestro'); this.s.add(this.tu.gruppo, this.maestro.gruppo)
-    this.fx = new Effetti(this.s, this.mondo, SOLE); this.meteo = new Meteo(this.s, SOLE, this.fx.sp, this.mondo, 640); this.trMa = new Tracce(this.s, this.mondo, SOLE, 420); this.velo = velo(); this.giu = 0; this.giuV = 0
+    this.passi = this.nasce(scelta); if (!scelta.adagio) for (const _ of this.passi);
+  }
+  *nasce(scelta) {
+    yield; this.mondo = new Mondo(this.s, this.r, true); for (const _ of this.mondo.passi) yield
+    yield; this.tu = new Sciatore('tu'); yield; this.maestro = new Sciatore('maestro'); yield; this.s.add(this.tu.gruppo, this.maestro.gruppo)
+    this.fx = new Effetti(this.s, this.mondo, SOLE); this.meteo = new Meteo(this.s, SOLE, this.fx.sp, this.mondo, 640); this.trMa = new Tracce(this.s, this.mondo, SOLE, 420); this.velo = velo(); yield; this.giu = 0; this.giuV = 0
     this.modo = 'casa'; this.t = 0; this.scala = 1; this.media = 16
     this.pos = V(); this.mira = V(); this.gradi = 13; this.anima = new Anima(); this.salta = true; this.casa = 210; this.evid = { parte: null, f: 0 }
-    this.scegli(scelta.livello ?? 'auto')
+    this.scegli(scelta.livello ?? 'auto'); yield
     apriOfficina(); chiCompila((o) => this.compila([o], this.scenaAp ?? this.s))
     addEventListener('resize', () => { this.scala = this.finezza(); this.dimensiona() })
   }

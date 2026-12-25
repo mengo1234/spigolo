@@ -22,7 +22,7 @@ import { Giro, Mappa } from './libero.js'
 import { PERCHE } from './caduta.js'
 import { Trick } from './trick.js'
 import { frenando } from './frenata.js'
-import { indovina, sospendi } from './qualita.js'
+import { calma, indovina, sospendi } from './qualita.js'
 import { riempiRacines, genteInPista, incontri } from './avventura.js'
 
 const $ = (id) => document.getElementById(id)
@@ -77,7 +77,7 @@ function casa(scuola = false) {
 // La qualità della grafica: automatica, o un livello scelto a mano. Ogni tocco passa al successivo.
 const QUALITA = { auto: 'Automatica', leggera: 'Leggera', media: 'Media', alta: 'Alta', ultra: 'Ultra' }
 const nomeQualita = () => { $('opzQual').querySelector('small').textContent = QUALITA[io.qualita] ?? QUALITA.auto }
-$('opzQual').onclick = () => { const k = Object.keys(QUALITA); io.qualita = k[(k.indexOf(io.qualita ?? 'auto') + 1) % k.length]; memoria.scrivi(io); nomeQualita(); scena.scegli(io.qualita); scena.disegna() }
+$('opzQual').onclick = () => { const k = Object.keys(QUALITA); io.qualita = k[(k.indexOf(io.qualita ?? 'auto') + 1) % k.length]; memoria.scrivi(io); nomeQualita(); scena?.scegli(io.qualita); scena?.disegna() }
 const nomeFotocamera = () => { $('opzCam').querySelector('small').textContent = io.lato === 'user' ? 'Davanti' : 'Dietro' }
 $('opzVoce').onclick = () => { io.voce = voce.accesa = !io.voce; memoria.scrivi(io); $('opzVoce').ariaPressed = io.voce; if (io.voce) voce.di('Ti seguo io') }
 $('opzCam').onclick = () => { io.lato = io.lato === 'user' ? 'environment' : 'user'; memoria.scrivi(io); nomeFotocamera(); if (S && !S.demo && posa.flusso) { posa.spegni(); posa.accendi(io.lato).then(() => posa.prepara()).catch((e) => intoppo(e, S.lezione)) } }
@@ -508,16 +508,17 @@ function termina() {
 }
 
 // ───────── Avvio
-await Promise.race([document.fonts.load('700 40px "Barlow Condensed"'), new Promise((r) => setTimeout(r, 1500))])
-await new Promise((r) => setTimeout(r, 30))
+casa(); if (window.tocco) avvia(LIBERO) // il tasto toccato mentre il gioco arrivava
+await Promise.race([document.fonts.load('700 40px "Barlow Condensed"'), new Promise((r) => setTimeout(r, 1500))]) // le scritte nella scena vogliono il carattere
+await new Promise((r) => setTimeout(r, 60))
 try {
-  casa(); await new Promise((r) => setTimeout(r, 60))
-  scena = new Scena($('pista'), { livello: io.qualita, tacca: io.grafica?.tacca }); scena.vaiCasa()
+  const nuova = new Scena($('pista'), { livello: io.qualita, tacca: io.grafica?.tacca, adagio: true }); for (const _ of nuova.passi) await calma(4)
+  nuova.vaiCasa(); scena = nuova; await calma(4)
   if (io.grafica && io.grafica.gpu !== scena.macchina.gpu) { io.grafica = null; scena.regola.tacca = indovina(scena.macchina); scena.scegli(io.qualita ?? 'auto') } // stessa memoria, altra scheda grafica: si riparte da capo
   if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, LEZIONI, GARE, LIBERO, io }
   scena.suTacca = (tacca) => { io.grafica = { tacca, gpu: scena.macchina.gpu }; memoria.scrivi(io) }
-  siApre(); await scena.copertina(); requestAnimationFrame(ciclo)
+  siApre(); await scena.copertina(); requestAnimationFrame((t) => { ciclo(t); document.body.dataset.vivo = 1 })
   // mentre guardi la copertina la montagna arriva; dove c'è forza da vendere si prepara già
   setTimeout(() => { scaricata ??= scaricaRacines(); scaricata.catch(() => { scaricata = null }); if (scena.nomeQualita !== 'leggera') setTimeout(() => apriRacines().catch(() => {}), 2000) }, 800)
-} catch (e) { console.error(e); $('attesaT').textContent = 'Questo browser non riesce a mostrare la grafica 3D. Prova con Chrome aggiornato.' }
+} catch (e) { console.error(e); schermo('carica'); $('attesaT').textContent = 'Questo browser non riesce a mostrare la grafica 3D. Prova con Chrome aggiornato.' }
 if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js').catch((e) => console.warn(e))

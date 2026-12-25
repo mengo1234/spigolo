@@ -10,7 +10,11 @@
 }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent }
 html, body { height: 100%; overflow: hidden; background: #9fc0e6; color: var(--testo); font: 500 17px/1.4 var(--c); overscroll-behavior: none; user-select: none; -webkit-user-select: none }
-#pista { position: fixed; inset: 0; width: 100%; height: 100% }
+/* La copertina si vede subito: una foto della scena, e appena la montagna vera è pronta (data-vivo) prende il suo posto. */
+body::before { content: ""; position: fixed; inset: 0; background: url(./copertina-v.webp) center / cover }
+@media (orientation: landscape) { body::before { background-image: url(./copertina-o.webp) } }
+#pista { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0 }
+[data-vivo] #pista { opacity: 1; transition: opacity .5s }
 h1, h2, h3, b, button { font-family: var(--t); font-weight: 700; line-height: 1.02 }
 button { font-size: 21px; color: inherit; background: none; border: 0; min-height: 52px; padding: 8px 14px; cursor: pointer; border-radius: 14px; touch-action: manipulation }
 button:focus-visible, summary:focus-visible { outline: 4px solid var(--oro); outline-offset: 2px }

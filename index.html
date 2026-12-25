@@ -9,7 +9,7 @@
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icona.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/src/stile.css">
 </head>
-<body data-schermo="carica">
+<body data-schermo="casa">
 <!-- Le figurine dei tasti, disegnate qui: niente file da scaricare. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-via" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.9c0-1.2 1.3-1.9 2.3-1.3l11 6.9c1 .6 1 2.1 0 2.7l-11 6.9c-1 .6-2.3-.1-2.3-1.3z"/></symbol>
@@ -133,6 +133,8 @@
   <b>Spigolo</b><span id="attesaT">Preparo la montagna</span>
   <div class="puntini" aria-hidden="true"><i></i><i></i><i></i></div>
 </div>
+<script>/* chi tocca Entra prima che il gioco sia arrivato non aspetta due volte: main.js riprende da qui */
+document.getElementById('aperta').onclick = function () { window.tocco = true; document.getElementById('attesaT').textContent = 'Un attimo'; document.body.dataset.schermo = 'carica' }</script>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

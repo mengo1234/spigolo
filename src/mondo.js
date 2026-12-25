@@ -33,14 +33,15 @@ float altezza(vec2 p){
   return mix(h,uPiano.z,k)+rampe(s,l); }`
 
 export class Mondo {
-  constructor(scena, renderer) {
+  /** adagio: si costruisce un pezzo per volta scorrendo `passi`. */
+  constructor(scena, renderer, adagio = false) {
     this.scena = scena; this.renderer = renderer; this.gobbe = 0; this.profilo = costante(13); this.salti = []; this.oggetti = []; this.presi = new Set()
     this.quote = new THREE.DataTexture(new Float32Array(this.profilo.quota), LUNGO, 1, THREE.RedFormat, THREE.FloatType); this.quote.needsUpdate = true
     this.u = { uProf: { value: this.quote }, uGobbe: { value: 0 }, uTempo: { value: 0 }, uSole: { value: SOLE }, uNSalti: { value: 0 }, uPiano: { value: new THREE.Vector4() }, uSalti: { value: Array.from({ length: MAX_SALTI }, () => new THREE.Vector3()) } }
     scena.fog = new THREE.FogExp2(FOSCHIA, 0.00155)
-    this.luci(); this.cielo(renderer); this.neve(); this.bosco(); this.arredi(); this.gioco(); this.linea()
-    this.cella = null
+    this.passi = this.nasce(renderer); if (!adagio) for (const _ of this.passi);
   }
+  *nasce(renderer) { this.luci(); this.cielo(renderer); yield; this.neve(); yield; this.bosco(); yield; this.arredi(); yield; this.gioco(); yield; this.linea(); this.cella = null }
 
   altezza(x, z) {
     const s = -z, l = x - centro(s), d = Math.abs(l), f = smooth(15.5, 34, d)
