@@ -145,7 +145,8 @@ function corsa(imp) {
   const T = tratti.reduce((s, q) => s + q.t, 0), n = Math.max(2, Math.round(T / ogni))
   // dove stanno le morse sulla fune: s = fase ± fune passata, a passo costante
   let d0 = 0, t0 = 0; const fasi = []; for (const q of tratti) { if (q.d === piena && q.v0 === v && q.v1 === v && fasi.length < 2) fasi.push(fasi.length ? a + lungo + semi - d0 + v * t0 : da + d0 - v * t0); d0 += q.d; t0 += q.t }
-  return { v, da, a, lungo, semi, T, n, ogni: T / n, fasi, fissa,
+  return { v, da, a, lungo, semi, T, n, ogni: T / n, fasi, fissa, rampa: 1.2 + rampa, // da qui in fuori la morsa va come la fune
+   
     dove(t) { t = ((t % T) + T) % T; let d = 0; for (const q of tratti) { if (t <= q.t) return [d + q.v0 * t + q.acc * t * t / 2, q.acc, t, q.prima]; t -= q.t; d += q.d } return [0, 0, 0, 0] },
     quando(d) { let t = 0; for (const q of tratti) { if (d <= q.d) return t + (q.acc ? (Math.sqrt(q.v0 * q.v0 + 2 * q.acc * d) - q.v0) / q.acc : d / q.v0); t += q.t; d -= q.d } return t }, // dopo quanto tempo ha fatto d metri
     passo(s) { let d = Math.max(0, s - da); for (const q of tratti) { if (d <= q.d) return Math.sqrt(q.v0 * q.v0 + 2 * q.acc * d); d -= q.d } return v } }
@@ -225,8 +226,9 @@ export class Impianti {
   /** Posa la stazione di un capo: le si dice com'è il suolo lì attorno e dove passa la fune, così niente resta sospeso. */
   posaStazione(imp, capo) {
     const valle = capo === 'valle', [x, z] = imp.punto(valle ? 0 : imp.L), giro = imp.giro(valle ? 0 : imp.L) + (valle ? PI : 0), y = imp.suolo(x, z), c = Math.cos(giro), s = Math.sin(giro)
-    const S = stazione(imp, capo, { suolo: (a, b) => imp.suolo(x + a * c + b * s, z - a * s + b * c) - y, corda: (b) => imp.quota(Math.min(imp.L - 3.4, Math.max(3.4, valle ? -b : imp.L + b))) - y })
-    S.position.set(x, y, z); S.rotation.y = giro; S.userData.corsa = () => (imp.tempo ?? 0) * imp.corsa.v; imp.stazioni.push({ S, x, z, via: null, n: 0 }); return S
+    const corda = (b, k) => { const q = Math.min(imp.L - 3.4, Math.max(3.4, valle ? -b : imp.L + b)); return imp.quota(q) - k * imp.cala(q) - y }
+    const S = stazione(imp, capo, { suolo: (a, b) => imp.suolo(x + a * c + b * s, z - a * s + b * c) - y, corda: (b) => corda(b, 0), fune: (b) => corda(b, 1), passo: (b) => imp.corsa.passo(valle ? -b : imp.L + b), vFune: imp.corsa.v, rampa: imp.corsa.rampa })
+    S.position.set(x, y, z); S.rotation.y = giro; S.userData.tempo = () => imp.tempo ?? 0; imp.stazioni.push({ S, x, z, via: null, n: 0 }); return S
   }
 
   /** Da che parte si guarda: quello che sta alle spalle, oltre l'ombra che può fare, non si disegna. */
