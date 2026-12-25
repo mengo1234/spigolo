@@ -10,7 +10,7 @@ import { BRACCIA } from './sciatore.js'
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
 const DIST = 2.5
-export const POSTO = 0.27, INDIETRO_CABINA = -0.36, PIANO_CABINA = -3.55, PORTASCI = [1.37, 0.13, -0.12] // il tuo sedile, a sinistra del braccio; in cabina la panca è dietro
+export const POSTO = 0.27, INDIETRO_CABINA = -0.352, PIANO_CABINA = -3.55, PORTASCI = [1.37, 0.13, -0.12] // il tuo sedile, a sinistra del braccio; in cabina la panca è dietro
 
 // ───────── La via d'uscita in cima, in metri dal capolinea: [di lato (+ dalla parte di chi sale), avanti lungo la linea]
 const USCITE = {

@@ -26,6 +26,7 @@ import { PERCHE } from './caduta.js'
 import { Trick } from './trick.js'
 import { frenando } from './frenata.js'
 import { calma, indovina, sospendi } from './qualita.js'
+import { Fps } from './fps.js'
 import { riempiRacines, genteInPista, incontri } from './avventura.js'
 import { vivi, affamato, smetti } from './sopravvivi.js'
 import { Palco } from './palco.js'
@@ -152,7 +153,7 @@ for (const b of document.querySelectorAll('[data-esci]')) b.onclick = () => { if
 $('riprendi').onclick = () => riprendi(); $('finisci').onclick = () => (S?.tempo > 8 ? termina() : casa())
 $('aCasa').onclick = () => casa(true); $('iCasa').onclick = () => casa()
 
-const posa = new Posa({ suPosa: vista })
+const posa = new Posa({ suPosa: vista }), fps = new Fps(posa, () => scena?.crono?.ms)
 
 // ───────── Come giochi e cosa hai ai piedi: src/scelta.js, src/comandi.js
 /** Dopo «Entra»: la prima volta si sceglie, poi si va. */
@@ -493,6 +494,7 @@ function ciclo(t) {
   requestAnimationFrame(ciclo)
   // Sugli schermi a 120 Hz si disegna a 60: la scheda grafica resta libera per leggere il corpo.
   if (t - prima < 10) return
+  fps.passo(t)
   const dt = limita((t - prima) / 1000, 0.001, 0.1) * (S?.giro ? S.R.extra.azione.tempo : 1); prima = t // mirando il tempo va un po' più piano
   if (!scena) return
   const s = document.body.dataset.schermo; comandi.passo(dt)
