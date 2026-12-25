@@ -37,6 +37,7 @@ const COPIONI = {
 }
 for (const q of TRICK) COPIONI[q.id] = { v: 15, salto: true, dura: 2.2, trick: q, fai: () => (D.aria ? { braccia: { ...BRACCIA, ...q.posa.braccia }, piega: q.posa.piega ?? 45, busto: q.posa.bustoAvanti ?? 28 } : { piega: 55 }) }
 for (const c of ['interno', 'busto', 'avanti', 'atterraggio', 'urto', 'scontro', 'trick', 'valanga']) for (const l of [1, -1]) COPIONI[`cade-${c}${l < 0 ? '-s' : ''}`] = { v: c === 'scontro' ? 10 : 14, dura: 3.3, cade: c, lato: l, fai: () => ({}) }
+for (const [n, r] of [['monte', 1], ['valle', -1]]) COPIONI[`cade-interno-${n}`] = { ...COPIONI['cade-interno'], rotta: r } // a monte o a valle dei propri sci
 window.COPIONI = COPIONI
 let casi = 0
 const passo = (dt, C, t, T) => {
@@ -55,6 +56,7 @@ window.film = (nome, { n = 9, w = 250, h = 300, viste = ['gioco', 'lato'], da = 
   D.v = C.v; S.salta = true; vedi = false
   const base = { fai: () => C.salto ? { piega: 50 } : C.fai(0) }
   if (C.salto) { let k = 0; while (D.s < j.s - 6 && k++ < 600) { D.v = C.v; passo(dt, base, 0, T) } } else for (let i = 0; i < 40; i++) { D.v = C.v; passo(dt, base, 0, null) }
+  if (C.rotta) D.rotta = C.rotta
   if (C.cade) { D.cade = true; D.immune = 0; cadi(D, C.cade, C.lato) }
   Math.random = vero
   const fino = a ?? C.dura, F = document.createElement('canvas'); F.width = n * w; F.height = viste.length * h; const x = F.getContext('2d'); let t = 0
