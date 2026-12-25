@@ -313,7 +313,7 @@ export const vetroCabina = () => vetrata({ color: 0x1b2f3c, roughness: 0.05, met
 export function materialiVeicoli() {
   const std = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o })
   return {
-    ferro: std({ metalness: 0.6, roughness: 0.4 }), sedile: std({ metalness: 0.05, roughness: 0.62 }), scocca: std({ metalness: 0.2, roughness: 0.26, side: THREE.DoubleSide, shadowSide: THREE.BackSide }),
+    lontano: std({ metalness: 0.15, roughness: 0.5, side: THREE.DoubleSide }), ferro: std({ metalness: 0.6, roughness: 0.4 }), sedile: std({ metalness: 0.05, roughness: 0.62 }), scocca: std({ metalness: 0.2, roughness: 0.26, side: THREE.DoubleSide, shadowSide: THREE.BackSide }),
     vetri: new Map(),
     cupola(C) { // una per impianto: ognuno ha il suo colore
       let m = this.vetri.get(C.vetro); if (!m) this.vetri.set(C.vetro, (m = vetrata({ color: C.vetro, roughness: 0.05, metalness: 0.65, opacity: C.opacita, envMapIntensity: 1.6 })))
