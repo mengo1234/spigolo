@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { Meteo } from './meteo.js'
 import { SOLE as SOLE_CASCHI } from './caschi.js'
 import { ORLA } from './controluce.js'
+import { NATURA } from './natura.js'
 
 const TAPPE = [[0, [1, 1, 1]], [0.28, [0.98, 0.76, 0.8]], [0.55, [0.74, 0.66, 0.82]], [1, [0.86, 0.9, 1]]] // giorno, tramonto, ora blu, notte
 const LUNA = new THREE.Color(0.8, 0.88, 1)
@@ -47,7 +48,7 @@ export class Notte {
       this.k = k; ORLA.uOrla.value = this.controluce ? k * 0.9 / Math.max(1, C.esposizione) : 0; return // il bordo di luna ha la stessa forza qualunque sia l'esposizione
     }
     this.prima ??= { sole: sole.intensity, colore: sole.color.clone(), cielo: cielo?.intensity, ambiente: S.environmentIntensity, nebbia: S.fog?.density, aria: S.fog?.color.clone() }
-    const P = this.prima; this.k = k; sole.intensity = P.sole * (this.controluce ? 0.74 : 1 - 0.66 * k); sole.color.copy(P.colore).lerp(LUNA, Math.min(1, k * 1.3)); if (cielo) cielo.intensity = P.cielo * (1 - 0.42 * k); S.environmentIntensity = P.ambiente * (1 - 0.4 * k); ORLA.uOrla.value = this.controluce ? k : 0
+    const P = this.prima; this.k = k; NATURA.notte = k > 0.15; sole.intensity = P.sole * (this.controluce ? 0.74 : 1 - 0.66 * k); sole.color.copy(P.colore).lerp(LUNA, Math.min(1, k * 1.3)); if (cielo) cielo.intensity = P.cielo * (1 - 0.42 * k); S.environmentIntensity = P.ambiente * (1 - 0.4 * k); ORLA.uOrla.value = this.controluce ? k : 0
     this.velo.visible = this.stelle.visible = this.cupola.visible = true; tinta(k, this.velo.material.uniforms.c.value); this.velo.material.uniforms.k.value = k
     this.cupola.material.uniforms.k.value = k; const u = this.stelle.material.uniforms; u.k.value = Math.min(1, Math.max(0, (k - 0.45) / 0.45)); u.t.value += dt
   }
@@ -58,6 +59,7 @@ export class Notte {
     for (const [u] of this.controluce) u.copy(v); if (this.prima?.C) this.prima.C.notteCon(FONDA, v.clone()); this.stelle.material.uniforms.uLuna.value.copy(v)
   }
   spegni() {
+    NATURA.notte = false
     if (this.controluce) { for (const [u, era] of this.controluce) u.copy(era); this.controluce = null }
     const P = this.prima; this.velo.visible = this.stelle.visible = this.cupola.visible = false; this.k = 0; if (!P) return
     if (P.C) { P.C.lunaFissa = null; P.C.ora(P.ora); P.C.auto = P.auto; ORLA.uOrla.value = 0; this.prima = null; return }
