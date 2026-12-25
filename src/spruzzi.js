@@ -43,7 +43,7 @@ const STATO = 12, IST = 11 // numeri per particella: nello stato e nel disegno
 
 export class Spruzzi {
   constructor(scena, sole, n = 1600) {
-    this.n = n; this.i = 0; this.s = new Float32Array(n * STATO); this.vivi = 0; this.pieno = 0
+    this.n = n; this.i = 0; this.s = new Float32Array(n * STATO); this.vivi = 0; this.pieno = 0; this.max = TETTO
     const g = this.g = new THREE.InstancedBufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3])
     this.buf = new THREE.InstancedInterleavedBuffer(new Float32Array(n * IST), IST); this.buf.setUsage(THREE.DynamicDrawUsage)
@@ -92,12 +92,15 @@ export class Spruzzi {
 
   /** dim: mezzo lato in metri. suolo: quota della neve sotto, per non tagliare i batuffoli. */
   lancia(x, y, z, vx, vy, vz, dim = 0.05, tipo = GRANELLO, suolo = y - 0.06, forza = 1) {
-    if (tipo !== GRANELLO && this.pieno > TETTO && Math.random() < 0.95) return
+    if (tipo !== GRANELLO && this.pieno > this.max && Math.random() < 0.95) return
     const i = this.i = (this.i + 1) % this.n, s = this.s, k = i * STATO
     s[k] = x; s[k + 1] = y; s[k + 2] = z; s[k + 3] = vx; s[k + 4] = vy; s[k + 5] = vz
     s[k + 6] = 1; s[k + 7] = dim * (0.7 + 0.6 * Math.random()); s[k + 8] = Math.random(); s[k + 9] = tipo; s[k + 10] = suolo; s[k + 11] = forza
     if (this.vivi < i + 1) this.vivi = i + 1
   }
+
+  /** Il tetto dello schermo coperto, secondo il livello di qualità. */
+  tetto(k) { this.max = TETTO * Math.min(1.2, k) }
 
   azzera() { this.s.fill(0); this.vivi = 0; this.pieno = 0; this.g.instanceCount = 0 }
 

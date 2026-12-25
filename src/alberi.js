@@ -2,10 +2,12 @@
 // Tre livelli di dettaglio che si sfumano uno nell'altro: modelli veri vicino, modelli leggeri a media distanza,
 // lontano un cartello per albero (due triangoli) illuminato dalle sue normali.
 import * as THREE from 'three'
+import { qualita } from './qualita.js'
+import { ombraCartelli } from './sole.js'
 
 const TASS = 160, PASSO = 5.7, LIMITE = 2070
 // Dove un livello lascia il posto al successivo, metri: chi arriva è pieno (a metà fascia) prima che l'altro cominci a sparire, così nessun albero diventa trasparente.
-const VICINO = [26, 34], MEDIO = [86, 102], LONTANO = [1150, 1300], SUBITO = 950 // oltre SUBITO, al via, si riempie in pochi fotogrammi
+const VICINO = [26, 34], MEDIO = [86, 102], LONTANO = [1150, 1300], ABBONDA = 1.9, SUBITO = 950 // valori del livello alta: li cambia misura(); oltre SUBITO, al via, si riempie in pochi fotogrammi
 const arriva = ([a, b]) => [a, (a + b) / 2], va = ([a, b]) => [(a + b) / 2, b]
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const caso = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n) }
@@ -173,7 +175,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
         if(!gl_FrontFacing && vFronda>.5) diffuseColor.rgb=mix(diffuseColor.rgb*.95, vec3(.05,.07,.072), smoothstep(.12,.45,diffuseColor.g));`)
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);') // luce morbida anche sul rovescio
   }
-  m.customProgramCacheKey = () => 'bosco'
+  m.customProgramCacheKey = () => 'bosco'; m.userData.soglie = u
   return m
 }
 
@@ -193,18 +195,32 @@ export class Bosco {
     this.vicini = [new Float32Array(0), 0]
 
     const ombra = (o) => { o.castShadow = true; return o } // l'ombra la danno alla neve; fra i rami c'è già il buio disegnato
-    const ist = (g, m, n) => {
+    const ist = (g, m, base) => {
+      const n = Math.ceil(base * ABBONDA) // posto per il livello più ricco; quanti se ne usano lo dice misura()
       const o = new THREE.InstancedMesh(g, m, n); o.frustumCulled = false; o.count = 0
       o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.instanceColor.setUsage(THREE.DynamicDrawUsage)
-      this.scena.add(o); return o
+      o.userData.base = base; this.scena.add(o); return o
     }
+    this.misura(false)
     const qui = materialeBosco([-2, -1], va(VICINO)), la = materialeBosco(arriva(VICINO), va(MEDIO))
     const alti = [abete(0, false), abete(1, false), abete(2, false), larice(false), cembro(false)]
     const bassi = [abete(0, true), abete(1, true), abete(2, true), larice(true), cembro(true)]
     this.modelli = alti.map((g, t) => ombra(ist(g, qui, t < 3 ? 90 : 60)))
     this.leggeri = bassi.map((g, t) => ist(g, la, t < 3 ? 520 : 300))
     this.piccoli = ombra(ist(alberello(), materialeBosco([-2, -1], [52, 72]), 220))
+    this.materiali = [[qui, null, VICINO], [la, VICINO, MEDIO]]
     this.fotografa(alti)
+  }
+
+  /** Distanze secondo il livello di qualità: cambiano solo numeri, nessun materiale da rifare. */
+  misura(ripianta = true) {
+    const a = qualita.ora.alberi, F = qualita.ora.bosco
+    VICINO[0] = 26 * a; VICINO[1] = 34 * a; MEDIO[0] = 86 * a; MEDIO[1] = 102 * a; LONTANO[0] = F * 0.88; LONTANO[1] = F
+    this.quota = Math.min(ABBONDA, Math.max(0.5, a * a))
+    if (!ripianta) return
+    for (const [m, e, u] of this.materiali) { if (e) m.userData.soglie.uEntra.value.set(...arriva(e)); m.userData.soglie.uEsce.value.set(...va(u)) }
+    const L = this.matLontano.userData.soglie; L.uEntra.value.set(...arriva(MEDIO)); L.uEsce.value.set(...LONTANO)
+    if (this.messo) { this.messo.x = 1e9; this.centro.x = 1e9 } // al prossimo fotogramma si rifà la conta
   }
 
   /** Il cartello di ogni specie si fotografa una volta: un atlante dei colori e uno delle normali. */
@@ -238,7 +254,7 @@ export class Bosco {
 
   materialeLontano() {
     const m = new THREE.MeshLambertMaterial({ map: this.colori.texture, alphaTest: 0.42, alphaToCoverage: true, side: THREE.DoubleSide })
-    const u = { uNorm: { value: this.normali.texture }, uEntra: { value: new THREE.Vector2(...arriva(MEDIO)) }, uEsce: { value: new THREE.Vector2(...LONTANO) } }
+    const u = { uNorm: { value: this.normali.texture }, uEntra: { value: new THREE.Vector2(...arriva(MEDIO)) }, uEsce: { value: new THREE.Vector2(...LONTANO) } }; m.userData.soglie = u
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u)
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -312,7 +328,7 @@ export class Bosco {
     g.setAttribute('albero', new THREE.InstancedBufferAttribute(new Float32Array(dati), 4)); g.setAttribute('specie', new THREE.InstancedBufferAttribute(new Float32Array(specie), 2)); g.instanceCount = dati.length / 4
     const cx = M.min[0] + (I * 2 + 1) * TASS, cz = M.min[1] + (J * 2 + 1) * TASS
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, (y0 + y1) / 2, cz), Math.hypot(TASS * 1.42, (y1 - y0) / 2) + 12)
-    const o = new THREE.Mesh(g, this.matLontano); o.matrixAutoUpdate = false; this.scena.add(o)
+    const o = new THREE.Mesh(g, this.matLontano); o.matrixAutoUpdate = false; o.customDepthMaterial = this.matOmbra ??= ombraCartelli(this.colori.texture, TIPI, this.M.sole0 ?? new THREE.Vector3(0, 1, 1)); this.scena.add(o)
     return o
   }
 
@@ -364,13 +380,13 @@ export class Bosco {
   smista(x, z, fx, fz, mezzo) {
     const [buf, n] = this.vicini, stampi = [...this.modelli, ...this.leggeri, this.piccoli], quanti = new Array(stampi.length).fill(0), cos = Math.cos(mezzo)
     const metti = (s, o) => {
-      const st = stampi[s], i = quanti[s]; if (i >= st.instanceMatrix.count) return
+      const st = stampi[s], i = quanti[s]; if (i >= st.userData.base * this.quota) return
       st.instanceMatrix.array.set(buf.subarray(o, o + 16), i * 16); st.instanceColor.array.set(buf.subarray(o + 19, o + 22), i * 3); quanti[s]++
     }
     for (let k = 0; k < n; k++) {
       const o = k * 24, tipo = buf[o + 16], dx = buf[o + 17] - x, dz = buf[o + 18] - z, d = Math.hypot(dx, dz)
       const visto = mezzo >= 3 || dx * fx + dz * fz > d * cos - 11
-      if (tipo === TIPI) { if (d < 30 || (d < 78 && visto)) metti(2 * TIPI, o); continue }
+      if (tipo === TIPI) { if (d < 30 || (d < 78 * qualita.ora.alberi && visto)) metti(2 * TIPI, o); continue }
       if (d < VICINO[1] + 5) metti(tipo, o)
       if (d > VICINO[0] - 5 && d < MEDIO[1] + 5 && visto) metti(TIPI + tipo, o)
     }

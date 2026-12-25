@@ -1,4 +1,5 @@
 // Gli altri sciatori: seguono le piste, ti schivano se possono, e se li centri cadono e protestano.
+import { qualita } from './qualita.js'
 import * as THREE from 'three'
 import { folla, materialeGente, CADUTA_ALTRI } from './folla.js'
 
@@ -95,7 +96,7 @@ export class AltriSciatori {
         n.tregua = Math.max(0, (n.tregua ?? 0) - dt)
       }
       const y = this.altezza(x, z); n.y = y
-      n.g.position.set(x, y, z); n.g.rotation.set(0, yaw, 0); n.g.visible = dist < 260
+      n.g.position.set(x, y, z); n.g.rotation.set(0, yaw, 0); n.g.visible = dist < 260 * qualita.ora.gente
       // inclinato come il pendio, poi in curva
       const su = (this.altezza(x + tx, z + tz) - this.altezza(x - tx, z - tz)) / 2
       n.corpo.rotation.set(-Math.atan(su), 0, 0, 'YXZ')

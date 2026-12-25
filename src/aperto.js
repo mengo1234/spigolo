@@ -12,8 +12,11 @@ import { INGOMBRO } from './rifugi-veri.js'
 import { Paese, posaRifugi, livella } from './paese.js'
 import { grana, GLSL_GRANA } from './grana.js'
 import { qualita } from './qualita.js'
+import { OmbreLontane, stendi } from './sole.js'
 import { Paesaggio, scaricaPaesaggio, GLSL_ROCCIA } from './paesaggio.js'
 
+/** Lascia che il browser disegni e ascolti prima di continuare. */
+export const respiro = () => new Promise((si) => { const c = new MessageChannel(); c.port1.onmessage = () => setTimeout(si, 0); c.port2.postMessage(0) })
 const TASS = 160, ALTO = 12.6, BASSO = 8.4, DIST = 2.5, TRA = 19, SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
 export const TINTA = { blu: 0x1160c2, rossa: 0xd3231f, nera: 0x16191d }
 const pancia = (l) => Math.min(2.2, l * 0.018) // quanto la fune si abbassa in mezzo a una campata
@@ -65,17 +68,24 @@ export class Aperto {
     const M = this.M; this.min = [M.x0, M.z0]; this.max = [M.x0 + (M.w - 1) * M.passo, M.z0 + (M.h - 1) * M.passo]
     this.scena = new THREE.Scene(); this.scena.fog = new THREE.FogExp2(new THREE.Color(0.36, 0.53, 0.83), 0.000085)
     this.piste = new Piste(M.piste); this._p = {}
-    this.paesaggio = new Paesaggio(this, dati.paesaggio) // rocce, montagne lontane, lago e torrenti
-    this.funi = new Impianti(new THREE.Group(), () => 0) // ne uso materiali e forme
-    this.impianti = M.impianti.map((d) => { const ux = d.monte[0] - d.valle[0], uz = d.monte[1] - d.valle[1], L = Math.hypot(ux, uz); return { ...d, L, ux: ux / L, uz: uz / L } })
-    this.piazzaAnnessi()
-    posaRifugi(M.rifugi)
-    this.spiana()
-    this.paesaggio.scava(); this.paesaggio.carta()
-    this.luci(); this.cielo(); this.terreno(); this.piantaBosco(); this.risalite(); this.rifugi(); this.segnaletica()
-    this.paese = new Paese(this)
-    this.paesaggio.costruisci()
-    this.ultimo = new THREE.Vector3(1e9, 0, 0)
+    this.sole0 = SOLE; this.ultimo = new THREE.Vector3(1e9, 0, 0); this.pronto = this.costruisci(dati)
+  }
+
+  /** Un pezzo per volta, lasciando respirare la pagina: mentre la montagna si prepara la fotocamera e i tasti rispondono. */
+  async costruisci(dati) {
+    const M = this.M, passi = [
+      () => { this.paesaggio = new Paesaggio(this, dati.paesaggio) }, // rocce, montagne lontane, lago e torrenti
+      () => {
+        this.funi = new Impianti(new THREE.Group(), () => 0) // ne uso materiali e forme
+        this.impianti = M.impianti.map((d) => { const ux = d.monte[0] - d.valle[0], uz = d.monte[1] - d.valle[1], L = Math.hypot(ux, uz); return { ...d, L, ux: ux / L, uz: uz / L } })
+      },
+      () => this.piazzaAnnessi(), () => posaRifugi(M.rifugi), () => this.spiana(),
+      () => this.paesaggio.scava(), () => this.paesaggio.carta(),
+      () => this.luci(), () => this.cielo(), () => this.terreno(), () => this.piantaBosco(), () => this.risalite(), () => this.rifugi(), () => this.segnaletica(),
+      () => { this.paese = new Paese(this) }, () => this.paesaggio.costruisci(),
+    ]
+    for (const f of passi) { const t = import.meta.env.DEV && performance.now(); const g = f(); if (g?.next) while (!g.next().done) await respiro(); if (t) (this.tempi ??= []).push([String(f).slice(6, 46), Math.round(performance.now() - t)]); await respiro() }
+    await this.boschi.pronto
   }
 
   // ───────── Quote
@@ -163,6 +173,7 @@ export class Aperto {
     Object.assign(this.sole.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 260 })
     this.sole.shadow.bias = -0.00006; this.sole.shadow.normalBias = 0.02; this.sole.shadow.radius = 2
     this.scena.add(this.sole, this.sole.target, new THREE.HemisphereLight(new THREE.Color(0.36, 0.56, 1), new THREE.Color(0.66, 0.68, 0.78), 0.85))
+    this.ombre = new OmbreLontane(this.scena, this.sole, SOLE, { boschi: () => this.boschi.lontani.values() }) // dopo il sole: per lo shader la prima luce è lui
   }
 
   cielo() {
@@ -291,15 +302,16 @@ export class Aperto {
     this.coda = []
   }
 
-  tassello(i, j, n) {
-    const passo = TASS / n, x0 = this.min[0] + i * TASS, z0 = this.min[1] + j * TASS, W = n + 1, E = n + 3
+  /** k: quanti tasselli di lato copre (i lontani stanno a blocchi di 4×4 in un disegno solo). */
+  tassello(i, j, n, k4 = 1) {
+    const passo = TASS * k4 / n, x0 = this.min[0] + i * TASS, z0 = this.min[1] + j * TASS, W = n + 1, E = n + 3
     const alt = new Float32Array(E * E), mar = new Float32Array(E * E), lat = new Float32Array(E * E), p = {}
     for (let b = 0; b < E; b++) for (let a = 0; a < E; a++) {
       const x = Math.min(this.max[0], x0 + (a - 1) * passo), z = Math.min(this.max[1], z0 + (b - 1) * passo), k = b * E + a
       this.piste.vicina(x, z, p); mar[k] = p.margine; lat[k] = p.lat; alt[k] = this.grezza(x, z) + this.cunette(x, z, p.margine)
     }
     const nV = W * W + 4 * W, pos = new Float32Array(nV * 3), nor = new Float32Array(nV * 3), dati = new Float32Array(nV * 3), idx = []
-    const rado = n < 32 // il bosco al suolo serve solo a distanza
+    const rado = n / k4 < 32 // il bosco al suolo serve solo a distanza
     for (let b = 0; b < W; b++) for (let a = 0; a < W; a++) {
       const k = b * W + a, e = (b + 1) * E + a + 1, x = Math.min(this.max[0], x0 + a * passo), z = Math.min(this.max[1], z0 + b * passo)
       pos.set([x, alt[e], z], k * 3)
@@ -319,31 +331,41 @@ export class Aperto {
       for (let t = 0; t < n; t++) { const a = da + t * di, b = a + di, c = primo + t, d = c + 1; if (verso) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d) }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('dati', new THREE.BufferAttribute(dati, 3)); g.setIndex(idx); g.computeBoundingSphere()
-    const o = new THREE.Mesh(g, this.matNeve); o.receiveShadow = true; o.userData.n = n; return o
+    const o = new THREE.Mesh(g, this.matNeve); o.receiveShadow = true; o.userData.n = n; o.matrixAutoUpdate = o.matrixWorldAutoUpdate = false; return o
   }
 
   /** Sceglie la finezza di ogni tassello; ne rifà pochi per volta, così non si vedono scatti. */
   aggiornaNeve(x, z, tutto) {
+    const Q = qualita.ora.neve, B = 4
     if (tutto || !this.coda.length) {
       this.coda.length = 0
-      for (let j = 0; j < this.nz; j++) for (let i = 0; i < this.nx; i++) {
-        const d = Math.hypot(this.min[0] + (i + 0.5) * TASS - x, this.min[1] + (j + 0.5) * TASS - z), o = this.tasselli.get(j * 100 + i)
-        let n = d < 185 ? 64 : d < 420 ? 32 : d < 900 ? 16 : 8
-        if (o && n < o.userData.n && d < (o.userData.n === 64 ? 215 : o.userData.n === 32 ? 470 : 980)) n = o.userData.n // un margine, per non fare avanti e indietro
-        if (!o || o.userData.n !== n) this.coda.push([d, i, j, n])
+      for (let J = 0; J < this.nz; J += B) for (let I = 0; I < this.nx; I += B) {
+        const D = Math.hypot(this.min[0] + (I + B / 2) * TASS - x, this.min[1] + (J + B / 2) * TASS - z), K = 'b' + (J * 100 + I), blocco = this.tasselli.has(K)
+        if (D > (blocco ? 1420 : 1500) * Q) { if (!blocco) this.coda.push([D, I, J, 0]); continue }
+        if (blocco) { this.coda.push([D, I, J, -1]); continue } // si riapre: i suoi tasselli tutti insieme
+        for (let j = J; j < Math.min(this.nz, J + B); j++) for (let i = I; i < Math.min(this.nx, I + B); i++) {
+          const d = Math.hypot(this.min[0] + (i + 0.5) * TASS - x, this.min[1] + (j + 0.5) * TASS - z) / Q, o = this.tasselli.get(j * 100 + i)
+          let n = d < 185 ? 64 : d < 420 ? 32 : d < 900 ? 16 : 8
+          if (o && n < o.userData.n && d < (o.userData.n === 64 ? 215 : o.userData.n === 32 ? 470 : 980)) n = o.userData.n // un margine, per non fare avanti e indietro
+          if (!o || o.userData.n !== n) this.coda.push([d, i, j, n])
+        }
       }
       this.coda.sort((a, b) => b[0] - a[0])
     }
+    const via = (k) => { const o = this.tasselli.get(k); if (o) { this.gruppoNeve.remove(o); o.geometry.dispose(); this.tasselli.delete(k) } }
+    const metti = (k, o) => { via(k); this.gruppoNeve.add(o); this.tasselli.set(k, o) }
     let spesa = 0
     while (this.coda.length && (tutto || spesa < 4200)) {
-      const [, i, j, n] = this.coda.pop(), k = j * 100 + i, vecchio = this.tasselli.get(k), o = this.tassello(i, j, n)
-      if (vecchio) { this.gruppoNeve.remove(vecchio); vecchio.geometry.dispose() }
-      this.gruppoNeve.add(o); this.tasselli.set(k, o); spesa += n * n + 200
+      const [, i, j, n] = this.coda.pop()
+      if (n > 0) { metti(j * 100 + i, this.tassello(i, j, n)); spesa += n * n + 200; continue }
+      const suoi = []; for (let b = j; b < Math.min(this.nz, j + B); b++) for (let a = i; a < Math.min(this.nx, i + B); a++) suoi.push([a, b])
+      if (n < 0) { for (const [a, b] of suoi) metti(b * 100 + a, this.tassello(a, b, 8)); via('b' + (j * 100 + i)) } else { metti('b' + (j * 100 + i), this.tassello(i, j, 8 * B, B)); for (const [a, b] of suoi) via(b * 100 + a) }
+      spesa += 2400
     }
   }
 
   // ───────── Bosco (src/alberi.js)
-  piantaBosco() { this.boschi = new Bosco(this); this.foreste = this.boschi.foreste; this.pronto = this.boschi.pronto }
+  piantaBosco() { this.boschi = new Bosco(this); this.foreste = this.boschi.foreste }
 
   /** C'è un tronco, un muro o un pilone entro un metro e mezzo? Restituisce il punto da cui allontanarsi. */
   urto(x, z) {
@@ -365,7 +387,7 @@ export class Aperto {
     for (const c of [imp.curve[i], imp.curve[i + 1]]) if (c) { const d = c.w - Math.abs(s - c.s); if (d > 0) y += c.delta * d * d / (4 * c.w) } // sulle rulliere la fune gira tonda, senza spigolo
     return y
   }
-  risalite() {
+  *risalite() { // una risalita per volta (vedi costruisci)
     const I = this.funi, G = I.G, M = I.m, V = M.veicoli, Y = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0), uno = new THREE.Vector3(1, 1, 1)
     const cabinaMia = M.cabina.clone(); cabinaMia.opacity = 0.2
     for (const imp of this.impianti) {
@@ -418,11 +440,11 @@ export class Aperto {
       // stazioni: l'asse z locale guarda fuori dalla linea
       for (const { capo, D, x, z } of imp.annessi) {
         const v = capo === 'valle' ? -1 : 1, g = annesso({ ...D, x: 0, z: 0 })
-        g.position.set(x, this.altezza(x, z) - 0.2, z); g.rotation.y = Math.atan2(imp.ux * v, imp.uz * v); this.scena.add(g)
+        g.position.set(x, this.altezza(x, z) - 0.2, z); g.rotation.y = Math.atan2(imp.ux * v, imp.uz * v); this.scena.add(g); (this.stazioni ??= []).push(g)
       }
       imp.quote = [imp.valle, imp.monte].map((p) => Math.round(this.altezza(p[0], p[1]) + this.M.h0))
       for (const [p, verso, capo] of [[imp.valle, -1, 'valle'], [imp.monte, 1, 'monte']]) {
-        const S = stazione(imp, capo); S.position.set(p[0], this.altezza(p[0], p[1]) - 0.15, p[1]); S.rotation.y = Math.atan2(imp.ux * verso, imp.uz * verso); this.scena.add(S)
+        const S = stazione(imp, capo); S.position.set(p[0], this.altezza(p[0], p[1]) - 0.15, p[1]); S.rotation.y = Math.atan2(imp.ux * verso, imp.uz * verso); this.scena.add(S); (this.stazioni ??= []).push(S)
       }
 
       // veicoli: interi da vicino, sagome leggere più in là
@@ -444,6 +466,7 @@ export class Aperto {
         imp.gente = [v(I.forme('sci' + imp.posti, () => ({ g: sciSeduti(imp.posti) })).g, V.ferro)]
         folla().then((F) => imp.gente.push(v(I.forme('g' + imp.posti, () => ({ g: genteSeduta(F, imp.posti) })).g, materialeGente))).catch((e) => console.warn('[folla]', e))
       }
+      yield
     }
     this.innevamento()
   }
@@ -470,11 +493,11 @@ export class Aperto {
   }
 
   muoviImpianti(x, z, t, y = 0) {
-    const M = new THREE.Matrix4(), C = new THREE.Matrix4(), A = new THREE.Matrix4(), Y = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1)
-    for (const { o, lista } of this.cannoni) { let n = 0; for (const c of lista) if (Math.hypot(c.x - x, c.z - z) < 420) o.setMatrixAt(n++, c.m); o.count = n; o.instanceMatrix.needsUpdate = true }
+    const D = qualita.ora.impianti, M = new THREE.Matrix4(), C = new THREE.Matrix4(), A = new THREE.Matrix4(), Y = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1)
+    for (const { o, lista } of this.cannoni) { let n = 0; for (const c of lista) if (Math.hypot(c.x - x, c.z - z) < 420 * D) o.setMatrixAt(n++, c.m); o.count = n; o.instanceMatrix.needsUpdate = true }
     for (const imp of this.impianti) {
       let a = 0, f = 0
-      for (const p of imp.piloni) { const d = Math.hypot(p.x - x, p.z - z); if (d < 140) { for (const o of imp.vicini) o.setMatrixAt(a, p.m); imp.teste.setMatrixAt(a, p.testa); a++ } else if (d < 1100) imp.lontani.setMatrixAt(f++, p.m) }
+      for (const p of imp.piloni) { const d = Math.hypot(p.x - x, p.z - z); if (d < 140 * D) { for (const o of imp.vicini) o.setMatrixAt(a, p.m); imp.teste.setMatrixAt(a, p.testa); a++ } else if (d < 1100 * D) imp.lontani.setMatrixAt(f++, p.m) }
       for (const o of [...imp.vicini, imp.teste]) { o.count = a; o.instanceMatrix.needsUpdate = true }
       imp.lontani.count = f; imp.lontani.instanceMatrix.needsUpdate = true
 
@@ -492,7 +515,7 @@ export class Aperto {
           M.compose(V.set(px + lx * DIST * lato, this.quotaFune(imp, s), pz + lz * DIST * lato), Q.setFromAxisAngle(Y, lato > 0 ? yaw : yaw + Math.PI), S)
           // chi sale è seduto in seggiola; chi scende è quasi sempre vuoto
           const pieno = lato > 0 && Math.abs(Math.floor((s - fase) / TRA)) % 3 !== 0
-          if (Math.hypot(V.x - x, V.z - z) < (imp.tipo === 'cabinovia' ? 90 : 62) && n < 24) {
+          if (Math.hypot(V.x - x, V.z - z) < (imp.tipo === 'cabinovia' ? 90 : 62) * Math.min(1.25, D) && n < 24) {
             for (const o of imp.veicoli) o.setMatrixAt(n, M)
             if (imp.cupole.length) { cupolaMondo(C, M, A, pieno); for (const o of imp.cupole) o.setMatrixAt(n, C) }
             n++
@@ -545,7 +568,7 @@ export class Aperto {
         const t = this.scritta(c.n); t.position.set(0, c.alta ?? 9.5, 0); t.scale.set(10, 1.9, 1); R.add(t)
         c.o = new THREE.Group(); c.o.add(R, piazzale); this.scena.add(c.o)
       }
-      if (c.o) c.o.visible = d < 1500
+      if (c.o) c.o.visible = d < 1500 * qualita.ora.impianti
     }
   }
   scritta(testo, tinta = null) {
@@ -596,16 +619,19 @@ export class Aperto {
   }
 
   /** Costruisce tutto quello che si vede da (x, z) prima di mostrare la scena. */
-  prepara(x, z) { this.aggiornaNeve(x, z, true); this.boschi.prepara(x, z); this.aggiornaRifugi(x, z, true); this.aggiornaSegnali(x, z); this.paesaggio.aggiorna(x, z, null, true); this.ultimo.set(x, 0, z) }
+  prepara(x, z) { this.aggiornaNeve(x, z, true); this.boschi.prepara(x, z); this.aggiornaRifugi(x, z, true); this.aggiornaSegnali(x, z); this.paesaggio.aggiorna(x, z, null, true); this.lontaniVia(x, z); this.ultimo.set(x, 0, z) }
+
+  /** Stazioni e capannoni a due chilometri sono pochi punti sullo schermo e decine di migliaia di triangoli: non si disegnano. */
+  lontaniVia(x, z) { const R = 1500 * qualita.ora.impianti; for (const o of this.stazioni ?? []) o.visible = Math.hypot(o.position.x - x, o.position.z - z) < R }
 
   aggiorna(camera, sciatore, t) {
     const { x, y, z } = sciatore
     this.volta.position.copy(camera.position); this.volta.material.uniforms.uTempo.value = t
     this.aggiornaNeve(x, z)
     const passo = Math.hypot(x - this.ultimo.x, z - this.ultimo.z)
-    if (passo > 14) { this.ultimo.set(x, 0, z); this.aggiornaSegnali(x, z) }
+    if (passo > 14) { this.ultimo.set(x, 0, z); this.aggiornaSegnali(x, z); this.lontaniVia(x, z) }
     this.boschi.aggiorna(camera)
     this.aggiornaRifugi(x, z); this.muoviImpianti(x, z, t, y); this.paesaggio.aggiorna(x, z, t)
-    const k = 96 / 2048 * 4; this.sole.target.position.set(Math.round(x / k) * k, Math.round(y / k) * k, Math.round(z / k) * k); this.sole.position.copy(this.sole.target.position).addScaledVector(SOLE, 130)
+    stendi(this.sole, SOLE, 130, x, y, z); this.ombre.passo(x, y, z, camera)
   }
 }

@@ -34,87 +34,34 @@ export function inverno(m, ao = false) {
   fatti.set(chiave, c); return c
 }
 
-/** Spezza i triangoli grandi, perché l'ombra sta sui vertici. */
-function* fitta(g, lato) {
-  g = g.index ? g.toNonIndexed() : g
-  const nomi = Object.keys(g.attributes), A = nomi.map((n) => g.attributes[n]), passo = A.map((a) => a.itemSize), fuori = nomi.map(() => [])
-  const pos = nomi.indexOf('position'), dist = (p, q) => Math.hypot(p[pos][0] - q[pos][0], p[pos][1] - q[pos][1], p[pos][2] - q[pos][2])
-  const metti = (t) => { for (const v of t) v.forEach((x, k) => fuori[k].push(...x)) }
-  const spezza = (a, b, c, giro) => {
-    const ab = dist(a, b), bc = dist(b, c), ca = dist(c, a), L = Math.max(ab, bc, ca)
-    if (L <= lato || giro > 7) return metti([a, b, c])
-    if (L !== ab) [a, b, c] = L === bc ? [b, c, a] : [c, a, b]
-    const m = a.map((x, k) => x.map((v, i) => (v + b[k][i]) / 2))
-    spezza(a, m, c, giro + 1); spezza(m, b, c, giro + 1)
+// Il calcolo lo fa un operaio a parte (src/ombre.worker.js): il filo principale resta libero per il corpo e la grafica.
+let operaio = null, n = 0, compila = async () => {}
+const attese = new Map()
+/** Chi prepara i programmi della scheda grafica (la scena): così il cambio di materiale non fa scattare niente. */
+export const chiCompila = (f) => { compila = f }
+function manda(dati, trasferisci) {
+  if (!operaio) {
+    operaio = new Worker(new URL('./ombre.worker.js', import.meta.url), { type: 'module' })
+    operaio.onmessage = ({ data }) => { attese.get(data.id)?.(data.pezzi); attese.delete(data.id) }
+    operaio.onerror = (e) => console.warn('[ombre]', e.message) // senza occlusione gli edifici restano con la sola neve
   }
-  const vert = (i) => A.map((a, k) => Array.from({ length: passo[k] }, (_, j) => a.getComponent(i, j)))
-  for (let i = 0; i < g.attributes.position.count; i += 3) { spezza(vert(i), vert(i + 1), vert(i + 2), 0); if (i % 600 === 0) yield }
-  const r = new THREE.BufferGeometry()
-  nomi.forEach((n, k) => r.setAttribute(n, new THREE.Float32BufferAttribute(fuori[k], passo[k])))
-  return r
+  return new Promise((si) => { const id = ++n; attese.set(id, si); operaio.postMessage({ id, ...dati }, trasferisci) })
 }
-
-const DIREZIONI = Array.from({ length: 11 }, (_, i) => { const y = 0.18 + 0.82 * (i + 0.5) / 11, r = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * r, y, Math.sin(a) * r] })
-
-// Il calcolo va a fettine di pochi millesimi fra un fotogramma e l'altro: niente attese e niente scatti.
-const coda = []
-let gira = false
-function avanti() {
-  const t = performance.now()
-  while (coda.length && performance.now() - t < 6) if (coda[0].next().done) coda.shift()
-  if (coda.length) setTimeout(avanti, 24); else gira = false
-}
+const numeri = (a) => { if (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) return a.array.slice(0, a.count * a.itemSize); const v = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let j = 0; j < a.itemSize; j++) v[i * a.itemSize + j] = a.getComponent(i, j); return v }
 
 /** Neve subito, occlusione appena pronta, per tutti i pezzi di un edificio. */
 export function occludi(G, suolo = 0.05) {
   const maglie = G.children.filter((o) => o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !o.material.transparent && o.material.isMeshStandardMaterial)
   const originali = maglie.map((o) => o.material)
   maglie.forEach((o) => { o.material = inverno(o.material) })
-  if (maglie.length) { coda.push(calcola(maglie, originali, suolo)); if (!gira) { gira = true; setTimeout(avanti, 30) } }
+  if (!maglie.length) return G
+  const pezzi = maglie.map((o) => { o.updateMatrix(); return { m: o.matrix.toArray(), indice: o.geometry.index ? Uint32Array.from(o.geometry.index.array) : null, a: Object.entries(o.geometry.attributes).map(([nome, a]) => ({ nome, passo: a.itemSize, v: numeri(a) })) } })
+  manda({ pezzi, suolo }, pezzi.flatMap((q) => [...q.a.map((a) => a.v.buffer), ...(q.indice ? [q.indice.buffer] : [])])).then(async (R) => {
+    const nuove = R.map((a) => { const g = new THREE.BufferGeometry(); for (const { nome, passo, v } of a) g.setAttribute(nome, new THREE.BufferAttribute(v, passo)); g.computeBoundingSphere(); return g })
+    const vesti = nuove.map((g, k) => inverno(originali[k], true)), finti = new THREE.Group()
+    nuove.forEach((g, k) => { const o = new THREE.Mesh(g, vesti[k]); o.receiveShadow = maglie[k].receiveShadow; finti.add(o) })
+    await compila(finti).catch(() => {})
+    maglie.forEach((o, k) => { o.geometry.dispose(); o.geometry = nuove[k]; o.material = vesti[k] })
+  }).catch((e) => console.warn('[ombre]', e))
   return G
-}
-
-/** Voxel da 25 cm, poi da ogni vertice si guarda quanto cielo si vede. */
-function* calcola(maglie, originali, suolo) {
-  const box = new THREE.Box3(), nuove = []
-  for (const o of maglie) { o.updateMatrix(); const g = yield* fitta(o.geometry, 0.62); g.computeBoundingBox(); box.union(g.boundingBox.clone().applyMatrix4(o.matrix)); nuove.push(g) }
-  box.expandByScalar(0.6)
-  const V = 0.24, nx = Math.ceil((box.max.x - box.min.x) / V), ny = Math.ceil((box.max.y - box.min.y) / V), nz = Math.ceil((box.max.z - box.min.z) / V)
-  const pieni = new Uint8Array(nx * ny * nz), x0 = box.min.x, y0 = box.min.y, z0 = box.min.z
-  const cella = (x, y, z) => { const i = Math.floor((x - x0) / V), j = Math.floor((y - y0) / V), k = Math.floor((z - z0) / V); return i < 0 || j < 0 || k < 0 || i >= nx || j >= ny || k >= nz ? -1 : (k * ny + j) * nx + i }
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3()
-  for (let m = 0; m < maglie.length; m++) {
-    const o = maglie[m], p = nuove[m].attributes.position
-    for (let i = 0; i < p.count; i += 3) {
-      a.fromBufferAttribute(p, i).applyMatrix4(o.matrix); b.fromBufferAttribute(p, i + 1).applyMatrix4(o.matrix).sub(a); c.fromBufferAttribute(p, i + 2).applyMatrix4(o.matrix).sub(a)
-      const q = Math.min(12, Math.ceil(Math.max(b.length(), c.length()) / (V * 0.7)) || 1)
-      for (let u = 0; u <= q; u++) for (let v = 0; v <= q - u; v++) { const k = cella(a.x + (b.x * u + c.x * v) / q, a.y + (b.y * u + c.y * v) / q, a.z + (b.z * u + c.z * v) / q); if (k >= 0) pieni[k] = 1 }
-      if (i % 900 === 0) yield
-    }
-  }
-  const t1 = new THREE.Vector3(), t2 = new THREE.Vector3(), noti = new Map()
-  for (let m = 0; m < maglie.length; m++) {
-    const o = maglie[m], g = nuove[m], p = g.attributes.position, nn = g.attributes.normal, ao = new Float32Array(p.count); nm.getNormalMatrix(o.matrix)
-    for (let i = 0; i < p.count; i++) {
-      if (i % 120 === 0) yield
-      a.fromBufferAttribute(p, i).applyMatrix4(o.matrix); n.fromBufferAttribute(nn, i).applyMatrix3(nm).normalize()
-      const chiave = `${Math.round(a.x * 12)},${Math.round(a.y * 12)},${Math.round(a.z * 12)},${Math.round(n.x * 1.5)},${Math.round(n.y * 1.5)},${Math.round(n.z * 1.5)}`
-      let v = noti.get(chiave)
-      if (v === undefined) {
-        t1.set(Math.abs(n.y) < 0.9 ? 0 : 1, Math.abs(n.y) < 0.9 ? 1 : 0, 0).cross(n).normalize(); t2.crossVectors(n, t1)
-        let chiuso = 0
-        for (const [dx, dy, dz] of DIREZIONI) {
-          const ex = t1.x * dx + n.x * dy + t2.x * dz, ey = t1.y * dx + n.y * dy + t2.y * dz, ez = t1.z * dx + n.z * dy + t2.z * dz
-          for (let d = 0.42; d < 2.6; d += 0.26) {
-            const x = a.x + n.x * 0.14 + ex * d, y = a.y + n.y * 0.14 + ey * d, z = a.z + n.z * 0.14 + ez * d
-            const k = cella(x, y, z)
-            if (y < suolo || (k >= 0 && pieni[k])) { chiuso += 1 - d / 3.2; break }
-          }
-        }
-        v = Math.max(0.34, 1 - 0.9 * chiuso / DIREZIONI.length); noti.set(chiave, v)
-      }
-      ao[i] = v
-    }
-    g.setAttribute('ao', new THREE.BufferAttribute(ao, 1)); o.geometry.dispose(); o.geometry = g; o.material = inverno(originali[m], true)
-  }
 }

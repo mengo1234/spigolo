@@ -1,5 +1,6 @@
 // Il paesaggio naturale di Racines: rocce e massi dove il rilievo vero è aspro, le montagne lontane con le loro
 // forme e ombre, il lago dell'innevamento e i torrenti. Dati in public/racines da strumenti/paesaggio.py.
+import { qualita } from './qualita.js'
 import { CASE_VERE } from './case-vere.js'
 import * as THREE from 'three'
 import { tramaRoccia, tramaRumore, tramaChiome } from './paesaggio-trame.js'
@@ -370,7 +371,7 @@ export class Paesaggio {
   }
   /** Rimette i massi attorno a (x, z). Se non è «tutto», prepara al più un riquadro nuovo per volta. */
   aggiornaMassi(x, z, tutto) {
-    const T = 80, R = 330, o = new THREE.Object3D(), n = [0, 0, 0, 0, 0, 0], lista = []
+    const T = 80, R = 330 * qualita.ora.massi, o = new THREE.Object3D(), n = [0, 0, 0, 0, 0, 0], lista = []
     for (let j = Math.floor((z - R) / T); j <= Math.floor((z + R) / T); j++) for (let i = Math.floor((x - R) / T); i <= Math.floor((x + R) / T); i++) { const d = Math.hypot((i + 0.5) * T - x, (j + 0.5) * T - z); if (d < R + 57) lista.push([d, i, j]) }
     lista.sort((a, b) => a[0] - b[0])
     let nuovi = 0; this.daFare = false

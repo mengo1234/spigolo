@@ -5,6 +5,7 @@ import { formeBosco } from './alberi.js'
 import { Impianti, scarpata } from './impianti.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { grana, GLSL_GRANA } from './grana.js'
+import { OmbreLontane, stendi } from './sole.js'
 import { LUNGO, costante, rampa, RAMPA } from './pista.js'
 
 export const SOLE = new THREE.Vector3(-0.74, 0.44, -0.42).normalize()
@@ -68,6 +69,7 @@ export class Mondo {
     Object.assign(this.sole.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 1, far: 220 })
     this.sole.shadow.bias = -0.00006; this.sole.shadow.normalBias = 0.015; this.sole.shadow.radius = 2
     this.scena.add(this.sole, this.sole.target, new THREE.HemisphereLight(new THREE.Color(0.32, 0.54, 1), new THREE.Color(0.6, 0.7, 0.92), 0.8))
+    new OmbreLontane(this.scena, this.sole, SOLE) // qui resta spenta: c'è perché lo sciatore usi gli stessi programmi in tutti e due i mondi
   }
 
   cielo(renderer) {
@@ -85,21 +87,24 @@ export class Mondo {
     this.volta = new THREE.Mesh(new THREE.SphereGeometry(50, 64, 48), m)
     this.volta.renderOrder = -10; this.volta.frustumCulled = false
     this.scena.add(this.volta)
-    this.ambiente(renderer)
     this.cielo_ = m; this.sfondi = {}; this.renderer = renderer
-    this.pronto = Promise.all([this.sfondo('alpi'), this.sfondo('racines').catch(() => {})]).then(() => this.zona(this.zonaOra ?? 'alpi')).catch((e) => console.warn('[cielo]', e))
+    this.zonaOra = 'racines'; this.pronto = this.sfondo('racines').catch(() => this.sfondo('alpi')).then(() => this.zona(this.zonaOra)).catch((e) => console.warn('[cielo]', e))
   }
 
-  async sfondo(nome) {
-    const t = await new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}cielo/${nome}.jpg`)
-    t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping
-    this.sfondi[nome] = t
+  /** I panorami si leggono uno per volta, quando servono, e si decomprimono fuori dal filo principale. */
+  sfondo(nome) {
+    return (this.attese ??= {})[nome] ??= new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).loadAsync(`${import.meta.env.BASE_URL}cielo/${nome}.jpg`).then((i) => {
+      const t = new THREE.Texture(i); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true
+      this.sfondi[nome] = t
+    }).catch((e) => { delete this.attese[nome]; throw e })
   }
 
   /** 'racines' = il panorama vero, dal rilievo; 'alpi' = quello inventato. */
   zona(nome) {
-    this.zonaOra = nome; const t = this.sfondi[nome] ?? this.sfondi.alpi; if (!t) return
-    const u = this.cielo_.uniforms; u.mappa.value = t; u.lontane.value = nome === 'racines' ? 1 : 1.45; u.giro.value = 0; this.ambiente(this.renderer)
+    this.zonaOra = nome; const c = this.sfondi[nome], t = c ?? this.sfondi.racines ?? this.sfondi.alpi
+    if (!c && t) this.sfondo(nome).then(() => { if (this.zonaOra === nome) this.zona(nome) }).catch(() => {})
+    if (!t || this.messo === t) return
+    this.messo = t; const u = this.cielo_.uniforms; u.mappa.value = t; u.lontane.value = t === this.sfondi.racines ? 1 : 1.45; u.giro.value = 0; this.ambiente(this.renderer)
   }
 
   ambiente(renderer) {
@@ -277,8 +282,7 @@ export class Mondo {
     this.manto.position.set(x, 0, -s); this.muoviGettoni(s, t)
     const cella = Math.floor(s / 9); if (cella !== this.cella) { this.cella = cella; this.riposiziona(s) }
     // Ombre: seguono lo sciatore a passi di un texel, così non tremano.
-    const k = 84 / 2048 * 4, cx = Math.round(x / k) * k, cz = Math.round((-s - 20) / k) * k, cy = Math.round((y - 20 * tan) / k) * k
-    this.sole.target.position.set(cx, cy, cz); this.sole.position.copy(this.sole.target.position).addScaledVector(SOLE, 110)
+    stendi(this.sole, SOLE, 110, x, y - 20 * tan, -s - 20)
     const M = new THREE.Matrix4(); let n = 0
     this.impianti.muovi(s, t)
   }
