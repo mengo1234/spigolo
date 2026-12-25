@@ -7,7 +7,7 @@ const mano = (B, l) => { const a = B['sopra' + l], b = B['sotto' + l]; return [0
 
 export class Gesti {
   constructor() { this.azzera() }
-  azzera() { this.storia = []; this.carica = { S: null, D: null }; this.dopo = 0; this.tieni = 0; this.fatto = false; this.ultimo = null }
+  azzera() { this.storia = []; this.carica = { S: null, D: null }; this.dopo = 0; this.insieme = -1e9; this.tieni = 0; this.fatto = false; this.ultimo = null }
 
   /** Una lettura nuova del corpo. Restituisce { gesto, mano } nell'istante in cui il gesto cerca() si compie. */
   leggi(m, cerca) {
@@ -31,11 +31,15 @@ export class Gesti {
     return q[a] > 0.84 && q[a] < 1.75 && q[altra] < 0.8 && dentro > -0.06 && dentro < 0.4 && m['mano' + l].v > 0.4
   }
   lancio(q, m) {
+    // Tutte e due le mani in alto sono la pausa o un trick: riabbassandole una resta indietro, ma non sta caricando un lancio.
+    if (Math.min(q.aS, q.aD) > 0.95) { this.insieme = q.t; this.carica = { S: null, D: null } }
+    if (q.t - this.insieme < 700) return null
     for (const l of ['S', 'D']) {
       const o = l === 'S' ? 'D' : 'S', C = this.carica[l]
       if (q['a' + l] > 0.92 && q['a' + l] - q['a' + o] > 0.32 && m['mano' + l].v > 0.35) {
         if (!C) this.carica[l] = { da: q.t, t: q.t, p: q[l], alta: q['a' + l] }
-        else { C.t = q.t; if (q['a' + l] >= C.alta - 0.12 || q[l][2] < C.p[2]) { C.p = q[l]; C.alta = Math.max(C.alta - 0.02, q['a' + l]); C.colmo = q.t } }
+        else { C.t = q.t; if (q['a' + l] >= C.alta - 0.12 || (q[l][2] < C.p[2] && q['a' + l] >= C.alta - 0.22)) { // se sta già scendendo il lancio è partito: il punto di carica non si sposta più
+          C.p = q[l]; C.alta = Math.max(C.alta - 0.02, q['a' + l]); C.colmo = q.t } }
       } else if (C && q.t - C.t > 420) this.carica[l] = null
       const K = this.carica[l]; if (!K || q.t < this.dopo) continue
       // la velocità negli ultimi 100 ms circa, e quella dell'altra mano

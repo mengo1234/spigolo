@@ -7,6 +7,8 @@ import { Maestro, MaestroProfilo, DIFETTI, ABILITA, LIVELLI } from './maestro.js
 import { LEZIONI } from './lezioni.js'
 import { Discesa } from './fisica.js'
 import { Posa } from './posa.js'
+import { morbida, quanto } from './scorri.js'
+import { ProvaRitardo } from './prova-ritardo.js'
 import { Scena } from './scena.js'
 import { Voce } from './voce.js'
 import { Suono } from './suono.js'
@@ -129,6 +131,7 @@ async function avvia(lezione, demo = false) {
   document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {})
   veglia()
   S = { lezione, demo, fase: 'prepara', tempo: 0, corpo: new Corpo(), passo: 'inquadra', ok: 0, campioni: [], detto: -9999, dettoCosa: null, m: null, fluida: null, ultimaPosa: 0 }
+  S.corpo.daCapo = () => posa.daCapo()
   const mia = S
   if (lezione.tipo === 'libero') apriRacines().catch(() => {})
   if (demo) { S.pilota = lezione.tipo === 'libero' ? giretto() : pilota(); return partenza() }
@@ -158,7 +161,7 @@ function intoppo(e, lezione) {
 let blocco = null
 async function veglia() { try { blocco = await navigator.wakeLock?.request('screen') } catch { /* lo schermo si spegnerà da solo */ } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S?.fase === 'scia') pausa('Hai lasciato l’app', false, 'pausa') } else if (S) veglia() })
-function chiudi() { ombra?.esci(); S?.R?.extra.gare.lascia(); S?.R?.extra.azione.azzera(); compito.className = ''; coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); conti?.remove(); conti = null; document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
+function chiudi() { ombra?.esci(); S?.R?.extra.gare.lascia(); S?.R?.extra.azione.azzera(); compito.className = ''; coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); prova.metti(false); document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
 
 // ───────── Preparazione: inquadratura e calibrazione, senza toccare lo schermo
 // `segno` sceglie la freccia sopra l'immagine e la figurina nell'anello.
@@ -187,12 +190,14 @@ function prepara(c, dt) {
     if (prof && !S.corpo.profilo(c).diProfilo) { guida('Girati di lato', 'Spalla verso lo schermo', 0, '', 'lato'); dici('lato', 'Girati di lato'); S.ok = 0; return }
     if (!prof && Math.abs(S.corpo.grezze(c).giroSpalle) > 38) { guida('Guarda lo schermo', 'Mettiti di fronte', 0, '', 'dritto'); dici('fronte', 'Mettiti di fronte allo schermo'); S.ok = 0; return }
     S.ok += dt; guida('Perfetto, fermo lì', 'Ti vedo tutto', S.ok / 0.9 * 100, '', 'bene')
-    if (S.ok > 0.9) { S.ok = 0.5; if (prof) return conto(); S.passo = 'dritto'; S.campioni = []; S.attendi = performance.now() + 2600; suono.bene(); voce.di('Ti vedo. Stai dritto, gambe tese, braccia lungo i fianchi') }
+    if (S.ok > 0.9) { S.ok = 0.5; if (prof) return conto(); S.passo = 'dritto'; S.campioni = []; S.attendi = performance.now() + 2600; suono.bene(); voce.di('Ti vedo. Stai dritto, gambe tese, mani avanti') }
     return
   }
   const g = S.corpo.grezze(c), pronto = performance.now() > S.attendi
   if (S.passo === 'dritto') {
-    guida('Stai dritto', 'Gambe tese, braccia lungo i fianchi', S.campioni.length / 26 * 100, '', 'dritto'); if (!pronto) return
+    guida('Stai dritto', 'Gambe tese, mani avanti', S.campioni.length / 26 * 100, '', 'dritto'); if (!pronto) return
+    // Con le braccia lungo i fianchi e vestiti larghi le anche si leggono troppo in basso, e poi le ginocchia risultano 10° meno piegate.
+    if (Math.min(g.manoS.alta, g.manoD.alta) < 0.15) { S.campioni = []; dici('mani', 'Porta le mani avanti', 6000); return }
     if (fermo(g) && (g.ginS + g.ginD) / 2 < 48) S.campioni.push(g); else { S.campioni = []; dici('dritto', 'Stai dritto e fermo', 6000) }
     if (S.campioni.length >= 26) { S.corpo.calibraDritto(S.campioni); S.passo = 'sci'; S.campioni = []; S.attendi = performance.now() + 2800; suono.bene(); voce.di('Bene. Ora mettiti in posizione da sci, ginocchia piegate e mani davanti') }
     return
@@ -225,9 +230,9 @@ async function partenza() {
     await new Promise((r) => setTimeout(r, 30))
     if (S !== mia) return
   }
-  suono.nota(1046, 0.35); schermo('sci'); scritti.clear(); contaMonete(); $('lezN').textContent = S.demo ? 'Demo' : L.nome
+  suono.nota(1046, 0.35); schermo('sci'); if (io.ritardo && !S.demo) prova.metti(true); scritti.clear(); contaMonete(); $('lezN').textContent = S.demo ? 'Demo' : L.nome
   document.body.classList.toggle('profilo', L.tipo === 'profilo'); document.body.classList.toggle('gara', L.tipo === 'gara'); $('specchio').style.display = S.demo ? 'none' : ''
-  S.prec = S.m = S.fluida = null; $('punti').textContent = '0'
+  S.m = S.fluida = null; $('punti').textContent = '0'
   const comune = { livello: io.livello, postura: S.demo ? null : S.postura, punto: S.demo ? null : pro.punto(null, contaDi), parla: (t) => voce.di(t), suCorrezione: corregge }
   trick.togli(); genteGara?.togli(); genteGara = null; S.gente = null; S.instabile = 0
   const terreno = (x, q) => scena.mondo.altezza(centro(q) + x, -q)
@@ -270,25 +275,16 @@ function festa() {
 }
 function corregge({ testo, parte, bene }) { S.parte = parte ?? S.parte; S.bene = !!bene; S.parteFino = performance.now() + 2600; if (S.giro) avviso(testo, bene ? 'lieve brava' : 'lieve', 2400); else avviso(testo, bene ? 'bene' : ''); scena.evidenzia(bene ? (S.parte ?? 'tutto') : parte, bene); if (bene) suono.bene(); else suono.correggi() }
 
-// Toccando lo specchio compaiono i numeri veri del telefono, per capire da dove viene un eventuale ritardo.
-let conti = null, etaMedia = 0
-$('specchio').onclick = () => {
-  if (conti) { conti.remove(); conti = null; return }
-  const r = $('specchio').getBoundingClientRect()
-  conti = Object.assign(document.createElement('p'), { id: 'conti', textContent: 'Misuro…' }); conti.style.cssText = `left:${r.left}px;top:${r.bottom + 6}px`
-  document.body.append(conti)
-}
-function mostraConti(t) {
-  etaMedia = etaMedia ? etaMedia * 0.9 + (performance.now() - t) * 0.1 : performance.now() - t
-  const video = Math.round(posa.flusso?.getVideoTracks()[0]?.getSettings().frameRate ?? 0)
-  conti.textContent = `fotocamera ${video}/s · letture ${Math.round(posa.fps)}/s · corpo in ${Math.round(etaMedia)} ms`
-}
+// Toccando lo specchio, o «Ritardo» nel menu, compaiono i numeri veri del telefono. Restano qui: non si manda niente a nessuno.
+const prova = new ProvaRitardo(posa, $('specchio'))
+$('specchio').onclick = () => prova.gira()
+$('opzRitardo').onclick = () => { io.ritardo = !io.ritardo; memoria.scrivi(io); $('opzRitardo').ariaPressed = io.ritardo; prova.metti(io.ritardo) }
+$('opzRitardo').ariaPressed = !!io.ritardo
 
 function vista(d) {
   if (!S) return
   if (document.body.dataset.schermo === 'mio') return
   S.ultimaVista = performance.now()
-  if (conti) mostraConti(d.t)
   const c = S.corpo.leggi(d.punti, d.mondo, d.aspetto, d.t), ora = performance.now(), dt = limita((d.t - (S.tPosa ?? d.t)) / 1000, 0, 0.25); S.tPosa = d.t; S.c = c
   if (S.fase === 'prepara') return prepara(c, dt)
   if (S.fase !== 'scia' && S.fase !== 'pausa') return
@@ -310,7 +306,7 @@ function vista(d) {
   if (S.mani > 0.6 && S.fase === 'scia' && S.giro && S.R.extra.azione.maniSu(S)) { S.mani = -2; S.gestoDopo = ora + 5000 } // con i carabinieri addosso vuol dire «mi arrendo»
   if (S.mani > 1.1 && ora > (S.gestoDopo ?? 0)) { S.gestoDopo = ora + 2500; S.fase === 'scia' ? pausa('Mani in alto per ripartire') : riprendi(); return }
   if (S.fase === 'pausa') { if (S.auto && S.tornato > 1.2) riprendi(); return }
-  S.prec = S.m; S.m = m
+  S.m = m
   if (S.lezione.tipo === 'gara') return
   if (prof) { S.stato = S.maestro.passo(m, dt); controlli(S.stato) } else {
     if (!S.d.aria && !S.salto?.aria && !S.d.caduta && !S.d.trick && !frenando(S.d)) {
@@ -339,31 +335,8 @@ function pausa(testo, auto = false, figura = auto ? 'persa' : 'mani') { if (!S |
 function riprendi() { if (S?.fase !== 'pausa') return; S.fase = 'scia'; S.ultimaPosa = performance.now(); document.body.classList.remove('inPausa', 'cartina'); suono.nota(784, 0.2); voce.di('Si riparte') }
 
 /** Dalle misure alla posa dello sciatore 3D. */
-const posaDa = (m) => ({ piega: m.piegaPosa ?? (m.piegaS + m.piegaD) / 2, angolazione: m.angolazione, bustoAvanti: m.bustoAvanti, giroSpalle: m.giroSpalle, avanti: 0, base: limita(m.base / 0.85, 0.6, 1.4), braccia: m.braccia ?? BRACCIA, testaG: m.testaGiro, testaS: m.testaSu, testaL: m.testaLato, alzaS: m.alzaS, alzaD: m.alzaD })
+const posaDa = (m) => ({ piega: m.piegaPosa ?? (m.piegaS + m.piegaD) / 2, angolazione: m.angolazione, bustoAvanti: m.bustoAvanti * 1.4 /* le spalle dello sciatore si chinano meno del numero che gli si dà */, giroSpalle: m.giroSpalle, avanti: 0, base: limita(m.base / 0.85, 0.6, 1.4), braccia: m.braccia ?? BRACCIA, testaG: m.testaGiro, testaS: m.testaSu, testaL: m.testaLato, alzaS: m.alzaS, alzaD: m.alzaD })
 const posaProfilo = (m) => ({ piega: m.ginocchio, angolazione: 0, bustoAvanti: m.busto, giroSpalle: 0, avanti: (m.appoggio - 0.55) * 28, base: 1, braccia: m.mano > 0.3 ? BRACCIA : { ...BRACCIA, sopraS: [-0.15, -0.98, -0.1], sopraD: [0.15, -0.98, -0.1], sottoS: [0, -0.9, 0.4], sottoD: [0, -0.9, 0.4] } })
-function morbida(a, b, k) { // le misure arrivano a ~30 al secondo, lo schermo va a 60 o 120
-  if (!a) return structuredClone(b)
-  for (const q in b) { if (typeof b[q] === 'number' && typeof a[q] === 'number') a[q] += (b[q] - a[q]) * k; else if (q === 'braccia') { for (const z in b.braccia) for (let i = 0; i < 3; i++) a.braccia[z][i] += (b.braccia[z][i] - a.braccia[z][i]) * k } else a[q] = b[q] }
-  return a
-}
-
-const PREVEDI = ['piegaS', 'piegaD', 'gambe', 'angolazione', 'busto', 'bustoAvanti', 'giroSpalle', 'caricoD', 'base']
-/** Dove sei in questo istante, dalle ultime due misure: recupera il tempo di fotocamera e riconoscimento. */
-function adesso(ora) {
-  const a = S.prec, b = S.m
-  if (!a || !b || !(b.t > a.t) || b.t - a.t > 150) return b
-  const k = limita(Math.min(ora - b.t, 110) / (b.t - a.t), 0, 3), r = { ...b }
-  // Le differenze minime sono tremolio della lettura: non si amplificano.
-  const oltre = (d, minimo, tetto) => limita(d * Math.min(1, Math.abs(d) / minimo) * k, -tetto, tetto)
-  for (const q of PREVEDI) if (typeof b[q] === 'number') { const piccolo = q === 'caricoD' || q === 'base'; r[q] = b[q] + oltre(b[q] - a[q], piccolo ? 0.04 : 2, piccolo ? 0.2 : 16) }
-  if (a.braccia && b.braccia) {
-    r.braccia = {}
-    for (const z in b.braccia) { const v = b.braccia[z].map((q, i) => q + oltre(q - a.braccia[z][i], 0.06, 0.35)), n = Math.hypot(...v) || 1; r.braccia[z] = v.map((q) => q / n) }
-  }
-  r.caricoD = limita(r.caricoD, 0, 1); r.piegaS = Math.max(0, r.piegaS); r.piegaD = Math.max(0, r.piegaD)
-  return r
-}
-
 /** Porte, gettoni, salti e arrivo. */
 function gioca() {
   const d = S.d, P = S.lezione.gara, O = P.oggetti, alto = d.aria ? d.y - d.terreno(d.x, d.s) : 0
@@ -463,7 +436,7 @@ function ciclo(t) {
   if (S?.fase === 'scia') {
     S.tempo += dt; S.passato = dt
     if (S.demo) { S.m = S.pilota(S.d, S.tempo, dt); S.m.t = performance.now(); S.maestro?.passo(S.m, S.d.spigolo, dt) } else if (performance.now() - S.ultimaPosa > (performance.now() - (S.ultimaVista ?? 0) > 700 ? 5000 : 1800)) pausa('Torna davanti: riparto da solo', true) // se è il telefono a rallentare, non è colpa tua: si aspetta di più
-    if (S.m) S.fluida = morbida(S.fluida, adesso(performance.now()), 1 - Math.exp(-dt * 90))
+    if (S.m) { const ora = performance.now(); S.fluida = morbida(S.fluida, (!S.demo && S.corpo.adesso(ora, S.lezione.tipo === 'profilo')) || S.m, quanto(dt)); if (!S.demo) prova.disegnato(ora - S.m.t, dt) }
     if (S.d) {
       if (S.giro) { const cambio = S.giro.passo(S.fluida, dt); if (cambio) risalita(cambio); if (!S.giro.salita) { const m = S.d.v * dt / 1000; S.km += m; if ((S.kmOra = (S.kmOra ?? 0) + m) > 0.1) { fatto('km', S.kmOra); S.kmOra = 0 } if (!S.demo) aiuto.passo(dt, S.d); accompagna(dt) } racconta(dt) } else S.d.passo(S.fluida, dt)
       if (!S.giro?.salita) incontri(S, dt, azioni); else S.R?.extra.azione.salita(S, dt, azioni)
@@ -472,7 +445,7 @@ function ciclo(t) {
       if ((S.d.rischio ?? 0) > 0.45 && S.tempo > S.instabile) { S.instabile = S.tempo + 3; avviso('Attento!', 'occhio', 1100); suono.correggi() }
       const fermo = !!S.giro?.salita; if (fermo && S.giro.salita.tocca) { suono.rulliera(S.giro.salita.tocca); S.giro.salita.tocca = 0 } suono.scia(fermo ? 0 : S.d.v, S.d.aria || fermo ? 0 : S.d.spigolo, S.d.aria || fermo ? 0 : S.d.sbando, fermo ? null : S.d); eventi(); if (S.lezione.tipo !== 'gara' && !S.giro) chiama()
       scrivi('pendenza', Math.round(S.d.gradi))
-      if (S.fluida) metti('piega', Math.round((S.fluida.piegaS + S.fluida.piegaD) / 2), (g) => { $('piegaN').textContent = g; $('piegaI').style.transform = `scaleY(${limita(g, 0, 100) / 100})`; $('piegaBox').classList.toggle('uovo', g > 70) })
+      if (S.fluida) metti('piega', Math.round((S.fluida.piegaS + S.fluida.piegaD) / 2), (g) => { $('piegaN').textContent = g; $('piegaI').style.transform = `scaleY(${limita(g, 0, 100) / 100})`; $('piegaBox').classList.toggle('uovo', g > 82) })
       if (S.lezione.tipo === 'gara') { gioca(); if (S.fase !== 'scia') return }
       metti('vel', S.giro?.salita ? 0 : Math.round(S.d.v * 3.6), (kmh) => { $('vel').textContent = kmh; $('tachimetro').style.setProperty('--v', Math.min(1, kmh / 90)) })
       const spigolo = Math.round(S.d.spigolo)
