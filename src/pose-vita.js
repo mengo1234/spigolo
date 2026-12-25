@@ -1,0 +1,42 @@
+// Le posizioni del corpo intero che non sono sciare: al banco con il bicchiere, con il vassoio, in ginocchio nella neve, distesi.
+// Stesso alfabeto delle cadute (caduta.js): lo sciatore le riceve come `caduto` e si muove da solo da una all'altra.
+import { limita } from './corpo.js'
+
+const giuSci = [[0, 0, -1], [0, 0, -1]], avanti = [[-0.12, 0.15, -1], [0.12, 0.15, -1]]
+export const POSE = {
+  // al banco: gli sci riposano di fianco, i bastoni appoggiati al legno
+  banco: { a: [0, 0.94, 0.02], su: [0, 0.99, -0.12], fr: [0, -0.12, -0.99], m: [[-0.27, 1.1, -0.42], [0.25, 1.1, -0.42]], g: [[-0.9, -0.7, 0.3], [0.9, -0.7, 0.3]], p: [[-0.15, 0.13, 0.03], [0.17, 0.13, -0.05]], gi: avanti, sc: giuSci, as: [[-0.2, -0.95, 0.2], [0.2, -0.95, 0.2]], te: [-6, 0], via: 1 },
+  prende: { a: [0, 0.94, 0], su: [0.03, 0.98, -0.2], fr: [0.05, -0.2, -0.98], m: [[-0.27, 1.1, -0.42], [0.12, 1.14, -0.5]], g: [[-0.9, -0.7, 0.3], [0.9, -0.7, 0.3]], p: [[-0.15, 0.13, 0.03], [0.17, 0.13, -0.05]], gi: avanti, sc: giuSci, as: [[-0.2, -0.95, 0.2], [0.2, -0.95, 0.2]], te: [-16, 6], via: 1 },
+  brinda: { a: [0, 0.95, 0], su: [0, 1, -0.02], fr: [0, -0.02, -1], m: [[-0.28, 1.08, -0.4], [0.2, 1.5, -0.52]], g: [[-0.9, -0.7, 0.3], [0.8, -0.9, 0]], p: [[-0.15, 0.13, 0.03], [0.17, 0.13, -0.05]], gi: avanti, sc: giuSci, as: [[-0.2, -0.95, 0.2], [0.2, -0.95, 0.2]], te: [8, 0], via: 1 },
+  beve: { a: [0, 0.95, -0.02], su: [0, 0.99, 0.1], fr: [0, 0.1, -0.99], m: [[-0.28, 1.08, -0.38], [0.07, 1.5, -0.24]], g: [[-0.9, -0.7, 0.3], [0.95, -0.35, -0.25]], p: [[-0.15, 0.13, 0.03], [0.17, 0.13, -0.05]], gi: avanti, sc: giuSci, as: [[-0.2, -0.95, 0.2], [0.2, -0.95, 0.2]], te: [24, 0], via: 1 },
+  mangia: { a: [0, 0.93, 0.04], su: [0, 0.96, -0.28], fr: [0, -0.28, -0.96], m: [[-0.18, 1.1, -0.46], [0.07, 1.4, -0.36]], g: [[-0.9, -0.7, 0.3], [0.95, -0.4, 0]], p: [[-0.15, 0.13, 0.03], [0.17, 0.13, -0.05]], gi: avanti, sc: giuSci, as: [[-0.2, -0.95, 0.2], [0.2, -0.95, 0.2]], te: [-8, 0], via: 1 },
+  vassoio: { a: [0, 0.93, 0], su: [0, 1, 0.03], fr: [0, 0.03, -1], m: [[-0.2, 1.16, -0.4], [0.2, 1.16, -0.4]], g: [[-0.8, -0.9, 0.3], [0.8, -0.9, 0.3]], p: [[-0.12, 0.13, 0], [0.12, 0.13, 0]], gi: avanti, sc: giuSci, as: [[-0.2, -0.95, 0.2], [0.2, -0.95, 0.2]], te: [-4, 0], via: 1 },
+  // il finale: piegato sui bastoni, in ginocchio, la mano nella neve, disteso
+  sfinito: { a: [0, 0.74, 0.16], su: [0, 0.72, -0.69], fr: [0, -0.69, -0.72], m: [[-0.3, 0.86, -0.46], [0.3, 0.84, -0.46]], g: [[-0.9, 0, 0.3], [0.9, 0, 0.3]], p: [[-0.17, 0.13, 0], [0.17, 0.13, -0.03]], gi: avanti, sc: giuSci, as: [[-0.1, -0.98, -0.1], [0.1, -0.98, -0.1]], te: [-14, 0], via: 0 },
+  ginocchia: { a: [0, 0.47, 0.12], su: [0.05, 0.9, -0.43], fr: [0, -0.43, -0.9], m: [[-0.3, 0.42, -0.34], [0.32, 0.3, -0.36]], g: [[-0.9, 0.1, 0.4], [0.9, 0.1, 0.4]], p: [[-0.16, 0.13, 0.46], [0.17, 0.13, 0.42]], gi: [[-0.1, -0.5, -0.9], [0.1, -0.5, -0.9]], sc: [[0, -0.6, -0.8], [0, -0.6, -0.8]], as: [[-0.3, -0.7, 0.6], [0.3, -0.7, 0.6]], te: [-26, 8], via: 1 },
+  mano: { a: [0.03, 0.42, 0.16], su: [0.16, 0.5, -0.85], fr: [0.05, -0.85, -0.5], m: [[-0.24, 0.09, -0.5], [0.42, 0.09, -0.48]], g: [[-0.9, 0.4, 0.3], [0.9, 0.4, 0.3]], p: [[-0.16, 0.13, 0.48], [0.17, 0.13, 0.44]], gi: [[-0.1, -0.6, -0.8], [0.1, -0.6, -0.8]], sc: [[0, -0.6, -0.8], [0, -0.6, -0.8]], as: [[-0.4, -0.1, 0.9], [0.4, -0.1, 0.9]], te: [-18, 14], via: 1 },
+  steso: { a: [0.14, 0.17, 0.02], su: [0.36, 0.09, -0.93], fr: [0.32, -0.94, 0.02], m: [[-0.32, 0.08, -0.88], [0.72, 0.08, -0.52]], g: [[-1, 0.6, 0.2], [1, 0.5, 0.4]], p: [[-0.2, 0.13, 0.76], [0.26, 0.13, 0.55]], gi: [[-0.25, -0.1, -0.6], [0.8, 0.1, -0.6]], sc: [[-0.75, -0.25, 0.6], [0.8, -0.2, 0.55]], as: [[-0.6, 0.02, 0.8], [0.5, 0.02, 0.86]], te: [4, 52], via: 1 },
+}
+const sfuma = (x) => { const t = limita(x, 0, 1); return t * t * (3 - 2 * t) }
+const NOMI = ['a', 'su', 'fr', 'te'], COPPIE = ['m', 'g', 'p', 'gi', 'sc', 'as']
+const tieni = () => ({ a: [0, 0, 0], su: [0, 0, 0], fr: [0, 0, 0], te: [0, 0], ...Object.fromEntries(COPPIE.map((n) => [n, [[0, 0, 0], [0, 0, 0]]])), via: 0 })
+
+/** Il corpo che passa da una posizione all'altra. Memoria presa una volta sola. */
+export class Corpo3 {
+  constructor() { this.da = tieni(); this.ora = tieni(); this.a = null; this.t = 1; this.dura = 1; this.c = { k: 0, sganci: [0, 0], cadute: [0, 0], sciVia: [{ p: [0, 0, 0], giro: 0 }, { p: [0, 0, 0], giro: 0 }], astaVia: [{ p: [0, 0, 0], d: [0, -1, 0] }, { p: [0, 0, 0], d: [0, -1, 0] }], s: 0, t: 9, lato: 1, causa: 'riposo' } }
+  static copia(da, a) { for (const n of NOMI) for (let i = 0; i < da[n].length; i++) a[n][i] = da[n][i]; for (const n of COPPIE) for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) a[n][j][i] = da[n][j][i]; a.via = da.via }
+  /** Comincia ad andare verso una posizione, in `dura` secondi. */
+  vai(nome, dura = 0.5) { if (this.nome === nome) return; const B = POSE[nome]; if (!this.a) Corpo3.copia(B, this.ora); Corpo3.copia(this.ora, this.da); this.a = B; this.nome = nome; this.t = 0; this.dura = dura }
+  passo(dt) {
+    if (!this.a) return; this.t = Math.min(1, this.t + dt / this.dura); const k = sfuma(this.t), A = this.da, B = this.a, O = this.ora, f = (a, b) => a + (b - a) * k
+    for (const n of NOMI) for (let i = 0; i < O[n].length; i++) O[n][i] = f(A[n][i], B[n][i]); for (const n of COPPIE) for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) O[n][j][i] = f(A[n][j][i], B[n][j][i]); O.via = f(A.via, B.via)
+  }
+  /** Da dare allo sciatore. k: quanto la posizione prende il posto di quella sciata. */
+  caduto(k = 1) { const C = this.c, O = this.ora; C.k = k; for (const n of NOMI) C[n] = O[n]; for (const n of COPPIE) C[n] = O[n]; C.sganci[0] = C.sganci[1] = O.via; C.cadute[0] = C.cadute[1] = O.via; return C }
+  /** Dove riposano sci e bastoni quando non sono addosso: 'banco' o 'neve'. */
+  posa(dove) {
+    const C = this.c, n = dove === 'banco'
+    ;[[1.02, 0.012, 0.05], [1.16, 0.012, -0.02]].forEach((p, i) => { const q = n ? p : [i ? 0.75 : -0.7, 0.012, i ? 0.35 : -0.1]; C.sciVia[i].p = q; C.sciVia[i].giro = n ? 0.06 * (i ? 1 : -1) : i ? 0.9 : -0.5 })
+    ;[[-0.62, 1.12, -0.36], [-0.72, 1.12, -0.34]].forEach((p, i) => { C.astaVia[i].p = n ? p : [i ? 0.95 : -0.85, 0.045, i ? -0.3 : 0.1]; C.astaVia[i].d = n ? [-0.08 - 0.05 * i, -0.96, 0.27] : i ? [0.5, 0.01, 0.86] : [-0.3, 0.01, 0.95] })
+  }
+}
