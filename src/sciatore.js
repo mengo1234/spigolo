@@ -4,7 +4,8 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { limita } from './corpo.js'
 import { Atleta, atletiPronti } from './atleta.js'
-import { materiali, piede, bastone, casco, guanto, attrezziPronti, SNODO } from './attrezzi.js'
+import { casco, occhiali } from './caschi.js'
+import { materiali, piede, bastone, guanto, attrezziPronti, SNODO } from './attrezzi.js'
 const R = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const COSCIA = 0.44, TIBIA = 0.43, SUOLA = 0.13, TALLONE = 0.055 // la caviglia sta nel terzo posteriore dello scarpone
 const LUNGA = 1.11 // dal pugno al puntale del bastone
@@ -88,6 +89,11 @@ function piegaIn(a, c, l1, l2, polo) {
   return a.clone().addScaledVector(d, x).addScaledVector(n, h)
 }
 
+// Come stanno in testa il giocatore e il maestro, finché l'armadio non dice altro.
+export const TESTE = {
+  tu: { casco: { tipo: 'monte', colori: { base: '#eef1f4', riga: '#f08a12', terzo: '#3b5573', finitura: 'lucida', adesivi: 1, usura: 0.4 } }, occhiali: { tipo: 'sfera', colori: { fascia: '#17222f', filo: '#f08a12' } } },
+  maestro: { casco: { tipo: 'gara', colori: { base: '#b8141c', riga: '#f4f6f8', terzo: '#5e0a10', adesivi: 2, usura: 0.7 } }, occhiali: { tipo: 'cilindro', colori: { fascia: '#f1f3f5', scritta: '#16191e', filo: '#b8141c' } } },
+}
 const COLORI = {
   tu: { guanti: 0x22272e, giacca: 0xf08a12, spalle: 0x17222f, pantaloni: 0x2b3b52, filo: 0xeef1f5, scritta: 'SPIGOLO', casco: 0xf4f6f8, zaino: 0x243444, sci: ['#17222f', '#f08a12', '#eef2f6'], fianco: 0xb9640a },
   maestro: { guanti: 0x22272e, giacca: 0xc0161f, spalle: 0xeceef1, pantaloni: 0x262a31, filo: 0xf6f7f9, scritta: 'MAESTRO', casco: 0xb8141c, zaino: 0x8f0f16, sci: ['#b8141c', '#1a1a1a', '#ffffff'], fianco: 0x1a1a1a },
@@ -142,7 +148,7 @@ export class Sciatore {
     const testa = this.testa = new THREE.Group(); g.add(testa)
     agg(new THREE.SphereGeometry(0.102, 24, 18), new THREE.MeshStandardMaterial({ color: 0xd9a583, roughness: 0.7 }), testa).scale.set(0.86, 1.1, 0.95)
     const nero = new THREE.MeshStandardMaterial({ color: 0x14171b, roughness: 0.55 }), M = materiali(tipo)
-    testa.add(casco(M, C.casco, tipo === 'tu' ? 0xf08a12 : 0xf2f3f5))
+    this.acconcia(TESTE[tipo])
     // Zaino
     const z = this.zaino = new THREE.Group(); g.add(z)
     const zm = mat(C.zaino, { roughness: 0.7 })
@@ -177,12 +183,20 @@ export class Sciatore {
     this.applica(this.posa); if (this.fine) this.dettaglio(this.fine)
   }
 
+  /** Che cosa ha in testa: { casco: { tipo, colori }, occhiali: { tipo, colori, dove } }. Quello che non dici resta com'è; occhiali: null li toglie. */
+  acconcia(cosa = {}) {
+    const A = this.inTesta = { ...this.inTesta, ...cosa }, d = this.fine ?? 0, k = JSON.stringify([A, d]); if (k === this.chiaveTesta) return this; this.chiaveTesta = k
+    for (const o of this.capo ?? []) { this.testa.remove(o); o.traverse((m) => { m.geometry?.dispose(); if (m.material?.map?.isCanvasTexture && m.material.isMeshPhysicalMaterial) m.material.dispose() }) }
+    this.capo = [casco(A.casco.tipo, A.casco.colori, d)]; if (A.occhiali && A.casco.tipo !== 'visiera') this.capo.push(occhiali(A.occhiali.tipo, A.occhiali.colori, d, { casco: A.casco.tipo, dove: A.occhiali.dove }))
+    this.testa.add(...this.capo); return this
+  }
+
   /** Quanto è fine lo sciatore: 0 tutto, 1 telefoni medi, 2 telefoni deboli (meno triangoli, vernici semplici, niente grana e neve sulla tuta).
    *  Si può chiamare quando si vuole, anche prima che il modello sia arrivato. */
   dettaglio(livello = 0) {
-    this.fine = livello; const vernici = new Set()
+    this.fine = livello; this.acconcia(); const vernici = new Set()
     this.gruppo.traverse((o) => {
-      if (!o.isMesh || !o.geometry.attributes.normal) return
+      if (!o.isMesh || o.userData.finito || !o.geometry.attributes.normal) return
       const intera = o.userData.intera ??= o.geometry, passo = o.isSkinnedMesh ? 0 : [0, 0.005, 0.009][livello] // la tuta resta intera: diradata si aprirebbe nelle cuciture
       o.geometry = passo ? snella(intera, passo) : intera
       for (const m of [o.material].flat()) vernici.add(m)

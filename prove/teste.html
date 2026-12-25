@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=/src/stile.css><style>body{margin:0;overflow:hidden;background:#222}canvas{display:block;position:static!important}</style><canvas id=c></canvas>
+<script type=module>
+// Teste con casco e occhiali, da vicino, con la luce del gioco; e il controllo degli incastri. Si usa con: node prove/caschi.mjs
+import * as THREE from 'three'
+import '../src/scena.js'
+import { Aperto } from '../src/aperto.js'
+import { Sciatore, posaIdeale } from '../src/sciatore.js'
+import { Banco } from '../src/banco.js'
+import { trame } from '../src/sostanze.js'
+import * as K from '../src/caschi.js'
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76
+const A = { r, scena: new THREE.Scene() }; Aperto.prototype.luci.call(A); Aperto.prototype.cielo.call(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, 0.02, 500), SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
+Object.assign(A.sole.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5 }); A.sole.shadow.camera.updateProjectionMatrix(); A.sole.position.copy(SOLE).multiplyScalar(80)
+const T = new Banco(2); T.con('#e4eaf4', 'neve'); T.griglia(40, 40, (u, v) => [(u - 0.5) * 60, 0, (v - 0.5) * 60], { metri: [60, 60], rovescia: true }); s.add(T.maglia(false))
+await document.fonts.load('italic 800 40px "Barlow Condensed"'); trame(); await trame().userData.pronto
+const chi = { tu: new Sciatore('tu'), maestro: new Sciatore('maestro') }; for (const k in chi) { await chi[k].pronto; s.add(chi[k].gruppo); chi[k].gruppo.visible = false; chi[k].applica({ ...posaIdeale(0), piega: 12, bustoAvanti: 8, rotta: 0 }) }
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
+window.K = K
+/** celle: [{ n, chi, casco: [tipo, colori], occhiali: [tipo, colori, dove], v: [az (0 = di fronte), distanza, alzo, fov], fine, brina }] */
+window.foglio = (celle, colonne, w, h) => {
+  const F = document.createElement('canvas'), g = F.getContext('2d'); F.width = colonne * w; F.height = Math.ceil(celle.length / colonne) * h; r.setPixelRatio(1); r.setSize(w, h, false)
+  celle.forEach((q, i) => {
+    const S = chi[q.chi ?? 'tu']; for (const k in chi) chi[k].gruppo.visible = chi[k] === S; K.BRINA.value = q.brina ?? 0.12
+    S.gruppo.rotation.y = (q.gira ?? 0) * Math.PI / 180; S.fine = q.fine ?? 0; S.acconcia({ casco: { tipo: q.casco?.[0] ?? 'monte', colori: q.casco?.[1] ?? {} }, occhiali: q.occhiali === null ? null : { tipo: q.occhiali?.[0] ?? 'sfera', colori: q.occhiali?.[1] ?? {}, dove: q.occhiali?.[2] ?? 'occhi' } })
+    s.updateMatrixWorld(true); const t = S.testa.getWorldPosition(V()), [az, d, alzo = 0.05, fov = 30, su = -0.02] = q.v, a = (az + 180) * Math.PI / 180; c.fov = fov; c.aspect = w / h; c.updateProjectionMatrix(); c.position.set(t.x + Math.sin(a) * d, t.y + su + alzo * d, t.z + Math.cos(a) * d); c.lookAt(t.x, t.y + su, t.z); A.volta.position.copy(c.position); A.sole.target.position.copy(t); A.sole.position.copy(t).addScaledVector(SOLE, 30); A.sole.target.updateMatrixWorld(); r.render(s, c)
+    const X = (i % colonne) * w, Y = Math.floor(i / colonne) * h; g.drawImage(r.domElement, X, Y); if (q.n) { g.font = '600 15px sans-serif'; g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(X, Y + h - 22, g.measureText(q.n).width + 12, 22); g.fillStyle = '#fff'; g.fillText(q.n, X + 6, Y + h - 6) }
+  })
+  return F.toDataURL('image/jpeg', 0.92).split(',')[1]
+}
+window.chi = chi; window.THREE_ = THREE; window.pronto = true
+</script>
