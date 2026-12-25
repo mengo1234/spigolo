@@ -122,6 +122,7 @@ function materiali() {
     legno: legno([205, 138, 80]), vecchio: legno([156, 108, 72]), scuro: legno([98, 66, 42]), pietra: pietra(),
     intonaco: std(0xf1ece0, { roughness: 0.9 }), chiaro: legno([214, 168, 112]),
     neve: std(0xf2f6fc, { roughness: 0.93 }), ghiaccio: std(0xd8ecff, { roughness: 0.08, transparent: true, opacity: 0.7 }),
+    luce: std(0xf0b866, { roughness: 0.25, emissive: 0xffa43c, emissiveIntensity: 0.55 }),
     telaio: std(0xded8ca, { roughness: 0.6 }), vetro: std(0x22303f, { roughness: 0.05, metalness: 0.9, emissive: 0xffa552, emissiveIntensity: 0.07 }), tenda: std(0xc9bfa8, { roughness: 0.9, emissive: 0x6a4a20, emissiveIntensity: 0.25 }),
     ferro: std(0x2b3036, { metalness: 0.7, roughness: 0.4 }), rosso: std(0xa8201c, { roughness: 0.6 }), verde: std(0x2f6b45, { roughness: 0.6 }), azzurro: std(0x2a5585, { roughness: 0.6 }), tela: std(0xf0eee6, { roughness: 0.85, side: THREE.DoubleSide }),
     pelle: std(0xc8906a), pantaloni: std(0x1a1f29), casco: std(0xe9edf2, { roughness: 0.3 }), occhiali: std(0x0c1218, { roughness: 0.1, metalness: 0.8 }),
@@ -160,7 +161,8 @@ export function tetto(C, M, { lungo, mezzo, alzata, y, x = 0, z = 0, giro = 0, t
 
 /** Finestra con telaio, crociera, davanzale innevato e ante con il cuore. */
 export function finestra(C, M, x, y, z, w = 1, h = 1, ante = true) {
-  C.scatola(w + 0.2, h + 0.2, 0.1, M.telaio, x, y, z); C.scatola(w, h, 0.1, M.vetro, x, y, z + 0.035)
+  const accesa = Math.abs(Math.sin(x * 12.9 + y * 78.2 + z * 37.7) * 43758.5) % 1 > 0.62 // qualche stanza con la luce accesa
+  C.scatola(w + 0.2, h + 0.2, 0.1, M.telaio, x, y, z); C.scatola(w, h, 0.1, accesa ? M.luce : M.vetro, x, y, z + 0.035)
   C.scatola(w, h * 0.13, 0.012, M.tenda, x, y + h * 0.43, z + 0.09); for (const l of [-1, 1]) C.scatola(w * 0.09, h * 0.8, 0.012, M.tenda, x + l * w * 0.45, y - h * 0.02, z + 0.09)
   C.scatola(0.055, h, 0.04, M.telaio, x, y, z + 0.1); C.scatola(w, 0.055, 0.04, M.telaio, x, y, z + 0.1)
   C.scatola(w + 0.34, 0.1, 0.24, M.scuro, x, y - h / 2 - 0.13, z + 0.08); C.scatola(w + 0.3, 0.09, 0.2, M.neve, x, y - h / 2 - 0.04, z + 0.09, 0, 0, 0, 0.04)
