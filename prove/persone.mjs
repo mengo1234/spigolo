@@ -33,6 +33,7 @@ try {
       M.prepara(q.x, q.z); await M.pronto; M.prepara(q.x, q.z)
       sc.c.position.set(q.x, M.altezza(q.x, q.z) + 5, q.z + 10); await giro(q.x, q.y ?? 0, q.z, 3)
       for (let k = 0; k < 60 && (festa.pronta === false || (tipo === 'f' && !q.scena)); k++) { await dormi(500); await giro(q.x, q.y ?? 0, q.z, 1) }
+      const P = M.persone; if (P) { P.fretta = true; const vicino = () => P.gruppi.filter((g) => Math.hypot(g.G.matrixWorld.elements[12] - q.x, g.G.matrixWorld.elements[14] - q.z) < 26); for (let k = 0; k < 120 && !(vicino().length && vicino().every((g) => g.pronto)); k++) { await dormi(120); await giro(q.x, q.y ?? 0, q.z, 1) } }
       let X, Z, Y, rot = q.rot ?? 0
       if (tipo === 'f') { X = q.x + x * Math.cos(rot) + z * Math.sin(rot); Z = q.z - x * Math.sin(rot) + z * Math.cos(rot); Y = q.y } else {
         let T = S.R.extra.festa.terrazze?.get(n) // le persone del rifugio, nel suo sistema
@@ -44,7 +45,7 @@ try {
       const a = rot + az * Math.PI / 180, cx = X + Math.sin(a) * dist, cz = Z + Math.cos(a) * dist
       sc.c.fov = fov; sc.c.near = 0.1; sc.c.far = 32000; sc.c.up.set(0, 1, 0); sc.c.updateProjectionMatrix()
       sc.c.position.set(cx, Math.max(Y + su + alzo * dist, M.altezza(cx, cz) + 0.5), cz); sc.c.lookAt(X, Y + su, Z); sc.c.updateMatrixWorld()
-      for (let k = 0; k < tempo * 10; k++) { M.aggiorna(sc.c, { x: cx, y: Y, z: cz }, sc.t += 1 / 30); if (k % 10 === 0) await dormi(30) }
+      for (let k = 0; k < tempo * 14; k++) { M.aggiorna(sc.c, { x: cx, y: Y, z: cz }, sc.t += 1 / 30); if (k % 10 === 0) await dormi(30) }
       for (let k = 0; k < 400 && M.boschi?.coda?.length; k++) M.aggiorna(sc.c, { x: cx, y: Y, z: cz }, sc.t)
       sc.r.render(M.scena, sc.c); sc.r.info.autoReset = true
       return { tri: sc.r.info.render.triangles, ch: sc.r.info.render.calls }
