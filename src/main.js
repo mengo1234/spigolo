@@ -411,7 +411,7 @@ const GHIACCIO = { giacca: 0xbfe4ff, spalle: 0xf4fbff, pantaloni: 0x9ccdf0, filo
 function inCorsa(rif) {
   if (!rif) return ombra?.esci()
   S.ancora = null; ombra ??= new Ombra(scena, posaIdeale); if (S.demo) return
-  ombra.entra(rif, rif.mio ? GHIACCIO : { giacca: METALLO[rif.medaglia], spalle: 0x1c222b, pantaloni: 0x1c222b, filo: METALLO[rif.medaglia] })
+  ombra.entra(rif, rif.mio ? GHIACCIO : { giacca: METALLO[rif.medaglia], spalle: 0xf4f7fb, pantaloni: 0x1c222b, filo: METALLO[rif.medaglia] })
 }
 /** Di nuovo al cancelletto della stessa gara. */
 function rifai() {

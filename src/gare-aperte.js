@@ -207,6 +207,9 @@ export class GareAperte {
     return { o, lista }
   }
 
+  /** Quel punto è sul tracciato? Serve a tenere libera la pista mentre si corre. */
+  sopra(g, x, z) { for (let s = -10; s < g.lunga + 10; s += 7) { const P = this.posto(g, s); if (Math.hypot(x - P.x, z - P.z) < g.w / 2 + 3) return true } return false }
+
   /** Dove sei lungo la gara: distanza percorsa e scostamento di lato. */
   proietta(g, x, z, da) {
     let meglio = null
