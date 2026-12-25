@@ -142,7 +142,7 @@ export class Sciatore {
     const testa = this.testa = new THREE.Group(); g.add(testa)
     agg(new THREE.SphereGeometry(0.102, 24, 18), new THREE.MeshStandardMaterial({ color: 0xd9a583, roughness: 0.7 }), testa).scale.set(0.86, 1.1, 0.95)
     const nero = new THREE.MeshStandardMaterial({ color: 0x14171b, roughness: 0.55 }), M = this.M = materiali(tipo)
-    testa.add(casco(M, C.casco, tipo === 'tu' ? 0xf08a12 : 0xf2f3f5))
+    testa.add(this.casco = casco(M, C.casco, tipo === 'tu' ? 0xf08a12 : 0xf2f3f5))
     // Zaino
     const z = this.zaino = new THREE.Group(); g.add(z)
     const zm = mat(C.zaino, { roughness: 0.7 })
@@ -361,6 +361,7 @@ export class Sciatore {
     this.punti = { cav, ginocchia, ank, anche, petto, gomiti, manine, testa: this.testa.position }
     const A = this.atleta, polsi = manine, avambracci = [0, 1].map((i) => manine[i].clone().sub(gomiti[i]).normalize())
     if (A) {
+      A.coperto.value = this.casco.visible ? 1 : 0
       const versi = C && k > 0.999 ? null : [0, 1].map((i) => { const l = i ? 'D' : 'S', w = 1 - limita(p.presa?.[i] ?? 0, 0, 1) - k; return w <= 0.001 ? null : { w, sopra: dirB(B['sopra' + l]), sotto: dirB(B['sotto' + l]) } })
       A.applica({ versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.addosso, pende: limita((p.spigolo ?? 0) / 60, -1, 1) * 0.6 * (1 - k), molle: p.dondolo && { x: (p.dondolo[0].x + p.dondolo[1].x) / 2, z: (p.dondolo[0].z + p.dondolo[1].z) / 2 } })
       this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
