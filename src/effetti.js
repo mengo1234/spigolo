@@ -48,7 +48,9 @@ export class Effetti {
       if (k > 0.2) { this.colpo = this.botta = k; for (const f of piedi) this.scoppio(f, Math.round(12 * k), Math.round(48 * k), cx * v * 0.42, cz * v * 0.42, 0.55 + 0.5 * k) }
     }
     // ───── la traccia
-    this.tr.aggiungi(piedi, dir, { largo: Math.min(1, sk * 0.8 + der * 1.15 + uova * 0.3), fresca: fr, spigolo: d.spigolo / 55, botta: this.botta })
+    const storti = Math.abs(dir.x * cz - dir.z * cx); this.fascia = storti > 0.26 ? (this.fascia ?? 0.2) + (0.84 * storti + 0.1 - (this.fascia ?? 0.2)) * (1 - Math.exp(-dt * 14)) : null
+    if (this.fascia) this.tr.aggiungi([piedi[0].clone().lerp(piedi[1], 0.5)], dir.clone().set(cx, 0, cz), { largo: Math.min(1, 0.35 + storti * 0.8), fresca: fr, spigolo: d.spigolo / 55, botta: this.botta, mezza: this.fascia }) // sci di traverso: una fascia raschiata, larga quanto sono lunghi
+    else this.tr.aggiungi(piedi, dir, { largo: Math.min(1, sk * 0.8 + der * 1.15 + uova * 0.3), fresca: fr, spigolo: d.spigolo / 55, botta: this.botta })
     if (v < 0.6) return this.colpo
 
     const gelo = d.gelo ?? 0, duro = (1 - fr * 0.6) * (1 - 0.55 * gelo) // sul ghiaccio la lamina morde poco
@@ -89,12 +91,12 @@ export class Effetti {
     // ───── neve fresca: gli scarponi la spaccano, si alza una nuvola pesante che resta dietro; in curva va a muro
     if (fr > 0.05) {
       const q = fr * liscio(1.5, 9, v) * (1 - 0.45 * uovo) * (1 + 0.8 * limita(d.sprofonda ?? 0, 0, 1.5)) // quando affondi ne sposti di più
-      for (let i = quante(46 * q * (1 + 1.3 * e), dt); i > 0; i--) {
+      for (let i = quante(64 * q * (1 + 1.3 * e), dt); i > 0; i--) {
         // le nuvole si aprono ai lati: in mezzo il solco dietro di te resta in vista
         const f = piedi[i & 1], a = tra(0.1, 1.1), x = f.x - dir.x * a, z = f.z - dir.z * a, fuori = (i & 1 ? 1 : -1) * tra(0.5, 1.9) + lato * e * tra(0, 4), y = M.altezza(x, z)
         sp.lancia(x, y + 0.12, z, cx * v * tra(0.4, 0.68) - dir.z * fuori, tra(0.3, 1.3 + 2.4 * e) * (1 - 0.45 * uovo), cz * v * tra(0.4, 0.68) + dir.x * fuori, 0.13 + 0.09 * q + 0.08 * e, NUVOLA, y - 0.03, 0.7)
       }
-      for (let i = quante(80 * q, dt); i > 0; i--) {
+      for (let i = quante(120 * q, dt); i > 0; i--) {
         const f = piedi[i & 1], fuori = (i & 1 ? 1 : -1) * tra(0.4, 2.2) + lato * e * tra(0, 4)
         sp.lancia(f.x - dir.x * tra(-0.4, 0.8), f.y + 0.12, f.z - dir.z * tra(-0.4, 0.8), cx * v * tra(0.5, 0.8) - dir.z * fuori, tra(1, 3.6), cz * v * tra(0.5, 0.8) + dir.x * fuori, tra(0.03, 0.08), GRANELLO, f.y - 0.2)
       }

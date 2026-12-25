@@ -118,7 +118,8 @@ export function passoTavola(d, m, dt) {
   th = giro(th); const beta = giro(th - corsa), larga = Math.abs(beta)
 
   d.x += Math.sin(corsa) * v * dt; d.z -= Math.cos(corsa) * v * dt; d.v = v; d.rotta = th; d.moto = corsa // la direzione vera, anche quando la differenza è troppo piccola per mostrarla
-  d.corsa = larga > 0.02 && !(v < 0.2 && tr < 0.05) ? corsa : undefined
+  if (v < 0.6 && tr > 0.5 && G > 0.04) corsa += limita(giro(massima - corsa), -dt * 2.6, dt * 2.6) // fermo di traverso si guarda a valle, e la camera con te
+  d.corsa = Math.abs(giro(th - corsa)) > 0.02 && !(v < 0.2 && tr < 0.05) ? corsa : undefined
   d.sbando = d.aria ? 0 : limita(Math.abs(vn) / 4, 0, 1); d.spazza = 0
   d.derapata = d.aria ? 0 : Math.sign(beta) * liscio(0.3, 1.25, Math.min(larga, Math.PI - larga)) // per spruzzi, suono e camera
   d.giro += (giro(corsa - prima) / dt - d.giro) * Math.min(1, dt * 14)

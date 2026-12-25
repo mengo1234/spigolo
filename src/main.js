@@ -142,7 +142,7 @@ function cambia() {
   }, () => { rientra(); if (document.body.classList.contains('cartina')) disegnaCartina() })
 }
 $('opzScelta').onclick = $('pausaScelta').onclick = () => { if (S?.fase === 'pausa' && S.giro) cambia() }
-const equipaggia = () => { S.d.attrezzo = io.attrezzo ?? 'sci'; S.d.guardia = io.guardia ?? 'regular'; S.d.fakie = false; trick.togli(S.d); scena.inPiedi = io }
+const equipaggia = () => { const T = S.fianco && (S.fianco.F > 0 ? ['Talloni', 'Punte'] : ['Punte', 'Talloni']); $('peso').children[0].textContent = T?.[0] ?? 'SX'; $('peso').children[2].textContent = T?.[1] ?? 'DX'; S.d.attrezzo = io.attrezzo ?? 'sci'; S.d.guardia = io.guardia ?? 'regular'; S.d.fakie = false; trick.togli(S.d); scena.inPiedi = io }
 const levette = (si) => { S.leva = si; comandi.accendi(si); scena.libera = si ? comandi.camera : null; S.R.extra.giochi.cubi.segna = () => comandi.segna(); if (si) S.salto = S.fianco = null }
 const comandi = new Comandi({
   dove: $('sci'), stato: () => (document.body.dataset.schermo === 'sci' && S?.fase === 'scia' && S.leva ? 'gioca' : 'menu'),
@@ -166,7 +166,7 @@ async function avvia(lezione, demo = false) {
   if (lezione.tipo === 'libero') apriRacines().catch(() => {})
   if (!demo && lezione.tipo === 'libero' && io.modo === 'joystick') { S.leva = true; return partenza() } // niente fotocamera
   if (demo) { S.pilota = lezione.tipo === 'libero' ? giretto() : pilota(); return partenza() }
-  schermo('prepara'); $('sagoma').classList.remove('ok'); $('grandeSpecchio').getContext('2d').clearRect(0, 0, 1e5, 1e5)
+  schermo('prepara'); $('sagoma').classList.remove('ok'); $('sagoma').querySelector('use').setAttribute('href', S.fianco ? '#i-fianco' : '#i-persona'); $('grandeSpecchio').getContext('2d').clearRect(0, 0, 1e5, 1e5)
   const primaVolta = io.sicuro !== giornoDi() // una volta al giorno: spazio e riscaldamento
   guida(primaVolta ? 'Fai spazio' : 'Un attimo', primaVolta ? 'Due metri liberi, niente tappeti' : 'Consenti la fotocamera', 0, '', 'camera')
   try {
@@ -196,7 +196,7 @@ function chiudi() { comandi.accendi(false); if (scena) scena.libera = null; ombr
 
 // ───────── Preparazione: inquadratura e calibrazione, senza toccare lo schermo
 // `segno` sceglie la freccia sopra l'immagine e la figurina nell'anello.
-const FIGURE = { camera: 'foto', dritto: 'persona', sci: 'sci', bene: 'sci', lato: 'persona' }
+const FIGURE = { camera: 'foto', dritto: 'persona', sci: 'sci', bene: 'sci', lato: 'persona', fianco: 'fianco' }
 function guida(t, p, perc, n = '', segno = '') {
   if ($('gTitolo').textContent !== t) $('gTitolo').textContent = t
   if ($('gTesto').textContent !== p) $('gTesto').textContent = p

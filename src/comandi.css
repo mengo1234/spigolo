@@ -58,3 +58,4 @@ body:not([data-leva=tocco]) #leve :is(.leva, .bottoni) { display: none }
 /* il riquadro della gara: in basso, mai sopra chi scia */
 .leva #garaBox { bottom: calc(18px + var(--giu)); top: auto }
 @media (orientation: portrait) { .leva #garaBox { bottom: calc(clamp(118px, 34vmin, 184px) + 44px + var(--giu)) } }
+#gIco[href="#i-fianco"] { fill: #fff }

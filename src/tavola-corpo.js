@@ -43,7 +43,7 @@ export class CorpoTavola {
     const g = this.grezze(c), a = this.dritto, b = this.posa ?? a; if (!a) return null
     this.segui(c, d, dt); const F = this.F, piega = Math.max(0, g.ginocchio - Math.min(a.ginocchio, 30))
     const k = limita(piega / Math.max(12, b.ginocchio - Math.min(a.ginocchio, 30)), 0, 2.2), atteso = (n) => a[n] + (b[n] - a[n]) * k // piegandosi il bacino va indietro da solo: quello non è un tallone
-    const pende = g.pende - atteso('pende'), bacino = g.bacino - atteso('bacino'), segnale = pende + 0.22 * bacino, amp = segnale * F > 0 ? this.ampiezza.punte : this.ampiezza.talloni, y = limita(segnale / amp, -1.8, 1.8), x = y - limita(y, -0.07, 0.07)
+    const pende = g.pende - atteso('pende'), bacino = g.bacino - atteso('bacino'), segnale = pende + 0.22 * bacino, amp = segnale * F > 0 ? this.ampiezza.punte : this.ampiezza.talloni, y = limita(segnale / (amp * (1 + 0.5 * Math.max(0, k - 1))), -1.8, 1.8), x = y - limita(y, -0.07, 0.07)
     this.segnale = segnale
     const apre = g.apre - b.apre, gira = Math.asin(limita(apre / 0.8, -1, 1)) * G, tr = liscio(0.3, 0.62, Math.abs(apre)), chino = Math.abs(g.chino - a.chino)
     const h = this.cambia > 0 || this.gira ? 0 : x * 13, mano = (l) => { const w = c.w, po = w[P['polso' + l]], sp = w[P['spalla' + l]], davanti = (l === 'S') === (F > 0); return { ...g['mano' + l], larga: (davanti ? 1 : -1) * (po.f - sp.f) / 0.5 } } // «larga» = verso la punta o verso la coda
@@ -73,7 +73,7 @@ export class CorpoTavola {
   prepara(c, dt, { guida, dici, voce, suono, conto, fatto }) {
     const g = this.grezze(c), ora = performance.now(), pronto = ora > (this.attendi ?? 0), V = this.campioni
     const fermo = () => { const q = V[Math.max(0, V.length - 12)]; return !q || (Math.abs(q.pende - g.pende) < 2.5 && Math.abs(q.cx - g.cx) < 0.05 && Math.abs(q.ginocchio - g.ginocchio) < 9) }
-    if (!this.diLato(c)) { guida('Mettiti di fianco', 'Una spalla verso il telefono', 0, '', 'lato'); dici('lato', 'Mettiti di fianco, con una spalla verso il telefono e i piedi larghi'); this.campioni = []; this.ok = 0; if (this.passo !== 'inquadra') this.passo = 'inquadra'; return }
+    if (!this.diLato(c)) { guida('Mettiti di fianco', 'Una spalla verso il telefono', 0, '', 'fianco'); dici('lato', 'Mettiti di fianco, con una spalla verso il telefono e i piedi larghi'); this.campioni = []; this.ok = 0; if (this.passo !== 'inquadra') this.passo = 'inquadra'; return }
     if (this.passo === 'inquadra') { this.ok += dt; guida('Perfetto, fermo lì', 'Ti vedo tutto', this.ok / 0.9 * 100, '', 'bene'); if (this.ok > 0.9) { this.passo = 'dritto'; this.campioni = []; this.voti = 0; this.attendi = ora + 2600; suono.bene(); voce.di('Ti vedo. Stai dritto, piedi larghi, e guarda lo schermo') } return }
     if (this.passo === 'dritto') {
       guida('Stai dritto', 'Piedi larghi, guarda lo schermo', V.length / 26 * 100, '', 'dritto'); if (!pronto) return
@@ -81,7 +81,7 @@ export class CorpoTavola {
       if (V.length >= 26) { this.calibraDritto(V); this.guardia = this.voti < 0 ? 'goofy' : 'regular'; this.passo = 'posa'; this.campioni = []; this.attendi = ora + 2600; suono.bene(); voce.di('Bene. Ora piega le gambe, come sulla tavola') }
       return
     }
-    const piega = Math.max(0, g.ginocchio - Math.min(this.dritto.ginocchio, 30)); guida('Come sulla tavola', 'Gambe piegate, mani basse', V.length / 26 * 100, '', 'lato'); if (!pronto) return
+    const piega = Math.max(0, g.ginocchio - Math.min(this.dritto.ginocchio, 30)); guida('Come sulla tavola', 'Gambe piegate, mani basse', V.length / 26 * 100, '', 'fianco'); if (!pronto) return
     if (piega < 18) { this.campioni = []; dici('piega', 'Piega di più le ginocchia'); return } if (piega > 88) { this.campioni = []; dici('su', 'Risali un poco'); return }
     if (fermo()) V.push(g); else this.campioni = []
     if (V.length >= 26) { this.calibraPosa(V); this.salto = new Salto(this.dritto); fatto(this, piega); conto() }

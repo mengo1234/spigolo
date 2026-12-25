@@ -89,11 +89,11 @@ export function sciaTavola(fx, dt, d, centro, dir, uovo = 0) {
   // ── nella fresca: la punta spacca la neve in due ali e in curva il corpo sparisce dietro un muro bianco
   if (fr > 0.05) {
     const M = fx.mondo, q = fr * liscio(1.5, 9, v) * (1 - 0.4 * uovo), giu = 1 + limita(d.sprofonda ?? 0, 0, 1.5)
-    for (let i = quante(58 * q * giu * (1 + 1.7 * e + beta), dt); i > 0; i--) {
+    for (let i = quante(88 * q * giu * (1 + 1.7 * e + beta), dt); i > 0; i--) {
       const a = tra(-0.9, 1), l = Math.random() < 0.5 - 0.42 * e * lato ? 1 : -1, x = centro.x + dir.x * a * MEZZA + destra.x * l * 0.16, z = centro.z + dir.z * a * MEZZA + destra.z * l * 0.16, y = M.altezza(x, z), fuori = l * tra(0.5, 2) - lato * e * tra(0, 4.6)
       sp.lancia(x, y + 0.12, z, cx * v * tra(0.4, 0.7) + destra.x * fuori, tra(0.4, 1.5 + 3 * e) * (1 - 0.4 * uovo), cz * v * tra(0.4, 0.7) + destra.z * fuori, 0.14 + 0.1 * q + 0.1 * e, NUVOLA, y - 0.03, 0.75)
     }
-    for (let i = quante(110 * q * giu, dt); i > 0; i--) { const a = tra(-0.6, 1), l = Math.random() < 0.5 ? 1 : -1, fuori = l * tra(0.4, 2.4) - lato * e * tra(0, 4.6), x = centro.x + dir.x * a * MEZZA, z = centro.z + dir.z * a * MEZZA; sp.lancia(x, centro.y + 0.12, z, cx * v * tra(0.5, 0.85) + destra.x * fuori, tra(1, 4), cz * v * tra(0.5, 0.85) + destra.z * fuori, tra(0.03, 0.085), GRANELLO, centro.y - 0.2) }
+    for (let i = quante(180 * q * giu, dt); i > 0; i--) { const a = tra(-0.6, 1), l = Math.random() < 0.5 ? 1 : -1, fuori = l * tra(0.4, 2.4) - lato * e * tra(0, 4.6), x = centro.x + dir.x * a * MEZZA, z = centro.z + dir.z * a * MEZZA; sp.lancia(x, centro.y + 0.12, z, cx * v * tra(0.5, 0.85) + destra.x * fuori, tra(1, 4), cz * v * tra(0.5, 0.85) + destra.z * fuori, tra(0.03, 0.085), GRANELLO, centro.y - 0.2) }
   }
   // il piede che spinge calcia via un po' di neve
   if ((d.piedeFuori ?? 0) > 0.6 && d.passata > 0.32 && d.passata < 0.5) for (let i = quante(60, dt); i > 0; i--) sp.lancia(centro.x + tra(-0.3, 0.3) - dir.x * 0.4, centro.y + 0.04, centro.z + tra(-0.3, 0.3) - dir.z * 0.4, -dir.x * tra(0.4, 1.4), tra(0.3, 1), -dir.z * tra(0.4, 1.4), tra(0.02, 0.045), GRANELLO, centro.y - 0.05)
