@@ -28,6 +28,7 @@ try {
     })
     for (let i = 0; i < (v[10] ?? 8); i++) {
       await p.evaluate((dt) => { const { sc, M, P, lontano } = window.__film; const n = Math.max(1, Math.round(dt * 30)); for (let k = 0; k < n; k++) P.passo(dt / n, sc.c, lontano); sc.r.render(M.scena, sc.c) }, i ? v[9] ?? .25 : .001)
+      if (v[12]) await p.evaluate(`{ const { g, P, q, vivo, chi } = window.__qui, { sc, M } = window.__film; ${v[12]}; sc.r.render(M.scena, sc.c) }`) // la camera che segue
       await p.screenshot({ path: `${cartella}/${nome}-${String(i).padStart(2, '0')}.jpg`, quality: 88, type: 'jpeg' })
     }
     console.log(nome)
