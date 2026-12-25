@@ -1,0 +1,40 @@
+// I movimenti dell'attore per le registrazioni. Ognuno comincia dritto con le mani avanti (1,5 s) e poi in posizione da sci (fino a 4 s): è la calibrazione.
+const PREMESSA = `const liscia=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-a)));return k*k*(3-2*k)}, SU={sopraS:[-0.42,-0.78,0.46],sottoS:[0.02,0.12,0.99],sopraD:[0.42,-0.78,0.46],sottoD:[-0.02,0.12,0.99]};
+const passa=(k)=>({piega:4+46*k,bustoAvanti:2+25*k,braccia:structuredClone(SU)}); if(t<4)return passa(liscia(1.5,2.3,t)); t-=4; const onda=(hz)=>Math.sin(2*Math.PI*hz*t)*liscia(0,0.4,t), gradini=(v,d=1.1,m=0.3)=>{const i=Math.min(v.length-1,Math.floor(t/d)),k=liscia(0,m,t-i*d);return (v[i-1]??v[0])+(v[i]-(v[i-1]??v[0]))*k};`
+export const INIZIO = 4000 // ms: da qui in poi conta
+const c = (corpo) => `${PREMESSA} ${corpo}`
+const misto = c(`if(t<4)return{piega:50+6*onda(0.7)}; t-=4; if(t<4)return{piega:50+22*onda(0.7)}; t-=4; if(t<4)return{piega:50,spigolo:8*onda(0.6),angolazione:5.6*onda(0.6)}; t-=4; return{piega:50+10*onda(0.4),spigolo:20*onda(0.5),angolazione:14*onda(0.5)}`)
+export const COPIONI = {
+  fermo: { sec: 9, copione: c('return{piega:45}') },
+  'piega ±22': { sec: 11, copione: c('return{piega:50+22*onda(0.7)}') },
+  'piega ±6': { sec: 11, copione: c('return{piega:50+6*onda(0.7)}') },
+  'piega ±3': { sec: 11, copione: c('return{piega:50+3*onda(0.9)}') },
+  'inclina ±22': { sec: 11, copione: c('return{piega:50,spigolo:22*onda(0.6),angolazione:15*onda(0.6)}') },
+  'inclina ±8': { sec: 11, copione: c('return{piega:50,spigolo:8*onda(0.6),angolazione:5.6*onda(0.6)}') },
+  'inclina ±3': { sec: 11, copione: c('return{piega:50,spigolo:3*onda(0.7),angolazione:2*onda(0.7)}') },
+  'scatti piega': { sec: 17, copione: c('return{piega:gradini([45,51,45,51,45,39,45,55,45,51,45,39],1.05,0.12)}') },
+  'scatti inclina': { sec: 17, copione: c('const v=gradini([0,5,0,-5,0,5,0,-8,0,8,0,-5],1.05,0.12);return{piega:50,spigolo:v,angolazione:v*0.7}') },
+  'gradi di piega': { sec: 16, copione: c('return{piega:gradini([50,8,18,30,42,55,68,80,92,102],1.2)}') },
+  'busto avanti': { sec: 12, copione: c('return{piega:gradini([50,50,50,50,30,30,70],1.1),bustoAvanti:gradini([27,8,40,55,10,40,50],1.1)}') },
+  'curve ferme': { sec: 15, copione: c('const v=gradini([0,10,-10,20,-20,28,-28,20,-20],1.2),g=gradini([0,1,1,1,1,1,1,0,0],1.2);return{piega:50,spigolo:v,angolazione:v*0.7*g}') },
+  'un piede': { sec: 17, copione: c('const v=gradini([0,0.06,0,-0.06,0,0.12,0,-0.12,0,0.25,0,-0.25],1.05,0.25);return{piega:45,alzaS:Math.max(0,v),alzaD:Math.max(0,-v)}') },
+  braccia: { sec: 12, copione: c('const k=onda(0.8);return{piega:45,braccia:{sopraS:[-0.42,-0.6+0.4*k,0.46],sottoS:[0.02,0.12+0.5*k,0.9],sopraD:[0.42,-0.6-0.4*k,0.46],sottoD:[-0.02,0.12-0.5*k,0.9]}}') },
+  // otto lanci, una mano e poi l'altra: caricata in alto, scatto in due decimi, ritorno
+  lanci: { sec: 21, copione: c('const i=Math.floor(t/2),u=t-i*2,l=i%2?"S":"D",sg=i%2?-1:1,K=[[0,0.42,-0.78,0.46,-0.02,0.12,0.99],[0.3,0.42,-0.78,0.46,-0.02,0.12,0.99],[0.5,0.75,0.4,-0.35,0.1,0.97,-0.2],[0.95,0.75,0.4,-0.35,0.1,0.97,-0.2],[1.02,0.6,0.35,0.5,0.05,0.6,0.8],[1.09,0.3,0,0.95,0,-0.1,1],[1.16,0.12,-0.6,0.8,0,-0.65,0.75],[1.5,0.12,-0.6,0.8,0,-0.65,0.75],[1.75,0.42,-0.78,0.46,-0.02,0.12,0.99],[9,0.42,-0.78,0.46,-0.02,0.12,0.99]];let j=0;while(u>=K[j+1][0])j++;const a=K[j],b=K[j+1],k=(u-a[0])/(b[0]-a[0]),q=a.map((v,n)=>v+(b[n]-v)*k),B={...SU};if(i<8){B["sopra"+l]=[q[1]*sg,q[2],q[3]];B["sotto"+l]=[q[4]*sg,q[5],q[6]]}return{piega:45,braccia:B}') },
+  testa: { sec: 12, copione: c('return{piega:45,testaG:30*onda(0.5)}') },
+  salto: { sec: 10, copione: c('const u=(t%1.5)-0.8,v=u>0&&u<0.42?0.2*4*(u/0.42)*(1-u/0.42):0;return{piega:u<0&&u>-0.3?50+20*liscia(-0.3,-0.1,u):v>0?15:45,y:v}') },
+  esce: { sec: 14, condizioni: { dist: 2.6 }, copione: c('const x=2.3*liscia(1,2.2,t)-2.3*liscia(3.4,4.6,t)-1.35*liscia(6,7,t)+1.35*liscia(8,9,t);return{piega:45,x}') },
+  'gente dietro': { sec: 18, condizioni: { dietro: true }, copione: c('return{piega:50+6*onda(0.5)}') },
+  'copre e torna': { sec: 14, condizioni: { dietro: true }, copione: c('const x=t<2?0:t<2.6?3.2*liscia(2,2.6,t):t<6?3.2:3.2*(1-liscia(6,6.6,t));return{piega:45,x}') },
+  misto: { sec: 20, copione: misto },
+  'misto 60': { sec: 20, fps: 60, copione: misto },
+  bambino: { sec: 20, condizioni: { altezza: 0.78, dist: 2.3, alto: 0.8 }, copione: misto },
+  'alto e largo': { sec: 20, condizioni: { altezza: 1.1, largo: 1.12, dist: 3.4 }, copione: misto },
+  'a 2 metri': { sec: 20, condizioni: { dist: 2.35, verticale: true, alto: 0.9 }, copione: misto },
+  'a 4 metri': { sec: 20, condizioni: { dist: 4 }, copione: misto },
+  'di sbieco': { sec: 20, condizioni: { giro: 20 }, copione: misto },
+  buio: { sec: 20, condizioni: { luce: 0.22, grana: 0.35, mosso: 0.45 }, copione: misto },
+  'vestiti larghi': { sec: 20, condizioni: { vestiti: true }, copione: misto },
+  'avanti e indietro': { sec: 17, copione: c('return{piega:50+6*onda(0.7),z:gradini([0,-0.1,0,0.1,0.2,0,-0.2,0],1.6,0.5)}') }, // verso il telefono e via
+  'telefono a terra': { sec: 20, condizioni: { alto: 0.25, mira: 0.9, dist: 2.8, verticale: true }, copione: misto },
+}

@@ -16,7 +16,7 @@ Piste del gioco in `src/piste.js`; il salto vero si riconosce in `src/salto.js`.
 **Impianti** (`src/stazioni.js` stazioni una per una, `src/impianti.js` piloni e movimento, `src/veicoli.js` seggiole e cabine, `src/funi.js` funi, `src/arredo.js` reti, portali, cartelli e cannoni): le quattordici stazioni sono rifatte guardando foto pubbliche e panoramiche a 360° (gusci, colori, tetti, casotti, paraventi); la posizione dei casotti e gli arredi minori sono verosimili. Zoccoli, staccionate e neve seguono il terreno vero: ogni stazione riceve `suolo(x, z)` e `corda(z)`. I veicoli fanno un anello solo: in linea vanno a passo costante, in stazione rallentano, girano e riaccelerano; le pulegge girano con la fune e le rulliere si piegano come lei. Sotto chi sale c'è sempre la sua seggiola o cabina. Le stesse linee valgono per le gare. I piloni stanno dove sono davvero (`src/linea.js`, dai punti delle linee di OpenStreetMap con `strumenti/piloni.py`, ODbL); le loro altezze sono calcolate sul terreno, come la posizione dei cannoni. Chi sale, chi scende e l'addetto si muovono (`src/figuranti.js`); la salita vista dal sedile, il dondolio e l'arrivo sono in `src/salita.js`. Paline, corde e reti ai bordi delle piste: `src/bordi.js` (arancione in punta a destra, si piegano e cadono se le prendi). Lungo la strada del passo ci sono le reti paramassi e, dietro la Panorama-Hütte, il guardrail (`src/paramassi.js`; posizione delle reti verosimile, dove la scarpata è alta). Da lontano la fune si assottiglia e la riga di colore dei bordi svanisce. Le distanze a cui si disegna ogni cosa stanno tutte in `src/misure.js`. `node prove/salite.mjs` fa una salita intera su tutti e sette gli impianti. A Racines-Giovo il salone di vetro a monte sta dall'altra parte rispetto al vero, perché le piste del gioco sono più larghe.
 
 **Il paese e i rifugi al loro posto** (`src/paese.js`): ai piedi della cabinovia ci sono Racines di Dentro con la parrocchiale di Sant'Andrea, alberghi, case, masi e stalle, la chiesetta sotto il passo, le strade (compresa la statale del Giovo coi tornanti) e i parcheggi con le macchine. Posizioni, misure e versi sono letti dalle mappe viste dall'alto; facciate, colori e altezze sono disegnati da noi e approssimati (le case secondarie sono tipi ripetuti, non ritratti). Ogni rifugio ha il suo punto e il verso del davanti veri (`POSTI`), spostato di pochi metri dove la pista del gioco lo prenderebbe dentro. La Rinneralm oggi è il Summit Mountain Club.
-**Edifici pezzo per pezzo**: `src/edile.js` è la cassetta degli attrezzi (muri con finestre incassate, balconi, tetti con la neve spessa, legno e pietra dipinti dal codice), `src/rifugi-veri.js` i quattordici rifugi, `src/case-segni.js` una scheda per ogni casa del paese vista in Street View (piani, tetto, colori, balconi), `src/casa.js` che la monta, `src/quartiere.js` che da vicino scambia le case semplici con quelle montate, `src/chiesa.js`, `src/auto.js`, `src/appoggio.js` (neve contro i muri, vialetti, ombra al piede). Le case senza scheda hanno contorno vero e aspetto inventato.
+**Edifici pezzo per pezzo**: `src/edile.js` è la cassetta degli attrezzi (muri con finestre incassate, balconi, tetti con la neve spessa, legno e pietra dipinti dal codice), `src/rifugi-veri.js` i quattordici rifugi, `src/case-segni.js` una scheda per ogni casa del paese vista in Street View (piani, tetto, colori, balconi), `src/casa.js` che la monta, `src/quartiere.js` che da vicino scambia le case semplici con quelle montate, `src/biglietteria.js` la sala degli sportelli accanto alla cabinovia, `src/disegni.js` insegne, lavagne e intagli, `src/chiesa.js`, `src/auto.js`, `src/appoggio.js` (neve contro i muri, vialetti, ombra al piede). Le case senza scheda hanno contorno vero e aspetto inventato. Le distanze a cui compaiono i particolari stanno in `DISTANZE` (`edile.js`) e `DISTANZE_PAESE` (`quartiere.js`). Piazzali in piano (`PIAZZE`), rifugi col piazzale più in basso (`piane`) o infilati nel pendio (`dietro`) si descrivono in `src/paese.js`.
 
 **Racines aperta** (`src/aperto.js`, `src/libero.js`, dati in `public/racines` da `strumenti/aperto.py`): tutta la skiarea sul rilievo vero, si scia dove si vuole e gli impianti riportano in cima.
 Veri: terreno (5 m vicino, 25, 50 e 100 m le montagne lontane), tracciati e colori delle piste, linee degli impianti, posizione e nome dei rifugi, contorni dei boschi (OpenStreetMap: `Spigolo-dati/lavoro/boschi.py`), contorni degli edifici del paese (`Spigolo-dati/lavoro/edifici.py` poi `node strumenti/edifici.mjs`); tipo e colori delle case a occhio.
@@ -58,11 +58,17 @@ In copertina c’è solo «Entra», che porta nel mondo aperto di Racines. La Sc
 **Guida** (`src/guida.js`): rete di piste e impianti, una meta sola alla volta con freccia e metri. Chi resta fermo o fuori pista viene riportato. `src/aiuto.js` rende le cose più facili dopo ogni caduta e torna indietro sciando bene. `src/primi-passi.js` insegna i sei gesti la prima volta.
 
 ## Ritardo
-Toccando il riquadro con la tua immagine, durante la discesa, compaiono i numeri veri del telefono: fotogrammi della fotocamera, letture del corpo al secondo e millisecondi fra lo scatto e la lettura. `node prove/ritardo.mjs` misura il ritardo con l'attore 3D.
+Dalla fotocamera allo sciatore: `src/posa.js` e `src/posa.worker.js` (le immagini vanno dritte al riconoscimento, sempre e solo la più nuova, senza passare dalla pagina che disegna; se il browser non lo permette si torna alla copia dal video), `src/corpo.js` (punti seguiti da `src/segui.js`, misure, dove sei adesso), `src/scorri.js` (da una lettura all'altra senza scalini).
+
+Il modello ha un filtro interno che sui movimenti di pochi gradi aggiungeva 70-90 ms: è neutralizzato dandogli tempi lontanissimi fra loro. Al suo posto ogni punto è seguito con tre ipotesi (fermo, piano, brusco) che imparano da sole il rumore della ripresa.
+
+- `node prove/replica.mjs` (senza server, pochi secondi, sempre lo stesso risultato): ripassa le registrazioni di `prove/registrazioni` e controlla ritardo, tremolio, precisione, corpi diversi, buio, vestiti larghi, gente dietro. È la prova da usare per ritoccare i filtri. Le registrazioni si rifanno con `node prove/registra.mjs` (movimenti in `prove/copioni.mjs`).
+- `node prove/ritardo.mjs` (server acceso): il ritardo di tutto il gioco sul PC. Dipende da quanto il PC è carico.
+- Sul telefono: «Ritardo» nel menu della cartina, o un tocco sul riquadro con la tua immagine, mostra i numeri veri tappa per tappa. Non escono dal telefono. «Cambia via delle immagini» confronta la via diretta con la copia dal video. «Prova posa breve», se la fotocamera lo permette, dimezza il tempo di posa fino alla prossima accensione.
 
 ## Com'è fatto
 
-- `src/posa.js`, `src/posa.worker.js`: fotocamera e MediaPipe Pose (Heavy, con ripiego su Full). Gira in un worker; le statistiche d'uso verso Google sono bloccate.
+- `src/posa.js`, `src/posa.worker.js`: fotocamera e MediaPipe Pose (Full). Gira in un worker; le statistiche d'uso verso Google sono bloccate.
 - `src/corpo.js`: dai 33 punti alle misure (calibrate sulla persona).
 - `src/maestro.js`: difetti, soglie, frasi, voti. Una correzione alla volta.
 - `src/fisica.js`, `src/lezioni.js`: discesa e programma di quattro giorni.
@@ -75,7 +81,9 @@ Provato con un attore 3D dagli angoli noti ripreso da una finta fotocamera (`pro
 | Misura | Vista | Esito |
 |---|---|---|
 | Inclinazione laterale di gambe e busto | fronte | buona, 1-3° |
-| Piega delle ginocchia | fronte | discreta, circa 5-10°, di più con gambe quasi tese |
+| Piega delle ginocchia | fronte | 2-5° rispetto a come stai dritto, anche con vestiti larghi e a 10-20 cm dal segno; circa 8° in più col telefono per terra, incerta con gambe quasi tese. Da dritti si calibra con le mani avanti: con le braccia lungo i fianchi i vestiti larghi falsano le anche |
+| Peso fra i due piedi, un piede alzato | fronte | buona, 1-4 centesimi; piede alzato da circa 10 cm |
+| Busto chinato in avanti | fronte | circa 4°; sotto i 15° incerta |
 | Differenza di piega fra le due gambe | fronte | incerta: si corregge solo se è netta |
 | Rotazione delle spalle | fronte | si ricava dallo spostamento delle mani; dalle spalle non si legge |
 | Peso avanti/indietro | fronte | NON leggibile: si giudica solo di profilo |
@@ -85,7 +93,7 @@ Provato con un attore 3D dagli angoli noti ripreso da una finta fotocamera (`pro
 
 Senza server: `node prove/maestro.mjs` (posture sbagliate, una correzione giusta) e `node prove/progressi.mjs`. Con il server: `node prove/guida.mjs` (guida, fantasma, aiuto, Giganti di Pietra, medaglie; `SOLO=guida|fantasma|aiuto|giganti|gare` per una parte sola).  `node prove/mano.mjs` prova il gesto che salta la salita.
 
-`node prove/misure.mjs` (misure, maestro, fisica). Mondo aperto, con il server acceso: `node prove/aperto.mjs`, `prove/giro.mjs o:Saxner r:Kalcheralm`, `prove/fluido.mjs`, `prove/costi.mjs`. Con il server acceso: `node prove/tara.mjs`, `node prove/interprete.mjs errori|profilo|misura|demo`.
+`node prove/misure.mjs` (misure, maestro, fisica), `node prove/replica.mjs` (lettura del corpo registrata). Mondo aperto, con il server acceso: `node prove/aperto.mjs`, `prove/giro.mjs o:Saxner r:Kalcheralm`, `prove/fluido.mjs`, `prove/costi.mjs`. Con il server acceso: `node prove/tara.mjs`, `node prove/interprete.mjs errori|profilo|misura|demo`.
 
 ## Licenze di terzi
 
