@@ -6,6 +6,7 @@ import { cosa, MATCOSE } from './attori.js'
 import { folla, materialeGente } from './folla.js'
 import { Nevischio } from './nevischio.js'
 import { Slavina } from './slavina.js'
+import { Notturna } from './notturna.js'
 import { posto } from './comparse.js'
 import { figuraScelta } from './figure.js'
 
@@ -54,7 +55,7 @@ function camoscio() {
 }
 
 export class Scenografia {
-  constructor(mondo) { this.mondo = mondo; this.G = new THREE.Group(); this.G.name = 'missioni'; mondo.scena.add(this.G); this.fatte = new Map(); this.forme = {}; this.palle = []; this.fumo = new Nevischio(this.G, mondo, 160); this.t = 0; this.fari = []; this.notte = 0; this.tex = alone() }
+  constructor(mondo) { this.mondo = mondo; this.G = new THREE.Group(); this.G.name = 'missioni'; mondo.scena.add(this.G); this.notturna = new Notturna(mondo); this.fatte = new Map(); this.forme = {}; this.palle = []; this.fumo = new Nevischio(this.G, mondo, 160); this.t = 0; this.fari = []; this.notte = 0; this.tex = alone() }
   forma(nome, c) { const k = nome + (c ?? ''); return (this.forme[k] ??= FORME[nome](c)) }
   /** Un oggetto appoggiato sulla neve, dritto o inclinato come il pendio. */
   posa(o, x, z, rotta, piega = 0) { const M = this.mondo; o.position.set(x, M.altezza(x, z), z); if (piega) { const e = 0.6; N.set(-(M.altezza(x + e, z) - M.altezza(x - e, z)) / (2 * e), 1, -(M.altezza(x, z + e) - M.altezza(x, z - e)) / (2 * e)).normalize(); Q.setFromUnitVectors(SU, N).multiply(Q2.setFromAxisAngle(SU, Math.PI - rotta)); o.quaternion.copy(Q) } else o.rotation.set(0, Math.PI - rotta, 0); return o }
@@ -64,8 +65,8 @@ export class Scenografia {
     if (c.tipo === 'porta' || c.tipo === 'arrivo') {
       const col = c.tipo === 'arrivo' ? '#1f9d55' : c.n % 2 ? '#2f6fd0' : '#d3231f', m = (c.tipo === 'arrivo' ? 11 : c.largo) / 2; for (const l of [-1, 1]) { const x = c.x - c.tz * l * m, z = c.z + c.tx * l * m; for (const u of [0, 0.72]) { const p = copia('palo', col); this.posa(p, x - c.tz * l * u, z + c.tx * l * u, c.rotta) } const t = copia('telo', col); this.posa(t, x - c.tz * l * 0.36, z + c.tx * l * 0.36, c.rotta); t.position.y += 1.38 }
     } else if (c.tipo === 'torcia') {
-      c.fuochi = []; const m = c.largo / 2; for (const l of [-1, 1]) { const x = c.x - c.tz * l * m, z = c.z + c.tx * l * m, p = copia('torcia'); this.posa(p, x, z, c.rotta); const f = new THREE.Sprite(this.matFuoco ??= new THREE.SpriteMaterial({ map: this.tex, color: new THREE.Color(1, 0.42, 0.08).multiplyScalar(14), blending: THREE.AdditiveBlending, depthWrite: false })); f.position.set(x, p.position.y + 1.52, z); f.scale.set(0.42, 0.62, 1); const h = new THREE.Sprite(this.matAlone ??= new THREE.SpriteMaterial({ map: this.tex, color: new THREE.Color(1, 0.36, 0.07).multiplyScalar(1.5), blending: THREE.AdditiveBlending, depthWrite: false })); h.position.copy(f.position); h.scale.set(4.6, 4.6, 1)
-        const s = new THREE.Mesh(this.geoPozza ??= new THREE.CircleGeometry(3.4, 28).rotateX(-Math.PI / 2), this.matPozza ??= new THREE.MeshBasicMaterial({ map: this.tex, color: new THREE.Color(1, 0.44, 0.13).multiplyScalar(2.6), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); this.posa(s, x, z, c.rotta, 1); s.position.y += 0.06; g.add(f, h, s); c.fuochi.push(f, h, s) }
+      c.fuochi = []; const m = c.largo / 2; for (const l of [-1, 1]) { const x = c.x - c.tz * l * m, z = c.z + c.tx * l * m, p = copia('torcia'); this.posa(p, x, z, c.rotta); const f = new THREE.Sprite(this.matFuoco ??= this.notturna.tinta(new THREE.SpriteMaterial({ map: this.tex, blending: THREE.AdditiveBlending, depthWrite: false }), 1, 0.42, 0.08, 1.1)); f.position.set(x, p.position.y + 1.52, z); f.scale.set(0.42, 0.62, 1); const h = new THREE.Sprite(this.matAlone ??= this.notturna.tinta(new THREE.SpriteMaterial({ map: this.tex, blending: THREE.AdditiveBlending, depthWrite: false }), 1, 0.36, 0.07, 0.11)); h.position.copy(f.position); h.scale.set(4.6, 4.6, 1)
+        const s = this.notturna.pozza(x, z); g.add(f, h, s); c.fuochi.push(f, h, s) }
     } else if (c.tipo === 'traguardo') { const solidi = [], teli = [], m = limita(c.largo / 2, 5, 9), q = [-1, 1].map((l) => this.mondo.altezza(c.x - c.tz * l * m, c.z + c.tx * l * m) - this.mondo.altezza(c.x, c.z)); arco({ solidi, teli }, { mezzo: m, alto: 5.8, piede: [q[1], q[0]], colore: '#b3161d', testo: 'RACINES', fondo: '#14181f' }); const o = new THREE.Group(); o.add(fondi(solidi)); if (teli.length) o.add(fondi(teli, stampa(), false)); this.posa(o, c.x, c.z, c.rotta); g.add(o) }
     else if (c.tipo === 'slitta') { c.piega = 1; copia('slitta') } else if (c.tipo === 'rastrelliera') this.posa(copia('rastrelliera'), c.x, c.z, c.rotta, 1); else if (c.tipo === 'cassa') { this.posa(copia('cassa'), c.x, c.z, c.rotta + c.s, 1) }
     else if (c.tipo === 'camoscio') g.add(c.o = camoscio()); else if (c.tipo === 'baracchino') { this.posa(copia('baracchino'), c.x, c.z, c.rotta) } else if (c.tipo === 'gatto') { const o = (this.gattoSuo ??= gatto('#e8761e')); this.posa(o, c.x, c.z, c.rotta, 1); g.add(o) }
@@ -97,12 +98,12 @@ export class Scenografia {
       if (c.tipo === 'slitta') { this.posa(g, c.x, c.z, c.rotta, 1) }
       else if (c.tipo === 'cassa' && c.colpita) { g.position.y += dt * 3 * Math.max(0, 1 - c.colpita); g.rotation.y += dt * 3; c.colpita += dt; if (c.colpita > 1.8) g.visible = false }
       else if (c.tipo === 'camoscio') this.muovi(c, dt)
-      else if (c.fuochi) { const k = 0.85 + 0.15 * Math.sin(this.t * 23 + c.n) + 0.12 * Math.sin(this.t * 11.3 + c.n * 2), vista = c.stato ? 0.35 : 1; for (let i = 0; i < c.fuochi.length; i += 3) { c.fuochi[i].scale.set(0.42 * k * (0.5 + 0.5 * vista), 0.62 * (2 - k) * (0.5 + 0.5 * vista), 1); c.fuochi[i + 1].scale.setScalar(4.6 * k * vista); c.fuochi[i + 2].scale.setScalar(0.4 + 0.6 * vista) } }
+      else if (c.fuochi) { const k = 0.85 + 0.15 * Math.sin(this.t * 23 + c.n) + 0.12 * Math.sin(this.t * 11.3 + c.n * 2), vista = c.stato ? 0.35 : 1; for (let i = 0; i < c.fuochi.length; i += 3) { c.fuochi[i].scale.set(0.42 * k * (0.5 + 0.5 * vista), 0.62 * (2 - k) * (0.5 + 0.5 * vista), 1); c.fuochi[i + 1].scale.setScalar(4.6 * k * vista); c.fuochi[i + 2].visible = !c.stato } }
       else if (c.tipo === 'porta' && c.stato && !c.segnata) { c.segnata = true; if (c.stato < 0) g.traverse((o) => { if (o.isMesh) o.material = this.spento ??= new THREE.MeshStandardMaterial({ color: 0x8a94a3, roughness: 0.9 }) }) }
       else if (c.gente) { if (!c.D) c.D = this.balla(c.gente, g); else if (r < 120) this.anima(c.D, dt) }
     }
     if (ballerini.length) { if (this.festaDi !== ballerini[0]) { this.pulisciFesta(); this.festaDi = ballerini[0]; this.gFesta = new THREE.Group(); this.G.add(this.gFesta) } if (!this.D) this.D = this.balla(ballerini, this.gFesta); else this.anima(this.D, dt) } else if (this.festaDi) this.pulisciFesta()
-    for (const [c, g] of this.fatte) if (!vive.has(c) && !H.cose.includes(c)) { this.G.remove(g); if (c.D) for (const { o } of c.D.B) o.dispose(); this.fatte.delete(c) }
+    for (const [c, g] of this.fatte) if (!vive.has(c) && !H.cose.includes(c)) { this.G.remove(g); if (c.D) for (const { o } of c.D.B) o.dispose(); if (c.fuochi) for (const f of c.fuochi) f.isMesh && f.geometry.dispose(); this.fatte.delete(c) }
     this.neve(dt, d); this.valanga(H.aria.valanga, dt, d); this.colonne(H, camera, d); this.fumo.passo(dt, d)
   }
   pulisciFesta() { if (this.D) for (const { o } of this.D.B) o.dispose(); this.D = null; this.festaDi = null; if (this.gFesta) this.G.remove(this.gFesta); this.gFesta = null }
@@ -146,13 +147,6 @@ export class Scenografia {
   }
   async figura(n) { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(figuraScelta(n).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" color="#fff" ')); await i.decode(); return i }
 
-  /** Il buio: si abbassa l'esposizione di tutto e si accende la lampada frontale. k: 0 giorno, 1 notte. */
-  buio(k, r, camera, d, occhi) {
-    const M = this.mondo
-    if (k && !this.prima) { this.prima = { e: r.toneMappingExposure, c: M.sole.color.clone(), i: M.sole.intensity, a: M.scena.environmentIntensity }; if (!this.lampada) { this.lampada = new THREE.SpotLight(new THREE.Color(1, 0.9, 0.72), 0, 90, 0.5, 0.75, 1.35); this.lampada.castShadow = false; this.stelle = this.cielo() } M.scena.add(this.lampada, this.lampada.target, this.stelle) }
-    else if (!k && this.prima) { r.toneMappingExposure = this.prima.e; M.sole.color.copy(this.prima.c); M.sole.intensity = this.prima.i; M.scena.environmentIntensity = this.prima.a; M.scena.remove(this.lampada, this.lampada.target, this.stelle); this.prima = null }
-    if (!k) return
-    r.toneMappingExposure = this.prima.e * 0.07; M.sole.color.setRGB(0.5, 0.68, 1); M.sole.intensity = this.prima.i * 0.62; this.lampada.intensity = 5200; const L = this.lampada, s = Math.sin(d.rotta), c = -Math.cos(d.rotta); L.position.set(occhi.x + s * 0.2, occhi.y + 0.5, occhi.z + c * 0.2); L.target.position.set(d.x + s * 17, M.altezza(d.x + s * 17, d.z + c * 17) + 0.3, d.z + c * 17); this.stelle.position.copy(camera.position)
-  }
-  cielo() { const n = 900, p = new Float32Array(n * 3), k = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, h = 0.06 + 0.94 * Math.random() ** 1.4, r = Math.sqrt(1 - h * h) * 9000, f = 6 + 26 * Math.random() ** 4; p.set([Math.cos(a) * r, h * 9000, Math.sin(a) * r], i * 3); k.set([f, f * 0.96, f * 1.1], i * 3) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(k, 3)); const o = new THREE.Points(g, new THREE.PointsMaterial({ size: 2.2, sizeAttenuation: false, vertexColors: true, fog: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); o.frustumCulled = false; o.renderOrder = 1001; return o }
+  /** Il buio delle missioni di notte (src/notturna.js). k: 0 giorno, 1 notte. */
+  buio(k, r, camera, d, occhi) { this.notturna.accendi(k, r, camera, d, occhi, this.t) }
 }

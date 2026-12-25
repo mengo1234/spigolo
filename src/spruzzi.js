@@ -41,6 +41,8 @@ let forma = null
 
 const STATO = 12, IST = 11 // numeri per particella: nello stato e nel disegno
 
+/** Di notte anche la polvere degli sci si abbassa (src/notturna.js). */
+export const SCURO = { value: new THREE.Color(1, 1, 1) }
 export class Spruzzi {
   constructor(scena, sole, n = 1600) {
     this.n = n; this.i = 0; this.s = new Float32Array(n * STATO); this.vivi = 0; this.pieno = 0
@@ -74,7 +76,7 @@ export class Spruzzi {
         gl_Position=projectionMatrix*(mv+vec4(o*step(.025,vA),0.,0.)); // quello che non si vedrebbe non si disegna affatto
       }`,
       fragmentShader: /* glsl */`
-      uniform sampler2D mappa; varying vec2 vUv, vGiro, vCella; varying float vA, vH, vContro, vTipo; varying vec3 vL;
+      uniform vec3 uScuro; uniform sampler2D mappa; varying vec2 vUv, vGiro, vCella; varying float vA, vH, vContro, vTipo; varying vec3 vL;
       void main(){
         vec4 t=texture2D(mappa,(vCella+vUv*.984+.008)*.5);
         float a=t.a*vA*smoothstep(-.06,.2,vH+.05); if(a<.012) discard; // si spegne dove tocca la neve, senza tagli netti
@@ -84,10 +86,10 @@ export class Spruzzi {
         vec3 c=mix(vec3(.66,.74,.91), vec3(1.,.985,.955), luce);
         if(vTipo<.5) c=mix(c,vec3(.93,.95,1.),.2);
         c+=vec3(1.,.86,.62)*vContro*(1.-t.a*.6)*.55; // controsole la polvere si accende
-        gl_FragColor=vec4(c,a);
+        gl_FragColor=vec4(c*uScuro,a);
       }`,
     })
-    this.eroe = m.uniforms.uEroe.value; this.m = new THREE.Mesh(g, m); this.m.frustumCulled = false; this.m.renderOrder = 4; scena.add(this.m)
+    m.uniforms.uScuro = SCURO; this.eroe = m.uniforms.uEroe.value; this.m = new THREE.Mesh(g, m); this.m.frustumCulled = false; this.m.renderOrder = 4; scena.add(this.m)
   }
 
   /** dim: mezzo lato in metri. suolo: quota della neve sotto, per non tagliare i batuffoli. */
