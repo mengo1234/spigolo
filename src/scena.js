@@ -59,7 +59,7 @@ export class Scena {
       this.fxAp = new Effetti(mondo.scena, mondo, sole); this.trAp = this.fxAp.tr // main.js alza la matita da qui
       this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo); vestiCielo(mondo, sole)
     }
-    mondo.scena.add(this.tu.gruppo); this.fxAp.salto(); this.c.near = 0.4; this.c.far = 32000; this.c.updateProjectionMatrix()
+    mondo.scena.add(this.tu.gruppo); this.fxAp.salto(); this.c.near = 0.4; this.c.far = 70000; this.c.updateProjectionMatrix()
     mondo.prepara(giro.d.x, giro.d.z); this.r.compile(mondo.scena, this.c) // shader pronti prima di partire: niente scatti al primo rifugio
   }
   lascia() {
