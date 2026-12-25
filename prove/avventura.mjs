@@ -17,7 +17,8 @@ const vai = (x, z, rotta, v = 3) => p.evaluate((x, z, rotta, v) => { const S = _
 // caduta
 await stato(() => { const d = __s.S.d; d.cade = true; d.immune = 0; d.v = 11; d.caduta = { t: 0, causa: 'urto', lato: 1 }; d.eventi.push({ tipo: 'caduta', causa: 'urto' }) })
 await dormi(800); await foto('a_caduta'); await dormi(5200); console.log('dopo la caduta', await stato(() => [!!__s.S.d.caduta, +__s.S.d.v.toFixed(1)]))
-// scontro con uno sciatore
+// scontro con uno sciatore (sui computer lenti la gente arriva più tardi: si aspetta che ci sia)
+await p.waitForFunction('__s.S.gente.pronti && __s.S.gente.lista.some((n) => n.vivo && !n.giu)')
 await stato(() => { const S = __s.S, n = S.gente.lista.find((n) => n.vivo && !n.giu); window.n = n; S.d.caduta = null; const fx = Math.sin(S.d.rotta), fz = -Math.cos(S.d.rotta); S.d.x = n.x - fx * 0.8; S.d.z = n.z - fz * 0.8; S.d.y = null; S.d.v = 9; S.d.immune = 0; n.tregua = 0; __s.scena.salta = true; __s.scena.ap.prepara(S.d.x, S.d.z) })
 await dormi(900); await foto('a_scontro'); console.log('scontro', await stato(() => [n.giu > 0, __s.S.d.caduta?.causa])); await dormi(2800); await foto('a_protesta'); console.log('protesta', await stato(() => [+n.giu.toFixed(1), !!n.fum?.visible]))
 // sbilanciamento: peso tutto sullo sci interno in curva

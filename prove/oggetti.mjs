@@ -1,5 +1,5 @@
 // Ogni oggetto di gare e piste fotografato nel mondo vero a 2, 8 e 40 metri, e i fogli prima/dopo.
-// node prove/oggetti.mjs foto cartella [nomi separati da virgola]   (server acceso; PORTA per cambiare porta)
+// node prove/oggetti.mjs foto cartella [nomi separati da virgola]   (server acceso; PORTA per cambiare porta) ; DIST=2,8,40 le distanze, GIRO=0.6 per spostarsi di lato
 // node prove/oggetti.mjs foglio prima dopo uscita.jpg nomi            (accosta due cartelle di foto)
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
@@ -41,7 +41,7 @@ const nomi = await p.evaluate(async () => {
   T.partenza = { x: a0.x, z: a0.z, su: 2.6, da: [-a0.tx, -a0.tz], corto: 9, prima: () => { G.lascia(); G.tregua = 1e9 } }
   T.partenza_piede = { x: a0.x + a0.tz * m0, z: a0.z - a0.tx * m0, su: 1.2, da: [-a0.tx - a0.tz * 0.5, -a0.tz + a0.tx * 0.5] }
   T.arrivo = { x: a1.x, z: a1.z, su: 2.6, da: [-a1.tx, -a1.tz], corto: 9, prima: () => { G.lascia(); G.parti(g, { v: 0 }); G.segnaTempo('48,7') } }
-  T.arrivo_tempi = { x: a1.x - a1.tz * (m0 + 4.2) + a1.tx * 3.5, z: a1.z + a1.tx * (m0 + 4.2) + a1.tz * 3.5, su: 1.5, da: [-a1.tx + a1.tz * 0.4, -a1.tz - a1.tx * 0.4] }
+  T.arrivo_tempi = { prima: T.arrivo.prima, corto: 4.5, x: a1.x - a1.tz * (m0 + 3.6) + a1.tx * 3.2, z: a1.z + a1.tx * (m0 + 3.6) + a1.tz * 3.2, su: 2.2, da: [-a1.tx + a1.tz * 0.4, -a1.tz - a1.tx * 0.4] }
   T.porta = () => { G.lascia(); G.parti(g, { v: 0 }); const q = G.attiva.porte.lista[1].o; q.visible = true; const P = G.posto(g, G.attiva.porte.lista[1].s); return { x: q.position.x, z: q.position.z, su: 1.1, da: [-P.tx, -P.tz] } }
   const mucchi = M.segni.mucchi, primo = (d) => { const m = mucchi.filter((m) => m.d === d)[2] ?? mucchi.find((m) => m.d === d); return m && { x: m.x, z: m.z } }
   const verso = (q) => { const v = M.piste.vicina(q.x, q.z), s = -Math.sign(v.lat); return { ...q, da: [v.tz * s - v.tx * 0.5, -v.tx * s - v.tz * 0.5] } } // dalla pista
@@ -51,7 +51,7 @@ const nomi = await p.evaluate(async () => {
   // i cartelli e l'attrezzatura dicono da soli dove stanno
   const Q = M.segni.quadri?.posti ?? {}, su = { bollo: 1.9, cartellone: 2.2, avviso: 1.7, bivio: 2.6, rifugio: 2.2, striscione: 1.1, cartina: 1.9, led: 2.6, motoslitta: 0.6, akja: 0.4, slittino: 0.2, rastrelliera: 0.8, cestino: 0.7, panchina: 0.6, webcam: 2.6 }, corto = { cartellone: 4, cartina: 3.2, led: 3, striscione: 3, motoslitta: 2.8, bivio: 2.6, rifugio: 2.6, webcam: 3 }
   for (const [n, l] of [...Object.entries(Q), ...Object.entries(X.pista?.posti ?? {})]) { const q = l[+(new URLSearchParams(location.hash.slice(1)).get(n) ?? 0)] ?? l[0]; if (q) T[n] = { x: q.x, z: q.z, da: q.da, su: su[n] ?? 1, corto: corto[n], alto: ['slittino', 'akja'].includes(n) ? 1.5 : 0 } }
-  const coin = X.segnali.monete.find((m) => !m.volo); T.moneta = { x: coin.x, z: coin.z, su: 0.9, da: [0.3, 1] }
+  const coin = X.segnali.monete.find((m) => !m.volo); T.moneta = { x: coin.x, z: coin.z, su: 0.9, da: [-1, 0.3] }
   const cu = X.giochi.cubi.lista.find((q) => q.o?.visible !== false) ?? X.giochi.cubi.lista[1]; T.cubo = { x: cu.x, z: cu.z, su: 1.1, da: [-cu.tx, -cu.tz] }
   const pe = X.giochi.pedane.lista[0]; T.pedana = { x: pe.x, z: pe.z, su: 0.5, da: [-pe.tx, -pe.tz], corto: 5, alto: 2 }
   const R = X.sorprese, r = R.parco[1] ?? R.rampe[0]; T.salto = { x: r.x, z: r.z, su: 0.6, da: [-r.tx + r.tz * 0.6, -r.tz - r.tx * 0.6], corto: 6, alto: 2 }; T.salto_fianco = { x: r.x, z: r.z, su: 0.6, da: [r.tx * 0.5 + r.tz, r.tz * 0.5 - r.tx], corto: 5 }
@@ -67,10 +67,10 @@ const via = scelti.split(',').filter(Boolean), DIST = (process.env.DIST ?? '2,8,
 for (const n of nomi) {
   if (via.length && !via.some((q) => q.endsWith('*') ? n.startsWith(q.slice(0, -1)) : n === q)) continue
   for (const d of DIST) {
-    const r = await p.evaluate(async (n, d) => {
+    const r = await p.evaluate(async (n, d, giroVista) => {
       const T0 = window.SOGG[n], T = typeof T0 === 'function' ? T0() : T0, sc = window.__s.scena, M = sc.ap, X = window.__s.S.R.extra; T.prima?.()
       if (!window.AR) { window.AR = await import('/src/sostanze.js').catch(() => ({})); window.AR.regolaArredo?.({ fetta: 1e6 }) }
-      const l = Math.hypot(...T.da), dist = d === 2 ? T.corto ?? 2 : d, A0 = Math.atan2(T.da[0], T.da[1])
+      const l = Math.hypot(...T.da), dist = d === 2 ? T.corto ?? 2 : d, A0 = Math.atan2(T.da[0], T.da[1]) + giroVista
       // si guarda da dove non c'è niente in mezzo: né terreno, né bosco, né case
       const prova = (a) => { const X = T.x + Math.sin(a) * dist, Z = T.z + Math.cos(a) * dist, ya = M.altezza(X, Z) + 1.65, yb = M.altezza(T.x, T.z) + T.su; let male = M.coperto(X, Z) > 0.2 ? 6 : 0; for (let t = 0.1; t < 0.95; t += 0.05) { const e = X + (T.x - X) * t, f = Z + (T.z - Z) * t, y = ya + (yb - ya) * t - M.altezza(e, f); if (y < 0.5) male += 2; if (y < 9 && M.coperto(e, f) > 0.2) male += 1; if ((1 - t) * dist > 3 && M.urto(e, f)) male += 1 } return male }
       let A1 = A0, m = prova(A0); if (d >= 8) for (const k of [0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.15, -1.15, 1.6, -1.6, 2.4, -2.4, 3.1]) { if (m < 1) break; const q = prova(A0 + k) + Math.abs(k) * 0.4; if (q < m) { m = q; A1 = A0 + k } }
@@ -83,7 +83,7 @@ for (const n of nomi) {
       for (let k = 0; k < 4 || ((M.boschi?.coda?.length || M.segni.scorta?.coda) && k < 200); k++) M.aggiorna(sc.c, C, 3 + k * 0.016)
       M.contatti.aggiorna(T.x, T.z, true); sc.r.shadowMap.needsUpdate = true; sc.r.render(M.scena, sc.c)
       const i = sc.r.info.render; return [Math.round(i.triangles / 1000), i.calls]
-    }, n, d)
+    }, n, d, +(process.env.GIRO ?? 0))
     writeFileSync(`${cartella}/${n}_${d}.jpg`, Buffer.from(await p.evaluate(() => { const sc = window.__s.scena; sc.r.render(sc.ap.scena, sc.c); return sc.r.domElement.toDataURL('image/jpeg', 0.9).split(',')[1] }), 'base64')); console.log(n, d, 'm', r[0] + 'k triangoli', r[1], 'chiamate')
   }
 }
