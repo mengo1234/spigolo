@@ -39,7 +39,7 @@ export class Contatti {
           if(C.w<.5) return D.z*(-.34*g2(max(d,0.)/(.36+.5*r)) + .10*g2((d-.95)/.42) + .20*max(contro,0.)*g2((d-.35)/.6) + .42*monte*g2(max(d,0.)/.7));
           if(C.w<1.5){ float lungo=dot(q,VENTO), lat=dot(q,vec2(.6,.8));
             return D.z*r*(.30*(.35+.65*smoothstep(-.4,.9,contro)+.7*max(monte,0.))*exp(-max(d,0.)/(.42*r)) - .22*smoothstep(-.1,.8,-contro)*g2((d-.12*r)/(.30*r)) + .20*g2(lat/(.62*r))*smoothstep(.7*r,1.5*r,lungo)*exp(-max(0.,lungo-r)/(1.1*r))); }
-          return D.z*(-.085*g2(max(d,0.)/.10) + .040*g2((d-.22)/.10) + .05*max(contro,0.)*g2((d-.14)/.16) + .08*monte*g2(max(d,0.)/.25));
+          return D.z*(-.070*g2(max(d,0.)/.10) + .018*g2((d-.24)/.13) + .035*max(contro,0.)*g2((d-.14)/.16) + .08*monte*g2(max(d,0.)/.25));
         }
         void main(){
           if(C.w>2.5){ // un'orma: buca ovale lungo il cammino (D.xy), con il bordo smosso

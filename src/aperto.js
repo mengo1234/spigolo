@@ -263,7 +263,7 @@ export class Aperto {
         .replace('#include <normal_fragment_maps>', `
           { float per=.052, fw=fwidth(lat/per), k=bt*(1.-smoothstep(.12,.34,fw))*(1.-smoothstep(7.,19.,dst));
             float riga=cos(lat/per*6.28318)*.15*k*(1.-gelo*.8)*(.65+.5*nn(vM.xz*vec2(1.1,.9)));
-            float vic=1.-smoothstep(9.,28.,dst), l1=1.-smoothstep(50.,150.,dst), aperta=mix(.62,.40,riparo);
+            float vic=1.-smoothstep(9.,28.,dst), l1=1.-smoothstep(50.,150.,dst), aperta=mix(.52,.38,riparo);
             vec2 gr=vec2(0.);
             if(dst<150.){
               gr=neveTrama(vM.xz,13.,riparo)*(mix(.05,aperta,fr)+.10*ciglio)*l1;                                          // creste del vento, o cuscini nel bosco
