@@ -39,7 +39,7 @@ export function passoTavola(d, m, dt) {
   const p = M.piste.vicina(d.x, d.z, d.dove); neveSotto(d, M, p, dt, GALLA.tavola); const neve = d.fresca // src/neve.js: una tavola larga galleggia prima
 
   // ── di traverso: quanto e da che parte
-  const chiesto = m && !d.trick && !d.aria ? limita(m.traverso ?? 0, 0, 1) : 0
+  const chiesto = m && !(d.trick && !d.trick.libera) && !d.aria ? limita(m.traverso ?? 0, 0, 1) : 0
   d.trav = (d.trav ?? 0) + limita(chiesto - (d.trav ?? 0), -dt * 6, dt * 8); const tr = d.trav
   const w = liscio(0.5, 0.95, tr) * Math.min(1, G * 9), rif = d.v < 0.6 ? massima : corsa + giro(massima - corsa) * w, storta = giro(th - rif)
   let s = Math.sign(m?.verso ?? 0) || Math.sign(d.spigolo) || -faccia(d)
@@ -53,7 +53,7 @@ export function passoTavola(d, m, dt) {
 
   // ── la tavola gira: la sciancratura in conduzione, le spalle quando la butti di traverso
   if (d.aria) { // in volo gira chi si avvita; negli ultimi istanti la tavola cerca da sola il verso di marcia
-    const x = d.trick ? 0 : limita(m?.avvita ?? 0, -1, 1), alto = d.y - d.terreno(d.x, d.s), tocca = (d.vy + Math.sqrt(Math.max(0, d.vy * d.vy + 19.6 * Math.max(0, alto)))) / g
+    const x = d.trick && !d.trick.libera ? 0 : limita(m?.avvita ?? 0, -1, 1), alto = d.y - d.terreno(d.x, d.s), tocca = (d.vy + Math.sqrt(Math.max(0, d.vy * d.vy + 19.6 * Math.max(0, alto)))) / g
     d.gira = (d.gira ?? 0) + (x * 4.6 * liscio(0.12, 0.35, d.aria) - (d.gira ?? 0)) * (1 - Math.exp(-dt * 9)); th += d.gira * dt
     if (tocca < 0.3 && Math.abs(x) < 0.3) { let q = giro(corsa - th); if (Math.abs(q) > DI_LATO) q = giro(q + Math.PI); if (Math.abs(q) < 1.05) th += q * (1 - Math.exp(-dt * 11)) }
   } else {

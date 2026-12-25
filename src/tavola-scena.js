@@ -25,6 +25,18 @@ export function inTavola(scena, d, p, posa, dt) {
   posaDi(scena).applica({ ...p, braccia: T && T.fase !== 'annuncio' ? posa.braccia ?? p.braccia : p.braccia, giroSpalle: posa.giroSpalle ?? 0 }, d, dt, { monte: scena.monteT }); return true
 }
 
+/** In copertina e nella scelta: quello che hai scelto, `scena.inPiedi` = { attrezzo, guardia }. */
+export function casaTavola(scena, r) {
+  const q = scena.inPiedi; if (q?.attrezzo !== 'tavola') { togliTavola(scena); return false }
+  const e = 30 * Math.sin(scena.t * 0.55); posaDi(scena).applica({ ...r, piega: 38 + 6 * Math.sin(scena.t * 1.1), giroSpalle: 0, tempo: scena.t }, { attrezzo: 'tavola', guardia: q.guardia, spigolo: e, piega: e, v: 7, fresca: 0, aria: 0 }, 0.016); return true
+}
+/** La camera della scelta: si gira piano intorno a chi scia, che resta libero dai pulsanti. */
+export function vetrina(scena, x, z, dt) {
+  const L = scena.verticale, a = -0.75 + 0.35 * Math.sin(scena.t * 0.35), D = L ? 5.6 : 5.2, y = scena.mondo.altezza(x, z)
+  scena.inquadra(V(x + Math.sin(a) * D, y + 1.35, z + Math.cos(a) * D * -1), V(x, y + 0.86, z), dt, 3, 0)
+  const w = innerWidth, h = innerHeight; if (L) scena.c.setViewOffset(w, h, 0, h * 0.27, w, h); else scena.c.setViewOffset(w, h, w * 0.27, 0, w, h)
+}
+
 /** In seggiovia: un piede solo legato. Prende il posto di tu.applica in salita.js. */
 export function siedi(scena, p, alzato, scende = 0) {
   if (scena.d?.attrezzo !== 'tavola') { togliTavola(scena); scena.tu.applica(p); return }

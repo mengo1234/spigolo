@@ -25,7 +25,7 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
   vec3 c=NeutralToneMapping(color); float l=dot(c,vec3(.2126,.7152,.0722)); c=max(vec3(0.),mix(vec3(l),c,1.09)); c=mix(c,c*c*(3.-2.*c),.27);
   return c*mix(vec3(.955,.99,1.055),vec3(1.072,1.008,.918),smoothstep(.14,.72,l)); }`)
 
-import { inTavola, sciaTavola, togliTavola } from './tavola-scena.js'
+import { casaTavola, inTavola, sciaTavola, togliTavola, vetrina } from './tavola-scena.js'
 
 export class Scena {
   constructor(tela) {
@@ -114,6 +114,7 @@ export class Scena {
     const d = this.d, M = this.ap, S = this.giro.salita
     if (S) {
       guarda(this, S, dt, posaIdeale); const i = S.imp // la salita, la camera e il dondolio: src/salita.js
+      this.libera?.applica(this.c, S.quadro === 'seduto' ? null : this.tu.gruppo.position.clone().setY(this.tu.gruppo.position.y + 0.8), (a, b) => M.altezza(a, b))
       this.yaw = Math.atan2(i.ux, -i.uz); this.trAp.ult = null; this.saliva = true
       return
     }
@@ -136,7 +137,7 @@ export class Scena {
     const px = x - fx * die, pz = z - fz * die, m = limita(this.pendio, -0.6, 0.35)
     const pos = V(px, Math.max(quota - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira = V(x + fx * 5, quota + 5 * m + (this.verticale ? 0.75 : 1.05), z + fz * 5)
     d.regia?.(pos, mira) // valanga e botti spostano la camera (giochi.js)
-    this.inquadra(pos, mira, dt, 9, d.spigolo * -0.0016 - (d.derapata ?? 0) * 0.018); this.scuoti(d, giu)
+    this.inquadra(pos, mira, dt, 9, d.spigolo * -0.0016 - (d.derapata ?? 0) * 0.018); this.scuoti(d, giu); this.libera?.applica(this.c, V(x, quota + 1.1, z), (a, b) => M.altezza(a, b)) // camera-libera.js
   }
 
   scia(dt, posa) {
@@ -198,7 +199,8 @@ export class Scena {
     const lato = this.verticale
     if (this.modo === 'casa') {
       const r = { ...posaIdeale(26 * Math.sin(this.t * 0.55)), rotta: 0 }; r.piega += 3 * Math.sin(this.t * 1.3)
-      this.tu.applica(r); this.tu.colloca(x, z, this.mondo, 0)
+      if (!casaTavola(this, r)) this.tu.applica(r); this.tu.colloca(x, z, this.mondo, 0)
+      if (document.body.dataset.schermo === 'scelta') return vetrina(this, x, z, dt)
       const a = -0.62 + 0.13 * Math.sin(this.t * 0.11), libera = !document.body.classList.contains('aScuola'), D = lato ? (libera ? 4.1 : 4.6) : 4.3, y = this.mondo.altezza(x, z) // libera: la copertina, con l'omino fra il logo e il pulsante
       this.inquadra(V(x + Math.sin(a) * D, y + (lato ? 1.45 : 1.55), z + Math.cos(a) * D), lato ? V(x + 0.1, y + (libera ? 1.02 : -0.55), z) : V(x - 1.5, y + 0.62, z - 0.6), dt, 3, 0)
     } else if (this.modo === 'profilo') {

@@ -59,7 +59,7 @@ export class Posa {
   assetto(p, d, dt, F, { monte = 0 } = {}) {
     const k = (v) => 1 - Math.exp(-dt * v), aria = d?.aria ? dolce(0.05, 0.3, d.aria) : 0, spinge = d?.piedeFuori ?? 0, tr = d?.trav ?? 0, v = d?.v ?? 0
     const e = limita((d?.spigolo ?? p.spigolo) * F, -58, 58) * (1 - aria), lean = limita((d?.piega ?? 0) * F * 0.85 + e * 0.14 + monte * F, -52, 52) * (1 - aria), punte = dolce(0, 30, e), tall = dolce(0, 30, -e)
-    const raccolta = p.raccolta ?? 0, carica = limita(d?.carica ?? 0, 0, 1), trick = d?.trick?.fatto && d.trick.t.presa ? d.trick : null, presa = trick ? PRESE[trick.t.presa] : null, w = presa ? dolce(0.02, 0.24, trick.aria) * (trick.giu ? Math.max(0, 1 - trick.giu / 0.18) : 1) * dolce(0, 0.3, p.tocca ?? 1) : 0
+    const raccolta = p.raccolta ?? 0, carica = limita(d?.carica ?? 0, 0, 1), trick = d?.trick?.fatto && d.trick.t.presa ? d.trick : null, presa = trick ? PRESE[trick.t.presa] : null, w = presa ? dolce(0.0, 0.2, trick.aria - (trick.presaT ?? 0.02)) * (trick.giu ? Math.max(0, 1 - trick.giu / 0.18) : 1) * dolce(0, 0.3, p.tocca ?? 1) : 0
     let piega = limita(p.piega + 6 + 10 * tall + 14 * carica + 24 * raccolta, 12, 112); piega = tra(piega, presa?.piega ?? 0, w); piega = tra(piega, 30, spinge)
     const tib = (4 + piega * 0.34) * R, cos = piega * R - tib, dritte = TIBIA * Math.cos(tib) + COSCIA * Math.cos(cos), h = Math.sqrt(Math.max(0.09, dritte * dritte - (PASSO * 0.62) ** 2)), dietro = -TIBIA * Math.sin(tib) + COSCIA * Math.sin(cos)
     // la tavola: sulla lamina si alza dall'altra parte; per l'ollie la coda si carica; in volo ci si gioca
