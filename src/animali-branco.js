@@ -4,16 +4,16 @@ import { giro, limita } from './animali-corpo.js'
 import { vivo } from './vivo.js'
 
 export class Branco {
-  constructor(animali, { x, z, quanti = 5, modo = 'accosta', guidato = false }) {
-    this.A = animali; this.x = x; this.z = z; this.quanti = quanti; this.modo = modo; this.guidato = guidato; this.lupi = []; this.t = 0; this.tempo = 0; this.addosso = 0; this.raggio = modo === 'segue' ? 46 : 13; this.verso = Math.random() < 0.5 ? 1 : -1; this.guardaAvanti = false
+  constructor(animali, { x, z, quanti = 5, modo = 'accosta', guidato = false, da = 54 }) {
+    this.A = animali; this.x = x; this.z = z; this.quanti = quanti; this.da = da; this.modo = modo; this.guidato = guidato; this.lupi = []; this.t = 0; this.tempo = 0; this.addosso = 0; this.raggio = modo === 'segue' ? 46 : 13; this.verso = Math.random() < 0.5 ? 1 : -1; this.guardaAvanti = false
     animali.branchi.push(this); this.nasci()
   }
   /** Compaiono dove gli alberi li nascondono, tutti dalla stessa parte. */
   nasci() {
     const { A, x, z } = this; if (this.lupi.length || !A.disegno.specie.has('lupo')) return
-    let meglio = -9, a0 = 0; for (let i = 0; i < 20; i++) { const a = i * 0.314, u = x + Math.sin(a) * 58, w = z + Math.cos(a) * 58, c = A.mondo.coperto(u, w), p = (A.sgombro(u, w, 5) ? 1 : 0) + 1.4 * Math.max(0, c) - Math.abs(A.mondo.grezza(u, w) - A.mondo.grezza(x, z)) / 58 * 0.8 + 0.2 * Math.random(); if (p > meglio) { meglio = p; a0 = a } }
+    let meglio = -9, a0 = 0; for (let i = 0; i < 20; i++) { const a = i * 0.314, L = this.da + 4, u = x + Math.sin(a) * L, w = z + Math.cos(a) * L, c = A.mondo.coperto(u, w), p = (A.sgombro(u, w, 5) ? 1 : 0) + 1.4 * Math.max(0, c) - Math.abs(A.mondo.grezza(u, w) - A.mondo.grezza(x, z)) / L * 0.8 + 0.2 * Math.random(); if (p > meglio) { meglio = p; a0 = a } }
     for (let i = 0; i < this.quanti; i++) {
-      let u = x, w = z; for (let k = 0; k < 14; k++) { const a = a0 + (i - (this.quanti - 1) / 2) * 0.12 + (Math.random() - 0.5) * 0.12 * k, r = 54 + 5 * (i % 3) + k * 1.5; u = x + Math.sin(a) * r; w = z + Math.cos(a) * r; if (A.sgombro(u, w, 3) && !A.mondo.urto(u, w)) break }
+      let u = x, w = z; for (let k = 0; k < 14; k++) { const a = a0 + (i - (this.quanti - 1) / 2) * 0.12 + (Math.random() - 0.5) * 0.12 * k, r = this.da + 5 * (i % 3) + k * 1.5; u = x + Math.sin(a) * r; w = z + Math.cos(a) * r; if (A.sgombro(u, w, 3) && !A.mondo.urto(u, w)) break }
       const b = A.nuovo('lupo', u, w, Math.random, null); b.branco = this; b.i = i; b.stato = 'branco'; b.k = b.C.k = i ? 0.94 + 0.1 * Math.random() : 1.08; b.rotta = b.verso = Math.atan2(x - u, z - w); b.C.posa(u, w, b.rotta); b.ang = Math.atan2(u - x, w - z); b.pausa = Math.random() * 2; this.lupi.push(b); A.vivi.push(b)
     }
     const b = this.lupi[0]; if (b) { this.ulula = 0.6; vivo.manda('paura', { x: b.x, z: b.z, r: 70, perche: 'lupi', da: A }) }
@@ -40,15 +40,15 @@ export class Branco {
     if (b.esita > 0) { b.esita -= dt; b.verso = h + 2.4 * (b.i & 1 ? 1 : -1); b.vuole = 5; return }
     if (this.modo === 'via') { b.vuole = S.corre * 0.7; if ((b.presto ?? 0) <= 0) { b.presto = 0.3; A.scegli(b, A.me.x, A.me.z) } return }
     if (this.modo === 'attacca') {
-      if (b.stato === 'addosso') { b.vuole = 0; b.verso = h; bocca = 0.7 + 0.3 * Math.sin(A.t * 11 + b.i); basso = 0.35; C.scodinzola = 0; C.gYaw = 0.35 * Math.sin(A.t * 13 + b.i * 2); if (D > (this.t > b.parte + 5 ? 5 : 2.6)) b.stato = 'branco' }
-      else if (this.t > b.parte) { b.vuole = D > 7 ? S.corre : Math.max(6.5, D * 1.6); if (D < 4) b.verso = h; else if (b.presto <= 0) { b.presto = 0.15; this.punta(b, this.x, this.z) } bocca = 0.9; if (D < 3.2 && !b.balzo) { b.balzo = 0.42; A.voci.ringhio(b.D, A.lato(b.x, b.z)) } if (D < 0.95 + 0.25 * (b.i % 3) || (D < 4.6 && this.t > b.parte + 5)) { // o più vicino di così non si arriva: c'è un muro
+      if (b.stato === 'addosso') { b.vuole = 0; b.verso = h; bocca = 0.7 + 0.3 * Math.sin(A.t * 11 + b.i); basso = 0.35; C.scodinzola = 0; C.gYaw = 0.35 * Math.sin(A.t * 13 + b.i * 2); if (D > (this.t > b.parte + 2.5 ? 5 : 2.6)) b.stato = 'branco' }
+      else if (this.t > b.parte) { b.vuole = D > 7 ? S.corre : Math.max(6.5, D * 1.6); if (D < 4) b.verso = h; else if (b.presto <= 0) { b.presto = 0.15; this.punta(b, this.x, this.z) } bocca = 0.9; if (D < 3.2 && !b.balzo) { b.balzo = 0.42; A.voci.ringhio(b.D, A.lato(b.x, b.z)) } if (D < 0.95 + 0.25 * (b.i % 3) || (D < 4.6 && this.t > b.parte + 2.5)) { // o più vicino di così non si arriva: c'è un muro
         b.stato = 'addosso'; b.v = 0; b.vuole = 0 } } else { this.attorno(b, dt, D); bocca = 0.5 }
       if (b.balzo > 0) { b.balzo -= dt; b.andatura = 'balzi' }
     } else if (this.modo === 'gira') { this.attorno(b, dt, D); basso = 0.25; bocca = Math.sin(A.t * 0.7 + b.i * 2) > 0.4 ? 0.55 : 0 }
     else if (this.modo === 'segue') { // da lontano, fra gli alberi; se ti fermi si fermano a guardarti
       const a = Math.atan2(b.x - this.x, b.z - this.z), r = this.raggio + 5 * (b.i % 3); if (D > r + 6) { b.vuole = limita((D - r) * 0.35, 1.2, S.corre * 0.85); if ((b.presto ?? 0) <= 0) { b.presto = 0.3; this.punta(b, this.x + Math.sin(a) * r, this.z + Math.cos(a) * r) } } else if (D < r - 12) { b.vuole = 3; b.verso = a } else b.vuole = 0; if (!b.vuole) b.verso = h
-    } else { // accosta: si allargano a ventaglio, bassi, a scatti e soste
-      const a = b.ang + giro(this.lupi[0].ang + (b.i - (this.quanti - 1) / 2) * (6.283 / this.quanti) - b.ang) * limita(1.25 - D / 60, 0, 1), r = this.raggio + 1.5 * (b.i % 2); b.pausa -= dt; if (b.pausa < -2.2 - 0.5 * b.i % 1.4) b.pausa = 0.5 + 0.7 * Math.random()
+    } else { // accosta: vengono avanti uniti, bassi, a scatti e soste, e si aprono a ventaglio nell'ultimo tratto
+      const a = b.ang + giro(this.lupi[0].ang + (b.i - (this.quanti - 1) / 2) * (6.283 / this.quanti) - b.ang) * limita((this.da * 0.8 - D) / (this.da * 0.45), 0, 1), r = this.raggio + 1.5 * (b.i % 2); b.pausa -= dt; if (b.pausa < -2.2 - 0.5 * b.i % 1.4) b.pausa = 0.5 + 0.7 * Math.random()
       if (b.presto <= 0) { b.presto = 0.25; this.punta(b, this.x + Math.sin(a) * r, this.z + Math.cos(a) * r) } b.vuole = b.pausa > 0 && D < 45 && D > r + 4 ? 0 : D > 45 ? 6.5 : D > r + 2 ? 3 : 1.4; basso = D < 40 ? 0.45 : 0
     }
     C.accucciato += (basso - C.accucciato) * Math.min(1, dt * 3); C.bocca += (bocca - C.bocca) * Math.min(1, dt * 8)
