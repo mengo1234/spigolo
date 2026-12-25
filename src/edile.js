@@ -142,17 +142,17 @@ export class Cantiere {
       const o = new THREE.Mesh(g, m); o.castShadow = q.g !== 1 && !m.transparent && m !== materiali().B.vetro; o.receiveShadow = true; o.userData.gruppo = q.g; o.userData.lato = q.larga ? 2.2 : q.g ? Math.max(1.5, lato) : lato; R.add(o)
       if (m === mur && !vento) { vento = true; o.onBeforeRender = passa }
     }
-    occludi(R, suolo, voxel); unisci(R)
+    occludi(R, suolo, voxel); let daUnire = R.children.filter((o) => o.geometry?.attributes.strato)
     if (this.cartelli.length) { const s = insegne(this.cartelli); s.userData.gruppo = 0; R.add(s) }
     if (this.fumi.length) { const s = fumo(this.fumi); s.userData.gruppo = 3; R.add(s) }
     if (this.gente.length) folla().then((F) => R.add(genteViva(F, this.gente))).catch((e) => console.warn('[folla]', e))
     R.userData.terra = { muri: this.muri, piani: this.piani, sentieri: this.sentieri, ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) }
     /** Da lontano spariscono telai, ghiaccioli, tazze e tavoli: a quella distanza sono meno di un punto. */
-    let prima = null; R.userData.distanza = (d) => { const k = (d < DISTANZE.particolari ? 1 : 0) + (d < DISTANZE.arredi ? 2 : 0) + (d < DISTANZE.fumo ? 4 : 0); if (k === prima) return; prima = k; for (const o of R.children) if (o.userData.gruppo) o.visible = !!(k & (1 << (o.userData.gruppo - 1))) }
+    let prima = null; R.userData.distanza = (d) => { if (daUnire && daUnire.every((o) => o.geometry.attributes.ao)) { daUnire = null; unisci(R) } const k = (d < DISTANZE.particolari ? 1 : 0) + (d < DISTANZE.arredi ? 2 : 0) + (d < DISTANZE.fumo ? 4 : 0); if (k === prima) return; prima = k; for (const o of R.children) if (o.userData.gruppo) o.visible = !!(k & (1 << (o.userData.gruppo - 1))) }
     return R
   }
 }
-/** Le maglie che dopo il calcolo delle ombre hanno lo stesso materiale e lo stesso gruppo diventano una sola: meno chiamate, stessi triangoli. */
+/** Le maglie che, finito il calcolo delle ombre (va a fettine, vedi ombre.js), hanno lo stesso materiale e lo stesso gruppo diventano una sola: meno chiamate, stessi triangoli. */
 function unisci(R) {
   const per = new Map()
   for (const o of [...R.children]) {

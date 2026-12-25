@@ -10,7 +10,7 @@ import { chiesa, PIANTA } from './chiesa.js'
 import { automobili } from './auto.js'
 import { Quartiere } from './quartiere.js'
 import { materiali } from './edile.js'
-import { strade, materialiStrade, Tela } from './strade.js'
+import { strade, materialiStrade, Tela, granito } from './strade.js'
 
 /** Il posto vero di ogni rifugio: punto, verso del davanti (gradi), raggio spianato, piazzale [mezza larghezza, da, a], altezza del nome. */
 const POSTI = {
@@ -122,6 +122,12 @@ const PARCHI = [
   [-262, -1456, 26, 11, -5, 0.6], [358, -1433, 22, 9, 25, 0.6], [1244, 1419, 22, 14, 30, 0.8],
 ]
 
+// piazzali in piano allo stesso livello della strada: [x, z, largo, fondo, giro, [punto che dà la quota], pendenza lungo il largo]
+const PIAZZE = [
+  [1324.3, 1358.4, 29, 19.5, 30, [1316, 1349], -0.035], // davanti alla Panorama-Hütte, al passo
+  [459.4, -1448.7, 21, 29, -60, [458, -1445], 0], // Via Colle, davanti alla Haus der Vereine
+]
+
 /** Le strade sono lette a occhio, le case sono quelle vere: dove una strada entrerebbe in una casa, gira al largo. */
 function scosta(p, m) {
   for (let giro = 0; giro < 4; giro++) {
@@ -181,8 +187,43 @@ export function livella(mondo) {
     mondo.q[n] += Math.max(-14, Math.min(14, h - 0.15 - mondo.q[n])) * (1 - t * t * (3 - 2 * t)) // in costa la strada si scava il suo posto
   }
   mondo.celleStrada = celle
-  spianaCase(mondo, meglio)
+  spianaCase(mondo, meglio); sterra(mondo); piazze(mondo)
 }
+
+/** I piazzali: un piano appena inclinato, raccordato al pendio in pochi metri senza scavare sotto le case. */
+function piazze(mondo) {
+  const M = mondo.M, P = {}
+  for (const [x, z, w, d, g, rif, pende] of PIAZZE) {
+    const h0 = mondo.grezza(...rif), c = Math.cos(g * Math.PI / 180), s = Math.sin(g * Math.PI / 180), R = Math.hypot(w, d) / 2 + 14
+    for (let u = -w / 2 - 4; u <= w / 2 + 4; u += 2) for (let v = -d / 2 - 4; v <= d / 2 + 4; v += 2) mondo.celleStrada.add(Math.floor((x + u * c + v * s) / 4) * 8192 + Math.floor((z - u * s + v * c) / 4)) // spalato: niente cunette del vento
+    for (let j = Math.ceil((z - R - M.z0) / M.passo); j <= (z + R - M.z0) / M.passo; j++) for (let i = Math.ceil((x - R - M.x0) / M.passo); i <= (x + R - M.x0) / M.passo; i++) {
+      if (i < 0 || j < 0 || i >= M.w || j >= M.h) continue
+      const X = M.x0 + i * M.passo, Z = M.z0 + j * M.passo, a = (X - x) * c - (Z - z) * s, b = (X - x) * s + (Z - z) * c, k = Math.hypot(Math.max(0, Math.abs(a) - w / 2 - 3), Math.max(0, Math.abs(b) - d / 2 - 3)), n = j * M.w + i // tre metri di piano in più dell'asfalto
+      if (k > 9 || mondo.piste.vicina(X, Z, P).margine > -7) continue
+      if (k > 0.5 && CASE_VERE.some(([p, q, e, f, t]) => { const C = Math.cos(t * Math.PI / 180), S = Math.sin(t * Math.PI / 180), dx = X - p, dz = Z - q; return Math.abs(dx * C - dz * S) < e / 2 + 1 && Math.abs(dx * S + dz * C) < f / 2 + 1 })) continue
+      const t = Math.max(0, k - 1) / 8; mondo.q[n] += (h0 + Math.max(-w / 2, Math.min(w / 2, a)) * pende - mondo.q[n]) * (1 - t * t * (3 - 2 * t))
+    }
+  }
+}
+/** Agli incroci e ai tornanti il terreno, tirato da più strade, poteva restare più alto dell'asfalto: lì si scava fino alla sede. */
+function sterra(mondo) {
+  const M = mondo.M, P = {}, prima = Float32Array.from(mondo.q)
+  for (let giro = 0; giro < 4; giro++) for (const { p, largo } of tracciati()) {
+    const m = largo / 2, n = p.length; let h = p.map(([x, z]) => mondo.grezza(x, z))
+    for (let g = 0; g < 2; g++) h = h.map((_, k) => { let t = 0, c = 0; for (let j = Math.max(0, k - 3); j <= Math.min(n - 1, k + 3); j++) { t += h[j]; c++ } return t / c })
+    p.forEach(([x, z], k) => {
+      const [a, b] = p[Math.max(0, k - 1)], [e, f] = p[Math.min(n - 1, k + 1)], L = Math.hypot(e - a, f - b) || 1, nx = -(f - b) / L, nz = (e - a) / L
+      if (Math.max(...[-0.95, 0, 0.95].map((q) => mondo.grezza(x + nx * q * m, z + nz * q * m))) < h[k] + 0.26) return
+      for (let j = Math.ceil((z - m - 4 - M.z0) / M.passo); j <= (z + m + 4 - M.z0) / M.passo; j++) for (let i = Math.ceil((x - m - 4 - M.x0) / M.passo); i <= (x + m + 4 - M.x0) / M.passo; i++) {
+        if (i < 0 || j < 0 || i >= M.w || j >= M.h) continue
+        const X = M.x0 + i * M.passo, Z = M.z0 + j * M.passo, o = j * M.w + i; if (Math.hypot(X - x, Z - z) > m + 4 || mondo.piste.vicina(X, Z, P).margine > -7) continue
+        mondo.q[o] = Math.min(mondo.q[o], Math.max(prima[o] - 1.6, h[k] + 0.08))
+      }
+    })
+  }
+}
+/** Su un piazzale (con un po' di margine)? Lì la strada non ha mucchi di neve ai lati. */
+const inPiazza = (x, z, o = 1) => PIAZZE.some(([a, b, w, d, g]) => { const c = Math.cos(g * Math.PI / 180), s = Math.sin(g * Math.PI / 180), dx = x - a, dz = z - b; return Math.abs(dx * c - dz * s) < w / 2 + o && Math.abs(dx * s + dz * c) < d / 2 + o })
 
 /** Le impronte degli edifici del paese, dove finiscono davvero (le piste del gioco a volte li spostano). */
 function impronte(mondo) {
@@ -446,7 +487,7 @@ export class Paese {
     this.chiesa(...mappa('e', 508, 355), 19 * Math.PI / 180)
     this.cappella(584, 1625, 0.3)
     this.strade()
-    this.parchi = []; for (const q of PARCHI) this.parcheggio(suolo, ...q)
+    this.parchi = []; for (const q of PARCHI) this.parcheggio(suolo, ...q); for (const [x, z, w, d, g] of PIAZZE) this.parcheggio(suolo, x, z, w, d, g, 0, true)
     segnaStrade((x, z) => this.asfalto.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)))
     // si cuce tutto in poche maglie, una terna per quartiere
     const matF = inverno(new THREE.MeshStandardMaterial({ ...facciate(), vertexColors: true, roughness: 0.85, emissive: 0xffffff, emissiveIntensity: 0.8 }))
@@ -463,7 +504,7 @@ export class Paese {
     if (suolo.p.length) {
       const g = new THREE.BufferGeometry()
       g.setAttribute('position', new THREE.Float32BufferAttribute(suolo.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(suolo.c, 4)); g.computeVertexNormals()
-      const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 }))
+      const o = new THREE.Mesh(g, granito(new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 })))
       o.receiveShadow = true; o.matrixAutoUpdate = false; o.renderOrder = -1; this.gruppo.add(o)
     }
     mondo.scena.add(this.gruppo)
@@ -623,6 +664,7 @@ export class Paese {
   strade() {
     this.asfalto = new Set()
     for (const { p, largo } of tracciati()) for (const [x, z] of p) if (this.margine(x, z) <= -1.5 - largo / 2) for (let u = -largo / 2 - 1; u <= largo / 2 + 1; u += 2) for (let v = -largo / 2 - 1; v <= largo / 2 + 1; v += 2) this.asfalto.add(Math.floor((x + u) / 4) * 8192 + Math.floor((z + v) / 4))
+    for (const [x, z, w, d, g] of PIAZZE) { const P = posa(x, z, g * Math.PI / 180); for (let u = -w / 2 + 1; u <= w / 2 - 1; u += 2) for (let v = -d / 2 + 1; v <= d / 2 - 1; v += 2) { const [a, , b] = P(u, 0, v); this.asfalto.add(Math.floor(a / 4) * 8192 + Math.floor(b / 4)) } }
     const vetta = (x, z, y) => { const { T } = this.zona(x, z), P = posa(x, z, 0); scatola(T, P, 0, y + 0.8, 0, 0.09, 1.6, 0.09, col(0xe0601c)); scatola(T, P, 0, y + 1.5, 0, 0.11, 0.22, 0.11, col(0x17181a), true) }
     const steccato = ([ax, az], [bx, bz]) => { // due stanghe e il paletto, come quelli dei prati di Racines
       const L = Math.hypot(bx - ax, bz - az), g = Math.atan2(-(bz - az), bx - ax), { T } = this.zona(ax, az)
@@ -632,7 +674,7 @@ export class Paese {
     }
     strade(tracciati(), {
       suolo: (x, z) => this.suolo(x, z), grezza: (x, z) => this.mondo.grezza(x, z), margine: (x, z) => this.margine(x, z),
-      zona: (x, z) => this.zona(x, z), occupa: (x, z, r) => this.occupa(x, z, r), casa: (x, z) => !!this.urto(x, z), palo: vetta, steccato,
+      zona: (x, z) => this.zona(x, z), occupa: (x, z, r) => this.occupa(x, z, r), casa: (x, z) => !!this.urto(x, z), piazza: (x, z) => inPiazza(x, z, 0), palo: vetta, steccato,
     })
   }
   /** Una chiazza senza neve (erba d'inverno, ghiaia, asfalto pulito), sfumata nel bianco intorno. */
@@ -651,12 +693,12 @@ export class Paese {
     }
   }
   /** Un parcheggio d'inverno: asfalto e neve pressata che sfumano nel prato, il mucchio dello spazzaneve attorno, le macchine sul pendio che c'è. */
-  parcheggio(S, x, z, w, d, g, pieno) {
-    const giro = g * Math.PI / 180, P = posa(x, z, giro), W = w + 3, D = d + 3, nu = Math.ceil(W / 1.25), nv = Math.ceil(D / 1.25), seme = x * 0.13 + z * 0.07, asf = new THREE.Color(0x5d6269), neve = new THREE.Color(0xc4cad3)
+  parcheggio(S, x, z, w, d, g, pieno, pulito = false) {
+    const giro = g * Math.PI / 180, P = posa(x, z, giro), W = w + 3, D = d + 3, nu = Math.ceil(W / 1.25), nv = Math.ceil(D / 1.25), seme = x * 0.13 + z * 0.07, asf = new THREE.Color(pulito ? 0x9b9b9a : 0x85878a), neve = new THREE.Color(0xc4cad3)
     const onda = (u, v) => 0.5 + 0.25 * Math.sin(u * 0.9 + seme) * Math.sin(v * 1.3 + u * 0.21) + 0.25 * Math.sin(u * 0.37 - v * 0.6 + seme * 3)
     const nodo = (i, j) => {
-      const u = -W / 2 + W * i / nu, v = -D / 2 + D * j / nv, [a, , b] = P(u, 0, v), orlo = Math.min(W / 2 - Math.abs(u), D / 2 - Math.abs(v)) - 1.1 * onda(u * 1.7, v * 1.7), ripido = Math.max(Math.abs(this.suolo(a + 1.2, b) - this.suolo(a - 1.2, b)), Math.abs(this.suolo(a, b + 1.2) - this.suolo(a, b - 1.2))) / 2.4, al = Math.min(1, Math.max(0, orlo / 1.1)) * Math.min(1, Math.max(0, (0.42 - ripido) / 0.2)) // sulla scarpata l'asfalto sfuma nella neve
-      const t = Math.min(1, Math.max(0, 1.5 * onda(u, v) - 0.45 + 0.5 * (caso(i + j * 91, seme) - 0.5) + (Math.abs(Math.abs(v) - (d > 13 ? d / 2 - 2.6 : 0)) < 2.2 ? 0.28 : -0.12)))
+      const u = -W / 2 + W * i / nu, v = -D / 2 + D * j / nv, [a, , b] = P(u, 0, v), orlo = Math.min(W / 2 - Math.abs(u), D / 2 - Math.abs(v)) - 1.1 * onda(u * 1.7, v * 1.7), ripido = Math.max(Math.abs(this.suolo(a + 1.2, b) - this.suolo(a - 1.2, b)), Math.abs(this.suolo(a, b + 1.2) - this.suolo(a, b - 1.2))) / 2.4, al = Math.min(1, Math.max(0, orlo / (pulito ? 2.4 : 1.6))) * Math.min(1, Math.max(0, (0.42 - ripido) / 0.2)) // sulla scarpata l'asfalto sfuma nella neve
+      const t = Math.min(1, Math.max(0, 1.5 * onda(u, v) - (pulito ? 0.95 : 0.45) + 0.5 * (caso(i + j * 91, seme) - 0.5) + (Math.abs(Math.abs(v) - (d > 13 ? d / 2 - 2.6 : 0)) < 2.2 ? 0.28 : -0.12)))
       return { p: [a, this.suolo(a, b) + 0.1, b], c: [asf.r + (neve.r - asf.r) * t, asf.g + (neve.g - asf.g) * t, asf.b + (neve.b - asf.b) * t, al * 0.96] }
     }
     const N = Array.from({ length: nv + 1 }, (_, j) => Array.from({ length: nu + 1 }, (_, i) => nodo(i, j)))
@@ -664,7 +706,7 @@ export class Paese {
     // il mucchio dello spazzaneve, dove non passa la strada
     const { A } = this.zona(x, z), strada = (a, b) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (this.asfalto.has((Math.floor(a / 4) + i) * 8192 + Math.floor(b / 4) + j)) return true; return false }, bianca = new THREE.Color(0xf1f5fc)
     for (const [ax, az, bx, bz] of [[-w / 2, -d / 2, w / 2, -d / 2], [w / 2, -d / 2, w / 2, d / 2], [w / 2, d / 2, -w / 2, d / 2], [-w / 2, d / 2, -w / 2, -d / 2]]) {
-      const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 1.3), ux = (bx - ax) / L, uz = (bz - az) / L, no = Array.from({ length: n + 1 }, (_, k) => { const [a, , b] = P(ax + ux * k / n * L, 0, az + uz * k / n * L); return k === 0 || k === n || strada(a, b) || this.margine(a, b) > -5 }); let prima = null
+      const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 1.3), ux = (bx - ax) / L, uz = (bz - az) / L, no = Array.from({ length: n + 1 }, (_, k) => { const [a, , b] = P(ax + ux * k / n * L, 0, az + uz * k / n * L); return k === 0 || k === n || pulito || strada(a, b) || this.margine(a, b) > -5 }); let prima = null
       for (let k = 0; k <= n; k++) {
         const s = k / n * L, [ca, , cb] = P(ax + ux * s, 0, az + uz * s); const fuori = Math.min(...no.map((v, i) => (v ? Math.abs(i - k) : 99))); if (no[k] && k && k < n && no[k - 1] && no[k + 1]) { prima = null; continue } // alle bocche il mucchio cala fino a terra
         const alto = (0.28 + 0.75 * onda(s * 0.8, seme) * (0.6 + 0.6 * caso(k, seme))) * Math.min(1, fuori / 3)

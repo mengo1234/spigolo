@@ -5,7 +5,7 @@ import { Impianti, annesso, ANNESSI, inStazione } from './impianti.js'
 import { fune } from './funi.js'
 import { cartelliPiloni, cannoni } from './arredo.js'
 import { inverno } from './ombre.js'
-import { creaRifugio } from './rifugio.js'
+import { rifugioAPassi } from './rifugio.js'
 import { appoggia, urtoMuri } from './appoggio.js'
 import { Paese, posaRifugi, livella } from './paese.js'
 import { Paesaggio, scaricaPaesaggio, GLSL_ROCCIA } from './paesaggio.js'
@@ -446,14 +446,15 @@ export class Aperto {
     let fatti = 0
     for (const c of this.case) {
       const d = Math.hypot(c.p[0] - x, c.p[1] - z)
-      if (!c.o && (tutto || (d < 900 && !fatti))) {
+      if (!c.o && (tutto ? d < 900 : d < 1500 && !fatti)) {
         fatti++
-        const R = creaRifugio(c.n); R.position.set(c.p[0], this.altezza(c.p[0], c.p[1]) - 0.15, c.p[1]); R.rotation.y = c.rot
+        c.passi ??= rifugioAPassi(c.n); let q = c.passi.next(); while (tutto && !q.done) q = c.passi.next(); if (!q.done) continue // un pezzo a fotogramma
+        const R = q.value; c.passi = null; R.position.set(c.p[0], this.altezza(c.p[0], c.p[1]) - 0.15, c.p[1]); R.rotation.y = c.rot
         c.terra = R.userData.terra; c.distanza = R.userData.distanza
         const t = this.scritta(c.n); t.position.set(0, c.alta ?? 9.5, 0); t.scale.set(10, 1.9, 1); R.add(t)
         c.o = new THREE.Group(); c.o.add(R); this.scena.add(c.o)
       }
-      if (c.o && !c.neve && (tutto || fatti < 1)) { fatti++; c.o.add((c.neve = appoggia(this, { x: c.p[0], y: c.o.children[0].position.y, z: c.p[1], rot: c.rot }, c.terra))) } // la neve attorno al passo dopo: niente scatti
+      if (c.o && !c.neve && (tutto || (d < 420 && fatti < 1))) { fatti++; c.o.add((c.neve = appoggia(this, { x: c.p[0], y: c.o.children[0].position.y, z: c.p[1], rot: c.rot }, c.terra))) } // la neve attorno al passo dopo: niente scatti
       if (c.o) { c.o.visible = d < 1500; c.distanza?.(d); if (c.neve) c.neve.visible = d < 330 }
     }
     this.paese?.aggiorna(x, z, tutto)

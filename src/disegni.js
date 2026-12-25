@@ -385,6 +385,8 @@ export function insegne(lista) {
 let lavoro = null
 export function* prepara() { yield* faiTrame(); yield* faiVetri(); yield* faiStampe() }
 export function pronti() { if (!(trame && vetrina && foglio)) { lavoro ??= prepara(); for (const _ of lavoro) void _ } }
+/** Quello che manca, un passo per volta. */
+export function* disegniAPassi() { lavoro ??= prepara(); while (!(trame && vetrina && foglio) && !lavoro.next().done) yield }
 /** Un passo quando il telefono non ha altro da fare, a partire dalla schermata di casa. */
 export function scalda() {
   lavoro ??= prepara(); const riposo = globalThis.requestIdleCallback ?? ((f) => setTimeout(f, 60))
