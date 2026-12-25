@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#888}</style><canvas id=c></canvas><script type=module>
+import '@fontsource/barlow-condensed/latin-700.css'; import '@fontsource/barlow-condensed/latin-800-italic.css'; import '@fontsource/barlow-condensed/latin-800.css'
+import { SCI, TAVOLE, foglioAttrezzo } from '/src/attrezzi-grafiche.js'
+for (const f of ['700 20px', '800 20px', 'italic 800 20px']) await document.fonts.load(f + ' "Barlow Condensed"')
+const c = document.getElementById('c'), x = c.getContext('2d'); c.width = 1900; c.height = 1000; let a = 0; const T = performance.now()
+for (const id of Object.keys(SCI)) { const k = foglioAttrezzo(id, 2048).image; x.drawImage(k, a, 0, 84, 500); a += 94 } a = 0
+for (const id of Object.keys(TAVOLE)) { const k = foglioAttrezzo(id, 2048).image; x.drawImage(k, a, 505, 260, 495); a += 270 }
+window.ms = performance.now() - T; window.pronto = true
+</script>
