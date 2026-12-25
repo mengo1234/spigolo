@@ -2,6 +2,7 @@
 // in tanti: poche migliaia di triangoli, i colori sui vertici (netti, a zone) e un solo atlante di dettagli (viso, cerniere,
 // cuciture, lente a specchio). La forma non dipende dai colori: la stessa maglia veste persone diverse.
 import * as THREE from 'three'
+import { insanguinabile, nuoveFerite } from './ferite.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { posaCaduta } from './caduta.js'
 
@@ -783,18 +784,17 @@ function indicizza(g) {
 }
 function materialePersona(P) {
   const m = new THREE.MeshStandardMaterial({ map: mappa, roughness: 0.74, side: THREE.DoubleSide })
-  const uTinte = { value: ZONE.map((z) => tinta(P, z)) }, uViso = { value: (P.viso ?? 0) * 0.25 }, uSangue = { value: [0, 1, 2].map(() => new THREE.Vector4()) } // macchie: posto sul corpo a riposo e raggio (src/sangue.js)
-  m.userData.sangue = uSangue.value
+  const uTinte = { value: ZONE.map((z) => tinta(P, z)) }, uViso = { value: (P.viso ?? 0) * 0.25 }, ferite = m.userData.sangue = nuoveFerite() // src/ferite.js
   m.onBeforeCompile = (s) => {
     materialeGente.onBeforeCompile(s)
-    s.uniforms.uTinte = uTinte; s.uniforms.uViso = uViso; s.uniforms.uSangue = uSangue
+    s.uniforms.uTinte = uTinte; s.uniforms.uViso = uViso
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tinta; uniform vec3 uTinte[${ZONE.length}]; uniform float uViso; varying vec3 vTinta, vRiposo;`)
       .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n if (lucido < -0.5) vMapUv.x += uViso;\n#endif')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTinta = uTinte[int(tinta + 0.5)]; vRiposo = position;')
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vTinta, vRiposo; uniform vec4 uSangue[3];`).replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= vTinta;
-      for (int i = 0; i < 3; i++) if (uSangue[i].w > 0.) { vec3 q = vRiposo - uSangue[i].xyz; if (q.y < 0.) q.y *= .5; float o = .5 + .5 * sin(vRiposo.x * 61. + sin(vRiposo.y * 43.) * 1.7) * sin(vRiposo.y * 57. + vRiposo.z * 49.); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .004, .008) * (.7 + .5 * o), smoothstep(uSangue[i].w, uSangue[i].w * .55, length(q) + o * uSangue[i].w * .45) * .95); }`)
+    insanguinabile(s, ferite, 'vRiposo') // prima della tinta, che così resta sotto la macchia
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vTinta, vRiposo;`).replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= vTinta;`)
   }
-  m.customProgramCacheKey = () => 'gente-tavolozza-2'
+  m.customProgramCacheKey = () => 'gente-tavolozza-3'
   return m
 }
 
