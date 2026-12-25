@@ -4,6 +4,7 @@
 import { qualita } from './qualita.js'
 import * as THREE from 'three'
 import { folla, CADUTA_ALTRI, FERMO } from './folla.js'
+import { CorpiPista } from './corpi-pista.js'
 
 const PROTESTE = ['Ehi! Ma guarda dove vai!', 'Sei matto?! Vai piano!', 'Ero davanti io: la precedenza è mia!', 'Ma dai, il mio ginocchio!', 'La pista è larga, eh!', 'Al rifugio offri tu, capito?']
 const PROTESTE_BIMBI = ['Maestrooo!', 'Uffa, mi ero quasi alzato!', 'Lo dico alla mamma!']
@@ -42,9 +43,9 @@ export function dice(n, testo, secondi = 3, alto = 2.35) {
 export class AltriSciatori {
   /** percorsi: [{ p: s => [x, z], lunga, w }] in discesa.
    *  soste (solo nel mondo aperto): { vicina(x, z), libero(x, z), evita: [[x, z, r]] } — dove ci si può fermare. */
-  constructor({ scena, altezza, percorsi, quanti = 12, soste = null }) {
+  constructor({ scena, altezza, percorsi, quanti = 12, soste = null, persone = undefined }) {
     Object.assign(this, { scena, altezza, percorsi, quanti, soste, lista: [], posti: [], gruppi: [], pronti: false, t: 0, attesaGruppi: 0 })
-    this.campioni = []
+    this.campioni = []; this.corpi = new CorpiPista({ persone }) // da vicino la gente ha un corpo vero
     percorsi.forEach((q, i) => { for (let s = 0; s < q.lunga - 20; s += 14) { const [x, z] = q.p(s); this.campioni.push([x, z, i, s]) } })
     folla().then((F) => F.muoviti().then(async () => {
       if (this.chiusa) return
@@ -96,6 +97,7 @@ export class AltriSciatori {
       })
     }
     this.allievi = this.lista.filter((n) => n.ruolo === 'allievo')
+    this.corpi.scalda(this.lista.map((n) => [n.i, this.F.corporatura(n.i, n.taglia)])).catch((e) => console.warn('[corpi in pista]', e))
   }
 
   /** La maglia di chi scia o quella di chi è fermo: stessa persona, mosse diverse. */
@@ -196,7 +198,7 @@ export class AltriSciatori {
   }
 
   libera(n) { if (n.posto?.preso === n) n.posto.preso = null; n.posto = null; n.gruppo = null } // il posto di un gruppo lo libera il gruppo
-  spegni(n) { n.azione = null; this.libera(n); n.vivo = false; n.g.visible = false; n.giu = 0 }
+  spegni(n) { n.azione = null; this.corpi.svesti(n); this.libera(n); n.vivo = false; n.g.visible = false; n.giu = 0 }
 
   /** Dove sta, di traverso alla pista, chi è arrivato a `s`. */
   lat(n, s) {
@@ -305,9 +307,10 @@ export class AltriSciatori {
       // l'ombra solo a chi è vicino: lontano non si vede e costa
       const ombra = dist < 45
       if (n.ombra !== ombra) { n.ombra = ombra; for (const o of n.maglie) o.castShadow = ombra }
+      this.corpi.veste(n, n.stoffa ??= this.F.corporatura(n.i, n.taglia), dist, dt)
       if (!n.giu && !n.tregua && dist < (n.fai === 'seduto' && n.stato === 'fermo' ? 1.0 : 1.15) && Math.abs((d.y ?? n.y) - n.y) < 1.4 && !d.a) colpito = n
     }
-    return colpito
+    this.corpi.fine(); return colpito
   }
 
   /** Fermo a bordo pista: qualche parola, e al momento giusto si riparte. */
@@ -445,5 +448,5 @@ export class AltriSciatori {
     Object.assign(n, { yawGiu: yaw, fx: fermo ? dx / l * v : Math.sin(yaw) * v, fz: fermo ? dz / l * v : Math.cos(yaw) * v })
     n.x = x + dx / l * 2.4; n.z = z + dz / l * 2.4; n.giu = 0.001; n.lato = lato; n.protesta = 0; n.corpo.scale.x = lato // la caduta, specchiata
   }
-  togli() { for (const n of this.lista) { this.scena.remove(n.g); n.maglie[0].material.dispose() } this.lista = []; this.pronti = false; this.F = null; this.chiusa = true }
+  togli() { this.corpi.togli(); for (const n of this.lista) { this.scena.remove(n.g); n.maglie[0].material.dispose() } this.lista = []; this.pronti = false; this.F = null; this.chiusa = true }
 }

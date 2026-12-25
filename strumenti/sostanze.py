@@ -86,6 +86,15 @@ g = graffi(140, 0.12); h = rumore(50, 0.5); esce(0.4 * h - g, 0.04, 0.5 + 0.02 *
 q, b1 = celle(5); q2, b2 = celle(11); cr = np.exp(-(b1 / 0.035) ** 2) + 0.45 * np.exp(-(b2 / 0.03) ** 2) * leva(nube(3), -0.2, 1.0); bol = leva(rumore(70, 0.25), 2.5, 3.2)
 fac = rng.random(300)[q]; esce(1.5 * sfuma(fac, 2) * 1.2 + 0.8 * nube(3, 4) + 1.4 * cr, 0.09, 0.30 + 0.45 * cr + 0.35 * bol + 0.06 * nube(4), 0.12 + 0.35 * cr + 0.06 * nube(5))
 
+# Ritocchi dopo il confronto a un metro: hanno il loro caso, così le altre trame restano le stesse.
+rng = np.random.default_rng(31)
+# 3 zinco: fiori piccoli (un centimetro e mezzo) e poco contrasto, com'è la zincatura a caldo dopo un inverno
+q, bordo = celle(36); v = rng.random(1300)[q]; v2 = rng.random(1300)[q]; dirz = np.cos(v2 * 6.28) * X * 170 + np.sin(v2 * 6.28) * Y * 170; ox = leva(nube(5), 0.9, 2.2); cola = nube(2, 3, 4, 1)
+fuori[3] = None; tieni = fuori; fuori = []; esce(0.10 * v + 0.03 * np.sin(dirz * 6.28) + 0.05 * rumore(90), 0.12, 0.50 + 0.055 * (v - 0.5) + 0.05 * ox + 0.035 * cola, 0.46 + 0.16 * (v2 - 0.5) + 0.2 * ox + 0.03 * cola)
+# 12 vernice: colpi di pochi millimetri a gruppetti, righe fini, polvere negli angoli
+n1 = nube(34, 4) + 0.55 * nube(3, 2); via = leva(n1, 3.35, 3.5); orlo = leva(n1, 3.0, 3.35) - via; g = graffi(110, 0.2, 0.6)
+esce(-1.2 * via + 0.10 * rumore(60) - 0.6 * g, 0.12, 0.5 + 0.025 * nube(3) - 0.34 * via + 0.05 * orlo + 0.06 * g, 0.40 + 0.28 * via + 0.18 * g + 0.04 * nube(4)); tieni[3], tieni[12] = fuori; fuori = tieni
+
 img = np.zeros((N * 8, N * 4, 3))
 for i, (a, r) in enumerate(fuori):
     x, y = (i % 4) * N, (i // 4) * N; img[y:y + N, x:x + N] = a; img[y + 4 * N:y + 5 * N, x:x + N] = r[..., None]

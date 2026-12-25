@@ -4,18 +4,18 @@ import { TINTA, graffi, tipografia } from './sostanze.js'
 import { scorta } from './scorta.js'
 
 const T = (k, w, h, f) => tipografia().zona(k, w, h, f)
-/** Metà distanza fra i due pali di un telo. */
-export const MEZZA = 0.76
+/** Metà distanza fra i due pali di un telo: il telo da gigante vero è largo 75 cm e alto 50, col bordo basso a un metro dalla neve. */
+export const MEZZA = 0.395
 const telo = () => T('telo', 256, 116, (x) => { // bianco dove prende il colore della porta; la fascia chiara resta chiara (vedi sotto)
   x.fillStyle = '#ffffff'; x.fillRect(0, 0, 256, 116); x.fillStyle = 'rgba(0,0,0,.10)'; x.fillRect(0, 0, 256, 7); x.fillRect(0, 109, 256, 7); x.fillStyle = 'rgba(0,0,0,.22)'; for (let i = 0; i < 64; i++) { x.fillRect(i * 4, 6, 2, 1); x.fillRect(i * 4, 109, 2, 1) }
 })
 /** Un telo fra due pali, a cavallo dell'origine. */
 export function* modelloPorta(B) {
-  const G = B.grado, H = 1.98
+  const G = B.grado, H = 1.85
   for (const [k, l] of [[0, -1], [1, 1]]) {
     const x = l * MEZZA, o = { segni: TINTA, peso: k }, neutro = { peso: k }
     // il palo gira attorno alla sua base: nel modello sta già al suo posto, la piega lo inclina senza spostarne il piede
-    B.con('#ffffff', 'liscio', 0.10, o).tornio([[0.0145, 0.2], ...(G ? Array.from({ length: G > 1 ? 13 : 5 }, (_, i, m = G > 1 ? 13 : 5) => [0.0145, 0.21 + (H - 0.32) * i / (m - 1)]) : [[0.0145, 1.1]]), [0.0145, H - 0.06], [0.0145, H - 0.03], [0.012, H - 0.008], [0, H]].map(([r, y]) => [r * 1.15, y]), G > 1 ? 16 : 6, [x, 0, 0], undefined, G ? { zona: graffi(), avvolta: [0.1, H] } : {})
+    B.con('#ffffff', 'liscio', 0.10, o).tornio([[0.0145, 0.2], ...(G ? Array.from({ length: G > 1 ? 13 : 5 }, (_, i, m = G > 1 ? 13 : 5) => [0.0145, 0.21 + (H - 0.32) * i / (m - 1)]) : [[0.0145, 1.1]]), [0.0145, H - 0.06], [0.0145, H - 0.03], [0.012, H - 0.008], [0, H]].map(([r, y]) => [r * 1.07, y]), G > 1 ? 16 : 6, [x, 0, 0], undefined, G ? { zona: graffi(), avvolta: [0.1, H] } : {})
     if (!G) continue
     // lo snodo: molla fra due boccole nere, e la vite che resta nella neve
     B.con('#1b1d20', 'gomma', 0.1, neutro).tornio([[0.0165, 0.13], [0.024, 0.135], [0.026, 0.17], [0.024, 0.215], [0.0175, 0.22]], 14, [x, 0, 0]); B.con('#8b9297', 'alluminio', 0, neutro); if (G > 1) { const n = 40; B.tubo(Array.from({ length: n + 1 }, (_, i) => [x + Math.cos(i * 0.9) * 0.0165, 0.045 + i / n * 0.09, Math.sin(i * 0.9) * 0.0165]), 0.0035, 4, { tappi: false }) } else B.tornio([[0.017, 0.04], [0.017, 0.14]], 8, [x, 0, 0]); B.con('#1b1d20', 'gomma', 0.1).tornio([[0.022, -0.12], [0.025, 0.03], [0.022, 0.05], [0, 0.052]], 12, [x, 0, 0])
@@ -23,7 +23,7 @@ export function* modelloPorta(B) {
   }
   yield
   // il telo: guaine infilate sui pali, tese ai quattro angoli; pieghe che scendono dagli angoli alti e pancia di vento
-  const y0 = 1.10, h = 0.62, z = telo(), nu = G > 1 ? 26 : G ? 10 : 2, nv = G > 1 ? 10 : G ? 4 : 1
+  const y0 = 1.02, h = 0.51, z = telo(), nu = G > 1 ? 26 : G ? 10 : 2, nv = G > 1 ? 10 : G ? 4 : 1
   const piega = (u, v) => { const a = Math.min(u, 1 - u), t = Math.sin(Math.PI * u); return 0.035 * t * Math.sin(Math.PI * (0.25 + v * 0.6)) + (G ? 0.012 * Math.sin((u * 2.2 + v) * 7) * t + 0.010 * Math.sin((v - a * 1.9) * 26) * Math.exp(-a * 5) * t ** 0.3 : 0) }
   const bordo = (u, v) => y0 + h * v + (v > 0.5 ? -1 : 1) * 0.022 * Math.sin(Math.PI * u)
   for (const f of G > 1 ? [1, -1] : [1]) {
@@ -50,7 +50,7 @@ export class PorteGara {
     if (L > 0.02 && L < 4 && dt > 0) for (const q of this.serie.lista) {
       const ax = d.x - q.x, az = d.z - q.z; if (ax * ax + az * az > 16 || Math.abs((d.y ?? q.y) - q.y) > 1.9) continue
       const c = Math.cos(q.giro), s = Math.sin(q.giro), v = Math.min(24, L / dt)
-      for (let k = 0; k < 2; k++) { const l = k ? MEZZA : -MEZZA, px = q.x + l * c, pz = q.z - l * s, t = Math.min(1, Math.max(0, ((px - d.x + mx) * mx + (pz - d.z + mz) * mz) / (L * L))), g = Math.hypot(px - d.x + mx * (1 - t), pz - d.z + mz * (1 - t)); if (g < 0.42 && !(q.fermo > 0)) { this.colpo(q, k, mx / L, mz / L, 2.5 + v * 0.62); this.suColpo?.(v) } else if (g < MEZZA && !(q.fermo > 0)) this.colpo(q, k, mx / L, mz / L, 1 + v * 0.2) }
+      for (let k = 0; k < 2; k++) { const l = k ? MEZZA : -MEZZA, px = q.x + l * c, pz = q.z - l * s, t = Math.min(1, Math.max(0, ((px - d.x + mx) * mx + (pz - d.z + mz) * mz) / (L * L))), g = Math.hypot(px - d.x + mx * (1 - t), pz - d.z + mz * (1 - t)); if (g < 0.42 && !(q.fermo > 0)) { this.colpo(q, k, mx / L, mz / L, 2.5 + v * 0.62); this.suColpo?.(v) } else if (g < 0.76 && !(q.fermo > 0)) this.colpo(q, k, mx / L, mz / L, 1 + v * 0.2) }
       if (Math.abs(ax * s + az * c) < 0.5 && Math.abs(ax * c - az * s) < MEZZA + 0.4) q.fermo = 0.5
     }
     for (const q of this.mosse) {
