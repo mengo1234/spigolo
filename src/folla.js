@@ -1051,6 +1051,7 @@ const unisci = (F, posti, lod) => mergeGeometries(posti.map((p) => F.persona(p.p
 
 /** La gente di un posto: particolareggiata da vicino, una maglia sola sempre più leggera da lontano, niente oltre mezzo chilometro. */
 export function genteViva(F, posti, ombre = true) {
+  if (attese.attiva) { const G = new THREE.Group(); attese.push({ G, posti }); return G }
   // qualcuno di quelli in piedi sta andando o tornando, con gli sci in spalla
   const tutti = posti.map((p, n) => (p.posa === 'riposo' && vestito(p.giacca).posa % 5 < 2 ? { ...p, posa: 'spalla' } : p))
   const L = new THREE.LOD(), vicina = new THREE.Group()
@@ -1062,6 +1063,8 @@ export function genteViva(F, posti, ombre = true) {
   L.addLevel(new THREE.Group(), 550)
   return L
 }
+/** Le terrazze che aspettano la loro gente: nel mondo aperto la mette festa.js, con i corpi di persone.js. */
+export const attese = []
 
 /** Una maglia sola con tante persone: posti = [{ posa, giacca, x, y, z, giro, scala }]. Chi è «in riposo» qui è in coda, con i bastoni. */
 export function gruppoDiGente(F, posti) {

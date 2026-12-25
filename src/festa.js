@@ -1,25 +1,26 @@
-// L'après-ski: in qualche rifugio si fa festa. Gente che balla (anche sui tavoli), brinda, mangia alle panche, il DJ e la
-// fisarmonica, bandiere, lucine e coriandoli; dietro, uno che ha esagerato. Giù alla stazione a valle la festa più scatenata.
-// La gente è a istanze (otto maglie in tutto per festa), lontano non si muove e oltre i 380 m non si disegna.
+// L'après-ski: in tre rifugi si fa festa, ognuna a modo suo. Qui sta dove si fa, la musica, le luci e quello che si anima;
+// gli arredi e chi c'è stanno in terrazza.js, i corpi in persone.js, i gesti in movimenti.js.
+import { lanterne, guardaSole } from './lanterne.js'
 import * as THREE from 'three'
-import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
-import { folla, materialeGente, FESTA, FESTAIOLI, CAMMINATORI, PASSO } from './folla.js'
+import { attese } from './folla.js'
 import { fumetto } from './gente-pista.js'
 import { Schlager, incidi, battito } from './schlager.js'
+import { Persone, Via, eHey, eCoro } from './persone.js'
+import { terrazza, TEMI } from './terrazza.js'
+import { vivo } from './vivo.js'
+import { corsaVassoi, GaraDiBallo } from './follie.js'
 
 /** Quali rifugi fanno festa. La prima è quella grande, accanto alla cabinovia di partenza. */
 const FESTE = [
   // retro: dove sta chi non si sente bene, dietro il muro vero della casa (coordinate del rifugio: lo Stub'n va indietro fino a -15,3)
-  { nome: "Ratschingser Stub'n", grande: true, w: 15.5, d: 12.5, retro: [[8.4, -17.4], [-7, -21.5], [-10.6, -12]] },
+  { nome: "Ratschingser Stub'n", grande: true, w: 15.5, d: 12.5, retro: [[8.4, -17.4], [-7, -21.5], [-10.6, -12], [11, -10.5], [14.5, -14]] },
   { nome: 'Saxnerhütte', w: 10.5, d: 8.5 },
   { nome: 'Kalcheralm', w: 10.5, d: 8.5 },
 ]
-const VISTA = 380, MOSSA = 170, VICINA = 28
-const FRASI = { hey: ['HEY!'], prost: ['Prost!'], fame: ['Che buoni i canederli!', 'Noch a Runde!'], male1: ['Hick…'], male2: ['Bleah…'], male3: ['Tutto bene… ultimo giro!'] }
-const liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
-const caso = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
-const M4 = new THREE.Matrix4(), P3 = new THREE.Vector3(), Q = new THREE.Quaternion(), S3 = new THREE.Vector3(1, 1, 1), SU = new THREE.Vector3(0, 1, 0), C = new THREE.Color()
-const CON_BIRRA = FESTAIOLI.map((q, i) => (q.birra ? i : -1)).filter((i) => i >= 0), SENZA = FESTAIOLI.map((q, i) => (q.birra ? -1 : i)).filter((i) => i >= 0)
+const VISTA = 380, MOSSA = 170
+const FRASI = { hey: ['HEY!'], prost: ['Prost!'], fame: ['Che buoni i canederli!', 'Noch a Runde!'], male1: ['Hick…'], male2: ['Bleah…'], male3: ['Tutto bene… ultimo giro!'], ciao: ['Vieni, brinda con noi!', 'Hoila!', 'Servus!'], paura: ['Aiuto!', 'Giù!', 'Scappa!'] }
+const liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, frac = (x) => x - Math.floor(x)
+const M4 = new THREE.Matrix4(), M5 = new THREE.Matrix4(), P3 = new THREE.Vector3(), Q = new THREE.Quaternion(), S3 = new THREE.Vector3(1, 1, 1), SU = new THREE.Vector3(0, 1, 0), C = new THREE.Color(), EU = new THREE.Euler()
 
 // ───────── Dove
 /** Uno spiazzo libero accanto al rifugio: fuori pista, fuori dalle case, quasi in piano, con il davanti come il rifugio. */
@@ -45,52 +46,33 @@ function cercaPosto(mondo, c, w, d) {
   for (let giro = 0; giro <= 12; giro += 2) for (let l = -12; l <= 12; l += 3) prova(l, a + d / 2 + 0.5 + giro, 1.5)
   return meglio && { ...meglio, y: meglio.alto + 0.12 }
 }
+/** Siamo sul torrente gelato? Lì la superficie sta più su della neve e i piedi ci finirebbero dentro. */
+function gelato(mondo, x, z) {
+  const P = mondo.paesaggio; if (!P?.greti) return false; const G = P.greti(), i = Math.floor(z / 80), j = Math.floor(x / 80)
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const [tx, tz, w] of G.get((i + a) * 4096 + j + b) ?? []) if (Math.hypot(tx - x, tz - z) < w + 1.2) return true
+  return false
+}
 /** La neve che si vede: attorno alle case i piazzali battuti stanno più su del terreno vero, e chi ci sta sopra affonderebbe.
- *  Si guarda una volta, dall'alto, fra le maglie piccole lì attorno (il terreno grande lo dice già `altezza`). */
-export function neveVista(mondo, q) {
-  const attorno = [], palla = new THREE.Sphere(), centro = new THREE.Vector3(q.x, q.y, q.z), raggio = new THREE.Raycaster(), giu = new THREE.Vector3(0, -1, 0), da = new THREE.Vector3()
+ *  Le maglie lì attorno si proiettano dall'alto su una griglia di mezzo metro nel sistema della pedana; oltre, vale il terreno. */
+export function neveVista(mondo, q, oltre = 12) {
+  const passo = .5, nx = Math.ceil((q.w + oltre * 2) / passo) + 1, nz = Math.ceil((q.d + oltre * 2) / passo) + 1, x0 = -(nx - 1) * passo / 2, z0 = -(nz - 1) * passo / 2, c = Math.cos(q.rot), s = Math.sin(q.rot)
+  const terra = (u, v) => mondo.altezza(q.x + u * c + v * s, q.z - u * s + v * c) - q.y, H = new Float32Array(nx * nz), T = new Float32Array(nx * nz), A = new Float32Array(nx * nz)
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) T[j * nx + i] = H[j * nx + i] = A[j * nx + i] = terra(x0 + i * passo, z0 + j * passo)
+  const inv = new THREE.Matrix4().makeRotationY(q.rot).setPosition(q.x, q.y, q.z).invert(), m = new THREE.Matrix4(), palla = new THREE.Sphere(), centro = new THREE.Vector3(q.x, q.y, q.z), R = Math.hypot(nx, nz) * passo / 2
   mondo.scena.traverse((o) => {
-    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry.attributes.position) return
-    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere()
-    o.updateWorldMatrix(true, false); palla.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld)
-    if (palla.radius < 120 && palla.center.distanceTo(centro) < palla.radius + 40) attorno.push(o)
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.userData.condivisa || !o.geometry.attributes.position || o.material.transparent) return
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); o.updateWorldMatrix(true, false); palla.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); if (palla.radius > 120 || palla.center.distanceTo(centro) > palla.radius + R) return
+    const e = m.multiplyMatrices(inv, o.matrixWorld).elements, p = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : p.count, V = new Float32Array(9)
+    for (let t = 0; t + 2 < n; t += 3) {
+      for (let k = 0; k < 3; k++) { const i = ix ? ix.getX(t + k) : t + k, x = p.getX(i), y = p.getY(i), z = p.getZ(i); V[k * 3] = e[0] * x + e[4] * y + e[8] * z + e[12]; V[k * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; V[k * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14] }
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] = V, den = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (den > -1e-5 && den < 1e-5) continue
+      const i0 = Math.max(0, Math.ceil((Math.min(ax, bx, cx) - x0) / passo)), i1 = Math.min(nx - 1, Math.floor((Math.max(ax, bx, cx) - x0) / passo)), j0 = Math.max(0, Math.ceil((Math.min(az, bz, cz) - z0) / passo)), j1 = Math.min(nz - 1, Math.floor((Math.max(az, bz, cz) - z0) / passo))
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = x0 + i * passo, z = z0 + j * passo, a = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / den, b = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / den; if (a < -1e-4 || b < -1e-4 || a + b > 1.0001) continue; const y = a * ay + b * by + (1 - a - b) * cy, k = j * nx + i; if (y > H[k] && y < T[k] + 1.3) H[k] = y; if (y > A[k] && y < T[k] + 16) A[k] = y }
+    }
   })
-  return (x, z) => { const h = mondo.altezza(x, z); raggio.set(da.set(x, h + 2.2, z), giu); raggio.far = 2.2; const colpo = raggio.intersectObjects(attorno, false)[0]; return colpo ? Math.max(h, colpo.point.y) : h }
+  const legge = (Q) => (u, v) => { const a = (u - x0) / passo, b = (v - z0) / passo, i = Math.floor(a), j = Math.floor(b); if (i < 0 || j < 0 || i >= nx - 1 || j >= nz - 1) return terra(u, v); const f = a - i, g = b - j, k = j * nx + i; return (Q[k] * (1 - f) + Q[k + 1] * f) * (1 - g) + (Q[k + nx] * (1 - f) + Q[k + nx + 1] * f) * g }
+  const neve = legge(H); neve.cima = legge(A); return neve // cima: la cosa più alta sopra quel punto (i tetti)
 }
-// ───────── Le cose ferme
-function cantiere() {
-  const pezzi = []
-  const metti = (g, colore, x, y, z, ry = 0, rx = 0, rz = 0) => {
-    const q = g.index ? g.toNonIndexed() : g; q.deleteAttribute('uv')
-    q.applyMatrix4(M4.compose(P3.set(x, y, z), Q.setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), S3))
-    const n = q.attributes.position.count, col = new Float32Array(n * 3); C.set(colore)
-    for (let i = 0; i < n; i++) col.set([C.r, C.g, C.b], i * 3)
-    q.setAttribute('color', new THREE.BufferAttribute(col, 3)); pezzi.push(q)
-  }
-  const scatola = (w, h, d, colore, x, y, z, ry = 0, rx = 0, rz = 0) => metti(new THREE.BoxGeometry(w, h, d), colore, x, y, z, ry, rx, rz)
-  const cilindro = (r0, r1, h, colore, x, y, z, lati = 10, rx = 0, rz = 0) => metti(new THREE.CylinderGeometry(r0, r1, h, lati), colore, x, y, z, 0, rx, rz)
-  const asta = (a, b, r, colore) => { const v = new THREE.Vector3(...b).sub(new THREE.Vector3(...a)), m = new THREE.Vector3(...a).addScaledVector(v, 0.5); const e = new THREE.Euler().setFromQuaternion(Q.setFromUnitVectors(SU, v.clone().normalize()), 'YXZ'); metti(new THREE.CylinderGeometry(r, r, v.length(), 4, 1, true), colore, m.x, m.y, m.z, e.y, e.x, e.z) }
-  return { metti, scatola, cilindro, asta, chiudi: () => { const g = mergeGeometries(pezzi); for (const p of pezzi) p.dispose(); return g } }
-}
-const LEGNI = ['#a87448', '#99683f', '#b58152', '#8f5f39'], SCI = ['#d8232a', '#1668d0', '#f2b01e', '#10a37f', '#7b2d8e', '#ff6a1a', '#23272e', '#eef1f4']
-/** Panche e tavolo da birreria, lunghi lungo x (o z se `giro`). */
-function tavolata(B, x, z, giro = 0, lungo = 2.1) {
-  const s = Math.sin(giro), c = Math.cos(giro), m = (w, h, d, col, u, y, v) => B.scatola(w, h, d, col, x + u * c + v * s, y, z - u * s + v * c, giro)
-  m(lungo, 0.07, 0.8, '#d79a4f', 0, 0.78, 0)
-  for (const v of [-0.66, 0.66]) m(lungo, 0.06, 0.28, '#c78a44', 0, 0.47, v)
-  for (const u of [-lungo / 2 + 0.22, lungo / 2 - 0.22]) { m(0.06, 0.76, 0.62, '#3d4248', u, 0.38, 0); for (const v of [-0.66, 0.66]) m(0.05, 0.45, 0.2, '#3d4248', u, 0.22, v) }
-}
-/** I boccali e i piatti lasciati sul tavolo. */
-function sulTavolo(B, x, z, seme) {
-  for (let i = 0; i < 4; i++) {
-    const u = x - 0.75 + i * 0.5 + (caso(seme + i) - 0.5) * 0.15, v = z + (caso(seme + i * 3) - 0.5) * 0.4
-    if (i % 2) { B.cilindro(0.052, 0.052, 0.14, '#d98a0b', u, 0.885, v, 8); B.cilindro(0.056, 0.056, 0.045, '#fff6e0', u, 0.975, v, 8) } else { B.cilindro(0.15, 0.13, 0.02, '#f2f0ea', u, 0.825, v, 10); B.cilindro(0.06, 0.07, 0.05, '#c9772b', u - 0.03, 0.855, v, 7); B.scatola(0.11, 0.035, 0.035, '#8e3b22', u + 0.04, 0.85, v + 0.03, caso(i + seme) * 3) }
-  }
-}
-/** Un mucchio di neve tondo (vertici fusi: ombra morbida, non a facce). */
-const mucchio = (r) => { const g = new THREE.IcosahedronGeometry(r, 2); g.deleteAttribute('uv'); g.deleteAttribute('normal'); const u = mergeVertices(g); u.computeVertexNormals(); g.dispose(); return u.scale(1.5, 0.45, 1) }
-function cassa(B, x, y, z) { B.scatola(0.7, 1.05, 0.55, '#15171b', x, y + 0.52, z); for (const [dy, r] of [[0.74, 0.21], [0.3, 0.13]]) { B.cilindro(r, r, 0.03, '#3a3f47', x, y + dy, z + 0.285, 14, Math.PI / 2); B.cilindro(r * 0.4, r * 0.4, 0.05, '#aeb4bd', x, y + dy, z + 0.29, 10, Math.PI / 2) } }
-
 function scrittaGrande(testo, sotto, largo) {
   const c = document.createElement('canvas'); c.width = 768; c.height = 192; const x = c.getContext('2d')
   x.fillStyle = '#b3161d'; x.fillRect(0, 0, 768, 192); x.strokeStyle = '#fff5df'; x.lineWidth = 8; x.strokeRect(10, 10, 748, 172)
@@ -101,237 +83,99 @@ function scrittaGrande(testo, sotto, largo) {
   return o
 }
 
-const matCose = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72 })
-const matLuce = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })
-const COLORI_LUCE = ['#ff3b30', '#ffd21f', '#35e06a', '#2fa8ff', '#ff4fd0', '#ffffff'].map((c) => new THREE.Color(c).multiplyScalar(1.7))
+
+const matLuce = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), matFilo = new THREE.MeshStandardMaterial({ color: 0x1d2025, roughness: .8 }), matCose = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .72, side: THREE.DoubleSide })
+const COLORI_LUCE = ['#ff3b30', '#ffd21f', '#35e06a', '#2fa8ff', '#ff4fd0', '#ffffff'].map((c) => new THREE.Color(c).multiplyScalar(1.7)), CALDA = new THREE.Color('#ffd9a0').multiplyScalar(1.5), SCI = ['#d8232a', '#1668d0', '#f2b01e', '#10a37f', '#7b2d8e', '#ff6a1a', '#eef1f4']
+/** Fili di lampadine e bandierine fra i pali: una maglia per i fili, una per le lampadine, una per le stoffe. */
+function festoni(G, W, D, grande, tranquilla) {
+  const filo = [], stoffa = [], lampade = [], pali = [], tocca = (l, a, b, c, col) => { for (const p of [a, b, c]) l.push(...p, col.r, col.g, col.b) }
+  const X = W / 2 - .2, Z = D / 2 - .2, alto = grande ? 4.4 : 3.35; for (const [x, z] of [[-X, -Z], [X, -Z], [-X, Z], [X, Z]]) pali.push([x, z, alto + (grande ? .9 : .25)])
+  const tira = (a, b, pancia, bandierine) => {
+    const L = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(4, Math.round(L / .42)), p = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - pancia * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t], dx = (b[0] - a[0]) / L, dz = (b[2] - a[2]) / L
+    for (let i = 0; i < n; i++) { const u = p(i / n), v = p((i + 1) / n), m = p((i + .5) / n), r = .006; for (const [ox, oy, oz] of [[0, r, 0], [-dz * r, 0, dx * r]]) { filo.push(u[0] - ox, u[1] - oy, u[2] - oz, v[0] - ox, v[1] - oy, v[2] - oz, v[0] + ox, v[1] + oy, v[2] + oz, u[0] - ox, u[1] - oy, u[2] - oz, v[0] + ox, v[1] + oy, v[2] + oz, u[0] + ox, u[1] + oy, u[2] + oz) }
+      if (bandierine) { C.set(SCI[(i * 3) % 7]); const w = .13, k = .05 * Math.sin(i * 2.1); tocca(stoffa, [m[0] - dx * w, m[1], m[2] - dz * w], [m[0] + dx * w, m[1], m[2] + dz * w], [m[0] - dz * k, m[1] - .29, m[2] + dx * k], C) } else lampade.push([m[0], m[1] - .045, m[2]]) }
+  }
+  if (grande) { tira([-X, 4.4, Z], [X, 4.4, Z], .7); tira([-X, 4.4, -Z], [-X, 4.4, Z], .45); tira([X, 4.4, -Z], [X, 4.4, Z], .45); tira([-X, 4.5, -Z], [X, 4.5, Z], .85); tira([X, 4.5, -Z], [-X, 4.5, Z], .85); tira([-X, 3.6, Z], [X, 3.6, Z], .35, true) }
+  else { tira([-X, 3.35, Z], [X, 3.35, Z], .4); tira([-X, 3.35, -Z], [-X, 3.35, Z], .35); tira([X, 3.35, -Z], [X, 3.35, Z], .35); if (!tranquilla) { tira([-X, 3.2, -Z], [X, 3.3, Z], .55, true); tira([X, 3.2, -Z], [-X, 3.3, Z], .55, true) } else tira([-X, 3.25, -Z], [X, 3.3, Z], .5) }
+  const gf = new THREE.BufferGeometry(); gf.setAttribute('position', new THREE.Float32BufferAttribute(filo, 3)); gf.computeVertexNormals(); const f = new THREE.Mesh(gf, matFilo); G.add(f)
+  if (stoffa.length) { const n = stoffa.length / 6, p = new Float32Array(n * 3), c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p.set(stoffa.slice(i * 6, i * 6 + 3), i * 3); c.set(stoffa.slice(i * 6 + 3, i * 6 + 6), i * 3) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); const o = new THREE.Mesh(g, matCose); o.castShadow = true; G.add(o) }
+  const luci = new THREE.InstancedMesh(new THREE.SphereGeometry(.034, 8, 6).scale(1, 1.25, 1), matLuce, lampade.length); lampade.forEach((p, i) => { luci.setMatrixAt(i, M4.makeTranslation(...p)); luci.setColorAt(i, tranquilla ? CALDA : COLORI_LUCE[i % 6]) }); luci.frustumCulled = false; G.add(luci)
+  const palo = new THREE.InstancedMesh(new THREE.CylinderGeometry(.045, .062, 1, 9).translate(0, .5, 0), new THREE.MeshStandardMaterial({ color: 0x6b4a30, roughness: .85 }), pali.length); pali.forEach(([x, z, h], i) => palo.setMatrixAt(i, M4.makeScale(1, h, 1).setPosition(x, 0, z))); palo.castShadow = true; G.add(palo)
+  return { luci, n: lampade.length, pali, lampade }
+}
+/** Le bandiere del Tirolo (bianco sopra, rosso sotto), che sventolano: una maglia sola. */
+function bandiere(G, punti) {
+  const N = 9, R = 5, uno = (N + 1) * R, pos = new Float32Array(punti.length * uno * 3), col = new Float32Array(pos.length), idx = []
+  punti.forEach((_, b) => { for (let r = 0; r < R; r++) for (let i = 0; i <= N; i++) { const k = b * uno + r * (N + 1) + i; C.set(r < R / 2 - .1 && r !== 2 ? '#f5f5f3' : '#c8141d'); if (r === 2) C.set('#c8141d'); col.set([C.r, C.g, C.b], k * 3); if (r < R - 1 && i < N) idx.push(k, k + N + 1, k + 1, k + 1, k + N + 1, k + N + 2) } })
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); const nor = new Float32Array(pos.length); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage)); g.setIndex(idx)
+  const o = new THREE.Mesh(g, matCose); o.frustumCulled = false; o.castShadow = true; G.add(o)
+  const sventola = (t) => { for (let b = 0; b < punti.length; b++) { const [x, y, z] = punti[b]; for (let r = 0; r < R; r++) for (let i = 0; i <= N; i++) { const k = (b * uno + r * (N + 1) + i) * 3, u = i / N, f = u * 6 - t * 7 + b * 2 + r * .25; pos[k] = x + u * 1.5; pos[k + 1] = y - r * .225 - u * u * .22 + .06 * u * Math.sin(u * 7 - t * 6 + b); pos[k + 2] = z + .26 * u * Math.sin(f); const d = .26 * u * Math.cos(f) * 4; nor[k] = -d / Math.hypot(1, d); nor[k + 1] = 0; nor[k + 2] = 1 / Math.hypot(1, d) } } g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true }
+  sventola(0); return sventola
+}
+/** La fisarmonica fra le mani del suonatore: il mantice si apre e si chiude con le mani. */
+const LACCA = new THREE.MeshStandardMaterial({ color: 0xa31219, roughness: .22, metalness: .1 }), AVORIO = new THREE.MeshStandardMaterial({ color: 0xf1ece0, roughness: .35 }), PIEGA = [new THREE.MeshStandardMaterial({ color: 0x1b1c20, roughness: .8 }), new THREE.MeshStandardMaterial({ color: 0x6b0e14, roughness: .7 })], ORO = new THREE.MeshStandardMaterial({ color: 0xc9a14a, roughness: .3, metalness: .9 })
+function fisarmonica() {
+  const f = new THREE.Group(), mantice = new THREE.Group(), lati = [], pz = (g, m, x, y, z, dove) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; dove.add(o); return o }
+  for (let i = 0; i < 15; i++) pz(new THREE.BoxGeometry(.012, i % 2 ? .285 : .325, i % 2 ? .155 : .185), PIEGA[i % 2], (i - 7) * .0125, 0, 0, mantice)
+  for (const l of [-1, 1]) { const e = new THREE.Group(); pz(new THREE.BoxGeometry(.075, .37, .20), LACCA, 0, 0, 0, e); pz(new THREE.BoxGeometry(.078, .012, .205), ORO, 0, .15, 0, e); pz(new THREE.BoxGeometry(.078, .012, .205), ORO, 0, -.15, 0, e); if (l < 0) { pz(new THREE.BoxGeometry(.045, .33, .028), AVORIO, -.015, 0, .115, e); for (let k = 0; k < 10; k++) pz(new THREE.BoxGeometry(.030, .015, .020), PIEGA[0], -.022, -.14 + k * .031, .128, e) } else for (let k = 0; k < 18; k++) pz(new THREE.SphereGeometry(.007, 6, 5), AVORIO, .038, -.13 + (k % 6) * .052, -.05 + Math.floor(k / 6) * .05, e); f.add(e); lati.push(e) }
+  f.add(mantice); return { f, apri: (w) => { const m = .8 + .75 * w; mantice.scale.x = m; lati.forEach((e, i) => (e.position.x = (i ? 1 : -1) * (.094 * m + .036))) } }
+}
 
 // ───────── Una festa
-function monta(mondo, F, q) {
-  const G = new THREE.Group(); G.position.set(q.x, q.y, q.z); G.rotation.y = q.rot
-  const B = cantiere(), gente = [], lampadine = [], cr = Math.cos(q.rot), sr = Math.sin(q.rot)
-  const visto = neveVista(mondo, q) // prima di aggiungere la festa alla scena
-  const W = q.w, D = q.d, suolo = (u, v) => mondo.altezza(q.x + u * cr + v * sr, q.z - u * sr + v * cr) - q.y
-  // la pedana di assi, con il bordo che scende fino alla neve
-  const assi = Math.round(W / 0.42)
-  for (let i = 0; i < assi; i++) B.scatola(W / assi - 0.015, 0.08, D, LEGNI[(i * 7) % 4], -W / 2 + (i + 0.5) * W / assi, -0.04, 0)
-  for (const [n, lungo, punto, giro] of [[Math.round(W / 1.2), W, (t) => [t, D / 2], 0], [Math.round(W / 1.2), W, (t) => [t, -D / 2], 0], [Math.round(D / 1.2), D, (t) => [W / 2, t], Math.PI / 2], [Math.round(D / 1.2), D, (t) => [-W / 2, t], Math.PI / 2]])
-    for (let i = 0; i < n; i++) { const t = -lungo / 2 + (i + 0.5) * lungo / n, [u, v] = punto(t), giu = Math.min(-0.3, suolo(u, v) - 0.25); B.scatola(lungo / n + 0.01, -giu, 0.1, i % 2 ? '#6d4729' : '#77502f', u, giu / 2 - 0.02, v, giro) }
-  // mucchi di neve spalata agli angoli
-  for (let i = 0; i < 9; i++) { const u = (caso(i * 3.1) - 0.5) * (W + 1), v = (i % 2 ? 1 : -1) * (D / 2 + 0.5); B.metti(mucchio(0.5 + caso(i) * 0.4), '#eef4fb', u, suolo(u, v) + 0.05, v, caso(i * 7) * 6) }
-  // sci piantati davanti
-  for (let i = 0; i < (q.grande ? 22 : 12); i++) { const u = -W / 2 + 0.6 + i * 0.34 + (i % 2) * 0.05 + (i >= 11 ? W - 8.8 : 0), v = D / 2 + 0.75, h = suolo(u, v); B.scatola(0.09, 1.65, 0.025, SCI[(i >> 1) % 8], u, h + 0.7, v, 0, -0.1); B.scatola(0.085, 0.1, 0.09, '#1a1d22', u, h + 0.85, v - 0.04) }
-
-  const persona = (azione, x, z, yaw, extra = {}) => {
-    const n = gente.length, lista = azione === 'male' || azione === 'dj' || azione === 'fisa' ? SENZA : azione === 'balla' || azione === 'sopra' || azione === 'mangia' || azione === 'siede' ? null : CON_BIRRA
-    const v = extra.v ?? (lista ? lista[(n * 3 + 1) % lista.length] : (n * 5 + 2) % FESTAIOLI.length)
-    gente.push({ azione, v, x, y: 0, z, yaw, f: caso(n * 9.7 + W), g: 0, ...extra })
-  }
-  const tavoloConGente = (x, z, seme, mangiano = 4) => {
-    tavolata(B, x, z); sulTavolo(B, x, z, seme)
-    ;[[-0.5, -0.66], [0.4, -0.66], [-0.3, 0.66], [0.55, 0.66]].slice(0, mangiano).forEach(([dx, dz], i) => persona(i % 3 === 0 ? 'mangia' : i % 3 === 1 ? 'siede' : 'mangia', x + dx, z + dz, dz < 0 ? 0 : Math.PI, { y: -0.01 }))
-  }
-  const brindisi = (x, z, quanti, gruppo, raggio = 0.62) => { for (let i = 0; i < quanti; i++) { const a = i / quanti * Math.PI * 2 + 0.4, u = x + Math.sin(a) * raggio, v = z + Math.cos(a) * raggio; persona('brinda', u, v, a + Math.PI, { g: gruppo }) } }
-  const asta = (x, z, h) => B.cilindro(0.045, 0.06, h, '#d9dde2', x, h / 2, z, 8)
-  const bandiere = []
-  const bandiera = (x, z, h = 5.2) => { asta(x, z, h); B.metti(new THREE.SphereGeometry(0.08, 8, 6), '#e2b53c', x, h + 0.05, z); bandiere.push([x, h - 0.12, z]) }
-  /** Un filo di lampadine fra due punti, che fa la pancia; sotto, le bandierine. */
-  const filo = (a, b, pancia = 0.45, festoni = false) => {
-    const L = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(3, Math.round(L / 0.6)), p = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - pancia * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]
-    for (let i = 0; i < n; i++) {
-      B.asta(p(i / n), p((i + 1) / n), 0.008, '#22262c')
-      const m = p((i + 0.5) / n)
-      if (festoni) B.metti(new THREE.ConeGeometry(0.12, 0.3, 3).scale(1, 1, 0.12), SCI[(i * 3) % 8], m[0], m[1] - 0.17, m[2], Math.atan2(-(b[2] - a[2]), b[0] - a[0]), Math.PI)
-      else lampadine.push([m[0], m[1] - 0.075, m[2]])
-    }
-  }
-
-  if (q.grande) {
-    const fondo = -D / 2, palco = 0.55
-    // palco con la console del DJ, le casse, il fisarmonicista e l'insegna
-    B.scatola(7.2, palco, 2.6, '#3b2a1e', 0, palco / 2, fondo + 1.4); B.scatola(7.3, 0.06, 2.7, '#b3161d', 0, palco, fondo + 1.4)
-    B.scatola(1.9, 0.95, 0.6, '#1c1f25', -1.3, palco + 0.48, fondo + 1.95); B.scatola(1.94, 0.08, 0.64, '#b9bec6', -1.3, palco + 0.99, fondo + 1.95)
-    for (const dx of [-0.5, 0.5]) { B.cilindro(0.27, 0.27, 0.04, '#111316', -1.3 + dx, palco + 1.05, fondo + 1.93, 18); B.cilindro(0.09, 0.09, 0.05, dx < 0 ? '#ffd21f' : '#2fa8ff', -1.3 + dx, palco + 1.06, fondo + 1.93, 12) }
-    for (const x of [-3.15, 3.15]) { cassa(B, x, palco, fondo + 1.5); cassa(B, x, palco + 1.05, fondo + 1.5) }
-    persona('dj', -1.3, fondo + 1.3, 0, { y: palco, v: 2 }); persona('fisa', 1.35, fondo + 1.75, -0.15, { y: palco, v: 7 })
-    for (const x of [-3.7, 3.7]) asta(x, fondo + 0.25, 5.7)
-    const insegna = scrittaGrande('APRÈS-SKI', 'Heute Party · Stimmung bis Liftschluss', 7); insegna.position.set(0, 5.05, fondo + 0.25); G.add(insegna)
-    // chi balla sui tavoli
-    for (const [x, segno] of [[-5.4, 1], [5.4, -1]]) {
-      tavolata(B, x, -0.9, Math.PI / 2, 2.6);
-      persona('sopra', x, -1.6, segno * 1.1, { y: 0.815, v: segno > 0 ? 0 : 3 }); persona('sopra', x, -0.2, segno * 1.45, { y: 0.815, v: segno > 0 ? 5 : 1 })
-      persona('brinda', x + segno * 1.15, -0.5, -segno * 1.57, { g: 3 + segno })
-    }
-    // la pista da ballo
-    for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) { const n = j * 5 + i; if (n === 7 || n === 16) continue; persona('balla', -2.9 + i * 1.45 + (j % 2) * 0.55 - 0.25 + (caso(n) - 0.5) * 0.4, -2.9 + j * 1.25 + (caso(n + 40) - 0.5) * 0.45, (caso(n + 80) - 0.5) * 2.4 + (n % 3 === 0 ? Math.PI : 0)) }
-    // le panche dove si mangia, i brindisi e il bar con l'ombrellone
-    tavoloConGente(-5.3, 3.9, 11); tavoloConGente(5.3, 3.9, 23); tavoloConGente(1.9, 4.9, 37, 3)
-    brindisi(-1.6, 4.2, 4, 1); brindisi(6.6, 1.5, 3, 2)
-    const bx = -7, bz = -4.2
-    B.scatola(2.2, 1.05, 0.7, '#7a4a28', bx, 0.52, bz); B.scatola(2.4, 0.08, 0.9, '#d9b98a', bx, 1.09, bz)
-    for (let i = 0; i < 4; i++) { B.cilindro(0.052, 0.052, 0.14, '#d98a0b', bx - 0.8 + i * 0.5, 1.2, bz + 0.2, 8); B.cilindro(0.056, 0.056, 0.045, '#fff6e0', bx - 0.8 + i * 0.5, 1.29, bz + 0.2, 8) }
-    for (const [dx, dy] of [[0, 0.36], [0.72, 0.36], [0.36, 0.98]]) { B.cilindro(0.34, 0.34, 0.7, '#8a5a30', bx - 0.4 + dx, dy, bz - 1.25, 12, Math.PI / 2); for (const d of [-0.22, 0.22]) B.cilindro(0.355, 0.355, 0.05, '#3d4248', bx - 0.4 + dx, dy, bz - 1.25 + d, 12, Math.PI / 2) }
-    asta(bx, bz - 0.45, 2.9); B.metti(new THREE.ConeGeometry(1.75, 0.6, 8, 1, false), '#b3161d', bx, 3.1, bz - 0.2)
-    persona('calmo', bx, bz - 0.7, 0, { v: 4 }); persona('beve', bx - 0.55, bz + 0.85, Math.PI - 0.3); persona('brinda', bx + 0.75, bz + 0.85, Math.PI + 0.4, { g: 4 }); persona('beve', bx + 1.6, bz + 0.3, -1.9)
-    // bandiere e lucine
-    const X = W / 2 - 0.25, Z = D / 2 - 0.25
-    for (const [x, z] of [[-X, -Z], [X, -Z], [-X, Z], [X, Z]]) bandiera(x, z)
-    filo([-X, 4.4, Z], [X, 4.4, Z], 0.7); filo([-X, 4.4, -Z], [-X, 4.4, Z]); filo([X, 4.4, -Z], [X, 4.4, Z]); filo([-X, 4.5, -Z], [X, 4.5, Z], 0.85); filo([X, 4.5, -Z], [-X, 4.5, Z], 0.85)
-    filo([-X, 3.6, Z], [X, 3.6, Z], 0.35, true)
-  } else {
-    const fondo = -D / 2
-    for (const x of [-1.9, 1.9]) cassa(B, x, 0, fondo + 0.6)
-    B.scatola(1.1, 0.6, 0.5, '#1c1f25', 0, 0.9, fondo + 0.6); B.scatola(1.0, 0.6, 0.55, '#7a4a28', 0, 0.3, fondo + 0.6)
-    for (const x of [-2.3, 2.3]) asta(x, fondo + 0.2, 4)
-    const insegna = scrittaGrande('APRÈS-SKI', '', 4.4); insegna.position.set(0, 3.55, fondo + 0.2); G.add(insegna)
-    tavolata(B, -3.4, -0.8, Math.PI / 2, 1.9); persona('sopra', -3.4, -0.9, 1.2, { y: 0.815, v: 3 })
-    for (const [x, z, a] of [[-1.3, -1.7, 0.3], [0.2, -0.9, -0.4], [1.5, -2, -1], [-0.8, 0.4, 2.6], [1.1, 0.6, -2.4]]) persona('balla', x, z, a)
-    tavoloConGente(3.1, 1.7, 51); brindisi(-2.2, 2.4, 3, 1); persona('beve', 3.9, -1.6, -1.1)
-    const X = W / 2 - 0.2, Z = D / 2 - 0.2
-    bandiera(-X, Z, 4.4); for (const [x, z] of [[X, Z], [X, -Z], [-X, -Z]]) asta(x, z, 3.4)
-    filo([-X, 3.35, Z], [X, 3.35, Z]); filo([-X, 3.35, -Z], [-X, 3.35, Z]); filo([X, 3.35, -Z], [X, 3.35, Z]); filo([-X, 3.2, -Z], [X, 3.3, Z], 0.55, true); filo([X, 3.2, -Z], [-X, 3.3, Z], 0.55, true)
-  }
-  // dietro il rifugio, uno che ha alzato troppo il gomito (si fa vedere solo alla festa grande)
-  let male = null
-  if (q.grande && q.dietro) {
-    const [x, z] = q.dietro, dx = x - q.x, dz = z - q.z, u = dx * cr - dz * sr, v = dx * sr + dz * cr
-    persona('male', u, v, q.dietroYaw - q.rot, { y: visto(x, z) - q.y, v: 7 }); male = gente[gente.length - 1]
-  }
-
-  const cose = new THREE.Mesh(B.chiudi(), matCose); cose.castShadow = cose.receiveShadow = true; G.add(cose)
-
-  // le bandiere del Tirolo (bianco sopra, rosso sotto), che sventolano: una maglia sola
-  const NB = 7, pos = new Float32Array(bandiere.length * (NB + 1) * 3 * 3), col = new Float32Array(pos.length), idx = []
-  bandiere.forEach((_, b) => {
-    for (let r = 0; r < 3; r++) for (let i = 0; i <= NB; i++) { const k = (b * 3 + r) * (NB + 1) + i; C.set(r === 0 ? '#ffffff' : r === 1 ? '#f4f4f4' : '#d3151f'); if (r === 1) C.set('#d3151f'); col.set([C.r, C.g, C.b], k * 3) }
-    for (let r = 0; r < 2; r++) for (let i = 0; i < NB; i++) { const a = (b * 3 + r) * (NB + 1) + i, c = a + NB + 1; idx.push(a, c, a + 1, a + 1, c, c + 1) }
+function monta(festa, q) {
+  const { mondo, persone } = festa, suolo = neveVista(mondo, q), T = terrazza(q.nome, q.w, q.d, suolo), { G, S } = T, W = q.w, D = q.d, tranquilla = q.nome === 'Kalcheralm'
+  G.position.set(q.x, q.y, q.z); G.rotation.y = q.rot; G.updateMatrixWorld(true)
+  const cr = Math.cos(q.rot), sr = Math.sin(q.rot), mondoDa = (u, v) => [q.x + u * cr + v * sr, q.z - u * sr + v * cr], libero = (u, v, margine = -1) => { const [x, z] = mondoDa(u, v); return mondo.piste.vicina(x, z).margine < margine && !mondo.paese?.occupato(x, z) && Math.abs(suolo(u, v)) < 3.2 }
+  const F = festoni(G, W, D, q.grande, tranquilla), sventola = bandiere(G, (q.grande ? F.pali : F.pali.slice(2, 3)).map(([x, z, h]) => [x, h - .1, z]))
+  if (S.cosa.insegna) { const [testo, sotto, largo] = S.cosa.insegna, o = scrittaGrande(testo, sotto, largo); o.position.set(0, q.grande ? 5.05 : 3.1, -D / 2 + .12); G.add(o) }
+  // il lato libero dove stanno i bambini, l'angelo di neve e gli sci da infilare: fuori pista e in piano
+  const inCasa = (x, z) => { const c = q.casa, [m, da, a] = c?.piazzale ?? [10.5, -5, 11]; if (!c) return false; const k = Math.cos(c.rot), n = Math.sin(c.rot), dx = x - c.p[0], dz = z - c.p[1], lx = dx * k - dz * n, lz = dx * n + dz * k; return Math.abs(lx) < m + .6 && lz > da - 1 && lz < a + .6 }
+  const buono = (u, v) => { const [x, z] = mondoDa(u, v); return libero(u, v) && !gelato(mondo, x, z) && !inCasa(x, z) }
+  const sgombro = (s, dx, dz) => { for (let a = 1.8; a < 6; a += .6) for (let b = .8; b < 5.8; b += .6) { const [x, z] = mondoDa(s * (W / 2 + a + dx), b + dz); if (mondo.urto?.(x, z)) return false } return true } // niente slittini o panchine in mezzo ai giochi
+  let lato = 0, piuX = 0, piuZ = 0 // prima di fianco, poi davanti (oltre chi passa) o dietro la terrazza
+  if (S.fuori) { const posti = []; for (const dx of [0, 2, 4]) for (const dz of [0, 2, -2, 4, -4, -7]) posti.push([dx, dz]); for (const dz of [D / 2 + 5, -D / 2 - 7.5, D / 2 + 8]) for (const dx of [-3, -6, -W / 2 - 3.5, 0, 3]) posti.push([dx, dz])
+    cerca: for (const [dx, dz] of posti) for (const s of [1, -1]) if ([1.8, 3.6, 5.8].every((a) => [.8, 3, 5.4].every((b) => buono(s * (W / 2 + a + dx), b + dz))) && sgombro(s, dx, dz)) { lato = s; piuX = dx; piuZ = dz; break cerca } }
+  if (lato && S.fuori) for (const [tipo, fa, fa2, dx, z, giro] of S.fuori) { const x = lato * (W / 2 + dx + piuX), zz = z + piuZ; S.uno(tipo, fa, x, zz, lato * giro, { fa2, y: suolo(x, zz), cose: fa2 === 'neve' ? [['R', 'palla']] : [] }) }
+  if (lato && S.pupazzo) { const x = lato * (W / 2 + S.pupazzo[0] + piuX), z = S.pupazzo[1] + piuZ, y = suolo(x, z), neve = new THREE.MeshStandardMaterial({ color: 0xf1f5fb, roughness: .95 }), nero = PIEGA[0], P = new THREE.Group(); const o = (g, m, a, b, c) => { const k = new THREE.Mesh(g, m); k.position.set(a, b, c); k.castShadow = k.receiveShadow = true; P.add(k) }; o(new THREE.IcosahedronGeometry(.42, 3).scale(1, .86, 1), neve, 0, .30, 0); o(new THREE.IcosahedronGeometry(.29, 3).scale(1, .9, 1), neve, .01, .80, 0); o(new THREE.IcosahedronGeometry(.19, 3), neve, 0, 1.18, .01); for (const u of [-.06, .06]) o(new THREE.SphereGeometry(.018, 8, 6), nero, u, 1.23, .185); o(new THREE.ConeGeometry(.024, .18, 9).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xe0701c }), 0, 1.17, .27); for (let k = 0; k < 3; k++) o(new THREE.SphereGeometry(.02, 8, 6), nero, 0, .70 + k * .10, .26 - .012 * k); P.position.set(x, y, z); P.rotation.y = -lato * 1.2; G.add(P); S.ostacoli.push({ x, z, w: .6, d: .6 }) }
+  if (S.angelo) for (const s of [-1, 1]) { const x = s * (W / 2 + 2.3), z = S.angelo[1]; if (libero(x, z)) { S.uno('bagnante', 'angelo', x, z, s * .5, { y: suolo(x, z) + .02 }); break } }
+  // chi va e viene sulla neve lungo la pedana, dove il pendio lo permette
+  for (const [z, t, o] of [[D / 2 + 2.6, 'sciatore', 0], [D / 2 + 4.4, 'sciatrice', 9]]) { let ok = true; for (let u = -W / 2 - 1; u <= W / 2 + 1; u += 1) ok &&= libero(u, z, -.6); if (!ok) continue; const via = new Via([[-W / 2 - .5, z], [0, z + .15], [W / 2 + .5, z], [W / 2 + .7, z + .9], [0, z + 1.05], [-W / 2 - .7, z + .9]]); S.uno(t, 'cammina', 0, 0, 0, { via, s: o, v: .95 + o * .01, soste: [[W * .6, 3], [W * 1.5, 5]] }) }
+  // chi si infila gli sci: seduto sul bordo della pedana, chino sugli scarponi
+  if (libero(-W * .22, D / 2 + .8, -.6)) S.uno('sciatrice', 'siede', -W * .22, D / 2 - .16, 0, { fa2: 'scarponi', y: Math.max(-.42, suolo(-W * .22, D / 2 + .5)), m: { quota: Math.min(.42, -suolo(-W * .22, D / 2 + .5)), tavolo: .5 } })
+  // dietro il rifugio, uno che ha alzato troppo il gomito
+  if (S.vassoiSi) corsaVassoi(S, W, suolo, (u, v) => libero(u, v, -.8))
+  if (persone.Q.folla) riempi(S, W, D, q, tranquilla ? 0 : q.grande ? persone.Q.folla : persone.Q.folla >> 1)
+  // chi arriva dalle piste il casco ce l'ha: in testa, non ai fornelli né nell'acqua
+  S.gente.forEach((p, i) => { if (['sciatore', 'sciatrice', 'maestro', 'bambino', 'bambina'].includes(p.tipo) && !p.recita && p.fa !== 'sdraio' && !(p.cose ?? []).some((c) => c[0] === 'T') && (i * 7 + q.nome.length) % 10 < (/^bamb/.test(p.tipo) ? 5 : 3)) { p.cappello = 1; p.casco = true; p.cose = [...p.cose ?? [], ['T', 'casco' + (/^bamb/.test(p.tipo) ? 5 + i % 2 : i % 9 === 4 ? 9 + (i + q.nome.length) % 3 : [0, 7, 1, 8, 2, 3, 4][i % 7])]] } })
+  let male = -1; if (q.grande && q.dietro) { const dx = q.dietro[0] - q.x, dz = q.dietro[1] - q.z, u = dx * cr - dz * sr, v = dx * sr + dz * cr; const yM = neveVista(mondo, { x: q.dietro[0], z: q.dietro[1], y: q.y, rot: q.rot, w: 1, d: 1 }, 1.5)(0, 0); male = S.uno('sciatore', 'male', u, v, q.dietroYaw - q.rot, { y: yM, suolo: () => yM, m: { fase: 0 } }) }
+  // lanterne: una per palo, verso l'interno, e una per tavolo dove il piano è libero e nessuno ci balla
+  const appese = F.pali.map(([x, z]) => [x - Math.sign(x) * .16, 2.02, z - Math.sign(z) * .04, .4, 0]); for (const p of S.piani) if (p.y > .7 && p.d >= .5) for (const u of [0, .34, -.34, .62, -.62, .9, -.9]) { const x = p.x + u * Math.cos(p.giro), z = p.z - u * Math.sin(p.giro); if (Math.abs(u) < p.w / 2 - .08 && !S.fermi.some((f) => Math.hypot(f.x - x, f.z - z) < .19) && !S.gente.some((g) => g.sul && Math.hypot(g.x - p.x, g.z - p.z) < 1.3 || g.recita && Math.hypot(g.x - x, g.z - z) < 1)) { appese.push([x, .783, z, p.giro + .3, .783]); break } }
+  const aloni = lanterne(G, appese, F.lampade, (i) => (tranquilla ? CALDA : COLORI_LUCE[i % 6]))
+  const fisa = S.gente.findIndex((p) => p.fisarmonica), mantice = fisa >= 0 ? fisarmonica() : null; if (mantice) G.add(mantice.f)
+  const brindisi = S.gente.map((p, i) => (p.fa === 'brinda' ? i : -1)).filter((i) => i >= 0), dentro = (x, z) => Math.abs(x) <= W / 2 + .02 && Math.abs(z) <= D / 2 + .02
+  // dove si poggiano i piedi: pedana, palco, neve; chi balla su un tavolo o su una panca resta su quel piano
+  const suoloDi = (x, z, p) => { if (p?.d.suolo && p.rif?.stato === 'festa') return p.d.suolo(x, z, p); if (p?.d.sul || p?.d.fa === 'dj' || p?.d.fa === 'fisa') { if (p.rif?.stato === 'festa' && !p.m.giu) return p.d.y } if (p?.d.fa === 'siede' && p.rif?.stato === 'festa') return p.d.y ?? 0; return dentro(x, z) ? 0 : suolo(x, z) }
+  const bolle = new Map(Object.entries(FRASI).map(([k, l]) => [k, l.map((t) => { const f = fumetto(t); f.material.depthTest = true; f.material.sizeAttenuation = false; f.visible = false; G.add(f); return f })]))
+  const scena = { G, S, aloni, gente: S.gente, luci: F.luci, lampadine: F.n, sventola, bolle, battuta: -1, male, tranquilla, coriandoli: q.grande ? coriandoli(G) : null, mantice, sciTavola: null, fermi: null }
+  scena.gruppo = persone.gruppo({
+    G, nome: q.nome, gente: S.gente, suolo: suoloDi, ostacoli: S.ostacoli, musica: true, seme: q.nome.length * 7, scene: {
+      nasce(g, P) { for (const f of S.quandoNasce) f(g); scena.fermi = S.fermi.map((f) => { const h = P.cose.prendi(f.tipo); if (h) P.cose[f.tipo.startsWith('casco') ? 'posa' : 'metti'](h, M5.multiplyMatrices(G.matrixWorld, M4.compose(P3.set(f.x, f.y, f.z), Q.setFromEuler(EU.set(f.su ?? 0, f.giro, f.rollio ?? 0, 'YXZ')), S3)), f.pieno ?? 1); EU.order = 'XYZ'; return h }).filter(Boolean); if (S.sci) scena.sciTavola = { h: P.cose.prendi('sci'), b: S.sci.gente.map(() => P.cose.prendi('grappino')) } },
+      muore(g, P) { for (const h of scena.fermi ?? []) P.cose.lascia(h); scena.fermi = null; if (scena.sciTavola) { P.cose.lascia(scena.sciTavola.h); for (const b of scena.sciTavola.b) if (b) P.cose.lascia(b); scena.sciTavola = null } },
+      passo(g, dt, b, P) { festa.regia(q, scena, g, dt, b, P, brindisi, fisa) },
+      panico() { festa.grida(scena, 'paura', S.gente[2].x, 2.3, S.gente[2].z, 1.6, Math.random() * 3 | 0) },
+    },
   })
-  const gb = new THREE.BufferGeometry(); gb.setAttribute('position', new THREE.BufferAttribute(pos, 3)); gb.setAttribute('color', new THREE.BufferAttribute(col, 3)); gb.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 2 ? 1 : 0)), 3)); gb.setIndex(idx)
-  const tele = new THREE.Mesh(gb, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide, emissive: 0x111111 })); tele.frustumCulled = false; G.add(tele)
-  const sventola = (t) => {
-    bandiere.forEach(([x, y, z], b) => {
-      for (let r = 0; r < 3; r++) for (let i = 0; i <= NB; i++) { const k = ((b * 3 + r) * (NB + 1) + i) * 3, u = i / NB; pos[k] = x + u * 1.5; pos[k + 1] = y - r * 0.45 - u * u * 0.22 + 0.06 * u * Math.sin(u * 7 - t * 6 + b); pos[k + 2] = z + 0.26 * u * Math.sin(u * 6 - t * 7 + b * 2) }
-    })
-    gb.attributes.position.needsUpdate = true
-  }
-  sventola(0)
-
-  const luci = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.075, 1), matLuce, lampadine.length)
-  lampadine.forEach((p, i) => { luci.setMatrixAt(i, M4.makeTranslation(...p)); luci.setColorAt(i, COLORI_LUCE[i % 6]) })
-  luci.frustumCulled = false; G.add(luci)
-
-  // coriandoli sparati a ogni «hey!» (solo alla festa grande)
-  let coriandoli = null
-  if (q.grande) {
-    const N = 160, p = new Float32Array(N * 3).fill(-50), c = new Float32Array(N * 3), v = new Float32Array(N * 3), g = new THREE.BufferGeometry()
-    for (let i = 0; i < N; i++) { C.set(SCI[i % 8]); c.set([C.r, C.g, C.b], i * 3) }
-    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3))
-    const o = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.11, vertexColors: true })); o.frustumCulled = false; o.visible = false; G.add(o)
-    coriandoli = { o, p, v, N, vivi: 0 }
-  }
-  // l'uomo di dietro: le gocce, quando sta male
-  let gocce = null
-  if (male) {
-    gocce = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.035, 0), new THREE.MeshStandardMaterial({ color: 0xb9d36a, roughness: 0.5 }), 9); gocce.frustumCulled = false; gocce.visible = false; G.add(gocce)
-  }
-
-  // la fisarmonica fra le mani del suonatore: il mantice si apre e si chiude
-  let fisa = null
-  const suonatore = gente.find((p) => p.azione === 'fisa')
-  if (suonatore) {
-    const f = new THREE.Group(), mantice = new THREE.Group(), estremi = []
-    const pz = (g, col, x, m) => { const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: col, roughness: 0.45 })); o.position.x = x; m.add(o); return o }
-    for (let i = 0; i < 7; i++) pz(new THREE.BoxGeometry(0.035, i % 2 ? 0.27 : 0.33, i % 2 ? 0.14 : 0.18), i % 2 ? 0x22242a : 0x8c1016, (i - 3) * 0.037, mantice)
-    for (const l of [-1, 1]) { const e = new THREE.Group(); pz(new THREE.BoxGeometry(0.09, 0.38, 0.2), 0xc4161c, 0, e); pz(new THREE.BoxGeometry(0.03, 0.3, 0.05), 0xf4f1ea, 0, e).position.set(0, 0, 0.12); f.add(e); estremi.push(e) }
-    f.add(mantice); f.position.set(suonatore.x + Math.sin(suonatore.yaw) * 0.29, suonatore.y + 1.13, suonatore.z + Math.cos(suonatore.yaw) * 0.29); f.rotation.y = suonatore.yaw; G.add(f)
-    fisa = (k) => { mantice.scale.x = k; estremi.forEach((e, i) => (e.position.x = (i ? 1 : -1) * (0.145 * k + 0.035))) }
-  }
-
-  // la gente: una maglia a istanze per ogni faccia
-  const falso = new THREE.Mesh(), bande = []
-  for (let v = 0; v < FESTAIOLI.length; v++) {
-    const chi = gente.filter((p) => p.v === v); if (!chi.length) continue
-    const geo = F.festaiolo(v, 1), o = new THREE.InstancedMesh(geo, materialeGente, chi.length)
-    o.frustumCulled = false; o.castShadow = o.receiveShadow = true
-    bande.push({ o, v, chi, lod: 1 }); G.add(o)
-  }
-  falso.geometry = bande[0].o.geometry; falso.updateMorphTargets()
-  const aPiedi = camminatori(mondo, F, q, G, visto)
-  const fumetti = new Map(Object.entries(FRASI).filter(([k]) => male || !k.startsWith('male')).map(([k, testi]) => [k, testi.map((t) => { const f = fumetto(t); f.visible = false; G.add(f); return f })]))
-  return { G, gente, aPiedi, bande, falso, sventola, luci, lampadine, coriandoli, gocce, male, fisa, fumetti, battuta: -1 }
+  return scena
 }
-
-// ───────── Chi va e viene a piedi con gli scarponi, sulla neve attorno alla pedana
-/** I tratti liberi (fuori pista, fuori dalle case) lungo i tre lati della pedana. */
-function sentieri(mondo, q) {
-  const c = Math.cos(q.rot), s = Math.sin(q.rot), P = (u, v) => [q.x + u * c + v * s, q.z - u * s + v * c]
-  const W = q.w / 2, D = q.d / 2, out = []
-  for (const [a, b] of [[[-W - 1, D + 1.9], [W + 1, D + 1.9]], [[W + 1.8, D + 1], [W + 1.8, -D]], [[-W - 1.8, -D], [-W - 1.8, D + 1]], [[-W, D + 3.1], [W, D + 3.1]]]) {
-    let ok = true
-    for (let i = 0; i <= 10 && ok; i++) { const [x, z] = P(a[0] + (b[0] - a[0]) * i / 10, a[1] + (b[1] - a[1]) * i / 10); ok = mondo.piste.vicina(x, z).margine < -0.8 && !mondo.paese?.occupato(x, z) && Math.abs(mondo.altezza(x, z) - q.y) < 4.5 }
-    if (ok) out.push([a, b])
-  }
-  return out
-}
-function camminatori(mondo, F, q, G, visto) {
-  const c = Math.cos(q.rot), s = Math.sin(q.rot)
-  // le quote lungo ogni strada si prendono una volta sola
-  const quote = ([a, b]) => Array.from({ length: 13 }, (_, i) => { const u = a[0] + (b[0] - a[0]) * i / 12, v = a[1] + (b[1] - a[1]) * i / 12; return visto(q.x + u * c + v * s, q.z - u * s + v * c) - q.y })
-  const vie = sentieri(mondo, q); if (!vie.length) return []
-  return Array.from({ length: q.grande ? 4 : 2 }, (_, i) => {
-    const v = (i + (q.grande ? 0 : 1)) % CAMMINATORI.length, o = new THREE.Mesh(F.camminatore(v, 1), materialeGente)
-    o.castShadow = true; o.userData.condivisa = true; G.add(o)
-    return { o, v, lod: 1, via: vie[i % vie.length], quote: quote(vie[i % vie.length]), t: caso(i * 5.7 + q.w), verso: i % 2 ? 1 : -1, passo: caso(i), andatura: 0.95 + caso(i * 3) * 0.35, sosta: 0, fermo: 0, yaw: null }
-  })
-}
-
-// ───────── Cosa fa ciascuno, a tempo di musica
-const PASSI = [['balloA', 'balloB', 'balloA', 'balloB', 'mani', 'mani', 'hey', 'balloB'], ['balloB', 'hey', 'balloA', 'hey', 'balloB', 'balloA', 'mani', 'balloA'], ['mani', 'balloA', 'mani', 'balloB', 'balloA', 'balloB', 'balloA', 'hey']]
-/** Il coro fa «hey!»: nelle battute pari del ritornello, sull'ultimo colpo (vedi schlager.js). */
-const eHey = (B) => { const battuta = Math.floor(B / 4) % 16; return battuta >= 8 && battuta % 2 === 1 && ((B % 4) + 4) % 4 === 3 }
-
-/** Riempie i pesi delle mosse di `p` al battito b; restituisce [salto, giro in più]. */
-function mossa(p, b, w) {
-  w.fill(0)
-  const metti = (nome, k) => { const i = FESTA[nome]; if (i) w[i - 1] += k } // la prima mossa è la maglia stessa
-  const B = Math.floor(b), t = b - B, k = liscio(0, 0.42, t)
-  const fra = (a, c, x) => { metti(a, 1 - x); metti(c, x) }
-  switch (p.azione) {
-    case 'balla': case 'sopra': {
-      const seq = PASSI[(p.f * 3) | 0], o = (p.f * 8) | 0, di = (n) => (eHey(n) ? 'hey' : seq[(n + o) % seq.length])
-      fra(di(B - 1), di(B), k)
-      const salto = Math.abs(Math.sin(Math.PI * b)) * (eHey(B) ? 0.22 : p.azione === 'sopra' ? 0.11 : 0.07)
-      return [salto, Math.sin(b * Math.PI / 2 + p.f * 6) * (p.azione === 'sopra' ? 0.6 : 0.35)]
-    }
-    case 'brinda': { // il gruppo alza i boccali insieme, poi beve
-      const fase = (b + p.g * 5) % 12
-      if (fase < 3) fra('calmo', 'brindisi', liscio(0, 0.7, fase))
-      else if (fase < 4) fra('brindisi', 'sorso', liscio(3, 3.8, fase))
-      else if (fase < 6) fra('sorso', 'calmo', liscio(5, 6, fase))
-      else if (eHey(B)) fra('calmo', 'brindisi', k); else fra('calmo', 'balloA', 0.12 + 0.12 * Math.sin(b * Math.PI))
-      return [Math.abs(Math.sin(Math.PI * b)) * 0.02, 0]
-    }
-    case 'beve': { const fase = (b + p.f * 23) % 14; fra('calmo', 'sorso', liscio(0, 0.8, fase) * (1 - liscio(2.6, 3.6, fase))); return [Math.abs(Math.sin(Math.PI * b)) * 0.015, Math.sin(b * 0.35 + p.f * 6) * 0.2] }
-    case 'calmo': fra('calmo', 'balloA', 0.1 + 0.1 * Math.sin(b * Math.PI)); return [0, Math.sin(b * 0.3) * 0.3]
-    case 'mangia': case 'siede': {
-      const fase = (b + p.f * 29) % 9
-      if (eHey(B) || eHey(B - 1)) fra('seduto', 'alza', eHey(B) ? k : 1 - k)
-      else fra('seduto', p.azione === 'mangia' ? 'mangia' : 'alza', liscio(0, 1, fase) * (1 - liscio(p.azione === 'mangia' ? 3 : 1.6, p.azione === 'mangia' ? 4 : 2.4, fase)))
-      return [0, 0]
-    }
-    case 'dj': { if (eHey(B) || eHey(B - 1)) fra('dj', 'hey', eHey(B) ? k : 1 - k); else fra('dj', 'calmo', 0.1 + 0.15 * Math.abs(Math.sin(Math.PI * b))); return [Math.abs(Math.sin(Math.PI * b)) * 0.04, Math.sin(b * Math.PI / 4) * 0.25] }
-    case 'fisa': { const x = 0.5 + 0.5 * Math.cos(Math.PI * b); fra('fisaA', 'fisaB', x); return [Math.abs(Math.sin(Math.PI * b)) * 0.05, Math.sin(b * Math.PI / 4) * 0.3] }
-    case 'male': { // barcolla, si piega, si rialza: un giro ogni ventiquattro secondi
-      const s = (b * 60 / 132) % 24, giu = liscio(6, 7, s) * (1 - liscio(10.6, 11.8, s))
-      fra('calmo', 'piegato', giu); metti('balloA', (1 - giu) * 0.18 * (0.5 + 0.5 * Math.sin(s * 2.1)))
-      return [0, Math.sin(s * 1.3) * 0.22 * (1 - giu)]
-    }
-  }
-  return [0, 0]
+function coriandoli(G) {
+  const N = 260, p = new Float32Array(N * 3).fill(-50), c = new Float32Array(N * 3), v = new Float32Array(N * 3), g = new THREE.PlaneGeometry(.05, .028), o = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .5 }), N)
+  for (let i = 0; i < N; i++) o.setColorAt(i, C.set(SCI[i % 7])); o.frustumCulled = false; o.visible = false; G.add(o); void c; return { o, p, v, N, vivi: 0 }
 }
 
 export class Festa {
   constructor(mondo) {
-    this.mondo = mondo; this.audio = null; this.voce = null; this.musica = new Schlager(); this.F = null; this.prima = 0
+    this.mondo = mondo; this.audio = null; this.voce = null; this.musica = new Schlager(); this.prima = 0; this.tace = 0; this.pronta = true; this.terrazze = new Map()
+    attese.attiva = true; attese.length = 0; this.persone = mondo.persone = new Persone(mondo); incidi().catch((e) => console.warn('[musica]', e)) // il disco si incide subito: quando si arriva suona già
     this.posti = FESTE.flatMap((f) => {
       const c = mondo.case.find((c) => c.n === f.nome); if (!c) return []
       const q = cercaPosto(mondo, c, f.w, f.d); if (!q) return []
@@ -344,16 +188,9 @@ export class Festa {
           if (mondo.piste.vicina(x, z).margine < -2 && !mondo.paese?.occupato(x, z)) { dietro = [x, z]; break }
         }
       }
-      return [{ ...f, ...q, dietro, dietroYaw: c.rot + Math.PI + 0.7, scena: null }]
+      return [{ ...f, ...q, dietro, dietroYaw: c.rot + Math.PI + 0.7, scena: null, casa: c }]
     })
-    // le maglie della gente si preparano con calma, una per volta, prima che servano
-    folla().then(async (F) => {
-      const respiro = () => new Promise((r) => setTimeout(r, 30))
-      for (let v = 0; v < FESTAIOLI.length; v++) for (const lod of [1, 2]) { await respiro(); F.festaiolo(v, lod) }
-      for (let v = 0; v < CAMMINATORI.length; v++) for (const lod of [1, 2]) { await respiro(); F.camminatore(v, lod) }
-      incidi().catch((e) => console.warn('[musica]', e)) // il disco si incide con calma, prima di servire
-      this.F = F
-    }).catch((e) => console.warn('[festa]', e))
+    this.via = [vivo.su('sparo', () => (this.tace = 24)), vivo.su('paura', (e) => { if (e.perche !== 'rapina') this.tace = Math.max(this.tace, 12) })]
     // non si scia in mezzo alla festa
     const urto = mondo.urto.bind(mondo)
     mondo.urto = (x, z) => {
@@ -373,125 +210,127 @@ export class Festa {
 
   /** A ogni quadro del mondo aperto: la gente vicina si muove, la musica si sente secondo la distanza. */
   passo(camera, sciatore) {
-    const ora = performance.now(), dt = Math.min(0.1, (ora - this.prima) / 1000); this.prima = ora
-    const b = battito()
-    this.occhio = camera.position
+    const ora = performance.now(), dt = Math.min(0.1, (ora - this.prima) / 1000); this.prima = ora; this.dt = dt
+    const b = battito(); if (this.tace > 0) this.tace -= dt; if (attese.length) this.arrivano()
+    const sera = guardaSole(this.mondo.sole, dt, this.sera ?? null); for (const q of this.posti) if (q.scena?.aloni) q.scena.aloni.visible = sera > .01 // festa.sera = 0..1 la decide da fuori
     let forza = 0, taglio = 600, lato = 0
     for (const q of this.posti) {
       const d = Math.hypot(q.x - sciatore.x, q.z - sciatore.z), dc = Math.hypot(q.x - camera.position.x, q.z - camera.position.z), vista = Math.min(d, dc)
-      // la musica: piena sul posto, poi sempre più lontana e ovattata
-      const pieno = q.grande ? 18 : 11, zero = q.grande ? 140 : 80, f = (1 - liscio(pieno, zero, d)) ** 1.5 * (q.grande ? 1 : 0.7)
+      // la musica: piena sul posto, poi sempre più lontana e ovattata; al ristorante è solo un sottofondo
+      const pieno = q.grande ? 18 : 11, zero = q.grande ? 140 : 80, f = (1 - liscio(pieno, zero, d)) ** 1.5 * TEMI[q.nome].volume
       if (f > forza) {
         forza = f; taglio = 450 + 9000 * (1 - liscio(pieno * 0.6, zero * 0.7, d)) ** 2
         const e = camera.matrixWorld.elements, rx = e[0], rz = e[2], l = Math.hypot(q.x - camera.position.x, q.z - camera.position.z) || 1
         lato = Math.max(-1, Math.min(1, ((q.x - camera.position.x) * rx + (q.z - camera.position.z) * rz) / l)) * 0.85 * liscio(3, 14, d)
       }
-      if (!q.scena) { if (vista < VISTA && this.F) { q.scena = monta(this.mondo, this.F, q); this.mondo.scena.add(q.scena.G) } else continue }
-      q.scena.G.visible = vista < VISTA
-      const S = q.scena
-      S.resto = (S.resto ?? 0) + dt
-      if (!S.mosso || (vista < MOSSA && S.resto >= (vista < VICINA ? 0.015 : 0.031))) { this.anima(q, b, Math.min(0.1, S.resto), vista); S.resto = 0; S.mosso = true }
+      if (!q.scena) { if (vista < VISTA && !this.monta && (q.casa.neve || this.aspetta(q, dt))) { this.monta = true; q.scena = monta(this, q); this.mondo.scena.add(q.scena.G); this.monta = false } else continue }
+      const S = q.scena; S.G.visible = vista < VISTA; S.S.distanza?.(dc)
+      if (vista < MOSSA) this.anima(q, b, dt, dc)
     }
-    if (this.audio?.c) { this.musica.collega(this.audio.c, this.audio.g); this.musica.suona(this.muta ? 0 : forza, taglio, lato) }
+    this.persone.passo(dt, camera, sciatore)
+    if (this.audio?.c) { this.musica.collega(this.audio.c, this.audio.g); this.musica.suona(this.muta || this.tace > 0 ? 0 : forza, taglio, lato) }
     this.forza = forza
   }
+  /** Si monta quando il rifugio accanto c'è già, altrimenti la neve del suo piazzale non si vede ancora né il tetto da cui si salta (ma non si aspetta per sempre). */
+  aspetta(q, dt) { return (q.attesa = (q.attesa ?? 0) + dt) > 25 }
 
   anima(q, b, dt, dist) {
-    const S = q.scena, w = S.falso.morphTargetInfluences, lod = dist < VICINA ? 1 : 2
-    for (const banda of S.bande) {
-      const o = banda.o
-      if (banda.lod !== lod) { banda.lod = lod; o.geometry = this.F.festaiolo(banda.v, lod); o.castShadow = lod === 1 }
-      banda.chi.forEach((p, i) => {
-        const [salto, giro] = mossa(p, b, w)
-        o.setMorphAt(i, S.falso)
-        o.setMatrixAt(i, M4.compose(P3.set(p.x, p.y + salto, p.z), Q.setFromAxisAngle(SU, p.yaw + giro), S3.set(1, 1, 1)))
-      })
-      o.instanceMatrix.needsUpdate = true; o.morphTexture.needsUpdate = true
-    }
-    const t = b * 60 / 132, B = Math.floor(b)
-    S.sventola(t); S.fisa?.(0.75 + 0.55 * (0.5 - 0.5 * Math.cos(Math.PI * b)))
+    const S = q.scena, B = Math.floor(b), zitta = this.tace > 0
+    S.sventola(b * 60 / 132)
     if (B !== S.battuta) { // a ogni colpo di cassa le lucine cambiano colore
       S.battuta = B
-      S.lampadine.forEach((_, i) => S.luci.setColorAt(i, COLORI_LUCE[(i + B) % 6])); S.luci.instanceColor.needsUpdate = true
-      if (eHey(B)) this.spara(S)
-      if (dist < 45) this.parole(q, B)
+      if (!S.tranquilla && !zitta) { for (let i = 0; i < S.lampadine; i++) S.luci.setColorAt(i, COLORI_LUCE[(i + B) % 6]); S.luci.instanceColor.needsUpdate = true; if (eHey(b)) this.spara(S) }
+      if (dist < 45 && !zitta) this.parole(S, B, b, dist)
     }
     if (S.coriandoli?.vivi > 0) this.cadono(S.coriandoli, dt)
-    if (S.male) this.maluccio(q, t, dist)
-    for (const due of S.fumetti.values()) for (const f of due) if (f.visible && (f.userData.fino -= dt) <= 0) f.visible = false
-    this.cammina(q, dt, lod)
+    for (const due of S.bolle.values()) for (const f of due) if (f.userData.fino > 0) { f.userData.fino -= dt; const k = Math.min(1, 9 / Math.max(1, dist)); f.visible = f.userData.fino > 0 && dist < 30; f.scale.set(.42 * k, .085 * k, 1) } else f.visible = false   // da lontano un fumetto è piccolo, poi sparisce: non copre la festa
   }
 
-  /** Il passo segue la strada fatta (il piede a terra non scivola); in fondo al tratto ci si ferma, ci si gira e si torna. */
-  cammina(q, dt, lod) {
-    for (const p of q.scena.aPiedi) {
-      if (p.lod !== lod) { p.lod = lod; p.o.geometry = this.F.camminatore(p.v, lod); p.o.castShadow = lod === 1; p.o.updateMorphTargets() }
-      const [a, b] = p.via, L = Math.hypot(b[0] - a[0], b[1] - a[1])
-      const meta = p.sosta > 0 ? 1 : 0
-      p.fermo += Math.max(-dt * 4, Math.min(dt * 4, meta - p.fermo))
-      if (p.sosta > 0) p.sosta -= dt
-      else {
-        const avanti = p.andatura * dt * (1 - p.fermo)
-        p.t += p.verso * avanti / L; p.passo = (p.passo + avanti / PASSO) % 1
-        if (p.t > 1 || p.t < 0) { p.t = Math.max(0, Math.min(1, p.t)); p.verso = -p.verso; p.sosta = 1.5 + Math.random() * 4 }
-      }
-      const u = a[0] + (b[0] - a[0]) * p.t, v = a[1] + (b[1] - a[1]) * p.t, j = Math.min(11, p.t * 12 | 0), fr = p.t * 12 - j
-      // verso dove si va (o si andrà dopo la sosta): ci si gira piano
-      const yaw = Math.atan2((b[0] - a[0]) * p.verso, (b[1] - a[1]) * p.verso)
-      p.yaw = p.yaw === null ? yaw : p.yaw + Math.atan2(Math.sin(yaw - p.yaw), Math.cos(yaw - p.yaw)) * Math.min(1, dt * 3)
-      p.o.position.set(u, p.quote[j] + (p.quote[j + 1] - p.quote[j]) * fr + 0.02, v); p.o.rotation.y = p.yaw
-      // i pesi: fra i due fotogrammi del ciclo vicini, e verso la posa da fermo
-      const w = p.o.morphTargetInfluences, f = p.passo * 6, i = f | 0, k = f - i, va = 1 - p.fermo
-      w.fill(0); for (const [n, x_] of [[i % 6, (1 - k) * va], [(i + 1) % 6, k * va], [6, p.fermo]]) if (n) w[n - 1] += x_
-    }
+  /** Quello che un gruppo fa insieme: brindisi, sci dei bicchierini, mantice, fumo, chi sta male. La chiama il gruppo delle persone. */
+  regia(q, S, g, dt, b, P, brindisi, fisa) {
+    const t = P.t, T = S.S, vicina = g.visto < 60, w = g.G.matrixWorld
+    for (const i of brindisi) { const p = g.gente[i], f = frac(t / 9.6 + .2 * (p.d.brindisi % 3)); p.m.fase = f; p.m.pieno = p.pieno; if (f > .135 && !p.toccato && p.rif.stato === 'festa') { p.toccato = true; if (g.visto < 20 && i === p.d.brindisi) for (let k = 0; k < 9; k++) { P3.set(p.m.punto.x, p.m.punto.y + .09, p.m.punto.z).applyMatrix4(w); P.schizzi.butta(P3.x, P3.y, P3.z, (Math.random() - .5) * 1.3, .9 + Math.random(), (Math.random() - .5) * 1.3, k % 2 ? '#fff4dc' : '#e0a040', .006 + Math.random() * .004, P3.y - 1.5) } } else if (f < .1) p.toccato = false }
+    if (S.sciTavola && T.sci) { const f = frac(t / 13), l = T.sci.gente, a = g.gente[l[0]], festa = l.every((i) => g.gente[i].rif.stato === 'festa') && vicina && P.Q.cose > 0; for (const i of l) g.gente[i].m.fase = f
+      if (!festa) { P.cose.nascondi(S.sciTavola.h); for (const h of S.sciTavola.b) if (h) P.cose.nascondi(h) } else { const y = a.m.alto ?? 1.12, be = a.m.bevi ?? 0, z = T.sci.gente.length && a.d.z + .285 + .087 - .05 * liscio(1.12, 1.5, y); EU.set(-.95 * be, 0, 0); M4.compose(P3.set(T.sci.x, y, z), Q.setFromEuler(EU), S3); P.cose.metti(S.sciTavola.h, M5.multiplyMatrices(w, M4)); l.forEach((i, k) => { const h = S.sciTavola.b[k]; if (!h) return; M4.compose(P3.set(g.gente[i].d.x, y + .040 * Math.cos(.95 * be), z - .040 * Math.sin(.95 * be)), Q.setFromEuler(EU), S3); P.cose.metti(h, M5.multiplyMatrices(w, M4), f > .5 ? .08 : 1) }) } }
+    if (S.mantice) { const p = g.gente[fisa], c = p.corpo, f = S.mantice.f, si = p.rif.stato === 'festa'; f.visible = g.visto < 120 && si; if (f.visible) { const k = c.k, sz = c.posa.punto(P3, 'Spine2', 0, .02, 0); void sz; f.position.set(P3.x + Math.sin(c.giro) * .235 * k, c.y + 1.13 * k, P3.z + Math.cos(c.giro) * .235 * k); f.rotation.set(0, c.giro, 0); f.scale.setScalar(k); S.mantice.apri(p.m.apre ?? .5) } }
+    if (S.male >= 0) { const p = g.gente[S.male], f = p.m.fase = frac(t / 24); if (g.calma > 24 && f > .335 && f < .50 && Math.sin((f - .33) * 60) > .3 && vicina) { p.corpo.posa.punto(P3, 'Head', 0, .02, .11); P3.applyMatrix4(w); const a = p.corpo.giro + q.rot; for (let k = 0; k < 2; k++) P.schizzi.butta(P3.x, P3.y, P3.z, Math.sin(a) * (.5 + Math.random() * .4), -.3, Math.cos(a) * (.5 + Math.random() * .4), k ? '#a8b45a' : '#c9b26a', .009 + Math.random() * .006, w.elements[13] + p.d.y + .01, 2.4) } }
+    for (const m of T.mobili) if (g.visto < 120) m.passo(g, dt, P)
+    // braci, vapore della tinozza, la griglia
+    S.sbuffo = (S.sbuffo ?? 0) - dt; if (S.sbuffo <= 0 && g.visto < 90) { S.sbuffo = .09; if (T.fuoco && Math.random() < .5) { P3.set(T.fuoco.x + (Math.random() - .5) * .3, T.fuoco.y + .1, T.fuoco.z + (Math.random() - .5) * .3).applyMatrix4(w); P.fumo.sbuffa(P3.x, P3.y, P3.z, .11, .16, 2.6, .75) } if (T.vapore) { const a = Math.random() * 6.3, r = Math.random() * T.vapore.r; P3.set(T.vapore.x + Math.sin(a) * r, T.vapore.y, T.vapore.z + Math.cos(a) * r).applyMatrix4(w); P.fumo.sbuffa(P3.x, P3.y, P3.z, .20, .22, 2.8, .40) } }
+    S.arrosto = (S.arrosto ?? 0) - dt; if (S.arrosto <= 0 && g.visto < 110) { S.arrosto = .16; for (const f of T.fumi) { P3.set(f.x + (Math.random() - .5) * .3, f.y, f.z + (Math.random() - .5) * .3).applyMatrix4(w); P.fumo.sbuffa(P3.x, P3.y, P3.z, .13, .20, 3.4, .85) } }
+    // il fiato di chi è vicino, nel freddo
+    if (g.visto < 14) for (const p of g.gente) if (p.liv < 2 && p.dist < 9 && Math.random() < dt * .9) { p.corpo.posa.punto(P3, 'Head', 0, .02, .13); P3.applyMatrix4(w); const a = p.corpo.giro + q.rot; P.fumo.sbuffa(P3.x, P3.y, P3.z, .035, .13, .9, .10, Math.sin(a) * .45, Math.cos(a) * .45) }
   }
 
-  /** Un fumetto in un punto della festa (già disegnato, si accende e si sposta). */
-  grida(S, chiave, x, y, z, secondi, quale = 0) {
-    const f = S.fumetti.get(chiave)?.[quale]; if (!f) return
-    f.position.set(x, y, z); f.visible = true; f.userData.fino = secondi
-  }
-
-  parole(q, B) {
-    const S = q.scena
-    if (eHey(B)) { const p = S.gente.find((o) => o.azione === 'sopra'); if (p) this.grida(S, 'hey', p.x, p.y + 2.3, p.z, 0.45) }
-    else if (B % 24 === 0) { const chi = S.gente.filter((o) => o.azione === 'brinda'); const p = chi[(B / 24) % chi.length | 0]; if (p) this.grida(S, 'prost', p.x, 2.25, p.z, 1.4) }
-    else if (B % 24 === 12) { const chi = S.gente.filter((o) => o.azione === 'mangia'); const p = chi[((B / 24) | 0) % chi.length]; if (p) this.grida(S, 'fame', p.x, 2.0, p.z, 2, B % 48 === 12 ? 0 : 1) }
+  /** Un fumetto in un punto della festa (già disegnato, si accende e si sposta). I muri lo coprono. */
+  grida(S, chiave, x, y, z, secondi, quale = 0) { const f = S.bolle.get(chiave)?.[quale]; if (!f) return; f.position.set(x, y, z); f.visible = true; f.userData.fino = secondi }
+  parole(S, B, b, dist) {
+    const g = S.gruppo; if (!g.pronto || g.spaventati) return; const sopra = (p) => p.corpo.y + (p.corpo.siede ? 1.55 : 2.05) * p.corpo.k, trova = (f) => g.gente.filter((p) => f(p) && p.rif.stato === 'festa'), dice = (p, k, s, n = 0) => p && this.grida(S, k, p.corpo.x, sopra(p), p.corpo.z, s, n)
+    if (eHey(b) && !S.tranquilla) dice(trova((p) => p.d.sul)[0], 'hey', .45)
+    else if (B % 24 === 0) { const l = trova((p) => p.d.fa === 'brinda'); dice(l[(B / 24) % (l.length || 1) | 0], 'prost', 1.4) }
+    else if (B % 48 === 12) { const l = trova((p) => p.d.fa2 === 'mangia' && !p.spec.bambino); dice(l[((B / 24) | 0) % (l.length || 1)], 'fame', 2, S.tranquilla ? 0 : (B / 48 | 0) % 2) }
+    const chi = dist < 12 && B % 6 === 3 && trova((p) => p.saluta > 1)[0]; if (chi) dice(chi, 'ciao', 1.8, chi.seme % 3)
+    if (S.male >= 0) { const p = g.gente[S.male], f = p.m.fase; if (p.dist < 14 && p.rif.stato === 'festa') { if (f > .2 && f < .24) dice(p, 'male1', 1.2); else if (f > .33 && f < .37) dice(p, 'male2', 1.6); else if (f > .62 && f < .67) dice(p, 'male3', 2.6) } }
   }
 
   spara(S) {
     const c = S.coriandoli; if (!c) return
-    for (let i = 0; i < c.N; i++) {
-      const lato = i % 2 ? 1 : -1
-      c.p.set([lato * 3.4, 2.7, -4.6], i * 3); c.v.set([-lato * (0.6 + Math.random() * 3), 1.5 + Math.random() * 3.5, Math.random() * 4], i * 3)
-    }
-    c.vivi = 3.2; c.o.visible = true
+    for (let i = 0; i < c.N; i++) { const lato = i % 2 ? 1 : -1, j = i * 3; c.p[j] = lato * 3.4; c.p[j + 1] = 2.7; c.p[j + 2] = -4.6; c.v[j] = -lato * (0.6 + Math.random() * 3); c.v[j + 1] = 1.5 + Math.random() * 3.5; c.v[j + 2] = Math.random() * 5 }
+    c.vivi = 4.2; c.o.visible = true
   }
   cadono(c, dt) {
-    c.vivi -= dt
-    for (let i = 0; i < c.N * 3; i += 3) {
-      c.v[i] *= 1 - dt * 1.4; c.v[i + 2] *= 1 - dt * 1.4; c.v[i + 1] = Math.max(-1.1, c.v[i + 1] - 6 * dt)
-      c.p[i] += (c.v[i] + 0.3 * Math.sin(i + c.vivi * 9)) * dt; c.p[i + 2] += c.v[i + 2] * dt; c.p[i + 1] = Math.max(0.02, c.p[i + 1] + c.v[i + 1] * dt)
-    }
-    c.o.geometry.attributes.position.needsUpdate = true; if (c.vivi <= 0) c.o.visible = false
+    c.vivi -= dt; const { p, v, N, o } = c
+    for (let i = 0; i < N; i++) { const j = i * 3, a = p[j + 1] > .03; if (a) { v[j] *= 1 - dt * 1.4; v[j + 2] *= 1 - dt * 1.4; v[j + 1] = Math.max(-1.1, v[j + 1] - 6 * dt); p[j] += (v[j] + .3 * Math.sin(i + c.vivi * 9)) * dt; p[j + 2] += v[j + 2] * dt; p[j + 1] = Math.max(.02, p[j + 1] + v[j + 1] * dt) } EU.set(a ? c.vivi * 9 + i : -Math.PI / 2, i, a ? c.vivi * 5 : 0); o.setMatrixAt(i, M4.compose(P3.set(p[j], p[j + 1], p[j + 2]), Q.setFromEuler(EU), S3)) }
+    o.instanceMatrix.needsUpdate = true; if (c.vivi <= 0) o.visible = false
   }
 
-  maluccio(q, t, dist) {
-    const S = q.scena, p = S.male, s = t % 24, yaw = p.yaw, g = S.gocce
-    const fx = Math.sin(yaw), fz = Math.cos(yaw)
-    g.visible = (s > 7.4 && s < 8.6) || (s > 9.2 && s < 10.2)
-    if (g.visible) {
-      for (let i = 0; i < 9; i++) { const u = ((s * 1.9 + i / 9) % 1), av = 0.56 + u * 0.3; g.setMatrixAt(i, M4.makeTranslation(p.x + fx * av + (caso(i) - 0.5) * 0.09, p.y + 1.05 * (1 - u * u) + 0.02, p.z + fz * av + (caso(i + 3) - 0.5) * 0.09)) }
-      g.instanceMatrix.needsUpdate = true
-    }
-    if (dist > 60) return
-    // i fumetti si vedono attraverso i muri: i suoi solo a chi gli sta vicino
-    const c = Math.cos(q.rot), r = Math.sin(q.rot)
-    if (!this.occhio || Math.hypot(this.occhio.x - q.x - p.x * c - p.z * r, this.occhio.z - q.z + p.x * r - p.z * c) > 14) return
-    if (s > 5.2 && s < 5.3) this.grida(S, 'male1', p.x, p.y + 2.2, p.z, 1.4)
-    else if (s > 7.4 && s < 7.5) this.grida(S, 'male2', p.x + fx * 0.5, p.y + 1.7, p.z + fz * 0.5, 2.2)
-    else if (s > 12.4 && s < 12.5) this.grida(S, 'male3', p.x, p.y + 2.2, p.z, 3)
+  /** La gente seduta alle terrazze degli altri rifugi (folla.js la mette in attesa): stesso motore, stessi corpi. */
+  arrivano() {
+    for (let i = attese.length - 1; i >= 0; i--) { const a = attese[i]; let su = a.G; while (su.parent) su = su.parent; if (su !== this.mondo.scena) continue; attese.splice(i, 1); a.G.updateWorldMatrix(true, false); const e = a.G.matrixWorld.elements, c = this.mondo.case.find((c) => Math.hypot(c.p[0] - e[12], c.p[1] - e[14]) < 26), nome = c?.n ?? 'rifugio', gente = aTavola(a.posti, nome); this.terrazze.set(nome, gente.map((p) => ({ x: p.x, z: p.z, giro: p.giro, quota: p.y + e[13] }))); this.persone.gruppo({ G: a.G, nome, gente, seme: nome.length * 11 + 5, suolo: (x, z, p) => (p && Math.hypot(x - p.d.x, z - p.d.z) < 2.5 ? (p.d.fa === 'siede' ? p.d.y : sottoIPiedi(this.mondo, c, e, p)) : this.mondo.altezza(e[12] + x * e[0] + z * e[8], e[14] + x * e[2] + z * e[10]) - e[13]) }) }
   }
 
-  togli() { for (const q of this.posti) if (q.scena) this.mondo.scena.remove(q.scena.G); this.musica.chiudi() }
+  /** La gara di ballo e il bicchiere offerto a chi si ferma davanti alla festa. d: la discesa del giocatore; A: le azioni di main.js. Una riga in avventura.js. */
+  ospite(d, dt, A) {
+    const P = this.persone; let q = null, vicino = 7; for (const f of this.posti) { if (!f.scena?.gruppo.pronto) continue; const e = f.scena.gruppo.eroe, a = Math.max(Math.abs(e.x) - f.w / 2, Math.abs(e.z) - f.d / 2); if (a < vicino) { vicino = a; q = f } }
+    const calma = q && this.tace <= 0 && !q.scena.gruppo.spaventati, g = q?.scena.gruppo, piano = Math.abs(d.v) < 1.2
+    this.offerto = (this.offerto ?? 0) - dt
+    if (calma && piano && this.offerto <= 0) for (const p of g.gente) if (p.d.ospite && p.saluta > 0 && p.saluta < 1.8 && Math.hypot(p.corpo.x - g.eroe.x, p.corpo.z - g.eroe.z) < 5.4) { this.offerto = 70; p.pieno = .12; A.suono?.nota?.(2350, .10); A.suono?.nota?.(3140, .16, .09, .05); A.avviso?.('Prost! Offre la casa', 'bene', 2200); vivo.manda('brindisi', { rifugio: q.nome, rif: p.rif }); for (let i = 0; i < 9; i++) P.schizzi.butta(p.rif.x, p.rif.y + 1.4, p.rif.z, (Math.random() - .5) * 1.6, 1 + Math.random(), (Math.random() - .5) * 1.6, i % 2 ? '#fff4dc' : '#e0a040', .008, p.rif.y + .02); break }
+    for (const e of (this.ballo ??= new GaraDiBallo()).passo(dt, calma && piano && !!q.grande && vicino < 6 && this.forza > .1, d.spigolo ?? 0, battito())) {
+      if (e.tipo === 'invito') A.avviso?.('Gara di ballo! Ondeggia a tempo', 'info', 3200)
+      else if (e.tipo === 'via') { A.avviso?.('Vai! A tempo!', 'bene', 1400); this.tifo(q) }
+      else if (e.tipo === 'tempo') A.avviso?.(e.voto > .6 ? 'Che ritmo!' : e.voto > .3 ? 'Così!' : 'Senti la cassa…', e.voto > .3 ? 'bene' : 'info', 1300)
+      else if (e.tipo === 'fine') { A.avviso?.(`${e.voto > .72 ? 'Re della pista!' : e.voto > .45 ? 'Bravo!' : 'Un ballo è un ballo'} +${e.premio}`, 'bene', 2600); A.moneta?.(e.premio); this.tifo(q); this.spara(q.scena); vivo.manda('ballo', { rifugio: q.nome, voto: e.voto }) }
+    }
+  }
+  /** Quelli vicini al bordo si girano e fanno il tifo. */
+  tifo(q) { for (const p of q.scena.gruppo.gente) if (!p.d.via && !p.d.sul && !p.d.recita && p.rif.stato === 'festa' && ['balla', 'parla', 'sta'].includes(p.d.fa) && Math.hypot(p.corpo.x - q.scena.gruppo.eroe.x, p.corpo.z - q.scena.gruppo.eroe.z) < 13) { p.saluta = 3 + p.seme % 3; p.m.saluto = p.seme % 3 ? 'acclama' : 'saluta' } }
+
+  togli() { attese.attiva = false; for (const f of this.via) f(); this.persone.togli(); if (this.mondo.persone === this.persone) this.mondo.persone = null; for (const q of this.posti) if (q.scena) { this.mondo.scena.remove(q.scena.G); q.scena = null } this.musica.chiudi() }
+}
+/** Dove la macchina lo regge la festa è più fitta: gente in più solo nei posti davvero liberi, lontana da tavoli, percorsi e altri. */
+function riempi(S, W, D, q, quanti) {
+  const presi = S.gente.map((p) => [p.x, p.z]), vie = S.gente.filter((p) => p.via).map((p) => p.via.p); let r = q.nome.length * 7919
+  const caso = () => (r = (r * 16807 + 11) % 2147483647) / 2147483647, TIPI = ['sciatore', 'sciatrice', 'piumino', 'tirolese', 'dirndl', 'montanaro', 'maestro', 'anni80', 'sciatrice', 'mucca']
+  for (let prova = 0, n = 0; prova < 500 && n < quanti; prova++) {
+    const x = (caso() - .5) * (W - 1.4), z = (caso() - .5) * (D - 1.4); if (presi.some(([a, b]) => Math.hypot(a - x, b - z) < 1.02)) continue
+    if (S.ostacoli.some((o) => { const c = Math.cos(o.giro ?? 0), s = Math.sin(o.giro ?? 0), u = (x - o.x) * c - (z - o.z) * s, v = (x - o.x) * s + (z - o.z) * c; return Math.abs(u) < o.w / 2 + .6 && Math.abs(v) < o.d / 2 + .6 })) continue
+    if (vie.some((p) => { for (let i = 0; i < p.length; i += 4) if (Math.hypot(p[i] - x, p[i + 1] - z) < .95) return true; return false })) continue
+    const beve = n % 3 === 1, tipo = TIPI[n % (q.grande ? 10 : 7)]; presi.push([x, z]); n++
+    S.uno(tipo, beve || !q.grande ? 'parla' : 'balla', x, z, Math.atan2(-x, -D / 2 - z) + (caso() - .5) * 1.2, beve ? { m: { bicchiere: 1 }, cose: [['R', 'boccale']] } : {})
+  }
+}
+/** Chi sta in piedi fuori dalla terrazza poggia su quello che c'è davvero: la neve, il lastricato, il mucchio spalato. Si misura una volta (due, se il piazzale arriva dopo). */
+const RAGGIO = new THREE.Raycaster(), GIU = new THREE.Vector3(0, -1, 0)
+function sottoIPiedi(mondo, c, e, p) {
+  const d = p.d, fatto = c?.neve ? 2 : 1; if (d.misurato >= fatto) return d.y; d.misurato = fatto
+  const X = e[12] + d.x * e[0] + d.z * e[8], Z = e[14] + d.x * e[2] + d.z * e[10], Y = e[13] + d.y; let y = mondo.altezza(X, Z)
+  if (c?.o) { RAGGIO.set(P3.set(X, Y + 1.7, Z), GIU); RAGGIO.far = 3.4; const l = []; c.o.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh && !o.isSprite && o.geometry.attributes.position?.count > 100 && !o.geometry.attributes.chi) o.raycast(RAGGIO, l) }); for (const h of l) y = Math.max(y, h.point.y) }
+  if (Math.abs(y - Y) < 2) { d.y = y - e[13]; if (p.rif.stato === 'festa') p.corpo.y = d.y } return d.y
+}
+const SEDUTI = ['mangia', 'parla', 'beve', 'mangia', 'ride', 'parla', 'mangia', 'dorme'], GENTE = ['sciatore', 'sciatrice', 'piumino', 'montanaro', 'sciatrice', 'nonno', 'maestro', 'piumino', 'nonna', 'sciatore', 'tirolese', 'dirndl']
+/** Da «posti a tavola» di edile.js a persone con qualcosa da fare. */
+function aTavola(posti, nome) {
+  return posti.map((p, i) => { const n = Math.abs(Math.round(p.giacca * 7 + i * 5 + nome.length)), seduto = p.posa === 'seduto' || p.posa === 'curvo', base = { tipo: GENTE[n % GENTE.length], x: p.x, y: p.y, z: p.z, giro: p.giro ?? 0, scala: p.scala, seme: n * 13 + i }
+    if (seduto) { const fa2 = SEDUTI[(n + i * 3) % SEDUTI.length], beve = fa2 === 'beve' || fa2 === 'parla' && n % 2; return { ...base, fa: 'siede', fa2, m: { quota: .472, tavolo: .783, bicchiere: beve ? 1 : -1, centro: { x: p.x + Math.sin(p.giro ?? 0) * 1.3, y: p.y + 1.25, z: p.z + Math.cos(p.giro ?? 0) * 1.3 } }, cose: fa2 === 'mangia' ? [['R', 'forchetta'], ['L', 'coltello']] : beve ? [['R', ['boccale', 'bombardino', 'vino'][n % 3]]] : [] } }
+    return { ...base, fa: p.posa === 'parla' ? 'parla' : 'sta', m: { mani: n % 2 ? 'tasche' : 'conserte', bicchiere: -1 } } })
 }

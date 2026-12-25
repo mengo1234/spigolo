@@ -260,6 +260,13 @@ export const COLORI_ZAINI = {
 /** Chi porta che cosa. */
 export const ZAINI_DI = { tu: ['cresta', COLORI_ZAINI.tu], maestro: ['scuola', COLORI_ZAINI.maestro] }
 
+/** Lo zaino da solo, per la folla o posato a terra: { geometria, materiale, punti }. giacca: una geometria con position, normal, skinIndex e skinWeight, su cui si cuce. */
+const fermi = new Map()
+export function zainoFermo(giacca, tipo = 'cresta', colori = COLORI_ZAINI.tu, lod = 1, pieno = .85) {
+  const T = geometria(giacca, tipo, colori, lod), Z = ZAINI[tipo], k = `${tipo}|${colori.base}|${colori.scritta}|${pieno}`; let materiale = fermi.get(k)
+  if (!materiale) fermi.set(k, (materiale = stoffa({ uPieno: { value: pieno }, uApre: { value: 0 }, uMoto: { value: V() }, uTempo: { value: new THREE.Vector2() }, uNeve: { value: 0 }, uCerniera: { value: V(0, Z.y[1] - 0.045, T.G.dorso(Z.y[1] - 0.05).z - 0.02) }, uStampa: { value: stampa(Z.nome, colori) } })))
+  return { geometria: T.g, materiale, punti: T.punti }
+}
 /** Lo zaino addosso a un Atleta (src/atleta.js) o a un altro corpo con lo scheletro: allora `atleta` = { gruppo, B: { Spine2: osso del petto }, scala: 1,
  *  pelle: SkinnedMesh della giacca (a riposo in piedi, metri, y in su, davanti = +z), rapporto: altezza delle spalle / 1.43 }.
  *  Le ossa sono le sue: non c'è niente da spostare a mano. Per chi è lontano: dettaglio(2), o la sagoma di src/folla.js. */

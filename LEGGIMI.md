@@ -9,7 +9,9 @@ Senza foto: la cima di Blosegg (biposto, forse dismessa: non verificato) e il fi
 Inventati: larghezza e fondo pista, salti, porte, gettoni, alberi vicini, gente, piazzali di neve.
 Piste del gioco in `src/piste.js`; il salto vero si riconosce in `src/salto.js`.
 
-**Persone ed edifici**: la gente di piste, rifugi, seggiovie e code è fatta apposta per stare in tanti (`src/folla.js`: circa 3100 triangoli da vicino e 1300 da lontano, con caschi, maschere, giacche a fantasia, bambini e snowboard; dei modelli Rocketbox usa solo il viso). `node prove/gente.mjs <cartella>` la fotografa e la misura; neve posata e ombre negli angoli in `src/ombre.js`, calcolate a fettine dopo l'avvio.
+**Feste e terrazze**: la gente dei rifugi ha corpi interi con ossa, viso, dita e vestiti cuciti e simulati in `strumenti/gente/` (Blender, dai modelli in `public/atleti`) e cotti in `public/gente` con quattro livelli di dettaglio; si muove con `src/movimenti.js`, si veste con `src/persone-guardaroba.js`, sta sui posti di `src/terrazza.js` e `src/festa.js`; le follie sono in `src/follie.js`. Come si usa: `MONDO_VIVO.md`. Per rifarla: `python3 strumenti/gente/cuci.py pezzi`, poi `cuci` e `alta`. Prove: `prove/feste.mjs` (contatti, muri, bambini), `prove/volti.mjs` (caschi e occhiali nelle misure vere, capelli dentro il casco), `prove/persone.mjs` e `prove/persone-film.mjs` (foto e sequenze; `LIVELLO=ultra`, `alta`, `media`, `leggera`).
+
+**Persone ed edifici**: la gente di piste, seggiovie e code è fatta apposta per stare in tanti (`src/folla.js`: circa 3100 triangoli da vicino e 1300 da lontano, con caschi, maschere, giacche a fantasia, bambini e snowboard; dei modelli Rocketbox usa solo il viso). `node prove/gente.mjs <cartella>` la fotografa e la misura; neve posata e ombre negli angoli in `src/ombre.js`, calcolate a fettine dopo l'avvio.
 
 **Come i posti veri**: forme e colori dei quattordici rifugi (ognuno il suo modello), capannoni delle seggiole ed edificio di partenza della cabinovia sono rifatti guardando Google Maps, satellite e Street View (solo come riferimento: nessuna immagine è dentro l'app). Gli edifici accanto alle stazioni si spostano da soli se la pista del gioco, più larga del vero, li prenderebbe dentro.
 
@@ -117,6 +119,8 @@ Tavola, neve e levette: `node prove/tavola.mjs`, `prove/neve.mjs`, `prove/tavola
 - `node prove/zaini.mjs`: gli zaini in tutte le pose (niente cinghie dentro la giacca o per aria, niente braccia nel sacco)
 
 ## Licenze di terzi
+
+Persone: Microsoft Rocketbox, MIT (`public/atleti/LICENZA-Microsoft-Rocketbox.md`); ne derivano anche i volti, le mani e i corpi di `public/gente`. I movimenti della gente sono scritti a mano in `src/movimenti.js`: nessuna cattura di terzi.
 
 MediaPipe (libreria, wasm e modelli Pose Landmarker) di Google, Apache 2.0. three.js, MIT. Caratteri Barlow, SIL OFL 1.1.
 
