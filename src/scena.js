@@ -42,7 +42,10 @@ export class Scena {
   /** Racines aperta: un'altra scena, con il suo cielo; lo sciatore ci si trasferisce. */
   libero(mondo, giro) {
     this.modo = 'libero'; this.salta = true; this.ap = mondo; this.giro = giro; this.d = giro.d; this.anima.gioco = true; this.maestro.gruppo.visible = false
-    if (this.polvereAp?.scena !== mondo.scena) { this.polvereAp = new Polvere(mondo.scena); this.polvereAp.scena = mondo.scena; this.trAp = new Tracce(mondo.scena, mondo) }
+    if (this.polvereAp?.scena !== mondo.scena) {
+      this.polvereAp = new Polvere(mondo.scena); this.polvereAp.scena = mondo.scena; this.trAp = new Tracce(mondo.scena, mondo)
+      this.farina = new Polvere(mondo.scena, 260, { durata: 1, peso: 2.8, attrito: 2.6, grande: 180, opaco: 0.78 }) // gli sbuffi grossi della neve fresca
+    }
     mondo.scena.add(this.tu.gruppo); this.trAp.azzera(); this.c.near = 0.4; this.c.far = 32000; this.c.updateProjectionMatrix()
     mondo.prepara(giro.d.x, giro.d.z); this.r.compile(mondo.scena, this.c) // shader pronti prima di partire: niente scatti al primo rifugio
   }
@@ -79,7 +82,8 @@ export class Scena {
     this.evid.f = Math.max(0, this.evid.f - dt / 2.6)
     this.tu.evidenzia(this.evid.parte, this.evid.f > 0 ? this.evid.f * (0.55 + 0.35 * Math.sin(this.t * 9)) : 0, this.evid.bene)
     if (this.modo === 'libero') {
-      this.scorri(dt, posa); this.polvereAp.aggiorna(dt, innerHeight * this.scala, this.c.fov); this.ap.aggiorna(this.c, this.tu.gruppo.position, this.t)
+      this.scorri(dt, posa); for (const p of [this.polvereAp, this.farina]) p.aggiorna(dt, innerHeight * this.scala, this.c.fov)
+      this.ap.aggiorna(this.c, this.tu.gruppo.position, this.t)
       return this.disegna(dt)
     }
     if (this.modo === 'sci') this.scia(dt, posa); else this.fermo(dt, posa)
@@ -102,14 +106,15 @@ export class Scena {
     }
     const rot = d.rotta, x = d.x, z = d.z, suolo = M.altezza(x, z), quota = d.aria ? d.y : suolo
     const p = { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0 }
-    this.tu.applica(p); this.tu.colloca(x, z, M, rot, quota)
+    this.tu.applica(p); this.tu.colloca(x, z, M, rot, quota - d.affondo) // nella neve fresca sci e scarponi spariscono sotto
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
-    if (!d.aria && !this.salta) this.trAp.aggiungi(piedi, dir, d.sbando)
-    const q = d.aria ? 0 : (Math.abs(d.spigolo) / 60 * 0.35 + d.sbando + 0.04) * d.v / 12, lato = -Math.sign(d.spigolo)
-    for (let i = 0; i < 60 * dt * 7 * q + Math.random() - 0.5; i++) { const f = piedi[Math.random() < 0.7 ? (d.spigolo > 0 ? 0 : 1) : (d.spigolo > 0 ? 1 : 0)], a = (Math.random() - 0.75) * 0.9; this.polvereAp.lancia(f.x + dir.x * a, f.y + 0.05, f.z + dir.z * a, dir.x * d.v * 0.5 - dir.z * lato * (1.5 + 3.4 * Math.random()) + (Math.random() - 0.5), 0.8 + Math.random() * 2.2, dir.z * d.v * 0.5 + dir.x * lato * (1.5 + 3 * Math.random()), 0.15 + 0.16 * q) }
+    if (!d.aria && !this.salta) this.trAp.aggiungi(piedi, dir, d.sbando, d.fresca)
+    this.sbuffi(p, this.polvereAp, dt); if (!d.aria && d.fresca > 0.05) this.pesta(d, piedi, dir, dt, 1 - 0.55 * p.uovo)
+    const q = d.aria ? 0 : (Math.abs(d.spigolo) / 60 * 0.35 + d.sbando + 0.04) * d.v / 12 * (1 - 0.7 * d.fresca), lato = -Math.sign(d.spigolo)
+    for (let i = 0; i < 60 * dt * 11 * q + Math.random() - 0.5; i++) { const f = piedi[Math.random() < 0.7 ? (d.spigolo > 0 ? 0 : 1) : (d.spigolo > 0 ? 1 : 0)], a = (Math.random() - 0.75) * 0.9; this.polvereAp.lancia(f.x + dir.x * a, f.y + 0.05, f.z + dir.z * a, dir.x * d.v * 0.5 - dir.z * lato * (1.5 + 3.4 * Math.random()) + (Math.random() - 0.5), 0.8 + Math.random() * 2.2, dir.z * d.v * 0.5 + dir.x * lato * (1.5 + 3 * Math.random()), 0.12 + 0.13 * q) }
     if (this.salta) this.yaw = rot
     this.yaw += Math.atan2(Math.sin(rot - this.yaw), Math.cos(rot - this.yaw)) * (1 - Math.exp(-dt * 3.4))
-    const fx = Math.sin(this.yaw), fz = -Math.cos(this.yaw), die = this.verticale ? 5.6 : 4.9, alt = this.verticale ? 2.3 : 1.9
+    const fx = Math.sin(this.yaw), fz = -Math.cos(this.yaw), die = (this.verticale ? 5.6 : 4.9) - 0.6 * p.uovo, alt = (this.verticale ? 2.3 : 1.9) - 0.22 * p.uovo /* a uovo la camera si abbassa con te */
     const avanti = (M.altezza(x + fx * 14, z + fz * 14) - suolo) / 14
     this.pendio = this.salta || this.pendio === undefined ? avanti : this.pendio + (avanti - this.pendio) * (1 - Math.exp(-dt * 2.2))
     const fov = (this.verticale ? 60 : 46) + Math.max(0, d.v - 8) * 0.8
@@ -124,11 +129,12 @@ export class Scena {
     this.sVista = d.s
     const p = { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: d.rotta / Math.PI * 180 }
     this.tu.applica(p); const suolo = this.mondo.altezza(x, z), quota = d.aria ? d.y : suolo; this.tu.colloca(x, z, this.mondo, rot, quota)
+    this.sbuffi(p, this.polvere, dt)
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
     if (!d.aria) this.trTu.aggiungi(piedi, dir, d.sbando)
     // Neve dagli spigoli: più sbandi, più ne alzi.
     const q = d.aria ? 0 : (Math.abs(d.spigolo) / 60 * 0.35 + d.sbando + 0.04) * d.v / 12, lato = -Math.sign(d.spigolo)
-    for (let i = 0; i < 60 * dt * 7 * q + Math.random() - 0.5; i++) { const f = piedi[Math.random() < 0.7 ? (d.spigolo > 0 ? 0 : 1) : (d.spigolo > 0 ? 1 : 0)], a = (Math.random() - 0.75) * 0.9; this.polvere.lancia(f.x + dir.x * a, f.y + 0.05, f.z + dir.z * a, dir.x * d.v * 0.5 - dir.z * lato * (1.5 + 3.4 * Math.random()) + (Math.random() - 0.5), 0.8 + Math.random() * 2.2, dir.z * d.v * 0.5 + dir.x * lato * (1.5 + 3 * Math.random()), 0.15 + 0.16 * q) }
+    for (let i = 0; i < 60 * dt * 11 * q + Math.random() - 0.5; i++) { const f = piedi[Math.random() < 0.7 ? (d.spigolo > 0 ? 0 : 1) : (d.spigolo > 0 ? 1 : 0)], a = (Math.random() - 0.75) * 0.9; this.polvere.lancia(f.x + dir.x * a, f.y + 0.05, f.z + dir.z * a, dir.x * d.v * 0.5 - dir.z * lato * (1.5 + 3.4 * Math.random()) + (Math.random() - 0.5), 0.8 + Math.random() * 2.2, dir.z * d.v * 0.5 + dir.x * lato * (1.5 + 3 * Math.random()), 0.12 + 0.13 * q) }
     if (this.maestro.gruppo.visible) {
       const sm = d.s + 9.5 + d.v * 0.22, L = (s) => centro(s) + d.linea(s), k = 1.2
       const xm = L(sm), rm = Math.atan2(L(sm + k) - L(sm - k), 2 * k), curvat = (Math.atan2(L(sm + 2 * k) - L(sm), 2 * k) - Math.atan2(L(sm) - L(sm - 2 * k), 2 * k)) / (2 * k)
@@ -141,13 +147,33 @@ export class Scena {
     }
     // Camera: dietro e sopra, guarda dove vai.
     this.gradi += (d.gradi - this.gradi) * (1 - Math.exp(-dt * 3))
-    const tan = Math.tan(this.gradi * Math.PI / 180), die = this.verticale ? 5.4 : 4.7, alt = this.verticale ? 2.35 : 1.95, r = rot * 0.45, y = quota
+    const tan = Math.tan(this.gradi * Math.PI / 180), die = (this.verticale ? 5.4 : 4.7) - 0.6 * p.uovo, alt = (this.verticale ? 2.35 : 1.95) - 0.22 * p.uovo, r = rot * 0.45, y = quota
     // Più vai forte, più il mondo si allarga: la velocità si sente.
     const fov = (this.verticale ? 60 : 46) + Math.max(0, d.v - 8) * 0.8
     if (Math.abs(fov - this.c.fov) > 0.05) { this.c.fov += (fov - this.c.fov) * (1 - Math.exp(-dt * 3)); this.c.updateProjectionMatrix() }
     const px = x - Math.sin(r) * die, pz = z + Math.cos(r) * die
     const pos = V(px, Math.max(y + die * tan * 0.62 + alt, this.mondo.altezza(px, pz) + 1), pz), mira = V(x + Math.sin(r) * 5, y - 5 * tan + (this.verticale ? 0.75 : 1.05), z - Math.cos(r) * 5)
     this.inquadra(pos, mira, dt, 7, d.spigolo * -0.0016)
+  }
+
+  /** Il puntale che entra nella neve ne alza uno sbuffo. */
+  sbuffi(p, polvere, dt) {
+    for (const i of [0, 1]) {
+      const forza = Math.max(p.spinge ?? 0, p.punta?.[i] ?? 0), q = this.tu.punti.punte?.[i]
+      if (forza < 0.3 || !q || q.y > 0.09 || this.d.aria) continue
+      const w = this.tu.gruppo.localToWorld(q.clone())
+      for (let n = 0; n < 35 * dt * forza + Math.random() - 0.5; n++) polvere.lancia(w.x, w.y + 0.08, w.z, (Math.random() - 0.5) * 1.3, 0.5 + Math.random() * 1.1, (Math.random() - 0.5) * 1.3, 0.075)
+    }
+  }
+
+  /** Neve fresca: gli scarponi la spaccano, si alza una nuvola pesante che resta dietro; in curva va fuori a muro. */
+  pesta(d, piedi, dir, dt, alta) {
+    const sp = Math.abs(d.spigolo) / 60, forza = d.fresca * limita((d.v - 1.5) / 8, 0, 1), fuori = Math.sign(d.spigolo)
+    for (let i = 0; i < 85 * dt * forza * (1 + 1.6 * sp) * (0.4 + 0.6 * alta) + Math.random() - 0.5; i++) {
+      const f = piedi[Math.random() < 0.5 ? 0 : 1], a = 0.15 + Math.random() * 1.1, x = f.x - dir.x * a, z = f.z - dir.z * a
+      const lato = (Math.random() - 0.5) * 2.6 - fuori * sp * 4.5 * Math.random(), avanti = d.v * (0.45 + 0.3 * Math.random())
+      this.farina.lancia(x, this.ap.altezza(x, z) + 0.06, z, dir.x * avanti - dir.z * lato, (0.25 + Math.random() * (0.9 + 2.4 * sp)) * alta, dir.z * avanti + dir.x * lato, 0.16 + 0.17 * forza + 0.15 * sp)
+    }
   }
 
   fermo(dt, posa) {

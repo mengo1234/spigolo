@@ -77,7 +77,7 @@ export class Aperto {
   }
   /** La neve: liscia in pista, con cunette e accumuli fuori. */
   altezza(x, z) { const p = this.piste.vicina(x, z, this._p); return this.grezza(x, z) + this.cunette(x, z, p.margine) }
-  cunette(x, z, margine) { const fuori = 1 - smooth(-3, 1, margine), orlo = margine > -5 && margine < 3 ? Math.exp(-(((margine + 1.2) / 1.1) ** 2)) : 0; return fuori * 0.5 * (rumore(x / 11, z / 11) - 0.5) + 0.09 * (rumore(x / 14, z / 14) - 0.5) + orlo * (0.16 + 0.22 * rumore(x / 6, z / 6)) }
+  cunette(x, z, margine) { const fuori = 1 - smooth(-3, 1, margine), orlo = margine > -5 && margine < 3 ? Math.exp(-(((margine + 1.2) / 1.1) ** 2)) : 0; return fuori * 0.66 * (rumore(x / 11, z / 11) - 0.5) + 0.09 * (rumore(x / 14, z / 14) - 0.5) + orlo * (0.16 + 0.22 * rumore(x / 6, z / 6)) }
   normale(x, z, v = new THREE.Vector3()) { const e = 0.8; return v.set(this.altezza(x - e, z) - this.altezza(x + e, z), 2 * e, this.altezza(x, z - e) - this.altezza(x, z + e)).normalize() }
 
   /** Dove cade nel mondo un punto dato nelle coordinate di una stazione. */
@@ -197,12 +197,22 @@ export class Aperto {
         float gb(vec2 p){ return nn(p)*.6+nn(p*2.3+7.)*.28+nn(p*5.1+3.)*.12; }`)
         .replace('#include <color_fragment>', `#include <color_fragment>
           float lat=vD.x, bt=smoothstep(-.4,.7,vD.y), dst=length(vViewPosition);
+          float fr=1.-smoothstep(-2.8,-.6,vD.y), ciglio=exp(-pow((vD.y+.9)/.8,2.)), qui=1.-smoothstep(25.,110.,dst);   // neve fresca, e la neve spinta sul ciglio
           float ripido=1.-normalize(vN).y;
           float wx=vN.x*vN.x/(vN.x*vN.x+vN.z*vN.z+1e-5), canali=mix(gb(vM.xz*vec2(.16,.028)),gb(vM.zx*vec2(.16,.028)),wx), tx=mix(vM.x,vM.z,wx), vicina=1.-smoothstep(70.,260.,dst);
-          float roccia=smoothstep(.25,.33,ripido+.3*(canali-.5)+.1*(nn(vM.xz*.6)-.5))*(1.-bt)*(1.-.75*mix(.2,smoothstep(.56,.7,gb(vec2(vM.y*.55,tx*.04))),vicina));
-          vec3 pietra=mix(vec3(.065,.06,.058),vec3(.23,.20,.17),mix(.5,gb(vec2(tx*.3,vM.y*1.5)),vicina))*(1.+(.6*nn(vM.xz*2.3)-.3)*vicina);
+          // da lontano la parete non e' solo una grana scura: cenge di neve spezzate e qualche canalone
+          float colate=0.;   // i conti in piu' si fanno solo dove serve: sul telefono ogni pixel costa
+          if(ripido>.05){ float cenge=smoothstep(.53,.72,gb(vec2(vM.y*.21+5.*gb(vM.xz*.045),(vM.x+vM.z)*.05)))*smoothstep(.3,.62,gb(vM.xz*.11+vM.y*.06)); colate=max(.75*cenge, .6*smoothstep(.45,.75,canali)); }
+          float roccia=smoothstep(.25,.33,ripido+.3*(canali-.5)+.1*(nn(vM.xz*.6)-.5))*(1.-bt)*(1.-mix(colate,.75*smoothstep(.56,.7,gb(vec2(vM.y*.55,tx*.04))),vicina));
+          vec3 pietra=mix(mix(vec3(.085,.077,.07),vec3(.065,.06,.058),vicina),mix(vec3(.27,.235,.20),vec3(.23,.20,.17),vicina),mix(gb(vM.xz*.09+vec2(vM.y*.13,vM.y*.07)),gb(vec2(tx*.3,vM.y*1.5)),vicina))*(1.+(.6*nn(vM.xz*2.3)-.3)*vicina);
           diffuseColor.rgb*=.95+.085*gb(vM.xz*vec2(.11,.08));
           diffuseColor.rgb*=1.-bt*.05*smoothstep(.45,.75,gb(vM.xz*.17+9.));               // neve piu' battuta e neve smossa
+          diffuseColor.rgb*=mix(vec3(.955,.968,.99),vec3(1.025,1.015,1.),fr);             // la fresca e' piu' bianca del battuto
+          if(fr*qui>.002){
+            float cuscini=gb(vM.xz*vec2(.55,.38)+3.);
+            diffuseColor.rgb*=1.-fr*qui*.11*smoothstep(.52,.2,cuscini)*vec3(1.,.72,.35);      // le conche fra un accumulo e l'altro, azzurrine
+            if(dst<30.) diffuseColor.rgb*=1.+fr*(1.-smoothstep(8.,30.,dst))*.16*(gb(vM.xz*5.2)-.5);         // la grana a fiocchi
+          }
           diffuseColor.rgb=mix(diffuseColor.rgb,pietra,roccia);
           diffuseColor.rgb*=mix(vec3(1.),vec3(.44,.5,.56),vD.z*smoothstep(90.,420.,dst));  // da lontano il suolo del bosco e' scuro
           diffuseColor.rgb*=1.-.14*vD.z;`)
@@ -211,16 +221,18 @@ export class Aperto {
           { float per=.052, fw=fwidth(lat/per), k=bt*(1.-smoothstep(.12,.34,fw))*(1.-smoothstep(7.,19.,dst));
             float riga=cos(lat/per*6.28318)*.15*k*(.65+.5*nn(vM.xz*vec2(1.1,.9)));
             float e=.06, l1=1.-smoothstep(14.,60.,dst); vec2 q=vM.xz*1.5; float g0=gb(q);
-            vec2 gr=vec2(gb(q+vec2(e,0.))-g0,gb(q+vec2(0.,e))-g0)/e*mix(.24,.06,bt)*l1;
-            vec2 q2=vM.xz*.27; float g2=gb(q2); gr+=vec2(gb(q2+vec2(e,0.))-g2,gb(q2+vec2(0.,e))-g2)/e*mix(.15,.06,bt)*(1.-.6*smoothstep(90.,300.,dst));
-            vec2 q3=vM.xz*.8; float g3=gb(q3); gr+=vec2(gb(q3+vec2(e,0.))-g3,gb(q3+vec2(0.,e))-g3)/e*roccia*1.4;
-            vec2 q4=vM.xz*.045; float g4=gb(q4); gr+=vec2(gb(q4+vec2(e,0.))-g4,gb(q4+vec2(0.,e))-g4)/e*.2*(1.-bt)*smoothstep(60.,200.,dst);
+            vec2 gr=vec2(gb(q+vec2(e,0.))-g0,gb(q+vec2(0.,e))-g0)/e*mix(mix(.24,.13,fr),.06,bt)*l1;
+            if(fr*qui>.002){ vec2 q5=vM.xz*vec2(.55,.38)+3.; float g5=gb(q5); gr+=vec2(gb(q5+vec2(e,0.))-g5,gb(q5+vec2(0.,e))-g5)/e*.2*fr*qui; }   // accumuli morbidi
+            if(dst<26. && fr+ciglio>.02){ vec2 q6=vM.xz*3.4; float g6=gb(q6); gr+=vec2(gb(q6+vec2(e,0.))-g6,gb(q6+vec2(0.,e))-g6)/e*(.2*fr+.3*ciglio)*(1.-smoothstep(6.,26.,dst)); }   // zolle
+            vec2 q2=vM.xz*.27; float g2=gb(q2); gr+=vec2(gb(q2+vec2(e,0.))-g2,gb(q2+vec2(0.,e))-g2)/e*mix(mix(.15,.085,fr),.06,bt)*(1.-.85*smoothstep(50.,220.,dst));   // da lontano le gobbette farebbero un mimetico
+            vec2 q3=vM.xz*.8; float g3=gb(q3); gr+=vec2(gb(q3+vec2(e,0.))-g3,gb(q3+vec2(0.,e))-g3)/e*roccia*1.4*(1.-.65*smoothstep(60.,220.,dst));
+            vec2 q4=vM.xz*.045; float g4=gb(q4); gr+=vec2(gb(q4+vec2(e,0.))-g4,gb(q4+vec2(0.,e))-g4)/e*.11*(1.-bt)*smoothstep(60.,200.,dst);
             vec3 lato=normalize(vec3(vN.z,0.,-vN.x)+vec3(1e-4));
             normal=normalize(normal-(viewMatrix*vec4(gr.x,0.,gr.y,0.)).xyz-riga*normalize((viewMatrix*vec4(lato,0.)).xyz)); }`)
         .replace('#include <opaque_fragment>', `
           { vec2 cel=floor(vM.xz*140.); float r1=hh(cel), r2=hh(cel+91.7); vec3 V=normalize(vViewPosition);
             vec3 gm=normalize(vec3(r1-.5,.62,r2-.5)); vec3 H=normalize(V+(viewMatrix*vec4(uSole,0.)).xyz);
-            float br=pow(max(dot(normalize((viewMatrix*vec4(gm,0.)).xyz),H),0.),260.)*step(.8,hh(cel+13.1))*(1.-roccia);
+            float br=pow(max(dot(normalize((viewMatrix*vec4(gm,0.)).xyz),H),0.),260.)*step(.8-.18*(1.-smoothstep(-2.8,-.6,vD.y)),hh(cel+13.1))*(1.-roccia);
             float diretta=dot(reflectedLight.directDiffuse,vec3(.33));
             outgoingLight+=vec3(1.,.95,.86)*br*9.*(1.-smoothstep(5.,18.,dst))*smoothstep(.12,.5,diretta);
             outgoingLight+=vec3(.015,.035,.07)*(1.-smoothstep(.0,.45,diretta))*(1.-roccia); }

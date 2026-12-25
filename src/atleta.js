@@ -139,7 +139,7 @@ float riga(float d, float w){ float f=fwidth(d); return 1.-smoothstep(w-f, w+f, 
   applica(J) {
     const R = this.riposo, W = this.W = {}, L = this.legame, U = V(0, 1, 0), X = V(1, 0, 0)
     this.gruppo.updateMatrixWorld(true)
-    const su = J.petto.clone().sub(J.anche).normalize(), qB = terna(J.assB, U.clone().lerp(su, 0.35).normalize()), qS = terna(J.assS, su), an = J.anche.clone().addScaledVector(su, 0.02)
+    const su = J.petto.clone().sub(J.anche).normalize(), qB = terna(J.assB, U.clone().lerp(su, 0.35 + 0.06 * (J.uovo ?? 0)).normalize()), qS = terna(J.assS, su), an = J.anche.clone().addScaledVector(su, 0.02)
     this.W0 = an.clone(); this.B.Pelvis.position.copy(this.radice.worldToLocal(this.gruppo.localToWorld(an.clone())))
     this.osso('Pelvis', qB); this.osso('Spine', qB.clone().slerp(qS, 0.25)); this.osso('Spine1', qB.clone().slerp(qS, 0.65)); this.osso('Spine2', qS)
     const qT = Q().setFromEuler(J.testa)
