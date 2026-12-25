@@ -223,8 +223,16 @@ export function tornelli(z = 7.6) {
 // ───────── Numeri e divieti sui piloni: tutti quelli di un impianto in una maglia sola
 let _atlante = null
 const atlante = () => (_atlante ??= new THREE.MeshStandardMaterial({ roughness: 0.5, alphaTest: 0.5, map: tela(1024, 1024, (x) => {
-  for (let k = 0; k < 59; k++) { const u = (k % 8) * 128, v = Math.floor(k / 8) * 128
+  for (let k = 0; k < 55; k++) { const u = (k % 8) * 128, v = Math.floor(k / 8) * 128
     x.fillStyle = '#f4f5f2'; x.fillRect(u + 6, v + 18, 116, 92); x.fillStyle = '#14171c'; x.fillRect(u + 12, v + 24, 104, 80); x.fillStyle = '#fff'; x.font = '800 74px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(k + 1), u + 64, v + 68) }
+  for (let k = 55; k < 59; k++) { // gli avvisi delle macchine: corrente, organi in moto, vietato entrare, arresto
+    const u = (k % 8) * 128 + 64, v = Math.floor(k / 8) * 128 + 64; x.lineJoin = 'round'; x.lineCap = 'round'
+    if (k < 57) { x.beginPath(); x.moveTo(u, v - 50); x.lineTo(u + 54, v + 44); x.lineTo(u - 54, v + 44); x.closePath(); x.fillStyle = '#15171a'; x.strokeStyle = '#15171a'; x.lineWidth = 14; x.stroke(); x.fillStyle = '#f2c21a'; x.fill(); x.fillStyle = '#15171a'
+      if (k === 55) { x.beginPath(); for (const [i, [a, b]] of [[8, -28], [-16, 12], [-2, 12], [-10, 38], [18, 0], [4, 0], [14, -28]].entries()) i ? x.lineTo(u + a, v + b) : x.moveTo(u + a, v + b); x.fill() }
+      else { x.save(); x.translate(u, v + 14); for (let i = 0; i < 8; i++) { x.rotate(Math.PI / 4); x.fillRect(-5, -27, 10, 12) } x.beginPath(); x.arc(0, 0, 19, 0, 7); x.arc(0, 0, 8, 0, 7, true); x.fill('evenodd'); x.restore() }
+    } else if (k === 57) { x.fillStyle = '#c81e1e'; x.beginPath(); x.arc(u, v, 56, 0, 7); x.fill(); x.fillStyle = '#fff'; x.fillRect(u - 38, v - 11, 76, 22) }
+    else { x.fillStyle = '#f2c21a'; x.fillRect(u - 54, v - 54, 108, 108); x.fillStyle = '#c81e1e'; x.beginPath(); x.arc(u, v - 8, 32, 0, 7); x.fill(); x.fillStyle = '#15171a'; x.font = '800 26px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.fillText('STOP', u, v + 42) }
+  }
   for (const [k, tipo] of [[59, 1], [60, 0], [61, 4], [62, 2], [63, 3]]) pittogramma(x, (k % 8) * 128 + 64, Math.floor(k / 8) * 128 + 64, 58, tipo)
 }) }))
 const riquadro = (g, cella) => { const uv = g.attributes.uv, u = cella % 8, v = Math.floor(cella / 8); for (let i = 0; i < uv.count; i++) uv.setXY(i, (u + uv.getX(i)) / 8, 1 - (v + 1 - uv.getY(i)) / 8); return g }
@@ -238,7 +246,7 @@ export function cartelliPiloni(piloni) {
     return g
   }
   const pezzi = []
-  for (const { m, n } of piloni) for (const q of [quadro((n - 1) % 59, 0.62, 2.95), quadro(63, 0.46, 3.55)]) pezzi.push(q.applyMatrix4(m))
+  for (const { m, n } of piloni) for (const q of [quadro((n - 1) % 55, 0.62, 2.95), quadro(63, 0.46, 3.55)]) pezzi.push(q.applyMatrix4(m))
   if (!pezzi.length) return null
   const g = mergeGeometries(pezzi); g.computeBoundingSphere()
   return new THREE.Mesh(g, atlante())
