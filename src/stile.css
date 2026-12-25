@@ -202,7 +202,7 @@ body:not(.aScuola) #casa .foglio { position: absolute; left: 0; right: 0; bottom
 #nomePista.meta-su .meta { display: flex; align-items: center; gap: 9px; max-width: 100%; font-size: 1.12em } .meta b { overflow: hidden; text-overflow: ellipsis; line-height: 1.1 } .meta b:last-child { flex: none; color: var(--oro); font-variant-numeric: tabular-nums } .meta .ico { width: 1em; height: 1em } #metaF { width: 1.5em; height: 1.5em; color: var(--oro); transition: rotate .2s }
 .seggiovia #salta { display: flex; align-items: center; gap: 10px; position: absolute; left: 50%; translate: -50% 0; bottom: calc(max(190px, 13.5vmin + 80px) + var(--giu)); white-space: nowrap; font-size: clamp(30px, 7.4vmin, 48px); text-transform: uppercase; color: #fff; padding: 14px 30px 16px; border-radius: 40px; border: 4px solid #fff; background: linear-gradient(180deg, #ffb13b, #f0680a); box-shadow: 0 7px 0 #a54500, 0 12px 22px rgba(8, 30, 66, .35) }
 .seggiovia .peso, .seggiovia .piega { display: none }
-@media (orientation: landscape) { .libero #nomePista { bottom: calc(112px + var(--giu)) } .seggiovia #salta { bottom: calc(24px + var(--giu)) } .seggiovia #nomePista { bottom: calc(108px + var(--giu)) } .seggiovia #nomePista { display: none } }
+@media (orientation: landscape) { .libero #nomePista { left: auto; right: calc(12px + var(--dx)); translate: none; transform: none; bottom: calc(100px + var(--giu)) } .seggiovia #salta { bottom: calc(24px + var(--giu)) } .seggiovia #nomePista { bottom: calc(108px + var(--giu)) } .seggiovia #nomePista { display: none } }
 
 /* Riquadro della gara in corso: sta al posto del nome della pista */
 #garaBox { display: none }
