@@ -295,6 +295,11 @@ details dt { font: 700 20px/1.2 var(--t); margin-top: 12px } details dd { margin
 #trickOra { display: none } #trickOra.su { display: block; position: absolute; z-index: 6; left: 50%; translate: -50% 0; top: calc(29% + var(--su)); width: max-content; max-width: 94vw; text-align: center; text-wrap: balance; font: 700 clamp(32px, 8.4vmin, 62px)/1 var(--t); color: #fff; padding: 12px 24px 15px; border-radius: 40px; border: 4px solid #fff; background: linear-gradient(180deg, #8d55f0, #5423b8); box-shadow: 0 7px 0 #2c0f6e; animation: botto .3s cubic-bezier(.2, 1.8, .4, 1) }
 #trickOra.ok { background: linear-gradient(180deg, #39d985, #12894a); box-shadow: 0 7px 0 #07542c }
 body:has(#trickCarta.su, #trickOra.su) #avviso { opacity: 0 }
+/* In verticale la carta sta a destra, sopra la testa dello sciatore e fuori dai riquadri a sinistra: figura e testo affiancati. */
+@media (orientation: portrait) {
+  #trickCarta { left: auto; right: 3%; translate: none; top: calc(25.5% + var(--su)); width: min(64vw, 500px); grid-template-columns: 36% 1fr; column-gap: 6px; align-items: center; padding: 6px 14px 8px 8px; border-radius: 28px }
+  #trickCarta svg { width: 100%; grid-row: 1 / 3 } #trickCarta b { align-self: end; font-size: clamp(36px, 11vmin, 76px) } #trickCarta small { align-self: start; font-size: clamp(19px, 5.1vmin, 34px) }
+}
 @media (orientation: landscape) { #trickCarta { left: 71%; top: calc(3% + var(--su)); width: clamp(150px, 40vmin, 300px) } #trickCarta b { font-size: clamp(36px, 10vmin, 66px) } #trickOra.su { top: 14% } }
 
 /* Un attimo prima di toccare la neve */
