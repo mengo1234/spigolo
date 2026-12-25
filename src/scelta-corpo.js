@@ -10,7 +10,7 @@ export class Scelta {
   azzera() { if (this.giu) vivo.manda('comando', { che: this.giu, giu: false, dx: 0, dy: 0, da: 'corpo' }); this.giu = null; this.verso = 0; this.t = 0; this.libero = false; this.ultimo = null }
 
   /** Di quanto sei piegato di lato, gradi: tutto il corpo, + = a destra. */
-  static lato(m) { return m ? (m.busto ?? 0) * 0.55 + (m.gambe ?? 0) * 0.45 : 0 }
+  static lato(m) { return m?.leva ? 0 : m?.fianco ? m.gambe * 1.25 /* di fianco al telefono: punte e talloni */ : m ? (m.busto ?? 0) * 0.55 + (m.gambe ?? 0) * 0.45 : 0 }
 
   /** Mentre c'è da scegliere. Torna { verso, k }: da che parte sei e quanto manca (0..1), per l'anello attorno alla scelta. */
   passo(m, dt) {
@@ -27,8 +27,14 @@ export class Scelta {
     return { verso: this.verso, k: this.t / TIENI }
   }
 
+  /** Di fianco al telefono il davanti del corpo è un lato dell'immagine: le braccia si riportano a come se fossi di fronte. */
+  gira(m) {
+    const F = m.davanti === 'S' ? 1 : -1, q = (this.dritto ??= { braccia: { sopraS: [0, 0, 0], sottoS: [0, 0, 0], sopraD: [0, 0, 0], sottoD: [0, 0, 0] } }); q.t = m.t; q.manoS = m.manoS; q.manoD = m.manoD; q.polsiSu = m.polsiSu
+    for (const n in q.braccia) { const a = m.braccia[n], b = q.braccia[n]; b[0] = -F * a[2]; b[1] = a[1]; b[2] = F * a[0] } return q
+  }
+
   /** Mentre si scia: la mano va allo zaino? */
-  schiena(m) { if (this.gesti.leggi(m, 'schiena')) { vivo.manda('comando', { che: 'zaino', giu: true, dx: 0, dy: 0, da: 'corpo' }); vivo.manda('comando', { che: 'zaino', giu: false, dx: 0, dy: 0, da: 'corpo' }) } }
+  schiena(m, leva) { if (leva) return; if (m.fianco) m = this.gira(m); if (this.gesti.leggi(m, 'schiena')) { vivo.manda('comando', { che: 'zaino', giu: true, dx: 0, dy: 0, da: 'corpo' }); vivo.manda('comando', { che: 'zaino', giu: false, dx: 0, dy: 0, da: 'corpo' }) } }
 }
 
 /** Dentro una scena i bollini della mappa non c'entrano: via tutti, e dopo ognuno torna com'era. */

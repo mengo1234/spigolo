@@ -21,6 +21,9 @@ export function ordina(io) {
   return io.vita
 }
 
+/** Gira chi scia di `a` radianti: in tavola il moto e la punta sono due cose, e girano insieme. */
+export const svolta = (d, a) => { d.rotta += a; if (d.corsa !== undefined) d.corsa += a; if (d.moto !== undefined) d.moto += a }
+
 export class Fiato {
   /** suCambio(livello): a ogni cambio di livello. */
   constructor(io, { suCambio = () => {}, salva = () => {} } = {}) {
@@ -74,7 +77,7 @@ export class Fiato {
       else if (s > 0.55 && d.v > 3 && !(d.immune > 0) && (this.prossimo -= dt * (0.5 + s)) <= 0) { this.inciampo = 1; this.prossimo = 11 + 13 * Math.random(); d.v *= 0.72; fatto = 'inciampo' }
       const g = this.giri
       if (g > 0 && d.v > 1.5) {
-        d.rotta += (0.34 * Math.sin(this.t * 0.83) + 0.2 * Math.sin(this.t * 1.71 + 1)) * g * dt // gli sci vanno un po' dove vogliono
+        svolta(d, (0.34 * Math.sin(this.t * 0.83) + 0.2 * Math.sin(this.t * 1.71 + 1)) * g * dt) // gli sci vanno un po' dove vogliono
         this.sbandata = d.v > 6 && !(d.immune > 0) ? this.sbandata + dt * g * (0.012 + 0.05 * Math.min(1, Math.abs(d.spigolo ?? 0) / 40)) * Math.min(2, d.v / 9) : 0
         if (this.sbandata > (this.soglia ??= 0.25 + 0.6 * Math.random())) { this.sbandata = 0; this.soglia = null; fatto = 'crolla' }
       } else this.sbandata = 0
@@ -84,9 +87,9 @@ export class Fiato {
 
   /** Quello che si vede addosso: p è la posa pronta da disegnare, e si ritocca lì. libere: quanto le tue braccia restano tue. */
   posa(p, dt, libere = 0.6) {
-    const s = this.stanco, e = Math.sin(this.fase * Math.PI * 2), k = this.inciampo > 0 ? Math.sin(Math.PI * (1 - this.inciampo)) : 0, uovo = p.uovo ?? 0, g = this.giri
+    const s = this.stanco, e = Math.sin(this.fase * Math.PI * 2), k = (this.peso = 0) || this.inciampo > 0 ? Math.sin(Math.PI * (1 - this.inciampo)) : 0, uovo = p.uovo ?? 0, g = this.giri
     if (s > 0.01) {
-      const q = s * (1 - uovo) * (1 - 0.35 * libere) * (1 - (p.spinge ?? 0)); p.braccia = { ...p.braccia }
+      const q = s * (1 - uovo) * (1 - 0.35 * libere) * (1 - (p.spinge ?? 0)); this.peso = q; p.braccia = { ...p.braccia }
       for (const n in STANCHE) p.braccia[n] = p.braccia[n].map((v, i) => v + (STANCHE[n][i] - v) * q)
       p.piega = Math.min(105, p.piega + 9 * s + 2.5 * s * e); p.bustoAvanti = Math.min(84, p.bustoAvanti + 13 * s + 5.5 * s * e)
       p.testaS = (p.testaS ?? 0) - 15 * s + 5 * s * e; p.testaL = (p.testaL ?? 0) + 5 * s * Math.sin(this.t * 0.9); p.avanti = (p.avanti ?? 0) - 5 * s
@@ -94,7 +97,7 @@ export class Fiato {
     }
     if (k > 0) { // l'inciampo: le ginocchia cedono, il busto va avanti, le braccia cercano l'equilibrio
       p.piega = Math.min(105, p.piega + 34 * k); p.bustoAvanti = Math.min(84, p.bustoAvanti + 24 * k); p.testaS = (p.testaS ?? 0) - 10 * k; p.rollio = (p.rollio ?? 0) + 7 * k * Math.sin(this.t * 9)
-      p.braccia = { ...p.braccia, sopraS: [-0.8, -0.35, 0.5], sopraD: [0.8, -0.35, 0.5] }
+      p.braccia = { ...p.braccia, sopraS: [-0.8, -0.35, 0.5], sopraD: [0.8, -0.35, 0.5] }; this.peso = Math.max(this.peso, k)
     }
     if (g > 0) { p.rollio = (p.rollio ?? 0) + 6 * g * Math.sin(this.t * 1.3); p.angolazione = (p.angolazione ?? 0) + 8 * g * Math.sin(this.t * 1.9 + 1); p.testaL = (p.testaL ?? 0) + 10 * g * Math.sin(this.t * 1.1 + 2) }
     return p

@@ -1,5 +1,7 @@
 // I trick dei salti grandi: prima del ciglio si vede cosa fare, in volo lo fai davvero, e se manca si cade.
 import { cadi } from './caduta.js'
+import { TRICK_TAVOLA } from './trick-tavola.js'
+import { direzione, passoLeva } from './trick-leva.js'
 
 // La figurina: braccia e gambe in coordinate del disegno (testa in alto, centro x = 60).
 const FERMA = { bs: 'M60 46 L45 62 L42 78', bd: 'M60 46 L75 62 L78 78', gs: 'M60 78 L50 98 L48 118', gd: 'M60 78 L70 98 L72 118' }
@@ -33,7 +35,7 @@ export const TRICK = [
 
 const disegno = (t) => {
   const tratto = (k) => `<path d="${FERMA[k]}"><animate attributeName="d" dur="0.9s" repeatCount="indefinite" values="${FERMA[k]};${t.figura[k]};${t.figura[k]}" keyTimes="0;0.4;1"/></path>`
-  const testa = t.id === 'grab' ? 40 : 30, busto = t.id === 'grab' ? 'M60 52 L60 82' : 'M60 41 L60 78'
+  const chino = t.id === 'grab' || t.presa, testa = chino ? 40 : 30, busto = chino ? 'M60 52 L62 82' : 'M60 41 L60 78'
   return `<svg viewBox="0 0 120 134" aria-hidden="true"><circle cx="60" cy="${testa}" r="11"/><path d="${busto}"/>${['bs', 'bd', 'gs', 'gd'].map(tratto).join('')}<path class="sci" d="M14 126 L106 126"/></svg>`
 }
 
@@ -42,16 +44,24 @@ export class Trick {
 
   togli(d) { this.ora = null; if (d) d.trick = null; this.carta.classList.remove('su'); this.targhetta.classList.remove('su', 'ok') }
 
+  /** La carta del trick che sta per venire; con le levette dice dove spingerle. */
+  mostra(t, leva = false) {
+    const D = leva && direzione(t), a = D && (Math.hypot(...D) ? Math.atan2(D[0], D[1]) * 57.3 : null)
+    this.carta.innerHTML = `${disegno(t)}<b>${t.nome}</b><small>${leva ? `${this.segno?.('trick') ?? ''}${a === null ? '' : `<svg class="ico" style="rotate:${a}deg"><use href="#i-freccia"/></svg>`}` : t.come}</small>`; this.carta.classList.add('su')
+  }
+  scrivi(testo) { this.targhetta.textContent = testo; this.targhetta.classList.add('su', 'ok') }
+
   /** avanti: metri al ciglio del prossimo salto grande, o null. Restituisce l'evento di questo istante. */
   passo(dt, d, m, avanti, prova = false) {
+    const lista = d.attrezzo === 'tavola' ? TRICK_TAVOLA : TRICK; if (m?.leva) return passoLeva(this, dt, d, m, avanti, lista) // src/trick-leva.js
     const T = this.ora
     this.pausa = Math.max(0, this.pausa - dt)
     if (d.caduta) { if (T) this.togli(d); return null }
     if (!T) {
       if (avanti === null || this.pausa > 0 || d.aria || avanti > d.v * 1.8 || avanti < d.v * 0.6) return null
-      const scelta = TRICK.filter((q) => q !== this.ultimo), t = this.ultimo = scelta[Math.random() * scelta.length | 0]
+      const scelta = lista.filter((q) => q !== this.ultimo), t = this.ultimo = scelta[Math.random() * scelta.length | 0]
       this.ora = d.trick = { t, fase: 'annuncio', da: 0, buono: 0, visto: 0, fatto: false, aria: 0, giu: 0 }
-      this.carta.innerHTML = `${disegno(t)}<b>${t.nome}</b><small>${t.come}</small>`; this.carta.classList.add('su')
+      this.mostra(t)
       return { tipo: 'annuncio', t }
     }
     T.da += dt
@@ -78,10 +88,10 @@ const dolce = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 
 /** La posa dello sciatore durante un trick: si vedono le tue braccia vere, e quando riesce la figura si fa piena.
  *  Poco prima di toccare la neve la figura si chiude e le gambe tornano sotto, pronte ad assorbire. */
 export function posaTrick(p, tua, T) {
-  if (!T || T.fase === 'annuncio') return p
+  if (!T || T.fase === 'annuncio' || (T.libera && !T.fatto)) return p
   T.durata = T.giu ? T.durata : Math.max(T.durata ?? 0, T.aria + (p.tocca ?? 0.5))
   const chiude = p.tocca === undefined ? 1 : dolce(p.tocca / 0.26)
-  const k = T.fatto ? dolce((T.aria - 0.02) / 0.24) * (T.giu ? Math.max(0, 1 - T.giu / 0.2) : 1) * chiude : 0, V = { ...T.t.posa, ...T.t.volo }
+  const k = T.fatto ? dolce((T.aria - (T.presaT ?? 0.02)) / (T.libera ? 0.16 : 0.24)) * (T.giu ? Math.max(0, 1 - T.giu / 0.2) : 1) * chiude : 0, V = { ...T.t.posa, ...T.t.volo }
   const out = { ...p, braccia: tua.braccia ?? p.braccia }
   if (k <= 0) return out
   for (const q of ['piega', 'bustoAvanti', 'base', 'apre', 'raccolta', 'rollio', 'beccheggio', 'giroSpalle', 'testaS']) if (V[q] !== undefined) { const da = out[q] ?? (q === 'base' ? 1 : 0); out[q] = da + (V[q] - da) * k }
@@ -101,6 +111,7 @@ const avvita = (T) => { const k = Math.min(1, Math.max(0, T.aria / Math.max(0.5,
 
 /** Il 360: un giro intero mentre sei in aria, se l'hai fatto. */
 export function giraTrick(gruppo, T) {
+  if (T?.libera) { if (T.angolo) { gruppo.rotateY(-T.angolo); gruppo.updateMatrixWorld() } return }
   if (!T?.t.gira || !T.fatto || T.giu) return
   gruppo.rotateY(-avvita(T) * Math.PI * 2); gruppo.updateMatrixWorld()
 }

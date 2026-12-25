@@ -2,7 +2,7 @@
 // Vale solo in giro per la montagna: mai a scuola, in dimostrazione, nei primi passi o in gara.
 import * as THREE from 'three'
 import { vivo } from './vivo.js'
-import { Fiato } from './fiato.js'
+import { Fiato, svolta } from './fiato.js'
 import { CIBI, POSTI, riscatto } from './dispensa.js'
 import { Zaino } from './zaino.js'
 import { Bancone, cercaPosti } from './bancone.js'
@@ -66,11 +66,10 @@ class Vita {
   passo(S, dt, A) {
     this.S = S; this.A = A; const d = S.d, X = S.R.extra, G = X.gare, { fiato, zaino, banco, locanda, finale, scena } = this, sal = !!S.giro.salita, gara = !!(G.attiva || G.griglia)
     this.accesa = !(S.demo || S.passi || gara); const fuori = !!X.giochi.percorsi.attiva; document.body.classList.toggle('senzaVita', !this.accesa); d.ritocca ??= (p, q) => this.posa(p, q); d.ripresa ??= (a, b) => this.ripresa(a, b)
-    if (!this.accesa) { this.via(); d.rollio = 0; S.fermati = false; return }
+    if (!this.accesa) { this.via(); d.rollio = 0; S.fermati = d.scena = false; return }
     if (!locanda.attiva) for (const p of this.posti) if (!p.sodo && banco.verifica(p) && X.guida.chiave === 'rifugio') X.guida.chiave = null // il banco si è spostato: la freccia lo segue
-    const scenaMia = locanda.attiva || finale.attivo
     if (finale.attivo) finale.passo(dt); else if (locanda.attiva) { fiato.v.ebbro = Math.max(0, fiato.v.ebbro - dt / 260); fiato.fase += dt * 0.25; locanda.passo(dt, S.m) } else this.scia(dt, d, { sal, fuori })
-    S.fermati = locanda.attiva || finale.attivo; if (S.fermati && !scenaMia) S.fermati = true
+    S.fermati = d.scena = locanda.attiva || finale.attivo // d.scena: niente salti con le levette, il tasto dice «sì»
     banco.passo(dt, d.x, d.z, { segno: !S.fermati && !sal, stanco: fiato.stanco }); this.guarda(dt)
     d.rollio = S.fermati || sal ? 0 : fiato.giri * (0.085 * Math.sin(fiato.t * 0.9) + 0.03 * Math.sin(fiato.t * 2.1)); this.sbircia(dt, sal)
   }
@@ -80,14 +79,14 @@ class Vita {
     const e = fiato.frena(dt, d); if (e === 'inciampo') { this.gioco.neve(); this.ansima(1.4) } else if (e === 'crolla') cadi(d, 'brillo', Math.random() < 0.5 ? -1 : 1)
     if (d.caduta && zaino.ora) zaino.lascia()
     const z = zaino.passo(dt, this.scena.tu); if (z === 'morso') this.gioco.soffio(1900, 700, 0.12, 0.16, { q: 2 }); else if (z?.finito) { vivo.manda('consuma', { id: z.finito, prezzo: CIBI[z.finito].prezzo }); this.gioco.premio() }
-    if (!zaino.ora && S.m && !d.caduta && !d.aria) this.scelta.schiena(S.m)
+    if (!zaino.ora && S.m && !d.caduta && !d.aria) this.scelta.schiena(S.m, S.leva)
     // detto una volta sola
     if (fiato.livello === 'bassa' && !this.detto && !d.caduta && !fuori) { this.detto = true; A.voce.di(zaino.quanti ? 'Sei stanco. Una mano alla schiena: mangia qualcosa' : 'Sei stanco. Segui la freccia: c’è un rifugio', { forza: true }) }
     if (fuori || vivo.padrone) return
     // il rifugio: ci si ferma sul cerchio, e chi è stanco viene aiutato a frenare
     const [p, D] = banco.vicino(d.x, d.z); if (p && banco.qui === p && !d.caduta && !d.aria) {
       const vuole = this.cerca || fiato.energia < 0.5; if (locanda.lasciato === p && locanda.dopo > 0 && !(D > 25)) { if (D > 14) locanda.dopo = Math.min(locanda.dopo, 1) } else {
-        if (D < 17 && vuole) { const a = Math.atan2(p.tu[0] - d.x, d.z - p.tu[1]) - d.rotta, w = Math.atan2(Math.sin(a), Math.cos(a)); d.rotta += Math.max(-1.6, Math.min(1.6, w)) * dt * 1.7; d.v += (Math.min(d.v, 2.4 + D * 0.32) - d.v) * (1 - Math.exp(-dt * 3)) }
+        if (D < 17 && vuole) { const a = Math.atan2(p.tu[0] - d.x, d.z - p.tu[1]) - (d.corsa ?? d.rotta), w = Math.atan2(Math.sin(a), Math.cos(a)); svolta(d, Math.max(-1.6, Math.min(1.6, w)) * dt * 1.7); d.v += (Math.min(d.v, 2.4 + D * 0.32) - d.v) * (1 - Math.exp(-dt * 3)) }
         if (D < (vuole ? 5 : 3) && d.v < (vuole ? 6 : 3.4)) { locanda.entra({ S, A, scena: this.scena, io: this.io, posto: p }); return }
       }
     }
@@ -108,12 +107,12 @@ class Vita {
   ansima(k) { this.gioco.soffio(900, 420, 0.42, 0.05 + 0.1 * k, { q: 0.7, attacco: 0.1 }); this.gioco.soffio(1500, 2300, 0.3, 0.025 + 0.05 * k, { q: 0.8, quando: 0.5, attacco: 0.12 }) }
 
   posa(p, dt) {
-    const { locanda, finale, fiato, zaino, scena } = this; if (!this.accesa) return p; scena.tu.zaino && zaino.addosso(scena.tu); this.dopoPosa = true
+    const { locanda, finale, fiato, zaino, scena, S: { d } } = this; if (!this.accesa) return p; scena.tu.zaino && zaino.addosso(scena.tu); this.dopoPosa = true
     if (finale.attivo) return finale.posa(p); if (locanda.attiva && locanda.k) return locanda.posa(p); if (p.caduto) return p
-    return zaino.posa(fiato.posa(p, dt, 0.35))
+    const q = zaino.posa(fiato.posa(p, dt, 0.35)), W = (d.pesoBraccia ??= [0, 0]); W[0] = fiato.peso; W[1] = Math.max(fiato.peso, zaino.peso); return q
   }
   /** Chiamata dopo la posa e prima di puntare la camera: qui le mani sono al loro posto. */
-  ripresa(pos, mira) { const { locanda, finale, zaino, scena } = this; if (!this.accesa) return; if (locanda.attiva) { locanda.segui(scena.tu); locanda.ripresa(pos, mira) } else if (finale.attivo) finale.ripresa(pos, mira); else zaino.segui(scena.tu) }
+  ripresa(pos, mira) { const { locanda, finale, zaino, scena } = this; if (!this.accesa) return false; if (locanda.attiva) { locanda.segui(scena.tu); locanda.ripresa(pos, mira); return true } if (finale.attivo) { finale.ripresa(pos, mira); return true } zaino.segui(scena.tu); return false }
 
   /** La barra e lo zaino in alto: si toccano solo quando cambiano. */
   guarda() {
@@ -131,5 +130,5 @@ export function vivi(S, dt, A, scena, io) { if (!vita) { if (S.demo || S.passi) 
 /** La guida punta a un rifugio? */
 export const affamato = (S) => !!vita?.meta(S)
 /** Si esce dal mondo aperto: tutto torna com'era. */
-export function smetti() { if (!vita) return; vita.via(); document.body.classList.remove('senzaVita'); if (vita.S?.d) { vita.S.d.ritocca = vita.S.d.ripresa = null } vita.scena.tu.zaino && (vita.scena.tu.zaino.visible = false); vita.A?.salva() }
+export function smetti() { if (!vita) return; vita.via(); document.body.classList.remove('senzaVita'); if (vita.S?.d) { vita.S.d.ritocca = vita.S.d.ripresa = null; vita.S.d.scena = false } vita.scena.tu.zaino && (vita.scena.tu.zaino.visible = false); vita.A?.salva() }
 export const dentro = () => vita

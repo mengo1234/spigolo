@@ -34,7 +34,7 @@ const STILE = `#locanda{position:fixed;inset:0;z-index:6;pointer-events:none;vis
 #locanda .bil{position:absolute;left:50%;bottom:calc(34px + var(--giu));width:min(86cqw,460px);height:44px;margin-left:calc(min(86cqw,460px)/-2);border-radius:26px;border:4px solid #fff;box-shadow:var(--rilievo);background:linear-gradient(90deg,#d3231f,#ffb020 24%,#1fae5b 40%,#1fae5b 60%,#ffb020 76%,#d3231f);display:none}#locanda .bil i{position:absolute;left:50%;top:-13px;width:18px;height:62px;margin-left:-9px;border-radius:10px;background:#fff;border:3px solid var(--notte);box-sizing:border-box}#locanda.lavoro .bil{display:block}
 #locanda .gu{display:none;position:absolute;left:50%;bottom:calc(98px + var(--giu));transform:translateX(-50%);gap:40px}#locanda.lavoro .gu{display:flex}#locanda .gu svg{width:min(19cqw,92px);opacity:.3;filter:drop-shadow(0 4px 0 rgba(0,0,0,.4));transition:opacity .15s,color .15s}#locanda .gu svg:first-child{transform:scaleX(-1)}#locanda .gu svg.su{opacity:1;color:var(--oro)}
 #nero{position:fixed;inset:0;z-index:5;background:#05070c;opacity:0;pointer-events:none;transition:opacity .32s}#nero.su{opacity:1}
-body.inLocanda #sci>:is(.peso,.piega,#nomePista,#minimappa,#menu,.chiudi,.punteggio,#compito,#trickOra),body.inLocanda :is(.dati,#specchio,#piegaOra){visibility:hidden!important}body.inLocanda .pillole :is(.p-tempo,.p-pendio){display:none!important}body.inLocanda.libero .pillole{position:absolute;left:calc(12px + var(--sx));top:calc(12px + var(--su))}
+body.inLocanda #sci>:is(.peso,.piega,#nomePista,#minimappa,#menu,.chiudi,.punteggio,#compito,#trickOra),body.inLocanda :is(.dati,#specchio,#piegaOra){visibility:hidden!important}body.inLocanda .pillole :is(.p-tempo,.p-pendio){display:none!important}body.inLocanda #leve .bottoni,body.inLocanda #leve .leva:not(.su){display:none}body.inLocanda.libero .pillole{position:absolute;left:calc(12px + var(--sx));top:calc(12px + var(--su))}
 @media (orientation:landscape){#locanda .giostra{bottom:calc(16px + var(--giu));left:50%;height:min(82cqh,390px)}#locanda .carta{width:min(29cqw,300px);margin-left:calc(min(29cqw,300px)/-2);padding:8px 8px 12px}#locanda .carta b{font-size:clamp(15px,2.75cqw,33px)}#locanda .carta .r{font-size:clamp(15px,2.6cqw,32px);gap:clamp(4px,.8cqw,10px)}#locanda .fai button span{font-size:clamp(17px,2.7cqw,34px)}#locanda .fai{left:calc(14px + var(--sx));right:auto;width:calc(40% - 14px)}#locanda .fai button{min-height:70px}#locanda .fai svg{width:40px;height:40px}#locanda .carta.no{animation:none}}`
 
 /** I gradini di forza che si leggono al volo: uno, due o tre fulmini. */
@@ -89,9 +89,14 @@ export class Locanda {
     const v = this.voci[this.i]; this.bSi.firstElementChild.textContent = { esci: 'Vado', lavoro: 'Ci sto' }[v.id] ?? 'Prendo'
   }
 
+  /** Le levette nel menu: destra e sinistra scorrono, tenendole si continua. */
+  leva(x, dt) {
+    const v = Math.abs(x) > 0.55 ? Math.sign(x) : 0; if (v !== this.versoL) { this.versoL = v; this.ripeti = 0.42 } else if (!v || (this.ripeti -= dt) > 0) return; else this.ripeti = 0.2
+    if (v) { this.i = (this.i + v + this.voci.length) % this.voci.length; this.disponi(); this.A.suono.nota(620, 0.06, 0.07) }
+  }
   comando({ che, giu, dx = 0, da }) {
     if (!this.attiva) return
-    if (this.fase === 'lavoro') { if (da === 'corpo') return; if (che === 'si') this.spinta = giu ? 1 : 0; else if (che === 'no') this.spinta = giu ? -1 : 0; else if (che === 'mira') this.spinta = giu === false ? 0 : limita(dx, -1, 1); return }
+    if (this.fase === 'lavoro') { if (da === 'corpo' || da === 'leva') return; if (che === 'si') this.spinta = giu ? 1 : 0; else if (che === 'no') this.spinta = giu ? -1 : 0; else if (che === 'mira') this.spinta = giu === false ? 0 : limita(dx, -1, 1); return }
     if (!giu || this.fase !== 'menu') return
     const ora = performance.now(); if (che === this.ultimo && ora - this.quando < 160) return; this.ultimo = che; this.quando = ora
     if (che === 'no') { this.i = (this.i + 1) % this.voci.length; this.disponi(); this.A.suono.nota(620, 0.06, 0.07) } else if (che === 'si') this.prendi(this.voci[this.i]); else if (che === 'usa') this.esci()
@@ -125,7 +130,7 @@ export class Locanda {
     if (this.fase !== 'entra' && this.fase !== 'esce' && Math.hypot(d.x - posto.tu[0], d.z - posto.tu[1]) > 6) return this.sgombra() // portato via dalla cartina
     this.pila?.passo(dt, this.mondo.altezza.bind(this.mondo), this.V?.a ?? 0)
     if (this.fase === 'entra') { if (t > 0.34 && !this.k) this.metti(); if (t > 0.5) this.nero.classList.remove('su'); if (t > 0.7 && !this.sentito.s) { this.sentito.s = 1; this.saluto() } if (t > 1.35) this.apri() }
-    else if (this.fase === 'menu') { const q = this.scelta.passo(m, dt); this.bSi.style.setProperty('--k', q.verso > 0 ? q.k.toFixed(2) : 0); this.bNo.style.setProperty('--k', q.verso < 0 ? q.k.toFixed(2) : 0) }
+    else if (this.fase === 'menu') { if (m?.leva) this.leva(m.sterzo ?? 0, dt); const q = this.scelta.passo(m, dt); this.bSi.style.setProperty('--k', q.verso > 0 ? q.k.toFixed(2) : 0); this.bNo.style.setProperty('--k', q.verso < 0 ? q.k.toFixed(2) : 0) }
     else if (this.fase === 'tavola') this.tavola(t)
     else if (this.fase === 'riempie') this.riempie(t)
     else if (this.fase === 'lavoro') this.vassoio(dt, m)
@@ -157,7 +162,7 @@ export class Locanda {
   }
   /** Il giro con il vassoio, in tondo davanti al banco. */
   vassoio(dt, m) {
-    const { S, V, pila, posto } = this, d = S.d, tu = this.scena.tu, corpo = Math.abs(this.spinta) > 0.02 ? this.spinta : limita(Scelta.lato(m) / 17, -1, 1), e = V.passo(dt, corpo), a = V.t / DURATA * Math.PI * 4, r = 0.66 * sfuma(0, 1.2, V.t), c = Math.cos(posto.rot), s = Math.sin(posto.rot)
+    const { S, V, pila, posto } = this, d = S.d, tu = this.scena.tu, corpo = Math.abs(this.spinta) > 0.02 ? this.spinta : m?.leva ? m.sterzo ?? 0 : limita(Scelta.lato(m) / 17, -1, 1), e = V.passo(dt, corpo), a = V.t / DURATA * Math.PI * 4, r = 0.66 * sfuma(0, 1.2, V.t), c = Math.cos(posto.rot), s = Math.sin(posto.rot)
     const lx = Math.sin(a) * r, lz = 0.86 + (1 - Math.cos(a)) * r; d.x = posto.x + lx * c + lz * s; d.z = posto.z - lx * s + lz * c; d.y = this.mondo.altezza(d.x, d.z); d.affondo = d.y - posto.visto - 0.0; d.rotta = posto.rotta + Math.PI / 2 - a + (1 - sfuma(0, 0.7, V.t)) * -Math.PI / 2
     if (this.scena.trAp) this.scena.trAp.ult = null; if (pila.G.parent !== tu.gruppo) tu.gruppo.add(pila.G)
     this.ago.style.left = `${50 + V.a / 0.4 * 46}%`; this.guide[0].classList.toggle('su', V.a > 0.1); this.guide[1].classList.toggle('su', V.a < -0.1)

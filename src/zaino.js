@@ -31,10 +31,10 @@ export class Zaino {
 
   /** Il braccio che pesca e porta alla bocca, sopra la posa che c'è. */
   posa(p) {
-    const O = this.ora; if (!O) return p
+    const O = this.ora; this.peso = 0; if (!O) return p
     const t = O.t, k = sfuma(0, 0.28, t) * (1 - sfuma(O.dura - 0.3, O.dura, t)), cerca = 1 - sfuma(0.55, 0.95, t), su = sfuma(0.9, 1.25, t), f = t - 1.3, morso = f > 0 ? 0.5 + 0.5 * Math.cos((f / 0.72) * Math.PI * 2) : 1
     const verso = (i) => [0, 1, 2].map((j) => { const b = DAVANTI[i][j] + (BOCCA[i][j] - DAVANTI[i][j]) * su * (0.55 + 0.45 * morso); return b + (DIETRO[i][j] - b) * cerca })
-    p.braccia = { ...p.braccia }; for (const [i, n] of ['sopraD', 'sottoD'].entries()) { const q = verso(i); p.braccia[n] = p.braccia[n].map((v, j) => v + (q[j] - v) * k) }
+    this.peso = k; p.braccia = { ...p.braccia }; for (const [i, n] of ['sopraD', 'sottoD'].entries()) { const q = verso(i); p.braccia[n] = p.braccia[n].map((v, j) => v + (q[j] - v) * k) }
     p.giroSpalle = (p.giroSpalle ?? 0) - 14 * cerca * k; p.testaS = (p.testaS ?? 0) + (O.id === 'thermos' ? 16 : 3) * su * morso * k; p.testaG = (p.testaG ?? 0) + 16 * cerca * k; p.uovo = (p.uovo ?? 0) * (1 - k)
     return p
   }

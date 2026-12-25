@@ -13,6 +13,7 @@ export const POSE = {
   vassoio: { a: [0, 0.93, 0], su: [0, 1, 0.03], fr: [0, 0.03, -1], m: [[-0.2, 1.16, -0.4], [0.2, 1.16, -0.4]], g: [[-0.8, -0.9, 0.3], [0.8, -0.9, 0.3]], p: [[-0.12, 0.13, 0], [0.12, 0.13, 0]], gi: avanti, sc: giuSci, as: [[-0.2, -0.95, 0.2], [0.2, -0.95, 0.2]], te: [-4, 0], via: 1 },
   // il finale: piegato sui bastoni, in ginocchio, la mano nella neve, disteso
   sfinito: { a: [0, 0.74, 0.16], su: [0, 0.72, -0.69], fr: [0, -0.69, -0.72], m: [[-0.3, 0.86, -0.46], [0.3, 0.84, -0.46]], g: [[-0.9, 0, 0.3], [0.9, 0, 0.3]], p: [[-0.17, 0.13, 0], [0.17, 0.13, -0.03]], gi: avanti, sc: giuSci, as: [[-0.1, -0.98, -0.1], [0.1, -0.98, -0.1]], te: [-14, 0], via: 0 },
+  piegato: { a: [0, 0.72, 0.18], su: [0, 0.76, -0.65], fr: [0, -0.65, -0.76], m: [[-0.2, 0.55, -0.2], [0.2, 0.55, -0.2]], g: [[-0.9, 0.2, 0.3], [0.9, 0.2, 0.3]], p: [[-0.17, 0.13, 0], [0.17, 0.13, -0.03]], gi: avanti, sc: giuSci, as: [[-0.1, -0.98, -0.1], [0.1, -0.98, -0.1]], te: [-10, 0], via: 1 }, // senza bastoni: le mani sulle ginocchia
   ginocchia: { a: [0, 0.47, 0.12], su: [0.05, 0.9, -0.43], fr: [0, -0.43, -0.9], m: [[-0.3, 0.42, -0.34], [0.32, 0.3, -0.36]], g: [[-0.9, 0.1, 0.4], [0.9, 0.1, 0.4]], p: [[-0.16, 0.13, 0.46], [0.17, 0.13, 0.42]], gi: [[-0.1, -0.5, -0.9], [0.1, -0.5, -0.9]], sc: [[0, -0.6, -0.8], [0, -0.6, -0.8]], as: [[-0.3, -0.7, 0.6], [0.3, -0.7, 0.6]], te: [-26, 8], via: 1 },
   mano: { a: [0.03, 0.42, 0.16], su: [0.16, 0.5, -0.85], fr: [0.05, -0.85, -0.5], m: [[-0.24, 0.09, -0.5], [0.42, 0.09, -0.48]], g: [[-0.9, 0.4, 0.3], [0.9, 0.4, 0.3]], p: [[-0.16, 0.13, 0.48], [0.17, 0.13, 0.44]], gi: [[-0.1, -0.6, -0.8], [0.1, -0.6, -0.8]], sc: [[0, -0.6, -0.8], [0, -0.6, -0.8]], as: [[-0.4, -0.1, 0.9], [0.4, -0.1, 0.9]], te: [-18, 14], via: 1 },
   steso: { a: [0.14, 0.17, 0.02], su: [0.36, 0.09, -0.93], fr: [0.32, -0.94, 0.02], m: [[-0.32, 0.08, -0.88], [0.72, 0.08, -0.52]], g: [[-1, 0.6, 0.2], [1, 0.5, 0.4]], p: [[-0.2, 0.13, 0.76], [0.26, 0.13, 0.55]], gi: [[-0.25, -0.1, -0.6], [0.8, 0.1, -0.6]], sc: [[-0.75, -0.25, 0.6], [0.8, -0.2, 0.55]], as: [[-0.6, 0.02, 0.8], [0.5, 0.02, 0.86]], te: [4, 52], via: 1 },
@@ -35,10 +36,10 @@ export class Corpo3 {
   /** Da dare allo sciatore. k: quanto la posizione prende il posto di quella sciata. */
   caduto(k = 1) { const C = this.c, O = this.ora; C.k = k; for (const n of NOMI) C[n] = O[n]; for (const n of COPPIE) C[n] = O[n]; C.sganci[0] = C.sganci[1] = O.via; C.cadute[0] = C.cadute[1] = O.via; return C }
   /** Via dagli occhi: mentre si cammina col vassoio sci e bastoni restano al banco. */
-  nascondi() { for (const v of [...this.c.sciVia, ...this.c.astaVia]) v.p = [v.p[0], -9, v.p[2]] }
+  nascondi() { this.c.nascosta = true; for (const v of [...this.c.sciVia, ...this.c.astaVia]) v.p = [v.p[0], -9, v.p[2]] }
   /** Dove riposano sci e bastoni quando non sono addosso: 'banco' o 'neve'. */
   posa(dove) {
-    const C = this.c, n = dove === 'banco'
+    const C = this.c, n = dove === 'banco'; C.dove = dove; C.nascosta = false
     ;[[1.02, 0.012, 0.05], [1.16, 0.012, -0.02]].forEach((p, i) => { const q = n ? p : [i ? 0.75 : -0.7, 0.012, i ? 0.35 : -0.1]; C.sciVia[i].p = q; C.sciVia[i].giro = n ? 0.06 * (i ? 1 : -1) : i ? 0.9 : -0.5 })
     ;[[-0.62, 1.12, -0.36], [-0.72, 1.12, -0.34]].forEach((p, i) => { C.astaVia[i].p = n ? p : [i ? 0.95 : -0.85, 0.045, i ? -0.3 : 0.1]; C.astaVia[i].d = n ? [-0.08 - 0.05 * i, -0.96, 0.27] : i ? [0.5, 0.01, 0.86] : [-0.3, 0.01, 0.95] })
   }

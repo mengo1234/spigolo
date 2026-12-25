@@ -43,6 +43,14 @@ In copertina c’è solo «Entra», che porta nel mondo aperto di Racines. La Sc
 
 **Stanchezza e rifugi** (`src/sopravvivi.js`): sciando le forze calano, in una dozzina di minuti. Si vede dal corpo: fiato corto, braccia basse, inciampi, sempre più piano. Ci si ferma al banco di uno dei 14 rifugi e si paga con le monete; chi non ne ha riceve un tè o porta i piatti. Quattro cose stanno nello zaino e si mangiano sciando con una mano alla schiena. Chi beve troppo sbanda. Chi resta senza forze trova la notte e i lupi, poi si sveglia al rifugio più vicino con qualche moneta in meno. `node prove/fiato.mjs conti` simula giornate intere, `node prove/fiato.mjs` prova tutto nel gioco.
 
+**Come si gioca e cosa si ha ai piedi** (`src/scelta.js`): dopo «Entra» una schermata sola, quasi senza parole: corpo o levette, sci o snowboard (e per la tavola quale piede sta davanti). Si ricorda (`io.modo`, `io.attrezzo`, `io.guardia`) e si cambia dalla pausa o dalla cartina, restando dove sei. La Scuola resta solo con gli sci e col corpo.
+
+**Levette** (`src/comandi.js`): levette sullo schermo, gamepad (disposizione Xbox o PlayStation, riconosciuta da sola) o tastiera e mouse; i segni dei tasti cambiano con quello che tocchi per ultimo. Fanno la stessa lettura del corpo che la fisica già conosce, nello stesso fotogramma: zona morta, curva dolce al centro, nessun filtro. La fotocamera non si accende. Sinistra: curva, uovo, frena; destra: camera (`src/camera-libera.js`), che torna dietro da sola; in volo, tenendo «trick», la levetta sceglie la figura (`src/trick-leva.js`). I primi passi insegnano le levette (`src/passi-leva.js`). `src/vita.js` tiene in equilibrio il corpo quando non lo muovi tu: sguardo e spalle prima della curva, braccia che correggono, attesa da fermi.
+
+**Snowboard**: fisica sua in `src/tavola.js` (sciancratura, tenuta di traverso, derapata, foglia morta, contro-lamina che fa cadere, switch, ollie, spinta col piede dietro sul piano), modello in `src/tavola-3d.js`, corpo e cadute in `src/tavola-posa.js`, solco e spruzzi in `src/tavola-scena.js`, trick e prese in `src/trick-tavola.js`. In seggiovia un piede è fuori; dalla cabina si esce con la tavola sotto braccio. Col corpo ci si mette di fianco al telefono: `src/tavola-corpo.js` riconosce il piede avanti, si tara e legge punte, talloni e spalle; `src/maestro-tavola.js` corregge con parole da tavola.
+
+**La neve** (`src/neve.js`) è la stessa per sci e tavola: la fresca è alta fino a mezzo metro, si galleggia con la velocità e si affonda in curva e atterrando; sul ghiaccio la lamina tiene meno della metà. I numeri sono scelti per essere verosimili, non misurati sul posto.
+
 **Trick** (`src/trick.js`): prima dei salti grandi compare l'anteprima (stella, razzo, grab, aereo, 360); la figura va fatta davvero in volo. `node prove/trick.mjs` li prova con il riconoscimento vero e l'attore 3D. Le soglie di cadute e trick non sono ancora tarate su persone vere.
 
 **Frenare** (`src/frenata.js`): ti giri di lato con tutto il corpo e gli sci vanno di traverso (da circa 20°, pieno a 60°), fino a fermarti; allarghi i piedi per lo spazzaneve, che ferma solo sul facile. La fotocamera non legge bene le punte dei piedi, quindi lo spazzaneve si riconosce dai piedi larghi. `node prove/frenata.mjs` prova la fisica.
@@ -94,6 +102,8 @@ Provato con un attore 3D dagli angoli noti ripreso da una finta fotocamera (`pro
 ## Prove
 
 Senza server: `node prove/maestro.mjs` (posture sbagliate, una correzione giusta) e `node prove/progressi.mjs`. Con il server: `node prove/guida.mjs` (guida, fantasma, aiuto, Giganti di Pietra, medaglie; `SOLO=guida|fantasma|aiuto|giganti|gare` per una parte sola).  `node prove/mano.mjs` prova il gesto che salta la salita.
+
+Tavola, neve e levette: `node prove/tavola.mjs`, `prove/neve.mjs`, `prove/tavola-corpo.mjs` (conti, senza server); con il server: `node prove/comandi.mjs` (gamepad finto, tocco, tastiera, menu e corpo, dalla copertina al traguardo; `node prove/comandi.mjs pad` per una parte sola) e `node prove/tavola-vera.mjs` (riconoscimento vero con l'attore di fianco). `PORTA=` cambia la porta del server.
 
 `node prove/misure.mjs` (misure, maestro, fisica), `node prove/replica.mjs` (lettura del corpo registrata). Mondo aperto, con il server acceso: `node prove/aperto.mjs`, `prove/giro.mjs o:Saxner r:Kalcheralm`, `prove/fluido.mjs`, `prove/costi.mjs`. Con il server acceso: `node prove/tara.mjs`, `node prove/interprete.mjs errori|profilo|misura|demo`.
 
