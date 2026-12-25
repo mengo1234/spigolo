@@ -2,7 +2,7 @@
 // al rifugio più vicino: quattro chiamate di disegno in tutto. Il cerchio d'ambra sulla neve dice dove fermarsi.
 import * as THREE from 'three'
 import { caso, nuvole, F, scolpisci, velo, tornio, pallina, pezzo, filo, materia, fondiMaterie, poni, ricco } from './scultura.js'
-import { folla, materialeGente, FESTA } from './folla.js'
+import { Oste } from './oste.js'
 import { neveVista } from './festa.js'
 import { dalMuro } from './appoggio.js'
 
@@ -120,13 +120,6 @@ function braci() {
   for (const g of B) for (const a of Object.keys(g.attributes)) if (a !== 'position' && a !== 'normal') g.deleteAttribute(a); return fondiMaterie(B)
 }
 
-/** Il grembiule blu dell'oste, che segue il petto: pettorina, lacci, orlo ricamato. */
-function grembiule() {
-  const tela = (u, v) => { const y = 0.5 + v * 0.74, petto = Math.min(1, Math.max(0, (y - 0.96) / 0.08)), a = (u - 0.5) * 2 * (1.15 - 0.62 * petto); return [Math.sin(a) * 0.2, y, Math.cos(a) * (0.172 - 0.02 * Math.max(0, y - 1.05) * 3) + 0.004 * Math.sin(u * 19 + y * 7) * (1 - petto)] }
-  const blu = (x, y) => (y > 1.215 || (y > 0.962 && y < 0.985) ? LIN('#f1ede2') : y > 1.12 && y < 1.17 && Math.abs(Math.sin(x * 75)) > 0.6 ? LIN('#d9a51e') : LIN('#1f3f73'))
-  return fondiMaterie([materia(velo(tela, 40, 60, false), blu, { tipo: 'pasta', ruvido: 0.9, scala: 2, doppio: true }), ...[-1, 1].map((l) => materia(filo([[l * 0.095, 1.23, 0.15], [l * 0.1, 1.36, 0.1], [l * 0.075, 1.44, 0.01]], 0.009, 8, 16), '#f1ede2', { ruvido: 0.9 }))])
-}
-
 function insegna() {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 176; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
   const o = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 0.464), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.12 }))
@@ -150,8 +143,8 @@ function segnale() {
 export class Bancone {
   constructor(mondo, posti, regole = {}) {
     this.regole = regole
-    this.mondo = mondo; this.posti = posti; this.qui = null; this.t = 0; this.oste = null; this.fase = 'calmo'; this.pesi = null
-    const G = this.G = new THREE.Group(); G.visible = false; mondo.scena.add(G)
+    this.mondo = mondo; this.posti = posti; this.qui = null; this.t = 0
+    const G = this.G = new THREE.Group(); G.visible = false; mondo.scena.add(G); this.oste = new Oste(G)
     this.casa = new THREE.Mesh(casetta(), ricco({ lampade: [...LAMPADE.map((l) => [...l, 0.13]), [0, 2.1, -0.55, 0.16]] })); this.casa.castShadow = this.casa.receiveShadow = true; this.insegna = insegna(); G.add(this.casa, this.insegna)
 this.fuoco = new THREE.Mesh(braci(), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.25, 0.55), toneMapped: false })); G.add(this.fuoco)
     this.segno = segnale(); this.segno.visible = false; mondo.scena.add(this.segno)
@@ -171,20 +164,12 @@ this.fuoco = new THREE.Mesh(braci(), new THREE.MeshBasicMaterial({ color: new TH
   /** Porta il banco a un altro rifugio (da lontano, che non si veda). */
   sposta(p) {
     if (this.qui === p) return; this.qui = p; const M = this.mondo, G = this.G
-    if (p.visto === undefined) { const h = neveVista(M, { x: p.x, y: M.altezza(p.x, p.z), z: p.z }); p.visto = h(...p.tu); p.casa = Math.max(h(p.x, p.z), h(p.x - 1, p.z), h(p.x + 1, p.z), p.visto - 0.12) }
+    if (p.visto === undefined) { const y = M.altezza(p.x, p.z), h = neveVista(M, { x: p.x, y, z: p.z, rot: p.rot, w: 2, d: 2 }, 2); p.visto = y + h(0, TU); p.casa = Math.max(y + h(0, 0), y + h(-1, 0), y + h(1, 0), p.visto - 0.12) }
     G.position.set(p.x, Math.min(p.casa, p.visto + 0.18), p.z); G.rotation.y = p.rot; this.insegna.userData.scrivi(p.nome); this.segno.position.set(p.tu[0], p.visto + 0.05, p.tu[1])
-    this.vesti((this.posti.indexOf(p) * 3 + 1) % 3)
-  }
-  /** L'oste: uno dei tre volti adulti senza boccale, con il grembiule bianco. */
-  async vesti(n) {
-    const F = await folla(), v = [2, 5, 7][n]; if (this.volto === v) return; this.volto = v
-    const g = F.festaiolo(v, 0); if (this.volto !== v) return
-    if (!this.oste) { this.oste = new THREE.Mesh(g, materialeGente); this.oste.castShadow = this.oste.receiveShadow = true; this.oste.frustumCulled = false; this.G.add(this.oste); this.grembiule = new THREE.Mesh(grembiule(), ricco()); this.oste.add(this.grembiule) } else this.oste.geometry = g
-    this.oste.updateMorphTargets(); this.pesi = new Float32Array(this.oste.morphTargetInfluences.length); this.oste.position.set(0.1, 0.02, -0.62)
   }
 
-  /** gesto: 'calmo', 'serve', 'saluta', 'brinda', 'aspetta'. */
-  fai(gesto) { this.fase = gesto; this.da = this.t }
+  /** gesto: 'calmo', 'saluta', 'aspetta'. Servire e brindare: src/oste.js. */
+  fai(gesto) { this.oste.fai(gesto) }
 
   passo(dt, x, z, { segno = true, stanco = 0 } = {}) {
     this.t += dt; const [p, D] = this.vicino(x, z); if (!p) return [null, 1e9]
@@ -192,11 +177,8 @@ this.fuoco = new THREE.Mesh(braci(), new THREE.MeshBasicMaterial({ color: new TH
     const l = this.qui ? Math.hypot(this.qui.x - x, this.qui.z - z) : 1e9; this.G.visible = l < 420
     const S = this.segno, U = S.userData; S.visible = segno && l < 300 && l > 1.5
     if (S.visible) { const q = 0.5 + 0.5 * Math.sin(this.t * 3.2); U.a.scale.setScalar(1 + 0.07 * q); U.m.opacity = (0.55 + 0.35 * q) * Math.min(1, (300 - l) / 60); const g = Math.max(0.62, l * 0.04) * (1 + 0.2 * stanco * q); U.s.scale.set(g, g, 1); U.s.position.set(0, 3.7 + l * 0.022, 0); U.s.material.opacity = Math.min(1, (l - 5) / 6, (300 - l) / 60) }
-    if (this.oste && l < 90) {
-      const W = this.pesi, t = this.t - (this.da ?? 0), vuole = { calmo: ['calmo', 1], aspetta: ['calmo', 1], serve: ['fisaB', t < 0.9 ? 1 : 0], saluta: ['brindisi', t < 1.5 ? 0.9 : 0], brinda: ['brindisi', t < 2 ? 1 : 0] }[this.fase] ?? ['calmo', 1], k = 1 - Math.exp(-dt * 7)
-      for (let i = 0; i < W.length; i++) { const mia = i === FESTA[vuole[0]] - 1 ? vuole[1] : i === FESTA.calmo - 1 ? 1 - vuole[1] : 0; W[i] += (mia - W[i]) * k; this.oste.morphTargetInfluences[i] = W[i] }
-      this.oste.rotation.y = 0.1 * Math.sin(this.t * 0.5) + (this.fase === 'aspetta' ? 0.15 * Math.sin(this.t * 1.2) : 0); this.oste.position.y = 0.02 + 0.006 * Math.sin(this.t * 1.7)
-    }
+    if (this.qui && l < 160) this.oste.cambia(this.mondo.persone, (this.posti.indexOf(this.qui) * 3 + 1) % 3, () => (this.qui?.visto ?? 0) - this.G.position.y)
+    if (l < 60) this.oste.passo(dt)
     return [this.qui, Math.hypot(this.qui.tu[0] - x, this.qui.tu[1] - z)]
   }
 }
