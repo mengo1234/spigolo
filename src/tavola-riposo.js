@@ -13,7 +13,7 @@ const mira = new THREE.Quaternion(), euler = new THREE.Euler()
 /** Prima di disegnare chi va in tavola: aggiunge stanchezza e merenda. Le braccia pensate per chi guarda avanti si girano col petto. */
 export function stancaTavola(d, p, P, dt) {
   if (!d.ritocca) return p
-  const prima = p.braccia, q = d.ritocca(p, dt); if (q.caduto || d.caduta || d.trick) return q.caduto ? q : p
+  d.avantiPetto = [P.F * Math.cos(P.apre * R), -Math.sin(P.apre * R)]; const prima = p.braccia, q = d.ritocca(p, dt); d.avantiPetto = null; if (q.caduto || d.caduta || d.trick) return q.caduto ? q : p
   const [wS, wD] = d.pesoBraccia ?? [0, 0]; if (wS + wD < 0.004 || q.braccia === prima) return q
   const a = P.apre * R, fx = P.F * Math.cos(a), fz = -Math.sin(a), B = {}
   for (const l of ['S', 'D']) for (const n of ['sopra', 'sotto']) { // avanti = dove guarda il petto

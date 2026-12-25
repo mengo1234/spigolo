@@ -106,7 +106,7 @@ class Vita {
   posa(p, dt) {
     const { locanda, finale, fiato, zaino, scena, S: { d } } = this; if (!this.accesa) return p; zaino.guarda = this.aperto.attiva; scena.tu.zaino && zaino.addosso(scena.tu); this.dopoPosa = true
     if (finale.attivo) return finale.posa(p); if (locanda.attiva && locanda.k) return locanda.posa(p); if (p.caduto) return p
-    const q = zaino.posa(fiato.posa(p, dt, 0.35)), W = (d.pesoBraccia ??= [0, 0]); W[0] = fiato.peso; W[1] = Math.max(fiato.peso, zaino.peso); return q
+    const q = zaino.posa(fiato.posa(p, dt, 0.35), d.avantiPetto), W = (d.pesoBraccia ??= [0, 0]); W[0] = fiato.peso; W[1] = Math.max(fiato.peso, zaino.peso); return q
   }
   /** Chiamata dopo la posa e prima di puntare la camera: qui le mani sono al loro posto. */
   ripresa(pos, mira) { const { locanda, finale, zaino, scena } = this; if (!this.accesa) return false; if (locanda.attiva) { locanda.segui(scena.tu); locanda.ripresa(pos, mira); return true } if (finale.attivo) { finale.ripresa(pos, mira); return true } zaino.segui(scena.tu); return false }
