@@ -170,7 +170,7 @@ export class Persone {
     if (!d.via && !d.sul && d.fa !== 'balla') c.giro += gira((d.giro ?? 0) - c.giro) * Math.min(1, dt * 2.5); else if (d.fa === 'balla' && c.giroVoluto !== undefined) c.giro += gira(c.giroVoluto - c.giro) * Math.min(1, dt * 5)
     const fa = !g.musica && d.fa === 'balla' ? 'sta' : d.fa; if (fa === 'balla') m.sul = !!d.sul; AZIONI[fa](c, t, m)
     if (de < 9 && !m.davanti && d.fa !== 'siede' && d.fa !== 'sdraio' && fa !== 'balla' && fa !== 'male') { const q = liscio(9, 5, de) * liscio(.1, .5, Math.sin(t * .7 + p.seme) * .5 + .6); if (q > .05) c.guarda(HERO.x, HERO.y, HERO.z, q * .8) }
-    if (c.fumo && this.fumo && p.dist < 30 && Math.random() < .35) { c.posa.punto(VA, 'Head', 0, .02, .12); this.nelMondo(g, VA); this.fumo.sbuffa(V.x, V.y, V.z, .07, .30, 1.8, .16, Math.sin(c.giro + g.angolo) * .5, Math.cos(c.giro + g.angolo) * .5) }
+    if (c.fumo && this.fumo && p.dist < 30 && Math.random() < dt * 7) { c.posa.punto(VA, 'Head', 0, .02, .12); this.nelMondo(g, VA); this.fumo.sbuffa(V.x, V.y, V.z, .045, .13, 2.2, .14, Math.sin(c.giro + g.angolo) * .5, Math.cos(c.giro + g.angolo) * .5) }
   }
   nelMondo(g, q) { return V.set(q.x, q.y, q.z).applyMatrix4(g.G.matrixWorld) }
   /** Segue la sua strada a passo d'uomo, si ferma alle soste, riparte. */

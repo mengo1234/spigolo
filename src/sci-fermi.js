@@ -8,7 +8,7 @@ const SCI = [['#e9ecef', '#d3222a', '#15181c', 'CRESTA', 'cime'], ['#14181f', '#
 const TAVOLE = [['#f2efe6', '#1f7fb8', '#15181c', 'TRE CORNI', 'cime'], ['#17191e', '#e8432e', '#f4f6f8', 'NOTTE', 'curve'], ['#e8772e', '#3a1c4a', '#fff4e0', 'TRAMONTO', 'onde'], ['#1c6b5a', '#f2d06b', '#fbf6e6', 'BOSCO', 'schegge']]
 let tela = null
 function atlante() {
-  if (tela) return tela; const k = document.createElement('canvas'); k.width = W; k.height = H; const x = k.getContext('2d')
+  if (tela) return tela; const k = document.createElement('canvas'); k.width = W; k.height = H * 2; const x = k.getContext('2d')
   const striscia = (x0, w, [fondo, due, scritta, nome, disegno], n, tavola) => {
     x.save(); x.beginPath(); x.rect(x0, 0, w, H); x.clip(); x.fillStyle = fondo; x.fillRect(x0, 0, w, H); const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,255,255,.16)'); g.addColorStop(.5, 'rgba(0,0,0,.0)'); g.addColorStop(1, 'rgba(0,0,0,.28)')
     x.fillStyle = due; x.strokeStyle = due; const X = (u) => x0 + u * w
@@ -17,6 +17,15 @@ function atlante() {
     x.fillStyle = 'rgba(20,22,26,.85)'; x.fillRect(x0, 0, w * .035, H); x.fillRect(x0 + w * .965, 0, w * .035, H) // la lamina
     for (let i = 0; i < 46; i++) { x.strokeStyle = i % 3 ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.25)'; x.lineWidth = .8; const a = x0 + w * caso(i, n + 20), b = H * caso(i, n + 21), l = 10 + 46 * caso(i, 22); x.beginPath(); x.moveTo(a, b); x.lineTo(a + (caso(i, 23) - .5) * w * .4, b + l); x.stroke() } // i graffi
   }
+  // sotto, la soletta: tinta unita col nome grande tagliato nell'altro colore, come le solette stampate vere; nella metà bassa della tela
+  const soletta = (x0, w, [fondo, due, , nome], n, tavola) => {
+    const chiara = (h) => parseInt(h.slice(1, 3), 16) * .3 + parseInt(h.slice(3, 5), 16) * .59 + parseInt(h.slice(5, 7), 16) * .11 > 150, base = n % 3 ? due : '#2a2d33', segno = n % 3 ? (chiara(due) ? '#1a1c20' : '#f4f2ea') : due
+    x.save(); x.beginPath(); x.rect(x0, H, w, H); x.clip(); x.fillStyle = base; x.fillRect(x0, H, w, H); x.fillStyle = segno; for (const y of [.05, .93]) { x.beginPath(); x.moveTo(x0, H * (1 + y)); x.lineTo(x0 + w, H * (1 + y) - w * .7); x.lineTo(x0 + w, H * (1 + y + .03) - w * .7); x.lineTo(x0, H * (1 + y + .03)); x.fill() }
+    x.translate(x0 + w / 2, H * 1.5); x.rotate(-PI / 2); x.font = `italic 800 ${w * (tavola ? .8 : 1.02)}px "Barlow Condensed", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; const l = x.measureText(nome).width; x.scale(Math.min(tavola ? 2 : 3.2, H * .74 / l), 1); x.fillText(nome, 0, 0); x.restore()
+    x.fillStyle = 'rgba(170,176,184,.95)'; x.fillRect(x0, H, w * .04, H); x.fillRect(x0 + w * .96, H, w * .04, H); if (!tavola) { x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(x0 + w * .47, H, w * .06, H) } // le lamine e la scanalatura
+    for (let i = 0; i < 30; i++) { x.strokeStyle = i % 2 ? 'rgba(255,255,255,.16)' : 'rgba(0,0,0,.18)'; x.lineWidth = .8; const a = x0 + w * caso(i, n + 40), b = H * (1 + caso(i, n + 41)), g = 30 + 160 * caso(i, 42); x.beginPath(); x.moveTo(a, b); x.lineTo(a + (caso(i, 43) - .5) * w * .1, Math.min(H * 2, b + g)); x.stroke() }
+  }
+  SCI.forEach((q, i) => soletta(i * 64, 64, q, i, false)); TAVOLE.forEach((q, i) => soletta(512 + i * 128, 128, q, i + 9, true))
   SCI.forEach((q, i) => striscia(i * 64, 64, q, i, false)); TAVOLE.forEach((q, i) => striscia(512 + i * 128, 128, q, i + 9, true))
   tela = new THREE.CanvasTexture(k); tela.colorSpace = THREE.SRGBColorSpace; tela.anisotropy = 8; return tela
 }
@@ -27,12 +36,12 @@ const laccato = () => (vernice ??= new THREE.MeshStandardMaterial({ map: atlante
 function asse(lungo, spatola, vita, coda, alto, u0, du, tavola) {
   const nz = 30, nx = 4, P = [], U = [], I = [], hw = (t) => { const s = t * 2 - 1, base = vita + ((s > 0 ? spatola : coda) - vita) * Math.min(1, Math.abs(s) / .8) ** 2, fine = tavola ? .80 : s > 0 ? .86 : .955, k = Math.max(0, (Math.abs(s) - fine) / (1 - fine)); return base / 2 * Math.sqrt(Math.max(.0016, 1 - k * k)) }
   const quota = (t) => { const s = t * 2 - 1; return .32 * Math.max(0, s - .76) ** 1.7 * 2.4 + (tavola ? .32 * Math.max(0, -s - .76) ** 1.7 * 2.4 : .05 * Math.max(0, -s - .9)) + .006 * (1 - Math.min(1, Math.abs(s) / .8) ** 2) }, spesso = (t) => alto * (1 - .62 * Math.min(1, Math.abs(t * 2 - 1) * 1.05) ** 2)
-  const faccia = (su) => { const b = P.length / 3; for (let i = 0; i <= nz; i++) for (let j = 0; j <= nx; j++) { const t = .5 - .5 * Math.cos(i / nz * PI), x = (j / nx * 2 - 1) * hw(t); P.push(x, quota(t) + (su ? spesso(t) : 0) - .020, (t - .5) * lungo); U.push(u0 + du * (su ? .5 - x / Math.max(spatola, coda) * .98 : .02), su ? t : .5) } for (let i = 0; i < nz; i++) for (let j = 0; j < nx; j++) { const q = b + i * (nx + 1) + j, w = q + nx + 1; su ? I.push(q, w, q + 1, q + 1, w, w + 1) : I.push(q, q + 1, w, q + 1, w + 1, w) } }
+  const faccia = (su) => { const b = P.length / 3; for (let i = 0; i <= nz; i++) for (let j = 0; j <= nx; j++) { const t = .5 - .5 * Math.cos(i / nz * PI), x = (j / nx * 2 - 1) * hw(t); P.push(x, quota(t) + (su ? spesso(t) : 0) - .020, (t - .5) * lungo); U.push(u0 + du * (.5 + (su ? -1 : 1) * x / Math.max(spatola, coda) * .98), su ? (1 + t) / 2 : t / 2) } for (let i = 0; i < nz; i++) for (let j = 0; j < nx; j++) { const q = b + i * (nx + 1) + j, w = q + nx + 1; su ? I.push(q, w, q + 1, q + 1, w, w + 1) : I.push(q, q + 1, w, q + 1, w + 1, w) } }
   faccia(true); faccia(false)
-  for (const l of [-1, 1]) { const b = P.length / 3; for (let i = 0; i <= nz; i++) for (const s of [0, 1]) { const t = .5 - .5 * Math.cos(i / nz * PI); P.push(l * hw(t), quota(t) + s * spesso(t) - .020, (t - .5) * lungo); U.push(u0 + du * .018, t) } for (let i = 0; i < nz; i++) { const q = b + i * 2; l > 0 ? I.push(q, q + 2, q + 1, q + 1, q + 2, q + 3) : I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2) } }
+  for (const l of [-1, 1]) { const b = P.length / 3; for (let i = 0; i <= nz; i++) for (const s of [0, 1]) { const t = .5 - .5 * Math.cos(i / nz * PI); P.push(l * hw(t), quota(t) + s * spesso(t) - .020, (t - .5) * lungo); U.push(u0 + du * .018, (1 + t) / 2) } for (let i = 0; i < nz; i++) { const q = b + i * 2; l > 0 ? I.push(q, q + 2, q + 1, q + 1, q + 2, q + 3) : I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2) } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g.toNonIndexed()
 }
-const pezzo = (g, u, v) => { g = g.index ? g.toNonIndexed() : g; const a = g.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, u, v); return g }
+const pezzo = (g, u, v) => { g = g.index ? g.toNonIndexed() : g; const a = g.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, u, (1 + v) / 2); return g } // v conta sulla metà alta della tela, le grafiche; sotto ci sono le solette
 const NERO = [.5 + .125 * 1 + .06, .53] // un punto scuro della tela (la tavola nera)
 const scatola = (w, h, d, x, y, z, giro = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (giro) g.rotateX(giro); return g.translate(x, y, z) }
 /** Uno sci con l'attacco. n: la grafica. */

@@ -79,6 +79,7 @@ export function* cuciPiano(persone, livello) {
     }
     for (let k = 0; k < m; k++) idx[i + k] = B.i[i0 + k] + v
     if (c.taglia) { const alto = (k) => B.i16[(v0 + B.i[i0 + k]) * 11 + 1] * sc > c.taglia; for (let k = 0; k < m; k += 3) if (alto(k) && alto(k + 1) && alto(k + 2)) idx[i + k + 1] = idx[i + k + 2] = idx[i + k] } // quello che sta sotto la giacca non serve, e piegandosi spunterebbe
+    if (c.sfila) { const basso = (k) => B.i16[(v0 + B.i[i0 + k]) * 11 + 1] * sc < c.sfila; for (let k = 0; k < m; k += 3) if (basso(k) && basso(k + 1) && basso(k + 2)) idx[i + k + 1] = idx[i + k + 2] = idx[i + k] } // e lo stesso per la pelle sotto il corpetto
     v += n; i += m; yield
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('chi', new THREE.BufferAttribute(chi, 4)); g.setAttribute('uvp', new THREE.BufferAttribute(uv, 2, true)); g.setAttribute('ossa4', new THREE.BufferAttribute(oss, 4)); g.setAttribute('pesi4', new THREE.BufferAttribute(pes, 4, true)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return g
