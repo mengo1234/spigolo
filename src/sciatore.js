@@ -335,6 +335,7 @@ export class Sciatore {
     if (C) this.testa.quaternion.slerp(terna(assS, su).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(C.te[0] * R, -C.te[1] * R, 0, 'YXZ'))), k)
     const M = new THREE.Matrix4().makeBasis(assS, su, V().crossVectors(assS, su)); this.zaino.quaternion.setFromRotationMatrix(M); this.zaino.position.copy(petto).addScaledVector(su, -0.13).addScaledVector(fronte, -0.178)
     // Braccia
+    const T = C ? null : p.tiene?.(this, petto, assS, su, fronte), kT = (i) => T?.[i].k ?? 0 // chi tiene un'arma: dove stringono le mani (src/armi.js)
     const B = p.braccia ?? BRACCIA, gomiti = [], manine = [], dirB = (d) => V(d[0], d[1], -d[2]).applyAxisAngle(V(0, 1, 0), (p.rotta ?? 0) * 0.65 * R).normalize()
     for (const i of [0, 1]) {
       const l = i ? 'D' : 'S'
@@ -349,6 +350,7 @@ export class Sciatore {
         const P = this.piedi[i], q = V((i ? 1 : -1) * 0.082, 0.075, -0.04).applyQuaternion(P.quaternion).add(P.position)
         go.lerp(piegaIn(sp, q, 0.31, 0.3, V((i ? 1 : -1) * 0.9, 0.1, 0.5)), presa); ma.lerp(q, presa)
       }
+      if (kT(i) > 0) { const gt = piegaIn(sp, T[i].p, 0.285, 0.32, T[i].polo), v = T[i].p.clone().sub(gt), l = v.length(); if (l > 0.32) v.multiplyScalar(0.32 / l); go.lerp(gt, kT(i)); ma.lerp(gt.clone().add(v.multiplyScalar(0.25 / 0.32)), kT(i)) }
       gomiti.push(go); manine.push(ma)
       const pre = sp.clone().addScaledVector(assS, i ? -0.05 : 0.05)
       const c = curva(pre, go, ma, 20, 0.1)
@@ -358,7 +360,7 @@ export class Sciatore {
     this.punti = { cav, ginocchia, ank, anche, petto, gomiti, manine, testa: this.testa.position }
     const A = this.atleta, polsi = manine, avambracci = [0, 1].map((i) => manine[i].clone().sub(gomiti[i]).normalize())
     if (A) {
-      const versi = C && k > 0.999 ? null : [0, 1].map((i) => { const l = i ? 'D' : 'S', w = 1 - limita(p.presa?.[i] ?? 0, 0, 1) - k; return w <= 0.001 ? null : { w, sopra: dirB(B['sopra' + l]), sotto: dirB(B['sotto' + l]) } })
+      const versi = C && k > 0.999 ? null : [0, 1].map((i) => { const l = i ? 'D' : 'S', w = 1 - limita(p.presa?.[i] ?? 0, 0, 1) - k - kT(i); return w <= 0.001 ? null : { w, sopra: dirB(B['sopra' + l]), sotto: dirB(B['sotto' + l]) } })
       A.applica({ versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.innevato(p) })
       this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
     }
@@ -387,7 +389,7 @@ export class Sciatore {
       verso(l * 0.75 * oltre, -giu, (-0.66 + 1.05 * passato) * oltre, limita((p.punta?.[i] ?? 0) * 1.3, 0, 1))
       verso(l * 0.75, 0.12, 0.66, p.presa?.[i] ?? 0)
       if (C) voluta.lerp(vec(C.as[i]), k)
-      this.impugna(i, polso, v, voluta, sciolto * (1 - k))
+      this.impugna(i, polso, v, voluta, sciolto * (1 - k)); if (kT(i) > 0.02) this.afferra(i, polso, v, T[i], p)
       const b = this.bastoni[i], via = C ? C.cadute[i] : 0
       if (via > 0) { // il bastone sfuggito resta sulla neve, coricato
         const S = C.astaVia?.[i], mira = S ? vec(S.p) : V(l * 0.95, 0.045, -0.35 + limita(C.s * 0.12, 0, 0.8))
@@ -396,6 +398,15 @@ export class Sciatore {
       }
       punte.push(b.position.clone().addScaledVector(V(0, -1, 0).applyQuaternion(b.quaternion), LUNGA))
     }
+  }
+
+  /** La mano lascia il bastone (che resta appeso al polso per il lacciolo) e stringe l'arma. */
+  afferra(i, polso, v, T, p) {
+    const g = this.guanti[i], su = T.asse, dietro = v.clone().negate().addScaledVector(su, v.dot(su)).normalize(), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(su, dietro), su, dietro)), k = limita(T.k * 1.6 - 0.3, 0, 1)
+    g.mano.quaternion.slerp(q, k); g.mano.position.lerp(polso.clone().addScaledVector(v, 0.07), k)
+    const o = p.dondolo?.[i], l = i ? 1 : -1, cima = polso.clone().add(V(l * 0.03, -0.15, 0.02)), giu = V(l * 0.12 + (o?.x ?? 0) * 0.7, -1, 0.34 + (o?.z ?? 0) * 0.7).normalize(), basso = (0.03 - cima.y) / LUNGA
+    if (giu.y < basso) { const y = Math.max(-1, basso), f = Math.sqrt((1 - y * y) / Math.max(1e-4, giu.x * giu.x + giu.z * giu.z)); giu.set(giu.x * f, y, giu.z * f) }
+    const b = this.bastoni[i]; b.position.lerp(cima, k); b.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), giu), k)
   }
 
   /** Mette guanto e bastone: il bastone segue il braccio (il polso si piega solo fin dove può) e non entra nella neve. */
