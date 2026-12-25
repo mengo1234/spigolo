@@ -12,7 +12,7 @@ import { corsaVassoi, GaraDiBallo } from './follie.js'
 /** Quali rifugi fanno festa. La prima è quella grande, accanto alla cabinovia di partenza. */
 const FESTE = [
   // retro: dove sta chi non si sente bene, dietro il muro vero della casa (coordinate del rifugio: lo Stub'n va indietro fino a -15,3)
-  { nome: "Ratschingser Stub'n", grande: true, w: 15.5, d: 12.5, retro: [[8.4, -17.4], [-7, -21.5], [-10.6, -12]] },
+  { nome: "Ratschingser Stub'n", grande: true, w: 15.5, d: 12.5, retro: [[8.4, -17.4], [-7, -21.5], [-10.6, -12], [11, -10.5], [14.5, -14]] },
   { nome: 'Saxnerhütte', w: 10.5, d: 8.5 },
   { nome: 'Kalcheralm', w: 10.5, d: 8.5 },
 ]
@@ -134,8 +134,8 @@ function monta(festa, q) {
   if (S.vassoiSi) corsaVassoi(S, W, suolo, (u, v) => libero(u, v, -.8))
   if (persone.Q.folla) riempi(S, W, D, q, tranquilla ? 0 : q.grande ? persone.Q.folla : persone.Q.folla >> 1)
   // chi arriva dalle piste il casco ce l'ha: in testa, non ai fornelli né nell'acqua
-  S.gente.forEach((p, i) => { if (['sciatore', 'sciatrice', 'maestro', 'bambino', 'bambina'].includes(p.tipo) && !p.recita && !(p.cose ?? []).some((c) => c[0] === 'T') && (i * 7 + q.nome.length) % 10 < (/^bamb/.test(p.tipo) ? 5 : 3)) { p.cappello = 1; p.casco = true; p.cose = [...p.cose ?? [], ['T', 'casco' + i % 5]] } })
-  let male = -1; if (q.grande && q.dietro) { const dx = q.dietro[0] - q.x, dz = q.dietro[1] - q.z, u = dx * cr - dz * sr, v = dx * sr + dz * cr; male = S.uno('sciatore', 'male', u, v, q.dietroYaw - q.rot, { y: suolo(u, v), m: { fase: 0 } }) }
+  S.gente.forEach((p, i) => { if (['sciatore', 'sciatrice', 'maestro', 'bambino', 'bambina'].includes(p.tipo) && !p.recita && p.fa !== 'sdraio' && !(p.cose ?? []).some((c) => c[0] === 'T') && (i * 7 + q.nome.length) % 10 < (/^bamb/.test(p.tipo) ? 5 : 3)) { p.cappello = 1; p.casco = true; p.cose = [...p.cose ?? [], ['T', 'casco' + i % 5]] } })
+  let male = -1; if (q.grande && q.dietro) { const dx = q.dietro[0] - q.x, dz = q.dietro[1] - q.z, u = dx * cr - dz * sr, v = dx * sr + dz * cr; const yM = neveVista(mondo, { x: q.dietro[0], z: q.dietro[1], y: q.y, rot: q.rot, w: 1, d: 1 }, 1.5)(0, 0); male = S.uno('sciatore', 'male', u, v, q.dietroYaw - q.rot, { y: yM, suolo: () => yM, m: { fase: 0 } }) }
   const fisa = S.gente.findIndex((p) => p.fisarmonica), mantice = fisa >= 0 ? fisarmonica() : null; if (mantice) G.add(mantice.f)
   const brindisi = S.gente.map((p, i) => (p.fa === 'brinda' ? i : -1)).filter((i) => i >= 0), dentro = (x, z) => Math.abs(x) <= W / 2 + .02 && Math.abs(z) <= D / 2 + .02
   // dove si poggiano i piedi: pedana, palco, neve; chi balla su un tavolo o su una panca resta su quel piano
