@@ -48,7 +48,7 @@ export class Finale {
 
   parti({ S, A, scena, io, persi }) {
     if (this.attivo || !vivo.occupa('finale', 4)) return false
-    this.gioco ??= new SuoniGioco(A.suono); Object.assign(this, { attivo: true, t: 0, S, A, scena, io, persi, lupi: null, fatti: new Set(), rif: { x: S.d.x, z: S.d.z, rotta: S.d.rotta }, v0: S.d.v }); this.capo = this.dove = this.contro = this.scelto = null; this.quale = this.rottaCapo = this.verso = this.su = undefined; this.sbuffi = 0; this.prepara(); orlaCorpo(scena.tu.gruppo); orlaPelo(this.mondo.animali?.disegno?.specie.get('lupo')); this.corpo.a = null; this.corpo.posa('neve'); this.corpo.vai(S.d.attrezzo === 'tavola' ? 'piegato' : 'sfinito', 0.01); this.k = 0
+    this.gioco ??= new SuoniGioco(A.suono); Object.assign(this, { attivo: true, t: 0, S, A, scena, io, persi, lupi: null, fatti: new Set(), rif: { x: S.d.x, z: S.d.z, rotta: S.d.rotta }, v0: S.d.v }); this.capo = this.fitto = this.dove = this.contro = this.scelto = null; this.quale = this.rottaCapo = this.verso = this.su = undefined; this.sbuffi = 0; this.prepara(); orlaCorpo(scena.tu.gruppo); orlaPelo(this.mondo.animali?.disegno?.specie.get('lupo')); this.corpo.a = null; this.corpo.posa('neve'); this.corpo.vai(S.d.attrezzo === 'tavola' ? 'piegato' : 'sfinito', 0.01); this.k = 0
     document.body.classList.add('allaFine'); this.box.querySelector('.m').innerHTML = persi ? `<svg class="ico"><use href="#i-moneta"/></svg>−${persi}` : ''
     this.cartelli = togliBollini(this.mondo.scena) // niente bollini sul finale
     S.d.caduta = null; S.d.trick = null; return true
@@ -109,7 +109,8 @@ export class Finale {
     if (n === 0) { // 1. ti fermi e vai in ginocchio
       const k = sfuma(0.2, 1.8, t), a = davanti + Math.PI + (0.75 - Math.PI) * sfuma(0.4, 2.6, t), r = 4.9 - 1.9 * sfuma(0.4, 3, t); V.copy(pos); P(a, r, 1.9 - 1.05 * sfuma(0.4, 3, t)); V2.copy(pos); pos.lerpVectors(V, V2, k); V.set(rif.x, y0 + 0.95 - 0.2 * sfuma(2, 4, t), rif.z); mira.lerp(V, k)
     } else if (n === 1) { // 2. da vicino, bassa: la neve, il fiato nella luce
-      const c = this.testa(V2); const q = alto ? 0.8 : 0.5; P(this.contro + 0.42 - 0.05 * s, alto ? 2.7 : 2.3, 0.42); mira.set(rif.x + (c.x - rif.x) * q, Math.max(y0 + 0.2, y0 + (c.y - y0) * 0.55 + 0.08), rif.z + (c.z - rif.z) * q); if (alto) pos.x += (c.x - rif.x) * 0.6, pos.z += (c.z - rif.z) * 0.6
+      if (this.fitto ??= M.coperto(rif.x, rif.z) > 0.3) { P(davanti + 0.75, 3.1 - 0.08 * s, 0.9); mira.set(rif.x, y0 + 0.45, rif.z) } else { // nel bosco fitto la camera bassa finirebbe fra i rami
+      const c = this.testa(V2); const q = alto ? 0.8 : 0.5; P(this.contro + 0.42 - 0.05 * s, alto ? 2.7 : 2.3, 0.42); mira.set(rif.x + (c.x - rif.x) * q, Math.max(y0 + 0.2, y0 + (c.y - y0) * 0.55 + 0.08), rif.z + (c.z - rif.z) * q); if (alto) pos.x += (c.x - rif.x) * 0.6, pos.z += (c.z - rif.z) * 0.6 }
     } else if (n === 2) { // 3. dal bosco, col teleobiettivo
       const b = this.primo(); P(this.dove ?? this.bosco(), 2.6, 0.75); if (b) { const g = this.gruppo(b); this.su ??= this.scavalca(pos, g); pos.y += this.su; mira.copy(g); zoom = this.stringi(pos.distanceTo(g), alto ? 2 : 4.6) * (1 + 0.06 * s) } else mira.set(rif.x + Math.sin(this.bosco()) * 20, y0 + 1, rif.z + Math.cos(this.bosco()) * 20)
     } else if (n === 3 && this.muso(pos, mira, alto)) zoom = 1 // 4. il capobranco
