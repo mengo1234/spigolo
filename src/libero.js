@@ -137,25 +137,47 @@ export class Mappa {
       img.data.set([c[0] * luce, c[1] * luce, c[2] * luce, 255], k * 4)
     }
     x.putImageData(img, 0, 0)
-    const P = (p) => [(p[0] - M.x0) / M.passo, (p[1] - M.z0) / M.passo]
+    // Il solo rilievo serve alla cartina grande, che ridisegna piste e impianti a fuoco.
+    const suolo = this.suolo = document.createElement('canvas'); suolo.width = w; suolo.height = h; suolo.getContext('2d').drawImage(base, 0, 0)
+    this.P = (p) => [(p[0] - M.x0) / M.passo, (p[1] - M.z0) / M.passo]
+    this.tracciati(x, 1)
+  }
+  /** Piste, impianti e rifugi; `u` è quanto vale un punto della cartina. */
+  tracciati(x, u) {
+    const M = this.M.M, P = this.P
     x.lineCap = x.lineJoin = 'round'
-    for (const p of M.piste) { x.strokeStyle = '#' + TINTA[p.c].toString(16).padStart(6, '0'); x.lineWidth = p.w > 26 ? 7 : 4; x.beginPath(); p.p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...P(q))); x.stroke() }
-    for (const i of mondo.impianti) { x.strokeStyle = '#10233c'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(...P(i.valle)); x.lineTo(...P(i.monte)); x.stroke(); for (const p of [i.valle, i.monte]) { x.fillStyle = '#10233c'; x.fillRect(P(p)[0] - 5, P(p)[1] - 5, 10, 10) } }
-    for (const r of M.rifugi) { const [a, b] = P(r.p); x.fillStyle = '#8a4b22'; x.beginPath(); x.moveTo(a - 6, b); x.lineTo(a, b - 7); x.lineTo(a + 6, b); x.lineTo(a + 6, b + 5); x.lineTo(a - 6, b + 5); x.fill() }
-    this.P = P
+    for (const p of M.piste) { x.strokeStyle = '#' + TINTA[p.c].toString(16).padStart(6, '0'); x.lineWidth = (p.w > 26 ? 7 : 4) * u; x.beginPath(); p.p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...P(q))); x.stroke() }
+    for (const i of this.M.impianti) { x.strokeStyle = '#10233c'; x.lineWidth = 2.5 * u; x.beginPath(); x.moveTo(...P(i.valle)); x.lineTo(...P(i.monte)); x.stroke(); for (const p of [i.valle, i.monte]) { x.fillStyle = '#10233c'; x.fillRect(P(p)[0] - 5 * u, P(p)[1] - 5 * u, 10 * u, 10 * u) } }
+    for (const r of M.rifugi) { const [a, b] = P(r.p); x.fillStyle = '#8a4b22'; x.beginPath(); x.moveTo(a - 6 * u, b); x.lineTo(a, b - 7 * u); x.lineTo(a + 6 * u, b); x.lineTo(a + 6 * u, b + 5 * u); x.lineTo(a - 6 * u, b + 5 * u); x.fill() }
   }
   /** La cartina piccola: un pezzo di quella grande attorno a te, con il nord in alto. */
   piccola(tela, x, z, rotta) {
     const c = tela.getContext('2d'), L = tela.width, lato = 160, [a, b] = this.P([x, z])
     c.fillStyle = '#dfe6f0'; c.fillRect(0, 0, L, L); c.drawImage(this.base, a - lato / 2, b - lato / 2, lato, lato, 0, 0, L, L)
-    this.freccia(c, L / 2, L / 2, rotta, L / 17)
+    this.freccia(c, L / 2, L / 2, rotta, L / 12)
   }
-  /** La cartina intera, con i nomi degli impianti. */
+  /** La cartina intera: la parte con le piste riempie il riquadro, con i nomi degli impianti che non si coprono. */
   grande(tela, x, z, rotta) {
-    const M = this.M.M; tela.width = M.w; tela.height = M.h; const c = tela.getContext('2d'); c.drawImage(this.base, 0, 0)
-    c.font = '700 34px "Barlow Condensed", sans-serif'; c.textAlign = 'center'; c.lineJoin = 'round'
-    for (const i of this.M.impianti) { const [a, b] = this.P(i.monte); c.lineWidth = 8; c.strokeStyle = '#fff'; c.strokeText(i.nome, a, b - 13); c.fillStyle = '#10233c'; c.fillText(i.nome, a, b - 13) }
-    this.freccia(c, ...this.P([x, z]), rotta, 24)
+    const M = this.M.M, k = Math.min(devicePixelRatio, 2), W = Math.round((tela.clientWidth || M.w) * k), H = Math.round((tela.clientHeight || M.h) * k)
+    tela.width = W; tela.height = H; const c = tela.getContext('2d')
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9
+    for (const q of [...M.piste.flatMap((p) => p.p), ...this.M.impianti.flatMap((i) => [i.valle, i.monte]), [x, z]]) { const [a, b] = this.P(q); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b) }
+    const s = Math.min(W / (x1 - x0 + 70), H / (y1 - y0 + 110)), ox = (x0 + x1) / 2 - W / 2 / s, oy = (y0 + y1) / 2 - H / 2 / s
+    const schermo = (q) => { const [a, b] = this.P(q); return [(a - ox) * s, (b - oy) * s] }
+    c.fillStyle = '#d3dae4'; c.fillRect(0, 0, W, H)
+    c.setTransform(s, 0, 0, s, -ox * s, -oy * s); c.drawImage(this.suolo, 0, 0); this.tracciati(c, k * 0.9 / s); c.setTransform(1, 0, 0, 1, 0, 0)
+    const alto = Math.round(Math.max(15, Math.min(24, W / k / 25)) * k)
+    c.font = `700 ${alto}px "Barlow Condensed", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'
+    const [tx, ty] = schermo([x, z]), presi = [[tx - 18 * k, ty - 18 * k, 36 * k, 36 * k]]
+    for (const i of this.M.impianti) {
+      const [a, b] = schermo(i.monte), w = c.measureText(i.nome).width + alto * 0.8, h = alto * 1.35
+      const posti = [[a - w / 2, b - h - 7 * k], [a - w / 2, b + 7 * k], [a + 9 * k, b - h / 2], [a - w - 9 * k, b - h / 2], [a - w / 2, b - 2 * h - 9 * k], [a - w / 2, b + h + 9 * k]].map(([u, v]) => [limita(u, 4, W - w - 4), limita(v, 4, H - h - 4), w, h])
+      const q = posti.find((r) => presi.every((o) => r[0] > o[0] + o[2] || r[0] + r[2] < o[0] || r[1] > o[1] + o[3] || r[1] + r[3] < o[1])) ?? posti[0]
+      presi.push(q)
+      c.fillStyle = '#fff'; c.strokeStyle = '#10233c'; c.lineWidth = 2 * k; c.beginPath(); c.roundRect(...q, h / 2); c.fill(); c.stroke()
+      c.fillStyle = '#10233c'; c.fillText(i.nome, q[0] + w / 2, q[1] + h / 2 + k)
+    }
+    this.freccia(c, tx, ty, rotta, 15 * k)
   }
   freccia(c, x, y, rotta, r) {
     c.save(); c.translate(x, y); c.rotate(rotta); c.beginPath(); c.moveTo(0, -r); c.lineTo(r * 0.72, r * 0.8); c.lineTo(0, r * 0.35); c.lineTo(-r * 0.72, r * 0.8); c.closePath()
