@@ -33,7 +33,7 @@ export function equilibrio(d, m, dt) {
     if (d.v > 5 && Math.abs(m.busto ?? 0) > 28) { colpa = 'busto'; peso = 1.1 }
     if (d.v > 6 && piega < 20 && (m.bustoAvanti ?? 0) > 68) { colpa = 'avanti'; peso = 1 }
   }
-  d.rischio = limita((d.rischio ?? 0) + (colpa ? peso * dt / 1.3 : -dt * 1.4), 0, 1)
+  d.rischio = limita((d.rischio ?? 0) + (colpa ? peso * dt / (1.3 + 1.6 * (d.aiuto ?? 0)) : -dt * 1.4), 0, 1)
   if (colpa) d.colpa = colpa
   if (d.rischio >= 1) cadi(d, d.colpa)
   return !!d.caduta
@@ -47,7 +47,7 @@ export function aTerra(d, dt) {
   d.v = Math.max(0, d.v - (5 + d.v) * dt * (c.t < 0.25 ? 1.4 : 0.95) * secco); d.giro = 0; d.sbando = c.t < 1 ? 1 : 0; d.piega = 0 // dopo la botta si scivola: più andavi forte, più lontano
   c.s = (c.s ?? 0) + d.v * dt
   d.spigolo += -d.spigolo * Math.min(1, dt * 6)
-  if (c.t >= DURATA) { d.caduta = null; d.immune = 2.6; d.v = 3; d.sbando = 0; d.eventi.push({ tipo: 'rialzo' }) }
+  if (c.t >= DURATA) { d.caduta = null; d.immune = 2.6 + 2 * (d.aiuto ?? 0); d.v = 3; d.sbando = 0; d.eventi.push({ tipo: 'rialzo' }) }
 }
 
 /** Quanto sei sdraiato: 0 in piedi, 1 a terra. */

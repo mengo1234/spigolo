@@ -1,0 +1,178 @@
+// Perché continuare: livelli con cinque traguardi l'uno, stelle per ogni pista, gara, percorso e trick, la sfida del giorno
+// e le monete da spendere nell'armadio. Tutto resta nel telefono, dentro il salvataggio di sempre (`io.pro`): i vecchi record contano.
+
+export const GRADI = ['Spazzaneve', 'Curva base', 'Parallelo', 'Conduzione', 'Spigolo vivo', 'Maestro di Racines']
+export const MEDAGLIE = ['', 'Bronzo', 'Argento', 'Oro']
+export const TRE_TRICK = [1, 5, 15] // quante volte per una, due, tre stelle
+
+/** `quanto` legge i progressi e dice a che punto sei; `dove` è il tipo di posto a cui la guida ti porta. */
+const conta = (o, f = () => true) => Object.values(o ?? {}).filter(f).length
+export const TRAGUARDI = [
+  { id: 'pista1', g: 0, nome: 'Scendi una pista', figura: 'sci', fino: 1, quanto: (p) => conta(p.piste), dove: 'pista' },
+  { id: 'sali1', g: 0, nome: 'Prendi un impianto', figura: 'impianto', fino: 1, quanto: (p) => p.tot.risalite, dove: 'impianto' },
+  { id: 'monete1', g: 0, nome: 'Prendi 20 monete', figura: 'moneta', fino: 20, quanto: (p) => p.tot.monete, dove: 'gara' },
+  { id: 'gara1', g: 0, nome: 'Finisci una gara', figura: 'gara', fino: 1, quanto: (p) => conta(p.gare), dove: 'gara' },
+  { id: 'scuola1', g: 0, nome: 'Fai una lezione', figura: 'sci', fino: 1, quanto: (p, io) => conta(io.voti, (v) => v > 0), dove: null },
+  { id: 'piste3', g: 1, nome: 'Tre piste diverse', figura: 'sci', fino: 3, quanto: (p) => conta(p.piste), dove: 'pista' },
+  { id: 'trick1', g: 1, nome: 'Un trick riuscito', figura: 'salto', fino: 1, quanto: (p) => conta(p.trick), dove: 'salto' },
+  { id: 'via1', g: 1, nome: 'Un percorso segreto', figura: 'stella', fino: 1, quanto: (p) => conta(p.vie), dove: 'via' },
+  { id: 'argento1', g: 1, nome: 'Un argento', figura: 'coppa', fino: 1, quanto: (p) => conta(p.gare, (m) => m >= 2), dove: 'gara' },
+  { id: 'curve30', g: 1, nome: '30 curve pulite', figura: 'sci', fino: 30, quanto: (p) => p.tot.curve, dove: 'pista' },
+  { id: 'argento3', g: 2, nome: 'Argento in tre gare', figura: 'coppa', fino: 3, quanto: (p) => conta(p.gare, (m) => m >= 2), dove: 'gara' },
+  { id: 'trick3', g: 2, nome: 'Tre trick diversi', figura: 'salto', fino: 3, quanto: (p) => conta(p.trick), dove: 'salto' },
+  { id: 'vie3', g: 2, nome: 'Tre percorsi segreti', figura: 'stella', fino: 3, quanto: (p) => conta(p.vie), dove: 'via' },
+  { id: 'fiori5', g: 2, nome: 'Cinque stelle alpine', figura: 'stella', fino: 5, quanto: (p, io) => io.stelle?.length ?? 0, dove: 'fiore' },
+  { id: 'scuola3', g: 2, nome: 'Tre lezioni a due stelle', figura: 'sci', fino: 3, quanto: (p, io) => conta(io.voti, (v) => v >= 75), dove: null },
+  { id: 'oro1', g: 3, nome: 'Un oro', figura: 'coppa', fino: 1, quanto: (p) => conta(p.gare, (m) => m >= 3), dove: 'gara' },
+  { id: 'piste7', g: 3, nome: 'Sette piste diverse', figura: 'sci', fino: 7, quanto: (p) => conta(p.piste), dove: 'pista' },
+  { id: 'pulita3', g: 3, nome: 'Tre piste senza cadere', figura: 'sci', fino: 3, quanto: (p) => conta(p.piste, (s) => s >= 2), dove: 'pista' },
+  { id: 'trick5', g: 3, nome: 'Tutti e cinque i trick', figura: 'salto', fino: 5, quanto: (p) => conta(p.trick), dove: 'salto' },
+  { id: 'curve150', g: 3, nome: '150 curve pulite', figura: 'sci', fino: 150, quanto: (p) => p.tot.curve, dove: 'pista' },
+  { id: 'oro4', g: 4, nome: 'Oro in quattro gare', figura: 'coppa', fino: 4, quanto: (p) => conta(p.gare, (m) => m >= 3), dove: 'gara' },
+  { id: 'vie6', g: 4, nome: 'Tutti i percorsi segreti', figura: 'stella', fino: 6, quanto: (p) => conta(p.vie), dove: 'via' },
+  { id: 'fiori12', g: 4, nome: 'Tutte le stelle alpine', figura: 'stella', fino: 12, quanto: (p, io) => io.stelle?.length ?? 0, dove: 'fiore' },
+  { id: 'piste12', g: 4, nome: 'Dodici piste diverse', figura: 'sci', fino: 12, quanto: (p) => conta(p.piste), dove: 'pista' },
+  { id: 'scuola6', g: 4, nome: 'Sei lezioni a tre stelle', figura: 'sci', fino: 6, quanto: (p, io) => conta(io.voti, (v) => v >= 90), dove: null },
+]
+const PER_SALIRE = 4 // quattro su cinque bastano: nessuno resta bloccato per una cosa che non gli riesce
+
+/** La sfida del giorno: uguale per tutto il giorno, decisa dalla data, senza rete. `n` cresce col grado. */
+export const SFIDE = [
+  { id: 'monete', nome: (n) => `Prendi ${n} monete`, figura: 'moneta', n: (g) => 30 + 10 * g, dove: 'gara' },
+  { id: 'trick', nome: (n) => (n > 1 ? `Fai ${n} trick` : 'Fai un trick'), figura: 'salto', n: (g) => 1 + g, dove: 'salto' },
+  { id: 'gara', nome: (n) => (n > 1 ? `Finisci ${n} gare` : 'Finisci una gara'), figura: 'gara', n: (g) => 1 + (g > 1), dove: 'gara' },
+  { id: 'via', nome: (n) => (n > 1 ? `Fai ${n} percorsi segreti` : 'Fai un percorso segreto'), figura: 'stella', n: (g) => 1 + (g > 2), dove: 'via' },
+  { id: 'curve', nome: (n) => `Fai ${n} curve pulite`, figura: 'sci', n: (g) => 12 + 6 * g, dove: 'pista' },
+  { id: 'km', nome: (n) => `Scia ${n} chilometri`, figura: 'velocita', n: (g) => 3 + g, dove: 'pista' },
+  { id: 'pista', nome: (n) => (n > 1 ? `Scendi ${n} piste` : 'Scendi una pista'), figura: 'sci', n: (g) => 1 + (g > 0) + (g > 2), dove: 'pista' },
+  { id: 'cubo', nome: (n) => `Rompi ${n} cubi di ghiaccio`, figura: 'salto', n: (g) => 3 + g, dove: 'pista' },
+]
+export const giornoDi = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const giorni = (s) => { const [a, m, g] = s.split('-').map(Number); return Math.round(Date.UTC(a, m - 1, g) / 864e5) }
+const mescola = (n) => { let h = (n * 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; return (h ^ (h >>> 13)) >>> 0 }
+/** Un giro completo di tutte le sfide in ordine mescolato, poi un altro: mai la stessa due giorni di fila. */
+export function sfidaDel(giorno) {
+  const n = giorni(giorno), N = SFIDE.length, giro = (k) => { const l = SFIDE.map((_, i) => i); for (let i = N - 1; i > 0; i--) { const j = mescola(k * 31 + i) % (i + 1);[l[i], l[j]] = [l[j], l[i]] } return l }
+  const k = Math.floor(n / N), l = giro(k), prima = giro(k - 1)
+  if (l[0] === prima[N - 1]) [l[0], l[1]] = [l[1], l[0]]
+  return SFIDE[l[n - k * N]]
+}
+
+/** L'armadio. `da`: il grado da cui si può comprare. Il primo di ogni fila è tuo da subito. */
+export const ARMADIO = {
+  tuta: [
+    { id: 'spigolo', nome: 'Spigolo', costa: 0, da: 0, c: { giacca: 0xf08a12, spalle: 0x17222f, pantaloni: 0x2b3b52, filo: 0xeef1f5 } },
+    { id: 'ghiaccio', nome: 'Ghiaccio', costa: 60, da: 0, c: { giacca: 0x2f9fe0, spalle: 0xf2f6fb, pantaloni: 0x1b2f4d, filo: 0xffffff } },
+    { id: 'abete', nome: 'Abete', costa: 90, da: 0, c: { giacca: 0x1f8a55, spalle: 0x12291f, pantaloni: 0x3a3d3f, filo: 0xffd24a } },
+    { id: 'lampone', nome: 'Lampone', costa: 140, da: 1, c: { giacca: 0xe0286e, spalle: 0x3a1030, pantaloni: 0xe9edf3, filo: 0xffe3ee } },
+    { id: 'notte', nome: 'Notte', costa: 220, da: 2, c: { giacca: 0x20264a, spalle: 0x0d1022, pantaloni: 0x0d1022, filo: 0x5fe0ff } },
+    { id: 'neve', nome: 'Neve', costa: 320, da: 3, c: { giacca: 0xf1f4f8, spalle: 0xc9d3e0, pantaloni: 0xe4e9f0, filo: 0xe8321f } },
+    { id: 'oro', nome: 'Oro', costa: 600, da: 4, c: { giacca: 0xe0a100, spalle: 0x1a1509, pantaloni: 0x1a1509, filo: 0xfff1b8 } },
+  ],
+  sci: [
+    { id: 'cresta', nome: 'Cresta', costa: 0, da: 0, c: ['#17222f', '#f08a12', '#eef2f6'], fianco: 0xb9640a },
+    { id: 'laguna', nome: 'Laguna', costa: 70, da: 0, c: ['#0c3c5c', '#2fd0c0', '#f3fbff'], fianco: 0x148a80 },
+    { id: 'brace', nome: 'Brace', costa: 120, da: 1, c: ['#2a0d10', '#ff4326', '#ffd24a'], fianco: 0xb02510 },
+    { id: 'viola', nome: 'Viola', costa: 200, da: 2, c: ['#26124f', '#9a62ff', '#ffe066'], fianco: 0x5b2bc4 },
+    { id: 'cristallo', nome: 'Cristallo', costa: 360, da: 3, c: ['#dfeefb', '#7fd0ff', '#0b2a52'], fianco: 0x7fb6f5 },
+  ],
+  testa: [
+    { id: 'casco', nome: 'Casco', costa: 0, da: 0 },
+    { id: 'pompon', nome: 'Pompon', costa: 80, da: 0 },
+    { id: 'punte', nome: 'Punte', costa: 130, da: 1 },
+    { id: 'stambecco', nome: 'Stambecco', costa: 240, da: 2 },
+    { id: 'corona', nome: 'Corona', costa: 500, da: 4 },
+  ],
+}
+
+const VUOTO = () => ({ v: 1, tot: { risalite: 0, monete: 0, curve: 0, km: 0, cadute: 0, cubi: 0 }, piste: {}, gare: {}, vie: {}, trick: {}, fatti: [], grado: 0, miei: ['spigolo', 'cresta', 'casco'], addosso: { tuta: 'spigolo', sci: 'cresta', testa: 'casco' }, sfida: null, fila: { n: 0, ultimo: null } })
+const unisci = (base, v) => { for (const k in base) if (v[k] === undefined || v[k] === null && base[k] !== null) v[k] = base[k]; else if (base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) { if (typeof v[k] !== 'object') v[k] = base[k]; else unisci(base[k], v[k]) } return v }
+
+export class Progressi {
+  /** io: il salvataggio del gioco. salva(): lo scrive. oggi(): la data, cambiabile nelle prove. */
+  constructor(io, salva = () => {}, oggi = () => giornoDi()) {
+    this.io = io; this.salva = salva; this.oggi = oggi; this.novita = []
+    const p = this.p = io.pro = unisci(VUOTO(), io.pro && typeof io.pro === 'object' ? io.pro : {})
+    // Chi giocava già non riparte da zero: un record vecchio vale almeno il bronzo, o la prima stella.
+    for (const k in io.record ?? {}) { const [tipo, ...n] = k.split(':'), nome = n.join(':'); if (tipo === 'aperta') p.gare[nome] ??= 1; else if (tipo === 'segreto') p.vie[nome] ??= 1 }
+    if (!Object.values(ARMADIO).every((l) => l.some((q) => p.miei.includes(q.id)))) p.miei = [...new Set([...p.miei, 'spigolo', 'cresta', 'casco'])]
+    for (const k in ARMADIO) if (!p.miei.includes(p.addosso[k])) p.addosso[k] = ARMADIO[k][0].id
+    this.controlla(true)
+  }
+
+  get grado() { return this.p.grado }
+  get nomeGrado() { return GRADI[Math.min(GRADI.length - 1, this.p.grado)] }
+  stato(t) { const n = Math.min(t.fino, Math.floor(t.quanto(this.p, this.io))); return { ...t, n, fatto: this.p.fatti.includes(t.id) } }
+  /** I cinque traguardi del grado in cui sei. */
+  traguardi(g = this.p.grado) { return TRAGUARDI.filter((t) => t.g === Math.min(g, 4)).map((t) => this.stato(t)) }
+  /** Quello più vicino a riuscire fra quelli ancora da fare. */
+  prossimi() { return this.traguardi().filter((t) => !t.fatto).sort((a, b) => b.n / b.fino - a.n / a.fino) }
+  stelle() { const s = (o) => Object.values(o).reduce((a, v) => a + v, 0), p = this.p; return s(p.gare) + s(p.vie) + s(p.piste) + Object.keys(p.trick).reduce((a, k) => a + this.stelleTrick(k), 0) }
+  stelleTrick(id) { const n = this.p.trick[id] ?? 0; return TRE_TRICK.filter((q) => n >= q).length }
+
+  sfida() {
+    const g = this.oggi(), p = this.p
+    if (p.sfida?.giorno !== g) { const S = sfidaDel(g); p.sfida = { giorno: g, id: S.id, n: 0, fino: S.n(Math.min(4, p.grado)), fatta: false } }
+    const S = SFIDE.find((q) => q.id === p.sfida.id) ?? SFIDE[0], n = Math.min(p.sfida.fino, p.sfida.n)
+    return { ...p.sfida, n: S.id === 'km' ? Math.floor(n * 10) / 10 : n, nome: S.nome(p.sfida.fino), figura: S.figura, dove: S.dove, premio: 30 + 5 * Math.min(6, this.fila()) }
+  }
+  /** Giorni di fila con la sfida fatta (0 se ieri è saltata). */
+  fila() { const F = this.p.fila; return F.ultimo && giorni(this.oggi()) - giorni(F.ultimo) <= 1 ? F.n : 0 }
+
+  /** È successo qualcosa. Restituisce le novità da festeggiare: traguardi, sfida, grado. */
+  segna(tipo, q = 1) {
+    const p = this.p, T = p.tot; let nome = tipo, quanto = 1
+    if (tipo === 'moneta') { T.monete += q; nome = 'monete'; quanto = q }
+    else if (tipo === 'km') { T.km += q; quanto = q }
+    else if (tipo === 'curva') { T.curve += q; nome = 'curve'; quanto = q }
+    else if (tipo === 'risalita') T.risalite++
+    else if (tipo === 'caduta') T.cadute++
+    else if (tipo === 'cubo') T.cubi++
+    else if (tipo === 'trick') p.trick[q] = (p.trick[q] ?? 0) + 1
+    else if (tipo === 'gara') p.gare[q.nome] = Math.max(p.gare[q.nome] ?? 0, q.medaglia)
+    else if (tipo === 'via') p.vie[q.id] = Math.max(p.vie[q.id] ?? 0, q.stelle)
+    else if (tipo === 'pista') p.piste[q.nome] = Math.max(p.piste[q.nome] ?? 0, q.stelle)
+    const S = this.sfida(), out = []
+    if (!S.fatta && S.id === nome) {
+      p.sfida.n += quanto
+      if (p.sfida.n >= p.sfida.fino) { const fila = this.fila() + 1; this.paga(S.premio); p.sfida.fatta = true; p.fila = { n: fila, ultimo: S.giorno }; out.push({ tipo: 'sfida', nome: S.nome, premio: S.premio, fila }) }
+    }
+    out.push(...this.controlla())
+    if (out.length || tipo !== 'km') this.salva()
+    return out
+  }
+  paga(n) { this.io.monete = (this.io.monete ?? 0) + n }
+
+  /** Traguardi raggiunti e passaggi di grado. */
+  controlla(zitto = false) {
+    const p = this.p, out = []
+    for (let giro = 0; giro < 6; giro++) {
+      for (const t of this.traguardi()) if (!t.fatto && t.n >= t.fino) { p.fatti.push(t.id); if (!zitto) { this.paga(20); out.push({ tipo: 'traguardo', nome: t.nome, figura: t.figura, premio: 20 }) } }
+      if (p.grado > 4 || this.traguardi().filter((t) => t.fatto).length < PER_SALIRE) break
+      p.grado++; if (!zitto) { this.paga(50); out.push({ tipo: 'grado', nome: this.nomeGrado, premio: 50 }) }
+    }
+    return out
+  }
+
+  // ───────── Armadio
+  capi(fila) { const p = this.p; return ARMADIO[fila].map((q) => ({ ...q, mio: p.miei.includes(q.id), addosso: p.addosso[fila] === q.id, chiuso: q.da > p.grado, caro: q.costa > (this.io.monete ?? 0) })) }
+  /** Lo compra se serve e lo indossa. Restituisce 'addosso', 'comprato', 'chiuso' o 'caro'. */
+  prendi(fila, id) {
+    const q = this.capi(fila).find((c) => c.id === id); if (!q) return 'chiuso'
+    if (!q.mio) { if (q.chiuso) return 'chiuso'; if (q.caro) return 'caro'; this.io.monete -= q.costa; this.p.miei.push(id) }
+    this.p.addosso[fila] = id; this.salva(); return q.mio ? 'addosso' : 'comprato'
+  }
+  capo(fila) { return ARMADIO[fila].find((q) => q.id === this.p.addosso[fila]) ?? ARMADIO[fila][0] }
+
+  // ───────── Il punto di oggi
+  /** gravita: { difetto: 0..1 } dell'ultima discesa. Il punto resta lo stesso per tutto il giorno, finché non è risolto. */
+  punto(gravita = null, conta = () => 1) {
+    const io = this.io, g = this.oggi(), D = (io.difetti ??= {})
+    if (gravita) for (const k in gravita) D[k] = +((D[k] ?? gravita[k]) * 0.6 + gravita[k] * 0.4).toFixed(3)
+    const P = io.punto
+    if (P?.giorno === g && (D[P.id] ?? 0) > 0.1) return P.id
+    const [id, v] = Object.entries(D).map(([k, q]) => [k, q * conta(k)]).sort((a, b) => b[1] - a[1])[0] ?? []
+    if (!id || v < 0.12) { io.punto = null; return null }
+    io.punto = { giorno: g, id }; return id
+  }
+}
