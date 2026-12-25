@@ -3,8 +3,7 @@
 // della linea. Le velocità vengono dai rapporti veri (raggi, denti), così gomme, cinghie, ingranaggi, fune e morse vanno insieme.
 // Coordinate di stazione (stazioni.js): fune lungo z, y dal suolo, i veicoli vanno verso +z a x = +2,5 e verso −z a x = −2,5.
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { gomiti, asta } from './veicoli.js'
+import { gomiti, asta, perGrandezza, sfoltisci } from './veicoli.js'
 
 const PI = Math.PI, DIST = 2.5, RP = DIST // raggio della puleggia
 const cil = (r1, r2, h, k = 10) => new THREE.CylinderGeometry(r1, r2, h, k), scat = (w, h, d) => new THREE.BoxGeometry(w, h, d)
@@ -31,7 +30,8 @@ export class Giranti {
     for (let i = 0; i < n; i++) { col.set([c.r, c.g, c.b], i * 3); per.set(dove, i * 3); ass.set([a.x, a.y, a.z], i * 3); gi[i * 2] = giri; gi[i * 2 + 1] = nastro }
     for (const [k, v, m] of [['color', col, 3], ['perno', per, 3], ['asse', ass, 3], ['giri', gi, 2]]) g.setAttribute(k, new THREE.BufferAttribute(v, m)); this.g.push(g)
   }
-  maglia() { if (!this.g.length) return null; const o = new THREE.Mesh(mergeGeometries(this.g), materiale()); o.castShadow = false; o.receiveShadow = true; this.g = []; return o }
+  /** Una maglia sola coi pezzi in ordine di grandezza: da lontano i più piccoli non si disegnano (`sfoltisci`). */
+  maglia() { if (!this.g.length) return null; const o = sfoltisci(new THREE.Mesh(perGrandezza(this.g), materiale())); o.castShadow = false; o.receiveShadow = true; this.g = []; return o }
 }
 /** Ferro e gomma che girano: gomma opaca, metallo unto; il grasso e i graffi restano sul pezzo perché si leggono prima di girarlo. `tempo` = secondi di linea. */
 function materiale() {

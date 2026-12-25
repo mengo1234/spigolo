@@ -17,12 +17,28 @@ function posa(geo, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
 /** Tanti pezzi colorati in una maglia sola: [geometria, colore, x, y, z, rx, ry, rz]. Colore null: la geometria ha già i suoi. */
 export function colorati(pezzi) {
   const col = new THREE.Color()
-  return mergeGeometries(pezzi.map(([geo, colore, ...p]) => {
+  return perGrandezza(pezzi.map(([geo, colore, ...p]) => {
     const g = posa(geo, ...p), n = g.attributes.position.count
     for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && !(k === 'color' && colore === null)) g.deleteAttribute(k)
     if (colore !== null) { const c = new Float32Array(n * 3); col.set(colore); for (let i = 0; i < n; i++) c.set([col.r, col.g, col.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)) }
     return g
   }))
+}
+const _mis = new THREE.Vector3()
+/** Unisce maglie senza indice mettendo i pezzi in ordine di grandezza, e si segna in `userData.gradini` [misura, vertici fin lì]: così da lontano si smette di
+ *  disegnare i bulloni accorciando la maglia, senza un'altra forma, senza un disegno in più e senza salti. Conta la seconda misura: un tubo è lungo ma sottile. */
+export function perGrandezza(lista) {
+  const P = []; for (const g of lista) { let da = 0; const pos = g.attributes.position; for (const [m, a] of g.userData.gradini ?? [[null, pos.count]]) { let q = m; if (q === null) { g.computeBoundingBox(); const s = g.boundingBox.getSize(_mis); q = [s.x, s.y, s.z].sort((x, y) => y - x)[1] } P.push([q, g, da, a]); da = a } }
+  P.sort((a, b) => b[0] - a[0]); const out = new THREE.BufferGeometry(), tot = P.reduce((n, q) => n + q[3] - q[2], 0)
+  for (const [k, a0] of Object.entries(lista[0].attributes)) { const c = a0.itemSize, v = new a0.array.constructor(tot * c); let n = 0; for (const [, g, da, a] of P) { v.set(g.attributes[k].array.subarray(da * c, a * c), n); n += (a - da) * c } out.setAttribute(k, new THREE.BufferAttribute(v, c, a0.normalized)) }
+  let n = 0; out.userData.gradini = P.map(([m, , da, a]) => [m, n += a - da]); return out
+}
+/** Quanti vertici servono per i pezzi più grandi di `min` metri. */
+export const finoA = (G, min) => { if (!(min > 0)) return Infinity; let a = 0, b = G.length; while (a < b) { const m = (a + b) >> 1; if (G[m][0] >= min) a = m + 1; else b = m } return a ? G[a - 1][1] : 0 }
+/** Una maglia che si sfoltisce da sola: `o.userData.vicino` = metri dal pezzo più vicino. Nelle ombre i pezzi sotto i 4 cm non lasciano segno. */
+export function sfoltisci(o, gradini = o.geometry.userData.gradini) {
+  if (!gradini) return o; const g = o.geometry; o.userData.vicino = 0
+  o.onBeforeRender = () => { const d = o.userData.vicino; g.setDrawRange(0, finoA(gradini, d < 9 ? 0 : d * 0.0018)) }; o.onBeforeShadow = () => g.setDrawRange(0, finoA(gradini, 0.042)); return o
 }
 const V3 = (p) => new THREE.Vector3(...p)
 /** Un tubo piegato che passa per i punti. */
@@ -96,7 +112,7 @@ export function morsa() {
   leva.push([est([[-0.028, 0.03], [-0.012, 0.03], [0.004, 0.0275], [0.022, 0.012], [0.05, 0.02], [0.1, 0.01], [0.13, 0.06], [0.15, 0.17], [0.3, 0.2], [0.3, 0.232], [0.11, 0.232], [0.07, 0.1], [0.02, 0.046], [-0.024, 0.04]], 0.15), 0x838c94], [cil(0.02, 0.02, 0.1, 8), LISCIO, 0.33, 0.216, 0, 0, 0, PI / 2], [cil(0.048, 0.048, 0.04, 14), 0xe9edf0, 0.39, 0.216, 0, 0, 0, PI / 2], [box(0.04, 0.03, 0.1), GIALLO_M, 0.13, 0.247]) // la tacca gialla dice se è chiusa
   for (const z of [-0.055, 0.055]) { molle.push([molla(0.225, LEVA.molla[0], LEVA.molla[1], z, 0.036, 0.0085, 6), MOLLA]); fermi.push([cil(0.017, 0.017, 0.1, 7), LISCIO, 0.225, 0.09, z], [cil(0.05, 0.05, 0.014, 12), GHISA, 0.225, 0.052, z]); leva.push([cil(0.05, 0.05, 0.012, 12), GHISA, 0.225, 0.197, z]) }
   const dice = (g, tipo) => { const P = g.attributes.position, a = new Float32Array(P.count * 2); for (let i = 0; i < P.count; i++) { a[i * 2] = tipo; a[i * 2 + 1] = tipo === 2 ? Math.min(1, Math.max(0, (P.getY(i) - LEVA.molla[0]) / (LEVA.molla[1] - LEVA.molla[0]))) : 0 } g.setAttribute('leva', new THREE.BufferAttribute(a, 2)); return g }
-  return mergeGeometries([dice(colorati(fermi), 0), dice(colorati(leva), 1), dice(colorati(molle), 2)])
+  return perGrandezza([dice(colorati(fermi), 0), dice(colorati(leva), 1), dice(colorati(molle), 2)])
 }
 /** La vecchia morsa fissa della biposto: due ganasce strette coi bulloni, sempre chiuse. */
 export function morsaFissa() {
