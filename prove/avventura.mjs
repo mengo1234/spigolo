@@ -11,6 +11,7 @@ p.setDefaultNavigationTimeout(150000); p.setDefaultTimeout(150000); await p.goto
 await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("__s.S?.fase === 'scia'", { timeout: 90000 }); await p.waitForFunction('__s.S.gente?.pronti && __s.S.gente.lista.some((n) => n.vivo)', { timeout: 60000 }); await dormi(5000) // senza scheda grafica la gente arriva dopo
 // si guida dritti, senza il pilota
 await stato(() => { const S = __s.S; S.durata = 1e9; window.dritto = () => ({ t: performance.now(), piegaS: 45, piegaD: 45, gambe: 0, busto: 0, angolazione: 0, bustoAvanti: 28, caricoD: 0.5, giroSpalle: 0, base: 0.85, visto: 1, polsiSu: false, spostato: 0, braccia: S.m.braccia, manoS: { alta: 0.4, v: 1 }, manoD: { alta: 0.4, v: 1 }, asseGinocchia: 1, spalle: 0 }); S.pilota = dritto })
+await p.waitForFunction('__s.S.gente?.pronti', { timeout: 60000 }) // si caricano a parte: contarli prima dà zero
 console.log('sciatori', await stato(() => [__s.S.gente.pronti, __s.S.gente.lista.filter((n) => n.vivo).length]), '| gare', await stato(() => __s.S.R.extra.gare.lista.map((g) => `${g.nome} ${Math.round(g.lunga)}m`)), '| trampolini stelle pupazzi', await stato(() => { const s = __s.S.R.extra.sorprese; return [s.rampe.length, s.stelle.length, s.pupazzi.length, !!s.yeti] }))
 await foto('a_gente')
 const vai = (x, z, rotta, v = 3) => p.evaluate((x, z, rotta, v) => { const S = __s.S; S.giro.vai(x, z, rotta); S.d.v = v; S.d.immune = 0; __s.scena.salta = true; __s.scena.trAp.azzera(); __s.scena.ap.prepara(x, z) }, x, z, rotta, v)
