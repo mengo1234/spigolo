@@ -141,7 +141,7 @@ export class Sciatore {
     // Testa: casco, mascherina, viso
     const testa = this.testa = new THREE.Group(); g.add(testa)
     agg(new THREE.SphereGeometry(0.102, 24, 18), new THREE.MeshStandardMaterial({ color: 0xd9a583, roughness: 0.7 }), testa).scale.set(0.86, 1.1, 0.95)
-    const nero = new THREE.MeshStandardMaterial({ color: 0x14171b, roughness: 0.55 }), M = materiali(tipo)
+    const nero = new THREE.MeshStandardMaterial({ color: 0x14171b, roughness: 0.55 }), M = this.M = materiali(tipo)
     testa.add(casco(M, C.casco, tipo === 'tu' ? 0xf08a12 : 0xf2f3f5))
     // Zaino
     const z = this.zaino = new THREE.Group(); g.add(z)
@@ -189,7 +189,7 @@ export class Sciatore {
     })
     for (const m of vernici) {
       if (m.isMeshPhysicalMaterial) { m.userData.vernice ??= m.clearcoat; const c = livello > 1 ? 0 : m.userData.vernice; if (!c !== !m.clearcoat) m.needsUpdate = true; m.clearcoat = c }
-      if (m.userData.tuta && !!m.defines.LEGGERA !== livello > 1) { if (livello > 1) m.defines.LEGGERA = ''; else delete m.defines.LEGGERA; m.needsUpdate = true }
+      if ((m.userData.tuta || m.userData.alleggeribile) && !!m.defines?.LEGGERA !== livello > 1) { m.defines ??= {}; if (livello > 1) m.defines.LEGGERA = ''; else delete m.defines.LEGGERA; m.needsUpdate = true }
     }
     return this
   }
@@ -236,7 +236,7 @@ export class Sciatore {
    *  In volo anche: raccolta (0..1, i piedi salgono sotto il bacino), apre (0..1, gambe larghe e sci a ventaglio),
    *  presa [S, D] (0..1, la mano va ad afferrare lo sci), beccheggio e rollio del corpo intero (gradi, li usa colloca). */
   applica(p) {
-    this.posa = p
+    this.posa = p; { const [n, g] = this.addosso = this.innevato(p); this.M.neve.value = n * 1.05; this.M.neveGiu.value = Math.max(n, g) }
     const lato = Math.sign(p.spigolo) || 1, e = p.spigolo, fi = e * 0.74 * R
     const b = 0.17 * limita(p.base ?? 1, 0.55, 1.5) + 0.02 * Math.min(1, Math.abs(e) / 40), piega = limita(p.piega, 4, 105)
     // Bacino: altezza e arretramento dalla piega, con la tibia che va avanti insieme al ginocchio
@@ -359,7 +359,7 @@ export class Sciatore {
     const A = this.atleta, polsi = manine, avambracci = [0, 1].map((i) => manine[i].clone().sub(gomiti[i]).normalize())
     if (A) {
       const versi = C && k > 0.999 ? null : [0, 1].map((i) => { const l = i ? 'D' : 'S', w = 1 - limita(p.presa?.[i] ?? 0, 0, 1) - k; return w <= 0.001 ? null : { w, sopra: dirB(B['sopra' + l]), sotto: dirB(B['sotto' + l]) } })
-      A.applica({ versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.innevato(p) })
+      A.applica({ versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.addosso, pende: limita((p.spigolo ?? 0) / 60, -1, 1) * 0.6 * (1 - k), molle: p.dondolo && { x: (p.dondolo[0].x + p.dondolo[1].x) / 2, z: (p.dondolo[0].z + p.dondolo[1].z) / 2 } })
       this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
     }
     if (A) this.punti.manine = A.braccia.map((b) => b.polso.clone().addScaledVector(b.polso.clone().sub(b.gomito).normalize(), 0.07)) // dove stringi davvero: lì vanno gli oggetti
