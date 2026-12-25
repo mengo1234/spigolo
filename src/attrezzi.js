@@ -5,7 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 /** Raccoglie pezzi per materiale e alla fine fa una maglia per materiale. */
-class Banco {
+export class Banco {
   constructor() { this.m = new Map() }
   metti(g, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
     g = g.index ? g.toNonIndexed() : g
@@ -18,7 +18,7 @@ class Banco {
     return dove
   }
 }
-const scatola = (w, h, d, r = 0.008) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.2, h / 2.2, d / 2.2))
+export const scatola = (w, h, d, r = 0.008) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.2, h / 2.2, d / 2.2))
 
 /** Guscio per sezioni: punto(i, c, s) dà il vertice della sezione i all'angolo (c, s). */
 function guscio(n, lati, punto) {
