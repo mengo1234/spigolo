@@ -27,7 +27,7 @@ import { Trick } from './trick.js'
 import { frenando } from './frenata.js'
 import { calma, indovina, sospendi } from './qualita.js'
 import { riempiRacines, genteInPista, incontri } from './avventura.js'
-import { Progressi, MEDAGLIE, giornoDi } from './progressi.js'
+import { ARMADIO, Progressi, MEDAGLIE, giornoDi } from './progressi.js'
 import { Aiuto } from './aiuto.js'
 import { Ombra } from './fantasma.js'
 import { mete } from './guida.js'
@@ -103,6 +103,8 @@ function casa(scuola = false) {
 const QUALITA = { auto: 'Automatica', leggera: 'Leggera', media: 'Media', alta: 'Alta', ultra: 'Ultra' }
 const nomeQualita = () => { $('opzQual').querySelector('small').textContent = QUALITA[io.qualita] ?? QUALITA.auto }
 $('opzQual').onclick = () => { const k = Object.keys(QUALITA); io.qualita = k[(k.indexOf(io.qualita ?? 'auto') + 1) % k.length]; memoria.scrivi(io); nomeQualita(); scena?.scegli(io.qualita); scena?.disegna() }
+// public/attrezzi/armadio.webp: una fotografia per capo, in quest'ordine (la fa prove/caschi.mjs ritratti)
+const RITRATTI = [...ARMADIO.testa, ...ARMADIO.occhiali].map((q) => q.id)
 /** La pagina dello sciatore: grado, sfida, traguardi e armadio. Si torna da dove si era venuti. */
 function mio(torna = casa) {
   schermo('mio'); scena.vaiConfronto(posaIdeale(0), 0, true); const E = $('mioFoglio'), alto = E.scrollTop
@@ -110,12 +112,12 @@ function mio(torna = casa) {
   E.innerHTML = `<div class="grado"><h2>${pro.nomeGrado}</h2><span>${ico('stella')}${pro.stelle()}</span><span>${ico('moneta')}${io.monete ?? 0}</span></div>
     <h3 class="t">Sfida di oggi${fila > 1 ? ` · ${fila} giorni di fila` : ''}</h3><ul class="traguardi oro">${riga(sf, sf.fatta)}</ul>
     <h3 class="t">Traguardi${pro.grado < 5 ? ` · 4 su 5 per salire` : ''}</h3><ul class="traguardi">${pro.traguardi().map((t) => riga(t, t.fatto)).join('')}</ul><div id="armadio"></div>`
-  for (const [f, nome] of [['tuta', 'Tuta'], ['sci', 'Sci'], ['testa', 'In testa']]) {
+  for (const [f, nome] of [['tuta', 'Tuta'], ['sci', 'Sci'], ['testa', 'In testa'], ['occhiali', 'Occhiali']]) {
     const h = Object.assign(document.createElement('h3'), { className: 't', textContent: nome }), F = document.createElement('div'); F.className = 'fila'; F.role = 'group'; F.ariaLabel = nome
     for (const q of pro.capi(f)) {
-      const b = document.createElement('button'), esa = (c) => (typeof c === 'number' ? '#' + c.toString(16).padStart(6, '0') : c), tinte = f === 'testa' ? null : f === 'tuta' ? [q.c.giacca, q.c.spalle, q.c.pantaloni, q.c.filo].map(esa) : q.c
+      const b = document.createElement('button'), esa = (c) => (typeof c === 'number' ? '#' + c.toString(16).padStart(6, '0') : c), tinte = f === 'testa' || f === 'occhiali' ? null : f === 'tuta' ? [q.c.giacca, q.c.spalle, q.c.pantaloni, q.c.filo].map(esa) : q.c
       b.className = `capo ${q.addosso ? 'addosso' : ''} ${q.chiuso && !q.mio ? 'chiuso' : ''}`; b.ariaPressed = q.addosso
-      b.innerHTML = `${tinte ? `<i class="tinta ${f}" style="--1:${tinte[0]};--2:${tinte[1]};--3:${tinte[2]};--4:${tinte[3] ?? tinte[2]}"></i>` : `<svg class="ico"><use href="#i-t-${q.id}"/></svg>`}<span>${q.nome}</span><small>${q.addosso ? '✓' : q.mio ? 'Metti' : q.chiuso ? `Grado ${q.da + 1}` : `${ico('moneta')}${q.costa}`}</small>`
+      b.innerHTML = `${tinte ? `<i class="tinta ${f}" style="--1:${tinte[0]};--2:${tinte[1]};--3:${tinte[2]};--4:${tinte[3] ?? tinte[2]}"></i>` : `<i class="ritratto" style="--n:${RITRATTI.indexOf(q.id)};--t:${RITRATTI.length}"></i>`}<span>${q.nome}</span><small>${q.addosso ? '✓' : q.mio ? 'Metti' : q.chiuso ? `Grado ${q.da + 1}` : `${ico('moneta')}${q.costa}`}</small>`
       b.onclick = () => { const e = pro.prendi(f, q.id); if (e === 'caro' || e === 'chiuso') { suono.correggi(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return } suono.avvia(); suono.nota(e === 'comprato' ? 1046 : 784, 0.15); vestiti(); if (e === 'comprato') festa(); mio(torna) }
       F.append(b)
     }
@@ -123,7 +125,7 @@ function mio(torna = casa) {
   }
   E.scrollTop = alto; $('mioChiudi').onclick = () => torna()
 }
-const vestiti = () => vesti(scena.tu, { tuta: pro.capo('tuta'), sci: pro.capo('sci'), testa: pro.capo('testa') })
+const vestiti = () => vesti(scena.tu, { tuta: pro.capo('tuta'), sci: pro.capo('sci'), testa: pro.capo('testa'), occhiali: pro.capo('occhiali') })
 const nomeFotocamera = () => { $('opzCam').querySelector('small').textContent = io.lato === 'user' ? 'Davanti' : 'Dietro' }
 $('opzVoce').onclick = () => { io.voce = voce.accesa = !io.voce; memoria.scrivi(io); $('opzVoce').ariaPressed = io.voce; if (io.voce) voce.di('Ti seguo io') }
 $('opzCam').onclick = () => { io.lato = io.lato === 'user' ? 'environment' : 'user'; memoria.scrivi(io); nomeFotocamera(); if (S && !S.demo && posa.flusso) { posa.spegni(); posa.accendi(io.lato).then(() => posa.prepara()).catch((e) => intoppo(e, S.lezione)) } }

@@ -88,7 +88,7 @@ export class Scena {
     this.lavori = [
       () => { ritaglia(M.sole, Q, tranquillo); if (A?.sole) ritaglia(A.sole, Q, tranquillo) },
       () => { if (A?.dettaglio) A.dettaglio.value = Q.dettaglio; for (const m of [this.meteo, this.meteoAp]) m?.quanti(Q.fiocchi); for (const f of [this.fx, this.fxAp]) f?.quanto(Q.particelle, Q.tracce) },
-      () => { if (A?.boschi) regolaNatura(A, Q.natura) }, () => { if (A?.boschi) regolaPaesaggio(A, Q.paesaggio) }, () => regolaMisure(Q.impianti), () => { for (const o of [this.tu, this.maestro]) if (tranquillo || (o.fine ?? 0) < 2) o.dettaglio(tranquillo ? Q.corpo : Math.min(1, Q.corpo)) }, () => A?.ombre?.regola(Q.lontane, tranquillo), ...qualita.avvisi(),
+      () => { if (A?.boschi) regolaNatura(A, Q.natura) }, () => { if (A?.boschi) regolaPaesaggio(A, Q.paesaggio) }, () => regolaMisure(Q.impianti), () => { if (tranquillo) for (const o of [this.tu, this.maestro]) if (o.fine !== Q.corpo) o.dettaglio(Q.corpo) /* rifà casco e materiali: mai mentre si scia */ }, () => A?.ombre?.regola(Q.lontane, tranquillo), ...qualita.avvisi(),
     ]
     if (tranquillo) { this.nitide(Q.aniso); for (const f of this.lavori) f(); this.lavori = [] }
   }
@@ -200,9 +200,9 @@ export class Scena {
 
   /** Sci libero: camera dietro le spalle che segue la rotta; in seggiovia guarda la salita. */
   scorri(dt, posa) {
-    const d = this.d, M = this.ap, S = this.giro.salita
+    const d = this.d, M = this.ap, S = this.giro.salita, Z = this.tu.zaino; if (!S) Z.sulleGinocchia?.(false) // sulla seggiola lo zaino si toglie dalle spalle e si tiene sulle ginocchia
     if (S && !S.sciando) {
-      guarda(this, S, dt, posaIdeale); this.trAp.ult = null; this.saliva = true // la salita, la camera e il dondolio: src/salita.js
+      guarda(this, S, dt, posaIdeale); Z.sulleGinocchia?.(!S.via && S.imp.tipo !== 'cabinovia' && (S.t ?? 9) > 0.8, this.tu.gruppo, this.tu.atleta?.gambe); this.trAp.ult = null; this.saliva = true // la salita, la camera e il dondolio: src/salita.js
       this.libera?.applica(this.c, S.quadro === 'sedile' ? null : this.tu.gruppo.position.clone().setY(this.tu.gruppo.position.y + 0.8), (a, b) => M.altezza(a, b))
       return
     }

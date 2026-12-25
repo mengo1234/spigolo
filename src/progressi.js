@@ -76,16 +76,34 @@ export const ARMADIO = {
     { id: 'viola', nome: 'Viola', costa: 200, da: 2, c: ['#26124f', '#9a62ff', '#ffe066'], fianco: 0x5b2bc4 },
     { id: 'cristallo', nome: 'Cristallo', costa: 360, da: 3, c: ['#dfeefb', '#7fd0ff', '#0b2a52'], fianco: 0x7fb6f5 },
   ],
+  // casco: il tipo di src/caschi.js con i suoi colori; chi non ce l'ha (pompon, punte…) si infila sopra il casco di casa
   testa: [
-    { id: 'casco', nome: 'Casco', costa: 0, da: 0 },
+    { id: 'casco', nome: 'Casco', costa: 0, da: 0, casco: { tipo: 'monte', colori: { base: '#eef1f4', riga: '#f08a12', terzo: '#3b5573', finitura: 'lucida', adesivi: 1 } } },
+    { id: 'parco', nome: 'Larice', costa: 70, da: 0, casco: { tipo: 'parco', colori: { base: '#1b7f86', riga: '#f4f6f8', terzo: '#ffb52e', adesivi: 2 } } },
     { id: 'pompon', nome: 'Pompon', costa: 80, da: 0 },
+    { id: 'gara', nome: 'Saletta', costa: 110, da: 0, casco: { tipo: 'gara', colori: { base: '#c1121f', riga: '#f4f6f8', terzo: '#5e0a10' } } },
     { id: 'punte', nome: 'Punte', costa: 130, da: 1 },
+    { id: 'bosco', nome: 'Bora', costa: 170, da: 1, casco: { tipo: 'bosco', colori: { base: '#2f3a34', riga: '#ff8a1f', terzo: '#7c8b6a' } } },
+    { id: 'visiera', nome: 'Visiera', costa: 210, da: 2, casco: { tipo: 'visiera', colori: { base: '#f2f3f5', riga: '#1c4f9c', terzo: '#2aa7c9' } } },
     { id: 'stambecco', nome: 'Stambecco', costa: 240, da: 2 },
+    { id: 'cuoio', nome: 'Bisnonno', costa: 280, da: 2, casco: { tipo: 'cuoio', colori: { base: '#7a4a26', riga: '#e6cd98' } } },
+    { id: 'carbonio', nome: 'Carbonio', costa: 380, da: 3, casco: { tipo: 'gara', colori: { base: '#15181c', riga: '#ffc62b', terzo: '#7a5a10', finitura: 'carbonio', grafica: 'fascia' } } },
     { id: 'corona', nome: 'Corona', costa: 500, da: 4 },
+  ],
+  occhiali: [
+    { id: 'o-sfera', nome: 'Belvedere', costa: 0, da: 0, occhiali: { tipo: 'sfera', colori: { fascia: '#17222f', filo: '#f08a12' } } },
+    { id: 'o-cilindro', nome: 'Bora', costa: 50, da: 0, occhiali: { tipo: 'cilindro', colori: { fascia: '#f1f3f5', scritta: '#16191e', filo: '#e8321f', telaio: '#f1f3f5' } } },
+    { id: 'o-sportivi', nome: 'Terrazza', costa: 70, da: 0, occhiali: { tipo: 'sportivi', colori: { telaio: '#f4f6f8' } } },
+    { id: 'o-calamita', nome: 'Clac', costa: 100, da: 0, occhiali: { tipo: 'calamita', colori: { fascia: '#12291f', filo: '#8be04a' } } },
+    { id: 'o-gara', nome: 'Slalom', costa: 130, da: 1, occhiali: { tipo: 'gara', colori: { fascia: '#c1121f', filo: '#ffffff' } } },
+    { id: 'o-sopra', nome: 'Nebbia', costa: 150, da: 1, occhiali: { tipo: 'sopra', colori: { fascia: '#2b3b52', filo: '#ffb765' } } },
+    { id: 'o-ghiacciaio', nome: 'Ghiacciaio', costa: 190, da: 2, occhiali: { tipo: 'ghiacciaio', colori: {} } },
+    { id: 'o-aviatore', nome: 'Bisnonna', costa: 230, da: 2, occhiali: { tipo: 'aviatore', colori: {} } },
+    { id: 'o-aperta', nome: 'Orizzonte', costa: 320, da: 3, occhiali: { tipo: 'aperta', colori: { fascia: '#0d1022', filo: '#5fe0ff' } } },
   ],
 }
 
-const VUOTO = () => ({ v: 1, tot: { risalite: 0, monete: 0, curve: 0, km: 0, cadute: 0, cubi: 0 }, piste: {}, gare: {}, vie: {}, trick: {}, fatti: [], grado: 0, miei: ['spigolo', 'cresta', 'casco'], addosso: { tuta: 'spigolo', sci: 'cresta', testa: 'casco' }, sfida: null, fila: { n: 0, ultimo: null } })
+const VUOTO = () => ({ v: 1, tot: { risalite: 0, monete: 0, curve: 0, km: 0, cadute: 0, cubi: 0 }, piste: {}, gare: {}, vie: {}, trick: {}, fatti: [], grado: 0, miei: Object.values(ARMADIO).map((l) => l[0].id), addosso: Object.fromEntries(Object.entries(ARMADIO).map(([k, l]) => [k, l[0].id])), sfida: null, fila: { n: 0, ultimo: null } })
 const unisci = (base, v) => { for (const k in base) if (v[k] === undefined || v[k] === null && base[k] !== null) v[k] = base[k]; else if (base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) { if (typeof v[k] !== 'object') v[k] = base[k]; else unisci(base[k], v[k]) } return v }
 
 export class Progressi {
@@ -95,7 +113,7 @@ export class Progressi {
     const p = this.p = io.pro = unisci(VUOTO(), io.pro && typeof io.pro === 'object' ? io.pro : {})
     // Chi giocava già non riparte da zero: un record vecchio vale almeno il bronzo, o la prima stella.
     for (const k in io.record ?? {}) { const [tipo, ...n] = k.split(':'), nome = n.join(':'); if (tipo === 'aperta') p.gare[nome] ??= 1; else if (tipo === 'segreto') p.vie[nome] ??= 1 }
-    if (!Object.values(ARMADIO).every((l) => l.some((q) => p.miei.includes(q.id)))) p.miei = [...new Set([...p.miei, 'spigolo', 'cresta', 'casco'])]
+    if (!Object.values(ARMADIO).every((l) => l.some((q) => p.miei.includes(q.id)))) p.miei = [...new Set([...p.miei, ...VUOTO().miei])] // anche chi giocava prima ha il primo capo di ogni fila
     for (const k in ARMADIO) if (!p.miei.includes(p.addosso[k])) p.addosso[k] = ARMADIO[k][0].id
     this.controlla(true)
   }

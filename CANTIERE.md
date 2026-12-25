@@ -4,6 +4,7 @@ Più lavori vanno avanti insieme, ognuno sul suo ramo. **Prima di ogni passo nuo
 
 ## Già su `main`
 - Lettura del corpo (`corpo.js`, `segui.js`, `gesti.js`), snowboard e joystick (`tavola*.js`, `comandi`, `scelta.js`), sciatore nuovo con tuta (`atleta.js`, `sciatore.js`), rifugi e paese secondo giro, archi, cartelli, macchine e snowpark (`segnali.js`, `gare-aperte.js`).
+- Caschi, occhiali, copricapi, zaini e cubo di ghiaccio (`caschi.js`, `copricapi.js`, `zaini.js`, `ghiaccio.js`).
 - Orizzonte vero fino a 60 km (`orizzonte.js`, dati Copernicus) e aria limpida: la foschia di tutto il mondo aperto sta solo in `cielo.js`.
 
 ## Di chi è
@@ -22,7 +23,30 @@ Più lavori vanno avanti insieme, ognuno sul suo ramo. **Prima di ogni passo nuo
 | Funivie, seggiovie, stazioni | `impianti.js`, `stazioni.js`, `veicoli.js` | in casa, arriva su `main` |
 | Riconoscimento: soglie dei gesti e filtri | `corpo.js`, `gesti.js` | in casa, arriva su `main` |
 
+## Pronto altrove, non ancora su `main`
+Se ti serve, unisci quel ramo nel tuo (`git merge origin/claude/<ramo>`); non rifarlo. Rami completi: `git branch -r`.
+
+| Ramo | Pezzi nuovi in `src/` |
+|---|---|
+| stoic-mendel | `persone*.js`, `movimenti.js`: corpi, vestiti e mosse della gente; `terrazza.js`, `follie.js`: le feste; `caschi-gente.js`: i pezzi migliori entrano in `caschi.js` |
+| peaceful-heisenberg | `attrezzatura.js`, `attacchi.js`, `scarponi.js`, `attrezzi-*.js`, `figurine.js`: sci, tavole, attacchi, scarponi e la loro scelta nell'armadio |
+| bold-curie | `animali*.js`: la copia buona degli animali. brave-franklin e upbeat-fermat ne hanno una loro copia: si riallineano a questa |
+| brave-franklin | `armi*.js`, `granate.js`, `sangue.js`, `ferite*.js`, `panico.js`, `inseguimento.js`, `carabinieri.js`, `mezzi.js`; `corpo-vero.js`: il corpo di stoic-mendel per chi scia vicino |
+| upbeat-fermat | `sopravvivi.js`, `fiato.js`, `dispensa.js`, `cibi.js`, `zaino.js`, `locanda.js`, `bancone.js`, `lavoretto.js`, `notte.js`, `finale.js` |
+| trusting-cray | `storia.js`, `incontri.js`, `dialogo.js`, `personaggi.js`, `volti.js`, `attori.js`, `comparse.js`, `figure.js` (disegni delle scelte) |
+| gallant-tesla | `luce.js`, `aria.js`: sole, cielo e luce a ogni ora; `rilievo.js`, `lontano.js`, `suolo.js`, `ombre-lontane.js` |
+| adoring-knuth | `fabbrica.js`, `muri-forme.js`, `pezzi.js`, `occlusione.js`, `edifici-livelli.js`: muri, tetti e finestre in rilievo |
+| in casa | `qualita.js` (livelli), `materia.js`, `grana.js`, `barriere.js`, `officina.js` (impianti), nuove soglie dei gesti |
+
+### Incroci da rispettare
+- Persone: chi modifica `persone*.js` lo fa sul ramo stoic-mendel; gli altri le usano e basta.
+- Animali: si modificano solo su bold-curie.
+- Notte: `notte.js` decide quando e quanto; la luce a quell'ora la calcola `luce.js`, quando c'è.
+- `officina.js` è degli impianti: quello degli edifici prende un altro nome.
+- Ordine di unione previsto: lavori in casa, gente e caschi, sci e scarponi, animali, armi, stanchezza, storia, luce, edifici.
+
 ## Regole comuni
+- **Non si perde lavoro di nessuno.** Se due chat hanno fatto la stessa cosa, si confrontano le due versioni fianco a fianco, il meglio di ognuna finisce in una sola e si toglie solo ciò che è davvero ripetuto. Prima di ogni unione o cancellazione si salva e si carica il proprio ramo; nella richiesta di unione, una riga per ogni scelta.
 - Un aspetto solo per tutti: su PC più fine, sui telefoni forti quasi uguale, sui deboli più leggero. I numeri in una tabella per livello.
 - File condivisi (`main.js`, `scena.js`, `aperto.js`, `mondo.js`): poche righe d'aggancio, il resto nei propri file.
 - Nomi dei file nuovi: guardare prima che nessun altro ramo li usi già.
