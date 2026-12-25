@@ -55,6 +55,12 @@ In copertina c’è solo «Entra», che porta nel mondo aperto di Racines. La Sc
 
 **Gare** (`src/gare-aperte.js`, `src/fantasma.js`): conto alla rovescia, porte e tempi secondo il livello, due parziali, pista chiusa agli altri. La prima volta corri contro un rivale che vale la medaglia dopo la tua, poi contro la tua discesa migliore. Una mano in alto all'arrivo: si riparte.
 
+**Storia e incontri** (solo nel mondo aperto): chi ti cerca ha sopra un fascio di luce (oro la storia, azzurro i lavoretti), è sulla cartina e la freccia della guida ci porta. Dodici missioni in tre atti, tre finali e i lavoretti che si ripetono sempre diversi; ognuna insegna un pezzo di tecnica che serve nella gara finale. Una alla volta, si lascia con la ✕ e si può sempre rifiutare. Gli sciatori fermi ti salutano, chiedono aiuto, ti prendono in giro coi tuoi numeri veri, o litigano; si ricordano di te. Si risponde piegandosi a destra o a sinistra (sì e no), si chiama qualcuno salutandolo con la mano.
+- Contenuto: `src/trama.js` (missioni, battute, lavoretti), `src/incontri.js` (cosa può capitare e ogni quanto), `src/personaggi.js` (facce, vestiti, voci: tutti inventati).
+- Regole, senza grafica: `src/copione.js` (chi parla e quando), `src/dialogo.js`, `src/storia.js` (salvata in `io.trama`), `src/imprese.js` (le prove), `src/comparse.js`, `src/vie.js`. Per questo `node prove/storia.mjs` gioca tutta la storia in dieci secondi, senza browser.
+- Scena: `src/palco.js` tiene insieme `src/attori.js` (corpi e gesti), `src/volti.js` (labbra, occhi, denti, barbe), `src/regia.js` (camera e sottotitoli), `src/scenografia.js` (oggetti, notte, valanga, fari), `src/figure.js`.
+- Foto: `node prove/scatti-storia.mjs cartella tutte t,d,g`; volti da vicino: `node prove/volti.mjs cartella`.
+
 **Guida** (`src/guida.js`): rete di piste e impianti, una meta sola alla volta con freccia e metri. Chi resta fermo o fuori pista viene riportato. `src/aiuto.js` rende le cose più facili dopo ogni caduta e torna indietro sciando bene. `src/primi-passi.js` insegna i sei gesti la prima volta.
 
 ## Ritardo
@@ -83,7 +89,7 @@ Provato con un attore 3D dagli angoli noti ripreso da una finta fotocamera (`pro
 
 ## Prove
 
-Senza server: `node prove/maestro.mjs` (posture sbagliate, una correzione giusta) e `node prove/progressi.mjs`. Con il server: `node prove/guida.mjs` (guida, fantasma, aiuto, Giganti di Pietra, medaglie; `SOLO=guida|fantasma|aiuto|giganti|gare` per una parte sola).  `node prove/mano.mjs` prova il gesto che salta la salita.
+Senza server: `node prove/storia.mjs` (la storia intera fino a ogni finale, sbagliando, riprovando, lasciando a metà, con salvataggi rotti), `node prove/maestro.mjs` (posture sbagliate, una correzione giusta) e `node prove/progressi.mjs`. Con il server: `node prove/guida.mjs` (guida, fantasma, aiuto, Giganti di Pietra, medaglie; `SOLO=guida|fantasma|aiuto|giganti|gare` per una parte sola).  `node prove/confini.mjs` controlla che storia e incontri restino nel mondo aperto. `node prove/mano.mjs` prova il gesto che salta la salita.
 
 `node prove/misure.mjs` (misure, maestro, fisica). Mondo aperto, con il server acceso: `node prove/aperto.mjs`, `prove/giro.mjs o:Saxner r:Kalcheralm`, `prove/fluido.mjs`, `prove/costi.mjs`. Con il server acceso: `node prove/tara.mjs`, `node prove/interprete.mjs errori|profilo|misura|demo`.
 
