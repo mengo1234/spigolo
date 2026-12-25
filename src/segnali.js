@@ -4,17 +4,17 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { tinto } from './oggetti.js'
 
-const DISEGNI = {
+export const DISEGNI = {
   gara: (c) => { c.fillRect(46, 30, 7, 70); c.beginPath(); c.moveTo(53, 32); c.lineTo(96, 46); c.lineTo(53, 62); c.fill() },
   arrivo: (c) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2 === 0) c.fillRect(36 + i * 14, 36 + j * 14, 14, 14) },
   porta: (c) => { c.beginPath(); c.moveTo(34, 46); c.lineTo(94, 46); c.lineTo(64, 90); c.fill() },
   stella: (c) => { c.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, r = i % 2 ? 14 : 36; c.lineTo(64 + Math.sin(a) * r, 64 - Math.cos(a) * r) } c.fill() },
   parco: (c) => { c.beginPath(); c.moveTo(28, 90); c.quadraticCurveTo(70, 86, 92, 46); c.lineTo(92, 90); c.fill(); c.beginPath(); c.arc(58, 40, 11, 0, 7); c.fill() },
 }
-const COLORI = { gara: '#d3231f', arrivo: '#0b2a52', porta: '#f2601d', stella: '#e0a100', parco: '#5b2bc4' }
+export const COLORI = { gara: '#d3231f', arrivo: '#0b2a52', porta: '#f2601d', stella: '#e0a100', parco: '#5b2bc4' }
 
 /** Un bollino che resta grande uguale da qualsiasi distanza. */
-function bollino(tipo) {
+export function bollino(tipo) {
   const tela = document.createElement('canvas'); tela.width = 128; tela.height = 172
   const t = new THREE.CanvasTexture(tela); t.colorSpace = THREE.SRGBColorSpace
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, sizeAttenuation: false }))
@@ -34,8 +34,8 @@ function bollino(tipo) {
 }
 
 export class Segnali {
-  constructor({ scena, altezza, gare, sorprese }) {
-    Object.assign(this, { scena, altezza, gare, sorprese }); this.t = 0
+  constructor({ scena, altezza, gare, sorprese, altre = [] }) {
+    Object.assign(this, { scena, altezza, gare, sorprese, altre }); this.t = 0
     const metti = (tipo) => { const b = bollino(tipo); b.visible = false; scena.add(b); return b }
     this.partenze = gare.lista.map(() => metti('gara'))
     this.stelle = sorprese.stelle.map(() => metti('stella'))
@@ -52,6 +52,7 @@ export class Segnali {
       M.push({ x, z, y: this.altezza(x, z) + 0.9, volo: false })
     }
     for (const r of this.sorprese.parco) for (const [d, alto] of [[4, 2], [7.5, 2.6], [11, 2]]) { const x = r.x + r.tx * (2.75 + d), z = r.z + r.tz * (2.75 + d); M.push({ x, z, y: this.altezza(x, z) + alto, volo: true }) }
+    M.push(...this.altre) // quelle dei percorsi segreti
     this.monete = M
     // disco sottile, bordo in rilievo e stella in mezzo: si capisce che è una moneta anche di taglio
     const stella = new THREE.Shape()
@@ -74,16 +75,17 @@ export class Segnali {
   passo(dt, d) {
     this.t += dt
     let prese = 0
-    const P = this.p
+    const P = this.p; let k = 0 // alla scheda grafica solo le monete vicine
     this.monete.forEach((m, i) => {
       const l = Math.hypot(d.x - m.x, d.z - m.z)
       if (!m.presa && l < 1.7 && !d.caduta && Math.abs((d.y ?? m.y - 0.9) + 0.9 - m.y) < (m.volo ? 1.6 : 1.4)) { m.presa = this.t; prese++ }
       if (m.presa && this.t - m.presa > 60 && l > 120) m.presa = 0
-      const via = m.presa || l > 260
-      const grande = via ? 0 : 1 + Math.max(0, l - 60) / 260
-      P.position.set(m.x, m.y + 0.08 * Math.sin(this.t * 4 + i), m.z); P.rotation.set(0, this.t * 3 + i * 0.5, 0); P.scale.setScalar(grande); P.updateMatrix(); this.disco.setMatrixAt(i, P.matrix)
-      P.position.set(m.x, m.suolo, m.z); P.quaternion.copy(m.piatto); P.scale.setScalar(grande * (m.volo ? 0.8 : 1 + 0.1 * Math.sin(this.t * 4 + i))); P.updateMatrix(); this.alone.setMatrixAt(i, P.matrix)
+      if (m.presa || l > 260) return
+      const grande = 1 + Math.max(0, l - 60) / 260
+      P.position.set(m.x, m.y + 0.08 * Math.sin(this.t * 4 + i), m.z); P.rotation.set(0, this.t * 3 + i * 0.5, 0); P.scale.setScalar(grande); P.updateMatrix(); this.disco.setMatrixAt(k, P.matrix)
+      P.position.set(m.x, m.suolo, m.z); P.quaternion.copy(m.piatto); P.scale.setScalar(grande * (m.volo ? 0.8 : 1 + 0.1 * Math.sin(this.t * 4 + i))); P.updateMatrix(); this.alone.setMatrixAt(k++, P.matrix)
     })
+    this.disco.count = this.alone.count = k
     this.disco.instanceMatrix.needsUpdate = this.alone.instanceMatrix.needsUpdate = true
 
     const mostra = (b, x, z, su, max) => { const l = Math.hypot(d.x - x, d.z - z); b.visible = l > 14 && l < max; if (b.visible) { b.position.set(x, this.altezza(x, z) + su, z); b.userData.metri(l); b.material.opacity = Math.min(1, (max - l) / (max * 0.25) + 0.25) } }

@@ -89,7 +89,7 @@ export class AltriSciatori {
       g.add(tronco); g.visible = false; this.scena.add(g)
       const C = this.F.corporatura(i, corpo)
       this.lista.push({
-        g, corpo: tronco, maglie, i, vero: corpo, forma: 'scia', tavola: !!C.tavola, bimbo: !!C.bimbo,
+        g, corpo: tronco, maglie, i, taglia: corpo, forma: 'scia', tavola: !!C.tavola, bimbo: !!C.bimbo,
         ruolo: i < this.quanti ? 'scia' : i < this.quanti + DA_FERMI ? 'gruppo' : i === this.quanti + DA_FERMI ? 'maestro' : 'allievo',
         stato: 'scia', vivo: false, giu: 0, q: null, pesi: new Float32Array(QUANTE_FERMO), t: 0, ritmo: 0.78 + ((i * 0.618) % 1) * 0.5,
       })
@@ -101,7 +101,7 @@ export class AltriSciatori {
   vestiForma(n, forma) {
     if (n.forma === forma) return
     n.forma = forma
-    n.maglie.forEach((o, k) => { o.geometry = this.F.figura(n.i, k, n.vero, forma === 'ferma')[0]; o.updateMorphTargets() })
+    n.maglie.forEach((o, k) => { o.geometry = this.F.figura(n.i, k, n.taglia, forma === 'ferma')[0]; o.updateMorphTargets() })
   }
 
   pesi(n, w) { for (const o of [n.maglie[1], n.maglie[2]]) o.morphTargetInfluences.splice(0, w.length, ...w) }
@@ -188,8 +188,9 @@ export class AltriSciatori {
     const v = liv === 0 ? fra(2.6, 4) : liv === 1 ? fra(5, 7.8) : fra(8.6, 11.8)
     const amp = P.w * (liv === 0 ? fra(0.2, 0.3) : liv === 1 ? fra(0.13, 0.23) : fra(0.09, 0.17))
     const onda = liv === 0 ? fra(34, 48) : liv === 1 ? fra(24, 36) : fra(20, 30)
-    Object.assign(n, { vivo: true, stato: 'scia', q: P, qi: q, s, liv, v, amp, onda, fase: Math.random() * 6.28, giu: 0, protesta: 0, t: 0, visto: null, basso: liv === 2 ? 0.55 : liv === 1 && n.i % 3 === 0 ? 0.3 : 0 })
+    Object.assign(n, { vivo: true, stato: 'scia', fermo: false, q: P, qi: q, s, liv, v, amp, onda, fase: Math.random() * 6.28, giu: 0, protesta: 0, t: 0, visto: null, basso: liv === 2 ? 0.55 : liv === 1 && n.i % 3 === 0 ? 0.3 : 0 })
     if (n.ruolo === 'maestro') Object.assign(n, { v: 3.3, amp: P.w * 0.24, onda: 34, basso: 0 })
+    n.di = n.v
     n.corpo.scale.x = 1; if (n.fum) n.fum.visible = false
   }
 
@@ -250,7 +251,7 @@ export class AltriSciatori {
 
   fermati(n, x, z, yaw, fai, frena = 0) {
     this.vestiForma(n, 'ferma')
-    Object.assign(n, { stato: 'fermo', fai, vc: 0, t: 0 })
+    Object.assign(n, { stato: 'fermo', fai, vc: 0, vero: 0, fermo: true, t: 0 })
     n.pesi.fill(0); this.posa(n, x, z, yaw, n.tavola ? 0.065 : 0.035)
     if (frena) { n.pesi[frena] = 1; this.muoviFermo(n, 0.02) } // dalla frenata ci si raddrizza, senza scatti
     else { if (fai === 'seduto') n.pesi[FERMO.seduto] = 1; this.muoviFermo(n, 1) }
@@ -371,8 +372,10 @@ export class AltriSciatori {
     const avanti = dx * tx + dz * tz, fianco = dx * tz - dz * tx, lat = this.lat(n, n.s)
     if (avanti > 0 && avanti < 9 && Math.abs(fianco) < 2.2 && (d.v ?? 0) < n.vc) n.scarto += (fianco > 0 ? -1 : 1) * dt * 3.5
     else n.scarto *= 1 - Math.min(1, dt * 0.6)
+    if (n.di !== n.v) { n.di = n.v; n.vc = n.v } // chi gli cambia il passo da fuori (le prove delle palle di neve) lo vede subito
     n.vc += (cede - n.vc) * Math.min(1, dt * (cede < n.vc ? 2.4 : 0.9))
     n.s += n.vc * dt
+    n.vero = n.vc
     const [bx, bz] = this.dove(n, n.s + 1.2)
     let yaw = Math.atan2(bx - x, bz - z)
     // la curva va con la curvatura della traiettoria (il seno): piena all'apice, piatta al cambio di spigolo

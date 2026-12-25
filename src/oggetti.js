@@ -57,7 +57,7 @@ export function grumo(r, ruvido = 0.06, seme = 0, lati = 24) {
 }
 
 // ───────── La tela di tutte le scritte e le stoffe
-const LARGA = 2048, ALTA = 1536
+const LARGA = 2048, ALTA = 2048
 let tela = null, mappa = null, scaffali = []
 const zone = new Map()
 export function zona(chiave, w, h, disegna) {
