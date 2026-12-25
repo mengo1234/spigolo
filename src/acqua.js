@@ -66,34 +66,35 @@ export const ACQUA = {
         const chiave = Math.floor(x / 900) * 4096 + Math.floor(z / 900); let B = blocchi.get(chiave); if (!B) blocchi.set(chiave, (B = { pos: [], dat: [], idx: [] }))
         if (prima && (libero || prima.libero)) {
           const k = B.pos.length / 3
-          B.pos.push(...prima.qui, ...qui); for (const [t, s] of [[prima.lun, prima.libero], [lun, libero]]) for (const l of [-1, 0, 1]) B.dat.push(l, t, s ? 1 : 0)
+          B.pos.push(...prima.qui, ...qui); for (const [t, s] of [[prima.lun, prima.libero], [lun, libero]]) for (const l of [-1, 0, 1]) B.dat.push(l, t, s ? 1 + w * 1.5 : 0) // il terzo dice anche quant'è larga: l'acqua si increspa in metri veri, non stirata
           for (const c of [0, 1]) B.idx.push(k + c, k + 3 + c, k + c + 1, k + c + 1, k + 3 + c, k + 4 + c)
         }
         prima = { qui, lun, libero }
       }
     }
-    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.010, 0.040, 0.055), roughness: 0.16, metalness: 0, envMapIntensity: 1, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 }); m.userData.insieme = [0, 0]
+    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.020, 0.034, 0.034), roughness: 0.16, metalness: 0, envMapIntensity: 0.42, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 }); m.userData.insieme = [0, 0]
     m.onBeforeCompile = (s) => {
       s.uniforms.uRumore = this.U.uRumore; s.uniforms.uTempo = this.U.uTempo
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 corso; varying vec3 vC, vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=corso; vM=position;')
       // il letto è scavato nella neve: sponde che scendono, un filo di ghiaccio, acqua scura che corre (i sassi li semina massi.js)
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        uniform sampler2D uRumore; uniform float uTempo; varying vec3 vC, vM; float acqua=0., bianco=1.;`)
+        uniform sampler2D uRumore; uniform float uTempo; varying vec3 vC, vM; float acqua=0., bianco=1., largo=1.;`)
         .replace('#include <color_fragment>', `#include <color_fragment>
-          vec4 r1=texture2D(uRumore,vec2(vC.y/150.,.31)), r2=texture2D(uRumore,vec2(vC.y/23.,vC.x*.21+.6)), r3=texture2D(uRumore,vM.xz/5.3);
+          largo=max(vC.z-1.,.6); vec4 r1=texture2D(uRumore,vec2(vC.y/150.,.31)), r2=texture2D(uRumore,vec2(vC.y/23.,vC.x*.21+.6)), r3=texture2D(uRumore,vM.xz/5.3);
           float a=abs(vC.x+(r1.b-.5)*.5)+(r2.r-.5)*.55+(r1.g-.5)*.4+(r3.r-.5)*.10;
           float scoperto=smoothstep(.36,.5,r1.r+(r2.g-.5)*.35);                 // i ponti di neve
           a+=(1.-scoperto)*.5;
           acqua=(1.-smoothstep(.30,.325,a)); float gelo=(1.-smoothstep(.34,.40,a))*(1.-acqua), conca=1.-smoothstep(.36,.72,a);
-          float schiuma=smoothstep(.60,.78,texture2D(uRumore,vec2(vC.y/3.1-uTempo*.42,vC.x*.9)).g*.6+r3.b*.5);
-          vec3 letto=mix(mix(diffuseColor.rgb,vec3(.10,.085,.06),.45*r3.a),vec3(.55,.64,.70),schiuma*.55);
+          float schiuma=smoothstep(.60,.78,texture2D(uRumore,vec2(vC.y/5.2-uTempo*.30,vC.x*largo/2.4)).g*.62+texture2D(uRumore,vec2(vC.y/1.9-uTempo*.62,vC.x*largo/.8)).b*.42);
+          vec3 letto=mix(mix(diffuseColor.rgb,vec3(.085,.075,.055),.55*r3.a),vec3(.62,.68,.71),schiuma*.65);
           // la sponda non ha un colore suo: è solo l'ombra azzurra della conca, così si fonde con qualunque neve
-          diffuseColor.rgb=mix(mix(vec3(.03,.09,.24),vec3(.50,.62,.70),gelo),letto,acqua); bianco=1.-acqua*(1.-schiuma*.6);
+          diffuseColor.rgb=mix(mix(vec3(.03,.09,.24),vec3(.62,.70,.76),gelo),letto,acqua); bianco=1.-acqua*(1.-schiuma*.6);
           diffuseColor.a=max(max(acqua*.95,gelo*.75),conca*conca*.50)*step(.5,vC.z)*(1.-smoothstep(.86,1.,abs(vC.x)))*scoperto;`)
+        .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,mix(vec3(dot(outgoingLight,vec3(.3,.6,.1))),outgoingLight,.30)*vec3(.50,.55,.54),acqua*(1.-bianco)); // fra le sponde l\'acqua specchia neve e ombra, non il cielo aperto\n#include <opaque_fragment>')
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.86,bianco);')
         .replace('#include <normal_fragment_maps>', `
           { normal=normalize(vNormal); // il nastro guarda sempre in su, da qualunque parte giri
-            vec2 w=(texture2D(uRumore,vec2(vC.y/2.3-uTempo*.5,vC.x*1.2)).rg+texture2D(uRumore,vec2(vC.y/1.1-uTempo*.8,vC.x*2.1)).ba-1.)*.35*acqua; normal=normalize(normal+(viewMatrix*vec4(w.x,0.,w.y,0.)).xyz); }`)
+            vec2 w=(texture2D(uRumore,vec2(vC.y/3.4-uTempo*.36,vC.x*largo/1.9)).rg+texture2D(uRumore,vec2(vC.y/1.3-uTempo*.72,vC.x*largo/.7)).ba-1.)*.16*acqua; normal=normalize(normal+(viewMatrix*vec4(w.x,0.,w.y,0.)).xyz); }`)
     }
     for (const B of blocchi.values()) {
       if (!B.idx.length) continue
