@@ -25,7 +25,7 @@ function neveAttorno(ap) {
   const m = ap.materialeNeve(); m.vertexColors = true; m.transparent = true; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2
   // nella neve portata dal vento non spuntano né sassi né erba: solo dove il manto sfuma in quello del pendio
   const prima = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { prima?.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', '{ float ap_=diffuseColor.a, sf_=texture2D(uRumore,vM.xz/1.9).g*.6+texture2D(uRumore,vM.zx/.47).r*.4; diffuseColor.a=clamp(ap_+(sf_-.5)*4.4*ap_*(1.-ap_),0.,1.); }\n#include <roughnessmap_fragment>') // il bordo si sfrangia, non segue i triangoli
-    s.fragmentShader = s.fragmentShader.replace('if(roccia>.004){', 'float fresca=smoothstep(.25,.8,vColor.a); roccia*=1.-fresca;\n          if(roccia>.004){').replace('float dosso=', 'float dosso=(1.-smoothstep(.25,.8,vColor.a))*') }
+    s.fragmentShader = s.fragmentShader.replace('if(aspro>.075){', 'aspro=0.; if(aspro>.075){') } // neve riportata: per quanto ripida, sotto non affiora roccia
   m.customProgramCacheKey = () => 'neveAttorno'; return (ap.matAttorno = m)
 }
 
@@ -96,6 +96,65 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
   yield; const M = new THREE.Mesh(g, neveAttorno(ap)); M.receiveShadow = true; M.renderOrder = -1; G.add(M)
   if (sentieri.length) { const s = vialetti(sentieri, (x, z) => forma(x, z).y); s.position.set(o.x, o.y, o.z); s.rotation.y = o.rot; G.add(s) }
   return G
+}
+/** Neve ammucchiata al piede delle cose: è lo stesso manto del terreno (stesso materiale, stessa trama, stessa quota), solo più alto
+ *  vicino all'oggetto, e verso fuori sfuma fino a sparire. Così non c'è un bordo che lo stacca.
+ *  posti: [{ x, z, r (raggio dell'oggetto), alto = .4, largo = 1.6, zoccolo: [raggio, altezza] di un basamento da coprire anche a valle }]. Torna una maglia per ogni zona di 200 m, da aggiungere alla scena. */
+export function cumuli(ap, posti) {
+  const zone = new Map(), terreno = disegnato(ap), LATI = 22, GIRI = [0, 0.1, 0.24, 0.42, 0.64, 0.84, 1], p = {}
+  for (const q of posti) { const k = Math.floor(q.x / 200) + ',' + Math.floor(q.z / 200); if (!zone.has(k)) zone.set(k, []); zone.get(k).push(q) }
+  return [...zone.values()].map((L) => {
+    const P = [], C = [], D = [], I = []
+    for (const { x, z, r, alto = 0.4, largo = 1.6, zoccolo } of L) {
+      const b0 = P.length / 3, centro = terreno(x, z), giro = x * 0.7 + z * 1.3
+      GIRI.forEach((t, j) => { for (let i = 0; i < LATI; i++) {
+        const a = i / LATI * 6.2832, c = Math.cos(a), s = Math.sin(a), contro = 0.5 + 0.5 * (c * -0.8 + s * 0.6) // il vento da ponente ammucchia da una parte e scava dall'altra
+        const R = r * 0.8 + t * largo * (0.8 + 0.5 * contro + 0.16 * Math.sin(a * 2 + giro) + 0.10 * Math.sin(a * 3 - giro * 2)), X = x + c * R, Z = z + s * R
+        const h = alto * (0.45 + 0.75 * contro + 0.15 * Math.sin(a * 3 + giro)) * (1 - liscio(0.02, 0.95, t)) * (1 - 0.25 * (1 - liscio(0, 0.12, t)))
+        const T = terreno(X, Z), piena = zoccolo ? centro + zoccolo[1] - Math.max(0, R - zoccolo[0]) * 0.95 - T : 0, Y = Math.max(h, piena * (1 - liscio(0.9, 1, t)))
+        P.push(X, T + 0.012 + Y, Z); const b = 1 - 0.20 * (1 - liscio(0, 0.22, t)); C.push(b, b, 0.86 * b + 0.14, Math.max(1 - liscio(0.42, 0.97, t), liscio(0.02, 0.10, Y)) * (1 - liscio(0.9, 1, t)))
+        ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
+      } })
+      for (let j = 0; j + 1 < GIRI.length; j++) for (let i = 0; i < LATI; i++) { const a = b0 + j * LATI + i, b = b0 + j * LATI + (i + 1) % LATI, c = a + LATI, d = b + LATI; I.push(a, b, c, b, d, c) }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('dati', new THREE.Float32BufferAttribute(D, 3)); g.setIndex(I); g.computeVertexNormals()
+    const m = new THREE.Mesh(g, neveAttorno(ap)); m.receiveShadow = true; m.renderOrder = -1; m.matrixAutoUpdate = false; g.computeBoundingSphere(); const s = g.boundingSphere; m.userData.centro = [s.center.x, s.center.z, s.radius]; return m
+  })
+}
+/** I mucchi disegnati da chi costruisce una stazione (forma sua), rifatti col manto del terreno: stessa trama, stessa luce, bordi che sfumano. */
+export function mucchi(ap, S) {
+  const L = S.userData.mucchi; if (!L) return null
+  const P = [], C = [], D = [], I = [], terreno = disegnato(ap), c = Math.cos(S.rotation.y), s = Math.sin(S.rotation.y), p = {}
+  for (const { n, m, punto, pieno } of L) {
+    const b0 = P.length / 3, giu = [punto(0, 0), punto(0, 1), punto(1, 0)], gira = (giu[1][2] - giu[0][2]) * (giu[2][0] - giu[0][0]) - (giu[1][0] - giu[0][0]) * (giu[2][2] - giu[0][2]), g2 = [punto(n - 1, 1), punto(n - 1, 2), punto(n, 1)], verso = gira || (g2[1][2] - g2[0][2]) * (g2[2][0] - g2[0][0]) - (g2[1][0] - g2[0][0]) * (g2[2][2] - g2[0][2])
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) {
+      const [x, y, z] = punto(i, j), X = S.position.x + x * c + z * s, Z = S.position.z - x * s + z * c, Y = S.position.y + y, T = terreno(X, Z), k = pieno(i, j)
+      P.push(X, Math.max(Y, T + 0.012), Z); C.push(1, 1, 1, liscio(0.02, 0.6, k) * liscio(0, 0.05, Y - T + 0.03)); ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
+    }
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = b0 + i * (m + 1) + j, b = a + 1, d = a + m + 1, e = d + 1; if (verso > 0) I.push(a, b, d, b, e, d); else I.push(a, d, b, b, d, e) }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('dati', new THREE.Float32BufferAttribute(D, 3)); g.setIndex(I); g.computeVertexNormals()
+  const M = new THREE.Mesh(g, neveAttorno(ap)); M.receiveShadow = true; M.renderOrder = -1; M.matrixAutoUpdate = false; delete S.userData.mucchi; return M
+}
+/** Scarpate sotto un muro lungo (i sostegni della strada): il terreno lì è a denti, perché fra due tornanti la maglia non ha posto per
+ *  scendere. La neve li riempie: lungo il muro la quota è quella dei denti più alti, lisciata, e verso fuori torna al terreno.
+ *  file: [[{ x, z, nx, nz (verso fuori), y (la strada sopra), posto (metri liberi) }]]. */
+export function scarpate(ap, file) {
+  const terreno = disegnato(ap), RIGHE = [-0.12, 0.35, 0.9, 1.6, 2.5, 3.6, 4.9, 6.2], p = {}
+  return file.map((fila) => {
+    const col = []; fila.forEach((a, k) => { const b = fila[k + 1]; for (let j = 0; j < (b ? 4 : 1); j++) { const t = j / 4, o = {}; for (const c of ['x', 'z', 'nx', 'nz', 'y', 'posto']) o[c] = b ? a[c] + (b[c] - a[c]) * t : a[c]; col.push(o) } })
+    const n = col.length, P = [], C = [], D = [], I = [], quote = RIGHE.map((d) => col.map((c) => terreno(c.x + c.nx * d, c.z + c.nz * d)))
+    const colma = quote.map((q) => { const alto = q.map((_, k) => { let m = -1e9; for (let j = Math.max(0, k - 3); j <= Math.min(n - 1, k + 3); j++) m = Math.max(m, q[j]); return m }); return alto.map((_, k) => { let t = 0, w = 0; for (let j = Math.max(0, k - 5); j <= Math.min(n - 1, k + 5); j++) { const g = 6 - Math.abs(j - k); t += alto[j] * g; w += g } return t / w }) })
+    RIGHE.forEach((d, r) => col.forEach((c, k) => {
+      const largo = Math.min(RIGHE.at(-1), c.posto), u = Math.min(1, Math.max(0, d) / largo), capo = liscio(0, 3, Math.min(k, n - 1 - k)), T = quote[r][k], X = c.x + c.nx * d, Z = c.z + c.nz * d
+      const su = Math.max(0, Math.min(colma[r][k] + 0.16, c.y + 0.3) - T) * (1 - liscio(0.35, 1, u)) * capo, b = 1 - 0.16 * (1 - liscio(0, 0.9, d))
+      P.push(X, T + 0.012 + su, Z); C.push(b, b, 0.86 * b + 0.14, (1 - liscio(0.7, 0.98, u)) * capo); ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
+    }))
+    for (let r = 0; r + 1 < RIGHE.length; r++) for (let k = 0; k + 1 < n; k++) { const a = r * n + k, b = a + 1, c = a + n, d = c + 1, v = col[k], w = col[k + 1]; if ((w.x - v.x) * v.nz - (w.z - v.z) * v.nx > 0) I.push(a, b, c, b, d, c); else I.push(a, c, b, b, c, d) }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('dati', new THREE.Float32BufferAttribute(D, 3)); g.setIndex(I); g.computeVertexNormals()
+    let su = 0; const N = g.attributes.normal; for (let k = 0; k < N.count; k++) su += N.getY(k); if (su < 0) { for (let k = 0; k < I.length; k += 3) [I[k], I[k + 1]] = [I[k + 1], I[k]]; g.setIndex(I); g.computeVertexNormals() }
+    const m = new THREE.Mesh(g, neveAttorno(ap)); m.receiveShadow = true; m.renderOrder = -1; m.matrixAutoUpdate = false; g.computeBoundingSphere(); const s = g.boundingSphere; m.userData.centro = [s.center.x, s.center.z, s.radius]; return m
+  })
 }
 /** Nastri con le impronte, stesi sulla neve. */
 export function vialetti(sentieri, quota) {

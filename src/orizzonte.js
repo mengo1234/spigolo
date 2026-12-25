@@ -13,6 +13,15 @@ export function cartaOrizzonte(url) {
   const t = new THREE.TextureLoader().load(url); t.flipY = false; t.wrapS = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8
   return t
 }
+/** La quota in un punto qualsiasi fra 12,8 e 60 km (serve alle ombre che le catene si fanno fra loro). */
+export function quotaOrizzonte(O, h0) {
+  const { giro, passi, lato, fuori, q } = O
+  return (x, z) => {
+    const r = Math.max(1, Math.hypot(x, z)), d = lato * r / Math.max(Math.abs(x), Math.abs(z), 1e-6), v = Math.min(passi - 1.001, Math.max(0, Math.log(r / d) / Math.log(fuori / d) * (passi - 1))), u = (Math.atan2(z, x) / (2 * Math.PI) + 1) % 1 * giro
+    const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, Q = (n, m) => q[(j + m) * giro + (i + n) % giro]
+    return (Q(0, 0) * (1 - a) + Q(1, 0) * a) * (1 - b) + (Q(0, 1) * (1 - a) + Q(1, 1) * a) * b - 200 - h0
+  }
+}
 /** Le maglie, a spicchi per non disegnare quelli alle spalle. quotaBordo: la quota del quadrato vero, a cui ci si attacca. */
 export function* maglieOrizzonte(O, h0, quotaBordo, materiale, SPICCHI = 16) {
   const { giro, passi, lato, fuori, q, vede } = O, si = (k) => vede[k >> 3] >> (7 - (k & 7)) & 1, CUCE = 7

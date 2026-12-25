@@ -43,7 +43,11 @@ CLASSI.vetro.onBeforeCompile = (s) => {
       float u=dot(vPst,tg), dentroU=u+dot(vv,tg)/max(.15,-dot(vv,nn))*2.4, dentroY=vPst.y+vv.y/max(.15,-dot(vv,nn))*2.4; vec2 stanza=vec2(floor(dentroU/3.1),floor(dentroY/2.9)), q=vec2(fract(dentroU/3.1),fract(dentroY/2.9));
       vec3 fondo=mix(vec3(.018,.024,.032),vec3(.075,.08,.085),smoothstep(.1,.9,q.y)); fondo+=vec3(.5,.36,.2)*step(.45,hW(stanza))*smoothstep(.32,.0,length((q-vec2(.5,.93))*vec2(1.,2.4)))*.9; fondo*=.75+.5*smoothstep(.47,.5,abs(q.x-.5));
       vec3 cielo=rr.y>0.?mix(vec3(.72,.8,.9),vec3(.2,.4,.72),smoothstep(0.,.6,rr.y)):vec3(.62,.69,.8); float fr=.13+.87*pow(1.-max(0.,-dot(vv,nn)),4.);
-      outgoingLight=mix(fondo*(.6+diffuseColor.rgb*2.),cielo*.85,fr)+reflectedLight.directSpecular*.6; }
+      float ora_=1.;
+      #ifdef USE_FOG
+      ora_=uGiorno.x; fondo=mix(fondo,vec3(.62,.42,.20)*(.35+.65*q.y)*step(.35,hW(stanza+3.)),uGiorno.w*.8); // di giorno riflette il cielo, di sera dentro c'è la luce accesa
+      #endif
+      outgoingLight=mix(fondo*(.6+diffuseColor.rgb*2.),cielo*.85*ora_,fr)+reflectedLight.directSpecular*.6; }
 #include <opaque_fragment>`)
 }
 CLASSI.vetro.customProgramCacheKey = () => 'finestra'
@@ -65,7 +69,7 @@ export function neveSmossa() {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { float d=length(vViewPosition), k=1.-smoothstep(10.,45.,d); if(k>.01){ vec2 q=vMondo.xz*2.6; float e=.08, g=gN(q); vec2 r=vec2(gN(q+vec2(e,0.))-g,gN(q+vec2(0.,e))-g)/e*.16; q*=3.1; g=gN(q); r+=vec2(gN(q+vec2(e,0.))-g,gN(q+vec2(0.,e))-g)/e*.1;
         normal=normalize(normal-(viewMatrix*vec4(r.x,0.,r.y,0.)).xyz*k); } }`)
-      .replace('#include <opaque_fragment>', 'outgoingLight+=vec3(.015,.035,.07)*(1.-smoothstep(0.,.45,dot(reflectedLight.directDiffuse,vec3(.33))));\n#include <opaque_fragment>')
+      .replace('#include <opaque_fragment>', '#ifdef USE_FOG\nif(uInsieme<.5)\n#endif\noutgoingLight+=vec3(.015,.035,.07)*(1.-smoothstep(0.,.45,dot(reflectedLight.directDiffuse,vec3(.33))));\n#include <opaque_fragment>')
   }
   m.customProgramCacheKey = () => 'neve-smossa'; return m
 }
@@ -148,24 +152,26 @@ export function cantiere(sito = {}) {
     /** Plinto di cemento: scende sotto la neve, quindi non resta mai sospeso; attorno la neve ci si appoggia. */
     plinto(x, z, w, d, h = 0.35, neve = 0.22) { const s = C.suolo(x, z); C.add([[scatola(w, h + 1.6, d, 0.07), x, s + h / 2 - 0.8, z]], C.cemento); C.cumulo(x, z, w + 1.9, d + 1.9, neve + 0.14); C.blocco(x, z, w, d) },
     /** Neve accumulata: un dosso irregolare che muore sul terreno. */
+    /** Un mucchio di neve: nel mondo aperto è fatto dello stesso manto del terreno e sfuma ai bordi (mucchi() in appoggio.js); altrove è una maglia sua. */
+    mucchio(n, m, punto, pieno) { if (sito.manto) (G.userData.mucchi ??= []).push({ n, m, punto, pieno }); else C.add([[griglia(n, m, punto)]], C.neve, false) },
     cumulo(x, z, w, d, h, seme = x * 3.1 + z) {
       // a raggiera: gli anelli stanno fitti sul bordo, dove si vede, e l'orlo muore tondo nella neve invece che a spigoli
       const n = w + d > 7 ? 36 : 26, R = [0, 0.32, 0.56, 0.73, 0.86, 0.95, 1.05], H = [1, 1, 0.9, 0.56, 0.24, 0.07, -0.05]
-      C.add([[griglia(R.length - 1, n, (i, j) => {
+      C.mucchio(R.length - 1, n, (i, j) => {
         const a = -(j % n) / n * 2 * PI, c = Math.cos(a), s = Math.sin(a), r = R[i] / (Math.abs(c) ** 2.8 + Math.abs(s) ** 2.8) ** (1 / 2.8) * (1 + 0.09 * Math.sin(a * 3 + seme) + 0.055 * Math.sin(a * 7 + seme * 2) + 0.03 * Math.sin(a * 13 + seme * 5))
         const px = x + c * r * w / 2, pz = z + s * r * d / 2
         return [px, C.suolo(px, pz) - (i > 5 ? 0.06 : 0) + h * H[i] * (0.84 + 0.16 * Math.sin(px * 3.1 + seme) * Math.cos(pz * 2.7)), pz]
-      })]], C.neve, false)
+      }, (i) => H[i])
     },
     /** La neve spinta dal gatto lungo un bordo. */
     banco(punti, w = 1.3, h = 0.4) { // un argine solo, irregolare, che muore ai capi e sui fianchi
       const Q = []; punti.forEach(([bx, bz], i) => { if (!i) return Q.push([bx, bz]); const [ax, az] = punti[i - 1], n = Math.max(2, Math.round(Math.hypot(bx - ax, bz - az) / 0.55)); for (let k = 1; k <= n; k++) Q.push([ax + (bx - ax) * k / n, az + (bz - az) * k / n]) })
       const N = Q.length - 1, seme = punti[0][0] * 1.7 + punti[0][1]
-      C.add([[griglia(N, 8, (i, j) => {
+      C.mucchio(N, 8, (i, j) => {
         const [ax, az] = Q[Math.max(0, i - 1)], [bx, bz] = Q[Math.min(N, i + 1)], L = Math.hypot(bx - ax, bz - az), v = j / 8 * 2 - 1, onda = 0.72 + 0.2 * Math.sin(i * 0.7 + seme) + 0.16 * Math.sin(i * 1.9 + seme * 2) + 0.08 * Math.sin(i * 3.7 + j)
         const capo = smooth(0, 3, i) * smooth(0, 3, N - i), l = v * w * (0.75 + 0.2 * Math.sin(i * 0.45 + seme * 3)) + 0.12 * Math.sin(i * 1.1), x = Q[i][0] + (bz - az) / L * l, z = Q[i][1] - (bx - ax) / L * l
         return [x, C.suolo(x, z) - 0.14 + (h * onda * capo + 0.14) * smooth(1, 0.15, Math.abs(v)) ** 0.9, z]
-      })]], C.neve, false)
+      }, (i, j) => (1 - Math.abs(j / 4 - 1)) * 2)
     },
     steccato(punti, righe = 3, m = C.legno) {
       const pali = [], assi = []; let n = 0; muri.push({ p: punti, tipo: 'legno', alto: 1.15 })

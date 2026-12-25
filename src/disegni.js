@@ -3,6 +3,7 @@
 // uno solo ("muratura") per legni, pietre, tinte, metalli e neve, così un rifugio intero costa una manciata di disegni.
 import { nomeFinto } from './insegne.js'
 import * as THREE from 'three'
+import { aggancia } from './luce.js'
 
 import { ADESSO, fissa } from './edifici-livelli.js'
 import { caso, TAVOLE, STRATI, FOGLI, CASELLE, STAMPA, ritaglio } from './disegni-misure.js'
@@ -34,7 +35,7 @@ function rumore(seme) { const G = new Float32Array(4096); for (let i = 0; i < 40
 function conOpera(m, nome, opera) {
   m.clone = () => {
     const c = THREE.MeshStandardMaterial.prototype.clone.call(m); let f = null, k = null
-    Object.defineProperty(c, 'onBeforeCompile', { configurable: true, get: () => (s, r) => { f?.(s, r); opera(s) }, set: (v) => { f = v } })
+    Object.defineProperty(c, 'onBeforeCompile', { configurable: true, get: () => (s, r) => { f?.(s, r); opera(s); aggancia(c, s) }, set: (v) => { f = v } })
     Object.defineProperty(c, 'customProgramCacheKey', { configurable: true, get: () => () => (k?.() ?? '') + nome, set: (v) => { k = v } })
     return c
   }

@@ -54,7 +54,7 @@ export class Spruzzi {
     g.setAttribute('altro', new THREE.InterleavedBufferAttribute(this.buf, 3, 8)) // seme, tipo, quota della neve
     g.instanceCount = 0
     const m = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, uniforms: { mappa: { value: (forma ??= atlante()) }, uSole: { value: sole.clone() }, uEroe: { value: new THREE.Vector3(0, -1e6, 0) } },
+      transparent: true, depthWrite: false, uniforms: { mappa: { value: (forma ??= atlante()) }, uSole: { value: sole }, uEroe: { value: new THREE.Vector3(0, -1e6, 0) } },
       vertexShader: /* glsl */`
       attribute vec4 centro, moto; attribute vec3 altro; uniform vec3 uSole, uEroe;
       varying vec2 vUv, vGiro, vCella; varying float vA, vH, vContro, vTipo; varying vec3 vL;
