@@ -1,26 +1,94 @@
-// La risalita vissuta da seduti: ci si siede, la barra scende, si prende velocità; la seggiola dondola come un pendolo e batte sulle
-// rulliere dei piloni; la vista passa da fuori al tuo posto e torna fuori per l'arrivo; in cima si rallenta, ci si alza e si scivola via.
-// `S` è giro.salita: { imp, s, velocita }. Qui dentro si aggiungono v, t, scende e quello che serve al dondolio.
+// La risalita come in un film: una decina di secondi in tutto. Ci si siede e si parte, due o tre inquadrature lungo la linea (ogni volta
+// diverse), poi la cima: ci si alza e si scivola via senza stacchi, fino a quando comandi tu. Dentro ogni inquadratura la fune va alla sua
+// velocità vera: fra una e l'altra si salta avanti, con una dissolvenza. Intanto si prepara il terreno della cima (Aperto.fuochi).
+// `S` è giro.salita: { imp, s, velocita }. Con `intera: true` si fa tutta la linea (serve alle prove, che passano su ogni pilone).
 import * as THREE from 'three'
+import { limita } from './corpo.js'
 
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
-const DIST = 2.5, POSTO = 0.27, ALZARSI = 2.1 // secondi per alzarsi e scivolare via
+const DIST = 2.5, POSTO = 0.27
 
-/** Fa avanzare la salita. Restituisce 'cima' quando si riparte con gli sci. */
-export function avanza(S, dt) {
-  const L = S.imp.L, fine = L - 0.8
-  S.t = (S.t ?? 0) + dt
-  if (S.s >= fine) { S.scende = (S.scende ?? 0) + dt; S.v = 1.7; S.s = Math.min(L + 2.2, S.s + 1.7 * dt); return S.scende > ALZARSI ? 'cima' : null }
-  // parte piano dal nastro, accelera, viaggia, e frena per arrivare a passo d'uomo
-  const voluta = S.velocita ? Math.min(S.velocita, Math.sqrt(1.4 + 9 * Math.max(0, S.s - 1.5)), Math.sqrt(2.9 + 8.4 * Math.max(0, fine - S.s))) : 0
-  const prima = S.s; S.v = voluta; S.s += voluta * dt
+// ───────── La via d'uscita in cima, in metri dal capolinea: [di lato (+ dalla parte di chi sale), avanti lungo la linea]
+const USCITE = {
+  'Racines-Giovo': [[3.3, -0.5], [4.6, 0.9], [6.6, 2.6], [7.9, 5.5], [8.2, 10], [8.6, 16], [8.4, 20], [5, 25.6], [-1, 28.2], [-9, 28.3]],
+  Wasserfalleralm: [[2.77, -0.5], [2.8, 4], [2.2, 9], [-2, 13.4], [-9, 14.8], [-16, 12.8], [-24, 7]],
+  Saxner: [[2.77, -0.5], [2.8, 5], [2.7, 13], [1, 20.5], [-3.6, 26], [-10, 28]],
+  'Malga Calice': [[2.77, -0.5], [2.8, 4.5], [2, 10], [-2, 14.4], [-9, 15.4], [-18, 15.2], [-25, 14.4]],
+  Rinneralm: [[2.77, -0.5], [2.8, 4.5], [1.8, 9.6], [-3, 13.2], [-10, 12.4], [-15.6, 7.6], [-18.6, 0], [-19.6, -7]],
+  Enzian: [[2.77, -0.5], [2.8, 4.5], [4, 9.2], [8.6, 14], [15.4, 19.4], [22.7, 27.1]],
+  Blosegg: [[2.77, -0.5], [2.8, 4.5], [1.6, 9.4], [-4, 13], [-12, 11.6], [-19.6, 5], [-24.6, -2.4]],
+}
+/** Una spezzata resa curva e misurata: un punto ogni 25 cm, con la bussola di chi la percorre. */
+class Via {
+  constructor(punti) {
+    const c = new THREE.CatmullRomCurve3(punti.map(([x, z]) => V(x, 0, z)), false, 'centripetal'), n = Math.ceil(c.getLength() / 0.25); this.L = n * 0.25
+    this.p = c.getSpacedPoints(n).map((q) => [q.x, q.z]); this.rot = this.p.map((_, i) => { const a = this.p[Math.max(0, i - 2)], b = this.p[Math.min(n, i + 2)]; return Math.atan2(b[0] - a[0], a[1] - b[1]) })
+  }
+  a(q) { const u = limita(q / 0.25, 0, this.p.length - 1.001), i = Math.floor(u), f = u - i, A = this.p[i], B = this.p[i + 1], g = this.rot[i + 1] - this.rot[i]; return { x: A[0] + (B[0] - A[0]) * f, z: A[1] + (B[1] - A[1]) * f, rot: this.rot[i] + Math.atan2(Math.sin(g), Math.cos(g)) * f, curva: Math.atan2(Math.sin(g), Math.cos(g)) / 0.25 } }
+  /** Verso dove puntare gli sci per restarci sopra; null quando è finita o l'hai lasciata. */
+  mira(x, z) {
+    let m = 25, k = -1; for (let i = this.qui ?? 0, f = Math.min(this.p.length, i + 60); i < f; i++) { const d = (this.p[i][0] - x) ** 2 + (this.p[i][1] - z) ** 2; if (d < m) { m = d; k = i } }
+    if (k < 0 || k + 8 >= this.p.length) return null
+    this.qui = k; const [a, b] = this.p[Math.min(this.p.length - 1, k + 18)]; return Math.atan2(a - x, z - b)
+  }
+}
+/** Dalla seggiola alla pista: la curva che si percorre appena scesi. */
+export function uscita(imp) {
+  return (imp.uscita ??= new Via((USCITE[imp.nome] ?? [[2.77, -0.5], [2.8, 6], [2.8, 16]]).map(([l, s]) => [imp.monte[0] + imp.ux * s + imp.uz * l, imp.monte[1] + imp.uz * s - imp.ux * l])))
+}
+
+// ───────── La scaletta delle inquadrature
+const SERIE = [['sedile', 'pilone', 'valle'], ['fianco', 'sedile', 'alto'], ['sotto', 'sedile', 'pilone'], ['pilone', 'alto', 'sedile'], ['valle', 'sedile', 'sotto'], ['alto', 'fianco', 'sedile']], DURA = { sedile: 2.7, pilone: 2.3, valle: 2.3, fianco: 2.2, alto: 2.4, sotto: 2.3 }
+let turno = Math.floor(Math.random() * SERIE.length)
+function scaletta(imp) {
+  const v = imp.corsa.v, L = imp.L, quali = SERIE[turno++ % SERIE.length].slice(0, L < 1000 ? 2 : 3), out = [{ tipo: 'partenza', da: 1.5, dura: 2.5 }]
+  quali.forEach((tipo, k) => {
+    let da = L * (quali.length === 2 ? [0.34, 0.7][k] : [0.24, 0.5, 0.76][k])
+    if (tipo === 'pilone') { const p = imp.piloni.reduce((a, b) => (Math.abs(b.s - da) < Math.abs(a.s - da) ? b : a)); da = p.s - v * 1.25 }
+    out.push({ tipo, da: limita(da, 30, L - 60), dura: DURA[tipo] * (imp.tipo === 'cabinovia' ? 0.92 : 0.95) })
+  })
+  out.push({ tipo: 'arrivo', da: L - 0.5 - (imp.tipo === 'cabinovia' ? 0.6 : 1.1) }); return out
+}
+/** Si sale: comincia la risalita breve. */
+export const imbarca = (imp) => ({ imp, s: 1.5, velocita: imp.corsa.v, scene: scaletta(imp), k: 0, tk: 0, attesa: 0.15, sciando: true }) // «attesa»: un ultimo fotogramma da sciatore, da cui parte la dissolvenza
+/** Il bottone «salta»: subito l'arrivo. */
+export function saltaSalita(S) { if (S.scene && S.k < S.scene.length - 1) { S.vai = S.scene.length - 1 } else if (!S.scene) S.s = Math.max(S.s, S.imp.L - 1) }
+
+/** Fa avanzare la salita. `d` è la discesa di chi scia. Restituisce 'cima' quando si riparte con gli sci. */
+export function avanza(S, dt, d, M) {
+  const L = S.imp.L, K = S.imp.tipo === 'cabinovia', fine = L - 0.5
+  if (S.attesa) { S.attesa -= dt; if (S.copiata || S.attesa <= 0) { S.attesa = 0; S.sciando = S.copiata = false; S.nuova = true; M?.scalda(tappe(S)) } return null }
+  S.t = (S.t ?? 0) + dt; if (S.via) return scivola(S, dt, d)
+  if (S.scene) {
+    const Q = S.scene, q = Q[S.k]; S.tk += dt
+    if (S.vai === undefined && S.k < Q.length - 1 && S.tk > q.dura && (S.k + 1 < Q.length - 1 || !M || M.pronta(...uscita(S.imp).p[0]) || S.tk > q.dura + 4)) S.vai = S.k + 1 // la cima non è pronta? si resta a guardare il panorama
+    if (S.taglia && (S.copiata || S.tk > (S.tt ??= S.tk + 0.15))) { S.k = S.taglia; S.taglia = S.vai = undefined; S.tt = undefined; S.copiata = false; S.tk = 0; S.s = Q[S.k].da; S.v = Q[S.k].tipo === 'arrivo' ? 1.9 : S.velocita; S.nuova = true; M?.scalda(tappe(S)) } else if (S.vai) S.taglia = S.vai
+  }
+  if (S.s >= fine) { S.via = uscita(S.imp); S.q = 0; S.vs = K ? 1.6 : 1.7; S.scende = 0; S.v = 1.5; return null }
+  // parte piano dal nastro e prende la velocità della fune; in cima arriva a passo d'uomo
+  const spinta = S.intera ? 9 : 2.6, voluta = S.velocita ? Math.min(S.velocita, Math.sqrt(1.4 + spinta * Math.max(0, S.s - 1.5)), Math.sqrt(2.4 + 8.4 * Math.max(0, fine - S.s) * (S.intera ? 1 : 0.12))) : 0
+  const prima = S.s; S.v = S.scene && S.scene[S.k].tipo !== 'partenza' && S.scene[S.k].tipo !== 'arrivo' ? S.velocita : voluta; S.s += S.v * dt
   // i piloni passati in questo passo: colpo in verticale e spinta al pendolo; `tocca` è il gancio per il suono delle rulliere
   for (const p of S.imp.piloni) {
-    const d = Math.abs(S.s - p.s); if (prima < p.s - 2.2 && S.s >= p.s - 2.2) { S.tocca = Math.min(1, voluta / 16); S.wb = (S.wb ?? 0) + 0.07 + 0.14 * Math.min(0.5, Math.abs(S.imp.curve ? p.piega * 12 : 0.2)) }
-    if (d < 2.6) S.rullo = Math.max(S.rullo ?? 0, 1 - d / 2.6)
+    const l = Math.abs(S.s - p.s); if (prima < p.s - 2.2 && S.s >= p.s - 2.2) { S.tocca = Math.min(1, 0.45 + S.v / 16); S.wb = (S.wb ?? 0) + 0.07 + 0.14 * Math.min(0.5, Math.abs(S.imp.curve ? p.piega * 12 : 0.2)) }
+    if (l < 2.6) S.rullo = Math.max(S.rullo ?? 0, 1 - l / 2.6)
   }
   dondola(S, dt); return null
+}
+const tappe = (S) => { const i = S.imp, p = [uscita(i).p[0]]; for (let k = S.k + 1; k < S.scene.length - 1; k++) p.unshift(i.punto(S.scene[k].da)); return p }
+
+/** Scesi: la discesa segue la curva d'uscita da sola, poi il comando passa a te mentre gli sci puntano ancora di là. */
+const A_PIEDI = 5.2 // metri che si fanno a piedi scendendo dalla cabina
+function scivola(S, dt, d) {
+  const K = S.imp.tipo === 'cabinovia', prima = S.scende; S.scende += dt
+  if (K && S.q < A_PIEDI) S.vs = 2.3; else if (K && S.calza === undefined) S.calza = 0
+  if (S.calza < 0.5) { S.calza += dt; S.vs = 0.5 } else S.vs = Math.min(5, S.vs + (K && S.q < A_PIEDI ? 0 : 2.4) * dt)
+  S.q += S.vs * dt; const P = S.via.a(S.q), g = S.vs * P.curva
+  if (!S.sciando && (K ? S.calza >= 0.5 : S.scende > 0.75)) S.sciando = true
+  d.metti(P.x, P.z, P.rot); d.v = S.vs; d.giro = g; d.spigolo = d.piega = limita(Math.atan(S.vs * g / 9.81) * 57.3 * 1.5, -24, 24)
+  if (S.imp.mia) S.s = Math.min(S.imp.L + 2.2, S.s + 1.3 * dt)
+  return prima > 0 && (K ? S.calza >= 0.5 && S.q > 8 : S.scende > 2.5) ? 'cima' : null
 }
 /** Il pendolo: beccheggio b (avanti-indietro) e rollio r, spinti da accelerazione, piloni e refoli di vento. */
 function dondola(S, dt) {
@@ -35,42 +103,126 @@ function dondola(S, dt) {
 }
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), UNO = V(1, 1, 1)
-/** Posa te e la camera. `scena` è Scena3D: si usano tu, inquadra, c, salta. */
+/** Posa te e la camera. `scena` è Scena3D: si usano tu, inquadra, c, salta, yaw. */
 export function guarda(scena, S, dt, posaIdeale) {
-  const i = S.imp, K = i.tipo === 'cabinovia', fermo = S.velocita === 0, L = i.L, s = S.s, [px, pz] = scena.ap.puntoFune(i, Math.min(L + 2.2, s)), y = i.quota(Math.min(L - 3.4, Math.max(3.4, s))), yaw = Math.atan2(i.ux, i.uz), lx = i.uz, lz = -i.ux
-  const alzato = S.scende ? smooth(0, 0.7, S.scende) : fermo ? 0 : 1 - smooth(0.3, 1.2, S.t ?? 9), batte = (S.rullo ?? 0) * 0.012 * Math.sin((S.t ?? 0) * 74)
+  if (S.nuova) { S.nuova = false; scena.salta = true; S.tq = 0; S.b = S.wb = S.r = S.wr = 0; S.vp = S.v; if (S.imp.mia) S.imp.mia.aggancia = true; tenda(scena).via() }
+  const i = S.imp, K = i.tipo === 'cabinovia', fermo = S.velocita === 0, L = i.L, s = S.s, ap = scena.ap, [px, pz] = ap.puntoFune(i, Math.min(L + 2.2, s)), y = i.quota(Math.min(L - 3.4, Math.max(3.4, s))), yaw = Math.atan2(i.ux, i.uz), lx = i.uz, lz = -i.ux
+  const alzato = S.via ? smooth(0, 0.6, S.scende) : fermo ? 0 : 1 - smooth(0.3, 1.1, S.t ?? 9), batte = (S.rullo ?? 0) * 0.012 * Math.sin((S.t ?? 0) * 74)
   // la tua seggiola (o cabina) sta attaccata alla fune con questo assetto: la disegna impianti.js
-  const mia = (i.mia ??= {}); mia.s = s; mia.dondola = -(S.b ?? 0); mia.rolla = S.r ?? 0; mia.su = batte
-  mia.barra = fermo ? 0 : 1 - smooth(5, 13, s) * (1 - smooth(L - 26, L - 10, s)); const dentro = scatto(S, L, fermo)
-  const chiusa = K ? 0 : dentro === 'seduto' ? 0 : smooth(0.62 * L, 0.62 * L + 30, s) * (1 - smooth(L - 60, L - 30, s)); mia.cupola = 1 - chiusa
+  const mia = (i.mia ??= { aggancia: true }); mia.s = s; mia.dondola = -(S.b ?? 0); mia.rolla = S.r ?? 0; mia.su = batte
+  mia.barra = fermo ? 0 : 1 - smooth(5, 13, s) * (1 - smooth(L - 26, L - 10, s)); const quadro = S.scene ? S.scene[S.k].tipo : scatto(S, L, fermo), dentro = quadro === 'sedile'
+  mia.cupola = 1 - (K || dentro ? 0 : smooth(0.62 * L, 0.62 * L + 30, s) * (1 - smooth(L - 60, L - 30, s)))
   M.compose(V(px + lx * DIST, y + batte, pz + lz * DIST), Q.setFromEuler(E.set(mia.dondola, yaw, mia.rolla)), UNO)
-  const nel = (x, y, z) => V(x, y, z).applyMatrix4(M), posto = nel(POSTO, -3.42, K ? -0.36 : 0)
-  // in piedi sul nastro o sulla rampa → seduto
-  const tu = scena.tu, giu = scena.ap.altezza(posto.x, posto.z), via = S.scende ? 0.6 * S.scende + 1.1 * S.scende ** 2 : 0
-  tu.applica({ ...posaIdeale(0), piega: 98 - 74 * alzato, bustoAvanti: 8 + 14 * alzato, rotta: 0, spigolo: 0 })
-  posto.x += i.ux * via; posto.z += i.uz * via; if (S.scende) posto.y += (scena.ap.altezza(posto.x, posto.z) + 0.03 - posto.y) * alzato; else posto.y += (Math.max(giu, posto.y - 0.35) - posto.y) * alzato * 0.8
-  tu.gruppo.rotation.order = 'YXZ'; tu.gruppo.position.copy(posto); tu.gruppo.rotation.set(-mia.dondola * (1 - alzato), yaw + Math.PI, -mia.rolla * (1 - alzato)); tu.gruppo.updateMatrixWorld()
+  const nel = (x, h, z) => V(x, h, z).applyMatrix4(M), posto = nel(POSTO, -3.42, K ? -0.36 : 0), tu = scena.tu
+  tu.gruppo.visible = !(K && dentro) // dentro la cabina non ci si guarda le proprie braccia da vicino
+  if (S.via) { // in piedi: sulla rampa con gli sci ai piedi, o fuori dalla cabina con gli sci in spalla
+    const P = S.via.a(S.q), k = K ? smooth(0, 0.5, S.scende) : alzato, h = ap.altezza(P.x, P.z)
+    posto.x += (P.x - posto.x) * k; posto.z += (P.z - posto.z) * k; posto.y += (h + 0.02 - posto.y) * alzato
+    if (K) cammina(tu, posaIdeale, S, alzato); else tu.applica({ ...posaIdeale(0), piega: 98 - 62 * alzato, bustoAvanti: 8 + 18 * alzato, rotta: 0, spigolo: 0 })
+    tu.gruppo.rotation.order = 'YXZ'; tu.gruppo.position.copy(posto); tu.gruppo.rotation.set(0, -P.rot, 0)
+  } else { // in piedi sul nastro → seduto
+    const giu = ap.altezza(posto.x, posto.z); tu.applica({ ...posaIdeale(0), piega: 98 - 74 * alzato, bustoAvanti: 8 + 14 * alzato, rotta: 0, spigolo: 0 }); posto.y += (Math.max(giu, posto.y - 0.35) - posto.y) * alzato * 0.8; if (s > L - 8 && !K) posto.y = Math.max(posto.y, giu + 0.05) // le code non entrano nella neve
+    tu.gruppo.rotation.order = 'YXZ'; tu.gruppo.position.copy(posto); tu.gruppo.rotation.set(-mia.dondola * (1 - alzato), yaw + Math.PI, -mia.rolla * (1 - alzato))
+  }
+  tu.gruppo.updateMatrixWorld(); scena.posaPrima = tu.posa
   // le inquadrature
-  const F = (l, su, av) => V(px + lx * (DIST + l) + i.ux * av, y + su, pz + lz * (DIST + l) + i.uz * av)
-  if (S.quadro !== dentro) { if (S.quadro) scena.salta = true; S.quadro = dentro; S.tq = 0 } S.tq = (S.tq ?? 0) + dt
-  tu.gruppo.visible = !(K && dentro === 'seduto') // dentro la cabina non ci si guarda le proprie braccia da vicino
-  let pos, mira, fov = scena.verticale ? 60 : 48, svelta = 60
-  if (dentro === 'seduto') { // dagli occhi: la testa segue il pendolo a metà, lo sguardo gira piano sul panorama
-    const giro = 0.34 * Math.sin(S.tq * 0.32) * smooth(0, 3, S.tq), su = -0.14 + 0.05 * Math.sin(S.tq * 0.21) - 0.5 * (1 - smooth(1.2, 3.6, S.tq))
-    pos = nel(POSTO, K ? -2.62 : -2.45, K ? -0.3 : 0.26); mira = pos.clone().add(V(Math.sin(yaw + giro) * 8, su * 8 + 8 * Math.max(-0.2, Math.min(0.5, (i.quota(Math.min(L - 4, s + 24)) - y) / 24)) * 0.8, Math.cos(yaw + giro) * 8)); fov = scena.verticale ? 72 : 60; svelta = 90
-  } else if (dentro === 'dietro') { // da dietro e di fianco: la linea che sale e la cima che arriva
-    const g = Math.min(1, S.tq / 16); pos = F(4.6 - g * 1.2, 0.5 + g * 0.9, -6.4 - g * 1.4); mira = F(-0.4, -1.9, 5)
-  } else if (dentro === 'arrivo') { // macchina ferma oltre la rampa, dentro il corridoio d'uscita: ti vede arrivare, alzarti e scivolarle accanto
-    const [ax, az] = scena.ap.puntoFune(i, L), l = K ? 0.2 : 2.1, q = K ? 9 : 11; pos = V(ax + lx * l + i.ux * q, 0, az + lz * l + i.uz * q); pos.y = scena.ap.altezza(pos.x, pos.z) + 1.75; mira = F(0, -2.4, 0); if (S.scende) mira.lerp(posto.clone().add(V(0, 1.1, 0)), smooth(0, 0.6, S.scende)); fov = scena.verticale ? 58 : 42 } else { pos = F(4.6, -1.1, 6.2); mira = F(0, -2.6, -1.5) }
-  if (Math.abs(fov - scena.c.fov) > 0.05) { scena.c.fov = scena.salta || dentro === 'seduto' ? fov : scena.c.fov + (fov - scena.c.fov) * (1 - Math.exp(-dt * 3)); scena.c.updateProjectionMatrix() }
-  scena.inquadra(pos, mira, dt, svelta, dentro === 'seduto' ? mia.rolla * 0.5 : 0)
+  if (S.scene && S.quadro !== quadro && (quadro === 'fianco' || quadro === 'alto') && chiusa(S, ap, lx, lz, quadro === 'alto' ? [15, 4, -11] : [8.3, -1.5, 2])) return guarda(scena, S, 0, posaIdeale)
+  const F = (l, su, av) => V(px + lx * (DIST + l) + i.ux * av, y + su, pz + lz * (DIST + l) + i.uz * av), sopra = (p, h) => { p.y = Math.max(p.y, ap.altezza(p.x, p.z) + h); return p }
+  if (S.quadro !== quadro) { if (S.quadro && !S.scene) scena.salta = true; S.quadro = quadro; S.tq = 0; S.fisso = null } S.tq = (S.tq ?? 0) + dt; const e = S.scene ? Math.min(1, S.tq / (S.scene[S.k].dura ?? 3)) : Math.min(1, S.tq / 16)
+  let pos, mira, fov = scena.verticale ? 60 : 48, svelta = 60, rolla = 0
+  if (dentro) { // dagli occhi: la testa segue il pendolo a metà, lo sguardo gira piano sul panorama
+    const giro = S.scene ? (S.k % 2 ? 1 : -1) * (0.62 - 0.95 * smooth(0, 1, e)) : 0.34 * Math.sin(S.tq * 0.32) * smooth(0, 3, S.tq), su = S.scene ? -0.2 + 0.1 * e : -0.14 + 0.05 * Math.sin(S.tq * 0.21) - 0.5 * (1 - smooth(1.2, 3.6, S.tq))
+    pos = nel(POSTO, K ? -2.62 : -2.45, K ? -0.3 : 0.26); mira = pos.clone().add(V(Math.sin(yaw + giro) * 8, su * 8 + 8 * limita((i.quota(Math.min(L - 4, s + 24)) - y) / 24, -0.2, 0.5) * 0.8, Math.cos(yaw + giro) * 8)); fov = scena.verticale ? 72 : 60; svelta = 90; rolla = mia.rolla * 0.5
+  } else if (quadro === 'dietro') { // da dietro e di fianco: la linea che sale e la cima che arriva
+    pos = F(4.6 - e * 1.2, 0.5 + e * 0.9, -6.4 - e * 1.4); mira = F(-0.4, -1.9, 5)
+  } else if (quadro === 'pilone') { // la testa del pilone ti sfila accanto
+    const p = i.piloni.reduce((a, b) => (Math.abs(b.s - S.scene[S.k].da) < Math.abs(a.s - S.scene[S.k].da) ? b : a)); S.fisso ??= [p.x + lx * 7.4 + i.ux * 5.4, p.y - 0.4, p.z + lz * 7.4 + i.uz * 5.4]
+    pos = V(...S.fisso); mira = F(0, -1.7, 0.6); fov += 4
+  } else if (quadro === 'sotto') { // dalla neve, con la seggiola che ti passa sopra
+    S.fisso ??= dalBasso(S, ap, lx, lz); pos = V(...S.fisso); mira = F(-0.3, -3.4 - 1.2 * (1 - e), 0); fov += 6
+  } else if (quadro === 'valle') { // davanti e sopra, con la valle dietro le spalle di chi sale
+    pos = sopra(F(2.9 - e * 1.6, 0.4 + e * 0.5, 7.4), 2); mira = F(-0.5, -2.5, -4); fov += 6
+  } else if (quadro === 'fianco') { pos = sopra(F(5.8 - e * 0.5, -1.5 + e * 0.4, 5.4 - e * 5), 2); mira = F(0, -2.3, 0.3)
+  } else if (quadro === 'alto') { pos = sopra(F(12.5 - e * 2.5, 4 + e * 1.6, -11 + e * 2.5), 4); mira = F(-0.6, -1.6, 2.6)
+  } else if (quadro === 'arrivo') { // dietro le spalle, com'è mentre scii: da qui al comando non si stacca più
+    ;({ pos, mira } = inseguitore(scena, S, dt, yaw, posto)); fov = scena.verticale ? 60 : 46; svelta = 14
+  } else { pos = F(4.6, -1.1, 6.2); mira = F(0, -2.6, -1.5) }
+  if (quadro !== 'arrivo') scena.yaw = Math.atan2(i.ux, -i.uz)
+  if (Math.abs(fov - scena.c.fov) > 0.05) { scena.c.fov = scena.salta || dentro ? fov : scena.c.fov + (fov - scena.c.fov) * (1 - Math.exp(-dt * 3)); scena.c.updateProjectionMatrix() }
+  scena.inquadra(pos, mira, dt, svelta, rolla)
+  if (S.taglia && !S.copiata) tenda(scena).copia(S)
 }
-/** Quale inquadratura: fuori davanti, dal sedile, da dietro, l'arrivo. */
+/** Quanti alberi stanno fra due punti: con la chioma davanti l'inquadratura non vale. */
+function rami(ap, a, b) {
+  const F = ap.boschi.foreste, dx = b.x - a.x, dz = b.z - a.z, D = dx * dx + dz * dz || 1, visti = new Set(); let n = 0
+  for (let t = 0; t <= 1; t += 0.1) for (const u of [-6, 6]) for (const w of [-6, 6]) visti.add(ap.casella(a.x + dx * t + u, a.z + dz * t + w))
+  for (const k of visti) { const f = F.get(k); if (f) for (let i = 0; i < f.length; i += 5) { const t = limita(((f[i] - a.x) * dx + (f[i + 2] - a.z) * dz) / D, 0, 1), d = Math.hypot(a.x + dx * t - f[i], a.z + dz * t - f[i + 2]), h = f[i + 3]; if (d < 0.7 + 0.2 * h && a.y + (b.y - a.y) * t < f[i + 1] + h) n++ } }
+  return n
+}
+const veicolo = (S, ap, lx, lz, av) => { const s = S.scene[S.k].da + av, [x, z] = ap.puntoFune(S.imp, s); return V(x + lx * DIST, S.imp.quota(s) - 2, z + lz * DIST) }
+/** Il bosco copre questa inquadratura (di lato, su, avanti rispetto al veicolo)? Allora al suo posto si guarda la valle, dentro il taglio della linea. */
+function chiusa(S, ap, lx, lz, [l, su, av]) {
+  for (const t of [0, 0.5, 1]) { const b = veicolo(S, ap, lx, lz, S.velocita * S.scene[S.k].dura * t), a = V(b.x + lx * (l - DIST) + S.imp.ux * av, b.y + su + 2, b.z + lz * (l - DIST) + S.imp.uz * av); if (rami(ap, a, b)) { S.scene[S.k].tipo = 'valle'; return true } }
+  return false
+}
+/** Il posto da cui guardare la seggiola dalla neve: il primo senza rami davanti. */
+function dalBasso(S, ap, lx, lz) {
+  let meglio, min = 1e9
+  for (const av of [11, 20, 4]) for (const l of [10, 7.5, -11, -8.5, 5.5]) {
+    const [x0, z0] = ap.puntoFune(S.imp, S.scene[S.k].da + S.velocita * 2.3 + av), x = x0 + lx * l, z = z0 + lz * l, a = V(x, ap.altezza(x, z) + 1.4, z), n = [0, 1.2, 2.3].reduce((t, u) => t + rami(ap, a, veicolo(S, ap, lx, lz, S.velocita * u)), 0) + (ap.urto(x, z) ? 9 : 0)
+    if (n < min) { min = n; meglio = a.toArray() } if (!n) return meglio
+  }
+  return meglio
+}
+/** La stessa camera di Scena3D.scorri, dietro di te. */
+function inseguitore(scena, S, dt, yaw, p) {
+  const M = scena.ap, linea = Math.atan2(S.imp.ux, -S.imp.uz), voluta = S.via && (S.imp.tipo !== 'cabinovia' || S.q > 5) ? S.via.a(S.q).rot : linea, x = p.x, z = p.z, suolo = M.altezza(x, z)
+  if (scena.salta) scena.yaw = linea; scena.yaw += Math.atan2(Math.sin(voluta - scena.yaw), Math.cos(voluta - scena.yaw)) * (1 - Math.exp(-dt * 3.4))
+  const fx = Math.sin(scena.yaw), fz = -Math.cos(scena.yaw), die = scena.verticale ? 5.6 : 4.9, alt = scena.verticale ? 2.3 : 1.9, avanti = (M.altezza(x + fx * 14, z + fz * 14) - suolo) / 14
+  scena.pendio = scena.salta || scena.pendio === undefined ? avanti : scena.pendio + (avanti - scena.pendio) * (1 - Math.exp(-dt * 2.2)); const m = limita(scena.pendio, -0.6, 0.35), px = x - fx * die, pz = z - fz * die, q = { pos: V(px, Math.max(suolo - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira: V(x + fx * 5, suolo + 5 * m + (scena.verticale ? 0.75 : 1.05), z + fz * 5) }
+  if (scena.salta) scena.tGira = S.imp.tipo === 'cabinovia' ? undefined : 0; gira(scena, dt, q.pos, q.mira, x, z); return q
+}
+/** Dalla seggiola la camera comincia di fronte e, mentre scivoli via, ti gira alle spalle: vale anche quando comandi già tu (scena.js). */
+export function gira(scena, dt, pos, mira, x, z) {
+  if (scena.tGira === undefined) return; if ((scena.tGira += dt) > 4.6 || (scena.salta && scena.tGira > 0.2)) { scena.tGira = undefined; return }
+  const a = 2.85 * (1 - smooth(1.3, 4.6, scena.tGira)), r = 1 - 0.28 * Math.sin(a), c = Math.cos(a) * r, s = Math.sin(a) * r, dx = pos.x - x, dz = pos.z - z, k = a / 2.85
+  pos.x = x + dx * c - dz * s; pos.z = z + dz * c + dx * s; pos.y = Math.max(pos.y - 0.35 * Math.sin(a), scena.ap.altezza(pos.x, pos.z) + 1.2); mira.x += (x - mira.x) * k; mira.z += (z - mira.z) * k
+}
+/** Le vecchie inquadrature della salita intera: fuori davanti, dal sedile, da dietro, l'arrivo. */
 function scatto(S, L, fermo) {
   if (fermo && !S.vista) return 'fuori'
-  if (S.vista) return S.vista // le prove possono sceglierla
-  if (S.s > L - 34) return 'arrivo'
-  return S.s < Math.max(60, 0.2 * L) ? 'fuori' : S.s < 0.62 * L ? 'seduto' : 'dietro'
+  if (S.vista) return S.vista === 'seduto' ? 'sedile' : S.vista // le prove possono sceglierla
+  if (S.s > L - 14) return 'arrivo'
+  return S.s < Math.max(60, 0.2 * L) ? 'fuori' : S.s < 0.62 * L ? 'sedile' : 'dietro'
+}
+
+/** Il passo negli scarponi, con gli sci in spalla; `S.calza` li rimette a terra e ai piedi. */
+const T = new THREE.Vector3(), G = new THREE.Quaternion(), I = new THREE.Quaternion(), IN_SPALLA = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.3, 0.06, 0))
+function cammina(tu, posaIdeale, S, k) {
+  const c = smooth(0, 0.42, S.calza ?? 0), fase = S.q / 1.5 * 2 * Math.PI, va = (1 - c) * k, passo = [0, 1].map((i) => Math.sin(fase + i * Math.PI)), su = [0, 1].map((i) => Math.max(0, Math.cos(fase + i * Math.PI))), B = posaIdeale(0).braccia, m = (a, b) => a.map((q, j) => q + (b[j] - q) * va)
+  tu.applica({ ...posaIdeale(0), piega: 98 - 74 * k + 10 * c, bustoAvanti: 8 + 2 * k + 14 * c, base: 1 - 0.35 * va, rotta: 0, spigolo: 0, giroSpalle: 5 * passo[0] * va, passi: passo.map((q) => 0.3 * q * va), alzaS: 0.13 * su[0] * va, alzaD: 0.13 * su[1] * va,
+    braccia: { ...B, sopraS: m(B.sopraS, [-0.3, -0.93, 0.2 + 0.25 * passo[1]]), sottoS: m(B.sottoS, [0, -0.55, 0.8]), sopraD: m(B.sopraD, [0.38, -0.55, 0.72]), sottoD: m(B.sottoD, [-0.05, 0.72, 0.68]) } })
+  for (const i of [0, 1]) { // gli sci: dalla spalla destra ai piedi
+    const P = tu.piedi[i], sci = P.userData.sci, w = 1 - c; if (w <= 0) continue
+    I.copy(P.quaternion).invert(); G.copy(P.quaternion).slerp(IN_SPALLA, w); sci.quaternion.copy(I).multiply(G); T.set(0.2 + i * 0.095, 1.44, -0.16).sub(P.position).multiplyScalar(w); T.y += 0.25 * Math.sin(Math.PI * w); sci.position.copy(T.applyQuaternion(I))
+  }
+}
+/** Passando dalla posa della seggiola a quella di chi scia (scena.js) il corpo non scatta. */
+export function raccorda(scena, S, p, dt) {
+  if (S?.attesa && !scena.dopo) tenda(scena).copia(S)
+  if (!S) { if (!scena.posaPrima || (scena.tRaccordo += dt) > 0.7) { scena.posaPrima = null; return p } } else scena.tRaccordo = (scena.tRaccordo ?? 0) + dt
+  return scena.posaPrima ? mescola(scena.posaPrima, p, smooth(0, 0.7, scena.tRaccordo)) : p
+}
+const mescola = (a, b, k) => { if (typeof b === 'number') return typeof a === 'number' ? a + (b - a) * k : b; if (Array.isArray(b)) return Array.isArray(a) ? b.map((q, i) => mescola(a[i], q, k)) : b; if (b && typeof b === 'object') { const o = {}; for (const c in b) o[c] = mescola(a?.[c], b[c], k); return o } return b }
+
+/** La dissolvenza: l'ultimo fotogramma di prima, copiato appena disegnato, svanisce sopra quello nuovo. */
+function tenda(scena) {
+  if (scena.tenda) return scena.tenda
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;display:none'; scena.r.domElement.after(c)
+  return (scena.tenda = {
+    copia(S) { scena.dopo = () => { scena.dopo = null; const q = scena.r.domElement; c.width = Math.min(1280, q.width); c.height = Math.round(c.width * q.height / q.width); x.drawImage(q, 0, 0, c.width, c.height); c.style.transition = 'none'; c.style.opacity = 1; c.style.display = 'block'; S.copiata = true } },
+    via() { requestAnimationFrame(() => { c.style.transition = 'opacity .32s linear'; c.style.opacity = 0; clearTimeout(this.t); this.t = setTimeout(() => { c.style.display = 'none' }, 380) }) },
+  })
 }
 /** Finita la salita: la tua seggiola torna nel convoglio. */
-export function lascia(impianti, tu) { tu.gruppo.visible = true; for (const i of impianti) if (i.mia) i.mia = null }
+export function lascia(impianti, tu, scena) { tu.gruppo.visible = true; if (scena) scena.tRaccordo = 0; for (const i of impianti) if (i.mia) i.mia = null }

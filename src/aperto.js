@@ -319,7 +319,7 @@ export class Aperto {
   terreno() {
     this.matNeve = this.materialeNeve(); this.tasselli = new Map(); this.gruppoNeve = new THREE.Group(); this.scena.add(this.gruppoNeve)
     this.nx = Math.ceil((this.max[0] - this.min[0]) / TASS); this.nz = Math.ceil((this.max[1] - this.min[1]) / TASS)
-    this.coda = []
+    this.coda = []; this.fuochi = []
   }
 
   tassello(i, j, n) {
@@ -358,7 +358,7 @@ export class Aperto {
     if (tutto || !this.coda.length) {
       this.coda.length = 0
       for (let j = 0; j < this.nz; j++) for (let i = 0; i < this.nx; i++) {
-        const d = Math.hypot(this.min[0] + (i + 0.5) * TASS - x, this.min[1] + (j + 0.5) * TASS - z), o = this.tasselli.get(j * 100 + i)
+        const cx = this.min[0] + (i + 0.5) * TASS, cz = this.min[1] + (j + 0.5) * TASS, o = this.tasselli.get(j * 100 + i); let d = Math.hypot(cx - x, cz - z); for (const f of this.fuochi) d = Math.min(d, Math.hypot(cx - f[0], cz - f[1]))
         let n = d < 185 ? 64 : d < 420 ? 32 : d < 900 ? 16 : 8
         if (o && n < o.userData.n && d < (o.userData.n === 64 ? 215 : o.userData.n === 32 ? 470 : 980)) n = o.userData.n // un margine, per non fare avanti e indietro
         if (!o || o.userData.n !== n) this.coda.push([d, i, j, n])
@@ -372,6 +372,25 @@ export class Aperto {
       this.gruppoNeve.add(o); this.tasselli.set(k, o); spesa += n * n + 200
     }
   }
+
+  /** Prepara un po' per volta posti lontani dove si sta per arrivare (la salita breve): neve fine, bosco e rifugi. [[x, z], …], l'ultimo è la cima. */
+  scalda(posti) {
+    this.fuochi = posti; this.coda.length = 0; const q = this.daScaldare = []
+    for (const [x, z] of posti) for (let J = Math.max(0, Math.floor((z - 760 - this.min[1]) / TASS / 2)); J <= Math.min(Math.ceil(this.nz / 2) - 1, (z + 760 - this.min[1]) / TASS / 2); J++) for (let I = Math.max(0, Math.floor((x - 760 - this.min[0]) / TASS / 2)); I <= Math.min(Math.ceil(this.nx / 2) - 1, (x + 760 - this.min[0]) / TASS / 2); I++) if (!this.boschi.lontani.has(J * 100 + I)) q.push([Math.hypot(this.min[0] + (I * 2 + 1) * TASS - x, this.min[1] + (J * 2 + 1) * TASS - z), I, J])
+    q.sort((a, b) => b[0] - a[0])
+  }
+  scaldaUnPoco() {
+    const q = this.daScaldare, B = this.boschi, fine = performance.now() + 2.5; let r
+    while (q?.length && performance.now() < fine) {
+      const [, I, J] = q[q.length - 1], k = J * 100 + I; if (B.lontani.has(k)) { q.pop(); continue }
+      let manca = false; for (let j = J * 2; j < Math.min(this.nz, J * 2 + 2) && !manca; j++) for (let i = I * 2; i < Math.min(this.nx, I * 2 + 2); i++) if (!B.foreste.has(j * 100 + i)) { B.foresta(i, j); manca = true; break }
+      if (!manca) { q.pop(); B.lontani.set(k, B.cartelli(I, J)) }
+    }
+    const f = this.fuochi.at(-1); if (f && !q?.length && (r = this.case.find((c) => (!c.o || !c.neve) && Math.hypot(c.p[0] - f[0], c.p[1] - f[1]) < 900))) this.aggiornaRifugi(...f)
+  }
+  casella(x, z) { return Math.floor((z - this.min[1]) / TASS) * 100 + Math.floor((x - this.min[0]) / TASS) }
+  /** È tutto pronto attorno a un posto scaldato? */
+  pronta(x, z) { return !this.coda.length && !this.daScaldare?.length && this.case.every((c) => (c.o && c.neve) || Math.hypot(c.p[0] - x, c.p[1] - z) >= 900) }
 
   // ───────── Bosco (src/alberi.js)
   piantaBosco() { this.boschi = new Bosco(this); this.foreste = this.boschi.foreste; this.pronto = this.boschi.pronto }
@@ -488,11 +507,12 @@ export class Aperto {
 
   // ───────── Paline ai bordi e cartelli all'inizio delle piste
   /** Costruisce tutto quello che si vede da (x, z) prima di mostrare la scena. */
-  prepara(x, z) { this.aggiornaNeve(x, z, true); this.boschi.prepara(x, z); this.aggiornaRifugi(x, z, true); this.segni?.aggiorna(x, z); this.paesaggio.aggiorna(x, z, null, true); this.ultimo.set(x, 0, z); this.contatti.aggiorna(x, z, true) }
+  prepara(x, z) { this.fuochi = []; this.daScaldare = null; this.aggiornaNeve(x, z, true); this.boschi.prepara(x, z); this.aggiornaRifugi(x, z, true); this.segni?.aggiorna(x, z); this.paesaggio.aggiorna(x, z, null, true); this.ultimo.set(x, 0, z); this.contatti.aggiorna(x, z, true) }
 
   aggiorna(camera, sciatore, t) {
     const { x, y, z } = sciatore
     this.volta.position.copy(camera.position); this.volta.material.uniforms.uTempo.value = t
+    if (this.fuochi.length) { this.scaldaUnPoco(); if (Math.hypot(this.fuochi.at(-1)[0] - x, this.fuochi.at(-1)[1] - z) < 60) this.fuochi = [] }
     this.aggiornaNeve(x, z)
     const passo = Math.hypot(x - this.ultimo.x, z - this.ultimo.z)
     if (passo > 14) { this.ultimo.set(x, 0, z); this.segni?.aggiorna(x, z) }
