@@ -47,3 +47,42 @@ export class Gesti {
   }
   get caricata() { return this.carica.S ? 'S' : this.carica.D ? 'D' : null }
 }
+
+/** I cenni di chi parla con la gente: saluti con una mano (`parla`), ti pieghi a destra (`si`) o a sinistra (`no`) e tieni.
+ *  leggi(m, { scelta, vicino }) → [{ che, giu }]. `scelta`: c'è una scelta aperta (solo allora si legge il corpo piegato, e solo se prima
+ *  sei tornato dritto). `vicino`: c'è qualcuno a cui parlare. `tenuta`: { che, k } mentre tieni, per l'anello sullo schermo. */
+export class Cenni {
+  constructor() { this.azzera() }
+  azzera() { this.ultimo = null; this.onda = { S: null, D: null }; this.dopo = 0; this.tenuta = null; this.dritto = 0; this.pronto = false; this.giu = null; this.L = 0; this.aperta = false }
+  leggi(m, { scelta = false, vicino = false } = {}) {
+    if (!m?.manoS || !m.manoD || m.t === this.ultimo) return []
+    if (this.ultimo !== null && (m.t < this.ultimo || m.t - this.ultimo > 500)) { const g = this.giu; this.azzera(); if (g) return [{ che: g, giu: false }] }
+    const dt = this.ultimo === null ? 0.033 : (m.t - this.ultimo) / 1000, out = []; this.ultimo = m.t
+    if (scelta !== this.aperta) { this.aperta = scelta; this.pronto = false; this.dritto = 0; this.tenuta = null } // chi era già piegato non sceglie per sbaglio
+    if ((m.visto ?? 1) < 0.35) return out
+    // il corpo piegato: vale sia chi porta di lato il bacino sia chi piega solo il busto
+    this.L += ((m.gambe ?? 0) + 0.6 * (m.busto ?? 0) - this.L) * Math.min(1, dt * 14)
+    const L = this.L, che = L > 0 ? 'si' : 'no'
+    if (Math.abs(L) < 4) { this.dritto += dt; if (this.dritto > 0.12) this.pronto = true; if (this.giu) { out.push({ che: this.giu, giu: false }); this.giu = null } } else this.dritto = 0
+    if (scelta && this.pronto && !this.giu && Math.abs(L) > 7) {
+      if (this.tenuta?.che !== che) this.tenuta = { che, k: 0 }
+      if ((this.tenuta.k += dt / 0.55) >= 1) { this.tenuta = null; this.giu = che; this.pronto = false; out.push({ che, giu: true }) }
+    } else if (this.tenuta && (Math.abs(L) < 5.5 || !scelta)) this.tenuta = null
+    if (vicino || scelta) { if (this.saluto(m)) out.push({ che: 'parla', giu: true }, { che: 'parla', giu: false }) } else this.onda.S = this.onda.D = null
+    return out
+  }
+  /** Una mano sola sopra la spalla che va di qua e di là: due cambi di verso larghi almeno una spanna, in meno di un secondo e mezzo. */
+  saluto(m) {
+    for (const l of ['S', 'D']) {
+      const M = m['mano' + l], A = m['mano' + (l === 'S' ? 'D' : 'S')]
+      if (!(M.alta > 1.02 && A.alta < 0.95 && M.alta - A.alta > 0.35 && M.v > 0.35) || m.t < this.dopo) { this.onda[l] = null; continue }
+      const x = M.larga, O = this.onda[l] ??= { min: x, max: x, verso: 0, giri: [] }
+      O.min = Math.min(O.min, x); O.max = Math.max(O.max, x)
+      if (O.verso >= 0 && O.max - x > 0.17) { if (O.verso) O.giri.push(m.t); O.verso = -1; O.min = x; O.max = x } // qui gira verso il centro
+      else if (O.verso <= 0 && x - O.min > 0.17) { if (O.verso) O.giri.push(m.t); O.verso = 1; O.min = x; O.max = x }
+      O.giri = O.giri.filter((t) => m.t - t < 1500)
+      if (O.giri.length >= 2) { this.onda[l] = null; this.dopo = m.t + 1500; return true }
+    }
+    return false
+  }
+}
