@@ -124,7 +124,7 @@ export class Contatti {
     const P = ap.paesaggio; for (let j = Math.floor((z - R) / 80); j <= Math.floor((z + R) / 80); j++) for (let i = Math.floor((x - R) / 80); i <= Math.floor((x + R) / 80); i++) { const f = P.massiPer.get(j * 4096 + i); if (f) for (let k = 0; k < f.length; k += 7) if (qui(f[k], f[k + 2])) this.metti(f[k], f[k + 2], f[k + 3] * 0.95, MASSO, F) }
     for (const i of ap.impianti) for (const p of i.piloni) if (qui(p.x, p.z)) this.metti(p.x, p.z, 0.75, TRONCO, F)
     for (const c of ap.cannoni) for (const p of c.lista) if (qui(p.x, p.z)) this.metti(p.x, p.z, 0.42, TRONCO, 0.8 * F)
-    for (const [a, b] of ap.paline) if (qui(a, b)) this.metti(a, b, 0.045, PALO, F)
+    for (const q of ap.segni?.pali ?? []) if (qui(q.x, q.z)) this.metti(q.x, q.z, 0.045, PALO, F)
     for (const [a, b, s] of this.fissi) if (qui(a, b)) this.metti(a, b, s, s > 0.9 ? MASSO : s > 0.35 ? TRONCO : PALO, F)
     for (const [o, { punti }] of this.noti) if (punti?.length && o.visible) for (const [a, b, s] of punti) if (qui(a, b)) this.metti(a, b, s, PALO, F)
     const T = LATO / PUNTI; this.U.uPiediDove.value.set(Math.round(x / T) * T, Math.round(z / T) * T, LATO); this.centro.set(x, z)
