@@ -4,11 +4,12 @@ import { join, relative } from 'node:path'
 import { createHash } from 'node:crypto'
 
 // Alla fine della build scrive sw.js con l'elenco dei file: dopo la prima apertura l'app funziona senza rete.
+// Le stoffe a 2048 (gente/alta) restano fuori: le chiede solo un computer, quando gli servono, e senza rete usa quelle normali.
 const offline = () => ({ name: 'offline', apply: 'build', closeBundle() {
   const giro = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? giro(p) : [p] })
   const file = giro('dist').map((f) => relative('dist', f).replaceAll('\\', '/')).filter((f) => f !== 'sw.js')
   const h = createHash('sha1'); for (const f of file) h.update(f).update(readFileSync(join('dist', f)))
-  writeFileSync('dist/sw.js', `const N='spigolo-${h.digest('hex').slice(0, 12)}',F=${JSON.stringify(['./', ...file])}
+  writeFileSync('dist/sw.js', `const N='spigolo-${h.digest('hex').slice(0, 12)}',F=${JSON.stringify(['./', ...file.filter((f) => !f.startsWith('gente/alta/'))])}
 self.addEventListener('install',(e)=>e.waitUntil(caches.open(N).then(async(c)=>{for(const f of F)await c.add(new Request(f,{cache:'reload'}))}).then(()=>self.skipWaiting())))
 self.addEventListener('activate',(e)=>e.waitUntil(caches.keys().then((k)=>Promise.all(k.filter((n)=>n.startsWith('spigolo-')&&n!==N).map((n)=>caches.delete(n)))).then(()=>self.clients.claim())))
 self.addEventListener('fetch',(e)=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(caches.match(e.request,{ignoreSearch:true,ignoreVary:true}).then((r)=>r||fetch(e.request)))})

@@ -1,0 +1,9 @@
+// Fotografa le persone in sala di posa: CHROME=… node prove/persone-studio.mjs copione.js uscita.jpg [colonne]
+// Il copione è il corpo di una funzione async (ST, foto) => …; foto(mira, azimut, distanza, alzo, campo) aggiunge uno scatto al foglio.
+import puppeteer from 'puppeteer-core'; import { readFileSync, writeFileSync } from 'node:fs'; import { execFileSync } from 'node:child_process'
+const [cop, usc, col = 4] = process.argv.slice(2), W = +(process.env.L || 480), H = +(process.env.A || 600)
+const b = await puppeteer.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium', headless: true, args: ['--no-sandbox', '--use-angle=' + (process.env.ANGOLO || 'swiftshader'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage(); await p.setViewport({ width: W, height: H }); p.on('console', (m) => /error|warn/.test(m.type()) && console.log(m.text().slice(0, 900))); p.on('pageerror', (e) => console.log('ERR', e.message))
+await p.goto('http://127.0.0.1:5410/prove/persone-studio.html'); await p.waitForFunction('window.pronto', { timeout: 60000 }); const file = []
+await p.exposeFunction('_foto', async () => { const f = `/tmp/_st${process.pid}_${file.length}.jpg`; await p.screenshot({ path: f, type: 'jpeg', quality: 90 }); file.push(f) })
+const t = await p.evaluate(async (js) => { const tri = [], foto = async (...a) => { tri.push(ST.scatta(...a)); await window._foto() }; await new (Object.getPrototypeOf(async () => {}).constructor)('ST', 'foto', js)(ST, foto); return tri }, readFileSync(cop, 'utf8')); console.log('triangoli', t.join(' ')); await b.close()
+execFileSync('python3', ['-c', `import sys\nfrom PIL import Image\nf=sys.argv[3:];n=int(sys.argv[2]);W,H=${W},${H}\nF=Image.new('RGB',(W*n,H*-(-len(f)//n)))\nfor k,a in enumerate(f): F.paste(Image.open(a),(k%n*W,k//n*H))\nF.save(sys.argv[1],quality=88)\nimport os\n[os.remove(a) for a in f]`, usc, col, ...file])
