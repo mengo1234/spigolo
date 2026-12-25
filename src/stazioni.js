@@ -144,11 +144,12 @@ export function cantiere(sito = {}) {
     plinto(x, z, w, d, h = 0.35, neve = 0.22) { const s = C.suolo(x, z); C.add([[scatola(w, h + 1.6, d, 0.07), x, s + h / 2 - 0.8, z]], C.cemento); C.cumulo(x, z, w + 1.9, d + 1.9, neve + 0.14); C.blocco(x, z, w, d) },
     /** Neve accumulata: un dosso irregolare che muore sul terreno. */
     cumulo(x, z, w, d, h, seme = x * 3.1 + z) {
-      const n = Math.max(6, Math.min(16, Math.round(w / 0.45))), m = Math.max(6, Math.min(16, Math.round(d / 0.45)))
-      C.add([[griglia(n, m, (i, j) => {
-        const u = i / n * 2 - 1, v = j / m * 2 - 1, r = (Math.abs(u) ** 2.6 + Math.abs(v) ** 2.6) ** (1 / 2.6), a = Math.atan2(v, u), k = Math.max(0, 1 - r * (1 + 0.12 * Math.sin(a * 3 + seme) + 0.07 * Math.sin(a * 7 + seme * 2)))
-        const px = x - u * w / 2, pz = z + v * d / 2
-        return [px, C.suolo(px, pz) - 0.16 + (h + 0.16) * smooth(0, 0.62, k) * (0.85 + 0.15 * Math.sin(px * 3.1 + seme) * Math.cos(pz * 2.7)), pz]
+      // a raggiera: gli anelli stanno fitti sul bordo, dove si vede, e l'orlo muore tondo nella neve invece che a spigoli
+      const n = w + d > 7 ? 36 : 26, R = [0, 0.32, 0.56, 0.73, 0.86, 0.95, 1.05], H = [1, 1, 0.9, 0.56, 0.24, 0.07, -0.05]
+      C.add([[griglia(R.length - 1, n, (i, j) => {
+        const a = -(j % n) / n * 2 * PI, c = Math.cos(a), s = Math.sin(a), r = R[i] / (Math.abs(c) ** 2.8 + Math.abs(s) ** 2.8) ** (1 / 2.8) * (1 + 0.09 * Math.sin(a * 3 + seme) + 0.055 * Math.sin(a * 7 + seme * 2) + 0.03 * Math.sin(a * 13 + seme * 5))
+        const px = x + c * r * w / 2, pz = z + s * r * d / 2
+        return [px, C.suolo(px, pz) - (i > 5 ? 0.06 : 0) + h * H[i] * (0.84 + 0.16 * Math.sin(px * 3.1 + seme) * Math.cos(pz * 2.7)), pz]
       })]], C.neve, false)
     },
     /** La neve spinta dal gatto lungo un bordo. */
@@ -352,7 +353,8 @@ function lama(C, z0, z1, alto = 3.45, testa = 1.5, m = C.cemento) {
 /** Cancelletti a tubo curvo, uno per posto, davanti al nastro bianco con le righe rosse. */
 function imbarco(C, posti, { zN = 7.4, zC = 9.4, xc = -DIST } = {}) {
   const w = Math.max(2.6, Math.min(4.4, posti * 0.56)), z0 = 0.4, L = zN - z0, z1 = z0 + L / 2
-  C.add([[scatola(w + 0.7, 0.24, L + 0.5), xc, -0.02, z1]], C.nero, false); C.add([[scatola(w, 0.03, L), xc, 0.112, z1]], C.bianco, false)
+  C.add([[scatola(w + 0.7, 0.24, L + 0.5), xc, -0.02, z1]], C.nero, false); C.add([[scatola(w, 0.03, L), xc, 0.112, z1]], T('opaco', 0xb4bec6), false)
+  { const coste = []; for (let z = z0 + 0.13; z < zN; z += 0.13) coste.push([scatola(w - 0.02, 0.003, 0.028), xc, 0.128, z]); C.minuto(coste, T('opaco', 0x8d989f)); C.minuto([-1, 1].map((l) => [scatola(0.09, 0.05, L + 0.3), xc + l * (w / 2 + 0.05), 0.125, z1]), C.chiaro) } // gomma a coste, spazzata, fra due profili di ferro
   const righe = [], rulli = []; for (let k = 0; k <= posti; k++) for (let z = z0 + 0.15; z < zN - 0.2; z += 0.52) righe.push([scatola(0.045, 0.006, 0.3), xc - w / 2 + 0.06 + k * (w - 0.12) / posti, 0.13, z])
   righe.push([scatola(w, 0.006, 0.12), xc, 0.131, 1.7], [scatola(w, 0.006, 0.06), xc, 0.131, 1.95]); for (const z of [z0 - 0.12, zN + 0.12]) rulli.push([cil(0.07, 0.07, w + 0.2, 10), xc, 0.07, z, 0, 0, PI / 2])
   C.minuto(righe, C.rosso); C.minuto(rulli, C.grigio); C.piede(xc, z1, w + 0.7, L + 0.5)
