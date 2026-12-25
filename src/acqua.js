@@ -13,7 +13,7 @@ export const ACQUA = {
     for (let a = 0; a + 1 < anelli.length; a++) for (let i = 0; i < n; i++) { const p = a * n + i, q = a * n + (i + 1) % n, r = p + n, s = q + n; idx.push(p, r, q, q, r, s) }
     for (let i = 0; i < n; i++) idx.push((anelli.length - 1) * n + i, pos.length / 3 - 1, (anelli.length - 1) * n + (i + 1) % n)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('riva', new THREE.Float32BufferAttribute(riva, 1)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx)
-    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.008, 0.062, 0.070), roughness: 0.06, metalness: 0, envMapIntensity: 1.7, side: THREE.DoubleSide })
+    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.008, 0.062, 0.070), roughness: 0.06, metalness: 0, envMapIntensity: 1, side: THREE.DoubleSide }); m.userData.insieme = [0, 0]
     m.onBeforeCompile = (s) => {
       s.uniforms.uRumore = this.U.uRumore; s.uniforms.uTempo = this.U.uTempo; s.uniforms.uNeve = { value: tramaNeve() }; s.uniforms.uNeveFine = NEVE_FINE
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float riva; varying float vR; varying vec3 vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=riva; vM=position;')
@@ -72,7 +72,7 @@ export const ACQUA = {
         prima = { qui, lun, libero }
       }
     }
-    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.010, 0.040, 0.055), roughness: 0.16, metalness: 0, envMapIntensity: 1.1, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 })
+    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.010, 0.040, 0.055), roughness: 0.16, metalness: 0, envMapIntensity: 1, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 }); m.userData.insieme = [0, 0]
     m.onBeforeCompile = (s) => {
       s.uniforms.uRumore = this.U.uRumore; s.uniforms.uTempo = this.U.uTempo
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 corso; varying vec3 vC, vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=corso; vM=position;')

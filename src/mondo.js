@@ -5,7 +5,7 @@ import { formeBosco } from './alberi.js'
 import { Impianti, scarpata } from './impianti.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { grana, GLSL_GRANA } from './grana.js'
-import { OmbreLontane, stendi } from './sole.js'
+import { secondaLuce, stendi } from './ombre-lontane.js'
 import { LUNGO, costante, rampa, RAMPA } from './pista.js'
 
 export const SOLE = new THREE.Vector3(-0.74, 0.44, -0.42).normalize()
@@ -70,7 +70,7 @@ export class Mondo {
     Object.assign(this.sole.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 1, far: 220 })
     this.sole.shadow.bias = -0.00006; this.sole.shadow.normalBias = 0.015; this.sole.shadow.radius = 2
     this.scena.add(this.sole, this.sole.target, new THREE.HemisphereLight(new THREE.Color(0.32, 0.54, 1), new THREE.Color(0.6, 0.7, 0.92), 0.8))
-    new OmbreLontane(this.scena, this.sole, SOLE) // qui resta spenta: c'è perché lo sciatore usi gli stessi programmi in tutti e due i mondi
+    secondaLuce(this.scena) // qui resta spenta: c'è perché lo sciatore usi gli stessi programmi in tutti e due i mondi
   }
 
   cielo(renderer) {

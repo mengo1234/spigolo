@@ -2,6 +2,7 @@
 // dietro ai vetri, le tende, gli intagli dei balconi, i rami d'abete, le lavagne e le scritte. E i pochi materiali che li usano:
 // uno solo ("muratura") per legni, pietre, tinte, metalli e neve, così un rifugio intero costa una manciata di disegni.
 import * as THREE from 'three'
+import { aggancia } from './luce.js'
 
 export const caso = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x) }
 const PI = Math.PI, tela = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }
@@ -121,7 +122,7 @@ function* faiTrame() {
 function conOpera(m, nome, opera) {
   m.clone = () => {
     const c = THREE.MeshStandardMaterial.prototype.clone.call(m); let f = null, k = null
-    Object.defineProperty(c, 'onBeforeCompile', { configurable: true, get: () => (s, r) => { f?.(s, r); opera(s) }, set: (v) => { f = v } })
+    Object.defineProperty(c, 'onBeforeCompile', { configurable: true, get: () => (s, r) => { f?.(s, r); opera(s); aggancia(c, s) }, set: (v) => { f = v } })
     Object.defineProperty(c, 'customProgramCacheKey', { configurable: true, get: () => () => (k?.() ?? '') + nome, set: (v) => { k = v } })
     return c
   }

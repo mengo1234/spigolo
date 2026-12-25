@@ -1,6 +1,7 @@
 // I massi vicini a chi scia: dove il rilievo vero è roccia, e sparsi subito sotto. Sono metodi di Paesaggio (src/paesaggio.js).
 import * as THREE from 'three'
-import { masso, materialePietra } from './pietra.js'
+import { materialePietra, roccione } from './pietra.js'
+import { cumuli } from './appoggio.js'
 import { NATURA } from './natura.js'
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -12,8 +13,9 @@ export const MASSI = {
   massi() {
     // tre forme; di ognuna un gruppo vicino, scolpito e con l'ombra, uno a media distanza a grana grossa e uno lontano di poche facce
     const m = materialePietra(this.ap, { piano: true })
-    this.gruppi = [2, 1, 0].flatMap((fine) => [[11, 0.78], [23, 0.92], [37, 1.12]].map(([seme, alto]) => {
-      const g = masso(seme, fine, alto), n = fine > 1 ? 40 : fine ? 200 : 380, o = new THREE.InstancedMesh(g, m, n); g.setAttribute('suolo', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+    m.userData.insieme = [0, 0] // la neve al piede la mette già questo materiale, con la pendenza sotto
+    this.gruppi = [NATURA.massiFacce, 3, 1].flatMap((fine) => [[11, 0.78], [23, 0.92], [37, 1.12]].map(([seme, alto]) => {
+      const g = roccione(seme, fine, alto), n = fine > 3 ? 40 : fine > 1 ? 200 : 380, o = new THREE.InstancedMesh(g, m, n); g.setAttribute('suolo', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
       o.count = 0; o.castShadow = fine > 1; o.receiveShadow = true; o.frustumCulled = false; this.ap.scena.add(o); return o
     }))
   },
@@ -77,6 +79,18 @@ export const MASSI = {
       }
     }
     this.gruppi.forEach((g, t) => { g.count = n[t]; g.visible = n[t] > 0; g.instanceMatrix.needsUpdate = g.geometry.attributes.suolo.needsUpdate = true })
+  },
+
+  /** La neve ammucchiata attorno ai massi vicini: è lo stesso manto del terreno, rialzato. Un riquadro per volta. */
+  aggiornaPiedi(x, z) {
+    const T = 80, C = (this.piedi ??= new Map()); let fatto = false
+    for (let j = Math.floor(z / T) - 1; j <= Math.floor(z / T) + 1; j++) for (let i = Math.floor(x / T) - 1; i <= Math.floor(x / T) + 1; i++) {
+      const k = j * 4096 + i, f = this.massiPer.get(k); if (!f || C.has(k) || fatto) continue
+      const l = []; for (let n = 0; n < f.length; n += 7) if (f[n + 3] > 0.55) l.push({ x: f[n], z: f[n + 2], r: f[n + 3] * 0.95, alto: Math.min(0.55, 0.16 + f[n + 3] * 0.20), largo: 0.7 + f[n + 3] * 0.9 })
+      l.sort((a, b) => b.r - a.r); l.length = Math.min(l.length, 26); const M = l.length ? cumuli(this.ap, l) : []; C.set(k, M); for (const o of M) this.ap.scena.add(o); fatto = l.length > 0
+    }
+    for (const [k, M] of C) { const i = ((k % 4096) + 6144) % 4096 - 2048, j = Math.round((k - i) / 4096); if (Math.hypot((i + 0.5) * T - x, (j + 0.5) * T - z) > 260) { for (const o of M) { o.removeFromParent(); o.geometry.dispose() } C.delete(k) } }
+    return fatto
   },
 
   /** Il lago o un masso grosso in mezzo alla strada: il punto da cui allontanarsi. */

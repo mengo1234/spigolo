@@ -1,0 +1,115 @@
+// La finitura da macchina fotografica, solo dove la scheda grafica ha margine: ombra negli angoli e dove le cose toccano la neve,
+// bagliore, raggi di sole e, in seggiovia, lo sfondo sfocato. Tutto nello stesso fotogramma: nessun ritardo fra il corpo e lo sciatore.
+// La scena si disegna sempre con gli stessi programmi (alta gamma o no lo dice un numero, `uLineare`): passare da un livello all'altro non ricompila niente.
+import * as THREE from 'three'
+import { LUCE } from './luce.js'
+
+const VERTICE = 'varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }'
+const passata = (uniforms, fragmentShader) => { const m = new THREE.ShaderMaterial({ uniforms, vertexShader: VERTICE, fragmentShader: 'varying vec2 v;\n' + fragmentShader, depthTest: false, depthWrite: false, toneMapped: false }); m.userData.insieme = [0, 0]; return m }
+const u = (value) => ({ value }), V2 = () => u(new THREE.Vector2())
+const PROFONDITA = /* glsl */`uniform highp sampler2D tFondo; uniform vec4 uLente; // vicino, lontano, tangenti di mezzo campo
+  float metri(vec2 p){ float z=texture2D(tFondo,p).r; return uLente.x*uLente.y/(uLente.y-z*(uLente.y-uLente.x)); }`
+const CASO = 'fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))'
+const LISCIO = THREE.MathUtils.smoothstep
+
+export class Finitura {
+  constructor(r) {
+    this.r = r; this.w = 0; this.pronta = false
+    this.tela = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)), null); this.tela.frustumCulled = false
+    this.scena = new THREE.Scene(); this.scena.add(this.tela); this.occhio = new THREE.Camera(); this.A = new THREE.Vector3(); this.D = new THREE.Vector2()
+    const nero = this.nero = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); nero.needsUpdate = true
+    const lente = this.lente = u(new THREE.Vector4()), fondo = this.fondo = u(null), da = this.da = u(null)
+    // ───── quanto cielo si vede da ogni punto, a mezza finezza; accanto al valore si tiene la distanza, così la sfocatura e l'ingrandimento non passano i bordi
+    this.mAngoli = passata({ tFondo: fondo, uLente: lente, uPunto: V2(), uGiri: u(8) }, /* glsl */`${PROFONDITA} uniform vec2 uPunto; uniform float uGiri;
+      vec3 qui(vec2 q){ float d=metri(q); return vec3((q*2.-1.)*uLente.zw*d,-d); }
+      void main(){
+        vec3 p=qui(v); float d=-p.z; if(d>95.){ gl_FragColor=vec4(1.); return; }
+        vec3 dx=qui(v+vec2(uPunto.x,0.))-p, sx=p-qui(v-vec2(uPunto.x,0.)), dy=qui(v+vec2(0.,uPunto.y))-p, sy=p-qui(v-vec2(0.,uPunto.y));
+        vec3 n=normalize(cross(abs(dx.z)<abs(sx.z)?dx:sx, abs(dy.z)<abs(sy.z)?dy:sy));
+        float R=mix(.7,2.4,smoothstep(8.,60.,d)), giro=${CASO}*6.283, chiuso=0.; vec2 raggio=min(vec2(.12),R/(d*uLente.zw*2.));
+        for(int i=0;i<14;i++){ if(float(i)>=uGiri) break;
+          float k=(float(i)+.6)/uGiri, a=giro+float(i)*2.39996; vec3 q=qui(v+vec2(cos(a),sin(a))*raggio*k)-p;
+          float l=length(q)+1e-4; chiuso+=max(0.,dot(q/l,n)-.12-.0006*d)*smoothstep(R*1.6,R*.4,l); }
+        gl_FragColor=vec4(mix(clamp(1.-chiuso/uGiri*3.8,0.,1.),1.,smoothstep(55.,95.,d)), floor(d*2.)/255., fract(d*2.), 1.); }`)
+    this.mLiscia = passata({ tDa: da, uVerso: V2() }, /* glsl */`uniform sampler2D tDa; uniform vec2 uVerso;
+      float m(vec4 t){ return (t.g*255.+t.b)*.5; }
+      void main(){ vec4 t=texture2D(tDa,v); float d=m(t), s=t.r, w=1.;
+        for(int i=-3;i<=3;i++){ if(i==0) continue; vec4 q=texture2D(tDa,v+uVerso*float(i)); float k=max(0.,1.-abs(m(q)-d)/(.12+d*.025)); s+=q.r*k; w+=k; }
+        gl_FragColor=vec4(s/w,t.gb,1.); }`)
+    // ───── bagliore: solo quello che è più chiaro della neve al sole, allargato a mezze misure
+    this.mGiu = passata({ tDa: da, uPasso: V2(), uSoglia: u(0) }, /* glsl */`uniform sampler2D tDa; uniform vec2 uPasso; uniform float uSoglia;
+      vec3 l(vec2 o){ vec3 c=min(texture2D(tDa,v+o*uPasso).rgb,vec3(60.));
+        if(uSoglia>0.){ float m=max(c.r,max(c.g,c.b)); c*=smoothstep(uSoglia,uSoglia*2.4,m)/(1.+m*.12/uSoglia); } else if(uSoglia<0.) c*=3.*smoothstep(.945,1.,min(c.r,c.g)); return c; }
+      void main(){ gl_FragColor=vec4(max(vec3(0.),(l(vec2(0.))*4.+l(vec2(1.,1.))+l(vec2(-1.,1.))+l(vec2(1.,-1.))+l(vec2(-1.,-1.)))/8.),1.); }`)
+    this.mSu = passata({ tDa: da, tFine: u(null), uPasso: V2() }, /* glsl */`uniform sampler2D tDa,tFine; uniform vec2 uPasso;
+      vec3 l(float x,float y){ return texture2D(tDa,v+vec2(x,y)*uPasso).rgb; }
+      void main(){ vec3 c=(l(-1.,0.)+l(1.,0.)+l(0.,1.)+l(0.,-1.))*2.+l(-.7,-.7)+l(.7,-.7)+l(-.7,.7)+l(.7,.7); gl_FragColor=vec4(texture2D(tFine,v).rgb+c/12.*.85,1.); }`)
+    // ───── raggi: la luce attorno al sole, stirata via dal sole e fermata da alberi e creste
+    this.mRaggi = passata({ tFondo: fondo, tDa: da, uSoleQui: u(new THREE.Vector3()) }, /* glsl */`uniform highp sampler2D tFondo; uniform sampler2D tDa; uniform vec3 uSoleQui;
+      void main(){ vec2 d=(uSoleQui.xy-v)/28.; float s=${CASO}; vec2 p=v+d*s; vec3 t=vec3(0.); float k=1.;
+        for(int i=0;i<28;i++){ t+=step(.99999,texture2D(tFondo,p).r)*min(texture2D(tDa,p).rgb,vec3(5.))*k; k*=.955; p+=d; } gl_FragColor=vec4(t/28.*uSoleQui.z,1.); }`)
+    // ───── tutto insieme
+    this.mFine = passata({ tFoto: u(null), tFondo: fondo, tAngoli: u(nero), tBagliore: u(nero), tRaggi: u(nero), uLente: lente, uQuanto: u(new THREE.Vector4()), uFuoco: u(new THREE.Vector2()), uPunto: V2(), uPasso: V2() }, /* glsl */`uniform sampler2D tFoto,tAngoli,tBagliore,tRaggi; uniform vec4 uQuanto; uniform vec2 uFuoco,uPunto,uPasso; ${PROFONDITA}
+      float cerchio(float z){ return clamp(abs(1./uFuoco.x-1./z)*uFuoco.x*uFuoco.y,0.,1.); }
+      float m(vec4 t){ return (t.g*255.+t.b)*.5; }
+      void main(){ vec3 c=min(texture2D(tFoto,v).rgb,vec3(60.)); float d=metri(v);
+        if(uFuoco.x>0.){ float r=cerchio(d), w=1., g=${CASO}*6.2832;
+          for(int k=1;k<30;k++){ float a=float(k)*2.39996+g, l=sqrt(float(k)/30.); vec2 p=v+vec2(cos(a),sin(a))*l*uPasso*11.; float zp=metri(p), rp=zp>d ? min(cerchio(zp),r) : cerchio(zp); float q=smoothstep(l-.12,l+.05,rp); c+=min(texture2D(tFoto,p).rgb,vec3(12.))*q; w+=q; } c/=w; }
+        if(uQuanto.x>0. && d<95.){ float s=0., w=1e-4;                                  // fra i quattro vicini conta chi sta alla stessa distanza: niente aloni sui bordi
+          for(int i=0;i<4;i++){ vec4 t=texture2D(tAngoli,v+uPunto*vec2(i<2?-.5:.5,(i==0||i==2)?-.5:.5)); float k=1./(.02+abs(m(t)-d)/d*12.); s+=t.r*k; w+=k; }
+          float o=mix(1.,s/w,uQuanto.x), l=dot(c,vec3(.3,.6,.1)); if(uQuanto.w>.5) l=sqrt(l);
+          vec3 k=mix(vec3(1.),mix(vec3(.50,.60,.80),vec3(1.),o),1.-.25*smoothstep(.7,.95,l)); c*=uQuanto.w>.5?k*k:k; }      // negli angoli resta un filo di azzurro
+        vec3 b=texture2D(tBagliore,v).rgb*uQuanto.y, g=texture2D(tRaggi,v).rgb*uQuanto.z;
+        if(uQuanto.w>.5){ gl_FragColor=vec4(c+b+g,1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        } else gl_FragColor=vec4(1.-(1.-c)*(1.-clamp(b+g,0.,1.))+(${CASO}-.5)/255.,1.);
+      }`); this.mFine.toneMapped = true
+    this.gamma = !!r.getContext().getExtension('EXT_color_buffer_float')
+  }
+  /** I programmi si preparano prima, a parte: finché non sono pronti si disegna senza passate. */
+  prepara() {
+    return (this.programmi ??= (async () => {
+      const r = this.r, compila = (lista, dove) => { const p = r.getRenderTarget(); r.setRenderTarget(dove); const pr = r.compileAsync({ traverse: (f) => lista.forEach((m) => f(new THREE.Mesh(this.tela.geometry, m))), traverseVisible() {} }, this.occhio, this.scena); r.setRenderTarget(p); return pr }
+      const rt = this.bersaglio(4, 4); await compila([this.mAngoli, this.mLiscia, this.mGiu, this.mSu, this.mRaggi], rt); rt.dispose(); await compila([this.mFine], null); this.pronta = true
+    })())
+  }
+  bersaglio(w, h, o = {}) { return new THREE.WebGLRenderTarget(Math.max(2, w | 0), Math.max(2, h | 0), { depthBuffer: false, ...o }) }
+  /** Le immagini di lavoro, della misura giusta; si rifanno solo se cambia. alta: luce vera oltre il bianco (16 bit), se no 8 bit già pronti per lo schermo. */
+  misura(alta) {
+    const { x: w, y: h } = this.r.getDrawingBufferSize(this.D); if (this.foto && w === this.w && h === this.h && alta === this.alta) return
+    this.libera(); this.w = w; this.h = h; this.alta = alta
+    const f = this.foto = this.bersaglio(w, h, { depthBuffer: true, samples: 4, type: alta ? THREE.HalfFloatType : THREE.UnsignedByteType }); f.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType)
+    f.texture.colorSpace = THREE.SRGBColorSpace; if (!alta) f.texture.internalFormat = 'RGBA8'; f.isXRRenderTarget = true // three.js ci scrive come sullo schermo: stessi programmi
+    const mezza = (k, o) => this.bersaglio(w >> k, h >> k, o), luce = { type: alta ? THREE.HalfFloatType : THREE.UnsignedByteType }, punti = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }
+    this.angoli = [mezza(1, punti), mezza(1, punti)]; this.raggi = mezza(2, luce); this.giu = [1, 2, 3, 4, 5].map((k) => mezza(k, luce)); this.su = [1, 2, 3, 4].map((k) => mezza(k, luce))
+  }
+  libera() { if (!this.foto) return; this.foto.depthTexture.dispose(); for (const t of [this.foto, ...this.angoli, this.raggi, ...this.giu, ...this.su]) t.dispose(); this.foto = null; this.w = 0 }
+  fai(m, dove) { this.tela.material = m; this.r.setRenderTarget(dove); this.r.render(this.scena, this.occhio) }
+
+  /** Q: i numeri del livello (ao, bagliore, raggi, gamma, sfocato); aperto: siamo a Racines; fuoco: metri della cosa a fuoco, 0 = tutto nitido. */
+  ritrae(scena, c, Q, aperto, fuoco = 0) {
+    const r = this.r, alta = !!(Q.gamma && this.gamma && aperto), info = r.info.autoReset, S = r.shadowMap.autoUpdate, e = c.projectionMatrix.elements, F = this.mFine.uniforms
+    this.misura(alta); LUCE.uLineare.value = alta ? 1 : 0; r.setRenderTarget(this.foto); r.render(scena, c); LUCE.uLineare.value = 0
+    r.info.autoReset = r.shadowMap.autoUpdate = false; this.lente.value.set(c.near, c.far, 1 / e[0], 1 / e[5]); this.fondo.value = this.foto.depthTexture
+    const a = this.angoli[0]; F.tFoto.value = this.foto.texture; F.uPunto.value.set(1 / a.width, 1 / a.height); F.uQuanto.value.set(0, 0, 0, alta ? 1 : 0)
+    if (Q.ao) {
+      const A = this.mAngoli.uniforms, L = this.mLiscia.uniforms; A.uPunto.value.copy(F.uPunto.value); A.uGiri.value = Q.ao > 1 ? 14 : 8; this.fai(this.mAngoli, a)
+      this.da.value = a.texture; L.uVerso.value.set(1 / a.width, 0); this.fai(this.mLiscia, this.angoli[1]); this.da.value = this.angoli[1].texture; L.uVerso.value.set(0, 1 / a.height); this.fai(this.mLiscia, a)
+      F.tAngoli.value = a.texture; F.uQuanto.value.x = 1
+    }
+    if (Q.bagliore || Q.raggi) {
+      const g = this.mGiu.uniforms, s = this.mSu.uniforms; let da = this.foto
+      for (const t of this.giu) { this.da.value = da.texture; g.uPasso.value.set(1 / da.width, 1 / da.height); g.uSoglia.value = da !== this.foto ? 0 : alta ? 1.05 / r.toneMappingExposure : -1; this.fai(this.mGiu, t); da = t }
+      for (let k = 3; k >= 0; k--) { this.da.value = da.texture; s.tFine.value = this.giu[k].texture; s.uPasso.value.set(1 / da.width, 1 / da.height); this.fai(this.mSu, this.su[k]); da = this.su[k] }
+      F.tBagliore.value = this.su[0].texture; F.uQuanto.value.y = Q.bagliore * 0.10
+    }
+    if (Q.raggi && aperto) { // il sole è nel quadro, o quasi?
+      const A = this.A.copy(LUCE.uSoleV.value).transformDirection(c.matrixWorldInverse), z = -A.z, x = A.x / Math.max(z, 1e-3) * e[0], y = A.y / Math.max(z, 1e-3) * e[5], q = this.mRaggi.uniforms
+      const forza = z > 0.1 ? 0.05 * Q.raggi * (1 - LISCIO(Math.max(Math.abs(x), Math.abs(y)), 0.9, 1.7)) : 0
+      if (forza > 0) { q.uSoleQui.value.set(x * 0.5 + 0.5, y * 0.5 + 0.5, forza); this.da.value = this.giu[0].texture; this.fai(this.mRaggi, this.raggi); F.tRaggi.value = this.raggi.texture; F.uQuanto.value.z = 1 }
+    }
+    F.uFuoco.value.set(Q.sfocato ? fuoco : 0, 0.9 * Q.sfocato); F.uPasso.value.set(this.h / this.w / 1000, 1 / 1000)
+    this.fai(this.mFine, null); r.shadowMap.autoUpdate = S; r.info.autoReset = info
+  }
+}

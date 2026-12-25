@@ -42,7 +42,11 @@ CLASSI.vetro.onBeforeCompile = (s) => {
       float u=dot(vPst,tg), dentroU=u+dot(vv,tg)/max(.15,-dot(vv,nn))*2.4, dentroY=vPst.y+vv.y/max(.15,-dot(vv,nn))*2.4; vec2 stanza=vec2(floor(dentroU/3.1),floor(dentroY/2.9)), q=vec2(fract(dentroU/3.1),fract(dentroY/2.9));
       vec3 fondo=mix(vec3(.018,.024,.032),vec3(.075,.08,.085),smoothstep(.1,.9,q.y)); fondo+=vec3(.5,.36,.2)*step(.45,hW(stanza))*smoothstep(.32,.0,length((q-vec2(.5,.93))*vec2(1.,2.4)))*.9; fondo*=.75+.5*smoothstep(.47,.5,abs(q.x-.5));
       vec3 cielo=rr.y>0.?mix(vec3(.72,.8,.9),vec3(.2,.4,.72),smoothstep(0.,.6,rr.y)):vec3(.62,.69,.8); float fr=.13+.87*pow(1.-max(0.,-dot(vv,nn)),4.);
-      outgoingLight=mix(fondo*(.6+diffuseColor.rgb*2.),cielo*.85,fr)+reflectedLight.directSpecular*.6; }
+      float ora_=1.;
+      #ifdef USE_FOG
+      ora_=uGiorno.x; fondo=mix(fondo,vec3(.62,.42,.20)*(.35+.65*q.y)*step(.35,hW(stanza+3.)),uGiorno.w*.8); // di giorno riflette il cielo, di sera dentro c'è la luce accesa
+      #endif
+      outgoingLight=mix(fondo*(.6+diffuseColor.rgb*2.),cielo*.85*ora_,fr)+reflectedLight.directSpecular*.6; }
 #include <opaque_fragment>`)
 }
 CLASSI.vetro.customProgramCacheKey = () => 'finestra'
@@ -64,7 +68,7 @@ export function neveSmossa() {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { float d=length(vViewPosition), k=1.-smoothstep(10.,45.,d); if(k>.01){ vec2 q=vMondo.xz*2.6; float e=.08, g=gN(q); vec2 r=vec2(gN(q+vec2(e,0.))-g,gN(q+vec2(0.,e))-g)/e*.16; q*=3.1; g=gN(q); r+=vec2(gN(q+vec2(e,0.))-g,gN(q+vec2(0.,e))-g)/e*.1;
         normal=normalize(normal-(viewMatrix*vec4(r.x,0.,r.y,0.)).xyz*k); } }`)
-      .replace('#include <opaque_fragment>', 'outgoingLight+=vec3(.015,.035,.07)*(1.-smoothstep(0.,.45,dot(reflectedLight.directDiffuse,vec3(.33))));\n#include <opaque_fragment>')
+      .replace('#include <opaque_fragment>', '#ifdef USE_FOG\nif(uInsieme<.5)\n#endif\noutgoingLight+=vec3(.015,.035,.07)*(1.-smoothstep(0.,.45,dot(reflectedLight.directDiffuse,vec3(.33))));\n#include <opaque_fragment>')
   }
   m.customProgramCacheKey = () => 'neve-smossa'; return m
 }
