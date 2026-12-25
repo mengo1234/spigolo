@@ -5,7 +5,7 @@ import * as THREE from 'three'
 const PI = Math.PI, RX = .107, RY = .1235, RZ = .133, V = (x, y, z) => new THREE.Vector3(x, y, z)
 const liscia = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 /** Il bordo: alto due dita sopra le sopracciglia, scende davanti alle orecchie e copre la nuca. a = 0 davanti. */
-const bordo = (a) => { const q = Math.abs(a); return .031 - .118 * liscia(.72, 1.38, q) + .030 * liscia(2.2, 2.85, q) }
+export const bordo = (a) => { const q = Math.abs(a); return .031 - .118 * liscia(.72, 1.38, q) + .030 * liscia(2.2, 2.85, q) }
 function guscio(a, v, f = 1, R = [RX, RY, RZ]) {
   const fondo = Math.acos(Math.max(-.98, Math.min(.98, bordo(a) / R[1]))), ph = v * fondo, st = 1 - .07 * liscia(1.6, 2.4, ph), co = Math.cos(ph), coppa = Math.sign(co) * Math.abs(co) ** .86
   return V(R[0] * f * Math.sin(ph) * Math.sin(a) * st, R[1] * f * coppa, R[2] * f * Math.sin(ph) * Math.cos(a) * st * (1 + .055 * Math.max(0, -Math.cos(a)) * Math.sin(ph)))

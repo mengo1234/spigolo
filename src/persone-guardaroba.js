@@ -39,13 +39,14 @@ export function vesti(tipo, seme, senza = {}) {
   // chi sta sotto e chi sopra: i calzoni entrano sotto la giacca, la camicia dentro i calzoni di cuoio
   for (const x of capi) { if (x.n === 'calzoni') x.stringi = [.82, .87, -.016]; if (x.n === 'maglione' && capi.some((q) => q.n === 'cuoio')) x.fondo = 1.0; if (x.n === 'cuoio') { x.gonfia = nudo ? .002 : .010; if (nudo) x.cima = .965 } }
   if (nudo && !donna) for (const x of capi) if (x.n === 'bacino' || x.n === 'gambe') x.sotto = [.55, .985]
-  if (senza.cappello) cappello = null; if (senza.casco) chioma = chioma && 'corti'   // chi ha il casco in testa tiene i capelli corti sotto
+  // sotto il casco i capelli stanno tutti dentro: chi ha una chioma che non ci sta porta la fascetta, non il casco
+  if (senza.cappello) cappello = null; const casco = !!senza.casco && !['ricci', 'lunghi', 'coda'].includes(chioma); if (senza.casco && !casco) fascia()
   if (cappello === 'marmotta') { const i = capi.findIndex((x) => x.n.startsWith('testa')); capi.splice(i, 1); const j = capi.findIndex((x) => x.n === 'barbone'); j >= 0 && capi.splice(j, 1) }
   if (donna && cappello && cappello !== 'fascia' && ['corti', 'ricci'].includes(chioma)) chioma = r.uno(['coda', 'lunghi'])   // sotto il berretto i capelli si vedono uscire
   num[1][3] = chioma === 'lunghi' ? 0 : chioma === 'coda' ? .62 : chioma === 'ricci' ? .56 : chioma === 'corti' || cappello ? .5 : 0
-  num[1][4] = senza.casco ? 1 : cappello && cappello !== 'fascia' ? .75 : 0
+  num[1][4] = casco ? 1 : cappello && cappello !== 'fascia' ? .75 : 0
   if (chioma && !(cappello && ['corti', 'ricci'].includes(chioma) && cappello !== 'fascia')) c(chioma, P.capelli, D.capelli); if (cappello) c(cappello, P.cappello, cappello === 'marmotta' ? D.muso : cappello === 'colbacco' ? D.pelliccia : cappello === 'tirolese' ? D.feltro : cappello === 'corna' ? D.feltro : D.liscio)
-  if (cappello || senza.casco) for (const x of capi) if (x.n === 'coda') x.cala = 1
-  return { tipo, seme, capi, forma, scala, tinte, num, bambino: bimbo, donna, eta, cappello, chioma, nudo }
+  if (cappello && cappello !== 'fascia') for (const x of capi) if (x.n === 'coda') x.cala = 1
+  return { tipo, seme, capi, forma, scala, tinte, num, bambino: bimbo, donna, eta, cappello, casco, chioma, nudo }
 }
 export function tinteggia(spec, riga) { for (const [s, h, a] of spec.tinte) tingi(riga, s, h, a); for (const [s, a, b, c, d] of spec.num) numeri(riga, s, a, b, c, d) }
