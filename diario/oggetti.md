@@ -1,4 +1,5 @@
 # Oggetti: punti 5 e 8
+- **A casa: richiesta di chi gioca, da smistare.** Chiede (e vuole che decida la chat principale a chi darlo): alberi che cambiano versione a scatti e troppo da vicino, poca differenza fra vicino e lontano; nel boschetto si cade troppo; alberi semitrasparenti quando coprono la vista. Aspetto una riga `A oggetti:` prima di toccare i passaggi di distanza in `alberi.js`.
 
 ## Voti di partenza (foto da vicino, 0,5–4 m)
 | cosa | voto | che cosa non va |
@@ -32,4 +33,5 @@
 - FATTO, paline, corda, porte, reti e astine. Paline con tappo zigrinato, fasce fra due labbri, giunto, adesivo, manicotto a soffietto con fascetta e neve soffiata da un lato; fiamme di stoffa orlate con le pieghe e la guaina; reti con nastro agli orli, fune di mezzo, neve nelle celle basse; porte con fascette e tappo.
   - Per tutti: `B.cumulo` (collare di neve) è più basso, largo e senza ciambella, cambia da solo dappertutto; `B.crosta(x, z, r, y0, y1, verso)` è la neve soffiata su un palo; `fiamma(B, colore, p, {...})` in `src/archi.js` è una bandierina di stoffa orlata.
 - FATTO, cubo «?» e stella: la neve sul cubo è un mucchio con le spalle e un angolo franato; petali della stella con canale, nervature e punte storte.
-- In corso: scatola di botti, bomba di neve, granata, pistola, sparaneve, palle di neve in mano.
+- FATTO, cose da lanciare e armi: granata, bomba di neve e scatola di botti rifatte al banco (`src/armi-fatte.js`, via sei file da `public/armi`: mezzo mega in meno da scaricare); spigoli consumati e fessure più strette su pistola, sparaneve, fucili, motoslitta ed elicottero dei carabinieri (`consumato()` in `armi-modelli.js`); palle di neve, tazza e cristallo in mano.
+- In corso: motoslitta di pista, gatto delle nevi, akja, slittini, lancia, webcam.

@@ -53,3 +53,5 @@ export const reti = async (scena) => {
   const { recinto, cordone } = await import('/src/recinti.js'), { astina } = await import('/src/parco-neve.js'), { Banco } = await import('/src/banco.js')
   scena.add(recinto([[-5, -2], [0, -2.4], [5, -2]], { scena }), cordone([[-5, 1], [0, 1.2], [5, 1]], { scena })); const B = new Banco(2); astina(B, -2, 2.6, '#c8285a'); astina(B, 0, 2.6, '#1c5fb8', 1.15, -1); scena.add(B.maglia())
 }
+/** Quello che si tiene in mano dai cubi «?»: palla, pallone, tazza, cristallo dello yeti. */
+export const inMano = async (scena) => { const { Cubi } = await import('../src/cubi.js'), C = new Cubi({ scena, altezza: () => 0, posti: [], gente: () => [] }); Object.values(C.mani).forEach((m, i) => { m.visible = true; m.position.set((i - 1.5) * 0.55, 1, 0) }) }
