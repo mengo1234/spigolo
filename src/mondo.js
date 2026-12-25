@@ -4,6 +4,8 @@ import { creaRifugio } from './rifugio.js'
 import { formeBosco } from './alberi.js'
 import { Impianti, scarpata } from './impianti.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { grana, GLSL_GRANA } from './grana.js'
+import { OmbreLontane, stendi } from './sole.js'
 import { LUNGO, costante, rampa, RAMPA } from './pista.js'
 
 export const SOLE = new THREE.Vector3(-0.74, 0.44, -0.42).normalize()
@@ -31,14 +33,15 @@ float altezza(vec2 p){
   return mix(h,uPiano.z,k)+rampe(s,l); }`
 
 export class Mondo {
-  constructor(scena, renderer) {
-    this.scena = scena; this.gobbe = 0; this.profilo = costante(13); this.salti = []; this.oggetti = []; this.presi = new Set()
+  /** adagio: si costruisce un pezzo per volta scorrendo `passi`. */
+  constructor(scena, renderer, adagio = false) {
+    this.scena = scena; this.renderer = renderer; this.gobbe = 0; this.profilo = costante(13); this.salti = []; this.oggetti = []; this.presi = new Set()
     this.quote = new THREE.DataTexture(new Float32Array(this.profilo.quota), LUNGO, 1, THREE.RedFormat, THREE.FloatType); this.quote.needsUpdate = true
     this.u = { uProf: { value: this.quote }, uGobbe: { value: 0 }, uTempo: { value: 0 }, uSole: { value: SOLE }, uNSalti: { value: 0 }, uPiano: { value: new THREE.Vector4() }, uSalti: { value: Array.from({ length: MAX_SALTI }, () => new THREE.Vector3()) } }
     scena.fog = new THREE.FogExp2(FOSCHIA, 0.00155)
-    this.luci(); this.cielo(renderer); this.neve(); this.bosco(); this.arredi(); this.gioco(); this.linea()
-    this.cella = null
+    this.passi = this.nasce(renderer); if (!adagio) for (const _ of this.passi);
   }
+  *nasce(renderer) { this.luci(); this.cielo(renderer); yield; this.neve(); yield; this.bosco(); yield; this.arredi(); yield; this.gioco(); yield; this.linea(); this.cella = null }
 
   altezza(x, z) {
     const s = -z, l = x - centro(s), d = Math.abs(l), f = smooth(15.5, 34, d)
@@ -67,6 +70,7 @@ export class Mondo {
     Object.assign(this.sole.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 1, far: 220 })
     this.sole.shadow.bias = -0.00006; this.sole.shadow.normalBias = 0.015; this.sole.shadow.radius = 2
     this.scena.add(this.sole, this.sole.target, new THREE.HemisphereLight(new THREE.Color(0.32, 0.54, 1), new THREE.Color(0.6, 0.7, 0.92), 0.8))
+    new OmbreLontane(this.scena, this.sole, SOLE) // qui resta spenta: c'è perché lo sciatore usi gli stessi programmi in tutti e due i mondi
   }
 
   cielo(renderer) {
@@ -84,21 +88,24 @@ export class Mondo {
     this.volta = new THREE.Mesh(new THREE.SphereGeometry(50, 64, 48), m)
     this.volta.renderOrder = -10; this.volta.frustumCulled = false
     this.scena.add(this.volta)
-    this.ambiente(renderer)
     this.cielo_ = m; this.sfondi = {}; this.renderer = renderer
-    this.pronto = Promise.all([this.sfondo('alpi'), this.sfondo('racines').catch(() => {})]).then(() => this.zona(this.zonaOra ?? 'alpi')).catch((e) => console.warn('[cielo]', e))
+    this.zonaOra = 'racines'; this.pronto = this.sfondo('racines').catch(() => this.sfondo('alpi')).then(() => this.zona(this.zonaOra)).catch((e) => console.warn('[cielo]', e))
   }
 
-  async sfondo(nome) {
-    const t = await new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}cielo/${nome}.jpg`)
-    t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping
-    this.sfondi[nome] = t
+  /** I panorami si leggono uno per volta, quando servono, e si decomprimono fuori dal filo principale. */
+  sfondo(nome) {
+    return (this.attese ??= {})[nome] ??= new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).loadAsync(`${import.meta.env.BASE_URL}cielo/${nome}.jpg`).then((i) => {
+      const t = new THREE.Texture(i); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true
+      this.sfondi[nome] = t
+    }).catch((e) => { delete this.attese[nome]; throw e })
   }
 
   /** 'racines' = il panorama vero, dal rilievo; 'alpi' = quello inventato. */
   zona(nome) {
-    this.zonaOra = nome; const t = this.sfondi[nome] ?? this.sfondi.alpi; if (!t) return
-    const u = this.cielo_.uniforms; u.mappa.value = t; u.lontane.value = nome === 'racines' ? 1 : 1.45; u.giro.value = 0; this.ambiente(this.renderer)
+    this.zonaOra = nome; const c = this.sfondi[nome], t = c ?? this.sfondi.racines ?? this.sfondi.alpi
+    if (!c && t) this.sfondo(nome).then(() => { if (this.zonaOra === nome) this.zona(nome) }).catch(() => {})
+    if (!t || this.messo === t) return
+    this.messo = t; const u = this.cielo_.uniforms; u.mappa.value = t; u.lontane.value = t === this.sfondi.racines ? 1 : 1.45; u.giro.value = 0; this.ambiente(this.renderer)
   }
 
   ambiente(renderer) {
@@ -120,7 +127,7 @@ export class Mondo {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(idx)
     const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.86, 0.9, 0.955), roughness: 0.82, metalness: 0, envMapIntensity: 0.55 })
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, this.u, { uFoschia: { value: FOSCHIA } })
+      Object.assign(s.uniforms, this.u, { uFoschia: { value: FOSCHIA }, uGrana: grana(this.renderer) })
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vM;' + GLSL_ALTEZZA)
         .replace('#include <beginnormal_vertex>', `vec2 pm=position.xz+modelMatrix[3].xz; float ee=.35;
           vec3 objectNormal=normalize(vec3(altezza(pm-vec2(ee,0.))-altezza(pm+vec2(ee,0.)),2.*ee,altezza(pm-vec2(0.,ee))-altezza(pm+vec2(0.,ee))));`)
@@ -129,8 +136,7 @@ export class Mondo {
         varying vec3 vM; uniform vec3 uSole,uFoschia;
         float centro(float s){ return 11.*sin(s*.0071)+5.*sin(s*.0163+1.3)-4.82; }
         float hh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
-        float nn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
-        float gb(vec2 p){ return nn(p)*.6+nn(p*2.3+7.)*.28+nn(p*5.1+3.)*.12; }
+        ${GLSL_GRANA}
         float battuta(){ return 1.-smoothstep(14.4,15.4,abs(vM.x-centro(-vM.z))); }`)
         .replace('#include <color_fragment>', `#include <color_fragment>
           float bt=battuta(), lat=vM.x-centro(-vM.z), dst=length(vViewPosition);
@@ -138,10 +144,8 @@ export class Mondo {
           diffuseColor.rgb*=.955+.075*gb(vM.xz*vec2(.22,.07));`)
         .replace('#include <normal_fragment_maps>', `
           { float per=.052, fw=fwidth(lat/per), k=bt*(1.-smoothstep(.22,.6,fw));
-            float riga=cos(lat/per*6.28318)*.24*k*(.65+.5*nn(vM.xz*vec2(1.2,.35)));
-            float e=.06, l1=1.-smoothstep(12.,45.,dst); vec2 q=vM.xz*1.6; float g0=gb(q);
-            vec2 gr=vec2(gb(q+vec2(e,0.))-g0,gb(q+vec2(0.,e))-g0)/e*mix(.42,.06,bt)*l1;
-            vec2 q2=vM.xz*.3; float g2=gb(q2); gr+=vec2(gb(q2+vec2(e,0.))-g2,gb(q2+vec2(0.,e))-g2)/e*mix(.5,.05,bt);
+            float riga=cos(lat/per*6.28318)*.24*k*(.65+.5*nn1(vM.xz*vec2(1.2,.35)));
+            vec2 gr=gd(vM.xz*1.6)*mix(.42,.06,bt)*(1.-smoothstep(12.,45.,dst))+gd(vM.xz*.3)*mix(.5,.05,bt);
             normal=normalize(normal-(viewMatrix*vec4(gr.x+riga,0.,gr.y,0.)).xyz); }`)
         .replace('#include <opaque_fragment>', `
           { // cristalli che brillano verso il sole
@@ -279,8 +283,7 @@ export class Mondo {
     this.manto.position.set(x, 0, -s); this.muoviGettoni(s, t)
     const cella = Math.floor(s / 9); if (cella !== this.cella) { this.cella = cella; this.riposiziona(s) }
     // Ombre: seguono lo sciatore a passi di un texel, così non tremano.
-    const k = 84 / 2048 * 4, cx = Math.round(x / k) * k, cz = Math.round((-s - 20) / k) * k, cy = Math.round((y - 20 * tan) / k) * k
-    this.sole.target.position.set(cx, cy, cz); this.sole.position.copy(this.sole.target.position).addScaledVector(SOLE, 110)
+    stendi(this.sole, SOLE, 110, x, y - 20 * tan, -s - 20)
     const M = new THREE.Matrix4(); let n = 0
     this.impianti.muovi(s, t)
   }
