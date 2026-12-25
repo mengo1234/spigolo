@@ -26,7 +26,7 @@ export class Discesa {
   }
 
   /** Il tuo salto vero: ti stacca dalla neve (di più se sei sulla rampa). */
-  salta() { if (!this.aria) { this.spinta = 3.3; } }
+  salta(carica = 0) { if (!this.aria) this.spinta = 3.3 + 1.3 * carica } // carica 0..1: quanto ti eri caricato prima
 
   /** Dove passa la linea del maestro alla distanza s (x laterale, rispetto al centro pista). */
   linea(s) {
@@ -90,8 +90,8 @@ export class Discesa {
 
   /** Su e giù: segui la neve finché la gravità basta, altrimenti voli. */
   verticale(dt, piega) {
-    const suolo = this.terreno(this.x, this.s)
-    if (this.y === null) { this.y = suolo; this.vy = 0; return }
+    const suolo = this.terreno(this.x, this.s), scende = this.sotto === undefined ? 0 : limita((suolo - this.sotto) / dt, -20, 12); this.sotto = suolo // quanto in fretta la neve ti scappa da sotto
+    if (this.y === null) { this.y = suolo; this.vy = 0; this.sotto = undefined; return }
     const libero = this.y + this.vy * dt - g * dt * dt / 2
     if (this.spinta && !this.aria) { this.vy = Math.max(0, this.vy) + this.spinta; this.spinta = 0; this.y += this.vy * dt; this.aria = dt; this.alto = 0; this.eventi.push({ tipo: 'stacco' }); return }
     this.spinta = 0
@@ -100,8 +100,9 @@ export class Discesa {
       this.aria += dt; this.vy -= g * dt; if (this.aria > 0.25) this.ammortizzo = Math.max(this.ammortizzo ?? 0, piega); this.y = libero; this.alto = Math.max(this.alto, this.y - suolo)
       if (this.y <= suolo) {
         const durata = this.aria; this.aria = 0; this.y = suolo
-        this.eventi.push({ tipo: 'atterra', durata, alto: this.alto })
-        this.vy = 0; this.daAtterrare = durata > 0.35 ? 0.45 : 0; this.piegaVolo = piega; this.piegaMax = this.ammortizzo ?? piega; this.ammortizzo = 0; this.volato = durata
+        this.impatto = Math.max(0, scende - this.vy) // la botta vera: solo la velocità contro il pendio. Atterrare in discesa è morbido, sul piano no
+        this.eventi.push({ tipo: 'atterra', durata, alto: this.alto, impatto: this.impatto })
+        this.vy = Math.min(0, scende); this.daAtterrare = durata > 0.35 ? 0.45 : 0; this.piegaVolo = piega; this.piegaMax = this.ammortizzo ?? piega; this.ammortizzo = 0; this.volato = durata
       }
     } else {
       const v = (suolo - this.y) / dt
