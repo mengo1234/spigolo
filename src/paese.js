@@ -6,11 +6,10 @@ import { segnaStrade } from './impianti.js'
 import { CASE_VERE as TUTTE } from './case-vere.js'
 import { TOLTE } from './case-segni.js'
 import { risolvi, nelMondo, LATI, piano, balconiDi, alzata } from './casa.js'
-import { chiesa, PIANTA } from './chiesa.js'
+import { PIANTA } from './chiesa.js'
 import { automobili } from './auto.js'
 import { Quartiere } from './quartiere.js'
 import { materiali } from './edile.js'
-import { biglietteria } from './biglietteria.js'
 import { strade, materialiStrade, Tela, granito } from './strade.js'
 
 /** Il posto vero di ogni rifugio: punto, verso del davanti (gradi), raggio spianato, piazzale [mezza larghezza, da, a], altezza del nome. */
@@ -505,7 +504,7 @@ export class Paese {
     this.cappella(584, 1625, 0.3)
     for (const imp of mondo.impianti) for (const { capo, D, x, z } of imp.annessi) if (D.tipo === 'partenza') { // la biglietteria della cabinovia (le masse sono in stazioni.js)
       const v = capo === 'valle' ? -1 : 1, giro = Math.atan2(imp.ux * v, imp.uz * v), u = (D.w - 22) / 2
-      this.quartiere.aggiungi({ x: x + u * Math.cos(giro), z: z - u * Math.sin(giro), y: mondo.altezza(x, z), w: 19, d: 20, giro }, biglietteria)
+      this.quartiere.aggiungi({ x: x + u * Math.cos(giro), z: z - u * Math.sin(giro), y: mondo.altezza(x, z), w: 19, d: 20, giro }, 'biglietteria')
     }
     this.strade()
     this.parchi = []; for (const q of PARCHI) this.parcheggio(suolo, ...q); for (const [x, z, w, d, g] of PIAZZE) this.parcheggio(suolo, x, z, w, d, g, 0, true)
@@ -572,8 +571,8 @@ export class Paese {
     for (const p of c.parti) { this.corpo(Z, c, p); const [cx, cz] = nelMondo(c, p.u, p.v); this.ingombra(cx, cz, p.w, p.d, c.giro + p.g) }
     const fette = ['F', 'T', 'R'].map((k, i) => ({ M: Z[k], da: da[i], a: Z[k].p.length }))
     c.nascondi = (si) => { for (const q of fette) spegni(q, si) }
-    /** Attorno a (u, v) della casa, per r metri: niente strada, pista o altri muri. Serve al cortile, che si monta quando il paese è già tutto posato. */
-    c.libero = (u, v, r) => { for (let k = 0; k < 9; k++) { const a = k * Math.PI / 4, [x, z] = nelMondo(c, u + (k < 8 ? r * Math.cos(a) : 0), v + (k < 8 ? r * Math.sin(a) : 0)); if (this.asfalto.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) || this.margine(x, z) > -3 || this.urto(x, z)) return false } return true }
+    /** In (u, v) della casa c'è una strada, una pista o un altro muro. Serve al cortile, che si monta quando il paese è già tutto posato. */
+    c.preso = (u, v) => { const [x, z] = nelMondo(c, u, v); return this.asfalto.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) || this.margine(x, z) > -3 || !!this.urto(x, z) }
     this.quartiere.aggiungi(c)
   }
 
@@ -644,7 +643,7 @@ export class Paese {
     }
     scatola(T, Q, 0, y + ht + guglia + 1.6, 0, 0.12, 2, 0.12, col(0xd9a825)); scatola(T, Q, 0, y + ht + guglia + 1.95, 0, 0.8, 0.12, 0.12, col(0xd9a825), true)
     const fette = [{ M: F, da: da[0], a: F.p.length }, { M: T, da: da[1], a: T.p.length }]
-    this.quartiere.aggiungi({ x, z, y, w: 24, d: 18, giro, nascondi: (si) => { for (const q of fette) spegni(q, si) } }, (C) => chiesa(C, y - basso + 1.2))
+    this.quartiere.aggiungi({ x, z, y, w: 24, d: 18, giro, nascondi: (si) => { for (const q of fette) spegni(q, si) } }, 'chiesa', y - basso + 1.2)
     // il camposanto col muretto e le croci
     const giro2 = [[415, 392], [422, 432], [452, 447], [490, 442], [516, 408], [508, 386]].map((q) => mappa('e', ...q))
     for (let k = 0; k + 1 < giro2.length; k++) {

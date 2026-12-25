@@ -1,15 +1,14 @@
 // Gli attrezzi del muratore e del carpentiere: pezzi (muri con le finestre rientrate, tetti con travi, gronde e neve spessa, balconi,
-// terrazze, arredi) con cui rifugi-veri.js monta ogni rifugio e casa.js ogni casa. I disegni e gli shader stanno in disegni.js.
-// Tutto finisce in poche maglie: legni, pietre, tinte, metalli e neve sono un materiale solo, tinto vertice per vertice.
+// terrazze, arredi) con cui rifugi-veri.js monta ogni rifugio e casa.js ogni casa. Qui escono solo numeri: lavora anche fuori dalla
+// pagina (fabbrica.worker.js), e le maglie coi materiali le fa fabbrica.js. Tutto finisce in poche maglie: legni, pietre, tinte,
+// metalli e neve sono un materiale solo, tinto vertice per vertice. Per ogni muro, trave, tronco, finestra e gronda resta scritta
+// anche una commessa: da vicino pezzi.js ci mette sopra le pietre, le assi e i telai veri.
 import * as THREE from 'three'
-import { folla, genteViva } from './folla.js'
-import { occludi } from './ombre.js'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
-import { caso, TAVOLE, STRATI, TEMPO, ritaglio, muratura, vetri, stampe, orme, pesta, fumo, insegne, pronti, scalda } from './disegni.js'
+import { caso, TAVOLE, STRATI, METRI, ritaglio } from './disegni-misure.js'
 
 export { caso }
 const PI = Math.PI, V = (a) => new THREE.Vector3(...a)
-if (typeof document !== 'undefined') scalda() // i disegni si preparano mentre si guarda la schermata di casa
 
 /** Fin dove si vedono i particolari (telai, davanzali, ghiaccioli), gli arredi (tavoli, sci, lavagne) e il fumo dei camini, in metri. Li può cambiare il livello di grafica. */
 export const DISTANZE = { particolari: 95, arredi: 260, fumo: 420 }
@@ -19,15 +18,10 @@ let BASI
 /** I materiali di base e, sopra, le tinte: M.legno, M.scuro… sono la stessa maglia con un colore diverso. */
 export function materiali() {
   if (BASI) return BASI
-  const std = (o) => new THREE.MeshStandardMaterial(o), pigro = {}, vero = (n, fai) => (pigro[n] ??= (pronti(), segna(fai(), n))), segna = (m, tipo) => { m.userData.metri = 1; m.userData.tipo = tipo; return m }
-  const strato = (tipo, metri) => ({ uuid: tipo, userData: { tipo, metri, strato: STRATI[tipo] } })
-  const B = {
-    legno: strato('legno', 2.3), scandole: strato('scandole', 2.0), pietra: strato('pietra', 2.2), intonaco: strato('intonaco', 2.4), conci: strato('conci', 2.3), tinta: strato('tinta', 1), metallo: strato('metallo', 1), neve: strato('neve', 1), drappo: strato('drappo', 1), luce: strato('luce', 1),
-    get muratura() { return vero('muratura', muratura) }, get vetro() { return vero('vetro', vetri) }, get stampe() { return vero('stampe', stampe) }, get orme() { return vero('orme', orme) }, get pesta() { return vero('pesta', pesta) },
-    get lastra() { return vero('lastra', () => std({ vertexColors: true, roughness: 0.05, metalness: 0.3, transparent: true, depthWrite: false })) }, // vetri dei parapetti e ghiaccioli: quanto sono pieni lo dice il quarto canale
-  }
+  const base = (tipo) => ({ uuid: tipo, userData: { tipo, metri: METRI[tipo] ?? 1, strato: STRATI[tipo] } }), B = {}
+  for (const t of ['legno', 'scandole', 'pietra', 'intonaco', 'conci', 'tinta', 'metallo', 'neve', 'drappo', 'luce', 'vetro', 'stampe', 'orme', 'pesta', 'lastra']) B[t] = base(t)
   /** Una tinta: `vert` assi in piedi, `neve` quanta se ne posa sopra (0–1), `mosso` quanto cambia da pezzo a pezzo. */
-  const T = (base, hex, o = {}) => ({ get base() { return B[base] }, c: new THREE.Color(hex), vert: false, neve: 1, mosso: base === 'legno' ? 0.13 : base === 'neve' ? 0 : 0.03, ...o })
+  const T = (base, hex, o = {}) => ({ base: B[base], c: new THREE.Color(hex), vert: false, neve: 1, mosso: base === 'legno' ? 0.13 : base === 'neve' ? 0 : 0.03, ...o })
   const legni = { miele: 0xd39a5c, legno: 0xb87c4a, larice: 0xc4814a, vecchio: 0x8a6446, scuro: 0x5c3f2a, nero: 0x3f2d22, grigio: 0x9a9083, chiaro: 0xe2b880, rossiccio: 0xa05a34, arancio: 0xbd7d4a, taupe: 0x7c6c5e, ambra: 0xb87238, argento: 0xa9a196 }
   const M = { T, B, legni }
   for (const [n, h] of Object.entries(legni)) { M[n] = T('legno', h); M[n + 'V'] = T('legno', h, { vert: true }); M[n + 'P'] = T('legno', h, { neve: 0.32 }) } // P: spazzato, ci resta poca neve
@@ -51,7 +45,11 @@ const stampato = (M, m, neve = 0) => ({ base: M.B.stampe, c: m.c, vert: false, n
 // ───────── Il cantiere
 /** Raccoglie i pezzi per materiale. Tre gruppi: 0 la struttura, 1 i particolari (spariscono da lontano, senza ombra), 2 gli arredi. */
 export class Cantiere {
-  constructor() { this.maglie = new Map(); this.M4 = new THREE.Matrix4(); this.pila = []; this.gente = []; this.cartelli = []; this.fumi = []; this.gruppo = 0; this.n = 0; this.muri = []; this.piani = []; this.sentieri = []; this.piedi = [] }
+  constructor() { this.maglie = new Map(); this.M4 = new THREE.Matrix4(); this.pila = []; this.gente = []; this.cartelli = []; this.fumi = []; this.gruppo = 0; this.n = 0; this.nc = 0; this.muri = []; this.piani = []; this.sentieri = []; this.piedi = []; this.commesse = []; this.zitto = 0 }
+  /** Lascia scritto che cosa c'è qui, nel sistema di adesso: pezzi.js lo rifà per davvero quando ci si avvicina. */
+  segna(o) { if (!this.zitto && this.gruppo < 2) { const e = this.M4.elements; o.e = [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10], e[12], e[13], e[14]]; o.n = ++this.nc; this.commesse.push(o) } }
+  /** Quello che `fai` monta non lascia commesse. */
+  senza(fai) { this.zitto++; fai(); this.zitto-- }
   /** Un palo piantato nella neve: lì sotto la neve si scava e fa ombra (contatti.js). */
   piede(x, z, r) { const e = this.M4.elements; this.piedi.push([e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14], r]) }
   /** Tutto quello che `fai` monta sta in un sistema spostato e girato. */
@@ -60,23 +58,28 @@ export class Cantiere {
   /** La maglia dove va un pezzo. La muratura è una sola per gruppo; la neve dei tetti sta a parte perché basta una maglia più larga. */
   foglio(m) {
     const b = m.base, t = b.userData.strato, n = b.userData.tipo, g = this.raccolto && (n === 'stampe' || this.gruppo === 2) ? 0 : n === 'vetro' || (n === 'lastra' && this.gruppo === 2) ? 0 : n === 'stampe' && this.gruppo === 1 ? 2 : this.gruppo
-    const k = (t === undefined ? n : t === STRATI.neve && !g ? 'neve' : 'muratura') + g; let q = this.maglie.get(k); if (!q) this.maglie.set(k, (q = { t, n: [], g, p: [], u: [], c: [], s: [], m: t === undefined ? b : null, larga: k === 'neve0' || n === 'stampe' }))
+    const k = (t === undefined ? n : t === STRATI.neve && !g ? 'neve' : 'muratura') + g; let q = this.maglie.get(k); if (!q) this.maglie.set(k, (q = { tipo: t === undefined ? n : 'muratura', g, v: new Float32Array(13 * 384), n: 0, strato: t, larga: k === 'neve0' || n === 'stampe' }))
     q.strato = t; return q
   }
   tinta(m) { const k = 1 + (caso(++this.n * 1.37) - 0.5) * 2 * m.mosso; return [m.c.r * k, m.c.g * k, m.c.b * k, m.neve] }
   /** Un triangolo con normali (o una sola, piatta) e punti del disegno. */
   tri(F, col, a, b, c, na, nb, nc, ua, ub, uc) {
-    const e = this.M4.elements
-    for (const [p, n, u] of [[a, na, ua], [b, nb, ub], [c, nc, uc]]) {
-      F.p.push(e[0] * p[0] + e[4] * p[1] + e[8] * p[2] + e[12], e[1] * p[0] + e[5] * p[1] + e[9] * p[2] + e[13], e[2] * p[0] + e[6] * p[1] + e[10] * p[2] + e[14])
-      F.n.push(e[0] * n[0] + e[4] * n[1] + e[8] * n[2], e[1] * n[0] + e[5] * n[1] + e[9] * n[2], e[2] * n[0] + e[6] * n[1] + e[10] * n[2]); F.u.push(u[0], u[1]); F.c.push(col[0], col[1], col[2], col[3]); F.s.push(F.strato)
+    const e = this.M4.elements; if (F.n + 39 > F.v.length) { const v = new Float32Array(F.v.length * 2); v.set(F.v); F.v = v }
+    const v = F.v; let k = F.n
+    for (let i = 0; i < 3; i++) {
+      const p = i ? i > 1 ? c : b : a, n = i ? i > 1 ? nc : nb : na, u = i ? i > 1 ? uc : ub : ua
+      v[k] = e[0] * p[0] + e[4] * p[1] + e[8] * p[2] + e[12]; v[k + 1] = e[1] * p[0] + e[5] * p[1] + e[9] * p[2] + e[13]; v[k + 2] = e[2] * p[0] + e[6] * p[1] + e[10] * p[2] + e[14]
+      v[k + 3] = e[0] * n[0] + e[4] * n[1] + e[8] * n[2]; v[k + 4] = e[1] * n[0] + e[5] * n[1] + e[9] * n[2]; v[k + 5] = e[2] * n[0] + e[6] * n[1] + e[10] * n[2]
+      v[k + 6] = u[0]; v[k + 7] = u[1]; v[k + 8] = col[0]; v[k + 9] = col[1]; v[k + 10] = col[2]; v[k + 11] = col[3]; v[k + 12] = F.strato ?? 0; k += 13
     }
+    F.n = k
   }
   /** Quattro angoli in senso antiorario; il disegno in metri se non si dice altro. */
-  quad(m, a, b, c, d, uv = null, col = this.tinta(m)) {
+  quad(m, a, b, c, d, uv = null, col = this.tinta(m), o = null) {
     const F = this.foglio(m), n = norma4(a, b, c, d), s = m.base.userData.metri
     const U = uv ?? [a, b, c, d].map((p) => { const [ax, ay, az] = n.map(Math.abs), q = ax > az && ax > ay ? [p[2] / s, p[1] / s] : ay > ax && ay > az ? [p[0] / s, p[2] / s] : [p[0] / s, p[1] / s]; return m.vert ? [q[1], q[0]] : q })
     this.tri(F, col, a, b, c, n, n, n, U[0], U[1], U[2]); this.tri(F, col, a, c, d, n, n, n, U[0], U[2], U[3])
+    const tipo = m.base.userData.tipo; if (!uv && (tipo === 'pietra' || tipo === 'conci' || tipo === 'legno' || tipo === 'scandole')) this.segna({ k: 'piano', tipo, vert: !!m.vert, col, N: n, p: [a, b, c, d], ...o })
   }
   /** Una geometria di three qualunque, nello spazio di adesso. */
   metti(g, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
@@ -97,8 +100,9 @@ export class Cantiere {
       const N = norma(...q); this.tri(F, col, q[0], q[1], q[2], N, N, N, U[0], U[1], U[2]); this.tri(F, col, q[0], q[2], q[3], N, N, N, U[0], U[2], U[3])
     }
     faccia([P(0, 1, -1), P(1, 1, -1), P(1, 1, 1), P(0, 1, 1)].reverse(), 0, ly); faccia([P(0, -1, 1), P(1, -1, 1), P(1, -1, -1), P(0, -1, -1)].reverse(), 0, ly)
-    faccia([P(0, 1, 1), P(1, 1, 1), P(1, -1, 1), P(0, -1, 1)].reverse(), 0, lx); if (piatta) return
+    faccia([P(0, 1, 1), P(1, 1, 1), P(1, -1, 1), P(0, -1, 1)].reverse(), 0, lx); if (piatta) { if (legno && lx >= 0.04) this.segna({ k: 'trave', A, B, X: [X.x, X.y, X.z], Y: [Y.x, Y.y, Y.z], lx, ly, col, tav, u0, piatta }); return }
     faccia([P(0, -1, -1), P(1, -1, -1), P(1, 1, -1), P(0, 1, -1)].reverse(), 0, lx)
+    if (legno && Math.max(lx, ly) >= 0.06 && Math.min(lx, ly) >= 0.028) this.segna({ k: 'trave', A, B, X: [X.x, X.y, X.z], Y: [Y.x, Y.y, Y.z], lx, ly, col, tav, u0 })
     for (const e of [0, 1]) { const q = [P(e, -1, -1), P(e, 1, -1), P(e, 1, 1), P(e, -1, 1)]; if (!e) q.reverse(); const N = norma(...q), U = [[0, tav / TAVOLE + 0.02], [lx / s, tav / TAVOLE + 0.02], [lx / s, (tav + 0.9) / TAVOLE], [0, (tav + 0.9) / TAVOLE]]; this.tri(F, col, q[0], q[1], q[2], N, N, N, U[0], U[1], U[2]); this.tri(F, col, q[0], q[2], q[3], N, N, N, U[0], U[2], U[3]) }
   }
   /** Un listello appoggiato a una parete che guarda +z: solo le tre facce che si vedono. */
@@ -110,6 +114,10 @@ export class Cantiere {
   fuma(x, y, z) { const e = this.M4.elements; this.fumi.push([e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]]) }
   /** Scatola diritta (o girata), col lato lungo che decide la vena. */
   scatola(w, h, d, m, x, y, z, rx = 0, ry = 0, rz = 0) {
+    const t = m.base.userData.tipo
+    if ((t === 'pietra' || t === 'conci') && Math.min(w, d) > 0.3 && h > 0.25) { // un pilastro o un camino murato: quattro facce coi sassi dritti e gli spigoli legati
+      this.entro(x, y, z, 0, () => { const a = w / 2, b = h / 2, c = d / 2, k = this.tinta(m); for (const [l, q, g, par] of [[a, c, 0, 0], [c, a, PI / 2, 1], [a, c, PI, 0], [c, a, -PI / 2, 1]]) this.entro(0, 0, 0, g, () => this.quad(m, [-l, -b, q], [l, -b, q], [l, b, q], [-l, b, q], null, k, { sx: 1, dx: 1, par })); this.quad(m, [-a, b, c], [a, b, c], [a, b, -c], [-a, b, -c], null, k) }); return
+    }
     const fai = () => (w >= h && w >= d ? this.asta([-w / 2, 0, 0], [w / 2, 0, 0], d, h, m) : h >= d ? this.asta([0, -h / 2, 0], [0, h / 2, 0], w, d, m, [0, 0, 1]) : this.asta([0, 0, -d / 2], [0, 0, d / 2], w, h, m))
     this.pila.push(this.M4.clone()); this.M4.multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z)); fai(); this.M4 = this.pila.pop()
   }
@@ -117,6 +125,7 @@ export class Cantiere {
   tondo(A, B, r, m, lati = 8, r2 = r, tappi = true) {
     const a = V(A), b = V(B), d = b.clone().sub(a), L = d.length(), t = d.normalize(), S = Math.abs(t.y) > 0.9 ? V([1, 0, 0]) : V([0, 1, 0]), X = new THREE.Vector3().crossVectors(S, t).normalize(), Y = new THREE.Vector3().crossVectors(t, X)
     const F = this.foglio(m), col = this.tinta(m), s = m.base.userData.metri, u0 = caso(this.n * 3.3) * 5, tav = Math.floor(caso(this.n * 7.7) * TAVOLE)
+    if (m.base.userData.tipo === 'legno' && r >= 0.05) this.segna({ k: 'tronco', A, B, r, r2, col, tav, u0, tappi, X: [X.x, X.y, X.z], Y: [Y.x, Y.y, Y.z] })
     const N = (k) => { const w = k / lati * 2 * PI; return [X.x * Math.cos(w) + Y.x * Math.sin(w), X.y * Math.cos(w) + Y.y * Math.sin(w), X.z * Math.cos(w) + Y.z * Math.sin(w)] }
     const P = (e, n) => { const o = e ? b : a, q = e ? r2 : r; return [o.x + n[0] * q, o.y + n[1] * q, o.z + n[2] * q] }, v = (k) => (tav + 0.15 + 0.75 * Math.abs(((2 * k / lati) % 2) - 1)) / TAVOLE
     for (let k = 0; k < lati; k++) {
@@ -135,38 +144,12 @@ export class Cantiere {
   impronta(x, z, w, d, giro = 0, piano = false, y = 0, pend) { const e = this.M4.elements; (piano ? this.piani : this.muri).push({ x: e[0] * x + e[8] * z + e[12], z: e[2] * x + e[10] * z + e[14], w: w / 2, d: d / 2, g: Math.atan2(e[8], e[0]) + giro, y, pend }) }
   /** Vialetto di neve pestata: punti nel sistema di adesso. */
   sentiero(punti, largo = 1.6) { const e = this.M4.elements; this.sentieri.push({ p: punti.map(([x, z]) => [e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14]]), largo }) }
+  /** Tutto quello che serve a fabbrica.js: numeri e basta, passano da un lavoratore alla pagina. */
   chiudi({ lato = 0.75, voxel = 0.24, suolo = 0.05 } = {}) {
-    const R = new THREE.Group(), mur = materiali().B.muratura; let vento = false
-    for (const q of this.maglie.values()) {
-      const m = q.m ?? mur, g = new THREE.BufferGeometry()
-      g.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(q.u, 2))
-      if (m.vertexColors) g.setAttribute('color', new THREE.Float32BufferAttribute(q.c, 4)); if (m === mur) g.setAttribute('strato', new THREE.Float32BufferAttribute(q.s, 1))
-      const o = new THREE.Mesh(g, m); o.castShadow = q.g !== 1 && !m.transparent && m !== materiali().B.vetro; o.receiveShadow = true; o.userData.gruppo = q.g; o.userData.lato = q.larga ? 2.2 : q.g ? Math.max(1.5, lato) : lato; R.add(o)
-      if (m === mur && !vento) { vento = true; o.onBeforeRender = passa }
-    }
-    occludi(R, suolo, voxel); let daUnire = R.children.filter((o) => o.geometry?.attributes.strato)
-    if (this.cartelli.length) { const s = insegne(this.cartelli); s.userData.gruppo = 0; R.add(s) }
-    if (this.fumi.length) { const s = fumo(this.fumi); s.userData.gruppo = 3; R.add(s) }
-    if (this.gente.length) folla().then((F) => R.add(genteViva(F, this.gente))).catch((e) => console.warn('[folla]', e))
-    R.userData.terra = { muri: this.muri, piani: this.piani, sentieri: this.sentieri, piedi: this.piedi, ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) }
-    /** Da lontano spariscono telai, ghiaccioli, tazze e tavoli: a quella distanza sono meno di un punto. */
-    let prima = null; R.userData.distanza = (d) => { if (daUnire && daUnire.every((o) => o.geometry.attributes.ao)) { daUnire = null; unisci(R) } const k = (d < DISTANZE.particolari ? 1 : 0) + (d < DISTANZE.arredi ? 2 : 0) + (d < DISTANZE.fumo ? 4 : 0); if (k === prima) return; prima = k; for (const o of R.children) if (o.userData.gruppo) o.visible = !!(k & (1 << (o.userData.gruppo - 1))) }
-    return R
+    const maglie = [...this.maglie.values()].filter((q) => q.n).map((q) => ({ tipo: q.tipo, g: q.g, v: q.v.slice(0, q.n), lato: q.larga ? 2.2 : q.g ? Math.max(1.5, lato) : lato, ombra: q.g !== 1 && q.tipo !== 'vetro' && !['lastra', 'orme', 'pesta'].includes(q.tipo) }))
+    return { maglie, cartelli: this.cartelli.map(([t, w, m, o]) => [t, w, [...m.elements], o]), fumi: this.fumi, gente: this.gente, commesse: this.commesse, voxel, suolo, terra: { muri: this.muri, piani: this.piani, sentieri: this.sentieri, piedi: this.piedi, ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) } }
   }
 }
-/** Le maglie che, finito il calcolo delle ombre (va a fettine, vedi ombre.js), hanno lo stesso materiale e lo stesso gruppo diventano una sola: meno chiamate, stessi triangoli. */
-function unisci(R) {
-  const per = new Map()
-  for (const o of [...R.children]) {
-    if (!o.isMesh || !o.geometry.attributes.strato) continue
-    const k = o.material.uuid + (o.userData.gruppo ?? 0) + o.castShadow, a = per.get(k); if (!a) { per.set(k, o); continue }
-    const A = a.geometry, B = o.geometry, G = new THREE.BufferGeometry(); if (!!A.index !== !!B.index || Object.keys(A.attributes).length !== Object.keys(B.attributes).length) continue
-    for (const [n, x] of Object.entries(A.attributes)) { const y = B.attributes[n], v = new x.array.constructor(x.array.length + y.array.length); v.set(x.array); v.set(y.array, x.array.length); G.setAttribute(n, new THREE.BufferAttribute(v, x.itemSize, x.normalized)) }
-    if (A.index) { const n = A.attributes.position.count, i = new Uint32Array(A.index.count + B.index.count); i.set(A.index.array); for (let k = 0; k < B.index.count; k++) i[A.index.count + k] = B.index.array[k] + n; G.setIndex(new THREE.BufferAttribute(i, 1)) }
-    a.geometry = G; if (o.onBeforeRender === passa) a.onBeforeRender = passa; A.dispose(); B.dispose(); R.remove(o)
-  }
-}
-const passa = () => { TEMPO.value = (performance.now() / 1000) % 3600 }
 /** La normale di un quadrilatero anche se due angoli coincidono (i triangoli dei timpani). */
 const norma4 = (a, b, c, d) => norma([0, 0, 0], [c[0] - a[0], c[1] - a[1], c[2] - a[2]], [d[0] - b[0], d[1] - b[1], d[2] - b[2]])
 const norma = (a, b, c) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l] }

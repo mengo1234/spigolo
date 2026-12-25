@@ -1,7 +1,7 @@
 // Come gli edifici poggiano a terra: la neve attorno ai muri (piatta sotto, ammucchiata contro le pareti, scavata davanti
 // alle porte), la scarpata che scende dove il pendio cala, i vialetti pestati e l'ombra morbida al piede dei muri.
 import * as THREE from 'three'
-import { materiali } from './edile.js'
+import { materiale } from './fabbrica.js'
 
 const liscio = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
 /** Distanza (negativa dentro) da un rettangolo girato { x, z, w, d, g }: w e d sono i mezzi lati. */
@@ -68,7 +68,7 @@ export function vialetti(sentieri, quota) {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setIndex(I); g.computeVertexNormals()
   if (g.attributes.normal.getY(0) < 0) { for (let i = 0; i < I.length; i += 3) [I[i], I[i + 1]] = [I[i + 1], I[i]]; g.setIndex(I); g.computeVertexNormals() }
-  const m = new THREE.Mesh(g, materiali().orme.base); m.receiveShadow = true; m.renderOrder = 2; return m
+  const m = new THREE.Mesh(g, materiale('orme')); m.receiveShadow = true; m.renderOrder = 2; return m
 }
 /** Il punto da cui allontanarsi se (x, z) del mondo sta dentro i muri del rifugio `c` ({ p, rot, terra }). */
 export function urtoMuri(c, x, z) {

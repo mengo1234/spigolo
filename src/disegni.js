@@ -1,120 +1,33 @@
-// I disegni degli edifici, tutti fatti qui punto per punto (nessuna immagine copiata): legno, scandole, pietra, intonaco, le stanze
+// I disegni degli edifici, tutti nostri (nessuna immagine copiata): le trame dei muri vengono da strumenti/muri.py, qui si fanno le stanze
 // dietro ai vetri, le tende, gli intagli dei balconi, i rami d'abete, le lavagne e le scritte. E i pochi materiali che li usano:
 // uno solo ("muratura") per legni, pietre, tinte, metalli e neve, così un rifugio intero costa una manciata di disegni.
 import * as THREE from 'three'
 
-export const caso = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x) }
+import { caso, TAVOLE, STRATI, FOGLI, CASELLE, STAMPA, ritaglio } from './disegni-misure.js'
+export { caso, TAVOLE, STRATI, CASELLE, ritaglio }
 const PI = Math.PI, tela = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }
 /** Il tempo delle bandiere e del fumo: lo porta avanti chi si disegna. */
 export const TEMPO = { value: 0 }
-export const TAVOLE = 14 // quante assi in una ripetizione della texture del legno
 
-// ───────── Le cinque trame dei muri (512 × 512, si ripetono) e il loro rilievo
+// ───────── Le trame dei muri: due pile di fogli (colore; rilievo con l'ombra delle fessure) che arrivano dal lavoratore, uno per volta
+/** Il colore medio di ogni foglio, in luce lineare: si vede finché il foglio non è arrivato. */
+const MEDIE = [[0.53, 0.39, 0.26], [0.443, 0.384, 0.311], [0.258, 0.229, 0.19], [0.83, 0.812, 0.768], [0.381, 0.352, 0.3], [0.54, 0.409, 0.279], [0.325, 0.209, 0.115], [0.349, 0.32, 0.273]]
+/** Quanti punti di lato hanno i fogli: di meno sui telefoni con poca memoria. */
+export const LATO_TRAME = (globalThis.navigator?.deviceMemory ?? 8) <= 4 ? 512 : 1024
+let trame = null
+const pila = (colore) => {
+  const strati = [], t = new THREE.DataArrayTexture({ BYTES_PER_ELEMENT: 1, subarray: (a) => strati[a / (LATO_TRAME * LATO_TRAME * 4)] }, LATO_TRAME, LATO_TRAME, FOGLI.length)
+  t.format = THREE.RGBAFormat; if (colore) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.userData.strati = strati; return t
+}
+const leTrame = () => (trame ??= { colori: pila(true), rilievi: pila(false), pronti: { value: 0 } })
+/** Un foglio appena arrivato: `k` nell'ordine di FOGLI. Sulla scheda grafica ne va uno per volta. */
+export function foglioArrivato(k, colore, rilievo) {
+  const T = leTrame(); for (const [t, d] of [[T.colori, colore], [T.rilievi, rilievo]]) { t.userData.strati[k] = d; t.addLayerUpdate(k); t.needsUpdate = true }
+  T.pronti.value = k + 1
+}
+
 /** Rumore a celle che si richiude ai bordi. */
 function rumore(seme) { const G = new Float32Array(4096); for (let i = 0; i < 4096; i++) G[i] = caso(i * 1.37 + seme); return (x, y, n) => { x *= n; y *= n; const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, A = a * a * (3 - 2 * a), B = b * b * (3 - 2 * b), g = (p, q) => G[((((p % n) + n) % n) * 57 + (((q % n) + n) % n) * 131) & 4095]; return (g(i, j) * (1 - A) + g(i + 1, j) * A) * (1 - B) + (g(i, j + 1) * (1 - A) + g(i + 1, j + 1) * A) * B } }
-const LATO = 512
-const TRAME = [
-  /** Assi segate: vena, nodi, fessure, teste dei chiodi. In grigio caldo: la tinta la mette il pezzo. */
-  (x, y) => {
-    const w = LATO, a = w / TAVOLE
-    for (let i = 0; i < TAVOLE; i++) {
-      const y0 = i * a, l = 186 + 60 * caso(i + 3), r = 6 * (caso(i * 5) - 0.5)
-      x.fillStyle = `rgb(${l + 5 + r},${l},${l - 7 - r})`; x.fillRect(0, y0, w, a); y.fillStyle = '#bcbcbc'; y.fillRect(0, y0, w, a)
-      // chiazze lunghe: l'asse non ha mai un colore solo
-      for (let k = 0; k < 7; k++) { const u = caso(i * 3 + k * 5) * w, L = 60 + 150 * caso(k + i), su = caso(k * 9 + i) > 0.5; for (const X of [u, u - w]) { const g = x.createLinearGradient(X, 0, X + L, 0), c = su ? '255,244,224' : '58,40,26'; g.addColorStop(0, `rgba(${c},0)`); g.addColorStop(0.5, `rgba(${c},${su ? 0.12 : 0.15})`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(X, y0 + a * 0.5 * caso(k + i * 2), L, a * (0.35 + 0.4 * caso(k * 2 + i))) } }
-      const nodi = [0, 1].map((k) => [caso(i * 7 + k * 3) * w, y0 + a * (0.3 + 0.4 * caso(i + k * 5))]).filter((_, k) => caso(i * 11 + k) > 0.35)
-      for (let k = 0; k < 15; k++) { // la vena scansa i nodi
-        const yy = y0 + (k + 0.5 * caso(i + k)) / 15 * a, al = 0.07 + 0.2 * caso(k * 3 + i)
-        for (const [ctx, col] of [[x, `rgba(62,38,20,${al})`], [y, `rgba(0,0,0,${al * 0.6})`]]) {
-          ctx.strokeStyle = col; ctx.lineWidth = 0.6 + caso(k + i * 2) * 1.4; ctx.beginPath()
-          for (let s = 0; s <= w; s += 12) { let d = Math.sin(s / w * 2 * PI * 2 + k * 0.5 + i) * 1.1; for (const [nx, ny] of nodi) { const u = (s - nx) / 26; d += (yy >= ny ? 1 : -1) * 4.2 * Math.exp(-u * u) } ctx[s ? 'lineTo' : 'moveTo'](s, Math.min(y0 + a - 1.5, Math.max(y0 + 1.5, yy + d))) }
-          ctx.stroke()
-        }
-      }
-      for (const [nx, ny] of nodi) { const g = x.createRadialGradient(nx, ny, 0, nx, ny, 6); g.addColorStop(0, 'rgba(48,26,12,.85)'); g.addColorStop(0.6, 'rgba(70,42,22,.6)'); g.addColorStop(1, 'rgba(90,60,36,0)'); x.fillStyle = g; x.beginPath(); x.ellipse(nx, ny, 7, 5, 0, 0, 7); x.fill() }
-      if (caso(i * 17) > 0.5) { x.strokeStyle = 'rgba(20,10,5,.5)'; x.lineWidth = 1; const s0 = caso(i * 19) * w * 0.6; x.beginPath(); x.moveTo(s0, y0 + a * 0.5); x.lineTo(s0 + 60 + 90 * caso(i), y0 + a * 0.53); x.stroke() }
-      x.fillStyle = 'rgba(18,10,5,.85)'; x.fillRect(0, y0, w, 1.8); x.fillStyle = 'rgba(255,240,215,.2)'; x.fillRect(0, y0 + 2, w, 1.2); x.fillStyle = 'rgba(30,16,8,.25)'; x.fillRect(0, y0 + a - 2, w, 2); y.fillStyle = '#111'; y.fillRect(0, y0, w, 2.6)
-      const g1 = caso(i * 3.7) * w; x.fillStyle = 'rgba(18,10,5,.8)'; x.fillRect(g1, y0, 1.4, a); y.fillStyle = '#222'; y.fillRect(g1, y0, 2.4, a)
-      x.fillStyle = 'rgba(34,32,32,.75)'; for (const d of [-6, 7]) for (const e of [0.27, 0.73]) { x.fillRect(g1 + d, y0 + a * e, 1.7, 1.7); x.fillStyle = 'rgba(60,40,26,.16)'; x.fillRect(g1 + d, y0 + a * e + 1.7, 1.4, 6); x.fillStyle = 'rgba(34,32,32,.75)' }
-    }
-    return 2.2
-  },
-  /** Scandole: file sfalsate, bordi irregolari, l'ombra della fila di sopra. */
-  (x, y) => {
-    const w = LATO, file = 12, a = w / file
-    x.fillStyle = '#4a4540'; x.fillRect(0, 0, w, w); y.fillStyle = '#222'; y.fillRect(0, 0, w, w)
-    for (let r = 0; r < file; r++) for (let k = 0, xx = -caso(r * 7) * 30; xx < w; k++) {
-      const l = 21 + 24 * caso(r * 31 + k), v = 158 + 88 * caso(r * 5 + k * 3.3), giu = 4 * caso(r * 13 + k * 7)
-      for (const X of [xx, xx + w]) {
-        x.fillStyle = `rgb(${v + 6},${v},${v - 8})`; x.fillRect(X, r * a + giu - 4, l - 2, a)
-        for (let q = 0; q < 6; q++) { x.fillStyle = `rgba(50,32,18,${0.08 + 0.2 * caso(q + k)})`; x.fillRect(X + 2 + caso(q * 3 + k + r) * (l - 6), r * a, 1, a - 3 + giu) }
-        const g = y.createLinearGradient(0, r * a, 0, r * a + a); g.addColorStop(0, '#4a4a4a'); g.addColorStop(1, '#eeeeee'); y.fillStyle = g; y.fillRect(X, r * a + giu - 4, l - 2, a)
-      }
-      xx += l
-    }
-    for (let r = 0; r < file; r++) { const g = x.createLinearGradient(0, r * a, 0, r * a + 11); g.addColorStop(0, 'rgba(14,8,4,.7)'); g.addColorStop(1, 'rgba(14,8,4,0)'); x.fillStyle = g; x.fillRect(0, r * a, w, 11) }
-    return 3
-  },
-  /** Muro a secco come quelli di qui: sassi di fiume e di cava, grigi e ruggine, nella malta chiara. */
-  (x, y) => {
-    const w = LATO, nx = 7, ny = 11, I = x.createImageData(w, w), J = y.createImageData(w, w), r1 = rumore(3), r2 = rumore(11), P = []
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; P.push([(i + 0.18 + 0.64 * caso(k * 3.1) + (j % 2) * 0.5) / nx, (j + 0.2 + 0.6 * caso(k * 7.7)) / ny, 0.72 + 0.56 * caso(k * 5.3), k]) }
-    const TONI = [[160, 156, 148], [178, 171, 158], [144, 140, 133], [170, 156, 134], [156, 138, 118], [188, 183, 172], [136, 134, 131], [164, 150, 132]]
-    for (let v = 0; v < w; v++) for (let u = 0; u < w; u++) {
-      const s = u / w, t = v / w, ds = (r1(s, t, 16) - 0.5) * 0.03 + (r2(s, t, 48) - 0.5) * 0.008, dt = (r2(s, t, 16) - 0.5) * 0.02 + (r1(s, t, 48) - 0.5) * 0.006
-      let a = 9, b = 9, q = null
-      const jj = Math.floor(t * ny), ii = Math.floor(s * nx)
-      for (let j = jj - 1; j <= jj + 1; j++) for (let i = ii - 2; i <= ii + 1; i++) { // il sasso più vicino, con una distanza un po' squadrata
-        const p = P[((j % ny) + ny) % ny * nx + ((i % nx) + nx) % nx]; let dx = s + ds - p[0], dy = t + dt - p[1]; dx -= Math.round(dx); dy -= Math.round(dy); dx = Math.abs(dx) * nx; dy = Math.abs(dy) * ny
-        const d = (0.8 * Math.max(dx, dy) + 0.2 * (dx + dy)) / p[2]; if (d < a) { b = a; a = d; q = p } else if (d < b) b = d
-      }
-      const orlo = b - a, sasso = Math.min(1, Math.max(0, (orlo - 0.03) / 0.09)), T = TONI[q[3] % 8], luce = 0.8 + 0.34 * caso(q[3] * 2.9), g = r1(s, t, 64) - 0.5, gg = r2(s, t, 24) - 0.5, bordo = 1 - 0.13 * Math.max(0, 1 - (orlo - 0.06) / 0.2), z = (v * w + u) * 4
-      for (let c = 0; c < 3; c++) I.data[z + c] = (T[c] * luce * (1 + 0.2 * g + 0.26 * gg) * bordo) * sasso + ([158, 153, 143][c] * (0.9 + 0.3 * g)) * (1 - sasso)
-      J.data[z] = 60 + 150 * sasso * Math.min(1, 0.55 + orlo * 1.5) + 34 * gg + 22 * g; I.data[z + 3] = J.data[z + 3] = 255
-    }
-    x.putImageData(I, 0, 0); y.putImageData(J, 0, 0); return 2.4
-  },
-  /** Intonaco a frattazzo: quasi bianco, mosso dalla mano, con pochissime gore. */
-  (x, y) => {
-    const w = LATO, I = x.createImageData(w, w), J = y.createImageData(w, w), r1 = rumore(5), r2 = rumore(23)
-    for (let v = 0; v < w; v++) for (let u = 0; u < w; u++) {
-      const s = u / w, t = v / w, a = r1(s, t, 5) - 0.5, b = r2(s, t, 22) - 0.5, c = r1(s, t, 62) - 0.5, d = r2(s, t, 63) - 0.5, z = (v * w + u) * 4, l = 240 + 9 * a + 5 * b + 6 * c
-      I.data[z] = l + 1; I.data[z + 1] = l - 1; I.data[z + 2] = l - 5 - 5 * a; J.data[z] = 128 + 70 * a + 60 * b + 46 * c + 40 * d; I.data[z + 3] = J.data[z + 3] = 255
-    }
-    x.putImageData(I, 0, 0); y.putImageData(J, 0, 0); return 0.7
-  },
-  /** Conci e lastre: filari diritti di pietra segata, larghi e stretti, coi giunti sottili. */
-  (x, y) => {
-    const w = LATO, I = x.createImageData(w, w), J = y.createImageData(w, w), r1 = rumore(61), r2 = rumore(73), file = [0, 0.13, 0.24, 0.39, 0.5, 0.635, 0.75, 0.88, 1], tagli = file.map((_, r) => { const o = [0.1 * caso(r * 3)]; while (o.at(-1) < 0.9 + o[0]) o.push(o.at(-1) + 0.12 + 0.17 * caso(r * 7 + o.length * 3)); o[o.length - 1] = o[0] + 1; return o })
-    for (let v = 0; v < w; v++) for (let u = 0; u < w; u++) {
-      const s = u / w + (r1(u / w, v / w, 20) - 0.5) * 0.006, t = Math.min(0.9999, Math.max(0, v / w + (r2(u / w, v / w, 20) - 0.5) * 0.006)); let r = 0; while (t >= file[r + 1]) r++
-      const T = tagli[r], q = s < T[0] ? s + 1 : s; let k = 0; while (k < T.length - 2 && q >= T[k + 1]) k++
-      const e = Math.min(t - file[r], file[r + 1] - t, q - T[k], T[k + 1] - q), dentro = Math.min(1, Math.max(0, (e - 0.0035) / 0.007)), c = caso(r * 13 + k * 5.1), g = r1(s, t, 64) - 0.5, gg = r2(s, t, 26) - 0.5, z = (v * w + u) * 4, l = 172 + 44 * c + 34 * g + 26 * gg
-      for (const [i, m] of [[0, 1.01], [1, 0.985], [2, 0.93 + 0.05 * caso(r * 5 + k * 3)]]) I.data[z + i] = l * m * dentro + (128 + 30 * g) * (1 - dentro)
-      J.data[z] = 80 + dentro * (110 + 30 * (c - 0.5)) + 40 * gg + 26 * g; I.data[z + 3] = J.data[z + 3] = 255
-    }
-    x.putImageData(I, 0, 0); y.putImageData(J, 0, 0); return 1.8
-  },
-]
-let trame = null
-/** Disegna una trama per volta (così si può preparare a pezzetti): colore e rilievo in due pile di fogli. */
-function* faiTrame() {
-  if (trame) return
-  const n = TRAME.length, m = LATO / 2, A = new Uint8Array(LATO * LATO * 4 * n), B = new Uint8Array(m * m * 4 * n)
-  for (let k = 0; k < n; k++) {
-    const c = tela(LATO), a = tela(LATO), x = c.getContext('2d', { willReadFrequently: true }), y = a.getContext('2d', { willReadFrequently: true }), forza = TRAME[k](x, y); yield
-    const D = x.getImageData(0, 0, LATO, LATO).data, L4 = LATO * 4; for (let j = 0; j < LATO; j++) A.set(D.subarray(j * L4, (j + 1) * L4), (k * LATO + LATO - 1 - j) * L4) // la prima riga in alto, come in un foglio
-    const b = tela(m), bk = b.getContext('2d', { willReadFrequently: true }); bk.drawImage(a, 0, 0, m, m)
-    const alte = bk.getImageData(0, 0, m, m).data, q = (u, v) => alte[(((v + m) % m) * m + ((u + m) % m)) * 4] / 255
-    for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
-      const dx = (q(i - 1, j) - q(i + 1, j)) * forza, dy = (q(i, j + 1) - q(i, j - 1)) * forza, l = Math.hypot(dx, dy, 1), z = ((k * m + m - 1 - j) * m + i) * 4
-      B[z] = 127.5 + 127.5 * dx / l; B[z + 1] = 127.5 + 127.5 * dy / l; B[z + 2] = 127.5 + 127.5 / l; B[z + 3] = 255
-    }
-    yield
-  }
-  const pila = (d, l, colore) => { const t = new THREE.DataArrayTexture(d, l, l, n); t.format = THREE.RGBAFormat; if (colore) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t }
-  trame = { colori: pila(A, LATO, true), rilievi: pila(B, m) }
-}
 
 // ───────── Materiali che si portano dietro il loro pezzo di shader
 /** ombre.js fa di ogni materiale una copia con la neve e l'ombra negli angoli: qui la copia tiene anche `opera`, che scrive dopo. */
@@ -128,15 +41,13 @@ function conOpera(m, nome, opera) {
   return m
 }
 const sost = (s, dove, che) => s.replace(dove, () => che)
-/** Che cos'è ogni pezzo della muratura: il numero sta nell'attributo `strato`. I primi cinque sono i fogli della pila. */
-export const STRATI = { legno: 0, scandole: 1, pietra: 2, intonaco: 3, conci: 4, tinta: 5, metallo: 6, neve: 7, drappo: 8, luce: 9 }
 /** Fin dove il materiale dei muri calcola lo sporco delle pareti e la crosta della neve sui tetti, in metri. Li può abbassare il livello di grafica prima di costruire i materiali (0: spenti). */
 export const DISTANZE_MURI = { sporco: 26, crosta: 20 }
 export function muratura() {
   const sporco = `${DISTANZE_MURI.sporco}.`, crosta = `${DISTANZE_MURI.crosta}.`
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })
   return conOpera(m, 'muratura', (s) => {
-    s.uniforms.tavole = { value: trame.colori }; s.uniforms.rilievi = { value: trame.rilievi }; s.uniforms.tempo = TEMPO
+    const T = leTrame(); s.uniforms.tavole = { value: T.colori }; s.uniforms.rilievi = { value: T.rilievi }; s.uniforms.fogliPronti = T.pronti; s.uniforms.tempo = TEMPO
     s.vertexShader = sost(sost(sost(s.vertexShader, '#include <common>', '#include <common>\nattribute float strato; varying vec2 vUvM; varying float vStr; uniform float tempo;'),
       '#include <beginnormal_vertex>', `#include <beginnormal_vertex>
         vUvM=uv; vStr=strato; float ondaM=0., vento=0.;
@@ -144,23 +55,26 @@ export function muratura() {
       '#include <begin_vertex>', '#include <begin_vertex>\nif(vento>0.){ transformed.z+=ondaM; transformed.y-=.05*vento*(1.+sin(tempo*2.1+uv.y)); }')
     let f = sost(s.fragmentShader, '#include <common>', `#include <common>
       uniform sampler2DArray tavole, rilievi; varying vec2 vUvM; varying float vStr;
-      const float RUV[10]=float[10](.8,.86,.93,.93,.9,.78,.42,.93,.85,.5); const float MET[10]=float[10](0.,0.,0.,0.,0.,0.,.55,0.,0.,0.);`)
-    f = sost(f, '#include <map_fragment>', 'int st=int(vStr+.5); float lungi=length(vViewPosition); { vec3 dis=texture(tavole,vec3(vUvM,float(min(st,4)))).rgb; if(st<5) diffuseColor.rgb*=dis; }')
+      uniform int fogliPronti; const vec3 MEDIE[8]=vec3[8](${MEDIE.map((m) => `vec3(${m.map((v) => v.toFixed(3))})`)});
+      const int FO[13]=int[13](0,1,2,3,4,-1,-1,-1,-1,-1,5,6,7); // quale foglio per ogni strato
+      const float RUV[13]=float[13](.8,.86,.93,.93,.9,.78,.42,.93,.85,.5,.8,.84,.92); const float MET[13]=float[13](0.,0.,0.,0.,0.,0.,.55,0.,0.,0.,0.,0.,0.);`)
+    f = sost(f, '#include <map_fragment>', `int st=int(vStr+.5), fo=FO[st]; float lungi=length(vViewPosition); bool legnoso=st==0||st==10; vec3 rnm=vec3(.5,.5,1.);
+      { vec3 dis=texture(tavole,vec3(vUvM,float(max(fo,0)))).rgb, ril=texture(rilievi,vec3(vUvM,float(max(fo,0)))).rgb; if(fo>=fogliPronti) dis=MEDIE[max(fo,0)]; else if(fo>=0) rnm=ril; if(fo>=0) diffuseColor.rgb*=dis; }`)
     f = sost(f, '#include <color_fragment>', `#include <color_fragment>
-      if(lungi<8.&&st<5){ float qv=1.-smoothstep(2.,8.,lungi), gr=st==0?in3(vec3(vUvM.x*24.,vUvM.y*430.,3.)):in3(vPm*85.); diffuseColor.rgb*=1.+qv*(gr-.5)*(st==0?.3:st==3?.09:.24); } // da un metro si vede la fibra
+      if(lungi<6.&&fo>=0){ float qv=1.-smoothstep(1.,6.,lungi), gr=legnoso?in3(vec3(vUvM.x*24.,vUvM.y*430.,3.)):in3(vPm*85.); diffuseColor.rgb*=1.+qv*(gr-.5)*(legnoso?.2:st==3?.07:.14); } // da un metro si vede la fibra
       if(st==0){ // ogni asse ha il suo tono, anche dove il disegno si ripete, e il legno vecchio perde un po' di colore
         float asse=floor(vUvM.y*${TAVOLE}.), ta=fract(sin(asse*12.9898+floor(vUvM.x*.23)*4.1)*43758.5453); diffuseColor.rgb*=.86+.28*ta;
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.5,.2)))*vec3(1.06,1.,.92),.16+.2*ta*ta); }
-      ${f.includes('vAO') ? `if(st==0){ float esp=smoothstep(.66,.98,vAO)*smoothstep(.2,.8,in3(vPm*vec3(.8,1.7,.8))); diffuseColor.rgb=mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb,vec3(.34,.42,.24)))*vec3(1.04,1.,.94), .42*esp); }` : ''} // dove prende sole e pioggia il larice ingrigisce
-      ${f.includes('vAO') ? `if(st<5&&lungi<${sporco}){ // le pareti si sporcano: colature sotto gronde e davanzali, schizzi e umido al piede del muro
+      ${f.includes('vAO') ? `if(legnoso){ float esp=smoothstep(.66,.98,vAO)*smoothstep(.2,.8,in3(vPm*vec3(.8,1.7,.8))); diffuseColor.rgb=mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb,vec3(.34,.42,.24)))*vec3(1.04,1.,.94), .42*esp); }` : ''} // dove prende sole e pioggia il larice ingrigisce
+      ${f.includes('vAO') ? `if(fo>=0&&lungi<${sporco}){ // le pareti si sporcano: colature sotto gronde e davanzali, schizzi e umido al piede del muro
         float par=(1.-smoothstep(.35,.7,abs(vNm.y)))*(1.-smoothstep(${sporco}*.5,${sporco},lungi)), riga=in3(vec3((vPm.x+vPm.z*.83)*5.5,vPm.y*.32,vPm.x-vPm.z)), cola=smoothstep(.6,.92,riga)*(.4+.6*in3(vPm*1.3));
         float umido=(1.-smoothstep(.5,.95,vAO))*(.45+.55*in3(vPm*vec3(2.6,1.1,2.6)));
         diffuseColor.rgb*=mix(vec3(1.),st==3?vec3(.7,.68,.63):vec3(.66,.63,.6),par*cola)*(st==3?.84+.2*in3(vPm*.8)*in3(vPm*3.1+4.):1.); diffuseColor.rgb*=mix(vec3(1.),st==3?vec3(.74,.69,.6):vec3(.62,.57,.52),par*umido*.85); }` : ''}`)
     if (f.includes('vAO')) f = f.replace(/posata\*=vColor\.a;/, 'posata*=vColor.a*smoothstep(.5,.8,vAO);') // sotto le gronde la neve non arriva
     f = sost(f, '#include <roughnessmap_fragment>', 'float roughnessFactor=RUV[st];'); f = sost(f, '#include <metalnessmap_fragment>', 'float metalnessFactor=MET[st];')
     f = sost(f, '#include <emissivemap_fragment>', 'if(st==9) totalEmissiveRadiance+=vColor.rgb*1.15;')
-    f = sost(f, '#include <normal_fragment_maps>', `{ vec3 rn=texture(rilievi,vec3(vUvM,float(min(st,4)))).xyz*2.-1.; vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec2 s0=dFdx(vUvM), s1=dFdy(vUvM);
-      if(st>1) rn.xy*=st==3?1.9:1.25; if(st<5){ vec3 a=cross(q1,normal), b=cross(normal,q0), T=a*s0.x+b*s1.x, B=a*s0.y+b*s1.y; float dd=max(dot(T,T),dot(B,B)); if(dd>0.){ dd=inversesqrt(dd); normal=normalize(T*dd*rn.x+B*dd*rn.y+normal*rn.z); } }
+    f = sost(f, '#include <normal_fragment_maps>', `{ vec3 rn=vec3(rnm.xy*2.-1.,0.); rn.z=sqrt(max(.05,1.-dot(rn.xy,rn.xy))); vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec2 s0=dFdx(vUvM), s1=dFdy(vUvM);
+      if(fo>=0){ vec3 a=cross(q1,normal), b=cross(normal,q0), T=a*s0.x+b*s1.x, B=a*s0.y+b*s1.y; float dd=max(dot(T,T),dot(B,B)); if(dd>0.){ dd=inversesqrt(dd); normal=normalize(T*dd*rn.x+B*dd*rn.y+normal*rn.z); } }
       if(st==7&&lungi<${crosta}){ // la neve vera non è liscia: gobbe del vento, crosta, grani
         float qn=1.-smoothstep(${crosta}*.35,${crosta},lungi), hn=.05*in3(vPm*1.6)+.011*(1.-smoothstep(6.,15.,lungi))*in3(vPm*6.)+(lungi<8.?.003*in3(vPm*30.):0.); vec3 r1=cross(q1,normal), r2=cross(normal,q0); float de=dot(q0,r1);
         vec3 gr2=sign(de)*(dFdx(hn)*r1+dFdy(hn)*r2); float lim=abs(de)*.55, lg=length(gr2); if(lg>lim) gr2*=lim/lg; normal=normalize(abs(de)*normal-qn*gr2); } }`)
@@ -249,16 +163,6 @@ export function vetri() {
 }
 
 // ───────── Le stampe: tutto quello che ha un contorno ritagliato, in un foglio solo
-const STAMPA = 1024
-/** Le caselle del foglio: [x, y, largo, alto]. */
-export const CASELLE = {
-  cuori: [0, 0, 256, 256], barocco: [256, 0, 256, 256], fessure: [512, 0, 256, 256], rombi: [768, 0, 256, 256],
-  ramo: [0, 256, 256, 256], ramo2: [256, 256, 256, 256], cassetta: [512, 256, 512, 256],
-  corona: [0, 512, 256, 256], pelle: [256, 512, 256, 256], menu: [512, 512, 192, 256], menu2: [704, 512, 192, 256], zerbino: [896, 512, 128, 80], carta: [896, 592, 128, 176],
-  festone: [0, 768, 512, 128], ramaglia: [0, 896, 512, 128], albero: [512, 768, 256, 256], quadretti: [768, 768, 128, 128], erba: [896, 768, 128, 128], legnetti: [768, 896, 256, 128],
-}
-/** Gli angoli di una casella, da usare come punti del disegno: sotto a sinistra, sotto a destra, sopra a destra, sopra a sinistra. */
-export const ritaglio = (nome, u0 = 0, u1 = 1, v0 = 0, v1 = 1) => { const [x, y, w, h] = CASELLE[nome], e = 1.5, X = (t) => (x + e + (w - 2 * e) * t) / STAMPA, Y = (t) => (y + h - e - (h - 2 * e) * t) / STAMPA; return [[X(u0), Y(v0)], [X(u1), Y(v0)], [X(u1), Y(v1)], [X(u0), Y(v1)]] }
 function rametto(x, x0, y0, a, L, seme, livello = 0) {
   const n = Math.round(L / (livello ? 7 : 11)), P = (t) => [x0 + Math.cos(a + 0.25 * t) * L * t, y0 + Math.sin(a + 0.25 * t) * L * t + (livello ? 0 : 10 * t * t)]
   x.strokeStyle = '#4a3320'; x.lineWidth = livello ? 1.6 : 3.4; x.beginPath(); x.moveTo(x0, y0); for (let t = 0.2; t <= 1.01; t += 0.2) x.lineTo(...P(t)); x.stroke()
@@ -396,10 +300,10 @@ export function insegne(lista) {
 
 /** Tutto il lavoro di pennello a passi brevi; chi arriva prima della fine lo completa in un colpo. */
 let lavoro = null
-export function* prepara() { yield* faiTrame(); yield* faiVetri(); yield* faiStampe() }
-export function pronti() { if (!(trame && vetrina && foglio)) { lavoro ??= prepara(); for (const _ of lavoro) void _ } }
+export function* prepara() { yield* faiVetri(); yield* faiStampe() }
+export function pronti() { if (!(vetrina && foglio)) { lavoro ??= prepara(); for (const _ of lavoro) void _ } }
 /** Quello che manca, un passo per volta. */
-export function* disegniAPassi() { lavoro ??= prepara(); while (!(trame && vetrina && foglio) && !lavoro.next().done) yield }
+export function* disegniAPassi() { lavoro ??= prepara(); while (!(vetrina && foglio) && !lavoro.next().done) yield }
 /** Un passo quando il telefono non ha altro da fare, a partire dalla schermata di casa. */
 export function scalda() {
   lavoro ??= prepara(); const riposo = globalThis.requestIdleCallback ?? ((f) => setTimeout(f, 60))

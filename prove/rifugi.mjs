@@ -1,7 +1,7 @@
 // Ogni rifugio da 2, 5, 12 e 40 m: di fronte, sullo spigolo e all'entrata, dentro al mondo vero, coi triangoli e le chiamate.
 // node prove/rifugi.mjs cartella [nomi o prefissi, virgola] [viste, virgola]   (server acceso; PORTA, CHROME, ANGOLO; LATO=900x675; PASSI=1 misura il montaggio)
 import puppeteer from 'puppeteer-core'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 
 // l'entrata in coordinate del rifugio [x, z della facciata, verso], lo spigolo che si vede arrivando [x, z, verso da cui si guarda] e il pavimento
 export const RIFUGI = {
@@ -39,7 +39,7 @@ for (const [nome, R] of Object.entries(RIFUGI)) {
     M.prepara(c.p[0], c.p[1]); await M.pronto; M.prepara(c.p[0], c.p[1]); M.paesaggio.filari?.aggiorna(c.p[0], c.p[1], true)
     for (const q of M.case) for (const s of q.o?.children[0].children ?? []) if (s.isSprite) s.visible = false // niente cartellini col nome
     // l'ombra negli angoli si calcola a fettine: si aspetta
-    const { ombreFinite } = window.__s; if (ombreFinite) await ombreFinite(); else await new Promise((r) => { let n = 0; const f = () => { const o = c.o?.children[0]; let ok = true; o?.traverse((q) => { if (q.isMesh && q.geometry?.attributes.strato && !q.geometry.attributes.ao) ok = false }); if (ok || ++n > 900) r(); else setTimeout(f, 200) }; f() })
+const F = await import('/src/fabbrica.js'); window.__F = F; await F.finito()
     return true
   }, nome); void m
   for (const [k, che] of [['f', 'fronte'], ['s', 'spigolo'], ['e', 'entrata']]) for (const d of DIST) {
@@ -50,8 +50,7 @@ for (const [nome, R] of Object.entries(RIFUGI)) {
       const ty = q + y0 + (d < 3 ? 1.35 : d < 8 ? 1.9 : d < 20 ? 3 : 4)
       sc.c.position.set(X, y, Z); sc.c.up.set(0, 1, 0); sc.c.fov = d > 30 ? 34 : d > 8 ? 55 : 60; sc.c.near = 0.1; sc.c.far = 60000; sc.c.updateProjectionMatrix(); sc.c.lookAt(TX, ty, TZ)
       for (let i = 0; i < 3 || (M.boschi?.coda?.length && i < 600); i++) M.aggiorna(sc.c, { x: X, y, z: Z }, 3)
-      if (M.casePronte) await M.casePronte(X, Z)
-      M.paese?.quartiere?.aggiorna(X, Z, true); for (const q of M.case) q.distanza?.(Math.hypot(q.p[0] - X, q.p[1] - Z), [X, y, Z], true)
+      for (let i = 0; i < 2; i++) { M.paese?.quartiere?.aggiorna(X, Z, true); for (const q of M.case) q.distanza?.(Math.hypot(q.p[0] - X, q.p[1] - Z), X, Z); await window.__F.finito() } M.paese?.quartiere?.aggiorna(X, Z, true); for (const q of M.case) q.distanza?.(Math.hypot(q.p[0] - X, q.p[1] - Z), X, Z)
       sc.r.info.autoReset = false; sc.r.info.reset(); sc.r.shadowMap.needsUpdate = true; sc.r.render(M.scena, sc.c); const o = { tri: sc.r.info.render.triangles, chiamate: sc.r.info.render.calls }
       const u = sc.r.domElement.toDataURL('image/jpeg', 0.9); sc.r.info.autoReset = true; return { ...o, u }
     }, [R[k], R.y, d])
@@ -59,4 +58,4 @@ for (const [nome, R] of Object.entries(RIFUGI)) {
   }
   console.log(nome, ((Date.now() - t0) / 1000).toFixed(0) + ' s', Object.entries(esiti).filter(([f]) => f.startsWith(nome.replace(/[^a-zA-Zäüö-]/g, ''))).map(([f, [t, c]]) => `${f.split('-').slice(-2).join('-')}: ${(t / 1e3).toFixed(0)}k/${c}`).join('  '))
 }
-writeFileSync(`${cartella}/costi.json`, JSON.stringify(esiti)); await b.close()
+let vecchi = {}; try { vecchi = JSON.parse(readFileSync(`${cartella}/costi.json`)) } catch {}; writeFileSync(`${cartella}/costi.json`, JSON.stringify({ ...vecchi, ...esiti })); await b.close()
