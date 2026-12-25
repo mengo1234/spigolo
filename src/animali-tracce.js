@@ -6,6 +6,22 @@ import * as THREE from 'three'
 export const IMPRONTA = { zoccolo: 0, zampa: 1, lepre: 2, uccello: 3, solco: 4, goccia: 5, pozza: 6 }
 const QUANTE = 900
 
+/** L'ombra di contatto: sotto la pancia e attorno a ogni zampa la luce del cielo arriva meno. Senza, un animale all'ombra sembra sospeso. */
+export class Ombre {
+  constructor(scena, suolo, quante = 260) {
+    this.suolo = suolo; this.max = quante; this.n = 0; const g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, -1, 1, 0, -1, -1, 0, 1, 1, 0, 1], 3)); g.setIndex([0, 2, 1, 1, 2, 3])
+    this.A = new THREE.InstancedBufferAttribute(new Float32Array(quante * 4), 4); this.B = new THREE.InstancedBufferAttribute(new Float32Array(quante * 4), 4); this.C = new THREE.InstancedBufferAttribute(new Float32Array(quante), 1); for (const a of [this.A, this.B, this.C]) a.setUsage(THREE.DynamicDrawUsage); g.setAttribute('dove', this.A); g.setAttribute('modo', this.B); g.setAttribute('forza', this.C); g.instanceCount = 0
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -90, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor,
+      vertexShader: `attribute vec4 dove, modo; attribute float forza; varying vec2 vQ; varying float vK;
+        void main(){ float s=sin(dove.w), c=cos(dove.w); vec2 q=position.xz*modo.xy, p=vec2(c*q.x+s*q.y,-s*q.x+c*q.y); vQ=position.xz; vK=forza; gl_Position=projectionMatrix*viewMatrix*vec4(dove.x+p.x,dove.y+dot(modo.zw,p)+.02,dove.z+p.y,1.); }`,
+      fragmentShader: 'varying vec2 vQ; varying float vK; void main(){ float r=dot(vQ,vQ), k=vK*exp(-r*3.2)*(1.-smoothstep(.6,1.,r)); if(k<.004) discard; gl_FragColor=vec4(mix(vec3(1.),vec3(.16,.24,.40),k),1.); }' })
+    this.m = new THREE.Mesh(g, m); this.m.frustumCulled = false; this.m.renderOrder = 3; this.m.userData.senzaPiede = true; this.m.name = 'ombre'; scena.add(this.m)
+  }
+  comincia() { this.n = 0 }
+  metti(x, z, verso, largo, lungo, forza) { if (this.n >= this.max || forza < 0.02) return; const i = this.n++, S = this.suolo, e = Math.max(0.15, lungo * 0.6), y = S(x, z); this.A.setXYZW(i, x, y, z, verso); this.B.setXYZW(i, largo, lungo, (S(x + e, z) - S(x - e, z)) / (2 * e), (S(x, z + e) - S(x, z - e)) / (2 * e)); this.C.setX(i, forza) }
+  finisci() { this.g.instanceCount = this.n; this.m.visible = this.n > 0; if (this.n) for (const [a, k] of [[this.A, 4], [this.B, 4], [this.C, 1]]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * k); a.needsUpdate = true } }
+}
+
 export class Tracce {
   constructor(scena, sole, suolo) {
     this.suolo = suolo; this.i = 0; this.n = 0; this.da = 1e9; this.a = -1
@@ -34,7 +50,7 @@ export class Tracce {
           else if(t<2.5) h=ov(w,vec2(0.,0.),vec2(.42,.98));
           else if(t<3.5){ float l=0.; for(int i=-1;i<2;i++){ float a=float(i)*.52; vec2 d=vec2(sin(a),cos(a)); float s=clamp(dot(w,d),0.,.95); l=max(l,1.-smoothstep(.05,.13,length(w-d*s))); } l=max(l,1.-smoothstep(.05,.13,length(w-vec2(0.,clamp(w.y,-.7,0.))))); h=l; }
           else h=ov(w,vec2(0.),vec2(.62,1.));
-          float buca=1.-smoothstep(.55,1.45,length(w*vec2(1.25,1.))), orlo=exp(-pow((length(w*vec2(1.2,1.))-1.36)*4.2,2.)); // nella neve alta la zampa scava un pozzetto con l'orlo smosso
+          float buca=1.-smoothstep(.55,1.45,length(w*vec2(1.25,1.))), eo=(length(w*vec2(1.2,1.))-1.36)*4.2, orlo=exp(-eo*eo); // nella neve alta la zampa scava un pozzetto con l'orlo smosso
           return -h*(.35+.35*vC.z)-buca*vC.z*1.3+orlo*vC.z*.32*(.5+nn(q*5.)); }
         void main(){
           float lontano=1.-smoothstep(38.,60.,vLontano); if(lontano<=0.) discard;

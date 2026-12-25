@@ -171,6 +171,8 @@ def quadrupede(S):
     if 'sotto' in T: # la mandibola separata, modellata un po' aperta
         ce, ap = T['cerniera'], T['aperta']; Hm = lambda q, h, x=0: H(ce[0] + (q - ce[0]) * np.cos(ap) + (h - ce[1]) * np.sin(ap), ce[1] + (h - ce[1]) * np.cos(ap) - (q - ce[0]) * np.sin(ap), x); S['_Hm'] = Hm
         m = A3(T['sotto']); s.tubo(np.array([[*Hm(q, (u + g) / 2), w, (u - g) / 2] for q, u, g, w in m]), T.get('kSotto', .006), 'mascella')
+    for lb in T.get('labbro', []): # il labbro di sopra, che scende a coprire i denti: uno per parte (l'altro lo fa lo specchio)
+        s.tubo(np.array([[*H(q, h, x), rx, rh] for q, h, x, rx, rh in lb]), .006, 'testa')
     for (q, h, x, r, k) in T.get('palle', []): s.palla(H(q, h, x), r, k, 'testa', asse=av)
     for (q, h, x, r, k) in T.get('scavi', []): s.palla(H(q, h, x), r, k, 'testa', asse=av, meno=True)
     J = {}

@@ -71,7 +71,11 @@ export class Disegno {
           ${guscio ? 'float hG=chi.y, lG=pelo.x*uPelo*length(MP[1]); transformed+=objectNormal*lG*hG*(1.-.40*hG)*.70+pett*lG*hG*(.35+.95*hG)-vec3(0.,.16*lG*hG*hG,0.)+uVento.xyz*lG*hG*hG*(.6+.4*sin(uVento.w+dot(transformed,vec3(9.,5.,7.))));' : ''}`)
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vChi; varying vec2 vPelo; ${VARIE} uniform sampler2D uCiocche; uniform vec3 uIride; uniform float uPupilla, uBrilla;`)
         .replace('#include <map_fragment>', `#include <map_fragment>
-          vec4 cio=texture2D(uCiocche,vMapUv*${((F.fitto ?? 9) / 2).toFixed(2)}); float ciuffo=texture2D(uCiocche,vMapUv*${((F.fitto ?? 9) / 5).toFixed(2)}+.37).a;
+          // il verso del pelo dentro la trama: il rumore si stira lungo il pelo e diventa ciocche, non puntini
+          vec2 lungoPelo; { vec3 dx=dFdx(vViewPosition), dy=dFdy(vViewPosition), t=normalize(vPett); float a=dot(dx,dx), b=dot(dx,dy), c=dot(dy,dy), u=-dot(t,dx), w=-dot(t,dy), D=max(a*c-b*b,1e-14); lungoPelo=(dFdx(vMapUv)*(c*u-b*w)+dFdy(vMapUv)*(a*w-b*u))/D; float l=length(lungoPelo); lungoPelo*=min(1.,3./max(l,1e-4)); }
+          vec2 uvC=vMapUv*${((F.fitto ?? 9) / 2).toFixed(2)}, passoC=lungoPelo*${((F.fitto ?? 9) / 2 * (F.scala ?? 1) * 0.0055).toFixed(5)}; vec4 cio=texture2D(uCiocche,uvC);
+          { vec4 c1=texture2D(uCiocche,uvC+passoC), c2=texture2D(uCiocche,uvC-passoC)${guscio ? '; cio.g=clamp(.5+((cio.g+c1.g+c2.g)/3.-.5)*1.35,0.,1.); cio.r=mix(cio.r,(cio.r+c1.r+c2.r)/3.,.45)' : ', c3=texture2D(uCiocche,uvC+passoC*2.), c4=texture2D(uCiocche,uvC-passoC*2.); cio.g=clamp(.5+((cio.g+c1.g+c2.g+c3.g+c4.g)/5.-.5)*1.5,0.,1.); cio.r=(cio.r+c1.r+c2.r+c3.r+c4.r)/5.'}; }
+          float ciuffo=texture2D(uCiocche,vMapUv*${((F.fitto ?? 9) / 5).toFixed(2)}+.37).a;
           float eOcchio=step(3.5,vPelo.y)*step(vPelo.y,4.5), umido=smoothstep(.4,.8,vPelo.y)*step(vPelo.y,1.5), duro=step(1.5,vPelo.y)*step(vPelo.y,3.5), pelle=step(8.5,vPelo.y)*step(vPelo.y,9.5)+step(11.5,vPelo.y)*.7, ePelo=step(.012,vPelo.x)*(1.-eOcchio);
           diffuseColor.rgb*=1.+vChi.z*(1.-eOcchio);
           ${guscio ? `if(vPelo.x<.012||eOcchio>.5) discard; float hG=vChi.y, lungo=cio.r*(.66+.46*ciuffo); diffuseColor.a=smoothstep(-.12,.07,lungo-hG); if(diffuseColor.a<.05) discard;

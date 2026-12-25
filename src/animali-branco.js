@@ -1,0 +1,68 @@
+// I lupi si muovono insieme: arrivano al coperto degli alberi, si allargano, ti girano attorno sempre più stretti, e se devono attaccano
+// uno dopo l'altro. Il finale li comanda da fuori; quando fai fuori pista a lungo, invece, ti seguono e basta.
+import { giro, limita } from './animali-corpo.js'
+import { vivo } from './vivo.js'
+
+export class Branco {
+  constructor(animali, { x, z, quanti = 5, modo = 'accosta', guidato = false }) {
+    this.A = animali; this.x = x; this.z = z; this.quanti = quanti; this.modo = modo; this.guidato = guidato; this.lupi = []; this.t = 0; this.tempo = 0; this.addosso = 0; this.raggio = modo === 'segue' ? 46 : 13; this.verso = Math.random() < 0.5 ? 1 : -1; this.guardaAvanti = false
+    animali.branchi.push(this); this.nasci()
+  }
+  /** Compaiono dove gli alberi li nascondono, tutti dalla stessa parte. */
+  nasci() {
+    const { A, x, z } = this; if (this.lupi.length || !A.disegno.specie.has('lupo')) return
+    let meglio = -9, a0 = 0; for (let i = 0; i < 20; i++) { const a = i * 0.314, u = x + Math.sin(a) * 58, w = z + Math.cos(a) * 58, c = A.mondo.coperto(u, w), p = (A.sgombro(u, w, 5) ? 1 : 0) + 1.4 * Math.max(0, c) - Math.abs(A.mondo.grezza(u, w) - A.mondo.grezza(x, z)) / 58 * 0.8 + 0.2 * Math.random(); if (p > meglio) { meglio = p; a0 = a } }
+    for (let i = 0; i < this.quanti; i++) {
+      let u = x, w = z; for (let k = 0; k < 14; k++) { const a = a0 + (i - (this.quanti - 1) / 2) * 0.12 + (Math.random() - 0.5) * 0.12 * k, r = 54 + 5 * (i % 3) + k * 1.5; u = x + Math.sin(a) * r; w = z + Math.cos(a) * r; if (A.sgombro(u, w, 3) && !A.mondo.urto(u, w)) break }
+      const b = A.nuovo('lupo', u, w, Math.random, null); b.branco = this; b.i = i; b.stato = 'branco'; b.k = b.C.k = i ? 0.94 + 0.1 * Math.random() : 1.08; b.rotta = b.verso = Math.atan2(x - u, z - w); b.C.posa(u, w, b.rotta); b.ang = Math.atan2(u - x, w - z); b.pausa = Math.random() * 2; this.lupi.push(b); A.vivi.push(b)
+    }
+    const b = this.lupi[0]; if (b) { this.ulula = 0.6; vivo.manda('paura', { x: b.x, z: b.z, r: 70, perche: 'lupi', da: A }) }
+  }
+  corre(x, z) { this.x = x; this.z = z }
+  attacca() { if (this.modo !== 'attacca') { this.modo = 'attacca'; this.t = 0; for (const b of this.lupi) b.parte = b.i * 0.75 + 0.4 * Math.random() } }
+  via() { this.modo = 'via'; this.t = 0; for (const b of this.lupi) b.presto = 0 }
+  togli() { const { A } = this; for (const b of this.lupi) { const i = A.vivi.indexOf(b); if (i >= 0) A.vivi.splice(i, 1) } this.lupi.length = 0; const i = A.branchi.indexOf(this); if (i >= 0) A.branchi.splice(i, 1) }
+  sente(perche, d) { if (perche === 'lupi') return; if (this.guidato) { for (const b of this.lupi) if (b.stato !== 'addosso') b.esita = 0.8 + Math.random() } else if (d < 250) this.via() }
+  /** Un passo comandato da fuori: anche se il resto del mondo è fermo (il finale è un film). */
+  passo(dt) {
+    dt = Math.min(dt, 0.1); this.t += dt; this.tempo += dt; if (!this.lupi.length) this.nasci()
+    const { A } = this, vivi = this.lupi.filter((b) => b.vivo).length
+    if (this.ulula > 0 && (this.ulula -= dt) <= 0) { const b = this.lupi[0]; if (b?.vivo) { b.canta = 3.6; const D = Math.hypot(b.x - A.me.x, b.z - A.me.z); A.voci.ululato(D, A.lato(b.x, b.z)); if (this.lupi[1]) A.voci.ululato(D + 40, A.lato(this.lupi[1].x, this.lupi[1].z), 1.16, 1.3) } this.ulula = this.modo === 'segue' ? 22 + 20 * Math.random() : 0 }
+    if (this.modo === 'accosta' && vivi && this.lupi.every((b) => !b.vivo || Math.hypot(b.x - this.x, b.z - this.z) < this.raggio + 6)) { this.modo = 'gira'; this.t = 0 }
+    if (this.modo === 'gira') this.raggio = Math.max(6.5, this.raggio - dt * 0.30)
+    this.addosso = 0; for (const b of this.lupi) if (b.stato === 'addosso') this.addosso++
+    if (this.modo === 'via' && (this.t > 25 || this.lupi.every((b) => b.D > 150))) return this.togli()
+    if (this.guidato) { for (const b of this.lupi) A.uno(b, dt) }
+  }
+  pensa(b, dt) {
+    const { A } = this, S = b.S, C = b.C, ex = this.x - b.x, ez = this.z - b.z, D = Math.hypot(ex, ez), h = Math.atan2(ex, ez); b.gx = this.x; b.gz = this.z; b.stato = b.stato === 'addosso' ? 'addosso' : 'branco'; let basso = 0, bocca = 0
+    if (b.canta > 0) { b.canta -= dt; b.vuole = 0; C.ulula += ((b.canta > 0.5 ? 1 : 0) - C.ulula) * Math.min(1, dt * 3); return } C.ulula *= Math.exp(-dt * 4)
+    if (b.esita > 0) { b.esita -= dt; b.verso = h + 2.4 * (b.i & 1 ? 1 : -1); b.vuole = 5; return }
+    if (this.modo === 'via') { b.vuole = S.corre * 0.7; if ((b.presto ?? 0) <= 0) { b.presto = 0.3; A.scegli(b, A.me.x, A.me.z) } return }
+    if (this.modo === 'attacca') {
+      if (b.stato === 'addosso') { b.vuole = 0; b.verso = h; bocca = 0.7 + 0.3 * Math.sin(A.t * 11 + b.i); basso = 0.35; C.scodinzola = 0; C.gYaw = 0.35 * Math.sin(A.t * 13 + b.i * 2); if (D > 2.6) b.stato = 'branco' }
+      else if (this.t > b.parte) { b.vuole = D > 7 ? S.corre : Math.max(6.5, D * 1.6); b.verso = h; bocca = 0.9; if (D < 3.2 && !b.balzo) { b.balzo = 0.42; A.voci.ringhio(b.D, A.lato(b.x, b.z)) } if (D < 0.95 + 0.25 * (b.i % 3)) { b.stato = 'addosso'; b.v = 0; b.vuole = 0 } } else { this.attorno(b, dt, D); bocca = 0.5 }
+      if (b.balzo > 0) { b.balzo -= dt; b.andatura = 'balzi' }
+    } else if (this.modo === 'gira') { this.attorno(b, dt, D); basso = 0.25; bocca = Math.sin(A.t * 0.7 + b.i * 2) > 0.4 ? 0.55 : 0 }
+    else if (this.modo === 'segue') { // da lontano, fra gli alberi; se ti fermi si fermano a guardarti
+      const a = Math.atan2(b.x - this.x, b.z - this.z), r = this.raggio + 5 * (b.i % 3); if (D > r + 6) { b.vuole = limita((D - r) * 0.35, 1.2, S.corre * 0.85); if ((b.presto ?? 0) <= 0) { b.presto = 0.3; this.punta(b, this.x + Math.sin(a) * r, this.z + Math.cos(a) * r) } } else if (D < r - 12) { b.vuole = 3; b.verso = a } else b.vuole = 0; if (!b.vuole) b.verso = h
+    } else { // accosta: si allargano a ventaglio, bassi, a scatti e soste
+      const a = b.ang + giro(this.lupi[0].ang + (b.i - (this.quanti - 1) / 2) * (6.283 / this.quanti) - b.ang) * limita(1.25 - D / 60, 0, 1), r = this.raggio + 1.5 * (b.i % 2); b.pausa -= dt; if (b.pausa < -2.2 - 0.5 * b.i % 1.4) b.pausa = 0.5 + 0.7 * Math.random()
+      if (b.presto <= 0) { b.presto = 0.25; this.punta(b, this.x + Math.sin(a) * r, this.z + Math.cos(a) * r) } b.vuole = b.pausa > 0 && D < 45 && D > r + 4 ? 0 : D > 45 ? 6.5 : D > r + 2 ? 3 : 1.4; basso = D < 40 ? 0.45 : 0
+    }
+    C.accucciato += (basso - C.accucciato) * Math.min(1, dt * 3); C.bocca += (bocca - C.bocca) * Math.min(1, dt * 8)
+  }
+  /** In cerchio attorno alla preda, ognuno al suo posto. */
+  attorno(b, dt, D) {
+    const n = this.lupi.length, a = this.lupi[0].ang0 ??= Math.atan2(this.lupi[0].x - this.x, this.lupi[0].z - this.z); if (b.i === 0) b.ang0 = a + this.verso * dt * 1.5 / Math.max(5, this.raggio) * 1.0
+    const w = this.lupi[0].ang0 + b.i * 6.283 / n + this.verso * 0.35, tx = this.x + Math.sin(w) * this.raggio, tz = this.z + Math.cos(w) * this.raggio, l = Math.hypot(tx - b.x, tz - b.z); this.punta(b, tx, tz, D); b.vuole = limita(l * 0.7, 0.9, 4.5)
+  }
+  /** Verso un punto, girando attorno alla preda e ai tronchi, senza calpestarsi. */
+  punta(b, tx, tz) {
+    let dx = tx - b.x, dz = tz - b.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l
+    if (this.modo !== 'attacca') { const ex = b.x - this.x, ez = b.z - this.z, D = Math.hypot(ex, ez) || 1, k = limita((this.raggio * 0.85 - D) / 3, 0, 2); dx += ex / D * k; dz += ez / D * k }
+    for (const q of this.lupi) if (q !== b && q.vivo) { const ex = b.x - q.x, ez = b.z - q.z, d = Math.hypot(ex, ez); if (d < 2.6 && d > 0.01) { dx += ex / d * (2.6 - d) * 0.6; dz += ez / d * (2.6 - d) * 0.6 } }
+    let a = Math.atan2(dx, dz); const M = this.A.mondo; if (M.urto(b.x + Math.sin(a) * 2.6, b.z + Math.cos(a) * 2.6)) a += M.urto(b.x + Math.sin(a + 0.7) * 2.6, b.z + Math.cos(a + 0.7) * 2.6) ? -0.8 : 0.8
+    b.verso = a
+  }
+}
