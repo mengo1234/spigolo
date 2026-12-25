@@ -80,16 +80,24 @@ export function piede(M, lato) {
   return G
 }
 
-/** Bastone: impugnatura con cinturino, asta, rotella e puntale. Origine nel pugno, punta verso −y. */
+/** Bastone: impugnatura sagomata, asta che si assottiglia, rotella a raggi e puntale. Origine nel pugno, punta verso −y. */
 export function bastone(M, asta) {
-  const b = new Banco()
-  b.metti(new THREE.CylinderGeometry(0.0095, 0.0065, 1.1, 10), asta, 0, -0.51)
-  b.metti(new THREE.CylinderGeometry(0.0175, 0.0135, 0.135, 12), M.nero, 0, 0.012)
-  b.metti(new THREE.SphereGeometry(0.019, 12, 8), M.acceso, 0, 0.083)
-  b.metti(new THREE.TorusGeometry(0.043, 0.0055, 6, 20), M.nero, 0, -1.0, 0, Math.PI / 2)
-  for (const r of [0, Math.PI / 2]) b.metti(scatola(0.086, 0.005, 0.009, 0.002), M.nero, 0, -1.0, 0, 0, r)
-  b.metti(new THREE.ConeGeometry(0.007, 0.055, 8), M.metallo, 0, -1.085, 0, Math.PI)
-  for (const y of [-0.16, -0.2]) b.metti(new THREE.CylinderGeometry(0.0103, 0.0103, 0.016, 10), M.acceso, 0, y)
+  const b = new Banco(), giro = (p, lati = 14) => new THREE.LatheGeometry(p.map(([r, y]) => new THREE.Vector2(r, y)), lati)
+  // asta: più grossa in mano, fine in fondo
+  b.metti(giro([[0.0048, -1.055], [0.0062, -0.86], [0.0098, -0.26], [0.0102, 0]], 10), asta)
+  // impugnatura: svaso in basso, tre scanalature per le dita, testa larga col naso all'indietro
+  b.metti(giro([[0.0105, -0.084], [0.0165, -0.074], [0.0135, -0.056], [0.0162, -0.04], [0.0143, -0.026], [0.0172, -0.01], [0.0153, 0.004], [0.0178, 0.022], [0.0165, 0.042], [0.0185, 0.062], [0.022, 0.076], [0.021, 0.086], [0, 0.092]]), M.nero)
+  b.metti(scatola(0.02, 0.022, 0.03, 0.008), M.nero, 0, 0.078, 0.016)
+  b.metti(scatola(0.014, 0.007, 0.022, 0.003), M.acceso, 0, 0.091, 0.012)
+  b.metti(new THREE.TorusGeometry(0.0176, 0.0024, 6, 20), M.acceso, 0, 0.056, 0, Math.PI / 2)
+  // fasce sull'asta
+  for (const [y, h] of [[-0.135, 0.05], [-0.2, 0.012], [-0.225, 0.006]]) b.metti(new THREE.CylinderGeometry(0.0108, 0.0106, h, 10, 1, true), M.nero, 0, y)
+  b.metti(new THREE.CylinderGeometry(0.0085, 0.008, 0.07, 10, 1, true), M.acceso, 0, -0.62)
+  // rotella: mozzo, corona e sei raggi
+  b.metti(giro([[0.006, -1.028], [0.013, -1.012], [0.015, -0.998], [0.008, -0.975], [0.0062, -0.96]], 10), M.nero)
+  b.metti(new THREE.TorusGeometry(0.044, 0.0052, 6, 24), M.nero, 0, -1.004, 0, Math.PI / 2)
+  for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; b.metti(scatola(0.036, 0.0045, 0.009, 0.0018), M.nero, Math.cos(a) * 0.027, -1.002, Math.sin(a) * 0.027, 0, -a) }
+  b.metti(giro([[0, -1.113], [0.0022, -1.092], [0.005, -1.075], [0.0064, -1.055], [0.0052, -1.045]], 8), M.metallo)
   return b.monta(new THREE.Group())
 }
 

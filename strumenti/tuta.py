@@ -111,7 +111,7 @@ def pieghe_gomito(p,forza):
 def fine_pant(p):
     x,f,z=p; ax=abs(x); gx=abs(J['L_Calf'][0]); d=stoffa(p)
     for s in (1,-1):
-        g=(s*gx,J['L_Calf'][1],kz); c=(s*gx,J['L_Foot'][1],az+0.18)
+        g=(s*gx,J['L_Calf'][1],kz); c=(s*gx,J['L_Foot'][1],az+0.205)
         d+=(piegoline(p,g,0.06,0.034,0.0028,0.5*s,1) if f<J['L_Calf'][1] else 0)+piegoline(p,c,0.055,0.03,0.0026,-0.35*s,2)
         if f>J['L_Calf'][1] and abs(x-s*gx)<0.09: d+=cucitura(z-(kz+0.085-9*(x-s*gx)**2),x)+cucitura(z-(kz-0.085+9*(x-s*gx)**2),x)   # toppa del ginocchio
         d+=piegoline(p,(s*0.07,J['L_Thigh'][1]+0.06,hz-0.07),0.08,0.036,0.0036,1.3*s,4)
@@ -132,7 +132,7 @@ def fine_pant(p):
     if hz-0.3<z<hz-0.08 and f>-0.03:
         t=ax-0.155-0.05*max(0,hz-z)
         d+=0.0026*solco(abs(t)-0.007,0.0028)-0.0012*solco(t,0.003)+0.0013*solco(t,0.004)*(1 if math.sin(z*2100)>0 else 0)
-    if z<az+0.14: d+=0.0022*solco(z-(az+0.114),0.0035)-0.002*solco(z-(az+0.106),0.0018)-0.0018*solco(z-(az+0.09),0.002)
+    if z<az+0.17: d+=0.0022*solco(z-(az+0.14),0.0035)-0.002*solco(z-(az+0.132),0.0018)-0.0018*solco(z-(az+0.118),0.002)
     return d
 def fine_giac(p):
     x,f,z=p; ax=abs(x); orlo=pz-0.062; d=stoffa(p,0.55)
@@ -189,8 +189,8 @@ pant=[loft(an)]
 for s in 'LR':
     anca,gin,cav=[mondo(*J[s+'_'+n]) for n in ('Thigh','Calf','Foot')]
     d=(gin-anca); lun=d.length
-    P=[anca+UP*0.035,anca.lerp(gin,0.22),anca.lerp(gin,0.55),anca.lerp(gin,0.86),gin,gin.lerp(cav,0.3),gin.lerp(cav,0.56),gin.lerp(cav,0.7)+F*0.008,gin.lerp(cav,0.815)+F*0.012]
-    R=[0.094,0.1,0.087,0.079,0.08,0.078,(0.081,0.076),(0.088,0.078),(0.094,0.077)]   # in fondo si ferma sul gambale: sotto si vedono i ganci
+    P=[anca+UP*0.035,anca.lerp(gin,0.22),anca.lerp(gin,0.55),anca.lerp(gin,0.86),gin,gin.lerp(cav,0.3),gin.lerp(cav,0.52),gin.lerp(cav,0.64)+F*0.008,gin.lerp(cav,0.745)+F*0.012]
+    R=[0.094,0.1,0.087,0.079,0.08,0.078,(0.082,0.077),(0.09,0.08),(0.096,0.08)]   # in fondo si ferma a mezzo gambale: sotto si vedono fascia e ganci
     pant.append(tubo(P,R))
 po=unisci('pantaloni',pant,0.0072,12)
 def p_pant(p):
@@ -198,9 +198,9 @@ def p_pant(p):
     gk=abs(J['L_Calf'][0]); davanti=f>J['L_Calf'][1]
     d+=(0.0012 if davanti else 0.0055)*math.exp(-((z-kz)/0.06)**2)*math.sin(z*165+x*30)   # pieghe solo nel cavo del ginocchio
     if davanti: d+=0.008*math.exp(-((z-kz)/0.06)**2-((abs(x)-gk)/0.045)**2)               # ginocchio preformato
-    d+=0.003*math.exp(-((z-(az+0.19))/0.055)**2)*math.sin(z*135+f*55+2*x*30)              # la stoffa che si posa sullo scarpone
+    d+=0.003*math.exp(-((z-(az+0.215))/0.055)**2)*math.sin(z*135+f*55+2*x*30)              # la stoffa che si posa sullo scarpone
     d+=0.003*math.exp(-((z-(hz-0.06))/0.05)**2)*math.sin((z+abs(x)*0.6)*125)  # inguine
-    if z<az+0.11: d+=0.0025                                              # orlo rinforzato
+    if z<az+0.14: d+=0.0025                                              # orlo rinforzato
     if abs(z-(pz+0.085))<0.018: d+=0.002                                  # cintura
     d-=0.0028*math.exp(-((abs(x)-abs(J['L_Calf'][0])-0.055)/0.006)**2)*(1 if z<hz-0.05 else 0)  # cucitura laterale
     return d
