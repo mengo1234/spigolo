@@ -202,6 +202,22 @@ export class Sciatore {
     if (C) for (const i of [0, 1]) cav[i].lerp(vec(C.p[i]), k)
     if (C) anche.lerp(vec(C.a), k)
     const ank = [anche.clone().addScaledVector(assB, -0.095), anche.clone().addScaledVector(assB, 0.095)]
+    // Gli sci si mettono prima: le caviglie stanno dove le porta lo scarpone, che sulla lamina si inclina con lo sci.
+    const convergenze = [0, 1].map((i) => {
+      const st = cav[i], verso = i ? 1 : -1
+      // Spazzaneve: punte vicine, code larghe e sci sulle lamine interne. Le punte restano a una spanna, senza incrociarsi.
+      const conv = verso * Math.asin(limita((Math.abs(st.x) - 0.06) / 0.9, 0, 0.36)) * spazza * (1 - k), giu = Math.asin(limita(alza[i] * 0.55, 0, 0.22))
+      const P = this.piedi[i]; P.rotation.set(-giu, conv, -e * R * (i === (lato > 0 ? 1 : 0) ? 0.94 : 1) + verso * 0.17 * spazza)
+      // di quanto deve piegarsi perché tutta la lamina tocchi la neve, e quanto la spatola sale in fresca
+      const lama = P.userData.lama.morphTargetInfluences; lama[0] = Math.tan(Math.min(1.05, Math.abs(P.rotation.z))) * (1 - k); lama[1] = limita(p.fresca ?? 0, 0, 1) * (1 - k)
+      P.position.set(st.x - Math.sin(conv) * TALLONE, Math.abs(Math.sin(e * R)) * 0.03 + 0.006 * spazza + alza[i], st.z - Math.cos(conv) * TALLONE)
+      return conv
+    })
+    if (!C) { // il corpo intero segue le caviglie, così le gambe tengono la forma che hai
+      const sposta = V()
+      for (const i of [0, 1]) { const q = V(0, SUOLA, TALLONE).applyQuaternion(this.piedi[i].quaternion).add(this.piedi[i].position); sposta.addScaledVector(q.clone().sub(cav[i]), 0.5); cav[i].copy(q) }
+      anche.add(sposta); for (const q of ank) q.add(sposta)
+    }
     // La gamba esterna non può allungarsi oltre la sua misura: se serve, abbassa il bacino.
     for (let k = 0; k < 6; k++) for (let i = 0; i < 2; i++) { const d = ank[i].distanceTo(cav[i]) - (COSCIA + TIBIA) * 0.985; if (d > 0) { const v = cav[i].clone().sub(ank[i]).normalize().multiplyScalar(d); ank[0].add(v); ank[1].add(v); anche.add(v) } }
     const psi = psiS, fa = limita(p.bustoAvanti ?? 27, -5, 84) * R
@@ -224,12 +240,7 @@ export class Sciatore {
       const polo = V(Math.sin(e * R) * 0.35 + (i ? 0.05 : -0.05) - (i ? 0.3 : -0.3) * spazza, 0.1, -1)
       if (C) polo.lerp(vec(C.gi[i]), k)
       let gi = piegaIn(ank[i], cav[i], COSCIA, TIBIA, polo)
-      // Spazzaneve: punte vicine, code larghe e sci sulle lamine interne. Le punte restano a una spanna, senza incrociarsi.
-      const conv = verso * Math.asin(limita((Math.abs(st.x) - 0.06) / 0.9, 0, 0.36)) * spazza * (1 - k), giu = Math.asin(limita(alza[i] * 0.55, 0, 0.22))
-      const P = this.piedi[i]; P.rotation.set(-giu, conv, -e * R * (i === (lato > 0 ? 1 : 0) ? 0.94 : 1) + verso * 0.17 * spazza)
-      // di quanto deve piegarsi perché tutta la lamina tocchi la neve, e quanto la spatola sale in fresca
-      const lama = P.userData.lama.morphTargetInfluences; lama[0] = Math.tan(Math.min(1.05, Math.abs(P.rotation.z))) * (1 - k); lama[1] = limita(p.fresca ?? 0, 0, 1) * (1 - k)
-      P.position.set(st.x - Math.sin(conv) * TALLONE, Math.abs(Math.sin(e * R)) * 0.03 + 0.006 * spazza + alza[i], st.z - Math.cos(conv) * TALLONE)
+      const P = this.piedi[i]
       if (C) { // lo scarpone segue la tibia e la punta dello sci va dove dice la caduta; niente sci sotto la neve
         const diritto = P.quaternion.clone(), pos = P.position.clone(), sganciato = C.sganci[i] > 0.5
         for (let giro = 0; giro < 2; giro++) {
@@ -254,13 +265,6 @@ export class Sciatore {
         const inv = P.quaternion.clone().invert()
         sci.quaternion.copy(inv).multiply(P.quaternion.clone().slerp(gira, via)); sci.position.copy(dove.sub(P.position).applyQuaternion(inv))
       } else { sci.position.set(0, 0, 0); sci.quaternion.identity() }
-      // il gambale abbraccia la tibia: stessa inclinazione, stesso asse
-      const gamb = P.children.find((c) => c.userData.gambale)?.userData.gambale
-      if (gamb) {
-        const inv = P.quaternion.clone().invert(), a = st.clone().sub(P.position).applyQuaternion(inv), v = gi.clone().sub(st).applyQuaternion(inv).normalize()
-        const t = (SNODO.y - a.y) / Math.max(0.3, v.y), av = limita(Math.atan2(-v.z, v.y), 0.08, 0.8)
-        gamb.position.set(a.x + v.x * t, SNODO.y, a.z + v.z * t); gamb.rotation.set(-(av - 0.291), 0, limita(Math.atan2(-v.x, v.y), -0.25, 0.25))
-      }
     }
     // Busto: dal bordo della giacca al collo
     const giu = anche.clone().addScaledVector(su, -0.13).lerp(ginocchia[0].clone().add(ginocchia[1]).multiplyScalar(0.5), 0.13)
@@ -298,8 +302,16 @@ export class Sciatore {
     this.punti = { cav, ginocchia, ank, anche, petto, gomiti, manine, testa: this.testa.position }
     const A = this.atleta, polsi = manine, avambracci = [0, 1].map((i) => manine[i].clone().sub(gomiti[i]).normalize())
     if (A) {
-      A.applica({ anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0 })
+      A.applica({ anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0 })
       this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
+    }
+    // Il gambale abbraccia la tibia che si vede (quella della tuta): stessa inclinazione, stesso asse.
+    for (const i of [0, 1]) {
+      const P = this.piedi[i], gamb = P.children.find((c) => c.userData.gambale)?.userData.gambale; if (!gamb) continue
+      const st = A ? A.gambe[i].caviglia : cav[i], gi = A ? A.gambe[i].ginocchio : ginocchia[i]
+      const inv = P.quaternion.clone().invert(), a = st.clone().sub(P.position).applyQuaternion(inv), v = gi.clone().sub(st).applyQuaternion(inv).normalize()
+      const t = (SNODO.y - a.y) / Math.max(0.3, v.y), av = limita(Math.atan2(-v.z, v.y), -0.3, 0.85)
+      gamb.position.set(a.x + v.x * t, SNODO.y, a.z + v.z * t); gamb.rotation.set(-(av - 0.291), 0, limita(Math.atan2(-v.x, v.y), -0.4, 0.4))
     }
     // Il puntale di solito va indietro; sotto le braccia a uovo; sulla neve quando punti o spingi.
     const punte = this.punti.punte = []
@@ -309,6 +321,7 @@ export class Sciatore {
       const giu = limita((polso.y + 0.07 * v.y - 0.03) / LUNGA, 0.05, 0.995), oltre = Math.sqrt(1 - giu * giu) // l'inclinazione che porta il puntale sulla neve
       let sciolto = 0 // quanto il bastone va dove deve, anche se il polso si piega di più
       const verso = (x, y, z, quanto) => { if (quanto > 0) { voluta.normalize().lerp(V(x, y, z).normalize(), quanto); sciolto = Math.max(sciolto, quanto) } }
+      const q = p.dondolo?.[i]; if (q) { const libero = (1 - (p.uovo ?? 0)) * (1 - (p.punta?.[i] ?? 0)); voluta.x += q.x * libero; voluta.z += q.z * libero }
       verso(l * 0.3, -0.04, 1, p.uovo ?? 0)
       verso(l * 0.2 * oltre, -giu, oltre, limita((p.spinge ?? 0) * 1.4, 0, 1))
       // puntata: il puntale va avanti, tocca, e resta lì mentre tu gli passi davanti

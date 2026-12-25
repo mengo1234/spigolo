@@ -39,7 +39,7 @@ export class Atleta {
   constructor(tipo, colori) {
     const g = this.gruppo = new THREE.Group(), m = clone(MODELLI[tipo]); g.add(m); g.updateMatrixWorld(true)
     const B = this.B = {}; m.traverse((o) => { if (o.isBone) B[o.name] = o })
-    this.tinta = { value: new THREE.Vector4(1, 0.05, 0.03, 0) }; this.scelta = { value: 0 }; this.fletti = { value: new THREE.Vector2() }
+    this.tinta = { value: new THREE.Vector4(1, 0.05, 0.03, 0) }; this.scelta = { value: 0 }; this.fletti = { value: new THREE.Vector2() }; this.vento = { value: new THREE.Vector2() }
     this.completo(m, TUTE[tipo], colori) // va cucito sullo scheletro a riposo, prima di girarlo e scalarlo
     m.rotation.y = Math.PI; g.updateMatrixWorld(true)
     // Stessa lunghezza di gamba dello sciatore che calcola la fisica.
@@ -61,9 +61,9 @@ export class Atleta {
   completo(m, T, C) {
     const mat = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0, side: THREE.DoubleSide, normalMap: T.rilievo, normalScale: new THREE.Vector2(0.9, 0.9) }), col = (c) => ({ value: new THREE.Color(c) }), Mi = T.misure
     mat.onBeforeCompile = (q) => {
-      Object.assign(q.uniforms, { uFletti: this.fletti, cG: col(C.giacca), cS: col(C.spalle), cP: col(C.pantaloni), cL: col(C.filo), tinta: this.tinta, scelta: this.scelta, scritta: { value: scritta(C) },
+      Object.assign(q.uniforms, { uFletti: this.fletti, uVento: this.vento, cG: col(C.giacca), cS: col(C.spalle), cP: col(C.pantaloni), cL: col(C.filo), tinta: this.tinta, scelta: this.scelta, scritta: { value: scritta(C) },
         mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) }, mis2: { value: new THREE.Vector2(Mi.ginocchio, Mi.caviglia) } })
-      q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; varying vec4 vD; uniform vec2 uFletti; uniform vec4 mis;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; varying vec4 vD; uniform vec2 uFletti; uniform vec2 uVento; uniform vec4 mis; uniform vec2 mis2;').replace('#include <begin_vertex>', `#include <begin_vertex>
 vD=disegno;
 if(disegno.w>.5 && disegno.w<1.5){ // coscia che sale: il davanti del bordo le passa sopra, come fa il tessuto vero
   float basso=(1.-smoothstep(mis.x+.02,mis.x+.27,disegno.y))*smoothstep(-.02,.09,disegno.z)*(1.-smoothstep(mis.w-.03,mis.w+.01,abs(disegno.x)));
@@ -71,7 +71,14 @@ if(disegno.w>.5 && disegno.w<1.5){ // coscia che sale: il davanti del bordo le p
   transformed+=vec3(0.,.036,.102)*su;
 }
 // e la vita dei pantaloni, nascosta sotto la giacca, rientra invece di sbucarle dal davanti
-if(disegno.w<.5) transformed.z-=.05*max(uFletti.x,uFletti.y)*smoothstep(mis.x-.025,mis.x+.03,disegno.y)*smoothstep(-.02,.06,disegno.z);`)
+if(disegno.w<.5) transformed.z-=.05*max(uFletti.x,uFletti.y)*smoothstep(mis.x-.025,mis.x+.03,disegno.y)*smoothstep(-.02,.06,disegno.z);
+if(uVento.x>0. && disegno.w<1.5){
+  float dietro=1.-smoothstep(-.07,.03,disegno.z), onda=.5+.3*sin(uVento.y*23.+disegno.y*41.+disegno.x*27.)+.2*sin(uVento.y*37.-disegno.y*67.+disegno.z*44.);
+  float molle=disegno.w>.5 ? dietro*smoothstep(mis.x-.02,mis.x+.05,disegno.y)*(1.-smoothstep(mis.x+.12,mis.x+.42,disegno.y))
+    : dietro*smoothstep(mis2.y+.14,mis2.y+.24,disegno.y)*(1.-smoothstep(mis2.x+.02,mis2.x+.2,disegno.y));
+  float schiena=disegno.w>.5 ? dietro*smoothstep(mis.x+.08,mis.x+.24,disegno.y)*(1.-smoothstep(mis.y-.16,mis.y-.02,disegno.y))*(1.-smoothstep(mis.w-.07,mis.w,abs(disegno.x))) : 0.;
+  transformed+=normal*uVento.x*(.018*molle*onda+schiena*(.012+.008*onda));
+}`)
       q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>
 uniform vec3 cG,cS,cP,cL; uniform vec4 tinta,mis; uniform vec2 mis2; uniform float scelta; uniform sampler2D scritta; varying vec4 vD;
 float riga(float d, float w){ float f=fwidth(d)+1e-6; return 1.-smoothstep(w-f, w+f, abs(d)); }
@@ -178,6 +185,7 @@ float sopra(float a, float b){ float f=fwidth(b)+1e-6; return smoothstep(a-f, a+
 
   /** J, nelle coordinate dello sciatore: anche, petto, assB, assS, cav[2], ginocchia[2], gomiti[2], manine[2], testa (rotazione). */
   applica(J) {
+    this.vento.value.set(J.vento ?? 0, J.tempo ?? 0)
     const R = this.riposo, W = this.W = {}, L = this.legame, U = V(0, 1, 0), X = V(1, 0, 0)
     this.gruppo.updateMatrixWorld(true)
     const su = J.petto.clone().sub(J.anche).normalize(), qB = terna(J.assB, U.clone().lerp(su, (J.piedi ? 0.35 + 0.6 * J.k : 0.35) + 0.06 * (J.uovo ?? 0)).normalize()), qS = terna(J.assS, su), an = J.anche.clone().addScaledVector(su, 0.02)
