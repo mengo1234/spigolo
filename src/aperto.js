@@ -411,11 +411,13 @@ export class Aperto {
       let manca = false; for (let j = J * 2; j < Math.min(this.nz, J * 2 + 2) && !manca; j++) for (let i = I * 2; i < Math.min(this.nx, I * 2 + 2); i++) if (!B.foreste.has(j * 100 + i)) { B.foresta(i, j); manca = true; break }
       if (!manca) { q.pop(); B.lontani.set(k, B.cartelli(I, J)) }
     }
-    const f = this.fuochi.at(-1); if (f && !q?.length && (r = this.case.find((c) => (!c.o || !c.neve) && Math.hypot(c.p[0] - f[0], c.p[1] - f[1]) < 900))) this.aggiornaRifugi(...f)
+    const f = this.fuochi.at(-1); if (f && !q?.length && (r = this.case.find((c) => this.manca(c, ...f)))) this.aggiornaRifugi(...f)
   }
   casella(x, z) { return Math.floor((z - this.min[1]) / TASS) * 100 + Math.floor((x - this.min[0]) / TASS) }
   /** È tutto pronto attorno a un posto scaldato? */
-  pronta(x, z) { return !this.coda.length && !this.inCorso && !this.daScaldare?.length && this.case.every((c) => (c.o && c.neve) || Math.hypot(c.p[0] - x, c.p[1] - z) >= 900) }
+  pronta(x, z) { return !this.coda.length && !this.inCorso && !this.daScaldare?.length && !this.case.some((c) => this.manca(c, x, z)) }
+  /** Un rifugio da montare, visto da (x, z)? La neve attorno serve solo da vicino, come in aggiornaRifugi. */
+  manca(c, x, z) { const d = Math.hypot(c.p[0] - x, c.p[1] - z); return d < 900 && (!c.o || (d < 420 && !c.neve)) }
 
   // ───────── Bosco (src/alberi.js)
   piantaBosco() { this.boschi = new Bosco(this); this.foreste = this.boschi.foreste; this.pronto = this.boschi.pronto }
