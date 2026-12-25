@@ -1,6 +1,7 @@
 // Sci libero a Racines: vai dove vuoi, la pendenza è quella vera, le seggiovie ti riportano su.
 import { Discesa, spigoloDa } from './fisica.js'
 import { limita } from './corpo.js'
+import { avanza } from './salita.js'
 import { equilibrio, aTerra, cadi } from './caduta.js'
 import { TINTA } from './aperto.js'
 import { sogliaUrto } from './aiuto.js'
@@ -112,12 +113,11 @@ export class Giro {
   passo(m, dt) {
     const S = this.salita
     if (S) {
-      S.s += S.velocita * dt
-      if (S.s >= S.imp.L - 6) { this.parti(S.imp); return 'cima' }
+      if (avanza(S, dt)) { this.parti(S.imp); return 'cima' } // src/salita.js
       return null
     }
     this.d.passo(m, dt); this.riposo -= dt
-    if (this.riposo < 0 && !this.d.aria) for (const imp of this.M.impianti) if (Math.hypot(this.d.x - imp.valle[0], this.d.z - imp.valle[1]) < 13) { this.salita = { imp, s: 8, velocita: Math.max(14, imp.L / 75) }; return 'sali' }
+    if (this.riposo < 0 && !this.d.aria) for (const imp of this.M.impianti) if (Math.hypot(this.d.x - imp.valle[0], this.d.z - imp.valle[1]) < 13) { this.salita = { imp, s: 1.5, velocita: Math.max(14, imp.L / 75) }; return 'sali' }
     return null
   }
 

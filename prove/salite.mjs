@@ -1,0 +1,26 @@
+// node prove/salite.mjs (server acceso, PORTA=5410): una salita intera su tutti gli impianti, a passi di 1/30 s, con la camera del gioco: scatti, salti di camera, quote, tempi
+import puppeteer from 'puppeteer-core'
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 400000, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] })
+const p = await b.newPage(); await p.setViewport({ width: 480, height: 320 }); p.setDefaultTimeout(200000); p.setDefaultNavigationTimeout(200000)
+p.on('pageerror', (e) => console.log('ERR', e.message))
+await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'")
+await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci'"); await new Promise((r) => setTimeout(r, 8000))
+await p.evaluate(() => { const S = __s.S, sc = __s.scena; S.fase = 'foto'; sc.vero = sc.passo.bind(sc); sc.passo = () => {}; sc.bloccaQualita = true; sc.rr = sc.r.render.bind(sc.r) })
+const nomi = await p.evaluate(() => __s.scena.ap.impianti.map((i) => i.nome))
+for (const n of nomi) console.log(n.padEnd(18), JSON.stringify(await p.evaluate((n) => {
+  const S = __s.S, sc = __s.scena, M = sc.ap, imp = M.impianti.find((i) => i.nome === n), posa = { piega: 45, angolazione: 0, bustoAvanti: 30, giroSpalle: 0, avanti: 0, base: 1 }
+  S.giro.salita = { imp, s: 1.5, velocita: Math.max(14, imp.L / 75) }; const q = S.giro.salita; sc.salta = true
+  let t = 0, esito, maxB = 0, maxR = 0, rulli = 0, salto = 0, sotto = 9, prima = null, viste = new Set(), dv = 0, vp = 0, tuS = 0, tp = null
+  while (t < 300) {
+    esito = S.giro.passo(posa, 1 / 30, posa); t += 1 / 30; if (esito === 'cima' || !S.giro.salita) break
+    if (q.tocca) { rulli++; q.tocca = 0 }
+    sc.r.render = () => {}; if (sc.composer) sc.composer.render = () => {}; const cambio = q.quadro; sc.vero(1 / 30, posa); viste.add(q.quadro)
+    const c = sc.c.position; if (prima && cambio === q.quadro) salto = Math.max(salto, c.distanceTo(prima)); prima = c.clone(); sotto = Math.min(sotto, c.y - M.altezza(c.x, c.z))
+    const g = sc.tu.gruppo.position; if (tp) tuS = Math.max(tuS, g.distanceTo(tp)); tp = g.clone()
+    dv = Math.max(dv, Math.abs((q.v ?? 0) - vp) * 30); vp = q.v ?? 0; maxB = Math.max(maxB, Math.abs(q.b ?? 0)); maxR = Math.max(maxR, Math.abs(q.r ?? 0))
+  }
+  const d = S.d ?? S.giro.d
+  const r = { L: Math.round(imp.L), t: +t.toFixed(0), esito, viste: [...viste], piloni: imp.piloni.length, rulli, becc: +maxB.toFixed(3), roll: +maxR.toFixed(3), accel: +dv.toFixed(1), saltoCam: +salto.toFixed(2), saltoTu: +tuS.toFixed(2), camSulTerreno: +sotto.toFixed(2), stacco: d && tp ? +Math.hypot(d.x - tp.x, d.z - tp.z).toFixed(1) : null }
+  return r
+}, n)))
+await b.close()

@@ -14,6 +14,7 @@ import { Meteo, velo } from './meteo.js'
 import { vestiCielo } from './cielo.js'
 import { Sciatore, posaIdeale } from './sciatore.js'
 import { limita } from './corpo.js'
+import { guarda, lascia } from './salita.js'
 import { Anima } from './anima.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
@@ -109,14 +110,11 @@ export class Scena {
   scorri(dt, posa) {
     const d = this.d, M = this.ap, S = this.giro.salita
     if (S) {
-      const i = S.imp, lx = i.uz, lz = -i.ux, [px, pz] = M.puntoFune(i, S.s), y = M.quotaFune(i, S.s), x = px + lx * 2.5 + lx * 0.28, z = pz + lz * 2.5 + lz * 0.28
-      const seduto = { ...posaIdeale(0), piega: 98, bustoAvanti: 8, rotta: 0, spigolo: 0 }
-      this.tu.applica(seduto); this.tu.gruppo.position.set(x, y - 3.42, z); this.tu.gruppo.rotation.set(0, Math.atan2(-i.ux, -i.uz), 0); this.tu.gruppo.updateMatrixWorld()
-      // da davanti e di lato: ti vedi seduto, con la valle che si apre dietro
-      this.inquadra(V(x + i.ux * 6.2 + lx * 4.6, y - 1.1, z + i.uz * 6.2 + lz * 4.6), V(x - i.ux * 1.5, y - 2.6, z - i.uz * 1.5), dt, 60, 0)
-      this.yaw = Math.atan2(i.ux, -i.uz); this.trAp.ult = null
+      guarda(this, S, dt, posaIdeale); const i = S.imp // la salita, la camera e il dondolio: src/salita.js
+      this.yaw = Math.atan2(i.ux, -i.uz); this.trAp.ult = null; this.saliva = true
       return
     }
+    if (this.saliva) lascia(M.impianti, this.tu); this.saliva = false; this.tu.gruppo.rotation.order = 'XYZ'
     const rot = d.rotta, x = d.x, z = d.z, suolo = M.altezza(x, z), quota = d.y ?? suolo
     const p = { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0, spazza: d.spazza ?? 0 }
     this.tu.applica(posaCaduta(posaTrick(p, posa, d.trick), d.caduta)); this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick) // nella neve fresca sci e scarponi spariscono sotto
