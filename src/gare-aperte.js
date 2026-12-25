@@ -4,6 +4,7 @@ import { Fantasmi, Registro, Rivale } from './fantasma.js'
 import { Cifre, arrivoIntero, bacchetta, dipinto, partenzaIntera, pennellata, riga } from './archi.js'
 import { Banco } from './banco.js'
 import { PorteGara } from './porte-gara.js'
+import { nomePista } from './cartelli.js'
 import { recinto } from './recinti.js'
 import { scorta } from './scorta.js'
 
@@ -126,7 +127,7 @@ export class GareAperte {
   /** L'arco (o il traliccio, nelle discese), le bandiere, il cancelletto e il baracchino: src/archi.js. */
   partenza(g) {
     const B = this.base(g, 0), { suolo, mezzo } = B, P = B.o.position, discesa = g.tipo === 'Discesa'
-    const o = this.S.unico({ x: P.x, y: P.y, z: P.z, giro: B.o.rotation.y, r: 9, tipo: 'archi', suolo, fa: (Q) => partenzaIntera(Q, { mezzo, nome: g.nome, discesa }), piedi: [[-mezzo, 0, 1], [mezzo, 0, 1], [mezzo + 3.6, 1.2, 1.7], [-mezzo - 1.35, 1.35, 0.7]] })
+    const o = this.S.unico({ x: P.x, y: P.y, z: P.z, giro: B.o.rotation.y, r: 9, tipo: 'archi', suolo, fa: (Q) => partenzaIntera(Q, { mezzo, nome: nomePista({ n: g.nome })[0].replace('Collegamento ', ''), discesa }), piedi: [[-mezzo, 0, 1], [mezzo, 0, 1], [mezzo + 3.6, 1.2, 1.7], [-mezzo - 1.35, 1.35, 0.7]] })
     // la corsia: due righe a tratti che portano sotto l'arco, e la linea di partenza
     const D = [riga(suolo, [[-mezzo + 0.9, 0.95], [mezzo - 0.9, 0.95]], 0.30, '#b3121a')]
     for (const l of [-1, 1]) for (let z = -13; z < -1; z += 2.4) D.push(riga(suolo, [[l * (mezzo - 0.75), z], [l * (mezzo - 0.75), z + 1.4]], 0.26, l < 0 ? '#b3121a' : '#1240b0'))

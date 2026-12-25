@@ -10,6 +10,7 @@ import { Festa } from './festa.js'
 import { centro } from './mondo.js'
 import * as THREE from 'three'
 import { VENTO } from './oggetti.js'
+import { suonaMoneta } from './monete.js'
 import { gattoNevi } from './macchine.js'
 import { scorta } from './scorta.js'
 import { arredaPista } from './arredo-pista.js'
@@ -143,7 +144,7 @@ export function incontri(S, dt, A) {
     else if (e.tipo === 'yeti') { A.avviso('Lo yeti!? Allora esiste…', 'info', 3200); A.suono.nota(196, 0.5, 0.2); A.voce.di('Hai visto? Lo yeti!', { forza: false }) }
   }
   const prese = S.R.extra.segnali.passo(dt, d)
-  if (prese) { A.moneta(prese); A.fatto?.('moneta', prese); A.suono.nota(1760, 0.07, 0, 0.12); A.suono.nota(2349, 0.12, 0.05, 0.1) }
+  if (prese) { A.moneta(prese); A.fatto?.('moneta', prese); suonaMoneta(A.suono, S.R.extra.segnali.fila) }
   S.R.extra.giochi.gara = !!gare.attiva
   const via = S.R.extra.giochi.passo(S, dt, A)
   // il riquadro della gara in corso, o del percorso segreto

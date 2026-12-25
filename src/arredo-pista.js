@@ -32,7 +32,7 @@ export function arredaPista({ mondo, altezza: h, libero }) {
   // le stazioni: a monte il soccorso con motoslitta e akja e la webcam, a valle rastrelliera e cestino
   for (const [i, imp] of mondo.impianti.entries()) {
     const su = Math.atan2(imp.ux, imp.uz), [mx, mz] = imp.monte, [vx, vz] = imp.valle
-    const m = cerca(mx, mz, 26, 54, su, { r: 2.2, ripido: 0.3 }); if (m) { const g = m.a + PI * 0.5; metti('motoslitta', m.x, m.z, g, [[0, 0.75, 0.75], [0, -0.75, 0.75]]); const x = m.x + Math.cos(g) * 2.3, z = m.z - Math.sin(g) * 2.3; if (buono(x, z, { r: 1, ripido: 0.32, vicino: 1.9 })) metti('akja', x, z, g + 0.1, [[0, 0.6, 0.5], [0, -0.6, 0.5]]) }
+    const m = cerca(mx, mz, 26, 54, su, { r: 2.2, ripido: 0.3 }); if (m) { const g = m.a + PI * 0.5; metti('motoslitta', m.x, m.z, g, [[0, 0.75, 0.75], [0, -0.75, 0.75]]); for (const [d, k] of [[2.3, 0], [-2.3, 0], [2.6, 1.6], [-2.6, 1.6], [0.3, -3.8], [0.3, 3.8]]) { const x = m.x + Math.cos(g) * d + Math.sin(g) * k, z = m.z - Math.sin(g) * d + Math.cos(g) * k; if (buono(x, z, { r: 0.8, ripido: 0.42, vicino: 1.9 })) { metti('akja', x, z, g + 0.1, [[0, 0.6, 0.5], [0, -0.6, 0.5]]); break } } }
     const w = i % 2 ? null : cerca(mx, mz, 24, 50, su + 1.4, { r: 0.6, ripido: 0.4 }); if (w) metti('webcam', w.x, w.z, su, [[0, 0, 0.35]], { steso: false })
     const v = cerca(vx, vz, 25, 48, su + PI + 0.9, { r: 1.9 }); if (v) { metti('rastrelliera', v.x, v.z, v.a, [[-0.8, 0.1, 0.8], [0.8, 0.1, 0.8]]); for (const d of [2.4, -2.4]) { const x = v.x + Math.cos(v.a) * d, z = v.z - Math.sin(v.a) * d; if (buono(x, z, { r: 0.5, vicino: 1.9 })) { metti('cestino', x, z, v.a, [[0, 0, 0.5]], { steso: false }); break } } }
   }

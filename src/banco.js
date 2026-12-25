@@ -46,7 +46,8 @@ export class Banco {
     const s = rovescia ? -1 : 1
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
       const i0 = i ? i - 1 : giro ? nu - 1 : 0, i1 = i < nu ? i + 1 : giro ? 1 : nu, j0 = Math.max(0, j - 1), j1 = Math.min(nv, j + 1), a = (j * W1 + i0) * 3, b = (j * W1 + i1) * 3, c = (j0 * W1 + i) * 3, d = (j1 * W1 + i) * 3, k = (j * W1 + i) * 3
-      const ux = Q[b] - Q[a], uy = Q[b + 1] - Q[a + 1], uz = Q[b + 2] - Q[a + 2], vx = Q[d] - Q[c], vy = Q[d + 1] - Q[c + 1], vz = Q[d + 2] - Q[c + 2]
+      let ux = Q[b] - Q[a], uy = Q[b + 1] - Q[a + 1], uz = Q[b + 2] - Q[a + 2]; if (ux * ux + uy * uy + uz * uz < 1e-10) { const o = (j < nv ? W1 : -W1) * 3; ux = Q[b + o] - Q[a + o]; uy = Q[b + o + 1] - Q[a + o + 1]; uz = Q[b + o + 2] - Q[a + o + 2] } // i poli, dove una fila intera è un punto solo
+      const vx = Q[d] - Q[c], vy = Q[d + 1] - Q[c + 1], vz = Q[d + 2] - Q[c + 2]
       const u = i / nu, v = j / nv, g = uv ? uv(u, v) : [u * metri[0], v * metri[1]], st = zona ? (stampa ? stampa(u, v) : [u, v]) : null
       this.v(Q[k], Q[k + 1], Q[k + 2], (uy * vz - uz * vy) * s, (uz * vx - ux * vz) * s, (ux * vy - uy * vx) * s, g[0], g[1], st?.[0], st?.[1], zona === true ? null : zona)
     }

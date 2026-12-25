@@ -56,14 +56,15 @@ let _tipo = null
 /** La tela di tutte le stampe degli oggetti di pista: tipografia().zona(chiave, w, h, disegna). Si disegna all'avvio, non mentre si scia. */
 export function tipografia() {
   if (_tipo) return _tipo
-  const q = ARREDO.stampe, L = 2048 * q, A = 4096 * q, tela = document.createElement('canvas'), righe = [], zone = new Map(); tela.width = L; tela.height = A; let fondo = 0
+  const q = ARREDO.stampe, L = 2048 * q, A = 4096 * q, tela = document.createElement('canvas'), alti = new Uint16Array(L / 8), zone = new Map(); tela.width = L; tela.height = A // alti: fin dove è occupata ogni striscia di otto punti
   const mappa = new THREE.CanvasTexture(tela), x = tela.getContext('2d'); mappa.colorSpace = THREE.SRGBColorSpace; mappa.anisotropy = 8
-  _tipo = { mappa, zone, get libero() { return 1 - fondo / A }, zona(chiave, w0, h0, disegna) {
+  _tipo = { mappa, zone, get libero() { return 1 - Math.max(...alti) / A }, zona(chiave, w0, h0, disegna) {
     const gia = zone.get(chiave); if (gia) return gia
-    const w = Math.ceil(w0 * q), h = Math.ceil(h0 * q); let s = null; for (const r of righe) if (r.h >= h && r.h <= h * 1.3 + 4 && r.x + w + 4 <= L && (!s || r.h < s.h)) s = r
-    if (!s) { righe.push((s = { x: 0, y: fondo, h })); fondo += h + 4 } if (s.y + h > A) console.warn('[sostanze] tela delle stampe piena', chiave)
+    const w = Math.ceil(w0 * q), h = Math.ceil(h0 * q), n = Math.ceil((w + 4) / 8), s = { x: 0, y: 1e9 }; let spreco = 1e9
+    for (let i = 0; i + n <= alti.length; i++) { let y = 0; for (let k = i; k < i + n; k++) y = Math.max(y, alti[k]); if (y > s.y) continue; let v = 0; for (let k = i; k < i + n; k++) v += y - alti[k]; if (y < s.y || v < spreco) { s.y = y; s.x = i * 8; spreco = v } } // il posto più in alto, e a parità quello che spreca meno
+    for (let k = s.x / 8; k < s.x / 8 + n; k++) alti[k] = s.y + h + 4; if (s.y + h > A) console.warn('[sostanze] tela delle stampe piena', chiave)
     x.save(); x.translate(s.x, s.y); x.beginPath(); x.rect(0, 0, w, h); x.clip(); x.scale(w / w0, h / h0); disegna(x, w0, h0); x.restore()
-    const r = { u0: (s.x + 1) / L, u1: (s.x + w - 1) / L, v0: 1 - (s.y + h - 1) / A, v1: 1 - (s.y + 1) / A }; s.x += w + 4; zone.set(chiave, r); mappa.needsUpdate = true; return r
+    const r = { u0: (s.x + 1) / L, u1: (s.x + w - 1) / L, v0: 1 - (s.y + h - 1) / A, v1: 1 - (s.y + 1) / A }; zone.set(chiave, r); mappa.needsUpdate = true; return r
   } }
   _tipo.bianco = _tipo.zona('bianco', 16, 16, (x) => { x.fillStyle = '#fff'; x.fillRect(0, 0, 16, 16) }); return _tipo
 }

@@ -19,7 +19,7 @@ if (cosa === 'foglio') {
 // banco: un pezzo solo sulla neve. node prove/oggetti.mjs banco uscita.jpg modulo:nome[:arg,arg] "az,dist,y,alzo[,fov,x,z] | …" [grado]
 if (cosa === 'banco') {
   const [uscita, pezzo, viste, grado = '2'] = arg, [modulo, nome, a = ''] = pezzo.split(':'); await p.goto(`http://127.0.0.1:${PORTA}/prove/oggetti.html`); await p.waitForFunction('window.pronto')
-  console.log(nome, JSON.stringify(await p.evaluate((m, n, g, a) => window.mostra(m, n, g, ...a), modulo, nome, +grado, a.split(',').filter(Boolean).map((v) => (isNaN(v) ? v : +v)))))
+  console.log(nome, JSON.stringify(await p.evaluate((m, n, g, a) => (m === 'vetrina' ? window.vetrina(n, ...a) : window.mostra(m, n, g, ...a)), modulo, nome, +grado, a.split(',').filter(Boolean).map((v) => (isNaN(v) ? v : +v)))))
   const f = []; for (const v of viste.split('|')) f.push(await p.evaluate((v) => window.scatta(...v), v.split(',').map(Number)))
   await p.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(${Math.min(+(process.env.COL ?? 2), f.length)},max-content);gap:4px;background:#000}</style>${f.map((u) => `<img src="data:image/jpeg;base64,${u}">`).join('')}`); await new Promise((r) => setTimeout(r, 200)); await p.setViewport({ width: Math.min(+(process.env.COL ?? 2), f.length) * (L + 4), height: 100 }); await p.screenshot({ path: uscita, type: 'jpeg', quality: 88, fullPage: true }); await b.close(); process.exit()
 }
@@ -77,7 +77,7 @@ for (const n of nomi) {
       const x = T.x + Math.sin(A1) * dist, z = T.z + Math.cos(A1) * dist, y0 = M.altezza(T.x, T.z), y = Math.max(M.altezza(x, z) + (T.alto && d < 9 ? T.alto : 1.65), y0 + (d < 9 ? T.su * 0.6 : 0.6))
       if (window.ULT !== n) { M.prepara(T.x, T.z); await M.pronto; M.prepara(T.x, T.z); window.ULT = n; await new Promise((r) => setTimeout(r, 60)) }
       for (const b of [...X.segnali.partenze, ...X.segnali.stelle, X.segnali.parco, X.segnali.porta, X.segnali.arrivo, ...X.giochi.segni]) if (b) b.visible = false
-      X.segnali.passo(0.4, { x: T.x + 3, z: T.z + 3, y: 1e5, v: 0, rotta: 0 }); X.giochi.cubi?.passo && X.giochi.cubi.lista; X.giochi.pedane?.vedi?.({ x: T.x, z: T.z }); X.pista?.vedi?.(x, z)
+      X.segnali.passo(0.4, { x: T.x + 3, z: T.z + 3, y: 1e5, v: 0, rotta: 0 }); { const Q = X.giochi.cubi, o = Q.o; let k = 0; for (const q of Q.lista) { if (Math.hypot(T.x - q.x, T.z - q.z) > 200 || k >= Q.dentro.instanceMatrix.count) continue; o.position.set(q.x, q.y + 1.06, q.z); o.rotation.set(0.16, q.fase, 0.12); o.scale.setScalar(1); o.updateMatrix(); Q.dentro.setMatrixAt(k, o.matrix); Q.guscio.setMatrixAt(k, o.matrix); Q.alone.setMatrixAt(k++, q.piatto) } for (const m of [Q.dentro, Q.guscio, Q.alone]) { m.count = k; m.instanceMatrix.needsUpdate = true } } X.giochi.pedane?.vedi?.({ x: T.x, z: T.z }); X.pista?.vedi?.(x, z)
       for (const b of [...X.segnali.partenze, ...X.segnali.stelle, X.segnali.parco, X.segnali.porta, X.segnali.arrivo, ...X.giochi.segni]) if (b) b.visible = false
       sc.c.position.set(x, y, z); sc.c.lookAt(T.x, y0 + T.su, T.z); const C = { x: T.x, y: y0, z: T.z }; for (const V of [M.scena]) V.updateMatrixWorld()
       for (let k = 0; k < 4 || ((M.boschi?.coda?.length || M.segni.scorta?.coda) && k < 200); k++) M.aggiorna(sc.c, C, 3 + k * 0.016)

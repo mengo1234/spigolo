@@ -17,7 +17,7 @@ export const sigla = (p) => String(p.r || (p.n || '').replace(/[^A-Za-z0-9]/g, '
 const centrato = (x, t, a, b, l) => { x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, a, b, l) }
 /** Un velo di uso: qualche colatura e i bordi appena spenti. */
 const usato = (x, w, h, seme) => { x.save(); x.globalCompositeOperation = 'multiply'; for (let i = 0; i < 9; i++) { const a = caso(seme, i) * w, g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(120,125,130,0)'); g.addColorStop(0.3 + caso(i, seme) * 0.5, 'rgba(120,125,130,.10)'); g.addColorStop(1, 'rgba(120,125,130,0)'); x.fillStyle = g; x.fillRect(a, 0, 1 + caso(i) * 5, h) } x.restore() }
-const disco = (x, a, b, r, p, px) => { x.fillStyle = '#f7f7f4'; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); x.fillStyle = COLORI[p.c] ?? COLORI.rossa; x.beginPath(); x.arc(a, b, r * 0.88, 0, 7); x.fill(); x.fillStyle = '#f7f7f4'; x.font = font(px); centrato(x, sigla(p), a, b + px * 0.05, r * 1.5) }
+const disco = (x, a, b, r, p, px) => { x.fillStyle = '#f7f7f4'; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); x.fillStyle = COLORI[p.c] ?? COLORI.rossa; x.beginPath(); x.arc(a, b, r * 0.88, 0, 7); x.fill(); x.fillStyle = x.strokeStyle = '#f7f7f4'; if (p.r) { x.font = font(px); centrato(x, sigla(p), a, b + px * 0.05, r * 1.5) } else { x.lineWidth = r * 0.17; x.lineCap = x.lineJoin = 'round'; for (const y of [-0.24, 0.16]) { x.beginPath(); x.moveTo(a - r * 0.42, b + r * y); x.lineTo(a, b + r * (y + 0.3)); x.lineTo(a + r * 0.42, b + r * y); x.stroke() } } } // chi non ha numero: due punte che scendono
 
 // ───────── Le stampe
 const stampaBollo = (p) => T(`bollo${p.n}|${p.r}|${p.c}`, 168, 220, (x) => {
@@ -108,14 +108,14 @@ export function* striscione(B) {
 
 // ───────── La bacheca con la cartina e il tabellone degli impianti
 function disegnaCartina(altezza, piste, impianti) {
-  return T('cartinaGrande', 1000, 620, (x, w, h) => {
-    const X = [], Z = []; for (const p of piste) for (const [a, b] of p.p) { X.push(a); Z.push(b) } const x0 = Math.min(...X) - 130, x1 = Math.max(...X) + 130, z0 = Math.min(...Z) - 60, z1 = Math.max(...Z) + 60, C = 64
+  return T('cartinaGrande', 920, 570, (x, w, h) => {
+    const X = [], Z = []; for (const p of piste) for (const [a, b] of p.p) { X.push(a); Z.push(b) } const x0 = Math.min(...X) - 130, x1 = Math.max(...X) + 130, z0 = Math.min(...Z) - 60, z1 = Math.max(...Z) + 110, C = 58
     const H = h - C, k = Math.min(w / (x1 - x0), H / (z1 - z0)), ox = (w - (x1 - x0) * k) / 2, P = (a, b) => [ox + (a - x0) * k, C + (z1 - b) * k]
     for (let i = 0; i < w / 5; i++) for (let j = 0; j < H / 5; j++) { const a = x0 + (i * 5 - ox) / k, b = z1 - j * 5 / k, e = 14, l = (altezza(a + e, b) - altezza(a - e, b)) / (2 * e), m = (altezza(a, b + e) - altezza(a, b - e)) / (2 * e), q = Math.max(0, Math.min(1, 0.72 + l * 0.5 - m * 0.25)); x.fillStyle = `rgb(${138 + 105 * q | 0},${166 + 82 * q | 0},${200 + 52 * q | 0})`; x.fillRect(i * 5, C + j * 5, 5.5, 5.5) }
     x.lineCap = x.lineJoin = 'round'; for (const [spesso, bianco] of [[11, true], [6.5, false]]) for (const p of piste) { x.strokeStyle = bianco ? '#fff' : COLORI[p.c]; x.lineWidth = spesso; x.beginPath(); p.p.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](...P(a, b))); x.stroke() }
     for (const i of impianti) { const a = P(...i.valle), b = P(...i.monte); x.strokeStyle = '#14181d'; x.lineWidth = 3; x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke(); x.fillStyle = '#14181d'; for (const q of [a, b]) x.fillRect(q[0] - 6, q[1] - 6, 12, 12) }
     for (const p of piste) if (p.r) { const [a, b] = P(...p.p[p.p.length >> 1]); disco(x, a, b, 14, p, String(p.r).length > 1 ? 15 : 19) }
-    for (const i of impianti) { const [a, b] = P(...i.monte), d = a > w * 0.72; x.font = font(23, 700); x.textAlign = d ? 'right' : 'left'; x.textBaseline = 'middle'; const u = a + (d ? -12 : 12); x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 5; x.strokeText(i.nome, u, b - 12); x.fillStyle = '#101820'; x.fillText(i.nome, u, b - 12) }
+    for (const i of impianti) { let [a, b] = P(...i.monte); const d = a > w * 0.72; b = Math.max(b, C + 28); x.font = font(23, 700); x.textAlign = d ? 'right' : 'left'; x.textBaseline = 'middle'; const u = a + (d ? -12 : 12); x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 5; x.strokeText(i.nome, u, b - 12); x.fillStyle = '#101820'; x.fillText(i.nome, u, b - 12) }
     const [vx, vy] = [w - 120, h - 96]; x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(vx - 26, vy - 18, 136, 104); x.font = font(19, 700); x.textAlign = 'left'; [['blu', 'facile · leicht'], ['rossa', 'media · mittel'], ['nera', 'difficile · schwer']].forEach(([c, t], i) => { x.fillStyle = COLORI[c]; x.fillRect(vx - 16, vy - 4 + i * 30, 20, 9); x.fillStyle = '#14181d'; x.fillText(t, vx + 12, vy + 1 + i * 30, 92) })
     x.fillStyle = '#0d2f66'; x.fillRect(0, 0, w, C); x.fillStyle = '#fff'; x.textAlign = 'left'; x.font = font(44); x.fillText('Racines-Giovo', 24, 34); x.textAlign = 'right'; x.font = font(25, 600); x.fillText('Cartina delle piste · Pistenplan', w - 24, 35)
   })
@@ -126,7 +126,8 @@ function* bacheca(B, mappa) {
   B.con('#d9dcdc', 'alluminio').scatola([3.14, 1.97, 0.018], [0, y, 0.03], null, 0.003); B.con('#ffffff', 'vetro', 0.03).scatola([3.06, 1.9, 0.008], [0, y, 0.042], null, 0.001, { davanti: mappa }); B.con(L, 'legno', 0.25); for (const s of [-1, 1]) { B.scatola([W + 0.02, 0.12, 0.1], [0, y + s * 1.06, 0.03], null, 0.014); B.scatola([0.1, 2.0, 0.09], [s * 1.64, y, 0.03], null, 0.012) } if (B.grado > 1) for (const a of [-1, 1]) for (const b of [-1, 0, 1]) B.bullone(a * 1.5, y + b * 0.93, 0.047, 0.01); yield
   B.qui([0, 3.3, 0.16], [0.16, 0, 0], () => { const m = B.grado > 1 ? 12 : 1; for (let k = 0; k < m; k++) B.con(['#6a4629', '#745032', '#5f3f26'][k % 3], 'legno', 0.3).scatola([4.1 / m - 0.008, 0.04, 1.2], [(k + 0.5) / m * 4.1 - 2.05, 0, 0], null, 0.008); B.cappello([4.06, 1.18], [0, 0.022, 0], null, 0.23, 7) })
 }
-const disegnaLed = (impianti) => T('ledImpianti', 384, 336, (x, w, h) => {
+const disegnaLed = (impianti) => T('ledImpianti', 320, 280, (x) => {
+  x.scale(320 / 384, 280 / 336); const w = 384, h = 336
   x.fillStyle = '#07090b'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffb52e'; x.font = font(38); x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillText('IMPIANTI · LIFTE', 18, 30); x.textAlign = 'right'; x.fillText(`${impianti.length}/${impianti.length}`, w - 18, 30); x.fillStyle = '#5b3d0c'; x.fillRect(14, 56, w - 28, 3)
   impianti.forEach((i, k) => { const y = 82 + k * 37; x.fillStyle = '#25e05c'; x.beginPath(); x.arc(30, y, 9, 0, 7); x.fill(); x.textAlign = 'left'; x.fillStyle = '#ffd98a'; x.font = font(31, 700); x.fillText(i.nome, 54, y + 1, 200); x.textAlign = 'right'; x.fillStyle = '#25e05c'; x.font = font(26, 700); x.fillText('aperto · offen', w - 18, y + 1, 118) }); x.globalAlpha = 0.34; x.fillStyle = '#000'; for (let y = 0; y < h; y += 4) x.fillRect(0, y, w, 1.4); for (let a = 0; a < w; a += 4) x.fillRect(a, 0, 1.4, h)
 })

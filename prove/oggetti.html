@@ -19,6 +19,8 @@ window.mostra = async (modulo, nome, grado = 2, ...arg) => {
   if (o) { s.remove(o); o.geometry?.dispose() }
   const m = await import(`/src/${modulo}.js`), B = new Banco(grado, suolo); for (const _ of m[nome](B, ...arg) ?? []); const tri = B.k / 3; o = B.maglia(true); s.add(o); tipografia().mappa.needsUpdate = true; o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; return { tri: Math.round(tri), min: b.min.toArray(), max: b.max.toArray() }
 }
+/** una vetrina di prove/vetrine.js: f(scena, …) */
+window.vetrina = async (nome, ...arg) => { const m = await import('/prove/vetrine.js'), g = new THREE.Group(); await m[nome](g, ...arg); s.add(g); o = g; let tri = 0; g.traverse((q) => { if (q.geometry) tri += (q.geometry.index?.count ?? q.geometry.attributes.position.count) / 3 * (q.count ?? 1) }); return { tri: Math.round(tri) } }
 /** az: gradi, 0 = da davanti (+z); y: quota guardata */
 window.scatta = (az, dist, y, alzo, fov = 40, x = 0, z = 0) => { r.setSize(innerWidth, innerHeight, false); c.aspect = innerWidth / innerHeight; c.fov = fov; c.updateProjectionMatrix(); const a = az * Math.PI / 180; c.position.set(x + Math.sin(a) * dist, Math.max(0.15, y + alzo), z + Math.cos(a) * dist); c.lookAt(x, y, z); A.volta.position.copy(c.position); r.render(s, c); return r.domElement.toDataURL('image/jpeg', 0.92).split(',')[1] }
 </script>

@@ -6,15 +6,17 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { tipografia } from './sostanze.js'
 import { caso, targa } from './banco.js'
 
-const PI = Math.PI, font = (px, peso = 800, corsivo = false) => `${corsivo ? 'italic ' : ''}${peso} ${px}px "Barlow Condensed", "Arial Narrow", sans-serif`
-const T = (chiave, w, h, f) => tipografia().zona(chiave, w, h, f)
+const PI = Math.PI
+export const font = (px, peso = 800, corsivo = false) => `${corsivo ? 'italic ' : ''}${peso} ${px}px "Barlow Condensed", "Arial Narrow", sans-serif`
+export const T = (chiave, w, h, f) => tipografia().zona(chiave, w, h, f)
 const scuro = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString()
 /** Gli sponsor della valle: tutti inventati. [nome, fondo, scritta, sotto] */
 export const SPONSOR = [['NEVALTA', '#1c3f78', '#f2f1ea', 'sci e attacchi'], ['STUBENGLUT', '#6e2417', '#f3e3c2', 'speck · käse · brot'], ['TREVETTE', '#f0efe8', '#1d5c4a', 'acqua di fonte'], ['BRINA', '#d9a21c', '#17233a', 'neve dal 1987'], ['LUMEKRISTALL', '#23272c', '#d8e2ea', 'occhiali · brillen'], ['FÖHN 9', '#f0efe8', '#b3261e', 'radio valle']]
 export const sponsor = (i) => { const [n, a, b, s] = SPONSOR[((i % 6) + 6) % 6]; return T(`sp${n}`, 384, 112, (x) => { x.fillStyle = a; x.fillRect(0, 0, 384, 112); x.fillStyle = b; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font(66, 800, i % 2); x.fillText(n, 192, 48, 350); x.font = font(23, 600); x.fillText(s, 192, 93); x.fillRect(24, 91, 92 - s.length * 1.5, 2); x.fillRect(268 + s.length * 1.5, 91, 92 - s.length * 1.5, 2) }) }
 const quadri = (x, a, b, n, m, l) => { for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { x.fillStyle = (i + j) % 2 ? '#f2f2ee' : '#15171a'; x.fillRect(a + i * l, b + j * l, l + 0.5, l + 0.5) } }
 /** La scritta della traversa: il fondo è il telo stesso, così non si vede dove finisce la stampa. */
-const traversa = (testo, sotto, colore, scacchi) => T(`tr${testo}|${colore}`, 1024, 92, (x) => {
+const traversa = (testo, sotto, colore, scacchi) => T(`tr${testo}|${colore}`, 880, 80, (x) => {
+  x.scale(880 / 1024, 80 / 92)
   x.fillStyle = colore; x.fillRect(0, 0, 1024, 92); if (scacchi) { quadri(x, 6, 0, 6, 4, 23); quadri(x, 1024 - 144, 0, 6, 4, 23) }
   x.fillStyle = '#f4f3ee'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font(sotto ? 62 : 76, 800, true); x.fillText(testo, 512, sotto ? 34 : 49, scacchi ? 660 : 940); if (sotto) { x.font = font(24, 600); x.fillText(sotto, 512, 76, 640) }
 })
@@ -156,14 +158,14 @@ export function fotocellula(B, x, z, verso) {
 }
 /** Il baracchino di partenza: assi di larice, tetto con la neve, panca, cronometro sul banco, orologio che batte. */
 export function* capanno(B, x, z, giro, nome) {
-  const y = Math.min(B.suolo(x - 0.9, z), B.suolo(x + 0.9, z)), LEGNO = '#8a5c36', CH = '#a87342', W = 2.3, D = 1.7, H = 2.05
+  const y = Math.min(B.suolo(x - 0.9, z), B.suolo(x + 0.9, z)), LEGNO = '#806049', CH = '#9d7a59', W = 2.3, D = 1.7, H = 2.05
   yield* B.dentro([x, y, z], [0, giro, 0], function* () { // aperto davanti (−z)
     for (const a of [-1, 1]) for (const b of [-1, 1]) B.con(LEGNO, 'legno', 0.2).scatola([0.1, H + (b < 0 ? 0.32 : 0) + 0.4, 0.1], [a * W / 2, (H + (b < 0 ? 0.32 : 0) - 0.4) / 2, b * D / 2], null, 0.01)
-    const tavole = B.grado > 1 ? 13 : B.grado ? 7 : 1; for (let k = 0; k < tavole; k++) { const h = (H - 0.08) / tavole, yy = 0.1 + (k + 0.5) * h, c = ['#8a5c36', '#93643b', '#7f5431', '#9a6b41'][(caso(k, 3) * 4) | 0]; B.con(c, 'legno', 0.12).scatola([W, h - 0.012, 0.026], [0, yy, D / 2 + 0.045], null, 0.004); for (const l of [-1, 1]) if (yy < 1.0 || l > 0) B.scatola([D, h - 0.012, 0.026], [l * (W / 2 + 0.045), yy, 0], [0, PI / 2, 0], 0.004) } yield
+    const tavole = B.grado > 1 ? 13 : B.grado ? 7 : 1; for (let k = 0; k < tavole; k++) { const h = (H - 0.08) / tavole, yy = 0.1 + (k + 0.5) * h, c = ['#806049', '#8a694f', '#745540', '#917055'][(caso(k, 3) * 4) | 0]; B.con(c, 'legno', 0.12).scatola([W, h - 0.012, 0.026], [0, yy, D / 2 + 0.045], null, 0.004); for (const l of [-1, 1]) if (yy < 1.0 || l > 0) B.scatola([D, h - 0.012, 0.026], [l * (W / 2 + 0.045), yy, 0], [0, PI / 2, 0], 0.004) } yield
     B.con(CH, 'legno', 0.1).scatola([W + 0.1, 0.06, D + 0.1], [0, 0.08, 0], null, 0.01).scatola([W - 0.1, 0.05, 0.42], [0, 0.95, -D / 2 + 0.16], null, 0.01)
     const incl = Math.atan2(0.32, D); B.qui([0, H + 0.24, 0], [-incl, 0, 0], () => { B.con('#5b3d25', 'legno', 0.4); const n = B.grado > 1 ? 9 : 1; for (let k = 0; k < n; k++) B.scatola([(W + 0.5) / n - 0.008, 0.035, D + 0.6], [(k + 0.5) / n * (W + 0.5) - (W + 0.5) / 2, 0, 0], null, 0.006); B.cappello([W + 0.5, D + 0.6], [0, 0.02, 0], null, 0.24, 6) }); yield
     // insegna sul bordo del tetto, cronometro, orologio
-    const z0 = -D / 2 - 0.36; B.con('#ffffff', 'legno', 0.25, { segni: 8 }).scatola([1.9, 0.32, 0.035], [0, H + 0.46, z0], [0, PI, 0], 0.006, { davanti: T(`cap${nome}`, 512, 86, (c) => { c.fillStyle = '#c09461'; c.fillRect(0, 0, 512, 86); c.fillStyle = '#4b2c14'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = font(50, 800); c.fillText('PARTENZA · START', 256, 34, 480); c.font = font(22, 600); c.fillText(nome, 256, 70, 460) }) }); if (B.grado > 1) for (const l of [-1, 1]) B.bullone(l * 0.88, H + 0.46, z0 - 0.018, 0.013, [0, PI, 0])
+    const z0 = -D / 2 - 0.36; B.con('#ffffff', 'legno', 0.25, { segni: 8 }).scatola([1.9, 0.32, 0.035], [0, H + 0.46, z0], [0, PI, 0], 0.006, { davanti: T('cap', 512, 86, (c) => { c.fillStyle = '#bd9c70'; c.fillRect(0, 0, 512, 86); c.fillStyle = '#4b2c14'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = font(58, 800); c.fillText('PARTENZA · START', 256, 46, 480) }) }); if (B.grado > 1) for (const l of [-1, 1]) B.bullone(l * 0.88, H + 0.46, z0 - 0.018, 0.013, [0, PI, 0])
     B.con('#d9dad6', 'vernice', 0.1).scatola([0.44, 0.3, 0.3], [0.5, 1.13, -D / 2 + 0.2], [0.0, 0, 0], 0.02); B.con('#ffffff', 'liscio').scatola([0.38, 0.22, 0.004], [0.5, 1.14, -D / 2 + 0.048], [0, PI, 0], 0.001, { davanti: T('crono', 224, 128, (c) => { c.fillStyle = '#17191c'; c.fillRect(0, 0, 224, 128); c.fillStyle = '#e8541a'; c.font = font(58, 800); c.textAlign = 'center'; c.fillText('00.00', 112, 58); c.fillStyle = '#8d969c'; c.font = font(17, 600); c.fillText('CRONO · ZEITNAHME', 112, 80); for (let i = 0; i < 6; i++) { c.fillStyle = i ? '#c9cdd0' : '#2f9a55'; c.fillRect(18 + i * 33, 94, 24, 18) } }) })
     B.con('#17191b', 'gomma').curvo([[0.72, 1.1, -0.5], [0.95, 0.98, -0.45], [1.0, 0.5, -0.5], [0.9, 0.1, -0.9]], 0.009, 5); B.con('#c2551a', 'pvc').tornio([[0.1, 0.98], [0.11, 1.0], [0.09, 1.2], [0.06, 1.24], [0.02, 1.25]], 14, [-0.55, 0, -0.62]) // il thermos
     B.con('#1c4f9c', 'tessuto', 0.1).scatola([0.4, 0.3, 0.24], [-0.6, 0.27, 0.3], [0, 0.3, 0], 0.07)
@@ -198,7 +200,7 @@ export function pannelloGara(B, x, z, giro, i) { const y = B.suolo(x, z); B.qui(
 /** Il podio di legno, con la moquette e i numeri, e dietro il fondale con gli sponsor. */
 export function* podio(B, x, z, giro) {
   const y = B.suolo(x, z) - 0.04; yield* B.dentro([x, y, z], [0, giro, 0], function* () { // guarda −z
-    for (const [n, a, h] of [['1', 0, 0.78], ['2', 0.92, 0.54], ['3', -0.92, 0.38]]) { B.con('#8a5c36', 'legno', 0.1).scatola([0.9, h + 0.2, 0.8], [a, h / 2 - 0.1, 0], null, 0.012); B.con('#8e1f1b', 'tessuto', 0.35).scatola([0.92, 0.02, 0.82], [a, h + 0.008, 0], null, 0.008); const c = { 1: '#d9a21c', 2: '#aab1b6', 3: '#a8693a' }[n]; B.con('#ffffff', 'legno', 0.1).scatola([0.42, Math.min(0.42, h - 0.06), 0.02], [a, h / 2, -0.408], [0, PI, 0], 0.004, { davanti: T(`podio${n}`, 96, 96, (q) => { q.fillStyle = c; q.fillRect(0, 0, 96, 96); q.fillStyle = '#1c1e21'; q.font = font(92); q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(n, 48, 53) }) }); if (B.grado > 1) for (const l of [-1, 1]) B.bullone(a + l * 0.38, h - 0.08, -0.401, 0.012, [0, PI, 0]).bullone(a + l * 0.38, 0.12, -0.401, 0.012, [0, PI, 0]) } yield
+    for (const [n, a, h] of [['1', 0, 0.78], ['2', 0.92, 0.54], ['3', -0.92, 0.38]]) { B.con('#806049', 'legno', 0.1).scatola([0.9, h + 0.2, 0.8], [a, h / 2 - 0.1, 0], null, 0.012); B.con('#8e1f1b', 'tessuto', 0.35).scatola([0.92, 0.02, 0.82], [a, h + 0.008, 0], null, 0.008); const c = { 1: '#d9a21c', 2: '#aab1b6', 3: '#a8693a' }[n]; B.con('#ffffff', 'legno', 0.1).scatola([0.42, Math.min(0.42, h - 0.06), 0.02], [a, h / 2, -0.408], [0, PI, 0], 0.004, { davanti: T(`podio${n}`, 96, 96, (q) => { q.fillStyle = c; q.fillRect(0, 0, 96, 96); q.fillStyle = '#1c1e21'; q.font = font(92); q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(n, 48, 53) }) }); if (B.grado > 1) for (const l of [-1, 1]) B.bullone(a + l * 0.38, h - 0.08, -0.401, 0.012, [0, PI, 0]).bullone(a + l * 0.38, 0.12, -0.401, 0.012, [0, PI, 0]) } yield
     // fondale
     B.con('#b4babf', 'alluminio', 0.3); for (const l of [-1, 0, 1]) { B.tubo([[l * 1.75, -0.3, 0.85], [l * 1.75, 2.5, 0.85]], 0.022, 8); B.tubo([[l * 1.75, 1.7, 0.86], [l * 1.75, 0, 1.75]], 0.018, 7) } B.tubo([[-1.78, 2.48, 0.85], [1.78, 2.48, 0.85]], 0.022, 8)
     const zo = T('fondale', 512, 320, (c) => { c.fillStyle = '#eceae3'; c.fillRect(0, 0, 512, 320); for (let j = 0; j < 6; j++) for (let i = 0; i < 4; i++) { const [n, a, b] = SPONSOR[(i + j * 2) % 6], X = i * 136 + (j % 2 ? -36 : 24), Y = 10 + j * 52; c.fillStyle = a === '#f0efe8' ? b : a; c.font = font(27, 800, i % 2); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(n, X, Y + 18, 112) } })
