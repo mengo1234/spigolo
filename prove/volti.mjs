@@ -1,7 +1,7 @@
 // Prova i caschi, le mascherine e gli occhiali di src/caschi.js sulle teste della gente e li fotografa: CHROME=… node prove/volti.mjs [foglio.jpg]
 // Regole: la testa e i capelli stanno tutti dentro il casco, la lente non tocca il volto; chi ha una chioma che non ci sta porta la fascetta.
 import puppeteer from 'puppeteer-core'; import { execFileSync } from 'node:child_process'
-const b = await puppeteer.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium', headless: true, protocolTimeout: 200000, args: ['--no-sandbox', '--use-angle=' + (process.env.ANGOLO || 'swiftshader'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 200000, args: ['--no-sandbox', '--use-angle=' + (process.env.ANGOLO ?? 'd3d11'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 let male = 0; const dico = (ok, t) => { console.log((ok ? '  ok  ' : '  NO  ') + t); if (!ok) male++ }
 try {
   const p = await b.newPage(); await p.setViewport({ width: 420, height: 420 }); p.on('pageerror', (e) => console.log('ERR', e.message)); await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/prove/persone-studio.html`); await p.waitForFunction('window.pronto', { timeout: 60000 })
@@ -24,7 +24,7 @@ try {
     // capelli: tutti dentro il casco (sotto l'orlo resta solo la nuca rasata); chi ha una chioma che non ci sta ha la fascetta
     out.capelli = { caschi: 0, fascette: 0, fuori: 0, male: [] }
     for (const tipo of ['sciatore', 'sciatrice', 'maestro', 'montanaro', 'piumino', 'bambino', 'bambina']) for (let seme = 0; seme < 60; seme++) {
-      const s = ST.vesti(tipo, seme, { casco: true, cappello: 1 }), ch = s.capi.find((c) => ['corti', 'ricci', 'lunghi', 'coda'].includes(c.n)); if (!s.casco) { out.capelli.fascette++; if (!s.capi.some((c) => c.n === 'fascia')) out.capelli.male.push(tipo + seme) ; continue } out.capelli.caschi++; if (!ch) continue; out.capelli.fuori++; out.capelli.male.push(tipo + seme + ch.n)
+      const s = ST.vesti(tipo, seme, { casco: true, cappello: 1 }), ch = s.capi.find((c) => ['corti', 'ricci', 'lunghi', 'coda'].includes(c.n)); if (!s.casco) { out.capelli.fascette++; if (s.cappello !== 'fascia') out.capelli.male.push(tipo + seme) ; continue } out.capelli.caschi++; if (!ch) continue; out.capelli.fuori++; out.capelli.male.push(tipo + seme + ch.n)
     }
     // le foto: fronte, tre quarti, lato
     const env = new T.PMREMGenerator(ST.r), cielo = new T.Scene(); cielo.background = new T.Color(0x9db4cc); cielo.add(new T.Mesh(new T.SphereGeometry(50, 16, 8).scale(1, .1, 1).translate(0, -8, 0), new T.MeshBasicMaterial({ color: 0xf2f5fa }))); const luce = new T.Mesh(new T.SphereGeometry(4), new T.MeshBasicMaterial({ color: new T.Color(30, 28, 24) })); luce.position.set(-20, 30, 25); cielo.add(luce); ST.s.environment = env.fromScene(cielo).texture
