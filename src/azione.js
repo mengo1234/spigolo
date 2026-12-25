@@ -45,7 +45,7 @@ export class Azione {
   /** Dov'è la mano i (0 sinistra, 1 destra) adesso, nel mondo. */
   mano(i) { return this.A?.mano?.(i) }
   maniSu(S) { return !!this.vale && this.carabinieri.maniSu(S) }
-  crea() { this.carabinieri.prepara(); if (this.fatto) return; this.fatto = true; this.armi.crea(this.M.scena); this.granate.crea(this.M.scena) }
+  crea() { this.carabinieri.prepara(); if (this.fatto) return; this.fatto = true; this.armi.crea(this.M.scena); this.granate.crea(this.M.scena); this.sangue.fumo = this.granate.fumo; this.sangue.sole = this.M.sole }
   comando(c) {
     if (!this.vale) return; if (c.che === 'usa' && c.giu && this.armi.arma && this.granate.ho && !this.giochi.cubi.ho) { this.scambia(); return }
     if (c.che === 'resa') { this.carabinieri.resa(!!c.giu); return }
@@ -53,17 +53,17 @@ export class Azione {
   }
 
   /** Un colpo arrivato a qualcuno. c: { x, y, z, dir, forza, parte, quota } */
-  preso(tipo, chi, c) { const v = 2.2 * c.forza; this.suoni.colpito(1 / (1 + c.dist / 40)); this.travolto(this.S, tipo, chi, { x: c.x, y: c.y, z: c.z, vx: c.dir.x * v, vy: 0.6 * c.forza, vz: c.dir.z * v, come: 'sparo', forza: c.forza, parte: c.parte, quota: c.quota, dir: c.dir }) }
+  preso(tipo, chi, c) { const v = 2.2 * c.forza; this.suoni.colpito(1 / (1 + c.dist / 40)); this.travolto(this.S, tipo, chi, { x: c.x, y: c.y, z: c.z, vx: c.dir.x * v, vy: 0.6 * c.forza, vz: c.dir.z * v, come: 'sparo', rosa: c.rosa, forza: c.forza, parte: c.parte, quota: c.quota, dir: c.dir }) }
   /** Qualcuno è stato preso da un colpo, da una palla, da uno scoppio. Bambini e scuola di sci: mai. */
   travolto(S, tipo, chi, e) {
     if (protetto(chi)) return false
     if (chi.tipo === 'eli') { this.carabinieri.colpito(chi, e, S); vivo.manda('reato', { tipo: 'sparo', x: S.d.x, z: S.d.z, gravita: 3 }); return true } // lamiera: scintille, niente sangue
     const sangue = e.come === 'sparo' || (e.come === 'botto' && e.k > 0.45), l = Math.hypot(e.vx, e.vz) || 1
     if (tipo === 'pupazzo') { this.rompi('pupazzo', chi, { x: e.vx / l, z: e.vz / l }); return true }
-    if (sangue) { const D = e.dir ?? { x: e.vx / l, y: 0.1, z: e.vz / l }; this.sangue.schizzo(e.x, e.y, e.z, D.x, D.y, D.z, limita(e.forza, 0.5, 1.5)) }
     let giu = true
     if (tipo === 'gente') giu = this.panico.colpito(chi, e, S)
     else if (tipo === 'carabiniere') giu = this.carabinieri.colpito(chi, e, S)
+    if (sangue) { const D = e.dir ?? { x: e.vx / l, y: 0.1, z: e.vz / l }; this.sangue.schizzo(e.x, e.y, e.z, D.x, D.y, D.z, limita(e.forza, 0.5, 1.5), e.presa?.parte) }
     vivo.manda('colpito', { chi: tipo === 'festa' ? 'gente' : tipo, rif: chi, x: e.x, y: e.y, z: e.z, vx: e.vx, vy: e.vy, vz: e.vz, come: e.come === 'botto' ? 'sparo' : e.come, forza: e.forza, giu })
     if (e.come !== 'palla') vivo.manda('reato', { tipo: tipo === 'animale' ? 'animale' : 'ferito', x: e.x, z: e.z, gravita: tipo === 'carabiniere' ? 3 : tipo === 'animale' ? 1 : 2, chi: tipo })
     return true
@@ -76,9 +76,17 @@ export class Azione {
   /** Sei stato colpito: rallenti, il bordo della vista si sporca, passa da solo. */
   ferito(S, quanto, x, z, come = 'sparo') {
     const d = S.d, dx = d.x - x, dz = d.z - z, l = Math.hypot(dx, dz) || 1; this.ferite = limita(this.ferite + quanto, 0, 1); this.dolore = 1; this.daDove = Math.atan2(-dx, dz) - d.rotta; d.scossa = Math.min(1.3, (d.scossa ?? 0) + 0.6); if (!d.caduta) d.v *= 0.72
-    this.sangue.schizzo(d.x, (d.y ?? this.M.altezza(d.x, d.z)) + 1.1, d.z, dx / l, 0.1, dz / l, 0.8); this.suoni.colpito(1); const giu = this.ferite > 0.72 && !d.caduta && cadi(d, 'colpo', Math.random() < 0.5 ? -1 : 1); if (giu) this.ferite = 0.5
+    this.sangue.schizzo(d.x, (d.y ?? this.M.altezza(d.x, d.z)) + 1.1, d.z, dx / l, 0.1, dz / l, 0.6); this.tuaFerita(this.daDove); this.suoni.colpito(1); const giu = this.ferite > 0.72 && !d.caduta && cadi(d, 'colpo', Math.random() < 0.5 ? -1 : 1); if (giu) this.ferite = 0.5
     vivo.manda('colpito', { chi: 'tu', rif: d, x: d.x, y: (d.y ?? 0) + 1.1, z: d.z, vx: dx / l * 2, vz: dz / l * 2, come, giu: !!giu })
   }
+
+  /** Anche la tua tuta si macchia, dalla parte da cui è arrivato il colpo. `da` = angolo di chi spara rispetto a dove guardi (0 davanti, + a destra). */
+  tuaFerita(da) {
+    const m = this.tuta ??= this.cerca(); if (!m || !this.sangue.acceso) return; const g = m.geometry, D = g.attributes.disegno, N = g.attributes.normal, x = -Math.sin(da), z = Math.cos(da), gamba = Math.random() < 0.3, h = gamba ? 0.62 : 1.18 + 0.14 * Math.random(), lato = (Math.random() - 0.5) * 0.24; let meglio = -1, voto = -1e9
+    for (let i = 0; i < D.count; i += 3) { const w = D.getW(i); if (gamba ? w > 0.5 : w < 0.5 || w > 1.5) continue; const v = N.getX(i) * x + N.getZ(i) * z - Math.abs(D.getY(i) - h) * 5 - Math.abs(D.getX(i) * z - D.getZ(i) * x - lato) * 2; if (v > voto) { voto = v; meglio = i } }
+    if (meglio >= 0) this.sangue.segna(m, { x: D.getX(meglio), y: D.getY(meglio), z: D.getZ(meglio) }, gamba ? 0.075 : 0.095, 0, 0.3)
+  }
+  cerca() { let m = null; this.scena?.tu?.gruppo.traverse((o) => { if (o.isMesh && o.material?.userData?.tuta && o.material.userData.sangue) m ??= o }); return m }
 
   /** A ogni quadro nel mondo aperto, dopo il resto degli incontri. */
   passo(S, dt, A) {
@@ -92,7 +100,7 @@ export class Azione {
     if (this.fatto) { this.armi.bloccate = this.carabinieri.occupato; this.armi.passo(S, dt, this.scena, this.carabinieri.lista); this.granate.passo(S, dt, this.scena, this, (!this.armi.arma || this.armi.uso === 'lancio' || this.armi.kk < 0.05) && !this.giochi.cubi.ho); if (this.armi.mirino && this.granate.k > 0.3) this.armi.mirino.visible = false }
     d.zoom = this.armi.zoom + (this.carabinieri.zoom ?? 0)
     // le tue ferite: gocce mentre scii, poi il fiato torna
-    if (this.ferite > 0) { this.ferite = Math.max(0, this.ferite - dt * (this.ferite > 0.5 ? 0.03 : 0.05)); if (!d.caduta && d.v > 4) d.v -= d.v * this.ferite * 0.12 * dt; if (this.ferite > 0.15) this.sangue.striscia(this.mia ??= {}, d.x, d.z, 0.12 * this.ferite) } this.dolore = Math.max(0, this.dolore - dt * 1.4)
+    if (this.ferite > 0) { this.ferite = Math.max(0, this.ferite - dt * (this.ferite > 0.5 ? 0.03 : 0.05)); if (!d.caduta && d.v > 4) d.v -= d.v * this.ferite * 0.12 * dt; if (this.ferite > 0.15) { if (Math.random() < dt * 5 * this.ferite) this.sangue.gocciola({ x: d.x, y: (d.y ?? this.M.altezza(d.x, d.z)) + 0.8, z: d.z }, Math.sin(d.rotta) * d.v * 0.8, -Math.cos(d.rotta) * d.v * 0.8) } if (!this.ferite && this.tuta) this.sangue.pulisci(this.tuta) } this.dolore = Math.max(0, this.dolore - dt * 1.4)
     this.panico.passo(S, dt, 1); this.carabinieri.passo(S, dt, A); this.riquadro.passo(dt)
   }
   /** Sulla seggiovia: niente armi, i carabinieri ti perdono di vista. */

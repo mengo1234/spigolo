@@ -36,7 +36,7 @@ export class Armi {
   /** La prima volta che serve: mirino, vampa, scia, bossoli. */
   crea(scena) {
     if (this.pronto) return; this.pronto = true; this.scena = scena
-    this.vampa = vampa(); scena.add(this.vampa); this.vampaT = 1
+    this.vampa = vampa(); this.vampaT = 1
     const t = document.createElement('canvas'); t.width = t.height = 128; const x = t.getContext('2d'); x.lineCap = 'round' // un cristallo di neve: sei punte e un punto in mezzo
     for (const [col, w] of [['rgba(8,20,40,.8)', 11], ['#fff', 5.5]]) { x.strokeStyle = x.fillStyle = col; x.lineWidth = w; for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6, c = Math.cos(a), s = Math.sin(a); x.beginPath(); x.moveTo(64 + c * 26, 64 + s * 26); x.lineTo(64 + c * 50, 64 + s * 50); x.stroke() } x.beginPath(); x.arc(64, 64, w * 0.75, 0, 7); x.fill() }
     const T = new THREE.CanvasTexture(t); T.colorSpace = THREE.SRGBColorSpace
@@ -102,16 +102,16 @@ export class Armi {
   vesti(p) {
     const k = this.kk ?? 0; p.tiene = this.gruppo ? (...a) => this.tieni(p, ...a) : null; if (!k) return
     const yaw = this.sx / R, m = (a, b) => a + (b - a) * k
-    p.giroSpalle = m(p.giroSpalle ?? 0, -34 - yaw * 0.62); p.testaG = m(p.testaG ?? 0, yaw * 0.95 - 4); p.testaS = m(p.testaS ?? 0, -this.sy / R * 0.8 - 6); p.testaL = m(p.testaL ?? 0, 13); p.uovo = (p.uovo ?? 0) * (1 - k); p.spinge = 0; p.bustoAvanti = m(p.bustoAvanti ?? 30, Math.min(p.bustoAvanti ?? 30, 24)); p.punta = null
+    p.giroSpalle = m(p.giroSpalle ?? 0, -34 - yaw * 0.62); p.testaG = m(p.testaG ?? 0, yaw * 0.95 - 4); p.testaS = m(p.testaS ?? 0, -this.sy / R * 0.8 + 9); p.testaL = m(p.testaL ?? 0, this.gruppo?.userData.grossa ? 6 : 20); p.uovo = (p.uovo ?? 0) * (1 - k); p.spinge = 0; p.bustoAvanti = m(p.bustoAvanti ?? 30, Math.min(p.bustoAvanti ?? 30, 24)); p.punta = null
   }
   /** Dentro la posa: mette l'arma sulla schiena o alla spalla e dice alle mani dove stringere. Coordinate dello sciatore. */
   tieni(p, tu, petto, assS, su, fronte) {
     const g = this.gruppo, U = g.userData, kk = this.kk; if (g.parent !== tu.gruppo) tu.gruppo.add(g)
     // sulla schiena: di traverso, la canna oltre la spalla sinistra, di piatto contro la giacca
     const canna = su.clone().multiplyScalar(0.9).addScaledVector(assS, -0.43).normalize(), dietro = fronte.clone().negate(), z = canna.clone().negate(), x = dietro.clone().addScaledVector(z, -dietro.dot(z)).normalize(), y = V().crossVectors(z, x)
-    const qS = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), pS = petto.clone().addScaledVector(su, -0.17).addScaledVector(assS, 0.085).addScaledVector(fronte, U.grossa ? -0.23 : -0.178)
+    const qS = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), pS = petto.clone().addScaledVector(su, -0.17).addScaledVector(assS, 0.085).addScaledVector(fronte, (U.grossa ? -0.31 : -0.255) - (tu.zaino?.visible ? 0.13 : 0))
     // alla spalla: il calcio nell'incavo, la canna dove guardi
-    const qM = this.qLocale, spalla = petto.clone().addScaledVector(assS, 0.118).addScaledVector(su, 0.045).addScaledVector(fronte, 0.085), indietro = V(0, 0, 1).applyQuaternion(qM)
+    const qM = this.qLocale, spalla = petto.clone().addScaledVector(assS, U.grossa ? 0.15 : 0.128).addScaledVector(su, U.grossa ? 0.02 : 0.155).addScaledVector(fronte, 0.1), indietro = V(0, 0, 1).applyQuaternion(qM)
     const pM = spalla.clone().sub(U.calcio ? U.calcio.clone().applyQuaternion(qM) : V()).addScaledVector(indietro, this.rinculo * 0.055)
     // dalla schiena alla spalla passa di fianco, non attraverso il corpo
     const u = liscio(0.3, 1, kk), giro = Math.sin(Math.PI * u); g.quaternion.copy(qS).slerp(qM, u); g.position.copy(pS).lerp(pM, u).addScaledVector(assS, 0.24 * giro).addScaledVector(fronte, 0.05 * giro)
@@ -165,7 +165,7 @@ export class Armi {
       for (let k = 0; k < 16; k++) sp.lancia(bocca.x, bocca.y, bocca.z, v.x * caso(3, 11) + vx + caso(-1, 1), v.y * 6 + caso(-0.6, 1.2), v.z * caso(3, 11) + vz + caso(-1, 1), k % 3 ? caso(0.03, 0.06) : caso(0.14, 0.3), k % 3 ? GRANELLO : NUVOLA, bocca.y - 3)
     } else {
       this.suoni.sparo(id); if (A.bossolo) this.suoni.ricarica(ricarica ? 'doppietta' : id === 'doppietta' ? null : id)
-      this.vampa.position.copy(bocca); this.vampa.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(bocca, bocca.clone().add(v), V(0, 1, 0))); this.vampa.rotateZ(Math.random() * 6.3); this.vampa.scale.setScalar((0.34 + 0.2 * A.calcio) * caso(0.85, 1.2)); this.vampa.visible = true; this.vampaT = 0
+      this.gruppo.add(this.vampa); this.vampa.position.copy(U.bocca ?? V(0, 0.056, -0.75)); this.vampa.rotation.set(0, 0, Math.random() * 6.3); /* attaccata alla canna: sciando non resta indietro */ this.vampa.scale.setScalar((0.34 + 0.2 * A.calcio) * caso(0.85, 1.2)); this.vampa.visible = true; this.vampaT = 0
       for (let k = 0; k < 11 * A.fumo + 3; k++) sp.lancia(bocca.x + v.x * 0.1 * k * 0.4, bocca.y, bocca.z + v.z * 0.1 * k * 0.4, v.x * caso(1, 7) + vx * 0.92, v.y * 3 + caso(0.1, 0.9), v.z * caso(1, 7) + vz * 0.92, caso(0.12, 0.28) * (0.7 + 0.5 * A.fumo), NUVOLA, bocca.y - 4, 0.55)
       if (A.bossolo && (!A.canne || ricarica)) for (let k = 0; k < (A.canne ?? 1); k++) this.espelli(A.bossolo, U, v, vx, vz, ricarica ? 0.45 : 0.16)
       for (let i = 0; i < A.pallini; i++) { const w = v.clone(); if (A.sparso) { const a = Math.random() * 6.283, r = A.sparso * Math.sqrt(Math.random()), x = V(-v.z, 0, v.x).normalize(), y = V().crossVectors(x, v); w.addScaledVector(x, Math.cos(a) * r).addScaledVector(y, Math.sin(a) * r).normalize() } this.arriva(S, scena, o, w, A, i, bocca) }
@@ -177,14 +177,14 @@ export class Armi {
   /** Un pallino arriva: si segna chi è stato preso (con la doppietta più pallini fanno un colpo solo, più forte). */
   arriva(S, scena, o, w, A, i, bocca) {
     const q = this.raggio(o, w, A.lontano, i < 3); if (q.fermo) return; const sp = scena.fxAp.sp
-    if (i === 0) { const s = this.scia; s.position.copy(bocca); s.lookAt(q.x, q.y, q.z); s.scale.set(1, 1, Math.max(0.1, bocca.distanceTo(V(q.x, q.y, q.z)))); s.visible = true; this.sciaT = 0 }
+    if (i === 0) { const s = this.scia; s.position.copy(bocca).addScaledVector(w, 2.2); s.lookAt(q.x, q.y, q.z); s.scale.set(1, 1, Math.max(0.1, bocca.distanceTo(V(q.x, q.y, q.z)))); s.visible = true; this.sciaT = 0 }
     if (['gente', 'festa', 'carabiniere', 'animale'].includes(q.tipo)) { const p = this.presi ??= new Map(), c = p.get(q.chi) ?? { ...q, n: 0, dir: w.clone(), quota: this.quota01 ?? 0.6 }; c.n++; p.set(q.chi, c); return }
     if (q.tipo === 'neve') { const k = A.pallini > 1 ? 4 : 13; for (let j = 0; j < k; j++) sp.lancia(q.x, q.y + 0.03, q.z, caso(-1, 1) * 1.4 - w.x * 1.5, caso(1.5, 5.5), caso(-1, 1) * 1.4 - w.z * 1.5, j % 4 ? caso(0.02, 0.05) : caso(0.12, 0.3), j % 4 ? GRANELLO : NUVOLA, q.y - 0.05) }
     else if (q.tipo === 'albero') { if (i < 2) this.suoni.legno(1 / (1 + q.t / 30)); this.scrolla(q.chi, scena, 1.4); for (let j = 0; j < 7; j++) sp.lancia(q.x, q.y, q.z, caso(-2, 2) - w.x * 2, caso(0, 3), caso(-2, 2) - w.z * 2, caso(0.02, 0.045), GRANELLO, q.y - 3) }
     else if (q.tipo === 'muro') { if (i < 2) this.suoni.legno(0.8 / (1 + q.t / 30)); for (let j = 0; j < 6; j++) sp.lancia(q.x - w.x * 0.8, q.y, q.z - w.z * 0.8, caso(-1, 1) - w.x * 2, caso(0, 2.5), caso(-1, 1) - w.z * 2, j % 2 ? 0.04 : 0.16, j % 2 ? GRANELLO : NUVOLA, q.y - 3) }
     else if (q.tipo === 'pupazzo' || q.tipo === 'cubo') this.rompi?.(q.tipo, q.chi, w)
   }
-  chiudi(S, scena, A, v) { for (const [chi, c] of this.presi ?? []) this.preso?.(c.tipo, chi, { x: c.x, y: c.y, z: c.z, dir: c.dir, forza: A.forza * (A.pallini > 1 ? limita(0.45 + c.n * 0.16, 0.5, 1.5) : 1), parte: PARTI(c.quota), quota: c.quota, dist: c.t }); this.presi?.clear() }
+  chiudi(S, scena, A, v) { for (const [chi, c] of this.presi ?? []) this.preso?.(c.tipo, chi, { x: c.x, y: c.y, z: c.z, dir: c.dir, forza: A.forza * (A.pallini > 1 ? limita(0.45 + c.n * 0.16, 0.5, 1.5) : 1), parte: PARTI(c.quota), rosa: A.pallini > 1, quota: c.quota, dist: c.t }); this.presi?.clear() }
 
   /** La neve sui rami vicini cade quando passa lo schiocco. */
   scrollaRami(o, scena, forza) {
