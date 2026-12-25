@@ -7,7 +7,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Pro
 const p = await b.newPage(); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 2 })
 p.on('pageerror', (e) => console.log('ERR', e.message))
 const dormi = (ms) => new Promise((r) => setTimeout(r, ms))
-await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 40000 })
+await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo", { timeout: 40000 })
 await p.addScriptTag({ type: 'module', url: '/prove/attore.js' }); await p.waitForFunction('window.attore')
 await p.evaluate(() => attore.posa(attore.POSE.dritto)); p.evaluate((parco) => __s.avvia(parco ? __s.GARE.find((l) => l.id === 'parco') : __s.LEZIONI.find((l) => l.id === 'spigolo')), process.argv[2] === 'parco')
 await p.waitForFunction("__s.S?.passo === 'sci'", { timeout: 60000 }); await p.evaluate(() => attore.posa({}))

@@ -4,7 +4,7 @@ import puppeteer from 'puppeteer-core'
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 400000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 const p = await b.newPage(); await p.setViewport({ width: 480, height: 320 }); p.setDefaultTimeout(200000); p.setDefaultNavigationTimeout(200000)
 p.on('pageerror', (e) => console.log('ERR', e.message))
-await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'")
+await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo")
 await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci'"); await new Promise((r) => setTimeout(r, 8000))
 await p.evaluate(() => { const S = __s.S, sc = __s.scena; S.fase = 'foto'; sc.vero = sc.passo.bind(sc); sc.passo = () => {}; sc.bloccaQualita = true; sc.rr = sc.r.render.bind(sc.r) })
 const nomi = await p.evaluate(() => __s.scena.ap.impianti.map((i) => i.nome))

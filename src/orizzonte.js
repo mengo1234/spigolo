@@ -14,8 +14,8 @@ export function cartaOrizzonte(url) {
   return t
 }
 /** Le maglie, a spicchi per non disegnare quelli alle spalle. quotaBordo: la quota del quadrato vero, a cui ci si attacca. */
-export function maglieOrizzonte(O, h0, quotaBordo, materiale, SPICCHI = 16) {
-  const { giro, passi, lato, fuori, q, vede } = O, si = (k) => vede[k >> 3] >> (7 - (k & 7)) & 1, CUCE = 7, out = []
+export function* maglieOrizzonte(O, h0, quotaBordo, materiale, SPICCHI = 16) {
+  const { giro, passi, lato, fuori, q, vede } = O, si = (k) => vede[k >> 3] >> (7 - (k & 7)) & 1, CUCE = 7
   const largo = giro / SPICCHI
   for (let s = 0; s < SPICCHI; s++) {
     const pos = [], uv = [], idx = [], nodo = new Map()
@@ -33,7 +33,6 @@ export function maglieOrizzonte(O, h0, quotaBordo, materiale, SPICCHI = 16) {
     }
     if (!idx.length) continue
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aCarta', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere()
-    const o = new THREE.Mesh(g, materiale); o.matrixAutoUpdate = false; out.push(o)
+    const o = new THREE.Mesh(g, materiale); o.matrixAutoUpdate = false; yield o // uno spicchio per volta: chi costruisce può fermarsi in mezzo
   }
-  return out
 }

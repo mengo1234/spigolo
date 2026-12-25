@@ -8,7 +8,7 @@ const PASSO = 0.34
 
 export class Tracce {
   constructor(scena, mondo, sole, n = 1100) {
-    Object.assign(this, { mondo, n }); this.k = 0; this.ult = null; this.quote = new Map()
+    Object.assign(this, { mondo, n, usa: n }); this.k = 0; this.ult = null; this.quote = new Map()
     const h = Math.hypot(sole.x, sole.z); this.sx = sole.x / h; this.sz = sole.z / h
     const V = n * 2 * 2 * C, g = this.g = new THREE.BufferGeometry(), idx = new Uint32Array(n * 2 * (C - 1) * 6)
     for (let s = 0, q = 0; s < n * 2; s++) for (let j = 0; j < C - 1; j++) { const a = s * 2 * C + j, b = a + C; idx.set([a, a + 1, b, b, a + 1, b + 1], q); q += 6 }
@@ -44,6 +44,9 @@ export class Tracce {
     const h = (I, J) => { const k = I * 65536 + J; let q = this.quote.get(k); if (q === undefined) { if (this.quote.size > 4000) this.quote.clear(); const X = M.min[0] + I * L, Z = M.min[1] + J * L; q = M.grezza(X, Z) + M.cunette(X, Z, M.piste.vicina(X, Z, this._p ??= {}).margine); this.quote.set(k, q) } return q }
     return a + b < 1 ? h(i, j) * (1 - a - b) + h(i + 1, j) * a + h(i, j + 1) * b : h(i + 1, j + 1) * (a + b - 1) + h(i, j + 1) * (1 - a) + h(i + 1, j) * (1 - b)
   }
+
+  /** Quanti pezzi di traccia restano, secondo il livello di qualità (fino al posto riservato). */
+  lunga(n) { this.usa = Math.min(this.n, n); this.k = this.k % this.usa + (this.k >= this.usa ? this.usa : 0); this.g.setDrawRange(0, Math.min(this.k, this.usa) * 2 * (C - 1) * 6) }
 
   /** Alza la matita: la traccia di prima resta dov'è. */
   azzera() { this.ult = null }
@@ -88,10 +91,10 @@ export class Tracce {
     if (this.ult) { const d = Math.hypot(p.x - this.ult.x, p.z - this.ult.z); if (d > 2.5) this.ult = null; else if (d < PASSO) return }
     const righe = piedi.map((q) => this.sezione(q, dir, o)); if (!righe[1]) righe[1] = righe[0].map((q) => [...q.slice(0, 6), 0, q[7]]) // la tavola lascia un solco solo
     if (!this.ult) { this.ult = { x: p.x, z: p.z, s: 0, righe }; for (const r of righe) for (const q of r) q[6] = 0; return } // la punta del solco sfuma
-    const u = this.ult, s = u.s + Math.hypot(p.x - u.x, p.z - u.z), slot = this.k % this.n, raschia = Math.min(1, o.largo * 2.5)
+    const u = this.ult, s = u.s + Math.hypot(p.x - u.x, p.z - u.z), slot = this.k % this.usa, raschia = Math.min(1, o.largo * 2.5)
     for (let j = 0; j < 2; j++) this.scrivi(slot, j, u.righe[j], righe[j], u.s, s, raschia)
     for (const a of [this.P, this.T, this.S]) { const l = 2 * 2 * C * a.itemSize; a.addUpdateRange(slot * l, l); a.needsUpdate = true }
-    this.k++; this.g.setDrawRange(0, Math.min(this.k, this.n) * 2 * (C - 1) * 6)
+    this.k++; this.g.setDrawRange(0, Math.min(this.k, this.usa) * 2 * (C - 1) * 6)
     u.x = p.x; u.z = p.z; u.s = s; u.righe = righe
   }
 }
