@@ -199,7 +199,7 @@ function intoppo(e, lezione) {
 let blocco = null
 async function veglia() { try { blocco = await navigator.wakeLock?.request('screen') } catch { /* lo schermo si spegnerà da solo */ } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S?.fase === 'scia') pausa('Hai lasciato l’app', false, 'pausa') } else if (S) veglia() })
-function chiudi() { comandi.accendi(false); if (scena) scena.libera = null; ombra?.esci(); S?.R?.extra.gare.lascia(); compito.className = ''; coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); prova.metti(false); document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
+function chiudi() { comandi.accendi(false); if (scena) scena.libera = null; ombra?.esci(); S?.R?.extra.gare.lascia(); S?.R?.extra.vivi.esci(); compito.className = ''; coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); prova.metti(false); document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
 
 // ───────── Preparazione: inquadratura e calibrazione, senza toccare lo schermo
 // `segno` sceglie la freccia sopra l'immagine e la figurina nell'anello.

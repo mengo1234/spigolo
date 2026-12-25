@@ -50,6 +50,11 @@ export class Palco {
     if (d.regia && d.regia !== this.regiaMia) { const sua = d.regia; d.regia = this.regiaMia = (pos, mira) => { sua(pos, mira); const q = this.dietro; if (q > 0.01) { const x = pos.x - d.x, z = pos.z - d.z, l = Math.hypot(x, z) || 1; const w = innerWidth > innerHeight ? 1 : 0; pos.x += x / l * (2.6 + 1.8 * w) * q; pos.z += z / l * (2.6 + 1.8 * w) * q; pos.y = Math.max(pos.y + 1.5 * q, this.mondo.altezza(pos.x, pos.z) + (2.6 + 0.5 * w) * q); mira.y -= 1.5 * w * q }
       const g = G.storia?.sguardo; if (g && innerWidth > innerHeight) { const k = Math.min(1, g / 0.4, (1.9 - g) / 0.55), x = pos.x - d.x, z = pos.z - d.z, l = Math.hypot(x, z) || 1; pos.x += x / l * 1.6 * k; pos.z += z / l * 1.6 * k; pos.y += 0.5 * k; mira.y -= 1.5 * k } } } // in orizzontale la barra copre il fondo: si guarda un po' più giù
   }
+  /** Si lascia il mondo aperto (a casa, a Scuola): il punto della missione resta salvato, a schermo non resta niente. */
+  esci() {
+    const H = this.H, s = this.scena; if (!H.S) return; H.interrompi(); H.attivo = this.eraAttivo = false; this.regia.mostra(null); this.regia.scriviCompito(null); if (this.primaD) { this.primaD = false; this.regia.inquadra(s.c, null); s.dimensiona() }
+    if (this.eraNotte) this.scenografia.buio(0, s.r, s.c, H.d, this.tu.occhio(A)); this.eraNotte = 0; this.compagnia.passo(0, [], s.c, this.tu); this.inMano({})
+  }
   /** Dal mondo aperto, a ogni fotogramma, dopo la camera del gioco. */
   fotogramma(camera, t) {
     const H = this.H, S = H.S, dt = Math.min(0.05, Math.max(0.001, t - (this.tPrima ?? t))); this.tPrima = t; this.regia.passo(dt); const su = !!S?.giro?.salita; if (su !== this.inSalita) { this.inSalita = su; if (su) { H.interrompi(); this.regia.mostra(null); this.regia.scriviCompito(null) } } if (!S || !H.attivo && !this.eraAttivo) return; this.eraAttivo = H.attivo; const d = H.d, tu = this.tu; tu.x = d.x; tu.z = d.z
@@ -89,7 +94,7 @@ export class Palco {
 
   // ───────── cartina e freccia
   /** La freccia della guida va da chi ti cerca. Se hai detto di no, per un po' ti porta altrove. */
-  meta(G) { const H = this.H, m = H.attivo && H.meta(), k = m?.chiave.replace(/^chi:/, ''); if (H.storia.no.has(k)) (this.basta ??= {})[k] = H.t + 300; if (!m || (this.basta?.[k] > H.t && H.storia.scelto !== k && !H.storia.ora)) return false; G.cerca(`storia:${m.chiave}`, [{ x: m.x, z: m.z, y: this.mondo.grezza(m.x, m.z), nome: m.nome, figura: m.figura }]); return true }
+  meta(G) { const H = this.H, m = H.attivo ? H.meta() : null, k = m?.chiave.replace(/^chi:/, ''); if (H.storia.no.has(k)) (this.basta ??= {})[k] = H.t + 300; if (!m || (this.basta?.[k] > H.t && H.storia.scelto !== k && !H.storia.ora)) return false; G.cerca(`storia:${m.chiave}`, [{ x: m.x, z: m.z, y: this.mondo.grezza(m.x, m.z), nome: m.nome, figura: m.figura }]); return true }
   segna(mappa) {
     const colore = (g) => (g.storia ? '#f0a21a' : '#2f86c9'), punta = (c, x, y, r, col) => { c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = r * 0.28; c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x - r * 0.5, y - r * 0.9, x - r, y - r * 1.1, x - r, y - r * 1.8); c.arc(x, y - r * 1.8, r, Math.PI, 0); c.bezierCurveTo(x + r, y - r * 1.1, x + r * 0.5, y - r * 0.9, x, y); c.stroke(); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y - r * 1.8, r * 0.38, 0, 7); c.fill() }
     const piccola = mappa.piccola.bind(mappa), tracciati = mappa.tracciati.bind(mappa)
