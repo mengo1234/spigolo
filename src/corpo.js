@@ -242,8 +242,7 @@ export class Corpo {
   calibraDritto(campioni, alza = 0) { this.pende = limita(alza, -30, 35) / G; this.dritto = mediana(campioni.map((q) => this.grezze(q.letti))) }
   calibraSci(campioni) {
     const s = this.sci = mediana(campioni), d = this.dritto ?? s; this.scala = 1; 
-    // Quanto sei chino in posizione da sci si legge male (vicino alla verticale mezzo centimetro sono 6°): si fa a metà con quanto lo è di solito chi si mette così.
-    s.avanti = 9 + 0.5 * chinato(s, d, s, (piega(s.gambaS, d.gambaS, s.ginS, d.ginS) + piega(s.gambaD, d.gambaD, s.ginD, d.ginD)) / 2)
+    s.avanti = chinoDaSci(s, d, (piega(s.gambaS, d.gambaS, s.ginS, d.ginS) + piega(s.gambaD, d.gambaD, s.ginD, d.ginD)) / 2)
     this.lente = { busto: s.bustoLungo, yS: s.yS, yD: s.yD, gamba: (s.gambaS + s.gambaD) / 2, lato: s.gambe }
   }
 
@@ -352,6 +351,21 @@ function chinato(g, d, s, piega, largo) {
   // Vicino alla verticale mezzo centimetro di busto sono 6°: lì si guarda di quanto le spalle, venendo avanti, si allargano rispetto alla posizione da sci.
   const spalle = Math.asin(limita(Math.sin(s.avanti / G) + largo * f / d.bustoLungo, 0, 0.8)) * G, lungo = piu + (meno - piu) * limita((mezzo - spalle) / 8, 0, 1)
   return lungo + (spalle - lungo) * 0.85 * limita((35 - Math.max(lungo, spalle)) / 12, 0, 1)
+}
+/**
+ * Quanto sei chino nella tua posizione da sci, misurato passando da dritto a lì: le spalle, venendo verso il telefono, si allargano nell'immagine,
+ * e il busto si accorcia (questo si vede solo oltre i 20°). Si prende la chinata che spiega meglio le due cose insieme, contando quanto sbaglia
+ * ognuna da un corpo e da un vestito all'altro; quanto si china di solito uno sciatore (18°, ma va bene da 0 a 45) decide solo se le misure non bastano.
+ */
+function chinoDaSci(s, d, piega) {
+  const f = s.formato * OBIETTIVO, su = s.spalleY / f, lontano = f / d.bustoLungo, dietro = 0.0055 * limita(piega - 8, 0, 55)
+  const avanti = (s.spalleLarghe / d.spalleLarghe - 1) * lontano + dietro, C = s.bustoLungo / f * (lontano + bacinoIndietro(piega))
+  let meglio = 18, costo = Infinity
+  for (let a = 0; a <= 45; a += 0.5) {
+    const k = ((Math.sin(a / G) - avanti) / 0.1) ** 2, q = ((Math.hypot(1, su) * Math.cos(a / G - Math.atan(su)) - C) / 0.015) ** 2, c = Math.min(k, 9) + Math.min(q, 9) + ((a - 18) / 10) ** 2
+    if (c < costo) { costo = c; meglio = a }
+  }
+  return meglio
 }
 /** I gradi del ginocchio da quanto si è accorciata la gamba rispetto a quando stavi dritto, e dall'angolo stimato dal modello. */
 function piega(corta, lunga, mondo, mondo0) {
