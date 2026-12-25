@@ -2,7 +2,7 @@
 // Una persona = una maglia sola con tutti i pezzi; ossa e tinte stanno in due texture condivise, quindi il materiale è uno per tutti.
 import * as THREE from 'three'
 const DOVE = `${import.meta.env.BASE_URL}gente/`
-export const PESO = { tessuto: 1024, maschere: 512, pelli: 1024, posti: 96 }
+export const PESO = { tessuto: 1024, maschere: 512, pelli: 1024, posti: 144 }
 export const OSSA = [], INDICE = {}, PADRE = [], RIPOSO = []   // nomi, nome -> numero, padri, posizioni a riposo [x,y,z]
 export let NOSSA = 0
 const SLOT = 64, LARGA = 72 * 3
@@ -59,7 +59,9 @@ export function deforma(p, f) {
 /** Posizioni a riposo delle ossa di una corporatura. */
 export function scheletro(f) { const o = new Float32Array(NOSSA * 3), p = [0, 0, 0]; for (let i = 0; i < NOSSA; i++) { p[0] = RIPOSO[i][0]; p[1] = RIPOSO[i][1]; p[2] = RIPOSO[i][2]; deforma(p, f); o.set(p, i * 3) } return o }
 /** Cuce una persona: capi = [{ n: pezzo, posto: POSTO.x, disegno: DISEGNO.y, senza: (x,y,z) => bool }]. Restituisce una BufferGeometry. */
-export function cuci(persone, livello) {
+export function cuci(persone, livello) { const g = cuciPiano(persone, livello); let r; do r = g.next(); while (!r.done); return r.value }
+/** Come cuci, ma si ferma dopo ogni pezzo: chi la chiama decide quando andare avanti (niente scatti mentre si gioca). */
+export function* cuciPiano(persone, livello) {
   let nv = 0, ni = 0; for (const { capi } of persone) for (const c of capi) { const l = D.pezzi[c.n].liv[livello]; nv += l[1]; ni += l[3] }
   const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), chi = new Uint8Array(nv * 4), uv = new Uint16Array(nv * 2), oss = new Uint8Array(nv * 4), pes = new Uint8Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), p = [0, 0, 0], sc = D.scala / 32767; let v = 0, i = 0
   for (const { capi, forma, riga } of persone) for (const c of capi) {
@@ -68,11 +70,11 @@ export function cuci(persone, livello) {
       const o = (v0 + k) * 22, h = o >> 1, q = v + k; p[0] = B.i16[h] * sc; p[1] = B.i16[h + 1] * sc; p[2] = B.i16[h + 2] * sc; const fuori = (c.gonfia || 0) + (st ? st[2] * S(st[0], st[1], p[1]) : 0); if (fuori) for (let a = 0; a < 3; a++) p[a] += B.i8[o + 6 + a] / 127 * fuori
       if (c.cima && p[1] > c.cima) p[1] = c.cima; if (c.fondo && p[1] < c.fondo && Math.abs(p[0]) < .3) { p[1] = c.fondo; p[0] *= .8; p[2] *= .8 }   // costume a vita bassa; camicia che finisce dentro la cintura
       deforma(p, forma); pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]; for (let a = 0; a < 3; a++) nor[q * 4 + a] = B.i8[o + 6 + a]
-      chi[q * 4] = c.posto + B.u8[o + 9]; chi[q * 4 + 1] = riga; chi[q * 4 + 2] = z.strato; chi[q * 4 + 3] = c.disegno | 0
+      chi[q * 4] = c.posto + B.u8[o + 9]; chi[q * 4 + 1] = riga; chi[q * 4 + 2] = z.strato; chi[q * 4 + 3] = (c.disegno | 0) + 32 * livello
       uv[q * 2] = B.i16[h + 5]; uv[q * 2 + 1] = B.i16[h + 6]; for (let a = 0; a < 4; a++) { oss[q * 4 + a] = B.u8[o + 14 + a]; pes[q * 4 + a] = B.u8[o + 18 + a] }
     }
     for (let k = 0; k < m; k++) idx[i + k] = B.i[i0 + k] + v
-    v += n; i += m
+    v += n; i += m; yield
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('chi', new THREE.BufferAttribute(chi, 4)); g.setAttribute('uvp', new THREE.BufferAttribute(uv, 2, true)); g.setAttribute('ossa4', new THREE.BufferAttribute(oss, 4)); g.setAttribute('pesi4', new THREE.BufferAttribute(pes, 4, true)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return g
 }
@@ -100,13 +102,15 @@ export function numeri(riga, slot, a, b, c, d) { const o = (riga * SLOT + slot) 
 // ---- il materiale
 const VERT = /* glsl */`
 attribute vec4 chi; attribute vec2 uvp; attribute vec4 ossa4; attribute vec4 pesi4; uniform highp sampler2D ossaT;
-varying vec2 vUvp; varying vec3 vRest; flat varying vec4 vChi;
+varying vec2 vUvp; varying vec3 vRest; flat varying vec4 vChi; flat varying float vDis;
 void riga3(int o, int y, float w, inout vec4 a, inout vec4 b, inout vec4 c){ a += w * texelFetch(ossaT, ivec2(o, y), 0); b += w * texelFetch(ossaT, ivec2(o + 1, y), 0); c += w * texelFetch(ossaT, ivec2(o + 2, y), 0); }
-void posa(out vec4 a, out vec4 b, out vec4 c){ a = b = c = vec4(0.); int y = int(chi.y + .5); for (int k = 0; k < 4; k++) if (pesi4[k] > .003) riga3(int(ossa4[k] + .5) * 3, y, pesi4[k], a, b, c); }
+void posa(out vec4 a, out vec4 b, out vec4 c){ a = b = c = vec4(0.); int y = int(chi.y + .5); for (int k = 0; k < 4; k++) if (pesi4[k] > .003) riga3(int(ossa4[k] + .5) * 3, y, pesi4[k], a, b, c);
+  // il livello di dettaglio mostrato sta nell'ultima casella della riga: [adesso, prima, quanto e' entrato, 1]
+  vec4 li = texelFetch(ossaT, ivec2(215, y), 0); float L = floor(chi.w / 32. + .01); vDis = 2.; if (li.w > .5) { if (abs(L - li.x) < .5) vDis = li.z >= .99 ? 2. : li.z; else if (abs(L - li.y) < .5 && li.z < .99) vDis = -max(li.z, .02); else a = b = c = vec4(0.); } }
 `
 const FRAG = /* glsl */`
 uniform mediump sampler2DArray rilievo; uniform mediump sampler2DArray masch; uniform mediump sampler2DArray pelli; uniform sampler2D tinteT; uniform float ora;
-varying vec2 vUvp; varying vec3 vRest; flat varying vec4 vChi; float gRuvido, gMetallo, gOcc, gVello; vec3 gNorm; float gAlt;
+varying vec2 vUvp; varying vec3 vRest; flat varying vec4 vChi; flat varying float vDis; float gRuvido, gMetallo, gOcc, gVello; vec3 gNorm; float gAlt;
 vec4 tinta(float k){ vec4 c = texelFetch(tinteT, ivec2(int(vChi.x + k + .5), int(vChi.y + .5)), 0); c.rgb = pow(c.rgb, vec3(2.2)); return c; }
 vec4 grezza(float k){ return texelFetch(tinteT, ivec2(int(k + .5), int(vChi.y + .5)), 0); }
 vec3 lin(vec4 c){ return pow(c.rgb, vec3(2.2)); }
@@ -115,6 +119,7 @@ float onde(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); 
 float norve(vec2 p){ vec2 q = floor(abs(fract(p) - .5) * 17.); float d = q.x + q.y; float s = step(d, 7.5) * step(.5, abs(q.x - q.y)) * step(1.5, abs(d - 4.)) + step(d, .5); return clamp(s + step(abs(d - 8.), .4) * step(q.y, 2.5), 0., 1.); }
 `
 const COLORE = /* glsl */`
+  { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (vDis >= 0. ? n > vDis : n < -vDis) discard; }
   int strato = int(vChi.z + .5), tipo = int(vChi.w + .5); vec3 col = vec3(.5); gMetallo = 0.; gRuvido = .75; gOcc = 1.; gVello = 0.; gAlt = 0.; gNorm = vec3(.5, .5, 1.);
   float lont = length(vViewPosition), vic = 1. - smoothstep(5., 11., lont); vec2 mm = vUvp * 1280.;   // sui capi 1 = 1,28 m
   if (strato < 12) gNorm = texture(rilievo, vec3(vUvp, float(strato))).xyz; gOcc = strato == 11 ? 1. : gNorm.z;
@@ -162,7 +167,7 @@ export function materiale() {
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1, metalness: 1 }), d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, comune)
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <beginnormal_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec3 objectNormal = vec3(dot(oA.xyz, normal.xyz), dot(oB.xyz, normal.xyz), dot(oC.xyz, normal.xyz)); vUvp = uvp; vChi = chi; vRest = position;').replace('#include <begin_vertex>', 'vec4 pR = vec4(position, 1.); vec3 transformed = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR));')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <beginnormal_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec3 objectNormal = vec3(dot(oA.xyz, normal.xyz), dot(oB.xyz, normal.xyz), dot(oC.xyz, normal.xyz)); vUvp = uvp; vChi = vec4(chi.xyz, mod(chi.w + .1, 32.) - .1); vRest = position;').replace('#include <begin_vertex>', 'vec4 pR = vec4(position, 1.); vec3 transformed = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR));')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n#define USE_TANGENTE_DA_UV\n' + FRAG).replace('#include <normalmap_pars_fragment>', `#include <normalmap_pars_fragment>
 mat3 getTangentFrame(vec3 eye_pos, vec3 surf_norm, vec2 uv){ vec3 q0 = dFdx(eye_pos), q1 = dFdy(eye_pos); vec2 st0 = dFdx(uv), st1 = dFdy(uv); vec3 N = surf_norm, q1perp = cross(q1, N), q0perp = cross(N, q0); vec3 T = q1perp * st0.x + q0perp * st1.x, B = q1perp * st0.y + q0perp * st1.y; float det = max(dot(T, T), dot(B, B)); float sc = det == 0. ? 0. : inversesqrt(det); return mat3(T * sc, B * sc, N); }`)
       .replace('#include <map_fragment>', COLORE).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRuvido, .05, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetallo;').replace('#include <normal_fragment_maps>', NORMALE)

@@ -1,0 +1,217 @@
+// Le persone del mondo aperto: chi c'è, con quanto dettaglio, cosa fa e come reagisce. Contratto in MONDO_VIVO.md («Persone»).
+// Un gruppo = una festa o una terrazza. Ogni persona ha una riga nella texture delle ossa; i livelli di dettaglio si danno il cambio sfumando.
+import * as THREE from 'three'
+import * as K from './persone-corpo.js'
+import { Posa, spegni } from './persone-ossa.js'
+import { vesti, tinteggia, dado } from './persone-guardaroba.js'
+import { Corpo, AZIONI, B, liscio } from './movimenti.js'
+import { Cose, Schizzi, Fumo } from './persone-cose.js'
+import { battito } from './schlager.js'
+import { vivo } from './vivo.js'
+
+/** Quanto dettaglio, per livello di qualità. vicini/medi: quante persone; d0..d3: fin dove (m); ogni: secondi fra due pose per livello. */
+export const QUALITA = {
+  alta: { vicini: 7, medi: 16, d0: 7.5, d1: 20, d2: 52, d3: 380, ogni: [0, 0, .031, .09], ombre: 26, cose: 24 },
+  media: { vicini: 4, medi: 12, d0: 5.5, d1: 15, d2: 42, d3: 320, ogni: [0, .015, .045, .13], ombre: 18, cose: 18 },
+  bassa: { vicini: 2, medi: 7, d0: 4, d1: 11, d2: 30, d3: 240, ogni: [0, .031, .06, .2], ombre: 0, cose: 13 },
+}
+const LIV = 215 * 4, PI = Math.PI, M = new THREE.Matrix4(), I4 = new THREE.Matrix4(), V = new THREE.Vector3(), V2 = new THREE.Vector3(), VA = { x: 0, y: 0, z: 0 }, VB = { x: 0, y: 0, z: 0 }, COLPO = { rif: null, t: 0, x: 0, y: 0, z: 0 }, HERO = { x: 0, y: 0, z: 0 }
+const gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), respiro = () => new Promise((r) => setTimeout(r, 0))
+let contaId = 1
+
+/** Il coro fa «hey!» sull'ultimo colpo delle battute pari del ritornello (vedi schlager.js). */
+export const eHey = (b) => { const n = Math.floor(b), q = Math.floor(n / 4) % 16; return q >= 8 && q % 2 === 1 && ((n % 4) + 4) % 4 === 3 }
+export const eCoro = (b) => Math.floor(b / 4) % 16 >= 8
+
+/** Un percorso a passo d'uomo: punti [x, z], angoli arrotondati, misurato in metri. */
+export class Via {
+  constructor(punti, chiusa = true) { const c = new THREE.CatmullRomCurve3(punti.map(([x, z]) => new THREE.Vector3(x, 0, z)), chiusa, 'centripetal', .5); this.n = Math.max(24, punti.length * 10); const q = c.getSpacedPoints(this.n); this.p = new Float32Array(q.flatMap((v) => [v.x, v.z])); this.lunga = c.getLength(); this.chiusa = chiusa }
+  /** Scrive in o x, z e la direzione g alla distanza s. */
+  a(s, o) { const L = this.lunga; s = this.chiusa ? ((s % L) + L) % L : Math.min(L, Math.max(0, s)); const u = s / L * this.n, i = Math.min(this.n - 1, u | 0), k = u - i, p = this.p, dx = p[i * 2 + 2] - p[i * 2], dz = p[i * 2 + 3] - p[i * 2 + 1]; o.x = p[i * 2] + dx * k; o.z = p[i * 2 + 1] + dz * k; o.g = Math.atan2(dx, dz); return o }
+}
+const QUI = { x: 0, z: 0, g: 0 }
+
+class Persona {
+  constructor(gruppo, d, seme) {
+    this.gruppo = gruppo; this.d = d; this.seme = seme; this.spec = vesti(d.tipo, seme, d); this.riga = -1; this.liv = 3; this.prima = 3; this.mix = 1; this.maglie = [null, null]; this.resto = Math.random() * .1; this.dist = 1e9; this.davanti = true
+    this.corpo = new Corpo(new Posa(this.spec.forma, this.spec.scala * (d.scala ?? 1)), seme, d.energia ?? .35 + .6 * ((seme * 7919 % 97) / 97)); const c = this.corpo; c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.suolo = (x, z) => gruppo.suolo(x, z, this)
+    this.m = { b: 0, coro: false, hey: false, fa: d.fa2, bicchiere: -1, ...d.m }; this.rif = { id: contaId++, x: 0, y: 0, z: 0, r: .32, alto: 1.7, bambino: this.spec.bambino, stato: 'festa', rifugio: gruppo.nome }
+    this.t = (seme * 37 % 100); this.saluta = 0; this.riposoSaluto = 0; this.allarme = null; this.pieno = .55 + .45 * ((seme * 31 % 17) / 17); this.cose = []; this.s = d.s ?? 0; this.fermo = 0; this.vista = false
+  }
+  /** Rimette la persona al suo posto, come se niente fosse. */
+  aCasa() { const { corpo: c, d } = this; c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.vx = c.vz = 0; c.posa.piega = c.posa.lato = 0; c.crollo = 0; c.nuovo = true; this.rif.stato = 'festa'; this.allarme = null; this.fis = null; this.ritorno = false }
+}
+
+export class Gruppo {
+  /** G: Object3D di riferimento. gente: [{ tipo, x, z, y, giro, fa, fa2, m, cose: [[lato, tipo]], via, v, s, soste }]. */
+  constructor(persone, { G, nome, gente, suolo = () => 0, ostacoli = [], uscita = null, musica = false, seme = 1, scene = null }) {
+    Object.assign(this, { capo: persone, G, nome, dati: gente, suolo, ostacoli, uscita, musica, seme, scene }); this.gente = []; this.pronto = false; this.monta = false; this.maglia = [null, null, null, null]; this.calma = 1e9; this.allegria = 1; this.via = false; this.loc = new THREE.Vector3(); this.eroe = new THREE.Vector3(); this.visto = 0; this.inv = new THREE.Matrix4()
+  }
+  get spaventati() { return this.calma < 26 }
+  async attiva() {
+    if (this.monta || this.pronto) return; this.monta = true; const C = this.capo
+    try {
+      await K.carica(); if (this.via) return
+      while (C.righe.length < this.dati.length) { if (!C.libera(this)) { this.monta = false; return } }
+      let t0 = performance.now(); const fiato = async () => { if (performance.now() - t0 > 5) { await respiro(); t0 = performance.now() } }
+      for (let i = 0; i < this.dati.length; i++) { const p = new Persona(this, this.dati[i], this.dati[i].seme ?? this.seme * 131 + i * 17 + 3); p.riga = C.righe.pop(); tinteggia(p.spec, p.riga); spegni(p.riga); this.gente.push(p); await fiato(); if (this.via) return this.spegni() }
+      for (const p of this.gente) { const m = p.m; if (p.d.davanti !== undefined) m.davanti = this.gente[p.d.davanti].corpo; if (p.d.vicini) m.vicini = p.d.vicini.map((k) => (k === null ? null : this.gente[k].corpo)); if (p.d.vicino !== undefined) m.vicino = this.gente[p.d.vicino].corpo }
+      const tutti = this.gente.map((p) => ({ ...p.spec, riga: p.riga }))
+      for (const l of [3, 2]) { const g = K.cuciPiano(tutti, l); let r; while (!(r = g.next()).done) await fiato(); if (this.via) { r.value.dispose(); return this.spegni() } const o = new THREE.Mesh(r.value, C.mat.m); o.customDepthMaterial = C.mat.d; o.frustumCulled = false; o.receiveShadow = l === 2; o.userData.condivisa = true; o.visible = false; this.maglia[l] = o; this.G.add(o); await respiro() }
+      await K.caricaTrame(); for (const p of this.gente) for (const [lato, tipo, dopo] of p.d.cose ?? []) { const h = C.cose.prendi(tipo); if (h) p.cose.push({ h, lato, tipo, dopo }) } this.scene?.nasce?.(this, C); this.pronto = true
+    } catch (e) { console.warn('[persone]', e) } finally { this.monta = false }
+  }
+  spegni() { for (const p of this.gente) { for (const l of [0, 1]) if (p.maglie[l]) { this.G.remove(p.maglie[l]); p.maglie[l].geometry.dispose() } for (const q of p.cose) this.capo.cose.lascia(q.h); if (p.riga >= 0) { spegni(p.riga); this.capo.righe.push(p.riga) } } this.capo.dopoSpegni(this); this.gente.length = 0; for (const l of [2, 3]) if (this.maglia[l]) { this.G.remove(this.maglia[l]); this.maglia[l].geometry.dispose(); this.maglia[l] = null } this.scene?.muore?.(this, this.capo); this.pronto = false; this.via = false }
+}
+
+export class Persone {
+  constructor(mondo, qualita = 'alta') {
+    this.mondo = mondo; this.scena = mondo.scena; this.Q = { ...QUALITA[qualita] }; this.gruppi = []; this.righe = [...Array(K.PESO.posti).keys()].reverse(); this.mat = K.materiale(); this.cose = new Cose(this.scena); this.schizzi = new Schizzi(this.scena); this.fumo = new Fumo(this.scena); this.ordine = []; this.coda = []; this.t = 0; this.conti = [0, 0, 0, 0]
+    this.via = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 130, 'sparo')), vivo.su('paura', (e) => this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => { if (e.chi === 'gente' && e.rif) this.butta(e.rif, e) })]
+  }
+  qualita(q) { Object.assign(this.Q, typeof q === 'string' ? QUALITA[q] : q) }
+  gruppo(o) { const g = new Gruppo(this, o); this.gruppi.push(g); return g }
+  /** Fa posto spegnendo il gruppo acceso più lontano (mai più vicino di chi chiede). */
+  libera(chiede) { let peggio = null; for (const g of this.gruppi) if (g.pronto && g !== chiede && g.visto > (chiede.visto ?? 0) && (!peggio || g.visto > peggio.visto)) peggio = g; if (!peggio) return false; peggio.spegni(); return true }
+  dopoSpegni(g) { for (let i = this.ordine.length - 1; i >= 0; i--) if (this.ordine[i].gruppo === g) this.ordine.splice(i, 1); for (let i = this.coda.length - 1; i >= 0; i--) if (this.coda[i].p.gruppo === g) this.coda.splice(i, 1) }
+
+  // ───────── A ogni quadro
+  passo(dt, camera, eroe) {
+    this.t += dt; const b = battito(), Q = this.Q, coro = eCoro(b), hey = eHey(b), e = camera.matrixWorld.elements, cp = camera.position; this.tocca = false
+    for (const g of this.gruppi) {
+      g.G.updateWorldMatrix(true, false); const w = g.G.matrixWorld.elements, d = Math.hypot(w[12] - cp.x, w[14] - cp.z), de = Math.hypot(w[12] - eroe.x, w[14] - eroe.z); g.visto = Math.min(d, de)
+      if (g.visto < Q.d3 * .8 && !g.pronto && !g.monta) { g.via = false; g.attiva() } else if (g.visto > Q.d3 && g.pronto) g.spegni(); else if (g.visto > Q.d3 && g.monta) g.via = true
+      if (!g.pronto) continue
+      if (!g.inOrdine) { g.inOrdine = true } if (g.gente[0] && !this.ordine.includes(g.gente[0])) for (const p of g.gente) this.ordine.push(p)
+      g.calma += dt; g.inv.copy(g.G.matrixWorld).invert(); g.loc.copy(cp).applyMatrix4(g.inv); V.set(eroe.x, eroe.y ?? cp.y, eroe.z); g.eroe.copy(V).applyMatrix4(g.inv); g.angolo = Math.atan2(w[8], w[0])
+      for (const p of g.gente) { const c = p.corpo, dx = c.x - g.loc.x, dy = c.y + 1 - g.loc.y, dz = c.z - g.loc.z; p.dist = Math.sqrt(dx * dx + dy * dy + dz * dz); V.set(w[0] * dx + w[8] * dz, dy, w[2] * dx + w[10] * dz); p.davanti = -(V.x * e[8] + V.y * e[9] + V.z * e[10]) > -1.6 }
+      g.scene?.passo?.(g, dt, b, this)
+    }
+    // i più vicini alla camera hanno il corpo intero: l'ordine cambia poco da un quadro all'altro, basta riassettarlo
+    const O = this.ordine; for (let i = 1; i < O.length; i++) { const p = O[i]; let j = i - 1; while (j >= 0 && O[j].dist > p.dist) { O[j + 1] = O[j]; j-- } O[j + 1] = p }
+    let n0 = 0, n1 = 0; this.conti.fill(0)
+    for (const p of O) {
+      const k = p.liv <= 0 ? 1.12 : 1, k1 = p.liv <= 1 ? 1.08 : 1, k2 = p.liv <= 2 ? 1.05 : 1; let vuole = p.rif.stato === 'via' ? 4 : p.dist < Q.d0 * k && n0 < Q.vicini ? 0 : p.dist < Q.d1 * k1 && n1 < Q.medi ? 1 : p.dist < Q.d2 * k2 ? 2 : 3
+      if (!p.davanti && vuole < 2) vuole = p.maglie[vuole] ? vuole : 2; if (vuole === 0) n0++; else if (vuole === 1) n1++
+      if (vuole < 2 && !p.maglie[vuole]) { this.chiedi(p, vuole); vuole = vuole === 0 && p.maglie[1] ? 1 : p.maglie[vuole] ? vuole : p.liv < 2 && p.maglie[p.liv] ? p.liv : 2 }
+      if (vuole !== p.liv && p.mix >= 1) { p.prima = p.liv; p.liv = vuole; p.mix = 0 }
+      if (p.mix < 1) p.mix = Math.min(1, p.mix + dt / .28); if (p.liv < 4) this.conti[p.liv]++
+      this.muovi(p, dt, b, coro, hey)
+    }
+    for (const g of this.gruppi) if (g.pronto) { let a = false, c = false; for (const p of g.gente) { const s = p.mix < 1; if (p.liv === 2 || s && p.prima === 2) a = true; if (p.liv === 3 || s && p.prima === 3) c = true } g.maglia[2].visible = a; g.maglia[2].castShadow = Q.ombre > 0 && g.visto < 60; g.maglia[3].visible = c }
+    this.costruisci(); this.schizzi.passo(dt); this.fumo.passo(dt)
+  }
+  chiedi(p, l) { for (const q of this.coda) if (q.p === p && q.l === l) return; this.coda.push({ p, l, g: null }) }
+  /** Cuce i corpi dettagliati a fettine da pochi millesimi, uno per volta, il più vicino per primo; butta quelli che non servono più. */
+  costruisci() {
+    const t0 = performance.now(); let q = this.fetta; if (!q && this.coda.length) { let m = 0; for (let i = 1; i < this.coda.length; i++) if (this.coda[i].p.dist < this.coda[m].p.dist) m = i; q = this.fetta = this.coda.splice(m, 1)[0]; if (q.p.riga < 0 || q.p.dist > this.Q.d1 * 1.4 || q.p.maglie[q.l] || !q.p.gruppo.pronto) { this.fetta = null; return } q.g = K.cuciPiano([{ ...q.p.spec, riga: q.p.riga }], q.l) }
+    if (q) while (performance.now() - t0 < (this.fretta ? 200 : 2.5)) { if (!q.p.gruppo.pronto) { this.fetta = null; break } const r = q.g.next(); if (r.done) { const o = new THREE.Mesh(r.value, this.mat.m), Q = this.Q; o.customDepthMaterial = this.mat.d; o.frustumCulled = false; o.castShadow = Q.ombre > 0; o.receiveShadow = true; o.userData.condivisa = true; q.p.maglie[q.l] = o; q.p.gruppo.G.add(o); this.fetta = null; break } }
+    if ((this.giro = (this.giro ?? 0) + 1) % 90 === 0) for (const l of [0, 1]) { let n = 0; for (const p of this.ordine) if (p.maglie[l]) n++; const max = (l ? this.Q.medi * 1.6 : this.Q.vicini * 1.8) | 0; for (let i = this.ordine.length - 1; i >= 0 && n > max; i--) { const p = this.ordine[i]; if (p.maglie[l] && p.liv !== l && !(p.mix < 1)) { p.gruppo.G.remove(p.maglie[l]); p.maglie[l].geometry.dispose(); p.maglie[l] = null; n-- } } }
+  }
+  muovi(p, dt, b, coro, hey) {
+    const { corpo: c, m, gruppo: g, rif } = p, D = K.datiOssa, o = p.riga * K.RIGA + LIV; D[o] = p.liv; D[o + 1] = p.prima; D[o + 2] = p.mix; D[o + 3] = 1
+    for (const l of [0, 1]) if (p.maglie[l]) p.maglie[l].visible = p.davanti && (p.liv === l || p.mix < 1 && p.prima === l)
+    p.resto += dt; p.t += dt; if (p.liv === 4 && p.mix >= 1) { if (p.vista) { p.vista = false; for (const q of p.cose) this.cose.nascondi(q.h) } this.torna(p, p.resto); p.resto = 0; return }
+    const ogni = p.davanti ? this.Q.ogni[Math.min(3, p.liv)] : .16; if (p.resto < ogni) return; const h = Math.min(.12, p.resto); p.resto = 0
+    m.b = b; m.coro = coro && g.musica && !g.spaventati; m.hey = hey && g.musica && !g.spaventati; c.fermi = false; c.punte = 0; c.fretta = 1; if (!m.hey) c.aria = 0
+    const st = rif.stato; if (st === 'festa') this.vive(p, h) ; else if (st === 'giu') this.terra(p, h); else this.scappa(p, h)
+    c.quadro(h, p.riga); this.aggiornaRif(p); this.posaCose(p, h); this.tocca = true
+  }
+  /** La vita normale: la sua attività, chi arriva da salutare, la strada da fare. */
+  vive(p, dt) {
+    const { corpo: c, m, gruppo: g, d } = p, t = p.t
+    if (p.allarme) { if ((p.allarme.fra -= dt) <= 0) { this.reagisce(p); return this.scappa(p, dt) } }
+    if (d.via) this.cammina(p, dt); else { c.vx = c.vz = 0 }
+    p.riposoSaluto -= dt; p.saluta -= dt; const dx = g.eroe.x - c.x, dz = g.eroe.z - c.z, de = Math.hypot(dx, dz), libero = !d.via && !m.davanti && d.fa !== 'siede' && d.fa !== 'abbraccio' && d.fa !== 'sdraio' && d.fa !== 'male' && d.fa !== 'scigrappa' && d.fa !== 'fisa' && d.fa !== 'dj' && d.fa !== 'gioca' && d.fa !== 'brinda' && d.fa !== 'angelo' && !d.sul
+    if (libero && de < 5.5 && p.riposoSaluto <= 0 && g.accolti < 4) { p.saluta = 3.2 + (p.seme % 5) * .5; p.riposoSaluto = 26 + p.seme % 13; g.accolti++; g.ultimoSaluto = this.t; m.saluto = m.bicchiere >= 0 || (p.seme % 3 === 0 && p.cose.length) ? 'offre' : p.seme % 2 ? 'saluta' : 'acclama' }
+    if (this.t - (g.ultimoSaluto ?? -99) > 9) g.accolti = 0
+    HERO.x = g.eroe.x; HERO.y = g.eroe.y + 1.5; HERO.z = g.eroe.z
+    if (p.saluta > 0) { const meta = Math.atan2(dx, dz); c.giro += gira(meta - c.giro) * Math.min(1, dt * 4); m.verso = HERO; const f = m.fa; m.fa = m.saluto; AZIONI.accoglie(c, t, m); m.fa = f; return }
+    if (!d.via && !d.sul && d.fa !== 'balla') c.giro += gira((d.giro ?? 0) - c.giro) * Math.min(1, dt * 2.5); else if (d.fa === 'balla' && c.giroVoluto !== undefined) c.giro += gira(c.giroVoluto - c.giro) * Math.min(1, dt * 5)
+    const fa = !g.musica && d.fa === 'balla' ? 'sta' : d.fa; if (fa === 'balla') m.sul = !!d.sul; AZIONI[fa](c, t, m)
+    if (de < 9 && !m.davanti && d.fa !== 'siede' && d.fa !== 'sdraio' && fa !== 'balla' && fa !== 'male') { const q = liscio(9, 5, de) * liscio(.1, .5, Math.sin(t * .7 + p.seme) * .5 + .6); if (q > .05) c.guarda(HERO.x, HERO.y, HERO.z, q * .8) }
+    if (c.fumo && this.fumo && p.dist < 30 && Math.random() < .35) { c.posa.punto(VA, 'Head', 0, .02, .12); this.nelMondo(g, VA); this.fumo.sbuffa(V.x, V.y, V.z, .07, .30, 1.8, .16, Math.sin(c.giro + g.angolo) * .5, Math.cos(c.giro + g.angolo) * .5) }
+  }
+  nelMondo(g, q) { return V.set(q.x, q.y, q.z).applyMatrix4(g.G.matrixWorld) }
+  /** Segue la sua strada a passo d'uomo, si ferma alle soste, riparte. */
+  cammina(p, dt) {
+    const { corpo: c, d, gruppo: g } = p, v = d.v ?? .95; if (p.fermo > 0) { p.fermo -= dt; c.vx *= .8; c.vz *= .8; return }
+    let k = 1; if (!d.senzaFila) { const e = g.eroe, dx = e.x - c.x, dz = e.z - c.z, dd = Math.hypot(dx, dz); if (dd < 1.5 && dx * Math.sin(c.giro) + dz * Math.cos(c.giro) > 0) k = 0 }
+    const s0 = p.s; p.s += v * dt * k; d.via.a(p.s, QUI); c.vx = k ? (QUI.x - c.x) / dt : 0; c.vz = k ? (QUI.z - c.z) / dt : 0; const vv = Math.hypot(c.vx, c.vz); if (vv > v * 1.6) { c.vx *= v * 1.6 / vv; c.vz *= v * 1.6 / vv } c.x += c.vx * dt; c.z += c.vz * dt; c.y = c.suolo(c.x, c.z); if (k) c.giro += gira(QUI.g - c.giro) * Math.min(1, dt * 6)
+    if (d.soste) { const L = d.via.lunga, a = ((s0 % L) + L) % L, z = a + v * dt * k; for (const [s, quanto] of d.soste) if (a < s && z >= s) p.fermo = quanto * (.7 + .6 * Math.random()) }
+  }
+
+  // ───────── Paura, fuga, cadute
+  spavento(x, z, r, perche = 'sparo') {
+    for (const g of this.gruppi) { if (!g.pronto) continue; const e = g.G.matrixWorld.elements, dg = Math.hypot(e[12] - x, e[14] - z); if (dg > r + 12) continue; V2.set(x, 0, z).applyMatrix4(g.inv); if (g.calma > 24) g.scene?.panico?.(g, this); g.calma = 0; g.da = { x: V2.x, y: 1.5, z: V2.z }
+      for (const p of g.gente) { const d = Math.hypot(p.corpo.x - V2.x, p.corpo.z - V2.z); if (d > r || p.rif.stato === 'giu' || p.rif.stato === 'via') continue; if (p.ritorno) { this.reagisce(p); continue } if (p.rif.stato === 'festa') p.allarme ??= { fra: (p.rif.bambino ? .05 : .12) + Math.min(.5, d / 340) + (p.seme % 7) * (p.rif.bambino ? .02 : .09) } } }
+  }
+  reagisce(p) {
+    const g = p.gruppo, r = dado(p.seme * 5 + (this.t * 3 | 0)), n = r(), c = p.corpo; p.allarme = null; p.ritorno = false; p.da = g.da; c.siede = 0; c.posa.piega = c.posa.lato = 0; p.tf = 0; p.lasciate = p.d.fa !== 'siede' || r.si(.7)
+    if (p.rif.bambino) { p.reaz = 'fugge'; p.rif.stato = 'fugge'; p.vf = 3.6 } else if (n < .52) { p.reaz = 'fugge'; p.rif.stato = 'fugge'; p.vf = r.fra(2.7, 4.1) } else { p.reaz = n < .72 ? 'copre' : n < .82 ? 'sotto' : n < .90 ? 'ferma' : 'filma'; p.rif.stato = 'paura'; p.poi = r.fra(2.5, 7) }
+    p.scivola = !p.rif.bambino && r.si(.22) ? r.fra(.6, 2.2) : -1
+    // via di fuga: lontano dallo sparo, allargandosi a ventaglio
+    const a = Math.atan2(c.x - g.da.x, c.z - g.da.z) + r.fra(-.9, .9), l = r.fra(22, 42); p.meta = { x: c.x + Math.sin(a) * l, z: c.z + Math.cos(a) * l }
+    if (p.lasciate && p.cose.length && p.dist < 40) { const q = p.cose[0]; if (/boccale|bombardino|vino|vassoio/.test(q.tipo)) { c.posa.punto(VA, 'R_Hand', 0, 0, 0); this.nelMondo(g, VA); for (let i = 0; i < 10; i++) this.schizzi.butta(V.x, V.y, V.z, (Math.random() - .5) * 2.4, 1 + Math.random() * 1.6, (Math.random() - .5) * 2.4, i % 3 ? '#d8942a' : '#fff4dc', .009, V.y - 1.15) } }
+  }
+  /** Muove verso un punto scansando tavoli e muri. */
+  versoPunto(p, x, z, v, dt) {
+    const c = p.corpo, g = p.gruppo; let dx = x - c.x, dz = z - c.z; const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d; p.vero = (p.vero ?? 0) + (v - (p.vero ?? 0)) * Math.min(1, dt * 4); let nx = c.x + dx * p.vero * dt, nz = c.z + dz * p.vero * dt
+    for (const o of g.ostacoli) { const s = Math.sin(o.giro ?? 0), k = Math.cos(o.giro ?? 0), ux = (nx - o.x) * k - (nz - o.z) * s, uz = (nx - o.x) * s + (nz - o.z) * k, fx = o.w / 2 + .3 - Math.abs(ux), fz = o.d / 2 + .3 - Math.abs(uz); if (fx <= 0 || fz <= 0) continue; const q = Math.min(Math.min(fx, fz), 3.2 * dt); let a = 0, b = 0; if (fx < fz) a = Math.sign(ux) || 1; else b = Math.sign(uz) || 1; nx += (a * k + b * s) * q; nz += (-a * s + b * k) * q; if (fx < fz) { const t = Math.sign(-dx * s * -1 + dz * k) || 1; nx += s * t * v * dt * .7; nz += k * t * v * dt * .7 } else { const t = Math.sign(dx * k - dz * s) || 1; nx += k * t * v * dt * .7; nz -= s * t * v * dt * .7 } }
+    c.vx = (nx - c.x) / dt; c.vz = (nz - c.z) / dt; c.x = nx; c.z = nz; c.giro += gira(Math.atan2(c.vx, c.vz) - c.giro) * Math.min(1, dt * 7); const y = c.suolo(nx, nz); c.y = y < c.y ? Math.max(y, c.y - dt * 3.4) : Math.min(y, c.y + dt * 2.6); return d
+  }
+  scappa(p, dt) {
+    const { corpo: c, rif, m, gruppo: g } = p; p.tf += dt; m.da = p.da; c.fretta = 1.25
+    if (p.ritorno) { const d = this.versoPunto(p, p.d.x, p.d.z, 1.15, dt); AZIONI.cammina(c, p.t, m); if (d < .35 || p.tf > 60) { p.aCasa() } return }
+    if (rif.stato === 'fugge') {
+      const d = this.versoPunto(p, p.meta.x, p.meta.z, p.vf * (p.zoppo ? .45 : 1), dt); AZIONI.corre(c, p.t, m)
+      if (p.scivola > 0 && (p.scivola -= dt) <= 0) { this.crolla(p, Math.sin(c.giro) * 2.4, 0, Math.cos(c.giro) * 2.4, 'scivola'); return }
+      if (rif.bambino && (p.tf > 3.2 || Math.hypot(c.x - p.d.x, c.z - p.d.z) > 13)) { rif.stato = 'via'; p.tf = 0; return }
+      if (d < 1 || p.tf > 16) { rif.stato = 'riparo'; c.vx = c.vz = 0; p.tf = 0 } return
+    }
+    c.vx = c.vz = 0; const calma = g.calma; if (rif.stato === 'riparo') { m.come = p.seme % 3 ? 'copre' : 'ferma'; AZIONI.paura(c, p.t, m); if (calma > 24 + p.seme % 11) { rif.stato = 'riparo'; p.ritorno = true; p.tf = 0 } return }
+    if (p.reaz === 'aiuta' && p.amico) { const a = p.amico.corpo; if (Math.hypot(a.x - c.x, a.z - c.z) > .75) { this.versoPunto(p, a.x, a.z, 2.6, dt); AZIONI.corre(c, p.t, m) } else { c.vx = c.vz = 0; c.giro += gira(Math.atan2(a.x - c.x, a.z - c.z) - c.giro) * Math.min(1, dt * 6); AZIONI.soccorre(c, p.t, m) } if (p.amico.rif.stato !== 'giu') { p.reaz = 'fugge'; rif.stato = 'fugge'; p.vf = 2.4; p.tf = 0; p.amico = null } return }
+    m.come = p.reaz; AZIONI.paura(c, p.t, m); if (p.reaz !== 'filma' && p.tf > p.poi) { p.reaz = 'fugge'; rif.stato = 'fugge'; p.vf = 3.1; p.tf = 0 } else if (calma > 20 + p.seme % 9) { rif.stato = 'riparo'; p.ritorno = true; p.tf = 0 }
+  }
+  /** Fuori scena: i bambini tornano per ultimi, gli altri quando è tutto finito. */
+  torna(p, dt) { p.tf += dt; const g = p.gruppo; if (g.calma > 46 + p.seme % 9) p.aCasa() }
+  butta(rif, { vx = 0, vy = 0, vz = 0, come = 'sparo', forza = 1 } = {}) { if (!rif || rif.bambino || rif.stato === 'giu' || rif.stato === 'via') return false; for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) if (p.rif === rif) { const a = -g.angolo, k = Math.cos(a), s = Math.sin(a); this.crolla(p, (vx * k + vz * s) * forza, vy * forza, (-vx * s + vz * k) * forza, come); if (g.calma > 5) { const w = g.G.matrixWorld.elements; this.spavento(w[12], w[14], 40, come) } for (const q of g.gente) if (q !== p && q.rif.stato !== 'giu' && !q.rif.bambino && !q.amico && Math.hypot(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z) < 7) { q.allarme = null; q.reaz = 'aiuta'; q.rif.stato = 'paura'; q.amico = p; q.tf = 0; q.poi = 99; q.da = g.da ?? { x: 0, y: 1, z: 0 }; q.corpo.siede = 0; break } return true } return false }
+  crolla(p, vx, vy, vz, come) {
+    const c = p.corpo; let v = Math.hypot(vx, vz); if (v < .4) { const a = c.giro + PI; vx = Math.sin(a) * .8; vz = Math.cos(a) * .8; v = .8 } const max = come === 'botto' ? 7 : 4.2; if (v > max) { vx *= max / v; vz *= max / v; v = max }
+    const rel = gira(Math.atan2(vx, vz) - c.giro), avanti = Math.abs(rel) < PI / 2 ? 1 : -1; p.fis = { vx, vz, vy: come === 'botto' ? Math.max(3.2, vy) : vy, ang: .06, w: .9 + v * .55, avanti, meta: Math.atan2(vx, vz) + (avanti < 0 ? PI : 0), t: 0, dura: come === 'scivola' ? 1.1 : 7 + (p.seme % 6), come }; p.rif.stato = 'giu'; c.siede = 0; c.fermi = true; p.zoppo = come !== 'scivola'; p.lasciate = true
+  }
+  terra(p, dt) {
+    const { corpo: c, m, fis: f, gruppo: g } = p; f.t += dt; const giu = c.suolo(c.x, c.z), su = f.t > f.dura, vola = c.y > giu + .02 || f.vy > 0; c.fermi = true; c.fretta = f.ang < 1.2 ? 1.5 : 1
+    c.giro += gira(f.meta - c.giro) * Math.min(1, dt * 5); if (vola) { f.vy -= 9.8 * dt; c.y += f.vy * dt; if (c.y <= giu) { c.y = giu; f.vy = f.vy < -2.5 ? -f.vy * .18 : 0 } } const fr = vola ? .1 : f.ang > 1.1 ? 2.4 : 1.1, k = Math.exp(-dt * fr); f.vx *= k; f.vz *= k; c.x += f.vx * dt; c.z += f.vz * dt
+    for (const o of g.ostacoli) { const s = Math.sin(o.giro ?? 0), q = Math.cos(o.giro ?? 0), ux = (c.x - o.x) * q - (c.z - o.z) * s, uz = (c.x - o.x) * s + (c.z - o.z) * q, fx = o.w / 2 + .2 - Math.abs(ux), fz = o.d / 2 + .2 - Math.abs(uz); if (fx > 0 && fz > 0 && c.y < .4) { const q2 = Math.min(fx, fz, 2 * dt), a = fx < fz ? Math.sign(ux) : 0, b = fx < fz ? 0 : Math.sign(uz); c.x += (a * q + b * s) * q2; c.z += (-a * s + b * q) * q2; f.vx *= .6; f.vz *= .6 } }
+    const h = 1.4 * f.avanti, pend = Math.atan2(giu - c.suolo(c.x + Math.sin(c.giro) * h, c.z + Math.cos(c.giro) * h), 1.4), fine = PI / 2 + Math.max(-.5, Math.min(.5, pend))
+    if (!su) { f.w += (9.8 * .75 * Math.sin(Math.max(.05, f.ang)) - f.w * .4) * dt; f.ang += f.w * dt; if (f.ang > fine) { f.ang = fine; if (f.w > 1.2 && !f.botta) { f.botta = true; if (p.dist < 30) { this.nelMondo(g, c); for (let i = 0; i < 9; i++) this.schizzi.butta(V.x + Math.random() - .5, V.y + .08, V.z + Math.random() - .5, (Math.random() - .5) * 2, .8 + Math.random(), (Math.random() - .5) * 2, '#f2f6fc', .014, V.y) } } f.w *= -.18 } } else { f.su = Math.min(1, (f.su ?? 0) + dt / 1.7); f.ang = fine * (1 - liscio(.25, 1, f.su)) }
+    const a = f.ang / (PI / 2); c.posa.piega = f.ang * f.avanti; c.crollo = Math.min(1, a * 1.5); m.ang = Math.min(1, a); m.verso = f.avanti > 0 ? 1 : -1; m.muove = f.ang > 1.4 ? liscio(1.5, 3, f.t) : 0; AZIONI.giu(c, p.t, m); c.T[B.su] = Math.sin(Math.min(PI / 2, f.ang)) * 0; c.alza = Math.sin(Math.min(PI / 2, f.ang)) * .125
+    if (su && f.su > .3) { c.T[B.by] = -.45 * (1 - f.su); c.T[B.sx] = 30 * (1 - f.su) } if (su && f.su >= 1) { c.posa.piega = 0; c.crollo = 0; c.alza = 0; p.fis = null; c.fermi = false; c.pianta(); p.rif.stato = 'fugge'; p.reaz = 'fugge'; p.vf = 3; p.tf = 0; p.scivola = -1; const r = p.gruppo.da ?? { x: 0, z: 0 }; const q = Math.atan2(c.x - r.x, c.z - r.z); p.meta ??= { x: c.x + Math.sin(q) * 20, z: c.z + Math.cos(q) * 20 } }
+  }
+  aggiornaRif(p) { const { corpo: c, rif, gruppo: g } = p; this.nelMondo(g, c); rif.x = V.x; rif.y = V.y; rif.z = V.z; rif.alto = (rif.stato === 'giu' ? .5 : c.siede ? 1.32 : c.T[B.ginocchia] > .3 ? 1.1 : 1.76) * c.k; rif.r = rif.stato === 'giu' ? .6 : .32 }
+  mira(ox, oy, oz, dx, dy, dz, lontano = 200) {
+    let t0 = lontano, chi = null; for (const g of this.gruppi) { if (!g.pronto) continue; for (const p of g.gente) { const r = p.rif; if (r.bambino || r.stato === 'via') continue; const ax = ox - r.x, az = oz - r.z, a = dx * dx + dz * dz, bb = ax * dx + az * dz, cc = ax * ax + az * az - r.r * r.r, di = bb * bb - a * cc; if (di < 0 || a < 1e-6) continue; const t = (-bb - Math.sqrt(di)) / a; if (t < 0 || t > t0) continue; const y = oy + dy * t; if (y < r.y || y > r.y + r.alto) continue; t0 = t; chi = r } }
+    if (!chi) return null; COLPO.rif = chi; COLPO.t = t0; COLPO.x = ox + dx * t0; COLPO.y = oy + dy * t0; COLPO.z = oz + dz * t0; return COLPO
+  }
+  vicine(x, z, r, lista = []) { for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) { const q = p.rif; if (!q.bambino && q.stato !== 'via' && Math.hypot(q.x - x, q.z - z) < r) lista.push(q) } return lista }
+
+  // ───────── Quello che hanno in mano
+  /** Il sistema della mano nel gruppo: x dita, y pollice, z palmo; origine nella presa, `fuori` metri dal palmo. */
+  presa(p, lato, m, fuori, lungo = .088) {
+    const P = p.corpo.posa, i = K.INDICE[lato + '_Hand'], { d, n } = P.M[lato], s = lato === 'L' ? 1 : -1, k = P.scala, q = P.R, j = i * 4; const ruo = (x, y, z, o) => { const a = q[j], b = q[j + 1], c = q[j + 2], w = q[j + 3], tx = 2 * (b * z - c * y), ty = 2 * (c * x - a * z), tz = 2 * (a * y - b * x), X = x + w * tx + b * tz - c * ty, Y = y + w * ty + c * tx - a * tz, Z = z + w * tz + a * ty - b * tx, g = P.giro, C = Math.cos(g), S = Math.sin(g); o.x = X * C + Z * S; o.y = Y; o.z = -X * S + Z * C }
+    ruo(d[0], d[1], d[2], VA); const dn = d[0] * n[0] + d[1] * n[1] + d[2] * n[2], nx = n[0] - d[0] * dn, ny = n[1] - d[1] * dn, nz = n[2] - d[2] * dn, l = Math.hypot(nx, ny, nz) || 1; ruo(nx / l, ny / l, nz / l, VB); const yx = (VB.y * VA.z - VB.z * VA.y) * s, yy = (VB.z * VA.x - VB.x * VA.z) * s, yz = (VB.x * VA.y - VB.y * VA.x) * s, e = m.elements
+    P.punto(HERO, i, 0, 0, 0); e[0] = VA.x * k; e[1] = VA.y * k; e[2] = VA.z * k; e[3] = 0; e[4] = yx * k; e[5] = yy * k; e[6] = yz * k; e[7] = 0; e[8] = VB.x * k; e[9] = VB.y * k; e[10] = VB.z * k; e[11] = 0; e[12] = HERO.x + (VA.x * lungo + VB.x * fuori) * k; e[13] = HERO.y + (VA.y * lungo + VB.y * fuori) * k; e[14] = HERO.z + (VA.z * lungo + VB.z * fuori) * k; e[15] = 1; return m
+  }
+  posaCose(p, dt) {
+    const g = p.gruppo, c = p.corpo, via = p.dist > this.Q.cose || p.rif.stato !== 'festa' && p.lasciate !== false; p.vista = !via; for (const q of p.cose) {
+      if (via || q.tipo === 'palla' && !c.palla) { if (q.tipo === 'palla' && q.era && !via) this.lancia(p, q); q.era = false; this.cose.nascondi(q.h); continue } q.era = true
+      if (q.lato === 'T') { const P = c.posa, i = K.INDICE.Head, e = M.elements; P.punto(HERO, i, 0, q.dopo ?? .09, .01); P.punto(VA, i, 1, (q.dopo ?? .09), .01); P.punto(VB, i, 0, 1 + (q.dopo ?? .09), .01); e[0] = VA.x - HERO.x; e[1] = VA.y - HERO.y; e[2] = VA.z - HERO.z; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = e[1] * e[6] - e[2] * e[5]; e[9] = e[2] * e[4] - e[0] * e[6]; e[10] = e[0] * e[5] - e[1] * e[4]; e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 } else this.presa(p, q.lato, M, FUORI[q.tipo] ?? .03, LUNGO[q.tipo] ?? .088)
+      const pieno = /boccale|bombardino|vino|grappino/.test(q.tipo) ? p.pieno : 1; if (pieno < 1 || p.m.bicchiere >= 0) { const alza = M.elements[5] / c.k; if (alza < .72 && c.X[B.tx] < 0) { p.pieno -= dt * .10; if (p.pieno < .12) p.pieno = 1 } const vel = Math.hypot(M.elements[12] - (q.x ?? M.elements[12]), M.elements[13] - (q.y ?? M.elements[13]), M.elements[14] - (q.z ?? M.elements[14])) / Math.max(dt, .008); if (vel > 1.5 && p.dist < 14 && Math.random() < .3) { V.set(M.elements[12], M.elements[13] + .07, M.elements[14]).applyMatrix4(g.G.matrixWorld); this.schizzi.butta(V.x, V.y, V.z, (Math.random() - .5) * .9, .7 + Math.random() * .8, (Math.random() - .5) * .9, Math.random() < .5 ? '#fff4dc' : '#e0a040', .005 + Math.random() * .004, V.y - 1.1) } q.x = M.elements[12]; q.y = M.elements[13]; q.z = M.elements[14] }
+      this.cose.metti(q.h, I4.multiplyMatrices(g.G.matrixWorld, M), pieno)
+    }
+  }
+  lancia(p, q) { const g = p.gruppo, a = p.corpo.giro + g.angolo; p.corpo.posa.punto(VA, 'R_Hand', 0, 0, 0); this.nelMondo(g, VA); this.schizzi.butta(V.x, V.y, V.z, Math.sin(a) * 6, 2.6, Math.cos(a) * 6, '#f6f9fd', .045, V.y - 1.0, 2) }
+  togli() { for (const f of this.via) f(); for (const g of this.gruppi) if (g.pronto) g.spegni(); this.gruppi.length = 0; this.cose.togli(); this.schizzi.togli(); this.fumo.togli(); this.mat.m.dispose(); this.mat.d.dispose() }
+}
+const FUORI = { boccale: .052, bombardino: .042, grappino: .032, vino: .022, forchetta: .022, coltello: .022, telefono: .024, vassoio: .030, sigaretta: .004, palla: .050, cucchiaio: .022 }, LUNGO = { forchetta: .150, coltello: .150, cucchiaio: .150, telefono: .11, vassoio: .10, sigaretta: .150, vino: .10, grappino: .11 }
