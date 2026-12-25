@@ -48,6 +48,8 @@ export const COPIONI = {
   'telefono a terra 2': { sec: 20, condizioni: { alto: 0.18, mira: 1, dist: 3.3, altezza: 0.93, verticale: true }, copione: misto },
   'telefono in alto': { sec: 20, condizioni: { alto: 1.6, mira: 0.88, dist: 2.9, verticale: true }, copione: misto },
   // in piedi con le braccia al cielo, come nel Razzo: qui le mani sono tutte fuori dall'inquadratura (o quasi, nella seconda)
+  // Una mano sola in alto (salta la salita): 2,2 secondi giù e 2,5 su, sei volte.
+  'una mano': { sec: 33, copione: c(`const u=t%4.7,w=liscia(2.2,2.45,u)*(1-liscia(4.55,4.7,u)),R={sopraS:[-0.2,-0.98,0.02],sottoS:[-0.05,-0.99,0.1],sopraD:[0.15,0.98,0.1],sottoD:[0.02,0.99,0.1]},b={};for(const n in SU)b[n]=SU[n].map((v,j)=>v+(R[n][j]-v)*w);return{piega:50-40*w,bustoAvanti:27-25*w,braccia:b}`) },
   // Chi in posizione da sci si mette quasi dritto, o molto chino: la calibrazione deve misurarlo, non darlo per scontato.
   'sci dritto': { sec: 11, copione: chinata(6, '[8,27,45,2,8]') },
   'sci chino': { sec: 11, copione: chinata(46, '[48,27,8,60,48]') },
