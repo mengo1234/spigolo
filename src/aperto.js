@@ -7,7 +7,7 @@ import { sostegni, quotaFune } from './linea.js'
 import { MISURE } from './misure.js'
 import { cartelliPiloni, cannoni } from './arredo.js'
 import { inverno } from './ombre.js'
-import { creaRifugio } from './rifugio.js'
+import { rifugioAPassi } from './rifugio.js'
 import { appoggia, urtoMuri } from './appoggio.js'
 import { Paese, posaRifugi, livella } from './paese.js'
 import { grana, GLSL_GRANA } from './grana.js'
@@ -148,7 +148,8 @@ export class Aperto {
     this.spiazzi = new Map(); for (const i of this.impianti) for (const p of [i.valle, i.monte]) for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) { const k = (Math.floor(p[0] / 64) + u) * 4096 + Math.floor(p[1] / 64) + v; this.spiazzi.set(k, [...(this.spiazzi.get(k) ?? []), p]) }
     for (const i of this.impianti) { fai(i.valle[0], i.valle[1], 12, 16); fai(i.monte[0], i.monte[1], 12, 16); const [mx, mz] = i.monte, q = this.grezza(mx, mz); if (i.tipo !== 'cabinovia' && this.grezza(mx + i.ux * 15, mz + i.uz * 15) > q + 0.1) fai(mx + i.ux * 9, mz + i.uz * 9, 10, 14, q) } // in cima si scende sempre in piano, mai contro un dosso
     for (const i of this.impianti) for (const { D, x, z, capo } of i.annessi) fai(x, z, Math.max(D.w, D.d) / 2 + 2, 10, D.tipo === 'partenza' ? undefined : this.grezza(...i[capo])) // il capannone sta al livello della sua stazione
-    for (const r of M.rifugi) { // lo spiazzo arriva fin sotto la pista più vicina, se c'è posto
+    for (const r of M.rifugi) if (r.piane) { const h = this.grezza(...r.p); for (const [x, z, q, sfuma, giu] of r.piane) fai(x, z, q, sfuma, h + giu) } // chi ha il piazzale più in basso del suo punto sulla mappa
+    for (const r of M.rifugi) if (!r.piane) { // lo spiazzo arriva fin sotto la pista più vicina, se c'è posto
       const libero = M.piste.reduce((m, p) => p.p.reduce((n, [x, z]) => Math.min(n, Math.hypot(x - r.p[0], z - r.p[1])), m), 1e9)
       fai(r.p[0], r.p[1], Math.max(r.raggio ?? 0, Math.min(17, Math.max(11, libero - 4))), 15)
     }
@@ -432,11 +433,13 @@ export class Aperto {
       let manca = false; for (let j = J * 2; j < Math.min(this.nz, J * 2 + 2) && !manca; j++) for (let i = I * 2; i < Math.min(this.nx, I * 2 + 2); i++) if (!B.foreste.has(j * 100 + i)) { B.foresta(i, j); manca = true; break }
       if (!manca) { q.pop(); B.lontani.set(k, B.cartelli(I, J)) }
     }
-    const f = this.fuochi.at(-1); if (f && !q?.length && (r = this.case.find((c) => (!c.o || !c.neve) && Math.hypot(c.p[0] - f[0], c.p[1] - f[1]) < 900))) this.aggiornaRifugi(...f)
+    const f = this.fuochi.at(-1); if (f && !q?.length && (r = this.case.find((c) => this.manca(c, ...f)))) this.aggiornaRifugi(...f)
   }
   casella(x, z) { return Math.floor((z - this.min[1]) / TASS) * 100 + Math.floor((x - this.min[0]) / TASS) }
   /** È tutto pronto attorno a un posto scaldato? */
-  pronta(x, z) { return !this.coda.length && !this.daScaldare?.length && this.case.every((c) => (c.o && c.neve) || Math.hypot(c.p[0] - x, c.p[1] - z) >= 900) }
+  pronta(x, z) { return !this.coda.length && !this.daScaldare?.length && !this.case.some((c) => this.manca(c, x, z)) }
+  /** A un rifugio vicino a (x, z) manca ancora qualcosa? La neve attorno si fa solo da sotto i 420 m. */
+  manca(c, x, z) { const d = Math.hypot(c.p[0] - x, c.p[1] - z); return d < 900 && (!c.o || (!c.neve && d < 420)) }
 
   // ───────── Bosco (src/alberi.js)
   piantaBosco() { this.boschi = new Bosco(this); this.foreste = this.boschi.foreste }
@@ -532,14 +535,15 @@ export class Aperto {
     let fatti = 0
     for (const c of this.case) {
       const d = Math.hypot(c.p[0] - x, c.p[1] - z)
-      if (!c.o && (tutto === true || ((tutto || d < 900) && !fatti))) {
+      if (!c.o && (tutto === true ? d < 900 : (tutto ? d < 900 : d < 1500) && !fatti)) {
         fatti++
-        const R = creaRifugio(c.n); R.position.set(c.p[0], this.altezza(c.p[0], c.p[1]) - 0.15, c.p[1]); R.rotation.y = c.rot
+        c.passi ??= rifugioAPassi(c.n); let q = c.passi.next(); while (tutto === true && !q.done) q = c.passi.next(); if (!q.done) continue // un pezzo a fotogramma
+        const R = q.value; c.passi = null; R.position.set(c.p[0], this.altezza(c.p[0], c.p[1]) - 0.15, c.p[1]); R.rotation.y = c.rot
         c.terra = R.userData.terra; c.distanza = R.userData.distanza
         const t = this.scritta(c.n); t.position.set(0, c.alta ?? 9.5, 0); t.scale.set(10, 1.9, 1); R.add(t)
         c.o = new THREE.Group(); c.o.add(R); this.scena.add(c.o)
       }
-      if (c.o && !c.neve && (tutto === true || fatti < 1)) { fatti++; c.o.add((c.neve = appoggia(this, { x: c.p[0], y: c.o.children[0].position.y, z: c.p[1], rot: c.rot }, c.terra))) } // la neve attorno al passo dopo: niente scatti
+      if (c.o && !c.neve && (tutto === true ? d < 900 : d < (tutto ? 900 : 420) && fatti < 1)) { fatti++; c.o.add((c.neve = appoggia(this, { x: c.p[0], y: c.o.children[0].position.y, z: c.p[1], rot: c.rot }, c.terra))); const s = Math.sin(c.rot), k = Math.cos(c.rot); this.contatti.aggiungi(c.terra.piedi.map(([a, b, r]) => [c.p[0] + a * k + b * s, c.p[1] - a * s + b * k, r])) } // la neve attorno al passo dopo: niente scatti
       if (c.o) { c.o.visible = d < 1500 * qualita.ora.impianti; c.distanza?.(d); if (c.neve) c.neve.visible = d < 330 }
     }
     this.paese?.aggiorna(x, z, tutto === true); return fatti
