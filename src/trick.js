@@ -5,6 +5,8 @@ import { direzione, passoLeva } from './trick-leva.js'
 
 // La figurina: braccia e gambe in coordinate del disegno (testa in alto, centro x = 60).
 const FERMA = { bs: 'M60 46 L45 62 L42 78', bd: 'M60 46 L75 62 L78 78', gs: 'M60 78 L50 98 L48 118', gd: 'M60 78 L70 98 L72 118' }
+/** Una mano che si vede vale per dov'è; se è uscita dall'inquadratura vale solo se il gomito dice che il braccio è su. */
+const su = (h) => (h.nota === false ? h.alzato : h.alta > 1.48), nota = (h, m) => h.nota !== false || h.alzato || (m.fianco && h.v <= 0.5) // di fianco il braccio lontano è sempre un po' nascosto
 export const TRICK = [
   { id: 'stella', nome: 'STELLA', come: 'Braccia larghe',
     ok: (m) => m.manoS.larga > 0.55 && m.manoD.larga > 0.55 && m.manoS.alta > 0.7 && m.manoD.alta > 0.7,
@@ -12,7 +14,7 @@ export const TRICK = [
     posa: { base: 1.55, braccia: { sopraS: [-1, 0.15, 0], sottoS: [-1, 0.25, 0], sopraD: [1, 0.15, 0], sottoD: [1, 0.25, 0] } },
     volo: { piega: 10, bustoAvanti: 4, apre: 1, testaS: 8 } }, // volo: quello che fa solo lo sciatore sullo schermo
   { id: 'razzo', nome: 'RAZZO', come: 'Mani al cielo',
-    ok: (m) => m.manoS.alta > 1.35 && m.manoD.alta > 1.35,
+    ok: (m) => su(m.manoS) && su(m.manoD),
     figura: { bs: 'M60 46 L48 28 L46 8', bd: 'M60 46 L72 28 L74 8', gs: 'M60 78 L54 98 L53 118', gd: 'M60 78 L66 98 L67 118' },
     posa: { piega: 8, bustoAvanti: 6, braccia: { sopraS: [-0.25, 0.97, 0.05], sottoS: [-0.05, 1, 0], sopraD: [0.25, 0.97, 0.05], sottoD: [0.05, 1, 0] } },
     volo: { base: 0.6, bustoAvanti: -4, beccheggio: 7, testaS: 22 } },
@@ -65,7 +67,7 @@ export class Trick {
       return { tipo: 'annuncio', t }
     }
     T.da += dt
-    const vede = prova || (m && (m.visto ?? 1) > 0.5 && m.manoS) // nella dimostrazione riesce sempre
+    const vede = prova || (m && (m.visto ?? 1) > 0.5 && m.manoS && nota(m.manoS, m) && nota(m.manoD, m)) // mani che non si vedono: né riuscito né mancato; nella dimostrazione riesce sempre
     if (vede && T.fase !== 'annuncio') T.visto += dt
     if (T.fase === 'annuncio') {
       if (d.aria && avanti !== null && avanti < 3) { T.fase = 'aria'; this.carta.classList.remove('su'); this.targhetta.textContent = `${T.t.nome} · ${T.t.come}`; this.targhetta.classList.add('su') }
@@ -73,7 +75,7 @@ export class Trick {
       return null
     }
     // in volo, e un attimo dopo aver toccato
-    if (vede && (prova || T.t.ok(m))) T.buono += dt; else T.buono = Math.max(0, T.buono - dt * 0.5)
+    if (vede && (prova || T.t.ok(m))) T.buono += dt; else if (vede) T.buono = Math.max(0, T.buono - dt * 0.5)
     if (!T.fatto && T.buono > 0.14) { T.fatto = true; this.targhetta.textContent = `${T.t.nome} ✓`; this.targhetta.classList.add('ok') }
     if (d.aria) { T.aria += dt; T.giu = 0; return null }
     if ((T.giu += dt) < 0.22) return null
