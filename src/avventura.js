@@ -24,6 +24,11 @@ export function riempiRacines(mondo, mappa, stelleSalvate) {
   // i cartelloni veri di bordi.js prendono il posto delle targhette sospese
   for (const t of mondo.cartelli ?? []) mondo.scena.remove(t)
   parcheggiaGatti(mondo, altezza, libero)
+  // niente massi addosso alle sorprese, sugli atterraggi e sui gatti
+  senzaMassi(mondo, [
+    ...sorprese.rampe.flatMap((r) => [0, 9, 18].map((d) => [r.x + r.tx * d, r.z + r.tz * d, 5])),
+    ...[...sorprese.stelle, ...sorprese.pupazzi].map((q) => [q.x, q.z, 4]), ...(sorprese.yeti ? [[sorprese.yeti.x, sorprese.yeti.z, 7]] : []), ...mondo.gatti.map(([x, z]) => [x, z, 6]),
+  ])
   // bandierine delle gare sulla cartina
   const c = mappa.base.getContext('2d')
   for (const g of gare.lista) { const [x, y] = mappa.P(g.a); c.fillStyle = '#10233c'; c.fillRect(x - 1.5, y - 16, 3, 18); c.fillStyle = '#d3231f'; c.beginPath(); c.moveTo(x + 1.5, y - 16); c.lineTo(x + 15, y - 11); c.lineTo(x + 1.5, y - 6); c.fill() }
@@ -39,7 +44,8 @@ function parcheggiaGatti(mondo, altezza, libero) {
     cerca: for (let r = 26; r <= 56; r += 6) for (let k = 0; k < 16; k++) {
       const x = cx + Math.cos(k * Math.PI / 8) * r, z = cz + Math.sin(k * Math.PI / 8) * r, m = mondo.piste.vicina(x, z).margine
       const gx = (altezza(x + 2.5, z) - altezza(x - 2.5, z)) / 5, gz = (altezza(x, z + 2.5) - altezza(x, z - 2.5)) / 5
-      if (m > -6 || Math.hypot(gx, gz) > 0.24 || !libero(x, z) || mondo.coperto(x, z) > 0.15 || mondo.paese?.occupato(x, z)) continue
+      const lago = mondo.paesaggio && Math.hypot(x - mondo.paesaggio.centro[0], z - mondo.paesaggio.centro[1]) < 150 && mondo.paesaggio.riva(x, z) < 9
+      if (lago || m > -6 || Math.hypot(gx, gz) > 0.24 || !libero(x, z) || mondo.coperto(x, z) > 0.15 || mondo.paese?.occupato(x, z)) continue
       const g = gatto(); g.position.set(x, altezza(x, z) - 0.08, z)
       g.quaternion.setFromUnitVectors(su, n.set(-gx, 1, -gz).normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(su, Math.atan2(-gz, gx)))
       mondo.scena.add(g); posti.push([x, z]); break cerca
@@ -51,6 +57,19 @@ function parcheggiaGatti(mondo, altezza, libero) {
     return urto(x, z)
   }
   mondo.gatti = posti
+}
+
+/** I massi di paesaggio.js si seminano a riquadri: da quelli nuovi si tolgono i sassi caduti nei posti di gioco. */
+function senzaMassi(mondo, spazi) {
+  const P = mondo.paesaggio; if (!P?.semina) return
+  const semina = P.semina.bind(P), fatti = new Map()
+  P.semina = (i, j) => {
+    const chiave = j * 4096 + i; let f = fatti.get(chiave); if (f) return f
+    const g = semina(i, j), out = []
+    for (let k = 0; k < g.length; k += 7) if (!spazi.some(([x, z, r]) => Math.hypot(g[k] - x, g[k + 2] - z) < r + g[k + 3])) out.push(...g.subarray(k, k + 7))
+    f = new Float32Array(out); fatti.set(chiave, f); P.massiPer.set(chiave, f); return f
+  }
+  P.massiPer.clear()
 }
 
 /** Qualche sciatore anche sulle piste delle gare di partenza. */
