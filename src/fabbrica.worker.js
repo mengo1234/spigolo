@@ -6,9 +6,14 @@ import { FOGLI } from './disegni-misure.js'
 
 const fatti = new Map() // quello che serve per i pezzi fini: commesse e volume, finché l'edificio è in giro
 const manda = (o, liste) => postMessage(o, [...new Set(liste.map((a) => a.buffer))])
+/** Il foglio grande, o quello piccolo se non c'è (senza rete i fogli da PC possono mancare). */
+async function prendi(dove, n) {
+  try { const r = await fetch(`${dove}${n}.webp`); if (r.ok) return await r.blob() } catch (e) { if (!dove.endsWith('2k/')) throw e }
+  if (dove.endsWith('2k/')) return prendi(dove.slice(0, -3), n); throw new Error('manca ' + n)
+}
 async function trame(dove, lato) {
   const punti = async (n) => { // la prima riga di una texture è in basso
-    const b = await createImageBitmap(await (await fetch(`${dove}${n}.webp`)).blob(), { resizeWidth: lato, resizeHeight: lato, imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
+    const b = await createImageBitmap(await prendi(dove, n), { resizeWidth: lato, resizeHeight: lato, imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
     const c = new OffscreenCanvas(lato, lato), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(b, 0, 0); b.close(); return new Uint8Array(x.getImageData(0, 0, lato, lato).data.buffer)
   }
   for (let k = 0; k < FOGLI.length; k++) { const [c, r] = await Promise.all([punti(FOGLI[k] + '_c'), punti(FOGLI[k] + '_r')]); manda({ che: 'trama', k, c, r }, [c, r]) }
