@@ -97,7 +97,7 @@ def coperta(pz,A,B,raggio,alto,mat,passo,seme,soglia=0.0,sfrangia=0.55,vuoti=0.0
     a=idx[:-1,:-1]; b=idx[1:,:-1]; c=idx[1:,1:]; d=idx[:-1,1:]; ok=(a>=0)&(b>=0)&(c>=0)&(d>=0)&(vivo[:-1,:-1]|vivo[1:,:-1]|vivo[1:,1:]|vivo[:-1,1:])
     if ok.any(): pz.metti(V,np.stack((a[ok],b[ok],c[ok],d[ok]),1),mat,True)
 
-def ramo_abete(seme,neve=1.0,fine=1.0,pende=0.5,curva=None,largo=0.36,cima=False,passo=0.0062,vuoti=0.34,folto=1.0):
+def ramo_abete(seme,neve=1.0,fine=1.0,pende=0.5,curva=None,largo=0.36,cima=False,passo=0.0062,vuoti=0.34,folto=1.0,rametti=0.0):
     """Un ramo lungo 1 verso +y. pende: quanto i rametti minori ricadono. curva(t): quota lungo il ramo."""
     R=random.Random(seme); N=np.random.RandomState(seme); pz=Pezzo(); curva=curva or (lambda t:0.0)
     vm=[pz.materiale(mat('v%d'%i,c,0.6,0.10)) for i,c in enumerate(VERDI_ABETE)]; legno=pz.materiale(mat('legno',(0.055,0.032,0.019),0.9,0.08)); bianco=pz.materiale(mat('neve',(0.80,0.86,0.95),0.8,0.14))
@@ -107,7 +107,7 @@ def ramo_abete(seme,neve=1.0,fine=1.0,pende=0.5,curva=None,largo=0.36,cima=False
         SA.append(a); SB.append(b); SR.append((r0,r1,lun)); 
         if neva>0: NA.append(a); NB.append(b); NR.append(neva)
     asse=[np.array((0.012*math.sin(t*5+seme),-0.5+t,curva(t))) for t in np.linspace(0,0.985,15)]
-    for i in range(14): t=i/14; tratto(asse[i],asse[i+1],0.0085*(1-t*0.75),0.0085*(1-(t+0.07)*0.75),0.040/fine*(1-0.25*t),0.052*(1-0.42*t))
+    for i in range(14): t=i/14; tratto(asse[i],asse[i+1],0.0085*(1-t*0.75),0.0085*(1-(t+0.07)*0.75),0.040/fine*(1-0.25*t),0.042*(1-0.55*t))
     def punto(t): k=min(13.999,max(0,t*14)); i=int(k); return asse[i]+(asse[i+1]-asse[i])*(k-i)
     quanti=int(15*(1+0.25*(fine-1)))
     for i in range(quanti):
@@ -117,13 +117,13 @@ def ramo_abete(seme,neve=1.0,fine=1.0,pende=0.5,curva=None,largo=0.36,cima=False
             L=largo*sag*R.uniform(0.82,1.12)*(1.0 if not cima else 0.8)+0.035; ang=math.radians(R.uniform(44,60)-16*tt); d=np.array((s*math.sin(ang),math.cos(ang),0.0)); prec=a; pezzi=4
             for k in range(1,pezzi+1):
                 u=k/pezzi; q=a+d*L*u+np.array((0,0,giu(L*u,t)*1.0+R.uniform(-.006,.006))); d=d+np.array((0,0.10,0)); 
-                tratto(prec,q,0.0036*(1.2-u*0.8),0.0036*(1-u*0.8),0.034/fine*(1-0.2*u),0.034*(1-0.45*u)*(1 if R.random()<0.9 else 0)); 
+                tratto(prec,q,0.0036*(1.2-u*0.8),0.0036*(1-u*0.8),0.034/fine*(1-0.2*u),0.029*(1-0.62*u)*(1 if k<4 else 0)); 
                 nn=2 if L>0.09 else 1
                 for h in range(nn):
                     for lato in (-1,1):
                         if R.random()<0.12: continue
                         g=math.atan2(d[0],d[1])+lato*math.radians(R.uniform(32,52)); l2=L*0.34*(1.1-u*0.62)*R.uniform(0.7,1.2); o=prec+(q-prec)*(h+R.random()*0.8)/nn
-                        e=o+np.array((math.sin(g)*l2,math.cos(g)*l2,-pende*l2*R.uniform(0.35,1.5))); tratto(o,e,0.0016,0.0009,0.028/fine,0.019*(1 if R.random()<0.55 else 0))
+                        e=o+np.array((math.sin(g)*l2,math.cos(g)*l2,-pende*l2*R.uniform(0.35,1.5))); tratto(o,e,0.0016,0.0009,0.028/fine,0.022 if R.random()<rametti else 0)
                 prec=q
     A=np.array(SA); B=np.array(SB); r=np.array(SR); pz.stecco(A,B,r[:,0],r[:,1],legno,4)
     L=np.linalg.norm(B-A,axis=1); n=np.maximum(3,(L*760*fine*folto).astype(int)); k=np.repeat(np.arange(len(A)),n); t=N.rand(len(k)); P=A[k]+(B[k]-A[k])*t[:,None]; D=(B-A)/L[:,None]; D=D[k]
@@ -131,7 +131,7 @@ def ramo_abete(seme,neve=1.0,fine=1.0,pende=0.5,curva=None,largo=0.36,cima=False
     # le punte dell'anno sono più chiare
     chiaro=(t>0.7)&(N.rand(len(k))<0.5); m=np.where(chiaro,N.randint(2,4,len(k)),N.randint(0,5,len(k)))
     pz.aghi(P,d,r[k,2]*N.uniform(0.65,1.15,len(k)),0.0021/fine**0.5,m)
-    if neve>0: coperta(pz,np.array(NA)+(0,0,0.012),NB,np.array(NR)*neve,0.024*neve**0.5,bianco,passo,seme*3+1,sfrangia=1.05,vuoti=vuoti,scala=passo/0.0052)
+    if neve>0: coperta(pz,np.array(NA)+(0,0,0.002),NB,np.array(NR)*neve,0.013*neve**0.5,bianco,passo,seme*3+1,sfrangia=0.95,vuoti=vuoti,scala=passo/0.0026)
     return pz
 
 def foto(sc,nome,w,h,scala,cartella,fianco=None,da=None):
@@ -158,12 +158,12 @@ def fusto(alto,r,storto=0.0,seme=1,col=(0.105,0.072,0.052)):
     posa(pz.maglia()); return P
 
 # ───────── Le sagome intere: alte 1, da z=0
-def sagoma_abete(sc,neve=0.13,strati=36,raggio=0.196,piede=0.085,seme=5,giro=8):
+def sagoma_abete(sc,neve=0.30,strati=36,raggio=0.196,piede=0.085,seme=5,giro=8):
     R=random.Random(seme)
     # rami di quattro età: in basso ricadono e risalgono in punta, in alto puntano in su
     famiglie=[]
     for f,(pende,c) in enumerate(((0.95,lambda t:0.10*t-0.46*t*t+0.20*t**3),(0.8,lambda t:0.12*t-0.34*t*t+0.13*t**3),(0.55,lambda t:0.16*t-0.20*t*t+0.06*t**3),(0.3,lambda t:0.34*t-0.18*t*t))):
-        famiglie.append([ramo_abete(seme*10+f*5+k,neve,1.1,pende,c,largo=0.40,vuoti=0.68).maglia() for k in range(3)])
+        famiglie.append([ramo_abete(seme*10+f*5+k,neve,1.1,pende,c,largo=0.40,passo=0.0030,vuoti=0.30).maglia() for k in range(3)])
     fusto(1.0,0.0135)
     for i in range(strati):
         t=i/(strati-1); L0=raggio*(1-t)**0.86+0.016; z=piede+(0.965-piede)*t**0.93
@@ -179,7 +179,7 @@ def sagoma_abete(sc,neve=0.13,strati=36,raggio=0.196,piede=0.085,seme=5,giro=8):
 def ramo_larice(seme,neve=1.0,fine=1.0,pende=0.25,curva=None,passo=0.0045):
     """Ramo nudo d'inverno: rametti sottili color paglia, coi brachiblasti appena accennati."""
     R=random.Random(seme); N=np.random.RandomState(seme); pz=Pezzo(); curva=curva or (lambda t:0.0)
-    L4=[pz.materiale(mat('l%d'%i,c,0.85,0.10)) for i,c in enumerate(((0.150,0.098,0.050),(0.215,0.145,0.072),(0.285,0.200,0.100),(0.110,0.076,0.048)))]; bianco=pz.materiale(mat('neve',(0.80,0.86,0.95),0.8,0.14))
+    L4=[pz.materiale(mat('l%d'%i,c,0.85,0.10)) for i,c in enumerate(((0.140,0.108,0.078),(0.195,0.155,0.112),(0.250,0.205,0.152),(0.100,0.080,0.062)))]; bianco=pz.materiale(mat('neve',(0.80,0.86,0.95),0.8,0.14))
     A=[];B=[];r0=[];r1=[];NA=[];NB=[];NR=[]
     def linea(a,d,L,r,pezzi,neva,livello,ricade):
         prec=a; 
@@ -267,6 +267,14 @@ def cespuglio(sc):
     for i in range(3): s=m==i; pz.stecco(A[s],B[s],r0[s],r1[s],L3[i],5)
     a=np.array(S[0])+(0,0,0.004);b=np.array(S[1])+(0,0,0.004);g=np.random.RandomState(4).rand(len(a))<0.45;pz.stecco(a[g],b[g],0.0052,0.0030,bianco,6); posa(pz.maglia())
 
+def erba(sc):
+    """Un ciuffo d'erba secca d'alta quota: fili color paglia piegati dal vento, che bucano la neve sottile."""
+    R=random.Random(23); pz=Pezzo(); L=[pz.materiale(mat('e%d'%i,c,0.9,0.10)) for i,c in enumerate(((0.23,0.165,0.085),(0.31,0.235,0.130),(0.16,0.115,0.062),(0.38,0.30,0.18)))]
+    for i in range(150):
+        a=R.uniform(0,6.283); q=0.17*math.sqrt(R.random()); p=np.array((q*math.cos(a)-0.13,q*math.sin(a),-0.03)); d=np.array((math.cos(a)*q*2.6+0.12+R.uniform(-.25,.25),math.sin(a)*0.3,1.0)); d/=np.linalg.norm(d); l=R.uniform(0.35,0.98); m=L[R.randrange(4)]
+        for k in range(5): e=p+d*l/5; pz.stecco(p,e,0.0085*(1-k*0.17),0.0085*(1-(k+1)*0.17),m,3); p=e; d=d+np.array((0.06,0,-0.13)); d/=np.linalg.norm(d)
+    posa(pz.maglia())
+
 # ───────── Dalle foto all'atlante
 def dilata(a,giri=20):
     """Riempie di colore i punti trasparenti vicini al disegno, così da lontano i bordi non sbiancano."""
@@ -316,20 +324,22 @@ def fai(nome,w,h,scala,cosa,**k):
     sc=scena('fianco' in k); cosa(sc); print('foto',nome,flush=True); return foto(sc,nome,w,h,scala,tmp,**k)
 fuori=lambda *p:(lambda sc:posa(ramo_abete(*p[:1],**p[1]).maglia()))
 # il lato lungo dell'inquadratura vale `scala`
-RAMO=fai('ramo',640,1024,1.03,fuori(7,dict(neve=0.33,pende=0.25,passo=0.0026,largo=0.285,vuoti=0.56)))
-SOTTO=fai('sotto',320,512,1.03,lambda sc:posa(ramo_abete(7,neve=0,pende=0.25,largo=0.285,folto=0.55).maglia(),Matrix.Rotation(math.pi,4,'Y')))[:,::-1]
+RAMO=fai('ramo',640,1024,1.03,fuori(7,dict(neve=0.17,pende=0.25,passo=0.0014,largo=0.285,vuoti=0.40,rametti=0.28)))
+SOTTO=fai('sotto',320,512,1.03,lambda sc:posa(ramo_abete(7,neve=0,pende=0.25,largo=0.285,folto=0.26).maglia(),Matrix.Rotation(math.pi,4,'Y')))[:,::-1]
 ABETE=fai('abete',448,1024,1.05,lambda sc:sagoma_abete(sc),fianco=0.505)
 CEMBRO=fai('cembro',448,576,1.04,lambda sc:sagoma_cirmolo(sc),fianco=0.50)
 CIUFFO=fai('ciuffo',448,448,1.02,ciuffi,da=((0,-4.2,2.4),(math.radians(60),0,0)))
-RLARICE=fai('rlarice',256,512,1.02,lambda sc:posa(ramo_larice(11,0.62,passo=0.002).maglia()))
+RLARICE=fai('rlarice',256,512,1.02,lambda sc:posa(ramo_larice(11,0.36,passo=0.0016).maglia()))
 LARICE=fai('larice',448,1024,1.05,lambda sc:sagoma_larice(sc),fianco=0.505)
-PICCOLO=fai('piccolo',448,512,1.10,lambda sc:sagoma_abete(sc,0.30,17,0.33,0.0,8,8),fianco=0.52)
+PICCOLO=fai('piccolo',448,512,1.10,lambda sc:sagoma_abete(sc,0.32,17,0.33,0.0,8,8),fianco=0.52)
 CESP=fai('cespuglio',512,512,1.16,cespuglio,fianco=0.52)
+
+ERBA=fai('erba',128,160,1.04,erba,fianco=0.49)
 
 A=np.zeros((1536,2048,4),np.float32)
 def metti(im,x,y,giri=20): h,w=im.shape[:2]; A[y:y+h,x:x+w]=orlo(dilata(im,giri)) if giri else im
 metti(RAMO,0,0); metti(ABETE,640,0); metti(CEMBRO,1088,0); metti(CIUFFO,1088,576); metti(LARICE,1536,0,10); metti(RLARICE,1664,1024,10)
-metti(SOTTO,0,1024); metti(PICCOLO,320,1024); metti(CESP,768,1024,10); metti(corteccia(),1280,1024,0); metti(neve_piatta(128,128),1536,1024,0)
+metti(SOTTO,0,1024); metti(PICCOLO,320,1024); metti(CESP,768,1024,10); metti(corteccia(),1280,1024,0); metti(neve_piatta(128,128),1536,1024,0); metti(ERBA,1536,1160,8)
 im=bpy.data.images.new('atlante',2048,1536,alpha=True)
 im.pixels.foreach_set(A[::-1].ravel()); im.filepath_raw=OUT; im.file_format='WEBP'
 bpy.context.scene.render.image_settings.quality=82
