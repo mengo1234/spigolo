@@ -19,6 +19,8 @@ export const COPIONI = {
   'curve ferme': { sec: 15, copione: c('const v=gradini([0,10,-10,20,-20,28,-28,20,-20],1.2),g=gradini([0,1,1,1,1,1,1,0,0],1.2);return{piega:50,spigolo:v,angolazione:v*0.7*g}') },
   'un piede': { sec: 17, copione: c('const v=gradini([0,0.06,0,-0.06,0,0.12,0,-0.12,0,0.25,0,-0.25],1.05,0.25);return{piega:45,alzaS:Math.max(0,v),alzaD:Math.max(0,-v)}') },
   braccia: { sec: 12, copione: c('const k=onda(0.8);return{piega:45,braccia:{sopraS:[-0.42,-0.6+0.4*k,0.46],sottoS:[0.02,0.12+0.5*k,0.9],sopraD:[0.42,-0.6-0.4*k,0.46],sottoD:[-0.02,0.12-0.5*k,0.9]}}') },
+  // otto lanci, una mano e poi l'altra: caricata in alto, scatto in due decimi, ritorno
+  lanci: { sec: 21, copione: c('const i=Math.floor(t/2),u=t-i*2,l=i%2?"S":"D",sg=i%2?-1:1,K=[[0,0.42,-0.78,0.46,-0.02,0.12,0.99],[0.3,0.42,-0.78,0.46,-0.02,0.12,0.99],[0.5,0.75,0.4,-0.35,0.1,0.97,-0.2],[0.95,0.75,0.4,-0.35,0.1,0.97,-0.2],[1.02,0.6,0.35,0.5,0.05,0.6,0.8],[1.09,0.3,0,0.95,0,-0.1,1],[1.16,0.12,-0.6,0.8,0,-0.65,0.75],[1.5,0.12,-0.6,0.8,0,-0.65,0.75],[1.75,0.42,-0.78,0.46,-0.02,0.12,0.99],[9,0.42,-0.78,0.46,-0.02,0.12,0.99]];let j=0;while(u>=K[j+1][0])j++;const a=K[j],b=K[j+1],k=(u-a[0])/(b[0]-a[0]),q=a.map((v,n)=>v+(b[n]-v)*k),B={...SU};if(i<8){B["sopra"+l]=[q[1]*sg,q[2],q[3]];B["sotto"+l]=[q[4]*sg,q[5],q[6]]}return{piega:45,braccia:B}') },
   testa: { sec: 12, copione: c('return{piega:45,testaG:30*onda(0.5)}') },
   salto: { sec: 10, copione: c('const u=(t%1.5)-0.8,v=u>0&&u<0.42?0.2*4*(u/0.42)*(1-u/0.42):0;return{piega:u<0&&u>-0.3?50+20*liscia(-0.3,-0.1,u):v>0?15:45,y:v}') },
   esce: { sec: 14, condizioni: { dist: 2.6 }, copione: c('const x=2.3*liscia(1,2.2,t)-2.3*liscia(3.4,4.6,t)-1.35*liscia(6,7,t)+1.35*liscia(8,9,t);return{piega:45,x}') },

@@ -52,7 +52,7 @@ const filoMondo = (i) => { const k = i >= 13 && i <= 16 ? [0.7, 15] : [0.39, 15]
 
 // Quanto del ritardo si recupera andando avanti con la velocità. Tutto farebbe rimbalzare lo sciatore quando ti fermi di
 // colpo: di lato la lettura è più pulita e si osa di più che in su e in giù.
-const ANTICIPO = 130, OSA = { x: 0.6, y: 0.4, mondo: 0.4 }
+const ANTICIPO = 130, OSA = { x: 0.45, y: 0.3, mondo: 0.3 }
 
 export class Corpo {
   constructor() { this.fili = null; this.t = null; this.dritto = null; this.sci = null; this.scambi = 0 }

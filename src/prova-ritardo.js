@@ -25,7 +25,7 @@ export class ProvaRitardo {
       `Riconoscimento: ${t(T.lettura)} ms (${P.delegato})`,
       `Ritorno: ${t(T.ritorno)} ms · disegno: ${t(1000 / this.quadro)} al secondo`,
       `Dallo scatto allo schermo: circa ${t(schermo)} ms`,
-      `Di cui recuperati prevedendo: circa ${t(Math.min(130, this.eta) * 0.5)} ms`,
+      `Di cui recuperati prevedendo: circa ${t(Math.min(130, this.eta) * 0.4)} ms`,
     ].join('\n')
   }
 }

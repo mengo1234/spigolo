@@ -15,7 +15,7 @@ const riga = (n, testo, ok = true) => { if (!ok) no++; console.log(`${ok ? '   '
 const PIEGA = [(m) => m.piegaPosa ?? (m.piegaS + m.piegaD) / 2, (v) => (v.piegaS + v.piegaD) / 2], INCLINA = [(m) => m.gambe, (v) => v.gambe]
 const confronta = (n, [f, g], da = INIZIO + 600, fino = 1e9) => { const r = fai(n); if (!r) return null; return K.sfasamento(r.T.righe.map((q) => [q.t, g(q.vero)]), r.out.map(([t, m]) => [t, f(m)]), da, fino) }
 console.log(`Movimento continuo (ritardo della macchina: ${ritardo} ms)`)
-for (const [n, q, L, C] of [['piega ±22', PIEGA, 45, 0.97], ['piega ±6', PIEGA, 60, 0.95], ['piega ±3', PIEGA, 80, 0.88], ['inclina ±22', INCLINA, 45, 0.98], ['inclina ±8', INCLINA, 45, 0.97], ['inclina ±3', INCLINA, 60, 0.95]]) {
+for (const [n, q, L, C] of [['piega ±22', PIEGA, 45, 0.97], ['piega ±6', PIEGA, 60, 0.95], ['piega ±3', PIEGA, 80, 0.88], ['inclina ±22', INCLINA, 60, 0.98], ['inclina ±8', INCLINA, 45, 0.97], ['inclina ±3', INCLINA, 60, 0.95]]) {
   const s = confronta(n, q); if (s) { R[n] = s; riga(n, `ritardo ${String(s.L).padStart(4)} ms   somiglianza ${s.c.toFixed(3)}   ampiezza ×${s.guadagno.toFixed(2)}`, Math.abs(s.L) <= L && s.c >= C) }
 }
 console.log('Scatti di pochi gradi: quando si vede metà del movimento, rispetto a quando l’hai fatto')
@@ -51,6 +51,11 @@ if (!breve) {
     riga('un piede alzato', `riconosciuto ${giusti}/${tanti}, per sbaglio ${falsi}/${fermi}`, giusti > tanti * 0.95 && !falsi) } }
   { const r = fai('salto'); if (r) { const { Salto } = await import('../src/salto.js'), c = r.corpo, j = new Salto(c.dritto); let n = 0; for (const [t, m, l] of r.misure) if (l && t > INIZIO && j.passo(c.grezze(l), t) === 'stacco') n++; riga('salti veri', `${n} su 4`, n === 4) } }
   { const r = fai('piega ±22'); if (r) { const { Salto } = await import('../src/salto.js'), c = r.corpo, j = new Salto(c.dritto); let n = 0; for (const [t, m, l] of r.misure) if (l && t > INIZIO && j.passo(c.grezze(l), t) === 'stacco') n++; riga('piegarsi non è un salto', `${n}`, n === 0) } }
+  if (existsSync(file('lanci'))) { const { Gesti } = await import('../src/gesti.js'), T = leggiNastro(file('lanci')), esiti = [] // con letture più rade, come su un telefono lento
+    for (const ogni of [1, 2, 3]) { const righe = T.righe.filter((q, i) => q.t < INIZIO || i % ogni === 0), r = K.replica({ ...T, righe }, M, { ritardo }), G = new Gesti(), presi = new Set(); let falsi = 0
+      for (const [t, m] of r.misure) { if (!m || t < INIZIO) continue; const e = G.leggi(m, 'lancio'); if (!e) continue; const k = Math.floor((t - INIZIO) / 2000), u = (t - INIZIO) % 2000; if (k < 8 && u > 900 && u < 1700 && e.mano === (k % 2 ? 'S' : 'D') && !presi.has(k)) presi.add(k); else falsi++ }
+      esiti.push([presi.size, falsi]) }
+    riga('lanci a 30, 15, 10 letture', esiti.map(([a, f]) => `${a}/8, falsi ${f}`).join('   '), esiti.every(([a, f]) => a === 8 && !f)) }
   { const r = fai('copre e torna'); if (r) { const k = r.misure.filter(([t]) => t > INIZIO + 3000 && t < INIZIO + 6000), altro = k.filter(([, m]) => m).length, torna = r.misure.find(([t, m]) => t > INIZIO + 6300 && m)?.[0]; riga('esci, c’è un altro dietro', `lo segue in ${altro}/${k.length} letture; ti ritrova ${torna - INIZIO - 6600 > 0 ? Math.round(torna - INIZIO - 6600) + ' ms dopo che sei al tuo posto' : 'mentre rientri'}`, !altro && torna < INIZIO + 7600) } }
   console.log('Corpi e riprese diversi: ±6° di ginocchia, ±8 di spigolo, poi tutto insieme')
   for (const n of ['misto', 'misto 60', 'bambino', 'alto e largo', 'a 2 metri', 'a 4 metri', 'di sbieco', 'buio', 'vestiti larghi', 'telefono a terra']) {
