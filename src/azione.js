@@ -101,7 +101,7 @@ export class Azione {
     // i gesti del corpo diventano gli stessi comandi del joystick
     if (this.gestiAccesi && S.m?.braccia && this.armi.arma && !this.giochi.cubi.ho?.gesto) for (const c of this.fucile.leggi(S.m)) { if (c.che === 'mira') { if (c.giu !== this.miraCorpo || c.giu) vivo.manda('comando', c); this.miraCorpo = c.giu } else vivo.manda('comando', c) }
     d.vesti ??= (p) => { this.armi.vesti(p); this.granate.vesti(p); this.carabinieri.vesti?.(p) }
-    if (d.regia && !d.regia.azione) { const prima = d.regia; d.regia = (p, m) => { prima(p, m); this.armi.regia(d, p, m); this.carabinieri.regia?.(d, p, m) }; d.regia.azione = true }
+    if (d.regia && !d.regia.azione) { const prima = d.regia; d.regia = (p, m) => { prima(p, m); this.armi.regia(d, p, m); this.carabinieri.regia?.(d, p, m) }; d.regia.azione = true; d.regia.palco = prima.palco }
     if (this.fatto) { this.armi.bloccate = this.carabinieri.occupato; this.armi.passo(S, dt, this.scena, this.carabinieri.lista); this.granate.passo(S, dt, this.scena, this, (!this.armi.arma || this.armi.uso === 'lancio' || this.armi.kk < 0.05) && !this.giochi.cubi.ho); if (this.armi.mirino && this.granate.k > 0.3) this.armi.mirino.visible = false }
     d.zoom = this.armi.zoom + (this.carabinieri.zoom ?? 0)
     // le tue ferite: gocce mentre scii, poi il fiato torna
