@@ -46,7 +46,7 @@ export function vesti(tipo, seme, senza = {}) {
   if (cappello === 'marmotta') { const i = capi.findIndex((x) => x.n.startsWith('testa')); capi.splice(i, 1); const j = capi.findIndex((x) => x.n === 'barbone'); j >= 0 && capi.splice(j, 1) }
   if (donna && cappello && cappello !== 'fascia' && ['corti', 'ricci'].includes(chioma)) chioma = r.uno(['coda', 'lunghi'])   // sotto il berretto i capelli si vedono uscire
   num[1][3] = chioma === 'lunghi' ? 0 : chioma === 'coda' ? .62 : chioma === 'ricci' ? .56 : chioma === 'corti' || cappello ? .5 : 0
-  num[1][4] = casco ? 1 : cappello && cappello !== 'fascia' ? .75 : 0
+  num[1][4] = casco ? 1 : cappello === 'fascia' ? (bimbo ? .4 : .3) : cappello ? .75 : 0
   if (chioma && !casco && !(cappello && ['corti', 'ricci'].includes(chioma) && cappello !== 'fascia')) c(chioma, P.capelli, D.capelli); if (cappello) c(cappello, P.cappello, cappello === 'marmotta' ? D.muso : cappello === 'colbacco' ? D.pelliccia : cappello === 'tirolese' ? D.feltro : cappello === 'corna' ? D.feltro : D.liscio)
   if (cappello && cappello !== 'fascia') for (const x of capi) if (x.n === 'coda') x.cala = 1
   return { tipo, seme, capi, forma, scala, tinte, num, bambino: bimbo, donna, eta, cappello, casco, chioma, nudo }
