@@ -103,13 +103,16 @@ def grinza(p,ang,fitto,lungo,seme):
     c,s=math.cos(ang),math.sin(ang); u=p[0]*c+p[2]*s; v=-p[0]*s+p[2]*c
     n=noise.noise(Vector((u*lungo+seme,v*fitto+0.7*noise.noise(Vector((u*5,v*5,seme))),p[1]*4+seme)))
     return max(0,1-abs(n)*3.1)**1.7
+def taglio(z):
+    """Dove corre la cucitura fra il telo centrale e quello di fianco: stringe in vita (uguale in atleta.js)."""
+    return 0.092-0.03*math.exp(-((z-(sz-0.40))/0.13)**2)+0.045*liscia(sz-0.3,sz-0.08,z)
 def drappo(p):
     """Le pieghe del busto: tirano dalle ascelle verso il fianco opposto e si ammucchiano sopra l'elastico."""
     x,f,z=p; ax=abs(x); s=1 if x>0 else -1; b=1-liscia(sx-0.03,sx+0.02,ax)
     if b<=0: return 0
     k=b*liscia(orlo+0.03,orlo+0.09,z)*(1-liscia(sz-0.16,sz-0.09,z)); basso=liscia(orlo+0.03,orlo+0.06,z)*(1-liscia(orlo+0.1,orlo+0.22,z))*b
     lato=0.45+0.55*liscia(0.02,0.12,ax); schiena=1.0 if f<J['Spine1'][1] else 0.6
-    return k*lato*schiena*(0.0052*grinza(p,s*0.75,15,3.2,41)+0.0026*grinza(p,s*0.35,24,5,43))+basso*(0.0046*grinza(p,s*0.12,26,6,47)-0.0012)
+    return k*lato*schiena*(0.0078*grinza(p,s*0.75,12,2.8,41)+0.0036*grinza(p,s*0.35,21,4.5,43))+basso*(0.0072*grinza(p,s*0.12,23,5,47)-0.0016)
 def gamba_molle(p):
     x,f,z=p; s=1 if x>0 else -1
     alto=liscia(kz+0.05,kz+0.13,z)*(1-liscia(hz-0.03,hz+0.03,z)); basso=liscia(az+0.12,az+0.17,z)*(1-liscia(kz-0.09,kz-0.03,z))
@@ -154,6 +157,12 @@ def fine_giac(p):
     x,f,z=p; ax=abs(x); orlo=pz-0.062; d=stoffa(p,0.55)
     busto=1-liscia(sx-0.02,sx+0.035,ax)
     giogo=sz-0.115
+    # il carre' e' un telo cucito sopra: fa gradino e ombra; i teli di fianco hanno la nervatura della cucitura nastrata
+    if ax<sx+0.01:
+        yl=sz-(0.108 if f>J['Spine1'][1] else 0.074)+max(0,ax-0.05)*0.34-max(0,ax-0.095)*0.5
+        d+=0.0055*liscia(yl-0.004,yl+0.002,z)*(1-liscia(yl+0.03,yl+0.09,z))-0.003*solco(z-yl+0.006,0.004)
+        t=ax-taglio(z)
+        if z<yl: d+=0.0034*solco(t+0.007,0.0042)-0.0042*solco(t,0.0026)
     # guscio da sci: liscio, con poche cuciture dei pannelli (in vita dietro e ai fianchi) e pieghe larghe
     if busto>0 and z<giogo-0.012:
         d+=busto*0.0007*rumore(p,11,17,11)
@@ -165,7 +174,6 @@ def fine_giac(p):
     if z>sz-0.15: d+=cucitura((z-(sz+0.052-(ax-0.055)*(0.175/(sx-0.055))))*0.72,x+f+z)*(1 if 0.05<ax<sx+0.02 else 0)
     d+=piegoline(p,(sx*(1 if x>0 else -1),J['Spine2'][1],sz-0.12),0.05,0.028,0.0026,1.2*(1 if x>0 else -1),17)
     d+=piegoline(p,(0.1*(1 if x>0 else -1),J['Spine1'][1]+0.05,pz+0.12),0.07,0.045,0.0024,0.35*(1 if x>0 else -1),19)
-    if f<J['Spine1'][1] and ax<sx-0.02 and z<sz-0.115: d+=cucitura(ax-(0.11+0.05*max(0,z-pz-0.05)),z)   # due tagli sulla schiena
     # cerniera centrale con denti e tiretto
     if f>J['Spine1'][1]:
         d+=0.0032*solco(ax-0.011,0.004)-0.0016*solco(x,0.006)+0.0022*solco(x,0.0035)*(1 if math.sin(z*2000)>0 else 0)
@@ -244,8 +252,8 @@ for z in alte:
         a=float(np.interp(z,[sz-0.05,sz-0.018,sz+0.004,sz+0.024,sz+0.042,sz+0.058,nz],[sx-0.008,sx-0.032,sx*0.75,sx*0.6,sx*0.48,0.087,0.074]))
         k=liscia(sz-0.02,nz,z); fr=fr*(1-k)+0.055*k; die=die*(1-k)+0.065*k
     # vita segnata, sbuffo morbido sopra l'elastico, incavo delle reni: una giacca, non una scatola
-    v=math.exp(-((z-(pz+0.115))/0.075)**2); sb=math.exp(-((z-(orlo+0.062))/0.03)**2)
-    a=a*(1-0.085*v)+0.007*sb; die=die-0.016*v+0.006*sb
+    v=math.exp(-((z-(pz+0.135))/0.095)**2); sb=math.exp(-((z-(orlo+0.05))/0.03)**2); dorsali=math.exp(-((z-(sz-0.17))/0.08)**2)
+    a=a*(1-0.17*v)+0.011*sb+0.008*dorsali; die=die-0.03*v+0.011*sb+0.012*math.exp(-((z-(sz-0.13))/0.09)**2); fr=fr-0.012*v+0.008*sb
     yc=J['Spine1'][1]
     an.append((mondo(0,yc,z),L,F,a,max(0.07,fr-yc),max(0.07,die+yc),0.85))
 giac=[loft(an)]
@@ -279,8 +287,8 @@ def p_giac(p):
     d+=drappo(p)
     yc=J['Spine1'][1]
     if f<yc and ax<sx:   # schiena: scapole in rilievo e solco della colonna
-        d+=0.0055*math.exp(-((ax-0.085)/0.048)**2-((z-(sz-0.11))/0.065)**2)
-        d-=0.004*math.exp(-(x/0.022)**2)*liscia(pz+0.08,pz+0.18,z)*(1-liscia(sz-0.06,sz,z))
+        d+=0.0105*math.exp(-((ax-0.088)/0.045)**2-((z-(sz-0.13)+0.35*(ax-0.088))/0.075)**2)
+        d-=0.0085*math.exp(-(x/0.026)**2)*liscia(pz+0.06,pz+0.18,z)*(1-liscia(sz-0.07,sz,z))
     return d
 pieghe(go_,p_giac); alta(go_,fine_giac); decima(go_,18500)
 
@@ -378,7 +386,7 @@ for tipo in ('OPTIX','CUDA','HIP','ONEAPI'):
             for d in pref.devices: d.use=True
             sc.cycles.device='GPU'; break
     except Exception: pass
-sc.world=bpy.data.worlds.new('w'); sc.world.light_settings.distance=0.03
+sc.world=bpy.data.worlds.new('w'); sc.world.light_settings.distance=0.045
 def immagine(nome,lato,colore):
     i=bpy.data.images.new(nome,lato,lato,alpha=False); i.colorspace_settings.name='Non-Color'; i.generated_color=colore; return i
 IO_=immagine('ao',1024,(1,0,1,1)); IN_=immagine('n',2048,(1,0,1,1))   # magenta = non ancora dipinto
