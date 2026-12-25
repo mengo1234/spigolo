@@ -107,12 +107,17 @@ export class Armi {
     const yaw = this.sx / R, m = (a, b) => a + (b - a) * k
     p.giroSpalle = m(p.giroSpalle ?? 0, -34 - yaw * 0.62); p.testaG = m(p.testaG ?? 0, yaw * 0.95 - 4); p.testaS = m(p.testaS ?? 0, -this.sy / R * 0.8 + 9); p.testaL = m(p.testaL ?? 0, this.gruppo?.userData.grossa ? 6 : 20); p.uovo = (p.uovo ?? 0) * (1 - k); p.spinge = 0; p.bustoAvanti = m(p.bustoAvanti ?? 30, Math.min(p.bustoAvanti ?? 30, 24)); p.punta = null
   }
+  /** Quanto sta dietro il petto un'arma appesa: contro la giacca, o sopra lo zaino che hai adesso (il punto dove lui lega gli sci). */
+  fondo(tu, petto, fronte) {
+    const l = tu.zaino?.visible && tu.zaino.legati; let vuole = 0.255; if (l) { l.updateWorldMatrix(true, false); const q = tu.gruppo.worldToLocal(l.getWorldPosition(this.vz ??= V())).sub(petto); vuole = limita(-q.dot(fronte) + 0.02, 0.255, 0.5) } else if (tu.zaino?.visible) vuole = 0.385
+    this.indietro = this.indietro === undefined ? vuole : this.indietro + (vuole - this.indietro) * 0.12; return this.indietro
+  }
   /** Dentro la posa: mette l'arma sulla schiena o alla spalla e dice alle mani dove stringere. Coordinate dello sciatore. */
   tieni(p, tu, petto, assS, su, fronte) {
     const g = this.gruppo, U = g.userData, kk = this.kk; if (g.parent !== tu.gruppo) tu.gruppo.add(g)
     // sulla schiena: di traverso, la canna oltre la spalla sinistra, di piatto contro la giacca
     const canna = su.clone().multiplyScalar(0.9).addScaledVector(assS, -0.43).normalize(), dietro = fronte.clone().negate(), z = canna.clone().negate(), x = dietro.clone().addScaledVector(z, -dietro.dot(z)).normalize(), y = V().crossVectors(z, x)
-    const qS = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), pS = petto.clone().addScaledVector(su, -0.17).addScaledVector(assS, 0.085).addScaledVector(fronte, (U.grossa ? -0.31 : -0.255) - (tu.zaino?.visible ? 0.13 : 0))
+    const qS = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), pS = petto.clone().addScaledVector(su, -0.17).addScaledVector(assS, 0.085).addScaledVector(fronte, -this.fondo(tu, petto, fronte) - (U.grossa ? 0.055 : 0))
     // alla spalla: il calcio nell'incavo, la canna dove guardi
     const qM = this.qLocale, spalla = petto.clone().addScaledVector(assS, U.grossa ? 0.15 : 0.128).addScaledVector(su, U.grossa ? 0.02 : 0.155).addScaledVector(fronte, 0.1), indietro = V(0, 0, 1).applyQuaternion(qM)
     const pM = spalla.clone().sub(U.calcio ? U.calcio.clone().applyQuaternion(qM) : V()).addScaledVector(indietro, this.rinculo * 0.055)
