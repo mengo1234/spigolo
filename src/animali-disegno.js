@@ -7,7 +7,7 @@ import { OssaturaAli } from './animali-volo.js'
 
 const RIGHE = 80, LARGO = N_OSSA * 3
 /** Fin dove e quanti: i livelli di qualità cambiano questi numeri. */
-export const QUANTI = { gusci: 14, pelo: 13, pelosi: 4, vicini: 42, medi: 130, lontani: 700, ombre: 60 }
+export const QUANTI = { gusci: 14, pelo: 13, pelosi: 4, fitti: 1, fitto: 7, vicini: 42, medi: 130, lontani: 700, ombre: 60 }
 
 const NIENTE = new Float32Array(4)
 let ciocche = null
@@ -54,7 +54,7 @@ const VARIE = 'varying vec3 vPett; varying vec4 vOcchio; varying float vSangue;'
 export class Disegno {
   constructor(scena) {
     this.scena = scena; this.dati = new Float32Array(LARGO * RIGHE * 4); this.tex = new THREE.DataTexture(this.dati, LARGO, RIGHE, THREE.RGBAFormat, THREE.FloatType); this.tex.magFilter = this.tex.minFilter = THREE.NearestFilter; this.tex.needsUpdate = true
-    this.radice = new THREE.Group(); this.radice.name = 'animali'; this.radice.userData.senzaPiede = true; scena.add(this.radice); this.specie = new Map(); this.righe = 0
+    this.radice = new THREE.Group(); this.radice.name = 'animali'; this.radice.userData.senzaPiede = true; scena.add(this.radice); this.specie = new Map(); this.righe = 0; this.accanto = new Float64Array(9).fill(1e9)
     this.U = { uOssa: { value: this.tex }, uCiocche: { value: tramaPelo() }, uBrilla: { value: 0 }, uVento: { value: new THREE.Vector4() } } // uBrilla: di notte gli occhi rimandano la luce
   }
   /** I materiali di una specie: pelle (col pelo solo dipinto) e gusci di pelo. */
@@ -118,23 +118,25 @@ export class Disegno {
       const o = new THREE.Mesh(g, mat); o.frustumCulled = false; o.matrixAutoUpdate = false; o.castShadow = !!ombra; o.receiveShadow = true; o.userData.senzaPiede = true; if (ombra) o.customDepthMaterial = ombra; o.visible = false; this.radice.add(o); return { o, g, chi, fer, n: 0, max: quanti }
     }
     const pelle = this.materiale(F, false), guscio = this.materiale(F, true), om = this.ombra(F)
-    const X = { F, S, O: F.uccello ? new OssaturaAli(F.giunti, S) : new Ossatura(F.giunti, S), livelli: [maglia(0, 12, pelle, om), maglia(1, 40, pelle, om), maglia(2, 60, pelle, null)], gusci: maglia(F.lodGusci ?? 0, 8 * 24, guscio, null) }
+    const X = { F, S, O: F.uccello ? new OssaturaAli(F.giunti, S) : new Ossatura(F.giunti, S), livelli: [maglia(0, 12, pelle, om), maglia(1, 40, pelle, om), maglia(2, 60, pelle, null)], gusci: [maglia(F.lodGusci ?? 0, 4 * 24, guscio, null), maglia(1, 8 * 24, guscio, null)] }
     this.specie.set(F.nome, X); return X
   }
   /** Comincia un quadro: da qui si contano le righe. (x, y, z): vicino a chi guarda, per non perdere decimali. */
-  comincia(x, y, z) { this.righe = 0; this.ox = Math.round(x); this.oy = Math.round(y); this.oz = Math.round(z); this.pelosi = 0; for (const X of this.specie.values()) { for (const L of X.livelli) L.n = 0; X.gusci.n = 0 } }
+  comincia(x, y, z) { this.righe = 0; this.ox = Math.round(x); this.oy = Math.round(y); this.oz = Math.round(z); for (const X of this.specie.values()) { for (const L of X.livelli) L.n = 0; X.gusci[0].n = X.gusci[1].n = 0 }
+    const V = this.accanto; this.primi = (V[QUANTI.fitti - 1] + V[QUANTI.fitti]) / 2; this.secondi = (V[QUANTI.pelosi - 1] + V[QUANTI.pelosi]) / 2; V.fill(1e9) } // chi era più vicino nel fotogramma prima ha la maglia fitta e il pelo
   /** Un animale: corpo già in posa, distanza da chi guarda, tinta (−0,2…0,2), sporco di sangue (0–1). */
   metti(X, corpo, dist, tinta = 0, sporco = 0, fe = NIENTE) {
     if (this.righe >= RIGHE) return false
-    const lod = dist < QUANTI.vicini * 0.5 ? 0 : dist < QUANTI.vicini * 1.6 ? 1 : 2, L = X.livelli[lod]; if (L.n >= L.max) return false
+    const V = this.accanto; for (let i = 0, d = dist; i < V.length; i++) if (d < V[i]) { const q = V[i]; V[i] = d; d = q }
+    const lod = dist < QUANTI.fitto && dist < this.primi ? 0 : dist < QUANTI.vicini * 1.6 ? 1 : 2, L = X.livelli[lod]; if (L.n >= L.max) return false
     const r = this.righe++; corpo.scrivi(this.dati, r * LARGO * 4, this.ox, this.oy, this.oz); L.fer.setXYZW(L.n, fe[0], fe[1], fe[2], fe[3]); L.chi.setXYZW(L.n++, r, 0, tinta, sporco)
-    if (dist < QUANTI.pelo && this.pelosi < QUANTI.pelosi) { this.pelosi++; const n = Math.max(6, Math.round(QUANTI.gusci * (1 - 0.5 * dist / QUANTI.pelo))), G = X.gusci; for (let i = 1; i <= n && G.n < G.max; i++) { G.fer.setXYZW(G.n, fe[0], fe[1], fe[2], fe[3]); G.chi.setXYZW(G.n++, r, i / n, tinta, sporco) } }
+    if (dist < QUANTI.pelo && dist < this.secondi) { const n = Math.max(6, Math.round(QUANTI.gusci * (1 - 0.5 * dist / QUANTI.pelo))), G = X.gusci[lod]; for (let i = 1; i <= n && G.n < G.max; i++) { G.fer.setXYZW(G.n, fe[0], fe[1], fe[2], fe[3]); G.chi.setXYZW(G.n++, r, i / n, tinta, sporco) } }
     return true
   }
   finisci() {
     this.radice.position.set(this.ox, this.oy, this.oz); this.radice.updateMatrixWorld(true)
     const manda = (L) => { L.o.visible = L.n > 0; L.g.instanceCount = L.n; if (L.n) { L.chi.clearUpdateRanges(); L.chi.addUpdateRange(0, L.n * 4); L.chi.needsUpdate = true; L.fer.clearUpdateRanges(); L.fer.addUpdateRange(0, L.n * 4); L.fer.needsUpdate = true; L.o.matrixWorld.copy(this.radice.matrixWorld) } }
-    for (const X of this.specie.values()) { for (let i = 0; i < 3; i++) manda(X.livelli[i]); manda(X.gusci) }
+    for (const X of this.specie.values()) { for (let i = 0; i < 3; i++) manda(X.livelli[i]); manda(X.gusci[0]); manda(X.gusci[1]) }
     if (this.righe) this.tex.needsUpdate = true
   }
 }
