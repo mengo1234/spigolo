@@ -8,6 +8,7 @@ import { Sciatore, posaIdeale } from '../src/sciatore.js'
 import { Banco } from '../src/banco.js'
 import { trame } from '../src/sostanze.js'
 import * as K from '../src/caschi.js'
+import { cappello, CAPPELLI } from '../src/berretti.js'
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76
 const A = { r, scena: new THREE.Scene() }; Aperto.prototype.luci.call(A); Aperto.prototype.cielo.call(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, 0.02, 500), SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
 Object.assign(A.sole.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5 }); A.sole.shadow.camera.updateProjectionMatrix(); A.sole.position.copy(SOLE).multiplyScalar(80)
@@ -22,6 +23,7 @@ window.foglio = (celle, colonne, w, h) => {
   celle.forEach((q, i) => {
     const S = chi[q.chi ?? 'tu']; for (const k in chi) chi[k].gruppo.visible = chi[k] === S; K.BRINA.value = q.brina ?? 0.12
     S.gruppo.rotation.y = (q.gira ?? 0) * Math.PI / 180; S.fine = q.fine ?? 0; S.acconcia({ casco: { tipo: q.casco?.[0] ?? 'monte', colori: q.casco?.[1] ?? {} }, occhiali: q.occhiali === null ? null : { tipo: q.occhiali?.[0] ?? 'sfera', colori: q.occhiali?.[1] ?? {}, dove: q.occhiali?.[2] ?? 'occhi' } })
+    if (q.cappello) { S.testa.remove(...S.capo); S.capo = [cappello(q.cappello[0], q.cappello[1] ?? {}, q.fine ?? 0)]; if (q.occhiali) S.capo.push(K.occhiali(q.occhiali[0], q.occhiali[1] ?? {}, q.fine ?? 0, { casco: null, dove: q.occhiali[2] ?? 'occhi', sopra: 0.013 })); S.testa.add(...S.capo); S.chiaveTesta = '' } // senza casco: berretti, fasce, cappucci
     s.updateMatrixWorld(true); const t = S.testa.getWorldPosition(V()), [az, d, alzo = 0.05, fov = 30, su = -0.02] = q.v, a = (az + 180) * Math.PI / 180; c.fov = fov; c.aspect = w / h; c.updateProjectionMatrix(); c.position.set(t.x + Math.sin(a) * d, t.y + su + alzo * d, t.z + Math.cos(a) * d); c.lookAt(t.x, t.y + su, t.z); A.volta.position.copy(c.position); A.sole.target.position.copy(t); A.sole.position.copy(t).addScaledVector(SOLE, 30); A.sole.target.updateMatrixWorld(); r.render(s, c)
     const X = (i % colonne) * w, Y = Math.floor(i / colonne) * h; g.drawImage(r.domElement, X, Y); if (q.n) { g.font = '600 15px sans-serif'; g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(X, Y + h - 22, g.measureText(q.n).width + 12, 22); g.fillStyle = '#fff'; g.fillText(q.n, X + 6, Y + h - 6) }
   })
@@ -70,8 +72,13 @@ window.incastri = () => {
     for (const k in teste) { let m = 0, dv = ''; const min = raggi([ger[ger.length - 1]], true); for (let i = 0; i < NA * NY; i++) if (min[i] < 9 && teste[k][i] - min[i] > m) { m = teste[k][i] - min[i]; dv = `${Math.round(angolo(Math.floor(i / NY)) * 57.3)}° y ${mm(Y0 + (i % NY) * PASSO)}` } quante++; if (m > 0.0005) out.push(`${o} su ${k}: la lente entra nel viso di ${mm(m)} mm a ${dv}`) }
     quante++; if (dentro > 0.0015) out.push(`${o} con ${t}: entra nel casco di ${mm(dentro)} mm a ${dd}`); if (aperto > 0.011) out.push(`${o} con ${t}: fronte scoperta di ${mm(aperto)} mm`)
   }
+  // berretti, fasce, cappellini e cappucci: la testa non deve bucarli (h: da che quota in su devono coprire, davanti, ai lati e dietro)
+  for (const t in CAPPELLI) if (t !== 'fascia') { const g = cappello(t, {}, 0), R = raggi(maglieDi(g).slice(0, 1)); for (const k in teste) { let peggio = 0, dove = ''
+    for (let i = 0; i < NA; i++) { const a = angolo(i), q = Math.abs(a), giu = t === 'cappuccio' ? (q < 1.3 ? 9 : -0.05) : t === 'cappellino' ? (q > 2.6 ? 0.055 : 0.045) : q < 0.6 ? 0.03 : 0.022; for (let j = 0; j < NY; j++) { const y = Y0 + j * PASSO; if (y < giu || y > 0.088 || !R[i * NY + j]) continue; const s_ = teste[k][i * NY + j] - R[i * NY + j]; if (s_ > peggio) { peggio = s_; dove = `${Math.round(a * 57.3)}° y ${mm(y)}` } } }
+    quante++; if (peggio > 0.0005) out.push(`${t} su ${k}: la testa esce di ${mm(peggio)} mm a ${dove}`) } }
   return { quante, out }
 }
+window.costoCappelli = () => Object.fromEntries(Object.keys(CAPPELLI).map((t) => [t, [0, 1, 2].map((d) => { let n = 0; cappello(t, {}, d).traverse((o) => { if (o.isMesh) n += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 }); return n }).join('/')]))
 /** Le fotografie dell'armadio: un quadretto per capo, in fila, senza sfondo. */
 window.ritratti = async (lato = 144) => {
   const { ARMADIO } = await import('../src/progressi.js'), { vesti } = await import('../src/guardaroba.js'), tutti = [...ARMADIO.testa, ...ARMADIO.occhiali], F = document.createElement('canvas'), g = F.getContext('2d'); F.width = lato * tutti.length; F.height = lato; r.setPixelRatio(1); r.setSize(lato * 3, lato * 3, false)

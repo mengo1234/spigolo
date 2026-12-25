@@ -2,6 +2,10 @@
 // da appendere alla testa: origine al centro della testa, il viso guarda −z, misure in metri. dettaglio: 0 da vicino, 1 a media distanza, 2 da lontano.
 // Il guscio ha uno spessore vero e le prese d'aria sono buchi: sotto si vede l'imbottitura. Vernici, disegni, graffi e adesivi stanno su una tela
 // per casco; gomma, stoffa, spugna e fibbie sono le sostanze di sostanze.js. Così un casco costa due chiamate di disegno, gli occhiali altre due.
+// ── Per gli altri file (firme stabili) ──
+//   abbina(n, { bimbo })                                     → { casco, occhiali } che stanno bene insieme, sempre gli stessi per lo stesso n
+//   vestiTesta(abbina(n), { larga, dettaglio, davanti })     → gruppo già a misura: larga = larghezza della testa (adulto 0.15–0.16), davanti = 1 se il viso guarda +z
+//   testaLeggera(abbina(n), { larga, lod }) in src/folla.js  → una geometria sola per chi è lontano (circa 290 o 56 triangoli), col materiale materialeGente
 import * as THREE from 'three'
 import { Banco, caso } from './banco.js'
 import { sostanza, tipografia } from './sostanze.js'
@@ -357,7 +361,7 @@ function contorno(O) {
 
 /** Occhiali o maschera. tipo: una chiave di OCCHIALI. colori: { telaio, fascia, scritta, lente: { colori, velo, specchio, fondo } }.
  *  dove: 'occhi', 'casco' (alzati) o 'collo'; casco: la forma su cui gira l'elastico (null = testa senza casco). */
-export function occhiali(tipo = 'sfera', colori = {}, dettaglio = 0, { casco: su = 'monte', dove = 'occhi' } = {}) {
+export function occhiali(tipo = 'sfera', colori = {}, dettaglio = 0, { casco: su = 'monte', dove = 'occhi', sopra = 0 } = {}) {
   const O = OCCHIALI[tipo] ?? OCCHIALI.sfera, grado = 2 - dettaglio, F = forma(su ?? 'monte'), G = new THREE.Group(), B = new Banco(grado)
   const C = { telaio: O.cuoio ? '#5b3318' : '#16191d', fascia: O.cuoio ? '#4a2a14' : '#1b1f25', scritta: '#f4f6f8', filo: '#ff7a18', ...colori }, L = { colori: O.colori, velo: O.velo ?? 0.94, specchio: O.specchio ?? 1, fondo: O.tinta ?? '#17100d', ...colori.lente }
   const P = appoggio(dove, F), K = contorno(O), nt = [88, 44, 22][dettaglio], lati = O.tonde ? [1, -1] : [1], sotto = O.fondo ?? 0, nr = [7, 4, 2][dettaglio]
@@ -388,7 +392,7 @@ export function occhiali(tipo = 'sfera', colori = {}, dettaglio = 0, { casco: su
   if (O.telaio && !O.tonde && !O.stanghette && grado === 2) { B.con('#07080a', 'gomma'); for (let i = 0; i < 9; i++) for (const q of [0, 1]) { const m = (q ? 0.75 : 0.25) + (i - 4) * 0.021; if (q && Math.abs(i - 4) < 2) continue; const e = (t, k) => { const [a, s] = K(t, O.telaio * 1.03); return P(a, s, k, 0) }; B.griglia(4, 1, (u, v) => e(m - 0.007 + u * 0.014, 0.93 - v * 0.17), { metri: [0.015, 0.005], rovescia: true }) } }
   if (O.calamite && grado) for (const l of [-1, 1]) for (const s of [0.013, -0.013]) { const p = P(l * (O.lato - 0.03), s, 1, 0.0032); B.con('#b9bfc5', 'zinco'); B.qui(p, [0, -l * O.lato + PI, 0], () => B.tornio([[0, 0.0014], [0.0026, 0.0012], [0.0031, 0]], 12, [0, 0, 0], [PI / 2, 0, 0])) }
   if (O.stanghette) stanghette(B, P, O, C, dove)
-  else elastico(B, P, O, C, F, dove, su)
+  else elastico(B, P, O, C, F, dove, su, sopra)
   const geo = vetri.length > 1 ? unisciLenti(vetri) : vetri[0], v = new THREE.Mesh(geo, lente(L)), c = new THREE.Mesh(B.forma(), sostanza()); v.renderOrder = 3; c.castShadow = c.receiveShadow = true; v.userData.finito = c.userData.finito = true
   G.add(c, v); G.userData = { tipo, colori: C, dettaglio, dove, casco: su }; return G
 }
@@ -406,9 +410,9 @@ function sulCasco(F, a, y, e) {
   const k = sfuma(1.0, 1.16, q) * (1 - sfuma(2.14, 2.34, q)) * sfuma(0.016, 0.004, y - F.bordo(a)), c = pelleOrecchio(F, a, y, e + 0.0036); return Math.hypot(c[0], c[2]) > Math.hypot(g[0], g[2]) ? g.map((x, i) => x + (c[i] - x) * k) : g
 }
 /** La fascia: esce dal telaio, passa sul guscio seguendone la forma, e dietro sta nel laccetto. Il nome è tessuto. */
-function elastico(B, P, O, C, F, dove, su) {
+function elastico(B, P, O, C, F, dove, su, sopra = 0) {
   const h = O.elastico / 2, alto = dove === 'casco' ? 0.062 : YC, a0 = O.tonde ? 0.292 + O.tonde / 0.12 : O.lato, n = B.tondo(40)
-  const fuori = (a, y) => dove === 'collo' ? P(a, y - YC, 0.1, 0) : su ? sulCasco(F, a, y, 0.0036) : (() => { const r = testa(a, y) + 0.004; return [Math.sin(a) * r, y, -Math.cos(a) * r] })()
+  const fuori = (a, y) => dove === 'collo' ? P(a, y - YC, 0.1, 0) : su ? sulCasco(F, a, y, 0.0036) : (() => { const r = testa(a, y) + 0.004 + sopra * (1 - 0.26 * Math.max(0, -Math.cos(a))); return [Math.sin(a) * r, y, -Math.cos(a) * r] })()
   const fascia = tipografia().zona(`fascia:${O.nome}${C.fascia}${C.scritta}${C.filo}`, 512, 48, (x, w, H) => {
     x.fillStyle = C.fascia; x.fillRect(0, 0, w, H); if (O.cuoio) { x.strokeStyle = '#e6cd98'; x.setLineDash([7, 5]); x.lineWidth = 1.6; for (const y of [5, H - 5]) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke() } x.setLineDash([]); return }
     x.fillStyle = C.filo; x.fillRect(0, 5, w, 3); x.fillRect(0, H - 8, w, 3); x.fillStyle = C.scritta; x.font = 'italic 800 27px "Barlow Condensed", sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center'; for (const u of [0.17, 0.5, 0.83]) x.fillText(O.nome, w * u, H / 2 + 1)
@@ -443,4 +447,12 @@ export function abbina(n, { bimbo = false } = {}) {
   const c = (k) => caso(n * 1.7 + 3, k), scegli = (l, k) => l[Math.floor(c(k) * l.length) % l.length], tipo = bimbo ? 'bimbo' : scegli(['monte', 'monte', 'bosco', 'parco', 'parco', 'gara', 'visiera', 'monte', 'bosco', 'cuoio', 'jet', 'jet'], 1), base = scegli(TINTE, 2); let riga = scegli(TINTE, 3); if (riga === base) riga = base === '#eef1f4' ? '#16191e' : '#eef1f4'
   return { casco: { tipo, colori: tipo === 'cuoio' ? { base: scegli(['#7a4a26', '#5b3318', '#8a5a34'], 2), riga: '#e6cd98' } : { base, riga, terzo: scegli(TINTE, 4), finitura: scegli(['opaca', 'opaca', 'lucida', 'lucida', 'scaglie', 'carbonio'], 5), grafica: tipo === 'jet' ? 'paramento' : scegli(['cresta', 'curve', 'lampo', 'fascia', 'schizzi', 'schegge', 'nessuna'], 6), adesivi: Math.floor(c(7) * 3.4), usura: c(8), seme: n } },
     occhiali: { tipo: tipo === 'cuoio' ? 'aviatore' : tipo === 'visiera' ? null : bimbo ? 'cilindro' : scegli(['cilindro', 'sfera', 'sfera', 'aperta', 'calamita', 'gara', 'sopra'], 9), colori: tipo === 'cuoio' ? {} : { fascia: scegli(['#1b1f25', '#f1f3f5', base], 10), scritta: c(10) < 0.34 || base !== '#eef1f4' ? '#f4f6f8' : '#16191e', filo: riga, ...(tipo === 'jet' && { telaio: riga, lente: ARANCIO }) } } }
+}
+
+/** Le stesse forme su una testa più piccola di quella del giocatore (che ha il passamontagna): larga = larghezza della testa in metri, da orecchio a orecchio. */
+export const misura = (larga = 0.156) => { const k = larga / 0.156; return { scala: new THREE.Vector3(0.885 * k, 0.84 * k, 0.885 * k), su: 0.027 * k } }
+/** Casco e occhiali pronti per una testa qualunque: origine al centro della testa. cosa: quello che dà abbina(n); davanti: 1 se il viso guarda +z, −1 se guarda −z. Da lontano: testaLeggera() di src/folla.js. */
+export function vestiTesta({ casco: c, occhiali: o }, { larga = 0.156, dettaglio = 1, davanti = 1 } = {}) {
+  const g = new THREE.Group(), m = misura(larga); if (c) g.add(casco(c.tipo, c.colori, dettaglio)); if (o?.tipo) g.add(occhiali(o.tipo, o.colori, dettaglio, { casco: c?.tipo ?? 'monte', dove: o.dove }))
+  g.scale.copy(m.scala); g.position.y = m.su; const fuori = new THREE.Group(); fuori.add(g); if (davanti > 0) g.rotation.y = Math.PI; return fuori
 }

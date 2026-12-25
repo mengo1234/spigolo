@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { Bosco } from './alberi.js'
 import { Impianti, annesso, ANNESSI, inStazione } from './impianti.js'
 import { fune } from './funi.js'
+import { provini } from './materia.js'
 import { sostegni, quotaFune } from './linea.js'
 import { MISURE } from './misure.js'
 import { cartelliPiloni } from './arredo.js'
@@ -17,7 +18,7 @@ import { GLSL_NEVE, tramaNeve } from './trame-neve.js'
 import { NEVE_FINE } from './natura.js'
 import { GLSL_GNEISS, tramaGneiss } from './pietra.js'
 
-const TASS = 160, DIST = 2.5, TRA = 19, SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
+const TASS = 160, BLOCCO = 4, DIST = 2.5, TRA = 19, SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
 export const TINTA = { blu: 0x1160c2, rossa: 0xd3231f, nera: 0x16191d }
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const caso = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n) }
@@ -91,7 +92,8 @@ export class Aperto {
     return cubica(riga(-1), riga(0), riga(1), riga(2), b)
   }
   /** La neve: liscia in pista, con cunette e accumuli fuori. */
-  altezza(x, z) { const p = this.piste.vicina(x, z, this._p); return this.grezza(x, z) + (this.celleStrada?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) ? 0 : this.cunette(x, z, p.margine)) }
+  altezza(x, z) {
+    const p = this.piste.vicina(x, z, this._p); return this.grezza(x, z) + (this.celleStrada?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) ? 0 : this.cunette(x, z, p.margine)) }
   cunette(x, z, margine) { const k = this.lontanoDaStazioni(x, z); return k ? k * this.gobbette(x, z, margine) : 0 }
   /** Attorno alle stazioni la neve la spiana il gatto: niente gobbe (0) fino a 17 m, poi tornano piano. («battuto» è già dei percorsi segreti) */
   lontanoDaStazioni(x, z) { for (const [px, pz] of this.spiazzi?.get(Math.floor(x / 64) * 4096 + Math.floor(z / 64)) ?? []) { const d = Math.hypot(x - px, z - pz); if (d < 28) return smooth(17, 28, d) } return 1 }
@@ -327,26 +329,27 @@ export class Aperto {
   }
 
   terreno() {
-    this.matNeve = this.materialeNeve(); this.tasselli = new Map(); this.gruppoNeve = new THREE.Group(); this.scena.add(this.gruppoNeve)
+    this.matNeve = this.materialeNeve(); this.tasselli = new Map(); this.blocchi = new Map(); this.gruppoNeve = new THREE.Group(); this.scena.add(this.gruppoNeve)
     this.nx = Math.ceil((this.max[0] - this.min[0]) / TASS); this.nz = Math.ceil((this.max[1] - this.min[1]) / TASS)
     this.coda = []; this.fuochi = []
   }
 
-  tassello(i, j, n) {
-    const passo = TASS / n, x0 = this.min[0] + i * TASS, z0 = this.min[1] + j * TASS, W = n + 1, E = n + 3
+  /** `lati`: quanti tasselli prende per lato (i blocchi lontani sono un disegno solo). */
+  *tassello(i, j, n, lati = 1) {
+    const passo = TASS * lati / n, x0 = this.min[0] + i * TASS, z0 = this.min[1] + j * TASS, W = n + 1, E = n + 3
     const alt = new Float32Array(E * E), mar = new Float32Array(E * E), lat = new Float32Array(E * E), p = {}
-    for (let b = 0; b < E; b++) for (let a = 0; a < E; a++) {
+    for (let b = 0; b < E; b++) { if (b % 2) yield; for (let a = 0; a < E; a++) {
       const x = Math.min(this.max[0], x0 + (a - 1) * passo), z = Math.min(this.max[1], z0 + (b - 1) * passo), k = b * E + a
       this.piste.vicina(x, z, p); mar[k] = p.margine; lat[k] = p.lat; alt[k] = this.grezza(x, z) + this.cunette(x, z, p.margine)
-    }
+    } }
     const nV = W * W + 4 * W, pos = new Float32Array(nV * 3), nor = new Float32Array(nV * 3), dati = new Float32Array(nV * 3), idx = []
-    const rado = n < 32 // il bosco al suolo serve solo a distanza
-    for (let b = 0; b < W; b++) for (let a = 0; a < W; a++) {
+    const rado = passo > 5.01 // il bosco al suolo serve solo a distanza
+    for (let b = 0; b < W; b++) { if (b % 4 === 1) yield; for (let a = 0; a < W; a++) {
       const k = b * W + a, e = (b + 1) * E + a + 1, x = Math.min(this.max[0], x0 + a * passo), z = Math.min(this.max[1], z0 + b * passo)
       pos.set([x, alt[e], z], k * 3)
       const nx = alt[e - 1] - alt[e + 1], nz = alt[e - E] - alt[e + E], ny = 2 * passo, L = Math.hypot(nx, ny, nz); nor.set([nx / L, ny / L, nz / L], k * 3)
       dati.set([lat[e], Math.max(-4, Math.min(4, mar[e])), rado || (a % 4 === 0 && b % 4 === 0) ? this.bosco(x, z, alt[e], mar[e]) : 0], k * 3)
-    }
+    } }
     if (!rado) for (let b = 0; b < W; b++) for (let a = 0; a < W; a++) { // il bosco calcolato ogni quattro e sfumato in mezzo
       const a0 = a - (a % 4), b0 = b - (b % 4), a1 = Math.min(n, a0 + 4), b1 = Math.min(n, b0 + 4), u = (a - a0) / 4, v = (b - b0) / 4, g = (A, B) => dati[(B * W + A) * 3 + 2]
       if (a % 4 || b % 4) dati[(b * W + a) * 3 + 2] = (g(a0, b0) * (1 - u) + g(a1, b0) * u) * (1 - v) + (g(a0, b1) * (1 - u) + g(a1, b1) * u) * v
@@ -365,27 +368,39 @@ export class Aperto {
 
   /** Sceglie la finezza di ogni tassello; ne rifà pochi per volta, così non si vedono scatti. */
   aggiornaNeve(x, z, tutto) {
-    if (tutto || !this.coda.length) {
-      this.coda.length = 0
-      for (let j = 0; j < this.nz; j++) for (let i = 0; i < this.nx; i++) {
+    if (tutto || (!this.coda.length && !this.inCorso)) {
+      this.coda.length = 0; this.inCorso = null
+      for (let J = 0; J < this.nz; J += BLOCCO) for (let I = 0; I < this.nx; I += BLOCCO) { const qui = this.coda.length, blocco = this.blocchi.get(J * 100 + I); let grosso = true, vicina = 1e9
+      for (let j = J; j < Math.min(this.nz, J + BLOCCO); j++) for (let i = I; i < Math.min(this.nx, I + BLOCCO); i++) {
         const cx = this.min[0] + (i + 0.5) * TASS, cz = this.min[1] + (j + 0.5) * TASS, o = this.tasselli.get(j * 100 + i); let d = Math.hypot(cx - x, cz - z); for (const f of this.fuochi) d = Math.min(d, Math.hypot(cx - f[0], cz - f[1]))
         let n = d < 185 ? 64 : d < 420 ? 32 : d < 900 ? 16 : 8
         if (o && n < o.userData.n && d < (o.userData.n === 64 ? 215 : o.userData.n === 32 ? 470 : 980)) n = o.userData.n // un margine, per non fare avanti e indietro
-        if (!o || o.userData.n !== n) this.coda.push([d, i, j, n])
+        if (n > 8) grosso = false; vicina = Math.min(vicina, d); if (!o || o.userData.n !== n) this.coda.push([d, i, j, n])
       }
+      if (grosso) { this.coda.length = qui; if (!blocco) this.coda.push([vicina, I, J, 0]) } } // tutto lontano: un pezzo solo invece di sedici
       this.coda.sort((a, b) => b[0] - a[0])
     }
-    let spesa = 0
-    while (this.coda.length && (tutto || spesa < 4200)) {
-      const [, i, j, n] = this.coda.pop(), k = j * 100 + i, vecchio = this.tasselli.get(k), o = this.tassello(i, j, n)
-      if (vecchio) { this.gruppoNeve.remove(vecchio); vecchio.geometry.dispose() }
-      this.gruppoNeve.add(o); this.tasselli.set(k, o); spesa += n * n + 200
+    // un tassello fine costa: si fa a fettine di pochi millesimi, il fotogramma non aspetta
+    const fine = performance.now() + 5
+    while (this.coda.length || this.inCorso) {
+      if (!this.inCorso) { const [, i, j, n] = this.coda.pop(); this.inCorso = { i, j, n, g: n ? this.tassello(i, j, n) : this.tassello(i, j, 8 * BLOCCO, BLOCCO) } }
+      let r; do r = this.inCorso.g.next(); while (!r.done && (tutto || performance.now() < fine))
+      if (r.done) { this.posaTassello(this.inCorso, r.value); this.inCorso = null }
+      if (!tutto && performance.now() >= fine) break
     }
+  }
+  posaTassello({ i, j, n }, o) {
+    const k = j * 100 + i, togli = (o) => { this.gruppoNeve.remove(o); o.geometry.dispose() }, figli = (I, J) => { const f = []; for (let b = J; b < Math.min(this.nz, J + BLOCCO); b++) for (let a = I; a < Math.min(this.nx, I + BLOCCO); a++) f.push(b * 100 + a); return f }
+    this.gruppoNeve.add(o)
+    if (!n) { this.blocchi.set(k, o); for (const f of figli(i, j)) if (this.tasselli.has(f)) { togli(this.tasselli.get(f)); this.tasselli.delete(f) } return }
+    const vecchio = this.tasselli.get(k); if (vecchio) togli(vecchio); this.tasselli.set(k, o)
+    const I = i - i % BLOCCO, J = j - j % BLOCCO, B = this.blocchi.get(J * 100 + I); if (!B) return
+    const F = figli(I, J).map((f) => this.tasselli.get(f)), pronti = F.every(Boolean); for (const f of F) if (f) f.visible = pronti; if (pronti) { togli(B); this.blocchi.delete(J * 100 + I) } // il blocco se ne va quando ci sono tutti i suoi pezzi
   }
 
   /** Prepara un po' per volta posti lontani dove si sta per arrivare (la salita breve): neve fine, bosco e rifugi. [[x, z], …], l'ultimo è la cima. */
   scalda(posti) {
-    this.fuochi = posti; this.coda.length = 0; const q = this.daScaldare = []
+    this.fuochi = posti; this.coda.length = 0; this.inCorso = null; const q = this.daScaldare = []
     for (const [x, z] of posti) for (let J = Math.max(0, Math.floor((z - 760 - this.min[1]) / TASS / 2)); J <= Math.min(Math.ceil(this.nz / 2) - 1, (z + 760 - this.min[1]) / TASS / 2); J++) for (let I = Math.max(0, Math.floor((x - 760 - this.min[0]) / TASS / 2)); I <= Math.min(Math.ceil(this.nx / 2) - 1, (x + 760 - this.min[0]) / TASS / 2); I++) if (!this.boschi.lontani.has(J * 100 + I)) q.push([Math.hypot(this.min[0] + (I * 2 + 1) * TASS - x, this.min[1] + (J * 2 + 1) * TASS - z), I, J])
     q.sort((a, b) => b[0] - a[0])
   }
@@ -396,11 +411,13 @@ export class Aperto {
       let manca = false; for (let j = J * 2; j < Math.min(this.nz, J * 2 + 2) && !manca; j++) for (let i = I * 2; i < Math.min(this.nx, I * 2 + 2); i++) if (!B.foreste.has(j * 100 + i)) { B.foresta(i, j); manca = true; break }
       if (!manca) { q.pop(); B.lontani.set(k, B.cartelli(I, J)) }
     }
-    const f = this.fuochi.at(-1); if (f && !q?.length && (r = this.case.find((c) => (!c.o || !c.neve) && Math.hypot(c.p[0] - f[0], c.p[1] - f[1]) < 900))) this.aggiornaRifugi(...f)
+    const f = this.fuochi.at(-1); if (f && !q?.length && (r = this.case.find((c) => this.manca(c, ...f)))) this.aggiornaRifugi(...f)
   }
   casella(x, z) { return Math.floor((z - this.min[1]) / TASS) * 100 + Math.floor((x - this.min[0]) / TASS) }
   /** È tutto pronto attorno a un posto scaldato? */
-  pronta(x, z) { return !this.coda.length && !this.daScaldare?.length && this.case.every((c) => (c.o && c.neve) || Math.hypot(c.p[0] - x, c.p[1] - z) >= 900) }
+  pronta(x, z) { return !this.coda.length && !this.inCorso && !this.daScaldare?.length && !this.case.some((c) => this.manca(c, x, z)) }
+  /** Un rifugio da montare, visto da (x, z)? La neve attorno serve solo da vicino, come in aggiornaRifugi. */
+  manca(c, x, z) { const d = Math.hypot(c.p[0] - x, c.p[1] - z); return d < 900 && (!c.o || (d < 420 && !c.neve)) }
 
   // ───────── Bosco (src/alberi.js)
   piantaBosco() { this.boschi = new Bosco(this); this.foreste = this.boschi.foreste; this.pronto = this.boschi.pronto }
@@ -426,7 +443,7 @@ export class Aperto {
       // la fune esce piatta da sotto la stazione, sale a un primo pilone basso e poi prende la sua altezza
       const linea = sostegni(imp, suolo, inStazione(imp)), P = linea.P; imp.sostegni = P; imp.curve = linea.curve; imp.conto = linea // piloni veri e altezze: src/linea.js
       const yaw = Math.atan2(imp.ux, imp.uz), lx = imp.uz, lz = -imp.ux
-      imp.punto = (s) => this.puntoFune(imp, s); imp.quota = (s) => this.quotaFune(imp, s); imp.giro = () => yaw; imp.suolo = (x, z) => this.altezza(x, z); imp.pali = P.map(([s], i) => [s, imp.curve[i]]).slice(2, -2)
+      imp.punto = (s) => this.puntoFune(imp, s); imp.quota = (s) => this.quotaFune(imp, s); imp.giro = () => yaw; imp.suolo = (x, z) => this.altezza(x, z); imp.margine = (x, z) => this.piste.vicina(x, z, {}).margine; imp.sbarra = (a, b, c, d) => this.barriere?.tocca(a, b, c, d); imp.pali = P.map(([s], i) => [s, imp.curve[i]]).slice(2, -2)
       imp.proietta = (x, z) => { const dx = x - imp.valle[0], dz = z - imp.valle[1]; return [Math.min(imp.L, Math.max(0, dx * imp.ux + dz * imp.uz)), dx * lx + dz * lz] }
       I.monta(imp, this.scena) // piloni e veicoli
       const cartelli = cartelliPiloni(imp.piloni.map((p, i) => ({ m: p.base, n: i + 1 }))); if (cartelli) this.scena.add(cartelli)
@@ -452,7 +469,7 @@ export class Aperto {
       imp.quote = [imp.valle, imp.monte].map((p) => Math.round(this.altezza(p[0], p[1]) + this.M.h0))
       for (const capo of ['valle', 'monte']) this.scena.add(I.posaStazione(imp, capo))
     }
-    this.innevamento()
+    this.innevamento(); this.scena.add(provini())
   }
 
   /** Lance e cannoni lungo gli impianti, sul bordo delle piste e mai in mezzo. */
@@ -497,7 +514,7 @@ export class Aperto {
       const d = Math.hypot(c.p[0] - x, c.p[1] - z)
       if (!c.o && (tutto ? d < 900 : d < 1500 && !fatti)) {
         fatti++
-        c.passi ??= rifugioAPassi(c.n); let q = c.passi.next(); while (tutto && !q.done) q = c.passi.next(); if (!q.done) continue // un pezzo a fotogramma
+        c.passi ??= rifugioAPassi(c.n); const stop = this.fuochi.length ? performance.now() + 3 : 0; let q = c.passi.next(); while (!q.done && (tutto || performance.now() < stop)) q = c.passi.next(); if (!q.done) continue // un pezzo a fotogramma; se si sta salendo e la cima aspetta, tre millesimi
         const R = q.value; c.passi = null; R.position.set(c.p[0], this.altezza(c.p[0], c.p[1]) - 0.15, c.p[1]); R.rotation.y = c.rot
         c.terra = R.userData.terra; c.distanza = R.userData.distanza
         const t = this.scritta(c.n); t.position.set(0, c.alta ?? 9.5, 0); t.scale.set(10, 1.9, 1); R.add(t)
@@ -529,7 +546,7 @@ export class Aperto {
     const passo = Math.hypot(x - this.ultimo.x, z - this.ultimo.z)
     if (passo > 14) { this.ultimo.set(x, 0, z); this.segni?.aggiorna(x, z) }
     this.boschi.aggiorna(camera, t)
-    this.aggiornaRifugi(x, z); this.muoviImpianti(x, z, t, y); this.segni?.muovi(x, y, z, t); this.paesaggio.aggiorna(x, z, t); this.contatti.aggiorna(x, z)
+    this.funi.guarda(camera); this.aggiornaRifugi(x, z); this.muoviImpianti(x, z, t, y); this.segni?.muovi(x, y, z, t); this.barriere?.muovi(t); this.paesaggio.aggiorna(x, z, t); this.contatti.aggiorna(x, z)
     const k = 96 / 2048 * 4; this.sole.target.position.set(Math.round(x / k) * k, Math.round(y / k) * k, Math.round(z / k) * k); this.sole.position.copy(this.sole.target.position).addScaledVector(SOLE, 130)
   }
 }

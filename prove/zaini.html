@@ -18,14 +18,14 @@ const chi = { tu: new Sciatore('tu'), maestro: new Sciatore('maestro') }; for (c
 /** Le pose vere del gioco. */
 const cade = (causa, t) => posaCaduta(posaIdeale(0), { t, causa, lato: 1, s: 0, v0: 12 })
 export const POSE = { dritto: { ...posaIdeale(0), piega: 12, bustoAvanti: 6 }, sci: posaIdeale(0), curvaS: posaIdeale(-42), curvaD: posaIdeale(42), uovo: { ...posaIdeale(0), piega: 95, bustoAvanti: 70, uovo: 1 }, accucciato: { ...posaIdeale(0), piega: 105, bustoAvanti: 45 }, gira: { ...posaIdeale(20), giroSpalle: 28, rotta: 35 }, spinge: { ...posaIdeale(0), piega: 40, bustoAvanti: 45, spinge: 1 }, seduto: { ...posaIdeale(0), piega: 88, bustoAvanti: 4 }, ...Object.fromEntries([['urto', 1], ['avanti', 0.8], ['interno', 1.1], ['atterraggio', 0.9], ['urto', 2.4], ['valanga', 1.3]].map(([q, t]) => [`cade_${q}_${t}`, cade(q, t)])) }
-window.Z = Z
+Object.assign(window, { Z, chi, POSE })
 /** celle: [{ n, chi, zaino: [tipo, colori], pieno, apre, posa, v: [az (0 = da dietro), distanza, alzo, fov, su], neve, vento, scuoti: [x,y,z], fine, vecchio }] */
 window.foglio = (celle, colonne, w, h) => {
   const F = document.createElement('canvas'), g = F.getContext('2d'); F.width = colonne * w; F.height = Math.ceil(celle.length / colonne) * h; r.setPixelRatio(1); r.setSize(w, h, false)
   celle.forEach((q, i) => {
     const S = chi[q.chi ?? 'tu'], C = q.zaino?.[1]; for (const k in chi) chi[k].gruppo.visible = chi[k] === S; if (q.zaino) S.metti(q.zaino[0], typeof C === 'string' ? Z.COLORI_ZAINI[C] : C ?? Z.COLORI_ZAINI.tu)
     S.oraZaino = undefined; S.applica({ ...POSE[q.posa ?? 'dritto'], vento: q.vento ?? 0 }); S.zaino.riempi(q.pieno ?? 1, true); S.zaino.dettaglio(q.fine ?? 0); const u = S.zaino.u; u.uApre.value = q.apre ?? 0; u.uNeve.value = q.neve ?? 0; u.uTempo.value.set(1, q.vento ?? 0); u.uMoto.value.set(...(q.scuoti ?? [0, 0, 0])); S.atleta.neve.value.set(q.neve ?? 0, 0)
-    S.gruppo.rotation.y = q.gira ?? 0; s.updateMatrixWorld(true); const t = S.zaino.legati.getWorldPosition(V()), [az, d, alzo = 0.1, fov = 30, su = 0, dx = 0] = q.v, a = az * Math.PI / 180, SOLE = V(...(q.sole ?? [-0.56, 0.47, 0.68])).normalize(); t.y += su; t.x += dx
+    S.zaino.sulleGinocchia(!!q.grembo, S.gruppo, S.atleta.gambe); S.gruppo.rotation.y = q.gira ?? 0; s.updateMatrixWorld(true); const t = S.zaino.legati.getWorldPosition(V()), [az, d, alzo = 0.1, fov = 30, su = 0, dx = 0] = q.v, a = az * Math.PI / 180, SOLE = V(...(q.sole ?? [-0.56, 0.47, 0.68])).normalize(); t.y += su; t.x += dx
     c.fov = fov; c.aspect = w / h; c.updateProjectionMatrix(); c.position.set(t.x + Math.sin(a) * d, t.y + alzo * d, t.z + Math.cos(a) * d); c.lookAt(t); A.volta.position.copy(c.position); A.sole.target.position.copy(t); A.sole.position.copy(t).addScaledVector(SOLE, 30); A.sole.target.updateMatrixWorld(); r.render(s, c)
     const X = (i % colonne) * w, Y = Math.floor(i / colonne) * h; g.drawImage(r.domElement, X, Y); if (q.n) { g.font = '600 15px sans-serif'; g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(X, Y + h - 22, g.measureText(q.n).width + 12, 22); g.fillStyle = '#fff'; g.fillText(q.n, X + 6, Y + h - 6) }
   })

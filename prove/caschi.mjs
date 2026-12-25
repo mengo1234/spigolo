@@ -8,6 +8,6 @@ try {
   await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/prove/teste.html`); await p.waitForFunction('window.pronto', { timeout: 120000 })
   if (cosa === 'foglio') { const [f, col, w, h, celle] = arg; writeFileSync(f, Buffer.from(await p.evaluate((c, k, w, h) => window.foglio(c, k, w, h), JSON.parse(celle), +col, +w, +h), 'base64')); console.log(f) }
   else if (cosa === 'ritratti') { writeFileSync('public/attrezzi/armadio.webp', Buffer.from(await p.evaluate(() => window.ritratti()), 'base64')); console.log('public/attrezzi/armadio.webp') }
-  else { const { quante, out } = await p.evaluate(() => window.incastri()); for (const r of out) console.log('  ✗', r); male += out.length; const m = await p.evaluate(() => window.proporzioni()); console.log(m.righe.join(' · ')); for (const r of m.out) console.log('  ✗', r); male += m.out.length; console.log(`${quante} incastri controllati, ${out.length} da rifare`); console.log(male ? 'QUALCOSA NON VA' : 'TUTTO BENE') }
+  else { console.log('triangoli dei cappelli', JSON.stringify(await p.evaluate(() => window.costoCappelli()))); const { quante, out } = await p.evaluate(() => window.incastri()); for (const r of out) console.log('  ✗', r); male += out.length; const m = await p.evaluate(() => window.proporzioni()); console.log(m.righe.join(' · ')); for (const r of m.out) console.log('  ✗', r); male += m.out.length; console.log(`${quante} incastri controllati, ${out.length} da rifare`); console.log(male ? 'QUALCOSA NON VA' : 'TUTTO BENE') }
 } finally { await b.close() }
 process.exit(male ? 1 : 0)

@@ -71,6 +71,15 @@ export function tipografia() {
   _tipo.bianco = _tipo.zona('bianco', 16, 16, (x) => { x.fillStyle = '#fff'; x.fillRect(0, 0, 16, 16) }); return _tipo
 }
 
+/** La plastica dei pali vissuta: tagli di lamine, strisciate di gomma e di vernice altrui, il velo opaco del ghiaccio. Bianca: prende la tinta del palo; gira attorno, va dal piede alla punta. */
+export const graffi = () => tipografia().zona('graffi', 128, 512, (x, w, h) => {
+  const c = (n) => { const v = Math.sin(n * 91.7 + 13.1) * 43758.5453; return v - Math.floor(v) }; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h)
+  const g = x.createLinearGradient(0, h, 0, 0); g.addColorStop(0, 'rgba(120,120,125,.42)'); g.addColorStop(0.22, 'rgba(150,150,155,.10)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h)
+  for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(${i % 2 ? '60,60,66' : '200,200,205'},${0.05 + 0.07 * c(i)})`; x.beginPath(); x.ellipse(c(i + 50) * w, c(i + 90) * h, 4 + 16 * c(i + 7), 10 + 40 * c(i + 8), 0, 0, 7); x.fill() }
+  for (let i = 0; i < 150; i++) { const y = h * (1 - c(i + 200) ** 1.5), a = c(i + 300) * w, l = 6 + 44 * c(i + 400) ** 2, p = (c(i + 500) - 0.5) * 12, scuro = c(i + 600); x.strokeStyle = scuro < 0.62 ? `rgba(28,28,32,${0.16 + 0.42 * c(i + 700)})` : `rgba(120,120,125,${0.2 + 0.3 * c(i + 700)})`; x.lineWidth = 0.7 + 1.6 * c(i + 800) ** 3; for (const o of [0, -w]) { x.beginPath(); x.moveTo(a + o, y); x.quadraticCurveTo(a + o + l / 2, y + p * 0.2, a + o + l, y + p); x.stroke() } }
+  for (let i = 0; i < 7; i++) { const y = h * (0.3 + 0.65 * c(i + 900)), a = c(i + 910) * w; x.fillStyle = 'rgba(22,22,26,.34)'; for (let k = 0; k < 9; k++) x.fillRect(a - 10 + 20 * c(i * 9 + k), y + (c(i * 9 + k + 40) - 0.5) * 9, 5 + 12 * c(i * 9 + k + 80), 1 + 1.6 * c(i * 9 + k + 120)) }
+})
+
 const SOLE = { value: new THREE.Vector3(-0.56, 0.47, 0.68).normalize() }
 const materiali = new Map()
 /** serie: esemplari uguali in una maglia sola (tinta, stampa e pendenza di ognuno). pieghe: i pali delle porte che si piegano. */
@@ -86,7 +95,7 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
       #endif
       #ifdef PIEGHE
         attribute vec4 piegaI;
-        vec3 curva(vec3 p, vec2 a){ float l=length(a); if(l<.001||p.y<.05) return p; vec2 d=a/l; float y=p.y-.05, g=l*min(1.,.55+y*.5); return vec3(p.x+d.x*sin(g)*y,.05+cos(g)*y,p.z+d.y*sin(g)*y); }
+        vec3 curva(vec3 p, vec2 a){ float l=length(a); if(l<.001||p.y<.05) return p; vec2 d=a/l; float y=p.y-.05, g=l*(1.-.45*exp(-y*1.7)); return vec3(p.x+d.x*sin(g)*y,.05+cos(g)*y,p.z+d.y*sin(g)*y); }
       #endif
       varying vec3 vNm, vPm; varying vec4 vGr; flat varying float vSo; varying vec2 vOnda;`)
       .replace('#include <uv_vertex>', `#include <uv_vertex>
