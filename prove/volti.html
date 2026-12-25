@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;overflow:hidden}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+// I volti di chi incontri, da vicino e con la luce del gioco. Si usa con prove/volti.mjs
+import * as THREE from 'three'
+import { Scena } from '../src/scena.js'
+import { posaIdeale, Sciatore } from '../src/sciatore.js'
+import { centro } from '../src/mondo.js'
+import { daiVolto, MOSSE } from '../src/volti.js'
+import { PERSONE, PASSANTI } from '../src/persone.js'
+const S = window.S = new Scena(document.getElementById('c')); S.bloccaQualita = true; S.scala = 1; S.vaiCasa()
+S.maestro.gruppo.visible = S.tu.gruppo.visible = false
+await S.mondo.pronto; await S.tu.pronto; await S.maestro.pronto
+for (let i = 0; i < 4; i++) S.passo(1 / 60, posaIdeale(0))
+S.tu.gruppo.visible = S.maestro.gruppo.visible = false
+const TUTTI = { ...PERSONE, ...Object.fromEntries(PASSANTI.map((p) => [p.id, p])) }, FATTI = {}
+const V = () => new THREE.Vector3(), GIU = { sopraS: [-0.2, -0.98, 0.02], sottoS: [-0.05, -0.99, 0.1], sopraD: [0.2, -0.98, 0.02], sottoD: [0.05, -0.99, 0.1] }
+async function fai(id) {
+  if (FATTI[id]) return FATTI[id]
+  const p = TUTTI[id], s = new Sciatore(p.base); await s.pronto; s.atleta.colora(p.abito ?? {}); const t = daiVolto(s, p); s.gruppo.visible = false; S.s.add(s.gruppo); return (FATTI[id] = { s, t })
+}
+window.foglio = async (celle, colonne, w, h) => {
+  const F = document.createElement('canvas'); F.width = colonne * w; F.height = Math.ceil(celle.length / colonne) * h; const g = F.getContext('2d')
+  const c = S.casa, x = centro(c), z = -c, y0 = S.mondo.altezza(x, z)
+  for (const [i, [id, az, mosse, extra, vista]] of celle.entries()) {
+    const { s, t } = await fai(id); for (const q of Object.values(FATTI)) q.s.gruppo.visible = q.s === s
+    s.applica({ ...posaIdeale(0), rotta: 0, piega: 4, bustoAvanti: 2, braccia: GIU, ...extra }); s.colloca(x, z, S.mondo, 0)
+    for (const m of t) { m.morphTargetInfluences.fill(0); for (const [k, v] of Object.entries(mosse ?? {})) m.morphTargetInfluences[MOSSE[k]] = v }
+    const q = s.testa.getWorldPosition(V()), a = az * Math.PI / 180, [d, alzo, fov, giu] = vista ?? [0.95, 0.05, 26, -0.05]
+    S.r.setPixelRatio(1); S.r.setSize(w, h, false); S.c.fov = fov; S.c.aspect = w / h; S.c.near = 0.05; S.c.updateProjectionMatrix(); S.c.up.set(0, 1, 0)
+    S.c.position.set(q.x + Math.sin(a) * d, q.y + giu + alzo * d, q.z + Math.cos(a) * d); S.c.lookAt(q.x, q.y + giu, q.z)
+    S.mondo.aggiorna(S.c, S.sVista, S.t); S.r.render(S.s, S.c); g.drawImage(S.r.domElement, i % colonne * w, Math.floor(i / colonne) * h)
+    g.font = '600 15px sans-serif'; g.fillStyle = '#fff'; g.fillText(`${id} ${Object.keys(mosse ?? {})}`, i % colonne * w + 6, Math.floor(i / colonne) * h + 17)
+  }
+  return F.toDataURL('image/jpeg', 0.92)
+}
+window.pronto = true
+</script>
