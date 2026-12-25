@@ -2,7 +2,7 @@
 import puppeteer from 'puppeteer-core'
 import { mkdirSync } from 'node:fs'
 mkdirSync('prove/uscite', { recursive: true })
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 const a = process.argv.slice(2), lavori = []
 for (let i = 0; i < a.length; i += 3) lavori.push([a[i], a[i + 1], a[i + 2].split('x').map(Number)])
 await Promise.all(lavori.map(async ([n, q, [w, h]]) => {

@@ -1,7 +1,7 @@
 // Dove si inceppa il gioco: ogni fotogramma lungo, con il momento, i programmi grafici compilati e i triangoli. node prove/scatti.mjs [pista]
 import puppeteer from 'puppeteer-core'
 const pista = process.argv[2] ?? 'r-saxner2'
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-gpu-shader-disk-cache'] })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-gpu-shader-disk-cache'] })
 const p = await b.newPage(); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 2 })
 p.on('pageerror', (e) => console.log('ERR', e.message))
 const dormi = (ms) => new Promise((r) => setTimeout(r, ms))

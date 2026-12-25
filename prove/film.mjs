@@ -3,7 +3,7 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 const [cartella = 'film', ...voglio] = process.argv.slice(2), dir = `prove/uscite/${cartella}`, E = process.env
 mkdirSync(dir, { recursive: true })
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 240000, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 240000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 try {
   const p = await b.newPage(); await p.setViewport({ width: 412, height: 915 })
   p.on('pageerror', (e) => console.log('ERR', e.stack?.split('\n').slice(0, 4).join(' | ')))

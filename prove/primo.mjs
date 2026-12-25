@@ -4,7 +4,7 @@ import puppeteer from 'puppeteer-core'
 import { writeFileSync, mkdirSync } from 'node:fs'
 mkdirSync('prove/uscite', { recursive: true })
 const viste = (process.argv[2] ?? 'lato,fronte,scarpone,curva').split(','), pista = process.argv[3] ?? 'r-saxner2', s = process.argv[4] ?? '300'
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 const p = await b.newPage(); await p.setViewport({ width: 800, height: 800 })
 p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => /error/i.test(m.type()) && !/404/.test(m.text()) && console.log('·', m.text().slice(0, 600)))
 await p.goto(`http://127.0.0.1:5410/prove/scena.html?modo=gara&l=${pista}&s=${s}`); await p.waitForFunction('window.pronto', { timeout: 60000 }).catch(() => console.log('lento'))

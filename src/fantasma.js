@@ -15,20 +15,22 @@ export class Fantasmi {
 /** Registra la discesa: quattro istantanee al secondo bastano. */
 export class Registro {
   constructor() { this.k = []; this.ogni = 0 }
-  passo(dt, d, s) { if ((this.ogni -= dt) > 0) return; this.ogni += PASSO; if (this.k.length < 6000) this.k.push(Math.round(d.x * 10), Math.round(d.z * 10), Math.round(d.rotta * 100), Math.round(d.spigolo), Math.round(s * 10)) }
-  fine(t) { return { t: +t.toFixed(2), k: this.k } }
+  passo(dt, d, s) { if ((this.ogni -= dt) > 0) return; this.ogni += PASSO; this.scatta(d, s) }
+  scatta(d, s) { if (this.k.length < 6000) this.k.push(Math.round(d.x * 10), Math.round(d.z * 10), Math.round(d.rotta * 100), Math.round(d.spigolo), Math.round(s * 10)) }
+  /** L'ultima istantanea è sul traguardo, anche se dalla penultima è passato meno di un quarto di secondo. */
+  fine(t, d, s, vero = t) { this.scatta(d, s); return { t: +t.toFixed(2), r: +vero.toFixed(2), k: this.k } } // r: il cronometro senza le penalità
 }
 
 /** Una discesa registrata da rivedere. */
 export class Traccia {
-  constructor({ t, k }) { this.t = t; this.k = k; this.n = k.length / 5; this.mio = true }
+  constructor({ t, r = t, k }) { this.t = t; this.k = k; this.n = k.length / 5; this.mio = true; this.coda = Math.max(0.01, Math.min(PASSO, r - (this.n - 2) * PASSO)) } // coda: quanto dura l'ultimo tratto
   a(t) {
-    const u = limita(t / PASSO, 0, this.n - 1), i = Math.min(this.n - 2, u | 0), f = u - i, k = this.k, q = (o) => k[i * 5 + o] + (k[i * 5 + 5 + o] - k[i * 5 + o]) * f
+    const ult = this.n - 2, u = limita(t > ult * PASSO ? ult + (t - ult * PASSO) / this.coda : t / PASSO, 0, this.n - 1), i = Math.min(this.n - 2, u | 0), f = u - i, k = this.k, q = (o) => k[i * 5 + o] + (k[i * 5 + 5 + o] - k[i * 5 + o]) * f
     const r = k[i * 5 + 2] / 100, e = k[i * 5 + 7] / 100 - r
     return { x: q(0) / 10, z: q(1) / 10, rotta: r + Math.atan2(Math.sin(e), Math.cos(e)) * f, spigolo: q(3), s: q(4) / 10, finito: t > this.t }
   }
   /** A che tempo passava da `s` metri. */
-  tempo(s) { const k = this.k, v = s * 10; let i = 0; while (i < this.n - 1 && k[i * 5 + 4] < v) i++; if (!i) return 0; if (k[i * 5 + 4] < v) return this.t; const a = k[i * 5 - 1], b = k[i * 5 + 4]; return (i - 1 + (b > a ? (v - a) / (b - a) : 0)) * PASSO }
+  tempo(s) { const k = this.k, v = s * 10; let i = 0; while (i < this.n - 1 && k[i * 5 + 4] < v) i++; if (!i) return 0; if (k[i * 5 + 4] < v) return this.t; const a = k[i * 5 - 1], b = k[i * 5 + 4]; return (i - 1) * PASSO + (b > a ? (v - a) / (b - a) : 0) * (i === this.n - 1 ? this.coda : PASSO) }
 }
 
 /** Il rivale: passa fra le porte e arriva in `t` secondi esatti. posto(s) → { x, z, tx, tz }; porte: [{ s, l }] */
