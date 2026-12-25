@@ -18,7 +18,7 @@ const vicino = (B, l) => sfuma(0.1, 0.45, -B['sopra' + l][1]) * (1 - sfuma(0.6, 
 const finte = (B) => Object.keys(BRACCIA).every((k) => BRACCIA[k].every((q, i) => Math.abs(q - B[k][i]) < 1e-3)) // dimostrazione e maestro: nessuno le muove
 
 export class Anima {
-  constructor() { this.molla = 0; this.vm = 0; this.vy = 0; this.lato = 0; this.punta = [0, 0]; this.t = 0 }
+  constructor() { this.molla = 0; this.vm = 0; this.vy = 0; this.lato = 0; this.punta = [0, 0]; this.t = 0; this.slancio = 0; this.spinta = 0; this.dondolo = [{ x: 0, z: 0, vx: 0, vz: 0 }, { x: 0, z: 0, vx: 0, vz: 0 }] }
 
   /** posa: quella misurata; d: la discesa. Restituisce la posa da disegnare. */
   passo(posa, d, dt) {
@@ -26,9 +26,16 @@ export class Anima {
     // Molla delle gambe: la schiacciano atterraggi, cambi di pendenza e compressioni in curva.
     const vy = d.aria ? d.vy : this.vy, urto = d.aria ? 0 : limita(((d.vy ?? 0) - this.vy), -6, 6)
     this.vy = d.vy ?? vy
-    this.vm += (urto * 55 - this.molla * 120 - this.vm * 14) * dt
-    this.molla = limita(this.molla + this.vm * dt, -10, 26)
+    this.vm += urto * (Math.abs(urto) > 1 ? 80 : 20) - (this.molla * 120 + this.vm * 14) * Math.min(dt, 1 / 30) // il colpo è un impulso: tutta la velocità persa passa nelle gambe
+    this.molla = limita(this.molla + this.vm * Math.min(dt, 1 / 30), -10, 26)
     const curva = limita(Math.abs(d.spigolo) / 45, 0, 1), vel = limita((d.v - 6) / 18, 0, 1)
+    // Peso: quanto in fretta cambi spigolo e velocità. Serve solo ai ritocchi, i tuoi comandi passano subito.
+    const h = Math.min(dt, 1 / 20), cambio = h > 0 ? limita((d.spigolo - (this.spig ?? d.spigolo)) / h, -240, 240) : 0, acc = h > 0 ? limita((d.v - (this.v ?? d.v)) / h, -10, 10) : 0
+    this.spig = d.spigolo; this.v = d.v
+    this.slancio += (cambio - this.slancio) * (1 - Math.exp(-h * 9)); this.spinta += (acc - this.spinta) * (1 - Math.exp(-h * 5))
+    const calmo = d.aria ? 0 : 1 - sfuma(1, 5, d.v), quanto = this.gioco ? 1 : 0.4, fiato = Math.sin(this.t * 1.7)
+    // I bastoni hanno il loro peso: dondolano quando cambi curva o atterri.
+    for (const q of this.dondolo) { q.vx += (-this.slancio * 0.012 - q.x * 70 - q.vx * 7) * h; q.vz += (this.vm * 0.02 + acc * 0.05 - q.z * 60 - q.vz * 6) * h; q.x = limita(q.x + q.vx * h, -0.22, 0.22); q.z = limita(q.z + q.vz * h, -0.25, 0.25) }
     // Il bastone si punta quando cambi spigolo.
     const lato = Math.abs(d.spigolo) > 9 ? Math.sign(d.spigolo) : this.lato
     if (lato !== this.lato) { if (this.lato) this.punta[lato > 0 ? 1 : 0] = 1; this.lato = lato }
@@ -51,18 +58,24 @@ export class Anima {
     }
     const pianta = [0, 0]
     for (const [i, l] of ['S', 'D'].entries()) {
-      const w = sola ? 1 : fermo[l], p = pianta[i] = Math.sin(this.punta[i] * Math.PI) * (1 - uovo) * w, s = braccia['sotto' + l], a = braccia['sopra' + l], fuori = i ? 1 : -1
+      const w = sola ? 1 : fermo[l], q = this.punta[i], p = pianta[i] = (q > 0.75 ? (1 - q) / 0.25 : sfuma(0, 0.75, q)) * (1 - uovo) * w, s = braccia['sotto' + l], a = braccia['sopra' + l], fuori = i ? 1 : -1
       if (this.gioco) { s[2] += 0.3 * p; s[1] -= 0.12 * p; a[2] += 0.4 * p; a[0] += fuori * 0.5 * p; s[0] += fuori * 0.3 * p } // il braccio si apre e va avanti: si vede anche da dietro
       else { s[2] += 0.25 * p; s[1] -= 0.45 * p; a[2] += 0.3 * p } // nelle lezioni resta vicino a come stai davvero
       a[0] += fuori * ((0.1 * curva + (this.gioco ? 0.16 * fresca * (1 - uovo) : 0)) * w + (this.gioco ? 0.7 * spinge : 0)); s[1] += 0.02 * trema
       if (this.gioco) s[0] += fuori * 0.3 * spinge // nella spinta le mani passano larghe: si vedono anche da dietro
       if (d.aria) { a[0] += fuori * 0.35 * w; a[1] += 0.25 * w }
+      // atterraggi e compressioni: le mani vanno avanti e larghe a cercare l'equilibrio; da fermo respirano
+      const colpo = limita((this.molla - 3) / 20, 0, 1) * w * quanto; a[2] += 0.28 * colpo; a[0] += fuori * 0.22 * colpo; s[1] += 0.1 * colpo + 0.015 * fiato * calmo * w
     }
-    const piega = posa.piega + this.molla + trema * 1.2 + curva * vel * 6 + Math.sin(this.t * 2.1) * 0.6 + (d.aria ? 8 : 0) + fresca * (5 + 3 * Math.sin(this.t * 6.5)) * limita(d.v / 8, 0, 1) + (this.gioco ? 14 * spinta : 0)
-    const busto = Math.max(posa.bustoAvanti, this.gioco ? 20 + posa.piega * 0.22 : 0) + this.molla * 0.5 + vel * 4 + (this.gioco ? 30 * spinta : (d.raccolto ?? 0) * 20)
+    const piega = posa.piega + this.molla + trema * 1.2 + curva * vel * 6 + Math.sin(this.t * 2.1) * 0.6 + (d.aria ? (8 + limita((d.vy ?? 0) * 1.4, -8, 8)) * sfuma(0, 0.28, +d.aria) : 0) + fresca * (5 + 3 * Math.sin(this.t * 6.5)) * limita(d.v / 8, 0, 1) + (this.gioco ? 14 * spinta : 0) + 0.7 * calmo * Math.sin(this.t * 1.7 + 0.9)
+    const busto = Math.max(posa.bustoAvanti, this.gioco ? 20 + posa.piega * 0.22 : 0) + this.molla * 0.5 + vel * 4 + (this.gioco ? 30 * spinta : (d.raccolto ?? 0) * 20) + fiato * (0.3 + 0.9 * calmo)
     return {
-      ...posa, braccia, uovo, punta: this.gioco ? pianta : [0, 0], spinge,
-      angolazione: posa.angolazione * (1 - 0.5 * uovo),
+      ...posa, braccia, uovo, punta: this.gioco ? pianta : [0, 0], fasePunta: [...this.punta], spinge, fresca: d.aria ? 0 : d.fresca ?? 0,
+      // il bacino entra per primo in curva e il busto resta calmo sopra; da fermo il peso passa da un piede all'altro
+      angolazione: posa.angolazione * (1 - 0.5 * uovo) + (limita(this.slancio * 0.03, -6, 6) * (1 - uovo) + 1.8 * calmo * Math.sin(this.t * 0.63)) * quanto,
+      avanti: (posa.avanti ?? 0) + limita(this.spinta * 1.1, -7, 5) * quanto, // frenando il peso va indietro
+      testaG: (posa.testaG ?? 0) + limita(d.spigolo * 0.2 + this.slancio * 0.05, -15, 15) * quanto + 7 * calmo * Math.sin(this.t * 0.37) ** 3, // guardi dove vai, da fermo ti guardi attorno
+      dondolo: this.dondolo, vento: limita((d.v - 4) / 18, 0, 1), tempo: this.t,
       piega: limita(misto(piega, Math.max(piega, 102), uovo), 4, 105),
       bustoAvanti: misto(busto, Math.max(busto, 76), uovo),
     }

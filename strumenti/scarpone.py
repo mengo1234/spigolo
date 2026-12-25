@@ -52,7 +52,7 @@ def filo(mat,punti,r,chiuso=False):
     o=bpy.data.objects.new('f',cu); bpy.context.collection.objects.link(o); aggiungi(mat,o)
 
 # ── scafo: [z, mezza larghezza, fondo, cima]
-SC=[(-0.176,0.012,0.084,0.098),(-0.168,0.036,0.077,0.112),(-0.148,0.048,0.074,0.124),(-0.11,0.055,0.074,0.134),(-0.07,0.056,0.074,0.15),(-0.035,0.057,0.074,0.174),(0.0,0.059,0.074,0.196),(0.04,0.06,0.074,0.21),(0.085,0.059,0.074,0.212),(0.125,0.054,0.075,0.198),(0.15,0.043,0.078,0.175),(0.163,0.02,0.09,0.14)]
+SC=[(-0.176,0.026,0.08,0.104),(-0.17,0.043,0.076,0.116),(-0.15,0.052,0.074,0.126),(-0.11,0.057,0.074,0.134),(-0.07,0.055,0.074,0.152),(-0.035,0.056,0.074,0.178),(0.0,0.059,0.074,0.2),(0.04,0.061,0.074,0.212),(0.085,0.061,0.074,0.212),(0.125,0.059,0.074,0.2),(0.152,0.051,0.076,0.178),(0.164,0.032,0.086,0.142)]
 def S(z,a,f=1.0):
     w,y0,y1=interp(SC,z); c,s=math.cos(a),math.sin(a)
     x=math.copysign(abs(c)**(0.62 if s>0 else 0.45),c)*w*f
@@ -85,9 +85,22 @@ o=loft(range(6),14,lambda i,j:B(*G(0.19+0.07*i/5,-math.pi/2-0.15+j/13*0.95,1.05)
 # (striscia aperta: si tolgono le facce che richiudono l'anello)
 bm=bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[f for i,f in enumerate(bm.faces) if i%14==13],context='FACES_ONLY'); bm.to_mesh(o.data); bm.free()
 mod(o,'SOLIDIFY',thickness=0.004,offset=0); mod(o,'BEVEL',width=0.0015,segments=2); aggiungi('gambale',o)
+# fascia a strappo larga, con la riga colorata e la linguetta del velcro
+for y0,y1,f,mat in ((0.217,0.247,1.085,'nero'),(0.227,0.237,1.125,'acceso')):
+    o=loft(range(2),32,lambda i,j:B(*G(y0+(y1-y0)*i,j/32*math.tau,f)),False); mod(o,'SOLIDIFY',thickness=0.005,offset=0); aggiungi(mat,o)
+# spoiler sul polpaccio e leva per camminare
+o=loft(range(5),11,lambda i,j:B(*G(0.175+0.085*i/4,math.pi/2-0.62+j/10*1.24,1.09+0.03*math.sin(math.pi*i/4)*math.sin(math.pi*j/10))),False)
+bm=bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[f for i,f in enumerate(bm.faces) if i%11==10],context='FACES_ONLY'); bm.to_mesh(o.data); bm.free()
+mod(o,'SOLIDIFY',thickness=0.006,offset=0); mod(o,'BEVEL',width=0.0018,segments=1); aggiungi('nero',o)
+q=Vector(G(0.19,math.pi/2,1.2)); scatola('acceso',tuple(q),(0.018,0.044,0.008),0.003)
 # scarpetta morbida che spunta appena dal gambale
 o=loft(range(3),28,lambda i,j:B(*G(0.255+0.03*i/2,j/28*math.tau,0.94-0.03*(i==2))),False); mod(o,'SOLIDIFY',thickness=0.01,offset=0); aggiungi('nero',o)
 PRE=''
+# zoccolo del tallone, scuro, e le due nervature sul collo del piede
+o=loft(range(4),24,lambda i,j:B(*S((0.092,0.125,0.152,0.162)[i],math.pi*(-0.42)+j/24*math.tau,1.035)) if False else B(*S((0.096,0.126,0.152,0.162)[i],j/24*math.tau,1.045)))
+bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=B(0,0.128,0),plane_no=Vector((0,0,1)),clear_outer=True); bm.to_mesh(o.data); bm.free(); aggiungi('nero',o)
+for s_ in (-1,1):
+    filo('scafo',[S(z,math.pi/2-s_*0.5,1.02) for z in (-0.14,-0.11,-0.08,-0.045,-0.01)],0.0045)
 def sul_g(y,a,f): return Vector(G(y,a,f))
 def gancio(lato,punto,a0,a1,largo):
     """punto(a,f) = superficie; il gancio va dall'angolo a0 (interno) ad a1 (esterno)."""
@@ -98,20 +111,21 @@ def gancio(lato,punto,a0,a1,largo):
     for k in range(5):                                                   # cremagliera
         q=Vector(punto(a1+0.02*k*lato,1.045)); scatola('metallo',tuple(q),(0.004,0.02,0.005),0,0,0,-math.atan2(n.x,n.y))
     ang=-math.atan2(n.x,n.y)
-    scatola('nero',tuple(m+n*0.004),(largo,0.023,0.012),0.004,0,0,ang)          # leva: grossa e scura, si legge sul guscio chiaro
-    scatola('metallo',tuple(m+n*0.011),(largo*0.66,0.013,0.004),0.0015,0,0,ang)
-    scatola('acceso',tuple(m+n*0.011+t*largo*0.4),(largo*0.2,0.019,0.006),0.0015,0,0,ang)
+    scatola('nero',tuple(m+n*0.007),(largo,0.027,0.017),0.005,0,0,ang)          # leva
+    scatola('metallo',tuple(m+n*0.0165),(largo*0.72,0.016,0.004),0.0015,0,0,ang)
+    scatola('acceso',tuple(m+n*0.012+t*largo*0.46),(largo*0.2,0.028,0.017),0.004,0,0,ang)
     for d in (-1,1): cilindro('nero',tuple(m-t*largo*0.45*d-n*0.004),tuple(m-t*largo*0.45*d+n*0.006),0.0042,8,0)
 for lato,nome in ((1,'d'),(-1,'s')):
     PARTI.clear() if False else None
     salva={k:(list(v[0]),list(v[1]),list(v[2])) for k,v in PARTI.items()}
     ang=(lambda a:a) if lato>0 else (lambda a:math.pi-a)
     # due ganci sul collo del piede e due sul gambale, con la leva verso l'esterno
-    for z,a0,a1 in ((-0.078,2.25,0.3),(-0.014,2.35,0.4)):
-        gancio(lato,lambda a,f,z=z:S(z,ang(a),f),a0,a1,0.052)
+    for z,a0,a1 in ((-0.082,2.25,0.3),(-0.018,2.35,0.35)):
+        gancio(lato,lambda a,f,z=z:S(z,ang(a),f),a0,a1,0.056)
     PRE='c_'
-    for y in (0.212,):   # il secondo e la fascia stanno sotto i pantaloni: non si disegnano
-        gancio(lato,lambda a,f,y=y:G(y,ang(a),f),-2.25,-0.1,0.05)
+    gancio(lato,lambda a,f:G(0.193,ang(a),f),-2.25,0.05,0.054)   # sul gambale, appena sotto la fascia
+    # il fermo della fascia, di fianco
+    q=Vector(G(0.232,0 if lato>0 else math.pi,1.14)); scatola('metallo',tuple(q),(0.008,0.03,0.026),0.0025); scatola('nero',(q.x+0.004*lato,q.y,q.z),(0.004,0.022,0.014),0.001)
     # snodi del gambale e fregio laterale
     for s in (-1,1):
         p=Vector(G(0.186,0 if s>0 else math.pi,1.05))
@@ -140,21 +154,30 @@ PRE='a_'   # pezzo dell'attacco: resta sullo sci quando nelle cadute si sgancia
 scatola('nero',(0,0.031,0.0),(0.062,0.012,0.5),0.004)
 for z in (-0.215,-0.07,0.075,0.215):
     for x in (-0.021,0.021): cilindro('metallo',(x,0.036,z),(x,0.0392,z),0.0045,12,0.0006)
-scatola('attacco',(0,0.049,-0.222),(0.07,0.026,0.085),0.01)
-scatola('attacco',(0,0.069,-0.228),(0.052,0.024,0.052),0.011,-0.1)
-scatola('acceso',(0,0.083,-0.232),(0.026,0.007,0.03),0.0025,-0.1)
+for s in (-1,1): scatola('metallo',(s*0.028,0.041,0.0),(0.006,0.007,0.47),0.0015)   # binari
+# puntale
+scatola('attacco',(0,0.05,-0.222),(0.076,0.028,0.088),0.011)
+scatola('attacco',(0,0.074,-0.23),(0.062,0.03,0.052),0.013,-0.12)
+scatola('acceso',(0,0.092,-0.234),(0.034,0.009,0.034),0.003,-0.12)
 for s in (-1,1):
-    filo('attacco',[(s*0.02,0.072,-0.215),(s*0.043,0.076,-0.196),(s*0.047,0.074,-0.17)],0.009)
-    cilindro('metallo',(s*0.043,0.062,-0.19),(s*0.043,0.092,-0.19),0.005,10)
-scatola('metallo',(0,0.0615,-0.165),(0.06,0.005,0.03),0.0012)
-scatola('attacco',(0,0.047,0.214),(0.072,0.022,0.11),0.009)
-scatola('attacco',(0,0.079,0.205),(0.058,0.052,0.05),0.017,-0.16)
-scatola('acceso',(0,0.11,0.226),(0.046,0.014,0.082),0.006,0.34)
+    filo('attacco',[(s*0.022,0.078,-0.216),(s*0.049,0.084,-0.198),(s*0.056,0.082,-0.166)],0.0105)
+    cilindro('metallo',(s*0.048,0.06,-0.19),(s*0.048,0.096,-0.19),0.006,10)
+scatola('metallo',(0,0.0615,-0.165),(0.064,0.005,0.032),0.0012)
+# talloniera: basamento, torre, ali sui fianchi, leva rossa inclinata e vite di taratura sul retro
+scatola('attacco',(0,0.048,0.222),(0.08,0.024,0.12),0.01)
+scatola('attacco',(0,0.084,0.216),(0.068,0.062,0.056),0.019,-0.18)
 for s in (-1,1):
-    filo('attacco',[(s*0.026,0.085,0.19),(s*0.032,0.098,0.173),(s*0.02,0.104,0.168)],0.008)
-    filo('metallo',[(s*0.033,0.05,0.165),(s*0.052,0.044,0.135),(s*0.056,0.02,0.19),(s*0.057,0.008,0.232)],0.0036)
-    scatola('nero',(s*0.0505,0.041,0.128),(0.012,0.012,0.052),0.004,0.12)
-    scatola('acceso',(s*0.057,0.01,0.237),(0.008,0.008,0.028),0.003,0.35)
+    scatola('attacco',(s*0.043,0.079,0.196),(0.016,0.046,0.052),0.007,-0.18)
+    scatola('metallo',(s*0.052,0.079,0.2),(0.003,0.018,0.03),0.001,-0.18)
+scatola('acceso',(0,0.121,0.236),(0.056,0.017,0.094),0.007,0.36)
+scatola('nero',(0,0.138,0.268),(0.05,0.008,0.028),0.003,0.36)
+cilindro('metallo',(0,0.074,0.242),(0,0.07,0.256),0.014,14); cilindro('nero',(0,0.0706,0.2545),(0,0.07,0.259),0.008,6)
+scatola('acceso',(0,0.096,0.248),(0.044,0.008,0.006),0.002,-0.18)
+for s in (-1,1):
+    filo('attacco',[(s*0.028,0.09,0.19),(s*0.036,0.104,0.171),(s*0.022,0.11,0.166)],0.009)
+    filo('metallo',[(s*0.036,0.05,0.165),(s*0.056,0.044,0.135),(s*0.061,0.022,0.195),(s*0.062,0.008,0.245)],0.0042)
+    scatola('nero',(s*0.054,0.041,0.126),(0.014,0.013,0.056),0.004,0.12)
+    scatola('acceso',(s*0.062,0.01,0.25),(0.01,0.009,0.032),0.0035,0.35)
 PRE=''
 comuni={k:(list(v[0]),list(v[1]),list(v[2])) for k,v in PARTI.items()}
 PARTI.clear()
