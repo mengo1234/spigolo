@@ -45,7 +45,7 @@ Il corpo: `src/scelta-corpo.js` manda `si` e `no` (piegarsi e tenere) e `zaino`.
 ## Stanchezza, rifugi, zaino, finale
 `src/sopravvivi.js` tiene insieme tutto: `vivi` a ogni quadro, `smetti` quando si esce, `affamato(S)` prima di scegliere la meta della guida, `dentro()` per le prove.
 - `src/fiato.js` energia, caldo e giri di testa; `src/dispensa.js` cibi, prezzi e carte dei rifugi (solo numeri: si provano da riga di comando).
-- `src/bancone.js`, `src/locanda.js`, `src/lavoretto.js` il banco, il menu e il vassoio; `src/zaino.js` lo zaino; `src/finale.js`, `src/notte.js`, `src/lupi.js` la notte e i lupi di riserva.
+- `src/bancone.js`, `src/locanda.js`, `src/lavoretto.js` il banco, il menu e il vassoio; `src/zaino.js` lo zaino; `src/finale.js`, `src/notte.js`, `src/voci-notte.js` la notte; i lupi sono quelli di `src/animali-branco.js`, scaricati prima che serva. `src/tavola-riposo.js` tutto questo per chi va in tavola.
 - `src/scultura.js` è la bottega dei modelli morbidi: forme fuse, tornio, legno, vetro, pasta. Va bene per qualunque oggetto nuovo.
 - Un quadro si prende così: `d.ritocca(posa, dt)` cambia la posa pronta, `d.ripresa(pos, mira)` sposta la camera, `d.rollio` la inclina, `d.trattieni` ferma la discesa per quel quadro.
 - Mentre si è al banco o nel finale `S.fermati` è vero e `vivo.padrone` è `rifugio` o `finale`: gli altri aspettano.

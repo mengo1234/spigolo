@@ -28,16 +28,9 @@ class Vita {
     vivo.su('comando', ({ che, giu }) => { if (che === 'zaino' && giu) this.mangia() })
     document.head.append(Object.assign(document.createElement('style'), { textContent: STILE })); const P = document.querySelector('.pillole')
     this.barra = Object.assign(document.createElement('span'), { className: 'vita', innerHTML: `${DISEGNI.forza}<div><i></i></div>` }); this.barra.setAttribute('role', 'meter'); this.barra.setAttribute('aria-label', 'Energia'); this.sacca = Object.assign(document.createElement('span'), { className: 'sacca', innerHTML: `${DISEGNI.zaino}<b>0</b>` }); this.sacca.setAttribute('role', 'button'); this.sacca.setAttribute('aria-label', 'Mangia dallo zaino'); this.sacca.onclick = () => vivo.manda('comando', { che: 'zaino', giu: true, dx: 0, dy: 0, da: 'dito' }); P.append(this.barra, this.sacca)
-    this.ombra = Object.assign(document.createElement('div'), { id: 'ombraVita' }); document.getElementById('sci').prepend(this.ombra); this.sangue()
+    this.ombra = Object.assign(document.createElement('div'), { id: 'ombraVita' }); document.getElementById('sci').prepend(this.ombra)
     this.nome = {}
   }
-  /** L'interruttore del sangue nel menu, se nessuno l'ha già messo. */
-  sangue() {
-    if (document.getElementById('opzSangue')) return; const n = document.querySelector('#cartina .tasti'), b = document.createElement('button'), io = this.io; b.id = 'opzSangue'; b.setAttribute('aria-label', 'Sangue')
-    b.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 2c4 6 7 9.400 7 13a7 7 0 0 1-14 0c0-3.600 3-7 7-13z" fill="currentColor" stroke="none"/></svg><small></small>'; const di = () => { b.setAttribute('aria-pressed', io.sangue !== false); b.lastElementChild.textContent = io.sangue !== false ? 'Sangue' : 'Niente'; b.style.color = io.sangue !== false ? '#c3161c' : '' }
-    b.onclick = () => { io.sangue = io.sangue === false; di(); this.A?.salva() }; di(); n.append(b)
-  }
-
   /** Mangia al volo dallo zaino. */
   mangia() {
     const S = this.S; if (!S?.d || S.fase === 'pausa' || !this.accesa || this.locanda.attiva || this.finale.attivo || S.giro.salita || S.d.caduta || S.d.aria) return
@@ -80,6 +73,7 @@ class Vita {
     if (d.caduta && zaino.ora) zaino.lascia()
     const z = zaino.passo(dt, this.scena.tu); if (z === 'morso') this.gioco.soffio(1900, 700, 0.12, 0.16, { q: 2 }); else if (z?.finito) { vivo.manda('consuma', { id: z.finito, prezzo: CIBI[z.finito].prezzo }); this.gioco.premio() }
     if (!zaino.ora && S.m && !d.caduta && !d.aria) this.scelta.schiena(S.m, S.leva)
+    if (fiato.livello === 'bassa') this.finale.prepara()
     // detto una volta sola
     if (fiato.livello === 'bassa' && !this.detto && !d.caduta && !fuori) { this.detto = true; A.voce.di(zaino.quanti ? 'Sei stanco. Una mano alla schiena: mangia qualcosa' : 'Sei stanco. Segui la freccia: c’è un rifugio', { forza: true }) }
     if (fuori || vivo.padrone) return

@@ -5,7 +5,9 @@ import { vivo } from './vivo.js'
 import { Corpo3 } from './pose-vita.js'
 import { Notte } from './notte.js'
 import { SuoniGioco } from './suoni-gioco.js'
-import { branco, ulula, ringhia, cuore } from './lupi.js'
+import { ulula, ringhia, cuore } from './voci-notte.js'
+import { scaricaAnimale } from './animali-disegno.js'
+import { SPECIE } from './animali-specie.js'
 import { togliBollini, rimettiBollini } from './scelta-corpo.js'
 
 const sfuma = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -43,10 +45,15 @@ export class Finale {
 
   parti({ S, A, scena, io, persi }) {
     if (this.attivo || !vivo.occupa('finale', 4)) return false
-    this.gioco ??= new SuoniGioco(A.suono); Object.assign(this, { attivo: true, t: 0, S, A, scena, io, persi, lupi: null, fatti: new Set(), rif: { x: S.d.x, z: S.d.z, rotta: S.d.rotta }, v0: S.d.v }); this.via = this.capo = this.stretta = null; this.corpo.a = null; this.corpo.posa('neve'); this.corpo.vai(S.d.attrezzo === 'tavola' ? 'piegato' : 'sfinito', 0.01); this.k = 0
+    this.gioco ??= new SuoniGioco(A.suono); Object.assign(this, { attivo: true, t: 0, S, A, scena, io, persi, lupi: null, fatti: new Set(), rif: { x: S.d.x, z: S.d.z, rotta: S.d.rotta }, v0: S.d.v }); this.via = this.capo = this.stretta = this.dove = null; this.prepara(); this.corpo.a = null; this.corpo.posa('neve'); this.corpo.vai(S.d.attrezzo === 'tavola' ? 'piegato' : 'sfinito', 0.01); this.k = 0
     document.body.classList.add('allaFine'); this.box.querySelector('.m').innerHTML = persi ? `<svg class="ico"><use href="#i-moneta"/></svg>−${persi}` : ''
     this.cartelli = togliBollini(this.mondo.scena) // niente bollini sul finale
     S.d.caduta = null; S.d.trick = null; return true
+  }
+  /** Quando il fiato è corto: i lupi devono essere già scesi dalla rete, prima della notte. */
+  prepara() {
+    const A = this.mondo.animali; if (!A?.disegno || this.arriva || A.disegno.specie.has('lupo')) return
+    this.arriva = A.pronto.then(async () => { if (!A.disegno.specie.has('lupo')) A.disegno.aggiungi(await scaricaAnimale('lupo'), SPECIE.lupo) }).catch(() => {}).then(() => { this.arriva = null })
   }
   /** Al primo tocco si va dritti al titolo, al secondo ci si sveglia. */
   salta() { if (!this.attivo || this.t < 1.2) return; if (this.t < TITOLO - 0.2) { this.t = TITOLO; this.saltato = true } else if (this.t > TITOLO + 0.7) this.t = FINE }
@@ -61,9 +68,11 @@ export class Finale {
     this.notte.imposta(sfuma(1.2, 7, t), dt); this.notte.nevica(t > 1.6, dt, scena.c, scena.t)
     this.una('cuore1', 2.7, () => cuore(s, 0.34)); this.una('cuore2', 4.2, () => cuore(s, 0.28)); this.una('cuore3', 6, () => cuore(s, 0.2)); this.una('neve', 5.6, () => this.gioco.neve())
     this.una('ulula', 4.4, () => { ulula(s, 0, 1, 0.75); ulula(s, 1.5, 1.19, 0.5); ulula(s, 2.4, 0.86, 0.35) }); this.una('voce', 5.9, () => A.voce.di('Lupi…', { forza: true }))
-    this.una('branco', 5.2, () => { const quanti = 5; this.lupi = M.animali?.branco?.({ x: rif.x, z: rif.z, quanti }) ?? branco(M, { x: rif.x, z: rif.z, quanti }) })
+    this.una('branco', 1.9, () => { this.lupi = M.animali?.branco?.({ x: rif.x, z: rif.z, quanti: 5 }) ?? null }) // i lupi veri: src/animali-branco.js. Partono dal bosco, lontano, e ci mettono qualche secondo
+    if (this.dove === null) { const l = this.lupi?.lupi?.[0]; if (l) this.dove = Math.atan2(l.x - rif.x, l.z - rif.z) }
+    if (M.animali) M.animali.notte = sfuma(2.4, 6, t) // gli occhi che si accendono
     this.una('corre', 7.6, () => { this.lupi?.corre(rif.x, rif.z); ringhia(s, 0.6, 1, 0.13); ringhia(s, 1.7, 1.2, 0.17) }); this.una('ringhia', 9.6, () => { ringhia(s, 0, 1.1, 0.2); ringhia(s, 0.7, 0.9, 0.18) })
-    this.una('attacca', 10.6, () => { this.lupi?.attacca(); for (let i = 0; i < 6; i++) ringhia(s, i * 0.33, 0.6 + 0.3 * Math.random(), 0.24) })
+    this.una('attacca', 8.7, () => this.lupi?.attacca()); this.una('addosso', 10.4, () => { for (let i = 0; i < 6; i++) ringhia(s, i * 0.33, 0.6 + 0.3 * Math.random(), 0.24) })
     this.una('sangue', 11.3, () => { if (this.io.sangue === false) return; this.rosso ??= macchia(); const g = this.rosso.geometry.attributes.position, y0 = M.altezza(rif.x, rif.z); this.rosso.position.set(rif.x, y0, rif.z); for (let i = 0; i < g.count; i++) g.setY(i, M.altezza(rif.x + g.getX(i), rif.z + g.getZ(i)) - y0 + 0.05); g.needsUpdate = true; this.rosso.geometry.computeVertexNormals(); M.scena.add(this.rosso) })
     if (this.rosso?.parent) this.rosso.material.opacity = sfuma(11.3, 12.6, t) * 0.96
     this.lupi?.passo(dt)
@@ -76,7 +85,7 @@ export class Finale {
 
   /** La camera: di fronte e bassa finché cadi, dalla parte opposta al bosco quando si accendono gli occhi, poi su e lontano. */
   ripresa(pos, mira) {
-    const t = this.t, { rif } = this, M = this.mondo, bosco = this.lupi?.dove ?? this.bosco(), davanti = Math.atan2(Math.sin(rif.rotta), -Math.cos(rif.rotta))
+    const t = this.t, { rif } = this, M = this.mondo, bosco = this.dove ?? this.bosco(), davanti = Math.atan2(Math.sin(rif.rotta), -Math.cos(rif.rotta))
     const giro = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k
     const via = this.via ??= this.sgombra(bosco + Math.PI + 0.32), a = giro(giro(davanti + Math.PI, davanti + 0.75, sfuma(0.4, 3, t)), via, sfuma(3.8, 5.9, t)) + 0.05 * (t - 6) * sfuma(6, 9, t)
     const r = 4.9 - 1.5 * sfuma(0.4, 3, t) + 1.2 * sfuma(3.8, 5.6, t) + 3 * sfuma(7.4, 10.2, t) + 8.5 * sfuma(10.5, 12.8, t), h = 1.9 - 0.75 * sfuma(0.4, 3, t) - 0.42 * sfuma(4, 5.6, t) + 1.97 * sfuma(7.4, 10.2, t) + 8 * sfuma(10.5, 12.8, t)
@@ -86,10 +95,10 @@ export class Finale {
   }
   /** Un secondo e mezzo sul capobranco: la camera corre bassa davanti al muso, poi si torna lontano. */
   muso(t, pos, mira) {
-    const l = this.lupi?.lupi, M = this.mondo, vicino = t > 8.75 && t < 10.55 && !this.saltato; if (vicino && !this.capo) this.capo = l?.reduce((a, b) => (Math.hypot(b.x - this.rif.x, b.z - this.rif.z) < Math.hypot(a.x - this.rif.x, a.z - this.rif.z) ? b : a)) ?? null
-    const c = vicino && Number.isFinite(this.capo?.yaw) ? this.capo : null; if (!!c !== !!this.stretta) { this.stretta = !!c; this.scena.salta = true; this.rottaCapo = c?.yaw } if (!c) return
-    this.rottaCapo += Math.atan2(Math.sin(c.yaw - this.rottaCapo), Math.cos(c.yaw - this.rottaCapo)) * 0.06; const a = this.rottaCapo + 0.36, r = this.scena.verticale ? 3.2 : 2.35, x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r, y = M.altezza(c.x, c.z)
-    pos.set(x, Math.max(y + 0.62, M.altezza(x, z) + 0.42), z); mira.set(c.x + Math.sin(c.yaw) * 0.45, y + 0.74, c.z + Math.cos(c.yaw) * 0.45)
+    const l = this.lupi?.lupi, M = this.mondo, vicino = t > 8.75 && t < 10.3 && !this.saltato; if (vicino && !this.capo) this.capo = l?.[0] ?? null // il primo che parte
+    const c = vicino && this.capo?.vivo && this.capo.stato !== 'addosso' ? this.capo : null; if (!!c !== !!this.stretta) { this.stretta = !!c; this.scena.salta = true; this.rottaCapo = c?.rotta } if (!c) return
+    this.rottaCapo += Math.atan2(Math.sin(c.rotta - this.rottaCapo), Math.cos(c.rotta - this.rottaCapo)) * 0.06; const a = this.rottaCapo + 0.36, r = this.scena.verticale ? 3.2 : 2.35, x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r, y = M.altezza(c.x, c.z)
+    pos.set(x, Math.max(y + 0.62, M.altezza(x, z) + 0.42), z); mira.set(c.x + Math.sin(c.rotta) * 0.45, y + 0.74, c.z + Math.cos(c.rotta) * 0.45)
   }
   bosco() { if (this.B?.x === this.rif.x) return this.B.a; let a = 0, q = -1; for (let i = 0; i < 16; i++) { const w = i * Math.PI / 8; let s = 0; for (const r of [18, 26, 34]) s += this.mondo.coperto(this.rif.x + Math.sin(w) * r, this.rif.z + Math.cos(w) * r); if (s > q) { q = s; a = w } } this.B = { x: this.t > 1.85 ? this.rif.x : NaN, a }; return a }
 
@@ -99,7 +108,7 @@ export class Finale {
     for (let i = 0; i < 17; i++) { const w = a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.24; let v = i * 0.5; for (const r of [1.5, 3, 4.6, 6.5, 9, 12, 15]) { const u = x + Math.sin(w) * r, q = z + Math.cos(w) * r, h = M.altezza(u, q) - y, occhio = 0.5 + r * 0.12 + Math.max(0, r - 6) * 0.45; if (h > occhio) v += 4 + h - occhio; if (M.urto(u, q) || M.paese?.occupato(u, q)) v += 7; if (r < 9) v += 3 * (M.coperto(u, q) > 0.35) } if (v < voto) { voto = v; meglio = w } } return meglio
   }
   chiudi(sveglia = false) {
-    if (!this.attivo) return; this.attivo = false; this.saltato = false; this.cartelli = rimettiBollini(this.cartelli); this.lupi?.togli(); this.lupi = null; if (this.rosso) this.mondo.scena.remove(this.rosso)
+    if (!this.attivo) return; this.attivo = false; this.saltato = false; this.cartelli = rimettiBollini(this.cartelli); this.lupi?.togli(); this.lupi = null; if (this.mondo.animali) { this.mondo.animali.notte = 0; this.mondo.animali.tregua = 200 } if (this.rosso) this.mondo.scena.remove(this.rosso)
     this.notte.spegni(); this.notte.nevica(false); this.k = 0; document.body.classList.remove('allaFine', 'grigio'); this.box.classList.remove('su'); vivo.lascia('finale')
     if (sveglia) { vivo.manda('fine', { come: 'lupi' }); this.svegliati(this.persi) }
   }
