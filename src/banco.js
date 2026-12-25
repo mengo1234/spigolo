@@ -39,6 +39,9 @@ export class Banco {
   get lati() { return this.grado === 2 ? 1 : this.grado === 1 ? 0.6 : 0.4 }
   tondo(n) { return Math.max(3, Math.round(n * this.lati)) }
 
+  /** Da mettere in uv: la neve svanisce a granelli verso l'orlo. f(u, v): 0 piena, 1 niente; g(u, v): la trama. */
+  svanisce(f, g) { return (u, v) => { this.t.brina = Math.min(1, Math.max(0, f(u, v))); return g(u, v) } }
+
   /** Una superficie qualsiasi: p(u, v) → [x, y, z], con u e v da 0 a 1. Le normali vengono dalle differenze (cioè dalla forma vera). */
   griglia(nu, nv, p, { zona = null, metri = [1, 1], giro = false, rovescia = false, uv = null, stampa = null } = {}) {
     const W1 = nu + 1, Q = new Float32Array(W1 * (nv + 1) * 3), da = this.n
@@ -171,6 +174,7 @@ export class Banco {
   fascetta(y, r, x = 0, z = 0) { if (!this.grado) return this; const t = { ...this.t }; this.con('#b4babf', 'zinco'); this.tornio([[r + 0.001, y - 0.016], [r + 0.0055, y - 0.015], [r + 0.0055, y + 0.015], [r + 0.001, y + 0.016]], 14, [x, 0, z]); for (const l of [-1, 1]) { this.scatola([0.022, 0.03, 0.03], [x + l * (r + 0.012), y, z + 0.004], null, 0.003); this.bullone(x + l * (r + 0.012), y, z - 0.012, 0.008, [0, Math.PI, 0]) } this.con(t.colore, t.s, t.brina, t); return this }
   /** La neve che si è posata su una superficie piana: gonfia in mezzo, tonda ai bordi, che sporge appena. */
   cappello([w, d], [x, y, z], giro = null, alto = 0.07, seme = 1) {
+    if (this.grado > 1 && Math.min(w, d) < 0.085 && Math.max(w, d) > 0.25) return this.filo([w, d], [x, y, z], giro, alto, seme)
     const t = { ...this.t }; this.con(NEVE, 'neve', 0); const nu = Math.max(4, Math.min(22, Math.round((w / 0.09 + 4) * this.lati))), nv = Math.max(4, Math.min(14, Math.round((d / 0.07 + 5) * this.lati))), R = Math.min(w, d) / 2
     this.qui([x, y, z], giro ?? [], () => this.griglia(nu + 2, nv + 2, (u, v) => {
       const i = u * (nu + 2), j = v * (nv + 2), f = (q, n) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, (q - 1) / n))), U0 = f(i, nu), V0 = f(j, nv), bordo = i < 0.5 || j < 0.5 || i > nu + 1.5 || j > nv + 1.5
@@ -179,14 +183,23 @@ export class Banco {
       return [X * m * (1 + fuori / w), bordo ? -0.014 : k * alto * onda + 0.005, Z * m * (1 + fuori / d)]
     }, { metri: [w, d], rovescia: true })); this.con(t.colore, t.s, t.brina, t); return this
   }
+  /** La neve su un bordo sottile (lamiera, asse, cornice): un cordone irregolare che sporge, si assottiglia, manca a tratti e muore alle punte. */
+  filo([w, d], [x, y, z], giro = null, alto = 0.03, seme = 1) {
+    const t = { ...this.t }, lungo = Math.max(w, d), stretto = Math.min(w, d), n = Math.min(64, Math.round(lungo / 0.03) + 6), k = 7; this.con(NEVE, 'neve', 0)
+    const o = (s, f, p) => 0.5 + 0.5 * Math.sin(s * f + seme * p + 1.7 * Math.sin(s * f * 0.37 + seme * 1.9)), vivo = (u) => { const s = u * lungo, q = Math.min(u, 1 - u) * lungo, manca = o(s, 4.3, 2.1) * 0.55 + o(s, 9.7, 3.7) * 0.45; return Math.sqrt(Math.min(1, q / 0.05 / (0.7 + o(seme, 3, u > 0.5 ? 5 : 7)))) * Math.min(1, Math.max(0.10, (manca - 0.13) * 5)) * (0.55 + 0.35 * o(s, 13, 1.3) + 0.20 * o(s, 29, 4.1) + 0.05 * o(s, 61, 2.7)) }
+    this.qui([x, y, z], giro ?? [], () => this.griglia(n, k, (u, v) => {
+      const s = (u - 0.5) * lungo, e = vivo(u), a = v * Math.PI, fuori = 0.5 * stretto + 0.012 * e * (0.6 + 0.8 * o(s, 17, 6.1)), h = alto * 1.25 * e, g = Math.sin(a) ** 0.8, c = Math.cos(a) * fuori * (e < 0.02 ? 0.2 : 1) * (1 + 0.10 * Math.sin(a * 3 + s * 40)), giu = -0.010 * e * o(s, 23, 2.2) * (1 - g) ** 2
+      return w >= d ? [s, h * g + giu - 0.001, c] : [-c, h * g + giu - 0.001, s]
+    }, { metri: [lungo, stretto * 2], rovescia: true })); this.con(t.colore, t.s, t.brina, t); return this
+  }
   /** Il collare di neve attorno a un piede: conca scavata dal vento a ridosso, poi un argine irregolare che muore nella neve attorno. */
   cumulo(x, z, r = 0.35, alto = 0.10, dentro = 0.04, seme = x * 3.1 + z * 7.7, segni = 0, fitto = 1) {
     const t = { ...this.t }; this.con('#e4eaf4', 'neve', 0, { segni }); const L = this.tondo(26 * fitto), K = [0, 0.13, 0.28, 0.46, 0.66, 0.85, 1.05], n = this.grado > 1 ? 6 * fitto : 3, y0 = this.suolo
     this.griglia(L, n, (u, v) => {
       const a = u * PI2, w = v * 6, i = Math.min(5, Math.floor(w + 1e-6)), k = K[i] + (K[i + 1] - K[i]) * (w - i), R = r * (1 + 0.22 * Math.sin(a * 2 + seme) + 0.10 * Math.sin(a * 3 + seme * 2.3)), q = dentro + (R - dentro) * k, X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q
-      const h = alto * (0.55 + 0.45 * Math.sin(a + 2.5 + seme)) * (k < 0.24 ? 0.55 + 0.45 * Math.sin(k / 0.24 * 1.57) : (0.5 + 0.5 * Math.cos(Math.PI * Math.min(1, (k - 0.24) / 0.74)))) * (1 + 0.16 * Math.sin(a * 7 + seme * 5 + k * 6) * Math.sin(k * 3)) - 0.03 * Math.max(0, k - 0.75) * 4
-      return [X, y0(X, Z) + h + 0.012 * (1 - k), Z]
-    }, { giro: true, uv: (u, v) => [Math.cos(u * PI2) * v * r, Math.sin(u * PI2) * v * r] }); this.con(t.colore, t.s, t.brina, t); return this
+      const h = alto * (0.70 + 0.30 * Math.sin(a + 2.5 + seme)) * (k < 0.24 ? 0.55 + 0.45 * Math.sin(k / 0.24 * 1.57) : (0.5 + 0.5 * Math.cos(Math.PI * Math.min(1, (k - 0.24) / 0.74)))) * (1 + 0.16 * Math.sin(a * 7 + seme * 5 + k * 6) * Math.sin(k * 3)) - 0.05 * Math.max(0, k - 0.7) * 4
+      return [X, y0(X, Z) + h + 0.022 * (1 - k), Z]
+    }, { giro: true, uv: this.svanisce((u, v) => ((v - 0.36) / 0.6) ** 1.3 || 0, (u, v) => [Math.cos(u * PI2) * v * r, Math.sin(u * PI2) * v * r]) }); this.con(t.colore, t.s, t.brina, t); return this
   }
 
   get tri3() { return this.k / 3 }

@@ -34,7 +34,7 @@ function argine(B, Q, largo = 0.42, alto = 0.13) {
   const n = (Q.length - 1) * (B.grado > 1 ? 5 : 2); B.con('#e6ecf5', 'neve').griglia(n, B.grado > 1 ? 6 : 4, (u, v) => {
     const q = u * (Q.length - 1), i = Math.min(Q.length - 2, Math.floor(q)), t = q - i, a = Q[i], b = Q[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, s = (v - 0.5) * 2, k = q * 1.9 + a[0] * 0.0, w = largo * (0.8 + 0.3 * Math.sin(k)), x = a[0] + (b[0] - a[0]) * t + nx * s * w, z = a[1] + (b[1] - a[1]) * t + nz * s * w
     return [x, B.suolo(x, z) + alto * (0.55 + 0.45 * Math.sin(k * 1.7 + 1)) * Math.cos(s * Math.PI / 2) ** 1.5 * Math.min(1, u * 9, (1 - u) * 9) - 0.02 * Math.abs(s), z]
-  }, { metri: [Q.length * 2.4, largo * 2], rovescia: true })
+  }, { rovescia: true, uv: B.svanisce((u, v) => (Math.abs(v - 0.5) * 2 - 0.45) / 0.5, (u, v) => [u * Q.length * 2.4, v * largo * 2]) })
 }
 
 /** La rete di protezione lungo i punti [x, z] del mondo: restituisce il gruppo, che si può accendere e spegnere. */

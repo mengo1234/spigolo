@@ -60,6 +60,7 @@ const nomi = await p.evaluate(async () => {
   const s0 = R.stelle.find((s) => s.o.visible); if (s0) T.stella = { x: s0.x, z: s0.z, su: 1.1, da: [-s0.tx, -s0.tz] }
   const gt = M.gatti[0]; T.gatto = { x: gt[0], z: gt[1], su: 1.3, da: [0.8, 0.6], corto: 5 }
   for (const [n, i] of [['lancia', 0], ['ventola', 1]]) { const c = M.cannoni[i].lista[1]; if (c) { T[n] = { x: c.x, z: c.z, su: i ? 2.2 : 1.8, da: [Math.sin(c.verso + 0.6), Math.cos(c.verso + 0.6)], corto: i ? 4.2 : 4 } } }
+  for (const n of ['ventola', 'lancia', 'cartellone', 'bivio', 'bollo', 'avviso', 'porta']) { const q = T[n]; if (q) T[`${n}_terra`] = typeof q === 'function' ? () => ({ ...q(), su: 0.2 }) : { ...q, su: 0.2, corto: 2 } } // il piede, dove tocca la neve
   Object.assign(T, X.pista?.foto?.() ?? {}) // le cose nuove dicono da sole dove stanno
   window.SOGG = T; return Object.keys(T)
 })

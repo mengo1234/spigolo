@@ -152,7 +152,7 @@ export class GareAperte {
     const o = this.S.unico({ x: P.x, y: P.y, z: P.z, giro: B.o.rotation.y, r: 24, tipo: 'archi', suolo, acceso: false, fa: (Q) => arrivoIntero(Q, { mezzo, discesa }), piedi: [[-mezzo, 0, 1], [mezzo, 0, 1], [tab[0], tab[1], 1.7], [mezzo + 4.4, 9.5, 2], ...[[-mezzo - 1.5, 5.6], [-mezzo - 2.1, 7.6], [-mezzo - 2.6, 9.6], [-mezzo - 2.5, 11.6], [-mezzo - 2.4, 13.6], [-mezzo - 2.4, 15.4], [mezzo + 1.9, 2.4], [mezzo + 2.5, 4.3], [mezzo + 2.6, 6.0]].map(([a, b]) => [a, b, 1.05])] })
     // il traguardo: linea rossa e scacchi spruzzati, poi le due righe blu che invitano a frenare
     const D = [riga(suolo, [[-mezzo + 0.8, -0.55], [mezzo - 0.8, -0.55]], 0.32, '#b3121a')], n = Math.floor((mezzo - 0.8) * 2 / 0.6)
-    for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) { const x = -n * 0.3 + i * 0.6, z = -0.2 + j * 0.6; D.push(pennellata(suolo, [[x + 0.02, z], [x + 0.02, z + 0.3], [x + 0.02, z + 0.6]], [[x + 0.58, z], [x + 0.58, z + 0.3], [x + 0.58, z + 0.6]], '#10151c', 1.3)) }
+    for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) { const x = -n * 0.3 + i * 0.6, z = -0.2 + j * 0.6; D.push(pennellata(suolo, [[x - 0.03, z - 0.05], [x - 0.03, z + 0.3], [x - 0.03, z + 0.65]], [[x + 0.63, z - 0.05], [x + 0.63, z + 0.3], [x + 0.63, z + 0.65]], '#18202c', 0.86)) }
     for (const l of [-1, 1]) { D.push(riga(suolo, [[l * (mezzo - 0.75), -14], [l * (mezzo - 0.75), -1]], 0.3, l < 0 ? '#b3121a' : '#1240b0')); D.push(riga(suolo, [[l * (mezzo - 0.4), 2], [l * (mezzo + 0.6), 9], [l * (mezzo + 0.2), 16], [l * 2, 21]], 0.26, '#1240b0')) }
     o.add(dipinto(D)); const y = suolo(tab[0], tab[1]), c = Math.cos(tab[2]), s = Math.sin(tab[2]); o.userData.tabellone = [tab[0] - 0.152 * s, y + 2.11, tab[1] - 0.152 * c, tab[2]]
     // più a monte le reti a doppia fila che stringono verso il traguardo
@@ -246,8 +246,12 @@ export class GareAperte {
 /** La colonna di luce sopra le partenze, che sfuma verso il cielo. */
 function luceFaro() {
   const c = document.createElement('canvas'); c.width = 4; c.height = 128; const x = c.getContext('2d')
-  const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(255,110,0,0)'); g.addColorStop(0.65, 'rgba(255,106,0,.3)'); g.addColorStop(1, 'rgba(255,120,0,.65)')
+  const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(255,110,0,0)'); g.addColorStop(0.65, 'rgba(255,106,0,.3)'); g.addColorStop(0.93, 'rgba(255,120,0,.55)'); g.addColorStop(1, 'rgba(255,120,0,0)')
   x.fillStyle = g; x.fillRect(0, 0, 4, 128)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
-  return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
+  const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
+  m.onBeforeCompile = (s) => { // piena in mezzo e niente sui bordi: un fascio, non un tubo di plastica
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLato;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec3 n=normalize(mat3(modelMatrix)*normal), v=cameraPosition-(modelMatrix*vec4(position,1.)).xyz; vLato=vec2(dot(n.xz,v.xz),dot(vec2(-n.z,n.x),v.xz)); }')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLato;').replace('#include <map_fragment>', '#include <map_fragment>\n{ float k=abs(vLato.x)/max(.001,length(vLato)); diffuseColor.a*=k*k*1.25; }')
+  }; m.customProgramCacheKey = () => 'faro'; return m
 }
