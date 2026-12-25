@@ -72,6 +72,13 @@ def pezzi():
     for l in pelle.scarponi(c): o = np.cumsum([0] + [len(g[0]) for g in l]); out['scarponi'].append(tuple(np.concatenate([g[i] for g in l]) for i in range(3)) + (Z(np.concatenate([g[3] for g in l])), np.concatenate([g[4] + d for g, d in zip(l, o)]), np.concatenate([g[5] for g in l])))
     pickle.dump((out, img, mas, tutti), open(QUI + '/pezzi.pkl', 'wb')); print({n: [len(o[4]) for o in l] for n, l in out.items()})
 def strato(n): return STRATI.index(n) if n in STRATI else 6 if n in pelle.PEZZI else 10 if n == 'guanti' else 255 if n == 'scarponi' else 7
+def alta(lato=2048):
+    """Le stesse stoffe a 2048, solo per i computer: stesse forme e stesse UV, pieghe, cuciture e trapunte più fini. I telefoni non le scaricano."""
+    import functools, warnings; warnings.filterwarnings('ignore'); c = capi.corpo(); capi.finisci = functools.partial(capi.finisci, lato=lato); d = FUORI + '/alta'; os.makedirs(d, exist_ok=True)
+    j = lambda a, f, q: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(f'{d}/{f}', quality=q, optimize=True)
+    for n in CAPI: r = getattr(capi, 'fai_' + n)(c, False); k = STRATI.index(n); j(r['img'], f'r{k}.jpg', 80); j(r['masch'], f'c{k}.jpg', 74); print(n, flush=True)
+    _, i, m = pelle.corpo(c, lato); k = STRATI.index('corpo'); j(i, f'r{k}.jpg', 78); j(m, f'c{k}.jpg', 74); _, i, m = accessori.tutti(c, lato=lato); k = STRATI.index('accessori'); j(i, f'r{k}.jpg', 80); j(m, f'c{k}.jpg', 78)
+    print('alta', sum(os.path.getsize(f'{d}/{f}') for f in os.listdir(d)) // 1024, 'kB')
 def cuci():
     out, img, mas, tutti = pickle.load(open(QUI + '/pezzi.pkl', 'rb')); c = capi.corpo(); VV, II, meta, nv, ni = [], [], {}, 0, 0
     for n, l in out.items():

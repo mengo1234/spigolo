@@ -132,6 +132,7 @@ function monta(festa, q) {
   if (libero(-W * .22, D / 2 + .8, -.6)) S.uno('sciatrice', 'siede', -W * .22, D / 2 - .16, 0, { fa2: 'scarponi', y: Math.max(-.42, suolo(-W * .22, D / 2 + .5)), m: { quota: Math.min(.42, -suolo(-W * .22, D / 2 + .5)), tavolo: .5 } })
   // dietro il rifugio, uno che ha alzato troppo il gomito
   if (S.vassoiSi) corsaVassoi(S, W, suolo, (u, v) => libero(u, v, -.8))
+  if (persone.Q.folla) riempi(S, W, D, q, tranquilla ? 0 : q.grande ? persone.Q.folla : persone.Q.folla >> 1)
   // chi arriva dalle piste il casco ce l'ha: in testa, non ai fornelli né nell'acqua
   S.gente.forEach((p, i) => { if (['sciatore', 'sciatrice', 'maestro', 'bambino', 'bambina'].includes(p.tipo) && !p.recita && !(p.cose ?? []).some((c) => c[0] === 'T') && (i * 7 + q.nome.length) % 10 < (/^bamb/.test(p.tipo) ? 5 : 3)) { p.cappello = 1; p.casco = true; p.cose = [...p.cose ?? [], ['T', 'casco' + i % 3, .115]] } })
   let male = -1; if (q.grande && q.dietro) { const dx = q.dietro[0] - q.x, dz = q.dietro[1] - q.z, u = dx * cr - dz * sr, v = dx * sr + dz * cr; male = S.uno('sciatore', 'male', u, v, q.dietroYaw - q.rot, { y: suolo(u, v), m: { fase: 0 } }) }
@@ -226,7 +227,7 @@ export class Festa {
       if (dist < 45 && !zitta) this.parole(S, B, b, dist)
     }
     if (S.coriandoli?.vivi > 0) this.cadono(S.coriandoli, dt)
-    for (const due of S.bolle.values()) for (const f of due) if (f.visible && (f.userData.fino -= dt) <= 0) f.visible = false
+    for (const due of S.bolle.values()) for (const f of due) if (f.userData.fino > 0) { f.userData.fino -= dt; const k = Math.min(1, 9 / Math.max(1, dist)); f.visible = f.userData.fino > 0 && dist < 30; f.scale.set(.42 * k, .085 * k, 1) } else f.visible = false   // da lontano un fumetto è piccolo, poi sparisce: non copre la festa
   }
 
   /** Quello che un gruppo fa insieme: brindisi, sci dei bicchierini, mantice, fumo, chi sta male. La chiama il gruppo delle persone. */
@@ -269,7 +270,7 @@ export class Festa {
 
   /** La gente seduta alle terrazze degli altri rifugi (folla.js la mette in attesa): stesso motore, stessi corpi. */
   arrivano() {
-    for (let i = attese.length - 1; i >= 0; i--) { const a = attese[i]; let su = a.G; while (su.parent) su = su.parent; if (su !== this.mondo.scena) continue; attese.splice(i, 1); a.G.updateWorldMatrix(true, false); const e = a.G.matrixWorld.elements, c = this.mondo.case.find((c) => Math.hypot(c.p[0] - e[12], c.p[1] - e[14]) < 26), nome = c?.n ?? 'rifugio', gente = aTavola(a.posti, nome); this.terrazze.set(nome, gente.map((p) => ({ x: p.x, z: p.z, giro: p.giro, quota: p.y + e[13] }))); this.persone.gruppo({ G: a.G, nome, gente, seme: nome.length * 11 + 5, suolo: (x, z, p) => (p && Math.hypot(x - p.d.x, z - p.d.z) < 2.5 ? p.d.y : this.mondo.altezza(e[12] + x * e[0] + z * e[8], e[14] + x * e[2] + z * e[10]) - e[13]) }) }
+    for (let i = attese.length - 1; i >= 0; i--) { const a = attese[i]; let su = a.G; while (su.parent) su = su.parent; if (su !== this.mondo.scena) continue; attese.splice(i, 1); a.G.updateWorldMatrix(true, false); const e = a.G.matrixWorld.elements, c = this.mondo.case.find((c) => Math.hypot(c.p[0] - e[12], c.p[1] - e[14]) < 26), nome = c?.n ?? 'rifugio', gente = aTavola(a.posti, nome); this.terrazze.set(nome, gente.map((p) => ({ x: p.x, z: p.z, giro: p.giro, quota: p.y + e[13] }))); this.persone.gruppo({ G: a.G, nome, gente, seme: nome.length * 11 + 5, suolo: (x, z, p) => (p && Math.hypot(x - p.d.x, z - p.d.z) < 2.5 ? (p.d.fa === 'siede' ? p.d.y : sottoIPiedi(this.mondo, c, e, p)) : this.mondo.altezza(e[12] + x * e[0] + z * e[8], e[14] + x * e[2] + z * e[10]) - e[13]) }) }
   }
 
   /** La gara di ballo e il bicchiere offerto a chi si ferma davanti alla festa. d: la discesa del giocatore; A: le azioni di main.js. Una riga in avventura.js. */
@@ -289,6 +290,26 @@ export class Festa {
   tifo(q) { for (const p of q.scena.gruppo.gente) if (!p.d.via && !p.d.sul && !p.d.recita && p.rif.stato === 'festa' && ['balla', 'parla', 'sta'].includes(p.d.fa) && Math.hypot(p.corpo.x - q.scena.gruppo.eroe.x, p.corpo.z - q.scena.gruppo.eroe.z) < 13) { p.saluta = 3 + p.seme % 3; p.m.saluto = p.seme % 3 ? 'acclama' : 'saluta' } }
 
   togli() { attese.attiva = false; for (const f of this.via) f(); this.persone.togli(); if (this.mondo.persone === this.persone) this.mondo.persone = null; for (const q of this.posti) if (q.scena) { this.mondo.scena.remove(q.scena.G); q.scena = null } this.musica.chiudi() }
+}
+/** Dove la macchina lo regge la festa è più fitta: gente in più solo nei posti davvero liberi, lontana da tavoli, percorsi e altri. */
+function riempi(S, W, D, q, quanti) {
+  const presi = S.gente.map((p) => [p.x, p.z]), vie = S.gente.filter((p) => p.via).map((p) => p.via.p); let r = q.nome.length * 7919
+  const caso = () => (r = (r * 16807 + 11) % 2147483647) / 2147483647, TIPI = ['sciatore', 'sciatrice', 'piumino', 'tirolese', 'dirndl', 'montanaro', 'maestro', 'anni80', 'sciatrice', 'mucca']
+  for (let prova = 0, n = 0; prova < 500 && n < quanti; prova++) {
+    const x = (caso() - .5) * (W - 1.4), z = (caso() - .5) * (D - 1.4); if (presi.some(([a, b]) => Math.hypot(a - x, b - z) < 1.02)) continue
+    if (S.ostacoli.some((o) => { const c = Math.cos(o.giro ?? 0), s = Math.sin(o.giro ?? 0), u = (x - o.x) * c - (z - o.z) * s, v = (x - o.x) * s + (z - o.z) * c; return Math.abs(u) < o.w / 2 + .6 && Math.abs(v) < o.d / 2 + .6 })) continue
+    if (vie.some((p) => { for (let i = 0; i < p.length; i += 4) if (Math.hypot(p[i] - x, p[i + 1] - z) < .95) return true; return false })) continue
+    const beve = n % 3 === 1, tipo = TIPI[n % (q.grande ? 10 : 7)]; presi.push([x, z]); n++
+    S.uno(tipo, beve || !q.grande ? 'parla' : 'balla', x, z, Math.atan2(-x, -D / 2 - z) + (caso() - .5) * 1.2, beve ? { m: { bicchiere: 1 }, cose: [['R', 'boccale']] } : {})
+  }
+}
+/** Chi sta in piedi fuori dalla terrazza poggia su quello che c'è davvero: la neve, il lastricato, il mucchio spalato. Si misura una volta (due, se il piazzale arriva dopo). */
+const RAGGIO = new THREE.Raycaster(), GIU = new THREE.Vector3(0, -1, 0)
+function sottoIPiedi(mondo, c, e, p) {
+  const d = p.d, fatto = c?.neve ? 2 : 1; if (d.misurato >= fatto) return d.y; d.misurato = fatto
+  const X = e[12] + d.x * e[0] + d.z * e[8], Z = e[14] + d.x * e[2] + d.z * e[10], Y = e[13] + d.y; let y = mondo.altezza(X, Z)
+  if (c?.o) { RAGGIO.set(P3.set(X, Y + 1.7, Z), GIU); RAGGIO.far = 3.4; const l = []; c.o.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh && !o.isSprite && o.geometry.attributes.position?.count > 100 && !o.geometry.attributes.chi) o.raycast(RAGGIO, l) }); for (const h of l) y = Math.max(y, h.point.y) }
+  if (Math.abs(y - Y) < 2) { d.y = y - e[13]; if (p.rif.stato === 'festa') p.corpo.y = d.y } return d.y
 }
 const SEDUTI = ['mangia', 'parla', 'beve', 'mangia', 'ride', 'parla', 'mangia', 'dorme'], GENTE = ['sciatore', 'sciatrice', 'piumino', 'montanaro', 'sciatrice', 'nonno', 'maestro', 'piumino', 'nonna', 'sciatore', 'tirolese', 'dirndl']
 /** Da «posti a tavola» di edile.js a persone con qualcosa da fare. */

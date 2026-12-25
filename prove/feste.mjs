@@ -5,7 +5,7 @@ import puppeteer from 'puppeteer-core'
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 300000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--no-sandbox', '--autoplay-policy=no-user-gesture-required'] })
 let male = 0; const dico = (bene, che) => { if (!bene) male++; console.log(bene ? '  ok ' : '  NO ', che) }
 try {
-  const p = await b.newPage(); await p.setViewport({ width: 320, height: 240 }); p.on('pageerror', (e) => { male++; console.log('ERR', e.stack?.split('\n').slice(0, 4).join(' | ')) })
+  const p = await b.newPage(); if (process.env.LIVELLO) await p.evaluateOnNewDocument((l) => { window.__gente = l }, process.env.LIVELLO); await p.setViewport({ width: 320, height: 240 }); p.on('pageerror', (e) => { male++; console.log('ERR', e.stack?.split('\n').slice(0, 4).join(' | ')) })
   await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'", { timeout: 90000 })
   await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 120000 })
   const r = await p.evaluate(async (solo) => {

@@ -6,7 +6,7 @@ import puppeteer from 'puppeteer-core'
 const cartella = process.argv[2], S0 = JSON.parse(readFileSync(process.argv[3], 'utf8')), filtro = new RegExp(process.argv[4] ?? '.'); mkdirSync(cartella, { recursive: true })
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 300000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--no-sandbox'] })
 try {
-  const p = await b.newPage(); await p.setViewport({ width: +(process.env.L ?? 420), height: +(process.env.A ?? 420) }); p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => m.text().startsWith('DIAG') && console.log(m.text()))
+  const p = await b.newPage(); if (process.env.LIVELLO) await p.evaluateOnNewDocument((l) => { window.__gente = l }, process.env.LIVELLO); await p.setViewport({ width: +(process.env.L ?? 420), height: +(process.env.A ?? 420) }); p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => m.text().startsWith('DIAG') && console.log(m.text()))
   await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'", { timeout: 90000 })
   await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 120000 })
   await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important } .schermo, .schermo * { visibility: hidden !important }' })
