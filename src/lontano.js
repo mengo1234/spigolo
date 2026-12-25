@@ -33,7 +33,7 @@ const FINE = /* glsl */`
       vec2 lato=vec2(-g.y,g.x)/max(pend,.06), cu=p/540.+vec2(due(p/900.),due(p/900.+9.))*1.6; vec3 s=vec3(0.); float a=.55, f=1.;
       for(int o=0;o<4;o++){ float vive=smoothstep(.25,.7,rum(p/(800./f)+float(o)*17.)); vec2 d=lato*(.60+.5*rum(cu*f*.6+3.3))+vec2(-s.z,s.y)*.36; vec3 q=solco(cu*f,d); q=vec3(.62-2.3*abs(q.x),-2.3*sign(q.x)*q.yz); s+=q*a*mix(.3,1.25,vive)*vec3(1.,f*.35,f*.35); a*=.56; f*=1.87; }   // filo vivo sulle costole, fondo tondo nei canali
       float w=s.x; w=log(exp((w+.16)/.13)+1.)*.13-.16;                                                      // canaloni pieni di neve, costole vive
-      float alto=mix(.22,1.,smoothstep(1650.,2450.,hq+uQuota0)), forte=smoothstep(.20,.62,pend), cresta=smoothstep(8.,55.,-conca);
+      float alto=mix(.05,1.,smoothstep(1750.,2450.,hq+uQuota0)), forte=smoothstep(.20,.62,pend), cresta=smoothstep(8.,55.,-conca);
       h=w*forte*alto*amp*1.9;
       float denti=1.-abs(2.*due(p/170.+due(p/310.)*1.2)-1.), guglie=1.-abs(2.*rum(p/78.+3.)-1.); h+=cresta*alto*amp*(denti*denti*1.5+guglie*guglie*.7-.75);   // il filo della cresta è rotto: denti, forcelle
     }

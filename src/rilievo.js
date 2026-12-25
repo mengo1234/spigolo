@@ -50,7 +50,7 @@ const FORMA = /* glsl */`
     for(int o=0;o<4;o++){ if(float(o)>=uGiri) break; float vive=smoothstep(.25,.7,rum(p/(190./f)+float(o)*17.)); vec2 d=lato*(.62+.5*rum(cu*f*.6+3.3))+vec2(-s.z,s.y)*.34; vec3 q=solco(cu*f,d); if(uScala>1.) q=vec3(.62-2.3*abs(q.x),-2.3*sign(q.x)*q.yz); s+=q*a*mix(.25,1.25,vive)*vec3(1.,f*.35,f*.35); a*=.5; f*=1.83; }
     float forte=smoothstep(.27,.66,pend)*(1.-.5*smoothstep(1.1,1.8,pend)), v=s.x, tana=.06;
     v=log(exp((v+.18)/.16)+1.)*.16-.18;                                             // i fondi si riempiono di neve e si spianano, le costole restano vive
-    float macchie=.35+.65*smoothstep(.35,.62,fbm(p/420.+4.)), alto=mix(.35,1.,smoothstep(1500.,2150.,hq+uQuota0));
+    float macchie=.35+.65*smoothstep(.35,.62,fbm(p/420.+4.)), alto=mix(uScala>1. ? .10 : .35,1.,smoothstep(uScala>1. ? 1750. : 1500.,2150.,hq+uQuota0));
     float h=v*forte*macchie*alto*6.2*uScala;
     // il vento da ponente: dune basse di traverso, più mosse sui dossi, e l'orlo sporgente sui crinali
     vec2 vento=vec2(.8,-.6), q=vec2(dot(p,vento),dot(p,vec2(.6,.8))); float onda=due(vec2(q.x/58.,q.y/140.)+due(p/120.)*1.5)-.5, piccola=due(vec2(q.x/27.,q.y/64.)+due(p/70.)*1.3)-.5;
