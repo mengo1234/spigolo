@@ -1,0 +1,36 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;overflow:hidden;background:#222}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+// Gli animali da vicino, con la luce del gioco. Si usa con prove/animali-foto.mjs
+import * as THREE from 'three'
+import { Scena } from '../src/scena.js'
+import { centro } from '../src/mondo.js'
+import { Disegno, scaricaAnimale, QUANTI } from '../src/animali-disegno.js'
+import { SPECIE } from '../src/animali-specie.js'
+import { Corpo } from '../src/animali-corpo.js'
+import { Volatile } from '../src/animali-volo.js'
+const S = window.S = new Scena(document.getElementById('c')); S.bloccaQualita = true; S.scala = 1; S.vaiCasa()
+S.maestro.gruppo.visible = false; await S.mondo.pronto; await S.tu.pronto; for (let i = 0; i < 4; i++) S.passo(1 / 60, S.tu.posa); S.tu.gruppo.visible = false
+const D = new Disegno(S.s), x0 = centro(S.casa), z0 = -S.casa, suolo = (x, z) => S.mondo.altezza(x, z), Q = new URLSearchParams(location.search)
+window.carica = async (n) => { if (!D.specie.has(n)) D.aggiungi(await scaricaAnimale(n), SPECIE[n] ?? {}); return D.specie.get(n) }
+/** f: { specie, az, d, y, alzo, fov, w, h, v, andatura, fase, bruca, dist, rot, prop: {…}, affonda } → tela */
+window.scatta = async (f) => {
+  const { w = 640, h = 480, az = 50, d = 3, y = 0.7, alzo = 0.12, fov = 38 } = f, lista = f.lista ?? [f], a = az * Math.PI / 180
+  S.r.setPixelRatio(1); S.r.setSize(w, h, false); S.c.fov = fov; S.c.aspect = w / h; S.c.near = 0.05; S.c.updateProjectionMatrix(); S.c.up.set(0, 1, 0)
+  const y0 = suolo(x0, z0); D.comincia(x0, y0, z0)
+  for (const q of lista) {
+    const X = await window.carica(q.specie); if (X.F.uccello) { const C = new Volatile(X.O, q.scala ?? 1); Object.assign(C, q.prop ?? {}); C.posa(x0 + (q.x ?? 0), z0 + (q.z ?? 0), (q.rot ?? 0) * Math.PI / 180, y0 + (q.alto ?? X.O.alto)); D.metti(X, C, q.dist ?? d, 0, 0); continue }
+    const C = new Corpo(X.O, q.scala ?? 1), rot = (q.rot ?? 0) * Math.PI / 180, v = q.v ?? 0, qx = x0 + (q.x ?? 0), qz = z0 + (q.z ?? 0), aff = () => q.affonda ?? 0
+    // si muove davvero e arriva qui nel punto giusto del ciclo: prima un giro di prova per sapere dove finisce
+    const n = v ? 80 : 50, dt = 1 / 60, corri = (f0) => { Object.assign(C, q.prop ?? {}); C.fase = f0; const da = -v * n * dt; C.posa(qx + Math.sin(rot) * da, qz + Math.cos(rot) * da, rot); for (let k = 1; k <= n; k++) { const s = da + v * k * dt; C.muovi(dt, qx + Math.sin(rot) * s, qz + Math.cos(rot) * s, rot, v, q.andatura ?? 'passo', suolo, aff) } return C.fase }
+    if (v) corri((q.fase ?? 0) - corri(0) + 2); else corri(0.1)
+    D.metti(X, C, q.dist ?? d, q.tinta ?? 0, 0)
+  }
+  D.finisci(); const by = y0 + y; S.c.position.set(x0 + (f.bx ?? 0) + Math.sin(a) * d, by + alzo * d, z0 + (f.bz ?? 0) + Math.cos(a) * d); S.c.lookAt(x0 + (f.bx ?? 0), by, z0 + (f.bz ?? 0)); S.mondo.aggiorna(S.c, S.casa, S.t); S.r.render(S.s, S.c); return S.r.domElement
+}
+window.foglio = async (celle, col, w, h, q = 0.9) => {
+  const f = document.createElement('canvas'); f.width = col * w; f.height = Math.ceil(celle.length / col) * h; const g = f.getContext('2d')
+  for (let i = 0; i < celle.length; i++) { const x = (i % col) * w, y = Math.floor(i / col) * h; g.drawImage(await scatta({ ...celle[i], w, h }), x, y, w, h); if (celle[i].et) { g.font = '600 15px sans-serif'; g.fillStyle = '#000a'; g.fillRect(x, y, g.measureText(celle[i].et).width + 12, 22); g.fillStyle = '#fff'; g.fillText(celle[i].et, x + 6, y + 16) } }
+  return f.toDataURL('image/jpeg', q)
+}
+window.QUANTI = QUANTI; window.pronto = true
+</script>
