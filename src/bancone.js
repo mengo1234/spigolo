@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { caso, nuvole, F, scolpisci, velo, tornio, pallina, pezzo, filo, materia, fondiMaterie, poni, ricco } from './scultura.js'
 import { folla, materialeGente, FESTA } from './folla.js'
 import { neveVista } from './festa.js'
+import { dalMuro } from './appoggio.js'
 
 const VETRI = ['#24420f', '#a8560a', '#17402c', '#5a0c16', '#c08a18', '#33200e', '#cfc7a6', '#6f3510', '#1e3a18', '#8f4a0c']
 /** Dove sta chi ordina, davanti al banco (coordinate del banco: +z verso di te). */
@@ -11,8 +12,22 @@ export const TU = 0.86
 const LARGO = 2.9
 
 // ───────── Dove: in piano, fuori pista ma a due passi, davanti al rifugio, lontano da tutto il resto
-export function cercaPosti(mondo, { feste = [], sgombro = () => true } = {}) {
-  return mondo.case.map((c) => {
+export const cercaPosti = (mondo, regole) => mondo.case.map((c) => cercaPosto(mondo, c, regole)).filter(Boolean)
+/** I muri e le terrazze veri si sanno solo a rifugio costruito: il banco, chi ordina e la camera ci stanno? (x, z del banco, rot) */
+const PIANTA = [[-2.2, -1.9], [0, -1.9], [2.2, -1.9], [-2.2, 0.4], [2.2, 0.4], [-2.2, 2], [0, 2], [1.8, 2]], OCCHIO = [[-1.6, 3.6], [-0.8, 3.1], [-2.3, 5.4]]
+export function ciSta(mondo, { x, z, rot }) {
+  const s = Math.sin(rot), k = Math.cos(rot)
+  for (const c of mondo.case) {
+    if (!c.terra || Math.hypot(c.p[0] - x, c.p[1] - z) > 60) continue; const C = Math.cos(c.rot), S = Math.sin(c.rot)
+    for (const [L, agio, piani] of [[PIANTA, 0.7, true], [OCCHIO, 0.6, false]]) for (const [a, b] of L) {
+      const dx = x + a * k + b * s - c.p[0], dz = z - a * s + b * k - c.p[1], u = dx * C - dz * S, v = dx * S + dz * C
+      for (const r of c.terra.muri) if (dalMuro(r, u, v) < agio) return false; if (piani) for (const r of c.terra.piani) if (dalMuro(r, u, v) < agio) return false
+    }
+  }
+  for (const [a, b] of [...PIANTA, ...OCCHIO]) if (mondo.paese?.urto(x + a * k + b * s, z - a * s + b * k)) return false
+  return true
+}
+export function cercaPosto(mondo, c, { feste = [], sgombro = () => true } = {}) {
     const [mezza, da, a] = c.piazzale ?? [10.5, -5, 11], s = Math.sin(c.rot), k = Math.cos(c.rot), P = {}
     let meglio = null
     const prova = (lx, lz, fatica) => {
@@ -24,6 +39,7 @@ export function cercaPosti(mondo, { feste = [], sgombro = () => true } = {}) {
         if ((i % 2 === 0 && j % 2 === 0) && (mondo.urto(u, v) || mondo.paese?.occupato(u, v) || !sgombro(u, v))) return
       }
       if (alto - basso > 1.5) return
+      if (c.terra && !ciSta(mondo, { x, z, rot: Math.atan2(x - c.p[0], z - c.p[1]) })) return
       const voto = (alto - basso) * 9 + Math.max(0, -m - 9) * 0.6 + fatica
       if (!meglio || voto < meglio.voto) meglio = { voto, x, z, margine: m }
     }
@@ -33,8 +49,7 @@ export function cercaPosti(mondo, { feste = [], sgombro = () => true } = {}) {
     if (!meglio) return null
     // il banco dà le spalle al rifugio: ordinando lo vedi dietro l'oste
     const { x, z } = meglio, rot = Math.atan2(x - c.p[0], z - c.p[1]), tx = x + Math.sin(rot) * TU, tz = z + Math.cos(rot) * TU
-    return { nome: c.n, x, z, rot, tu: [tx, tz], rotta: -rot, y: mondo.altezza(x, z), margine: meglio.margine }
-  }).filter(Boolean)
+    return { nome: c.n, c, x, z, rot, tu: [tx, tz], rotta: -rot, y: mondo.altezza(x, z), margine: meglio.margine }
 }
 
 // ───────── La casetta: larice piallato, spigoli stondati, bottiglie che lasciano passare la luce, neve vera sul tetto
@@ -133,7 +148,8 @@ function segnale() {
 }
 
 export class Bancone {
-  constructor(mondo, posti) {
+  constructor(mondo, posti, regole = {}) {
+    this.regole = regole
     this.mondo = mondo; this.posti = posti; this.qui = null; this.t = 0; this.oste = null; this.fase = 'calmo'; this.pesi = null
     const G = this.G = new THREE.Group(); G.visible = false; mondo.scena.add(G)
     this.casa = new THREE.Mesh(casetta(), ricco({ lampade: [...LAMPADE.map((l) => [...l, 0.13]), [0, 2.1, -0.55, 0.16]] })); this.casa.castShadow = this.casa.receiveShadow = true; this.insegna = insegna(); G.add(this.casa, this.insegna)
@@ -145,6 +161,12 @@ this.fuoco = new THREE.Mesh(braci(), new THREE.MeshBasicMaterial({ color: new TH
 
   /** Il più vicino a te. */
   vicino(x, z) { let m = null, D = 1e9; for (const p of this.posti) { const d = Math.hypot(p.tu[0] - x, p.tu[1] - z); if (d < D) { D = d; m = p } } return [m, D] }
+
+  /** A rifugio costruito si guarda se il posto scelto da lontano va bene davvero; se no il banco si sposta. Torna vero se si è mosso. */
+  verifica(p) {
+    if (p.sodo || !p.c.terra || !p.c.neve) return false; p.sodo = true; delete p.visto; const bene = ciSta(this.mondo, p), q = bene ? null : cercaPosto(this.mondo, p.c, this.regole); if (q) Object.assign(p, q)
+    if (this.qui === p) { this.qui = null; this.sposta(p) } return !!q
+  }
 
   /** Porta il banco a un altro rifugio (da lontano, che non si veda). */
   sposta(p) {

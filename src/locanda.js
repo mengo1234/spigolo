@@ -35,7 +35,7 @@ const STILE = `#locanda{position:fixed;inset:0;z-index:6;pointer-events:none;vis
 #locanda .gu{display:none;position:absolute;left:50%;bottom:calc(98px + var(--giu));transform:translateX(-50%);gap:40px}#locanda.lavoro .gu{display:flex}#locanda .gu svg{width:min(19cqw,92px);opacity:.3;filter:drop-shadow(0 4px 0 rgba(0,0,0,.4));transition:opacity .15s,color .15s}#locanda .gu svg:first-child{transform:scaleX(-1)}#locanda .gu svg.su{opacity:1;color:var(--oro)}
 #nero{position:fixed;inset:0;z-index:5;background:#05070c;opacity:0;pointer-events:none;transition:opacity .32s}#nero.su{opacity:1}
 body.inLocanda #sci>:is(.peso,.piega,#nomePista,#minimappa,#menu,.chiudi,.punteggio,#compito,#trickOra),body.inLocanda :is(.dati,#specchio,#piegaOra){visibility:hidden!important}body.inLocanda .pillole :is(.p-tempo,.p-pendio){display:none!important}body.inLocanda.libero .pillole{position:absolute;left:calc(12px + var(--sx));top:calc(12px + var(--su))}
-@media (orientation:landscape){#locanda .giostra{bottom:calc(16px + var(--giu));left:50%;height:min(82cqh,390px)}#locanda .carta{width:min(29cqw,300px);margin-left:calc(min(29cqw,300px)/-2)}#locanda .fai{left:calc(14px + var(--sx));right:auto;width:calc(40% - 14px)}#locanda .fai button{min-height:70px}#locanda .fai svg{width:40px;height:40px}#locanda .carta.no{animation:none}}`
+@media (orientation:landscape){#locanda .giostra{bottom:calc(16px + var(--giu));left:50%;height:min(82cqh,390px)}#locanda .carta{width:min(29cqw,300px);margin-left:calc(min(29cqw,300px)/-2);padding:8px 8px 12px}#locanda .carta b{font-size:clamp(15px,2.75cqw,33px)}#locanda .carta .r{font-size:clamp(15px,2.6cqw,32px);gap:clamp(4px,.8cqw,10px)}#locanda .fai button span{font-size:clamp(17px,2.7cqw,34px)}#locanda .fai{left:calc(14px + var(--sx));right:auto;width:calc(40% - 14px)}#locanda .fai button{min-height:70px}#locanda .fai svg{width:40px;height:40px}#locanda .carta.no{animation:none}}`
 
 /** I gradini di forza che si leggono al volo: uno, due o tre fulmini. */
 const fulmini = (f) => DISEGNI.forza.repeat(f > 0.55 ? 3 : f > 0.22 ? 2 : 1)
@@ -58,7 +58,7 @@ export class Locanda {
     this.spinta = 0; this.corpo.a = null; this.corpo.nome = null; this.corpo.posa('banco'); this.corpo.vai('banco', 0.01); this.k = 0; this.nero.classList.add('su'); S.d.caduta = null; S.d.trick = null; return true
   }
   metti() { // nel buio: davanti al banco, sci di fianco
-    const { S, scena, posto } = this, d = S.d; S.giro.vai(posto.tu[0], posto.tu[1], posto.rotta); d.v = 0; d.spigolo = 0; d.affondo = this.mondo.altezza(d.x, d.z) - posto.visto; d.immune = 2; scena.salta = true; scena.trAp?.azzera(); this.mondo.prepara?.(d.x, d.z)
+    const { S, scena, posto } = this, d = S.d; this.mondo.prepara?.(...posto.tu); this.banco.verifica(posto); S.giro.vai(posto.tu[0], posto.tu[1], posto.rotta); d.v = 0; d.spigolo = 0; d.affondo = this.mondo.altezza(d.x, d.z) - posto.visto; d.immune = 2; scena.salta = true; scena.trAp?.azzera()
     this.banco.sposta(posto); this.banco.fai('saluta'); this.k = 1; document.body.classList.add('inLocanda'); this.scelta.azzera()
     vivo.manda('rifugio', { nome: posto.nome, dentro: true })
   }

@@ -23,8 +23,8 @@ const STILE = `@media (orientation:landscape){.libero:not(.inLocanda) .pillole{f
 class Vita {
   constructor(S, A, scena, io) {
     this.io = io; this.scena = scena; this.mondo = scena.ap; this.fiato = new Fiato(io, { suCambio: (l) => { vivo.manda('energia', { quanta: this.fiato.energia, livello: l }); if (l !== 'bassa' && l !== 'finita') this.detto = false }, salva: () => A.salva() })
-    const X = S.R.extra; this.zaino = new Zaino(this.fiato); this.posti = cercaPosti(this.mondo, { feste: X.festa.posti, sgombro: (x, z) => !X.giochi.percorsi.occupa(x, z, 6) && X.gare.lista.every((g) => Math.hypot(g.a[0] - x, g.a[1] - z) > 26) && this.mondo.impianti.every((i) => [i.valle, i.monte].every(([a, b]) => Math.hypot(a - x, b - z) > 22)) })
-    this.banco = new Bancone(this.mondo, this.posti); this.locanda = new Locanda({ fiato: this.fiato, zaino: this.zaino, banco: this.banco, mondo: this.mondo }); this.finale = new Finale({ mondo: this.mondo, svegliati: (p) => this.svegliati(p) }); this.scelta = new Scelta(); this.gioco = new SuoniGioco(A.suono)
+    const X = S.R.extra; this.zaino = new Zaino(this.fiato); const regole = { feste: X.festa.posti, sgombro: (x, z) => !X.giochi.percorsi.occupa(x, z, 6) && X.gare.lista.every((g) => Math.hypot(g.a[0] - x, g.a[1] - z) > 26) && this.mondo.impianti.every((i) => [i.valle, i.monte].every(([a, b]) => Math.hypot(a - x, b - z) > 22)) }; this.posti = cercaPosti(this.mondo, regole)
+    this.banco = new Bancone(this.mondo, this.posti, regole); this.locanda = new Locanda({ fiato: this.fiato, zaino: this.zaino, banco: this.banco, mondo: this.mondo }); this.finale = new Finale({ mondo: this.mondo, svegliati: (p) => this.svegliati(p) }); this.scelta = new Scelta(); this.gioco = new SuoniGioco(A.suono)
     vivo.su('comando', ({ che, giu }) => { if (che === 'zaino' && giu) this.mangia() })
     document.head.append(Object.assign(document.createElement('style'), { textContent: STILE })); const P = document.querySelector('.pillole')
     this.barra = Object.assign(document.createElement('span'), { className: 'vita', innerHTML: `${DISEGNI.forza}<div><i></i></div>` }); this.barra.setAttribute('role', 'meter'); this.barra.setAttribute('aria-label', 'Energia'); this.sacca = Object.assign(document.createElement('span'), { className: 'sacca', innerHTML: `${DISEGNI.zaino}<b>0</b>` }); this.sacca.setAttribute('role', 'button'); this.sacca.setAttribute('aria-label', 'Mangia dallo zaino'); this.sacca.onclick = () => vivo.manda('comando', { che: 'zaino', giu: true, dx: 0, dy: 0, da: 'dito' }); P.append(this.barra, this.sacca)
@@ -67,6 +67,7 @@ class Vita {
     this.S = S; this.A = A; const d = S.d, X = S.R.extra, G = X.gare, { fiato, zaino, banco, locanda, finale, scena } = this, sal = !!S.giro.salita, gara = !!(G.attiva || G.griglia)
     this.accesa = !(S.demo || S.passi || gara); const fuori = !!X.giochi.percorsi.attiva; document.body.classList.toggle('senzaVita', !this.accesa); d.ritocca ??= (p, q) => this.posa(p, q); d.ripresa ??= (a, b) => this.ripresa(a, b)
     if (!this.accesa) { this.via(); d.rollio = 0; S.fermati = false; return }
+    if (!locanda.attiva) for (const p of this.posti) if (!p.sodo && banco.verifica(p) && X.guida.chiave === 'rifugio') X.guida.chiave = null // il banco si è spostato: la freccia lo segue
     const scenaMia = locanda.attiva || finale.attivo
     if (finale.attivo) finale.passo(dt); else if (locanda.attiva) { fiato.v.ebbro = Math.max(0, fiato.v.ebbro - dt / 260); fiato.fase += dt * 0.25; locanda.passo(dt, S.m) } else this.scia(dt, d, { sal, fuori })
     S.fermati = locanda.attiva || finale.attivo; if (S.fermati && !scenaMia) S.fermati = true
