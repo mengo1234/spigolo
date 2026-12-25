@@ -385,7 +385,7 @@ export class Sciatore {
     this.punti = { cav, ginocchia, ank, anche, petto, gomiti, manine, testa: this.testa.position }
     const A = this.atleta, polsi = manine, avambracci = [0, 1].map((i) => manine[i].clone().sub(gomiti[i]).normalize())
     if (A) {
-      A.coperto.value = this.inTesta.casco.tipo === 'visiera' ? 0 : 1
+      A.coperto.value = this.capo?.[0]?.visible === false || this.inTesta?.casco.tipo === 'visiera' ? 0 : 1 // senza casco, o con la visiera aperta, si vedono i capelli
       const versi = C && k > 0.999 ? null : [0, 1].map((i) => { const l = i ? 'D' : 'S', w = 1 - limita(p.presa?.[i] ?? 0, 0, 1) - k; return w <= 0.001 ? null : { w, sopra: dirB(B['sopra' + l]), sotto: dirB(B['sotto' + l]) } })
       A.applica({ versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.addosso, pende: limita((p.spigolo ?? 0) / 60, -1, 1) * 0.6 * (1 - k), molle: p.dondolo && { x: (p.dondolo[0].x + p.dondolo[1].x) / 2, z: (p.dondolo[0].z + p.dondolo[1].z) / 2 } })
       const q = A.neve.value; this.gruppo.updateWorldMatrix(true, false); this.zaino.passo(limita((p.tempo ?? 0) - (this.oraZaino ?? 0), 0, 0.05), (p.vento ?? 0) * 18 + (p.vento ? 4 : 0), Math.max(q.x, q.y * 0.6)); this.oraZaino = p.tempo ?? 0
@@ -467,7 +467,7 @@ export class Sciatore {
 }
 
 /** Lo sci da gigante: spatola, coda rialzata, sciancratura, fianchetti inclinati, lamine in acciaio e soletta. */
-function geometriaSci() {
+export function geometriaSci() {
   const n = 90, avanti = 0.95, dietro = 0.77, pos = [], uv = [], gruppi = [[], [], [], []] // grafica, fianchetti, lamine, soletta
   // sezione da destra a sinistra passando sopra: [larghezza relativa, quota relativa allo spessore, gruppo della striscia che segue]
   const sez = [[1, 0, 2], [1.018, 0.2, 1], [0.985, 0.25, 1], [0.9, 0.86, 0], [0.84, 1, 0], [0.45, 1.1, 0], [0, 1.14, 0], [-0.45, 1.1, 0], [-0.84, 1, 0], [-0.9, 0.86, 1], [-0.985, 0.25, 1], [-1.018, 0.2, 2], [-1, 0, 2], [-0.93, -0.01, 3], [0.93, -0.01, 2]]

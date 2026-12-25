@@ -16,6 +16,8 @@ export const ARREDO = {
   macchineVicine: 34, macchineMedie: 120, macchineLontane: 620, // gatti, cannoni, motoslitte
   porteVicine: 34, porteMedie: 110, porteLontane: 900,
   reti: 300, corde: 190,
+  sfuma: true,        // la neve riportata si perde a granelli in quella attorno (false: orlo netto, un filo più leggero): si legge all'avvio
+  nitide: true,       // le scritte viste da vicinissimo si ricalcano nitide: si legge all'avvio
   attesa: 210,        // metri: da qui si comincia a costruire, un poco per volta, quello che si vedrà da vicino
   fetta: 2.2,         // millisecondi per fotogramma per costruire
   fettaCorsa: 5, corsa: 1500, // dopo un salto in un altro posto: millisecondi per fotogramma, e per quanto
@@ -89,6 +91,7 @@ const materiali = new Map()
 export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
   const chiave = `${serie}${pieghe}${forte}`, gia = materiali.get(chiave); if (gia) return gia
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, map: tipografia().mappa, roughness: 1, metalness: 1, side: THREE.DoubleSide, shadowSide: THREE.BackSide }); if (serie) m.defines = { ...m.defines, SERIE: 1 }; if (pieghe) m.defines = { ...m.defines, PIEGHE: 1 }
+  if (ARREDO.sfuma) m.defines = { ...m.defines, SFUMA: 1 }; if (ARREDO.nitide) m.defines = { ...m.defines, NITIDE: 1 }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uTrame, uVento, uTempo: VENTO, uGrana: { value: trame() }, uSoleM: SOLE, uForte: { value: forte } })
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -132,15 +135,32 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
       uniform sampler2DArray uGrana; uniform float uTrame, uForte; const float uSbuccia=.25; uniform vec3 uSoleM; varying vec3 vNm, vPm; varying vec4 vGr; flat varying float vSo; varying vec2 vOnda;
       ${V2(2, 'float METALLO')} ${V2(3, 'float RILIEVO')} ${V2(4, 'float PASSA')}
       vec4 gr; float nevosa; vec2 incisa; int so;`)
-      .replace('#include <map_fragment>', `#include <map_fragment>
+      .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
+      // la stampa più vicina della sua grana: si cerca il bordo del colore e lo si ricalca netto, come se fosse tagliata nella pellicola
+      vec4 stampaVicina(vec2 uv, vec4 c){
+        vec2 N=vec2(textureSize(map,0)), a=dFdx(uv)*N, b=dFdy(uv)*N; float px=sqrt(max(dot(a,a),dot(b,b))); if(px>.75||px<.0005) return c;
+        const vec3 L=vec3(.35,.5,.15); vec2 e=1./N; vec2 g=vec2(dot(textureLod(map,uv+vec2(e.x,0.),0.).rgb-textureLod(map,uv-vec2(e.x,0.),0.).rgb,L),dot(textureLod(map,uv+vec2(0.,e.y),0.).rgb-textureLod(map,uv-vec2(0.,e.y),0.).rgb,L));
+        float l=length(g); if(l<.03) return c; g*=e/l*1.15; vec4 p=textureLod(map,uv-g,0.), q=textureLod(map,uv+g,0.); vec3 d=q.rgb-p.rgb; float dd=dot(d,d); if(dd<.004) return c;
+        float t=dot(c.rgb-p.rgb,d)/dd, w=clamp(px*.42,.16,.5), dentro=smoothstep(-.12,.02,t)*smoothstep(1.12,.98,t); return mix(c,vec4(mix(p.rgb,q.rgb,smoothstep(.5-w,.5+w,t)),c.a),dentro*smoothstep(.004,.03,dd)*smoothstep(.75,.5,px)); }`)
+      .replace('#include <map_fragment>', `
+      vec4 sampledDiffuseColor=texture2D(map,vMapUv);
+      #ifdef NITIDE
+        sampledDiffuseColor=stampaVicina(vMapUv,sampledDiffuseColor);
+      #endif
+      diffuseColor*=sampledDiffuseColor;
       so=int(vSo+.5); gr=uTrame>0.?mix(vec4(.50196,.50196,.50196,.45),texture(uGrana,vec3(vGr.xy,float(so))),uTrame):vec4(.50196,.50196,.50196,.45);
       incisa=vec2(0.); if(vGr.z>.5){ const vec3 L=vec3(.3,.6,.1); float q=dot(sampledDiffuseColor.rgb,L); incisa=vec2(dFdx(q),dFdy(q)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       diffuseColor.rgb*=so==15?1.:gr.b*2.; if(so==12&&gr.b<uSbuccia) diffuseColor.rgb=vec3(.42,.43,.45);
       { vec3 nm=normalize(vNm)*(gl_FrontFacing?1.:-1.); float a=vGr.w; nevosa=0.;
-        if(a>.004){ vec4 g1=texture(uGrana,vec3(vPm.xz*.9+vPm.y*.37,6.)), g2=texture(uGrana,vec3(vPm.xz*3.1+vPm.yy*2.3,6.)); float n=(g1.r+g2.g)-1.;
-          nevosa=smoothstep(0.,.10,nm.y+n*1.5-mix(1.25,.50,a)); float brina=a*smoothstep(.02,.42,n+nm.y*.22+dot(nm.xz,vec2(-.8,.6))*.12)*.34;
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.90,.955),max(nevosa,brina)); nevosa=max(nevosa,brina*.6); } }`)
+        if(a>.004){ vec2 dove=vec2(dot(vPm,vec3(1.,.5,.3)),dot(vPm,vec3(-.3,.75,1.))); vec4 g1=texture(uGrana,vec3(dove*.9,6.)), g2=texture(uGrana,vec3(dove.yx*3.1,6.)); float n=(g1.r-.50196)*1.35+(g2.g-.50196)*.5;
+          #ifdef SFUMA
+            if(so==6){ // granelli: grandi quanto un punto dello schermo, mai meno di tre millimetri, fermi sul mondo
+              float s=exp2(ceil(log2(max(length(fwidth(vPm))*.8,.003)))); vec3 q=fract(floor(vPm/s)*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); if(fract((q.x+q.y)*q.z)*.42+clamp(.5+n*1.9,0.,1.)*.58<a*1.04-.02) discard; }
+          #endif
+          if(so==6) a=0.; if(a>0.){
+          nevosa=smoothstep(-.05,.17,nm.y+n*.8-mix(1.25,.50,a)); float brina=a*smoothstep(.02,.42,n+nm.y*.22+dot(nm.xz,vec2(-.8,.6))*.12)*.34;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.90,.955),max(nevosa,brina)); nevosa=max(nevosa,brina*.6); } } }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(gr.a,.82,nevosa);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=METALLO[so]*(1.-nevosa); if(so==12&&gr.b<uSbuccia) metalnessFactor=.6*(1.-nevosa);')
       .replace('#include <normal_fragment_maps>', `
@@ -154,5 +174,5 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
         if(so==10) totalEmissiveRadiance+=diffuseColor.rgb*(.06+.75*pow(max(0.,dot(V,uSoleM)),5.)*step(0.,sole))*(1.-nevosa);     // la pellicola rimanda il sole a chi ce l'ha alle spalle
         if(so==14) totalEmissiveRadiance+=diffuseColor.rgb*.22*uForte; }`)
   }
-  m.customProgramCacheKey = () => `sostanza${chiave}`; materiali.set(chiave, m); return m
+  m.customProgramCacheKey = () => `sostanza${chiave}${ARREDO.sfuma}${ARREDO.nitide}`; materiali.set(chiave, m); return m
 }
