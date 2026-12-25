@@ -246,6 +246,11 @@ function lembo(y0, y1, p0, p1, f = 0, fitto = 4) {
   for (let i = 0; i < ys.length; i++) for (let j = 0; j < ps.length; j++) uv.push(1 - (ps[j] - p0) / (p1 - p0), (ys[i] - y0) / (y1 - y0))
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); return g
 }
+/** Gli angoli tondi di un vetro: la gomma riempie lo spigolo fra montante e traversa. */
+function angoli(p0, p1, y0, y1, f, r = 0.09) {
+  const g = []; for (const [y, su] of [[y0, 1], [y1, -1]]) { const A = giro(y, p0), B = giro(y, p1), perM = (p1 - p0) / Math.hypot(A[0] - B[0], A[2] - B[2])
+    for (let k = 0; k < 5; k++) { const a = k / 5 * r, b = (k + 1) / 5 * r, l = (r - Math.sqrt(r * r - (r - (a + b) / 2) ** 2)) * perM, [ya, yb] = [y + su * a, y + su * b].sort((m, n) => m - n); g.push([lembo(ya, yb, p0, p0 + l, f, 1), 0x12151a], [lembo(ya, yb, p1 - l, p1, f, 1), 0x12151a]) } } return g
+}
 const SOTTO = -3.06, SOPRA = -1.8 // dove cominciano e finiscono i vetri
 
 /** Il vano della porta sul lato +x (quello del marciapiede): fra questi due punti del giro la scocca è aperta. */
@@ -264,6 +269,7 @@ export function cabina() {
   // guarnizioni di gomma: sopra, sotto, attorno ai montanti, in mezzo alle porte; fughe della scocca
   nero.push([lembo(SOTTO - 0.035, SOTTO + 0.02, ...VANO, 0.006), NERO], [lembo(SOPRA - 0.02, SOPRA + 0.03, 0, 8, 0.006), NERO], [lembo(-3.5, -3.485, ...VANO, 0.004), 0x3a4148], [lembo(-1.752, -1.74, 0, 8, 0.004), 0x3a4148])
   for (const c of [1, 3, 5, 7]) nero.push([lembo(SOTTO, SOPRA, c - 0.062, c + 1.062, 0.007), NERO])
+  for (const c of [2, 6]) nero.push(...angoli(c + 0.062, c + 0.938, SOTTO + 0.018, SOPRA - 0.018, 0.008, 0.13)); nero.push(...angoli(4.01, 4.27, SOTTO + 0.018, SOPRA - 0.018, 0.008), ...angoli(4.73, 4.99, SOTTO + 0.018, SOPRA - 0.018, 0.008))
   for (const c of [0, 4]) {
     const s = c ? -1 : 1, A = (z) => (c ? nero : ante[z < 0 ? 0 : 1]) // quello che sta sulla porta del marciapiede si muove con le ante
     if (c) nero.push([lembo(-3.6, SOPRA, c + 0.485, c + 0.515, 0.013), NERO]); for (const u of [0.02, 0.98]) nero.push([lembo(-3.6, SOTTO, c + u - 0.006, c + u + 0.006, 0.006), 0x3a4148])
@@ -280,7 +286,8 @@ export function cabina() {
   // le due ante: pannello, cornice chiara attorno al vetro, gomma sullo spigolo che chiude
   ANTE.forEach(([p, q], k) => {
     const o = k ? p : q, e = k ? q : p, S = (u, f) => [Math.min(u, u + f), Math.max(u, u + f)], v = k ? 1 : -1
-    ante[k].push([lembo(BASSO, SOTTO, p, q, 0.004), CHIARO], [lembo(SOTTO - 0.035, SOTTO + 0.02, p, q, 0.012), NERO], [lembo(SOPRA - 0.05, SOPRA, p, q, 0.012), CHIARO], [lembo(SOTTO, SOPRA, ...S(o, v * 0.022), 0.014), NERO], [lembo(BASSO, SOPRA, ...S(e, -v * 0.03), 0.012), CHIARO], [lembo(SOTTO, SOPRA, ...S(k ? 0.73 : 0.27, v * 0.028), 0.012), CHIARO])
+    ante[k].push([lembo(BASSO, SOTTO, p, q, 0.004), CHIARO], [lembo(SOTTO - 0.035, SOTTO + 0.02, p, q, 0.012), NERO], [lembo(SOPRA - 0.035, SOPRA, p, q, 0.012), NERO], [lembo(SOTTO, SOPRA, ...S(o, v * 0.022), 0.014), NERO], [lembo(SOTTO, SOPRA, ...S(e, -v * 0.02), 0.012), NERO], [lembo(BASSO, SOTTO, ...S(e, -v * 0.03), 0.012), CHIARO], ...angoli(p + 0.012, q - 0.012, SOTTO + 0.015, SOPRA - 0.03, 0.013, 0.12),
+      [lembo(BASSO + 0.02, BASSO + 0.05, p, q, 0.008), 0x3a4148], [lembo(SOTTO - 0.2, SOTTO - 0.185, p + 0.03, q - 0.03, 0.007), 0xb9c1c8]) // la fuga in basso e la piega della lamiera
   })
   // dentro: due panche coi cuscini uno per posto, schienali, pavimento di gomma chiara a righe, il palo in mezzo e la plafoniera
   for (const z of [-1, 1]) {
@@ -315,17 +322,28 @@ export function sciCabina() {
   return unite([[-0.52, 3], [-0.38, 8], [0.38, 13], [0.52, 20]].map(([z, n]) => { const id = sceltaGente(n).sci; return portata(id, { livello: 'lontano' }).clone().applyMatrix4(new THREE.Matrix4().makeRotationZ(-0.07).setPosition(-1.1, -3.42, z).multiply(piantato(id, 0, 0, 0, { giro: 0 }))) }))
 }
 
+const RUMORE = `float hV(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
+  float gV(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hV(i),hV(i+vec2(1,0)),f.x),mix(hV(i+vec2(0,1)),hV(i+vec2(1,1)),f.x),f.y); }`
+
 /** Quanto si apre la porta (0–1) per l'anta 0 o 1: prima esce di qualche centimetro, poi scorre lungo la cabina. */
 export const antaAperta = (m, k, u) => { const fuori = Math.min(1, u * 5), va = Math.max(0, (u - 0.12) / 0.88); return m.makeTranslation(0.075 * fuori, 0, (k ? 1 : -1) * 0.66 * va * va * (3 - 2 * va)) }
 export const barraMossa = (m, u) => { const a = BARRA_SU * u, c = Math.cos(a), s = Math.sin(a), { y, z } = BARRA; return m.set(1, 0, 0, 0, 0, c, -s, y - c * y + s * z, 0, s, c, z - s * y - c * z, 0, 0, 0, 1) }
 
 /** Il vetro vero riflette di più di taglio: lì diventa quasi pieno, di fronte si guarda dentro. */
-export function vetrata(o) {
+export function vetrata(o, brina = false) {
   const m = new THREE.MeshStandardMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, ...o })
-  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '{ float taglio=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.5); diffuseColor.a=mix(diffuseColor.a,.94,taglio); }\n#include <opaque_fragment>') }
-  m.customProgramCacheKey = () => 'vetrata'; return m
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '{ float taglio=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.5); diffuseColor.a=mix(diffuseColor.a,.94,taglio); }\n#include <opaque_fragment>')
+    if (brina) { // il vetro delle cabine: brina negli angoli bassi, aloni, qualche riga di sci
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMio;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMio=position;')
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMio; ${RUMORE}`).replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 vq=vec2(vMio.x*1.3+vMio.z,vMio.y); float gelo=smoothstep(-2.62,-3.06,vMio.y-.3*(gV(vq*7.)-.5))*(.35+.65*gV(vq*34.)), alone=smoothstep(.55,.9,gV(vq*vec2(3.1,2.3)))*.12, riga=smoothstep(.95,.985,gV(vec2(vq.x*4.+vq.y*31.,vq.y*2.)))*.22;
+        float sporco=clamp(gelo*.62+alone+riga,0.,.8); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.86,.92),sporco); diffuseColor.a=mix(diffuseColor.a,.9,sporco);`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.8,sporco);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-sporco;')
+    }
+  }
+  m.customProgramCacheKey = () => 'vetrata' + brina; return m
 }
-export const vetroCabina = () => vetrata({ color: 0x2c4654, roughness: 0.05, metalness: 0.7, opacity: 0.3, envMapIntensity: 1.5 })
+export const vetroCabina = () => vetrata({ color: 0x2c4654, roughness: 0.05, metalness: 0.7, opacity: 0.3, envMapIntensity: 1.5 }, true)
 
 /** Materiali comuni dei veicoli: il colore sta sui vertici, quindi bastano pochi. */
 export function materialiVeicoli() {
@@ -335,8 +353,7 @@ export function materialiVeicoli() {
     m.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMio;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMio=position;')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vMio; float hV(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
-        float gV(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hV(i),hV(i+vec2(1,0)),f.x),mix(hV(i+vec2(0,1)),hV(i+vec2(1,1)),f.x),f.y); }`)
+        varying vec3 vMio; ${RUMORE}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
         float giroV=vMio.x*1.3+vMio.z, sale=smoothstep(-2.75,-3.7,vMio.y)*(.35+.65*gV(vec2(giroV*7.,vMio.y*5.))), cola=smoothstep(.62,.9,gV(vec2(giroV*16.,vMio.y*.9)))*.5, graffio=smoothstep(.93,.97,gV(vec2(giroV*3.+vMio.y*22.,vMio.y*3.)))*smoothstep(-2.6,-3.1,vMio.y);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.63,.66),clamp(sale*.5+cola*.1,0.,1.)); diffuseColor.rgb*=1.-graffio*.35;`)
@@ -344,8 +361,20 @@ export function materialiVeicoli() {
     }
     m.customProgramCacheKey = () => 'vissuta'; return m
   }
+  // sedili e ferri: la finta pelle ha grana, pieghe e punti lisi; il ferro zincato non è mai di un grigio solo
+  const usata = (m, pelle) => {
+    m.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMio;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMio=position;')
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMio; ${RUMORE}`).replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 uq=vMio.xz*vec2(1.,1.2)+vMio.y*vec2(.73,1.31); float uv0=1.-smoothstep(3.,13.,length(vViewPosition)), u1=gV(uq*5.), u2=gV(uq*${pelle ? '150.' : '62.'}), liso=smoothstep(.62,.95,gV(uq*vec2(13.,4.)+9.))*uv0;
+        diffuseColor.rgb*=.88+.2*u1+(u2-.5)*${pelle ? '.26' : '.2'}*uv0; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55+vec3(${pelle ? '.09,.095,.1' : '.1,.095,.085'}),liso*${pelle ? '.3' : '.4'});`)
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(u1-.5)*.26+liso*.2${pelle ? '-.12*uv0*u2' : ''},.1,1.);`)
+      if (pelle) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(uv0>.02){ float e=.02, h0=gV(uq*11.); vec3 pz=vec3(gV((uq+vec2(e,0.))*11.)-h0,(u2-.5)*.12,gV((uq+vec2(0.,e))*11.)-h0); normal=normalize(normal-pz*.75*uv0); }')
+    }
+    m.customProgramCacheKey = () => 'usata' + pelle; return m
+  }
   return {
-    lontano: std({ metalness: 0.15, roughness: 0.5, side: THREE.DoubleSide }), ferro: std({ metalness: 0.6, roughness: 0.4 }), sedile: std({ metalness: 0.05, roughness: 0.62 }), scocca: vissuta(std({ metalness: 0.12, roughness: 0.22, envMapIntensity: 1.25, side: THREE.DoubleSide, shadowSide: THREE.BackSide })), numeri: numeri(),
+    lontano: std({ metalness: 0.15, roughness: 0.5, side: THREE.DoubleSide }), ferro: usata(std({ metalness: 0.6, roughness: 0.4 }), false), sedile: usata(std({ metalness: 0.05, roughness: 0.62 }), true), scocca: vissuta(std({ metalness: 0.12, roughness: 0.22, envMapIntensity: 1.25, side: THREE.DoubleSide, shadowSide: THREE.BackSide })), numeri: numeri(),
     vetri: new Map(),
     cupola(C) { // una per impianto: ognuno ha il suo colore
       let m = this.vetri.get(C.vetro); if (!m) this.vetri.set(C.vetro, (m = vetrata({ color: C.vetro, roughness: 0.05, metalness: 0.65, opacity: C.opacita, envMapIntensity: 1.6 })))

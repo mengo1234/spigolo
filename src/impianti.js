@@ -142,7 +142,7 @@ function corsa(imp) {
     passo(s) { let d = Math.max(0, s - da); for (const q of tratti) { if (d <= q.d) return Math.sqrt(q.v0 * q.v0 + 2 * q.acc * d); d -= q.d } return v } }
 }
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
-const su = new THREE.Vector3(0, 1, 0), uno = new THREE.Vector3(1, 1, 1), M = new THREE.Matrix4(), MM = new THREE.Matrix4(), C = new THREE.Matrix4(), A = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ')
+const su = new THREE.Vector3(0, 1, 0), uno = new THREE.Vector3(1, 1, 1), M = new THREE.Matrix4(), MM = new THREE.Matrix4(), C = new THREE.Matrix4(), A = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), PV = new THREE.Matrix4(), PALLA = new THREE.Sphere()
 
 export class Impianti {
   constructor(scena, centro) {
@@ -171,6 +171,7 @@ export class Impianti {
    *  suolo(x, z) e dove posano i piloni (pali = [[s, curva]]). Vale per il mondo aperto e per le gare. */
   monta(imp, gruppo) {
     const G = this.G, m = this.m, ist = (geo, mat, quanti, ombra = false) => { const o = new THREE.InstancedMesh(geo, mat, Math.max(1, quanti)); o.count = 0; o.castShadow = ombra; o.receiveShadow = true; o.frustumCulled = false; gruppo.add(o); return o }
+    imp.stazioni = []
     imp.piloni = imp.pali.map(([s, curva]) => {
       const [x, z] = imp.punto(s), y = imp.quota(s), h = imp.suolo(x, z), k = (y - h) / (ALTO + 0.15), rot = Q.setFromAxisAngle(su, imp.giro(s)).clone(), w = 3.2 // i piloni più bassi hanno il fusto più corto
       const pend = -Math.atan((imp.quota(s + w) - imp.quota(s - w)) / (2 * w)), n = new THREE.Vector3(imp.suolo(x - 1.2, z) - imp.suolo(x + 1.2, z), 2.4, imp.suolo(x, z - 1.2) - imp.suolo(x, z + 1.2)).normalize()
@@ -185,7 +186,7 @@ export class Impianti {
 
     // i veicoli: interi da vicino, sagome leggere più in là
     const v = m.veicoli, nv = 24, lontani = 90, F = imp.tipo === 'cabinovia' ? this.forme('cabina', cabina) : this.forme('s' + imp.posti + imp.nome, () => seggiola(imp.posti, imp.nome)), avvisa = (e) => console.warn('[folla]', e)
-    imp.numeri = this.numeri(imp, F, gruppo, nv); imp.valle0 = imp.punto(0); imp.monte0 = imp.punto(imp.L); folla().then((f) => { imp.vivi = new Figuranti(imp, gruppo, f, v.ferro) }).catch(avvisa)
+    imp.numeri = this.numeri(imp, F, gruppo, nv); imp.valle0 = imp.punto(0); imp.monte0 = imp.punto(imp.L); folla().then((f) => { imp.vivi = new Figuranti(imp, gruppo, f) }).catch(avvisa)
     imp.corsa = corsa(imp); imp.gente = []; imp.cupole = []; imp.morse = ist(this.forme('morsa', () => ({ g: morsa() })).g, v.ferro, nv, true)
     if (imp.tipo === 'cabinovia') {
       const t = this.forme('targa', targaCabina)
@@ -209,15 +210,23 @@ export class Impianti {
   posaStazione(imp, capo) {
     const valle = capo === 'valle', [x, z] = imp.punto(valle ? 0 : imp.L), giro = imp.giro(valle ? 0 : imp.L) + (valle ? PI : 0), y = imp.suolo(x, z), c = Math.cos(giro), s = Math.sin(giro)
     const S = stazione(imp, capo, { suolo: (a, b) => imp.suolo(x + a * c + b * s, z - a * s + b * c) - y, corda: (b) => imp.quota(Math.min(imp.L - 3.4, Math.max(3.4, valle ? -b : imp.L + b))) - y })
-    S.position.set(x, y, z); S.rotation.y = giro; S.userData.corsa = () => (imp.tempo ?? 0) * imp.corsa.v; return S
+    S.position.set(x, y, z); S.rotation.y = giro; if (valle && S.userData.nastro) imp.nastro = { y, zN: S.userData.nastro }; S.userData.corsa = () => (imp.tempo ?? 0) * imp.corsa.v; imp.stazioni.push({ S, x, z, via: null, n: 0 }); return S
   }
+
+  /** Da che parte si guarda: quello che sta alle spalle, oltre l'ombra che può fare, non si disegna. */
+  guarda(camera) { camera.updateMatrixWorld(); this.occhio = camera; (this.vista ??= new THREE.Frustum()).setFromProjectionMatrix(PV.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)) }
+  davanti(x, y, z, d) { if (!this.vista || d < 55) return true; PALLA.center.set(x, y - 6, z); PALLA.radius = 12 + d * 0.05; return this.vista.intersectsSphere(PALLA) }
 
   /** Muove una linea: chi guarda sta in (x, y, z). In linea i veicoli dondolano appena; se ci sei seduto tu, il convoglio va al tuo passo. */
   muoviLinea(imp, x, y, z, t) {
     giroRuote.value = t * 24 % (2 * PI)
+    for (const q of imp.stazioni) { // da lontano restano i corpi grossi: scritte, vetri chiari, orme, gente e puleggia non si leggono più
+      const via = Math.hypot(q.x - x, q.z - z) > MISURE.stazioniIntere, n = q.S.children.length; if (via === q.via && n === q.n) continue; q.via = via; q.n = n
+      q.S.traverse((o) => { if (o.isMesh && (o.material.transparent || o.material.map || o.geometry.attributes.position.count < 130 || o.material === materialeGente || o.material.userData.piccola)) o.visible = !via })
+    }
     let a = 0, f = 0; const h = [0, 0]
     for (const p of imp.piloni) {
-      const d = Math.hypot(p.x - x, p.z - z)
+      const d = Math.hypot(p.x - x, p.z - z); if (!this.davanti(p.x, p.y, p.z, d)) continue
       if (d < MISURE.piloniVicini && a < imp.piedi.instanceMatrix.count) { for (const o of imp.vicini) o.setMatrixAt(a, p.m); imp.piedi.setMatrixAt(a, p.neve); a++; const k = p.giu ? 1 : 0, T = imp.teste[k]; T.setMatrixAt(h[k], p.testa); T.geometry.attributes.piega.setX(h[k]++, p.piega) } else if (d < MISURE.piloniLontani) imp.lontani.setMatrixAt(f++, p.m)
     }
     for (const o of [...imp.vicini, imp.piedi]) { o.count = a; o.visible = a > 0; o.instanceMatrix.needsUpdate = true }
@@ -246,7 +255,7 @@ export class Impianti {
       if (Math.abs(s - sc) > MISURE.veicoliLontani || (sopra && lat > 0 && Math.abs(s - sc) < 9)) continue
       const q = Math.min(imp.L - 3.4, Math.max(3.4, s)), yaw = imp.giro(q), [px, pz] = imp.punto(s), sale = d < K.lungo
       V.set(px + Math.cos(yaw) * DIST * lat, imp.quota(q), pz - Math.sin(yaw) * DIST * lat)
-      const libero = smooth(6, 20, Math.min(s, imp.L - s)), dist = Math.hypot(V.x - x, V.z - z)
+      const libero = smooth(6, 20, Math.min(s, imp.L - s)), dist = Math.hypot(V.x - x, V.z - z); if (!this.davanti(V.x, V.y, V.z, dist)) continue
       const pieno = imp.tipo === 'cabinovia' ? (sale || gira === PI ? s > -0.2 && s < imp.L - 1.2 && (sale ? i % 4 !== 1 : i % 5 === 2) : false) : sale && s > 0.5 && s < imp.L - 0.5 && i % 3 !== 0
       if (dist < soglia && n < quanti) {
         const larga = acc * 0.07 * smooth(0, 1.2, Math.abs(acc)) // in accelerazione il veicolo resta un po' indietro
