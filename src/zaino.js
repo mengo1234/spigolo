@@ -50,7 +50,9 @@ export class Zaino {
   addosso(tu) {
     const z = tu.zaino; if (!z) return; z.visible = true
     const Z = this.vero(tu); if (Z) { // si gonfia e si apre da solo: gli si dice solo quanto è pieno e quando la mano ci va
-      if (this.pieno !== this.quanti) { this.pieno = this.quanti; Z.riempi(this.quanti / POSTI) } const su = !!this.ora && this.ora.t < 1.1; if (su !== !!this.eAperto) { this.eAperto = su; su ? Z.apri?.() : Z.chiudi?.() } return
+      if (Z !== this.suo) { this.suo = Z; this.pieno = -1; this.eAperto = false; this.boccia = null; if (Z.termos?.isObject3D) { this.boccia = modello('thermos'); this.boccia.position.y = -0.13; Z.termos.add(this.boccia) } }
+      if (this.pieno !== this.quanti) { this.pieno = this.quanti; Z.riempi(this.quanti / POSTI) } if (this.boccia) this.boccia.visible = !!this.dentro.thermos
+      const su = this.guarda || !!this.ora && this.ora.t < 1.1; if (su !== this.eAperto) { this.eAperto = su; su ? Z.apri?.() : Z.chiudi?.() } return
     }
     if (!this.cime || this.cime.parent !== z) { const C = (this.cime = new THREE.Group()); z.add(C); for (const c of z.children) if (c !== C) c.position.z += 0.035; const t = modello('thermos'); t.scale.setScalar(1.05); t.position.set(0.155, -0.17, 0.045); const p = modello('panino'); p.position.set(-0.03, 0.165, 0.04); p.rotation.set(0.9, 0, 0.35); const s = modello('stecca'); s.position.set(0.055, 0.19, 0.045); s.rotation.set(1.45, 0, -0.2); C.add(t, p, s); this.pieno = -1 }
     const q = this.quanti, D = this.dentro, chiave = q * 8 + (D.thermos ? 1 : 0) + (D.panino ? 2 : 0) + (D.stecca || D.barretta ? 4 : 0)

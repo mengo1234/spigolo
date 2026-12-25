@@ -103,7 +103,7 @@ class Vita {
   ansima(k) { this.gioco.soffio(900, 420, 0.42, 0.05 + 0.1 * k, { q: 0.7, attacco: 0.1 }); this.gioco.soffio(1500, 2300, 0.3, 0.025 + 0.05 * k, { q: 0.8, quando: 0.5, attacco: 0.12 }) }
 
   posa(p, dt) {
-    const { locanda, finale, fiato, zaino, scena, S: { d } } = this; if (!this.accesa) return p; scena.tu.zaino && zaino.addosso(scena.tu); this.dopoPosa = true
+    const { locanda, finale, fiato, zaino, scena, S: { d } } = this; if (!this.accesa) return p; zaino.guarda = this.aperto.attiva; scena.tu.zaino && zaino.addosso(scena.tu); this.dopoPosa = true
     if (finale.attivo) return finale.posa(p); if (locanda.attiva && locanda.k) return locanda.posa(p); if (p.caduto) return p
     const q = zaino.posa(fiato.posa(p, dt, 0.35)), W = (d.pesoBraccia ??= [0, 0]); W[0] = fiato.peso; W[1] = Math.max(fiato.peso, zaino.peso); return q
   }
