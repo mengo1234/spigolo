@@ -6,6 +6,7 @@ import { Corpo3 } from './pose-vita.js'
 import { Notte } from './notte.js'
 import { SuoniGioco } from './suoni-gioco.js'
 import { branco, ulula, ringhia, cuore } from './lupi.js'
+import { togliBollini, rimettiBollini } from './scelta.js'
 
 const sfuma = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 export const TITOLO = 12.6, FINE = 15.4
@@ -44,7 +45,7 @@ export class Finale {
     if (this.attivo || !vivo.occupa('finale', 4)) return false
     this.gioco ??= new SuoniGioco(A.suono); Object.assign(this, { attivo: true, t: 0, S, A, scena, io, persi, lupi: null, fatti: new Set(), rif: { x: S.d.x, z: S.d.z, rotta: S.d.rotta }, v0: S.d.v }); this.via = this.capo = this.stretta = null; this.corpo.a = null; this.corpo.posa('neve'); this.corpo.vai('sfinito', 0.01); this.k = 0
     document.body.classList.add('allaFine'); this.box.querySelector('.m').innerHTML = persi ? `<svg class="ico"><use href="#i-moneta"/></svg>−${persi}` : ''
-    this.cartelli = []; this.mondo.scena.traverse((o) => { if (o.isSprite && o.layers.isEnabled(0)) { o.layers.disable(0); this.cartelli.push(o) } }) // niente bollini sul finale
+    this.cartelli = togliBollini(this.mondo.scena) // niente bollini sul finale
     S.d.caduta = null; S.d.trick = null; return true
   }
   /** Al primo tocco si va dritti al titolo, al secondo ci si sveglia. */
@@ -98,7 +99,7 @@ export class Finale {
     for (let i = 0; i < 17; i++) { const w = a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.24; let v = i * 0.5; for (const r of [1.5, 3, 4.6, 6.5, 9, 12, 15]) { const u = x + Math.sin(w) * r, q = z + Math.cos(w) * r, h = M.altezza(u, q) - y, occhio = 0.5 + r * 0.12 + Math.max(0, r - 6) * 0.45; if (h > occhio) v += 4 + h - occhio; if (M.urto(u, q) || M.paese?.occupato(u, q)) v += 7; if (r < 9) v += 3 * (M.coperto(u, q) > 0.35) } if (v < voto) { voto = v; meglio = w } } return meglio
   }
   chiudi(sveglia = false) {
-    if (!this.attivo) return; this.attivo = false; this.saltato = false; for (const o of this.cartelli) o.layers.enable(0); this.cartelli = []; this.lupi?.togli(); this.lupi = null; if (this.rosso) this.mondo.scena.remove(this.rosso)
+    if (!this.attivo) return; this.attivo = false; this.saltato = false; this.cartelli = rimettiBollini(this.cartelli); this.lupi?.togli(); this.lupi = null; if (this.rosso) this.mondo.scena.remove(this.rosso)
     this.notte.spegni(); this.notte.nevica(false); this.k = 0; document.body.classList.remove('allaFine', 'grigio'); this.box.classList.remove('su'); vivo.lascia('finale')
     if (sveglia) { vivo.manda('fine', { come: 'lupi' }); this.svegliati(this.persi) }
   }

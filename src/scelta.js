@@ -30,3 +30,7 @@ export class Scelta {
   /** Mentre si scia: la mano va allo zaino? */
   schiena(m) { if (this.gesti.leggi(m, 'schiena')) { vivo.manda('comando', { che: 'zaino', giu: true, dx: 0, dy: 0, da: 'corpo' }); vivo.manda('comando', { che: 'zaino', giu: false, dx: 0, dy: 0, da: 'corpo' }) } }
 }
+
+/** Dentro una scena i bollini della mappa non c'entrano: via tutti, e dopo ognuno torna com'era. */
+export function togliBollini(scena) { const via = []; scena.traverse((o) => { if (o.isSprite && o.layers.isEnabled(0)) { o.layers.disable(0); via.push(o) } }); return via }
+export function rimettiBollini(via) { for (const o of via ?? []) o.layers.enable(0); return [] }

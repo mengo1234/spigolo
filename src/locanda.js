@@ -5,7 +5,7 @@ import { vivo } from './vivo.js'
 import { CIBI, menu, rende } from './dispensa.js'
 import { modello, fotografa } from './cibi.js'
 import { Corpo3 } from './pose-vita.js'
-import { Scelta } from './scelta.js'
+import { Scelta, togliBollini, rimettiBollini } from './scelta.js'
 import { SuoniGioco } from './suoni-gioco.js'
 import { Vassoio, Pila, DURATA } from './lavoretto.js'
 import { limita } from './corpo.js'
@@ -59,9 +59,11 @@ export class Locanda {
   }
   metti() { // nel buio: davanti al banco, sci di fianco
     const { S, scena, posto } = this, d = S.d; this.mondo.prepara?.(...posto.tu); this.banco.verifica(posto); S.giro.vai(posto.tu[0], posto.tu[1], posto.rotta); d.v = 0; d.spigolo = 0; d.affondo = this.mondo.altezza(d.x, d.z) - posto.visto; d.immune = 2; scena.salta = true; scena.trAp?.azzera()
-    this.banco.sposta(posto); this.banco.fai('saluta'); this.k = 1; document.body.classList.add('inLocanda'); this.scelta.azzera()
+    this.cartelli = togliBollini(this.mondo.scena); this.polsi(1.14); this.banco.sposta(posto); this.banco.fai('saluta'); this.k = 1; document.body.classList.add('inLocanda'); this.scelta.azzera()
     vivo.manda('rifugio', { nome: posto.nome, dentro: true })
   }
+  /** Da vicino, col gomito piegato, la manica spunterebbe dal manicotto del guanto: qui lo si allarga un poco. */
+  polsi(k) { for (const g of this.scena?.tu?.guanti ?? []) g.polso.scale.set(k, k, 1) }
   dici(testo) { this.A.voce.di(testo, { forza: true }) }
   saluto() {
     if (this.sveglio) return this.dici('Ti hanno trovato nella neve. Bevi, che ti scaldi')
@@ -115,7 +117,7 @@ export class Locanda {
   }
   /** Tutto com'era, da qualunque punto della scena. */
   sgombra() {
-    if (!this.attiva) return; this.attiva = false; this.fase = null; this.k = 0; this.scelta.azzera(); this.box.className = ''; this.nero.classList.remove('su'); document.body.classList.remove('inLocanda'); this.pila?.togli(); this.pila = null; this.mano.removeFromParent(); for (const m of this.pezzi.values()) m.removeFromParent(); this.giostra.replaceChildren(); this.banco.fai('calmo'); vivo.lascia('rifugio')
+    if (!this.attiva) return; this.attiva = false; this.cartelli = rimettiBollini(this.cartelli); this.polsi(1); this.fase = null; this.k = 0; this.scelta.azzera(); this.box.className = ''; this.nero.classList.remove('su'); document.body.classList.remove('inLocanda'); this.pila?.togli(); this.pila = null; this.mano.removeFromParent(); for (const m of this.pezzi.values()) m.removeFromParent(); this.giostra.replaceChildren(); this.banco.fai('calmo'); vivo.lascia('rifugio')
   }
 
   passo(dt, m) {
@@ -179,7 +181,7 @@ export class Locanda {
   ripresa(pos, mira) {
     if (!this.k) return; const P = this.posto, alto = this.scena.verticale, c = Math.cos(P.rot), s = Math.sin(P.rot), y = P.visto, metti = (v, x, h, z) => v.set(P.x + x * c + z * s, y + h, P.z - x * s + z * c), t = this.t
     const f = this.fase === 'tavola' ? sfuma(0.5, 1.6, t) * (1 - sfuma(CIBI[this.id].secondi + 0.4, CIBI[this.id].secondi + 1.1, t)) : 0, l = this.fase === 'lavoro' ? sfuma(0, 1, t) : 0, g = Math.sin(this.scena.t * 0.35) * 0.08
-    if (alto) { metti(pos, -1.35 + 0.3 * f - 0.7 * l + g, 1.95 - 0.3 * f + 0.35 * l, 3.35 - 3.72 * f + 2.6 * l); metti(mira, 0.02 + 0.17 * f, 0.72 + 0.66 * f + 0.25 * l, 0.3 + 0.38 * f + 0.7 * l) } else { metti(pos, -1.6 + 0.92 * f - 0.6 * l + g * (1 - f), 1.8 - 0.22 * f + 0.4 * l, 2.6 - 3.12 * f + 2.6 * l); metti(mira, 0.75 * (1 - f) * (1 - l) - 0.02 * f, 1.08 + 0.41 * f - 0.2 * l, 0.1 + 0.6 * f + 0.8 * l) }
+    if (alto) { metti(pos, -1.35 + 0.1 * f - 0.7 * l + g, 1.95 - 0.3 * f + 0.35 * l, 3.35 - 3.9 * f + 2.6 * l); metti(mira, 0.02 + 0.2 * f, 0.72 + 0.66 * f + 0.25 * l, 0.3 + 0.34 * f + 0.7 * l) } else { metti(pos, -1.6 + 0.92 * f - 0.6 * l + g * (1 - f), 1.8 - 0.22 * f + 0.4 * l, 2.6 - 3.12 * f + 2.6 * l); metti(mira, 0.75 * (1 - f) * (1 - l) - 0.02 * f, 1.08 + 0.41 * f - 0.2 * l, 0.1 + 0.6 * f + 0.8 * l) }
   }
 }
 const corpoVai = (L, nome, dura) => L.corpo.vai(nome, dura), posto = (L) => L.posto.nome
