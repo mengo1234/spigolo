@@ -23,6 +23,8 @@ function disegnato(ap) {
 function neveAttorno(ap) {
   if (ap.matAttorno) return ap.matAttorno
   const m = ap.materialeNeve(); m.vertexColors = true; m.transparent = true; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2
+  // neve riportata: per quanto ripida, sotto non affiora roccia
+  const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('if(aspro>.075){', 'aspro=0.; if(aspro>.075){') }
   m.customProgramCacheKey = () => 'neveAttorno'; return (ap.matAttorno = m)
 }
 

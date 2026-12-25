@@ -85,6 +85,7 @@ Il modello ha un filtro interno che sui movimenti di pochi gradi aggiungeva 70-9
 - `src/maestro.js`: difetti, soglie, frasi, voti. Una correzione alla volta.
 - `src/fisica.js`, `src/lezioni.js`: discesa e programma di quattro giorni.
 - `src/mondo.js`, `src/sciatore.js`, `src/scena.js`: il 3D, tutto procedurale.
+- L'aspetto comune: `src/luce.js` (un gancio per tutti i materiali), `src/cielo.js` e `src/aria.js` (sole, luna, nuvole, foschia, ore e tempo), `src/lontano.js`, `src/rilievo.js` e `src/orizzonte.js` (i monti fino a 60 km), `src/ombre-lontane.js`, `src/appoggio.js` e `src/contatti.js` (come le cose poggiano nella neve), `src/finitura.js` (bagliore e pellicola, solo schede forti), `src/aspetto.js` (i costi, uno per numero). Come usarlo: `MONDO_VIVO.md`.
 
 ## Cosa misura davvero
 

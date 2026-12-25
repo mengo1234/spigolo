@@ -104,7 +104,7 @@ export class Cielo {
     const luce = this.ap.sole, M = Math.max(1e-4, ...D); luce.color.setRGB(D[0] / M, D[1] / M, D[2] / M); luce.intensity = M > 1e-3 ? M : 0
     // la luce dal cielo sulle sei facce, con le montagne innevate che stanno sull'orizzonte e rimandano il sole
     const C = cuboDi(p, ...this.az), piano = this.sole.y, terra = [0, 1, 2].map((c) => D[c] * piano + C[2][c])
-    for (let f = 0; f < 6; f++) { const o = f === 2 ? 0.05 : f === 3 ? 0 : 0.10, e = [0, 1, 2].map((c) => C[f][c] + terra[c] * NEVE * o), l = lum(e); LUCE.uCubo.value[f].set(...e.map((v) => mescola(v, l, 0.24))) }
+    for (let f = 0; f < 6; f++) { const o = f === 2 ? 0.05 : f === 3 ? 0 : 0.10, e = [0, 1, 2].map((c) => C[f][c] + terra[c] * NEVE * o), l = lum(e); LUCE.uCubo.value[f].set(...e.map((v) => mescola(v, l, 0.07))) }
     LUCE.uRimbalzo.value.set(...terra.map((v, c) => v * NEVE * 0.58 * [1, 0.985, 0.97][c]))
     const E = lum(terra), rif = this.rif ??= E, r = Math.max(1e-3, E / rif), espo = Math.min(3.4, Math.max(0.98, r ** -0.70)); this.esposizione = ESPOSTA * espo
     const vista = r * espo // quanto pare luminosa la neve rispetto al primo pomeriggio

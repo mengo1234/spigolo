@@ -22,6 +22,7 @@ Racines diventa un gioco a mondo aperto, come i grandi giochi d'azione ma sugli 
 | `acquisto`, `consuma` | `{ id, prezzo }` | rifugio, zaino |
 | `energia` | `{ quanta: 0..1, livello: 'piena', 'media', 'bassa' o 'finita' }` (solo ai cambi di livello) | stanchezza |
 | `fine` | `{ come: 'lupi' }` | finale |
+| `frasca` | `{ x, z, forza }` | alberi |
 | `missione` | `{ id, stato: 'parte', 'passo', 'fatta' o 'persa' }` | storia |
 
 ## Comandi
@@ -47,6 +48,34 @@ Il joystick manda i suoi comandi da `src/comandi.js`; quelli del corpo li manda 
 
 ## Memoria (in `io`, salvata con `memoria`)
 `io.monete` c'è già: si paga con quelle. Nuovi: `io.vita = { energia, zaino: { id: quanti } }`, `io.trama` (missioni; `io.storia` è già lo storico delle discese, non toccarlo), `io.sangue` (acceso; interruttore nel menu).
+
+## Cielo, ora e tempo (`mondo.cielo`, `src/cielo.js`)
+```js
+mondo.cielo.ora(18.2, 60)          // arriva alle 18:12 in un minuto; senza secondi cambia subito; ora() dice che ora è
+mondo.cielo.meteo('nevicata', 40)  // sereno · variabile · velato · coperto · nevicata · bufera · nebbia; meteo() dice che tempo fa
+mondo.cielo.auto = false           // chi racconta una storia ferma il pomeriggio e il tempo che cambiano da soli; poi rimette true
+```
+- `mondo` qui è il mondo aperto (`scena.ap`). Il sole sorge verso le 6:50 e tramonta verso le 17:40; luce d'oro dalle 16:30, crepuscolo fino alle 18:40, poi notte piena con luna e finestre accese.
+- **Chi vuole il buio chiama `ora`**: sole, luna, neve, foschia, finestre, insegne ed esposizione seguono insieme. Non scurire a parte luci, nebbia o materiali: si scurirebbe due volte.
+- Le finestre e le lampade leggono `LUCE.uGiorno` (y = finestre accese, w = notte 0-1). Il chiarore sulla neve attorno ai rifugi lo mette il cielo da solo.
+
+## Stare nell'insieme (luce, neve, contatto)
+Ogni materiale di three.js riceve da solo stesso sole, stesso cielo, stessa aria, ombre di monti e nuvole, colori da cose vere e neve al piede (`src/luce.js`). Chi scrive un modello non deve fare niente. Le eccezioni:
+
+| cosa serve | come |
+|---|---|
+| si muove (persone, sci, animali, veicoli): niente neve al piede | `senzaPiede(oggetto)` da `src/luce.js`; i corpi con le ossa ne sono già fuori |
+| una tinta che non va toccata | `materiale.userData.insieme = [colori, piede]`, 0-1 ciascuno |
+| un `onBeforeCompile` definito sull'oggetto | chiamare `aggancia(materiale, s)` in fondo |
+| neve ammucchiata attorno a un palo, un masso, una macchina | `cumuli(ap, [{ x, z, r, alto, largo }])` da `src/appoggio.js`: è lo stesso manto del terreno, senza bordo |
+| un edificio | `appoggia(ap, o, { muri, piani, sentieri })`: neve ai muri, scarpata a valle, vialetti |
+| sta in aria apposta (monete, seggiole, insegne appese) | `oggetto.userData.inAria = true`, così la prova non lo segna |
+| ombra anche da lontano | `oggetto.layers.enable(STRATO)` da `src/ombre-lontane.js` |
+| quota giusta | `ap.altezza(x, z)` |
+
+- Chi disegna già l'ombra negli angoli dentro il modello (`occlusione.js`) scurisca solo gli angoli suoi: l'ombra al piede la mette `src/contatti.js`.
+- I costi stanno tutti in `ASPETTO` (`src/aspetto.js`), un numero per voce, con la tabella `LIVELLI`. Una trama nuova del paesaggio passa da `nitida(trama)`.
+- Prove: `node prove/amalgama.mjs cartella [viste]` scatta le viste fisse (`ORA=18 METEO=nevicata LIVELLO=leggera`); `node prove/appoggi.mjs` cerca ciò che galleggia o è sepolto e deve finire a zero.
 
 ## Misura
 - Scorre sangue, ma i bambini e i gruppi della scuola di sci non si possono mirare né colpire: se si spara, escono di scena. Nessuna tortura, nessuno smembramento.

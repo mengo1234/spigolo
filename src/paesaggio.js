@@ -96,12 +96,15 @@ export class Paesaggio {
    *  Si ripassa con una curva liscia sugli stessi punti. Dentro, dove il dato è a 2,5 m, e vicino alle piste non cambia niente. */
   ricuci() {
     const { M, q, piste } = this.ap, w = this.LW, L = this.lon, P = this.LP, p = {}, B = (t) => { const a = 1 - t, u = t * t, v = u * t; return [a * a * a / 6, (3 * v - 6 * u + 4) / 6, (-3 * v + 3 * u + 3 * t + 1) / 6, v / 6] }
+    // i nodi si correggono prima (tre giri), così la curva passa dalle quote vere: senza, dorsi e creste perdevano fino a 7 metri
+    const i0 = Math.floor((M.x0 - this.L0) / P) - 4, j0 = Math.floor((M.z0 - this.L0) / P) - 4, nx = Math.ceil(M.w * M.passo / P) + 9, nz = Math.ceil(M.h * M.passo / P) + 9, vere = new Float32Array(nx * nz); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) vere[j * nx + i] = L[(j0 + j) * w + i0 + i]
+    let nodi = vere; for (let g = 0; g < 3; g++) { const n2 = nodi.slice(); for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const c = j * nx + i; let m = 0; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) m += nodi[c + v * nx + u] * (u ? 1 : 4) * (v ? 1 : 4); n2[c] += vere[c] - m / 36 } nodi = n2 }
     const X = Array.from({ length: M.w }, (_, i) => { const u = (M.x0 + i * M.passo - this.L0) / P, k = Math.floor(u); return [k, B(u - k)] })
     for (let j = 0; j < M.h; j++) {
       const dj = Math.min(j, M.h - 1 - j) * M.passo, v = (M.z0 + j * M.passo - this.L0) / P, k = Math.floor(v), Y = B(v - k)
       for (let i = 0; i < M.w; i++) {
         const d = Math.min(dj, Math.min(i, M.w - 1 - i) * M.passo); if (d >= 600) { i = M.w - 1 - Math.ceil(600 / M.passo); continue }
-        const [a, x] = X[i]; let h = 0; for (let b = 0; b < 4; b++) { const r = (k - 1 + b) * w + a - 1; h += Y[b] * (L[r] * x[0] + L[r + 1] * x[1] + L[r + 2] * x[2] + L[r + 3] * x[3]) }
+        const [a, x] = X[i]; let h = 0; for (let b = 0; b < 4; b++) { const r = (k - 1 + b - j0) * nx + a - 1 - i0; h += Y[b] * (nodi[r] * x[0] + nodi[r + 1] * x[1] + nodi[r + 2] * x[2] + nodi[r + 3] * x[3]) }
         const n = j * M.w + i; let t = 1 - smooth(480, 600, d); piste.vicina(M.x0 + i * M.passo, M.z0 + j * M.passo, p); t *= smooth(-6, -16, p.margine); q[n] += (h - q[n]) * t
       }
     }
