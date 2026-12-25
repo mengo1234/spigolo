@@ -64,7 +64,7 @@ export function granito(m) {
           float grigio=(1.-smoothstep(.02,.06,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b))))*(1.-smoothstep(.34,.5,diffuseColor.g));
           if(dg<130.&&grigio>.01){
             float via=grigio*(1.-smoothstep(70.,130.,dg)); vec2 w=vPg.xz+(ng(vPg.xz*.6)-.5)*.5, r=vec2(w.x*.86+w.y*.5,w.y*.86-w.x*.5), c=floor(r/vec2(5.2,3.1)), f=abs(fract(r/vec2(5.2,3.1))-.5);
-            float t=hg(c+3.7), bordo=.5-.32*hg(c+9.1); diffuseColor.rgb*=1.+via*step(max(f.x,f.y*1.02),bordo)*(t>.8?-.2:t>.66?.13:0.);
+            float t=hg(c+3.7), bordo=.5-.32*hg(c+9.1); float dentro=max(f.x,f.y*1.02)+(ng(vPg.xz*2.1)-.5)*.05; diffuseColor.rgb*=1.+via*(1.-smoothstep(bordo-.02-dg*.0015,bordo+.02+dg*.0015,dentro))*(t>.8?-.1:t>.7?.06:0.)*(.6+.8*ng(vPg.xz*.8+2.));
             diffuseColor.rgb*=1.+via*(ng(vPg.xz*.11)-.5)*.3;
             // le crepe vere: ragnatele di pezzetti dove l'asfalto è stanco, sfilacciate e con dentro neve e ghiaino; il resto è sano
             float vicino=via*(1.-smoothstep(9.,24.,dg)); if(vicino>.01){ float stanco=smoothstep(.62,.8,ng(vPg.xz*.17+4.)*.7+ng(vPg.xz*.9)*.3); if(stanco>.01){

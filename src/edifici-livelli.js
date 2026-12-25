@@ -6,7 +6,7 @@
 //   sporco, crosta   metri entro cui lo shader aggiunge colature e grana della neve     filtro   anisotropia
 export const LIVELLI = {
   leggera: { grossi: 0, minuti: 0, chiedi: 0, butta: 0, tetto: 0, trame: 512, specchio: 0, sporco: 14, crosta: 10, filtro: 2 }, // telefoni deboli: la base, senza pezzi
-  media: { grossi: 24, minuti: 8, chiedi: 48, butta: 130, tetto: 150e3, trame: 1024, specchio: 128, sporco: 26, crosta: 20, filtro: 8 }, // telefoni forti
+  media: { grossi: 24, minuti: 8, chiedi: 48, butta: 130, tetto: 115e3, trame: 1024, specchio: 128, sporco: 26, crosta: 20, filtro: 8 }, // telefoni forti
   alta: { grossi: 45, minuti: 20, chiedi: 90, butta: 190, tetto: 700e3, trame: 2048, specchio: 256, sporco: 45, crosta: 35, filtro: 16 }, // PC
   ultra: { grossi: 60, minuti: 30, chiedi: 110, butta: 230, tetto: 1.6e6, trame: 2048, specchio: 512, sporco: 70, crosta: 60, filtro: 16 }, // PC forti
 }

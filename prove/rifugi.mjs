@@ -1,5 +1,5 @@
 // Ogni rifugio da 2, 5, 12 e 40 m: di fronte, sullo spigolo e all'entrata, dentro al mondo vero, coi triangoli e le chiamate.
-// node prove/rifugi.mjs cartella [nomi o prefissi, virgola] [viste, virgola]   (server acceso; PORTA, CHROME, ANGOLO; LATO=900x675; PARTI=1 dice chi costa; LIVELLO=leggera|media|alta|ultra)
+// node prove/rifugi.mjs cartella [nomi o prefissi, virgola] [viste, virgola]   (server acceso; PORTA, CHROME, ANGOLO; LATO=900x675; PARTI=1 dice chi costa; JS=codice da eseguire prima; LIVELLO=leggera|media|alta|ultra)
 // LIBERE='nome:x,y,z,x2,y2,z2,fov;…' fotografa da dove si vuole, in metri del mondo: l'altezza è sul terreno, il secondo punto è dove si guarda
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
@@ -31,6 +31,7 @@ await p.goto(`http://127.0.0.1:${PORTA}/?edifici=${process.env.LIVELLO ?? 'media
 await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 600000 })
 await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important } .schermo, .schermo * { visibility: hidden !important }' })
 await p.evaluate(() => { const S = window.__s.S, sc = window.__s.scena; S.fase = 'foto'; sc.passo = () => {}; sc.disegna = () => {}; sc.tu.gruppo.visible = false })
+if (process.env.JS) await p.evaluate(process.env.JS)
 const pre = scelti.split(',').filter(Boolean), vv = viste.split(',').filter(Boolean), esiti = {}
 for (const [nome, R] of Object.entries(RIFUGI)) {
   if ((process.env.LIBERE && !pre.length) || pre.length && !pre.some((q) => nome.toLowerCase().includes(q.toLowerCase()))) continue

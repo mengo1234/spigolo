@@ -256,7 +256,7 @@ export function pezzi(commesse, cielo, suolo) {
     if (o.tappi) for (const l of [-1, 1]) testa(D, l < 0 ? 0 : L, l, l < 0 ? o.r : o.r2, o.col, seme + l)
   }
   function testa(D, s, l, r, col, seme) {
-    const w = D.P(s, 0, 0), N = D.N(l, 0, 0); if (sepolto(...w)) return; qui(w); const A = luce(D.P(s + l * 0.05, 0, 0), N), b = M.n, K = 12, [cu, cv] = casella(seme), c = [Math.min(1, col[0] * 1.5), Math.min(1, col[1] * 1.45), Math.min(1, col[2] * 1.35), col[3]], in_ = l * (0.004 + 0.006 * caso(seme + 3))
+    const w = D.P(s, 0, 0), N = D.N(l, 0, 0); if (sepolto(...w)) return; qui(w); const A = luce(D.P(s + l * 0.05, 0, 0), N), b = M.n, K = 12, [cu, cv] = casella(seme), g_ = (col[0] + col[1] + col[2]) / 3, vecchia = 0.35 + 0.3 * caso(seme + 11), c = [Math.min(1, (col[0] * (1 - vecchia) + g_ * vecchia) * 1.3), Math.min(1, (col[1] * (1 - vecchia) + g_ * vecchia) * 1.36), Math.min(1, (col[2] * (1 - vecchia) + g_ * vecchia) * 1.4), col[3]], in_ = l * (0.004 + 0.006 * caso(seme + 3))
     M.vertice(...D.P(s + in_, 0, 0), ...N, cu, cv, c, 1.15, TESTA, A)
     for (let k = 0; k < K; k++) { const a = k / K * 2 * PI, x = Math.cos(a), y = Math.sin(a), q = r * (1.02 + 0.03 * (caso(seme + k) - 0.5)); M.vertice(...D.P(s + in_, x * (q - 0.008), y * (q - 0.008)), ...D.N(l, x * 0.25, y * 0.25), cu + x * 0.108, cv + y * 0.108, c, 1, TESTA, A); M.vertice(...D.P(s - l * 0.006, x * q, y * q), ...D.N(l * 0.5, x, y), cu + x * 0.118, cv + y * 0.118, c, 0.8, TESTA, A) }
     for (let k = 0; k < K; k++) { const p = b + 1 + k * 2, q = b + 1 + ((k + 1) % K) * 2; if (l > 0) { M.tri(b, p, q); M.tri(p, p + 1, q + 1); M.tri(p, q + 1, q) } else { M.tri(b, q, p); M.tri(p, q + 1, p + 1); M.tri(p, q, q + 1) } }

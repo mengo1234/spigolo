@@ -23,6 +23,8 @@ function disegnato(ap) {
 function neveAttorno(ap) {
   if (ap.matAttorno) return ap.matAttorno
   const m = ap.materialeNeve(); m.vertexColors = true; m.transparent = true; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2
+  // nella neve portata dal vento non spuntano né sassi né erba: solo dove il manto sfuma in quello del pendio
+  const prima = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { prima?.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('if(roccia>.004){', 'float fresca=smoothstep(.25,.8,vColor.a); roccia*=1.-fresca;\n          if(roccia>.004){').replace('float dosso=', 'float dosso=(1.-smoothstep(.25,.8,vColor.a))*') }
   m.customProgramCacheKey = () => 'neveAttorno'; return (ap.matAttorno = m)
 }
 
