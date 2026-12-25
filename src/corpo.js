@@ -61,8 +61,8 @@ export class Corpo {
   leggi(punti, mondo, aspetto, t) {
     if (!punti?.length) return null
     const buco = this.t === null ? 0 : t - this.t
-    if (buco > 250) this.fili = null
-    const dt = limita(this.t === null ? 1 / 30 : buco / 1000, 1 / 200, 0.25); this.t = t; this.aspetto = aspetto
+    if (buco > 400) this.fili = null
+    const dt = limita(this.t === null ? 1 / 30 : buco / 1000, 1 / 200, 0.4); this.t = t; this.aspetto = aspetto
     const p = punti.map((a) => ({ x: -(a.x - 0.5) * aspetto, y: 0.5 - a.y, v: a.visibility ?? 1 })), w = mondo.map((b) => ({ x: -b.x, y: -b.y, f: -b.z }))
     const nuovo = !this.fili
     if (nuovo) {
