@@ -243,7 +243,7 @@ export class Sciatore {
     const tib = (3 + piega * 0.33) * R, cos = piega * R - tib
     const h = TIBIA * Math.cos(tib) + COSCIA * Math.cos(cos) - 0.035 * (p.uovo ?? 0), dietro = -TIBIA * Math.sin(tib) + COSCIA * Math.sin(cos) - limita((p.avanti ?? 0) / 100, -0.35, 0.2) * 0.87
     const spazza = limita(p.spazza ?? 0, 0, 1), apre = limita(p.apre ?? 0, 0, 1), tira = 0.27 * limita(p.raccolta ?? 0, 0, 1), alza = [limita(p.alzaS ?? 0, 0, 0.45), limita(p.alzaD ?? 0, 0, 0.45)] // spazzaneve e piede alzato
-    const cav = [0, 1].map((i) => { const l = i ? 1 : -1, interno = l === lato; return V(l * (b + 0.17 * spazza + 0.27 * apre), SUOLA + alza[i] + tira, (interno ? -0.07 : 0.03) * Math.min(1, Math.abs(e) / 35)) })
+    const cav = [0, 1].map((i) => { const l = i ? 1 : -1, interno = l === lato; return V(l * (b + 0.17 * spazza + 0.27 * apre), SUOLA + alza[i] + tira, (interno ? -0.07 : 0.03) * Math.min(1, Math.abs(e) / 35) - (p.passi?.[i] ?? 0)) }) // passi: i piedi avanti e indietro di chi cammina (salita.js)
     const anche = V(Math.sin(fi) * h + (alza[0] - alza[1]) * 0.14, SUOLA + Math.cos(fi) * (h + tira * 0.3), dietro) // su un piede il bacino va sopra quello che regge
     const inclBac = (e * 0.3) * R, giroB = limita((p.giroSpalle ?? 0) * 0.4, -14, 14) * R // il bacino accompagna le spalle, meno di loro
     const assB = V(Math.cos(inclBac) * Math.cos(giroB), -Math.sin(inclBac), -Math.cos(inclBac) * Math.sin(giroB))

@@ -1,7 +1,7 @@
 // Sci libero a Racines: vai dove vuoi, la pendenza è quella vera, le seggiovie ti riportano su.
 import { Discesa, spigoloDa } from './fisica.js'
 import { limita } from './corpo.js'
-import { avanza } from './salita.js'
+import { avanza, imbarca, uscita } from './salita.js'
 import { equilibrio, aTerra, cadi } from './caduta.js'
 import { TINTA } from './aperto.js'
 import { sogliaUrto } from './aiuto.js'
@@ -18,7 +18,7 @@ export class DiscesaLibera extends Discesa {
   }
   get gradi() { return this.ripido }
 
-  metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, derapata: 0, spazza: 0, rincorsa: 0, fresca: 0, affondo: 0, corsa: undefined }) }
+  metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, derapata: 0, spazza: 0, rincorsa: 0, fresca: 0, affondo: 0, corsa: undefined, via: null }) }
 
   passo(m, dt) {
     dt = Math.min(dt, 0.05)
@@ -39,14 +39,15 @@ export class DiscesaLibera extends Discesa {
     const gx = (M.altezza(this.x + 1.2, this.z) - M.altezza(this.x - 1.2, this.z)) / 2.4, gz = (M.altezza(this.x, this.z + 1.2) - M.altezza(this.x, this.z - 1.2)) / 2.4
     const G = Math.hypot(gx, gz), massima = Math.atan2(-gx, gz), giu = -(gx * Math.sin(this.rotta) - gz * Math.cos(this.rotta))
     // Fuori pista la neve è alta e pesante: ci affondi, frena e gli sci girano con più fatica.
-    const p = M.piste.vicina(this.x, this.z, this.dove), fr = limita((-0.5 - p.margine) / 3, 0, 1) * (1 - (M.battuto?.(this.x, this.z) ?? 0)) // sui percorsi segreti la neve è già pestata
+    const p = M.piste.vicina(this.x, this.z, this.dove), fr = limita((-0.5 - p.margine) / 3, 0, 1) * (1 - (M.battuto?.(this.x, this.z) ?? 0)) * (M.lontanoDaStazioni?.(this.x, this.z) ?? 1) // sui percorsi segreti e davanti alle stazioni la neve è già pestata
     this.fresca = fr * fr * (3 - 2 * fr)
     this.affondo = this.aria ? 0 : this.fresca * (0.25 - 0.07 * limita(this.v / 14, 0, 1)) * (1 + 0.22 * Math.sin((this.x + this.z) * 1.3)) // da piano affondi di più, e galleggi a ondate
     this.giro = lato * presa * tiene * this.v / raggio * (this.aria ? 0.15 : 1) * (1 - 0.22 * this.fresca)
     this.rotta += this.giro * dt
     if (!this.aria) this.rotta += Math.sin(massima - this.rotta) * Math.min(1, G * 4) * 0.4 * piatti * dt // sci piatti: cercano la massima pendenza
     // In pista, se non stai curvando, la segui: basta stare in posizione. Davanti a un trampolino vai in centro al trampolino.
-    const guida = piatti > 0.1 && !this.aria && !frenando(this), mira = guida ? M.mira?.(this.x, this.z, this.rotta) : null
+    const guida = piatti > 0.1 && !this.aria && !frenando(this), mira = guida ? (this.via &&= this.via.mira(this.x, this.z) == null ? null : this.via)?.mira(this.x, this.z) ?? M.mira?.(this.x, this.z, this.rotta) : null // `via`: scesi dalla seggiovia si esce dalla stazione, ma comandi tu
+    if (guida && this.via && this.v < 4.6) this.v += 2.6 * dt // la spinta sui bastoni fino alla pista
     if (mira != null) this.rotta += giro(mira - this.rotta) * Math.min(1, 3 * piatti * dt)
     else if (guida && p.margine > -7) {
       let a = Math.atan2(p.tx, -p.tz), verso = 1
@@ -94,16 +95,10 @@ DiscesaLibera.prototype.scivola = function (dt) {
 export class Giro {
   constructor(mondo) { this.M = mondo; this.d = new DiscesaLibera(mondo); this.salita = null; this.riposo = 0 }
 
-  /** Scende dalla cima di un impianto: il primo punto di pista abbastanza lontano dalla stazione. */
-  uscita(imp) {
-    const [mx, mz] = imp.monte, h = this.M.grezza(mx, mz); let meglio = null, voto = 1e9
-    for (const p of this.M.M.piste) for (let k = 0; k + 1 < p.p.length; k++) {
-      const [x, z] = p.p[k], d = Math.hypot(x - mx, z - mz)
-      if (d < 20 || d > 260 || this.M.grezza(x, z) > h + 6) continue
-      const v = d - (p.w > 26 ? 40 : 0); if (v < voto) { voto = v; const [bx, bz] = p.p[k + 1]; meglio = [x, z, Math.atan2(bx - x, z - bz)] }
-    }
-    return meglio ?? [mx + imp.ux * 26, mz + imp.uz * 26, Math.atan2(imp.ux, -imp.uz)]
-  }
+  /** Dove si comincia scegliendo un impianto dalla cartina: alla fine della sua via d'uscita, già sulla pista. */
+  uscita(imp) { const V = uscita(imp), { x, z, rot } = V.a(V.L); return [x, z, rot] }
+
+  sali(imp) { this.salita = imbarca(imp); return 'sali' }
 
   parti(imp) { this.salita = null; this.d.metti(...this.uscita(imp)); this.riposo = 2; this.arrivato = imp }
 
@@ -113,11 +108,11 @@ export class Giro {
   passo(m, dt) {
     const S = this.salita
     if (S) {
-      if (avanza(S, dt)) { this.parti(S.imp); return 'cima' } // src/salita.js
+      if (avanza(S, dt, this.d, this.M)) { this.salita = null; this.d.via = S.via; S.via.qui = 0; this.riposo = 2; this.arrivato = S.imp; return 'cima' } // src/salita.js: ci porta già in movimento sulla neve
       return null
     }
     this.d.passo(m, dt); this.riposo -= dt
-    if (this.riposo < 0 && !this.d.aria) for (const imp of this.M.impianti) if (Math.hypot(this.d.x - imp.valle[0], this.d.z - imp.valle[1]) < 13) { this.salita = { imp, s: 1.5, velocita: Math.max(14, imp.L / 75) }; return 'sali' }
+    if (this.riposo < 0 && !this.d.aria) for (const imp of this.M.impianti) if (Math.hypot(this.d.x - imp.valle[0], this.d.z - imp.valle[1]) < 13) return this.sali(imp)
     return null
   }
 
