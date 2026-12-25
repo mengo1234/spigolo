@@ -32,7 +32,7 @@ Se ti serve, unisci quel ramo nel tuo (`git merge origin/claude/<ramo>`); non ri
 | peaceful-heisenberg | `attrezzatura.js`, `attacchi.js`, `scarponi.js`, `attrezzi-*.js`, `figurine.js`: sci, tavole, attacchi, scarponi e la loro scelta nell'armadio |
 | bold-curie | `animali*.js`: la copia buona degli animali. brave-franklin e upbeat-fermat ne hanno una loro copia: si riallineano a questa |
 | brave-franklin | `armi*.js`, `granate.js`, `sangue.js`, `ferite*.js`, `panico.js`, `inseguimento.js`, `carabinieri.js`, `mezzi.js`; `corpo-vero.js`: il corpo di stoic-mendel per chi scia vicino |
-| upbeat-fermat | `sopravvivi.js`, `fiato.js`, `dispensa.js`, `cibi.js`, `zaino.js`, `locanda.js`, `bancone.js`, `lavoretto.js`, `notte.js`, `finale.js` |
+| upbeat-fermat | `sopravvivi.js`, `fiato.js`, `dispensa.js`, `cibi.js`, `zaino.js`, `locanda.js`, `bancone.js`, `oste.js`, `lavoretto.js`, `notte.js`, `finale.js` |
 | trusting-cray | `storia.js`, `incontri.js`, `dialogo.js`, `personaggi.js`, `volti.js`, `attori.js`, `comparse.js`, `figure.js` (disegni delle scelte) |
 | gallant-tesla | `luce.js`, `aria.js`: sole, cielo e luce a ogni ora; `rilievo.js`, `lontano.js`, `suolo.js`, `ombre-lontane.js` |
 | adoring-knuth | `fabbrica.js`, `muri-forme.js`, `pezzi.js`, `occlusione.js`, `edifici-livelli.js`: muri, tetti e finestre in rilievo |

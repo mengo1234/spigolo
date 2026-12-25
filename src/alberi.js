@@ -536,7 +536,7 @@ class Cascata {
   }
   passo(t, camera, [buf, n]) {
     if (t < this.da) { this.da = -9; this.poi = t + 4 }
-    const eta = t - this.da; this.u.uEta.value = eta; this.o.visible = eta < 3.7
+    const eta = t - this.da; this.u.uEta.value = eta; this.o.visible = eta < 3.7 && !NATURA.notte // col buio la tendina, che non prende luce, sarebbe una macchia bianca
     if (t < this.poi || eta < 4 || !NATURA.cascate || !n) return
     this.poi = t + 1.2; const e = camera.matrixWorld.elements, { x, z } = camera.position
     for (let giro = 0; giro < 14; giro++) { // un abete a tiro, davanti a chi guarda
