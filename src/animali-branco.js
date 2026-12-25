@@ -4,16 +4,16 @@ import { giro, limita } from './animali-corpo.js'
 import { vivo } from './vivo.js'
 
 export class Branco {
-  constructor(animali, { x, z, quanti = 5, modo = 'accosta', guidato = false, da = 54 }) {
-    this.A = animali; this.x = x; this.z = z; this.quanti = quanti; this.da = da; this.modo = modo; this.guidato = guidato; this.lupi = []; this.t = 0; this.tempo = 0; this.addosso = 0; this.raggio = modo === 'segue' ? 46 : 13; this.verso = Math.random() < 0.5 ? 1 : -1; this.guardaAvanti = false
+  constructor(animali, { x, z, quanti = 5, modo = 'accosta', guidato = false }) {
+    this.A = animali; this.x = x; this.z = z; this.quanti = quanti; this.modo = modo; this.guidato = guidato; this.lupi = []; this.t = 0; this.tempo = 0; this.addosso = 0; this.raggio = modo === 'segue' ? 46 : 13; this.verso = Math.random() < 0.5 ? 1 : -1; this.guardaAvanti = false
     animali.branchi.push(this); this.nasci()
   }
   /** Compaiono dove gli alberi li nascondono, tutti dalla stessa parte. */
   nasci() {
     const { A, x, z } = this; if (this.lupi.length || !A.disegno.specie.has('lupo')) return
-    let meglio = -9, a0 = 0; for (let i = 0; i < 20; i++) { const a = i * 0.314, L = this.da + 4, u = x + Math.sin(a) * L, w = z + Math.cos(a) * L, c = A.mondo.coperto(u, w), p = (A.sgombro(u, w, 5) ? 1 : 0) + 1.4 * Math.max(0, c) - Math.abs(A.mondo.grezza(u, w) - A.mondo.grezza(x, z)) / L * 0.8 + 0.2 * Math.random(); if (p > meglio) { meglio = p; a0 = a } }
+    let meglio = -9, a0 = 0; for (let i = 0; i < 20; i++) { const a = i * 0.314, u = x + Math.sin(a) * 58, w = z + Math.cos(a) * 58, c = A.mondo.coperto(u, w), p = (A.sgombro(u, w, 5) ? 1 : 0) + 1.4 * Math.max(0, c) - Math.abs(A.mondo.grezza(u, w) - A.mondo.grezza(x, z)) / 58 * 0.8 + 0.2 * Math.random(); if (p > meglio) { meglio = p; a0 = a } }
     for (let i = 0; i < this.quanti; i++) {
-      let u = x, w = z; for (let k = 0; k < 14; k++) { const a = a0 + (i - (this.quanti - 1) / 2) * 0.12 + (Math.random() - 0.5) * 0.12 * k, r = this.da + 5 * (i % 3) + k * 1.5; u = x + Math.sin(a) * r; w = z + Math.cos(a) * r; if (A.sgombro(u, w, 3) && !A.mondo.urto(u, w)) break }
+      let u = x, w = z; for (let k = 0; k < 14; k++) { const a = a0 + (i - (this.quanti - 1) / 2) * 0.12 + (Math.random() - 0.5) * 0.12 * k, r = 54 + 5 * (i % 3) + k * 1.5; u = x + Math.sin(a) * r; w = z + Math.cos(a) * r; if (A.sgombro(u, w, 3) && !A.mondo.urto(u, w)) break }
       const b = A.nuovo('lupo', u, w, Math.random, null); b.branco = this; b.i = i; b.stato = 'branco'; b.k = b.C.k = i ? 0.94 + 0.1 * Math.random() : 1.08; b.rotta = b.verso = Math.atan2(x - u, z - w); b.C.posa(u, w, b.rotta); b.ang = Math.atan2(u - x, w - z); b.pausa = Math.random() * 2; this.lupi.push(b); A.vivi.push(b)
     }
     const b = this.lupi[0]; if (b) { this.ulula = 0.6; vivo.manda('paura', { x: b.x, z: b.z, r: 70, perche: 'lupi', da: A }) }

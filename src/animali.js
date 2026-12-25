@@ -158,7 +158,7 @@ export class Animali {
     this.seguace = new Branco(this, { x: m.x, z: m.z, quanti: 4, modo: 'segue' }); this.tregua = 200
   }
   /** Il branco del finale: { passo(dt), corre(x, z), attacca(), togli(), lupi } (MONDO_VIVO.md). */
-  branco({ x, z, quanti = 5, da }) { this.seguace?.togli(); this.seguace = null; return new Branco(this, { x, z, quanti, da, modo: 'accosta', guidato: true }) }
+  branco({ x, z, quanti = 5 }) { this.seguace?.togli(); this.seguace = null; return new Branco(this, { x, z, quanti, modo: 'accosta', guidato: true }) }
 
   // ───────── La testa di ognuno
   uno(b, dt) {

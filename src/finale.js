@@ -8,6 +8,7 @@ import { SuoniGioco } from './suoni-gioco.js'
 import { ulula, ringhia, cuore } from './voci-notte.js'
 import { scaricaAnimale } from './animali-disegno.js'
 import { SPECIE } from './animali-specie.js'
+import { avvicina } from './lupi-vicini.js'
 import { togliBollini, rimettiBollini } from './scelta-corpo.js'
 
 const sfuma = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -74,7 +75,7 @@ export class Finale {
     this.notte.imposta(sfuma(1.2, 7, t), dt); this.notte.nevica(t > 1.6, dt, scena.c, scena.t)
     this.una('cuore1', 2.7, () => cuore(s, 0.34)); this.una('cuore2', 4.2, () => cuore(s, 0.28)); this.una('cuore3', 6, () => cuore(s, 0.2)); this.una('neve', 5.6, () => this.gioco.neve())
     this.una('ulula', 4.4, () => { ulula(s, 0, 1, 0.75); ulula(s, 1.5, 1.19, 0.5); ulula(s, 2.4, 0.86, 0.35) }); this.una('voce', 5.9, () => A.voce.di('Lupi…', { forza: true }))
-    this.una('branco', 1.9, () => { this.lupi = M.animali?.branco?.({ x: rif.x, z: rif.z, quanti: 5, da: 26 }) ?? null }) // i lupi veri: src/animali-branco.js. Partono dal bosco, lontano, e ci mettono qualche secondo
+    this.una('branco', 1.9, () => { this.lupi = M.animali?.branco?.({ x: rif.x, z: rif.z, quanti: 5 }) ?? null; avvicina(this.lupi, M.animali, M, rif) }) // i lupi veri: src/animali-branco.js. Partono dal bosco, lontano, e ci mettono qualche secondo
     this.cerca(dt)
     if (M.animali) M.animali.notte = sfuma(2.4, 4.5, t) + 1.3 * sfuma(4.5, 6, t) * (1 - sfuma(8.2, 8.7, t)) // gli occhi che si accendono fra gli alberi, più forti del solito
     this.una('corre', 7.6, () => { this.lupi?.corre(rif.x, rif.z); ringhia(s, 0.6, 1, 0.13); ringhia(s, 1.7, 1.2, 0.17) }); this.una('ringhia', 9.6, () => { ringhia(s, 0, 1.1, 0.2); ringhia(s, 0.7, 0.9, 0.18) })

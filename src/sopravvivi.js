@@ -6,6 +6,7 @@ import { Fiato, svolta } from './fiato.js'
 import { CIBI, POSTI, riscatto } from './dispensa.js'
 import { Zaino } from './zaino.js'
 import { Sacca } from './sacca.js'
+import { peloPieno } from './lupi-vicini.js'
 import { Bancone, cercaPosti } from './bancone.js'
 import { Locanda, DISEGNI } from './locanda.js'
 import { Finale } from './finale.js'
@@ -65,7 +66,7 @@ class Vita {
     if (!locanda.attiva) for (const p of this.posti) if (!p.sodo && banco.verifica(p) && X.guida.chiave === 'rifugio') X.guida.chiave = null // il banco si è spostato: la freccia lo segue
     if (finale.attivo) finale.passo(dt); else if (locanda.attiva) { fiato.v.ebbro = Math.max(0, fiato.v.ebbro - dt / 260); fiato.fase += dt * 0.25; locanda.passo(dt, S.m) } else if (this.aperto.attiva) { d.trattieni = true; fiato.fase += dt * 0.3; this.aperto.passo(dt, S.m); if (d.caduta || sal) this.aperto.chiudi() } else this.scia(dt, d, { sal, fuori })
     S.fermati = d.scena = locanda.attiva || finale.attivo || this.aperto.attiva // d.scena: niente salti con le levette, il tasto dice «sì»
-    banco.passo(dt, d.x, d.z, { segno: !S.fermati && !sal, stanco: fiato.stanco }); this.guarda(dt)
+    peloPieno(this.mondo.animali?.disegno); banco.passo(dt, d.x, d.z, { segno: !S.fermati && !sal, stanco: fiato.stanco }); this.guarda(dt)
     d.rollio = S.fermati || sal ? 0 : fiato.giri * (0.085 * Math.sin(fiato.t * 0.9) + 0.03 * Math.sin(fiato.t * 2.1)); this.sbircia(dt, sal)
   }
 
