@@ -358,6 +358,7 @@ export class Festa {
   passo(camera, sciatore) {
     const ora = performance.now(), dt = Math.min(0.1, (ora - this.prima) / 1000); this.prima = ora
     const b = battito()
+    this.occhio = camera.position
     let forza = 0, taglio = 600, lato = 0
     for (const q of this.posti) {
       const d = Math.hypot(q.x - sciatore.x, q.z - sciatore.z), dc = Math.hypot(q.x - camera.position.x, q.z - camera.position.z), vista = Math.min(d, dc)
@@ -468,6 +469,9 @@ export class Festa {
       g.instanceMatrix.needsUpdate = true
     }
     if (dist > 60) return
+    // i fumetti si vedono attraverso i muri: i suoi solo a chi gli sta vicino
+    const c = Math.cos(q.rot), r = Math.sin(q.rot)
+    if (!this.occhio || Math.hypot(this.occhio.x - q.x - p.x * c - p.z * r, this.occhio.z - q.z + p.x * r - p.z * c) > 14) return
     if (s > 5.2 && s < 5.3) this.grida(S, 'male1', p.x, p.y + 2.2, p.z, 1.4)
     else if (s > 7.4 && s < 7.5) this.grida(S, 'male2', p.x + fx * 0.5, p.y + 1.7, p.z + fz * 0.5, 2.2)
     else if (s > 12.4 && s < 12.5) this.grida(S, 'male3', p.x, p.y + 2.2, p.z, 3)
