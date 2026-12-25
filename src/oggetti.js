@@ -102,6 +102,19 @@ export function stampa() {
   return _stampa
 }
 
+/** Un'altra tela, per chi ha tante scritte sue: { zona(chiave, w, h, disegna), stampa } dello stesso stampo di quella in comune. */
+export function foglio(L, A) {
+  const tela = document.createElement('canvas'), righe = [], zone = new Map(); tela.width = L; tela.height = A
+  const mappa = new THREE.CanvasTexture(tela); mappa.colorSpace = THREE.SRGBColorSpace; mappa.anisotropy = 8
+  return { mappa, stampa: new THREE.MeshBasicMaterial({ map: mappa, color: 0xe4e4e4, alphaTest: 0.4 }), zona(chiave, w, h, disegna) {
+    const gia = zone.get(chiave); if (gia) return gia
+    let s = righe.find((s) => s.h >= h && s.h <= h * 1.5 && s.x + w + 4 <= L); if (!s) { const y = righe.reduce((m, q) => Math.max(m, q.y + q.h + 4), 0); righe.push((s = { x: 0, y, h })) }
+    if (s.y + h > A) console.warn('[oggetti] foglio delle scritte pieno', chiave)
+    const x = tela.getContext('2d'); x.save(); x.translate(s.x, s.y); x.beginPath(); x.rect(0, 0, w, h); x.clip(); disegna(x, w, h); x.restore()
+    const r = { u0: (s.x + 1) / L, u1: (s.x + w - 1) / L, v0: 1 - (s.y + h - 1) / A, v1: 1 - (s.y + 1) / A }; s.x += w + 4; zone.set(chiave, r); mappa.needsUpdate = true; return r
+  } }
+}
+
 /** Triangoli dati a mano: posizioni, coordinate nella zona (0..1) e quanto sventola ogni vertice. */
 export function stoffa(punti, uvs, onde, r) {
   const n = punti.length, g = new THREE.BufferGeometry(), uv = new Float32Array(n * 2)
