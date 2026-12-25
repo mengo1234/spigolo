@@ -1,6 +1,6 @@
 // Il lavoratore degli edifici: apre le trame dei muri, monta rifugi e isolati, calcola l'ombra negli angoli e, quando ci si
 // avvicina, i pezzi fini. Alla pagina arrivano solo numeri pronti per la scheda grafica: lì non si calcola più niente.
-import { costruisci, rifinisci } from './officina.js'
+import { costruisci, rifinisci } from './officina-case.js'
 import { pezzi } from './pezzi.js'
 import { FOGLI } from './disegni-misure.js'
 

@@ -2,7 +2,7 @@
 // Da vicino (quanto, lo dice edifici-livelli.js) sopra la base si accendono i pezzi veri di pezzi.js: pietre che sporgono, assi, tronchi, travi, telai.
 import * as THREE from 'three'
 import { DISTANZE } from './edile.js'
-import { costruisci } from './officina.js'
+import { costruisci } from './officina-case.js'
 import { DINTORNI, muratura, vetri, stampe, orme, pesta, fumo, insegne, foglioArrivato, TEMPO, pronti, scalda } from './disegni.js'
 import { ADESSO } from './edifici-livelli.js'
 import { inverno } from './ombre.js'

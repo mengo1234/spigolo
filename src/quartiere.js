@@ -5,7 +5,7 @@ import { edificio } from './fabbrica.js'
 import { appoggiaAPassi } from './appoggio.js'
 
 /** Distanze in metri, le può cambiare il livello di grafica: da `vicino` un isolato si monta, oltre `via` tornano le case semplici, oltre `butta` si libera la memoria. */
-/** Quello che di una casa può passare al lavoratore: al posto delle funzioni, la quota del terreno e i posti presi su una griglia di un metro (rifà le funzioni officina.js). */
+/** Quello che di una casa può passare al lavoratore: al posto delle funzioni, la quota del terreno e i posti presi su una griglia di un metro (rifà le funzioni officina-case.js). */
 function* spoglia(c) {
   const o = Object.fromEntries(Object.entries(c).filter(([, v]) => typeof v !== 'function')); if (!c.suolo) return o
   const R = Math.min(44, Math.ceil(Math.max(...c.parti.map((p) => Math.hypot(p.u, p.v) + Math.hypot(p.w, p.d) / 2)) + 13)), n = 2 * R + 1, h = new Float32Array(n * n), preso = new Uint8Array(n * n)
@@ -17,7 +17,7 @@ const LATO = 75, D = DISTANZE_PAESE
 export class Quartiere {
   /** `case` = quelle già risolte (vedi casa.js), con `nascondi(si)` che spegne la versione lontana. */
   constructor(ap, gruppo) { this.ap = ap; this.gruppo = gruppo; this.isolati = new Map(); this.lavoro = null }
-  /** `che` = casa, chiesa o biglietteria (vedi officina.js); `dato` quello che gli serve in più. */
+  /** `che` = casa, chiesa o biglietteria (vedi officina-case.js); `dato` quello che gli serve in più. */
   aggiungi(c, che = 'casa', dato = 0) { const k = Math.round(c.x / LATO) * 1000 + Math.round(c.z / LATO); let q = this.isolati.get(k); if (!q) this.isolati.set(k, (q = { case: [], r: 0 })); q.case.push({ c, che, dato }) }
   chiudi() {
     this.lista = [...this.isolati.values()]

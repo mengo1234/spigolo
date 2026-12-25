@@ -3,12 +3,15 @@
 import * as THREE from 'three'
 
 const fatti = new Map()
+/** Quanto scurisce l'ombra negli angoli di edifici e stazioni: 0 niente, 1 tutta. Se la luce si porta la sua, si abbassa qui (`ANGOLI.value = 0.4`) e gli angoli non diventano neri due volte. */
+export const ANGOLI = { value: 1 }
 /** Copia del materiale con neve posata, colore un po' vissuto e, se serve, l'occlusione nei vertici. */
 export function inverno(m, ao = false) {
   if (Array.isArray(m) || m.transparent || !m.isMeshStandardMaterial) return m
   const chiave = m.uuid + ao; let c = fatti.get(chiave); if (c) return c
   c = m.clone()
   c.onBeforeCompile = (s) => {
+    s.uniforms.quantoAO = ANGOLI
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vNm, vPm;${ao ? '\nattribute float ao; varying float vAO;' : ''}`)
       .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
         { vec3 nn=objectNormal; vec4 pp=vec4(transformed,1.);
@@ -16,7 +19,7 @@ export function inverno(m, ao = false) {
             nn=mat3(instanceMatrix)*nn; pp=instanceMatrix*pp;
           #endif
           vNm=normalize(mat3(modelMatrix)*nn); vPm=(modelMatrix*pp).xyz; ${ao ? 'vAO=ao;' : ''} }`)
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vNm, vPm;${ao ? ' varying float vAO;' : ''}
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vNm, vPm;${ao ? ' varying float vAO; uniform float quantoAO;' : ''}
       float ih(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float in3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(mix(ih(i),ih(i+vec3(1,0,0)),f.x),mix(ih(i+vec3(0,1,0)),ih(i+vec3(1,1,0)),f.x),f.y),
@@ -29,7 +32,7 @@ export function inverno(m, ao = false) {
         #endif
         diffuseColor.rgb*=.9+.14*macchia+.07*grana;
         diffuseColor.rgb=mix(diffuseColor.rgb, vec3(.84,.88,.95)*(.95+.08*grana), posata);
-        ${ao ? 'diffuseColor.rgb*=vAO;' : ''}`)
+        ${ao ? 'diffuseColor.rgb*=mix(1.,vAO,quantoAO);' : ''}`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(clamp(roughnessFactor+.16*(macchia-.5),.04,1.),.93,posata);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-posata;')
   }

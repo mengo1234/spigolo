@@ -432,7 +432,7 @@ function* fleckner(M) {
   const C = new Cantiere(), fin = (o) => ({ y: 0.95, w: 0.85, h: 0.95, telaio: M.telaio, ante: M.chiaro, croce: [2, 2], ...o })
   yield
   corpo(C, M, {
-    x: 0, z: -5.2, giro: -0.02, w: 13.2, d: 17.8, h: 5.1, pend: 0.5, zoccolo: 0.02, fasce: [{ a: 2.7, m: M.pietraChiara }, { m: M.T('scandole', 0xb06a3c), sp: 0.09 }],
+    x: 0, z: -5.2, giro: -0.02, w: 13.2, d: 17.8, h: 5.1, pend: 0.5, zoccolo: 0.02, fasce: [{ a: 2.7, m: M.pietraChiara }, { m: M.T('scandole', 0xa27a5a), sp: 0.09 }],
     ap: { f: [porta(-0.6, { m: M.vecchio, cornice: M.vecchio }), fin({ x: -4.6 }), fin({ x: -2.8 }), fin({ x: 2 }), fin({ x: 4.4 }), ...[-4.4, -1.5, 1.5, 4.4].map((x) => fin({ x, y: 3.5 })), ...[-1.4, 1.4].map((x) => fin({ x, y: 5.9 }))], s: [...fila(5, 3.2, fin({})), ...fila(6, 2.8, fin({ y: 3.5 }))], d: [...fila(4, 3.2, fin({}), 2), ...fila(6, 2.8, fin({ y: 3.5 }))], r: [...fila(3, 3.6, fin({ y: 3.5 })), fin({ x: 0, y: 5.9 })] },
     copri: { manto: M.scandoleGrigie, sporto: 1.25, sf: 1.5, sfr: 1.2, sp: 0.44, legno: M.vecchio, seme: 5, travetti: 0.7 },
   })
@@ -583,7 +583,7 @@ function* sepp(M) {
 // ───────── Tenne Lodges: al livello della strada un piano di pilastroni di pietrame coi vani scuri; sopra, a sbalzo, la fila di fienili tutti a scandole,
 // ognuno con un gran foro dagli angoli tondi pieno di pali storti e balconi
 function* tenne(M) {
-  const C = new Cantiere(), S = M.T('scandole', 0xc48a52), pal = M.T('legno', 0xcfa46e), P = 0.84, passo = 2.9, B = 4.3
+  const C = new Cantiere(), S = M.T('scandole', 0xb5936c), pal = M.T('legno', 0xcfa46e), P = 0.84, passo = 2.9, B = 4.3
   /** Un fienile: `B` è la quota del suo primo pavimento, la facciata piatta sta a z + d/2. */
   const fienile = (x, z, w, h, livelli, o = {}) => {
     const d = o.d ?? 12, L = o.y ?? B, k0 = o.piani ?? 1, cima = L + h + P * w / 2, W = w - 1.9, alto = Math.min(livelli * passo, h + P * (w / 2 - W / 2) - 0.7), lato = [k0 - 1, k0].filter((k) => k >= 0)

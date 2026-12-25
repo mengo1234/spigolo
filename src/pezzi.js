@@ -140,8 +140,8 @@ export function pezzi(commesse, cielo, suolo) {
       for (const b of buchi) if (b[1] < v1 - 0.01 && b[3] > v0 + 0.01) pezzi = pezzi.flatMap(([a, c, d, f, p, q]) => { if (b[2] <= a || b[0] >= c) return [[a, c, d, f, p, q]]; const r = []; if (b[0] - a > 0.05) r.push([a, b[0], d, b[0], p, q]); if (c - b[2] > 0.05) r.push([b[2], c, b[2], f, p, q]); if (b[1] - p > 0.03) r.push([b[0], b[2], b[0], b[2], p, b[1]]); if (q - b[3] > 0.03) r.push([b[0], b[2], b[0], b[2], b[3], q]); return r })
       for (const [a, c, d, f, p, q] of pezzi) { // ogni fila si spezza in assi lunghe da tre a cinque metri
         const s = k * 3.17 + (o.vert ? 40 : 0); let u = a, d0 = d
-        for (let g = Math.floor(a / 4.2) * 4.2 + 4.2 * caso(s); u < c - 0.02; g += 3 + 1.8 * caso(s + g)) {
-          if (g < u + 0.5) continue; const fine = g > c - 0.5 ? c : g; asse(F, u, fine, d0, fine === c ? f : fine, p, q, s + fine, { aperta, sdraiate, capo: u > a, coda: fine < c }); u = d0 = fine; if (fine === c) break
+        for (let i = Math.floor(a / 4.2) - 1; u < c - 0.02; i++) { // le giunte stanno in punti fissi della fila: dove il muro è diviso in due (sotto il colmo) l'asse resta la stessa
+          const g = 4.2 * i + 1.7 * caso(s + i * 7.3); if (g < u + 0.14) continue; const fine = g > c - 0.14 ? c : g; asse(F, u, fine, d0, fine === c ? f : fine, p, q, s + i * 1.7, { aperta, sdraiate, capo: u > a, coda: fine < c }); u = d0 = fine; if (fine === c) break
         }
       }
       if (o.vert && !sdraiate && k * L > y0 + 0.03) { // il coprigiunto sulla fessura fra due assi in piedi

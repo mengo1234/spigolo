@@ -41,7 +41,7 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
   const nx = Math.ceil((x1 - x0) / passo), nz = Math.ceil((z1 - z0) / passo), N = (nx + 1) * (nz + 1), P = new Float32Array(N * 3), C = new Float32Array(N * 4), D = new Float32Array(N * 3), tolto = new Uint8Array(N), I = []
   const davanti = (x, z) => { let m = 0; for (const [a, b, u, v, l] of soglie) { const dx = x - a, dz = z - b, f = dx * u + dz * v; if (f < -0.7 || f > 3) continue; m = Math.max(m, (1 - liscio(l + 0.2, l + 0.95, Math.abs(dx * v - dz * u))) * (1 - liscio(1.7, 3, f))) } return m } // spalato davanti alle porte
   const forma = (x, z) => {
-    const [X, Z] = mondo(x, z), h = terreno(X, Z) - o.y; let dm = 1e9, dt = 1e9; for (const r of muri) dm = Math.min(dm, dalMuro(r, x, z)); dt = dm; for (const r of piani) dt = Math.min(dt, dalMuro(r, x, z))
+    const [X, Z] = mondo(x, z), h = terreno(X, Z) - o.y; let dm = 1e9, dp = 1e9; for (const r of muri) dm = Math.min(dm, dalMuro(r, x, z)); for (const r of piani) dp = Math.min(dp, dalMuro(r, x, z)); const dt = Math.min(dm, dp), dentro = liscio(-1.3, -0.45, dp) // sulle pedane la neve entra dal bordo e finisce in niente
     let ds = 1e9; for (const s of sentieri) ds = Math.min(ds, dalSegmento(s.p, x, z) - s.largo / 2)
     const onda = 0.55 + 0.45 * Math.sin(x * 0.7 + z * 0.31) * Math.sin(z * 0.53 - x * 0.23), pulito = dt < 3.4 ? davanti(x, z) : 0, pestata = Math.max(1 - liscio(-0.1, 0.9, ds), pulito)
     let spiazzo = -1e9; for (const r of tutti) { const q = Math.max(0, dalMuro(r, x, z) - bordo); spiazzo = Math.max(spiazzo, piano + r.y - q * (r.pend ?? pend) * liscio(0, 1.4, q)) }
@@ -52,8 +52,8 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
     const a = Math.max(0, dm - 0.05), duna = riparo > 0 ? (1 + 1.15 * riparo) * Math.exp(-((a / (0.75 + 0.95 * riparo)) ** 1.35)) : (1 + 0.62 * riparo) * Math.exp(-a / 0.5) - 0.22 * riparo * Math.exp(-(((a - 1.5) / 0.5) ** 2))
     // ai lati di chi passa resta la neve spalata, a blocchi
     const spalata = ds > 0 && ds < 1.6 && dt > -0.2 ? 0.36 * Math.exp(-(((ds - 0.55) / 0.36) ** 2)) * (0.55 + 0.45 * Math.sin(x * 2.9 + z * 1.7) * Math.sin(z * 3.3 - x * 1.1)) : 0
-    const mucchio = (dm < 4.5 ? cumulo * onda * duna * (1 - pestata) : 0) + spalata * (1 - pulito), strada = via?.has(Math.floor(X / 4) * 8192 + Math.floor(Z / 4))
-    return { X, Z, y: strada ? h - 0.8 : base + 0.02 + mucchio - 0.05 * pestata, dm, dt, pestata, strada, vale: Math.max(liscio(0.0, 0.07, base + mucchio - h), Math.exp(-Math.max(0, dm - 0.4) / 0.7), pestata * 0.7) * (1 - liscio(orlo - 2.2, orlo - 0.6, dt)) }
+    const mucchio = (dm < 4.5 ? cumulo * onda * duna * (1 - pestata) * dentro : 0) + spalata * (1 - pulito), strada = dt > 0.35 && via?.has(Math.floor(X / 4) * 8192 + Math.floor(Z / 4)) // sulla pedana e contro il muro comanda la casa, non la strada
+    return { X, Z, y: strada ? h - 0.8 : base + 0.02 + mucchio - 0.05 * pestata, dm, dt, pestata, strada, vale: Math.max(liscio(0.0, 0.07, base + mucchio - h), Math.exp(-Math.max(0, dm - 0.4) / 0.7), pestata * 0.7) * (1 - liscio(orlo - 2.2, orlo - 0.6, dt)) * dentro }
   }
   let ora = performance.now(); const basta = () => performance.now() - ora > 3
   for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) {
@@ -71,7 +71,7 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 0.22)), tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L; let prima = -1
     for (let i = 0; i <= n; i++) {
       if (basta()) { yield; ora = performance.now() }
-      const s = L * i / n, sb = 0.07 * Math.sin(s * 1.9 + a[0]) + 0.035 * Math.sin(s * 5.3), f0 = forma(a[0] + tx * s - tz * sb, a[1] + tz * s + tx * sb), vale = f0.dt > 0.25 && !f0.strada ? Math.min(1, i / 3, (n - i) / 3) * (0.72 + 0.28 * Math.sin(s * 3.7 + a[1])) : 0
+      const s = L * i / n, sb = 0.07 * Math.sin(s * 1.9 + a[0]) + 0.035 * Math.sin(s * 5.3), f0 = forma(a[0] + tx * s - tz * sb, a[1] + tz * s + tx * sb), vale = f0.dt > 0.5 && !f0.strada ? Math.min(1, i / 3, (n - i) / 3) * (0.72 + 0.28 * Math.sin(s * 3.7 + a[1])) : 0
       if (vale <= 0.02) { prima = -1; continue }
       const q = N + p2.length / 3; for (const [o_, h, l, al] of [[-0.34, 0.02, 1, 0], [-0.15, 0.075, 0.97, 0.95], [-0.05, 0.028, 0.6, 1], [0.05, 0.026, 0.56, 1], [0.15, 0.07, 0.97, 0.95], [0.34, 0.02, 1, 0]]) { const u = o_ * (0.85 + 0.3 * Math.sin(s * 7.1 + o_ * 9)) + sb, f = forma(a[0] + tx * s - tz * u, a[1] + tz * s + tx * u), k = l + (1 - l) * 0.5 * (0.5 + 0.5 * Math.sin(s * 23.1)); p2.push(f.X, f.y + o.y + h, f.Z); c2.push(k * 0.97, k * 0.985, Math.min(1, k * 1.06), al * vale); ap.piste.vicina(f.X, f.Z, p); d2.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0) }
       if (prima >= 0) for (let k = 0; k < 5; k++) I.push(prima + k, q + k, prima + k + 1, prima + k + 1, q + k, q + k + 1); prima = q

@@ -317,15 +317,20 @@ export function nevaio(C, M, { falde, b0, b1, sp = 0.42, seme = 1, ritiro = 1, t
       o.push({ da: b, a: fine, E: giu ? f.m * (0.34 + 0.3 * r(i + 13)) : ritiro < 1 ? f.m * ritiro * (0.9 + 0.13 * r(i + 11)) : f.m + sporge, rotta: giu || t >= 0.8 || ritiro < 1 ? 1 : 0 }); b = fine
     } return o })
   const B = new Set([b0, b0 + 0.05, b0 + 0.16, b0 + 0.36, b1 - 0.36, b1 - 0.16, b1 - 0.05, b1]); for (let k = 1, n = Math.max(1, Math.round(L / 1.3)); k < n; k++) B.add(b0 + L * k / n)
-  for (const o of fette) for (const { da } of o) if (da > b0) { B.add(da - 0.02); B.add(da + 0.02) }
+  for (const o of fette) for (const { da } of o) if (da > b0) for (const d of [-0.3, -0.1, 0.02, 0.14, 0.34]) B.add(da + d)
   const st = [...B].map((v) => +v.toFixed(3)).sort((a, b) => a - b).filter((v, i, A) => v >= b0 - 1e-3 && v <= b1 + 1e-3 && (!i || v - A[i - 1] > 0.012)), orlo = (d) => { const t = 1 - Math.min(1, Math.max(0, d) / 0.36); return Math.sqrt(Math.max(0, 1 - t * t)) }
-  const profilo = (f, q, b) => {
-    const z = fette[q].find((o) => b <= o.a) ?? fette[q].at(-1), e = Math.min(testate[0] ? orlo(b - b0) : 1, testate[1] ? orlo(b1 - b) : 1), onda = (a) => 1 + 0.17 * Math.sin(a * 0.6 + seme + q) * Math.sin(b * 0.47 + seme * 2.1) + 0.09 * Math.sin(a * 1.7 + b * 1.2 + seme) + 0.05 * Math.sin(b * 3.1 + seme)
+  const profilo = (f, q, b) => { // vicino a uno stacco i due profili si fondono, e il labbro va storto
+    const Z = fette[q], i = Math.max(0, Z.findIndex((o) => b <= o.a)), z = Z[i], s = Z[i].da > b0 && b - z.da < 0.35 ? [Z[i - 1], z, b - z.da, i] : z.a < b1 && z.a - b < 0.31 ? [z, Z[i + 1], b - z.a, i + 1] : null, t = s && Math.min(1, Math.max(0, (s[2] + 0.1) / 0.24)), k = s && t * t * (3 - 2 * t)
+    if (!s) return sagoma(f, q, b, z).map(([a, y]) => f.p(a, b, y)); const A = sagoma(f, q, b, s[0]), D = sagoma(f, q, b, s[1]), vicino = Math.max(0, 1 - Math.abs(s[2]) / 0.34)
+    return A.map((p, j) => { const a = p[0] + (D[j][0] - p[0]) * k, y = p[1] + (D[j][1] - p[1]) * k; return f.p(a, b + 0.13 * vicino * Math.sin(a * 2.1 + seme * 3 + s[3]), y) })
+  }
+  const sagoma = (f, q, b, z) => {
+    const e = Math.min(testate[0] ? orlo(b - b0) : 1, testate[1] ? orlo(b1 - b) : 1), onda = (a) => 1 + 0.17 * Math.sin(a * 0.6 + seme + q) * Math.sin(b * 0.47 + seme * 2.1) + 0.09 * Math.sin(a * 1.7 + b * 1.2 + seme) + 0.05 * Math.sin(b * 3.1 + seme)
     const E = z.E + (z.rotta ? 0.05 * Math.sin(b * 4.3 + seme) : 0.035 * Math.sin(b * 1.9 + seme) + 0.02 * Math.sin(b * 5.3)), T = sp * e, P = []; for (const t of [0, 0.28, 0.52, 0.74, 0.9]) P.push([(E - 0.62 * T) * t, T * onda(E * t) - 0.02])
     const o = onda(E), S = Math.max(0, E - f.m) * 0.35 // oltre la gronda la neve si piega
     if (z.rotta) P.push([E - 0.3 * T, T * o * 0.98], [E - 0.05, T * o * 0.95], [E, T * o * 0.86], [E + 0.012, T * 0.5], [E - 0.004, T * 0.16], [E - 0.03, -0.03])
     else P.push([E - 0.42 * T, T * o * 0.96 - S * 0.3], [E - 0.17 * T, T * o * 0.82 - S * 0.6], [E - 0.03 * T, T * 0.56 - S * 0.9], [E, T * 0.3 - S], [E - 0.07 * T, T * 0.06 - S], [Math.min(E - 0.16, f.m - 0.02), -0.03])
-    return P.map(([a, y]) => f.p(a, b, y))
+    return P
   }
   const righe = st.map((b) => falde.length > 1 ? [...profilo(falde[0], 0, b)].reverse().concat(profilo(falde[1], 1, b).slice(1)) : profilo(falde[0], 0, b)), n = righe[0].length, idx = [], p0 = righe[0][0], p1 = righe[1][0], pn = righe[0][Math.floor(n / 2) + (falde.length > 1 ? 1 : 2)], pm = righe[0][Math.floor(n / 2)]
   // da che parte guarda: il pezzo in cima deve guardare in su
@@ -569,12 +574,12 @@ export function alberello(C, M, x, z, y = 0.57, h = 1.4, vaso = M.vecchio) {
     C.tondo([0, 0.38, 0], [0, 0.36 + h, 0], 0.03, M.scuro, 5, 0.008, false)
     // rami veri (il ritaglio viene dal bosco): nove giri fitti, ognuno piegato a metà e con un rametto che pende sotto
     const giri = 10, seme = x * 3.1 + z, verde = { ...M.stampa, neve: 0 }
-    for (let p = 0; p < giri; p++) { const t = p / (giri - 1), n = Math.round(8 - 3.4 * t), L = h * (0.36 - 0.29 * t ** 0.85), q = 0.5 + (h - 0.36) * t
+    for (let p = 0; p < giri; p++) { const t = p / (giri - 1), n = Math.round(8 - 3.4 * t), L = h * (0.36 - 0.24 * t ** 0.85), q = 0.5 + (h - 0.36) * t
       for (let k = 0; k < n; k++) { const a = (k + 0.5 * (p % 2)) / n * 2 * PI + 0.5 * (caso(p * 7 + k + seme) - 0.5), l = L * (0.78 + 0.4 * caso(p + k * 3 + seme)), s = Math.sin(a), c = Math.cos(a), w = l * 0.33, su = l * (0.62 * t - 0.12), giu = l * (0.42 - 0.3 * t), tw = 0.35 * (caso(k * 5 + p + seme) - 0.5), P = (r, f, e) => [s * r + c * f, q + e + f * tw, c * r - s * f], ramo = k % 3 ? 'ramo' : 'ramo2', m = l * 0.55
         C.ritaglia(verde, ramo, P(0, -w, 0), P(m, -w, su * 0.6 - w * 0.12), P(m, w, su * 0.6 - w * 0.12), P(0, w, 0), [0, 0.55, 0, 1]); C.ritaglia(verde, ramo, P(m, -w, su * 0.6 - w * 0.12), P(l, -w * 0.9, su * 0.6 - giu - w * 0.1), P(l, w * 0.9, su * 0.6 - giu - w * 0.1), P(m, w, su * 0.6 - w * 0.12), [0.55, 1, 0, 1])
         if (p < giri - 2) C.ritaglia(verde, 'ramo2', P(0, 0, -w * 0.85), P(l * 0.92, 0, su * 0.3 - giu - w * 0.7), P(l * 0.92, 0, su * 0.5 - giu + w * 0.25), P(0, 0, w * 0.5))
         if (!((k + p) % 3)) { const d = 0.0085, [u, v, o] = P(l * 0.8, w * 0.2, su * 0.6 - giu * 0.55 + 0.025); C.quad(M.luce, [u - c * d, v - d, o + s * d], [u + c * d, v - d, o - s * d], [u + c * d, v + d, o - s * d], [u - c * d, v + d, o + s * d]) } } }
-    for (let k = 0; k < 2; k++) { const a = k * PI / 2, c = Math.cos(a) * 0.09, s = Math.sin(a) * 0.09; C.ritaglia(verde, 'ramo2', [-c, 0.1 + h, -s], [-c, 0.44 + h, -s], [c, 0.44 + h, s], [c, 0.1 + h, s]) }
+    for (let k = 0; k < 2; k++) { const a = k * PI / 2, c = Math.cos(a), s = Math.sin(a), l = h * 0.075, m = l * 0.3; C.ritaglia(verde, 'ramo2', [-c * l, 0.33 + h * 0.86, -s * l], [-c * m, 0.42 + h, -s * m], [c * m, 0.42 + h, s * m], [c * l, 0.33 + h * 0.86, s * l]) }
   }))
 }
 /** Il cavalletto col menù scritto col gesso. */
