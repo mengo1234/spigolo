@@ -359,10 +359,24 @@ def scrivi(nome, S, V, N, uv, W, D, M, pelo, lod, J, H, av):
     # gzip senza data: stesso ingresso, stesso file
     (FUORI / f'{nome}.dat').write_bytes(gzip.compress(struct.pack('<I', len(j)) + j + corpo, 9, mtime=0))
 
+def maglia_pelo(nome, quanti=5000):
+    """Una maglia in più nel file, per i soli gusci del pelo: più leggera e senza le parti nude (palchi, corna, zoccoli, occhi)."""
+    b = gzip.decompress((FUORI / f'{nome}.dat').read_bytes()); L = struct.unpack_from('<I', b)[0]; T = json.loads(b[4:4 + L]); n = T['n']; o = 4 + L; dove = {}
+    for k, tipo, c in (('pos', '<u2', 3), ('uv', '<u2', 2), ('nor', 'i1', 3), ('ver', 'i1', 3), ('pelo', 'u1', 1), ('mat', 'u1', 1), ('osso', 'u1', 4), ('peso', 'u1', 4)): a = np.frombuffer(b, tipo, n * c, o); o += (a.nbytes + 3) & ~3; dove[k] = a.reshape(n, c)
+    if 'lodGusci' in T: T['lod'] = T['lod'][:T['lodGusci']]
+    lod = []
+    for q in T['lod']: a = np.frombuffer(b, '<u2', q * 3, o); o += (a.nbytes + 3) & ~3; lod.append(a)
+    F = lod[0].reshape(-1, 3).astype(np.uint32); F = F[(dove['pelo'][:, 0][F] > 2).any(1)]; V = (dove['pos'] / 65535. * T['scala']).astype(np.float32)
+    dst = np.zeros(F.size, np.uint32); attr = np.hstack([dove['nor'] / 127. * .5, dove['uv'] / 65535.]).astype(np.float32); sicuro = np.ascontiguousarray(F).ravel()
+    q = meshoptimizer.simplify_with_attributes(dst, sicuro, V, attr, np.array([.3] * 3 + [.3] * 2, np.float32), target_index_count=quanti * 3, target_error=.004, options=0) if len(F) > quanti else 0
+    P = (dst[:q] if q else sicuro).astype('<u2'); T['lodGusci'] = len(lod); T['lod'] = T['lod'] + [len(P) // 3]; fine = b[4 + L:o]
+    j = json.dumps(T, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); g = P.tobytes(); (FUORI / f'{nome}.dat').write_bytes(gzip.compress(struct.pack('<I', len(j)) + j + fine + g + b'\0' * (-len(g) % 4), 9, mtime=0)); print(nome, 'gusci', T['lod'])
+
 if __name__ == '__main__':
     sys.path.insert(0, str(QUI)); from animali_forme import SPECIE; import animali_uccelli
     chi = sys.argv[1:] or list(SPECIE)
-    if len(chi) == 1: costruisci(chi[0], SPECIE[chi[0]])
+    if chi[0] == 'pelo': [maglia_pelo(q) for q in SPECIE if (FUORI / f'{q}.dat').exists() and not SPECIE[q].get('uccello')]
+    elif len(chi) == 1: costruisci(chi[0], SPECIE[chi[0]]); SPECIE[chi[0]].get('uccello') or maglia_pelo(chi[0])
     else:
         import subprocess
         inCorso = []; coda = list(chi)

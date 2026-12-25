@@ -40,8 +40,9 @@ export class Branco {
     if (b.esita > 0) { b.esita -= dt; b.verso = h + 2.4 * (b.i & 1 ? 1 : -1); b.vuole = 5; return }
     if (this.modo === 'via') { b.vuole = S.corre * 0.7; if ((b.presto ?? 0) <= 0) { b.presto = 0.3; A.scegli(b, A.me.x, A.me.z) } return }
     if (this.modo === 'attacca') {
-      if (b.stato === 'addosso') { b.vuole = 0; b.verso = h; bocca = 0.7 + 0.3 * Math.sin(A.t * 11 + b.i); basso = 0.35; C.scodinzola = 0; C.gYaw = 0.35 * Math.sin(A.t * 13 + b.i * 2); if (D > 2.6) b.stato = 'branco' }
-      else if (this.t > b.parte) { b.vuole = D > 7 ? S.corre : Math.max(6.5, D * 1.6); b.verso = h; bocca = 0.9; if (D < 3.2 && !b.balzo) { b.balzo = 0.42; A.voci.ringhio(b.D, A.lato(b.x, b.z)) } if (D < 0.95 + 0.25 * (b.i % 3)) { b.stato = 'addosso'; b.v = 0; b.vuole = 0 } } else { this.attorno(b, dt, D); bocca = 0.5 }
+      if (b.stato === 'addosso') { b.vuole = 0; b.verso = h; bocca = 0.7 + 0.3 * Math.sin(A.t * 11 + b.i); basso = 0.35; C.scodinzola = 0; C.gYaw = 0.35 * Math.sin(A.t * 13 + b.i * 2); if (D > (this.t > b.parte + 5 ? 5 : 2.6)) b.stato = 'branco' }
+      else if (this.t > b.parte) { b.vuole = D > 7 ? S.corre : Math.max(6.5, D * 1.6); if (D < 4) b.verso = h; else if (b.presto <= 0) { b.presto = 0.15; this.punta(b, this.x, this.z) } bocca = 0.9; if (D < 3.2 && !b.balzo) { b.balzo = 0.42; A.voci.ringhio(b.D, A.lato(b.x, b.z)) } if (D < 0.95 + 0.25 * (b.i % 3) || (D < 4.6 && this.t > b.parte + 5)) { // o più vicino di così non si arriva: c'è un muro
+        b.stato = 'addosso'; b.v = 0; b.vuole = 0 } } else { this.attorno(b, dt, D); bocca = 0.5 }
       if (b.balzo > 0) { b.balzo -= dt; b.andatura = 'balzi' }
     } else if (this.modo === 'gira') { this.attorno(b, dt, D); basso = 0.25; bocca = Math.sin(A.t * 0.7 + b.i * 2) > 0.4 ? 0.55 : 0 }
     else if (this.modo === 'segue') { // da lontano, fra gli alberi; se ti fermi si fermano a guardarti

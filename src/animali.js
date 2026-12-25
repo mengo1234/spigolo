@@ -28,7 +28,7 @@ export class Animali {
     this.fondoOra = 0; this.suolo = (x, z) => mondo.altezza(x, z); this.affonda = () => this.fondoOra; this.me = { x: 1e9, y: 0, z: 1e9, v: 0, rotta: 0 }; this.lontanoDaPista = 0; this.tregua = 40; this.branchi = []
     const sole = mondo.volta?.material.uniforms?.uSole?.value ?? new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
     this.disegno = new Disegno(mondo.scena); this.tracce = new Tracce(mondo.scena, sole, this.suolo); this.ombre = new Ombre(mondo.scena, this.suolo); this.sp = new Spruzzi(mondo.scena, sole, 320); this.voci = new Voci(); this.sp.m.userData.senzaPiede = true
-    this.boccone = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.15, 4, 10), new THREE.MeshStandardMaterial({ color: 0x7a2f1c, roughness: 0.45 })); this.boccone.visible = false; this.boccone.userData.senzaPiede = true; mondo.scena.add(this.boccone)
+    this.boccone = new THREE.Mesh(new THREE.CapsuleGeometry(0.017, 0.12, 4, 10), new THREE.MeshStandardMaterial({ color: 0x7a2f1c, roughness: 0.45 })); this.boccone.visible = false; this.boccone.userData.senzaPiede = true; mondo.scena.add(this.boccone)
     this.semina(); PALCO.animali = this
     this.pronto = this.scarica(base)
     this.ascolti = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 330, 'sparo')), vivo.su('paura', (e) => e.da !== this && this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => e.chi === 'animale' && this.colpito(e))]
@@ -98,7 +98,7 @@ export class Animali {
   // ───────── Accendere e spegnere
   nuovo(n, x, z, r, g) {
     const X = this.disegno.specie.get(n), S = SPECIE[n], femmina = r() < 0.62
-    const b = { nome: n, S, X, g, x, z, y: this.suolo(x, z), rotta: r() * 6.283, v: 0, vuole: 0, verso: 0, stato: 'pascola', t: r() * 3, dura: 3 + 5 * r(), k: 0.92 + 0.14 * r(), tinta: (r() - 0.5) * 0.24, D: 1e9, vivo: true, giu: false, vita: S.vita, ferita: new Float32Array(4), sangue: 0, perde: 0, muore: 0, goccia: 0, fondo: 0.05, sguardo: 0, conto: Math.floor(r() * 8), attesa: 0, fiato: r() * 3, base: r() * 6.283, mx: x, mz: z, rx: 0, roccia: 0, salto: 0, ritardo: 0.1 + 0.6 * r(), nascosto: false, senza: 0, crollo: null, pozza: -1, affanno: 0, andatura: 'passo' }
+    const b = { nome: n, S, X, g, x, z, y: this.suolo(x, z), rotta: r() * 6.283, v: 0, vuole: 0, verso: 0, stato: 'pascola', t: r() * 3, dura: 3 + 5 * r(), k: 0.92 + 0.14 * r(), tinta: (r() - 0.5) * 0.24, D: 1e9, vivo: true, giu: false, vita: S.vita, ferita: new Float32Array(4), sangue: 0, perde: 0, muore: 0, goccia: 0, fondo: 0.05, sguardo: 0, conto: Math.floor(r() * 8), attesa: 0, fiato: r() * 3, base: r() * 6.283, mx: x, mz: z, rx: 0, presto: 0, roccia: 0, salto: 0, ritardo: 0.1 + 0.6 * r(), nascosto: false, senza: 0, crollo: null, pozza: -1, affanno: 0, andatura: 'passo' }
     if (X.F.uccello) { b.C = new Volatile(X.O, b.k); b.C.posa(x, z, b.rotta, b.y); return b }
     b.C = new Corpo(X.O, b.k)
     if (n === 'cervo' && femmina && g?.lista.length) { b.k *= 0.86; b.C.k = b.k; b.C.corna = 0; b.C.collo = 0.8; b.tinta += 0.05 } else if (n === 'capriolo' && (femmina || r() < 0.5)) b.C.corna = 0; else if (n === 'stambecco' && femmina && g?.lista.length) { b.k *= 0.78; b.C.k = b.k; b.C.corna = 0.45; b.C.collo = 0.88 } else if (n === 'camoscio' && femmina) { b.k *= 0.93; b.C.k = b.k; b.C.corna = 0.85 }
@@ -405,7 +405,7 @@ export class Animali {
   disegna(camera, t, sciatore) {
     if (!this.mosso && sciatore) { const m = this.me; m.x = sciatore.x; m.y = sciatore.y; m.z = sciatore.z; m.v = 0; this.quieto = true; this.muovi(limita(t - (this.tPrima ?? t), 0, 0.1)); this.toccato = null } this.mosso = false; this.tPrima = t // in seggiovia si guarda e basta
     const c = camera.position, e = camera.matrixWorld.elements, D = this.disegno, vx = -e[8], vy = -e[9], vz = -e[10]; this.occhio = c; D.comincia(c.x, c.y, c.z); this.ombre.comincia(); this.boccone.visible = false
-    const metti = (b, vista) => { const dx = b.x - c.x, dy = b.y + 0.6 - c.y, dz = b.z - c.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d > vista || (d > 14 && dx * vx + dy * vy + dz * vz < d * 0.25)) return; D.metti(b.X, b.C, d, b.tinta, this.sangue ? b.sangue : 0, this.sangue ? b.ferita : undefined); this.ombreDi(b, d); if (b.preso) { const o = this.boccone; o.visible = true; o.position.set(b.C.muso[0], b.C.muso[1] - 0.02, b.C.muso[2]); o.rotation.set(0, b.rotta, Math.PI / 2) } }
+    const metti = (b, vista) => { const dx = b.x - c.x, dy = b.y + 0.6 - c.y, dz = b.z - c.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d > vista || (d > 14 && dx * vx + dy * vy + dz * vz < d * 0.25)) return; D.metti(b.X, b.C, d, b.tinta, this.sangue ? b.sangue : 0, this.sangue ? b.ferita : undefined); this.ombreDi(b, d); if (b.preso) { const o = this.boccone; o.visible = true; o.position.set(b.C.muso[0] - 0.02 * Math.sin(b.rotta), b.C.muso[1] - 0.008, b.C.muso[2] - 0.02 * Math.cos(b.rotta)); o.rotation.set(0, b.rotta, Math.PI / 2) } }
     if (this.attivo) { for (const b of this.vivi) if (!b.nascosto) metti(b, VISTA); for (const b of this.uccelli) metti(b, b.nome === 'aquila' ? 900 : 200) }
     const v = D.U.uVento?.value; if (v) v.w = t; if (D.U.uBrilla) D.U.uBrilla.value = this.notte; D.finisci(); this.ombre.finisci(); if (this.eraSangue && !this.sangue) this.tracce.pulisci(); this.eraSangue = this.sangue; this.tracce.aggiorna()
   }
