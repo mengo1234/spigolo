@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf8><script type=module>
+// Registra quello che il modello vero legge dell'attore, fotogramma per fotogramma, con tempi finti e regolari:
+// il risultato non dipende da quanto è carico il PC. Lo usa prove/registra.mjs; lo rilegge prove/replica.mjs.
+import './attore.js'
+import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision'
+const f = await FilesetResolver.forVisionTasks('/node_modules/@mediapipe/tasks-vision/wasm')
+const nuovo = (modo) => PoseLandmarker.createFromOptions(f, { baseOptions: { modelAssetPath: '/modelli/pose_full.task', delegate: 'GPU' }, runningMode: modo, numPoses: 1, minPoseDetectionConfidence: 0.6, minPosePresenceConfidence: 0.6, minTrackingConfidence: 0.6 })
+const pausa = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0) })
+/** copione: corpo di una funzione (t in secondi) → posa. dilata: di quanto si allungano i tempi dati al modello. */
+window.registra = async ({ copione, sec, fps = 30, condizioni = {}, dilata = 1, modo = 'VIDEO' }) => {
+  const M = await nuovo(modo), P = new Function('t', copione), righe = [], ms = []
+  attore.condizioni(condizioni)
+  for (let i = 0; i < sec * fps; i++) {
+    const t = i / fps; attore.subito(P(t) ?? {}, t); const tela = attore.fotografa(), v = attore.vero()
+    const a = performance.now(), r = modo === 'VIDEO' ? M.detectForVideo(tela, (t * 1000 + 1) * dilata) : M.detect(tela); ms.push(performance.now() - a)
+    const l = r.landmarks[0], w = r.worldLandmarks[0]
+    righe.push({ t: t * 1000, vero: v, l: l?.map((q) => [q.x, q.y, q.z, q.visibility]), w: w?.map((q) => [q.x, q.y, q.z]) })
+    if (i % 10 === 0) await pausa()
+  }
+  M.close(); ms.sort((a, b) => a - b)
+  return { aspetto: attore.fotografa().width / attore.fotografa().height, ms: ms[ms.length >> 1], righe }
+}
+window.pronto = true
+</script>
