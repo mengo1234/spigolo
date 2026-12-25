@@ -167,7 +167,7 @@ export function lente({ colori = ['#ff7a18', '#ffd23b', '#38c172'], velo = 0.92,
   const m = new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide }), c = (h) => ({ value: new THREE.Color(h) })
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uBrina: BRINA, uA: c(colori[0]), uB: c(colori[1] ?? colori[0]), uC: c(colori[2] ?? colori[1] ?? colori[0]), uFondo: c(fondo), uVelo: { value: velo }, uSpec: { value: specchio }, uSoleL: { value: SOLE } })
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 orlo; varying vec3 vO, vNl, vPl, vLoc;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=orlo; vLoc=position; vNl=mat3(modelMatrix)*normal; vPl=(modelMatrix*vec4(position,1.)).xyz;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 orlo; varying vec3 vO, vNl, vPl, vLoc;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=orlo; vLoc=position; mat4 mL=modelMatrix; vec3 nL=normal;\n#ifdef USE_INSTANCING\nmL=modelMatrix*instanceMatrix;\n#endif\nvNl=mat3(mL)*nL; vPl=(mL*vec4(position,1.)).xyz;')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vO, vNl, vPl, vLoc; uniform vec3 uA,uB,uC,uFondo,uSoleL; uniform float uVelo,uSpec,uBrina; ${RUMORE}
       ${FUORI}`)
