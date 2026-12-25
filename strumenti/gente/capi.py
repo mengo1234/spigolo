@@ -83,6 +83,7 @@ def deltoide(c, Q, F, largo):
 def camere(c, Q, F):
     """Le camere di piuma: dalla stoffa simulata restano il taglio e un'ombra di pieghe, poi ogni camera si gonfia fra due cuciture e lì si strozza. Gonfia la forma, non solo il rilievo: si vede nel profilo."""
     e = np.sort(np.r_[F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], 1); L, inv = np.unique(e, axis=0, return_inverse=True); a, b, d = (inv.ravel() + len(Q)).reshape(3, -1); Q = np.r_[Q, Q[L].mean(1)]; F = np.r_[np.c_[F[:, 0], a, d], np.c_[a, F[:, 1], b], np.c_[d, b, F[:, 2]], np.c_[a, b, d]]
+    k = (1 - liscio(.88, .98, Q[:, 1]))[:, None] * (np.abs(Q[:, 0]) < .3)[:, None]; Q = Q * (1 - k) + S.spiana(Q, F, 40, .5, 0) * k   # all'orlo la stoffa simulata si accavallava: ombre a puntini
     B = S.spiana(Q, F, 160); B = B + (S.spiana(Q, F, 12) - B) * .10; N = S.normali(S.spiana(B, F, 30), F); u, _ = braccio(c, B); x, y = np.abs(B[:, 0]), B[:, 1]
     m = liscio(-.012, .012, x - (.185 + np.clip(1.42 - y, 0, .2) * .12)) * (y < 1.5); tb, tm = (y - .80) / .078, u * 8.5; giro = np.arctan2(B[:, 0], B[:, 2]) * 11 + np.sin(B[:, 2] * 40)
     def gonfio(t, w, k): f = np.abs(np.sin(t * np.pi)); n = np.floor(t); return (f ** .52) * (1 + .10 * np.sin(n * 2.4 + k)) - .05 * np.exp(-(f / .30) ** 2) * (1 + np.sin(w * 3.1 + n * 1.7) * np.sin(w * 1.3 + n)) + .03 * f * np.sin(w * .5 + n * 2.1)
