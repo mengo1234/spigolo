@@ -1,6 +1,7 @@
 // Di che cosa sono fatte le cose di pista: tela gonfiata, telone, zinco, legno, gomma, pellicola rifrangente, ghiaccio…
 // Un materiale solo per tutto: ogni vertice dice di che sostanza è, che colore ha, che stampa porta, quanta neve ci si ferma e quanto lo muove il vento.
 // Così un arco intero, con corde, cuciture, bulloni e scritte, costa una chiamata di disegno. Le trame le calcola strumenti/sostanze.py.
+import { perLivello } from './qualita.js'
 import * as THREE from 'three'
 import { VENTO } from './oggetti.js'
 
@@ -20,6 +21,8 @@ export const ARREDO = {
   fettaCorsa: 5, corsa: 1500, // dopo un salto in un altro posto: millisecondi per fotogramma, e per quanto
   primo: 60,          // il primo fotogramma, dietro la schermata d'attesa
 }
+const quanto = (k) => Object.fromEntries(['archiVicini', 'archiMedi', 'pezziVicini', 'pezziMedi', 'pezziLontani', 'macchineVicine', 'macchineMedie', 'macchineLontane', 'porteVicine', 'porteMedie', 'reti', 'corde'].map((n) => [n, ARREDO[n] * k]))
+perLivello(ARREDO, { leggera: quanto(0.65), media: quanto(0.9), ultra: quanto(1.4) }) // src/qualita.js: alta sono i numeri qui sopra
 const uTrame = { value: 1 }, uVento = { value: 1 }, uTempo = { value: 0 }
 export function regolaArredo(valori = {}) { Object.assign(ARREDO, valori); uTrame.value = ARREDO.trame; uVento.value = ARREDO.vento }
 

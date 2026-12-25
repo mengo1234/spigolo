@@ -3,7 +3,7 @@
 import puppeteer from 'puppeteer-core'
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 200000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 const p = await b.newPage(), avvisi = []; await p.setViewport({ width: 412, height: 892 }); p.on('pageerror', (e) => avvisi.push('ERR ' + e.message)); p.on('console', (m) => { if (/piena|Shader|error/i.test(m.text()) && !/Failed to load/.test(m.text())) avvisi.push(m.text().slice(0, 200)) })
-await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'", { timeout: 90000 })
+await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo", { timeout: 90000 })
 await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 150000 })
 const r = await p.evaluate(async () => {
   const S = window.__s.S, M = window.__s.scena.ap, X = S.R.extra, G = X.gare, { scorta } = await import('/src/scorta.js'), { tipografia } = await import('/src/sostanze.js'), h = (x, z) => M.altezza(x, z), out = []; S.fase = 'prova'
