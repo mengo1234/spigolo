@@ -65,7 +65,7 @@ export class Scena {
 
   // ───────── Qualità (src/qualita.js decide, qui si applica)
   get nomeQualita() { return qualita.nome }
-  finezza() { const T = TACCHE[this.regola.tacca], Q = LIVELLI[T.nome]; return Math.max(0.6, Math.min(devicePixelRatio, Q.scala, Math.sqrt(Q.punti * 1e6 / (innerWidth * innerHeight))) * T.k) }
+  finezza() { const T = TACCHE[this.regola.tacca], Q = LIVELLI[T.nome]; return Math.max(0.6, Math.min(this.macchina.telefono ? devicePixelRatio : Math.max(devicePixelRatio, Q.oltre ?? 0), Q.scala, Math.sqrt(Q.punti * 1e6 / (innerWidth * innerHeight))) * T.k) }
   /** 'auto' o un livello scelto a mano: allora si tocca solo la finezza (e di più solo se soffre il riconoscimento del corpo). */
   /** Durante il conto alla rovescia, a scena ferma: spazio al riconoscimento del corpo. */
   perIlCorpo(ms) { const R = this.regola, prima = R.tacca; if (R.perIlCorpo(ms) !== prima) this.applica(true) }

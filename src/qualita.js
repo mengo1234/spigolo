@@ -4,7 +4,7 @@
 
 export const NOMI = ['leggera', 'media', 'alta', 'ultra']
 /**
- * punti: milioni di punti disegnati, al massimo. scala: punti veri per punto dello schermo, al massimo. ombra: lato della carta delle ombre vicine; raggio: metri attorno a te; morbida: sfumatura.
+ * punti: milioni di punti disegnati, al massimo. scala: punti veri per punto dello schermo, al massimo; oltre: sui monitor da PC si disegna più fitto dello schermo, bordi e rami più netti (alla tacca bassa si torna pari). ombra: lato della carta delle ombre vicine; raggio: metri attorno a te; morbida: sfumatura.
  * lontane: lato della carta delle ombre di boschi e case fino a `raggioOmbra` metri, 0 = niente; si rifà solo ogni tanto. ombraMonti, ombraNubi: 0-1, le montagne e le nuvole fanno ombra a tutto. gente/impianti: distanze.
  * natura, paesaggio: le misure di natura.js e paesaggio-misure.js. corpo: finezza dello sciatore (0 = tutta). neve: finezza dei tasselli. dettaglio: quanto lavora lo shader della neve (0-3).
  * ao, bagliore (0-1), raggi, sfocato (sfondo in seggiovia): passate sull'immagine finita, src/finitura.js. gamma: 1 = in alta gamma, 0 = a 8 bit, più leggere. grana, vignetta: 0-1, non costano.
@@ -25,9 +25,9 @@ export const LIVELLI = {
     lontane: 1024, raggioOmbra: 300, ombraMonti: 1, ombraNubi: 1, nubi: 2, rilievo: 2048, rilievoLargo: 2048, scartoMonti: 0.0008, suolo: 256, finezza: 1, trame: 4, gamma: 0, sfocato: 0, grana: 0.6, vignetta: 0.55,
     natura: { alberiVicini: 30, alberiMedi: 94, alberiLontani: 1400, sottobosco: 70, massi: 330, massiVicini: 70, contatti: 1, vento: 1, cascate: 1, neveFine: 1 },
     paesaggio: { boscoLontano: 3800, nervature: 1, tramaRoccia: 512, tramaBosco: 512 } },
-  ultra: { punti: 5.6, scala: 2, ombra: 4096, raggio: 56, morbida: 1.3, gente: 1.3, impianti: 1.4, neve: 1.35, dettaglio: 3, ao: 2, bagliore: 0.5, raggi: 1, particelle: 1.3, fiocchi: 900, tracce: 1100, aniso: 16, corpo: 0,
+  ultra: { punti: 5.6, scala: 2, oltre: 1.25, ombra: 4096, raggio: 56, morbida: 1.3, gente: 1.3, impianti: 1.4, neve: 1.35, dettaglio: 3, ao: 2, bagliore: 0.5, raggi: 1, particelle: 1.3, fiocchi: 900, tracce: 1100, aniso: 16, corpo: 0,
     lontane: 2048, raggioOmbra: 420, ombraMonti: 1, ombraNubi: 1, nubi: 2, rilievo: 4096, rilievoLargo: 4096, scartoMonti: 0.0004, suolo: 512, finezza: 2, trame: 8, gamma: 1, sfocato: 1, grana: 0.6, vignetta: 0.55,
-    natura: { alberiVicini: 40, alberiMedi: 126, alberiLontani: 2000, sottobosco: 94, massi: 430, massiVicini: 92, contatti: 1, vento: 1, cascate: 1, neveFine: 1 },
+    natura: { alberiVicini: 54, alberiMedi: 165, alberiLontani: 2400, sottobosco: 120, massi: 480, massiVicini: 120, contatti: 1, vento: 1, cascate: 1, neveFine: 1 },
     paesaggio: { boscoLontano: 4800, nervature: 1, tramaRoccia: 512, tramaBosco: 512 } },
 }
 // Le tacche della regolazione: dentro un livello si tocca prima la finezza dell'immagine, che non si nota e costa molto.
