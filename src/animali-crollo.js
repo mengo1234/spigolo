@@ -46,7 +46,8 @@ export class Crollo {
     const da = (i, osso) => { for (let j = 0; j < 3; j++) x[i * 3 + j] = B[osso * 3 + j] }, col = (i, osso) => { const o = osso * 9, dx = (r0[i * 3] - r[osso * 3]) * k, dy = (r0[i * 3 + 1] - r[osso * 3 + 1]) * k, dz = (r0[i * 3 + 2] - r[osso * 3 + 2]) * k; for (let j = 0; j < 3; j++) x[i * 3 + j] = B[osso * 3 + j] + R[o + j] * dx + R[o + 3 + j] * dy + R[o + 6 + j] * dz }
     void T; da(0, K.omeroS); da(1, K.omeroD); da(2, K.femoreS); da(3, K.femoreD); col(4, 2); col(5, 2); col(6, 0); da(7, K.collo2); da(8, K.testa); x.set(corpo.muso, 27); da(10, K.coda3)
     for (const i of [23, 24]) col(i, K.testa); this.corna = corpo.O.S.punte && corpo.corna > 0.3
-    this.lato = lato; GAMBE.forEach((g, l) => { for (let i = 1; i < 4; i++) da(L0 + l * 3 + i - 1, K[g[i]]) })
+    this.lato = lato; this.sotto = corpo.O.anca * k < 0.25 ? 0.16 * corpo.O.anca * k : 0; // le zampe corte di lepri e marmotte affondano, il corpo si corica
+    GAMBE.forEach((g, l) => { for (let i = 1; i < 4; i++) da(L0 + l * 3 + i - 1, K[g[i]]) })
     const c = Math.cos(corpo.rotta), s = Math.sin(corpo.rotta), h = corpo.O.anca * k
     for (let i = 0; i < N; i++) { const alto = Math.max(0, Math.min(1.3, (x[i * 3 + 1] - corpo.y) / h)); v[i * 3] = vx * (0.55 + 0.45 * alto) + sx * (i < 10 ? 1 : 0.4) + c * lato * 0.9 * alto; v[i * 3 + 1] = sy; v[i * 3 + 2] = vz * (0.55 + 0.45 * alto) + sz * (i < 10 ? 1 : 0.4) - s * lato * 0.9 * alto }
     this.p = new Float32Array(N * 3)
@@ -69,12 +70,12 @@ export class Crollo {
           const a = q[0] * 3, b = q[1] * 3; let dx = x[b] - x[a], dy = x[b + 1] - x[a + 1], dz = x[b + 2] - x[a + 2]; const d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-4, min = q[2] * k, max = q[3] * k, e = d < min ? d - min : d > max ? d - max : 0; if (!e) continue
           const wa = q[0] < 7 ? 0.25 : 1, wb = q[1] < 7 ? 0.25 : 1, s = f * e / d / (wa + wb); dx *= s; dy *= s; dz *= s; x[a] += dx * wa; x[a + 1] += dy * wa; x[a + 2] += dz * wa; x[b] -= dx * wb; x[b + 1] -= dy * wb; x[b + 2] -= dz * wb
         }
-        for (let i = 0; i < quanti; i++) { const o = i * 3, y = this.suolo(x[o], x[o + 2]) - this.fondo * (i < 11 ? 0.6 : 0.1) + D.raggi[i] * k; if (x[o + 1] < y) x[o + 1] = y }
+        for (let i = 0; i < quanti; i++) { const o = i * 3, y = this.suolo(x[o], x[o + 2]) - this.fondo * (i < 11 ? 0.6 : 0.1) - (i > 10 ? this.sotto : 0) + D.raggi[i] * k; if (x[o + 1] < y) x[o + 1] = y }
       }
       let mosso = 0
       for (let i = 0; i < N; i++) {
         const o = i * 3; v[o] = (x[o] - p[o]) / h; v[o + 1] = (x[o + 1] - p[o + 1]) / h; v[o + 2] = (x[o + 2] - p[o + 2]) / h; const l = Math.hypot(v[o], v[o + 1], v[o + 2]); if (l > 25) { const q = 25 / l; v[o] *= q; v[o + 1] *= q; v[o + 2] *= q }
-        const y = this.suolo(x[o], x[o + 2]) - this.fondo * (i < 11 ? 0.6 : 0.1) + D.raggi[i] * k
+        const y = this.suolo(x[o], x[o + 2]) - this.fondo * (i < 11 ? 0.6 : 0.1) - (i > 10 ? this.sotto : 0) + D.raggi[i] * k
         if (i < quanti && x[o + 1] < y + 0.012) { // tocca la neve: striscia, e il pelo frena più di uno sci
           const f = Math.max(0, 1 - (5.2 * h) / Math.max(0.05, Math.hypot(v[o], v[o + 2]))) * Math.exp(-h * 1.2); v[o] *= f; v[o + 2] *= f; if (v[o + 1] > 0) v[o + 1] *= 0.2
         }

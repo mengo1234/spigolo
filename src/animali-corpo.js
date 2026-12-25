@@ -98,7 +98,7 @@ export class Corpo {
           if (!p.su) { p.su = true; p.x0 = p.x; p.y0 = p.y; p.z0 = p.z }
           const u = limita((f - porta) / (1 - porta), 0, 1), resta = (1 - u) * (1 - porta) * T, avanti = resta + porta * T * 0.5, ex = nx + vx * avanti, ez = nz + vz * avanti
           const s = u * u * (3 - 2 * u), ey = suolo(ex, ez) - affonda(ex, ez); p.u = u
-          p.x = mix(p.x0, ex, s); p.z = mix(p.z0, ez, s); const arco = Math.sin(Math.PI * Math.pow(u, 0.8)); p.alto = a.alza * h * arco * (zoppica ? 1.5 : 1) * limita(0.55 + v * 0.25, 0, 1.15)
+          p.x = mix(p.x0, ex, s); p.z = mix(p.z0, ez, s); const arco = Math.sin(Math.PI * Math.pow(u, 0.8)); p.alto = a.alza * h * arco * (zoppica ? 1.5 : 1) * (i > 1 && a.onde === 1 ? 0.55 : 1) * limita(0.55 + v * 0.25, 0, 1.15)
           p.y = mix(p.y0, ey, s) + p.alto + affonda(p.x, p.z) * arco * 0.8
         }
       } else { // fermo: si aggiusta una zampa per volta
