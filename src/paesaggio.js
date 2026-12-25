@@ -2,6 +2,8 @@
 // forme e ombre, il lago dell'innevamento e i torrenti. Dati in public/racines da strumenti/paesaggio.py.
 import { CASE_VERE } from './case-vere.js'
 import * as THREE from 'three'
+import { MASSI } from './massi.js'
+import { ACQUA } from './acqua.js'
 import { tramaRoccia, tramaRumore, tramaChiome } from './paesaggio-trame.js'
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -151,87 +153,6 @@ export class Paesaggio {
     }
     this.piana(this.centro[0], this.centro[1], 85, 25)
   }
-  lago() {
-    const P = this.contorno, [cx, cz] = this.centro, anelli = [-2.5, 0, 2.5, 5.5, 10, 18, 30], n = P.length, pos = [], riva = [], idx = []
-    for (const d of anelli) for (const [x, z] of P) { const L = Math.hypot(cx - x, cz - z) || 1, t = Math.min(0.96, d / L); pos.push(x + (cx - x) * t, this.livello, z + (cz - z) * t); riva.push(d) }
-    pos.push(cx, this.livello, cz); riva.push(45)
-    for (let a = 0; a + 1 < anelli.length; a++) for (let i = 0; i < n; i++) { const p = a * n + i, q = a * n + (i + 1) % n, r = p + n, s = q + n; idx.push(p, r, q, q, r, s) }
-    for (let i = 0; i < n; i++) idx.push((anelli.length - 1) * n + i, pos.length / 3 - 1, (anelli.length - 1) * n + (i + 1) % n)
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('riva', new THREE.Float32BufferAttribute(riva, 1)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx)
-    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.008, 0.062, 0.070), roughness: 0.06, metalness: 0, envMapIntensity: 1.7, side: THREE.DoubleSide })
-    m.onBeforeCompile = (s) => {
-      s.uniforms.uRumore = this.U.uRumore; s.uniforms.uTempo = this.U.uTempo
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float riva; varying float vR; varying vec3 vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=riva; vM=position;')
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRumore; uniform float uTempo; varying float vR; varying vec3 vM;')
-        .replace('#include <color_fragment>', `#include <color_fragment>
-          vec4 r1=texture2D(uRumore,vM.xz/61.), r2=texture2D(uRumore,vM.xz/15.);
-          float ghiaccio=smoothstep(9.5,5.5,vR+(r1.r-.5)*16.+(r2.g-.5)*4.), orlo=smoothstep(3.4,1.6,vR+(r2.r-.5)*5.);
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.40,.49)*(.85+.3*r2.b),ghiaccio);
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.85,.93),orlo);`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.32,ghiaccio),.9,orlo);')
-        .replace('#include <normal_fragment_maps>', `
-          { vec2 w=(texture2D(uRumore,vM.xz/17.+uTempo*vec2(.011,.008)).rg+texture2D(uRumore,vM.xz/7.-uTempo*vec2(.009,.015)).ba-1.)*.075*(1.-ghiaccio);
-            normal=normalize(normal+(viewMatrix*vec4(w.x,0.,w.y,0.)).xyz); }`)
-    }
-    const acqua = new THREE.Mesh(g, m); acqua.receiveShadow = true; this.ap.scena.add(acqua)
-    // la recinzione sull'argine
-    const posti = [], fili = []
-    for (let i = 0; i <= n; i++) {
-      const [x, z] = P[i % n], L = Math.hypot(x - cx, z - cz) || 1, px = x + (x - cx) / L * 4.2, pz = z + (z - cz) / L * 4.2
-      posti.push(this.ap.piste.vicina(px, pz).margine < -2 ? [px, this.ap.altezza(px, pz), pz] : null)
-    }
-    for (let i = 0; i < n; i++) if (posti[i] && posti[i + 1]) for (const su of [0.55, 1.05]) fili.push(posti[i][0], posti[i][1] + su, posti[i][2], posti[i + 1][0], posti[i + 1][1] + su, posti[i + 1][2])
-    const veri = posti.slice(0, n).filter(Boolean), legno = new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 0.9 })
-    const pali = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.085, 1.25, 5).translate(0, 0.5, 0), legno, veri.length), o = new THREE.Object3D()
-    veri.forEach((p, i) => { o.position.set(...p); o.updateMatrix(); pali.setMatrixAt(i, o.matrix) })
-    pali.castShadow = true; pali.computeBoundingSphere()
-    const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(fili, 3))
-    this.ap.scena.add(pali, new THREE.LineSegments(f, new THREE.LineBasicMaterial({ color: 0x3a2c22 })))
-  }
-
-  // ───────── I torrenti: dove l'acqua scende davvero sul rilievo, qua e là coperti di neve
-  torrenti() {
-    const ap = this.ap, dentro = (x, z) => x > ap.min[0] && x < ap.max[0] && z > ap.min[1] && z < ap.max[1], blocchi = new Map()
-    for (const r of this.D.J.torrenti) {
-      const P = []
-      for (let i = 0; i + 1 < r.length; i++) { const [ax, az, aw] = r[i], [bx, bz, bw] = r[i + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4.5)); for (let k = 0; k < n; k++) P.push([ax + (bx - ax) * k / n, az + (bz - az) * k / n, aw + (bw - aw) * k / n]) }
-      P.push(r[r.length - 1])
-      let lun = caso(r[0][0], r[0][1]) * 500, prima = null
-      for (let i = 0; i < P.length; i++) {
-        const [x, z, w] = P[i], a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L
-        lun += i ? Math.hypot(x - P[i - 1][0], z - P[i - 1][1]) : 0
-        const vicino = dentro(x, z), libero = !vicino || (ap.piste.vicina(x, z).margine < -1.5 && !ap.paese?.occupato(x, z) && this.riva(x, z) > 6), qui = []
-        for (const l of [-1, 0, 1]) { const px = x + nx * l * w * 1.5, pz = z + nz * l * w * 1.5; qui.push(px, (vicino ? ap.altezza(px, pz) + (l ? 0.22 : 0.12) : this.quotaLontana(px, pz) + 0.8), pz) }
-        const chiave = Math.floor(x / 900) * 4096 + Math.floor(z / 900); let B = blocchi.get(chiave); if (!B) blocchi.set(chiave, (B = { pos: [], dat: [], idx: [] }))
-        if (prima && (libero || prima.libero)) {
-          const k = B.pos.length / 3
-          B.pos.push(...prima.qui, ...qui); for (const [t, s] of [[prima.lun, prima.libero], [lun, libero]]) for (const l of [-1, 0, 1]) B.dat.push(l, t, s ? 1 : 0)
-          for (const c of [0, 1]) B.idx.push(k + c, k + 3 + c, k + c + 1, k + c + 1, k + 3 + c, k + 4 + c)
-        }
-        prima = { qui, lun, libero }
-      }
-    }
-    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.010, 0.040, 0.055), roughness: 0.16, metalness: 0, envMapIntensity: 1.1, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 })
-    m.onBeforeCompile = (s) => {
-      s.uniforms.uRumore = this.U.uRumore
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 corso; varying vec3 vC;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=corso;')
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRumore; varying vec3 vC;')
-        .replace('#include <color_fragment>', `#include <color_fragment>
-          vec4 r1=texture2D(uRumore,vec2(vC.y/150.,.31)), r2=texture2D(uRumore,vec2(vC.y/23.,vC.x*.21+.6));
-          float a=abs(vC.x)+(r2.r-.5)*.85+(r1.g-.5)*.4;
-          float scoperto=smoothstep(.36,.5,r1.r+(r2.g-.5)*.35);                 // i ponti di neve
-          float acqua=(1.-smoothstep(.26,.46,a))*scoperto, sponda=(1.-smoothstep(.46,.92,a))*(.3+.5*scoperto);
-          diffuseColor.rgb=mix(vec3(.30,.41,.57),diffuseColor.rgb,acqua/max(.001,max(acqua,sponda)));
-          diffuseColor.a=max(acqua,sponda*.7)*step(.5,vC.z)*smoothstep(1.,.85,abs(vC.x));`)
-    }
-    for (const B of blocchi.values()) {
-      if (!B.idx.length) continue
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); g.setAttribute('corso', new THREE.Float32BufferAttribute(B.dat, 3)); g.setIndex(B.idx); g.computeVertexNormals(); g.computeBoundingSphere()
-      const no = g.attributes.normal; for (let i = 0; i < no.count; i++) if (no.getY(i) < 0) no.setXYZ(i, -no.getX(i), -no.getY(i), -no.getZ(i))
-      const o = new THREE.Mesh(g, m); o.renderOrder = 1; this.ap.scena.add(o)
-    }
-  }
-
   // ───────── Le montagne lontane: rilievo vero a 25 m vicino, poi 50 e 100; forme e ombre punto per punto dalla carta
   quotaLontana(x, z) {
     const w = this.LW, u = Math.min(w - 1.001, Math.max(0, (x - this.L0) / this.LP)), v = Math.min(w - 1.001, Math.max(0, (z - this.L0) / this.LP)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * w + i, q = this.lon
@@ -326,74 +247,6 @@ export class Paesaggio {
     }
   }
 
-  // ───────── Massi e spuntoni: dove il rilievo vero è roccia, e sparsi subito sotto
-  massi() {
-    const forme = [1, 2, 3].map((seme) => {
-      const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position, v = new THREE.Vector3()
-      for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 0.62 + 0.75 * caso(Math.round(v.x * 40) + seme * 17 + Math.round(v.y * 40) * 3.1, Math.round(v.z * 40) - seme); p.setXYZ(i, v.x * k * 1.15, v.y * k * (seme === 3 ? 1.05 : 0.72), v.z * k) }
-      g.deleteAttribute('uv'); g.computeVertexNormals(); return g
-    })
-    const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, envMapIntensity: 0.5 })
-    m.onBeforeCompile = (s) => {
-      s.uniforms.uRoccia = this.U.uRoccia; s.uniforms.uRumore = this.U.uRumore
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vM, vW, vT;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvM=(instanceMatrix*vec4(position,1.)).xyz; vW=normalize(mat3(instanceMatrix)*normal); vT=normalize(mat3(instanceMatrix)*position);')
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vM, vW, vT;\n${GLSL_ROCCIA}`)
-        .replace('#include <color_fragment>', `#include <color_fragment>
-          vec3 dn; vec3 nw=normalize(vW); vec2 s=sasso(vM,nw,1./5.5,dn);
-          vec4 rr=texture2D(uRumore,vM.xz/7.);
-          float nv=smoothstep(.5,.78,nw.y*.55+vT.y*.45+(s.y-.5)*.9+(rr.g-.5)*.7);
-          diffuseColor.rgb=mix(pietra(s.x,marmo(vM.xz),rr.b),vec3(.82,.87,.95)*(.94+.1*rr.r),nv);`)
-        .replace('#include <normal_fragment_maps>', 'normal=normalize(mix(normal+(viewMatrix*vec4(dn,0.)).xyz*1.1, (viewMatrix*vec4(normalize(vec3(vT.x*.6,1.,vT.z*.6)),0.)).xyz, nv*.75));')
-    }
-    // per ogni forma un gruppo vicino, che fa ombra, e uno lontano che non la fa
-    this.gruppi = [...forme, ...forme].map((g, k) => { const o = new THREE.InstancedMesh(g, m, k < 3 ? 90 : 380); o.count = 0; o.castShadow = k < 3; o.receiveShadow = true; o.frustumCulled = false; this.ap.scena.add(o); return o })
-  }
-  semina(i, j) {
-    const chiave = j * 4096 + i; let f = this.massiPer.get(chiave); if (f) return f
-    const ap = this.ap, out = [], P = 4.6, T = 80, x0 = i * T, z0 = j * T, p = {}
-    for (let cz = Math.floor(z0 / P); cz * P < z0 + T; cz++) for (let cx = Math.floor(x0 / P); cx * P < x0 + T; cx++) {
-      const x = (cx + caso(cx + 3, cz)) * P, z = (cz + caso(cz + 29, cx)) * P
-      if (x < x0 || z < z0 || x >= x0 + T || z >= z0 + T) continue
-      const u = Math.round((x - this.x0) / this.p), v = Math.round((z - this.z0) / this.p); if (u < 1 || v < 1 || u >= this.w - 1 || v >= this.h - 1) continue
-      const roc = this.roc[v * this.w + u] / 255, sotto = this.pietrisco[v * this.w + u] / 255, caccia = caso(cx + 71, cz + 13)
-      // a grappoli: un masso non sta mai da solo in mezzo al pendio
-      const grappolo = smooth(0.42, 0.68, rumore(x / 31 + 11, z / 31))
-      if (caccia >= roc * (0.12 + 0.4 * grappolo) + sotto * 0.55 * grappolo + 0.0016 * grappolo) continue
-      ap.piste.vicina(x, z, p); if (p.margine > -6 || ap.paese?.occupato(x, z) || ap.celleStrada?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) || this.riva(x, z) < 9) continue
-      if (ap.M.rifugi.some((r) => Math.hypot(r.p[0] - x, r.p[1] - z) < 26)) continue
-      if (ap.impianti.some((q) => { const dx = x - q.valle[0], dz = z - q.valle[1], t = dx * q.ux + dz * q.uz; return t > -34 && t < q.L + 34 && Math.abs(dx * q.uz - dz * q.ux) < 8 })) continue
-      const s = 0.45 + caso(cx, cz + 57) ** 3 * (1.1 + roc * 2.3)
-      out.push(x, ap.altezza(x, z) - s * 0.3, z, s, caso(cx + 8, cz) * 6.283, (caso(cx, cz + 8) - 0.5) * 0.5, Math.floor(caso(cx + 5, cz + 23) * 3))
-    }
-    f = new Float32Array(out); this.massiPer.set(chiave, f); return f
-  }
-  /** Rimette i massi attorno a (x, z). Se non è «tutto», prepara al più un riquadro nuovo per volta. */
-  aggiornaMassi(x, z, tutto) {
-    const T = 80, R = 330, o = new THREE.Object3D(), n = [0, 0, 0, 0, 0, 0], lista = []
-    for (let j = Math.floor((z - R) / T); j <= Math.floor((z + R) / T); j++) for (let i = Math.floor((x - R) / T); i <= Math.floor((x + R) / T); i++) { const d = Math.hypot((i + 0.5) * T - x, (j + 0.5) * T - z); if (d < R + 57) lista.push([d, i, j]) }
-    lista.sort((a, b) => a[0] - b[0])
-    let nuovi = 0; this.daFare = false
-    for (const [, i, j] of lista) {
-      if (!tutto && !this.massiPer.has(j * 4096 + i)) { if (nuovi++) { this.daFare = true; continue } }
-      const f = this.semina(i, j)
-      for (let k = 0; k < f.length; k += 7) {
-        const d = Math.hypot(f[k] - x, f[k + 2] - z); if (d > R || (f[k + 3] < 0.9 && d > 150)) continue
-        const t = f[k + 6] + (d < 70 && n[f[k + 6]] < 90 ? 0 : 3), g = this.gruppi[t]; if (n[t] >= g.instanceMatrix.count) continue
-        o.position.set(f[k], f[k + 1], f[k + 2]); o.rotation.set(f[k + 5], f[k + 4], f[k + 5] * 0.6); o.scale.setScalar(f[k + 3]); o.updateMatrix(); g.setMatrixAt(n[t]++, o.matrix)
-      }
-    }
-    this.gruppi.forEach((g, t) => { g.count = n[t]; g.instanceMatrix.needsUpdate = true })
-  }
-
-  /** Il lago o un masso grosso in mezzo alla strada: il punto da cui allontanarsi. */
-  urto(x, z) {
-    if (Math.abs(x - this.centro[0]) < 110 && Math.abs(z - this.centro[1]) < 90 && this.riva(x, z) < 1) return this.centro
-    const f = this.massiPer.get(Math.floor(z / 80) * 4096 + Math.floor(x / 80)); if (!f) return null
-    for (let k = 0; k < f.length; k += 7) if (f[k + 3] > 1.5 && Math.abs(f[k] - x) < f[k + 3] * 0.6 && Math.abs(f[k + 2] - z) < f[k + 3] * 0.6) return [f[k], f[k + 2]]
-    return null
-  }
-
   costruisci() { this.montagne(); this.massi(); this.lago(); this.torrenti() }
   aggiorna(x, z, t, tutto) {
     this.U.uTempo.value = t ?? this.U.uTempo.value
@@ -401,3 +254,4 @@ export class Paesaggio {
     else if (this.daFare) this.aggiornaMassi(x, z)
   }
 }
+Object.assign(Paesaggio.prototype, MASSI, ACQUA) // massi vicini, lago e torrenti stanno nei loro file
