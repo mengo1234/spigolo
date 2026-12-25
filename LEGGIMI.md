@@ -107,7 +107,8 @@ Senza server: `node prove/maestro.mjs` (posture sbagliate, una correzione giusta
 
 Tavola, neve e levette: `node prove/tavola.mjs`, `prove/neve.mjs`, `prove/tavola-corpo.mjs` (conti, senza server); con il server: `node prove/comandi.mjs` (gamepad finto, tocco, tastiera, menu e corpo, dalla copertina al traguardo; `node prove/comandi.mjs pad` per una parte sola) e `node prove/tavola-vera.mjs` (riconoscimento vero con l'attore di fianco). `PORTA=` cambia la porta del server.
 
-`node prove/misure.mjs` (misure, maestro, fisica), `node prove/replica.mjs` (lettura del corpo registrata). Mondo aperto, con il server acceso: `node prove/aperto.mjs`, `prove/giro.mjs o:Saxner r:Kalcheralm`, `prove/fluido.mjs`, `prove/costi.mjs`, `prove/arredo.mjs` (cose di pista al loro posto, urti e peso). Con il server acceso: `node prove/tara.mjs`, `node prove/interprete.mjs errori|profilo|misura|demo`.
+`node prove/misure.mjs` (misure, maestro, fisica), `node prove/replica.mjs` (lettura del corpo registrata). Mondo aperto, con il server acceso: `node prove/aperto.mjs`, `prove/giro.mjs o:Saxner r:Kalcheralm`, `prove/fluido.mjs`, `prove/costi.mjs`, `prove/arredo.mjs` (cose di pista al loro posto, urti e peso), `prove/caschi.mjs` (incastri e proporzioni di caschi e occhiali; `ritratti` rifà le miniature dell'armadio). Con il server acceso: `node prove/tara.mjs`, `node prove/interprete.mjs errori|profilo|misura|demo`.
+- `node prove/zaini.mjs`: gli zaini in tutte le pose (niente cinghie dentro la giacca o per aria, niente braccia nel sacco)
 
 ## Licenze di terzi
 
