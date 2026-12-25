@@ -248,7 +248,7 @@ export class Aperto {
             { vec4 rc=ru3(vM,nm,1./71.); nv=max(nv,smoothstep(.50,.58,rc.g*.55+rc.a*.30+a.y*.22)*smoothstep(.38,.62,nm.y)*(1.-presso)); }   // sui dossi tondi la neve resta a chiazze fra le gobbe
             colSasso=pietra(a.x*.65+b.x*.35, marmo(vM.xz), ru.b)*vec3(1.75,1.66,1.52)+vec3(.030,.028,.025);
             if(presso<.985){ // da lontano gli stessi strati, in una misura che si legge a questa distanza
-              float kr=max(0.,log2(dst/70.)), ka=floor(kr), kf=smoothstep(.25,.75,kr-ka), sc=.11*exp2(-ka); if(uFine<.5) kf=step(.5,kf); vec3 g1=vec3(0.),g2=vec3(0.); vec2 v1=vec2(0.), v2=vec2(0.); if(kf<.995) v1=strato(vM,nm,sc,g1); if(kf>.005) v2=strato(vM.zyx+9.1,nm.zyx,sc*.5,g2); vec2 st=mix(v1,v2,kf); st.x=(st.x-.48)*1.35+.48;
+              float kr=max(0.,log2(dst*uPixel/70.)), ka=floor(kr), kf=smoothstep(.25,.75,kr-ka), sc=.11*exp2(-ka); if(uFine<.5) kf=step(.5,kf); vec3 g1=vec3(0.),g2=vec3(0.); vec2 v1=vec2(0.), v2=vec2(0.); if(kf<.995) v1=strato(vM,nm,sc,g1); if(kf>.005) v2=strato(vM.zyx+9.1,nm.zyx,sc*.5,g2); vec2 st=mix(v1,v2,kf); st.x=(st.x-.48)*1.35+.48;
               colSasso=mix(colSasso,tintaSasso(st,marmo(vM.xz),ru.b)*vec3(1.02,1.05,1.08),.72); d1=d1*.6+mix(g1,g2.zyx,kf)*1.7;
               nv=max(nv,smoothstep(.53,.60,nm.y*.72+(st.x-.48)*.75+acc*.10+(a.y-.5)*.35)); }
             if(presso>.004){ // da vicino la pietra vera: strati e fratture a grandezza d'uomo, e zolle d'erba secca dove non e' a picco

@@ -14,6 +14,11 @@ export const VISTE = {
   '12-stazione-valle': ['s', 'Racines-Giovo', 'valle', 38, 150, 3, 58], '13-stazione-monte': ['s', 'Saxner', 'monte', 24, 60, 2.4, 58],
   '14-paese': ['p', 150, -1500, 9, 165, -4, 60], '15-strada-paese': ['p', 330, -1405, 1.8, 285, 2, 60], '16-lago': ['p', 545, 540, 6, 285, -8, 62], '17-passo': ['p', 1330, 1500, 2.4, 325, -1, 70],
   '18-cresta': ['p', -1500, 1290, 2.5, 292, 0, 70], '19-panorama-nord': ['p', 860, 1325, 6, 350, -2, 75], '20-panorama-est': ['p', 860, 1325, 6, 75, 0, 75], '21-dall-alto': ['p', 19, 514, 60, 345, -14, 75],
+  // i monti lontani: otto punti (fondovalle, rifugi, cime degli impianti) e quattro direzioni ciascuno
+  ...Object.fromEntries([['valle', 150, -1500, 9], ['saxner', -1555, 1259, 7], ['enzian', 'Enzian'], ['rinner', 'Rinneralm'], ['giovo', 'Racines-Giovo'], ['calice', 'Malga Calice'], ['wasser', 'Wasserfalleralm'], ['flecknerhuette', 'Flecknerhütte']]
+    .flatMap(([n, ...q]) => [['n', 0], ['e', 90], ['s', 180], ['o', 270]].map(([v, dir]) => [`m-${n}-${v}`, ['m', q, dir]]))),
+  // la linea dell'orizzonte col teleobiettivo
+  't1-orizzonte-n': ['m', ['Enzian'], 5, 11], 't2-orizzonte-no': ['m', ['Rinneralm'], 318, 11], 't3-orizzonte-o': ['m', ['Enzian'], 296, 11], 't4-orizzonte-ne': ['m', ['Enzian'], 28, 11], 't5-orizzonte-so': ['m', ['Enzian'], 246, 13], 't6-orizzonte-s': ['m', ['Rinneralm'], 200, 13],
   '22-base-pilone': ['a', 'pilone', 5.2, 200, 1.7, 46], '23-base-cannone': ['a', 'cannone', 4.4, 30, 1.6, 46], '24b-massi': ['a', 'masso', 13, 150, 2.2, 52], '24-base-masso': ['a', 'masso', 4.6, 60, 1.6, 46], '25-base-albero': ['a', 'albero', 4.6, 160, 1.5, 50],
 }
 const [, , cartella = 'prove/uscite/amalgama', scelti = ''] = process.argv, PORTA = process.env.PORTA ?? 5410, [W, H] = (process.env.LATO ?? '960x600').split('x').map(Number)
@@ -29,6 +34,7 @@ await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 30
 await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important } .schermo, .schermo * { visibility: hidden !important }' })
 const prefissi = scelti.split(',').filter(Boolean), [quale, su] = (process.env.PARTE ?? '0/1').split('/').map(Number); let k = 0
 for (const [nome, V] of Object.entries(VISTE)) {
+  if (!prefissi.length && /^m-|^t\d/.test(nome)) continue // solo a richiesta: sono tante
   if (prefissi.length && !prefissi.some((q) => nome.startsWith(q))) continue
   if (k++ % su !== quale) continue
   const via = Date.now()
@@ -39,6 +45,10 @@ for (const [nome, V] of Object.entries(VISTE)) {
     const guarda = (ox, oz, dist, giro, su, f, alto = 0.6) => { x = ox + Math.sin(giro * rad) * dist; z = oz - Math.cos(giro * rad) * dist; y = M.altezza(x, z) + su; tx = ox; tz = oz; ty = M.altezza(ox, oz) + alto; fov = f }
     if (V[0] === 'p') { const [, a, b2, su, dir, tilt, f] = V; x = a; z = b2; y = M.altezza(x, z) + su; tx = x + Math.sin(dir * rad) * Math.cos(tilt * rad) * 100; ty = y + Math.sin(tilt * rad) * 100; tz = z - Math.cos(dir * rad) * Math.cos(tilt * rad) * 100; fov = f }
     if (V[7]) { for (const _ of [0]) M.prepara(x, z); await M.pronto; let d = 0; const vicino = (a, b) => { let m = 99; for (const f of M.foreste.values()) for (let k = 0; k < f.length; k += 5) m = Math.min(m, Math.hypot(f[k] - a, f[k + 2] - b) - f[k + 3] * 0.2); return m }; const [x0, z0] = [x, z]; while (vicino(x, z) < V[7] && d < 400) { d++; x = x0 + Math.cos(d * 2.4) * Math.sqrt(d); z = z0 + Math.sin(d * 2.4) * Math.sqrt(d) } y = M.altezza(x, z) + V[3]; const q = V[4] * rad; tx = x + Math.sin(q) * 100; tz = z - Math.cos(q) * 100; ty = y + Math.tan(V[5] * rad) * 100 } // un posto libero fra gli alberi
+    if (V[0] === 'm') { // in alto quanto basta a vedere sopra il ciglio vicino
+      let [a, b2, su] = V[1]; if (typeof a === 'string') { const i = M.impianti.find((o) => o.nome.startsWith(a)), r = M.case.find((o) => o.n === a); [a, b2] = i ? i.monte : r.p; su = 14 }
+      x = a; z = b2; y = M.altezza(x, z) + su; tx = x + Math.sin(V[2] * rad) * 100; tz = z - Math.cos(V[2] * rad) * 100; ty = y + 1; fov = V[3] ?? 38
+    }
     if (V[0] === 'q') guarda(V[1], V[2], V[3] || 7, V[4] || 0, V[5] || 1.8, V[6] || 50)
     if (V[0] === 'r') { const q = M.case.find((o) => o.n === V[1]); guarda(q.p[0], q.p[1], V[2], 180 - q.rot / rad + V[3], V[4], V[5], 2.4) } // dal davanti, girando di V[3] gradi
     if (V[0] === 's') { const i = M.impianti.find((o) => o.nome === V[1]), q = i[V[2]]; guarda(q[0], q[1], V[3], V[4], V[5], V[6], 2.6) }

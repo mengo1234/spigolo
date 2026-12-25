@@ -4,7 +4,6 @@ import * as THREE from 'three'
 export const PAESAGGIO = {
   boscoLontano: 3800, // metri: fin dove il bosco è fatto di file di abeti; oltre è colore sulle montagne (0 = solo colore)
   neveSulBosco: 0.2,  // 0–1: quanta neve resta sulle chiome lontane
-  nervature: 1,       // 0–1: costole e canalini sui versanti lontani (0 = pendii lisci, un paio di letture di trama in meno)
   tramaRoccia: 512,   // lato in punti della trama della pietra (256 sui telefoni deboli)
   tramaBosco: 512,    // larghezza in punti della trama delle file di abeti (256 sui telefoni deboli)
 }

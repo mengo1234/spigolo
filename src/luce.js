@@ -18,6 +18,7 @@ export const LUCE = {
   uNubi: { value: vuota }, uNubiDove: { value: V4(0, 0, 2600, 0) }, uNubiQ: { value: V4(0.6, 0.8, 0, 0) }, // vento x z, quota, scala · soglia, piena, ombra
   uSuolo: { value: vuota }, uSuoloDove: { value: V4(0, 0, 0, 0) }, // x, z, quota di riferimento, lato (0 = spenta)
   uGrana: { value: vuota },
+  uPixel: { value: 1 }, // quanto è grande un punto dello schermo rispetto a una vista normale: più piccolo su PC e col teleobiettivo, e i disegni lontani si infittiscono
   uFine: { value: 1 }, // finezza dei disegni: 0 telefono debole, 1 telefono forte, 2 PC (src/aspetto.js, `finezza`)
   uGiorno: { value: V4(1, 1, 1, 0) }, // luce sulla neve rispetto al giorno pieno, finestre, tinta delle insegne non illuminate, notte 0–1
   uNeveLuce: { value: V3(1, 1, 1) }, // la tinta della neve in aria (spruzzi, fiocchi) rispetto al giorno pieno
@@ -40,7 +41,7 @@ export const GLSL_CIELO = /* glsl */`
 		return texture2D( uCieloT, vec2( sqrt( max( 0.0, .5 - .5 * c ) ) * .96875 + .015625, sqrt( max( r.y, 0.0 ) ) * .96875 + .015625 ) ).rgb;
 	}`
 /** La finezza dei disegni, dichiarata una volta sola chiunque la chieda per primo. */
-export const GLSL_FINE = '\n#ifndef FINE_DETTA\n#define FINE_DETTA\nuniform float uFine;\n#endif\n'
+export const GLSL_FINE = '\n#ifndef FINE_DETTA\n#define FINE_DETTA\nuniform float uFine, uPixel;\n#endif\n'
 export const GLSL_NUBI = /* glsl */`
 	${GLSL_FINE}
 	uniform sampler2D uNubi; uniform vec4 uNubiDove, uNubiQ;

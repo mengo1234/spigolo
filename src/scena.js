@@ -218,7 +218,7 @@ export class Scena {
   /** Una foto: il mondo aperto con la luce comune (src/luce.js), la Scuola con la sua di sempre. */
   ritrae() {
     const fuori = this.modo === 'libero', r = this.r, L = LUCE; L.uInsieme.value = L.uPresa.value.x = fuori ? 1 : 0
-    if (fuori) { r.toneMappingExposure = this.ap.cielo.esposizione; r.getDrawingBufferSize(L.uSchermo.value) } else r.toneMappingExposure = 0.76
+    if (fuori) { r.toneMappingExposure = this.ap.cielo.esposizione; r.getDrawingBufferSize(L.uSchermo.value); L.uPixel.value = Math.min(1.6, Math.max(0.25, 1400 / (this.c.projectionMatrix.elements[5] * L.uSchermo.value.y))) } else r.toneMappingExposure = 0.76
     if (this.bagliore && !fuori) this.comp.render(); else r.render(fuori ? this.ap.scena : this.s, this.c)
   }
 
