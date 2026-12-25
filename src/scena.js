@@ -97,7 +97,7 @@ export class Scena {
     const r = this.r, g = r.getContext(), e = g.getExtension('EXT_texture_filter_anisotropic'); if (!e) return
     const max = Math.min(n, r.capabilities.getMaxAnisotropy()), viste = new Set()
     const una = (t) => { if (!t?.isTexture || viste.has(t) || !(t.generateMipmaps || t.mipmaps?.length)) return; viste.add(t); if (t.anisotropy === max) return; const p = r.properties.get(t); t.anisotropy = max; if (p.__webglTexture) { r.state.bindTexture(g.TEXTURE_2D, p.__webglTexture); g.texParameterf(g.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, max) } }
-    una(grana(r).value); for (const s of [this.s, this.scenaAp]) s?.traverse((o) => { for (const m of [o.material].flat()) if (m) for (const k of ['map', 'normalMap', 'roughnessMap']) una(m[k]) })
+    una(grana(r).value); una(this.scenaAp && this.ap?.paesaggio?.U.uOrizzonte.value); for (const s of [this.s, this.scenaAp]) s?.traverse((o) => { for (const m of [o.material].flat()) if (m) for (const k of ['map', 'normalMap', 'roughnessMap']) una(m[k]) })
     r.state.unbindTexture()
   }
   /** Prepara i programmi della scheda grafica tutti insieme, senza fermare la pagina: prima si aspettavano uno a uno al primo disegno. */
@@ -147,7 +147,7 @@ export class Scena {
   libero(mondo, giro) {
     this.modo = 'libero'; this.salta = true; this.ap = mondo; this.giro = giro; this.d = giro.d; this.anima.gioco = true; this.maestro.gruppo.visible = false
     this.vesti(mondo)
-    mondo.scena.add(this.tu.gruppo); this.fxAp.salto(); this.c.near = 0.4; this.c.far = 32000; this.c.updateProjectionMatrix()
+    mondo.scena.add(this.tu.gruppo); this.fxAp.salto(); this.c.near = 0.4; this.c.far = 70000; this.c.updateProjectionMatrix()
     mondo.prepara(giro.d.x, giro.d.z); this.applica(true)
   }
   lascia() {
