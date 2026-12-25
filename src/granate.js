@@ -12,9 +12,9 @@ import { vivo } from './vivo.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), caso = (a, b) => a + Math.random() * (b - a)
 export const LANCI = {
-  granata: { nome: 'Granata', quante: 2, peso: 0.06, miccia: 2.6, raggio: 7.5 },
-  granataNeve: { nome: 'Bomba di neve', quante: 3, peso: 0.08, miccia: 1.9, raggio: 7 },
-  botti: { nome: 'Scatola di botti', quante: 1, peso: 0.06, miccia: 2.2, raggio: 2.5 },
+  granata: { nome: 'Granata', quante: 2, peso: 0.03, miccia: 2.6, raggio: 7.5 },
+  granataNeve: { nome: 'Bomba di neve', quante: 3, peso: 0.04, miccia: 1.9, raggio: 7 },
+  botti: { nome: 'Scatola di botti', quante: 1, peso: 0.04, miccia: 2.2, raggio: 2.5 },
 }
 const G = 9.81
 
@@ -24,7 +24,7 @@ export function vola(q, dt, altezza) {
   const e = 0.25, h = altezza(q.x, q.z) + q.r; if (q.y >= h) return false
   let nx = altezza(q.x - e, q.z) - altezza(q.x + e, q.z), ny = 2 * e, nz = altezza(q.x, q.z - e) - altezza(q.x, q.z + e); const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l
   q.y = h; const vn = q.vx * nx + q.vy * ny + q.vz * nz; if (vn < 0) { const k = 1 + (vn < -1.6 ? q.molla ?? 0.32 : 0); q.vx -= k * vn * nx; q.vy -= k * vn * ny; q.vz -= k * vn * nz }
-  const f = Math.exp(-dt * (vn < -1.6 ? 14 : q.attrito ?? 0.75)); q.vx *= f; q.vz *= f; q.vy *= f; return vn < -1.2 // sulla neve rotola: chi sta sul ripido prende velocità
+  const f = Math.exp(-dt * (vn < -1.6 ? 14 : q.attrito ?? 2.2)); q.vx *= f; q.vz *= f; q.vy *= f; return vn < -1.2 // sulla neve rotola: sul ripido continua piano
 }
 
 export class Granate {

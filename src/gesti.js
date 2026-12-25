@@ -55,8 +55,9 @@ export class Fucile {
   azzera() { this.storia = []; this.ultimo = null; this.tieni = 0; this.perso = 0; this.mira = false; this.pronta = { S: false, D: false }; this.dopo = 0 }
   /** Le due mani tengono qualcosa puntato in avanti? `largo` = le soglie più tolleranti di chi sta già mirando. */
   punta(q, m, largo) {
-    const alto = largo ? -0.2 : (m.piegaS + m.piegaD) / 2 > 58 && (m.bustoAvanti ?? 0) > 44 ? -0.02 : -0.13, S = q.S, D = q.D, sparto = Math.abs((D[0] + 0.18) - (S[0] - 0.18))
-    return !m.polsiSu && Math.min(m.manoS.v, m.manoD.v) > 0.25 && Math.min(S[1], D[1]) > alto && Math.max(S[1], D[1]) < 0.32 && Math.max(S[2], D[2]) > (largo ? 0.26 : 0.33) && Math.min(S[2], D[2]) > (largo ? -0.05 : 0.17) && sparto < (largo ? 0.5 : 0.36)
+    const uovo = (m.piegaS + m.piegaD) / 2 > 58 && (m.bustoAvanti ?? 0) > 44, alto = uovo ? (largo ? -0.04 : 0.04) : largo ? -0.2 : -0.13, // a uovo le mani sono già avanti: bisogna alzarle di più
+      S = q.S, D = q.D, sparto = Math.abs((D[0] + 0.18) - (S[0] - 0.18))
+    return !m.polsiSu && Math.min(m.manoS.v, m.manoD.v) > 0.25 && Math.min(S[1], D[1]) > alto && Math.max(S[1], D[1]) < 0.32 && Math.max(S[2], D[2]) > (largo ? 0.26 : 0.33) && Math.min(S[2], D[2]) > (largo ? -0.05 : 0.2) && sparto < (largo ? 0.5 : 0.36)
   }
   /** Una lettura del corpo → i comandi da mandare: [{ che, giu, dx, dy }]. */
   leggi(m) {
@@ -65,8 +66,9 @@ export class Fucile {
     const dt = this.ultimo === null ? 0.033 : (m.t - this.ultimo) / 1000; this.ultimo = m.t
     const q = { t: m.t, S: mano(m.braccia, 'S'), D: mano(m.braccia, 'D') }, out = []; this.storia.push(q); while (this.storia.length > 2 && q.t - this.storia[0].t > 520) this.storia.shift()
     if (!this.mira) {
-      this.tieni = this.punta(q, m) ? this.tieni + dt : Math.max(0, this.tieni - dt * 2); if (this.tieni < 0.28) return out
-      this.mira = true; this.perso = 0; this.pronta = { S: false, D: false }; this.dopo = q.t + 250
+      const pr = this.storia.find((h) => q.t - h.t < 170) ?? q, ferme = Math.max(lontano(pr.S, q.S), lontano(pr.D, q.D)) < 0.14 // chi mira tiene ferme le mani, chi ci passa e basta no
+      this.tieni = ferme && this.punta(q, m) ? this.tieni + dt : Math.max(0, this.tieni - dt * 2); if (this.tieni < 0.32) return out
+      this.mira = true; this.perso = 0; this.pronta = { S: false, D: false }; this.dopo = q.t + 350
     } else {
       this.perso = this.punta(q, m, true) ? 0 : this.perso + dt
       if (this.perso > 0.4) { this.mira = false; this.tieni = 0; return [{ che: 'mira', giu: false }] }
@@ -76,7 +78,7 @@ export class Fucile {
     for (const l of ['S', 'D']) {
       const o = l === 'S' ? 'D' : 'S', cima = this.storia.reduce((a, h) => (h[l][2] > a[l][2] ? h : a)), va = cima[l][2] - q[l][2], altra = Math.abs(cima[o][2] - q[o][2])
       if (va < 0.07) this.pronta[l] = true
-      if (this.pronta[l] && va > 0.15 && altra < 0.55 * va && q[o][2] > 0.24 && q.t - cima.t < 430 && q.t > this.dopo) tira = cima
+      if (this.pronta[l] && va > 0.15 && altra < 0.55 * va && q[o][2] > 0.24 && q[o][1] > -0.2 && q[l][1] - cima[l][1] < 0.14 && q.t - cima.t < 430 && q.t > this.dopo) tira = cima
       if (tira === cima) this.pronta[l] = false
     }
     // dove punti: la media delle mani; mentre tiri conta com'eri un attimo prima, così il colpo non scappa di lato

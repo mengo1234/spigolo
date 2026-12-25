@@ -28,9 +28,11 @@ export class Panico {
     if (!gente) return
     gente.azione = (n, dt, d, dist) => this.vive(n, dt, d, dist); gente.forme = { paura: { get: (k) => this.forme.get(k) } }
     // finché c'è paura i bambini e la scuola di sci non si fanno vedere
-    const semina = gente.semina.bind(gente), scuola = gente.scuola.bind(gente); gente.semina = (n, ...r) => (this.livello > 0.02 && protetto(n) ? false : semina(n, ...r)); gente.scuola = (...r) => { if (this.livello <= 0.02) scuola(...r) }
+    const semina = gente.semina.bind(gente), scuola = gente.scuola.bind(gente); gente.semina = (n, ...r) => (this.nonDaBambini && protetto(n) ? false : semina(n, ...r)); gente.scuola = (...r) => { if (!this.nonDaBambini) scuola(...r) }
     const parte = gente.parte.bind(gente); gente.parte = (n, ...r) => { parte(n, ...r); if (this.sporchi.delete(n)) this.sangue.pulisci(n.maglie[0]) }
   }
+  /** Finché si è sparato da poco o ci sono i carabinieri in giro, qui bambini e scuola non ci vengono. */
+  get nonDaBambini() { return this.livello > 0.02 || this.t - (this.ultimo ?? -99) < 60 || this.az.carabinieri.caccia.stelle > 0 }
   /** Le forme si preparano quando la gente è pronta, piano piano. */
   prepara() { if (this.preparo || !this.gente?.fermiPronti) return; this.preparo = true; const C = [...new Set(this.gente.lista.filter((n) => !protetto(n)).map((n) => (n.maglie[0].geometry.userData.corpo ??= n.taglia ?? this.gente.F.corpoPista(n.i))))]; preparaFigure(C.map((c) => [c, corpoDi(c)]), (q) => (q.tavola ? mosseSpaventoTavola() : mosseSpavento()), this.forme, () => this.gente.chiusa === true).then(() => (this.pronto = true)) }
   haForma(n) { return this.forme.has(`${n.taglia ?? this.gente.F.corpoPista(n.i)}:2`) }
@@ -188,11 +190,11 @@ export class Panico {
       if (attivo !== 0) this.comincia(n, this.scegli(n, q.l))
     }
     // i bambini e la scuola escono di scena: via veloci lungo la pista, e appena non si vedono più non ci sono più
-    if (this.livello > 0.02) for (const n of this.gente.lista) if (n.vivo && protetto(n)) { this.via(n); n.viaT = (n.viaT ?? 0) + dt; const l = this.dist(n), dietro = (n.x - this.d.x) * Math.sin(this.d.rotta) - (n.z - this.d.z) * Math.cos(this.d.rotta) < 0; if (l > 95 || (dietro && l > 7) || (n.viaT > 5 && l > 40) || n.viaT > 11) { this.gente.spegni(n); n.viaT = 0 } } else n.viaT = 0
+    if (this.nonDaBambini) for (const n of this.gente.lista) if (n.vivo && protetto(n)) { this.via(n); n.viaT = (n.viaT ?? 0) + dt; const l = this.dist(n), dietro = (n.x - this.d.x) * Math.sin(this.d.rotta) - (n.z - this.d.z) * Math.cos(this.d.rotta) < 0; if (l > 95 || (dietro && l > 7) || (n.viaT > 3 && l > 40) || (n.viaT > 5 && l > 22) || n.viaT > 8) { this.gente.spegni(n); n.viaT = 0 } } else n.viaT = 0
     // la musica del rifugio tace finché c'è paura lì vicino
     const F = this.az.festa; if (F?.musica && !this.M.persone && !F.musica.paura) { const suona = F.musica.suona.bind(F.musica); F.musica.suona = (f, ...r) => suona(this.livello > 0.15 ? 0 : f, ...r); F.musica.paura = true }
   }
   /** Un bambino, un maestro, un allievo: niente reazioni, solo andar via. */
-  via(n) { if (n.stato === 'fermo') this.gente.riparti(n); n.v = Math.max(n.v, 8.5); n.basso = 0.5; if (n.ruolo !== 'allievo') n.liv = Math.max(1, n.liv) }
-  calma() { this.livello = 0; this.attesi.length = 0; for (const n of this.gente?.lista ?? []) if (n.azione) { if (n.tel) n.tel.visible = false; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0); this.gente.spegni(n) } if (this.aste) { this.nAste = 0; for (const m of this.aste) m.count = 0 } }
+  via(n) { if (n.stato === 'fermo') this.gente.riparti(n); n.v = Math.max(n.v, 11); n.basso = 0.5; if (n.ruolo !== 'allievo') n.liv = Math.max(1, n.liv) }
+  calma() { this.livello = 0; this.ultimo = undefined; this.attesi.length = 0; for (const n of this.gente?.lista ?? []) if (n.azione) { if (n.tel) n.tel.visible = false; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0); this.gente.spegni(n) } if (this.aste) { this.nAste = 0; for (const m of this.aste) m.count = 0 } }
 }

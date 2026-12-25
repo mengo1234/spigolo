@@ -12,10 +12,10 @@ const caso = (a, b) => a + Math.random() * (b - a), VUOTO = new Map(), TASS = 16
 
 /** pallini = quanti ne partono; sparso = quanto si aprono; forza = quanto butta indietro chi è colpito; calcio = rinculo. */
 export const ARMI = {
-  caccia: { nome: 'Fucile da caccia', colpi: 5, peso: 0.07, cadenza: 1.25, pallini: 1, sparso: 0.0015, forza: 1.25, calcio: 1, lontano: 320, bossolo: 'bossolo', zoom: 13, fumo: 1 },
-  doppietta: { nome: 'Doppietta', colpi: 6, peso: 0.06, cadenza: 0.42, canne: 2, ricarica: 1.6, pallini: 9, sparso: 0.04, forza: 1.5, calcio: 1.35, lontano: 60, bossolo: 'cartuccia', zoom: 7, fumo: 1.7 },
-  biathlon: { nome: 'Carabina da biathlon', colpi: 10, peso: 0.06, cadenza: 0.55, pallini: 1, sparso: 0.0006, forza: 0.6, calcio: 0.32, lontano: 260, bossolo: 'bossolo', zoom: 17, fumo: 0.35 },
-  neve: { nome: 'Sparaneve', colpi: 14, peso: 0.08, cadenza: 0.3, palle: true, forza: 1, calcio: 0.5, lontano: 60, zoom: 6, fumo: 0 },
+  caccia: { nome: 'Fucile da caccia', colpi: 5, peso: 0.035, cadenza: 1.25, pallini: 1, sparso: 0.0015, forza: 1.25, calcio: 1, lontano: 320, bossolo: 'bossolo', zoom: 13, fumo: 1 },
+  doppietta: { nome: 'Doppietta', colpi: 6, peso: 0.035, cadenza: 0.42, canne: 2, ricarica: 1.6, pallini: 9, sparso: 0.04, forza: 1.5, calcio: 1.35, lontano: 60, bossolo: 'cartuccia', zoom: 7, fumo: 1.7 },
+  biathlon: { nome: 'Carabina da biathlon', colpi: 10, peso: 0.035, cadenza: 0.55, pallini: 1, sparso: 0.0006, forza: 0.6, calcio: 0.32, lontano: 260, bossolo: 'bossolo', zoom: 17, fumo: 0.35 },
+  neve: { nome: 'Sparaneve', colpi: 14, peso: 0.045, cadenza: 0.3, palle: true, forza: 1, calcio: 0.5, lontano: 60, zoom: 6, fumo: 0 },
 }
 /** Chi non si mira e non si colpisce mai. */
 export const protetto = (n) => !!(n.bimbo || n.bambino || n.ruolo === 'allievo' || n.ruolo === 'maestro')
@@ -92,10 +92,10 @@ export class Armi {
       if (preciso && s < 130 && y < h + 7) { const F = this.M.foreste; this.M.foreste = VUOTO; const q = this.M.urto(x, z); this.M.foreste = F; if (q) { t = s; tipo = 'muro'; chi = q; break } }
     }
     let ferma = null // un bambino sulla traiettoria: non si spara proprio
-    for (const q of this.L) { const s = cilindro(o.x, o.y, o.z, v.x, v.y, v.z, q.x, q.y, q.z, q.vietato ? q.r + 0.55 : q.r, q.alto + (q.vietato ? 0.3 : 0)); if (s < 0 || s > t) continue; if (q.vietato) { if (!ferma || s < ferma.t) ferma = { t: s } } else { t = s; tipo = q.tipo; chi = q.o; this.quota01 = limita((o.y + v.y * s - q.y) / q.alto, 0, 1) } }
+    for (const q of this.L) { const s = cilindro(o.x, o.y, o.z, v.x, v.y, v.z, q.x, q.y, q.z, q.vietato ? q.r + 0.55 : q.r, q.alto + (q.vietato ? 0.9 : 0)); if (s < 0 || s > t + (q.vietato ? 5 : 0)) continue; if (q.vietato) { if (!ferma || s < ferma.t) ferma = { t: s } } else { t = s; tipo = q.tipo; chi = q.o; this.quota01 = limita((o.y + v.y * s - q.y) / q.alto, 0, 1) } }
     const A = this.M.animali?.mira?.(o.x, o.y, o.z, v.x, v.y, v.z, t); if (A && A.t < t) { t = A.t; tipo = 'animale'; chi = A.rif }
-    const P = this.M.persone?.mira?.(o.x, o.y, o.z, v.x, v.y, v.z, t); if (P && P.t < t && !protetto(P.rif)) { t = P.t; tipo = 'festa'; chi = P.rif; this.quota01 = limita((P.y - P.rif.y) / (P.rif.alto || 1.7), 0, 1) }
-    return { tipo, chi, t, x: o.x + v.x * t, y: o.y + v.y * t, z: o.z + v.z * t, fermo: !!ferma && ferma.t < t }
+    const P = this.M.persone?.mira?.(o.x, o.y, o.z, v.x, v.y, v.z, t); if (P && P.t < t && protetto(P.rif)) ferma = { t: P.t }; else if (P && P.t < t) { t = P.t; tipo = 'festa'; chi = P.rif; this.quota01 = limita((P.y - P.rif.y) / (P.rif.alto || 1.7), 0, 1) }
+    return { tipo, chi, t, x: o.x + v.x * t, y: o.y + v.y * t, z: o.z + v.z * t, fermo: !!ferma && ferma.t < t + 5 }
   }
 
   /** Prima che il corpo prenda la posa: spalle, testa e braccia di chi mira. Chiamata da scena.js attraverso azione.js. */
@@ -143,7 +143,7 @@ export class Armi {
     this.qLocale = this.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, V().crossVectors(z, x), z)); if (this.rinculo) this.q.multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), this.rinculo * 0.13))
     const m = this.mirino, q = this.mirato; m.visible = this.k > 0.6 && !!q
     if (m.visible) { m.position.set(q.x, q.y, q.z).lerp(o, 0.02); const vivo = q.tipo && !['neve', 'albero', 'muro'].includes(q.tipo), k = (vivo ? 0.062 : 0.078) * (1 + 0.5 * Math.max(0, this.rinculo)); m.scale.set(k, k, 1); m.material.color.set(q.fermo ? '#8d99aa' : vivo ? '#ff5a3c' : '#ffffff'); m.material.opacity = (this.k - 0.6) / 0.4; m.material.rotation = q.fermo ? 0 : Math.max(0, this.attesa) * 2 }
-    if (puo && this.voglia > 0 && this.k > 0.86 && this.attesa <= 0) { this.voglia = this.grilletto && A.palle ? 0.4 : 0; this.trattieni = 0.8; if (!this.mirato?.fermo) this.spara(S, scena, o, v, A) }
+    if (puo && this.arma.colpi > 0 && this.voglia > 0 && this.k > 0.86 && this.attesa <= 0) { this.voglia = this.grilletto && A.palle ? 0.4 : 0; this.trattieni = 0.8; if (!this.mirato?.fermo) this.spara(S, scena, o, v, A) }
   }
   /** Aiuto gentile: entro pochi gradi la canna scivola verso chi stai mirando; mai verso un bambino. */
   aiuta(o, v, S, dt) {
