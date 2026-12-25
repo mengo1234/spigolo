@@ -1,5 +1,5 @@
 // Le foto di incontri, liti e missioni, alle tre misure. node prove/scatti-storia.mjs cartella [scene,...|tutte] [misure: t,d,g] (server acceso)
-// DPR=2 per foto da guardare. Il gioco vero, a passo fisso: scia il pilota di pilota.mjs, si disegna solo quando serve.
+// DPR=2 per foto da guardare. LEVA=1: con le levette sullo schermo; TAVOLA=1: con lo snowboard ai piedi. Il gioco vero, a passo fisso: scia il pilota di pilota.mjs, si disegna solo quando serve.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync } from 'node:fs'
 const [cartella = 'storia', quali = 'tutte', misure = 't,d,g'] = process.argv.slice(2), DOVE = new URL(`uscite/${cartella}/`, import.meta.url); mkdirSync(DOVE, { recursive: true })
@@ -18,10 +18,12 @@ let rotti = 0; p.on('pageerror', (e) => { if (rotti++ < 6) console.log('ERR', e.
 p.on('response', (r) => { if (/\.json/.test(r.url()) && !/json/.test(r.headers()['content-type'] ?? '')) console.log('MANCA', r.url()) })
 await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 200000 })
 await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("__s.S?.fase === 'scia' && __s.S.gente?.pronti", { timeout: 400000 })
-await p.evaluate(async () => {
+await p.evaluate(async ([leva, tavola]) => {
   const { incontri } = await import('/src/avventura.js'), { posaIdeale } = await import('/src/sciatore.js'), { sciatore } = await import('/prove/pilota.mjs'), { MISSIONI } = await import('/src/trama.js'), { vivo } = await import('/src/vivo.js')
   const raf = requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => (f.name === 'ciclo' ? 0 : raf(f)); await new Promise((r) => setTimeout(r, 1500))
   const S = __s.S, sc = __s.scena, vivi = S.R.extra.vivi, H = vivi.H, d = S.d, dt = 1 / 60, disegna = sc.disegna.bind(sc); S.fase = 'prova'; S.demo = false; sc.bloccaQualita = true; __s.posa.ferma?.(); vivi.voce.accesa = false; d.senzaCaduta = false; document.body.classList.remove('demo')
+  if (leva) { S.leva = true; __s.comandi.accendi(true); __s.comandi.tipo = 'tocco'; __s.comandi.segna(); document.getElementById('leve').classList.add('mondo', 'parole') }
+  if (tavola) { __s.io.attrezzo = d.attrezzo = 'tavola'; d.guardia = 'regular'; sc.inPiedi = __s.io }
   let k = 0; const scrivi = () => { for (const [id, v] of [['vel', Math.round(d.v * 3.6)], ['spigoloN', Math.abs(Math.round(d.spigolo))], ['pendenza', Math.round(d.gradi)], ['piegaN', Math.round(S.fluida?.piega ?? 45)]]) { const e = document.getElementById(id); if (e && !e.children.length) e.textContent = v } }; sc.disegna = () => {}; const salva = vivi.H.salva; H.salva = () => {}; void salva
   const passo = (m, ogni = 6) => { S.m = S.fluida = m; S.giro.passo(m, dt); incontri(S, dt, __s.incontri); d.eventi.length = 0; if (++k % ogni === 0) sc.passo(dt * ogni, posa()) }
   const posa = () => ({ ...posaIdeale(d.spigolo), piega: S.fluida?.piega ?? 45, base: Math.min(1.4, S.fluida?.largo ?? 1) }), fermo = () => ({ gambe: 0, busto: 0, angolazione: 0, bustoLato: 0, piegaS: 40, piegaD: 40, piega: 40, caricoD: 0.5, lato: 70, largo: 1, t: H.t * 1000 })
@@ -47,7 +49,7 @@ await p.evaluate(async () => {
   }
   window.__foto = async () => { sc.dimensiona(); if (window.__scattata) { vivi.foto(); await new Promise((r) => setTimeout(r, 500)) } S.R.extra.guida.spento = !!H.dialogo; S.R.extra.segnali.zitti = !!(H.dialogo || H.storia.ora); const T0 = performance.now(), A = vivi.compagnia; sc.passo(0.016, posa()); while (performance.now() - T0 < 25000 && [...A.attori.values()].some((a) => !a.pronto)) await new Promise((r) => setTimeout(r, 100)); for (let i = 0; i < 10; i++) vivi.fotogramma(sc.c, (vivi.tPrima ?? 0) + 0.05); const T1 = performance.now(); sc.passo(0.033, posa()); disegna(0.016); scrivi(); sc.r.getContext().finish(); window.__tempi = [T1 - T0, performance.now() - T1].map(Math.round); await new Promise((r) => setTimeout(r, 250)); sc.passo(0.016, posa()); disegna(0.016) }
   window.__esci = () => { if (document.body.classList.contains('cartina')) { document.getElementById('chiudiCartina').click(); S.fase = 'prova' } }
-})
+}, [!!process.env.LEVA, !!process.env.TAVOLA])
 for (const n of quali === 'tutte' ? Object.keys(SCENE) : quali.split(',')) {
   const t0 = Date.now(); try {
     await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 1 }); const r = await p.evaluate((C) => window.__scena(C), SCENE[n])

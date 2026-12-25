@@ -16,7 +16,7 @@ export class Copione {
     Object.assign(this, { io, salva, vie, quota, mondo, occupato, rampe, parco, rifugi, gente, vestito, caso, filo }); this.cenni = new Cenni(); this.comparse = []; this.cose = []; this.aria = { notte: 0, valanga: null }; this.colpiti = new Set(); this.code = []; this.sparo = 0; this.stelle = 0; this.pausa = 0; this.t = 0
     this.tu = { spigolo: 0, curve: 0, kmh: 0, cadute: 0, daCaduta: 999, metri: 0 }; this.d = { x: 0, z: 0, v: 0, rotta: 0 }
     this.storia = new Storia(this); this.incontri = new Incontri(this)
-    this.vie_ = [filo.su('comando', (e) => { if (e.giu) this.comando(e.che) }), filo.su('sparo', (e) => { if (Math.hypot(e.x - this.d.x, e.z - this.d.z) < 120) this.sparo = 1.5 }), filo.su('ricercato', (e) => { this.stelle = e.stelle ?? 0 }),
+    this.vie_ = [filo.su('comando', Object.assign((e) => { if (e.giu) this.comando(e.che) }, { soli: ['parla', 'si', 'no'] })), filo.su('sparo', (e) => { if (Math.hypot(e.x - this.d.x, e.z - this.d.z) < 120) this.sparo = 1.5 }), filo.su('ricercato', (e) => { this.stelle = e.stelle ?? 0 }),
       filo.su('colpito', (e) => { if (e.rif instanceof Comparsa) this.colpiti.add(e.rif); else if (e.come === 'palla' || e.come === 'sparo') for (const C of this.tutte()) if (C.fa === 'scia' && Math.hypot(C.x - e.x, C.z - e.z) < 1.6) this.colpiti.add(C) }),
       filo.su('sfrattato', ({ nome, da }) => { if (nome === 'incontro' || nome === 'missione') this.interrompi(da) })]
   }
@@ -83,7 +83,7 @@ export class Copione {
     if (S.m && S.m !== this.letta) { this.letta = S.m; const D = this.dialogo; for (const e of this.cenni.leggi(S.m, { scelta: !!D?.scelta, vicino: !!D || (this.storia.ora ? this.fermo : !!this.vicino(15) || this.incontri.sentito) })) this.filo.manda('comando', e) }
     this.misura(dt)
     if (this.dialogo) {
-      d.trattieni = true; d.immune = Math.max(d.immune ?? 0, 1.5); S.giro.riposo = Math.max(S.giro.riposo ?? 0, 1.5); if (X?.gare) X.gare.tregua = 3
+      d.trattieni = true; d.spinta = 0; d.immune = Math.max(d.immune ?? 0, 1.5); S.giro.riposo = Math.max(S.giro.riposo ?? 0, 1.5); if (X?.gare) X.gare.tregua = 3
       this.dialogo.passo(dt, this.scena?.vociando?.() ?? false); if (this.dialogo?.finito) this.chiudi()
     } else {
       if (this.storia.ora) { S.giro.riposo = Math.max(S.giro.riposo ?? 0, 1); if (X?.gare) X.gare.tregua = 3; if (X?.giochi?.percorsi) X.giochi.percorsi.tregua = 3 }
