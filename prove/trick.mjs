@@ -6,11 +6,11 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Pro
 const p = await b.newPage(); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 1.5 })
 let n = 0; p.on('pageerror', (e) => { if (n++ < 3) console.log('ERR', e.stack.split('\n').slice(0, 4).join(' | ')) })
 const dormi = (ms) => new Promise((r) => setTimeout(r, ms)), foto = async (n) => writeFileSync(`prove/uscite/${n}.jpg`, await p.screenshot({ type: 'jpeg', quality: 84 }))
-p.setDefaultNavigationTimeout(150000); p.setDefaultTimeout(150000); await p.goto('http://127.0.0.1:5410/'); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 40000 }); await dormi(1000)
+p.setDefaultNavigationTimeout(150000); p.setDefaultTimeout(150000); await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 40000 }); await dormi(1000)
 await p.addScriptTag({ type: 'module', url: '/prove/attore.js' }); await p.waitForFunction('window.attore')
 await p.evaluate(async () => { window.T = (await import('/src/trick.js')).TRICK; attore.posa(attore.POSE.dritto) }); p.evaluate(() => __s.avvia(__s.GARE.find((l) => l.id === 'parco')))
 await p.waitForFunction("__s.S?.passo === 'sci'", { timeout: 60000 }); await p.evaluate(() => attore.posa({}))
-await p.waitForFunction("__s.S?.fase === 'scia'", { timeout: 40000 }); await dormi(1500)
+await p.waitForFunction("__s.S?.fase === 'scia' && __s.S.m", { timeout: 40000 }); await dormi(1500)
 await p.evaluate(() => { __s.S.d.cade = false; __s.S.gente?.togli(); __s.S.gente = null })
 // 1) ogni figura, vista dalla fotocamera: la riconosce? e le altre pose no?
 const leggi = () => p.evaluate(() => T.filter((t) => __s.S.m.manoS && t.ok(__s.S.m)).map((t) => t.id).join(',') || '-')

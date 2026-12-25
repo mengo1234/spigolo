@@ -228,7 +228,7 @@ function casco(B, H, lod, tipo = 'monte') {
 /** La maschera: lente bombata con la montatura, e l'elastico che gira dietro. `su` = alzata sul casco. */
 function maschera(B, H, lod, su, cappello, tipo = 'sfera', F = forma('monte')) {
   // montatura larga 16–17,5 cm (la testa ne ha 15,6) e alta fin sotto il bordo del casco; in basso poggia sul naso, sopra le narici, e lascia vedere le guance
-  const O = OCCHIALI[tipo], W = 0.0835 * O.lato / 1.07, Y1 = cappello ? 0.036 : inPiccolo(F.punto(0, F.fondo(0), 0), V()).y + 0.004, Y0 = -0.0375 - (O.basso - 0.031) * 0.45, pieno = 2 / O.angoli, FUORI = 0.0235
+  const O = OCCHIALI[tipo], W = 0.0835 * Math.max(0.98, O.lato / 1.07), Y1 = cappello ? 0.036 : inPiccolo(F.punto(0, F.fondo(0), 0), V()).y + 0.004, Y0 = -0.0375 - (O.basso - 0.031) * 0.45, pieno = 2 / O.angoli, FUORI = 0.0235
   const nu = [12, 6, 2][lod], U = lod ? Array.from({ length: nu + 1 }, (_, i) => i / nu) : [0, 0.03, 0.11, 0.24, 0.37, 0.44, 0.5, 0.56, 0.63, 0.76, 0.89, 0.97, 1], Vv = lod ? [0, 0.5, 1] : [0, 0.12, 0.5, 0.88, 1]
   const faccia = (x, y) => { const [w, da] = tab(TL, y), q = Math.min(0.985, Math.abs(x) / w); return da * Math.sqrt(1 - q * q) }, alto = su && cappello ? 0.062 : 0
   // un punto della lente (d = 0) o della spugna verso il viso (d = 1)
