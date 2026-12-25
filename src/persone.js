@@ -87,11 +87,14 @@ export class Gruppo {
 }
 
 /** Quanto sta sopra l'osso il centro della testa, e quanto è grande rispetto a quella del modello (bambini e donne l'hanno diversa). */
+/** Quanto è largo e profondo il busto rispetto a quello del modello, per gli zaini. */
+export function misuraSchiena(f) { const o = K.scheletro(f), i = K.INDICE.Spine2 * 3, r = K.RIPOSO[K.INDICE.Spine2], q = [.15, 1.32, r[2]], z = [0, 1.30, -.12]; K.deforma(q, f); K.deforma(z, f); return [q[0] / .15, (z[2] - o[i + 2]) / (-.12 - r[2])] }
 export function misuraCapo(f) { const o = K.scheletro(f), q = [0, 1.702, .018], r = [.085, 1.70, .018]; K.deforma(q, f); K.deforma(r, f); return [q[1] - o[K.INDICE.Head * 3 + 1], Math.max(.965, r[0] / .085)] }
 /** Mascherina alzata sul berretto e occhiali da sole: li ha chi viene dalle piste, non tutti. */
 function orpelli(p) {
   const { d, spec, seme } = p, ha = (n) => spec.capi.some((c) => c.n === n); if (d.recita || spec.bambino || spec.casco || ha('fascia') && seme % 2 || (d.cose ?? []).some((c) => c[1] === 'cuffie') || ha('marmotta') || d.fa === 'dorme' || d.fa === 'male') return
-  if (ha('berretto') && seme % 4 === 0) p.cose.push({ h: p.gruppo.capo.cose.prendi('mascherina'), lato: 'T', tipo: 'mascherina' }); else if (seme % 5 === 1) { const tipo = 'sole' + seme % 2; p.cose.push({ h: p.gruppo.capo.cose.prendi(tipo), lato: 'T', tipo }) }
+  if (ha('berretto') && seme % 4 === 0) p.cose.push({ h: p.gruppo.capo.cose.prendi('mascherina'), lato: 'T', tipo: 'mascherina' }); else if (seme % 5 === 1) { const tipo = 'sole' + (seme >> 1) % 4; p.cose.push({ h: p.gruppo.capo.cose.prendi(tipo), lato: 'T', tipo }) }
+  if (['sciatore', 'sciatrice', 'maestro', 'montanaro'].includes(spec.tipo) && ['sta', 'parla', 'fuma', 'cammina'].includes(d.fa) && !ha('cappuccio') && seme % 5 < 2) { const tipo = 'zaino' + (seme >> 1) % 4; p.cose.push({ h: p.gruppo.capo.cose.prendi(tipo), lato: 'Z', tipo }) }
   p.cose = p.cose.filter((q) => q.h)
 }
 
@@ -246,10 +249,12 @@ export class Persone {
   posaCose(p, dt) {
     const g = p.gruppo, c = p.corpo, via = p.dist > this.Q.cose || p.rif.stato !== 'festa' && p.lasciate !== false; p.vista = !via; const testa = p.dist > this.Q.cose * 2.6; for (const q of p.cose) {   // il casco resta in testa anche a chi scappa
       if (q.lato === 'X') { if (via) this.cose.nascondi(q.h); continue }
-      if ((q.lato === 'T' ? testa : via) || q.tipo === 'palla' && !c.palla) { if (q.tipo === 'palla' && q.era && !via) this.lancia(p, q); q.era = false; this.cose.nascondi(q.h); continue } q.era = true
-      if (q.lato === 'T') { const P = c.posa, i = K.INDICE.Head, e = M.elements, [su, k] = p.capo ??= misuraCapo(p.spec.forma), h = q.tipo === 'cuffie' ? q.dopo ?? .09 : su; P.punto(HERO, i, 0, h, .01 * k); P.punto(VA, i, k, h, .01 * k); P.punto(VB, i, 0, k + h, .01 * k); e[0] = VA.x - HERO.x; e[1] = VA.y - HERO.y; e[2] = VA.z - HERO.z; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = (e[1] * e[6] - e[2] * e[5]) / (k * c.k); e[9] = (e[2] * e[4] - e[0] * e[6]) / (k * c.k); e[10] = (e[0] * e[5] - e[1] * e[4]) / (k * c.k); e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 } else this.presa(p, q.lato, M, FUORI[q.tipo] ?? .03, LUNGO[q.tipo] ?? .088)
+      if ((q.lato === 'T' || q.lato === 'Z' ? testa : via) || q.tipo === 'palla' && !c.palla) { if (q.tipo === 'palla' && q.era && !via) this.lancia(p, q); q.era = false; this.cose.nascondi(q.h); continue } q.era = true
+      if (q.lato === 'Z') { const P = c.posa, i = K.INDICE.Spine2, e = M.elements, [kx, kz] = p.schiena ??= misuraSchiena(p.spec.forma); P.punto(HERO, i, 0, 0, 0); P.punto(VA, i, 1, 0, 0); P.punto(VB, i, 0, 1, 0); P.punto(V, i, 0, 0, 1)
+        e[0] = (VA.x - HERO.x) * kx; e[1] = (VA.y - HERO.y) * kx; e[2] = (VA.z - HERO.z) * kx; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = (V.x - HERO.x) * kz; e[9] = (V.y - HERO.y) * kz; e[10] = (V.z - HERO.z) * kz; e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 }
+      else if (q.lato === 'T') { const P = c.posa, i = K.INDICE.Head, e = M.elements, [su, k] = p.capo ??= misuraCapo(p.spec.forma), h = q.tipo === 'cuffie' ? q.dopo ?? .09 : su; P.punto(HERO, i, 0, h, .01 * k); P.punto(VA, i, k, h, .01 * k); P.punto(VB, i, 0, k + h, .01 * k); e[0] = VA.x - HERO.x; e[1] = VA.y - HERO.y; e[2] = VA.z - HERO.z; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = (e[1] * e[6] - e[2] * e[5]) / (k * c.k); e[9] = (e[2] * e[4] - e[0] * e[6]) / (k * c.k); e[10] = (e[0] * e[5] - e[1] * e[4]) / (k * c.k); e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 } else this.presa(p, q.lato, M, FUORI[q.tipo] ?? .03, LUNGO[q.tipo] ?? .088)
       const pieno = /boccale|bombardino|vino|grappino/.test(q.tipo) ? p.pieno : 1; if (pieno < 1 || p.m.bicchiere >= 0) { const alza = M.elements[5] / c.k; if (alza < .72 && c.X[B.tx] < 0) { p.pieno -= dt * .10; if (p.pieno < .12) p.pieno = 1 } const vel = Math.hypot(M.elements[12] - (q.x ?? M.elements[12]), M.elements[13] - (q.y ?? M.elements[13]), M.elements[14] - (q.z ?? M.elements[14])) / Math.max(dt, .008); if (vel > 1.5 && p.dist < 14 && Math.random() < .3) { V.set(M.elements[12], M.elements[13] + .07, M.elements[14]).applyMatrix4(g.G.matrixWorld); this.schizzi.butta(V.x, V.y, V.z, (Math.random() - .5) * .9, .7 + Math.random() * .8, (Math.random() - .5) * .9, Math.random() < .5 ? '#fff4dc' : '#e0a040', .005 + Math.random() * .004, V.y - 1.1) } q.x = M.elements[12]; q.y = M.elements[13]; q.z = M.elements[14] }
-      this.cose.metti(q.h, I4.multiplyMatrices(g.G.matrixWorld, M), pieno, q.lato === 'T' && p.dist > this.Q.casco * (q.h.banda ? 1 : 1.15))
+      this.cose.metti(q.h, I4.multiplyMatrices(g.G.matrixWorld, M), pieno, (q.lato === 'T' || q.lato === 'Z') && p.dist > this.Q.casco * (q.h.banda ? 1 : 1.15))
     }
   }
   lancia(p, q) { const g = p.gruppo, a = p.corpo.giro + g.angolo; p.corpo.posa.punto(VA, 'R_Hand', 0, 0, 0); this.nelMondo(g, VA); this.schizzi.butta(V.x, V.y, V.z, Math.sin(a) * 6, 2.6, Math.cos(a) * 6, '#f6f9fd', .045, V.y - 1.0, 2) }

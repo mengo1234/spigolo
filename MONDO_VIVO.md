@@ -68,7 +68,7 @@ Basta **una** delle due strade: chiamare `persone.butta(rif, …)`, oppure manda
 
 **Movimenti** (`src/movimenti.js`): `AZIONI[fa](corpo, t, m)` scrive i bersagli, `corpo.quadro(dt, riga)` li insegue con molle, tiene i piedi piantati e porta le mani dove servono. Ci sono `sta`, `parla`, `beve`, `balla`, `siede` (`fa2`: `mangia`, `canta`, `dorme`, `batte`, `scarponi`), `abbraccio`, `trenino`, `brinda`, `scigrappa`, `instabile`, `selfie`, `fuma`, `scalda`, `sdraio`, `vassoio`, `dj`, `fisa`, `bagno`, `male`, `trema`, `angelo`, `gioca`, `paura`. Una recita tutta sua passa da `recita(p, dt, persone)` (esempi in `src/follie.js`).
 
-**Caschi**: solo a chi ha i capelli che ci stanno dentro (`spec.casco`); ricci, lunghi e coda portano la fascetta. I modelli sono quelli di `src/caschi.js`, scelti in `IN_TESTA` (`src/persone-cose.js`) con due finezze (vicino, lontano: `casco` e `caschi` in `QUALITA`); `prove/volti.mjs` controlla che testa e capelli ci stiano dentro.
+**Caschi**: solo a chi ha i capelli che ci stanno dentro (`spec.casco`); ricci, lunghi e coda portano la fascetta. I modelli sono quelli di `src/caschi.js`, scelti in `ADDOSSO` (`src/persone-cose.js`) con due finezze (vicino, lontano: `casco` e `caschi` in `QUALITA`); `prove/volti.mjs` controlla che testa e capelli ci stiano dentro.
 
 **Livelli**: tutti i numeri (quante persone intere, a che distanza cambiano, ogni quanto si muovono, ombre, trame, invitati in più) stanno in `QUALITA` di `src/persone.js`: `leggera`, `media`, `alta`, `ultra`. `persone.qualita('alta')` li cambia mentre si gioca; se c'è `src/qualita.js` si usa il suo `ora.gente` e si ascolta `suCambio`. Le stoffe a 2048 (`public/gente/alta`, 2,9 MB) le scarica solo `ultra` e restano fuori dalla copia per giocare senza rete.
 
