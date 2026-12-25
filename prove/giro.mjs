@@ -3,7 +3,7 @@
 import puppeteer from 'puppeteer-core'
 import { mkdirSync } from 'node:fs'
 mkdirSync('prove/uscite', { recursive: true })
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 120000, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 120000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); await p.setViewport({ width: 500, height: 800 })
 p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => /error/i.test(m.type()) && !/404/.test(m.text()) && console.log('·', m.text().slice(0, 700)))
 await p.goto('http://127.0.0.1:5410/'); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'", { timeout: 90000 })
