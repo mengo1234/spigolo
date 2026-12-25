@@ -67,7 +67,7 @@ export class Attore {
   constructor(chi) {
     this.chi = chi; this.s = new Sciatore(chi.base); this.pronto = false; this.teste = []; this.t = caso(chi.voce?.timbro ?? 1) * 40; this.viso = new Float32Array(9); this.occhi = { x: 0, y: 0 }; this.batte = 1; this.scatto = 0; this.dt = 0
     this.p = { D: dir(GIU, 1), S: dir(GIU, -1), busto: 2, spalle: 0, su: 0, no: 0, piegata: 0, piega: 8, avanti: 0, k: 0 }
-    this.s.gruppo.visible = false; this.s.gruppo.name = `attore:${chi.id}`
+    this.s.gruppo.scale.setScalar(chi.statura ?? 1); this.s.gruppo.visible = false; this.s.gruppo.name = `attore:${chi.id}`
     this.fatto = this.s.pronto.then(() => { if (!this.s.atleta) return; this.teste = daiVolto(this.s, chi); if (chi.abito) this.vesti(chi.abito); this.pronto = true })
   }
   vesti(abito) { this.s.atleta?.colora(abito); const o = this.s.testa.children.at(-1); if (this.chi.tinge && o?.material?.vertexColors) o.material.color.set(abito.berretto ?? abito.giacca) }
