@@ -37,7 +37,7 @@ export class CorpoAttore {
     for (const l of [0, 1]) { const f = K.cuciPiano([this.spec], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > 3) { await new Promise((q) => setTimeout(q, 0)); t0 = performance.now() }
       const m = new THREE.Mesh(r.value, this.casa.mat.m); m.customDepthMaterial = this.casa.mat.d; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.condivisa = m.userData.finito = true; m.visible = !l; this.maglie.push(m); this.g.add(m) }
     // della vecchia tuta resta la testa; del vecchio guanto resta il posto, dove si attaccano le cose in mano
-    const s = this.a.s; s.atleta.maglia.visible = false; for (const q of s.guanti) for (const p of [q.mano, q.polso]) for (const m of p.isMesh ? [p] : [...p.children]) m.isMesh && m.layers.disableAll()
+    const s = this.a.s; s.atleta.maglia.visible = false; s.atleta.taglio.value = 1.512; for (const q of s.guanti) for (const p of [q.mano, q.polso]) for (const m of p.isMesh ? [p] : [...p.children]) m.isMesh && m.layers.disableAll()
     s.zaino.visible = false; s.atleta.gruppo.add(this.g)
   }
   tingi(abito) {

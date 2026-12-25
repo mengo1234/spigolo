@@ -69,7 +69,7 @@ export class Atleta {
     const g = this.gruppo = new THREE.Group(), m = clone(MODELLI[tipo]); g.add(m); g.updateMatrixWorld(true)
     const B = this.B = {}; m.traverse((o) => { if (o.isBone) B[o.name] = o })
     this.tinta = { value: new THREE.Vector4(1, 0.05, 0.03, 0) }; this.scelta = { value: 0 }; this.fletti = { value: new THREE.Vector2() }; this.vento = { value: new THREE.Vector2() }
-    this.gom = { value: new THREE.Vector2() }; this.gin = { value: new THREE.Vector2() }; this.busto = { value: new THREE.Vector3() }; this.neve = { value: new THREE.Vector2() }; this.molle = { value: new THREE.Vector2() }; this.cosce = { value: [V(), V(), V(), V()] }; this.coperto = { value: 1 } // coperto: casco e mascherina in testa
+    this.gom = { value: new THREE.Vector2() }; this.gin = { value: new THREE.Vector2() }; this.busto = { value: new THREE.Vector3() }; this.neve = { value: new THREE.Vector2() }; this.molle = { value: new THREE.Vector2() }; this.cosce = { value: [V(), V(), V(), V()] }; this.coperto = { value: 1 }; this.taglio = { value: 1.548 } // coperto: casco e mascherina in testa; taglio: fin dove scende lo scaldacollo
     // pieghe vive e neve addosso
     this.completo(m, TUTE[tipo], colori) // va cucito sullo scheletro a riposo, prima di girarlo e scalarlo
     m.rotation.y = Math.PI; g.updateMatrixWorld(true)
@@ -245,15 +245,15 @@ float sopra(float a, float b){ float f=fwidth(b)+1e-6; return smoothstep(a-f, a+
     for (let i = 0; i < si.count; i++) for (let j = 0; j < 4; j++) if (/Hand|Finger/.test(S[si.getComponent(i, j)].name)) a[i] += sw.getComponent(i, j)
     o.geometry.setAttribute('mano', new THREE.BufferAttribute(a, 1))
     m.onBeforeCompile = (q) => {
-      Object.assign(q.uniforms, { uCasco: this.coperto, tinta: this.tinta, scelta: this.scelta, ...this.tinteCollo })
+      Object.assign(q.uniforms, { uCasco: this.coperto, uFondoCollo: this.taglio, tinta: this.tinta, scelta: this.scelta, ...this.tinteCollo })
       q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute float mano; uniform float uCasco; varying float vM; varying vec3 vB;' + SCIARPA)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           vM=mano; vB=position; transformed+=normal*.007*(1.-smoothstep(-.012,.004,position.y-sciarpa(position)));
           { float dentro=uCasco*smoothstep(1.585,1.64,position.y)*(1.-smoothstep(.012,.05,position.z)); // nuca e orecchie stanno dentro il casco: non devono bucarlo
             transformed.x=mix(transformed.x,clamp(transformed.x*.86,-.06,.06),dentro); transformed.z=mix(transformed.z,transformed.z*.82+.004,dentro); }`)
-      q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 tinta; uniform float scelta,uCasco; uniform vec3 cS,cL; varying float vM; varying vec3 vB;' + SCIARPA)
+      q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 tinta; uniform float scelta,uCasco,uFondoCollo; uniform vec3 cS,cL; varying float vM; varying vec3 vB;' + SCIARPA)
         .replace('#include <map_fragment>', `#include <map_fragment>
-          if(vM>.5 || vB.y<1.548) discard; // sotto il colletto non si vede pelle
+          if(vM>.5 || vB.y<uFondoCollo) discard; // sotto il colletto non si vede pelle
           float su=vB.y-sciarpa(vB), panno=1.-smoothstep(-.0012,.0012,su); // lo scaldacollo: maglina a coste, con il bordo ribattuto
           if(panno>0.){ float coste=.5+.5*sin(atan(vB.x,vB.z-.01)*150.), fine=1.-smoothstep(.3,1.,fwidth(vB.y)*900.);
             vec3 m=cS*1.25*mix(1.,.72+.4*coste,fine)*(1.-.45*(1.-smoothstep(0.,.0016,abs(su+.011)))); m=mix(m,cL*.85,(1.-smoothstep(.0012,.0022,abs(su+.017)))*.8*smoothstep(.02,.05,vB.z));
