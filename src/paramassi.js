@@ -28,7 +28,10 @@ function barriera(p, su, altezza, seme) {
   const ferri = [], pos = [], uv = [], idx = [], H = 3.1, cima = p.map(([x, z], i) => { const y = altezza(x, z), [a, b] = su[i], k = 0.5 + 0.2 * (caso(seme + i) - 0.5); return { giu: [x, y - 0.5, z], base: [x, y + 0.1, z], su: [x - a * k, y + H, z - b * k], monte: [x + a * 5.5, altezza(x + a * 5.5, z + b * 5.5), z + b * 5.5] } })
   const fra = (a, b, t, pancia) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - pancia * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]
   cima.forEach((c, i) => {
-    ferri.push([asta(c.giu, c.su, 0.075, 5), RUGGINE[i % 3]], [new THREE.BoxGeometry(0.4, 0.08, 0.4), RUGGINE[(i + 1) % 3], c.base[0], c.base[1] - 0.02, c.base[2]], [asta(c.su, c.monte, 0.012, 3), CAVO])
+    ferri.push([asta(c.giu, c.su, 0.075, 5), RUGGINE[i % 3]], [new THREE.BoxGeometry(0.4, 0.08, 0.4), RUGGINE[(i + 1) % 3], c.base[0], c.base[1] - 0.02, c.base[2]])
+    // il tirante a monte: zincato, col suo picchetto; dove il dosso lo toccherebbe non c'è, o pare una riga tirata sulla neve
+    const q = (t) => c.su.map((v, k) => v + (c.monte[k] - v) * t), libero = [0.6, 0.75, 0.88].every((t) => { const [x, y, z] = q(t); return y - altezza(x, z) > (1 - t) * 1.5 })
+    if (libero) { const [mx, my, mz] = c.monte; ferri.push([asta(c.su, [mx, my + 0.12, mz], 0.011, 3), ZINCO], [asta([mx, my - 0.3, mz], [mx + (mx - c.su[0]) * 0.04, my + 0.38, mz + (mz - c.su[2]) * 0.04], 0.035, 5), RUGGINE[i % 3]]) }
     if (!i) return
     const d = cima[i - 1], L = Math.hypot(c.base[0] - d.base[0], c.base[2] - d.base[2]), v = pos.length / 3, gonfia = 0.1 + 0.35 * caso(seme + i * 3)
     for (let k = 0; k <= 4; k++) { const t = k / 4, a = fra(d.su, c.su, t, 0.22), b = fra(d.base, c.base, t, 0), m = fra(a, b, 0.62, 0), q = gonfia * 4 * t * (1 - t), [sx, sz] = su[i]; b[1] = altezza(b[0], b[2]) + 0.08; pos.push(...a, m[0] - sx * q, m[1], m[2] - sz * q, ...b); for (const h of [0, 0.62, 1]) uv.push(t * L / 0.62, h * H / 0.62) }
