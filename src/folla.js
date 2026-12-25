@@ -15,7 +15,7 @@ const caso = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return
 
 // ───────── L'atlante: 1024×1024, riquadri [x, y, larghezza, altezza] dall'alto
 const LATO = 1024
-const Q = { giacca: [0, 256, 512, 256], piuma: [512, 256, 512, 256], manica: [0, 512, 256, 256], gamba: [256, 512, 256, 256], lente: [512, 512, 256, 128], casco: [768, 512, 256, 256], sci: [0, 768, 512, 64], tavola: [512, 768, 512, 128], scarpa: [0, 896, 256, 128], bianco: [980, 980, 32, 32] }
+const Q = { giacca: [0, 256, 512, 256], piuma: [512, 256, 512, 256], manica: [0, 512, 256, 256], gamba: [256, 512, 256, 256], lente: [512, 512, 256, 128], casco: [768, 512, 256, 256], sci: [0, 768, 512, 64], tavola: [512, 768, 512, 128], scarpa: [0, 896, 256, 128], zaino: [256, 896, 512, 128], spallaccio: [512, 640, 256, 128], bianco: [980, 980, 32, 32] }
 /** Da coordinate 0..1 dentro un riquadro (v in su) a quelle della texture. */
 const uvQ = (q, u, v) => [(q[0] + 2 + u * (q[2] - 4)) / LATO, 1 - (q[1] + 2 + (1 - v) * (q[3] - 4)) / LATO]
 const BIANCO = uvQ(Q.bianco, 0.5, 0.5)
@@ -53,6 +53,13 @@ function disegnaAtlante(x, visi) {
   dentro(Q.casco, (w, h) => { x.fillStyle = '#f6f6f6'; x.fillRect(0, 0, w, h); const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(0.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.24)'); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) riga([caso(i) * w, caso(i + 60) * h, caso(i) * w + 14 * caso(i + 9), caso(i + 60) * h + 6], 1, 'rgba(0,0,0,.12)') })
   dentro(Q.sci, (w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = '#1d2229'; x.beginPath(); x.moveTo(w * 0.56, 0); x.lineTo(w * 0.66, 0); x.lineTo(w * 0.6, h); x.lineTo(w * 0.5, h); x.fill(); x.fillRect(0, 0, w * 0.06, h); x.fillStyle = '#c8c8c8'; x.fillRect(w * 0.68, 0, w * 0.03, h); x.fillRect(w * 0.73, 0, w * 0.012, h); x.fillStyle = '#20252c'; x.font = 'italic 800 40px "Barlow Condensed", sans-serif'; x.textBaseline = 'middle'; x.fillText('VETTA 8.1', w * 0.12, h / 2); x.fillStyle = '#fff'; x.fillText('GS', w * 0.8, h / 2) })
   dentro(Q.tavola, (w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); for (let i = 0; i < 9; i++) { x.fillStyle = i % 2 ? '#2a2f37' : '#c9c9c9'; x.beginPath(); x.moveTo(w * (0.08 + i * 0.05), 0); x.lineTo(w * (0.14 + i * 0.05), h / 2); x.lineTo(w * (0.08 + i * 0.05), h); x.lineTo(w * (0.105 + i * 0.05), h); x.lineTo(w * (0.165 + i * 0.05), h / 2); x.lineTo(w * (0.105 + i * 0.05), 0); x.fill() } x.fillStyle = '#1d2229'; x.beginPath(); x.arc(w * 0.76, h / 2, h * 0.3, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(w * 0.73, h * 0.62); x.lineTo(w * 0.76, h * 0.3); x.lineTo(w * 0.79, h * 0.62); x.fill() })
+  dentro(Q.zaino, (w, h) => { // il sacco srotolato: i fianchi ai lati, in mezzo la tasca con la rete, le cuciture e il marchio inventato
+    x.fillStyle = '#f2f2f2'; x.fillRect(0, 0, w, h); pieghe(w, h, 34, 41); const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,.25)'); g.addColorStop(0.7, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.3)'); x.fillStyle = g; x.fillRect(0, 0, w, h)
+    for (const s of [-1, 1]) { const u = w * (0.5 + s * 0.235); riga([u, h * 0.2, u, h * 0.93], 5, 'rgba(0,0,0,.42)'); x.setLineDash([4, 3]); riga([u - s * 7, h * 0.22, u - s * 7, h * 0.9], 1.3, 'rgba(255,255,255,.9)'); x.setLineDash([]); riga([w * (0.5 + s * 0.40), h * 0.08, w * (0.5 + s * 0.41), h * 0.92], 2, 'rgba(0,0,0,.28)'); x.fillStyle = 'rgba(0,0,0,.42)'; x.fillRect(w * (0.5 + s * 0.385) - 34, h * 0.68, 68, h * 0.24); riga([w * (0.5 + s * 0.385) - 34, h * 0.68, w * (0.5 + s * 0.385) + 34, h * 0.68], 4, '#f8f8f8') }
+    x.save(); x.beginPath(); x.rect(w * 0.27, h * 0.66, w * 0.46, h * 0.24); x.clip(); for (let i = -4; i < 40; i++) { riga([w * 0.27 + i * 9, h * 0.62, w * 0.27 + i * 9 + 34, h * 0.92], 2, 'rgba(10,12,15,.75)'); riga([w * 0.27 + i * 9 + 34, h * 0.62, w * 0.27 + i * 9, h * 0.92], 2, 'rgba(10,12,15,.75)') } x.restore(); riga([w * 0.27, h * 0.66, w * 0.73, h * 0.66], 4, '#2a2d31')
+    x.fillStyle = 'rgba(20,22,26,.85)'; x.fillRect(w * 0.42, h * 0.33, w * 0.16, h * 0.19); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(w * 0.438, h * 0.48); x.lineTo(w * 0.479, h * 0.37); x.lineTo(w * 0.503, h * 0.43); x.lineTo(w * 0.523, h * 0.39); x.lineTo(w * 0.562, h * 0.48); x.fill()
+  })
+  dentro(Q.spallaccio, (w, h) => { x.fillStyle = '#ececec'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(0,0,0,.62)'; x.fillRect(w * 0.38, 0, w * 0.24, h); for (let i = 0; i < 7; i++) { x.fillStyle = '#0c0d10'; x.fillRect(w * 0.35, h * (0.08 + i * 0.13), w * 0.3, 4) } for (const u of [0.09, 0.91]) { x.setLineDash([5, 4]); riga([w * u, 0, w * u, h], 3, 'rgba(0,0,0,.55)'); x.setLineDash([]) } pieghe(w, h, 10, 71) })
   dentro(Q.scarpa, (w, h) => { x.fillStyle = '#eee'; x.fillRect(0, 0, w, h); for (const v of [0.18, 0.44, 0.72]) { riga([0, h * v, w, h * v], 9, '#4a4a4a'); riga([0, h * v - 2, w, h * v - 2], 2, '#ddd') } })
   // quattro visi: due volti, uno truccato, uno con la barba; gli occhi si dipingono nelle orbite
   const [vx, vy, vw, vh] = RITAGLIO
@@ -298,12 +305,21 @@ function tagliBusto(lod) {
 }
 // a che fascia appartiene ogni intervallo di anelli (0 orlo, 1 pancia, 2 fascia, 3 petto, 4 filetto, 5 carré)
 const BANDE_BUSTO = [[0, 1, 1, 1, 2, 3, 4, 5, 5, 5, 5], [0, 1, 2, 3, 4, 5, 5], [1, 1, 2, 3, 5]]
+const linee = new WeakMap()
+/** Il busto di questa posa: la linea di mezzo, il lato e i raggi a ogni quota t e angolo a (−π/2 = schiena, π/2 = petto). */
+function lineaBusto(J, C) {
+  let L = linee.get(J); if (L) return L
+  const centro = spezzata(J.anca.clone().addScaledVector(J.su, J.seduto ? -0.01 : C.largo > 1 ? -0.11 : -0.06), J.anca.clone().addScaledVector(J.su, 0.18), J.petto.clone().addScaledVector(J.su, 0.085), 0.16)
+  const assi = (t) => J.assB.clone().lerp(J.sx, limita((t - 0.15) / 0.6, 0, 1)).normalize()
+  const raggi = (t, a) => { const [rx, rz] = tab(BUSTO, t), g = 1 + (C.piuma && t < 0.93 ? 0.085 * Math.abs(Math.sin(t * 7 * Math.PI)) + 0.02 : 0), l = t < 0.6 ? C.largo : 1 + (C.largo - 1) * 0.5, petto = C.donna && Math.sin(a) > 0 ? 0.018 * Math.exp(-(((t - 0.66) / 0.1) ** 2)) * Math.sin(a) : 0; return [rx * g * l * (C.donna ? 0.94 : 1), rz * g * l + petto] }
+  /** Il punto della giacca a quota t e angolo a, spostato di e verso fuori. */
+  const punto = (t, a, e = 0) => { const u = centro(Math.min(1, t + 0.04)).sub(centro(Math.max(0, t - 0.04))).normalize(), x = assi(t); x.addScaledVector(u, -x.dot(u)).normalize(); const f = V().crossVectors(x, u), [rx, rz] = raggi(t, a); return centro(t).addScaledVector(x, Math.cos(a) * (rx + e)).addScaledVector(f, Math.sin(a) * (rz + e)) }
+  linee.set(J, (L = { centro, assi, raggi, punto })); return L
+}
 function busto(B, J, C, lod) {
-  const P = spezzata(J.anca.clone().addScaledVector(J.su, J.seduto ? -0.01 : C.largo > 1 ? -0.11 : -0.06), J.anca.clone().addScaledVector(J.su, 0.18), J.petto.clone().addScaledVector(J.su, 0.085), 0.16)
-  const lati = [18, 10, 6][lod], tagli = tagliBusto(lod), bande = BANDE_BUSTO[lod]
+  const L = lineaBusto(J, C), lati = [18, 10, 6][lod], tagli = tagliBusto(lod), bande = BANDE_BUSTO[lod]
   tubo(B, {
-    tagli, lati, centro: P, assi: (t) => J.assB.clone().lerp(J.sx, limita((t - 0.15) / 0.6, 0, 1)).normalize(),
-    raggi: (t, a) => { const [rx, rz] = tab(BUSTO, t), g = 1 + (C.piuma && t < 0.93 ? 0.085 * Math.abs(Math.sin(t * 7 * Math.PI)) + 0.02 : 0), l = t < 0.6 ? C.largo : 1 + (C.largo - 1) * 0.5, petto = C.donna && Math.sin(a) > 0 ? 0.018 * Math.exp(-(((t - 0.66) / 0.1) ** 2)) * Math.sin(a) : 0; return [rx * g * l * (C.donna ? 0.94 : 1), rz * g * l + petto] },
+    tagli, lati, centro: L.centro, assi: L.assi, raggi: L.raggi,
     // di fianco (le due colonne ai lati) la fantasia può cambiare colore
     zona: (i, j) => { const a = -Math.PI / 2 + (j + 0.5) / lati * Math.PI * 2; return Z('busto', bande[i] * 2 + (Math.abs(Math.cos(a)) > 0.86 ? 1 : 0)) },
     uv: (u, t) => uvQ(C.piuma ? Q.piuma : Q.giacca, u, t),
@@ -397,6 +413,42 @@ function boccale(B, J, b, lod) {
   scatola(B, c.clone().addScaledVector(su, -0.005).addScaledVector(lato, 0.1), 0.016, 0.096, 0.016, null, Z('boccale', 1), 1)
 }
 
+// Gli zaini della gente: gli stessi modelli di src/zaini.js, in piccolo. Ogni fila: quota, larghezza, spessore.
+const SACCHI = {
+  cresta: { alto: 0.44, w: 0.132, d: 0.150, file: [[0, 0.5, 0.3], [0.03, 0.86, 0.78], [0.13, 1, 1], [0.24, 1, 1.02], [0.42, 1, 1], [0.62, 0.98, 0.92], [0.77, 0.95, 0.80], [0.90, 0.84, 0.60], [0.97, 0.62, 0.36], [1, 0.3, 0.14]], tasca: [2, 6] },
+  vetta: { alto: 0.49, w: 0.136, d: 0.160, file: [[0, 0.5, 0.3], [0.03, 0.86, 0.80], [0.12, 1, 1], [0.24, 1, 1.02], [0.52, 0.98, 0.98], [0.76, 0.95, 0.86], [0.78, 1.06, 1.02], [0.90, 1.06, 1.0], [0.98, 0.84, 0.74], [1, 0.4, 0.3]], tasca: [2, 4], cappuccio: 6 },
+  lampo: { alto: 0.39, w: 0.118, d: 0.108, file: [[0, 0.5, 0.3], [0.03, 0.86, 0.80], [0.13, 1, 1], [0.30, 1, 1.02], [0.52, 0.98, 0.98], [0.70, 0.95, 0.88], [0.84, 0.88, 0.70], [0.93, 0.74, 0.50], [0.98, 0.52, 0.28], [1, 0.3, 0.14]], tasca: [3, 5] },
+}
+function zaino(B, J, C, lod) {
+  const S = SACCHI[C.zaino] ?? SACCHI.cresta, L = lineaBusto(J, C), q = verso(J.su, J.fr), dietro = L.punto(0.60, -Math.PI / 2, -0.004), giu = L.punto(0.20, -Math.PI / 2, 0).sub(J.petto).dot(J.su), base = J.petto.clone().addScaledVector(J.su, giu + 0.02), dz = dietro.clone().sub(J.petto).dot(J.fr)
+  const file = lod === 0 ? S.file.map((_, i) => i) : lod === 1 ? [0, 1, 2, 4, 6, 7, 9] : [0, 1, 6, 9], m = [16, 10, 6][lod], e = (x, k) => Math.sign(x) * Math.abs(x) ** k
+  const angoli = lod === 0 ? [0.5, 0.56, 0.63, 0.70, 0.735, 0.77, 0.86, 0.94, 1] : lod === 1 ? [0.5, 0.62, 0.735, 0.86, 1] : [0.5, 0.68, 1] // mezzo giro fitto dove la tasca fa lo spigolo; davanti alla schiena è piatto
+  const giro = [...angoli.map((x) => (x - 0.5) * 2 * Math.PI - Math.PI), 0.45], nj = giro.length // da −π (fianco) per −π/2 (fuori) a 0 (l'altro fianco), poi si chiude contro la schiena
+  const lungo = [0]; for (let j = 1; j < angoli.length; j++) { const p = (a) => [e(Math.cos(a), 0.55) * S.w, e(Math.max(0, -Math.sin(a)), 0.7) * S.d], A = p(giro[j - 1]), Z_ = p(giro[j]); lungo.push(lungo[j - 1] + Math.hypot(A[0] - Z_[0], A[1] - Z_[1])) }
+  griglia(B, file.length - 1, nj, (i, j, v) => {
+    const [y, w, d] = S.file[file[i]], a = giro[j % nj], k = S.tasca, f = file[i], fuori = Math.max(0, -Math.sin(a)), gonfia = f >= k[0] && f <= k[1] && fuori > 0.62 ? 0.018 : 0
+    v.set(e(Math.cos(a), 0.55) * S.w * w, y * S.alto, a > 0 ? 0.012 : -(e(fuori, 0.7) * S.d * d + gonfia)); if (a > 0) v.x = S.w * w * 0.5
+    v.applyQuaternion(q).add(base).addScaledVector(J.fr, dz)
+  }, (i, j) => { const f = file[i], a = (giro[j % nj] + giro[Math.min(nj - 1, j + 1)]) / 2; return Z('zaino', f < 1 ? 2 : f >= (S.cappuccio ?? 99) ? 1 : f >= S.tasca[0] && f < S.tasca[1] && -Math.sin(a) > 0.62 ? 1 : 0) }, (i, j) => uvQ(Q.zaino, j < angoli.length ? 1 - lungo[j] / lungo.at(-1) : j === nj ? 1 : 0, S.file[file[i]][0]))
+  if (lod === 2) return
+  /** Una cinghia stesa sulla giacca: punti [t, angolo], larga w, alta h. */
+  const cinghia = (punti, n, w, h, zona) => {
+    const c = new THREE.CatmullRomCurve3(punti.map(([t, a]) => V(t, a, 0))), R = Array.from({ length: n + 1 }, (_, i) => { const u = c.getPoint(i / n); return [L.punto(u.x, u.y), u] })
+    griglia(B, n, 3, (i, j, v) => { const [p, u] = R[i], T = R[Math.min(n, i + 1)][0].clone().sub(R[Math.max(0, i - 1)][0]).normalize(), N = L.punto(u.x, u.y, 0.02).sub(p).normalize(); if (u.x > 0.9) N.addScaledVector(J.su, (u.x - 0.9) * 14).normalize(); const W = V().crossVectors(N, T).normalize(); v.copy(p).addScaledVector(W, (j < 2 ? -1 : 1) * w / 2 * (j === 0 || j === 3 ? 1 : 0.72)).addScaledVector(N, j === 0 || j === 3 ? -0.003 : h) }, zona, zona === Z('zaino', 0) ? (i, j) => uvQ(Q.spallaccio, [0, 0.14, 0.86, 1][j], i / n) : null, 0, false)
+  }
+  const G = Math.PI / 2
+  for (const l of [-1, 1]) {
+    cinghia([[0.80, -G + l * 0.42], [0.925, -G + l * 0.62], [0.955, l > 0 ? 0 : -Math.PI], [0.90, -G + l * (Math.PI - 0.80)], [0.76, -G + l * (Math.PI - 0.62)], [0.60, -G + l * (Math.PI - 0.66)], [0.47, -G + l * (Math.PI - 0.86)]], lod ? 6 : 14, 0.056, 0.014, Z('zaino', 0))
+    cinghia([[0.47, -G + l * (Math.PI - 0.86)], [0.40, -G + l * 1.75], [0.34, -G + l * 1.1], [0.30, -G + l * 0.7]], lod ? 3 : 7, 0.022, 0.004, Z('zaino', 2))
+    if (!lod) for (const y of [0.32, 0.66]) { const x = l * S.w, p = (z, o) => V(x * 0.99 + l * o, y * S.alto, z).applyQuaternion(q).add(base).addScaledVector(J.fr, dz); scatola(B, p(-S.d * 0.52, 0.004), 0.008, 0.020, S.d * 0.62, q, Z('zaino', 2), 0.3); scatola(B, p(-S.d * 0.60, 0.008), 0.012, 0.027, 0.036, q, Z('zaino', 2), 0.6) }
+  }
+  if (lod) return
+  cinghia([[0.68, G + 0.62], [0.67, G], [0.68, G - 0.62]].reverse(), 5, 0.020, 0.005, Z('zaino', 2)); { const p = L.punto(0.67, G, 0.007); scatola(B, p, 0.036, 0.024, 0.010, q, Z('zaino', 3), 0.6) } // sul petto, con la fibbia
+  if (C.zaino !== 'lampo') { cinghia([[0.215, -0.9], [0.20, 0], [0.195, 0.8], [0.19, G]], 9, 0.036, 0.007, Z('zaino', 2)); cinghia([[0.19, G], [0.195, Math.PI - 0.8], [0.20, Math.PI], [0.215, Math.PI + 0.9]], 9, 0.036, 0.007, Z('zaino', 2)); scatola(B, L.punto(0.19, G, 0.008), 0.050, 0.034, 0.012, q, Z('zaino', 2), 0.6) }
+  const su = S.alto * 0.985, man = (x, y, z) => V(x, y, z).applyQuaternion(q).add(base).addScaledVector(J.fr, dz); scatola(B, man(0, su + 0.016, -0.022), 0.072, 0.008, 0.016, q, Z('zaino', 2)); for (const l of [-1, 1]) scatola(B, man(l * 0.034, su + 0.002, -0.022), 0.008, 0.032, 0.016, q, Z('zaino', 2))
+  for (const l of [-1, 1]) { const f = S.file[S.tasca[1]], y = f[0] * S.alto + 0.006; scatola(B, man(l * 0.03, y, -(S.d * f[2] + 0.017)), 0.058, 0.010, 0.006, q, Z('zaino', 2), 0.3) } scatola(B, man(0.062, S.file[S.tasca[1]][0] * S.alto - 0.008, -(S.d * S.file[S.tasca[1]][2] + 0.016)), 0.006, 0.024, 0.006, q, Z('zaino', 3)) // cerniera e tirante
+}
+
 /** Dalla posa risolta a tutti i pezzi. */
 function figura(B, J, C, lod) {
   busto(B, J, C, lod)
@@ -404,10 +456,7 @@ function figura(B, J, C, lod) {
   tubo(B, { tagli: [0, 1 / 3, 2 / 3, 1], lati: [12, 8, 4][lod], centro: (t) => { const k = Math.min(2, t * 3 | 0); return bac[k].clone().lerp(bac[k + 1], t * 3 - k) }, assi: J.assB.clone().add(V(0, 0.001, 0)), raggi: (t) => { const [a, b] = tab([[0, 0.05, 0.04], [0.33, 0.125, 0.09], [0.66, 0.152, 0.112], [1, 0.14, 0.11]], t), k = C.largo; return [a * k, b * k] }, zona: Z('gamba') })
   for (const i of [0, 1]) { gamba(B, J, C, i, lod); braccio(B, J, C, i, lod); scarpa(B, J, C, i, lod) }
   testaCompleta(B, J, C, lod)
-  if (C.zaino && !J.senzaZaino) {
-    const c = J.petto.clone().addScaledVector(J.su, -0.15).addScaledVector(J.fr, -0.165), q = verso(J.su, J.fr), n = [6, 4, 2][lod], m = [10, 8, 4][lod]
-    griglia(B, n, m, (i, j, v) => { const b = -Math.PI / 2 + i / n * Math.PI, a = -Math.PI / 2 + j / m * Math.PI * 2, e = (x, k) => Math.sign(x) * Math.abs(x) ** k; v.set(e(Math.cos(b), 0.5) * e(Math.cos(a), 0.5) * 0.13, e(Math.sin(b), 0.6) * 0.18, e(Math.cos(b), 0.5) * e(Math.sin(a), 0.6) * 0.078).applyQuaternion(q).add(c) }, (i) => Z('zaino', i === 2 ? 1 : 0), null)
-  }
+  if (C.zaino && !J.senzaZaino) zaino(B, J, C, lod)
   J.sci?.forEach((s) => s && sci(B, s.p, s.q, lod, C.bimbo ? 0.94 : 1))
   J.bastoni?.forEach((b) => b && bastone(B, b.p, b.d, lod))
   if (J.tavola) {
@@ -568,9 +617,9 @@ function cadutaSci(t) {
 
 // ───────── Le persone: corporature (cambiano la forma) e vestiti (cambiano i colori)
 const CORPI = [
-  { casco: 'monte', maschera: 'giu', occhiali: 'cilindro' }, { casco: 'bosco', maschera: 'su', occhiali: 'sfera', zaino: true }, { casco: 'parco', maschera: 'giu', occhiali: 'aperta', capelli: 'coda', donna: true }, { berretto: true, maschera: 'occhiali' },
+  { casco: 'monte', maschera: 'giu', occhiali: 'cilindro' }, { casco: 'bosco', maschera: 'su', occhiali: 'sfera', zaino: 'cresta' }, { casco: 'parco', maschera: 'giu', occhiali: 'aperta', capelli: 'coda', donna: true }, { berretto: true, maschera: 'occhiali' },
   { casco: 'gara', maschera: 'giu', occhiali: 'gara', sciarpa: true }, { casco: 'visiera', piuma: true, capelli: 'lunghi', donna: true }, { casco: 'bimbo', maschera: 'giu', occhiali: 'cilindro', bimbo: true }, { berretto: true, maschera: 'su', occhiali: 'sfera', capelli: 'lunghi', donna: true, piuma: true },
-  { casco: 'parco', maschera: 'giu', occhiali: 'calamita', largo: 1.12, tavola: true }, { casco: 'bosco', maschera: 'giu', occhiali: 'sopra', zaino: true, largo: 1.12, sciarpa: true, tavola: true },
+  { casco: 'parco', maschera: 'giu', occhiali: 'calamita', largo: 1.12, tavola: true }, { casco: 'bosco', maschera: 'giu', occhiali: 'sopra', zaino: 'lampo', largo: 1.12, sciarpa: true, tavola: true },
 ].map((c) => ({ largo: 1, ...c }))
 const GIACCHE = ['#d62828', '#1565c0', '#00a3a8', '#f26b1d', '#f4f6f8', '#23272e', '#7b2d8e', '#2e8b45', '#f2b90f', '#d81b73', '#8fcf2a', '#5bb6e8', '#8a1c2c', '#9aa3ad', '#163a6b', '#ff5a5f']
 const SECONDI = ['#14181f', '#f4f6f8', '#14181f', '#1d2a44', '#d62828', '#f26b1d', '#f4f6f8', '#f2e205', '#14181f', '#40c4ff', '#23272e', '#163a6b', '#e9c46a', '#1565c0', '#f26b1d', '#f4f6f8']
@@ -582,6 +631,7 @@ const CAPELLI = ['#3a2416', '#8a5a2b', '#1a1512', '#c9a15a', '#6e2d17', '#4a3426
 const PELLE = new Map()
 const pelle = (k) => { let c = PELLE.get(k); if (!c) PELLE.set(k, (c = new THREE.Color().setRGB(...k))); return c }
 const scegli = (l, n) => l[Math.floor(caso(n) * l.length) % l.length]
+const ZAINI_GENTE = [['#243444', '#e8791a', '#ffb02e'], ['#2f4a38', '#c9a24a', '#ff7a1a'], ['#1f7fae', '#dfe8ee', '#ffd23a'], ['#23262e', '#6a3cb0', '#3fe0c8'], ['#d9a21c', '#20242b', '#d8431c'], ['#8f1a20', '#2a2e35', '#f4f6f8'], ['#4a5058', '#23272d', '#8fcf2a'], ['#1d6a63', '#0f3b3a', '#ffb02e']] // sacco, tasca, dettagli
 const VESTITI = new Map()
 /** Chi è la persona numero i: corporatura, colori, fantasia, viso. Sempre la stessa per lo stesso numero. */
 function vestito(i) {
@@ -630,7 +680,7 @@ function tinta(P, zona) {
     case PARTE.bastone: return colore(k === 0 ? '#aeb6bf' : '#16191e')
     case PARTE.capelli: return colore(P.capelli)
     case PARTE.sciarpa: return colore(P.posa % 2 ? '#1b1f26' : B)
-    case PARTE.zaino: return k ? colore(B) : scuro(A === '#f4f6f8' ? '#3a4048' : A, 0.42)
+    case PARTE.zaino: { const c = ZAINI_GENTE[(P.posa * 5 + P.corpo * 3 + P.fantasia) % ZAINI_GENTE.length]; return colore(k === 2 ? '#16191e' : c[k === 3 ? 2 : k]) }
     case PARTE.tazza: return colore(P.posa % 2 ? '#f4f2ec' : '#b8202a')
     case PARTE.tavola: return colore(k === 0 ? P.sci : '#15181d')
     case PARTE.birra: return colore('#d98a0b')
@@ -664,7 +714,7 @@ function vesti(da, P) {
   g.setIndex(da.index); for (const n of ['position', 'normal', 'uv', 'lucido']) g.setAttribute(n, da.attributes[n])
   if (P.viso) { const uv = da.attributes.uv.clone(); for (let i = 0; i < Zs.length; i++) if (Zs[i] >> 6 === PARTE.viso) uv.setX(i, uv.getX(i) + P.viso * 0.25); g.setAttribute('uv', uv) }
   for (let i = 0; i < Zs.length; i++) { const c = tinta(P, Zs[i]); C[i * 3] = c.r; C[i * 3 + 1] = c.g; C[i * 3 + 2] = c.b }
-  g.setAttribute('color', new THREE.BufferAttribute(C, 3))
+  g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.userData.zone = Zs
   return g
 }
 
@@ -801,7 +851,7 @@ export const CAMMINATORI = [{ corpo: 0, chi: 17, sci: true }, { corpo: 2, chi: 3
 
 // ───────── Colori per persona senza copiare la maglia: in GPU le mosse sono una texture per geometria, quindi la geometria
 // è una per corporatura e i colori arrivano da una tavolozza nel materiale (uno a persona, tutti con lo stesso programma).
-const ZONE = [['busto', 12], ['braccio', 5], ['gamba', 8], ['viso', 1], ['casco', 6], ['maschera', 4], ['berretto', 3], ['guanto', 2], ['scarpa', 2], ['sci', 3], ['bastone', 2], ['capelli', 1], ['sciarpa', 1], ['zaino', 2], ['tazza', 1], ['tavola', 3], ['collo', 1], ['boccale', 2], ['birra', 1]]
+const ZONE = [['busto', 12], ['braccio', 5], ['gamba', 8], ['viso', 1], ['casco', 6], ['maschera', 4], ['berretto', 3], ['guanto', 2], ['scarpa', 2], ['sci', 3], ['bastone', 2], ['capelli', 1], ['sciarpa', 1], ['zaino', 4], ['tazza', 1], ['tavola', 3], ['collo', 1], ['boccale', 2], ['birra', 1]]
   .flatMap(([parte, n]) => Array.from({ length: n }, (_, k) => Z(parte, k)))
 const INDICE = new Map(ZONE.map((z, i) => [z, i]))
 /** Aggiunge alla geometria (una volta) l'indice di tavolozza di ogni vertice. */
@@ -950,7 +1000,7 @@ export function folla() {
       const k = `${n}:${lod}`
       let g = passi.get(k)
       if (!g) {
-        const q = CAMMINATORI[n], da = conMosse({ ...CORPI[q.corpo], zaino: !q.sci }, mossePasso(q.sci), lod)
+        const q = CAMMINATORI[n], da = conMosse({ ...CORPI[q.corpo], zaino: !q.sci && ['cresta', 'vetta', 'lampo'][n % 3] }, mossePasso(q.sci), lod)
         g = vesti(da, vestito(q.chi)); g.morphAttributes = da.morphAttributes; g.morphTargetsRelative = true; g.boundingSphere = new THREE.Sphere(V(0, 1, 0), 1.6)
         passi.set(k, g)
       }

@@ -185,7 +185,7 @@ export class Sciatore {
   }
 
   /** Che zaino ha addosso: metti('vetta', { base: '#…' }), i tipi e i colori stanno in src/zaini.js. */
-  metti(tipo, colori) { const k = this.zaino instanceof Zaino ? this.zaino.va.pieno : 0.7; this.zaino.libera?.(); this.zaino = new Zaino(this.atleta, tipo, colori); this.zaino.riempi(k, true); this.zaino.dettaglio(this.fine ?? 0); return this.zaino }
+  metti(tipo, colori) { const k = this.zaino instanceof Zaino ? this.zaino.va.pieno : 0.7; const si = this.zaino.visible; this.zaino.libera?.(); this.zaino = new Zaino(this.atleta, tipo, colori); this.zaino.visible = si; this.zaino.riempi(k, true); this.zaino.dettaglio(this.fine ?? 0); return this.zaino }
 
   /** Che cosa ha in testa: { casco: { tipo, colori }, occhiali: { tipo, colori, dove } }. Quello che non dici resta com'è; occhiali: null li toglie. */
   acconcia(cosa = {}) {
