@@ -47,7 +47,7 @@ function cercaPosto(mondo, c, w, d) {
 }
 /** La neve che si vede: attorno alle case i piazzali battuti stanno più su del terreno vero, e chi ci sta sopra affonderebbe.
  *  Si guarda una volta, dall'alto, fra le maglie piccole lì attorno (il terreno grande lo dice già `altezza`). */
-function neveVista(mondo, q) {
+export function neveVista(mondo, q) {
   const attorno = [], palla = new THREE.Sphere(), centro = new THREE.Vector3(q.x, q.y, q.z), raggio = new THREE.Raycaster(), giu = new THREE.Vector3(0, -1, 0), da = new THREE.Vector3()
   mondo.scena.traverse((o) => {
     if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry.attributes.position) return
