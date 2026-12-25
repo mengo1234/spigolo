@@ -42,6 +42,36 @@ Il joystick manda i suoi comandi da `src/comandi.js`; quelli del corpo li manda 
 ## Animali
 `mondo.animali?.branco({ x, z, quanti })` torna `{ passo(dt), corre(x, z), attacca(), togli(), lupi }`. Se manca, chi lo chiede se la cava da solo.
 
+## Persone (feste e terrazze dei rifugi)
+`mondo.persone` c'è da quando nasce il mondo aperto (`src/persone.js`); chi lo usa si accontenta anche se manca (`mondo.persone?.…`). Tutte le quote e le misure sono in metri, nelle coordinate del mondo.
+
+Ogni persona ha un **`rif`**, un oggetto solo che resta lo stesso finché la festa esiste (non copiarlo: i suoi numeri cambiano mentre si muove):
+
+| campo | cosa dice |
+|---|---|
+| `id` | numero che non cambia mai |
+| `x, y, z` | dove ha i piedi adesso (se è sul tavolo, `y` è quella del tavolo) |
+| `r`, `alto` | cilindro da colpire: raggio (circa 0,32) e altezza sopra `y`, adesso (da seduta o a terra è più bassa) |
+| `bambino` | vero: non si mira, non si colpisce, `butta` torna sempre `false` |
+| `stato` | `'festa'`, `'paura'` (urla, si accuccia, filma, resta di sasso), `'fugge'`, `'riparo'`, `'giu'` (a terra), `'via'` (fuori scena, non si può colpire) |
+| `rifugio` | nome del rifugio |
+
+| chiamata | cosa fa |
+|---|---|
+| `persone.butta(rif, { vx, vy = 0, vz, come = 'sparo', forza = 1 })` | la persona passa alla caduta con la fisica, spinta da `vx, vy, vz` (m/s). `come`: `'sparo'`, `'palla'`, `'scontro'`, `'botto'`. Torna `true` se cade, `false` se è un bambino, è già a terra o non è in scena. Dopo un po' si rialza zoppicando (o la portano via gli amici) |
+| `persone.mira(ox, oy, oz, dx, dy, dz, lontano = 200)` | la prima persona sulla traiettoria (direzione lunga 1): `{ rif, t, x, y, z }` oppure `null`. I bambini non fermano il colpo e non tornano mai. L'oggetto è riusato: leggilo subito |
+| `persone.vicine(x, z, r, lista = [])` | aggiunge a `lista` i `rif` colpibili entro `r` metri e la torna (per le granate) |
+
+Basta **una** delle due strade: chiamare `persone.butta(rif, …)`, oppure mandare `colpito` con `chi: 'gente'` e `rif` di una persona: le feste lo ascoltano e la buttano da sole (se è già a terra non succede niente due volte). Le feste ascoltano anche `sparo` e `paura`: la musica si ferma, ognuno reagisce a modo suo, i bambini escono di scena per primi. I ragazzi delle feste mandano `reato` solo se glielo chiede la storia: il conto con i carabinieri lo tiene chi spara.
+
+**Aggiungere persone** (incontri, storia): `const g = mondo.persone?.gruppo({ G, nome, gente, suolo: (x, z) => y, ostacoli: [{ x, z, w, d, giro }] })`. `G` è un `Object3D` già in scena, `gente` è una lista di `{ tipo, fa, x, z, giro, y, m, cose: [['R', 'boccale']] }` nel sistema di `G`; ogni voce di `g.gente` ha `corpo` (pose e bersagli), `rif`, `m`. Tipi: `sciatore`, `sciatrice`, `maestro`, `piumino`, `montanaro`, `nonno`, `nonna`, `tirolese`, `dirndl`, `cameriera`, `cameriere`, `anni80`, `mucca`, `leopardo`, `marmotta`, `dj`, `bagnante`, `bagnina`, `bambino`, `bambina` (`src/persone-guardaroba.js`: lo stesso `seme` dà sempre la stessa persona).
+
+**Movimenti** (`src/movimenti.js`): `AZIONI[fa](corpo, t, m)` scrive i bersagli, `corpo.quadro(dt, riga)` li insegue con molle, tiene i piedi piantati e porta le mani dove servono. Ci sono `sta`, `parla`, `beve`, `balla`, `siede` (`fa2`: `mangia`, `canta`, `dorme`, `batte`, `scarponi`), `abbraccio`, `trenino`, `brinda`, `scigrappa`, `instabile`, `selfie`, `fuma`, `scalda`, `sdraio`, `vassoio`, `dj`, `fisa`, `bagno`, `male`, `trema`, `angelo`, `gioca`, `paura`. Una recita tutta sua passa da `recita(p, dt, persone)` (esempi in `src/follie.js`).
+
+**Caschi**: solo a chi ha i capelli che ci stanno dentro (`spec.casco`); ricci, lunghi e coda portano la fascetta. I modelli sono quelli di `src/caschi.js`, scelti in `IN_TESTA` (`src/persone-cose.js`) con due finezze (vicino, lontano: `casco` e `caschi` in `QUALITA`); `prove/volti.mjs` controlla che testa e capelli ci stiano dentro.
+
+**Livelli**: tutti i numeri (quante persone intere, a che distanza cambiano, ogni quanto si muovono, ombre, trame, invitati in più) stanno in `QUALITA` di `src/persone.js`: `leggera`, `media`, `alta`, `ultra`. `persone.qualita('alta')` li cambia mentre si gioca; se c'è `src/qualita.js` si usa il suo `ora.gente` e si ascolta `suCambio`. Le stoffe a 2048 (`public/gente/alta`, 2,9 MB) le scarica solo `ultra` e restano fuori dalla copia per giocare senza rete.
+
 ## Una scena per volta
 `vivo.occupa(nome, peso)` prima di prendersi schermo, voce o camera; `vivo.lascia(nome)` alla fine. Pesi: incontro 1, rifugio 2, missione 2, arresto 3, finale 4.
 
@@ -62,3 +92,19 @@ Il joystick manda i suoi comandi da `src/comandi.js`; quelli del corpo li manda 
 
 ## Prove su un altro computer
 `CHROME=/percorso/di/chrome ANGOLO=swiftshader node prove/avventura.mjs` (server: `node node_modules/vite/bin/vite.js --port 5410 --strictPort`). Senza queste variabili valgono i percorsi di Windows.
+
+## Caschi e occhiali (`src/caschi.js`)
+
+Chi disegna una testa usa queste funzioni; il vecchio `casco` di `src/attrezzi.js` resta solo come ripiego.
+
+- `casco(tipo, colori, dettaglio)` → `THREE.Group`. Origine al centro della testa, il viso guarda −z, metri. `dettaglio`: 0 da vicino, 1 a media distanza, 2 da lontano; la sagoma è la stessa. Tipi in `CASCHI`: `monte`, `gara`, `parco`, `bosco`, `visiera`, `cuoio`, `bimbo`, `soccorso`. Colori: `{ base, riga, terzo, finitura, grafica, fodera, adesivi, usura, seme }`; finiture `opaca lucida carbonio scaglie metallo cuoio`, disegni `cresta curve lampo fascia bolli schizzi schegge nessuna`.
+- `occhiali(tipo, colori, dettaglio, { casco, dove })` → `THREE.Group`, stessa origine. Tipi in `OCCHIALI`: `cilindro`, `sfera`, `aperta`, `calamita`, `gara`, `sopra`, `aviatore`, `ghiacciaio`, `sportivi`. `casco` è il tipo di casco su cui gira l'elastico (`null` = testa senza casco), `dove` è `'occhi'`, `'casco'` o `'collo'`. Colori: `{ telaio, fascia, scritta, filo, lente: { colori, velo, specchio, fondo } }`.
+- `forma(tipo)` dà le superfici del casco (`punto`, `quota`, `bordo`), `testa(az, y)` quanto sporge la testa: per appoggiarci altro senza buchi.
+- `abbina(n)` → `{ casco, occhiali }`: un insieme che sta bene, sempre lo stesso per lo stesso numero.
+- `BRINA.value` (0–1): neve e brina su tutti i caschi e le lenti.
+- Lo sciatore cambia con `sciatore.acconcia({ casco: { tipo, colori }, occhiali: { tipo, colori, dove } })`; `occhiali: null` li toglie.
+
+- `src/copricapi.js`: `copricapo(id, dettaglio)` → gruppo da appendere alla testa sopra il casco `monte` (corona, pompon, punte, stambecco); lo usa `vesti()` in `src/guardaroba.js`.
+- `src/ghiaccio.js`: `formaGhiaccio(d)`, `formaPacco(d)` (solo la neve in cima: il pacco lo disegna lo shader), `formaScheggia()`, `materialeGhiaccio(passi)`. In `src/cubi.js` due finezze, cambio a `VICINO` metri.
+- Misure giuste su una testa larga 15–16 cm: casco 20,5–24,5 × 25,5–29,5 cm, mascherina 16–18,5 × 6,6–10 cm, occhiali da sole 13–15,5 × 3,8–5,2 cm. `node prove/caschi.mjs` le controlla su ogni casco, ogni occhiale e ogni corporatura della folla: chi aggiunge un tipo la rilanci.
+- **Zaini** (`src/zaini.js`): cuciti sulla giacca con le stesse ossa, quindi non c'è nessuna posizione da regolare. `sciatore.zaino` ha `riempi(0–1)`, `apri()`, `chiudi()`, `porta(oggetto)` (sci in diagonale), e i punti `mano` (dove si fruga) e `termos`, che seguono il busto. `sciatore.metti(tipo, colori)` cambia modello: `cresta`, `vetta`, `lampo`, `rullo`, `scuola`; finezza con `QUALITA_ZAINI`. Se cambia la tuta si riadatta da solo; poi va rilanciato `node prove/zaini.mjs`.

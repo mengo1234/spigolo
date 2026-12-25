@@ -1,0 +1,27 @@
+// node prove/facce.mjs cartella [foglio ...]  → i volti di chi incontri, da vicino (server acceso; PORTA per cambiare porta)
+import puppeteer from 'puppeteer-core'
+import { mkdirSync, writeFileSync } from 'node:fs'
+const [cartella = 'volti', ...voglio] = process.argv.slice(2), dir = `prove/uscite/${cartella}`; mkdirSync(dir, { recursive: true })
+const CAST = ['toni', 'greta', 'volpe', 'sepp', 'cardamone', 'milo', 'fumagalli'], P = ['p0', 'p1', 'p2', 'p3', 'p4', 'p5']
+const FOGLI = {
+  cast: [4, 400, 440, CAST.map((c) => [c, 180])], lato: [4, 400, 440, CAST.map((c) => [c, 125])], passanti: [6, 330, 380, [...P.map((c) => [c, 180]), ...P.map((c) => [c, 130])]],
+  mosse: [5, 330, 380, ['toni', 'greta', 'volpe'].flatMap((c) => [{ apri: 0.7 }, { stretta: 1, apri: 0.25 }, { sorriso: 1, sopracciglia: 0.5 }, { palpebre: 1 }, { rabbia: 1, broncio: 1, guardaX: 0.8 }].map((m) => [c, 180, m]))],
+  risata: [4, 400, 420, ['greta', 'volpe', 'milo', 'p1'].map((c) => [c, 180, { apri: 0.5, sorriso: 1.2 }]).concat(['greta', 'volpe', 'milo', 'p1'].map((c) => [c, 140, { apri: 0.35, sorriso: 1 }]))],
+  bocca: [4, 400, 300, ['greta', 'volpe', 'milo', 'p1'].map((c) => [c, 180, { apri: 0.5, sorriso: 1.2 }, null, [0.6, 0.02, 14, -0.115]]).concat(['greta', 'volpe', 'milo', 'p1'].map((c) => [c, 145, { apri: 0.35, sorriso: 0.6 }, null, [0.6, 0.02, 14, -0.115]]))],
+  busto: [4, 400, 520, CAST.map((c) => [c, 160, {}, {}, [2.6, 0.06, 30, -0.42]])],
+}
+const N = ['parla', 'spiega', 'indica', 'saluta', 'aiuto', 'spalle', 'pugno', 'accusa', 'fianchi', 'conserte', 'petto', 'calma', 'dito', 'testa', 'gratta', 'freddo', 'applaude', 'abbraccia', 'beve', 'filma', 'orologio', 'ride', 'spinta', 'raccoglie', 'lancio', 'getta', 'cartina']
+const COSE = { beve: 'boccale', filma: 'telecamera', lancio: 'palla', cartina: 'cartina' }
+const AZIONI = {
+  gesti: [7, 260, 340, N.map((n, i) => [CAST[i % 7], { cosa: COSE[n], bastoni: 'no', umore: /pugno|accusa|spinta|getta|lancio/.test(n) ? { rabbia: 1 } : /abbraccia|applaude|saluta/.test(n) ? { sorriso: 1 } : {} }, { nome: n, dura: 2, t: n === 'spinta' ? 1.2 : n === 'lancio' ? 0.8 : n === 'getta' ? 0.7 : 1.05, v: 0.7 }])],
+  corpi: [4, 330, 360, [['fumagalli', { fa: 'seduto', umore: { triste: 1 } }], ['volpe', { fa: 'scia', bastoni: 'mano', spigolo: 40 }], ['milo', { fa: 'scia', bastoni: 'mano', uovo: true }], ['sepp', { fa: 'caduto', bastoni: 'mano' }, { nome: 'parla', t: 1.2 }]].map(([a, b, c]) => [a, b, c, null, null, 150])],
+}
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 240000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
+try {
+  const p = await b.newPage(); await p.setViewport({ width: 800, height: 900 })
+  p.on('console', (m) => ['error', 'warn'].includes(m.type()) && !/GPU stall/.test(m.text()) && console.log(m.text().slice(0, 900))); p.on('pageerror', (e) => console.log('ERR', e.message))
+  await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5424}/prove/facce.html`); await p.waitForFunction('window.pronto', { timeout: 120000 })
+  for (const n of voglio.length ? voglio : Object.keys({ ...FOGLI, ...AZIONI })) {
+    if (AZIONI[n]) { const [col, w, h, celle] = AZIONI[n], u = await p.evaluate((c, k, w, h) => window.azioni(c, k, w, h), celle, col, w, h); writeFileSync(`${dir}/${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')); console.log(`${dir}/${n}.jpg`); continue }
+    const [col, w, h, celle] = FOGLI[n], u = await p.evaluate((c, k, w, h) => window.foglio(c, k, w, h), celle, col, w, h); writeFileSync(`${dir}/${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')); console.log(`${dir}/${n}.jpg`) }
+} finally { await b.close() }
