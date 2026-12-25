@@ -132,6 +132,7 @@ scatola('nero',(0,0.0685,-0.17),(0.082,0.021,0.034),0.006); scatola('nero',(0,0.
 for z in (-0.135,-0.108,-0.081,-0.054,0.062,0.089,0.116,0.143):
     for x in (-0.03,0.03): scatola('nero',(x,0.064,z),(0.033,0.006,0.017),0.0016)
 # ── attacco: piastra, puntale con ganasce, talloniera con leva, freni
+PRE='a_'   # pezzo dell'attacco: resta sullo sci quando nelle cadute si sgancia
 scatola('nero',(0,0.031,0.0),(0.062,0.012,0.5),0.004)
 for z in (-0.215,-0.07,0.075,0.215):
     for x in (-0.021,0.021): cilindro('metallo',(x,0.036,z),(x,0.0392,z),0.0045,12,0.0006)
@@ -150,6 +151,7 @@ for s in (-1,1):
     filo('metallo',[(s*0.033,0.05,0.165),(s*0.052,0.044,0.135),(s*0.056,0.02,0.19),(s*0.057,0.008,0.232)],0.0036)
     scatola('nero',(s*0.0505,0.041,0.128),(0.012,0.012,0.052),0.004,0.12)
     scatola('acceso',(s*0.057,0.01,0.237),(0.008,0.008,0.028),0.003,0.35)
+PRE=''
 comuni={k:(list(v[0]),list(v[1]),list(v[2])) for k,v in PARTI.items()}
 PARTI.clear()
 # lo scafo e il gambale sono in "base" (aggiunti prima dei ganci)

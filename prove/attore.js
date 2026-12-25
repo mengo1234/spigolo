@@ -10,7 +10,7 @@ s.add(new THREE.HemisphereLight(0xffffff, 0x887766, 2.2)); const l = new THREE.D
 const a = new Sciatore('tu'); s.add(a.gruppo); for (const o of [...a.bastoni, a.zaino]) o.visible = false; for (const p of a.piedi) p.children.forEach((c, i) => { if (i === 0 || i > 4) c.visible = false })
 const cam = new THREE.PerspectiveCamera(44, W / H, 0.1, 20); cam.position.set(0, 0.95, -3); cam.lookAt(0, 0.88, 0)
 const GIU = { sopraS: [-0.2, -0.98, 0.02], sottoS: [-0.05, -0.99, 0.1], sopraD: [0.2, -0.98, 0.02], sottoD: [0.05, -0.99, 0.1] }
-export const POSE = { dritto: { piega: 4, spigolo: 0, angolazione: 0, bustoAvanti: 2, avanti: 0, base: 1, braccia: GIU }, sci: { piega: 45, spigolo: 0, angolazione: 0, bustoAvanti: 27, avanti: 0, base: 1, braccia: BRACCIA } }
+export const POSE = { dritto: { piega: 4, spigolo: 0, angolazione: 0, bustoAvanti: 2, avanti: 0, base: 1, braccia: GIU }, sci: { piega: 54, spigolo: 0, angolazione: 0, bustoAvanti: 27, avanti: 0, base: 1, braccia: BRACCIA } }
 let ora = structuredClone(POSE.dritto), meta = ora
 const verso = (o, m, k) => { for (const q in m) { if (typeof m[q] === 'number') o[q] = (o[q] ?? 0) + (m[q] - (o[q] ?? 0)) * k; else if (q === 'braccia') for (const z in m[q]) for (let i = 0; i < 3; i++) o[q][z][i] += (m[q][z][i] - o[q][z][i]) * k } }
 const ang = (p, q, t) => p.clone().sub(q).angleTo(t.clone().sub(q)) * 180 / Math.PI

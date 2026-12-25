@@ -1,0 +1,71 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;overflow:hidden}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+// Lo sciatore in posa, da vicino e da più lati, con la luce del gioco: per controllare ogni parte. Si usa con prove/studio.mjs
+import * as THREE from 'three'
+import { Scena } from '../src/scena.js'
+import { posaIdeale, BRACCIA } from '../src/sciatore.js'
+import { posaCaduta, corica } from '../src/caduta.js'
+import { posaTrick, TRICK } from '../src/trick.js'
+import { centro } from '../src/mondo.js'
+const S = window.S = new Scena(document.getElementById('c')); S.bloccaQualita = true; S.scala = 1; S.vaiCasa()
+S.maestro.gruppo.visible = false
+await S.mondo.pronto; await S.tu.pronto; await S.maestro.pronto
+for (let i = 0; i < 4; i++) S.passo(1 / 60, posaIdeale(0))
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
+const GIU = { sopraS: [-0.2, -0.98, 0.02], sottoS: [-0.05, -0.99, 0.1], sopraD: [0.2, -0.98, 0.02], sottoD: [0.05, -0.99, 0.1] }
+const UOVO = { sopraS: [-0.16, -0.62, 0.76], sottoS: [0.3, 0.3, 0.9], sopraD: [0.16, -0.62, 0.76], sottoD: [-0.3, 0.3, 0.9] }
+const base = () => ({ ...posaIdeale(0), rotta: 0 })
+export const POSE = {
+  dritto: () => ({ ...base(), piega: 4, bustoAvanti: 2, braccia: GIU }),
+  sci: () => base(),
+  curva: () => ({ ...posaIdeale(48), rotta: 0 }),
+  curvaS: () => ({ ...posaIdeale(-48), rotta: 0 }),
+  uovo: () => ({ ...base(), piega: 92, bustoAvanti: 55, braccia: UOVO }),
+  salto: () => ({ ...base(), piega: 70, bustoAvanti: 34, braccia: { sopraS: [-0.75, -0.45, 0.45], sottoS: [-0.2, 0.2, 0.96], sopraD: [0.75, -0.45, 0.45], sottoD: [0.2, 0.2, 0.96] } }),
+  spazza: () => ({ ...base(), piega: 45, spazza: 1 }),
+  spazza5: () => ({ ...base(), piega: 40, spazza: 0.5 }),
+  alzaS: () => ({ ...base(), alzaS: 0.25 }),
+  alzaD: () => ({ ...base(), piega: 25, alzaD: 0.4 }),
+  testaD: () => ({ ...base(), testaG: 55 }),
+  testaS: () => ({ ...base(), testaG: -50, testaS: 20, testaL: 25 }),
+}
+for (const t of TRICK) POSE[t.id] = () => posaTrick(base(), base(), { t, fase: 'aria', fatto: true, aria: 1, giu: 0 })
+POSE.caduta = () => posaCaduta(base(), { t: 1.4, causa: 'interno', lato: 1 })
+// 'c:causa:t:lato' = un istante di una caduta
+const istante = (posa) => { const [, causa, t, lato] = String(posa).split(':'); return posa === 'caduta' ? { t: 1.4, causa: 'interno', lato: 1, s: 4 } : causa ? { t: +t, causa, lato: +lato || 1, s: Math.min(1, +t) * 4 } : null }
+window.POSE = POSE
+const qui = () => { const s = S.casa; return [centro(s), -s] }
+window.metti = (chi, posa, extra = {}) => {
+  const sc = S[chi], [x, z] = qui()
+  S.tu.gruppo.visible = chi === 'tu'; S.maestro.gruppo.visible = chi === 'maestro'
+  const C = istante(posa), p = { ...(C ? posaCaduta(base(), C) : typeof posa === 'string' ? POSE[posa]() : posa), ...extra }
+  sc.applica(p); sc.colloca(x, z, S.mondo, 0)
+  if (C) corica(sc.gruppo, C)
+  if (p.quota) { sc.gruppo.position.y += p.quota; sc.gruppo.updateMatrixWorld() }
+}
+/** vista: [azimut in gradi (0 = da dietro, 180 = di fronte), quota del bersaglio, distanza, alzo, obiettivo] */
+window.scatta = (az, y, dist, alzo = 0.15, fov = 30, w = 400, h = 500, dx = 0, dz = 0) => {
+  const [x, z] = qui(), y0 = S.mondo.altezza(x, z), a = az * Math.PI / 180
+  S.r.setPixelRatio(1); S.r.setSize(w, h, false)
+  S.c.fov = fov; S.c.aspect = w / h; S.c.near = 0.05; S.c.updateProjectionMatrix(); S.c.up.set(0, 1, 0)
+  let cx = x + dx, cy = y0 + y, cz = z + dz
+  if (typeof dx === 'string') { const sc = S.tu.gruppo.visible ? S.tu : S.maestro, q = (dx === 't' ? sc.testa : sc.guanti[+dx[1]].mano).getWorldPosition(V()); cx = q.x; cy = q.y + y; cz = q.z }
+  S.c.position.set(cx + Math.sin(a) * dist, cy + alzo * dist, cz + Math.cos(a) * dist); S.c.lookAt(cx, cy, cz)
+  S.mondo.aggiorna(S.c, S.sVista, S.t); S.r.render(S.s, S.c)
+  return S.r.domElement
+}
+/** Un foglio: celle = [[etichetta, chi, posa, vista, extra]] disposte in colonne. */
+window.foglio = (celle, colonne, w = 400, h = 500) => {
+  const F = document.createElement('canvas'); F.width = colonne * w; F.height = Math.ceil(celle.length / colonne) * h
+  const g = F.getContext('2d'); g.fillStyle = '#222'; g.fillRect(0, 0, F.width, F.height)
+  celle.forEach(([et, chi, posa, vista, extra], i) => {
+    window.metti(chi, posa, extra ?? {})
+    const [az, y, d, alzo, fov, dx, dz] = vista
+    const x0 = (i % colonne) * w, y0 = Math.floor(i / colonne) * h
+    g.drawImage(window.scatta(az, y, d, alzo, fov, w, h, dx ?? 0, dz ?? 0), x0, y0)
+    g.font = '600 18px sans-serif'; g.fillStyle = '#000a'; g.fillRect(x0, y0, g.measureText(et).width + 14, 26); g.fillStyle = '#fff'; g.fillText(et, x0 + 7, y0 + 19)
+  })
+  return F.toDataURL('image/jpeg', 0.9)
+}
+window.pronto = true
+</script>

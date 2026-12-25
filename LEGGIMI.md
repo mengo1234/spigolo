@@ -31,6 +31,8 @@ In copertina c’è solo «Entra», che porta nel mondo aperto di Racines. La Sc
 
 **Trick** (`src/trick.js`): prima dei salti grandi compare l'anteprima (stella, razzo, grab, aereo, 360); la figura va fatta davvero in volo. `node prove/trick.mjs` li prova con il riconoscimento vero e l'attore 3D. Le soglie di cadute e trick non sono ancora tarate su persone vere.
 
+**Lo sciatore** fa quello che fai tu: braccia e bastoni (gli aiuti di postura valgono solo a braccia ferme lungo i fianchi), un piede alzato, la testa che gira, si alza e si piega (`src/corpo.js`; di fronte il su/giù e l'inclinazione si leggono con meno precisione della rotazione). Con `spazza` (0..1) nella posa mette gli sci a spazzaneve. Ogni causa di caduta ha la sua caduta a corpo intero, con sci e bastoni che si sganciano (`src/caduta.js`). `node prove/studio.mjs cartella [foglio]` fa i fogli di primi piani in tutte le pose (server acceso, `PORTA` per cambiare porta).
+
 ## Ritardo
 Toccando il riquadro con la tua immagine, durante la discesa, compaiono i numeri veri del telefono: fotogrammi della fotocamera, letture del corpo al secondo e millisecondi fra lo scatto e la lettura. `node prove/ritardo.mjs` misura il ritardo con l'attore 3D.
 

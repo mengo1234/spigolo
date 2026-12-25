@@ -128,6 +128,7 @@ export class Corpo {
       giroSpalle: giro(P.spallaS, P.spallaD), giroAnche: giro(P.ancaS, P.ancaD),
       manoS: mano('S'), manoD: mano('D'),
       cx: caviglie.x, cy: caviglie.y, yS: p[P.cavigliaS].y, yD: p[P.cavigliaD].y, anche: anche.y,
+      piediVisti: Math.min(p[P.cavigliaS].v, p[P.cavigliaD].v), ...testa(p),
       visto: Math.min(...CHIAVE.map((i) => p[i].v)),
       polsiSu: p[P.polsoS].y > p[P.naso].y + 0.03 && p[P.polsoD].y > p[P.naso].y + 0.03,
     }
@@ -148,9 +149,15 @@ export class Corpo {
       return geometrica * k + stimata * (1 - k)
     }
     const gambe = g.gambe - d.gambe, busto = g.busto - d.busto
+    const pS = piega(g.gambaS, d.gambaS, g.ginS, d.ginS), pD = piega(g.gambaD, d.gambaD, g.ginD, d.ginD)
+    // Un piede alzato: una caviglia sale rispetto all'altra (le due insieme sono un salto o un passo avanti).
+    const su = alzati((g.yS - d.yS - (g.yD - d.yD)) / (d.gambaS || 1e-3), g.piediVisti)
+    const media2 = (pS + pD) / 2, regge = su.alzaS ? pD : su.alzaD ? pS : media2
     return {
       t: c.t,
-      piegaS: piega(g.gambaS, d.gambaS, g.ginS, d.ginS), piegaD: piega(g.gambaD, d.gambaD, g.ginD, d.ginD),
+      piegaS: pS, piegaD: pD,
+      // su un piede solo, quanto è piegato lo sciatore lo dice la gamba che regge (quella alzata è piegata per forza)
+      piegaPosa: media2 + (regge - media2) * Math.min(1, (su.alzaS + su.alzaD) / 0.1), ...su,
       gambe, busto, // inclinazione laterale, + = a destra
       angolazione: gambe - busto, // + = gambe a destra e busto che compensa a sinistra
       spalle: g.spalle - d.spalle,
@@ -163,6 +170,10 @@ export class Corpo {
       spostato: Math.hypot(g.cx - d.cx, (g.cy - d.cy) * 1.5) / d.spalleLarghe,
       visto: g.visto, polsiSu: g.polsiSu, yS: g.yS, yD: g.yD, anche: g.anche,
       braccia: braccia(c.w),
+      // La testa rispetto a come la tenevi da dritto: + = girata a destra, in su, piegata a destra.
+      testaGiro: g.testaVista > 0.5 ? morta(g.testaGiro - (d.testaGiro ?? 0), 4, 75) : 0,
+      testaSu: g.testaVista > 0.5 ? morta((g.testaSu - (d.testaSu ?? 0)) * 1.7, 5, 40) : 0, // di fronte il beccheggio si legge poco più della metà
+      testaLato: g.testaVista > 0.5 ? morta((g.testaLato - (d.testaLato ?? 0)) * 1.4, 4, 35) : 0,
     }
   }
 
@@ -188,6 +199,24 @@ export class Corpo {
       polsiSu: po.y > p[P.naso].y + 0.03,
     }
   }
+}
+
+/** Gli angoli della testa dal viso: dove cade il naso fra le orecchie e l'inclinazione della linea degli occhi. */
+function testa(p) {
+  const n = p[P.naso], s = p[P.orecchioS], d = p[P.orecchioD], os = p[2], od = p[5], mx = (s.x + d.x) / 2, my = (s.y + d.y) / 2
+  const largo = Math.abs(d.x - s.x), fuori = 1.5 * (n.x - mx) // il naso sporge circa i due terzi della larghezza della testa
+  return {
+    testaGiro: Math.atan2(fuori, largo) * G, testaSu: Math.atan2(1.5 * (n.y - my), Math.hypot(largo, fuori) || 1e-6) * G,
+    testaLato: -Math.atan2(od.y - os.y, Math.abs(od.x - os.x) || 1e-6) * G,
+    testaVista: Math.min(n.v, os.v, od.v, Math.max(s.v, d.v)),
+  }
+}
+/** Zona morta: il tremolio della lettura non muove niente, senza filtri che ritardino. */
+const morta = (v, zona, tetto) => limita(v - limita(v, -zona, zona), -tetto, tetto)
+/** Di quanto è alzato ogni piede, in metri dello sciatore. */
+function alzati(diff, visti) {
+  const su = visti > 0.5 ? limita((Math.abs(diff) - 0.065) * 1.15, 0, 0.42) : 0
+  return { alzaS: diff > 0 ? su : 0, alzaD: diff < 0 ? su : 0 }
 }
 
 function fuoriAsse(bar, piedi, anche) {

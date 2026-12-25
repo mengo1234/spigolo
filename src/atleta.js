@@ -21,8 +21,21 @@ async function tuta() { // la stessa per tutti e due: stesso corpo, colori diver
 }
 export const atletiPronti = Promise.all(['tu', 'maestro'].map(async (n) => { MODELLI[n] = (await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}atleti/${n}.gltf`)).scene; TUTE[n] = await (TUTE.una ??= tuta()) }))
 
+const SCRITTE = new Map()
+/** La scritta sulla schiena della giacca, disegnata una volta per colore. */
+function scritta(C) {
+  const chiave = `${C.scritta}|${C.filo}`
+  if (!SCRITTE.has(chiave)) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 160; const x = c.getContext('2d'), colore = `#${new THREE.Color(C.filo).getHexString()}`
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = colore; x.font = 'italic 800 104px "Barlow Condensed", sans-serif'; x.fillText(C.scritta, 256, 70, 480)
+    x.beginPath(); x.moveTo(70, 132); x.lineTo(470, 132); x.lineTo(458, 148); x.lineTo(58, 148); x.fill()
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; SCRITTE.set(chiave, t)
+  }
+  return SCRITTE.get(chiave)
+}
+
 export class Atleta {
-  /** colori: { giacca, spalle, pantaloni, guanti } */
+  /** colori: { giacca, spalle, pantaloni, guanti, filo, scritta } */
   constructor(tipo, colori) {
     const g = this.gruppo = new THREE.Group(), m = clone(MODELLI[tipo]); g.add(m); g.updateMatrixWorld(true)
     const B = this.B = {}; m.traverse((o) => { if (o.isBone) B[o.name] = o })
@@ -40,51 +53,74 @@ export class Atleta {
     for (const s of ['L', 'R']) {
       R[s + 'cos'] = ternaY(dir(`${s}_Thigh`, `${s}_Calf`), X).invert(); R[s + 'tib'] = ternaY(dir(`${s}_Calf`, `${s}_Foot`), X).invert()
       const om = dir(`${s}_UpperArm`, `${s}_Forearm`), av = dir(`${s}_Forearm`, `${s}_Hand`), cer = V().crossVectors(om, av).normalize(); R[s + 'om'] = ternaY(om, cer).invert(); R[s + 'av'] = ternaY(av, cer).invert(); R[s + 'cer'] = cer
-      // Dita chiuse sull'impugnatura del bastone.
-      const asse = dir(`${s}_Finger4`, `${s}_Finger1`), segno = s === 'R' ? 1 : -1, palmo = V().crossVectors(asse, dir(`${s}_Hand`, `${s}_Finger2`)).normalize().multiplyScalar(segno)
-      for (let d = 0; d <= 4; d++) for (let j = 0; j < 3; j++) {
-        const n = `${s}_Finger${d}${j || ''}`, b = B[n]; if (!b) continue
-        const a = d ? asse.clone() : palmo.clone().cross(asse).multiplyScalar(-1).lerp(asse, 0.25).normalize(), ang = d ? [62, 82, 48][j] : [18, 30, 34][j]
-        b.quaternion.copy(Q().setFromAxisAngle(a.applyQuaternion(L[b.parent.name].q.clone().invert()).normalize(), segno * (d ? 1 : -1) * ang * Math.PI / 180)).multiply(L[n].l)
-      }
     }
     this.lun = { cos: L.L_Thigh.p.distanceTo(L.L_Calf.p), tib: L.L_Calf.p.distanceTo(L.L_Foot.p), om: L.L_UpperArm.p.distanceTo(L.L_Forearm.p), av: L.L_Forearm.p.distanceTo(L.L_Hand.p) }
-    this.palmi = [V(), V()]; this.cima = V(); this.gambe = []; this.braccia = []
+    this.cima = V(); this.gambe = []; this.braccia = [] // le mani vere restano nascoste: ci sono i guanti di attrezzi.js
   }
 
   completo(m, T, C) {
-    const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, side: THREE.DoubleSide, normalMap: T.rilievo }), col = (c) => ({ value: new THREE.Color(c) }), Mi = T.misure
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0, side: THREE.DoubleSide, normalMap: T.rilievo, normalScale: new THREE.Vector2(0.9, 0.9) }), col = (c) => ({ value: new THREE.Color(c) }), Mi = T.misure
     mat.onBeforeCompile = (q) => {
-      Object.assign(q.uniforms, { cG: col(C.giacca), cS: col(C.spalle), cP: col(C.pantaloni), cM: col(C.guanti), tinta: this.tinta, scelta: this.scelta,
-        mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) } })
+      Object.assign(q.uniforms, { cG: col(C.giacca), cS: col(C.spalle), cP: col(C.pantaloni), cL: col(C.filo), tinta: this.tinta, scelta: this.scelta, scritta: { value: scritta(C) },
+        mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) }, mis2: { value: new THREE.Vector2(Mi.ginocchio, Mi.caviglia) } })
       q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; varying vec4 vD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvD=disegno;')
       q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>
-uniform vec3 cG,cS,cP,cM; uniform vec4 tinta,mis; uniform float scelta; varying vec4 vD;
-float riga(float d, float w){ float f=fwidth(d); return 1.-smoothstep(w-f, w+f, abs(d)); }`)
+uniform vec3 cG,cS,cP,cL; uniform vec4 tinta,mis; uniform vec2 mis2; uniform float scelta; uniform sampler2D scritta; varying vec4 vD;
+float riga(float d, float w){ float f=fwidth(d)+1e-6; return 1.-smoothstep(w-f, w+f, abs(d)); }
+float sopra(float a, float b){ float f=fwidth(b)+1e-6; return smoothstep(a-f, a+f, b); }`)
         .replace('#include <map_fragment>', `
           float x=vD.x, z=vD.y, f=vD.z, ax=abs(x), tipo=vD.w;
-          float pant=step(tipo,.5), giac=step(.5,tipo)*step(tipo,1.5), collo=step(1.5,tipo)*step(tipo,2.5), guanto=step(2.5,tipo);
-          float fodera=collo*smoothstep(2.12,2.3,tipo);
-          float raglan=(z-(mis.y+.052-(ax-.055)*(.175/(mis.w-.055))))*.72; // la cucitura dal colletto all'ascella
-          float zona=step(.05,ax)*step(ax,mis.w+.015)*step(mis.y-.15,z);
-          vec3 g=mix(cG,cG*.8, smoothstep(-.004,.004,raglan)*zona);                                 // spalle dello stesso colore, appena piu' cariche
-          g=mix(g,cS, riga(raglan,.0042)*zona);                                                     // profilo scuro sulla cucitura
-          g=mix(g,cS, riga(z-(mis.y-.135),.011)*step(ax,mis.w-.03)*step(0.,f));                     // fascia sul petto
-          g*=mix(1.,.55, riga(x,.004)*step(0.,f));                                                  // cerniera
-          g*=mix(1.,.6, riga((z-(mis.y-.2))-(x-.09)*.55,.003)*step(.045,x)*step(x,.14)*step(0.,f));  // tasca sul petto
-          g*=mix(1.,.62, step(z,mis.x+.032));                                                      // elastico in fondo
-          g=mix(g,vec3(.85), step(.105,x)*step(x,.15)*riga(z-(mis.y-.09),.013)*step(0.,f));         // toppa
-          vec3 p=cP*mix(1.,.6, step(mis.z+.075,z));                                                 // cintura
-          p=mix(p,cG, riga(ax-.155-.05*max(0.,mis.z-z),.0045)*step(mis.z-.3,z)*step(z,mis.z-.08)*step(0.,f)); // cerniera di ventilazione
-          p*=mix(1.,.55, step(z,.235));                                                              // ghetta antineve
-          vec3 orlo=mix(cG*.8,vec3(.03),riga(x,.0045)*step(0.,f));                        // il colletto, con la cerniera
-          vec3 cc=pant*p+giac*g+collo*mix(orlo,cS*.8,fodera)+guanto*cM;
-          vec2 tr=floor(vec2(x+f,z)*430.); cc*=.94+.06*fract(sin(dot(tr,vec2(12.9,78.2)))*437.5);
+          float pant=step(tipo,.5), giac=step(.5,tipo)*step(tipo,1.5), collo=step(1.5,tipo)*step(tipo,2.5);
+          float fodera=collo*smoothstep(2.12,2.3,tipo), liscio=0.;
+          // lungo il braccio: 0 alla spalla, .285 al gomito, .537 al polso
+          float t=(ax-mis.w)*.72+(mis.y-z)*.69, manica=sopra(mis.w-.004,ax)*step(-.03,t)*(1.-sopra(.1,abs((ax-mis.w)*.69-(mis.y-z)*.72))), busto=1.-manica;
+          float davanti=step(-.012,f);
+          // ── giacca: carre' scuro su petto, spalle e attacco delle maniche, con il filetto chiaro
+          float yl=mis.y-mix(.078,.112,davanti)+max(0.,ax-.055)*.34;
+          float carre=busto*sopra(yl,z)+manica*(1.-sopra(.13,t));
+          vec3 g=mix(cG,cS,carre);
+          float filetto=busto*riga(z-yl+.006,.0042)+manica*riga(t-.138,.0042);
+          g=mix(g,cL,clamp(filetto,0.,1.));
+          float fianco=busto*sopra(mis.w-.068,ax)*(1.-sopra(mis.y-.125,z))*(1.-sopra(.034+.05*(mis.y-.125-z),abs(f+.004)));
+          g=mix(g,cS*.9,fianco);
+          g=mix(g,cS,manica*sopra(.478,t));                                                        // polsino
+          g=mix(g,cL,manica*riga(t-.474,.0028));
+          float zip=davanti*step(x,.0046)*step(-.0046,x);
+          g=mix(g,cS*.45,zip*step(z,mis.y+.06)); liscio+=zip;
+          g=mix(g,cL,davanti*riga(x,.0036)*step(abs(z-(mis.y-.05)),.016));                          // tiretto
+          float tasca=davanti*busto*riga((z-(mis.y-.185))-(x-.09)*.6,.0028)*step(.045,x)*step(x,.135);
+          g=mix(g,cS*.5,tasca); g=mix(g,cL,davanti*step(abs(x-.048),.004)*step(abs(z-(mis.y-.219)),.012));
+          float basse=davanti*busto*riga(ax-.102-.25*(z-mis.x-.06),.0024)*step(mis.x+.055,z)*step(z,mis.x+.19);
+          g=mix(g,cS*.5,basse);
+          g=mix(g,cS*.85,busto*step(z,mis.x+.03));                                                  // elastico in fondo
+          float toppa=manica*step(0.,x)*step(.19,t)*step(t,.235)*step(abs(f+.01),.03);
+          g=mix(g,cL,toppa); g=mix(g,cG,toppa*step(abs(t-.212),.008)*step(abs(f+.01),.012));
+          // scritta sulla schiena
+          vec2 us=vec2((.11-x)/.22,(z-(mis.y-.178))/.07);
+          if(tipo>.5 && tipo<1.5 && f<-.02 && us.x>0. && us.x<1. && us.y>0. && us.y<1.){ vec4 sc=texture2D(scritta,us); g=mix(g,sc.rgb,sc.a); }
+          // ── pantaloni
+          vec3 p=cP;
+          float gx=.105+.012*clamp((z-mis2.x)/.4,-1.,1.);                                           // asse della gamba
+          p=mix(p,cP*.78,riga(z-mis2.x,.075)*sopra(.02,f)*step(z,mis2.x+.075));                     // rinforzo sul ginocchio
+          p=mix(p,cP*1.5,(riga(abs(z-mis2.x)-.078,.0022))*sopra(.02,f));
+          float est=step(gx+.035,ax);
+          p=mix(p,cG,riga(f+.006,.0042)*est*step(mis2.x+.03,z)*step(z,mis.z-.06));                  // banda laterale
+          p=mix(p,cP*.45,riga(f-.022,.0026)*est*step(mis.z-.3,z)*step(z,mis.z-.09));                // cerniera di ventilazione
+          p=mix(p,cL,est*step(abs(f-.022),.004)*step(abs(z-(mis.z-.1)),.012));
+          p=mix(p,cP*.6,sopra(mis.z+.072,z));                                                       // cintura
+          float para=1.-sopra(mis2.y+.072+.075*(1.-sopra(gx-.028,ax)),z);                            // paracolpi contro le lamine
+          p=mix(p,vec3(.028,.03,.033),para);
+          p=mix(p,cL*.8,riga(z-(mis2.y+.082),.003)*sopra(gx-.028,ax));
+          // ── colletto
+          vec3 orlo=mix(cS,vec3(.02),riga(x,.0045)*step(0.,f)); orlo=mix(orlo,cL,riga(z-(mis.y+.064),.003));
+          vec3 cc=pant*p+giac*g+collo*mix(orlo,cS*.75,fodera);
+          vec2 tr=floor(vec2(x+f,z)*520.); float grana=fract(sin(dot(tr,vec2(12.9,78.2)))*437.5);
+          cc*=.955+.09*grana*(1.-clamp(fwidth(x+f+z)*400.,0.,1.))+.045*clamp(fwidth(x+f+z)*400.,0.,1.);
           diffuseColor.rgb=cc;`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.66,.74,max(giac,collo)),.9,fodera);')
-        .replace('#include <opaque_fragment>', `{ float acc = scelta<.5?0.: scelta<1.5?pant: scelta<2.5?giac+collo: scelta<3.5?guanto: scelta<5.5?1.: scelta<6.5?pant*step(0.,x):pant*step(x,0.);
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(.86,.66,max(giac,collo)),.82,clamp(carre*giac+para*pant,0.,1.)),.95,fodera); roughnessFactor=mix(roughnessFactor,.45,clamp(liscio*giac+filetto*giac,0.,1.));')
+        .replace('#include <opaque_fragment>', `{ float acc = scelta<.5?0.: scelta<1.5?pant: scelta<2.5?giac+collo: scelta<3.5?0.: scelta<5.5?1.: scelta<6.5?pant*step(0.,x):pant*step(x,0.);
           float w=acc*tinta.a, b=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.); outgoingLight=mix(outgoingLight,tinta.rgb*(.35+dot(outgoingLight,vec3(.6))),w*.62)+tinta.rgb*b*w*1.3; }
-          outgoingLight+=diffuseColor.rgb*(.16+.3*max(0.,dot(normal,normalize(vViewPosition))))*.55;
+          outgoingLight+=diffuseColor.rgb*(.12+.2*max(0.,dot(normal,normalize(vViewPosition))))*.55;
           #include <opaque_fragment>`)
     }
     const o = new THREE.SkinnedMesh(T.g, mat); o.userData.tuta = true; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; m.add(o); m.updateMatrixWorld(true)
@@ -97,27 +133,24 @@ float riga(float d, float w){ float f=fwidth(d); return 1.-smoothstep(w-f, w+f, 
     o.material = o.material.clone(); o.geometry = o.geometry.clone()
     const m = o.material; m.metalness = 0; if (m.map) m.map.anisotropy = 8
     if (m.name === 'capelli') { o.visible = false; return } // stanno sotto il casco
-    // del corpo restano solo testa e mani: tutto il resto è sotto la tuta
+    // del corpo resta solo la testa: il resto è sotto la tuta, le mani sotto i guanti
     const S = o.skeleton.bones, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight, a = new Float32Array(si.count)
     for (let i = 0; i < si.count; i++) for (let j = 0; j < 4; j++) if (/Hand|Finger/.test(S[si.getComponent(i, j)].name)) a[i] += sw.getComponent(i, j)
     o.geometry.setAttribute('mano', new THREE.BufferAttribute(a, 1))
-    const inv = (1 / this.scala).toFixed(4)
     m.onBeforeCompile = (q) => {
-      Object.assign(q.uniforms, { cM: { value: new THREE.Color(C.guanti) }, tinta: this.tinta, scelta: this.scelta })
+      Object.assign(q.uniforms, { tinta: this.tinta, scelta: this.scelta })
       q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute float mano; varying float vM; varying vec3 vB;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
-          vM=mano; vB=position; transformed+=normal*(mano*.007)*${inv}; // il guanto sta staccato dalla pelle`)
-      q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 cM; uniform vec4 tinta; uniform float scelta; varying float vM; varying vec3 vB;')
+          vM=mano; vB=position;`)
+      q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 tinta; uniform float scelta; varying float vM; varying vec3 vB;')
         .replace('#include <map_fragment>', `#include <map_fragment>
-          float zm=step(.5,vM);
-          if(zm<.5 && vB.y<1.548) discard; // sotto il colletto non si vede pelle
-          diffuseColor.rgb=mix(diffuseColor.rgb,cM,zm);`)
-        .replace('#include <opaque_fragment>', `{ float acc = scelta<2.5?0.: scelta<3.5?zm: scelta<4.5?0.: scelta<5.5?1.: 0.;
+          if(vM>.5 || vB.y<1.548) discard; // sotto il colletto non si vede pelle`)
+        .replace('#include <opaque_fragment>', `{ float acc = scelta<4.5?0.: scelta<5.5?1.: 0.;
           float w=acc*tinta.a, b=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.); outgoingLight=mix(outgoingLight,tinta.rgb*(.35+dot(outgoingLight,vec3(.6))),w*.62)+tinta.rgb*b*w*1.3; }
           outgoingLight+=diffuseColor.rgb*(.1+.22*max(0.,dot(normal,normalize(vViewPosition))));
           #include <opaque_fragment>`)
     }
-    m.customProgramCacheKey = () => 'sci' + inv
+    m.customProgramCacheKey = () => 'testa'
   }
 
   /** Accende la parte da correggere. */
@@ -139,28 +172,34 @@ float riga(float d, float w){ float f=fwidth(d); return 1.-smoothstep(w-f, w+f, 
   applica(J) {
     const R = this.riposo, W = this.W = {}, L = this.legame, U = V(0, 1, 0), X = V(1, 0, 0)
     this.gruppo.updateMatrixWorld(true)
-    const su = J.petto.clone().sub(J.anche).normalize(), qB = terna(J.assB, U.clone().lerp(su, 0.35).normalize()), qS = terna(J.assS, su), an = J.anche.clone().addScaledVector(su, 0.02)
+    const su = J.petto.clone().sub(J.anche).normalize(), qB = terna(J.assB, U.clone().lerp(su, J.piedi ? 0.35 + 0.6 * J.k : 0.35).normalize()), qS = terna(J.assS, su), an = J.anche.clone().addScaledVector(su, 0.02)
     this.W0 = an.clone(); this.B.Pelvis.position.copy(this.radice.worldToLocal(this.gruppo.localToWorld(an.clone())))
     this.osso('Pelvis', qB); this.osso('Spine', qB.clone().slerp(qS, 0.25)); this.osso('Spine1', qB.clone().slerp(qS, 0.65)); this.osso('Spine2', qS)
     const qT = Q().setFromEuler(J.testa)
     this.osso('Neck', qS.clone().slerp(qT, 0.5)); this.osso('Head', qT)
     for (const [i, s] of ['L', 'R'].entries()) {
       const H = L[s + '_Thigh'].p.clone().sub(L.Pelvis.p).applyQuaternion(qB).add(an)
-      const k = this.piega(H, J.cav[i], this.lun.cos, this.lun.tib, J.ginocchia[i].clone().add(V(0, 0, -0.25))), cer = V().crossVectors(k.d, k.n).normalize()
+      const k = this.piega(H, J.cav[i], this.lun.cos, this.lun.tib, J.ginocchia[i].clone().add(J.avantiG?.[i] ?? V(0, 0, -0.25))), cer = V().crossVectors(k.d, k.n).normalize()
       this.osso(s + '_Thigh', ternaY(k.mezzo.clone().sub(H), cer).multiply(R[s + 'cos'])); this.B[s + '_Thigh'].position.copy(this.locale(H, this.B[s + '_Thigh'].parent.name)); W[s + '_Thigh'].p = H
       this.osso(s + '_Calf', ternaY(k.fine.clone().sub(k.mezzo), cer).multiply(R[s + 'tib'])); W[s + '_Calf'].p = k.mezzo
       const fw = V(0, 0, -1).applyQuaternion(qB).setY(0).normalize(), qp = terna(V().crossVectors(fw, U), U)
       this.gambe[i] = { anca: H, ginocchio: k.mezzo, caviglia: k.fine }
+      if (J.piedi) qp.slerp(J.piedi[i], J.k) // a terra il piede sta nello scarpone, non girato col bacino
       this.osso(s + '_Foot', qp); W[s + '_Foot'].p = k.fine; this.osso(s + '_Toe0', qp)
       // Braccio
       const c0 = L[s + '_Clavicle'].p.clone().sub(L.Spine2.p).applyQuaternion(qS).add(W.Spine2.p)
       this.osso(s + '_Clavicle', qS); W[s + '_Clavicle'].p = c0
+      // La spalla segue il braccio, come quella vera: scende quando pende, sale quando lo alzi (se no la giacca fa la palla).
+      const riposo = L[s + '_Forearm'].p.clone().sub(L[s + '_UpperArm'].p).normalize().applyQuaternion(qS)
+      const prima = this.piega(this.posto(s + '_UpperArm', s + '_Clavicle'), J.manine[i], this.lun.om, this.lun.av, J.gomiti[i])
+      const voluto = prima.mezzo.clone().sub(this.posto(s + '_UpperArm', s + '_Clavicle')).normalize()
+      const alzato = voluto.dot(su) - riposo.dot(su), giro = Q().setFromUnitVectors(riposo, voluto)
+      this.osso(s + '_Clavicle', Q().slerp(giro, alzato < 0 ? 0.24 : 0.2).multiply(qS)); W[s + '_Clavicle'].p = c0
       const S = this.posto(s + '_UpperArm', s + '_Clavicle'), b = this.piega(S, J.manine[i], this.lun.om, this.lun.av, J.gomiti[i])
       const cb = V().crossVectors(b.mezzo.clone().sub(S), b.fine.clone().sub(b.mezzo)); if (cb.length() < 0.004) cb.copy(R[s + 'cer']); cb.normalize()
       const qa = ternaY(b.fine.clone().sub(b.mezzo), cb).multiply(R[s + 'av'])
       this.osso(s + '_UpperArm', ternaY(b.mezzo.clone().sub(S), cb).multiply(R[s + 'om'])); this.osso(s + '_Forearm', qa); this.osso(s + '_Hand', qa); W[s + '_Hand'].p = b.fine
       this.braccia[i] = { gomito: b.mezzo, polso: b.fine }
-      this.palmi[i].copy(L[s + '_Finger2'].p).sub(L[s + '_Hand'].p).applyQuaternion(qa).multiplyScalar(0.8).add(b.fine)
     }
     this.cima.copy(this.posto('Head', 'Neck'))
   }
