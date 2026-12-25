@@ -1,5 +1,7 @@
 // Il lago dell'innevamento e i torrenti. Sono metodi di Paesaggio (src/paesaggio.js).
 import * as THREE from 'three'
+import { GLSL_NEVE, tramaNeve } from './trame-neve.js'
+import { NEVE_FINE } from './natura.js'
 
 const caso = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n) }
 
@@ -13,18 +15,24 @@ export const ACQUA = {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('riva', new THREE.Float32BufferAttribute(riva, 1)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx)
     const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.008, 0.062, 0.070), roughness: 0.06, metalness: 0, envMapIntensity: 1.7, side: THREE.DoubleSide })
     m.onBeforeCompile = (s) => {
-      s.uniforms.uRumore = this.U.uRumore; s.uniforms.uTempo = this.U.uTempo
+      s.uniforms.uRumore = this.U.uRumore; s.uniforms.uTempo = this.U.uTempo; s.uniforms.uNeve = { value: tramaNeve() }; s.uniforms.uNeveFine = NEVE_FINE
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float riva; varying float vR; varying vec3 vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=riva; vM=position;')
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRumore; uniform float uTempo; varying float vR; varying vec3 vM;')
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRumore; uniform float uTempo; varying float vR; varying vec3 vM;' + GLSL_NEVE)
         .replace('#include <color_fragment>', `#include <color_fragment>
           vec4 r1=texture2D(uRumore,vM.xz/61.), r2=texture2D(uRumore,vM.xz/15.);
           float ghiaccio=smoothstep(9.5,5.5,vR+(r1.r-.5)*16.+(r2.g-.5)*4.), orlo=smoothstep(3.4,1.6,vR+(r2.r-.5)*5.);
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.40,.49)*(.85+.3*r2.b),ghiaccio);
+          // sul ghiaccio: neve portata dal vento a lingue, e le crepe chiare che corrono da una sponda all'altra
+          vec2 ce=(texture2D(uRumore,vM.xz/83.+.4).rg-.5)*.5+(r2.ba-.5)*.10; float c1=abs(fract(dot(vM.xz,vec2(.031,.017))+ce.x)-.5), c2=abs(fract(dot(vM.xz,vec2(-.013,.037))+ce.y)-.5);
+          float crepa=(1.-smoothstep(.002,.010,min(c1,c2)))*ghiaccio;
+          float lingue=smoothstep(.50,.62,texture2D(uRumore,vec2(dot(vM.xz,vec2(.8,-.6))/90.,dot(vM.xz,vec2(.6,.8))/26.)).g+(r2.r-.5)*.25)*ghiaccio;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.74,.80),crepa*.55);
+          orlo=max(orlo,lingue*.92);
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.85,.93),orlo);`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.32,ghiaccio),.9,orlo);')
         .replace('#include <normal_fragment_maps>', `
           { vec2 w=(texture2D(uRumore,vM.xz/17.+uTempo*vec2(.011,.008)).rg+texture2D(uRumore,vM.xz/7.-uTempo*vec2(.009,.015)).ba-1.)*.075*(1.-ghiaccio);
-            normal=normalize(normal+(viewMatrix*vec4(w.x,0.,w.y,0.)).xyz); }`)
+            w-=neveTrama(vM.xz,13.,0.)*.35*orlo; normal=normalize(normal+(viewMatrix*vec4(w.x,0.,w.y,0.)).xyz); }`)
     }
     const acqua = new THREE.Mesh(g, m); acqua.receiveShadow = true; this.ap.scena.add(acqua)
     // la recinzione sull'argine
@@ -66,16 +74,26 @@ export const ACQUA = {
     }
     const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.010, 0.040, 0.055), roughness: 0.16, metalness: 0, envMapIntensity: 1.1, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 })
     m.onBeforeCompile = (s) => {
-      s.uniforms.uRumore = this.U.uRumore
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 corso; varying vec3 vC;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=corso;')
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRumore; varying vec3 vC;')
+      s.uniforms.uRumore = this.U.uRumore; s.uniforms.uTempo = this.U.uTempo
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 corso; varying vec3 vC, vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=corso; vM=position;')
+      // il letto è scavato nella neve: sponde che scendono, un filo di ghiaccio, acqua scura che corre (i sassi li semina massi.js)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        uniform sampler2D uRumore; uniform float uTempo; varying vec3 vC, vM; float acqua=0., bianco=1.;`)
         .replace('#include <color_fragment>', `#include <color_fragment>
-          vec4 r1=texture2D(uRumore,vec2(vC.y/150.,.31)), r2=texture2D(uRumore,vec2(vC.y/23.,vC.x*.21+.6));
-          float a=abs(vC.x)+(r2.r-.5)*.85+(r1.g-.5)*.4;
+          vec4 r1=texture2D(uRumore,vec2(vC.y/150.,.31)), r2=texture2D(uRumore,vec2(vC.y/23.,vC.x*.21+.6)), r3=texture2D(uRumore,vM.xz/5.3);
+          float a=abs(vC.x+(r1.b-.5)*.5)+(r2.r-.5)*.55+(r1.g-.5)*.4+(r3.r-.5)*.10;
           float scoperto=smoothstep(.36,.5,r1.r+(r2.g-.5)*.35);                 // i ponti di neve
-          float acqua=(1.-smoothstep(.26,.46,a))*scoperto, sponda=(1.-smoothstep(.46,.92,a))*(.3+.5*scoperto);
-          diffuseColor.rgb=mix(vec3(.30,.41,.57),diffuseColor.rgb,acqua/max(.001,max(acqua,sponda)));
-          diffuseColor.a=max(acqua,sponda*.7)*step(.5,vC.z)*smoothstep(1.,.85,abs(vC.x));`)
+          a+=(1.-scoperto)*.5;
+          acqua=(1.-smoothstep(.30,.325,a)); float gelo=(1.-smoothstep(.34,.40,a))*(1.-acqua), conca=1.-smoothstep(.36,.72,a);
+          float schiuma=smoothstep(.60,.78,texture2D(uRumore,vec2(vC.y/3.1-uTempo*.42,vC.x*.9)).g*.6+r3.b*.5);
+          vec3 letto=mix(mix(diffuseColor.rgb,vec3(.10,.085,.06),.45*r3.a),vec3(.55,.64,.70),schiuma*.55);
+          // la sponda non ha un colore suo: è solo l'ombra azzurra della conca, così si fonde con qualunque neve
+          diffuseColor.rgb=mix(mix(vec3(.03,.09,.24),vec3(.50,.62,.70),gelo),letto,acqua); bianco=1.-acqua*(1.-schiuma*.6);
+          diffuseColor.a=max(max(acqua*.95,gelo*.75),conca*conca*.50)*step(.5,vC.z)*(1.-smoothstep(.86,1.,abs(vC.x)))*scoperto;`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.86,bianco);')
+        .replace('#include <normal_fragment_maps>', `
+          { normal=normalize(vNormal); // il nastro guarda sempre in su, da qualunque parte giri
+            vec2 w=(texture2D(uRumore,vec2(vC.y/2.3-uTempo*.5,vC.x*1.2)).rg+texture2D(uRumore,vec2(vC.y/1.1-uTempo*.8,vC.x*2.1)).ba-1.)*.35*acqua; normal=normalize(normal+(viewMatrix*vec4(w.x,0.,w.y,0.)).xyz); }`)
     }
     for (const B of blocchi.values()) {
       if (!B.idx.length) continue

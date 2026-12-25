@@ -1,0 +1,34 @@
+// La pelle della neve vista da vicino, calcolata una volta: creste scavate dal vento (sastrugi) e increspature fini da una parte,
+// neve soffice a cuscini e fiocchi dall'altra. Dentro ci sono solo pendenze; si ripete senza cuciture.
+import * as THREE from 'three'
+import { reticolo } from './pietra.js'
+
+let trama = null
+/** R, G: pendenza della neve ventata, lungo e attraverso il vento · B, A: pendenza della neve soffice. */
+export function tramaNeve(n = 512) {
+  if (trama) return trama
+  const largo = reticolo(3, 3, 21), onda = reticolo(4, 13, 22), lama = reticolo(7, 34, 23), dove = reticolo(4, 5, 24), storta = reticolo(5, 6, 25), c1 = reticolo(6, 6, 26), c2 = reticolo(17, 17, 27), c3 = reticolo(52, 52, 28), c4 = reticolo(150, 150, 29)
+  const cresta = (x) => { const c = 1 - Math.abs(x * 2 - 1); return c * c }, V = new Float32Array(n * n), S = new Float32Array(n * n)
+  // la cresta è ripida verso il vento e sfuma sottovento: l'altezza si legge un po' più indietro dove è più alta
+  const alta = (u, v) => { const w = 0.05 * (storta(u, v) - 0.5), m = largo(u, v); return 0.62 * cresta(onda(u, v + w)) * (0.35 + m) + 0.38 * cresta(lama(u, v + w)) * m }
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const u = x / n, v = y / n, k = y * n + x; let h = alta(u, v); h = alta(u - 0.035 * h, v); h = alta(u - 0.035 * h, v)
+    const zona = Math.max(0, Math.min(1, (dove(u, v) - 0.48) * 5)), fase = (u * 62 + 3 * storta(u, v) + 1.1 * c2(u, v)) * Math.PI * 2
+    V[k] = h * 3.4 + zona * (0.085 * Math.sin(fase) + 0.028 * Math.sin(fase * 2 + 0.9)) * (1 - 0.6 * h) + 0.10 * c4(u, v)
+    S[k] = 2.6 * c1(u, v) + 1.15 * c2(u, v) + 0.42 * c3(u, v) + 0.17 * c4(u, v)
+  }
+  const d = new Uint8Array(n * n * 4), b = (x) => Math.max(0, Math.min(255, Math.round(128 + x * 255)))
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const k = y * n + x, e = y * n + ((x + 1) % n), o = y * n + ((x + n - 1) % n), g = ((y + 1) % n) * n + x, s = ((y + n - 1) % n) * n + x
+    d[k * 4] = b((V[e] - V[o]) * 1.25); d[k * 4 + 1] = b((V[g] - V[s]) * 1.25); d[k * 4 + 2] = b((S[e] - S[o]) * 1.6); d[k * 4 + 3] = b((S[g] - S[s]) * 1.6)
+  }
+  const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true
+  return (trama = t)
+}
+
+/** neveTrama(p, metri, soffice): la pendenza (x, z) in un punto del mondo, con il riquadro largo «metri». Il vento soffia verso (.8, −.6). */
+export const GLSL_NEVE = /* glsl */`
+  uniform sampler2D uNeve; uniform float uNeveFine;
+  vec2 neveTrama(vec2 p, float metri, float soffice){
+    vec4 t=texture2D(uNeve,vec2(dot(p,vec2(.8,-.6)),dot(p,vec2(.6,.8)))/metri)-.50196; vec2 g=mix(t.rg,t.ba,soffice)*2.;
+    return vec2(g.x*.8+g.y*.6,-g.x*.6+g.y*.8); }`
