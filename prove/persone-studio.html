@@ -10,7 +10,7 @@ const p = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandard
 const c = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .05, 200); await K.carica(); await K.caricaTrame(); const mat = K.materiale()
 window.ST = { K, Posa, vesti, tinteggia, TIPI, s, c, r, THREE, gente: [],
   pulisci() { for (const g of this.gente) { s.remove(g.o); g.o.geometry.dispose() } this.gente.length = 0 },
-  aggiungi(tipo, seme, x = 0, z = 0, liv = 0, giro = 0) { const riga = this.gente.length, spec = vesti(tipo, seme), g = K.cuci([{ ...spec, riga }], liv), o = new THREE.Mesh(g, mat.m); o.customDepthMaterial = mat.d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; s.add(o); tinteggia(spec, riga); const posa = new Posa(spec.forma, spec.scala); posa.x = x; posa.z = z; posa.giro = giro; const q = { o, posa, spec, riga }; this.gente.push(q); return q },
+  aggiungi(tipo, seme, x = 0, z = 0, liv = 0, giro = 0, senza = {}) { const riga = this.gente.length, spec = vesti(tipo, seme, senza), g = K.cuci([{ ...spec, riga }], liv), o = new THREE.Mesh(g, mat.m); o.customDepthMaterial = mat.d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; s.add(o); tinteggia(spec, riga); const posa = new Posa(spec.forma, spec.scala); posa.x = x; posa.z = z; posa.giro = giro; const q = { o, posa, spec, riga }; this.gente.push(q); return q },
   scatta(mira, az, dist, alzo, campo) { const a = az * Math.PI / 180; c.fov = campo; c.updateProjectionMatrix(); c.position.set(mira[0] + Math.sin(a) * dist, mira[1] + alzo * dist, mira[2] + Math.cos(a) * dist); c.lookAt(...mira); r.render(s, c); return r.info.render.triangles } }
 window.pronto = true
 </script>

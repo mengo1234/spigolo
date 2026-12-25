@@ -3,7 +3,8 @@
 import * as THREE from 'three'
 import { insanguinaOssa } from './ferite-ossa.js'
 const DOVE = `${import.meta.env.BASE_URL}gente/`
-export const PESO = { tessuto: 1024, maschere: 512, pelli: 1024, posti: 156 }
+export const PESO = { tessuto: 1024, maschere: 512, pelli: 1024, filo: 4, posti: 188 }
+const GRANDI = 8   // le prime otto stoffe esistono anche a 2048 (public/gente/alta): le scaricano solo i computer
 export const OSSA = [], INDICE = {}, PADRE = [], RIPOSO = []   // nomi, nome -> numero, padri, posizioni a riposo [x,y,z]
 export let NOSSA = 0
 const SLOT = 64, LARGA = 72 * 3
@@ -11,8 +12,7 @@ const SLOT = 64, LARGA = 72 * 3
 export const POSTO = { pelle: 0, capelli: 5, barba: 10, sopra: 15, sotto: 20, gambe: 25, scarponi: 30, cappello: 35, guanti: 40, cappuccio: 45, costume: 50, viso: 55 }
 export const DISEGNO = { liscio: 0, maglia: 1, quadri: 2, norvegese: 3, anni80: 4, pelliccia: 5, capelli: 6, pelle: 7, testa: 8, mani: 9, scarpone: 10, cuoio: 11, fiori: 12, mucca: 13, leopardo: 14, trapunta: 15, righe: 16, feltro: 17, muso: 18, banda: 19 }
 let D = null, B = null, promessa = null
-export function carica(qualita = {}) {
-  Object.assign(PESO, qualita)
+export function carica() {
   return promessa ??= (async () => {
     const [d, b] = await Promise.all([fetch(DOVE + 'persone.json').then((r) => r.json()), fetch(DOVE + 'persone.bin').then((r) => r.arrayBuffer())])
     // le cosce pendono dal bacino e le clavicole dal petto (nel modello d'origine erano appese a schiena e collo)
@@ -68,8 +68,10 @@ export function* cuciPiano(persone, livello) {
   for (const { capi, forma, riga } of persone) for (const c of capi) {
     const z = D.pezzi[c.n], [v0, n, i0, m] = z.liv[livello], st = c.stringi
     for (let k = 0; k < n; k++) {
-      const o = (v0 + k) * 22, h = o >> 1, q = v + k; p[0] = B.i16[h] * sc; p[1] = B.i16[h + 1] * sc; p[2] = B.i16[h + 2] * sc; const fuori = (c.gonfia || 0) + (st ? st[2] * S(st[0], st[1], p[1]) : 0) - (c.sotto ? (.032 + .009 * livello) * S(c.sotto[0], c.sotto[0] + .07, p[1]) * (1 - S(c.sotto[1] - .06, c.sotto[1], p[1])) : 0); if (fuori) for (let a = 0; a < 3; a++) p[a] += B.i8[o + 6 + a] / 127 * fuori
+      const o = (v0 + k) * 22, h = o >> 1, q = v + k; p[0] = B.i16[h] * sc; p[1] = B.i16[h + 1] * sc; p[2] = B.i16[h + 2] * sc; const fuori = (c.gonfia || 0) + (st && Math.abs(p[0]) < .28 ? st[2] * S(st[0], st[1], p[1]) : 0) - (c.sotto ? (.032 + .009 * livello) * S(c.sotto[0], c.sotto[0] + .07, p[1]) * (1 - S(c.sotto[1] - .06, c.sotto[1], p[1])) : 0); if (fuori) for (let a = 0; a < 3; a++) p[a] += B.i8[o + 6 + a] / 127 * fuori
       if (c.cima && p[1] > c.cima) p[1] = c.cima; if (c.fondo && p[1] < c.fondo && Math.abs(p[0]) < .3) { p[1] = c.fondo; p[0] *= .8; p[2] *= .8 }   // costume a vita bassa; camicia che finisce dentro la cintura
+      if (c.alto && p[1] > .17) { const k = Math.min(1, (p[1] - .17) / .12); p[1] += .085 * k; p[2] += .010 * k }   // a gambe scoperte si vede il gambetto intero, fino a metà polpaccio
+      if (c.cala && p[2] < -.088 && p[1] < 1.80) { const k = S(-.088, -.112, p[2]); p[1] -= .055 * k; p[2] += .040 * k }   // sotto il berretto la coda esce più in basso, alla nuca
       deforma(p, forma); pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]; for (let a = 0; a < 3; a++) nor[q * 4 + a] = B.i8[o + 6 + a]
       chi[q * 4] = c.posto + B.u8[o + 9]; chi[q * 4 + 1] = riga; chi[q * 4 + 2] = z.strato; chi[q * 4 + 3] = (c.disegno | 0) + 32 * livello
       uv[q * 2] = B.i16[h + 5]; uv[q * 2 + 1] = B.i16[h + 6]; for (let a = 0; a < 4; a++) { oss[q * 4 + a] = B.u8[o + 14 + a]; pes[q * 4 + a] = B.u8[o + 18 + a] }
@@ -83,16 +85,23 @@ export function* cuciPiano(persone, livello) {
 export const triangoli = (capi, livello) => capi.reduce((s, c) => s + D.pezzi[c.n].liv[livello][3] / 3, 0)
 
 // ---- texture condivise
+const prendi = (f) => fetch(DOVE + f).then((r) => { if (!r.ok) throw new Error(f); return r }).catch((e) => { if (f.startsWith('alta/')) return fetch(DOVE + f.slice(5)); throw e })
 async function pila(file, lato, srgb, vuoto) {
-  const t = new THREE.DataArrayTexture(new Uint8Array(lato * lato * 4 * file.length).fill(vuoto), lato, lato, file.length); t.format = THREE.RGBAFormat; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4
+  const t = new THREE.DataArrayTexture(new Uint8Array(lato * lato * 4 * file.length).fill(vuoto), lato, lato, file.length); t.format = THREE.RGBAFormat; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = PESO.filo
   const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(lato, lato) : Object.assign(document.createElement('canvas'), { width: lato, height: lato }), x = c.getContext('2d', { willReadFrequently: true })
-  await Promise.all(file.map((f) => fetch(DOVE + f).then((r) => r.blob()).then((b) => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })))).then(async (im) => { for (let k = 0; k < im.length; k++) { x.drawImage(im[k], 0, 0, lato, lato); t.image.data.set(x.getImageData(0, 0, lato, lato).data, lato * lato * 4 * k); im[k].close(); await new Promise((r) => setTimeout(r)) } })
+  await Promise.all(file.map((f) => prendi(f).then((r) => r.blob()).then((b) => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })))).then(async (im) => { for (let k = 0; k < im.length; k++) { x.drawImage(im[k], 0, 0, lato, lato); t.image.data.set(x.getImageData(0, 0, lato, lato).data, lato * lato * 4 * k); im[k].close(); await new Promise((r) => setTimeout(r)) } })
   t.needsUpdate = true; return t
 }
 export const trame = { value: null }, comune = { rilievo: { value: null }, masch: { value: null }, pelli: { value: null }, ossaT: { value: null }, tinteT: { value: null }, ora: { value: 0 } }
-let trameP = null
+let trameP = null, chiave = ''
+/** Le misure delle trame per il livello scelto; se cambiano a gioco avviato si ricaricano, e le vecchie restano finché le nuove non sono pronte. */
+export function misure(q) { for (const k of ['tessuto', 'maschere', 'pelli', 'filo']) if (q[k]) PESO[k] = q[k]; if (trameP && chiave !== firma()) { trameP = null; caricaTrame() } }
+const firma = () => [PESO.tessuto, PESO.maschere, PESO.pelli].join()
 export function caricaTrame() {
-  return trameP ??= Promise.all([pila([...Array(12)].map((_, k) => `r${k}.jpg`), PESO.tessuto, false, 128), pila([0, 1, 2, 3, 4, 5, 6, 7, 11].map((k) => `c${k}.jpg`), PESO.maschere, false, 0), pila([8, 9, 12, 10].map((k) => `c${k}.jpg`), PESO.pelli, true, 180)]).then(([r, m, p]) => { comune.rilievo.value = r; comune.masch.value = m; comune.pelli.value = p })
+  if (trameP) return trameP; const mia = chiave = firma(), alta = (k) => (PESO.tessuto > 1024 && k < GRANDI ? 'alta/' : '')
+  return trameP = Promise.all([pila([...Array(12)].map((_, k) => `${alta(k)}r${k}.jpg`), PESO.tessuto, false, 128), pila([0, 1, 2, 3, 4, 5, 6, 7, 11].map((k) => `${alta(k)}c${k}.jpg`), PESO.maschere, false, 0), pila([8, 9, 12, 10].map((k) => `c${k}.jpg`), PESO.pelli, true, 180)]).then((t) => {
+    if (mia !== chiave) { for (const x of t) x.dispose(); return } ['rilievo', 'masch', 'pelli'].forEach((n, i) => { comune[n].value?.dispose(); comune[n].value = t[i] })
+  })
 }
 export const datiOssa = new Float32Array(LARGA * PESO.posti * 4), datiTinte = new Uint8Array(SLOT * PESO.posti * 4)
 comune.ossaT.value = Object.assign(new THREE.DataTexture(datiOssa, LARGA, PESO.posti, THREE.RGBAFormat, THREE.FloatType), { needsUpdate: true }); comune.tinteT.value = Object.assign(new THREE.DataTexture(datiTinte, SLOT, PESO.posti, THREE.RGBAFormat, THREE.UnsignedByteType), { needsUpdate: true })
@@ -142,7 +151,7 @@ const COLORE = /* glsl */`
     else { vec3 m = texture(masch, vec3(vUvp, float(strato))).rgb; col = t * vec3(.98, .92, .88); col *= .94 + .10 * onde(mm * .11) + .05 * onde(mm * .6); col = mix(col, col * vec3(1.05, .72, .66), m.r * .7); gRuvido = .5; vec4 c = grezza(50.); if (c.a > .02 && m.g > .5) { col = lin(c); vec3 c2 = lin(grezza(51.)); col = mix(col, c2, step(.62, fract((vRest.x + vRest.y) * 22.)) * step(.5, c.a)); gRuvido = .62; } }
   } else if (tipo == 10) { vec4 t = tinta(0.); col = t.rgb; gRuvido = t.a; float k = vChi.x - 30.; if (k > 3.5) { gMetallo = .9; gRuvido = .34; } gNorm = vec3(.5, .5, 1.); gOcc = clamp(.45 + vRest.y * 2.2, .45, 1.); float gr = onde(vRest.xy * 60. + vRest.z * 40.); gRuvido += .12 * gr; col *= .86 + .2 * gr; col = mix(col, vec3(.86, .9, .95), smoothstep(.035, .0, vRest.y) * .5 * gr); }
   else if (tipo == 6) {
-    vec3 m = texture(masch, vec3(vUvp, 7.)).rgb; vec4 t = tinta(0.); float soglia = m.g * .95 + (m.r - .5) * 1.5; if (lont < 14. && soglia < .34) discard; if (grezza(56.).w > .5 && vRest.y > 1.705 + .02 * sin(vRest.x * 90.)) discard; { float an = atan(vRest.x, vRest.z - .01), fi = onde(vec2(an * 95., vRest.y * 16.)) * .6 + onde(vec2(an * 210. + 3., vRest.y * 26.)) * .4; m.r = mix(m.r, clamp(m.r * .55 + fi * .55, 0., 1.), vic); } col = t.rgb * (.35 + 1.35 * m.r) * (.82 + .3 * onde(vRest.xy * 38.)); gRuvido = .46; gVello = .25; gAlt = m.r * .0007 * vic;
+    vec3 m = texture(masch, vec3(vUvp, 7.)).rgb; vec4 t = tinta(0.); float soglia = m.g * .95 + (m.r - .5) * 1.5; if (lont < 14. && soglia < .34) discard; { float cop = grezza(56.).w; if (cop > .5 && vRest.y > (cop > .9 ? 1.650 : 1.705 + .02 * sin(vRest.x * 90.))) discard; } { float an = atan(vRest.x, vRest.z - .01), fi = onde(vec2(an * 95., vRest.y * 16.)) * .6 + onde(vec2(an * 210. + 3., vRest.y * 26.)) * .4; m.r = mix(m.r, clamp(m.r * .55 + fi * .55, 0., 1.), vic); } col = t.rgb * (.20 + 1.55 * m.r * m.r + .15 * m.r) * (.80 + .34 * onde(vRest.xy * 38.)); gRuvido = mix(.62, .46, m.r); gVello = .35; gAlt = m.r * .0022 * vic; gOcc *= .45 + .55 * m.r;
   } else {
     vec3 m = texture(masch, vec3(vUvp, float(min(strato, 7)))).rgb; vec4 t0 = tinta(0.); if (muso) { vec3 q = vec3(abs(vRest.x), vRest.yz); t0 = vec4(lin(grezza(35.)), .95); float be = onde(vRest.xy * 90.) * .16; t0.rgb = mix(t0.rgb, lin(grezza(36.)), max(smoothstep(1.06, .90, length((q - vec3(0., 1.635, .135)) / vec3(.105, .075, .085)) + be), smoothstep(1.05, .85, length((q - vec3(.120, 1.838, .022)) / vec3(.028, .031, .022)) + be))); t0.rgb *= mix(1., .55, smoothstep(1.25, .95, length((q - vec3(.058, 1.735, .143)) / vec3(.026, .030, .03)))); } col = t0.rgb; gRuvido = t0.a; bool capo = strato < 6; vec4 t1 = tinta(1.), t2 = tinta(2.), t3 = tinta(3.);
     if (tipo == 2) { vec2 q = strato == 2 ? vec2(vRest.x + step(.26, abs(vRest.x)) * vRest.y * .9, vRest.y - step(.26, abs(vRest.x)) * vRest.x) * 11. : vRest.xy * 11.; vec2 f = fract(q), g = smoothstep(vec2(.0), vec2(.02), f) * smoothstep(vec2(.52), vec2(.50), f); vec2 sot = smoothstep(vec2(.70), vec2(.71), f) * smoothstep(vec2(.76), vec2(.75), f); float tr = mix(1., .8 + .4 * step(.5, fract((mm.x + mm.y) * .22)), vic); col = mix(col, t1.rgb, .5 * g.x * tr) ; col = mix(col, t1.rgb, .5 * g.y * (1.8 - tr)); col = mix(col, t2.rgb, .6 * max(sot.x, sot.y)); }
@@ -152,7 +161,9 @@ const COLORE = /* glsl */`
     else if (tipo == 13) { vec2 q = vRest.xy * 7. + vRest.z * 3.; float n = onde(q) * .7 + onde(q * 2.3) * .3; col = mix(col, t1.rgb, smoothstep(.50, .52, n)); }
     else if (tipo == 14) { vec2 q = (vRest.xy + vRest.z * .7) * 34.; vec2 i = floor(q), f = fract(q) - .5; float r = length(f + (vec2(caso(i), caso(i + 3.)) - .5) * .4); col = mix(col, t1.rgb, smoothstep(.40, .34, r) * smoothstep(.16, .22, r) * step(.25, caso(i + 5.) + .3 * sin(atan(f.y, f.x) * 3.))); col = mix(col, t2.rgb * .6 + col * .3, smoothstep(.2, .14, r)); }
     else if (tipo == 16) col = mix(col, t1.rgb, step(.5, fract(vRest.y * 9.)));
-    if (capo && tipo != 5) { bool dir = strato == 5, mag = strato == 2; if (!mag && tipo != 4 && tipo != 13 && tipo != 14) col = mix(col, t1.rgb, smoothstep(.4, .6, m.r)); if (dir) { col = mix(col, t1.rgb, smoothstep(.4, .6, m.g)); col = mix(col, t3.rgb, smoothstep(.4, .6, m.b)); } else if (!mag) col = mix(col, t2.rgb, smoothstep(.4, .6, m.g)); if (mag && t3.a > .02 && m.b > .5) { col = t3.rgb; gRuvido = .5; } else if (mag && tipo == 2 && m.g > .5) col *= .8; if (strato == 1 && m.b > .5) col = t1.rgb * .7; }
+    if (capo && tipo != 5) { bool dir = strato == 5, mag = strato == 2; if (!mag && tipo != 4 && tipo != 13 && tipo != 14) col = mix(col, t1.rgb, smoothstep(.4, .6, m.r)); if (dir) { col = mix(col, t1.rgb, smoothstep(.4, .6, m.g)); col = mix(col, t3.rgb, smoothstep(.4, .6, m.b)); } else if (!mag) col = mix(col, t2.rgb, smoothstep(.4, .6, m.g)); if (mag && t3.a > .02 && vRest.y < 1.54 && abs(vRest.x) < .17) { // bretelle di cuoio: dritte davanti col pettorale, incrociate dietro; disegnate sulla forma, quindi col bordo netto
+        float ax = abs(vRest.x), asse = vRest.z > .0 ? .088 : mix(.0, .088, clamp((vRest.y - 1.20) / .28, 0., 1.)) + step(vRest.y, 1.20) * (1.20 - vRest.y) * .34, w = max(fwidth(ax), .0004), k = smoothstep(.0175 + w, .0175 - w, abs(ax - asse)), wy = max(fwidth(vRest.y), .0004); if (vRest.z > .0) k = max(k, smoothstep(.019 + wy, .019 - wy, abs(vRest.y - 1.285)) * step(ax, .088));
+        float cu = smoothstep(.0145, .0135, abs(ax - asse)) * smoothstep(.0115, .0125, abs(ax - asse)) * vic * step(.4, fract(vRest.y * 170.)); col = mix(col, t3.rgb * (.86 + .22 * onde(vRest.xy * 320.)) * (1. + .5 * cu), k); gRuvido = mix(gRuvido, .5, k); gAlt += k * .0016; } else if (mag && tipo == 2 && m.g > .5) col *= .8; if (strato == 1 && m.b > .5) col = t1.rgb * .7; }
     if (tipo == 1 || tipo == 3 || strato == 7 && tipo == 0) { vec2 q = mm * vec2(.20, .24); float r = abs(fract(q.x) - .5); float h = sqrt(max(0., .25 - r * r)) * (.7 + .3 * sin((q.y + r * 1.4) * 6.283)); gAlt = h * .0016 * vic * step(float(strato), 6.); col *= mix(1., .72 + .62 * h, vic); gRuvido = .92; gVello = .55; }
     else if (tipo == 5) { float n = onde(vUvp * vec2(420., 110.)) * .55 + onde(vUvp * vec2(900., 260.) + 5.) * .45, g = onde(vRest.xy * 46. + vRest.z * 40.); if (strato < 6) { col = mix(col, t1.rgb, smoothstep(.10, .075, length(vec2(vRest.x, (vRest.y - 1.12) * .55))) * step(0., vRest.z) * step(float(strato), 2.)); } col *= mix(.95, .50 + .55 * n + .35 * g, vic * .6 + .4); gAlt = (n * .0020 + g * .003) * vic; gRuvido = .97; gVello = 1.; gNorm.xy = mix(gNorm.xy, vec2(.5), .6); }
     else if (tipo == 11) { float n = onde(mm * .16) * .6 + onde(mm * .45) * .4; col *= .75 + .4 * n; gAlt = n * .0006 * vic; gRuvido = .62 + .2 * n; float ri = strato == 4 ? smoothstep(.0, 1., sin(vUvp.x * 160.) * sin(vUvp.y * 160.)) : 0.; col *= 1. + 0. * ri; }

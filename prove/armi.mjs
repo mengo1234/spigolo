@@ -1,6 +1,5 @@
 // Armi, paura e carabinieri: prima i conti (senza grafica), poi il gioco vero a passo fisso.
 // node prove/armi.mjs [conti] [gioco] [corpo] [gioco:nome,nome]   (senza niente: tutto; per gioco e corpo serve il server acceso; PORTA, CHROME, ANGOLO)
-import { pathToFileURL } from 'node:url'
 const chiesti = process.argv.slice(2), fa = (n) => !chiesti.length || chiesti.some((c) => c.split(':')[0] === n), righe = []
 const nota = (ok, t, d = '') => { righe.push(!!ok); console.log(ok ? 'ok ' : 'NO ', t, d) }
 void pathToFileURL

@@ -9,11 +9,28 @@ import { Cose, Schizzi, Fumo } from './persone-cose.js'
 import { battito } from './schlager.js'
 import { vivo } from './vivo.js'
 
-/** Quanto dettaglio, per livello di qualità. vicini/medi: quante persone; d0..d3: fin dove (m); ogni: secondi fra due pose per livello. */
+/**
+ * Quanto dettaglio, per livello: un solo aspetto per tutti, cambia la finezza. Tutti i numeri stanno qui.
+ *   vicini, medi       quante persone col corpo intero (volto, dita, pieghe) e col corpo medio
+ *   d0 … d3            fin dove arrivano i quattro corpi (m); oltre d3 il gruppo si spegne
+ *   ogni               secondi fra due pose, per corpo
+ *   ombre, cose        fin dove le persone fanno ombra e tengono in mano le cose (0 = mai)
+ *   tessuto, maschere, pelli   lato delle trame; con tessuto 2048 si scaricano le stoffe grandi (public/gente/alta), solo sui computer
+ *   filo               anisotropia; folla = persone in più a ballare dove c'è posto; ms = millesimi per quadro per cucire i corpi
+ */
 export const QUALITA = {
-  alta: { vicini: 7, medi: 16, d0: 7.5, d1: 20, d2: 52, d3: 380, ogni: [0, .022, .04, .1], ombre: 26, cose: 24 },
-  media: { vicini: 4, medi: 12, d0: 5.5, d1: 15, d2: 42, d3: 320, ogni: [0, .025, .05, .14], ombre: 18, cose: 18 },
-  bassa: { vicini: 2, medi: 7, d0: 4, d1: 11, d2: 30, d3: 240, ogni: [0, .031, .06, .2], ombre: 0, cose: 13 },
+  leggera: { vicini: 2, medi: 7, d0: 4, d1: 11, d2: 30, d3: 240, ogni: [0, .031, .06, .2], ombre: 0, cose: 13, tessuto: 512, maschere: 512, pelli: 512, filo: 2, folla: 0, ms: 2 },
+  media: { vicini: 4, medi: 12, d0: 5.5, d1: 15, d2: 42, d3: 320, ogni: [0, .025, .05, .14], ombre: 18, cose: 18, tessuto: 1024, maschere: 512, pelli: 1024, filo: 4, folla: 0, ms: 2.5 },
+  alta: { vicini: 7, medi: 16, d0: 7.5, d1: 20, d2: 52, d3: 380, ogni: [0, .022, .04, .1], ombre: 26, cose: 24, tessuto: 1024, maschere: 512, pelli: 1024, filo: 4, folla: 0, ms: 2.5 },
+  ultra: { vicini: 26, medi: 60, d0: 24, d1: 60, d2: 140, d3: 650, ogni: [0, 0, .02, .05], ombre: 80, cose: 70, tessuto: 2048, maschere: 1024, pelli: 1024, filo: 16, folla: 14, ms: 5 },
+}
+/** Il livello scelto dal gioco (src/qualita.js, se c'è), altrimenti quello che la macchina sembra reggere. */
+const SCELTA = Object.values(import.meta.glob('./qualita.js', { eager: true }))[0]?.qualita
+export function livelloDi() {
+  if (QUALITA[globalThis.__gente]) return globalThis.__gente   // le prove lo impongono
+  const g = SCELTA?.ora?.gente; if (g && (typeof g === 'object' || QUALITA[g])) return g; const n = SCELTA?.ora?.nome ?? SCELTA?.livello; if (QUALITA[n]) return n
+  const nuclei = navigator.hardwareConcurrency ?? 4, mem = navigator.deviceMemory ?? 4, dito = matchMedia('(pointer: coarse)').matches
+  return dito ? (nuclei >= 8 && mem >= 8 ? 'alta' : nuclei >= 6 && mem >= 4 ? 'media' : 'leggera') : nuclei >= 8 && mem >= 8 ? 'ultra' : 'alta'
 }
 const LIV = 215 * 4, PI = Math.PI, M = new THREE.Matrix4(), I4 = new THREE.Matrix4(), V = new THREE.Vector3(), V2 = new THREE.Vector3(), VA = { x: 0, y: 0, z: 0 }, VB = { x: 0, y: 0, z: 0 }, COLPO = { rif: null, t: 0, x: 0, y: 0, z: 0 }, HERO = { x: 0, y: 0, z: 0 }
 const gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), respiro = () => new Promise((r) => setTimeout(r, 0))
@@ -62,18 +79,31 @@ export class Gruppo {
       for (const p of this.gente) { const m = p.m; if (p.d.davanti !== undefined) m.davanti = this.gente[p.d.davanti].corpo; if (p.d.vicini) m.vicini = p.d.vicini.map((k) => (k === null ? null : this.gente[k].corpo)); if (p.d.vicino !== undefined) m.vicino = this.gente[p.d.vicino].corpo }
       const tutti = this.gente.map((p) => ({ ...p.spec, riga: p.riga }))
       for (const l of [3, 2]) { const g = K.cuciPiano(tutti, l); let r; while (!(r = g.next()).done) await fiato(); if (this.via) { r.value.dispose(); return this.spegni() } const o = new THREE.Mesh(r.value, C.mat.m); o.customDepthMaterial = C.mat.d; o.frustumCulled = false; o.receiveShadow = l === 2; o.userData.condivisa = true; o.visible = false; this.maglia[l] = o; this.G.add(o); await respiro() }
-      await K.caricaTrame(); for (const p of this.gente) for (const [lato, tipo, dopo] of p.d.cose ?? []) { const h = C.cose.prendi(tipo); if (h) p.cose.push({ h, lato, tipo, dopo }) } this.scene?.nasce?.(this, C); this.pronto = true
+      await K.caricaTrame(); for (const p of this.gente) orpelli(p); for (const p of this.gente) for (const [lato, tipo, dopo] of p.d.cose ?? []) { if (lato === 'T' && tipo.startsWith('casco') && !p.spec.casco) continue; const h = C.cose.prendi(tipo); if (h) p.cose.push({ h, lato, tipo, dopo }) } this.scene?.nasce?.(this, C); this.pronto = true
     } catch (e) { console.warn('[persone]', e) } finally { this.monta = false }
   }
   spegni() { for (const p of this.gente) { for (const l of [0, 1]) if (p.maglie[l]) { this.G.remove(p.maglie[l]); p.maglie[l].geometry.dispose() } for (const q of p.cose) this.capo.cose.lascia(q.h); if (p.riga >= 0) { spegni(p.riga); this.capo.righe.push(p.riga) } } this.capo.dopoSpegni(this); this.gente.length = 0; for (const l of [2, 3]) if (this.maglia[l]) { this.G.remove(this.maglia[l]); this.maglia[l].geometry.dispose(); this.maglia[l] = null } this.scene?.muore?.(this, this.capo); this.pronto = false; this.via = false }
 }
 
+/** Quanto sta sopra l'osso il centro della testa, e quanto è grande rispetto a quella del modello (bambini e donne l'hanno diversa). */
+export function misuraCapo(f) { const o = K.scheletro(f), q = [0, 1.702, .018], r = [.085, 1.70, .018]; K.deforma(q, f); K.deforma(r, f); return [q[1] - o[K.INDICE.Head * 3 + 1], Math.max(.965, r[0] / .085)] }
+/** Mascherina alzata sul berretto e occhiali da sole: li ha chi viene dalle piste, non tutti. */
+function orpelli(p) {
+  const { d, spec, seme } = p, ha = (n) => spec.capi.some((c) => c.n === n); if (d.recita || spec.bambino || spec.casco || ha('fascia') && seme % 2 || (d.cose ?? []).some((c) => c[1] === 'cuffie') || ha('marmotta') || d.fa === 'dorme' || d.fa === 'male') return
+  if (ha('berretto') && seme % 4 === 0) p.cose.push({ h: p.gruppo.capo.cose.prendi('mascherina'), lato: 'T', tipo: 'mascherina' }); else if (seme % 5 === 1) { const tipo = 'sole' + seme % 2; p.cose.push({ h: p.gruppo.capo.cose.prendi(tipo), lato: 'T', tipo }) }
+  p.cose = p.cose.filter((q) => q.h)
+}
+
 export class Persone {
-  constructor(mondo, qualita = 'alta') {
-    this.mondo = mondo; this.scena = mondo.scena; this.Q = { ...QUALITA[qualita] }; this.gruppi = []; this.righe = [...Array(K.PESO.posti).keys()].reverse(); this.mat = K.materiale(); this.cose = new Cose(this.scena); this.schizzi = new Schizzi(this.scena); this.fumo = new Fumo(this.scena); this.ordine = []; this.coda = []; this.t = 0; this.conti = [0, 0, 0, 0]
-    this.via = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 130, 'sparo')), vivo.su('paura', (e) => this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => { if (e.chi === 'gente' && e.rif) this.butta(e.rif, e) })]
+  constructor(mondo, livello = livelloDi()) {
+    this.mondo = mondo; this.scena = mondo.scena; this.Q = {}; this.qualita(livello); this.gruppi = []; this.righe = [...Array(K.PESO.posti).keys()].reverse(); this.mat = K.materiale(); this.cose = new Cose(this.scena); this.schizzi = new Schizzi(this.scena); this.fumo = new Fumo(this.scena); this.ordine = []; this.coda = []; this.t = 0; this.conti = [0, 0, 0, 0]
+    this.via = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 130, 'sparo')), vivo.su('paura', (e) => this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => { if (e.chi === 'gente' && e.rif) this.butta(e.rif, e) })]; const via = SCELTA?.suCambio?.(() => this.qualita(livelloDi())); if (typeof via === 'function') this.via.push(via)
   }
-  qualita(q) { Object.assign(this.Q, typeof q === 'string' ? QUALITA[q] : q) }
+  /** Cambia livello mentre si gioca: un nome della tabella o dei numeri sciolti. Le trame si ricaricano solo se cambia la loro misura. */
+  qualita(q) {
+    this.livello = typeof q === 'string' ? q : this.livello ?? 'alta'; const Q = Object.assign(this.Q, QUALITA[this.livello] ?? QUALITA.alta, typeof q === 'object' ? q : null)
+    K.misure(Q); for (const g of this.gruppi ?? []) for (const p of g.gente) for (const m of p.maglie) if (m) m.castShadow = Q.ombre > 0
+  }
   gruppo(o) { const g = new Gruppo(this, o); this.gruppi.push(g); return g }
   /** Fa posto spegnendo il gruppo acceso più lontano (mai più vicino di chi chiede). */
   libera(chiede) { let peggio = null; for (const g of this.gruppi) if (g.pronto && g !== chiede && g.visto > (chiede.visto ?? 0) && (!peggio || g.visto > peggio.visto)) peggio = g; if (!peggio) return false; peggio.spegni(); return true }
@@ -102,14 +132,14 @@ export class Persone {
       if (p.mix < 1) p.mix = Math.min(1, p.mix + (this.fretta ? 1 : dt / .28)); if (p.liv < 4) this.conti[p.liv]++
       this.muovi(p, dt, b, coro, hey)
     }
-    for (const g of this.gruppi) if (g.pronto) { let a = false, c = false; for (const p of g.gente) { const s = p.mix < 1; if (p.liv === 2 || s && p.prima === 2) a = true; if (p.liv === 3 || s && p.prima === 3) c = true } g.maglia[2].visible = a; g.maglia[2].castShadow = Q.ombre > 0 && g.visto < 60; g.maglia[3].visible = c }
+    for (const g of this.gruppi) if (g.pronto) { let a = false, c = false; for (const p of g.gente) { const s = p.mix < 1; if (p.liv === 2 || s && p.prima === 2) a = true; if (p.liv === 3 || s && p.prima === 3) c = true } g.maglia[2].visible = a; g.maglia[2].castShadow = Q.ombre > 0 && g.visto < Math.max(60, Q.ombre * 1.6); g.maglia[3].visible = c }
     this.costruisci(); this.schizzi.passo(dt); this.fumo.passo(dt)
   }
   chiedi(p, l) { for (const q of this.coda) if (q.p === p && q.l === l) return; this.coda.push({ p, l, g: null }) }
   /** Cuce i corpi dettagliati a fettine da pochi millesimi, uno per volta, il più vicino per primo; butta quelli che non servono più. */
   costruisci() {
     const t0 = performance.now(); let q = this.fetta; if (!q && this.coda.length) { let m = 0; for (let i = 1; i < this.coda.length; i++) if (this.coda[i].p.dist < this.coda[m].p.dist) m = i; q = this.fetta = this.coda.splice(m, 1)[0]; if (q.p.riga < 0 || q.p.dist > this.Q.d1 * 1.4 || q.p.maglie[q.l] || !q.p.gruppo.pronto) { this.fetta = null; return } q.g = K.cuciPiano([{ ...q.p.spec, riga: q.p.riga }], q.l) }
-    if (q) while (performance.now() - t0 < (this.fretta ? 200 : 2.5)) { if (!q.p.gruppo.pronto) { this.fetta = null; break } const r = q.g.next(); if (r.done) { const o = new THREE.Mesh(r.value, this.mat.m), Q = this.Q; o.customDepthMaterial = this.mat.d; o.frustumCulled = false; o.castShadow = Q.ombre > 0; o.receiveShadow = true; o.userData.condivisa = true; q.p.maglie[q.l] = o; q.p.gruppo.G.add(o); this.fetta = null; break } }
+    if (q) while (performance.now() - t0 < (this.fretta ? 200 : this.Q.ms)) { if (!q.p.gruppo.pronto) { this.fetta = null; break } const r = q.g.next(); if (r.done) { const o = new THREE.Mesh(r.value, this.mat.m), Q = this.Q; o.customDepthMaterial = this.mat.d; o.frustumCulled = false; o.castShadow = Q.ombre > 0; o.receiveShadow = true; o.userData.condivisa = true; q.p.maglie[q.l] = o; q.p.gruppo.G.add(o); this.fetta = null; break } }
     if ((this.giro = (this.giro ?? 0) + 1) % 90 === 0) for (const l of [0, 1]) { let n = 0; for (const p of this.ordine) if (p.maglie[l]) n++; const max = (l ? this.Q.medi * 1.6 : this.Q.vicini * 1.8) | 0; for (let i = this.ordine.length - 1; i >= 0 && n > max; i--) { const p = this.ordine[i]; if (p.maglie[l] && p.liv !== l && !(p.mix < 1)) { p.gruppo.G.remove(p.maglie[l]); p.maglie[l].geometry.dispose(); p.maglie[l] = null; n-- } } }
   }
   muovi(p, dt, b, coro, hey) {
@@ -193,7 +223,7 @@ export class Persone {
     c.giro += gira(f.meta - c.giro) * Math.min(1, dt * 5); if (vola) { f.vy -= 9.8 * dt; c.y += f.vy * dt; if (c.y <= giu) { c.y = giu; f.vy = f.vy < -2.5 ? -f.vy * .18 : 0 } } const fr = vola ? .1 : f.ang > 1.1 ? 2.4 : 1.1, k = Math.exp(-dt * fr); f.vx *= k; f.vz *= k; c.x += f.vx * dt; c.z += f.vz * dt
     for (const o of g.ostacoli) { const s = Math.sin(o.giro ?? 0), q = Math.cos(o.giro ?? 0), ux = (c.x - o.x) * q - (c.z - o.z) * s, uz = (c.x - o.x) * s + (c.z - o.z) * q, fx = o.w / 2 + .2 - Math.abs(ux), fz = o.d / 2 + .2 - Math.abs(uz); if (fx > 0 && fz > 0 && c.y < .4) { const q2 = Math.min(fx, fz, 2 * dt), a = fx < fz ? Math.sign(ux) : 0, b = fx < fz ? 0 : Math.sign(uz); c.x += (a * q + b * s) * q2; c.z += (-a * s + b * q) * q2; f.vx *= .6; f.vz *= .6 } }
     { const l = 1.35 * f.avanti, sx = Math.sin(c.giro), sz = Math.cos(c.giro); if (f.ang > .3 && c.suolo(c.x + sx * l, c.z + sz * l) - giu > .3) { c.x -= sx * Math.sign(l) * 2.4 * dt; c.z -= sz * Math.sign(l) * 2.4 * dt; f.vx *= .8; f.vz *= .8 } } // non si finisce dentro il fianco della pedana
-    const h = 1.4 * f.avanti, pend = Math.atan2(giu - c.suolo(c.x + Math.sin(c.giro) * h, c.z + Math.cos(c.giro) * h), 1.4), fine = PI / 2 + Math.max(-.5, Math.min(.5, pend))
+    const h = 1.4 * f.avanti, pend = Math.atan2(giu - c.suolo(c.x + Math.sin(c.giro) * h, c.z + Math.cos(c.giro) * h), 1.4), fine = PI / 2 + (Math.abs(pend) > .32 ? 0 : pend)   // oltre un gradino (l'orlo della pedana) si resta stesi in piano, non a testa in giù nel vuoto
     if (!su) { f.w += (9.8 * .75 * Math.sin(Math.max(.05, f.ang)) - f.w * .4) * dt; f.ang += f.w * dt; if (f.ang > fine) { f.ang = fine; if (f.w > 1.2 && !f.botta) { f.botta = true; if (p.dist < 30) { this.nelMondo(g, c); for (let i = 0; i < 9; i++) this.schizzi.butta(V.x + Math.random() - .5, V.y + .08, V.z + Math.random() - .5, (Math.random() - .5) * 2, .8 + Math.random(), (Math.random() - .5) * 2, '#f2f6fc', .014, V.y) } } f.w *= -.18 } } else { f.su = Math.min(1, (f.su ?? 0) + dt / 1.7); f.ang = fine * (1 - liscio(.25, 1, f.su)) }
     const a = f.ang / (PI / 2); c.posa.piega = f.ang * f.avanti; c.crollo = Math.min(1, a * 1.5); m.ang = Math.min(1, a); m.verso = f.avanti > 0 ? 1 : -1; m.muove = f.ang > 1.4 ? liscio(1.5, 3, f.t) : 0; AZIONI.giu(c, p.t, m); c.T[B.su] = Math.sin(Math.min(PI / 2, f.ang)) * 0; c.alza = Math.sin(Math.min(PI / 2, f.ang)) * .125
     if (su && f.su > .3) { c.T[B.by] = -.45 * (1 - f.su); c.T[B.sx] = 30 * (1 - f.su) } if (su && f.su >= 1) { c.posa.piega = 0; c.crollo = 0; c.alza = 0; p.fis = null; c.fermi = false; c.pianta(); p.rif.stato = 'fugge'; p.reaz = 'fugge'; p.vf = 3; p.tf = 0; p.scivola = -1 }
@@ -213,10 +243,10 @@ export class Persone {
     P.punto(HERO, i, 0, 0, 0); e[0] = VA.x * k; e[1] = VA.y * k; e[2] = VA.z * k; e[3] = 0; e[4] = yx * k; e[5] = yy * k; e[6] = yz * k; e[7] = 0; e[8] = VB.x * k; e[9] = VB.y * k; e[10] = VB.z * k; e[11] = 0; e[12] = HERO.x + (VA.x * lungo + VB.x * fuori) * k; e[13] = HERO.y + (VA.y * lungo + VB.y * fuori) * k; e[14] = HERO.z + (VA.z * lungo + VB.z * fuori) * k; e[15] = 1; return m
   }
   posaCose(p, dt) {
-    const g = p.gruppo, c = p.corpo, via = p.dist > this.Q.cose || p.rif.stato !== 'festa' && p.lasciate !== false; p.vista = !via; for (const q of p.cose) {
+    const g = p.gruppo, c = p.corpo, via = p.dist > this.Q.cose || p.rif.stato !== 'festa' && p.lasciate !== false; p.vista = !via; const testa = p.dist > this.Q.cose * 2.6; for (const q of p.cose) {   // il casco resta in testa anche a chi scappa
       if (q.lato === 'X') { if (via) this.cose.nascondi(q.h); continue }
-      if (via || q.tipo === 'palla' && !c.palla) { if (q.tipo === 'palla' && q.era && !via) this.lancia(p, q); q.era = false; this.cose.nascondi(q.h); continue } q.era = true
-      if (q.lato === 'T') { const P = c.posa, i = K.INDICE.Head, e = M.elements; P.punto(HERO, i, 0, q.dopo ?? .09, .01); P.punto(VA, i, 1, (q.dopo ?? .09), .01); P.punto(VB, i, 0, 1 + (q.dopo ?? .09), .01); e[0] = VA.x - HERO.x; e[1] = VA.y - HERO.y; e[2] = VA.z - HERO.z; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = e[1] * e[6] - e[2] * e[5]; e[9] = e[2] * e[4] - e[0] * e[6]; e[10] = e[0] * e[5] - e[1] * e[4]; e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 } else this.presa(p, q.lato, M, FUORI[q.tipo] ?? .03, LUNGO[q.tipo] ?? .088)
+      if ((q.lato === 'T' ? testa : via) || q.tipo === 'palla' && !c.palla) { if (q.tipo === 'palla' && q.era && !via) this.lancia(p, q); q.era = false; this.cose.nascondi(q.h); continue } q.era = true
+      if (q.lato === 'T') { const P = c.posa, i = K.INDICE.Head, e = M.elements, [su, k] = p.capo ??= misuraCapo(p.spec.forma), h = q.tipo === 'cuffie' ? q.dopo ?? .09 : su; P.punto(HERO, i, 0, h, .01 * k); P.punto(VA, i, k, h, .01 * k); P.punto(VB, i, 0, k + h, .01 * k); e[0] = VA.x - HERO.x; e[1] = VA.y - HERO.y; e[2] = VA.z - HERO.z; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = (e[1] * e[6] - e[2] * e[5]) / (k * c.k); e[9] = (e[2] * e[4] - e[0] * e[6]) / (k * c.k); e[10] = (e[0] * e[5] - e[1] * e[4]) / (k * c.k); e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 } else this.presa(p, q.lato, M, FUORI[q.tipo] ?? .03, LUNGO[q.tipo] ?? .088)
       const pieno = /boccale|bombardino|vino|grappino/.test(q.tipo) ? p.pieno : 1; if (pieno < 1 || p.m.bicchiere >= 0) { const alza = M.elements[5] / c.k; if (alza < .72 && c.X[B.tx] < 0) { p.pieno -= dt * .10; if (p.pieno < .12) p.pieno = 1 } const vel = Math.hypot(M.elements[12] - (q.x ?? M.elements[12]), M.elements[13] - (q.y ?? M.elements[13]), M.elements[14] - (q.z ?? M.elements[14])) / Math.max(dt, .008); if (vel > 1.5 && p.dist < 14 && Math.random() < .3) { V.set(M.elements[12], M.elements[13] + .07, M.elements[14]).applyMatrix4(g.G.matrixWorld); this.schizzi.butta(V.x, V.y, V.z, (Math.random() - .5) * .9, .7 + Math.random() * .8, (Math.random() - .5) * .9, Math.random() < .5 ? '#fff4dc' : '#e0a040', .005 + Math.random() * .004, V.y - 1.1) } q.x = M.elements[12]; q.y = M.elements[13]; q.z = M.elements[14] }
       this.cose.metti(q.h, I4.multiplyMatrices(g.G.matrixWorld, M), pieno)
     }
@@ -224,4 +254,4 @@ export class Persone {
   lancia(p, q) { const g = p.gruppo, a = p.corpo.giro + g.angolo; p.corpo.posa.punto(VA, 'R_Hand', 0, 0, 0); this.nelMondo(g, VA); this.schizzi.butta(V.x, V.y, V.z, Math.sin(a) * 6, 2.6, Math.cos(a) * 6, '#f6f9fd', .045, V.y - 1.0, 2) }
   togli() { for (const f of this.via) f(); for (const g of this.gruppi) if (g.pronto) g.spegni(); this.gruppi.length = 0; this.cose.togli(); this.schizzi.togli(); this.fumo.togli(); this.mat.m.dispose(); this.mat.d.dispose() }
 }
-const FUORI = { boccale: .052, bombardino: .042, grappino: .032, vino: .022, magnum: .055, slitta: .03, forchetta: .022, coltello: .022, telefono: .024, vassoio: .030, sigaretta: .004, palla: .050, cucchiaio: .022 }, LUNGO = { forchetta: .150, coltello: .150, cucchiaio: .150, telefono: .11, vassoio: .10, sigaretta: .150, vino: .10, magnum: .09, slitta: .10, grappino: .11 }
+const FUORI = { boccale: .052, bombardino: .042, grappino: .032, vino: .022, magnum: .055, slitta: .03, forchetta: .022, coltello: .022, telefono: .024, vassoio: .030, sigaretta: .004, palla: .050, cucchiaio: .022 }, LUNGO = { forchetta: .150, coltello: .150, cucchiaio: .150, telefono: .092, vassoio: .10, sigaretta: .150, vino: .10, magnum: .09, slitta: .10, grappino: .11 }
