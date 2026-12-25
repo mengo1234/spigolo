@@ -6,7 +6,13 @@ import { mkdirSync } from 'node:fs'
 
 // nome: [lat, lon, metri sopra la neve, direzione della bussola, sguardo su/giù, campo verticale]
 export const LUOGHI = {
-  'monte-no': [46.84782, 11.30487, 45, 280, -4, 62],
+  // sfera invernale dall'alto sopra la stazione a monte della cabinovia (la sua bussola è avanti di 49°)
+  'monte-ovest': [46.84782, 11.30487, 45, 266, 0, 80], 'monte-nord': [46.84782, 11.30487, 45, 341, 0, 80], 'monte-est': [46.84782, 11.30487, 45, 61, 0, 80], 'monte-sud': [46.84782, 11.30487, 45, 171, 0, 80],
+  // sfera di novembre dall'alto sopra la cima Rinneralm (bussola girata di 180°)
+  'rinner-nordovest': [46.84006, 11.31403, 40, 290, 0, 80], 'rinner-nord': [46.84006, 11.31403, 40, 10, 0, 80], 'rinner-est': [46.84006, 11.31403, 40, 80, 0, 80], 'rinner-sud': [46.84006, 11.31403, 40, 150, 0, 80],
+  // sfere e Street View ad altezza d'uomo
+  'kalcher': [46.85001, 11.32216, 2, 0, 0, 80], 'wasserfaller': [46.84574, 11.29638, 2, 290, 0, 80], 'saxner-cima': [46.8414, 11.2843, 2, 300, 0, 80], 'laghetto': [46.84846, 11.3107, 2, 330, 0, 80],
+  'statale-sud': [46.83909, 11.30442, 2.4, 190, 0, 80], 'statale-ovest': [46.83909, 11.30442, 2.4, 250, 0, 80], 'passo': [46.83985, 11.32191, 2.4, 340, 0, 80], 'paese-ovest': [46.86531, 11.31158, 2.4, 250, 5, 80], 'paese-nord': [46.86531, 11.31158, 2.4, 335, 10, 80],
 }
 const [, , cartella = 'prove/uscite', scelti = '', misura] = process.argv, PORTA = process.env.PORTA ?? 5410
 mkdirSync(cartella, { recursive: true })
@@ -33,7 +39,7 @@ for (const [nome, [lat, lon, su, dir, tilt, fov]] of Object.entries(LUOGHI)) {
   const r = await p.evaluate(async ([x, z, su, dir, tilt, fov, CIME, misura]) => {
     const S = window.__s.S, sc = window.__s.scena, M = sc.ap, rad = Math.PI / 180; S.fase = 'foto'; sc.passo = () => {}; sc.tu.gruppo.visible = false
     const dentro = x > M.min[0] && x < M.max[0] && z > M.min[1] && z < M.max[1], y = (dentro ? M.altezza(x, z) : M.paesaggio.quotaLontana(x, z)) + su
-    M.prepara(x, z); await M.pronto; M.prepara(x, z); sc.c.position.set(x, y, z); sc.c.up.set(0, 1, 0); sc.c.fov = fov; sc.c.near = 0.4; sc.c.far = 60000; sc.c.updateProjectionMatrix()
+    M.prepara(x, z); await M.pronto; M.prepara(x, z); M.paesaggio.filari?.aggiorna(x, z, true); sc.c.position.set(x, y, z); sc.c.up.set(0, 1, 0); sc.c.fov = fov; sc.c.near = 0.4; sc.c.far = 60000; sc.c.updateProjectionMatrix()
     const v = [Math.sin(dir * rad) * Math.cos(tilt * rad), Math.sin(tilt * rad), -Math.cos(dir * rad) * Math.cos(tilt * rad)]; sc.c.lookAt(x + v[0] * 100, y + v[1] * 100, z + v[2] * 100)
     for (let k = 0; k < 4; k++) { M.aggiorna(sc.c, { x: x + v[0] * 9, y: y + v[1] * 9, z: z + v[2] * 9 }, 3); sc.r.render(M.scena, sc.c) }
     const out = { quota: Math.round(y + M.M.h0), tri: sc.r.info.render.triangles, chiamate: sc.r.info.render.calls }

@@ -247,7 +247,7 @@ export class Aperto {
           // il pietrisco sotto le rocce: punte scure che bucano la neve
           if(carta.a>.02 && dst<220.) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.066,.056),smoothstep(.70,.80,texture2D(uRumore,vM.xz/23.).a)*smoothstep(.02,.3,carta.a)*smoothstep(.42,.62,ru.a)*(1.-bt)*.85*(1.-smoothstep(130.,220.,dst)));
           diffuseColor.rgb=mix(diffuseColor.rgb,colSasso,roccia);
-          diffuseColor.rgb*=mix(vec3(1.),vec3(.44,.5,.56),vD.z*smoothstep(90.,420.,dst));  // da lontano il suolo del bosco e' scuro
+          diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.44,.5,.56),vec3(.075,.080,.062),smoothstep(700.,1250.,dst)),vD.z*smoothstep(90.,420.,dst));  // da lontano il suolo del bosco e' scuro
           diffuseColor.rgb*=1.-.14*vD.z;`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.95,roccia);')
         .replace('#include <normal_fragment_maps>', `

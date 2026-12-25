@@ -5,6 +5,8 @@ import * as THREE from 'three'
 import { MASSI } from './massi.js'
 import { ACQUA } from './acqua.js'
 import { tramaRoccia, tramaRumore, tramaChiome } from './paesaggio-trame.js'
+import { PAESAGGIO } from './paesaggio-misure.js'
+import { Filari } from './filari.js'
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const caso = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n) }
@@ -20,7 +22,9 @@ export async function scaricaPaesaggio(base) {
   const n = J.fine.w * J.fine.h, L = J.lontano.w, res = new Int8Array(b, 0, n), roccia = new Uint8Array(b, n, n)
   const d = new DataView(b, 2 * n, L * L * 2), q = new Uint16Array(L * L) // differenze nei due versi: si rifanno le somme
   for (let j = 0; j < L; j++) { let s = 0; for (let i = 0; i < L; i++) { s = (s + d.getUint16((j * L + i) * 2, true)) & 0xffff; q[j * L + i] = (s + (j ? q[(j - 1) * L + i] : 0)) & 0xffff } }
-  return { J, res, roccia, q, ombra: new Uint8Array(b, 2 * n + L * L * 2, L * L) }
+  const C = J.cinta, e = new DataView(b, 2 * n + L * L * 3), cinta = new Uint16Array(C.w * C.h)
+  for (let j = 0; j < C.h; j++) { let s = 0; for (let i = 0; i < C.w; i++) cinta[j * C.w + i] = s = (s + e.getUint16((j * C.w + i) * 2, true)) & 0xffff }
+  return { J, res, roccia, q, cinta, ombra: new Uint8Array(b, 2 * n + L * L * 2, L * L) }
 }
 
 // ───────── Pezzi di shader in comune: pietra, cenge innevate, marmo
@@ -55,11 +59,20 @@ export class Paesaggio {
     for (let k = 0; k < this.lon.length; k++) this.lon[k] = dati.q[k] + 500 - h0
     this.liscia(this.lon, L.w) // le quote lontane sono al metro: senza questo passaggio i pendii verrebbero a gradini
     this.sponde()
-    this.U = { uRoccia: { value: tramaRoccia() }, uRumore: { value: tramaRumore() }, uChiome: { value: tramaChiome() }, uMappa: { value: null }, uLontano: { value: null },
+    this.U = { uRoccia: { value: tramaRoccia(PAESAGGIO.tramaRoccia) }, uRumore: { value: tramaRumore() }, uChiome: { value: tramaChiome() }, uMappa: { value: null }, uLontano: { value: null },
       uMappaDa: { value: new THREE.Vector2(this.x0 - this.p / 2, this.z0 - this.p / 2) }, uMappaDim: { value: new THREE.Vector2(this.w * this.p, this.h * this.p) }, uLago: { value: new THREE.Vector2(...this.centro) },
-      uLonDa: { value: L.x0 - L.passo / 2 }, uLonDim: { value: L.w * L.passo }, uTempo: { value: 0 } }
+      uLonDa: { value: L.x0 - L.passo / 2 }, uLonDim: { value: L.w * L.passo }, uTempo: { value: 0 },
+      uBosco: { value: this.cartaBosco() }, uBoscoDa: { value: M.bosco.x0 - M.bosco.passo / 2 }, uBoscoDim: { value: M.bosco.w * M.bosco.passo }, uQuota0: { value: h0 }, uNerv: { value: PAESAGGIO.nervature } }
     this.massiPer = new Map(); this.ultimo = new THREE.Vector2(1e9, 0)
   }
+
+  /** I contorni veri dei boschi, 10 m a punto, per il colore delle montagne. */
+  cartaBosco() {
+    const w = this.ap.M.bosco.w, t = new THREE.DataTexture(this.ap.selva, w, w, THREE.RedFormat)
+    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t
+  }
+  /** Rilegge src/paesaggio-misure.js e src/natura.js. */
+  regola() { this.U.uNerv.value = PAESAGGIO.nervature; this.filari?.regola() }
 
   sgombra(x, z, r) {
     const { x0, z0, p, w, h } = this
@@ -172,60 +185,90 @@ export class Paesaggio {
     t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true
     this.U.uLontano.value = t
   }
-  materialeMontagne() {
+  materialeMontagne(cinta) {
     const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, envMapIntensity: 0.55 })
     m.onBeforeCompile = (s) => {
-      for (const n of ['uRoccia', 'uRumore', 'uChiome', 'uLontano', 'uLonDa', 'uLonDim']) s.uniforms[n] = this.U[n]
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float alberi; varying vec3 vM; varying float vB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvM=position; vB=alberi;')
+      for (const n of ['uRoccia', 'uRumore', 'uChiome', 'uLontano', 'uLonDa', 'uLonDim', 'uBosco', 'uBoscoDa', 'uBoscoDim', 'uQuota0', 'uNerv']) s.uniforms[n] = this.U[n]
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vM, vNb;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvM=position; vNb=normal;')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vM; varying float vB; uniform sampler2D uLontano, uChiome; uniform float uLonDa, uLonDim;
+        varying vec3 vM, vNb; uniform sampler2D uLontano, uChiome, uBosco; uniform float uLonDa, uLonDim, uBoscoDa, uBoscoDim, uQuota0, uNerv;
         ${GLSL_ROCCIA}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
-          vec4 l=texture2D(uLontano,(vM.xz-uLonDa)/uLonDim);
-          vec3 n0; n0.xz=l.rg*2.-1.; n0.y=sqrt(max(.04,1.-dot(n0.xz,n0.xz)));
-          float dst=length(vViewPosition), cresta=l.b-.5;
+          ${cinta ? 'vec4 l=vec4(.5,.5,.5,0.); vec3 n0=normalize(vNb);' : `vec4 l=texture2D(uLontano,(vM.xz-uLonDa)/uLonDim);
+          vec3 n0; n0.xz=l.rg*2.-1.; n0.y=sqrt(max(.04,1.-dot(n0.xz,n0.xz)));`}
+          float dst=length(vViewPosition), cresta=l.b-.5, quota=vM.y+uQuota0, ripido=1.-n0.y;
           vec4 r1=texture2D(uRumore,vM.xz/610.), r2=texture2D(uRumore,vM.xz/137.);
           float mm=marmo(vM.xz);
-          float roccia=smoothstep(.215,.33,1.-n0.y+(r2.r-.5)*.12+(r1.g-.5)*.08+cresta*.24+mm*.055)*(1.-.72*vB);
-          vec3 neve=vec3(.80,.85,.94)*(.93+.14*r2.g)*(1.+cresta*.05), col=neve, dn=vec3(0.);
+          // costole e canalini: righe che scendono lungo il pendio, più marcate dov'è ripido
+          float nerv=0., fili=0.; vec3 dn=vec3(0.);
+          if(uNerv>.01){
+            vec2 lati=abs(n0.xz)+1e-4; lati/=lati.x+lati.y;
+            vec2 sx=vec2(vM.z/290.+r1.a*.25,vM.y/2100.), sz=vec2(vM.x/290.+r1.a*.25,vM.y/2100.+.4);
+            vec2 g=texture2D(uRumore,sx).ra*lati.x+texture2D(uRumore,sz).ra*lati.y;
+            nerv=(g.x-.5+(g.y-.5)*.6)*uNerv*smoothstep(.06,.24,ripido);
+            fili=(texture2D(uRumore,vec2(vM.z/88.+g.x*.5,vM.y/420.)).b*lati.x+texture2D(uRumore,vec2(vM.x/88.+g.x*.5,vM.y/420.+.3)).b*lati.y-.5)*uNerv;
+            float e=.02; vec2 gx=texture2D(uRumore,sx+vec2(e,0.)).ra, gz=texture2D(uRumore,sz+vec2(e,0.)).ra, g0=texture2D(uRumore,sx).ra, g1=texture2D(uRumore,sz).ra;
+            dn+=vec3(dot(gz-g1,vec2(1.,.6))*lati.y,0.,dot(gx-g0,vec2(1.,.6))*lati.x)*-1.9*uNerv*smoothstep(.06,.24,ripido);
+          }
+          // il bosco: contorni veri dov'è disegnato sulla mappa, più lontano a quota
+          vec2 bu=(vM.xz-uBoscoDa+(r2.rb-.5)*22.)/uBoscoDim; float fuoriMappa=smoothstep(.485,.498,max(abs(bu.x-.5),abs(bu.y-.5)));
+          float limite=1.-smoothstep(1880.,2060.,quota+(r1.r-.5)*330.+(r2.g-.5)*90.+nerv*260.);
+          float aQuota=limite*smoothstep(1150.,1300.,quota+(r1.b-.5)*300.)*smoothstep(.30,.46,r1.g+.10+cresta*.5+nerv*.35)*(1.-smoothstep(.42,.60,ripido));
+          float selva=mix(smoothstep(.35,.65,texture2D(uBosco,bu).r),aQuota,fuoriMappa);
+          // dove la neve scivola via: i versanti ripidi al sole, più in basso di più; restano erba secca, cespugli e ghiaia
+          float alSole=dot(n0.xz,vec2(-.30,.95));
+          float nudo=smoothstep(.30,.62, ripido*1.25+alSole*.62-smoothstep(1500.,2350.,quota)*.34-smoothstep(2300.,2700.,quota)*.5+cresta*.30+nerv*.55+(r2.r-.5)*.34+(r1.g-.5)*.25);
+          float roccia=smoothstep(.215,.33,ripido+(r2.r-.5)*.12+(r1.g-.5)*.08+cresta*.24+nerv*.16+mm*.055);
+          vec3 neve=vec3(.80,.85,.94)*(.93+.14*r2.g)*(1.+cresta*.05), col=neve; float scoperto=0.;
+          if(nudo>.002){
+            vec3 erba=mix(vec3(.105,.078,.050),vec3(.235,.180,.112),smoothstep(.3,.7,r2.b)); erba=mix(erba,vec3(.052,.050,.034),smoothstep(.52,.66,r2.a)*.8);   // erba secca, rododendri
+            float chiazze=smoothstep(.30,.56,nudo*.62+(r2.a-.5)*.25+fili*.75+nerv*.35+(texture2D(uRumore,vM.xz/41.).a-.5)*.4); scoperto=chiazze; col=mix(col,erba,chiazze*.94);
+          }
           if(roccia>.002){
             vec3 d1,d2, pm=vM+vec3(0.,(r1.r-.5)*130.+(r2.a-.5)*30.,0.); vec2 a=sasso(pm,n0,1./330.,d1), b=sasso(pm,n0,1./85.,d2);
-            float nv=cengiaNeve(a.y*.62+b.y*.38-cresta*.34, n0.y);
-            col=mix(neve,pietra(a.x*.55+b.x*.45,mm,r1.b),roccia*(1.-nv)); dn=(d1+d2*.7)*roccia;
+            float nv=cengiaNeve(a.y*.62+b.y*.38-cresta*.34-nerv*.25-fili*.22-nudo*.13, n0.y);
+            col=mix(col,pietra(a.x*.55+b.x*.45,mm,r1.b),roccia*(1.-nv)); dn+=(d1+d2*.7)*roccia; scoperto=max(scoperto,roccia*(1.-nv));
           }
           // canaloni e schiene: la neve non è un lenzuolo liscio
           col*=1.-.10*smoothstep(.02,-.22,cresta)*vec3(1.,.75,.4);
           vec4 ch=texture2D(uChiome,vM.xz/137.+r2.ba*.08);
-          float fitto=clamp(vB*(1.12-roccia*.3)+(r2.b-.5)*.45*step(.03,vB),0.,1.)*step(.02,vB);
-          float chioma=smoothstep(.95-fitto*.93,1.09-fitto*.93,ch.r+.02)*step(.03,fitto);
-          chioma=mix(chioma,fitto*clamp(.62+1.5*(texture2D(uRumore,vM.xz/290.).a-.34),.25,1.),smoothstep(1500.,3800.,dst));   // lontano: macchie, non vernice
-          col=mix(col,mix(vec3(.008,.019,.017),vec3(.070,.098,.098),ch.g*ch.g*.75+r2.a*.28),chioma*.97);
+          float fitto=clamp(selva*(1.18-smoothstep(.34,.55,ripido)*.5)+(r2.b-.5)*.30*step(.03,selva),0.,1.)*smoothstep(.02,.12,selva);
+          float chioma=smoothstep(.95-fitto*1.02,1.05-fitto*1.02,ch.r+.02)*step(.03,fitto);
+          chioma=mix(chioma,fitto*clamp(.80+1.1*(texture2D(uRumore,vM.xz/290.).a-.40),.35,1.),smoothstep(1500.,3800.,dst));   // lontano: macchie, non vernice
+          vec3 verde=mix(vec3(.010,.014,.010),vec3(.050,.056,.032),ch.g*ch.g*.7+r2.a*.35)*(1.+nerv*.8);
+          col=mix(col,verde,chioma*.97); scoperto=max(scoperto,chioma);
           diffuseColor.rgb=col;`)
         .replace('#include <normal_fragment_maps>', `
           { vec3 nn=normalize(n0+dn*1.25+vec3(r2.r-.5,0.,r2.g-.5)*.13*(1.-chioma));
             normal=normalize((viewMatrix*vec4(nn,0.)).xyz); }`)
         .replace('#include <opaque_fragment>', `
           outgoingLight-=reflectedLight.directDiffuse*l.a*.86;              // le ombre delle montagne
-          outgoingLight+=vec3(.004,.012,.035)*l.a*(1.-roccia);
+          outgoingLight+=vec3(.004,.012,.035)*l.a*(1.-scoperto);
           #include <opaque_fragment>`)
     }
+    if (cinta) m.customProgramCacheKey = () => 'cinta'
     return m
+  }
+  /** Oltre il confine: la catena dalla Zuckerhütl ai Tribulaun, cime vere e selle approssimate. */
+  cinta() {
+    const C = this.D.J.cinta, h0 = this.ap.M.h0, q = this.D.cinta, pos = new Float32Array(C.w * C.h * 3), idx = []
+    for (let j = 0; j < C.h; j++) for (let i = 0; i < C.w; i++) {
+      const x = C.x0 + i * C.passo, z = C.z0 + j * C.passo, k = j * C.w + i, unito = j === C.h - 1 && Math.abs(x) <= -this.L0
+      pos.set([x, unito ? this.quotaLontana(x, z) : q[k] + 500 - h0, z], k * 3); if (i && j) idx.push(k - C.w - 1, k - 1, k - C.w, k - C.w, k - 1, k)
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere()
+    const o = new THREE.Mesh(g, this.materialeMontagne(true)); o.matrixAutoUpdate = false; this.ap.scena.add(o); this.pezzi.push(o)
   }
   montagne() {
     this.cartaLontana()
-    const ap = this.ap, m = this.materialeMontagne(), H0 = ap.M.h0
+    const ap = this.ap, m = this.materialeMontagne()
     const dentro = (x, z, k) => x > ap.min[0] + k && x < ap.max[0] - k && z > ap.min[1] + k && z < ap.max[1] - k
-    const bosco = (x, z) => {
-      const vero = ap.coperto(x, z); if (vero >= 0) return vero
-      const quota = this.quotaLontana(x, z) + H0, macchia = rumore(x / 300 + 5, z / 300) * 0.6 + rumore(x / 90, z / 90 + 2) * 0.4
-      return smooth(2150, 1900, quota + 200 * (rumore(x / 420, z / 420) - 0.5)) * smooth(0.3, 0.55, macchia) * smooth(1180, 1350, quota)
-    }
     this.pezzi = []
     for (const [passo, mezzo, buco, seguente, B] of [[25, 3600, 0, 50, 48], [50, 6400, 3600, 100, 64], [100, 12800, 6400, 0, 64]]) {
       const n = (2 * mezzo) / passo
       const salta = (x, z) => (buco ? Math.abs(x + passo / 2) < buco && Math.abs(z + passo / 2) < buco : dentro(x, z, 40) && dentro(x + passo, z + passo, 40))
       for (let bj = 0; bj < n; bj += B) for (let bi = 0; bi < n; bi += B) {
-        const pos = [], nor = [], alb = [], idx = [], nodo = new Map()
+        const pos = [], nor = [], idx = [], nodo = new Map()
         const v = (i, j) => {
           const chiave = j * (n + 1) + i; let k = nodo.get(chiave); if (k !== undefined) return k
           const x = -mezzo + i * passo, z = -mezzo + j * passo; let y = this.quotaLontana(x, z)
@@ -234,22 +277,23 @@ export class Paesaggio {
           if (seguente && (j === 0 || j === n) && (x + mezzo) % seguente) y = (this.quotaLontana(x - passo, z) + this.quotaLontana(x + passo, z)) / 2
           if (!buco && dentro(x, z, 0)) y -= dentro(x, z, 30) ? 45 : 5 // sotto la neve vicina non deve spuntare
           const a = this.quotaLontana(x - passo, z) - this.quotaLontana(x + passo, z), b = this.quotaLontana(x, z - passo) - this.quotaLontana(x, z + passo), l = Math.hypot(a, b, 2 * passo)
-          k = pos.length / 3; nodo.set(chiave, k); pos.push(x, y, z); nor.push(a / l, 2 * passo / l, b / l); alb.push(bosco(x, z)); return k
+          k = pos.length / 3; nodo.set(chiave, k); pos.push(x, y, z); nor.push(a / l, 2 * passo / l, b / l); return k
         }
         for (let j = bj; j < Math.min(n, bj + B); j++) for (let i = bi; i < Math.min(n, bi + B); i++) {
           if (salta(-mezzo + i * passo, -mezzo + j * passo)) continue
           const a = v(i, j), b = v(i + 1, j), c = v(i, j + 1), d = v(i + 1, j + 1); idx.push(a, c, b, b, c, d)
         }
         if (!idx.length) continue
-        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('alberi', new THREE.Float32BufferAttribute(alb, 1)); g.setIndex(idx); g.computeBoundingSphere()
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); g.computeBoundingSphere()
         const o = new THREE.Mesh(g, m); o.matrixAutoUpdate = false; ap.scena.add(o); this.pezzi.push(o)
       }
     }
   }
 
-  costruisci() { this.montagne(); this.massi(); this.lago(); this.torrenti() }
+  costruisci() { this.montagne(); this.cinta(); this.filari = new Filari(this.ap, this); this.massi(); this.lago(); this.torrenti() }
   aggiorna(x, z, t, tutto) {
     this.U.uTempo.value = t ?? this.U.uTempo.value
+    this.filari.aggiorna(x, z)
     if (tutto || Math.hypot(x - this.ultimo.x, z - this.ultimo.y) > 22) { this.ultimo.set(x, z); this.aggiornaMassi(x, z, tutto) }
     else if (this.daFare) this.aggiornaMassi(x, z)
   }
