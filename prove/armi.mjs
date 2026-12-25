@@ -44,10 +44,10 @@ if (fa('gioco') || fa('corpo')) {
   const { default: puppeteer } = await import('puppeteer-core'), quali = chiesti.find((x) => x.startsWith('gioco:'))?.slice(6).split(',') ?? null
   const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
   const p = await b.newPage(); let errori = 0; await p.setViewport({ width: 320, height: 320, deviceScaleFactor: 1 }); p.on('pageerror', (e) => { if (errori++ < 3) console.log('ERR', (e.stack ?? e.message).split('\n').slice(0, 4).join(' | ')) })
-  await p.exposeFunction('nota', (ok, t, d) => nota(ok, t, d)); await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 180000 })
+  await p.exposeFunction('nota', (ok, t, d) => nota(ok, t, d)); await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena?.mondo && document.body.dataset.schermo==='casa' && document.body.dataset.vivo", { timeout: 180000 })
   if (fa('corpo')) await p.evaluate(async () => { const { CORPO } = await import('/prove/armi-gioco.js'); await CORPO(nota) })
   if (fa('gioco')) {
-    await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("window.__s && __s.S?.fase === 'scia' && __s.S.gente?.pronti", { timeout: 400000 })
+    await p.evaluate(() => { __s.scena.bloccaQualita = true; document.getElementById('giretto').click() }); await p.waitForFunction("__s.S?.fase === 'scia' && __s.S.gente?.pronti", { timeout: 400000 })
     await p.evaluate(async (quali) => { const { GIOCO } = await import('/prove/armi-gioco.js'); await GIOCO(nota, quali) }, quali)
   }
   nota(!errori, 'nessun errore nella pagina', errori || ''); await b.close()
