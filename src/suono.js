@@ -49,6 +49,11 @@ export class Suono {
     s.buffer = buf; k.type = tipo; k.frequency.value = freq; g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + dur)
     s.connect(k).connect(g).connect(this.g); s.start(t, Math.random() * 2); s.stop(t + dur + 0.05)
   }
+  /** La morsa che passa sotto i rulli di un pilone: un brontolio con otto battute, più fitte se si va forte. */
+  rulliera(k = 1) {
+    if (!this.c) return; this.soffio(this.buf, 'lowpass', 190, 0.2 + 0.12 * k, 0.75)
+    for (let i = 0; i < 8; i++) this.nota(74 + (i % 2) * 9, 0.05, 0.05 + 0.03 * k, i * (0.09 - 0.045 * k))
+  }
   /** L'atterraggio: il colpo delle solette e la neve che schizza, di più dopo un volo lungo. */
   atterra(durata) {
     if (!this.c) return; const k = Math.min(1.3, 0.25 + durata)

@@ -362,7 +362,7 @@ function ciclo(t) {
       if (!S.giro?.salita) incontri(S, dt, azioni)
       salti(dt); atterraggio()
       if ((S.d.rischio ?? 0) > 0.45 && S.tempo > S.instabile) { S.instabile = S.tempo + 3; avviso('Attento!', 'occhio', 1100); suono.correggi() }
-      const fermo = !!S.giro?.salita; suono.scia(fermo ? 0 : S.d.v, S.d.aria || fermo ? 0 : S.d.spigolo, S.d.aria || fermo ? 0 : S.d.sbando, fermo ? null : S.d); eventi(); if (S.lezione.tipo !== 'gara' && !S.giro) chiama()
+      const fermo = !!S.giro?.salita; if (fermo && S.giro.salita.tocca) { suono.rulliera(S.giro.salita.tocca); S.giro.salita.tocca = 0 } suono.scia(fermo ? 0 : S.d.v, S.d.aria || fermo ? 0 : S.d.spigolo, S.d.aria || fermo ? 0 : S.d.sbando, fermo ? null : S.d); eventi(); if (S.lezione.tipo !== 'gara' && !S.giro) chiama()
       scrivi('pendenza', Math.round(S.d.gradi))
       if (S.fluida) metti('piega', Math.round((S.fluida.piegaS + S.fluida.piegaD) / 2), (g) => { $('piegaN').textContent = g; $('piegaI').style.transform = `scaleY(${limita(g, 0, 100) / 100})`; $('piegaBox').classList.toggle('uovo', g > 70) })
       if (S.lezione.tipo === 'gara') { gioca(); if (S.fase !== 'scia') return }
@@ -387,7 +387,7 @@ function risalita(cambio) {
   if (cambio === 'sali') { S.risalite++; document.body.classList.add('seggiovia'); avviso(`${i.tipo === 'cabinovia' ? 'Cabinovia' : 'Seggiovia'} ${i.nome}`, 'info', 2600); voce.di('Si sale'); return }
   document.body.classList.remove('seggiovia'); scena.salta = true; scena.trAp.azzera(); scena.ap.prepara(S.d.x, S.d.z); avviso(`In cima: ${i.nome}`, 'info', 2200)
 }
-$('salta').onclick = () => { if (S?.giro?.salita) S.giro.salita.s = S.giro.salita.imp.L }
+$('salta').onclick = () => { if (S?.giro?.salita) S.giro.salita.s = Math.max(S.giro.salita.s, S.giro.salita.imp.L - 1) }
 
 /** Nome della pista, quota e cartina: cinque volte al secondo bastano. */
 function racconta(dt) {
