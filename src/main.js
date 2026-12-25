@@ -501,7 +501,7 @@ function ciclo(t) {
     scrivi('tempo', orologio(S.lezione.tipo === 'gara' || S.giro ? S.tempo : Math.max(0, S.durata - S.tempo)))
     if (S.tempo >= S.durata) { termina(); return }
   }
-  if (s === 'mio' || s === 'scelta') scena.passo(dt, posaIdeale(0)); else if (S?.fase !== 'pausa') scena.passo(dt, S?.fluida ? (S.lezione.tipo === 'profilo' ? posaProfilo(S.fluida) : posaDa(S.fluida)) : posaIdeale(0))
+  if (s === 'mio' || s === 'scelta') scena.passo(dt, posaIdeale(0)); else if (S?.fase !== 'pausa') scena.passo(dt, S?.fluida ? (S.lezione.tipo === 'profilo' ? posaProfilo(S.fluida) : S.R?.extra?.vivi?.inPiedi(posaDa(S.fluida), dt) ?? posaDa(S.fluida)) : posaIdeale(0))
 }
 
 /** Nel mondo aperto: i primi passi, il fantasma, e una mano se ti sei perso. */

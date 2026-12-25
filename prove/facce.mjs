@@ -8,9 +8,11 @@ const FOGLI = {
   mosse: [5, 330, 380, ['toni', 'greta', 'volpe'].flatMap((c) => [{ apri: 0.7 }, { stretta: 1, apri: 0.25 }, { sorriso: 1, sopracciglia: 0.5 }, { palpebre: 1 }, { rabbia: 1, broncio: 1, guardaX: 0.8 }].map((m) => [c, 180, m]))],
   risata: [4, 400, 420, ['greta', 'volpe', 'milo', 'p1'].map((c) => [c, 180, { apri: 0.5, sorriso: 1.2 }]).concat(['greta', 'volpe', 'milo', 'p1'].map((c) => [c, 140, { apri: 0.35, sorriso: 1 }]))],
   bocca: [4, 400, 300, ['greta', 'volpe', 'milo', 'p1'].map((c) => [c, 180, { apri: 0.5, sorriso: 1.2 }, null, [0.6, 0.02, 14, -0.115]]).concat(['greta', 'volpe', 'milo', 'p1'].map((c) => [c, 145, { apri: 0.35, sorriso: 0.6 }, null, [0.6, 0.02, 14, -0.115]]))],
+  occhi: [4, 400, 210, ['toni', 'greta', 'sepp', 'p4'].flatMap((c) => [[180, {}], [140, { guardaX: 0.6 }], [205, { guardaX: -0.5, guardaY: 0.4 }], [165, { palpebre: 0.35, guardaY: -0.5 }]].map(([a, m]) => [c, a, m, null, [0.5, 0.02, 13, -0.034]]))],
+  barbe: [4, 400, 400, ['toni', 'sepp', 'p5', 'fumagalli', 'milo', 'cardamone', 'p3', 'rudi'].map((c, i) => [c, i % 2 ? 125 : 150, { apri: 0.2 }, null, [0.7, 0.03, 20, -0.075]])],
   busto: [4, 400, 520, CAST.map((c) => [c, 160, {}, {}, [2.6, 0.06, 30, -0.42]])],
 }
-const N = ['parla', 'spiega', 'indica', 'saluta', 'aiuto', 'spalle', 'pugno', 'accusa', 'fianchi', 'conserte', 'petto', 'calma', 'dito', 'testa', 'gratta', 'freddo', 'applaude', 'abbraccia', 'beve', 'filma', 'orologio', 'ride', 'spinta', 'raccoglie', 'lancio', 'getta', 'cartina']
+const N = ['parla', 'spiega', 'mostra', 'indica', 'saluta', 'aiuto', 'spalle', 'pugno', 'accusa', 'fianchi', 'conserte', 'petto', 'calma', 'dito', 'testa', 'gratta', 'freddo', 'applaude', 'abbraccia', 'beve', 'filma', 'orologio', 'ride', 'spinta', 'raccoglie', 'lancio', 'getta', 'cartina']
 const COSE = { beve: 'boccale', filma: 'telecamera', lancio: 'palla', cartina: 'cartina' }
 const AZIONI = {
   gesti: [7, 260, 340, N.map((n, i) => [CAST[i % 7], { cosa: COSE[n], bastoni: 'no', umore: /pugno|accusa|spinta|getta|lancio/.test(n) ? { rabbia: 1 } : /abbraccia|applaude|saluta/.test(n) ? { sorriso: 1 } : {} }, { nome: n, dura: 2, t: n === 'spinta' ? 1.2 : n === 'lancio' ? 0.8 : n === 'getta' ? 0.7 : 1.05, v: 0.7 }])],

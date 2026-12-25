@@ -12,9 +12,12 @@ import { figuraScelta } from './figure.js'
 import { PERSONE } from './personaggi.js'
 import { MISSIONI, FINALI } from './trama.js'
 
+import { BRACCIA } from './sciatore.js'
 const V = () => new THREE.Vector3(), A = V(), B = V()
 const TINTE = { giacca: 0x2b3b52, spalle: 0x17222f, pantaloni: 0x20242b, filo: 0xffffff }
 
+const limita = (x, a, b) => Math.min(b, Math.max(a, x))
+const RIPOSO = { sopraS: [-0.3, -0.95, -0.02], sottoS: [-0.1, -0.86, 0.5], sopraD: [0.3, -0.95, -0.02], sottoD: [0.1, -0.86, 0.5] }
 export class Palco {
   /** scena, io, salva, azioni, voce, suono: quelli di main.js. */
   constructor({ mondo, scena, io, salva, mappa, extra, azioni, voce, suono }) {
@@ -62,6 +65,12 @@ export class Palco {
     const L = H.tutte(); for (const C of L) if (C.fa === 'seduto' && H.storia.ora?.t?.sl && C === H.storia.ora.t.C) C.y = this.mondo.altezza(C.x, C.z) + 0.16
     this.scenografia.passo(dt, { cose: this.tutte(H), aria: H.aria, storia: H.storia, dialogo: H.dialogo, attivo: H.attivo && !su }, camera, d); this.compagnia.passo(dt, L, camera, tu, H.dialogo ? 4 : 3); this.inMano(d)
     if (H.dialogo) { this.regia.inquadra(camera, H.dialogo, this.compagnia, this.mondo, tu, dt); this.primaD = true; this.scena.tu.gruppo.visible = true } else if (this.primaD) { this.primaD = false; this.regia.inquadra(camera, null); this.scena.dimensiona() }
+  }
+  /** Chi gioca, mentre parla, si tira su e abbassa le braccia: così non copre chi ha davanti. */
+  inPiedi(p, dt) {
+    const k = this.su = limita((this.su ?? 0) + (this.H.dialogo ? dt : -dt) / 0.45, 0, 1); if (!k) return p
+    const e = k * k * (3 - 2 * k), m = (a, b) => (a ?? b) + (b - (a ?? b)) * e, B = p.braccia ?? BRACCIA, b = {}; for (const n in RIPOSO) b[n] = RIPOSO[n].map((x, i) => m(B[n]?.[i], x))
+    return { ...p, piega: m(p.piega, 14), bustoAvanti: m(p.bustoAvanti, 5), spigolo: m(p.spigolo, 0), angolazione: m(p.angolazione, 0), giroSpalle: m(p.giroSpalle, 0), braccia: b }
   }
   tutte(H) { const L = this.lista ??= []; L.length = 0; for (const c of H.cose) L.push(c); for (const a of this.arredi) if (Math.hypot(a.x - H.d.x, a.z - H.d.z) < 240) L.push(a); return L }
   /** Il thermos legato davanti, finché lo porti. */
