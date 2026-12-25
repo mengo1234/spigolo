@@ -6,6 +6,8 @@ const CAST = ['toni', 'greta', 'volpe', 'sepp', 'cardamone', 'milo', 'fumagalli'
 const FOGLI = {
   cast: [4, 400, 440, CAST.map((c) => [c, 180])], lato: [4, 400, 440, CAST.map((c) => [c, 125])], passanti: [6, 330, 380, [...P.map((c) => [c, 180]), ...P.map((c) => [c, 130])]],
   mosse: [5, 330, 380, ['toni', 'greta', 'volpe'].flatMap((c) => [{ apri: 0.7 }, { stretta: 1, apri: 0.25 }, { sorriso: 1, sopracciglia: 0.5 }, { palpebre: 1 }, { rabbia: 1, broncio: 1, guardaX: 0.8 }].map((m) => [c, 180, m]))],
+  risata: [4, 400, 420, ['greta', 'volpe', 'milo', 'p1'].map((c) => [c, 180, { apri: 0.5, sorriso: 1.2 }]).concat(['greta', 'volpe', 'milo', 'p1'].map((c) => [c, 140, { apri: 0.35, sorriso: 1 }]))],
+  bocca: [4, 400, 300, ['greta', 'volpe', 'milo', 'p1'].map((c) => [c, 180, { apri: 0.5, sorriso: 1.2 }, null, [0.6, 0.02, 14, -0.115]]).concat(['greta', 'volpe', 'milo', 'p1'].map((c) => [c, 145, { apri: 0.35, sorriso: 0.6 }, null, [0.6, 0.02, 14, -0.115]]))],
   busto: [4, 400, 520, CAST.map((c) => [c, 160, {}, {}, [2.6, 0.06, 30, -0.42]])],
 }
 const N = ['parla', 'spiega', 'indica', 'saluta', 'aiuto', 'spalle', 'pugno', 'accusa', 'fianchi', 'conserte', 'petto', 'calma', 'dito', 'testa', 'gratta', 'freddo', 'applaude', 'abbraccia', 'beve', 'filma', 'orologio', 'ride', 'spinta', 'raccoglie', 'lancio', 'getta', 'cartina']

@@ -69,6 +69,8 @@ function testa(chi, da) {
       sposta(MOSSE.stretta, i, -x * 0.42 * bocca, (y - BOCCA) * 0.25 * bocca, 0.009 * bocca)
       const zigomo = gob(a - 0.045, 0.018) * gob(y - 1.643, 0.018) * viso
       sposta(MOSSE.sorriso, i, s * (0.0085 * angolo + 0.002 * zigomo), 0.0075 * angolo + 0.0045 * zigomo, -0.004 * angolo + 0.0035 * zigomo)
+      const labbro = y > BOCCA - 0.0012 && w < 0.5 ? gob(y - BOCCA - 0.002, 0.012) * gob(x, 0.026) * liscio(0.1, 0.118, z) : 0 // chi ride scopre i denti di sopra
+      sposta(MOSSE.sorriso, i, 0, 0.0052 * labbro, 0.0008 * labbro); sposta(MOSSE.apri, i, 0, 0.0022 * labbro, 0)
       sposta(MOSSE.broncio, i, -s * 0.001 * angolo, -0.0075 * angolo + 0.002 * gob(x, 0.02) * gob(y - 1.606, 0.008) * viso, 0.0025 * gob(x, 0.018) * gob(y - 1.606, 0.008) * viso)
       const cigli = gob(y - 1.708, 0.013) * liscio(0.07, 0.1, z)
       sposta(MOSSE.sopracciglia, i, 0, 0.0075 * cigli * gob(a - 0.035, 0.03), 0.001 * cigli)
@@ -136,7 +138,7 @@ function unisciVolto(m, chi, taglio) {
     prima(s, r); Object.assign(s.uniforms, U)
     const giu = (q) => q.replaceAll('1.592+.108*', '1.545+.075*') // lo scaldacollo sta sotto il mento: chi parla ha la bocca e la mandibola libere
     s.vertexShader = giu(s.vertexShader); s.fragmentShader = giu(s.fragmentShader).replace('#include <common>', '#include <common>\nuniform vec3 uTaglio;' + DISEGNO)
-      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb=dipingi(diffuseColor.rgb,vMapUv*1024.); float cute=1.;\nif(vB.y>uTaglio.x-uTaglio.y*(vB.z+.02)-uTaglio.z*smoothstep(.02,-.05,vB.z)) discard;') // sotto il cappello i capelli non si disegnano: non possono bucarlo
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb=dipingi(diffuseColor.rgb,vMapUv*1024.); float cute=1.;\nif(vMapUv.x<.196&&vMapUv.y>.6&&vB.z>.03&&vB.y>1.575&&vB.y<1.65) discard;\nif(vB.y>uTaglio.x-uTaglio.y*(vB.z+.02)-uTaglio.z*smoothstep(.02,-.05,vB.z)) discard;') // sotto il cappello i capelli non si disegnano: non possono bucarlo
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n{ vec2 q=vMapUv*1024.; if(distance(q,vec2(268.5,953.))<60.) roughnessFactor=.09; else if(q.y<640.) roughnessFactor=mix(max(roughnessFactor,.46),.4,vg(abs(q.x-512.),60.)*vg(q.y-412.,14.)); }')
   }
   m.customProgramCacheKey = () => 'volto'; m.needsUpdate = true
@@ -178,11 +180,11 @@ float ph(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fra
 // ───────── I cappelli e i capelli lunghi: stanno nel gruppo della testa, come il casco
 const dipinta = (g, tinta) => { g = g.index ? g.toNonIndexed() : g; const c = colore(tinta), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g }
 /** Una calotta a coste sul cranio: `giu` = fin dove scende, davanti e dietro. */
-function calotta({ alto = 0.108, tinta, orlo, coste = 0.014, davanti = 0.02, dietro = -0.052, pompon = null, gonfio = 0 }) {
+function calotta({ alto = 0.108, tinta, orlo, coste = 0.014, davanti = 0.02, dietro = -0.052, largo = 0, pompon = null, gonfio = 0 }) {
   const N = 96, M = 22, P = [], C = [], I = [], a1 = colore(tinta), a2 = colore(orlo ?? tinta), w = new THREE.Color()
   for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) {
     const a = Math.PI + i / N * Math.PI * 2, fuori = Math.cos(a), basso = misto(dietro, davanti, liscio(-0.7, 0.75, fuori)), t = j / M, ph = t * Math.PI / 2, risvolto = t < 0.24 ? 1 : 0
-    const y = misto(basso, alto, Math.sin(ph)), larg = Math.cos(ph) ** 0.62, c = 1 + coste * (Math.cos(a * 40) > 0 ? 1 : -0.4) * larg, f = (1 + gonfio * Math.sin(Math.PI * t)) * c * (risvolto ? 1.045 + 0.018 * Math.sin(t / 0.24 * Math.PI) : 1)
+    const y = misto(basso, alto, Math.sin(ph)), larg = Math.cos(ph) ** 0.62, c = 1 + coste * (Math.cos(a * 40) > 0 ? 1 : -0.4) * larg, f = (1 + gonfio * Math.sin(Math.PI * t)) * c * (risvolto ? 1.045 + 0.018 * Math.sin(t / 0.24 * Math.PI) : 1) * (1 + largo)
     P.push(Math.sin(a) * 0.0895 * larg * f, y, -fuori * 0.1135 * larg * f + 0.006 * larg); w.copy(risvolto ? a2 : a1).multiplyScalar(0.86 + 0.14 * (Math.cos(a * 40) > 0 ? 1 : 0)); C.push(w.r, w.g, w.b)
   }
   for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const p = j * (N + 1) + i; I.push(p, p + 1, p + N + 1, p + 1, p + N + 2, p + N + 1) }
@@ -206,10 +208,10 @@ function visiera({ tinta, fascia, falda = '#15181d', rigido = false, stella = nu
 }
 /** Capelli lunghi sciolti sulla nuca, a ciocche. */
 function chioma({ tinta, lunga = 0.26, ampia = 1.9 }) {
-  const N = 64, M = 14, P = [], C = [], I = [], c0 = colore(tinta), w = new THREE.Color()
+  const N = 150, M = 16, P = [], C = [], I = [], c0 = colore(tinta), w = new THREE.Color()
   for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) {
-    const t = j / M, u = i / N * 2 - 1, a = u * ampia, ciocca = Math.sin(i * 0.98) * 0.5 + Math.sin(i * 0.41 + 2) * 0.5, r = 1 + 0.16 * liscio(0.2, 1, t) + 0.035 * ciocca * (0.4 + t), giu = lunga * (1 - 0.2 * Math.abs(u) - 0.05 * Math.abs(ciocca))
-    P.push(Math.sin(a) * 0.098 * r, 0.03 - giu * t + 0.02 * Math.cos(a), Math.cos(a) * 0.112 * r * (1 - 0.14 * t) + 0.012 * Math.sin(t * 3)); w.copy(c0).multiplyScalar(0.62 + 0.45 * (0.5 + 0.5 * ciocca) + 0.18 * caso(i)); C.push(w.r, w.g, w.b)
+    const t = j / M, u = i / N * 2 - 1, a = u * ampia, ciocca = Math.sin(i * 0.52 + t * 1.6) * 0.5 + Math.sin(i * 0.21 + 2 - t) * 0.5, filo = caso(i), orlo = liscio(0.72, 1, Math.abs(u)), r = 1 + 0.1 * liscio(0.1, 0.55, t) - 0.07 * liscio(0.7, 1, t) + 0.055 * ciocca * (0.35 + t) + 0.02 * (filo - 0.5) - 0.13 * orlo * (0.4 + 0.6 * t) - 0.15 * liscio(-0.018, 0.012, 0.03 - lunga * t + 0.02 * Math.cos(a) - misto(-0.052, 0.02, liscio(-0.7, 0.75, -Math.cos(a)))), giu = lunga * (1 - 0.3 * u * u - 0.09 * Math.abs(ciocca) - 0.07 * filo)
+    P.push(Math.sin(a) * 0.098 * r, 0.03 - giu * t + 0.02 * Math.cos(a), Math.cos(a) * 0.112 * r * (1 - 0.14 * t) + 0.012 * Math.sin(t * 3)); w.copy(c0).multiplyScalar((0.42 + 0.55 * (0.5 + 0.5 * ciocca) + 0.5 * filo) * (0.7 + 0.3 * liscio(0, 0.3, t))); C.push(w.r, w.g, w.b)
   }
   for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const p = j * (N + 1) + i; I.push(p, p + N + 1, p + 1, p + 1, p + N + 1, p + N + 2) }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); return [g.toNonIndexed()]
@@ -230,6 +232,34 @@ function occhiali({ lente = '#1a1d22', montatura = '#15181d', su = false, tondi 
   }
   out.push(dipinta(new THREE.CylinderGeometry(0.0018, 0.0018, 0.02, 6).rotateZ(Math.PI / 2).translate(0, y + 0.004, z - 0.002), montatura)); return out
 }
+let ARCATE = null
+/** I denti: due arcate basse, nelle coordinate della testa. Quella di sotto segue la mandibola. */
+function denti(da) {
+  if (ARCATE) return ARCATE
+  const N = 96, P = [], C = [], I = [], sotto = [], w = new THREE.Color(), smalto = colore('#efe6d6'), gengiva = colore('#8a3b3c')
+  for (const giu of [0, 1]) { const inizio = P.length / 3
+    for (let j = 0; j <= 4; j++) for (let i = 0; i <= N; i++) {
+      const u = i / N * 2 - 1, a = u * 1.25, dente = Math.abs(((u * 5.5 + 50 + (giu ? 0.5 : 0)) % 1) * 2 - 1), solco = dente > 0.86 ? (dente - 0.86) / 0.14 : 0, t = j / 4, r = giu ? 0.94 : 1
+      const lungo = (giu ? 0.0075 : 0.0095) * (1 - 0.22 * u * u) - solco * 0.0011, y = giu ? BOCCA - 0.0105 + t * lungo : BOCCA + 0.0072 - t * lungo
+      P.push(Math.sin(a) * 0.0235 * r, y, 0.0945 + Math.cos(a) * 0.0272 * r - solco * 0.0006 - (t > 0.8 ? 0.0009 : 0)); sotto.push(giu)
+      w.copy(gengiva).lerp(smalto, liscio(0, 0.24, t)).multiplyScalar((1 - 0.4 * solco) * (1 - 0.5 * u * u)); C.push(w.r, w.g, w.b)
+    }
+    for (let j = 0; j < 4; j++) for (let i = 0; i < N; i++) { const p = inizio + j * (N + 1) + i; I.push(p, p + 1, p + N + 1, p + 1, p + N + 2, p + N + 1) }
+  }
+  { const S = new THREE.SphereGeometry(1, 28, 18), p = S.attributes.position, inizio = P.length / 3, buio = colore('#4a1416'), lingua = colore('#a34a4c') // il cavo della bocca, con la lingua sul fondo
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), su = y > -0.25 ? 0 : 1, l = su * liscio(0.8, 0.3, Math.abs(x)) * liscio(0.9, 0.3, z)
+      P.push(x * 0.034, BOCCA - 0.001 + y * 0.0125 + l * 0.0035, 0.092 + z * 0.024); sotto.push(liscio(0.5, -0.5, y)); w.copy(buio).multiplyScalar(0.35 + 0.65 * liscio(-0.6, 0.7, z)).lerp(lingua, l * 0.8); C.push(w.r, w.g, w.b)
+    }
+    for (let i = 0; i < S.index.count; i += 3) { const t = [0, 1, 2].map((j) => S.index.getX(i + j)); if (t.every((v) => p.getZ(v) < 0.5 || (p.getY(v) < -0.3 && p.getZ(v) < 0.9))) I.push(...t.map((v) => v + inizio)) }
+  }
+  const g = new THREE.BufferGeometry(), n = sotto.length, q = da.attributes, U = q.uv, k = Array.from({ length: U.count }, (_, i) => i).find((i) => { const x = U.getX(i) * 1024, y = U.getY(i) * 1024; return x > 105 && x < 141 && y > 760 && y < 900 })
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals()
+  for (const nome of ['skinIndex', 'skinWeight']) { const A = q[nome], T = new A.array.constructor(n * 4); for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) T[i * 4 + j] = A.array[k * 4 + j]; g.setAttribute(nome, new THREE.BufferAttribute(T, 4, A.normalized)) }
+  const c = Math.cos(0.27), m = Math.sin(0.27), T = Array.from({ length: 9 }, () => new Float32Array(n * 3))
+  for (let i = 0; i < n; i++) if (sotto[i]) { const dy = P[i * 3 + 1] - CARDINE[0], dz = P[i * 3 + 2] - CARDINE[1]; T[MOSSE.apri][i * 3 + 1] = (dy * c - dz * m - dy) * sotto[i]; T[MOSSE.apri][i * 3 + 2] = (dy * m + dz * c - dz) * sotto[i] }
+  g.morphTargetsRelative = true; g.morphAttributes = { position: T.map((t) => new THREE.BufferAttribute(t, 3)) }; return ARCATE = g
+}
 const FATTI = { calotta, visiera, chioma, treccia, occhiali }
 const LUCIDI = new Set(['occhiali'])
 
@@ -242,6 +272,7 @@ export function daiVolto(sciatore, chi) {
   const g = testa(chi, testaM.geometry); testaM.geometry = g; testaM.updateMorphTargets()
   const coperto = Object.keys(TAGLIO).find((k) => chi.addosso?.some((q) => q[0] === k)); unisciVolto(testaM.material, chi, coperto && TAGLIO[coperto])
   const teste = [testaM]
+  { const m = new THREE.SkinnedMesh(denti(g), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, side: THREE.DoubleSide })); m.frustumCulled = false; testaM.parent.add(m); m.bind(testaM.skeleton, testaM.bindMatrix); m.updateMorphTargets(); teste.push(m) }
   const cresce = (tipo, q, n) => { const G = guscio(chi, tipo, g, n, q.lunga), m = new THREE.SkinnedMesh(G, pelo(q.colore ?? chi.capelli, q.lunga, tipo)); m.frustumCulled = false; m.castShadow = false; testaM.parent.add(m); m.bind(testaM.skeleton, testaM.bindMatrix); m.updateMorphTargets(); teste.push(m) }
   if (chi.barba?.lunga) cresce('barba', chi.barba, 14); if (chi.baffi?.lunga) cresce('baffi', chi.baffi, 11); if (chi.barba?.lunga && !chi.baffi) cresce('baffi', { ...chi.barba, lunga: Math.min(0.012, chi.barba.lunga) }, 8)
   if (chi.addosso) {
