@@ -36,6 +36,18 @@ const ascolta = new Set()
 export const qualita = { nome: 'media', ora: { ...LIVELLI.media }, suCambio(f) { ascolta.add(f); return () => ascolta.delete(f) }, avvisi: () => [...ascolta].map((f) => () => f(qualita.ora, qualita.nome)) }
 export function metti(nome) { if (!LIVELLI[nome]) return; qualita.nome = nome; Object.assign(qualita.ora, LIVELLI[nome]) }
 
+/**
+ * Il posto dei numeri degli altri moduli (luce, rifugi, gente…). Ognuno tiene i suoi nel proprio file:
+ *   perLivello(MIE, { leggera: { vicine: 20 }, media: { vicine: 30 }, ultra: { vicine: 60 } })
+ * MIE è l'oggetto che il modulo già legge: a ogni cambio di livello i numeri della tabella ci finiscono dentro.
+ * Un livello che manca, o un numero che manca, vale quello scritto in MIE all'inizio. fatto(MIE), se c'è, viene chiamato dopo.
+ */
+export function perLivello(misure, tabella, fatto = null) {
+  const base = {}; for (const T of Object.values(tabella)) for (const k in T) base[k] = misure[k]
+  const metti = (Q, nome) => { Object.assign(misure, base, tabella[nome]); fatto?.(misure) }
+  metti(qualita.ora, qualita.nome); return qualita.suCambio(metti)
+}
+
 /** Da dove partire, prima di misurare: scheda grafica (se si sa), processore, memoria. Meglio partire bassi e salire. */
 export function indovina({ gpu = '', nuclei = 4, memoria = 4, telefono = false, trama = 4096 } = {}) {
   const g = gpu.toLowerCase(), n = (r) => +(g.match(r)?.[1] ?? 0)

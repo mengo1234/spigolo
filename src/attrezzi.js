@@ -5,7 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 /** Raccoglie pezzi per materiale e alla fine fa una maglia per materiale. */
-class Banco {
+export class Banco {
   constructor() { this.m = new Map() }
   metti(g, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
     g = g.index ? g.toNonIndexed() : g
@@ -18,10 +18,10 @@ class Banco {
     return dove
   }
 }
-const scatola = (w, h, d, r = 0.008) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.2, h / 2.2, d / 2.2))
+export const scatola = (w, h, d, r = 0.008) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.2, h / 2.2, d / 2.2))
 
 /** Guscio per sezioni: punto(i, c, s) dà il vertice della sezione i all'angolo (c, s). */
-function guscio(n, lati, punto) {
+export function guscio(n, lati, punto) {
   const pos = [], idx = []
   for (let i = 0; i < n; i++) for (let j = 0; j <= lati; j++) { const a = j / lati * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); pos.push(...punto(i, Math.sign(c) * Math.abs(c) ** 0.72, Math.sign(s) * Math.abs(s) ** 0.72)) }
   for (let i = 0; i < n - 1; i++) for (let j = 0; j < lati; j++) { const q = i * (lati + 1) + j, w = q + lati + 1; idx.push(q, q + 1, w, w, q + 1, w + 1) }
@@ -132,7 +132,7 @@ function specchiata(g) {
 }
 
 /** Colore scritto sui vertici: pezzi di colori diversi diventano una maglia sola (una chiamata di disegno). */
-function tinto(g, colore) {
+export function tinto(g, colore) {
   const n = g.attributes.position.count, a = new Float32Array(n * 3), c = new THREE.Color(colore)
   for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3)
   g.deleteAttribute('uv'); g.setAttribute('color', new THREE.BufferAttribute(a, 3))

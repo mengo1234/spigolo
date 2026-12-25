@@ -365,4 +365,4 @@ body:has(#trickCarta.su, #trickOra.su) #avviso { opacity: 0 }
 
 @media (min-width: 700px) and (min-height: 1000px) { #mio .fila { flex-wrap: nowrap; gap: 8px } #mio .fila .capo { flex: 1 1 0; min-width: 92px; max-width: 150px; padding-inline: 4px } }
 .seggiovia #garaBox { display: none !important } /* si sale: la gara è lasciata */
-@media (min-width: 1200px) and (orientation: landscape) { #cartina .tasti { grid-template-columns: repeat(7, minmax(0, 1fr)) } }
+@media (min-width: 1200px) and (orientation: landscape) { #cartina .tasti { grid-template-columns: repeat(8, minmax(0, 1fr)) } }

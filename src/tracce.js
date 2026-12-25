@@ -56,12 +56,12 @@ export class Tracce {
   /** La sezione di un solco in q, con direzione dir. o: { largo, fresca, spigolo (-1..1), botta } */
   sezione(q, dir, o) {
     const px = -dir.z, pz = dir.x, e = Math.min(1, Math.abs(o.spigolo)), fr = o.fresca, sk = Math.min(1, o.largo * 1.6)
-    const w = 0.063 + 0.022 * e + o.largo * 0.3 + fr * 0.062 + o.botta * 0.09 + (Math.random() - 0.5) * (0.006 + 0.016 * fr) // nella fresca il bordo frana un po'
+    const T = o.mezza, w = T ?? 0.063 + 0.022 * e + o.largo * 0.3 + fr * 0.062 + o.botta * 0.09 + (Math.random() - 0.5) * (0.006 + 0.016 * fr) // nella fresca il bordo frana un po'
     const fuori = Math.sign(o.spigolo) > 0 ? -1 : 1 // dalla parte di fuori della curva la lamina butta la neve
     const sole = px * this.sx + pz * this.sz // > 0: il lato +1 guarda il sole, quindi è la sua parete a stare in ombra
     const prof = 0.88 + 0.12 * Math.max(e, o.botta) + 0.4 * fr - 0.3 * sk // nella fresca il solco è fondo
     return U.map((t) => {
-      const x = q.x + px * t * w, z = q.z + pz * t * w, lato = Math.sign(t), a = Math.abs(t)
+      const lato = Math.sign(t), a = Math.abs(t), l = T ? lato * (0.8 * w + (a - 0.8) * Math.min(w, 0.15)) * (a > 0) : t * w, x = q.x + px * l, z = q.z + pz * l // il solco largo della tavola ha le pareti sottili come gli altri
       let r = 0.5, g = 0.5, b = 0.5, forza = 1, y = 0.012
       if (a > 1.2) forza = 0
       else if (a > 0.9) { // l'orlo di neve spinta: più alto e chiaro dalla parte di fuori
@@ -89,7 +89,7 @@ export class Tracce {
   aggiungi(piedi, dir, o) {
     const p = piedi[0]
     if (this.ult) { const d = Math.hypot(p.x - this.ult.x, p.z - this.ult.z); if (d > 2.5) this.ult = null; else if (d < PASSO) return }
-    const righe = [0, 1].map((j) => this.sezione(piedi[j], dir, o))
+    const righe = piedi.map((q) => this.sezione(q, dir, o)); if (!righe[1]) righe[1] = righe[0].map((q) => [...q.slice(0, 6), 0, q[7]]) // la tavola lascia un solco solo
     if (!this.ult) { this.ult = { x: p.x, z: p.z, s: 0, righe }; for (const r of righe) for (const q of r) q[6] = 0; return } // la punta del solco sfuma
     const u = this.ult, s = u.s + Math.hypot(p.x - u.x, p.z - u.z), slot = this.k % this.usa, raschia = Math.min(1, o.largo * 2.5)
     for (let j = 0; j < 2; j++) this.scrivi(slot, j, u.righe[j], righe[j], u.s, s, raschia)

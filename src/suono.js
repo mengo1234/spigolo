@@ -26,7 +26,8 @@ export class Suono {
     this.lama = voce(liscio, [['bandpass', 2400, 1.4]], this.lato)
     this.raschia = voce(grani, [['bandpass', 1500, 0.7]], this.lato)
     this.farina = voce(liscio, [['lowpass', 620, 0.8]])
-    this.voci = [this.vento, this.fischio, this.neve, this.lama, this.raschia, this.farina]
+    this.cassa = voce(grani, [['bandpass', 230, 1.6], ['lowpass', 900, 0.7]]) // la tavola è larga e vuota: quando gratta suona come una cassa
+    this.voci = [this.vento, this.fischio, this.neve, this.lama, this.raschia, this.farina, this.cassa]
   }
   /** d: la discesa, se c'è (volo, frenata, neve fresca). */
   scia(v, spigolo, sbando, d = null) {
@@ -40,6 +41,12 @@ export class Suono {
     vai(this.lama.g.gain, su * inciso * mosso * (0.05 + 0.2 * q) * (1 - 0.7 * fr), 0.05); vai(this.lama.k.frequency, 1500 + 1300 * e + 700 * q, 0.07)
     vai(this.raschia.g.gain, su * gratta * mosso * (0.16 + 0.42 * q) * (1 - 0.65 * fr), 0.04); vai(this.raschia.k.frequency, 2100 - 1100 * gratta, 0.08)
     vai(this.farina.g.gain, su * fr * mosso * (0.06 + 0.13 * q + 0.07 * e), 0.08); vai(this.farina.k.frequency, 380 + 520 * q, 0.1)
+    // il ghiaccio stride più acuto e più forte; la tavola ha una lamina lunga sola e sta tutta più bassa
+    const gelo = d?.gelo ?? 0, T = d?.attrezzo === 'tavola' ? 1 : 0
+    if (gelo > 0.05 && su) { vai(this.raschia.g.gain, (gratta * 0.55 + inciso * 0.16) * mosso * (0.3 + 0.4 * q) * (1 + 0.5 * gelo), 0.04); vai(this.raschia.k.frequency, (2100 - 900 * gratta) * (1 + 0.75 * gelo), 0.06); vai(this.neve.k.frequency, 1100 + 1500 * q + 1300 * gelo, 0.1) }
+    if (T) { vai(this.lama.k.frequency, 900 + 700 * e + 420 * q, 0.07); vai(this.raschia.k.frequency, (1350 - 620 * gratta) * (1 + 0.6 * gelo), 0.08); vai(this.neve.k.frequency, 760 + 1100 * q, 0.1) }
+    vai(this.cassa.g.gain, T * su * mosso * (gratta * (0.2 + 0.4 * q) + 0.05 * q) * (1 - 0.8 * fr), 0.05); vai(this.cassa.k.frequency, 170 + 130 * q + 60 * e, 0.1)
+    if (T && d.piedeFuori > 0.6 && d.passata > 0.05 && d.passata < 0.25) { if (!this.passo) { this.passo = true; this.soffio(this.grani, 'lowpass', 1100, 0.16, 0.16) } } else this.passo = false
     vai(this.lato.pan, Math.max(-0.45, Math.min(0.45, spigolo / 90)), 0.08)
   }
   ferma() { if (!this.c) return; for (const r of this.voci) r.g.gain.setTargetAtTime(0, this.c.currentTime, 0.3) }

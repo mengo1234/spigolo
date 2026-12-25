@@ -300,7 +300,8 @@ export class Sciatore {
       if (C) polo.lerp(vec(C.gi[i]), k)
       let gi = piegaIn(ank[i], cav[i], COSCIA, TIBIA, polo)
       const P = this.piedi[i]
-      if (C) { // lo scarpone segue la tibia e la punta dello sci va dove dice la caduta; niente sci sotto la neve
+      if (C?.fissi) { P.quaternion.copy(C.fissi[i]); P.position.copy(st).sub(V(0, SUOLA, TALLONE).applyQuaternion(P.quaternion)) } // legati alla tavola (tavola-posa.js)
+      else if (C) { // lo scarpone segue la tibia e la punta dello sci va dove dice la caduta; niente sci sotto la neve
         const diritto = P.quaternion.clone(), pos = P.position.clone(), sganciato = C.sganci[i] > 0.5
         for (let giro = 0; giro < 2; giro++) {
           P.quaternion.copy(diritto).slerp(assettoPiede(vec(C.sc[i]), gi.clone().sub(st)), k)

@@ -9,7 +9,11 @@ import { cadi } from './caduta.js'
 import { Festa } from './festa.js'
 import { centro } from './mondo.js'
 import * as THREE from 'three'
-import { VENTO, gatto } from './oggetti.js'
+import { VENTO } from './oggetti.js'
+import { suonaMoneta } from './monete.js'
+import { gattoNevi } from './macchine.js'
+import { scorta } from './scorta.js'
+import { arredaPista } from './arredo-pista.js'
 import { Giochi } from './giochi.js'
 import { calma } from './qualita.js'
 import { Guida, Rete } from './guida.js'
@@ -37,21 +41,22 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, quanti: 14, soste: { vicina: (x, z) => mondo.piste.vicina(x, z), evita,
     // né sulle vie segrete, né addosso a pedane e cubi (che a quel punto ci sono già: i posti si cercano dopo)
     libero: (x, z) => libero(x, z) && !giochi.percorsi.occupa(x, z, 6) && [...(giochi.pedane?.lista ?? []), ...(giochi.cubi?.lista ?? [])].every((q) => Math.hypot(x - q.x, z - q.z) > 9) } })
-  await calma(); mondo.segni = segnaPiste({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), sgombro: libero, impianti: mondo.impianti, occupato: (x, z) => mondo.urto(x, z), bosco: (x, z) => mondo.coperto(x, z), strade: tracciati().filter((s) => s.largo === 7.5), rifugi: mondo.case.map((c) => ({ nome: c.n, x: c.p[0], z: c.p[1], rot: c.rot })) }) // paline, reti, cartelli: src/bordi.js
+  await calma(); mondo.segni = segnaPiste({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), sgombro: libero, impianti: mondo.impianti, occupato: (x, z) => mondo.urto(x, z), bosco: (x, z) => mondo.coperto(x, z), strade: tracciati().filter((s) => s.largo === 7.5), cannoni: mondo.cannoni.flatMap((c) => c.lista), rifugi: mondo.case.map((c) => ({ nome: c.n, x: c.p[0], z: c.p[1], rot: c.rot })) }) // paline, reti, cartelli: src/bordi.js
   await calma(); giochi.arreda({ altezza, libero, gare, sorprese, mappa, percorsi, gente })
   await calma(); parcheggiaGatti(mondo, altezza, (x, z) => libero(x, z) && festa.posti.every((q) => Math.hypot(x - q.x, z - q.z) > 22))
+  await calma(); const pista = arredaPista({ mondo, altezza, libero: (x, z) => libero(x, z) && !giochi.percorsi.occupa(x, z, 5) && festa.posti.every((q) => Math.hypot(x - q.x, z - q.z) > q.w / 2 + 6) && sorprese.pupazzi.every((q) => Math.hypot(x - q.x, z - q.z) > 7) }) // motoslitte, rastrelliere, panchine: src/arredo-pista.js
   // niente massi addosso alle sorprese, sugli atterraggi e sui gatti
   senzaMassi(mondo, [
     ...festa.posti.map((q) => [q.x, q.z, q.w / 2 + 3]),
     ...sorprese.rampe.flatMap((r) => [0, 9, 18].map((d) => [r.x + r.tx * d, r.z + r.tz * d, 5])),
-    ...[...sorprese.stelle, ...sorprese.pupazzi].map((q) => [q.x, q.z, 4]), ...(sorprese.yeti ? [[sorprese.yeti.x, sorprese.yeti.z, 7]] : []), ...mondo.gatti.map(([x, z]) => [x, z, 6]), ...giochi.percorsi.spazi(),
+    ...[...sorprese.stelle, ...sorprese.pupazzi].map((q) => [q.x, q.z, 4]), ...(sorprese.yeti ? [[sorprese.yeti.x, sorprese.yeti.z, 7]] : []), ...mondo.gatti.map(([x, z]) => [x, z, 6]), ...pista.tutti.map((q) => [q.x, q.z, 3]), ...giochi.percorsi.spazi(),
   ])
   // bandierine delle gare sulla cartina
   const c = mappa.base.getContext('2d')
   for (const g of gare.lista) { const [x, y] = mappa.P(g.a); c.fillStyle = '#10233c'; c.fillRect(x - 1.5, y - 16, 3, 18); c.fillStyle = '#d3231f'; c.beginPath(); c.moveTo(x + 1.5, y - 16); c.lineTo(x + 15, y - 11); c.lineTo(x + 1.5, y - 6); c.fill() }
   for (const q of festa.posti) { const [x, y] = mappa.P([q.x, q.z]); c.fillStyle = '#e0246f'; c.beginPath(); c.arc(x + 9, y - 9, q.grande ? 10 : 8, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '700 15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('♪', x + 9, y - 8) }
   if (sorprese.parco.length) { const [x, y] = mappa.P([sorprese.parco[0].x, sorprese.parco[0].z]); c.fillStyle = '#5b2bc4'; c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '700 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('P', x, y + 1) }
-  return { gare, sorprese, gente, festa, giochi, guida, segnali: new Segnali({ scena: mondo.scena, altezza, gare, sorprese, altre: giochi.percorsi.monete() }) }
+  return { pista, gare, sorprese, gente, festa, giochi, guida, segnali: new Segnali({ scena: mondo.scena, altezza, gare, sorprese, altre: giochi.percorsi.monete() }) }
 }
 
 /** Qualche gatto delle nevi fermo accanto alle stazioni, fuori pista; chi ci va addosso si ferma. */
@@ -64,9 +69,10 @@ function parcheggiaGatti(mondo, altezza, libero) {
       const gx = (altezza(x + 2.5, z) - altezza(x - 2.5, z)) / 5, gz = (altezza(x, z + 2.5) - altezza(x, z - 2.5)) / 5
       const lago = mondo.paesaggio && Math.hypot(x - mondo.paesaggio.centro[0], z - mondo.paesaggio.centro[1]) < 150 && mondo.paesaggio.riva(x, z) < 9
       if (lago || m > -6 || Math.hypot(gx, gz) > 0.24 || !libero(x, z) || mondo.coperto(x, z) > 0.15 || mondo.paese?.occupato(x, z)) continue
-      const g = gatto(); g.position.set(x, altezza(x, z) - 0.08, z)
-      g.quaternion.setFromUnitVectors(su, n.set(-gx, 1, -gz).normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(su, Math.atan2(-gz, gx)))
-      mondo.scena.add(g); posti.push([x, z]); break cerca
+const n0 = posti.length, giro = Math.atan2(-gz, gx), y = altezza(x, z) - 0.05
+      const assetto = new THREE.Quaternion().setFromUnitVectors(su, n.set(-gx, 1, -gz).normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(su, giro))
+      scorta(mondo.scena).unico({ x, z, y, giro, assetto, r: 3, tipo: 'macchine', fa: (B) => gattoNevi(B, ['#b3201b', '#d9a21c', '#1c4f9c', '#c2551a'][n0 % 4], n0 + 3) })
+      posti.push([x, z]); break cerca
     }
   }
   const urto = mondo.urto.bind(mondo)
@@ -129,7 +135,7 @@ export function incontri(S, dt, A) {
       if (nuovo || !gare.fantasmi.leggi(e.g.nome)) gare.fantasmi.scrivi(e.g.nome, e.traccia)
       const nome = PREMI[e.medaglia], batte = !e.rif.mio && e.scarto < 0
       A.avviso(`${nome}! ${secondi(e.tempo)}`, 'bene', 7000, { medaglia: { nome, tempo: secondi(e.tempo), porte: `${e.prese}/${e.tot}`, record: nuovo, manca: e.manca ? `${PREMI[e.medaglia + 1]} −${e.manca.toFixed(1).replace('.', ',')} s` : '', ancora: true } }); A.suono.bene(); A.ombra?.(null)
-      A.voce.di(`${['', 'Bronzo', "Argento", 'Oro'][e.medaglia]}${batte ? ', hai battuto il rivale' : nuovo && prima ? ', nuovo record' : ''}. Alza una mano per rifarla`)
+      A.voce.di(`${['', 'Bronzo', "Argento", 'Oro'][e.medaglia]}${batte ? ', hai battuto il rivale' : nuovo && prima ? ', nuovo record' : ''}${S.leva ? '' : '. Alza una mano per rifarla'}`)
       A.fatto?.('gara', { nome: e.g.nome, medaglia: e.medaglia }); A.ancora?.(e.g)
     }
   }
@@ -139,7 +145,7 @@ export function incontri(S, dt, A) {
     else if (e.tipo === 'yeti') { A.avviso('Lo yeti!? Allora esiste…', 'info', 3200); A.suono.nota(196, 0.5, 0.2); A.voce.di('Hai visto? Lo yeti!', { forza: false }) }
   }
   const prese = S.R.extra.segnali.passo(dt, d)
-  if (prese) { A.moneta(prese); A.fatto?.('moneta', prese); A.suono.nota(1760, 0.07, 0, 0.12); A.suono.nota(2349, 0.12, 0.05, 0.1) }
+  if (prese) { A.moneta(prese); A.fatto?.('moneta', prese); suonaMoneta(A.suono, S.R.extra.segnali.fila) }
   S.R.extra.giochi.gara = !!gare.attiva
   const via = S.R.extra.giochi.passo(S, dt, A)
   // il riquadro della gara in corso, o del percorso segreto

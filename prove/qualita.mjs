@@ -1,6 +1,6 @@
 // La regolazione della grafica provata a tavolino: dispositivi finti con fotogrammi lenti e veloci.
 // node prove/qualita.mjs — deve scendere in fretta, salire piano, non fare avanti e indietro, e cedere sempre al corpo.
-import { Regolatore, TACCHE, indovina, taccaDi } from '../src/qualita.js'
+import { Regolatore, TACCHE, indovina, metti, perLivello, qualita, taccaDi } from '../src/qualita.js'
 let male = 0
 const vero = (cosa, si, nota = '') => { console.log(si ? 'ok  ' : 'MALE', cosa, nota); if (!si) male++ }
 let seme = 7; const caso = () => (seme = (seme * 16807) % 2147483647) / 2147483647
@@ -28,4 +28,6 @@ const cambi = (s, da) => s.filter(([t]) => t > da).length, peso = [5, 6.5, 8, 10
 const G = [['Pixel 10 (PowerVR)', { gpu: 'ANGLE (Imagination Technologies, PowerVR D-Series DXT-48-1536, OpenGL ES 3.2)', nuclei: 8, memoria: 8, telefono: true, trama: 16384 }, 'media'], ['Adreno 830', { gpu: 'Adreno (TM) 830', nuclei: 8, memoria: 8, telefono: true, trama: 16384 }, 'alta'], ['Mali-G52', { gpu: 'Mali-G52 MC2', nuclei: 8, memoria: 4, telefono: true, trama: 8192 }, 'leggera'], ['Radeon 890M', { gpu: 'ANGLE (AMD, AMD Radeon(TM) 890M Graphics Direct3D11)', nuclei: 24, memoria: 8, trama: 16384 }, 'alta'], ['RTX 4070', { gpu: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 4070)', nuclei: 16, memoria: 8, trama: 16384 }, 'ultra'], ['Intel UHD', { gpu: 'ANGLE (Intel, Intel(R) UHD Graphics 620)', nuclei: 8, memoria: 8, trama: 16384 }, 'media'], ['senza scheda', { gpu: 'ANGLE (Google, Vulkan (SwiftShader))', nuclei: 8, memoria: 8, trama: 8192 }, 'leggera'], ['nome nascosto, telefono', { gpu: 'WebKit WebGL', nuclei: 8, memoria: 8, telefono: true, trama: 8192 }, 'media']]
 for (const [n, info, atteso] of G) vero(`partenza ${n}: ${TACCHE[indovina(info)].nome}`, TACCHE[indovina(info)].nome === atteso)
 vero('le tacche tornano ai livelli', taccaDi('alta') === 5 && taccaDi('ultra', 0.8) === 6)
+{ const M = { vicine: 30, reti: 5 }; metti('alta'); const via = perLivello(M, { leggera: { vicine: 10 }, ultra: { vicine: 60 } }), gira = (n) => { metti(n); for (const f of qualita.avvisi()) f() }
+  gira('ultra'); const u = M.vicine; gira('leggera'); const l = M.vicine; gira('media'); vero('i numeri degli altri moduli seguono il livello', u === 60 && l === 10 && M.vicine === 30 && M.reti === 5, JSON.stringify([u, l, M])); via() }
 console.log(male ? `${male} cose non vanno` : 'tutto bene'); process.exit(male ? 1 : 0)
