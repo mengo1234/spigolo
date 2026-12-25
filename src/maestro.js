@@ -126,8 +126,9 @@ const MINIMO = 0.35, GRAVE = 0.25, PULITO = 0.12
 export class Maestro {
   /** @param fuoco difetti che la lezione allena, in ordine di importanza.  @param punto il punto di oggi: a parità di errori viene prima.
    *  @param leggero nel mondo aperto: parla di rado, e solo se l'errore si ripete. */
-  constructor({ livello = 'medio', fuoco = null, punto = null, leggero = false, parla, suCorrezione }) {
-    Object.assign(this, { livello, k: LIVELLI[livello].k, parla, suCorrezione, punto, leggero, fuoco })
+  /** postura: quanto leggeva la piega nella tua posizione da sci, all'inizio. Con pantaloni larghi si legge meno del vero: si corregge, ma non oltre un terzo. */
+  constructor({ livello = 'medio', fuoco = null, punto = null, leggero = false, postura = null, parla, suCorrezione }) {
+    Object.assign(this, { livello, k: LIVELLI[livello].k, parla, suCorrezione, punto, leggero, fuoco, lettura: postura ? limita(postura / 40, 0.65, 1) : 1 })
     this.attivi = Object.entries(DIFETTI).filter(([id, d]) => (!d.livelli || d.livelli.includes(livello)) && (!fuoco || fuoco.includes(id)))
     this.azzera()
   }
@@ -142,6 +143,7 @@ export class Maestro {
 
   /** @param m misure del corpo  @param spigolo spigolo dello sciatore in gradi, + = curva a destra */
   passo(m, spigolo, dt) {
+    if (this.lettura < 1 && m) m = { ...m, piegaS: m.piegaS / this.lettura, piegaD: m.piegaD / this.lettura }
     if (!m || m.visto < 0.35) return
     this.tempo += dt
     const s = Math.sign(spigolo), forte = Math.abs(spigolo)

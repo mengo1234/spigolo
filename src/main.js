@@ -201,6 +201,7 @@ function prepara(c, dt) {
   if (piega < 20) { S.campioni = []; dici('piega', 'Piega di più le ginocchia'); return }
   if (piega > 88) { S.campioni = []; dici('su', 'Risali un poco'); return }
   if (fermo(g)) S.campioni.push(g); else S.campioni = []
+  S.postura = S.campioni.length > 1 ? S.postura + (piega - S.postura) * 0.15 : piega // la tua posizione: il maestro confronta con questa
   if (S.campioni.length >= 26) { S.corpo.calibraSci(S.campioni); S.salto = new Salto(S.corpo.dritto); conto() }
 }
 function fermo(g) { const p = S.campioni[Math.max(0, S.campioni.length - 12)]; return !p || (Math.abs(p.gambaS - g.gambaS) < p.gambaS * 0.05 && Math.abs(p.cx - g.cx) < 0.05 && Math.abs(p.gambe - g.gambe) < 5) }
@@ -226,7 +227,7 @@ async function partenza() {
   suono.nota(1046, 0.35); schermo('sci'); scritti.clear(); contaMonete(); $('lezN').textContent = S.demo ? 'Demo' : L.nome
   document.body.classList.toggle('profilo', L.tipo === 'profilo'); document.body.classList.toggle('gara', L.tipo === 'gara'); $('specchio').style.display = S.demo ? 'none' : ''
   S.prec = S.m = S.fluida = null; $('punti').textContent = '0'
-  const comune = { livello: io.livello, punto: S.demo ? null : pro.punto(null, contaDi), parla: (t) => voce.di(t), suCorrezione: corregge }
+  const comune = { livello: io.livello, postura: S.demo ? null : S.postura, punto: S.demo ? null : pro.punto(null, contaDi), parla: (t) => voce.di(t), suCorrezione: corregge }
   trick.togli(); genteGara?.togli(); genteGara = null; S.gente = null; S.instabile = 0
   const terreno = (x, q) => scena.mondo.altezza(centro(q) + x, -q)
   if (R) {

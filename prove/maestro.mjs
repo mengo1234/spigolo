@@ -20,13 +20,13 @@ const ERRORI = {
   ginocchia_strette: (m) => { m.asseGinocchia = 0.45 },
   piedi_stretti: (m) => { m.base = 0.22 },
 }
-function scia({ errore, solo = 0, fino = 1e9, secondi = 40, periodo = 3.6, ...o }) {
+function scia({ errore, letta = 1, solo = 0, fino = 1e9, secondi = 40, periodo = 3.6, ...o }) {
   const detti = [], M = new Maestro({ livello: 'medio', ...o, parla: () => {}, suCorrezione: (e) => detti.push({ ...e, t: M.tempo, e: ultimo }) }); let ultimo = 0
   for (let t = 0; t < secondi; t += 1 / 30) {
     const e = Math.sin(2 * Math.PI * t / periodo), s = Math.sign(e) || 1, m = bene(e); ultimo = e
     if (errore && t < fino && (!solo || solo === s)) ERRORI[errore](m, s)
     for (const q of ['piegaS', 'piegaD']) m[q] += caso() * 6; for (const q of ['gambe', 'busto', 'angolazione', 'giroSpalle', 'bustoAvanti']) m[q] += caso() * 3
-    M.passo(m, 50 * e, 1 / 30)
+    m.piegaS *= letta; m.piegaD *= letta; M.passo(m, 50 * e, 1 / 30)
   }
   return { detti, M, no: detti.filter((d) => !d.bene) }
 }
@@ -47,6 +47,12 @@ for (const solo of [1, -1]) { const { no } = scia({ errore: 'peso_interno', solo
   const M = new Maestro({ livello: 'medio', parla: () => {}, suCorrezione: (e) => d.push({ ...e, t: M.tempo }) }), d = []
   for (let t = 0; t < 14; t += 1 / 30) { const e = Math.sin(2 * Math.PI * t / 3.6), s = Math.sign(e) || 1, m = bene(e); for (const q of ['peso_interno', 'mani_basse', 'busto_ruotato']) ERRORI[q](m, s); M.passo(m, 50 * e, 1 / 30) }
   prova('più errori: una cosa sola per volta', d.length && new Set(d.filter((q) => q.t < 12).map((q) => q.id)).size === 1, d.map((q) => `${q.t.toFixed(1)} ${q.id}`).join(' | ')) }
+{ // pantaloni larghi: la piega si legge un terzo in meno del vero
+  const letta = 0.62, postura = 48 * letta
+  for (const livello of ['base', 'medio', 'esperto']) { const { no } = scia({ letta, postura, livello, secondi: 60 }); prova(`pantaloni larghi, scia bene (${livello}): zitto`, !no.length, no.map((d) => d.testo).join(' | ')) }
+  const { no } = scia({ letta, postura, errore: 'gambe_dritte' }); prova('pantaloni larghi, gambe davvero dritte: lo dice', no[0]?.id === 'gambe_dritte' && no.every((d) => d.id === 'gambe_dritte'), no.map((d) => d.testo).join(' | '))
+  const pigro = scia({ postura: 21, errore: 'gambe_dritte' }).no; prova('chi parte già troppo dritto viene corretto lo stesso', pigro[0]?.id === 'gambe_dritte', pigro.map((d) => d.testo).join(' | '))
+}
 { const lunghe = Object.values(DIFETTI).flatMap((d) => [d.voce(1, bene(0)), d.voce(0, bene(0)), d.aiuto, d.lode]).filter((t) => t.split(' ').length > 9); prova('frasi corte', !lunghe.length, lunghe.join(' | ')) }
 { // un lampo di lettura sbagliata non deve far parlare
   const d = [], M = new Maestro({ parla: (t) => d.push(t) }); for (let i = 0; i < 900; i++) { const e = Math.sin(2 * Math.PI * i / 108), m = bene(e); if (i % 60 < 4) { m.piegaS = m.piegaD = 2; m.bustoAvanti = 80; m.caricoD = 0.5 + 0.5 * Math.sign(e) } M.passo(m, 50 * e, 1 / 30) }
