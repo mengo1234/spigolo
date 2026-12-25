@@ -103,17 +103,18 @@ export class Scena {
     const visti = new Set(), lista = [], prendi = (o) => {
       if (!o.material || !(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return
       const a = o.geometry?.attributes ?? {}
+      for (const m of [o.material].flat()) if (m.transparent && !m.depthWrite && m.polygonOffset) m.forceSinglePass = true // tinte stese a terra: dritto e rovescio insieme, metà disegni e metà programmi
       for (const m of [o.material].flat()) { const k = [m.uuid, o.isInstancedMesh ? 1 : 0, o.instanceColor ? 1 : 0, o.isSkinnedMesh ? 1 : 0, Object.values(o.geometry?.morphAttributes ?? {}).map((v) => v.length), o.receiveShadow ? 1 : 0, a.color?.itemSize, a.uv ? 1 : 0, a.uv1 ? 1 : 0, a.normal ? 1 : 0, a.tangent ? 1 : 0].join(); if (!visti.has(k)) { visti.add(k); lista.push(o) } }
     }
     for (const q of radici) if (nascosti) q.traverse(prendi); else q.traverseVisible(prendi)
     const attese = [], cam = this.c
     for (let i = 0; i < lista.length; i += 5) { if (cede) await turno(); const pezzo = lista.slice(i, i + 5); attese.push(this.r.compileAsync({ traverse: (f) => pezzo.forEach(f), traverseVisible() {} }, cam, scena)); await respiro(pausa) }
     await Promise.all(attese)
-    for (const q of [...this.r.info.programs]) if (!q.usato) { if (cede) await turno(); q.usato = true; for (let k = 0; k < 400 && !q.isReady(); k++) await respiro(20); q.getUniforms(); q.getAttributes(); await respiro(pausa) } // anche la prima chiacchierata con la scheda si fa adesso
+    for (const q of [...this.r.info.programs]) if (!q.usato) { if (cede) await turno(); q.usato = true; for (let k = 0; k < 400 && !q.isReady(); k++) await respiro(20); q.getUniforms(); q.getAttributes(); await (pausa ? respiro(pausa) : calma()) } // anche la prima chiacchierata con la scheda si fa adesso
     return lista
   }
   /** Mentre la montagna cresce la scheda grafica prepara già i programmi dei pezzi arrivati: due lavori insieme invece che in fila. */
-  anticipa(mondo) { this.fila_ = (this.fila_ ?? Promise.resolve()).then(() => this.compila([mondo.scena], mondo.scena, { cede: true })).catch((e) => console.warn('[programmi]', e)) }
+  anticipa(mondo) { this.fila_ = (this.fila_ ?? Promise.resolve()).then(() => this.compila(this.scenaAp === mondo.scena ? [mondo.scena, this.tu.gruppo] : [mondo.scena], mondo.scena, { cede: true })).catch((e) => console.warn('[programmi]', e)) }
   /** Le immagini salgono sulla scheda grafica una per volta. */
   async carica(lista) {
     const viste = new Set()
