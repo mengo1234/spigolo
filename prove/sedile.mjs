@@ -13,6 +13,9 @@ try {
     console.log(si ? 'ok ' : 'NO ', caso.padEnd(22), `nel cuscino ${mm(o.cuscino)} · nello schienale ${mm(o.schienale)} · zaino ${mm(o.zaino)} · aria sotto ${mm(o.siede)} · dietro ${mm(o.appoggia)} · barra ${mm(o.barra)} mm`)
     if (process.env.FOTO) { mkdirSync(process.env.FOTO, { recursive: true }); for (const [i, v] of [[90], [20, -2.85, 2.8, 0.05]].entries()) writeFileSync(`${process.env.FOTO}/${caso.replaceAll(' ', '_')}_${i}.jpg`, Buffer.from((await p.evaluate((c, v) => window.foto(c, ...v), caso, v)).split(',')[1], 'base64')) }
   } }
-  await Promise.all([uno(prima), ...(coda.length > 6 ? [pagina().then(uno)] : [])])
+  const salti = async () => { for (const a of process.argv[2] ? [] : ['sci', 'regular', 'goofy']) { // dalla panca ai piedi in venti istanti: niente scatti
+    const v = await prima.evaluate((a) => [null, ...Array.from({ length: 21 }, (_, i) => i / 20)].map((k) => window.esce(a, k)), a), salto = Math.max(...v.slice(1).flatMap((q, i) => q.map((p, j) => Math.hypot(...p.map((x, n) => x - v[i][j][n]))))), si = salto < 0.16; if (!si) male++; console.log(si ? 'ok ' : 'NO ', `si alza in cabina, ${a}`.padEnd(30), `salto più grande ${mm(salto)} mm (inizio ${v[1].map((p, j) => mm(Math.hypot(...p.map((x, n) => x - v[0][j][n])))).join(' ')})`)
+  } }
+  await salti(); await Promise.all([uno(prima), ...(coda.length > 6 ? [pagina().then(uno)] : [])])
 } finally { await b.close() }
 console.log(male ? `${male} DA GUARDARE` : 'TUTTO BENE'); process.exit(male ? 1 : 0)

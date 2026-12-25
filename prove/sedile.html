@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { Sciatore, posaIdeale, BRACCIA } from '../src/sciatore.js'
 import { siedi } from '../src/tavola-scena.js'
-import { POSTO, INDIETRO_CABINA, PIANO_CABINA, sedutoSu } from '../src/salita.js'
+import { POSTO, INDIETRO_CABINA, PIANO_CABINA, sedutoSu, dallaCabina } from '../src/salita.js'
 import { seggiola, cabina, materialiVeicoli } from '../src/veicoli.js'
 const W = 640, H = 640, r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H, false); r.toneMapping = THREE.ACESFilmicToneMapping
 const s = new THREE.Scene(), tu = window.tu = new Sciatore('tu'), cam = new THREE.PerspectiveCamera(34, 1, 0.05, 30), scena = { tu, t: 1, d: null }; s.background = new THREE.Color(0xbfd4ea); s.add(tu.gruppo, new THREE.HemisphereLight(0xffffff, 0x99aabb, 2.4)); const sole = new THREE.DirectionalLight(0xffffff, 2.2); sole.position.set(2, 3, 3); s.add(sole)
@@ -40,5 +40,7 @@ window.prova = (caso) => {
   return out
 }
 window.foto = (caso, az = 90, y = -2.8, d = 2.6, alzo = 0.05) => { mettiti(caso); const a = az * Math.PI / 180, z = caso.startsWith('cabina') ? -0.3 : 0; cam.position.set(POSTO + Math.sin(a) * d, y + alzo * d, z + Math.cos(a) * d); cam.lookAt(POSTO, y, z); r.render(s, cam); return r.domElement.toDataURL('image/jpeg', 0.9) }
+/** Dalla panca ai piedi: k 0 seduti … 1 in piedi, poi `calza` rimette sci o tavola. Quanto si sposta il corpo e l'attrezzo fra un istante e l'altro. */
+window.esce = (a, k, calza = 0, q = 0, scatta) => { mettiti(`cabina ${a}`); if (k !== null) dallaCabina(scena, posaIdeale, { q, calza }, k); s.updateMatrixWorld(true); const o = a === 'sci' ? tu.piedi[0].userData.sci : tu.tavola3d.lama; const out = [o.getWorldPosition(new THREE.Vector3()).toArray(), tu.punti.anche.toArray(), tu.punti.manine[1].toArray(), tu.punti.cav[0].toArray()]; if (scatta) { cam.position.set(POSTO - 3.4, -2.4, 0.6); cam.lookAt(POSTO, -2.7, -0.3); fatti.cabina.visible = false; r.render(s, cam); return r.domElement.toDataURL('image/jpeg', 0.9) } return out }
 window.pronto = true
 </script>

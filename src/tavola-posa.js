@@ -119,7 +119,7 @@ export class Posa {
       c: [tra(0.27, 0, posa), tra(0.98, 0, posa) + rimb, tra(-0.06, 0, posa)], t: [tra(-5, 0, posa), 0, tra(-93, 0, posa)], te: [6 + 22 * posa, 0], gi: [[-0.12, 0.3, -1], [0.12, 0.3, -1]], diritto: true, curva: 0, galla: 0, carica: 0, w: 0 }
     f.avanti = { w: 1, p: [-0.12, su[0], -P[0]], giro: 6, alza: 1.4 * su[0] }; f.libero = { w: 1, p: [0.13, su[1], -P[1]], giro: -6, alza: 1.4 * su[1] }
     if (k >= 1) return f
-    const s = this.seggiola(p, e), o = { ...f, ...sfumaF(s, f, k), avanti: f.avanti, libero: f.libero }; return o
+    const vai = (a, b) => ({ w: 1, p: mischia(a.p, b.p, k), giro: tra(a.giro, b.giro, k), alza: b.alza * k }), s = this.seggiola(p, e), o = { ...f, ...sfumaF(s, f, k), avanti: vai(s.avanti ?? f.avanti, f.avanti), libero: vai(s.libero, f.libero) }; return o
   }
 
   /** A terra coi piedi legati. Si scivola, la tavola finisce di traverso, ci si rialza e si riparte. */
