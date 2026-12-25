@@ -369,7 +369,7 @@ function imbarco(C, posti, { zN = 7.4, zC = 9.4, xc = -DIST } = {}) {
 }
 /** A monte: la rampa di neve su cui si scende, i cartelli e lo spazio per andare via. */
 function sbarco(C, x = DIST) {
-  const s = C.suolo(x, -2); C.cumulo(x, 3.6, 5.4, 9, 0.2, 2); C.add([[scatola(4.2, 0.22, 2.4), x, s, -2.0]], C.nero, false); C.minuto([[scatola(4.2, 0.008, 0.14), x, s + 0.115, -1.6]], C.rosso); C.piede(x, -2, 4.2, 2.4)
+  const s = C.suolo(x, -2); C.add([[scatola(4.2, 0.22, 2.4), x, s - 0.07, -2.0]], C.nero, false); C.minuto([[scatola(4.2, 0.008, 0.14), x, s + 0.045, -1.6]], C.rosso); C.piede(x, -2, 4.2, 2.4)
   for (const [px, tipo] of [[x + 2.9, 61], [x - 2.45, 62]]) { C.paletto(px, -4.8, 2.4); C.cartelli([[tipo, px, 2.1, -4.88, PI, 0.62], [tipo === 61 ? 60 : 59, px, 1.45, -4.88, PI, 0.5]]) }
 }
 /** Una porta com'è una porta: telaio, anta con lo specchio di vetro in alto, maniglia, zerbino. Guarda verso +z. */
@@ -646,7 +646,7 @@ export function stazione(imp, capo, sito = {}) {
 function vita(C, imp, capo) {
   const n = imp.nome.length, sci = [], gente = [], y = (x, z) => C.suolo(x, z) + 0.05
   if (imp.tipo === 'cabinovia') (C.coda ?? []).forEach(([x, z], i) => { if ((i + n) % 5) gente.push({ posa: 'riposo', giacca: i * 3 + n, x, y: y(x, z), z, giro: PI + ((i * 7 + n) % 5 - 2) * 0.07, scala: 0.96 + ((i + n) % 3) * 0.03 }) })
-  if (capo === 'monte' && imp.tipo !== 'cabinovia') [[3.4, 9.5, 0.5], [4.8, 10.8, -0.6]].forEach(([x, z, giro], i) => gente.push({ posa: 'riposo', giacca: n + i * 5, x, y: y(x, z), z, giro, scala: 0.98 }))
+  if (capo === 'monte' && imp.tipo !== 'cabinovia') [[8.4, 9, 0.5], [9.7, 10.2, -0.6]].forEach(([x, z, giro], i) => gente.push({ posa: 'riposo', giacca: n + i * 5, x, y: y(x, z), z, giro, scala: 0.98 }))
   for (const { x, y, z, giro } of gente) for (const d of [-0.11, 0.11]) { const c = Math.cos(giro), s = Math.sin(giro), P = (u, v) => [x + u * c + v * s, z - u * s + v * c], [ax, az] = P(d, 0.1), [bx, bz] = P(d, 0.95); sci.push(posa(new THREE.BoxGeometry(0.085, 0.022, 1.6), ax, y, az, 0, giro), posa(new THREE.BoxGeometry(0.08, 0.02, 0.14), bx, y + 0.025, bz, 0, giro)) }
   if (sci.length) { const o = new THREE.Mesh(tinta(mergeGeometries(sci), [0xd9201c, 0x1657b8, 0x10161e][n % 3]), CLASSI.lucido); o.castShadow = true; C.G.add(o) }
   if (!gente.length) return // la fila, chi scende e l'addetto si muovono: figuranti.js
@@ -657,7 +657,7 @@ function vita(C, imp, capo) {
  * Le coordinate sono quelle della stazione: z negativa verso la linea. */
 export const ANNESSI = {
   Enzian: { valle: { tipo: 'deposito', x: 17, z: 0, w: 20, d: 30, h: 5.2 } },
-  'Racines-Giovo': { monte: { tipo: 'vetrata', x: -21.5, z: 0, w: 29, d: 31, h: 5.6 }, valle: { tipo: 'partenza', x: 0, z: 27, w: 84, d: 18, h: 9 } },
+  'Racines-Giovo': { monte: { tipo: 'vetrata', accosto: true, x: -21.5, z: -13, w: 29, d: 31, h: 5.6 }, valle: { tipo: 'partenza', x: 0, z: 27, w: 84, d: 18, h: 9 } },
   Rinneralm: { valle: { tipo: 'deposito', nome: 'Rinneralm', x: 11.4, z: -1, w: 10, d: 28, h: 4.6 } },
   Saxner: { valle: { tipo: 'deposito', x: -13.5, z: 2, w: 9, d: 38, h: 3.6 } },
 }

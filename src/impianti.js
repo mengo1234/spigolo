@@ -226,7 +226,8 @@ export class Impianti {
     const K = imp.corsa, [sc0] = imp.proietta(x, z), sc = imp.mia ? Math.min(imp.L, imp.mia.s) : sc0, [cx, cz] = imp.punto(sc), vicino = Math.hypot(cx - x, cz - z) < 800, soglia = imp.tipo === 'cabinovia' ? MISURE.cabineVicine : MISURE.seggioleVicine, quanti = Math.min(23, MISURE.veicoliVicini)
     const mia = imp.mia, sopra = !!mia // sei su questo impianto? Allora sotto di te c'è la tua seggiola (o la tua cabina)
     const dt = t - (imp.tPrima ?? -1e9); imp.tPrima = t
-    if (dt < 0 || dt > 1) imp.tempo = t; else imp.tempo += sopra && dt > 0 && imp.sPrima !== undefined ? Math.min(8, Math.max(0, (sc - imp.sPrima) / dt / K.passo(sc))) * dt : dt
+    if (mia?.aggancia) { mia.aggancia = false; imp.tempo = K.quando(Math.max(0, mia.s - K.da)) - (imp.tipo === 'cabinovia' ? 1 : 0) * K.ogni } // a ogni stacco il convoglio si mette in fase: la tua è una delle vuote
+    else if (dt < 0 || dt > 1) imp.tempo = t; else imp.tempo += sopra && dt > 0 && imp.sPrima !== undefined ? Math.min(8, Math.max(0, (sc - imp.sPrima) / dt / K.passo(sc))) * dt : dt
     imp.sPrima = sopra ? sc : undefined
     let n = 0, g = 0; const l = [0, 0]
     const intero = (pieno, alzata, numero, s, vetro = true, barra) => {
