@@ -10,6 +10,7 @@ import { chiesa, PIANTA } from './chiesa.js'
 import { automobili } from './auto.js'
 import { Quartiere } from './quartiere.js'
 import { materiali } from './edile.js'
+import { biglietteria } from './biglietteria.js'
 import { strade, materialiStrade, Tela, granito } from './strade.js'
 
 /** Il posto vero di ogni rifugio: punto, verso del davanti (gradi), raggio spianato, piazzale [mezza larghezza, da, a], altezza del nome. */
@@ -101,7 +102,7 @@ const STRADE = [
   ['e', 4, 228, 576, 216, 430, 290, 370, 342, 318, 342, 290],
   ['u', 4.5, 250, 470, 245, 230, 196, 46], ['u', 4, 0, 146, 196, 46, 420, 8], ['u', 4, 245, 230, 450, 185, 486, 213],
   ['u', 4, 290, 480, 300, 590, 380, 680, 460, 740, 600, 790, 730, 806, 940, 786, 1085, 876],
-  ['c', 4.5, 0, 712, 180, 692, 600, 590, 700, 602, 1210, 720],
+  ['c', 4.5, 0, 712, 180, 692, 600, 590, 700, 602, 777, 610, 832, 620, 890, 620, 977, 622, 1117, 631, 1169, 677, 1210, 720],
   ['e', 4, 38, 688, 230, 680, 300, 715, 410, 820, 610, 850],
   ['w', 4.5, 750, 662, 800, 788, 1210, 796],
   ['n', 4.5, 620, 900, 690, 826, 740, 745, 766, 736], ['n', 4, 0, 650, 70, 560, 140, 525, 246, 508],
@@ -126,6 +127,8 @@ const PARCHI = [
 const PIAZZE = [
   [1324.3, 1358.4, 29, 19.5, 30, [1316, 1349], -0.035], // davanti alla Panorama-Hütte, al passo
   [459.4, -1448.7, 21, 29, -60, [458, -1445], 0], // Via Colle, davanti alla Haus der Vereine
+  [226, -1334, 21, 11, -20, [240, -1343], 0], // la strada sotto la Ratschingser Stub'n, un piano più in basso della sua terrazza
+  [244, -1342, 31, 7.4, 2.5, [273.4, -1329.5], 0], // davanti alla biglietteria della cabinovia
 ]
 
 /** Le strade sono lette a occhio, le case sono quelle vere: dove una strada entrerebbe in una casa, gira al largo. */
@@ -486,6 +489,10 @@ export class Paese {
     }
     this.chiesa(...mappa('e', 508, 355), 19 * Math.PI / 180)
     this.cappella(584, 1625, 0.3)
+    for (const imp of mondo.impianti) for (const { capo, D, x, z } of imp.annessi) if (D.tipo === 'partenza') { // la biglietteria della cabinovia (le masse sono in stazioni.js)
+      const v = capo === 'valle' ? -1 : 1, giro = Math.atan2(imp.ux * v, imp.uz * v), u = (D.w - 22) / 2
+      this.quartiere.aggiungi({ x: x + u * Math.cos(giro), z: z - u * Math.sin(giro), y: mondo.altezza(x, z), w: 19, d: 20, giro }, biglietteria)
+    }
     this.strade()
     this.parchi = []; for (const q of PARCHI) this.parcheggio(suolo, ...q); for (const [x, z, w, d, g] of PIAZZE) this.parcheggio(suolo, x, z, w, d, g, 0, true)
     segnaStrade((x, z) => this.asfalto.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)))

@@ -1,6 +1,6 @@
 // Quello che i contorni di OpenStreetMap non dicono, edificio per edificio, guardato in Street View e sulle foto pubbliche.
 /** Impronte già comprese nei modelli dei rifugi (il pub della Wasserfaller, i vecchi tondi della Rinneralm, la Fleckner, il Sepp, i Tenne). */
-export const TOLTE = [[-627.6, 781.2], [50.7, 429.8], [53.1, 438.3], [-1434, 1434], [792.4, -1436], [34.2, -1385], [89, -1397], [59.3, -1402]]
+export const TOLTE = [[-627.6, 781.2], [50.7, 429.8], [53.1, 438.3], [-1434, 1434], [792.4, -1436], [34.2, -1385], [89, -1397], [59.3, -1402], [256.5, -1315.2], [269.2, -1301.4]]
 
 /** Come sono fatte le case di qui, tipo per tipo. Lettere dei lati: F davanti (+v), R dietro, D destra (+u), S sinistra.
  *  Balconi: 'F1' = primo piano davanti; 'F*' = tutti i piani; 'D2:0.5@-0.2' = largo mezza facciata, spostato a sinistra di un quinto.
