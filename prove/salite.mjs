@@ -8,7 +8,8 @@ await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForF
 await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci'"); await new Promise((r) => setTimeout(r, 8000))
 await p.evaluate(() => { const S = __s.S, sc = __s.scena; S.fase = 'foto'; sc.vero = sc.passo.bind(sc); sc.passo = () => {}; sc.bloccaQualita = true; sc.rr = sc.r.render.bind(sc.r) })
 const nomi = await p.evaluate(() => __s.scena.ap.impianti.map((i) => i.nome))
-for (const n of nomi) console.log(n.padEnd(18), JSON.stringify(await p.evaluate((n) => {
+let male = 0
+for (const n of nomi) { const r = await p.evaluate((n) => {
   const S = __s.S, sc = __s.scena, M = sc.ap, imp = M.impianti.find((i) => i.nome === n), posa = { piega: 45, angolazione: 0, bustoAvanti: 30, giroSpalle: 0, avanti: 0, base: 1, braccia: sc.tu.posa.braccia, piegaS: 45, piegaD: 45, caricoD: 0.5 }
   S.giro.salita = { imp, s: 1.5, velocita: Math.max(14, imp.L / 75), intera: true }; const q = S.giro.salita; sc.salta = true
   let t = 0, esito, maxB = 0, maxR = 0, rulli = 0, salto = 0, sotto = 9, prima = null, viste = new Set(), dv = 0, vp = 0, tuS = 0, tp = null
@@ -23,8 +24,7 @@ for (const n of nomi) console.log(n.padEnd(18), JSON.stringify(await p.evaluate(
   const d = S.d ?? S.giro.d
   const r = { L: Math.round(imp.L), t: +t.toFixed(0), esito, viste: [...viste], piloni: imp.piloni.length, rulli, becc: +maxB.toFixed(3), roll: +maxR.toFixed(3), accel: +dv.toFixed(1), saltoCam: +salto.toFixed(2), saltoTu: +tuS.toFixed(2), camSulTerreno: +sotto.toFixed(2), stacco: d && tp ? +Math.hypot(d.x - tp.x, d.z - tp.z).toFixed(1) : null }
   return r
-}, n)))
-let male = 0
+}, n); const bene = r.esito === 'cima' && r.camSulTerreno > 0.6; if (!bene) male++; console.log(bene ? 'OK  ' : 'MALE', n.padEnd(18), JSON.stringify(r)) } // l'inquadratura non va mai sotto la neve
 for (const n of nomi) for (let giro = 0; giro < 2; giro++) {
   const r = await p.evaluate(async (n) => {
     const S = __s.S, sc = __s.scena, G = S.giro, M = sc.ap, imp = M.impianti.find((i) => i.nome === n), posa = { piega: 45, angolazione: 0, bustoAvanti: 30, giroSpalle: 0, avanti: 0, base: 1, braccia: sc.tu.posa.braccia, piegaS: 45, piegaD: 45, caricoD: 0.5 }
@@ -39,4 +39,4 @@ for (const n of nomi) for (let giro = 0; giro < 2; giro++) {
   }, n)
   const bene = r.t >= 9 && r.t <= 15 && r.saltoTu < 0.45 && r.saltoCam < 0.6 && !r.cadute; if (!bene) male++; console.log(bene ? 'OK  ' : 'MALE', 'breve', n.padEnd(18), JSON.stringify(r))
 }
-console.log(male ? `${male} risalite brevi fuori misura` : 'Risalite brevi: tutte fra 9 e 15 secondi, senza stacchi in cima'); await b.close(); process.exitCode = male ? 1 : 0
+console.log(male ? `${male} risalite fuori misura` : 'Risalite brevi: tutte fra 9 e 15 secondi, senza stacchi in cima'); await b.close(); process.exitCode = male ? 1 : 0

@@ -7,6 +7,7 @@ export const GENERE = { vernice: 0, zinco: 1, cemento: 2, legno: 3, sasso: 4, lu
 /** Per ogni classe: [metallo, ruvidezza, genere, quanta neve ci si posa, si vede da due lati]. */
 export const CLASSE = {
   lucido: [0.15, 0.34, 0, 1, true], metallo: [0.6, 0.42, 1, 1], opaco: [0, 0.88, 6, 1], cemento: [0, 0.9, 2, 1], intonaco: [0, 0.92, 8, 1], legno: [0, 0.86, 3, 1], asse: [0, 0.86, 3, 0],
+  lucidoD: [0.15, 0.34, 0, 0, true], metalloD: [0.6, 0.42, 1, 0], opacoD: [0, 0.88, 6, 0], // al chiuso: la neve non ci arriva
   sasso: [0, 1, 4, 1], luce: [0, 0.6, 5, 0], acqua: [0.3, 0.14, 6, 0], stoffa: [0, 0.75, 7, 1, true],
 }
 const lungo = new THREE.Vector3(), caso = (n) => { const v = Math.sin(n * 91.7 + 4.1) * 43758.5453; return v - Math.floor(v) }
@@ -49,7 +50,7 @@ export function corpo(due = false, ao = false) {
         if(gen==0){ // vernice: lo sporco cola dagli spigoli, le lamiere non sono mai tese del tutto
           float velo=smoothstep(.35,.95,macchia)*.5+smoothstep(.56,.92,nA)*muro; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.6+vec3(.075,.07,.062),velo*.34)*(1.+.05*vFib.w); ruvida=velo*.26+(grana-.5)*.08;
         } else if(gen==1){ // zinco: i fiori della zincatura e un po' di ossido bianco
-          float fiore=ih(floor(vPm*34.+3.*nB)), oss=smoothstep(.6,.86,nA); diffuseColor.rgb*=1.+(fiore-.5)*.2*fine+.05*vFib.w; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.72+vec3(.1,.098,.09),oss*.45); ruvida=(fiore-.5)*.22*fine+oss*.22;
+          vec3 sb=vPm*31.+.45*nB; float fiore=.6*ih(floor(vec3(dot(sb,vec3(.8,.36,.48)),dot(sb,vec3(-.52,.81,.27)),dot(sb,vec3(-.29,-.46,.84)))))+.4*ih(floor(vec3(dot(sb,vec3(.33,.9,-.28)),dot(sb,vec3(.71,-.05,.7)),dot(sb,vec3(.62,-.43,-.66)))*.8)+9.), oss=smoothstep(.6,.86,nA); diffuseColor.rgb*=1.+(fiore-.5)*.15*fine+.05*vFib.w; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.72+vec3(.1,.098,.09),oss*.45); ruvida=(fiore-.5)*.16*fine+oss*.22;
         } else if(gen==2||gen==8){ // calcestruzzo (con le tavole del cassero) e intonaco
           float tav=vPm.y*5.4, asse=ih(vec3(floor(tav),7.,3.)), giunto=smoothstep(.93,1.,abs(fract(tav)*2.-1.)), cola=smoothstep(.55,.95,nA)*muro, cls=gen==2?1.:.35, pori=smoothstep(.8,.9,nB)*(1.-smoothstep(4.,13.,lontan))*.8*cls;
           diffuseColor.rgb*=1.+cls*(muro*((asse-.5)*.17-giunto*.24*fine)+(nC-.5)*.34)-.16*pori; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.5,.49,.47),cola*(gen==2?.6:.3)); ruvida=-.18*cola; incava=pori;

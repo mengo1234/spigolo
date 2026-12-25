@@ -14,5 +14,6 @@ export const MISURE = {
   cannoni: 420,
   guardrail: 260, paramassi: 420, // lungo la strada del passo
   bordiPieni: 170, bordiVia: 520, // la riga di colore sulla neve: fin dove si legge bene, dove è sparita
+  treccia: 11, // entro questa distanza dall'occhio la fune ha i trefoli in rilievo (0 = mai)
   funeVia: 1500, // la fune si assottiglia da sola con la distanza; qui è sparita del tutto
 }
