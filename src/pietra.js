@@ -55,7 +55,7 @@ export function tramaGneiss(n = 512) {
   const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true
   return (gneiss = t)
 }
-const GLSL_GNEISS = /* glsl */`
+export const GLSL_GNEISS = /* glsl */`
   uniform sampler2D uGneiss;
   // la trama dai tre lati, con gli strati inclinati verso valle: x chiaro/scuro, y fessure e ruggine
   vec2 strato(vec3 p, vec3 n, float s, out vec3 dn){

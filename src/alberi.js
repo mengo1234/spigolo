@@ -109,7 +109,7 @@ function larice(leggero) {
       F.ramo(LARICE, a, 0.15 + 0.79 * t + 0.03 * (F.r() - 0.5), L, L * 0.6, (u) => (t < 0.7 ? -0.3 * u * u + 0.36 * u * u * u : 0.24 * u), [0, 0.55, 1], true, 1.0)
     }
   }
-  F.sagoma(SAGOMA.larice, 3, 1, leggero ? 1.25 : 1.12, 0.4, 0.95, leggero ? -0.3 : -1)
+  F.sagoma(SAGOMA.larice, 3, 1, leggero ? 1.08 : 1, 0.4, 0.95, leggero ? -0.3 : -1)
   if (!leggero) F.tronco(9, 0.0155, 0.96, 1.15)
   return F.chiudi()
 }
@@ -188,10 +188,11 @@ export const ARIA_BOSCO = { uTempo: { value: 0 }, uVento: { value: 1 }, uSole: {
 const LUCE = /* glsl */`
   { vec3 so=normalize((viewMatrix*vec4(uSole,0.)).xyz); float contro=max(dot(-normalize(vViewPosition),so),0.); contro*=contro;
     float neve=smoothstep(.16,.5,diffuseColor.g);
+    outgoingLight*=mix(mix(vec3(1.12,1.,.84),vec3(1.20,1.04,.70),smoothstep(-.004,.006,diffuseColor.g-diffuseColor.r)),vec3(1.05,1.,.93),neve); // verde oliva, non azzurro
     outgoingLight+=mix(diffuseColor.rgb*vec3(2.1,1.65,.75), diffuseColor.rgb*vec3(.34,.30,.25), neve)*(contro*contro*.85+contro*.10); }
-  outgoingLight=mix(outgoingLight, vec3(.27,.40,.64), vVelo);
+  outgoingLight=mix(outgoingLight, vec3(.27,.36,.47), vVelo);
   #include <opaque_fragment>`
-const ARIA = 'vVelo=.24*smoothstep(50.,950.,lontananza);'
+const ARIA = 'vVelo=.13*smoothstep(50.,950.,lontananza);'
 const SOGLIE = 'vSoglie=vec2(smoothstep(uEntra.x,uEntra.y,lontananza), smoothstep(uEsce.x,uEsce.y,lontananza));'
 const GRANDE = '2048.,1536.'
 
@@ -317,7 +318,7 @@ export class Bosco {
           vec2 verso=occhio.xz/piano; float china=clamp(atan(occhio.y,piano)*.6,-.25,.65);
           vDestra=vec3(verso.y,0.,-verso.x); vVerso=vec3(verso.x,0.,verso.y);
           vec3 su=vec3(-verso.x*sin(china),cos(china),-verso.y*sin(china));
-          vec3 transformed=albero.xyz+(vDestra*position.x*.72+su*(position.y*1.1-.06))*albero.w;
+          vec3 transformed=albero.xyz+(vDestra*position.x*(specie.x<2.5?.65:.72)+su*(position.y*1.1-.06))*albero.w;
           ${SOGLIE} ${ARIA}
           if(vSoglie.x<=0. || vSoglie.y>=1.) transformed=vec3(0.,-9999.,0.);`)
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDestra,vVerso; varying vec2 vSoglie; varying float vTinta,vRado,vVelo; uniform sampler2D uNorm; uniform vec3 uSole;')
@@ -341,7 +342,7 @@ export class Bosco {
       if (x < x0 || z < z0 || x >= x0 + TASS || z >= z0 + TASS || x >= M.max[0] || z >= M.max[1]) continue
       M.piste.vicina(x, z, p); const h = M.grezza(x, z), den = M.bosco(x, z, h, p.margine)
       if (den <= 0) continue
-      const gruppo = smooth(0.2, 0.72, rumore(x / 17 + 11, z / 17)), fitto = den * (0.5 + 0.72 * gruppo) // macchie fitte e varchi, non una piantagione
+      const gruppo = smooth(0.2, 0.72, rumore(x / 17 + 11, z / 17)), fitto = den * (0.68 + 0.72 * gruppo) // macchie fitte e varchi, non una piantagione
       const c = caso(cx + 91, cz + 3), c2 = caso(cx + 37, cz + 53)
       if (c >= fitto + 0.13 * smooth(0.05, 0.4, den)) { // dove non cresce un albero: a volte un cespuglio che buca la neve, un ceppo, un tronco caduto
         const k = caso(cx + 7, cz + 77), macchia = smooth(0.56, 0.76, rumore(x / 24 + 70, z / 24)) * (1 - 0.6 * den)
@@ -417,7 +418,7 @@ export class Bosco {
     const metti = (f, k, tipo, tinta) => {
       const d = Math.hypot(f[k] - x, f[k + 2] - z); if (d > R) return
       if ((n + 1) * 24 > buf.length) { const nuovo = new Float32Array(Math.max(24 * 2048, buf.length * 2)); nuovo.set(buf); buf = nuovo }
-      const h = f[k + 3], largo = h * (0.92 + 0.22 * caso(f[k], f[k + 2]))
+      const h = f[k + 3], largo = h * ((tipo < 3 ? 0.82 : 0.92) + 0.22 * caso(f[k], f[k + 2]))
       m.compose(v.set(f[k], f[k + 1], f[k + 2]), q.setFromAxisAngle(su, f[k + 4]), s.set(largo, h, largo)); const o = n++ * 24
       buf.set(m.elements, o); buf[o + 16] = tipo; buf[o + 17] = f[k]; buf[o + 18] = f[k + 2]
       buf[o + 19] = tinta * (0.95 + 0.08 * caso(f[k], 3)); buf[o + 20] = tinta; buf[o + 21] = tinta * (0.96 + 0.1 * caso(f[k + 2], 7))

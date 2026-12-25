@@ -12,6 +12,7 @@ import { Paesaggio, scaricaPaesaggio, GLSL_ROCCIA } from './paesaggio.js'
 import { Contatti, GLSL_CONTATTI } from './contatti.js'
 import { GLSL_NEVE, tramaNeve } from './trame-neve.js'
 import { NEVE_FINE } from './natura.js'
+import { GLSL_GNEISS, tramaGneiss } from './pietra.js'
 
 const TASS = 160, ALTO = 12.6, BASSO = 8.4, DIST = 2.5, TRA = 19, SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
 export const TINTA = { blu: 0x1160c2, rossa: 0xd3231f, nera: 0x16191d }
@@ -204,7 +205,7 @@ export class Aperto {
   materialeNeve() {
     const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.86, 0.9, 0.955), roughness: 0.8, metalness: 0, envMapIntensity: 0.55 })
     m.onBeforeCompile = (s) => {
-      s.uniforms.uSole = { value: SOLE }; Object.assign(s.uniforms, this.contatti.U, { uNeve: { value: tramaNeve() }, uNeveFine: NEVE_FINE })
+      s.uniforms.uSole = { value: SOLE }; Object.assign(s.uniforms, this.contatti.U, { uNeve: { value: tramaNeve() }, uGneiss: { value: tramaGneiss() }, uNeveFine: NEVE_FINE })
       for (const n of ['uRoccia', 'uRumore', 'uMappa', 'uMappaDa', 'uMappaDim', 'uLago', 'uBosco', 'uBoscoDa', 'uBoscoDim']) s.uniforms[n] = this.paesaggio.U[n]
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 dati; varying vec3 vM,vD,vN;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvM=position; vD=dati; vN=normal;')
@@ -215,6 +216,7 @@ export class Aperto {
         float gb(vec2 p){ return nn(p)*.6+nn(p*2.3+7.)*.28+nn(p*5.1+3.)*.12; }
         uniform sampler2D uMappa, uBosco; uniform vec2 uMappaDa, uMappaDim, uLago; uniform float uBoscoDa, uBoscoDim;
         ${GLSL_ROCCIA}
+        ${GLSL_GNEISS}
         ${GLSL_CONTATTI}
         ${GLSL_NEVE}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
@@ -227,12 +229,21 @@ export class Aperto {
           vec4 ru=texture2D(uRumore,vM.xz/53.);
           float aspro=max(max(0.,carta.r*1.067-.067)*(.9+smoothstep(.1,.24,ripido)*.9), smoothstep(.215,.32,ripido+(ru.r-.5)*.15)*smoothstep(0.,.063,carta.r));
           aspro+=(ru.g-.5)*.8*smoothstep(0.,.2,aspro)+(texture2D(uRumore,vM.xz/13.).b-.5)*.45*smoothstep(0.,.2,aspro);      // contorni frastagliati
+          if(dst<260.) aspro+=(texture2D(uRumore,vM.xz/3.7).r-.5)*.34*smoothstep(.12,.3,aspro)*(1.-smoothstep(120.,260.,dst));        // da vicino il bordo si sbriciola in sassi e chiazze
           float roccia=smoothstep(.3,.52,aspro)*(1.-bt)*smoothstep(85.,125.,length(vM.xz-uLago));   // sugli argini del lago niente rocce
           vec3 rilievoSasso=vec3(0.), colSasso=vec3(0.);
           if(roccia>.004){
             vec3 d1,d2; vec2 a=sasso(vM,nm,1./15.,d1), b=sasso(vM,nm,1./61.,d2);
-            float nv=cengiaNeve(a.y*.5+b.y*.5-(aspro-.7)*.12, nm.y);
-            colSasso=pietra(a.x*.65+b.x*.35, marmo(vM.xz), ru.b);
+            float nv=cengiaNeve(a.y*.5+b.y*.5-(aspro-.7)*.12, nm.y), presso=1.-smoothstep(45.,190.,dst);
+            nv=max(nv,smoothstep(.50,.62,ru.g*.55+a.y*.35+(nm.y-.80)*1.1)*smoothstep(.70,.86,nm.y));
+            { vec4 rc=texture2D(uRumore,vM.xz/71.+vM.y*.006); nv=max(nv,smoothstep(.50,.58,rc.g*.55+rc.a*.30+a.y*.22)*smoothstep(.38,.62,nm.y)*(1.-presso)); }   // sui dossi tondi la neve resta a chiazze fra le gobbe
+            colSasso=pietra(a.x*.65+b.x*.35, marmo(vM.xz), ru.b)*vec3(1.75,1.66,1.52)+vec3(.030,.028,.025);
+            if(presso>.004){ // da vicino la pietra vera: strati e fratture a grandezza d'uomo, e zolle d'erba secca dove non e' a picco
+              vec3 g1,g2; vec2 sv=strato(vM,nm,1./9.,g1), sp=strato(vM.xyz+5.3,nm,1./2.6,g2), st=sv*.45+sp*.55; if(dst<40.){ vec3 g3; vec2 sf=strato(vM.zxy+1.7,nm.zxy,1./.95,g3); st=mix(st,sf,.38*(1.-smoothstep(20.,40.,dst))); g2+=g3.yzx*.8; } st.x=(st.x-.48)*1.55+.48; vec4 r4=texture2D(uRumore,(vM.xz+vM.y*vec2(.4,.3))/9.);
+              vec3 c=tintaSasso(st,marmo(vM.xz),r4.b)*1.15;
+              float zolla=smoothstep(.50,.66,r4.r+(sp.x-.5)*.35+(nm.y-.72)*.7); c=mix(c,mix(vec3(.085,.066,.036),vec3(.30,.235,.125),sp.x*.6+r4.g*.4),zolla*.85);
+              colSasso=mix(colSasso,c,presso); d1=mix(d1,g1*1.3+g2*(1.-zolla*.5),presso); d2*=1.-presso;
+              nv=mix(nv,max(nv*smoothstep(.30,.55,sv.x+.25),smoothstep(.60,.72,nm.y*.62+sv.x*.38+(r4.a-.5)*.4)),presso); }
             roccia*=1.-nv; rilievoSasso=(d1+d2*.6)*roccia;
           }
           diffuseColor.rgb*=.95+.085*gb(vM.xz*vec2(.11,.08));
@@ -253,8 +264,13 @@ export class Aperto {
           diffuseColor.rgb*=mix(vec3(1.),vec3(.845,.885,.955),(1.-via)*lontano*(1.-.5*vD.z));
           diffuseColor.rgb*=1.-(1.-via)*lontano*.065*smoothstep(.42,.75,texture2D(uRumore,vM.xz/190.).b)*vec3(1.,.75,.45);
           diffuseColor.rgb*=1.-(1.-smoothstep(0.,max(.9,fwidth(marg)*1.7),abs(marg+.45)))*.14*lontano*vec3(1.,.8,.45);
+          // sui dossi ventati la neve e' sottile: spuntano sassi e ciuffi d'erba secca
+          if(dst<130. && fr>.5){ vec4 r5=texture2D(uRumore,vM.xz/2.3), r6=texture2D(uRumore,vM.xz/37.); float dosso=smoothstep(.56,.72,r6.r*.7+r6.b*.3)*smoothstep(.03,.10,ripido)*(1.-smoothstep(.1,.3,vD.z))*(1.-smoothstep(70.,130.,dst))*smoothstep(-4.,-8.,marg);
+            float spunta=smoothstep(.70,.80,r5.a*.55+r5.g*.45+dosso*.12)*dosso; diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.20,.155,.085),vec3(.12,.11,.10),step(.5,r5.r)),spunta*.9); }
           // il pietrisco sotto le rocce: punte scure che bucano la neve
-          if(carta.a>.02 && dst<220.) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.066,.056),smoothstep(.70,.80,texture2D(uRumore,vM.xz/23.).a)*smoothstep(.02,.3,carta.a)*smoothstep(.42,.62,ru.a)*(1.-bt)*.85*(1.-smoothstep(130.,220.,dst)));
+          if(carta.a>.02 && dst<220.){ vec4 r7=texture2D(uRumore,vM.xz/3.1), r8=texture2D(uRumore,vM.zx/1.3); float grana=1.-smoothstep(35.,110.,dst);
+            float campo=smoothstep(.62,.78,texture2D(uRumore,vM.xz/23.).a)*smoothstep(.02,.3,carta.a)*smoothstep(.42,.62,ru.a)*(1.-bt)*(1.-smoothstep(130.,220.,dst)), pezzi=smoothstep(.50,.58,r7.g*.5+r8.b*.5+(campo-.6)*.22);
+            diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.10,.09,.078),vec3(.23,.20,.165),r8.r),campo*mix(.45,pezzi,grana)*.92); }
           diffuseColor.rgb=mix(diffuseColor.rgb,colSasso,roccia);
           float selva=dst<600. ? vD.z : mix(vD.z,smoothstep(.35,.65,texture2D(uBosco,(vM.xz-uBoscoDa+(ru.rb-.5)*12.)/uBoscoDim).r)*smoothstep(.02,.35,vD.z)*(1.-smoothstep(-5.5,-3.,marg)),smoothstep(600.,1200.,dst));   // lontano: contorni veri del bosco (paesaggio.js)
           diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.44,.5,.56),vec3(.075,.080,.062),smoothstep(700.,1250.,dst)),selva*smoothstep(90.,420.,dst));  // da lontano il suolo del bosco e' scuro
