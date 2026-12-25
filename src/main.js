@@ -339,7 +339,7 @@ function vista(d) {
   // Girato di lato per frenare, la gamba lontana si vede poco: non è un buon motivo per fermare il gioco.
   if (m.visto > 0.35 || (Math.abs(m.lato ?? 0) > 18 && m.visto > 0.08)) { S.ultimaPosa = ora; S.tornato = (S.tornato ?? 0) + dt } else S.tornato = 0
   // Mani sopra la testa = pausa / riprendi, così non devi toccare il telefono.
-  S.mani = m.polsiSu && !S.d?.trick ? (S.mani ?? 0) + dt : 0 // nel trick le mani al cielo non fermano il gioco
+  S.mani = S.d?.trick ? 0 : m.polsiSu ? (S.mani ?? 0) + dt : Math.max(0, (S.mani ?? 0) - 3 * dt) // una lettura persa non azzera il conto; nel trick le mani al cielo non fermano il gioco
   if (S.mani > 1.1 && ora > (S.gestoDopo ?? 0)) { S.gestoDopo = ora + 2500; S.fase === 'scia' ? pausa('Mani in alto per ripartire') : riprendi(); return }
   if (S.fase === 'pausa') { if (S.auto && S.tornato > 1.2) riprendi(); return }
   S.m = m
@@ -362,7 +362,7 @@ const leggiCorpo = (c, dt) => (S.fianco ? S.fianco.misura(c, S.d, dt) : S.corpo.
 /** Da quanto è alzata una mano sola. Alzandola esce spesso dall'inquadratura: se si perde mentre era su, vale ancora. */
 function manoSu(g, dt) {
   if (!g?.manoS || !g.manoD || !(g.visto > 0.35) || g.polsiSu || S.d.trick) return 0
-  const M = [g.manoS, g.manoD], q = M.findIndex((h, i) => h.v > 0.3 && h.alta > 1.1 && M[1 - i].alta < 0.75), k = S.unaMano ?? 0
+  const M = [g.manoS, g.manoD], q = M.findIndex((h, i) => (h.nota === false ? h.gomito > 1.15 : h.v > 0.3 && h.alta > 1.1) && M[1 - i].alta < 0.75), k = S.unaMano ?? 0
   const persa = q < 0 && k > 0 && M[S.qualeMano].v < S.vistaMano - 0.004 && M[1 - S.qualeMano].alta < 0.75
   if (q >= 0) S.qualeMano = q
   if (q >= 0 || persa) S.vistaMano = M[S.qualeMano].v

@@ -41,6 +41,7 @@ function baricentro(p) {
 }
 const mescola = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, f: a.f + (b.f - a.f) * t })
 
+export const GOMITO_SU = 1.15 // gomito così in alto sopra le anche (in lunghezze del busto: le spalle sono a 1): il braccio è alzato anche se la mano è uscita dall'inquadratura
 const OBIETTIVO = 0.714 // distanza focale tipica della fotocamera davanti, in lati lunghi dell'immagine (circa 70°)
 /** I punti come li vedrebbe la stessa fotocamera tenuta in bolla: `pende` è di quanto guarda in su (radianti). */
 function livella(p, pende, f) {
@@ -181,10 +182,14 @@ export class Corpo {
     const bar = baricentro(p)
     const larg = p[P.cavigliaD].x - p[P.cavigliaS].x
     const busto = Math.hypot(ws.x - wa.x, ws.y - wa.y, ws.f - wa.f) || 0.5
+    // Una mano fuori dall'inquadratura o nascosta il modello la inventa: `nota` dice se si vede davvero. Il gomito, che di solito si vede ancora, dice se il braccio è su.
+    const dentro = (i, v) => Math.abs(c.img[i].y) < 0.487 && Math.abs(c.img[i].x) < c.aspetto / 2 - 0.012 && c.img[i].v > v
     const mano = (l) => {
+      const go = P['gomito' + l], nota = dentro(P['polso' + l], 0.4), gomito = dentro(go, 0.5) ? (p[go].y - p[P['anca' + l]].y) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3) : 0
       const po = w[P['polso' + l]], sp = w[P['spalla' + l]], an = w[P['anca' + l]]
-      return { alta: (p[P['polso' + l]].y - p[P['anca' + l]].y) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3), avanti: (po.f - sp.f) / busto, larga: (l === 'D' ? 1 : -1) * (po.x - sp.x) / busto, v: p[P['polso' + l]].v, anca: an.f, basso: (p[P['polso' + l]].y - p[P['ginocchio' + l]].y) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3) }
+      return { alta: (p[P['polso' + l]].y - p[P['anca' + l]].y) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3), avanti: (po.f - sp.f) / busto, larga: (l === 'D' ? 1 : -1) * (po.x - sp.x) / busto, v: p[P['polso' + l]].v, nota, gomito, anca: an.f, basso: (p[P['polso' + l]].y - p[P['ginocchio' + l]].y) / (Math.abs(p[P['spalla' + l]].y - p[P['anca' + l]].y) || 1e-3) }
     }
+    const manoS = mano('S'), manoD = mano('D'), sopra = (h, i) => (h.nota ? p[i].y > p[P.naso].y + 0.03 : h.gomito > GOMITO_SU)
     const giro = (a, b) => Math.atan2(w[b].f - w[a].f, w[b].x - w[a].x) * G // + = ruotato a sinistra
     return {
       gambaS: dist(p[P.ancaS], p[P.cavigliaS]), gambaD: dist(p[P.ancaD], p[P.cavigliaD]),
@@ -194,7 +199,7 @@ export class Corpo {
       spalle: Math.atan2(p[P.spallaD].y - p[P.spallaS].y, p[P.spallaD].x - p[P.spallaS].x) * G,
       bustoLungo: dist(spalle, anche), spalleY: spalle.y, chino: Math.atan2(ws.f - wa.f, ws.y - wa.y) * G, formato: Math.max(1, c.aspetto),
       // Di fronte la rotazione delle spalle quasi non si legge (35° veri → 5-10°). Le mani davanti invece si spostano di lato in modo netto.
-      maniFuori: (media(p[P.polsoS], p[P.polsoD]).x - spalle.x) / (dist(spalle, anche) || 1e-3), maniViste: Math.min(p[P.polsoS].v, p[P.polsoD].v),
+      maniFuori: (media(p[P.polsoS], p[P.polsoD]).x - spalle.x) / (dist(spalle, anche) || 1e-3), maniViste: manoS.nota && manoD.nota ? Math.min(manoS.v, manoD.v) : 0,
       // In curva sulla neve la forza che ti regge è inclinata come le gambe (gravità + centrifuga). In casa la
       // centrifuga manca, quindi il carico fra i due piedi si legge rispetto a quell'asse, non alla verticale:
       // busto che cade dentro = peso sullo sci interno, busto che compensa fuori = peso sullo sci esterno.
@@ -202,11 +207,11 @@ export class Corpo {
       piedi: larg, ginocchia: p[P.ginocchioD].x - p[P.ginocchioS].x,
       spalleLarghe: Math.hypot(p[P.spallaD].x - p[P.spallaS].x, p[P.spallaD].y - p[P.spallaS].y),
       giroSpalle: giro(P.spallaS, P.spallaD), giroAnche: giro(P.ancaS, P.ancaD),
-      manoS: mano('S'), manoD: mano('D'),
+      manoS, manoD, largaS: manoS.larga, largaD: manoD.larga, altaS: manoS.alta, altaD: manoD.alta,
       cx: caviglie.x, cy: caviglie.y, yS: p[P.cavigliaS].y, yD: p[P.cavigliaD].y, piedoni: p[P.cavigliaS].y - p[P.cavigliaD].y, anche: anche.y,
       piediVisti: Math.min(p[P.cavigliaS].v, p[P.cavigliaD].v), ...testa(p),
       visto: Math.min(...CHIAVE.map((i) => p[i].v)),
-      polsiSu: p[P.polsoS].y > p[P.naso].y + 0.03 && p[P.polsoD].y > p[P.naso].y + 0.03,
+      polsiSu: sopra(manoS, P.polsoS) && sopra(manoD, P.polsoD),
       letti: c,
     }
   }
@@ -246,7 +251,7 @@ export class Corpo {
     const ginocchia = () => [piega(g.gambaS, d.gambaS * pari('S'), g.ginS, d.ginS), piega(g.gambaD, d.gambaD * pari('D'), g.ginD, d.ginD)]
     let [pS, pD] = ginocchia()
     // Piegandoti il bacino va indietro, e da un telefono messo in basso (o in alto) una cosa più lontana si vede più in basso (o più in alto): non è gamba più piegata.
-    if (Math.abs(this.pende) > 0.01) { const via = 0.42 * bacinoIndietro((pS + pD) / 2) * d.bustoLungo / (g.formato * OBIETTIVO) * g.anche; g.gambaS += via; g.gambaD += via; [pS, pD] = ginocchia() }
+    if (Math.abs(this.pende) > 0.01) { const via = 0.33 * bacinoIndietro((pS + pD) / 2) * d.bustoLungo / (g.formato * OBIETTIVO) * g.anche; g.gambaS += via; g.gambaD += via; [pS, pD] = ginocchia() }
     // Un piede alzato: una caviglia sale rispetto all'altra (le due insieme sono un salto o un passo avanti).
     const su = alzati((g.yS - g.yD - rif('piedoni', 0.02)) / (d.gambaS || 1e-3), g.piediVisti), sola = Math.min(1, (su.alzaS + su.alzaD) / 0.08)
     const carico = limita(0.5 + (g.fuoriAsse - rif('fuoriAsse', 0.06) - 0.025 * (g.cx - d.cx)) / Math.max(g.piedi, d.spalleLarghe * 0.45), 0, 1)
@@ -265,7 +270,7 @@ export class Corpo {
       giroSpalle: Math.min(g.manoS.alta, g.manoD.alta) > 0.12 && g.maniViste > 0.5 ? -Math.asin(limita((g.maniFuori - s.maniFuori) / 0.85, -0.95, 0.95)) * G : 0, // + = a sinistra
       base: g.piedi / d.spalleLarghe,
       asseGinocchia: (g.ginocchia / Math.max(g.piedi, 0.02)) / (d.ginocchia / Math.max(d.piedi, 0.02) || 1),
-      manoS: g.manoS, manoD: g.manoD,
+      manoS: { ...g.manoS, larga0: s.largaS, alta0: s.altaS }, manoD: { ...g.manoD, larga0: s.largaD, alta0: s.altaD }, // accanto, come le tieni a riposo in posizione da sci
       spostato: Math.hypot(g.cx - d.cx, (g.cy - d.cy) * 1.5) / d.spalleLarghe,
       visto: g.visto, polsiSu: g.polsiSu, yS: g.yS, yD: g.yD, anche: g.anche,
       braccia: braccia(c.w),
