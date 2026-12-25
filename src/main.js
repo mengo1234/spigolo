@@ -19,6 +19,7 @@ import { centro } from './mondo.js'
 import { Salto } from './salto.js'
 import { scaricaRacines, Aperto, TINTA } from './aperto.js'
 import { Giro, Mappa } from './libero.js'
+import { saltaSalita } from './salita.js'
 import { PERCHE } from './caduta.js'
 import { Trick } from './trick.js'
 import { frenando } from './frenata.js'
@@ -540,10 +541,10 @@ function accompagna(dt) {
 /** Seggiovia: si sale da soli, si riparte in cima. */
 function risalita(cambio) {
   const i = S.giro.salita?.imp ?? S.giro.arrivato
-  if (cambio === 'sali') { S.risalite++; S.ancora = null; S.R.extra.gare.lascia(); ombra?.esci(); fatto('risalita'); document.body.classList.add('seggiovia'); avviso(`${i.tipo === 'cabinovia' ? 'Cabinovia' : 'Seggiovia'} ${i.nome}`, 'info', 2600); voce.di('Si sale'); return }
-  document.body.classList.remove('seggiovia'); scena.salta = true; scena.trAp.azzera(); scena.ap.prepara(S.d.x, S.d.z); avviso(`In cima: ${i.nome}`, 'info', 2200)
+  if (cambio === 'sali') { S.risalite++; S.ancora = null; S.R.extra.gare.lascia(); S.R.extra.segnali.nascondi(); ombra?.esci(); fatto('risalita'); document.body.classList.add('seggiovia'); avviso(`${i.tipo === 'cabinovia' ? 'Cabinovia' : 'Seggiovia'} ${i.nome}`, 'info', 2600); voce.di('Si sale'); return }
+  document.body.classList.remove('seggiovia'); avviso(`In cima: ${i.nome}`, 'info', 2200)
 }
-$('salta').onclick = () => { if (S?.giro?.salita) S.giro.salita.s = Math.max(S.giro.salita.s, S.giro.salita.imp.L - 1) }
+$('salta').onclick = () => { if (S?.giro?.salita) saltaSalita(S.giro.salita) }
 
 /** Nome della pista, quota e cartina: cinque volte al secondo bastano. */
 function racconta(dt) {

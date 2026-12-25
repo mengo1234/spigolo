@@ -51,7 +51,11 @@ export class Posa {
   applica(p, d, dt = 0, extra = {}) {
     const F = d ? faccia(d) : extra.guardia === 'goofy' ? -1 : 1
     if (F !== this.F) { this.F = F; this.testa *= -1; this.apre *= -1 } // in switch cambia solo dove guardi: il corpo resta dov'è
-    const f = d?.caduta ? this.caduta(p, d, F) : extra.seduto !== undefined ? this.seggiola(p, extra) : this.assetto(p, d, dt, F, extra)
+    let f = d?.caduta ? this.caduta(p, d, F) : extra.cammina ? this.cammina(p, extra) : extra.seduto !== undefined ? this.seggiola(p, extra) : this.assetto(p, d, dt, F, extra)
+    if (extra.seduto !== undefined) { this.prima = f; this.tPrima = 0 } else if (this.prima) { // dalla seggiola o dai passi alla scivolata, senza scatti: intanto il piede entra nell'attacco
+      const k = dolce(0, 0.7, this.tPrima += dt), v = this.prima; if (k >= 1 || d?.caduta) this.prima = null
+      else { const l = (a, b) => (a && (!b || a.w * (1 - k) > b.w) ? { ...a, w: a.w * (1 - k) } : b); f = { ...f, ...sfumaF(v, f, k), libero: l(v.libero, f.libero), avanti: l(v.avanti, null), diritto: k < 0.5 && v.diritto } }
+    }
     this.metti(p, f, F, d)
   }
 
@@ -100,6 +104,16 @@ export class Posa {
     f.diritto = true; f.libero = { w: 1, p: [0.24, tra(0, 0.03, s), tra(0.05 + 0.3 * passo, -0.08, s)], giro: -12, alza: 0 }; return f
   }
 
+  /** A piedi con gli scarponi morbidi: la tavola sotto il braccio, dalla parte del piede dietro. `posa` 0..1: la si mette a terra. */
+  cammina(p, e) {
+    const { k, fase, posa } = e.cammina, w = 1 - posa, P = [0, 1].map((i) => Math.sin(fase + i * Math.PI) * 0.3 * w), su = [0, 1].map((i) => Math.max(0, Math.cos(fase + i * Math.PI)) * 0.13 * w), rimb = 0.022 * Math.cos(fase * 2) * w
+    const f = { a: [0.012 * Math.sin(fase) * w, tra(0.94, 0.8, dolce(0, 0.5, posa) * dolce(1, 0.6, posa)) + rimb, 0.02], su: unito([0.05 * w, 1, -0.08 - 0.42 * posa]), fr: unito([0.1 * Math.sin(fase) * w, 0, -1]), m: [[-0.27 - 0.03 * posa, tra(0.86, 0.72, posa), -0.06 + 0.8 * P[1]], [0.36, tra(0.82, 0.5, posa), -0.05 - 0.2 * posa]], g: [[-0.5, -0.3, 0.8], [0.6, 0.1, 0.8]],
+      c: [tra(0.27, 0, posa), tra(0.98, 0, posa) + rimb, tra(-0.06, 0, posa)], t: [tra(-5, 0, posa), 0, tra(-93, 0, posa)], te: [6 + 22 * posa, 0], gi: [[-0.12, 0.3, -1], [0.12, 0.3, -1]], diritto: true, curva: 0, galla: 0, carica: 0, w: 0 }
+    f.avanti = { w: 1, p: [-0.12, su[0], -P[0]], giro: 6, alza: 1.4 * su[0] }; f.libero = { w: 1, p: [0.13, su[1], -P[1]], giro: -6, alza: 1.4 * su[1] }
+    if (k >= 1) return f
+    const s = this.seggiola(p, e), o = { ...f, ...sfumaF(s, f, k), avanti: { ...f.avanti, w: k } }; return o
+  }
+
   /** A terra coi piedi legati. Si scivola, la tavola finisce di traverso, ci si rialza e si riparte. */
   caduta(p, d, F) {
     const c = d.caduta; c.F ??= F; c.punte ??= c.causa === 'urto' || c.causa === 'busto' || c.causa === 'avanti' ? true : c.causa === 'controlamina' || c.causa === 'interno' ? c.lato * F > 0 : (c.v0 * 10 | 0) % 2 === 0
@@ -121,8 +135,8 @@ export class Posa {
     if (!f.diritto && !d?.aria) { let sotto = 0; for (const x of [-0.128, 0.128]) for (const z of [-0.6, 0.6]) sotto = Math.min(sotto, V(x, 0, z).applyQuaternion(q).y + c.y); c.y -= sotto }
     const zeta = [], gira = [], fissi = [], piedi = []
     for (const i of [0, 1]) { const davanti = i === D; zeta[i] = davanti ? -PASSO : PASSO; gira[i] = giroPiede(F, davanti); fissi[i] = q.clone().multiply(q2.setFromAxisAngle(Y, gira[i])); piedi[i] = V(0, SOPRA - 0.0, zeta[i]).applyQuaternion(q).add(c).add(V(0, SUOLA - SOPRA + 0.0, TALLONE).applyQuaternion(fissi[i])).add(V(0, SOPRA, 0).applyQuaternion(q)) }
-    if (f.libero) { // il piede fuori dall'attacco
-      const L = f.libero, qa = new THREE.Quaternion().setFromEuler(new THREE.Euler(-L.alza, L.giro * R * F, 0, 'YXZ')); fissi[I].slerp(qa, L.w); piedi[I].lerp(S(L.p).add(V(0, SUOLA, TALLONE).applyQuaternion(qa)), L.w)
+    for (const [L, I] of [[f.libero, 1 - D], [f.avanti, D]]) if (L) { // il piede fuori dall'attacco
+      const qa = new THREE.Quaternion().setFromEuler(new THREE.Euler(-L.alza, L.giro * R * F, 0, 'YXZ')); fissi[I].slerp(qa, L.w); piedi[I].lerp(S(L.p).add(V(0, SUOLA, TALLONE).applyQuaternion(qa)), L.w)
     }
     const o = { a: S(f.a), su: S(f.su), fr: S(f.fr), m: [], g: [], gi: [] }; for (const n of ['m', 'g', 'gi']) { o[n][D] = S(f[n][0]); o[n][I] = S(f[n][1]) }
     if (f.mie && !f.w) this.tueBraccia(p, o)

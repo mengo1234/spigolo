@@ -72,7 +72,7 @@ export function passoTavola(d, m, dt) {
   // ── la guida: con la tavola piatta si segue la pista, o la mira di gare e percorsi (gira tutto: tavola e moto)
   let porta = 0
   if (piatta > 0.1 && tr < 0.05 && !d.aria) {
-    const mira = M.mira?.(d.x, d.z, th)
+    const via = d.via?.mira(d.x, d.z) ?? (d.via = null), mira = via ?? M.mira?.(d.x, d.z, th) // scesi dalla seggiovia si segue l'uscita della stazione
     if (mira != null) porta = giro(mira - th) * Math.min(1, 3 * piatta * dt)
     else if (p.margine > -7) {
       let a = Math.atan2(p.tx, -p.tz), verso = 1; if (Math.cos(a - th) < -0.25) { a += Math.PI; verso = -1 }
@@ -97,7 +97,7 @@ export function passoTavola(d, m, dt) {
     const freno = frenoNeve(d, piano, va) + 0.0076 * va * va * forma + 0.045 * Math.abs(vn) + Math.min(2, Math.abs(d.giro)) * Math.min(1, d.v / 4) * (0.4 + 0.35 * neve) + tr * tr * (1 - Math.min(1, Math.abs(m?.foglia ?? 0) * 3)) * 2.6 * (1 - liscio(1.2, 3, d.v)) // ormai lento, chi frena punta la lamina e si ferma
     va -= limita(va, -freno * dt, freno * dt)
     // ── sul piano non ci sono bastoni: si sgancia il piede dietro e si spinge
-    const lento = (p.margine > 0 ? 2.7 : 2) + 1.3 * (m?.spinta ?? 0), serve = tr < 0.05 && giu < 0.07 && d.v < lento + 0.6
+    const lento = (d.via ? 4.2 : p.margine > 0 ? 2.7 : 2) + 1.3 * (m?.spinta ?? 0), serve = tr < 0.05 && giu < 0.07 && d.v < lento + 0.6
     d.spinge = limita((d.spinge ?? 0) + (serve ? dt * 2.4 : -dt * 3), 0, 1)
     if (d.spinge > 0.3 && va < lento) { d.passata = ((d.passata ?? 0) + dt * 1.25) % 1; va += Math.min(lento - va, dt * (2 + 1.6 * (m?.spinta ?? 0)) * (0.35 + 1.3 * Math.max(0, Math.sin(d.passata * 6.283)))) } else if (d.spinge <= 0) d.passata = 0
     else if (tr < 0.05 && va < 1.6) va = Math.min(1.6, va + 2 * dt)
