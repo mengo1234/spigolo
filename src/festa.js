@@ -9,7 +9,8 @@ import { Schlager, incidi, battito } from './schlager.js'
 
 /** Quali rifugi fanno festa. La prima è quella grande, accanto alla cabinovia di partenza. */
 const FESTE = [
-  { nome: "Ratschingser Stub'n", grande: true, w: 15.5, d: 12.5 },
+  // retro: dove sta chi non si sente bene, dietro il muro vero della casa (coordinate del rifugio: lo Stub'n va indietro fino a -11,7)
+  { nome: "Ratschingser Stub'n", grande: true, w: 15.5, d: 12.5, retro: [[-5, -13.2], [1, -13.2], [-10, -10]] },
   { nome: 'Saxnerhütte', w: 10.5, d: 8.5 },
   { nome: 'Kalcheralm', w: 10.5, d: 8.5 },
 ]
@@ -43,6 +44,18 @@ function cercaPosto(mondo, c, w, d) {
   for (let giro = 0; giro <= 12; giro += 1.5) for (let l = -6; l <= 12; l += 2) for (const lato of [-1, 1]) prova(lato * (mezza + w / 2 + 0.5 + giro), l, 0)
   for (let giro = 0; giro <= 12; giro += 2) for (let l = -12; l <= 12; l += 3) prova(l, a + d / 2 + 0.5 + giro, 1.5)
   return meglio && { ...meglio, y: meglio.alto + 0.12 }
+}
+/** La neve che si vede: attorno alle case i piazzali battuti stanno più su del terreno vero, e chi ci sta sopra affonderebbe.
+ *  Si guarda una volta, dall'alto, fra le maglie piccole lì attorno (il terreno grande lo dice già `altezza`). */
+function neveVista(mondo, q) {
+  const attorno = [], palla = new THREE.Sphere(), centro = new THREE.Vector3(q.x, q.y, q.z), raggio = new THREE.Raycaster(), giu = new THREE.Vector3(0, -1, 0), da = new THREE.Vector3()
+  mondo.scena.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry.attributes.position) return
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere()
+    o.updateWorldMatrix(true, false); palla.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld)
+    if (palla.radius < 120 && palla.center.distanceTo(centro) < palla.radius + 40) attorno.push(o)
+  })
+  return (x, z) => { const h = mondo.altezza(x, z); raggio.set(da.set(x, h + 2.2, z), giu); raggio.far = 2.2; const colpo = raggio.intersectObjects(attorno, false)[0]; return colpo ? Math.max(h, colpo.point.y) : h }
 }
 // ───────── Le cose ferme
 function cantiere() {
@@ -96,6 +109,7 @@ const COLORI_LUCE = ['#ff3b30', '#ffd21f', '#35e06a', '#2fa8ff', '#ff4fd0', '#ff
 function monta(mondo, F, q) {
   const G = new THREE.Group(); G.position.set(q.x, q.y, q.z); G.rotation.y = q.rot
   const B = cantiere(), gente = [], lampadine = [], cr = Math.cos(q.rot), sr = Math.sin(q.rot)
+  const visto = neveVista(mondo, q) // prima di aggiungere la festa alla scena
   const W = q.w, D = q.d, suolo = (u, v) => mondo.altezza(q.x + u * cr + v * sr, q.z - u * sr + v * cr) - q.y
   // la pedana di assi, con il bordo che scende fino alla neve
   const assi = Math.round(W / 0.42)
@@ -180,7 +194,7 @@ function monta(mondo, F, q) {
   let male = null
   if (q.grande && q.dietro) {
     const [x, z] = q.dietro, dx = x - q.x, dz = z - q.z, u = dx * cr - dz * sr, v = dx * sr + dz * cr
-    persona('male', u, v, q.dietroYaw - q.rot, { y: mondo.altezza(x, z) - q.y, v: 7 }); male = gente[gente.length - 1]
+    persona('male', u, v, q.dietroYaw - q.rot, { y: visto(x, z) - q.y, v: 7 }); male = gente[gente.length - 1]
   }
 
   const cose = new THREE.Mesh(B.chiudi(), matCose); cose.castShadow = cose.receiveShadow = true; G.add(cose)
@@ -241,7 +255,7 @@ function monta(mondo, F, q) {
     bande.push({ o, v, chi, lod: 1 }); G.add(o)
   }
   falso.geometry = bande[0].o.geometry; falso.updateMorphTargets()
-  const aPiedi = camminatori(mondo, F, q, G)
+  const aPiedi = camminatori(mondo, F, q, G, visto)
   const fumetti = new Map(Object.entries(FRASI).filter(([k]) => male || !k.startsWith('male')).map(([k, testi]) => [k, testi.map((t) => { const f = fumetto(t); f.visible = false; G.add(f); return f })]))
   return { G, gente, aPiedi, bande, falso, sventola, luci, lampadine, coriandoli, gocce, male, fisa, fumetti, battuta: -1 }
 }
@@ -258,12 +272,15 @@ function sentieri(mondo, q) {
   }
   return out
 }
-function camminatori(mondo, F, q, G) {
+function camminatori(mondo, F, q, G, visto) {
+  const c = Math.cos(q.rot), s = Math.sin(q.rot)
+  // le quote lungo ogni strada si prendono una volta sola
+  const quote = ([a, b]) => Array.from({ length: 13 }, (_, i) => { const u = a[0] + (b[0] - a[0]) * i / 12, v = a[1] + (b[1] - a[1]) * i / 12; return visto(q.x + u * c + v * s, q.z - u * s + v * c) - q.y })
   const vie = sentieri(mondo, q); if (!vie.length) return []
   return Array.from({ length: q.grande ? 4 : 2 }, (_, i) => {
     const v = (i + (q.grande ? 0 : 1)) % CAMMINATORI.length, o = new THREE.Mesh(F.camminatore(v, 1), materialeGente)
     o.castShadow = true; o.userData.condivisa = true; G.add(o)
-    return { o, v, lod: 1, via: vie[i % vie.length], t: caso(i * 5.7 + q.w), verso: i % 2 ? 1 : -1, passo: caso(i), andatura: 0.95 + caso(i * 3) * 0.35, sosta: 0, fermo: 0, yaw: null }
+    return { o, v, lod: 1, via: vie[i % vie.length], quote: quote(vie[i % vie.length]), t: caso(i * 5.7 + q.w), verso: i % 2 ? 1 : -1, passo: caso(i), andatura: 0.95 + caso(i * 3) * 0.35, sosta: 0, fermo: 0, yaw: null }
   })
 }
 
@@ -322,7 +339,7 @@ export class Festa {
       let dietro = null
       if (f.grande) {
         const [mezza, da] = c.piazzale ?? [10.5, -5, 11], s = Math.sin(c.rot), k = Math.cos(c.rot)
-        for (const [lx, lz] of [[-mezza * 0.55, da - 0.6], [-mezza * 0.55, da - 2.5], [mezza * 0.5, da - 1], [-mezza - 1.5, da]]) {
+        for (const [lx, lz] of f.retro ?? [[-mezza * 0.55, da - 0.6], [-mezza * 0.55, da - 2.5], [mezza * 0.5, da - 1], [-mezza - 1.5, da]]) {
           const x = c.p[0] + lx * k + lz * s, z = c.p[1] - lx * s + lz * k
           if (mondo.piste.vicina(x, z).margine < -2 && !mondo.paese?.occupato(x, z)) { dietro = [x, z]; break }
         }
@@ -407,7 +424,6 @@ export class Festa {
 
   /** Il passo segue la strada fatta (il piede a terra non scivola); in fondo al tratto ci si ferma, ci si gira e si torna. */
   cammina(q, dt, lod) {
-    const c = Math.cos(q.rot), s = Math.sin(q.rot)
     for (const p of q.scena.aPiedi) {
       if (p.lod !== lod) { p.lod = lod; p.o.geometry = this.F.camminatore(p.v, lod); p.o.castShadow = lod === 1; p.o.updateMorphTargets() }
       const [a, b] = p.via, L = Math.hypot(b[0] - a[0], b[1] - a[1])
@@ -419,11 +435,11 @@ export class Festa {
         p.t += p.verso * avanti / L; p.passo = (p.passo + avanti / PASSO) % 1
         if (p.t > 1 || p.t < 0) { p.t = Math.max(0, Math.min(1, p.t)); p.verso = -p.verso; p.sosta = 1.5 + Math.random() * 4 }
       }
-      const u = a[0] + (b[0] - a[0]) * p.t, v = a[1] + (b[1] - a[1]) * p.t, x = q.x + u * c + v * s, z = q.z - u * s + v * c
+      const u = a[0] + (b[0] - a[0]) * p.t, v = a[1] + (b[1] - a[1]) * p.t, j = Math.min(11, p.t * 12 | 0), fr = p.t * 12 - j
       // verso dove si va (o si andrà dopo la sosta): ci si gira piano
       const yaw = Math.atan2((b[0] - a[0]) * p.verso, (b[1] - a[1]) * p.verso)
       p.yaw = p.yaw === null ? yaw : p.yaw + Math.atan2(Math.sin(yaw - p.yaw), Math.cos(yaw - p.yaw)) * Math.min(1, dt * 3)
-      p.o.position.set(u, this.mondo.altezza(x, z) - q.y + 0.02, v); p.o.rotation.y = p.yaw
+      p.o.position.set(u, p.quote[j] + (p.quote[j + 1] - p.quote[j]) * fr + 0.02, v); p.o.rotation.y = p.yaw
       // i pesi: fra i due fotogrammi del ciclo vicini, e verso la posa da fermo
       const w = p.o.morphTargetInfluences, f = p.passo * 6, i = f | 0, k = f - i, va = 1 - p.fermo
       w.fill(0); for (const [n, x_] of [[i % 6, (1 - k) * va], [(i + 1) % 6, k * va], [6, p.fermo]]) if (n) w[n - 1] += x_
