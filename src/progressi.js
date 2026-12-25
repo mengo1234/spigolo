@@ -84,12 +84,30 @@ export const ARMADIO = {
   morbidi: [
     { id: 'm-duna', nome: 'Duna', costa: 0, da: 0 }, { id: 'm-ghiaccio', nome: 'Ghiaccio', costa: 60, da: 0 }, { id: 'm-larice', nome: 'Larice', costa: 110, da: 1 }, { id: 'm-gomma', nome: 'Gomma', costa: 190, da: 2 }, { id: 'm-notte', nome: 'Notte', costa: 280, da: 3 },
   ],
+  // casco: il tipo di src/caschi.js con i suoi colori; chi non ce l'ha (pompon, punte…) si infila sopra il casco di casa
   testa: [
-    { id: 'casco', nome: 'Casco', costa: 0, da: 0 },
+    { id: 'casco', nome: 'Casco', costa: 0, da: 0, casco: { tipo: 'monte', colori: { base: '#eef1f4', riga: '#f08a12', terzo: '#3b5573', finitura: 'lucida', adesivi: 1 } } },
+    { id: 'parco', nome: 'Larice', costa: 70, da: 0, casco: { tipo: 'parco', colori: { base: '#1b7f86', riga: '#f4f6f8', terzo: '#ffb52e', adesivi: 2 } } },
     { id: 'pompon', nome: 'Pompon', costa: 80, da: 0 },
+    { id: 'gara', nome: 'Saletta', costa: 110, da: 0, casco: { tipo: 'gara', colori: { base: '#c1121f', riga: '#f4f6f8', terzo: '#5e0a10' } } },
     { id: 'punte', nome: 'Punte', costa: 130, da: 1 },
+    { id: 'bosco', nome: 'Bora', costa: 170, da: 1, casco: { tipo: 'bosco', colori: { base: '#2f3a34', riga: '#ff8a1f', terzo: '#7c8b6a' } } },
+    { id: 'visiera', nome: 'Visiera', costa: 210, da: 2, casco: { tipo: 'visiera', colori: { base: '#f2f3f5', riga: '#1c4f9c', terzo: '#2aa7c9' } } },
     { id: 'stambecco', nome: 'Stambecco', costa: 240, da: 2 },
+    { id: 'cuoio', nome: 'Bisnonno', costa: 280, da: 2, casco: { tipo: 'cuoio', colori: { base: '#7a4a26', riga: '#e6cd98' } } },
+    { id: 'carbonio', nome: 'Carbonio', costa: 380, da: 3, casco: { tipo: 'gara', colori: { base: '#15181c', riga: '#ffc62b', terzo: '#7a5a10', finitura: 'carbonio', grafica: 'fascia' } } },
     { id: 'corona', nome: 'Corona', costa: 500, da: 4 },
+  ],
+  occhiali: [
+    { id: 'o-sfera', nome: 'Belvedere', costa: 0, da: 0, occhiali: { tipo: 'sfera', colori: { fascia: '#17222f', filo: '#f08a12' } } },
+    { id: 'o-cilindro', nome: 'Bora', costa: 50, da: 0, occhiali: { tipo: 'cilindro', colori: { fascia: '#f1f3f5', scritta: '#16191e', filo: '#e8321f', telaio: '#f1f3f5' } } },
+    { id: 'o-sportivi', nome: 'Terrazza', costa: 70, da: 0, occhiali: { tipo: 'sportivi', colori: { telaio: '#f4f6f8' } } },
+    { id: 'o-calamita', nome: 'Clac', costa: 100, da: 0, occhiali: { tipo: 'calamita', colori: { fascia: '#12291f', filo: '#8be04a' } } },
+    { id: 'o-gara', nome: 'Slalom', costa: 130, da: 1, occhiali: { tipo: 'gara', colori: { fascia: '#c1121f', filo: '#ffffff' } } },
+    { id: 'o-sopra', nome: 'Nebbia', costa: 150, da: 1, occhiali: { tipo: 'sopra', colori: { fascia: '#2b3b52', filo: '#ffb765' } } },
+    { id: 'o-ghiacciaio', nome: 'Ghiacciaio', costa: 190, da: 2, occhiali: { tipo: 'ghiacciaio', colori: {} } },
+    { id: 'o-aviatore', nome: 'Bisnonna', costa: 230, da: 2, occhiali: { tipo: 'aviatore', colori: {} } },
+    { id: 'o-aperta', nome: 'Orizzonte', costa: 320, da: 3, occhiali: { tipo: 'aperta', colori: { fascia: '#0d1022', filo: '#5fe0ff' } } },
   ],
 }
 

@@ -15,3 +15,9 @@ export const premi = async (scena) => {
   const t = new THREE.Group(); t.position.set(2.4, 0, 0); t.rotation.y = 0.2; for (const [f, d] of P.formaPupazzo()) { const m = new THREE.Mesh(f, sostanza()); m.position.set(...d); m.castShadow = m.receiveShadow = true; t.add(m) } scena.add(t)
 }
 export const pedana = async (scena) => { const { Pedane } = await import('../src/pedane.js'); new Pedane({ scena, altezza: () => 0, posti: [{ x: 0, z: 0, tx: 0, tz: 1 }] }).vedi({ x: 0, z: 0 }) }
+/** Paline di pista (blu, rossa, nera; destre e sinistre; dritte, piegate, a terra) e una porta da gara appena toccata. */
+export const pali = async (scena) => {
+  const { Paline } = await import('../src/bordi.js'), { PorteGara } = await import('../src/porte-gara.js'), l = ['blu', 'rossa', 'nera', 'rossa', 'blu'].map((c, i) => ({ x: (i - 2) * 0.9, z: 0, c, destro: i % 2 === 0 })), P = new Paline(scena, () => 0, l, [], null)
+  l[3].colpo = { ax: 0.8, az: 0.6, a: 0.42 }; l[4].colpo = { ax: 0.5, az: 0.86, a: 1.47 }; P.aggiorna(0, 2)
+  const G = new PorteGara(scena, () => 0); G.pianta(0, -3, 0, '#c8161d'); const q = G.pianta(2.6, -3.4, 0, '#1450b4'); q.piega.set([0.15, 0.5, 0.05, 0.2]); G.S.passo?.(0, 0)
+}
