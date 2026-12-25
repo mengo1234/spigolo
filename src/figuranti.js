@@ -3,7 +3,7 @@
 // si vedono sedute, quindi il passaggio dal nastro al sedile non salta. Tutto è funzione del tempo del convoglio: niente stato.
 import * as THREE from 'three'
 import { materialeGente, gruppoDiGente, CAMMINATORI, PASSO } from './folla.js'
-import { occupati, seduto, sciAiPiedi } from './veicoli.js'
+import { occupati, seduto } from './veicoli.js'
 import { MISURE } from './misure.js'
 
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -18,7 +18,7 @@ export class Figuranti {
     if (!this.cabine) {
       this.posti = occupati(imp.posti)
       const m = Math.ceil(this.posti.length / 2); this.meta = [this.posti.slice(0, m), this.posti.slice(m)].filter((q) => q.length) // due mezze file: una maglia e un disegno ciascuna
-      this.gente = this.meta.map((q) => metti(gruppoDiGente(F, q.map((i) => ({ posa: 'coda', giacca: i * 7 + imp.posti, x: seduto(imp.posti, i) * 1.03, y: 0, z: 0.12 * Math.sin(i * 2.3) }))), materialeGente, 10)); this.sci = this.meta.map((q) => metti(sciAiPiedi(q.map((i) => [seduto(imp.posti, i) * 1.03, 0.12 * Math.sin(i * 2.3)])), ferro, 10))
+      this.gente = this.meta.map((q) => metti(gruppoDiGente(F, q.map((i) => ({ posa: 'coda', giacca: i * 7 + imp.posti, x: seduto(imp.posti, i) * 1.03, y: 0, z: 0.12 * Math.sin(i * 2.3) }))), materialeGente, 10))
     } else this.gente = []
     this.piedi = [] // chi cammina davvero: maglie coi fotogrammi del passo
     const cammina = (v) => { const o = new THREE.Mesh(F.camminatore(v, 1), materialeGente); o.visible = false; o.castShadow = o.receiveShadow = true; o.updateMorphTargets(); this.gruppo.add(o); return o }
@@ -37,7 +37,7 @@ export class Figuranti {
     for (const [j, p] of [[i, 1 - f], [(i + 1) % 6, f]]) if (j) w[j - 1] += p * (1 - fermo)
     w[5] = fermo
   }
-  nascondi() { if (this.n === 0) return; this.n = 0; for (const o of [...this.gente, ...(this.sci ?? [])]) { o.count = 0; o.visible = false } for (const o of this.piedi) o.visible = false; this.addetto.visible = false }
+  nascondi() { if (this.n === 0) return; this.n = 0; for (const o of [...this.gente]) { o.count = 0; o.visible = false } for (const o of this.piedi) o.visible = false; this.addetto.visible = false }
 
   /** `t` è il tempo del convoglio, `ora` quello vero; (x, z) chi guarda; tuo: ci sei seduto tu. */
   muovi(x, z, t, ora) {
@@ -53,7 +53,7 @@ export class Figuranti {
     const conta = this.gente.map(() => 0)
     const metti = (j, p, yaw, inclina = 0) => {
       const o = this.gente[j]; if (conta[j] >= 10) return
-      Q.setFromAxisAngle(SU, yaw); if (inclina) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), inclina)); M.compose(P.set(...p), Q, S); this.sci[j].setMatrixAt(conta[j], M); o.setMatrixAt(conta[j]++, M)
+      Q.setFromAxisAngle(SU, yaw); if (inclina) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), inclina)); M.compose(P.set(...p), Q, S); o.setMatrixAt(conta[j]++, M)
     }
     const sale = K.da < 0.5 ? 0.5 - K.da : 0, scende = i.L - 0.5 - K.da // strada fatta quando ci si siede e quando ci si alza
     const tSale = K.quando(sale), tScende = K.quando(scende), zC = CANCELLO[i.nome] ?? 9.9, fila = (zC + 0.5) / NASTRO
@@ -73,7 +73,7 @@ export class Figuranti {
         this.meta.forEach((p, j) => { const l = this.meta.length < 2 ? 0 : j ? 1 : -1, D = d * (1 - 0.07 * ((j + n) % 2)), apre = smooth(3, 22, D), X = 2.5 + l * apre * 1.1 + verso * apre * 3.2, w = W(X, -0.5 + D, 0.03), sotto = W(X, 0.4 + D); metti(j, w, w[3] + verso * apre * 0.22 + l * 0.03, Math.atan((w[1] - 0.03 - sotto[1]) / 0.9)) })
       }
     }
-    this.gente.forEach((o, j) => { o.count = conta[j]; o.visible = conta[j] > 0; o.instanceMatrix.needsUpdate = true }); this.sci.forEach((o, j) => { o.count = conta[j]; o.visible = conta[j] > 0; o.instanceMatrix.needsUpdate = true })
+    this.gente.forEach((o, j) => { o.count = conta[j]; o.visible = conta[j] > 0; o.instanceMatrix.needsUpdate = true })
   }
 
   /** Cabinovia: quattro per volta, entrano mentre la cabina passa piano lungo il marciapiede. */
