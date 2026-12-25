@@ -26,6 +26,12 @@ for (const [n, [f, g], tetto] of [['piega ±22', PIEGA, 120], ['piega ±6', PIEG
   const s = K.sfasamento(r.T.righe.map((q) => [q.t, g(q.vero)]), K.replica({ ...r.T, righe: r.T.righe.filter((q, i) => q.t < INIZIO || i % 3 === 0) }, M, { ritardo: 130 }).out.map(([t, m]) => [t, f(m)]), INIZIO + 600, 1e9)
   riga(n, `ritardo ${String(s.L).padStart(4)} ms   somiglianza ${s.c.toFixed(3)}   ampiezza ×${s.guadagno.toFixed(2)}`, s.L <= tetto && s.c > 0.95)
 }
+titolo('Letture rade, uno scossone e poi un movimento liscio: la velocità deve tornare giusta, non saltare avanti e indietro a ogni lettura')
+for (const ms of [100, 150, 200]) {
+  const F = new M.Filo(0.0006, 0.18, 5.3), x = (t) => 0.045 * Math.sin(2 * Math.PI * 0.6 * t), v = (t) => 0.045 * 1.2 * Math.PI * Math.cos(2 * Math.PI * 0.6 * t); let peggio = 0
+  for (let k = 0; k < 80; k++) { const t = k * ms / 1000; F.passa(x(t) + (k < 10 ? 0.06 : 0), ms / 1000); if (k > 15) peggio = Math.max(peggio, Math.abs(F.V[2] - v(t))) }
+  riga(`una ogni ${ms} ms`, `dopo 6 letture sbaglia al massimo di ${(peggio / 0.17).toFixed(2)} volte la velocità vera`, peggio / 0.17 < 0.6)
+}
 titolo('Braccia al cielo: letture in cui il Razzo e la pausa a mani alte sono riconosciuti (mani fuori dal bordo; poi tutte dentro)')
 for (const n of ['razzo', 'razzo largo']) {
   const r = fai(n); if (!r) continue

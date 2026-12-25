@@ -6,7 +6,10 @@ const PASSA = [[0.955, 0.039, 0.006], [0.01, 0.985, 0.005], [0.016, 0.03, 0.954]
 // Andando avanti con la velocità si può fare al massimo questa parte della strada già fatta: un colpetto si ferma dove lo fermi tu, senza
 // rimbalzo, e un movimento lungo (oltre LUNGO volte il rumore) si recupera quasi tutto.
 // Con poche letture al secondo si deve guardare più lontano, e la parte cresce con la distanza fra una lettura e l'altra.
-const OLTRE = 0.2, LUNGO = 200, RADE = 14, MASSIMO = 1.2
+// La spinta di un movimento cambia di continuo, non a ogni lettura: con letture rade, crederla costante fra l'una e l'altra fa rimbalzare la velocità
+// avanti e indietro a ogni lettura (visto dal vivo: 20° falsi su 8 veri). Tarata a 30 letture al secondo.
+const PASSO = 1 / 30
+const OLTRE = 0.2, LUNGO = 200, RADE = 5, MASSIMO = 0.6
 
 export class Filo {
   /** rumore: scarto tipico di una lettura; piano, forte: accelerazioni tipiche (unità al s²). */
@@ -36,7 +39,7 @@ export class Filo {
     for (let j = 0; j < 3; j++) {
       let x = n.x[j], v = n.v[j], a = n.a[j], b = n.b[j], d = n.d[j]
       if (j === 0) { v = 0; a += (0.02 * this.r) ** 2 * dt * 30; b = 0; d = 0 } // fermo: può solo scivolare pianissimo
-      else { const q = this.acc[j] ** 2; x += v * dt; a += 2 * dt * b + dt * dt * d + q * dt ** 4 / 4; b += dt * d + q * dt ** 3 / 2; d += q * dt * dt }
+      else { const q = this.acc[j] ** 2; x += v * dt; a += 2 * dt * b + dt * dt * d + q * PASSO * dt ** 3 / 3; b += dt * d + q * PASSO * dt * dt / 2; d += q * PASSO * dt }
       const S = a + R, e = z - x, k = a / S, h = b / S
       X[j] = x + k * e; V[j] = v + h * e; A[j] = (1 - k) * a; B[j] = (1 - k) * b; C[j] = d - h * b
       mu[j] = n.c[j] * Math.max(1e-12, Math.exp(-0.5 * e * e / S) / Math.sqrt(S)); tot += mu[j]

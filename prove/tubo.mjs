@@ -7,3 +7,4 @@ export class Tubo {
   vedi() {}
   mostra(ora, dt, c) { const m = c.adesso(ora); return m && (this.f = morbida(this.f, m, quanto(dt))) }
 }
+export { Filo } from '../src/segui.js'
