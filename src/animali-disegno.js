@@ -7,7 +7,7 @@ import { OssaturaAli } from './animali-volo.js'
 
 const RIGHE = 80, LARGO = N_OSSA * 3
 /** Fin dove e quanti: i livelli di qualità cambiano questi numeri. */
-export const QUANTI = { gusci: 14, pelo: 13, pelosi: 4, fitti: 1, fitto: 7, vicini: 42, medi: 130, lontani: 700, ombre: 60 }
+export const QUANTI = { gusci: 14, pelo: 13, pelosi: 4, ciuffi: 4600, fitti: 1, fitto: 7, vicini: 42, medi: 130, lontani: 700, ombre: 60 }
 
 const NIENTE = new Float32Array(4)
 let ciocche = null
@@ -25,6 +25,45 @@ function tramaPelo(n = 512) {
   for (let q = 0; q < n * n; q++) { d[q * 4] = a[q] * 255; d[q * 4 + 1] = t[q] * 255; d[q * 4 + 2] = 128 + 60 * Math.sin((q % n) / n * 12.566) * Math.cos(Math.floor(q / n) / n * 12.566); d[q * 4 + 3] = g[q] * 255 }
   const x = new THREE.DataTexture(d, n, n); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.magFilter = THREE.LinearFilter; x.minFilter = THREE.LinearMipmapLinearFilter; x.generateMipmaps = true; x.anisotropy = 4; x.needsUpdate = true
   return (ciocche = x)
+}
+
+let penne = null
+/** Quattro ciuffi di peli visti di piatto, appuntiti: A copertura, R chiaro o scuro di ogni pelo, G quanto è lungo quel pelo. */
+function tramaCiuffi(L = 128) {
+  if (penne) return penne
+  const W = L * 4, d = new Uint8Array(W * L * 4); let seme = 11; const caso = () => { seme = (seme * 16807) % 2147483647; return seme / 2147483647 }
+  for (let v = 0; v < 4; v++) for (let k = 0; k < 46; k++) {
+    const x0 = 0.5 + (caso() - 0.5) * 0.62, lungo = 0.45 + 0.55 * Math.pow(caso(), 0.6), fuori = (x0 - 0.5) * 0.45 + (caso() - 0.5) * 0.30, curva = (caso() - 0.5) * 0.22, w = 0.010 + 0.014 * caso(), c = caso()
+    for (let j = 0; j < L; j++) { const t = (j + 0.5) / L / lungo; if (t > 1) break; const x = x0 + fuori * t * t + curva * Math.sin(t * 3) * t - (x0 - 0.5) * 0.55 * t * t, r = w * (1 - Math.pow(t, 2.2) * 0.85) * L
+      for (let i = Math.max(0, Math.floor(x * L - r - 1)); i <= Math.min(L - 1, Math.ceil(x * L + r + 1)); i++) { const e = 1 - Math.abs(i + 0.5 - x * L) / (r + 0.35); if (e <= 0) continue; const q = (j * W + v * L + i) * 4, al = Math.min(1, e * 1.6) * 255; if (al > d[q + 3]) { d[q] = c * 255; d[q + 1] = lungo * 255; d[q + 3] = al } } }
+  }
+  const x = new THREE.DataTexture(d, W, L); x.magFilter = THREE.LinearFilter; x.minFilter = THREE.LinearMipmapLinearFilter; x.generateMipmaps = true; x.anisotropy = 4; x.needsUpdate = true
+  return (penne = x)
+}
+/** I ciuffi di pelo lungo: nastri seminati sulla pelle dove il pelo è lungo. Si calcolano qui, all'arrivo: non pesano sullo scaricamento. */
+function semina(F, quanti) {
+  const A = F.attributi, I = F.indici[0].array, P = A.position.array, pelo = A.pelo.array, nt = I.length / 3, somma = new Float32Array(nt), k = F.scala / 65535; let tot = 0, seme = 5; const caso = () => { seme = (seme * 16807) % 2147483647; return seme / 2147483647 }
+  for (let t = 0; t < nt; t++) {
+    const a = I[t * 3], b = I[t * 3 + 1], c = I[t * 3 + 2], l = (pelo[a * 4] + pelo[b * 4] + pelo[c * 4]) / 765, m = pelo[a * 4 + 1]; let ar = 0
+    if ((m === 0 || m === 100) && l > 0.12) { const ux = P[b * 3] - P[a * 3], uy = P[b * 3 + 1] - P[a * 3 + 1], uz = P[b * 3 + 2] - P[a * 3 + 2], vx = P[c * 3] - P[a * 3], vy = P[c * 3 + 1] - P[a * 3 + 1], vz = P[c * 3 + 2] - P[a * 3 + 2]; ar = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) * k * k * Math.max(0.02, l - 0.18) / Math.max(l, 0.3) * (m ? 30 : 1) }
+    tot += ar; somma[t] = tot
+  }
+  if (!(tot > 0)) return null
+  const n = quanti, g = {}, tipi = { position: [Uint16Array, 3, true], normal: [Int8Array, 4, true], verso: [Int8Array, 4, true], pelo: [Uint8Array, 4, true], uv: [Uint16Array, 2, true], osso: [Uint8Array, 4, false], peso: [Uint8Array, 4, true] }, fonte = { position: P, normal: A.normal.data.array, verso: A.verso.data.array, pelo, uv: A.uv.array, osso: A.osso.array, peso: A.peso.array }
+  for (const [q, [T, w]] of Object.entries(tipi)) g[q] = new T(n * 8 * w)
+  const nastro = new Float32Array(n * 8 * 4), idx = new Uint16Array(n * 18); let t = 0
+  for (let i = 0; i < n; i++) {
+    const cerca = (i + caso()) / n * tot; while (t < nt - 1 && somma[t] < cerca) t++
+    const a = I[t * 3], b = I[t * 3 + 1], c = I[t * 3 + 2]; let u = caso(), v = caso(); if (u + v > 1) { u = 1 - u; v = 1 - v } const w = 1 - u - v, vicino = w > u ? (w > v ? a : c) : u > v ? b : c, r = caso(), va = Math.floor(caso() * 4), rr = caso()
+    for (let j = 0; j < 8; j++) { const o = i * 8 + j
+      for (const q of ['position', 'normal', 'verso', 'uv']) { const W = tipi[q][1], f = fonte[q], da = q === 'normal' || q === 'verso' ? 4 : W; for (let e = 0; e < W; e++) g[q][o * W + e] = f[a * da + e] * w + f[b * da + e] * u + f[c * da + e] * v }
+      for (const q of ['osso', 'peso']) for (let e = 0; e < 4; e++) g[q][o * 4 + e] = fonte[q][vicino * 4 + e]
+      g.pelo[o * 4] = pelo[a * 4] * w + pelo[b * 4] * u + pelo[c * 4] * v
+      nastro[o * 4] = (j >> 1) / 3; nastro[o * 4 + 1] = j & 1 ? 1 : -1; nastro[o * 4 + 2] = r; nastro[o * 4 + 3] = va + 0.999 * rr }
+    for (let j = 0; j < 3; j++) { const o = i * 8 + j * 2; idx.set([o, o + 1, o + 2, o + 1, o + 3, o + 2], i * 18 + j * 6) }
+  }
+  const out = {}; for (const [q, [, w, norm]] of Object.entries(tipi)) { out[q] = new THREE.BufferAttribute(g[q], w, norm); if (q === 'osso') out[q].gpuType = THREE.IntType }
+  out.nastro = new THREE.BufferAttribute(nastro, 4); return { attributi: out, indici: new THREE.BufferAttribute(idx, 1) }
 }
 
 export async function scaricaAnimale(nome, base = `${import.meta.env.BASE_URL}animali/`) {
@@ -58,20 +97,24 @@ export class Disegno {
     this.U = { uOssa: { value: this.tex }, uCiocche: { value: tramaPelo() }, uBrilla: { value: 0 }, uVento: { value: new THREE.Vector4() } } // uBrilla: di notte gli occhi rimandano la luce
   }
   /** I materiali di una specie: pelle (col pelo solo dipinto) e gusci di pelo. */
-  materiale(F, guscio) {
-    const m = new THREE.MeshStandardMaterial({ map: F.mappa, roughness: 0.92, metalness: 0, envMapIntensity: 0.9 }), U = { ...this.U, uScatola: { value: new THREE.Vector4(...F.da, F.scala) }, uPelo: { value: F.pelo }, uIride: { value: new THREE.Color().setRGB(...(F.iride ?? [0.05, 0.02, 0.008])) }, uPupilla: { value: F.pupilla ?? 1 } }
+  materiale(F, tipo) {
+    const guscio = tipo === 'guscio', ciuffo = tipo === 'ciuffo'
+    const m = new THREE.MeshStandardMaterial({ map: F.mappa, roughness: 0.92, metalness: 0, envMapIntensity: 0.9 }), U = { ...this.U, uScatola: { value: new THREE.Vector4(...F.da, F.scala) }, uPelo: { value: F.pelo }, uIride: { value: new THREE.Color().setRGB(...(F.iride ?? [0.05, 0.02, 0.008])) }, uPupilla: { value: F.pupilla ?? 1 }, uTetto: { value: 0.030 * (F.pelo > 0.03 ? 1 : F.pelo / 0.03) }, uCiuffi: { value: tramaCiuffi() }, uBrina: { value: F.brina ?? 0.5 }, uFascia: { value: F.fascia ?? 0 }, uLucido: { value: F.lucido ?? 1 } }
+    if (ciuffo) m.side = THREE.DoubleSide
     // la trasparenza dei peli decide solo la copertura: se finisse nell'immagine, da lì si vedrebbe la pagina dietro al gioco (puntini chiari)
-    if (guscio) { m.alphaToCoverage = true; m.alphaTest = 0.02; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.ZeroFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor }
+    if (guscio || ciuffo) { m.alphaToCoverage = true; m.alphaTest = 0.02; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.ZeroFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor }
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U)
-      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${PIEGA}\n${VARIE}\nuniform vec4 uVento; uniform float uBrilla;`)
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${PIEGA}\n${VARIE}\nuniform vec4 uVento; uniform float uBrilla, uTetto; ${ciuffo ? 'attribute vec4 nastro; varying vec4 vNastro;' : ''}`)
         .replace('#include <beginnormal_vertex>', `mat4x3 MP=piega(); vec3 pett=normalize(mat3(MP)*verso+vec3(0.,1e-4,0.)); vec3 objectNormal=normalize(mat3(MP)*normal);`)
         .replace('#include <begin_vertex>', `vec3 qui=position*uScatola.w+uScatola.xyz; vec3 transformed=MP*vec4(qui,1.); vChi=chi; vPelo=vec2(pelo.x,pelo.y*12.75); vPett=normalMatrix*pett;
           { vec3 g=normalize(verso), l=normalize(cross(vec3(0.,1.,0.),g)+vec3(1e-4,0.,0.)); vOcchio=vec4(dot(normal,l),dot(normal,cross(g,l)),dot(normal,g),objectNormal.y); }
           if(uBrilla>0.&&vPelo.y>3.5&&vPelo.y<4.5) transformed+=objectNormal*uBrilla*clamp(-(modelViewMatrix*vec4(transformed,1.)).z-3.,0.,60.)*.0011;   // al buio, da lontano, restano due punti accesi
           vSangue=chi.w*(1.-smoothstep(.25,1.,distance(qui,ferita.xyz)/max(ferita.w,.001)));
-          ${guscio ? 'float hG=chi.y, lG=pelo.x*uPelo*length(MP[1]); transformed+=objectNormal*lG*hG*(1.-.40*hG)*.70+pett*lG*hG*(.35+.95*hG)-vec3(0.,.16*lG*hG*hG,0.)+uVento.xyz*lG*hG*hG*(.6+.4*sin(uVento.w+dot(transformed,vec3(9.,5.,7.))));' : ''}`)
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vChi; varying vec2 vPelo; ${VARIE} uniform sampler2D uCiocche; uniform vec3 uIride; uniform float uPupilla, uBrilla;`)
+          ${guscio ? 'float hG=chi.y, lG=min(pelo.x*uPelo,uTetto)*length(MP[1]); transformed+=objectNormal*lG*hG*(1.-.40*hG)*.70+pett*lG*hG*(.35+.95*hG)-vec3(0.,.16*lG*hG*hG,0.)+uVento.xyz*lG*hG*hG*(.6+.4*sin(uVento.w+dot(transformed,vec3(9.,5.,7.))));' : ''}
+          ${ciuffo ? `{ vNastro=nastro; float t=nastro.x, r=nastro.z, r2=fract(nastro.w), lC=pelo.x*uPelo*length(MP[1])*(.75+.55*r2); vec3 L=normalize(cross(pett,objectNormal)+vec3(1e-4,0.,0.)), dir=normalize(pett*(.95+.25*r)+objectNormal*(.62-.34*r)+L*(r2-.5)*.38), lato=normalize(L+objectNormal*(r-.5)*1.1);
+            transformed+=dir*lC*t+(pett*.22-vec3(0.,.30,0.)-objectNormal*.16)*lC*t*t+lato*nastro.y*lC*(.135+.08*r)*(1.-.25*t)-objectNormal*lC*.05+uVento.xyz*lC*t*t*(.7+.5*sin(uVento.w+dot(transformed,vec3(9.,5.,7.)))); }` : ''}`)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vChi; varying vec2 vPelo; ${VARIE} uniform sampler2D uCiocche; uniform vec3 uIride; uniform float uPupilla, uBrilla, uBrina, uFascia, uLucido; ${ciuffo ? 'varying vec4 vNastro; uniform sampler2D uCiuffi;' : ''}`)
         .replace('#include <map_fragment>', `#include <map_fragment>
           // il verso del pelo dentro la trama: il rumore si stira lungo il pelo e diventa ciocche, non puntini
           vec2 lungoPelo; { vec3 dx=dFdx(vViewPosition), dy=dFdy(vViewPosition), t=normalize(vPett); float a=dot(dx,dx), b=dot(dx,dy), c=dot(dy,dy), u=-dot(t,dx), w=-dot(t,dy), D=max(a*c-b*b,1e-14); lungoPelo=(dFdx(vMapUv)*(c*u-b*w)+dFdy(vMapUv)*(a*w-b*u))/D; float l=length(lungoPelo); lungoPelo*=min(1.,3./max(l,1e-4)); }
@@ -81,8 +124,12 @@ export class Disegno {
           float eOcchio=step(3.5,vPelo.y)*step(vPelo.y,4.5), umido=smoothstep(.4,.8,vPelo.y)*step(vPelo.y,1.5), duro=step(1.5,vPelo.y)*step(vPelo.y,3.5), pelle=step(8.5,vPelo.y)*step(vPelo.y,9.5)+step(11.5,vPelo.y)*.7, ePelo=step(.012,vPelo.x)*(1.-eOcchio);
           diffuseColor.rgb*=1.+vChi.z*(1.-eOcchio);
           ${guscio ? `if(vPelo.x<.012||eOcchio>.5) discard; float hG=vChi.y, lungo=cio.r*(.66+.46*ciuffo); diffuseColor.a=smoothstep(-.12,.07,lungo-hG); if(diffuseColor.a<.05) discard;
-          diffuseColor.rgb*=(.42+1.00*smoothstep(0.,.85,hG))*(.82+.40*cio.g)*(.88+.22*ciuffo);`
-    : 'diffuseColor.rgb*=mix(1.,(.86+.22*cio.g+.18*cio.r)*(.90+.16*ciuffo),ePelo);'}
+          float corto=1.-smoothstep(.08,.30,vPelo.x); diffuseColor.rgb*=mix((.42+1.00*smoothstep(0.,.85,hG))*(.82+.40*cio.g)*(.88+.22*ciuffo),(.80+.34*hG)*(.93+.14*cio.g),corto);`
+    : ciuffo ? `if(vPelo.x<.012) discard; vec4 pen=texture2D(uCiuffi,vec2((floor(vNastro.w)+.5+vNastro.y*.47)*.25,vNastro.x*.98+.01)); diffuseColor.a=smoothstep(.12,.62,pen.a); if(diffuseColor.a<.05) discard; float hG=vNastro.x;
+          diffuseColor.rgb*=(.50+.72*smoothstep(0.,.75,hG))*(.80+.40*pen.r)*(.86+.28*fract(vNastro.w*7.3)); cio.g=pen.r; cio.r=pen.g; ciuffo=.55;`
+    : 'float corto=1.-smoothstep(.08,.30,vPelo.x); diffuseColor.rgb*=mix(1.,mix((.86+.22*cio.g+.18*cio.r)*(.90+.16*ciuffo),.94+.12*cio.g,corto),ePelo);'}
+          ${guscio || ciuffo ? 'diffuseColor.rgb*=1.+uFascia*(.55*exp(-pow((hG-.60)/.17,2.))-.62*smoothstep(.74,.97,hG))*step(.16,vPelo.x);' : ''} // ogni pelo ha una fascia chiara e la punta scura
+          { float neve=uBrina*smoothstep(.55,.98,vOcchio.w)*smoothstep(.50,.74,cio.b*.55+ciuffo*.45+(cio.g-.5)*.25)*ePelo; ${guscio || ciuffo ? 'neve*=smoothstep(.35,.95,hG);' : 'neve*=.5;'} diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.89,.94),neve*.8); } // brina sul dorso, solo in punta al pelo
           if(vSangue>.01){ float bagna=smoothstep(.62,.30,(1.-vSangue)*.8+cio.b*.25+(.5-cio.r)*.35); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.004,.004)*(.6+.8*cio.g),bagna*.93*(1.-eOcchio)); umido=max(umido,bagna*.6); }
           vec3 brillaO=vec3(0.);
           if(eOcchio>.5){ float R=length(vOcchio.xy), P=length(vec2(vOcchio.x/uPupilla,vOcchio.y*(uPupilla>1.5?1.5:1.)))/.27, raggi=.72+.56*fract(sin(floor(atan(vOcchio.y,vOcchio.x)*14.)*43.7)*91.3);
@@ -90,7 +137,7 @@ export class Disegno {
             { float verso=max(dot(normalize(vViewPosition),normalize(vNormal)),0.); brillaO=uBrilla*vec3(.75,1.25,.50)*(smoothstep(.25,.9,verso)*2.2+.25); } }`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           vec3 Tp=normalize(vPett-normal*dot(vPett,normal)+vec3(1e-5)), Bp=cross(normal,Tp);
-          normal=normalize(normal+ePelo*(Tp*(cio.g-.5)*.42+Bp*((cio.g-.5)*.5+(ciuffo-.55)*.75))+umido*(1.-ePelo)*(Tp*(cio.r-.4)*.5+Bp*(cio.g-.5)*.4));`)
+          normal=normalize(normal+ePelo*(Tp*(cio.g-.5)*.42+Bp*((cio.g-.5)*.5+(ciuffo-.55)*.75))+umido*(1.-ePelo)*(Tp*(cio.r-.4)*.5+Bp*(cio.g-.5)*.4)+duro*(Tp*(cio.b-.5)*.5+Bp*((cio.g-.5)*.9+(ciuffo-.55)*1.1)));`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(roughnessFactor,.27,umido),.46,duro),.30,pelle*.8); if(eOcchio>.5) roughnessFactor=.045;')
         .replace('#include <opaque_fragment>', `
           { float vv=clamp(dot(normal,normalize(vViewPosition)),0.,1.), luce=dot(reflectedLight.directDiffuse,vec3(.333))/max(.012,dot(diffuseColor.rgb,vec3(.333)));
@@ -98,12 +145,14 @@ export class Disegno {
             outgoingLight+=diffuseColor.rgb*pow(1.-vv,3.)*(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*1.1*ePelo;   // il pelo si accende di taglio
             #if NUM_DIR_LIGHTS > 0
             if(ePelo>.5){ vec3 Lp=directionalLights[0].direction, Hp=normalize(Lp+normalize(vViewPosition)); float t1=dot(normalize(Tp+normal*(.10+.25*(cio.g-.5))),Hp), t2=dot(normalize(Tp-normal*.18),Hp);
-              outgoingLight+=luce*(pow(max(1.-t1*t1,0.),42.)*.030+pow(max(1.-t2*t2,0.),11.)*.42*diffuseColor.rgb)${guscio ? '*smoothstep(.15,.9,vChi.y)' : '*.7'}; }
+              outgoingLight+=luce*(pow(max(1.-t1*t1,0.),42.)*.030*uLucido+pow(max(1.-t2*t2,0.),11.)*.42*diffuseColor.rgb)${guscio ? '*smoothstep(.15,.9,vChi.y)' : ciuffo ? '*smoothstep(.1,.8,vNastro.x)' : '*.7'}; }
             #endif
+            if(eOcchio>.5){ vec3 V=normalize(vViewPosition), Rv=reflect(-V,normal), Rw=(vec4(Rv,0.)*viewMatrix).xyz; float gi=clamp(dot(irradiance,vec3(.333))*.32,0.,1.2), fr=.035+.55*pow(1.-vv,4.);   // l'occhio bagnato riflette cielo e neve, e ha il suo punto di luce
+              outgoingLight+=gi*(mix(vec3(.80,.86,.95),vec3(.30,.48,.85),smoothstep(-.05,.25,Rw.y))*fr+vec3(1.,.98,.94)*smoothstep(.955,.985,dot(Rw,normalize(vec3(.35,.80,.48))))*.85); }
             outgoingLight+=brillaO; }
           #include <opaque_fragment>`)
     }
-    m.customProgramCacheKey = () => `animale${guscio ? 'G' : ''}${F.fitto ?? 9}`; return m
+    m.customProgramCacheKey = () => `animale${tipo || ''}${F.fitto ?? 9}`; return m
   }
   ombra(F) {
     const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), U = { ...this.U, uScatola: { value: new THREE.Vector4(...F.da, F.scala) }, uPelo: { value: F.pelo } }
@@ -117,12 +166,14 @@ export class Disegno {
       const chi = new THREE.InstancedBufferAttribute(new Float32Array(quanti * 4), 4); chi.setUsage(THREE.DynamicDrawUsage); g.setAttribute('chi', chi); const fer = new THREE.InstancedBufferAttribute(new Float32Array(quanti * 4), 4); fer.setUsage(THREE.DynamicDrawUsage); g.setAttribute('ferita', fer); g.instanceCount = 0
       const o = new THREE.Mesh(g, mat); o.frustumCulled = false; o.matrixAutoUpdate = false; o.castShadow = !!ombra; o.receiveShadow = true; o.userData.senzaPiede = true; if (ombra) o.customDepthMaterial = ombra; o.visible = false; this.radice.add(o); return { o, g, chi, fer, n: 0, max: quanti }
     }
-    const pelle = this.materiale(F, false), guscio = this.materiale(F, true), om = this.ombra(F)
+    const pelle = this.materiale(F, ''), guscio = this.materiale(F, 'guscio'), om = this.ombra(F)
     const X = { F, S, O: F.uccello ? new OssaturaAli(F.giunti, S) : new Ossatura(F.giunti, S), livelli: [maglia(0, 12, pelle, om), maglia(1, 40, pelle, om), maglia(2, 60, pelle, null)], gusci: [maglia(F.lodGusci ?? 0, 4 * 24, guscio, null), maglia(1, 8 * 24, guscio, null)] }
+    const C = F.uccello ? null : semina(F, QUANTI.ciuffi)
+    if (C) { const g = { attributi: F.attributi, indici: F.indici }; F.attributi = C.attributi; F.indici = [C.indici]; X.ciuffi = maglia(0, QUANTI.pelosi + 1, this.materiale(F, 'ciuffo'), null); Object.assign(F, g) }
     this.specie.set(F.nome, X); return X
   }
   /** Comincia un quadro: da qui si contano le righe. (x, y, z): vicino a chi guarda, per non perdere decimali. */
-  comincia(x, y, z) { this.righe = 0; this.ox = Math.round(x); this.oy = Math.round(y); this.oz = Math.round(z); for (const X of this.specie.values()) { for (const L of X.livelli) L.n = 0; X.gusci[0].n = X.gusci[1].n = 0 }
+  comincia(x, y, z) { this.righe = 0; this.ox = Math.round(x); this.oy = Math.round(y); this.oz = Math.round(z); for (const X of this.specie.values()) { for (const L of X.livelli) L.n = 0; X.gusci[0].n = X.gusci[1].n = 0; if (X.ciuffi) X.ciuffi.n = 0 }
     const V = this.accanto; this.primi = (V[QUANTI.fitti - 1] + V[QUANTI.fitti]) / 2; this.secondi = (V[QUANTI.pelosi - 1] + V[QUANTI.pelosi]) / 2; V.fill(1e9) } // chi era più vicino nel fotogramma prima ha la maglia fitta e il pelo
   /** Un animale: corpo già in posa, distanza da chi guarda, tinta (−0,2…0,2), sporco di sangue (0–1). */
   metti(X, corpo, dist, tinta = 0, sporco = 0, fe = NIENTE) {
@@ -130,13 +181,14 @@ export class Disegno {
     const V = this.accanto; for (let i = 0, d = dist; i < V.length; i++) if (d < V[i]) { const q = V[i]; V[i] = d; d = q }
     const lod = dist < QUANTI.fitto && dist < this.primi ? 0 : dist < QUANTI.vicini * 1.6 ? 1 : 2, L = X.livelli[lod]; if (L.n >= L.max) return false
     const r = this.righe++; corpo.scrivi(this.dati, r * LARGO * 4, this.ox, this.oy, this.oz); L.fer.setXYZW(L.n, fe[0], fe[1], fe[2], fe[3]); L.chi.setXYZW(L.n++, r, 0, tinta, sporco)
-    if (dist < QUANTI.pelo && dist < this.secondi) { const n = Math.max(6, Math.round(QUANTI.gusci * (1 - 0.5 * dist / QUANTI.pelo))), G = X.gusci[lod]; for (let i = 1; i <= n && G.n < G.max; i++) { G.fer.setXYZW(G.n, fe[0], fe[1], fe[2], fe[3]); G.chi.setXYZW(G.n++, r, i / n, tinta, sporco) } }
+    if (dist < QUANTI.pelo && dist < this.secondi) { const n = Math.max(6, Math.round(QUANTI.gusci * (1 - 0.5 * dist / QUANTI.pelo))), G = X.gusci[lod]; for (let i = 1; i <= n && G.n < G.max; i++) { G.fer.setXYZW(G.n, fe[0], fe[1], fe[2], fe[3]); G.chi.setXYZW(G.n++, r, i / n, tinta, sporco) }
+      const K = X.ciuffi; if (K && K.n < K.max) { K.fer.setXYZW(K.n, fe[0], fe[1], fe[2], fe[3]); K.chi.setXYZW(K.n++, r, 0, tinta, sporco) } }
     return true
   }
   finisci() {
     this.radice.position.set(this.ox, this.oy, this.oz); this.radice.updateMatrixWorld(true)
     const manda = (L) => { L.o.visible = L.n > 0; L.g.instanceCount = L.n; if (L.n) { L.chi.clearUpdateRanges(); L.chi.addUpdateRange(0, L.n * 4); L.chi.needsUpdate = true; L.fer.clearUpdateRanges(); L.fer.addUpdateRange(0, L.n * 4); L.fer.needsUpdate = true; L.o.matrixWorld.copy(this.radice.matrixWorld) } }
-    for (const X of this.specie.values()) { for (let i = 0; i < 3; i++) manda(X.livelli[i]); manda(X.gusci[0]); manda(X.gusci[1]) }
+    for (const X of this.specie.values()) { for (let i = 0; i < 3; i++) manda(X.livelli[i]); manda(X.gusci[0]); manda(X.gusci[1]); if (X.ciuffi) manda(X.ciuffi) }
     if (this.righe) this.tex.needsUpdate = true
   }
 }
