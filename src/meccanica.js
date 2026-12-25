@@ -68,14 +68,15 @@ export function puleggia(C, colore = 0xd8a818, motrice = C.motrice) {
   const lama = new THREE.ExtrudeGeometry(anima, { depth: 0.03, bevelEnabled: false, curveSegments: 5 }).translate(0, 0, -0.015)
   for (let i = 0; i < 8; i++) { const a = (i + 0.5) * PI / 4, u = Math.cos(a) * m, v = -Math.sin(a) * m; p.push([lama, colore, u, 0, v, 0, a]); for (const s of [-1, 1]) p.push([scat(L + 0.02, 0.024, 0.17), colore, u, s * 0.125, v, 0, a, -s * 0.018]) }
   p.push([cil(0.4, 0.4, 0.5, 24), colore], [cil(0.3, 0.3, 0.66, 20), GHISA], [cil(0.13, 0.13, 0.9, 14), LISCIO]); for (const s of [-1, 1]) { p.push([cil(0.56, 0.56, 0.05, 28), colore, 0, s * 0.16], [cil(0.2, 0.24, 0.08, 14), SCURO, 0, s * 0.36]); for (let i = 0; i < 12; i++) p.push([cil(0.028, 0.028, 0.05, 6), LISCIO, Math.cos(i * PI / 6) * 0.49, s * 0.2, Math.sin(i * PI / 6) * 0.49]) }
+  const cy = y, cz = -3.4, ferri = [], gialli = [], rossi = [], cromo = []
+  if (motrice) {
   // il disco del freno, tornito, sotto le razze
   p.push([giroDi([[1.52, -0.2], [1.86, -0.2], [1.86, -0.17], [1.52, -0.17], [1.52, -0.2]], 44), 0x7d8388]) ; for (let i = 0; i < 8; i++) { const a = (i + 0.5) * PI / 4; p.push([scat(0.16, 0.05, 0.1), GHISA, Math.cos(a) * 1.56, -0.155, -Math.sin(a) * 1.56, 0, a]) }
-  const cy = y, cz = -3.4, ferri = [], gialli = [], rossi = [], cromo = []
   // due pinze: i ceppi mordono il disco, un pacco di molle li chiude e l'olio li apre
   for (const a of [0.25 * PI, 1.75 * PI]) { const c = Math.cos(a), s = -Math.sin(a), q = (r, h) => [c * r, cy + h, cz + s * r]
     gialli.push([scat(0.46, 0.09, 0.3), ...q(1.66, -0.27), 0, a], [scat(0.46, 0.07, 0.3), ...q(1.7, -0.105), 0, a], [scat(0.12, 0.26, 0.3), ...q(1.93, -0.185), 0, a]); cromo.push([cil(0.075, 0.075, 0.1, 14), ...q(1.68, -0.36)], [cil(0.03, 0.03, 0.16, 8), ...q(1.68, -0.42)]); rossi.push([cil(0.09, 0.09, 0.04, 14), ...q(1.68, -0.325)])
     ferri.push([asta(q(1.98, -0.12), q(1.98, 0.62), 0.045, 6)], [gomiti([q(1.66, -0.44), q(1.95, -0.46), q(2.02, -0.2), q(2.02, 0.6)], 0.014, 0.1, 5)]) }
-  if (motrice) { // la corona del motore di riserva: 84 denti contro 12 del pignone
+    // la corona del motore di riserva: 84 denti contro 12 del pignone
     const Z = 84, z = 12, M = 0.0262, rc = Z * M / 2, rp = z * M / 2, hy = 0.23, dente = (g) => scat(M * 2.1, 0.085, M * 1.35 * g)
     p.push([giroDi([[rc - 0.12, hy - 0.04], [rc - 0.02, hy - 0.04], [rc - 0.02, hy + 0.04], [rc - 0.12, hy + 0.04], [rc - 0.12, hy - 0.04]], 42), GHISA]); for (let i = 0; i < Z; i++) { const a = i / Z * 2 * PI; p.push([dente(1), 0x6d757c, Math.cos(a) * rc, hy, -Math.sin(a) * rc, 0, a]) }
     for (let i = 0; i < 8; i++) { const a = (i + 0.5) * PI / 4; p.push([scat(0.14, 0.12, 0.07), GHISA, Math.cos(a) * (rc - 0.13), 0.17, -Math.sin(a) * (rc - 0.13), 0, a]) }
