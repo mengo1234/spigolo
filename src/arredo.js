@@ -64,7 +64,7 @@ export function rete(punti, colore = '#e8581c', alto = 1.3, quota = () => 0) {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals()
   const G = new THREE.Group(), maglia = new THREE.Mesh(g, materialeRete(colore)); maglia.renderOrder = 1
-  const f = new THREE.Mesh(colorati(ferri), palo()); f.castShadow = true; G.add(maglia, f)
+  const f = new THREE.Mesh(colorati(ferri), palo()); f.castShadow = true; G.add(maglia, f); G.userData.muri = [{ p: punti, tipo: 'rete', alto: alto + 0.2, maglia }] // barriere.js
   return G
 }
 /** La corda gialla e nera coi fiocchi: qui la pista finisce, ma non si cade. */
