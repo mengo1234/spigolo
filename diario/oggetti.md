@@ -34,4 +34,5 @@
   - Per tutti: `B.cumulo` (collare di neve) è più basso, largo e senza ciambella, cambia da solo dappertutto; `B.crosta(x, z, r, y0, y1, verso)` è la neve soffiata su un palo; `fiamma(B, colore, p, {...})` in `src/archi.js` è una bandierina di stoffa orlata.
 - FATTO, cubo «?» e stella: la neve sul cubo è un mucchio con le spalle e un angolo franato; petali della stella con canale, nervature e punte storte.
 - FATTO, cose da lanciare e armi: granata, bomba di neve e scatola di botti rifatte al banco (`src/armi-fatte.js`, via sei file da `public/armi`: mezzo mega in meno da scaricare); spigoli consumati e fessure più strette su pistola, sparaneve, fucili, motoslitta ed elicottero dei carabinieri (`consumato()` in `armi-modelli.js`); palle di neve, tazza e cristallo in mano.
-- In corso: motoslitta di pista, gatto delle nevi, akja, slittini, lancia, webcam.
+- FATTO, mezzi (`src/macchine.js`): motoslitta di pista con cofano, vasca, fari, muso e parabrezza nuovi; gatto con parafanghi spessi, fari veri e neve posata; akja con cinghie che seguono la coperta, testate chiuse e stanghe nei manicotti; slittino con ferri, viti e corda annodata; lancia con forcella, argano e attacchi dei tubi.
+- In corso: seggiole, cabina, pilone (`impianti.js`, `veicoli.js`).
