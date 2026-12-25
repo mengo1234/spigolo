@@ -1,6 +1,6 @@
 // L'insieme: venticinque viste sempre uguali di Racines aperta, per giudicare se le cose stanno insieme come in una foto.
 // node prove/amalgama.mjs cartella [nomi o prefissi separati da virgola]   (server acceso)
-// ORA=17.5 e METEO=nevicata cambiano il cielo · MISURA=1 dice i tempi · PARTE=0/2 fa solo una vista su due (per dividersi il lavoro) · LATO=960x600
+// ORA=17.5 e METEO=nevicata cambiano il cielo · MISURA=1 dice i tempi · PARTE=0/2 fa solo una vista su due (per dividersi il lavoro) · LATO=960x600 · FAI='M.sole.castShadow=false' prova qualcosa subito prima dello scatto
 import puppeteer from 'puppeteer-core'
 import { mkdirSync } from 'node:fs'
 
@@ -32,7 +32,7 @@ for (const [nome, V] of Object.entries(VISTE)) {
   if (prefissi.length && !prefissi.some((q) => nome.startsWith(q))) continue
   if (k++ % su !== quale) continue
   const via = Date.now()
-  const r = await p.evaluate(async ([V, ORA, METEO, MISURA]) => {
+  const r = await p.evaluate(async ([V, ORA, METEO, MISURA, FAI]) => {
     const S = window.__s.S, sc = window.__s.scena, M = sc.ap, rad = Math.PI / 180, c = sc.c; S.fase = 'foto'; sc.passo = () => {}; sc.tu.gruppo.visible = false
     if (ORA) M.cielo?.ora?.(+ORA, 0); if (METEO) M.cielo?.meteo?.(METEO, 0)
     let x, z, y, tx, ty, tz, fov
@@ -66,8 +66,9 @@ for (const [nome, V] of Object.entries(VISTE)) {
     for (let k = 0; k < 260; k++) M.contatti.aggiorna(qui.x, qui.z); M.contatti.aggiorna(qui.x, qui.z, true); scatta() // i segni di contatto si trovano da soli, un pezzetto per volta
     const out = { x: Math.round(x), z: Math.round(z), tri: sc.r.info.render.triangles, chiamate: sc.r.info.render.calls }
     if (MISURA) { const giri = []; for (let k = 0; k < 7; k++) { const t = performance.now(); scatta(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); giri.push(performance.now() - t) } giri.sort((a, b2) => a - b2); out.ms = Math.round(giri[2]) }
+    if (FAI) new Function('M', 'sc', FAI)(M, sc)
     scatta(); out.foto = sc.r.domElement.toDataURL('image/jpeg', 0.92); return out
-  }, [V, process.env.ORA, process.env.METEO, process.env.MISURA])
+  }, [V, process.env.ORA, process.env.METEO, process.env.MISURA, process.env.FAI])
   ;(await import('node:fs')).writeFileSync(`${cartella}/${nome}.jpg`, Buffer.from(r.foto.split(',')[1], 'base64'))
   console.log(`${nome} (${r.x}, ${r.z}) ${(r.tri / 1e6).toFixed(2)} M triangoli, ${r.chiamate} chiamate${r.ms ? `, ${r.ms} ms` : ''} · ${((Date.now() - via) / 1000).toFixed(0)} s`)
 }

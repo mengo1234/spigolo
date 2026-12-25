@@ -75,6 +75,14 @@ class Forma {
     piano(c * 0.92, -0.3, s * 0.92, luce, 2)
     if (inPiedi) piano(c * 0.25, 0.8, s * 0.25, luce * 0.8, 0)
   }
+  /** Un mazzetto d'aghi in fondo a un rametto: tre fogli incrociati attorno al suo asse (vx, vy, vz), pieno da ogni parte. */
+  mazzetto(x, y, z, vx, vy, vz, d, giro, luce) {
+    const V = new THREE.Vector3(vx, vy, vz).normalize(), A = new THREE.Vector3(0, 1, 0).cross(V); if (A.lengthSq() < 1e-4) A.set(1, 0, 0); A.normalize(); const B = V.clone().cross(A)
+    for (let k = 0; k < 3; k++) {
+      const g = giro + k * 1.047, c = Math.cos(g), s = Math.sin(g), S = [A.x * c + B.x * s, A.y * c + B.y * s, A.z * c + B.z * s], piega = 0.12 * d * (k - 1)
+      this.quad(...[[-1, 0], [1, 0], [-1, 1], [1, 1]].map(([i, j]) => this.v(x + S[0] * i * d * 0.5 + V.x * d * (j * 0.86 - 0.1), y + S[1] * i * d * 0.5 + V.y * d * (j * 0.86 - 0.1) + piega * j, z + S[2] * i * d * 0.5 + V.z * d * (j * 0.86 - 0.1), CIUFFO, (i + 1) / 2, j, V.x * 0.6 + S[0] * i * 0.55, V.y * 0.6 + S[1] * i * 0.55 + 0.35, V.z * 0.6 + S[2] * i * 0.55, luce * (0.62 + 0.38 * j), 0)))
+    }
+  }
   /** Da qui in poi le facce danno anche l'ombra: la sagoma e il tronco bastano, i rami uno per uno costerebbero il doppio. */
   ombraDa() { this.ombra = this.idx.length }
   chiudi() {
@@ -131,7 +139,17 @@ function larice(leggero) {
 
 /** Il cirmolo: tronco grosso, chioma tonda e irregolare fatta di ciuffi scuri con la neve a cuscini. */
 function cembro(leggero) {
-  const F = new Forma(71), N = leggero ? 14 : 44
+  const F = new Forma(71), N = leggero ? 14 : 0
+  if (!leggero) for (let i = 0, R = 25; i < R; i++) { // i rami escono dal tronco, si piegano e risalgono; gli aghi stanno a mazzetti verso la punta
+    const t = (i + 0.7 * F.r()) / R, pancia = Math.pow(Math.sin(Math.PI * (0.20 + 0.70 * t)), 0.6), a = i * 2.399 + F.r() * 0.7, L = 0.285 * pancia * (0.72 + 0.42 * F.r()), y = 0.20 + 0.66 * t, c = Math.cos(a), s = Math.sin(a), storto = (F.r() - 0.5) * 0.5
+    const su = 0.05 + 0.75 * t, punto = (u) => [c * L * u - s * storto * L * u * u, y + L * (su * u + 0.42 * u * u * u - 0.16 * u), s * L * u + c * storto * L * u * u], M = punto(0.55), P = punto(1)
+    F.tondo([0, y - 0.004, 0], M, 0.0105 * (1.1 - 0.6 * t), 0.0065 * (1.1 - 0.6 * t), 4, 0.6); F.tondo(M, P, 0.0065 * (1.1 - 0.6 * t), 0.002, 3, 0.7)
+    for (const [u, l, k] of [[0.42, 1, 0.80], [0.58, -1, 0.92], [0.74, 1, 0.98], [0.88, -1, 0.95], [1, 0, 1.05]]) {
+      const q = punto(u), d = 0.145 * k * (0.82 + 0.4 * F.r()) * (1 - 0.18 * t), w = l * (0.7 + 0.5 * F.r()), r = 0.035 * Math.abs(l), dx = c - s * w, dz = s + c * w
+      F.mazzetto(q[0] + dx * r, q[1] + r * 0.4, q[2] + dz * r, dx * 0.75, 0.62 + 0.5 * t + 0.25 * F.r(), dz * 0.75, d, F.r() * 3, (0.62 + 0.42 * u) * (0.82 + 0.24 * t))
+    }
+  }
+  if (!leggero) for (const [y, d] of [[0.80, 0.16], [0.87, 0.14]]) F.mazzetto(0, y, 0, 0.12, 1, 0.05, d, y * 9, 1.05)
   for (let i = 0; i < N; i++) {
     const t = (i + F.r()) / N, pancia = Math.pow(Math.sin(Math.PI * (0.17 + 0.69 * t)), 0.62)
     const a = i * 2.399 + F.r() * 0.6, r = 0.27 * pancia * (0.45 + 0.6 * F.r()), d = (0.25 - 0.06 * t) * (0.8 + 0.45 * F.r()) * (leggero ? 0.62 : 0.9)
@@ -206,7 +224,7 @@ const PUNTINI = /* glsl */`
 const TAGLIO = `
   if(vFronda<-.1 && pu>7.*abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),normalize(vViewPosition)))-.35) discard;`
 // il pieno in mezzo ai rami sparisce tutto insieme quando si arriva addosso all'albero
-const ADDOSSO = 'if(fronda<-.5) vSoglie.x*=fronda<-.8 ? smoothstep(8.2,9.2,lontananza) : smoothstep(3.,4.2,lontananza);'
+const ADDOSSO = 'if(fronda<-.5) vSoglie.x*=fronda<-.8 ? smoothstep(8.8,9.1,lontananza) : smoothstep(3.6,3.9,lontananza);'
 // Vento, sole e tempo sono gli stessi per tutto il bosco. uVento: 0 fermo, 1 brezza.
 export const ARIA_BOSCO = { uTempo: { value: 0 }, uVento: { value: 1 }, uSole: { value: new THREE.Vector3(-0.56, 0.47, 0.68).normalize() },
   uChi: { value: new THREE.Vector4(0, -1e4, 0, 0) }, uScosse: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, -99, 0)) } } // chi passa fra i rami (x, y, z, raggio) e gli ultimi alberi urtati (x, z, quando, quanto forte)

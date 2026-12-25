@@ -285,8 +285,8 @@ export class Aperto {
             diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.36,.27,.14),vec3(.17,.135,.085),smoothstep(.35,.65,r9.a))*(.7+.6*r9.r),spunta*.92); }
           // il pietrisco sotto le rocce: punte scure che bucano la neve
           if(carta.a>.02 && dst<220.){ vec4 r7=texture2D(uRumore,vM.xz/3.1), r8=texture2D(uRumore,vM.zx/1.3); float grana=1.-smoothstep(110.,220.,dst);
-            float campo=smoothstep(.62,.78,texture2D(uRumore,vM.xz/23.).a)*smoothstep(.02,.3,carta.a)*smoothstep(.42,.62,ru.a)*(1.-bt)*(1.-smoothstep(130.,220.,dst)), pezzi=smoothstep(.50,.58,r7.g*.5+r8.b*.5+(campo-.6)*.22);
-            diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.10,.09,.078),vec3(.23,.20,.165),r8.r),campo*mix(.30,pezzi,grana)*.92); }
+            float campo=smoothstep(.62,.78,texture2D(uRumore,vM.xz/23.).a)*smoothstep(.02,.3,carta.a)*smoothstep(.42,.62,ru.a)*(1.-bt)*(1.-smoothstep(130.,220.,dst)), r10=texture2D(uRumore,vM.xz/.47).g, pezzi=smoothstep(-.012,.020,r7.g*.42+r8.b*.40+r10*.18-mix(.74,.505,campo));      // sassi pieni, più fitti al centro: mai una macchia trasparente
+            diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.15,.13,.105),vec3(.38,.335,.27),smoothstep(.3,.7,r8.r*.55+r7.b*.45))*mix(1.,.30+1.1*smoothstep(.34,.60,texture2D(uRumore,vM.zx/.29).a*.6+r10*.4),1.-smoothstep(18.,60.,dst)),mix(campo*.30,pezzi*smoothstep(.0,.12,campo),grana)*.94); }
           diffuseColor.rgb=mix(diffuseColor.rgb,colSasso,roccia);
           float selva=dst<600. ? vD.z : mix(vD.z,smoothstep(.35,.65,texture2D(uBosco,(vM.xz-uBoscoDa+(ru.rb-.5)*12.)/uBoscoDim).r)*smoothstep(.02,.35,vD.z)*(1.-smoothstep(-5.5,-3.,marg)),smoothstep(600.,1200.,dst));   // lontano: contorni veri del bosco (paesaggio.js)
           diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.44,.5,.56),vec3(.075,.080,.062),smoothstep(700.,1250.,dst)),selva*smoothstep(90.,420.,dst));  // da lontano il suolo del bosco e' scuro
