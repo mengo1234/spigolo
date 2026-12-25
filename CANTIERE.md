@@ -28,7 +28,7 @@ Se ti serve, unisci quel ramo nel tuo (`git merge origin/claude/<ramo>`); non ri
 
 | Ramo | Pezzi nuovi in `src/` |
 |---|---|
-| stoic-mendel | `persone*.js`, `movimenti.js`: corpi, vestiti e mosse della gente; `terrazza.js`, `follie.js`: le feste; `caschi-gente.js`: i pezzi migliori entrano in `caschi.js` |
+| stoic-mendel | `persone*.js`, `movimenti.js`: corpi, vestiti e mosse della gente; `terrazza.js`, `follie.js`: le feste; `sci-fermi.js`: sci e tavole posati nelle rastrelliere (`sci(n)`, `tavola(n)`, chi ha modelli migliori può sostituire le due funzioni); `lanterne.js`: luci della sera (`festa.sera`); `caschi-gente.js`: i pezzi migliori entrano in `caschi.js` |
 | peaceful-heisenberg | `attrezzatura.js`, `attacchi.js`, `scarponi.js`, `attrezzi-*.js`, `figurine.js`: sci, tavole, attacchi, scarponi e la loro scelta nell'armadio |
 | bold-curie | `animali*.js`: la copia buona degli animali. brave-franklin e upbeat-fermat ne hanno una loro copia: si riallineano a questa |
 | brave-franklin | `armi*.js`, `granate.js`, `sangue.js`, `ferite*.js`, `panico.js`, `inseguimento.js`, `carabinieri.js`, `mezzi.js`; `corpo-vero.js`: il corpo di stoic-mendel per chi scia vicino |
@@ -41,6 +41,8 @@ Se ti serve, unisci quel ramo nel tuo (`git merge origin/claude/<ramo>`); non ri
 ### Incroci da rispettare
 - Persone: chi modifica `persone*.js` lo fa sul ramo stoic-mendel; gli altri le usano e basta.
 - In `persone-corpo.js` ci sono già la `banda` della divisa, `taglia` (toglie quello che sta sotto la giacca) e 188 posti; per le macchie `GANCI.push(insanguinaOssa)` invece dell'import diretto. Chi si unisce tiene la versione di stoic-mendel.
+- Caschi e occhiali: un sistema solo, `src/caschi.js`. Da stoic-mendel sono entrati il casco `jet`, gli occhiali `classici`, la lente `ARANCIO`, il cinturino chiuso per chi ha il collo nudo (`mento`) e la correzione delle lenti bianche; `copricapi.js` ha il dettaglio 3 per la folla; `zaini.js` ha `zainoFermo()`. Confronti in `prove/fogli/caschi-confronto-*.jpg`.
+- Berretti e fasce: quelli di `berretti.js` valgono per testa rigida (giocatore, maestro, incontri); la gente delle feste ha i suoi, cuciti nella maglia unica della persona (`strumenti/gente/accessori.py`), perché costano zero disegni in più. Restano finché `berretti.js` non dà anche una versione da cucire.
 - Animali: si modificano solo su bold-curie.
 - Notte: `notte.js` decide quando e quanto; la luce a quell'ora la calcola `luce.js`, quando c'è.
 - `officina.js` è degli impianti: quello degli edifici prende un altro nome.
