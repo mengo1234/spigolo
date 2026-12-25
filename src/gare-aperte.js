@@ -41,21 +41,23 @@ const taglia = (punti, da) => { const via = percorso(punti, 0), s = passi(punti)
 
 /** Per livello: quanto le porte escono dal centro, quanto spazio c'è attorno, e quanto serve per oro e argento rispetto a chi scia bene. */
 const FUORI = { base: 2.4, medio: 3.4, esperto: 4 }
+const PRESA = { base: 1.3, medio: 2, esperto: 2.6 } // quanto deve tirare la curva fra due porte, in m/s²: più di così a quella velocità non si riesce
 const LARGHE = { base: 1.6, medio: 1, esperto: 0.7 }
 const SOGLIE = { base: [1.1, 1.35], medio: [0.99, 1.15], esperto: [0.91, 1.03] }
 const PERSE = { base: [1, 4], medio: [0, 3], esperto: [0, 1] } // porte che si possono saltare per l'oro e per l'argento
 export const PREMI = ['', 'Bronzo', 'Argento', 'Oro']
 
 export class GareAperte {
-  /** libero(x, z): non ci sono piloni, stazioni o rifugi. */
-  constructor({ scena, altezza, piste, quota, libero = () => true }) {
+  /** libero(x, z): non ci sono piloni, stazioni o rifugi. cime: dove si scende dagli impianti; lì l'arco coprirebbe il panorama. */
+  constructor({ scena, altezza, piste, quota, libero = () => true, cime = [] }) {
     this.libero = libero
     this.scena = scena; this.altezza = altezza; this.attiva = null; this.tregua = 0
     const scelte = []
     for (const q of discese(piste, quota).filter((q) => q.lunga > 320).sort((a, b) => b.lunga - a.lunga)) {
       // la partenza va avanti finché i primi quaranta metri sono sgombri
       const intera = percorso(q.punti, q.w); let da = 0
-      while (da < 240 && ![0, 8, 16, 24, 32, 40].every((k) => libero(...intera.p(da + k)))) da += 10
+      const lontano = ([x, z]) => cime.every((c) => Math.hypot(c[0] - x, c[1] - z) > 60)
+      while (da < 240 && !(lontano(intera.p(da + 12)) && [0, 8, 16, 24, 32, 40].every((k) => libero(...intera.p(da + k))))) da += 10
       if (da >= 240 || q.lunga - da < 320) continue
       const lunga = Math.min(q.lunga - da, 850), via = percorso(taglia(q.punti, da), q.w), a = via.p(12)
       if (quota(...a) - quota(...via.p(lunga)) < 40) continue
@@ -80,8 +82,8 @@ export class GareAperte {
   /** Il tempo di uno sciatore bravo su questa gara: la pendenza vera, metro per metro. */
   passoBravo(g) {
     if (g.bravo) return g.bravo
-    let v = 6, t = 0; const h = (s) => { const P = this.posto(g, s); return this.quota(P.x, P.z) }
-    for (let s = 0; s < g.lunga; s += 3) { const i = (h(s - 4) - h(s + 7)) / 11, a = 9.81 * (i / Math.hypot(1, i) - 0.045 / Math.hypot(1, i)) - 0.0068 * v * v - 0.15; v = Math.sqrt(Math.max(20, v * v + 6 * a)); t += 3 / v }
+    g.ritmo = []; let v = 6, t = 0; const h = (s) => { const P = this.posto(g, s); return this.quota(P.x, P.z) }
+    for (let s = 0; s < g.lunga; s += 3) { const i = (h(s - 4) - h(s + 7)) / 11, a = 9.81 * (i / Math.hypot(1, i) - 0.045 / Math.hypot(1, i)) - 0.0068 * v * v - 0.15; v = Math.sqrt(Math.max(20, v * v + 6 * a)); t += 3 / v; g.ritmo.push(v) }
     return (g.bravo = t * 1.03)
   }
   /** [oro, argento] in secondi, per il livello scelto. */
@@ -184,11 +186,15 @@ export class GareAperte {
   }
 
   porte(g) {
-    const o = new THREE.Group(), lista = [], dipinti = []
-    for (let s = 38, k = 0; s < g.lunga - 25; s += g.tipo === 'Gigante' ? 36 : 62, k++) {
-      const P = this.posto(g, s), verso = k % 2 ? 1 : -1, l = verso * Math.min(FUORI[this.livello] ?? 3.4, g.w * 0.17), x = P.x + P.tz * l, z = P.z - P.tx * l, y = this.altezza(x, z)
+    const o = new THREE.Group(), lista = [], dipinti = []; this.passoBravo(g)
+    // dove si va forte le porte si allontanano: fra una e l'altra passano circa quattro secondi, e la curva resta possibile
+    for (let s = 38, prima = -1, D; s < g.lunga - 25; s += D) {
+      const v = Math.max(...g.ritmo.slice(s / 3 | 0, (s / 3 | 0) + 12)); D = Math.min(72, Math.max(g.tipo === 'Gigante' ? 34 : 60, v * 4))
+      // si alterna; dove la pista gira la porta sta all'interno, come in gara: all'esterno bisognerebbe curvare al contrario
+      const E = this.posto(g, s - 25), U = this.posto(g, s + 25), gira = E.tx * U.tz - E.tz * U.tx, verso = Math.abs(gira) > 0.3 ? -Math.sign(gira) : -prima; prima = verso
+      const P = this.posto(g, s), l = verso * Math.min(FUORI[this.livello] ?? 3.4, g.w * 0.17, (PRESA[this.livello] ?? 2) * (D / Math.PI / v) ** 2), x = P.x + P.tz * l, z = P.z - P.tx * l, y = this.altezza(x, z)
       if (!this.libero(x, z)) continue
-      const colore = k % 2 ? '#1160d2' : '#dd231c', forma = (this.pali[colore] ??= formaPorta(colore))
+      const colore = verso > 0 ? '#1160d2' : '#dd231c', forma = (this.pali[colore] ??= formaPorta(colore))
       const porta = new THREE.Group(), dentro = new THREE.Mesh(forma, solido()); dentro.castShadow = true; porta.add(dentro)
       // la porta esterna, più in là: ci si passa in mezzo
       const fuori = new THREE.Mesh(forma, solido()), ox = x + P.tz * verso * 4.5, oz = z - P.tx * verso * 4.5

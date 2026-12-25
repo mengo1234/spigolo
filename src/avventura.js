@@ -22,7 +22,7 @@ export function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   const lontano = (x, z, [a, b], r) => Math.hypot(x - a, z - b) > r
   const libero = (x, z) => mondo.impianti.every((i) => i.piloni.every((p) => lontano(x, z, [p.x, p.z], 9)) && lontano(x, z, i.valle, 24) && lontano(x, z, i.monte, 24) && i.annessi.every((a) => lontano(x, z, [a.x, a.z], Math.max(a.D.w, a.D.d) / 2 + 6))) && mondo.cannoni.every((c) => c.lista.every((p) => lontano(x, z, [p.x, p.z], 4))) && mondo.M.rifugi.every((r) => lontano(x, z, r.p, r.raggio ?? 16))
   const giochi = new Giochi(mondo) // percorsi segreti, pedane e cubi: per primi, modellano il terreno
-  const gare = new GareAperte({ scena: mondo.scena, altezza, piste, quota, libero })
+  const gare = new GareAperte({ scena: mondo.scena, altezza, piste, quota, libero, cime: mondo.impianti.map((i) => uscita?.(i) ?? i.monte) })
   const sorprese = new Sorprese({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), coperto: (x, z) => (giochi.percorsi.occupa(x, z) ? 1 : mondo.coperto(x, z)), rifugi: mondo.M.rifugi, libero, evita: gare.lista.map((g) => g.a), centro: mondo.impianti.find((i) => i.nome === 'Saxner')?.monte, salvate: stelleSalvate })
   const intere = discese(piste, quota), nomi = new Set(), rete = new Rete({ piste, impianti: mondo.impianti, quota, uscita })
   const guida = new Guida({ rete, piste: intere.filter((q) => q.nome && q.lunga > 380 && !nomi.has(q.nome) && nomi.add(q.nome)) })

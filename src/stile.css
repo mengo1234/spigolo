@@ -242,7 +242,7 @@ body:has(#compito.su) :is(#avviso:not(.caduta), .pillole, #trickCarta) { opacity
 #chiudiCartina { min-height: 76px; font-size: 34px } #chiudiCartina .ico { width: .7em; height: .7em }
 @media (orientation: landscape) {
   .cartina #cartina { grid-template-columns: minmax(0, 1fr) minmax(330px, 46%); grid-template-rows: minmax(0, 1fr) auto auto; gap: 10px 16px; padding: 10px calc(12px + var(--dx)) 14px calc(12px + var(--sx)) }
-  .mappa { grid-area: 1 / 1 / -1 / 2 } #partenze { grid-area: 1 / 2; overflow-y: auto; scrollbar-width: none; justify-content: center; gap: 8px } #cartina .tasti { grid-area: 2 / 2; gap: 8px } #chiudiCartina { grid-area: 3 / 2 }
+  .mappa { grid-area: 1 / 1 / -1 / 2 } #partenze { grid-area: 1 / 2; overflow-y: auto; scrollbar-width: none; justify-content: safe center; gap: 8px } #cartina .tasti { grid-area: 2 / 2; gap: 8px } #chiudiCartina { grid-area: 3 / 2 }
   .fila { margin: 0; padding-inline: 2px }
 }
 @media (orientation: landscape) and (max-height: 520px) {

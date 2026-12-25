@@ -49,9 +49,9 @@ const esito = await p.evaluate(async (solo) => {
     }
   }
 
-  if (!solo || solo === 'gare') { // ── le gare: dritto, e fra le porte come chi scia
-    const timone = (g, bravo) => { const Q = gare.attiva, P = gare.proietta(g, d.x, d.z, Q.s), q = Q.porte.lista[Q.i]; const s = P.s + 9 + d.v * 0.55, l = q ? (q.s - P.s < 40 ? q.l + q.verso * 2 : 0) : 0, D = gare.posto(g, s), x = D.x + D.tz * l, z = D.z - D.tx * l, a = Math.atan2(x - d.x, d.z - z) - d.rotta, e = Math.atan2(Math.sin(a), Math.cos(a)); return corpo(Math.max(-14, Math.min(14, e * 30)), bravo ? 62 : 46) }
-    for (const livello of ['base', 'medio', 'esperto']) { const out = []; for (const g of gare.lista) { gare.livello = livello; aiuto.io = { livello }; const r = []; for (const come of ['dritto', 'scia', 'bravo']) {
+  if (!solo || solo.startsWith('gare')) { // ── le gare: dritto, e fra le porte come chi scia
+    const timone = (g, bravo) => { const Q = gare.attiva, P = gare.proietta(g, d.x, d.z, Q.s), q = Q.porte.lista[Q.i]; const s = P.s + 9 + d.v * 0.55, l = q ? (q.s - P.s < 40 ? q.l + q.verso * 2 : 0) : 0, D = gare.posto(g, s), x = D.x + D.tz * l, z = D.z - D.tx * l, a = Math.atan2(x - d.x, d.z - z) - d.rotta, e = Math.atan2(Math.sin(a), Math.cos(a)); const K = bravo ? 26 : 14; return corpo(Math.max(-K, Math.min(K, e * (bravo ? 45 : 30))), bravo ? 62 : 46) }
+    for (const livello of ['base', 'medio', 'esperto'].filter((l) => !solo.includes(':') || solo.endsWith(l))) { const out = []; for (const g of gare.lista) { gare.livello = livello; aiuto.io = { livello }; const r = []; for (const come of ['dritto', 'scia', 'bravo']) {
       X.giochi.percorsi.tregua = 1e9; const P = gare.posto(g, -3); S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); gare.allinea(g); detti.length = 0; let t = 0
       for (; t < 60 * 260; t++) { passo(gare.attiva && come !== 'dritto' ? timone(g, come === 'bravo') : corpo()); const m = detti.find((q) => q[1]?.medaglia); if (m) { r.push(`${m[1].medaglia.nome[0]}${m[1].medaglia.tempo.replace(' s', '')} ${m[1].medaglia.porte}`); break } if (!gare.attiva && !gare.griglia) { r.push('persa'); break } }
     } out.push([g.nome.slice(0, 16), Math.round(g.lunga), 'bravo', g.bravo.toFixed(1), 'soglie', ...gare.soglie(g), '|', ...r].join(' ')) } righe.push(`   ${livello}\n      ` + out.join('\n      ')) }
