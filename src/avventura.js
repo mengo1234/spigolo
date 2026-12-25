@@ -8,6 +8,7 @@ import { cadi } from './caduta.js'
 import { centro } from './mondo.js'
 import * as THREE from 'three'
 import { VENTO, gatto } from './oggetti.js'
+import { Giochi } from './giochi.js'
 
 const secondi = (t) => `${t.toFixed(1).replace('.', ',')} s`
 
@@ -16,25 +17,27 @@ export function riempiRacines(mondo, mappa, stelleSalvate) {
   const altezza = (x, z) => mondo.altezza(x, z), quota = (x, z) => mondo.grezza(x, z), piste = mondo.M.piste
   const lontano = (x, z, [a, b], r) => Math.hypot(x - a, z - b) > r
   const libero = (x, z) => mondo.impianti.every((i) => i.piloni.every((p) => lontano(x, z, [p.x, p.z], 9)) && lontano(x, z, i.valle, 24) && lontano(x, z, i.monte, 24) && i.annessi.every((a) => lontano(x, z, [a.x, a.z], Math.max(a.D.w, a.D.d) / 2 + 6))) && mondo.cannoni.every((c) => c.lista.every((p) => lontano(x, z, [p.x, p.z], 4))) && mondo.M.rifugi.every((r) => lontano(x, z, r.p, r.raggio ?? 16))
+  const giochi = new Giochi(mondo) // percorsi segreti, pedane e cubi: per primi, modellano il terreno
   const gare = new GareAperte({ scena: mondo.scena, altezza, piste, quota, libero })
-  const sorprese = new Sorprese({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), coperto: (x, z) => mondo.coperto(x, z), rifugi: mondo.M.rifugi, libero, evita: gare.lista.map((g) => g.a), centro: mondo.impianti.find((i) => i.nome === 'Saxner')?.monte, salvate: stelleSalvate })
-  mondo.mira = (x, z, rotta) => sorprese.mira(x, z, rotta)
+  const sorprese = new Sorprese({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), coperto: (x, z) => (giochi.percorsi.occupa(x, z) ? 1 : mondo.coperto(x, z)), rifugi: mondo.M.rifugi, libero, evita: gare.lista.map((g) => g.a), centro: mondo.impianti.find((i) => i.nome === 'Saxner')?.monte, salvate: stelleSalvate })
+  mondo.mira = (x, z, rotta) => giochi.percorsi.mira(x, z, rotta) ?? sorprese.mira(x, z, rotta)
   const percorsi = discese(piste, quota).filter((q) => q.lunga > 150).map((q) => percorso(q.punti, q.w))
   const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, quanti: 14 })
   segnaPiste({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), sgombro: libero })
   // i cartelloni veri di bordi.js prendono il posto delle targhette sospese
   for (const t of mondo.cartelli ?? []) mondo.scena.remove(t)
+  giochi.arreda({ altezza, libero, gare, sorprese, mappa, percorsi, gente })
   parcheggiaGatti(mondo, altezza, libero)
   // niente massi addosso alle sorprese, sugli atterraggi e sui gatti
   senzaMassi(mondo, [
     ...sorprese.rampe.flatMap((r) => [0, 9, 18].map((d) => [r.x + r.tx * d, r.z + r.tz * d, 5])),
-    ...[...sorprese.stelle, ...sorprese.pupazzi].map((q) => [q.x, q.z, 4]), ...(sorprese.yeti ? [[sorprese.yeti.x, sorprese.yeti.z, 7]] : []), ...mondo.gatti.map(([x, z]) => [x, z, 6]),
+    ...[...sorprese.stelle, ...sorprese.pupazzi].map((q) => [q.x, q.z, 4]), ...(sorprese.yeti ? [[sorprese.yeti.x, sorprese.yeti.z, 7]] : []), ...mondo.gatti.map(([x, z]) => [x, z, 6]), ...giochi.percorsi.spazi(),
   ])
   // bandierine delle gare sulla cartina
   const c = mappa.base.getContext('2d')
   for (const g of gare.lista) { const [x, y] = mappa.P(g.a); c.fillStyle = '#10233c'; c.fillRect(x - 1.5, y - 16, 3, 18); c.fillStyle = '#d3231f'; c.beginPath(); c.moveTo(x + 1.5, y - 16); c.lineTo(x + 15, y - 11); c.lineTo(x + 1.5, y - 6); c.fill() }
   if (sorprese.parco.length) { const [x, y] = mappa.P([sorprese.parco[0].x, sorprese.parco[0].z]); c.fillStyle = '#5b2bc4'; c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '700 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('P', x, y + 1) }
-  return { gare, sorprese, gente, segnali: new Segnali({ scena: mondo.scena, altezza, gare, sorprese }) }
+  return { gare, sorprese, gente, giochi, segnali: new Segnali({ scena: mondo.scena, altezza, gare, sorprese, altre: giochi.percorsi.monete() }) }
 }
 
 /** Qualche gatto delle nevi fermo accanto alle stazioni, fuori pista; chi ci va addosso si ferma. */
@@ -109,8 +112,12 @@ export function incontri(S, dt, A) {
   }
   const prese = S.R.extra.segnali.passo(dt, d)
   if (prese) { A.moneta(prese); A.suono.nota(1760, 0.07, 0, 0.12); A.suono.nota(2349, 0.12, 0.05, 0.1) }
-  // il riquadro della gara in corso
+  S.R.extra.giochi.gara = !!gare.attiva
+  const via = S.R.extra.giochi.passo(S, dt, A)
+  // il riquadro della gara in corso, o del percorso segreto
   const G = gare.attiva, b = A.riquadro
-  b.classList.toggle('su', !!G)
+  b.classList.toggle('su', !!G || !!via)
+  b.style.background = via && !G ? S.R.extra.giochi.percorsi.attiva.V.colore : ''
+  if (via && !G) b.textContent = via
   if (G) b.textContent = `${G.g.nome} · ${secondi(G.t + G.saltate * 3)} · porte ${G.prese}/${G.porte.lista.length} · ${Math.max(0, Math.round(G.g.lunga - G.s))} m`
 }

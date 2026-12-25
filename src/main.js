@@ -302,7 +302,7 @@ function salti(dt) {
 }
 const riquadro = Object.assign(document.createElement('div'), { id: 'garaBox' }); $('sci').append(riquadro)
 const contaMonete = () => { $('monete').textContent = io.monete ?? 0 }
-const azioni = { moneta: (n) => { io.monete = (io.monete ?? 0) + n; contaMonete(); memoria.scrivi(io) }, avviso, voce, suono, riquadro, record: io.record, salva: () => memoria.scrivi(io), stelle: (v) => { io.stelle = v; memoria.scrivi(io) } }
+const azioni = { mano: (i) => scena.tu.punti.manine && scena.tu.gruppo.localToWorld(scena.tu.punti.manine[i].clone()), moneta: (n) => { io.monete = (io.monete ?? 0) + n; contaMonete(); memoria.scrivi(io) }, avviso, voce, suono, riquadro, record: io.record, salva: () => memoria.scrivi(io), stelle: (v) => { io.stelle = v; memoria.scrivi(io) } }
 let prima = 0
 function ciclo(t) {
   requestAnimationFrame(ciclo)
@@ -369,6 +369,11 @@ $('minimappa').onclick = () => {
     const b = document.createElement('button'), meglio = io.record[`aperta:${g.nome}`]; b.className = 'gara'
     b.innerHTML = `${g.tipo} ${g.nome}<small>${Math.round(g.lunga)} m${meglio ? ` · record ${meglio.toFixed(1).replace('.', ',')} s` : ''}</small>`
     b.onclick = () => { const P = S.R.extra.gare.posto(g, -11); S.R.extra.gare.lascia(); S.R.extra.gare.tregua = 0; S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); document.body.classList.remove('seggiovia'); scena.salta = true; scena.trAp.azzera(); M.prepara(S.d.x, S.d.z); riprendi() }
+    return b
+  }), ...S.R.extra.giochi.percorsi.lista.map((V) => { // i percorsi segreti: ti porta davanti alla porta
+    const b = document.createElement('button'), meglio = io.record[`segreto:${V.id}`]; b.className = 'segreto'; b.style.borderLeft = `6px solid ${V.colore}`
+    b.innerHTML = `${V.nome}<small>${meglio ? `${meglio.toFixed(1).replace('.', ',')} s` : V.invito}</small>`
+    b.onclick = () => { S.R.extra.gare.lascia(); S.R.extra.giochi.percorsi.lascia(); S.giro.vai(...S.R.extra.giochi.percorsi.davanti(V, 20)); document.body.classList.remove('seggiovia'); scena.salta = true; scena.trAp.azzera(); M.prepara(S.d.x, S.d.z); riprendi() }
     return b
   }))
 }

@@ -1,0 +1,33 @@
+// I gesti degli oggetti con il riconoscimento vero: un attore davanti alla finta fotocamera tira, beve, ruggisce,
+// e poi fa quello che NON deve contare (spinte coi bastoni, curve, mani al cielo). node prove/gesti.mjs (server acceso)
+import puppeteer from 'puppeteer-core'
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 400000, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+const p = await b.newPage(); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 0.5 })
+let n = 0; p.on('pageerror', (e) => { if (n++ < 3) console.log('ERR', e.stack.split('\n').slice(0, 4).join(' | ')) })
+const dormi = (ms) => new Promise((r) => setTimeout(r, ms))
+await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.schermo==='casa'", { timeout: 90000 }); await dormi(1000)
+await p.addScriptTag({ type: 'module', url: '/prove/attore.js' }); await p.waitForFunction('window.attore')
+await p.evaluate(() => { attore.posa(attore.POSE.dritto) }); p.evaluate(() => __s.avvia(__s.LEZIONI.find((l) => l.id === 'spigolo')))
+await p.waitForFunction("__s.S?.passo === 'sci'", { timeout: 90000 }); await p.evaluate(() => attore.posa({}))
+await p.waitForFunction("__s.S?.fase === 'scia'", { timeout: 90000 }); await dormi(1500)
+const esito = await p.evaluate(async () => {
+  const { Gesti } = await import('/src/gesti.js'), { BRACCIA } = await import('/src/sciatore.js'), righe = [], G = new Gesti()
+  let cerca = 'lancio', visti = [], letture = 0, ultima = null, serie = []
+  const ascolta = () => { const S = __s.S; if (S) { S.durata = 1e9; if (S.fase === 'pausa') document.getElementById('riprendi').click(); const m = S.m; if (m && m.t !== ultima) { ultima = m.t; letture++; serie.push([Math.round(m.t), +m.manoD.alta.toFixed(2), +m.manoS.alta.toFixed(2)]); const g = G.leggi(m, cerca); if (g) visti.push(g) } } requestAnimationFrame(ascolta) }; ascolta()
+  const dormi = (ms) => new Promise((r) => setTimeout(r, ms)), brac = (o) => ({ ...BRACCIA, ...o }), sp = (v) => [-v[0], v[1], v[2]], solo = (l, a, b) => brac(l === 'D' ? { sopraD: a, sottoD: b } : { sopraS: sp(a), sottoS: sp(b) })
+  const prova = async (nome, che, atteso, fai, volte = 4) => { cerca = che; G.azzera(); let ok = 0; const note = []; for (let i = 0; i < volte; i++) { visti = []; serie = []; await fai(i); await dormi(500); const n = visti.length; if (atteso ? n === 1 : n === 0) ok++; else note.push(`${n}: ${serie.filter((_, k) => k % 3 === 0).slice(-22).map((q) => q.slice(1).join('/')).join(' ')}`); attore.posa({}); await dormi(700) } righe.push([ok >= volte - (atteso ? 1 : 0), `${nome} · ${ok}/${volte}`, note.slice(0, 1).join('')]) }
+  const lancio = (l) => async () => { attore.posa({ braccia: solo(l, [0.75, 0.4, -0.35], [0.1, 0.97, -0.2]) }); await dormi(520); attore.subito({ braccia: solo(l, [0.6, 0.35, 0.5], [0.05, 0.6, 0.8]) }); await dormi(70); attore.subito({ braccia: solo(l, [0.3, 0.0, 0.95], [0, -0.1, 1]) }); await dormi(70); attore.subito({ braccia: solo(l, [0.12, -0.6, 0.8], [0, -0.65, 0.75]) }) }
+  await prova('tira con la destra', 'lancio', true, lancio('D')); await prova('tira con la sinistra', 'lancio', true, lancio('S'))
+  await prova('beve (mano alla bocca)', 'sorso', true, async () => { attore.posa({ braccia: solo('D', [0.35, -0.5, 0.79], [-0.7, 0.7, -0.1]) }); await dormi(900) })
+  await prova('ruggisce (braccia larghe in alto)', 'ruggito', true, async () => { attore.posa({ braccia: { sopraS: [-0.95, 0.2, 0.1], sottoS: [-0.45, 0.88, 0.1], sopraD: [0.95, 0.2, 0.1], sottoD: [0.45, 0.88, 0.1] } }); await dormi(900) })
+  const spinta = async () => { for (let k = 0; k < 2; k++) { attore.posa({ bustoAvanti: 12, braccia: { sopraS: [-0.3, -0.2, 0.93], sottoS: [0, 0.5, 0.86], sopraD: [0.3, -0.2, 0.93], sottoD: [0, 0.5, 0.86] } }); await dormi(420); attore.posa({ bustoAvanti: 40, braccia: { sopraS: [-0.2, -0.85, -0.5], sottoS: [0, -0.7, -0.7], sopraD: [0.2, -0.85, -0.5], sottoD: [0, -0.7, -0.7] } }); await dormi(380) } }
+  const curve = async () => { for (const s of [1, -1, 1]) { attore.posa({ spigolo: 28 * s, angolazione: 18 * s, giroSpalle: 12 * s }); await dormi(480) } }
+  const pianta = async () => { for (const l of ['D', 'S']) { attore.posa({ braccia: solo(l, [0.25, -0.5, 0.83], [0, 0.25, 0.97]) }); await dormi(260); attore.posa({}); await dormi(260) } }
+  for (const c of ['lancio', 'sorso', 'ruggito']) { await prova(`spinte coi bastoni ≠ ${c}`, c, false, spinta, 3); await prova(`curve ≠ ${c}`, c, false, curve, 3) }
+  await prova('puntare un bastone ≠ lancio', 'lancio', false, pianta, 3)
+  await prova('mani al cielo (pausa) ≠ lancio', 'lancio', false, async () => { attore.posa({ braccia: { sopraS: [-0.25, 0.97, 0.05], sottoS: [-0.05, 1, 0], sopraD: [0.25, 0.97, 0.05], sottoD: [0.05, 1, 0] } }); await dormi(700) }, 3)
+  await prova('aggiustarsi la maschera e riabbassare piano ≠ lancio', 'lancio', false, async () => { attore.posa({ braccia: solo('D', [0.4, -0.5, 0.75], [-0.4, 0.9, 0.1]) }); await dormi(700); for (let k = 1; k <= 8; k++) { const u = k / 8; attore.posa({ braccia: solo('D', [0.4 - 0.2 * u, -0.5 - 0.3 * u, 0.75 - 0.25 * u], [-0.4 + 0.4 * u, 0.9 - 1.1 * u, 0.1 + 0.85 * u]) }); await dormi(110) } }, 3)
+  return { righe, letture }
+})
+for (const [ok, t, nota] of esito.righe) console.log(ok ? 'ok ' : 'NO ', t, nota); const no = esito.righe.filter((r) => !r[0]).length; console.log(`${esito.letture} letture del corpo · ${no ? `DA SISTEMARE: ${no}` : 'TUTTO BENE'}`)
+await b.close(); process.exit(no ? 1 : 0)

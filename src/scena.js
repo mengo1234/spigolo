@@ -120,10 +120,11 @@ export class Scena {
     const fx = Math.sin(this.yaw), fz = -Math.cos(this.yaw), die = (this.verticale ? 5.6 : 4.9) - 0.6 * p.uovo, alt = (this.verticale ? 2.3 : 1.9) - 0.22 * p.uovo /* a uovo la camera si abbassa con te */
     const avanti = (M.altezza(x + fx * 14, z + fz * 14) - suolo) / 14
     this.pendio = this.salta || this.pendio === undefined ? avanti : this.pendio + (avanti - this.pendio) * (1 - Math.exp(-dt * 2.2))
-    const fov = (this.verticale ? 60 : 46) + Math.max(0, d.v - 8) * 0.8
+    const fov = (this.verticale ? 60 : 46) + Math.max(0, d.v - 8) * 0.8 + (d.turbo ?? 0) * 12 // la pedana allarga il mondo
     if (Math.abs(fov - this.c.fov) > 0.05) { this.c.fov += (fov - this.c.fov) * (1 - Math.exp(-dt * 3)); this.c.updateProjectionMatrix() }
     const px = x - fx * die, pz = z - fz * die, m = limita(this.pendio, -0.6, 0.35)
     const pos = V(px, Math.max(quota - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira = V(x + fx * 5, quota + 5 * m + (this.verticale ? 0.75 : 1.05), z + fz * 5)
+    d.regia?.(pos, mira) // valanga e botti spostano la camera (giochi.js)
     this.inquadra(pos, mira, dt, 9, d.spigolo * -0.0016)
   }
 
