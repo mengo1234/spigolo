@@ -123,8 +123,8 @@ class Edificio {
     this.R.updateWorldMatrix(true, false); const e = this.inv.copy(this.R.matrixWorld).invert().elements, X = e[0] * x + e[8] * z + e[12], Z = e[2] * x + e[10] * z + e[14], b = this.box, q = Math.hypot(Math.max(b[0] - X, 0, X - b[3]), Math.max(b[2] - Z, 0, Z - b[5]))
     if (!this.fini && q < ADESSO.chiedi) this.chiediFini()
     else if (this.fini && q > ADESSO.butta) { for (const o of this.celle) { this.R.remove(o); o.geometry.dispose() } this.celle = []; this.fini = null }
-    if (!this.celle.length || (Math.hypot(X - this.cx, Z - this.cz) < 0.4 && this.quante === this.celle.length)) return
-    this.cx = X; this.cz = Z; this.quante = this.celle.length; let resto = ADESSO.tetto
+    if (!this.celle.length || (Math.hypot(X - this.cx, Z - this.cz) < 0.4 && this.quante === this.celle.length && this.livello === ADESSO.nome)) return
+    this.cx = X; this.cz = Z; this.quante = this.celle.length; this.livello = ADESSO.nome; let resto = ADESSO.tetto
     for (const o of this.celle) { const c = o.userData; c.w = Math.hypot(Math.max(Math.abs(X - c.x) - c.r, 0), Math.max(Math.abs(Z - c.z) - c.r, 0)) }
     for (const o of this.celle.sort((a, b) => a.userData.w - b.userData.w)) { const c = o.userData; o.visible = c.w < (c.minuti ? ADESSO.minuti : ADESSO.grossi) && resto > 0; if (o.visible) resto -= c.tri }
   }

@@ -15,11 +15,11 @@ const ORDINE = Object.keys(LIVELLI), N = globalThis.navigator ?? {}, puntatore =
 export const TELEFONO = /Android|iPhone|iPad|Mobile/i.test(N.userAgent ?? '') || (puntatore('(pointer: coarse)') && !puntatore('(any-pointer: fine)'))
 const chiesto = () => globalThis.location && new URLSearchParams(globalThis.location.search).get('edifici') // ?edifici=ultra: per le prove
 const daSolo = () => (TELEFONO ? ((N.deviceMemory ?? 8) <= 4 || (N.hardwareConcurrency ?? 8) <= 4 ? 'leggera' : 'media') : 'alta')
-// Se c'è src/qualita.js comanda lui; finché non c'è, si indovina dal telefono o dal PC
+// Se c'è src/qualita.js comanda lui, anche mentre si gioca; finché non c'è, si indovina dal telefono o dal PC
 const Q = Object.values(import.meta.glob('./qualita.js', { eager: true }))[0], qualita = Q?.qualita ?? Q?.default
-const nome = (v) => (typeof v === 'string' ? v : v?.livello ?? v?.nome)
+const nome = (v) => (typeof v === 'string' ? v : v?.nome) // qualita.nome: leggera, media, alta, ultra
 const scegli = (v) => { const n = chiesto() ?? nome(v); const k = LIVELLI[n] ? n : daSolo(); return TELEFONO && !chiesto() && ORDINE.indexOf(k) > 1 ? 'media' : k }
-/** I numeri in uso adesso. Le distanze cambiano subito, il lato dei fogli e degli specchi resta quello dell'avvio. */
+/** I numeri in uso adesso. Le distanze cambiano subito, il lato dei fogli resta quello dell'avvio. */
 export const ADESSO = { nome: scegli(qualita), ...LIVELLI[scegli(qualita)] }
-export function livello(v) { const n = scegli(v), { trame, specchio, filtro } = ADESSO; Object.assign(ADESSO, LIVELLI[n], { nome: n, trame, specchio, filtro }) }
+export function livello(v) { const n = scegli(v), { trame, filtro } = ADESSO; Object.assign(ADESSO, LIVELLI[n], { nome: n, trame, filtro }) }
 qualita?.suCambio?.(() => livello(qualita))
