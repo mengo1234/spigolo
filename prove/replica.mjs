@@ -1,0 +1,62 @@
+// node prove/replica.mjs  → ripassa le registrazioni (prove/registrazioni) nella lettura del corpo, com'è nel gioco. Niente
+// telecamera né scheda grafica: stesso risultato a ogni giro, in pochi secondi. Il ritardo della macchina è finto e fisso (60 ms
+// dallo scatto alla lettura), quindi qui si vede solo quello che aggiungono, o tolgono, i filtri.
+// Per confrontare: CARTELLA=altre registrazioni  TUBO=altra catena  RITARDO=ms  node prove/replica.mjs
+import { existsSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+import { leggiNastro } from './nastri.mjs'
+import { COPIONI, INIZIO } from './copioni.mjs'
+import * as K from './conti.mjs'
+const dir = process.env.CARTELLA ?? 'prove/registrazioni', ritardo = +(process.env.RITARDO ?? 60), M = await import(pathToFileURL(process.env.TUBO ?? 'prove/tubo.mjs')), breve = process.argv.includes('breve')
+const file = (n) => `${dir}/${n.replaceAll(' ', '_').replace('±', '')}.gz`, tutti = {}
+const fai = (n) => (tutti[n] ??= existsSync(file(n)) ? (() => { const T = leggiNastro(file(n)); return { T, ...K.replica(T, M, { ritardo }) } })() : null)
+let no = 0; const R = {}
+const riga = (n, testo, ok = true) => { if (!ok) no++; console.log(`${ok ? '   ' : 'NO '}${n.padEnd(26)}${testo}`) }
+const PIEGA = [(m) => m.piegaPosa ?? (m.piegaS + m.piegaD) / 2, (v) => (v.piegaS + v.piegaD) / 2], INCLINA = [(m) => m.gambe, (v) => v.gambe]
+const confronta = (n, [f, g], da = INIZIO + 600, fino = 1e9) => { const r = fai(n); if (!r) return null; return K.sfasamento(r.T.righe.map((q) => [q.t, g(q.vero)]), r.out.map(([t, m]) => [t, f(m)]), da, fino) }
+console.log(`Movimento continuo (ritardo della macchina: ${ritardo} ms)`)
+for (const [n, q, L, C] of [['piega ±22', PIEGA, 45, 0.97], ['piega ±6', PIEGA, 60, 0.95], ['piega ±3', PIEGA, 80, 0.88], ['inclina ±22', INCLINA, 45, 0.98], ['inclina ±8', INCLINA, 45, 0.97], ['inclina ±3', INCLINA, 60, 0.95]]) {
+  const s = confronta(n, q); if (s) { R[n] = s; riga(n, `ritardo ${String(s.L).padStart(4)} ms   somiglianza ${s.c.toFixed(3)}   ampiezza ×${s.guadagno.toFixed(2)}`, Math.abs(s.L) <= L && s.c >= C) }
+}
+console.log('Scatti di pochi gradi: quando si vede metà del movimento, rispetto a quando l’hai fatto')
+for (const [n, [f, g], tetto] of [['scatti piega', PIEGA, 110], ['scatti inclina', INCLINA, 90]]) {
+  const r = fai(n); if (!r) continue
+  const vero = r.T.righe.map((q) => [q.t, g(q.vero)]), visto = r.out.map(([t, m]) => [t, f(m)]), tempi = [], oltre = []
+  for (let k = 1; k < 12; k++) {
+    const t0 = INIZIO + k * 1050, prima = K.a(vero, t0 - 50), dopo = K.a(vero, t0 + 400), d = dopo - prima, met = (S, da, a) => { const p = K.medio(S, t0 - 200, t0), q = K.medio(S, t0 + 500, t0 + 950); for (const [t, v] of S) if (t > t0 - 40 && t < t0 + 700 && (v - (p + q) / 2) * d > 0) return [t, p, q]; return [t0 + 700, p, q] }
+    const [tv] = met(vero), [tm, p, q] = met(visto); tempi.push(tm - tv); oltre.push(Math.max(...visto.filter(([t]) => t > t0 && t < t0 + 500).map(([, v]) => (v - q) * Math.sign(d))) / Math.abs(q - p))
+  }
+  tempi.sort((a, b) => a - b); R[n] = tempi; riga(n, `mediana ${tempi[5].toFixed(0)} ms   da ${tempi[0].toFixed(0)} a ${tempi.at(-1).toFixed(0)}   sorpasso medio ${(K.media(oltre) * 100).toFixed(0)}%`, tempi[5] <= tetto)
+}
+{ const r = fai('fermo'); if (r) { // il tremolio che si vede: scarto e salto fra un quadro e l'altro
+  const o = r.out.filter(([t]) => t > INIZIO + 800), d = (f) => K.dev(o.map(([, m]) => f(m))), s = (f) => Math.sqrt(K.media(o.slice(1).map(([, m], i) => (f(m) - f(o[i][1])) ** 2)))
+  console.log('Da fermo: tremolio in gradi (fra parentesi il salto fra un quadro e il successivo)')
+  for (const [n, f, t] of [['ginocchia', PIEGA[0], 0.9], ['inclinazione gambe', INCLINA[0], 0.2], ['busto avanti', (m) => m.bustoAvanti, 1.5], ['braccia', (m) => m.braccia.sottoS[1] * 57.3, 3], ['testa', (m) => m.testaGiro, 1], ['peso (centesimi)', (m) => m.caricoD * 100, 1.5]]) riga(n, `${d(f).toFixed(2)} (${s(f).toFixed(2)})`, d(f) <= t)
+} }
+if (!breve) {
+  console.log('Precisione: errore medio nelle posizioni tenute, in gradi (fra parentesi quanto si sbaglia sempre dalla stessa parte)')
+  const tenute = {}
+  for (const n of ['gradi di piega', 'busto avanti', 'curve ferme', 'un piede']) {
+    const r = fai(n); if (!r) continue
+    for (let i = 24; i < r.T.righe.length; i++) {
+      const q = r.T.righe[i], p = r.T.righe[i - 20]?.vero, v = q.vero; if (q.t < INIZIO || !p || ['piegaS', 'piegaD', 'gambe', 'busto', 'bustoAvanti'].some((k) => Math.abs(p[k] - v[k]) > 0.02)) continue
+      const m = r.misure.find(([t]) => t === q.t)?.[1]; if (!m) continue
+      for (const [k, e] of [['ginocchio S', m.piegaS - v.piegaS], ['ginocchio D', m.piegaD - v.piegaD], ['gambe di lato', m.gambe - v.gambe], ['peso (centesimi)', (m.caricoD - v.carico) * 100]]) if (n !== 'un piede' || k[0] !== 'p') (tenute[k] ??= []).push(e)
+    }
+  }
+  for (const [k, v] of Object.entries(tenute)) riga(k, `${K.media(v.map(Math.abs)).toFixed(1)} (${K.media(v).toFixed(1)})`, K.media(v.map(Math.abs)) < 8)
+  console.log('Gesti e casi difficili')
+  { const r = fai('un piede'); if (r) { const pose = new Function('t', COPIONI['un piede'].copione); let giusti = 0, tanti = 0, falsi = 0, fermi = 0
+    for (const [t, m] of r.misure) { if (!m || t < INIZIO) continue; const a = pose(t / 1000), b = pose(t / 1000 - 0.15), S = a.alzaS ?? 0, D = a.alzaD ?? 0; if (S !== b.alzaS || D !== b.alzaD) continue; if (Math.max(S, D) > 0.1) { tanti++; if (S ? m.alzaS > 0.03 && m.caricoD > 0.75 : m.alzaD > 0.03 && m.caricoD < 0.25) giusti++ } else if (!S && !D) { fermi++; if (m.alzaS || m.alzaD) falsi++ } }
+    riga('un piede alzato', `riconosciuto ${giusti}/${tanti}, per sbaglio ${falsi}/${fermi}`, giusti > tanti * 0.95 && !falsi) } }
+  { const r = fai('salto'); if (r) { const { Salto } = await import('../src/salto.js'), c = r.corpo, j = new Salto(c.dritto); let n = 0; for (const [t, m, l] of r.misure) if (l && t > INIZIO && j.passo(c.grezze(l), t) === 'stacco') n++; riga('salti veri', `${n} su 4`, n === 4) } }
+  { const r = fai('piega ±22'); if (r) { const { Salto } = await import('../src/salto.js'), c = r.corpo, j = new Salto(c.dritto); let n = 0; for (const [t, m, l] of r.misure) if (l && t > INIZIO && j.passo(c.grezze(l), t) === 'stacco') n++; riga('piegarsi non è un salto', `${n}`, n === 0) } }
+  { const r = fai('copre e torna'); if (r) { const k = r.misure.filter(([t]) => t > INIZIO + 3000 && t < INIZIO + 6000), altro = k.filter(([, m]) => m).length, torna = r.misure.find(([t, m]) => t > INIZIO + 6300 && m)?.[0]; riga('esci, c’è un altro dietro', `lo segue in ${altro}/${k.length} letture; ti ritrova ${torna - INIZIO - 6600 > 0 ? Math.round(torna - INIZIO - 6600) + ' ms dopo che sei al tuo posto' : 'mentre rientri'}`, !altro && torna < INIZIO + 7600) } }
+  console.log('Corpi e riprese diversi: ±6° di ginocchia, ±8 di spigolo, poi tutto insieme')
+  for (const n of ['misto', 'misto 60', 'bambino', 'alto e largo', 'a 2 metri', 'a 4 metri', 'di sbieco', 'buio', 'vestiti larghi', 'telefono a terra']) {
+    const r = fai(n); if (!r) continue
+    const p = confronta(n, PIEGA, INIZIO + 500, INIZIO + 4000), i = confronta(n, INCLINA, INIZIO + 8500, INIZIO + 12000), T = r.T.righe.map((q) => [q.t, PIEGA[1](q.vero)]), I = r.T.righe.map((q) => [q.t, q.vero.gambe]), o = r.out.filter(([t]) => t > INIZIO + 500 && t < INIZIO + 15900), e = (S, f) => Math.sqrt(K.media(o.map(([t, m]) => (f(m) - K.a(S, t)) ** 2)))
+    riga(n, `ginocchia ${String(p.L).padStart(4)} ms ${p.c.toFixed(2)}   gambe ${String(i.L).padStart(4)} ms ${i.c.toFixed(2)}   errore sullo schermo: ginocchia ${e(T, PIEGA[0]).toFixed(1)}°  gambe ${e(I, INCLINA[0]).toFixed(1)}°`, p.c > 0.7 && i.c > 0.9)
+  }
+}
+console.log(no ? `DA SISTEMARE: ${no}` : 'TUTTO BENE'); process.exit(no ? 1 : 0)

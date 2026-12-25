@@ -3,7 +3,8 @@ export class Posa {
   constructor({ suPosa, suStato }) {
     this.suPosa = suPosa; this.suStato = suStato ?? (() => {})
     this.video = Object.assign(document.createElement('video'), { playsInline: true, muted: true })
-    this.attiva = false; this.inVolo = false; this.ms = 0; this.fps = 0; this.modello = null; this.lenti = 0
+    this.attiva = false; this.inVolo = false; this.ms = 0; this.fps = 0; this.modello = null; this.via = ''
+    this.tappe = { arrivo: 0, lettura: 0, ritorno: 0 }; this.camera = 0
   }
 
   /** Il motore si può avviare una volta sola per worker: ogni modello (o ripiego sul processore) ne usa uno nuovo. */
@@ -12,10 +13,10 @@ export class Posa {
       const w = new Worker(new URL('./posa.worker.js', import.meta.url), { type: 'module' })
       w.onmessage = ({ data }) => {
         if (data.tipo === 'pronto') {
-          this.worker?.terminate(); this.worker = w; this.modello = data.modello; this.delegato = data.delegato; this.inVolo = false; this.ms = 0; this.suStato(data); si(data)
+          this.worker?.terminate(); this.worker = w; this.modello = data.modello; this.delegato = data.delegato; this.inVolo = false; this.ms = 0; this.via = ''; this.collega(); this.suStato(data); si(data)
         } else if (data.tipo === 'errore') { console.warn('[posa]', data.testo); w.terminate(); no(new Error('modello')) }
         else if (data.tipo === 'avviso') console.warn('[posa]', data.testo)
-        else if (w === this.worker) { this.inVolo = false; if (data.tipo === 'posa') { this.ricevi(data); this.spedisci() } }
+        else if (w === this.worker) { this.inVolo = false; if (data.tipo === 'posa') { this.ricevi(data); this.spedisci() } else if (data.tipo === 'storta') this.ripiega() }
       }
       w.onerror = (e) => { console.warn('[posa]', e.message); w.terminate(); no(new Error('worker')) }
       w.postMessage({ tipo: 'carica', modello, delegato, base: new URL(import.meta.env.BASE_URL, location.href).href })
@@ -28,10 +29,23 @@ export class Posa {
   }
 
   ricevi(d) {
-    this.ms = this.ms ? this.ms * 0.9 + d.ms * 0.1 : d.ms
+    d.t = d.scatto - performance.timeOrigin
+    if (this.via === 'diretta' && this.coricato(d)) return
+    const ora = performance.now(), T = this.tappe, m = (k, v) => { T[k] = T[k] ? T[k] * 0.9 + v * 0.1 : v }
+    m('arrivo', d.inizio - d.scatto); m('lettura', d.ms); m('ritorno', ora + performance.timeOrigin - d.fine)
+    this.ms = T.lettura
     if (this.ultimo) this.fps = this.fps * 0.9 + (1000 / Math.max(1, d.t - this.ultimo)) * 0.1
     this.ultimo = d.t
     if (this.attiva) this.suPosa(d)
+  }
+
+  /** Se la via diretta desse immagini girate su un fianco, il corpo sembrerebbe sdraiato fin dalle prime letture: si cambia via. */
+  coricato(d) {
+    if (this.provate > 12 || !d.punti) return false
+    const p = d.punti, x = (p[11].x + p[12].x - p[23].x - p[24].x) * d.aspetto, y = p[11].y + p[12].y - p[23].y - p[24].y
+    this.provate++; this.sdraiate = Math.abs(x) > Math.abs(y) * 1.5 ? this.sdraiate + 1 : 0
+    if (this.sdraiate < 8) return false
+    this.ripiega(); return true
   }
 
   async accendi(lato = 'user') {
@@ -42,18 +56,31 @@ export class Posa {
     })
     this.video.srcObject = this.flusso
     await this.video.play()
-    this.attiva = true
-    this.ciclo()
+    this.attiva = true; this.ultimo = null; this.fps = 0
+    this.collega(); this.ciclo()
   }
+
+  /** La via diretta: le immagini vanno dalla fotocamera al riconoscimento senza aspettare la pagina, che intanto disegna. */
+  collega() {
+    if (this.via || !this.worker || !this.flusso || this.senzaDiretta || typeof MediaStreamTrackProcessor === 'undefined') return
+    try {
+      const { readable } = new MediaStreamTrackProcessor({ track: this.flusso.getVideoTracks()[0], maxBufferSize: 1 })
+      this.worker.postMessage({ tipo: 'flusso', immagini: readable }, [readable])
+      this.via = 'diretta'; this.provate = this.sdraiate = 0; this.ultimo = null
+      clearTimeout(this.guardia); this.guardia = setTimeout(() => { if (this.via === 'diretta' && !this.ultimo && this.attiva) this.ripiega() }, 2500) // non arriva niente: si torna alla via di prima
+    } catch (e) { console.warn('[posa]', e?.message ?? e); this.senzaDiretta = true }
+  }
+  /** Si torna a fotografare il video dalla pagina. */
+  ripiega() { console.warn('[posa] via diretta non adatta'); this.senzaDiretta = true; this.via = ''; this.inVolo = false; this.worker?.postMessage({ tipo: 'basta' }); this.spedisci() }
 
   /** Manda al riconoscimento il fotogramma più fresco, appena è libero. */
   async spedisci() {
-    if (!this.attiva || !this.worker || this.inVolo || !this.fresco || this.video.readyState < 2) return
+    if (this.via || !this.attiva || !this.worker || this.inVolo || !this.fresco || this.video.readyState < 2) return
     this.inVolo = true; this.fresco = false
-    const t = this.tSpedito = Math.max(this.preso, (this.tSpedito ?? 0) + 1) // il modello vuole tempi sempre crescenti
+    const scatto = this.preso + performance.timeOrigin
     try {
       const immagine = await createImageBitmap(this.video)
-      this.worker.postMessage({ tipo: 'fotogramma', immagine, t }, [immagine])
+      this.worker.postMessage({ tipo: 'fotogramma', immagine, scatto }, [immagine])
     } catch { this.inVolo = false }
   }
 
@@ -63,12 +90,30 @@ export class Posa {
       if (!this.attiva || giro !== this.giro) return
       // Se il telefono lo dice, si conta da quando la fotocamera ha scattato: la previsione recupera anche quel ritardo.
       const ora = performance.now(), scatto = info?.captureTime
-      this.preso = scatto > ora - 250 && scatto <= ora ? scatto : ora; this.fresco = true
+      const buono = scatto > ora - 250 && scatto <= ora
+      this.preso = buono ? scatto : ora; this.fresco = true
+      if (this.visto) this.camera = this.camera * 0.95 + 0.05 * 1000 / Math.max(4, ora - this.visto); this.visto = ora
+      // Alla via diretta serve sapere a che ora corrispondono i tempi scritti nelle immagini.
+      if (buono && this.via && info.mediaTime !== undefined) this.worker.postMessage({ tipo: 'scarto', scarto: performance.timeOrigin + scatto - info.mediaTime * 1000 })
       this.spedisci(); prossimo()
     }
     const prossimo = () => this.video.requestVideoFrameCallback ? this.video.requestVideoFrameCallback(passo) : requestAnimationFrame(passo)
     prossimo()
   }
 
-  spegni() { this.attiva = false; this.flusso?.getTracks().forEach((t) => t.stop()); this.flusso = null; this.video.srcObject = null }
+  /** Il riconoscimento sta seguendo un'altra persona: dimentica e cerca da capo. */
+  daCapo() { this.worker?.postMessage({ tipo: 'daCapo' }) }
+
+  /** Posa più breve, per le immagini mosse: metà tempo e doppia sensibilità. Solo a richiesta, dalla prova del ritardo. */
+  puoAccorciare() { const t = this.flusso?.getVideoTracks()[0], c = t?.getCapabilities?.() ?? {}, s = t?.getSettings() ?? {}; return !!(c.exposureMode?.includes('manual') && c.exposureTime && c.iso && s.exposureTime && s.iso) }
+  async accorcia(si) {
+    const t = this.flusso?.getVideoTracks()[0]; if (!t) return false
+    try {
+      if (!si) { await t.applyConstraints({ advanced: [{ exposureMode: 'continuous' }] }); return false }
+      const c = t.getCapabilities(), s = t.getSettings()
+      await t.applyConstraints({ advanced: [{ exposureMode: 'manual', exposureTime: Math.max(c.exposureTime.min, s.exposureTime / 2), iso: Math.min(c.iso.max, s.iso * 2) }] }); return true
+    } catch (e) { console.warn('[posa]', e?.message ?? e); return !si }
+  }
+
+  spegni() { this.attiva = false; this.via = ''; clearTimeout(this.guardia); this.worker?.postMessage({ tipo: 'basta' }); this.flusso?.getTracks().forEach((t) => t.stop()); this.flusso = null; this.video.srcObject = null }
 }
