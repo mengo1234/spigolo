@@ -97,15 +97,20 @@ function posa(P, presa, u, specchio) {
     rot(qa, o + 18).multiply(qb.setFromAxisAngle(Y, l === 'L' ? -.28 : .28)); const c = I[l + '_Calf'] * 4, f = I[l + '_Foot'] * 4; qb.set(P.R[c], P.R[c + 1], P.R[c + 2], P.R[c + 3]).invert().multiply(qa); q[f] = qb.x; q[f + 1] = qb.y; q[f + 2] = qb.z; q[f + 3] = qb.w
   }
 }
+const ARTI = []; for (const l of ['L', 'R']) ARTI.push([I[l + '_UpperArm'], I[l + '_Forearm'], I[l + '_Hand'], .05, .04], [I[l + '_Thigh'], I[l + '_Calf'], I[l + '_Foot'], .065, .075])
 const OSSA = []; for (const l of ['L', 'R']) for (const o of ['Clavicle', 'UpperArm', 'Forearm', 'Hand', 'Thigh', 'Calf', 'Foot']) OSSA.push(l + '_' + o)
+/** Verso dove punta la testa nella prima chiave, attorno a y e rispetto a dove guarderà in piedi: chi arriva da una caduta vera ci si allinea prima di alzarsi. */
+export function versoTesta(c, avanti) { chiave(PRESE[avanti > 0 ? 'prono' : 'supino'], 0); if (caso(c.seme * 5.3) > .5) specchia(); vb.set(0, 1, 0).applyQuaternion(rot(qa, 7)); return Math.atan2(vb.x, vb.z) }
 /** Chi è steso comincia ad alzarsi: c = Corpo (movimenti.js), avanti = 1 se è caduto a faccia in giù, -1 se è sulla schiena. Da qui ci pensa quadro(); finito, c.leva torna null. */
 export function rialzati(c, avanti) {
   const P = c.posa, p = PRESE[avanti > 0 ? 'prono' : 'supino'], specchio = caso(c.seme * 5.3) > .5, da = new Float32Array(P.q), piega = P.piega, alza = (c.alza || 0)
   // dove finirà in piedi: il bacino di adesso deve combaciare col bacino della prima chiave
   chiave(p, 0); if (specchio) specchia(); qa.setFromAxisAngle(va.set(1, 0, 0), piega); vb.set(P.P[0], P.P[1], P.P[2]).applyQuaternion(qa); const x0 = vb.x, y0 = vb.y + alza, z0 = vb.z, px = Z[0], pz = Z[2], co = Math.cos(c.giro), si = Math.sin(c.giro), dx = (x0 - px) * c.k, dz = (z0 - pz) * c.k
-  qb.set(da[0], da[1], da[2], da[3]); qa.multiply(qb); da[0] = qa.x; da[1] = qa.y; da[2] = qa.z; da[3] = qa.w
-  c.x += dx * co + dz * si; c.z += -dx * si + dz * co; const y = c.suolo ? c.suolo(c.x, c.z) : c.y, z = pz * c.k, yb = c.suolo ? c.suolo(c.x + Math.sin(c.giro) * z, c.z + Math.cos(c.giro) * z) : y, dy = (y0 * c.k + c.y - yb) / c.k; c.y = y
-  c.leva = { p, specchio, t: 0, T: p.T * ((avanti > 0 ? .80 : .98) + .16 * caso(c.seme * 2.9)), da, x: px, y: Math.max(.125, dy), z: pz, pend: Math.max(-.45, Math.min(.45, Math.atan2(y - yb, z || 1))) }; c.alza = 0; c.crollo = 0; P.piega = 0; c.nuovo = true
+  qb.set(da[0], da[1], da[2], da[3]); qa.multiply(qb)
+  const yp = c.y; c.x += dx * co + dz * si; c.z += -dx * si + dz * co; const y = c.suolo ? c.suolo(c.x, c.z) : c.y, z = pz * c.k, yb = c.suolo ? c.suolo(c.x + Math.sin(c.giro) * z, c.z + Math.cos(c.giro) * z) : y; c.y = y
+  // il pendio lo mette P.piega (vedi levata): qui si toglie, se no conterebbe due volte
+  const pend = Math.max(-.45, Math.min(.45, Math.abs(z) > .05 ? Math.atan((y - yb) / z) : 0)); qb.setFromAxisAngle(va.set(1, 0, 0), -pend); qa.premultiply(qb); da[0] = qa.x; da[1] = qa.y; da[2] = qa.z; da[3] = qa.w; vb.set(px, (y0 * c.k + yp - y) / c.k, pz).applyQuaternion(qb)
+  c.leva = { p, specchio, t: 0, T: p.T * ((avanti > 0 ? .80 : .98) + .16 * caso(c.seme * 2.9)), da, x: vb.x, y: vb.y, z: vb.z, pend }; c.alza = 0; c.crollo = 0; P.piega = 0; c.nuovo = true
 }
 const caso = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
 let sotto = null
@@ -113,8 +118,12 @@ let sotto = null
 export function levata(c, dt) {
   const P = c.posa, l = c.leva, q = P.q; l.t += dt; const u = l.t / l.T; if (u >= 1) { c.leva = null; P.piega = 0; return }
   sotto ??= new Float32Array(q.length); sotto.set(q); const bx = P.bx, by = P.by, bz = P.bz; posa(P, l.p, u, l.specchio)
-  const prima = 1 - liscio(0, .16, u), dopo = liscio(.80, 1, u), mischia = (a, k) => { for (let i = 0; i < q.length; i += 4) { const g = q[i] * a[i] + q[i + 1] * a[i + 1] + q[i + 2] * a[i + 2] + q[i + 3] * a[i + 3] < 0 ? -k : k; let n = 0; for (let j = 0; j < 4; j++) { q[i + j] = q[i + j] * (1 - k) + a[i + j] * g; n += q[i + j] ** 2 } n = 1 / Math.sqrt(n || 1); for (let j = 0; j < 4; j++) q[i + j] *= n } }
+  const prima = 1 - liscio(0, .24, u), dopo = liscio(.80, 1, u), mischia = (a, k) => { for (let i = 0; i < q.length; i += 4) { const g = q[i] * a[i] + q[i + 1] * a[i + 1] + q[i + 2] * a[i + 2] + q[i + 3] * a[i + 3] < 0 ? -k : k; let n = 0; for (let j = 0; j < 4; j++) { q[i + j] = q[i + j] * (1 - k) + a[i + j] * g; n += q[i + j] ** 2 } n = 1 / Math.sqrt(n || 1); for (let j = 0; j < 4; j++) q[i + j] *= n } }
   if (prima > 0) { mischia(l.da, prima); P.bx += (l.x - P.r[0] - P.bx) * prima; P.by += (l.y - P.r[1] - P.by) * prima; P.bz += (l.z - P.r[2] - P.bz) * prima }
-  if (dopo > 0) { mischia(sotto, dopo); P.bx += (bx - P.bx) * dopo; P.by += (by - P.by) * dopo; P.bz += (bz - P.bz) * dopo }
+  // nel passaggio dalla posa di chi è steso, mani, gomiti, ginocchia e piedi restano sopra la neve
   P.piega = l.pend * (1 - liscio(.35, .85, u))
+  if (prima > 0) { P.avanti(); const p = P.P, cp = Math.cos(P.piega), sp = Math.sin(P.piega), cg = Math.cos(c.giro), sg = Math.sin(c.giro), f = liscio(0, .06, u)
+    const manca = (i, m) => { const x = p[i * 3], y = p[i * 3 + 1] * cp - p[i * 3 + 2] * sp, z = p[i * 3 + 1] * sp + p[i * 3 + 2] * cp, g = c.suolo ? (c.suolo(c.x + (x * cg + z * sg) * c.k, c.z + (-x * sg + z * cg) * c.k) - c.y) / c.k : 0; return Math.max(0, g + m - y) * f } // di quanto quel punto è sotto la neve vera
+    for (const [a, b, d, m, n] of ARTI) { const A = a * 3, B = b * 3, D = d * 3, e = manca(b, m), h = manca(d, n); if (e || h) P.due(a, b, d, p[D], p[D + 1] + h, p[D + 2], p[B] - (p[A] + p[D]) / 2, p[B + 1] - (p[A + 1] + p[D + 1]) / 2 + e * 3, p[B + 2] - (p[A + 2] + p[D + 2]) / 2) } }
+  if (dopo > 0) { mischia(sotto, dopo); P.bx += (bx - P.bx) * dopo; P.by += (by - P.by) * dopo; P.bz += (bz - P.bz) * dopo }
 }

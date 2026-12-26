@@ -1,0 +1,103 @@
+// Come cade una persona: quattordici punti con il loro peso (anche, vita, spalle, testa, gomiti, mani, ginocchia, caviglie) legati dalle ossa.
+// Non c'è una caduta scritta: le gambe cedono, le mani cercano terra, il busto arriva dopo, la neve frena. Ogni spinta, pendio e gradino dà la sua.
+// Finita la caduta il corpo resta com'è finito, respira, e da lì si rialza (rialzarsi.js).
+import { Matrix4, Quaternion, Vector3 } from 'three'
+import { INDICE as I } from './persone-corpo.js'
+import { versoTesta } from './rialzarsi.js'
+const AS = 0, AD = 1, VI = 2, SS = 3, SD = 4, TE = 5, GS = 6, GD = 7, MS = 8, MD = 9, KS = 10, KD = 11, CS = 12, CD = 13, N = 14, PASSO = 1 / 120
+const OSSO = ['L_Thigh', 'R_Thigh', 'Spine1', 'L_UpperArm', 'R_UpperArm', 'Head', 'L_Forearm', 'R_Forearm', 'L_Hand', 'R_Hand', 'L_Calf', 'R_Calf', 'L_Foot', 'R_Foot']
+const LEGGERO = [11, 11, 14, 9, 9, 5.5, 2.2, 2.2, 1.2, 1.2, 7, 7, 3.5, 3.5].map((m) => 1 / m), RAGGIO = [.115, .115, .115, .085, .085, .118, .05, .05, .04, .04, .065, .065, .075, .075]
+// ossa: lunghezza fissa. Il resto: [a, b, minimo, massimo] in parti della distanza a riposo, oppure in metri se il minimo è negativo
+const OSSA = [[AS, AD], [AS, VI], [AD, VI], [SS, SD], [SS, VI], [SD, VI], [SS, GS], [SD, GD], [GS, MS], [GD, MD], [AS, KS], [AD, KD], [KS, CS], [KD, CD]]
+const LIMITI = [[AS, SS, .80, 1.04], [AD, SD, .80, 1.04], [AS, SD, .82, 1.05], [AD, SS, .82, 1.05], [TE, SS, .84, 1.20], [TE, SD, .84, 1.20], [TE, VI, .90, 1.01], [KS, KD, -.17], [CS, CD, -.15], [MS, MD, -.15], [MS, VI, -.21], [MD, VI, -.21], [GS, VI, -.20], [GD, VI, -.20], [KS, SS, -.36], [KD, SD, -.36], [CS, AD, -.32], [CD, AS, -.32], [MS, TE, -.17], [MD, TE, -.17]]
+const caso = (n) => { const x = Math.sin(n * 91.7 + 47.3) * 43758.5453; return x - Math.floor(x) }, liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+const u = new Vector3(), v = new Vector3(), w = new Vector3(), M = new Matrix4(), qa = new Quaternion(), qb = new Quaternion(), qc = new Quaternion(), uno = new Quaternion()
+/** L'orientamento di un pezzo di busto: sinistra, destra e un punto sopra (o sotto, se verso = -1). */
+function telaio(q, p, s, d, alto, verso) {
+  u.set(p[s * 3] - p[d * 3], p[s * 3 + 1] - p[d * 3 + 1], p[s * 3 + 2] - p[d * 3 + 2]).normalize(); v.set(p[alto * 3] - (p[s * 3] + p[d * 3]) / 2, p[alto * 3 + 1] - (p[s * 3 + 1] + p[d * 3 + 1]) / 2, p[alto * 3 + 2] - (p[s * 3 + 2] + p[d * 3 + 2]) / 2).multiplyScalar(verso)
+  w.crossVectors(u, v).normalize(); v.crossVectors(w, u); return q.setFromRotationMatrix(M.makeBasis(u, v, w))
+}
+/** Una spinta che butta giù: (x, z) la direzione nel sistema del gruppo (non serve normalizzarla), forza in m/s presi dal corpo (1 = perde l'equilibrio, 3 = botta, 5+ = vola), alto = altezza del punto colpito in metri dai piedi, su = m/s verso l'alto.
+ *  Colpito dalle anche in su cade dalla parte dove va la botta; colpito alle gambe gli partono i piedi e cade dalla parte da cui arriva. Mette la caduta in c.cade; chi chiama fa `c.cade.avanti(c, dt, suolo)` a ogni quadro (la gente dei rifugi lo fa già in Persone.terra: lì basta p.fis.alto). */
+export function spingi(c, { x = 0, z = 1, forza = 2, alto = 1.2, su = 0, ostacoli = [] } = {}) { const l = Math.hypot(x, z) || 1; return c.cade = new Caduta(c, { vx: x / l * forza, vz: z / l * forza, vy: su, alto, ostacoli }) }
+export class Caduta {
+  /** c: Corpo in piedi (o seduto). vx, vz, vy: la spinta, nel gruppo. alto: a che altezza è arrivata (m), se si sa. scivola: partono i piedi e il busto resta indietro. ostacoli: [{ x, z, w, d, giro }]. */
+  constructor(c, { vx = 0, vz = 0, vy = 0, scivola = false, alto = null, ostacoli = [] } = {}) {
+    const P = c.posa, k = c.k, p = this.p = new Float64Array(N * 3), o = this.o = new Float64Array(N * 3), r = P.r, s = Math.sin(c.giro), q = Math.cos(c.giro); this.k = k; this.t = 0; this.resto = 0; this.a = 0; this.terra = 0; this.fermo = 0; this.ostacoli = ostacoli; this.seme = c.seme; this.colpo = 0; this.giro0 = c.giro
+    const l = Math.hypot(vx, vz) || 1; this.dx = vx / l; this.dz = vz / l; const pi = P.piega, cp = Math.cos(pi), sp = Math.sin(pi)
+    this.r = new Float64Array(N * 3)
+    for (let i = 0; i < N; i++) { const b = I[OSSO[i]] * 3, j = i * 3, testa = i === TE ? .09 : 0; let x = P.P[b], y = P.P[b + 1] + testa, z = P.P[b + 2]; { const y1 = y * cp - z * sp; z = y * sp + z * cp; y = y1 } p[j] = c.x + (x * q + z * s) * k; p[j + 1] = P.y + y * k; p[j + 2] = c.z + (-x * s + z * q) * k; this.r[j] = r[b]; this.r[j + 1] = r[b + 1] + testa; this.r[j + 2] = r[b + 2] }
+    const rip = (a, b) => Math.hypot(this.r[a * 3] - this.r[b * 3], this.r[a * 3 + 1] - this.r[b * 3 + 1], this.r[a * 3 + 2] - this.r[b * 3 + 2]) * k; this.L = OSSA.map(([a, b]) => rip(a, b)); this.G = LIMITI.map(([a, b, m, n]) => m < 0 ? [-m * k, 9] : [rip(a, b) * m, rip(a, b) * n]); this.gamba = (this.L[10] + this.L[12]); this.braccio = this.L[6] + this.L[8]
+    // la spinta prende il busto, i piedi restano indietro; chi scivola fa il contrario. Un filo di torsione, così nessuno cade dritto
+    const tor = (caso(c.seme * 3.1) - .5) * 1.6; for (let i = 0; i < N; i++) { const j = i * 3, h = Math.min(1.25, Math.max(0, (p[j + 1] - P.y) / (1.15 * k))), f = scivola ? 1.25 - 1.15 * h : alto == null ? .12 + .95 * h : Math.max(-.35, Math.min(1.7, .72 * (1 + ((p[j + 1] - P.y) / k - .95) * (alto / k - .95) / .26))), lato = ((p[j] - c.x) * q - (p[j + 2] - c.z) * s) / k; o[j] = p[j] - (vx * f + c.vx * (1 - f) * .5 - lato * s * tor) * PASSO; o[j + 1] = p[j + 1] - vy * PASSO; o[j + 2] = p[j + 2] - (vz * f + c.vz * (1 - f) * .5 - lato * q * tor) * PASSO }
+    this.dq = new Float32Array(P.q); this.db = [P.bx, P.by, P.bz]; this.qA = telaio(new Quaternion(), this.r, AS, AD, VI, 1).invert(); this.qB = telaio(new Quaternion(), this.r, SS, SD, VI, -1).invert(); this.piede = [0, 1].map((i) => c.piedi[i].g); this.scivola = scivola; P.piega = P.lato = 0; c.alza = 0
+  }
+  /** Una molla morbida: porta il punto i verso (x, y, z). */
+  tira(i, x, y, z, f) { const p = this.p, j = i * 3, h = f * PASSO * PASSO; p[j] += (x - p[j]) * h; p[j + 1] += (y - p[j + 1]) * h; p[j + 2] += (z - p[j + 2]) * h }
+  lega(a, b, min, max, forza = 1) { const p = this.p, A = a * 3, B = b * 3; const dx = p[B] - p[A], dy = p[B + 1] - p[A + 1], dz = p[B + 2] - p[A + 2], d = Math.hypot(dx, dy, dz) || 1e-6; if (d >= min && d <= max) return; const wa = LEGGERO[a], wb = LEGGERO[b], g = (d - (d < min ? min : max)) / d / (wa + wb) * forza; p[A] += dx * g * wa; p[A + 1] += dy * g * wa; p[A + 2] += dz * g * wa; p[B] -= dx * g * wb; p[B + 1] -= dy * g * wb; p[B + 2] -= dz * g * wb }
+  passo(suolo) {
+    const { p, o, k, t } = this, tono = this.a ? Math.max(.12, Math.exp(-(t - this.a) * 3.2)) : 1, g = 9.8 * PASSO * PASSO, fr = this.colpo > 3 ? .990 : .9985
+    for (let i = 0; i < N; i++) { const j = i * 3; for (let a = 0; a < 3; a++) { const x = p[j + a]; p[j + a] += (x - o[j + a]) * fr - (a === 1 ? g : 0); o[j + a] = x } }
+    // davanti al bacino e davanti al petto
+    telaio(qa, p, AS, AD, VI, 1); const fx = w.x, fy = w.y, fz = w.z; telaio(qb, p, SS, SD, VI, -1); const cx = w.x, cy = w.y, cz = w.z, prono = this.prono = cy < 0
+    // i riflessi: le mani vanno dove si sta per cadere, il mento rientra
+    if (tono > .15) { const f = tono * 95; for (const [m, s, l] of [[MS, SS, 1], [MD, SD, -1]]) { const S = s * 3, lx = p[SS * 3] - p[SD * 3], lz = p[SS * 3 + 2] - p[SD * 3 + 2], n = Math.hypot(lx, lz) || 1, x = p[S] + this.dx * .40 * k + lx / n * l * .10 * k, z = p[S + 2] + this.dz * .40 * k + lz / n * l * .10 * k; this.tira(m, x, Math.max(p[S + 1] - .42 * k, suolo(x, z) + .04 * k), z, f * liscio(.04, .22, t)) } this.tira(TE, p[TE * 3] + cx * .22, p[TE * 3 + 1] + cy * .22 + .04, p[TE * 3 + 2] + cz * .22, tono * 60) }
+    // le gambe cedono, una prima dell'altra; a terra si rilassano
+    const ced = this.a ? liscio(this.a, this.a + .9, t) : 0; for (const [a, c, s] of [[AS, CS, 0], [AD, CD, 1]]) { const pr = .03 + .13 * caso(this.seme * 2.3 + s), giu = 1 - (.40 + .14 * caso(this.seme * 7.7 + s)) * liscio(pr, pr + .42, t); this.lega(a, c, .36 * this.gamba, this.gamba * Math.max(.995 * ced, giu), .22) }
+    for (let n = 0; n < 7; n++) {
+      for (let i = 0; i < OSSA.length; i++) this.lega(OSSA[i][0], OSSA[i][1], this.L[i], this.L[i]); for (let i = 0; i < LIMITI.length; i++) this.lega(LIMITI[i][0], LIMITI[i][1], this.G[i][0], this.G[i][1], .6)
+      const reg = this.braccio * (.30 + .42 * tono); this.lega(SS, MS, reg, 9, .25); this.lega(SD, MD, reg, 9, .25); this.lega(AS, CS, .36 * this.gamba, 9, .7); this.lega(AD, CD, .36 * this.gamba, 9, .7)
+      // ginocchia e gomiti si piegano da una parte sola; la coscia non va dietro la schiena
+      for (const [a, b, c, x, y, z, m] of [[AS, KS, CS, fx, fy, fz, .02], [AD, KD, CD, fx, fy, fz, .02], [SS, GS, MS, -cx, -cy, -cz, -.02], [SD, GD, MD, -cx, -cy, -cz, -.02]]) { const A = a * 3, B = b * 3, C = c * 3, d = (p[B] - (p[A] + p[C]) / 2) * x + (p[B + 1] - (p[A + 1] + p[C + 1]) / 2) * y + (p[B + 2] - (p[A + 2] + p[C + 2]) / 2) * z; if (d < m * k) { const e = Math.min(.004, (m * k - d) * .5); p[B] += x * e; p[B + 1] += y * e; p[B + 2] += z * e; p[C] -= x * e * .7; p[C + 1] -= y * e * .7; p[C + 2] -= z * e * .7 } }
+      for (const [a, b] of [[AS, KS], [AD, KD]]) { const A = a * 3, B = b * 3, d = (p[B] - p[A]) * fx + (p[B + 1] - p[A + 1]) * fy + (p[B + 2] - p[A + 2]) * fz, m = -.12 * k; if (d < m) { const e = Math.min(.004, (m - d) * .5); p[B] += fx * e; p[B + 1] += fy * e; p[B + 2] += fz * e } }
+      // la neve sotto, i gradini e i tavoli attorno
+      let toc = 0; for (let i = 0; i < N; i++) {
+        const j = i * 3, R = RAGGIO[i] * k; for (const q of this.ostacoli) { const s = Math.sin(q.giro ?? 0), c = Math.cos(q.giro ?? 0), ux = (p[j] - q.x) * c - (p[j + 2] - q.z) * s, uz = (p[j] - q.x) * s + (p[j + 2] - q.z) * c, ex = q.w / 2 + R - Math.abs(ux), ez = q.d / 2 + R - Math.abs(uz); if (ex > 0 && ez > 0 && p[j + 1] - this.suolo0 < .75) { const e = Math.min(ex, ez, .02), a = ex < ez ? Math.sign(ux) : 0, b = ex < ez ? 0 : Math.sign(uz); p[j] += (a * c + b * s) * e; p[j + 2] += (-a * s + b * c) * e } }
+        let h = suolo(p[j], p[j + 2]) + R; if (h - p[j + 1] > .24 * k) { p[j] = o[j]; p[j + 2] = o[j + 2]; h = suolo(p[j], p[j + 2]) + R } if (p[j + 1] >= h) continue
+        const giu = h - p[j + 1]; p[j + 1] = h; const vx = p[j] - o[j], vz = p[j + 2] - o[j + 2], l = Math.hypot(vx, vz), presa = (i >= CS ? .9 : .42) * (this.a && i >= CS ? .5 : 1) * giu + 1.2e-4, e = l > presa ? presa / l : 1; p[j] -= vx * e; p[j + 2] -= vz * e; if (n === 6) { if (o[j + 1] > p[j + 1]) { const urto = (o[j + 1] - p[j + 1]) / PASSO; if (i <= TE) this.botta = Math.max(this.botta ?? 0, urto) } o[j + 1] = p[j + 1] } if (i <= SD) toc++
+      } this.colpo = toc
+    }
+    // nessun arto va più svelto di quanto può andare davvero
+    for (let i = 0; i < N; i++) { const j = i * 3, x = p[j] - o[j], y = p[j + 1] - o[j + 1], z = p[j + 2] - o[j + 2], l = Math.hypot(x, y, z), m = 8.2 * PASSO; if (l > m) { const e = m / l; p[j] = o[j] + x * e; p[j + 1] = o[j + 1] + y * e; p[j + 2] = o[j + 2] + z * e } }
+    // chi resta in bilico su un fianco si lascia andare; poi si riprende: una mano alla testa, un ginocchio che sale
+    if (this.a && Math.abs(cy) < .75) { const g = 5 * PASSO * PASSO * (prono ? 1 : -1), n = Math.hypot(cx, cz) || 1; for (const [a, b] of [[SS, SD], [AS, AD]]) { const j = (p[a * 3 + 1] > p[b * 3 + 1] ? a : b) * 3; p[j] += cx / n * g; p[j + 2] += cz / n * g } }
+    if (this.a) { const e = liscio(this.a + 1, this.a + 1.9, t) * (1 - liscio(this.a + 2.2, this.a + 2.8, t)), i = caso(this.seme * 4.9) > .5 ? 1 : 0; if (e > .01) { const m = (i ? MD : MS), T = TE * 3; if (caso(this.seme * 8.3) > .35) this.tira(m, p[T] + cx * .1 * k, p[T + 1] + .1 * k, p[T + 2] + cz * .1 * k, e * 34); this.lega(i ? AS : AD, i ? CS : CD, 0, this.gamba * (1 - .28 * e), .02) } }
+    if (!this.a && this.colpo >= 1) this.a = t
+    this.t += PASSO
+  }
+  /** Avanza e porta con sé il Corpo. suolo(x, z): l'altezza nel gruppo. Ritorna true quando è fermo. */
+  avanti(c, dt, suolo) {
+    this.resto = Math.min(.14, this.resto + dt); this.suolo = suolo; this.suolo0 = suolo(c.x, c.z); const p = this.p, px = p[0], pz = p[2]; if (this.dorme) { this.t += this.resto; this.resto = 0 } while (this.resto >= PASSO) { this.passo(suolo); this.resto -= PASSO }
+    c.x = (p[0] + p[3]) / 2; c.z = (p[2] + p[5]) / 2; c.y = suolo(c.x, c.z); const mosso = Math.hypot(p[0] - px, p[2] - pz) / Math.max(dt, .004); this.fermo = this.a && mosso < .12 ? this.fermo + dt : 0; if (this.a && this.t > this.a + 2.9 && this.fermo > .3) this.dorme = true; return this.fermo > .35
+  }
+  /** Dentro quadro(): la posa di chi cade, al posto di quella normale. */
+  posa(c) {
+    const P = c.posa, { q, r } = P, { p, k } = this, s = Math.sin(c.giro), co = Math.cos(c.giro), Lo = this.lo ??= new Float64Array(N * 3); P.y = c.y; P.piega = P.lato = 0
+    for (let i = 0; i < N; i++) { const j = i * 3, x = p[j] - c.x, z = p[j + 2] - c.z; Lo[j] = (x * co - z * s) / k; Lo[j + 1] = (p[j + 1] - c.y) / k; Lo[j + 2] = (x * s + z * co) / k }
+    const met = (i, Q) => { i *= 4; q[i] = Q.x; q[i + 1] = Q.y; q[i + 2] = Q.z; q[i + 3] = Q.w }, parte = (o, Q, f) => met(I[o], qc.copy(uno).slerp(Q, f)); telaio(qa, Lo, AS, AD, VI, 1).multiply(this.qA); met(I.Pelvis, qa)
+    v.set((r[I.L_Thigh * 3] + r[I.R_Thigh * 3]) / 2 - r[0], (r[I.L_Thigh * 3 + 1] + r[I.R_Thigh * 3 + 1]) / 2 - r[1], (r[I.L_Thigh * 3 + 2] + r[I.R_Thigh * 3 + 2]) / 2 - r[2]).applyQuaternion(qa); const y = (Lo[1] + Lo[4]) / 2 - v.y; P.bx = (Lo[0] + Lo[3]) / 2 - v.x - r[0]; P.by = y - r[1]; P.bz = (Lo[2] + Lo[5]) / 2 - v.z - r[2]
+    telaio(qb, Lo, SS, SD, VI, -1).multiply(this.qB); qa.invert().multiply(qb); if (qa.w < 0) qa.set(-qa.x, -qa.y, -qa.z, -qa.w); for (const o of ['Spine', 'Spine1', 'Spine2']) parte(o, qa, 1 / 3)
+    if (this.a) P.gira('Spine2', -1.7 * liscio(0, .6, this.t - this.a) * Math.sin((this.t - this.a) * 3.1)) // il fiato corto di chi ha preso la botta
+    // la testa guarda dove dicono collo e schiena, con la sua inclinazione
+    const b = this.r, nx = (b[SS * 3] + b[SD * 3]) / 2, ny = (b[SS * 3 + 1] + b[SD * 3 + 1]) / 2, nz = (b[SS * 3 + 2] + b[SD * 3 + 2]) / 2; u.set(b[TE * 3] - nx, b[TE * 3 + 1] - ny, b[TE * 3 + 2] - nz).normalize(); v.set(Lo[TE * 3] - (Lo[SS * 3] + Lo[SD * 3]) / 2, Lo[TE * 3 + 1] - (Lo[SS * 3 + 1] + Lo[SD * 3 + 1]) / 2, Lo[TE * 3 + 2] - (Lo[SS * 3 + 2] + Lo[SD * 3 + 2]) / 2).normalize().applyQuaternion(qb.invert()); qa.setFromUnitVectors(u, v); parte('Neck', qa, .45); parte('Head', qa, .5)
+    for (const l of ['L', 'R']) for (const o of ['Clavicle', 'UpperArm', 'Forearm', 'Hand', 'Thigh', 'Calf', 'Foot', 'Toe0']) met(I[l + '_' + o], uno); P.avanti()
+    // il cranio vero poggia sulla neve, non ci entra: il collo si piega di quanto manca
+    if (this.suolo) for (let g = 0; g < 2; g++) {
+      const H = I.Head, C = I.Neck * 3; qb.set(P.R[H * 4], P.R[H * 4 + 1], P.R[H * 4 + 2], P.R[H * 4 + 3]); u.set(0, .09, 0).applyQuaternion(qb); u.x += P.P[H * 3]; u.y += P.P[H * 3 + 1]; u.z += P.P[H * 3 + 2]
+      const manca = (this.suolo(c.x + (u.x * co + u.z * s) * k, c.z + (-u.x * s + u.z * co) * k) - c.y) / k + .105 - u.y; if (manca <= 0) break
+      u.x -= P.P[C]; u.z -= P.P[C + 2]; const oriz = Math.hypot(u.x, u.z); if (oriz < .03) break; v.set(-u.z / oriz, 0, u.x / oriz); qa.setFromAxisAngle(v, Math.min(.6, manca / oriz))
+      const S = I.Spine2 * 4, n = I.Neck * 4; qc.set(P.R[S], P.R[S + 1], P.R[S + 2], P.R[S + 3]); qb.copy(qc).invert().multiply(qa).multiply(qc); qc.set(q[n], q[n + 1], q[n + 2], q[n + 3]); met(I.Neck, qb.multiply(qc)); P.avanti()
+    }
+    for (const [l, a, g, m, h, n, f, i] of [['L', SS, GS, MS, AS, KS, CS, 0], ['R', SD, GD, MD, AD, KD, CD, 1]]) {
+      const verso = (A, B, C, da, a1, a2, a3) => { const x = Lo[B * 3] - (Lo[A * 3] + Lo[C * 3]) / 2, y = Lo[B * 3 + 1] - (Lo[A * 3 + 1] + Lo[C * 3 + 1]) / 2, z = Lo[B * 3 + 2] - (Lo[A * 3 + 2] + Lo[C * 3 + 2]) / 2; P.due(I[l + da], I[l + a1], I[l + a2], Lo[C * 3], Lo[C * 3 + 1], Lo[C * 3 + 2], x, y, z) }
+      verso(a, g, m, '_UpperArm', '_Forearm', '_Hand'); verso(h, n, f, '_Thigh', '_Calf', '_Foot')
+      // la mano a terra si apre col palmo in giù; il piede continua lo stinco, e se è a terra si adagia
+      const G = g * 3, J = m * 3, bassa = 1 - liscio(.05, .22, Lo[J + 1]); let x = Lo[J] - Lo[G], y = Lo[J + 1] - Lo[G + 1], z = Lo[J + 2] - Lo[G + 2]; const d = Math.hypot(x, y, z) || 1; y = y / d * (1 - bassa * .92); P.palmo(l, x / d, y, z / d, 0, -1, 0, .35 + .6 * bassa)
+    }
+    const e = liscio(0, .14, this.t); if (e < 1) { const a = this.dq; for (let i = 0; i < q.length; i += 4) { const g = q[i] * a[i] + q[i + 1] * a[i + 1] + q[i + 2] * a[i + 2] + q[i + 3] * a[i + 3] < 0 ? -1 : 1; let n = 0; for (let j = 0; j < 4; j++) { q[i + j] = q[i + j] * e + a[i + j] * g * (1 - e); n += q[i + j] ** 2 } n = 1 / Math.sqrt(n || 1); for (let j = 0; j < 4; j++) q[i + j] *= n } }
+  }
+  /** Da che parte è finito: 1 a pancia in giù, -1 sulla schiena. Gira il Corpo in modo che la testa punti dove la vuole rialzarsi.js: il corpo steso resta dov'è. */
+  finita(c) {
+    const p = this.p, m = this.prono ? 1 : -1, x = p[SS * 3] + p[SD * 3] - p[0] - p[3], z = p[SS * 3 + 2] + p[SD * 3 + 2] - p[2] - p[5]; c.giro = Math.atan2(x, z) - versoTesta(c, m); this.t = Math.max(this.t, 1); this.posa(c); c.posa.avanti(); return m
+  }
+}
