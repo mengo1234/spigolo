@@ -1,4 +1,4 @@
-import { radiciFini, sfila, pesoBarba, dietroOrecchio, liberaOrecchio, piegaFascio } from './filamenti.js'
+import { radiciFini, sfila, pesoBarba, dietroOrecchio, liberaOrecchio, piegaFascio, cadutaLunga } from './filamenti.js'
 import { basette, contorno, legame, pettinaBarba, capelliSciolti } from './pettine.js'
 // Capelli, barbe e sopracciglia a ciocche: nastri sottili piantati sulla pelle e pettinati lungo la testa. Nessun modello scaricato: nascono dal codice, una volta per taglio.
 // Escono nello stesso formato dei pezzi di persone-corpo.js, quindi entrano nella maglia di ciascuno: stesso materiale, nessuna chiamata in più.
@@ -106,7 +106,8 @@ function* semina(N, liv, c, tiene, regola, seme, lunghi = false, quante = 1) {
   yield; let fatti = 0; for (const [p, i] of radici(tot, c, tiene)) { if (++fatti % 60 === 0) yield; const g = regola(p, i, caso(i + seme * 31, 1), caso(i, 2)); if (!g) continue; const passi = g.passi ?? (lunghi ? pl : pc), [pt, no] = pettina(p, g.lungo, passi, g.corrente, g.alza, c, g.libera ?? 0, g.viso), w0 = g.largo * lar * (.75 + .5 * caso(i, 3))
     if (lunghi && g.viso && liv < 2) capelliSciolti(pt, i, seme)
     if (!liv && (N.fine?.corto || lunghi && g.viso)) piegaFascio(pt,i,seme,lunghi)
-    const fascio = liv ? 1 : N.fine?.corto ? .63+.25*caso(i,52) : lunghi && g.viso ? .56+.26*caso(i,52) : 1
+    if (N.fine?.lunghi) cadutaLunga(pt,no,c===CRANI.maestro,i,seme)
+    const fascio = liv ? 1 : N.fine?.lunghi ? .70+.24*caso(i,52) : N.fine?.corto ? .63+.25*caso(i,52) : lunghi && g.viso ? .56+.26*caso(i,52) : 1
     N.ciocca(pt, no, (t) => w0 * fascio * (1 - (g.punta ?? .55) * t * t) * (g.radice ? mis(g.radice, 1, S(0, .16, t)) : 1), { tinta: g.tinta ?? (caso(i, 4) < .22 ? 3 : caso(i, 5) < .25 ? 2 : 0), seme: Math.floor(caso(i, 6) * 31.9), molle: g.molle ?? 1, storta: liv < 2 ? (caso(i, 7) - .5) * (g.storta ?? .7) : 0, ossa: lunghi ? COLLOTESTA : null }) }
 }
 /** Le ciocche corte e sottili lungo l'attaccatura: tolgono la riga netta fra pelle e capelli. */
@@ -273,7 +274,7 @@ export function* taglioPiano(n, liv, testa = 'tu', seme = 0) {
   if (!z) {
     const N = new Nastri(), barba = BARBE.includes(n), chioma = CHIOME.includes(n)
     const corto = ['corti','ciuffo','corona','cortiCoperti'].includes(n)
-    if (!liv && (barba || chioma || corto)) N.fine = { barba, corto, seme:v, resto:n==='cortiCoperti' ? 0 : barba ? 820 : 860 }
+    if (!liv && (barba || chioma || corto)) N.fine = { barba, corto, lunghi:n==='lunghi', seme:v, resto:n==='cortiCoperti' ? 0 : barba ? 820 : 860 }
     yield* TAGLI[n](N, liv, CRANI[testa], v, testa)
     N.fine=null
     if (!liv && chioma) yield* radiciFini(N,n,testa,v,MAGLIE[testa],sullaPelle,peli,attaccatura)
