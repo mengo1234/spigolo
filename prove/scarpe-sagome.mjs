@@ -48,8 +48,8 @@ function controllo(g,mosse,C,l,guida) {
   const scarpa=i=>z[i]>>6===F.PARTE.scarpa
   const I=g.index.array.filter(scarpa)
   const {position,normal,lucido}=g.attributes, D=g.morphAttributes
-  assert.equal(I.length/3,guida ? 240 : (tavola?[648,216,80]:[768,216,80])[l])
-  assert.equal(z.filter((_,k)=>scarpa(k)).length,guida ? 238 : (tavola?[658,230,70]:[756,190,70])[l])
+  assert.equal(I.length/3,guida ? 468 : (tavola?[1272,464,192]:[1376,468,192])[l])
+  assert.equal(z.filter((_,k)=>scarpa(k)).length,guida ? 452 : (tavola?[1190,484,210]:[1364,452,168])[l])
   // WebGLMorphtargets di three.js impacchetta posizione e normale
   // in due texel RGBA per vertice, uno strato per posa relativa.
   maxV=Math.max(maxV,position.count)

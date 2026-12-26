@@ -1,6 +1,7 @@
 // Con le levette nessuno muove il corpo per te: qui il corpo si tiene in piedi da solo. Il busto è un pendolo rovesciato sopra gli sci
 // (o la tavola): curve, frenate, gobbe e ghiaccio lo spingono, le braccia e le anche lo riportano in equilibrio.
 // Si vede soltanto: la fisica e i comandi non aspettano niente. Col corpo davanti alla fotocamera non si usa: le braccia sono le tue.
+import { corpoFrena } from './corpo-frena.js'
 import { limita } from './corpo.js'
 const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 
@@ -33,6 +34,7 @@ export function traverso(scena, d) {
 }
 export function equilibra(scena, d, p, posa, dt) {
   if (d.attrezzo !== 'tavola' && !d.caduta) { const v = d.v ?? 0, k = 1 - 0.55 * Math.min(1, Math.max(0, (v - 3) / 8)); scena.dritto = (scena.dritto ?? 0) + (traverso(scena, d) * k - (scena.dritto ?? 0)) * (1 - Math.exp(-dt * 7)); p.spigolo = Math.max(-62, Math.min(62, (p.spigolo ?? 0) + scena.dritto)) }
+  corpoFrena(scena, d, p, dt)
   const V = (scena.vita ??= new Vita()); if (!posa.leva || d.caduta) { V.azzera(); return }
   V.passo(d, posa.spigolo ?? 0, dt); p.vita = V
   const w = (1 - (p.uovo ?? 0)) * (d.trick?.fatto ? 0.2 : 1), q = V.quieto, t = V.t

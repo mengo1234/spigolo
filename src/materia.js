@@ -2,6 +2,7 @@
 // tinta a caso pure («fibra»). Così vernice, zinco, cemento, legno e sasso si disegnano in una volta e ognuno è vissuto a modo suo:
 // venature lungo l'asse e un tono per ogni tavola, calcestruzzo con i segni dei casseri e le colature, zinco a fiori, vernice con lo sporco che cola.
 import * as THREE from 'three'
+import { brucia, GLSL_ARSO, GLSL_ARSO_COLORE } from './arso.js'
 
 export const GENERE = { vernice: 0, zinco: 1, cemento: 2, legno: 3, sasso: 4, luce: 5, liscio: 6, stoffa: 7, intonaco: 8 }
 /** Per ogni classe: [metallo, ruvidezza, genere, quanta neve ci si posa, si vede da due lati]. */
@@ -35,7 +36,8 @@ export function corpo(due = false, ao = false) {
       float ih(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float in3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(mix(ih(i),ih(i+vec3(1,0,0)),f.x),mix(ih(i+vec3(0,1,0)),ih(i+vec3(1,1,0)),f.x),f.y),
-                   mix(mix(ih(i+vec3(0,0,1)),ih(i+vec3(1,0,1)),f.x),mix(ih(i+vec3(0,1,1)),ih(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
+                   mix(mix(ih(i+vec3(0,0,1)),ih(i+vec3(1,0,1)),f.x),mix(ih(i+vec3(0,1,1)),ih(i+vec3(1,1,1)),f.x),f.y),f.z); }
+      #define DI_LEGNO (gen==3)${GLSL_ARSO}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         // ogni genere sceglie dove leggere le stesse poche macchie (A colature, B grana fine, C chiazze, T storture): un programma corto si prepara in fretta
         int gen=int(vMat.z*255./16.+.5); float su=dot(vNm,cameraPosition-vPm)<0.?-vNm.y:vNm.y, lontan=length(vViewPosition), fine=1.-smoothstep(9.,34.,lontan), ruvida=0., muro=1.-smoothstep(.35,.8,abs(vNm.y)), incava=0., storce=0.;
@@ -78,7 +80,8 @@ export function corpo(due = false, ao = false) {
         else if(gen==6){ ruvida=(grana-.5)*.14; diffuseColor.rgb+=.05*consumo; diffuseColor.rgb+=.025*smoothstep(.5,.9,macchia); }
         diffuseColor.rgb*=1.-.45*incava; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.88,.95)*(.95+.08*grana),posata);
         ${ao ? `if(gen!=5){ // negli angoli chiusi si ferma lo sporco che nessuno arriva a pulire
-          float chiuso=smoothstep(.82,.42,vAO+.24*(grana-.5)); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.58,.55,.50),chiuso*(1.-posata)*.6); ruvida+=chiuso*.18; diffuseColor.rgb*=vAO; }` : ''}`)
+          float chiuso=smoothstep(.82,.42,vAO+.24*(grana-.5)); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.58,.55,.50),chiuso*(1.-posata)*.6); ruvida+=chiuso*.18; diffuseColor.rgb*=vAO; }` : ''}
+        ${GLSL_ARSO_COLORE}`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(clamp(vMat.y+ruvida+.16*(macchia-.5),.05,1.),.93,posata);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=vMat.x*(1.-posata);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -87,6 +90,7 @@ export function corpo(due = false, ao = false) {
           vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition), Nf=normalize(cross(dx,dy)), R1=cross(dy,Nf), R2=cross(Nf,dx); float D=dot(dx,R1);
           vec3 G=(dot(smussa,dFdx(vBor))*R1+dot(smussa,dFdy(vBor))*R2)/(abs(D)>1e-12?D:1.); float g=length(G); normal=normalize(normal-G/max(1.,g)*.95*min(1.,s)); } }`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(gen==5) totalEmissiveRadiance+=vec3(1.,.76,.42)*1.5;')
+    brucia(s)
   }
   m.customProgramCacheKey = () => 'corpo' + ao; m.userData.inverno = (a) => corpo(due, a); fatti.set(chiave, m); return m
 }

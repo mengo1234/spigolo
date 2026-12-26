@@ -125,6 +125,7 @@ export class Attore {
   tieni(nome) {
     if (nome === this.inMano) return
     this.inMano = nome; if (this.oggetto) { this.oggetto.removeFromParent(); this.oggetto = null }
+    if (this.corpo?.prendi(nome)) return
     if (nome) { const o = this.oggetto = new THREE.Mesh(cosa(nome), MATCOSE); o.castShadow = true; o.position.set(0, nome === 'cartina' ? 0.06 : 0.01, nome === 'cartina' ? -0.08 : -0.03); if (nome === 'cartina') o.position.x = -0.2; this.s.guanti[1].mano.add(o) }
   }
   faccia(dt, C, parla) {

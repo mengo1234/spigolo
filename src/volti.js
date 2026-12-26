@@ -7,6 +7,7 @@ import { arrotondaLabbra } from './labbra.js'
 import { profiloViso } from './profilo-viso.js'
 import { arcate } from './arcate.js'
 import { cappelloDialogo } from './berretti.js'
+import { occhiali as maschera } from './caschi.js'
 import { BORDI } from './paesaggio-misure.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
@@ -292,7 +293,8 @@ function occhiali({ lente = '#1a1d22', montatura = '#15181d', su = false, tondi 
   const y = su ? 0.056 : -0.033, z = su ? -0.121 : -0.13, out = [], r = tondi ? 0.0215 : 0.0245
   for (const s of [-1, 1]) {
     out.push(dipinta(new THREE.TorusGeometry(r, 0.0019, 8, 26).scale(1.05, tondi ? 1 : 0.76, 1).translate(s * 0.0335, y, z), montatura)); if (lente) out.push(dipinta(new THREE.SphereGeometry(r * 1.9, 18, 10, 0, Math.PI * 2, 0, 0.55).rotateX(-Math.PI / 2).scale(1.05, tondi ? 1 : 0.76, 0.5).translate(s * 0.0335, y, z + r * 0.93), lente))
-    out.push(dipinta(new THREE.CylinderGeometry(0.0019, 0.0019, 0.115, 6).rotateX(Math.PI / 2).rotateY(s * 0.1).translate(s * 0.0655, y + 0.006, z + 0.058), montatura))
+    const x0 = s * (0.0335 + r * 1.05), P = [[x0, y + 0.006, z + 0.001], [x0 + s * 0.010, y + 0.0075, z + 0.004], [s * 0.0735, y + 0.0085, z + 0.026], [s * 0.0805, y + 0.0095, z + 0.070], [s * 0.0835, y + 0.0085, z + 0.112], [s * 0.0830, y - 0.002, z + 0.128], [s * 0.0805, y - 0.017, z + 0.136]].map((q) => V(...q)) // la stanghetta: cerniera, tempia, giro dietro l'orecchio
+    out.push(dipinta(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 34, 0.0017, 8), montatura), dipinta(new THREE.SphereGeometry(0.0019, 8, 6).translate(...P[6].toArray()), montatura), dipinta(new THREE.BoxGeometry(0.0062, 0.0042, 0.0034).translate(x0 + s * 0.003, y + 0.006, z + 0.0015), montatura))
   }
   out.push(dipinta(new THREE.CylinderGeometry(0.0018, 0.0018, 0.02, 6).rotateZ(Math.PI / 2).translate(0, y + 0.004, z - 0.002), montatura)); return out
 }
@@ -400,7 +402,8 @@ export function daiVolto(sciatore, chi) {
   if (chi.rughe >= 0.5 && !chi.donna) peli('ciglia', { lunga: 0.0095, colore: '#' + colore(chi.capelli).multiplyScalar(0.8).getHexString() }, 130, 0.0022)
   if (chi.addosso) {
     for (const o of [...sciatore.testa.children]) if (!chi.casco) o.visible = false
-    const opachi = [], vetri = [], pelosi = []; for (const [tipo, q] of chi.addosso) if (tipo === 'testa') { const c = cappelloDialogo(q), k = 1 + (chi.forma?.largo ?? 0); c.scale.set(k, 1, 1); c.traverse((o) => { o.castShadow = o.isMesh }); sciatore.testa.add(c) } else (LUCIDI.has(tipo) ? vetri : tipo === 'chioma' || tipo === 'treccia' ? pelosi : opachi).push(...FATTI[tipo](q))
+    const opachi = [], vetri = [], pelosi = []; for (const [tipo, q] of chi.addosso) if (tipo === 'testa') { const c = cappelloDialogo(q), k = 1 + (chi.forma?.largo ?? 0); c.scale.set(k, 1, 1); c.traverse((o) => { o.castShadow = o.isMesh }); sciatore.testa.add(c) } else if (tipo === 'mascherina') { const c = maschera(q.modello ?? 'sfera', q, 0, { casco: 'monte', dove: 'casco' }), k = 1 + (chi.forma?.largo ?? 0); c.scale.set(k * 1.02, 1, 1.03); sciatore.testa.add(c) } // sulla fronte, sopra la lana: l'elastico gira attorno al berretto
+      else (LUCIDI.has(tipo) ? vetri : tipo === 'chioma' || tipo === 'treccia' ? pelosi : opachi).push(...FATTI[tipo](q))
     for (const [L, r, k] of [[opachi, 0.86, 0], [vetri, 0.12, 0.55], [pelosi, 0.86, 0]]) if (L.length) { const o = new THREE.Mesh(mergeGeometries(L.map((q) => { q.deleteAttribute('uv'); return q.index ? q.toNonIndexed() : q })), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: r, metalness: k, side: THREE.DoubleSide })); o.castShadow = true; sciatore.testa.add(o); if (L === pelosi) vecchi.push(o) }
   }
   return teste

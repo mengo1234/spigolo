@@ -24,7 +24,11 @@ const MODELLI = {
     A(-.080, .130, .084, .134, .0385, .0395, .97, 0, 2), A(-.080, .148, .070, .154, .0400, .0400, 1, 0, 0), A(-.082, .166, .062, .173, .0415, .0410, 1, 0, 3, { cuci: 1, taglio: 1 }), A(-.081, .171, .063, .178, .0440, .0435, 1, 1, 1), A(-.082, .184, .064, .190, .0455, .0445, 1, 1, 0), A(-.080, .197, .061, .202, .0440, .0430, 1, 1, 3), A(-.078, .203, .054, .207, .0385, .0375, 1, 1, 1), A(-.071, .196, .046, .200, .0330, .0320, 1, 3, 2), A(-.068, .165, .042, .168, .031, .030, 1, 3, 3)] },
   scarponi: { anelli: [
     A(-.128, .000, .188, .000, .034, .036, .42, 3, 3, { ponte: .009, taglio: 1 }), A(-.131, .008, .191, .010, .036, .038, .42, 3, 0, { ponte: .003 }), A(-.130, .021, .190, .021, .0365, .038, .45, 3, 3, { taglio: 1 }),
-    A(-.112, .023, .172, .023, .039, .047, .62, 3, 1, { taglio: 1 }), A(-.113, .026, .173, .026, .041, .050, .66, 0, 2), A(-.115, .040, .176, .042, .044, .0545, .70, 0, 1), A(-.114, .058, .174, .062, .046, .0560, .74, 0, 3), A(-.110, .076, .163, .080, .046, .0545, .78, 0, 1), A(-.100, .092, .143, .094, .0455, .0520, .82, 0, 2, { collo: .138 }), A(-.088, .106, .120, .108, .0460, .0500, .86, 0, 1, { collo: .106, tallone: -.084 }), A(-.080, .119, .098, .124, .0465, .0490, .90, 0, 3, { taglio: 1, collo: .094, tallone: -.077 }),
+    // Lo scafo, già nelle misure finite (vero): punta bassa e tonda, dorso quasi piano sulle dita, collo del piede ripido, calcagno stretto.
+    // È la sagoma di src/scarponi.js ridotta al piede della gente: chi gioca e chi gli scia accanto portano lo stesso scarpone.
+    A(-.112, .023, .173, .023, .038, .046, .60, 0, 1, { taglio: 1, vero: 1 }), A(-.1145, .027, .1765, .028, .041, .0495, .62, 0, 0, { vero: 1 }), A(-.117, .042, .1805, .042, .044, .0525, .66, 0, 1, { vero: 1 }), A(-.1165, .057, .1775, .054, .0452, .0530, .70, 0, 3, { vero: 1 }),
+    A(-.112, .070, .164, .0625, .0450, .0510, .74, 0, 1, { vero: 1 }), A(-.105, .082, .141, .0685, .0445, .0475, .78, 0, 1, { vero: 1 }), A(-.097, .093, .117, .0750, .0445, .0445, .82, 0, 2, { vero: 1 }),
+    A(-.089, .102, .094, .0865, .0450, .0435, .86, 0, 0, { vero: 1 }), A(-.081, .110, .077, .1010, .0455, .0440, .90, 0, 1, { vero: 1 }), A(-.073, .119, .067, .1190, .0460, .0455, .92, 0, 3, { taglio: 1, vero: 1 }),
     A(-.080, .112, .096, .126, .0480, .0500, .90, 1, 1, { collo: .093, tallone: -.077 }), A(-.079, .124, .091, .138, .0490, .0505, .90, 1, 2), A(-.076, .156, .083, .166, .0490, .0495, .92, 1, 1), A(-.072, .196, .083, .202, .0490, .0490, .94, 1, 2), A(-.068, .238, .086, .236, .0490, .0490, .95, 1, 3), A(-.065, .250, .086, .246, .0480, .0480, .95, 1, 0, { taglio: 1 }), A(-.060, .246, .080, .242, .0440, .0440, .97, 3, 1), A(-.060, .262, .082, .254, .0450, .0450, 1, 3, 2), A(-.054, .268, .076, .260, .0400, .0400, 1, 3, 0), A(-.044, .240, .064, .232, .0330, .0330, 1, 3, 3)] },
 }
 const FATTE = new Map()
@@ -90,7 +94,7 @@ function fai(nome, liv) {
     // il bordo sotto il calzino.
     for(let i=anelli.length-1;i>0;i--) {
       const h=anelli[i].f[1]
-      if(h===.026 || h===.202 || h===.242) anelli.splice(i,1)
+      if(h===.028 || h===.202 || h===.242) anelli.splice(i,1)
     }
   }
   const pesi = (y, w) => { const g = M.flette ? S(.095, .185, y) : S(.112, .150, y), d = M.flette ? S(DITA.w - .022, DITA.w + .026, w) * (1 - S(.07, .10, y)) : 0; return [1 - g - d, d, g] }
@@ -99,16 +103,7 @@ function fai(nome, liv) {
   const uno = (a, f, i = 0) => { const c = Math.cos(f), s = Math.sin(f), t = (1 + c) / 2, basso = 1 - S(.05, .11, (a.d[1] + a.f[1]) / 2), dentro = s < 0 ? 1 : 0
     let w = mix(a.d[0], a.f[0], t), y = mix(a.d[1], a.f[1], t), l = mix(a.t, a.p, S(.12, .72, t)) - basso * dentro * .007 * Math.exp(-(((t - .40) / .16) ** 2)), u = Math.sign(s) * Math.pow(Math.abs(s), a.e) * l
     u -= basso * .009 * S(.55, 1, t); if (a.ponte) y += a.ponte * S(.26, .31, t) * (1 - S(.44, .56, t)); if (a.intacca && liv === 0 && (i >> 1) % 2) { const k = 1 - a.intacca / .05; u *= k; w = mix((a.d[0] + a.f[0]) / 2, w, k); y += a.intacca * 1.1 }
-    if ((vicino || medio) && y>.022 && y<.11) {
-      // Pianta ampia al metatarso, incavo dell’arco e calotta del
-      // tallone. Il medesimo profilo funge da dima per le parti applicate.
-      const k=S(.022,.044,y)*(1-S(.078,.11,y))
-      const invaso=S(.13,.33,t)*(1-S(.36,.60,t))
-      const punta=S(.71,.97,t)
-      u *= 1 + k*(.125*S(.53,.72,t) - (.16+.04*dentro)*invaso - .15*punta)
-      w -= (.009+.003*s)*punta*S(.040,.075,y)*(1-S(.091,.11,y))
-      y -= (.010+.002*s)*punta*k
-    }
+    if (a.vero) return [u, y, w]
     if ((vicino || medio) && y>.119) {
       // Caviglia stretta all’Achille e profilo svasato sul polpaccio.
       // L’incavo posteriore lascia posto alla traversa dello spoiler.
@@ -137,7 +132,7 @@ function fai(nome, liv) {
     }
     return [u, y, w] }
   const fra = (r) => { r = lim(r, 0, anelli.length - 1); const i = Math.min(anelli.length - 2, Math.floor(r)), t = r - i, a = anelli[i], b = anelli[i + 1], o = anelli[i - 1] && !a.taglio ? anelli[i - 1] : a, q = anelli[i + 2] && !b.taglio ? anelli[i + 2] : b, cat = (f) => { const [w, x, y, z] = [f(o), f(a), f(b), f(q)]; return x + .5 * t * (y - w + t * (2 * w - 5 * x + 4 * y - z + t * (3 * (x - y) + z - w))) }
-    return { d: [cat((n) => n.d[0]), cat((n) => n.d[1])], f: [cat((n) => n.f[0]), cat((n) => n.f[1])], t: cat((n) => n.t), p: cat((n) => n.p), e: cat((n) => n.e) } }
+    return { d: [cat((n) => n.d[0]), cat((n) => n.d[1])], f: [cat((n) => n.f[0]), cat((n) => n.f[1])], t: cat((n) => n.t), p: cat((n) => n.p), e: cat((n) => n.e), vero: t < .5 ? a.vero : b.vero } }
   const su = (r, f) => uno(fra(r), f), fuori = (r, f) => { const a = su(r, f), b = piu(su(r, f + .02), su(r, f - .02), -1), c = piu(su(r + .04, f), su(r - .04, f), -1); let n = uni(cro(c, b)); const m = su(r, 0), k = su(r, PI), q = [a[0], 0, a[2] - (m[2] + k[2]) / 2]; if (n[0] * q[0] + n[1] * .02 + n[2] * q[2] < 0) n = n.map((x) => -x); return [a, n] }
   const facce = (a, b, c) => { const f = cro(piu(V[b].p, V[a].p, -1), piu(V[c].p, V[a].p, -1)); for (const k of [a, b, c]) V[k].n = piu(V[k].n, f); T.push(a, b, c) }
 
@@ -170,29 +165,34 @@ function fai(nome, liv) {
   const altezze=[]
   if (liv<2) for (let r=0;r<anelli.length-1;r+=.05) {
     const h=fra(r).f[1]
-    if (h>.03 || vicino) altezze.push([r,h])
+    altezze.push([r,h])
   }
   const quale = tw=>{
     let m=0,dm=9
     for (let j=0;j<altezze.length;j++) {
       const d=Math.abs(altezze[j][1]-tw)
-      if (d<dm) {dm=d;m=altezze[j][0]}
+      if (d<dm) {dm=d;m=j}
     }
-    return m
+    // Fra due campioni si interpola: i pezzi lunghi seguono la curva senza scalini.
+    const q=altezze[m], v=altezze[(q[1]<tw)===(altezze[m+1]?.[1]>q[1]) ? m+1 : m-1]
+    return !v || Math.abs(v[1]-q[1])<1e-6 || (v[1]-tw)*(q[1]-tw)>0 ? q[0] : q[0]+(v[0]-q[0])*(tw-q[1])/(v[1]-q[1])
   }
   if (nome === 'pedule' && liv < 2) {
     dettagliPedula(liv,(h,f)=>fuori(h<26 ? 1+(h-13)/13 : h<29 ? 2+(h-26)/3 : quale(h*.001),f),metti,(a,b,c)=>facce(a,c,b),V,T)
   }
   if (nome === 'scarponi' && liv < 2) {
     // Telaio locale in millimetri, solidale alla superficie dello scafo.
-    const appoggio=(h,f)=>{
-      const r=quale(h*.001), [p,n]=fuori(r,f)
-      const d=uni(piu(su(r,f+.02),su(r,f-.02),-1)), q=cro(n,d)
+    // m è quanto scende la striscia (mm per radiante): il telaio gira con lei.
+    const appoggio=(h,f,m=0)=>{
+      const r=quale(h*.001), [p,n]=fuori(r,f), a=quale((h+m*.02)*.001), b=quale((h-m*.02)*.001)
+      let d=piu(su(a,f+.02),su(b,f-.02),-1)
+      d=uni(piu(d,n,-(d[0]*n[0]+d[1]*n[1]+d[2]*n[2])))
+      const q=cro(n,d)
       return (x,y,z)=>[0,1,2].map(k=>p[k]+.001*(x*d[k]+y*q[k]+z*n[k]))
     }
     // Gli anelli del guscio vengono ribaltati insieme alla suola in uscita.
     // Le leve hanno già le facce verso l'esterno nel telaio locale.
-    leveGente(liv,appoggio,(p,t)=>metti(p,t,.98,.98),(a,b,c)=>facce(a,c,b))
+    leveGente(liv,appoggio,(p,t)=>metti(p,t,t ? .98 : .9,.98),(a,b,c)=>facce(a,c,b))
   }
   return paio(V,T)
 }

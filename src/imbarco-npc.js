@@ -24,6 +24,8 @@ export function filaSeduta(F, posti, ordine, luogo, nastro) {
     let eccesso = -(parti[zona.bastone]?.length ?? 0)
     for (const z of cammina.zone) if (z >> 6 === zona.bastone) eccesso++
     const centro = luogo[k][0] - (cammina.tavola ? 9 : 0)
+    let collo = 0, quanti = 0; for (let j = 0; j < cammina.zone.length; j++) if (cammina.zone[j] >> 6 === zona.collo) { collo += fila.attributes.position.getZ(da + j); quanti++ } // attorno a cosa gira la testa
+    const posto = k + 0.4 * Math.min(1, Math.max(0, (quanti ? collo / quanti : 0) + 0.5))
     for (let j = 0; j < cammina.zone.length; j++) {
       const tipo = cammina.zone[j] >> 6, manca = tipo === zona.bastone && eccesso-- > 0
       const indice = usati[tipo] ?? 0
@@ -32,7 +34,7 @@ export function filaSeduta(F, posti, ordine, luogo, nastro) {
       arrivo.copyAt(da + j, position, d)
       // Una normale in 24 bit esatti. Nessun attributo aggiuntivo per i vertici su WebGL mobile.
       const N = byte(normal.getX(d)) + 256 * byte(normal.getY(d)) + 65536 * byte(normal.getZ(d))
-      chi.setXYZW(da + j, centro, N, k, nastro ?? 0)
+      chi.setXYZW(da + j, centro, N, posto, nastro ?? 0)
     }
     da += cammina.zone.length; a += seduto.length
   })
@@ -45,15 +47,37 @@ export function filaSeduta(F, posti, ordine, luogo, nastro) {
 export const imbarco = K => Math.max(.5, K.da)
 export const sbarco = imp => Math.min(imp.L - .5, imp.corsa.a)
 
+/** L'orologio di chi aspetta (secondi): lo manda avanti figuranti.js. */
+export const ORA_FILA = { value: 0 }
+/** In mossa.z, oltre al tempo da quando si è arrivati, viaggia chi è la squadra: così la stessa fila non fa mai due volte le stesse cose. */
+export const segna = (tempo, squadra) => Math.min(60, Math.max(0, tempo)) + 64 * (((squadra % 97) + 97) % 97)
 export function dichiarazioniFila(ritardi) {
   return `
 attribute vec4 chi, mossa, m0, m1, m2, m3;
 attribute vec3 seduta;
 varying float vVia;
 const float ritardi[8]=float[8](${ritardi.map(v => v.toFixed(2)).join(',')});
+uniform float uOra;
+float casoF(float n) { return fract(sin(n*12.9898+4.1)*43758.5453); }
+float vagaF(float t, float s) { return (sin(t*.61+s*5.1)+sin(t*1.07+s*9.7)*.6+sin(t*1.73+s*3.3)*.35)/1.95; }
+// Chi aspetta non è una statua: guarda in giro, sposta il peso, si appoggia ai bastoni, batte i piedi. Ognuno coi suoi tempi.
+void aspetta(inout vec3 p, inout vec3 n, float k) {
+  if (k < .01) return;
+  float idx=floor(chi.z+.5), s=idx*1.37+floor(mossa.z/64.)*2.71, t=uOra*(.7+.6*casoF(s)), y=p.y;
+  float cx=chi.x<-5.?chi.x+9.:chi.x, cz=((chi.z-idx)/.4-.5)*smoothstep(.9,1.42,y), lato=p.x>cx?1.:-1.;
+  float g=t*.33+s, gi=floor(g), occhi=mix(casoF(gi+s*7.),casoF(gi+1.+s*7.),smoothstep(0.,.2,g-gi))*2.-1.;
+  float peso=vagaF(t*.55,s), giu=.5+.5*vagaF(t*.37,s+3.), poggia=smoothstep(.2,.75,vagaF(t*.23,s+8.)), freddo=smoothstep(.45,.7,vagaF(t*.19,s+15.));
+  float w=smoothstep(.05,.95,y), busto=smoothstep(.95,1.38,y), testa=smoothstep(1.41,1.5,y);
+  float a=k*(testa*occhi*.85+busto*(occhi*.2+.1*peso)), c=cos(a), q=sin(a);
+  vec2 r=p.xz-vec2(cx,cz); p.xz=vec2(cx,cz)+vec2(c*r.x+q*r.y,c*r.y-q*r.x); n.xz=vec2(c*n.x+q*n.z,c*n.z-q*n.x);
+  float av=k*(.05*vagaF(t*.8,s+5.)+.2*poggia)*max(0.,y-.95); p.z+=av; p.y-=.35*av*poggia;
+  p.z+=k*testa*(y-1.46)*.3*vagaF(t*.9,s+21.);
+  p.x+=k*peso*.055*w; p.y-=k*w*(.012+.03*giu+.012*sin(t*1.9+s));
+  p.y+=k*freddo*.045*max(0.,sin(t*7.+lato*1.57))*(1.-smoothstep(.3,.8,y));
+}
 float sulSedile() {
   float r=ritardi[int(chi.z+.5)];
-  return mossa.y < -90. ? 1.-smoothstep(0.,.55,mossa.z-r) : smoothstep(0.,1.-r*.2,mossa.x);
+  return mossa.y < -90. ? 1.-smoothstep(0.,.55,mod(mossa.z,64.)-r) : smoothstep(0.,1.-r*.2,mossa.x);
 }
 float tappeto(float z) {
   float n=chi.w;
@@ -63,12 +87,14 @@ float tappeto(float z) {
 }
 export const normaleFila = `
   vec3 ns=mod(floor(chi.y/vec3(1.,256.,65536.)),256.)/127.-1.;
+  { vec3 pv=position; aspetta(pv,objectNormal,(1.-sulSedile())*(mossa.y<-90.?.6:1.)); }
   objectNormal=mix(objectNormal,ns,sulSedile());
 `
 export const posizioneFila = `
   int cq=int(chi.z+.5); vec4 cm=cq<2?m0:cq<4?m1:cq<6?m2:m3;
   vec2 co=(cq&1)==0?cm.xy:cm.zw;
   float ck=sulSedile(), cy=transformed.y, cl=transformed.x>chi.x?1.:-1.;
+  { vec3 nv=vec3(0.,1.,0.); aspetta(transformed,nv,(1.-ck)*(mossa.y<-90.?.6:1.)); }
   if (mossa.y > -90.) {
     float zq=mossa.y+co.y, passi=max(0.,zq-chi.w-.2);
     transformed.z+=cl*.15*sin(passi*5.6+chi.z*1.7)*(1.-smoothstep(0.,.9,cy))*smoothstep(0.,.5,passi);

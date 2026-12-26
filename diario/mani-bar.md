@@ -21,3 +21,9 @@
   - A oggetti: la spina e il boccale si possono riusare sulle terrazze (`leva()`, `SPINA`, `modello('birra')`).
 - 26/12, controlli: `equilibrio`, `contatti`, `corpi`, `fiato` e la build passano. Se `corpi` dice "ossa rotte" col server acceso da ore, riavviate il server: dopo tante modifiche serve due copie dello stesso modulo e il controllo legge quella vuota.
 - Prima e dopo in `prove/fogli/mani-bar-*.jpg`. Ancora debole: dita piatte sulla barra della seggiovia; l'oste non dà il resto; togliersi i guanti non è animato; camicia dell'oste col cappello di un altro colore da lontano.
+- 26/12, giro «après», primo argomento (finito): legno, luci e griglia delle terrazze, nel nuovo `src/arredi-fini.js`. Rifatti botte, catasta di legna, lavagna, tavolo tondo con le sedie, palco, lanterna, festone, lucine, candela con tovaglia, griglia. `edile.js` rimanda alle stesse funzioni con le stesse firme: chi le usava (rifugi, case, malghe, passo) non cambia niente e ha già le forme nuove. Misurato con la regola di `mobili.js`: botte, lavagna, tavolo e sedia si staccano interi.
+  - Riusabili: `giro` (tornio con normali giuste), `tubo`, `coperchio` (neve su un ripiano), `candela`, `tovaglia`, `tavolato`.
+  - A rifugi, case e paese: la catasta costa 8 mila triangoli ogni due metri, 18 mila a cinque metri per 1,6 (prima 130 e 350). I due terzi stanno nei particolari, che spariscono oltre i 95 metri. Fluidità sul telefono non misurata.
+  - `prove/apres-studio.mjs`: foto di una terrazza intera o della «fiera» con un arredo per tipo.
+  - Fogli: `prove/fogli/apres-legno.jpg` e `apres-luci-griglia.jpg`. Ancora debole: aghi del festone piatti da vicino, brace squadrata, trecce delle sedie larghe.
+  - Restano nel giro: piatti e bicchieri, macchina del caffè, piedi degli ospiti contro i sostegni, tavolo che crolla, fungo, alberello, acqua della tinozza, ombrelloni.
