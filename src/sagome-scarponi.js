@@ -1,6 +1,7 @@
 // Costole stampate sullo scafo e pelle ribattuta sullo scarponcino.
 // Ogni inserto segue le sezioni della forma originale e ne eredita i pesi delle ossa.
 import * as THREE from 'three'
+import { ombra as contatto } from './ombre-scarponi.js'
 import { COSA as C } from './attrezzi-forme.js'
 
 const bordato = { orlo: .003, fondo: .0006 }
@@ -172,7 +173,7 @@ export function luceScarpa(o) {
     const ombra=fianco ? .21*q*q+.17*Math.max(0,-o.N[i+1]) : .085*q*q
     const bordo=fianco ? .085*Math.sin(Math.PI*q) : 0
     const usura=m===C.gomma ? .047*(.5+.5*Math.sin(459*z+73*y)) : 0
-    const k=1-ombra+bordo-usura
+    const k=(1-ombra+bordo-usura)*(fianco || m===C.plastica ? contatto(o,i) : 1)
     for(let n=i;n<i+3;n++)o.C[n]*=k
   }
 }
@@ -189,7 +190,7 @@ function soffietti(o,S,D,telo,s) {
   o.filo(Array.from({length:13},(_,i)=>bordo(i/12)),.0012,C.laccio,D.scuro,{passi:16,lati:5})
 }
 
-export function stringicavo(o,S,t,a,r) {
+export function stringicavo(o,S,t,a) {
   if (o.livello===2)return
   // Il cavo passa nella guaina fino ai passanti della fila esterna.
   const estremi=t>6 ? [7.7,9.6] : [3.8,5.2]
@@ -201,9 +202,4 @@ export function stringicavo(o,S,t,a,r) {
     o.filo(punti,.00127,C.gomma,0x30343a,{passi:11,lati:5})
     o.filo(punti.slice(0,5),.00218,C.gomma,0x161b22,{passi:5,lati:5})
   }
-  o.sopra(S.qui(t,a,.0022),()=>{
-    o.tondo([0,.0131,0],[0,.0138,0],.48*r,C.plastica,0x262b35,o.livello ? 11 : 17)
-    o.tondo([0,.0137,0],[0,.0145,0],.20*r,C.metallo,0xb0b6bb,6)
-    if(!o.livello)o.scatola(.0031,.0006,.00085,C.gomma,0x292c30,0,.0145,0,0,.8,0,.00016)
-  })
 }

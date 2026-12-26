@@ -1,5 +1,7 @@
 // Leve montate allo stesso perno del gancio e occhielli della scarpa morbida.
-import { Vector3, TorusGeometry } from 'three'
+import { Vector3 } from 'three'
+import { ribattino } from './ghiere-scarponi.js'
+import { impronta } from './ombre-scarponi.js'
 import { COSA as C, normali } from './attrezzi-forme.js'
 
 // Due coste stampate nell'alluminio con una finestra passante. Le sezioni
@@ -38,7 +40,17 @@ export function fibbia(o,L,W,assi,colore,acceso) {
     if(j===w-2||j===centro-1&&i>=2&&i<5)parete(b,d)
   }
   normali(P,N,I)
+  const da=o.C.length
   o.aggiungi(P,N,I,C.metallo,colore,U,Q)
+  // Il dorso è satinato, il bordo prende luce, l'interno del foro e
+  // il rovescio restano scuri anche durante l'apertura della leva.
+  for(let i=0;i<Q.length;i++) {
+    const fila=Math.floor((i%n)/w)
+    const d=Math.abs(Q[i]),foro=d===.34 && fila>=2 && fila<=5
+    const k=i>=n ? .28 : foro ? .16 : d===1 ? .82 : d>.6 ? .42 : .60
+    const j=da+3*i
+    for(let c=0;c<3;c++)o.C[j+c]*=k
+  }
   // Inserto di presa sulla traversa, scanalature trasversali e ribattitura.
   const {p,f,l}=piani[6]
   o.sopra({p,n:f,a:f.clone().cross(l)},()=>{
@@ -57,9 +69,7 @@ export function occhiello(o,S,t,a,passante,r) {
     o.sopra(S.qui(t,a,.0012),()=>o.scatola(.006,.0045,.0095,C.metallo,passante,0,.0016,0,0,0,0,.0016))
     return
   }
-  const spessore=r<.001 ? .0012 : .00165
-  o.sopra(S.qui(t,a,.0047),()=>{
-    o.metti(new TorusGeometry(r+spessore*1.35,spessore,o.livello ? 3 : 4,o.livello ? 7 : 10),
-      C.metallo,passante,0,0,0,Math.PI/2)
-  })
+  const q=S.qui(t,a,.0047)
+  impronta(o,q.p,r<.001 ? .0085 : .011,.93)
+  o.sopra(q,()=>ribattino(o,r,passante))
 }
