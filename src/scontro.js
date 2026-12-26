@@ -23,7 +23,7 @@ export class Scontri {
     if (!c || U.presoDaPoco(n, 1.2)) return
     const salvo = protetto(n), u = calcolaUrto({ v, w: W, b: c.b, su: d.aria ? Math.max(0, (d.y ?? n.y) - n.y) : 0, uovo: limita(((S.m?.piegaS ?? 40) - 45) / 45, 0, 1), ma: TU, mb: n.bimbo || n.bambino ? 34 : LUI, yaw: n.yaw ?? 0, stato: terra ? 'terra' : n.fai === 'seduto' && n.stato === 'fermo' ? 'seduto' : n.stato === 'fermo' ? 'fermo' : 'scia', scivola: !!d.caduta, innocuo: salvo })
     if (!terra) u.corre = Math.hypot(W[0], W[1]); this.addosso(n, u, S, salvo)
-    if (!n.servizio) this.offeso = { n, t: 0 }
+    if (!n.servizio) { this.offeso = { n, t: 0 }; if (!d.caduta || d.caduta.causa === 'scontro') S.gente.urtato(n) }
   }
   /** La velocità vera di chi scia, da quanto si è spostato: n.vc è quella lungo la pista, e chi curva largo va anche quasi al doppio. */
   corre(n) { const o = this.orme.get(n); return o?.v && o.giro >= this.giri - 1 ? o.v : null }
