@@ -1,6 +1,7 @@
 // L'altra gente: chi scia sulle piste, chi mangia ai rifugi, chi fa la coda o sale in seggiovia. Figure fatte apposta per stare
 // in tanti: poche migliaia di triangoli, i colori sui vertici (netti, a zone) e un solo atlante di dettagli (viso, cerniere,
 // cuciture, lente a specchio). La forma non dipende dai colori: la stessa maglia veste persone diverse.
+import { stoffaSagoma, rinforziSagoma } from './giacche-pista.js'
 import { portaInSpalla } from './presa-in-spalla.js'
 import { lineamenti } from './lineamenti-imbarco.js'
 import { sopraDaVicino, raccordaAllaPanca } from './imbottiti.js'
@@ -47,13 +48,14 @@ function disegnaAtlante(x, visi) {
       riga([0, h * 0.24, w * 0.22, h * 0.2], 2, '#999'); riga([w * 0.78, h * 0.2, w, h * 0.24], 2, '#999') // carré sulla schiena
       riga([w * 0.012, h * 0.3, w * 0.012, h * 0.8], 2, '#a4a4a4')
     }
+    rinforziSagoma(x, false)
     for (let i = 0; i < w; i += 5) riga([i, h - 14, i, h], 1.5, '#c0c0c0'); riga([0, h - 15, w, h - 15], 2, '#8a8a8a') // elastico in fondo
     cerniera([w / 2, 0, w / 2, h]); x.fillStyle = '#333'; x.fillRect(w / 2 - 3, h * 0.1, 6, 16)
     // un segno di montagna sul petto, inventato
     x.fillStyle = '#d4d4d4'; x.beginPath(); x.moveTo(w * 0.585, h * 0.27); x.lineTo(w * 0.6, h * 0.22); x.lineTo(w * 0.61, h * 0.25); x.lineTo(w * 0.618, h * 0.235); x.lineTo(w * 0.632, h * 0.27); x.closePath(); x.fill()
   }
   dentro(Q.giacca, busto(false)); dentro(Q.piuma, busto(true))
-  dentro(Q.manica, (w, h) => { x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h); pieghe(w, h, 22, 11); for (let i = 0; i < 6; i++) riga([w * 0.05, h * (0.47 + i * 0.018), w * 0.45, h * (0.49 + i * 0.015)], 2.5, 'rgba(0,0,0,.13)'); riga([w * 0.25, 0, w * 0.27, h], 2, '#9c9c9c'); riga([w * 0.75, 0, w * 0.73, h], 2, '#a8a8a8'); x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(0, h - 24, w, 24); for (let i = 0; i < w; i += 5) riga([i, h - 24, i, h], 1.5, 'rgba(0,0,0,.2)'); cerniera([w * 0.6, h * 0.14, w * 0.6, h * 0.27]) })
+  dentro(Q.manica, (w, h) => { x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h); pieghe(w, h, 22, 11); rinforziSagoma(x, true); for (let i = 0; i < 6; i++) riga([w * 0.05, h * (0.47 + i * 0.018), w * 0.45, h * (0.49 + i * 0.015)], 2.5, 'rgba(0,0,0,.13)'); riga([w * 0.25, 0, w * 0.27, h], 2, '#9c9c9c'); riga([w * 0.75, 0, w * 0.73, h], 2, '#a8a8a8'); x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(0, h - 24, w, 24); for (let i = 0; i < w; i += 5) riga([i, h - 24, i, h], 1.5, 'rgba(0,0,0,.2)'); cerniera([w * 0.6, h * 0.14, w * 0.6, h * 0.27]) })
   dentro(Q.gamba, (w, h) => { x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h); pieghe(w, h, 24, 23); for (const u of [0.25, 0.75]) riga([u * w, 0, u * w, h], 2, '#8e8e8e'); riga([w * 0.32, h * 0.46, w * 0.68, h * 0.46], 2.5, '#8e8e8e'); riga([w * 0.34, h * 0.63, w * 0.66, h * 0.63], 2.5, '#8e8e8e'); for (const u of [0.13, 0.87]) cerniera([w * u, h * 0.18, w * u, h * 0.4]); riga([0, h * 0.04, w, h * 0.04], 5, '#777'); for (let i = 0; i < 4; i++) riga([0, h * (0.9 + i * 0.022), w, h * (0.905 + i * 0.022)], 2, 'rgba(0,0,0,.18)') })
   dentro(Q.lente, (w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ffffff'); g.addColorStop(0.42, '#d0d0d0'); g.addColorStop(0.55, '#5c5c5c'); g.addColorStop(1, '#a8a8a8'); x.fillStyle = g; x.fillRect(0, 0, w, h)
     x.fillStyle = '#e8e8e8'; x.beginPath(); x.moveTo(0, h * 0.58); for (let i = 0; i <= 16; i++) x.lineTo(i * w / 16, h * (0.55 - 0.16 * caso(i * 9))); x.lineTo(w, h * 0.6); x.closePath(); x.fill() // le montagne riflesse
@@ -970,9 +972,10 @@ function materialePersona(P) {
       .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n if (lucido < -0.5) vMapUv.x += uViso; else if (lucido > 1.22 && lucido < 1.28) vMapUv += uDisegni[0]; else if (lucido > 1.28 && lucido < 1.35) vMapUv += uDisegni[1];\n#endif')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTinta = uTinte[int(tinta + 0.5)]; vRiposo = position;')
     insanguinabile(s, ferite, 'vRiposo') // prima della tinta, che così resta sotto la macchia
+    stoffaSagoma(s, INDICE.get(Z('braccio',4)))
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTinta, vRiposo;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vTinta;')
   }
-  m.customProgramCacheKey = () => 'gente-tavolozza-3'
+  m.customProgramCacheKey = () => 'gente-tavolozza-4'
   return m
 }
 

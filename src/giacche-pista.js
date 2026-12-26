@@ -1,0 +1,186 @@
+// Il guscio e il piumino dei corpi vestiti. Il taglio si legge nello
+// spazio del cartamodello, perciò le cuciture seguono anche la posa.
+// 0..1 in altezza del busto, spalla..polso per le maniche. Stesse
+// stazioni dei tubi in folla.js (tagliBusto e braccio).
+export function coloriPista(s, persona, posto) {
+  const marca = s.num.find(([n]) => n === posto.viso + 4)
+  if (!marca || persona.divisa) return
+  // Il quarto byte del marchio vale zero sugli altri capi. Il grado della
+  // divisa usa lo stesso byte ma è su un disegno distinto.
+  marca[4] = (persona.fantasia + 1) / 255
+  for (const [k,col] of [[0,persona.giacca],[1,persona.secondo],[3,persona.terzo]])
+    s.tinte.push([posto.sopra + k, parseInt(col.slice(1),16), .62])
+}
+
+// Una pezza in più sulle spalle. Due file di punti, bordo ribattuto e
+// ombra della piega seguono anche la curva del carré. I punti sotto
+// il pixel sfumano nella costa opaca, senza lampeggiare sugli spigoli.
+export const GIACCHE = /* glsl */`
+void giaccaNeve(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, bool piuma,
+                bool nylon, float millimetri, float vic, float grana, float crespo, float zip) {
+  bool manica = vUvp.y > .645;
+  float t = manica ? (vUvp.y-.672)*3.322 : (vUvp.y-.027)*1.676;
+  // La manica è distesa a partire dalla testa dell'omero. Il davanti
+  // del busto ha centro a u=.25, il dietro a .75, i fianchi a 0 e .5.
+  float x = 1.-4.*abs(fract(vUvp.x+.25)-.5);
+  float lato = 1.-abs(x);
+  float sp = manica ? .24-t : t-.775+.045*pow(max(x,0.),3.);
+  float daOrlo = manica ? .87-t : t-.085;
+  float px = max(.0002, fwidth(sp)*.55);
+  float carre = smoothstep(-px,px,sp);
+  float orlo = 1.-smoothstep(-px,px,daOrlo);
+  float d = min(abs(sp),abs(daOrlo));
+  vec3 tela = base;
+  float bordo = smoothstep(-px,px,sp+(manica?.07:.030))-carre;
+  if (modello>=0) {
+    // Colori di folla.tinta. Le fantasie 2, 4 e 5 cambiano al petto.
+    float p = manica ? .24-t : t-.43-.075*lato;
+    float q = manica ? .58-t : p-.145;
+    float b = smoothstep(-px,px,p), c = smoothstep(-px,px,q);
+    float fianco = smoothstep(.625-px,.625+px,lato);
+    if(modello==1) tela=mix(mix(base,filo,bordo),spalla,carre);
+    if(modello==2) {
+      tela = manica ? mix(base,spalla,bordo) :
+        mix(mix(base,spalla,b),mix(base,filo,(1.-fianco)*(1.-carre-bordo)),c);
+    }
+    if(modello==3) tela=mix(base,spalla,manica?carre:max(carre,fianco));
+    if(modello==4) tela=mix(spalla,base,c);
+    if(modello==5) tela=manica?mix(base,filo,bordo):mix(mix(spalla,filo,b),base,c);
+    if(modello==6) tela=mix(base,filo,bordo);
+    if(!manica && (modello==2 || modello==4 || modello==5))
+      d=min(d,modello==4 ? abs(q) : min(abs(p),abs(q)));
+    if(modello==1 || modello==6 || (manica && (modello==2 || modello==5)))
+      d=min(d,abs(sp+(manica?.07:.030)));
+    vec3 elastico=manica && (modello==1||modello==3) ? spalla : base;
+    tela=mix(tela,modello==4&&!manica?spalla:elastico*(manica?.50:.55),orlo);
+    col=mix(tela,col,zip);
+  }
+  float mm = d*(manica?570.:745.);
+  float lungo = vUvp.x*(manica?840.:1280.);
+  float filtro = 1.-smoothstep(.85,2.1,millimetri);
+  float costa = 1.-smoothstep(.35,2.8+millimetri*.38,mm);
+  float orditura = min(abs(mm-3.),abs(mm-7.5));
+  float solco = 1.-smoothstep(.28,1.3,orditura);
+  float punto = solco * (1.-smoothstep(.18,.39,abs(fract(lungo/3.6)-.5))) * filtro;
+  float fascia = (1.-smoothstep(2.,11.,millimetri))*(1.-zip);
+  // Polsino e orlo hanno una trama più spessa. Nei quarti laterali
+  // la stoffa è rinforzata, con luce diffusa sul dritto e ombra al bordo.
+  float telaFitta = max(orlo, manica?0.:smoothstep(.72,.955,lato));
+  float coste = orlo*abs(fract(lungo/3.8)-.5)*filtro;
+  float filoInLuce = .00034*punto-.00056*costa-.00022*solco*filtro+.00039*coste;
+  gAlt += filoInLuce*fascia*vic;
+  gOcc *= 1.-.26*costa*fascia;
+  col *= 1.-.070*telaFitta - fascia*(.25*costa+.12*solco*filtro+.25*coste);
+  col = mix(col,min(vec3(.84),col*1.49+.046),punto*.77*fascia);
+  // Distinguere il rivestimento del piumino dalla saia. La marezzatura
+  // è quella che ha già campionato la stoffa, filtrata prima dei riflessi.
+  float materiale = piuma ? .724 : (nylon ? .792 : .862);
+  float n = mix(.5, grana, 1.-smoothstep(.65,3.,millimetri));
+  float piega = (crespo-.5)*(1.-smoothstep(3.,11.,millimetri));
+  gRuvido = clamp(materiale+.08*telaFitta+.076*(n-.5)-.082*piega,.65,.95);
+  gVello = piuma ? .16 : (nylon ? .22 : .32);
+  gStoffa = piuma ? .79 : 1.;
+  col *= 1.+(piuma?.135:.082)*piega;
+}
+`
+
+// Sagoma animata con la tavolozza delle zone. vL vale zero sul tessuto,
+// scegliamo un valore ancora opaco e distinto da lenti e attrezzatura.
+// Nessun attributo, texture, passaggio o triangolo in più per la folla.
+export function stoffaSagoma(s, ultimoBraccio) {
+  s.vertexShader=s.vertexShader.replace('vL=lucido;',
+    'vL=tinta<'+(ultimoBraccio+.5)+' && lucido==0. && uv.y>.5 && uv.y<.834 ? .25 : lucido;')
+  s.fragmentShader=s.fragmentShader
+    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+      if(vL>.24 && vL<.26) roughnessFactor=.834;`)
+    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
+      if(vL>.24 && vL<.26){
+        float radente = 1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+        float stoffa = mix(1.,.38,1.-fer.x);
+        reflectedLight.directSpecular *= stoffa;
+        reflectedLight.indirectSpecular *= stoffa;
+        reflectedLight.indirectDiffuse *= 1.+.39*radente*radente*radente*(1.-fer.x);
+      }`)
+}
+
+// Volumi larghi nell'atlante già condiviso. Preparazione una sola volta.
+// Il tratto sfuma sui due lati prima di raggiungere il bordo della pezza.
+export function rinforziSagoma(ctx, manica) {
+  ctx.save()
+  function piega(x,y,dx,dy,r,peso) {
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.rotate(Math.atan2(dy,dx))
+    const l=Math.hypot(dx,dy)
+    const velatura=(y,intensita,colore)=>{
+      ctx.save()
+      ctx.translate(l*.5,y)
+      ctx.scale(l*.5,r)
+      const g=ctx.createRadialGradient(0,0,0,0,0,1)
+      g.addColorStop(0,'rgba('+colore+','+intensita+')')
+      g.addColorStop(1,'rgba('+colore+',0)')
+      ctx.fillStyle=g
+      ctx.fillRect(-1,-1,2,2)
+      ctx.restore()
+    }
+    velatura(0,peso,'10,12,17')
+    velatura(-.85*r,.43*peso,'255,255,255')
+    ctx.restore()
+  }
+  function costa(x,y,dx,dy) {
+    ctx.save()
+    ctx.translate(x,y); ctx.rotate(Math.atan2(dy,dx))
+    const l=Math.hypot(dx,dy)
+    ctx.fillStyle='rgba(12,14,20,.26)'
+    ctx.fillRect(0,0,l,2.4)
+    ctx.fillStyle='rgba(255,255,255,.62)'
+    ctx.fillRect(0,-1,l,1.3)
+    for(let i=1;i<l-2;i+=4)ctx.fillRect(i,2,l>50?2.3:1.75,1.3)
+    ctx.restore()
+  }
+  if(manica) {
+    for(const x of [0,128]) {
+      piega(x+34,8,2,68,29,.28)
+      piega(x+4,108,110,24,8,.35)
+      piega(x+25,142,100,-13,7,.28)
+      piega(x+24,161,75,-14,10,.21)
+      piega(x+8,211,91,7,9,.25)
+      piega(x+1,231,124,-6,9,.21)
+    }
+    costa(0,60,256,1)
+    costa(0,224,256,0)
+  } else {
+    for(const x of [128,384]) {
+      piega(x,18,0,162,46,.37)
+      piega(x-28,62,54,4,36,.25)
+      for(const s of [-1,1]) {
+        piega(x,75,s*89,36,13,.27)
+        piega(x,94,s*61,35,13,.18)
+        piega(x,204,s*104,18,12,.17)
+        piega(x,194,s*65,-16,10,.17)
+        costa(x,56,s*128,8)
+      }
+    }
+    piega(3,241,506,-2,12,.24)
+  }
+  ctx.restore()
+}
+
+// Nel piumino di serie alcuni vertici delle tasche basse sono finiti
+// sull'isola UV del polso, persino quelli dell'orlo cuciti al busto.
+// Proiettili sul fianco prima che venga deformato per la persona. A riposo
+// la tasca si ferma a 95,1 cm e la manica scende al massimo a 100,5 cm.
+// Sulla sartoria vicina il taglio è già quello del guscio corretto.
+export function taschePiumino(B, pezzo, scala) {
+  const passo=scala/32767
+  for (const [inizio,n] of pezzo.liv) {
+    for(let i=11*inizio; i<11*(inizio+n); i+=11) {
+      const y=B.i16[i+1]*passo
+      if(y>=.98 || B.u16[i+6]<.645*65535)continue
+      const x=B.i16[i]*passo, z=B.i16[i+2]*passo
+      const u=.25+Math.atan2(x,z-.016)/(2*Math.PI)
+      B.u16[i+5]=Math.round(65535*(u-Math.floor(u)))
+      B.u16[i+6]=Math.round(65535*(y-.765)/1.28)
+    }
+  }
+}
