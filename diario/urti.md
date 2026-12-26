@@ -13,4 +13,6 @@
 - Beccare le cose è facile di proposito: `PRESA` e `LARGO` in `src/urti-conti.js` dicono quanto si è larghi.
 - `boschi.carico`, `corpi` e `mosse` vuoti = nessun conto; lo scuotimento nello shader si accende solo se c'è stata una botta da poco (`uBotte`).
 
-**Prove:** `node prove/gara-pali.mjs` (una gara vera prendendo in pieno i pali: tutte le porte contano), `node prove/urti.mjs` (conti), `PORTA=… node prove/colpi.mjs cartella [cose]` (filma i colpi a 10, 30 e 60 km/h, un foglio per cosa), `PORTE=riferimento,ramo node prove/confronto.mjs` (quanto costa un ramo rispetto a un altro), `node prove/barriere.mjs`.
+**Prove:** `node prove/gara-pali.mjs` (una gara vera prendendo in pieno i pali: tutte le porte contano), `node prove/urti.mjs` (conti), `PORTA=… node prove/colpi.mjs cartella [cose]` (filma i colpi a 10, 30 e 60 km/h, un foglio per cosa), `PORTE=riferimento,ramo node prove/peso-bosco.mjs` (quanto pesano gli alberi vicini, col cronometro della scheda grafica: è la misura buona; `confronto.mjs` balla di 10-20 ms quando il computer è occupato), `node prove/barriere.mjs`.
+
+**Quanto pesa (26/12, 1280x800, computer occupato):** con gli abeti addosso il bosco costa 5-6 ms in più di prima ad `alta` e 4-7 a `media`. La prima versione ne costava 11-19: ora gli aghi trasparenti si scartano prima dei conti della neve, i livelli nascosti escono subito dallo shader, si disegna dal più vicino. Se serve altro, il pezzo da togliere è `ricchi` in `alberi.js`.
