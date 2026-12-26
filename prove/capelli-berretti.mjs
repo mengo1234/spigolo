@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { cappello } from '../src/berretti.js'
+import { sottopelo } from '../src/sottopelo.js'
 import { trame } from '../src/sostanze.js'
 import { vesti, LANE } from '../src/persone-guardaroba.js'
 import { misuraCapo } from '../src/persone.js'
@@ -93,11 +94,18 @@ for(const materiale of [m,d]){
   assert.match(shader.vertexShader,/\+ soffia\(\)|\+= soffia\(\)/)
 }
 let errori=0
-for(const nome of ['berretto2','berretto8','fascia0']){
+for(const nome of ['berretto2','berretto8','fascia0','berretto3','colbacco1']){
   const [tipo,base,secondo,terzo,seme=1]=LANE[nome]
   const G=cappello(tipo,{base,secondo,terzo,seme},0)
   const limite=misura(G.children[0].geometry)
-  for(const persona of ['sciatore','sciatrice']){
+  if(tipo==='colbacco'){
+    const base=G.children[0].material
+    assert.equal(base,sottopelo())
+    assert.equal(base.map,base.bumpMap)
+    assert.equal(base.map.image.data.byteLength,16384)
+    assert(base.map.generateMipmaps)
+  }
+  for(const persona of tipo==='colbacco'?['montanaro']:['sciatore','sciatrice']){
     let conta=0
     for(let seme=0;seme<2000&&conta<2;seme++){
       const spec=vesti(persona,seme)

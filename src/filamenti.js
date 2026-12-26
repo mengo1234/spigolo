@@ -25,12 +25,17 @@ export function pesoBarba(pt,p,i,baffi,L) {
       q[2]+=t*L*(.08+.072*Math.cos(fase+t*3.1))
     } else {
       const k=piena*S(0,.70,t)*(.28+.40*lungo)
-      const dx=L*libero*(onda*.085 - .19*s*lungo)
-      const dy=-L*(.78+.22*libero)
-      const dz=L*(.34+.096*Math.cos(fase+3.4*t))
+      const dx=L*libero*(onda*.163 - .24*s*lungo)
+      const dy=-L*(.55+.45*libero)
+      const dz=L*(.32+.155*Math.cos(fase+4.9*t))
       q[0]+=k*(p[0]+t*dx-q[0])
       q[1]+=k*(p[1]+t*dy-q[1])
       q[2]+=k*(p[2]+t*dz-q[2])
+      // Curvatura anche sulle ciocche più corte delle guance.
+      const curva=L*t*S(.007,.021,L)*(.83+.17*libero)
+      q[0]+=.112*curva*Math.sin(fase+4.6*t)
+      q[1]+=.092*curva*Math.sin(fase+1.4*t)
+      q[2]+=.085*curva*Math.cos(fase+t*3.7)
     }
   }
 }
@@ -140,5 +145,57 @@ export function pressioneLana(lana, a, y) {
   const bordo = lana==='cappellino' ? 1.740 - .034*S(.7,1.7,a) - .012*S(1.8,2.8,a)
     : lana==='tirolese' ? 1.734 + .018*S(.55,1,a) - .010*S(1.2,2.6,a)
     : (lana==='marinaio'?1.744:1.722) - .052*S(.55,1.45,a) - .014*S(1.7,2.9,a)
-  return S(bordo-.022,bordo+.004,y)
+  const t=S(bordo-.022,bordo+.004,y)
+  if (lana!=='norvegese' && lana!=='colbacco') return t
+  // I paraorecchi si stringono in basso, la chioma rimane libera sulla
+  // nuca e dietro ai lacci. Il colbacco scende altri due centimetri.
+  const h=lana==='norvegese' ? 1.601 : 1.580
+  const orecchio=S(h-.016,h+.002,y)*S(.76,.55,Math.abs(a-1.64))
+  return Math.max(t,orecchio)
+}
+
+// Dopo il pettine anche i bordi dei nastri devono passare accanto
+// all'orecchio. Una ciocca sciolta gli passa sopra, quelle raccolte
+// vengono trattenute sotto il padiglione. Coordinate dei due crani.
+export function liberaOrecchio(P,testa,sciolti) {
+  const maestro=testa==='maestro'
+  const y=maestro ? 1.683 : 1.670, z=maestro ? .008 : 0
+  const dentro=maestro ? .067 : .072, fuori=maestro ? .095 : .100
+  const raggio = i => {
+    const a=(P[i+1]-y)/.023, b=(P[i+2]-z)/.017
+    return a*a+b*b
+  }
+  for(let i=0;i<P.length;i+=6) {
+    const x=Math.abs(P[i]), u=Math.abs(P[i+3])
+    if(x<dentro && u<dentro)continue
+    const r=Math.min(raggio(i),raggio(i+3))
+    if(r>3.6)continue
+    // Muove insieme i lembi, altrimenti il nastro si allarga dove piega.
+    const t=(1-S(1.13,3.6,r))*Math.sign(P[i])
+    const dx=sciolti && Math.min(x,u)>dentro+.006 ? Math.max(0,fuori-Math.min(x,u)) : dentro-Math.max(x,u)
+    P[i]+=dx*t
+    P[i+3]+=dx*t
+  }
+}
+
+// Il lato alla luce non finisce con una striscia piatta. Nei corti
+// l'estremità si avvolge attorno alla tempia. Nel lungo le ciocche
+// laterali escono dal gruppo appena scavalcato il bordo del berretto.
+export function piegaFascio(pt,i,seme,sciolti) {
+  const lato=Math.sign(pt[0][0])||1, f=caso(i,seme+76), g=caso(i,seme+18)
+  const fase=Math.floor((pt[0][2]+.01)*89)*1.46+seme+lato+f*2.7
+  for(let j=1;j<pt.length;j++){
+    const p=pt[j], t=j/(pt.length-1)
+    if(sciolti) {
+      const w=S(1.702,1.617,p[1]), r=(1.68-p[1])*32+fase
+      p[0]+=lato*w*(.005*Math.sin(r)+.016*(g-.46))
+      p[2]+=w*(.011*Math.cos(.92*r)+.029*(f-.5))
+      p[1]+=w*t*(.024*(g-.5))
+    } else {
+      const a=.0037*t*(.56+.56*f)
+      p[0]+=a*Math.sin(fase+t*3.1)
+      p[2]+=a*Math.cos(fase+t*3.5)
+      p[1]+=t*t*.006*(g-.5)
+    }
+  }
 }

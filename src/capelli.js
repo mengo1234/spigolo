@@ -1,4 +1,4 @@
-import { radiciFini, sfila, pesoBarba, dietroOrecchio } from './filamenti.js'
+import { radiciFini, sfila, pesoBarba, dietroOrecchio, liberaOrecchio, piegaFascio } from './filamenti.js'
 import { basette, contorno, legame, pettinaBarba, capelliSciolti } from './pettine.js'
 // Capelli, barbe e sopracciglia a ciocche: nastri sottili piantati sulla pelle e pettinati lungo la testa. Nessun modello scaricato: nascono dal codice, una volta per taglio.
 // Escono nello stesso formato dei pezzi di persone-corpo.js, quindi entrano nella maglia di ciascuno: stesso materiale, nessuna chiamata in più.
@@ -40,7 +40,7 @@ export class Nastri {
       // Se la curva sfiora la normale, evita di scambiare i due lembi.
       if (fine && lato && pun(s,lato)<0) s=[-s[0],-s[1],-s[2]]
       lato=s
-      const rastrema = !fine ? 1 : this.fine.barba ? .89-.26*S(.66,1,k) : (.63+.37*S(0,.27,k))*(1-.79*S(.76,1,k))
+      const rastrema = !fine ? 1 : this.fine.barba ? .85-.40*S(.49,1,k) : (.70+.30*S(0,.23,k))*(1-.79*S(.57,1,k))
       const f = uni(cro(s, t)), m = w(k)*rastrema, v = da + (1 - da) * k, os = ossa ? ossa(pt[i], k) : null
       for (const l of [-1, 1]) { this.P.push(pt[i][0] + s[0] * m * l, pt[i][1] + s[1] * m * l, pt[i][2] + s[2] * m * l); const q = uni([f[0] + s[0] * tonda * l, f[1] + s[1] * tonda * l, f[2] + s[2] * tonda * l]); this.N.push(q[0], q[1], q[2]); this.T.push(tinta); this.U.push((seme + .02 + .96 * (l > 0 ? 1 : 0)) / 32, (molle + .01 + .98 * v) / 16); this.O.push(...(os ? os[0] : [TESTA, 0, 0, 0])); this.W.push(...(os ? os[1] : [255, 0, 0, 0])) }
       if (i) { const q = v0 + i * 2; this.I.push(q - 2, q - 1, q + 1, q - 2, q + 1, q) }
@@ -105,7 +105,9 @@ function* semina(N, liv, c, tiene, regola, seme, lunghi = false, quante = 1) {
   const [n, pc, pl, lar] = FITTO[liv], tot = Math.round(n * quante)
   yield; let fatti = 0; for (const [p, i] of radici(tot, c, tiene)) { if (++fatti % 60 === 0) yield; const g = regola(p, i, caso(i + seme * 31, 1), caso(i, 2)); if (!g) continue; const passi = g.passi ?? (lunghi ? pl : pc), [pt, no] = pettina(p, g.lungo, passi, g.corrente, g.alza, c, g.libera ?? 0, g.viso), w0 = g.largo * lar * (.75 + .5 * caso(i, 3))
     if (lunghi && g.viso && liv < 2) capelliSciolti(pt, i, seme)
-    N.ciocca(pt, no, (t) => w0 * (1 - (g.punta ?? .55) * t * t) * (g.radice ? mis(g.radice, 1, S(0, .16, t)) : 1), { tinta: g.tinta ?? (caso(i, 4) < .22 ? 3 : caso(i, 5) < .25 ? 2 : 0), seme: Math.floor(caso(i, 6) * 31.9), molle: g.molle ?? 1, storta: liv < 2 ? (caso(i, 7) - .5) * (g.storta ?? .7) : 0, ossa: lunghi ? COLLOTESTA : null }) }
+    if (!liv && (N.fine?.corto || lunghi && g.viso)) piegaFascio(pt,i,seme,lunghi)
+    const fascio = liv ? 1 : N.fine?.corto ? .63+.25*caso(i,52) : lunghi && g.viso ? .56+.26*caso(i,52) : 1
+    N.ciocca(pt, no, (t) => w0 * fascio * (1 - (g.punta ?? .55) * t * t) * (g.radice ? mis(g.radice, 1, S(0, .16, t)) : 1), { tinta: g.tinta ?? (caso(i, 4) < .22 ? 3 : caso(i, 5) < .25 ? 2 : 0), seme: Math.floor(caso(i, 6) * 31.9), molle: g.molle ?? 1, storta: liv < 2 ? (caso(i, 7) - .5) * (g.storta ?? .7) : 0, ossa: lunghi ? COLLOTESTA : null }) }
 }
 /** Le ciocche corte e sottili lungo l'attaccatura: tolgono la riga netta fra pelle e capelli. */
 function* orlo(N, liv, c, stempio, verso, lungo, seme, solo = () => true) { if (liv > 1) return; const n = liv ? 26 : 210; for (let i = 0; i < n; i++) { const an = (i + caso(i, 11)) / n * 360 - 180, a = an * PI / 180, y = attaccatura(Math.abs(an), stempio) - .001 + .007 * caso(i, 12); let r = .1, p = null; for (let k = 0; k < 4; k++) { p = sulCranio([Math.sin(a) * r, y, .008 + Math.cos(a) * r], c); r = Math.hypot(p[0], p[2] - .008); p[1] = y } if (Math.abs(an) > 82 && Math.abs(an) < 108 || !solo(p, an)) continue
@@ -185,7 +187,7 @@ function* raccolta(N, liv, c, seme, T, solo = () => true, quante = 1) {
       if (liv===0 && k>0) dietroOrecchio(pt[k], c===CRANI.maestro)
       no.push(normaleCranio(pt[k], c))
     }
-    const w0 = .0066 * lar * (.7 + .5 * caso(i, 3)); N.ciocca(pt, no, (t) => w0 * (1 - .5 * t), { tinta: caso(i, 4) < .2 ? 3 : caso(i, 5) < .28 ? 2 : 0, seme: Math.floor(caso(i, 6) * 31.9), molle: 0, storta: liv < 2 ? (caso(i, 7) - .5) * .5 : 0, da: 0 }) }
+    const w0 = (liv ? .0066 : .0053) * lar * (.7 + .5 * caso(i, 3)); N.ciocca(pt, no, (t) => w0 * (1 - .5 * t), { tinta: caso(i, 4) < .2 ? 3 : caso(i, 5) < .28 ? 2 : 0, seme: Math.floor(caso(i, 6) * 31.9), molle: 0, storta: liv < 2 ? (caso(i, 7) - .5) * .5 : 0, da: 0 }) }
   yield* orlo(N, liv, c, .08, (q) => [T[0] - q[0], T[1] - q[1] + .06, T[2] - q[2]], .024, seme, (p) => solo(p))
 }
 const curva = (P, t) => { const n = P.length - 1, x = lim(t, 0, .9999) * n, i = Math.floor(x), u = x - i, q = (k) => P[lim(k, 0, n)]; return [0, 1, 2].map((j) => { const a = q(i - 1)[j], b = q(i)[j], c = q(i + 1)[j], d = q(i + 2)[j]; return .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u) }) }
@@ -253,10 +255,14 @@ export function* taglioPiano(n, liv, testa = 'tu', seme = 0) {
   let z = FATTI.get(k)
   if (!z) {
     const N = new Nastri(), barba = BARBE.includes(n), chioma = CHIOME.includes(n)
-    if (!liv && (barba || chioma)) N.fine = { barba, seme:v, resto:barba ? 820 : 860 }
+    const corto = ['corti','ciuffo','corona','cortiCoperti'].includes(n)
+    if (!liv && (barba || chioma || corto)) N.fine = { barba, corto, seme:v, resto:n==='cortiCoperti' ? 0 : barba ? 820 : 860 }
     yield* TAGLI[n](N, liv, CRANI[testa], v, testa)
     N.fine=null
     if (!liv && chioma) yield* radiciFini(N,n,testa,v,MAGLIE[testa],sullaPelle,peli,attaccatura)
+    if (!liv && (chioma || corto || n==='basette' || n==='sottoCasco')) {
+      liberaOrecchio(N.P,testa,n==='lunghi'||n==='caschetto'||n==='ricci')
+    }
     yield
     z = N.pezzo()
     FATTI.set(k, z)

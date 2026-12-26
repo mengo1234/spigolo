@@ -1,0 +1,37 @@
+// PORTA=5420 L=610 A=600 CHROME=… node prove/persone-studio.mjs prove/capelli-rifinitura.studio prove/uscite/ciuffi.jpg 3
+// Soli primi piani, la parte del busto non entra nel campo della camera.
+const {THREE:T,K,s}=ST
+const {Persone}=await import('/src/persone.js')
+const {CHI}=await import('/src/oste.js')
+const viste=[
+  [CHI[0],-83,1.687,.016,.785],[CHI[2],81,1.681,.018,.8],
+  [{tipo:'sciatore',seme:2},32,1.736,.07,.791],
+  [{tipo:'nonno',seme:10},37,1.595,.069,.94],
+  [{tipo:'montanaro',seme:9},70,1.678,.006,1.21],
+  [{tipo:'sciatrice',seme:26},-83,1.626,-.008,1.06]
+]
+const P=new Persone({scena:s},'alta'), G=new T.Group()
+s.add(G)
+const gente=viste.map(([q],j)=>({...q,x:j*2,z:0,giro:0,fa:'sta',recita(){}}))
+const g=P.gruppo({G,nome:'tagli',gente})
+await g.attiva()
+if(!g.pronto)throw Error('Manca una delle sei persone')
+g.eroe.set(30,0,12)
+g.angolo=g.accolti=0
+for(const [i,p] of g.gente.entries()){
+  const [,az,y,z,d]=viste[i],c=p.corpo
+  G.position.x=-c.x
+  G.updateMatrixWorld(true)
+  Object.assign(p,{liv:0,prima:0,mix:1,resto:0,dist:.5,davanti:true,t:2})
+  const o=p.maglie[0]=new T.Mesh(K.cuci([{...p.spec,riga:p.riga}],0),P.mat.m)
+  o.customDepthMaterial=P.mat.d
+  o.castShadow=o.receiveShadow=true
+  o.frustumCulled=false
+  G.add(o)
+  c.nuovo=true
+  for(let m=0;m<4;m++) P.muovi(p,1/30,0,false,false)
+  await foto([0,y*c.k,z],az,d*c.k,.035,17.4)
+  for(const q of p.cose)P.cose.nascondi(q.h)
+  G.remove(o)
+  o.geometry.dispose()
+}
