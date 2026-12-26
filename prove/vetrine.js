@@ -14,6 +14,8 @@ export const premi = async (scena) => {
   uno(P.formaPacco(), sostanza(), 0, 1.0, 0, 0.5); const g = uno(P.formaGhiaccio(), P.materialeGhiaccio(), 0, 1.0, 0, 0.5); g.castShadow = false; g.renderOrder = 2
   const t = new THREE.Group(); t.position.set(2.4, 0, 0); t.rotation.y = 0.2; for (const [f, d] of P.formaPupazzo()) { const m = new THREE.Mesh(f, sostanza()); m.position.set(...d); m.castShadow = m.receiveShadow = true; t.add(m) } scena.add(t)
 }
+/** Il vento della spinta attorno a uno sciatore fermo nell'origine che guarda verso -z: `quando` sono i secondi dalla spinta. */
+export const vento = async (scena, quando = 0.25) => { const { Pedane } = await import('../src/pedane.js'), P = new Pedane({ scena, altezza: () => 0, posti: [{ x: 0, z: 6, tx: 0, tz: -1 }] }), d = { x: 0, y: 0, z: 0, v: 18, rotta: 0, gradi: 0 }; P.vedi({ x: 1e9, z: 0 }); P.spingi(d, 9); for (let t = 0; t < +quando; t += 0.02) P.passo(0.02, d) }
 export const pedana = async (scena) => { const { Pedane } = await import('../src/pedane.js'); new Pedane({ scena, altezza: () => 0, posti: [{ x: 0, z: 0, tx: 0, tz: 1 }] }).vedi({ x: 0, z: 0 }) }
 /** Paline di pista (blu, rossa, nera; destre e sinistre; dritte, piegate, a terra) e una porta da gara appena toccata. */
 export const pali = async (scena) => {
