@@ -1,6 +1,7 @@
 // Le cadute di chi gioca: cambiano col salto, non saltano da una posa all'altra, fanno male in proporzione e lasciano sempre continuare. node prove/cadute.mjs
 import { aTerra, cadi, posaCaduta } from '../src/caduta.js'
 import { tocca } from '../src/atterraggio.js'
+import { FIGURE, cadutaTavola } from '../src/tavola-cade.js'
 import { ferisci, parteDi, quantoMale, soffri } from '../src/male.js'
 
 let male = 0; const dico = (ok, testo) => { console.log(ok ? '  ok ' : '  NO ', testo); if (!ok) male++ }
@@ -32,4 +33,9 @@ dico(T('scivolone') < 3.6 && T('salto alto') > T('scivolone') + 1.5, 'dopo una b
 dico(media(R.scivolone, 'sci') < 0.1 && media(R['lungo e veloce'], 'sci') > 1, 'gli sci si sganciano solo con una botta vera')
 dico(!R.scivolone.some((q) => q.sangue) && !R['saltino storto'].some((q) => q.sangue) && media(R['salto alto'], 'sangue') > 0.1 && media(R['salto alto'], 'sangue') < 0.8, 'il sangue solo dalle botte forti, e non sempre')
 { const d = { eventi: [] }; ferisci(d, { dove: 'spalla', quanto: 1, lato: -1 }); dico(d.male.braccioS === 1 && parteDi('ginocchio', 1) === 'gambaD' && d.eventi[0].tipo === 'ferito', 'ferisci(): la spalla sinistra è il braccio sinistro'); let t = 0; while (d.male && t < 300) { soffri(d, 0.1); t += 0.1 } dico(t > 40 && t < 90, `il male più forte passa in ${t.toFixed(0)} s`); ferisci(d, { dove: 'viso', quanto: 1 }); t = 0; while (d.male && t < 300) { soffri(d, 0.1, 14); t += 0.1 } dico(t < 7, `al rifugio in ${t.toFixed(0)} s`) }
+{ // chi cade mentre è ancora in aria batte solo quando tocca
+  const d = { cade: true, v: 16, rotta: 0, spigolo: 0, x: 0, z: 0, eventi: [], mondo: pendio(0.3), fresca: 0, gelo: 0 }; tocca(d, 9, 4, 20); if (!d.caduta) cadi(d, 'atterraggio', 1); const c = d.caduta; for (let i = 0; i < 60; i++) { d.aria = 0.1 + i / 60; aTerra(d, 1 / 60) } const inAria = d.male == null && c.t < (c.batte ?? 0.45); d.aria = 0; for (let i = 0; i < 30; i++) aTerra(d, 1 / 60); dico(inAria && c.t >= (c.batte ?? 0.45), 'in volo la botta aspetta, a terra arriva') }
+{ // con la tavola: ogni modo ha la sua figura, dalle punte e dai talloni
+  const F = new Set(); let rotti = 0; for (const modo of Object.keys(FIGURE)) for (const punte of [true, false]) { F.add(FIGURE[modo][punte ? 0 : 1]); for (const lato of [1, -1]) for (let t = 0; t < 3.4; t += 0.05) { const f = cadutaTavola({ t, vero: t, modo, punte, seme: 0.37, rialzo: 'svelto', v0: 14, lato, h: 0 }, lato); if ([f.a, f.su, f.fr, ...f.m, ...f.g, f.c, f.t, f.te, [f.gira]].flat().some((q) => !Number.isFinite(q))) rotti++ } }
+  dico(F.size >= 12 && !rotti, `con la tavola ${F.size} figure diverse, niente numeri rotti`) }
 process.exit(male ? 1 : 0)

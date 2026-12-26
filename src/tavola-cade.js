@@ -102,7 +102,7 @@ export function cadutaTavola(c, F) {
   posa(f)
   // scivolando la tavola si mette di traverso, chi più chi meno, col corpo a monte; chi ruzzola lo fa solo alla fine. Per ripartire si torna a guardare la discesa
   const lato = c.punte || chiavi.at(-3) === DALLE_GINOCCHIA[0] ? -1 : 1, inizio = gira ? (S.a ?? 1.2) - 0.1 : 0.15, giro = S?.giro && !gira ? Math.max(1, Math.round((0.6 + 0.9 * D(9)) * forza * S.giro)) : 0
-  f.gira = lato * (82 - 26 * D(16)) * dolce(inizio, inizio + 0.75, t) * (1 - dolce(2.7, 3.36, t)) + (giro ? 360 * lato * giro * (1 - (1 - limita((t - 0.12) / 1.25, 0, 1)) ** 1.9) * dolce(0.05, 0.5, t) : 0)
+  f.gira = lato * (82 - 26 * D(16)) * dolce(inizio, inizio + 0.75, t) * (1 - dolce(2.7, 3.36, t)) + (giro ? 360 * lato * giro * dolce(0, 1, limita((t - 0.08) / 1.5, 0, 1) ** 0.8) : 0)
   return f
 }
 /** Fra due fotogrammi, con le tangenti continue: niente fermate a ogni posa. */
