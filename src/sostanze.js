@@ -63,7 +63,7 @@ let _tipo = null
 /** La tela di tutte le stampe degli oggetti di pista: tipografia().zona(chiave, w, h, disegna). Si disegna all'avvio, non mentre si scia. */
 export function tipografia() {
   if (_tipo) return _tipo
-  const q = ARREDO.stampe, L = 2048 * q, A = 4096 * q, tela = document.createElement('canvas'), alti = new Uint16Array(L / 8), zone = new Map(); tela.width = L; tela.height = A // alti: fin dove è occupata ogni striscia di otto punti
+  const q = ARREDO.stampe, L = 2048 * q, A = 4608 * q, tela = document.createElement('canvas'), alti = new Uint16Array(L / 8), zone = new Map(); tela.width = L; tela.height = A // alti: fin dove è occupata ogni striscia di otto punti
   const mappa = new THREE.CanvasTexture(tela), x = tela.getContext('2d'); mappa.colorSpace = THREE.SRGBColorSpace; mappa.anisotropy = 8
   _tipo = { mappa, zone, get libero() { return 1 - alti.reduce((s, a) => s + a, 0) / alti.length / A }, zona(chiave, w0, h0, disegna) {
     const gia = zone.get(chiave); if (gia) return gia
