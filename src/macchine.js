@@ -1,5 +1,6 @@
 // Le macchine della pista, rifatte come si vedono da due passi: cannone a ventola, lancia, gatto delle nevi, motoslitta, toboga di soccorso.
 // Ogni funzione è un generatore: costruisce attorno all'origine (il davanti guarda +z) e ogni tanto cede il passo, così si fa a fette mentre si scia.
+import { cestinoDoghe, pancaLarice } from './arredo-piazzole.js'
 import { tipografia } from './sostanze.js'
 import { cerchio, targa } from './banco.js'
 import { logoIn, stampaMarca } from './stampe-marche.js'
@@ -321,18 +322,11 @@ export function* rastrelliera(B, quanti = 9) {
 }
 /** Il cestino della pista: tamburo di doghe con l'anello d'acciaio, coperchio con la neve, sacco. */
 export function* cestino(B) {
-  B.con('#7a5b41', 'legno', 0.3); const n = B.tondo(18); for (let k = 0; k < n; k++) { const a = k / n * 2 * PI; B.scatola([2 * PI * 0.245 / n - 0.008, 0.66, 0.024], [Math.sin(a) * 0.245, 0.5, Math.cos(a) * 0.245], [0, a, 0], 0.005) }
-  B.con('#1d1f21', 'pvc').tornio([[0.225, 0.2], [0.23, 0.84], [0.262, 0.85], [0.266, 0.8]], 22); B.con('#8b9297', 'zinco', 0.3); for (const y of [0.28, 0.72]) B.tornio([[0.256, y - 0.016], [0.262, y - 0.014], [0.262, y + 0.014], [0.256, y + 0.016]], 26)
-  B.palo(-0.33, 0, -0.3, 1.16, 0.024).scatola([0.09, 0.02, 0.05], [-0.29, 0.5, 0], null, 0.004); B.con('#2f5a49', 'vernice', 0.9).tornio([[0.3, 1.06], [0.31, 1.07], [0.3, 1.09], [0.2, 1.15], [0.08, 1.18], [0, 1.185]], 24); B.con('#8b9297', 'zinco'); for (const a of [0.8, 2.4, 4.4]) B.tubo([[Math.sin(a) * 0.24, 0.82, Math.cos(a) * 0.24], [Math.sin(a) * 0.27, 1.07, Math.cos(a) * 0.27]], 0.008, 5)
-  const N = (x, z) => 1.115 + 0.075 - (x * x + z * z) * 0.62; B.con('#eef2f9', 'neve').tornio([[0, 1.27], [0.1, 1.262], [0.2, 1.23], [0.27, 1.17], [0.285, 1.12], [0.27, 1.095]], 20)
-  B.con('#ffffff', 'vernice').etichetta(T('rifiuti', 160, 120, (x) => { x.fillStyle = '#2f5a49'; x.fillRect(0, 0, 160, 120); x.fillStyle = '#f0efe8'; x.font = font(34); x.textAlign = 'center'; x.fillText('RIFIUTI', 80, 48); x.font = font(28, 600); x.fillText('ABFALL', 80, 84); x.fillRect(30, 98, 100, 3) }), 0.268, -0.42, 0.42, 0.42, 0.58); B.cumulo(0, 0, 0.5, 0.1, 0.24)
+  yield* cestinoDoghe(B, T('rifiuti', 160, 120, (x) => { x.fillStyle = '#2f5a49'; x.fillRect(0, 0, 160, 120); x.fillStyle = '#f0efe8'; x.font = font(34); x.textAlign = 'center'; x.fillText('RIFIUTI', 80, 48); x.font = font(28, 600); x.fillText('ABFALL', 80, 84); x.fillRect(30, 98, 100, 3) }))
 }
 /** La panchina di larice col panorama davanti. */
 export function* panchina(B) {
-  const L = '#8c6038'; for (const l of [-1, 1]) { B.con(L, 'legno', 0.3).scatola([0.1, 0.62, 0.12], [l * 0.66, 0.16, 0.16], null, 0.014).scatola([0.1, 1.12, 0.1], [l * 0.66, 0.42, -0.26], [-0.16, 0, 0], 0.014).scatola([0.08, 0.09, 0.56], [l * 0.66, 0.42, -0.02], null, 0.012); B.bullone(l * 0.702, 0.42, -0.24, 0.016, [0, l * PI / 2, 0]).bullone(l * 0.702, 0.42, 0.16, 0.016, [0, l * PI / 2, 0]); B.cumulo(l * 0.66, 0.16, 0.26, 0.08, 0.06).cumulo(l * 0.66, -0.24, 0.24, 0.07, 0.05) }
-  for (let k = 0; k < 4; k++) B.con(L, 'legno', 0.55).scatola([1.72, 0.045, 0.115], [0, 0.488, -0.17 + k * 0.128], null, 0.012); for (let k = 0; k < 3; k++) B.scatola([1.72, 0.12, 0.036], [0, 0.66 + k * 0.145, -0.252 - k * 0.024], [-0.16, 0, 0], 0.012)
-  B.cappello([1.5, 0.34], [0.05, 0.51, -0.02], null, 0.1, 3); B.cappello([1.66, 0.05], [0, 1.015, -0.315], null, 0.045, 6)
-  B.con('#ffffff', 'legno', 0.1, { segni: 8 }).scatola([0.6, 0.085, 0.004], [0, 0.806, -0.252], [-0.16, 0, 0], 0.001, { davanti: T('belvedere', 320, 46, (x) => { x.fillStyle = '#b98a58'; x.fillRect(0, 0, 320, 46); x.fillStyle = '#4b2c14'; x.font = font(34, 700); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('BELVEDERE · AUSSICHT', 160, 25, 300) }) })
+  yield* pancaLarice(B, T('belvedere', 320, 46, (x) => { x.fillStyle = '#b98a58'; x.fillRect(0, 0, 320, 46); x.fillStyle = '#4b2c14'; x.font = font(34, 700); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('BELVEDERE · AUSSICHT', 160, 25, 300) }))
 }
 /** La webcam sul palo, con lo schermo antineve, l'antenna e il pannello solare. */
 export function* webcam(B) {
