@@ -587,7 +587,7 @@ function piatto(C, M, x, y, z, seme) {
   }))
 }
 /** Un pezzo tornito: `K` = [raggio, altezza] dal basso, `mosso(k, j)` sposta raggio e altezza; il disegno porta il giro (più `da`) e l'altezza in metri. */
-function tornito(C, m, K, lati, { da = 0, mosso = null, dentro = false, giro = 1 } = {}) {
+export function tornito(C, m, K, lati, { da = 0, mosso = null, dentro = false, giro = 1 } = {}) {
   const p = [], u = [], ix = [], N = lati + 1
   K.forEach(([r, y], j) => { for (let k = 0; k <= lati; k++) { const a = k / lati * 2 * PI, [dr, dy] = mosso?.(k % lati, j) ?? [0, 0]; p.push(Math.sin(a) * (r + dr), y + dy, Math.cos(a) * (r + dr)); u.push(da + k / lati * giro, y + dy) } })
   for (let j = 0; j + 1 < K.length; j++) for (let k = 0; k < lati; k++) { const a = j * N + k, q = [a, a + 1, a + N + 1, a, a + N + 1, a + N]; if (dentro) q.reverse(); ix.push(...q) }

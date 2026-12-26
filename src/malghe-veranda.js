@@ -1,6 +1,7 @@
 // Veranda della Saxnerhütte. Il lato alto è contro la testata della malga,
 // quello basso ha una gronda lungo il fianco. Origine al centro del basamento.
 import { LatheGeometry, Vector2 } from 'three'
+import { spinaDoppia } from './spina-doppia.js'
 import { boccale, cuscino } from './edile.js'
 
 const quota = x => 3.12 - 0.073 * x
@@ -107,22 +108,7 @@ export function bancoSaxner(C, M) {
     C.asta([s * 1.256, 1.091, 1.515], [s * 1.256, 1.463, 1.841], 0.077, 0.089, M.vecchio)
   }
   C.in(2, () => {
-    // Colonna a due vie. Il vassoio sotto i beccucci lascia passare la luce
-    // fra le bacchette della griglia. Il vetro non tocca la griglia.
-    C.entro(-0.608, 1.545, 1.566, 0, () => {
-      C.tondo([0, 0, 0], [0, 0.036, 0], 0.071, M.ferroA, 10, 0.061)
-      C.tondo([0, 0.036, 0], [0, 0.375, 0], 0.047, M.inox, 10, 0.041)
-      C.tondo([-0.176, 0.364, 0], [0.176, 0.364, 0], 0.041, M.ottone, 10)
-      C.scatola(0.351, 0.009, 0.168, M.ferroA, 0, 0.004, 0.145)
-      for (let k = -4; k <= 4; k++) C.scatola(0.022, 0.005, 0.156, M.inox, k * 0.037, 0.011, 0.145)
-      for (const s of [-1, 1]) {
-        const x = s * 0.108
-        C.tondo([x, 0.364, 0.031], [x, 0.364, 0.143], 0.026, M.inox, 7)
-        C.tondo([x, 0.364, 0.133], [x, 0.292, 0.161], 0.016, M.inox, 7, 0.009)
-        C.tondo([x, 0.373, 0.111], [x, 0.425, 0.104], 0.009, M.ferroA, 6)
-        C.tondo([x, 0.421, 0.104], [x, 0.511, 0.092], 0.015, s < 0 ? M.miele : M.rossiccio, 7, 0.021)
-      }
-    })
+    C.entro(-0.608, 1.545, 1.566, 0, () => spinaDoppia(C, M))
     // Stessi bicchieri lavorati e stessa schiuma dei tavoli di Claude.
     boccale(C, M, -0.897, 1.545, 1.747, -0.35, 0.93)
     boccale(C, M, -0.306, 1.545, 1.71, 0.23, 0.95)

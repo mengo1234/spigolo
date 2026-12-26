@@ -12,6 +12,16 @@ const viste={
   monitor:[[-1.10,1.04,.55],[-1.9,.95,-.95],55],
   festa:[[2.24,2.2,7.5],[1.3,.9,0],45],
 }
+// Le nuove viste esplicite usano il centro del banco o il primo tavolo
+// della Kalcheralm. La serie predefinita del palco resta invariata.
+const serie = nomi.length ? nomi : Object.keys(viste)
+Object.assign(viste,{
+  banco:[[1.25,1.58,2.88],[0,.8,0],42,'banco'],
+  spina:[[-.54,1.51,.94],[-1.03,1.347,.13],42,'banco'],
+  ripiano:[[-.84,1.43,.68],[-.50,1.207,-.21],30,'banco'],
+  ghiaccio:[[-.34,.69,1.16],[-.78,.74,.27],35,'banco'],
+  tavola:[[-.22,1.15,.62],[.15,.934,.05],37,'tavola']
+})
 const b=await puppeteer.launch({executablePath:process.env.CHROME??'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,
   protocolTimeout:600000,args:['--enable-gpu','--use-angle='+(process.env.ANGOLO??'swiftshader'),'--enable-unsafe-swiftshader','--ignore-gpu-blocklist']})
 try{
@@ -21,7 +31,7 @@ try{
   await p.setViewport({width:1152,height:784})
   await p.goto('http://127.0.0.1:'+(process.env.PORTA??5420)+'/prove/marche.html?atlante',{timeout:150000})
   await p.waitForFunction('window.pronto',{timeout:180000})
-  await p.evaluate(async()=>{
+  await p.evaluate(async richiesta=>{
     const base=document.createElement('base');base.href=location.origin+'/';document.head.prepend(base)
     document.body.replaceChildren()
     const {terrazza}=await import('/src/terrazza.js'), {finito}=await import('/src/fabbrica.js')
@@ -37,19 +47,27 @@ try{
     l.shadow.camera.updateProjectionMatrix();l.shadow.normalBias=.0018
     s.add(new T.HemisphereLight(0xe4f0ff,0xdbe6ff,1.68),l)
     s.background=new T.Color(0x9ebcdf)
-    const {G,S}=terrazza("Ratschingser Stub'n",15.5,12.5,()=>-.12)
-    G.position.set(1.3,-.55,4.30)
-    s.add(G)
-    s.updateMatrixWorld(true)
-    S.distanza(1,0,0)
-    await finito();S.distanza(1,0,0)
-    window.scattaPalco=async ([da,a,f])=>{
+    const scene={}
+    for(const tipo of richiesta){
+      const tavola=tipo==='tavola'
+      const {G,S}=tavola ? terrazza('Kalcheralm',10.5,8.5,()=>-.12) : terrazza("Ratschingser Stub'n",15.5,12.5,()=>-.12)
+      scene[tipo]=G
+      s.add(G)
+      G.position.set(...(tavola?[3.2,0,1.9]:[1.3,-.55,4.30]))
+      s.updateMatrixWorld(true)
+      S.distanza(1,0,0)
+      await finito();S.distanza(1,0,0)
+    }
+    window.scattaPalco=async ([da,a,f,tipo])=>{
+      const tavola=tipo==='tavola'
+      for(const [chi,G] of Object.entries(scene)) G.visible=chi===(tavola?'tavola':'palco')
+      if(!tavola)scene.palco.position.set(...(tipo==='banco'?[6.05,0,4.35]:[1.3,-.55,4.30]))
       k.fov=f;k.position.set(...da);k.lookAt(...a);k.updateProjectionMatrix()
       r.render(s,k);await finito();r.render(s,k)
       return [r.info.render.triangles,r.info.render.calls,r.domElement.toDataURL('image/jpeg',.965).split(',')[1]]
     }
-  })
-  for(const n of nomi.length?nomi:Object.keys(viste)){
+  }, [...new Set(serie.map(n=>viste[n][3]==='tavola'?'tavola':'palco'))])
+  for(const n of serie){
     const [tri,chiamate,jpeg]=await p.evaluate(v=>window.scattaPalco(v),viste[n])
     writeFileSync(join(dir,n+'.jpg'),Buffer.from(jpeg,'base64'))
     console.log(n,tri,chiamate)
