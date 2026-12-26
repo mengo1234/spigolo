@@ -14,10 +14,11 @@ export const MATERIE = {
   corpo: { assorbe: 0.2, molla: 0.12, attrito: 0.46, torna: 0, smorza: 6 },
 }
 
+/** Porte e paline hanno lo snodo e restano piantate (src/palo.js): si sradicano solo in pieno e a velocità da gara, 95 e 40 all'ora. */
 /** Le schede: massa in chili, soglie = i joule oltre cui si piega, cade, si rompe; pezzi = che cosa ne esce quando si rompe. `libero`: non è piantato, scivola e basta. */
 export const SCHEDE = {
-  palina: { massa: 2.2, soglie: [8, 1500, 8500], materia: 'plastica', pezzi: { tubo: 3 } },
-  porta: { massa: 5, soglie: [8, 7500, 16000], materia: 'plastica', pezzi: { tubo: 2 } },
+  palina: { massa: 2.2, soglie: [8, 5200, 14500], materia: 'plastica', pezzi: { tubo: 3 } },
+  porta: { massa: 5, soglie: [8, 30000, 60000], materia: 'plastica', pezzi: { tubo: 2 } },
   bollo: { massa: 11, soglie: [60, 1600, 9000], materia: 'metallo', pezzi: { tubo: 1, lamiera: 1 } },
   avviso: { massa: 11, soglie: [60, 1600, 9000], materia: 'metallo', pezzi: { tubo: 1, lamiera: 1 } },
   paloBivio: { massa: 26, soglie: [150, 2600, 9500], materia: 'legno', pezzi: { asse: 5 } },

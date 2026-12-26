@@ -6,10 +6,11 @@ import { VENTO, grumo, metti, scatola, tinto, tubo } from './oggetti.js'
 import { formaGhiaccio, formaPacco, formaScheggia, materialeGhiaccio } from './premi.js'
 import { sostanza } from './sostanze.js'
 import { Banco } from './banco.js'
-import { modello as modelloCibo } from './cibi.js'
+import { modello as modelloCibo, riempi } from './cibi.js'
 import { fumetto } from './gente-pista.js'
 import { Gesti } from './gesti.js'
 import { posata } from './pedane.js'
+import { Fronte, PallaInMano, Rotolone, RAGGIO, buco, materiaNeve, pallaPigiata, schianto } from './palle-neve.js'
 
 const caso = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v) }
 const SPLAT = ['Ehi! Chi è stato?!', 'Brrr, mi è finita nel collo!', 'Adesso te la tiro io!', 'Bella mira, però…', 'Ma sei un bambino?!', 'La giacca era nuova!']
@@ -41,13 +42,9 @@ const STILE = `#cuboBox{--l:clamp(104px,27vmin,210px);position:absolute;z-index:
 .inPausa #cuboBox,.cartina #cuboBox,.seggiovia #cuboBox{opacity:0}
 @media (orientation:landscape){#cuboBox{--l:clamp(92px,24vmin,200px);top:auto;bottom:calc(18px + var(--giu,0px))}#cuboBox .fig{width:52%}#cuboBox .ico2{width:52%}}`
 
-const VICINO = 24
-/** Una palla di neve pigiata con le mani: conche dei palmi, grumi, qualche crosta che si stacca. */
-function pallaNeve(r, seme = 1) {
-  const B = new Banco(2); B.con('#f1f5fb', 'neve').griglia(36, 22, (u, v) => { const a = u * 6.28319, t = v * Math.PI, x = Math.cos(a) * Math.sin(t), y = -Math.cos(t), z = Math.sin(a) * Math.sin(t), k = r * (1 + 0.035 * Math.sin(x * 3.1 + seme) * Math.sin(y * 2.7 + z * 2.3 + seme) + 0.022 * Math.sin(x * 9 + y * 6 + seme * 2) * Math.sin(z * 8 - y * 5) + 0.012 * Math.sin(x * 21 + z * 17 + seme) * Math.sin(y * 19 + x * 8) - 0.05 * Math.max(0, x * 0.5 + y * 0.6 + z * 0.62 - 0.72) ** 0.8 * 2); return [x * k, y * k, z * k] }, { giro: true, rovescia: true, metri: [2.4, 1.2] }); return B.forma()
-}
-/** La tazza di cioccolata è quella vera dei rifugi (cibi.js), ingrandita come le altre cose da cubo. */
-function tazzaPiena() { const o = modelloCibo('cioccolata'), b = new THREE.Box3().setFromObject(o), q = b.getSize(new THREE.Vector3()), G = new THREE.Group(), k = 0.24 / Math.max(q.x, q.y); o.scale.setScalar(k); o.position.y = -b.getCenter(q).y * k; G.add(o); return G }
+const LAB = new THREE.Vector3(), P1 = new THREE.Vector3(), P2 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), EU = new THREE.Euler()
+const VICINO = 24, PRESA = { palla: 'pallaNeve', pallone: 'pallaNeve', tazza: 'cioccolata', yeti: 'sbarra' }
+const limita = (v, a, b) => Math.min(b, Math.max(a, v)), liscia = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 /** Il cristallo dello yeti: tre punte a sei facce smussate cresciute insieme. */
 function cristalli() {
   const P = [], uno = (r, h, g, sv, x, z) => { const f = [[0, -h * 0.42], [r * 0.5, -h * 0.36], [r * 0.82, -h * 0.2], [r, h * 0.1], [r * 0.96, h * 0.2], [0.004, h * 0.58]], q = new THREE.LatheGeometry(f.map(([a, b]) => new THREE.Vector2(a, b)), 6).toNonIndexed(); q.computeVertexNormals(); P.push(metti(q, [x, h * 0.1, z], [g, sv, g * 0.6])) }
@@ -55,8 +52,8 @@ function cristalli() {
 }
 
 export class Cubi {
-  constructor({ scena, altezza, posti, polvere, gente, sorprese, urto }) {
-    Object.assign(this, { scena, altezza, polvere, gente, sorprese, urto, t: 0, gesti: new Gesti(), ho: null, palle: [], ultimo: null })
+  constructor({ scena, altezza, posti, polvere, gente, sorprese, urto, mondo }) {
+    Object.assign(this, { scena, altezza, polvere, gente, sorprese, urto, mondo, t: 0, braccio: 9, posto: new THREE.Matrix4(), gesti: new Gesti(), ho: null, palle: [], ultimo: null })
     // file di due o tre attraverso la pista: se ne prende uno
     this.lista = posti.flatMap((p, k) => { const n = p.w > 24 ? 3 : 2; return Array.from({ length: n }, (_, i) => { const l = (i - (n - 1) / 2) * 3.4, x = p.x + p.tz * l, z = p.z - p.tx * l; return { x, z, y: altezza(x, z), rotto: 0, fase: k * 1.7 + i * 0.8, tx: p.tx, tz: p.tz } }) })
     this.crea(); this.o = new THREE.Object3D()
@@ -73,16 +70,16 @@ export class Cubi {
     this.alone = new THREE.InstancedMesh(new THREE.PlaneGeometry(2.3, 2.3).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: mappa, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), n); this.alone.renderOrder = 1
     this.lista.forEach((q) => { q.piatto = posata(q, this.altezza, 0.09) })
     // i cocci, le palle in volo, la neve appiccicata addosso, l'onda dell'urlo, il mirino
-    this.cocci = new THREE.InstancedMesh(formaScheggia(), this.finezze[1].ghiaccio.material, 16); this.pezzi = []; this.cocci.visible = false
+    this.cocci = new THREE.InstancedMesh(formaScheggia(), this.finezze[1].ghiaccio.material, 26); this.pezzi = []; this.cocci.visible = false
     this.neve = new THREE.MeshStandardMaterial({ color: 0xf6faff, roughness: 1, emissive: 0x2c4468, emissiveIntensity: 0.4 })
-    this.tiri = new THREE.InstancedMesh(pallaNeve(1), sostanza(), 8); this.tiri.castShadow = true
-    this.onda = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 64, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xbfe8ff, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); this.onda.visible = false; this.ondaT = 9
+    this.tiri = new THREE.InstancedMesh(pallaPigiata(0.8), materiaNeve(), 8); this.tiri.castShadow = true; this.tiri.userData.senzaPiede = true
+    this.fronte = new Fronte(this.scena, this.altezza)
     { const t = document.createElement('canvas'); t.width = t.height = 128; const x = t.getContext('2d'); x.lineCap = 'round'; for (const [col, w] of [['rgba(10,30,60,.85)', 17], ['#ffb52e', 9]]) { x.strokeStyle = col; x.lineWidth = w; for (let k = 0; k < 4; k++) { x.beginPath(); x.arc(64, 64, 46, k * Math.PI / 2 + 0.35, k * Math.PI / 2 + 1.22); x.stroke() } }
       const T = new THREE.CanvasTexture(t); T.colorSpace = THREE.SRGBColorSpace; this.mirino = new THREE.Sprite(new THREE.SpriteMaterial({ map: T, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, sizeAttenuation: false })); this.mirino.renderOrder = 8; this.mirino.visible = false }
     // quello che tieni in mano
-    this.mani = { palla: new THREE.Mesh(pallaNeve(0.15), sostanza()), pallone: new THREE.Mesh(pallaNeve(0.27, 3), sostanza()), tazza: tazzaPiena(), yeti: new THREE.Mesh(cristalli(), new THREE.MeshStandardMaterial({ color: 0x8a6bff, emissive: 0x4a22e0, emissiveIntensity: 0.4, roughness: 0.12, metalness: 0.1 })) }
-    for (const m of Object.values(this.mani)) { m.visible = false; m.castShadow = true; this.scena.add(m) }
-    for (const m of [...this.finezze.flatMap((f) => [f.neve, f.ghiaccio]), this.alone, this.cocci, this.tiri]) { m.frustumCulled = false; this.scena.add(m) } this.scena.add(this.onda, this.mirino)
+    this.palla = new PallaInMano(); const cioccolata = modelloCibo('cioccolata'), yeti = new THREE.Mesh(cristalli().scale(0.42, 0.42, 0.42), new THREE.MeshStandardMaterial({ color: 0x8a6bff, emissive: 0x4a22e0, emissiveIntensity: 0.5, roughness: 0.12, metalness: 0.1 }))
+    this.mani = { palla: this.palla.g, tazza: cioccolata, yeti }; for (const m of Object.values(this.mani)) { m.visible = false; m.castShadow = true }
+    for (const m of [...this.finezze.flatMap((f) => [f.neve, f.ghiaccio]), this.alone, this.cocci, this.tiri]) { m.frustumCulled = false; this.scena.add(m) } this.scena.add(this.mirino)
     this.macchie = Array.from({ length: 6 }, (_, k) => { const g = new THREE.Mesh(mergeGeometries([[0, 0, 0.2], [0.13, 0.09, 0.12], [-0.14, 0.05, 0.13], [0.04, -0.15, 0.12], [-0.08, 0.17, 0.09], [0.17, -0.09, 0.08]].map(([x, y, r], i) => metti(grumo(r, 0.2, i + k, 10), [x, y, 0], [0, 0, 0], [1, 1, 0.42]))), this.neve); g.visible = false; return { g, t: 9 } })
   }
 
@@ -95,9 +92,9 @@ export class Cubi {
 
   dai(id) {
     if (!id) { const C = Object.entries(OGGETTI).filter(([k]) => k !== this.ultimo || k === 'palla'); let r = Math.random() * C.reduce((s, [, o]) => s + o.peso, 0); id = C.find(([, o]) => (r -= o.peso) <= 0)?.[0] ?? 'palla' }
-    this.ultimo = id; this.ho = { id, n: OGGETTI[id].quante, t: 0 }; this.gesti.azzera(); this.mostra(); return id
+    this.ultimo = id; this.ho = { id, n: OGGETTI[id].quante, t: 0 }; this.gesti.azzera(); this.beve = 0; if (id === 'palla' || id === 'pallone') this.palla.nasci(); if (id === 'tazza') riempi(this.mani.tazza, 1); this.mostra(); return id
   }
-  posa() { this.ho = null; this.mostra(); this.mirino.visible = false; for (const m of Object.values(this.mani)) m.visible = false }
+  posa() { this.ho = null; this.beve = 0; this.mostra(); this.mirino.visible = false; for (const m of Object.values(this.mani)) m.visible = false }
 
   /** Chi si può colpire: sciatori, pupazzi. Il più vicino a dove guardi. */
   bersaglio(d) {
@@ -114,15 +111,18 @@ export class Cubi {
       const p = da ?? new THREE.Vector3(d.x + fx * 0.4, y0 + 1.6, d.z + fz * 0.4), B = this.bersaglio(d), v = d.v + 17; let vx = fx * v, vy = 2.6, vz = fz * v
       // aiuto alla mira: anticipa chi si muove
       if (B) { let t = B.l / 17; for (let k = 0; k < 3; k++) t = Math.hypot(B.x + B.vx * t - p.x, B.z + B.vz * t - p.z) / v; t = Math.max(0.12, t); const T = [B.x + B.vx * t, 0, B.z + B.vz * t], yT = this.altezza(T[0], T[2]) + (B.y - this.altezza(B.x, B.z)); vx = (T[0] - p.x) / t; vz = (T[2] - p.z) / t; vy = (yT - p.y) / t + 3.6 * t }
-      this.palle.push({ x: p.x, y: p.y, z: p.z, vx, vy, vz, r: 0.13, t: 0, a: 0, b: B }); G.lancio()
-    } else if (id === 'pallone') { this.palle.push({ x: d.x + fx * 2.2, y: y0 + 0.7, z: d.z + fz * 2.2, vx: fx * (d.v + 10), vz: fz * (d.v + 10), vy: 0, r: 0.55, t: 0, a: 0, rotola: true, rotta: d.rotta, v: d.v + 10, presi: new Set() }); G.lancio(); G.neve() }
-    else if (id === 'tazza') { G.sorso(); out.spinta = 3; for (let k = 0; k < 14; k++) this.polvere.lancia(d.x + fx * 0.3, y0 + 1.6, d.z + fz * 0.3, fx * d.v + (Math.random() - 0.5), 1.5 + Math.random() * 2, fz * d.v + (Math.random() - 0.5), 0.3) }
-    else if (id === 'yeti') { this.ondaT = 0; this.centro = [d.x, d.z]; this.travolti = new Set(); d.scossa = 1; G.ruggito() }
-    if (--h.n <= 0) this.posa(); else { h.t = 0; this.mostra() }
+      this.palle.push({ x: p.x, y: p.y, z: p.z, vx, vy, vz, r: 0.1, t: 0, a: 0, b: B }); this.braccio = 0; G.lancio()
+    } else if (id === 'pallone') { // si lancia piccola, bassa davanti agli sci: il resto lo fa la montagna
+      const p = da ?? new THREE.Vector3(d.x + fx * 0.6, y0 + 1.3, d.z + fz * 0.6), b = { x: p.x + fx * 0.5, y: p.y, z: p.z + fz * 0.5, rotta: d.rotta, v: d.v + 7, vy: 0.4, r: 0.13, t: 0, a: 0, presi: new Set() }; this.grossa ??= new Rotolone(this.mondo, this.scena, this.altezza); this.palle = this.palle.filter((q) => { if (q.rotola) this.grossa.rompi(q); return !q.rotola }); this.grossa.parti(b); this.palle.push(b); this.braccio = 0; G.lancio(); G.neve() }
+    else if (id === 'tazza') { G.sorso(); out.spinta = 3; this.beve = 0.001; h.finita = true; this.mostra(); return out }
+    else if (id === 'yeti') { this.urlo = 0.001; this.fronte.via(d.x, d.z, 27); this.centro = [d.x, d.z]; this.frantuma(da ?? new THREE.Vector3(d.x, y0 + 1.6, d.z), d); this.travolti = new Set(); d.scossa = 1; G.ruggito() }
+    if (--h.n <= 0) this.posa(); else { h.t = 0; this.palla.nasci(true); this.mostra() }
     return out
   }
 
-  sbuffo(x, y, z, forza = 1, vx = 0, vz = 0) { for (let k = 0; k < 26 * forza; k++) { const a = Math.random() * 6.28, r = (1 + Math.random() * 3) * Math.min(1.6, forza); this.polvere.lancia(x, y, z, Math.cos(a) * r + vx * 0.3, 0.8 + Math.random() * 3 * Math.min(1.4, forza), Math.sin(a) * r + vz * 0.3, 0.2 + 0.18 * forza) } }
+  sbuffo(x, y, z, forza = 1, vx = 0, vz = 0) { const fx = this.mondo?.fx; if (fx) return schianto(fx, x, y, z, vx, vz, forza); for (let k = 0; k < 26 * forza; k++) { const a = Math.random() * 6.28, r = (1 + Math.random() * 3) * Math.min(1.6, forza); this.polvere.lancia(x, y, z, Math.cos(a) * r + vx * 0.3, 0.8 + Math.random() * 3 * Math.min(1.4, forza), Math.sin(a) * r + vz * 0.3, 0.2 + 0.18 * forza) } }
+  /** Il cristallo in mano si frantuma: schegge viola che saltano via. */
+  frantuma(p, d) { for (let k = 0; k < 10 && this.pezzi.length < 26; k++) this.pezzi.push({ t: 0, k: 0.16 + Math.random() * 0.2, x: p.x, y: p.y, z: p.z, vx: Math.sin(d.rotta) * d.v + (Math.random() - 0.5) * 5, vy: 1 + Math.random() * 3, vz: -Math.cos(d.rotta) * d.v + (Math.random() - 0.5) * 5, w: 6 + Math.random() * 9, f: Math.random() * 6 }) }
 
   /** Una persona colpita: se scia cade, se è ferma resta lì imbiancata e protesta. */
   colpisci(n, vx, vz, S, forte = false) {
@@ -150,31 +150,31 @@ export class Cubi {
       o.position.set(q.x, q.y + 1.06 + 0.1 * Math.sin(this.t * 2.2 + q.fase), q.z); o.rotation.set(0.16, this.t * 0.9 + q.fase, 0.12); o.scale.setScalar(k); o.updateMatrix(); const f = this.finezze[l < VICINO ? 0 : 1]; f.neve.setMatrixAt(f.k, o.matrix); f.ghiaccio.setMatrixAt(f.k++, o.matrix); this.alone.setMatrixAt(k0++, q.piatto)
     }); this.alone.count = k0; this.alone.instanceMatrix.needsUpdate = true; for (const f of this.finezze) { f.neve.count = f.ghiaccio.count = f.k; f.neve.visible = f.ghiaccio.visible = f.k > 0; f.neve.instanceMatrix.needsUpdate = f.ghiaccio.instanceMatrix.needsUpdate = true }
     this.cocci.visible = this.pezzi.length > 0
-    if (this.cocci.visible) { this.pezzi.forEach((p, i) => { p.t += dt; p.vy -= 9 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; o.position.set(p.x, p.y, p.z); o.rotation.set(p.t * 9 + i, p.t * 7, 0); o.scale.setScalar(Math.max(0, 1 - p.t / 0.9) * p.k); o.updateMatrix(); this.cocci.setMatrixAt(i, o.matrix) }); this.cocci.instanceMatrix.needsUpdate = true; if (this.pezzi[0].t > 0.9) this.pezzi = [] }
+    if (this.cocci.visible) { // rimbalzano, scivolano sulla neve e restano lì a sciogliersi
+      this.pezzi = this.pezzi.filter((p) => p.t < 3.2); this.pezzi.forEach((p, i) => { p.t += dt; p.vy -= 9.8 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const y = this.altezza(p.x, p.z) + 0.05 * p.k; if (p.y < y) { p.y = y; const f = Math.exp(-dt * 2.6); p.vx *= f; p.vz *= f; p.w *= Math.exp(-dt * 3); p.vy = p.vy < -1.2 ? -p.vy * 0.32 : 0 } p.f += p.w * dt; o.position.set(p.x, p.y, p.z); o.rotation.set(p.f, p.f * 0.7 + i, 0); o.scale.setScalar(Math.min(1, (3.2 - p.t) / 0.9) * p.k); o.updateMatrix(); this.cocci.setMatrixAt(i, o.matrix) }); this.cocci.count = this.pezzi.length; this.cocci.instanceMatrix.needsUpdate = true }
 
     // ── l'oggetto in mano e il suo gesto
     const h = this.ho
     if (h) {
-      h.t += dt; const O = OGGETTI[h.id], libero = !d.caduta && !d.trick && h.t > 0.35
+      h.t += dt; const O = OGGETTI[h.id], libero = !d.caduta && !d.trick && h.t > 0.35 && !h.finita && (O.gesto !== 'lancio' || this.palla.pronta)
       let via = null
       if (S.demo) { if (h.t > 2.2 && (O.gesto !== 'lancio' || this.bersaglio(d) || h.t > 6)) via = { mano: 'D' } } else if (libero) { via = S.m?.leva ? (S.m.usa ? { gesto: O.gesto, mano: 'D' } : null) : this.gesti.leggi(S.m, O.gesto); if (via?.gesto === 'ruggito') S.mani = -0.8 } else this.gesti.azzera()
       const l = this.gesti.caricata ?? 'D'; this.box?.classList.toggle('carico', !!this.gesti.caricata)
-      const m = this.mani[h.id], p = A.mano?.(l === 'S' ? 0 : 1); for (const q of Object.values(this.mani)) q.visible = q === m && !!p && !d.caduta
-      if (p) { m.position.copy(p); m.position.y += h.id === 'pallone' ? 0.24 : 0.12; m.rotation.y = this.t * (h.id === 'yeti' ? 3 : 0.6) }
+      this.tieni(h, l === 'S' ? 0 : 1, d, A, dt)
       const B = O.gesto === 'lancio' && h.id === 'palla' ? this.bersaglio(d) : null; this.mirino.visible = !!B; if (B) { this.mirino.position.set(B.x, B.y, B.z); const k = 0.075 + 0.006 * Math.sin(this.t * 9); this.mirino.scale.set(k, k, 1); this.mirino.material.rotation = this.t * 1.4 }
-      if (via) { const e = this.usa(d, G, A.mano?.(via.mano === 'S' ? 0 : 1)); if (e) out.push(e) }
-    }
+      if (h.finita) { this.beve += dt / 1.5; riempi(this.mani.tazza, 1 - limita((this.beve - 0.3) / 0.45, 0, 1)); if (this.beve > 1) this.posa() }
+      else if (via) { const e = this.usa(d, G, A.mano?.(via.mano === 'S' ? 0 : 1)); if (e) out.push(e) }
+    } else for (const q of Object.values(this.mani)) q.visible = false
+    this.braccio += dt; this.urlo = this.urlo > 0 && this.urlo < 1.15 ? this.urlo + dt : 0; d.posaCubi = (p) => this.vesti(p, S)
 
     // ── le palle in volo e quelle che rotolano
     this.palle = this.palle.filter((b) => {
       b.t += dt
       if (b.rotola) {
-        b.r = Math.min(1.45, 0.55 + b.t * 0.32); const T = this.pista?.(b.x, b.z); if (T) { let a = Math.atan2(T.tx, -T.tz); if (Math.cos(a - b.rotta) < 0) a += Math.PI; b.rotta += Math.atan2(Math.sin(a - b.rotta), Math.cos(a - b.rotta)) * Math.min(1, dt * 0.9) }
-        b.vx = Math.sin(b.rotta) * b.v; b.vz = -Math.cos(b.rotta) * b.v; b.x += b.vx * dt; b.z += b.vz * dt; b.y = this.altezza(b.x, b.z) + b.r * 0.92; b.a += b.v * dt / b.r
-        if (Math.random() < dt * 40) this.polvere.lancia(b.x, b.y - b.r * 0.7, b.z, (Math.random() - 0.5) * 3, 1 + Math.random() * 2, (Math.random() - 0.5) * 3, 0.5)
+        const vivo = this.grossa.passo(b, dt, this.pista?.(b.x, b.z)); if (b.colpo) { d.scossa = Math.min(1.2, (d.scossa ?? 0) + b.colpo * 0.05 * b.r / (1 + Math.hypot(b.x - d.x, b.z - d.z) / 8)); b.colpo = 0 }
         for (const n of this.gente()) if (n.vivo && !b.presi.has(n) && Math.hypot(n.x - b.x, n.z - b.z) < b.r + 0.75) { b.presi.add(n); G.splat(); out.push({ tipo: 'colpito', come: this.colpisci(n, b.vx, b.vz, S, true) }) }
         this.sfascia(b.x, b.z, b.r + 0.7, b.vx, b.vz, out, G)
-        if (b.t > 7 || this.urto(b.x, b.z)) { this.sbuffo(b.x, b.y, b.z, 3, b.vx, b.vz); G.splat(); return false }
+        if (!vivo || this.urto(b.x, b.z)) { this.grossa.rompi(b); G.splat(); if (b.r > 0.7) G.neve(); return false }
         return true
       }
       b.vy -= 7.2 * dt; const n0 = 3; let fine = false
@@ -182,25 +182,55 @@ export class Cubi {
         b.x += b.vx * dt / n0; b.y += b.vy * dt / n0; b.z += b.vz * dt / n0
         for (const n of this.gente()) if (n.vivo && !(n.giu > 0 && n.giu < 1.2) && Math.hypot(n.x - b.x, n.z - b.z) < 0.85 && Math.abs((n.y ?? 0) + 1 - b.y) < 1.15) { G.splat(); out.push({ tipo: 'colpito', come: this.colpisci(n, b.vx, b.vz, S) }); fine = true; break }
         if (!fine && this.sfascia(b.x, b.z, 0.8, b.vx, b.vz, out, G)) fine = true
-        if (!fine && b.y < this.altezza(b.x, b.z)) { this.sbuffo(b.x, b.y + 0.1, b.z, 0.7); G.splat(); fine = true }
+        if (!fine && b.y < this.altezza(b.x, b.z)) { this.sbuffo(b.x, b.y + 0.05, b.z, 0.7, b.vx, b.vz); if (this.mondo?.fx) buco(this.mondo.fx, b.x, b.z, b.vx, b.vz, 0.09, this.mondo.fx.fresca?.(b.x, b.z) ?? 0); G.splat(); fine = true }
       }
-      b.a += dt * 14; return !fine && b.t < 4
+      if (!fine && this.mondo?.fx) for (let k = Math.floor(dt * 70 + Math.random()); k > 0; k--) this.mondo.fx.sp.lancia(b.x, b.y, b.z, b.vx * 0.55 + (Math.random() - 0.5), b.vy * 0.5 + (Math.random() - 0.5), b.vz * 0.55 + (Math.random() - 0.5), k % 5 ? 0.006 + Math.random() * 0.01 : 0.09, k % 5 ? 0 : 1, b.y - 3, 0.6, 1.6) // perde farina
+      b.a += dt * 11; return !fine && b.t < 4
     })
-    for (let i = 0; i < 8; i++) { const b = this.palle[i]; if (b) { o.position.set(b.x, b.y, b.z); o.rotation.set(b.a, b.rotola ? -b.rotta + Math.PI : 0, 0, 'YXZ'); o.scale.setScalar(b.r) } else o.scale.setScalar(0); o.updateMatrix(); this.tiri.setMatrixAt(i, o.matrix) } o.rotation.order = 'XYZ'
-    this.tiri.instanceMatrix.needsUpdate = true; this.tiri.visible = this.palle.length > 0
+    for (let i = 0; i < 8; i++) { const b = this.palle[i]; if (b && !b.rotola) { o.position.set(b.x, b.y, b.z); o.rotation.set(b.a, b.rotola ? -b.rotta + Math.PI : 0, 0, 'YXZ'); o.scale.setScalar(b.r) } else o.scale.setScalar(0); o.updateMatrix(); this.tiri.setMatrixAt(i, o.matrix) } o.rotation.order = 'XYZ'
+    this.tiri.instanceMatrix.needsUpdate = true; this.tiri.visible = this.palle.some((b) => !b.rotola)
 
     // ── l'urlo: un'onda che si allarga sulla neve
-    if (this.ondaT < 1.1) {
-      this.ondaT += dt; const r = 27 * Math.min(1, this.ondaT / 0.9) ** 0.7, [x, z] = this.centro; this.onda.visible = true; this.onda.scale.set(r, 1, r); this.onda.position.set(x, this.altezza(x, z) + 1, z); this.onda.material.opacity = 0.75 * Math.max(0, 1 - this.ondaT / 1.05)
-      for (let k = 0; k < 90 * dt; k++) { const a = Math.random() * 6.28, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; this.polvere.lancia(X, this.altezza(X, Z) + 0.2, Z, Math.cos(a) * 6, 1.5 + Math.random() * 2, Math.sin(a) * 6, 0.65) }
+    if (this.fronte.passo(dt, this.mondo?.fx)) {
+      const r = this.fronte.r, [x, z] = this.centro
       for (const n of this.gente()) if (n.vivo && !this.travolti.has(n) && Math.hypot(n.x - x, n.z - z) < r) { this.travolti.add(n); out.push({ tipo: 'colpito', come: this.colpisci(n, n.x - x, n.z - z, S, true) }) }
       this.sfascia(x, z, r, 0, 0, out, G)
-    } else this.onda.visible = false
+    }
     for (const m of this.macchie) if (m.g.visible) { m.t += dt; m.g.scale.setScalar(m.t > 6 ? Math.max(0, 1 - (m.t - 6) / 1.5) : 1); if (m.t > 7.5) { m.g.visible = false; m.g.removeFromParent() } }
     for (const n of this.parlano ?? []) if (this.t > n.fumFino) { if (n.fum) n.fum.visible = false; this.parlano.delete(n) }
     return out
   }
-  rompi(q, d) { this.pezzi = Array.from({ length: 16 }, () => ({ t: 0, k: 0.6 + Math.random() * 0.9, x: q.x + (Math.random() - 0.5), y: q.y + 0.7 + Math.random(), z: q.z + (Math.random() - 0.5), vx: Math.sin(d.rotta) * d.v * 1.05 + (Math.random() - 0.5) * 6, vy: 1.5 + Math.random() * 4, vz: -Math.cos(d.rotta) * d.v * 1.05 + (Math.random() - 0.5) * 6 })); this.sbuffo(q.x, q.y + 1, q.z, 0.8, Math.sin(d.rotta) * d.v, -Math.cos(d.rotta) * d.v) }
+  /** La mano: la presa vera, con le dita chiuse attorno; la cosa sta appesa al corpo e quindi non trema mai. */
+  tieni(h, i, d, A, dt) {
+    const T = A.corpo?.(), id = h.id === 'pallone' ? 'palla' : h.id, m = this.mani[id], si = !!T && !d.caduta; for (const q of Object.values(this.mani)) q.visible = q === m && si; if (!si) return; if (m.parent !== T.gruppo) T.gruppo.add(m)
+    LAB.set(0, -0.115, -0.115).applyEuler(T.testa.rotation).add(T.testa.position) // la testa com'è disegnata: qui la posa nuova non è ancora cominciata
+    this.inMano = i; T.dita.dove(i, PRESA[h.id], this.posto); this.posto.decompose(m.position, m.quaternion, m.scale)
+    if (id === 'palla') { const k = h.id === 'pallone' ? 1.25 : 1; this.palla.passo(dt, RAGGIO * k); const f = this.mondo?.fx, s = this.palla.stretta; if (f && s > 0.3 && Math.random() < dt * 60) { const p = T.gruppo.localToWorld(m.position.clone()); f.sp.lancia(p.x, p.y - 0.05, p.z, Math.sin(d.rotta) * d.v * 0.9 + (Math.random() - 0.5), 0.2, -Math.cos(d.rotta) * d.v * 0.9 + (Math.random() - 0.5), 0.006 + Math.random() * 0.012, 0, p.y - 2, 0.9) } } // quello che le mani non tengono cade
+    else if (id === 'yeti') { const k = Math.min(1, h.t / 0.35); m.scale.multiplyScalar(k * (1 + 0.5 * Math.sin(k * Math.PI))); m.material.emissiveIntensity = 0.5 + 0.35 * Math.sin(this.t * 5) }
+    else { if (m.userData.accanto) m.userData.accanto.visible = false; const k = Math.min(1, h.t / 0.25); m.scale.multiplyScalar(k); const f = this.mondo?.fx; if (f && !h.finita && Math.random() < dt * 9) { const p = T.gruppo.localToWorld(m.position.clone()); f.sp.lancia(p.x, p.y + 0.1, p.z, Math.sin(d.rotta) * d.v * 0.93, 0.5, -Math.cos(d.rotta) * d.v * 0.93, 0.07, 1, p.y - 2, 0.28, 1.2) } } // fuma
+  }
+  /** Le braccia quando si gioca con le levette (con la fotocamera comandano le tue): pigia, tira, beve. */
+  vesti(p, S) {
+    const h = this.ho, i = this.inMano ?? 1, lancia = this.braccio < 0.55; if (h && !lancia) p.mani = i ? [p.mani?.[0], PRESA[h.id]] : [PRESA[h.id], p.mani?.[1]]; else if (lancia) p.mani = [p.mani?.[0], 'tesa']
+    if (!S.m?.leva && !S.demo && !(h?.finita)) return; if (!h && !lancia && !(this.urlo > 0)) return
+    const B = { ...(p.braccia ?? {}) }, m = (a, b, u) => a.map((v, j) => v + (b[j] - v) * u), via = (l, a, b, k) => { B['sopra' + l] = m(B['sopra' + l] ?? a, a, k); B['sotto' + l] = m(B['sotto' + l] ?? b, b, k) }; let kD = 0, kS = 0
+    if (lancia) { const u = liscia(0, 0.13, this.braccio); kD = 1 - liscia(0.25, 0.55, this.braccio); via('D', m([0.72, 0.42, -0.4], [0.3, 0.15, 0.95], u), m([0.1, 0.97, -0.25], [-0.1, -0.1, 1], u), kD); p.giroSpalle = (p.giroSpalle ?? 0) + (-24 + 50 * u) * -kD }
+    else if (h?.id === 'tazza') { // dritta davanti al petto; quando bevi l'orlo arriva alle labbra e si piega man mano che finisce
+      const su = liscia(0.02, 0.26, this.beve) * (1 - liscia(0.82, 1, this.beve)), k = liscia(0.05, 0.4, h.t) * (1 - liscia(0.92, 1, this.beve)), prima = p.tiene; kD = 0; p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, k)]; p.testaS = (p.testaS ?? 0) + 15 * su; via('D', [0.3, -0.6, 0.74], [-0.45, 0.45, 0.77], k)
+      if (k > 0.001) p.tiene = (tu, ...a) => [prima?.(tu, ...a)?.[0] ?? { k: 0 }, this.porta(tu, su, k)] }
+    else if (h?.id === 'palla' || h?.id === 'pallone') { const u = this.palla.t / this.palla.dura, s = this.palla.stretta; kS = 1 - liscia(0.85, 1.12, u); kD = Math.max(kS, 0.55); via('D', [0.22, -0.72, 0.62], [-0.46 + 0.05 * s, 0.24, 0.86], kD); if (kS > 0.01) via('S', [-0.16, -0.72, 0.64], [0.66 + 0.12 * s, 0.24 + 0.04 * s, 0.72], kS) }
+    else if (this.urlo > 0) {}
+    else { kD = 0.6; via('D', [0.25, -0.75, 0.6], [-0.15, 0.4, 0.9], kD) }
+    if (this.urlo > 0) { const k = liscia(0, 0.12, this.urlo) * (1 - liscia(0.8, 1.15, this.urlo)); kS = kD = k; via('S', [-0.8, 0.45, 0.3], [-0.3, 0.92, 0.22], k); via('D', [0.8, 0.45, 0.3], [0.3, 0.92, 0.22], k); p.bustoAvanti = (p.bustoAvanti ?? 0) - 16 * k; p.testaS = (p.testaS ?? 0) + 12 * k }
+    p.braccia = B; p.appeso = [Math.max(kS, p.appeso?.[0] ?? 0), Math.max(kD, p.appeso?.[1] ?? 0)]
+  }
+  /** La mano destra con la tazza: dove sta e come è girata, nel sistema del corpo. */
+  porta(tu, su, k) {
+    const H = (this.presa ??= { p: new THREE.Vector3(), q: new THREE.Quaternion(), polo: new THREE.Vector3(0.8, -0.75, 0.1), k: 0, presa: PRESA.tazza }), C = LAB; if (!tu.dita.pronte) return { k: 0 }
+    const T = tu.dita.posto(1, PRESA.tazza), piega = su * (0.35 + 0.85 * liscia(0.3, 0.75, this.beve)); T.decompose(P1, Q1, P2); Q2.setFromEuler(EU.set(piega, 0.35 * (1 - su), 0)) // la tazza
+    P2.set(0, 0.069, 0.043).applyQuaternion(Q2); H.q.copy(Q2).multiply(Q1.invert()); P1.applyQuaternion(H.q); H.p.set(C.x + 0.13 * (1 - su), C.y - 0.32 * (1 - su), C.z - 0.012 - 0.2 * (1 - su)).sub(P2).sub(P1); H.k = k; return H
+  }
+  rompi(q, d) { this.pezzi = Array.from({ length: 26 }, (_, k) => ({ t: 0, k: k < 12 ? 0.6 + Math.random() * 0.9 : 0.15 + Math.random() * 0.35, w: 4 + Math.random() * 10, f: Math.random() * 6, x: q.x + (Math.random() - 0.5), y: q.y + 0.7 + Math.random(), z: q.z + (Math.random() - 0.5), vx: Math.sin(d.rotta) * d.v * (0.4 + Math.random() * 0.8) + (Math.random() - 0.5) * 6, vy: 1.2 + Math.random() * 4, vz: -Math.cos(d.rotta) * d.v * (0.4 + Math.random() * 0.8) + (Math.random() - 0.5) * 6 })); this.sbuffo(q.x, q.y + 1, q.z, 0.8, Math.sin(d.rotta) * d.v, -Math.cos(d.rotta) * d.v) }
   /** I pupazzi di neve saltano per aria. */
   sfascia(x, z, r, vx, vz, out, G) { let si = false; for (const p of this.sorprese?.pupazzi ?? []) if (!p.rotto && Math.hypot(p.x - x, p.z - z) < r) { p.rotto = 0.001; p.spinta = vx || vz ? [vx, vz] : [(p.x - x) * 0.6, (p.z - z) * 0.6]; this.sbuffo(p.x, this.altezza(p.x, p.z) + 1, p.z, 1.2, vx, vz); G.splat(); out.push({ tipo: 'colpito', come: 'pupazzo' }); si = true } return si }
 }

@@ -100,8 +100,9 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
         attribute vec4 tintaI, stampaI; attribute vec4 pianoI; varying vec4 vTaglio; // pianoI: pendenza, e dove è spezzato (src/urti.js): 2 resta sotto, 3 sopra, 4 intero ma strappato, 5 e 6 i due lati
       #endif
       #ifdef PIEGHE
-        attribute vec4 piegaI;
-        vec3 curva(vec3 p, vec2 a){ float l=length(a); if(l<.001||p.y<.05) return p; vec2 d=a/l; float y=p.y-.05, g=l*(1.-.45*exp(-y*1.7)); return vec3(p.x+d.x*sin(g)*y,.05+cos(g)*y,p.z+d.y*sin(g)*y); }
+        attribute vec4 piegaI, frustaI; // quanto pende ognuno dei due pali, e quanto si inarca (src/palo.js)
+        vec2 inarca(vec2 a, vec2 f, float y){ return a*(1.-.55*exp(-max(0.,y-.05)*11.))+f*y*y*.45; } // si piega allo snodo; sopra il palo è dritto, e quando frusta fa l'arco
+        vec3 curva(vec3 p, vec2 a, vec2 f){ if(p.y<.05) return p; float y=p.y-.05; a=inarca(a,f,p.y); float g=length(a); if(g<.001) return p; vec2 d=a/g; return vec3(p.x+d.x*sin(g)*y,.05+cos(g)*y,p.z+d.y*sin(g)*y); }
       #endif
       varying vec3 vNm, vPm; varying vec4 vGr; flat varying float vSo; varying vec2 vOnda;`)
       .replace('#include <uv_vertex>', `#include <uv_vertex>
@@ -114,11 +115,11 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
       #endif`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
       #ifdef PIEGHE
-        { vec2 a=mix(piegaI.xy,piegaI.zw,grana.w); float l=length(a); if(l>.001){ vec2 d=a/l; float c=cos(l), z=sin(l), k=dot(objectNormal.xz,d), h=objectNormal.y; objectNormal+=vec3(d.x,0.,d.y)*(k*(c-1.)+h*z)+vec3(0.,1.,0.)*(h*(c-1.)-k*z); } }
+        { vec2 a=inarca(mix(piegaI.xy,piegaI.zw,grana.w),mix(frustaI.xy,frustaI.zw,grana.w)*2.,position.y); float l=length(a); if(l>.001){ vec2 d=a/l; float c=cos(l), z=sin(l), k=dot(objectNormal.xz,d), h=objectNormal.y; objectNormal+=vec3(d.x,0.,d.y)*(k*(c-1.)+h*z)+vec3(0.,1.,0.)*(h*(c-1.)-k*z); } }
       #endif`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef PIEGHE
-        transformed=mix(curva(transformed,piegaI.xy),curva(transformed,piegaI.zw),grana.w);
+        transformed=mix(curva(transformed,piegaI.xy,frustaI.xy),curva(transformed,piegaI.zw,frustaI.zw),grana.w);
       #endif
       #ifdef SERIE
         if(mod(seg,8.)>3.5) transformed.y+=dot(pianoI.xy,position.xz);

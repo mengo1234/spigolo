@@ -34,7 +34,7 @@ export function materiaZolle() {
       #ifdef USE_INSTANCING
         { float l=(length(instanceMatrix[0].xyz)+length(instanceMatrix[1].xyz)+length(instanceMatrix[2].xyz))/3.; vGrana=position*clamp(l*9.,1.8,9.)+fract(instanceMatrix[1].xyz/max(l,1e-4)*1.7)*5.; vGiro=normalMatrix*mat3(instanceMatrix)/max(l,1e-4); }
       #else
-        vGrana=position*3.; vGiro=normalMatrix;
+        vGrana=position*3.; vGiro=normalMatrix/max(length(normalMatrix[0]),1e-4); // la grana non dipende da quanto è grande la cosa
       #endif`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vGrana; varying mat3 vGiro; float hG(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
