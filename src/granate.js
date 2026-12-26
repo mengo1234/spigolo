@@ -50,12 +50,13 @@ export class Granate {
   tiro(d, mano) { const a = d.rotta + this.dx * 0.95, forte = 11.5 + 4.5 * this.dy, su = 5.4 + 2.2 * this.dy, x = Math.sin(a), z = -Math.cos(a); return { x: mano.x, y: mano.y, z: mano.z, vx: x * forte + Math.sin(d.rotta) * d.v, vy: su + (d.vy ?? 0) * 0.5, vz: z * forte - Math.cos(d.rotta) * d.v, r: 0.05 } }
   /** Il braccio di chi lancia con il joystick: carica dietro la testa e frusta avanti. */
   vesti(p) {
-    const t = this.braccio, k = Math.max(this.k * 0.9, t < 0.6 ? 1 : 0); if (this.inMano?.visible && this.ho) { p.mani = [p.mani?.[0], PRESA[this.ho.id]]; p.appeso = [p.appeso?.[0] ?? 0, 1] } else if (t < 0.34) p.mani = [p.mani?.[0], 'tesa']; if (k < 0.01) return; const B = { ...(p.braccia ?? {}) }, m = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u), c = [[0.72, 0.42, -0.4], [0.1, 0.97, -0.25]], v = [[0.35, 0.25, 0.9], [0.05, 0.15, 1]], u = t < 0.6 ? limita(t / 0.16, 0, 1) : 0, fine = t < 0.6 ? 1 - limita((t - 0.28) / 0.3, 0, 1) : 1
+    if (this.via01 > 0) p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, this.via01)]; const t = this.braccio, k = Math.max(this.k * 0.9, t < 0.6 ? 1 : 0); if (this.inMano?.visible && this.ho) { p.mani = [p.mani?.[0], PRESA[this.ho.id]] } else if (t < 0.34) p.mani = [p.mani?.[0], 'tesa']; if (k < 0.01) return; const B = { ...(p.braccia ?? {}) }, m = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u), c = [[0.72, 0.42, -0.4], [0.1, 0.97, -0.25]], v = [[0.35, 0.25, 0.9], [0.05, 0.15, 1]], u = t < 0.6 ? limita(t / 0.16, 0, 1) : 0, fine = t < 0.6 ? 1 - limita((t - 0.28) / 0.3, 0, 1) : 1
     B.sopraD = m(B.sopraD ?? v[0], m(c[0], v[0], u), k * fine); B.sottoD = m(B.sottoD ?? v[1], m(c[1], v[1], u), k * fine); p.braccia = B; p.appeso = [0, Math.max(k * fine, p.appeso?.[1] ?? 0)]; p.giroSpalle = (p.giroSpalle ?? 0) + (-22 + 46 * u) * -k * fine
   }
 
   passo(S, dt, scena, az, manoLibera) {
-    this.t += dt; this.braccio += dt; const d = S.d, h = this.ho, mano = az.mano?.(1), O = h && LANCI[h.id]
+    this.t += dt; this.braccio += dt; this.via01 = limita((this.via01 ?? 0) + (this.ho && manoLibera || this.braccio < 0.45 ? dt : -dt) / 0.24, 0, 1); // la racchetta di quella mano
+    const d = S.d, h = this.ho, mano = az.mano?.(1), O = h && LANCI[h.id]
     const mira = !!h && this.premuto && !d.caduta && !d.trick; this.k = limita(this.k + (mira ? dt / 0.2 : -dt / 0.25), 0, 1)
     if (h && mano) {
       const g = this.inMano?.userData.id === h.id ? this.inMano : (this.inMano && (this.inMano.visible = false), this.inMano = this.miei?.[h.id] ?? ((this.miei ??= {})[h.id] = modello(h.id), this.miei[h.id].userData.id = h.id, scena.tu.gruppo.add(this.miei[h.id]), this.miei[h.id]))

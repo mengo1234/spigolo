@@ -112,7 +112,7 @@ const SEDE = { y: 0.625, z: 0.045, appesi: true }, SEDE_CABINA = { y: 0.61, z: 0
 function sedute(B, w, K) { const m = (a, b, l) => a.map((q, j) => q + (b[j] * (j ? 1 : l) - q) * w), [so, sg] = K ? [[0.2, -0.88, 0.3], [-0.12, 0.3, 0.95]] : [[0.34, -0.9, -0.14], [0.04, 0.16, 0.95]]; return { ...B, sopraS: m(B.sopraS, so, -1), sottoS: m(B.sottoS, sg, -1), sopraD: m(B.sopraD, so, 1), sottoD: m(B.sottoD, sg, 1) } }
 /** Come stai sul sedile (alzato 0) o in piedi sul nastro (1), con sci o tavola. Le prove (prove/sedile.mjs) misurano questa. */
 export function sedutoSu(scena, p, alzato = 0, K = false, scende = 0, barra = 0) {
-  const w = 1 - alzato; if (barra > 0.01 && scena.tu.dita?.pronte) p = { ...p, tiene: (tu) => allaBarra(tu, barra) }
+  const w = 1 - alzato; if (barra > 0.01 && scena.tu.dita?.pronte) p = { ...p, tiene: (tu) => allaBarra(tu, barra), sparisce: [0, 0].map(() => smooth(0.3, 0.7, barra)) }
   siedi(scena, { ...p, piega: 98 - 74 * alzato, scalzo: K ? 1 : 0, bustoAvanti: 22 - (K ? 25 : 29) * w, rotta: 0, spigolo: 0, passi: [0, 1].map(() => (K ? 0.16 : 0.36) * w), sede: { w, ...(K ? SEDE_CABINA : SEDE) },
     braccia: sedute(p.braccia ?? BRACCIA, w, K) }, alzato, scende, K)
   if (K && scena.d?.attrezzo !== 'tavola') for (const i of [0, 1]) inRastrelliera(scena.tu, i)
@@ -143,7 +143,7 @@ export function guarda(scena, S, dt, posaIdeale) {
     if (!K) sedutoSu(scena, posaIdeale(0), alzato, false, S.scende); else dallaCabina(scena, posaIdeale, S, alzato) // sci o tavola
     tu.gruppo.rotation.order = 'YXZ'; tu.gruppo.position.copy(posto); tu.gruppo.rotation.set(0, -P.rot, 0)
   } else { // in piedi sul nastro → seduto
-    const giu = ap.altezza(posto.x, posto.z); sedutoSu(scena, posaIdeale(0), alzato, K, 0, K ? 0 : mia.barra); posto.y += (Math.max(giu, posto.y - 0.35) - posto.y) * alzato * 0.8; if (s > L - 8 && !K) posto.y = Math.max(posto.y, giu + 0.05) // le code non entrano nella neve
+    const giu = ap.altezza(posto.x, posto.z); sedutoSu(scena, posaIdeale(0), alzato, K, 0, K ? 0 : 1 - mia.barra); posto.y += (Math.max(giu, posto.y - 0.35) - posto.y) * alzato * 0.8; if (s > L - 8 && !K) posto.y = Math.max(posto.y, giu + 0.05) // le code non entrano nella neve
     tu.gruppo.rotation.order = 'YXZ'; tu.gruppo.position.copy(posto); tu.gruppo.rotation.set(-mia.dondola * (1 - alzato), yaw + Math.PI, -mia.rolla * (1 - alzato))
   }
   tu.gruppo.updateMatrixWorld(); scena.posaPrima = scena.d?.attrezzo === 'tavola' ? null : tu.posa // la tavola raccorda da sé (tavola-posa.js)

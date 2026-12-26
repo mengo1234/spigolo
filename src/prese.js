@@ -49,7 +49,7 @@ export const PRESE = {
   cerniera: { forma: cassa([0, 0, 0], [0.0022, 0.014, 0.005], 0.002), posto: [-0.05, 0.02, -0.008], assi: [[0, 0, 1], [-1, 0, 0], [0, -1, 0]], dita: [1, 0, 0, 0], riposo: [55, 72, 38] },
   gettone: { forma: cassa([0, 0.0012, 0], [0.0128, 0.0013, 0.0128], 0.001), posto: [-0.052, 0.02, -0.03], assi: [[0, 0, 1], [1, 0, 0], [0, 1, 0]], dita: [1, 0, 0, 0], riposo: [52, 66, 36] },
   piano: { forma: (x, y, z) => y, posto: [-0.0145, 0, 0], assi: [[0, -1, 0], [1, 0, 0], [0, 0, 1]], pollice: [-14, 14, 2, 8, 6] },
-  canna: { forma: asta([0, -0.2, 0], [0, 0.2, 0], 0.019), posto: [-0.008, 0, -0.004] },
+  canna: { forma: asta([0, -0.2, 0], [0, 0.2, 0], 0.025), posto: [-0.014, 0, -0.012], pollice: [-0.012, 0.03, -0.012] },
 }
 /** Prese che non toccano niente: mano sciolta, tesa, pugno, saluto, contro la neve. */
 export const LIBERE = {
