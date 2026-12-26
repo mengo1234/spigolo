@@ -278,6 +278,7 @@ export class Aperto {
               colSasso=mix(colSasso,c,presso); d1=mix(d1,g1*.6+g2*1.3*(1.-zolla*.5),presso); d2*=1.-presso;
               nv=mix(nv,max(nv*smoothstep(.30,.55,sv.x+.25),smoothstep(.60,.72,nm.y*.62+sv.x*.38+(r4.a-.5)*.4)),presso);
               float orlo=mix(.5,.09,presso); nv=smoothstep(.5-orlo,.5+orlo,nv+((sp.x-.48)*.75+trito*.8)*presso*4.*nv*(1.-nv)+(sp.x-.48)*.35*presso); }   // la neve si ferma sugli appigli: bordo netto e sbriciolato, non sfocato
+            { float mite=smoothstep(.70,.85,nm.y)*presso; if(mite>.01) nv=max(nv,mite*(1.-.82*smoothstep(.40,.68,texture2D(uRumore,vec2(vM.x+vM.z*.4,vM.z*.35-vM.x*.2)/.83).g*.5+texture2D(uRumore,vM.zx/.31).a*.3+ru.a*.2))); }   // sui prati poco ripidi l'erba buca una spolverata di neve, a ciuffi: a chiazze piene sembrava una mimetica
             roccia*=1.-nv; rilievoSasso=(d1+d2*.6)*roccia;
           }
           vec2 largo_=texture2D(uRumore,vM.xz/83.).gb; diffuseColor.rgb*=.95+.085*largo_.x;
@@ -308,7 +309,7 @@ export class Aperto {
           if(dst<160. && fr>.5){ vec4 r5=texture2D(uRumore,vM.xz/2.3), r6=texture2D(uRumore,vM.xz/37.), r9=texture2D(uRumore,vM.zx/.62);   // stesso disegno in src/alberi.js, ventata()
             float dosso=smoothstep(.58,.74,r6.r*.7+r6.b*.3)*smoothstep(.02,.05,ripido)*(1.-smoothstep(.16,.24,ripido))*(1.-smoothstep(.1,.3,vD.z))*(1.-smoothstep(90.,160.,dst))*(1.-smoothstep(-5.9,-5.4,marg))*smoothstep(-60.,60.,vM.y);
             float v5=r5.a*.55+r5.g*.45+dosso*.10, densa=smoothstep(.53,.74,v5+(r9.g-.5)*.20)*dosso, fili=max(texture2D(uRumore,vec2(vM.x+vM.z*.45,vM.z*.22)/.21).g,texture2D(uRumore,vec2(vM.z-vM.x*.6,vM.x*.24)/.17).a),
-              vicino9=1.-smoothstep(10.,38.,dst), spunta=mix(densa*(.10+.55*smoothstep(.40,.66,texture2D(uRumore,vec2(vM.x+vM.z*.4,vM.z*.35-vM.x*.2)/1.15).g*.6+r9.a*.4)),smoothstep(.0,.10,densa*.62+fili*.75-.80)*min(1.,densa*3.),vicino9); spoglio=spunta;   // steli che bucano la neve, radi ai bordi e fitti al centro: una macchia piena sembrava una mimetica
+              vicino9=1.-smoothstep(10.,38.,dst), rada=smoothstep(.50,.80,mix(texture2D(uRumore,vM.xz/2.3,3.).a,texture2D(uRumore,vM.xz/9.+.3).g,.5)+dosso*.12)*dosso, ciuffi=smoothstep(.46,.72,texture2D(uRumore,vec2(vM.x+vM.z*.4,vM.z*.35-vM.x*.2)/.83).g*.55+r9.a*.45), spunta=mix(rada*(.10+.62*ciuffi),densa*(.08+.80*ciuffi)*(.55+.9*smoothstep(.40,.75,fili)),vicino9); spunta=min(spunta,.85); spoglio=spunta;   // steli che bucano la neve, radi ai bordi e fitti al centro: una macchia piena sembrava una mimetica
             diffuseColor.rgb*=mix(vec3(1.),vec3(.90,.875,.83),smoothstep(.44,.66,v5)*dosso*.8);      // sotto un velo di neve si intuisce il prato
             diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.36,.27,.14),vec3(.17,.135,.085),smoothstep(.35,.65,r9.a))*(.7+.6*r9.r),spunta*.92); }
           // il pietrisco sotto le rocce: punte scure che bucano la neve

@@ -36,11 +36,18 @@ export function roccione(seme, dettaglio = 9, alto = 1) {
   }
   g.computeVertexNormals(); const N = g.attributes.normal
   for (let i = 0; i < n; i++) { // la neve: spessa in alto e sui ripiani, più dal lato del vento, col bordo tondo
-    v.fromBufferAttribute(p, i); const vento = -0.8 * N.getX(i) + 0.6 * N.getZ(i), w = Math.min(1, Math.max(0, (N.getY(i) + 0.14 * vento + 0.30 * (rumore3(v.x * 1.7 + S, v.y * 1.7, v.z * 1.7 + 4) - 0.5) - 0.50) / 0.30)), q = w * w * (3 - 2 * w)
-    cappa[i] = w; if (v.y > -0.1) p.setXYZ(i, v.x * (1 + 0.05 * q), v.y + 0.17 * Math.sqrt(q) * (0.7 + 0.6 * rumore3(v.x * 2.2, S, v.z * 2.2)), v.z * (1 + 0.05 * q))
+    v.fromBufferAttribute(p, i); const vento = -0.8 * N.getX(i) + 0.6 * N.getZ(i), w = Math.min(1, Math.max(0, (N.getY(i) + 0.14 * vento + 0.30 * (rumore3(v.x * 1.7 + S, v.y * 1.7, v.z * 1.7 + 4) - 0.5) - 0.50) / 0.30))
+    cappa[i] = w
+  }
+  const I = g.index, vicini = Array.from({ length: n }, () => new Set()); for (let k = 0; k < I.count; k += 3) { const a = I.getX(k), b = I.getX(k + 1), c2 = I.getX(k + 2); vicini[a].add(b).add(c2); vicini[b].add(a).add(c2); vicini[c2].add(a).add(b) }
+  const visto = new Uint8Array(n); for (let i = 0; i < n; i++) if (!visto[i] && cappa[i] > 0.38) { // una chiazza piccola staccata dalla coperta sembrava una scaglia appesa: si toglie
+    const isola = [i]; visto[i] = 1; for (let k = 0; k < isola.length; k++) for (const q of vicini[isola[k]]) if (!visto[q] && cappa[q] > 0.38) { visto[q] = 1; isola.push(q) }
+    if (isola.length < n * 0.06) for (const k of isola) cappa[k] = 0.1
+  }
+  for (let i = 0; i < n; i++) {
+    v.fromBufferAttribute(p, i); const w = cappa[i], q = w * w * (3 - 2 * w); if (v.y > -0.1) p.setXYZ(i, v.x * (1 + 0.05 * q), v.y + 0.17 * Math.sqrt(q) * (0.7 + 0.6 * rumore3(v.x * 2.2, S, v.z * 2.2)), v.z * (1 + 0.05 * q))
   }
   // la neve non ha spigoli: dove copre la pietra la superficie si distende, quattro passate fra vicini
-  const I = g.index, vicini = Array.from({ length: n }, () => new Set()); for (let k = 0; k < I.count; k += 3) { const a = I.getX(k), b = I.getX(k + 1), c2 = I.getX(k + 2); vicini[a].add(b).add(c2); vicini[b].add(a).add(c2); vicini[c2].add(a).add(b) }
   for (let giro = 0; giro < 4 && dettaglio > 1; giro++) { const q = p.array.slice(); for (let i = 0; i < n; i++) { const w = 0.75 * Math.min(1, cappa[i] * 1.6); if (w < 0.02) continue; for (let a = 0; a < 3; a++) { let m = 0; for (const k of vicini[i]) m += q[k * 3 + a]; p.array[i * 3 + a] += (m / vicini[i].size - q[i * 3 + a]) * w } } }
   g.setAttribute('cappa', new THREE.BufferAttribute(cappa, 1))
   if (orlo) orloDelManto(g)

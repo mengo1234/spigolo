@@ -21,3 +21,16 @@ Leggera e media tengono i primi due spenti. Costi misurati solo in software: sch
 Prove nuove: `prove/raggi-banco.html` e `prove/raggi-foto.mjs` (raggi spenti e accesi, con i tempi), `prove/nuvole-banco.html` e `prove/nuvole-foto.mjs` (le nuvole da sole, pochi secondi).
 
 A neve: in `src/aperto.js` ho cambiato solo le ampiezze della neve ventata (`zona_`) e l'erba che affiora (`densa`, `fili`); gobbe, piste e solchi scavati non sono toccati.
+
+A casa: due numeri nuovi nei livelli, `contatto` e `rimbalzo`, in `src/qualita.js`; vogliono `ao` acceso. A 0 sono spenti e non costano.
+
+A stazioni: il torrente lo state rifacendo voi, qui non l'ho toccato.
+
+**Che cosa resta debole.**
+- Nessuno di questi voti arriva a 9: serve un altro giro sui pezzi segnati 7 e 8 in `voti-3d.json`.
+- A un palmo dal ramo la neve si dirada a puntini (la dissolvenza davanti agli occhi) e si nota.
+- La corteccia da vicino ha ancora scaglie troppo grandi e regolari; il ceppo è a righe.
+- La neve in ombra nel bosco è molto blu, senza macchie di aghi e rametti caduti.
+- Il ghiaccio di riva del lago non ha spessore.
+- Guardati al banco e lasciati com'erano perché reggono: gettoni delle piste, regalo nel cubo, pupazzo, pedana, elicottero, motoslitte, lupo e volpe. Non rivisti in questo giro: auto, slitte, paletti, porte, segnaletica, stelle, i gettoni del mondo aperto.
+- La velocità su una scheda vera non è misurata: qui si disegna col processore. In software le due passate nuove aggiungono dal 20 al 45% a ultra e dal 14 al 25% ad alta, su una scena piccola (tre misure, ballerine); nel mondo vero, dove il resto pesa di più, la quota scende ma non l'ho misurata.
