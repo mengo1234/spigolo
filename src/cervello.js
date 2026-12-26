@@ -144,7 +144,7 @@ export class Cervello {
       vuole = n.lato_ * C.cede * (n.fra_ < 1.4 ? 1 : 0.7); if (n.fra_ < 1.3) cede = Math.min(cede, n.fianco_ ? (n.i > o.i ? v * 0.7 : v) : Math.max(n.suo * (Math.abs(n.passa) < 1 && n.fra_ < 0.8 ? 0.7 : 0.95), v * 0.45))
       if (C.liv === 2 && dist < 24 && n.fra_ < 1.6 && !n.calma && n.suo > 1 && v > n.suo + 2) { n.calma = 8; this.dice(n, n.lato_ > 0 ? 'passoSinistra' : 'passoDestra', 2, 1.4) }
     }
-    const Z = n.aLargo; if (Z) { if (Z.finita || n.q !== Z.V || n.s > Z.s + 5) n.aLargo = null; else if (!n.posto && !n.aiuta && !n.classe && (lat - Z.lat + Z.lato * 4.4) * Z.lato > 0) vuole = -Z.lato * C.cede * Math.min(1, 0.35 + (lat - Z.lat + Z.lato * 4.4) * Z.lato * 0.4) } // il posto di chi è a terra resta libero
+    const Z = n.aLargo; if (Z) { if (Z.finita || n.q !== Z.V || n.s > Z.s + 5) n.aLargo = null; else if (!n.posto && !n.aiuta && !n.classe && !(o?.vivo && n.fra_ < 1.2 && o.recita !== Z) && (lat - Z.lat + Z.lato * 4.4) * Z.lato > 0) vuole = -Z.lato * C.cede * Math.min(1, 0.35 + (lat - Z.lat + Z.lato * 4.4) * Z.lato * 0.4) } // il posto di chi è a terra resta libero
     if (n.scolari && vuole === null && !n.posto) { const k = n.scolari.libero; if (Math.abs(k - lat) > 0.8) vuole = limita((k - lat) * 1.3, -0.8, 0.8) * C.cede }
     // ───── quello che fa per conto suo
     if (C.salta && !n.salto && vuole === null && (n.trucco -= dt) < 0 && v > 5 && n.blend === 0) { n.trucco = fra(5, 13); n.salto = { t: 0, su: fra(0.9, 1), giro: Math.random() < 0.45 ? (Math.random() < 0.5 ? -1 : 1) : 0, posa: uno(['esulta', 'afferra', 'sbraccia']) } }

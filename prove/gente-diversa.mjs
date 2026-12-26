@@ -35,7 +35,7 @@ try {
     }
     window.__via = async (c, misura) => {
       che = c; spegni(); s0 = 77; const passoLargo = Math.min(2.7, (via.w - 5) / 7)
-      otto.forEach((n, k) => { G.parte(n, Q.indexOf(via), da + 6, LIV[k]); const l = (k - 3.5) * passoLargo; n.amp = Math.min(n.amp, 1.5); n.onda = Math.min(n.onda, 24); n.linea = l; n.scarto = l
+      otto.forEach((n, k) => { G.parte(n, Q.indexOf(via), da + 6, LIV[k]); [n.x, n.z] = via.p(da + 6); Object.assign(n, { blend: 0, vc: n.v, vs: 0, as: 0 }); const l = (k - 3.5) * passoLargo; n.amp = Math.min(n.amp, 1.5); n.onda = Math.min(n.onda, 24); n.linea = l; n.scarto = l
         if (c === 'fermi') { const [x, z, tx, tz] = via.qui ? via.qui(da + 40, []) : [...via.p(da + 40), 0, 0], r = d3v(via, da + 40); const o = (k - 3.5) * 1.7; G.fermati(n, x + r[1] * o + r[0] * 6, z - r[0] * o + r[1] * 6, Math.atan2(-r[0], -r[1]), ['guarda', 'riposa', 'guarda', 'chiacchiera', 'riposa', 'guarda', 'allaccia', 'chiacchiera'][k]); n.quanto = 1e9; n.verso = null } })
       for (let k = 0; k < 90; k++) { passo(); if (k % 6 === 0) await new Promise((r) => setTimeout(r, 160)) } for (let k = 0; k < 40 && otto.some((n) => !n.corpoVero); k++) { passo(); await new Promise((r) => setTimeout(r, 250)) }
       const R = otto.map(() => []); for (let k = 0; k < misura * 60; k++) { passo(); if (k % 6 === 0) otto.forEach((n, i) => { const o = n.corpoVero; if (o && !n.giu) R[i].push({ t: k / 60, curva: n.curva, yaw: n.yaw, s: n.s, w: Array.from(n.pesi), ...vista(o) }) }); if (k % 600 === 0) await new Promise((r) => setTimeout(r, 5)) }
