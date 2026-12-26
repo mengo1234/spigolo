@@ -77,6 +77,12 @@ export class InGiro {
 
   /** Una direzione di traverso al pendio: gli sci posati non scappano. */
   lungo(x, z, r) { const M = this.M, gx = M.altezza(x + 1, z) - M.altezza(x - 1, z), gz = M.altezza(x, z + 1) - M.altezza(x, z - 1); if (Math.hypot(gx, gz) < 0.12) return r; const a = Math.atan2(-gx, gz) + Math.PI / 2; return Math.cos(a - r) >= 0 ? a : a + Math.PI }
+  /** Da che parte si parte senza finire contro la rastrelliera: tra le direzioni che lo sci accetta, quella con più strada libera davanti, meglio se in discesa. */
+  uscita(x, z, r) {
+    const M = this.M, vicini = this.lasciati.altri.filter((q) => q.dritto && Math.hypot(q.x - x, q.z - z) < 10); let a = this.lungo(x, z, r), meglio = -1e9
+    for (let k = 0; k < 16; k++) { const b = this.lungo(x, z, r + k * Math.PI / 8), s = Math.sin(b), c = -Math.cos(b); let l = 0.8; for (; l < 9; l += 0.4) { const u = x + s * l, w = z + c * l; if (M.urto(u, w) || vicini.some((q) => Math.hypot(q.x - u, q.z - w) < 0.75)) break } const v = l + limita((M.altezza(x, z) - M.altezza(x + s * 6, z + c * 6)) * 1.5, -4, 4) - k * 0.01; if (v > meglio) { meglio = v; a = b } }
+    return a
+  }
   vicinoA(x, z) { return Math.hypot(x - this.P.d.x, z - this.P.d.z) < 25 }
 
   // ───────── Quello che c'è da prendere qui intorno
@@ -143,7 +149,7 @@ export class InGiro {
       const P = F.q.paio; P.pezzi.forEach((p, i) => { const [x, z, r, h, l] = F.da[i], T = P.posto(i, F.C), k = liscio(0.18 + 0.1 * i, 0.62 + 0.1 * i, F.t); p.x = x + (T.x - x) * k; p.z = z + (T.z - z) * k; p.rotta = r + giro(T.rotta - r) * k; p.rolla = l * (1 - k); p.alto = h * (1 - k) + 0.13 * Math.sin(Math.PI * k) * (Math.hypot(T.x - x, T.z - z) > 0.06 || Math.abs(giro(T.rotta - r)) > 0.15 ? 1 : 0); p.disegna() })
       if (F.t > 0.5) for (const a of P.aste) a.o.visible = false; if (F.t > 0.72 && !F.giu) { F.giu = true; this.suona('legno', 0.5); this.sbuffo(F.C.x, F.C.z, 8) } if (F.t > 0.95) { this.fase = null; this.rimette(F.q, F.C) } return
     }
-    const q = F.q; if (F.che === 'tira') { const k = liscio(0.18, 0.8, F.t); if (!F.da) { F.da = q.g.position.clone(); F.fx = Math.sin(d.rotta); F.fz = -Math.cos(d.rotta) } q.g.position.y = F.da.y + 0.42 * k; q.g.position.x = F.da.x - F.fx * 0.2 * k; q.g.position.z = F.da.z - F.fz * 0.2 * k; q.g.rotation.x = 0.16 * Math.sin(F.t * 12) * (1 - k); if (F.t > 0.2 && !F.neve) { F.neve = true; this.sbuffo(q.x, q.z, 18) } if (F.t > 0.95) { this.lasciati.togli(q); const n = this.stendi(q.id, q.tipo, q.x, q.z, d.rotta + Math.PI / 2); this.reato(q.x, q.z, 1); this.padrone(q); this.suona('posa', 0.8); this.fase = null; this.monta(n) } }
+    const q = F.q; if (F.che === 'tira') { const k = liscio(0.18, 0.8, F.t); if (!F.da) { F.da = q.g.position.clone(); F.fx = Math.sin(d.rotta); F.fz = -Math.cos(d.rotta) } q.g.position.y = F.da.y + 0.42 * k; q.g.position.x = F.da.x - F.fx * 0.2 * k; q.g.position.z = F.da.z - F.fz * 0.2 * k; q.g.rotation.x = 0.16 * Math.sin(F.t * 12) * (1 - k); if (F.t > 0.2 && !F.neve) { F.neve = true; this.sbuffo(q.x, q.z, 18) } if (F.t > 0.95) { this.lasciati.togli(q); const x = q.x - F.fx * 1.25, z = q.z - F.fz * 1.25, n = this.stendi(q.id, q.tipo, x, z, this.uscita(x, z, d.rotta + Math.PI / 2)); this.reato(q.x, q.z, 1); this.padrone(q); this.suona('posa', 0.8); this.fase = null; this.monta(n) } }
   }
   stendi(id, tipo, x, z, r) { const a = this.lungo(x, z, r); this.sbuffo(x, z, 14); return this.lasciati.lascia({ x, z, rotta: a, tipo, id, lato: this.S.d.guardia === 'goofy' ? -1 : 1, furto: true, scade: this.t + 240, g: disteso(id, x, z, a, this.M) }) }
 
