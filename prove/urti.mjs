@@ -1,6 +1,6 @@
 // I conti degli urti a 10, 30 e 60 km/h: la tabella, e le cose che non possono mai succedere. node prove/urti.mjs   (un secondo, senza server)
 import { oscilla, palo, PALI, spingi } from '../src/palo.js'
-import { Corpo, GRADI, SCHEDE, SCIATORE, calcola, controFermo, effetto, scambio, scarico } from '../src/urti-conti.js'
+import { AMMACCA, Corpo, GRADI, MORBIDO, SCHEDE, SCIATORE, calcola, controFermo, effetto, scambio, scarico } from '../src/urti-conti.js'
 let male = 0; const vero = (c, t) => { if (!c) { male++; console.log('  NO', t) } }
 const V = [10, 30, 60].map((k) => k / 3.6)
 console.log('cosa'.padEnd(14), ...[10, 30, 60].map((k) => `${k} km/h`.padEnd(30)))
@@ -26,4 +26,16 @@ for (const [n, mezzi, massa, materia, v] of [['palo', [0.03, 1, 0.03], 2, 'plast
   vero(punta < 16 && c.p.every(Number.isFinite), `${n}: esplode (${punta.toFixed(1)})`); vero(giu < 0.12, `${n}: sprofonda ${giu.toFixed(2)}`); vero(c.dorme || materia !== 'legno', `${n}: non si ferma`)
   if (dt === 1 / 60) console.log(`${n}: ${Math.hypot(c.p[0], c.p[2]).toFixed(1)} m in ${t.toFixed(1)} s${c.dorme ? '' : ' (scivola ancora)'}`)
 }
+// la spinta di chi arriva: la quantità di moto torna, niente parte più svelto di chi l'ha colpito, e più è pesante meno corre
+for (const [n, mezzi, massa, materia] of [['cestino', [0.25, 0.45, 0.25], 13, 'metallo'], ['panchina', [0.9, 0.42, 0.3], 45, 'legno'], ['motoslitta', [0.55, 0.5, 1.4], 260, 'metallo']]) for (const v of V) {
+  const c = new Corpo({ p: [0, mezzi[1], 0], v: [0, 0, 0], w: [0, 0, 0], mezzi, massa, materia }), J = c.urta([0.05, mezzi[1] + 0.1, mezzi[2]], [0, 0, -1], [0, 0, -v], SCIATORE, MORBIDO, 0.3)
+  vero(J > 0 && Math.abs(massa * -c.v[2] - J) < 1e-6 * J + 1e-6, `${n}: quantità di moto`); vero(-c.v[2] <= v * 1.06, `${n} a ${v.toFixed(0)}: parte a ${(-c.v[2]).toFixed(1)}, più svelto di chi lo colpisce`)
+}
+// sulla neve non si rimbalza: dopo la caduta da un metro e mezzo non si torna su; nella fresca si affonda, sulla battuta quasi no
+const affonda = {}; for (const [come, soffice] of [['battuta', 0], ['fresca', 1]]) for (const materia of ['metallo', 'legno', 'plastica', 'gomma']) {
+  const c = new Corpo({ p: [0, 2, 0], v: [0, 0, -5], w: [2, 0, 1], mezzi: [0.3, 0.3, 0.3], massa: 14, materia }); let tocca = false, su = 0; for (let t = 0; t < 6 && !c.dorme; t += 1 / 60) { c.passo(1 / 60, () => 0, () => soffice); if (c.aTerra) tocca = true; if (tocca && t > 0.3) su = Math.max(su, c.v[1]) }
+  vero(su < 1.5, `${materia} su neve ${come}: rimbalza a ${su.toFixed(1)} m/s`); vero(c.dorme, `${materia} su neve ${come}: non si ferma`); affonda[come] = c.scavo
+}
+vero(affonda.fresca > affonda.battuta + 0.03, 'nella neve fresca si affonda di più'); console.log(`affonda: battuta ${(affonda.battuta * 100).toFixed(0)} cm, fresca ${(affonda.fresca * 100).toFixed(0)} cm`)
+vero(AMMACCA.metallo.torna === 0 && AMMACCA.gomma.torna > 0 && !AMMACCA.legno && !AMMACCA.plastica && AMMACCA.metallo.quanto(9000) > AMMACCA.metallo.quanto(500), 'la lamiera resta ammaccata, la gomma torna, legno e plastica si rompono')
 console.log(male ? `${male} cose sbagliate` : 'tutto giusto'); process.exit(male ? 1 : 0)

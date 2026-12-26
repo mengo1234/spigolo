@@ -39,13 +39,13 @@ export class Scorta {
   apri(s) { // la maglia nasce quando si sa quanti sono
     s.o = [0, 1, 2].map((g) => {
       let f; if (s.forma) f = s.forma(g); else { const B = new Banco(g); for (const _ of s.fa(B) ?? []); f = B.forma() } const n = Math.max(1, s.fisso ? s.quanti[2 - g] : Math.min(s.quanti[2 - g], s.lista.length) + 6 /* posto per i pezzi spezzati: src/urti.js */), A = (nome, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * k), k); a.setUsage(THREE.DynamicDrawUsage); f.setAttribute(nome, a) }
-      A('tintaI', 4); A('stampaI', 4); A('pianoI', 4); if (s.pieghe) { A('piegaI', 4); A('frustaI', 4) }
+      A('tintaI', 4); A('stampaI', 4); A('pianoI', 4); if (s.pieghe) { A('piegaI', 4); A('frustaI', 4) } else A('dannoI', 4)
       const o = new THREE.InstancedMesh(f, sostanza({ serie: true, pieghe: s.pieghe }), n); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.frustumCulled = false; o.castShadow = g > 0; o.receiveShadow = true; o.count = 0; o.visible = false; o.userData.senzaPiede = true; this.scena.add(o); return o
     })
   }
   scrivi(o, n, e) {
     Q.setFromAxisAngle(SU, e.giro); if (e.storto) Q.premultiply(Q2.setFromAxisAngle(V.set(Math.cos(e.verso), 0, Math.sin(e.verso)), e.storto)); if (e.Q) Q.copy(e.Q); o.setMatrixAt(n, M.compose(V.set(e.x, e.y, e.z), Q, S.setScalar(e.scala)))
-    const a = o.geometry.attributes, t = e.stampa, c = Math.cos(e.giro), s = Math.sin(e.giro); a.tintaI.setXYZW(n, e.rgb[0], e.rgb[1], e.rgb[2], e.cima); if (t) a.stampaI.setXYZW(n, t.u0, t.v0, t.u1 - t.u0, t.v1 - t.v0); a.pianoI.setXYZW(n, e.gx * c - e.gz * s, e.gx * s + e.gz * c, e.taglio ?? 0, e.modo ?? 0); if (a.piegaI) { const p = e.piega, f = e.frusta; a.piegaI.setXYZW(n, p[0], p[1], p[2], p[3]); if (f) a.frustaI.setXYZW(n, f[0], f[1], f[2], f[3]); else a.frustaI.setXYZW(n, 0, 0, 0, 0) }
+    const a = o.geometry.attributes, t = e.stampa, c = Math.cos(e.giro), s = Math.sin(e.giro); a.tintaI.setXYZW(n, e.rgb[0], e.rgb[1], e.rgb[2], e.cima); if (t) a.stampaI.setXYZW(n, t.u0, t.v0, t.u1 - t.u0, t.v1 - t.v0); a.pianoI.setXYZW(n, e.gx * c - e.gz * s, e.gx * s + e.gz * c, e.taglio ?? 0, e.modo ?? 0); if (a.dannoI) { const D = e.danno; if (D) a.dannoI.setXYZW(n, D.x, D.y, D.z, D.giro + Math.min(0.49, D.prof) + (D.largo > 0.5 ? 0.5 : 0)); else a.dannoI.setXYZW(n, 0, 0, 0, 0) } if (a.piegaI) { const p = e.piega, f = e.frusta; a.piegaI.setXYZW(n, p[0], p[1], p[2], p[3]); if (f) a.frustaI.setXYZW(n, f[0], f[1], f[2], f[3]); else a.frustaI.setXYZW(n, 0, 0, 0, 0) }
   }
   aggiornaSerie(s, x, z) {
     if (!s.lista.length && !s.o) return; if (!s.o) this.apri(s); const D = DIST[s.tipo], d0 = ARREDO[D[0]], d1 = ARREDO[D[1]], d2 = ARREDO[D[2]], n = s.conti; n[0] = n[1] = n[2] = 0
@@ -53,10 +53,10 @@ export class Scorta {
       e.liv = -1; if (!e.acceso) continue; const d = Math.hypot(e.x - x, e.z - z); if (d > d2) continue
       let g = d < d0 ? 2 : d < d1 ? 1 : 0; while (g >= 0 && n[g] >= s.o[g].instanceMatrix.count) g--; if (g < 0) continue; e.liv = g; e.n = n[g]; this.scrivi(s.o[g], n[g]++, e)
     }
-    for (let g = 0; g < 3; g++) { const o = s.o[g]; o.count = n[g]; o.visible = n[g] > 0; if (o.visible) { o.instanceMatrix.needsUpdate = true; const a = o.geometry.attributes; a.tintaI.needsUpdate = a.stampaI.needsUpdate = a.pianoI.needsUpdate = true; if (a.piegaI) a.piegaI.needsUpdate = a.frustaI.needsUpdate = true } }
+    for (let g = 0; g < 3; g++) { const o = s.o[g]; o.count = n[g]; o.visible = n[g] > 0; if (o.visible) { o.instanceMatrix.needsUpdate = true; const a = o.geometry.attributes; a.tintaI.needsUpdate = a.stampaI.needsUpdate = a.pianoI.needsUpdate = true; if (a.dannoI) a.dannoI.needsUpdate = true; if (a.piegaI) a.piegaI.needsUpdate = a.frustaI.needsUpdate = true } }
   }
   /** Un esemplare si è mosso o piegato: si riscrive solo lui. */
-  tocca(s, e) { if (!s.o || !(e.liv >= 0)) return; const o = s.o[e.liv]; this.scrivi(o, e.n, e); o.instanceMatrix.needsUpdate = true; const a = o.geometry.attributes; if (a.piegaI) a.piegaI.needsUpdate = a.frustaI.needsUpdate = true }
+  tocca(s, e) { if (!s.o || !(e.liv >= 0)) return; const o = s.o[e.liv]; this.scrivi(o, e.n, e); o.instanceMatrix.needsUpdate = true; const a = o.geometry.attributes; if (a.dannoI) a.dannoI.needsUpdate = a.pianoI.needsUpdate = true; if (a.piegaI) a.piegaI.needsUpdate = a.frustaI.needsUpdate = true }
 
   /** A ogni fotogramma: ogni quattro metri si rifanno i conti, e intanto si costruisce a fette quello che serve, dal più vicino.
    *  Arrivati di colpo in un posto si corre per un poco (fettaCorsa), senza mai fermare il fotogramma. */
