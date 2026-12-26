@@ -218,7 +218,12 @@ function apertura(C, M, q, f) {
   const sp = (f.sp ?? 0) + (f.tronchi ? f.tronchi : 0), murata = ['intonaco', 'pietra', 'conci'].includes(f.m.base.userData.tipo), p = q.p ?? (q.tipo === 'vetrata' ? 0.17 : murata ? 0.27 : 0.15), z = -p, { x, y, w, h } = q, x0 = x - w / 2, x1 = x + w / 2, y1 = y + h, sm = asciutto(q.spalla ?? (f.m.base.userData.tipo === 'legno' || f.tronchi ? M.vecchio : f.m))
   const liscia = ['legno', 'scandole'].includes(sm.base.userData.tipo) ? { liscio: 1 } : null // la spalla di legno è un'asse sola
   C.quad(sm, [x0, y, sp], [x0, y, z], [x0, y1, z], [x0, y1, sp], null, undefined, liscia); C.quad(sm, [x1, y, z], [x1, y, sp], [x1, y1, sp], [x1, y1, z], null, undefined, liscia); C.quad(sm, [x0, y1, z], [x1, y1, z], [x1, y1, sp], [x0, y1, sp], null, undefined, liscia); C.quad(sm, [x0, y, sp], [x1, y, sp], [x1, y, z], [x0, y, z], null, undefined, liscia)
-  const caselle = (X0, X1, Y0, Y1, grande, seme, zz = z + 0.01) => { const accesa = q.luce ?? caso(seme * 3.1 + x * 7.7 + y * 3.3) > 0.62, riga = (grande ? 2 : 0) + (accesa ? 1 : 0), k = Math.floor(caso(seme + x * 5.1 + y) * (grande ? 2 : 4)), l = grande ? 0.5 : 0.25, u = k * l + 0.004, v = 1 - (riga + 1) * 0.25 + 0.004, U = l - 0.008, Vv = 0.242; C.quad(M.vetro, [X0, Y0, zz], [X1, Y0, zz], [X1, Y1, zz], [X0, Y1, zz], [[u, v], [u + U, v], [u + U, v + Vv], [u, v + Vv]]) }
+  // la stanza dietro il vetro: q.sala = [quale (0-5), da, a, accesa] quando più vetri affacciano sulla stessa sala; altrimenti una a caso, metà delle volte specchiata
+  const caselle = (X0, X1, Y0, Y1, grande, seme, zz = z + 0.01) => {
+    const accesa = q.sala?.[3] ?? q.luce ?? caso(seme * 3.1 + x * 7.7 + y * 3.3) > 0.62, r = caso(seme + x * 5.1 + y), quale = q.sala?.[0] ?? Math.floor(r * (grande ? 6 : 4)), riga = (grande ? 2 + 2 * (quale >> 1) : 0) + (accesa ? 1 : 0), l = grande ? 0.5 : 0.25, u = (grande ? quale % 2 : quale) * l + 0.004, U = l - 0.008, v = 1 - (riga + 1) * 0.125 + 0.002, Vv = 0.121
+    let [A, B] = q.sala ? [q.sala[1], q.sala[2]] : [0, 1]; if (!q.sala && r * 61 % 1 > 0.5) [A, B] = [B, A]
+    C.quad(M.vetro, [X0, Y0, zz], [X1, Y0, zz], [X1, Y1, zz], [X0, Y1, zz], [[u + U * A, v], [u + U * B, v], [u + U * B, v + Vv], [u + U * A, v + Vv]])
+  }
   if (q.tipo === 'porta' || q.tipo === 'garage' || (q.tipo === 'vetrata' && y < 0.5)) C.soglia(x, y, sp, w)
   const te = asciutto(q.telaio ?? M.telaio), bar = (a, b, l, t = 0.07) => C.lista(a, b, l, t, te)
   const arco = () => { // l'arco: gli angoli di sopra chiusi da due spicchi di muro

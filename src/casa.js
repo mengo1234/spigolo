@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import { materiali, parapetto, corpo, tetto, faccia, balcone, camino, tettoia, lanterna, coltre, cuscino, legnaia, alberello, slitta, panca, rami } from './edile.js'
 import { STILI, SEGNI, taglio } from './case-segni.js'
-import { calce, cornicione, cantonali, marcapiano, vuoto, meridiana, ingresso, contatore, parabola, chiusura } from './facciate.js'
+import { calce, cornicione, cantonali, marcapiano, vuoto, giunti, meridiana, ingresso, contatore, parabola, chiusura } from './facciate.js'
 
 const PI = Math.PI, GR = PI / 180
 /** A due numeri, come in paese.js: la casa da vicino e quella da lontano pescano le stesse sorti. */
@@ -151,6 +151,7 @@ function facciata(C, M, casa, p, l, ap, balconi, porta) {
     if (D.conci && cima > da) cantonali(C, T, L, Math.max(da, casa.sotto) * p.hp + (da > casa.sotto ? 0.1 : p.zoccolo + 0.05), cima * p.hp - 0.35, ap)
   })
   if (T && D.fascia) for (let k = Math.max(da, casa.sotto) + 1; k < cima; k++) if (!balconi.some((b) => b[1] === k)) marcapiano(C, T, L, k * p.hp + 0.12, 0.16, ap)
+  if (p.fughe && cima > da) C.in(1, () => giunti(C, M[p.muro], L, da * p.hp + p.zoccolo + 0.05, cima * p.hp - 0.1, ap, { passo: p.passo, righe: Array.from({ length: cima - da - 1 }, (_, k) => (da + k + 1) * p.hp - 0.14) }))
   // dove batte il sole: lo stesso sud per tutte
   const sud = Math.cos(casa.giro + p.g + g), B = balconi.map(([, k, f, o]) => [k, f, o]); if (porta && porta.l === l) B.push([porta.k + 1.1, 3.4 / L, porta.x / L])
   const posto = (w, h, y0, y1, k) => { const q = vuoto(L, ap, B, p.hp, w, h, y0, y1, casa.seme + k); if (!q) return null; const [u, v] = sulLato(p, l, q.x, 0.5); if (coperto(casa, p, u, v, q.y) || !muro(Math.floor((q.y - h / 2) / p.hp)) || q.y + h / 2 > cima * p.hp - 0.15) return null; ap.push({ x: q.x, y: q.y - h / 2, w, h }); return q }

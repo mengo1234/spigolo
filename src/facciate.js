@@ -108,3 +108,24 @@ export function chiusura(C, M, q, m) {
   const giu = y + h * (1 - q.cala), z = -0.1; C.quad(m, [x - w / 2, giu, z], [x + w / 2, giu, z], [x + w / 2, y + h, z], [x - w / 2, y + h, z])
   for (let v = giu + 0.055; v < y + h - 0.02; v += 0.055) rett(C, M.telaioScuro, z + 0.003, x - w / 2, v - 0.005, x + w / 2, v + 0.005); C.scatola(w, 0.05, 0.03, m, x, giu, z + 0.005)
 }
+/** Lo zoccolo di lastre in rilievo al piede di un muro: lastre staccate di un dito, il labbro di sopra che butta fuori l'acqua. Dalla quota y0 a y1, aperto dove ci sono porte. */
+export function zoccolatura(C, m, L, y0, y1, ap, { passo = 1.1, sp = 0.035, orlo = m, z = 0 } = {}) {
+  const giu = ap.filter((q) => q.y < y1 - 0.02 && q.y + q.h > y0).sort((a, b) => a.x - b.x), scuro = { ...m, c: m.c.clone().multiplyScalar(0.32), neve: 0 }; let u = -L / 2
+  const tratto = (a, b) => {
+    if (b - a < 0.12) return; const n = Math.max(1, Math.round((b - a) / passo)), l = (b - a) / n
+    C.quad(scuro, [a, y0, z + 0.008], [b, y0, z + 0.008], [b, y1, z + 0.008], [a, y1, z + 0.008])
+    for (let k = 0; k < n; k++) { const v = 0.9 + 0.18 * caso(a * 3.7 + k, L); C.scatola(l - 0.012, y1 - y0 - 0.008, sp, { ...m, c: m.c.clone().multiplyScalar(v) }, a + (k + 0.5) * l, (y0 + y1) / 2 - 0.004, z + sp / 2) }
+    C.scatola(b - a + 0.02, 0.03, sp + 0.03, orlo, (a + b) / 2, y1 + 0.012, z + (sp + 0.03) / 2)
+  }
+  for (const q of giu) { tratto(u, q.x - q.w / 2 - 0.03); u = Math.max(u, q.x + q.w / 2 + 0.03) } tratto(u, L / 2)
+}
+/** I giunti di un muro gettato a pannelli (o le fughe di dilatazione di un intonaco): solchi scuri col filo di luce sotto; `fori` = i quattro fori dei casseri per pannello. */
+export function giunti(C, m, L, y0, y1, ap, { passo = 2.4, righe = [], fori = false, z = 0.003 } = {}) {
+  const ombra = { ...m, c: m.c.clone().multiplyScalar(0.3), neve: 0, mosso: 0 }, luce = { ...m, c: m.c.clone().multiplyScalar(1.22), neve: 0, mosso: 0 }, n = Math.max(1, Math.round(L / passo)), l = L / n, libero = (a, b, c, d) => !ap.some((q) => q.x + q.w / 2 + 0.04 > a && q.x - q.w / 2 - 0.04 < b && q.y + q.h + 0.04 > c && q.y - 0.04 < d)
+  const solco = (a, b, c, d, stende) => { if (!libero(a, b, c, d)) return; rett(C, ombra, z, a, c, b, d); stende ? rett(C, luce, z + 0.001, a, c - 0.004, b, c + 0.001) : rett(C, luce, z + 0.001, b - 0.001, c, b + 0.004, d) }
+  const Y = [y0, ...righe.filter((y) => y > y0 && y < y1), y1]
+  const corre = (da, a, vero, fai) => { let u = null; for (let v = da; v < a - 1e-3; v += 0.25) { const w = Math.min(a, v + 0.25); if (vero(v, w)) u ??= v; else if (u !== null) { fai(u, v); u = null } } if (u !== null) fai(u, a) }
+  for (let k = 1; k < n; k++) { const x = -L / 2 + k * l; corre(y0, y1, (a, b) => libero(x - 0.006, x + 0.006, a, b), (a, b) => solco(x - 0.006, x + 0.006, a, b, false)) }
+  for (const y of Y.slice(1, -1)) corre(-L / 2, L / 2, (a, b) => libero(a, b, y - 0.006, y + 0.006), (a, b) => solco(a, b, y - 0.006, y + 0.006, true))
+  if (fori) for (let k = 0; k < n; k++) for (let i = 1; i < Y.length; i++) for (const a of [0.24, 0.76]) { const x = -L / 2 + (k + a) * l, y = (Y[i - 1] + Y[i]) / 2; if (!libero(x - 0.06, x + 0.06, y - 0.06, y + 0.06)) continue; macchia(C, luce, z, giro(x, y - 0.003, 0.021, 0, 2 * PI, 10).slice(0, 10)); macchia(C, ombra, z + 0.001, giro(x, y, 0.017, 0, 2 * PI, 10).slice(0, 10)) }
+}
