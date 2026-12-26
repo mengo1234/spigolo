@@ -19,3 +19,5 @@
   - Per tutti: `scena.meteoAp.vento.folata(1)` ne fa partire una; `VENTO.qui` (0-1) dice quanta ce n'è addosso, per bandiere, capelli e giacche. `VENTO.x, VENTO.z` è il verso.
 - 26/12, **valanga, secondo giro**: il fronte non è più una riga, davanti le lastre si spaccano e si alzano, colpi di neve per aria e polvere che esce dal muro (`uAvanti` in `spruzzi.js`).
 - 26/12, **punto 10 CHIUSO**, un giro solo. Fogli in `prove/fogli/neve-*.jpg`. Debole: la caduta costa ancora 1,5-3,5 ms di conti in più per l'impronta del corpo (`src/impronta.js`), da guardare sul telefono.
+- 26/12, **pezzetti di neve rifatti (chiesto da chi gioca)**: `src/zolle.js`. Non sono più sassi grigi: grumi pressati di misure diverse, bianchi con la luce che ci passa dentro, perdono farina in volo e quando battono si spaccano in briciole. Granelli in aria a manciate (`spruzzi.js`), orli dell'impronta e dei solchi senza denti a punta.
+  - Per tutti: stesso `zolle.lancia(...)` di prima, i 13 numeri dello stato non cambiano; `new Zolle(scena, quota, n, { sp })` con gli spruzzi accende farina e briciole.

@@ -97,6 +97,8 @@ const LISTA = {
   *'curva-pista'() { via(posto('pista', [0.25, 0.5], 60), 16); const c = (k) => { comando = { gambe: 15 * k, angolazione: 14 * k, caricoD: k > 0 ? 0.2 : 0.8 } }; passi(40); for (const k of [1, -1, 1]) { c(k); passi(26); yield scatto(); passi(26) } yield daQui([-9, 3.4, 2.4], [-3, 0, 0], 'tracce') },
   *frenata() { via(posto('pista', [0.2, 0.42], 60), 15); passi(20); comando = { lato: 70 }; for (const n of [16, 16, 24]) { passi(n); yield scatto() } passi(60); yield daQui([-1.5, 3.4, 1.9], [-3, 0, 0], 'mucchio') },
   *'frenata-fresca'() { via(posto('fuori', [0.2, 0.42], 60), 13); passi(20); comando = { lato: 70 }; for (const n of [16, 16, 24]) { passi(n); yield scatto() } passi(60); yield daQui([-1.5, 3.4, 1.9], [-3, 0, 0], 'mucchio') },
+  // i pezzetti di neve da vicino: in volo, appena caduti, fermi
+  *pezzi() { for (const [tipo, v, fa] of [['fuori', 13, () => (await_()).cadi(D(), 'busto')], ['pista', 15, () => { comando = { lato: 70 } }]]) { via(posto(tipo, [0.2, 0.42], 60), v); passi(30); fa(); for (const n of [9, 9, 12]) { passi(n); yield daQui([-3.4, 1.5, 0.9], [-0.2, 0, 0.35], `${tipo} in volo`, 34) } passi(80); yield daQui([-4.6, 1.1, 0.75], [-2.6, 0, 0], `${tipo} fermi`, 34); comando = {} } },
   *caduta() { via(posto('fuori', [0.2, 0.42], 60), 13); passi(30); (await_()).cadi(D(), 'busto'); for (const n of [12, 18, 24, 40, 60]) { passi(n); yield scatto() } yield daQui([-4, 3.4, 2.2], [-3, 0, 0], 'solco') },
 }
 // la forma del corpo nella neve: a terra, da sopra, e quello che resta quando ci si è rialzati
