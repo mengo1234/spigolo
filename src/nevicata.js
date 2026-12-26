@@ -11,19 +11,30 @@ import { LUCE, GLSL_ARIA } from './luce.js'
 import { VENTO } from './vento.js'
 
 export const PIENA = 0.17, FONDA = 0.26 // metri di fresca in pista e in più fuori, dopo una bella nevicata
+const PASSO = 0.8 // metri: il quadretto di neve che si ricorda chi ci è passato
 const limita = (v, a, b) => Math.min(b, Math.max(a, v)), liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 // secondi per riempirsi con la neve che cade forte · secondi per dimezzarsi quando è finita
 const TEMPI = { posata: [150, 420], addosso: [70, 60], pista: [260, 240], fuori: [320, 1500] }
 
 export class Nevicata {
-  constructor(ap) { this.ap = ap; this.cade = 0; this.posata = 0; this.addosso = 0; this.pista = 0; this.fuori = 0; this.manda() }
+  constructor(ap) { this.ap = ap; this.cade = 0; this.posata = 0; this.addosso = 0; this.pista = 0; this.fuori = 0; this.umida = 0; this.scesa = 0; this.orme = new Map(); this.manda() }
 
   /** T: i numeri del tempo che fa adesso (cielo.T); sole 0..1: quanto scalda. */
   passo(dt, T, sole = 0) {
     this.cade = T.neve; const forte = liscio(0.15, 1, T.neve) * 1.15, scalda = 0.5 + 1.1 * sole
     for (const n in TEMPI) { const [su, giu] = TEMPI[n]; this[n] = forte > 0.02 ? Math.min(1, this[n] + dt * forte / su) : Math.max(0, this[n] * 0.5 ** (dt * scalda / giu) - dt * 0.0002) }
+    // appena caduta è farina; poi il sole la bagna e diventa pesante, finché non ne cade altra
+    this.umida = limita(this.umida + dt * (sole * 0.9 / 240 - (forte > 0.02 ? forte / 45 : 0) - (sole < 0.05 ? 1 / 500 : 0)), 0, this.pista + this.fuori > 0.02 ? 1 : 0)
+    if (forte > 0.02) this.scesa += dt * forte / TEMPI.pista[0]
     this.manda()
   }
+  /** Chi passa pesta la neve in quel metro: sulla propria traccia si scorre meglio che di fianco. */
+  pesta(x, z, quanto = 0.55) {
+    const k = Math.floor(x / PASSO) * 65536 + Math.floor(z / PASSO), p = Math.min(0.85, this.pestata(x, z) + quanto); this.orme.delete(k); this.orme.set(k, [p, this.scesa])
+    if (this.orme.size > 9000) for (const q of this.orme.keys()) { this.orme.delete(q); if (this.orme.size <= 8000) break } // le più vecchie
+  }
+  /** Quanto è già pestata lì, 0..1; se intanto è nevicato, la traccia si è riempita. */
+  pestata(x, z) { const o = this.orme.get(Math.floor(x / PASSO) * 65536 + Math.floor(z / PASSO)); return o ? o[0] * Math.max(0, 1 - (this.scesa - o[1]) / 0.5) : 0 }
   /** Subito, senza aspettare: { posata, addosso, pista, fuori } 0..1 (prove, storie). */
   imposta(o) { for (const n in TEMPI) if (o[n] !== undefined) this[n] = limita(o[n], 0, 1); this.manda(); return this }
   manda() { LUCE.uFresca.value.set(this.posata, this.pista, this.cade, this.fuori); LUCE.uAddosso.value = this.addosso }
@@ -67,7 +78,7 @@ export class Fiocchi {
       void main(){ // un ciuffo di cristalli: quattro batuffoli di misura diversa, mai due uguali; contro il cielo chiaro i fiocchi si vedono scuri
         vec2 a=vec2(cos(q.y),sin(q.y)), b=vec2(cos(q.y*2.3+1.9),sin(q.y*2.3+1.9)), c=vec2(cos(q.y*3.7+4.1),sin(q.y*3.7+4.1));
         float s=palla(vec2(0.),.62)+palla(a*.40,.50)*.9+palla(b*.46,.42)*.8+palla(c*.36,.56)*.7, k=smoothstep(mix(.10,.0,q.z),mix(.75,1.7,q.z),s)*q.x; if(k<.012) discard;
-        gl_FragColor=vec4(ariaNeve(mix(vec3(.945,.96,.985),vec3(.60,.64,.70),q.w)),k); }`,
+        gl_FragColor=vec4(ariaNeve(mix(vec3(.945,.96,.985),vec3(.70,.735,.785),q.w)),k); }`,
     })
     this.m = new THREE.Mesh(g, m); this.m.frustumCulled = false; this.m.renderOrder = 6; this.m.visible = false; scena.add(this.m)
   }

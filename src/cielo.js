@@ -70,7 +70,7 @@ export class Cielo {
     if (this.scelto !== TEMPO.scelto && this.auto) { const c = this.scelto = TEMPO.scelto; if (c && c !== this.nome) this.meteo(c, 14); else if (!c) this.prossimo = 20 } // il tasto «Tempo» della cartina
     if (this.versoTempo) { const q = this.versoTempo; q.t += dt; const k = liscio(0, 1, q.t / q.s); for (const n of NOMI) this.T[n] = fra(n, q.da[n], q.a[n], k); if (q.t >= q.s) this.versoTempo = null }
     else if (this.auto && !TEMPO.scelto && (this.prossimo -= dt) < 0) { const r = Math.random(); this.meteo(this.nome === 'nevicata' ? (r < 0.55 ? 'variabile' : 'sereno') : r < 0.34 ? 'sereno' : r < 0.56 ? 'variabile' : r < 0.70 ? 'velato' : 'nevicata', 60); this.prossimo = 260 + 200 * Math.random() }
-    this.nevicata.passo(dt, this.T, Math.max(0, this.vS.y) * (1 - this.T.grigio))
+    LUCE.uGrigio.value = this.T.grigio; this.nevicata.passo(dt, this.T, Math.max(0, this.vS.y) * (1 - this.T.grigio))
     // la carta del cielo si rifà una riga per volta; quando è pronta cambia tutto insieme
     if (!this.lavoro && t - this.passata > (corre ? 0 : 6)) { this.passata = t; this.astri(); this.lavoro = this.rifai() }
     if (this.lavoro) for (let k = 0; k < (corre ? 5 : 1) && this.lavoro; k++) if (this.lavoro.next().done) { this.lavoro = null; this.applica(); this.riflessi() }

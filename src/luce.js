@@ -28,6 +28,7 @@ export const LUCE = {
   uPresa: { value: V4(0, 0, 0, 0) }, // 1 = mondo aperto, vignetta, grana, saturazione
   uSchermo: { value: new THREE.Vector2(1, 1) },
   uFresca: { value: V4(0, 0, 0, 0) }, // la nevicata (src/nevicata.js): posata sulle cose, fresca in pista, quanta ne cade, fresca fuori pista
+  uGrigio: { value: 0 }, // quanto è coperto il cielo: 1 = niente sole, ombre senza azzurro
   uAddosso: { value: 0 }, // e quella su spalle, cappelli e veicoli
   uLineare: { value: 0 }, // 1 = si disegna in alta gamma, lo sviluppo lo fa src/finitura.js alla fine
 }

@@ -47,7 +47,7 @@ export class Filari {
           verde=mix(verde,verde.grb*vec3(1.15,.95,.8),.16*fract(vS.y*7.3));
           verde=mix(verde,mix(vec3(.03,.022,.016),vec3(.17,.115,.066),t.r),vS.z);           // i larici spogli
           float vicino=1.-smoothstep(uSoglie.y*.95,uSoglie.y*1.9,length(vViewPosition)); verde*=1.+vicino*.45;   // passaggio dolce dai cartelli dei singoli alberi, più innevati
-          diffuseColor=vec4(mix(verde,vec3(.62,.68,.78),t.g*mix(uNeve,.35,vicino)*(1.-.5*vS.z)),t.a); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.66,.73),uFresca.x*(.20+.38*smoothstep(.25,.75,t.r*.6+vS.w*.5)));`)
+          diffuseColor=vec4(mix(verde,vec3(.62,.68,.78),t.g*mix(uNeve,.35,vicino)*(1.-.5*vS.z)),t.a); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.66,.73),uFresca.x*(.10+.36*smoothstep(.25,.75,t.r*.6+vS.w*.5)));`)
         .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(vN+vDestra*lato_*.75+vec3(0.,.25*su,0.),0.)).xyz);')
         
     }

@@ -20,13 +20,23 @@ if (che !== 'foto') {
     const lento = vai(nuova(a, 7, 0.17, { v: 1.5 }), 15); attesa(lento.v > 1.5, `${a}: su una blu si riparte anche con tutta la fresca`, `${(lento.v * 3.6).toFixed(0)} km/h`)
     const g = nuova(a, 14, 0.12, { gelo: 1 }); vai(g, 1); attesa(g.gelo < 0.05, `${a}: la fresca copre il ghiaccio`)
   }
+  { // la neve ricorda, si riempie, e col sole diventa pesante
+    const { Nevicata } = await import('../src/nevicata.js'), T = { neve: 0.7 }, fermo = { neve: 0 }, N = new Nevicata({}); for (let t = 0; t < 420; t += 0.5) N.passo(0.5, T)
+    attesa(N.pista > 0.95 && N.sotto(0, 0, 5) > 0.1, 'in sette minuti di nevicata la pista è piena', `${(N.sotto(0, 0, 5) * 100).toFixed(0)} cm`)
+    const giro = () => { const d = nuova('sci', 12, 0); d.mondo.nevicata = N; vai(d, 6); d.meta = d.affondo; vai(d, 3); return d }
+    const a = giro(), b = giro(); attesa(b.v > a.v + 0.3 && b.meta < a.meta * 0.75, 'sulla propria traccia si scorre meglio', `${(a.v * 3.6).toFixed(0)} → ${(b.v * 3.6).toFixed(0)} km/h, sotto ${(a.meta * 100).toFixed(1)} → ${(b.meta * 100).toFixed(1)} cm`)
+    for (let t = 0; t < 200; t += 0.5) N.passo(0.5, T); const c = giro(); attesa(c.v < b.v - 0.15, 'se nevica ancora la traccia si riempie', `${(c.v * 3.6).toFixed(0)} km/h`)
+    N.orme.clear(); for (let t = 0; t < 150; t += 0.5) N.passo(0.5, fermo, 0.8); attesa(N.umida > 0.3, 'col sole la fresca si bagna', N.umida.toFixed(2)); N.imposta({ pista: 1, fuori: 1 }); N.umida = 1; const e = giro(); N.orme.clear(); N.umida = 0; const f = giro(); attesa(e.v < f.v, 'quella pesante frena di più', `${(e.v * 3.6).toFixed(0)} contro ${(f.v * 3.6).toFixed(0)} km/h`)
+    for (let t = 0; t < 1500; t += 0.5) N.passo(0.5, fermo, 0.8); attesa(N.pista < 0.02 && N.addosso < 0.01, 'poi la pista torna battuta', N.pista.toFixed(3))
+    const g1 = nuova('sci', 12, 0.17), g2 = nuova('sci', 12, 0.17); vai(g1, 9); vai(g2, 9, { bustoAvanti: 70 }); attesa(g2.affondo > g1.affondo, 'buttarsi avanti manda sotto le punte', `${(g1.affondo * 100).toFixed(1)} → ${(g2.affondo * 100).toFixed(1)} cm`)
+  }
   console.log(male ? `${male} controlli falliti` : 'tutto ok'); process.exit(male ? 1 : 0)
 }
 
 const { default: puppeteer } = await import('puppeteer-core'), { mkdirSync, writeFileSync } = await import('node:fs'); mkdirSync(cartella, { recursive: true })
 const PORTA = process.env.PORTA ?? 5410, [W, H] = (process.env.LATO ?? '1280x800').split('x').map(Number)
 // nome: [x, z, giro della macchina attorno a chi scia (gradi), distanza, altezza, campo, velocità] · chi scia è sempre in scena
-const VISTE = { sciatore: ['Saxner', 200, 3.0, 1.5, 40, 0], spalle: ['Saxner', 20, 2.1, 1.9, 36, 0], pista: ['Saxner', 185, 7, 2.6, 62, 9], rifugio: ['Saxnerhütte', 0, 9, 2.4, 60, 0], stazione: ['Racines-Giovo', 0, 10, 3, 62, 0] }
+const VISTE = { sciatore: ['Saxner', 200, 3.0, 1.5, 40, 0], spalle: ['Saxner', 20, 2.1, 1.9, 36, 0], pista: ['Saxner', 185, 7, 2.6, 62, 9], rifugio: ['Saxnerhütte', 0, 9, 2.4, 60, 0], stazione: ['Racines-Giovo', 0, 10, 3, 62, 0], malga: ['Kalcheralm', 150, 16, 4, 62, 0] }
 const FASI = (process.env.FASI ?? '0,0.45,1').split(',').map(Number)
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 400000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 const p = await b.newPage(); await p.setViewport({ width: W, height: H }); let errori = 0
@@ -37,15 +47,15 @@ await p.evaluate(() => { const sc = window.__s.scena; sc.bloccaQualita = true; s
 await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 300000 })
 for (const [nome, V] of Object.entries(VISTE)) {
   if (scelte && !scelte.split(',').includes(nome)) continue
-  const foto = await p.evaluate(async (V, FASI) => {
-    const { S, scena: sc } = window.__s, M = sc.ap, d = sc.d, [dove, giro, dist, su, fov, v] = V, c = sc.c, passo = (sc.passoVero ??= sc.passo.bind(sc)); S.fase = 'foto'; sc.passo = () => {}; M.cielo.auto = false; M.cielo.ora(11, 0)
+  const foto = await p.evaluate(async ([V, FASI, ORA, TEMPO]) => {
+    const { S, scena: sc } = window.__s, M = sc.ap, d = sc.d, [dove, giro, dist, su, fov, v] = V, c = sc.c, passo = (sc.passoVero ??= sc.passo.bind(sc)); S.fase = 'foto'; sc.passo = () => {}; M.cielo.auto = false; M.cielo.ora(+ORA || 11, 0)
     const i = M.impianti.find((o) => o.nome === dove), r = M.case.find((o) => o.n === dove); let x, z, rot
     if (r) { const a = Math.PI - r.rot; x = r.p[0] + Math.sin(a) * 17; z = r.p[1] - Math.cos(a) * 17; rot = a + Math.PI * 0.8 }
     else { const m = dist > 9 ? i.valle : i.monte, P = M.M.piste.flatMap((q) => q.p.map((a, k) => [a, q.p[k + 1]])).filter((q) => q[1]), D = ([a]) => Math.abs(Math.hypot(a[0] - m[0], a[1] - m[1]) - (dist > 9 ? 26 : 70)); const q = P.reduce((a, e) => (D(e) < D(a) ? e : a)); [x, z] = q[0]; rot = Math.atan2(q[1][0] - x, -(q[1][1] - z)) }
     M.prepara(x, z); await M.pronto; M.prepara(x, z); d.metti(x, z, rot); d.v = v; d.caduta = null
     const posa = { piegaS: 45, piegaD: 45, gambe: 0, busto: 0, angolazione: 0, bustoAvanti: 28, caricoD: 0.5, visto: 1, lato: 0, largo: 1 }, fuori = [], { posaIdeale } = await import('/src/sciatore.js'), vera = (e) => posaIdeale(e)
     for (const k of FASI) {
-      M.cielo.meteo(k ? 'nevicata' : 'sereno', 0); M.nevicata.imposta({ posata: k, addosso: k, pista: k, fuori: k }); if (sc.tu.posata !== undefined) sc.tu.posata = k; sc.tu.miei = null
+      M.cielo.meteo(k ? TEMPO : 'sereno', 0); M.nevicata.imposta({ posata: k, addosso: k, pista: k, fuori: k }); if (sc.tu.posata !== undefined) sc.tu.posata = k; sc.tu.miei = null
       for (let n = 0; n < (v ? 70 : 24); n++) { if (v) { d.v = v; d.passo({ ...posa, gambe: 12 * Math.sin(n / 9) }, 1 / 30) } passo(1 / 30, vera(v ? 10 * Math.sin(n / 9) : 0)); if (k) M.nevicata.imposta({ posata: k, addosso: k, pista: k, fuori: k }) }
       const g = d.rotta + giro * Math.PI / 180, X = sc.tu.gruppo.position; c.position.set(X.x + Math.sin(g) * dist, X.y + su, X.z - Math.cos(g) * dist); c.position.y = Math.max(c.position.y, M.altezza(c.position.x, c.position.z) + 0.8); c.fov = fov; c.updateProjectionMatrix(); c.lookAt(X.x, X.y + (dist < 4 ? 1.15 : 1.4), X.z); c.updateMatrixWorld()
       for (let n = 0; n < 40; n++) M.aggiorna(c, X, sc.t + n * 0.001); if (k) M.nevicata.imposta({ posata: k, addosso: k, pista: k, fuori: k }); M.suolo.aggiorna(X.x, X.z, true); sc.meteoAp.vel.set(0, 0, 0); sc.meteoAp.prima = null; sc.meteoAp.aggiorna(0.001, c, sc.t); M.ombre?.aggiorna(c, X.x, X.y, X.z, true)
@@ -54,7 +64,7 @@ for (const [nome, V] of Object.entries(VISTE)) {
       fuori.push([k, sc.r.domElement.toDataURL('image/jpeg', 0.92), `${Math.round(ms)} ms, affondo ${((d.affondo ?? 0) * 100).toFixed(0)} cm, fresca ${(d.fresca ?? 0).toFixed(2)}, punti rotti ${rotti}`])
     }
     return fuori
-  }, V, FASI)
+  }, [V, FASI, process.env.ORA, process.env.METEO ?? 'nevicata'])
   for (const [k, url, dato] of foto) { writeFileSync(`${cartella}/${nome}-${k}.jpg`, Buffer.from(url.split(',')[1], 'base64')); console.log(nome, k, dato) }
 }
 const rotti = await p.evaluate(() => window.__rotti); if (rotti > 30) { errori++; console.log(`NO  ${rotti} punti senza valore`) }

@@ -74,7 +74,7 @@ export class Finitura {
       void main(){ vec2 d=(uSoleQui.xy-v)/28.; float s=${CASO}; vec2 p=v+d*s; vec3 t=vec3(0.); float k=1.;
         for(int i=0;i<28;i++){ t+=step(.99999,texture2D(tFondo,p).r)*min(texture2D(tDa,p).rgb,vec3(5.))*k; k*=.955; p+=d; } gl_FragColor=vec4(t/28.*uSoleQui.z,1.); }`)
     // ───── tutto insieme
-    this.mFine = passata({ tFoto: u(null), tFondo: fondo, tAngoli: u(nero), tRimbalzo: u(nero), uRimbalza: u(new THREE.Vector4()) /* un punto della carta, quanta luce torna, quanta ombra sottile */, tBagliore: u(nero), tRaggi: u(nero), uLente: lente, uQuanto: u(new THREE.Vector4()), uFuoco: u(new THREE.Vector2()), uPunto: V2(), uPasso: V2() }, /* glsl */`uniform sampler2D tFoto,tAngoli,tRimbalzo,tBagliore,tRaggi; uniform vec4 uQuanto, uRimbalza; uniform vec2 uFuoco,uPunto,uPasso; ${PROFONDITA}
+    this.mFine = passata({ tFoto: u(null), tFondo: fondo, tAngoli: u(nero), tRimbalzo: u(nero), uRimbalza: u(new THREE.Vector4()) /* un punto della carta, quanta luce torna, quanta ombra sottile */, tBagliore: u(nero), tRaggi: u(nero), uLente: lente, uQuanto: u(new THREE.Vector4()), uFuoco: u(new THREE.Vector2()), uPunto: V2(), uPasso: V2(), uGrigio: LUCE.uGrigio }, /* glsl */`uniform float uGrigio; uniform sampler2D tFoto,tAngoli,tRimbalzo,tBagliore,tRaggi; uniform vec4 uQuanto, uRimbalza; uniform vec2 uFuoco,uPunto,uPasso; ${PROFONDITA}
       float cerchio(float z){ return clamp(abs(1./uFuoco.x-1./z)*uFuoco.x*uFuoco.y,0.,1.); }
       float m(vec4 t){ return (t.g*255.+t.b)*.5; }
       void main(){ vec3 c=sano(texture2D(tFoto,v).rgb,60.); float d=metri(v);
@@ -85,7 +85,7 @@ export class Finitura {
           s/=w; vec3 torna=vec3(0.);
           if(uRimbalza.z>0.){ float w2=1e-4; for(int i=0;i<4;i++){ vec4 t=texture2D(tRimbalzo,v+uRimbalza.xy*vec2(i<2?-.5:.5,(i==0||i==2)?-.5:.5)); float k=1./(.02+abs(t.a*80.-d)/d*8.); torna+=t.rgb*k; w2+=k; } torna/=w2; if(uQuanto.w<.5) torna*=torna; }
           float o=mix(1.,s.x,uQuanto.x), l=dot(c,vec3(.3,.6,.1)); if(uQuanto.w>.5) l=sqrt(l);
-          vec3 k=mix(vec3(1.),mix(vec3(.50,.60,.80),vec3(1.),o),1.-.25*smoothstep(.7,.95,l)); vec3 chiara=c;
+          vec3 k=mix(vec3(1.),mix(mix(vec3(.50,.60,.80),vec3(.60,.63,.67),uGrigio),vec3(1.),o),1.-.25*smoothstep(.7,.95,l)); vec3 chiara=c;
           c*=uQuanto.w>.5?k*k:k;      // negli angoli resta un filo di azzurro
           if(uRimbalza.w>0.){ float al=smoothstep(.10,.55,l)*(1.-s.y)*uRimbalza.w; vec3 q=mix(vec3(1.),uQuanto.w>.5?vec3(.24,.31,.44):vec3(.50,.57,.68),al); c*=q; }   // l'ombra sottile toglie il sole solo dove il sole c'è
           if(uRimbalza.z>0.){ vec3 e=uQuanto.w>.5?chiara:chiara*chiara; float m=max(e.r,max(e.g,e.b)); vec3 di=e/(m+.05)*mix(.62,.26,smoothstep(.30,1.1,m)); torna=mix(vec3(dot(torna,vec3(.3,.6,.1))),torna,mix(1.,.45,smoothstep(.10,.40,min(e.r,min(e.g,e.b))))); torna*=di*uRimbalza.z;   /* sulla neve la tinta arriva appena */  c=uQuanto.w>.5?c+torna:sqrt(c*c+torna); } }   // chi riceve la rimanda col suo colore; quello che è già in pieno sole non se ne accorge
@@ -125,7 +125,7 @@ export class Finitura {
     const a = this.angoli[0]; F.tFoto.value = this.foto.texture; F.uPunto.value.set(1 / a.width, 1 / a.height); F.uQuanto.value.set(0, 0, 0, alta ? 1 : 0); F.uRimbalza.value.set(0, 0, 0, 0)
     if (Q.ao) {
       const A = this.mAngoli.uniforms, L = this.mLiscia.uniforms; A.uPunto.value.copy(F.uPunto.value); A.uGiri.value = Q.ao > 1 ? 14 : 8
-      const S = this.A.copy(LUCE.uSoleV.value).transformDirection(c.matrixWorldInverse), giorno = aperto && Q.contatto ? LISCIO(LUCE.uSoleV.value.y, 0.02, 0.10) * (1 - LUCE.uGiorno.value.w) : 0; A.uVersoSole.value.set(S.x, S.y, S.z, giorno > 0 ? Q.contatto : 0); this.fai(this.mAngoli, a)
+      const S = this.A.copy(LUCE.uSoleV.value).transformDirection(c.matrixWorldInverse), giorno = aperto && Q.contatto ? LISCIO(LUCE.uSoleV.value.y, 0.02, 0.10) * (1 - LUCE.uGiorno.value.w) * (1 - LISCIO(LUCE.uGrigio.value, 0.2, 0.8)) : 0; A.uVersoSole.value.set(S.x, S.y, S.z, giorno > 0 ? Q.contatto : 0); this.fai(this.mAngoli, a)
       this.da.value = a.texture; L.uVerso.value.set(1 / a.width, 0); this.fai(this.mLiscia, this.angoli[1]); this.da.value = this.angoli[1].texture; L.uVerso.value.set(0, 1 / a.height); this.fai(this.mLiscia, a)
       F.tAngoli.value = a.texture; F.uQuanto.value.x = 1; F.uRimbalza.value.w = giorno
       if (Q.rimbalzo && aperto) {

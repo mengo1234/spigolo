@@ -27,9 +27,14 @@ export function neveSotto(d, M, p, dt, chi) {
   d.fresca = Math.max(fr * fr * (3 - 2 * fr), 0.62 * liscio(0.015, 0.16, nuova))
   d.gelo = fr > 0.05 ? 0 : ghiaccio(M, d.x, d.z, p.margine) * (1 - liscio(0.01, 0.07, nuova))
   d.fonda = nuova + fr * fr * (3 - 2 * fr) * (0.36 + 0.13 * Math.sin(d.x * 0.043 + 1.3 * Math.sin(d.z * 0.031)) + 0.07 * Math.sin(d.z * 0.11 + d.x * 0.07)) // accumuli e gobbe di vento
+  // dove sei già passato è pestata: ci si affonda poco e si scorre; chi sta attraversando pesta il quadretto quando ne esce, non mentre c'è dentro
+  const N = M.nevicata, qui = N?.pestata?.(d.x, d.z) ?? 0; d.pestata = (d.pestata ?? 0) + (qui - (d.pestata ?? 0)) * (1 - Math.exp(-dt * 9)); d.pesante = N?.umida ?? 0
+  if (N?.pesta && d.mondo && !d.aria && d.fonda > 0.03) { const o = (d.orma ??= { x: d.x, z: d.z }); for (let l, k = 0; (l = Math.hypot(d.x - o.x, d.z - o.z)) > 1.15; k++) { if (k > 40 || l > 8) { o.x = d.x; o.z = d.z; break } const X = o.x, Z = o.z; o.x += (d.x - X) / l * 0.55; o.z += (d.z - Z) / l * 0.55; if (Math.floor(o.x / 0.8) !== Math.floor(X / 0.8) || Math.floor(o.z / 0.8) !== Math.floor(Z / 0.8)) N.pesta(X, Z) } }
+  d.fresca *= 1 - 0.55 * d.pestata; d.fonda *= 1 - 0.7 * d.pestata
   if (d.aria) { d.affondo = Math.max(0, (d.affondo ?? 0) - dt * 1.5); d.sprofonda = 0; return }
   const peso = Math.sqrt(1 + (d.v * Math.abs(d.giro) / g) ** 2), su = chi.resta + (1 - chi.resta) / (1 + (d.v / chi.v) ** 2)
-  const mira = d.fonda * Math.min(1.15, su * Math.sqrt(peso)) + (d.fresca > 0.3 ? 0.03 * Math.sin((d.x + d.z) * 1.1) * liscio(2, 8, d.v) : 0)
+  const mira = d.fonda * Math.min(1.15, su * Math.sqrt(peso) * (1 - 0.22 * d.pesante) * (1 + 0.4 * (d.punte ?? 0) * d.fresca)) // la neve pesante regge di più; buttarsi avanti manda sotto le punte
+    + (d.fresca > 0.3 ? 0.03 * Math.sin((d.x + d.z) * 1.1) * liscio(2, 8, d.v) : 0)
   if (d.caduta) { const c = d.caduta, giu = d.fonda * (0.25 + 0.55 * liscio(3, 13, c.v0 ?? d.v)) * liscio(0.05, 0.4, c.t) * (1 - liscio(2.1, 2.9, c.t)); d.affondo += (Math.max(giu, mira * liscio(2.3, 3, c.t)) - d.affondo) * (1 - Math.exp(-dt * 11)); d.sprofonda = 0; d.impatto = 0; return } // chi cade affonda col peso di tutto il corpo, e rialzandosi torna su
   if (d.impatto) { if (!d.tonfo) d.sprofonda = (d.sprofonda ?? 0) + Math.min(2.4, d.impatto * 0.34) * d.fresca; d.impatto = 0 } // una gobba: ci si entra appena
   const giu = avanzaTonfo(d, dt, mira, 2.4 * d.fonda + 0.02); if (giu) { [d.affondo, d.sprofonda] = giu; return } // un salto: src/atterraggio.js
@@ -37,6 +42,6 @@ export function neveSotto(d, M, p, dt, chi) {
   d.affondo = limita((d.affondo ?? 0) + d.sprofonda * dt, 0, Math.min(0.55, d.fonda * 1.25 + 0.01))
 }
 /** La resistenza della neve, in m/s²: scorrere, e la fresca da spostare (più sei sotto, più è). `piano` = coseno del pendio. */
-export const frenoNeve = (d, piano, v) => g * piano * ((0.044 - 0.016 * d.gelo) * (d.carattere?.scorre ?? 1) + d.fresca * (0.02 + 0.3 * d.affondo)) + d.fresca * (0.0016 + 0.02 * d.affondo) * v * v + (d.tonfo ? 7 * d.tonfo.soffice * d.affondo : 0) // appena atterrati si spinge via la neve col petto
+export const frenoNeve = (d, piano, v) => g * piano * ((0.044 - 0.016 * d.gelo) * (d.carattere?.scorre ?? 1) + d.fresca * (0.02 + 0.3 * d.affondo + 0.022 * (d.pesante ?? 0))) + d.fresca * (0.0016 + 0.02 * d.affondo) * (1 + 0.45 * (d.pesante ?? 0)) * v * v + (d.tonfo ? 7 * d.tonfo.soffice * d.affondo : 0) // appena atterrati si spinge via la neve col petto
 /** Quanta spinta di lato regge la neve, in m/s², con la lamina inclinata di `e` radianti. Sul ghiaccio meno della metà. */
 export const tenutaNeve = (d, e, piano) => g * piano * ((0.3 + 1.75 * Math.sin(Math.min(1.25, e))) * (1 - (0.55 - (d.carattere?.ghiaccio ?? 0)) * d.gelo) * (1 - 0.35 * d.fresca) * (d.carattere?.tenuta ?? 1) + 0.28 * d.fresca)
