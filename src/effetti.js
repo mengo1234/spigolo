@@ -6,6 +6,7 @@ import { Tracce } from './tracce.js'
 import { Solchi } from './solchi.js'
 import { Zolle } from './zolle.js'
 import { Impronta } from './impronta.js'
+import { Onda } from './onda.js'
 
 const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 const tra = (a, b) => a + (b - a) * Math.random(), taglia = (a, b) => a + (b - a) * Math.random() ** 3.2 /* la neve che si rompe: tante briciole, pochi pezzi grossi */
@@ -17,7 +18,7 @@ export class Effetti {
   constructor(scena, mondo, sole) {
     this.mondo = mondo
     this.sp = new Spruzzi(scena, sole); this.tr = new Tracce(scena, mondo, sole)
-    if (mondo.matNeve) { const p = {}; this.solchi = new Solchi(scena, mondo.matNeve, (x, z) => this.tr.quota(x, z), (x, z) => mondo.piste.vicina(x, z, p).margine); this.impronta = new Impronta(scena, mondo.matNeve, this.solchi.quota, this.solchi.margine) } // la neve spostata davvero, solo nel mondo aperto
+    if (mondo.matNeve) { const p = {}; this.solchi = new Solchi(scena, mondo.matNeve, (x, z) => this.tr.quota(x, z), (x, z) => mondo.piste.vicina(x, z, p).margine); this.impronta = new Impronta(scena, mondo.matNeve, this.solchi.quota, this.solchi.margine); this.onda = new Onda(scena, mondo.matNeve, this.solchi.quota) } // la neve spostata davvero, solo nel mondo aperto
     this.zolle = new Zolle(scena, (x, z) => this.tr.quota(x, z), 460, { sp: this.sp })
     this.aria = 0; this.giu = false; this.botta = 0; this.colpo = 0
   }
@@ -37,6 +38,9 @@ export class Effetti {
     const E = this.esce; if (E) { // si è appena rialzato: nella farina esce dalla buca pestando la neve, e il canale ricomincia al ciglio
       if (Math.hypot(x - E.x, z - E.z) > 1.9 || (d.fresca ?? 0) < 0.35) this.esce = null
       else { S.azzera(); const y = S.quota(x, z) - (d.affondo ?? 0) + 0.12, D = 0.45; this.impronta.premi(x - dir.x * D, y, z - dir.z * D, x + dir.x * D, y, z + dir.z * D, 0.24, 0.02, 0.5); return this.impronta.aggiorna() } }
+    // nella neve fresca il solco non corre avanti: si apre contro le gambe, e più in là la neve è intatta (le punte ci stanno sotto)
+    const molle = liscio(0.3, 0.75, d.fresca ?? 0), punte = davanti + (mezzo < 0.04 ? 0 : 0.1); davanti += (Math.min(davanti, mezzo < 0.04 ? 0.44 : 0.24) - davanti) * molle
+    this.rompe(d, x, z, dir, mezzo, largo, traverso, e, davanti, punte, molle)
     if (this.cratere(d, x, z, dir, mezzo)) return
     if (traverso > 0.3 && (d.fresca ?? 0) < 0.15 && !d.tonfo) return S.azzera() // di traverso sulla pista si raschia e basta: la fascia la fa tracce.js
     const aperto = !S.tratto && (this.impronta?.fondo(x - dir.x * 0.5, z - dir.z * 0.5) ?? 0) > 0.05
@@ -45,15 +49,30 @@ export class Effetti {
     const botta = T ? limita(1 - T.t / (0.12 + 0.5 * T.soffice), 0, 1) * limita(T.vn / 7, 0.3, 1.2) : 0 // appena toccato: buco largo e orli alti
     const inciso = duro * (0.05 * botta + 0.03 * liscio(0.35, 0.95, e) * liscio(4, 11, v) * (1 - traverso)) * (1 - 0.8 * (d.gelo ?? 0))
     const prof = sotto * fr + inciso + 0.02 * fr
-    S.segui({ x, z, dx: Math.sin(corsa), dz: -Math.cos(corsa), prof, mezzo: mezzo + 0.05 * botta * fr, largo: largo * (1 - 0.5 * duro * e * (1 - traverso)) + fr * (0.05 + 0.16 * botta + 0.1 * sotto), orlo: Math.min(0.2, prof * (0.16 + 0.16 * botta + 0.16 * e)) + 0.025 * duro * botta + 0.25 * inciso * (1 - 0.7 * traverso), stretto: duro, fuori: Math.sign(d.spigolo) * e * (0.8 + 0.25 * duro), rotta: 0.35 + 0.65 * Math.max(botta, traverso, fr * 0.5, duro * 0.95), mucchio: Math.min(0.3, traverso * liscio(1.5, 9, v) * (0.07 + 0.2 * fr) + 0.16 * botta * fr), davanti, aperto })
+    S.segui({ x, z, dx: Math.sin(corsa), dz: -Math.cos(corsa), prof, mezzo: mezzo + 0.05 * botta * fr, largo: largo * (1 - 0.5 * duro * e * (1 - traverso)) + fr * (0.05 + 0.16 * botta + 0.1 * sotto), orlo: Math.min(0.2, prof * (0.16 + 0.16 * botta + 0.16 * e)) + 0.025 * duro * botta + 0.25 * inciso * (1 - 0.7 * traverso), stretto: duro, fuori: Math.sign(d.spigolo) * e * (0.8 + 0.25 * duro), rotta: 0.35 + 0.65 * Math.max(botta, traverso, fr * 0.5, duro * 0.95), mucchio: Math.min(0.3, traverso * liscio(1.5, 9, v) * (0.07 + 0.2 * fr) + 0.16 * botta * fr * (1 - 0.7 * molle)), davanti, aperto })
     const K = this.taglio; if (K) { // il canale nasce dentro la buca: l'impronta gli lascia il posto
       const px = K.fx ?? K.x, pz = K.fz ?? K.z, qx = x + dir.x * (davanti + 0.1), qz = z + dir.z * (davanti + 0.1); this.impronta.taglia(px, pz, qx, qz, mezzo + largo + 0.05 * fr); this.impronta.aggiorna(1.4)
       K.fx = x; K.fz = z; if (Math.hypot(x - K.x, z - K.z) > 2.4 || !S.tratto) this.taglio = null
     }
   }
 
+  /**
+   * La neve intatta davanti a chi scia nella fresca: si gonfia contro le gambe (onda.js) e lì si rompe, farina e grumi che salgono, si aprono ai lati e scivolano indietro.
+   * parete: metri dai piedi a dove finisce il solco; punte: fino a dove arrivano gli sci, che ci passano sotto.
+   */
+  rompe(d, x, z, dir, mezzo, largo, traverso, e, parete, punte, molle) {
+    const O = this.onda, v = d.v, sotto = d.affondo ?? 0, dt = this.dt ?? 0.016; if (!O) return
+    const corsa = d.corsa ?? Math.atan2(dir.x, -dir.z), cx = Math.sin(corsa), cz = -Math.cos(corsa), lato = Math.sign(d.spigolo) || 1, T = d.tonfo, tuffo = T ? liscio(0, 0.5, T.t) : 1 // nel tonfo la neve è già per aria
+    this.ondaOra = true; O.segui({ x, z, dx: cx, dz: cz, prof: sotto, mezzo, largo, parete, punte: punte * (1 - traverso), fuori: lato * e * 0.8, forza: molle * liscio(0.2, 5, v) * tuffo * (1 + 0.5 * traverso), dt })
+    const q = molle * liscio(0.03, 0.2, sotto) * liscio(1.5, 9, v) * (0.75 + 0.55 * liscio(9, 22, v)) * (1 + traverso), sp = this.sp, W = mezzo + largo + 0.12; if (q < 0.02) return
+    const da = (k) => { const l = tra(-1, 1), a = parete + tra(-0.08, 0.22), X = x + cx * a - cz * l * W, Z = z + cz * a + cx * l * W, w = l * tra(0.5, 1.9) - lato * e * tra(0, 2); k(X, this.tr.quota(X, Z), Z, -cz * w, cx * w) }
+    for (let i = quante(330 * q, dt); i > 0; i--) da((X, y, Z, wx, wz) => { const s = v * tra(0.62, 0.95); sp.lancia(X, y + tra(0.03, 0.14), Z, cx * s + wx, tra(0.5, 2.1), cz * s + wz, tra(0.02, 0.055), GRANELLO, y - 0.03) })
+    for (let i = quante(105 * q, dt); i > 0; i--) da((X, y, Z, wx, wz) => { const s = v * tra(0.6, 0.88); sp.lancia(X, y + 0.07, Z, cx * s + wx, tra(0.3, 1.1), cz * s + wz, tra(0.08, 0.15), NUVOLA, y - 0.03, 0.6) })
+    for (let i = quante(26 * q, dt); i > 0; i--) da((X, y, Z, wx, wz) => { const s = v * tra(0.5, 0.85); this.zolle.lancia(X, y + 0.08, Z, cx * s + wx * 0.7, tra(0.4, 1.5), cz * s + wz * 0.7, taglia(0.008, 0.05), 6) })
+  }
+
   /** Cambio di posto (partenza, seggiovia, cartina): la matita si alza e l'aria si pulisce; le tracce restano. */
-  salto() { this.buca = this.taglio = null; this.alza(); this.sp.azzera(); this.zolle.azzera(); this.aria = 0; this.giu = false; this.botta = 0 }
+  salto() { this.onda?.via(); this.buca = this.taglio = null; this.alza(); this.sp.azzera(); this.zolle.azzera(); this.aria = 0; this.giu = false; this.botta = 0 }
 
   /**
    * d: la discesa; piedi: due punti nel mondo; dir: dove puntano gli sci; uovo: quanto sei raccolto.
@@ -65,6 +84,7 @@ export class Effetti {
    * La forma viene dal tonfo (atterraggio.js): in pista una corona bassa di schegge e grumi, nella farina una colonna che sale, resta appesa e ricade.
    */
   smuovi(dt, d, p) {
+    this.dt = dt; if (!this.ondaOra) this.onda?.via(); this.ondaOra = false // chi non la muove più (salto, caduta) non se la porta dietro
     const Z = this.zolle, T = d.tonfo, v = d.v, fr = d.fresca ?? 0, corsa = d.corsa ?? d.rotta, cx = Math.sin(corsa), cz = -Math.cos(corsa), gelo = d.gelo ?? 0
     if (d.caduta && !this.giu) { const k = limita(v / 15, 0.12, 0.8); d.scossa = Math.max(d.scossa ?? 0, k); this.rami(p, 4 + 4 * k, k) } // il botto di chi cade scuote la vista e gli alberi vicini
     if (T?.nuovo) { T.nuovo = false; this.tonfo(T, p, cx, cz, v) }
@@ -96,11 +116,11 @@ export class Effetti {
     let B = this.buca; if (B?.T !== T) { S.azzera(true); B = this.buca = { T, x, z, sotto: sotto * 0.6, s: 0, fase: Math.random() * 6 } }
     I.duro = 1 - (d.fresca ?? 1); const via = Math.hypot(x - B.x, z - B.z), n = via > 3 ? 1 : limita(Math.ceil(via / 0.1), 1, 14), largo = 1 - liscio(0.05, 0.6, (T.t - T.giu - T.fermo) / T.su) // si stringe verso la larghezza del canale
     for (let i = 1; i <= n; i++) {
-      const u = i / n, X = B.x + (x - B.x) * u, Z = B.z + (z - B.z) * u, a = B.sotto + (sotto - B.sotto) * u, k = limita(a / T.fondo, 0, 1) * largo, s = B.s + via * u, f = B.fase
-      const conca = (r, giu, l, fuori) => { const ox = X - dir.z * fuori, oz = Z + dir.x * fuori; const x0 = ox - dir.x * l, z0 = oz - dir.z * l, x1 = ox + dir.x * l, z1 = oz + dir.z * l; I.premi(x0, S.quota(x0, z0) - giu + r, z0, x1, S.quota(x1, z1) - giu + r, z1, r, 0, a + 0.05) } // segue il pendio
-      conca(0.36 + 0.24 * k, a, 0.34, 0) // dove sono le gambe, fino in fondo
-      if (largo > 0.12 && (i === n || i % 2)) conca((0.45 + 0.15 * largo + 0.5 * k) * (1 + 0.13 * Math.sin(s * 2.3 + f) + 0.07 * Math.sin(s * 6.1 + f * 3)), a * (0.47 + 0.07 * Math.sin(s * 3.1 + f * 2)) * Math.min(1, largo * 2.5), 0.1, 0.15 * Math.sin(s * 1.7 + f * 5)) // la neve spostata tutt'intorno: il bordo va e viene, mai due buche uguali
-      for (const l of [-1, 1]) conca(0.075, a + 0.03, Math.min(0.85, 0.2 + s), l * mezzo) // gli sci sul fondo; all'inizio corti, così la buca dietro resta tonda
+      const u = i / n, X = B.x + (x - B.x) * u, Z = B.z + (z - B.z) * u, a = B.sotto + (sotto - B.sotto) * u, k = limita(a / T.fondo, 0, 1) * largo, s = B.s + via * u, f = B.fase, corsa = liscio(0.1, 0.9, s) // il tonfo apre tutto intorno; poi, scivolando, davanti c'è neve ancora intera
+      const conca = (r, giu, l, fuori, su = 0) => { const ox = X - dir.z * fuori + dir.x * su, oz = Z + dir.x * fuori + dir.z * su; const x0 = ox - dir.x * l, z0 = oz - dir.z * l, x1 = ox + dir.x * l, z1 = oz + dir.z * l; I.premi(x0, S.quota(x0, z0) - giu + r, z0, x1, S.quota(x1, z1) - giu + r, z1, r, 0, a + 0.05) } // segue il pendio
+      conca(0.36 + 0.24 * k, a, 0.34, 0, -0.42 * corsa) // dove sono le gambe, fino in fondo
+      if (largo > 0.12 && (i === n || i % 2)) conca((0.45 + 0.15 * largo + 0.5 * k) * (1 + 0.13 * Math.sin(s * 2.3 + f) + 0.07 * Math.sin(s * 6.1 + f * 3)), a * (0.47 + 0.07 * Math.sin(s * 3.1 + f * 2)) * Math.min(1, largo * 2.5), 0.1, 0.15 * Math.sin(s * 1.7 + f * 5), -0.5 * corsa) // la neve spostata tutt'intorno: il bordo va e viene, mai due buche uguali
+      for (const l of [-1, 1]) { const m = Math.min(0.85, 0.2 + s); conca(0.075, a + 0.03, m, l * mezzo, (0.25 - m) * corsa) } // gli sci sul fondo; all'inizio corti, così la buca dietro resta tonda
     }
     B.x = x; B.z = z; B.sotto = sotto; B.s += via; I.aggiorna(B.s < 0.35 ? 12 : 1.4); return true // appena toccato la buca c'è subito (è piccola): il canale di prima ci si apre dentro
   }
