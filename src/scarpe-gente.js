@@ -55,7 +55,7 @@ function fai(nome, liv) {
     const {V,T}=morbidiGente(liv)
     return paio(V,T)
   }
-  const M = MODELLI[nome], vicino = !M.flette && liv===0, giro = vicino ? 30 : [36, 18, 10, 7][liv], V = [], T = [], anelli = M.anelli.filter((a) => a.liv >= liv)
+  const M = MODELLI[nome], medio = !M.flette && liv===1, vicino = !M.flette && liv===0, giro = vicino ? 30 : [36, 18, 10, 7][liv], V = [], T = [], anelli = M.anelli.filter((a) => a.liv >= liv)
   // Dove il bordo del gambetto rientra si separano le normali del
   // risvolto da quelle della parete. Restano identici i tagli lontani.
   if (!M.flette && liv<2) for (let i=1;i<anelli.length;i++) {
@@ -82,13 +82,22 @@ function fai(nome, liv) {
       A(-.128,.009,.188,.010,.034,.036,.43,1,0,{ponte:.003}),
       A(-.131,.013,.191,.014,.036,.038,.44,1,0,{taglio:1}))
   }
+  if (medio) {
+    // Conserva l’intera impronta e tutti gli anelli del collo del piede.
+    // Si fondono il labbro di 3 mm, il tratto diritto del gambale e
+    // il bordo sotto il calzino.
+    for(let i=anelli.length-1;i>0;i--) {
+      const h=anelli[i].f[1]
+      if(h===.026 || h===.202 || h===.242) anelli.splice(i,1)
+    }
+  }
   const pesi = (y, w) => { const g = M.flette ? S(.095, .185, y) : S(.112, .150, y), d = M.flette ? S(DITA.w - .022, DITA.w + .026, w) * (1 - S(.07, .10, y)) : 0; return [1 - g - d, d, g] }
   const metti = (p, tinta, u = 0, v = 0) => { V.push({ p, n: [0, 0, 0], tinta, u, v, w: pesi(p[1], p[2]) }); return V.length - 1 }
   // un punto della scarpa: anello (anche a metà fra due) e angolo (0 = punta, PI = tallone, positivo = fuori)
   const uno = (a, f, i = 0) => { const c = Math.cos(f), s = Math.sin(f), t = (1 + c) / 2, basso = 1 - S(.05, .11, (a.d[1] + a.f[1]) / 2), dentro = s < 0 ? 1 : 0
     let w = mix(a.d[0], a.f[0], t), y = mix(a.d[1], a.f[1], t), l = mix(a.t, a.p, S(.12, .72, t)) - basso * dentro * .007 * Math.exp(-(((t - .40) / .16) ** 2)), u = Math.sign(s) * Math.pow(Math.abs(s), a.e) * l
     u -= basso * .009 * S(.55, 1, t); if (a.ponte) y += a.ponte * S(.26, .31, t) * (1 - S(.44, .56, t)); if (a.intacca && liv === 0 && (i >> 1) % 2) { const k = 1 - a.intacca / .05; u *= k; w = mix((a.d[0] + a.f[0]) / 2, w, k); y += a.intacca * 1.1 }
-    if (vicino && y>.022 && y<.11) {
+    if ((vicino || medio) && y>.022 && y<.11) {
       // Pianta ampia al metatarso, incavo dell’arco e calotta del
       // tallone. Il medesimo profilo funge da dima per le parti applicate.
       const k=S(.022,.044,y)*(1-S(.078,.11,y))
@@ -98,7 +107,7 @@ function fai(nome, liv) {
       w -= (.009+.003*s)*punta*S(.040,.075,y)*(1-S(.091,.11,y))
       y -= (.010+.002*s)*punta*k
     }
-    if (vicino && y>.119) {
+    if ((vicino || medio) && y>.119) {
       // Caviglia stretta all’Achille e profilo svasato sul polpaccio.
       // L’incavo posteriore lascia posto alla traversa dello spoiler.
       const k=S(.119,.155,y)*(1-S(.172,.242,y))
@@ -115,14 +124,26 @@ function fai(nome, liv) {
 
   // il guscio: gli anelli uno sull'altro; dove cambia tinta o c'è uno spigolo l'anello è doppio
   const cucite = anelli.map((a, i) => (a.cuci ? i : -1)).filter((i) => i >= 0), alto = (i) => { let l = 0; for (let k = 1; k <= i; k++) l += Math.hypot(anelli[k].f[0] - anelli[k - 1].f[0], anelli[k].f[1] - anelli[k - 1].f[1]) * .5 + Math.hypot(anelli[k].d[0] - anelli[k - 1].d[0], anelli[k].d[1] - anelli[k - 1].d[1]) * .5; return l }, cuc = cucite.map(alto)
+  // Sul polpaccio coperto dalla ghetta bastano dieci sezioni. Mantieni
+  // i due assi di simmetria di punta e tallone e cuci il cambio di passo.
+  const polpaccio=medio ? [0,2,4,6,8,9,10,12,14,16,18] : null
   const angoli = [0, .4].map((s) => Array.from({ length: giro + 1 }, (_, k) => PI + 2 * PI * (k % 2 ? k + s : k - (k && k < giro ? s : 0)) / giro)), fila = (r, a, tinta) => { let l = 0, p0 = null; const h = alto(Math.floor(r)) + (r % 1 ? (alto(Math.ceil(r)) - alto(Math.floor(r))) * (r % 1) : 0); let d = 9; for (const c of cuc) if (Math.abs(h - c) < Math.abs(d)) d = h - c
-    return angoli[a.tasselli && !liv ? 1 : 0].map((f, i) => { const p = uno(a, f, i); if (p0) l += Math.hypot(...piu(p, p0, -1)); p0 = p; return metti(p, tinta, l, !M.flette && liv<2 && tinta<2 ? ombraLeve(a.f[1]*1000,f-2*PI) : lim(.5 + d / .04, 0, 1)) }) }
-  const lega = (a, b) => { for (let k = 0; k < giro; k++) { facce(a[k], b[k], a[k + 1]); facce(a[k + 1], b[k], b[k + 1]) } }, bordi = []
+    const sezione=medio && a.f[1]>.138 ? polpaccio.map(i=>angoli[0][i]) : angoli[a.tasselli && !liv ? 1 : 0]
+    return sezione.map((f, i) => { const p = uno(a, f, i); if (p0) l += Math.hypot(...piu(p, p0, -1)); p0 = p; return metti(p, tinta, l, !M.flette && liv<2 && tinta<2 ? ombraLeve(a.f[1]*1000,f-2*PI) : lim(.5 + d / .04, 0, 1)) }) }
+  const lega = (a, b) => {
+    const cambia=a.length!==b.length
+    for(let i=0;i<b.length-1;i++){
+      const k=cambia?polpaccio[i]:i
+      facce(a[k],b[i],a[k+1])
+      facce(a[k+1],b[i],b[i+1])
+      if(cambia && polpaccio[i+1]===k+2) facce(a[k+1],b[i+1],a[k+2])
+    }
+  }, bordi = []
   let sotto = null; for (let i = 0; i < anelli.length; i++) { const a = anelli[i], dopo = anelli[i + 1]; let f = fila(i, a, sotto === null ? a.tinta : anelli[i].tinta); bordi.push(f)
     if (sotto) { if (liv === 0 && a.f[1] > (vicino ? .067 : .06) && a.f[1] < (vicino ? .103 : .125) && a.d[1] > anelli[i - 1].d[1]) { const m = fila(i - .5, fra(i - .5), a.tinta); lega(sotto, m); lega(m, f); bordi.push(m) } else lega(sotto, f) } else { // la pianta: dal tallone alla punta, una striscia sola
       const b = fila(i, a, 3); for (let k = 0; k < giro / 2 - .5; k++) { const x = b[k], y = b[giro - k], x1 = b[k + 1], y1 = b[giro - k - 1]; if (x1 === y1) facce(x, x1, y); else { if (k) facce(x, x1, y); facce(x1, y1, y) } } }
     if (dopo && (a.taglio || dopo.tinta !== a.tinta)) { f = fila(i, a, dopo.tinta); bordi.push(f) } sotto = f }
-  for (const f of bordi) { const n = piu(V[f[0]].n, V[f[giro]].n); V[f[0]].n = n; V[f[giro]].n = n.slice() }
+  for (const f of bordi) { const ultimo=V[f[f.length-1]], n = piu(V[f[0]].n, ultimo.n); V[f[0]].n = n; ultimo.n = n.slice() }
 
   // le cose appoggiate sopra
   // Campionare una volta il profilo anteriore e riusare i punti tra le
