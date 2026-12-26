@@ -1,6 +1,6 @@
 # Spigolo · Animazioni
 
-11 valutazioni su 241 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
+12 valutazioni su 241 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
 
 Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine.mjs`. Rigenerare con `node strumenti/censimento-animazioni.mjs`.
 
@@ -73,7 +73,7 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 
 ## Scene di gruppo
 
-[terrazza.js](../src/terrazza.js) · [follie.js](../src/follie.js) · [sci-spalla.js](../src/sci-spalla.js) · [neve-npc.js](../src/neve-npc.js)
+[terrazza.js](../src/terrazza.js) · [follie.js](../src/follie.js) · [sci-spalla.js](../src/sci-spalla.js) · [neve-npc.js](../src/neve-npc.js) · [gesto-coperta.js](../src/gesto-coperta.js)
 
 | Movimento o posa | Prima | Dopo | Verifica |
 |---|---:|---:|---|
@@ -81,7 +81,7 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | salto dal tetto | — | — | Da riprendere |
 | tavolo che cede | — | — | Da riprendere |
 | spruzzo | — | — | Da riprendere |
-| coperta | — | — | Da riprendere |
+| coperta | 4 | 8 | [Fotogrammi](../prove/fogli/codex-coperta.jpg) · La presa precede il distacco dal gancio, poi i due lembi arrivano sotto le dita. Controllare ancora le frange da dietro. |
 | corsa coi vassoi | — | — | Da riprendere |
 | griglia | — | — | Da riprendere |
 | gara di ballo | — | — | Da riprendere |
@@ -110,7 +110,7 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 
 ## Passeggeri
 
-[figuranti.js](../src/figuranti.js) · [veicoli.js](../src/veicoli.js) · [imbarco-npc.js](../src/imbarco-npc.js) · [portasci-npc.js](../src/portasci-npc.js) · [presa-portasci.js](../src/presa-portasci.js)
+[figuranti.js](../src/figuranti.js) · [veicoli.js](../src/veicoli.js) · [imbarco-npc.js](../src/imbarco-npc.js) · [portasci-npc.js](../src/portasci-npc.js) · [presa-portasci.js](../src/presa-portasci.js) · [fila-imbottita.js](../src/fila-imbottita.js) · [imbottiti.js](../src/imbottiti.js)
 
 | Movimento o posa | Prima | Dopo | Verifica |
 |---|---:|---:|---|

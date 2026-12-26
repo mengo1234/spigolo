@@ -193,3 +193,17 @@ A oggetti: [panchina e cestino](codex-arredo.md), [snowpark](codex-parco.md), [c
 La prova `prove/orologio.mjs` controlla che cinquanta avanzamenti consecutivi creino una sola catena di animazione. Con `PASSO_FISSO=1` la prova avventura attraversa urti e rampe a 60 passi al secondo, riposizionando il personaggio con il metodo del gioco. La verifica della levetta destra usa la rotazione relativa anche se la lezione termina con la camera girata. Per i test del banco su grafica software, `ATTESA_OSTE` esprime il tempo consentito al caricamento in millisecondi. Con `SOLO_POSE=1` il test evita di ridisegnare la scena durante le misure di contatto, mantenendo gli aggiornamenti delle pose.
 
 Sul Pixel 10 Pro XL vanno verificati il primo ingresso e il ritorno offline, la fluidità vicino alla folla e durante il passaggio fra vestiti e attrezzature a diversi livelli di dettaglio. Le prove su Chromium in cloud usano grafica software e non misurano il tempo di risposta del telefono.
+
+## Montagna viva, secondo giro di controlli
+
+Ho allineato il lavoro su `b5bfc5a` con i guanti, gli scarponi e le pedule di Claude. Nel [catalogo](codex-3d.md) distinguo ora anche i fili e i pali dell'argine, il conio del baule e la cascata di premi dei sentieri. Il conteggio indica il perimetro trovato finora. Un modello riceve una valutazione dopo il confronto visivo.
+
+A persone: [appoggi in pista](codex-appoggi.md), [montaggio degli scarponi](codex-pattini.md) e [prova del passo sul tavolato](codex-pedule.md). Il bordo della punta arriva 20,38 mm sotto il piano in camminata con gli scarponi. Le pedule arrivano a 9,21 mm. La prova registra il difetto già presente sulla versione di partenza. Claude segue i movimenti. Per le pose interpolate e le cadute vedere gli scarti misurati nella scheda dei pattini. La lettura della fotocamera resta identica.
+
+A impianti: ho unito i [lineamenti](codex-lineamenti.md) e gli [abiti imbottiti](codex-imbottiti.md) nel passaggio al portasci. La mano segue la presa anche mentre cambia il dettaglio. Le [pulegge](codex-pulegge.md) usano due serie di indici alternative. Il test esamina entrambe e misura il massimo effettivamente disegnabile. La soglia di Malga Calice resta 91.000 triangoli, il risultato è 90.236.
+
+A oggetti: [protezioni della segnaletica](codex-segnaletica.md), [bastoncini](codex-bastoni.md) e [porte di gara](codex-gara.md). Le estremità dei pali mantengono gli stessi punti di contatto. Il giro sugli alberi in corso nel ramo di Claude è separato.
+
+A rifugi: [giacche e coperta](codex-tessili.md), [bicchieri e vassoio](codex-calici.md), [terracotta e brace](codex-braci.md), [copricapi](codex-feltro.md). Nel [confronto della coperta](../prove/fogli/codex-coperta.jpg) si vedono la presa dal gancio, le mani davanti al petto e l'appoggio sulla schiena. La verifica in movimento deve includere le frange dietro le braccia.
+
+La [ripresa dopo un errore di rete](codex-rete3d.md) riguarda anche i vestiti. Su Pixel verificare al primo ingresso e in modalità aereo il passaggio alla tuta vicina, il costo delle nuove file all'imbarco, i vetri sovrapposti, le ombre sul materiale di pista e il cambio di dettaglio durante il movimento. L'esecuzione con grafica software in Cloud misura gli esiti funzionali. I suoi tempi non stimano la fluidità del telefono.
