@@ -14,6 +14,7 @@ import { fotoRicordo } from './foto-ricordo.js'
 import { LanciNeve } from './neve-npc.js'
 import { serviBoccone } from './boccone-tavola.js'
 import { gestoTavola } from './gesto-tavola.js'
+import { velocitaArrivo } from './partenze-corsa.js'
 import { gestoSorso, correggiPresaSorso } from './gesto-sorso.js'
 import { Corpo, AZIONI, B, liscio, vaga } from './movimenti.js'
 import { Cose, Schizzi, Fumo } from './persone-cose.js'
@@ -169,6 +170,7 @@ export class Persone {
     const ogni = p.davanti ? this.Q.ogni[Math.min(3, p.liv)] : .16; if (p.resto < ogni && !p.nuovo) return; const h = Math.max(.002, Math.min(.12, p.resto)); p.resto = 0; p.nuovo = false // appena diventa vicino si rifà subito: gomiti, pieghe e orli da lontano non si calcolano
     m.b = b; m.coro = coro && g.musica && !g.spaventati; m.hey = hey && g.musica && !g.spaventati; c.fermi = false; c.punte = 0; c.fretta = 1; if (!m.hey) c.aria = 0
     const st = rif.stato; if (st === 'festa') this.vive(p, h) ; else if (st === 'giu') this.terra(p, h); else this.scappa(p, h)
+    if (rif.stato === 'festa' && m.bicchiere >= 0 && p.d.fa !== 'siede' && !p.d.recita) gestoSorso(c, p.t, m, p, p.d.fa)
     const voce = st === 'festa' && labbra(rif)
     if (voce) c.T[B.bocca] = .74 * voce.apertura
     c.quadro(h, p.riga); this.aggiornaRif(p); this.posaCose(p, h); this.tocca = true
@@ -229,13 +231,14 @@ export class Persone {
     if (p.ritorno) { if (p.d.via) { p.d.via.a(p.s, QUI); V2.set(QUI.x, 0, QUI.z) } else V2.set(p.d.x, 0, p.d.z); const lontana = Math.hypot(V2.x - c.x, V2.z - c.z), d = this.versoPunto(p, V2.x, V2.z, p.zoppo ? 1.2 : 1.7, dt, lontana < 2.4); AZIONI.cammina(c, p.t, m); if (d < .3 || p.tf > 60) p.aCasa(); return }
     if (rif.stato === 'fugge') {
       p.meta ??= this.viaDiFuga(p, (p.seme % 9 - 4) * .2, 26)
-      const d = this.versoPunto(p, p.meta.x, p.meta.z, p.vf * (p.zoppo ? .45 : 1), dt); AZIONI.corre(c, p.t, m)
+      const residuo = Math.hypot(p.meta.x - c.x, p.meta.z - c.z) - 1
+      const d = this.versoPunto(p, p.meta.x, p.meta.z, velocitaArrivo(p.vf * (p.zoppo ? .45 : 1), residuo), dt); AZIONI.corre(c, p.t, m)
       if (p.scivola > 0 && (p.scivola -= dt) <= 0) { this.crolla(p, Math.sin(c.giro) * 2.4, 0, Math.cos(c.giro) * 2.4, 'scivola'); return }
       if (rif.bambino && (p.tf > 3.2 || Math.hypot(c.x - p.d.x, c.z - p.d.z) > 13)) { rif.stato = 'via'; p.tf = 0; return }
       if (d < 1 || p.tf > 16) { rif.stato = 'riparo'; c.vx = c.vz = 0; p.tf = 0 } return
     }
     c.vx = c.vz = 0; const calma = g.calma; if (rif.stato === 'riparo') { m.come = p.seme % 3 ? 'copre' : 'ferma'; AZIONI.paura(c, p.t, m); if (calma > 24 + p.seme % 11 && !this.mondo.mobili?.manca(p)) { rif.stato = 'riparo'; p.ritorno = true; p.tf = 0 } return }
-    if (p.reaz === 'aiuta' && p.amico) { const a = p.amico.corpo; if (Math.hypot(a.x - c.x, a.z - c.z) > .75) { this.versoPunto(p, a.x, a.z, 2.6, dt); AZIONI.corre(c, p.t, m) } else { c.vx = c.vz = 0; c.giro += gira(Math.atan2(a.x - c.x, a.z - c.z) - c.giro) * Math.min(1, dt * 6); AZIONI.soccorre(c, p.t, m) } if (p.amico.rif.stato !== 'giu') { p.reaz = 'fugge'; rif.stato = 'fugge'; p.vf = 2.4; p.tf = 0; p.amico = null } return }
+    if (p.reaz === 'aiuta' && p.amico) { const a = p.amico.corpo, residuo = Math.hypot(a.x - c.x, a.z - c.z) - .75; if (residuo > 0) { this.versoPunto(p, a.x, a.z, velocitaArrivo(2.6, residuo), dt); AZIONI.corre(c, p.t, m) } else { c.vx = c.vz = 0; c.giro += gira(Math.atan2(a.x - c.x, a.z - c.z) - c.giro) * Math.min(1, dt * 6); AZIONI.soccorre(c, p.t, m) } if (p.amico.rif.stato !== 'giu') { p.reaz = 'fugge'; rif.stato = 'fugge'; p.vf = 2.4; p.tf = 0; p.amico = null } return }
     m.come = p.reaz; AZIONI.paura(c, p.t, m); if (p.reaz !== 'filma' && p.tf > p.poi) { p.reaz = 'fugge'; rif.stato = 'fugge'; p.vf = 3.1; p.tf = 0 } else if (calma > 20 + p.seme % 9 && !this.mondo.mobili?.manca(p)) { rif.stato = 'riparo'; p.ritorno = true; p.tf = 0 }
   }
   /** Fuori scena: i bambini tornano per ultimi, gli altri quando è tutto finito. */
@@ -293,7 +296,7 @@ export class Persone {
         e[0] = (VA.x - HERO.x) * kx; e[1] = (VA.y - HERO.y) * kx; e[2] = (VA.z - HERO.z) * kx; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = (V.x - HERO.x) * kz; e[9] = (V.y - HERO.y) * kz; e[10] = (V.z - HERO.z) * kz; e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 }
       else if (q.lato === 'T') { const P = c.posa, i = K.INDICE.Head, e = M.elements, [su, k] = p.capo ??= misuraCapo(p.spec.forma), h = q.tipo === 'cuffie' ? q.dopo ?? .09 : su; P.punto(HERO, i, 0, h, .01 * k); P.punto(VA, i, k, h, .01 * k); P.punto(VB, i, 0, k + h, .01 * k); e[0] = VA.x - HERO.x; e[1] = VA.y - HERO.y; e[2] = VA.z - HERO.z; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = (e[1] * e[6] - e[2] * e[5]) / (k * c.k); e[9] = (e[2] * e[4] - e[0] * e[6]) / (k * c.k); e[10] = (e[0] * e[5] - e[1] * e[4]) / (k * c.k); e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 } else this.presa(p, q.lato, M, FUORI[q.tipo] ?? .03, LUNGO[q.tipo] ?? .088)
       // Il manico poggia tra pollice e indice, con l'asse Y orientato verso il pollice su entrambe le mani.
-      if (p.d?.fa === 'siede') correggiPresaSorso(M, p.m, q.tipo)
+      if (p.d?.fa === 'siede' || p.m.vetro === q.tipo) correggiPresaSorso(M, p.m, q.tipo)
       if (p.m.fa === 'mangia' && (q.tipo === 'forchetta' || q.tipo === 'coltello')) {
         const e = M.elements
         for (let i = 0; i < 3; i++) e[12 + i] += .011 * e[4 + i]

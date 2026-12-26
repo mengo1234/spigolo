@@ -129,7 +129,17 @@ export function coperta(C, M, S, x, z, gancio) {
   S.uno('bagnante', 'trema', x, z, -.4, { sul: true, y: 0, suolo: () => 0, cose: [['X', 'coperta']], recita(p, dt) {
     const c = p.corpo, m = p.m, t = p.t; m.f = (m.f ?? 0) + dt; if (m.f <= dt * 1.01 || m.st === undefined) m.st = 0; const via = (n) => { m.st = n; m.f = dt * 1.5 }, qx = gancio[0] - .42, qz = gancio[1]; let addosso = false; c.siede = 0
     if (m.st === 0) { fermo(c); volta(c, p.d.giro, dt); AZIONI.trema(c, t, m); if (m.f > 9) via(1) }
-    else if (m.st === 1) { const d = verso(p, qx, qz, 2.7, dt); AZIONI.corre(c, t, m); c.T[B.sorriso] = .7; c.T[B.broncio] = 0; for (const i of [0, 1]) { const s = i ? -1 : 1; c.mano(i, -s * .10, 1.22, .17); c.dita(i, .4, .3) } if (d < .06) via(2) }
+    else if (m.st === 1) {
+      // La prima spinta e la frenata muovono il corpo prima che la mano
+      // cerchi il gancio. Mantieni i 2,7 m/s solo nel tratto libero.
+      const resta = Math.max(0, Math.hypot(qx - c.x, qz - c.z) - .04)
+      const freno = Math.sqrt(12 * resta + 9 * dt * dt) - 3 * dt
+      const v = Math.min(2.7, Math.hypot(c.vx, c.vz) + 7 * dt, freno)
+      const d = verso(p, qx, qz, v, dt)
+      AZIONI.corre(c, t, m); c.T[B.sorriso] = .7; c.T[B.broncio] = 0
+      for (const i of [0, 1]) { const s = i ? -1 : 1; c.mano(i, -s * .10, 1.22, .17); c.dita(i, .4, .3) }
+      if (d < .06 && v < .07) via(2)
+    }
     else if (m.st === 2 || m.st === 6) {
       fermo(c); volta(c, PI / 2, dt, 8); AZIONI.sta(c, t, VUOTO)
       if (m.f >= 2.45) { addosso = m.st === 2; via(addosso ? 3 : 5) }
