@@ -212,7 +212,7 @@ export class Sfide {
   /** Dopo il copione, che ha già mosso il rivale. Restituisce i dati del riquadro, o null. */
   passo(S, dt, A) {
     this.A = A; const { H } = this; if (S !== this.S) { this.S = S; this.nuovoGiro() } const d = this.d = S.d; this.leva = !!S.m?.leva; this.t += dt
-    if (!this.puo(S)) { if (this.fase) { const era = this.fase; this.via(); this.attesa = Math.max(this.attesa, 30); if (era === 'corre') this.dico('Sfida rimandata', 'info', 1500) } this.libero = null; return null }
+    if (!this.puo(S) || this.X.giochi?.yeti?.caccia) { if (this.fase) { const era = this.fase; this.via(); this.attesa = Math.max(this.attesa, 30); if (era === 'corre') this.dico('Sfida rimandata', 'info', 1500) } this.libero = null; return null }
     if (!this.fase) {
       if ((this.guarda = (this.guarda ?? 0) - dt) < 0) { this.guarda = 0.35; this.libero = d.v > 2 && !d.aria && !d.caduta ? this.cerca(14) : null }
       const I = H.incontri; if (I?.q || I?.urto) return null

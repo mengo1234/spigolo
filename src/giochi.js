@@ -1,5 +1,6 @@
 // Pedane, cubi e percorsi segreti: chi li crea, chi li fa andare avanti, e che cosa dicono al giocatore.
 import { Percorsi, VIE } from './percorsi-segreti.js'
+import { Yeti, cercaTane } from './yeti.js'
 import { Zampillo, figura } from './percorsi-porte.js'
 import { COLORI, DISEGNI, bollino } from './segnali.js'
 import { SuoniGioco } from './suoni-gioco.js'
@@ -14,12 +15,13 @@ for (const v of VIE) { DISEGNI[v.id] = (c) => figura(c, v.id); COLORI[v.id] = v.
 
 export class Giochi {
   /** Va creato prima delle sorprese e della neve: modella il terreno e sgombra il bosco. */
-  constructor(mondo) { this.M = mondo; this.spiegati = new Set(); this.percorsi = new Percorsi(mondo) }
+  constructor(mondo) { this.M = mondo; this.spiegati = new Set(); this.percorsi = new Percorsi(mondo); this.tane = cercaTane(mondo, (x, z, r) => this.percorsi.occupa(x, z, r)) }
 
   arreda({ altezza, libero, gare, sorprese, mappa, percorsi, gente }) {
     const { M, percorsi: P } = this, scena = M.scena
     this.altezza = altezza; this.sorprese = sorprese
     this.nevischio = new Nevischio(scena, M, 500)
+    sorprese.yeti = this.yeti = new Yeti({ scena, altezza, mondo: M, polvere: this.nevischio, tane: this.tane })
     P.polvere = this.nevischio; P.arreda(scena); this.zampillo = new Zampillo(scena)
     this.segni = P.lista.map((V) => { const b = bollino(V.id); b.visible = false; scena.add(b); return b })
     this.sullaCartina(mappa)
@@ -32,6 +34,25 @@ export class Giochi {
     this.pedane = new Pedane({ scena, altezza, posti: piane })
     const file = posti({ percorsi: lunghi, pendenza, buono: (x, z, tx, tz) => buono(x, z, tx, tz) && da(piane, x, z, 34), quanti: 40, ogni: 300, primo: 70, lontane: 130, scarto: 0.35, seme: 5, pendii: [0.02, 0.36] })
     this.cubi = new Cubi({ scena, altezza, posti: file, polvere: this.nevischio, gente: () => this.bersagli(gente.lista), sorprese, urto: (x, z) => M.urto(x, z) }); this.cubi.pista = (x, z) => { const q = M.piste.vicina(x, z, dove); return q.margine > -12 ? q : null }
+  }
+  /** Lo yeti del bosco (yeti.js): si muove solo se sei libero; mentre ti insegue niente sfide e niente vie segrete. */
+  bestia(S, dt, A, G) {
+    const Y = this.yeti, X = S.R.extra; if (!Y.tana) return null; if (Y.liv === 0 && this.record?.yeti) Y.liv = this.record.yeti
+    const puo = !!this.sfide?.puo(S) && !this.sfide.fase && !X.gare.attiva && !X.gare.griglia
+    for (const e of Y.passo(dt, S.d, puo)) {
+      if (e.tipo === 'russa') G.soffio(240, 90, 1.1, 0.16 * e.forza, { tipo: 'lowpass', attacco: 0.4 })
+      else if (e.tipo === 'sveglio') { G.neve(); G.crepa() }
+      else if (e.tipo === 'ruggito') { G.ruggito(); if (Y.stato === 'sveglia') { A.avviso('Scappa!', '', 1700); A.voce.di('Lo yeti! Scappa!') } }
+      else if (e.tipo === 'passo') A.suono.nota?.(46 + 10 * Math.random(), 0.16, 0.26 * e.forza)
+      else if (e.tipo === 'gesto') { G.scivola(e.che === 'balzo' ? 110 : 90, e.che === 'balzo' ? 260 : 150, 0.5, 0.2, 'sawtooth') }
+      else if (e.tipo === 'tiro') G.soffio(900, 2400, 0.4, 0.25)
+      else if (e.tipo === 'tonfo' || e.tipo === 'botto') G.splat()
+      else if (e.tipo === 'schivato') { A.moneta(2); A.suono.nota?.(660 + 60 * e.n, 0.16); A.suono.nota?.(880 + 80 * e.n, 0.2, 0.1, 0.08) }
+      else if (e.tipo === 'colpito') { G.splat(); A.suono.botta?.() }
+      else if (e.tipo === 'preso') A.avviso('Ti ha preso!', '', 2400)
+      else if (e.tipo === 'seminato') { A.record.yeti = Y.liv; A.salva(); A.moneta(e.premio); G.premio(); A.avviso(`Yeti seminato! +${e.premio}`, 'bene', 3600); A.voce.di('Seminato!', { forza: false }) }
+    }
+    return ['corre', 'manata', 'balzo', 'lancia'].includes(Y.stato) ? { nome: 'Yeti', crono: Y.dura ?? 0, dati: [`${Y.schivate}/${Y.dati().servono}` + ' ' + '●'.repeat(3 - Y.colpi) + '○'.repeat(Y.colpi)] } : null
   }
   /** Chi si può colpire con la neve: la gente, e chi ti ha sfidato a palle di neve. */
   bersagli(L) { const b = this.sfide?.bersaglio(); if (!b) return L; const q = this.mira ??= []; q.length = 0; q.push(...L, b); return q }
@@ -65,7 +86,7 @@ export class Giochi {
   passo(S, dt, A) {
     const d = S.d, P = this.percorsi, gara = this.gara; A.gioco ??= new SuoniGioco(A.suono); const G = A.gioco
     if (!this.record) { this.record = A.record; if (this.cartina) this.linee(this.cartina, this.cartina.base.getContext('2d'), 1, P.lista.filter((V) => V.nascosta)) } // quelle nascoste già trovate
-    for (const e of P.passo(dt, d, gara)) this.racconta(e, S, A, G)
+    for (const e of P.passo(dt, d, gara || this.yeti.caccia)) this.racconta(e, S, A, G)
     const T = P.attiva; G.rombo(T?.V.id === 'slavina' && T.preso === false ? T.forza ?? 0.1 : T?.preso ? 0.4 : 0)
     if (T?.dentro && Math.random() < dt * 0.9) G.goccia()
     d.scossa = Math.max(0, (d.scossa ?? 0) - dt * 2.2); d.regia ??= (pos, mira) => this.regia(d, pos, mira)
@@ -77,7 +98,7 @@ export class Giochi {
     this.nevischio.passo(dt, d); this.zampillo.passo(dt, d)
     P.lista.forEach((V, i) => { const b = this.segni[i], l = Math.hypot(d.x - V.X[0], d.z - V.Z[0]); b.visible = !gara && !T && this.nota(V) && !V.chiusa && !S.fermati && l > 26 && l < 420; if (b.visible) { b.position.set(V.X[0], this.altezza(V.X[0], V.Z[0]) + 9.5, V.Z[0]); b.userData.metri(l); b.material.opacity = Math.min(1, (420 - l) / 110 + 0.2) } })
     if (this.tinta !== T?.V) { this.tinta = T?.V; const b = document.getElementById('garaBox'); if (b) b.style.background = T ? T.V.colore : '' }
-    const sfida = this.sfida(S, dt, A); return P.riquadro() ?? sfida
+    const sfida = this.sfida(S, dt, A), bestia = this.bestia(S, dt, A, G); return P.riquadro() ?? bestia ?? sfida
   }
 
   /** La camera: quando la valanga si stacca si gira un attimo a mostrartela; i colpi la fanno tremare. */
