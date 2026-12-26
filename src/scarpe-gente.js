@@ -4,6 +4,8 @@
 // Tinte dentro il posto degli scarponi: 0 scafo o tomaia, 1 gambale o collo, 2 accento (fasce, lacci), 3 nero (suola, bordo), 4 metallo.
 import { SCALA, PASSO } from './capelli.js'
 import { leveGente, ombraLeve } from './leve-gente.js'
+import { TAGLIA_CORTA } from './attacco-morbido-pista.js'
+import { morbidiGente, DISCO } from './morbidi-gente.js'
 const PI = Math.PI, lim = (x, a, b) => Math.min(b, Math.max(a, x)), S = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, mix = (a, b, t) => a + (b - a) * t
 const uni = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l] }, cro = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], piu = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]
 /** Dove sta il piede a riposo: caviglia e quanto la punta guarda in fuori. L'articolazione delle dita serve a persone-corpo.js. */
@@ -27,9 +29,32 @@ const MODELLI = {
 const FATTE = new Map()
 /** Il paio di scarpe a un livello, per cuci(). */
 export function scarpe(nome, liv) { const k = nome + liv; let z = FATTE.get(k); if (!z) FATTE.set(k, z = fai(nome, liv)); return z }
-export const SCARPE = Object.keys(MODELLI)
+export const SCARPE = [...Object.keys(MODELLI), 'morbidi']
+
+// Il disco non cambia taglia con la persona. Raccordo tra le misure
+// dell’attacco alla base e quelle della gamba sotto la ghetta.
+export function calzataMorbida(forma,scala,bimbo,deforma) {
+  const taglia=(bimbo ? TAGLIA_CORTA : 1)/scala
+  const base=deforma([PIEDE.x,.09,PIEDE.z],forma)
+  const si=Math.sin(PIEDE.gira), co=Math.cos(PIEDE.gira)
+  const dx=si*DISCO, dz=co*DISCO
+  return p=>{
+    const l=p[0]<0 ? -1 : 1, x=l*p[0]-PIEDE.x-dx, z=p[2]-PIEDE.z-dz
+    const punta=S(-.05,.08,x*si+z*co)
+    const t=1-S(.080,.100,p[1])
+    const v=1-S(.068,.102+.008*punta,p[1])
+    deforma(p,forma)
+    p[1]*=1+(taglia-1)*v
+    p[0]=mix(p[0],l*(base[0]+x*taglia+dx),t)
+    p[2]=mix(p[2],base[2]+z*taglia+dz,t)
+  }
+}
 
 function fai(nome, liv) {
+  if (nome==='morbidi') {
+    const {V,T}=morbidiGente(liv)
+    return paio(V,T)
+  }
   const M = MODELLI[nome], vicino = !M.flette && liv===0, giro = vicino ? 30 : [36, 18, 10, 7][liv], V = [], T = [], anelli = M.anelli.filter((a) => a.liv >= liv)
   // Dove il bordo del gambetto rientra si separano le normali del
   // risvolto da quelle della parete. Restano identici i tagli lontani.
@@ -134,7 +159,11 @@ function fai(nome, liv) {
     // Le leve hanno già le facce verso l'esterno nel telaio locale.
     leveGente(liv,appoggio,(p,t)=>metti(p,t,.98,.98),(a,b,c)=>facce(a,c,b))
   }
-  // nel formato di persone.bin, tutti e due i piedi
+  return paio(V,T)
+}
+
+// Nel formato di persone.bin, tutti e due i piedi.
+function paio(V,T) {
   const n = V.length * 2, b = new ArrayBuffer(n * PASSO), i16 = new Int16Array(b), u16 = new Uint16Array(b), i8 = new Int8Array(b), u8 = new Uint8Array(b), I = n > 65535 ? new Uint32Array(T.length * 2) : new Uint16Array(T.length * 2), c = Math.cos(PIEDE.gira), q = Math.sin(PIEDE.gira), quota = 1 / SCALA
   // da che parte guardano le facce: la suola deve guardare in giù
   let verso = 0; for (const v of V) if (v.p[1] < .012) verso += v.n[1]; verso = verso > 0 ? -1 : 1

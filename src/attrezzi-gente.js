@@ -11,6 +11,7 @@ import { COSA, taglio, unite } from './attrezzi-forme.js'
 import { SCI, TAVOLE, foglioAttrezzo, formaSci, formaTavola } from './attrezzi-grafiche.js'
 import { materiaAttrezzi } from './attrezzi-materia.js'
 import { SOTTOPIEDE, attaccoTavola, geometriaAttrezzo, geometriaBastone } from './attacchi.js'
+import { stringiAttacco } from './attacco-morbido-pista.js'
 import { SUOLA_SCI, DA_SCI, DA_TAVOLA, geometriaScarpone } from './scarponi.js'
 
 export const DISEGNI = { sci: Object.keys(SCI), tavole: Object.keys(TAVOLE), scarponi: Object.keys(DA_SCI), morbidi: Object.keys(DA_TAVOLA) }
@@ -141,7 +142,17 @@ export function geometriaGente(id, livello = 'medio', colori = {}, calzato = fal
   const indosso = calzato && (eTavola(id) || livello === 'medio' || livello === 'vicino')
   const t = eTavola(id), D = (t ? TAVOLE : SCI)[id] ?? SCI.cresta, K = { fianco: D.fianco, c1: D.c1, c2: D.c2, ...colori }, base = `${id},${livello},${K.fianco},${K.c1},${K.c2},`, k = base + Number(indosso); if (FATTE.has(k)) return FATTE.get(k)
   const F = t ? formaTavola(id) : formaSci(id), l = LIVELLI[livello] ?? 0
-  let g; if (l < 0) { g = piena(id, -l, K, !t && indosso && F.attacco); if (t) g = unite([pulita(g), ...[1, -1].map((s) => { const a = attaccoTavola(s, -l, K.c1, K.c2, F.alto < .01, pianoSuola(id) - F.alto * 1.03); a.morphAttributes = {}; return pulita(a.rotateY(indosso ? angoloPiede(s) - Math.PI : -Math.PI / 2 + s * 0.2).translate(0, F.alto * 1.03, s * PIEDI_TAVOLA)) })]) }
+  let g
+  if (l < 0) {
+    g = piena(id, -l, K, !t && indosso && F.attacco)
+    if (t) g = unite([pulita(g), ...[1, -1].map((s) => {
+      const su = pianoSuola(id) - F.alto * 1.03
+      const a = attaccoTavola(s, -l, K.c1, K.c2, F.alto < .01, su)
+      a.morphAttributes = {}
+      if (indosso) stringiAttacco(a, D.forma === 'bimba', su)
+      return pulita(a.rotateY(indosso ? angoloPiede(s) - Math.PI : -Math.PI / 2 + s * 0.2).translate(0, F.alto * 1.03, s * PIEDI_TAVOLA))
+    })])
+  }
   else g = cuci([...facce(F, l, t), ...(t ? [1, -1].flatMap((s) => attaccoMorbido(F, l, s * PIEDI_TAVOLA, angoloPiede(s), indosso ? pianoSuola(id) : undefined, !indosso)) : attacco(F, l, indosso ? pianoSuola(id) : undefined, indosso))], id, K)
   // Quando lo stesso sci compare a terra e calzato, soltanto posizione
   // e normale cambiano. Indice, disegno e materiali condividono i buffer.
