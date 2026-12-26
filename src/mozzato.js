@@ -44,6 +44,11 @@ export class Mozzati {
   /**
    * Apre il busto dov'è arrivato il colpo: la stoffa lì non si disegna più e sotto ci sono costole e polmone, o il ventre. i: il vertice colpito. Torna l'apertura o null.
    */
+  /** Dopo uno scoppio da vicino (investire.js ha già lanciato il corpo): a volte il busto si apre. */
+  dopoScoppio(az, tipo, chi, e) {
+    if (e.k > 0.6 && tipo === 'gente') return az.panico.squarcia(chi, { parte: 'scoppio' }, e, chi.corpoVero?.P.guasti?.some((g) => g.via))
+    if (e.k < 0.6 || tipo !== 'festa' || chi.bambino || !this.sangue.acceso || Math.random() < 0.4) return null; const p = this.M.persone?.di(chi), m = p?.carne?.maglia(), q = m && p.carne.vicino({ x: e.x, y: e.y + 0.2, z: e.z }); return q ? this.squarcia(chi, { maglia: m, riga: p.riga, i: q.i, vx: e.vx, vy: e.vy ?? 0, vz: e.vz, visto: () => m.visible }) : null
+  }
   squarcia(chi, { maglia, riga, i, raggio = fra(0.088, 0.104), vx, vy = 0, vz, visto = () => true }) {
     const R = riga * RIGA, D = datiOssa; if (!this.sangue.acceso || !maglia || this.monchi.some((m) => m.riga === riga && m.k === 4) || !D[R] && !D[R + 1] && !D[R + 2]) return null; if (this.monchi.filter((m) => m.k === 4).length >= APERTI) this.richiudi()
     const A = maglia.geometry.attributes, P = A.position; a.fromBufferAttribute(P, i); const davanti = a.z >= 0 ? 1 : -1, x = Math.max(-0.065, Math.min(0.065, a.x)), y = Math.max(1.0, Math.min(1.34, a.y))
