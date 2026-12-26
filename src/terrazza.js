@@ -1,6 +1,7 @@
 import { regiaPiatti } from './regia-piatti.js'
 import { banco, bottiglia } from './banco-apres.js'
 import { braciere } from './braciere.js'
+import { tinozza } from './tinozza.js'
 import { consolle, diffusore as cassa } from './consolle-festa.js'
 import { appoggiaAsse } from './appoggio-rastrelliera.js'
 import { sdraio } from './sdraio.js'
@@ -26,7 +27,6 @@ function acquaCalda(x, z, r) {
   const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 2.2, roughness: .10, envMapIntensity: 1.2 })); o.position.set(x, .90, z); o.receiveShadow = true; let T = 0
   return { o, passo(_, dt) { T += dt; t.offset.set(T * .035 + .03 * Math.sin(T * .9), .04 * Math.sin(T * .7)); o.position.y = .90 + .006 * Math.sin(T * 1.7) } }
 }
-function tinozza(C, M, x, z, r = 1.05) { C.entro(x, 0, z, 0, () => { const n = 30; for (let k = 0; k < n; k++) { const a = k / n * 2 * PI, w = 2 * PI * r / n; C.entro(Math.sin(a) * r, 0, Math.cos(a) * r, a, () => C.scatola(w * .99, 1.0, .055, k % 3 ? M.larice : M.rossiccio, 0, .5, 0)) } for (const y of [.16, .52, .86]) C.tondo([0, y, 0], [0, y + .045, 0], r + .043, M.ferro, 30, r + .043, false); for (let k = 0; k < n; k++) { const a = k / n * 2 * PI, w = 2 * PI * r / n; C.entro(Math.sin(a) * r, 1.02, Math.cos(a) * r, a, () => C.scatola(w * 1.02, .04, .13, M.chiaro, 0, 0, 0)) } C.tondo([r + .28, 0, -.2], [r + .28, 1.9, -.2], .07, M.nero, 10); C.scatola(.42, .62, .42, M.nero, r + .28, .31, -.2); for (const [y, d] of [[.22, .34], [.44, .17]]) C.scatola(.62, .05, .26, M.larice, 0, y, r + d); for (const u of [-.28, .28]) C.asta([u, 0, r + .46], [u, .5, r + .05], .05, .05, M.scuro) }) }
 function chitarraSci(C, M, x, z, giro) { C.entro(x, 0, z, giro, () => { for (const [d, i, m] of [[-.05, .07, 0], [.05, .06, 0], [.5, -.05, 3], [.6, -.06, 3]]) C.asta([d, 0, .12], [d + i, 1.72, -.05], .078, .018, M.sci[m], [0, 0, 1]) }) }
 /** Le assi del pavimento, con le teste che scendono fino alla neve. */
 function pavimento(C, M, W, D, suolo, assi) {
