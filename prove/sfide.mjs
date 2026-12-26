@@ -85,6 +85,17 @@ const esito = await p.evaluate(async ([SOLO, COME]) => {
      for(let i=0;i<30;i++) passo(cmd(0)); ok(`sorpresa: ${id}, ${tav ? 'tavola' : 'sci'}, ${lev ? 'joystick' : 'corpo'}`, fatto, `${T.toFixed(0)} s ${nota}`) }
     C.auto = true
   }
+  if ((!SOLO && !COME) || SOLO === 'segreti') { // il registro: vuoto, a metà, pieno, col premio dato una volta sola
+    const { segreti, guardati, completati } = await import('/src/segreti.js'), vuoto = segreti({}), tutte = vuoto.gruppi.flatMap((g) => g.voci)
+    ok('registro vuoto: niente nomi, ma un indizio e una figura per tutti', vuoto.trovati === 0 && tutte.every((v) => !v.nome && !v.meglio && v.indizio && v.figura && v.colore), `${vuoto.tutti} segreti`)
+    ok('ogni segreto ha un nome suo', new Set(tutte.map((v) => v.id)).size === vuoto.tutti)
+    const io = { record: { 'segreto:lume': 41.2, 'uovo:porta': 1, yeti: 2 }, sfide: { gente: { 'r-ilse': { v: 2, p: 1 }, 'r-tobia': { v: 0, p: 1 } } } }, q = segreti(io), v = (id) => segreti(io).gruppi.flatMap((g) => g.voci).find((x) => x.id === id)
+    ok('registro a metà', q.trovati === 4 && q.nuovi === 4 && v('lume').meglio === '41,2 s' && v('r-ilse').nome === 'Ilse' && !v('r-tobia').trovato)
+    guardati(io); io.record['uovo:disco'] = 1; ok('il segno «nuovo» va via dopo aver guardato', segreti(io).nuovi === 1 && v('disco').nuovo && !v('porta').nuovo)
+    for (const x of tutte) io.record[`segreto:${x.id}`] = io.record[`uovo:${x.id}`] = 1; const a = completati(io).map((g) => g.id), b = completati(JSON.parse(JSON.stringify(io))).length
+    ok('i gruppi pieni premiano una volta sola', a.join() === 'vie,percorsi,sorprese' && b === 0, a.join())
+    ok('il gioco lo espone', X.giochi.segreti().tutti === vuoto.tutti)
+  }
   return { errori }
 }, [process.env.SOLO ?? '', process.env.COME ?? ''])
 console.log(esito.errori.length || rotti ? `DA SISTEMARE: ${esito.errori.join('; ')}` : 'TUTTO BENE'); await b.close(); process.exit(esito.errori.length || rotti ? 1 : 0)

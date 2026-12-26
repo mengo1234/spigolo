@@ -10,6 +10,7 @@ import { Pedane, posti } from './pedane.js'
 import { Cubi, OGGETTI } from './cubi.js'
 import { Sfide } from './sfide.js'
 import { DisegnoSfide } from './sfide-disegno.js'
+import { segreti, guardati, completati } from './segreti.js'
 
 const secondi = (t) => `${t.toFixed(1).replace('.', ',')} s`
 for (const v of VIE) { DISEGNI[v.id] = (c) => figura(c, v.id); COLORI[v.id] = v.colore }
@@ -85,6 +86,14 @@ export class Giochi {
       c.save(); c.translate(x - 15.4 * u, y - 15.4 * u); c.scale(0.24 * u, 0.24 * u); figura(c, V.id); c.restore()
     }
   }
+  /** Il registro dei segreti (segreti.js), per la schermata; guardati() toglie il segno «nuovo». */
+  segreti() { return segreti(this.sfide?.H.io) }
+  guardati() { const io = this.sfide?.H.io; if (io) guardati(io) }
+  /** Un gruppo appena finito: monete e applauso, una volta sola. Ogni due secondi, non a ogni quadro. */
+  raccolta(dt, A, G) {
+    if ((this.conta = (this.conta ?? 2) - dt) > 0 || !this.sfide?.H.io) return; this.conta = 2
+    for (const g of completati(this.sfide.H.io)) { A.salva(); A.moneta(g.premio); G.premio(); A.avviso(`${g.nome}: trovati tutti! +${g.premio}`, 'bene', 4200) }
+  }
   /** Per i pulsanti della cartina: nome e dove ti porta. */
   mete() { return this.percorsi.lista.filter((V) => this.nota(V)).map((V) => ({ id: V.id, nome: V.nome, lunga: Math.round(V.lunga / 10) * 10, vai: this.percorsi.davanti(V, 20), icona: () => { const c = document.createElement('canvas'); c.width = c.height = 96; c.className = 'ico'; const x = c.getContext('2d'); x.scale(0.75, 0.75); x.fillStyle = V.colore; x.beginPath(); x.arc(64, 64, 63, 0, 7); x.fill(); figura(x, V.id); return c } })) }
 
@@ -92,6 +101,7 @@ export class Giochi {
     const d = S.d, P = this.percorsi, gara = this.gara; A.gioco ??= new SuoniGioco(A.suono); const G = A.gioco
     if (!this.record) { this.record = A.record; if (this.cartina) this.linee(this.cartina, this.cartina.base.getContext('2d'), 1, P.lista.filter((V) => V.nascosta)) } // quelle nascoste già trovate
     for (const e of P.passo(dt, d, gara || this.yeti.caccia)) this.racconta(e, S, A, G)
+    this.raccolta(dt, A, G)
     const T = P.attiva; G.rombo(T?.V.id === 'slavina' && T.preso === false ? T.forza ?? 0.1 : T?.preso ? 0.4 : 0)
     if (T?.dentro && Math.random() < dt * 0.9) G.goccia()
     d.scossa = Math.max(0, (d.scossa ?? 0) - dt * 2.2); d.regia ??= (pos, mira) => this.regia(d, pos, mira)
