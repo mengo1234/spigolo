@@ -243,6 +243,8 @@ for (const [modulo, tabella, tipo] of [
 for (const tipo of ['puntale','talloniera','attaccoTavola','daSalita']) collega('attacchi/'+tipo,'src/attacchi-finiture.js')
 for (const nome of ['coltello','forchetta','cucchiaio']) collega('in mano/' + nome, 'src/posate-vicine.js')
 collega('in mano/telefono', 'src/telefono-vicino.js')
+collega('in mano/palla','src/neve-npc.js','src/palle-neve.js')
+for (const n of ['piatto','boccone']) collega('in mano/'+n,'src/boccone-tavola.js')
 for (const nome of ['sci','cuffie','slitta']) collega('in mano/'+nome,'src/accessori-vicini.js')
 for (const nome of Object.keys(FORME)) {
   if (/^guanti[0-2]$/.test(nome)) collega('in mano/'+nome,'src/guanti-posati.js','src/mani.js')
