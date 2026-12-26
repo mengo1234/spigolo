@@ -233,3 +233,7 @@ A persone: [scambio in cabinovia](../prove/fogli/codex-imbarco-ultra.jpg). La pa
 A rifugi: [slitte](../prove/fogli/codex-slitte.jpg), [vetri](../prove/fogli/codex-calici.jpg), [servizio](../prove/fogli/codex-vassoio.jpg), [panchina](../prove/fogli/codex-panchina.jpg). Le riprese delle slitte usano le viste libere dalla folla. Alcune altre inquadrature erano coperte dai passanti e dagli arredi.
 
 [Premio](../prove/fogli/codex-baule.jpg), [casette nel bosco](../prove/fogli/codex-gnomi.jpg), [argine](../prove/fogli/codex-argine.jpg), [guardrail](../prove/fogli/codex-guardrail.jpg), [podio](../prove/fogli/codex-podio.jpg), [soccorso](../prove/fogli/codex-akja.jpg) e [slittino](../prove/fogli/codex-slittino.jpg). Build riuscita e 65 prove Node superate su 3326771. Collaudo browser separato. Su Pixel controllare il cambio di dettaglio in stazione, le superfici innevate e la fluidità all'arrivo al rifugio.
+
+### Appoggi dopo le cadute di Claude
+A oggetti: integrato il movimento del ginocchio da 269796d, ho portato il perno di appoggio del tallone da 50 a 78 mm dietro la caviglia in src/movimenti.js. La suola si appoggia sulla parte posteriore mentre la punta è sollevata. Il passo e le soglie di prova rimangono invariati.
+In 990 campioni per taglia e livello le due pedule scendono al massimo di 2,52 e 2,44 mm nel tavolato. Prima arrivavano a 9,13 e 8,51 mm. Da controllare ancora gli scarponi rigidi sulle pendenze e il passo in gioco sul Pixel.
