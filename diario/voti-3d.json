@@ -232,5 +232,7 @@
   "après/alberello in vaso": {"prima": 3, "dopo": 8, "foglio": "apres-caldo-acqua.jpg", "nota": "Diciassette giri di rami, il tronco non si vede più. Gli aghi restano lamine da vicinissimo."},
   "après/acqua della tinozza": {"prima": 4, "dopo": 9, "foglio": "apres-caldo-acqua.jpg", "nota": "Onde vere e bollicine fini al posto dei bolli bianchi. Il bordo resta fermo sul legno."},
   "après/tavolo che crolla": {"prima": 5, "dopo": 9, "foglio": "apres-caldo-acqua.jpg", "nota": "Assi separate, traverse, piedini e viti."},
-  "après/piatto servito": {"prima": 2, "dopo": 8, "foglio": "apres-piatti.jpg", "nota": "Porcellana col fondo chiuso e il filetto, würstel coi tagli, crauti a fili, senape. I canederli hanno ancora qualche faccetta e speck a triangolini."}
+  "après/piatto servito": {"prima": 2, "dopo": 8, "foglio": "apres-piatti.jpg", "nota": "Porcellana col fondo chiuso e il filetto, würstel coi tagli, crauti a fili, senape. I canederli hanno ancora qualche faccetta e speck a triangolini."},
+  "après/cassa del chiosco": {"prima": 4, "dopo": 9, "foglio": "apres-banco.jpg", "nota": "Fregi, medaglione, cassetto, manovella, importo leggibile dai due lati. I tasti sono ancora un po' sfaccettati dal lato dell'oste."},
+  "après/macchina del caffè": {"prima": 3, "dopo": 9, "foglio": "apres-banco.jpg", "nota": "Due gruppi coi portafiltri interi, griglia, manometro con le tacche, lance del vapore, tazzine col manico."}
 }
