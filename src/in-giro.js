@@ -16,6 +16,7 @@ import { SciLasciati, disteso } from './sci-lasciati.js'
 import { calpesta } from './sci-fisica.js'
 import { misto } from './posa-piedi.js'
 import { Sgancio } from './sgancio.js'
+import { fotografa, INDIETRO } from './attacco.js'
 import { dentro } from './sopravvivi.js'
 import { vivo } from './vivo.js'
 
@@ -43,13 +44,13 @@ export class InGiro {
     d.trick = null; d.uovo = 0; const K = (G.stacco = new Sgancio(1, d, () => this.lascia(K))); return true
   }
   lascia(K) {
-    const d = this.S.d, q = { x: d.x, z: d.z, rotta: d.rotta, tipo: K.tipo, lato: K.lato }; Object.assign(q, { id: this.addosso?.id ?? this.miei(q.tipo), mio: !this.addosso, furto: !!this.addosso, segnato: true, g: K.copia(this.scena) }); this.lasciati.lascia(q)
-    const a = Sgancio.accanto(q); d.x = a.x; d.z = a.z; this.P.scendi(a.rotta); this.P.yaw = q.rotta; this.P.scena = this.scena; if (this.scena.libera) this.scena.libera.azzera(); this.G.riposo = 2; vivo.manda('piedi', { giu: true, x: d.x, z: d.z }); return null
+    const d = this.S.d, q = { x: d.x, z: d.z, rotta: d.rotta, tipo: K.tipo, lato: K.lato }; const W = fotografa(this.scena.tu); Object.assign(q, { id: this.addosso?.id ?? this.miei(q.tipo), mio: !this.addosso, furto: !!this.addosso, segnato: true, g: K.copia(this.scena) }); this.lasciati.lascia(q)
+    const a = Sgancio.accanto(q); d.x = a.x; d.z = a.z; this.P.scendi(a.rotta); this.P.eredita(W, K.tipo); this.P.yaw = q.rotta; this.P.scena = this.scena; if (this.scena.libera) this.scena.libera.azzera(); this.G.riposo = 2; vivo.manda('piedi', { giu: true, x: d.x, z: d.z }); return null
   }
   miei(tipo) { const t = this.scena.tu; return tipo === 'tavola' ? t.capoTavola : t.attrezzi.id }
   /** Va da quegli sci, li mette uno accanto all'altro e li rimette. */
   monta(q) {
-    if (this.fase || this.P.porta) return; if (this.mano && this.mano.q !== q) this.posa(); this.pugni.azzera(); const C = this.C = q.paio.centro(), a = Sgancio.accanto({ ...q, ...C }); for (const p of q.paio.tutti) if (!p.mano) { p.vx = p.vz = p.w = 0 }
+    if (this.fase || this.P.porta) return; if (this.mano && this.mano.q !== q) this.posa(); this.pugni.azzera(); const C = this.C = q.paio.centro(); C.mezzo = q.paio.mezzo; const a = Sgancio.accanto({ ...q, ...C }); for (const p of q.paio.tutti) if (!p.mano) { p.vx = p.vz = p.w = 0 }
     this.P.porta = { ...a, fine: () => { if (!this.esiste(q)) return; if (q.paio.storti || this.mano) this.raddrizza(q, C); else this.rimette(q, C) } }
   }
   esiste(q) { return q === this.lasciati.miei || this.lasciati.altri.includes(q) }
@@ -64,8 +65,8 @@ export class InGiro {
   /** Giù dalla spalla: davanti ai piedi, o lanciato. */
   posa(forza = 0) { const m = this.mano; if (!m) return; this.mano = null; const d = this.P.d, p = m.p, s = Math.sin(d.rotta), c = -Math.cos(d.rotta); p.mano = false; p.rotta = d.rotta; p.x = d.x + s * 0.8 - c * 0.3; p.z = d.z + c * 0.8 + s * 0.3; p.alto = 1.1; p.vy = 0; p.vx = p.vz = 0; p.w = 0; p.colpo(this.P.vx + s * (0.4 + forza), this.P.vz + c * (0.4 + forza), p.x, p.z, 0.2 + forza * 0.45); p.w = forza ? tra(-2, 2) : 0; p.disegna(); this.lasciati.segna() }
   rimette(q, C) {
-    const d = this.S.d; if (!this.esiste(q)) return; this.mano = null; if (q.furto) this.indossa(q); else this.proprio(q); this.lasciati.togli(q); d.x = C.x; d.z = C.z; d.rotta = C.rotta; d.y = null; if (q.tipo === 'tavola') d.guardia = q.lato < 0 ? 'goofy' : 'regular'
-    this.P.nudo = null; this.P.spoglia(this.scena.tu, false); d.piedi = null; this.G.stacco = new Sgancio(-1, d, () => { this.P.monta(); vivo.manda('piedi', { giu: false, x: d.x, z: d.z }); return null }); this.P.attivo = false
+    const d = this.S.d; if (!this.esiste(q)) return; this.mano = null; if (q.furto) this.indossa(q); else this.proprio(q); this.lasciati.togli(q); const h = q.tipo === 'tavola' ? 0 : INDIETRO, aste = q.paio.aste.filter((a) => a.dritto && a.o.visible).map((a) => a.o); d.x = C.x - Math.sin(C.rotta) * h; d.z = C.z + Math.cos(C.rotta) * h; d.rotta = C.rotta; d.y = null; if (q.tipo === 'tavola') d.guardia = q.lato < 0 ? 'goofy' : 'regular'
+    this.P.nudo = null; this.P.spoglia(this.scena.tu, false); d.piedi = null; this.G.stacco = new Sgancio(-1, d, () => { this.P.monta(); vivo.manda('piedi', { giu: false, x: d.x, z: d.z }); return null }, { mezzo: C.mezzo, aste }); this.P.attivo = false
   }
   /** I tuoi: si torna a quelli dell'armadio. */
   proprio(q) { this.addosso = null; this.S.d.attrezzo = q.tipo; this.veste(q.tipo) }
@@ -151,7 +152,7 @@ export class InGiro {
     if (F.che === 'china') { if (F.t > 0.4) { F.p.mano = true; F.p.sveglio = false; this.mano = { q: F.q, p: F.p }; this.lasciati.segna(); this.fase = { che: 'su', t: 0 }; this.suona('legno', 0.4) } return } if (F.che === 'su') { if (F.t > 0.35) this.fase = null; return }
     if (F.che === 'raddrizza') {
       const P = F.q.paio; P.pezzi.forEach((p, i) => { const [x, z, r, h, l] = F.da[i], T = P.posto(i, F.C), k = liscio(0.18 + 0.1 * i, 0.62 + 0.1 * i, F.t); p.x = x + (T.x - x) * k; p.z = z + (T.z - z) * k; p.rotta = r + giro(T.rotta - r) * k; p.rolla = l * (1 - k); p.alto = h * (1 - k) + 0.13 * Math.sin(Math.PI * k) * (Math.hypot(T.x - x, T.z - z) > 0.06 || Math.abs(giro(T.rotta - r)) > 0.15 ? 1 : 0); p.disegna() })
-      if (F.t > 0.5) for (const a of P.aste) a.o.visible = false; if (F.t > 0.72 && !F.giu) { F.giu = true; this.suona('legno', 0.5); this.sbuffo(F.C.x, F.C.z, 8) } if (F.t > 0.95) { this.fase = null; this.rimette(F.q, F.C) } return
+      if (F.t > 0.5) for (const a of P.aste) if (!a.dritto) a.o.visible = false; if (F.t > 0.72 && !F.giu) { F.giu = true; this.suona('legno', 0.5); this.sbuffo(F.C.x, F.C.z, 8) } if (F.t > 0.95) { this.fase = null; this.rimette(F.q, F.C) } return
     }
     const q = F.q; if (F.che === 'tira') { const k = liscio(0.18, 0.8, F.t); if (!F.da) { F.da = q.g.position.clone(); F.fx = Math.sin(d.rotta); F.fz = -Math.cos(d.rotta) } q.g.position.y = F.da.y + 0.42 * k; q.g.position.x = F.da.x - F.fx * 0.2 * k; q.g.position.z = F.da.z - F.fz * 0.2 * k; q.g.rotation.x = 0.16 * Math.sin(F.t * 12) * (1 - k); if (F.t > 0.2 && !F.neve) { F.neve = true; this.sbuffo(q.x, q.z, 18) } if (F.t > 0.95) { this.lasciati.togli(q); const x = q.x - F.fx * 1.25, z = q.z - F.fz * 1.25, n = this.stendi(q.id, q.tipo, x, z, this.uscita(x, z, d.rotta + Math.PI / 2)); this.reato(q.x, q.z, 1); this.padrone(q); this.suona('posa', 0.8); this.fase = null; this.monta(n) } }
   }
