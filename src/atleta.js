@@ -2,6 +2,7 @@ import { caricaPezze, foderaAtleta } from './tute-dettagli.js'
 // Lo sciatore è una persona vera (modelli Microsoft Rocketbox, licenza MIT) vestita da sci.
 // Si muove sulle articolazioni calcolate dal tuo corpo: caviglie e mani arrivano esattamente lì.
 import * as THREE from 'three'
+import { LUCE_STOFFA, TUTA_RUVIDA } from './luce-stoffa.js'
 import { IMPUNTURE } from './tute-tessuto.js'
 import { giunti, ombraSnodata, snoda, torsione } from './giunti.js'
 import { insanguinabile, nuoveFerite } from './ferite.js'
@@ -291,7 +292,8 @@ float altezza_(vec3 d,float tipo){
             float g1=nuvola(vD.xyz*24.), g2=nuvola(vD.xyz*83.+3.), g3=nuvola(vD.xyz*260.+7.), quanta=coperta(vD,vNr,.6*g1+.4*g2,mis,mis2)*(1.-fodera); neve=smoothstep(-.09,.1,.34*g1+.36*g2+.3*g3+.1-.1*incavo-(.86-.54*quanta))*smoothstep(0.,.08,quanta); neve=max(neve,min(.62,quanta*.75)*smoothstep(.3,.8,.45*g3+.55*g2)); cc=mix(cc,vec3(.86,.9,.96)*(.8+.14*g2+.1*g3),neve*(.86+.1*uNeveG.y)); }
           #endif
           vec2 tr=floor(vec2(x+f,z)*520.); float grana=fract(sin(dot(tr,vec2(12.9,78.2)))*437.5);
-          cc*=.955+.09*grana*(1.-clamp(fwidth(x+f+z)*400.,0.,1.))+.045*clamp(fwidth(x+f+z)*400.,0.,1.);
+          float tramaVicino=1.-clamp(max(fwidth(x+f),fwidth(z))*400.,0.,1.);
+          cc*=1.+.09*(grana-.5)*tramaVicino;
           diffuseColor.rgb=gl_FrontFacing||collo>.5?cc:cP*.35; // il rovescio e' la fodera scura`)
         .replace('#include <normal_fragment_maps>', `
           { float tesa=1.-.55*clamp(uBusto.x,0.,1.)*giac*(1.-davanti)*busto; vec2 nxy=(nMappa.xy*2.-1.)*normalScale*tesa*(1.-.6*neve); // la schiena piegata tende la stoffa
@@ -301,19 +303,16 @@ float altezza_(vec3 d,float tipo){
             normal=normalize(abs(D)*normal-sign(D)*((pende.x+dFdx(alta-alta0))*r1+(pende.y+dFdy(alta-alta0))*r2));
             #endif
           }`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(.86,.66,giac),.82,clamp(carre*giac+para*pant+collo,0.,1.)),.95,fodera); roughnessFactor=mix(roughnessFactor,.45,clamp(liscio*giac+filetto*giac,0.,1.)); if(ruvidoPezza>0.) roughnessFactor=ruvidoPezza; roughnessFactor=mix(roughnessFactor,.95,neve);')
+        .replace('#include <common>', '#include <common>\n' + LUCE_STOFFA)
+        .replace('#include <roughnessmap_fragment>', TUTA_RUVIDA)
+        .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+          luceStoffa(reflectedLight,normal,vViewPosition,stoffa,roughnessFactor,mix(.32,.23,giac));`)
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nif(vPezza.x>=.125 && vPezza.x<.25) metalnessFactor=.67*(1.-neve);')
         .replace('#include <opaque_fragment>', `{ float acc = scelta<.5?0.: scelta<1.5?pant: scelta<2.5?giac+collo: scelta<3.5?0.: scelta<5.5?1.: scelta<6.5?pant*step(0.,x):pant*step(x,0.);
           float w=acc*tinta.a, b=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.); outgoingLight=mix(outgoingLight,tinta.rgb*(.35+dot(outgoingLight,vec3(.6))),w*.62)+tinta.rgb*b*w*1.3; }
-          float cielo=dot(normal,vec3(viewMatrix[1].x,viewMatrix[1].y,viewMatrix[1].z)); // quanto guarda in alto: in ombra è questo che disegna le pieghe
-          float vis=max(0.,dot(normal,normalize(vViewPosition)));
-          #if NUM_DIR_LIGHTS > 0
-          float giro=dot(normal,directionalLights[0].direction); // anche in ombra la luce gira attorno al corpo: scapole, reni e pieghe si leggono
-          outgoingLight*=mix(1.,.58+1.15*smoothstep(-1.,.15,giro),1.-smoothstep(0.,.35,giro)*.999);
-          #endif
-          outgoingLight*=(.7+.52*smoothstep(-.5,.7,cielo))*mix(.56,1.06,smoothstep(.05,.85,vis));          // il corpo e' tondo: la luce cala dove la stoffa gira via
-          outgoingLight+=(diffuseColor.rgb*.5+.05)*vec3(.42,.62,1.)*pow(1.-vis,3.)*smoothstep(-.2,.6,cielo)*.5; // e il cielo ne accende il bordo
-          outgoingLight+=diffuseColor.rgb*(.12+.2*max(0.,dot(normal,normalize(vViewPosition))))*(.6+.25*pant)*mix(.55,1.,incavo);
+          // Le pieghe profonde trattengono meno luce. Il resto segue
+          // la stessa esposizione del paesaggio, anche di notte.
+          outgoingLight*=mix(1.,mix(.89,1.,incavo),stoffa);
           #include <opaque_fragment>`)
     }
     const G = this.snodi = giunti(this.B, T.ossa); { const [S_, E_, W_] = G.uSnodi.value, e = E_.clone().sub(S_).normalize(), c = W_.clone().sub(E_).normalize(); c.addScaledVector(e, -c.dot(e)); const l = Math.sign(S_.x) || 1; incavo.set(c.x * l * 0.69 + c.y * 0.72, c.z).normalize() } // da che parte si piega il gomito, a riposo

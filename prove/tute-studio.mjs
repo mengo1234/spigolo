@@ -19,6 +19,7 @@ try {
     metti('ultra')
     const {Sciatore,posaIdeale}=await import('/src/sciatore.js')
     const {luceStudio}=await import('/prove/luce-studio.js')
+    const {CAPI}=await import('/src/trama.js')
     const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
     r.setSize(lato,Math.round(lato*1.16))
     r.toneMapping=T.ACESFilmicToneMapping
@@ -36,6 +37,7 @@ try {
     const c=new T.PerspectiveCamera(32,r.domElement.width/r.domElement.height,.03,32)
     const soggetti={}, piano={altezza:()=>0,normale:()=>new T.Vector3(0,1,0)}
     const viste={
+      soccorso:[[.56,1.42,-2.14],[0,1.08,-.04],13],
       petto:[[.27,1.35,-1.84],[0,1.13,-.04]],
       innevata:[[.27,1.35,-1.84],[0,1.13,-.04]],
       giacca:[[1.25,1.24,-1.12],[0,1.12,0]],
@@ -51,6 +53,8 @@ try {
       await sc.pronto
       if(!sc.gruppo.parent){sc.dettaglio(0);scena.add(sc.gruppo)}
       for(const o of Object.values(soggetti))o.gruppo.visible=o===sc
+      sc.atleta.colora(nome==='soccorso'?CAPI.tuta.find(c=>c.id==='soccorso').c:{})
+      sc.atleta.neve.value.set(0,0)
       const [da,a,angolo=0]=viste[nome]
       sc.applica({...posaIdeale(angolo),rotta:0}); sc.colloca(0,0,piano,0)
       // Campione di neve dopo una caduta sul fianco. La posa resta
