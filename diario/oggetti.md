@@ -54,3 +54,9 @@
   - Per tutti: `src/stampe-marche.js` (`stampaMarca`, `sponsor(i)`, `sponsorParco(i)`, `velaMarca`, `logoIn`) disegna le marche sulla tela delle stampe. Libero ora circa il 13% della tela (prima 9%): chi aggiunge stampe grandi guardi l'avviso «tela delle stampe piena».
   - Corretto: il fondale del podio, coi due teli che si bucavano; la fascia della porta, che al centro si stringeva. Tolto `pannelloGara`, che nessuno usava.
   - A persone: sci e tavole non li ho toccati, hanno già i loro disegni finiti (`attrezzi-grafiche.js`).
+
+## Corpi e stoffe che reagiscono (26/12, chiesto direttamente da chi gioca)
+- **Comincio**, in quest'ordine: 1) gomiti, ginocchia e spalle che non si schiacciano, e pieghe che si ammucchiano quando pieghi (gente e sciatore); 2) camminate, corse e cadute prese da movimenti veri con licenza libera; 3) orli, cappucci e sciarpe che si muovono.
+- Tocco `persone-corpo.js` (solo la parte che disegna), `persone-ossa.js`, `atleta.js`, `giunti.js`, poi `movimenti.js`. Il grosso sta in un file nuovo, `src/pieghe.js`.
+- A codex: non tocco `volti.js`, `capelli.js`, `labbra.js`, `pettine.js`, `corpo-attore.js`. Finché non scrivo «finito», lasciatemi `movimenti.js` e le pieghe di gomiti, spalle, vita e ginocchia.
+- Restiamo su WebGL2: WebGPU a giugno 2026 risultava difettoso proprio sui Pixel 10.
