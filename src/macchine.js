@@ -2,6 +2,7 @@
 // Ogni funzione è un generatore: costruisce attorno all'origine (il davanti guarda +z) e ogni tanto cede il passo, così si fa a fette mentre si scia.
 import { tipografia } from './sostanze.js'
 import { cerchio, targa } from './banco.js'
+import { logoIn, stampaMarca } from './stampe-marche.js'
 import { SCI, foglioAttrezzo, formaSci } from './attrezzi-grafiche.js'
 import { sceltaGente } from './attrezzi-gente.js'
 
@@ -16,7 +17,7 @@ const pericolo = () => T('triangolo', 64, 64, (x) => { x.fillStyle = '#d9a514'; 
 const manopole = () => T('quadro', 128, 176, (x) => { // la porta del quadro: spie, tasti, etichette
   x.fillStyle = '#d4d6d3'; x.fillRect(0, 0, 128, 176); x.fillStyle = '#15191e'; x.fillRect(14, 16, 100, 52); x.fillStyle = '#5fc7a4'; x.fillRect(20, 22, 88, 26); x.fillStyle = '#0c2b22'; x.font = font(20, 700); x.fillText('-6,4°  82%', 24, 42)
   for (const [i, c] of ['#1f9a4a', '#c22a22', '#d99a16'].entries()) { x.fillStyle = '#555b60'; x.beginPath(); x.arc(30 + i * 34, 92, 12, 0, 7); x.fill(); x.fillStyle = c; x.beginPath(); x.arc(30 + i * 34, 92, 9, 0, 7); x.fill() }
-  x.fillStyle = '#7b8084'; x.fillRect(16, 118, 96, 2); x.fillStyle = '#23282d'; x.font = font(15, 600); x.fillText('BRINA 60 · 400 V', 18, 138); x.fillText('Vorsicht · Attenzione', 18, 158, 96)
+  x.fillStyle = '#7b8084'; x.fillRect(16, 118, 96, 2); x.fillStyle = '#23282d'; x.font = font(15, 600); x.fillText('BUFERA 60 · 400 V', 18, 138); x.fillText('Vorsicht · Attenzione', 18, 158, 96)
 })
 
 /** Il piede comune di cannoni e lance: palo zincato, flangia bullonata, materasso allacciato, neve attorno. */
@@ -29,7 +30,7 @@ function piede(B, alto, colore) {
   B.con(colore, 'materasso', 0.35).griglia(B.tondo(40), B.grado > 1 ? 34 : 10, (u, v) => { const a = u * 2 * PI, R = r(a, v); return [Math.cos(a) * R, y0 + v * h, Math.sin(a) * R] }, { giro: true, rovescia: true, metri: [1.8, h] })
   B.tornio([[0.265, y0 + h - 0.004], [0.12, y0 + h - 0.012]], 24)
   if (B.grado) for (const v of CINGHIE) { B.con('#1b1d20', 'tessuto').tornio([[0.287, y0 + v * h - 0.022], [0.292, y0 + v * h - 0.02], [0.292, y0 + v * h + 0.02], [0.287, y0 + v * h + 0.022]], 28); B.con('#aeb4b8', 'alluminio').scatola([0.07, 0.055, 0.016], [0.11, y0 + v * h, 0.272], [0, 0.38, 0], 0.006) }
-  B.con('#ffffff', 'pvc', 0.2).etichetta(scritta('BRINA', 256, 72, colore, '#f1f2ee', { corsivo: true }), 0.306, -0.62, 0.62, 1.22, 1.52)
+  B.con('#ffffff', 'pvc', 0.2).etichetta(stampaMarca('bufera', 256, 72, { fondo: colore, colore: '#f1f2ee', filo: '#8fe3ff' }), 0.306, -0.62, 0.62, 1.22, 1.52)
   B.cumulo(0, 0, 0.95, 0.17, 0.27, 2.2, 4)
 }
 
@@ -64,7 +65,7 @@ export function* ventola(B) {
     B.con(NERO, 'vernice', 0.3).scatola([0.44, 0.24, 0.52], [0, -0.66, -0.36], null, 0.03); if (B.grado > 1) for (let k = 0; k < 9; k++) B.scatola([0.46, 0.2, 0.012], [0, -0.66, -0.56 + k * 0.05], null, 0.003)
     B.con('#a9afb4', 'alluminio').curvo([[-0.3, 0.1, -0.86], [-0.34, 0.1, -1.05], [0.34, 0.1, -1.05], [0.3, 0.1, -0.86]].map(([x, y, z]) => [x * 1.5, y, z]), 0.016, 7)
     // il nome sui fianchi e il faro da lavoro
-    const nome = scritta('BRINA 60', 320, 80, GIALLO, '#17233a', { corsivo: true }); B.con('#ffffff', 'vernice'); for (const l of [-1, 1]) B.qui([0, 0, 0], [PI / 2, 0, 0], () => B.griglia(8, 2, (u, v) => { const t = l > 0 ? 1 - v : v, z = l > 0 ? 0.44 - u * 0.62 : -0.18 + u * 0.62, R = 0.4835 + (0.5 - z) * 0.071 + 0.003, a = l * (PI / 2) + (0.5 - t) * 0.42; return [Math.sin(a) * R, z, Math.cos(a) * R] }, { zona: nome, rovescia: false }))
+    const nome = stampaMarca('bufera', 320, 80, { fondo: GIALLO, colore: '#17233a', filo: '#fff7df' }); B.con('#ffffff', 'vernice'); for (const l of [-1, 1]) B.qui([0, 0, 0], [PI / 2, 0, 0], () => B.griglia(8, 2, (u, v) => { const t = l > 0 ? 1 - v : v, z = l > 0 ? 0.44 - u * 0.62 : -0.18 + u * 0.62, R = 0.4835 + (0.5 - z) * 0.071 + 0.003, a = l * (PI / 2) + (0.5 - t) * 0.42; return [Math.sin(a) * R, z, Math.cos(a) * R] }, { zona: nome, rovescia: false }))
     B.con(NERO, 'vernice', 0.6).scatola([0.16, 0.1, 0.07], [0.2, 0.62, 0.42], [-0.1, 0, 0], 0.014); B.con('#e9edf0', 'vetro').scatola([0.135, 0.075, 0.01], [0.2, 0.62, 0.458], [-0.1, 0, 0], 0.003)
     B.con('#eef2f9', 'neve').griglia(12, 18, (u, v) => { const z = -0.8 + v * 1.36, a = (u - 0.5) * 1.75 * (0.8 + 0.2 * Math.sin(v * 9 + 1)), k = Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2)) * Math.sqrt(Math.max(0, 1 - Math.max(0, Math.abs(2 * v - 1) - 0.75) ** 2 * 16)), R = 0.518 + (z < -0.6 ? (-0.6 - z) * 0.22 : (0.2 - Math.max(0.0, z)) * 0.06) + 0.082 * k * (0.85 + 0.2 * Math.sin(z * 6 + a * 3)); return [Math.sin(a) * R, Math.cos(a) * R, z] }, { metri: [0.9, 1.4], rovescia: true })
   }); yield
@@ -213,10 +214,10 @@ export function* motoslitta(B, tinta = '#b8281c') {
   const nudo = (h, t, l) => { const v = (k, P) => (k < 0 ? (P === PX ? -P[1](t) : P[1](t)) : k === 0 && P === PX ? 0 : P[Math.min(4, k)](t)), q = Math.min(3.9999, h * 4), i = Math.floor(q), f = q - i, c = (P) => { const [A, C, D, E] = [i - 1, i, i + 1, i + 2].map((k) => v(k, P)); return C + 0.5 * f * (D - A + f * (2 * A - 5 * C + 4 * D - E + f * (3 * (C - D) + E - A))) }; return [l * c(PX), c(PY), Zc(t)] }
   const morbida = (x, a, b) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x) }, presa = (h, t) => morbida(h, 0.60, 0.67) * morbida(-h, -0.92, -0.85) * morbida(t, 0.31, 0.35) * morbida(-t, -0.56, -0.50)
   const pelle = (h, t, l, f = 0) => { const p = nudo(h, t, l), e = 0.012, a1 = nudo(Math.min(1, h + e), t, l), a0 = nudo(Math.max(-0.02, h - e), t, l), b1 = nudo(h, Math.min(1, t + e), l), b0 = nudo(h, Math.max(0, t - e), l), U = a1.map((x, i) => x - a0[i]), V = b1.map((x, i) => x - b0[i]); let n = [U[1] * V[2] - U[2] * V[1], U[2] * V[0] - U[0] * V[2], U[0] * V[1] - U[1] * V[0]]; const L = Math.hypot(...n) * -l || 1; n = n.map((x) => x / L); const k = f + 0.013 * Math.exp(-(((h - 0.5) / 0.045) ** 2)) * morbida(t, 0, 0.1) + 0.010 * Math.exp(-(((h - 0.17) / 0.06) ** 2)) * morbida(t, 0.05, 0.3) - 0.032 * presa(h, t); return p.map((x, i) => x + n[i] * k) }
-  const livrea = (l) => T('motoPelle' + l, 290, 172, (x) => { x.scale(290 / 420, 172 / 250) // sinistra = verso la sella, giù = verso la vasca
+  const livrea = (l) => T('motoPelle' + l, 336, 200, (x) => { x.scale(0.8, 0.8) // sinistra = verso la sella, giù = verso la vasca
     x.fillStyle = tinta; x.fillRect(0, 0, 420, 250); const g = x.createLinearGradient(0, 0, 0, 250); g.addColorStop(0, 'rgba(255,255,255,.06)'); g.addColorStop(1, 'rgba(0,0,0,.18)'); x.fillStyle = g; x.fillRect(0, 0, 420, 250)
     x.fillStyle = '#ece9df'; x.beginPath(); x.moveTo(0, 136); x.lineTo(250, 138); x.lineTo(420, 122); x.lineTo(420, 130); x.lineTo(262, 156); x.lineTo(0, 158); x.fill(); x.fillStyle = '#17191c'; x.beginPath(); x.moveTo(0, 163); x.lineTo(264, 161); x.lineTo(420, 134); x.lineTo(420, 138); x.lineTo(272, 168); x.lineTo(0, 170); x.fill()
-    x.beginPath(); x.moveTo(0, 250); x.lineTo(0, 236); x.lineTo(300, 230); x.lineTo(420, 214); x.lineTo(420, 250); x.fill(); x.fillStyle = '#ece9df'; x.beginPath(); x.ellipse(64, 201, 25, 27, 0, 0, 7); x.fill(); x.fillStyle = '#17233a'; x.font = font(44, 800, true); x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(62, 203); x.scale(-l, 1); x.fillText('4', 0, 0); x.restore()
+    x.beginPath(); x.moveTo(0, 250); x.lineTo(0, 236); x.lineTo(300, 230); x.lineTo(420, 214); x.lineTo(420, 250); x.fill(); x.fillStyle = '#ece9df'; x.beginPath(); x.ellipse(64, 201, 25, 27, 0, 0, 7); x.fill(); x.fillStyle = '#17233a'; x.font = font(44, 800, true); x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(62, 203); x.scale(-l, 1); x.fillText('4', 0, 0); x.restore(); x.save(); x.translate(218, 100); x.scale(-l, 1); logoIn(x, 'lumacone', 0, 0, 200, 46, { colore: '#ece9df', fondo: tinta, taglio: false }); x.restore()
     x.fillStyle = 'rgba(30,20,18,.5)'; for (let i = 0; i < 60; i++) { const c = (k) => { const v = Math.sin(i * 12.9 + k * 78.2) * 43758.5; return v - Math.floor(v) }; x.fillRect(260 + c(1) * 160, 130 + c(2) * 110, 1 + 2 * c(3), 1 + c(4)) } })
   const nh = G2 ? 34 : G ? 11 : 7, nt = G2 ? 40 : G ? 13 : 7; for (const l of [-1, 1]) B.con('#ffffff', 'vernice', 0.5).griglia(nh, nt, (u, v) => pelle(u, v, l), { rovescia: l > 0, uv: (u, v) => [u * 0.9, v * 1.3], zona: livrea(l), stampa: (u, v) => [v, 1 - u] })
   // il muso: la bocca nera con le alette, chiusa dentro un labbro del colore del cofano
@@ -349,6 +350,6 @@ export function* webcam(B) {
   B.con('#8b9297', 'zinco'); for (const x of [-0.16, 0.16]) B.tubo([[x, 3.24, -0.09], [x * 0.35, 3.05, -0.03]], 0.011, 7); B.fascetta(3.05, 0.045).fascetta(3.24, 0.045);
   B.qui([0, 3.15, -0.18], [-0.95, PI, 0], () => { B.con('#8b9297', 'alluminio', 0.5).scatola([0.62, 0.44, 0.03], [0, 0, 0], null, 0.004); B.con('#141f38', 'vetro', 0.2).scatola([0.59, 0.41, 0.004], [0, 0, 0.016], null, 0.001); if (B.grado > 1) { B.con('#9aa1a6', 'alluminio'); for (let k = -2; k <= 2; k++) B.scatola([0.003, 0.41, 0.002], [k * 0.1, 0, 0.0185], null, 0); for (const k of [-1, 0, 1]) B.scatola([0.59, 0.003, 0.002], [0, k * 0.1, 0.0185], null, 0) } })
   B.con('#17191b', 'gomma').curvo([[0.05, 2.1, -0.1], [0.055, 1.2, -0.03], [0.055, 0, -0.03]], 0.01, 5).curvo([[0.04, 2.5, -0.12], [0.055, 3, -0.03], [0.03, 3.7, 0.05], [0, 3.7, 0.18]], 0.008, 5)
-  B.con('#ffffff', 'vernice').scatola([0.24, 0.2, 0.004], [0, 1.62, 0.05], null, 0.001, { davanti: T('webcam', 192, 160, (x) => { x.fillStyle = '#f0f1ee'; x.fillRect(0, 0, 192, 160); x.fillStyle = '#1c3f78'; x.fillRect(0, 0, 192, 46); x.fillStyle = '#fff'; x.font = font(32); x.textAlign = 'center'; x.fillText('WEBCAM', 96, 34); x.fillStyle = '#20262d'; x.font = font(22, 600); x.fillText('Area videoripresa', 96, 84, 176); x.fillText('Videoüberwachung', 96, 114, 176); x.font = font(17, 500); x.fillText('Racines-Giovo · Ratschings-Jaufen', 96, 144, 176) }) }); B.fascetta(1.62, 0.045)
+  B.con('#ffffff', 'vernice').scatola([0.24, 0.2, 0.004], [0, 1.62, 0.05], null, 0.001, { davanti: T('webcam', 192, 160, (x) => { x.fillStyle = '#f0f1ee'; x.fillRect(0, 0, 192, 160); x.fillStyle = '#1c3f78'; x.fillRect(0, 0, 192, 46); x.fillStyle = '#fff'; x.font = font(32); x.textAlign = 'center'; x.fillText('WEBCAM', 96, 34); x.fillStyle = '#20262d'; x.font = font(22, 600); x.fillText('Area videoripresa', 96, 84, 176); x.fillText('Videoüberwachung', 96, 114, 176); x.font = font(17, 500); logoIn(x, 'vadopiano', 96, 141, 150, 26, { colore: '#20262d', filo: '#f0f1ee' }) }) }); B.fascetta(1.62, 0.045)
   B.cumulo(0, 0, 0.42, 0.1, 0.05)
 }
