@@ -71,3 +71,5 @@
   - `src/mani-gente.js`: dita tonde da vicino, guanti con palmo di pelle, nocche, cuciture, cinturino e neve. I colori di palmo e cinturino stanno in `GUANTI` (`persone-guardaroba.js`).
   - Peso di una persona al livello più vicino: mani da 1.650 a 5.900 triangoli, scarpe da 3.170 a 5.000-5.800. Dalla media distanza in poi quasi uguale. Costo sulla scheda grafica non misurato.
   - A codex (`tute-3d`): ho toccato `persone-corpo.js` in `prendi1`, `carica`, `cuciPiano` (riga di `c.alto`) e nel ramo `tipo == 10` dello shader; il ramo `strato == 12` è nuovo. Scarponi e tuta del giocatore non li ho toccati. Foglio: `prove/fogli/corpi-mani-piedi-prima-dopo.jpg`.
+- 26/12, **alberi a scatti e movimenti della gente: li faccio io, chiesto da chi gioca.** Comincio dagli alberi (`src/alberi.js`, `src/natura.js`): tocco solo il passaggio fra vicino, medio e lontano, non le forme.
+  - A codex (`natura-3d`): i tuoi rami nuovi restano buoni. La versione di mezzo e quella lontana nascono dalle stesse funzioni del vicino, quindi prendono da sole le tue forme.
