@@ -55,9 +55,9 @@ export class Spruzzi {
     g.setAttribute('altro', new THREE.InterleavedBufferAttribute(this.buf, 3, 8)) // seme, tipo, quota della neve
     g.instanceCount = 0
     const m = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, uniforms: { mappa: { value: (forma ??= atlante()) }, uSole: { value: sole }, uEroe: { value: new THREE.Vector3(0, -1e6, 0) } },
+      transparent: true, depthWrite: false, uniforms: { mappa: { value: (forma ??= atlante()) }, uSole: { value: sole }, uEroe: { value: new THREE.Vector3(0, -1e6, 0) }, uAvanti: { value: 0 } },
       vertexShader: /* glsl */`
-      attribute vec4 centro, moto; attribute vec3 altro; uniform vec3 uSole, uEroe;
+      attribute vec4 centro, moto; attribute vec3 altro; uniform vec3 uSole, uEroe; uniform float uAvanti;
       varying vec2 vUv, vGiro, vCella; varying float vA, vH, vContro, vTipo; varying vec3 vL;
       void main(){
         vec4 mv=viewMatrix*vec4(centro.xyz,1.); float d=max(.05,-mv.z), tipo=altro.y, seme=altro.x;
@@ -75,10 +75,11 @@ export class Spruzzi {
         vL=normalize(mat3(viewMatrix)*uSole);
         vContro=pow(max(0.,dot(normalize(centro.xyz-cameraPosition),uSole)),5.);
         gl_Position=projectionMatrix*(mv+vec4(o*step(.025,vA),0.,0.)); // quello che non si vedrebbe non si disegna affatto
+        if(uAvanti>0.){ vec4 q=projectionMatrix*vec4(mv.xy,mv.z+min(uAvanti,d*.5),1.); gl_Position.z=q.z/q.w*gl_Position.w; } // la polvere della valanga: esce dal muro invece di restarci chiusa dentro
       }`,
       fragmentShader: /* glsl */`
       ${GLSL_ARIA}
-      uniform vec3 uScuro; uniform sampler2D mappa; varying vec2 vUv, vGiro, vCella; varying float vA, vH, vContro, vTipo; varying vec3 vL;
+      uniform vec3 uScuro; uniform float uAvanti; uniform sampler2D mappa; varying vec2 vUv, vGiro, vCella; varying float vA, vH, vContro, vTipo; varying vec3 vL;
       void main(){
         vec4 t=texture2D(mappa,(vCella+vUv*.984+.008)*.5);
         float a=t.a*vA*smoothstep(-.06,.2,vH+.05); if(a<.012) discard; // si spegne dove tocca la neve, senza tagli netti
@@ -87,6 +88,7 @@ export class Spruzzi {
         float luce=clamp(dot(n,vL)*.62+.52,0.,1.);
         vec3 c=mix(vec3(.66,.74,.91), vec3(1.,.985,.955), luce);
         if(vTipo<.5) c=mix(c,vec3(.93,.95,1.),.2);
+        if(uAvanti>0.) c=mix(vec3(.75,.82,.94),vec3(1.,.985,.955),luce)+vec3(.1,.08,.05)*vContro; else // tante nuvole una sull'altra: niente bordi accesi, farebbero una ragnatela
         c+=vec3(1.,.86,.62)*vContro*(1.-t.a*.6)*.55; // controsole la polvere si accende
         gl_FragColor=vec4(ariaNeve(c*uScuro),a);
       }`,

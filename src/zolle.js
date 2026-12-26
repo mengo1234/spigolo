@@ -24,7 +24,7 @@ export function pezzo(seme = 1, fine = 3) {
 }
 /** La neve delle zolle: bianca al sole, azzurra sotto, granulosa da vicino e sbriciolata sul bordo; di notte buia come il resto. */
 export function materiaZolle() {
-  const m = new THREE.MeshStandardMaterial({ color: 0xf3f7fd, roughness: 1, metalness: 0, envMapIntensity: 1, emissive: 0x2c4468, emissiveIntensity: 0.28 })
+  const m = new THREE.MeshStandardMaterial({ color: 0xf3f7fd, roughness: 1, metalness: 0, envMapIntensity: 1, emissive: 0x2c4468, emissiveIntensity: 0.42 })
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGrana; varying mat3 vGiro;').replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
@@ -83,7 +83,7 @@ export class Zolle {
         }
         A.set(s[k + 9], s[k + 10], s[k + 11]); const w = A.length(); Q.fromArray(this.q, i * 4); if (w > 0.01) { QG.setFromAxisAngle(A.divideScalar(w), Math.min(w * h, 1.2)); Q.premultiply(QG); Q.toArray(this.q, i * 4) }
       } else Q.fromArray(this.q, i * 4)
-      const E = this.occhio, vede = E && r > 0.25 ? limita((Math.hypot(s[k] - E.x, s[k + 1] - E.y, s[k + 2] - E.z) - r - 0.8) / 2.4, 0, 1) : 1, via = limita(resta / 1.6, 0, 1) * vede, piu = limita(eta / 0.05, 0.3, 1); if (!vede) continue // niente macigni davanti agli occhi
+      const E = this.occhio, vede = E && r > 0.25 ? limita((Math.hypot(s[k] - E.x, s[k + 1] - E.y, s[k + 2] - E.z) - r - 1.7) / 2.6, 0, 1) : 1, via = limita(resta / 1.6, 0, 1) * vede, piu = limita(eta / 0.05, 0.3, 1); if (!vede) continue // niente macigni davanti agli occhi
       P.set(s[k], s[k + 1] - (1 - via) * r * 1.3, s[k + 2]); S.setScalar(r * piu * (0.55 + 0.45 * via) * Math.min(1, vede * 2)); this.m.setMatrixAt(c++, M.compose(P, Q, S))
     }
     this.vive = ultima; this.m.count = c; const b = this.m.instanceMatrix; b.clearUpdateRanges(); if (c) { b.addUpdateRange(0, c * 16); b.needsUpdate = true }
