@@ -50,4 +50,6 @@
 - **Troppo veloci**: `controllo.js` fa crescere lo sbilanciamento, le lamine tengono meno, il corpo barcolla, la leva vibra; insistendo si cade.
 - **Chi aspetta** lo fa dove si aspetta davvero (incroci, sotto un muro, arrivi, rifugi, bordo) e ne parla.
 - Corretti: chi scende sul toboga del soccorso scattava avanti e indietro oltre i 60 m; appena scesi si calciavano via i propri sci; le scie una sull'altra diventavano sempre più blu.
+- **Ogni pista le sue** (`usoPiste` in `gobbe.js`): conta quanto è ripida, il colore e quanta gente ci passa; i pezzi con lo stesso nome valgono come una pista sola. Nera Rinneralm Profi 1,45, rosse battute circa 1, blu 0,2–0,45, collegamenti 0,1–0,25. Una carta ogni 20 m (`battuta(x, z)`, `uUso`) vale per terreno, sci e disegno da lontano.
+- Da lontano le gobbe sono sparse e irregolari, niente righe. Camminando sui propri sci si spostano di un palmo; di corsa volano via.
 - Prove: `gobbe.mjs`, `controllo.mjs`, `gobbe-gioco.mjs cartella ore [sci|tavola]`, `gente-scende.mjs`.
