@@ -14,6 +14,7 @@ import { geometriaGente, materiaGente, sceltaGente } from './attrezzi-gente.js'
 import { geometriaBastone } from './attacchi.js'
 import { casco, occhiali } from './caschi.js'
 import { misuraCapo } from './persone.js'
+import { smorfia, vivacizza } from './scontro-conti.js'
 import { POSTI_ATLANTE } from './marche.js'
 import { BARBE, CHIOME } from './capelli.js'
 
@@ -62,9 +63,9 @@ export class CorpiVeri {
   lascia(n) { const o = n.ossuto; if (!o) return; o.g.visible = false; o.g.removeFromParent(); o.mix = 0; o.carne.lava(); this.liberi.push(o); n.ossuto = null; n.maglie[0].parent.visible = true }
   /** A ogni quadro, per chi è vicino. n: { corpo, maglie } di gente-pista; w: i pesi delle mosse. */
   veste(n, chi, w, dist, dt) {
-    this.conta(); if (dist > 34 || (!n.ossuto && this.usati >= VICINI + 2)) { if (n.ossuto) { n.ossuto.mix -= dt * 5; if (n.ossuto.mix <= 0 || dist > 60) return this.lascia(n) } else return } else if (!n.ossuto) { if (dist > 28) return; const o = this.chiedi(chi.nome, chi); if (!o) return; n.ossuto = o; o.mix = 0; n.corpo.add(o.g); chi.tingi?.(o); o.nato = true } else n.ossuto.mix = Math.min(1, n.ossuto.mix + dt * 5)
+    this.conta(); if (dist > 34 || (!n.ossuto && this.usati >= VICINI + 2)) { if (n.ossuto) { n.ossuto.mix -= dt * 5; if (n.ossuto.mix <= 0 || dist > 60) return this.lascia(n) } else return } else if (!n.ossuto) { if (dist > 28) return; const o = this.chiedi(chi.nome, chi); if (!o) return; n.ossuto = o; o.mix = n.corpoVero ? 1 : 0; n.corpo.add(o.g); chi.tingi?.(o); o.nato = true } else n.ossuto.mix = Math.min(1, n.ossuto.mix + dt * 5)
     const o = n.ossuto, L = dist < (o.L ? 6.5 : 7.5) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV; o.L = L; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = o.mix; D[k + 3] = 1; o.maglie[0].visible = !L; o.maglie[1].visible = !!L; n.maglie[0].parent.visible = o.mix < 1; const cose = o.mix > 0.5; for (const m of [...o.sci, ...o.aste]) m.visible = cose; if (n.azione?.perso) { o.sci[0].visible &&= !n.azione.perso.sci; o.aste[1].visible &&= !n.azione.perso.asta } /* volati via nell'urto: src/urti.js */ if (o.caschi) o.caschi.forEach((c, i) => { c.visible = cose && i === L && n.azione?.perso?.casco !== 'via' })
-    this.posa(o, w, chi); if (n.azione?.perso?.casco === 'vuole' && o.caschi && o.mix > 0.9) this.saltaCasco(n, o, L)
+    o.az = n.azione; this.posa(o, w, chi); if (n.azione?.perso?.casco === 'vuole' && o.caschi && o.mix > 0.9) this.saltaCasco(n, o, L)
     if (o.nato) { o.nato = false; this.eredita(n, o) }
   }
   /** La testa batte e il casco parte (casco-via.js); torna quando si rialza. */
@@ -88,6 +89,7 @@ export class CorpiVeri {
   }
   posa(o, w, chi = {}) {
     const X = o.X, F = o.mosse, P = o.P, k = P.scala, I = K.INDICE; let s = 1; for (let i = 1; i < w.length; i++) s -= w[i]; for (let j = 0; j < N; j++) X[j] = F[0][j] * s; for (let i = 1; i < w.length; i++) if (w[i] > 0.003 || w[i] < -0.003) { const f = F[i], u = w[i]; if (f) for (let j = 0; j < N; j++) X[j] += f[j] * u }
+    vivacizza(X, o.az)
     P.azzera(); su.fromArray(X, 3).normalize(); fr.fromArray(X, 6); fr.addScaledVector(su, -fr.dot(su)).normalize(); sx.crossVectors(su, fr); base(qT, sx, su, fr); ab.fromArray(X, 71); ab.addScaledVector(su, -ab.dot(su)).normalize(); base(qB, ab, su, a.crossVectors(ab, su)); qP.copy(qB).slerp(qT, 0.3)
     P.avanti(); for (const [n, u] of [['Pelvis', 0], ['Spine', 0.25], ['Spine1', 0.65], ['Spine2', 1]]) fissa(P, I[n], q.copy(qP).slerp(qT, u)); q.fromArray(X, 41).normalize(); fissa(P, I.Neck, qB.copy(qT).slerp(q, 0.5)); fissa(P, I.Head, q)
     // il bacino va dove dice la mossa, ma scende se le gambe non arrivano ai piedi
@@ -101,7 +103,7 @@ export class CorpiVeri {
       const f = c.copy(m).sub(g).normalize(), tiene = X[74 + i], v = f.dot(su), z = Math.abs(v); t.copy(su).multiplyScalar(1 - z).addScaledVector(v > 0 ? sx : fr, z * (v > 0 ? -S : 1)); if (tiene > 0.02) t.lerp(b.set(-X[65 + i * 3], -X[66 + i * 3], -X[67 + i * 3]), tiene)
       t.addScaledVector(f, -t.dot(f)).normalize(); b.crossVectors(f, t).multiplyScalar(S); P.palmo(l, f.x, f.y, f.z, b.x, b.y, b.z); const pugno = Math.max(tiene, chi.pugno ?? 0); P.dita(l, 0.22 + 0.66 * pugno, 0.2 + 0.4 * pugno)
     }
-    P.viso(chi.viso ?? {}); P.avanti(); P.marcia(o.g); P.scrivi(o.riga)
+    P.viso(o.az?.urto ? smorfia(o.az) : chi.viso ?? {}); P.avanti(); P.marcia(o.g); P.scrivi(o.riga)
     for (let i = 0; i < 2; i++) { const e = o.sci[i]; e.quaternion.fromArray(X, 51 + i * 4).normalize(); e.position.set(0, 0, AVANTI).applyQuaternion(e.quaternion); e.position.x += X[45 + i * 3]; e.position.y += X[46 + i * 3]; e.position.z += X[47 + i * 3]; const d = o.aste[i]; P.punto(a, I[(i ? 'R' : 'L') + '_Hand'], 0, 0, 0); b.fromArray(X, 65 + i * 3).normalize(); d.quaternion.setFromUnitVectors(c.set(0, -1, 0), b); d.position.fromArray(X, 59 + i * 3); if (X[74 + i] > 0.5) { P.punto(t, I[(i ? 'R' : 'L') + '_Finger2'], 0, 0, 0); d.position.set(a.x, a.y, a.z).lerp(t, 0.9); c.fromArray(X, 59 + i * 3); d.position.lerp(c, 1 - X[74 + i]) } }
     if (o.caschi) { const h2 = I.Head, [alto, largo] = o.misura, c = o.caschi[o.L]; P.punto(a, h2, 0, alto + 0.004, 0.01 * largo - 0.004); c.position.copy(a); c.quaternion.fromArray(P.R, h2 * 4).multiply(MEZZO); c.scale.setScalar(largo * k) }
   }

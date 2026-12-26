@@ -3,6 +3,7 @@
 // Tutto a numero chiuso: le più vecchie lasciano il posto alle nuove. Si spegne dal menu.
 import * as THREE from 'three'
 import { doveOra, tocca } from './ferite.js'
+import { INDICE } from './persone-corpo.js'
 
 const QUANTE = 200, GOCCE = 110, a = (l) => l[Math.random() * l.length | 0], fra = (x, y) => x + Math.random() * (y - x)
 export const DISEGNI = { pozza: 0, spruzzo: 1, strisciata: 2, gocce: 3, nebbia: 4, mano: 5, fila: 6 }
@@ -70,6 +71,10 @@ export class Sangue {
   }
 
   // ───────── Addosso
+  /** Un punto del viso, a caso: il naso, il labbro, lo zigomo: sotto la maschera, dove si vede. P: la posa, M: dove sta il corpo. */
+  alViso(P, M, o) { const [x, y, z] = [[0, 0.03, 0.13], [0, 0.03, 0.13], [0.03, -0.01, 0.11], [-0.03, -0.01, 0.11], [0.055, 0.02, 0.08]][Math.random() * 5 | 0]; P.punto(o, INDICE.Head, x, y, z); return o.applyMatrix4(M) }
+  /** Una sbucciatura sulla pelle vera, nel punto più vicino a `q` (mondo): poco sangue, che cola. */
+  sbuccia(carne, q, raggio = 0.045, cola = 0.14) { const T = carne?.vicino?.(q); if (!T) return null; this.segna(carne, T.p, raggio, 0, cola); return { parte: T.parte, f: { m: carne, g: T.g, i: T.i, j: -1 } } }
   /** Trova dove passa il colpo e macchia lì (e dove esce). Torna { parte, f } — f si dà a `dove`. */
   ferisci(maglia, o, dir, { raggio = 0.1, esce = true, cola = 0.3 } = {}) {
     const T = maglia.tocca ? maglia.tocca(o, dir) : tocca(maglia, o, dir); if (!T) return null; const R = raggio * (T.parte === 'braccio' ? 0.62 : T.parte === 'testa' ? 0.7 : T.parte === 'gamba' ? 0.85 : 1), giu = cola * (T.parte === 'gamba' ? 1.2 : T.parte === 'braccio' ? 0.5 : 1)

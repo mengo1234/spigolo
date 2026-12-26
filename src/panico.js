@@ -6,9 +6,11 @@ import { corpoDi, mosseSpavento, mosseSpaventoTavola, P, preparaFigure, QUANTE }
 import { dice } from './gente-pista.js'
 import { limita } from './corpo.js'
 import { officina as O } from './folla.js'
+import { daSpinta } from './scontro-conti.js'
 
 const caso = (a, b) => a + Math.random() * (b - a), uno = (l) => l[Math.random() * l.length | 0], liscio = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, verso = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
 const GRIDA = ['Aiuto!', 'Ha un fucile!', 'Scappate!', 'Oddio!', 'Via, via!', 'Sparano!'], FILMA = ['Ma stai vedendo?!', 'Lo sto filmando!', 'Non ci credo…'], CHIAMA = ['Pronto? Carabinieri?', 'Venite subito!', 'C’è uno che spara!'], MALE = ['Ahi! La gamba!', 'Mi ha preso!', 'Ahia…', 'Un medico!'], RESA = ['Non sparare!', 'Ti prego, no!']
+const DOLE = { gamba: ['Ahi! La gamba!', 'Il ginocchio!'], schiena: ['La schiena…', 'Ahi, la schiena!'], costole: ['Ahi! Le costole!', 'Non respiro…'], spalla: ['La spalla!', 'Ahia, la spalla!'], testa: ['La testa…', 'Che botta…'], polso: ['Il polso!', 'Ahi! La mano!'] }, SGRIDA = ['Ma sei matto?!', 'Guarda dove vai!', 'Ma ce li hai gli occhi?', 'Vai piano!', 'Bravo, complimenti!'], SOCCORSO = ['Aiuto…', 'Mi dai una mano?', 'Chiama il soccorso!', 'Non riesco ad alzarmi…']
 /** Dove una caduta va a finire: tre fotogrammi e quanto durano. */
 const CADUTE = { indietro: [P.indietro, P.voloI, P.supino, P.supinoB], avanti: [P.avanti, P.voloA, P.prono, P.pronoB], fianco: [P.cede, P.fianco, P.fianco, P.fiancoB] }, TEMPI = [0.09, 0.34, 0.62]
 
@@ -26,11 +28,11 @@ export function slitta(q, dt, altezza) {
 export class Panico {
   constructor({ azione, gente, mondo, sangue, suoni }) {
     Object.assign(this, { az: azione, gente, M: mondo, sangue, suoni, t: 0, livello: 0, forme: new Map(), attesi: [], colpiti: 0, sporchi: new Set(), persi: [] })
-    if (!gente) return
+    if (!gente) return; gente.corpi.salta = (n, o, L) => this.az.veri.saltaCasco(n, { caschi: o.teste }, L)
     gente.azione = (n, dt, d, dist) => this.vive(n, dt, d, dist); gente.forme = { paura: { get: (k) => this.forme.get(k) } }
     // finché c'è paura i bambini e la scuola di sci non si fanno vedere
     const semina = gente.semina.bind(gente), scuola = gente.scuola.bind(gente); gente.semina = (n, ...r) => (this.nonDaBambini && protetto(n) ? false : semina(n, ...r)); gente.scuola = (...r) => { if (!this.nonDaBambini) scuola(...r) }
-    const parte = gente.parte.bind(gente); gente.parte = (n, ...r) => { parte(n, ...r); if (this.sporchi.delete(n)) this.sangue.pulisci(n.maglie[0]) }
+    const parte = gente.parte.bind(gente); gente.parte = (n, ...r) => { parte(n, ...r); if (this.sporchi.delete(n)) this.sangue.pulisci(n.maglie[0]); const o = n.corpoVero ?? this.gente.corpi?.pronti.get(n); if (n.maglie[0].material) o?.carne?.lava() }
   }
   /** Finché si è sparato da poco o ci sono i carabinieri in giro, qui bambini e scuola non ci vengono. */
   get nonDaBambini() { return this.livello > 0.02 || this.t - (this.ultimo ?? -99) < 60 || this.az.carabinieri.caccia.stelle > 0 }
@@ -59,9 +61,20 @@ export class Panico {
     if (nuova) { G.vestiForma(n, 'paura'); a.w.fill(0); a.w[fermo ? P.fermo : P.sci] = 1 } n.giu = 0; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0)
     if (['urla', 'accuccia', 'maniSu', 'filma', 'telefona'].includes(fa) || (fa === 'fugge' && a.stile === 1)) this.lascia(n) // i bastoni cadono
     if (fa === 'filma' || fa === 'telefona') this.telefono(n, fa); else if (n.tel) n.tel.visible = false
-    if (Math.random() < 0.55 || fa === 'urla') dice(n, uno(altro.scontro ? ['Ehi!', 'Attento!', 'Ma guarda dove vai!', 'Ooh!'] : altro.festa ? ['Che spettacolo!', 'Uooo!', 'Bellissimo!'] : fa === 'filma' ? FILMA : fa === 'telefona' ? CHIAMA : fa === 'maniSu' ? RESA : GRIDA), 2.4, 2.35)
-    if (fa === 'urla' || Math.random() < 0.3) this.suoni.urlo(this.dist(n), this.pan(n), corpoDi(n.taglia ?? this.gente.F.corpoPista(n.i))?.donna ? caso(0.6, 1) : caso(0, 0.4))
+    if (!altro.muto && (Math.random() < 0.55 || fa === 'urla')) dice(n, uno(altro.scontro ? ['Ehi!', 'Attento!', 'Ma guarda dove vai!', 'Ooh!'] : altro.festa ? ['Che spettacolo!', 'Uooo!', 'Bellissimo!'] : fa === 'filma' ? FILMA : fa === 'telefona' ? CHIAMA : fa === 'maniSu' ? RESA : GRIDA), 2.4, 2.35)
+    if (fa === 'urla' || (!altro.muto && Math.random() < 0.3)) this.suoni.urlo(this.dist(n), this.pan(n), corpoDi(n.taglia ?? this.gente.F.corpoPista(n.i))?.donna ? caso(0.6, 1) : caso(0, 0.4))
     return a
+  }
+  /** Una spallata: il busto pende e torna, si sposta di un passo, poi magari protesta. Torna falso se non si può. */
+  barcolla(n, u) {
+    if (protetto(n) || n.servizio || n.azione?.terra || !this.haForma(n)) return false; if (n.stato === 'fermo' && n.fai === 'seduto') return false
+    const c = Math.cos(n.yaw), s = Math.sin(n.yaw), [vx, vz] = u.spinta, lx = vx * c - vz * s, lz = vx * s + vz * c, a = this.comincia(n, 'barcolla', { scontro: true, urto: { ...u, danno: 0 }, dura: caso(1.3, 1.9), senza: n.azione?.senza }); if (!a) return false
+    a.bar = { x: 0, z: 0, vx: limita(lx * 1.7, -3.4, 3.4), vz: limita(lz * 1.7, -3.4, 3.4) }; a.passoX = lx * 0.7; a.passoZ = lz * 0.7; a.v = Math.max(0, a.v + lz * 0.6); return true
+  }
+  /** Quello che fa la molla del corpo, e i passi per non cadere. */
+  traballa(n, a, dt) {
+    const B = a.bar; for (const [q, v] of [['x', 'vx'], ['z', 'vz']]) { B[v] += (-B[q] * 44 - B[v] * 4.6) * dt; B[q] += B[v] * dt } const f = Math.exp(-dt * 3.4); a.passoX *= f; a.passoZ *= f; a.v = Math.max(0, a.v - dt * 1.6)
+    if (a.pianta) { const c = Math.cos(n.yaw), s = Math.sin(n.yaw); this.gente.posa(n, n.x + (a.passoX * c + a.passoZ * s) * dt, n.z + (a.passoZ * c - a.passoX * s) * dt, n.yaw + a.urto.giro * 0.12 * f * dt, n.tavola ? 0.065 : 0.035) } else { this.avanza(n, a, dt, a.v); a.linea += a.passoX * dt }
   }
   dist(n) { return Math.hypot(n.x - this.d.x, n.z - this.d.z) }
   pan(n) { const a = Math.atan2(n.x - this.d.x, -(n.z - this.d.z)) - this.d.rotta; return Math.sin(a) * 0.8 }
@@ -80,14 +93,15 @@ export class Panico {
   colpito(n, e, S) {
     if (protetto(n) || (n.azione?.terra && n.azione.t < 1.5)) return false
     if (!n.servizio && !this.haForma(n)) { this.gente.butta(n, Math.random() < 0.5 ? -1 : 1, n.x - e.vx, n.z - e.vz); return true }
-    const v0 = n.servizio ? n.vc : n.azione?.v ?? (n.stato === 'scia' || n.stato === 'arriva' ? n.vc ?? 0 : 0), a = n.servizio ? (n.azione = { fa: 'cade', t: 0, w: n.w, v: v0, dura: 5, alto: 0.5 }) : this.comincia(n, 'cade', { alto: 0.5, scontro: e.come === 'scontro' }), l = Math.hypot(e.vx, e.vz) || 1, ang = verso(n.yaw, Math.atan2(e.vx, e.vz)), F = this.ferite(n, a, e), parte = F?.parte ?? e.parte, gamba = parte === 'gamba' && e.come === 'sparo', braccio = parte === 'braccio' && e.come === 'sparo'; e.presa = F
-    const come = gamba ? 'fianco' : Math.abs(ang) > 2 ? 'indietro' : Math.abs(ang) < 1.05 ? 'avanti' : Math.random() < 0.5 ? 'fianco' : Math.abs(ang) > 1.57 ? 'indietro' : 'avanti'
+    const U = e.come === 'scontro' ? e.urto ?? daSpinta(e.vx, e.vz, { yaw: n.yaw }) : null, dirU = U && U.zona === 'gambe' && U.lato !== 'fianco' ? Math.PI : 0
+    const v0 = n.servizio ? n.vc : n.azione?.v ?? (n.stato === 'scia' || n.stato === 'arriva' ? n.vc ?? 0 : 0), a = n.servizio ? (n.azione = { fa: 'cade', t: 0, w: n.w, v: v0, dura: 5, alto: 0.5 }) : this.comincia(n, 'cade', { alto: 0.5, scontro: e.come === 'scontro', muto: !!U && U.danno > 0.2 }), l = Math.hypot(e.vx, e.vz) || 1, ang = verso(n.yaw, Math.atan2(e.vx, e.vz)), F = this.ferite(n, a, e), parte = F?.parte ?? e.parte, gamba = parte === 'gamba' && e.come === 'sparo', braccio = parte === 'braccio' && e.come === 'sparo'; e.presa = F
+    const come = U ? U.come : gamba ? 'fianco' : Math.abs(ang) > 2 ? 'indietro' : Math.abs(ang) < 1.05 ? 'avanti' : Math.random() < 0.5 ? 'fianco' : Math.abs(ang) > 1.57 ? 'indietro' : 'avanti'
     // quanto si è fatto male decide come va a finire
-    const c = Math.random(), male = e.come === 'palla' ? 0 : e.come === 'botto' ? (e.k > 0.6 ? (c < 0.55 ? 2 : 1) : c < 0.5 ? 1 : 0) : gamba || braccio ? (c < 0.85 ? 1 : 0) : parte === 'testa' && e.come === 'sparo' ? 2 : e.forza < 0.75 ? (c < 0.3 ? 2 : 1) : c < 0.62 ? 2 : 1
-    Object.assign(a, { terra: true, come, male, x: n.x, z: n.z, vx: Math.sin(n.yaw) * v0 * 0.92 + e.vx, vz: Math.cos(n.yaw) * v0 * 0.92 + e.vz, vy: e.vy ?? 0, h: 0, yaw0: n.yaw, giro: (Math.random() < 0.5 ? -1 : 1) * (0.5 + v0 * 0.22 + (e.come === 'botto' ? 3 : 0)) * caso(0.6, 1.2), mira: come === 'fianco' ? 0 : verso(n.yaw + (come === 'indietro' ? Math.PI : 0), Math.atan2(e.vx, e.vz)), lato: come === 'fianco' ? (gamba ? (Math.random() < 0.5 ? 1 : -1) : ang > 0 ? 1 : -1) : 1, rotoli: v0 + l > 8.5 ? 1 + (v0 > 12) : 0, sangue: e.come === 'sparo' || (e.come === 'botto' && e.k > 0.45) })
+    const c = Math.random(), male = U ? Math.min(U.male, n.servizio ? 1 : 2) : e.come === 'palla' ? 0 : e.come === 'botto' ? (e.k > 0.6 ? (c < 0.55 ? 2 : 1) : c < 0.5 ? 1 : 0) : gamba || braccio ? (c < 0.85 ? 1 : 0) : parte === 'testa' && e.come === 'sparo' ? 2 : e.forza < 0.75 ? (c < 0.3 ? 2 : 1) : c < 0.62 ? 2 : 1
+    Object.assign(a, { terra: true, come, male, x: n.x, z: n.z, vx: Math.sin(n.yaw) * v0 * 0.92 + e.vx, vz: Math.cos(n.yaw) * v0 * 0.92 + e.vz, vy: e.vy ?? 0, h: 0, yaw0: n.yaw, urto: U, ribalta: U?.ribalta ?? 0, lieve: !!U, giro: U ? U.giro + (Math.random() - 0.5) * v0 * 0.25 : (Math.random() < 0.5 ? -1 : 1) * (0.5 + v0 * 0.22 + (e.come === 'botto' ? 3 : 0)) * caso(0.6, 1.2), mira: come === 'fianco' ? 0 : verso(n.yaw + (come === 'indietro' ? Math.PI : 0), Math.atan2(e.vx, e.vz) + dirU), lato: come === 'fianco' ? (gamba ? (Math.random() < 0.5 ? 1 : -1) : ang > 0 ? 1 : -1) : 1, rotoli: U ? U.rotoli : v0 + l > 8.5 ? 1 + (v0 > 12) : 0, sangue: e.come === 'sparo' || (e.come === 'botto' && e.k > 0.45) })
     n.corpo.scale.x = a.lato; this.colpiti++
     if (F) { a.fer = F.f; a.parte = parte }
-    if (male) { setTimeout(() => n.azione === a && dice(n, uno(MALE), 2.6, 1.3), 700); this.suoni.urlo(this.dist(n), this.pan(n)) } else if (e.come === 'palla') dice(n, uno(['Ehi! Ma che…', 'Brrr!', 'Sono tutto bianco!', 'Me la paghi!']), 2.6, 1.6)
+    if (male) { setTimeout(() => n.azione === a && dice(n, uno(DOLE[U?.parte] ?? MALE), 2.6, 1.3), 700); this.suoni.urlo(this.dist(n), this.pan(n)) } else if (e.come === 'palla') dice(n, uno(['Ehi! Ma che…', 'Brrr!', 'Sono tutto bianco!', 'Me la paghi!']), 2.6, 1.6)
     return true
   }
 
@@ -96,6 +110,13 @@ export class Panico {
     if (!this.sangue.acceso || !(e.come === 'sparo' || (e.come === 'botto' && e.k > 0.45))) return null; const m = n.maglie[1] ?? n.maglie[0], w = a.w, I = m.morphTargetInfluences; if (I) for (let i = 1; i < w.length; i++) I[i - 1] = w[i]
     this.sporchi.add(n); const l = Math.hypot(e.vx, e.vz) || 1, d = e.dir ? new THREE.Vector3(e.dir.x, e.dir.y, e.dir.z) : new THREE.Vector3(e.vx / l, 0.05, e.vz / l), y0 = n.g.position.y, o = new THREE.Vector3(), da = (dx, y) => o.set(e.dir ? e.x : n.x, e.dir ? e.y : y0 + y, e.dir ? e.z : n.z).addScaledVector(d, -1.2).add(new THREE.Vector3(-d.z * dx, e.dir ? y : 0, d.x * dx)), S = this.sangue
     const su = (m) => this.segnaColpo(S, m, da, d, e), lontano = su(m); if (!n.ossuto) return lontano; const F = su(n.ossuto.carne); if (F) F.f.riserva = lontano?.f; return F ?? lontano
+  }
+  /** Una botta forte: il naso che sanguina, un taglio dove ha battuto. Poco, e solo se il sangue è acceso. */
+  graffia(n, a) {
+    a.graffiato = true; if (!this.sangue.acceso || protetto(n)) return; this.sporchi.add(n); const S = this.sangue, o = n.ossuto ?? n.corpoVero, viso = a.urto.parte === 'testa' || Math.random() < 0.5; let F = null
+    if (viso && o?.P) F = S.sbuccia(o.carne, S.alViso(o.P, o.g.matrixWorld, this.p ??= new THREE.Vector3()))
+    if (!F) { const p = a.sfere?.[{ testa: 2, gamba: 3, polso: 1, spalla: 1, costole: 1, schiena: 0 }[a.urto.parte] ?? 1] ?? [n.x, n.y, n.z]; F = S.ferisci(o?.carne ?? n.maglie[1] ?? n.maglie[0], new THREE.Vector3(p[0] + caso(-0.06, 0.06), p[1] + 1, p[2] + caso(-0.06, 0.06)), new THREE.Vector3(0, -1, 0), { raggio: 0.075, esce: false, cola: 0.16 }) } if (!F) return
+    a.fer = F.f; a.parte = F.parte; const p = S.dove(F.f, new THREE.Vector3()); for (let i = 0; i < 5; i++) S.gocciola(p, a.vx * 0.5 + caso(-1, 1), a.vz * 0.5 + caso(-1, 1))
   }
   /** Lo stesso colpo su una pelle qualunque. `da(fianco, quota)` è il punto da cui parte la retta. */
   segnaColpo(S, m, da, d, e) {
@@ -111,9 +132,11 @@ export class Panico {
     if (dist > 270 || (a.finito && dist > 60)) return G.spegni(n)
     if (a.terra) { k = this.aTerra(n, a, dt, d, dist, T); if (!n.azione) return }
     else {
-      if (a.v > 0.05 && a.fa !== 'fugge' && a.fa !== 'zoppica') { a.v = Math.max(0, a.v - dt * 6.5); this.avanza(n, a, dt, a.v); T[a.v > 2 ? P.sinistra : P.fermo] = Math.min(1, a.v / 5) } // chi scia prima frena
+      if (a.v > 0.05 && a.fa !== 'fugge' && a.fa !== 'zoppica' && a.fa !== 'barcolla') { a.v = Math.max(0, a.v - dt * 6.5); this.avanza(n, a, dt, a.v); T[a.v > 2 ? P.sinistra : P.fermo] = Math.min(1, a.v / 5) } // chi scia prima frena
       const w = 1 - Math.min(1, a.v / 4), s = Math.sin(t * 9 * a.ritmo), via = this.da ? Math.atan2(this.da[0] - n.x, this.da[1] - n.z) : 0
-      if (a.fa === 'urla') { T[P.urla] += w * (0.85 + 0.15 * s); this.gira(n, via, dt * 3) }
+      if (a.fa === 'barcolla') { this.traballa(n, a, dt); if (a.pianta) T[P.fermo] = 1; if (!n.ossuto && !n.corpoVero) { T[P.indietro] += limita(-a.bar.z * 1.4, 0, 0.5); T[P.avanti] += limita(a.bar.z * 1.4, 0, 0.5) } }
+      else if (a.fa === 'sgrida') { T[P.fermo] += w; if (!n.ossuto && !n.corpoVero) { const b = 0.2 + 0.2 * s; T[P.maniSu] += w * b; T[P.fermo] -= w * b } this.gira(n, Math.atan2(d.x - n.x, d.z - n.z), dt * 4) }
+      else if (a.fa === 'urla') { T[P.urla] += w * (0.85 + 0.15 * s); this.gira(n, via, dt * 3) }
       else if (a.fa === 'accuccia') { const b = 0.5 + 0.5 * Math.sin(t * 0.8 + n.i); T[P.testa] += w * b; T[P.bassa] += w * (1 - b); n.corpo.position.x = 0.006 * Math.sin(t * 31) } // trema
       else if (a.fa === 'filma') { const b = 0.5 + 0.5 * Math.sin(t * 0.6 + n.i); T[P.filmaA] += w * b; T[P.filmaB] += w * (1 - b); this.gira(n, a.festa ? via : Math.atan2(d.x - n.x, d.z - n.z), dt * 2.6) }
       else if (a.fa === 'telefona') { const b = 0.5 + 0.5 * Math.sin(t * 1.7 + n.i); T[P.telA] += w * b; T[P.telB] += w * (1 - b); if (!a.chiamato && t > Math.min(4, a.dura - 1)) { a.chiamato = true; this.az.carabinieri.chiamata?.(this.da) } }
@@ -123,14 +146,17 @@ export class Panico {
       if (a.fa !== 'fugge' && a.fa !== 'zoppica' && t > a.dura) return this.poi(n, a, dist)
     }
     const f = Math.min(1, dt * k), w = a.w, m = n.maglie[0].morphTargetInfluences; for (let i = 0; i < QUANTE; i++) { w[i] += (T[i] - w[i]) * f; if (i) m[i - 1] = w[i] } G.pesi(n, m)
-    const c = this.az.scena?.c.position; if (c) this.az.veri.sciatore(n, n.P ??= O.vestito(n.i * 5 + 2), G.F.corporatura(n.i, n.taglia), w, Math.hypot(n.x - c.x, n.z - c.z), dt) // da vicino il corpo con le ossa
+    const c = this.az.scena?.c.position; if (c && !this.gente.corpi.veste1(n, Math.hypot(d.x - n.x, d.z - n.z))) this.az.veri.sciatore(n, n.P ??= O.vestito(n.i * 5 + 2), G.F.corporatura(n.i, n.taglia), w, Math.hypot(n.x - c.x, n.z - c.z), dt) // da vicino il corpo con le ossa
   }
   gira(n, yaw, k) { this.gente.posa(n, n.x, n.z, n.yaw + verso(n.yaw, yaw) * Math.min(1, k), n.tavola ? 0.065 : 0.035) }
   /** Finita una reazione viene la prossima: chi è ancora vicino al pericolo scappa, gli altri si calmano. */
   poi(n, a, dist) {
     if (n.tel) n.tel.visible = false
+    if (a.urto && this.livello < 0.12) { if (a.fa === 'barcolla' && dist < 18 && Math.random() < 0.55) return this.sgrida(n, a); return this.calmato(n, a) }
     if (a.festa || (this.livello < 0.12 && dist > 25)) return this.calmato(n, a); this.comincia(n, a.fa === 'fugge' ? 'fugge' : Math.random() < 0.16 && a.fa !== 'accuccia' ? 'accuccia' : 'fugge', { senza: a.senza, stile: a.senza ? 1 : Math.random() < 0.4 ? 0 : 2 })
   }
+  /** In piedi, girato verso di te: il pugno, le braccia aperte, e te ne dice quattro. */
+  sgrida(n, a) { const b = this.comincia(n, 'sgrida', { urto: a.urto, v: a.v, senza: a.senza, dura: caso(2.6, 4.6), pianta: a.pianta, muto: true }); if (b) { b.linea = undefined; dice(n, uno(SGRIDA), 3, 2.1) } }
   calmato(n, a) { const G = this.gente; if (n.tel) n.tel.visible = false; n.corpo.position.set(0, 0, 0); n.azione = null; if (a.pianta && n.posto && a.fa !== 'fugge') { G.fermati(n, n.x, n.z, n.yaw, 'chiacchiera') } else { G.vestiForma(n, 'scia'); n.stato = 'scia'; n.fermo = false; n.vc = a.v; const q = G.dove(n, n.s); n.scarto += (n.x - q[0]) * q[3] - (n.z - q[1]) * q[2]; n.maglie[0].morphTargetInfluences.fill(0) } }
   /** Lungo la sua pista, dalla parte dove si trova. */
   avanza(n, a, dt, v) {
@@ -143,7 +169,7 @@ export class Panico {
     const G = this.gente, zoppo = a.fa === 'zoppica', t = a.t, [ax, az] = n.q.p(n.s), [bx, bz] = n.q.p(n.s + 4), pend = (this.M.altezza(ax, az) - this.M.altezza(bx, bz)) / 4, tetto = zoppo ? 1.9 + Math.max(0, pend) * 3 : (7.5 + Math.max(0, pend) * 17) * a.ritmo * (a.stile === 1 ? 0.85 : 1); if (n.fai === 'seduto') n.fai = null
     a.v += (tetto - a.v) * Math.min(1, dt * (a.v < 3 ? 1.1 : 0.55)); const c = this.avanza(n, a, dt, a.v), curva = c * Math.min(1, a.v / 7) * (zoppo ? 0.15 : 0.9), resto = 1 - Math.abs(curva)
     T[P.destra] += Math.max(0, -curva); T[P.sinistra] += Math.max(0, curva)
-    if (zoppo) { const b = 0.5 + 0.5 * Math.sin(t * 4.2); T[P.zoppoA] = b; T[P.zoppoB] = 1 - b; T[P.destra] = T[P.sinistra] = 0; this.sgocciola(n, a, dt, 2.6) }
+    if (zoppo) { const b = 0.5 + 0.5 * Math.sin(t * 4.2), g = a.urto && a.urto.parte !== 'gamba' ? 0.4 : 1; T[P.zoppoA] = b * g; T[P.zoppoB] = (1 - b) * g; T[P.destra] = T[P.sinistra] = 0; this.sgocciola(n, a, dt, a.lieve ? 0.8 : 2.6); if (a.urto && t > a.smette && this.livello < 0.12) { a.pianta = false; this.calmato(n, a); return false } }
     else if (a.v < 5 && !a.senza) { const b = 0.5 + 0.5 * Math.sin(t * 8.5); T[P.spingeA] = b; T[P.spingeB] = 1 - b; T[P.destra] = T[P.sinistra] = 0 } // la spinta per partire
     else if (a.stile === 1 || a.senza) { const b = 0.5 + 0.5 * Math.sin(t * 10 * a.ritmo); T[P.fugaA] = resto * b; T[P.fugaB] = resto * (1 - b) }
     else { const volta = Math.max(0, Math.sin(t * 1.3 + n.i)) ** 6; T[P.volta] = resto * volta; T[P.uovo] = resto * (1 - volta) * (a.stile === 0 ? 1 : 0.45); T[P.sci] = 0 }
@@ -156,8 +182,10 @@ export class Panico {
   }
   /** A terra: cade nel verso del colpo, scivola e ruzzola, poi secondo quanto si è fatto male. */
   aTerra(n, a, dt, d, dist, T) {
+    if (n.servizio) a.t += dt // i carabinieri non passano da `azione`: senza, restavano a terra per sempre
     const t = a.t, F = CADUTE[a.come], prima = a.h, v = slitta(a, dt, (x, z) => this.M.altezza(x, z)), ferma = v < 0.35 && a.h <= 0
     n.x = a.x; n.z = a.z; if (prima > 0 && a.h <= 0 && a.botta > 1.5) this.neve(a, 9)
+    if (a.urto?.sangue && !a.graffiato && t > 0.3 && a.h <= 0) this.graffia(n, a)
     if (v > 2 && dist < 70 && Math.random() < dt * v * 3.5) this.neve(a, 1)
     if (a.fer && this.sangue.acceso && t > 0.2) { // la ferita che tocca la neve striscia, se è alta gocciola
       const p = this.sangue.dove(a.fer, this.p ??= new THREE.Vector3()), h = p.y - this.M.altezza(p.x, p.z); if (h < 0.34) this.sangue.striscia(a, p.x, p.z, limita(v / 7, 0.12, 1) * (a.parte === 'braccio' ? 0.55 : 1)); else { a.sx = undefined; this.sgocciola(n, a, dt, 14, p) }
@@ -167,21 +195,24 @@ export class Panico {
     // i ruzzoloni sull'asse del corpo
     const R = a.rotoli ? liscio(0.35, 0.35 + 0.75 * a.rotoli, t) : 0, ang = R * a.rotoli * 6.2832 * (a.vx * Math.cos(a.yaw) - a.vz * Math.sin(a.yaw) > 0 ? -1 : 1); if (a.rotoli && R < 1) a.ang = ang
     this.gente.posa(n, a.x, a.z, a.yaw, 0.03 + a.h); const c = n.corpo; if (a.rotoli && R > 0 && R < 1) { c.rotation.z = ang; c.position.set(0.17 * Math.sin(ang), 0.17 - 0.17 * Math.cos(ang) + 0.12 * Math.sin(Math.PI * R), 0) } else c.position.set(0, 0, 0)
+    if (a.ribalta) { const g = t < 0.75 ? Math.sin(Math.PI * t / 0.75) * a.ribalta : 0, k = a.come === 'fianco' ? 'z' : 'x', s = a.come === 'avanti' ? 1 : -1; if (k === 'x') { c.rotation.x = s * g; c.position.y += 0.6 - 0.6 * Math.cos(g); c.position.z -= 0.6 * Math.sin(s * g) } else { c.rotation.z += s * a.lato * g; c.position.y += 0.6 - 0.6 * Math.cos(g); c.position.x += 0.6 * Math.sin(s * a.lato * g) } if (!g) { a.ribalta = 0; c.rotation.x = 0 } } else if (!(a.rotoli && R > 0 && R < 1)) c.rotation.z = 0 // i piedi volano via, o la testa va avanti
     // le pose della caduta
     if (a.fase2 === undefined) {
       const u0 = liscio(0, TEMPI[0], t), u1 = liscio(TEMPI[0], TEMPI[1], t), u2 = liscio(TEMPI[1], TEMPI[2] + a.h * 0.3, t); T[F[0]] += u0 * (1 - u1); T[F[1]] += u1 * (1 - u2); T[F[2]] += u2
-      if (t > 1 && ferma) { a.fase2 = t; a.resta = a.male === 0 ? caso(0.5, 1.3) : a.male === 1 ? caso(2.5, 5) : 1e9; if (a.fer && a.male) { const p = this.sangue.dove(a.fer, this.p ??= new THREE.Vector3()), g = a.parte === 'braccio' ? 0.55 : 1; this.sangue.macchia(p.x, p.z, 0, (0.55 + 0.3 * a.male) * g, (0.5 + 0.28 * a.male) * g, undefined, 1, 3.5) } }
+      if (t > 1 && ferma) { a.fase2 = t; a.resta = a.urto && a.male === 2 ? caso(13, 24) : a.male === 0 ? caso(0.5, 1.3) : a.male === 1 ? caso(2.5, 5) : 1e9; if (a.fer && a.male) { const p = this.sangue.dove(a.fer, this.p ??= new THREE.Vector3()), g = a.lieve ? 0.36 : a.parte === 'braccio' ? 0.55 : 1; this.sangue.macchia(p.x, p.z, 0, (0.55 + 0.3 * a.male) * g, (0.5 + 0.28 * a.male) * g, undefined, 1, 3.5) } }
       return t < TEMPI[2] ? 22 : 10
     }
-    const u = t - a.fase2; if (a.male === 2 && a.sangue && !a.pozza && u > 2.5) { a.pozza = 1; const p = a.fer ? this.sangue.dove(a.fer, this.p ??= new THREE.Vector3()) : a; this.sangue.macchia(p.x + caso(-0.08, 0.08), p.z + caso(-0.08, 0.08), 0, 1.35, 1.15, undefined, 1, 16) }
+    const u = t - a.fase2; if (a.urto && a.male === 2) { const q = u % 7.5, su = u > 2.5 && q < 2.9; a.aiuto = (a.aiuto ?? 0) + ((su ? 1 : 0) - (a.aiuto ?? 0)) * Math.min(1, dt * 4); if (su && !a.chiede && dist < 30) dice(n, uno(SOCCORSO), 2.8, 1.2); a.chiede = su }
+    if (a.male === 2 && a.sangue && !a.pozza && u > 2.5) { a.pozza = 1; const p = a.fer ? this.sangue.dove(a.fer, this.p ??= new THREE.Vector3()) : a; this.sangue.macchia(p.x + caso(-0.08, 0.08), p.z + caso(-0.08, 0.08), 0, 1.35, 1.15, undefined, 1, 16) }
     if (u < a.resta) { const b = 0.5 + 0.5 * Math.sin(t * (a.male === 2 ? 1.1 : 1.8) + n.i), m = a.male === 2 ? 0.55 * Math.exp(-u / 9) : 1; T[F[2]] = 1 - b * m; T[F[3]] = b * m; if (a.male && dist < 30 && Math.random() < dt * 0.14 * m) this.suoni.lamento(dist); return 3 }
-    if (a.male === 1 && u < a.resta + a.sta0) { T[P.seduto] = 1; return 3 }
-    if (a.male === 1 && a.sta0 === undefined) { a.sta0 = caso(3, 7); if (a.fer) this.sangue.macchia(a.x + Math.cos(a.yaw) * 0.42, a.z - Math.sin(a.yaw) * 0.42, 5, 0.3, 0.34, -a.yaw, 0.95); // la mano appoggiata per tirarsi su
+    const siSiede = a.male === 1 || (a.urto && a.male); a.aiuto = 0; if (siSiede && u < a.resta + a.sta0) { T[P.seduto] = 1; return 3 }
+    if (siSiede && a.sta0 === undefined) { a.sta0 = caso(3, 7); if (a.fer && !a.lieve) this.sangue.macchia(a.x + Math.cos(a.yaw) * 0.42, a.z - Math.sin(a.yaw) * 0.42, 5, 0.3, 0.34, -a.yaw, 0.95); // la mano appoggiata per tirarsi su
       T[P.seduto] = 1; return 3 }
     if (n.servizio) { n.rialza(); return 6 }
     // in piedi: zoppicando se è ferito, se no scappa. Riparte dalla pista più vicina a dov'è finito.
-    const G = this.gente, male = a.male, senza = a.senza, sangue = a.sangue, fer = a.fer; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0); let meglio = 1e9, s0 = n.s; for (let s = Math.max(0, n.s - 30); s < Math.min(n.q.lunga - 8, n.s + 90); s += 2) { const [x, z] = n.q.p(s), l = Math.hypot(x - a.x, z - a.z); if (l < meglio) { meglio = l; s0 = s } } n.s = s0; n.yaw = a.yaw; n.stato = 'scia'
-    const b = this.comincia(n, male ? 'zoppica' : 'fugge', { senza, sangue, fer, v: 0, stile: senza ? 1 : 0 }); if (b) { b.linea = undefined; b.pianta = true } return 6
+    const G = this.gente, male = a.male, senza = a.senza, sangue = a.sangue, fer = a.fer; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0); let meglio = 1e9, s0 = n.s; for (let s = Math.max(0, n.s - 30); s < Math.min(n.q.lunga - 8, n.s + 90); s += 2) { const [x, z] = n.q.p(s), l = Math.hypot(x - a.x, z - a.z); if (l < meglio) { meglio = l; s0 = s } } n.s = s0; n.yaw = a.yaw; n.stato = 'scia'; n.corpo.rotation.set(0, 0, 0)
+    if (a.urto && !male && this.livello < 0.12) { a.v = 0; a.pianta = true; if (dist < 20) this.sgrida(n, a); else this.calmato(n, a); return 6 }
+    const b = this.comincia(n, male ? 'zoppica' : 'fugge', { senza, sangue, fer, urto: a.urto, male, lieve: a.lieve, muto: !!a.urto, smette: caso(9, 16), v: 0, stile: senza ? 1 : 0 }); if (b) { b.linea = undefined; b.pianta = true } return 6
   }
   /** Gocce dalla ferita, tante al secondo. */
   sgocciola(n, a, dt, quante, p) { if (a.fer && Math.random() < dt * quante) this.sangue.gocciola(p ?? this.sangue.dove(a.fer, this.p ??= new THREE.Vector3()), 0, 0) }

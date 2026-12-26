@@ -321,7 +321,7 @@ export class AltriSciatori {
       if (n.ombra !== ombra) { n.ombra = ombra; for (const o of n.maglie) o.castShadow = ombra }
       this.scie()?.segna(n, dt, n.x, n.z, n.yaw, { curva: n.giu ? 0 : n.curva, frena: n.giu ? 0.7 : n.stato === 'fermo' ? 0 : n.frenata, plow: n.giu ? 0 : n.plow, tavola: n.tavola, taglia: n.bimbo ? 0.7 : 1, dist, aria: !n.g.visible || n.alto > 0 }) // la sua scia nella neve
       this.corpi.veste(n, n.stoffa ??= this.F.corporatura(n.i, n.taglia), dist, dt)
-      if (!n.giu && !n.tregua && dist < (n.fai === 'seduto' && n.stato === 'fermo' ? 1.15 : 1.45) && Math.abs((d.y ?? n.y) - n.y) < 1.4 && !d.a) colpito = n
+      if (!n.giu && !n.tregua && dist < (n.fai === 'seduto' && n.stato === 'fermo' ? 1.15 : 1.45) && Math.abs((d.y ?? n.y) - n.y) < 1.7) colpito = n // anche in volo: dall'altezza dipende dove lo si prende (scontro-conti.js)
     }
     this.corpi.fine(); return colpito
   }

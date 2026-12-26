@@ -35,6 +35,7 @@ export const QUALITA = {
 }
 /** Il livello scelto dal gioco (src/qualita.js, se c'è), altrimenti quello che la macchina sembra reggere. */
 import { qualita as SCELTA } from './qualita.js'
+import * as Urto from './scontro-festa.js'
 export function livelloDi() {
   if (QUALITA[globalThis.__gente]) return globalThis.__gente   // le prove lo impongono
   const g = SCELTA?.ora?.gente; if (g && (typeof g === 'object' || QUALITA[g])) return g; const n = SCELTA?.nome; if (QUALITA[n]) return n
@@ -161,7 +162,7 @@ export class Persone {
     p.resto += dt; p.t += dt; if (p.liv === 4 && p.mix >= 1) { if (p.vista) { p.vista = false; for (const q of p.cose) this.cose.nascondi(q.h) } this.torna(p, p.resto); p.resto = 0; return }
     const ogni = p.davanti ? this.Q.ogni[Math.min(3, p.liv)] : .16; if (p.resto < ogni) return; const h = Math.min(.12, p.resto); p.resto = 0
     m.b = b; m.coro = coro && g.musica && !g.spaventati; m.hey = hey && g.musica && !g.spaventati; c.fermi = false; c.punte = 0; c.fretta = 1; if (!m.hey) c.aria = 0
-    const st = rif.stato; if (st === 'festa') this.vive(p, h) ; else if (st === 'giu') this.terra(p, h); else this.scappa(p, h)
+    const st = rif.stato; if (st === 'festa') this.vive(p, h) ; else if (st === 'giu') Urto.giu(this, p, h); else this.scappa(p, h)
     const voce = st === 'festa' && labbra(rif)
     if (voce) c.T[B.bocca] = .74 * voce.apertura
     c.quadro(h, p.riga); this.aggiornaRif(p); this.posaCose(p, h); this.tocca = true
@@ -236,7 +237,8 @@ export class Persone {
   butta(rif, { vx = 0, vy = 0, vz = 0, come = 'sparo', forza = 1 } = {}) { if (!rif || rif.bambino || rif.stato === 'giu' || rif.stato === 'via') return false; for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) if (p.rif === rif) { const a = -g.angolo, k = Math.cos(a), s = Math.sin(a); this.crolla(p, (vx * k + vz * s) * forza, vy * forza, (-vx * s + vz * k) * forza, come); if (g.calma > 5) { const w = g.G.matrixWorld.elements; if (come === 'scontro' || come === 'palla') this.spavento(rif.x, rif.z, 3.4, come); else this.spavento(w[12], w[14], 40, come) } /* una spinta spaventa chi è lì accanto, uno sparo tutta la terrazza */ for (const q of g.gente) if (q !== p && q.rif.stato !== 'giu' && !q.rif.bambino && !q.amico && Math.hypot(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z) < 7) { q.allarme = null; q.reaz = 'aiuta'; q.rif.stato = 'paura'; q.amico = p; q.tf = 0; q.poi = 99; q.da = g.da ?? { x: 0, y: 1, z: 0 }; q.corpo.siede = 0; break } return true } return false }
   crolla(p, vx, vy, vz, come) {
     const c = p.corpo; let v = Math.hypot(vx, vz); if (v < .4) { const a = c.giro + PI; vx = Math.sin(a) * .8; vz = Math.cos(a) * .8; v = .8 } const max = come === 'botto' ? 7 : 4.2; if (v > max) { vx *= max / v; vz *= max / v; v = max }
-    const rel = gira(Math.atan2(vx, vz) - c.giro), avanti = Math.abs(rel) < PI / 2 ? 1 : -1; p.fis = { vx, vz, vy: come === 'botto' ? Math.max(3.2, vy) : vy, ang: .06, w: .9 + v * .55, avanti, meta: Math.atan2(vx, vz) + (avanti < 0 ? PI : 0), t: 0, dura: come === 'scivola' ? 1.1 : 7 + (p.seme % 6), come }; p.rif.stato = 'giu'; c.siede = 0; c.fermi = true; p.zoppo = come !== 'scivola'; p.lasciate = true; this.perde(p, vx, Math.max(.4, vy), vz, come)
+    const U = come === 'scontro' ? Urto.conti(p, vx, vz) : null; if (U && !U.giu) return Urto.traballa(this, p, vx, vz, U)
+    const dirU = U && U.zona === 'gambe' && U.lato !== 'fianco' ? PI : 0, rel = gira(Math.atan2(vx, vz) + dirU - c.giro), avanti = Math.abs(rel) < PI / 2 ? 1 : -1; p.fis = { vx, vz, vy: come === 'botto' ? Math.max(3.2, vy) : U ? Math.min(1.9, U.vy) : vy, ang: .06, w: .9 + v * .55 + (U ? U.ribalta * 1.6 : 0), avanti, meta: Math.atan2(vx, vz) + dirU + (avanti < 0 ? PI : 0) + (U ? U.giro * .16 : 0), t: 0, dura: come === 'scivola' ? 1.1 : U ? Urto.resta(p, U) : 7 + (p.seme % 6), come, U }; p.rif.stato = 'giu'; c.siede = 0; c.fermi = true; p.regge = null; p.zoppo = U ? U.male > 0 : come !== 'scivola'; p.lasciate = true; this.perde(p, vx, Math.max(.4, vy), vz, come)
     if (come !== 'scivola') { this.nelMondo(p.gruppo, c); const a = p.gruppo.angolo, k = Math.cos(a), s = Math.sin(a), wx = vx * k + vz * s, wz = -vx * s + vz * k; for (const l of [.2, 1]) this.sfuse.travolge(V.x + wx / v * l, V.z + wz / v * l, .62, [wx, 0, wz]) } // cadendo si porta via quello che c'è sul tavolo
   }
   /** Quello che ha in mano vola, ognuno col suo peso; in testa resta quasi tutto: il casco salta di rado, e solo con una botta vera. (vx, vy, vz) nel gruppo. */
