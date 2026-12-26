@@ -43,7 +43,7 @@ export const GLSL_LASTRA_COLORE = /* glsl */`
               // la neve che il vento ferma sopra: lingue sottili, e la crosta sull'orlo
               float ling=texture2D(uRumore,vec2(nvL.x/7.5,nvL.y/1.7)).g*.62+l1.b*.26+l2.g*.12, coperta=smoothstep(.555,.66,ling)*.92; float orloL=1.-smoothstep(.0,.20,bordo-.22); coperta=max(coperta,orloL*smoothstep(.40,.62,l2.b*.5+l1.r*.5)*.85);
               vec3 neveL=diffuseColor.rgb*vec3(.985,.995,1.01), sopra=mix(corpo,vec3(.74,.82,.87),gf*.72);
-              sopra=mix(diffuseColor.rgb*vec3(.835,.875,.915),sopra,.24*vicL);                       // è neve dura e lucida: un tono più grigia del resto, le crepe si indovinano solo da vicino
+              sopra=mix(diffuseColor.rgb*mix(vec3(.835,.875,.915),vec3(.808,.879,.955),vicL),sopra,.24*vicL);                       // è neve dura e lucida: un tono più grigia del resto, le crepe si indovinano solo da vicino
               diffuseColor.rgb=mix(diffuseColor.rgb,mix(sopra,neveL,coperta),las);
               diffuseColor.rgb*=1.-.04*las*exp(-pow((bordo-.235)/.022,2.))*vicL;                                      // il gradino del bordo fa un filo d'ombra
               lasLuce=.8*las*(1.-coperta)*(1.-.55*gf)*(1.-.55*smoothstep(8.,45.,dst));                                                                   // dove il ghiaccio è nudo e specchia
