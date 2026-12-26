@@ -44,9 +44,9 @@ float rilievo(vec3 p,int i,out vec3 n){
   d+=g*.0050*sin(s*96.+abs(inc)*4.+storta)*gob_(s,.10)*(1.-abs(inc));                                   // i fianchi, a ventaglio
   d+=(1.-.95*gob_(t-.205,.05)*fuori)*.0042*sin(t*62.+giro*1.6+storta*1.3)*smoothstep(.09,.15,t)*(1.-smoothstep(.0,.05,u)*.4);           // la stoffa molle lungo il braccio
   d+=.0062*(.45+.55*sin(u*190.+storta*.8))*gob_(u-.172,.040);                                            // appoggiata sul guanto
-  d+=al*.0050*sin(t*120.+storta)*gob_(t-.01,.06)*fuori+(1.-al)*.0050*sin(t*88.+giro*2.2+storta)*gob_(t-.10,.05); // spalla: su si arriccia, giù cade
+  d+=smoothstep(.3,.9,al)*(.0062*sin(t*104.+storta*1.4+.8*sin(giro*2.3+seme))+.0022*sin(t*217.-storta*2.))*gob_(t+.005,.085)*smoothstep(-.1,.7,n.y)+(1.-al)*.0050*sin(t*88.+giro*2.2+storta)*gob_(t-.10,.05); // spalla: su si arriccia, giù cade
   ril_=d-forma; return d; }
-float quantoBraccio(int i,out vec3 p,vec3 v){ p=(bindMatrix*vec4(v,1.)).xyz; float w=smoothstep(.25,.95,pesoDi(uQuali[i].x)+pesoDi(uQuali[i].y)); return w; }
+float quantoBraccio(int i,out vec3 p,vec3 v){ p=(bindMatrix*vec4(v,1.)).xyz; float w=smoothstep(.10,.80,pesoDi(uQuali[i].x)+pesoDi(uQuali[i].y)); return w; }
 vec3 formaBraccio(vec3 v){ for(int i=0;i<2;i++){ vec3 p,n; float w=quantoBraccio(i,p,v); if(w>.001){ float d=rilievo(p,i,n); vRil=ril_*w; return mat3(bindMatrixInverse)*(n*d*w); } } vRil=0.; return vec3(0.); }
 void formaNormale(vec3 v,inout vec3 nn){ for(int i=0;i<2;i++){ vec3 p,n,m; float w=quantoBraccio(i,p,v); if(w<.001) continue;
   vec3 e1=normalize(cross(nn,abs(nn.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.))), e2=cross(nn,e1); float E=.0025, d=rilievo(p,i,n); nn=normalize(nn-w*(e1*(rilievo(p+e1*E,i,m)-d)+e2*(rilievo(p+e2*E,i,m)-d))/E); } }
@@ -73,6 +73,7 @@ for(int i=0;i<4;i++){
       float cl_=length(conca), uu=clamp(t0<0.?.5+t0/.27:.5+t0/.27,0.,1.); uu=min(uu,1.-uu); vec3 ora=normalize((bindMatrix*vec4(transformed,1.)).xyz-mix(Pj,mix(Pn,Po,step(0.,t0)),1.-2.*uu)+vec3(1e-5));
       float alto_=smoothstep(-.35,.5,dot(ora,conca/max(cl_,1e-4)))*su0*(1.-fianco);
       transformed+=mat3(bindMatrixInverse)*conca*(3.4*uu*uu*alto_);
+      transformed+=mat3(bindMatrixInverse)*mat3(C)*vec3(0.,.013,0.)*exp(-pow((t0+.075)/.05,2.))*smoothstep(-.1,.5,r0.y/max(d0,1e-4))*su0; // il trapezio che si accorcia
       float colmo=exp(-pow((t0-mix(.045,-.02,su0))/.075,2.))*smoothstep(-.2,.75,r0.y/max(d0,1e-4))*smoothstep(.02,.05,d0)*su0*(1.-fianco); // il tondo del deltoide
       transformed+=mat3(bindMatrixInverse)*(qGira(normalize(mix(qc,qo,.5)),r0/max(d0,1e-4))*sa)*colmo*.021; }
   }
