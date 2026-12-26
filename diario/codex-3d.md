@@ -2,7 +2,7 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Aggiornare le valutazioni in `diario/voti-3d.json`.
 
-**88 di 791 voci esaminate.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**116 di 791 voci esaminate.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Voti da 1 a 10. Controllare prima il profilo e il contatto col terreno, poi finiture, luce e leggibilità alle tre distanze. Sotto 9 si riapre il modello. Verificare anche la resa in movimento prima della consegna.
 
@@ -342,20 +342,20 @@ Per le foto di studio la base è `2a2b8a8`. Per gli oggetti di pista la colonna 
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
-| rifugio | Kalcheralm | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-kalcheralm.jpg) |
-| rifugio | Saxnerhütte | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-saxner.jpg) |
-| rifugio | Waldhütte | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-waldhuette.jpg) |
-| rifugio | Midls Kostn | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-midls-kostn.jpg) |
-| rifugio | Wasserfaller Alm | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-wasserfaller.jpg) |
-| rifugio | Edelweisshütte | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-edelweiss.jpg) |
-| rifugio | Panorama-Hütte | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-panorama.jpg) |
-| rifugio | Jaufenalm | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-jaufenalm.jpg) |
-| rifugio | Enzianhütte | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-enzian.jpg) |
-| rifugio | Bergrestaurant Rinneralm | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-rinneralm.jpg) |
-| rifugio | Flecknerhütte | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-fleckner.jpg) |
-| rifugio | Ratschingser Stub'n | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-stubn.jpg) |
-| rifugio | Pizzeria zum Sepp | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-sepp.jpg) |
-| rifugio | Tenne Lodges | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-tenne.jpg) |
+| rifugio | Kalcheralm | [rifugi-veri.js](../src/rifugi-veri.js) | 8 | — | [La grondaia segue la trave e la pietra sostiene il legno. La targa invade la luce del portico.](../prove/fogli/codex-rifugi-0.jpg) |
+| rifugio | Saxnerhütte | [rifugi-veri.js](../src/rifugi-veri.js) | 8 | — | [Buona base di pietra e ante spesse. I vetri al piano alto non lasciano leggere la profondità del sottotetto.](../prove/fogli/codex-rifugi-0.jpg) |
+| rifugio | Waldhütte | [rifugi-veri.js](../src/rifugi-veri.js) | 7 | — | [Ben visibili gli incastri dei tronchi. Il ripostiglio nasconde la facciata est e manca una finestra.](../prove/fogli/codex-rifugi-2.jpg) |
+| rifugio | Midls Kostn | [rifugi-veri.js](../src/rifugi-veri.js) | 7 | — | [Tetto e ingresso leggibili. La vista da 40 metri è coperta da un’altra parete, da rifare con una seconda angolazione.](../prove/fogli/codex-rifugi-2.jpg) |
+| rifugio | Wasserfaller Alm | [rifugi-veri.js](../src/rifugi-veri.js) | 7 | — | [Cornici distinte e ombra nella loggia. Mancano le croci di legno sopra il balcone della foto invernale.](../prove/fogli/codex-rifugi-4.jpg) |
+| rifugio | Edelweisshütte | [rifugi-veri.js](../src/rifugi-veri.js) | 7 | — | [Il bar si vede attraverso la vetrata ma il bordo del tetto appare piatto e le finestre ripetono lo stesso riflesso.](../prove/fogli/codex-rifugi-4.jpg) |
+| rifugio | Panorama-Hütte | [rifugi-veri.js](../src/rifugi-veri.js) | 8 | — | [Si distinguono le tavole verticali e i cardini. I passaggi fra le diverse superfici di legno sono ancora uniformi.](../prove/fogli/codex-rifugi-6.jpg) |
+| rifugio | Jaufenalm | [rifugi-veri.js](../src/rifugi-veri.js) | 9 | — | [Basamento in blocchi irregolari, balcone con ombra e tetto leggibile anche a distanza.](../prove/fogli/codex-rifugi-6.jpg) |
+| rifugio | Enzianhütte | [rifugi-veri.js](../src/rifugi-veri.js) | 6 | — | [L’edificio bianco regge al primo piano. Visto dalla strada il pianoro finisce in una parete quasi verticale.](../prove/fogli/codex-rifugi-8.jpg) |
+| rifugio | Bergrestaurant Rinneralm | [rifugi-veri.js](../src/rifugi-veri.js) | 8 | — | [La fascia rossa e la sala aggettante funzionano a 40 metri. Parete di lato e ingresso ancora spogli.](../prove/fogli/codex-rifugi-8.jpg) |
+| rifugio | Flecknerhütte | [rifugi-veri.js](../src/rifugi-veri.js) | 9 | — | [Buon innesto fra pietra e scandole. Persiane, portico in ombra e gradini si leggono anche in campo medio.](../prove/fogli/codex-rifugi-10.jpg) |
+| rifugio | Ratschingser Stub'n | [rifugi-veri.js](../src/rifugi-veri.js) | 8 | — | [Incroci delle travi e fianchi intonacati ben definiti. L’insegna copre la struttura a vista.](../prove/fogli/codex-rifugi-10.jpg) |
+| rifugio | Pizzeria zum Sepp | [rifugi-veri.js](../src/rifugi-veri.js) | 8 | — | [Gli archi sono integrati nella muratura. I vetri delle sale affiancate hanno luminosità quasi identica.](../prove/fogli/codex-rifugi-12.jpg) |
+| rifugio | Tenne Lodges | [rifugi-veri.js](../src/rifugi-veri.js) | 8 | — | [La sequenza dei frontoni si distingue subito. Sotto il portico mancano variazioni fra i locali.](../prove/fogli/codex-rifugi-12.jpg) |
 | rifugio | capanna | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | — |
 | terrazza | Ratschingser Stub'n | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | Saxnerhütte | [terrazza.js](../src/terrazza.js) | — | — | — |
@@ -640,26 +640,26 @@ Per le foto di studio la base è `2a2b8a8`. Per gli oggetti di pista la colonna 
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
-| stazione valle | Racines-Giovo | [stazioni.js](../src/stazioni.js) | — | — | — |
-| stazione monte | Racines-Giovo | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazione valle | Racines-Giovo | [stazioni.js](../src/stazioni.js) | 8 | — | [Imbarco leggibile dietro le reti. Mancano il tabellone e il punto di attesa vicino ai tornelli.](../prove/fogli/codex-impianto-0.jpg) |
+| stazione monte | Racines-Giovo | [stazioni.js](../src/stazioni.js) | 8 | — | [Il corridoio laterale arriva al salone ma la copertura si interrompe prima della porta.](../prove/fogli/codex-impianto-0.jpg) |
 | cabinovia | Racines-Giovo · 8 posti | [veicoli.js](../src/veicoli.js) | — | — | — |
-| stazione valle | Wasserfalleralm | [stazioni.js](../src/stazioni.js) | — | — | — |
-| stazione monte | Wasserfalleralm | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazione valle | Wasserfalleralm | [stazioni.js](../src/stazioni.js) | 8 | — | [Cabina di controllo e rulli ben distinti. Basamento della torre uniforme.](../prove/fogli/codex-impianto-1.jpg) |
+| stazione monte | Wasserfalleralm | [stazioni.js](../src/stazioni.js) | 8 | — | [Profilo del terminale e rete chiari. Il raccordo col suolo è quasi rettilineo.](../prove/fogli/codex-impianto-1.jpg) |
 | seggiovia | Wasserfalleralm · 4 posti | [veicoli.js](../src/veicoli.js) | — | — | — |
-| stazione valle | Saxner | [stazioni.js](../src/stazioni.js) | — | — | — |
-| stazione monte | Saxner | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazione valle | Saxner | [stazioni.js](../src/stazioni.js) | 9 | — | [La copertura ad arco lascia vedere pulegge, guida e trave.](../prove/fogli/codex-impianto-2.jpg) |
+| stazione monte | Saxner | [stazioni.js](../src/stazioni.js) | 8 | — | [Le seggiole passano in modo leggibile davanti all’edificio. Il bordo della banchina si confonde con la neve.](../prove/fogli/codex-impianto-2.jpg) |
 | seggiovia | Saxner · 6 posti | [veicoli.js](../src/veicoli.js) | — | — | — |
-| stazione valle | Malga Calice | [stazioni.js](../src/stazioni.js) | — | — | — |
-| stazione monte | Malga Calice | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazione valle | Malga Calice | [stazioni.js](../src/stazioni.js) | 6 | — | [Parete in legno vicino alla linea con pannelli piatti e vetri a filo. Serve una vista libera del terminale.](../prove/fogli/codex-impianto-3.jpg) |
+| stazione monte | Malga Calice | [stazioni.js](../src/stazioni.js) | 8 | — | [Fascia scura ben visibile sulla neve. La lamiera della cabina di servizio è troppo uniforme.](../prove/fogli/codex-impianto-3.jpg) |
 | seggiovia | Malga Calice · 4 posti | [veicoli.js](../src/veicoli.js) | — | — | — |
-| stazione valle | Rinneralm | [stazioni.js](../src/stazioni.js) | — | — | — |
-| stazione monte | Rinneralm | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazione valle | Rinneralm | [stazioni.js](../src/stazioni.js) | 8 | — | [Rulli e raccordo delle travi leggibili. Il capannone in primo piano ha dettagli molto ripetuti.](../prove/fogli/codex-impianto-4.jpg) |
+| stazione monte | Rinneralm | [stazioni.js](../src/stazioni.js) | 8 | — | [Volumi ben separati. La parete laterale della garitta è uniforme.](../prove/fogli/codex-impianto-4.jpg) |
 | seggiovia | Rinneralm · 6 posti | [veicoli.js](../src/veicoli.js) | — | — | — |
-| stazione valle | Enzian | [stazioni.js](../src/stazioni.js) | — | — | — |
-| stazione monte | Enzian | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazione valle | Enzian | [stazioni.js](../src/stazioni.js) | 7 | — | [Il deposito oscura la vista media, da riprendere dal lato opposto. Il tetto è poco articolato.](../prove/fogli/codex-impianto-5.jpg) |
+| stazione monte | Enzian | [stazioni.js](../src/stazioni.js) | 8 | — | [La copertura scura si stacca bene dal panorama. La garitta ripete il modello del Rinneralm.](../prove/fogli/codex-impianto-5.jpg) |
 | seggiovia | Enzian · 8 posti | [veicoli.js](../src/veicoli.js) | — | — | — |
-| stazione valle | Blosegg | [stazioni.js](../src/stazioni.js) | — | — | — |
-| stazione monte | Blosegg | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazione valle | Blosegg | [stazioni.js](../src/stazioni.js) | 8 | — | [Seggiola e nastro sono proporzionati. Da lontano i rami nascondono la struttura, verificare dall’altro lato.](../prove/fogli/codex-impianto-6.jpg) |
+| stazione monte | Blosegg | [stazioni.js](../src/stazioni.js) | 8 | — | [Ruota e garitta ben separate. Mancano dettagli nei montanti della recinzione.](../prove/fogli/codex-impianto-6.jpg) |
 | seggiovia | Blosegg · 2 posti | [veicoli.js](../src/veicoli.js) | — | — | — |
 | annesso | Enzian | [stazioni.js](../src/stazioni.js) | — | — | — |
 | annesso | Racines-Giovo | [stazioni.js](../src/stazioni.js) | — | — | — |
