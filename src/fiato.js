@@ -34,7 +34,7 @@ export class Fiato {
   }
   get energia() { return this.v.energia }
   /** 0 = fresco, 1 = non ce la fai più. */
-  get stanco() { return 1 - sfuma(0.02, 0.46, this.v.energia) }
+  get stanco() { return Math.max(1 - sfuma(0.02, 0.46, this.v.energia), 0.5 * (this.affanno ?? 0)) } // affanno: dopo una botta (male.js), sotto la soglia degli inciampi
   /** Quanto gira la testa: un bicchiere mette allegria, dal secondo si barcolla. */
   get giri() { return sfuma(0.34, 0.95, this.v.ebbro) }
 
@@ -56,7 +56,7 @@ export class Fiato {
     if (salita) { this.y = null; const r = Math.min(dt * 0.0045, 0.07 - this.seduto); if (r > 0) { this.seduto += r; V.energia = Math.min(1, V.energia + r) } } // seduti si riprende fiato: una corsa vale quasi un minuto di sci
     else {
       this.seduto = 0; if (d.caduta && !this.giu) V.energia -= 0.032
-      this.giu = !!d.caduta
+      this.giu = !!d.caduta; this.affanno = d.male?.affanno ?? 0; if (d.male?.fatica) { V.energia -= d.male.fatica; d.male.fatica = 0 }
       V.energia = Math.max(fuori ? Math.min(V.energia, 0.03) : 0, V.energia - dt * BASE * this.sforzo(d, dt))
     }
     this.guarda(); if (V.energia <= 0 && !salita) this.sfinito += dt; else this.sfinito = 0

@@ -1,6 +1,7 @@
 // Il sangue addosso: dove il colpo entra (e dove esce) la stoffa si inzuppa a poco a poco, cola e si schizza attorno.
 // Il punto è quello vero: il raggio passa per la maglia com'è in quel momento, e la macchia resta attaccata al vertice trovato.
 import * as THREE from 'three'
+export { ferisci } from './male.js' // il male di chi gioca (stato, zoppicare, fiato): qui sotto c'è solo la macchia sulla stoffa
 
 export const QUANTE_FERITE = 4
 /** I numeri di una persona: posto sul corpo a riposo e raggio; crescita, seme, colatura in metri, tipo (0 entrata, 1 uscita, 2 schizzo). */
