@@ -6,14 +6,19 @@ const caso = (i,j) => {const q=Math.sin(i*37.31+j*113.57)*6735.995;return q-Math
 // I ciuffi vicini hanno una corrente comune che cambia ogni 6–10 mm.
 // Alla mandibola il peso della barba porta il pelo in basso anche dove
 // la tangente della pelle sarebbe quasi orizzontale.
-export function pesoBarba(pt,p,i,baffi,L) {
+export function pesoBarba(pt,p,i,baffi,L,folta) {
   const x=p[0], a=Math.abs(x), s=Math.sign(x)||1
   const piena=S(.006,.036,L)
   if (piena<.01 && !baffi) return
-  const fase=Math.floor(a*125)*1.69+p[1]*94+p[2]*77+s*.78+caso(i,13)*.85
+  // Nelle barbe piene la curva continua anche fra due fasci adiacenti.
+  const fase=(folta ? a*185 : Math.floor(a*125)*1.69)+p[1]*94+p[2]*77+s*.78+caso(i,13)*(folta ? .60 : .85)
+  const guancia=S(.025,.065,a), basetta=S(.062,.021,p[2])
   const lungo=S(.021,.068,L)
   const libero=.74+.48*caso(i,21)
   const centro=S(.023,.002,a)
+  const collo=S(1.645,1.57,p[1])
+  const raccogli=folta ? (piena+(1-piena)*.35*guancia)*(.39+.35*lungo+.065*guancia) : piena*(.28+.40*lungo)
+  const rientro=folta ? .18*lungo+.16*collo*guancia-.094*guancia : .24*lungo
   for(let j=1;j<pt.length;j++) {
     const t=j/(pt.length-1), q=pt[j]
     const onda=Math.sin(fase+t*(2.5+2.7*lungo))
@@ -23,17 +28,18 @@ export function pesoBarba(pt,p,i,baffi,L) {
       q[0]+=s*t*L*(.25*centro+.055*onda)
       q[1]+=t*L*(.14*centro+.073*onda*libero)
       q[2]+=t*L*(.08+.072*Math.cos(fase+t*3.1))
+      if (folta) q[1]-=L*t*t*(.085-.12*centro)
     } else {
-      const k=piena*S(0,.70,t)*(.28+.40*lungo)
-      const dx=L*libero*(onda*.163 - .24*s*lungo)
+      const k=raccogli*S(0,folta ? .67 : .70,t)
+      const dx=L*libero*(onda*(folta ? .124 : .163) - s*rientro)
       const dy=-L*(.55+.45*libero)
-      const dz=L*(.32+.155*Math.cos(fase+4.9*t))
+      const dz=L*(.32+(folta ? .14*basetta : 0)+(folta ? .145 : .155)*Math.cos(fase+4.9*t))
       q[0]+=k*(p[0]+t*dx-q[0])
       q[1]+=k*(p[1]+t*dy-q[1])
       q[2]+=k*(p[2]+t*dz-q[2])
       // Curvatura anche sulle ciocche più corte delle guance.
       const curva=L*t*S(.007,.021,L)*(.83+.17*libero)
-      q[0]+=.112*curva*Math.sin(fase+4.6*t)
+      q[0]+=(folta ? .086 : .112)*curva*Math.sin(fase+4.6*t)
       q[1]+=.092*curva*Math.sin(fase+1.4*t)
       q[2]+=.085*curva*Math.cos(fase+t*3.7)
     }

@@ -297,6 +297,13 @@ const COLORE = /* glsl */`
       float barba = step(1.5, gru);
       float fil = a * 11. + a * (1. - a) * sin(v * (7. + barba * 2.) + se + 2.6 * a) * 1.48;
       float id = floor(fil), r = caso(vec2(id + .5, se + .5)), r2 = caso(vec2(se * 3. + 1.5, id + 7.5)), px = max(fwidth(fil), .001), corta = step(floor(vUvp.y * 16.), .5), dett = vic * (1. - smoothstep(.5, 1.4, px));
+      // Posto 10–14, barba e baffi. Se un pixel comprende più peli,
+      // la variazione segue il fascio invece di saltare da un filo all'altro.
+      if (gru == 2.) {
+        float media = vic * (1. - dett);
+        r = mix(r, .35 + .30 * fract(se * .618), .73 * media);
+        r2 = mix(r2, .5, .52 * media);
+      }
       // piene in mezzo, a fili solo ai bordi e in punta: niente trasparenze a retino sulla massa
       if (lont < 14.) { float fv = max(fwidth(v), .004), sfr = smoothstep(mix(.55, .22, corta), 1., v), orl = smoothstep(3.2, 5.6, abs(fil - 5.5)), A = clamp((.74 + .26 * r - v) / fv + .5, 0., 1.) * clamp((v - mix(.16, .07, corta) * r2) / fv + .5, 0., 1.);
         float buco = (.62 - .46 * max(sfr, orl * smoothstep(.12, .5, v)) * (.35 + r2) - abs(fract(fil) - .5)) / px + .5; A *= mix(1., clamp(buco, 0., 1.), step(.02, dett)); if (A < .12) discard; gAlfa = smoothstep(.12, .75, A); }
@@ -304,6 +311,17 @@ const COLORE = /* glsl */`
       // Sole lungo il fusto, ombra fredda alle radici. Una componente
       // pigmentata rimane sulle punte anche per le barbe più chiare.
       col *= fibra.x * mix(vec3(1.), mix(vec3(.86, .86, .89), vec3(1.05, 1.02, .98), smoothstep(.08, .95, v)), vic);
+      if (gru == 2.) {
+        // Le punte canute diffondono la luce su un angolo più ampio.
+        // Limita i picchi conservando i rapporti fra i canali della tinta.
+        float chiara = smoothstep(.20, .70, dot(t, vec3(.213, .715, .072)));
+        float picco = max(col.r, max(col.g, col.b));
+        float radice = smoothstep(.02, .30, v), punta = smoothstep(.58, .98, v);
+        col *= mix(1., (.78 + .22 * radice) / (1. + .67 * max(0., picco - .40)), vic);
+        gLuce *= mix(1., mix(.69, .34, chiara) * (1. - .42 * punta), vic);
+        gRuvido += .08 * vic;
+        gAlfa *= mix(1., (.60 + .40 * radice) * (1. - .32 * punta), vic);
+      }
       if (k > 3.5 && gru == 1.) {
         // La tinta 4 distingue un singolo pelo del sopracciglio. Il
         // riflesso si allarga sulla curva, lontano dalla radice.
