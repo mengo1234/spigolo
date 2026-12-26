@@ -8,8 +8,11 @@ import { limita } from './corpo.js'
 const CELLA = 0.028, N = 40, G = 12, B = N + 1 + 2 * G, V = N + 1, ORDINE = -30 // quadretti di 1,12 m con un punto ogni 28 mm; in memoria hanno dodici giri in più, così frane, orli e normali combaciano ai bordi
 const INTATTA = 9
 const caso = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
-/** Rumore morbido nel piano, 0..1: gli orli della neve non sono mai lisci. */
-const grana = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (caso(i, j) * (1 - a) + caso(i + 1, j) * a) * (1 - b) + (caso(i, j + 1) * (1 - a) + caso(i + 1, j + 1) * a) * b }
+
+// Dove la neve tiene e dove si rompe a zolle: due disegni di 3,6 m che si ripetono senza bordi, calcolati una volta sola
+const LATO = 128, RIPIDO = new Float32Array(LATO * LATO), SASSO = new Float32Array(LATO * LATO)
+{ const g = (x, z, n, s) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), c = (p, q) => caso(p % n + s, q % n + s * 3); return (c(i, j) * (1 - a) + c(i + 1, j) * a) * (1 - b) + (c(i, j + 1) * (1 - a) + c(i + 1, j + 1) * a) * b }
+  for (let j = 0; j < LATO; j++) for (let i = 0; i < LATO; i++) { const u = i / LATO, v = j / LATO, k = j * LATO + i, g1 = g(u * 18, v * 18, 18, 1), g2 = g(u * 52, v * 52, 52, 7), g3 = g(u * 100, v * 100, 100, 3); RIPIDO[k] = 0.7 + 0.5 * g1 + 0.35 * g2; SASSO[k] = 0.25 + 0.75 * g1 + 0.6 * Math.max(0, g2 - 0.45) * 2 + 0.35 * (g3 - 0.5) } }
 
 export class Impronta {
   /** quota(x, z): la neve com'è disegnata; margine(x, z): quanto si è dentro la pista. n: quanti quadretti restano (i più vecchi si riusano). */
@@ -33,7 +36,7 @@ export class Impronta {
     const k = a * 65536 + b; let t = this.dove.get(k); if (t) return t
     const i = this.k++ % this.usa; t = this.T[i]; if (t) { this.dove.delete(t.k); this.accanto(t.a, t.b) } else t = this.T[i] = { giu: new Float32Array(B * B), base: new Float32Array(B * B), ripido: new Float32Array(B * B), sasso: new Float32Array(B * B) }
     Object.assign(t, { k, a, b, i, nuovo: true }); t.giu.fill(0); this.dove.set(k, t); this.accanto(a, b); this.sporchi.add(t)
-    for (let j = 0; j < B; j++) for (let h = 0; h < B; h++) { const x = (a * N + h - G) * CELLA, z = (b * N + j - G) * CELLA, q = j * B + h, g1 = grana(x * 5.1, z * 5.1), g2 = grana(x * 15 + 7, z * 15), g3 = grana(x * 34, z * 34 + 3); t.base[q] = this.quota(x, z); t.ripido[q] = 0.7 + 0.5 * g1 + 0.35 * g2; t.sasso[q] = 0.25 + 0.75 * g1 + 0.6 * Math.max(0, g2 - 0.45) * 2 + 0.35 * (g3 - 0.5) } // dove la neve tiene e dove si rompe a zolle
+    for (let j = 0; j < B; j++) for (let h = 0; h < B; h++) { const x = (a * N + h - G) * CELLA, z = (b * N + j - G) * CELLA, q = j * B + h, w = ((b * N + j) & LATO - 1) * LATO + ((a * N + h) & LATO - 1); t.base[q] = this.quota(x, z); t.ripido[q] = RIPIDO[w]; t.sasso[q] = SASSO[w] }
     t.duro = this.duro ?? 0; t.mar = this.margine((a + 0.5) * N * CELLA, (b + 0.5) * N * CELLA); return t
   }
 
@@ -71,13 +74,13 @@ export class Impronta {
     for (let j = 1; j < B; j++) for (let i = 1; i < B - 1; i++) { const k = j * B + i, r = R[k]; H[k] = Math.min(H[k], H[k - 1] + p * r, H[k - B] + p * r, H[k - B - 1] + o * r, H[k - B + 1] + o * r) }
     for (let j = B - 2; j >= 0; j--) for (let i = B - 2; i > 0; i--) { const k = j * B + i, r = R[k]; H[k] = Math.min(H[k], H[k + 1] + p * r, H[k + B] + p * r, H[k + B + 1] + o * r, H[k + B - 1] + o * r) }
     // due medie mobili per verso, a finestra scorrevole: il costo non dipende da quanto è larga
-    const W = 4, w = 1 / (2 * W + 1); S.set(H)
+    const W = t.duro > 0.5 ? 2 : 4, w = 1 / (2 * W + 1); S.set(H)
     for (let giro = 0; giro < 2; giro++) {
       for (let j = 0; j < B; j++) { let q = 0; for (let i = 0; i < W; i++) q += S[j * B + i]; for (let i = 0; i < B; i++) { if (i + W < B) q += S[j * B + i + W]; if (i > W) q -= S[j * B + i - W - 1]; T[j * B + i] = q * w } }
       for (let i = 0; i < B; i++) { let q = 0; for (let j = 0; j < W; j++) q += T[j * B + i]; for (let j = 0; j < B; j++) { if (j + W < B) q += T[(j + W) * B + i]; if (j > W) q -= T[(j - W - 1) * B + i]; S[j * B + i] = q * w } }
     }
     for (let k = 0; k < B * B; k++) { const m = -S[k]; if (m < 0.0008) { if (H[k] > -0.002) H[k] = 0; continue } const g = t.sasso[k]; if (H[k] < -0.012) H[k] += (g - 0.75) * 0.011 * (1 - limita((-H[k] - 0.06) / 0.1, 0, 0.7)); // raschiata, non stirata
-      H[k] = H[k] * (0.97 + 0.05 * g) + m * (1.05 - 0.5 * t.duro) * g * (1 - limita(-H[k] / (m * 0.8 + 0.002), 0, 1)) } // il fondo pressato è liscio, l'orlo a grumi
+      H[k] = H[k] * (0.97 + 0.05 * g) + m * (1.05 * (1 - t.duro) * g + 0.62 * t.duro * Math.max(0.06, g * 1.9 - 1.15)) * (1 - limita(-H[k] / (m * 0.8 + 0.002), 0, 1)) } // il fondo pressato è liscio, l'orlo a grumi; in pista poche croste rotte, non un cordone
     // un filo di sfumatura: niente denti di sega fra un punto e l'altro
     for (let j = 1; j < B - 1; j++) for (let i = 1; i < B - 1; i++) { const k = j * B + i; T[k] = H[k] * 0.5 + (H[k - 1] + H[k + 1] + H[k - B] + H[k + B]) * 0.125 }
     // dove manca il quadretto accanto (riusato altrove) la buca risale prima del bordo: mai una parete aperta sul vuoto
@@ -90,8 +93,9 @@ export class Impronta {
   aggiorna() {
     if (!this.sporchi.size) return
     const P = this.P.array, W = this.N.array, D = this.D.array, K = this.K.array
-    let fatti = 0; for (const t of [...this.sporchi].sort((a, b) => (b.nuovo ? 1 : 0) - (a.nuovo ? 1 : 0))) {
-      if (fatti >= 8 && !t.nuovo) break; t.nuovo = false; this.sporchi.delete(t); if (this.dove.get(t.k) !== t) continue
+    const via = performance.now(); let fatti = 0; for (const t of [...this.sporchi].sort((a, b) => (b.nuovo ? 1 : 0) - (a.nuovo ? 1 : 0))) {
+      if (fatti > 1 && performance.now() - via > 2.2) break; // il resto al prossimo fotogramma
+      t.nuovo = false; this.sporchi.delete(t); if (this.dove.get(t.k) !== t) continue
       fatti++; const H = this.frana(t)
       for (let j = 0; j < V; j++) for (let i = 0; i < V; i++) {
         const k = (j + G) * B + i + G, q = (t.i * V * V + j * V + i) * 3, x = (t.a * N + i) * CELLA, z = (t.b * N + j) * CELLA, h = H[k], b = t.base, buco = h < -0.002

@@ -27,7 +27,7 @@ const RUMORE = /* glsl */`
   float n3(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
   // il cavolfiore: palle fitte che si toccano. xyz: dal centro della palla più vicina (è già il verso della superficie), w: quanto si è in cima
   vec3 h33(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yxx)*p.zyx); }
-  vec4 palla(vec3 x){ vec3 i=floor(x-.5), m=vec3(0.); float S=1e-4; for(int k=0;k<8;k++){ vec3 g=i+vec3(float(k&1),float((k>>1)&1),float(k>>2)), v=x-g-.25-.5*h33(g); float w=exp(-13.*dot(v,v)); m+=v*w; S+=w; } return vec4(m/S,clamp(1.+log(S)*.105,0.,1.)); }`
+  vec4 palla(vec3 y){ const mat3 M=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6); vec3 x=M*y; /* di sbieco: se no si vede la griglia */ vec3 i=floor(x-.5), m=vec3(0.); float S=1e-4; for(int k=0;k<8;k++){ vec3 g=i+vec3(float(k&1),float((k>>1)&1),float(k>>2)), v=x-g-.3-.4*h33(g); float w=exp(-14.*dot(v,v)); m+=v*w; S+=w; } return vec4((m/S)*M,clamp(1.+log(S)*.1,0.,1.)); }`
 
 function muro() {
   const g = new THREE.BufferGeometry(), n = NU * NV, a = (nome, k) => { const b = new THREE.BufferAttribute(new Float32Array(n * k), k); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(nome, b); return b }
@@ -85,7 +85,7 @@ export class Slavina {
     Object.assign(this, { V, altezza, mondo }); this.f = null; this.quieta = 0; this.quote = new Map()
     this.o = new THREE.Group(); this.o.visible = false; G.add(this.o); this.muro = muro(); this.velo = velo(); this.o.add(this.muro, this.velo)
     const quota = (x, z) => this.suolo(x, z)
-    this.blocchi = new Zolle(G, quota, 170, { geometria: pezzo(11, 2), ombra: true }); this.blocchi.m.visible = false
+    this.blocchi = new Zolle(G, quota, 170, { geometria: pezzo(11, 6), ombra: true }); this.blocchi.m.visible = false
     this.fumo = new Nevischio(G, mondo, 520); this.p = new THREE.Vector3()
     // la crepa: una spaccatura principale e due che si diramano, nastro scuro che si apre dal centro
     this.crepa = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({ color: 0x46618f, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })); this.crepa.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * 2 * 3 * 61), 3)); this.crepa.geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(3 * 2 * 3 * 61).map((_, i) => i % 3 === 1 ? 1 : 0), 3))
@@ -206,8 +206,8 @@ export class Slavina {
       const v = this.righe - this.capo, s = da + this.righe * MAGLIA, inizio = liscio(0, 7, this.righe)
       for (let u = 0; u < CU; u++) { const l = (u / (CU - 1) * 2 - 1) * (CU - 1) / 2 * MAGLIA, a = this.V.posto(s, l), k = v * CU + u, orlo = 1 - liscio(9.5, 13.4, Math.abs(l)), n1 = grana(a.x * 0.31, a.z * 0.31), n2 = grana(a.x * 0.95 + 9, a.z * 0.95), n3 = caso(Math.round(a.x * 3), Math.round(a.z * 3))
         H[k] = (0.14 + 0.95 * n1 * n1 + 0.85 * Math.max(0, n2 - 0.35) + 0.34 * n3) * orlo * inizio - (1 - orlo * inizio) * 0.25; Y[k] = this.suolo(a.x, a.z); P[k * 3] = a.x; P[k * 3 + 2] = a.z }
-      if (this.righe > 3) for (let i = 0; i < 3; i++) { const u = 3 + Math.floor(Math.random() * (CU - 6)), k = v * CU + u, r = 0.1 + 0.62 * Math.random() ** 2.4; if (H[k] < 0.1) continue // i blocchi restano mezzi sepolti
-        const n = this.nm++ % MASSI, x = P[k * 3], z = P[k * 3 + 2]; this.dove[n * 2] = x; this.dove[n * 2 + 1] = z; this.massi.setMatrixAt(n, MM.compose(MP.set(x, Y[k] + H[k] + r * tra(-0.2, 0.45), z), MQ.setFromEuler(ME.set(tra(0, 6), tra(0, 6), tra(0, 6))), MS.set(r * tra(0.8, 1.3), r * tra(0.7, 1), r))); this.massi.count = Math.min(MASSI, this.nm); this.massi.instanceMatrix.needsUpdate = true; this.massi.visible = true }
+      if (this.righe > 3) for (let i = 0; i < 3; i++) { const u = 3 + Math.floor(Math.random() * (CU - 6)), k = v * CU + u, r = 0.07 + 0.4 * Math.random() ** 3; if (H[k] < 0.1) continue // i blocchi restano mezzi sepolti
+        const n = this.nm++ % MASSI, x = P[k * 3], z = P[k * 3 + 2]; this.dove[n * 2] = x; this.dove[n * 2 + 1] = z; this.massi.setMatrixAt(n, MM.compose(MP.set(x, Y[k] + H[k] + r * tra(-0.2, 0.45), z), MQ.setFromEuler(ME.set(tra(0, 6), tra(0, 6), tra(0, 6))), MS.set(r * tra(0.8, 1.35), r * tra(0.65, 1), r * tra(0.85, 1.15)))); this.massi.count = Math.min(MASSI, this.nm); this.massi.instanceMatrix.needsUpdate = true; this.massi.visible = true }
       tocca = Math.min(tocca, v - 1); ultima = Math.max(ultima, v); this.righe++
     }
     const n = this.righe - this.capo; if (n < 3) return

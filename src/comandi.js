@@ -188,10 +188,10 @@ export class Comandi {
   leggi(d, dt) {
     const su = this.giu.has('salto'), salita = !d
     if (d?.scena) { this.carica = 0; for (const [k, giu] of [[this.premuti, true], [this.lasciati, false]]) if (k.has('salto')) vivo.manda('comando', { che: 'si', giu, dx: 0, dy: 0, da: 'leva' }) } else if (!salita) { // al banco e nel finale non si salta: si dice di sì
-      const rema = this.piano(d); if (rema !== this.remava && !this.carica) { this.remava = rema; this.bottoni.salto?.querySelector('use')?.setAttribute('href', rema ? '#i-mani' : '#i-salto'); if (this.bottoni.salto) this.bottoni.salto.ariaLabel = rema ? 'Spingi coi bastoncini' : 'Salta' }
+      const rema = this.piano(d); if (rema !== this.remava && !this.carica) { this.remava = rema; this.bottoni.salto?.querySelector('use')?.setAttribute('href', rema ? '#i-racchette' : '#i-salto'); if (this.bottoni.salto) this.bottoni.salto.ariaLabel = rema ? 'Spingi coi bastoncini' : 'Salta' }
       if (this.remava && !this.carica) { if (this.premuti.has('salto') || su) d.racchette?.batti() } // piano e in piano lo stesso tasto racchetta: un colpo a ogni tocco, o di fila se lo tieni
-      else if (su && !d.aria && !d.caduta) this.carica = Math.min(1, (this.carica || 0) + dt * 2.1) // si schiaccia finché tieni, si salta quando molli
-      if (!this.remava && (this.lasciati.has('salto') || (this.premuti.has('salto') && !su)) && (this.carica || this.premuti.has('salto')) && !d.aria && !d.caduta) { d.salta(this.carica); this.carica = 0 } else if (!su) this.carica = 0
+      else if (su && !d.aria && !d.caduta) { this.preme = this.carica ? this.preme + dt : dt; this.carica = Math.min(1, (this.carica || 0) + dt * 2.1) } // si schiaccia finché tieni, si salta quando molli
+      if (!this.remava && (this.lasciati.has('salto') || (this.premuti.has('salto') && !su)) && (this.carica || this.premuti.has('salto')) && !d.aria && !d.caduta) { d.salta(this.carica, this.carica ? this.preme : 0); this.carica = 0 } else if (!su) this.carica = 0
       d.carica = this.carica; this.vibra(d)
       const l = Math.abs(d.spigolo) > 16 && d.v > 4 && !d.aria && !d.caduta ? Math.sign(d.spigolo) : 0 // le curve contano anche con le levette
       if (l) { if (this.lato && l !== this.lato && this.latoT > 0.45) { this.che('curva', this.sporco / this.latoT < 0.35); this.latoT = this.sporco = 0 } else if (l !== this.lato) this.latoT = this.sporco = 0; this.lato = l; this.latoT = (this.latoT ?? 0) + dt; this.sporco = (this.sporco ?? 0) + dt * (d.sbando ?? 0) }
