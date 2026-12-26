@@ -57,3 +57,9 @@ export const reti = async (scena) => {
 }
 /** Quello che si tiene in mano dai cubi «?»: palla, pallone, tazza, cristallo dello yeti. */
 export const inMano = async (scena) => { const { Cubi } = await import('../src/cubi.js'), C = new Cubi({ scena, altezza: () => 0, posti: [], gente: () => [] }); Object.values(C.mani).forEach((m, i) => { m.visible = true; m.position.set((i - 1.5) * 0.55, 1, 0) }) }
+/** Le marche inventate sugli oggetti di pista: podio col fondale, vele, materassi e transenne, coi caratteri veri. */
+export const marche = async (scena) => {
+  await (await import('../src/marche.js')).caratteri(); const A = await import('../src/archi.js'), { velaMarca } = await import('../src/stampe-marche.js'), { Banco } = await import('../src/banco.js'), B = new Banco(2), tutto = (g) => { for (const _ of g); }
+  tutto(A.podio(B, 0, 1, Math.PI)); for (const [i, id] of ['toroseduto', 'scivolino', 'kappao', 'bufera'].entries()) A.bandiera(B, [(i < 2 ? -5.4 : 2.6) + (i % 2) * 2.2, 0], { alto: 4.2, verso: 1, zona: velaMarca(id) })
+  tutto(A.materassi(B, [[-9, 5], [-9, -3]])); tutto(A.transenne(B, [[-6, 7], [6, 7]])); scena.add(B.maglia())
+}
