@@ -346,6 +346,15 @@ pezzi('notte', 'stelle cupola')
 pezzi('notturna', 'pozza fiocchi')
 pezzi('meteo', 'precipitazioni')
 pezzi('vento', 'folata')
+pezzi('palle-neve', 'pallaPigiata PallaInMano Rotolone schianto buco Fronte')
+collega('mondo/gettoni','src/gettone-scuola.js')
+collega('mezzi/motoslitta','src/meccanica-motoslitta.js','src/snodi-mezzi.js')
+collega('mezzi/elicottero','src/ricerca-elicottero.js')
+collega('volti/denti','src/arcate.js')
+collega('volti/bocca','src/labbra.js')
+collega('volti/viso','src/pettine.js','src/capelli.js')
+collega('massi/masso','src/natura-massi.js')
+for (const albero of ['abete','larice','cembro','alberello']) collega('bosco/'+albero,'src/natura-rami.js')
 
 // Una risorsa pubblica ha una riga di riferimento anche quando vive in un
 // contenitore condiviso. I blocchi per materiale e i livelli interni allo stesso
@@ -357,7 +366,11 @@ for (const id of righe.keys()) {
   if (tipo === 'auto') collega(id, 'public/auto/macchine.bin')
   if (tipo === 'gente') collega(id, 'public/gente/persone.bin')
   if (tipo === 'mani') collega(id, 'public/mani/mani.bin')
-  if (tipo === 'animale') collega(id, 'public/animali/' + nome + '.dat')
+  if (tipo === 'animale') {
+    collega(id, 'public/animali/' + nome + '.dat')
+    if (['aquila','gracchio'].includes(nome)) collega(id, 'src/animali-piume.js')
+    else collega(id, 'src/animali-dettagli.js','src/animali-profili.js')
+  }
 }
 const fonti = new Set([...righe.values()].flatMap(r => [r.fonte, ...(r.altre ?? [])]))
 const pubbliche = readdirSync('public', { recursive: true }).map(f => 'public/' + f.replaceAll('\\', '/'))

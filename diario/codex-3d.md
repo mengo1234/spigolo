@@ -2,7 +2,7 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Aggiornare le valutazioni in `diario/voti-3d.json`.
 
-**88 di 1220 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**107 di 1230 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Sono collegati 56 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
@@ -179,6 +179,10 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | indossato | sole1 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Buona protezione laterale, aste molto fini sullo sfondo.](../prove/fogli/codex-prima-sole0-sole1-sole2-sole3.jpg) |
 | indossato | sole2 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Stacco netto della montatura nera. Cerniere da rifinire.](../prove/fogli/codex-prima-sole0-sole1-sole2-sole3.jpg) |
 | indossato | sole3 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Lente ambrata ben distinta. Giunto laterale quasi invisibile.](../prove/fogli/codex-prima-sole0-sole1-sole2-sole3.jpg) |
+| taglio | basette | [capelli.js](../src/capelli.js) | — | — | — |
+| taglio | cioccheLunghe | [capelli.js](../src/capelli.js) | — | — | — |
+| taglio | cioccheTrecce | [capelli.js](../src/capelli.js) | — | — | — |
+| taglio | cortiCoperti | [capelli.js](../src/capelli.js) | — | — | — |
 | taglio | corti | [capelli.js](../src/capelli.js) | — | — | — |
 | taglio | ciuffo | [capelli.js](../src/capelli.js) | — | — | — |
 | taglio | corona | [capelli.js](../src/capelli.js) | — | — | — |
@@ -196,11 +200,11 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | barba | pizzetto | [capelli.js](../src/capelli.js) | — | — | — |
 | barba | baffoni | [capelli.js](../src/capelli.js) | — | — | — |
 | barba | soli_baffi | [capelli.js](../src/capelli.js) | — | — | — |
-| volti | viso | [volti.js](../src/volti.js) | — | — | — |
-| volti | iridi | [volti.js](../src/volti.js) | — | — | — |
+| volti | viso | [volti.js](../src/volti.js) · [pettine.js](../src/pettine.js) · [capelli.js](../src/capelli.js) | 6 | 8 | [Separazione delle ciocche e dei lineamenti in dialogo. Attaccatura ancora regolare.](../prove/fogli/codex-volti-vicini.jpg) |
+| volti | iridi | [volti.js](../src/volti.js) | 6 | 8 | [Anello esterno ben separato, luci negli occhi in accordo con lo sguardo. Verificare le espressioni più esasperate.](../prove/fogli/codex-iridi.jpg) |
 | volti | palpebre | [volti.js](../src/volti.js) | — | — | — |
-| volti | denti | [volti.js](../src/volti.js) | — | — | — |
-| volti | bocca | [volti.js](../src/volti.js) | — | — | — |
+| volti | denti | [volti.js](../src/volti.js) · [arcate.js](../src/arcate.js) | 5 | 8 | [Arcata curva e denti individuali. Verificare di lato durante un sorso.](../prove/fogli/codex-sorriso.jpg) |
+| volti | bocca | [volti.js](../src/volti.js) · [labbra.js](../src/labbra.js) | 6 | 8 | [Lo spessore del labbro segue la risata. Angoli da rivedere in primissimo piano.](../prove/fogli/codex-facce-espressioni.jpg) |
 | volti | orecchie | [volti.js](../src/volti.js) | — | — | — |
 | mani-materia | pelle | [mani-materia.js](../src/mani-materia.js) | — | — | — |
 | mani-materia | unghie | [mani-materia.js](../src/mani-materia.js) | — | — | — |
@@ -728,10 +732,10 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | parco-neve | boxParco | [parco-neve.js](../src/parco-neve.js) | — | — | — |
 | parco-neve | portaParco | [parco-neve.js](../src/parco-neve.js) | — | — | — |
 | monete | moneta | [monete.js](../src/monete.js) | 9 | — | [Smalto scuro, bordo zigrinato, lettere attorno al rilievo e riflessi distinti sullo spessore.](../prove/fogli/codex-prima-pista.jpg) |
-| premi | stella | [premi.js](../src/premi.js) | 8 | — | [Nervature percepibili sulle foglie dorate. Da verificare la separazione fra i petali chiari a distanza.](../prove/fogli/codex-prima-pista.jpg) |
+| premi | stella | [premi.js](../src/premi.js) | 8 | 9 | [Le incisioni dorate si distinguono dalla faccia ghiacciata senza macchie nere.](../prove/fogli/codex-stella.jpg) |
 | premi | pupazzo | [premi.js](../src/premi.js) | — | — | — |
-| pedane | pedana | [pedane.js](../src/pedane.js) | 9 | — | [Le frecce si distinguono sotto il ghiaccio increspato. Da controllare la vista radente.](../prove/fogli/codex-prima-pista.jpg) |
-| cubi | cubo | [cubi.js](../src/cubi.js) | 8 | — | [Il pacco resta ben visibile nel ghiaccio. Profilo delle stalattiti molto dritto.](../prove/fogli/codex-prima-pista.jpg) |
+| pedane | pedana | [pedane.js](../src/pedane.js) | 9 | 9 | [Restano le frecce sotto il ghiaccio, puliti i bordi in ombra.](../prove/fogli/codex-pista.jpg) |
+| cubi | cubo | [cubi.js](../src/cubi.js) | 8 | 8 | [Niente più artefatti neri sulla neve. Restano troppo diritte le stalattiti.](../prove/fogli/codex-pista.jpg) |
 | ghiaccio | ghiaccio | [ghiaccio.js](../src/ghiaccio.js) | — | — | — |
 | ghiaccio | scheggia | [ghiaccio.js](../src/ghiaccio.js) | — | — | — |
 | ghiaccio | pacco | [ghiaccio.js](../src/ghiaccio.js) | — | — | — |
@@ -768,9 +772,9 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | armi | doppietta | [doppietta.bin](../public/armi/doppietta.bin) · [doppietta.json](../public/armi/doppietta.json) | — | — | — |
 | armi | neve | [neve.bin](../public/armi/neve.bin) · [neve.json](../public/armi/neve.json) | — | — | — |
 | armi | pistola | [pistola.bin](../public/armi/pistola.bin) · [pistola.json](../public/armi/pistola.json) | — | — | — |
-| mezzi | elicottero | [elicottero.bin](../public/mezzi/elicottero.bin) · [elicottero.json](../public/mezzi/elicottero.json) | — | — | — |
+| mezzi | elicottero | [elicottero.bin](../public/mezzi/elicottero.bin) · [ricerca-elicottero.js](../src/ricerca-elicottero.js) · [elicottero.json](../public/mezzi/elicottero.json) | 6 | 8 | [Luce di ricerca orientabile e rotore di coda allineato al mozzo. Verificare di notte.](../prove/fogli/codex-veicoli.jpg) |
 | mezzi | elicottero_lontano | [elicottero_lontano.bin](../public/mezzi/elicottero_lontano.bin) · [elicottero_lontano.json](../public/mezzi/elicottero_lontano.json) | — | — | — |
-| mezzi | motoslitta | [motoslitta.bin](../public/mezzi/motoslitta.bin) · [motoslitta.json](../public/mezzi/motoslitta.json) | — | — | — |
+| mezzi | motoslitta | [motoslitta.bin](../public/mezzi/motoslitta.bin) · [meccanica-motoslitta.js](../src/meccanica-motoslitta.js) · [snodi-mezzi.js](../src/snodi-mezzi.js) · [motoslitta.json](../public/mezzi/motoslitta.json) | 5 | 8 | [Pattini e rinvii seguono le sospensioni. Da verificare la neve che resta nelle maglie.](../prove/fogli/codex-meccanica.jpg) |
 | mezzi | motoslitta_lontano | [motoslitta_lontano.bin](../public/mezzi/motoslitta_lontano.bin) · [motoslitta_lontano.json](../public/mezzi/motoslitta_lontano.json) | — | — | — |
 | mezzi | rotore | [rotore.bin](../public/mezzi/rotore.bin) · [rotore.json](../public/mezzi/rotore.json) | — | — | — |
 | mezzi | rotore_lontano | [rotore_lontano.bin](../public/mezzi/rotore_lontano.bin) · [rotore_lontano.json](../public/mezzi/rotore_lontano.json) | — | — | — |
@@ -786,27 +790,27 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
-| animale | cervo | [animali-specie.js](../src/animali-specie.js) · [cervo.dat](../public/animali/cervo.dat) | — | — | — |
-| animale | capriolo | [animali-specie.js](../src/animali-specie.js) · [capriolo.dat](../public/animali/capriolo.dat) | — | — | — |
-| animale | camoscio | [animali-specie.js](../src/animali-specie.js) · [camoscio.dat](../public/animali/camoscio.dat) | — | — | — |
-| animale | stambecco | [animali-specie.js](../src/animali-specie.js) · [stambecco.dat](../public/animali/stambecco.dat) | — | — | — |
-| animale | lupo | [animali-specie.js](../src/animali-specie.js) · [lupo.dat](../public/animali/lupo.dat) | — | — | — |
-| animale | volpe | [animali-specie.js](../src/animali-specie.js) · [volpe.dat](../public/animali/volpe.dat) | — | — | — |
-| animale | cane | [animali-specie.js](../src/animali-specie.js) · [cane.dat](../public/animali/cane.dat) | — | — | — |
-| animale | lepre | [animali-specie.js](../src/animali-specie.js) · [lepre.dat](../public/animali/lepre.dat) | — | — | — |
-| animale | marmotta | [animali-specie.js](../src/animali-specie.js) · [marmotta.dat](../public/animali/marmotta.dat) | — | — | — |
-| animale | aquila | [animali-specie.js](../src/animali-specie.js) · [aquila.dat](../public/animali/aquila.dat) | — | — | — |
-| animale | gracchio | [animali-specie.js](../src/animali-specie.js) · [gracchio.dat](../public/animali/gracchio.dat) | — | — | — |
-| bosco | abete | [alberi.js](../src/alberi.js) | — | — | — |
-| bosco | larice | [alberi.js](../src/alberi.js) | — | — | — |
-| bosco | cembro | [alberi.js](../src/alberi.js) | — | — | — |
-| bosco | alberello | [alberi.js](../src/alberi.js) | — | — | — |
+| animale | cervo | [animali-specie.js](../src/animali-specie.js) · [cervo.dat](../public/animali/cervo.dat) · [animali-dettagli.js](../src/animali-dettagli.js) · [animali-profili.js](../src/animali-profili.js) | — | — | — |
+| animale | capriolo | [animali-specie.js](../src/animali-specie.js) · [capriolo.dat](../public/animali/capriolo.dat) · [animali-dettagli.js](../src/animali-dettagli.js) · [animali-profili.js](../src/animali-profili.js) | — | — | — |
+| animale | camoscio | [animali-specie.js](../src/animali-specie.js) · [camoscio.dat](../public/animali/camoscio.dat) · [animali-dettagli.js](../src/animali-dettagli.js) · [animali-profili.js](../src/animali-profili.js) | — | — | — |
+| animale | stambecco | [animali-specie.js](../src/animali-specie.js) · [stambecco.dat](../public/animali/stambecco.dat) · [animali-dettagli.js](../src/animali-dettagli.js) · [animali-profili.js](../src/animali-profili.js) | — | — | — |
+| animale | lupo | [animali-specie.js](../src/animali-specie.js) · [lupo.dat](../public/animali/lupo.dat) · [animali-dettagli.js](../src/animali-dettagli.js) · [animali-profili.js](../src/animali-profili.js) | 5 | 8 | [Gli occhi seguono il muso e le zampe restano in presa in corsa. Da rifinire il pelo sul collo.](../prove/fogli/codex-animali-lupo.jpg) |
+| animale | volpe | [animali-specie.js](../src/animali-specie.js) · [volpe.dat](../public/animali/volpe.dat) · [animali-dettagli.js](../src/animali-dettagli.js) · [animali-profili.js](../src/animali-profili.js) | — | — | — |
+| animale | cane | [animali-specie.js](../src/animali-specie.js) · [cane.dat](../public/animali/cane.dat) · [animali-dettagli.js](../src/animali-dettagli.js) · [animali-profili.js](../src/animali-profili.js) | — | — | — |
+| animale | lepre | [animali-specie.js](../src/animali-specie.js) · [lepre.dat](../public/animali/lepre.dat) · [animali-dettagli.js](../src/animali-dettagli.js) · [animali-profili.js](../src/animali-profili.js) | — | — | — |
+| animale | marmotta | [animali-specie.js](../src/animali-specie.js) · [marmotta.dat](../public/animali/marmotta.dat) · [animali-dettagli.js](../src/animali-dettagli.js) · [animali-profili.js](../src/animali-profili.js) | — | — | — |
+| animale | aquila | [animali-specie.js](../src/animali-specie.js) · [aquila.dat](../public/animali/aquila.dat) · [animali-piume.js](../src/animali-piume.js) | 6 | 8 | [Remiganti distinte e zampe più leggibili. Verificare il passaggio dal battito alla planata.](../prove/fogli/codex-animali-ali.jpg) |
+| animale | gracchio | [animali-specie.js](../src/animali-specie.js) · [gracchio.dat](../public/animali/gracchio.dat) · [animali-piume.js](../src/animali-piume.js) | 6 | 8 | [Remiganti distinte e zampe più leggibili. Verificare il passaggio dal battito alla planata.](../prove/fogli/codex-animali-ali.jpg) |
+| bosco | abete | [alberi.js](../src/alberi.js) · [natura-rami.js](../src/natura-rami.js) | 4 | 8 | [La cima è unita al tronco. Da rifinire le punte di neve sul ramo più vicino.](../prove/fogli/codex-rami-webgl.jpg) |
+| bosco | larice | [alberi.js](../src/alberi.js) · [natura-rami.js](../src/natura-rami.js) | 5 | 8 | [La corteccia mantiene il volume fra i rami. I ramoscelli più fini scintillano.](../prove/fogli/codex-rami-webgl.jpg) |
+| bosco | cembro | [alberi.js](../src/alberi.js) · [natura-rami.js](../src/natura-rami.js) | 4 | 8 | [Giunti continui fino alla forcella. Da rivedere le superfici della neve viste dal basso.](../prove/fogli/codex-rami-webgl.jpg) |
+| bosco | alberello | [alberi.js](../src/alberi.js) · [natura-rami.js](../src/natura-rami.js) | — | — | — |
 | bosco | cespuglio | [alberi.js](../src/alberi.js) | — | — | — |
 | bosco | ceppo | [alberi.js](../src/alberi.js) | — | — | — |
 | bosco | caduto | [alberi.js](../src/alberi.js) | — | — | — |
 | bosco | zolla | [alberi.js](../src/alberi.js) | — | — | — |
 | bosco | moncone | [alberi.js](../src/alberi.js) | — | — | — |
-| massi | masso | [massi.js](../src/massi.js) | — | — | — |
+| massi | masso | [massi.js](../src/massi.js) · [natura-massi.js](../src/natura-massi.js) | 6 | 8 | [Appoggio più largo, strati leggibili e crosta in sommità. Controllare le spaccature.](../prove/fogli/codex-natura-massi.jpg) |
 | neve-rami | neve | [neve-rami.js](../src/neve-rami.js) | — | — | — |
 | paramassi | barriera | [paramassi.js](../src/paramassi.js) | — | — | — |
 | paramassi | guardrail | [paramassi.js](../src/paramassi.js) | — | — | — |
@@ -1157,7 +1161,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | mondo | pali | [mondo.js](../src/mondo.js) | — | — | — |
 | mondo | dischi | [mondo.js](../src/mondo.js) | — | — | — |
 | mondo | portaGigante | [mondo.js](../src/mondo.js) | — | — | — |
-| mondo | gettoni | [mondo.js](../src/mondo.js) | — | — | — |
+| mondo | gettoni | [mondo.js](../src/mondo.js) · [gettone-scuola.js](../src/gettone-scuola.js) | 6 | 9 | [Bordi in rilievo, smalto e cristallo separati. La losanga rimane leggibile anche da dietro.](../prove/fogli/codex-anello.jpg) |
 | mondo | bandiera | [mondo.js](../src/mondo.js) | — | — | — |
 | mondo | segnali | [mondo.js](../src/mondo.js) | — | — | — |
 | mondo | arco | [mondo.js](../src/mondo.js) | — | — | — |
@@ -1283,11 +1287,11 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | impronta sulla neve | goccia | [animali-tracce.js](../src/animali-tracce.js) | — | — | — |
 | impronta sulla neve | pozza | [animali-tracce.js](../src/animali-tracce.js) | — | — | — |
 | impronta sulla neve | tana | [animali-tracce.js](../src/animali-tracce.js) | — | — | — |
-| muso articolato | cervo | [animali-musi.js](../src/animali-musi.js) | — | — | — |
-| muso articolato | capriolo | [animali-musi.js](../src/animali-musi.js) | — | — | — |
-| muso articolato | camoscio | [animali-musi.js](../src/animali-musi.js) | — | — | — |
-| muso articolato | stambecco | [animali-musi.js](../src/animali-musi.js) | — | — | — |
-| muso articolato | volpe | [animali-musi.js](../src/animali-musi.js) | — | — | — |
+| muso articolato | cervo | [animali-musi.js](../src/animali-musi.js) | 6 | 8 | [Profilo più continuo tra fronte e canna nasale. Verificare al buio e mentre bruca.](../prove/fogli/codex-animali-musi.jpg) |
+| muso articolato | capriolo | [animali-musi.js](../src/animali-musi.js) | 6 | 8 | [Profilo più continuo tra fronte e canna nasale. Verificare al buio e mentre bruca.](../prove/fogli/codex-animali-musi.jpg) |
+| muso articolato | camoscio | [animali-musi.js](../src/animali-musi.js) | 6 | 8 | [Profilo più continuo tra fronte e canna nasale. Verificare al buio e mentre bruca.](../prove/fogli/codex-animali-musi.jpg) |
+| muso articolato | stambecco | [animali-musi.js](../src/animali-musi.js) | 6 | 8 | [Profilo più continuo tra fronte e canna nasale. Verificare al buio e mentre bruca.](../prove/fogli/codex-animali-musi.jpg) |
+| muso articolato | volpe | [animali-musi.js](../src/animali-musi.js) | 6 | 8 | [Profilo più continuo tra fronte e canna nasale. Verificare al buio e mentre bruca.](../prove/fogli/codex-animali-musi.jpg) |
 | muso articolato | lupo | [animali-musi.js](../src/animali-musi.js) | — | — | — |
 | fumo | fumo | [fumo.js](../src/fumo.js) | — | — | — |
 | fumo | fuoco | [fumo.js](../src/fumo.js) | — | — | — |
@@ -1306,3 +1310,9 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | notturna | fiocchi | [notturna.js](../src/notturna.js) | — | — | — |
 | meteo | precipitazioni | [meteo.js](../src/meteo.js) | — | — | — |
 | vento | folata | [vento.js](../src/vento.js) | — | — | — |
+| palle-neve | pallaPigiata | [palle-neve.js](../src/palle-neve.js) | — | — | — |
+| palle-neve | PallaInMano | [palle-neve.js](../src/palle-neve.js) | — | — | — |
+| palle-neve | Rotolone | [palle-neve.js](../src/palle-neve.js) | — | — | — |
+| palle-neve | schianto | [palle-neve.js](../src/palle-neve.js) | — | — | — |
+| palle-neve | buco | [palle-neve.js](../src/palle-neve.js) | — | — | — |
+| palle-neve | Fronte | [palle-neve.js](../src/palle-neve.js) | — | — | — |
