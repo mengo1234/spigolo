@@ -16,8 +16,8 @@ export function arredaPista({ mondo, altezza: h, libero }) {
     && [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].every(([a, b]) => !mondo.urto(x + a, z + b)) && tutti.every((q) => Math.hypot(q.x - x, q.z - z) > vicino)
   /** piedi: ostacoli [di fianco, in avanti, raggio] nelle coordinate dell'oggetto. Le cose basse si stendono sul pendio, i pali stanno dritti. */
   const metti = (tipo, x, z, giro, piedi, { steso = true, giu = 0.02 } = {}) => {
-    const [gx, gz] = pend(x, z), g = Math.hypot(gx, gz); serie[tipo].metti({ x, z, y: h(x, z) - giu, giro, ...(steso ? { storto: Math.atan(g), verso: Math.atan2(gx, -gz) } : { gx, gz }) })
-    const c = Math.cos(giro), s = Math.sin(giro); for (const [a, b, r] of piedi) S.ostacolo(x + a * c + b * s, z - a * s + b * c, r); const q = { tipo, x, z, giro, da: [Math.sin(giro + 0.5), Math.cos(giro + 0.5)] }; tutti.push(q); (posti[tipo] ??= []).push(q); return q
+    const [gx, gz] = pend(x, z), g = Math.hypot(gx, gz), es = serie[tipo].metti({ x, z, y: h(x, z) - giu, giro, ...(steso ? { storto: Math.atan(g), verso: Math.atan2(gx, -gz) } : { gx, gz }) })
+    const c = Math.cos(giro), s = Math.sin(giro); es.ost = piedi.map(([a, b, r]) => Object.assign(S.ostacolo(x + a * c + b * s, z - a * s + b * c, r), { e: es })); const q = { tipo, x, z, giro, da: [Math.sin(giro + 0.5), Math.cos(giro + 0.5)] }; tutti.push(q); (posti[tipo] ??= []).push(q); return q
   }
   const cerca = (cx, cz, r0, r1, a0, opz) => { for (let r = r0; r <= r1; r += 2.5) for (let k = 0; k < 14; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.42, x = cx + Math.sin(a) * r, z = cz + Math.cos(a) * r; if (buono(x, z, opz)) return { x, z, a } } return null }
 

@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import { N_OSSA, Ossatura, limita } from './animali-corpo.js'
 import { OssaturaAli } from './animali-volo.js'
+import { modellaMuso } from './animali-musi.js'
 
 const RIGHE = 80, LARGO = N_OSSA * 3
 /** Fin dove e quanti: i livelli di qualità cambiano questi numeri. */
@@ -78,6 +79,7 @@ export async function scaricaAnimale(nome, base = `${import.meta.env.BASE_URL}an
   const ib = new THREE.InterleavedBuffer(nor, 4), iv = new THREE.InterleavedBuffer(ver, 4)
   A.normal = new THREE.InterleavedBufferAttribute(ib, 3, 0, true); A.verso = new THREE.InterleavedBufferAttribute(iv, 3, 0, true); A.pelo = new THREE.BufferAttribute(pm, 4, true)
   A.osso = new THREE.BufferAttribute(prendi(Uint8Array, n * 4), 4, false); A.osso.gpuType = THREE.IntType; A.peso = new THREE.BufferAttribute(prendi(Uint8Array, n * 4), 4, true)
+  modellaMuso(T, A.position.array, nor, A.osso.array, A.peso.array, mat)
   mappa.colorSpace = THREE.SRGBColorSpace; mappa.flipY = false; mappa.anisotropy = 4
   return { ...T, attributi: A, indici: T.lod.map((q) => new THREE.BufferAttribute(prendi(Uint16Array, q * 3), 1)), mappa }
 }
@@ -169,7 +171,7 @@ export class Disegno {
       const o = new THREE.Mesh(g, mat); o.frustumCulled = false; o.matrixAutoUpdate = false; o.castShadow = !!ombra; o.receiveShadow = true; o.userData.senzaPiede = true; if (ombra) o.customDepthMaterial = ombra; o.visible = false; this.radice.add(o); return { o, g, chi, fer, n: 0, max: quanti }
     }
     const pelle = this.materiale(F, ''), guscio = this.materiale(F, 'guscio'), om = this.ombra(F)
-    const X = { F, S, O: F.uccello ? new OssaturaAli(F.giunti, S) : new Ossatura(F.giunti, S), livelli: [maglia(0, 12, pelle, om), maglia(1, 40, pelle, om), maglia(2, 60, pelle, null)], gusci: [maglia(F.lodGusci ?? 0, 4 * 24, guscio, null), maglia(1, 8 * 24, guscio, null)] }
+    const X = { F, S, O: F.uccello ? new OssaturaAli(F.giunti, S) : new Ossatura(F.giunti, S, F.muso), livelli: [maglia(0, 12, pelle, om), maglia(1, 40, pelle, om), maglia(2, 60, pelle, null)], gusci: [maglia(F.lodGusci ?? 0, 4 * 24, guscio, null), maglia(1, 8 * 24, guscio, null)] }
     const C = F.uccello ? null : semina(F, QUANTI.ciuffi)
     if (C) { const g = { attributi: F.attributi, indici: F.indici }; F.attributi = C.attributi; F.indici = [C.indici]; X.ciuffi = maglia(0, QUANTI.pelosi + 1, this.materiale(F, 'ciuffo'), null); Object.assign(F, g) }
     this.specie.set(F.nome, X); return X

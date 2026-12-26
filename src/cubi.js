@@ -5,6 +5,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { VENTO, grumo, metti, scatola, tinto, tubo } from './oggetti.js'
 import { formaGhiaccio, formaPacco, formaScheggia, materialeGhiaccio } from './premi.js'
 import { sostanza } from './sostanze.js'
+import { Banco } from './banco.js'
+import { modello as modelloCibo } from './cibi.js'
 import { fumetto } from './gente-pista.js'
 import { Gesti } from './gesti.js'
 import { posata } from './pedane.js'
@@ -40,6 +42,17 @@ const STILE = `#cuboBox{--l:clamp(104px,27vmin,210px);position:absolute;z-index:
 @media (orientation:landscape){#cuboBox{--l:clamp(92px,24vmin,200px);top:auto;bottom:calc(18px + var(--giu,0px))}#cuboBox .fig{width:52%}#cuboBox .ico2{width:52%}}`
 
 const VICINO = 24
+/** Una palla di neve pigiata con le mani: conche dei palmi, grumi, qualche crosta che si stacca. */
+function pallaNeve(r, seme = 1) {
+  const B = new Banco(2); B.con('#f1f5fb', 'neve').griglia(36, 22, (u, v) => { const a = u * 6.28319, t = v * Math.PI, x = Math.cos(a) * Math.sin(t), y = -Math.cos(t), z = Math.sin(a) * Math.sin(t), k = r * (1 + 0.035 * Math.sin(x * 3.1 + seme) * Math.sin(y * 2.7 + z * 2.3 + seme) + 0.022 * Math.sin(x * 9 + y * 6 + seme * 2) * Math.sin(z * 8 - y * 5) + 0.012 * Math.sin(x * 21 + z * 17 + seme) * Math.sin(y * 19 + x * 8) - 0.05 * Math.max(0, x * 0.5 + y * 0.6 + z * 0.62 - 0.72) ** 0.8 * 2); return [x * k, y * k, z * k] }, { giro: true, rovescia: true, metri: [2.4, 1.2] }); return B.forma()
+}
+/** La tazza di cioccolata è quella vera dei rifugi (cibi.js), ingrandita come le altre cose da cubo. */
+function tazzaPiena() { const o = modelloCibo('cioccolata'), b = new THREE.Box3().setFromObject(o), q = b.getSize(new THREE.Vector3()), G = new THREE.Group(), k = 0.24 / Math.max(q.x, q.y); o.scale.setScalar(k); o.position.y = -b.getCenter(q).y * k; G.add(o); return G }
+/** Il cristallo dello yeti: tre punte a sei facce smussate cresciute insieme. */
+function cristalli() {
+  const P = [], uno = (r, h, g, sv, x, z) => { const f = [[0, -h * 0.42], [r * 0.5, -h * 0.36], [r * 0.82, -h * 0.2], [r, h * 0.1], [r * 0.96, h * 0.2], [0.004, h * 0.58]], q = new THREE.LatheGeometry(f.map(([a, b]) => new THREE.Vector2(a, b)), 6).toNonIndexed(); q.computeVertexNormals(); P.push(metti(q, [x, h * 0.1, z], [g, sv, g * 0.6])) }
+  uno(0.075, 0.42, 0.06, 0.2, 0, 0); uno(0.05, 0.28, 0.42, 1.1, 0.03, 0.05); uno(0.042, 0.23, -0.45, 0.5, -0.035, -0.04); return mergeGeometries(P)
+}
 
 export class Cubi {
   constructor({ scena, altezza, posti, polvere, gente, sorprese, urto }) {
@@ -62,14 +75,12 @@ export class Cubi {
     // i cocci, le palle in volo, la neve appiccicata addosso, l'onda dell'urlo, il mirino
     this.cocci = new THREE.InstancedMesh(formaScheggia(), this.finezze[1].ghiaccio.material, 16); this.pezzi = []; this.cocci.visible = false
     this.neve = new THREE.MeshStandardMaterial({ color: 0xf6faff, roughness: 1, emissive: 0x2c4468, emissiveIntensity: 0.4 })
-    this.tiri = new THREE.InstancedMesh(grumo(1, 0.12, 5, 14), this.neve, 8); this.tiri.castShadow = true
+    this.tiri = new THREE.InstancedMesh(pallaNeve(1), sostanza(), 8); this.tiri.castShadow = true
     this.onda = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 64, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xbfe8ff, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); this.onda.visible = false; this.ondaT = 9
     { const t = document.createElement('canvas'); t.width = t.height = 128; const x = t.getContext('2d'); x.lineCap = 'round'; for (const [col, w] of [['rgba(10,30,60,.85)', 17], ['#ffb52e', 9]]) { x.strokeStyle = col; x.lineWidth = w; for (let k = 0; k < 4; k++) { x.beginPath(); x.arc(64, 64, 46, k * Math.PI / 2 + 0.35, k * Math.PI / 2 + 1.22); x.stroke() } }
       const T = new THREE.CanvasTexture(t); T.colorSpace = THREE.SRGBColorSpace; this.mirino = new THREE.Sprite(new THREE.SpriteMaterial({ map: T, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, sizeAttenuation: false })); this.mirino.renderOrder = 8; this.mirino.visible = false }
     // quello che tieni in mano
-    this.mani = { palla: new THREE.Mesh(grumo(0.15, 0.12, 5, 14), this.neve), pallone: new THREE.Mesh(grumo(0.27, 0.1, 8, 18), this.neve),
-      tazza: new THREE.Mesh(mergeGeometries([tinto(new THREE.CylinderGeometry(0.1, 0.085, 0.2, 14), '#e0483b'), tinto(new THREE.CylinderGeometry(0.102, 0.1, 0.04, 14).translate(0, -0.02, 0), '#ffffff'), tinto(metti(new THREE.TorusGeometry(0.06, 0.02, 6, 12), [0.12, 0, 0]), '#e0483b'), tinto(metti(grumo(0.09, 0.1, 3, 10), [0, 0.1, 0], [0, 0, 0], [1, 0.5, 1]), '#fff6e8')]), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4 })),
-      yeti: new THREE.Mesh(new THREE.OctahedronGeometry(0.17).scale(0.75, 1.3, 0.75), new THREE.MeshStandardMaterial({ color: 0x8a6bff, emissive: 0x5b2bff, emissiveIntensity: 1.3, roughness: 0.2, flatShading: true })) }
+    this.mani = { palla: new THREE.Mesh(pallaNeve(0.15), sostanza()), pallone: new THREE.Mesh(pallaNeve(0.27, 3), sostanza()), tazza: tazzaPiena(), yeti: new THREE.Mesh(cristalli(), new THREE.MeshStandardMaterial({ color: 0x8a6bff, emissive: 0x4a22e0, emissiveIntensity: 0.4, roughness: 0.12, metalness: 0.1 })) }
     for (const m of Object.values(this.mani)) { m.visible = false; m.castShadow = true; this.scena.add(m) }
     for (const m of [...this.finezze.flatMap((f) => [f.neve, f.ghiaccio]), this.alone, this.cocci, this.tiri]) { m.frustumCulled = false; this.scena.add(m) } this.scena.add(this.onda, this.mirino)
     this.macchie = Array.from({ length: 6 }, (_, k) => { const g = new THREE.Mesh(mergeGeometries([[0, 0, 0.2], [0.13, 0.09, 0.12], [-0.14, 0.05, 0.13], [0.04, -0.15, 0.12], [-0.08, 0.17, 0.09], [0.17, -0.09, 0.08]].map(([x, y, r], i) => metti(grumo(r, 0.2, i + k, 10), [x, y, 0], [0, 0, 0], [1, 1, 0.42]))), this.neve); g.visible = false; return { g, t: 9 } })

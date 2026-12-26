@@ -58,30 +58,32 @@ export function inTavolaAPiedi(scena, S, p, alzato) {
 }
 
 /** Neve e traccia. `fx`: gli effetti della scena; torna la forza del colpo, come Effetti.scia. */
-export function sciaTavola(fx, tavola, dt, d, centro, dir, uovo = 0) {
+export function sciaTavola(fx, tavola, dt, d, centro, dir, uovo = 0) { fx.strada(dt, d, centro); fx.smuovi(dt, d, centro); const f = solcaTavola(fx, tavola, dt, d, centro, dir, uovo); fx.sp.scorre(); return f }
+function solcaTavola(fx, tavola, dt, d, centro, dir, uovo) {
   const { mezza: MEZZA, larga: LARGA } = tavola, sp = fx.sp, v = d.v, fr = d.fresca ?? 0, gelo = d.gelo ?? 0, e = limita(Math.abs(d.spigolo) / 50, 0, 1), corsa = d.corsa ?? Math.atan2(dir.x, -dir.z), cx = Math.sin(corsa), cz = -Math.cos(corsa)
   const beta = Math.abs(Math.sin(d.rotta - corsa)), sk = d.sbando ?? 0, lato = Math.sign(d.spigolo) || 1, C = [centro]
   destra.set(-dir.z, 0, dir.x) // il fianco destro della tavola
   fx.colpo = 0; fx.botta = Math.max(0, fx.botta - dt * 2.4)
   if (d.caduta) {
-    if (!fx.giu) { fx.giu = true; fx.scoppio(centro, 42 + 26 * fr, 90, cx * v * 0.45, cz * v * 0.45, 1.6) }
+    if (!fx.giu) { fx.giu = true; fx.eraTerra = false; const q = limita(v / 14, 0.1, 1.15); fx.scoppio(centro, (42 + 26 * fr) * q, 90 * q, cx * v * 0.45, cz * v * 0.45, 0.4 + 1.2 * q) }
     else if (v > 0.8) for (let i = quante(11 * Math.min(v, 14), dt); i > 0; i--) sp.lancia(centro.x + tra(-0.8, 0.8), centro.y + 0.1, centro.z + tra(-0.8, 0.8), cx * v * 0.35 + tra(-1, 1), tra(0.3, 1.5), cz * v * 0.35 + tra(-1, 1), 0.2, NUVOLA, centro.y - 0.05)
-    fx.aria = d.aria; fx.tr.azzera(); return 0
+    fx.aria = d.aria; fx.strisci(d); return 0
   }
-  fx.giu = false
+  if (fx.giu) { fx.giu = fx.eraTerra = false; fx.alza(); fx.impronta?.alza(); fx.esce = fx.impronta ? { x: d.x, z: d.z } : null }
   if (d.aria) {
     if (!fx.aria) { const q = centro.clone().addScaledVector(dir, -0.6); fx.scoppio(q, 6, 26, cx * v * 0.6, cz * v * 0.6, 0.6) } // l'ollie parte dalla coda
-    fx.aria = d.aria; if (d.aria > 0.16) { fx.tr.azzera(); return 0 }
+    fx.aria = d.aria; if (d.aria > 0.16 && (d.alto ?? 1) > 0.18) { fx.alza(); return 0 }
   }
   if (fx.aria && !d.aria) {
     const k = limita(fx.aria * 1.25, 0, 1.5); fx.aria = 0
-    if (k > 0.2) { fx.colpo = fx.botta = k; for (const a of [-0.5, 0.5]) fx.scoppio(punto.copy(centro).addScaledVector(dir, a), Math.round((14 + 20 * fr) * k), Math.round(48 * k), cx * v * 0.42, cz * v * 0.42, 0.6 + 0.55 * k + 0.4 * fr) }
+    if (k > 0.2) { fx.colpo = fx.botta = k; if (!d.tonfo) for (const a of [-0.5, 0.5]) fx.scoppio(punto.copy(centro).addScaledVector(dir, a), Math.round((14 + 20 * fr) * k), Math.round(48 * k), cx * v * 0.42, cz * v * 0.42, 0.6 + 0.55 * k + 0.4 * fr) }
   }
   // ── un solco solo: in conduzione è la riga sottile di una lamina, piatta è larga quanto la tavola, di traverso quanto è lunga
   const inciso = liscio(0.12, 0.6, e) * (1 - beta), mezza = MEZZA * 0.92 * beta + (LARGA + 0.012) * (1 - 0.66 * inciso) * (1 - 0.6 * beta) + 0.03 * fr
   fx.mezzaT = fx.tr.ult ? (fx.mezzaT ?? mezza) + (mezza - (fx.mezzaT ?? mezza)) * (1 - Math.exp(-dt * 14)) : mezza
   punto.copy(centro).addScaledVector(destra, lato * LARGA * 0.8 * inciso); C[0] = punto.clone()
   fx.tr.aggiungi(C, V(cx, 0, cz), { largo: Math.min(1, sk * 0.75 + beta * 0.6), fresca: fr, spigolo: d.spigolo / 55, botta: fx.botta, mezza: fx.mezzaT })
+  fx.scava(d, C[0].x, C[0].z, dir, 0, fx.mezzaT, limita((beta - 0.15) / 0.6, 0, 1), e, 0.3 + (MEZZA - 0.3) * (1 - beta))
   if (v < 0.6) return fx.colpo
   // ── la lamina che lavora: un punto a caso lungo il bordo, a = −1 coda … +1 punta
   const bordo = (a) => punto.copy(centro).addScaledVector(dir, a * MEZZA * 0.86).addScaledVector(destra, lato * LARGA)
