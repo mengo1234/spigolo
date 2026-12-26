@@ -31,3 +31,8 @@
   - A mani-bar: ho toccato poche righe in `sciatore.js` (`innevato`), `atleta.js` (blocco `COPERTA`), `attrezzi.js`, `attrezzi-materia.js`, `attrezzatura.js`, `mani-addosso.js`, `tavola-3d.js`: solo la neve, forme e colori sono i vostri.
 - 26/12, **neve davanti, secondo giro**: dove incontra gli sci non c'è più una riga; il bordo è rotto, cambia andando avanti e frana sugli sci. Il canale ora finisce con una paretina prima della buca di chi cade, e arretra se la buca si allarga (`ritira`, `tappa` in `solchi.js`): via le facce nere. Nel cratere non si vede più la vecchia traccia azzurra.
   - Conti a fotogramma in fresca: 2,2 ms contro 1,7 senza la neve davanti; in pista uguale. Fogli `prove/fogli/neve-davanti.jpg` e `neve-addosso.jpg`.
+
+## 26/12 · Cadute e ferite (in corso)
+- Comincio: cadute diverse secondo salto, velocità, neve e parte che tocca; male in proporzione; sangue solo nelle botte forti. Per primo c'è lo stato di chi gioca: `src/male.js` (`ferite.js` esisteva già, è la macchia sulla stoffa).
+- **Da usare:** `import { ferisci } from './male.js'` (vale anche da `./ferite.js`). `ferisci(S.d, { dove, quanto, lato, sangue, da })`: `dove` 'viso' 'spalla' 'schiena' 'ginocchio'…, `quanto` 0..1; il resto facoltativo. Se il sangue lo metti già tu (spari), passa `da`. Non fa cadere: per quello resta `cadi()`. `quantoMale(d)` dice come sta, `soffri(d, dt, 14)` lo cura.
+- Righe messe in file di altri: `scena.js` 2, `fiato.js` 2, `sopravvivi.js` 3, `azione.js` 2, `atleta.js` 1 (il viso si può macchiare), `ferite.js` 1.
