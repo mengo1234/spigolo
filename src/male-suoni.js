@@ -1,6 +1,6 @@
-// Quello che si sente di chi si è fatto male: il fiato mozzato dalla botta e poi l'affanno, a respiri veri, finché passa. Solo rumore filtrato di suono.js.
+// Quello che si sente di chi si è fatto male: il fiato mozzato dalla botta e poi l'affanno, a respiri veri, finché passa. Campione di dolore e fiato filtrato.
 /** La botta che toglie il fiato. quanto 0..1. */
-export function mozzato(suono, quanto) { if (!suono.c || quanto < 0.2) return; suono.soffio(suono.buf, 'bandpass', 430, 0.2 + 0.3 * quanto, 0.16 + 0.12 * quanto); suono.soffio(suono.grani, 'bandpass', 980, 0.05 + 0.07 * quanto, 0.22) }
+export function mozzato(suono, quanto) { if (!suono.c || quanto < 0.2) return; suono.effetti?.dolore(quanto); suono.soffio(suono.buf, 'bandpass', 430, 0.2 + 0.3 * quanto, 0.16 + 0.12 * quanto); suono.soffio(suono.grani, 'bandpass', 980, 0.05 + 0.07 * quanto, 0.22) }
 /** Ogni fotogramma: dentro corto e chiaro, fuori lungo e scuro. */
 export function ansima(suono, d, dt) {
   const M = d?.male; if (!M || !suono.c || M.affanno < 0.12) return

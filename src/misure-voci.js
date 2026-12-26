@@ -7,11 +7,19 @@ const misure = [
   ['cadute', 'raccolta', 'Sono ', ', oggi. Fai la collezione?', 3, 20],
 ]
 
+// I copioni aggiornati mantengono le stesse unità e gli stessi commenti
+// incisi. Le versioni precedenti restano valide per le partite già aperte.
+const aggiornate = [
+  ['gradi', 'aumenta', 'Inclini di ', ' gradi. Con dieci in più gli sci girano da soli.', 0, 24],
+  ['veloce', 'piano', 'Andavi ai ', ' all’ora. Qui c’è gente che impara.', 52, 97],
+]
+const riconosciute = [...misure, ...aggiornate]
+
 export function misuraDetta(chiave, indice) {
   const pos = chiave.indexOf('/')
   if (pos < 1) return []
   const chi = chiave.slice(0,pos+1), testo = chiave.slice(pos+1)
-  for (const [tipo, seguito, prima, dopo, min, max] of misure) {
+  for (const [tipo, seguito, prima, dopo, min, max] of riconosciute) {
     if (!testo.startsWith(prima) || !testo.endsWith(dopo)) continue
     const cifre = testo.slice(prima.length,-dopo.length)
     if (!/^(0|[1-9][0-9]*)$/.test(cifre) || +cifre < min) return []

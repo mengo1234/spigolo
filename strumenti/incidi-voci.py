@@ -10,6 +10,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 import json
 import subprocess
+import os
 import numpy as np
 from scipy import ndimage, signal
 import soundfile as sf
@@ -32,15 +33,33 @@ def genera(righe, modello, cartella):
             rt.disable_telemetry_events()
             from supertonic import TTS
             tts = TTS(model_dir=str(modello), auto_download=False,
-                      intra_op_num_threads=2, inter_op_num_threads=1)
+                      intra_op_num_threads=int(os.getenv("FILI_VOCE","2")), inter_op_num_threads=1)
         v = r['voce']
         if v not in stili:
             stili[v] = tts.get_voice_style(v)
-        np.random.seed(r['seme'])
-        y, _ = tts.synthesize(r.get('leggi', r['testo']), stili[v],
-                              lang=r.get('lingua', 'it'), total_steps=8,
-                              speed=r.get('ritmo', 1.045))
-        sf.write(file, y.ravel(), tts.sample_rate, subtype='FLOAT')
+        # Una battuta lunga può avere pause, velocità e dinamica per frase.
+        # Conserva i vecchi ciak interi se il copione non specifica parti.
+        pezzi = []
+        for i, parte in enumerate(r.get('parti') or [{}]):
+            np.random.seed((r['seme'] + i) % 2**32)
+            y, _ = tts.synthesize(parte.get('testo', r.get('leggi', r['testo'])), stili[v],
+                                  lang=r.get('lingua', 'it'), total_steps=r.get('passi', 8),
+                                  speed=parte.get('ritmo', r.get('ritmo', 1.045)))
+            y = y.ravel()
+            if r.get('parti'):
+                # Taglia solo il silenzio esterno. Le pause interne fanno parte della lettura.
+                vivi = np.flatnonzero(abs(y) > max(.0003, np.max(abs(y))*.012))
+                if not len(vivi):
+                    raise ValueError(f'Presa muta in {file}, parte {i}')
+                bordo = round(tts.sample_rate*.025)
+                y = y[max(0,vivi[0]-bordo):vivi[-1]+bordo] * parte.get('livello', 1)
+            pezzi.append(y)
+            if parte.get('pausa'):
+                pezzi.append(np.zeros(round(parte['pausa']*tts.sample_rate), dtype=np.float32))
+        # Un arresto durante la scrittura non deve lasciare una presa troncata in cache.
+        temporaneo = file.with_suffix('.tmp.wav')
+        sf.write(temporaneo, np.concatenate(pezzi), tts.sample_rate, subtype='FLOAT')
+        temporaneo.replace(file)
 
 
 def filtro(y, f):
@@ -75,6 +94,13 @@ def codifica(cartella, nome, righe):
     campioni, tagli, n = [], [], 0
     for r in righe:
         y = monta(cartella / (r['id'] + '.wav'))
+        # Piccole correzioni di tempo senza alzare la voce o alterare le formanti.
+        if r.get('tempo', 1) != 1:
+            raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'f32le',
+                '-ar', str(R), '-ac', '1', '-i', 'pipe:0', '-af', f"atempo={r['tempo']}",
+                '-f', 'f32le', 'pipe:1'], check=True, input=y.astype('<f4').tobytes(),
+                stdout=subprocess.PIPE)
+            y = np.frombuffer(raw.stdout, dtype='<f4')
         # Colore del personaggio, applicato anche alla velocità della presa.
         if r.get('personaggio') in ('milo', 'fumagalli', 'rudi', 'allievo'):
             rapporto = {'milo': 105, 'fumagalli': 106, 'rudi': 95, 'allievo': 116}[r['personaggio']]
@@ -92,12 +118,12 @@ def codifica(cartella, nome, righe):
     return tagli
 
 
-def main():
+def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('modello', type=Path)
     parser.add_argument('cartella', type=Path)
     parser.add_argument('pacchi', nargs='*')
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     args.cartella.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(exist_ok=True)
     gruppi = {}
