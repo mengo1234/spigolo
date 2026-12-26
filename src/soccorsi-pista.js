@@ -15,7 +15,7 @@ import { vivo } from './vivo.js'
 
 /** scene: quanti posti insieme · pausa: secondi fra uno e l'altro · resta: quanti di quelli che cadono da soli non si rialzano subito · male: quanti devono scendere col toboga
  *  fraCadute: almeno questi secondi fra una e l'altra · cade: quanti sbagli finiscono a terra, per livello (principiante, medio, esperto) */
-export const TERRA = { scene: 1, pausa: [70, 130], resta: 0.4, male: 0.3, sci: 120, fraCadute: 45, cade: [0.4, 0.12, 0.03] }
+export const TERRA = { scene: 1, pausa: [70, 130], resta: 0.4, male: 0.3, sci: 120, fraCadute: 70, cade: [0.4, 0.12, 0.03] }
 perLivello(TERRA, { leggera: { sci: 70 }, media: {}, alta: { scene: 2, pausa: [55, 110] }, ultra: { scene: 2, pausa: [45, 95], sci: 200 } })
 /** Le corporature che hanno anche le mosse di chi sta senza sci (niente bambini: loro si rialzano sempre; niente tavole: il piede non si sfila). */
 export const CORPI_SOCCORSO = [0, 1, 2, 3, 4, 5]
