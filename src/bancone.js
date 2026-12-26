@@ -1,9 +1,9 @@
 // Il bancone dell'oste: una casetta di legno davanti a ogni rifugio, con le bottiglie, la lanterna e chi serve. È uno solo e si sposta
 // al rifugio più vicino, cambiando legni, insegna e arredo (src/chiosco.js): da lontano una maglia sola, da vicino altre cinque. Il cerchio d'ambra sulla neve dice dove fermarsi.
-import { nomeFinto } from './insegne.js'
+import { nomeRifugio } from './insegne.js'
 import * as THREE from 'three'
 import { caso, fondiMaterie, ricco } from './scultura.js'
-import { costruisci, foglio, vetroTinto, vapore, leva, LAMPADE, SPINA, STILI } from './chiosco.js'
+import { costruisci, foglio, rinominaLavagna, vetroTinto, vapore, leva, LAMPADE, SPINA, STILI } from './chiosco.js'
 import { qualita, calma } from './qualita.js'
 import { Oste } from './oste.js'
 import { neveVista } from './festa.js'
@@ -99,14 +99,24 @@ export class Bancone {
   sposta(p) {
     if (this.qui === p) return; this.qui = p; const M = this.mondo, G = this.G
     if (p.visto === undefined) { const y = M.altezza(p.x, p.z), h = neveVista(M, { x: p.x, y, z: p.z, rot: p.rot, w: 2, d: 2 }, 2); p.visto = y + h(0, TU); p.casa = Math.max(y + h(0, 0), y + h(-1, 0), y + h(1, 0), p.visto - 0.12) }
-    G.position.set(p.x, Math.min(p.casa, p.visto + 0.18), p.z); G.rotation.y = p.rot; const n = this.posti.indexOf(p) % STILI.length, nome = nomeFinto(p.nome); this.insegna.userData.scrivi(nome, STILI[n]); this.arreda(n, nome).catch((e) => console.warn('[chiosco]', e)); this.segno.position.set(p.tu[0], p.visto + 0.05, p.tu[1])
+    G.position.set(p.x, Math.min(p.casa, p.visto + 0.18), p.z); G.rotation.y = p.rot; const n = this.posti.indexOf(p) % STILI.length, nome = nomeRifugio(p.nome); this.insegna.userData.scrivi(nome, STILI[n]); this.arreda(n, nome).catch((e) => console.warn('[chiosco]', e)); this.segno.position.set(p.tu[0], p.visto + 0.05, p.tu[1])
   }
 
   /** Costruisce il chiosco di questo rifugio, a fettine: finché non c'è resta quello di prima. */
   async arreda(n, nome) {
-    if (this.arredo === n) return; this.arredo = n; const U = {}, fine = qualita.nome === 'alta' || qualita.nome === 'ultra' ? 0.7 : qualita.nome === 'leggera' ? 0.4 : 0.52
-    for (const _ of costruisci(n, U, fine)) { await calma(); if (this.arredo !== n) return }
-    for (const [o, g] of [[this.casa, fondiMaterie([U.casa, U.neve])], [this.dentro, U.dentro], [this.vetri, U.vetri], [this.carte, U.carte], [this.fuoco, U.luci]]) { o.geometry.dispose(); o.geometry = g } this.carte.material.map?.dispose(); this.carte.material.map = foglio(n, nome); this.carte.material.needsUpdate = true; this.pronta = n
+    // Diversi rifugi hanno gli stessi legni e la stessa lavagna. Il nome
+    // segue l'insegna anche quando l'arredo precedente è ancora visibile.
+    if (this.pronta >= 0 && this.nomeLavagna !== nome) rinominaLavagna(this.carte.material.map, nome)
+    this.nomeLavagna = nome
+    if (this.arredo === n) return
+    this.arredo = n
+    const richiesta = this.richiestaArredo = {} // distingue anche due arrivi A → B → A
+    if (this.pronta === n) return
+    const U = {}, fine = qualita.nome === 'alta' || qualita.nome === 'ultra' ? 0.7 : qualita.nome === 'leggera' ? 0.4 : 0.52
+    for (const _ of costruisci(n, U, fine)) { await calma(); if (this.richiestaArredo !== richiesta) return }
+    for (const [o, g] of [[this.casa, fondiMaterie([U.casa, U.neve])], [this.dentro, U.dentro], [this.vetri, U.vetri], [this.carte, U.carte], [this.fuoco, U.luci]]) { o.geometry.dispose(); o.geometry = g }
+    this.carte.material.map?.dispose(); this.carte.material.map = foglio(n, this.nomeLavagna)
+    this.carte.material.needsUpdate = true; this.pronta = n
   }
 
   /** gesto: 'calmo', 'saluta', 'aspetta'. Servire e brindare: src/oste.js. */

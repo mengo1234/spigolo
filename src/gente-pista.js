@@ -5,6 +5,7 @@ import { vivo } from './vivo.js'
 import { qualita } from './qualita.js'
 import * as THREE from 'three'
 import { folla, CADUTA_ALTRI, FERMO } from './folla.js'
+import { gestoLontano } from './cambio-presa.js'
 import { CorpiPista } from './corpi-pista.js'
 import { Cervello, CARATTERI, carattereDi } from './cervello.js'
 import { Affollamento, AFFOLLA, via } from './affollamento.js'
@@ -330,7 +331,7 @@ export class AltriSciatori {
       if (n.ombra !== ombra) { n.ombra = ombra; for (const o of n.maglie) o.castShadow = ombra }
       this.scie()?.segna(n, h, n.x, n.z, n.yaw, { curva: n.giu ? 0 : n.curva, frena: n.giu ? 0.7 : n.stato === 'fermo' ? 0 : n.frenata, plow: n.giu ? 0 : n.plow, tavola: n.tavola, taglia: n.bimbo ? 0.7 : 1, dist, aria: !n.g.visible || n.alto > 0 }) // la sua scia nella neve
       this.corpi.veste(n, n.stoffa ??= this.F.corporatura(n.i, n.taglia), dist, h)
-      if (!n.giu && !n.tregua && dist < (n.fai === 'seduto' && n.stato === 'fermo' ? 1.15 : 1.45) && Math.abs((d.y ?? n.y) - n.y) < 1.4 && !d.a) colpito = n
+      if (!n.giu && !n.tregua && dist < (n.fai === 'seduto' && n.stato === 'fermo' ? 1.15 : 1.45) && Math.abs((d.y ?? n.y) - n.y) < 1.7) colpito = n // anche in volo: dall'altezza dipende dove lo si prende (scontro-conti.js)
     }
     if (colpito && !(d.caduta) && colpito !== this.ultimoTorto) { this.ultimoTorto = colpito; this.dopoTorto = this.t + 6; this.torto(colpito, 'urtato') } else if (this.t > (this.dopoTorto ?? 0)) this.ultimoTorto = null
     this.corpi.fine(); return colpito
@@ -464,7 +465,7 @@ export class AltriSciatori {
       if (n.aiuta > 0 && n.vc < 2 && n.liv > 0) altro.frenaD = Math.max(0, 1 - n.vc / 2)
       uovo = Math.max(0, uovo * (0.55 + 5 * Math.max(0, X.basso)) * (1 - 0.4 * (n.stanco ?? 0))) + uovoPiu; if (n.molla) uovo = Math.max(uovo, n.molla)
       if (braccia && !n.corpoVero) { const a = 0.5 + 0.5 * vaga(this.t * 6, X.seme); altro.protesta = 0.45 * braccia * a; altro.protestaB = 0.45 * braccia * (1 - a) }
-      if (n.gesto && !n.corpoVero && n.gesto.nome !== 'afferra') { const a = 0.5 + 0.5 * Math.sin(this.t * 9), g = 0.7 * Math.min(1, n.gesto.t * 5, Math.max(0, n.gesto.dura - n.gesto.t) * 4); altro.protesta = g * a; altro.protestaB = g * (1 - a) } // da lontano il braccio alzato è quello della figura leggera
+      gestoLontano(n, dist, this.corpi.Q.entra, this.t, altro)
       if (meta) { const p = n.posto; altro[p.lato * specchio > 0 ? 'frenaD' : 'frenaS'] = meta; uovo = 0; punta = 0; plow = n.liv === 0 ? plow : 0 }
       this.muovi(n, c, punta, plow, uovo, altro)
     }

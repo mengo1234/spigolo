@@ -1,0 +1,36 @@
+// PORTA=5420 L=610 A=600 CHROME=… node prove/persone-studio.mjs prove/divisa.studio prove/uscite/divisa.jpg 3
+const {K,THREE:T}=ST
+const {CorpiVeri,divisa,puntiDi,COLORI_DIVISA}=await import('/src/corpo-vero.js')
+const {mosseServizio,P}=await import('/src/figure-azione.js')
+const c=new CorpiVeri({}), mosse=puntiDi(mosseServizio())
+const G=()=>new T.Group()
+const viste=[
+  [5,'fermo','Spine1',-.03,1.21,.09,-14,1.07,.05,39],
+  [5,'fermo','Spine1',-.11,1.235,.19,-30,.49,.05,36],
+  [5,'fermo','Spine2',-.064,1.382,.14,-43,.48,.12,37],
+  [12,'fermo','Pelvis',0,1.005,.168,4,.46,-.08,36],
+  [12,'fermo','Pelvis',.172,.99,.073,45,.58,.13,34],
+  [23,'fermo','Pelvis',-.185,.986,.022,-61,.62,.06,37],
+  [12,'radio','Spine2',-.026,1.38,.125,-28,.76,.14,34],
+  [23,'destra','Spine1',-.03,1.17,.102,-12,1.04,-.23,43],
+  [23,'fermo','Spine1',-.03,1.21,.09,-18,1.07,.07,39,1],
+  [5,'radio','Spine2',-.018,1.397,.15,-68,.44,.03,35],
+  [23,'radio','Spine2',-.019,1.397,.15,-17,.40,-.28,37],
+  [12,'fermo','Pelvis',0,1.005,-.142,-153,.72,.16,39]
+]
+for(const [seme,mossa,osso,x,y,z,az,d,alzo,campo,l=0] of viste){
+  ST.pulisci()
+  const q=ST.aggiungi('sciatore',seme,0,0,l), spec=divisa(seme)(), riga=q.riga
+  q.o.geometry.dispose()
+  q.o.geometry=K.cuci([{...spec,riga}],l)
+  ST.tinteggia(spec,riga)
+  const o={spec,mosse,X:new Float32Array(mosse[0].length),P:new ST.Posa(spec.forma,spec.scala),riga,
+    g:G(),mix:1,L:l,maglie:[{},{}],sci:[G(),G()],aste:[G(),G()]}
+  const w=new Float32Array(mosse.length)
+  w[P[mossa]]=1
+  const n={ossuto:o,maglie:[{parent:{}}]}
+  c.veste(n,{colori:COLORI_DIVISA},w,l ? 9 : 2,1/60)
+  const p=new T.Vector3(), b=3*K.INDICE[osso]
+  o.P.punto(p,osso,x-o.P.r[b],y-o.P.r[b+1],z-o.P.r[b+2])
+  await foto(p.toArray(),az,d,alzo,campo)
+}

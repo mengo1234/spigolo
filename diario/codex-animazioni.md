@@ -1,6 +1,6 @@
 # Spigolo · Animazioni
 
-6 valutazioni su 236 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
+20 valutazioni su 258 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
 
 Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine.mjs`. Rigenerare con `node strumenti/censimento-animazioni.mjs`.
 
@@ -16,7 +16,7 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | giu | — | — | Da riprendere |
 | sta | — | — | Da riprendere |
 | balla | 6 | 8 | [Fotogrammi](../prove/fogli/codex-npc-balla.jpg) · Un appoggio durante i passi a terra. Restano da rivedere le svolte vicino agli altri ballerini. |
-| parla | — | — | Da riprendere |
+| parla | 5 | 8 | [Fotogrammi](../prove/fogli/codex-contatti-conversazione.jpg) · Mani e maniche superano il bordo del tavolo quando il personaggio si alza per parlare. |
 | beve | — | — | Da riprendere |
 | brinda | — | — | Da riprendere |
 | siede | — | — | Da riprendere |
@@ -34,7 +34,7 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | instabile | — | — | Da riprendere |
 | bagno | — | — | Da riprendere |
 | paura | — | — | Da riprendere |
-| corre | — | — | Da riprendere |
+| corre | 5 | 8 | [Fotogrammi](../prove/fogli/codex-corsa.jpg) · Due raggi di curva con il busto e le braccia ricavati da Kimodo. Verificare la prima falcata in pendenza. |
 | accoglie | — | — | Da riprendere |
 | gioca | — | — | Da riprendere |
 | angelo | — | — | Da riprendere |
@@ -42,11 +42,11 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 
 ## Sulla panca
 
-[movimenti.js](../src/movimenti.js) · [gesto-tavola.js](../src/gesto-tavola.js) · [gesto-sorso.js](../src/gesto-sorso.js)
+[movimenti.js](../src/movimenti.js) · [gesto-tavola.js](../src/gesto-tavola.js) · [gesto-sorso.js](../src/gesto-sorso.js) · [boccone-tavola.js](../src/boccone-tavola.js)
 
 | Movimento o posa | Prima | Dopo | Verifica |
 |---|---:|---:|---|
-| mangia | 3 | 7 | [Fotogrammi](../prove/fogli/codex-npc-mangia.jpg) · Il taglio avviene sul piatto, la forchetta raggiunge la bocca. Manca il boccone sui rebbi. |
+| mangia | 3 | 8 | [Fotogrammi](../prove/fogli/codex-boccone.jpg) · La forchetta solleva un pezzetto di canederlo e lo porta alle labbra. La porzione si ripete senza esaurirsi. |
 | beve | — | — | Da riprendere |
 | parla | 5 | 8 | [Fotogrammi](../prove/fogli/codex-npc-mangia.jpg) · La cliente interrompe il gesto per bere dalla cannuccia. Controllare ancora la mano attorno al manico. |
 | canta | — | — | Da riprendere |
@@ -71,28 +71,45 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | spalle | — | — | Da riprendere |
 | nuoto | — | — | Da riprendere |
 
-## Scene di gruppo
+## Banco DJ
 
-[terrazza.js](../src/terrazza.js) · [follie.js](../src/follie.js)
+[regia-piatti.js](../src/regia-piatti.js) · [consolle-festa.js](../src/consolle-festa.js)
 
 | Movimento o posa | Prima | Dopo | Verifica |
 |---|---:|---:|---|
-| salto dal tetto | — | — | Da riprendere |
+| piatti | — | — | Da riprendere |
+| indicatori dei livelli | — | — | Da riprendere |
+| forme d’onda | — | — | Da riprendere |
+
+## Scene di gruppo
+
+[terrazza.js](../src/terrazza.js) · [follie.js](../src/follie.js) · [sci-spalla.js](../src/sci-spalla.js) · [neve-npc.js](../src/neve-npc.js) · [gesto-coperta.js](../src/gesto-coperta.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| lancio della neve | — | — | Da riprendere |
+| salto dal tetto | 4 | 8 | [Fotogrammi](../prove/fogli/codex-tetto.jpg) · Stabili gli scarponi nella raccolta, corretti orli e trasporto. |
 | tavolo che cede | — | — | Da riprendere |
 | spruzzo | — | — | Da riprendere |
-| coperta | — | — | Da riprendere |
+| coperta | 4 | 8 | [Fotogrammi](../prove/fogli/codex-coperta.jpg) · La presa precede il distacco dal gancio, poi i due lembi arrivano sotto le dita. Controllare ancora le frange da dietro. |
 | corsa coi vassoi | — | — | Da riprendere |
 | griglia | — | — | Da riprendere |
 | gara di ballo | — | — | Da riprendere |
 
 ## NPC sulla neve
 
-[gente-pista.js](../src/gente-pista.js) · [corpi-pista.js](../src/corpi-pista.js) · [stile-pista.js](../src/stile-pista.js)
+[gente-pista.js](../src/gente-pista.js) · [corpi-pista.js](../src/corpi-pista.js) · [stile-pista.js](../src/stile-pista.js) · [pantaloni-sagome.js](../src/pantaloni-sagome.js) · [gesti-pista.js](../src/gesti-pista.js) · [passo-pista.js](../src/passo-pista.js) · [presa-pista.js](../src/presa-pista.js) · [presa-tavola-pista.js](../src/presa-tavola-pista.js) · [cambio-presa.js](../src/cambio-presa.js)
 
 | Movimento o posa | Prima | Dopo | Verifica |
 |---|---:|---:|---|
+| presa dello sci in volo | 4 | 8 | [Fotogrammi](../prove/fogli/codex-gesti-pista.jpg) · L’atleta richiama la gamba sotto il palmo e accompagna il rientro. Il puntale scende ancora di 16 mm sotto il piano di riferimento. |
+| presa della tavola in volo | 4 | 8 | [Fotogrammi](../prove/fogli/codex-grab.jpg) · Presa al centro fra gli scarponi, da provare in prospettiva sulla neve. |
+| indicazione | 5 | 8 | [Fotogrammi](../prove/fogli/codex-gesti-pista.jpg) · Gomito più basso, braccio teso e dito che anticipa il lato. Serve anche una ripresa frontale ravvicinata. |
+| esultanza | 6 | 8 | [Fotogrammi](../prove/fogli/codex-gesti-pista.jpg) · Le gambe si raccolgono in volo e le aste si aprono con tempi diversi. |
 | pattinata | — | — | Da riprendere |
-| bastoni | — | — | Da riprendere |
+| ultima spinta prima della sosta | — | — | Da riprendere |
+| preparazione del salto | — | — | Da riprendere |
+| bastoni | 5 | 8 | [Fotogrammi](../prove/fogli/codex-presa-pista.jpg) · Continuità del polso e dei bastoni fra distanze diverse. Resta il gomito nel saluto. |
 | spazzaneve | — | — | Da riprendere |
 | frenata | — | — | Da riprendere |
 | salto | — | — | Da riprendere |
@@ -100,16 +117,17 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | lezione | — | — | Da riprendere |
 | sosta | — | — | Da riprendere |
 | sorpasso | — | — | Da riprendere |
-| saluto | — | — | Da riprendere |
+| saluto | 6 | 8 | [Fotogrammi](../prove/fogli/codex-gesti-pista.jpg) · La mano oscilla sopra la testa e il polso guida il bastoncino. Da rivedere su pendio ripido. |
 | curva sugli sci | — | — | Da riprendere |
 | curva sulla tavola | — | — | Da riprendere |
 
 ## Passeggeri
 
-[figuranti.js](../src/figuranti.js) · [veicoli.js](../src/veicoli.js)
+[figuranti.js](../src/figuranti.js) · [veicoli.js](../src/veicoli.js) · [imbarco-npc.js](../src/imbarco-npc.js) · [portasci-npc.js](../src/portasci-npc.js) · [presa-portasci.js](../src/presa-portasci.js) · [presa-in-spalla.js](../src/presa-in-spalla.js) · [fila-imbottita.js](../src/fila-imbottita.js) · [imbottiti.js](../src/imbottiti.js)
 
 | Movimento o posa | Prima | Dopo | Verifica |
 |---|---:|---:|---|
+| passaggio degli sci | 3 | 8 | [Fotogrammi](../prove/fogli/codex-dita.jpg) · Pollice e dita seguono il bordo lungo il percorso. |
 | attesa | — | — | Da riprendere |
 | tappeto | — | — | Da riprendere |
 | aggancio al sedile | 2 | 8 | [Fotogrammi](../prove/fogli/codex-npc-blosegg.jpg) · Anche a Blosegg i corpi raggiungono il sedile. Si avverte ancora il cambio di carico. |
@@ -117,14 +135,14 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | sbarco | — | — | Da riprendere |
 | uscita | — | — | Da riprendere |
 | porta | — | — | Da riprendere |
-| entrata in cabina | 3 | 7 | [Fotogrammi](../prove/fogli/codex-npc-cabina.jpg) · Quattro passeggeri raggiungono i rispettivi posti. Resta il passaggio dell’attrezzatura al portasci. |
+| entrata in cabina | 3 | 8 | [Fotogrammi](../prove/fogli/codex-portasci.jpg) · Gli sci restano sul vano che viaggia con la porta. Controllare ancora la presa delle dita. |
 | viaggio in cabina | — | — | Da riprendere |
 | uscita dalla cabina | — | — | Da riprendere |
 | addetto | — | — | Da riprendere |
 
 ## Pose di passanti e carabinieri
 
-[figure-azione.js](../src/figure-azione.js) · [azione.js](../src/azione.js) · [carabinieri.js](../src/carabinieri.js)
+[figure-azione.js](../src/figure-azione.js) · [azione.js](../src/azione.js) · [carabinieri.js](../src/carabinieri.js) · [divisa.js](../src/divisa.js) · [fascia-divisa.js](../src/fascia-divisa.js)
 
 | Movimento o posa | Prima | Dopo | Verifica |
 |---|---:|---:|---|
@@ -171,7 +189,7 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 
 ## Giocatore
 
-[anima.js](../src/anima.js) · [atleta.js](../src/atleta.js) · [sciatore.js](../src/sciatore.js) · [tavola-corpo.js](../src/tavola-corpo.js)
+[anima.js](../src/anima.js) · [atleta.js](../src/atleta.js) · [sciatore.js](../src/sciatore.js) · [tavola-corpo.js](../src/tavola-corpo.js) · [presa-bastoni.js](../src/presa-bastoni.js) · [presa-sci.js](../src/presa-sci.js) · [stacco.js](../src/stacco.js)
 
 | Movimento o posa | Prima | Dopo | Verifica |
 |---|---:|---:|---|
@@ -191,7 +209,8 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | sgancio | — | — | Da riprendere |
 | aggancio | — | — | Da riprendere |
 | tavola | — | — | Da riprendere |
-| presa dei bastoni | — | — | Da riprendere |
+| trasporto sci | 3 | 8 | [Fotogrammi](../prove/fogli/codex-presa-sci.jpg) · La mano raccoglie gli sci e li porta fino alla spalla. Restano da controllare i freni. |
+| presa dei bastoni | 4 | 8 | [Fotogrammi](../prove/fogli/codex-presa-bastoni.jpg) · Presa sul manico e bastoni fuori dal fianco nella spinta e a uovo. |
 | saluto | — | — | Da riprendere |
 
 ## Trick sugli sci
@@ -238,6 +257,12 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | botta | — | — | Da riprendere |
 | rimbalzo | — | — | Da riprendere |
 | inciampo | — | — | Da riprendere |
+| anca | — | — | Da riprendere |
+| schienata | — | — | Da riprendere |
+| scorpione | — | — | Da riprendere |
+| spalla | — | — | Da riprendere |
+| stella | — | — | Da riprendere |
+| tronco | — | — | Da riprendere |
 
 ## Rialzate
 
@@ -272,6 +297,17 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | rinculo | — | — | Da riprendere |
 | cambio arma | — | — | Da riprendere |
 | uso del premio | — | — | Da riprendere |
+
+## Premi
+
+[monete.js](../src/monete.js) · [giochi.js](../src/giochi.js) · [baule.js](../src/baule.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| rotazione del gettone | — | — | Da riprendere |
+| raccolta | — | — | Da riprendere |
+| scoppio del gettone | — | — | Da riprendere |
+| cascata dal baule | 4 | 8 | [Fotogrammi](../prove/fogli/codex-baule.jpg) · Le monete escono dal coperchio e mantengono il conio in volo. |
 
 ## Scene con camera
 

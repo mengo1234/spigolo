@@ -61,7 +61,16 @@ export class ManiAddosso {
   /** Le dita vanno verso la presa voluta. tempo: l'orologio della posa (senza: subito). */
   passo(tempo) {
     if (!this.pronte) return; const dt = tempo === undefined || this.ora === null ? 1 : Math.min(0.1, Math.max(0, tempo - this.ora)); this.ora = tempo ?? null
-    for (const q of this.pezzi) { const T = typeof q.vuole === 'string' ? presa(q.vuole, this.tipo)?.P : q.vuole; if (!T) continue; const k = q.P ? 1 - Math.exp(-dt * q.svelta) : 1, P = (q.P ??= Float32Array.from(T)); let mosso = k === 1; for (let j = 0; j < 21; j++) { const d = T[j] - P[j]; if (Math.abs(d) > 0.05) { P[j] += d * k; mosso = true } } if (mosso) q.vera.metti(P) }
+    for (const q of this.pezzi) {
+      let T = typeof q.vuole === 'string' ? presa(q.vuole, this.tipo)?.P : q.vuole
+      if (!T) continue
+      if (q.vuole === 'bastone' && !this.senza && this.tu.atleta?.tipo === 'tu') {
+        // Il bordo imbottito sul mignolo tocca prima della nocca. Teniamo
+        // la correzione locale perché la tabella delle prese è condivisa.
+        if (!this.bastone) { this.bastone = T.slice(); this.bastone[9] -= 7 }
+        T = this.bastone
+      }
+      const k = q.P ? 1 - Math.exp(-dt * q.svelta) : 1, P = (q.P ??= Float32Array.from(T)); let mosso = k === 1; for (let j = 0; j < 21; j++) { const d = T[j] - P[j]; if (Math.abs(d) > 0.05) { P[j] += d * k; mosso = true } } if (mosso) q.vera.metti(P) }
   }
   /** La mano attaccata al polso, con quell'orientamento. Torna il punto dove stringe. */
   metti(i, polso, q) { const g = this.pezzi[i]; g.mano.quaternion.copy(q); return g.mano.position.copy(polso).sub(V1.set(POLSO.x * g.lato, POLSO.y, POLSO.z).applyQuaternion(q)) }

@@ -47,7 +47,7 @@ function conio() {
 
 /** Il tondello. `parte`: +1 una faccia, −1 l'altra, 0 il taglio. Il rilievo sta nella carta; da vicino anche nei vertici. */
 function forma(grado) {
-  const P = [], N = [], S = [], I = [], lati = [18, 32, 80][grado], C = conio(), fascia = (righe, f) => { const b = P.length / 3; for (let j = 0; j < righe; j++) for (let i = 0; i <= lati; i++) f(i / lati * PI2, j); return (gira) => { for (let j = 0; j < righe - 1; j++) for (let i = 0; i < lati; i++) { const a = b + j * (lati + 1) + i, c = a + lati + 1; if (gira) I.push(a, a + 1, c, a + 1, c + 1, c); else I.push(a, c, a + 1, a + 1, c, c + 1) } } }
+  const P = [], N = [], S = [], I = [], lati = [18, 32, 80][grado], C = grado > 1 ? conio() : null, fascia = (righe, f) => { const b = P.length / 3; for (let j = 0; j < righe; j++) for (let i = 0; i <= lati; i++) f(i / lati * PI2, j); return (gira) => { for (let j = 0; j < righe - 1; j++) for (let i = 0; i < lati; i++) { const a = b + j * (lati + 1) + i, c = a + lati + 1; if (gira) I.push(a, a + 1, c, a + 1, c + 1, c); else I.push(a, c, a + 1, a + 1, c, c + 1) } } }
   for (const s of [1, -1]) {
     const G = grado > 1 ? 20 : 1
     fascia(G + 1, (a, j) => { const r = 0.271 * j / G, x = Math.cos(a) * r, y = Math.sin(a) * r; P.push(x, y, s * (0.0165 + (grado > 1 ? C.alto(s * x, y) : 0.002))); N.push(0, 0, s); S.push(s) })(s < 0)
@@ -96,6 +96,14 @@ ${GLSL_ATTORNO}`)
       #include <opaque_fragment>`)
   }
   return m
+}
+
+// Anche i premi dei percorsi usano lo stesso conio. Il disegno è nelle
+// coordinate originali del tondello, la misura va sulla singola istanza.
+const stampiPremio = []
+let finituraPremio
+export function medagliePremio(n, grado = 1) {
+  return new THREE.InstancedMesh(stampiPremio[grado] ??= forma(grado), finituraPremio ??= oro(), n)
 }
 
 /** Tutti i gettoni: tre livelli di dettaglio, e gli scoppi di quando li prendi. */

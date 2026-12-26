@@ -1,6 +1,8 @@
 // Le porte dei percorsi segreti: tronchi scortecciati, tettuccio di neve, insegna intagliata, medaglione e lanterne accese.
 // All'uscita un arco più piccolo e il baule del premio, da cui le monete ti saltano addosso.
 import * as THREE from 'three'
+import { baule } from './baule.js'
+export { Zampillo } from './baule.js'
 import { spruzza } from './bordi.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { doppio, festoni, fondi, grumo, metti, pannello, scatola, stampa, striscia, tinta, tinto, tubo, zona } from './oggetti.js'
@@ -104,26 +106,10 @@ export function uscita({ V, G, altezza }) {
   B.push(scatola(1.2, 0.55, 0.78, '#6b3d1c', [0, 0.32, 0]), tinto(metti(new THREE.CylinderGeometry(0.39, 0.39, 1.2, 14, 1, false, 0, Math.PI), [0, 0.86, 0.36], [0, 0, Math.PI / 2]).rotateX(0), '#7d4a24'))
   for (const x of [-0.45, 0.45]) B.push(scatola(0.1, 0.6, 0.82, oro, [x, 0.32, 0])); B.push(scatola(1.24, 0.08, 0.82, oro, [0, 0.58, 0]), scatola(0.22, 0.22, 0.05, '#ffe08a', [0, 0.42, -0.42]))
   for (let k = 0; k < 14; k++) B.push(tinto(metti(new THREE.CylinderGeometry(0.13, 0.13, 0.035, 12), [-0.42 + (k % 5) * 0.21, 0.64 + (k % 3) * 0.05, -0.2 + (k % 4) * 0.13], [0.5 * Math.sin(k * 2.1), 0, 0.5 * Math.cos(k * 1.3)]), k % 3 ? oro : '#ffe08a'))
-  for (const g of B) metti(g, [bx, by, 1.6], [0, 0.5, 0]); T.solidi.push(...B, cumulo(0.9, [bx, by - 0.1, 1.7], 0.3, 4))
+  o.add(baule(fondi(B), bx, by))
+  T.solidi.push(cumulo(0.9, [bx, by - 0.1, 1.7], 0.3, 4))
   V.baule = [...mondo(bx, 1.6), by + altezza(...mondo(0, 0)) + 0.7]
   o.add(fondi(T.solidi), new THREE.Mesh(mergeGeometries(T.teli), stampa())); o.updateMatrixWorld(true); G.add(o)
-}
-
-/** Le monete che saltano fuori dal baule e ti raggiungono. */
-export class Zampillo {
-  constructor(scena, n = 22) {
-    const g = mergeGeometries([tinto(new THREE.CylinderGeometry(0.2, 0.2, 0.045, 16).rotateX(Math.PI / 2), oro), tinto(new THREE.TorusGeometry(0.2, 0.035, 6, 18), '#f08a00')])
-    this.o = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0x6e3c00, roughness: 0.3, metalness: 0.45 }), n)
-    this.o.frustumCulled = false; this.o.visible = false; scena.add(this.o); this.n = n; this.t = 9; this.p = new THREE.Object3D()
-  }
-  parti([x, z, y]) { this.da = [x, y, z]; this.t = 0; this.o.visible = true; this.c = Array.from({ length: this.n }, () => [(Math.random() - 0.5) * 5, 4 + Math.random() * 4, (Math.random() - 0.5) * 5, Math.random() * 0.35]) }
-  passo(dt, d) {
-    if (this.t > 2.4) { this.o.visible = false; return } this.t += dt
-    this.c.forEach(([vx, vy, vz, r], i) => {
-      const t = Math.max(0, this.t - r), k = Math.min(1, Math.max(0, (t - 0.55) / 0.8)) ** 2, X = this.da[0] + vx * t, Y = this.da[1] + vy * t - 4.9 * t * t, Z = this.da[2] + vz * t
-      this.p.position.set(X + (d.x - X) * k, Math.max(Y, this.da[1] - 0.6) * (1 - k) + ((d.y ?? 0) + 1) * k, Z + (d.z - Z) * k); this.p.rotation.set(t * 5 + i, t * 7, 0); this.p.scale.setScalar(k >= 1 ? 0 : 1 - 0.5 * k); this.p.updateMatrix(); this.o.setMatrixAt(i, this.p.matrix)
-    }); this.o.instanceMatrix.needsUpdate = true
-  }
 }
 
 /** Le tracce di chi ci è già passato, e i paletti del colore del percorso dove non ci sono gli alberi a fare da corridoio. */

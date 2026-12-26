@@ -1,0 +1,39 @@
+// PORTA=5420 L=610 A=530 node prove/persone-studio.mjs prove/guanti-sagome.studio prove/uscite/guanti-sagome-dopo.jpg 3
+const {THREE:T}=ST
+const {folla,modella,officina:O,materialeGente}=await import('/src/folla.js')
+await folla()
+// Si centra l'inquadratura sul polso del guanto precedente. Il suo anello
+// è presente anche nella maglia integrata, come riferimento per l'imbarco.
+const viste=[
+  ['coda',9,0,0,54,.43,.42], ['coda',9,0,0,-13,.42,.18], ['coda',0,0,1,-46,.42,.48],
+  ['coda',1,0,1,7,.51,.28], ['cabina',1,4,0,31,.46,.17], ['cabina',1,2,0,-5,.55,.16],
+  ['scia',2,1,0,35,.44,.53], ['scia',2,12,0,-19,.43,.22], ['fermo',0,4,1,-43,.46,.19],
+  ['fermo',1,5,1,25,.58,.21], ['coda',19,0,1,-47,1.14,.26], ['scia',0,0,1,-51,1.14,.24],
+]
+const maglie=new Map()
+for(const [tipo,id,m,lato,az,d,alzo] of viste){
+  const k=tipo+id, vicina=tipo==='coda'||tipo==='cabina'
+  if(!maglie.has(k)){
+    const P=O.vestito(id), corpo=O.CORPI[P.corpo].bimbo||O.CORPI[P.corpo].tavola?0:P.corpo
+    const base=tipo==='coda'?modella('fila-imbottita',id,'coda'):tipo==='cabina'?modella('imbarco',id,'vicino'):modella(tipo,corpo,0)
+    const g=vicina?O.vesti(base,P):O.indicizza(base)
+    g.morphAttributes=base.morphAttributes
+    g.morphTargetsRelative=true
+    const o=new T.Mesh(g,vicina?materialeGente:O.materialePersona(O.vestitoPer(id,corpo)))
+    o.castShadow=o.receiveShadow=true
+    o.frustumCulled=false
+    maglie.set(k,o)
+  }
+  const o=maglie.get(k), z=o.geometry.userData.zone
+  o.morphTargetInfluences?.fill(0)
+  if(m)o.morphTargetInfluences[m-1]=1
+  ST.s.add(o)
+  const guanto=Array.from(z.keys()).filter(i=>z[i]>>6===O.PARTE.guanto)
+  const centro=new T.Vector3(), p=new T.Vector3(), n=vicina?7:9
+  const mano=lato*guanto.length/2+4*n
+  for(let i=0;i<n-1;i++)centro.add(o.getVertexPosition(guanto[mano+i],p))
+  centro.divideScalar(n-1)
+  await foto(centro.toArray(),az,d,alzo,34)
+  ST.s.remove(o)
+}
+for(const m of maglie.values()){m.geometry.dispose();if(m.material!==materialeGente)m.material.dispose()}

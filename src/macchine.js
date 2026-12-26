@@ -1,5 +1,7 @@
 // Le macchine della pista, rifatte come si vedono da due passi: cannone a ventola, lancia, gatto delle nevi, motoslitta, toboga di soccorso.
 // Ogni funzione è un generatore: costruisce attorno all'origine (il davanti guarda +z) e ogni tanto cede il passo, così si fa a fette mentre si scia.
+import { akjaSoccorso, slittinoLarice } from './slitte-pista.js'
+import { cestinoDoghe, pancaLarice } from './arredo-piazzole.js'
 import { tipografia } from './sostanze.js'
 import { cerchio, targa } from './banco.js'
 import { cingolo } from './cingoli.js'
@@ -277,39 +279,12 @@ const croce = () => T('croce', 64, 64, (x) => { x.fillStyle = '#1c7a46'; x.fillR
 
 /** L'akja: il toboga del soccorso, scafo di vetroresina con le stanghe, telo allacciato, cinghie. */
 export function* akja(B, tinta = '#c4481e') {
-  const scafo = (u, v, d = 0) => { const z = -1.05 + v * 2.1, punta = Math.max(0, Math.abs(v - 0.5) - 0.32) / 0.18, w = (0.28 - 0.13 * punta ** 1.6) - d, a = (u - 0.5) * PI * 1.06, su = 0.30 * punta ** 2; return [Math.sin(a) * w, 0.03 + su * 0.75 + d + (1 - Math.cos(a) ** 1) * (0.26 - su * 0.4) * 0.95, z] }
-  B.con(tinta, 'pvc', 0.4).griglia(B.grado > 1 ? 14 : 8, B.grado > 1 ? 26 : 12, (u, v) => scafo(u, v), { metri: [0.8, 2.1], rovescia: false }); B.con('#8f3414', 'pvc', 0.2).griglia(10, 20, (u, v) => scafo(u, v, 0.012), { metri: [0.8, 2.1], rovescia: true })
-  B.con('#2a2d30', 'gomma', 0.3); for (const u of [0, 1]) B.tubo(Array.from({ length: 22 }, (_, i) => scafo(u, i / 21)), 0.014, 7); B.con('#8b9297', 'alluminio'); for (const x of [-0.12, 0, 0.12]) B.tubo(Array.from({ length: 12 }, (_, i) => [x * 0.9, scafo(0.5, 0.06 + i * 0.08)[1] - 0.012 + x * x, scafo(0.5, 0.06 + i * 0.08)[2]]), 0.01, 5); yield
-  // il ferito non c'è: il materassino e la coperta sotto il telo
-  B.con('#2f5a49', 'tessuto', 0.55).griglia(12, 24, (u, v) => { const a = (u - 0.5) * PI, g = Math.sin(Math.PI * Math.min(1, v * 1.02)) ** 0.35; return [Math.sin(a) * 0.255 * (0.62 + 0.38 * g), 0.27 + Math.cos(a) * (0.11 + 0.025 * Math.sin(v * 23) + 0.02 * Math.sin(v * 9 + 1)) * g, -0.86 + v * 1.72] }, { metri: [0.6, 1.7], rovescia: true })
-  const telo = (a, z, f) => { const v = (z + 0.86) / 1.72, g = Math.sin(Math.PI * Math.min(1, v * 1.02)) ** 0.35; return [Math.sin(a) * (0.255 * (0.62 + 0.38 * g) + f), 0.27 + Math.cos(a) * ((0.11 + 0.025 * Math.sin(v * 23) + 0.02 * Math.sin(v * 9 + 1)) * g + f), z] }
-  for (const z of [-0.55, 0, 0.55]) { // la cinghia segue la coperta, scende al bordo e si aggancia a un anello
-    B.con('#d8b321', 'tessuto', 0.2).griglia(18, 3, (u, v) => { const a = (u - 0.5) * PI * 1.02, p = telo(a, z + (v - 0.5) * 0.05, 0.007 + 0.003 * Math.sin(v * PI)); return p }, { metri: [0.6, 0.05], rovescia: true }); const c = telo(0.2, z, 0.014); B.qui(c, [0, 0, -0.2], () => { B.con('#aeb4b8', 'alluminio').scatola([0.066, 0.010, 0.07], [0, 0, 0], null, 0.004); B.con('#b3261e', 'pvc').scatola([0.024, 0.008, 0.030], [0, 0.008, 0], null, 0.003) })
-    if (B.grado) for (const l of [-1, 1]) { const q = scafo(l > 0 ? 1 : 0, (z + 1.05) / 2.1); B.con('#8b9297', 'zinco').anello(0.024, 0.005, [q[0] + l * 0.012, q[1] - 0.03, z], [0, PI / 2, 0], 14, 6); B.bullone(q[0] + l * 0.004, q[1] - 0.055, z, 0.009, [0, l * PI / 2, 0]) }
-  }
-  // le due testate: labbro di gomma che chiude lo scafo; stanghe infilate nei manicotti imbullonati
-  for (const v of [0, 1]) { B.con('#2a2d30', 'gomma', 0.3).tubo(Array.from({ length: 17 }, (_, i) => scafo(i / 16, v)), 0.014, 7); B.con(tinta, 'pvc', 0.5).griglia(12, 4, (u, w) => { const p = scafo(u, v ? 0.985 : 0.015), k = 1 - w; return [p[0] * k, p[1] + (0.235 - p[1]) * w * 0.55, p[2] - (v ? 1 : -1) * 0.10 * w] }, { metri: [0.3, 0.2], rovescia: !v }) }
-  for (const e of [-1, 1]) for (const l of [-1, 1]) {
-    B.con('#b9bfc4', 'alluminio', 0.3).curvo([[l * 0.236, 0.250, e * 0.66], [l * 0.232, 0.285, e * 0.86], [l * 0.24, 0.42, e * 1.15], [l * 0.25, 0.62, e * 1.75], [l * 0.25, 0.66, e * 1.95]], 0.015, 10)
-    B.con('#3a3e43', 'vernice', 0.2).tubo([[l * 0.236, 0.250, e * 0.66], [l * 0.233, 0.275, e * 0.82]], 0.022, 10); if (B.grado > 1) for (const z of [0.69, 0.78]) B.bullone(l * 0.258, 0.255 + (z - 0.66) * 0.15, e * z, 0.008, [0, l * PI / 2, 0])
-    B.con('#1c1e20', 'gomma').tubo([[l * 0.25, 0.632, e * 1.79], [l * 0.25, 0.637, e * 1.81], [l * 0.25, 0.662, e * 1.95], [l * 0.25, 0.665, e * 1.97]], 0.0205, 10)
-  }
-  const scudo = croce(); for (const l of [-1, 1]) B.con('#ffffff', 'pvc').griglia(6, 6, (u, v) => { const p = scafo(l > 0 ? 0.80 + 0.13 * v : 0.20 - 0.13 * v, 0.60 + (l > 0 ? 0.5 - u : u - 0.5) * 0.062); return [p[0] + l * 0.004, p[1] - 0.001, p[2]] }, { zona: scudo, metri: [0.13, 0.13] })
+  yield* akjaSoccorso(B, tinta, croce())
 }
 
 /** Lo slittino di legno, come quelli che si noleggiano ai rifugi. */
 export function* slittino(B) {
-  const LEGNO = '#a87342'; for (const l of [-1, 1]) {
-    B.con(LEGNO, 'legno', 0.3).curvo([[l * 0.2, 0.05, -0.5], [l * 0.2, 0.045, 0.3], [l * 0.195, 0.09, 0.52], [l * 0.18, 0.2, 0.66], [l * 0.15, 0.33, 0.68]], 0.019, 8); B.con('#8b9297', 'alluminio').tubo([[l * 0.2, 0.026, -0.5], [l * 0.2, 0.022, 0.3], [l * 0.195, 0.066, 0.53]], 0.012, 5)
-    B.con(LEGNO, 'legno', 0.4); for (const z of [-0.34, 0.22]) B.tubo([[l * 0.2, 0.05, z], [l * 0.15, 0.27, z]], 0.017, 7)
-    for (let k = 0; k < 3; k++) if (l > 0 || k) B.scatola([0.056, 0.019, 1.02 - 0.03 * k], [l * k * 0.082, 0.292, -0.05 + 0.006 * k * l], [0, l * k * 0.004, 0], 0.0085)
-  }
-  for (const z of [-0.34, 0.22]) B.scatola([0.4, 0.026, 0.04], [0, 0.268, z], null, 0.006); B.tubo([[-0.15, 0.33, 0.68], [0.15, 0.33, 0.68]], 0.016, 7); for (const z of [-0.34, 0.22]) for (let k = -2; k <= 2; k++) B.bullone(k * 0.082, 0.302, z, 0.006, [-PI / 2, 0, 0])
-  if (B.grado) for (const l of [-1, 1]) for (const z of [-0.34, 0.22]) { // ferri che tengono le gambe, sotto e sopra, con le loro viti
-    B.con('#7f868b', 'zinco', 0.2); B.tubo([[l * 0.199, 0.070, z - 0.028], [l * 0.199, 0.074, z], [l * 0.199, 0.070, z + 0.028]], 0.0215, 9); B.tubo([[l * 0.158, 0.232, z], [l * 0.153, 0.256, z]], 0.0195, 9); if (B.grado > 1) { B.bullone(l * 0.219, 0.074, z, 0.0055, [0, l * PI / 2, 0]); B.bullone(l * 0.176, 0.244, z, 0.0055, [0, l * PI / 2, 0]) }
-  }
-  if (B.grado > 1) for (const l of [-1, 1]) { B.con('#b3261e', 'corda').anello(0.019, 0.0062, [l * 0.128, 0.33, 0.68], [0, PI / 2, 0], 14, 6).anello(0.019, 0.0062, [l * 0.117, 0.33, 0.68], [0, PI / 2 + 0.15, 0], 14, 6); B.con('#8b9297', 'alluminio').tubo([[l * 0.2, 0.034, -0.502], [l * 0.2, 0.05, -0.512], [l * 0.2, 0.068, -0.502]], 0.010, 6) }
-  B.con('#b3261e', 'corda').fune([-0.122, 0.315, 0.695], [0.122, 0.315, 0.695], 0.006, 0.24, 14); B.cappello([0.37, 0.5], [0.01, 0.300, -0.22], [0, 0.05, 0], 0.04, 8)
+  yield* slittinoLarice(B)
 }
 
 const esa = (c) => '#' + c.toString(16).padStart(6, '0'), sciDi = (i) => sceltaGente(i * 7 + 2).sci
@@ -330,18 +305,11 @@ export function* rastrelliera(B, quanti = 9) {
 }
 /** Il cestino della pista: tamburo di doghe con l'anello d'acciaio, coperchio con la neve, sacco. */
 export function* cestino(B) {
-  B.con('#7a5b41', 'legno', 0.3); const n = B.tondo(18); for (let k = 0; k < n; k++) { const a = k / n * 2 * PI; B.scatola([2 * PI * 0.245 / n - 0.008, 0.66, 0.024], [Math.sin(a) * 0.245, 0.5, Math.cos(a) * 0.245], [0, a, 0], 0.005) }
-  B.con('#1d1f21', 'pvc').tornio([[0.225, 0.2], [0.23, 0.84], [0.262, 0.85], [0.266, 0.8]], 22); B.con('#8b9297', 'zinco', 0.3); for (const y of [0.28, 0.72]) B.tornio([[0.256, y - 0.016], [0.262, y - 0.014], [0.262, y + 0.014], [0.256, y + 0.016]], 26)
-  B.palo(-0.33, 0, -0.3, 1.16, 0.024).scatola([0.09, 0.02, 0.05], [-0.29, 0.5, 0], null, 0.004); B.con('#2f5a49', 'vernice', 0.9).tornio([[0.3, 1.06], [0.31, 1.07], [0.3, 1.09], [0.2, 1.15], [0.08, 1.18], [0, 1.185]], 24); B.con('#8b9297', 'zinco'); for (const a of [0.8, 2.4, 4.4]) B.tubo([[Math.sin(a) * 0.24, 0.82, Math.cos(a) * 0.24], [Math.sin(a) * 0.27, 1.07, Math.cos(a) * 0.27]], 0.008, 5)
-  const N = (x, z) => 1.115 + 0.075 - (x * x + z * z) * 0.62; B.con('#eef2f9', 'neve').tornio([[0, 1.27], [0.1, 1.262], [0.2, 1.23], [0.27, 1.17], [0.285, 1.12], [0.27, 1.095]], 20)
-  B.con('#ffffff', 'vernice').etichetta(T('rifiuti', 160, 120, (x) => { x.fillStyle = '#2f5a49'; x.fillRect(0, 0, 160, 120); x.fillStyle = '#f0efe8'; x.font = font(34); x.textAlign = 'center'; x.fillText('RIFIUTI', 80, 48); x.font = font(28, 600); x.fillText('ABFALL', 80, 84); x.fillRect(30, 98, 100, 3) }), 0.268, -0.42, 0.42, 0.42, 0.58); B.cumulo(0, 0, 0.5, 0.1, 0.24)
+  yield* cestinoDoghe(B, T('rifiuti', 160, 120, (x) => { x.fillStyle = '#2f5a49'; x.fillRect(0, 0, 160, 120); x.fillStyle = '#f0efe8'; x.font = font(34); x.textAlign = 'center'; x.fillText('RIFIUTI', 80, 48); x.font = font(28, 600); x.fillText('ABFALL', 80, 84); x.fillRect(30, 98, 100, 3) }))
 }
 /** La panchina di larice col panorama davanti. */
 export function* panchina(B) {
-  const L = '#8c6038'; for (const l of [-1, 1]) { B.con(L, 'legno', 0.3).scatola([0.1, 0.62, 0.12], [l * 0.66, 0.16, 0.16], null, 0.014).scatola([0.1, 1.12, 0.1], [l * 0.66, 0.42, -0.26], [-0.16, 0, 0], 0.014).scatola([0.08, 0.09, 0.56], [l * 0.66, 0.42, -0.02], null, 0.012); B.bullone(l * 0.702, 0.42, -0.24, 0.016, [0, l * PI / 2, 0]).bullone(l * 0.702, 0.42, 0.16, 0.016, [0, l * PI / 2, 0]); B.cumulo(l * 0.66, 0.16, 0.26, 0.08, 0.06).cumulo(l * 0.66, -0.24, 0.24, 0.07, 0.05) }
-  for (let k = 0; k < 4; k++) B.con(L, 'legno', 0.55).scatola([1.72, 0.045, 0.115], [0, 0.488, -0.17 + k * 0.128], null, 0.012); for (let k = 0; k < 3; k++) B.scatola([1.72, 0.12, 0.036], [0, 0.66 + k * 0.145, -0.252 - k * 0.024], [-0.16, 0, 0], 0.012)
-  B.cappello([1.5, 0.34], [0.05, 0.51, -0.02], null, 0.1, 3); B.cappello([1.66, 0.05], [0, 1.015, -0.315], null, 0.045, 6)
-  B.con('#ffffff', 'legno', 0.1, { segni: 8 }).scatola([0.6, 0.085, 0.004], [0, 0.806, -0.252], [-0.16, 0, 0], 0.001, { davanti: T('belvedere', 320, 46, (x) => { x.fillStyle = '#b98a58'; x.fillRect(0, 0, 320, 46); x.fillStyle = '#4b2c14'; x.font = font(34, 700); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('BELVEDERE · AUSSICHT', 160, 25, 300) }) })
+  yield* pancaLarice(B, T('belvedere', 320, 46, (x) => { x.fillStyle = '#b98a58'; x.fillRect(0, 0, 320, 46); x.fillStyle = '#4b2c14'; x.font = font(34, 700); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('BELVEDERE · AUSSICHT', 160, 25, 300) }))
 }
 /** La webcam sul palo, con lo schermo antineve, l'antenna e il pannello solare. */
 export function* webcam(B) {

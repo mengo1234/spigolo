@@ -1,4 +1,4 @@
-// PORTA=5420 CHROME=… node prove/gesti-npc.mjs prove/uscite/npc [selfie mangia sorso balla]
+// PORTA=5420 CHROME=… node prove/gesti-npc.mjs prove/uscite/npc [selfie mangia boccone rebbi sorso balla]
 // Stessa terrazza, stesse persone e stessi istanti su entrambi i rami. FOTOGRAMMI=12 per il film.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -56,6 +56,8 @@ try {
     const fuoco = {
       selfie: [[3.76,1.43,5.51], -24, 1.64, .07, 36],
       mangia: [[tavola.d.x,1.05,tavola.d.z+.21], -43, 1.47, .23, 36],
+      boccone: [[tavola.d.x-.035,1.103,tavola.d.z+.254], -56, .775, .153, 34],
+      rebbi: [[tavola.d.x-.038,.866,tavola.d.z+.336], -37, .538, .51, 30],
       sorso: [[sorso.d.x,1.08,sorso.d.z-.16], 139, 1.55, .19, 36],
       balla: balla && [[balla.d.x,.98,balla.d.z], 15, 3.4, .04, 37]
     }
@@ -73,7 +75,18 @@ try {
     }
     const k=tavola.corpo.s, durata = 6.2 + .14*k
     const taglio = (.19 - (tavola.t/durata + k)%1 + 1)%1 * durata
-    return { selfie:[.6,1.95,3.8,5.5,7.5,9.5], mangia:[taglio,taglio+.98,taglio+.31*durata,taglio+.54*durata], sorso:[.1,1,2,3,4,5,6,7,8,9], balla:[.05,.32,.6,.81,1.1,1.4] }
+    // Fase reale, compresa la breve esitazione prevista da gestoTavola.
+    // Parte dopo il secondo di assestamento delle molle delle mani.
+    const inizio = tavola.t + 61/60
+    const giro = Math.ceil(inizio/durata + k + .022*Math.sin(.81*inizio+k) - .08)
+    const posa = u => {
+      let t = (giro + u - k)*durata
+      for (let j = 0; j < 6; j++) t = (giro + u - k - .022*Math.sin(.81*t+k))*durata
+      return t - inizio
+    }
+    const boccone = [.36,.408,.446,.483,.509,.554,.611].map(posa)
+    const rebbi = [.127,.23,.302,.329,.353,.579,.648].map(posa)
+    return { boccone, rebbi, selfie:[.6,1.95,3.8,5.5,7.5,9.5], mangia:[taglio,taglio+.98,taglio+.31*durata,taglio+.54*durata], sorso:[.1,1,2,3,4,5,6,7,8,9], balla:[.05,.32,.6,.81,1.1,1.4] }
   })
   const riprese = new Map(), fps = +process.env.FOTOGRAMMI
   for (const n of scene.length ? scene : Object.keys(tempi)) {

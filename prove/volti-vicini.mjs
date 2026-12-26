@@ -108,7 +108,24 @@ for (const [id, chi] of Object.entries(cast)) {
   comuni ??= arcate
   assert.equal(arcate, comuni)
   assert.equal(t.length, 9)
-  assert.equal(p.count, modelli[chi.base].geometry.attributes.position.count + 97)
+  const origine = modelli[chi.base].geometry, extra = g.userData.verticiProfilo
+  assert(extra > 600 && extra < 1050, id + ' dettaglio dei contorni')
+  assert.equal(p.count, origine.attributes.position.count + extra + 97)
+  // Ogni lato interno diviso aggiunge due facce. Le labbra aggiungono
+  // 32 triangoli sul bordo, 64 sulla parete e 16 in fondo alla bocca.
+  assert.equal(g.index.count, origine.index.count + 3 * (2 * extra + 112))
+  const lim = origine.attributes.position.count
+  const occorrenze = new Map()
+  for (let i=0; i<g.index.count; i+=3) for(let j=0; j<3; j++) {
+    const a=g.index.getX(i+j), b=g.index.getX(i+(j+1)%3)
+    if(a<lim || a>=lim+extra) continue
+    assert.notEqual(a,b)
+    const k=a*p.count+b
+    occorrenze.set(k,(occorrenze.get(k)??0)+1)
+    const h=a*p.count+g.index.getX(i+(j+2)%3)
+    occorrenze.set(h,(occorrenze.get(h)??0)-1)
+  }
+  assert([...occorrenze.values()].every(v=>v===0), id+' bordi chiusi')
   for (const A of [...Object.values(g.attributes), ...t]) {
     assert.equal(A.count, p.count)
     assert(A.array.every(Number.isFinite))
@@ -121,6 +138,11 @@ for (const [id, chi] of Object.entries(cast)) {
   for (const s of [aperti, sx, dx]) {
     assert(s[5] > 220 && s[6] > 220, id + ' iride sinistra e destra sempre visibili')
   }
+  const sorride = scatto(id, teste, {palpebre:0, sorriso:1, apri:.36}, 0)
+  assert(sorride[5]>220 && sorride[6]>220, id + ' sorriso con entrambe le iridi visibili')
+  assert(sorride[2]<aperti[2], id + ' la guancia si alza con il sorriso')
+  const ride = scatto(id, teste, {palpebre:1, sorriso:1, apri:.5, guardaX:.7, guardaY:-.3}, .35)
+  assert.equal(ride[2],0,id+' battito durante la risata')
   assert(dx.centro > sx.centro + .035, id + ' spostamento delle iridi')
   for (const [x, y, a] of [[-1, -.8, -.5], [1, -.8, .5], [1, .5, 0], [-1, .5, .5]]) {
     const esposto = scatto(id, teste, {palpebre:.96, guardaX:x, guardaY:y}, a)
