@@ -225,7 +225,7 @@ export class Impianti {
 
   apribile(geo, nv) { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(geo.attributes)) g.setAttribute(k, a); g.setAttribute('apre', new THREE.InstancedBufferAttribute(new Float32Array(nv), 1)); Object.assign(g.userData, { gradini: geo.userData.gradini, magri: geo.userData.magri }); return g }
   /** Le funi di un impianto del mondo aperto: l'anello traente e il cavo dei comandi sopra i piloni. */
-  funi(imp) { const F = corde(imp, imp.mFune, DIST), alto = cavoAlto(imp, imp.mFune); if (alto.length) { const o = F[0]; o.geometry = mergeGeometries([o.geometry, ...alto.map((q) => q.geometry)]); o.geometry.computeBoundingSphere(); o.geometry.boundingSphere.radius += 1.5 } return F } // il cavo sta nella prima maglia: un disegno in meno
+  funi(imp) { const F = corde(imp, imp.mFune, DIST), alto = cavoAlto(imp, imp.mFune); if (alto.length) { const o = F[0]; o.geometry = mergeGeometries([o.geometry, ...alto.map((q) => q.geometry)]); o.geometry.computeBoundingSphere(); o.geometry.boundingSphere.radius += 1.5 } imp.corde = F; return F } // il cavo sta nella prima maglia: un disegno in meno
   numeri(imp, F, gruppo, nv) { // il numero di ogni veicolo: la cella della tela la sceglie l'istanza
     const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(F.numero.attributes)) g.setAttribute(k, a); g.setIndex(F.numero.index); g.setAttribute('cella', new THREE.InstancedBufferAttribute(new Float32Array(nv), 1))
     const o = new THREE.InstancedMesh(g, this.m.veicoli.numeri, nv); o.count = 0; o.frustumCulled = false; gruppo.add(o); return o
@@ -253,12 +253,12 @@ export class Impianti {
     const mia = imp.mia, sopra = !!mia // sei su questo impianto? Allora sotto di te c'è la tua seggiola (o la tua cabina)
     const dt = t - (imp.tPrima ?? -1e9); imp.tPrima = t
     if (mia?.aggancia) { mia.aggancia = false; imp.tempo = K.quando(Math.max(0, mia.s - K.da)) - (imp.tipo === 'cabinovia' ? 1 : 0) * K.ogni } // a ogni stacco il convoglio si mette in fase: la tua è una delle vuote
-    else if (dt < 0 || dt > 1) imp.tempo = t; else imp.tempo += sopra && dt > 0 && imp.sPrima !== undefined ? Math.min(8, Math.max(0, (sc - imp.sPrima) / dt / K.passo(sc))) * dt : dt
+    else if (dt < 0 || dt > 1) imp.tempo = t; else imp.tempo += sopra && dt > 0 && imp.sPrima !== undefined ? Math.min(8, Math.max(0, (sc - imp.sPrima) / dt / K.passo(sc))) * dt : dt * (sopra ? 1 : imp.va ?? 1)
     imp.sPrima = sopra ? sc : undefined
     this.muoviFune(imp, t)
     let a = 0, f = 0, palo = 1e9, veicolo = sopra ? 0 : 1e9; const h = [0, 0], nitido = Math.min(1.6, MISURE.minuterie / 90) // da qui in poi: quanto è vicino il più vicino, per togliere i pezzetti
     for (const p of imp.piloni) {
-      const d = Math.hypot(p.x - x, p.z - z); if (!this.davanti(p.x, p.y, p.z, d)) continue
+      const d = Math.hypot(p.x - x, p.z - z); if (p.caduto || !this.davanti(p.x, p.y, p.z, d)) continue // quelli caduti li disegna crolli.js
       palo = Math.min(palo, Math.hypot(d, p.y - y)); if (d < MISURE.piloniVicini && a < imp.piedi.instanceMatrix.count) { for (const o of imp.vicini) o.setMatrixAt(a, p.m); imp.piedi.setMatrixAt(a, p.neve); a++; const k = p.giu ? 1 : 0, T = imp.teste[k]; T.setMatrixAt(h[k], p.testa); T.geometry.attributes.stato.setXYZ(h[k]++, p.piega, morsaVicina(imp, p.s, 1), morsaVicina(imp, p.s, -1)) } else if (d < MISURE.piloniLontani) imp.lontani.setMatrixAt(f++, p.m)
     }
     for (const o of [...imp.vicini, ...imp.teste]) o.userData.vicino = palo / nitido
@@ -270,6 +270,7 @@ export class Impianti {
     portasci?.inizia(this.occhio?.position)
     let n = 0; const l = [0, 0]; for (const o of imp.gente) o.userData.qui = 0
     const intero = (pieno, alzata, numero, s, vetro = true, barra) => {
+      (imp.chi ??= [])[n] = vetro ? numero : undefined; (imp.carichi ??= [])[n] = pieno // chi c'è in ogni posto disegnato: serve a crolli.js
       const ferma = 1 - smooth(5, 8.5, Math.min(s, imp.L - s)) // nelle stazioni la porta è aperta e la barra è su
       if (imp.ante) for (let k = 0; k < 4; k++) imp.ante[k].setMatrixAt(n, C.multiplyMatrices(M, antaAperta(A, k & 1, ferma)))
       if (imp.barra) imp.barra.setMatrixAt(n, C.multiplyMatrices(M, barraMossa(A, barra ?? (imp.posti <= 2 ? ferma : 1 - smooth(8, 15, s) * smooth(8, 17, imp.L - s)))))
@@ -286,6 +287,7 @@ export class Impianti {
     // nove metri. Riserva soltanto il posto della vettura del giocatore.
     const riserva = sopra && imp.tipo === 'cabinovia' ? .7 * K.ogni * K.passo(0) : 9
     if (vicino) for (let i = 0; i < K.n; i++) {
+      if (imp.persi?.has(i)) continue // è caduto
       const [d, acc, da, prima] = K.dove(imp.tempo + i * K.ogni); let s, lat, gira = 0
       if (d < K.lungo) { s = K.da + d; lat = 1 } else if (d < K.lungo + K.semi) { const u = (d - K.lungo) / DIST; s = K.a + DIST * Math.sin(u); lat = Math.cos(u); gira = -u } else if (d < 2 * K.lungo + K.semi) { s = K.a - (d - K.lungo - K.semi); lat = -1; gira = PI } else { const u = (d - 2 * K.lungo - K.semi) / DIST; s = K.da - DIST * Math.sin(u); lat = -Math.cos(u); gira = PI - u }
       if (Math.abs(s - sc) > MISURE.veicoliLontani || (sopra && lat > 0 && Math.abs(s - sc) < riserva)) continue

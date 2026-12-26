@@ -11,6 +11,9 @@ import { vivo } from './vivo.js'
 import { parlata } from './parlata.js'
 import { corsaVassoi, GaraDiBallo } from './follie.js'
 import { Mobili } from './mobili.js'
+import { Brecce } from './breccia.js'
+import { Crolli } from './crolli.js'
+import { compilaPrima } from './ombre.js'
 
 /** Quali rifugi fanno festa. La prima è quella grande, accanto alla cabinovia di partenza. */
 const FESTE = [
@@ -198,7 +201,7 @@ export class Festa {
     })
     this.via = [vivo.su('sparo', () => (this.tace = 24)), vivo.su('paura', (e) => { if (e.perche !== 'rapina') this.tace = Math.max(this.tace, 12) })]
     // Piano ci si ferma al bordo; se si arriva forti si entra in mezzo alla festa e si porta via tutto (`sale`). Gli altri che sciano ci girano sempre attorno.
-    mondo.festa = this; mondo.mobili = new Mobili(mondo); this.dentro = null
+    mondo.festa = this; mondo.mobili = new Mobili(mondo); mondo.brecce = new Brecce(mondo, compilaPrima); mondo.crolli = new Crolli(mondo); this.dentro = null
     const urto = mondo.urto.bind(mondo), altezza = mondo.altezza.bind(mondo)
     mondo.altezza = (x, z) => { const q = this.dentro; if (q && Math.abs(x - q.x) < 14 && Math.abs(z - q.z) < 14) { const [u, v] = nelPosto(q, x, z); const o = this.salendo ? 1 : 0; if (Math.abs(u) < q.w / 2 + 0.55 * o && Math.abs(v) < q.d / 2 + 1.15 * o) return q.y } return altezza(x, z) }
     mondo.urto = (x, z) => {
@@ -247,7 +250,7 @@ export class Festa {
   passo(camera, sciatore) {
     const ora = performance.now(), dt = Math.min(0.1, (ora - this.prima) / 1000); this.prima = ora; this.dt = dt
     const b = battito(); if (this.tace > 0) this.tace -= dt; if (attese.length) this.arrivano()
-    if ((this.conta = (this.conta ?? 0) - dt) < 0) { this.conta = 1; for (const c of this.mondo.case) if (c.o && c.terra) this.mondo.mobili.aggiungi(c.o.children[0]); for (const q of this.posti) if (q.scena && q.casaPedana) this.mondo.mobili.aggiungi(q.casaPedana) } this.mondo.mobili.passo(dt, camera.position)
+    if ((this.conta = (this.conta ?? 0) - dt) < 0) { this.conta = 1; for (const c of this.mondo.case) if (c.o && c.terra) this.mondo.mobili.aggiungi(c.o.children[0]); for (const q of this.posti) if (q.scena && q.casaPedana) this.mondo.mobili.aggiungi(q.casaPedana) } this.mondo.mobili.passo(dt, camera.position); this.mondo.brecce.passo(dt, camera.position); this.mondo.crolli.passo(dt, camera.position)
     const sera = guardaSole(this.mondo.sole, dt, this.sera ?? null); for (const q of this.posti) if (q.scena?.aloni) q.scena.aloni.visible = sera > .01 // festa.sera = 0..1 la decide da fuori
     let forza = 0, taglio = 600, lato = 0
     for (const q of this.posti) {

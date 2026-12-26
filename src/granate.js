@@ -85,6 +85,7 @@ export class Granate {
 
   /** Lo scoppio. `az` è l'azione: sa chi c'è intorno e come farlo cadere. */
   scoppia(S, scena, az, x, y, z, id) {
+    this.crea(this.M.scena, this.M.scena) // un mezzo può scoppiare prima che qualcuno abbia lanciato niente
     const neve = id === 'granataNeve', R0 = LANCI[id].raggio, sp = scena.fxAp.sp, d = S.d, dist = Math.hypot(d.x - x, (d.y ?? y) - y, d.z - z), F = this.fumo
     if (neve) this.suoni.neve(); else this.suoni.botto(dist); if (!neve) { this.lampo.position.set(x, y + 0.4, z); this.lampoR = 1.5; this.lampoT = 0; this.lampo.visible = true }
     this.onda.position.set(x, y + 0.35, z); { const h = (a, b) => this.M.altezza(x + a, z + b); this.onda.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(h(-3, 0) - h(3, 0), 6, h(0, -3) - h(0, 3)).normalize()) }  this.lampoR = 1.5; this.ondaT = 0; this.onda.visible = true
@@ -103,7 +104,7 @@ export class Granate {
     for (const q of az.armi?.bersagli(S, az.carabinieri?.lista) ?? []) if (!q.vietato && q.tipo !== 'cubo') colpisci(q.tipo, q.o, q.x, q.y, q.z); else if (q.tipo === 'cubo' && Math.hypot(q.x - x, q.z - z) < R0 * 0.6) az.armi.rompi('cubo', q.o, V(q.x - x, 0, q.z - z).normalize())
     for (const p of this.M.persone?.vicine?.(x, z, R0, []) ?? []) colpisci('festa', p, p.x, p.y, p.z); for (const p of [...bestie(this.M, x, z, R0)]) colpisci('animale', p.rif, p.x, p.petto - 0.9, p.z)
     for (const q of this.M.segni?.qui ?? []) { const l = Math.hypot(q.x - x, q.z - z); if (l < R0 * 1.2 && !q.via) { const f = 26 * (1 - l / R0 / 1.3) / Math.max(l, 0.2); colpetto(q.colpo ??= palo(), (q.x - x) * f, (q.z - z) * f); this.M.segni.piegate.add(q) } }
-    az.armi?.scrollaRami({ x, z }, scena, neve ? 0.4 : 1.6); this.M.boschi?.carico.vampata?.(x, z, neve ? 3 : 9, neve ? 900 : 9000); this.M.urti?.scoppio(x, z, R0, neve ? 4 : 17); this.M.persone?.sfuse?.scoppio(x, y, z, R0, neve ? 4 : 13)
+    az.armi?.scrollaRami({ x, z }, scena, neve ? 0.4 : 1.6); this.M.boschi?.carico.vampata?.(x, z, neve ? 3 : 9, neve ? 900 : 9000); this.M.urti?.scoppio(x, z, R0, neve ? 4 : 17); if (!neve) { this.M.brecce?.scoppio(x, y + 0.15, z); this.M.crolli?.colpo(x, y, z) } this.M.persone?.sfuse?.scoppio(x, y, z, R0, neve ? 4 : 13)
     if (dist < R0 * 0.75 && !d.caduta) { d.immune = 0; const era = d.v; if (cadi(d, neve ? 'valanga' : 'botto', (d.x - x) * Math.cos(d.rotta) + (d.z - z) * Math.sin(d.rotta) > 0 ? 1 : -1)) { d.v = Math.max(era, 7); if (!neve) az.ferito?.(S, 0.3 * (1 - dist / R0), x, z) } }
     vivo.manda('botto', { x, y, z, r: R0, forza: neve ? 0.4 : 1, tipo: id }); vivo.manda('paura', { x, z, r: neve ? 18 : 130, perche: 'botto' }); if (!neve) vivo.manda('reato', { tipo: 'sparo', x, z, gravita: 2 })
     this.stacca(x, y, z, neve ? 0.25 : 1)

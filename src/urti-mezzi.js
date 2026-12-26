@@ -113,7 +113,8 @@ export class UrtiMezzi {
   muri(q, x0, z0, ux, uz, v, K) {
     const M = this.M, U = this.U, f = q.f, s = Math.sin(f.rotta), c = Math.cos(f.rotta); M.senzaAlberi = U.S.soloMuti = true
     try { for (const [a, l] of K.prove) { if (f.v * a < -0.1 && Math.abs(l) < 1) continue; const x = f.x + s * a + c * l, z = f.z - c * a + s * l; if (this.G.peso.vicinoLago && M.paesaggio?.centro && this.G.peso.vicinoLago(x, z)) continue; const u = this.G.urtoFisso(x, z); if (!u) continue; let nx = x - u[0], nz = z - u[1]; const L = Math.hypot(nx, nz) || 1; nx /= L; nz /= L; if (ux * nx + uz * nz > -0.05) { nx = f.x - x; nz = f.z - z; const k = Math.hypot(nx, nz) || 1; nx /= k; nz /= k; if (ux * nx + uz * nz > 0) continue }
-      M.senzaAlberi = U.S.soloMuti = false; this.contro(q, x0, z0, nx, nz, ux, uz, v, x, z, 'legno'); return } } finally { M.senzaAlberi = U.S.soloMuti = false }
+      M.senzaAlberi = U.S.soloMuti = false; const G = q.T.di === 'gatto', E = 0.5 * K.massa * v * v + (G ? SPINTA : 0); if (G && M.crolli?.urta(x, z, ux, uz, E)) { this.spende(f, v, v * 0.45); this.colpo(q, Math.max(2, Math.min(v, 8)), x, z, ux, uz, 'metallo'); return } const persi = v > (G ? 0.4 : 9) ? M.brecce?.sfonda(x, f.y + (G ? 1.1 : 0.7), z, ux, uz, E, G ? 2.1 : 0.85) ?? 0 : 0; if (persi) { this.spende(f, v, Math.sqrt(Math.max(0.16, v * v - 2 * Math.max(0, persi - (G ? SPINTA : 0)) / K.massa))); this.colpo(q, Math.max(1.5, Math.min(v, 7)), x, z, ux, uz, 'legno'); return }
+      this.contro(q, x0, z0, nx, nz, ux, uz, v, x, z, 'legno'); return } } finally { M.senzaAlberi = U.S.soloMuti = false }
   }
 
   // ───────── La gente (i piccoli li ha già fermati `salva`)

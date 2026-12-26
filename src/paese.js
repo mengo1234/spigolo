@@ -1,5 +1,7 @@
 // Il paese ai piedi della cabinovia (Racines di Dentro), i masi, le strade e i parcheggi, e dove stanno davvero i rifugi.
 // Posizioni, misure e versi letti dalle mappe viste dall'alto; le forme e i disegni sono nostri, nessuna immagine è copiata.
+import { iscrivi } from './breccia.js'
+import { STRATI } from './disegni-misure.js'
 import * as THREE from 'three'
 import { inverno } from './ombre.js'
 import { segnaStrade } from './impianti.js'
@@ -524,7 +526,7 @@ export class Paese {
       if (!M.p.length) continue
       const o = M.maglia(mat); o.castShadow = ombra; o.receiveShadow = true; o.matrixAutoUpdate = false; this.gruppo.add(o)
     }
-    for (const Z of this.zone.values()) for (const [M, mat] of [[Z.A, vie.via], [Z.W, vie.muro]]) if (M.i.length) this.gruppo.add(M.maglia(mat))
+    for (const Z of this.zone.values()) { const L = []; for (const [M, mat, che] of [[Z.A, vie.via, 'asfalto'], [Z.W, vie.muro, STRATI.sasso]]) if (M.i.length) { const o = M.maglia(mat); o.userData.strada = che; L.push(o); this.gruppo.add(o) } if (L.length) iscrivi(this.gruppo, L) } // l'asfalto e i muretti si spaccano: breccia.js
     this.zone = null; this.quartiere.chiudi()
     if (suolo.p.length) {
       const g = new THREE.BufferGeometry()
