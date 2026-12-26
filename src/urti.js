@@ -332,11 +332,12 @@ export class Urti {
   ruzzola(n, vx, vz, gente) { const v = Math.hypot(vx, vz) || 0.1, k = Math.min(1, 6 / v); gente.butta(n, Math.random() < 0.5 ? -1 : 1, n.x - vx / v * 2.4, n.z - vz / v * 2.4); n.fx = vx * k; n.fz = vz * k }
   /** Quello che resta sulla neve dopo un volo. */
   perde(n, e, v) {
-    const suoi = SCI[sceltaGente((n.i ?? 0) * 5 + 2).sci], esa = (c) => '#' + (c ?? 0xc9ced2).toString(16).padStart(6, '0'); if (n.azione) n.azione.perso = { sci: v > 3.4 && !n.tavola && !n.servizio, asta: v > 2.4 }
+    const suoi = SCI[sceltaGente((n.i ?? 0) * 5 + 2).sci], esa = (c) => '#' + (c ?? 0xc9ced2).toString(16).padStart(6, '0'); if (n.azione) n.azione.perso = { sci: v > 2.2 && !n.tavola, asta: v > 2.2 }
     const y = this.h(n.x, n.z), via = (nome, su, k, o) => this.schegge.lancia(nome, n.x + tra(-0.3, 0.3), y + su, n.z + tra(-0.3, 0.3), e.vx * k + tra(-1, 1), 1 + v * 0.3 * Math.random(), e.vz * k + tra(-1, 1), o), T = ['#c0392b', '#1f5fa8', '#e0a020', '#20262c', '#2f8f5b'][(n.i ?? 0) % 5]
     const F = this.M.persone?.sfuse; if (F && n.azione && this.lontano(n.x, n.z) < 40) { // da vicino vola roba vera: i suoi sci, i suoi bastoncini, il telefono, e di rado il casco
       const id = sceltaGente((n.i ?? 0) * 5 + 2, n.bimbo).sci, pezzo = (g, su, k, giu) => { const o = new THREE.Mesh(g, materiaGente()); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.userData.condivisa = true; this.M.scena.add(o); g.computeBoundingBox(); V.set(0, 0, 0); Q.setFromAxisAngle(SU, tra(-0.5, 0.5) - (n.yaw ?? 0)); if (giu) Q.multiply(Q2.setFromAxisAngle(A.set(1, 0, 0), tra(-0.6, 0.6))); return F.lancia(giu ? 'bastoncini0' : 'sci0', new THREE.Matrix4().compose(V.set(n.x + tra(-0.25, 0.25), y + su, n.z + tra(-0.25, 0.25)), Q, A.set(1, 1, 1)), [e.vx * k + tra(-0.9, 0.9), 1.2 + v * 0.3 * Math.random(), e.vz * k + tra(-0.9, 0.9)], null, { o, scatola: misura(o) }) }
-      if (n.azione.perso.sci) pezzo(geometriaGente(id, 'vicino'), 0.2, tra(0.5, 0.9), false); if (n.azione.perso.asta) pezzo(ASTE.get(id) ?? ASTE.set(id, geometriaBastone(id, 0)).get(id), 0.9, tra(0.4, 1.1), true)
+      if (n.azione.perso.sci) for (let i = 0; i < 2; i++) pezzo(n.ossuto?.sci?.[0]?.geometry ?? geometriaGente(id, 'vicino'), 0.12 + 0.1 * i, tra(0.35, 0.8), false); // tutti e due: uno solo restava appeso allo scarpone
+      if (n.azione.perso.asta) pezzo(ASTE.get(id) ?? ASTE.set(id, geometriaBastone(id, 0)).get(id), 0.9, tra(0.4, 1.1), true)
       if (n.tel?.visible) { n.tel.visible = false; F.lancia('telefono', new THREE.Matrix4().makeTranslation(n.x, y + 1.4, n.z), [e.vx + tra(-1, 1), 2, e.vz + tra(-1, 1)]) } if (v > 5 && Math.random() < 0.05 * (v - 4) && !(this.caschi?.length)) n.azione.perso.casco = 'vuole'; return
     }
     if (n.azione && v > 3.4 && !n.tavola && !n.servizio) via('sci', 0.15, tra(0.5, 0.9), { colore: esa(suoi?.c2), gira: 0.7 }); if (v > 2.4) via('bastone', 0.8, tra(0.4, 1.1), { colore: esa(suoi?.asta) }); if (v > 5) via('cappello', 1.6, 1.1, { colore: T })
@@ -363,7 +364,7 @@ export class Urti {
     if (d.torce) { const k = d.caduta || d.aria ? 1 : 1 - Math.exp(-dt * 8), a = d.torce * k; if (!d.caduta) { d.rotta += a; if (d.moto !== undefined) d.moto += a * 0.4 } d.torce = Math.abs(d.torce - a) < 0.004 ? 0 : d.torce - a }
     if (this.corpi.size) for (const g of [...this.corpi]) { this.strada(g, dt, gente, S); avanza(g.c, dt, this.attorno(g.c)); this.segno(g, dt); this.posa(g); if (g.c.botta > 1.4) { this.suona(g.c.materia, Math.min(0.8, g.c.botta * 0.07), g.c.p[0], g.c.p[2]); if (g.c.botta > 2.5) this.sbuffo(g.c.p[0], this.h(g.c.p[0], g.c.p[2]), g.c.p[2], 0, 0, 3) } if (g.c.dorme) this.corpi.delete(g) }
     this.minuzie.passo(dt, this.sassi.vista, this.neve); this.sassi.passo(dt, d)
-    if (this.schegge.svegli.size) this.schegge.passo(dt, this.h, this.neve)
+    if (this.schegge.svegli.size) { for (const p of this.schegge.svegli) if (p.c.massa > 0.4) { p.penna ??= {}; this.segno(p, dt) } this.schegge.passo(dt, this.h, this.neve) } // anche i rottami lasciano il solco
     if (S) this.scontri.passo(dt, d, gente, S)
     if (this.premuto) { this.premuto = false; this.M.fx?.impronta?.aggiorna(1.4) }
     if (gente?.lista.length && S) this.catena(gente, S)

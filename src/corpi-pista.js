@@ -16,19 +16,20 @@ import { esceDiPista, cambioInPista, fineDissolvenza, preparaCambio, raccordaCam
 import { impugnaPista, imbottisciPresa } from './presa-pista.js'
 import { gestoInPista, liberaPunta, ditaGesto } from './gesti-pista.js'
 import * as THREE from 'three'
+import { disegnabile } from './guardia.js'
 import * as K from './persone-corpo.js'
 import { Posa, spegni } from './persone-ossa.js'
 import { tinteggia, vesti } from './persone-guardaroba.js'
 import { misuraCapo, misuraSchiena, livelloDi } from './persone.js'
 import { zainoGente } from './persone-cose.js'
 import { qualita } from './qualita.js'
-import { sarto as F } from './folla.js'
-import { PIEDE } from './scarpe-gente.js'
+import { coloriPista } from './giacche-pista.js'
+import { sarto as F, panniPista } from './folla.js'
+import { PIEDE, calzataMorbida } from './scarpe-gente.js'
 import { PIEDI_TAVOLA, angoloPiede, pianoSuola, geometriaGente, materiaGente, sceltaGente } from './attrezzi-gente.js'
 import { geometriaBastone } from './attacchi.js'
 import { casco, occhiali } from './caschi.js'
 import { Carne } from './ferite-ossa.js'
-import { programmi } from './guardia.js'
 import { mosseSpavento, mosseSpaventoTavola } from './figure-azione.js'
 import { smorfia, vivacizza } from './scontro-conti.js'
 import { cappello } from './berretti.js'
@@ -58,7 +59,7 @@ function punti(mossa, prima, k) {
     v(9 + i * 3, J.mani[i]); v(15 + i * 3, J.gomiti[i]); v(21 + i * 3, J.ginocchia[i]); v(27 + i * 3, J.piedi[i].p); r(33 + i * 4, J.piedi[i].q); v(45 + i * 3, S[i].p); r(51 + i * 4, S[i].q)
     const b = B[i]; v(59 + i * 3, b?.p ?? J.mani[i]); d(65 + i * 3, b ? b.d.clone().normalize() : V(0, -1, 0)); o[74 + i] = b && b.p.distanceTo(J.mani[i]) < 0.12 ? 1 : 0
   }
-  if (J.tavola) { // la tavola guarda sempre le punte dei piedi col proprio asse +x
+  if (J.tavola?.sotto) { v(76, J.tavola.p); r(79, J.tavola.q) } else if (J.tavola) { // la tavola guarda sempre le punte dei piedi col proprio asse +x
     const T = J.tavola.q.clone(), punte = V(0, 0, 1).applyQuaternion(J.piedi[0].q).add(V(0, 0, 1).applyQuaternion(J.piedi[1].q)); if (punte.dot(V(1, 0, 0).applyQuaternion(T)) < 0) T.multiply(MEZZO); v(76, J.tavola.p); r(79, T)
   } else {
     // Con gli sci le prime due celle della tavola sono libere. Una rotazione
@@ -75,7 +76,7 @@ const MOSSE = new Map()
 function mosse(tavola, ferma, k) { const c = `${+tavola}${+ferma}${k}`; let L = MOSSE.get(c); if (!L) { L = []; for (const m of F.mosse(tavola, ferma)) L.push(punti(m, L[0], k)); MOSSE.set(c, L) } return L }
 
 /** Chi è a terra o aiuta, senza sci: figure-soccorso.js. */
-function senzaSci(k) { const c = 's' + k; let L = MOSSE.get(c); if (!L) { L = []; for (const m of mosseSoccorso()) L.push(punti(m, L[0], k)); MOSSE.set(c, L) } return L }
+function senzaSci(k, C) { const c = 's' + k + !!C.tavola; let L = MOSSE.get(c); if (!L) { L = []; for (const m of mosseSoccorso(C)) L.push(punti(m, L[0], k)); MOSSE.set(c, L) } return L }
 /** Le mosse di chi ha paura o cade, sugli stessi corpi. */
 function paura(tavola, k) { const c = `p${+tavola}${k}`; let L = MOSSE.get(c); if (!L) { L = []; for (const m of tavola ? mosseSpaventoTavola() : mosseSpavento()) L.push(punti(m, L[0], k)); MOSSE.set(c, L) } return L }
 
@@ -92,7 +93,7 @@ const hex = (P, parte, k = 0) => F.tinta(P, F.PARTE[parte] * 64 + k).getHex(), c
  * il gambale, così restano al loro posto anche ganci, fibbie e pantaloni. */
 export function scarponiPista(forma, scala, k, tavola) {
   const capo = { n: 'scarponi', posto: K.POSTO.scarponi, disegno: K.DISEGNO.scarpone }
-  if (tavola) return capo
+  if (tavola) return { ...capo, n: 'morbidi', foggia: calzataMorbida(forma, scala, k < 1, K.deforma) }
   const taglia = scala / k, fattore = THREE.MathUtils.clamp(taglia, .96, 1.01) / taglia - 1
   if (fattore === 0) return capo
   const si = Math.sin(PIEDE.gira), co = Math.cos(PIEDE.gira)
@@ -112,15 +113,16 @@ function abito(n, P, C) {
   s.capi = [...s.capi.filter((c) => c.n.startsWith('testa') || c.n === 'sopracciglia' || BARBE.includes(c.n)), { n: piuma ? 'piumino' : 'giacca', posto: S.sopra, disegno: piuma ? D.trapunta : D.liscio }, { n: 'calzoni', posto: S.gambe, disegno: D.liscio, stringi: [0.82, 0.87, -0.026], cima: 0.95 }, { n: 'guanti', posto: S.guanti, disegno: D.liscio }, scarponiPista(s.forma, s.scala, C.bimbo ? .73 : 1, C.tavola)]
   if (chioma) s.capi.push({ n: chioma, posto: S.capelli, disegno: D.ciocche, testa: 'tu', seme: n.i % 6, lana: C.berretto ? 'berretto' : 'casco', ...(chioma === 'coda' && { cala: 1 }) })
   if (!C.zaino && !C.capelli && n.i % 3 !== 1) s.capi.push({ n: 'cappuccio', posto: S.cappuccio, disegno: piuma ? D.trapunta : D.liscio })
-  const t = (p, l, r) => l.forEach((h, k) => s.tinte.push([p + k, h, r])), A = hex(P, 'busto', 4), B = hex(P, 'busto', 10), c = hex(P, 'busto', 8), g = hex(P, 'gamba', 4), q = hex(P, 'guanto'), z = hex(P, 'scarpa'), pelo = hex(P, 'capelli')
-  t(S.sopra, [A, B, c, c], 0.62); t(S.cappuccio, [A, B, B], 0.66); t(S.gambe, [g, g, hex(P, 'gamba', 3), g], 0.7); t(S.guanti, [q, hex(P, 'guanto', 1), q], 0.7); t(S.scarponi, [z, 0x17191d, hex(P, 'busto', 4), 0x121315], C.tavola ? 0.72 : 0.38); t(S.capelli, [pelo, pelo, pelo, pelo, pelo], 0.5); t(S.barba, [pelo, pelo, pelo, pelo, pelo], 0.7)
+  const t = (p, l, r) => l.forEach((h, k) => s.tinte.push([p + k, h, r])), A = hex(P, 'busto', 4), B = hex(P, 'busto', 10), c = hex(P, 'busto', 8), g = hex(P, 'gamba', 4), q = hex(P, 'guanto'), z = hex(P, 'scarpa', C.tavola ? 5 : 0), pelo = hex(P, 'capelli')
+  t(S.sopra, [A, B, c, c], 0.62); t(S.cappuccio, [A, B, B], 0.66); t(S.gambe, [g, g, hex(P, 'gamba', 3), g], 0.7); t(S.guanti, [q, hex(P, 'guanto', 1), q], 0.7); t(S.scarponi, C.tavola ? [5, 7, 8, 9, 6].map(k => hex(P, 'scarpa', k)) : [z, 0x17191d, hex(P, 'busto', 4), 0x121315], C.tavola ? 0.72 : 0.38); t(S.capelli, [pelo, pelo, pelo, pelo, pelo], 0.5); t(S.barba, [pelo, pelo, pelo, pelo, pelo], 0.7)
+  coloriPista(s, P, S)
   s.tinte.push([S.pelle, CARNAGIONE[Math.max(0, F.PELLI.indexOf(P.pelle))], 0.7]); return s
 }
 /** Casco (o berretto) e occhiali, girati come vuole l'osso della testa. */
 function testa(P, C, fine) {
   const G = new THREE.Group(), base = css(hex(P, 'casco')), riga = css(hex(P, 'casco', 1)), l = new THREE.Color(P.lente), lente = { colori: [P.lente, css(l.clone().lerp(new THREE.Color('#ffd98a'), 0.4).getHex()), css(l.clone().lerp(new THREE.Color('#9fe0ff'), 0.5).getHex())] }, col = { fascia: css(hex(P, 'maschera', 3)), scritta: '#f4f6f8', filo: riga, lente }
   if (C.berretto) { G.add(cappello(C.berretto === 'pompon' ? (P.posa % 2 ? 'trecce' : 'pompon') : P.posa % 2 ? 'morbido' : 'marinaio', { base: css(hex(P, 'berretto')), secondo: css(hex(P, 'berretto', 1)), terzo: css(hex(P, 'berretto', 2)), seme: P.posa + 1 }, fine)); G.add(C.maschera === 'su' ? occhiali(C.occhiali, col, fine, { casco: 'monte', dove: 'casco' }) : occhiali('sportivi', { telaio: '#15171a' }, fine, { casco: null })) } else {
-    G.add(casco(C.casco, { base, riga, terzo: css(hex(P, 'casco', 3)), mento: [0, -0.148, -0.058], seme: P.corpo * 7 + P.posa }, fine)); if (C.casco !== 'visiera') G.add(occhiali(C.occhiali, col, fine, { casco: C.casco, dove: C.maschera === 'su' ? 'casco' : 'occhi' }))
+    G.add(casco(C.casco, { base, riga, terzo: css(hex(P, 'casco', 3)), mento: [0, -0.148, -0.058], seme: P.corpo * 7 + P.posa, ...(C.casco === 'visiera' && { lente }) }, fine)); if (C.casco !== 'visiera') G.add(occhiali(C.occhiali, col, fine, { casco: C.casco, dove: C.maschera === 'su' ? 'casco' : 'occhi' }))
   }
   G.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.condivisa = true } }); return G
 }
@@ -202,7 +204,6 @@ const fissa = (P, i, w) => { const p = K.PADRE[i], R = P.R; if (p >= 0) q2.set(-
 const preso = (n) => !!(n.azione && (n.azione.terra || n.azione.urto || n.azione.fer))
 
 /** Corpo, sci, casco: finché la scheda non li sa disegnare tutti si tiene la figura leggera (dopo tre secondi si va comunque). */
-const pronto = (o) => { let si = true; o.g.traverse((m) => { if (m.isMesh && !Array.isArray(m.material) && !programmi.pronto(m)) si = false }); return si || (o.prove = (o.prove ?? 0) + 1) > 180 }
 
 export class CorpiPista {
   /** persone: () => la folla delle feste (src/persone.js), per dividere con lei le righe delle ossa e i materiali; senza, se li fa da solo. */
@@ -218,12 +219,13 @@ export class CorpiPista {
   }
 
   /** A ogni quadro, per ogni sciatore vivo, dopo che si è mosso. C: la sua corporatura in folla.js. */
-  veste(n, C, dist, dt) { n.stoffa = C;
+  veste(n, C, dist, dt) { n.stoffa = C; if (this.strada) dist = this.strada(n, dist) // chi sta davanti a un mezzo che corre si prepara prima: src/investire.js
     const o = n.corpoVero, Q = this.Q, male = preso(n), entra = male ? Q.oltre : Q.entra
     if (n.ossuto || (n.azione && !o && !male && !this.veste1(n, dist))) { if (o) this.svesti(n); return }
     if (!o) {
       const p = this.pronti.get(n); if (!p) { const u = this.urgenza(n, dist, male); if (u < this.vicino) { this.vicino = u; this.attesa = n } return }
       if (dist > entra || this.usati >= Q.quanti + (male ? Q.inPiu : 0)) return
+      if (!disegnabile(p.g)) return // la figura leggera resta finché il corpo vero non è pronto anche sulla scheda grafica
       p.passo = p.peso = p.stile = null
       n.corpoVero = p; p.mix = 0; p.esce = false; this.usati++; n.corpo.add(p.g); this.anima(n, p, dist, 0); if (n.azione?.fer && !p.carne.scritta) { p.g.updateWorldMatrix(true, false); this.eredita?.(n, p) } return // già ferito da lontano: le macchie passano sul corpo nuovo
     }
@@ -239,13 +241,13 @@ export class CorpiPista {
   veste1(n, dist) { return !!n.corpoVero || (!n.ossuto && this.pronti.has(n) && dist <= (preso(n) ? this.Q.oltre : this.Q.entra) && this.usati < this.Q.quanti + (preso(n) ? this.Q.inPiu : 0)) }
   anima(n, o, dist, dt) {
     const cambio = cambioInPista(n)
-    o.mix = Math.min(1, Math.max(0, o.mix + (o.esce ? -dt : dt) * (cambio ? 3 : 5))); if (!o.esce && !o.vistoGia && !(o.vistoGia = pronto(o))) o.mix = 0; if (o.esce && !o.mix) return this.svesti(n)
+    o.mix = Math.min(1, Math.max(0, o.mix + (o.esce ? -dt : dt) * (cambio ? 3 : 5))); if (o.esce && !o.mix) return this.svesti(n)
     const Q = this.Q, L = o.maglie[0] && dist < Q.fine * (o.L ? 0.9 : 1.1) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV, cose = cambio ? o.mix >= fineDissolvenza : o.mix > 0.5
     const copertura = cambio ? Math.min(1,o.mix/fineDissolvenza) : o.mix
     o.L = L; o.visto = this.giro; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = copertura; D[k + 3] = 1; if (o.maglie[0]) o.maglie[0].visible = !L; o.maglie[1].visible = !!L; n.maglie[0].parent.visible = copertura < 1
     for (const m of o.ferri) { m.visible = cose; m.geometry = m.userData.forme[dist < Q.fine * 1.2 ? 0 : 1] } o.teste[0].visible = cose && dist < Q.fine * 1.2; o.teste[1].visible = cose && !o.teste[0].visible; if (o.zaini) { o.zaini[0].visible = cose && dist < Q.fine * 1.2; o.zaini[1].visible = cose && !o.zaini[0].visible }
     const ombra = n.ombra !== false; if (o.ombra !== ombra) { o.ombra = ombra; for (const m of o.maglie) if (m) m.castShadow = ombra }
-    o.dt = dt; this.posa(o, n.maglie[0].morphTargetInfluences, n.forma === 'soccorso' ? senzaSci(o.k) : n.forma === 'paura' ? paura(n.tavola, o.k) : mosse(n.tavola, n.forma === 'ferma', o.k), n); const perso = n.azione?.perso; if (perso?.casco === 'vuole') this.salta?.(n, o, o.teste[0].visible ? 0 : 1); if (perso?.casco === 'via') for (const T of o.teste) T.visible = false
+    o.dt = dt; this.posa(o, n.maglie[0].morphTargetInfluences, n.forma === 'soccorso' ? senzaSci(o.k, o.C) : n.forma === 'paura' ? paura(n.tavola, o.k) : mosse(n.tavola, n.forma === 'ferma', o.k), n); const perso = n.azione?.perso; if (perso?.casco === 'vuole') this.salta?.(n, o, o.teste[0].visible ? 0 : 1); if (perso?.casco === 'via') for (const T of o.teste) T.visible = false
   }
   svesti(n) { const o = n.corpoVero; if (!o) return; o.g.visible = false; o.g.removeFromParent(); n.corpoVero = null; this.usati--; n.maglie[0].parent.visible = true }
 
@@ -260,7 +262,8 @@ export class CorpiPista {
   }
   async cuci(n) {
     await K.caricaCorpi(); await K.caricaTrame(); const S = this.fonte, C = n.stoffa, Q = this.Q; if (this.chiuso || !S.righe.length) return
-    const A = attrezzi(n.i, C), P = n.panni ?? F.vestito(n.i * 5 + 2), spec = abito(n, P, C), riga = S.righe.pop(), k = C.bimbo ? 0.73 : 1; tinteggia(spec, riga); spegni(riga); await respiro()
+    const A = attrezzi(n.i, C), P = n.panni ?? panniPista(n.i,n.taglia), spec = abito(n, P, C), riga = S.righe.pop(), mento = n.maglie?.[0]?.material.userData.uViso; if (mento && spec.capi.some((c) => /barba(piena|lunga|corta)|pizzetto/.test(c.n))) mento.value = .75
+    const k = C.bimbo ? 0.73 : 1; tinteggia(spec, riga); spegni(riga); await respiro()
     const o = { n, C, riga, spec, k, P: Object.assign(new Posa(spec.forma, spec.scala), { brina: n.i % 2 ? .25 + .06 * (n.i % 7) : 0 }), X: new Float32Array(N), g: new THREE.Group(), maglie: [null, null], ferri: [], teste: [], mix: 0, L: 1, visto: this.giro, capo: misuraCapo(spec.forma), cav: [V(), V()], qp: [Q_(), Q_()] }, mia = (m) => { m.frustumCulled = false; m.userData.condivisa = true; o.g.add(m); return m }
     const maglia = async (l) => { if (!l) await K.carica(); const f = K.cuciPiano([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > Q.ms) { await respiro(); t0 = performance.now() } if (l === 0 && this.chiuso) return r.value.dispose(); cavallo(r.value); if (l === 1 && !C.tavola) imbottisciPresa(r.value,o.P); const m = o.maglie[l] = mia(new THREE.Mesh(colletto(r.value, spec.forma, l), S.mat.m)); m.customDepthMaterial = S.mat.d; m.castShadow = m.receiveShadow = true; await respiro() }; await maglia(1)
     const copie = (forme, quante) => { const m = mia(new THREE.InstancedMesh(forme[0], materiaGente(), quante)); m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.forme = forme; o.ferri.push(m); return m }
@@ -289,8 +292,8 @@ export class CorpiPista {
     if (cambio) raccordaCambio(o)
     passoPista(o, X, n, o.dt ?? 0)
     if (!a_) gestoInPista(o, X, n)
-    if (o.tavola) pesoTavola(o, n)
-    if (o.scioglie > 0) { o.scioglie = Math.max(0, o.scioglie - (o.dt ?? 0) / 0.7); const e = o.scioglie * o.scioglie * (3 - 2 * o.scioglie), D = o.da; for (const i of QUATERNI) { let s = 0; for (let j = 0; j < 4; j++) s += X[i + j] * D[i + j]; if (s < 0) for (let j = 0; j < 4; j++) D[i + j] *= -1 } for (let j = 0; j < N; j++) if (j < 45 || j > 70) X[j] += (D[j] - X[j]) * e } (o.fatta ??= new Float32Array(N)).set(X) // da una serie di mosse all'altra senza scatti; gli sci no, quelli si staccano
+    if (o.tavola && !a_ && n.forma !== 'soccorso') pesoTavola(o, n); else if (o.tavola) o.guidaTavola = 0
+    if (o.scioglie > 0) { o.scioglie = Math.max(0, o.scioglie - (o.dt ?? 0) / 0.7); const e = o.scioglie * o.scioglie * (3 - 2 * o.scioglie), D = o.da; for (const i of QUATERNI) { let s = 0; for (let j = 0; j < 4; j++) s += X[i + j] * D[i + j]; if (s < 0) for (let j = 0; j < 4; j++) D[i + j] *= -1 } for (let j = 0; j < N; j++) if (j < 45 || (j > 70 && (j < 76 || !a_))) X[j] += (D[j] - X[j]) * e } (o.fatta ??= new Float32Array(N)).set(X) // da una serie di mosse all'altra senza scatti; gli sci no, quelli si staccano
     P.azzera(); su.fromArray(X, 3).normalize(); fr.fromArray(X, 6); fr.addScaledVector(su, -fr.dot(su)).normalize(); sx.crossVectors(su, fr); base(qT, sx, su, fr); ab.fromArray(X, 71); ab.addScaledVector(su, -ab.dot(su)).normalize(); base(qB, ab, su, a.crossVectors(ab, su)); qP.copy(qB).slerp(qT, 0.3)
     if (o.passo?.arco) inclinaBacino(o.passo, qP)
     P.avanti(); fissa(P, I.Pelvis, qP); fissa(P, I.Spine, q.copy(qP).slerp(qT, 0.25)); fissa(P, I.Spine1, q.copy(qP).slerp(qT, 0.65)); fissa(P, I.Spine2, qT); q.fromArray(X, 41).normalize(); fissa(P, I.Neck, qB.copy(qT).slerp(q, 0.5)); fissa(P, I.Head, q); P.avanti()
@@ -300,7 +303,7 @@ export class CorpiPista {
     if (o.passo?.arco) distendiGambe(o, a)
     for (let g = 0; g < 4; g++) for (let i = 0; i < 2; i++) { b.fromArray(sopra, i ? aD : aS).add(a); const d = b.distanceTo(cav[i]) - lg; if (d > 0) a.addScaledVector(c.copy(cav[i]).sub(b).normalize(), d) }
     P.bx = a.x; P.by = a.y; P.bz = a.z; P.avanti()
-    for (let i = 0; i < 2; i++) { const F_ = i ? I.R_Foot : I.L_Foot; if (o.tavola) { b.set(0, 0.2, 1).applyQuaternion(qp[i]); guidaTavola(o, i, b, su, fr, sx) } else b.set(X[21 + i * 3] - X[0], X[22 + i * 3] - X[1] + 0.05, X[23 + i * 3] - X[2] + 0.02); // sulla tavola il ginocchio guarda dove guarda la punta
+    for (let i = 0; i < 2; i++) { const F_ = i ? I.R_Foot : I.L_Foot; if (o.tavola && !a_ && n.forma !== 'soccorso') { b.set(0, 0.2, 1).applyQuaternion(qp[i]); guidaTavola(o, i, b, su, fr, sx) } else { const h = i ? aD : aS; b.set(X[21 + i * 3] / k - (sopra[h] + a.x + cav[i].x) / 2, X[22 + i * 3] / k - (sopra[h + 1] + a.y + cav[i].y) / 2, X[23 + i * 3] / k - (sopra[h + 2] + a.z + cav[i].z) / 2).addScaledVector(fr, 0.03) } // quanto il ginocchio sporge dalla riga anca-piede: misurato dal bacino le gambe si aprivano ad arco // sulla tavola il ginocchio guarda dove guarda la punta
       P.due(i ? I.R_Thigh : I.L_Thigh, i ? I.R_Calf : I.L_Calf, F_, cav[i].x, cav[i].y, cav[i].z, b.x, b.y, b.z); fissa(P, F_, q.copy(qp[i]).multiply(i ? SPR : SPL)) }
     for (let i = 0; i < 2; i++) {
       if (impugnaPista(o, n, i)) { ditaGesto(o, n, i ? 'R' : 'L'); continue }

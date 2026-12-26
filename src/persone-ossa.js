@@ -12,6 +12,8 @@ function qTra(o, i, ax, ay, az, bx, by, bz) {   // la rotazione più corta che p
   const la = Math.hypot(ax, ay, az) || 1, lb = Math.hypot(bx, by, bz) || 1; ax /= la; ay /= la; az /= la; bx /= lb; by /= lb; bz /= lb; let w = 1 + ax * bx + ay * by + az * bz, x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx
   if (w < 1e-5) { x = -ay; y = ax; z = 0; if (Math.abs(x) + Math.abs(y) < 1e-3) { x = 0; y = -az; z = ay }; w = 0 } const l = Math.hypot(x, y, z, w); o[i] = x / l; o[i + 1] = y / l; o[i + 2] = z / l; o[i + 3] = w / l
 }
+/** Chi ha un arto rotto o perso: arti.js corregge la riga appena scritta. */
+export const RITOCCHI = { fa: null }
 export class Posa {
   constructor(forma = {}, scala = 1) {
     this.q = new Float32Array(NOSSA * 4); this.r = scheletro(forma); this.R = new Float32Array(NOSSA * 4); this.P = new Float32Array(NOSSA * 3); this.scala = scala
@@ -40,7 +42,7 @@ export class Posa {
   /** Due ossa verso un punto: a→b→c arriva a (x,y,z); il gomito/ginocchio guarda verso (px,py,pz). Chiede avanti() già fatto; aggiorna la catena. */
   due(a, b, c, x, y, z, px, py, pz, quanto = 1) {
     const { r, P, R } = this, ax = P[a * 3], ay = P[a * 3 + 1], az = P[a * 3 + 2]; if (quanto < 1) { x = P[c * 3] + (x - P[c * 3]) * quanto; y = P[c * 3 + 1] + (y - P[c * 3 + 1]) * quanto; z = P[c * 3 + 2] + (z - P[c * 3 + 2]) * quanto }
-    const l1 = Math.hypot(r[b * 3] - r[a * 3], r[b * 3 + 1] - r[a * 3 + 1], r[b * 3 + 2] - r[a * 3 + 2]), l2 = Math.hypot(r[c * 3] - r[b * 3], r[c * 3 + 1] - r[b * 3 + 1], r[c * 3 + 2] - r[b * 3 + 2]); let dx = x - ax, dy = y - ay, dz = z - az, d = Math.hypot(dx, dy, dz) || 1e-4; const tesa = l1 + l2, D = this.morbida && d > tesa * .975 ? tesa * (.975 + .02 * (1 - Math.exp((.975 - d / tesa) / .02))) : Math.min(tesa * .998, Math.max(Math.abs(l1 - l2) * 1.02 + .02, d)); /* le gambe non arrivano mai dritte di schianto */ dx /= d; dy /= d; dz /= d
+    const l1 = Math.hypot(r[b * 3] - r[a * 3], r[b * 3 + 1] - r[a * 3 + 1], r[b * 3 + 2] - r[a * 3 + 2]), l2 = Math.hypot(r[c * 3] - r[b * 3], r[c * 3 + 1] - r[b * 3 + 1], r[c * 3 + 2] - r[b * 3 + 2]); let dx = x - ax, dy = y - ay, dz = z - az, d = Math.hypot(dx, dy, dz) || 1e-4; const tesa = l1 + l2, da = a === INDICE.L_UpperArm || a === INDICE.R_UpperArm ? .95 : .975, D = d > tesa * da ? tesa * (da + (.995 - da) * (1 - Math.exp((da - d / tesa) / (.995 - da)))) : Math.min(tesa * .998, Math.max(Math.abs(l1 - l2) * 1.02 + .02, d)); /* gambe e braccia non arrivano mai dritte di schianto: il gomito si stende piano */ dx /= d; dy /= d; dz /= d
     const k = px * dx + py * dy + pz * dz; let ex = px - k * dx, ey = py - k * dy, ez = pz - k * dz; const e = Math.hypot(ex, ey, ez) || 1; ex /= e; ey /= e; ez /= e; const co = (l1 * l1 + D * D - l2 * l2) / (2 * l1 * D), u = l1 * co, h = l1 * Math.sqrt(Math.max(0, 1 - co * co)), gx = dx * u + ex * h, gy = dy * u + ey * h, gz = dz * u + ez * h
     const punta = (i, f, tx, ty, tz) => { const p = PADRE[i] * 4; for (let q = 0; q < 4; q++) T[20 + q] = R[p + q]; qPer(T, 24, T, 20, this.q, i * 4); ruota(T, 28, T, 24, r[f * 3] - r[i * 3], r[f * 3 + 1] - r[i * 3 + 1], r[f * 3 + 2] - r[i * 3 + 2]); qTra(T, 32, T[28], T[29], T[30], tx, ty, tz); qPer(T, 36, T, 32, T, 24)
       // L'IK riparte dalla rotazione precedente. Sui turni lunghi, senza normalizzazione,
@@ -66,7 +68,7 @@ export class Posa {
   orienta(i, x, y, z, w) { T[40] = x; T[41] = y; T[42] = z; T[43] = w; this._mondo(i, 40) }
   /** Piede: caviglia sul punto (altezza della suola), punta girata di `verso` gradi, suola inclinata di `punta` gradi (+ = in punta). */
   piede(lato, x, y, z, verso = 0, punta = 0, gx = 0, gz = 1, quanto = 1) {
-    const I = INDICE, s = lato === 'L' ? 1 : -1, a = verso * Math.PI / 180, b = punta * Math.PI / 180, h = this.L.caviglia; this.morbida = true; this.due(I[lato + '_Thigh'], I[lato + '_Calf'], I[lato + '_Foot'], x + Math.sin(a) * h * Math.sin(b) , y + h * Math.cos(b), z - Math.cos(a) * h * Math.sin(b) * -1, gx + Math.sin(a) * .8, .15, gz, quanto); this.morbida = false; qAsse(T, 8, 0, 1, 0, a - s * .28); qAsse(T, 12, 1, 0, 0, b); qPer(T, 40, T, 8, T, 12); this._mondo(I[lato + '_Foot'], 40)
+    const I = INDICE, s = lato === 'L' ? 1 : -1, a = verso * Math.PI / 180, b = punta * Math.PI / 180, h = this.L.caviglia; this.due(I[lato + '_Thigh'], I[lato + '_Calf'], I[lato + '_Foot'], x + Math.sin(a) * h * Math.sin(b) , y + h * Math.cos(b), z - Math.cos(a) * h * Math.sin(b) * -1, gx + Math.sin(a) * .8, .15, gz, quanto); qAsse(T, 8, 0, 1, 0, a - s * .28); qAsse(T, 12, 1, 0, 0, b); qPer(T, 40, T, 8, T, 12); this._mondo(I[lato + '_Foot'], 40)
     qAsse(this.q, I[lato + '_Toe0'] * 4, Math.cos(PIEDE.gira), 0, -s * Math.sin(PIEDE.gira), -Math.min(.62, Math.max(0, b) * .85)) // spingendo, le dita restano a terra: la scarpa morbida si piega
   }
   /** Dita: chiusura 0 (tese) .. 1 (pugno); largo = il diametro di quello che tengono, così la presa non lo attraversa. */
@@ -92,7 +94,7 @@ export class Posa {
       D[o] = m0; D[o + 1] = m1; D[o + 2] = m2; D[o + 3] = this.x + T[20] * k - (m0 * rx + m1 * ry + m2 * rz); D[o + 4] = m4; D[o + 5] = m5; D[o + 6] = m6; D[o + 7] = this.y + T[21] * k - (m4 * rx + m5 * ry + m6 * rz); D[o + 8] = m8; D[o + 9] = m9; D[o + 10] = m10; D[o + 11] = this.z + T[22] * k - (m8 * rx + m9 * ry + m10 * rz)
     }
     this._aria(riga); for (let j = 0; j < 2; j++) this._aiuto(D, o + j * 12, INDICE[j ? 'R_Clavicle' : 'L_Clavicle'], INDICE[j ? 'R_UpperArm' : 'L_UpperArm'], k)
-    if (!(D[riga * RIGA + 863] > .5 && D[riga * RIGA + 860] > 1.5)) misura(r, R, D, riga * RIGA, INDICE); this._orli = molleggia(this._orli, D, riga * RIGA, INDICE, comune.ora.value); manda(riga)
+    if (!(D[riga * RIGA + 863] > .5 && D[riga * RIGA + 860] > 1.5)) misura(r, R, D, riga * RIGA, INDICE); this._orli = molleggia(this._orli, D, riga * RIGA, INDICE, comune.ora.value); if (this.guasti) RITOCCHI.fa?.(this, riga); manda(riga)
   }
   /** Chi si sposta con tutto il gruppo (sci, seggiovia): da chiamare prima di scrivi() con l'oggetto che lo porta, così i capelli sentono la velocità. */
   marcia(g) { const e = g.matrixWorld.elements, t = comune.ora.value, m = this._m ??= { x: e[12], y: e[13], z: e[14], t, v: [0, 0, 0] }, dt = t - m.t; if (dt < .004) return; const v = [e[12] - m.x, e[13] - m.y, e[14] - m.z].map((x) => x / dt), l = Math.hypot(...v), k = Math.min(1, dt * 5); m.x = e[12]; m.y = e[13]; m.z = e[14]; m.t = t; if (l > 45 || dt > .5) return; const s = Math.hypot(e[0], e[1], e[2]) || 1; for (let a = 0; a < 3; a++) m.v[a] += ((v[0] * e[a * 4] + v[1] * e[a * 4 + 1] + v[2] * e[a * 4 + 2]) / s - m.v[a]) * k }

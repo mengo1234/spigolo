@@ -1,12 +1,13 @@
 // Il corpo con le ossa (persone-corpo.js) per chi scia vicino a te: carabinieri, chi scappa, chi cade. Le mosse sono le stesse della gente in pista
 // (figure-azione.js, folla.js): di ognuna si tengono i punti — bacino, mani, piedi, sci, bastoni — e il corpo ci arriva con la cinematica inversa.
 // Da lontano resta il corpo leggero di folla.js: si passa dall'uno all'altro sciogliendo.
+import { baseDivisa, calzaDivisa, ripristinaPiedi } from './appoggi-divisa.js'
 import { vola } from './casco-via.js'
 import * as THREE from 'three'
+import { disegnabile } from './guardia.js'
 import * as K from './persone-corpo.js'
 import { Posa, spegni } from './persone-ossa.js'
 import { Carne } from './ferite-ossa.js'
-import { programmi } from './guardia.js'
 import { protetto } from './armi.js'
 import { mosseSpavento, P as POSA } from './figure-azione.js'
 import { PIEDE } from './scarpe-gente.js'
@@ -26,13 +27,13 @@ const QUATERNI = [33, 37, 41, 51, 55], AVANTI = 0.03
 function punti(mossa, prima) {
   const J = O.giunti(mossa), o = new Float32Array(N), v = (i, q) => { o[i] = q.x; o[i + 1] = q.y; o[i + 2] = q.z }, r = (i, q) => { o[i] = q.x; o[i + 1] = q.y; o[i + 2] = q.z; o[i + 3] = q.w }
   v(0, J.anca); v(3, J.su); v(6, J.fr); v(71, J.assB); r(41, J.qTesta); const S = J.sci ?? J.piedi.map((f) => ({ p: f.p.clone().add(V(0, -O.SUOLA, 0).applyQuaternion(f.q)), q: f.q })), B = J.bastoni ?? []
-  for (let i = 0; i < 2; i++) { v(9 + i * 3, J.mani[i]); v(15 + i * 3, J.gomiti[i]); v(21 + i * 3, J.ginocchia[i]); v(27 + i * 3, J.piedi[i].p); r(33 + i * 4, J.piedi[i].q); v(45 + i * 3, S[i].p); r(51 + i * 4, S[i].q); const b = B[i] ?? { p: V(0, -0.6, 0), d: V(0, 0, 1) }; v(59 + i * 3, b.p); v(65 + i * 3, b.d.clone().normalize()); o[74 + i] = b.p.distanceTo(J.mani[i]) < 0.12 ? 1 : 0 }
+  for (let i = 0; i < 2; i++) { const appoggio = baseDivisa(J.piedi[i], S[i], O.SUOLA, J.anca); v(9 + i * 3, J.mani[i]); v(15 + i * 3, J.gomiti[i]); v(21 + i * 3, J.ginocchia[i]); v(27 + i * 3, appoggio); r(33 + i * 4, J.piedi[i].q); v(45 + i * 3, S[i].p); r(51 + i * 4, S[i].q); const b = B[i] ?? { p: V(0, -0.6, 0), d: V(0, 0, 1) }; v(59 + i * 3, b.p); v(65 + i * 3, b.d.clone().normalize()); o[74 + i] = b.p.distanceTo(J.mani[i]) < 0.12 ? 1 : 0 }
   if (prima) for (const i of QUATERNI) { let d = 0; for (let k = 0; k < 4; k++) d += o[i + k] * prima[i + k]; if (d < 0) for (let k = 0; k < 4; k++) o[i + k] *= -1 } return o
 }
 export function puntiDi(mosse) { const L = []; for (const m of mosse) L.push(punti(m, L[0])); return L }
 
 // ───────── L'attrezzatura: gli stessi sci e bastoni di chi gioca (attrezzi-gente.js), ognuno una maglia sola
-const ASTE = new Map(), attrezzi = (id, tinte) => { if (!ASTE.has(id)) ASTE.set(id, geometriaBastone(id, 0)); return { sci: geometriaGente(id, 'vicino', tinte), asta: ASTE.get(id) } }
+const ASTE = new Map(), attrezzi = (id, tinte) => { if (!ASTE.has(id)) ASTE.set(id, geometriaBastone(id, 0)); return { sci: geometriaGente(id, 'vicino', tinte, true), asta: ASTE.get(id) } }
 
 /** Casco e mascherina di src/caschi.js in una finezza: le maglie sono in comune, la vernice è tinta su chi la vuole sua. */
 const CAPI = new Map()
@@ -52,7 +53,7 @@ export class CorpiVeri {
   get persone() { return this.M.persone }
   /** Un corpo vestito così (nome uguale, vestito uguale). Torna null finché non è pronto: intanto si vede quello leggero. */
   chiedi(nome, { spec, colori, mosse }) {
-    const i = this.liberi.findIndex((o) => o.nome === nome); if (i >= 0) return this.liberi.splice(i, 1)[0]
+    const i = this.liberi.findIndex((o) => o.nome === nome); if (i >= 0 && !disegnabile(this.liberi[i].g)) return null; if (i >= 0) return this.liberi.splice(i, 1)[0]
     this.inCorso ??= new Set(); if (this.inCorso.size || !this.persone?.righe.length || this.tutti.length >= 11 || this.tutti.filter((o) => o.nome === nome).length >= 3) return null; this.inCorso.add(nome); this.fa = this.fa.then(() => this.cuci(nome, spec(), colori, mosse)).catch((e) => console.warn('[corpo]', e)).finally(() => this.inCorso.delete(nome)); return null
   }
   async cuci(nome, spec, colori, mosse) {
@@ -66,7 +67,6 @@ export class CorpiVeri {
   /** A ogni quadro, per chi è vicino (chi è a terra lo tiene anche più in là). n: { corpo, maglie } di gente-pista; w: i pesi delle mosse. */
   veste(n, chi, w, dist, dt) {
     this.conta(); const giu = n.azione?.terra ? 20 : 0; if (dist > 34 + giu || (!n.ossuto && this.usati >= VICINI + 2)) { if (n.ossuto) { n.ossuto.mix -= dt * 5; if (n.ossuto.mix <= 0 || dist > 60 + giu) return this.lascia(n) } else return } else if (!n.ossuto) { if (dist > 28 + giu) return; const o = this.chiedi(chi.nome, chi); if (!o) return; n.ossuto = o; o.mix = n.corpoVero ? 1 : 0; n.corpo.add(o.g); chi.tingi?.(o); o.nato = true } else n.ossuto.mix = Math.min(1, n.ossuto.mix + dt * 5)
-    if (!n.ossuto.vistoGia && !(n.ossuto.vistoGia = (() => { let si = true; n.ossuto.g.traverse((m) => { if (m.isMesh && !Array.isArray(m.material) && !programmi.pronto(m)) si = false }); return si || (n.ossuto.prove = (n.ossuto.prove ?? 0) + 1) > 180 })())) n.ossuto.mix = 0
     const o = n.ossuto, L = dist < (o.L ? 6.5 : 7.5) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV; o.L = L; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = o.mix; D[k + 3] = 1; o.maglie[0].visible = !L; o.maglie[1].visible = !!L; n.maglie[0].parent.visible = o.mix < 1; const cose = o.mix > 0.5; for (const m of [...o.sci, ...o.aste]) m.visible = cose; if (n.azione?.perso) { o.sci[0].visible &&= !n.azione.perso.sci; for (const i of [0, 1]) if (n.azione.perso.via?.[i]) o.sci[i].visible = false; o.aste[1].visible &&= !n.azione.perso.asta } /* volati via nell'urto: src/urti.js */ if (o.caschi) o.caschi.forEach((c, i) => { c.visible = cose && i === L && n.azione?.perso?.casco !== 'via' })
     o.az = n.azione; this.posa(o, w, chi); if (n.azione?.perso?.casco === 'vuole' && o.caschi && o.mix > 0.9) this.saltaCasco(n, o, L)
     if (o.nato) { o.nato = false; this.eredita(n, o) }
@@ -96,6 +96,7 @@ export class CorpiVeri {
   }
   posa(o, w, chi = {}) {
     const X = o.X, F = o.mosse, P = o.P, k = P.scala, I = K.INDICE; let s = 1; for (let i = 1; i < w.length; i++) s -= w[i]; for (let j = 0; j < N; j++) X[j] = F[0][j] * s; for (let i = 1; i < w.length; i++) if (w[i] > 0.003 || w[i] < -0.003) { const f = F[i], u = w[i]; if (f) for (let j = 0; j < N; j++) X[j] += f[j] * u }
+    ripristinaPiedi(X, O.SUOLA)
     vivacizza(X, o.az)
     P.azzera(); su.fromArray(X, 3).normalize(); fr.fromArray(X, 6); fr.addScaledVector(su, -fr.dot(su)).normalize(); sx.crossVectors(su, fr); base(qT, sx, su, fr); ab.fromArray(X, 71); ab.addScaledVector(su, -ab.dot(su)).normalize(); base(qB, ab, su, a.crossVectors(ab, su)); qP.copy(qB).slerp(qT, 0.3)
     P.avanti(); for (const [n, u] of [['Pelvis', 0], ['Spine', 0.25], ['Spine1', 0.65], ['Spine2', 1]]) fissa(P, I[n], q.copy(qP).slerp(qT, u)); q.fromArray(X, 41).normalize(); fissa(P, I.Neck, qB.copy(qT).slerp(q, 0.5)); fissa(P, I.Head, q)
@@ -124,7 +125,7 @@ export class CorpiVeri {
 /** Il carabiniere: blu notte, banda rossa e filetti, grado semplice sul petto, cinturone e radio (divisa.js); la scritta e la fiamma sono disegnate da noi. */
 export const divisa = (seme) => () => {
   const s = vesti('sciatore', seme, { cappello: true, casco: true }), P = K.POSTO, D = K.DISEGNO, BLU = 0x121d40, SCURO = 0x0a1024, ROSSO = 0xb8121c; s.capi = [...s.capi.filter((c) => c.n.startsWith('testa') || c.n === 'sopracciglia' || BARBE.includes(c.n)), { n: 'giacca', posto: P.sopra, disegno: D.banda }, { n: 'calzoni', posto: P.gambe, disegno: D.banda, taglia: 0.89, stringi: [0.8, 0.87, -0.024] }, { n: 'guanti', posto: P.guanti, disegno: D.liscio }, { n: 'scarponi', posto: P.scarponi, disegno: D.scarpone }, { n: 'dotazione', posto: P.costume, disegno: D.cuoio }]
-  const cinque = (p, a, b, c, d, r) => [a, b, c, d].forEach((h, i) => s.tinte.push([p + i, h, r])); cinque(P.sopra, BLU, SCURO, ROSSO, ROSSO, 0.6); cinque(P.gambe, 0x0e1733, SCURO, ROSSO, SCURO, 0.66); [[0x15171b, 0.55], [0xb9bec4, 0.32], [0x23262c, 0.6], [ROSSO, 0.5]].forEach(([h, r], i) => s.tinte.push([P.costume + i, h, r])); cinque(P.guanti, 0x15181e, 0x15181e, 0x15181e, 0x15181e, 0.7); cinque(P.scarponi, 0x1a1d22, 0x2a2f38, ROSSO, 0x121315, 0.36); s.num.push([P.viso + 4, (POSTI_ATLANTE.indexOf('carabinieri') + 1) / 255, 0, 0, (1 + seme % 3) / 255]); s.scala = Math.min(1.04, Math.max(0.98, s.scala)); return s
+  const cinque = (p, a, b, c, d, r) => [a, b, c, d].forEach((h, i) => s.tinte.push([p + i, h, r])); cinque(P.sopra, BLU, SCURO, ROSSO, ROSSO, 0.6); cinque(P.gambe, 0x0e1733, SCURO, ROSSO, SCURO, 0.66); [[0x15171b, 0.55], [0xb9bec4, 0.32], [0x23262c, 0.6], [ROSSO, 0.5]].forEach(([h, r], i) => s.tinte.push([P.costume + i, h, r])); cinque(P.guanti, 0x15181e, 0x15181e, 0x15181e, 0x15181e, 0.7); cinque(P.scarponi, 0x1a1d22, 0x2a2f38, ROSSO, 0x121315, 0.36); s.num.push([P.viso + 4, (POSTI_ATLANTE.indexOf('carabinieri') + 1) / 255, 0, 0, (1 + seme % 3) / 255]); s.scala = Math.min(1.04, Math.max(0.98, s.scala)); return calzaDivisa(s)
 }
 export const COLORI_DIVISA = { casco: { tipo: 'monte', base: '#f1f3f6', riga: '#c4141f', terzo: '#f1f3f6', finitura: 'lucida', grafica: 'fascia', seme: 3, sigla: 'CARABINIERI', siglaAlta: 0.021, fiamma: true }, occhi: { telaio: '#14181f', fascia: '#121d40', filo: '#c4141f' }, sci: 'nerofumo', tinte: { fianco: 0xc4141f, c1: 0x121d40, c2: 0xb8121c } }
 
@@ -132,5 +133,5 @@ export const COLORI_DIVISA = { casco: { tipo: 'monte', base: '#f1f3f6', riga: '#
 const COLORI_PISTA = { casco: { tipo: 'monte', base: '#ffffff', riga: '#c8ccd2', terzo: '#7a808a', finitura: 'opaca', grafica: 'curve', seme: 8 }, occhi: { telaio: '#17191d', fascia: '#17191d', filo: '#c8ccd2' }, sci: 'cresta', proprio: true }
 const pista = (donna, berretto) => () => {
   const s = vesti(donna ? 'sciatrice' : 'sciatore', donna ? 14 : 31, { cappello: !berretto, casco: !berretto }), P = K.POSTO, D = K.DISEGNO; s.capi = [...s.capi.filter((c) => c.n.startsWith('testa') || (berretto && CHIOME.includes(c.n))), { n: 'giacca', posto: P.sopra, disegno: D.liscio }, { n: 'calzoni', posto: P.gambe, disegno: D.liscio, taglia: 0.89, stringi: [0.8, 0.87, -0.024] }, { n: 'guanti', posto: P.guanti, disegno: D.liscio }, { n: 'scarponi', posto: P.scarponi, disegno: D.scarpone }]
-  if (berretto) s.capi.push({ n: 'berretto', posto: P.cappello, disegno: D.maglia }); [0x23272e, 0xdfe1e2, 0xc02026, 0x121315].forEach((x, i) => s.tinte.push([P.scarponi + i, x, 0.38])); return s
+  if (berretto) s.capi.push({ n: 'berretto', posto: P.cappello, disegno: D.maglia }); [0x23272e, 0xdfe1e2, 0xc02026, 0x121315].forEach((x, i) => s.tinte.push([P.scarponi + i, x, 0.38])); return calzaDivisa(s)
 }

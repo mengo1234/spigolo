@@ -1,5 +1,6 @@
 // Gli edifici nella pagina: chiede i numeri al lavoratore (fabbrica.worker.js) e li monta, una maglia per fotogramma.
 // Da vicino (quanto, lo dice edifici-livelli.js) sopra la base si accendono i pezzi veri di pezzi.js: pietre che sporgono, assi, tronchi, travi, telai.
+import { EDIFICI } from './breccia.js'
 import * as THREE from 'three'
 import { DISTANZE } from './edile.js'
 import { costruisci } from './officina-case.js'
@@ -60,7 +61,7 @@ function sciolta(v) {
   for (const [n, q, da] of [['position', 3, 0], ['normal', 3, 3], ['uv', 2, 6], ['color', 4, 8], ['strato', 1, 12]]) g.setAttribute(n, new THREE.InterleavedBufferAttribute(B, q, da)); return g
 }
 function maglia(m, g, ao) {
-  const mat = materiale(m.tipo), o = new THREE.Mesh(g, inverno(mat, ao)); o.castShadow = m.ombra; o.receiveShadow = true; o.userData.gruppo = m.g; if (m.tipo === 'muratura') o.onBeforeRender = passa; if (m.tipo === 'vetro') { o.onBeforeRender = specchia; o.userData.vetro = true } return o
+  const mat = materiale(m.tipo), o = new THREE.Mesh(g, inverno(mat, ao)); o.castShadow = m.ombra; o.receiveShadow = true; o.userData.gruppo = m.g; o.userData.tipo = m.tipo; if (m.tipo === 'muratura') o.onBeforeRender = passa; if (m.tipo === 'vetro') { o.onBeforeRender = specchia; o.userData.vetro = true } return o
 }
 /** I programmi della scheda grafica, uno per tipo di pezzo, si compilano a parte prima di mostrare la prima casa: è lo stesso aggancio delle stazioni (ombre.js). */
 const compilati = new Set()
@@ -117,7 +118,7 @@ class Edificio {
     return this.R
   }
   metti(m) { const o = maglia(m, geometria(m), true); this.basi.push(o); this.R.add(o); return o }
-  finita({ box }) { this.box = box }
+  finita({ box }) { this.box = box; EDIFICI.add(this) }
   /** Da lontano spariscono telai, ghiaccioli, tazze e tavoli: a quella distanza sono meno di un punto. Da vicino (x, z nel mondo) si accendono i pezzi veri. */
   distanza(d, x, z) {
     const k = (d < DISTANZE.particolari ? 1 : 0) + (d < DISTANZE.arredi ? 2 : 0) + (d < DISTANZE.fumo ? 4 : 0)
@@ -136,7 +137,7 @@ class Edificio {
     if (quota) for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const u = b[0] + i * P, v = b[2] + j * P; h[k] = quota(M[0] * u + M[8] * v + M[12], M[2] * u + M[10] * v + M[14]) - M[13] }
     chiedi({ che: 'fini', id: this.id, suolo: { x0: b[0], z0: b[2], P, nx, nz, h } }).then((d) => { if (d) for (const m of d.celle) accoda(() => { if (this.fini !== mio || this.buttato) return; const o = maglia({ tipo: 'muratura', g: 0, ombra: false }, geometria(m), true); o.userData = { x: m.x, z: m.z, r: m.r, minuti: m.minuti, fino: true, tri: m.i.length / 3 }; o.visible = false; this.celle.push(o); this.R.add(o) }) })
   }
-  butta() { this.buttato = true; operaio?.postMessage({ che: 'butta', id: this.id }); this.R.traverse((o) => { if (o.isMesh && !o.isInstancedMesh) o.geometry.dispose() }) }
+  butta() { this.buttato = true; EDIFICI.delete(this); operaio?.postMessage({ che: 'butta', id: this.id }); this.R.traverse((o) => { if (o.isMesh && !o.isInstancedMesh) o.geometry.dispose() }) }
 }
 /** Un edificio a passi: il valore finale è il gruppo, con userData.terra e userData.distanza(d, x, z). */
 export const edificio = (lavoro, subito = false) => new Edificio(lavoro).passi(subito)

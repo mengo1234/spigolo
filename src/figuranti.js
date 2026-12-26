@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { materialeGente, PASSO } from './folla.js'
 import { occupati, seduto, POSTI_CABINA } from './veicoli.js'
-import { dichiarazioniFila, posizioneFila, normaleFila, filaSeduta, imbarco, sbarco, allaPorta, passeggero, passeggeroVicino, Pendola } from './imbarco-npc.js'
+import { dichiarazioniFila, posizioneFila, normaleFila, filaSeduta, imbarco, sbarco, allaPorta, passeggero, passeggeroVicino, Pendola, ORA_FILA, segna } from './imbarco-npc.js'
 import { qualita } from './qualita.js'
 import { manicaDestra } from './presa-portasci.js'
 import { FilaImbottita } from './fila-imbottita.js'
@@ -29,14 +29,14 @@ const CANCELLO = { 'Malga Calice': 7.9, Blosegg: 2.4 } // dove aspetta la prima 
 const RITARDO = [0.1, 0.42, 0, 0.55, 0.24, 0.66, 0.16, 0.5], FILE = 10
 const VANNO = 13, SPARSI = 5.2 // dopo quanti secondi, ormai lontani, si cominciano a perdere di vista, e in quanti l'ultimo è andato: uno per volta, mai la fila intera
 const PERSONA = posizioneFila + `
-  vVia=mossa.y<-90.?clamp((mossa.z-${VANNO}.-ritardi[cq]*5.)/1.6,0.,1.):clamp(1.-mossa.z-ritardi[cq]*.6,0.,1.);`
+  vVia=mossa.y<-90.?clamp((mod(mossa.z,64.)-${VANNO}.-ritardi[cq]*5.)/1.6,0.,1.):clamp(1.-mod(mossa.z,64.)-ritardi[cq]*.6,0.,1.);`
 const SVANISCE = 'if(vVia>.001&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<vVia) discard;\n'
 const DICHIARA = dichiarazioniFila(RITARDO)
 function personale(base, chiave) {
-  const m = base.clone(); m.onBeforeCompile = (s, r) => { base.onBeforeCompile?.(s, r); s.vertexShader = s.vertexShader.replace('#include <common>', DICHIARA + '#include <common>').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>' + normaleFila).replace('#include <begin_vertex>', '#include <begin_vertex>' + PERSONA); s.fragmentShader = 'varying float vVia;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', SVANISCE + '#include <clipping_planes_fragment>') }
+  const m = base.clone(); m.onBeforeCompile = (s, r) => { base.onBeforeCompile?.(s, r); s.uniforms.uOra = ORA_FILA; s.vertexShader = s.vertexShader.replace('#include <common>', DICHIARA + '#include <common>').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>' + normaleFila).replace('#include <begin_vertex>', '#include <begin_vertex>' + PERSONA); s.fragmentShader = 'varying float vVia;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', SVANISCE + '#include <clipping_planes_fragment>') }
   m.customProgramCacheKey = () => 'fila-' + chiave; return m
 }
-const BUIO = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); BUIO.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', DICHIARA + '#include <common>').replace('#include <begin_vertex>', '#include <begin_vertex>' + PERSONA); s.fragmentShader = 'varying float vVia;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', SVANISCE + '#include <clipping_planes_fragment>') }; BUIO.customProgramCacheKey = () => 'fila-buio'
+const BUIO = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); BUIO.onBeforeCompile = (s) => { s.uniforms.uOra = ORA_FILA; s.vertexShader = s.vertexShader.replace('#include <common>', DICHIARA + '#include <common>').replace('#include <begin_vertex>', '#include <begin_vertex>' + PERSONA); s.fragmentShader = 'varying float vVia;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', SVANISCE + '#include <clipping_planes_fragment>') }; BUIO.customProgramCacheKey = () => 'fila-buio'
 let GENTE = null
 const SPOGLI = new Map(), SCI = 10 // la zona «sci» in PARTE di folla.js
 /** La stessa persona a mani libere: gli stessi vertici, con un indice che salta gli sci (si riconoscono dalla zona del colore). */
@@ -158,7 +158,7 @@ export class Figuranti {
   muovi(x, z, t, ora) {
     const i = this.imp, dv = Math.hypot(x - i.valle0[0], z - i.valle0[1]), dm = Math.hypot(x - i.monte0[0], z - i.monte0[1]), capo = dv < dm ? 'valle' : 'monte'
     if (Math.min(dv, dm) > MISURE.figuranti) return this.nascondi()
-    this.n = 1; const W = this.base(capo), K = i.corsa
+    ORA_FILA.value = ora % 3600; this.n = 1; const W = this.base(capo), K = i.corsa
     // l'addetto: fa tre passi, si ferma a guardare la linea, torna
     let [ax, az] = capo === 'valle' ? (this.cabine ? [-5.6, -3.9] : [-4.9, -0.6]) : (this.cabine ? [5.4, -3] : [5.3, 0.4]); const giro = 14, arrivi = capo === 'monte' && ((i.mia && i.mia.s > i.L - 9 ? (this.ospite = ora) : this.ospite ?? -99) > ora - 9), u = arrivi ? 0 : (ora % giro) / giro, va = smooth(0.08, 0.3, u) - smooth(0.58, 0.8, u), strada = va * 3.2, fase = u % .5
     const guarda = capo === 'valle' ? 1.15 : -1.15, dritto = u < 0.44 ? 0 : Math.PI, k = smooth(.08, .125, fase) * smooth(.3, .255, fase), svolta = smooth(0.02, 0.08, u) * (1 - smooth(0.3, 0.36, u)) + smooth(0.52, 0.58, u) * (1 - smooth(0.8, 0.86, u))
@@ -172,9 +172,9 @@ export class Figuranti {
       if (conta >= FILE) return
       Q.setFromAxisAngle(SU, yaw); if (inclina) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), inclina)); if (fianco) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), fianco))
       P.set(...p)
-      this.pendole[veicoloDi(K, n)]?.applica(t, P, Q, dove < -90 ? 1 - smooth(0, .72, alzata) : smooth(0, 1, siede))
+      this.pendole[veicoloDi(K, n)]?.applica(t, P, Q, dove < -90 ? 1 - smooth(0, .72, alzata % 64) : smooth(0, 1, siede))
       M.compose(P, Q, S); this.gente[0].setMatrixAt(conta, M)
-      this.mosse.setXYZW(conta, siede, dove, alzata, fune - p[1]); for (let n = 0; n < N; n++) { const [u, v] = scarto(n), A = this.scarti[n >> 1].array, k = conta * 4 + (n & 1) * 2; A[k] = u; A[k + 1] = v } conta++
+      this.mosse.setXYZW(conta, siede, dove, segna(alzata, n), fune - p[1]); for (let n = 0; n < N; n++) { const [u, v] = scarto(n), A = this.scarti[n >> 1].array, k = conta * 4 + (n & 1) * 2; A[k] = u; A[k + 1] = v } conta++
     }
     const sale = imbarco(K) - K.da, scende = sbarco(i) - K.da // strada fatta quando ci si siede e quando ci si alza
     const tSale = K.quando(sale), tScende = K.quando(scende), zC = CANCELLO[i.nome] ?? 9.9, fila = (zC + imbarco(K)) / NASTRO

@@ -16,6 +16,8 @@ import { Pattuglia } from './pattuglia.js'
 import { Soccorsi, TERRA } from './soccorsi-pista.js'
 import { ScuolaSci, CLASSI } from './scuola-sci.js'
 import { arrivati } from './chi-sale.js'
+import { spazio } from './spazio.js'
+import { terreno, lastra, NEVE } from './neve-gente.js'
 import { caso, fermo, istante, lato, momento, tecnica, vaga } from './tecnica.js'
 import { parlata } from './parlata.js'
 
@@ -64,8 +66,8 @@ export class AltriSciatori {
   /** percorsi: [{ p: s => [x, z], lunga, w }] in discesa.
    *  soste (solo nel mondo aperto): { vicina(x, z), libero(x, z), evita: [[x, z, r]] } — dove ci si può fermare.
    *  affolla: quanta gente decide il livello di grafica (affollamento.js) e non `quanti`. impianti, rifugi: dove ce n'è di più. clima(): { ora, meteo }, per chi ne parla. */
-  constructor({ scena, altezza, percorsi, quanti = 12, soste = null, persone = undefined, scie = () => null, affolla = false, impianti = [], rifugi = [], clima = () => ({ ora: 11, meteo: 'sereno' }) }) {
-    Object.assign(this, { scena, altezza, percorsi: percorsi.map((q) => via(q, altezza)), quanti, soste, scie, affolla, clima, impianti, rifugi, lista: [], posti: [], pronti: false, t: 0, forte: -99, botta: -99, spari: -999, arrivati })
+  constructor({ scena, altezza, percorsi, quanti = 12, soste = null, persone = undefined, scie = () => null, affolla = false, impianti = [], rifugi = [], clima = () => ({ ora: 11, meteo: 'sereno' }), gelo = () => 0 }) {
+    Object.assign(this, { gelo, scena, altezza, percorsi: percorsi.map((q) => via(q, altezza)), quanti, soste, scie, affolla, clima, impianti, rifugi, lista: [], posti: [], pronti: false, t: 0, forte: -99, botta: -99, spari: -999, arrivati })
     this.corpi = new CorpiPista({ persone }) // da vicino la gente ha un corpo vero
     this.quanta = new Affollamento(this, { impianti, rifugi }); this.compagnie = new Gruppi(this); this.scuole = new ScuolaSci(this)
     this.soccorsi = new Soccorsi(this); this.pattuglia = new Pattuglia(this) // chi è a terra e chi lo aiuta; i due carabinieri di ronda
@@ -254,7 +256,7 @@ export class AltriSciatori {
   }
 
   /** Va a fermarsi lì: accosta, frena di traverso, si gira verso la pista. */
-  arrivaA(n, posto) { const l = this.lat(n, n.s); n.blend = 0; n.scarto += l - this.lat(n, n.s); Object.assign(n, { stato: 'arriva', posto, latoPosto: posto.lat, da: n.s }); if (!posto.preso) posto.preso = n }
+  arrivaA(n, posto) { const l = this.lat(n, n.s); n.blend = 0; n.scarto += l - this.lat(n, n.s); Object.assign(n, { stato: 'arriva', posto, latoPosto: posto.lat, da: n.s, spinto: 0 }); if (!posto.preso) posto.preso = n }
   /** La pista finisce: si prosegue su quella dopo, o ci si ferma di lato in fondo. Torna vero se ha già cambiato pista. */
   prosegue(n) {
     const V = n.q, L = V.seguiti.filter((t) => (n.classe ? this.percorsi[t.q].c !== 'nera' : this.quanta.adatto(n.liv, t.q)) && !this.chiusa?.(...this.percorsi[t.q].p(t.s))), T = L.length ? L : V.seguiti; if (!T.length) return false
@@ -264,9 +266,9 @@ export class AltriSciatori {
     return true
   }
   /** Quanta voglia ha di fermarsi: stanco, davanti a un muro che non gli piace, mai dove la gente gli passa addosso. */
-  voglia(n) { const a = n.q.qui(Math.min(n.q.lunga - 2, n.s + 34), []), b = n.q.qui(Math.min(n.q.lunga - 2, n.s + 64), []), giu = (this.altezza(a[0], a[1]) - this.altezza(b[0], b[1])) / 30; return (0.7 + 1.6 * (n.stanco ?? 0)) * (n.liv < 2 && giu > 0.3 ? 1.8 : 1) * (n.davanti ? 0.4 : 1) }
+  voglia(n) { const a = n.q.qui(Math.min(n.q.lunga - 2, n.s + 34), []), b = n.q.qui(Math.min(n.q.lunga - 2, n.s + 64), []), giu = (this.altezza(a[0], a[1]) - this.altezza(b[0], b[1])) / 30; return (0.7 + 1.6 * (n.stanco ?? 0)) * (n.liv < 2 && giu > 0.3 ? 1.8 : 1) * (n.davanti ? 0.4 : 1) * (n.fiocca ? NEVE.soste : 1) }
   /** Lì c'è già qualcuno, fermo, che arriva o che sta ripartendo. */
-  pieno(p, chi, largo = 6) { return this.lista.some((o) => o.vivo && o !== chi && o.qi === p.q && o.stato !== 'scia' && !(o.gruppo && o.gruppo === chi.gruppo) && Math.abs((o.posto?.s ?? o.s) - p.s) < largo && (o.posto?.lat ?? this.lat(o, o.s)) * p.lat > 0) }
+  pieno(p, chi, largo = 6) { return (!p.fine && lastra(this, p)) || this.lista.some((o) => o.vivo && o !== chi && o.qi === p.q && o.stato !== 'scia' && !(o.gruppo && o.gruppo === chi.gruppo) && Math.abs((o.posto?.s ?? o.s) - p.s) < largo && (o.posto?.lat ?? this.lat(o, o.s)) * p.lat > 0) }
   finisce(n) { if (n.finito) return; const p = n.q.fine.find((p) => !p.preso && p.s > n.s + 9 && !this.pieno(p, n, 1.2)); n.finito = true; if (p) this.arrivaA(n, p); else { const o = n.q.qui(Math.min(n.q.lunga - 7, n.s + 24), []), l = (Math.random() < 0.5 ? -1 : 1) * (n.q.w / 2 - 1.2); this.arrivaA(n, { q: n.qi, s: Math.min(n.q.lunga - 7, n.s + 24), lato: Math.sign(l), lat: l, tx: o[2], tz: o[3], preso: n }) } }
 
   /** Che cosa c'è attorno, per chi ne parla. */
@@ -299,7 +301,7 @@ export class AltriSciatori {
     if ((d.v ?? 0) > 15 && !d.a) this.forte = this.t; if (d.caduta) this.botta = this.t; this.nati = true
     if (this.fermiPronti) { const nuovo = primo || !this.hoScuola; if (primo) for (const K of [...this.classi]) if (Math.hypot(K.maestro.x - d.x, K.maestro.z - d.z) > this.quanta.raggio) K.spegni(); this.hoScuola = true; this.scuola(d, nuovo); this.scuole.passo(dt, d); this.compagnie.passo(dt, d, nuovo) }
     this.quanta.passo(dt, d, primo); this.soccorsi.passo(dt, d); this.pattuglia.passo(dt, d)
-    const vicino = Math.min(AFFOLLA.vicino, 400), medio = AFFOLLA.medio
+    spazio(this, dt); const vicino = Math.min(AFFOLLA.vicino, 400), medio = AFFOLLA.medio
     for (const n of this.lista) {
       if (!n.vivo) { n.g.visible = false; continue }
       let dist = Math.hypot(d.x - n.x, d.z - n.z), h = dt
@@ -400,7 +402,7 @@ export class AltriSciatori {
       }
     }
     if (n.conTe > 0) { n.conTe -= dt; if (n.stato === 'scia') cede = Math.min(cede, n.passoTuo) } // poco avanti a chi gioca non si scappa via
-    const m = momento(n, this), I = istante(n, dt, m, dist); if (n.stato === 'scia' && !n.classe) cede *= I.passo; if (n.ferma_ > 0) { n.ferma_ -= dt; cede = Math.min(cede, 0.6) } // la sua tecnica, la fatica, gli sbagli
+    const m = momento(n, this), I = istante(n, dt, m, dist); if (n.stato === 'scia' && !n.classe) cede *= I.passo; if (n.stato === 'scia') cede *= terreno(this, n, dt, dist); if (n.ferma_ > 0) { n.ferma_ -= dt; cede = Math.min(cede, 0.6) } // la sua tecnica, la fatica, gli sbagli
     if (n.gruppo && n.stato === 'scia') cede = n.gruppo.passo(n, cede); if (n.fuga > 0) { n.fuga -= dt; cede = Math.max(cede, n.v * 1.35) }
     // ognuno guarda, prevede e decide a modo suo: si scansa, frena, sorpassa, saluta, o si impappina
     const E = n.sbaglio_; if (E) { E.grave ??= this.soccorsi.grave(n, dist, discesa); if (E.grave && E.t > 0.55 * E.dura && dist > 5) { n.x = x; n.z = z; n.yaw ??= Math.atan2(tx, tz); n.sbaglio_ = n.sbilico = null; this.mente.cade(n, tx, tz, dist, E.nome); return } } // questo non lo riprende
@@ -409,7 +411,8 @@ export class AltriSciatori {
     cede = T.cede; plow = Math.max(plow, T.plow)
     if (n.di !== n.v) { n.di = n.v; n.vc = Math.min(n.v, n.vc + 6) } // chi gli cambia il passo da fuori (le prove delle palle di neve) lo vede subito
     n.vc += (cede - n.vc) * Math.min(1, dt * (cede < n.vc ? 2.4 : 0.9))
-    n.s += n.vc * dt; if (n.ox || n.oz) { const l = Math.hypot(n.ox, n.oz), k = l < 0.03 ? 0 : Math.max(0, 1 - (1 + n.vc * 0.35) * dt / l); n.ox *= k; n.oz *= k }
+    n.s += n.vc * dt; if (n.ox || n.oz) { const l = Math.hypot(n.ox, n.oz), k = l < 0.03 ? 0 : Math.max(0, 1 - (1 + n.vc * 0.35 + 0.6 * l) * dt / l); n.ox *= k; n.oz *= k }
+    { const q = this.dove(n, n.s), qx = q[0] - x, qz = q[1] - z, D = Math.hypot(qx, qz), M = 3 * n.vc * dt + 0.12; if (D > M && D < 30) { n.ox = (n.ox || 0) - qx * (1 - M / D); n.oz = (n.oz || 0) - qz * (1 - M / D) } } // lontano dal centro, dove la pista fa gomito, il bordo salta: chi scia no
     n.vero = n.vc
     n.s = Math.min(n.s, n.q.lunga - 2); const [bx, bz] = this.dove(n, n.s + 1.2)
     let yaw = Math.atan2(bx - x, bz - z) + T.devia + n.gira
@@ -419,7 +422,7 @@ export class AltriSciatori {
     const X = tecnica(n), resta = 1 - n.blend, fase = m.fase; n.forza = (n.forza ?? 0) + (Math.min(1, m.forza * n.v * [0.16, 0.2, 0.24][n.liv]) * (1 - n.blend * 0.8) - (n.forza ?? 0)) * Math.min(1, dt * 5); const forza = n.forza
     const curva = Math.max(-1.1, Math.min(1.1, Math.sin(fase + X.anticipo) * forza * Math.min(1, n.vc / 3) + T.curva))
     // gli sci non puntano sempre dove si va: chi derapa li tiene più di traverso, chi scende sui talloni di traverso del tutto
-    yaw += (I.gira - X.derapa * Math.sin(fase - 0.55) * Math.min(1, forza * 1.6)) * resta * Math.min(1, n.vc / 2.5) + (X.foglia ? X.foglia * (X.goffo ? -1 : 1) * (1.05 + 0.3 * Math.cos(fase)) * resta * (1 - meta) : 0)
+    yaw += (I.gira - (X.derapa * (1 + 1.4 * (n.gelo ?? 0)) + 0.14 * (n.gelo ?? 0)) * Math.sin(fase - 0.55) * Math.min(1, forza * 1.6)) * resta * Math.min(1, n.vc / 2.5) + (X.foglia ? X.foglia * (X.goffo ? -1 : 1) * (1.05 + 0.3 * Math.cos(fase)) * resta * (1 - meta) : 0)
     n.gira_ = n.gira_ === undefined || n.vera == null ? yaw : n.gira_ + verso(n.gira_, yaw) * Math.min(1, dt * 14); n.vera = 1; yaw = n.gira_
     if (meta && n.liv > 0 && !n.tavola) { // l'arresto: sci di traverso, lamine nella neve, piegati indietro
       const p = n.posto, alCentro = Math.atan2(-p.tz * p.lato, p.tx * p.lato)
@@ -474,7 +477,7 @@ export class AltriSciatori {
   caduto(n, dt, d) {
     n.giu += dt; let yaw = n.yawGiu; if (n.resta && n.giu > 1.7 && this.soccorsi.prende(n)) return // questa volta non si rialza da solo
     const C = n.cade ?? CADUTE.mulinello, resta = 1 - n.giu / C.dura
-    if (resta > 0) { n.x += n.fx * C.via * resta ** 2 * dt; n.z += n.fz * C.via * resta ** 2 * dt } // scivola un poco
+    if (resta > 0) { const via = C.via * (1 + 0.9 * (n.gelo ?? 0)) * resta ** 2 * dt; n.x += n.fx * via; n.z += n.fz * via } // scivola un poco
     const R = C.rotoli ? liscio(0.3, 1.45, n.giu) : 0, ang = R * 6.2832 // i ruzzoloni sull'asse del corpo
     if (R > 0 && R < 1) { n.corpo.rotation.z = ang; n.corpo.position.set(0.17 * Math.sin(ang), 0.17 - 0.17 * Math.cos(ang) + 0.03 * Math.sin(Math.PI * R), 0) } else if (n.corpo.rotation.z) { n.corpo.rotation.z = 0; n.corpo.position.set(0, 0, 0) }
     const x = n.x, z = n.z

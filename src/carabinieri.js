@@ -158,7 +158,9 @@ export class Carabinieri {
   /** Tu: prima le mani in alto, poi dietro la schiena. */
   vesti(p) {
     const Q = this.arresto; if (!Q || Q.fatto) return; const t = Q.t, su = liscio(0.1, 0.7, t), giu = liscio(DURA.mani + 0.1, DURA.mani + 0.8, t), m = (a, b, k) => a.map((q, i) => q + (b[i] - q) * k), B = p.braccia; p.tiene = this.az.armi.gruppo ? p.tiene : null; p.spinge = 0; p.uovo = 0; p.punta = null
-    const alte = { sopraS: [-0.82, 0.5, 0.12], sopraD: [0.82, 0.5, 0.12], sottoS: [0.06, 0.99, 0.08], sottoD: [-0.06, 0.99, 0.08] }, dietro = { sopraS: [-0.3, -0.86, -0.42], sopraD: [0.3, -0.86, -0.42], sottoS: [0.62, -0.66, -0.42], sottoD: [-0.62, -0.66, -0.42] }
+    const alte = { sopraS: [-0.78, -0.4, 0.42], sopraD: [0.76, -0.46, 0.45], sottoS: [-0.24, 0.94, 0.2], sottoD: [0.2, 0.94, 0.26] }, dietro = { sopraS: [-0.26, -0.84, -0.48], sopraD: [0.26, -0.84, -0.48], sottoS: [0.74, -0.6, -0.31], sottoD: [-0.74, -0.6, -0.31] }
+    // gomiti sotto le spalle e un po' avanti, come chi si arrende davvero; le mani si aprono, i bastoni cadono; dietro la schiena i polsi restano dritti, vicini, col pollice in su
+    const molla = liscio(0.15, 0.5, t); p.mani = [0, 1].map(() => (molla > 0.2 ? 'tesa' : 'bastone')); if (giu > 0.6) p.mani = ['sciolta', 'sciolta']; p.pollice = [-1, 1].map((f) => ({ verso: [-f * (1 - giu), giu, 0.25 * giu], k: molla, cade: t - 0.22 })); p.manette = liscio(DURA.mani + 0.5, DURA.mani + 0.8, t)
     p.braccia = Object.fromEntries(Object.keys(alte).map((k) => [k, m(m(B?.[k] ?? alte[k], alte[k], su), dietro[k], giu)])); p.bustoAvanti = (p.bustoAvanti ?? 30) + (12 + 10 * giu - (p.bustoAvanti ?? 30)) * su; p.testaS = (p.testaS ?? 0) * (1 - su) - 14 * giu; p.piega = (p.piega ?? 40) + (22 - (p.piega ?? 40)) * su
   }
   /** La camera gira piano davanti, bassa, e vi tiene tutti e tre. */
