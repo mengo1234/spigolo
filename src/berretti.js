@@ -7,6 +7,7 @@
 // La maglia è una trama sola di punti a V, bianca; il colore di ogni punto viene da un disegnino grande un pixel per punto (come lo schema di chi fa la maglia).
 import * as THREE from 'three'
 import { qualita } from './qualita.js'
+import { impuntura, ricamo, spicchi } from './frontino.js'
 import { Banco, caso } from './banco.js'
 import { tipografia } from './sostanze.js'
 import { misura, occhiali, testa } from './caschi.js'
@@ -266,18 +267,19 @@ function cappellino(G, T, C, d) {
       + .0015*Math.sin(17*a - v*8)*sfuma(.55,.95,v)*sfuma(1,.92,v))
     return suTesta(a, s, cresce(a, v) + e + pieghe - .0011 * Math.exp(-((w / .0013) ** 2)) + .0007 * Math.exp(-(((w - .004) / .002) ** 2)))
   }
-  const fuori = nu * (d ? 1 : 2), dentro = d === 2 ? fuori : fuori / 2
+  const fuori = nu * (d ? 1 : 2), spessore = d === 1 ? .0026 : .0018
+  const calotta = B.n
   const colonne = Array.from({ length: fuori + 1 }, (_, i) => angolo(dove(i / fuori)))
-  // I pannelli esterni hanno le pieghe e la cucitura. La fodera, coperta
-  // dalla testa, basta più rada. Si uniscono su tutto il bordo dell'asola.
-  for (const [e, lato] of [[0, true], [-.0018, false]]) {
+  // Stesse colonne attorno alla testa. La fodera può saltare una
+  // fila in altezza, ma incontra esattamente il bordo sotto ogni piega.
+  for (const [e, lato] of [[0, true], [-spessore, false]]) {
     B.con(lato ? C.base : '#1c1e22', 'tessuto')
-    B.griglia(lato ? fuori : dentro, lato || d === 2 ? nv : nv >> 1,
+    B.griglia(fuori, lato || d === 2 ? nv : nv >> 1,
       (u, v) => su(dove(u), v, e, colonne[Math.round(u * fuori)]), { giro: true, metri: [1.4, .38], rovescia: !lato })
   }
   if (d < 2) {
     B.con(C.base, 'tessuto')
-    B.griglia(fuori, 1, (u, v) => su(dove(u), 1, -.0018 * v, colonne[Math.round(u * fuori)]), { giro: true, metri: [1.4, .005] })
+    B.griglia(fuori, 1, (u, v) => su(dove(u), 1, -spessore * v, colonne[Math.round(u * fuori)]), { giro: true, metri: [1.4, .005] })
     const bordo = Array.from({ length: d ? 15 : 33 }, (_, i, p = d ? 14 : 32) => su(PI + (i / p - .5) * .96, 1, -.0004))
     B.tubo(bordo, .00165, 5)
     if (!d) {
@@ -297,6 +299,10 @@ function cappellino(G, T, C, d) {
         B.con(C.base, 'corda')
         B.tubo(Array.from({ length: 13 }, (_, i) => occhio(i / 12, .87, .00045)), .0012, 6, { tappi: false })
       }
+    }
+    if (d === 1) {
+      B.con(new THREE.Color(C.base).lerp(new THREE.Color(C.filo ?? C.secondo), .15).getHex(), 'corda')
+      spicchi(B, calotta, fuori, nv)
     }
     B.con(C.base, 'tessuto'); const c = suTesta(0, 0.002, cresce(0, 0)); B.qui([c[0], c[1] - 0.001, c[2]], [], () => B.tornio([[0, 0.0052], [0.004, 0.0046], [0.0068, 0.0022], [0.0074, 0]], 16))
     // Nastro regolabile da 14 mm. Passa sopra il traversino della fibbia
@@ -318,10 +324,17 @@ function cappellino(G, T, C, d) {
     })
   }
   // la visiera
-  const LV = 0.071, visiera = (u, v, e = 0) => { const q = (u - 0.5) * 2, a = q * 1.12, r = suTesta(a, versoY(a, fondo(a) + 0.003), 0.0045 + .0013 * sfuma(0, .12, v)), av = LV * Math.sqrt(Math.max(0, 1 - Math.abs(q) ** 2.5)) * v, x = r[0] * (1 + 0.10 * v), curva = -0.028 * (x / 0.09) ** 2 * (0.35 + 0.65 * v) * v; return [x, r[1] + curva - 0.10 * av + e, r[2] - av] }
+  const visiera = (u, v, e = 0) => {
+    const t = (u - .5) * 2, q = (t + Math.sin(t * PI / 2)) * .5, a = q * 1.12
+    const r = suTesta(a, versoY(a, fondo(a) + .003), .0045 + .0013 * sfuma(0, .12, v))
+    const av = (.004 + .067 * Math.sqrt(Math.max(0, 1 - Math.abs(q) ** 2.5))) * v
+    const x = r[0] * (1 + .084 * v), curva = -.024 * (x / .09) ** 2 * (.35 + .65 * v) * v
+    return [x, r[1] + curva - .10 * av + e, r[2] - av]
+  }
   const larghezza = [48, 28, 14][d], lunghezza = [16, 9, 4][d]
   const rilievo = v => d ? 0 : .00035 * Math.cos(v * PI2 * 7) * sfuma(.08, .2, v) * sfuma(1, .93, v)
   B.con(C.visiera ?? C.base, 'tessuto')
+  const inizio = B.n
   B.griglia(larghezza, lunghezza, (u, v) => visiera(u, v, .0014 + rilievo(v)), { metri: [.46, .16] })
   B.con(C.sotto ?? '#3a4a3c', 'tessuto')
   B.griglia(larghezza, lunghezza, (u, v) => visiera(u, v, -.0014), { metri: [.46, .16], rovescia: true })
@@ -331,19 +344,14 @@ function cappellino(G, T, C, d) {
   if (d < 2) {
     for (const l of [0, 1]) B.griglia(lunghezza, 1, (u, v) => visiera(l, u, v * (.0028 + rilievo(u)) - .0014), { rovescia: !l })
     B.griglia(larghezza, 1, (u, v) => visiera(u, 0, v * .0028 - .0014))
-  }
-  if (!d) {
-    // Impuntura parallela al bordo, aderente anche dove la visiera si incurva.
-    const filo = new THREE.Color(C.visiera ?? C.base).lerp(new THREE.Color(C.filo ?? C.secondo), .12)
+    const filo = new THREE.Color(C.visiera ?? C.base).lerp(new THREE.Color(C.filo ?? C.secondo), .24)
     B.con(filo.getHex(), 'corda')
-    for (const v of [.79, .93]) {
-      const punto = u => visiera(.035 + .93 * u, v, .00155 + rilievo(v))
-      for (let i = 0; i < 50; i++) B.tubo([punto(i / 50), punto((i + .66) / 50)], .0004, 3, { tappi: false })
-    }
+    if (!d) impuntura(B, inizio, larghezza, lunghezza, .79, 58)
+    impuntura(B, inizio, larghezza, lunghezza, .93, d ? 40 : 62)
   }
   // la toppa ricamata davanti
-  const z = tipografia().zona(`toppa:${C.base}${C.secondo}`, 192, 128, (x, w, h) => { x.fillStyle = C.secondo; x.beginPath(); x.roundRect(0, 0, w, h, 26); x.fill(); x.lineWidth = 9; x.strokeStyle = C.terzo; x.beginPath(); x.roundRect(6, 6, w - 12, h - 12, 21); x.stroke(); x.fillStyle = C.terzo; x.beginPath(); x.moveTo(w * 0.14, h * 0.62); x.lineTo(w * 0.36, h * 0.2); x.lineTo(w * 0.5, h * 0.44); x.lineTo(w * 0.62, h * 0.28); x.lineTo(w * 0.86, h * 0.62); x.fill(); x.font = 'italic 800 32px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('SPIGOLO', w / 2, h * 0.78); for (let i = 0; i < w; i += 3) { x.fillStyle = i % 2 ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.12)'; x.fillRect(i, 0, 1, h) } })
-  if (d < 2) { B.con('#ffffff', 'corda'); const toppa = (u, v, e) => { const x = (u - 0.5) * 2, y = (v - 0.5) * 2; return su(x * 0.29, 0.62 + y * 0.17, e) }; B.griglia(16, 10, (u, v) => toppa(u, v, 0.0016 + 0.0006 * (1 - Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) * 2)), { zona: z, stampa: (u, v) => [1 - u, 1 - v], metri: [0.06, 0.04] }); B.con(C.terzo, 'corda'); B.tubo(Array.from({ length: 41 }, (_, i) => { const g = i / 40 * PI2, c = Math.cos(g), s = Math.sin(g), k = 0.5 * (Math.abs(c) ** 5 + Math.abs(s) ** 5) ** (-1 / 5); return toppa(0.5 + c * k, 0.5 + s * k, 0.0014) }), 0.0012, 5, { tappi: false }) }
+  const z = tipografia().zona(`toppa:${C.secondo}:${C.terzo}`, 192, 128, (x, w, h) => { x.fillStyle = C.terzo; x.fillRect(0, 0, w, h); x.fillStyle = C.secondo; x.beginPath(); x.roundRect(0, 0, w, h, 26); x.fill(); x.lineWidth = 9; x.strokeStyle = C.terzo; x.beginPath(); x.roundRect(6, 6, w - 12, h - 12, 21); x.stroke(); x.fillStyle = C.terzo; x.beginPath(); x.moveTo(w * 0.14, h * 0.62); x.lineTo(w * 0.36, h * 0.2); x.lineTo(w * 0.5, h * 0.44); x.lineTo(w * 0.62, h * 0.28); x.lineTo(w * 0.86, h * 0.62); x.fill(); x.font = 'italic 800 32px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('SPIGOLO', w / 2, h * 0.78); for (let i = 0; i < w; i += 3) { x.fillStyle = i % 2 ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.12)'; x.fillRect(i, 0, 1, h) } })
+  if (d < 2) ricamo(B, C, d, z, su)
   G.add(finito(B.maglia()))
 }
 
