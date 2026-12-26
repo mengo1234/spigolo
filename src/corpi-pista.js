@@ -7,6 +7,7 @@ import { labbra } from './labbra-voce.js'
 import { pesoPista } from './movimenti.js'
 import { stile } from './stile-pista.js'
 import { passoPista, appoggioBastone } from './passo-pista.js'
+import { gestoInPista, liberaPunta, ditaGesto } from './gesti-pista.js'
 import * as THREE from 'three'
 import * as K from './persone-corpo.js'
 import { Posa, spegni } from './persone-ossa.js'
@@ -183,6 +184,7 @@ export class CorpiPista {
     if (!n.giu) stile(o, X, n, o.dt ?? 0, this.giro / 60) // ognuno a modo suo
     if (!n.giu) pesoPista(o, X, o.dt ?? 0, n.y ?? 0, n.i, n.stato === 'fermo'); else o.peso = null
     passoPista(o, X, n, o.dt ?? 0)
+    gestoInPista(o, X, n)
     P.azzera(); su.fromArray(X, 3).normalize(); fr.fromArray(X, 6); fr.addScaledVector(su, -fr.dot(su)).normalize(); sx.crossVectors(su, fr); base(qT, sx, su, fr); ab.fromArray(X, 71); ab.addScaledVector(su, -ab.dot(su)).normalize(); base(qB, ab, su, a.crossVectors(ab, su)); qP.copy(qB).slerp(qT, 0.3)
     P.avanti(); fissa(P, I.Pelvis, qP); fissa(P, I.Spine, q.copy(qP).slerp(qT, 0.25)); fissa(P, I.Spine1, q.copy(qP).slerp(qT, 0.65)); fissa(P, I.Spine2, qT); q.fromArray(X, 41).normalize(); fissa(P, I.Neck, qB.copy(qT).slerp(q, 0.5)); fissa(P, I.Head, q); P.avanti()
     // il bacino va dove dice la mossa, ma scende se le gambe non arrivano ai piedi
@@ -196,12 +198,13 @@ export class CorpiPista {
       const l = i ? 'R' : 'L', S = i ? -1 : 1, u = (i ? I.R_UpperArm : I.L_UpperArm) * 3; a.set(X[9 + i * 3], X[10 + i * 3], X[11 + i * 3]).divideScalar(k); b.set(X[15 + i * 3], X[16 + i * 3], X[17 + i * 3]).divideScalar(k); P.mano(l, a.x, a.y, a.z, b.x - (sopra[u] + a.x) / 2, b.y - (sopra[u + 1] + a.y) / 2, b.z - (sopra[u + 2] + a.z) / 2)
       const f = c.copy(a).sub(b).normalize(), tiene = X[74 + i], v = f.dot(su), z = Math.abs(v); t.copy(su).multiplyScalar(1 - z).addScaledVector(v > 0 ? sx : fr, z * (v > 0 ? -S : 1)); if (tiene > 0.02) t.lerp(b.set(-X[65 + i * 3], -X[66 + i * 3], -X[67 + i * 3]), tiene)
       t.addScaledVector(f, -t.dot(f)).normalize(); b.crossVectors(f, t).multiplyScalar(S); P.palmo(l, f.x, f.y, f.z, b.x, b.y, b.z); P.dita(l, 0.22 + 0.66 * tiene, 0.2 + 0.4 * tiene)
+      ditaGesto(o, n, l)
     }
     const T = P.R, VISO_ = VISO; VISO_.occhi = Math.sin(this.giro * 0.05 + n.i * 9) > 0.995 ? 1 : 0; VISO_.sorriso = n.fai === 'chiacchiera' ? 0.55 : n.giu ? 0 : 0.18; VISO_.bocca = labbra(n)?.apertura ?? (n.parla > 0 ? 0.35 + 0.35 * Math.sin(this.giro * 0.4) : n.giu && n.giu < 2 ? 0.7 : 0); VISO_.stupore = n.giu && n.giu < 2 ? 1 : 0; VISO_.broncio = n.giu >= 2 ? 1 : 0; P.viso(VISO_); P.avanti(); P.marcia(o.g); P.scrivi(o.riga)
     // gli attrezzi, il casco e lo zaino seguono le ossa
     if (o.sci) {
       for (let i = 0; i < 2; i++) { q.fromArray(X, 51 + i * 4).normalize(); a.set(0, 0, AVANTI * o.k).applyQuaternion(q); a.x += X[45 + i * 3]; a.y += X[46 + i * 3]; a.z += X[47 + i * 3]; o.sci.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k)))
-        P.punto(a, i ? I.R_Hand : I.L_Hand, 0, 0, 0); P.punto(t, i ? I.R_Finger2 : I.L_Finger2, 0, 0, 0); a.lerp(t, 0.9); a.lerp(c.fromArray(X, 59 + i * 3), 1 - X[74 + i]); b.fromArray(X, 65 + i * 3).normalize(); appoggioBastone(o, i, a, b); q.setFromUnitVectors(c.set(0, -1, 0), b); o.aste.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k))) }
+        P.punto(a, i ? I.R_Hand : I.L_Hand, 0, 0, 0); P.punto(t, i ? I.R_Finger2 : I.L_Finger2, 0, 0, 0); a.lerp(t, 0.9); a.lerp(c.fromArray(X, 59 + i * 3), 1 - X[74 + i]); b.fromArray(X, 65 + i * 3).normalize(); appoggioBastone(o, i, a, b); liberaPunta(o, n, a, b); q.setFromUnitVectors(c.set(0, -1, 0), b); o.aste.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k))) }
       o.sci.instanceMatrix.needsUpdate = o.aste.instanceMatrix.needsUpdate = true
     } else { q.fromArray(X, 79).normalize(); a.fromArray(X, 76); o.tavola.setMatrixAt(0, M4.compose(a, q, UNO)); o.tavola.instanceMatrix.needsUpdate = true }
     P.punto(a, I.Head, 0, o.capo[0] + 0.004, 0.01 * o.capo[1] - 0.004); q.fromArray(T, I.Head * 4).multiply(MEZZO); for (const G of o.teste) { G.position.copy(a); G.quaternion.copy(q) }
