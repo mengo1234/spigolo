@@ -15,6 +15,10 @@ export function vestiTesta(tu, capi) {
   tu.acconcia?.({ casco: capi.testa.casco ?? TESTE.tu.casco, occhiali: capi.occhiali?.occhiali ?? TESTE.tu.occhiali })
   if (tu.cappello?.userData.id !== capi.testa.id) {
     if (tu.cappello) { tu.testa.remove(tu.cappello); tu.cappello = null }
-    if (COPRICAPI[capi.testa.id]) tu.testa.add(tu.cappello = copricapo(capi.testa.id, tu.fine ?? 0))
+    if (COPRICAPI[capi.testa.id]) {
+      const modello = copricapo(capi.testa.id, tu.fine ?? 0)
+      tu.cappello = modello.userData.lanaMobile ? modello.clone() : modello
+      tu.testa.add(tu.cappello)
+    }
   }
 }
