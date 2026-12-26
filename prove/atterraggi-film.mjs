@@ -21,7 +21,7 @@ try {
   await p.evaluate(() => { ferma(); prepara() }); ora('pronti')
   for (const nome of voglio.length ? voglio : ['pista', 'fresca']) {
     const via = Date.now(); let k = 0; await p.evaluate((n) => SCENE.metti(n), nome)
-    for (;;) { const q = await p.evaluate(() => SCENE.prossimo()); if (!q) break; writeFileSync(`${dir}/${nome}-${String(k++).padStart(2, '0')}.jpg`, Buffer.from(q.foto.split(',')[1], 'base64')); if (q.dice) console.log(nome, q.dice) }
+    for (;;) { const q = await p.evaluate(() => SCENE.prossimo()); if (!q) break; if (q.aspetta) { await new Promise((r) => setTimeout(r, q.aspetta)); continue } writeFileSync(`${dir}/${nome}-${String(k++).padStart(2, '0')}.jpg`, Buffer.from(q.foto.split(',')[1], 'base64')); if (q.dice) console.log(nome, q.dice) }
     console.log(`${dir}/${nome} · ${k} foto · ${((Date.now() - via) / 1000).toFixed(0)} s`)
   }
 } finally { await b.close() }
