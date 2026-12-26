@@ -98,17 +98,17 @@ export class Pedane {
   constructor({ scena, altezza, posti: P }) {
     this.lista = P.map((p) => ({ ...p, calda: 0 })); this.t = 0; this.tempo = 0; this.meta = 0
     const pezzo = (g, n) => { const o = new THREE.InstancedMesh(g, sostanza(), n); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.userData.senzaPiede = true; return o }
-    this.telai = pezzo(formaTelaio(LARGA, LUNGA), P.length); this.maniche = pezzo(formaManica(), P.length * 2) // le maniche a vento stanno dritte anche se la pista pende
+    this.telai = pezzo(formaTelaio(LARGA, LUNGA), P.length); this.telaiLontani = pezzo(formaTelaio(LARGA, LUNGA, false), P.length); this.maniche = pezzo(formaManica(), P.length * 2) // le maniche a vento stanno dritte anche se la pista pende
     this.turbine = TURBINE(LARGA, LUNGA); this.pale = pezzo(formaPale(), P.length * 2); this.pale.castShadow = false; this.giroPale = 0
     this.onde = new THREE.InstancedMesh(formaLuci(this.turbine), new THREE.ShaderMaterial({ uniforms: { uT: VENTO, uGiorno: LUCE.uGiorno, uCielo: LUCE.uNeveLuce }, vertexShader: VERT_LUCI, fragmentShader: FRAG_LUCI }), P.length); this.onde.frustumCulled = false
     this.onde.geometry.setAttribute('calda', this.calde = new THREE.InstancedBufferAttribute(new Float32Array(P.length), 1))
     const soffio = formaSoffio(); soffio.setAttribute('calda', this.calde); this.aria = new THREE.InstancedMesh(soffio, new THREE.ShaderMaterial({ uniforms: { uT: VENTO, uCielo: LUCE.uNeveLuce }, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: VERT_SOFFIO, fragmentShader: FRAG_SOFFIO }), P.length); this.aria.frustumCulled = false; this.aria.renderOrder = 4
     this.M = this.lista.map((o) => posata(o, altezza))
     this.V = this.lista.map((o) => [-1, 1].map((q) => { const l = q * (LARGA / 2 + 1.35), a = LUNGA / 2 - 0.4, x = o.x + o.tz * l + o.tx * a, z = o.z - o.tx * l + o.tz * a; return new THREE.Matrix4().makeRotationY(Math.atan2(o.tx, o.tz)).setPosition(x, altezza(x, z), z) }))
-    scena.add(this.telai, this.pale, this.onde, this.maniche, this.aria); this.vedi({ x: 1e9, z: 0 })
+    scena.add(this.telai, this.telaiLontani, this.pale, this.onde, this.maniche, this.aria); this.vedi({ x: 1e9, z: 0 })
     this.scie(scena)
   }
-  vedi(d) { let k = 0; this.lista.forEach((o, i) => { o.k = -1; if (Math.hypot(d.x - o.x, d.z - o.z) > 260) return; this.telai.setMatrixAt(k, this.M[i]); this.onde.setMatrixAt(k, this.M[i]); this.aria.setMatrixAt(k, this.M[i]); this.maniche.setMatrixAt(k * 2, this.V[i][0]); this.maniche.setMatrixAt(k * 2 + 1, this.V[i][1]); this.calde.setX(k, Math.min(1, o.calda)); o.k = k++ }); this.telai.count = this.onde.count = this.aria.count = k; this.pale.count = k * 2; this.aria.instanceMatrix.needsUpdate = true; this.gira(d); this.maniche.count = k * 2; this.maniche.instanceMatrix.needsUpdate = true; this.calde.needsUpdate = this.telai.instanceMatrix.needsUpdate = this.onde.instanceMatrix.needsUpdate = true }
+  vedi(d) { let k = 0, v = 0, n = 0; this.lista.forEach((o, i) => { o.k = -1; const l = Math.hypot(d.x - o.x, d.z - o.z); if (l > 260) return; if (l < 24) this.telai.setMatrixAt(v++, this.M[i]); else this.telaiLontani.setMatrixAt(n++, this.M[i]); this.onde.setMatrixAt(k, this.M[i]); this.aria.setMatrixAt(k, this.M[i]); this.maniche.setMatrixAt(k * 2, this.V[i][0]); this.maniche.setMatrixAt(k * 2 + 1, this.V[i][1]); this.calde.setX(k, Math.min(1, o.calda)); o.k = k++ }); this.telai.count = v; this.telaiLontani.count = n; this.telaiLontani.instanceMatrix.needsUpdate = true; this.onde.count = this.aria.count = k; this.pale.count = k * 2; this.aria.instanceMatrix.needsUpdate = true; this.gira(d); this.maniche.count = k * 2; this.maniche.instanceMatrix.needsUpdate = true; this.calde.needsUpdate = this.telai.instanceMatrix.needsUpdate = this.onde.instanceMatrix.needsUpdate = true }
 
   /** Le ventole girano piano, e forte quando ci sei appena passato. */
   gira(d) {

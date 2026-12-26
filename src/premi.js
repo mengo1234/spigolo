@@ -1,6 +1,8 @@
 // Le sorprese viste da vicino: la stella alpina d'oro, il telaio delle Folate con le maniche a vento, il pupazzo di neve.
 // Tutto con le sostanze di pista (oro, lana, neve, gomma, carta), costruito una volta sola.
 import * as THREE from 'three'
+import { GLSL_ATTORNO } from './monete.js'
+import { LUCE } from './luce.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Banco } from './banco.js'
 import { zolla } from './parco-neve.js'
@@ -20,7 +22,7 @@ function stella(fine) {
       return [s * w + 0.05 * q2 * l * v ** 3, spess + pelle + (oro ? 0.17 : 0.24) * W * s * s * (1 - 0.35 * v) - (0.05 - 0.07 * q2) * L * v * v + 0.02 * L * q1 * s * v, 0.05 + v * l]
     }, { giro: true, metri: [W * 3, L] })
   }))
-  B.con('#ffc02e', 'oro'); for (let k = 0; k < 9; k++) petalo(0.80, 0.15, -0.03, 0.06, k, 9, 0, 0.022, true)
+  B.con('#e8a01e', 'oro'); for (let k = 0; k < 9; k++) petalo(0.80, 0.15, -0.03, 0.06, k, 9, 0, 0.022, true)
   B.con('#f4efe0', 'neve'); for (let k = 0; k < 9; k++) petalo(k % 2 ? 0.55 : 0.67, 0.105, 0.03, 0.13, k, 9, 0.5, 0.034); for (let k = 0; k < 7; k++) petalo(0.40, 0.078, 0.075, 0.30, k, 7, 0.2, 0.028)
   for (let k = 0; k < 7; k++) { const a = k / 6 * PI2, r = k === 6 ? 0 : 0.105, x = r * Math.cos(a), z = r * Math.sin(a), y = 0.11 + (k === 6 ? 0.035 : 0); B.con('#e9c24a', 'tessuto'); uovo(B, [x, y, z], [0.062, 0.05, 0.062], 0.1, k, fine ? 12 : 7, fine ? 8 : 5); B.con('#ffb51c', 'oro'); for (let j = 0; j < (fine ? 9 : 0); j++) { const g = j * 2.399, q = 0.05 * Math.sqrt(j / 9); uovo(B, [x + Math.cos(g) * q, y + 0.044 - q * 0.35, z + Math.sin(g) * q], [0.0125, 0.0125, 0.0125], 0, 0, 7, 5) } }
   return B.forma()
@@ -28,7 +30,18 @@ function stella(fine) {
 /** La stella intera e, in coda allo stesso buffer, quella per lontano: `stellaVera` sceglie quale disegnare. */
 export function formaStella() { const a = stella(true), b = stella(false), g = mergeGeometries([a, b]); g.userData.tratti = [a, b].map((q) => q.index?.count ?? q.attributes.position.count); g.setDrawRange(0, g.userData.tratti[0]); return g }
 const _qui = new THREE.Vector3()
+/** Alla materia comune aggiunge, solo dove è oro, il riflesso del posto. */
+function indora(m) {
+  if (m.userData.indorata) return; m.userData.indorata = true; const prima = m.onBeforeCompile, chiave = m.customProgramCacheKey
+  m.onBeforeCompile = function (s, r) {
+    prima.call(this, s, r); s.uniforms.uLuceG = LUCE.uGiorno; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFiore;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFiore=position;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec4 uLuceG; varying vec3 vFiore;${GLSL_ATTORNO}`).replace('#include <opaque_fragment>', `if(metalnessFactor>.5){ vec3 vv=inverseTransformDirection(normalize(vViewPosition),viewMatrix), nn=inverseTransformDirection(normal,viewMatrix); float an=atan(vFiore.z,vFiore.x), ra=length(vFiore.xz), ve=an*70.+3.*sin(ra*9.), fv=1.-smoothstep(.5,1.8,fwidth(ve)), solco=pow(.5+.5*cos(ve),6.)*fv; vec2 mg=vFiore.xz*17.; nn=normalize(nn+vec3(rM(mg)-.5,0.,rM(mg+40.)-.5)*.85+vec3(-sin(an),0.,cos(an))*sin(ve)*.30*fv); // battuto a martello, con le nervature incise
+      vec3 e=attorno(reflect(-vv,nn),.12)*uLuceG.x*(1.-.55*solco)*mix(.55,1.15,smoothstep(.45,.85,ra)), au=vec3(1.,.47,.07); outgoingLight=outgoingLight*vec3(.42,.33,.25)+(e*1.05+.07*uLuceG.x)*au; }\n#include <opaque_fragment>`)
+  }
+  m.customProgramCacheKey = function () { return chiave.call(this) + 'indorata' }; m.needsUpdate = true
+}
 export function stellaVera(o) {
+  indora(o.material)
   const g = o.geometry, [a, b] = g.userData.tratti; o.onBeforeRender = (r, s, cam) => { const vicina = _qui.setFromMatrixPosition(o.matrixWorld).distanceToSquared(cam.position) < 144; g.setDrawRange(vicina ? 0 : a, vicina ? a : b) }
   o.onBeforeShadow = () => g.setDrawRange(a, b); return o
 }
@@ -38,34 +51,34 @@ export { formaPacco, formaGhiaccio, formaScheggia, materialeGhiaccio } from './g
 export function formaPiede(r = 0.75) { const B = new Banco(1); B.cumulo(0, 0, r, 0.09, 0.3, 2); return B.forma() }
 
 /** Il telaio delle Folate: salsicciotti di gomma imbullonati agli angoli, picchetti, neve che ci si è accumulata. */
-export function formaTelaio(largo, lungo) {
-  const B = new Banco(2), w = largo / 2, l = lungo / 2, sez = [[0.27, -0.10], [0.235, 0.02], [0.205, 0.075], [0.16, 0.118], [0.10, 0.137], [0.052, 0.140], [0.046, 0.128], [-0.046, 0.128], [-0.052, 0.140], [-0.085, 0.134], [-0.115, 0.105], [-0.125, 0.05]]
+export function formaTelaio(largo, lungo, vicina = true) { // vicina = false: la stessa sagoma con un sesto dei triangoli
+  const B = new Banco(vicina ? 2 : 0), k1 = vicina ? 1 : 0.4, sp = (n) => Math.max(1, Math.round(n * k1)), w = largo / 2, l = lungo / 2, sez = [[0.27, -0.10], [0.235, 0.02], [0.205, 0.075], [0.16, 0.118], [0.10, 0.137], [0.052, 0.140], [0.046, 0.128], [-0.046, 0.128], [-0.052, 0.140], [-0.085, 0.134], [-0.115, 0.105], [-0.125, 0.05]]
   // due longheroni verniciati, bassi e tesi: la punta scende nella neve, in cima la gola della striscia di luce
   for (const q of [-1, 1]) {
     const punta = (z) => { const d = Math.min(1, (l + 0.42 - Math.abs(z)) / 0.75); return Math.sin(Math.max(0, d) * PI / 2) ** 0.8 }
-    B.con('#23272b', 'gomma', 0.5).griglia(30, sez.length - 1, (u, v) => { const z = (u - 0.5) * 2 * (l + 0.42), k = punta(z), [x, y] = sez[Math.round(v * (sez.length - 1))]; return [q * (w + 0.12 + x * (0.45 + 0.55 * k)), -0.05 + (y + 0.05) * k, z] }, { rovescia: q > 0, metri: [lungo, 0.4] })
-    for (const z of [-l + 0.12, -l / 2, 0, l / 2, l - 0.12]) { // le staffe d'alluminio coi loro bulloni
+    B.con('#23272b', 'gomma', 0.5).griglia(sp(30), sez.length - 1, (u, v) => { const z = (u - 0.5) * 2 * (l + 0.42), k = punta(z), [x, y] = sez[Math.round(v * (sez.length - 1))]; return [q * (w + 0.12 + x * (0.45 + 0.55 * k)), -0.05 + (y + 0.05) * k, z] }, { rovescia: q > 0, metri: [lungo, 0.4] })
+    if (vicina) for (const z of [-l + 0.12, -l / 2, 0, l / 2, l - 0.12]) { // le staffe d'alluminio coi loro bulloni
       B.con('#c9d0d6', 'alluminio', 0.25).griglia(1, 3, (u, v) => { const [x, y] = [[0.243, 0.0], [0.212, 0.080], [0.165, 0.124], [0.112, 0.142]][Math.round(v * 3)]; return [q * (w + 0.12 + x), y + 0.004, z + (u - 0.5) * 0.11] }, { rovescia: q > 0 }); B.bullone(q * (w + 0.12 + 0.19), 0.104, z, 0.014, [0, 0, -q * 0.72])
     }
     // la turbina che soffia a valle: gondola, tre razze, il mozzo, il supporto piantato nella neve
     B.qui([q * (w + 0.92), 0.70, -l + 0.55], [0, -q * 0.10, 0], () => {
       B.con('#c9541a', 'vernice', 0.4).tornio([[0.330, 0.240], [0.340, 0.247], [0.352, 0.243], [0.355, 0.232], [0.349, 0.222], [0.346, 0.215], [0.346, -0.195], [0.350, -0.205], [0.372, -0.225], [0.384, -0.232], [0.386, -0.245], [0.376, -0.254], [0.360, -0.248], [0.338, -0.215], [0.330, -0.17], [0.328, 0.0], [0.328, 0.22], [0.330, 0.240]].map(([r, y]) => [r, -y]), 44, [0, 0, 0], [PI / 2, 0, 0])
-      B.con('#c9d0d6', 'alluminio', 0.2).tornio([[0.3465, -0.022], [0.3515, -0.020], [0.3515, 0.020], [0.3465, 0.022]], 44, [0, 0, 0], [PI / 2, 0, 0]); for (let k = 0; k < 16; k++) for (const z of [-0.12, 0.12]) { const a = (k + 0.5) / 16 * PI2; B.con('#c9d0d6', 'zinco', 0.1).griglia(6, 2, (u, v) => { const b = u * PI2, c = 0.0075 * v; return [Math.cos(a) * (0.350 - 0.003 * v) - Math.sin(a) * Math.cos(b) * c, Math.sin(a) * (0.350 - 0.003 * v) + Math.cos(a) * Math.cos(b) * c, z + Math.sin(b) * c] }, { giro: true }) }
+      B.con('#c9d0d6', 'alluminio', 0.2).tornio([[0.3465, -0.022], [0.3515, -0.020], [0.3515, 0.020], [0.3465, 0.022]], 44, [0, 0, 0], [PI / 2, 0, 0]); if (vicina) for (let k = 0; k < 16; k++) for (const z of [-0.12, 0.12]) { const a = (k + 0.5) / 16 * PI2; B.con('#c9d0d6', 'zinco', 0.1).griglia(6, 2, (u, v) => { const b = u * PI2, c = 0.0075 * v; return [Math.cos(a) * (0.350 - 0.003 * v) - Math.sin(a) * Math.cos(b) * c, Math.sin(a) * (0.350 - 0.003 * v) + Math.cos(a) * Math.cos(b) * c, z + Math.sin(b) * c] }, { giro: true }) }
       B.con('#23262a', 'zinco'); for (let k = 0; k < 3; k++) { const a = k / 3 * PI2 + PI / 2; B.tubo([[Math.cos(a) * 0.05, Math.sin(a) * 0.05, -0.13], [Math.cos(a) * 0.33, Math.sin(a) * 0.33, -0.16]], 0.013, 7) }
-      for (const r of [0.13, 0.21, 0.28]) B.anello(r, 0.0045, [0, 0, -0.20], null, 32, 5)
+      if (vicina) for (const r of [0.13, 0.21, 0.28]) B.anello(r, 0.0045, [0, 0, -0.20], null, 32, 5)
       B.con('#30383f', 'vernice').tornio([[0.05, -0.02], [0.066, 0.0], [0.066, 0.10], [0.045, 0.15], [0, 0.165]], 18, [0, 0, -0.02], [-PI / 2, 0, 0])
       B.con('#1b2733', 'vernice', 0.3); for (const r of [-1, 1]) { B.curvo([[r * 0.375, 0, 0], [r * 0.372, -0.26, 0], [r * 0.23, -0.47, 0], [0, -0.52, 0]], 0.026, 9, 5); B.con('#c3c8cc', 'zinco').tornio([[0.045, 0], [0.045, 0.018], [0.03, 0.03], [0, 0.034]], 14, [r * 0.372, 0, 0], [0, 0, -r * PI / 2]); B.con('#1b2733', 'vernice', 0.3) }
       B.tubo([[0, -0.50, 0], [0, -1.15, 0]], 0.036, 12)
       // il ghiaccio: ghiaccioli storti sotto i due labbri e la forcella, una crosta in cima al cilindro
-      B.con('#cfe2ee', 'ghiaccio'); for (let k = 0; k < 15; k++) { const c = (n) => { const v = Math.sin(k * 91.7 + n * 37.1 + q * 5) * 43758.5; return v - Math.floor(v) }, a = -PI / 2 + (c(1) - 0.5) * 1.9, dietro = k % 3 === 0, r = dietro ? 0.372 : 0.350, L = (0.05 + 0.17 * c(2) ** 1.6) * (0.5 + 0.5 * Math.cos((a + PI / 2) * 1.2)), x = Math.cos(a) * r, y = Math.sin(a) * r, z = dietro ? 0.24 : -0.235, g = 0.007 + 0.008 * c(3); B.tubo([[x, y + 0.012, -z], [x + 0.002, y - L * 0.35, -z + 0.003], [x + (c(4) - 0.5) * 0.012, y - L * 0.7, -z + 0.006], [x + (c(4) - 0.5) * 0.016, y - L, -z + 0.010]], (t) => g * (1 - t) ** 0.8 * (1 + 0.18 * Math.sin(t * 21 + k)) + 0.0008, 8) }
-      B.con('#dfe9f2', 'ghiaccio', 0.6).griglia(18, 8, (u, v) => { const a = PI / 2 + (u - 0.5) * 1.7, e = Math.sin(u * PI) ** 0.6 * Math.sin(v * PI) ** 0.5, R = 0.343 + 0.020 * e * (0.8 + 0.35 * Math.sin(u * 17 + v * 5) * Math.sin(v * 11 + q)); return [Math.cos(a) * R, Math.sin(a) * R, 0.20 - v * 0.38] }, { metri: [0.6, 0.4] })
+      B.con('#cfe2ee', 'ghiaccio'); for (let k = 0; k < (vicina ? 15 : 0); k++) { const c = (n) => { const v = Math.sin(k * 91.7 + n * 37.1 + q * 5) * 43758.5; return v - Math.floor(v) }, a = -PI / 2 + (c(1) - 0.5) * 1.9, dietro = k % 3 === 0, r = dietro ? 0.372 : 0.350, L = (0.05 + 0.17 * c(2) ** 1.6) * (0.5 + 0.5 * Math.cos((a + PI / 2) * 1.2)), x = Math.cos(a) * r, y = Math.sin(a) * r, z = dietro ? 0.24 : -0.235, g = 0.007 + 0.008 * c(3); B.tubo([[x, y + 0.012, -z], [x + 0.002, y - L * 0.35, -z + 0.003], [x + (c(4) - 0.5) * 0.012, y - L * 0.7, -z + 0.006], [x + (c(4) - 0.5) * 0.016, y - L, -z + 0.010]], (t) => g * (1 - t) ** 0.8 * (1 + 0.18 * Math.sin(t * 21 + k)) + 0.0008, 8) }
+      B.con('#dfe9f2', 'ghiaccio', 0.6).griglia(sp(18), sp(8), (u, v) => { const a = PI / 2 + (u - 0.5) * 1.7, e = Math.sin(u * PI) ** 0.6 * Math.sin(v * PI) ** 0.5, R = 0.343 + 0.020 * e * (0.8 + 0.35 * Math.sin(u * 17 + v * 5) * Math.sin(v * 11 + q)); return [Math.cos(a) * R, Math.sin(a) * R, 0.20 - v * 0.38] }, { metri: [0.6, 0.4] })
     })
     B.con('#17191c', 'gomma').curvo([[q * (w + 0.92), 0.13, -l + 0.52], [q * (w + 0.78), 0.05, -l + 0.42], [q * (w + 0.55), 0.035, -l + 0.50], [q * (w + 0.34), 0.03, -l + 0.42]], 0.014, 7, 5); B.cumulo(q * (w + 0.92), -l + 0.55, 0.34, 0.09, 0.03, q + 3)
     // la neve soffiata contro i lati, a dune
-    B.con('#e4eaf4', 'neve').griglia(5, 34, (u, v) => { const z = (v - 0.5) * (lungo + 0.9), k = 0.55 + 0.45 * Math.sin(v * 15 + q * 2) * Math.sin(v * 6.3 + 1), f = Math.sin(v * PI) ** 0.4; return [q * (w + 0.30 + u * (0.30 + 0.18 * k)), 0.10 * k * f * (1 - u) ** 1.7 - 0.05 * u, z] }, { rovescia: q > 0, metri: [0.5, lungo] })
+    B.con('#e4eaf4', 'neve').griglia(sp(5), sp(34), (u, v) => { const z = (v - 0.5) * (lungo + 0.9), k = 0.55 + 0.45 * Math.sin(v * 15 + q * 2) * Math.sin(v * 6.3 + 1), f = Math.sin(v * PI) ** 0.4; return [q * (w + 0.30 + u * (0.30 + 0.18 * k)), 0.10 * k * f * (1 - u) ** 1.7 - 0.05 * u, z] }, { rovescia: q > 0, metri: [0.5, lungo] })
     // le soglie: lamiera a dente di sega che entra nella neve
     B.con('#aab3ba', 'alluminio', 0.45).griglia(1, 5, (u, v) => { const t = [0, 0.18, 0.7, 0.9, 0.96, 1][Math.round(v * 5)]; return [(u - 0.5) * largo, -0.06 + 0.140 * Math.sin(t * PI / 2), q * (l + 0.30 - 0.34 * t)] }, { rovescia: q < 0, metri: [largo, 0.4] })
-    B.con('#1a1d21', 'gomma', 0.3); for (let k = 0; k < 17; k++) B.scatola([0.12, 0.012, 0.055], [(k - 8) * 0.205, 0.066, q * (l + 0.09)], [q * 0.30, 0, 0], 0.005)
+    B.con('#1a1d21', 'gomma', 0.3); for (let k = 0; k < (vicina ? 17 : 0); k++) B.scatola([0.12, 0.012, 0.055], [(k - 8) * 0.205, 0.066, q * (l + 0.09)], [q * 0.30, 0, 0], 0.005)
   }
   return B.forma()
 }
