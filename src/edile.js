@@ -541,6 +541,13 @@ export function parapetto(C, M, punti, y, { tipo = 'assi', m = M.larice, legno =
       const pezzi = []; let u = 0; for (const [p, q] of varchi.map(([p, q]) => [p - fatto, q - fatto]).filter(([p, q]) => q > 0 && p < L).sort((a, b) => a[0] - b[0])) { if (p > u) pezzi.push([u, p]); u = Math.max(u, q) } if (u < L) pezzi.push([u, L])
       for (const [p, q] of pezzi) {
         const l = q - p, n = Math.max(1, Math.round(l / (tipo === 'stanghe' ? 1.9 : 1.7)))
+        if (tipo === 'sasso') { // parapetto murato con la copertina, e sopra i paletti di ferro coi due correnti
+          const h = alto * 0.62; C.scatola(l, h + 0.1, 0.3, m, (p + q) / 2, h / 2 - 0.05, 0); C.scatola(l + 0.02, 0.07, 0.4, M.lastre, (p + q) / 2, h + 0.035, 0)
+          for (let k = 0; k <= n; k++) { const v = p + 0.12 + k * (l - 0.24) / n; C.asta([v, h + 0.06, 0], [v, alto + 0.22, 0], 0.06, 0.06, legno); C.in(1, () => C.scatola(0.13, 0.012, 0.13, legno, v, h + 0.076, 0)) }
+          for (const y of [alto + 0.2, (h + alto + 0.24) / 2]) C.tondo([p + 0.12, y, 0], [q - 0.12, y, 0], 0.019, legno, 8)
+          if (neve) C.in(1, () => cuscino(C, M, l, 0.09, 0.36, (p + q) / 2, h + 0.07, 0))
+          continue
+        }
         if (tipo === 'vetro') { C.quad(M.lastra, [p, 0.08, 0], [q, 0.08, 0], [q, alto - 0.06, 0], [p, alto - 0.06, 0]); C.quad(M.lastra, [q, 0.08, 0], [p, 0.08, 0], [p, alto - 0.06, 0], [q, alto - 0.06, 0]) }
         for (let k = 0; k <= n; k++) { const v = p + 0.05 + k * (l - 0.1) / n; if (tipo === 'vetro' || tipo === 'ferro') C.asta([v, -0.05, 0], [v, alto, 0], 0.05, 0.05, M.ferro); else C.asta([v, -0.05, 0], [v, alto + (tipo === 'stanghe' ? 0.12 : 0), 0], 0.12, 0.12, legno) }
         const mano = tipo === 'vetro' || tipo === 'ferro' ? M.ferro : legno; C.asta([p, alto, 0], [q, alto, 0], tipo === 'stanghe' ? 0.09 : 0.13, tipo === 'vetro' || tipo === 'ferro' ? 0.05 : 0.08, mano)

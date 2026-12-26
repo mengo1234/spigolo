@@ -92,7 +92,7 @@ for (const x of [16, 20.4]) for (const z of [-2, 4])
   assert.ok(quote(bordo, x, z).some(y => y > 4.09), 'appoggio del puntone sotto la terrazza')
 
 for (const [nome, ospiti, attrezzi, impronte, soglia] of [
-  ['Midls Kostn', 13, 9, 3, [3.6, 8.5]],
+  ['Midls Kostn', 13, 9, 4, [3.6, 8.5]],
   ['Saxnerhütte', 31, 19, 5, [-2.6, -0.56]],
   ['Edelweisshütte', 28, 13, 4, []],
 ]) {
