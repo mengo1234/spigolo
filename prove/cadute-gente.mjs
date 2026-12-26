@@ -1,0 +1,35 @@
+// Le cadute della gente, misurate: node prove/cadute-gente.mjs [foglio.jpg]. Molte spinte, pendii e passi di tempo; controlla che nessuno entri nella neve, si allunghi,
+// pieghi il ginocchio al contrario, scatti o resti a tremare, e che dalla caduta al rialzarsi non ci sia salto.
+import puppeteer from 'puppeteer-core'; import { writeFileSync } from 'node:fs'
+const usc = process.argv[2], b = await puppeteer.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox', '--use-angle=' + (process.env.ANGOLO || 'swiftshader'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage(); await p.setViewport({ width: 300, height: 260 }); p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => m.type() === 'error' && console.log('ERR', m.text()))
+await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/prove/persone-studio.html`); await p.waitForFunction('window.pronto', { timeout: 60000 })
+const R = await p.evaluate(async (film) => {
+  const { Corpo, AZIONI, B } = await import('/src/movimenti.js'), { Caduta } = await import('/src/cadere.js'), { rialzati } = await import('/src/rialzarsi.js'), I = ST.K.INDICE, U = {}, fogli = []
+  const PUNTI = ['Pelvis', 'Head', 'L_Hand', 'R_Hand', 'L_Calf', 'R_Calf', 'L_Foot', 'R_Foot', 'L_UpperArm', 'R_UpperArm', 'L_Forearm', 'R_Forearm']
+  const prova = async (n, tipo, vx, vz, pend, dt, cam, scivola, vy = 0) => {
+    ST.pulisci(); const q = ST.aggiungi(tipo, n % 7), c = new Corpo(q.posa, n * 1.37 + 1), suolo = c.suolo = (x, z) => -z * pend, o = { n, nome: `${scivola ? 'scivola ' : ''}${vx},${vz} pend ${pend} dt ${dt.toFixed(3)}`, sotto: 0, vmax: 0, scatto: 0, gin: 0, trema: 0, salto: 0, giu: 0, prono: 0 }
+    c.x = c.z = 0; c.y = 0; c.giro = 0; let t = 5, pr = null, pv = null; const m = {}, quadri = []
+    const leggi = (fase) => { const P = {}; for (const k of PUNTI) { q.posa.punto(U, k); P[k] = [U.x, U.y, U.z] } let vm = 0, sc = 0, chi = ''
+      if (pr) { const V = {}; for (const k of PUNTI) { V[k] = P[k].map((x, i) => (x - pr[k][i]) / dt); const v = Math.hypot(...V[k]); if (v > vm) { vm = v; chi = k }; if (pv) sc = Math.max(sc, Math.hypot(...V[k].map((x, i) => x - pv[k][i]))) } pv = V }
+      if (fase === 'cade') { if (vm > o.vmax) { o.vmax = vm; o.dove_vmax = chi + ' a ' + c.cade.t.toFixed(2) } if (c.cade.t > .05) o.scatto = Math.max(o.scatto, sc) } if (fase === 'steso' && vm > o.trema) { o.trema = vm; o.dove_trema = chi + ' a ' + c.cade.t.toFixed(2) } if (fase === 'passaggio') o.salto = Math.max(o.salto, vm)
+      if (fase !== 'sta') for (const k of PUNTI) { const e = suolo(P[k][0], P[k][2]) - P[k][1]; if (e > o.sotto) { o.sotto = e; o.dove_sotto = k + ' ' + fase + (c.leva ? ' ' + (c.leva.t / c.leva.T).toFixed(2) : '') } }
+      if (fase === 'cade' || fase === 'steso') for (const l of ['L', 'R']) { const a = P[l + '_Hand'], R = q.posa.R, h = I[l + '_Thigh'] * 3, g = I[l + '_Calf'] * 3, f = I[l + '_Foot'] * 3, W = q.posa.P, pe = I.Pelvis * 4, x = R[pe], y = R[pe + 1], z = R[pe + 2], w = R[pe + 3], F = [2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)]; let d = 0; for (let i = 0; i < 3; i++) d += (W[g + i] - (W[h + i] + W[f + i]) / 2) * F[i]; o.gin = Math.max(o.gin, -d) }
+      pr = P }
+    const foto = (tt) => { if (!cam) return; quadri.push(tt); ST.pavimento(pend); ST.scatta([c.x * .7, c.y + .55, c.z * .7], cam, 5.2, .16, 34); fogli.push(ST.r.domElement.toDataURL('image/jpeg', .85)) }
+    const giro = (fa, fase) => { t += dt; fa(); c.quadro(dt, q.riga); leggi(fase) }
+    for (let i = 0; i < 1 / dt; i++) giro(() => AZIONI.sta(c, t, m), 'sta'); foto(0)
+    pv = null; c.fermi = true; const k = c.cade = new Caduta(c, { vx, vz, vy, scivola }); let T = 0, fermo = false, steso = 0, prossima = 0; const TF = [.15, .3, .45, .65, .9, 1.4, 2.6]
+    while (T < 5) { T += dt; giro(() => { fermo = k.avanti(c, dt, suolo); AZIONI.giu(c, t, { ang: 1, verso: k.prono ? 1 : -1, muove: 0 }) }, T > 4.1 ? 'steso' : 'cade'); if (k.a && !o.giu) o.giu = k.a; if (T >= TF[prossima]) { prossima++; foto(T) } }
+    o.prono = k.prono; o.alto = 0; for (const a of ['Pelvis', 'Head', 'L_UpperArm', 'R_UpperArm']) { q.posa.punto(U, a); o.alto = Math.max(o.alto, U.y - suolo(U.x, U.z)) } o.fermo = fermo
+    const mm = k.finita(c); c.cade = null; rialzati(c, mm); c.fermi = false; const TL = c.leva.T; pv = null; giro(() => AZIONI.sta(c, t, m), 'passaggio'); giro(() => AZIONI.sta(c, t, m), 'passaggio'); for (let a = 0; a < TL + .3; a += dt) { giro(() => AZIONI.sta(c, t, m), 'alza'); if (cam && quadri.length < 12 && a > (quadri.length - 7.4) * TL / 4.6) foto(a) }
+    q.posa.punto(U, 'Head'); o.inPiedi = U.y - suolo(U.x, U.z); return o
+  }
+  const piano = ST.s.children.find((x) => x.geometry?.type === 'PlaneGeometry'); ST.pavimento = (k) => { piano.rotation.x = -Math.PI / 2 + Math.atan(k); piano.updateMatrixWorld() }
+  const out = []; if (film) for (const a of film) out.push(await prova(...a)); else { const tipi = ['sciatore', 'montanaro', 'sciatore']; let n = 0; for (const dt of [1 / 60, .05, .12]) for (const pend of [0, .3]) for (const [vx, vz, s, vy] of [[0, 1.6], [0, -1.6], [1.6, 0], [-3, 1.5], [2.5, 3.2], [0, -4], [0, 2, true], [1, .4], [3, -4, false, 3.2]]) { n++; out.push(await prova(n, tipi[n % 3], vx, vz, pend, dt, 0, s, vy)) } }
+  return { out, fogli }
+}, usc ? [[3, 'sciatore', 0, 2, 0, 1 / 60, 70], [5, 'montanaro', 0, -2, 0, 1 / 60, 70], [4, 'sciatore', 2.6, .6, 0, 1 / 60, 25], [8, 'sciatore', 0, 2.4, 0, 1 / 60, 70, true], [6, 'montanaro', -1.2, 3, .3, 1 / 60, 60]] : null)
+await b.close(); let male = 0; const LIM = { sotto: .065, vmax: 10, scatto: 10, gin: .05, trema: .25, salto: 3, alto: .46 }
+for (const o of R.out) { const e = Object.entries(LIM).filter(([k, m]) => o[k] > m).map(([k]) => `${k} ${o[k].toFixed(2)}${o['dove_' + k] ? ' (' + o['dove_' + k] + ')' : ''}`); if (!o.fermo) e.push('non si ferma'); if (o.inPiedi < 1.2) e.push('non in piedi ' + o.inPiedi.toFixed(2)); if (!o.giu || o.giu > 1.6) e.push('a terra a ' + o.giu.toFixed(2)); if (e.length) { male++; console.log('NO', o.n, o.nome, o.prono ? 'prono' : 'supino', '·', e.join(', ')) } }
+const med = (k) => { const a = R.out.map((o) => o[k]).sort((x, y) => x - y); return `${k} ${a[a.length >> 1].toFixed(2)}/${a.at(-1).toFixed(2)}` }; console.log(R.out.length, 'cadute · mezzo/peggiore:', ['sotto', 'vmax', 'scatto', 'gin', 'trema', 'salto', 'alto', 'giu'].map(med).join(' · ')); console.log(male ? `${male} da sistemare` : 'tutto giusto')
+if (usc) { const { execFileSync } = await import('node:child_process'); R.fogli.forEach((f, i) => writeFileSync(`/tmp/_cg${process.pid}_${String(i).padStart(3, '0')}.jpg`, Buffer.from(f.split(',')[1], 'base64'))); execFileSync('python3', ['-I', '-c', `import glob,sys,os\nfrom PIL import Image\nf=sorted(glob.glob('/tmp/_cg${process.pid}_*.jpg'));n=12\nF=Image.new('RGB',(200*n,173*-(-len(f)//n)))\nfor k,a in enumerate(f): F.paste(Image.open(a).resize((200,173)),(k%n*200,k//n*173)); os.remove(a)\nF.save(sys.argv[1],quality=88)`, usc]) }
+process.exit(male && !usc ? 1 : 0)
