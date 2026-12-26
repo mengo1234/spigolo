@@ -11,7 +11,7 @@ const R = await p.evaluate(async (film) => {
     c.x = c.z = 0; c.y = 0; c.giro = 0; let t = 5, pr = null, pv = null; const m = {}, quadri = []
     const leggi = (fase) => { const P = {}; for (const k of PUNTI) { q.posa.punto(U, k); P[k] = [U.x, U.y, U.z] } let vm = 0, sc = 0, chi = ''
       if (pr) { const V = {}; for (const k of PUNTI) { V[k] = P[k].map((x, i) => (x - pr[k][i]) / dt); const v = Math.hypot(...V[k]); if (v > vm) { vm = v; chi = k }; if (pv) sc = Math.max(sc, Math.hypot(...V[k].map((x, i) => x - pv[k][i]))) } pv = V }
-      if (fase === 'cade') { if (vm > o.vmax) { o.vmax = vm; o.dove_vmax = chi + ' a ' + c.cade.t.toFixed(2) } if (c.cade.t > .05) o.scatto = Math.max(o.scatto, sc) } if (fase === 'steso' && vm > o.trema) { o.trema = vm; o.dove_trema = chi + ' a ' + c.cade.t.toFixed(2) } if (fase === 'passaggio') o.salto = Math.max(o.salto, vm)
+      if (fase === 'cade') { if (vm > o.vmax) { o.vmax = vm; o.dove_vmax = chi + ' a ' + c.cade.t.toFixed(2) } if (c.cade.t > .05) o.scatto = Math.max(o.scatto, sc) } if (fase === 'steso' && vm > o.trema) { o.trema = vm; o.dove_trema = chi + ' a ' + c.cade.t.toFixed(2) } if (fase === 'passaggio' && vm > o.salto) { o.salto = vm; o.dove_salto = chi }
       if (fase !== 'sta') for (const k of PUNTI) { const e = suolo(P[k][0], P[k][2]) - P[k][1]; if (e > o.sotto) { o.sotto = e; o.dove_sotto = k + ' ' + fase + (c.leva ? ' ' + (c.leva.t / c.leva.T).toFixed(2) : '') } }
       if (fase === 'cade' || fase === 'steso') for (const l of ['L', 'R']) { const a = P[l + '_Hand'], R = q.posa.R, h = I[l + '_Thigh'] * 3, g = I[l + '_Calf'] * 3, f = I[l + '_Foot'] * 3, W = q.posa.P, pe = I.Pelvis * 4, x = R[pe], y = R[pe + 1], z = R[pe + 2], w = R[pe + 3], F = [2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)]; let d = 0; for (let i = 0; i < 3; i++) d += (W[g + i] - (W[h + i] + W[f + i]) / 2) * F[i]; o.gin = Math.max(o.gin, -d) }
       pr = P }
@@ -20,7 +20,7 @@ const R = await p.evaluate(async (film) => {
     for (let i = 0; i < 1 / dt; i++) giro(() => AZIONI.sta(c, t, m), 'sta'); foto(0)
     pv = null; c.fermi = true; const k = c.cade = new Caduta(c, { vx, vz, vy, scivola }); let T = 0, fermo = false, steso = 0, prossima = 0; const TF = [.15, .3, .45, .65, .9, 1.4, 2.6]
     while (T < 5) { T += dt; giro(() => { fermo = k.avanti(c, dt, suolo); AZIONI.giu(c, t, { ang: 1, verso: k.prono ? 1 : -1, muove: 0 }) }, T > 4.1 ? 'steso' : 'cade'); if (k.a && !o.giu) o.giu = k.a; if (T >= TF[prossima]) { prossima++; foto(T) } }
-    o.prono = k.prono; o.alto = 0; for (const a of ['Pelvis', 'Head', 'L_UpperArm', 'R_UpperArm']) { q.posa.punto(U, a); o.alto = Math.max(o.alto, U.y - suolo(U.x, U.z)) } o.fermo = fermo
+    o.prono = k.prono; o.alto = 0; for (const a of ['Pelvis', 'Head', 'L_UpperArm', 'R_UpperArm']) { q.posa.punto(U, a); const h = U.y - suolo(U.x, U.z); if (h > o.alto) { o.alto = h; o.dove_alto = a } } o.fermo = fermo
     const mm = k.finita(c); c.cade = null; rialzati(c, mm); c.fermi = false; const TL = c.leva.T; pv = null; giro(() => AZIONI.sta(c, t, m), 'passaggio'); giro(() => AZIONI.sta(c, t, m), 'passaggio'); for (let a = 0; a < TL + .3; a += dt) { giro(() => AZIONI.sta(c, t, m), 'alza'); if (cam && quadri.length < 12 && a > (quadri.length - 7.4) * TL / 4.6) foto(a) }
     q.posa.punto(U, 'Head'); o.inPiedi = U.y - suolo(U.x, U.z); return o
   }

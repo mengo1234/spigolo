@@ -17,6 +17,8 @@ import { formaPalina } from './bordi.js'
 import { vivo } from './vivo.js'
 import { sceltaGente, geometriaGente, materiaGente } from './attrezzi-gente.js'
 import { geometriaBastone } from './attacchi.js'
+import { laccioSteso } from './laccio-gente.js'
+import { unite } from './attrezzi-forme.js'
 import { misura } from './sfuse.js'
 import { Scontri } from './scontro.js'
 import { daSpinta } from './scontro-conti.js'
@@ -345,7 +347,7 @@ export class Urti {
     const F = this.M.persone?.sfuse; if (F && n.azione && this.lontano(n.x, n.z) < 40) { // da vicino vola roba vera: i suoi sci, i suoi bastoncini, il telefono, e di rado il casco
       const id = sceltaGente((n.i ?? 0) * 5 + 2, n.bimbo).sci, pezzo = (g, su, k, giu) => { const o = new THREE.Mesh(g, materiaGente()); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.userData.condivisa = true; this.M.scena.add(o); g.computeBoundingBox(); V.set(0, 0, 0); Q.setFromAxisAngle(SU, tra(-0.5, 0.5) - (n.yaw ?? 0)); if (giu) Q.multiply(Q2.setFromAxisAngle(A.set(1, 0, 0), tra(-0.6, 0.6))); return F.lancia(giu ? 'bastoncini0' : 'sci0', new THREE.Matrix4().compose(V.set(n.x + tra(-0.25, 0.25), y + su, n.z + tra(-0.25, 0.25)), Q, A.set(1, 1, 1)), [e.vx * k + tra(-0.9, 0.9), 1.2 + v * 0.3 * Math.random(), e.vz * k + tra(-0.9, 0.9)], null, { o, scatola: misura(o) }) }
       if (n.azione.perso.sci) for (let i = 0; i < 2; i++) pezzo(n.ossuto?.sci?.[0]?.geometry ?? geometriaGente(id, 'vicino'), 0.12 + 0.1 * i, tra(0.35, 0.8), false); // tutti e due: uno solo restava appeso allo scarpone
-      if (n.azione.perso.asta) pezzo(ASTE.get(id) ?? ASTE.set(id, geometriaBastone(id, 0)).get(id), 0.9, tra(0.4, 1.1), true)
+      if (n.azione.perso.asta) pezzo(ASTE.get(id) ?? ASTE.set(id, unite([geometriaBastone(id, 0), laccioSteso(SCI[id]?.c1 ?? 0xd9dde2)])).get(id), 0.9, tra(0.4, 1.1), true)
       if (n.tel?.visible) { n.tel.visible = false; F.lancia('telefono', new THREE.Matrix4().makeTranslation(n.x, y + 1.4, n.z), [e.vx + tra(-1, 1), 2, e.vz + tra(-1, 1)]) } if (v > 5 && Math.random() < 0.05 * (v - 4) && !(this.caschi?.length)) n.azione.perso.casco = 'vuole'; return
     }
     if (n.azione && v > 3.4 && !n.tavola && !n.servizio) via('sci', 0.15, tra(0.5, 0.9), { colore: esa(suoi?.c2), gira: 0.7 }); if (v > 2.4) via('bastone', 0.8, tra(0.4, 1.1), { colore: esa(suoi?.asta) }); if (v > 5) via('cappello', 1.6, 1.1, { colore: T })
