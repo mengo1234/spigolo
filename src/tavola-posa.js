@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { BRACCIA } from './sciatore.js'
 import { DURATA } from './caduta.js'
+import { acciacchi, cadutaTavola } from './tavola-cade.js'
 import { faccia } from './tavola.js'
 import { INDIETRO, PASSO, Tavola, giroPiede } from './tavola-3d.js'
 
@@ -14,28 +15,6 @@ const mischia = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), unito = (a) =>
 const finte = (B) => !B || Object.keys(BRACCIA).every((k) => BRACCIA[k].every((q, i) => Math.abs(q - B[k][i]) < 1e-3))
 const Y = V(0, 1, 0), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion()
 
-/** Un fotogramma: a bacino · su busto · fr petto · m mani [avanti, dietro] · g gomiti · c centro tavola · t assetto della tavola in gradi [beccheggio, giro, rollio] · te testa [su, verso le spalle] · gi ginocchia */
-const K = (quando, o) => ({ quando, gi: [[1, 0.25, -0.35], [1, 0.25, 0.35]], ...o })
-// In piedi dopo la caduta: ci si dà la spinta e si torna giù sulle ginocchia.
-const SU = K(3.0, { a: [-0.1, 0.62, 0.02], su: [0.5, 0.86, -0.05], fr: [0.9, -0.45, -0.2], m: [[0.28, 0.72, -0.42], [0.3, 0.7, 0.4]], g: [[-0.3, -0.5, -0.8], [-0.3, -0.5, 0.8]], c: [0, 0, 0], t: [0, 0, 0], te: [6, -35] })
-/** Lamina delle punte: in avanti sulle mani, poi la pancia; ci si tira su dalle ginocchia. */
-const FACCIA = [
-  K(0, { a: [0.1, 0.78, 0], su: [0.55, 0.83, -0.05], fr: [0.83, -0.55, 0], m: [[0.62, 0.95, -0.3], [0.62, 0.9, 0.3]], g: [[0, -0.2, -1], [0, -0.2, 1]], c: [0, 0, 0], t: [0, 0, -18], te: [20, -20] }),
-  K(0.28, { a: [0.36, 0.5, 0], su: [0.93, 0.3, 0], fr: [0.3, -0.95, 0], m: [[0.98, 0.16, -0.36], [1.0, 0.13, 0.34]], g: [[-0.1, 0.4, -0.9], [-0.1, 0.4, 0.9]], c: [-0.02, 0.05, 0], t: [0, 0, -52], te: [35, -10] }),
-  K(0.62, { a: [0.42, 0.17, 0], su: [0.99, 0.1, 0.02], fr: [0.08, -1, 0], m: [[0.98, 0.08, -0.5], [1.12, 0.08, 0.32]], g: [[-0.3, 0.5, -0.9], [-0.3, 0.5, 0.9]], c: [-0.3, 0.42, 0], t: [8, 0, -118], te: [38, 14], gi: [[0.5, -0.8, -0.3], [0.5, -0.8, 0.3]] }),
-  K(1.15, { a: [0.36, 0.17, 0], su: [0.98, 0.18, 0], fr: [0.18, -0.98, 0], m: [[0.9, 0.08, -0.46], [0.95, 0.08, 0.42]], g: [[-0.4, 0.5, -0.8], [-0.4, 0.5, 0.8]], c: [-0.36, 0.2, 0], t: [-4, 0, -98], te: [28, -8], gi: [[0.5, -0.8, -0.25], [0.5, -0.8, 0.25]] }),
-  K(1.85, { a: [0.02, 0.43, 0], su: [0.78, 0.62, 0], fr: [0.62, -0.78, 0], m: [[0.72, 0.09, -0.3], [0.72, 0.09, 0.3]], g: [[-0.4, 0.3, -0.9], [-0.4, 0.3, 0.9]], c: [-0.2, 0.03, 0], t: [0, 0, -66], te: [20, 0], gi: [[1, -0.35, -0.2], [1, -0.35, 0.2]] }),
-  K(2.5, { a: [-0.12, 0.5, 0], su: [0.8, 0.6, 0], fr: [0.6, -0.8, 0], m: [[0.52, 0.1, -0.24], [0.52, 0.1, 0.24]], g: [[-0.2, 0.2, -1], [-0.2, 0.2, 1]], c: [-0.04, 0, 0], t: [0, 0, -26], te: [10, -10] }), SU,
-]
-/** Lamina dei talloni: seduti di botto, sulla schiena con la tavola per aria; si resta seduti e ci si alza con una mano dietro. */
-const SCHIENA = [
-  K(0, { a: [-0.2, 0.74, 0], su: [0.1, 0.99, 0], fr: [0.99, -0.1, -0.1], m: [[0.2, 1.3, -0.5], [0.15, 1.25, 0.5]], g: [[0, 0.2, -1], [0, 0.2, 1]], c: [0, 0, 0], t: [0, 0, 16], te: [-5, -20] }),
-  K(0.26, { a: [-0.4, 0.3, 0], su: [-0.35, 0.93, 0], fr: [0.93, 0.35, 0], m: [[-0.5, 0.35, -0.46], [-0.55, 0.3, 0.46]], g: [[-0.5, 0.4, -0.7], [-0.5, 0.4, 0.7]], c: [0.06, 0.06, 0], t: [0, 0, 44], te: [-20, 0] }),
-  K(0.6, { a: [-0.42, 0.15, 0], su: [-0.96, 0.24, 0], fr: [0.24, 0.96, 0], m: [[-0.75, 0.16, -0.68], [-0.7, 0.14, 0.7]], g: [[0, 0.3, -1], [0, 0.3, 1]], c: [0.0, 0.62, 0.02], t: [6, 5, 84], te: [-34, 16], gi: [[0.5, 1, -0.4], [0.5, 1, 0.4]] }),
-  K(1.05, { a: [-0.42, 0.15, 0], su: [-0.9, 0.42, 0], fr: [0.42, 0.9, 0], m: [[-0.55, 0.1, -0.62], [-0.55, 0.1, 0.62]], g: [[-0.2, 0.3, -1], [-0.2, 0.3, 1]], c: [0.1, 0.24, 0], t: [-3, 0, 52], te: [-26, -8], gi: [[0.5, 1, -0.4], [0.5, 1, 0.4]] }),
-  K(1.7, { a: [-0.44, 0.15, 0], su: [0.12, 0.99, 0], fr: [0.99, -0.12, -0.1], m: [[0.0, 0.5, -0.34], [-0.62, 0.08, 0.34]], g: [[-0.2, -0.4, -0.9], [-0.5, 0.2, 0.8]], c: [0.1, 0.03, 0], t: [0, 0, 28], te: [4, -30], gi: [[0.4, 1, -0.4], [0.4, 1, 0.4]] }),
-  K(2.45, { a: [-0.36, 0.3, 0.02], su: [0.5, 0.86, -0.08], fr: [0.86, -0.5, -0.15], m: [[0.34, 0.5, -0.4], [-0.5, 0.08, 0.36]], g: [[-0.2, -0.5, -0.8], [-0.7, 0.2, 0.6]], c: [0, 0, 0], t: [0, 0, 20], te: [6, -34], gi: [[0.7, 0.8, -0.35], [0.7, 0.8, 0.35]] }), SU,
-]
 const sfumaF = (a, b, k) => { const o = {}; for (const n of ['a', 'su', 'fr', 'c', 't', 'te']) o[n] = mischia(a[n], b[n], k); for (const n of ['m', 'g', 'gi']) o[n] = a[n].map((v, i) => mischia(v, b[n][i], k)); return o }
 
 /** Le prese: quale mano (0 avanti, 1 dietro), dove sulla tavola [verso le punte, lungo la tavola], e come si mette il corpo. */
@@ -89,8 +68,9 @@ export class Posa {
       if (q > 0) { const o = Math.sin(E.t * 1.7) * 0.012 * q; m[0] = mischia(m[0], [petto[0] + 0.1, petto[1] - 0.46 + o, petto[2] - 0.33], q * 0.85); m[1] = mischia(m[1], [petto[0] + 0.06, petto[1] - 0.47 - o, petto[2] + 0.33], q * 0.85) }
     }
     const g = [[-0.25, -0.5, -0.5], [-0.3, -0.5, 0.5]], gi = [[1, 0.12, -0.42 - 0.2 * tall], [1, 0.12, 0.42 - 0.35 * punte]]
-    const f = { a, su: busto, fr, m, g, c, t, te: [(p.testaS ?? 0) * 0.5 - fa / R * 0.42 + 4, this.testa], gi, curva: Math.tan(Math.min(1, Math.abs(e) * R)) * (1 - tr) + 0, galla: (d?.fresca ?? 0) * dolce(1, 7, v) * (1 - aria), scarico: d?.aria ? dolce(0, 0.12, d.aria) : 0, carica: carica + pop * 0.7, w, presa, mie }
+    const f = { a, su: busto, fr, m, g, c, t, te: [(p.testaS ?? 0) * 0.5 - fa / R * 0.42 + 4, this.testa], gi, curva: Math.tan(Math.min(1, Math.abs(e) * R)) * (1 - tr) + 0, galla: (d?.fresca ?? 0) * dolce(1, 7, v) * (1 - aria), scarico: d?.aria ? dolce(0, 0.12, d.aria) : 0, carica: carica + pop * 0.7, w, presa, mie, sole }
     if (spinge > 0) this.spinta(f, d, spinge)
+    if (d?.male) acciacchi(f, d, F)
     return f
   }
 
@@ -124,13 +104,7 @@ export class Posa {
 
   /** A terra coi piedi legati. Si scivola, la tavola finisce di traverso, ci si rialza e si riparte. */
   caduta(p, d, F) {
-    const c = d.caduta; c.F ??= F; c.punte ??= c.causa === 'urto' || c.causa === 'busto' || c.causa === 'avanti' ? true : c.causa === 'controlamina' || c.causa === 'interno' ? c.lato * F > 0 : (c.v0 * 10 | 0) % 2 === 0
-    const chiavi = c.punte ? FACCIA : SCHIENA, t = c.t; let i = 0; while (i < chiavi.length - 2 && t > chiavi[i + 1].quando) i++
-    const f = sfumaF(chiavi[i], chiavi[i + 1], dolce(chiavi[i].quando, chiavi[i + 1].quando, t)), forza = limita(((c.v0 ?? 8) - 3) / 9, 0.35, 1.1)
-    // gli arti rimbalzano con la botta e si fermano per ultimi
-    const botta = forza * Math.exp(-Math.max(0, t - 0.3) * 3.2) * (t > 0.24 ? 1 : 0); f.m[0][1] += 0.16 * botta * Math.abs(Math.sin(t * 13)); f.m[1][1] += 0.2 * botta * Math.abs(Math.sin(t * 11 + 1)); f.c[1] += 0.12 * botta * Math.abs(Math.sin(t * 9)); f.te[0] -= 14 * botta * Math.sin(t * 15)
-    // scivolando la tavola si mette di traverso, col corpo a monte; alla fine torna a guardare la discesa
-    f.gira = (c.punte ? -1 : 1) * 82 * dolce(0.15, 1.2, t) * (1 - dolce(2.75, DURATA - 0.02, t)) + (forza > 0.8 && !c.punte ? 360 * dolce(0.3, 1.45, t) : 0)
+    const t = d.caduta.t, f = cadutaTavola(d.caduta, F)
     const k = dolce(0, 0.14, t) * (1 - dolce(DURATA - 0.42, DURATA, t)); if (k >= 0.999) return f
     const in_ = this.assetto(p, { ...d, caduta: null, spigolo: d.spigolo, aria: 0, trick: null, v: 0 }, 0, F), o = sfumaF(in_, f, k); o.gira = f.gira; return o
   }
@@ -147,7 +121,7 @@ export class Posa {
       aperti[I] = Math.min(1, L.w * 1.6);      const qa = new THREE.Quaternion().setFromEuler(new THREE.Euler(-L.alza, L.giro * R * F, 0, 'YXZ')); fissi[I].slerp(qa, L.w); piedi[I].lerp(S(L.p).add(V(0, SUOLA, TALLONE).applyQuaternion(qa)), L.w)
     }
     const o = { a: S(f.a), su: S(f.su), fr: S(f.fr), m: [], g: [], gi: [] }; for (const n of ['m', 'g', 'gi']) { o[n][D] = S(f[n][0]); o[n][I] = S(f[n][1]) }
-    if (f.mie && !f.w) this.tueBraccia(p, o)
+    if (f.mie && !f.w) { const R0 = f.regge && ['m', 'g'].map((n) => o[n].map((v) => v.clone())); this.tueBraccia(p, o); if (R0) for (const j of [0, 1]) { const i = j ? I : D; o.m[i].lerp(R0[0][i], f.regge[j]); o.g[i].lerp(R0[1][i], f.regge[j]) } }
     if (f.w > 0) { // la mano arriva davvero alla lamina: se non basta il braccio, ci si china
       const P = f.presa, j = P.mano ? I : D, mira = V(P.p[0] * F, 0.012, P.p[1]).applyQuaternion(q).add(c), su = o.su.clone().normalize(), x = V().crossVectors(o.fr, su).normalize()
       for (let n = 0; n < 5; n++) { const sp = o.a.clone().addScaledVector(su, 0.46).addScaledVector(x, j ? 0.17 : -0.17), v = mira.clone().sub(sp), l = v.length() - 0.5; if (l <= 0) break; v.normalize(); o.a.addScaledVector(v, l * 0.45 * f.w); su.addScaledVector(v, l * 0.8 * f.w).normalize(); o.su.copy(su); o.fr.addScaledVector(su, -o.fr.dot(su)).normalize() }

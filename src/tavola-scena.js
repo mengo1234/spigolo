@@ -2,6 +2,7 @@
 // Qui stanno anche la traccia (un solco solo) e la neve che la tavola alza.
 import * as THREE from 'three'
 import { limita } from './corpo.js'
+import { BRACCIA } from './sciatore.js'
 import { Posa } from './tavola-posa.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
 import { diSerie, inSella, riposaTavola, stancaTavola } from './tavola-riposo.js'
@@ -14,6 +15,9 @@ const tra = (a, b) => a + (b - a) * Math.random(), quante = (ritmo, dt) => Math.
 export const posaDi = (scena) => { const P = (scena.posaT ??= new Posa(scena.tu)), t = scena.tu; P.T.veste({ tavola: t.capoTavola, morbidi: t.capoMorbidi }); return P }
 /** Rimette gli sci (scuola, casa, armadio). */
 export const togliTavola = (scena) => scena.posaT?.T.metti(false)
+
+/** Con le levette le braccia arrivano già messe da sciatore (anima.js): di fianco sulla tavola sono sbagliate, e si lasciano a tavola-posa.js. Chi lancia o beve muove solo la mano che serve. */
+export function bracciaTavola(p, posa, sue) { if (!diSerie(posa.braccia)) return; if (p.braccia === sue) p.braccia = BRACCIA; else if (p.appeso) p.mischia = p.appeso }
 
 /** Disegna chi va in tavola. Torna false se ai piedi ci sono gli sci. */
 export function inTavola(scena, d, p, posa, dt) {
