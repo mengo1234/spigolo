@@ -1,6 +1,6 @@
 # Spigolo · Animazioni
 
-19 valutazioni su 256 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
+20 valutazioni su 256 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
 
 Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine.mjs`. Rigenerare con `node strumenti/censimento-animazioni.mjs`.
 
@@ -16,7 +16,7 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | giu | — | — | Da riprendere |
 | sta | — | — | Da riprendere |
 | balla | 6 | 8 | [Fotogrammi](../prove/fogli/codex-npc-balla.jpg) · Un appoggio durante i passi a terra. Restano da rivedere le svolte vicino agli altri ballerini. |
-| parla | — | — | Da riprendere |
+| parla | 5 | 8 | [Fotogrammi](../prove/fogli/codex-contatti-conversazione.jpg) · Mani e maniche superano il bordo del tavolo quando il personaggio si alza per parlare. |
 | beve | — | — | Da riprendere |
 | brinda | — | — | Da riprendere |
 | siede | — | — | Da riprendere |
