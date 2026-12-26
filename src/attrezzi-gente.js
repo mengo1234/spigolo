@@ -121,12 +121,12 @@ function piena(id, livello, colori) {
   }
   return g.rotateY(Math.PI)
 }
-const LIVELLI = { vicino: -1, medio: 0, lontano: 1, puntino: 2 }
-/** La geometria di uno sci solo o di una tavola, punta verso +z. livello: 'vicino' (tutti i particolari), 'medio' (circa 230 triangoli), 'lontano', 'puntino'. Non si modifica: è in comune. */
+const LIVELLI = { compatto: -2, vicino: -1, medio: 0, lontano: 1, puntino: 2 }
+/** La geometria di uno sci solo o di una tavola, punta verso +z. livello: 'vicino' (tutti i particolari), 'compatto' (stesso stampo alleggerito), 'medio' (circa 230 triangoli), 'lontano', 'puntino'. Non si modifica: è in comune. */
 export function geometriaGente(id, livello = 'medio', colori = {}) {
   const t = eTavola(id), D = (t ? TAVOLE : SCI)[id] ?? SCI.cresta, K = { fianco: D.fianco, c1: D.c1, c2: D.c2, ...colori }, k = `${id},${livello},${K.fianco},${K.c1},${K.c2}`; if (FATTE.has(k)) return FATTE.get(k)
   const F = t ? formaTavola(id) : formaSci(id), l = LIVELLI[livello] ?? 0
-  let g; if (l < 0) { g = piena(id, 1, K); if (t) g = unite([pulita(g), ...[1, -1].map((s) => { const a = attaccoTavola(s, 1, K.c1, K.c2); a.morphAttributes = {}; return pulita(a.rotateY(-Math.PI / 2 + s * 0.2).translate(0, F.alto * 1.03, s * PIEDI_TAVOLA)) })]) }
+  let g; if (l < 0) { g = piena(id, -l, K); if (t) g = unite([pulita(g), ...[1, -1].map((s) => { const a = attaccoTavola(s, -l, K.c1, K.c2); a.morphAttributes = {}; return pulita(a.rotateY(-Math.PI / 2 + s * 0.2).translate(0, F.alto * 1.03, s * PIEDI_TAVOLA)) })]) }
   else g = cuci([...facce(F, l, t), ...(t ? [1, -1].flatMap((s) => attaccoMorbido(F, l, s * PIEDI_TAVOLA, Math.PI / 2 - s * 0.2, undefined, true)) : attacco(F, l))], id, K)
   g.computeBoundingSphere(); FATTE.set(k, g); return g
 }

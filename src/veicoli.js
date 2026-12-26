@@ -360,10 +360,11 @@ export function cabina() {
     const s = c ? -1 : 1, A = (z) => (c ? nero : ante[z < 0 ? 0 : 1]) // quello che sta sulla porta del marciapiede si muove con le ante
     if (c) nero.push([lembo(-3.6, SOPRA, c + 0.485, c + 0.515, 0.013), NERO]); for (const u of [0.02, 0.98]) nero.push([lembo(-3.6, SOTTO, c + u - 0.006, c + u + 0.006, 0.006), 0x3a4148])
     nero.push([box(0.05, 0.035, 1.5), ARG, s * 0.86, -1.79], [box(0.05, 0.05, 1.6), 0x5d656d, s * 0.88, -3.52]) // le guide delle porte
-    // il portasci su ogni anta: vaschetta, pettine e archetto
+    // Il profilo più largo richiede 126 mm fra i denti. La sponda
+    // lascia spazio alle code rialzate senza spostare la presa sul paio.
     for (const z of [-0.45, 0.45]) {
-      A(z).push([smussata(0.16, 0.035, 0.63, 0.012), 0x3a4047, s * 1.0, -3.42, z], [smussata(0.022, 0.10, 0.63, 0.009), ARG, s * 1.078, -3.385, z], [smussata(0.02, 0.16, 0.60, 0.008), ARG, s * 0.985, -3.32, z, 0, 0, s * 0.28])
-      for (const [y, x] of [[-3.1, 1.03], [-3.30, 0.995]]) { A(z).push([asta([s * x, y, z - 0.31], [s * x, y, z + 0.31], 0.015, 8), ARG]); for (let k = 0; k < 5; k++) A(z).push([tornito(0.017, 0.021, 0.12, 8), SCURO, s * (x + 0.055), y, z - 0.29 + k * 0.145, 0, 0, -s * PI / 2]) }
+      A(z).push([smussata(0.196, 0.035, 0.63, 0.012), 0x3a4047, s * 1.018, -3.42, z], [smussata(0.022, 0.10, 0.63, 0.009), ARG, s * 1.114, -3.385, z], [smussata(0.02, 0.16, 0.60, 0.008), ARG, s * 0.985, -3.32, z, 0, 0, s * 0.28])
+      for (const [y, x] of [[-3.1, 1.03], [-3.30, 0.995]]) { A(z).push([asta([s * x, y, z - 0.31], [s * x, y, z + 0.31], 0.015, 8), ARG]); for (let k = 0; k < 5; k++) A(z).push([tornito(0.0085, 0.009, 0.12, 8), SCURO, s * (x + 0.055), y, z - 0.29 + k * 0.145, 0, 0, -s * PI / 2]) }
       for (const e of [-0.24, 0.24]) A(z).push([gomiti([[s * 0.955, -3.05, z + e], [s * 1.03, -3.08, z + e], [s * 0.995, -3.30, z + e], [s * 0.985, -3.40, z + e]], 0.011, 0.04, 7), 0x5d656d])
     }
     for (const z of [-0.1, 0.1]) A(z).push([box(0.03, 0.26, 0.035), ARG, s * 1.06, -2.62, z]) // maniglie

@@ -265,7 +265,7 @@ export class Impianti {
     imp.lontani.count = f; imp.lontani.visible = f > 0; imp.lontani.instanceMatrix.needsUpdate = true
 
     const portasci = imp.vivi?.portasci
-    portasci?.inizia()
+    portasci?.inizia(this.occhio?.position)
     let n = 0, g = 0; const l = [0, 0]
     const intero = (pieno, alzata, numero, s, vetro = true, barra) => {
       const ferma = 1 - smooth(5, 8.5, Math.min(s, imp.L - s)) // nelle stazioni la porta è aperta e la barra è su

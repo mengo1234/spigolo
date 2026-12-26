@@ -196,7 +196,8 @@ export class Figuranti {
         for (let k = 0; k < 5; k++) w[k] *= 1 - m.siede
         w[6] = m.siede
         const veicolo = this.pendole[c]
-        if (!m.sci && veicolo?.t === t) this.portasci.scambio(indice, o, veicolo.matrice, m.trasporto, m.presa)
+        if (m.sci) this.portasci.inSpalla(indice, o)
+        else if (veicolo?.t === t) this.portasci.scambio(indice, o, veicolo.matrice, m.trasporto, m.presa)
       }
     }
   }

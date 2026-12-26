@@ -1,6 +1,7 @@
 // L'altra gente: chi scia sulle piste, chi mangia ai rifugi, chi fa la coda o sale in seggiovia. Figure fatte apposta per stare
 // in tanti: poche migliaia di triangoli, i colori sui vertici (netti, a zone) e un solo atlante di dettagli (viso, cerniere,
 // cuciture, lente a specchio). La forma non dipende dai colori: la stessa maglia veste persone diverse.
+import { sciDelPasseggero } from './sci-portasci.js'
 import { costruisciRastrelliera } from './rastrelliera-vicina.js'
 import * as THREE from 'three'
 import { insanguinabile, nuoveFerite } from './ferite.js'
@@ -964,6 +965,10 @@ export const FESTAIOLI = [
 const CORPO_PISTA = [0, 2, 1, 8, 5, 6, 4, 0, 2, 9, 1, 6, 5, 0]
 /** La maglia che si muove: `serie` = scia, fermo, festa (n di FESTAIOLI) o passo (n di CAMMINATORI). La chiama anche folla.worker.js. */
 export function modella(serie, n, lod) {
+  if (serie === 'portasci') {
+    const p = vestito(n)
+    return sciDelPasseggero(p.attrezzi.sci, formaDi(CORPI[p.corpo]), lod)
+  }
   if (serie === 'rastrelliera') return costruisciRastrelliera(n)
   if (serie === 'imbarco') {
     const p = vestito(n), seduto = POSE.cabina[p.posa % POSE.cabina.length](), posa = seduto.rifinisci, mosse = mossePasso(true).map(f => f())

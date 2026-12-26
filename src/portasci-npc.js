@@ -1,9 +1,11 @@
 // Le quattro coppie della cabinovia. In marcia ogni coppia viaggia sulla sua
 // anta. In stazione, la stessa maglia passa dal pettine alla spalla.
-import { BufferGeometry, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three'
-import { materialeGente, officina } from './folla.js'
+import { BufferGeometry, InstancedMesh, Matrix4, Mesh, Quaternion, Vector3 } from 'three'
+import { materialeGente, modellata, officina } from './folla.js'
 import { PresaPaio } from './presa-portasci.js'
-import { antaAperta } from './veicoli.js'
+import { antaAperta, POSTI_CABINA } from './veicoli.js'
+import { materiaGente } from './attrezzi-gente.js'
+import { qualita } from './qualita.js'
 
 const fuori = new Vector3(), su = new Vector3()
 const spalla = officina.euler(.22, -.04, 0)
@@ -41,32 +43,99 @@ function coppia(g, i, gruppo) {
   o.count = 0
   o.visible = false
   gruppo.add(o)
-  return { o, presa: new PresaPaio(g), anta: z > 0 ? 1 : 0, su, da, centro: centro.applyQuaternion(spalla) }
+  return { o, giacca: POSTI_CABINA[i].giacca, vicini: {}, posa: new Matrix4(), presa: new PresaPaio(g), anta: z > 0 ? 1 : 0, su, da, centro: centro.applyQuaternion(spalla) }
 }
 
 function infila(c, cabina, apertura) {
   return m.multiplyMatrices(cabina, antaAperta(a, c.anta, apertura)).multiply(c.su)
 }
 
+// L'altezza della spalla viene dal fotogramma interpolato reale, sia durante
+// la rotazione dell'attrezzo sia quando il passeggero si è già allontanato.
+function sullaSpalla(c, persona) {
+  persona.getVertexPosition(c.da, delta).sub(aMano.fromBufferAttribute(persona.geometry.attributes.position, c.da))
+  persona.updateMatrix()
+  return attacco.makeRotationFromQuaternion(spalla).setPosition(delta.add(c.centro)).premultiply(persona.matrix)
+}
+
+// Fra due cabine consecutive la stessa giacca può ricomparire una seconda
+// volta. Chi porta gli sci in spalla conserva il proprio guanto immobile,
+// separato dai vertici che la persona alla porta sta muovendo con la presa.
+function liberaSpalla({ con, senza }) {
+  const g = new BufferGeometry()
+  for (const [k, a] of Object.entries(con.attributes)) g.setAttribute(k, a)
+  g.setIndex(senza.index)
+  g.morphAttributes = con.morphAttributes
+  g.morphTargetsRelative = con.morphTargetsRelative
+  g.boundingSphere = con.boundingSphere
+  g.boundingBox = con.boundingBox
+  return g
+}
+
+const PROFILI = {
+  leggera: { raggio: 1.8, limite: 1, livello: 'compatto' },
+  media: { raggio: 2.8, limite: 2, livello: 'compatto' },
+  alta: { raggio: 3.8, limite: 4, livello: 'compatto' },
+  ultra: { raggio: 4.8, limite: 4, livello: 'vicino' },
+}
+
+// Un incarico per stampo, fuori dal ciclo di disegno. Finché l'operaio
+// non ha consegnato si continua a vedere il paio della folla.
+function prepara(c, livello) {
+  const v = c.vicini[livello] = {}
+  v.pronto = modellata('portasci', c.giacca, livello).then(g => {
+    g.morphAttributes = {} // L'operaio consegna anche i due elenchi vuoti delle pose.
+    const o = new Mesh(g, materiaGente())
+    o.matrixAutoUpdate = false
+    o.receiveShadow = true
+    o.visible = false
+    o.userData.inAria = true
+    c.o.parent.add(o)
+    v.o = o
+  }).catch(e => console.warn('[imbarco]', e))
+  return v
+}
+
 export class Portasci {
   constructor(gruppo, maglie) {
     this.coppie = maglie.map((g, i) => coppia(g, i, gruppo))
   }
-  inizia() {
-    for (const c of this.coppie) { c.o.count = 0; c.presa.libera() }
+  inizia(occhio) {
+    this.occhio = occhio
+    this.profilo = PROFILI[qualita.nome]
+    for (const c of this.coppie) {
+      c.o.count = 0
+      c.presa.libera()
+      c.d2 = Infinity
+      if (c.primo) c.primo.visible = false
+    }
+  }
+  candidato(c, matrice, persona) {
+    if (!this.occhio) return
+    const d2 = delta.setFromMatrixPosition(matrice).distanceToSquared(this.occhio)
+    if (d2 >= c.d2) return
+    c.d2 = d2
+    c.posa.copy(matrice)
+    c.persona = persona
+    c.indice = c.o.count
+  }
+  inSpalla(i, persona) {
+    if (!this.occhio || persona.position.distanceToSquared(this.occhio) > 100) return
+    const c = this.coppie[i]
+    this.candidato(c, sullaSpalla(c, persona), persona)
   }
   pieni(cabina, apertura) {
-    for (const c of this.coppie) c.o.setMatrixAt(c.o.count++, infila(c, cabina, apertura))
+    for (const c of this.coppie) {
+      infila(c, cabina, apertura)
+      this.candidato(c, m)
+      c.o.setMatrixAt(c.o.count++, m)
+    }
   }
   scambio(i, persona, cabina, k, peso) {
     const c = this.coppie[i]
     infila(c, cabina, 1)
     if (k > 0) {
-      // La traslazione degli sci nella camminata si ricava dal fotogramma
-      // interpolato reale. L'altezza della spalla varia a ogni appoggio.
-      persona.getVertexPosition(c.da, delta).sub(aMano.fromBufferAttribute(persona.geometry.attributes.position, c.da))
-      persona.updateMatrix()
-      attacco.makeRotationFromQuaternion(spalla).setPosition(delta.add(c.centro)).premultiply(persona.matrix)
+      sullaSpalla(c, persona)
       m.decompose(da, q, scala)
       attacco.decompose(aMano, dest, finale)
       // Prima la coda esce in verticale dal pettine, poi gli sci si
@@ -80,9 +149,35 @@ export class Portasci {
       m.compose(da, q.slerp(dest, gira), scala.lerp(finale, k))
     }
     c.presa.segui(persona, m, k, peso, attacco)
+    this.candidato(c, m)
     c.o.setMatrixAt(c.o.count++, m)
   }
   fine() {
+    const { raggio, limite, livello } = this.profilo
+    for (const c of this.coppie) {
+      if (c.d2 > (raggio + 3) ** 2) continue
+      const { o } = c.vicini[livello] ?? prepara(c, livello)
+      if (!o || c.d2 > raggio * raggio) continue
+      // I posti sono quattro. Il confronto non alloca né riordina le paia.
+      let davanti = 0
+      for (const altro of this.coppie) {
+        if (altro.d2 < c.d2 || (altro.d2 === c.d2 && altro.giacca < c.giacca)) davanti++
+      }
+      if (davanti >= limite) continue
+      c.primo = o
+      o.matrix.copy(c.posa)
+      o.matrixWorldNeedsUpdate = true
+      o.visible = true
+      if (c.persona) {
+        c.persona.geometry = c.spalla ??= liberaSpalla(c.persona.userData)
+      } else {
+        // Si sostituisce un solo esemplare, le altre cabine restano leggere.
+        if (c.indice < --c.o.count) {
+          c.o.getMatrixAt(c.o.count, a)
+          c.o.setMatrixAt(c.indice, a)
+        }
+      }
+    }
     for (const { o } of this.coppie) {
       o.visible = o.count > 0
       if (o.visible) o.instanceMatrix.needsUpdate = true

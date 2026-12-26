@@ -27,7 +27,9 @@ try {
   // Questa pagina espone Three su entrambi i rami senza avviare il mondo né creare un renderer.
   await p.goto('http://127.0.0.1:' + (process.env.PORTA || 5410) + '/prove/marche.html?atlante')
   await p.waitForFunction('window.pronto')
-  await p.evaluate(async (conStazioni, scambio, palmo) => {
+  await p.evaluate(async (conStazioni, scambio, palmo, livello) => {
+    const { metti } = await import('/src/qualita.js')
+    metti(livello)
     document.body.replaceChildren()
     const T = window.THREE
     const { Impianti, inStazione } = await import('/src/impianti.js')
@@ -85,7 +87,7 @@ try {
         fila.onBeforeRender = () => colore++
       }
       let prima
-      window.scatta = (valle, dt, misura) => {
+      window.scatta = async (valle, dt, misura) => {
         const s = cabina ? (valle ? -.2 : L - 1.2) : (valle ? Math.max(.5, K.da) : Math.min(L - .5, K.a))
         const t = K.T + K.quando(s - K.da) - (cabina ? 0 : K.ogni) + dt
         const x = cabina ? 3.45 : posti === 2 ? 2.5 : 3.4, mira = s + (cabina ? 1.05 : .06) * (valle ? -1 : 1)
@@ -123,8 +125,40 @@ try {
           camera.lookAt(bersaglio)
           sole.position.copy(bersaglio).add(new T.Vector3(-6, 8, 4).applyQuaternion(persona.quaternion))
           sole.target.position.copy(bersaglio)
+        }
+        const coppie = imp.vivi.portasci?.coppie
+        if (coppie?.[0].vicini) {
+          // Il primo passaggio ha trovato il guanto. Ora la distanza è quella
+          // della camera di dettaglio. Teniamo fermo l'orologio fino all'arrivo dello stampo.
+          impianti.guarda(camera)
+          impianti.muoviLinea(imp, ...camera.position.toArray(), t)
+          await Promise.all(coppie.flatMap(c => Object.values(c.vicini).map(v => v.pronto)))
+          impianti.muoviLinea(imp, ...camera.position.toArray(), t)
+          if (!conStazioni) imp.vivi.addetto.visible = false
+        }
+        // Contare i dettagli prima di nascondere le altre persone per la foto.
+        const dettagli = coppie?.filter(c => c.primo?.visible) ?? []
+        if (cabina && palmo) {
+          const indice = [3, 1, 2, 0][palmo - 1]
+          const persona = imp.vivi.piedi[indice], c = coppie[indice]
+          if (c.vicini && livello === 'leggera') {
+            // Anche quando il guanto inquadrato non è il più vicino, un solo
+            // stampo deve occupare la posizione più vicina fra le quattro.
+            const posti = coppie.map(q => ({
+              paio: q, distanza: new T.Vector3().setFromMatrixPosition(q.posa).distanceTo(camera.position),
+            }))
+            if (posti.length !== 4 || posti.some(p => !Number.isFinite(p.distanza) || !Number.isFinite(p.paio.d2))) {
+              throw Error('Posizioni dei quattro sci incomplete a ' + dt)
+            }
+            posti.sort((a, b) => a.distanza - b.distanza || a.paio.giacca - b.paio.giacca)
+            const { paio, distanza } = posti[0]
+            if (distanza > 1.8 || dettagli.length !== 1 || dettagli[0] !== paio ||
+              paio.primo !== paio.vicini.compatto?.o || !paio.primo.matrix.equals(paio.posa)) {
+              throw Error('Atteso solo il paio della giacca ' + paio.giacca + ' a ' + distanza + ' m, tempo ' + dt)
+            }
+          } else if (c.vicini && !c.primo?.visible) throw Error('Paio di dettaglio assente sul guanto ' + palmo + ' a ' + dt)
           gruppo.traverse(o => {
-            if (o.isMesh && o !== persona && o !== paia[indice]) o.visible = false
+            if (o.isMesh && o !== persona && o !== (c.primo?.visible ? c.primo : c.o)) o.visible = false
           })
         }
         r.render(scena, camera)
@@ -133,8 +167,10 @@ try {
         if (fila?.visible && (!ombra || !colore)) throw Error('Disegno incompleto della fila')
         const dati = { dt, file: fila?.count, aPiedi: imp.vivi.piedi.filter(o => o.visible).length, aBordo: imp.gente.at(-1).count, triangoli: r.info.render.triangles }
         if (paia.length) {
-          dati.paia = paia.reduce((n, o) => n + o.count, 0)
-          dati.inSpalla = imp.vivi.piedi.filter(o => o.visible && o.geometry === o.userData.con).length
+          dati.dettagli = dettagli.length
+          dati.giacche = dettagli.map(c => c.giacca)
+          dati.paia = paia.reduce((n, o) => n + o.count, 0) + dati.dettagli
+          dati.inSpalla = imp.vivi.piedi.filter(o => o.visible && (o.geometry === o.userData.con || coppie.some(c => c.spalla === o.geometry))).length
         }
         if (misura) {
           const pixel = new Uint8Array(innerWidth * innerHeight * 4)
@@ -150,7 +186,7 @@ try {
       }
       return { nome, attributi: fila && Object.keys(fila.geometry.attributes).length + 4, limite: gl.getParameter(gl.MAX_VERTEX_ATTRIBS) }
     }
-  }, process.env.STAZIONI === '1', scambio, palmo)
+  }, process.env.STAZIONI === '1', scambio, palmo, process.env.LIVELLO || 'alta')
   const fps = Number(process.env.FOTOGRAMMI || 0)
   for (const id of nomi.length ? nomi : ['blosegg', 'enzian', 'cabina']) {
     console.log(await p.evaluate(id => window.prepara(id), id))
