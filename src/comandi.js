@@ -207,7 +207,7 @@ export class Comandi {
   mestiere(k) {
     if (k === 'giu') return 'attacchi'; const d = this.d, pad = this.tipo === 'xbox' || this.tipo === 'ps'; if (!d || this.piedi || d.mezzo || d.scena || this.tipo === 'tasti') return k; const arma = this.armato?.(), cosa = this.oggetto?.()
     if (k === 'usa') return !this.vicino?.() && (pad || (!arma && !cosa)) ? 'racchetta' : k
-    return pad && ((k === 'su' && !this.combo?.vive) || (k === 'spara' && cosa && !arma)) ? 'usa' : k
+    return pad && ((k === 'su' && !this.combo?.vive) || (k === 'spara' && cosa && !arma && !this.mira)) ? 'usa' : k
   }
   /** Il mirino: si parte da dove stavi guardando e la levetta (o il mouse, o il dito) lo sposta. Lasciata, resta dov'è. A piedi gira tutto il corpo. */
   punta(g, dt) {

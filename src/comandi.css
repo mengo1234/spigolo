@@ -25,6 +25,7 @@ body:not([data-leva=tocco]) #leve :is(.leva, .bottoni) { display: none }
 .leva #nomePista { bottom: calc(14px + var(--giu)) }
 @media (orientation: portrait) { .leva #nomePista { bottom: calc(clamp(118px, 34vmin, 184px) + 44px + var(--giu)); max-width: calc(100vw - 24px) } .leva[data-leva=tocco]:has(#leve.mondo) #nomePista { bottom: calc(clamp(118px, 34vmin, 184px) + 104px + var(--giu)); max-width: 62vw } .leva[data-leva=tocco] #nomePista { left: calc(12px + var(--sx)); right: auto; translate: none } }
 .leva:not([data-leva=tocco]) #nomePista { bottom: calc(18px + var(--giu)) }
+@media (orientation: landscape) { .leva:not([data-leva=tocco]):has(#cuboBox.su) #nomePista { left: auto; translate: none; right: calc(clamp(92px, 24vmin, 200px) + 28px + var(--dx, 0px)) } }
 .leva #cuboBox { --l: clamp(74px, 20vmin, 132px); top: auto; right: calc(14px + var(--dx)); bottom: calc(clamp(62px, 17vmin, 96px) * 3.62 + 30px + var(--giu)) } .leva #cuboBox :is(.fig, b) { display: none } .leva.data-leva #cuboBox { bottom: 30px } .leva:not([data-leva=tocco]) #cuboBox { bottom: calc(24px + var(--giu)) }
 .leva #cuboBox::after { content: none } #cuboBox .segno { display: none } .leva:not([data-leva=tocco]) #cuboBox .segno { display: inline-grid; margin-top: 4px; font-size: 26px }
 .leva #trickCarta .segno { font-size: 1.1em } .leva #trickCarta small .ico { width: 1.7em; height: 1.7em; color: var(--oro) }
