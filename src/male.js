@@ -41,11 +41,17 @@ export function posaMale(p, d, dt) {
   const M = d.male; if (!M) return p
   const vuole = d.caduta || d.aria || d.trick || p.tiene ? 0 : 1 - (p.uovo ?? 0); M.k += (vuole - M.k) * (1 - Math.exp(-dt * 3)); if (M.k < 0.01 || !p.braccia) return p
   const lento = 1 - 0.45 * liscio(6, 15, d.v ?? 0); M.fase += dt * (1.1 + 1.6 * liscio(0.4, 5, d.v ?? 0) + 0.9 * M.affanno); const e = Math.sin(M.fase * 2.4), k = M.k, S = (x) => liscio(0.12, 0.7, x) * k
-  // la gamba: il peso va sull'altra, da fermi il piede si alza appena, e a ogni appoggio il corpo cede
-  const gs = S(M.gambaS), gd = S(M.gambaD), g = Math.max(gs, gd) * lento, l = gs > gd ? -1 : 1
-  if (g > 0.01) { const appoggia = Math.max(0, e); p[l < 0 ? 'alzaS' : 'alzaD'] = Math.max(p[l < 0 ? 'alzaS' : 'alzaD'] ?? 0, g * 0.07 * (1 - liscio(1.2, 4, d.v ?? 0))); p.angolazione = (p.angolazione ?? 0) - l * 7 * g; p.rollio = (p.rollio ?? 0) - l * g * (2 + 3.5 * appoggia); p.piega = Math.min(105, p.piega + g * (5 + 9 * appoggia)); p.bustoAvanti = Math.min(84, (p.bustoAvanti ?? 27) + 6 * g) }
+  // la gamba: il peso va sull'altra e il piede che fa male sta alzato e un po' avanti, con la mano sulla coscia; muovendosi lo si appoggia un attimo e il corpo cede.
+  // In curva cede quando la gamba che fa male è quella esterna, che porta il peso.
+  const v = d.v ?? 0, tavola = d.attrezzo === 'tavola', gs = S(M.gambaS), gd = S(M.gambaD), g = tavola ? 0 : Math.max(gs, gd) * lento, l = gs > gd ? -1 : 1
+  if (g > 0.01) {
+    const n = l < 0 ? 'S' : 'D', piano = 1 - liscio(3.5, 8, v), passo = Math.max(0, e) ** 0.6, curva = liscio(8, 34, -l * (d.spigolo ?? 0)) * liscio(3, 7, v), cede = passo * (0.35 + 0.65 * liscio(0.6, 2.5, v)) * piano + curva * (0.75 + 0.25 * Math.sin(M.fase * 9)), su = g * (0.05 + 0.1 * piano) * (1 - (0.55 + 0.45 * liscio(0.6, 2.5, v)) * passo) * (1 - curva), i = l < 0 ? 0 : 1
+    p['alza' + n] = Math.max(p['alza' + n] ?? 0, su); const P = [...(p.passi ?? [0, 0])]; P[i] += g * 0.1 * piano; p.passi = P
+    p.angolazione = (p.angolazione ?? 0) - l * g * (9 + 7 * cede); p.rollio = (p.rollio ?? 0) - l * g * (3.5 + 3 * cede); p.piega = Math.min(105, p.piega + g * (9 + 20 * cede)); p.bustoAvanti = Math.min(84, (p.bustoAvanti ?? 27) + g * (9 + 9 * cede)); p.testaS = (p.testaS ?? 0) - g * (6 + 8 * cede)
+    const w = g * piano * (1 - S(l < 0 ? M.braccioS : M.braccioD)) * (1 - (p.spinge ?? 0)); if (w > 0.01) { p.braccia = { ...p.braccia }; verso(p, 'sopra' + n, [l * 0.34, -0.9, 0.2], w); verso(p, 'sotto' + n, [-l * 0.34, -0.72, 0.6], w) }
+  }
   // il braccio al petto, l'altra mano che lo regge; oppure la mano sul fianco
-  const bs = S(M.braccioS), bd = S(M.braccioD), b = Math.max(bs, bd), f = S(M.busto) * (1 - b); p.braccia = { ...p.braccia }
+  const bs = S(M.braccioS), bd = S(M.braccioD), b = tavola ? 0 : Math.max(bs, bd), f = tavola ? 0 : S(M.busto) * (1 - b); if (!tavola) p.braccia = { ...p.braccia } // con la tavola il corpo è di fianco: ci pensa acciacchi() di tavola-cade.js
   const piega = (i, q) => { const n = i < 0 ? 'S' : 'D'; verso(p, 'sopra' + n, [i * 0.16, -0.96, 0.16], q); verso(p, 'sotto' + n, [-i * 0.72, 0.2 + 0.04 * e, 0.66], q) }
   if (b > 0.01) { const i = bs > bd ? -1 : 1, regge = liscio(0.35, 0.8, b) * lento * (1 - liscio(3, 9, d.v ?? 0)); piega(i, b * 0.92); const n = i < 0 ? 'D' : 'S'; verso(p, 'sopra' + n, [-i * 0.04, -0.88, 0.46], regge); verso(p, 'sotto' + n, [i * 0.86, -0.06, 0.5], regge); p.giroSpalle = (p.giroSpalle ?? 0) - i * 8 * b; p.angolazione = (p.angolazione ?? 0) + i * 4 * b }
   if (f > 0.01) { const i = M.lato, n = i < 0 ? 'S' : 'D', q = f * lento; verso(p, 'sopra' + n, [i * 0.5, -0.82, -0.26], q); verso(p, 'sotto' + n, [-i * 0.72, -0.42, 0.54], q); p.angolazione = (p.angolazione ?? 0) + i * 9 * f; p.bustoAvanti = Math.min(84, (p.bustoAvanti ?? 27) + 11 * f) }
