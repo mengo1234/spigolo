@@ -1,6 +1,6 @@
 # Spigolo · Animazioni
 
-20 valutazioni su 258 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
+33 valutazioni su 258 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
 
 Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine.mjs`. Rigenerare con `node strumenti/censimento-animazioni.mjs`.
 
@@ -12,7 +12,7 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 |---|---:|---:|---|
 | fisa | — | — | Da riprendere |
 | scigrappa | — | — | Da riprendere |
-| soccorre | — | — | Da riprendere |
+| soccorre | 4 | 7 | [Fotogrammi](../prove/fogli/animazioni-gesti-1.jpg) · In ginocchio su una gamba sola, scuote la spalla e chiama aiuto. Da rivedere accanto a chi è a terra. |
 | giu | — | — | Da riprendere |
 | sta | — | — | Da riprendere |
 | balla | 6 | 8 | [Fotogrammi](../prove/fogli/codex-npc-balla.jpg) · Un appoggio durante i passi a terra. Restano da rivedere le svolte vicino agli altri ballerini. |
@@ -24,8 +24,8 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | cammina | — | — | Da riprendere |
 | trenino | — | — | Da riprendere |
 | abbraccio | — | — | Da riprendere |
-| dj | — | — | Da riprendere |
-| male | — | — | Da riprendere |
+| dj | 5 | 7 | [Fotogrammi](../prove/fogli/animazioni-gesti-2.jpg) · Una mano sulla cuffia, poi saluta la pista. Senza banco davanti la mano bassa resta sospesa. |
+| male | 5 | 7 | [Fotogrammi](../prove/fogli/animazioni-gesti-2.jpg) · La mano resta fuori dalla giacca e l'altra si appoggia alla coscia. |
 | selfie | 4 | 8 | [Fotogrammi](../prove/fogli/codex-npc-selfie.jpg) · La coppia prepara la posa, scatta e si china sul telefono. Da rifinire la presa del pollice. |
 | fuma | — | — | Da riprendere |
 | scalda | — | — | Da riprendere |
@@ -37,7 +37,7 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | corre | 5 | 8 | [Fotogrammi](../prove/fogli/codex-corsa.jpg) · Due raggi di curva con il busto e le braccia ricavati da Kimodo. Verificare la prima falcata in pendenza. |
 | accoglie | — | — | Da riprendere |
 | gioca | — | — | Da riprendere |
-| angelo | — | — | Da riprendere |
+| angelo | 3 | 8 | [Fotogrammi](../prove/fogli/animazioni-gesti-1.jpg) · Steso davvero, braccia e gambe spazzano la neve insieme. |
 | trema | — | — | Da riprendere |
 
 ## Sulla panca
@@ -49,8 +49,8 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | mangia | 3 | 8 | [Fotogrammi](../prove/fogli/codex-boccone.jpg) · La forchetta solleva un pezzetto di canederlo e lo porta alle labbra. La porzione si ripete senza esaurirsi. |
 | beve | — | — | Da riprendere |
 | parla | 5 | 8 | [Fotogrammi](../prove/fogli/codex-npc-mangia.jpg) · La cliente interrompe il gesto per bere dalla cannuccia. Controllare ancora la mano attorno al manico. |
-| canta | — | — | Da riprendere |
-| ride | — | — | Da riprendere |
+| canta | 4 | 7 | [Fotogrammi](../prove/fogli/animazioni-balli.jpg) · Dondola con la panca e picchietta il tempo. La gonna si apre ancora sulle gambe. |
+| ride | 4 | 8 | [Fotogrammi](../prove/fogli/animazioni-gesti-2.jpg) · La risata arriva a ondate: batte sul tavolo, poi si tiene la pancia. |
 | dorme | — | — | Da riprendere |
 | scarponi | — | — | Da riprendere |
 
@@ -66,8 +66,8 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | battimani | — | — | Da riprendere |
 | dito | — | — | Da riprendere |
 | twist | — | — | Da riprendere |
-| chitarra | — | — | Da riprendere |
-| testate | — | — | Da riprendere |
+| chitarra | 3 | 8 | [Fotogrammi](../prove/fogli/animazioni-balli.jpg) · La mano pesta le corde a ogni battuta, il busto si china e si inarca. |
+| testate | 3 | 8 | [Fotogrammi](../prove/fogli/animazioni-balli.jpg) · Il busto va giù con la testa e le ginocchia lo seguono. |
 | spalle | — | — | Da riprendere |
 | nuoto | — | — | Da riprendere |
 
@@ -197,13 +197,13 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | spigolo | — | — | Da riprendere |
 | curva | — | — | Da riprendere |
 | uovo | — | — | Da riprendere |
-| spazzaneve | — | — | Da riprendere |
-| freno | — | — | Da riprendere |
+| spazzaneve | 4 | 8 | [Fotogrammi](../prove/fogli/animazioni-frenata-spazzaneve.jpg) · Code larghe, punte vicine che non si incrociano, ginocchia piegate. |
+| freno | 4 | 8 | [Fotogrammi](../prove/fogli/animazioni-frenata-spazzaneve.jpg) · Bacino verso monte, petto a valle, ginocchia che molleggiano. Da provare sul telefono a velocità alta. |
 | pattinata | — | — | Da riprendere |
 | spinta | — | — | Da riprendere |
-| stacco | — | — | Da riprendere |
-| volo | — | — | Da riprendere |
-| atterraggio | — | — | Da riprendere |
+| stacco | 4 | 8 | [Fotogrammi](../prove/fogli/animazioni-salto.jpg) · Il corpo si distende quando lascia il dosso. |
+| volo | 3 | 8 | [Fotogrammi](../prove/fogli/animazioni-salto.jpg) · Le gambe si raccolgono e tornano a cercare la neve prima di toccare. |
+| atterraggio | 5 | 8 | [Fotogrammi](../prove/fogli/animazioni-salto.jpg) · Arriva a gambe lunghe e ammortizza. |
 | sbilanciamento | — | — | Da riprendere |
 | recupero | — | — | Da riprendere |
 | sgancio | — | — | Da riprendere |

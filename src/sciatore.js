@@ -240,7 +240,7 @@ export class Sciatore {
     const tib = (3 + piega * 0.33) * R, cos = piega * R - tib
     const h = TIBIA * Math.cos(tib) + COSCIA * Math.cos(cos) - 0.035 * (p.uovo ?? 0), dietro = -TIBIA * Math.sin(tib) + COSCIA * Math.sin(cos) - limita((p.avanti ?? 0) / 100, -0.35, 0.2) * 0.87
     const spazza = limita(p.spazza ?? 0, 0, 1), apre = limita(p.apre ?? 0, 0, 1), tira = 0.27 * limita(p.raccolta ?? 0, 0, 1), alza = [limita(p.alzaS ?? 0, 0, 0.45), limita(p.alzaD ?? 0, 0, 0.45)] // spazzaneve e piede alzato
-    const cav = [0, 1].map((i) => { const l = i ? 1 : -1, interno = l === lato; return V(l * (b + 0.17 * spazza + 0.27 * apre + (p.larghi?.[i] ?? 0)), SUOLA + alza[i] + tira, (interno ? -0.07 : 0.03) * Math.min(1, Math.abs(e) / 35) - (p.passi?.[i] ?? 0)) }) // passi: i piedi avanti e indietro di chi cammina (salita.js)
+    const cav = [0, 1].map((i) => { const l = i ? 1 : -1, interno = l === lato; return V(l * (b + 0.24 * spazza + 0.27 * apre + (p.larghi?.[i] ?? 0)), SUOLA + alza[i] + tira, (interno ? -0.07 : 0.03) * Math.min(1, Math.abs(e) / 35) - (p.passi?.[i] ?? 0)) }) // passi: i piedi avanti e indietro di chi cammina (salita.js)
     // Passo pattinato: ogni gamba posa stretta, scivola aprendosi, spinge distesa sulla lamina interna, poi si alza e torna sotto.
     const N = p.pattina, passo = [0, 1].map((i) => { const q = N?.quanto ?? 0; if (!q) return null; const u = N.fase - (i ? 0 : Math.PI), su = Math.max(0, -Math.sin(u)); return { su: 0.15 * q * su, fuori: q * (0.09 - 0.15 * Math.cos(u)), dietro: q * (0.1 - 0.1 * Math.cos(u - 0.45)), apri: q * (0.27 - 0.1 * su), lamina: q * 0.26 * Math.max(0, Math.sin(u) * 0.35 - Math.cos(u) * 0.8) * (1 - su) } })
     if (N) for (const i of [0, 1]) { cav[i].x += (i ? 1 : -1) * passo[i].fuori; cav[i].z += passo[i].dietro; alza[i] += passo[i].su; cav[i].y += passo[i].su }
@@ -258,7 +258,7 @@ export class Sciatore {
     const convergenze = [0, 1].map((i) => {
       const st = cav[i], verso = i ? 1 : -1
       // Spazzaneve: punte vicine, code larghe e sci sulle lamine interne. Le punte restano a una spanna, senza incrociarsi.
-      const conv = verso * Math.asin(limita((Math.abs(st.x) - 0.06) / 0.9, 0, 0.36)) * spazza * (1 - k), giu = Math.asin(limita(alza[i] * 0.55, 0, 0.22))
+      const conv = verso * Math.asin(limita((Math.abs(st.x) - 0.115) / 0.98, 0, 0.36)) * spazza * (1 - k), giu = Math.asin(limita(alza[i] * 0.55, 0, 0.22))
       const P = this.piedi[i]; P.rotation.set(-giu + 0.12 * apre * (i ? 1 : 0.6), conv - verso * (0.3 * apre + (passo[i]?.apri ?? 0)), -e * R * (i === (lato > 0 ? 1 : 0) ? 0.94 : 1) + verso * (0.17 * spazza + 0.36 * apre + (passo[i]?.lamina ?? 0)))
       const scarico = limita(Math.max(alza[i] * 12, tira * 9, apre * 3), 0, 1); this.attrezzi.piega(P, P.rotation.z, limita(p.fresca ?? 0, 0, 1), scarico, 1 - k)
       P.position.set(st.x - Math.sin(conv) * TALLONE, this.attrezzi.spigolo(P.rotation.z) + alza[i] + tira - SUOLA_SCI * (p.scalzo ?? 0), st.z - Math.cos(conv) * TALLONE)

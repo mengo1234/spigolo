@@ -18,5 +18,18 @@
   "Giocatore/trasporto sci":{"prima":3,"dopo":8,"foglio":"codex-presa-sci.jpg","nota":"La mano raccoglie gli sci e li porta fino alla spalla. Restano da controllare i freni."},
   "Giocatore/presa dei bastoni":{"prima":4,"dopo":8,"foglio":"codex-presa-bastoni.jpg","nota":"Presa sul manico e bastoni fuori dal fianco nella spinta e a uovo."},
   "NPC al rifugio/corre":{"prima":5,"dopo":8,"foglio":"codex-corsa.jpg","nota":"Due raggi di curva con il busto e le braccia ricavati da Kimodo. Verificare la prima falcata in pendenza."},
-  "NPC al rifugio/parla":{"prima":5,"dopo":8,"foglio":"codex-contatti-conversazione.jpg","nota":"Mani e maniche superano il bordo del tavolo quando il personaggio si alza per parlare."}
+  "NPC al rifugio/parla":{"prima":5,"dopo":8,"foglio":"codex-contatti-conversazione.jpg","nota":"Mani e maniche superano il bordo del tavolo quando il personaggio si alza per parlare."},
+  "NPC al rifugio/soccorre":{"prima":4,"dopo":7,"foglio":"animazioni-gesti-1.jpg","nota":"In ginocchio su una gamba sola, scuote la spalla e chiama aiuto. Da rivedere accanto a chi è a terra."},
+  "NPC al rifugio/angelo":{"prima":3,"dopo":8,"foglio":"animazioni-gesti-1.jpg","nota":"Steso davvero, braccia e gambe spazzano la neve insieme."},
+  "NPC al rifugio/male":{"prima":5,"dopo":7,"foglio":"animazioni-gesti-2.jpg","nota":"La mano resta fuori dalla giacca e l'altra si appoggia alla coscia."},
+  "NPC al rifugio/dj":{"prima":5,"dopo":7,"foglio":"animazioni-gesti-2.jpg","nota":"Una mano sulla cuffia, poi saluta la pista. Senza banco davanti la mano bassa resta sospesa."},
+  "Sulla panca/ride":{"prima":4,"dopo":8,"foglio":"animazioni-gesti-2.jpg","nota":"La risata arriva a ondate: batte sul tavolo, poi si tiene la pancia."},
+  "Sulla panca/canta":{"prima":4,"dopo":7,"foglio":"animazioni-balli.jpg","nota":"Dondola con la panca e picchietta il tempo. La gonna si apre ancora sulle gambe."},
+  "Pista da ballo/chitarra":{"prima":3,"dopo":8,"foglio":"animazioni-balli.jpg","nota":"La mano pesta le corde a ogni battuta, il busto si china e si inarca."},
+  "Pista da ballo/testate":{"prima":3,"dopo":8,"foglio":"animazioni-balli.jpg","nota":"Il busto va giù con la testa e le ginocchia lo seguono."},
+  "Giocatore/spazzaneve":{"prima":4,"dopo":8,"foglio":"animazioni-frenata-spazzaneve.jpg","nota":"Code larghe, punte vicine che non si incrociano, ginocchia piegate."},
+  "Giocatore/freno":{"prima":4,"dopo":8,"foglio":"animazioni-frenata-spazzaneve.jpg","nota":"Bacino verso monte, petto a valle, ginocchia che molleggiano. Da provare sul telefono a velocità alta."},
+  "Giocatore/stacco":{"prima":4,"dopo":8,"foglio":"animazioni-salto.jpg","nota":"Il corpo si distende quando lascia il dosso."},
+  "Giocatore/volo":{"prima":3,"dopo":8,"foglio":"animazioni-salto.jpg","nota":"Le gambe si raccolgono e tornano a cercare la neve prima di toccare."},
+  "Giocatore/atterraggio":{"prima":5,"dopo":8,"foglio":"animazioni-salto.jpg","nota":"Arriva a gambe lunghe e ammortizza."}
 }
