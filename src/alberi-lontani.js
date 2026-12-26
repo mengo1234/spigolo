@@ -69,11 +69,10 @@ export function materialeLontano(foto, u, { SOGLIE, ARIA: VELO, LUCE, PUNTINI, T
           lato_=smoothstep(.5-.3*max(cala_,.02),.5+.3*max(cala_,.02),vLato.z); vec2 q=vec2(p.x/${f(CHI.largo)}+.5,(p.y+${f(CHI.giu)})/${f(CHI.alto)}); if(q.x<.01 || q.x>.99 || q.y<.004 || q.y>.996) discard;
           vec2 g=vec2(vDove.x/${f(CHI.largo)},vDove.y/${f(CHI.alto)})/vec2(${TIPI}.,${LATI}.); dx_=dFdx(g); dy_=dFdy(g); // le pendenze lisce: ai bordi delle foto niente righe
           doveA_=(vec2(vMapUv.x,vLato.x)+q)/vec2(${TIPI}.,${LATI}.); doveB_=(vec2(vMapUv.x,vLato.y)+q)/vec2(${TIPI}.,${LATI}.);
-          if(!fine_ && vLato.z>.5) doveA_=doveB_; // lontano basta il lato più vicino
-          vec4 t=fine_ ? textureGrad(map,doveA_,dx_,dy_) : texture2D(map,doveA_); if(fine_) t=mix(t,textureGrad(map,doveB_,dx_,dy_),lato_); if(t.a<.12) discard; diffuseColor=vec4(t.rgb/max(t.a,.02)*vTinta*mix(1.,uLungi,vLungi),t.a*(1.+.22*max(0.,log2(max(length(dx_*uCarta),length(dy_*uCarta)))))); }`)
+          if(lato_>.5){ vec2 c_=doveA_; doveA_=doveB_; doveB_=c_; lato_=1.-lato_; } vec4 t=texture2D(map,doveA_); if(fine_ && lato_>.02) t=mix(t,texture2D(map,doveB_),lato_); if(t.a<.12) discard; diffuseColor=vec4(t.rgb/max(t.a,.02)*vTinta*mix(1.,uLungi,vLungi),t.a*(1.+.22*max(0.,log2(max(length(dx_*uCarta),length(dy_*uCarta)))))); }`)
       .replace('uniform sampler2D uNorm;', 'uniform sampler2D uNorm; uniform vec2 uCarta; uniform float uLungi;')
       .replace('#include <normal_fragment_maps>', `
-        { vec4 t=vLungi<.2 ? textureGrad(uNorm,doveA_,dx_,dy_) : texture2D(uNorm,doveA_); if(vLungi<.2) t=mix(t,textureGrad(uNorm,doveB_,dx_,dy_),lato_); vec3 nb=t.rgb/max(t.a,.02)*2.-1.; normal=normalize((viewMatrix*vec4(vDestra*nb.x+vec3(0.,nb.y,0.)+vVerso*nb.z,0.)).xyz); }`)
+        { vec4 t=texture2D(uNorm,doveA_); vec3 nb=t.rgb/max(t.a,.02)*2.-1.; normal=normalize((viewMatrix*vec4(vDestra*nb.x+vec3(0.,nb.y,0.)+vVerso*nb.z,0.)).xyz); }`)
   }
   u.uLarghi = { value: foto.larghi }; u.uCarta = { value: new THREE.Vector2(foto.L * TIPI, foto.H * LATI) }; u.uLungi = { value: 0.42 } // da lontano fra un ramo e l'altro si vede il buio: il bosco si scurisce piano, in centinaia di metri
  ; m.customProgramCacheKey = () => 'lontani8'

@@ -9,7 +9,7 @@ import { trame } from '../src/sostanze.js'
 import { NATURA } from '../src/natura.js'
 import { LIVELLI } from '../src/qualita.js'
 const livello = new URLSearchParams(location.search).get('livello') ?? 'alta', L = (Array.isArray(LIVELLI) ? LIVELLI.find((l) => l.nome === livello) : LIVELLI?.[livello]) ?? {}; Object.assign(NATURA, L.natura ?? {}, { vento: 0 })
-const { Bosco } = await import('../src/alberi.js')
+const { Bosco, ARIA_BOSCO } = await import('../src/alberi.js'); window.ARIA = ARIA_BOSCO
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76
 const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(40, 1, 0.1, 3000)
 const T = new Banco(2, () => 0); T.con('#e4eaf4', 'neve'); T.griglia(2, 2, (u, v) => [(u - 0.5) * 3000, 0, (v - 0.5) * 3000], { metri: [3000, 3000], rovescia: true }); s.add(T.maglia(false)); trame(); await trame().userData.pronto
