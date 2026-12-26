@@ -7,6 +7,8 @@ import * as THREE from 'three'
 import { scalaRifugio } from './scale-rifugi.js'
 import { slittaDiLegno } from './slitta-legno.js'
 import { piantato, lasciati } from './attrezzi-gente.js'
+import { cavallettoSci, appoggioCoppia } from './cavalletto-sci.js'
+import { pieghevoli } from './pieghevoli.js'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { caso, TAVOLE, STRATI, METRI, ritaglio } from './disegni-misure.js'
 
@@ -657,13 +659,12 @@ export function tavolo(C, M, { x, z, y = 0.57, giro = 0, tipo = 'pesante', m = M
       C.tondo([0, 0.73, 0], [0, 0.77, 0], 0.48, M.bianco, 14); C.tondo([0, 0, 0], [0, 0.73, 0], 0.04, M.ferro, 6)
       for (const a of [0.4, 2.5, 4.6]) C.entro(Math.sin(a) * 0.85, 0, Math.cos(a) * 0.85, a, () => { C.scatola(0.46, 0.07, 0.44, M.vimini, 0, 0.44, 0); C.scatola(0.46, 0.45, 0.05, M.vimini, 0, 0.72, 0.2); for (const u of [-0.19, 0.19]) for (const v of [-0.18, 0.18]) C.scatola(0.04, 0.42, 0.04, M.ferro, u, 0.21, v); if (caso(seme + a * 3.3) < gente) C.persona(0, 0, 0, Math.floor(seme * 7 + a * 3), true, PI) })
     } else {
-      const birra = tipo === 'birra', L = birra ? 2.2 : 2.0, P = birra ? 0.52 : 0.82, t = birra ? 0.035 : 0.065, d = birra ? 0.55 : 0.78, gm = birra ? M.verde : { ...m, neve: 0.1 }, top = birra ? M.arancioP : m
+      const birra = tipo === 'birra', L = birra ? 2.2 : 2.0, P = birra ? 0.52 : 0.82, t = birra ? 0.035 : 0.065, d = birra ? 0.55 : 0.78, gm = { ...m, neve: 0.1 }
       C.mobile('tavolo', { L, P, birra }); for (const s of panche === 2 ? [-1, 1] : [panche]) C.entro(0, 0, s * (birra ? d : d + 0.06), 0, () => C.mobile('panca', { L, birra }))
-      const ul = L / 2 - 0.28; tavole(C, M, top, L, 0.75, t, -P / 2, P / 2, birra ? 3 : 5, seme, birra ? [-0.45, 0.45] : [-ul, ul])
-      if (birra) { // il tavolo da festa: gambe di ferro che si ripiegano, col puntone e la cerniera
-        for (const l of [-1, 1]) { const u = l * ul; for (const s of [-1, 1]) { C.tocca(u, s * 0.22, 0.02, 0.02, { sfuma: 0.07 }); C.asta([u, 0, s * 0.22], [u, 0.725, s * 0.17], 0.035, 0.035, gm); C.asta([u, 0.4, s * 0.19], [u - l * 0.34, 0.715, s * 0.13], 0.006, 0.026, gm) } C.asta([u, 0.3, -0.2], [u, 0.3, 0.2], 0.03, 0.03, gm); C.asta([u, 0.722, -0.23], [u, 0.722, 0.23], 0.045, 0.02, gm); C.asta([u - l * 0.34, 0.722, -0.2], [u - l * 0.34, 0.722, 0.2], 0.05, 0.016, gm) }
-        for (const s of panche === 2 ? [-1, 1] : [panche]) { tavole(C, M, top, L, 0.45, 0.032, s * d - 0.125, s * d + 0.125, 2, seme + s, [-0.45, 0.45]); for (const l of [-1, 1]) { const u = l * (L / 2 - 0.3); for (const q of [-1, 1]) { C.tocca(u, s * d + q * 0.11, 0.015, 0.015, { sfuma: 0.06 }); C.asta([u, 0, s * d + q * 0.11], [u, 0.43, s * d + q * 0.08], 0.03, 0.03, gm); C.asta([u, 0.24, s * d + q * 0.09], [u - l * 0.22, 0.425, s * d + q * 0.06], 0.006, 0.022, gm) } C.asta([u, 0.16, s * d - 0.1], [u, 0.16, s * d + 0.1], 0.025, 0.025, gm); C.asta([u, 0.427, s * d - 0.11], [u, 0.427, s * d + 0.11], 0.04, 0.016, gm) } }
-      } else {
+      if (birra) pieghevoli(C, M, L, P, d, t, panche, seme, testa, borchia)
+      else {
+        const ul = L / 2 - 0.28
+        tavole(C, M, m, L, 0.75, t, -P / 2, P / 2, 5, seme, [-ul, ul])
         for (const l of [-1, 1]) cavalletto(C, M, gm, l * ul, l, P); C.smussa([-ul - 0.16, 0.315, 0], [ul + 0.16, 0.315, 0], 0.042, 0.11, gm, 0.006); C.asta([0, 0.695, -P / 2 + 0.08], [0, 0.695, P / 2 - 0.08], 0.07, 0.04, gm)
         for (const s of panche === 2 ? [-1, 1] : [panche]) pancone(C, M, m, L, s, { seme: seme + s * 2.3, z: s * d })
       }
@@ -715,7 +716,14 @@ export function sciPiantati(C, M, x, z, quanti, passo = 0.4, seme = 1, y = -0.05
 }
 /** Rastrelliera di tronchi con gli sci appoggiati. */
 export function rastrelliera(C, M, x, z, L = 4, seme = 3, giro = 0) {
-  C.entro(x, 0, z, giro, () => C.in(2, () => { C.mobile('rastrelliera', { L }); for (const l of [-1, 1]) for (const s of [-1, 1]) C.piede(l * L / 2, s * 0.42, 0.06); for (const l of [-1, 1]) for (const s of [-1, 1]) C.tondo([l * L / 2, -0.2, s * 0.45], [l * L / 2, 1.05, s * 0.03], 0.06, M.vecchio, 6); C.tondo([-L / 2 - 0.25, 0.98, 0], [L / 2 + 0.25, 0.98, 0], 0.065, M.vecchio, 7); for (let u = -L / 2 + 0.25, k = 0; u < L / 2 - 0.2; u += 0.31, k++) { if (caso(k * 5 + seme) > 0.8) continue; C.sci(k + seme * 7, u, -0.04, 0.46, { indietro: 0.38, fianco: (caso(k * 7 + seme) - 0.5) * 0.08 }) } }))
+  C.entro(x, 0, z, giro, () => C.in(2, () => {
+    cavallettoSci(C, M, L, seme)
+    for (let u = -L / 2 + 0.25, k = 0; u < L / 2 - 0.2; u += 0.31, k++) {
+      if (caso(k * 5 + seme) > 0.8) continue
+      const n = k + seme * 7, [y, fondo, posa] = appoggioCoppia(lasciati(n).id)
+      C.sci(n, u, y, fondo, { ...posa, fianco: (caso(k * 7 + seme) - 0.5) * 0.08 })
+    }
+  }))
 }
 /** Bandiera sull'asta: il telo lo muove il vento nello shader (u va dall'asta alla punta). */
 export function bandiera(C, M, x, z, h = 7, colori = [M.bianco, M.rosso], y = 0) {

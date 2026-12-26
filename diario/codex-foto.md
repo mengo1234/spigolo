@@ -6,6 +6,68 @@ Confronti del gioco e dei modelli, preparati durante i lavori di Codex e degli a
 
 ## Atleti e soccorso
 
+### Lo scarpone giallo in pista
+
+WebGL in Ultra. Stesso atleta 6, stesso obiettivo a 1,54 m, azimut di −39°. A sinistra la versione della foto precedente a `beaa8a0`, a destra il ramo di prova a `419984d` con i collegamenti di gusci-pista, giacche-colori e morbidi-pista in memoria. Sulla prima maglia ci sono 83.594 triangoli. La foto mostra una versione in verifica.
+
+[![Ganci, punta e battistrada in pista](../prove/fogli/codex-scarponi-gialli-pista.jpg)](../prove/fogli/codex-scarponi-gialli-pista.jpg)
+
+[Figura vicina e sagoma di riserva ingrandita a 16 m](../prove/fogli/codex-scarponi-in-pista.jpg). La parte bassa forza il modello che subentra quando si esauriscono i posti in alta definizione. Restano evidenti gli spigoli al ginocchio e il riflesso uniforme del guscio.
+
+### Gli scarponi di chi gioca
+
+Queste foto usano WebGL e i materiali del gioco. Il modello di partenza è a sinistra, il nuovo è a destra. Nel primo riquadro di ogni coppia si vede anche lo scarpone esposto senza pantalone. La ghetta nera appartiene alla tuta e ora compare solo quando lo si indossa.
+
+[![Attrezzatura da sci, modello intero e meccanismi](../prove/fogli/codex-scarponi-sci-webgl.jpg)](../prove/fogli/codex-scarponi-sci-webgl.jpg)
+
+[![Tomaia, linguetta e occhielli della tavola](../prove/fogli/codex-scarponi-tavola-webgl.jpg)](../prove/fogli/codex-scarponi-tavola-webgl.jpg)
+
+[Regolazione a cavo e apertura](../prove/fogli/codex-scarponi-regolazione-webgl.jpg) · [Dettaglio medio in WebGL](../prove/fogli/codex-scarponi-medio-webgl.jpg)
+
+#### Dieci modelli a tre distanze
+
+[Cinque scarponi da sci](../prove/fogli/codex-scarponi-s-distanze.jpg) · [Cinque scarponi da tavola](../prove/fogli/codex-scarponi-m-distanze.jpg)
+
+Le tre colonne mantengono lo stesso asse di ripresa a 72 cm, 3 m e 9 m. Campo verticale di 32° a sinistra e 46° nelle altre due. Le proiezioni sulla CPU isolano la geometria dei livelli 0, 1 e 2 con luce semplice. Si possono ripetere anche in WebGL con `DISTANZE=1 PORTA=5420 node prove/scarponi-giocatore-studio.mjs`.
+
+#### Controlli geometrici
+
+A sinistra la base, a destra il nuovo modello. Studio della geometria con luce semplificata, senza neve né riflessi del paesaggio. La terza coppia di viste serve a controllare cosa resta a dettaglio medio.
+
+[![Leve e guscio dello scarpone da sci](../prove/fogli/codex-giocatore-scarponi-sci.jpg)](../prove/fogli/codex-giocatore-scarponi-sci.jpg)
+
+[![Lacci e rotelle dello scarpone da tavola](../prove/fogli/codex-giocatore-scarponi-tavola.jpg)](../prove/fogli/codex-giocatore-scarponi-tavola.jpg)
+
+[Livello medio](../prove/fogli/codex-giocatore-scarponi-medio.jpg) · [Misure e comandi di prova](codex-scarponi-giocatore.md)
+
+### Scarpone da sci degli altri atleti
+
+Confronto ravvicinato sulla maglia 3D del gioco. A sinistra lo scarpone di partenza a `6a94888`, a destra il prototipo di `codex/scafo-vicino`. La prova usa Blender Cycles a luce radente, con materiali di studio e pantalone escluso per vedere il gambetto. Nel browser sono ancora da verificare la luce del pendio, la copertura della ghetta e il passaggio al modello più lontano.
+
+[![Patta, ganci, perni e battistrada](../prove/fogli/codex-scafo-giallo.jpg)](../prove/fogli/codex-scafo-giallo.jpg)
+
+### Ginocchia in pista
+
+Riprese WebGL in Ultra. A sinistra la base `6a94888`, a destra il lavoro riunito a `beaa8a0`. Sopra si vede il modello vicino a 1,54 m, sotto la sagoma leggera a 16 m ingrandita cambiando il campo della camera. Cambiano taglio di coscia e polpaccio, volume attorno al ginocchio e rinforzi. Restano da migliorare le pieghe sul retro e la continuità delle tinte degli scarponi fra i livelli.
+
+[![Ginocchia e raccordo fra scarpa e pantalone in posizione raccolta](../prove/fogli/codex-gambe-dettaglio.jpg)](../prove/fogli/codex-gambe-dettaglio.jpg)
+
+Tre sciatori con la stessa luce e la stessa camera per ogni coppia. [Da vicino](../prove/fogli/codex-gambe-pista-0.jpg) · [A 16 metri](../prove/fogli/codex-gambe-pista-1.jpg) · [Sagome a 16 metri](../prove/fogli/codex-gambe-pista-2.jpg)
+
+### Sci e snowboard a piedi
+
+Prima a sinistra, dopo a destra. In fresca con scarponi da sci, in fresca con scarponi da snowboard e sulla battuta. Il giocatore è alla stessa fase del passo nelle due colonne. [Come ripetere la prova](codex-passo-scarponi.md).
+
+[![Passo e recupero della punta](../prove/fogli/codex-passo-scarponi.jpg)](../prove/fogli/codex-passo-scarponi.jpg)
+
+### Mani in fila
+
+Prima a sinistra, dopo a destra. Sono proiezioni di controllo delle geometrie di gioco, con illuminazione semplificata. Guardare l’incavo tra indice e pollice e il punto dove esce il bastoncino sotto il mignolo. I materiali in partita vanno valutati con le foto WebGL.
+
+[![Tre prese delle sagome in fila](../prove/fogli/codex-guanti-profilo.jpg)](../prove/fogli/codex-guanti-profilo.jpg)
+
+### Divise e tessuti
+
 Le scene di soccorso e la camminata sono state riprese da Claude sulla sua consegna. Sono il riferimento per il confronto con le nuove divise e la forma dei pantaloni.
 
 [![Carabinieri e soccorso sulle piste](../prove/fogli/soccorsi-e-ronda.jpg)](../prove/fogli/soccorsi-e-ronda.jpg)

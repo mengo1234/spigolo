@@ -1,5 +1,5 @@
-// Pantaloni delle sagome. Un profilo per taglio, a parità di vertici,
-// cuciture e pesi delle pose di folla.js. Le misure sono in metri.
+// Pantaloni delle sagome. Un profilo per taglio, con topologia costante
+// e cuciture coerenti fra le pose di folla.js. Le misure sono in metri.
 import { Vector3 } from 'three'
 const V = (x,y,z) => new Vector3(x,y,z)
 const sat = x => Math.max(0, Math.min(1,x))
@@ -15,10 +15,10 @@ const misure = [
 ]
 const tagli = [
   [0,.1,.22,.34,.41,.46,.5,.55,.61,.72,.84,.92,.985,1],
-  [0,.15,.4,.5,.6,.84,.99,1],
-  [0,.45,.6,.99,1],
+  [0,.15,.34,.41,.5,.55,.61,.72,.84,.92,.99,1],
+  [0,.34,.48,.55,.64,.99,1],
 ]
-const lati = [10,6,4]
+const lati = [12,8,6]
 const campioni = tagli.map((quote,l) => Array.from({length:lati[l]+1},(_,j)=>{
   const a = -Math.PI/2 + j/lati[l]*Math.PI*2
   return [Math.cos(a),-Math.sin(a)]
@@ -30,7 +30,9 @@ export function pantalone(J,C,i,lod,tab) {
   const tibia=K.clone().sub(f.p).normalize()
   const su=V(0,1,0).applyQuaternion(f.q).lerp(tibia,C.tavola ? .92 : .65).normalize()
   const base=f.p.clone().add(V(0,0,-.015).applyQuaternion(f.q))
-  const orlo=base.clone().addScaledVector(su,.082)
+  // La cuffia entra nel pantalone anche davanti, sopra le chiusure.
+  // Sul retro la stoffa si appoggia più in basso e copre la scarpetta.
+  const orlo=base.clone().addScaledVector(su,C.tavola?.064:.058)
   const coscia=K.clone().sub(H), stinco=orlo.clone().sub(K)
   const alta=coscia.length(), bassa=stinco.length()
   coscia.normalize(); stinco.normalize()
@@ -53,8 +55,8 @@ export function pantalone(J,C,i,lod,tab) {
   const fianco=V().crossVectors(su,gambo)
   const taglio=tagli[lod]
   const sezioni=taglio.map(t=>{
-    // I due tagli più leggeri hanno un solo anello per il ginocchio.
-    const u=lod===1 && t===.5 ? .535 : lod===2 && t===.45 ? .51 : t
+    // Un anello alla rotula, con un raccordo sopra e uno sotto a ogni distanza.
+    const u=t
     const [a,b]=tab(misure,t===.99 ? .985 : u)
     const scala=1+(k-1)*(1-liscia((u-.75)/.25)*.60)
     const d=u<.55 ? (u-.55)*alta/.55 : (u-.55)*bassa/.45
@@ -81,15 +83,20 @@ export function pantalone(J,C,i,lod,tab) {
     }
     if(u===.72)rz+=.008*dietro
     if(u===.61 || u===.5)rz+=.004*fronte*piega
-    if(lod===1 && (u===.6 || u===.84)){rx+=.003; rz+=.004}
+    if(lod===1 && (u===.61 || u===.84)){rx+=.002; rz+=.003}
     if(u>.75 && u<1){
-      const arriccia=(u===.92 ? 1 : -.6)*(.002+.003*piega)*(.7+.3*esterno)
+      // Pieghe più ampie sullo scarponcino morbido. La piega laterale
+      // scende obliqua sul collo del piede e si richiude davanti.
+      const arriccia=(u===.92 ? 1 : -.6)*(.003+.004*piega)*(.78+.27*esterno)
+      const ampiezza=C.tavola?.006:.003
+      rx+=ampiezza
+      rz+=ampiezza+.003*fronte
       rx+=arriccia; rz+=arriccia
     }
     if(u===1){
       // La fodera rientra sotto la ghetta in tutti i livelli. Anche nel
       // rombo di quattro lati del modello remoto resta dentro la cuffia.
-      const k=lod===2 ? .69 : .86
+      const k=lod===2 ? .68 : .86
       return v.copy(orlo).addScaledVector(fianco,a*x*k).addScaledVector(gambo,b*z*k)
     }
     // Due raccordi quadratici: corto sulla rotula, lungo dietro. Con
@@ -114,6 +121,8 @@ export function pantalone(J,C,i,lod,tab) {
       .addScaledVector(d<0 ? coscia : stinco,sposta)
     if(u>.75) {
       const t=liscia((u-.75)/.23)
+      const rimbocco=(.010*b-.004*esterno)*t
+      v.addScaledVector(su,rimbocco)
       v.addScaledVector(su,(bassa-d)*t).addScaledVector(stinco,(bassa-d)*t)
         .addScaledVector(fianco,laterale*t).addScaledVector(asse,-laterale*t)
         .addScaledVector(gambo,prof*t).addScaledVector(dopo,-prof*t)
