@@ -31,5 +31,6 @@
   "Giocatore/freno":{"prima":4,"dopo":8,"foglio":"animazioni-frenata-spazzaneve.jpg","nota":"Bacino verso monte, petto a valle, ginocchia che molleggiano. Da provare sul telefono a velocità alta."},
   "Giocatore/stacco":{"prima":4,"dopo":8,"foglio":"animazioni-salto.jpg","nota":"Il corpo si distende quando lascia il dosso."},
   "Giocatore/volo":{"prima":3,"dopo":8,"foglio":"animazioni-salto.jpg","nota":"Le gambe si raccolgono e tornano a cercare la neve prima di toccare."},
-  "Giocatore/atterraggio":{"prima":5,"dopo":8,"foglio":"animazioni-salto.jpg","nota":"Arriva a gambe lunghe e ammortizza."}
+  "Giocatore/atterraggio":{"prima":5,"dopo":8,"foglio":"animazioni-salto.jpg","nota":"Arriva a gambe lunghe e ammortizza."},
+  "Scene con camera/arresto": { "prima": 4, "dopo": 8, "foglio": "animazioni-spalle-polsi.jpg", "nota": "Mani aperte, polsi dritti, bastoncini a terra, manette vere. Da provare su un telefono." }
 }

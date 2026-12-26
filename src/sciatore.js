@@ -12,6 +12,7 @@ import { ManiAddosso, carica as caricaMani, POLSO, PUGNO } from './mani-addosso.
 import { casco, occhiali } from './caschi.js'
 import { Zaino, ZAINI_DI } from './zaini.js'
 import { Attrezzatura, passoRigido } from './attrezzatura.js'
+import { manette } from './manette.js'
 import { SNODO_SCI as SNODO, SUOLA_SCI, PENDE_SCI } from './scarponi.js'
 const R = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const COSCIA = 0.44, TIBIA = 0.43, SUOLA = 0.13, TALLONE = 0.055 // la caviglia sta nel terzo posteriore dello scarpone
@@ -414,9 +415,10 @@ export class Sciatore {
         b.position.lerp(mira, via); b.position.y += 0.35 * Math.sin(Math.PI * via)
         b.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), S ? vec(S.d) : V(l * 0.45, 0, 1).normalize()), via)
       }
+      if (p.pollice?.[i]) this.libera(i, polso, v, p.pollice[i], b) // mano vuota: polso dritto, bastone per terra
       punte.push(b.position.clone().addScaledVector(V(0, -1, 0).applyQuaternion(b.quaternion), LUNGA))
     }
-    this.dita.passo(p.tempo)
+    this.dita.passo(p.tempo); if (p.manette || this.ferri) manette(this, p.manette)
   }
 
   /** La mano lascia il bastone (che resta appeso al polso per il lacciolo) e stringe l'arma. */
@@ -438,6 +440,13 @@ export class Sciatore {
     const o = p.dondolo?.[i], l = i ? 1 : -1, cima = polso.clone().add(V(l * 0.03, -0.15, 0.02)), giu = V(l * 0.12 + (o?.x ?? 0) * 0.7, -1, 0.34 + (o?.z ?? 0) * 0.7).normalize(), basso = (0.03 - cima.y) / LUNGA
     if (giu.y < basso) { const y = Math.max(-1, basso), f = Math.sqrt((1 - y * y) / Math.max(1e-4, giu.x * giu.x + giu.z * giu.z)); giu.set(giu.x * f, y, giu.z * f) }
     const b = this.bastoni[i]; b.position.lerp(cima, k); b.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), giu), k)
+  }
+
+  /** La mano senza niente dentro: dritta sull'avambraccio, col pollice verso `verso`. k quanto, cade: da quanti secondi ha lasciato il bastone. */
+  libera(i, polso, v, { verso, k = 1, cade = 0 }, b) {
+    const g = this.guanti[i], s = V(...verso), q = inPugno(s.addScaledVector(v, -s.dot(v)), v), l = i ? 1 : -1; this.dita.metti(i, polso, g.mano.quaternion.clone().slerp(q, k)); g.polso.quaternion.slerp(q, k); this.punti.manine[i].copy(g.mano.position)
+    if (!(cade > 0)) return; const u = Math.min(1, cade / 0.5), y = b.position.y; this.dita.lacci(i, false, false); b.position.lerp(V(l * 0.72, 0.045, -0.2 + 0.25 * i), u); b.position.y = y + (0.045 - y) * u * u
+    b.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), V(l * (0.35 + 0.2 * i), 0, 1).normalize()), u)
   }
 
   /** Mette guanto e bastone: il bastone segue il braccio (il polso si piega solo fin dove può) e non entra nella neve. */
