@@ -50,32 +50,6 @@ export function materiali(tipo) {
   return M
 }
 
-/** Un dito di guanto: tubo lungo i punti, con le falangi imbottite e strette alle nocche, polpastrello tondo.
- *  nocche: indici dei punti dove si piega. L'attributo cuci porta al colore dove sta ogni cucitura: (tipo, falange, fianco). */
-function dito(punti, r0, r1, nocche = [], n = 16, lati = 10) {
-  const c = new THREE.CatmullRomCurve3(punti.map((p) => new THREE.Vector3(...p)), false, 'centripetal'), f = c.computeFrenetFrames(n, false), pos = [], idx = [], cuci = []
-  const lunghe = c.getLengths((punti.length - 1) * 20), giunte = nocche.map((k) => lunghe[k * 20] / lunghe.at(-1))
-  for (let i = 0; i <= n + 3; i++) {
-    const t = Math.min(1, i / n), k = Math.max(0, i - n) / 3, j0 = Math.min(i, n), p = c.getPointAt(t), tg = c.getTangentAt(t); let segno = t, stretta = 0
-    if (giunte.length) { const q = [0, ...giunte, 1], h = Math.min(q.length - 2, q.findIndex((x, z) => t <= q[z + 1])); segno = h + (t - q[h]) / (q[h + 1] - q[h]); for (const g of giunte) stretta += Math.exp(-(((t - g) / 0.05) ** 2)) }
-    const r = (r0 + (r1 - r0) * t) * Math.cos(k * Math.PI / 2 * 0.98) * (giunte.length ? 1.05 - 0.13 * stretta : 1)
-    p.addScaledVector(tg, r1 * Math.sin(k * Math.PI / 2))
-    for (let j = 0; j <= lati; j++) {
-      const a = j / lati * Math.PI * 2, d = f.normals[j0].clone().multiplyScalar(Math.cos(a)).addScaledVector(f.binormals[j0], Math.sin(a)); pos.push(p.x + d.x * r, p.y + d.y * r, p.z + d.z * r)
-      cuci.push(giunte.length ? (d.x * p.x + d.z * p.z < -0.3 * Math.hypot(p.x, p.z) ? 2.5 : 2) : 0, segno, d.y)
-    }
-  }
-  for (let i = 0; i < n + 3; i++) for (let j = 0; j < lati; j++) { const q = i * (lati + 1) + j, w = q + lati + 1; idx.push(q, q + 1, w, w, q + 1, w + 1) }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals()
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.setAttribute('cuci', new THREE.Float32BufferAttribute(cuci, 3)); return g
-}
-/** Specchia una geometria (per la mano sinistra) senza rovesciarne le facce. */
-function specchiata(g) {
-  g = g.index ? g.toNonIndexed() : g; g.scale(-1, 1, 1)
-  for (const a of Object.values(g.attributes)) for (let i = 0; i < a.count; i += 3) for (let k = 0; k < a.itemSize; k++) { const t = a.getComponent(i + 1, k); a.setComponent(i + 1, k, a.getComponent(i + 2, k)); a.setComponent(i + 2, k, t) }
-  return g
-}
-
 /** Colore scritto sui vertici: pezzi di colori diversi diventano una maglia sola (una chiamata di disegno). */
 export function tinto(g, colore) {
   const n = g.attributes.position.count, a = new Float32Array(n * 3), c = new THREE.Color(colore)
@@ -113,92 +87,6 @@ material.clearcoat*=1.-neveQ;
     prima?.(q)
   }
   const chiave = prima ? 'neve-' + prima.name : 'neve'; mat.customProgramCacheKey = () => chiave; return mat
-}
-
-/** Le cuciture del guanto: teli, impunture, pieghe alle nocche, palmo in pelle. Tutto disegnato, nessun triangolo in più. */
-function cucito(q) {
-  q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 cuci; varying vec3 vCu;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCu=cuci;')
-  q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vCu;
-float filoG(float d,float w){ float f=fwidth(d)+1e-6; return 1.-smoothstep(w-f,w+f,abs(d)); }`)
-    .replace('#include <color_fragment>', `#include <color_fragment>
-float rilG=0., pelle=0.; vec3 baseG=diffuseColor.rgb;
-{ float c=vCu.x, u=vCu.y, v=vCu.z, scuro=0., punti=0.;
-  if(c>1.9 && c<2.6){ // dita: due cuciture lungo il dorso, piega a ogni nocca, polpastrello e interno in pelle
-    pelle=max(smoothstep(2.2,2.3,c),smoothstep(3.42,3.5,u));
-    float g=abs(u-floor(u+.5)); if(u<.5) g=1.; rilG-=.0011*exp(-g*g*160.); scuro+=.5*exp(-g*g*420.);
-    float lat=abs(abs(v)-.62); scuro+=.45*filoG(lat,.035)*(1.-pelle); rilG-=.0005*(1.-smoothstep(0.,.12,lat)); punti=filoG(abs(v)-.5,.035)*step(.4,fract(u*7.))*(1.-pelle);
-  } else if(c>.9 && c<1.1){ // dorso: telo imbottito, banda di colore, impunture
-    float b=abs(u-.004-.12*(v-.03)); float banda=filoG(b,.0042)*step(.022,v)*step(v,.07); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.12,.012),banda);
-    scuro+=.5*filoG(abs(b-.016),.0008)+.5*filoG(v-.018,.0009); rilG-=.0008*(1.-smoothstep(0.,.004,abs(b-.016)))+.0008*(1.-smoothstep(0.,.004,abs(v-.018)));
-    punti=filoG(b-.0182,.0005)*step(.4,fract(v*230.));
-  } else if(c>1.1 && c<1.6) pelle=1.; // palmo
-  else if(c>2.9 && c<3.1){ // manicotto: quattro teli, doppia impuntura sull'orlo, bordo interno
-    float a=abs(fract(u*4.)-.5)/4.; scuro+=.5*filoG(a,.0018)+.5*filoG(v-.03,.0008)+.4*filoG(v-.074,.0007); rilG-=.0009*(1.-smoothstep(0.,.01,a))+.0007*(1.-smoothstep(0.,.004,abs(v-.074)));
-    rilG+=.0014*sin(v*300.+3.*sin(u*31.))*(smoothstep(.03,.045,v)-smoothstep(.062,.074,v)); // la stoffa si arriccia sopra il polso
-    punti=max(filoG(v-.0765,.0005),filoG(v-.0275,.0005))*step(.4,fract(u*62.));
-  }
-  diffuseColor.rgb=mix(diffuseColor.rgb,baseG*.55+vec3(.02,.022,.026),pelle);
-  diffuseColor.rgb*=1.-min(.75,scuro); diffuseColor.rgb=mix(diffuseColor.rgb,baseG*2.4+.09,punti*.75*(1.-smoothstep(.0006,.0022,fwidth(vPz.x)+fwidth(vPz.y)+fwidth(vPz.z))));
-  #ifndef LEGGERA
-  vec3 tr=vPz*vec3(760.); float fu=1.-smoothstep(.5,1.6,fwidth(tr.x)+fwidth(tr.y)+fwidth(tr.z)); diffuseColor.rgb*=1.+.13*fu*(1.-pelle)*(sin(tr.x+tr.z)*sin(tr.y)); rilG+=.0002*pelle*fu*nubeN(vPz*900.);
-  #endif
-}`)
-    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(.84,.5,pelle);')
-    .replace('#include <normal_fragment_maps>', `{ vec3 pX=dFdx(-vViewPosition),pY=dFdy(-vViewPosition),r1=cross(pY,normal),r2=cross(normal,pX); float D=dot(pX,r1)*faceDirection;
-      normal=normalize(abs(D)*normal-sign(D)*(dFdx(rilG)*r1+dFdy(rilG)*r2)); }
-#include <normal_fragment_maps>`)
-    .replace('#include <opaque_fragment>', `{ float cielo=dot(normal,vec3(viewMatrix[1].x,viewMatrix[1].y,viewMatrix[1].z)), vis=max(0.,dot(normal,normalize(vViewPosition)));
-      outgoingLight*=(.75+.6*smoothstep(-.6,.7,cielo))*mix(.55,1.1,smoothstep(.05,.8,vis)); outgoingLight+=diffuseColor.rgb*(.12+.24*vis)+(diffuseColor.rgb*.6+.035)*vec3(.45,.64,1.)*pow(1.-vis,3.)*smoothstep(-.3,.6,cielo); }
-#include <opaque_fragment>`)
-}
-
-/** Guanto da sci chiuso sull'impugnatura, in due pezzi: la mano e il manicotto sul polso.
- *  Mano: origine nel pugno, y lungo il bastone, −z avanti (nocche), +x il dorso della destra (lato = −1: sinistra).
- *  Polso: origine nel polso, +z verso il gomito. */
-export function guanto(tessuto, M, lato) {
-  const palmo = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.82 })
-  const a = new Banco(), b = new Banco()
-  // tutto il guanto usa un materiale solo (quello che si accende quando le mani sono da correggere): i colori stanno sui vertici
-  const fondo = tessuto.userData.colore ??= tessuto.color.getHex(); tessuto.color.set(0xffffff); tessuto.vertexColors = true; innevabile(tessuto, M.neve, cucito)
-  const metti = (banco, g, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
-    if (!g.attributes.cuci) g.setAttribute('cuci', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3))
-    g = g.index ? g.toNonIndexed() : g
-    g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1)))
-    banco.metti(tinto(lato < 0 ? specchiata(g) : g, mat === tessuto ? fondo : mat.color), tessuto)
-  }
-  const segna = (g, f) => { const p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) c.set(f(p.getX(i), p.getY(i), p.getZ(i), i), i * 3); g.setAttribute('cuci', new THREE.BufferAttribute(c, 3)); return g }
-  // dorso e palmo: dal polso alle nocche, di fianco all'impugnatura; in fondo le quattro nocche fanno onda
-  const quote = [0.0335, 0.0105, -0.0125, -0.0345]
-  const sez = [[0.09, 0.012, 0.002, 0.023, 0.031], [0.07, 0.018, 0.003, 0.0245, 0.037], [0.048, 0.024, 0.002, 0.0235, 0.0455], [0.026, 0.027, 0, 0.0215, 0.05], [0.008, 0.028, -0.001, 0.0195, 0.0495], [-0.005, 0.0265, -0.001, 0.0165, 0.047], [-0.014, 0.024, -0.001, 0.009, 0.041]].reverse() // z crescente (se no il guscio è rovescio): z, x, y, spessore, altezza
-  metti(a, segna(guscio(sez.length, 22, (i, c, s) => { const y = sez[i][2] + s * sez[i][4], onda = c > 0.2 ? 0.0034 * Math.max(0, 4 - i) / 4 * Math.cos((y - quote[0]) / 0.0227 * Math.PI * 2) : 0; return [sez[i][1] + c * sez[i][3] + onda, y, sez[i][0]] }), (x, y, z) => [x > 0.022 ? 1 : 1.35, y, z]), tessuto)
-  // le quattro dita: tre falangi ciascuna, piegate a spigolo attorno all'impugnatura
-  const grosse = [0.0119, 0.0124, 0.0119, 0.0106]
-  quote.forEach((y, k) => {
-    const g = grosse[k], q = [1, 1.05, 1, 0.9][k], giu = [0.001, 0, -0.0005, -0.001][k]
-    metti(a, dito([[0.0345, y, 0.012], [0.0365, y, -0.011 * q], [0.0235, y + giu, -0.0265 * q], [0.0085, y + giu * 2, -0.0365 * q], [-0.0095, y + giu * 2, -0.0325 * q], [-0.0255, y + giu * 3, -0.0215 * q], [-0.0295, y + giu * 3, -0.006], [-0.0235, y + giu * 3, 0.009]], g, g * 0.88, [1, 3, 5], 18, 10), tessuto)
-  })
-  // pollice: passa sopra l'indice e chiude la presa dalla parte di dentro
-  metti(a, dito([[0.012, 0.024, 0.066], [0, 0.038, 0.048], [-0.013, 0.0455, 0.029], [-0.0255, 0.0435, 0.009], [-0.0285, 0.038, -0.009], [-0.0215, 0.031, -0.027]], 0.0165, 0.0112, [2, 4], 14, 10), tessuto)
-  metti(a, segna(new THREE.SphereGeometry(0.022, 12, 8).scale(0.8, 1.35, 1.5), () => [1.35, 0, 0]), tessuto, 0.002, 0.002, 0.05)
-  // protezione sagomata sulle nocche: una placca morbida con quattro gobbe
-  const placca = new THREE.PlaneGeometry(1, 1, 20, 5), pp = placca.attributes.position
-  for (let i = 0; i < pp.count; i++) {
-    const u = pp.getX(i) * 2, v = pp.getY(i) * 2, y = -0.001 - u * 0.044, orlo = Math.max(0, 1 - Math.max(Math.abs(u) ** 6, Math.abs(v) ** 4)), gobba = 0.5 + 0.5 * Math.cos((y - quote[0]) / 0.0227 * Math.PI * 2)
-    pp.setXYZ(i, 0.0425 + 0.0085 * orlo ** 0.5 * (0.62 + 0.38 * gobba) - 0.004 * u * u - (v < 0 ? 0.0055 * v * v : 0), y, v * 0.0125 * (1 - 0.25 * u * u) - 0.004)
-  }
-  placca.computeVertexNormals(); if (placca.attributes.normal.getX(63) < 0) { const ix = placca.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; placca.computeVertexNormals() }
-  metti(a, placca, palmo)
-  // il laccetto del bastone: esce dalla cima dell'impugnatura e gira dietro il polso
-  const laccio = new THREE.CatmullRomCurve3([[0, 0.07, 0.008], [0.024, 0.066, 0.036], [0.036, 0.036, 0.066], [0.012, -0.004, 0.084], [-0.028, 0.014, 0.07], [-0.018, 0.056, 0.038]].map((p) => new THREE.Vector3(...p)), true)
-  metti(a, new THREE.TubeGeometry(laccio, 30, 0.0034, 4, true), M.nero)
-  // manicotto lungo sopra il polsino della giacca: stretto al polso, poi largo, con cinghia, orlo rigirato e fibbia
-  const polsi = [[-0.014, 0.03, 0.04], [0.004, 0.036, 0.044], [0.014, 0.0385, 0.0455], [0.024, 0.041, 0.047], [0.036, 0.051, 0.055], [0.054, 0.0575, 0.0605], [0.074, 0.0605, 0.0625], [0.092, 0.0605, 0.0625], [0.098, 0.058, 0.06], [0.09, 0.047, 0.049]], LP = 26
-  metti(b, segna(guscio(polsi.length, LP, (i, c, s) => [Math.sign(c) * Math.abs(c) ** 1.16 * polsi[i][1], Math.sign(s) * Math.abs(s) ** 1.16 * polsi[i][2], polsi[i][0]]), (x, y, z, i) => [3, i < polsi.length * (LP + 1) ? i % (LP + 1) / LP : 0, z]), tessuto)
-  const anello = (z, rx, ry, r, mat, n = 26) => metti(b, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 12 }, (_, i) => new THREE.Vector3(Math.cos(i / 12 * 6.2832) * rx, Math.sin(i / 12 * 6.2832) * ry, z)), true), n, r, 4, true), mat)
-  anello(0.014, 0.0385, 0.0455, 0.0045, palmo); anello(0.019, 0.0395, 0.046, 0.0045, palmo); anello(0.097, 0.0585, 0.0605, 0.0036, palmo)
-  metti(b, scatola(0.007, 0.034, 0.017, 0.003), M.nero, 0.0425, 0.002, 0.0165); metti(b, scatola(0.006, 0.016, 0.0105, 0.0025), M.acceso, 0.0455, -0.003, 0.0165)
-  return { mano: a.monta(new THREE.Group()), polso: b.monta(new THREE.Group()) }
 }
 
 /** Casco da sci con mascherina. Origine al centro della testa, il viso guarda −z.

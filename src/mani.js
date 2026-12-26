@@ -57,8 +57,8 @@ function polsino(livello, lato) {
 export const APERTA = [8, 14, 9, 8, 15, 10, 9, 16, 11, 10, 18, 12, 2, 0, -2, -5, 0, 0, 4, 8, 8]
 const q1 = new THREE.Quaternion()
 export class Mano {
-  constructor(lato, tipo, mat, livello = 0) {
-    const l = this.l = lato < 0 ? 'L' : 'R', Q = LATI[l]; this.lato = lato; this.tipo = tipo; this.P = Float32Array.from(APERTA); this.gruppo = new THREE.Group(); this.polso = new THREE.Group()
+  constructor(lato, tipo, mat, livello = 0, dove = null) { // dove: { mano, polso } gruppi già pronti, da dividere fra guanto e mano nuda
+    const l = this.l = lato < 0 ? 'L' : 'R', Q = LATI[l]; this.lato = lato; this.tipo = tipo; this.P = Float32Array.from(APERTA); this.gruppo = dove?.mano ?? new THREE.Group(); this.polso = dove?.polso ?? new THREE.Group()
     const base = this.base = new THREE.Bone(); base.position.copy(Q.polso); base.quaternion.copy(Q.gira); this.gruppo.add(base); const ossa = [base]
     for (const o of Q.ossa) { const b = new THREE.Bone(); b.position.copy(o.da); (o.g ? ossa[o.k * 3 + o.g] : base).add(b); ossa.push(b) }
     const av = new THREE.Bone(); this.polso.add(av); ossa.push(av)
@@ -67,7 +67,7 @@ export class Mano {
     const m = this.maglia = new THREE.SkinnedMesh(forma(tipo, livello, lato), mat); m.bind(this.scheletro, new THREE.Matrix4()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.gruppo.add(m); this.ossa = ossa; if (tipo === 'guanto') { const p = this.manica = new THREE.Mesh(polsino(livello, lato), mat); p.castShadow = p.receiveShadow = true; this.polso.add(p) } this.metti(this.P)
   }
   livello(n) { this.maglia.geometry = forma(this.tipo, n, this.lato); if (this.manica) this.manica.geometry = polsino(n, this.lato) }
-  metti(P) { S.presa(this.l, P); const q = S.q; LATI[this.l].ossa.forEach((o, i) => this.ossa[i + 1].quaternion.fromArray(q, o.i * 4)); if (P !== this.P) this.P.set(P) }
+  metti(P) { S.presa(this.l, P); const q = S.q; LATI[this.l].ossa.forEach((o, i) => this.ossa[i + 1].quaternion.fromArray(q, o.i * 4)); this.P.set(P) }
 }
 
 // ───────── Le prese che si trovano da sole

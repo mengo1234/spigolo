@@ -1,0 +1,59 @@
+// Mani, bar e chi serve, da vicino e nel gioco vero: si gioca a passo fisso fino al momento giusto e si scatta da un metro.
+// node prove/mani.mjs cartella [scene,…] [mondo]     PORTA=5410 ANGOLO=swiftshader CHROME=… LARGO=1000 ALTO=800 DENSO=1
+import { mkdirSync } from 'node:fs'
+const { default: puppeteer } = await import('puppeteer-core')
+const [dove = 'foto-mani', scelte = '', rifugio = 'Stub'] = process.argv.slice(2), nomi = scelte.split(',').filter(Boolean); mkdirSync(dove, { recursive: true })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? '/opt/pw-browsers/chromium', headless: true, protocolTimeout: 900000, args: ['--no-sandbox', '--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'swiftshader'}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+const p = await b.newPage(); p.setDefaultTimeout(600000); p.setDefaultNavigationTimeout(600000); await p.setViewport({ width: +(process.env.LARGO ?? 1000), height: +(process.env.ALTO ?? 800), deviceScaleFactor: +(process.env.DENSO ?? 1) })
+p.on('pageerror', (e) => console.log('ERR', e.stack.split('\n').slice(0, 4).join(' | '))); p.on('console', (m) => { if (m.type() === 'error' && !/404|GPU stall/.test(m.text())) console.log('console', m.text().slice(0, 900)) })
+await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction('document.body.dataset.vivo'); await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("window.__s && __s.S?.fase === 'scia' && __s.S.gente?.pronti")
+await p.evaluate(async (rifugio) => {
+  const S = __s.S, sc = __s.scena, V = await import('/src/sopravvivi.js'), { vivo } = await import('/src/vivo.js'), d = S.d; S.fase = 'prova'; S.demo = false; S.passi = null; const X = S.R.extra; X.gare.tregua = 1e9; X.giochi.percorsi.tregua = 1e9; for (const n of S.gente.lista) { n.vivo = false; n.g.visible = false } S.gente.semina = () => false
+  document.head.append(Object.assign(document.createElement('style'), { textContent: 'body *{visibility:hidden!important}canvas.scatto{visibility:visible!important}' }))
+  sc.r.domElement.classList.add('scatto'); const vero = sc.passo.bind(sc); sc.passo = () => {}; let ora = 1000; const corpo = () => ({ t: (ora += 1000 / 60), piegaS: 48, piegaD: 48, gambe: 0, busto: 0, angolazione: 0, spalle: 0, bustoAvanti: 30, caricoD: 0.5, giroSpalle: 0, base: 0.85, largo: 1, lato: 0, asseGinocchia: 1, visto: 1, polsiSu: false, spostato: 0, uovo: 0, spazza: 0, braccia: S.m?.braccia, manoS: { alta: 0.4, v: 1 }, manoD: { alta: 0.4, v: 1 } })
+  const F = (window.F = {}); F.passo = (scia = true) => { S.m = S.fluida = corpo(); if (scia) S.giro.passo(S.m, 1 / 60); V.vivi(S, 1 / 60, __s.incontri, sc, __s.io); S.d.eventi.length = 0 }; F.passo(); const W = (F.W = V.dentro()), L = (F.L = W.locanda); F.S = S; F.sc = sc; F.V3 = sc.c.position.constructor
+  F.vai = (sec, f, scia) => { for (let t = 0; t < sec; t += 1 / 60) { F.passo(scia); if (f?.(t)) return t } return sec }
+  F.posa = { piega: 45, angolazione: 0, bustoAvanti: 28, giroSpalle: 0, avanti: 0, base: 1, braccia: S.m.braccia }; F.disegna = (n = 1, dt = 1 / 60, cieco = false) => { const r = sc.r, vera = r.render; if (cieco) r.render = () => {}; for (let i = 0; i < n; i++) { W.dopoPosa = false; vero(dt, F.posa) } r.render = vera }
+  const pre = (che) => { L.quando = 0; vivo.manda('comando', { che, giu: true, dx: 0, dy: 0 }); vivo.manda('comando', { che, giu: false, dx: 0, dy: 0 }) }
+  F.scegli = (id) => { let k = 0; while (L.voci[L.i].id !== id && k++ < 20) pre('no'); pre('si') }
+  F.posto = W.posti.find((q) => q.nome.includes(rifugio)) ?? W.posti[0]; F.entra = () => { __s.io.monete = 200; W.fiato.v.energia = 0.4; L.lasciato = null; L.dopo = 0; S.giro.vai(F.posto.tu[0], F.posto.tu[1], F.posto.rotta); d.v = 1; return F.vai(9, () => L.fase === 'menu') }
+  F.esci = () => { if (L.attiva) { F.vai(8, () => L.fase === 'menu'); F.scegli('esci'); F.vai(1) } }
+  // la camera: un punto e la direzione da cui guardarlo, nel mondo
+  const gira = sc.c.fov; F.scatta = (mira, da, campo) => { const v = W.ripresa.bind(W); W.ripresa = (pos, m) => { v(pos, m); pos.set(...da); m.set(...mira); return true }; sc.salta = true; F.disegna(1, 1e-4); sc.c.near = 0.03; sc.c.updateProjectionMatrix(); sc.salta = true; F.disegna(1, 1e-4); W.ripresa = v; delete W.ripresa; sc.c.near = 0.1 }
+  F.banco = (x, y, z) => { const P = F.posto, c = Math.cos(P.rot), s = Math.sin(P.rot); return [P.x + x * c + z * s, P.visto + y, P.z - x * s + z * c] }
+  F.mondo = (v) => sc.tu.gruppo.localToWorld(v.clone()).toArray(); F.manoVera = (i) => { const v = new F.V3(); sc.tu.guanti[i].mano.getWorldPosition(v); return v }
+}, rifugio)
+const bar = async () => { await p.evaluate(() => { if (!F.L.attiva) { F.entra() } F.disegna(2) }); for (let k = 0; k < 90; k++) { if (await p.evaluate(() => { F.vai(0.1); return !!F.L.banco.oste.pronto })) break; await new Promise((r) => setTimeout(r, 400)) } await p.evaluate(() => { F.vai(1.2); F.disegna(1) }) }
+const quando = (id, sec) => p.evaluate(([id, sec]) => { F.vai(12, () => F.L.fase === 'menu'); F.scegli(id); F.vai(9, () => F.L.fase === 'tavola' || F.L.fase === 'riempie'); for (let t = 0; t < sec; t += 1 / 30) { F.vai(1 / 30); if (t > sec - 0.5) F.disegna(1, 1 / 30, true) } }, [id, sec])
+const mano = (i, da, campo) => p.evaluate(([i, da]) => { const m = F.manoVera(i), P = F.posto, c = Math.cos(P.rot), s = Math.sin(P.rot); F.scatta(m.toArray(), [m.x + da[0] * c + da[2] * s, m.y + da[1], m.z - da[0] * s + da[2] * c]) }, [i, da])
+const banco = (mira, da) => p.evaluate(([mira, da]) => F.scatta(F.banco(...mira), F.banco(...da)), [mira, da])
+const intorno = (i, viste) => p.evaluate(([i, v]) => { const m = F.manoVera(i), a = F.S.d.rotta + v[0]; F.scatta(m.toArray(), [m.x + v[1] * Math.cos(a), m.y + v[2], m.z + v[1] * Math.sin(a)]) }, [i, viste])
+const avanti = (sec) => p.evaluate((sec) => { for (let t = 0; t < sec; t += 1 / 30) { F.vai(1 / 30); F.disegna(1, 1 / 30, true) } }, sec)
+const ordina = async (id, sec) => { await bar(); await p.evaluate(([id, sec]) => { F.vai(12, () => F.L.fase === 'menu'); F.scegli(id); F.vai(9, () => F.L.fase === 'tavola' || F.L.fase === 'riempie'); F.L.dita.dt = 0; while (F.L.t < sec) { F.vai(1 / 30); F.disegna(1, 1 / 30, true) } }, [id, sec]) }
+export const SCENE = {
+  bastone: async () => { await p.evaluate(() => { F.esci(); F.S.giro.vai(F.posto.tu[0] + 25, F.posto.tu[1] + 25, 0.4); F.S.d.v = 6; F.vai(0.5); F.disegna(3); const m = F.manoVera(1), r = F.S.d.rotta, a = r - 0.9; F.scatta(m.toArray(), [m.x + 0.42 * Math.cos(a), m.y + 0.12, m.z + 0.42 * Math.sin(a)]) }) },
+  bastone2: async () => { await SCENE.bastone(); await intorno(1, [0.4, 0.4, 0.1]) },
+  bastone3: async () => { await SCENE.bastone(); await intorno(0, [-2.2, 0.42, 0.16]) },
+  banco: async () => { await bar(); await banco([0.05, 1.22, -0.1], [-1.25, 1.62, 1.35]) },
+  dettaglio: async () => { await bar(); await banco([-0.45, 1.12, 0], [-0.95, 1.42, 0.85]) },
+  riposo: async () => { await bar(); await banco([-0.1, 1.08, 0.25], [-0.25, 1.5, -0.25]) },
+  viso: async () => { await bar(); await banco([0.08, 1.58, -0.45], [-0.3, 1.6, 0.12]) },
+  versa: async () => { await bar(); await p.evaluate(() => { F.vai(12, () => F.L.fase === 'menu'); F.scegli('bombardino'); for (let t = 0; t < 1.55; t += 1 / 30) { F.vai(1 / 30); F.disegna(1, 1 / 30, true) } }); await banco([0.02, 1.18, -0.12], [-0.4, 1.34, 0.3]) },
+  paga: async () => { await bar(); await p.evaluate(() => { F.vai(12, () => F.L.fase === 'menu'); F.scegli('bombardino'); for (let t = 0; t < 0.6; t += 1 / 30) { F.vai(1 / 30); F.disegna(1, 1 / 30, true) } }); await banco([0.31, 1.07, 0.14], [0.0, 1.3, -0.12]) },
+  prende: async () => { await ordina('bombardino', 1.05); await mano(1, [-0.32, 0.12, -0.3]) },
+  brinda: async () => { await ordina('bombardino', 1.6); await mano(1, [-0.35, 0.08, -0.35]) },
+  beve: async () => { await ordina('bombardino', 2.6); await mano(1, [-0.42, 0.06, -0.3]) },
+  beve2: async () => { await ordina('bombardino', 2.6); await mano(1, [0.45, 0.1, -0.12]) },
+  grappa: async () => { await ordina('grappa', 2.5); await mano(1, [-0.4, 0.05, -0.32]) },
+  brule: async () => { await ordina('brule', 2.5); await mano(1, [-0.4, 0.05, -0.32]) },
+  tazza: async () => { await ordina('cioccolata', 1.65); await mano(1, [-0.25, 0.14, -0.4]) },
+  canederli: async () => { await ordina('canederli', 1.46); await banco([0.14, 1.12, 0.12], [-0.24, 1.42, -0.22]) },
+  mangia: async () => { await ordina('canederli', 1.9); await mano(1, [-0.42, 0.1, -0.34]) },
+  strudel: async () => { await ordina('strudel', 2.58); await banco([0.12, 1.12, 0.12], [-0.24, 1.42, -0.22]) },
+  speck: async () => { await ordina('tagliere', 1.9); await mano(1, [-0.4, 0.06, -0.34]) },
+}
+// la merenda dallo zaino, mentre si scia: sec dopo averla chiesta
+const merenda = (id, sec) => async () => { await p.evaluate(([id, sec]) => { F.esci(); const S = F.S, Z = F.W.zaino; S.giro.vai(F.posto.tu[0] + 25, F.posto.tu[1] + 25, 0.4); S.d.v = 5; F.vai(0.2); F.disegna(2, 1 / 60, true); Z.dentro[id] = 1; Z.apri(id); while (Z.ora && Z.ora.t < sec) { F.vai(1 / 30); F.disegna(1, 1 / 30, true) } }, [id, sec]); await intorno(1, [-1.9, 0.5, 0.06]) }
+Object.assign(SCENE, { panino: merenda('panino', 2.2), panino2: merenda('panino', 3.4), barretta: merenda('barretta', 1.75), stecca: merenda('stecca', 2.25), thermos: merenda('thermos', 2.3), pesca: merenda('panino', 0.5) })
+for (const n of nomi.length ? nomi : Object.keys(SCENE)) { const t = Date.now(); try { await SCENE[n](); await p.screenshot({ path: `${dove}/${n}.jpg`, type: 'jpeg', quality: 92 }); console.log(n, ((Date.now() - t) / 1000).toFixed(0) + ' s'); if (process.env.DIMMI) console.log(JSON.stringify(await p.evaluate(process.env.DIMMI))) } catch (e) { console.log('NO', n, e.message.slice(0, 500)) } }
+await b.close()

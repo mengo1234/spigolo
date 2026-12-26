@@ -73,7 +73,7 @@ export function pelle(tinta = 0xc49a84, neve = { value: 0 }) {
 }
 const GUANTO = /* glsl */`#include <color_fragment>
 float ril=0., cuoio=0., gomma=0.;
-{ vec3 b=diffuseColor.rgb, scuroC=b*.10+vec3(.012,.013,.016), c=b; vec3 mm=vPz*1000.*vec3(vLato,1.,1.); float u=95.-mm.z, v=mm.y, s=vCu.y, ombraC=0., punto=0., palmo=vCu.z; int t=int(vTipo+.5); float px=(fwidth(vPz.x)+fwidth(vPz.y)+fwidth(vPz.z))*1000., vic=1.-smoothstep(.25,.9,px); vec2 q=abs(vNoR.x)>.6?vPz.yz:abs(vNoR.y)>.6?vPz.xz:vPz.xy;
+{ vec3 b=diffuseColor.rgb*1.7+.014, scuroC=b*.10+vec3(.012,.013,.016), c=b; vec3 mm=vPz*1000.*vec3(vLato,1.,1.); float u=95.-mm.z, v=mm.y, s=vCu.y, ombraC=0., punto=0., palmo=vCu.z; int t=int(vTipo+.5); float px=(fwidth(vPz.x)+fwidth(vPz.y)+fwidth(vPz.z))*1000., vic=1.-smoothstep(.25,.9,px); vec2 q=abs(vNoR.x)>.6?vPz.yz:abs(vNoR.y)>.6?vPz.xz:vPz.xy;
   #define CUCI(d,lungo) { float dd=(d); ombraC+=.55*monte(dd,.42); ril-=.00035*monte(dd,.6); float e1=abs(abs(dd)-1.5); float pp=riga(e1,.26)*smoothstep(.08,.2,abs(fract((lungo)*.42)-.5))*vic; punto=max(punto,pp); ril+=.00018*pp; }
   if(t>=2&&t<=6){ float r=t==2?13.5:11.3, w=floor(s+.5), m=(s-w)*26., lat=abs(vCu.w), an=atan(lat,-palmo)*r, pol=r*1.62; // an: mm dal centro del dorso
     float cap=(2.52-s)*24.; cuoio=max(smoothstep(pol-.2,pol+.2,an),smoothstep(.2,-.2,cap)); float soff=smoothstep(r*.98-.15,r*.98+.15,an)*(1.-cuoio); c=mix(c,scuroC*1.5,soff);

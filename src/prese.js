@@ -20,7 +20,8 @@ const POSATA = asta([0, 0.003, -0.085], [0, 0, 0.045], 0.0036)
 
 /** forma, posto [x, y, z] e giro [rx, ry, rz] (o assi: dove finiscono x, y, z) della cosa nella mano destra, e le voci di chiudi(). */
 export const PRESE = {
-  bastone: { forma: asta([0, -0.09, 0], [0, 0.07, 0], 0.0155), posto: [-0.0045, 0, 0], pollice: null },
+  bastone: { forma: tornito([[0.0165, -0.077], [0.0138, -0.058], [0.0162, -0.042], [0.0143, -0.027], [0.017, -0.011], [0.0152, 0.004], [0.0176, 0.021], [0.0163, 0.041], [0.0186, 0.06], [0.0222, 0.074], [0.0213, 0.085]]), posto: [-0.0055, -0.006, 0] },
+  grilletto: { forma: asta([0, -0.09, 0.012], [0, 0.03, -0.004], 0.0165), posto: [-0.0055, 0, 0], dita: [0, 1, 1, 1], riposo: [38, 34, 18] },
   bombardino: { forma: insieme(tornito(BOMBARDINO), manico(0.033, 0.022, 0.1, 0.037, 0.0054)), posto: [-0.068, -0.061, -0.004], dita: [1, 1, 1, 0], riposo: [78, 92, 50], gancio: true, pollice: [-0.02, 0.044, -0.022] },
   brule: { forma: insieme(tornito(TAZZA), manico(0.037, 0.013, 0.082, 0.037, 0.0062)), posto: [-0.072, -0.036, -0.004], dita: [1, 1, 0, 0], riposo: [80, 94, 52], gancio: true, pollice: [-0.022, 0.05, -0.018] },
   te: { forma: insieme(tornito(TE), manico(0.0315, 0.018, 0.088, 0.036, 0.0046)), posto: [-0.066, -0.044, -0.004], dita: [1, 1, 0, 0], riposo: [80, 94, 52], gancio: true, pollice: [-0.02, 0.05, -0.02] },
@@ -35,6 +36,7 @@ export const PRESE = {
   panino: { forma: uovo([0, 0.034, 0], 0.062, 0.037, 0.043), posto: [-0.05, -0.03, -0.03], giro: [0, 0.5, 0] },
   speck: { forma: cassa([0, 0.006, 0], [0.044, 0.003, 0.017], 0.002), posto: [-0.073, 0.01, -0.011], assi: [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], dita: [1, 1, 0, 0], riposo: [52, 66, 36] },
   barretta: { forma: cassa([0, 0.0095, 0.03], [0.02, 0.0085, 0.05], 0.005), posto: [-0.082, 0.008, -0.018], assi: [[0, 1, 0], [0, 0, 1], [1, 0, 0]], dita: [1, 1, 1, 0], riposo: [60, 74, 40] },
+  stecca: { forma: cassa([0, 0.0065, 0.02], [0.0305, 0.0065, 0.055], 0.003), posto: [-0.082, 0.004, -0.0145], assi: [[0, 1, 0], [0, 0, 1], [1, 0, 0]], dita: [1, 1, 1, 0], riposo: [60, 74, 40] },
   thermos: { forma: tornito([[0.034, 0], [0.0374, 0.02], [0.0374, 0.172], [0.029, 0.196], [0.0325, 0.2], [0.03, 0.25]]), posto: [-0.0265, -0.09, -0.024] },
   palla: { forma: palla(0.042), posto: [-0.033, 0.0, -0.028] },
   granata: { forma: uovo([0, 0, 0], 0.031, 0.045, 0.031), posto: [-0.022, 0, -0.022] },
@@ -42,6 +44,8 @@ export const PRESE = {
   sbarra: { forma: asta([0, -0.2, 0], [0, 0.2, 0], 0.021), posto: [-0.0095, 0, -0.004] },
   spallaccio: { forma: cassa([0, 0, 0], [0.003, 0.09, 0.019], 0.003), posto: [0.004, 0, -0.01], pollice: [-0.012, 0.02, -0.03] },
   cerniera: { forma: cassa([0, 0, 0], [0.0022, 0.014, 0.005], 0.002), posto: [-0.05, 0.02, -0.008], assi: [[0, 0, 1], [-1, 0, 0], [0, -1, 0]], dita: [1, 0, 0, 0], riposo: [55, 72, 38] },
+  gettone: { forma: cassa([0, 0.0012, 0], [0.0128, 0.0013, 0.0128], 0.001), posto: [-0.052, 0.02, -0.03], assi: [[0, 0, 1], [1, 0, 0], [0, 1, 0]], dita: [1, 0, 0, 0], riposo: [52, 66, 36] },
+  piano: { forma: (x, y, z) => y, posto: [-0.0145, 0, 0], assi: [[0, -1, 0], [1, 0, 0], [0, 0, 1]], pollice: [-14, 14, 2, 8, 6] },
   canna: { forma: asta([0, -0.2, 0], [0, 0.2, 0], 0.019), posto: [-0.008, 0, -0.004] },
 }
 /** Prese che non toccano niente: mano sciolta, tesa, pugno, saluto, contro la neve. */

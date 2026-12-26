@@ -3,14 +3,14 @@
 // Tutto nel sistema del banco: +z verso chi ordina, il piano a 1,052.
 import * as THREE from 'three'
 import { AZIONI, B, tieni, bevi, liscio, vaga } from './movimenti.js'
-import { modello } from './cibi.js'
+import { modello, riempi } from './cibi.js'
 import { materia, tornio, filo, fondiMaterie, ricco } from './scultura.js'
 
 export const PIANO = 1.052
 /** Dove finisce quello che ordini, a portata della tua mano. */
 export const DAVANTI = [0.12, 0.07]
 const QUI = { x: 0.08, y: 0.02, z: -0.47 }, CHI = ['tirolese', 'cameriera', 'montanaro'], OSPITI = ['montanaro', 'sciatrice', 'nonno'], VUOTO = {}
-const BEVE = 2.55, PORTA = 1.6, DATO = 1.0, LIVELLO = new Set(['bombardino', 'te'])
+const BEVE = 2.55, PORTA = 1.6, DATO = 1.0
 const COLORE = { bombardino: '#f0a21c', grappa: '#e6bd4c', te: '#b9530a', brule: '#4a0713', cioccolata: '#4a2413' }
 const mescola = (a, b, k) => a + (b - a) * k
 
@@ -41,9 +41,9 @@ export class Oste {
 
   /** Serve: `p` è il modello, già figlio del banco. Torna quanti secondi ci vogliono. */
   servi(p, id, tipo) {
-    this.lascia(); this.cosa = p; this.id = id; this.tipo = tipo; this.u = 0; this.fai('serve'); p.visible = false; p.rotation.set(0, tipo === 'mangia' ? 0.5 : -0.6, 0)
+    this.lascia(); this.cosa = p; this.id = id; this.tipo = tipo; this.u = 0; this.fai('serve'); p.visible = false; p.rotation.set(0, tipo === 'mangia' ? 0.5 : 0.55, 0)
     if (tipo === 'bere') { const bricco = id !== 'bombardino' && id !== 'grappa'; this.vaso = bricco ? (this.bricco ??= versatoio(true)) : (this.bottiglia ??= versatoio(false)); this.vaso.visible = false; this.G.add(this.vaso)
-      this.filo ??= new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0022, 1, 8).translate(0, -0.5, 0), new THREE.MeshStandardMaterial({ roughness: 0.15 })); this.filo.material.color.set(COLORE[id] ?? '#b9530a'); this.filo.visible = false; this.G.add(this.filo); if (LIVELLO.has(id)) p.children[0].scale.y = 0.04 }
+      this.filo ??= new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0022, 1, 8).translate(0, -0.5, 0), new THREE.MeshStandardMaterial({ roughness: 0.15 })); this.filo.material.color.set(COLORE[id] ?? '#b9530a'); this.filo.visible = false; this.G.add(this.filo); riempi(p, 0) }
     return (this.dura = { bere: BEVE, mangia: PORTA, zaino: DATO }[tipo])
   }
   lascia() { this.vaso?.removeFromParent(); this.filo?.removeFromParent(); this.vaso = null; this.cosa = null }
@@ -64,7 +64,7 @@ export class Oste {
       const V = this.vaso, alto = this.id === 'grappa' ? 0.117 : 0.105, by = PIANO + alto + 0.055, piega = liscio(0.7, 1.2, u) * (1 - liscio(1.76, 1.98, u)) * (V === this.bricco ? 0.95 : 1.75), ci = liscio(0.35, 0.82, u) * (1 - liscio(1.9, 2.25, u)); V.visible = u > 0.4 && u < 2.25; V.rotation.set(0, GIRA, piega)
       const b = V1.fromArray(V.userData.bocca).applyEuler(V.rotation), h = V2B.fromArray(V.userData.presa).applyEuler(V.rotation); V.position.set(mescola(-0.3, 0.02 - b.x, ci), mescola(0.7, by - b.y, ci), mescola(-0.3, -0.13 - b.z, ci)); this.impugna.copy(V.position).add(h)
       const versa = liscio(1.15, 1.3, u) * (1 - liscio(1.75, 1.85, u)); if (mano && this.tocca[1]) V.position.lerp(h.subVectors(M[1], h), 1 - 0.4 * versa)
-      const scorre = u > 1.24 && u < 1.78, pieno = liscio(1.24, 1.78, u); this.filo.visible = scorre; if (scorre) { b.add(V.position); this.filo.position.set(b.x, b.y - 0.004, b.z); this.filo.scale.set(1, Math.max(0.01, b.y - PIANO - 0.022 - (alto - 0.03) * pieno), 1) } if (LIVELLO.has(this.id)) p.children[0].scale.y = mescola(0.04, 1, pieno)
+      const scorre = u > 1.24 && u < 1.78, pieno = liscio(1.24, 1.78, u); this.filo.visible = scorre; if (scorre) { b.add(V.position); this.filo.position.set(b.x, b.y - 0.004, b.z); this.filo.scale.set(1, Math.max(0.01, b.y - PIANO - 0.022 - (alto - 0.03) * pieno), 1) } riempi(p, pieno)
     } else if (this.tipo === 'mangia') {
       const su = liscio(0.2, 0.65, u), va = liscio(0.75, 1.3, u); p.visible = u > 0.2; p.position.set(mescola(0.06, X, va), PIANO - 0.32 * (1 - su) + 0.045 * Math.sin(Math.PI * va), mescola(-0.17, Z + 0.03, va)); this.impugna.copy(p.position)
       if (mano && this.tocca[0] && this.tocca[1]) { V1.addVectors(M[0], M[1]).multiplyScalar(0.5); V1.y -= 0.012; if (V1.z > -0.24 && V1.y < PIANO && su > 0.9) V1.y = PIANO; p.position.lerp(V1, 1 - liscio(1.3, 1.45, u)) } // il piatto sta fra le due mani

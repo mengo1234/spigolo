@@ -1,3 +1,6 @@
 # Mani e bar (punti 1, 2, 3 del GIRO)
 - 26/12, pezzo 1 iniziato: guanti a dita articolate e mani nude, prese vere su boccale, bicchierino, tazza, posate e cibo. File nuovo mio: `src/mani.js`; tocco `sciatore.js`, `atleta.js`, `attrezzi.js` (solo il guanto), `locanda.js`, `cibi.js`, `zaino.js`.
 - A persone: aggiungo a `persone-ossa.js` un solo metodo, `presa(lato, P)` (gli angoli delle dita uno per uno invece di chiuse/pollice/sparse) e il suo gancio in `Corpo.quadro`. Corpi, capelli e facce non li tocco.
+- 26/12, pezzo 1, mani addosso: `src/mani-addosso.js` (guanti con le dita sullo sciatore, `tu.dita`), `src/mani-banco.js` (al banco a mani nude: le cose guidano le mani, bicchiere alle labbra, gettoni, guanti posati sul legno), `src/viso-mio.js` (chi gioca apre la bocca, beve, mastica, manda giù). In `cibi.js`: `riempi(modello, 0..1)`, `versaDi`, `morsicato(modello, 0..1)`; il liquido resta orizzontale da solo.
+- Per tutti: `p.tiene` può dire anche `q` (come sta la mano) e `presa` (nome in `src/prese.js`); `tu.dita.dove(1, 'thermos', M)` dice dove sta la cosa nella mano.
+- A persone: in `volti.js` ho aggiunto solo `conBocca(sciatore, base)`, che riusa la vostra mandibola e i denti sulla faccia di chi gioca. Il resto non l'ho toccato.

@@ -4,7 +4,8 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { limita } from './corpo.js'
 import { Atleta, atletiPronti } from './atleta.js'
-import { materiali, guanto } from './attrezzi.js'
+import { materiali } from './attrezzi.js'
+import { ManiAddosso, carica as caricaMani, POLSO, PUGNO } from './mani-addosso.js'
 import { casco, occhiali } from './caschi.js'
 import { Zaino, ZAINI_DI } from './zaini.js'
 import { Attrezzatura, passoRigido } from './attrezzatura.js'
@@ -137,6 +138,9 @@ function snella(geo, passo) {
 /** Con che finezza si parte: 0 sul PC, 1 sul telefono (da vicino quasi non si distingue), 2 se il telefono ha poca memoria. Si può sempre cambiare con sciatore.dettaglio(n). */
 export const finezza = () => (!matchMedia('(pointer: coarse)').matches ? 0 : (navigator.deviceMemory ?? 8) <= 4 ? 2 : 1)
 
+/** Come sta la mano che stringe un'asta (su: la sua cima) con l'avambraccio in v. */
+const inPugno = (su, v) => { const s = su.clone().normalize(), z = v.clone().negate().addScaledVector(s, v.dot(s)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(s, z), s, z)) }
+
 export class Sciatore {
   constructor(tipo = 'tu') {
     const C = COLORI[tipo], g = this.gruppo = new THREE.Group()
@@ -163,14 +167,14 @@ export class Sciatore {
     agg(new RoundedBoxGeometry(0.25, 0.36, 0.11, 5, 0.045), zm, z); const tasca = agg(new RoundedBoxGeometry(0.19, 0.17, 0.05, 4, 0.02), zm, z); tasca.position.set(0, -0.06, 0.065)
     for (const x of [-0.065, 0.065]) { const o = agg(new THREE.BoxGeometry(0.016, 0.35, 0.004), nero, z); o.position.set(x, 0, 0.058) }
     // Mani, bastoncini
-    this.guanti = [-1, 1].map((l) => { const q = guanto(this.mat.mani, M, l); g.add(q.mano, q.polso); return q })
+    this.dita = new ManiAddosso(this); this.guanti = this.dita.pezzi; for (const q of this.guanti) g.add(q.mano, q.polso) // src/mani-addosso.js
     this.mani = this.guanti.map((q) => q.mano)
     // Sci, attacchi, scarponi e bastoni (attrezzatura.js)
     const Q = this.attrezzi = new Attrezzatura(this, C.attrezzi); this.piedi = Q.piedi; this.bastoni = Q.bastoni; g.add(...this.piedi, ...this.bastoni)
     this.posa = posaIdeale(0)
     this.punti = {}
     this.applica(this.posa)
-    this.pronto = Promise.all([atletiPronti, this.attrezzi.pronti]).then(() => this.vesti(tipo, C)).catch((e) => console.warn('[atleta]', e)) // senza modello resta il disegno semplice
+    this.pronto = Promise.all([atletiPronti, this.attrezzi.pronti, caricaMani()]).then(() => this.vesti(tipo, C)).catch((e) => console.warn('[atleta]', e)) // senza modello resta il disegno semplice
   }
 
   /** Arrivato il modello: al posto delle sagome entra la persona vestita. Restano casco, mascherina, sci e bastoni. */
@@ -179,7 +183,7 @@ export class Sciatore {
     for (const q of [this.torso, this.carre, this.collo, this.bacino, ...this.gambe, ...this.maniche, ...this.polsini]) q.m.visible = false // c'è la tuta modellata
     this.gruppo.remove(this.zaino); this.metti(...ZAINI_DI[tipo])
     this.testa.children[0].visible = false; this.testa.scale.setScalar(1.02) // il viso è quello del modello
-    this.applica(this.posa); if (this.fine) this.dettaglio(this.fine)
+    this.dita.monta(C.spalle); this.applica(this.posa); if (this.fine) this.dettaglio(this.fine)
   }
 
   /** Che zaino ha addosso: metti('vetta', { base: '#…' }), i tipi e i colori stanno in src/zaini.js. */
@@ -196,7 +200,7 @@ export class Sciatore {
   /** Quanto è fine lo sciatore: 0 tutto, 1 telefoni medi, 2 telefoni deboli (meno triangoli, vernici semplici, niente grana e neve sulla tuta).
    *  Si può chiamare quando si vuole, anche prima che il modello sia arrivato. */
   dettaglio(livello = 0) {
-    this.fine = livello; this.acconcia(); this.zaino.dettaglio?.(livello); this.attrezzi.dettaglio(livello); this.tavola3d?.dettaglio(livello); const vernici = new Set()
+    this.fine = livello; this.acconcia(); this.dita.dettaglio(livello); this.zaino.dettaglio?.(livello); this.attrezzi.dettaglio(livello); this.tavola3d?.dettaglio(livello); const vernici = new Set()
     this.gruppo.traverse((o) => {
       if (!o.isMesh || !o.geometry.attributes.normal) return
       for (const m of [o.material].flat()) vernici.add(m); if (o.userData.fatto || o.userData.finito) return // gli attrezzi hanno i loro livelli
@@ -344,7 +348,10 @@ export class Sciatore {
         const P = this.piedi[i], q = V((i ? 1 : -1) * 0.082, 0.075, -0.04).applyQuaternion(P.quaternion).add(P.position)
         go.lerp(piegaIn(sp, q, 0.31, 0.3, V((i ? 1 : -1) * 0.9, 0.1, 0.5)), presa); ma.lerp(q, presa)
       }
-      if (kT(i) > 0) { const gt = piegaIn(sp, T[i].p, 0.285, 0.32, T[i].polo), v = T[i].p.clone().sub(gt), l = v.length(); if (l > 0.32) v.multiplyScalar(0.32 / l); go.lerp(gt, kT(i)); ma.lerp(gt.clone().add(v.multiplyScalar(0.25 / 0.32)), kT(i)) }
+      if (kT(i) > 0) { // la mano sta dove dice chi tiene la cosa: da lì si trova il polso, e dal polso il braccio
+        const t = T[i], gt0 = t.q ? null : piegaIn(sp, t.p, 0.285, 0.25 + PUGNO, t.polo), q = t.q ?? inPugno(t.asse, t.p.clone().sub(gt0).normalize()), w = V(POLSO.x * (i ? 1 : -1), POLSO.y, POLSO.z).applyQuaternion(q).add(t.p); (this.giroMano ??= [])[i] = q
+        go.lerp(piegaIn(sp, w, 0.285, 0.25, t.polo), kT(i)); ma.lerp(w, kT(i))
+      }
       gomiti.push(go); manine.push(ma)
       const pre = sp.clone().addScaledVector(assS, i ? -0.05 : 0.05)
       const c = curva(pre, go, ma, 20, 0.1)
@@ -360,7 +367,7 @@ export class Sciatore {
       const q = A.neve.value; this.gruppo.updateWorldMatrix(true, false); this.zaino.passo(limita((p.tempo ?? 0) - (this.oraZaino ?? 0), 0, 0.05), (p.vento ?? 0) * 18 + (p.vento ? 4 : 0), Math.max(q.x, q.y * 0.6)); this.oraZaino = p.tempo ?? 0
       this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
     }
-    if (A) this.punti.manine = A.braccia.map((b) => b.polso.clone().addScaledVector(b.polso.clone().sub(b.gomito).normalize(), 0.07)) // dove stringi davvero: lì vanno gli oggetti
+    if (A) this.punti.manine = A.braccia.map((b) => b.polso.clone().addScaledVector(b.polso.clone().sub(b.gomito).normalize(), PUGNO)) // dove stringi davvero: lì vanno gli oggetti (corretto sotto, a mano messa)
     // Il gambale abbraccia la tibia che si vede (quella della tuta): stessa inclinazione, stesso asse.
     for (const i of [0, 1]) {
       const P = this.piedi[i], gamb = P.children.find((c) => c.userData.gambale)?.userData.gambale; if (!gamb) continue
@@ -374,7 +381,7 @@ export class Sciatore {
     for (const i of [0, 1]) {
       const l = i ? 1 : -1, polso = A ? A.braccia[i].polso : polsi[i], v = A ? A.braccia[i].polso.clone().sub(A.braccia[i].gomito).normalize() : avambracci[i]
       const voluta = V(l * 0.17 + Math.sin(fi) * 0.25, -0.72, 0.66).applyAxisAngle(V(0, 1, 0), -(p.rotta ?? 0) * 0.3 * R).normalize()
-      const giu = limita((polso.y + 0.07 * v.y - 0.03) / LUNGA, 0.05, 0.995), oltre = Math.sqrt(1 - giu * giu) // l'inclinazione che porta il puntale sulla neve
+      const giu = limita((polso.y + PUGNO * v.y - 0.03) / LUNGA, 0.05, 0.995), oltre = Math.sqrt(1 - giu * giu) // l'inclinazione che porta il puntale sulla neve
       let sciolto = 0 // quanto il bastone va dove deve, anche se il polso si piega di più
       const verso = (x, y, z, quanto) => { if (quanto > 0) { voluta.normalize().lerp(V(x, y, z).normalize(), quanto); sciolto = Math.max(sciolto, quanto) } }
       const q = p.dondolo?.[i]; if (q) { const libero = (1 - (p.uovo ?? 0)) * (1 - (p.punta?.[i] ?? 0)); voluta.x += q.x * libero; voluta.z += q.z * libero }
@@ -388,7 +395,9 @@ export class Sciatore {
       verso(l * 0.38, -1, -0.12, p.ciondola?.[i] ?? 0) // la mano fa altro: il bastone pende dal laccio
       if (C) voluta.lerp(vec(C.as[i]), k)
       this.impugna(i, polso, v, voluta, sciolto * (1 - k), p.sede?.appesi ? p.sede.w : 0); if (kT(i) > 0.02) this.afferra(i, polso, v, T[i], p); else if (!C && p.appeso?.[i] > 0.02) this.appendi(i, polso, p, limita(p.appeso[i], 0, 1))
-      const b = this.bastoni[i], via = C ? C.cadute[i] : 0
+      const b = this.bastoni[i], via = C ? C.cadute[i] : 0, appeso = kT(i) > 0.02 || !C && p.appeso?.[i] > 0.02, g = this.guanti[i].mano
+      if (A) this.punti.manine[i].copy(g.position)
+      this.dita.vuole(i, p.mani?.[i] ?? (kT(i) > 0.3 ? T[i].presa ?? (i ? 'grilletto' : 'canna') : via > 0.3 || C?.nascosta ? (g.position.y < 0.22 ? 'neve' : 'sciolta') : (p.presa?.[i] ?? 0) > 0.4 ? 'sbarra' : appeso ? 'sciolta' : 'bastone')); this.dita.lacci(i, !via && !C?.nascosta, appeso)
       if (via > 0) { // il bastone sfuggito resta sulla neve, coricato
         const S = C.astaVia?.[i], mira = S ? vec(S.p) : V(l * 0.95, 0.045, -0.35 + limita(C.s * 0.12, 0, 0.8))
         b.position.lerp(mira, via); b.position.y += 0.35 * Math.sin(Math.PI * via)
@@ -396,12 +405,12 @@ export class Sciatore {
       }
       punte.push(b.position.clone().addScaledVector(V(0, -1, 0).applyQuaternion(b.quaternion), LUNGA))
     }
+    this.dita.passo(p.tempo)
   }
 
   /** La mano lascia il bastone (che resta appeso al polso per il lacciolo) e stringe l'arma. */
   afferra(i, polso, v, T, p) {
-    const g = this.guanti[i], su = T.asse, dietro = v.clone().negate().addScaledVector(su, v.dot(su)).normalize(), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(su, dietro), su, dietro)), k = limita(T.k * 1.6 - 0.3, 0, 1)
-    g.mano.quaternion.slerp(q, k); g.mano.position.lerp(polso.clone().addScaledVector(v, 0.07), k)
+    const g = this.guanti[i], q = this.giroMano?.[i] ?? inPugno(T.asse, v), k = T.q ? T.k : limita(T.k * 1.6 - 0.3, 0, 1); this.dita.metti(i, polso, g.mano.quaternion.clone().slerp(q, k))
     this.appendi(i, polso, p, k)
   }
   /** Il bastone lasciato: pende dal polso per il lacciolo e dondola. */
@@ -413,13 +422,11 @@ export class Sciatore {
 
   /** Mette guanto e bastone: il bastone segue il braccio (il polso si piega solo fin dove può) e non entra nella neve. */
   impugna(i, polso, avambraccio, voluta, sciolto = 0, appeso = 0) { // appeso: in seggiovia il puntale pende sotto gli scarponi
-    const v = avambraccio, asta = voluta.normalize(), pugno = polso.clone().addScaledVector(v, 0.07)
+    const v = avambraccio, asta = voluta.normalize(), pugno = polso.clone().addScaledVector(v, PUGNO)
     asta.y += 0.5 * Math.max(0, v.y) * (1 - sciolto); asta.x += 0.3 * v.x * (1 - sciolto); asta.normalize()
     const c = asta.dot(v), tetto = limita(c, -0.62, 0.45); asta.addScaledVector(v, (tetto - c) * (1 - sciolto)).normalize()
     const basso = limita((0.03 - pugno.y) / 1.12, -1, 0.3) - 2 * appeso; if (asta.y < basso) { const q = Math.sqrt((1 - basso * basso) / Math.max(1e-4, asta.x * asta.x + asta.z * asta.z)); asta.set(asta.x * q, basso, asta.z * q) }
-    this.bastoni[i].position.copy(pugno); this.bastoni[i].quaternion.setFromUnitVectors(V(0, -1, 0), asta)
-    const su = asta.clone().negate(), indietro = v.clone().negate().addScaledVector(su, v.dot(su)).normalize(), x = V().crossVectors(su, indietro)
-    const g = this.guanti[i]; g.mano.position.copy(pugno); g.mano.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, su, indietro))
+    const g = this.guanti[i], q = inPugno(asta.clone().negate(), v), b = this.bastoni[i]; b.position.copy(this.dita.metti(i, polso, q)); const P = this.dita.posto(i, 'bastone'); if (P) b.position.add(V().setFromMatrixPosition(P).applyQuaternion(q)); b.quaternion.copy(q) // il bastone sta nella mano, non la mano sul bastone
     g.polso.position.copy(polso); g.polso.quaternion.setFromUnitVectors(V(0, 0, 1), v.clone().negate())
   }
 
