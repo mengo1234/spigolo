@@ -5,7 +5,7 @@ import { preparaArco } from './angolazione-sci.js'
 import { sarto } from './folla.js'
 import { raggioPresa } from './presa-pista.js'
 
-const RIENTRO = .36 // termina prima dello stacco, dopo .38 s di carica
+export const RIENTRO = .375 // termina prima dello stacco, dopo .38 s di carica
 const giro = new Euler(), q = new Quaternion(), r = new Quaternion(), v = new Vector3()
 const raggio = new Vector3(), polso = new Vector3()
 const limita = (x, a, b) => Math.min(b, Math.max(a, x))
@@ -21,7 +21,7 @@ export function passoPista(o, X, n, dt) {
   // La sosta si decide ancora in corsa, a decine di metri dal bordo.
   // Anche prima di un salto lento le gambe devono finire l'ultima spinta.
   const carica = n.salto && n.stato === 'scia' && !n.salto.via && n.salto.t > 0 && n.salto.t < .38 && s?.w > .001
-  const chiude = !n.tavola && s?.rientro < RIENTRO && (carica || (n.stato === 'arriva' && !n.salto))
+  const chiude = !n.tavola && s?.rientro < RIENTRO && (carica || ((n.stato === 'arriva' || n.stato === 'frena') && !n.salto))
   if ((!chiude && (n.stato !== 'scia' || n.salto)) || n.giu || n.alto || n.azione || n.ossuto || dt <= 0 || dt > .25) {
     if (s) {
       // Rilascia l'angolazione durante la preparazione alla sosta o allo stacco.
@@ -80,7 +80,10 @@ export function passoPista(o, X, n, dt) {
 
   // Una falcata per lato. Sul piano l'appoggio si allarga, lo sci scarico rientra sollevato.
   const frequenza = (.62 + .076 * Math.min(7, vel)) * (.8 + .2 * ritmo)
-  s.fase = (s.fase + dt * frequenza) % 1
+  // Nella chiusura del passo si smette di spingere e si richiamano i piedi.
+  // Altrimenti la falcata continua a pieno ritmo contro il rientro del bacino.
+  const spingi = chiude ? 1 - .48 * sale(0, .24, s.rientro - dt * .5) : 1
+  s.fase = (s.fase + dt * frequenza * spingi) % 1
   const peso = Math.sin(2 * Math.PI * s.fase), raccolto = peso * peso
   X[0] = verso(X[0], k * .125 * peso, w)
   X[1] = verso(X[1], k * (.915 - .075 * raccolto), w)

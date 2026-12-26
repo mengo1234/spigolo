@@ -12,7 +12,7 @@ const V=()=>new Vector3(),mente=new Cervello(null,null)
 const misure=[],misura=process.argv.includes('--misura')
 const arti=['Calf','Foot','Hand']
 function prova(i,liv,tipo,fps,vel,caso='piano') {
-  const curva=caso==='curva',salto=caso==='salto'
+  const curva=caso==='curva'||caso==='frena',salto=caso==='salto'
   const {n,o,vai}=sciatore(i,liv,false,tipo)
   const {P}=o,dt=1/fps
   if(salto)n.tipo='giocoliere'
@@ -34,6 +34,8 @@ function prova(i,liv,tipo,fps,vel,caso='piano') {
         if(salto)n.salto={t:0,su:.97,giro:0,posa:['sbraccia','esulta','afferra'][f%3]}
         else n.stato='arriva'
       }
+      // Resta meno di una lunghezza di sci per arrivare al punto di sosta.
+      if(caso==='frena' && j===Math.ceil(fps*.10)) n.stato='frena'
       if(n.salto)mente.salta(n,dt)
       if(curva) {
         const a=arcoPista(liv,j*dt+f*2.4/16,.92)
@@ -86,5 +88,6 @@ prova(21,2,'sciatrice',30,4.7)
 prova(4,2,'sciatrice',120,2.4)
 prova(4,2,'sciatore',60,10,'curva')
 prova(6,2,'sciatore',60,5.4,'salto')
+for(const fps of [30,60,120])prova(4,2,'sciatore',fps,10,'frena')
 console.log('Spostamenti per fotogramma in mm, ginocchio / caviglia / polso')
 console.table(misure)

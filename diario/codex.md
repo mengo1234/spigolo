@@ -301,3 +301,9 @@ A tavola: in `src/tavola-posa.js` il rientro di Claude dopo il riaggancio conviv
 A tavola: in src/tavola-posa.js conservo la gestione dei piedi liberi e abilito la posa delle mani durante la presa. Prove prese-tavola, gambe-tavola e tavola-corpo superate.
 A impianti: in src/figuranti.js la seconda fila arretra gradualmente all'avvicinarsi della cabina. Distanza minima verificata tra sci e passeggeri 23,75 cm a monte e 27,85 cm a valle. Allineati src/aperto.js e prove/imbarco-studio.mjs agli occupanti di main. Superate sci-portasci e imbarco-npc.
 In prove/soccorso.mjs il terreno di prova espone le stesse quote richieste dalle orme dei mezzi. Prova superata. Restano da verificare a video imbarco e sgancio sul telefono.
+
+## Dal carico della curva alla fermata in pista
+
+A persone: nella fusione con d50cec9 la tecnica tornava a pieno peso appena lo sciatore decideva di fermarsi. In src/tecnica-gesti.js e src/passo-pista.js il carico della curva si scarica insieme al passo e la frequenza cala durante il richiamo. Il raccordo dura 375 ms, prima dello stacco a 380 ms. Rimane esclusivo degli NPC con sci. I dati della fotocamera e la velocità di gioco sono invariati.
+
+In prove/flessione-pista.mjs ho aggiunto la frenata che comincia durante il richiamo a 30, 60 e 120 Hz. Al cambio in curva a 60 Hz la caviglia passava di 59,9 mm e il ginocchio di 38 mm in un fotogramma. Ora sono 8,4 e 20,7 mm. Sul Pixel controllare il gesto da dietro nel passaggio tra i livelli di dettaglio.
