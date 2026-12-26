@@ -72,7 +72,7 @@ export function corpo(due = false, ao = false) {
           diffuseColor.rgb*=(.55+.5*grana+.35*strato)*(1.+.25*vFib.w); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.43,.34),lichene*.5); incava=crepa*smoothstep(.45,.7,grana)*.6*fine; ruvida=-.32*smoothstep(.45,.75,macchia)*(1.-lichene);
         } else if(gen==9){ // asfalto spazzato: la ghiaia nel bitume, le chiazze bagnate dal sale, i rattoppi, un velo di neve nei bassi
           float sasso=mix(.5,nB,1.-smoothstep(2.,14.,lontan)), bagna=smoothstep(.50,.62,nA*.45+nC*.55), velo=smoothstep(.60,.80,nC*.4+nA*.3+in3(vPm*7.)*.3)*(1.-bagna);
-          diffuseColor.rgb*=(.62+.62*sasso)*(1.-.48*bagna); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.70,.76),velo*.42); ruvida=-.70*bagna*(.6+.4*(1.-sasso)); storta*=1.-.85*bagna;
+          diffuseColor.rgb*=(.62+.62*sasso)*(1.-.36*bagna); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.70,.76),velo*.42); ruvida=-.70*bagna*(.6+.4*(1.-sasso)); storta*=1.-.85*bagna;
         }
         else if(gen==7) diffuseColor.rgb*=.86+.28*nA;
         else if(gen==6){ ruvida=(grana-.5)*.14; diffuseColor.rgb+=.05*consumo; diffuseColor.rgb+=.025*smoothstep(.5,.9,macchia); }
