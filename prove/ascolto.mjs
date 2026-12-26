@@ -43,7 +43,7 @@ try {
     await p.select('#scelte','banco-4/benvenuto')
     await p.click('#ora')
     await p.waitForFunction('document.querySelector("output").textContent.startsWith("Variante 1 di 4")')
-    for (const z of ['storia','scuola','pattuglia','passanti','rivali','dintorni','podio','lode']) {
+    for (const z of ['storia','scuola','pattuglia','passanti','rivali','dintorni','podio','lode','giudizio']) {
       await p.click('[data-z="'+z+'"]')
       assert.ok(await p.$$eval('option',n=>n.length))
       await p.click('#ora')
@@ -69,7 +69,7 @@ try {
         const r = await fetch('/voci/'+nome+'.'+est)
         const audio = await decoder.decodeAudioData(await r.arrayBuffer())
         const y = audio.getChannelData(0)
-        if (/^(maestro|ritmo|aiuto)-/.test(nome) || ['partenza','podio'].includes(nome)) memoria+=y.byteLength
+        if (/^(maestro|ritmo|aiuto)-/.test(nome) || ['partenza','conto'].includes(nome)) memoria+=y.byteLength
         for (const [id,da,durata] of tagli) if(id===nome) {
           const fine=Math.round((da+durata)*audio.sampleRate)
           let picco=0

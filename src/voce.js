@@ -29,13 +29,15 @@ export const FRASI = {
 const naturale = (v) => (/natural|neural|premium|enhanced|online|wavenet/i.test(v.name) ? 6 : 0) + (/google/i.test(v.name) ? 3 : 0) + (/elsa|isabella|federica|alice|giulia/i.test(v.name) ? 1.5 : 0) + (!v.localService && navigator.onLine ? 4 : 0) + (v.localService ? 0.5 : 0)
 
 const correzione = nome => /^(maestro|ritmo|aiuto)-/.test(nome) || nome === 'partenza'
-const pronta = nome => correzione(nome) || nome === 'podio'
+const pronta = nome => correzione(nome) || nome === 'conto'
 const scuola = new Set(Object.keys(incise.frasi).filter(k => correzione(incise.frasi[k][0][0])))
 const pacchi = [...new Set(Object.values(incise.frasi).flat().map(t => t[0]).filter(pronta))]
 // I numeri sono pronunciati insieme al nome e all’unità. Si monta solo fra
 // due frasi intere, programmando entrambe sull’orologio audio del dispositivo.
 export function segmenti(testo, indice = incise.frasi) {
   if (Object.hasOwn(indice, testo)) return [testo]
+  const voto = /^(Voto (?:[0-9]|[1-9][0-9]|100))\. (.+)$/.exec(testo)
+  if (voto && Object.hasOwn(indice,voto[1]) && Object.hasOwn(indice,voto[2])) return [voto[1],voto[2]]
   // La gara può finire senza medaglia e col solo invito a ripartire.
   // Le levette non richiedono il gesto della mano.
   const gara = /^(Bronzo|Argento|Oro)?(, hai battuto il rivale|, nuovo record)?(\. Alza una mano per rifarla)?$/.exec(testo)

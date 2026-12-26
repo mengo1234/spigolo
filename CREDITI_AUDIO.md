@@ -86,7 +86,18 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | lode-1.ogg, lode-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Incoraggiamenti, battute 13–24 |
 | lode-2.ogg, lode-2.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Incoraggiamenti, battute 25–36 |
 | lode-3.ogg, lode-3.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Incoraggiamenti, battute 37–44 |
-| podio.ogg, podio.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Speaker, conto alla rovescia e arrivo |
+| podio.ogg, podio.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Speaker, arrivo e premiazione |
+| conto.ogg, conto.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Speaker, conto alla rovescia |
+| voto-0.ogg, voto-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Voti, 0–14 |
+| voto-1.ogg, voto-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Voti, 15–29 |
+| voto-2.ogg, voto-2.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Voti, 30–44 |
+| voto-3.ogg, voto-3.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Voti, 45–59 |
+| voto-4.ogg, voto-4.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Voti, 60–74 |
+| voto-5.ogg, voto-5.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Voti, 75–89 |
+| voto-6.ogg, voto-6.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Voti, 90–100 |
+| tenuta-0.ogg, tenuta-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Posizione mantenuta in secondi, 0–10 |
+| tenuta-1.ogg, tenuta-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Posizione mantenuta in secondi, 11–20 |
+| giudizio.ogg, giudizio.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Commenti a fine lezione |
 
 Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
 

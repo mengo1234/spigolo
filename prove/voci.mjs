@@ -395,6 +395,8 @@ assert.equal(telefono.c.state,'running')
 assert.equal(dette.length,riservaPrima)
 partite.at(-1).onended()
 await inizio
+assert.ok(!attiva.banca.fisse.has('podio'))
+await attiva.banca.carica('podio')
 const arrivo = attiva.di('Oro, nuovo record. Alza una mano per rifarla')
 const finale = partite.slice(-3)
 for(const [i,s] of finale.entries()) if(i) assert.equal(s.t,finale[i-1].t+finale[i-1].durata+.075)
@@ -412,3 +414,18 @@ await new Promise(r=>setImmediate(r))
 assert.equal(partite.length,primaDelSuono)
 assert.equal(dette.length,riservaPrima)
 ok('Primo tocco, contesto sospeso, tre pezzi sullo stesso orologio e annullamento prima della ripresa')
+
+const chiusure = [
+  'Posizione solida. Puoi passare alla pista.',
+  'Troppo breve per giudicare. Riprova una discesa intera.',
+  'Discesa pulita. Nessun difetto da correggere.',
+  ...Object.values(DIFETTI).map(d=>'Da migliorare per prima cosa: '+d.titolo.toLowerCase()+'.'),
+  ...Array.from({length:21},(_,i)=>'Hai tenuto la posizione giusta per '+i+' secondi di fila. Il traguardo è venti.'),
+]
+for (let i=0;i<=100;i++) for (const frase of chiusure) {
+  const chiave='Voto '+i
+  assert.deepEqual(segmenti(chiave+'. '+frase),[chiave,frase])
+}
+assert.deepEqual(segmenti('Voto 101. '+chiusure[1]),[])
+assert.deepEqual(segmenti('Voto 18. toString'),[])
+ok('Voti da zero a cento, tutti i difetti e tempi da zero a venti secondi')

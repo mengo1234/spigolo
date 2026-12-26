@@ -76,3 +76,9 @@ Passano build, voci, cache offline e pagina di ascolto senza rete a 412 × 915. 
 Il maestro ha quattro modi di aiutare e quattro di riconoscere il progresso per ciascuna delle undici correzioni di `DIFETTI`. La voce dello speaker segue medaglia, risultato e comandi senza supporre una posizione in classifica. `src/voce.js` aspetta la riattivazione audio al primo tocco. Aggiornati copione, indice, censimento, pagina d'ascolto e crediti. Su 994 battute passano build, voci, cache, decodifica integrale Opus e AAC in Chrome, pagina in HTTP e senza rete, avvio di una correzione a caldo con il vero Suono. RAM audio fissa misurata 36,6 MiB, da ridurre separando le chiamate di partenza. Lo speaker è ancora troppo pacato in alcune premiazioni. Verificare su Pixel avvio e ripresa dopo il blocco dello schermo.
 
 La prova comandi su 5865f7f è stata interrotta. I cinque contesti simultanei della prova su un solo Chrome, insieme alle incisioni, hanno portato l'uso complessivo vicino al limite di RAM. Eseguire i casi pad, tocco, tasti, menu, corpo uno per volta sulla versione aggiornata.
+
+## Pagella e memoria
+
+In `src/voce.js` la pagella combina il voto intero da zero a cento con il consiglio adatto. Il numero di secondi tenuti è pronunciato nella frase, anche al singolare. Se si arrotonda a venti prima del traguardo reale il maestro dice «quasi venti». Ascoltate le prese e rifatti otto e cinquantacinque. Aggiornati indice, copione, crediti, file audio, censimento e prove. I punti variabili della gara sono un altro caso, ancora aperto.
+
+`conto` e `podio` ora sono pacchetti separati. In Chrome, a 24 kHz, la memoria dei file precaricati è scesa da 36,6 a 33,2 MiB. `prove/ascolto.mjs` ha decodificato in entrambi i formati tutti i 1.130 tagli e verificato l'attacco a caldo. `prove/voci.mjs` controlla 3.535 coppie di voto e commento. Da verificare sul Pixel la naturalezza della pausa fra i due pezzi, soprattutto a volume basso.

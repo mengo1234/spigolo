@@ -1233,5 +1233,141 @@ speaker	entusiasta	Oro	registrato	Oro! / Medaglia d’oro! / E arriva l’oro! /
 speaker	entusiasta	Hai battuto il rivale	registrato	Il rivale è dietro! / Hai battuto il tuo rivale! / E il duello è tuo! / Al traguardo sei davanti!	prove/testi-voce.json
 speaker	entusiasta	Nuovo record gara	registrato	E nuovo record personale! / È il tuo tempo migliore! / Hai battuto il tuo record! / È il miglior tempo che hai fatto!	prove/testi-voce.json
 speaker	invito	Alza una mano per rifarla	registrato	Alza una mano per ripartire. / Un’altra? Su la mano! / Mano in alto per rifarla. / Vuoi riprovare? Alza una mano.	prove/testi-voce.json
+maestro	bilancio	Voto 0	registrato	Voto, zero.	prove/testi-voce.json
+maestro	bilancio	Voto 1	registrato	Voto, uno.	prove/testi-voce.json
+maestro	bilancio	Voto 2	registrato	Voto, due.	prove/testi-voce.json
+maestro	bilancio	Voto 3	registrato	Voto, tre.	prove/testi-voce.json
+maestro	bilancio	Voto 4	registrato	Voto, quattro.	prove/testi-voce.json
+maestro	bilancio	Voto 5	registrato	Voto, cinque.	prove/testi-voce.json
+maestro	bilancio	Voto 6	registrato	Voto, sei.	prove/testi-voce.json
+maestro	bilancio	Voto 7	registrato	Voto, sette.	prove/testi-voce.json
+maestro	bilancio	Voto 8	registrato	Voto: otto su cento.	prove/testi-voce.json
+maestro	bilancio	Voto 9	registrato	Voto, nove.	prove/testi-voce.json
+maestro	bilancio	Voto 10	registrato	Voto, dieci.	prove/testi-voce.json
+maestro	bilancio	Voto 11	registrato	Voto, undici.	prove/testi-voce.json
+maestro	bilancio	Voto 12	registrato	Voto, dodici.	prove/testi-voce.json
+maestro	bilancio	Voto 13	registrato	Voto, tredici.	prove/testi-voce.json
+maestro	bilancio	Voto 14	registrato	Voto, quattordici.	prove/testi-voce.json
+maestro	bilancio	Voto 15	registrato	Voto, quindici.	prove/testi-voce.json
+maestro	bilancio	Voto 16	registrato	Voto, sedici.	prove/testi-voce.json
+maestro	bilancio	Voto 17	registrato	Voto, diciassette.	prove/testi-voce.json
+maestro	bilancio	Voto 18	registrato	Voto, diciotto.	prove/testi-voce.json
+maestro	bilancio	Voto 19	registrato	Voto, diciannove.	prove/testi-voce.json
+maestro	bilancio	Voto 20	registrato	Voto, venti.	prove/testi-voce.json
+maestro	bilancio	Voto 21	registrato	Voto, ventuno.	prove/testi-voce.json
+maestro	bilancio	Voto 22	registrato	Voto, ventidue.	prove/testi-voce.json
+maestro	bilancio	Voto 23	registrato	Voto, ventitré.	prove/testi-voce.json
+maestro	bilancio	Voto 24	registrato	Voto, ventiquattro.	prove/testi-voce.json
+maestro	bilancio	Voto 25	registrato	Voto, venticinque.	prove/testi-voce.json
+maestro	bilancio	Voto 26	registrato	Voto, ventisei.	prove/testi-voce.json
+maestro	bilancio	Voto 27	registrato	Voto, ventisette.	prove/testi-voce.json
+maestro	bilancio	Voto 28	registrato	Voto, ventotto.	prove/testi-voce.json
+maestro	bilancio	Voto 29	registrato	Voto, ventinove.	prove/testi-voce.json
+maestro	bilancio	Voto 30	registrato	Voto, trenta.	prove/testi-voce.json
+maestro	bilancio	Voto 31	registrato	Voto, trentuno.	prove/testi-voce.json
+maestro	bilancio	Voto 32	registrato	Voto, trentadue.	prove/testi-voce.json
+maestro	bilancio	Voto 33	registrato	Voto, trentatré.	prove/testi-voce.json
+maestro	bilancio	Voto 34	registrato	Voto, trentaquattro.	prove/testi-voce.json
+maestro	bilancio	Voto 35	registrato	Voto, trentacinque.	prove/testi-voce.json
+maestro	bilancio	Voto 36	registrato	Voto, trentasei.	prove/testi-voce.json
+maestro	bilancio	Voto 37	registrato	Voto, trentasette.	prove/testi-voce.json
+maestro	bilancio	Voto 38	registrato	Voto, trentotto.	prove/testi-voce.json
+maestro	bilancio	Voto 39	registrato	Voto, trentanove.	prove/testi-voce.json
+maestro	bilancio	Voto 40	registrato	Voto, quaranta.	prove/testi-voce.json
+maestro	bilancio	Voto 41	registrato	Voto, quarantuno.	prove/testi-voce.json
+maestro	bilancio	Voto 42	registrato	Voto, quarantadue.	prove/testi-voce.json
+maestro	bilancio	Voto 43	registrato	Voto, quarantatré.	prove/testi-voce.json
+maestro	bilancio	Voto 44	registrato	Voto, quarantaquattro.	prove/testi-voce.json
+maestro	bilancio	Voto 45	registrato	Voto, quarantacinque.	prove/testi-voce.json
+maestro	bilancio	Voto 46	registrato	Voto, quarantasei.	prove/testi-voce.json
+maestro	bilancio	Voto 47	registrato	Voto, quarantasette.	prove/testi-voce.json
+maestro	bilancio	Voto 48	registrato	Voto, quarantotto.	prove/testi-voce.json
+maestro	bilancio	Voto 49	registrato	Voto, quarantanove.	prove/testi-voce.json
+maestro	bilancio	Voto 50	registrato	Voto, cinquanta.	prove/testi-voce.json
+maestro	bilancio	Voto 51	registrato	Voto, cinquantuno.	prove/testi-voce.json
+maestro	bilancio	Voto 52	registrato	Voto, cinquantadue.	prove/testi-voce.json
+maestro	bilancio	Voto 53	registrato	Voto, cinquantatré.	prove/testi-voce.json
+maestro	bilancio	Voto 54	registrato	Voto, cinquantaquattro.	prove/testi-voce.json
+maestro	bilancio	Voto 55	registrato	Voto: cinquantacinque su cento.	prove/testi-voce.json
+maestro	bilancio	Voto 56	registrato	Voto, cinquantasei.	prove/testi-voce.json
+maestro	bilancio	Voto 57	registrato	Voto, cinquantasette.	prove/testi-voce.json
+maestro	bilancio	Voto 58	registrato	Voto, cinquantotto.	prove/testi-voce.json
+maestro	bilancio	Voto 59	registrato	Voto, cinquantanove.	prove/testi-voce.json
+maestro	bilancio	Voto 60	registrato	Voto, sessanta.	prove/testi-voce.json
+maestro	bilancio	Voto 61	registrato	Voto, sessantuno.	prove/testi-voce.json
+maestro	bilancio	Voto 62	registrato	Voto, sessantadue.	prove/testi-voce.json
+maestro	bilancio	Voto 63	registrato	Voto, sessantatré.	prove/testi-voce.json
+maestro	bilancio	Voto 64	registrato	Voto, sessantaquattro.	prove/testi-voce.json
+maestro	bilancio	Voto 65	registrato	Voto, sessantacinque.	prove/testi-voce.json
+maestro	bilancio	Voto 66	registrato	Voto, sessantasei.	prove/testi-voce.json
+maestro	bilancio	Voto 67	registrato	Voto, sessantasette.	prove/testi-voce.json
+maestro	bilancio	Voto 68	registrato	Voto, sessantotto.	prove/testi-voce.json
+maestro	bilancio	Voto 69	registrato	Voto, sessantanove.	prove/testi-voce.json
+maestro	bilancio	Voto 70	registrato	Voto, settanta.	prove/testi-voce.json
+maestro	bilancio	Voto 71	registrato	Voto, settantuno.	prove/testi-voce.json
+maestro	bilancio	Voto 72	registrato	Voto, settantadue.	prove/testi-voce.json
+maestro	bilancio	Voto 73	registrato	Voto, settantatré.	prove/testi-voce.json
+maestro	bilancio	Voto 74	registrato	Voto, settantaquattro.	prove/testi-voce.json
+maestro	soddisfatto	Voto 75	registrato	Voto, settantacinque!	prove/testi-voce.json
+maestro	soddisfatto	Voto 76	registrato	Voto, settantasei!	prove/testi-voce.json
+maestro	soddisfatto	Voto 77	registrato	Voto, settantasette!	prove/testi-voce.json
+maestro	soddisfatto	Voto 78	registrato	Voto, settantotto!	prove/testi-voce.json
+maestro	soddisfatto	Voto 79	registrato	Voto, settantanove!	prove/testi-voce.json
+maestro	soddisfatto	Voto 80	registrato	Voto, ottanta!	prove/testi-voce.json
+maestro	soddisfatto	Voto 81	registrato	Voto, ottantuno!	prove/testi-voce.json
+maestro	soddisfatto	Voto 82	registrato	Voto, ottantadue!	prove/testi-voce.json
+maestro	soddisfatto	Voto 83	registrato	Voto, ottantatré!	prove/testi-voce.json
+maestro	soddisfatto	Voto 84	registrato	Voto, ottantaquattro!	prove/testi-voce.json
+maestro	soddisfatto	Voto 85	registrato	Voto, ottantacinque!	prove/testi-voce.json
+maestro	soddisfatto	Voto 86	registrato	Voto, ottantasei!	prove/testi-voce.json
+maestro	soddisfatto	Voto 87	registrato	Voto, ottantasette!	prove/testi-voce.json
+maestro	soddisfatto	Voto 88	registrato	Voto, ottantotto!	prove/testi-voce.json
+maestro	soddisfatto	Voto 89	registrato	Voto, ottantanove!	prove/testi-voce.json
+maestro	soddisfatto	Voto 90	registrato	Voto, novanta!	prove/testi-voce.json
+maestro	soddisfatto	Voto 91	registrato	Voto, novantuno!	prove/testi-voce.json
+maestro	soddisfatto	Voto 92	registrato	Voto, novantadue!	prove/testi-voce.json
+maestro	soddisfatto	Voto 93	registrato	Voto, novantatré!	prove/testi-voce.json
+maestro	soddisfatto	Voto 94	registrato	Voto, novantaquattro!	prove/testi-voce.json
+maestro	soddisfatto	Voto 95	registrato	Voto, novantacinque!	prove/testi-voce.json
+maestro	soddisfatto	Voto 96	registrato	Voto, novantasei!	prove/testi-voce.json
+maestro	soddisfatto	Voto 97	registrato	Voto, novantasette!	prove/testi-voce.json
+maestro	soddisfatto	Voto 98	registrato	Voto, novantotto!	prove/testi-voce.json
+maestro	soddisfatto	Voto 99	registrato	Voto, novantanove!	prove/testi-voce.json
+maestro	soddisfatto	Voto 100	registrato	Voto, cento!	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 0 secondi di fila. Il traguardo è venti.	registrato	Zero secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 1 secondi di fila. Il traguardo è venti.	registrato	Un secondo in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 2 secondi di fila. Il traguardo è venti.	registrato	Due secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 3 secondi di fila. Il traguardo è venti.	registrato	Tre secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 4 secondi di fila. Il traguardo è venti.	registrato	Quattro secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 5 secondi di fila. Il traguardo è venti.	registrato	Cinque secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 6 secondi di fila. Il traguardo è venti.	registrato	Sei secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 7 secondi di fila. Il traguardo è venti.	registrato	Sette secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 8 secondi di fila. Il traguardo è venti.	registrato	Otto secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 9 secondi di fila. Il traguardo è venti.	registrato	Nove secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 10 secondi di fila. Il traguardo è venti.	registrato	Dieci secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 11 secondi di fila. Il traguardo è venti.	registrato	Undici secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 12 secondi di fila. Il traguardo è venti.	registrato	Dodici secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 13 secondi di fila. Il traguardo è venti.	registrato	Tredici secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 14 secondi di fila. Il traguardo è venti.	registrato	Quattordici secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 15 secondi di fila. Il traguardo è venti.	registrato	Quindici secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 16 secondi di fila. Il traguardo è venti.	registrato	Sedici secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 17 secondi di fila. Il traguardo è venti.	registrato	Diciassette secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 18 secondi di fila. Il traguardo è venti.	registrato	Diciotto secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 19 secondi di fila. Il traguardo è venti.	registrato	Diciannove secondi in posizione. Proviamo ad arrivare a venti.	prove/testi-voce.json
+maestro	incoraggia	Hai tenuto la posizione giusta per 20 secondi di fila. Il traguardo è venti.	registrato	Quasi venti secondi! Tieni ancora un attimo, ci sei.	prove/testi-voce.json
+maestro	bilancio	Posizione solida. Puoi passare alla pista.	registrato	Ci sei! Ora puoi andare in pista.	prove/testi-voce.json
+maestro	bilancio	Troppo breve per giudicare. Riprova una discesa intera.	registrato	Troppo corta per dare un giudizio. Rifacciamola tutta.	prove/testi-voce.json
+maestro	bilancio	Discesa pulita. Nessun difetto da correggere.	registrato	Bella discesa, pulita. Niente da correggere!	prove/testi-voce.json
+maestro	guida	Da migliorare per prima cosa: gambe troppo dritte.	registrato	La prossima volta, piega di più le gambe.	prove/testi-voce.json
+maestro	guida	Da migliorare per prima cosa: gambe sempre alla stessa altezza.	registrato	Prova ad alzarti fra una curva e l’altra.	prove/testi-voce.json
+maestro	guida	Da migliorare per prima cosa: gamba interna troppo rigida.	registrato	Piega un po’ di più la gamba interna.	prove/testi-voce.json
+maestro	guida	Da migliorare per prima cosa: peso sullo sci interno.	registrato	La prossima, cerca il peso sullo sci esterno.	prove/testi-voce.json
+maestro	guida	Da migliorare per prima cosa: spalla che cade dentro la curva.	registrato	Occhio alla spalla interna, ti cade in curva.	prove/testi-voce.json
+maestro	guida	Da migliorare per prima cosa: poca angolazione.	registrato	Lavora sul fianco. Portalo dentro la curva.	prove/testi-voce.json
+maestro	guida	Da migliorare per prima cosa: busto troppo piegato in avanti.	registrato	Tira su il petto. Ti chini troppo in avanti.	prove/testi-voce.json
+maestro	guida	Da migliorare per prima cosa: giri con le spalle.	registrato	Prima le gambe. Le spalle restano a valle.	prove/testi-voce.json
+maestro	guida	Da migliorare per prima cosa: mani basse.	registrato	Porta le mani più in alto, qui davanti.	prove/testi-voce.json
+maestro	guida	Da migliorare per prima cosa: ginocchia che cedono verso l’interno.	registrato	Le ginocchia tendono a chiudersi. Tienile in linea coi piedi.	prove/testi-voce.json
+maestro	guida	Da migliorare per prima cosa: piedi troppo vicini.	registrato	Allarga un po’ i piedi. Sono troppo vicini.	prove/testi-voce.json
 maestro	guida	voci-eventi	parlato	Lei viene con noi	voci-eventi.js:18
 maestro	guida	voci-eventi	parlato	Prost! Offre la casa	voci-eventi.js:20
