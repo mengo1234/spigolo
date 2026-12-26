@@ -5,6 +5,7 @@ import { vivo } from './vivo.js'
 import { qualita } from './qualita.js'
 import * as THREE from 'three'
 import { folla, CADUTA_ALTRI, FERMO } from './folla.js'
+import { gestoLontano } from './cambio-presa.js'
 import { CorpiPista } from './corpi-pista.js'
 import { Cervello, CARATTERI, carattereDi } from './cervello.js'
 import { Affollamento, AFFOLLA, via } from './affollamento.js'
@@ -224,6 +225,8 @@ export class AltriSciatori {
     const onda = lato(n, this, s) + n.scarto // una curva dopo l'altra, ognuna diversa: tecnica.js
     return n.blend > 0 ? onda + (n.latoPosto - onda) * n.blend : onda
   }
+  /** Riparte da (x, z) preciso: quello che avanza dai conti sparisce un po' per volta mentre scia. */
+  resta(n, x, z) { n.ox = n.oz = 0; const q = this.dove(n, n.s); n.ox = x - q[0]; n.oz = z - q[1] }
   dove(n, s) {
     const o = n.q.qui(s, []), l = this.lat(n, s); o[0] += (o[5] ?? o[3]) * l + (n.ox || 0); o[1] -= (o[4] ?? o[2]) * l - (n.oz || 0); return o
   }
@@ -350,7 +353,7 @@ export class AltriSciatori {
       if (n.t > 2.1) { // si va: dal bordo si rientra piano sulla linea delle curve
         const posto = n.posto, s = posto?.s ?? n.s, { x, z, gruppo, classe, fuga } = n
         this.libera(n); this.parte(n, n.qi, s, n.liv); if (gruppo) gruppo.linea(n); classe?.linea()
-        const o = n.q.qui(s, []); Object.assign(n, { blend: 1, latoPosto: (x - o[0]) * o[3] - (z - o[1]) * o[2], scarto: n.linea, vc: 1, x, z, lasciato: posto, fuga })
+        const o = n.q.qui(s, []); Object.assign(n, { blend: 1, latoPosto: (x - o[0]) * o[3] - (z - o[1]) * o[2], scarto: n.linea, vc: 1, x, z, lasciato: posto, fuga }); this.resta(n, x, z)
         return
       }
     } else {
@@ -461,7 +464,7 @@ export class AltriSciatori {
       if (n.aiuta > 0 && n.vc < 2 && n.liv > 0) altro.frenaD = Math.max(0, 1 - n.vc / 2)
       uovo = Math.max(0, uovo * (0.55 + 5 * Math.max(0, X.basso)) * (1 - 0.4 * (n.stanco ?? 0))) + uovoPiu; if (n.molla) uovo = Math.max(uovo, n.molla)
       if (braccia && !n.corpoVero) { const a = 0.5 + 0.5 * vaga(this.t * 6, X.seme); altro.protesta = 0.45 * braccia * a; altro.protestaB = 0.45 * braccia * (1 - a) }
-      if (n.gesto && !n.corpoVero && n.gesto.nome !== 'afferra') { const a = 0.5 + 0.5 * Math.sin(this.t * 9), g = 0.7 * Math.min(1, n.gesto.t * 5, Math.max(0, n.gesto.dura - n.gesto.t) * 4); altro.protesta = g * a; altro.protestaB = g * (1 - a) } // da lontano il braccio alzato è quello della figura leggera
+      gestoLontano(n, dist, this.corpi.Q.entra, this.t, altro)
       if (meta) { const p = n.posto; altro[p.lato * specchio > 0 ? 'frenaD' : 'frenaS'] = meta; uovo = 0; punta = 0; plow = n.liv === 0 ? plow : 0 }
       this.muovi(n, c, punta, plow, uovo, altro)
     }
@@ -482,7 +485,7 @@ export class AltriSciatori {
     } else {
       n.giu = 0; n.protesta = 0; n.daSolo = null; n.motivoSolo = null; n.soccorso = null; n.vs = 0; n.vc = Math.min(n.vc ?? 0, 1.5); n.corpo.scale.x = 1; n.tregua = 3; if (n.classe && n.ruolo === 'allievo') { n.daYaw = null; return }
       if (n.prima) { this.fermati(n, x, z, n.yawGiu, n.prima); n.prima = null }
-      else if (n.stato === 'scia') { n.blend = 0; const [ax, az, tx, tz] = this.dove(n, n.s); n.scarto += (x - ax) * tz - (z - az) * tx; n.daYaw = n.yaw } // riparte da dove è finito, girandosi con calma
+      else if (n.stato === 'scia') { n.blend = 0; const [ax, az, tx, tz] = this.dove(n, n.s); n.scarto += (x - ax) * tz - (z - az) * tx; n.s = Math.max(1, n.s + (x - ax) * tx + (z - az) * tz); this.resta(n, x, z); n.daYaw = n.yaw } // riparte da dove è finito, girandosi con calma
       return
     }
     this.posa(n, x, z, yaw, 0.03)

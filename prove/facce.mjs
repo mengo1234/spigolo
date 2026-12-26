@@ -16,6 +16,8 @@ const N = ['parla', 'spiega', 'mostra', 'indica', 'saluta', 'aiuto', 'spalle', '
 const vicino = ([c, a], i) => [c, { bastoni: 'no' }, null, i % 3 ? null : 'Allora, andiamo', [1.05, 0.03, 26, 1.62, 1], a] // testa e spalle di chi parla, coi capelli veri
 const COSE = { beve: 'boccale', filma: 'telecamera', lancio: 'palla', cartina: 'cartina' }
 const AZIONI = {
+  sguardi: [3, 560, 560, ['toni', 'greta', 'p0', 'volpe', 'sepp', 'p1'].map((c, i) => [c, { bastoni: 'no', umore: { sorriso: i % 2 ? .72 : .12 } }, null, i > 2 ? 'Vieni, ti aspetto su!' : null, [.87, .026, 23, 1.63, 1], [169, 193, 159, 151, 185, 171][i]])],
+  luca: [2, 650, 625, [180,126,205,172].map((angolo,i) => ['p0', { bastoni:'no' }, null, i > 1 ? 'Sali, ti aspetto su!' : null, [.87, .026, 23, 1.63, 1], angolo])],
   gesti: [7, 260, 340, N.map((n, i) => [CAST[i % 7], { cosa: COSE[n], bastoni: 'no', umore: /pugno|accusa|spinta|getta|lancio/.test(n) ? { rabbia: 1 } : /abbraccia|applaude|saluta/.test(n) ? { sorriso: 1 } : {} }, { nome: n, dura: 2, t: n === 'spinta' ? 1.2 : n === 'lancio' ? 0.8 : n === 'getta' ? 0.7 : 1.05, v: 0.7 }])],
   chiome: [5, 380, 400, [['toni', 165], ['toni', 100], ['greta', 160], ['greta', 60], ['volpe', 130], ['sepp', 160], ['cardamone', 165], ['cardamone', 60], ['milo', 150], ['fumagalli', 165]].map(vicino)],
   chiome2: [5, 380, 400, [['rudi', 160], ['p0', 130], ['p1', 160], ['p1', 40], ['p2', 160], ['p3', 160], ['p4', 160], ['p4', 60], ['p5', 160], ['p5', 60]].map(vicino)],
@@ -29,7 +31,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Pro
 try {
   const p = await b.newPage(); await p.setViewport({ width: 800, height: 900 })
   p.on('console', (m) => ['error', 'warn'].includes(m.type()) && !/GPU stall/.test(m.text()) && console.log(m.text().slice(0, 900))); p.on('pageerror', (e) => console.log('ERR', e.message))
-  await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5424}/prove/facce.html${process.env.TUTA ? '?tuta' : ''}`); await p.waitForFunction('window.pronto', { timeout: 120000 })
+  await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5424}/prove/facce.html${process.env.STUDIO ? '?studio' : process.env.TUTA ? '?tuta' : ''}`); await p.waitForFunction('window.pronto', { timeout: 120000 })
   for (const n of voglio.length ? voglio : Object.keys({ ...FOGLI, ...AZIONI })) {
     if (AZIONI[n]) { const [col, w, h, celle] = AZIONI[n], u = await p.evaluate((c, k, w, h) => window.azioni(c, k, w, h), celle, col, w, h); writeFileSync(`${dir}/${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')); console.log(`${dir}/${n}.jpg`); continue }
     const [col, w, h, celle] = FOGLI[n], u = await p.evaluate((c, k, w, h) => window.foglio(c, k, w, h), celle, col, w, h); writeFileSync(`${dir}/${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')); console.log(`${dir}/${n}.jpg`) }

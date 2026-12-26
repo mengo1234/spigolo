@@ -85,7 +85,7 @@ export class Mezzi {
     if (sbalzato) { d.v = Math.min(14, sbalzato.v); if (!cadi(d, 'scontro', 1)) d.v = 1 } else if (!aPiedi && d.attrezzo !== 'tavola') G.staccati(-1); this.ricorda()
   }
   /** Se qualcosa porta via chi guida (cartina, impianto): il mezzo resta dov'è. */
-  molla() { const q = this.q; if (!q) return; this.motore?.spegni(); this.motore = null; this.q = null; this.fase = ''; this.giro.mezzo = null; if (this.d) { this.d.mezzo = null; this.d.immune = 0 } q.x = q.f.x; q.z = q.f.z; q.giro = Math.PI - q.f.rotta; document.body.classList.remove('guida'); if (this.sc) for (const P of this.sc.tu.piedi) if (P.userData.sci) P.userData.sci.visible = true; const P = this.M.pedone; if (P?.dentro) { P.monta(); P.tornano?.() } this.ricorda() }
+  molla() { const q = this.q; if (!q) return; this.motore?.spegni(); this.motore = null; this.q = null; this.fase = ''; this.giro.mezzo = null; if (this.d) { this.d.mezzo = null; this.d.immune = 0 } q.x = q.f.x; q.z = q.f.z; q.giro = Math.PI - q.f.rotta; document.body.classList.remove('guida'); if (this.sc) for (const P of this.sc.tu.piedi) if (P.userData.sci) P.userData.sci.visible = true; if (this.sc) this.sc.posaPrima = null; const P = this.M.pedone; if (P?.dentro) { P.monta(); P.tornano?.() } this.ricorda() }
   /** Dove si lasciano restano, anche domani. */
   ricorda() { const io = this.A?.io ?? this.io; if (io) { io.mezzi = this.lista.filter((q) => q.mio && q.f && !q.perso).slice(-8).map((q) => [q.nome, q.id, Math.round(q.f.x * 10) / 10, Math.round(q.f.z * 10) / 10, Math.round(q.f.rotta * 100) / 100]); this.A?.salva?.() } }
   rimetti(io) { this.io = io; for (const [nome, id, x, z, r] of io?.mezzi ?? []) { const q = this.lista[id]; if (!q || q.nome !== nome || q.f || !Number.isFinite(x + z + r)) continue; q.x = x; q.z = z; q.giro = Math.PI - r; q.mio = true; q.guidato = false; q.spegni?.(); q.spegni = null; q.altrove = true } }
@@ -143,7 +143,7 @@ export class Mezzi {
       if (q !== this.q && l < REGOLE_GUIDA.vicino[q.T.di] + (q.f ? 0.4 : 0) && l < min) { min = l; meglio = q }
       if (q.f) { q.visto.g.visible = l < REGOLE_GUIDA.vede; if (q !== this.q && l < REGOLE_GUIDA.vede) this.daSolo(q, dt) }
     }
-    this.peso.aggancia(d); this.peso.sciatore(d, dt, A); this.peso.occhio = this.q?.f.y ?? null; this.autisti.passo(dt, S, A); this.danni.passo(dt, S, A); this.sotto.passo(dt); this.lama.gente?.(dt, S)
+    this.peso.aggancia(d); this.peso.sciatore(d, dt, A); this.peso.occhio = this.q?.f.y ?? null; this.autisti.passo(dt, S, A); this.danni.passo(dt, S, A); this.sotto.passo(dt); { const C = this.M.boschi?.carico; if (C) C.alVolante = !!this.q } this.lama.gente?.(dt, S)
     if (this.q) { S.R.extra.gare.tregua = Math.max(S.R.extra.gare.tregua, 1); const P = S.R.extra.giochi.percorsi; P.tregua = Math.max(P.tregua, 1); this.urti.gente(this.q, dt, S) }
     const libero = !this.q && !G.salita && !G.stacco && !d.caduta && !d.aria && !d.scena && d.v < 5 && !S.R.extra.azione?.occupato && !S.R.extra.gare.attiva && !G.d.trattieni; this.puo = libero && !this.cannone.e ? meglio : null; const c = this.cannone.accanto(d, dt); this.spara = libero && !this.cannone.e && !meglio ? c : null; this.cartello()
   }

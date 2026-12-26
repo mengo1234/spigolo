@@ -2,37 +2,210 @@
 // Tutto cucito nel corpo (una maglia sola con la persona), appoggiato alla giacca vera: ogni pezzo segue le ossa del punto dove è agganciato.
 // I colori stanno nel posto «costume»: 0 nero, 1 metallo, 2 grigio scuro, 3 rosso.
 import * as THREE from 'three'
-import { Nastri, SCALA } from './capelli.js'
+import { Nastri } from './capelli.js'
+import { appoggi, raccordo, VITA, RADIO, SPALLA } from './fascia-divisa.js'
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
-/** Un parallelepipedo con gli spigoli smussati. */
-function scatola(l, a, p, r = 0.004) { const g = new THREE.BoxGeometry(l, a, p, 3, 3, 3), P = g.attributes.position, N = g.attributes.normal, h = [l / 2, a / 2, p / 2], v = V(0, 0, 0), q = V(0, 0, 0); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const c = [v.x, v.y, v.z].map((x, k) => (Math.abs(x) > h[k] - 1e-6 ? Math.sign(x) * h[k] : Math.sign(x) * (h[k] - r))), b = c.map((x, k) => Math.max(-h[k] + r, Math.min(h[k] - r, x))); q.set(c[0] - b[0], c[1] - b[1], c[2] - b[2]).normalize(); P.setXYZ(i, b[0] + q.x * r, b[1] + q.y * r, b[2] + q.z * r); N.setXYZ(i, q.x, q.y, q.z) } return g }
-/** I vertici della giacca: servono per sapere dov'è la stoffa e quali ossa la muovono. */
-function giacca(z) { const o = []; for (let i = 0; i < z.n; i += 2) { const k = (z.v0 + i) * 11, b = (z.v0 + i) * 22; o.push([z.i16[k] * SCALA, z.i16[k + 1] * SCALA, z.i16[k + 2] * SCALA, b]) } return o }
+/** Da vicino arrotondiamo tutti gli spigoli. Per il corpo più lontano
+ * bastano otto lati e il contorno inclinato agli angoli. */
+function ottagono(l,h,d,r) {
+  const x=l*.5, y=h*.5
+  const contorno=[[-x+r,-y],[x-r,-y],[x,-y+r],[x,y-r],[x-r,y],[-x+r,y],[-x,y-r],[-x,-y+r]]
+  const p=[]
+  for(let i=0;i<8;i++) {
+    const a=contorno[i], b=contorno[(i+1)%8]
+    p.push(...a,-d/2,...b,-d/2,...b,d/2,...a,-d/2,...b,d/2,...a,d/2)
+    if(i>0 && i<7) p.push(...contorno[0],d/2,...a,d/2,...b,d/2,...contorno[0],-d/2,...b,-d/2,...a,-d/2)
+  }
+  const g=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(p,3))
+  g.computeVertexNormals()
+  return g
+}
+
+function arrotonda(l,a,p,r=.004) {
+  const g=new THREE.BoxGeometry(l,a,p,3,3,3), P=g.attributes.position, N=g.attributes.normal
+  const h=[l/2,a/2,p/2], v=V(0,0,0), q=V(0,0,0)
+  for (let i=0;i<P.count;i++) {
+    v.fromBufferAttribute(P,i)
+    const c=[v.x,v.y,v.z].map((x,k)=>Math.sign(x)*(Math.abs(x)>h[k]-1e-6 ? h[k] : h[k]-r))
+    const b=c.map((x,k)=>Math.max(-h[k]+r,Math.min(h[k]-r,x)))
+    q.set(c[0]-b[0],c[1]-b[1],c[2]-b[2]).normalize()
+    P.setXYZ(i,b[0]+q.x*r,b[1]+q.y*r,b[2]+q.z*r)
+    N.setXYZ(i,q.x,q.y,q.z)
+  }
+  return g
+}
 
 export function dotazione(z, fine = 0) {
-  const G = giacca(z), F = new Nastri(), vicino = (p) => { let d = 1e9, k = 0; for (const g of G) { const q = (g[0] - p.x) ** 2 + (g[1] - p.y) ** 2 + (g[2] - p.z) ** 2; if (q < d) { d = q; k = g[3] } } return [[...z.u8.slice(k + 14, k + 18)], [...z.u8.slice(k + 18, k + 22)]] }
-  /** Quanto è lontana la stoffa dall'asse del busto a quell'altezza e in quella direzione (0 = davanti, π/2 = sinistra di chi la porta). */
-  const fuori = (y, a, alto = 0.022) => { const s = Math.sin(a), c = Math.cos(a); let r = 0; for (const [x, yy, zz] of G) if (Math.abs(yy - y) < alto && Math.abs(x) < 0.215) { const d = x * s + zz * c; if (d > r && Math.abs(x * c - zz * s) < 0.028) r = d } return r || 0.13 }
-  const metti = (g, m, tinta, ossa) => { const n = F.P.length / 3, P = g.attributes.position, N = g.attributes.normal, p = V(0, 0, 0), q = new THREE.Matrix3().getNormalMatrix(m); for (let i = 0; i < P.count; i++) { p.fromBufferAttribute(P, i).applyMatrix4(m); F.P.push(p.x, p.y, p.z); p.fromBufferAttribute(N, i).applyMatrix3(q).normalize(); F.N.push(p.x, p.y, p.z); F.T.push(tinta); F.U.push(0.5, 0.5); F.O.push(...ossa[0]); F.W.push(...ossa[1]) } const I = g.index ? g.index.array : Array.from({ length: P.count }, (_, i) => i); for (const i of I) F.I.push(n + i) }
+  const {fuori,vicino}=appoggi(z), F=new Nastri(), scatola=fine ? ottagono : arrotonda
+  const metti=(g,m,tinta,ossa)=>{
+    const n=F.P.length/3, P=g.attributes.position, N=g.attributes.normal
+    const p=V(0,0,0), q=new THREE.Matrix3().getNormalMatrix(m)
+    for (let i=0;i<P.count;i++) {
+      p.fromBufferAttribute(P,i).applyMatrix4(m)
+      F.P.push(p.x,p.y,p.z)
+      p.fromBufferAttribute(N,i).applyMatrix3(q).normalize()
+      F.N.push(p.x,p.y,p.z)
+      F.T.push(tinta)
+      F.U.push(.5,.5)
+      const w=typeof ossa==='function' ? ossa(i) : ossa
+      F.O.push(...w[0]); F.W.push(...w[1])
+    }
+    if (g.index) for (const i of g.index.array) F.I.push(n+i)
+    else for (let i=0;i<P.count;i++) F.I.push(n+i)
+  }
   /** Un punto sulla stoffa, col suo sistema: x a destra di chi guarda la persona, y in su, z in fuori. */
-  const base = (y, a, su = 0) => { const r = fuori(y, a) + su, d = V(Math.sin(a), 0, Math.cos(a)); return new THREE.Matrix4().makeBasis(V(Math.cos(a), 0, -Math.sin(a)), V(0, 1, 0), d).setPosition(d.multiplyScalar(r).setY(y)) }
+  const base = (y,a,sp,rx=0) => {
+    const r=fuori(y,a), correzione=Math.atan2(fuori(y,a-.14)-fuori(y,a+.14),.28*r)
+    const angolo = a + THREE.MathUtils.clamp(correzione,-.4,.4)
+    return new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,angolo,0,'YXZ'))
+      .setPosition(Math.sin(a)*(r+sp),y,Math.cos(a)*(r+sp))
+  }
   const su = (M, x, y, z, rx = 0, ry = 0, rz = 0) => M.clone().multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z))
 
-  // ── il cinturone: un nastro alto quattro centimetri e mezzo, che stringe la giacca
-  const Y = 1.005, n = fine ? 26 : 52, raggi = Array.from({ length: n }, (_, i) => fuori(Y, i / n * 2 * Math.PI, 0.026)), H = [[-0.0225, 0], [-0.0215, 0.0045], [0.0215, 0.0045], [0.0225, 0]], v0 = F.P.length / 3
-  for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI, r = (raggi[(i + n - 1) % n] + raggi[i % n] * 2 + raggi[(i + 1) % n]) / 4 + 0.002, w = vicino(V(Math.sin(a) * r, Y, Math.cos(a) * r)); H.forEach(([h, s], k) => { F.P.push(Math.sin(a) * (r + s), Y + h, Math.cos(a) * (r + s)); const ny = k === 0 ? -0.9 : k === 3 ? 0.9 : 0, q = Math.sqrt(1 - ny * ny); F.N.push(Math.sin(a) * q, ny, Math.cos(a) * q); F.T.push(0); F.U.push(0.5, 0.5); F.O.push(...w[0]); F.W.push(...w[1]) }); if (i) for (let k = 0; k < 3; k++) { const a0 = v0 + (i - 1) * 4 + k, b0 = v0 + i * 4 + k; F.I.push(a0, b0, b0 + 1, a0, b0 + 1, a0 + 1) } }
-  { const M = base(Y, 0, 0.006), w = vicino(V(0, Y, 0.14)); metti(scatola(0.062, 0.050, 0.007, 0.003), su(M, 0, 0, 0.002), 2, w); metti(scatola(0.046, 0.034, 0.006, 0.0025), su(M, 0, 0, 0.0055), 1, w) }
-  // ── fondina a destra, con il calcio che spunta; porta manette e guanti a sinistra, tasca dietro
-  { const M = base(Y, -1.62, 0.018), w = vicino(V(-0.18, Y, 0)), q = scatola(0.056, 0.145, 0.034, 0.009), P = q.attributes.position; for (let i = 0; i < P.count; i++) { const t = (0.0725 - P.getY(i)) / 0.145; P.setX(i, P.getX(i) * (1 - 0.32 * t) + 0.006 * t) } metti(q, su(M, 0, -0.052, 0.006, 0, 0, 0.05), 0, w); metti(scatola(0.030, 0.062, 0.024, 0.008), su(M, -0.014, 0.046, 0.006, 0, 0, 0.30), 2, w); metti(scatola(0.060, 0.018, 0.038, 0.005), su(M, 0, 0.008, 0.006, 0, 0, 0.05), 2, w) }
-  { const M = base(Y, 1.15, 0.013), w = vicino(V(0.17, Y, 0.06)); metti(scatola(0.062, 0.066, 0.024, 0.007), su(M, 0, -0.006, 0), 0, w); metti(scatola(0.063, 0.030, 0.026, 0.006), su(M, 0, 0.014, 0.001), 2, w); if (!fine) metti(new THREE.CylinderGeometry(0.0055, 0.0055, 0.004, 10).rotateX(Math.PI / 2), su(M, 0, 0.005, 0.015), 1, w) }
-  { const M = base(Y, 1.75, 0.012), w = vicino(V(0.18, Y, -0.02)); metti(scatola(0.040, 0.092, 0.022, 0.007), su(M, 0, -0.016, 0), 0, w) }
-  // ── la radio: sul petto a destra di chi la porta, sotto la banda, con antenna e manopola
-  { const M = base(1.180, -0.62, -0.004), w = vicino(V(-0.09, 1.2, 0.12)); metti(scatola(0.056, 0.100, 0.028, 0.006), su(M, 0, -0.012, 0), 0, w); metti(scatola(0.050, 0.062, 0.022, 0.005), su(M, 0, 0.052, 0.001), 2, w); metti(scatola(0.034, 0.018, 0.004, 0.0015), su(M, 0, 0.058, 0.0125), 0, w)
-    metti(new THREE.CylinderGeometry(0.0034, 0.0046, 0.105, fine ? 6 : 10), su(M, -0.016, 0.133, 0), 0, w); if (!fine) { metti(new THREE.CylinderGeometry(0.0052, 0.0056, 0.010, 12), su(M, 0.012, 0.087, 0), 0, w); metti(new THREE.CylinderGeometry(0.0022, 0.0022, 0.004, 8), su(M, 0.001, 0.085, 0.004), 3, w) }
-    // il microfono sta sullo spallaccio, il cavo a spirale scende alla radio
-    const Q = base(1.462, -0.86, -0.010), wq = vicino(V(-0.11, 1.46, 0.07)); metti(scatola(0.038, 0.054, 0.020, 0.006), su(Q, 0.006, 0, 0, -0.18, 0, 0.12), 0, wq); if (!fine) for (let k = 0; k < 4; k++) metti(scatola(0.022, 0.0022, 0.002, 0.0008), su(Q, 0.006, 0.013 - k * 0.0055, 0.0105, -0.18, 0, 0.12), 2, wq)
-    const A = V(0.010, -0.030, 0.006).applyMatrix4(Q), B = V(0.020, 0.086, 0.004).applyMatrix4(M), giri = 17, C = Array.from({ length: giri * 8 + 1 }, (_, i) => { const t = i / (giri * 8), f = i / 8 * 2 * Math.PI, r = 0.0052 * Math.min(1, t * 10, (1 - t) * 10); return A.clone().lerp(B, t).add(V(-0.040 * Math.sin(Math.PI * t) + r * Math.cos(f), 0, 0.012 * Math.sin(Math.PI * t) + r * Math.sin(f))) })
-    metti(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(fine ? [A, A.clone().lerp(B, 0.5).add(V(-0.040, 0, 0.010)), B] : C), fine ? 6 : giri * 8, fine ? 0.005 : 0.0017, fine ? 4 : 5), new THREE.Matrix4(), 0, wq) }
-  return Object.assign(F.pezzo(7), {})
+  // Una sezione in tre punti segue la svasatura della giacca. I due risvolti
+  // rientrano nella stoffa, sul lato esterno corrono le nervature in pelle.
+  const Y=VITA, n=fine ? 26 : 52, interno=fine ? -.017 : -.009
+  const H=[[-.0225,interno,-1],[-.0225,.003,-.85],[-.0205,.006,0],[0,.006,0],[.0205,.006,0],[.0225,.003,.85],[.0225,interno,1]]
+  const raggi=[-.0205,0,.0205].map(dy=>Array.from({length:n},(_,i)=>fuori(Y+dy,i*2*Math.PI/n)))
+  for (let i=0;i<=n;i++) {
+    const a=i*2*Math.PI/n, s=Math.sin(a), c=Math.cos(a)
+    const r=raggi.map(q=>{
+      const v=q[i%n], media=(q[(i+n-1)%n]+v*2+q[(i+1)%n])/4
+      return Math.max(v-.002, Math.min(v+.002,media))
+    })
+    const w=vicino(V(s*r[1],Y,c*r[1]))
+    const pendenza=(r[0]-r[2])/(fine ? .068 : .048)
+    for (let k=0;k<H.length;k++) {
+      const [h,d,b]=H[k], R=r[k<3 ? 0 : k===3 ? 1 : 2]+d
+      const ny=b||pendenza/Math.hypot(pendenza,1), nx=Math.sqrt(1-ny*ny)
+      F.P.push(s*R,Y+h,c*R)
+      F.N.push(s*nx,ny,c*nx)
+      F.T.push(b ? 2 : 0)
+      F.U.push(i/n,k/6)
+      F.O.push(...w[0]); F.W.push(...w[1])
+      if (i && k) {
+        const B=i*H.length+k, A=B-H.length
+        F.I.push(A-1,B-1,B,A-1,B,A)
+      }
+    }
+  }
+  // Fibbie e passanti si montano con l'inclinazione del cinturone, non con
+  // quella del busto in piedi.
+  const cintura=(a,sp)=>base(Y,a,sp,THREE.MathUtils.clamp(Math.atan((fuori(Y+.0205,a)-fuori(Y-.0205,a))/.041),-.28,.28))
+  const pesi=M=>vicino(V(0,0,-.013).applyMatrix4(M))
+  const vite=(M,w,x,y,z,r=.003)=>metti(new THREE.CylinderGeometry(r*.87,r,.0025,8).rotateX(Math.PI/2),su(M,x,y,z),1,w)
+  const bordo=(M,w,x,y,z,l,h,t=2)=>metti(new THREE.BoxGeometry(l,h,.0016),su(M,x,y,z),t,w)
+  {
+    const M=cintura(0,.01), w=pesi(M)
+    metti(scatola(.074,.05,.011,.003),M,2,w)
+    metti(scatola(.05,.037,.006,.0025),su(M,0,0,.0065),1,w)
+    if (!fine) {
+      bordo(M,w,0,0,.010,.035,.021,0)
+      bordo(M,w,0,0,.011,.023,.004,1)
+      for (const s of [-1,1]) {
+        vite(M,w,s*.031,0,.006,.0038)
+        for(const y of [-.013,.013]) bordo(M,w,s*.031,y,.006,.007,.002,0)
+      }
+      for (const a of [-.405,.39,-1.055,-2.16,2.18,3.14]) {
+        const P=cintura(a,.007), q=pesi(P)
+        metti(scatola(.021,.055,.011,.003),P,2,q)
+        vite(P,q,0,.013,.0064,.0042)
+        bordo(P,q,0,-.018,.0057,.016,.0018,0)
+      }
+    }
+  }
+  // La guaina rastremata mantiene il taglio originale. Il calcio inclinato,
+  // il fermo e i ribattini sono vincolati allo stesso passante.
+  {
+    const M=cintura(-1.62,.016), w=pesi(M), q=scatola(.056,.145,.034,.009)
+    const P=q.attributes.position
+    for (let i=0;i<P.count;i++) {
+      const t=(.0725-P.getY(i))/.145
+      P.setX(i,P.getX(i)*(1-.32*t)+.006*t)
+    }
+    q.computeVertexNormals()
+    metti(q,su(M,0,-.052,.006,0,0,.05),0,w)
+    metti(scatola(.030,.062,.024,.008),su(M,-.014,.046,.006,0,0,.30),2,w)
+    metti(scatola(.060,.018,.038,.005),su(M,0,.008,.006,0,0,.05),2,w)
+    if (!fine) {
+      vite(M,w,.009,.008,.026,.004)
+      vite(M,w,.011,-.103,.023,.0027)
+      for (let k=0;k<6;k++) bordo(M,w,-.013+.0016*k,-.020-.013*k,.023,.0012,.006)
+    }
+  }
+  {
+    const M=cintura(1.30,.016), w=pesi(M)
+    metti(scatola(.062,.066,.024,.007),su(M,0,-.006,0),0,w)
+    metti(scatola(.063,.030,.026,.006),su(M,0,.014,.001),2,w)
+    if (!fine) {
+      metti(new THREE.CylinderGeometry(.0055,.0055,.004,10).rotateX(Math.PI/2),su(M,0,.005,.015),1,w)
+      for (const s of [-1,1]) {
+        bordo(M,w,.019*s,.005,.014,.015,.0018,0)
+        for(let k=0;k<3;k++) bordo(M,w,.022*s,-.006-k*.011,.012,.0012,.006)
+      }
+    }
+  }
+  {
+    const M=cintura(1.75,.014), w=pesi(M)
+    metti(scatola(.040,.092,.022,.007),su(M,0,-.016,0),0,w)
+    if (!fine) {
+      metti(scatola(.042,.026,.026,.005),su(M,0,.018,0),2,w)
+      vite(M,w,0,.012,.014,.003)
+    }
+  }
+  // Radio fissata alla destra di chi la porta. La sacca si piega col
+  // pannello del busto, il corpo rigido resta solidale alla sua clip.
+  const M=base(RADIO,-.62,.016,-.095), w=pesi(M)
+  metti(scatola(.056,.10,.032,.006),su(M,0,-.012,0),0,w)
+  metti(scatola(.050,.062,.025,.005),su(M,0,.052,.001),2,w)
+  metti(scatola(.034,.018,.004,.0015),su(M,0,.058,.0125),0,w)
+  metti(new THREE.CylinderGeometry(.0034,.0046,.105,fine ? 6 : 10),su(M,-.016,.133,0),0,w)
+  if (!fine) {
+    // Alloggiamento cucito, patta ripiegata e bottone automatico.
+    metti(scatola(.063,.107,.015,.004),su(M,0,-.012,-.015),2,w)
+    metti(scatola(.06,.018,.036,.004),su(M,0,.018,0),2,w)
+    bordo(M,w,0,.011,.018,.051,.001,0)
+    vite(M,w,0,.021,.019,.0041)
+    for (const s of [-1,1]) {
+      bordo(M,w,s*.022,-.025,.016,.0018,.055)
+      for (const y of [-.047,-.021,.001]) bordo(M,w,s*.019,y,.016,.0015,.007)
+    }
+    // Quattro feritoie sotto il display, tasto laterale e spia.
+    for (let k=0;k<4;k++) bordo(M,w,0,.031+k*.0037,.0139,.026,.0019,0)
+    bordo(M,w,-.003,.061,.0148,.018,.0014,1)
+    bordo(M,w,-.006,.056,.0148,.012,.0015,2)
+    bordo(M,w,.012,.062,.0148,.003,.003,3)
+    metti(scatola(.004,.016,.012,.0014),su(M,-.025,.055,0),3,w)
+    metti(new THREE.CylinderGeometry(.0052,.0056,.010,12),su(M,.004,.087,0),0,w)
+    metti(new THREE.CylinderGeometry(.0065,.007,.012,10),su(M,-.016,.088,0),2,w)
+    for (let k=0;k<3;k++) metti(new THREE.CylinderGeometry(.0048,.0048,.002,8,1,true),su(M,-.016,.096+k*.004,0),2,w)
+  }
+  // Il microfono segue la pendenza dello spallaccio. Sedi del connettore
+  // sul bordo inferiore del microfono e sul bordo superiore della radio.
+  // A livello 1 il guanto ha circa 3 mm di spessore in meno.
+  const Q=su(base(SPALLA,fine ? -.263 : -.287,.014,-.52),0,0,0,0,0,.12), wq=pesi(Q)
+  metti(scatola(.04,.054,.022,.006),Q,0,wq)
+  if (!fine) {
+    metti(scatola(.030,.064,.016,.004),su(Q,0,0,-.014),2,wq)
+    for (let k=0;k<5;k++) bordo(Q,wq,0,.014-k*.005,.011,.027,.0022)
+    vite(Q,wq,0,-.016,.011,.0027)
+  }
+  metti(scatola(.006,.024,.014,.002),su(Q,.021,0,0),3,wq)
+  for(const [m,osso,x,y] of [[M,w,.018,.086],[Q,wq,0,-.030]]) {
+    metti(new THREE.CylinderGeometry(.0044,.0044,.008,8),su(m,x,y,0),2,osso)
+  }
+  const A=V(0,-.034,0).applyMatrix4(Q), B=V(.018,.090,0).applyMatrix4(M)
+  const passi=fine ? 6 : 17*8, lati=fine ? 4 : 5
+  const anelli=Array.from({length:passi+1},(_,i)=>raccordo(wq,w,i/passi))
+  // L'asse della spirale segue l'arco tra gli spinotti. Le spire hanno
+  // raggio costante e rallentano alle estremità per entrare nella gomma.
+  const curva=Array.from({length:passi+1},(_,i)=>{
+    const t=i/passi, f=(i<8 ? i*i/16 : i>passi-8 ? passi-8-(passi-i)**2/16 : i-4)*Math.PI/4
+    const s=Math.sin(Math.PI*t), r=fine ? 0 : .0052
+    return A.clone().lerp(B,t).add(V(.011*s+r*(Math.cos(f)-1),0,.025*s+r*Math.sin(f)))
+  })
+  const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curva),passi,fine ? .0044 : .0017,lati)
+  metti(g,new THREE.Matrix4(),0,i=>anelli[Math.floor(i/(lati+1))])
+  return F.pezzo(7)
 }

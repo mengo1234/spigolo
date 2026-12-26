@@ -7,9 +7,12 @@
 //   sciatore.metti(tipo, COLORI_ZAINI.x)            cambia modello: cresta, vetta, lampo, rullo, scuola
 //   new Zaino({ gruppo, B: { Spine2 }, scala: 1, pelle, rapporto }, tipo, colori)   addosso a un altro corpo; poi passo(dt, velocità, neve) a ogni fotogramma e libera() alla fine
 import * as THREE from 'three'
+import { innesto, reteCasco, tascaVita, ritorno, idratazione } from './zaini-finiture.js'
 
 const PI = Math.PI, PI2 = PI * 2, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), lim = (x, a, b) => Math.min(b, Math.max(a, x)), sfuma = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, pot = (x, k) => Math.sign(x) * Math.abs(x) ** k
 const lin = (c) => { const q = new THREE.Color(c); return [q.r, q.g, q.b] }
+const tavolozza = C => [C.base, C.secondo, C.nastri ?? '#15181c', C.vivo ?? '#ff7a1a', C.vivo ?? '#121417']
+  .map((c, i) => Object.assign(lin(c), { parte: i + 1 }))
 /** Facce per ogni finezza: quanto si infittiscono le griglie, e da che finezza spariscono i particolari. */
 export const QUALITA_ZAINI = { grana: [1, 0.55, 0.3], minuterie: 1, cuciture: 1 }
 
@@ -39,7 +42,7 @@ class Giacca {
   /** k: quanto è grande questo corpo rispetto alla tuta del giocatore (spalle a 1,43 m). Dentro si lavora sempre a misura di giocatore. */
   constructor(g, k = 1) {
     this.k = k; this.trovati = new Map(); const P = this.P = k === 1 ? g.attributes.position : new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count * 3 }, (_, i) => g.attributes.position.array[i] / k), 3), D = g.attributes.disegno; this.N = g.attributes.normal; this.W = g.attributes.skinWeight; this.J = g.attributes.skinIndex; this.G = new Map(); this.schiena = new Map()
-    for (let i = 0; i < P.count; i++) { if (D && (D.getW(i) < 0.5 || D.getW(i) > 2.05)) continue; const k = this.cella(P.getX(i), P.getY(i), P.getZ(i)); (this.G.get(k) ?? this.G.set(k, []).get(k)).push(i) }
+    for (let i = 0; i < P.count; i++) { if (D && (D.getW(i) < 0.5 || D.getW(i) > 2.05 || g.attributes.paramento?.getX(i) > 0)) continue; const k = this.cella(P.getX(i), P.getY(i), P.getZ(i)); (this.G.get(k) ?? this.G.set(k, []).get(k)).push(i) }
   }
   cella(x, y, z) { return (Math.floor(x / 0.02) + 64) * 16384 + (Math.floor(y / 0.02)) * 128 + Math.floor(z / 0.02) + 64 }
   /** Il punto della stoffa più vicino a p, spostato di e verso fuori. */
@@ -50,11 +53,37 @@ class Giacca {
   }
   cerca(p) {
     const w = new Float32Array(this.ossa ?? 32);
-    let R = 0.02, l = []; const { P, N } = this
-    while (R < 0.16) { l = []; const n = Math.ceil(R / 0.02); for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) for (let c = -n; c <= n; c++) for (const i of this.G.get(this.cella(p.x + a * 0.02, p.y + b * 0.02, p.z + c * 0.02)) ?? []) { const d = Math.hypot(P.getX(i) - p.x, P.getY(i) - p.y, P.getZ(i) - p.z); if (d < R + 0.008) l.push([d, i]) } if (l.length > 6) break; R += 0.02 }
-    if (!l.length) return {}
-    l.sort((a, b) => a[0] - b[0]); const d0 = l[0][0], c = V(), n = V(); let t = 0; 
-    for (const [d, i] of l) { const q = Math.exp(-(((d - d0) / 0.012) ** 2)) + 1e-9; if (q < 0.002) break; c.x += P.getX(i) * q; c.y += P.getY(i) * q; c.z += P.getZ(i) * q; n.x += N.getX(i) * q; n.y += N.getY(i) * q; n.z += N.getZ(i) * q; t += q; for (let k = 0; k < 4; k++) w[this.J.getComponent(i, k)] += this.W.getComponent(i, k) * q }
+    const { P, N } = this
+    const candidati = this.candidati ??= [], distanze = this.distanze ??= []
+    let d0 = Infinity
+    for (let R = .02; R < .16; R += .02) {
+      d0 = Infinity
+      const n = Math.ceil(R / .02), r2 = (R + .008) ** 2
+      candidati.length = distanze.length = 0
+      for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) for (let c = -n; c <= n; c++) {
+        const lista = this.G.get(this.cella(p.x + a * .02, p.y + b * .02, p.z + c * .02))
+        if (!lista) continue
+        for (const i of lista) {
+          const x = P.getX(i) - p.x, y = P.getY(i) - p.y, z = P.getZ(i) - p.z, r = x * x + y * y + z * z
+          if (r >= r2) continue
+          const d = Math.sqrt(r)
+          candidati.push(i); distanze.push(d)
+          if (d < d0) d0 = d
+        }
+      }
+      if (candidati.length > 6) break
+    }
+    if (!candidati.length) return {}
+    // Basta conoscere la distanza minima per applicare lo stesso peso.
+    // Una seconda passata evita l'ordinamento e i vettori per campione.
+    const c = V(), n = V(); let t = 0
+    for (let j = 0; j < candidati.length; j++) {
+      const i = candidati[j], q = Math.exp(-(((distanze[j] - d0) / .012) ** 2)) + 1e-9
+      if (q < .002) continue
+      c.x += P.getX(i) * q; c.y += P.getY(i) * q; c.z += P.getZ(i) * q
+      n.x += N.getX(i) * q; n.y += N.getY(i) * q; n.z += N.getZ(i) * q; t += q
+      for (let k = 0; k < 4; k++) w[this.J.getComponent(i, k)] += this.W.getComponent(i, k) * q
+    }
     c.divideScalar(t); n.normalize(); for (let k = 0; k < w.length; k++) w[k] /= t
     return { c, n, w, v: V() }
   }
@@ -68,7 +97,7 @@ class Giacca {
 
 /** Raccoglie le superfici di uno zaino (posizioni, normali, metri di stoffa, cuciture, pesi). s: 0 cordura, 1 fettuccia, 2 plastica, 3 cerniera, 4 rete a nido, 5 gommato, 6 metallo, 7 riflettente, 8 rete elastica, 9 stampa, 10 fodera */
 class Sarto {
-  constructor(G, lod) { this.G = G; this.lod = lod; this.g = QUALITA_ZAINI.grana[lod]; for (const k of ['P', 'N', 'U', 'C', 'S', 'E', 'L', 'W', 'J', 'I']) this[k] = []; this.t = { s: 0, c: [1, 1, 1], libero: 0, apre: 0, pesi: null } }
+  constructor(G, lod) { this.G = G; this.tinte = []; this.lod = lod; this.g = QUALITA_ZAINI.grana[lod]; for (const k of ['P', 'N', 'U', 'C', 'S', 'E', 'L', 'W', 'J', 'I']) this[k] = []; this.t = { s: 0, c: [1, 1, 1], libero: 0, apre: 0, pesi: null } }
   con(c, s = 0, piu = {}) { this.t = { s, c: Array.isArray(c) ? c : lin(c), libero: 0, apre: 0, pesi: null, ...piu }; return this }
   /** p(u, v) → [x, y, z]; o: { giro, rovescia, metri: [a, b], orlo: distanza dal bordo cucito (u, v) in m, ombra(u, v), libero(u, v) } */
   tela(nu, nv, p, o = {}) {
@@ -78,8 +107,8 @@ class Sarto {
       const q = at(i, j), l = at(i ? i - 1 : o.giro ? nu - 1 : 0, j), r = at(i < nu ? i + 1 : o.giro ? 1 : nu, j), g = at(i, Math.max(0, j - 1)), h = at(i, Math.min(nv, j + 1)), u = i / nu, v = j / nv
       a.set(r[0] - l[0], r[1] - l[1], r[2] - l[2]); if (a.lengthSq() < 1e-12) { const k = j < nv ? j + 1 : j - 1, x = at(i ? i - 1 : o.giro ? nu - 1 : 0, k), y = at(i < nu ? i + 1 : o.giro ? 1 : nu, k); a.set(y[0] - x[0], y[1] - x[1], y[2] - x[2]) }
       b.set(h[0] - g[0], h[1] - g[1], h[2] - g[2]); a.cross(b).normalize().multiplyScalar(s); const k = o.ombra ? o.ombra(u, v) : 1
-      this.P.push(q[0], q[1], q[2]); this.N.push(a.x, a.y, a.z); this.U.push(u * mu, v * mv); this.C.push(t.c[0] * k, t.c[1] * k, t.c[2] * k); this.S.push(t.s); this.E.push(o.orlo ? o.orlo(u, v) : 1); this.L.push(typeof t.libero === 'function' ? t.libero(u, v) : t.libero, t.apre)
-      if (t.pesi === 'stoffa') this.G.su(V(...q), 0, w); else w.set(this.G.dorso(lim(t.pesi ?? q[1], 0.98, 1.44)).w)
+      this.P.push(q[0], q[1], q[2]); this.N.push(a.x, a.y, a.z); this.U.push(u * mu, v * mv); this.C.push(t.c[0] * k, t.c[1] * k, t.c[2] * k); this.tinte.push(t.c.parte ? t.c.parte * 2 + k : 0); this.S.push(t.s); this.E.push(o.orlo ? o.orlo(u, v) : 1); this.L.push(typeof t.libero === 'function' ? t.libero(u, v) : t.libero, t.apre)
+      if (Array.isArray(t.pesi)) w.set(t.pesi[j]); else if (t.pesi instanceof Float32Array) w.set(t.pesi); else if (t.pesi === 'stoffa') this.G.su(V(...q), 0, w); else w.set(this.G.dorso(lim(t.pesi ?? q[1], 0.98, 1.44)).w)
       const top = [0, 0, 0, 0], id = [0, 0, 0, 0]; for (let z = 0; z < 32; z++) for (let y = 0; y < 4; y++) if (w[z] > top[y]) { for (let x = 3; x > y; x--) { top[x] = top[x - 1]; id[x] = id[x - 1] } top[y] = w[z]; id[y] = z; break } const z = top[0] + top[1] + top[2] + top[3] || 1; this.W.push(top[0] / z, top[1] / z, top[2] / z, top[3] / z); this.J.push(...id)
     }
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const k = da + j * m + i; if (o.rovescia) this.I.push(k, k + m, k + m + 1, k, k + m + 1, k + 1); else this.I.push(k, k + 1, k + m + 1, k, k + m + 1, k + m) }
@@ -104,7 +133,7 @@ const curva = (punti, n) => { const c = new THREE.CatmullRomCurve3(punti, false,
 
 /** Costruisce tutto, col ripieno dato (1 gonfio, 0 floscio): stesse facce, posizioni diverse. */
 function cuci(G, Z, C, pieno, lod) {
-  const B = new Sarto(G, lod), [y0, y1] = Z.y, H = y1 - y0, fine = lod <= QUALITA_ZAINI.minuterie, base = lin(C.base), due = lin(C.secondo), nastri = C.nastri ?? '#15181c', vivo = C.vivo ?? '#ff7a1a', vuoto = 1 - pieno
+  const B = new Sarto(G, lod), [y0, y1] = Z.y, H = y1 - y0, fine = lod <= QUALITA_ZAINI.minuterie, [base, due, nastri, vivo, sgancio] = tavolozza(C), vuoto = 1 - pieno
   // il sacco: a = angolo (0 e π i fianchi, π/2 fuori, −π/2 contro la schiena), y = quota
   const forma = (y) => { const t = lim((y - y0) / H, 0, 1); return [tab(PIEDI, t, 1) * Z.w * (1 - 0.05 * vuoto * Math.sin(t * PI)), tab(PIEDI, t, 2) * Z.d * (1 - vuoto * (0.36 + 0.24 * sfuma(0.35, 0.9, t)))] }
   const piega = (a, y) => { const t = (y - y0) / H, f = Math.max(0, Math.sin(a)); return vuoto * f * (0.0075 * Math.sin(y * 74 + 2.2 * Math.sin(a * 2.3 + y * 21)) * Math.sin(t * PI) + 0.005 * Math.sin(y * 131 + a * 5) * sfuma(0.1, 0.4, t)) + 0.0016 * f * Math.sin(y * 57 + a * 6) * Math.sin(a * 9 - y * 23) }
@@ -116,7 +145,15 @@ function cuci(G, Z, C, pieno, lod) {
     const nx = pot(c, 1.4), nz = Math.max(0, s) ** 1.2 + 1e-3, l = Math.hypot(nx, nz); return [x + nx / l * e, Y, zb - f - nz / l * e]
   }
   const pt = (a, y, e) => V(...sacco(a, y, e)), norma = (a, y) => { const p = pt(a, y, 0), u = pt(a + 0.03, y, 0).sub(p), v = pt(a, y + 0.006, 0).sub(p); return v.cross(u).normalize().multiplyScalar(-1) }
-  const riga = (punti, n, e) => { const c = curva(punti.map(([a, y]) => V(arco(a) * 0.13, y, 0)), n); return c.map((q) => { const a = angolo(q.x / 0.13), m = norma(a, q.y); return { p: pt(a, q.y, 0).addScaledVector(m, typeof e === 'function' ? e(a, q.y) : e), n: m } }) }
+  const riga = (punti, n, e, appoggio) => {
+    const c = curva(punti.map(([a, y]) => V(arco(a) * .13, y, 0)), n)
+    return c.map(({ x, y }) => {
+      const a = angolo(x / .13)
+      if (appoggio) return appoggio(a, y)
+      const m = norma(a, y)
+      return { p: pt(a, y, 0).addScaledVector(m, typeof e === 'function' ? e(a, y) : e), n: m }
+    })
+  }
   const ombra = (y) => 0.72 + 0.28 * sfuma(y0, y0 + 0.07, y)
   // schienale: due cuscini di rete col canale in mezzo, a contatto con la giacca
   B.con('#1b1f24', 4); B.tela(22, 22, (u, v) => { const y = y0 + 0.018 + v * (H - 0.045), [w] = forma(y), x = (u * 2 - 1) * w * 0.93, Y = giu(y), d = G.dorso(Y).z, s = G.su(V(x, Y, d - 0.01)).p.z, canale = Math.exp(-((x / 0.018) ** 2)) + 0.6 * Math.exp(-(((v - 0.42) / 0.035) ** 2)), bordo = Math.max(Math.abs(u * 2 - 1) ** 8, Math.abs(v * 2 - 1) ** 12); return [x, Y, Math.min(-0.09, s + 0.004) - 0.011 * Math.min(1, canale) - 0.016 * bordo] }, { metri: [0.26, H], ombra: () => 0.7 })
@@ -125,15 +162,47 @@ function cuci(G, Z, C, pieno, lod) {
   B.con(base, 0); B.tela(na, ny, (u, v) => { const y = y0 + (0.0005 + (v ** 0.9) * sopra * 0.999) * H; return sacco(tra(-0.42, PI + 0.42, u), y) }, { metri: [0.52, H], orlo: (u, v) => Math.min(Math.abs(u - 0.155), Math.abs(u - 0.845)) * 0.5, ombra: (u, v) => ombra(y0 + v * H) })
   // fondo rinforzato, gommato, col filetto
   B.con('#1c2026', 5); B.tela(na, 8, (u, v) => sacco(tra(-0.42, PI + 0.42, u), y0 + 0.002 + v * 0.072 + 0.018 * Math.sin(u * PI) * v, 0.0010 + 0.0016 * Math.sin(Math.min(1, v * 1.15 + 0.12) * PI) ** 0.4), { metri: [0.52, 0.09], orlo: (u, v) => (1 - v) * 0.08, ombra: (u, v) => 0.6 + 0.4 * v })
-  const cordino = (punti, n, r, c, s = 5) => { B.con(c, s); B.nastro(riga(punti, n, 0.0002), r * 2.4, r * 1.7, { tondo: 0.5, lati: 4, sotto: 0.001 }) }
+
   let sporge = () => 0
   // tasche in rilievo: a0–a1 l'arco, b0–b1 le quote, g quanto gonfiano
   const tasca = (a0, a1, b0, b1, g, c, s = 0, n = [26, 20], tondo = 7, piu = {}) => { sporge = (a, y) => { const A0 = arco(a0), A1 = arco(a1), A = arco(a), q = Math.min(1, Math.abs((A - (A0 + A1) / 2) / (A1 - A0) * 2) ** tondo + Math.abs((y - (b0 + b1) / 2) / (b1 - b0) * 2) ** tondo), u = (A - A0) / (A1 - A0), v = (y - b0) / (b1 - b0); return -0.0015 + (g * (0.45 + 0.55 * pieno) + 0.003) * (1 - q ** 2.2) ** 0.42 * (1 + 0.10 * Math.sin(u * 9 + v * 7) * Math.sin(v * 11)) }; B.con(c, s, piu); const k = g * (0.45 + 0.55 * pieno); B.tela(n[0], n[1], (u, v) => { const x = Math.abs(u * 2 - 1), y = Math.abs(v * 2 - 1), q = Math.min(1, (x ** tondo + y ** tondo)), m = (x ** tondo + y ** tondo) ** (1 / tondo), f = m > 1 ? 1 / m : 1; return sacco(tra(a0, a1, 0.5 + (u - 0.5) * f), (b0 + b1) / 2 + (v - 0.5) * (b1 - b0) * f, -0.0015 + (k + 0.003) * (1 - q ** 2.2) ** 0.42 * (1 + 0.10 * Math.sin(u * 9 + v * 7) * Math.sin(v * 11))) }, { metri: [(arco(a1) - arco(a0)) * 0.135, b1 - b0], orlo: (u, v) => Math.min(Math.min(u, 1 - u) * (arco(a1) - arco(a0)) * 0.135, Math.min(v, 1 - v) * (b1 - b0)), ombra: (u, v) => 0.78 + 0.22 * sfuma(0, 0.12, Math.min(u, 1 - u, v, 1 - v)) }) }
-  const tiretto = (p, n, su, c = vivo, l = 0.034) => { if (!fine) return; B.con('#b9bec4', 6, { pesi: p.y }).scatola(telaio(p.clone().addScaledVector(n, 0.003), n, su), [0.0075, 0.011, 0.0045], 0.0015); const r = Array.from({ length: 9 }, (_, i) => { const t = i / 8; return { p: p.clone().add(V(0.0025 * Math.sin(t * 5), -0.004 - l * t, 0)).addScaledVector(n, 0.0045 + 0.005 * Math.sin(t * PI)), n } }); B.con(c, 1, { pesi: p.y }); B.nastro(r, (t) => (t > 0.7 ? 0.0062 : 0.0034), (t) => (t > 0.7 ? 0.0036 : 0.0022), { lati: 3, libero: (t) => t * 0.55 }) }
-  const cerniera = (punti, n = 40, dove = 0.94) => { B.con('#101316', 3); const r = riga(punti, Math.max(6, Math.round(n * B.g)), 0.0014); B.nastro(r, 0.0125, 0.0022, { tondo: 0.18, lati: 4, sotto: 0.002 }); const q = r[Math.round(dove * (r.length - 1))]; tiretto(q.p, q.n, V(0, 1, 0)) }
-  const fibbia = (p, n, su, w = 0.022, c = '#121417') => { if (!fine) return; const M = telaio(p.clone().addScaledVector(n, 0.0045), n, su); B.con(c, 2, { pesi: p.y }); if (lod) { B.scatola(M, [w * 1.35, w * 1.9, 0.007], 0.002); return } const q = (x, y, z, a, b, d, r) => B.scatola(M.clone().multiply(new THREE.Matrix4().makeTranslation(x, y, z)), [a, b, d], r); q(0, w * 0.42, 0, w * 1.36, w * 0.95, 0.0078, 0.0028); q(0, -w * 0.62, 0, w * 1.22, w * 0.34, 0.0066, 0.0022); q(0, -w * 0.18, -0.0003, w * 0.62, w * 0.6, 0.0052, 0.002); for (const s of [-1, 1]) q(s * w * 0.56, -w * 0.16, 0, w * 0.17, w * 0.62, 0.0056, 0.0018); q(0, w * 1.0, 0, w * 1.3, w * 0.16, 0.0055, 0.0015) }
-  const passante = (p, n, su, w = 0.022) => { if (!fine) return; const M = telaio(p.clone().addScaledVector(n, 0.003), n, su); B.con('#121417', 2, { pesi: p.y }); for (const y of lod ? [0] : [-0.0068, 0, 0.0068]) B.scatola(M.clone().multiply(new THREE.Matrix4().makeTranslation(0, y, Math.abs(y) < 0.001 ? 0.0012 : 0)), [w * 1.28, lod ? 0.016 : 0.0034, 0.0042], 0.0012); if (!lod) for (const s of [-1, 1]) B.scatola(M.clone().multiply(new THREE.Matrix4().makeTranslation(s * w * 0.62, 0, 0)), [0.0034, 0.0165, 0.004], 0.0012) }
-  const coda = (p, n, l, w = 0.0135, verso = V(0, -1, 0), c = nastri) => { if (!fine) return; const r = Array.from({ length: 10 }, (_, i) => { const t = i / 9; return { p: p.clone().addScaledVector(verso, l * t).addScaledVector(n, 0.003 + 0.013 * Math.sin(t * 2.4)).add(V(0.004 * Math.sin(t * 6), 0, 0)), n: n.clone().addScaledVector(verso, -0.25 * Math.cos(t * 2.4)).normalize() } }); B.con(c, 1, { pesi: p.y }); B.nastro(r, w, (t) => (t > 0.93 ? 0.0034 : 0.0015), { tondo: 0.1, lati: 3, sotto: 0.0008, libero: (t) => t }) }
+  const tiretto = (q, appoggio) => {
+    if (!fine) return
+    const { p, n } = q
+    B.con('#b9bec4', 6, { pesi: p.y }).scatola(telaio(p.clone().addScaledVector(n, .003), n, V(0, 1, 0)), [.0075, .011, .0045], .0015)
+    const r = Array.from({ length: 9 }, (_, i) => {
+      const t = i / 8, y = -.004 - .034 * t
+      const m = appoggio ? appoggio(q.a, q.y + y) : { p: p.clone().add(V(0, y, 0)), n }
+      m.p.x += .0025 * Math.sin(t * 5)
+      m.p.addScaledVector(m.n, .0045 + .005 * Math.sin(t * PI))
+      return m
+    })
+    B.con(vivo, 1, { pesi: p.y }).nastro(r, t => t > .7 ? .0062 : .0034, t => t > .7 ? .0036 : .0022, { lati: 3, libero: t => t * .55 })
+  }
+  const cerniera = (punti, n = 40, dove = .94) => {
+    // Lampo attraversa la tasca ondulata. Vetta e Rullo la sfiorano
+    // con la zip ma è il tirante a scenderci sopra.
+    const appoggio = (Z.onda || Z.tascaDavanti) && grande ? (a, y) => {
+      const h = Math.max(.002, grande(a, y) + .002)
+      const p = pt(a, y, h)
+      return { a, y, p, n: pt(a, y, h + .003).sub(p).normalize() }
+    } : undefined
+    const r = riga(punti, Math.max(6, Math.round(n * B.g)), .0014, appoggio)
+    B.con('#101316', 3).nastro(r, .0125, .0022, { tondo: .18, lati: 4, sotto: .002 })
+    tiretto(r[Math.round(dove * (r.length - 1))], appoggio)
+  }
+  const vincolo = p => { const w = new Float32Array(32); G.su(p, 0, w); return w }
+  const fibbia = (p, n, su, w = .022, c = '#292f35', pesi = p.y) => {
+    if (!fine) return
+    if (!lod) return innesto(B, p, n, su, w, c, pesi)
+    B.con(c, 2, { pesi }).scatola(telaio(p.clone().addScaledVector(n, .0045), n, su), [w * 1.35, w * 1.9, .007], .002)
+  }
+  const passante = (p, n, su, w = .022, pesi = p.y) => {
+    if (!fine) return
+    if (!lod) return innesto(B, p, n, su, w, '#121417', pesi, true)
+    B.con('#121417', 2, { pesi }).scatola(telaio(p.clone().addScaledVector(n, .003), n, su), [w * 1.28, .016, .0042], .0012)
+  }
+  const coda = (p, n, l, w = 0.0135, verso = V(0, -1, 0), c = nastri, pesi = p.y) => { if (!fine) return; const r = Array.from({ length: 10 }, (_, i) => { const t = i / 9; return { p: p.clone().addScaledVector(verso, l * t).addScaledVector(n, 0.003 + 0.013 * Math.sin(t * 2.4)).add(V(0.004 * Math.sin(t * 6), 0, 0)), n: n.clone().addScaledVector(verso, -0.25 * Math.cos(t * 2.4)).normalize() } }); B.con(c, 1, { pesi }); B.nastro(r, w, (t) => (t > 0.93 ? 0.0034 : 0.0015), { tondo: 0.1, lati: 3, sotto: 0.0008, libero: (t) => t }) }
   const targa = (a0, a1, b0, b1, uv) => { B.con('#ffffff', 9); const da = B.U.length; B.tela(20, 8, (u, v) => { const a = tra(a0, a1, u), y = b0 + (b1 - b0) * v; return sacco(a, y, (grande?.(a, y) ?? 0) + 0.0012) }); for (let i = da; i < B.U.length; i += 2) { B.U[i] = uv[0] + B.U[i] / 0.1 * uv[2]; B.U[i + 1] = uv[1] + B.U[i + 1] / 0.1 * uv[3] } }
   const m = PI / 2; let grande = null; const yT = y1 - 0.055, yB = y0 + 0.10
   if (Z.pannello) { // la grande apertura a U
@@ -144,19 +213,52 @@ function cuci(G, Z, C, pieno, lod) {
   if (Z.tascaDavanti) { tasca(m - 0.80, m + 0.80, yB - 0.01, yB + H * 0.44, 0.026, due, 0, [34, 26], 8); grande = sporge; cerniera([[m + 0.62, yB + H * 0.445], [m, yB + H * 0.462], [m - 0.62, yB + H * 0.445]], 30, 0.06) }
   if (Z.onda) { tasca(m - 0.70, m + 0.62, yB - 0.02, y1 - 0.12, 0.011, due, 0, [34, 30], 4.5); grande = sporge; cerniera([[m + 0.62, y1 - 0.10], [m + 0.30, y1 - 0.2], [m + 0.5, y0 + 0.2], [m + 0.15, y0 + 0.09]], 44, 0.04) }
   if (Z.strisce) for (const k of [0, 1]) { B.con('#e8edf0', 7); B.nastro(riga([[m + 0.80, y0 + 0.165 + k * 0.026], [m, y0 + 0.125 + k * 0.026], [m - 0.80, y0 + 0.165 + k * 0.026]], 30, (a, y) => (grande?.(a, y) ?? 0) + 0.0012), 0.013, 0.0012, { tondo: 0.1, lati: 3 }) }
-  // tasche elastiche ai fianchi: in una ci sta il termos
-  for (const s of [0, 1]) { const a0 = s ? PI - 0.62 : 0.0, a1 = s ? PI : 0.62; tasca(a0, a1, y0 + 0.03, y0 + 0.165, s === 0 ? 0.030 : 0.012, '#22272d', 4, [18, 14], 6); B.con(vivo, 1); B.nastro(riga([[a0 + 0.03, y0 + 0.158], [(a0 + a1) / 2, y0 + 0.150], [a1 - 0.03, y0 + 0.158]], 14, (s === 0 ? 0.030 : 0.012) * (0.45 + 0.55 * pieno) + 0.0005), 0.011, 0.003, { lati: 3 }) }
-  // cinghie che stringono: dalla cucitura di fianco al bordo del pannello, con la fibbia e la coda che balla
-  for (const y of Z.stringi) for (const s of [-1, 1]) { const A = (t) => m - s * (1.36 - 0.56 * t), r = riga([[A(0), y - 0.004], [A(0.5), y + 0.002], [A(1), y + 0.006]], 16, 0.0045 + 0.009 * pieno); B.con(nastri, 1); B.nastro(r, 0.019, 0.0018, { tondo: 0.1, lati: 3 }); const q = r[9]; fibbia(q.p, q.n, r[10].p.clone().sub(r[8].p).normalize(), 0.0185); const z = r[4]; passante(z.p, z.n, r[5].p.clone().sub(r[3].p).normalize(), 0.0185); coda(z.p, z.n, 0.07 + 0.02 * s, 0.0165, V(s * 0.12, -1, 0).normalize()) }
+  // Bordo elastico e compressione seguono sia il fianco che la
+  // superficie della tasca. Una fettuccia a quota fissa finirebbe nel
+  // tessuto col termos dentro e resterebbe tesa nel vuoto senza carico.
+  for (const s of [1, -1]) {
+    const a0 = s < 0 ? PI - .62 : 0, a1 = s < 0 ? PI : .62
+    tasca(a0, a1, y0 + .03, y0 + .165, s > 0 ? .030 : .012, '#22272d', 4, [18, 14], 6)
+    const fianco = (a, y, e) => {
+      const h = Math.max(.001, sporge(a, y), grande?.(a, y) ?? 0)
+      const p = pt(a, y, h + e)
+      return { p, n: pt(a, y, h + e + .003).sub(p).normalize() }
+    }
+    const r = Array.from({ length: 19 }, (_, i) => {
+      const t = i / 18, a = tra(a0, a1, .030 + .94 * t)
+      return fianco(a, y0 + .156 - .005 * Math.sin(PI * t), .001)
+    })
+    B.con(vivo, 1).nastro(r, .011, .003, { lati: 3 })
+    for (const y of Z.stringi) {
+      const r = Array.from({ length: 17 }, (_, i) => {
+        const t = i / 16, a = m - s * (1.475 - .707 * t)
+        return fianco(a, y - .005 + .011 * t, .002 + .0025 * Math.sin(PI * t))
+      })
+      B.con(nastri, 1).nastro(r, .019, .0021, { tondo: .1, lati: 3 })
+      const q = r[10], z = r[4]
+      fibbia(q.p, q.n, r[11].p.clone().sub(r[9].p).normalize(), .0185)
+      passante(z.p, z.n, r[5].p.clone().sub(r[3].p).normalize(), .0185)
+      coda(z.p, z.n, .057 + .017 * s, .0165, V(s * .12, -1, 0).normalize())
+    }
+  }
   if (Z.diagonale && fine) { // l'occhiello basso e il gancio alto per gli sci in diagonale
-    B.con(nastri, 1, { pesi: y0 + 0.06 }); const r = []; for (let i = 0; i <= 18; i++) { const g = i / 18 * PI2 * 0.94 + 0.2, q = pt(m + 0.92, y0 + 0.062, 0.003), n = norma(m + 0.92, y0 + 0.062); r.push({ p: q.clone().add(V(0.020 * Math.sin(g) * 0.35, -0.030 + 0.034 * Math.cos(g), 0)).addScaledVector(n, 0.017 + 0.017 * Math.sin(g)), n: n.clone().multiplyScalar(Math.sin(g)).add(V(0, Math.cos(g), 0)).normalize() }) } B.nastro(r, 0.020, 0.0018, { tondo: 0.1, lati: 3 })
+    const a = m + .94, y = y0 + .061, p = pt(a, y, .002)
+    const n = pt(a, y, .005).sub(p).normalize(), su = V(0, 1, 0), x = su.clone().cross(n)
+    const r = [], pesi = y0 + .06
+    // Le due estremità rientrano sotto la pezza cucita al fondo gommato.
+    for (let i = 0; i <= 20; i++) {
+      const t = i / 20, g = (t - .5) * 2 * PI
+      const alza = .002 + (.016 + .014 * Math.sin(g)) * sfuma(0, .3, 1 + Math.cos(g))
+      const q = p.clone().addScaledVector(n, alza).addScaledVector(x, .008 * (t - .5))
+      q.y += .004 - .033 * (1 + Math.cos(g))
+      r.push({ p: q, n: n.clone().multiplyScalar(Math.sin(g)).addScaledVector(su, -Math.cos(g)).normalize() })
+    }
+    B.con(nastri, 1, { pesi }).nastro(r, .020, .0018, { tondo: .1, lati: 3 })
+    B.con('#323941', 5, { pesi }).scatola(telaio(p.clone().addScaledVector(n, .004), n, su), [.033, .018, .008], .003)
     const g = riga([[m - 0.78, y1 - 0.085], [m - 0.5, y1 - 0.075], [m - 0.25, y1 - 0.078]], 12, 0.003); B.con(nastri, 1); B.nastro(g, 0.015, 0.002, { tondo: 0.1, lati: 3 }); const q = g[6]; B.con('#b9bec4', 6, { pesi: q.p.y }).scatola(telaio(q.p.clone().addScaledVector(q.n, 0.003), q.n, V(0, 1, 0)), [0.018, 0.010, 0.005], 0.002)
   }
   if (Z.piccozza && fine) { const q = pt(m - 0.35, y0 + 0.055, 0.004), n = norma(m - 0.35, y0 + 0.055), r = []; for (let i = 0; i <= 14; i++) { const g = i / 14 * PI; r.push({ p: q.clone().add(V(-0.0125 * Math.cos(g), -0.030 * Math.sin(g) ** 0.8, 0)).addScaledVector(n, 0.004 + 0.010 * Math.sin(g)), n }) } B.con(vivo, 1, { pesi: y0 + 0.06 }); B.nastro(r, 0.010, 0.002, { tondo: 0.1, lati: 3 }) }
-  if (Z.rete) { // la rete per il casco: a riposo è ripiegata sul davanti, tenuta da un elastico
-    B.con('#262b31', 8); B.tela(30, 14, (u, v) => sacco(tra(m - 0.80, m + 0.80, u), y0 + 0.052 + v * 0.115 + 0.012 * Math.sin(u * PI), 0.021 + 0.011 * Math.sin(v * PI) * Math.sin(u * PI) ** 0.4 + 0.0018 * Math.sin(u * 40 + v * 9)), { metri: [0.25, 0.12] })
-    cordino([[m + 0.80, y0 + 0.165], [m, y0 + 0.182], [m - 0.80, y0 + 0.165]], 26, 0.003, vivo, 1)
-  }
+  if (Z.rete) reteCasco(B, sacco, grande, tra, y0, vivo, nastri, pieno)
   if (Z.patta) { // il cappuccio: un cuscino sopra la bocca, che scende davanti; gira sulla cerniera di dietro (apre)
     const Y = y0 + 0.93 * H; B.con(due, 0, { apre: 1, pesi: Y - 0.03 }); const cupola = (a, v, e = 0) => { const [w, d] = forma(Y - 0.05), c = Math.cos(a), k = Math.max(0, Math.sin(a)), q = Math.min(1, v / 0.66), g = Math.max(0, v - 0.66) / 0.34, r = Math.sin(q * PI / 2) ** 0.8 * (1 + 0.035 * Math.sin(g * PI)) + e * 6, zb = G.dorso(giu(Y)).z - 0.012, tondo_ = Math.cos(q * PI / 2) ** 0.75; return [pot(c, 0.6) * w * 1.04 * r, giu(Y) + 0.010 + (0.026 + 0.026 * pieno) * tondo_ - g * (0.030 + 0.030 * k) + 0.0022 * Math.sin(a * 5 + v * 11) * r + e, zb - d * 0.52 - pot(Math.sin(a), 0.72) * d * 0.57 * r - 0.004] }
     B.tela(64, 26, (u, v) => cupola(u * PI2, v), { giro: true, rovescia: true, metri: [0.72, 0.22], orlo: (u, v) => (1 - v) * 0.16, ombra: (u, v) => 1 - 0.3 * sfuma(0.9, 1, v) })
@@ -164,7 +266,7 @@ function cuci(G, Z, C, pieno, lod) {
     B.con('#2a2f36', 10); B.tela(40, 6, (u, v) => { const a = u * PI2, [w, d] = forma(Y - 0.02), r = 1 - v * 0.97, zb = G.dorso(giu(Y)).z - 0.017; return [pot(Math.cos(a), 0.7) * w * r * 0.98, giu(Y) - 0.012 - 0.010 * Math.sin(v * 9 + a * 6) * v, zb - d * 0.5 - pot(Math.sin(a), 0.75) * d * 0.5 * r] }, { giro: true, metri: [0.6, 0.1], ombra: (u, v) => 0.65 - 0.3 * v })
     for (const s of [-1, 1]) { const a = m - s * 0.42, r = riga([[a, Y - 0.17], [a, Y - 0.12], [a, Y - 0.04]], 12, (x, y) => (grande?.(x, y) ?? 0) + 0.003 + 0.006 * sfuma(Y - 0.09, Y - 0.04, y)); B.con(nastri, 1); B.nastro(r, 0.019, 0.0018, { tondo: 0.1, lati: 3 }); fibbia(r[7].p, r[7].n, V(0, 1, 0), 0.0185); coda(r[5].p, r[5].n, 0.040, 0.0165) }
   } else if (Z.rotolo) { // la bocca arrotolata tre volte, con le clip ai lati
-    const Y = y0 + 0.935 * H, [w, d] = forma(Y - 0.02), zc = G.dorso(giu(Y)).z - 0.017 - d * 0.5; B.con(due, 0, { apre: 0.8, pesi: Y - 0.03 }); B.tela(30, 26, (u, v) => { const t = v * PI2 * 2.6, r = 0.033 - 0.0078 * v * 2.6 + 0.0015 * Math.sin(u * 17 + t), x = (u * 2 - 1) * (w * 1.02 + 0.004 * Math.sin(t)); return [x, giu(Y) + 0.006 + Math.sin(t - 1.2) * r + 0.016 - 0.012 * (u * 2 - 1) ** 2, zc + Math.cos(t - 1.2) * r * 1.15] }, { metri: [0.28, 0.4], ombra: (u, v) => 0.62 + 0.38 * (1 - v) })
+    const Y = y0 + 0.935 * H, [w, d] = forma(Y - 0.02), zc = G.dorso(giu(Y)).z - 0.017 - d * 0.5; B.con(due, 0, { apre: 0.8, pesi: Y - 0.03 }); B.tela(30, lod ? 26 : 48, (u, v) => { const t = v * PI2 * 2.6, r = 0.033 - 0.0078 * v * 2.6 + 0.0015 * Math.sin(u * 17 + t), x = (u * 2 - 1) * (w * 1.02 + 0.004 * Math.sin(t)); return [x, giu(Y) + 0.006 + Math.sin(t - 1.2) * r + 0.016 - 0.012 * (u * 2 - 1) ** 2, zc + Math.cos(t - 1.2) * r * 1.15] }, { metri: [0.28, 0.4], orlo: (u, v) => Math.min(.28 * Math.min(u, 1 - u), .4 * v), ombra: (u, v) => 0.62 + 0.38 * (1 - v) })
     for (const s of [0, 1]) { const a = s ? PI - 0.06 : 0.06, r = riga([[a, Y - 0.15], [a, Y - 0.08], [a, Y - 0.015]], 12, 0.004); B.con(nastri, 1); B.nastro(r, 0.019, 0.0018, { tondo: 0.1, lati: 3 }); fibbia(r[7].p, r[7].n, V(0, 1, 0), 0.0185); coda(r[3].p, r[3].n, 0.06, 0.0165) }
   }
   // maniglia, cucita tra gli spallacci
@@ -180,18 +282,22 @@ function cuci(G, Z, C, pieno, lod) {
     // richiamo in alto: dalla spalla al sacco
     const z = r[Math.round(n * 0.27)], a = z.p.clone().addScaledVector(z.n, 0.014), b = V(s * 0.082, giu(y1) - 0.045, G.dorso(giu(y1 - 0.05)).z - 0.035); B.con(nastri, 1, { pesi: 1.42 }); B.nastro(Array.from({ length: 9 }, (_, i) => ({ p: a.clone().lerp(b, i / 8).add(V(0, 0.010 * Math.sin(i / 8 * PI), 0)), n: V(0, 1, -0.2).normalize() })), 0.0145, 0.0016, { tondo: 0.1, lati: 3 }); passante(a, z.n, b.clone().sub(a).normalize(), 0.0145)
     // in fondo: la fettuccia che passa sotto l'ascella e torna al sacco, con regolatore e coda
-    const f = r.at(-1), giuP = [f.p.clone(), ...[[0.158, 1.155, 0.105], [0.176, 1.115, 0.03], [0.170, 1.085, -0.06], [0.140, 1.062, -0.125]].map(([x, y, z]) => G.su(V(s * x, y, z), 0.003).p), V(s * Z.w * 0.93, Math.max(y0 + 0.045, 1.035), G.dorso(1.04).z - 0.03)], c = curva(giuP, 26).map((p, i) => { const q = G.su(p, 0.004); return i > 21 ? { p: p.clone().lerp(q.p, (26 - i) / 5), n: q.n } : { p: q.p, n: q.n } }); B.con(nastri, 1, { pesi: 'stoffa' }); B.nastro(c, 0.0235, 0.0019, { tondo: 0.1, lati: 4, sotto: 0.002 })
-    passante(c[2].p, c[2].n, c[3].p.clone().sub(c[1].p).normalize(), 0.0235); if (fine) { B.con(nastri, 1); const t = c[4]; coda(t.p, t.n, 0.105, 0.0205, V(s * 0.1, -1, 0.1).normalize()) }
+    const f = r[n - Math.max(1, Math.round(n / 29))], giuP = [f.p.clone(), ...[[0.158, 1.155, 0.105], [0.176, 1.115, 0.03], [0.170, 1.085, -0.06], [0.140, 1.062, -0.125]].map(([x, y, z]) => G.su(V(s * x, y, z), 0.003).p), V(s * Z.w * 0.93, Math.max(y0 + 0.045, 1.035), G.dorso(1.04).z - 0.03)], c = curva(giuP, 26).map((p, i) => { const q = G.su(p, 0.004); return i > 21 ? { p: p.clone().lerp(q.p, (26 - i) / 5), n: q.n } : { p: q.p, n: q.n } }); B.con(nastri, 1, { pesi: 'stoffa' }); B.nastro(c, 0.0235, 0.0019, { tondo: 0.1, lati: 4, sotto: 0.002 })
+    passante(c[2].p, c[2].n, c[3].p.clone().sub(c[1].p).normalize(), .0235, vincolo(c[2].p))
+    if (fine) ritorno(B, c, nastri)
+    if (fine && s < 0 && Z.diagonale) idratazione(B, r, vivo, vincolo)
     if (Z.radio && s > 0) { const q = r[Math.round(n * 0.5)], t = r[Math.round(n * 0.5) + 1].p.clone().sub(r[Math.round(n * 0.5) - 1].p).normalize().multiplyScalar(-1), M = telaio(q.p.clone().addScaledVector(q.n, 0.029), q.n, t); B.con('#1a1d21', 0, { pesi: 'stoffa' }).scatola(M, [0.056, 0.086, 0.030], 0.008); B.con('#0e1012', 2, { pesi: 'stoffa' }).scatola(M.clone().multiply(new THREE.Matrix4().makeTranslation(-0.004, 0.048, 0)), [0.044, 0.034, 0.022], 0.004); B.scatola(M.clone().multiply(new THREE.Matrix4().makeTranslation(0.013, 0.105, 0)), [0.0085, 0.092, 0.0085], 0.004); B.con(vivo, 2, { pesi: 'stoffa' }).scatola(M.clone().multiply(new THREE.Matrix4().makeTranslation(-0.013, 0.068, 0)), [0.010, 0.010, 0.010], 0.003) }
   }
   { // cinghietta sul petto, col fischietto nella fibbia
-    const [a, b] = righe.map((r) => r[Math.round((r.length - 1) * 0.63)]), n = 22, r = Array.from({ length: n + 1 }, (_, i) => { const p = a.p.clone().lerp(b.p, i / n), q = G.su(p.setZ(Math.max(p.z, 0.15)), 0.003), k = Math.min(1, Math.min(i, n - i) / 3); return { p: q.p.addScaledVector(q.n, (1 - k) * 0.010), n: q.n } }); B.con(nastri, 1, { pesi: 'stoffa' }); B.nastro(r, 0.0195, 0.0018, { tondo: 0.1, lati: 3 }); fibbia(r[n / 2].p, r[n / 2].n, V(1, 0, 0), 0.0185, C.vivo ?? '#121417'); coda(r[6].p, r[6].n, 0.075, 0.0165)
+    const [a, b] = righe.map((r) => r[Math.round((r.length - 1) * 0.63)]), n = 22, r = Array.from({ length: n + 1 }, (_, i) => { const p = a.p.clone().lerp(b.p, i / n), q = G.su(p.setZ(Math.max(p.z, 0.15)), 0.003), k = Math.min(1, Math.min(i, n - i) / 3); return { p: q.p.addScaledVector(q.n, .0035 + (1 - k) * .010), n: q.n } }); B.con(nastri, 1, { pesi: 'stoffa' }); B.nastro(r, 0.0195, 0.0018, { tondo: 0.1, lati: 3 }); fibbia(r[n / 2].p, r[n / 2].n, V(1, 0, 0), .0185, sgancio, vincolo(r[n / 2].p)); coda(r[8].p, r[8].n, .056, .0165, V(-.23,-1,.18).normalize(), nastri, vincolo(r[8].p))
   }
   if (Z.vita) { // cintura: ali imbottite sui fianchi, fettuccia e fibbia grossa davanti
     const yv = 1.012, punti = (s) => [[0.105, yv + 0.012, -0.16], [0.150, yv + 0.010, -0.115], [0.176, yv + 0.004, -0.03], [0.170, yv - 0.002, 0.05], [0.140, yv - 0.006, 0.115], [0.085, yv - 0.010, 0.158], [0, yv - 0.012, 0.176]].map(([x, y, z]) => G.su(V(s * x, y, z), 0.004).p)
-    for (const s of [-1, 1]) { const r = curva(punti(s), 44).map((p) => { const q = G.su(p, 0.004); return { p: q.p, n: q.n } }); B.con(base, 0, { pesi: 'stoffa' }); B.nastro(r.slice(0, 27), (t) => 0.086 - 0.046 * sfuma(0.45, 1, t), (t) => 0.0125 * (1 - 0.75 * sfuma(0.75, 1, t)), { addosso: true, lati: lod ? 5 : 8, sotto: 0.005 }); B.con(nastri, 1, { pesi: 'stoffa' }); B.nastro(r.slice(12).map((q, i) => ({ p: q.p.clone().addScaledVector(q.n, i < 15 ? 0.0118 - 0.009 * sfuma(8, 15, i) : 0.0022), n: q.n })), 0.0245, 0.002, { tondo: 0.1, lati: 4, sotto: 0.003 }); if (s > 0) coda(r[40].p, r[40].n, 0.12, 0.0225, V(0.25, -1, 0.05).normalize())
-      if (Z.tascaVita && s > 0) { const q = r[15], M = telaio(q.p.clone().addScaledVector(q.n, 0.020), q.n, V(0, 1, 0)); B.con(due, 0, { pesi: 'stoffa' }).scatola(M, [0.092, 0.058, 0.030], 0.0145); B.con('#101316', 3, { pesi: 'stoffa' }).scatola(M.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0.010, 0.0145)), [0.074, 0.008, 0.003], 0.001) } }
-    const q = G.su(V(0, yv - 0.012, 0.18), 0.006); fibbia(q.p, q.n, V(1, 0, 0), 0.028)
+    for (const s of [-1, 1]) { const r = curva(punti(s), 44).map((p) => { const q = G.su(p, 0.004); return { p: q.p, n: q.n } }); B.con(base, 0, { pesi: 'stoffa' }); B.nastro(r.slice(0, 27), (t) => 0.086 - 0.046 * sfuma(0.45, 1, t), (t) => 0.0125 * (1 - 0.75 * sfuma(0.75, 1, t)), { addosso: true, lati: lod ? 5 : 8, sotto: 0.005 }); B.con(nastri, 1, { pesi: 'stoffa' }); B.nastro(r.slice(12).map((q, i) => ({ p: q.p.clone().addScaledVector(q.n, .012 - .005 * sfuma(8, 16, i)), n: q.n })), 0.0245, 0.002, { tondo: 0.1, lati: 4, sotto: 0.003 }); if (s > 0) coda(r[40].p.clone().addScaledVector(r[40].n, .009), r[40].n, .101, .0225, V(.25, -1, .15).normalize(), nastri, vincolo(r[40].p))
+      if (Z.tascaVita && s > 0) tascaVita(B, r, due, nastri, vivo, vincolo)
+    }
+    const q = G.su(V(0, yv - .012, .18), .012)
+    fibbia(q.p, q.n, V(1, 0, 0), .028, '#2f3941', vincolo(q.p))
   }
   // la scritta ricamata e l'etichetta
   { const b = Z.tascaDavanti ? yB + H * 0.25 : y0 + H * 0.60, larga = Z.w > 0.13 ? 0.50 : 0.44; targa(m - larga, m + larga, b, b + 0.034, [0, 0.5, 1, 0.5]); if (Z.pannello || Z.patta) targa(m - 0.15, m + 0.15, b - 0.050, b - 0.012, [0, 0, 0.32, 0.5]) }
@@ -206,15 +312,28 @@ float nz(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mi
 vec2 trama(vec2 u,float s,float e,vec3 p,float vuoto){
   float passo=fwidth(u.x)+fwidth(u.y), k; vec2 r=vec2(0.,1.);
   if(s<.5||(s>9.5)){ vec2 f=u*3400.; k=1.-smoothstep(.35,1.6,passo*1100.); float a=sin(f.x)*sign(sin(f.y*.5+.01)), b=sin(f.y); r.x+=k*(.00007*(a+b)); r.y-=k*.13*(1.-abs(sin(f.x*.5))*abs(sin(f.y*.5))); vec2 g=abs(fract(u/.0068)-.5)*2.; float q=smoothstep(.86,.95,max(g.x,g.y))*(1.-smoothstep(.0012,.004,passo)); r.x+=q*.00022; r.y+=q*.07; }
-  else if(s<1.5){ k=1.-smoothstep(.0004,.0016,passo); float z=abs(fract(u.x/.0065)-.5)*.0036; r.x+=k*.00016*sin((u.y+z)*3900.); r.y-=k*.20*(.5-.5*sin((u.y+z)*3900.)); }
-  else if(s<2.5){ r.x+=.00004*nz(p*900.); }
-  else if(s<3.5){ k=1.-smoothstep(.0006,.002,passo); float c=abs(u.x-.0125); r.x+=k*.0007*(.5+.5*sin(u.y*3500.+(u.x>.0125?1.57:0.)))*smoothstep(.004,.002,c); r.y-=k*.35*(.5-.5*sin(u.y*3500.)); }
-  else if(s<4.5){ k=1.-smoothstep(.0008,.003,passo); vec2 q=u/.0046; q.x+=.5*step(1.,mod(q.y,2.)); float d=length(fract(q)-.5); r.x-=k*.0007*smoothstep(.40,.22,d); r.y-=k*.5*smoothstep(.42,.25,d); }
+  else if(s<1.5){ k=1.-smoothstep(.0004,.0016,passo); float z=abs(fract(u.x/.0065)-.5)*.0036;
+    float filo=sin((u.y+z)*3900.);
+    r.x+=k*.00016*filo; r.y-=k*.20*(.5-.5*filo);
+    float bordo=1.-smoothstep(.00035,.0016,e);
+    float impuntura=(1.-smoothstep(.00026,.00085,abs(e-.0024)))*(1.-smoothstep(.25,.39,abs(fract(u.y/.0032)-.5)));
+    r.x+=k*(.00036*impuntura-.00015*bordo);
+    r.y*=1.-.24*bordo+k*.52*impuntura; }
+  else if(s<2.5){ float grano=nz(p*900.)-.5; r.x+=.00012*grano; r.y+=.16*grano; }
+  else if(s<3.5){ k=1.-smoothstep(.0006,.002,passo); float c=abs(u.x-.0106); r.x+=k*.0007*(.5+.5*sin(u.y*3500.+(u.x>.0106?1.57:0.)))*(1.-smoothstep(.002,.004,c)); r.y-=k*.35*(.5-.5*sin(u.y*3500.)); }
+  else if(s<4.5){ k=1.-smoothstep(.0008,.003,passo); vec2 q=u/.0046; q.x+=.5*step(1.,mod(q.y,2.)); float d=length(fract(q)-.5); r.x-=k*.0007*(1.-smoothstep(.22,.40,d)); r.y-=k*.5*(1.-smoothstep(.25,.42,d)); }
   else if(s<5.5){ r.x+=.00012*nz(p*420.); }
-  if(s<.5&&e<.5){ float t=1.-smoothstep(.0005,.003,passo); r.x-=.0009*exp(-pow((e-.0012)/.0011,2.)); r.y-=.32*exp(-pow((e-.0012)/.0010,2.)); // il solco e i punti
-    float punto=smoothstep(.00065,.0003,abs(e-.0052))*step(.32,fract((u.x+u.y)/.0042)); r.x+=t*.0004*punto; r.y+=t*.42*punto; }
+  else if(abs(s-8.)<.5){
+    vec2 g=abs(fract(vec2(u.x+u.y,u.x-u.y)/.0125+.5)-.5);
+    float fil=1.-smoothstep(.012,.091,min(g.x,g.y));
+    float pres=1.-smoothstep(.0008,.003,passo);
+    r.x+=pres*(.0007*fil+.0005*(1.-smoothstep(.025,.11,max(g.x,g.y))));
+    r.y*=.87+.28*fil;
+  }
+  if(s<.5&&e<.5){ float t=1.-smoothstep(.0005,.003,passo); float solco=(e-.0012)/.0011; r.x-=.0009*exp(-solco*solco); r.y-=.32*exp(-solco*solco*1.21); // il solco e i punti
+    float punto=(1.-smoothstep(.0003,.00065,abs(e-.0052)))*step(.32,fract((u.x+u.y)/.0042)); r.x+=t*.0004*punto; r.y+=t*.42*punto; }
   if(s<.5||s>9.5){ float g=.5*nz(p*vec3(21.,38.,21.))+.3*nz(p*vec3(52.,83.,52.))+.2*nz(p*140.); r.x+=(.0022+.0050*vuoto)*g;
-    float c=nz(vec3(p.x*9.+p.y*6.,p.y*24.-p.x*7.,p.z*13.)), d=nz(vec3(p.x*17.-p.y*11.,p.y*37.+p.x*13.,p.z*21.+4.)); c=1.-sqrt(pow(c*2.-1.,2.)+.022)*.99; d=1.-sqrt(pow(d*2.-1.,2.)+.022)*.99; r.x+=(.0042+.0050*vuoto)*c*c*c+(.0022+.0024*vuoto)*d*d*d; r.y*=.90+.13*c*c;
+    float c=nz(vec3(p.x*9.+p.y*6.,p.y*24.-p.x*7.,p.z*13.)), d=nz(vec3(p.x*17.-p.y*11.,p.y*37.+p.x*13.,p.z*21.+4.)); c=c*2.-1.; d=d*2.-1.; c=1.-sqrt(c*c+.022)*.99; d=1.-sqrt(d*d+.022)*.99; r.x+=(.0042+.0050*vuoto)*c*c*c+(.0022+.0024*vuoto)*d*d*d; r.y*=.90+.13*c*c;
     if(e<.5){ float o=exp(-e/.016); r.x+=.0011*o*sin((u.x+u.y)*330.+6.*nz(p*30.)); r.y*=1.-.16*o; } }
   return r;
 }`
@@ -235,7 +354,7 @@ function stoffa(u) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec2 vMetri; varying vec3 vPz; varying float vTipo,vCuc; uniform float uPieno,uNeve; uniform sampler2D uStampa; ${TESSUTO}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      float tp=floor(vTipo+.5); if(tp==8.){ vec2 q=vec2(vMetri.x+vMetri.y,vMetri.x-vMetri.y)/.0125; vec2 g=abs(fract(q)-.5); if(max(g.x,g.y)<.5-.075-.5*fwidth(q.x)) discard; }
+      float tp=floor(vTipo+.5); if(tp==8.){ vec2 q=vec2(vMetri.x+vMetri.y,vMetri.x-vMetri.y)/.0125; vec2 g=abs(fract(q)-.5); float spessore=.075+.055*smoothstep(.04,.40,max(fwidth(q.x),fwidth(q.y))); if(max(g.x,g.y)<.5-spessore) discard; }
       vec2 tr=trama(vMetri,tp,vCuc,vPz,1.-uPieno); if(tp==9.){ vec4 t=texture2D(uStampa,vMetri); if(t.a<.4) discard; diffuseColor.rgb=t.rgb; }
       diffuseColor.rgb*=tr.y*(.93+.14*nz(vPz*31.)); if(tp==7.) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),.3);
       float nv_=0.; if(uNeve>.004){ float q=.38*nz(vPz*24.)+.30*nz(vPz*71.)+.20*nz(vPz*190.)+.12*nz(vPz*430.); nv_=smoothstep(-.05,.13,q-(.86-.42*uNeve))*smoothstep(0.,.08,uNeve); }`)
@@ -251,12 +370,53 @@ function stoffa(u) {
 const stampe = new Map()
 function stampa(nome, C) { const k = nome + C.scritta; if (!stampe.has(k)) { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'); x.fillStyle = C.scritta ?? '#f4f6f8'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'italic 800 84px "Barlow Condensed", sans-serif'; x.fillText(nome, 256, 66, 480); x.fillStyle = '#e9ecef'; x.fillRect(4, 132, 152, 118); x.fillStyle = '#15181c'; x.beginPath(); x.moveTo(16, 218); x.lineTo(58, 150); x.lineTo(80, 184); x.lineTo(98, 160); x.lineTo(144, 218); x.fill(); x.font = '800 24px "Barlow Condensed", sans-serif'; x.fillText('VAL RIDANNA', 80, 235, 140); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; stampe.set(k, t) } return stampe.get(k) }
 
-const giacche = new WeakMap(), pronte = new Map(); let numero = 0; const numeri = new WeakMap()
+// Sui personaggi in pista lo stesso taglio torna in combinazioni di
+// colore diverse. Riusa la superficie ed entrambi gli stati di carico.
+// La chiave debole lascia liberi anche gli stampi se cambia la giacca.
+const giacche = new WeakMap()
+function ricolora(stampo, C) {
+  const g = new THREE.BufferGeometry(), vecchia = stampo.g
+  for (const [nome, attr] of Object.entries(vecchia.attributes)) g.setAttribute(nome, attr)
+  g.setIndex(vecchia.index)
+  const rgb = vecchia.attributes.color.clone(), colori = tavolozza(C)
+  for (let i = 0; i < stampo.tinte.length; i++) {
+    const t = stampo.tinte[i]
+    if (!t) continue
+    const id = Math.floor(t * .5), k = t - 2 * id, c = colori[id - 1]
+    rgb.setXYZ(i, c[0] * k, c[1] * k, c[2] * k)
+  }
+  g.setAttribute('color', rgb)
+  return g
+}
+function pronto(g, corpo, punti, vuoti, G) {
+  const solo = new THREE.BufferGeometry()
+  for (const n in g.attributes) if (!n.startsWith('skin')) solo.setAttribute(n, g.attributes[n])
+  solo.setIndex(g.index); solo.setDrawRange(0, corpo)
+  return { g, solo, punti, vuoti, G }
+}
+export { geometria as geometriaZaino }
 function geometria(tuta, tipo, C, lod, rapporto = 1) {
-  if (!numeri.has(tuta)) numeri.set(tuta, ++numero); const k = `${numeri.get(tuta)}|${tipo}|${lod}|${C.base}|${C.secondo}|${C.nastri}|${C.vivo}`; let r = pronte.get(k); if (r) return r
-  let G = giacche.get(tuta); if (!G) giacche.set(tuta, (G = new Giacca(tuta, rapporto))); const Z = ZAINI[tipo], a = cuci(G, Z, C, 1, lod), b = cuci(G, Z, C, 0, lod), g = new THREE.BufferGeometry(), f = (n, x, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(x, k))
+  let G = giacche.get(tuta)
+  if (!G) {
+    G = new Giacca(tuta, rapporto)
+    G.stampi = new Map()
+    giacche.set(tuta, G)
+  }
+  const modello = tipo + lod, k = [C.base, C.secondo, C.nastri, C.vivo].join('|')
+  const stampo = G.stampi.get(modello)
+  if (stampo) {
+    let r = stampo.pronte.get(k)
+    if (!r) {
+      r = pronto(ricolora(stampo, C), stampo.corpo, stampo.punti, stampo.vuoti, G)
+      stampo.pronte.set(k, r)
+    }
+    return r
+  }
+  const Z = ZAINI[tipo], a = cuci(G, Z, C, 1, lod), b = cuci(G, Z, C, 0, lod), g = new THREE.BufferGeometry(), f = (n, x, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(x, k))
   const K = (l) => (G.k === 1 ? l : l.map((x) => x * G.k)); f('position', K(a.P), 3); f('normal', a.N, 3); f('metri', a.U, 2); f('color', a.C, 3); f('tipo', a.S, 1); f('cucito', a.E, 1); f('vivo', a.L, 2); f('vuotoP', K(a.P.map((x, i) => b.P[i] - x)), 3); f('vuotoN', a.N.map((x, i) => b.N[i] - x), 3); f('skinWeight', a.W, 4); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(a.J, 4)); g.setIndex(a.I)
-  const solo = new THREE.BufferGeometry(); for (const n in g.attributes) if (!n.startsWith('skin')) solo.setAttribute(n, g.attributes[n]); solo.setIndex(g.index); solo.setDrawRange(0, a.corpo); r = { g, solo, punti: a.punti, vuoti: b.punti, G }; pronte.set(k, r); return r
+  const r = pronto(g, a.corpo, a.punti, b.punti, G)
+  G.stampi.set(modello, { ...r, corpo: a.corpo, tinte: new Float32Array(a.tinte), pronte: new Map([[k, r]]) })
+  return r
 }
 
 export const COLORI_ZAINI = {

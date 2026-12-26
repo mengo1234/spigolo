@@ -14,8 +14,8 @@ const caso = (a, b) => a + Math.random() * (b - a), uno = (l) => l[Math.random()
 const GRIDA = { sparo: ['Sparano!', 'Via, via!', 'State giù!', 'Andiamo via di qui!'], botto: ['È scoppiato qualcosa!', 'Via, via!', 'State lontani!'] }, FILMA = ['Lo sto riprendendo.', 'Guarda lì. Guarda.'], RESA = ['Non sparare.', 'Ok, ok. Sto giù.', 'Non ho fatto niente.']
 const CHIAMA = { sparo: ['Carabinieri? Qui in pista sparano.', 'C’è qualcuno che spara. Sì, adesso.'], botto: ['È scoppiato qualcosa in pista. Venite.', 'Sì, un’esplosione. Ci sono persone vicino.'] }
 const MALE = { gamba: ['La gamba. Non la muovo.', 'Mi ha preso la gamba.'], braccio: ['Il braccio… chiamate qualcuno.', 'Mi ha preso il braccio.'], sparo: ['Mi hanno sparato…', 'Aiuto. Chiamate i soccorsi.'], scontro: ['Ahia, il ginocchio.', 'Aspetta, non riesco ad alzarmi.', 'La spalla. Fa male.'], botto: ['Non sento più niente…', 'Aiuto. Chiamate i soccorsi.'] }
-// chi hai urtato: dove gli fa male, e chi non riesce ad alzarsi
-const DOLE = { gamba: ['Ahia, il ginocchio.', 'La gamba. Aspetta.'], schiena: ['La schiena…', 'Piano. La schiena.'], costole: ['Le costole… non respiro bene.', 'Ahia, il fianco.'], spalla: ['La spalla. Fa male.', 'Ahia, la spalla.'], testa: ['Che botta in testa.', 'Mi gira tutto.'], polso: ['Il polso. Non lo muovo.', 'Ahia, la mano.'] }, SOCCORSO = ['Mi dai una mano?', 'Chiama il soccorso, per favore.', 'Aspetta, non riesco ad alzarmi.']
+const DOLE = { gamba: ['La gamba. Non la muovo.', 'Il ginocchio. Ha fatto un rumore.'], schiena: ['La schiena. Non toccarmi.', 'Fammi stare giù un attimo.'], costole: ['Le costole. Faccio fatica a respirare.', 'Non riesco a respirare bene.'], spalla: ['La spalla. È uscita, credo.', 'La spalla. Fa male.'], testa: ['Mi gira tutto.', 'Ho picchiato la testa.'], polso: ['Il polso. Mi sa che è rotto.', 'La mano. Non chiudo le dita.'] }
+const SGRIDA = ['Ma sei matto?', 'Guarda dove vai.', 'Chi sta dietro deve stare attento. È la regola.', 'Vai piano, qui è pieno di gente.', 'Potevi farmi male sul serio.'], SOCCORSO = ['Mi dai una mano?', 'Chiama il soccorso, per favore.', 'Non riesco ad alzarmi.', 'Resta qui un attimo.']
 /** Dove una caduta va a finire: tre fotogrammi e quanto durano. */
 const CADUTE = { indietro: [P.indietro, P.voloI, P.supino, P.supinoB], avanti: [P.avanti, P.voloA, P.prono, P.pronoB], fianco: [P.cede, P.fianco, P.fianco, P.fiancoB] }, TEMPI = [0.09, 0.34, 0.62]
 
@@ -67,7 +67,8 @@ export class Panico {
     if (['urla', 'accuccia', 'maniSu', 'filma', 'telefona'].includes(fa) || (fa === 'fugge' && a.stile === 1)) this.lascia(n) // i bastoni cadono
     if (fa === 'filma' || fa === 'telefona') this.telefono(n, fa); else if (n.tel) n.tel.visible = false
     const che = this.perche ?? 'sparo'
-    if (altro.muto); else if (altro.scontro) dice(n, uno(['Ehi!', 'Ma guarda dove vai!', 'Oh, piano!']), 2, 2.35, 3, 'gli sei finito addosso')
+    if (altro.muto) ;
+    else if (altro.scontro) dice(n, uno(['Ehi!', 'Ma guarda dove vai!', 'Oh, piano!']), 2, 2.35, 3, 'gli sei finito addosso')
     else if (altro.festa) { if (Math.random() < 0.3) dice(n, uno(['Guarda che belli.', 'Belli, i fuochi.', 'Ne parte un altro.']), 2.4, 2.35, 1, 'i fuochi d’artificio') }
     else if (fa === 'telefona') dice(n, uno(CHIAMA[che]), 3, 2.35, 2, che + ', chiama i carabinieri')
     else if (fa === 'filma') { if (Math.random() < 0.4) dice(n, uno(FILMA), 2.4, 2.35, 1, che + ', riprende da lontano') }
@@ -112,7 +113,7 @@ export class Panico {
     Object.assign(a, { terra: true, come, male, x: n.x, z: n.z, vx: Math.sin(n.yaw) * v0 * 0.92 + e.vx, vz: Math.cos(n.yaw) * v0 * 0.92 + e.vz, vy: e.vy ?? 0, h: 0, yaw0: n.yaw, urto: U, ribalta: U?.ribalta ?? 0, lieve: !!U, giro: U ? U.giro + (Math.random() - 0.5) * v0 * 0.25 : (Math.random() < 0.5 ? -1 : 1) * (0.5 + v0 * 0.22 + (e.come === 'botto' ? 3 : 0)) * caso(0.6, 1.2), mira: come === 'fianco' ? 0 : verso(n.yaw + (come === 'indietro' ? Math.PI : 0), Math.atan2(e.vx, e.vz) + dirU), lato: come === 'fianco' ? (gamba ? (Math.random() < 0.5 ? 1 : -1) : ang > 0 ? 1 : -1) : 1, rotoli: U ? U.rotoli : v0 + l > 8.5 ? 1 + (v0 > 12) : 0, sangue: e.come === 'sparo' || (e.come === 'botto' && e.k > 0.45) })
     n.corpo.scale.x = a.lato; this.colpiti++
     if (F) { a.fer = F.f; a.parte = parte }
-    if (male) { setTimeout(() => n.azione === a && dice(n, uno(DOLE[U?.parte] ?? ((e.come === 'sparo' && MALE[parte]) || MALE[e.come] || MALE.scontro)), 2.6, 1.3, 3, 'ferito: ' + (e.come ?? 'caduta')), 700); this.suoni.urlo(this.dist(n), this.pan(n)) } else if (e.come === 'palla') dice(n, uno(['Ehi. Ma sei serio?', 'Mi è finita nel collo.', 'Un’altra e vengo lì.', 'Non fa ridere.']), 2.6, 1.6, 3, 'una palla di neve addosso')
+    if (male) { setTimeout(() => n.azione === a && dice(n, uno((e.come === 'sparo' && MALE[parte]) || (e.come === 'scontro' && DOLE[U?.parte]) || MALE[e.come] || MALE.scontro), 2.6, 1.3, 3, 'ferito: ' + (e.come ?? 'caduta')), 700); this.suoni.urlo(this.dist(n), this.pan(n)) } else if (e.come === 'palla') dice(n, uno(['Ehi. Ma sei serio?', 'Mi è finita nel collo.', 'Un’altra e vengo lì.', 'Non fa ridere.']), 2.6, 1.6, 3, 'una palla di neve addosso')
     return true
   }
 
@@ -167,7 +168,7 @@ export class Panico {
     if (a.festa || (this.livello < 0.12 && dist > 25)) return this.calmato(n, a); this.comincia(n, a.fa === 'fugge' ? 'fugge' : Math.random() < 0.16 && a.fa !== 'accuccia' ? 'accuccia' : 'fugge', { senza: a.senza, stile: a.senza ? 1 : Math.random() < 0.4 ? 0 : 2 })
   }
   /** In piedi, girato verso di te: il pugno, le braccia aperte, e te ne dice quattro. */
-  sgrida(n, a) { const b = this.comincia(n, 'sgrida', { urto: a.urto, v: a.v, senza: a.senza, dura: caso(2.6, 4.6), pianta: a.pianta, muto: true }); if (b) { b.linea = undefined; this.gente.mente.dice(n, 'urtato', 3, 3, n.conto || 1) } }
+  sgrida(n, a) { const b = this.comincia(n, 'sgrida', { urto: a.urto, v: a.v, senza: a.senza, dura: caso(2.6, 4.6), pianta: a.pianta, muto: true }); if (b) { b.linea = undefined; dice(n, uno(SGRIDA), 3, 2.1) } }
   calmato(n, a) { const G = this.gente; if (n.tel) n.tel.visible = false; n.corpo.position.set(0, 0, 0); n.azione = null; if (a.pianta && n.posto && a.fa !== 'fugge') { G.fermati(n, n.x, n.z, n.yaw, 'chiacchiera') } else { G.vestiForma(n, 'scia'); n.stato = 'scia'; n.fermo = false; n.vc = a.v; const q = G.dove(n, n.s); n.scarto += (n.x - q[0]) * q[3] - (n.z - q[1]) * q[2]; n.maglie[0].morphTargetInfluences.fill(0) } }
   /** Lungo la sua pista, dalla parte dove si trova. */
   avanza(n, a, dt, v) {
@@ -213,7 +214,7 @@ export class Panico {
       if (t > 1 && ferma) { a.fase2 = t; a.resta = a.urto && a.male === 2 ? caso(13, 24) : a.male === 0 ? caso(0.5, 1.3) : a.male === 1 ? caso(2.5, 5) : 1e9; if (a.fer && a.male) { const p = this.sangue.dove(a.fer, this.p ??= new THREE.Vector3()), g = a.lieve ? 0.36 : a.parte === 'braccio' ? 0.55 : 1; this.sangue.macchia(p.x, p.z, 0, (0.55 + 0.3 * a.male) * g, (0.5 + 0.28 * a.male) * g, undefined, 1, 3.5) } }
       return t < TEMPI[2] ? 22 : 10
     }
-    const u = t - a.fase2; if (a.urto && a.male === 2) { const q = u % 7.5, su = u > 2.5 && q < 2.9; a.aiuto = (a.aiuto ?? 0) + ((su ? 1 : 0) - (a.aiuto ?? 0)) * Math.min(1, dt * 4); if (su && !a.chiede && dist < 30) dice(n, uno(SOCCORSO), 2.8, 1.2, 3, 'ferito, chiede aiuto'); a.chiede = su }
+    const u = t - a.fase2; if (a.urto && a.male === 2) { const q = u % 7.5, su = u > 2.5 && q < 2.9; a.aiuto = (a.aiuto ?? 0) + ((su ? 1 : 0) - (a.aiuto ?? 0)) * Math.min(1, dt * 4); if (su && !a.chiede && dist < 30) dice(n, uno(SOCCORSO), 2.8, 1.2); a.chiede = su }
     if (a.male === 2 && a.sangue && !a.pozza && u > 2.5) { a.pozza = 1; const p = a.fer ? this.sangue.dove(a.fer, this.p ??= new THREE.Vector3()) : a; this.sangue.macchia(p.x + caso(-0.08, 0.08), p.z + caso(-0.08, 0.08), 0, 1.35, 1.15, undefined, 1, 16) }
     if (u < a.resta) { const b = 0.5 + 0.5 * Math.sin(t * (a.male === 2 ? 1.1 : 1.8) + n.i), m = a.male === 2 ? 0.55 * Math.exp(-u / 9) : 1; T[F[2]] = 1 - b * m; T[F[3]] = b * m; if (a.male && dist < 30 && Math.random() < dt * 0.14 * m) this.suoni.lamento(dist); return 3 }
     const siSiede = a.male === 1 || (a.urto && a.male); a.aiuto = 0; if (siSiede && u < a.resta + a.sta0) { T[P.seduto] = 1; return 3 }

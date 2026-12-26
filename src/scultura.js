@@ -147,9 +147,18 @@ export function ricco({ lampade = [], ...resto } = {}) {
   m.customProgramCacheKey = () => `ricco${n}`; return m
 }
 /** Vetro sottile: trasparente di fronte, pieno di riflessi sui bordi. */
-export function cristallo() {
+export function cristallo(spesso = false) {
   const m = new THREE.MeshStandardMaterial({ color: 0xf2f8ff, roughness: 0.035, metalness: 0, transparent: true, depthWrite: false, envMapIntensity: 1.7, side: THREE.DoubleSide })
-  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float bordo=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.4), luce=max(max(outgoingLight.r,outgoingLight.g),outgoingLight.b); diffuseColor.a=clamp(.02+.5*bordo+max(0.,luce-.95)*.8,0.,.95);
+  // Nei recipienti torniti le pareti sono doppie. Alle incidenze radenti
+  // si allunga il cammino nel vetro. Attenuare la luce diffusa lascia
+  // intatti i riflessi del cielo anche davanti alla neve in pieno sole.
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
+    float bordo=pow(clamp(1.-abs(dot(normal,normalize(vViewPosition))),0.,1.),2.4);
+    float luce=max(max(outgoingLight.r,outgoingLight.g),outgoingLight.b);
+    ${spesso ? `
+      outgoingLight -= totalDiffuse * mix(vec3(.79,.71,.67),vec3(.98,.95,.93),sqrt(bordo));
+      diffuseColor.a=clamp(.065+.62*bordo+max(0.,luce-.95)*.55,0.,.94);
+    ` : 'diffuseColor.a=clamp(.02+.5*bordo+max(0.,luce-.95)*.8,0.,.95);'}
 #include <opaque_fragment>`) }
-  m.customProgramCacheKey = () => 'cristallo'; return m
+  m.customProgramCacheKey = () => spesso ? 'cristallo-spesso' : 'cristallo'; return m
 }

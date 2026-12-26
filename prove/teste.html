@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf8><link rel=stylesheet href=/src/stile.css><style>body{margin:0;overflow:hidden;background:#222}canvas{display:block;position:static!important}</style><canvas id=c></canvas>
+<!doctype html><meta charset=utf8><base href="../"><link rel=stylesheet href=/src/stile.css><style>body{margin:0;overflow:hidden;background:#222}canvas{display:block;position:static!important}</style><canvas id=c></canvas>
 <script type=module>
 // Teste con casco e occhiali, da vicino, con la luce del gioco; e il controllo degli incastri. Si usa con: node prove/caschi.mjs
 import * as THREE from 'three'
@@ -81,11 +81,11 @@ window.incastri = () => {
 window.costoCappelli = () => Object.fromEntries(Object.keys(CAPPELLI).map((t) => [t, [0, 1, 2].map((d) => { let n = 0; cappello(t, {}, d).traverse((o) => { if (o.isMesh) n += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 }); return n }).join('/')]))
 /** Le fotografie dell'armadio: un quadretto per capo, in fila, senza sfondo. */
 window.ritratti = async (lato = 144) => {
-  const { ARMADIO } = await import('../src/progressi.js'), { vesti } = await import('../src/guardaroba.js'), tutti = [...ARMADIO.testa, ...ARMADIO.occhiali], F = document.createElement('canvas'), g = F.getContext('2d'); F.width = lato * tutti.length; F.height = lato; r.setPixelRatio(1); r.setSize(lato * 3, lato * 3, false)
+  const { ARMADIO } = await import('../src/progressi.js'), { vestiTesta } = await import('../src/guardaroba.js'), tutti = [...ARMADIO.testa, ...ARMADIO.occhiali], F = document.createElement('canvas'), g = F.getContext('2d'); F.width = lato * tutti.length; F.height = lato; r.setPixelRatio(1); r.setSize(lato * 3, lato * 3, false)
   const cielo = s.background, visti = s.children.filter((o) => o.isMesh || o.isGroup), prima = visti.map((o) => o.visible); s.background = null; r.setClearColor(0, 0); visti.forEach((o) => { o.visible = false }); K.BRINA.value = 0
   tutti.forEach((q, i) => {
     const G = new THREE.Group(); s.add(G)
-    if (q.occhiali) G.add(K.occhiali(q.occhiali.tipo, q.occhiali.colori, 0, { casco: 'monte' })); else vesti({ testa: G, sciAddosso: 'cresta', acconcia: ({ casco }) => G.add(K.casco(casco.tipo, casco.colori, 0)) }, { tuta: { c: {} }, sci: { id: 'cresta' }, testa: q })
+    if (q.occhiali) G.add(K.occhiali(q.occhiali.tipo, q.occhiali.colori, 0, { casco: 'monte' })); else vestiTesta({ testa: G, acconcia: ({ casco }) => G.add(K.casco(casco.tipo, casco.colori, 0)) }, { testa: q })
     const b = new THREE.Box3().setFromObject(G), m = b.getCenter(V()), a = (180 + 32) * Math.PI / 180, d = 2.2; c.aspect = 1; c.fov = 2 * Math.atan(b.getSize(V()).length() * 0.42 / d) * 57.3; c.updateProjectionMatrix(); c.position.set(m.x + Math.sin(a) * d, m.y + 0.45, m.z + Math.cos(a) * d); c.lookAt(m); A.sole.target.position.copy(m); A.sole.position.set(-14, 16, -20); s.updateMatrixWorld(true); r.render(s, c)
     g.imageSmoothingQuality = 'high'; g.drawImage(r.domElement, i * lato, 0, lato, lato); s.remove(G)
   })

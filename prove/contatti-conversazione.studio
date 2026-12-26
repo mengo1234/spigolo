@@ -1,0 +1,37 @@
+// PORTA=5420 L=610 A=540 node prove/persone-studio.mjs prove/contatti-conversazione.studio prove/uscite/contatti.jpg 3
+const {Corpo,AZIONI}=await import('/src/movimenti.js')
+const {Persone}=await import('/src/persone.js')
+const T=ST.THREE
+const piano=new T.Mesh(new T.BoxGeometry(2,.065,.82),new T.MeshStandardMaterial({color:0xb18a61,roughness:.71}))
+piano.receiveShadow=piano.castShadow=true
+piano.position.set(0,.783-.0325,.76)
+ST.s.add(piano)
+// Stessa persona, camera e tempo in entrambe le versioni. Il piano
+// riproduce le quote di servizio del tavolo pesante della terrazza.
+const seme=15,q=ST.aggiungi('sciatore',seme),c=new Corpo(q.posa,seme)
+c.suolo=()=>0
+const m={fa:'parla',quota:.472,tavolo:.783,centro:{x:.08,y:1.3,z:.76},bicchiere:-1,b:0}
+const p={corpo:c,gruppo:{ostacoli:[],calma:1},rif:{stato:'fugge'},meta:{x:-12,z:-12},seme,t:0,tf:0,m,vf:3.7,reaz:'fugge',d:{giro:0}}
+for(let i=-30;i<=194;i++){
+  p.t=(8-c.s*.4)/.09+i/30
+  ST.K.aria(p.t,0,0,0)
+  if(i<190)AZIONI.siede(c,p.t,m)
+  else {c.siede=0;Persone.prototype.scappa(p,1/30)}
+  c.quadro(1/30,q.riga)
+  if(i===83)await foto([0,1.04,.22],-25,1.8,.29,35)
+  if(i===174)await foto([-.18,.857,.46],-67,.83,.20,28)
+  if(i===191)await foto([.18,.844,.355],29,.93,.20,30)
+}
+ST.s.remove(piano)
+for(const [tipo,seme,mani,quadro,az] of [['sciatore',15,'conserte',-1,21],['sciatore',15,'conserte',12,-35],['sciatrice',7,'tasche',-1,-40]]){
+  ST.pulisci()
+  const q=ST.aggiungi(tipo,seme),c=new Corpo(q.posa,seme)
+  c.suolo=()=>0
+  for(let i=-30;i<=quadro;i++){
+    const t=(7-seme%3-c.s*.31)/.11+i/30
+    ST.K.aria(t,0,0,0)
+    AZIONI.parla(c,t,{mani,bicchiere:-1,b:0})
+    c.quadro(1/30,q.riga)
+  }
+  await foto([0,1.15,.095],az,1.86,.18,35)
+}

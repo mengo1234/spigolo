@@ -10,6 +10,7 @@ import * as THREE from 'three'
 import { Banco, caso } from './banco.js'
 import { sostanza, tipografia } from './sostanze.js'
 import { fiamma } from './marche.js'
+import { asole, cursore, fermo, guarnizione, lucidaLente, risvolto, padiglione, imbottitura, molletta, deflettori, ventilazione, cerniera, bordoVisiera } from './caschi-inserti.js'
 
 /** I numeri della qualità. tela: lato lungo del disegno del guscio per i tre dettagli; giri e fette: quante facce ha il guscio. */
 export const QUALITA_CASCHI = { tela: [2048, 1024, 512], giri: [96, 48, 28], fette: [30, 16, 10], lente: [36, 18, 10], ricordi: 24 }
@@ -208,21 +209,25 @@ export function casco(tipo = 'monte', colori = {}, dettaglio = 0) {
   const F = forma(tipo), T = F.T, C = colori_(T, colori), grado = 2 - dettaglio, G = new THREE.Group(), nu = QUALITA_CASCHI.giri[dettaglio], nv = QUALITA_CASCHI.fette[dettaglio], B = new Banco(grado), P = new Banco(grado)
   const uv = (a, s) => [0.5 - a / PI2, 1 - s / S_MAX], bordino = T.bordino ?? 0.0018, st = { zona: PIENO }
   // il guscio
+  P.con('#ffffff','vernice')
   P.griglia(nu, nv, (u, v) => { const a = (u - 0.5) * PI2; return F.punto(a, Math.max(0.0008, v * F.fondo(a))) }, { ...st, giro: true, stampa: (u, v) => { const a = (u - 0.5) * PI2; return uv(a, v * F.fondo(a)) } })
   // i labbri delle prese: un rilievo appena, poi la parete che scende nello spessore
-  const PROFILO = [[1.62, 0.0002], [1.38, 0.0013], [1.08, 0.001], [0.92, -0.003], [0.82, -0.0125]], np = [28, 14, 8][dettaglio]
+  const PROFILO = [[1.62, 0.0002], [1.38, 0.0013], [1.08, 0.001], [0.92, -0.003], [0.82, -0.0125]], np = [24, 14, 8][dettaglio]
   if (grado) for (const [n, p] of F.prese.entries()) {
     const rov = n >= F.prese.length / 2, zona = { zona: PIENO, giro: true, rovescia: rov, stampa: (u) => uv(...p(u, 1.75)) }
     P.griglia(np, 3, (u, v) => { const [f, e] = PROFILO[Math.round(v * 3)], [a, s] = p(u, f); return F.punto(a, s, e) }, zona)
     B.con('#15181c', 'gomma'); B.griglia(np, 1, (u, v) => { const [f, e] = PROFILO[3 + Math.round(v)], [a, s] = p(u, f); return F.punto(a, s, e) }, { giro: true, rovescia: rov, metri: [0.05, 0.01] })
+    deflettori(B,F,p,n)
   }
+  ventilazione(B,F,C)
   // sotto: la calotta di schiuma, che dalle prese si vede
   const orlo = (a) => F.fondo(a)
   B.con(mescola(C.fodera, '#0c0e11', 0.55), 'gomma'); B.griglia(nu >> 1, nv >> 1, (u, v) => { const a = (u - 0.5) * PI2; return F.punto(a, Math.max(0.0008, v * (orlo(a) - 0.02)), -0.0125 - T.onda(a, v * orlo(a))) }, { giro: true, metri: [0.8, 0.25] })
+  imbottitura(B,F,C)
   // il bordo: gomma tonda, poi l'imbottitura che va a chiudersi sulla testa
   const B1 = [[0.0006, -0.022], [bordino, -0.006], [bordino + 0.0004, 0.012], [bordino - 0.001, 0.028], [-0.003, 0.036], [-0.0075, 0.03]]
   B.con(T.cuoio ? '#3a2010' : '#121417', T.cuoio ? 'tessuto' : 'gomma'); B.griglia(nu, B1.length - 1, (u, v) => { const a = (u - 0.5) * PI2, [e, s] = B1[Math.round(v * (B1.length - 1))]; return F.punto(a, orlo(a) + s, e) }, { giro: true, metri: [0.8, 0.015] })
-  B.con(C.fodera, 'tessuto'); B.griglia(nu, 6, (u, v) => { // dal bordo alla fronte: un cuscino di stoffa
+  B.con(C.fodera, 'tessuto'); B.griglia(nu, B.grado===2 ? 6 : 4, (u, v) => { // dal bordo alla fronte: un cuscino di stoffa
     const a = (u - 0.5) * PI2, p = F.punto(a, orlo(a) + 0.02, -0.006), az = Math.atan2(p[0], -p[2]), r0 = Math.hypot(p[0], p[2]), sotto = Math.abs(a) < 1.2 || Math.abs(a) > 2.2 ? 0.004 : 0, y = p[1] - sotto * Math.sin(Math.min(1, v * 1.5) * PI) + Math.max(0, v - 0.66) * 0.07, r1 = Math.min(r0 - 0.002, testa(az, y) + 0.0015), k = Math.min(1, v * 1.5), r = r0 + (r1 - r0) * k
     return [Math.sin(az) * r, y, -Math.cos(az) * r]
   }, { giro: true, metri: [0.8, 0.05] })
@@ -254,28 +259,27 @@ function orecchio(B, F, C, l) {
     const q = (v - 0.62) / 0.38, yy = giu - 0.004 * Math.sin(q * PI) + 0.03 * Math.max(0, q - 0.5) * 2, r = r0 + (Math.min(r0 - 0.004, testa(az, yy) + 0.002) - r0) * Math.min(1, q * 1.6); return [Math.sin(az) * r, yy, -Math.cos(az) * r]
   }
   B.con(col, 'tessuto'); B.griglia(n, B.tondo(20), giro, { rovescia: l < 0, metri: [0.12, 0.13] })
-  if (B.grado < 2) return
-  // la cucitura che lo tiene, e lo sfogo per sentire
-  const c = (f, d) => Array.from({ length: 41 }, (_, i) => { const t = i / 40 * PI, u = 0.5 - 0.5 * f * Math.cos(t), a = l * (a0 + (a1 - a0) * u), su = F.bordo(a), y = su + (fondoOrecchio(a) - su) * (0.12 + 0.66 * f * Math.sin(t) ** 0.7); return sopra(a, y, 0.0028 + d) })
-  B.con(cuoio ? '#e6cd98' : mescola(C.fodera, '#ffffff', 0.18), 'corda'); const q = c(0.8, 0.0006); for (let i = 1; i < 39; i++) { const p = q[i], w = q[i + 1]; B.tubo([p, [p[0] + (w[0] - p[0]) * 0.62, p[1] + (w[1] - p[1]) * 0.62, p[2] + (w[2] - p[2]) * 0.62]], 0.0007, 5, { tappi: false }) }
-  const m = l * 1.62; B.con('#0f1114', 'gomma'); for (let i = 0; i < 7; i++) { const t = i / 6 * PI2, p = sopra(m + (i ? Math.cos(t) * 0.07 : 0), -0.058 + (i ? Math.sin(t) * 0.0085 : 0), 0.0034); B.qui(p, [0, l * -m * l + 0, 0], () => B.tornio([[0, 0.0004], [0.0021, 0.0006], [0.003, 0]], 8, [0, 0, 0], [-PI / 2, 0, 0])) }
+  padiglione(B, giro, l, cuoio)
 }
 
 /** Il cinturino: nasce dalle orecchie, passa sotto la mascella, la fibbia a calamita da una parte. */
 function sottogola(B, F, C) {
   const cuoio = F.T.cuoio, n = B.tondo(14), w = 0.0078, y0 = F.T.morbide ? -0.09 : -0.09
   if (C.mento) { // col collo nudo si vede tutto: un nastro solo che scende davanti alle orecchie e gira sotto il mento
-    const [mx, my, mz] = C.mento, giro = (u, h) => { const t = u * PI, c = Math.cos(t), q = Math.sin(t) ** 0.62; return [0.074 * potenza(c, 0.8) * (1 - 0.05 * q), y0 + (my - y0) * q, mz * q - 0.012 * (1 - q) + h * w * (0.35 + 0.65 * q)] }
+    const [mx, my, mz] = C.mento, giro = (u, h) => { const t = u * PI, c = Math.cos(t), q = Math.sin(t) ** 0.62; return [mx*q + (0.074 + 0.025*(1-q)**3) * potenza(c, 0.8) * (1 - 0.05 * q), y0 + (my - y0) * q, mz * q - 0.012 * (1 - q) + h * w * (0.68 + 0.32 * q)] }
     B.con(cuoio ? '#4a2a14' : '#15181c', cuoio ? 'tessuto' : 'corda'); for (const lato of [0, 1]) B.griglia(B.tondo(40), 1, (u, v) => { const p = giro(u, v * 2 - 1); return [p[0] * (1 + lato * 0.03), p[1] - lato * 0.0018, p[2]] }, { metri: [0.24, 0.016], rovescia: !lato })
     B.con(cuoio ? '#b08a4a' : '#22262b', cuoio ? 'zinco' : 'pvc'); const p = giro(0.3, 0), q = giro(0.36, 0); B.scatola([0.024, 0.0062, 0.018], [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2], [0, 0, Math.atan2(q[1] - p[1], q[0] - p[0])], 0.002); return
   }
   // scende lungo la mascella appoggiato alla pelle e sparisce nello scaldacollo, sotto il mento
-  const p = (l, t, h, e) => { const a = 1.56 - 0.86 * t, y = y0 - 0.05 * t ** 0.85 + h * 0.62 * w, g = a + h * w * 6.5, r = testa(g, y) + 0.0016 + e + 0.006 * (1 - sfuma(0, 0.3, t)); return [l * Math.sin(g) * r, y, -Math.cos(g) * r] }
+  const p = (l, t, h, e) => { const a = 1.56 - 0.86 * t, y = y0 - 0.05 * t ** 0.85 + h * 0.62 * w, g = a - h * w * 6.5, r = testa(g, y) + 0.0016 + e + 0.006 * (1 - sfuma(0, 0.3, t)); return [l * Math.sin(g) * r, y, -Math.cos(g) * r] }
   for (const l of [-1, 1]) {
     B.con(cuoio ? '#4a2a14' : '#15181c', cuoio ? 'tessuto' : 'corda'); B.griglia(n, 3, (u, v) => { const k = Math.round(v * 3); return p(l, u, k === 0 || k === 3 ? (k ? 1 : -1) : k === 1 ? -0.86 : 0.86, k === 0 || k === 3 ? 0 : 0.0015) }, { metri: [0.1, 0.02], rovescia: l > 0 })
     if (!B.grado || l < 0) continue
-    const m = p(l, 0.34, 0, 0.0028), q = p(l, 0.46, 0, 0.0028), d = V(q[0] - m[0], q[1] - m[1], q[2] - m[2]).normalize(), fuori = V(m[0], 0, m[2]).normalize(); fuori.addScaledVector(d, -fuori.dot(d)).normalize(); const e = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().makeBasis(d, V().crossVectors(fuori, d), fuori))
-    B.con(cuoio ? '#b08a4a' : '#22262b', cuoio ? 'zinco' : 'pvc'); B.scatola([0.025, 0.019, 0.0062], m, [e.x, e.y, e.z], 0.0024); B.con(C.riga, 'pvc'); B.qui(m, [e.x, e.y, e.z], () => B.scatola([0.006, 0.011, 0.0072], [0.003, 0, 0], null, 0.0014))
+    const m = p(l, 0.34, 0, 0.0028), q = p(l, 0.46, 0, 0.0028), d = V(q[0] - m[0], q[1] - m[1], q[2] - m[2]).normalize(), fuori = V(m[0], 0, m[2]).normalize(); fuori.addScaledVector(d, -fuori.dot(d)).normalize(); const e = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().makeBasis(d, V().crossVectors(fuori, d), fuori), 'YXZ')
+    B.con(cuoio ? '#b08a4a' : '#22262b', cuoio ? 'zinco' : 'pvc'); B.scatola([0.025, 0.019, 0.0062], m, [e.x, e.y, e.z], 0.0024); B.con(C.riga, 'pvc'); B.qui(m, [e.x, e.y, e.z], () => {
+      B.scatola([0.006, 0.011, 0.0072], [0.003, 0, 0], null, 0.0014)
+      fermo(B, cuoio)
+    })
   }
 }
 
@@ -288,9 +292,10 @@ function dietro(B, F, C) {
   B.con(cuoio ? '#4a2a14' : '#15181c', cuoio ? 'tessuto' : 'corda'); B.griglia(4, 12, (u, v) => { const t = v, e = 0.0025 + 0.0058 * Math.sin(PI * t) ** 0.4, p = L(0.034 - 0.066 * t, e); return [p[0] + (0.5 - u) * 2 * w, p[1], p[2]] }, { metri: [0.02, 0.07], rovescia: false })
   if (!B.grado) return
   B.con(cuoio ? '#b08a4a' : '#2a2f35', cuoio ? 'zinco' : 'pvc'); const p = L(-0.029, 0.007); B.qui(p, [0, 0, 0], () => B.tornio([[0, 0.0036], [0.0048, 0.0032], [0.0064, 0.0014], [0.0068, 0]], 16, [0, 0, 0], [PI / 2, 0, 0])); const q = L(0.034, 0.003); B.scatola([0.024, 0.009, 0.004], q, [-0.35, 0, 0], 0.0014)
+  molletta(B,L,C,cuoio)
   if (!F.T.rotella) return
   const f = F.punto(PI, F.fondo(PI) - 0.02, 0.001), z = testa(PI, f[1] - 0.012) + 0.0085; B.con('#1b1e22', 'pvc'); B.scatola([0.074, 0.017, 0.006], [0, f[1] - 0.007, z - 0.003], [0.1, 0, 0], 0.0028); B.con('#30353b', 'gomma')
-  B.qui([0, f[1] - 0.008, z], [], () => { const n = 22; B.griglia(n * 2, 3, (u, v) => { const g = u * PI2, d = (Math.round(u * n * 2) % 2 ? 0.0128 : 0.0139), k = Math.round(v * 3); return [Math.cos(g) * (k === 3 ? 0.009 : d), Math.sin(g) * (k === 3 ? 0.009 : d), [0, 0.006, 0.0085, 0.0095][k]] }, { giro: true, metri: [0.08, 0.01] }); B.con('#1b1e22', 'pvc'); B.disco(0.0092, [0, 0, 0.0095]); B.con(C.riga, 'pvc'); B.scatola([0.0022, 0.009, 0.0012], [0, 0.002, 0.0099], null, 0.0004) })
+  B.qui([0, f[1] - 0.008, z], [], () => { const n = B.tondo(22); B.griglia(n * 2, 3, (u, v) => { const g = u * PI2, d = (Math.round(u * n * 2) % 2 ? 0.0128 : 0.0139), k = Math.round(v * 3); return [Math.cos(g) * (k === 3 ? 0.009 : d), Math.sin(g) * (k === 3 ? 0.009 : d), [0, 0.006, 0.0085, 0.0095][k]] }, { giro: true, metri: [0.08, 0.01] }); B.con('#1b1e22', 'pvc'); B.disco(0.0092, [0, 0, 0.0095]); B.con(C.riga, 'pvc'); B.scatola([0.0022, 0.009, 0.0012], [0, 0.002, 0.0099], null, 0.0004) })
 }
 
 function visierina(P, B, F, C, uv, st) {
@@ -313,6 +318,7 @@ function visieraIntera(F, C, dettaglio) {
   const f = (u, v, e = 0) => { const a = (u - 0.5) * 2 * A, l = Math.abs(a) / A, naso = Math.exp(-((a / 0.2) ** 2)), y1 = 0.046 - 0.034 * l ** 3, y0 = -0.066 + 0.02 * naso + 0.05 * l ** 3.2, y = y1 + (y0 - y1) * v; const p = F.quota(a, Math.max(y, 0), 0.0065 + e), giu = Math.max(0, -y); return [p[0] * (1 + 0.04 * (1 - l)), y, p[2] - 0.007 * (1 - l * l) - 0.05 * giu * Math.cos(a)] }
   const g = lamina(n, 12, f, (u, v) => { const l = Math.abs(2 * u - 1); return [2 * u - 1, 1 - v, Math.min((1 - l) * A * 130, Math.min(v, 1 - v) * 95)] }), o = new THREE.Mesh(g, lente({ ...VISIERA, ...C.lente })); o.renderOrder = 2; o.userData.finito = true
   B.con('#101215', 'gomma'); B.tubo([...Array.from({ length: n + 1 }, (_, i) => f(i / n, 0)), ...Array.from({ length: n + 1 }, (_, i) => f(1 - i / n, 1))], 0.0022, 7); B.con(C.riga, 'pvc'); if (B.grado) B.scatola([0.05, 0.004, 0.006], f(0.5, 0, 0.003), [0.3, 0, 0], 0.0018)
+  bordoVisiera(B,f,n)
   // la spugna sul naso e sugli zigomi, che chiude col viso
   B.con('#1a1d21', 'materasso'); B.griglia(n, 2, (u, v) => { const p = f(0.06 + u * 0.88, 0.985), az = Math.atan2(p[0], -p[2]), r0 = Math.hypot(p[0], p[2]) - 0.002, r = r0 + (Math.min(r0, testa(az, p[1]) + 0.001) - r0) * v; return [Math.sin(az) * r, p[1] + 0.003 * Math.sin(v * PI), -Math.cos(az) * r] }, { metri: [0.25, 0.03], rovescia: true })
   for (const l of [-1, 1]) { const p = f(l < 0 ? 0.03 : 0.97, 0.45, 0.002); B.con('#23282e', 'pvc'); B.qui(p, [0, l * PI / 2 - l * 0.15, 0], () => { B.tornio([[0, 0.007], [0.011, 0.006], [0.014, 0.002], [0.014, 0]], 20, [0, 0, 0], [PI / 2, 0, 0]); B.con(C.riga, 'pvc'); B.anello(0.0105, 0.0009, [0, 0, 0.0062]) }) }
@@ -322,7 +328,7 @@ function visieraIntera(F, C, dettaglio) {
 /** Una pelle sottile con normali e, per ogni vertice, dove sta sulla lente (x, y da −1/0 a 1) e a quanti mm·½ dal bordo. */
 function lamina(nu, nv, p, orlo) {
   const g = new THREE.BufferGeometry(), P = [], O = [], I = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { P.push(...p(i / nu, j / nv)); O.push(...orlo(i / nu, j / nv)) }
-  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; I.push(a, b, a + 1, a + 1, b, b + 1) }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; I.push(a, a + 1, b, a + 1, b + 1, b) }
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('orlo', new THREE.Float32BufferAttribute(O, 3)); g.setIndex(I); g.computeVertexNormals(); return g
 }
 
@@ -372,18 +378,36 @@ export function occhiali(tipo = 'sfera', colori = {}, dettaglio = 0, { casco: su
   for (const l of lati) {
     // la lente: dal bordo al centro, bombata
     const fuori = O.telaio ? 0.0006 : 0.0062, c0 = O.tonde ? [l * 0.292, 0] : [0, 0]
-    const g = lenteGeo(nt, nr, (t, q) => { const [a, s] = K(t, fuori, l), A = c0[0] + (a - c0[0]) * q, h = c0[1] + (s - c0[1]) * q, m = 1 - q * q; return P(A, h, 1, sotto + (O.bombo ?? 0.001) * m + (O.telaio ? 0 : 0.0036)) }, (t, q) => { const [a, s] = K(t, 0, l); return [a / (O.lato ?? 0.6) * q, 0.5 + s / 0.066 * q, (1 - q) * 14 + (O.telaio ? 1.3 : 0)] }, l < 0 && !!O.tonde)
+    const superficie = (t, q) => {
+      const [a, s] = K(t, fuori, l), A = c0[0] + (a - c0[0]) * q, h = s * q
+      const u = (a - c0[0]) / (O.lato ?? .6), v = s / .034
+      // Un raccordo progressivo al bordo mantiene la curvatura anche sopra il naso.
+      const m = O.tonde ? 1-q*q : (1-u*u*q*q)*(1-v*v*q*q) - (1-u*u)*(1-v*v)*q**4
+      return P(A, h, 1, sotto + (O.bombo ?? .001) * m + (O.telaio ? 0 : .0036))
+    }
+    const g = lenteGeo(nt, nr, superficie, (t,q) => {
+      const [a,s] = K(t,0,l)
+      return [(a-c0[0]) * q / (O.lato ?? .6), .5 + s/.066*q, (1-q)*14 + (O.telaio ? 1.3 : 0)]
+    })
+    if (grado) lucidaLente(g, nt, nr, superficie)
     vetri.push(g)
     // la montatura: un profilo che gira attorno alla lente [in fuori, k, d]
-    const giro = (prof, col, sos, metri = [0.4, 0.02], solo = null) => { B.con(col, sos); const n = prof.length - 1; B.griglia(nt, n, (u, v) => { const [f, k, d] = prof[Math.round(v * n)], [a, s] = K(solo ? solo[0] + (solo[1] - solo[0]) * u : u, f, l); return P(a, s, k, d + (k === 1 ? sotto : 0)) }, { giro: !solo, metri, rovescia: !(l < 0) }) }
+    const giro = (prof, col, sos, metri = [0.4, 0.02], solo = null) => { B.con(col, sos); const n = prof.length - 1; B.griglia(nt, n, (u, v) => { const [f, k, d] = prof[Math.round(v * n)], [a, s] = K(solo ? solo[0] + (solo[1] - solo[0]) * u : u, f, l); return P(a, s, k, d + (k === 1 ? sotto : 0)) }, { giro: !solo, metri, rovescia: true }) }
     const r = O.telaio
     if (O.stanghette) { giro([[-0.0012, 1, 0.0006], [0, 1, 0.0016], [r, 1, 0.001], [r + 0.0003, 1, -0.0012], [0.0002, 1, -0.0022]], O.mezza || O.tinto ? C.telaio : '#a9afb5', O.mezza || O.tinto ? 'pvc' : 'zinco', [0.3, 0.006], O.mezza ? [0, 0.5] : null) } else if (r) {
-      giro([[-0.0018, 1, 0.0012], [-0.0004, 1, 0.0026], [r * 0.5, 1, 0.0026], [r * 0.86, 1, 0.0008], [r, 1, -0.0028], [r * 0.96, 0.62, 0], [r * 0.7, 0.4, 0]], C.telaio, O.cuoio ? 'tessuto' : 'pvc')
+      const cornice = [[-.0018,1,.0012],[-.0004,1,.0026],[r*.5,1,.0026],[r*.86,1,.0008],[r,1,-.0028]]
+      const fianco = [[r*.96,.62,0],[r*.7,.4,0]]
+      if (grado===2 && !O.tonde) {
+        giro(cornice, C.telaio,'pvc')
+        asole(B, P, K, C, r, sotto, nt)
+        giro(fianco,C.telaio,'pvc')
+      } else giro([...cornice,...fianco], C.telaio, O.cuoio ? 'tessuto' : 'pvc')
       giro([[r * 0.62, 0.42, 0], [r * 0.9, 0.3, 0], [r * 0.95, 0.1, 0], [r * 0.5, 0, 0], [0.0004, 0.03, 0], [-0.0016, 0.3, 0], [-0.0008, 0.94, 0]], O.cuoio ? '#c9b48c' : '#22262b', O.cuoio ? 'tessuto' : 'materasso')
       if (grado === 2 && !O.cuoio) { giro([[r * 0.64, 0.425, 0], [r * 0.9, 0.4, 0], [r * 0.9, 0.365, 0]], C.filo, 'tessuto') } // il filo colorato fra telaio e spugna
     } else { // senza montatura: la lente sporge, sotto c'è una struttura scura rientrata
       giro([[0.0062, 1, 0.0036], [0.0066, 1, 0.0024], [0.0055, 1, 0.001], [0.001, 1, -0.001], [0.0028, 0.7, 0], [0.0032, 0.42, 0]], '#0e1013', 'pvc'); giro([[0.003, 0.44, 0], [0.0058, 0.32, 0], [0.006, 0.1, 0], [0.003, 0, 0], [0.0012, 0.03, 0], [-0.0006, 0.3, 0], [0.0008, 0.96, 0]], '#22262b', 'materasso')
     }
+    guarnizione(B, giro, O, C)
     if (O.paraocchi) { // la pelle ai lati, che tiene fuori il riverbero
       B.con('#3c2414', 'tessuto'); B.griglia(14, 4, (u, v) => { const t = l > 0 ? -0.2 + u * 0.4 : 0.3 + u * 0.4, [a, s] = K(t, 0.0012 + v * 0.004, 1), aa = l > 0 ? a : a - 0.584; return P(aa + l * v * 0.12, s * (1 - 0.12 * v), 1 - 0.86 * v, 0) }, { metri: [0.04, 0.03], rovescia: l > 0 })
     }
@@ -391,18 +415,16 @@ export function occhiali(tipo = 'sfera', colori = {}, dettaglio = 0, { casco: su
   }
   if (O.tonde) { const y = O.stanghette ? 0.006 : 0; B.con(O.stanghette && !O.tinto ? '#a9afb5' : C.telaio, O.tinto ? 'pvc' : O.stanghette ? 'zinco' : 'tessuto'); const a = 0.292 - O.tonde / 0.12 - 0.01; B.curvo([P(-a, y, 1, 0), P(-a * 0.5, y + 0.004, 1, 0.003), P(0, y + 0.0055, 1, 0.0045), P(a * 0.5, y + 0.004, 1, 0.003), P(a, y, 1, 0)], O.stanghette ? 0.0013 : 0.0035, 8) }
   if (O.mezza && grado) { B.con('#2a2e33', 'gomma'); for (const l of [-1, 1]) B.curvo([P(l * 0.07, -0.001, 1, -0.004), P(l * 0.1, -0.008, 0.5, 0), P(l * 0.13, -0.014, 0.1, 0)], 0.0026, 7) }
-  // feritoie sopra e sotto il telaio, con la reticella
-  if (O.telaio && !O.tonde && !O.stanghette && grado === 2) { B.con('#07080a', 'gomma'); for (let i = 0; i < 9; i++) for (const q of [0, 1]) { const m = (q ? 0.75 : 0.25) + (i - 4) * 0.021; if (q && Math.abs(i - 4) < 2) continue; const e = (t, k) => { const [a, s] = K(t, O.telaio * 1.03); return P(a, s, k, 0) }; B.griglia(4, 1, (u, v) => e(m - 0.007 + u * 0.014, 0.93 - v * 0.17), { metri: [0.015, 0.005], rovescia: true }) } }
   if (O.calamite && grado) for (const l of [-1, 1]) for (const s of [0.013, -0.013]) { const p = P(l * (O.lato - 0.03), s, 1, 0.0032); B.con('#b9bfc5', 'zinco'); B.qui(p, [0, -l * O.lato + PI, 0], () => B.tornio([[0, 0.0014], [0.0026, 0.0012], [0.0031, 0]], 12, [0, 0, 0], [PI / 2, 0, 0])) }
   if (O.stanghette) stanghette(B, P, O, C, dove)
   else elastico(B, P, O, C, F, dove, su, sopra)
   const geo = vetri.length > 1 ? unisciLenti(vetri) : vetri[0], v = new THREE.Mesh(geo, lente(L)), c = new THREE.Mesh(B.forma(), sostanza()); v.renderOrder = 3; c.castShadow = c.receiveShadow = true; v.userData.finito = c.userData.finito = true
   G.add(c, v); G.userData = { tipo, colori: C, dettaglio, dove, casco: su }; return G
 }
-function lenteGeo(nt, nr, p, orlo, specchiata) {
+function lenteGeo(nt, nr, p, orlo) {
   const g = new THREE.BufferGeometry(), P = [...p(0, 0)], O = [...orlo(0, 0)], I = []
   for (let j = 1; j <= nr; j++) for (let i = 0; i < nt; i++) { const q = (j / nr) ** 0.75; P.push(...p(i / nt, q)); O.push(...orlo(i / nt, q)) }
-  const T = (a, b, c) => (specchiata ? I.push(a, b, c) : I.push(a, c, b)), k = (j, i) => 1 + (j - 1) * nt + (i % nt); for (let i = 0; i < nt; i++) { T(0, k(1, i), k(1, i + 1)); for (let j = 1; j < nr; j++) { T(k(j, i), k(j + 1, i), k(j + 1, i + 1)); T(k(j, i), k(j + 1, i + 1), k(j, i + 1)) } }
+  const T = (a, b, c) => I.push(a, c, b), k = (j, i) => 1 + (j - 1) * nt + (i % nt); for (let i = 0; i < nt; i++) { T(0, k(1, i), k(1, i + 1)); for (let j = 1; j < nr; j++) { T(k(j, i), k(j + 1, i), k(j + 1, i + 1)); T(k(j, i), k(j + 1, i + 1), k(j, i + 1)) } }
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('orlo', new THREE.Float32BufferAttribute(O, 3)); g.setIndex(I); g.computeVertexNormals(); return g
 }
 function unisciLenti(l) { const g = new THREE.BufferGeometry(), n = l[0].attributes.position.count; for (const k of ['position', 'normal', 'orlo']) { const a = new Float32Array(n * 6); a.set(l[0].attributes[k].array); a.set(l[1].attributes[k].array, n * 3); g.setAttribute(k, new THREE.BufferAttribute(a, 3)) } g.setIndex([...l[0].index.array, ...Array.from(l[1].index.array, (i) => i + n)]); return g }
@@ -414,21 +436,21 @@ function sulCasco(F, a, y, e) {
 }
 /** La fascia: esce dal telaio, passa sul guscio seguendone la forma, e dietro sta nel laccetto. Il nome è tessuto. */
 function elastico(B, P, O, C, F, dove, su, sopra = 0) {
-  const h = O.elastico / 2, alto = dove === 'casco' ? 0.062 : YC, a0 = O.tonde ? 0.292 + O.tonde / 0.12 : O.lato, n = B.tondo(40)
+  const h = O.elastico / 2, alto = dove === 'casco' ? 0.062 : YC, a0 = O.tonde ? 0.292 + O.tonde / 0.12 : O.lato, n = B.tondo(36)
   const fuori = (a, y) => dove === 'collo' ? P(a, y - YC, 0.1, 0) : su ? sulCasco(F, a, y, 0.0036) : (() => { const r = testa(a, y) + 0.004 + sopra * (1 - 0.26 * Math.max(0, -Math.cos(a))); return [Math.sin(a) * r, y, -Math.cos(a) * r] })()
   const fascia = tipografia().zona(`fascia:${O.nome}${C.fascia}${C.scritta}${C.filo}`, 512, 48, (x, w, H) => {
     x.fillStyle = C.fascia; x.fillRect(0, 0, w, H); if (O.cuoio) { x.strokeStyle = '#e6cd98'; x.setLineDash([7, 5]); x.lineWidth = 1.6; for (const y of [5, H - 5]) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke() } x.setLineDash([]); return }
-    x.fillStyle = C.filo; x.fillRect(0, 5, w, 3); x.fillRect(0, H - 8, w, 3); x.fillStyle = C.scritta; x.font = 'italic 800 27px "Barlow Condensed", sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center'; for (const u of [0.17, 0.5, 0.83]) x.fillText(O.nome, w * u, H / 2 + 1)
+    x.fillStyle = C.filo; x.fillRect(0, 5, w, 3); x.fillRect(0, H - 8, w, 3); x.fillStyle = C.scritta; x.font = 'italic 800 27px "Barlow Condensed", sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center'; for (const u of [0.17, 0.5, 0.83]) x.fillText(O.nome, w * u, H / 2 + 1, w * .235)
     for (let i = 0; i < w; i += 2) { x.fillStyle = i % 4 ? 'rgba(0,0,0,.13)' : 'rgba(255,255,255,.05)'; x.fillRect(i, 0, 1, H) } // la trama
   })
   for (const l of [1, -1]) {
     const via = (u, w) => { const a = a0 - 0.035 + (PI - a0 + 0.035) * u, k = sfuma(0, 0.13, u), y = alto + (dove === 'collo' ? 0.02 : dove === 'casco' ? -0.05 : 0.031) * sfuma(0.05, 0.85, u) + w * h * (0.82 + 0.18 * k), da = P(l * a, y - (dove === 'casco' ? 0.062 : YC), 0.8, 0), A = fuori(l * a, y); return da.map((q, i) => q + (A[i] - q) * k) }
-    B.con('#ffffff', 'tessuto'); B.griglia(n, 4, (u, v) => via(u, 1 - 2 * v), { zona: fascia, stampa: (u, v) => [l > 0 ? 1 - u : u, 1 - v], metri: [0.33, h * 2], rovescia: l < 0 })
-    B.con('#101215', 'tessuto'); for (const w of [1, -1]) B.tubo(Array.from({ length: n + 1 }, (_, i) => via(i / n, w)), 0.0011, 5, { tappi: false }) // i bordi cuciti
+    B.con('#ffffff', 'tessuto'); B.griglia(n, B.grado===2 ? 3 : 2, (u, v) => via(u, 1 - 2 * v), { zona: fascia, stampa: (u, v) => [l > 0 ? 1 - u : u, 1 - v], metri: [0.33, h * 2], rovescia: l < 0 })
+    risvolto(B,via,n,h,O.cuoio)
     if (!B.grado) continue
     // l'attacco snodato al telaio e il passante per regolarla
-    const p = via(0.012, 0), q = via(0.05, 0), g = Math.atan2(p[0], -p[2]); B.con(O.cuoio ? '#b08a4a' : C.telaio, O.cuoio ? 'zinco' : 'pvc'); B.qui([(p[0] + q[0]) / 2, p[1], (p[2] + q[2]) / 2], [0, -g + PI, 0], () => { for (const y of [h * 0.86, -h * 0.86]) B.scatola([0.013, 0.0045, 0.0052], [0, y, 0.001], null, 0.0016); for (const x of [-0.0055, 0.0055]) B.scatola([0.0032, h * 1.9, 0.005], [x, 0, 0.0012], null, 0.0014) })
-    if (B.grado === 2) for (const u of [0.56, 0.6]) { const m = via(u, 0), t = Math.atan2(m[0], -m[2]); B.con(O.cuoio ? '#b08a4a' : '#2a2f35', O.cuoio ? 'zinco' : 'pvc'); B.qui(m, [0, -t + PI, 0], () => B.scatola([0.0036, h * 2.16, 0.0036], [0, 0, 0.0008], null, 0.0012)) }
+    const p = via(0.012, 0), q = via(0.05, 0), g = Math.atan2(p[0], -p[2]); B.con(O.cuoio ? '#b08a4a' : C.telaio, O.cuoio ? 'zinco' : 'pvc'); B.qui([(p[0] + q[0]) / 2, p[1], (p[2] + q[2]) / 2], [0, -g + PI, 0], () => { for (const y of [h * 0.86, -h * 0.86]) B.scatola([0.013, 0.0045, 0.0052], [0, y, 0.001], null, 0.0016); for (const x of [-0.0055, 0.0055]) B.scatola([0.0032, h * 1.9, 0.005], [x, 0, 0.0012], null, 0.0014); cerniera(B,C,O,h,l) })
+    cursore(B, via, O, C, h)
   }
 }
 /** Le stanghette: dalla lente alla tempia, poi dentro il casco sopra l'orecchio; con il cordino dietro il collo. */
