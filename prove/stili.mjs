@@ -15,9 +15,9 @@ try {
       const passi = async (k) => { for (let j = 0; j < k; j++) { d.x = n.x + 5; d.z = n.z; n.trucco = 99; n.inciampa = 99; if (gesto === 'sguardo') n.sguardo = 1.1; if (gesto === 'salto' && !n.salto && j === k - 40) { n.salto = { t: 0, su: 1, giro: 1, posa: 'esulta' } } if (gesto && !['sguardo', 'salto'].includes(gesto)) { n.gesto = { nome: gesto, t: 0.5 + (j % 30) / 60, dura: 3 }; if (gesto === 'sbraccia') n.sbilancia = 1 } A.passo(1 / 60, d); if (!n.corpoVero) await pausa(); else if (j % 8 === 0) await pausa() } }
       n.x = A.dove(n, n.s)[0]; n.z = A.dove(n, n.s)[1]; await passi(20); for (let q = 0; q < 300 && !n.corpoVero; q++) { n.s = 60; A.passo(1 / 60, { ...d, x: n.x + 5, z: n.z }); await new Promise((r) => setTimeout(r, 8)) } n.s = 50; await passi(60 + (fase ?? 0))
       const a = n.yaw + 0.75, D = 4.6; S.r.setPixelRatio(1); S.r.setSize(w, h, false); S.c.fov = 30; S.c.aspect = w / h; S.c.near = 0.05; S.c.updateProjectionMatrix(); S.c.position.set(n.x + Math.sin(a) * D, n.g.position.y + 1.5, n.z + Math.cos(a) * D); S.c.lookAt(n.x, n.g.position.y + 0.9, n.z); S.mondo.aggiorna(S.c, S.casa, S.t); S.r.render(S.s, S.c)
-      g.drawImage(S.r.domElement, i % col * w, (i / col | 0) * h); g.font = '600 16px sans-serif'; g.fillStyle = '#000'; g.fillText(`${tipo} ${gesto ?? ''} ${n.corpoVero ? '' : '(leggero)'}`, i % col * w + 6, (i / col | 0) * h + 18)
+      g.drawImage(S.r.domElement, i % col * w, (i / col | 0) * h); g.font = '600 16px sans-serif'; g.lineWidth = 4; g.strokeStyle = '#fff'; g.strokeText(`${tipo} ${gesto ?? ''}`, i % col * w + 6, (i / col | 0) * h + 18); g.fillStyle = '#000'; g.fillText(`${tipo} ${gesto ?? ''} ${n.corpoVero ? '' : '(leggero)'}`, i % col * w + 6, (i / col | 0) * h + 18)
     }
     return V.toDataURL('image/jpeg', 0.9)
-  }, JSON.parse(process.env.CELLE), 6, 330, 380)
+  }, JSON.parse(process.env.CELLE), +(process.env.COLONNE ?? 4), +(process.env.L ?? 480), +(process.env.A ?? 560))
   writeFileSync(process.argv[2], Buffer.from(u.split(',')[1], 'base64'))
 } finally { await b.close() }
