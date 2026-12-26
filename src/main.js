@@ -31,6 +31,7 @@ import { calma, indovina, sospendi } from './qualita.js'
 import { Fps } from './fps.js'
 import { riempiRacines, genteInPista, incontri } from './avventura.js'
 import { clac } from './stacco.js'
+import { InGiro } from './in-giro.js'
 import { vivi, affamato, smetti, dentro } from './sopravvivi.js'
 import { Cinema, inOnda } from './cinema.js'
 import { Palco } from './palco.js'
@@ -75,7 +76,7 @@ const LIBERO = { id: 'libero', tipo: 'libero', nome: 'Racines aperta', intro: 'S
 let racines = null
 /** La montagna intera si prepara una volta sola, quando serve. */
 let scaricata = null
-const apriRacines = () => (racines ??= (scaricata ??= scaricaRacines()).then(async (dati) => { const mondo = new Aperto(scena.r, dati); mondo.suPezzo = (m) => scena.anticipa(m); await mondo.pronto; scena.vesti(mondo); scena.anticipa(mondo); const giro = new Giro(mondo); await respiro(); const mappa = new Mappa(mondo); await mappa.pronta; const extra = await riempiRacines(mondo, mappa, io.stelle, (i) => giro.uscita(i)); extra.gare.vinte = pro.p.gare; extra.azione.collega({ io, scena, salva, vestiti: () => pro.capo('tuta') }); giro.d.extra = (x, z) => extra.sorprese.quota(x, z); await respiro(); extra.vivi = new Palco({ mondo, scena, io, salva, mappa, extra, azioni, voce, suono }); await respiro(); const [ux, uz] = giro.uscita(partenzaDi(mondo)); await scena.arreda(mondo, ux, uz); return { mondo, giro, mappa, extra } }).catch((e) => { racines = scaricata = null; throw e }))
+const apriRacines = () => (racines ??= (scaricata ??= scaricaRacines()).then(async (dati) => { const mondo = new Aperto(scena.r, dati); mondo.suPezzo = (m) => scena.anticipa(m); await mondo.pronto; scena.vesti(mondo); scena.anticipa(mondo); const giro = new Giro(mondo); await respiro(); const mappa = new Mappa(mondo); await mappa.pronta; const extra = await riempiRacines(mondo, mappa, io.stelle, (i) => giro.uscita(i)); extra.gare.vinte = pro.p.gare; extra.azione.collega({ io, scena, salva, vestiti: () => pro.capo('tuta') }); giro.d.extra = (x, z) => extra.sorprese.quota(x, z); await respiro(); extra.vivi = new Palco({ mondo, scena, io, salva, mappa, extra, azioni, voce, suono }); extra.inGiro = new InGiro({ mondo, giro, scena, comandi, extra, veste: (t) => { vestiti(); giro.d.carattere = mioCarattere(t) } }); extra.inGiro.suono = suono; await respiro(); const [ux, uz] = giro.uscita(partenzaDi(mondo)); await scena.arreda(mondo, ux, uz); return { mondo, giro, mappa, extra } }).catch((e) => { racines = scaricata = null; throw e }))
 const partenzaDi = (mondo) => mondo.impianti.find((i) => i.nome === io.partenza) ?? mondo.impianti.find((i) => i.nome === 'Saxner')
 /** Senza fotocamera: uno sciatore tranquillo che segue la pista con curve larghe. */
 const giretto = () => (d, t) => {
@@ -185,6 +186,7 @@ const comandi = new Comandi({
     const s = document.body.dataset.schermo
     if (k === 'indietro') { if (s === 'scelta') scelta.torna(); else if (s === 'mio') $('mioChiudi').click(); else if (s === 'sci' && S?.fase === 'pausa') riprendi(); else if (s === 'fine' || s === 'intoppo') casa(); else if (s === 'casa') casa(); return }
     if (!S || s !== 'sci') return
+    if (k === 'attacchi') return S.R?.extra.inGiro.tasto(q) // src/in-giro.js
     if (k === 'pausa') { if (S.fase === 'pausa') riprendi(); else pausa('', false, 'pausa') } else if (k === 'mappa') { if (S.fase === 'pausa') riprendi(); else $('minimappa').onclick() }
     else if (k === 'curva') { fatto('curva'); S.R?.extra.guida.curva(q) } else if (S.giro?.salita) { if (k === 'salto') $('salta').onclick() } else if (S.ancora && (k === 'rifai' || (k === 'parla' && comandi.tipo !== 'tasti'))) rifai()
   },
@@ -228,7 +230,7 @@ let blocco = null
 async function veglia() { try { blocco = await navigator.wakeLock?.request('screen') } catch { /* lo schermo si spegnerà da solo */ } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S?.fase === 'scia') pausa('Hai lasciato l’app', false, 'pausa') } else if (S) veglia() })
 const cinema = new Cinema($('sci'))
-function chiudi() { cinema.via(); smetti(); comandi.accendi(false); if (scena) scena.libera = null; ombra?.esci(); S?.R?.extra.gare.lascia(); S?.R?.extra.vivi.esci(); S?.R?.extra.azione.azzera(); compito.className = ''; coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); prova.metti(false); document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
+function chiudi() { cinema.via(); smetti(); comandi.accendi(false); if (scena) scena.libera = null; ombra?.esci(); S?.R?.extra.gare.lascia(); S?.R?.extra.vivi.esci(); S?.R?.extra.azione.azzera(); S?.R?.extra.inGiro.azzera(); compito.className = ''; coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); prova.metti(false); document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
 
 // ───────── Preparazione: inquadratura e calibrazione, senza toccare lo schermo
 // `segno` sceglie la freccia sopra l'immagine e la figurina nell'anello.
@@ -526,6 +528,7 @@ function ciclo(t) {
     if (S.leva) S.fluida = S.m; else if (S.m) { const ora = performance.now(); S.fluida = morbida(S.fluida, (!S.demo && (S.fianco ? S.fianco.adesso(ora, S.d) : S.corpo.adesso(ora, S.lezione.tipo === 'profilo'))) || S.m, quanto(dt)); if (!S.demo) prova.disegnato(ora - S.m.t, dt) }
     if (S.d) {
       if (S.giro) { const cambio = S.giro.passo(S.fluida, dt); if (cambio) risalita(cambio); if (!S.giro.salita) { const m = S.d.v * dt / 1000; S.km += m; if ((S.kmOra = (S.kmOra ?? 0) + m) > 0.1) { fatto('km', S.kmOra); S.kmOra = 0 } if (!S.demo) aiuto.passo(dt, S.d); accompagna(dt) } racconta(dt) } else S.d.passo(S.fluida, dt)
+      if (S.giro) S.R.extra.inGiro.passo(S, dt) // a piedi: src/in-giro.js
       if (S.giro) vivi(S, dt, azioni, scena, io) // fiato, rifugi, zaino, notte: src/sopravvivi.js
       voce.intorno(S, scena.c, dt)
       if (!S.giro?.salita) incontri(S, dt, azioni); else S.R?.extra.azione.salita(S, dt, azioni)
@@ -557,7 +560,7 @@ function accompagna(dt) {
   if (G.attiva) ombra?.passo(G.attiva.t, d)
   if (S.ancora && (S.ancora.t -= dt) <= 0) S.ancora = null
   if (S.demo) return
-  const via = X.guida.perso(dt, d, { margine: d.dove?.margine ?? 0, frena: frenando(d), occupato: !!(G.attiva || G.griglia || X.giochi.percorsi.attiva || X.azione?.occupato || S.passi || S.fermati) })
+  const via = X.guida.perso(dt, d, { margine: d.dove?.margine ?? 0, frena: frenando(d), occupato: !!(G.attiva || G.griglia || X.giochi.percorsi.attiva || X.azione?.occupato || S.passi || S.fermati || d.piedi || S.giro.stacco) })
   if (via) { S.giro.vai(...via); d.immune = 2; scena.salta = true; scena.trAp.azzera(); scena.ap.prepara(d.x, d.z); avviso('Ti riporto in pista', 'info', 1800); voce.di('Ti riporto in pista') }
 }
 /** In seggiovia si guarda a che punto sei. */
@@ -577,7 +580,7 @@ function racconta(dt) {
   const x = sal ? M.puntoFune(sal.imp, sal.s) : [S.d.x, S.d.z], quota = Math.round((sal ? M.quotaFune(sal.imp, sal.s) : M.altezza(S.d.x, S.d.z)) + M.M.h0)
   const qui = t.lastElementChild; metti('tinta', p ? '#' + TINTA[p.c].toString(16).padStart(6, '0') : 'transparent', (c) => { qui.firstChild.style.background = c })
   metti('dove', `${sal ? sal.imp.nome : p ? [p.r, p.n || 'Pista'].filter(Boolean).join(' ') : 'Fuori pista'} · ${quota} m`, (v) => { qui.lastChild.textContent = v })
-  S.R.mappa.piccola($('minimappa'), x[0], x[1], sal ? Math.atan2(sal.imp.ux, -sal.imp.uz) : S.d.rotta); S.R.extra.azione.mappa($('minimappa'), S.R.mappa, x[0], x[1])
+  S.R.mappa.piccola($('minimappa'), x[0], x[1], sal ? Math.atan2(sal.imp.ux, -sal.imp.uz) : S.d.rotta); S.R.extra.azione.mappa($('minimappa'), S.R.mappa, x[0], x[1]); S.R.extra.inGiro.mappa($('minimappa'), S.R.mappa, x[0], x[1])
   if (S.demo || sal || S.passi?.i < 5) return metti('meta', '', () => t.classList.remove('meta-su'))
   // la meta: una freccia, un nome, i metri
   const G = S.R.extra.guida, finita = G.guarda(S.d); G.spento = !!(S.R.extra.gare.griglia || S.R.extra.giochi.percorsi.attiva || S.R.extra.vivi.H.dialogo)
@@ -591,7 +594,7 @@ function racconta(dt) {
   c.strokeStyle = '#ffc62b'; c.lineWidth = 7; c.lineCap = c.lineJoin = 'round'; c.setLineDash([1, 13]); c.beginPath(); c.moveTo(L / 2, L / 2); for (const q of V.punti) { const [u, v] = S.R.mappa.P(q); c.lineTo(L / 2 + (u - a) * k, L / 2 + (v - b) * k) } c.stroke(); c.setLineDash([])
 }
 
-const disegnaCartina = () => S.R.mappa.grande($('cartina').querySelector('canvas'), S.d.x, S.d.z, S.d.rotta)
+const disegnaCartina = () => { const t = $('cartina').querySelector('canvas'); S.R.mappa.grande(t, S.d.x, S.d.z, S.d.rotta); S.R.extra.inGiro.cartina(t, S.R.mappa, S.d.x, S.d.z) }
 addEventListener('resize', () => { if (S?.giro && document.body.classList.contains('cartina')) disegnaCartina() })
 /** Un posto dove andare: figurina, nome e una riga piccola. */
 function meta(classe, figura, nome, sotto, vai) {

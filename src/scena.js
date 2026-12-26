@@ -215,6 +215,7 @@ export class Scena {
       return
     }
     if (this.saliva) lascia(M.impianti, this.tu, this); this.saliva = false; this.tu.chi = d; this.tu.gruppo.rotation.order = 'XYZ'
+    if (d.piedi && !this.giro.stacco) return d.piedi.disegna(this, dt) // src/a-piedi.js
     const rot = d.rotta, x = d.x, z = d.z, suolo = M.altezza(x, z), quota = d.y ?? suolo
     const p = raccorda(this, S, { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0, spazza: d.spazza ?? 0 }, dt); equilibra(this, d, p, posa, dt) // src/vita.js
     const sue = p.braccia; soffri(d, dt); posaMale(p, d, dt); d.vesti?.(p); d.posaCubi?.(p) // armi in mano, braccio che lancia (src/azione.js)
@@ -235,6 +236,7 @@ export class Scena {
     const px = x - fx * die, pz = z - fz * die, m = limita(this.pendio, -0.6, 0.35)
     const pos = V(px, Math.max(quota - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira = V(x + fx * 5, quota + 5 * m + (this.verticale ? 0.75 : 1.05), z + fz * 5)
     gira(this, dt, pos, mira, x, z) // appena scesi dalla seggiovia
+    this.giro.stacco?.inquadra?.(this, pos, mira) // gli attacchi da vicino: src/sgancio.js
     d.regia?.(pos, mira) // valanga e botti spostano la camera (giochi.js)
     this.fissa = !!d.ripresa?.(pos, mira) // rifugio e finale hanno la loro inquadratura (sopravvivi.js)
     this.inquadra(pos, mira, dt, this.film?.nome === 'valanga' ? 24 : 9, d.spigolo * -0.0016 - (d.derapata ?? 0) * 0.018 + (d.rollio ?? 0)); this.scuoti(d, giu); if (!this.fissa) this.libera?.applica(this.c, V(x, quota + 1.1, z), (a, b) => M.altezza(a, b)) // camera-libera.js: non nelle scene
