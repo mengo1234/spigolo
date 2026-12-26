@@ -31,12 +31,16 @@ assert.equal(destro.index.count - indici.length, 480 * 3, 'Verificare il taglio 
 
 // Come per le macchine, riduciamo le facce senza sacrificare scritte, ganci o punti di contatto.
 await MeshoptSimplifier.ready
-const fermi = Uint8Array.from({ length: position.count }, (_, i) =>
+// Il semplificatore calcola la scala su tutti i vertici forniti, anche
+// quelli fuori dagli indici. Chiudiamo il blocco prima dell'elastico.
+const fine = indici.reduce((n, i) => Math.max(n, i+1), 0)
+assert(destro.index.array.subarray(indici.length).every(i => i>=fine))
+const fermi = Uint8Array.from({ length: fine }, (_, i) =>
   +(strato.getX(i) === COSA.stampa || strato.getX(i) === COSA.laccio ||
     (strato.getX(i) === COSA.metallo && Math.abs(position.getX(i)) > .060 && Math.abs(position.getY(i) - .185) < .03) ||
     destro.morphAttributes.position[0].getX(i) !== 0 || position.getY(i) <= SUOLA_SCI + .00001))
-const [I, errore] = MeshoptSimplifier.simplifyWithAttributes(indici, position.array, 3,
-  normal.array, 3, [.02, .02, .02], fermi, 6880 * 3, .003, ['ErrorAbsolute'])
+const [I, errore] = MeshoptSimplifier.simplifyWithAttributes(indici, position.array.subarray(0,fine*3), 3,
+  normal.array.subarray(0,fine*3), 3, [.02, .02, .02], fermi, 6880 * 3, .003, ['ErrorAbsolute'])
 const [nuovo, n] = MeshoptSimplifier.compactMesh(I)
 assert(I.length * 2 <= 15000 * 3 && errore < .001)
 

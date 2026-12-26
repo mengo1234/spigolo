@@ -85,13 +85,20 @@ function lacci(o, S, righe, larga, colore, passante = 0x9aa0a7, r = 0.0021) {
 function ghetta(o, S, asse, colore = 0x1b1f25) {
   const P = [], N = [], I = [], U = [], Q = [], lati = [40,30,14][o.livello], giri = [[0.003, 1.2], [0.006, 2.6], [0.016, 2.8], [0.019, 1.8]]
   // sotto abbraccia il gambale (elastico col bordo), sopra si allarga dentro l'orlo del pantalone, più in alto dell'orlo
-  const larghi = [[0.026, 0.074, 0.083, 0.082], [0.040, 0.082, 0.096, 0.086], [0.058, 0.0835, 0.0975, 0.0855], [0.085, 0.078, 0.094, 0.082]], n = giri.length + larghi.length + 1
+  const larghi = [[0.026, 0.072, 0.075, 0.077], [0.040, 0.073, 0.074, 0.077], [0.058, 0.068, 0.071, 0.071], [0.085, 0.061, 0.066, 0.062]], n = giri.length + larghi.length + 1
   const { O, R } = asse, raggio = (h, a) => { let lo = 0.03, hi = 0.12; const d = V(Math.cos(a), 0, -Math.sin(a)); for (let k = 0; k < 9; k++) { const m = (lo + hi) / 2, p = d.clone().multiplyScalar(m).setY(h).applyQuaternion(R).add(O); if (S.dentro(p)) lo = m; else hi = m } return (lo + hi) / 2 }; 
   for (let i = 0; i < n; i++) for (let j = 0; j <= lati; j++) {
     const a = j / lati * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); let h, r
-    if (i === 0) { h = 0.002; r = raggio(h, a) - 0.003 } else if (i <= giri.length) { h = giri[i - 1][0]; r = raggio(h, a) + giri[i - 1][1] * 0.001 } else { const [y, x, d, b] = larghi[i - 1 - giri.length]; h = y; r = 1 / Math.sqrt((c / x) ** 2 + (s / (s > 0 ? d : b)) ** 2) + 0.0012 * Math.sin(a * 11 + i * 1.7); r = Math.max(r, raggio(h, a) + 0.0035) }
-    // L'elastico stringe sul gambale a pieghe corte. Le due sezioni
-    // condivise con il pantalone, compresa quella a 40 mm, restano fisse.
+    if (i === 0) { h = 0.002; r = raggio(h, a) - 0.003 } else if (i <= giri.length) { h = giri[i - 1][0]; r = raggio(h, a) + giri[i - 1][1] * 0.001 } else { const [y, x, d, b] = larghi[i - 1 - giri.length]; h = y; r = 1 / Math.sqrt((c / x) ** 2 + (s / (s > 0 ? d : b)) ** 2) + 0.0012 * Math.sin(a * 11 + i * 1.7); r = Math.max(r, raggio(h, a) + 0.0035 - 0.013 * dolce(.026, .085, h)) }
+    // La linguetta interna del rigido scende sotto la cerniera del
+    // gambale. Mantiene chiuso il lembo davanti quando il piede ruota.
+    if(i===0 && O===SNODO_SCI) {
+      const t=dolce(.58,.93,s)
+      h-=.031*t
+      r-=.008*t
+    }
+    // Il risvolto si richiude dentro il pantalone salendo. Le pieghe
+    // elastiche sono concentrate sulla parte visibile, vicino al bordo.
     if(o.livello<2 && i>0 && i<6) {
       r += .00082*Math.sin(i*.32+11*a)+.00043*Math.sin(7*a-i*.8)
       h += .00062*Math.sin(5*a+.22*i)
