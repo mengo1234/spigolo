@@ -32,6 +32,8 @@ Chi deve toccare un file di un altro fa il minimo, lo scrive nel proprio diario 
 
 **Già unito, da riusare (26/12, sera):** `gobbe.js` (dune e gobbe che crescono con l'ora: `alza(x, z)`, `sotto(d, dt)` riempie `d.onda = { h, su }`, più `GLSL_GOBBE` per la luce), `gobbe-fisica.js` (quanto rallentano, il salto dalla cima, la neve spostata), `controllo.js` (`d.perde` 0–1: quanto si sta perdendo il controllo per velocità o gobbe; le lamine tengono × `presaRimasta(d)`), `attacco.js` (sgancio e aggancio degli sci). Chi sposta chi gioca legge `mondo.altezza`, che ha già dentro le gobbe.
 
+**Unito dopo (26/12, sera tardi):** scontri fra persone (`scontro.js`, `scontro-conti.js`, `scontro-festa.js`), mezzi rifiniti, gente in pista, e tutto il ramo di Codex fino a `codex/foto` e `codex/passo-integrato` (gesti, prese, passo degli scarponi). In `corpi-pista.js` l'ordine è: `vivacizza` per chi ha `n.azione`, poi cambio presa, `tecnicaGesti`, stile, peso, passo, gesti. Adesso la sessione principale fa mezzi pesanti che investono, ferite gravi e distruzione a pezzi: `urti-mezzi.js`, `persone-corpo.js`, `edile.js`.
+
 ## Incroci da rispettare
 - In `persone-corpo.js` ci sono già la `banda` della divisa, `taglia` (toglie quello che sta sotto la giacca) e 188 posti; per le macchie `GANCI.push(insanguinaOssa)` invece dell'import diretto. Chi si unisce tiene la versione di stoic-mendel.
 - Caschi e occhiali: un sistema solo, `src/caschi.js`. Da stoic-mendel sono entrati il casco `jet`, gli occhiali `classici`, la lente `ARANCIO`, il cinturino chiuso per chi ha il collo nudo (`mento`) e la correzione delle lenti bianche; `copricapi.js` ha il dettaglio 3 per la folla; `zaini.js` ha `zainoFermo()`. Confronti in `prove/fogli/caschi-confronto-*.jpg`.

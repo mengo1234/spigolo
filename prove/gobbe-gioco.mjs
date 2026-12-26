@@ -11,7 +11,7 @@ await p.waitForFunction('window.__s?.scena?.mondo && document.body.dataset.scher
 await p.addStyleTag({ content: '#sci > :not(canvas), #fps, #leve, .alto, #nomePista, #minimappa { opacity: 0 !important }' })
 const dove = await p.evaluate(() => {
   const S = window.S = __s.S, X = S.R.extra, M = window.M = __s.scena.ap, sc = window.sc = __s.scena; padFinto(); X.gare.tregua = 1e9; if (S.gente) S.gente.lista.forEach((n) => { n.vivo = false })
-  let m = null, v = 0; for (const g of X.gare.lista) for (let s = 60; s < g.lunga - 160; s += 20) { const a = X.gare.posto(g, s), c = X.gare.posto(g, s + 60), k = (M.grezza(a.x, a.z) - M.grezza(c.x, c.z)) / 60; if (k > v && k < (+(window.MAX ?? 0.34))) { v = k; m = { g, s, k } } }
+  let m = null, v = 0; for (const g of X.gare.lista) for (let s = 60; s < g.lunga - 160; s += 20) { const a = X.gare.posto(g, s), c = X.gare.posto(g, s + 60), k = (M.grezza(a.x, a.z) - M.grezza(c.x, c.z)) / 60; if (k > v && k < (+(window.MAX ?? 0.34)) && M.gobbe.battuta(a.x, a.z) > 0.95) { v = k; m = { g, s, k } } }
   window.posto = m; window.vai = () => { const P = X.gare.posto(m.g, m.s); X.gare.tregua = 1e9; S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); S.d.v = 5 }; return { nome: m.g.nome, pende: +(m.k * 100).toFixed(0) }
 }); console.log('posto', JSON.stringify(dove))
 for (const h of ore.split(',').map(Number)) {
