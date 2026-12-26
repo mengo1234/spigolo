@@ -29,7 +29,7 @@ export class ReteViva {
   passo(dt) {
     if ((this.controlla += dt) > 0.6) { this.controlla = 0; let n = 0; this.o.traverse((m) => { if (m.isMesh && !m.isInstancedMesh) n++ }); if (n + (this.parti.some((p) => p.tela && p.m.parent && !this.dentro(p.m)) ? 1 : 0) !== this.quanti) this.raccogli() } // è nata la versione fine: va piegata anche lei
     let mosso = false
-    for (const c of this.colpi) { if (c.fermo) continue; mosso = true; if (!c.tenuto) { const n = Math.ceil(dt / 0.01), h = dt / n, resta = c.squarcio ? 0.32 : c.giu > 0.5 ? 0.12 : 0; for (let i = 0; i < n; i++) { c.w += (-(c.a - resta) * 62 - c.w * 5.2) * h; c.a += c.w * h } if (Math.abs(c.a - resta) < 0.004 && Math.abs(c.w) < 0.04) { c.a = resta; c.fermo = true } } }
+    for (const c of this.colpi) { if (c.fermo) continue; mosso = true; if (c.cala) { c.giu = Math.min(1, c.giu + dt * c.cala); if (c.giu === 1) c.cala = 0 } /* un mezzo la butta giù coi pali: src/urti-mezzi.js */ if (!c.tenuto) { const n = Math.ceil(dt / 0.01), h = dt / n, resta = c.squarcio ? 0.32 : c.giu > 0.5 ? 0.12 : 0; for (let i = 0; i < n; i++) { c.w += (-(c.a - resta) * 62 - c.w * 5.2) * h; c.a += c.w * h } if (!c.cala && Math.abs(c.a - resta) < 0.004 && Math.abs(c.w) < 0.04) { c.a = resta; c.fermo = true } } }
     if (mosso) this.disegna()
     this.colpi = this.colpi.filter((c) => !(c.fermo && !c.giu && !c.squarcio))
   }

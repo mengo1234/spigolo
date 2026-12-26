@@ -110,7 +110,7 @@ export class CaricoRami {
   /** Chi scia sta in (x, y, z): a ogni fotogramma, i rami che sta toccando. */
   tocca(x, y, z, t) {
     const U = ARIA_BOSCO, q = this.chi ??= { x, z, t }, dt = t - q.t, passo = Math.hypot(x - q.x, z - q.z), v = dt > 0.001 && dt < 0.5 ? passo / dt : 0, mx = x - q.x, mz = z - q.z; q.x = x; q.z = z; q.t = t
-    U.uChi.value.set(x, y + 0.75, z, 1.5); if (v > 60) { this.dentro.clear(); return }
+    U.uChi.value.set(x, y + 0.75, z, 1.5); U.uAlVolante.value = this.alVolante ? 1 : 0; if (v > 60) { this.dentro.clear(); return }
     if (passo > 1e-4) { const w = U.uVa.value, f = 1 - Math.exp(-9 * Math.max(0, Math.min(0.2, dt))), forte = Math.min(1, 0.25 + v / 9), S = this.scia ??= { x, z, k: 0 }; w.x += (mx / passo - w.x) * f; w.y += (mz / passo - w.y) * f; w.z += (forte - w.z) * f // il verso in cui passa, e ogni metro un segno: da lì i rami tornano indietro oscillando
       if (v > 0.8 && Math.hypot(x - S.x, z - S.z) > 1 + v * 0.05) { const k = S.k++ % 6; U.uScia.value[k].set(x, y + 0.75, z, t); U.uSciaV.value[k].set(w.x, w.y, 0.45 + 0.75 * w.z); S.x = x; S.z = z } } else U.uVa.value.z *= Math.exp(-4 * Math.max(0, dt))
     const [b, n] = this.B.vicini, T = this.TIPI, ora = new Map(), qui = this.attorno ??= []; let quanti = 0

@@ -142,7 +142,7 @@ export class Mezzi {
       if (q !== this.q && l < REGOLE_GUIDA.vicino[q.T.di] + (q.f ? 0.4 : 0) && l < min) { min = l; meglio = q }
       if (q.f) { q.visto.g.visible = l < REGOLE_GUIDA.vede; if (q !== this.q && l < REGOLE_GUIDA.vede) this.daSolo(q, dt) }
     }
-    this.peso.aggancia(d); this.peso.sciatore(d, dt, A); this.peso.occhio = this.q?.f.y ?? null; this.autisti.passo(dt, S, A); this.danni.passo(dt, S, A); this.sotto.passo(dt); this.lama.gente?.(dt, S)
+    this.peso.aggancia(d); this.peso.sciatore(d, dt, A); this.peso.occhio = this.q?.f.y ?? null; this.autisti.passo(dt, S, A); this.danni.passo(dt, S, A); this.sotto.passo(dt); { const C = this.M.boschi?.carico; if (C) C.alVolante = !!this.q } this.lama.gente?.(dt, S)
     if (this.q) { S.R.extra.gare.tregua = Math.max(S.R.extra.gare.tregua, 1); const P = S.R.extra.giochi.percorsi; P.tregua = Math.max(P.tregua, 1); this.urti.gente(this.q, dt, S) }
     const libero = !this.q && !G.salita && !G.stacco && !d.caduta && !d.aria && !d.scena && d.v < 5 && !S.R.extra.azione?.occupato && !S.R.extra.gare.attiva && !G.d.trattieni; this.puo = libero && !this.cannone.e ? meglio : null; const c = this.cannone.accanto(d, dt); this.spara = libero && !this.cannone.e && !meglio ? c : null; this.cartello()
   }

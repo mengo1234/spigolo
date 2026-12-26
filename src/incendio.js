@@ -23,15 +23,16 @@ export class Incendio {
         attribute vec4 piede, lingua, soffio; varying vec2 vU, vM; varying vec4 vL; varying float vT; // piede: dove, e quanto è alta. lingua: larga, seme, forza, tipo (1 = riverbero a terra, 0,3 = cortina larga con tante punte). soffio: vento
         void main(){
           vU=position.xy; vM=vec2(position.x*lingua.x,position.y*piede.w); vL=lingua; vT=soffio.w; vec3 c=piede.xyz, p;
-          if(lingua.w>.5){ p=c+vec3(position.x*lingua.x,0.,(position.y*2.-1.)*lingua.x); vU.y=position.y*2.-1.; }
+          if(lingua.w>.5){ p=c+vec3(position.x*lingua.x,0.,(position.y*2.-1.)*lingua.x); p.y+=soffio.x*(p.x-c.x)+soffio.z*(p.z-c.z); vU.y=position.y*2.-1.; }
           else { vec3 a=cameraPosition-c; vec3 d=normalize(vec3(-a.z,0.,a.x)); float y=position.y; p=c+d*position.x*lingua.x*(.8+.5*y)+vec3(0.,y*piede.w,0.)+vec3(soffio.x,0.,soffio.z)*y*y*piede.w*.32; p+=normalize(a)*(lingua.w>.1?soffio.w:.05); }
           gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
         }`,
         fragmentShader: /* glsl */`
         ${GLSL_ARIA}
+        vec3 ariaFuoco(vec3 c){ return uLineare>.5 ? pow(c,vec3(2.2))/max(.05,uEspo) : c; } // fa luce da sé: di notte non si scurisce
         uniform sampler2D mappa; uniform float uT; varying vec2 vU, vM; varying vec4 vL; varying float vT;
         void main(){
-          if(vL.w>.5){ float r=length(vU); float k=exp(-r*r*3.2)*(1.-smoothstep(.7,1.,r))*vL.z; if(k<.004) discard; gl_FragColor=vec4(ariaNeve(vec3(1.,.36,.07)*k),0.); return; }
+          if(vL.w>.5){ float r=length(vU); float k=exp(-r*r*3.2)*(1.-smoothstep(.7,1.,r))*vL.z; if(k<.004) discard; gl_FragColor=vec4(ariaFuoco(vec3(1.,.36,.07)*k),0.); return; }
           if(vL.w>.1){ // la cortina: i conti sono in metri, così grande o piccola ha la stessa grana
             float y=vU.y, s=vL.y*17., t=uT; vec2 m=vM; float o=texture2D(mappa,vec2(m.x*.22+s,m.y*.12-t*.20)).r-.5; m.x+=o*.95*y+(texture2D(mappa,vec2(m.x*.5+s,m.y*.34-t*.62)).r-.5)*.42*smoothstep(0.,.4,y);
             float cima=texture2D(mappa,vec2(m.x*.34+s*1.3,t*.13+s)).r, cima2=texture2D(mappa,vec2(m.x*.95+s*.7,t*.31+s)).r, H=clamp((cima*.62+cima2*.45-.17)*1.95,.16,1.); float lato=abs(vU.x+o*.9*(.35+y)+(cima2-.5)*.5); H*=1.-smoothstep(.25,.92,lato)*.93; // quanto è alta qui la fiamma
@@ -39,7 +40,7 @@ export class Incendio {
             float d=1.12-h+(a-.5)*1.1*(.25+h)-(1.-b)*.80*smoothstep(.1,1.,h)-(c-.5)*.35, dens=smoothstep(.02,.30,d)*smoothstep(0.,.16,y+(c-.5)*.10+(a-.5)*.12)*(1.-smoothstep(.50,.92,lato))*(1.-smoothstep(.80,1.,abs(vU.x)))*(1.-smoothstep(.86,1.,y)), vivo=dens*vL.z; if(vivo<.012) discard;
             float caldo=clamp(d*1.02+.10+(c-.5)*.85-(1.-b)*.72+(a-.5)*.7-smoothstep(.3,.9,lato)*.35,0.,1.);
             vec3 col=mix(vec3(.42,.035,.006),vec3(.96,.19,.014),smoothstep(0.,.30,caldo)); col=mix(col,vec3(1.,.44,.055),smoothstep(.24,.56,caldo)); col=mix(col,vec3(1.,.80,.38),smoothstep(.56,.92,caldo));
-            float copre=vivo*mix(.62,.95,smoothstep(.0,.45,caldo)); gl_FragColor=vec4(ariaNeve(col)*copre,copre*mix(.80,.95,caldo)); return; }
+            float copre=vivo*mix(.62,.95,smoothstep(.0,.45,caldo)); gl_FragColor=vec4(ariaFuoco(col)*copre,copre*mix(.80,.95,caldo)); return; }
           float y=vU.y, s=vL.y*17., corre=uT*(1.15+.5*fract(vL.y*7.));
           float a=texture2D(mappa,vec2(vU.x*.16+s,y*.30-corre*.42)).r, b=texture2D(mappa,vec2(vU.x*.42+s*1.7,y*.62-corre*.95)).g, c=texture2D(mappa,vec2(vU.x*.9+s*.3,y*1.25-corre*1.55)).r;
           float x=vU.x+(a-.5)*2.3*smoothstep(0.,.55,y)+(b-.62)*.8*y; // la lingua serpeggia: ferma al piede, libera in cima
@@ -48,10 +49,10 @@ export class Incendio {
           float vivo=dens*vL.z; if(vivo<.012) discard;
           float filo=texture2D(mappa,vec2(vU.x*1.5+s+(a-.5),y*.8-corre*1.25)).g; float caldo=clamp(dens*1.02-y*.80+.04+(c-.5)*.75-(1.-filo)*.75,0.,1.); // dal rosso scuro dei bordi al giallo quasi bianco del cuore
           vec3 col=mix(vec3(.50,.045,.008),vec3(1.,.23,.018),smoothstep(0.,.34,caldo)); col=mix(col,vec3(1.,.46,.06),smoothstep(.26,.58,caldo)); col=mix(col,vec3(1.,.74,.30),smoothstep(.60,1.,caldo));
-          float copre=smoothstep(.0,.75,vivo)*mix(.80,1.,caldo); gl_FragColor=vec4(ariaNeve(col)*copre,copre*mix(.60,.92,caldo));
+          float copre=smoothstep(.0,.75,vivo)*mix(.80,1.,caldo); gl_FragColor=vec4(ariaFuoco(col)*copre,copre*mix(.60,.92,caldo));
         }` })); this.fuoco.renderOrder = 7 }
     { const [g, A] = lama(SBUFFI, ['posto', 'come']); this.B = A; this.P = Array.from({ length: SBUFFI }, () => ({ t: 1, dura: 0 })); this.ordine = []
-      this.fumo = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...PREMOLTO, uniforms: { mappa: { value: mappa }, uSole: { value: M.sole ?? new THREE.Vector3(0.4, 0.6, 0.3) } },
+      this.fumo = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...PREMOLTO, uniforms: { mappa: { value: mappa }, uSole: { value: M.volta?.material.uniforms?.uSole?.value ?? new THREE.Vector3(0.4, 0.6, 0.3).normalize() } },
         vertexShader: /* glsl */`
         attribute vec4 posto, come; uniform vec3 uSole; varying vec2 vU; varying vec4 vC; varying vec3 vL; varying float vVicino; // posto: dove, e il raggio. come: età 0..1, seme, tono, quanto copre
         void main(){ vU=vec2(position.x,position.y*2.-1.); vC=come; float g=come.y*6.283+come.x*(come.y-.5)*2.2, c=cos(g), s=sin(g); vec4 mv=viewMatrix*vec4(posto.xyz,1.); vVicino=smoothstep(.4,2.,-mv.z); mv.xy+=vec2(vU.x*c-vU.y*s,vU.x*s+vU.y*c)*posto.w; vec3 l=normalize(mat3(viewMatrix)*uSole); vL=vec3(l.x*c+l.y*s,-l.x*s+l.y*c,l.z); gl_Position=projectionMatrix*mv; }`,
@@ -64,8 +65,11 @@ export class Incendio {
           float corpo=(1.-r*r)*1.05+(f-.5)*mix(2.7,3.6,e)-mix(.36,.62,e)-.75*(1.-smoothstep(0.,.13,e)), dens=smoothstep(0.,mix(.20,.62,e),corpo)*smoothstep(1.,.82,r), a=dens*vC.w*vVicino; if(a<.006) discard;
           const float o=.016; vec2 g=vec2(texture2D(mappa,p+vec2(o,0.)).r-A,texture2D(mappa,p+vec2(0.,o)).r-A)*4.2+vec2(texture2D(mappa,(p+vec2(o,0.))*2.3+storce*.2+.21).r-B,texture2D(mappa,(p+vec2(0.,o))*2.3+storce*.2+.21).r-B)*1.9;
           vec3 n=normalize(vec3(vU*.75-g*2.6,.55)); float luce=clamp(dot(n,vL)*.72+.34,0.,1.), buca=smoothstep(.30,.68,f); luce*=.30+.90*buca; luce+=(1.-smoothstep(.0,.5,corpo))*.22*e; // le pieghe fanno ombra, gli orli sfilacciati lasciano passare la luce
-          vec3 col=vec3(vC.z)*mix(vec3(.30,.34,.44),vec3(4.4,4.0,3.5),luce*luce*(1.6-.6*luce)); col+=vec3(1.,.27,.04)*(1.-smoothstep(.0,.12,e))*(.15+.85*max(0.,-n.y))*(1.-buca*.6)*.75*step(vC.z,.2); // appena nato è acceso da sotto, dentro le pieghe
-          gl_FragColor=vec4(ariaNeve(min(col,vec3(1.)))*a,a);
+          vec3 col=vec3(abs(vC.z))*mix(vec3(.30,.34,.44),vec3(4.4,4.0,3.5),luce*luce*(1.6-.6*luce)); col+=vec3(1.,.27,.04)*(1.-smoothstep(.0,.12,e))*(.15+.85*max(0.,-n.y))*(1.-buca*.6)*.75*step(abs(vC.z-.1),.1); // appena nato è acceso da sotto, dentro le pieghe
+          col=ariaNeve(min(col,vec3(1.)));
+          if(vC.z<0.){ float arde=1.-smoothstep(0.,.46,e), t=arde*1.05-.28+(f-.5)*3.1-g.x*1.1+g.y*.8+.12*(1.-r)-(1.-buca)*.42; // sbuffo incandescente: giallo dentro le pieghe, poi rosso, poi solo fumo
+            vec3 v=mix(vec3(.38,.03,.004),vec3(.97,.21,.015),smoothstep(0.,.32,t)); v=mix(v,vec3(1.,.48,.06),smoothstep(.28,.62,t)); v=mix(v,vec3(1.,.84,.46),smoothstep(.62,1.05,t)); if(uLineare>.5) v=pow(v,vec3(2.2))/max(.05,uEspo); col=mix(col,v,smoothstep(-.10,.16,t)); }
+          gl_FragColor=vec4(col*a,a);
         }` })); this.fumo.renderOrder = 6 }
     for (const o of [this.fuoco, this.fumo]) { o.frustumCulled = false; o.visible = false; o.userData.senzaPiede = true; scena.add(o) }
   }
@@ -81,14 +85,14 @@ export class Incendio {
       const u = caso(i, q), w = caso(i, q + 3), a = u * 6.283, r = Math.sqrt(w) * 0.8, lx = Math.cos(a) * r * f.r, lz = Math.sin(a) * r * lungo, centro = 1 - r * 0.55, batte = 0.72 + 0.28 * Math.sin(this.t * (5 + 4 * u) + i * 2.1) * Math.sin(this.t * (2.3 + 2 * w) + i), alta = (0.45 + f.r * 1.5 + alto * 0.45) * k * centro * batte * (0.4 + 0.45 * caso(i, q + 7)) + 0.12, su = alto * (0.5 + 0.5 * caso(i, q + 5) - 0.25 * r)
       this.una(f.x + c * lx + s * lz, f.y + su - 0.08, f.z + s * lx - c * lz, alta, alta * (0.24 + 0.14 * w) + 0.05, caso(i, q + 9), limita(k * 1.6, 0, 1), 0, vx * 0.3, vz * 0.3)
     }
-    const y = this.M.altezza(f.x, f.z) + 0.10; this.una(f.x, y, f.z, 0, (1.2 + f.r * 2.4) * (0.6 + 0.4 * k), 0, (0.2 + 0.05 * Math.sin(this.t * 17 + q) + 0.035 * Math.sin(this.t * 29)) * k, 1, 0, 0)
+    const h = (a, b) => this.M.altezza(a, b), y = h(f.x, f.z) + 0.10; if (!(f.pende > this.t)) { f.pende = this.t + 0.5; f.gx = (h(f.x + 1.5, f.z) - h(f.x - 1.5, f.z)) / 3; f.gz = (h(f.x, f.z + 1.5) - h(f.x, f.z - 1.5)) / 3 } this.una(f.x, y, f.z, 0, (1.2 + f.r * 2.4) * (0.6 + 0.4 * k), 0, (0.2 + 0.05 * Math.sin(this.t * 17 + q) + 0.035 * Math.sin(this.t * 29)) * k, 1, f.gx, f.gz)
     f.fuma = (f.fuma ?? 0) + dt * INCENDIO.fumo * (0.35 + 0.65 * k) * (lontano > 70 ? 0.5 : 1); while (f.fuma > 1) { f.fuma--; const a = Math.random() * 6.283, r = Math.random() * f.r * 0.7; this.sbuffo(f.x + Math.cos(a) * r, f.y + alto * 0.7 + (0.45 + f.r * 1.1) * k * tra(0.55, 1.25), f.z + Math.sin(a) * r, vx * 0.25 + tra(-0.3, 0.3), tra(1.9, 3.2) * (0.6 + 0.4 * k), vz * 0.25 + tra(-0.3, 0.3), 0.14 + f.r * tra(0.32, 0.5), 1.0 + f.r * tra(1.3, 2.1), tra(3.2, 6), tra(0.028, 0.07), 0.62 + 0.3 * k) }
   }
   /** Uno sbuffo di fumo: r0 → r1 il raggio, tono 0 (nero) … 0,5 (chiaro), copre 0..1. */
   sbuffo(x, y, z, vx, vy, vz, r0, r1, dura, tono, copre) { const p = this.P[this.i = ((this.i ?? -1) + 1) % Math.min(SBUFFI, INCENDIO.sbuffi)]; p.x = x; p.y = y; p.z = z; p.vx = vx; p.vy = vy; p.vz = vz; p.r0 = r0; p.r1 = r1; p.dura = dura; p.t = 0; p.tono = tono; p.copre = copre; p.seme = Math.random() }
   /** Lo scoppio: una palla di fuoco che si arrotola e il fumo nero che la insegue in alto. */
   scoppio(x, y, z, r = 1) {
-    for (let i = 0; i < 9 * r; i++) { const a = Math.random() * 6.283, v = tra(1, 4.5); this.sbuffo(x + Math.cos(a) * 0.5, y + tra(0.3, 1.5), z + Math.sin(a) * 0.5, Math.cos(a) * v, tra(2.5, 6.5), Math.sin(a) * v, 0.7 * r, tra(2.2, 3.6) * r, tra(3.5, 6.5), tra(0.035, 0.09), 0.95) }
+    const n = Math.round(limita(INCENDIO.sbuffi / 7, 8, 24) * Math.sqrt(r)); for (let i = 0; i < n; i++) { const a = i * 2.4 + Math.random(), u = (i + 0.5) / n, v = tra(1.5, 5) * Math.sqrt(1 - u * 0.6), su = 1.2 + 5.5 * u; this.sbuffo(x + Math.cos(a) * 0.35 * r, y + tra(0, 0.9) * r, z + Math.sin(a) * 0.35 * r, Math.cos(a) * v, su, Math.sin(a) * v, 0.45 * r, tra(1.7, 2.7) * r, tra(1.6, 3.4), -tra(0.03, 0.07), 1) }
     (this.lampi ??= []).push({ x, y, z, r, t: 0, q: Math.random() * 90 })
   }
 
@@ -104,9 +108,9 @@ export class Incendio {
           float nero=(1.-smoothstep(.10,.98,R+(a-.5)*1.3+(b-.5)*.7))*(.25+.95*smoothstep(.36,.58,b*.55+c*.45)); nero=clamp(nero,0.,1.)*bordo; float grani=step(.93-.10*nero,d)*(1.-smoothstep(.5,1.15,R+(b-.5)*.5))*.5*bordo; // cenere e granelli caduti
           vec3 f=mix(vec3(1.),vec3(.50,.58,.66),pozza*bordo*.8); f*=mix(vec3(1.),vec3(.085,.080,.078),nero*.93); f*=1.-grani; gl_FragColor=vec4(f,1.); }` })
       g.setAttribute('quanta', new THREE.BufferAttribute(new Float32Array((N + 1) * (N + 1)), 1)); m = f.macchia = new THREE.Mesh(g, this.matS); m.renderOrder = 2; m.userData.senzaPiede = true; m.frustumCulled = false; this.scena.add(m); this.segni.push(m); if (this.segni.length > INCENDIO.segni) { const v = this.segni.shift(); this.scena.remove(v); v.geometry.dispose() }
-      this.M.mossa?.scioglie?.(f.x, f.z, r * 0.45, 0.16)
+      
     }
-    if (m.parent !== this.scena) return; const p = m.geometry.attributes.position, h = (a, b) => this.M.altezza(a, b), y0 = h(f.x, f.z), n = Math.sqrt(p.count); m.position.set(f.x, y0, f.z); for (let i = 0; i < p.count; i++) { const a = -1 + 2 * (i % n) / (n - 1), b = -1 + 2 * Math.floor(i / n) / (n - 1); p.setXYZ(i, a * r, h(f.x + a * r, f.z + b * r) - y0 + 0.025, b * r) } p.needsUpdate = true; m.geometry.attributes.quanta.array.fill(quanto); m.geometry.attributes.quanta.needsUpdate = true
+    if (m.parent !== this.scena) return; const p = m.geometry.attributes.position, S = this.M.mossa, h = (a, b) => this.M.altezza(a, b) - Math.min(0, S?.quanto(a, b) ?? 0) /* sopra gli scavi il coperchio di neve-mossa.js nasconde quello che sta sotto */, y0 = h(f.x, f.z), n = Math.sqrt(p.count); m.position.set(f.x, y0, f.z); for (let i = 0; i < p.count; i++) { const a = -1 + 2 * (i % n) / (n - 1), b = -1 + 2 * Math.floor(i / n) / (n - 1); p.setXYZ(i, a * r, h(f.x + a * r, f.z + b * r) - y0 + 0.025, b * r) } p.needsUpdate = true; m.geometry.attributes.quanta.array.fill(quanto); m.geometry.attributes.quanta.needsUpdate = true
   }
 
   // ───────── I pezzi interi che si staccano: pattini, manubrio, fresa
@@ -120,7 +124,7 @@ export class Incendio {
   /** Prima si chiamano `fiamma` e `sbuffo` di questo fotogramma, poi questo. */
   passo(dt, occhio) {
     this.t += dt; this.uT.value = this.t; for (const p of this.staccati) if (!p.k.dorme) { p.k.passo(dt, p.altezza); this.posa(p) }
-    if (this.lampi) for (let i = this.lampi.length - 1; i >= 0; i--) { const l = this.lampi[i]; l.t += dt; const u = l.t / 0.85; if (u >= 1) { this.lampi.splice(i, 1); continue } const n = 14, gr = l.r * (0.9 + 3.2 * Math.sqrt(u)), f = (1 - u) ** 0.8; for (let k = 0; k < n; k++) { const a = k * 2.4 + l.q, r = gr * 0.55 * Math.sqrt(caso(k, l.q)), h = gr * (0.9 + 0.8 * caso(k, l.q + 2)); this.una(l.x + Math.cos(a) * r, l.y - 0.3 + u * 1.8 * l.r + gr * 0.35 * caso(k, l.q + 4), l.z + Math.sin(a) * r, h, h * 0.55, caso(k, l.q + 6), f, 0, Math.cos(a) * 1.4, Math.sin(a) * 1.4) } this.una(l.x, this.M.altezza(l.x, l.z) + 0.12, l.z, 0, 9 * l.r, 0, 0.95 * f, 1, 0, 0) }
+    if (this.lampi) for (let i = this.lampi.length - 1; i >= 0; i--) { const l = this.lampi[i]; l.t += dt; const u = l.t / 0.85; if (u >= 1) { this.lampi.splice(i, 1); continue } const f = (1 - u) ** 0.8; this.una(l.x, this.M.altezza(l.x, l.z) + 0.12, l.z, 0, 6.5 * l.r, 0, 0.5 * f, 1, l.gx ??= (this.M.altezza(l.x + 3, l.z) - this.M.altezza(l.x - 3, l.z)) / 6, l.gz ??= (this.M.altezza(l.x, l.z + 3) - this.M.altezza(l.x, l.z - 3)) / 6) }
     { const g = this.fuoco.geometry; g.instanceCount = this.n; this.fuoco.visible = this.n > 0; if (this.n) for (const a of this.A) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * 4); a.needsUpdate = true } this.n = 0 }
     const L = this.ordine; let n = 0; for (const p of this.P) { if (p.t >= p.dura) continue; p.t += dt; if (p.t >= p.dura) continue; const e = p.t / p.dura; if (!(p.soffia > this.t)) { p.soffia = this.t + 0.3; const h = Math.max(0.5, p.y - this.M.altezza(p.x, p.z)), w = this.vento(p.x, p.z, h); p.wx = w[0]; p.wz = w[1] } const f = 1 - Math.exp(-dt * 1.1); p.vx += ((p.wx ?? 0) * 0.55 - p.vx) * f; p.vz += ((p.wz ?? 0) * 0.55 - p.vz) * f; p.vy += (0.9 - p.vy) * f * 0.7; const g = p.seme * 40 + this.t * 0.9, mu = Math.min(1, e * 4) * 0.55; p.x += (p.vx + Math.sin(g + p.y * 1.3) * mu) * dt; p.y += (p.vy + Math.sin(g * 1.7) * mu * 0.4) * dt; p.z += (p.vz + Math.cos(g * 0.8 + p.y * 1.1) * mu) * dt; /* i vortici */ p.d = occhio ? (p.x - occhio.x) ** 2 + (p.y - occhio.y) ** 2 + (p.z - occhio.z) ** 2 : 0; p.e = e; L[n++] = p }
     L.length = n; L.sort((a, b) => b.d - a.d); const [P, C] = this.B; for (let i = 0; i < n; i++) { const p = L[i], e = p.e; P.setXYZW(i, p.x, p.y, p.z, p.r0 + (p.r1 - p.r0) * Math.sqrt(e)); C.setXYZW(i, e, p.seme, p.tono * (1 + e * e * 3.2), p.copre * Math.min(1, e * 22) * (1 - e) ** 0.7) }

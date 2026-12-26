@@ -78,8 +78,6 @@ export class NeveMossa {
   /** Metri cubi in più dentro un rettangolo davanti a (x, z): quello che la lama ha davanti. */
   davanti(x, z, dx, dz, largo, lungo) { const R = Math.hypot(largo / 2, lungo); let s = 0; for (let j = Math.ceil((z - R) / CELLA); j <= (z + R) / CELLA; j++) for (let i = Math.ceil((x - R) / CELLA); i <= (x + R) / CELLA; i++) { const ex = i * CELLA - x, ez = j * CELLA - z, av = ex * dx + ez * dz; if (av < 0 || av > lungo || Math.abs(ex * dz - ez * dx) > largo / 2) continue; s += Math.max(0, this.nodo(i, j)) } return s * AREA }
   quotaBase(i, j) { const a = Math.floor(i / N), b = Math.floor(j / N), q = this.prendi(a, b); return q ? q.h[(j - b * N) * N + i - a * N] : this.base(i * CELLA, j * CELLA) }
-  /** Il calore: una conca liscia di raggio r, profonda `giu` metri in mezzo. Questa neve se ne va davvero. */
-  scioglie(x, z, r, giu = 0.15) { for (let j = Math.ceil((z - r) / CELLA); j <= (z + r) / CELLA; j++) for (let i = Math.ceil((x - r) / CELLA); i <= (x + r) / CELLA; i++) { const e = 1 - ((i * CELLA - x) ** 2 + (j * CELLA - z) ** 2) / (r * r); if (e > 0) this.metti(i, j, -giu * e * e, 1) } }
   /** I cingoli e la fresa: la neve spostata si pressa e si pareggia un poco (la quantità resta la stessa). k: 0 … 1. */
   pressa(x, z, r, k = 0.3) {
     if (!this.T.size) return; const i0 = Math.ceil((x - r) / CELLA), i1 = Math.floor((x + r) / CELLA), j0 = Math.ceil((z - r) / CELLA), j1 = Math.floor((z + r) / CELLA)
