@@ -10,6 +10,9 @@ import { AMMACCA, calcola, controFermo, Corpo, effetto, LARGO, molla, MORBIDO, p
 import { suonaRami, suonaUrto } from './urti-suoni.js'
 import { PIEGHEVOLE } from './neve-rami.js'
 import { scorta } from './scorta.js'
+import { Minuzie } from './minuzie.js'
+import { RamiRotti } from './rami-rotti.js'
+import { Sassolini } from './sassolini.js'
 import { formaPalina } from './bordi.js'
 import { vivo } from './vivo.js'
 import { sceltaGente } from './attrezzi-gente.js'
@@ -24,7 +27,8 @@ export class Urti {
   constructor(mondo) {
     Object.assign(this, { M: mondo, S: scorta(mondo.scena), corpi: new Set(), giu: new Set(), mosse: new Set(), ammaccati: new Set(), storia: [], t: 0, conti: { sfiorati: 0, piegati: 0, staccati: 0, rotti: 0 }, giaPreso: new Map() })
     this.h = (x, z) => mondo.altezza(x, z); const qui = {}; this.neve = (x, z) => { const k = limita((-0.5 - (mondo.piste?.vicina(x, z, qui).margine ?? 0)) / 3, 0, 1) * (1 - (mondo.battuto?.(x, z) ?? 0)) * (mondo.lontanoDaStazioni?.(x, z) ?? 1); return k * k * (3 - 2 * k) } // quanto è soffice: come neveSotto in src/neve.js
-    this.schegge = new Schegge(mondo.scena)
+    this.schegge = new Schegge(mondo.scena); this.minuzie = new Minuzie(mondo.scena); this.rami = new RamiRotti(this, this.minuzie); this.sassi = new Sassolini(this, this.minuzie) // rami spezzati, ghiaia e sassi
+    this.minuzie.batte = (x, y, z, v) => this.suona('pietra', Math.min(0.4, v * 0.04), x, z)
     // le paline che volano via: la stessa forma di bordi.js, pronta prima che serva
     this.palineVia = this.S.modello('palina', null, { quanti: [8, 12, 12], fisso: true }); this.palineVia.forma = (g) => formaPalina(g > 0 ? 2 : 0); this.S.apri(this.palineVia)
     this.S.urti = this; if (mondo.segni) mondo.segni.urti = this
@@ -58,6 +62,7 @@ export class Urti {
     const M = this.M, mx = d.x - x0, mz = d.z - z0, L = Math.hypot(mx, mz); this.d = d; if (L > 4) return d.aria ? null : M.urto(d.x, d.z)
     const rotta = d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta, ux = L > 1e-3 ? mx / L : Math.sin(rotta), uz = L > 1e-3 ? mz / L : -Math.cos(rotta), su = d.aria ? (d.y ?? 0) - this.h(d.x, d.z) : 0
     if (this.giu.size) this.detriti(d, ux, uz, su)
+    this.rami.passa(d, x0, z0, ux, uz, su); if (this.sassi.passa(d, x0, z0, ux, uz, su)) return null
     if (this.alberi(d, x0, z0, ux, uz, su) || this.cose(d, x0, z0, ux, uz, su) || d.aria) return null
     if (d.v > 2) this.schegge.calcia(d.x, this.h(d.x, d.z), d.z, ux * d.v, uz * d.v)
     M.senzaAlberi = this.S.soloMuti = true; const u = M.urto(d.x, d.z); M.senzaAlberi = this.S.soloMuti = false
@@ -73,7 +78,7 @@ export class Urti {
     let l = Math.hypot(nx, nz); if (l < 0.4) { nx = d.x - u[0]; nz = d.z - u[1]; l = Math.hypot(nx, nz) || 1 } nx /= l; nz /= l; if (ux * nx + uz * nz > -0.02) { nx = -ux; nz = -uz }
     const v = d.v, pieno = limita(-(ux * nx + uz * nz), 0, 1), c = controFermo({ v, pieno }), tx = ux + nx * pieno, tz = uz + nz * pieno, L = Math.hypot(tx, tz) || 1; d.x = x0; d.z = z0; if (libero(x0 + nx * 0.04, z0 + nz * 0.04)) { d.x += nx * 0.04; d.z += nz * 0.04 }
     this.velocita(d, tx / L * c.vt + nx * c.indietro, tz / L * c.vt + nz * c.indietro); if (d.v < 1.2 && !d.caduta) { d.rotta = Math.atan2(tx / L + nx * 0.35, -(tz / L + nz * 0.35)); d.v = 1.3 }
-    if (v * pieno > 1 && !this.presoDaPoco('muro', 0.4)) { const y = this.h(d.x, d.z); this.suona('legno', Math.min(1, v * pieno / 12), d.x, d.z); this.sbuffo(d.x - nx * 0.4, y + 0.4, d.z - nz * 0.4, nx * 2, nz * 2, 4 + v * pieno | 0); this.suChi(d, c.persa, nx, nz) }
+    if (v * pieno > 1 && !this.presoDaPoco('muro', 0.4)) { const y = this.h(d.x, d.z); this.suona(M.paesaggio?.urto?.(u[0], u[1]) ? 'pietra' : 'legno', Math.min(1, v * pieno / 12), d.x, d.z); this.sbuffo(d.x - nx * 0.4, y + 0.4, d.z - nz * 0.4, nx * 2, nz * 2, 4 + v * pieno | 0); this.suChi(d, c.persa, nx, nz) }
     return true
   }
   /** I pezzi per terra o ancora in volo: chi ci passa contro li sposta col suo peso, e ci lascia un po' di velocità; quelli bassi si scavalcano con un sobbalzo. */
@@ -337,6 +342,7 @@ export class Urti {
     if (this.ammaccati.size) this.rigonfia(dt)
     if (d.torce) { const k = d.caduta || d.aria ? 1 : 1 - Math.exp(-dt * 8), a = d.torce * k; if (!d.caduta) { d.rotta += a; if (d.moto !== undefined) d.moto += a * 0.4 } d.torce = Math.abs(d.torce - a) < 0.004 ? 0 : d.torce - a }
     if (this.corpi.size) for (const g of [...this.corpi]) { this.strada(g, dt, gente, S); g.c.passo(dt, this.h, this.neve); this.segno(g, dt); this.posa(g); if (g.c.botta > 1.4) { this.suona(g.c.materia, Math.min(0.8, g.c.botta * 0.07), g.c.p[0], g.c.p[2]); if (g.c.botta > 2.5) this.sbuffo(g.c.p[0], this.h(g.c.p[0], g.c.p[2]), g.c.p[2], 0, 0, 3) } if (g.c.dorme) this.corpi.delete(g) }
+    this.minuzie.passo(dt, this.sassi.vista, this.neve); this.sassi.passo(dt, d)
     if (this.schegge.svegli.size) this.schegge.passo(dt, this.h, this.neve)
     if (this.premuto) { this.premuto = false; this.M.fx?.impronta?.aggiorna(1.4) }
     if (gente?.lista.length && S) this.catena(gente, S)
@@ -350,6 +356,6 @@ export class Urti {
   }
   /** Lontano dagli occhi tutto torna al suo posto. */
   torna(R) { for (const e of R.spenti) { e.acceso = true; if (e.mossa) { for (const { q, x, y, z } of e.mossa.tutti) { q.x = x; q.y = y; q.z = z; q.Q = null; q.mossa = null } } e.Q = null } for (const [s, k] of R.copie) { const i = s.lista.indexOf(k); if (i >= 0) s.lista.splice(i, 1) } for (const g of R.pezzi ?? []) { this.corpi.delete(g); this.giu.delete(g) } for (const [o, r] of R.ost) o.r = r; R.torna?.(); for (const s of new Set(R.copie.map(([s]) => s))) this.rifai(s) }
-  azzera() { for (const R of this.storia) this.torna(R); this.storia.length = 0; this.corpi.clear(); this.giu.clear(); this.ammaccati.clear(); this.schegge.togli() }
+  azzera() { for (const R of this.storia) this.torna(R); this.storia.length = 0; this.corpi.clear(); this.giu.clear(); this.ammaccati.clear(); this.schegge.togli(); this.minuzie.togli() }
 }
 export { protetto, scambio }
