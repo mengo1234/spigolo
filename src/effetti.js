@@ -102,6 +102,7 @@ export class Effetti {
    */
   smuovi(dt, d, p) {
     if (this.solchi?.fine && this.impronta) this.solchi.ritira((x, z) => this.impronta.fondo(x, z)); this.dt = dt; if (!this.ondaOra) this.onda?.via(); this.ondaOra = false // chi non la muove più (salto, caduta) non se la porta dietro
+    const N = this.mondo.nevicata; if (N?.cade > 0.02) { this.solchi?.riempi(N.scesa); this.tr.riempi(N.scesa) } // la neve che cade riempie i solchi
     const Z = this.zolle, T = d.tonfo, v = d.v, fr = d.fresca ?? 0, corsa = d.corsa ?? d.rotta, cx = Math.sin(corsa), cz = -Math.cos(corsa), gelo = d.gelo ?? 0
     if (d.caduta && !this.giu) { const k = limita(v / 15, 0.12, 0.8); d.scossa = Math.max(d.scossa ?? 0, k); this.rami(p, 4 + 4 * k, k) } // il botto di chi cade scuote la vista e gli alberi vicini
     if (T?.nuovo) { T.nuovo = false; this.tonfo(T, p, cx, cz, v) }

@@ -43,7 +43,7 @@ Prima «nevicata» era solo nebbia con quattro puntini. Adesso nevica: fiocchi v
 
 **Come cambia la sciata.** La fresca in pista copre le righe del gatto e il ghiaccio, ci si affonda qualche centimetro, si frena un po' (58 → 50 km/h sulla stessa discesa), gli sci scavano i solchi e alzano la polvere come fuori pista. Quando smette, la pista torna battuta in qualche minuto; fuori la neve resta più a lungo.
 
-**La neve si ricorda.** Dove passi resta pestata: sulla propria traccia si scorre meglio e ci si affonda meno, di fianco no; se intanto nevica ancora la traccia si riempie. Appena caduta è farina, leggera, e resta un velo per aria; poi il sole la bagna: frena di più e fa grumi invece che fumo. Buttarsi troppo avanti col busto manda sotto le punte.
+**La neve si ricorda.** Dove passi resta pestata: sulla propria traccia si scorre meglio e ci si affonda meno, di fianco no; se intanto nevica ancora la traccia si riempie, anche alla vista (`riempi` in `solchi.js` e `tracce.js`). Appena caduta è farina, leggera, e resta un velo per aria; poi il sole la bagna: frena di più e fa grumi invece che fumo. Buttarsi troppo avanti col busto manda sotto le punte.
 
 **Il tasto «Tempo»** nella cartina: tempo vario, sereno, nevica, bufera, nebbia. Resta quello scelto.
 
