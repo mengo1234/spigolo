@@ -14,7 +14,10 @@ const RITTI = [[0.13, SUOLA, 0.02, 0.12], [-0.13, SUOLA, -0.02, -0.12]], DRITTE 
 // un ginocchio nella neve, l'altro piede davanti
 const INGINOCCHIO = { anca: [0, 0.5, -0.04], piedi: [[0.17, SUOLA, 0.3, 0.1], [-0.15, 0.13, -0.44, -0.05, 1.15]], ginocchia: [[0.25, 0.7, 1], [-0.12, -0.75, 0.8]] }
 
-export const mosseSoccorso = () => [
+/** Chi ha la tavola: le stesse mosse, con la tavola sotto la neve al posto degli sci. */
+const viaTavola = (J) => { J.tavola = { p: V(0, -0.9, 0), q: euler(0, 0, 0), sotto: true } }
+export const mosseSoccorso = (C) => (C?.tavola ? MOSSE_S.map((f) => () => ({ ...f(), rifinisci: viaTavola })) : MOSSE_S)
+const MOSSE_S = [
   () => figura({ avanti: 5, anca: [0, 0.95, -0.02], piedi: RITTI, ginocchia: DRITTE, braccia: [mano(0, 0.27, 0.86, 0.12), mano(1, 0.27, 0.86, 0.12)] }),
   // seduto nella neve, una mano dietro che regge, l'altra sul ginocchio
   () => figura({ avanti: -16, anca: [0, 0.15, -0.4], piedi: [[0.19, 0.11, 0.36, 0.25, -0.45], [-0.16, SUOLA, 0.1, -0.1]], ginocchia: [[0.25, 1, 0.2], [-0.1, 1, 0.3]], braccia: [mano(0, 0.34, 0.07, -0.6, [1, 0.4, -0.3]), mano(1, 0.13, 0.42, -0.02, [1, 0.3, -0.2])], testa: [0.12, -0.15, 0.05] }),

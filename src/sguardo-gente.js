@@ -45,7 +45,7 @@ vec3 irideGente(vec3 pe, vec3 iri, vec2 uv, float distanza, float palpebra) {
   float r = length(q);
   float g = dot(pe, vec3(.33));
   float vicino = 1. - smoothstep(1.7, 5., distanza);
-  vec3 colore = iri * (g * 4.5 + .12);
+  vec3 colore = mix(vec3(dot(iri, vec3(.3, .55, .15))), iri, .86) * (g * 3.0 + .07);
   float px = max(length(fwidth(q)), .0001);
   if (vicino > .01 && r < .022) {
     float luce = .5 + .5 * clamp(q.y * 53., -1., 1.);
@@ -56,9 +56,14 @@ vec3 irideGente(vec3 pe, vec3 iri, vec2 uv, float distanza, float palpebra) {
     float corona = 1. - smoothstep(.0003, .0021, abs(r - .011 + .0013 * sin(a * 14.)));
     colore *= 1. + vicino * ((luce - .5) * .34 + k * (filamenti + .11 * corona));
   }
-  pe = mix(pe * 1.12, colore, 1. - smoothstep(.0175, .0205, r));
+  // Il bianco non è bianco: rosato verso gli angoli, dove si vedono i capillari.
+  float angolo = smoothstep(.022, .060, abs(q.x));
+  vec3 sclera = pe * mix(vec3(.94, .93, .92), vec3(.80, .62, .58), angolo);
+  pe = mix(sclera, colore, 1. - smoothstep(.0175, .0205, r));
   pe = mix(pe, vec3(.004), 1. - smoothstep(.0064, .0078, r));
   pe *= mix(1., .49, smoothstep(.0165, .0195, r) * (1. - smoothstep(.0195, .0225, r)));
+  // Palpebra e ciglia fanno ombra sulla metà alta del bulbo, anche da lontano: senza, l'occhio sembra acceso da dentro.
+  pe *= mix(.40, 1., smoothstep(-.034, .002, q.y)) * mix(1., .72, angolo);
   return pe * (1. - .27 * vicino * smoothstep(.13, .50, palpebra));
 }
 

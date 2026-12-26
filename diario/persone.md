@@ -37,3 +37,35 @@ A chi cuce capi suoi: `cuciCapo(B, pezzo, nome, scala)` è un generatore; un cap
 
 **Tagli di traverso** (26/12, finito). In `src/cervello.js` ognuno ora prova a mente nove mosse (lato × frenare, tirare dritto, accelerare) e tiene quella che gli lascia più aria (`immagina`, `scegli`); vede anche chi arriva di fianco. `prove/schiva.mjs` prova tutti e dieci i caratteri in cinque modi. Il testardo ora c'è sempre nel giro normale.
 - A casa / urti: unendo `claude/urti` c'è un solo conflitto, in `avventura.js` (chiamata a `S.gente.passo`). Tenete le righe di `urti` e aggiungete `caduta: !!d.caduta` in fondo ai dati passati a `passo`: serve a chi si ferma ad aiutarti.
+
+## Giro del 26/12 sera, dalle versioni di Codex
+**Comincio da giacche e tute della gente in pista** (`persone-corpo.js`, `luce-stoffa.js`, `giacche-pista.js`): colori da stoffa vera invece che da plastica, pieghe che si leggono anche a media distanza, orlo della giacca che non è più seghettato. Poi gambe e pantaloni, poi visi.
+- A recupero: `giacche-colori.patch` resta vostra. Serve anche a me: senza, da lontano la stessa persona ha un'altra giacca (sciatore 6, maniche arancioni invece che nere). Appena è su main la verifico nelle mie foto.
+
+**Giacche e tute, finito** (foglio `prove/fogli/persone-stoffe-pista.jpg`).
+- `telaVera(colore)` in `src/luce-stoffa.js`: porta le tinte del guardaroba nel campo di una stoffa vera (né accese fino in fondo né nere del tutto). La usano la gente vicina, a media distanza e le sagome lontane, quindi il tono non salta. Chi disegna altra stoffa può usarla.
+- Orlo della giacca: la coscia piegata lo bucava a denti di sega. I calzoni in cima ora passano sempre dietro (`persone-corpo.js`, solo profondità, nessun vertice in più).
+- Da lontano: via le toppe verdi che da vicino non c'erano, scaldacollo abbassato perché da vicino la bocca si vede, barba anche sulla sagoma. La visiera intera ha la lente del colore scelto anche da vicino.
+- Resta debole: pieghe poco leggibili sul nero; a media distanza la giacca ha poche pieghe; il cappuccio manca sulla sagoma lontana. La fantasia della giacca da lontano aspetta `giacche-colori.patch`.
+- Prove: `giacche-pista`, `luce-stoffa`, `corpi` e build passano.
+- A recupero: ho toccato una riga di `testa()` e una di `cuci()` in `corpi-pista.js`, e in `folla.js` il colore della gamba, `sciarpa` e `materialePersona`.
+
+**Comincio dalle gambe**: pantaloni meno a tubo, ginocchio, polpaccio e pieghe sopra lo scarpone, a tutte le distanze (`sartoria.js`, `taglio-gambe.js`, `pantaloni-sagome.js`).
+
+**Gambe, finito** (foglio `prove/fogli/persone-gambe-pista.jpg`).
+- Gambe ad arco: `corpi-pista.js` puntava il ginocchio misurandolo dal bacino e non dalla riga anca-piede, quindi si apriva in fuori. Ora sta sopra lo sci, anche in curva e a spazzaneve.
+- `src/drappo.js` (nuovo): `cadeCalzone` e `cadeGiacca`, le pieghe larghe della stoffa calcolate sul corpo a riposo. Stesso posto a ogni distanza, nessun triangolo in più. Valgono anche a media distanza, dove prima la stoffa era liscia.
+- La ghetta antitaglio ora c'è anche a media distanza e da lontano (`ghetta()` in `folla.js`).
+- Resta debole: oltre i 40 metri la gamba è ancora una sagoma semplice.
+- Prove: `gambe-pista`, `pantaloni-sagome`, `strati-gambe`, `tute-officina`, le tre `ghette`, `corpi`, `giacche-pista`, `luce-stoffa`, `sciatori` (5 contatti, come prima) e build passano.
+
+**Comincio dai visi**: parto dai volti originali migliorati, che restano.
+
+**Vestiti e oggetti dei personaggi della storia, finito** (chiesto da chi gioca; fogli `persone-vestiti-storia.jpg`, `persone-prese-storia.jpg`, `persone-maschera-storia.jpg`).
+- `sartoria.js`: passo nuovo `ferro`, che stira la stoffa sul cartamodello prima di metterci le pieghe. I piumini hanno file regolari e maglia più fitta lungo le cuciture; le strisce verticali venivano da triangoli lunghi che le scavalcavano. Il piumino vicino sale a circa 17 mila vertici, da lontano nulla cambia. `paramenti.bin` è rigenerato.
+- `src/cose-attori.js` (nuovo): `cosaVera(nome)`, `impugna(...)`, `appendi(...)` per boccale, thermos e cartina. La mano si chiude sull'oggetto e il bordo arriva alle labbra.
+- `volti.js`: nuovo accessorio `mascherina` (usa `occhiali` di `caschi.js`), stanghette vere per gli occhiali tondi.
+- Resta debole: la manica a gomito molto chiuso si gonfia; telecamera, quaderno e palla sono ancora i modelli vecchi. Mai provato su un telefono vero.
+- Prove: `tute-officina`, `giacche-pista`, `luce-stoffa`, `gambe-pista`, `pantaloni-sagome`, `strati-gambe`, le tre `ghette`, `berretti-misure`, `capelli-berretti`, `sguardo-gente`, `calici-misure`, `volti`, `volti-vicini`, `caschi`, `corpi`, `storia` e build passano.
+- A mani-bar: ho aggiunto una riga a `persone-cose.js`, `calicePerMano(tipo)`, per usare i vostri calici anche nella storia.
+- A recupero: in `persone-corpo.js` ho toccato le pieghe di spalla, gomito e vita (`piega viva`), le mappe dei tessuti e una riga che nasconde il rovescio della manica.

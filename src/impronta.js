@@ -4,6 +4,7 @@
 // scia, poi un coperchio che scrive solo la profondità; quando arriva il pendio, lì non passa.
 import * as THREE from 'three'
 import { limita } from './corpo.js'
+import { sottopelle } from './neve-mossa.js'
 
 const CELLA = 0.028, N = 40, G = 12, B = N + 1 + 2 * G, V = N + 1, ORDINE = -30 // quadretti di 1,12 m con un punto ogni 28 mm; in memoria hanno dodici giri in più, così frane, orli e normali combaciano ai bordi
 const INTATTA = 9
@@ -25,7 +26,7 @@ export class Impronta {
     g.setIndex(new THREE.BufferAttribute(I, 1)); c.setIndex(g.index)
     this.m = new THREE.Mesh(g, materia); this.m.receiveShadow = true; this.m.renderOrder = ORDINE
     const cieco = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); cieco.userData.insieme = [0, 0]
-    this.o = new THREE.Mesh(c, cieco); this.o.renderOrder = ORDINE + 2
+    this.o = new THREE.Mesh(c, cieco); this.o.renderOrder = ORDINE + 2; sottopelle(this.o, c) // segue il coperchio: si vede e si spegne con lui
     for (const m of [this.m, this.o]) { m.frustumCulled = false; m.visible = false; m.matrixAutoUpdate = false; m.userData.senzaPiede = true; m.geometry.setDrawRange(0, 0); scena.add(m) }
   }
   lunga(n) { this.usa = limita(n | 0, 12, this.n); this.svuota() }
