@@ -45,7 +45,7 @@ export class InGiro {
   }
   lascia(K) {
     const d = this.S.d, q = { x: d.x, z: d.z, rotta: d.rotta, tipo: K.tipo, lato: K.lato }; const W = fotografa(this.scena.tu); Object.assign(q, { id: this.addosso?.id ?? this.miei(q.tipo), mio: !this.addosso, furto: !!this.addosso, segnato: true, g: K.copia(this.scena) }); this.lasciati.lascia(q)
-    const a = Sgancio.accanto(q); d.x = a.x; d.z = a.z; this.P.scendi(a.rotta); this.P.eredita(W, K.tipo); this.P.yaw = q.rotta; this.P.scena = this.scena; if (this.scena.libera) this.scena.libera.azzera(); this.G.riposo = 2; vivo.manda('piedi', { giu: true, x: d.x, z: d.z }); return null
+    const a = Sgancio.accanto(q); d.x = a.x; d.z = a.z; this.P.scendi(a.rotta); this.P.eredita(W); this.P.yaw = q.rotta; this.P.scena = this.scena; if (this.scena.libera) this.scena.libera.azzera(); this.G.riposo = 2; vivo.manda('piedi', { giu: true, x: d.x, z: d.z }); return null
   }
   miei(tipo) { const t = this.scena.tu; return tipo === 'tavola' ? t.capoTavola : t.attrezzi.id }
   /** Va da quegli sci, li mette uno accanto all'altro e li rimette. */

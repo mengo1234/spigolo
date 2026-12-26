@@ -45,10 +45,14 @@ const T_LASCIA = 3, T_RIMETTI = 2.7
 /** Quando scatta l'attacco [sinistro, destro], da 0 a 1 del movimento. */
 export const CLIC = { lascia: [1.62 / T_LASCIA, 0.5 / T_LASCIA], rimette: [1.25 / T_RIMETTI, 2.07 / T_RIMETTI] }
 
+/** Dove sta il corpo in questo fotogramma, piegato col pendio: il gruppo ci arriva solo dopo essere stato vestito. */
+export function dove(scena) {
+  const d = scena.d, M = scena.ap, n = M.normale(d.x, d.z).clone(), f = V(Math.sin(d.rotta), 0, -Math.cos(d.rotta)); f.addScaledVector(n, -f.dot(n)).normalize(); const r = V().crossVectors(f, n)
+  const qui = new THREE.Matrix4().makeBasis(r, n, f.clone().negate()).setPosition(d.x, (d.y ?? M.altezza(d.x, d.z)) - (d.affondo ?? 0), d.z); return { n, f, r, qui, inv: qui.clone().invert() }
+}
 /** Il punto fermo di partenza: dove sono sci, scarponi, bastoni e mani adesso, visti dagli sci. */
 export function inizia(K, scena) {
-  const tu = scena.tu, d = scena.d, M = scena.ap, n = M.normale(d.x, d.z), f = V(Math.sin(d.rotta), 0, -Math.cos(d.rotta)); f.addScaledVector(n, -f.dot(n)).normalize(); const r = V().crossVectors(f, n)
-  K.qui = new THREE.Matrix4().makeBasis(r, n.clone(), f.clone().negate()).setPosition(d.x, (d.y ?? M.altezza(d.x, d.z)) - (d.affondo ?? 0), d.z); K.inv = K.qui.clone().invert(); K.lx = limita(r.y / n.y, -0.7, 0.7); K.lz = limita(-f.y / n.y, -0.7, 0.7)
+  const tu = scena.tu, d = scena.d, M = scena.ap, { n, f, r, qui, inv } = dove(scena); K.qui = qui; K.inv = inv; K.lx = limita(r.y / n.y, -0.7, 0.7); K.lz = limita(-f.y / n.y, -0.7, 0.7)
   K.terra = (x, z) => { const p = V(x, 0, z).applyMatrix4(K.qui); return limita(M.altezza(p.x, p.z) - (d.affondo ?? 0) - p.y, -0.15, 0.15) } // la neve vera, che non è piana come gli sci
   const B = tu.atleta?.braccia, giu = (b) => GIU.clone().applyQuaternion(b.quaternion); K.off = [0, 1].map((i) => B ? B[i].polso.clone().sub(tu.bastoni[i].position) : V(0, 0.08, 0.05))
   if (K.verso > 0) { K.S = tu.piedi.map((P) => ({ p: P.position.clone(), q: P.quaternion.clone() })); K.B = [-K.S[0].p.x, K.S[1].p.x]; K.grip = tu.bastoni.map((b) => A3(b.position)); K.tip = tu.bastoni.map((b) => A3(b.position.clone().addScaledVector(giu(b), ASTA))) }

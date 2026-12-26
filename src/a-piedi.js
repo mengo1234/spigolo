@@ -50,7 +50,7 @@ export class Pedone {
     this.vx = this.vz = this.vy = this.volo = 0; this.yaw = rotta; this.alza = 0; this.quiete = 9; this.corpoY = null; this.guardia = 0; this.porta = null; this.passi.metti(this.stato())
   }
   /** Chi è appena sceso dagli attacchi: i piedi restano dove li ha posati e il corpo riparte da quella posa (attacco.js). */
-  eredita(W, tipo) { this.fuso = W && { W, t: 0 }; if (W && tipo !== 'tavola') for (const i of [0, 1]) { const f = this.passi.p[i], { p, q } = W.piedi[i], a = V(0, 0, -1).applyQuaternion(q); f.x = p.x; f.z = p.z; f.r = Math.atan2(a.x, -a.z) } }
+  eredita(W) { this.sceso = 0; this.fuso = W && { W, t: 0 }; if (W) for (const i of [0, 1]) { const f = this.passi.p[i], { p, q } = W.piedi[i], a = V(0, 0, -1).applyQuaternion(q); f.x = p.x; f.z = p.z; f.r = Math.atan2(a.x, -a.z) } }
   /** I primi istanti a piedi: busto, mani e scarponi lasciano piano la posa con cui si è usciti dagli attacchi. */
   riparte(F, tu, o, dt) {
     const f = this.fuso, d = this.d; if (!f.t) tu.sotto?.set(0, 1, 0); const k = 1 - dolce(0, 0.45, f.t += dt), c = Math.cos(d.rotta), s = Math.sin(d.rotta), qui = new THREE.Matrix4().makeBasis(V(c, 0, s), V(0, 1, 0), V(-s, 0, c)).setPosition(d.x, o.quota - (d.affondo ?? 0), d.z), inv = qui.clone().invert(); if (k <= 0) { this.fuso = null; return }
@@ -159,6 +159,6 @@ export class Pedone {
     this.cy = this.cy == null || scena.salta ? y : this.cy + (y - this.cy) * (1 - Math.exp(-dt * 7)); CENTRO.set(d.x - fz * lato, this.cy + 1.36 - giuCaduta, d.z + fx * lato)
     let l = D; const ce = Math.cos(e), se = Math.sin(e); for (let q = 0.5; q <= D; q += 0.35) { const x = CENTRO.x - fx * ce * q, z = CENTRO.z - fz * ce * q; if (this.muro(x, z) && CENTRO.y - se * q < M.altezza(x, z) + 3.5) { l = Math.max(1.5, q - 0.3); break } } this.dist = this.dist == null || scena.salta || l < this.dist ? l : this.dist + (l - this.dist) * (1 - Math.exp(-dt * 3)) // un muro alle spalle: la camera si avvicina
     const pos = V(CENTRO.x - fx * ce * this.dist, CENTRO.y - se * this.dist + 0.35 * liscio(0, 1.8, D - this.dist), CENTRO.z - fz * ce * this.dist), suolo = M.altezza(pos.x, pos.z) + 0.35; if (pos.y < suolo) pos.y = suolo
-    const mira = V(CENTRO.x + fx * ce * 4, CENTRO.y + se * 4, CENTRO.z + fz * ce * 4); scena.yaw = a; scena.allarga(dt, d.v * 1.6); d.regia?.(pos, mira); this.regia?.(pos, mira, dt); scena.fissa = !!d.ripresa?.(pos, mira); scena.inquadra(pos, mira, dt, this.quiete < 0.2 ? 60 : 16, 0); const giu = scena.molleggia(dt); scena.scuoti(d, giu)
+    const mira = V(CENTRO.x + fx * ce * 4, CENTRO.y + se * 4, CENTRO.z + fz * ce * 4); scena.yaw = a; scena.allarga(dt, d.v * 1.6); d.regia?.(pos, mira); this.regia?.(pos, mira, dt); scena.fissa = !!d.ripresa?.(pos, mira); scena.inquadra(pos, mira, dt, this.quiete < 0.2 ? 60 : 3 + 13 * liscio(0.2, 1.4, this.sceso = (this.sceso ?? 9) + dt), 0); const giu = scena.molleggia(dt); scena.scuoti(d, giu)
   }
 }
