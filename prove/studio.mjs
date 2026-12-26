@@ -28,6 +28,7 @@ const FOGLI = {
   schiena: [5, 420, 460, [...['dritto', 'sci', 'curva', 'uovo', 'salto'].map((p) => [`${p} profilo`, 'tu', p, [90, 1.0, 1.9, 0.02, 30, 0, -0.1]]), ...['dritto', 'sci', 'curva', 'uovo', 'salto'].map((p) => [`${p} orlo`, 'tu', p, [35, 0.95, 1.5, 0.1, 30]]), ...['dritto', 'sci', 'curva', 'uovo', 'salto'].map((p) => [`${p} collo`, 'tu', p, [30, -0.14, 1.15, 0.45, 30, 't']])]],
   spalle: [5, 420, 460, [...['uovo', 'razzo', 'stella', 'aereo', 'grab'].map((p) => [`${p} davanti`, 'tu', p, [180, 1.15, 1.9, 0.15, 30]]), ...['uovo', 'razzo', 'stella', 'aereo', 'grab'].map((p) => [`${p} dietro`, 'tu', p, [25, 1.15, 1.9, 0.3, 30]]), ...['uovo', 'curva', 'curvaS', 'spazza', 'alzaD'].map((p) => [`${p} fianco`, 'tu', p, [-90, 0.75, 2.1, 0.1, 30]])]],
   pieghe: [5, 420, 420, [...['gom45', 'gom90', 'gom130', 'uovo', 'suG'].map((p) => [`${p} fuori`, 'tu', p, [-90, 0.08, 1.0, 0.1, 34, 'g0']]), ...['gom45', 'gom90', 'gom130', 'uovo', 'suG'].map((p) => [`${p} davanti`, 'tu', p, [190, 0.08, 1.0, 0.15, 34, 'g0']]), ...['sci', 'gin60', 'gin90', 'uovo', 'curva'].map((p) => [`${p} ginocchia lato`, 'tu', p, [-80, 0.5, 1.5, 0.08, 30]]), ...['sci', 'gin60', 'gin90', 'uovo', 'curva'].map((p) => [`${p} ginocchia dietro`, 'tu', p, [-20, 0.5, 1.5, 0.12, 30]])]],
+  omeri: [5, 420, 420, [[-90, 'fuori'], [185, 'davanti'], [-20, 'dietro']].flatMap(([az, n]) => ['gom45', 'sci', 'uovo', 'suG', 'stella'].map((p) => [`${p} ${n}`, 'tu', p, [az, -0.05, 1.15, 0.18, 34, 'o0']]))],
   dorso: [4, 480, 480, [...['gom90', 'gom130', 'sci', 'curva'].map((p) => [`${p} dietro`, 'tu', p, [-15, 0.02, 1.0, 0.1, 34, 'g0']]), ...['gin60', 'uovo', 'gom90', 'sci'].map((p) => [`${p} intero`, 'tu', p, [-25, 0.85, 3.2, 0.12, 34]])]],
   stacco: [6, 330, 420, [40, 150].flatMap((a) => [0.12, 0.2, 0.42, 0.62, 0.8, 1].map((u) => [`u ${u}`, 'tu', `s:${u}`, [a, 0.85, 4.3, 0.12, 30]]))],
   vita: [4, 420, 420, [...['uovo', 'grab', 'sci', 'curva'].map((p) => [`${p} vita davanti`, 'tu', p, [150, 0.72, 1.3, 0.25, 30]]), ...['uovo', 'grab', 'sci', 'curva'].map((p) => [`${p} vita lato`, 'tu', p, [95, 0.72, 1.4, 0.15, 30]])]],
@@ -38,6 +39,7 @@ try {
   const p = await b.newPage(); await p.setViewport({ width: 800, height: 900 })
   p.on('console', (m) => ['error', 'warn'].includes(m.type()) && console.log(m.text().slice(0, 500))); p.on('pageerror', (e) => console.log('ERR', e.message))
   await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5424}/prove/studio.html`); await p.waitForFunction('window.pronto', { timeout: 120000, polling: 200 })
+  if (process.env.DIMMI) console.log(JSON.stringify(await p.evaluate(process.env.DIMMI)))
   for (const n of voglio.length ? voglio : Object.keys(FOGLI)) {
     const [col, w, h, celle] = FOGLI[n]
     const u = await p.evaluate((c, k, w, h) => window.foglio(c, k, w, h), celle, col, w, h)

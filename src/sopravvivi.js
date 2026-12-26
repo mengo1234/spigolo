@@ -35,7 +35,7 @@ class Vita {
   }
   /** Mangia al volo dallo zaino. */
   mangia(scegli = false) {
-    const S = this.S; if (!S?.d || S.fase === 'pausa' || !this.accesa || this.locanda.attiva || this.finale.attivo || this.aperto.attiva || S.giro.salita || S.d.caduta || S.d.aria) return
+    const S = this.S; if (!S?.d || S.fase === 'pausa' || !this.accesa || this.locanda.attiva || this.finale.attivo || this.aperto.attiva || S.giro.salita || S.giro.stacco || S.d.caduta || S.d.aria) return
     if (scegli && S.d.v < 2.2 && this.zaino.quanti && !this.zaino.ora && this.aperto.apri(S)) { this.gioco.graffio(); return } // da fermi si guarda dentro e si sceglie; in corsa esce da sé la cosa giusta
     if (this.zaino.apri()) { this.gioco.graffio(); return } if (!this.zaino.ora && !(this.vuotoDetto > this.fiato.t)) { this.vuotoDetto = this.fiato.t + 20; this.A.voce.di('Lo zaino è vuoto') }
   }

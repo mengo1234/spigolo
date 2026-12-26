@@ -58,7 +58,7 @@ window.scatta = (az, y, dist, alzo = 0.15, fov = 30, w = 400, h = 500, dx = 0, d
   S.r.setPixelRatio(1); S.r.setSize(w, h, false)
   S.c.fov = fov; S.c.aspect = w / h; S.c.near = 0.05; S.c.updateProjectionMatrix(); S.c.up.set(0, 1, 0)
   let cx = x + dx, cy = y0 + y, cz = z + dz
-  if (typeof dx === 'string') { const sc = S.tu.gruppo.visible ? S.tu : S.maestro, q = dx[0] === 'g' ? sc.atleta.B[(+dx[1] ? 'R' : 'L') + '_Forearm'].getWorldPosition(V()) : (dx === 't' ? sc.testa : sc.guanti[+dx[1]].mano).getWorldPosition(V()); cx = q.x; cy = q.y + y; cz = q.z }
+  if (typeof dx === 'string') { const sc = S.tu.gruppo.visible ? S.tu : S.maestro, q = dx[0] === 'g' || dx[0] === 'o' ? sc.atleta.B[(+dx[1] ? 'R' : 'L') + (dx[0] === 'o' ? '_UpperArm' : '_Forearm')].getWorldPosition(V()) : (dx === 't' ? sc.testa : sc.guanti[+dx[1]].mano).getWorldPosition(V()); cx = q.x; cy = q.y + y; cz = q.z }
   S.c.position.set(cx + Math.sin(a) * dist, cy + alzo * dist, cz + Math.cos(a) * dist); S.c.lookAt(cx, cy, cz)
   S.mondo.aggiorna(S.c, S.sVista, S.t); S.r.render(S.s, S.c)
   return S.r.domElement
