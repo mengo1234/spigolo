@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 export async function officina(base = '.') {
   const radice = resolve(base), src = (file) => import(pathToFileURL(resolve(radice, file)))
-  const three = await src('node_modules/three/build/three.module.js')
+  const three = await import('three') // lo stesso modulo del gioco, anche nelle copie di lavoro
   const { scaricaAnimale, Disegno, QUANTI } = await src('src/animali-disegno.js')
   const { SPECIE, TERRA } = await src('src/animali-specie.js')
   const { Ossatura, Corpo } = await src('src/animali-corpo.js')
