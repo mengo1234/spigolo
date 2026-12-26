@@ -1,13 +1,13 @@
-// Le cose che i personaggi della storia tengono in mano, e come le tengono: il boccale di vetro per il manico (lo stesso dei clienti, calici-vicini.js),
-// il thermos, la cartina di carta piegata a fisarmonica retta con due mani. Qui si decide dove vanno le mani; le ossa le muove corpo-attore.js.
+// Le cose che i personaggi della storia tengono in mano, e come le tengono: il boccale per il manico, la borraccia (bevute.js),
+// la cartina di carta piegata a fisarmonica retta con due mani. Qui si decide dove vanno le mani; le ossa le muove corpo-attore.js.
 // Spazio della persona: +x la sua sinistra, y su, +z avanti. Mano 1 = destra.
 import * as THREE from 'three'
-import { calicePerMano } from './persone-cose.js'
+import { BOCCALE, BORRACCIA, nuovaBorraccia, nuovoBoccale } from './bevute.js'
 import { RACINES } from './racines.js'
 import { caso, nuvole } from './scultura.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
-const PEZZI = new Map(), vento = { value: 0 }
+let PEZZI = null; const vento = { value: 0 }
 
 // ───────── La carta
 const W = 0.50, H = 0.335, ANTE = 6
@@ -61,57 +61,56 @@ function carta() {
   m.customProgramCacheKey = () => 'carta-attori'; return [[geoCarta(), m]]
 }
 
-// ───────── Il thermos: acciaio verniciato, collo nudo, tazza avvitata, due fascette di gomma
-function thermos() {
-  const giro = (P) => new THREE.LatheGeometry(P.map(([r, y]) => new THREE.Vector2(r, y)), 48), mat = (color, roughness, metalness) => new THREE.MeshStandardMaterial({ color, roughness, metalness, side: THREE.DoubleSide })
-  return [[giro([[0, -0.112], [0.034, -0.112], [0.0375, -0.108], [0.0378, -0.1], [0.0378, 0.062], [0.036, 0.074], [0.0315, 0.084]]), mat('#a5261f', 0.42, 0.25)],
-    [giro([[0.0315, 0.083], [0.0305, 0.086], [0.0305, 0.094]]), mat('#c9ced3', 0.24, 0.95)], [giro([[0.0325, 0.092], [0.0335, 0.094], [0.0318, 0.138], [0.0296, 0.143], [0.026, 0.1435], [0, 0.1435]]), mat('#cfd4d9', 0.3, 0.9)],
-    [giro([[0.0382, -0.104], [0.0392, -0.102], [0.0392, -0.088], [0.0382, -0.086]]), mat('#17191c', 0.85, 0)], [giro([[0.0382, 0.046], [0.0392, 0.048], [0.0392, 0.056], [0.0382, 0.058]]), mat('#17191c', 0.85, 0)]]
-}
-
-const FATTE = { boccale: () => calicePerMano('boccale'), thermos, cartina: carta }
+const FATTE = { boccale: nuovoBoccale, thermos: nuovaBorraccia, cartina: () => { PEZZI ??= carta(); const G = new THREE.Group(); for (const [g, m] of PEZZI) { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; G.add(o) } return { gruppo: G } } }
 export const tenuta = (nome) => nome in FATTE
-/** La cosa, pronta da appendere: un gruppo nuovo, geometrie e materiali in comune. */
-export function cosaVera(nome) {
-  if (!PEZZI.has(nome)) PEZZI.set(nome, FATTE[nome]())
-  const G = new THREE.Group(); G.name = 'in mano: ' + nome; for (const [g, m] of PEZZI.get(nome)) { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; G.add(o) } return G
-}
+/** La cosa, pronta da appendere: { gruppo, versa?(su, dt), libera?() }. */
+export function cosaVera(nome) { const c = FATTE[nome](); c.gruppo.name = 'in mano: ' + nome; return c }
 
-// ───────── Come si tengono. `lungo`, `fuori`: dal polso alla presa, lungo le dita e in fuori dal palmo. x y z e `gira`: dal centro della presa al centro della cosa (come in gesto-sorso.js)
+// ───────── Come si tengono. Ogni presa è una fila di 21 gradi per Posa.presa(), trovata chiudendo le dita del guanto sulla cosa.
+// Sistema della mano, dal polso: x lungo le dita, y verso il pollice, z in fuori dal palmo.
+const CARTA = { dita: [47, 31, 9, 51, 27, 7, 38, 31, 12, 24, 30, 16, 2, -1, -4, -4, 1, -17, 9, 8, 20], x: 0.0876, y: 0.0171, z: 0.0727, angolo: 103 * Math.PI / 180 } // x y z: dove il foglio passa fra il pollice (davanti) e indice e medio (dietro); angolo: fra le dita e il foglio
 const BERE = {
-  boccale: { bordo: 0.078, r: 0.041, dita: 0.27, pollice: 0.78, alza: 52, x: 0.009, y: 0.007, z: 0.049, lungo: 0.097, fuori: 0.101, gira: 3 * Math.PI / 7 },
-  thermos: { bordo: 0.143, r: 0.030, dita: 0.40, pollice: 0.70, alza: 46, x: 0, y: 0, z: 0, lungo: 0.086, fuori: 0.052, gira: 0 },
+  boccale: { ...BOCCALE, bordo: BOCCALE.orlo, dita: [30, 43, 26, 33, 50, 28, 30, 44, 24, 30, 42, 22, 3, 1, -1, -3, -10, -12, 8, -5, 1], alza: 47, lungo: 0.0988, fuori: 0.0421 + BOCCALE.ansa, y: -0.008, gira: Math.PI / 2, volge: 0.80 },
+  thermos: { ...BORRACCIA, bordo: BORRACCIA.orlo, dita: [27, 20, 10, 31, 20, 11, 23, 17, 9, 12, 14, 8, 1, 0, -1, -3, -38, -15, 44, 22, -21], alza: 58, lungo: 0.0816, fuori: 0.0588, y: 0.024, gira: 0, volge: 0.84 },
 }
-const CX = V(), CY = V(), CZ = V(), C0 = V(), Q = new THREE.Matrix4(), X1 = V(), Y1 = V(), Z1 = V()
+/** 0..1: quanto la cosa è alla bocca. Lo usa anche la faccia, per aprire le labbra (attori.js). */
+export function sorso(g) { if (g?.nome !== 'beve') return NIENTE_SORSO; const u = g.t / g.dura; S0.su = liscio(0.06, 0.32, u) * (1 - liscio(0.78, 0.97, u)); S0.inclina = liscio(0.28, 0.46, u) * (1 - liscio(0.68, 0.80, u)); S0.apre = liscio(0.17, 0.30, u) * (1 - liscio(0.76, 0.84, u)); return S0 }
+const S0 = { su: 0, inclina: 0, apre: 0 }, NIENTE_SORSO = { su: 0, inclina: 0, apre: 0 }
+const CX = V(), CY = V(), CZ = V(), C0 = V(), Q = new THREE.Matrix4(), X1 = V(), Y1 = V(), Z1 = V(), E = V(), SU = V(), Qh = new THREE.Quaternion(), ATTESO = [V(), V()]
 
 /** Mette le mani al loro posto e dice alle dita che cosa fare. P: la posa (persone-ossa.js) dopo avanti(); g: il gesto { nome, t, dura }; k: quanto è entrata la presa.
- *  Torna [sinistra, destra], ognuna { d, n, chiuse, pollice } o null se la mano è libera. */
+ *  Torna [sinistra, destra], ognuna { d, n, dita } o null se la mano è libera. */
 export function impugna(P, I, nome, g, t, k) {
   const c = I.Neck * 3, B = P.P, colX = B[c], colY = B[c + 1], colZ = B[c + 2]; vento.value = t
   if (nome === 'cartina') {
+    // CZ: la stampa guarda gli occhi. CX: verso la mano destra di chi legge. CY: l'alto del foglio
     const lenta = Math.sin(t * 0.9), a = 0.92 + 0.05 * lenta; CZ.set(0, Math.sin(a) * 0.78, -Math.cos(a) * 1.05).normalize(); CX.set(-1, 0, 0.03 * Math.sin(t * 0.7)).normalize(); CY.crossVectors(CZ, CX).normalize(); CX.crossVectors(CY, CZ)
-    C0.set(colX + 0.012 * Math.sin(t * 0.6), colY - 0.305 + 0.006 * lenta, colZ + 0.375)
-    return [1, -1].map((s) => { const l = s > 0 ? 'L' : 'R', p = foglio(s > 0 ? 0.055 : 0.945, 0.36), d = V().addScaledVector(CX, s * 0.66).addScaledVector(CY, 0.70).addScaledVector(CZ, 0.10).normalize(), n = V().copy(CZ).addScaledVector(d, -CZ.dot(d)).normalize() // foglio: +x a destra di chi legge, cioè verso la mano destra
-      X1.copy(C0).addScaledVector(CX, p[0]).addScaledVector(CY, p[1]).addScaledVector(CZ, p[2]).addScaledVector(d, -0.098).addScaledVector(n, -0.022); P.mano(l, X1.x, X1.y, X1.z, s * 0.62, -1, -0.35, k); return { d, n, chiuse: 0.16, pollice: 0.42 } })
+    C0.set(colX + 0.012 * Math.sin(t * 0.6), colY - 0.305 + 0.006 * lenta, colZ + 0.375); const cs = Math.cos(CARTA.angolo), sn = Math.sin(CARTA.angolo)
+    return [1, -1].map((s, i) => { // le dita stanno dietro e puntano verso il centro del foglio, un poco in su; il pollice preme davanti
+      const l = s > 0 ? 'L' : 'R', p = foglio(s > 0 ? 0.045 : 0.955, 0.40); E.copy(CX).multiplyScalar(s * 0.94).addScaledVector(CY, 0.34).normalize()
+      const d = V().copy(E).multiplyScalar(cs).addScaledVector(CZ, -sn), n = V().copy(E).multiplyScalar(sn).addScaledVector(CZ, cs); Y1.crossVectors(d, n).multiplyScalar(-s)
+      ATTESO[i].copy(CX).multiplyScalar(p[0]).addScaledVector(CY, p[1]).addScaledVector(CZ, p[2]).addScaledVector(d, -CARTA.x).addScaledVector(Y1, -CARTA.y).addScaledVector(n, -CARTA.z); X1.copy(C0).add(ATTESO[i])
+      P.mano(l, X1.x, X1.y, X1.z, s * 0.75, -1, -0.30, k); return { d, n, dita: CARTA.dita } })
   }
   const v = BERE[nome]; if (!v) return NIENTE
-  const u = g?.nome === 'beve' ? g.t / g.dura : -1, su = liscio(0.06, 0.32, u) * (1 - liscio(0.78, 0.97, u)), inc = liscio(0.26, 0.44, u) * (1 - liscio(0.68, 0.80, u)), sorso = inc * Math.sin(t * 7) // porta, inclina, manda giù
-  const L = I.Labbro * 3, a = (v.alza * inc + 1.2 * sorso) * Math.PI / 180, sn = Math.sin(a), cs = Math.cos(a), dx = 0.37 + 0.53 * su, dz = Math.sqrt(1 - dx * dx), arco = 4 * su * (1 - su), mix = (p, q) => p + (q - p) * su
-  const x = mix(colX - 0.185, B[L]) - 0.03 * arco, y = mix(colY - 0.335 + 0.006 * Math.sin(t * 1.1), B[L + 1] - v.bordo * cs + v.r * sn) + 0.02 * arco, z = mix(colZ + 0.31 + 0.006 * Math.sin(t * 0.8), B[L + 2] + v.bordo * sn + v.r * cs + 0.004) + 0.04 * arco
+  const { su, inclina } = sorso(g), glu = inclina * Math.sin(t * 7) // porta, inclina, manda giù
+  // Il bordo si posa sul labbro di sotto, che è sceso con la mandibola; quello di sopra ci va oltre. La testa può essere piegata: lo scarto gira con lei.
+  const L = I.Labbro * 3, H = I.Head * 4; E.set(0, -0.0205, -0.0125).applyQuaternion(Qh.set(P.R[H], P.R[H + 1], P.R[H + 2], P.R[H + 3]))
+  const a = (v.alza * inclina + 1.0 * glu) * Math.PI / 180, sn = Math.sin(a), cs = Math.cos(a), dx = 0.37 + (v.volge - 0.37) * su, dz = Math.sqrt(1 - dx * dx), arco = 4 * su * (1 - su), mix = (p, q) => p + (q - p) * su
+  const x = mix(colX - 0.185, B[L]) - 0.03 * arco, y = mix(colY - 0.335 + 0.006 * Math.sin(t * 1.1), B[L + 1] + E.y - v.bordo * cs + v.r * sn) + 0.02 * arco, z = mix(colZ + 0.31 + 0.006 * Math.sin(t * 0.8), B[L + 2] + E.z + v.bordo * sn + v.r * cs) + 0.04 * arco
   const d = V(dx, sn * dz, cs * dz), n = V(dz, -sn * dx, -cs * dx), avanti = v.lungo * dz - v.fuori * dx
   P.mano('R', x - (v.lungo * dx + v.fuori * dz), y - sn * avanti - cs * v.y, z - cs * avanti + sn * v.y, -(0.72 + 0.35 * su), -1, -0.36 + 0.19 * su, k)
-  return [null, { d, n, chiuse: v.dita, pollice: v.pollice }]
+  return [null, { d, n, dita: v.dita }]
 }
 const NIENTE = [null, null]
-/** Appende la cosa alle mani, a pose finite. o: il gruppo; k: la scala della persona. */
-export function appendi(P, I, nome, o) {
+/** Appende la cosa alle mani, a pose finite. o: quello che torna cosaVera; dt serve a quello che dondola. */
+export function appendi(P, I, nome, cosa, dt = 0) {
+  const o = cosa.gruppo
   if (nome === 'cartina') { // il foglio segue le mani: se il corpo si gira o respira, resta fra le dita
-    o.matrix.makeBasis(CX, CY, CZ); o.quaternion.setFromRotationMatrix(o.matrix); const m = [0, 1].map((i) => { const h = (i ? I.R_Hand : I.L_Hand) * 3; return V(P.P[h], P.P[h + 1], P.P[h + 2]) }), atteso = [1, -1].map((s) => { const p = foglio(s > 0 ? 0.055 : 0.945, 0.36); return V().addScaledVector(CX, p[0] - s * 0.66 * 0.098 * 0.99).addScaledVector(CY, p[1] - 0.70 * 0.098).addScaledVector(CZ, p[2] - 0.032) })
-    o.position.copy(m[0]).add(m[1]).sub(atteso[0]).sub(atteso[1]).multiplyScalar(0.5 * P.scala); o.scale.setScalar(P.scala); return
+    o.matrix.makeBasis(CX, CY, CZ); o.quaternion.setFromRotationMatrix(o.matrix); o.position.set(0, 0, 0); for (const [i, h] of [I.L_Hand * 3, I.R_Hand * 3].entries()) o.position.add(X1.set(P.P[h], P.P[h + 1], P.P[h + 2]).sub(ATTESO[i])); o.position.multiplyScalar(0.5 * P.scala); o.scale.setScalar(P.scala); return
   }
   const v = BERE[nome], h = I.R_Hand, { d, n } = P.M.R, q = Qh.set(P.R[h * 4], P.R[h * 4 + 1], P.R[h * 4 + 2], P.R[h * 4 + 3]); X1.set(...d).applyQuaternion(q); Z1.set(...n).applyQuaternion(q); Z1.addScaledVector(X1, -Z1.dot(X1)).normalize(); Y1.crossVectors(X1, Z1)
-  // la terna della mano: X lungo le dita, Y su, Z fuori dal palmo
-  const lungo = v.lungo - v.x, fuori = v.fuori - v.z; o.position.set(P.P[h * 3], P.P[h * 3 + 1], P.P[h * 3 + 2]).addScaledVector(X1, lungo + v.x).addScaledVector(Y1, v.y).addScaledVector(Z1, fuori + v.z).multiplyScalar(P.scala)
+  o.position.set(P.P[h * 3], P.P[h * 3 + 1], P.P[h * 3 + 2]).addScaledVector(X1, v.lungo).addScaledVector(Y1, v.y).addScaledVector(Z1, v.fuori).multiplyScalar(P.scala)
   Q.makeBasis(X1, Y1, C0.crossVectors(X1, Y1)); o.quaternion.setFromRotationMatrix(Q); o.rotateY(-v.gira); o.scale.setScalar(P.scala)
+  cosa.versa?.(SU.set(0, 1, 0).applyQuaternion(Qh.copy(o.quaternion).invert()), dt)
 }
-const Qh = new THREE.Quaternion()

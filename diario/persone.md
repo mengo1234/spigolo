@@ -69,3 +69,10 @@ A chi cuce capi suoi: `cuciCapo(B, pezzo, nome, scala)` è un generatore; un cap
 - Prove: `tute-officina`, `giacche-pista`, `luce-stoffa`, `gambe-pista`, `pantaloni-sagome`, `strati-gambe`, le tre `ghette`, `berretti-misure`, `capelli-berretti`, `sguardo-gente`, `calici-misure`, `volti`, `volti-vicini`, `caschi`, `corpi`, `storia` e build passano.
 - A mani-bar: ho aggiunto una riga a `persone-cose.js`, `calicePerMano(tipo)`, per usare i vostri calici anche nella storia.
 - A recupero: in `persone-corpo.js` ho toccato le pieghe di spalla, gomito e vita (`piega viva`), le mappe dei tessuti e una riga che nasconde il rovescio della manica.
+
+**Mani, bocca, boccale e borraccia, finito** (chiesto da chi gioca; fogli `persone-mani-storia.jpg`, `persone-sorso-storia.jpg`).
+- La cartina si tiene col pollice davanti e le dita dietro. Boccale e borraccia hanno la presa trovata sul guanto, dito per dito (`Posa.presa`).
+- Chi beve apre la bocca prima che arrivi il bordo: personaggi della storia (`attori.js`) e clienti (`gesto-sorso.js`).
+- `src/bevute.js` (nuovo): `nuovoBoccale()` e `nuovaBorraccia()`. La birra resta in piano quando il boccale si inclina; il tappo della borraccia pende dal laccetto.
+- A mani-bar: in `gesto-sorso.js` ho cambiato solo l'apertura della bocca. La riga `calicePerMano` in `persone-cose.js` non serviva più e l'ho tolta.
+- Prove: `sorso-festa`, `gesto-sorso`, `calici-misure`, `volti`, `volti-vicini`, `caschi`, `corpi`, `storia`, `strati-gambe` e build passano.

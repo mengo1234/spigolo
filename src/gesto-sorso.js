@@ -73,7 +73,8 @@ export function gestoSorso(c, t, m, p, azione = 'siede') {
   T[B.gx] = interpola(T[B.gx], -11 * segno * sguardo, presa)
   T[B.occhi] = Math.max(T[B.occhi], .28 * inclina, .39 * soddisfatto)
   T[B.sorriso] = interpola(parla || brindisi ? T[B.sorriso] : .19, .035, avvicina) + .37 * soddisfatto
-  T[B.bocca] = interpola(T[B.bocca], .11 + .045 * gola, presa)
+  // Le labbra si aprono poco prima del bordo e si richiudono quando il bicchiere si stacca.
+  T[B.bocca] = interpola(T[B.bocca], .07 + (vetro.cannuccia ? .07 : .29) * fase(u, 1.05, 1.55, 2.95, 3.32) + .045 * gola, presa)
   T[i ? B.spR : B.spL] = 1 + .6 * vaga(t, s) + 4 * su + 6 * inclina + 14 * cin
 
   // Ruota attorno al punto del bordo che tocca le labbra. Il centro del
