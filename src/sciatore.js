@@ -355,7 +355,7 @@ export class Sciatore {
       }
       if (kT(i) > 0) { // la mano sta dove dice chi tiene la cosa: da lì si trova il polso, e dal polso il braccio
         const t = T[i], gt0 = t.q ? null : piegaIn(sp, t.p, 0.285, 0.25 + PUGNO, t.polo), q = t.q ?? inPugno(t.asse, t.p.clone().sub(gt0).normalize()), w = V(POLSO.x * (i ? 1 : -1), POLSO.y, POLSO.z).applyQuaternion(q).add(t.p); (this.giroMano ??= [])[i] = q
-        go.lerp(piegaIn(sp, w, 0.285, 0.25, t.polo), kT(i)); ma.lerp(w, kT(i))
+        go.lerp(t.sci ? w.clone().add(t.polo) : piegaIn(sp, w, 0.285, 0.25, t.polo), kT(i)); ma.lerp(w, kT(i))
       }
       gomiti.push(go); manine.push(ma)
       const pre = sp.clone().addScaledVector(assS, i ? -0.05 : 0.05)
@@ -418,6 +418,15 @@ export class Sciatore {
   /** La mano lascia il bastone (che resta appeso al polso per il lacciolo) e stringe l'arma. */
   afferra(i, polso, v, T, p) {
     const g = this.guanti[i], q = this.giroMano?.[i] ?? inPugno(T.asse, v), k = T.q ? T.k : limita(T.k * 1.6 - 0.3, 0, 1); this.dita.metti(i, polso, g.mano.quaternion.clone().slerp(q, k))
+    if (T.sci) {
+      // La coppia segue il pugno anche se il gesto richiesto supera
+      // l'escursione del polso, soprattutto a metà del sollevamento.
+      const mano = g.mano.quaternion, asse = V(0,0,-1).applyQuaternion(mano)
+      const piega = asse.angleTo(v)
+      const torna = new THREE.Quaternion().setFromUnitVectors(asse,v)
+      g.polso.quaternion.copy(torna).multiply(mano)
+      if (piega > .6) this.dita.metti(i,polso,mano.slerp(g.polso.quaternion,1 - .6 / piega))
+    }
     this.appendi(i, polso, p, k)
   }
   /** Il bastone lasciato: pende dal polso per il lacciolo e dondola. */
@@ -432,7 +441,7 @@ export class Sciatore {
     const v = avambraccio, asta = voluta.normalize(), P = this.dita.posto(i, 'bastone')
     asta.y += 0.5 * Math.max(0, v.y) * (1 - sciolto); asta.x += 0.3 * v.x * (1 - sciolto); asta.normalize()
     const tuo = this.atleta?.tipo === 'tu'
-    if (tuo) orientaBastone(i, polso, v, asta, P, LUNGA, appeso, punta, uovo)
+    if (tuo) orientaBastone(i, polso, v, asta, P, LUNGA, appeso, punta, uovo, this.atleta.gambe[i])
     else {
       const pugno = polso.clone().addScaledVector(v, PUGNO)
       const c = asta.dot(v), tetto = limita(c, -0.62, 0.45); asta.addScaledVector(v, (tetto - c) * (1 - sciolto)).normalize()

@@ -44,18 +44,49 @@ try {
     const viste={
       raccolta:['uovo',29,[1.22,.35,-.52]],
       spinta:['spinta',38,[1.42,.36,.24]],
-      guanto:['spinta',38,[.33,-.03,.39]],
+      guanto:['spinta',38,[.46,-.04,.55]],
       palmo:['spinta',5,[-.28,-.05,-.42]],
       pattino:['pattino',74,[2.32,.42,-.33]],
       curva:['curve',38,[1.43,.22,-.62]],
       punta:['curve',38,[3.25,.78,-1.34],[0,.91,-.12]],
+      uovo:['uovo',60,[1.94,.39,-.76],[0,.91,-.22]],
+      raccolta2:['uovo',43,[1.38,.54,-.54],[0,.84,-.35]],
+      piana:['pattino',68,[1.36,.68,-2.14],[0,.69,-.20]],
+      piegato:['stacco',.68,[1.56,.54,-1.45],[.18,.54,-.21]],
+      solleva:['stacco',.83,[2.16,.41,-1.13],[.16,.90,-.21]],
+      spalla:['piedi',.32,[1.34,.36,-1.14],[.21,1.39,-.21]],
+      afferra:['piedi',1.22,[.55,-.12,-.61],[.29,1.49,-.41]],
+      sedile:['sedile',1,[1.12,.28,-1.36],[.10,.91,-.24]],
+
     }
     const {azione:passi}=await import('data:text/javascript;base64,'+sorgente)
     window.ripresa=async nome=>{
       const [modo,k,da,a]=viste[nome]
-      const p=passi(Anima,posaIdeale,modo,modo==='pattino'?120:60)[k]
-      sc.applica({...p,tempo:undefined})
-      sc.colloca(0,0,piano,0)
+      const postazione={tu:sc,d:null}
+      sc.gruppo.position.set(0,0,0)
+      sc.gruppo.quaternion.identity()
+      if (modo==='stacco') {
+        const {vestiStacco}=await import('/src/stacco.js')
+        vestiStacco(postazione,k)
+      } else if (modo==='piedi'||modo==='sedile') {
+        const {dallaCabina,sedutoSu,POSTO}=await import('/src/salita.js')
+        if (modo==='piedi') dallaCabina(postazione,posaIdeale,{q:k},1)
+        else {
+          const {seggiola,materialiVeicoli}=await import('/src/veicoli.js')
+          const G=seggiola(4,'Enzian'), V=materialiVeicoli()
+          const seggio=new T.Group()
+          for (const [g,m] of [[G.sedili,V.sedile],[G.telaio,V.ferro],[G.barra,V.ferro]]) seggio.add(new T.Mesh(g,m))
+          sc.gruppo.add(seggio)
+          seggio.position.set(POSTO,3.42,0)
+          seggio.rotation.y=Math.PI
+          sedutoSu(postazione,posaIdeale(0),0,false,0,k)
+          window.seggio=seggio
+        }
+      } else {
+        const p=passi(Anima,posaIdeale,modo,modo==='pattino'?120:60)[k]
+        sc.applica({...p,tempo:undefined})
+        sc.colloca(0,0,piano,0)
+      }
       sc.gruppo.updateMatrixWorld(true)
       const mira=a?new T.Vector3(...a):sc.atleta.braccia[1].polso.clone().applyMatrix4(sc.gruppo.matrixWorld)
       c.position.set(...da).add(mira)
@@ -63,6 +94,10 @@ try {
       const m=sc.atleta.maglia
       window.campione={sc,c,r,scena,m}
       r.render(scena,c)
+      const gl=r.getContext()
+      const errore=gl.getError()
+      if(errore) throw new Error('Errore WebGL '+errore)
+      window.seggio?.removeFromParent()
       return {qualita:qualita.nome,livello:sc.fine,leggera:!!m.material.defines.LEGGERA,triangoli:m.geometry.index.count/3,png:r.domElement.toDataURL('image/png').split(',')[1]}
     }
     return Object.keys(viste)

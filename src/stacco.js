@@ -2,6 +2,7 @@
 // Al contrario: sci giù, tallone, clac, tallone, clac. La camera resta quella di chi scia. Vale per ovovia, rifugi e uscita dalla cabina.
 import * as THREE from 'three'
 import { posaIdeale, BRACCIA } from './sciatore.js'
+import { reggiSci } from './presa-sci.js'
 import { SUOLA_SCI } from './scarponi.js'
 import { inTavolaAPiedi } from './tavola-scena.js'
 import { traverso } from './vita.js'
@@ -11,7 +12,7 @@ const sfuma = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const M = new THREE.Matrix4(), I = new THREE.Quaternion(), G = new THREE.Quaternion(), P0 = V(), P1 = V(), UNO = V(1, 1, 1), IN_SPALLA = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.3, 0.06, 0))
 /** Quando scatta ogni attacco (sinistro, destro) e quando gli sci lasciano la neve, da 0 (ai piedi) a 1 (in spalla). */
-const PASSI = [[0.06, 0.3], [0.3, 0.54]], ALZA = [0.62, 0.95]
+const PASSI = [[0.06, 0.3], [0.3, 0.54]], ALZA = [0.60, 0.98]
 
 /** Il tempo dell'azione: `verso` 1 toglie, -1 mette. `fine` parte quando è finita. */
 export class Stacco {
@@ -37,19 +38,26 @@ const PORTA = { sopraS: [-0.3, -0.93, 0.2], sottoS: [0, -0.55, 0.8], sopraD: [0.
 export function vestiStacco(scena, u, da, entra = 1, st = {}) {
   const tu = scena.tu, base = { ...posaIdeale(0), rotta: 0, spigolo: scena.d ? traverso(scena, scena.d) : 0, tempo: scena.t, vento: 0 }
   if (inTavolaAPiedi(scena, { q: 0, calza: 0.42 * (1 - sfuma(0.1, 0.95, u)) }, base, 1)) return
-  if (!st.riposo) { tu.applica({ ...base, base: 1.15 }); st.riposo = tu.piedi.map((P) => new THREE.Matrix4().compose(P.position, P.quaternion, UNO)) } // dove restano gli sci sulla neve
-  const w = PASSI.map(([a, b]) => sfuma(a, b, u)), su = PASSI.map(([a, b]) => Math.sin(Math.PI * Math.min(1, Math.max(0, (u - a) / (b - a))))), china = sfuma(0.5, 0.66, u) * (1 - sfuma(0.7, 0.93, u)), porta = sfuma(0.7, 0.97, u), s = Math.max(...w)
+  if (!st.riposo) {
+    // Serve la posizione dei piedi a riposo. Nel verso di rientro la
+    // mano tiene già gli sci e questo campione non deve riaprirla.
+    tu.applica({ ...base, base: 1.15, mani: tu.guanti?.map(g=>g.P) })
+    st.riposo = tu.piedi.map(P => new THREE.Matrix4().compose(P.position,P.quaternion,UNO))
+  }
+  const w = PASSI.map(([a, b]) => sfuma(a, b, u)), su = PASSI.map(([a, b]) => Math.sin(Math.PI * Math.min(1, Math.max(0, (u - a) / (b - a))))), china = sfuma(0.43, 0.60, u) * (1 - sfuma(0.77, 0.954, u)), porta = sfuma(0.7, 0.97, u), s = Math.max(...w)
   const A = braccia(braccia(base.braccia ?? BRACCIA, GIU, china), PORTA, porta), sforzo = Math.max(su[0], su[1]) * (1 - china)
   const p = { ...base, base: 1.15, larghi: w.map((q) => 0.085 * q * (1 - porta)), scalzo: s, passi: w.map((q) => -0.05 * q * (1 - porta)), alzaS: 0.13 * su[0] + SUOLA_SCI * (s - w[0]), alzaD: 0.13 * su[1] + SUOLA_SCI * (s - w[1]),
-    piega: 24 + 46 * china + 10 * sforzo - 12 * porta, bustoAvanti: 14 + 44 * china + 9 * sforzo - 4 * porta, giroSpalle: -7 * su[0] + 7 * su[1], braccia: A }
+    piega: 24 + 81 * china + 10 * sforzo - 12 * porta, bustoAvanti: 14 + 70 * china + 9 * sforzo - 4 * porta, giroSpalle: -7 * su[0] + 7 * su[1], braccia: A }
   if (entra < 1 && da) for (const k of ['piega', 'bustoAvanti', 'giroSpalle', 'base', 'spigolo', 'angolazione']) if (typeof da[k] === 'number') p[k] = da[k] + ((p[k] ?? (k === 'base' ? 1 : 0)) - da[k]) * entra
   if (entra < 1 && da?.braccia?.sopraS) p.braccia = braccia(da.braccia, p.braccia, entra)
-  tu.applica(p)
   const h = sfuma(ALZA[0], ALZA[1], u)
+  const presa = reggiSci(tu,p,h,sfuma(.45,.64,u),sfuma(.53,.67,u))
+  tu.applica(p)
   for (const i of [0, 1]) {
     const P = tu.piedi[i], sci = P.userData.sci; tu.attrezzi.apri(P, w[i] > 0.001 || u < PASSI[i][0] && u > PASSI[i][0] - 0.05 ? 1 : 0); if (w[i] <= 0.001) continue
     st.riposo[i].decompose(P0, G, UNO); P0.y = Math.max(0, P0.y); P1.set(0.2 + i * 0.095, 1.44, -0.16); P0.x += (0.16 + i * 0.06 - P0.x) * sfuma(0.56, 0.7, u) // prima si accostano, poi salgono insieme
     P0.lerp(P1, h); P0.y += 0.1 * Math.sin(Math.PI * h); G.slerp(IN_SPALLA, h); I.copy(P.quaternion).invert(); sci.quaternion.copy(I).multiply(G); sci.position.copy(P0.sub(P.position).applyQuaternion(I))
+    presa?.porta(tu,i)
   }
   UNO.set(1, 1, 1)
 }

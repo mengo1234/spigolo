@@ -10,7 +10,7 @@ import { BRACCIA } from './sciatore.js'
 // mani avanti e larghe, gomiti fuori, busto sulle tibie. Appena le muovi vedi le tue, e nelle lezioni sempre.
 const ASSETTO = { sopraS: [-0.52, -0.74, 0.42], sottoS: [-0.12, -0.2, 0.97], sopraD: [0.52, -0.74, 0.42], sottoD: [0.12, -0.2, 0.97] }
 // A uovo: gomiti davanti alle ginocchia, mani unite davanti al viso, bastoni stretti sotto le braccia.
-const UOVO = { sopraS: [-0.65, -0.33, 0.7], sottoS: [0.93, 0.17, 0.32], sopraD: [0.65, -0.33, 0.7], sottoD: [-0.93, 0.17, 0.32] }
+const UOVO = { sopraS: [-0.72, -0.33, 0.61], sottoS: [0.96, -0.16, 0.23], sopraD: [0.72, -0.33, 0.61], sottoD: [-0.96, -0.16, 0.23] }
 const misto = (a, b, t) => a + (b - a) * t
 // Ma appena muovi un braccio comandi tu: gli aiuti valgono solo finché pende fermo lungo il fianco.
 const sfuma = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
@@ -82,7 +82,11 @@ export class Anima {
       const l = k.at(-1)
       braccia[k] = v.map((q, i) => misto(q, ASSETTO[k][i], sola && this.gioco ? 1 : aiuto * fermo[l]))
       const uova = chiuso * (sola ? 1 : vicino(posa.braccia, l))
-      if (uova > 0) braccia[k] = braccia[k].map((q, i) => misto(q, UOVO[k][i], uova))
+      if (uova > 0) {
+        const sopra = k.startsWith('sopra'), t = sopra ? uova : sfuma(0, 1, uova)
+        const b = braccia[k] = braccia[k].map((q, i) => misto(q, UOVO[k][i], t))
+        if (sopra) b[0] += (l === 'D' ? 1 : -1) * .32 * Math.sin(Math.PI * uova)
+      }
     }
     // Piano e in piano si pattina: il peso passa da uno sci all'altro, gli sci si aprono a V, una gamba spinge mentre l'altra scivola.
     const piede = Math.max(posa.alzaS ?? 0, posa.alzaD ?? 0) > 0.04 || (d.spazza ?? 0) > 0.05 || Math.abs(d.derapata ?? 0) > 0.05 || Math.abs(d.spigolo) > 14

@@ -17,7 +17,7 @@ Base 3326771. Il piano del gomito a braccio disteso cambiava verso al passaggio 
 | Flessione del polso, pattinata | 89,40° | 34,95° |
 | Rotazione per fotogramma del guanto, spinta | 51,81° | 12,05° |
 | Rotazione per fotogramma del guanto, pattinata | 83,62° | 18,51° |
-| Rotazione per fotogramma del guanto, a uovo | 41,72° | 4,44° |
+| Rotazione per fotogramma del guanto, a uovo | 41,72° | 7,76° |
 | Rotazione per fotogramma dell'avambraccio, distensione | 171,43° | 2,83° |
 | Penetrazione del mignolo nel profilo del manico, dettaglio vicino | 3,29 mm | 0,35 mm |
 
@@ -30,3 +30,10 @@ PORTA=5420 CHROME=… node prove/presa-bastoni-studio.mjs prove/uscite/prese spi
 ```
 
 Sul Pixel controllare la fluidità in pattinata e la rotazione della manica in inquadratura ravvicinata durante lo slancio e all'uscita dall'uovo.
+
+
+## Ripresa dopo il primo controllo
+
+La prima foto della raccolta ha mostrato il bastone nella coscia. Ho aggiunto la verifica della gamba e della giacca in `prove/presa-bastoni.mjs`, corretto la traiettoria dei gomiti e accompagnato la rotazione verso l'esterno. In `src/presa-bastoni.js` uso i due segmenti effettivi della gamba e la tangente all'inviluppo esterno. Non si aggiungono collisori fisici. Il fotogramma più rapido del guanto nella raccolta arriva ora a 7,76°.
+
+Nei fotogrammi di minore distanza dall'asse della gamba, l'asse del bastone resta a 24 mm dai vertici pesati dei pantaloni in pattinata, 33 in curva, 100 in spinta. Fra le cinque pose di raccolta provate sulla maglia intera, il minimo è 44 mm. Le misure non includono il rilievo dello shader. Nello studio sono disponibili anche `raccolta2 uovo piana` e la ripresa del guanto è stata allargata.
