@@ -119,7 +119,7 @@ function abito(n, P, C) {
 function testa(P, C, fine) {
   const G = new THREE.Group(), base = css(hex(P, 'casco')), riga = css(hex(P, 'casco', 1)), l = new THREE.Color(P.lente), lente = { colori: [P.lente, css(l.clone().lerp(new THREE.Color('#ffd98a'), 0.4).getHex()), css(l.clone().lerp(new THREE.Color('#9fe0ff'), 0.5).getHex())] }, col = { fascia: css(hex(P, 'maschera', 3)), scritta: '#f4f6f8', filo: riga, lente }
   if (C.berretto) { G.add(cappello(C.berretto === 'pompon' ? (P.posa % 2 ? 'trecce' : 'pompon') : P.posa % 2 ? 'morbido' : 'marinaio', { base: css(hex(P, 'berretto')), secondo: css(hex(P, 'berretto', 1)), terzo: css(hex(P, 'berretto', 2)), seme: P.posa + 1 }, fine)); G.add(C.maschera === 'su' ? occhiali(C.occhiali, col, fine, { casco: 'monte', dove: 'casco' }) : occhiali('sportivi', { telaio: '#15171a' }, fine, { casco: null })) } else {
-    G.add(casco(C.casco, { base, riga, terzo: css(hex(P, 'casco', 3)), mento: [0, -0.148, -0.058], seme: P.corpo * 7 + P.posa }, fine)); if (C.casco !== 'visiera') G.add(occhiali(C.occhiali, col, fine, { casco: C.casco, dove: C.maschera === 'su' ? 'casco' : 'occhi' }))
+    G.add(casco(C.casco, { base, riga, terzo: css(hex(P, 'casco', 3)), mento: [0, -0.148, -0.058], seme: P.corpo * 7 + P.posa, ...(C.casco === 'visiera' && { lente }) }, fine)); if (C.casco !== 'visiera') G.add(occhiali(C.occhiali, col, fine, { casco: C.casco, dove: C.maschera === 'su' ? 'casco' : 'occhi' }))
   }
   G.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.condivisa = true } }); return G
 }
@@ -247,7 +247,8 @@ export class CorpiPista {
   }
   async cuci(n) {
     await K.caricaCorpi(); await K.caricaTrame(); const S = this.fonte, C = n.stoffa, Q = this.Q; if (this.chiuso || !S.righe.length) return
-    const A = attrezzi(n.i, C), P = n.panni ?? F.vestito(n.i * 5 + 2), spec = abito(n, P, C), riga = S.righe.pop(), k = C.bimbo ? 0.73 : 1; tinteggia(spec, riga); spegni(riga); await respiro()
+    const A = attrezzi(n.i, C), P = n.panni ?? F.vestito(n.i * 5 + 2), spec = abito(n, P, C), riga = S.righe.pop(), mento = n.maglie?.[0]?.material.userData.uViso; if (mento && spec.capi.some((c) => /barba(piena|lunga|corta)|pizzetto/.test(c.n))) mento.value = .75
+    const k = C.bimbo ? 0.73 : 1; tinteggia(spec, riga); spegni(riga); await respiro()
     const o = { n, C, riga, spec, k, P: Object.assign(new Posa(spec.forma, spec.scala), { brina: n.i % 2 ? .25 + .06 * (n.i % 7) : 0 }), X: new Float32Array(N), g: new THREE.Group(), maglie: [null, null], ferri: [], teste: [], mix: 0, L: 1, visto: this.giro, capo: misuraCapo(spec.forma), cav: [V(), V()], qp: [Q_(), Q_()] }, mia = (m) => { m.frustumCulled = false; m.userData.condivisa = true; o.g.add(m); return m }
     const maglia = async (l) => { if (!l) await K.carica(); const f = K.cuciPiano([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > Q.ms) { await respiro(); t0 = performance.now() } if (l === 0 && this.chiuso) return r.value.dispose(); cavallo(r.value); if (l === 1 && !C.tavola) imbottisciPresa(r.value,o.P); const m = o.maglie[l] = mia(new THREE.Mesh(colletto(r.value, spec.forma, l), S.mat.m)); m.customDepthMaterial = S.mat.d; m.castShadow = m.receiveShadow = true; await respiro() }; await maglia(1)
     const copie = (forme, quante) => { const m = mia(new THREE.InstancedMesh(forme[0], materiaGente(), quante)); m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.forme = forme; o.ferri.push(m); return m }

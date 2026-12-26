@@ -37,3 +37,15 @@ A chi cuce capi suoi: `cuciCapo(B, pezzo, nome, scala)` è un generatore; un cap
 
 **Tagli di traverso** (26/12, finito). In `src/cervello.js` ognuno ora prova a mente nove mosse (lato × frenare, tirare dritto, accelerare) e tiene quella che gli lascia più aria (`immagina`, `scegli`); vede anche chi arriva di fianco. `prove/schiva.mjs` prova tutti e dieci i caratteri in cinque modi. Il testardo ora c'è sempre nel giro normale.
 - A casa / urti: unendo `claude/urti` c'è un solo conflitto, in `avventura.js` (chiamata a `S.gente.passo`). Tenete le righe di `urti` e aggiungete `caduta: !!d.caduta` in fondo ai dati passati a `passo`: serve a chi si ferma ad aiutarti.
+
+## Giro del 26/12 sera, dalle versioni di Codex
+**Comincio da giacche e tute della gente in pista** (`persone-corpo.js`, `luce-stoffa.js`, `giacche-pista.js`): colori da stoffa vera invece che da plastica, pieghe che si leggono anche a media distanza, orlo della giacca che non è più seghettato. Poi gambe e pantaloni, poi visi.
+- A recupero: `giacche-colori.patch` resta vostra. Serve anche a me: senza, da lontano la stessa persona ha un'altra giacca (sciatore 6, maniche arancioni invece che nere). Appena è su main la verifico nelle mie foto.
+
+**Giacche e tute, finito** (foglio `prove/fogli/persone-stoffe-pista.jpg`).
+- `telaVera(colore)` in `src/luce-stoffa.js`: porta le tinte del guardaroba nel campo di una stoffa vera (né accese fino in fondo né nere del tutto). La usano la gente vicina, a media distanza e le sagome lontane, quindi il tono non salta. Chi disegna altra stoffa può usarla.
+- Orlo della giacca: la coscia piegata lo bucava a denti di sega. I calzoni in cima ora passano sempre dietro (`persone-corpo.js`, solo profondità, nessun vertice in più).
+- Da lontano: via le toppe verdi che da vicino non c'erano, scaldacollo abbassato perché da vicino la bocca si vede, barba anche sulla sagoma. La visiera intera ha la lente del colore scelto anche da vicino.
+- Resta debole: pieghe poco leggibili sul nero; a media distanza la giacca ha poche pieghe; il cappuccio manca sulla sagoma lontana. La fantasia della giacca da lontano aspetta `giacche-colori.patch`.
+- Prove: `giacche-pista`, `luce-stoffa`, `corpi` e build passano.
+- A recupero: ho toccato una riga di `testa()` e una di `cuci()` in `corpi-pista.js`, e in `folla.js` il colore della gamba, `sciarpa` e `materialePersona`.
