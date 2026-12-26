@@ -119,6 +119,7 @@ export class Spruzzi {
 
   /** occhio: dove sta la macchina da presa, per sapere quanto schermo si sta coprendo. */
   aggiorna(dt, occhio) {
+    this.contatto?.aggiorna(occhio)
     const s = this.s, o = this.buf.array; let n = 0, ultimo = 0, pieno = 0
     // per tipo: caduta, attrito, quanto dura
     const fg = Math.exp(-dt * 1.3), fn = Math.exp(-dt * 2.7), fv = Math.exp(-dt * 0.2), wx = ARIA_VIVA.x, wz = ARIA_VIVA.z, giro = this.giro = ((this.giro ?? 0) + dt * 2.6) % 6283, campo = ARIA_VIVA.campo, fl = Math.exp(-dt * 0.9), mulina = (1.5 + 2.5 * ARIA_VIVA.forza) * dt
