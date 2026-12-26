@@ -6,11 +6,12 @@
 //   dettaglio: 0 da vicino (anche la peluria), 1 a media distanza, 2 da lontano. Per la folla in pista ci pensa src/folla.js.
 // La maglia è una trama sola di punti a V, bianca; il colore di ogni punto viene da un disegnino grande un pixel per punto (come lo schema di chi fa la maglia).
 import * as THREE from 'three'
+import { qualita } from './qualita.js'
 import { Banco, caso } from './banco.js'
 import { tipografia } from './sostanze.js'
 import { misura, occhiali, testa } from './caschi.js'
 import { colbacco, corna, tirolese } from './cappelli-festa.js'
-import { Pelle, ciuffo, fibra, pelo, pezzo, sbalzo, trameDa } from './copricapi.js'
+import { Pelle, ciuffo, fibra, pelo, pezzo, filato } from './copricapi.js'
 
 const PI = Math.PI, PI2 = PI * 2, lim = (x, a, b) => Math.min(b, Math.max(a, x)), sfuma = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 const lin = (c) => { const q = new THREE.Color(c); return [q.r, q.g, q.b] }
@@ -51,16 +52,6 @@ export const orlo = (a, su = 0) => { const q = davanti(a); return 0.017 + su - 0
 
 // ───────── La maglia
 const PUNTI = 112, FERRI = 64, FASCIA = 48 // punti in un giro, righe dello schema; dalla riga FASCIA in giù c'è il risvolto
-const materie = {}, una = (k, f) => (materie[k] ??= f())
-const trama = () => una('trama', () => trameDa(512, 512, (x, W, H) => { // 8 × 8 punti: ogni punto due gambe inclinate, fatte di capi ritorti
-  x.fillStyle = '#161616'; x.fillRect(0, 0, W, H); const w = W / 8, h = H / 8
-  for (let j = -1; j <= 8; j++) for (let i = 0; i < 8; i++) for (const s of [-1, 1]) {
-    const cx = (i + 0.5) * w, y = j * h, z = (caso(i, (j + 8) % 8) - 0.5) * 6, tr = (dx) => (c) => { c.moveTo(cx + s * w * 0.40 + dx + z, y - h * 0.18); c.quadraticCurveTo(cx + s * w * 0.36 + dx, y + h * 0.55, cx + s * w * 0.07 + dx * 0.5, y + h * 0.98) }
-    sbalzo(x, w * 0.46, tr(0), 55, 225); for (const k of [-0.15, -0.075, 0, 0.075, 0.15]) { x.strokeStyle = `rgba(${k > 0 ? '255,255,255,.20' : '0,0,0,.24'})`; x.lineWidth = 2; x.setLineDash([8, 5]); x.lineDashOffset = k * 90; x.beginPath(); tr(k * w)(x); x.stroke() } x.setLineDash([])
-  }
-  for (let i = 0; i < 1100; i++) { x.strokeStyle = i % 2 ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.12)'; x.lineWidth = 1; const a = caso(i, 5) * W, b = caso(i, 6) * H, g = caso(i, 7) * 7; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + Math.cos(g) * 14, b + Math.sin(g) * 14, a + Math.cos(g + 0.8) * 26, b + Math.sin(g + 0.8) * 26); x.stroke() }
-}, { fondo: [62, 60, 60], cima: [255, 255, 255], ruvido: [1, 0.88] }))
-
 const spia = (f, ...righe) => (i, j) => { const r = righe[((j % righe.length) + righe.length) % righe.length]; return r[((i % r.length) + r.length) % r.length] === '#' ? f : 0 }
 const FIOCCO = spia(1, '.......#.......', '.....#.#.#.....', '...#..###..#...', '..##...#...##..', '...#.#.#.#.#...', '.#..#.###.#..#.', '..#..##.##..#..', '#######.#######', '..#..##.##..#..', '.#..#.###.#..#.', '...#.#.#.#.#...', '..##...#...##..', '...#..###..#...', '.....#.#.#.....', '.......#.......')
 const GRECA = spia(1, '...#....', '..###...', '.##.##..', '##...##.', '#..#..##', '..###..#', '...#....', '........', '#.#.#.#.')
@@ -79,7 +70,7 @@ function schema(nome, C, seme = 1) {
 }
 /** uv della maglia: x = punti / 8, y = −righe / 8 (negli stessi punti cade lo schema). */
 function lana(nome, C, seme) {
-  const T = trama(), dis = schema(nome, C, seme), m = new THREE.MeshPhysicalMaterial({ ...T, bumpScale: 5.3, roughness: 1, sheen: 0.36, sheenRoughness: 0.78, sheenColor: new THREE.Color(C.base).lerp(new THREE.Color('#ffffff'), 0.25), specularIntensity: 0.35, side: THREE.DoubleSide, vertexColors: true })
+  const T = filato(), dis = schema(nome, C, seme), m = new THREE.MeshPhysicalMaterial({ ...T, bumpScale: 1.35, roughness: 1, sheen: 0.36, sheenRoughness: 0.78, sheenColor: new THREE.Color(C.base).lerp(new THREE.Color('#ffffff'), 0.25), specularIntensity: 0.35, side: THREE.DoubleSide, vertexColors: true })
   m.userData.schema = dis
   m.onBeforeCompile = (s) => {
     s.uniforms.uSchema = { value: dis }
@@ -116,14 +107,29 @@ function berretto(G, T, C, d, seme) {
     // inclinata verso la nuca e comprime la lana sotto la toppa.
     const sopra = imbocco && lungo(imbocco, a)
     const torsione = .0016*Math.sin(11*a+seme+v*6)*sfuma(.27,.58,v)*sfuma(.89,.64,v)
-    const lana = lento(a, v) + piega + torsione
+    // La maglia si raccoglie in spicchi e scende più morbida sulla nuca.
+    // Lungo le linee di diminuzione le due coste convergono.
+    const pinza = Math.cos(4*a+.24*Math.sin(v*6))
+    const cala = sfuma(.64,.13,v)*sfuma(0,.14,v)
+    const spicchi = cala*(.0028-.0038*pinza**8)
+    const nuca = .0028 * sfuma(.22,.7,v) * sfuma(1,.74,v) * Math.max(0,-Math.cos(a))
+    const lana = lento(a, v) + piega + torsione + spicchi + nuca
     const schiacciata = T.risvolto ? Math.max(0, lana - .007) * sfuma(sopra - .045, sopra + .035, v) : 0
     const p = v === 0 ? suTesta(0, 0, lento(0, 0) + e) : suTesta(a, v * lungo(angoli, a), lana - schiacciata + e)
+    // La tensione del filato arrotonda la salita dalla tempia alla sommità.
+    // Una cupola ellittica raccoglie la lana al di sopra delle ossa parietali.
+    const sommo = .109 + T.cima + (T.alto ?? 0)
+    const ascissa = p[0]/.111, ordinata = (p[2]-.005)/.133
+    const calotta = sommo * Math.sqrt(Math.max(0, 1-ascissa*ascissa-ordinata*ordinata))
+    const oltre = sfuma(.024,.092,p[1]) * sfuma(.96,.54,v)
+    p[1] += Math.max(-.002,Math.min(.012,calotta-p[1])) * oltre * .82
     // La cima del modello morbido ricade sulla nuca. La piega laterale cambia
     // con chi lo porta, lasciando ferme la fronte e l'imboccatura.
     const cede = T.dietro ?? 0
     p[0] += raccolta * (.003 + cede * .28) * Math.sin(seme)
     p[1] -= raccolta * cede * .31
+    // Piccolo rigonfiamento di lana libera fra fronte e cucitura.
+    p[1] += .0038 * raccolta * (1-.32*Math.sin(a*3+seme)*sfuma(0,.3,v))
     p[2] += raccolta * (cede * 1.65 + (T.alto ?? 0) * .36)
     return p
   }
@@ -135,19 +141,32 @@ function berretto(G, T, C, d, seme) {
   function costa(a, h, e, rialzo = 0) {
     const c = Math.abs((((a / PI2 + .5) * 28) % 1) * 2 - 1)
     const onda = .0022 * Math.sin(a * 3 + seme) + .0012 * Math.sin(a * 7 + seme * 2)
+    // Il risvolto resta più basso alla tempia. Il bordo alto risale
+    // gradualmente verso la nuca, senza un gradino davanti all'orecchio.
+    const orecchio = Math.sin(a)**4
     const y = orlo(a, corto) + h * T.risvolto + onda * sfuma(.5, 1, h)
+      + .0064 * orecchio * sfuma(.03,.93,h) - .0028 * Math.cos(a) * (1-h)
     const cresta = (.0024 * (1 - c ** 2.4) - .001) * sfuma(.002, .008, e)
     const premuta = sfuma(.2, .14, Math.abs(a - .62)) * sfuma(.32, .21, Math.abs(h - .49))
-    const spessore = e + cresta * (1 - .84 * premuta) - .006 * Math.max(0, -Math.cos(a)) * sfuma(.9, 0, h)
+    // La costa si tende alla tempia, si incurva attorno all'orecchio.
+    // Si stringe solo il lato esterno, senza far entrare il bordo nella testa.
+    const tempia = Math.sin(a)**4 * sfuma(.004,.012,e)
+    const spessore = e - .0025*tempia + cresta * (1 - .84 * premuta) - .006 * Math.max(0, -Math.cos(a)) * sfuma(.9, 0, h)
     return suTesta(a, versoY(a, y), spessore + .0012 * Math.sin(a * 4 + seme) * h + rialzo)
   }
   if (T.risvolto) { // il risvolto a coste: scende sulla pelle, gira all'orlo e risale, più grosso; le coste sono vere
     const prof = [[0.35, 0.0008], [0.1, 0.0012], [-0.045, 0.0034], [-0.07, 0.0068], [-0.045, 0.0102], [0.1, 0.0122], [0.5, 0.0128], [0.85, 0.0124], [0.985, 0.0106], [1.0, 0.0074], [0.93, 0.0046]], n = prof.length - 1, nv = [26, 14, 6][d], coste = 28
-    const pr = (v) => { const x = v * n, i = Math.min(n - 1, Math.floor(x)), t = x - i; return [0, 1].map((k) => prof[i][k] + (prof[i + 1][k] - prof[i][k]) * t) }
+    const pr = (v) => {
+      const x=v*n, i=Math.min(n-1,Math.floor(x)), t=x-i
+      return [0,1].map(k=>{
+        const a=prof[Math.max(i-1,0)][k], b=prof[i][k], c=prof[i+1][k], e=prof[Math.min(n,i+2)][k]
+        return b+.5*t*(c-a+t*(2*a-5*b+4*c-e+t*(3*(b-c)+e-a)))
+      })
+    }
     P.stendi(giri, nv, (u, v) => costa(dove(u), ...pr(v)),
       (u, v) => { const [h] = pr(v); return uv(u, FASCIA + 1 + (1 - h) * 13) }, (u, v) => { const c = Math.abs(((u * coste) % 1) * 2 - 1), o = 1 - 0.5 * c ** 5; return [o, o, o] }, { giro: true })
   } else { const o = 0.0032; P.stendi(giri, [10, 6, 3][d], (u, v) => { const a = dove(u), g = v * PI2, s = lungo(angoli, a) - 0.012; return suTesta(a, s + Math.sin(g) * o * 5.2 + 0.014, 0.0038 + 0.003 * Math.max(0, Math.cos(a)) ** 0.6 + Math.cos(g) * o) }, (u, v) => uv(u, FASCIA + 2 + v * 6), null, { giro: true }) } // l'orlo a tubolare
-  const peli = [], tinte = [C.base, C.secondo, C.terzo].map(lin)
+  const peli = [], nappe = [], tinte = [C.base, C.secondo, C.terzo].map(lin)
   if (T.orecchie) for (const l of [1, -1]) { // i paraorecchi con la treccia
     const a0 = l * 1.62, y0 = orlo(a0, corto) + 0.012, alto = 0.082, largo = (v) => 0.047 * Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.25) / 0.75) ** 2.6)) + 0.002, p = (u, v, e) => { const y = y0 - v * alto, az = a0 + (u - 0.5) * 2 * largo(v) / 0.1; const r = testa(az, Math.max(-0.075, y)) + e; return [Math.sin(az) * r, y, -Math.cos(az) * r] }
     const lati = [24, 14, 8][d], file = [18, 12, 6][d]
@@ -163,6 +182,7 @@ function berretto(G, T, C, d, seme) {
     if (d < 2) {
       // La passamaneria termina nel nodo in cima alla treccia.
       const giu = p(.5, 1, .0048), n = d ? 33 : 46
+      nappe.push(giu)
       const filo = (u, v) => [v * 5, -(FASCIA + 2 + u * 2) / 8]
       const bordo = Array.from({ length: file * 2 + 1 }, (_, i) =>
         p(i === file ? .5 : i < file ? 0 : 1, 1 - Math.abs(1 - i / file), .0048))
@@ -186,6 +206,7 @@ function berretto(G, T, C, d, seme) {
   }
   pezzo(G, P.forma(), lana(T.disegno, C, seme))
   if (T.pompon) { const cima = sacco(0, 0), O = [cima[0], cima[1] + T.pompon * 0.72, cima[2]], n = Q.pompon[d], palla = new Pelle(), col = lin(C.pompon ?? C.secondo)
+    if (d < 2) G.userData.lanaMobile = { cima, r:T.pompon, nappe }
     ciuffo(peli, O, T.pompon * 1.08, n, [C.pompon ?? C.secondo, C.pompon ?? C.secondo, C.pompon ?? C.terzo].map(lin), d ? 0.0056 : 0.0021)
     palla.stendi([20, 14, 12][d], [12, 8, 8][d], (u, v) => { const r = T.pompon * (n ? 0.66 : 0.98) * (1 + (n ? 0 : 0.34) * (caso(Math.round(u * 12) % 12, Math.round(v * 8)) - 0.5)); return [O[0] + Math.cos(u * PI2) * Math.sin(v * PI) * r, O[1] + Math.cos(v * PI) * r, O[2] + Math.sin(u * PI2) * Math.sin(v * PI) * r] }, undefined, (u, v) => col.map((x) => x * (n ? 0.4 : 0.62 + 0.3 * caso(Math.round(u * 12) % 12, Math.round(v * 8)))), { giro: true }); pezzo(G, palla.forma(), fibra()) }
   peluria(peli, Q.peluria[d], (i) => { const a = (caso(i, 21) - .5) * PI2, v = Math.sqrt(caso(i, 22)); if (T.risvolto && v > 0.72) { const h = (v - 0.72) / 0.28; return [(e) => costa(a, h, .01245, e), tinte[SCHEMI[T.disegno](0, FASCIA + 5)]] } return [(e) => sacco(a, v, e), tinte[SCHEMI[T.disegno](Math.floor((a / PI2 + 0.5) * PUNTI), Math.floor(v * righe))]] })
@@ -193,7 +214,8 @@ function berretto(G, T, C, d, seme) {
   // l'etichetta di stoffa cucita sul risvolto
   if (d < 2 && T.risvolto) {
     const B = new Banco(2 - d)
-    etichetta(B, (u, v, e) => costa(.62 + (u - .5) * .30, .7 - .42 * v, .0128, (d ? .0007 : .00115) + e))
+    etichetta(B, (u, v, e) => costa(.62 + (u - .5) * .30, .7 - .42 * v, .0128, (d ? .0007 : .00115) + e),
+      T.trecce ? 1 : T.corto ? 2 : 0)
     G.add(finito(B.maglia(false)))
   }
 }
@@ -343,14 +365,26 @@ function cappuccio(G, T, C, d) {
     const distanza = allaccio - (.143 - .041*Math.sin(k*PI) + .089*k**4)
     r += (.0024*Math.exp(-((distanza/.039)**2)) - .0021*Math.exp(-(((distanza-.052)/.044)**2))) * sfuma(.01,.13,k)*sfuma(.98,.82,k)
     const p = [dx * r, dy * r, dz * r]
+    // Riprese del tessuto dietro l'orecchio. La camera d'aria prosegue
+    // verso la nuca e il soffietto si allarga solo all'attacco del collo.
+    const dietro = sfuma(.005,.11,p[2])
+    const collo = sfuma(-.046,-.158,p[1])
+    const lato = Math.abs(dx)
+    const ripresa = Math.sin(58*p[1] - 13*p[2] + .52*dx)
+    const mantice = .013*collo + .006*collo*ripresa
+    p[0] += dx * (mantice + .006*sfuma(.34,.82,lato)*sfuma(.13,.01,Math.abs(p[1]+.016)))
+    p[2] += dietro * (.010 + .009*collo + .006*ripresa*collo)
+    p[1] += dietro * (.007*sfuma(.025,.11,p[1]) - .013*collo)
+    // Nel punto alto del viso il bordo segue l'arcata anziché un cerchio.
+    p[1] += .0055 * sfuma(.40,.16,allaccio)*sfuma(.28,0,k)
     // Un becco corto sopra la fronte, stondato ai lati. La fodera segue
     // il becco e non arretra alla prima piega.
     const becco = sfuma(.36, 0, allaccio) * sfuma(.21, 0, k)
     p[2] -= .029 * becco
     p[1] += .005 * becco
     if (p[1] < giu) {
-      const q = giu / p[1], w = 1 + .35 * (1 - q)
-      p[0] *= w; p[2] *= w; p[1] = giu - .006 * (1 - q)
+      const q = giu / p[1], w = 1 + .57 * (1 - q)
+      p[0] *= w; p[2] *= w; p[1] = giu - .006 * (1 - q) - .009*dietro
     }
     return p
   }
@@ -420,6 +454,26 @@ export function cappello(tipo = 'pompon', colori = {}, dettaglio = 0) {
   G.traverse((o) => { o.userData.finito = true }); Object.assign(G.userData, { tipo: k, dettaglio })
   /** Libera forme e schemi; la trama, comune a tutti, resta. */
   G.userData.libera = () => G.traverse((o) => { o.geometry?.dispose(); if (o.material?.userData.schema) { o.material.userData.schema.dispose(); o.material.dispose() } }); return G
+}
+/** Nei dialoghi il modello segue la stessa qualità del corpo. La sagoma leggera
+ * prende il suo posto quando il punto di maglia è più piccolo di un pixel. */
+export function cappelloDialogo(q) {
+  const d = qualita.ora.corpo
+  if (!CAPPELLI[q.cappello]?.maglia) return cappello(q.cappello,q,1)
+  if (d>=2) return cappello(q.cappello,q,2)
+  const g = new THREE.LOD()
+  const vicino = cappello(q.cappello,q,d)
+  const lontano = cappello(q.cappello,q,2)
+  g.addLevel(vicino,0)
+  if (q.cappello === 'norvegese') {
+    // Le trecce pendono fino alla spalla e continuano a vedersi oltre 8 m.
+    if (!d) g.addLevel(cappello(q.cappello,q,1),8,.12)
+    g.addLevel(lontano,30,.12)
+  } else g.addLevel(lontano,d===0?8:6,.12)
+  for (const l of g.levels.slice(1)) l.object.visible=false
+  g.userData.tipo=q.cappello
+  g.userData.libera=()=>{for(const l of g.levels) l.object.userData.libera()}
+  return g
 }
 export function vestiCappello({ cappello: c, occhiali: o }, { larga = 0.156, dettaglio = 1, davanti: verso = 1 } = {}) {
   const g = new THREE.Group(), m = misura(larga), fuori = new THREE.Group(); if (c) g.add(cappello(c.tipo, c.colori, dettaglio)); if (o?.tipo) g.add(occhiali(o.tipo, o.colori, dettaglio, { casco: null, sopra: c ? 0.013 : 0 }))

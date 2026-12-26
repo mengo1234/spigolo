@@ -7,6 +7,7 @@ import { NeveAddosso } from './neve-addosso.js'
 import { Atleta, atletiPronti } from './atleta.js'
 import { materiali } from './attrezzi.js'
 import { orientaBastone } from './presa-bastoni.js'
+import { oscillaLana } from './inerzia-lana.js'
 import { ManiAddosso, carica as caricaMani, POLSO, PUGNO } from './mani-addosso.js'
 import { casco, occhiali } from './caschi.js'
 import { Zaino, ZAINI_DI } from './zaini.js'
@@ -495,6 +496,7 @@ export class Sciatore {
       g.position.add(perno.clone().sub(perno.clone().applyQuaternion(giro)).applyQuaternion(g.quaternion)); g.quaternion.multiply(giro)
     }
     this.gruppo.updateMatrixWorld()
+    oscillaLana(this.testa,dt,p.vento)
     if (this.tavola3d?.addosso) this.tavola3d.terreno(mondo, p.caduto?.t < 5 ? 0 : limita(1 - alto / 0.05, 0, 1)); else if (!p.caduto) this.attrezzi.terreno(mondo, limita(1 - alto / 0.05, 0, 1) * (1 - limita(p.scalzo ?? 0, 0, 1)))
   }
 }
