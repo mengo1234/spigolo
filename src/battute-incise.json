@@ -7233,6 +7233,958 @@
     36.335,
     2.835
    ]
+  ],
+  "p0/Ti ho visto scendere. Posso dirti una cosa?": [
+   [
+    "incontri-luca-0",
+    0.0,
+    2.595
+   ]
+  ],
+  "p0/Scusa, sono maestro anche in ferie. Posso?": [
+   [
+    "incontri-luca-0",
+    2.695,
+    2.245
+   ]
+  ],
+  "p0/Ginocchia verso la montagna, spalle verso valle. Provaci!": [
+   [
+    "incontri-luca-0",
+    5.04,
+    3.735
+   ]
+  ],
+  "p0/Aspetta il binario. Quando lo senti, non toccare niente.": [
+   [
+    "incontri-luca-0",
+    8.875,
+    3.355
+   ]
+  ],
+  "p0/Giusto. In ferie bisogna riposare.": [
+   [
+    "incontri-luca-0",
+    12.33,
+    2.285
+   ]
+  ],
+  "p0/Al… telefono? Mio figlio ci guarda i gattini.": [
+   [
+    "incontri-luca-0",
+    14.715,
+    2.525
+   ]
+  ],
+  "p0/Si vede. Hai due binari al posto degli sci.": [
+   [
+    "incontri-luca-0",
+    17.34,
+    2.595
+   ]
+  ],
+  "p0/Bella caduta! Avevi anche preparato la musica?": [
+   [
+    "incontri-luca-0",
+    20.035,
+    2.745
+   ]
+  ],
+  "p0/Nove, dai. Hai perso mezzo punto col berretto.": [
+   [
+    "incontri-luca-0",
+    22.88,
+    2.875
+   ]
+  ],
+  "p0/Io? Io cado solo da fermo. È una specialità.": [
+   [
+    "incontri-luca-1",
+    0.0,
+    2.955
+   ]
+  ],
+  "p0/Va bene. E lascia spazio quando superi: non ha gli occhi dietro nessuno.": [
+   [
+    "incontri-luca-1",
+    3.055,
+    3.795
+   ]
+  ],
+  "p0/Apprezzo. Chi sta sotto ha sempre la precedenza.": [
+   [
+    "incontri-luca-1",
+    6.95,
+    3.145
+   ]
+  ],
+  "p0/Scusa, sei di qui? Io non sono più di nessun posto.": [
+   [
+    "incontri-luca-1",
+    10.195,
+    3.065
+   ]
+  ],
+  "p0/La cartina dice che sono in un lago.": [
+   [
+    "incontri-luca-1",
+    13.36,
+    2.985
+   ]
+  ],
+  "p0/Di là? Dall’altra parte! La tenevo al contrario.": [
+   [
+    "incontri-luca-1",
+    16.445,
+    3.825
+   ]
+  ],
+  "p0/Tieni, per un caffè. E grazie!": [
+   [
+    "incontri-luca-1",
+    20.37,
+    1.725
+   ]
+  ],
+  "p0/Siamo in due. Fa quasi compagnia.": [
+   [
+    "incontri-luca-1",
+    22.195,
+    2.045
+   ]
+  ],
+  "p0/Ahi. Non è rotto. Credo. Mi aiuti a tirarmi su?": [
+   [
+    "incontri-luca-1",
+    24.34,
+    3.235
+   ]
+  ],
+  "p0/Lo sci è andato a sinistra. Io no.": [
+   [
+    "incontri-luca-1",
+    27.675,
+    1.955
+   ]
+  ],
+  "p0/Oplà. Grazie. Tu ti fermi, gli altri mi schivavano.": [
+   [
+    "incontri-luca-1",
+    29.73,
+    4.805
+   ]
+  ],
+  "p0/Regola della pista: chi vede uno a terra si ferma. Sempre.": [
+   [
+    "incontri-luca-2",
+    0.0,
+    2.485
+   ]
+  ],
+  "p0/Certo. Vai. Io resto qui a fare la bandierina.": [
+   [
+    "incontri-luca-2",
+    2.585,
+    3.395
+   ]
+  ],
+  "p0/Tranquillo, c’è posto. Un metro di qua, uno di là.": [
+   [
+    "incontri-luca-2",
+    6.08,
+    2.915
+   ]
+  ],
+  "p0/Sto aspettando gli altri. Da stamattina.": [
+   [
+    "incontri-luca-2",
+    9.095,
+    2.515
+   ]
+  ],
+  "p0/Dici? …Dietro il dosso non mi vede nessuno. Hai ragione.": [
+   [
+    "incontri-luca-2",
+    11.71,
+    3.175
+   ]
+  ],
+  "p0/Mi fermo a bordo. Promesso.": [
+   [
+    "incontri-luca-2",
+    14.985,
+    1.665
+   ]
+  ],
+  "p0/Tu! Tu sei uguale a… a uno. Uno uguale a te.": [
+   [
+    "incontri-luca-2",
+    16.75,
+    3.485
+   ]
+  ],
+  "p0/La montagna gira. Diglielo tu di stare ferma.": [
+   [
+    "incontri-luca-2",
+    20.335,
+    3.325
+   ]
+  ],
+  "p0/Alla neve! E a chi la… la… stende!": [
+   [
+    "incontri-luca-2",
+    23.76,
+    2.975
+   ]
+  ],
+  "p0/Hai ragione. Scendo in cabina. La cabina non beve.": [
+   [
+    "incontri-luca-2",
+    26.835,
+    3.335
+   ]
+  ],
+  "p0/Servus! Schöner Tag, oder?": [
+   [
+    "incontri-luca-2",
+    30.27,
+    1.465
+   ]
+  ],
+  "p0/Super! Schöner Schnee, schöne Leute, schreckliche Handschuhe.": [
+   [
+    "incontri-luca-2",
+    31.835,
+    3.545
+   ]
+  ],
+  "p0/Anche italiano, certo. Qui parliamo tutto, piano.": [
+   [
+    "incontri-luca-3",
+    0.0,
+    3.365
+   ]
+  ],
+  "p0/Kante vuol dire spigolo. Adesso sai già metà del tedesco.": [
+   [
+    "incontri-luca-3",
+    3.465,
+    3.155
+   ]
+  ],
+  "p0/Fino al rifugio. Chi arriva dopo paga.": [
+   [
+    "incontri-luca-3",
+    6.72,
+    2.475
+   ]
+  ],
+  "p0/Hai gli sci belli. Vediamo se sono anche veloci?": [
+   [
+    "incontri-luca-3",
+    9.295,
+    2.605
+   ]
+  ],
+  "p0/Saggio. Ho il cioccolato nelle gambe, oggi.": [
+   [
+    "incontri-luca-3",
+    12.0,
+    2.775
+   ]
+  ],
+  "p0/Ma tu… ti cercano i carabinieri! C’è pure la foto. Venuta male.": [
+   [
+    "incontri-luca-3",
+    14.875,
+    4.635
+   ]
+  ],
+  "p0/Io? Mai visto nessuno. Nemmeno me.": [
+   [
+    "incontri-luca-3",
+    19.61,
+    2.495
+   ]
+  ],
+  "p0/Certo. Era uno coi tuoi stessi sci.": [
+   [
+    "incontri-luca-3",
+    22.205,
+    2.785
+   ]
+  ],
+  "p0/Guarda chi c’è! Quello che si ferma!": [
+   [
+    "incontri-luca-3",
+    25.09,
+    2.995
+   ]
+  ],
+  "p0/Ciao! Oggi le gambe funzionano, grazie a te.": [
+   [
+    "incontri-luca-3",
+    28.185,
+    3.395
+   ]
+  ],
+  "p0/Ti riconosco dalle curve. Meno male.": [
+   [
+    "incontri-luca-3",
+    31.68,
+    2.265
+   ]
+  ],
+  "p0/Ho una barretta in più. Tieni.": [
+   [
+    "incontri-luca-3",
+    34.045,
+    1.805
+   ]
+  ],
+  "p0/Tu. Mi hai lasciato seduto nella neve.": [
+   [
+    "incontri-luca-4",
+    0.0,
+    2.755
+   ]
+  ],
+  "p0/Tu. Ho ancora il livido a forma di te.": [
+   [
+    "incontri-luca-4",
+    2.855,
+    2.655
+   ]
+  ],
+  "p0/Tu. Di nuovo.": [
+   [
+    "incontri-luca-4",
+    5.61,
+    0.845
+   ]
+  ],
+  "p0/Ehi! Ma guardi dove vai?": [
+   [
+    "incontri-luca-4",
+    6.555,
+    1.485
+   ]
+  ],
+  "p0/Io ero FERMO. Fermo!": [
+   [
+    "incontri-luca-4",
+    8.14,
+    1.595
+   ]
+  ],
+  "p0/La pista è larga quaranta metri. Quaranta!": [
+   [
+    "incontri-luca-4",
+    9.835,
+    2.275
+   ]
+  ],
+  "p0/E non mi spingere! Cioè, spingo io!": [
+   [
+    "incontri-luca-4",
+    12.21,
+    3.255
+   ]
+  ],
+  "p0/Dillo ancora! Dillo più vicino!": [
+   [
+    "incontri-luca-4",
+    15.565,
+    2.405
+   ]
+  ],
+  "p0/Lo vuoi vedere il mio skipass? È VALIDO!": [
+   [
+    "incontri-luca-4",
+    18.07,
+    2.575
+   ]
+  ],
+  "p0/Scusa, dice. SCUSA. Va bene. Quasi.": [
+   [
+    "incontri-luca-4",
+    20.745,
+    2.045
+   ]
+  ],
+  "p0/Mh. Dillo guardandomi. Ho gli occhiali, si vede poco.": [
+   [
+    "incontri-luca-4",
+    22.89,
+    4.245
+   ]
+  ],
+  "p0/Ti fa ridere? A ME non fa ridere!": [
+   [
+    "incontri-luca-4",
+    27.235,
+    1.765
+   ]
+  ],
+  "p0/COSA hai detto?": [
+   [
+    "incontri-luca-5",
+    0.0,
+    0.855
+   ]
+  ],
+  "p0/Levati TU! Io ho pagato!": [
+   [
+    "incontri-luca-5",
+    0.955,
+    2.015
+   ]
+  ],
+  "p0/Non parla. Fantastico. Uno che non parla.": [
+   [
+    "incontri-luca-5",
+    3.07,
+    1.595
+   ]
+  ],
+  "p0/Basta! Tienimi i bastoni!": [
+   [
+    "incontri-luca-5",
+    4.765,
+    2.235
+   ]
+  ],
+  "p0/Ah! In piena fronte! Uno a zero!": [
+   [
+    "incontri-luca-5",
+    7.1,
+    2.725
+   ]
+  ],
+  "p0/…Ho la neve anche nei pensieri. Pari, va bene?": [
+   [
+    "incontri-luca-5",
+    9.925,
+    2.465
+   ]
+  ],
+  "p0/Ecco. Adesso siamo pari.": [
+   [
+    "incontri-luca-5",
+    12.49,
+    1.445
+   ]
+  ],
+  "p0/…Hai ragione. Sto litigando con dei guanti a muffola.": [
+   [
+    "incontri-luca-5",
+    14.035,
+    3.385
+   ]
+  ],
+  "p0/I bastoni li raccolgo io.": [
+   [
+    "incontri-luca-5",
+    17.52,
+    1.455
+   ]
+  ],
+  "p0/Però… ho fatto due giri. In aria. Due!": [
+   [
+    "incontri-luca-5",
+    19.075,
+    2.685
+   ]
+  ],
+  "p0/Va bene, va bene. Succede. Buona neve.": [
+   [
+    "incontri-luca-5",
+    21.86,
+    2.245
+   ]
+  ],
+  "p0/Accettata. La prossima volta passa largo.": [
+   [
+    "incontri-luca-5",
+    24.205,
+    3.135
+   ]
+  ],
+  "p1/Ti ho visto scendere. Posso dirti una cosa?": [
+   [
+    "incontri-marta-0",
+    0.0,
+    2.835
+   ]
+  ],
+  "p1/Scusa, sono maestro anche in ferie. Posso?": [
+   [
+    "incontri-marta-0",
+    2.935,
+    2.435
+   ]
+  ],
+  "p1/Ginocchia verso la montagna, spalle verso valle. Provaci!": [
+   [
+    "incontri-marta-0",
+    5.47,
+    3.615
+   ]
+  ],
+  "p1/Aspetta il binario. Quando lo senti, non toccare niente.": [
+   [
+    "incontri-marta-0",
+    9.185,
+    3.565
+   ]
+  ],
+  "p1/Giusto. In ferie bisogna riposare.": [
+   [
+    "incontri-marta-0",
+    12.85,
+    2.505
+   ]
+  ],
+  "p1/Al… telefono? Mio figlio ci guarda i gattini.": [
+   [
+    "incontri-marta-0",
+    15.455,
+    2.825
+   ]
+  ],
+  "p1/Si vede. Hai due binari al posto degli sci.": [
+   [
+    "incontri-marta-0",
+    18.38,
+    2.885
+   ]
+  ],
+  "p1/Bella caduta! Avevi anche preparato la musica?": [
+   [
+    "incontri-marta-0",
+    21.365,
+    2.975
+   ]
+  ],
+  "p1/Nove, dai. Hai perso mezzo punto col berretto.": [
+   [
+    "incontri-marta-0",
+    24.44,
+    3.045
+   ]
+  ],
+  "p1/Io? Io cado solo da fermo. È una specialità.": [
+   [
+    "incontri-marta-1",
+    0.0,
+    3.055
+   ]
+  ],
+  "p1/Va bene. E lascia spazio quando superi: non ha gli occhi dietro nessuno.": [
+   [
+    "incontri-marta-1",
+    3.155,
+    3.765
+   ]
+  ],
+  "p1/Apprezzo. Chi sta sotto ha sempre la precedenza.": [
+   [
+    "incontri-marta-1",
+    7.02,
+    3.335
+   ]
+  ],
+  "p1/Scusa, sei di qui? Io non sono più di nessun posto.": [
+   [
+    "incontri-marta-1",
+    10.455,
+    3.185
+   ]
+  ],
+  "p1/La cartina dice che sono in un lago.": [
+   [
+    "incontri-marta-1",
+    13.74,
+    3.035
+   ]
+  ],
+  "p1/Di là? Dall’altra parte! La tenevo al contrario.": [
+   [
+    "incontri-marta-1",
+    16.875,
+    3.915
+   ]
+  ],
+  "p1/Tieni, per un caffè. E grazie!": [
+   [
+    "incontri-marta-1",
+    20.89,
+    2.065
+   ]
+  ],
+  "p1/Siamo in due. Fa quasi compagnia.": [
+   [
+    "incontri-marta-1",
+    23.055,
+    2.105
+   ]
+  ],
+  "p1/Ahi. Non è rotto. Credo. Mi aiuti a tirarmi su?": [
+   [
+    "incontri-marta-1",
+    25.26,
+    3.375
+   ]
+  ],
+  "p1/Lo sci è andato a sinistra. Io no.": [
+   [
+    "incontri-marta-1",
+    28.735,
+    1.975
+   ]
+  ],
+  "p1/Oplà. Grazie. Tu ti fermi, gli altri mi schivavano.": [
+   [
+    "incontri-marta-1",
+    30.81,
+    3.695
+   ]
+  ],
+  "p1/Regola della pista: chi vede uno a terra si ferma. Sempre.": [
+   [
+    "incontri-marta-2",
+    0.0,
+    2.615
+   ]
+  ],
+  "p1/Certo. Vai. Io resto qui a fare la bandierina.": [
+   [
+    "incontri-marta-2",
+    2.715,
+    3.355
+   ]
+  ],
+  "p1/Tranquillo, c’è posto. Un metro di qua, uno di là.": [
+   [
+    "incontri-marta-2",
+    6.17,
+    2.985
+   ]
+  ],
+  "p1/Sto aspettando gli altri. Da stamattina.": [
+   [
+    "incontri-marta-2",
+    9.255,
+    2.635
+   ]
+  ],
+  "p1/Dici? …Dietro il dosso non mi vede nessuno. Hai ragione.": [
+   [
+    "incontri-marta-2",
+    11.99,
+    3.355
+   ]
+  ],
+  "p1/Mi fermo a bordo. Promesso.": [
+   [
+    "incontri-marta-2",
+    15.445,
+    1.755
+   ]
+  ],
+  "p1/Tu! Tu sei uguale a… a uno. Uno uguale a te.": [
+   [
+    "incontri-marta-2",
+    17.3,
+    3.545
+   ]
+  ],
+  "p1/La montagna gira. Diglielo tu di stare ferma.": [
+   [
+    "incontri-marta-2",
+    20.945,
+    3.275
+   ]
+  ],
+  "p1/Alla neve! E a chi la… la… stende!": [
+   [
+    "incontri-marta-2",
+    24.32,
+    3.045
+   ]
+  ],
+  "p1/Hai ragione. Scendo in cabina. La cabina non beve.": [
+   [
+    "incontri-marta-2",
+    27.465,
+    3.425
+   ]
+  ],
+  "p1/Servus! Schöner Tag, oder?": [
+   [
+    "incontri-marta-2",
+    30.99,
+    1.565
+   ]
+  ],
+  "p1/Super! Schöner Schnee, schöne Leute, schreckliche Handschuhe.": [
+   [
+    "incontri-marta-2",
+    32.655,
+    3.615
+   ]
+  ],
+  "p1/Anche italiano, certo. Qui parliamo tutto, piano.": [
+   [
+    "incontri-marta-3",
+    0.0,
+    3.495
+   ]
+  ],
+  "p1/Kante vuol dire spigolo. Adesso sai già metà del tedesco.": [
+   [
+    "incontri-marta-3",
+    3.595,
+    3.395
+   ]
+  ],
+  "p1/Fino al rifugio. Chi arriva dopo paga.": [
+   [
+    "incontri-marta-3",
+    7.09,
+    2.695
+   ]
+  ],
+  "p1/Hai gli sci belli. Vediamo se sono anche veloci?": [
+   [
+    "incontri-marta-3",
+    9.885,
+    2.895
+   ]
+  ],
+  "p1/Saggio. Ho il cioccolato nelle gambe, oggi.": [
+   [
+    "incontri-marta-3",
+    12.88,
+    2.895
+   ]
+  ],
+  "p1/Ma tu… ti cercano i carabinieri! C’è pure la foto. Venuta male.": [
+   [
+    "incontri-marta-3",
+    15.875,
+    4.735
+   ]
+  ],
+  "p1/Io? Mai visto nessuno. Nemmeno me.": [
+   [
+    "incontri-marta-3",
+    20.71,
+    2.505
+   ]
+  ],
+  "p1/Certo. Era uno coi tuoi stessi sci.": [
+   [
+    "incontri-marta-3",
+    23.315,
+    2.935
+   ]
+  ],
+  "p1/Guarda chi c’è! Quello che si ferma!": [
+   [
+    "incontri-marta-3",
+    26.35,
+    2.735
+   ]
+  ],
+  "p1/Ciao! Oggi le gambe funzionano, grazie a te.": [
+   [
+    "incontri-marta-3",
+    29.185,
+    3.395
+   ]
+  ],
+  "p1/Ti riconosco dalle curve. Meno male.": [
+   [
+    "incontri-marta-3",
+    32.68,
+    2.465
+   ]
+  ],
+  "p1/Ho una barretta in più. Tieni.": [
+   [
+    "incontri-marta-3",
+    35.245,
+    1.925
+   ]
+  ],
+  "p1/Tu. Mi hai lasciato seduto nella neve.": [
+   [
+    "incontri-marta-4",
+    0.0,
+    2.805
+   ]
+  ],
+  "p1/Tu. Ho ancora il livido a forma di te.": [
+   [
+    "incontri-marta-4",
+    2.905,
+    2.615
+   ]
+  ],
+  "p1/Tu. Di nuovo.": [
+   [
+    "incontri-marta-4",
+    5.62,
+    1.585
+   ]
+  ],
+  "p1/Ehi! Ma guardi dove vai?": [
+   [
+    "incontri-marta-4",
+    7.305,
+    1.735
+   ]
+  ],
+  "p1/Io ero FERMO. Fermo!": [
+   [
+    "incontri-marta-4",
+    9.14,
+    1.405
+   ]
+  ],
+  "p1/La pista è larga quaranta metri. Quaranta!": [
+   [
+    "incontri-marta-4",
+    10.645,
+    2.535
+   ]
+  ],
+  "p1/E non mi spingere! Cioè, spingo io!": [
+   [
+    "incontri-marta-4",
+    13.28,
+    2.535
+   ]
+  ],
+  "p1/Dillo ancora! Dillo più vicino!": [
+   [
+    "incontri-marta-4",
+    15.915,
+    2.525
+   ]
+  ],
+  "p1/Lo vuoi vedere il mio skipass? È VALIDO!": [
+   [
+    "incontri-marta-4",
+    18.54,
+    2.765
+   ]
+  ],
+  "p1/Scusa, dice. SCUSA. Va bene. Quasi.": [
+   [
+    "incontri-marta-4",
+    21.405,
+    2.095
+   ]
+  ],
+  "p1/Mh. Dillo guardandomi. Ho gli occhiali, si vede poco.": [
+   [
+    "incontri-marta-4",
+    23.6,
+    3.525
+   ]
+  ],
+  "p1/Ti fa ridere? A ME non fa ridere!": [
+   [
+    "incontri-marta-4",
+    27.225,
+    1.965
+   ]
+  ],
+  "p1/COSA hai detto?": [
+   [
+    "incontri-marta-5",
+    0.0,
+    0.945
+   ]
+  ],
+  "p1/Levati TU! Io ho pagato!": [
+   [
+    "incontri-marta-5",
+    1.045,
+    2.135
+   ]
+  ],
+  "p1/Non parla. Fantastico. Uno che non parla.": [
+   [
+    "incontri-marta-5",
+    3.28,
+    1.775
+   ]
+  ],
+  "p1/Basta! Tienimi i bastoni!": [
+   [
+    "incontri-marta-5",
+    5.155,
+    2.485
+   ]
+  ],
+  "p1/Ah! In piena fronte! Uno a zero!": [
+   [
+    "incontri-marta-5",
+    7.74,
+    2.505
+   ]
+  ],
+  "p1/…Ho la neve anche nei pensieri. Pari, va bene?": [
+   [
+    "incontri-marta-5",
+    10.345,
+    2.555
+   ]
+  ],
+  "p1/Ecco. Adesso siamo pari.": [
+   [
+    "incontri-marta-5",
+    13.0,
+    1.735
+   ]
+  ],
+  "p1/…Hai ragione. Sto litigando con dei guanti a muffola.": [
+   [
+    "incontri-marta-5",
+    14.835,
+    3.535
+   ]
+  ],
+  "p1/I bastoni li raccolgo io.": [
+   [
+    "incontri-marta-5",
+    18.47,
+    1.505
+   ]
+  ],
+  "p1/Però… ho fatto due giri. In aria. Due!": [
+   [
+    "incontri-marta-5",
+    20.075,
+    2.575
+   ]
+  ],
+  "p1/Va bene, va bene. Succede. Buona neve.": [
+   [
+    "incontri-marta-5",
+    22.75,
+    2.135
+   ]
+  ],
+  "p1/Accettata. La prossima volta passa largo.": [
+   [
+    "incontri-marta-5",
+    24.985,
+    3.255
+   ]
   ]
  },
  "coppie": {
@@ -7268,5 +8220,106 @@
    "FF",
    "FF"
   ]
+ },
+ "sottotitoli": {
+  "p0/Scusa, sono maestro anche in ferie. Posso?": "Anche in ferie faccio il maestro. Posso?",
+  "p0/Ginocchia verso la montagna, spalle verso valle. Provaci!": "Dai, prova! Ginocchia a monte e spalle a valle.",
+  "p0/Aspetta il binario. Quando lo senti, non toccare niente.": "Aspetta di sentire il binario. Ecco, ora resta così.",
+  "p0/Al… telefono? Mio figlio ci guarda i gattini.": "Col telefono? Mio figlio ci guarda i gattini!",
+  "p0/Bella caduta! Avevi anche preparato la musica?": "Ah, che volo! Ci mancava solo la musica!",
+  "p0/Nove, dai. Hai perso mezzo punto col berretto.": "Ti do nove. Mezzo punto in meno per il berretto.",
+  "p0/Va bene. E lascia spazio quando superi: non ha gli occhi dietro nessuno.": "Quando sorpassi lascia spazio, eh? Mica ho gli occhi dietro.",
+  "p0/Apprezzo. Chi sta sotto ha sempre la precedenza.": "Grazie. Chi sta sotto ha la precedenza, ricorda.",
+  "p0/Scusa, sei di qui? Io non sono più di nessun posto.": "Scusa, sei di qui? Io non so più nemmeno dove sono.",
+  "p0/La cartina dice che sono in un lago.": "Qui sulla cartina… sarei in mezzo a un lago.",
+  "p0/Di là? Dall’altra parte! La tenevo al contrario.": "Di là? Ah, cavolo! Avevo la cartina al contrario.",
+  "p0/Ahi. Non è rotto. Credo. Mi aiuti a tirarmi su?": "Ahia! Non è rotto, credo. Mi dai una mano?",
+  "p0/Oplà. Grazie. Tu ti fermi, gli altri mi schivavano.": "Oplà! Oh, grazie. Gli altri facevano slalom intorno a me.",
+  "p0/Regola della pista: chi vede uno a terra si ferma. Sempre.": "Se vedi qualcuno a terra, ti fermi. Sempre.",
+  "p0/Certo. Vai. Io resto qui a fare la bandierina.": "Vai, vai. Tanto qui mi scambiano per una bandierina.",
+  "p0/Tranquillo, c’è posto. Un metro di qua, uno di là.": "Guarda che c’è posto. Un metro qui, un metro là.",
+  "p0/Dici? …Dietro il dosso non mi vede nessuno. Hai ragione.": "Dici? Ah, dietro il dosso non mi vedono. Hai ragione.",
+  "p0/Tu! Tu sei uguale a… a uno. Uno uguale a te.": "Sai che sei uguale a… a uno? Uno uguale a te!",
+  "p0/La montagna gira. Diglielo tu di stare ferma.": "Gira la montagna! Dille un po’ di stare ferma.",
+  "p0/Alla neve! E a chi la… la… stende!": "Alla neve! E a chi la… chi la stende!",
+  "p0/Hai ragione. Scendo in cabina. La cabina non beve.": "Hai ragione. Scendo in cabina. Lei mica ha bevuto.",
+  "p0/Anche italiano, certo. Qui parliamo tutto, piano.": "Italiano? Certo! Qui parliamo un po’ di tutto.",
+  "p0/Kante vuol dire spigolo. Adesso sai già metà del tedesco.": "Kante vuol dire spigolo. E sai già mezzo tedesco!",
+  "p0/Hai gli sci belli. Vediamo se sono anche veloci?": "Belli gli sci! Vediamo se vanno anche forte?",
+  "p0/Saggio. Ho il cioccolato nelle gambe, oggi.": "Fai bene. Oggi ho il cioccolato nelle gambe.",
+  "p0/Ma tu… ti cercano i carabinieri! C’è pure la foto. Venuta male.": "Ma cercano te i carabinieri? C’è la tua foto! Venuta male, però.",
+  "p0/Io? Mai visto nessuno. Nemmeno me.": "Io? Mai visto nessuno. Neanche me.",
+  "p0/Certo. Era uno coi tuoi stessi sci.": "Certo, certo. Era uno coi tuoi stessi sci.",
+  "p0/Guarda chi c’è! Quello che si ferma!": "Oh, guarda chi c’è! Una persona che si ferma!",
+  "p0/Tu. Mi hai lasciato seduto nella neve.": "Ah, tu! Mi hai lasciato lì, nella neve.",
+  "p0/Tu. Ho ancora il livido a forma di te.": "Tu! Ho ancora un livido a forma di te!",
+  "p0/Tu. Di nuovo.": "Ah, di nuovo tu.",
+  "p0/Io ero FERMO. Fermo!": "Io ero fermo! Fermo!",
+  "p0/La pista è larga quaranta metri. Quaranta!": "Quaranta metri di pista, e mi vieni addosso?",
+  "p0/E non mi spingere! Cioè, spingo io!": "Oh, non spingere! Aspetta, sto spingendo io.",
+  "p0/Dillo ancora! Dillo più vicino!": "Ripetilo un po’! Dai, vieni più vicino!",
+  "p0/Lo vuoi vedere il mio skipass? È VALIDO!": "Vuoi vedere il mio abbonamento? È valido!",
+  "p0/Scusa, dice. SCUSA. Va bene. Quasi.": "Scusa, dice. Va bene… quasi.",
+  "p0/Mh. Dillo guardandomi. Ho gli occhiali, si vede poco.": "Dillo guardandomi in faccia! Sì, lo so, ho gli occhiali.",
+  "p0/Ti fa ridere? A ME non fa ridere!": "A te fa ridere? A me, per niente!",
+  "p0/COSA hai detto?": "Che cosa hai detto?",
+  "p0/Levati TU! Io ho pagato!": "Spostati tu! Ho pagato anch’io!",
+  "p0/Non parla. Fantastico. Uno che non parla.": "Niente. Muto. Perfetto!",
+  "p0/Basta! Tienimi i bastoni!": "Basta, oh! Prendi questi bastoni!",
+  "p0/…Ho la neve anche nei pensieri. Pari, va bene?": "Ho neve pure nei pensieri. Pari, va bene?",
+  "p0/…Hai ragione. Sto litigando con dei guanti a muffola.": "Hai ragione. Ma guarda se devo litigare con le muffole.",
+  "p0/Però… ho fatto due giri. In aria. Due!": "Però hai visto? Due giri in aria! Due!",
+  "p0/Va bene, va bene. Succede. Buona neve.": "Va bene dai, capita. Buona neve!",
+  "p0/Accettata. La prossima volta passa largo.": "Scuse accettate. La prossima volta passa largo.",
+  "p1/Scusa, sono maestro anche in ferie. Posso?": "Anche in ferie faccio la maestra. Posso?",
+  "p1/Aspetta il binario. Quando lo senti, non toccare niente.": "Aspetta di sentire il binario. Ecco, ora resta così.",
+  "p1/Al… telefono? Mio figlio ci guarda i gattini.": "Col telefono? Mio figlio ci guarda i gattini!",
+  "p1/Bella caduta! Avevi anche preparato la musica?": "Che volo! Avevi preparato anche la musica?",
+  "p1/Nove, dai. Hai perso mezzo punto col berretto.": "Ti do nove. Mezzo punto in meno per il berretto.",
+  "p1/Io? Io cado solo da fermo. È una specialità.": "Io? Io cado solo da ferma. È una specialità.",
+  "p1/Va bene. E lascia spazio quando superi: non ha gli occhi dietro nessuno.": "Quando sorpassi lascia spazio, eh? Mica ho gli occhi dietro.",
+  "p1/Apprezzo. Chi sta sotto ha sempre la precedenza.": "Grazie. Chi sta sotto ha la precedenza, ricorda.",
+  "p1/Scusa, sei di qui? Io non sono più di nessun posto.": "Scusa, sei di qui? Io non so più nemmeno dove sono.",
+  "p1/La cartina dice che sono in un lago.": "Qui sulla cartina… sarei in mezzo a un lago.",
+  "p1/Di là? Dall’altra parte! La tenevo al contrario.": "Di là? Ah, cavolo! Avevo la cartina al contrario.",
+  "p1/Ahi. Non è rotto. Credo. Mi aiuti a tirarmi su?": "Ahia! Non è rotto, credo. Mi dai una mano?",
+  "p1/Oplà. Grazie. Tu ti fermi, gli altri mi schivavano.": "Oplà! Grazie, eh. Mi usavano come un paletto!",
+  "p1/Regola della pista: chi vede uno a terra si ferma. Sempre.": "Se vedi qualcuno a terra, ti fermi. Sempre.",
+  "p1/Certo. Vai. Io resto qui a fare la bandierina.": "Va bene, vai pure. Io resto qui a fare la bandierina.",
+  "p1/Tranquillo, c’è posto. Un metro di qua, uno di là.": "Guarda che c’è posto. Un metro qui, un metro là.",
+  "p1/Dici? …Dietro il dosso non mi vede nessuno. Hai ragione.": "Dici? Ah, dietro il dosso non mi vedono. Hai ragione.",
+  "p1/Tu! Tu sei uguale a… a uno. Uno uguale a te.": "Sai che sei uguale a… a uno? Uno uguale a te!",
+  "p1/La montagna gira. Diglielo tu di stare ferma.": "Gira la montagna! Dille un po’ di stare ferma.",
+  "p1/Alla neve! E a chi la… la… stende!": "Alla neve! E a chi la… chi la stende!",
+  "p1/Hai ragione. Scendo in cabina. La cabina non beve.": "Hai ragione. Scendo in cabina. Lei mica ha bevuto.",
+  "p1/Anche italiano, certo. Qui parliamo tutto, piano.": "Italiano? Certo! Qui parliamo un po’ di tutto.",
+  "p1/Kante vuol dire spigolo. Adesso sai già metà del tedesco.": "Kante vuol dire spigolo. E sai già mezzo tedesco!",
+  "p1/Hai gli sci belli. Vediamo se sono anche veloci?": "Belli gli sci! Vediamo se vanno anche forte?",
+  "p1/Saggio. Ho il cioccolato nelle gambe, oggi.": "Fai bene. Oggi ho il cioccolato nelle gambe.",
+  "p1/Ma tu… ti cercano i carabinieri! C’è pure la foto. Venuta male.": "Ma cercano te i carabinieri? C’è la tua foto! Venuta male, però.",
+  "p1/Io? Mai visto nessuno. Nemmeno me.": "Io? Mai visto nessuno. Neanche me.",
+  "p1/Certo. Era uno coi tuoi stessi sci.": "Certo, certo. Era uno coi tuoi stessi sci.",
+  "p1/Guarda chi c’è! Quello che si ferma!": "Ma guarda chi c’è! Qualcuno che si ferma!",
+  "p1/Tu. Mi hai lasciato seduto nella neve.": "Ah, tu! Mi hai lasciato lì, nella neve.",
+  "p1/Tu. Ho ancora il livido a forma di te.": "Tu! Ho ancora un livido a forma di te!",
+  "p1/Tu. Di nuovo.": "Ancora tu? Ma mi segui?",
+  "p1/Io ero FERMO. Fermo!": "Io ero ferma! Ferma!",
+  "p1/La pista è larga quaranta metri. Quaranta!": "Quaranta metri di pista, e mi vieni addosso?",
+  "p1/E non mi spingere! Cioè, spingo io!": "Piano, non spingere! Ah, no. Sono io.",
+  "p1/Dillo ancora! Dillo più vicino!": "Ripetilo un po’! Dai, vieni più vicino!",
+  "p1/Lo vuoi vedere il mio skipass? È VALIDO!": "Guarda qua! Questo abbonamento è valido!",
+  "p1/Scusa, dice. SCUSA. Va bene. Quasi.": "Scusa, dice. Va bene… quasi.",
+  "p1/Mh. Dillo guardandomi. Ho gli occhiali, si vede poco.": "Guardami quando lo dici! Sì, lo so, ho gli occhiali.",
+  "p1/Ti fa ridere? A ME non fa ridere!": "A te fa ridere? A me, per niente!",
+  "p1/COSA hai detto?": "Che cosa hai detto?",
+  "p1/Levati TU! Io ho pagato!": "Spostati! Ho pagato anch’io, sai?",
+  "p1/Non parla. Fantastico. Uno che non parla.": "Niente. Muto. Perfetto!",
+  "p1/Basta! Tienimi i bastoni!": "Adesso basta! Tienimi i bastoni.",
+  "p1/Ah! In piena fronte! Uno a zero!": "Presa! Dritta in fronte, uno a zero!",
+  "p1/…Ho la neve anche nei pensieri. Pari, va bene?": "Ho neve pure nei pensieri. Pari, va bene?",
+  "p1/…Hai ragione. Sto litigando con dei guanti a muffola.": "Hai ragione. Ma guarda se devo litigare con le muffole.",
+  "p1/Però… ho fatto due giri. In aria. Due!": "Però hai visto? Due giri in aria! Due!",
+  "p1/Va bene, va bene. Succede. Buona neve.": "Va bene dai, capita. Buona neve!",
+  "p1/Accettata. La prossima volta passa largo.": "Scuse accettate. La prossima volta passa largo."
  }
 }

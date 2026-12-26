@@ -128,7 +128,7 @@ export class Attore {
   }
   faccia(dt, C, parla) {
     const v = this.viso, U = C.umore, M = MOSSE, W = [0, 0, 0, 0, 0, 0, 0, 0, 0]
-    if (parla) { const T = C.detto, audio = labbra(T), fase = audio?.fase ?? T.t / (T.dura - 0.35), i = Math.min(T.testo.length - 1, fase * T.testo.length | 0), q = BOCCHE[T.testo[i]?.toLowerCase()] ?? CHIUSA, forte = 0.85 + 0.5 * U.rabbia; W[M.apri] = (audio ? (0.32 + q[0] * 0.65) * audio.apertura : q[0]) * forte; W[M.stretta] = q[1] * 0.85 * (audio?.apertura ?? 1); W[M.sorriso] = q[2] * 0.5 }
+    if (parla) { const T = C.detto, audio = labbra(T), fase = audio?.fase ?? T.t / (T.dura - 0.35), testo = audio?.pronunciato ?? T.testo, i = Math.min(testo.length - 1, fase * testo.length | 0), q = BOCCHE[testo[i]?.toLowerCase()] ?? CHIUSA, forte = 0.85 + 0.5 * U.rabbia; W[M.apri] = (audio ? (0.32 + q[0] * 0.65) * audio.apertura : q[0]) * forte; W[M.stretta] = q[1] * 0.85 * (audio?.apertura ?? 1); W[M.sorriso] = q[2] * 0.5 }
     if (C.gesto?.nome === 'ride') { W[M.apri] = 0.35 + 0.15 * Math.sin(this.t * 17); W[M.sorriso] = 1 }
     W[M.sorriso] += U.sorriso * 0.85; W[M.broncio] = Math.max(U.triste * 0.9, U.rabbia * 0.75) * (parla ? 0.5 : 1); W[M.rabbia] = U.rabbia; W[M.sopracciglia] = U.stupore + U.triste * 0.35 + (parla ? 0.35 * Math.max(0, Math.sin(this.t * 2.3)) : 0); W[M.apri] += U.stupore * (parla ? 0 : 0.3)
     this.batte -= dt; if (this.batte < -0.13) this.batte = 1.4 + caso(this.t) * 3.6

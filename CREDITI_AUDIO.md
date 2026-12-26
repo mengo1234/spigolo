@@ -98,6 +98,18 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | tenuta-0.ogg, tenuta-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Posizione mantenuta in secondi, 0–10 |
 | tenuta-1.ogg, tenuta-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Posizione mantenuta in secondi, 11–20 |
 | giudizio.ogg, giudizio.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Commenti a fine lezione |
+| incontri-luca-0.ogg, incontri-luca-0.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, incontri e litigi |
+| incontri-luca-1.ogg, incontri-luca-1.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, incontri e litigi |
+| incontri-luca-2.ogg, incontri-luca-2.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, incontri e litigi |
+| incontri-luca-3.ogg, incontri-luca-3.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, incontri e litigi |
+| incontri-luca-4.ogg, incontri-luca-4.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, incontri e litigi |
+| incontri-luca-5.ogg, incontri-luca-5.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, incontri e litigi |
+| incontri-marta-0.ogg, incontri-marta-0.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, incontri e litigi |
+| incontri-marta-1.ogg, incontri-marta-1.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, incontri e litigi |
+| incontri-marta-2.ogg, incontri-marta-2.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, incontri e litigi |
+| incontri-marta-3.ogg, incontri-marta-3.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, incontri e litigi |
+| incontri-marta-4.ogg, incontri-marta-4.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, incontri e litigi |
+| incontri-marta-5.ogg, incontri-marta-5.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, incontri e litigi |
 
 Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
 

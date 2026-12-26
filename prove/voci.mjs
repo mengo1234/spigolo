@@ -399,7 +399,7 @@ assert.ok(!attiva.banca.fisse.has('podio'))
 await attiva.banca.carica('podio')
 const arrivo = attiva.di('Oro, nuovo record. Alza una mano per rifarla')
 const finale = partite.slice(-3)
-for(const [i,s] of finale.entries()) if(i) assert.equal(s.t,finale[i-1].t+finale[i-1].durata+.075)
+for(const [i,s] of finale.entries()) if(i) assert.ok(Math.abs(s.t-finale[i-1].t-finale[i-1].durata-.075)<1e-9)
 finale.at(-1).onended()
 await arrivo
 let riattiva
@@ -429,3 +429,48 @@ for (let i=0;i<=100;i++) for (const frase of chiusure) {
 assert.deepEqual(segmenti('Voto 101. '+chiusure[1]),[])
 assert.deepEqual(segmenti('Voto 18. toString'),[])
 ok('Voti da zero a cento, tutti i difetti e tempi da zero a venti secondi')
+
+const { Comparsa } = await import('../src/comparse.js')
+const { Dialogo } = await import('../src/dialogo.js')
+const { PASSANTI } = await import('../src/personaggi.js')
+const { TIPI } = await import('../src/incontri.js')
+const incontro = new Voce(suono)
+const interpreti = PASSANTI.filter(p=>indice.frasi[p.id+'/Io ero FERMO. Fermo!'])
+assert.ok(interpreti.length)
+const primaIncontro = dette.length
+for(const chi of interpreti) {
+  const C = new Comparsa(chi)
+  const parti = copione.filter(r=>r.pacco.startsWith('incontri-'+chi.nome.toLowerCase()+'-'))
+  assert.equal(parti.length,68)
+  for(const r of parti) {
+    assert.ok(r.chiave.startsWith(chi.id+'/'))
+    incontro.banca.pronte.set(r.pacco,{sampleRate:24000,getChannelData:()=>dati})
+  }
+  const copioneDE = TIPI.tedesco.copione.filter(b=>Array.isArray(b))
+  const D = new Dialogo([['p','Io ero FERMO. Fermo!'], ...copioneDE],{persone:{p:C}})
+  while(D.riga){
+    const r=D.riga, testo=r.suona.replace(/[«»“”]/g,'')
+    const presa=parti.find(t=>t.chiave===chi.id+'/'+testo)
+    assert.ok(presa,testo)
+    const sottotitolo=incontro.sottotitolo(chi.id,r)
+    assert.equal(sottotitolo,r.voce.lingua==='de'?r.testo:presa.testo)
+    if(testo.startsWith('Io ero'))assert.equal(sottotitolo,chi.donna?'Io ero ferma! Ferma!':'Io ero fermo! Fermo!')
+    const fine=incontro.di(testo,{...r.voce,interprete:chi.id,detto:C.detto})
+    assert.equal(partite.at(-1).buffer,incontro.banca.pronte.get(presa.pacco))
+    assert.equal(labbra(C.detto).pronunciato,presa.testo)
+    partite.at(-1).onended()
+    await fine
+    assert.equal(labbra(C.detto),null)
+    D.avanti()
+  }
+}
+incontro.banca.pronte.clear()
+let rifiuta
+incontro.banca.carica=()=>new Promise((_,no)=>{rifiuta=no})
+const tardi=incontro.di('Io ero FERMO. Fermo!',{interprete:interpreti[0].id})
+incontro.zitto()
+rifiuta(new Error('rete persa'))
+await tardi
+await new Promise(r=>setImmediate(r))
+assert.equal(dette.length,primaIncontro)
+ok(interpreti.length+' passanti, genere, battute in tedesco, sottotitoli, labbra e annullamento senza sintesi tardiva')

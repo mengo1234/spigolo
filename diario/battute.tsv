@@ -1369,5 +1369,141 @@ maestro	guida	Da migliorare per prima cosa: giri con le spalle.	registrato	Prima
 maestro	guida	Da migliorare per prima cosa: mani basse.	registrato	Porta le mani più in alto, qui davanti.	prove/testi-voce.json
 maestro	guida	Da migliorare per prima cosa: ginocchia che cedono verso l’interno.	registrato	Le ginocchia tendono a chiudersi. Tienile in linea coi piedi.	prove/testi-voce.json
 maestro	guida	Da migliorare per prima cosa: piedi troppo vicini.	registrato	Allarga un po’ i piedi. Sono troppo vicini.	prove/testi-voce.json
+luca	saluta	p0/Ti ho visto scendere. Posso dirti una cosa?	registrato	Ti ho visto scendere. Posso dirti una cosa?	prove/testi-voce.json
+luca	saluta	p0/Scusa, sono maestro anche in ferie. Posso?	registrato	Anche in ferie faccio il maestro. Posso?	prove/testi-voce.json
+luca	felice	p0/Ginocchia verso la montagna, spalle verso valle. Provaci!	registrato	Dai, prova! Ginocchia a monte e spalle a valle.	prove/testi-voce.json
+luca	felice	p0/Aspetta il binario. Quando lo senti, non toccare niente.	registrato	Aspetta di sentire il binario. Ecco, ora resta così.	prove/testi-voce.json
+luca	sornione	p0/Giusto. In ferie bisogna riposare.	registrato	Giusto. In ferie bisogna riposare.	prove/testi-voce.json
+luca	stupito	p0/Al… telefono? Mio figlio ci guarda i gattini.	registrato	Col telefono? Mio figlio ci guarda i gattini!	prove/testi-voce.json
+luca	felice	p0/Si vede. Hai due binari al posto degli sci.	registrato	Si vede. Hai due binari al posto degli sci.	prove/testi-voce.json
+luca	felice	p0/Bella caduta! Avevi anche preparato la musica?	registrato	Ah, che volo! Ci mancava solo la musica!	prove/testi-voce.json
+luca	felice	p0/Nove, dai. Hai perso mezzo punto col berretto.	registrato	Ti do nove. Mezzo punto in meno per il berretto.	prove/testi-voce.json
+luca	sornione	p0/Io? Io cado solo da fermo. È una specialità.	registrato	Io? Io cado solo da fermo. È una specialità.	prove/testi-voce.json
+luca	spiega	p0/Va bene. E lascia spazio quando superi: non ha gli occhi dietro nessuno.	registrato	Quando sorpassi lascia spazio, eh? Mica ho gli occhi dietro.	prove/testi-voce.json
+luca	spiega	p0/Apprezzo. Chi sta sotto ha sempre la precedenza.	registrato	Grazie. Chi sta sotto ha la precedenza, ricorda.	prove/testi-voce.json
+luca	preoccupato	p0/Scusa, sei di qui? Io non sono più di nessun posto.	registrato	Scusa, sei di qui? Io non so più nemmeno dove sono.	prove/testi-voce.json
+luca	preoccupato	p0/La cartina dice che sono in un lago.	registrato	Qui sulla cartina… sarei in mezzo a un lago.	prove/testi-voce.json
+luca	felice	p0/Di là? Dall’altra parte! La tenevo al contrario.	registrato	Di là? Ah, cavolo! Avevo la cartina al contrario.	prove/testi-voce.json
+luca	felice	p0/Tieni, per un caffè. E grazie!	registrato	Tieni, per un caffè. E grazie!	prove/testi-voce.json
+luca	sornione	p0/Siamo in due. Fa quasi compagnia.	registrato	Siamo in due. Fa quasi compagnia.	prove/testi-voce.json
+luca	triste	p0/Ahi. Non è rotto. Credo. Mi aiuti a tirarmi su?	registrato	Ahia! Non è rotto, credo. Mi dai una mano?	prove/testi-voce.json
+luca	triste	p0/Lo sci è andato a sinistra. Io no.	registrato	Lo sci è andato a sinistra. Io no.	prove/testi-voce.json
+luca	felice	p0/Oplà. Grazie. Tu ti fermi, gli altri mi schivavano.	registrato	Oplà! Oh, grazie. Gli altri facevano slalom intorno a me.	prove/testi-voce.json
+luca	dito	p0/Regola della pista: chi vede uno a terra si ferma. Sempre.	registrato	Se vedi qualcuno a terra, ti fermi. Sempre.	prove/testi-voce.json
+luca	arrabbiato	p0/Certo. Vai. Io resto qui a fare la bandierina.	registrato	Vai, vai. Tanto qui mi scambiano per una bandierina.	prove/testi-voce.json
+luca	sornione	p0/Tranquillo, c’è posto. Un metro di qua, uno di là.	registrato	Guarda che c’è posto. Un metro qui, un metro là.	prove/testi-voce.json
+luca	sornione	p0/Sto aspettando gli altri. Da stamattina.	registrato	Sto aspettando gli altri. Da stamattina.	prove/testi-voce.json
+luca	stupito	p0/Dici? …Dietro il dosso non mi vede nessuno. Hai ragione.	registrato	Dici? Ah, dietro il dosso non mi vedono. Hai ragione.	prove/testi-voce.json
+luca	felice	p0/Mi fermo a bordo. Promesso.	registrato	Mi fermo a bordo. Promesso.	prove/testi-voce.json
+luca	felice	p0/Tu! Tu sei uguale a… a uno. Uno uguale a te.	registrato	Sai che sei uguale a… a uno? Uno uguale a te!	prove/testi-voce.json
+luca	felice	p0/La montagna gira. Diglielo tu di stare ferma.	registrato	Gira la montagna! Dille un po’ di stare ferma.	prove/testi-voce.json
+luca	felice	p0/Alla neve! E a chi la… la… stende!	registrato	Alla neve! E a chi la… chi la stende!	prove/testi-voce.json
+luca	triste	p0/Hai ragione. Scendo in cabina. La cabina non beve.	registrato	Hai ragione. Scendo in cabina. Lei mica ha bevuto.	prove/testi-voce.json
+luca	felice	p0/Servus! Schöner Tag, oder?	registrato	Servus! Schöner Tag, oder?	prove/testi-voce.json
+luca	felice	p0/Super! Schöner Schnee, schöne Leute, schreckliche Handschuhe.	registrato	Super! Schöner Schnee, schöne Leute, schreckliche Handschuhe.	prove/testi-voce.json
+luca	felice	p0/Anche italiano, certo. Qui parliamo tutto, piano.	registrato	Italiano? Certo! Qui parliamo un po’ di tutto.	prove/testi-voce.json
+luca	sornione	p0/Kante vuol dire spigolo. Adesso sai già metà del tedesco.	registrato	Kante vuol dire spigolo. E sai già mezzo tedesco!	prove/testi-voce.json
+luca	sornione	p0/Fino al rifugio. Chi arriva dopo paga.	registrato	Fino al rifugio. Chi arriva dopo paga.	prove/testi-voce.json
+luca	sornione	p0/Hai gli sci belli. Vediamo se sono anche veloci?	registrato	Belli gli sci! Vediamo se vanno anche forte?	prove/testi-voce.json
+luca	felice	p0/Saggio. Ho il cioccolato nelle gambe, oggi.	registrato	Fai bene. Oggi ho il cioccolato nelle gambe.	prove/testi-voce.json
+luca	stupito	p0/Ma tu… ti cercano i carabinieri! C’è pure la foto. Venuta male.	registrato	Ma cercano te i carabinieri? C’è la tua foto! Venuta male, però.	prove/testi-voce.json
+luca	preoccupato	p0/Io? Mai visto nessuno. Nemmeno me.	registrato	Io? Mai visto nessuno. Neanche me.	prove/testi-voce.json
+luca	sornione	p0/Certo. Era uno coi tuoi stessi sci.	registrato	Certo, certo. Era uno coi tuoi stessi sci.	prove/testi-voce.json
+luca	felice	p0/Guarda chi c’è! Quello che si ferma!	registrato	Oh, guarda chi c’è! Una persona che si ferma!	prove/testi-voce.json
+luca	felice	p0/Ciao! Oggi le gambe funzionano, grazie a te.	registrato	Ciao! Oggi le gambe funzionano, grazie a te.	prove/testi-voce.json
+luca	felice	p0/Ti riconosco dalle curve. Meno male.	registrato	Ti riconosco dalle curve. Meno male.	prove/testi-voce.json
+luca	felice	p0/Ho una barretta in più. Tieni.	registrato	Ho una barretta in più. Tieni.	prove/testi-voce.json
+luca	arrabbiato	p0/Tu. Mi hai lasciato seduto nella neve.	registrato	Ah, tu! Mi hai lasciato lì, nella neve.	prove/testi-voce.json
+luca	arrabbiato	p0/Tu. Ho ancora il livido a forma di te.	registrato	Tu! Ho ancora un livido a forma di te!	prove/testi-voce.json
+luca	arrabbiato	p0/Tu. Di nuovo.	registrato	Ah, di nuovo tu.	prove/testi-voce.json
+luca	arrabbiato	p0/Ehi! Ma guardi dove vai?	registrato	Ehi! Ma guardi dove vai?	prove/testi-voce.json
+luca	arrabbiato	p0/Io ero FERMO. Fermo!	registrato	Io ero fermo! Fermo!	prove/testi-voce.json
+luca	arrabbiato	p0/La pista è larga quaranta metri. Quaranta!	registrato	Quaranta metri di pista, e mi vieni addosso?	prove/testi-voce.json
+luca	arrabbiato	p0/E non mi spingere! Cioè, spingo io!	registrato	Oh, non spingere! Aspetta, sto spingendo io.	prove/testi-voce.json
+luca	arrabbiato	p0/Dillo ancora! Dillo più vicino!	registrato	Ripetilo un po’! Dai, vieni più vicino!	prove/testi-voce.json
+luca	arrabbiato	p0/Lo vuoi vedere il mio skipass? È VALIDO!	registrato	Vuoi vedere il mio abbonamento? È valido!	prove/testi-voce.json
+luca	seccato	p0/Scusa, dice. SCUSA. Va bene. Quasi.	registrato	Scusa, dice. Va bene… quasi.	prove/testi-voce.json
+luca	seccato	p0/Mh. Dillo guardandomi. Ho gli occhiali, si vede poco.	registrato	Dillo guardandomi in faccia! Sì, lo so, ho gli occhiali.	prove/testi-voce.json
+luca	arrabbiato	p0/Ti fa ridere? A ME non fa ridere!	registrato	A te fa ridere? A me, per niente!	prove/testi-voce.json
+luca	arrabbiato	p0/COSA hai detto?	registrato	Che cosa hai detto?	prove/testi-voce.json
+luca	arrabbiato	p0/Levati TU! Io ho pagato!	registrato	Spostati tu! Ho pagato anch’io!	prove/testi-voce.json
+luca	seccato	p0/Non parla. Fantastico. Uno che non parla.	registrato	Niente. Muto. Perfetto!	prove/testi-voce.json
+luca	arrabbiato	p0/Basta! Tienimi i bastoni!	registrato	Basta, oh! Prendi questi bastoni!	prove/testi-voce.json
+luca	felice	p0/Ah! In piena fronte! Uno a zero!	registrato	Ah! In piena fronte! Uno a zero!	prove/testi-voce.json
+luca	stupito	p0/…Ho la neve anche nei pensieri. Pari, va bene?	registrato	Ho neve pure nei pensieri. Pari, va bene?	prove/testi-voce.json
+luca	sornione	p0/Ecco. Adesso siamo pari.	registrato	Ecco. Adesso siamo pari.	prove/testi-voce.json
+luca	triste	p0/…Hai ragione. Sto litigando con dei guanti a muffola.	registrato	Hai ragione. Ma guarda se devo litigare con le muffole.	prove/testi-voce.json
+luca	sornione	p0/I bastoni li raccolgo io.	registrato	I bastoni li raccolgo io.	prove/testi-voce.json
+luca	felice	p0/Però… ho fatto due giri. In aria. Due!	registrato	Però hai visto? Due giri in aria! Due!	prove/testi-voce.json
+luca	felice	p0/Va bene, va bene. Succede. Buona neve.	registrato	Va bene dai, capita. Buona neve!	prove/testi-voce.json
+luca	felice	p0/Accettata. La prossima volta passa largo.	registrato	Scuse accettate. La prossima volta passa largo.	prove/testi-voce.json
+marta	saluta	p1/Ti ho visto scendere. Posso dirti una cosa?	registrato	Ti ho visto scendere. Posso dirti una cosa?	prove/testi-voce.json
+marta	saluta	p1/Scusa, sono maestro anche in ferie. Posso?	registrato	Anche in ferie faccio la maestra. Posso?	prove/testi-voce.json
+marta	felice	p1/Ginocchia verso la montagna, spalle verso valle. Provaci!	registrato	Ginocchia verso la montagna, spalle verso valle. Provaci!	prove/testi-voce.json
+marta	felice	p1/Aspetta il binario. Quando lo senti, non toccare niente.	registrato	Aspetta di sentire il binario. Ecco, ora resta così.	prove/testi-voce.json
+marta	sornione	p1/Giusto. In ferie bisogna riposare.	registrato	Giusto. In ferie bisogna riposare.	prove/testi-voce.json
+marta	stupito	p1/Al… telefono? Mio figlio ci guarda i gattini.	registrato	Col telefono? Mio figlio ci guarda i gattini!	prove/testi-voce.json
+marta	felice	p1/Si vede. Hai due binari al posto degli sci.	registrato	Si vede. Hai due binari al posto degli sci.	prove/testi-voce.json
+marta	felice	p1/Bella caduta! Avevi anche preparato la musica?	registrato	Che volo! Avevi preparato anche la musica?	prove/testi-voce.json
+marta	felice	p1/Nove, dai. Hai perso mezzo punto col berretto.	registrato	Ti do nove. Mezzo punto in meno per il berretto.	prove/testi-voce.json
+marta	sornione	p1/Io? Io cado solo da fermo. È una specialità.	registrato	Io? Io cado solo da ferma. È una specialità.	prove/testi-voce.json
+marta	spiega	p1/Va bene. E lascia spazio quando superi: non ha gli occhi dietro nessuno.	registrato	Quando sorpassi lascia spazio, eh? Mica ho gli occhi dietro.	prove/testi-voce.json
+marta	spiega	p1/Apprezzo. Chi sta sotto ha sempre la precedenza.	registrato	Grazie. Chi sta sotto ha la precedenza, ricorda.	prove/testi-voce.json
+marta	preoccupato	p1/Scusa, sei di qui? Io non sono più di nessun posto.	registrato	Scusa, sei di qui? Io non so più nemmeno dove sono.	prove/testi-voce.json
+marta	preoccupato	p1/La cartina dice che sono in un lago.	registrato	Qui sulla cartina… sarei in mezzo a un lago.	prove/testi-voce.json
+marta	felice	p1/Di là? Dall’altra parte! La tenevo al contrario.	registrato	Di là? Ah, cavolo! Avevo la cartina al contrario.	prove/testi-voce.json
+marta	felice	p1/Tieni, per un caffè. E grazie!	registrato	Tieni, per un caffè. E grazie!	prove/testi-voce.json
+marta	sornione	p1/Siamo in due. Fa quasi compagnia.	registrato	Siamo in due. Fa quasi compagnia.	prove/testi-voce.json
+marta	triste	p1/Ahi. Non è rotto. Credo. Mi aiuti a tirarmi su?	registrato	Ahia! Non è rotto, credo. Mi dai una mano?	prove/testi-voce.json
+marta	triste	p1/Lo sci è andato a sinistra. Io no.	registrato	Lo sci è andato a sinistra. Io no.	prove/testi-voce.json
+marta	felice	p1/Oplà. Grazie. Tu ti fermi, gli altri mi schivavano.	registrato	Oplà! Grazie, eh. Mi usavano come un paletto!	prove/testi-voce.json
+marta	dito	p1/Regola della pista: chi vede uno a terra si ferma. Sempre.	registrato	Se vedi qualcuno a terra, ti fermi. Sempre.	prove/testi-voce.json
+marta	arrabbiato	p1/Certo. Vai. Io resto qui a fare la bandierina.	registrato	Va bene, vai pure. Io resto qui a fare la bandierina.	prove/testi-voce.json
+marta	sornione	p1/Tranquillo, c’è posto. Un metro di qua, uno di là.	registrato	Guarda che c’è posto. Un metro qui, un metro là.	prove/testi-voce.json
+marta	sornione	p1/Sto aspettando gli altri. Da stamattina.	registrato	Sto aspettando gli altri. Da stamattina.	prove/testi-voce.json
+marta	stupito	p1/Dici? …Dietro il dosso non mi vede nessuno. Hai ragione.	registrato	Dici? Ah, dietro il dosso non mi vedono. Hai ragione.	prove/testi-voce.json
+marta	felice	p1/Mi fermo a bordo. Promesso.	registrato	Mi fermo a bordo. Promesso.	prove/testi-voce.json
+marta	felice	p1/Tu! Tu sei uguale a… a uno. Uno uguale a te.	registrato	Sai che sei uguale a… a uno? Uno uguale a te!	prove/testi-voce.json
+marta	felice	p1/La montagna gira. Diglielo tu di stare ferma.	registrato	Gira la montagna! Dille un po’ di stare ferma.	prove/testi-voce.json
+marta	felice	p1/Alla neve! E a chi la… la… stende!	registrato	Alla neve! E a chi la… chi la stende!	prove/testi-voce.json
+marta	triste	p1/Hai ragione. Scendo in cabina. La cabina non beve.	registrato	Hai ragione. Scendo in cabina. Lei mica ha bevuto.	prove/testi-voce.json
+marta	felice	p1/Servus! Schöner Tag, oder?	registrato	Servus! Schöner Tag, oder?	prove/testi-voce.json
+marta	felice	p1/Super! Schöner Schnee, schöne Leute, schreckliche Handschuhe.	registrato	Super! Schöner Schnee, schöne Leute, schreckliche Handschuhe.	prove/testi-voce.json
+marta	felice	p1/Anche italiano, certo. Qui parliamo tutto, piano.	registrato	Italiano? Certo! Qui parliamo un po’ di tutto.	prove/testi-voce.json
+marta	sornione	p1/Kante vuol dire spigolo. Adesso sai già metà del tedesco.	registrato	Kante vuol dire spigolo. E sai già mezzo tedesco!	prove/testi-voce.json
+marta	sornione	p1/Fino al rifugio. Chi arriva dopo paga.	registrato	Fino al rifugio. Chi arriva dopo paga.	prove/testi-voce.json
+marta	sornione	p1/Hai gli sci belli. Vediamo se sono anche veloci?	registrato	Belli gli sci! Vediamo se vanno anche forte?	prove/testi-voce.json
+marta	felice	p1/Saggio. Ho il cioccolato nelle gambe, oggi.	registrato	Fai bene. Oggi ho il cioccolato nelle gambe.	prove/testi-voce.json
+marta	stupito	p1/Ma tu… ti cercano i carabinieri! C’è pure la foto. Venuta male.	registrato	Ma cercano te i carabinieri? C’è la tua foto! Venuta male, però.	prove/testi-voce.json
+marta	preoccupato	p1/Io? Mai visto nessuno. Nemmeno me.	registrato	Io? Mai visto nessuno. Neanche me.	prove/testi-voce.json
+marta	sornione	p1/Certo. Era uno coi tuoi stessi sci.	registrato	Certo, certo. Era uno coi tuoi stessi sci.	prove/testi-voce.json
+marta	felice	p1/Guarda chi c’è! Quello che si ferma!	registrato	Ma guarda chi c’è! Qualcuno che si ferma!	prove/testi-voce.json
+marta	felice	p1/Ciao! Oggi le gambe funzionano, grazie a te.	registrato	Ciao! Oggi le gambe funzionano, grazie a te.	prove/testi-voce.json
+marta	felice	p1/Ti riconosco dalle curve. Meno male.	registrato	Ti riconosco dalle curve. Meno male.	prove/testi-voce.json
+marta	felice	p1/Ho una barretta in più. Tieni.	registrato	Ho una barretta in più. Tieni.	prove/testi-voce.json
+marta	arrabbiato	p1/Tu. Mi hai lasciato seduto nella neve.	registrato	Ah, tu! Mi hai lasciato lì, nella neve.	prove/testi-voce.json
+marta	arrabbiato	p1/Tu. Ho ancora il livido a forma di te.	registrato	Tu! Ho ancora un livido a forma di te!	prove/testi-voce.json
+marta	arrabbiato	p1/Tu. Di nuovo.	registrato	Ancora tu? Ma mi segui?	prove/testi-voce.json
+marta	arrabbiato	p1/Ehi! Ma guardi dove vai?	registrato	Ehi! Ma guardi dove vai?	prove/testi-voce.json
+marta	arrabbiato	p1/Io ero FERMO. Fermo!	registrato	Io ero ferma! Ferma!	prove/testi-voce.json
+marta	arrabbiato	p1/La pista è larga quaranta metri. Quaranta!	registrato	Quaranta metri di pista, e mi vieni addosso?	prove/testi-voce.json
+marta	arrabbiato	p1/E non mi spingere! Cioè, spingo io!	registrato	Piano, non spingere! Ah, no. Sono io.	prove/testi-voce.json
+marta	arrabbiato	p1/Dillo ancora! Dillo più vicino!	registrato	Ripetilo un po’! Dai, vieni più vicino!	prove/testi-voce.json
+marta	arrabbiato	p1/Lo vuoi vedere il mio skipass? È VALIDO!	registrato	Guarda qua! Questo abbonamento è valido!	prove/testi-voce.json
+marta	seccato	p1/Scusa, dice. SCUSA. Va bene. Quasi.	registrato	Scusa, dice. Va bene… quasi.	prove/testi-voce.json
+marta	seccato	p1/Mh. Dillo guardandomi. Ho gli occhiali, si vede poco.	registrato	Guardami quando lo dici! Sì, lo so, ho gli occhiali.	prove/testi-voce.json
+marta	arrabbiato	p1/Ti fa ridere? A ME non fa ridere!	registrato	A te fa ridere? A me, per niente!	prove/testi-voce.json
+marta	arrabbiato	p1/COSA hai detto?	registrato	Che cosa hai detto?	prove/testi-voce.json
+marta	arrabbiato	p1/Levati TU! Io ho pagato!	registrato	Spostati! Ho pagato anch’io, sai?	prove/testi-voce.json
+marta	seccato	p1/Non parla. Fantastico. Uno che non parla.	registrato	Niente. Muto. Perfetto!	prove/testi-voce.json
+marta	arrabbiato	p1/Basta! Tienimi i bastoni!	registrato	Adesso basta! Tienimi i bastoni.	prove/testi-voce.json
+marta	felice	p1/Ah! In piena fronte! Uno a zero!	registrato	Presa! Dritta in fronte, uno a zero!	prove/testi-voce.json
+marta	stupito	p1/…Ho la neve anche nei pensieri. Pari, va bene?	registrato	Ho neve pure nei pensieri. Pari, va bene?	prove/testi-voce.json
+marta	sornione	p1/Ecco. Adesso siamo pari.	registrato	Ecco. Adesso siamo pari.	prove/testi-voce.json
+marta	triste	p1/…Hai ragione. Sto litigando con dei guanti a muffola.	registrato	Hai ragione. Ma guarda se devo litigare con le muffole.	prove/testi-voce.json
+marta	sornione	p1/I bastoni li raccolgo io.	registrato	I bastoni li raccolgo io.	prove/testi-voce.json
+marta	felice	p1/Però… ho fatto due giri. In aria. Due!	registrato	Però hai visto? Due giri in aria! Due!	prove/testi-voce.json
+marta	felice	p1/Va bene, va bene. Succede. Buona neve.	registrato	Va bene dai, capita. Buona neve!	prove/testi-voce.json
+marta	felice	p1/Accettata. La prossima volta passa largo.	registrato	Scuse accettate. La prossima volta passa largo.	prove/testi-voce.json
 maestro	guida	voci-eventi	parlato	Lei viene con noi	voci-eventi.js:18
 maestro	guida	voci-eventi	parlato	Prost! Offre la casa	voci-eventi.js:20

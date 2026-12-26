@@ -17,7 +17,7 @@ try {
       await p.setOfflineMode(true)
       await p.setContent(readFileSync(process.argv[2],'utf8'))
     }
-    await p.waitForFunction('document.querySelectorAll("option").length === 14')
+    await p.waitForFunction('document.querySelectorAll("#scelte option").length === 14')
     await p.click('#ora')
     await p.waitForFunction('document.querySelector("output").textContent.includes("guanto")')
     await p.waitForFunction('document.querySelector("output").textContent.includes("termosifone")')
@@ -43,13 +43,23 @@ try {
     await p.select('#scelte','banco-4/benvenuto')
     await p.click('#ora')
     await p.waitForFunction('document.querySelector("output").textContent.startsWith("Variante 1 di 4")')
-    for (const z of ['storia','scuola','pattuglia','passanti','rivali','dintorni','podio','lode','giudizio']) {
+    for (const z of ['storia','scuola','pattuglia','passanti','rivali','dintorni','podio','lode','giudizio','incontri']) {
       await p.click('[data-z="'+z+'"]')
-      assert.ok(await p.$$eval('option',n=>n.length))
+      assert.ok(await p.$$eval('#scelte option',n=>n.length))
       await p.click('#ora')
       await p.waitForFunction('document.querySelector("output").textContent.startsWith("Variante 1 ")')
       await p.click('#stop')
     }
+    const frase=await p.$eval('#scelte',s=>s.value.slice(3))
+    const interpreti=await p.$$eval('#interprete option',n=>n.map(o=>o.value))
+    assert.ok(interpreti.length)
+    for(const id of interpreti){
+      await p.select('#interprete',id)
+      assert.equal(await p.$eval('#scelte',s=>s.value),id+'/'+frase)
+      await p.click('#ora')
+      await p.waitForFunction('document.querySelector("output").textContent.startsWith("Variante 1 ")')
+    }
+    await p.click('#stop')
     assert.deepEqual(errori,[])
     console.log('ok Ascolto alternato, dialoghi e quattro varianti',url?'http':'senza rete')
   }

@@ -32,9 +32,10 @@ input{width:100%;accent-color:#c6360b}
 <header><main><b>Spigolo / Racines</b><h1>Voci in pista</h1>
 <p>Ascolta il maestro e passa fra due persone che parlano. In cuffia puoi seguire la direzione delle voci.</p></main></header>
 <main>
-<nav aria-label="Scena"><button aria-pressed="true" data-z="terrazza">Terrazza</button><button aria-pressed="false" data-z="pista">Pista</button><button aria-pressed="false" data-z="maestro">Maestro</button><button aria-pressed="false" data-z="avvisi">In discesa</button><button aria-pressed="false" data-z="distanza">Rifugio</button><button aria-pressed="false" data-z="toni">Toni</button><button aria-pressed="false" data-z="banco">Al banco</button><button aria-pressed="false" data-z="storia">Missioni</button><button aria-pressed="false" data-z="pattuglia">Pattuglia</button><button aria-pressed="false" data-z="passanti">Incontri</button><button aria-pressed="false" data-z="scuola">Scuola</button><button aria-pressed="false" data-z="rivali">Sfide</button><button aria-pressed="false" data-z="dintorni">Dintorni</button><button aria-pressed="false" data-z="podio">Gara</button><button aria-pressed="false" data-z="lode">Incoraggiamenti</button><button aria-pressed="false" data-z="giudizio">Pagella</button></nav>
+<nav aria-label="Scena"><button aria-pressed="true" data-z="terrazza">Terrazza</button><button aria-pressed="false" data-z="pista">Pista</button><button aria-pressed="false" data-z="maestro">Maestro</button><button aria-pressed="false" data-z="avvisi">In discesa</button><button aria-pressed="false" data-z="distanza">Rifugio</button><button aria-pressed="false" data-z="toni">Toni</button><button aria-pressed="false" data-z="banco">Al banco</button><button aria-pressed="false" data-z="storia">Missioni</button><button aria-pressed="false" data-z="pattuglia">Pattuglia</button><button aria-pressed="false" data-z="passanti">Brindisi e proteste</button><button aria-pressed="false" data-z="incontri">Incontri</button><button aria-pressed="false" data-z="scuola">Scuola</button><button aria-pressed="false" data-z="rivali">Sfide</button><button aria-pressed="false" data-z="dintorni">Dintorni</button><button aria-pressed="false" data-z="podio">Gara</button><button aria-pressed="false" data-z="lode">Incoraggiamenti</button><button aria-pressed="false" data-z="giudizio">Pagella</button></nav>
 <section>
 <h2 id="titolo">Conversazioni</h2>
+<select hidden id="interprete" aria-label="Personaggio"></select>
 <select id="scelte" aria-label="Battuta"></select>
 <p id="frase"></p>
 <div id="spazio"><label>Posizione del gruppo <input type="range" min="-12" max="12" value="-2" id="lato" aria-label="Posizione a sinistra o a destra"></label>
@@ -75,9 +76,19 @@ function stop() {
   vicine.ferma()
   stato('')
 }
-const scelta=el('#scelte')
+const scelta=el('#scelte'), interprete=el('#interprete')
+const cast=new Map()
+for(const r of testi) if(r.pacco.startsWith('incontri-'))cast.set(r.chiave.split('/')[0],r.personaggio)
+for(const [id,nome] of cast)interprete.add(new Option(nome[0].toUpperCase()+nome.slice(1),id))
+interprete.onchange=()=>{
+  const chiave=interprete.value+'/'+originale(scelta.value)
+  cambia('incontri')
+  if(dati.frasi[chiave])scelta.value=chiave
+  scrivi()
+}
 const ruoli = ['Barista 1','Oste 1','Barista 2','Oste 2','Barista 3']
 function originale(k) {
+  if(/^p[0-5]\//.test(k))return k.slice(3)
   if(k.startsWith('sfida-'))return k.split('/')[1]
   if(zona==='dintorni'){
     const [ruolo,frase]=k.split('/')
@@ -100,12 +111,14 @@ function cambia(z) {
   zona=z
   for (const n of document.querySelectorAll('nav button')) n.setAttribute('aria-pressed',String(n.dataset.z===z))
   const dialogo=!!dati.scene[z]
-  const categorie={giudizio:'A fine lezione',lode:'Quando la curva riesce',podio:'Speaker e traguardo',dintorni:'Voci di passaggio',rivali:'Rivali e sfidanti',maestro:'Correzioni e incoraggiamenti',avvisi:'Partenza, ripresa e fatica',distanza:'Ultime forze',toni:'Toni “Lamina”',banco:'Al banco',storia:'Missioni',pattuglia:'Pattuglia',passanti:'Proteste e brindisi',scuola:'Primi passi, fotocamera e lezioni'}
+  interprete.hidden=z!=='incontri'
+  const categorie={incontri:'Incontri in pista',giudizio:'A fine lezione',lode:'Quando la curva riesce',podio:'Speaker e traguardo',dintorni:'Voci di passaggio',rivali:'Rivali e sfidanti',maestro:'Correzioni e incoraggiamenti',avvisi:'Partenza, ripresa e fatica',distanza:'Ultime forze',toni:'Toni “Lamina”',banco:'Al banco',storia:'Missioni',pattuglia:'Pattuglia',passanti:'Proteste e brindisi',scuola:'Primi passi, fotocamera e lezioni'}
   el('#titolo').textContent=categorie[z]??'Conversazioni'
   const categoria=nome=>nome.startsWith('maestro-')||nome.startsWith('ritmo-')||nome.startsWith('aiuto-')?'maestro':nome.split('-')[0]
   const l=dialogo ? dialoghi().map(([r],i)=>(i+1)+' · '+r.testo)
     : Object.keys(dati.frasi).filter(k=>{
       const tipo=categoria(dati.frasi[k][0][0])
+      if(z==='incontri') return tipo===z && k.startsWith(interprete.value+'/')
       if(z==='podio') return ['podio','conto'].includes(tipo)||k==='Via!'
       if(z==='giudizio') return ['voto','tenuta','giudizio'].includes(tipo)
       if(z==='scuola') return ['impara','prepara','lezioni'].includes(tipo)
@@ -118,7 +131,7 @@ function cambia(z) {
   scelta.replaceChildren(...l.map(t=>{
     const chi=['storia','rivali'].includes(zona)?testi.find(r=>r.chiave===t).personaggio:null
     const nome=chi?({zeno:'Il Bianco',sepp:'Luis',volpe:'Egon “Volpe”'})[chi]??chi[0].toUpperCase()+chi.slice(1):null
-    return new Option(z==='banco'?ruoli[t[6]]+' · '+originale(t):nome?nome+' · '+originale(t):z==='dintorni'?originale(t):t,t)
+    return new Option(z==='banco'?ruoli[t[6]]+' · '+originale(t):nome?nome+' · '+originale(t):['dintorni','incontri'].includes(z)?originale(t):t,t)
   }))
   el('#spazio').hidden=!dialogo
   const muto=dialogo||z==='pattuglia'||z==='dintorni'
@@ -159,7 +172,7 @@ el('#ora').onclick=async()=>{
     stato('Variante '+(variante+1)+' di '+n)
     variante=(variante+1)%n
     const tono=testi.find(t=>t.chiave===k)?.umore
-    const ambiente=zona==='banco'?'rifugio':['richiamo','radio'].includes(tono)?'radio':['toni','storia','pattuglia','rivali'].includes(zona)?'valle':null
+    const ambiente=zona==='banco'?'rifugio':['richiamo','radio'].includes(tono)?'radio':['toni','storia','pattuglia','rivali','incontri'].includes(zona)?'valle':null
     traccia=banca.sequenza(tagli,uscitaVoce(suono,ambiente),()=>{})
     return
   }

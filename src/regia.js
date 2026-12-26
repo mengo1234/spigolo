@@ -20,7 +20,13 @@ export class Regia {
     if (su !== this.aperto) { this.aperto = su; document.body.classList.toggle('dialogo', su); this.box.classList.toggle('scena', su); if (!su) { this.nuova = this.nuove = null; this.box.classList.remove('conScelta'); this.s.replaceChildren(); this.r.children[1].textContent = this.r.children[0].textContent = ''; this.s.replaceChildren(); this.box.classList.remove('scelta') } }
     this.box.classList.toggle('su', su || !!this.radio); if (!su) return
     if (this.radio) this.radio = null; this.box.classList.remove('radio')
-    if (D.riga && D.riga !== this.nuova) { this.nuova = D.riga; if (D.riga.testo) this.scrivi(D.riga, D.persone[D.riga.chi]?.chi.tinta); if (D.riga.voce) this.parla(D.riga.suona, { ...D.riga.voce, detto: D.persone[D.riga.chi]?.detto }, voce) }
+    if (D.riga && D.riga !== this.nuova) {
+      const riga = this.nuova = D.riga, C = D.persone[riga.chi]
+      const interprete = C?.chi.id
+      const testo = voce?.sottotitolo?.(interprete, riga) ?? riga.testo
+      if (testo) this.scrivi({ ...riga, testo }, C?.chi.tinta)
+      if (riga.voce) this.parla(riga.suona, { ...riga.voce, detto:C?.detto, interprete }, voce)
+    }
     if (D.scelta !== this.nuove) {
       this.nuove = D.scelta; this.box.classList.toggle('conScelta', !!D.scelta); this.s.replaceChildren(...(D.scelta?.opzioni ?? []).map((o) => { const b = el('button', o.che, `<i>${figuraScelta(o.figura)}</i>`); b.append(o.parole); b.dataset.che = o.che; b.onclick = () => manda(o.che); return b }))
     }

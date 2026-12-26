@@ -140,6 +140,14 @@ export class Voce {
     return t
   }
 
+  // Un incontro può avere lo stesso testo con sei interpreti diversi.
+  // Se si parla tedesco, resta visibile la traduzione italiana del copione.
+  sottotitolo(interprete, riga) {
+    if (!interprete || riga.voce?.lingua === 'de' || !riga.suona) return riga.testo
+    const chiave = interprete + '/' + riga.suona.replace(/[«»“”]/g, '')
+    return incise.sottotitoli?.[chiave] ?? riga.testo
+  }
+
   di(testo, o = {}) {
     if (!testo || (!this.accesa && !o.prova)) return Promise.resolve()
     const rivale = this.sfide?.C
@@ -149,13 +157,16 @@ export class Voce {
       if (Object.hasOwn(incise.frasi, k)) sfida = k
       o = { ...o, detto:rivale.detto, ambiente:'valle' }
     }
+    const id = o.interprete ?? (o.detto && o.detto === rivale?.detto ? rivale.chi.id : null)
+    const chiave = id && id + '/' + testo
+    const incontro = chiave && Object.hasOwn(incise.frasi,chiave) ? chiave : null
     const banco = chiaveBanco(testo, this.locanda?.(), incise.frasi)
     // Il banco aspetta la traccia anche se il primo ordine arriva a cache fredda.
     // Una battuta interrotta non deve far ripartire il movimento a tempo stimato.
     if (banco && o.detto) o.detto.attendiAudio = true
     const priorita = o.priorita ?? (urgenza.test(testo) ? 5 : scuola.has(testo) ? 4 : o.forza === false ? 1 : 3)
     return new Promise(fine => {
-      const q = { testo, banco, sfida, o, priorita, fine, scade: performance.now() + (priorita === 1 ? 1800 : 4500) }
+      const q = { testo, banco, sfida, incontro, o, priorita, fine, scade: performance.now() + (priorita === 1 ? 1800 : 4500) }
       if (!this.ora) return this.parti(q)
       if (priorita > this.ora.priorita || (priorita === this.ora.priorita && o.forza !== false)) {
         this.taglia()
@@ -173,7 +184,7 @@ export class Voce {
     this.ora = q
     this.vicine.ferma()
     const c = this.suono?.c
-    const pezzi = segmenti(q.banco ?? q.sfida ?? q.testo)
+    const pezzi = segmenti(q.banco ?? q.incontro ?? q.sfida ?? q.testo)
     if (pezzi.length && c?.state === 'suspended' && !q.o.prova) {
       // Il primo tocco può arrivare prima di statechange, specialmente su Android.
       let timer
@@ -194,18 +205,19 @@ export class Voce {
           const ambiente = q.o.ambiente ?? (q.banco ? 'rifugio' : q.o.detto ? 'valle' : null)
           const traccia = this.banca.sequenza(tagli, uscitaVoce(this.suono, ambiente), () => this.fatto(q))
           q.ferma = traccia.ferma
-          if (q.o.detto) q.slega = legaLabbra(q.o.detto, c, this.banca.pronte.get(tagli[0][0]), tagli[0])
+          if (q.o.detto) q.slega = legaLabbra(q.o.detto, c, this.banca.pronte.get(tagli[0][0]), tagli[0], incise.sottotitoli?.[q.incontro] ?? q.testo)
           sottoVoce(c, true)
           return
         }
       } catch { /* Il dispositivo ha perso il contesto audio. */ }
     }
+    if (this.ora !== q) return
     if (q.banco && q.o.detto) q.o.detto.attendiAudio = false
     if (!this.s) return this.fatto(q)
     const { ritmo = 1.02, tono = 1.08, timbro = null, lingua = 'it' } = q.o
     this.scegli()
     const modi = FRASI[q.testo]
-    const detto = modi ? this.variante('riserva/' + q.testo, modi) : q.testo
+    const detto = incise.sottotitoli?.[q.incontro] ?? (modi ? this.variante('riserva/' + q.testo, modi) : q.testo)
     const u = new SpeechSynthesisUtterance(detto)
     u.lang = lingua === 'de' ? 'de-DE' : 'it-IT'
     const v = this.voceDi(timbro, lingua)

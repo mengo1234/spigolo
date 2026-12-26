@@ -82,3 +82,10 @@ La prova comandi su 5865f7f è stata interrotta. I cinque contesti simultanei de
 In `src/voce.js` la pagella combina il voto intero da zero a cento con il consiglio adatto. Il numero di secondi tenuti è pronunciato nella frase, anche al singolare. Se si arrotonda a venti prima del traguardo reale il maestro dice «quasi venti». Ascoltate le prese e rifatti otto e cinquantacinque. Aggiornati indice, copione, crediti, file audio, censimento e prove. I punti variabili della gara sono un altro caso, ancora aperto.
 
 `conto` e `podio` ora sono pacchetti separati. In Chrome, a 24 kHz, la memoria dei file precaricati è scesa da 36,6 a 33,2 MiB. `prove/ascolto.mjs` ha decodificato in entrambi i formati tutti i 1.130 tagli e verificato l'attacco a caldo. `prove/voci.mjs` controlla 3.535 coppie di voto e commento. Da verificare sul Pixel la naturalezza della pausa fra i due pezzi, soprattutto a volume basso.
+
+## Incontri in pista
+
+A in-giro: in `src/regia.js` passo alla voce l'identità di chi sta parlando. Le battute sono associate alle chiavi del copione attuale, senza alterare scelte o condizioni. Restano leggibili i sottotitoli italiani delle risposte tedesche.
+A persone: in `src/attori.js` le vocali seguono le parole effettivamente pronunciate, anche quando il testo a schermo è una traduzione. Restano intatti i gesti e il movimento di riserva.
+
+Primi due interpreti, Luca e Marta, 68 prese ciascuno, 14 rifatte dopo l'ascolto. Aggiornati `src/voce.js`, `src/labbra-voce.js`, `strumenti/incidi-voci.py`, indice, copione, crediti e prove. Nella pagina di ascolto si cambia persona tenendo ferma la battuta. Restano quattro interpreti, gli incontri con quantità variabili e l'intensità emotiva delle proteste. Sul telefono controllare la corrispondenza tra le labbra e il suono al primo incontro con la cache vuota.
