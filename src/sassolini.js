@@ -21,7 +21,7 @@ export class Sassolini {
     this.U = U; this.M = U.M; this.Z = minuzie; this.celle = new Map(); this.centro = [1e9, 0]; this.vista = (x, z) => this.M.fx?.tr?.quota(x, z) ?? this.M.altezza(x, z) /* la neve com'è disegnata, a facce di due metri e mezzo: un sasso di due dita ci affogherebbe */; this.conti = { schizzati: 0, inciampi: 0, fermati: 0 }; this.p = {}
     this.fino = { value: new THREE.Vector2(20, 26) }; this.finoGrandi = { value: new THREE.Vector2(44, 60) }
     const mat = (f) => { const q = materiaSasso(true); q.userData.uFino = f; return q }, piccoli = mat(this.fino), grandi = mat(this.finoGrandi)
-    this.maglie = [[sasso(3, 1), piccoli, 1500], [sasso(8, 1), piccoli, 1500], [sasso(5, 4), grandi, 220], [sasso(12, 4), grandi, 220]].map(([g, m, n], i) => { const o = new THREE.InstancedMesh(g, m, n); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.setColorAt(0, C.set('#fff')); o.count = 0; o.visible = false; o.frustumCulled = false; o.castShadow = i > 1; o.receiveShadow = true; o.userData.senzaPiede = true; this.M.scena.add(o); return o })
+    this.maglie = [[sasso(3, 1), piccoli, 1500], [sasso(8, 1), piccoli, 1500], [sasso(5, 3), grandi, 220], [sasso(12, 3), grandi, 220]].map(([g, m, n], i) => { const o = new THREE.InstancedMesh(g, m, n); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.setColorAt(0, C.set('#fff')); o.count = 0; o.visible = false; o.frustumCulled = false; o.castShadow = i > 1; o.receiveShadow = true; o.userData.senzaPiede = true; this.M.scena.add(o); return o })
     this.scintille = new Fumo(this.M.scena); cambiati.add(() => { this.centro[0] = 1e9 })
   }
   rumore(x, z, c) { const d = (this.grana ??= this.M.paesaggio?.U?.uRumore?.value?.image?.data); if (!d) return 0; const u = (x * 256 % 256 + 256) % 256 | 0, v = (z * 256 % 256 + 256) % 256 | 0; return d[(v * 256 + u) * 4 + c] / 255 }
@@ -46,7 +46,7 @@ export class Sassolini {
       const d = caso(X + 17, Z + 5); if (d > q * GHIAIA.fitti) continue
       let dentro = false; for (let n = 0; n < massi.length && !dentro; n += 7) dentro = Math.hypot(massi[n] - x, massi[n + 2] - z) < massi[n + 3] * 0.62; if (dentro) continue // qui c'è già un macigno
       const w = caso(X + 3, Z + 71), g = w < 0.80 ? 0.018 + 0.030 * (w / 0.8) ** 2 : w < 0.972 ? 0.048 + 0.045 * (w - 0.8) / 0.172 : 0.11 + 0.15 * ((w - 0.972) / 0.028) ** 1.5
-      out.push(x, this.vista(x, z) + g * 0.10, z, g, caso(Z, X) * 6.283, caso(X + 9, Z) < 0.5 ? 0 : 1)
+      out.push(x, this.vista(x, z) + g * 0.05, z, g, caso(Z, X) * 6.283, caso(X + 9, Z) < 0.5 ? 0 : 1)
     }
     const f = new Float32Array(out); this.celle.set(k, f); if (this.celle.size > 260) for (const [n] of this.celle) { const a = ((n % 65536) + 98304) % 65536 - 32768, b = Math.round((n - a) / 65536); if (Math.hypot(a * LATO - this.centro[0], b * LATO - this.centro[1]) > 140) this.celle.delete(n) } return f
   }
