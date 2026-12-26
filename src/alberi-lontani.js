@@ -1,10 +1,10 @@
-// Gli alberi da lontano: un cartello per albero (due triangoli) con sopra l'albero vero, fotografato da otto lati all'avvio con il suo stesso materiale, neve compresa.
+// Gli alberi da lontano: un cartello per albero (due triangoli) con sopra l'albero vero, fotografato da dodici lati all'avvio con il suo stesso materiale, neve compresa.
 // Così chi si avvicina ritrova lo stesso albero: stessi rami, stessa neve, stessa sagoma. Una carta per i colori e una per le normali: colonne = specie, righe = lati.
 import * as THREE from 'three'
 import { BORDI } from './paesaggio-misure.js'
 import { LUCE as ARIA } from './luce.js'
 
-export const LATI = 8, CHI = { largo: 0.84, alto: 1.12, giu: 0.07 } // il riquadro di una foto, in altezze d'albero
+export const LATI = 12, CHI = { largo: 0.84, alto: 1.12, giu: 0.07 } // il riquadro di una foto, in altezze d'albero
 const ALTO = 14 // metri: la grandezza a cui si fotografa, conta per la grana della neve
 
 /** forme: le geometrie vere, una per specie; materiale: quello di alberi.js, pronto per la fotografia. H: punti in altezza di una foto. */
@@ -64,8 +64,8 @@ export function materialeLontano(foto, u, { SOGLIE, ARIA: VELO, LUCE, PUNTINI, T
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + PUNTINI)
       .replace('#include <map_fragment>', `
         { vec2 p=vDove; bool fine_=vLungi<.2; float cala_=1.-vLungi*5.; /* oltre cento metri niente conti fini: ci si arriva a zero piano */ if(vCaso.x>=0. && fine_){ // la sagoma di quest'albero: gli stessi conti dei rami vicini, letti all'indietro
-            float an=vLato.w+(p.x<0. ? 3.14159265 : 0.); p.x/=1.+cala_*(.13*sin(an+vCaso.x)+.10*sin(an*2.+vCaso.y)+.09*sin(p.y*15.+vCaso.z));
-            p.y-=cala_*abs(p.x)*(.13*sin(an*2.+p.y*11.+vCaso.z)+.10*sin(p.y*27.+an+vCaso.x)); }
+            float y_=p.y; for(int k=0;k<3;k++) y_=p.y-cala_*max(y_,0.)*.055*sin(y_*6.+vCaso.z);
+            p=vec2((p.x-cala_*.045*y_*y_*cos(vLato.w-vCaso.y))/(1.+cala_*(.12*sin(y_*5.+vCaso.x)+.07*sin(y_*13.+vCaso.y))),y_); }
           lato_=smoothstep(.5-.3*max(cala_,.02),.5+.3*max(cala_,.02),vLato.z); vec2 q=vec2(p.x/${f(CHI.largo)}+.5,(p.y+${f(CHI.giu)})/${f(CHI.alto)}); if(q.x<.01 || q.x>.99 || q.y<.004 || q.y>.996) discard;
           vec2 g=vec2(vDove.x/${f(CHI.largo)},vDove.y/${f(CHI.alto)})/vec2(${TIPI}.,${LATI}.); dx_=dFdx(g); dy_=dFdy(g); // le pendenze lisce: ai bordi delle foto niente righe
           doveA_=(vec2(vMapUv.x,vLato.x)+q)/vec2(${TIPI}.,${LATI}.); doveB_=(vec2(vMapUv.x,vLato.y)+q)/vec2(${TIPI}.,${LATI}.);
@@ -75,6 +75,6 @@ export function materialeLontano(foto, u, { SOGLIE, ARIA: VELO, LUCE, PUNTINI, T
         { vec4 t=texture2D(uNorm,doveA_); vec3 nb=t.rgb/max(t.a,.02)*2.-1.; normal=normalize((viewMatrix*vec4(vDestra*nb.x+vec3(0.,nb.y,0.)+vVerso*nb.z,0.)).xyz); }`)
   }
   u.uLarghi = { value: foto.larghi }; u.uCarta = { value: new THREE.Vector2(foto.L * TIPI, foto.H * LATI) }; u.uLungi = { value: 0.42 } // da lontano fra un ramo e l'altro si vede il buio: il bosco si scurisce piano, in centinaia di metri
- ; m.customProgramCacheKey = () => 'lontani8'
+ ; m.customProgramCacheKey = () => 'lontani12'
   return m
 }
