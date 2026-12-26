@@ -3,6 +3,7 @@
 //   const A = new Abito(spec, ABITI[n]); for (const _ of A.cuce()) await …   → lo cuce a fettine, prima che la persona nasca
 //   A.indossa(p) appena nasce (prima della sua maglia da vicino), A.passo() a ogni quadro, A.via()
 import * as THREE from 'three'
+import { LUCE_STOFFA } from './luce-stoffa.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { caso, nuvole, velo, tornio, filo } from './scultura.js'
 import { cuci, scheletro, comune, tingi, INDICE, POSTO } from './persone-corpo.js'
@@ -50,10 +51,37 @@ const geo = (M) => { const g = new THREE.BufferGeometry(); g.setAttribute('posit
 
 /** La pelle o il vestito sotto: ci si appoggia sopra sparando un raggio da dentro. */
 class Sotto {
-  constructor(M) { this.M = M; const n = M.T.length / 3, t = (this.t = new Float32Array(n * 9)); for (let k = 0; k < n; k++) { const a = M.P[M.T[k * 3]], b = M.P[M.T[k * 3 + 1]], c = M.P[M.T[k * 3 + 2]]; t.set(a, k * 9); t.set(meno(b, a), k * 9 + 3); t.set(meno(c, a), k * 9 + 6) } }
+  constructor(M) {
+    this.M = M
+    const t = this.t = new Float32Array(M.T.length*3)
+    this.fasce = new Map()
+    for (let i=0; i<M.T.length; i+=3) {
+      const a = M.P[M.T[i]], b = M.P[M.T[i+1]], c = M.P[M.T[i+2]], k = i*3
+      t.set(a,k)
+      t.set(meno(b,a),k+3)
+      t.set(meno(c,a),k+6)
+      // I raggi del corpetto sono quasi tutti orizzontali. Indicizziamo
+      // le facce per fasce di 2 cm, con lo stesso margine baricentrico
+      // della prova d'intersezione anche ai bordi e sulle cuciture.
+      const y = t[k+1], dy = t[k+4], ey = t[k+7]
+      const margine = .002*(Math.abs(dy)+Math.abs(ey)) + 1e-6
+      const basso = Math.floor((y + Math.min(0,dy,ey) - margine)*50)
+      const alto = Math.floor((y + Math.max(0,dy,ey) + margine)*50)
+      for (let f=basso; f<=alto; ++f) {
+        const lista = this.fasce.get(f)
+        if (lista) lista.push(k)
+        else this.fasce.set(f,[k])
+      }
+    }
+  }
   /** Quanto è lontana la superficie più esterna da o verso d, entro max. */
   raggio(o, d, max = 9) {
-    const t = this.t; let r = -1; for (let k = 0; k < t.length; k += 9) {
+    const t = this.t, fascia = d[1] === 0 ? this.fasce.get(Math.floor(o[1]*50)) : null
+    if (fascia === undefined) return -1
+    const n = fascia ? fascia.length : t.length/9
+    let r = -1
+    for (let i=0; i<n; ++i) {
+      const k = fascia ? fascia[i] : i*9
       const ax = t[k + 3], ay = t[k + 4], az = t[k + 5], bx = t[k + 6], by = t[k + 7], bz = t[k + 8], hx = d[1] * bz - d[2] * by, hy = d[2] * bx - d[0] * bz, hz = d[0] * by - d[1] * bx, e = ax * hx + ay * hy + az * hz; if (e > -1e-12 && e < 1e-12) continue
       const f = 1 / e, sx = o[0] - t[k], sy = o[1] - t[k + 1], sz = o[2] - t[k + 2], u = f * (sx * hx + sy * hy + sz * hz); if (u < -0.001 || u > 1.001) continue; const qx = sy * az - sz * ay, qy = sz * ax - sx * az, qz = sx * ay - sy * ax, v = f * (d[0] * qx + d[1] * qy + d[2] * qz); if (v < -0.001 || u + v > 1.001) continue; const l = f * (bx * qx + by * qy + bz * qz); if (l > r && l < max) r = l } return r }
 }
@@ -73,11 +101,41 @@ function addosso(g, colore, tipo, ossa, { ruvido = 0.85, dove = null, fisso = fa
   g.setAttribute('color', new THREE.BufferAttribute(X, 3)); g.setAttribute('grana', new THREE.BufferAttribute(G, 4)); g.setAttribute('ossa4', new THREE.BufferAttribute(O, 4)); g.setAttribute('pesi4', new THREE.BufferAttribute(W, 4, true)); for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'color', 'grana', 'ossa4', 'pesi4'].includes(a)) g.deleteAttribute(a); return g
 }
 class Ossa { // i pesi del corpo, per vicinanza
-  constructor(geometrie) { this.c = new Map(); for (const [g, dove] of geometrie) { const p = g.attributes.position, o = g.attributes.ossa4.array, w = g.attributes.pesi4.array; for (let i = 0; i < p.count; i++) { const v = { p: [p.getX(i), p.getY(i), p.getZ(i)], o: o.slice(i * 4, i * 4 + 4), w: w.slice(i * 4, i * 4 + 4), dove }; const k = this.chiave(v.p); this.c.has(k) ? this.c.get(k).push(v) : this.c.set(k, [v]) } } }
-  chiave(p) { return p.map((x) => Math.floor(x / 0.05)).join() }
+  constructor(geometrie) { this.vicini = new Map(); this.c = new Map(); for (const [g, dove] of geometrie) { const p = g.attributes.position, o = g.attributes.ossa4.array, w = g.attributes.pesi4.array; for (let i = 0; i < p.count; i++) { const v = { p: [p.getX(i), p.getY(i), p.getZ(i)], o: o.slice(i * 4, i * 4 + 4), w: w.slice(i * 4, i * 4 + 4), dove }; const k = this.chiave(v.p); this.c.has(k) ? this.c.get(k).push(v) : this.c.set(k, [v]) } } }
+  // Un corpo è largo meno di due metri. Per ciascun asse riserviamo
+  // 256 celle da 5 cm, incluso il margine per la ricerca.
+  chiave(p) {
+    return Math.floor(p[0]/.05)*65536 + Math.floor(p[1]/.05)*256 + Math.floor(p[2]/.05)
+  }
+  candidati(p,dove) {
+    // Solo la distanza cambia fra punti della stessa cella e dello stesso
+    // capo. Conserviamo l'ordine di visita anche fra vertici coincidenti.
+    let lista = this.vicini.get(dove)
+    if (!lista) this.vicini.set(dove, lista = new Map())
+    const q = this.chiave(p)
+    let vicini = lista.get(q)
+    if (vicini) return vicini
+    vicini = []
+    for (let r=1; r<6 && vicini.length<4; r++) {
+      vicini.length = 0
+      for (let i=-r; i<=r; i++) for (let j=-r; j<=r; j++) for (let k=-r; k<=r; k++) {
+        const cella = this.c.get(q + i*65536 + j*256 + k)
+        if (cella) for (const v of cella) if (!dove || v.dove === dove) vicini.push(v)
+      }
+    }
+    lista.set(q,vicini)
+    return vicini
+  }
   pesi(p, dove) {
-    const q = p.map((x) => Math.floor(x / 0.05)); let V = []; for (let r = 1; r < 6 && V.length < 4; r++) { V = []; for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (let k = -r; k <= r; k++) for (const v of this.c.get(`${q[0] + i},${q[1] + j},${q[2] + k}`) ?? []) if (!dove || v.dove === dove) V.push([(v.p[0] - p[0]) ** 2 + (v.p[1] - p[1]) ** 2 + (v.p[2] - p[2]) ** 2, v]) }
-    V.sort((a, b) => a[0] - b[0]); const M = new Map(); for (const [d, v] of V.slice(0, 6)) for (let a = 0; a < 4; a++) if (v.w[a]) M.set(v.o[a], (M.get(v.o[a]) ?? 0) + v.w[a] / (d + 2e-5)); const L = [...M].sort((a, b) => b[1] - a[1]).slice(0, 4), s = L.reduce((x, y) => x + y[1], 0) || 1; while (L.length < 4) L.push([0, 0]); const w = L.map((x) => Math.round(255 * x[1] / s)); w[0] += 255 - w.reduce((x, y) => x + y, 0); return [L.map((x) => x[0]), w] }
+    const V = []
+    for (const v of this.candidati(p,dove)) {
+      const d = (v.p[0]-p[0])**2 + (v.p[1]-p[1])**2 + (v.p[2]-p[2])**2
+      if (V.length === 6 && d >= V[5][0]) continue
+      let n = Math.min(5,V.length)
+      while (n && V[n-1][0] > d) { V[n]=V[n-1]; n-- }
+      V[n]=[d,v]
+    }
+    const M = new Map(); for (const [d, v] of V) for (let a = 0; a < 4; a++) if (v.w[a]) M.set(v.o[a], (M.get(v.o[a]) ?? 0) + v.w[a] / (d + 2e-5)); const L = [...M].sort((a, b) => b[1] - a[1]).slice(0, 4), s = L.reduce((x, y) => x + y[1], 0) || 1; while (L.length < 4) L.push([0, 0]); const w = L.map((x) => Math.round(255 * x[1] / s)); w[0] += 255 - w.reduce((x, y) => x + y, 0); return [L.map((x) => x[0]), w] }
 }
 const SEGUE = /* glsl */`
 attribute vec4 ossa4; attribute vec4 pesi4; uniform highp sampler2D ossaT; uniform int uRiga; vec4 oA, oB, oC;
@@ -88,7 +146,7 @@ function panno(riga) {
   m.onBeforeCompile = (s) => {
     s.uniforms.ossaT = comune.ossaT; s.uniforms.uRiga = u
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${SEGUE}attribute vec4 grana; varying vec4 vGr;`).replace('#include <beginnormal_vertex>', 'ossi(); vGr = grana; vec3 objectNormal = vec3(dot(oA.xyz, normal), dot(oB.xyz, normal), dot(oC.xyz, normal));').replace('#include <begin_vertex>', 'vec4 q4 = vec4(position, 1.); vec3 transformed = vec3(dot(oA, q4), dot(oB, q4), dot(oC, q4));')
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vGr; float gT;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${LUCE_STOFFA}\nvarying vec4 vGr; float gT;
       float hc(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); } float on(vec2 p){ vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); return mix(mix(hc(i), hc(i + vec2(1, 0)), f.x), mix(hc(i + vec2(0, 1)), hc(i + 1.), f.x), f.y); }
       // l'altezza della trama: tela a fili incrociati, loden infeltrito, cuoio a pori, velluto
       float alto(vec2 p){ float t = vGr.z; if (t < .5) { vec2 q = p * 1150.; float a = sin(q.x * 3.14159) * sin(q.y * 3.14159); return .5 + .32 * a + .3 * on(p * vec2(1150., 90.)) ; } if (t < 1.5) return on(p * vec2(900., 420.)) * .55 + on(p * 230.) * .45; if (t < 2.5) return .4 + .6 * smoothstep(.2, .7, on(p * 700.)) * on(p * 170.); if (t < 3.5) return on(p * vec2(1500., 260.)); return .5; }`)
@@ -96,11 +154,20 @@ function panno(riga) {
       { float fit = max(length(dFdx(vGr.xy)), length(dFdy(vGr.xy))) * 1150.; gT = (1. - smoothstep(.35, 1.1, fit)) * step(vGr.z, 3.5); float a = alto(vGr.xy); diffuseColor.rgb *= mix(1., .74 + .42 * a, gT * (vGr.z < .5 ? .5 : 1.)) * (vGr.z < .5 ? .97 + .05 * on(vGr.xy * 30.) : .88 + .2 * on(vGr.xy * 46.)); if (!gl_FrontFacing) diffuseColor.rgb *= .55; }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vGr.w;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = step(3.5, vGr.z);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      if (gT > .01) { vec2 gx = dFdx(vGr.xy), gy = dFdy(vGr.xy); float k = (vGr.z < .5 ? .00016 : vGr.z < 1.5 ? .00045 : .0004) * gT, h0 = alto(vGr.xy), hx = (alto(vGr.xy + gx) - h0) * k, hy = (alto(vGr.xy + gy) - h0) * k; vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px); float det = dot(px, r1) * faceDirection; normal = normalize(abs(det) * normal - sign(det) * (hx * r1 + hy * r2)); }`)
-      // la peluria della lana prende luce di taglio
-      .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * (step(.5, vGr.z) * step(vGr.z, 1.5) * .5 + step(2.5, vGr.z) * step(vGr.z, 3.5) * 1.6) * pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.) * max(outgoingLight.g, .02);\n#include <opaque_fragment>')
+      vec2 gx = dFdx(vGr.xy), gy = dFdy(vGr.xy); vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition);
+      if (gT > .01) { float k = (vGr.z < .5 ? .00016 : vGr.z < 1.5 ? .00045 : .0004) * gT, h0 = alto(vGr.xy), hx = (alto(vGr.xy + gx) - h0) * k, hy = (alto(vGr.xy + gy) - h0) * k; vec3 r1 = cross(py, normal), r2 = cross(normal, px); float det = dot(px, r1) * faceDirection; normal = normalize(abs(det) * normal - sign(det) * (hx * r1 + hy * r2)); }`)
+      // La lana e il velluto raccolgono la luce laterale. In ombra la
+      // trama resta leggibile senza un alone fisso al girare della camera.
+      // Cuoio, bottoni e catenine conservano la risposta dei propri materiali.
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      {
+        float loden = step(.5,vGr.z) * step(vGr.z,1.5);
+        float velluto = step(2.5,vGr.z) * step(vGr.z,3.5);
+        float copertura = step(vGr.z,.5) + loden + velluto;
+        luceStoffa(reflectedLight,normal,vViewPosition,copertura,roughnessFactor,.1 + .68*loden + 1.24*velluto);
+      }`)
   }
-  m.customProgramCacheKey = () => 'panno-oste'; return m
+  m.customProgramCacheKey = () => 'panno-oste-2'; return m
 }
 function buio(riga) { const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), u = { value: riga }; m.userData.riga = u; m.onBeforeCompile = (s) => { s.uniforms.ossaT = comune.ossaT; s.uniforms.uRiga = u; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${SEGUE}`).replace('#include <begin_vertex>', 'ossi(); vec4 q4 = vec4(position, 1.); vec3 transformed = vec3(dot(oA, q4), dot(oB, q4), dot(oC, q4));') }; m.customProgramCacheKey = () => 'panno-oste-ombra'; return m }
 

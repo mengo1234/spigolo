@@ -21,7 +21,13 @@ function programma(m){
   return q
 }
 for(const a of [tu.atleta,new Atleta('maestro',ARMADIO.tuta[0].c)]){
+  assert.equal(a.lungaManica.value,.457)
+  a.manica(.5) // si entra al banco prima di disegnare la giacca
   const {uniforms:u,fragmentShader:f}=programma(a.maglia.material)
+  assert.equal(u.uManica.value,.5)
+  a.manica(.457)
+  assert.equal(u.uManica.value,.457)
+  assert.equal(programma(a.maglia.material).uniforms.uManica,u.uManica)
   for(const {id,c} of ARMADIO.tuta){
     a.colora(c)
     for(const [k,col] of Object.entries({cG:'giacca',cS:'spalle',cL:'filo',cP:'pantaloni'}))

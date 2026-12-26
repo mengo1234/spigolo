@@ -1,6 +1,6 @@
 # Spigolo · Animazioni
 
-20 valutazioni su 256 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
+20 valutazioni su 258 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
 
 Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine.mjs`. Rigenerare con `node strumenti/censimento-animazioni.mjs`.
 
@@ -98,7 +98,7 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 
 ## NPC sulla neve
 
-[gente-pista.js](../src/gente-pista.js) · [corpi-pista.js](../src/corpi-pista.js) · [stile-pista.js](../src/stile-pista.js) · [gesti-pista.js](../src/gesti-pista.js) · [passo-pista.js](../src/passo-pista.js) · [presa-pista.js](../src/presa-pista.js) · [presa-tavola-pista.js](../src/presa-tavola-pista.js) · [cambio-presa.js](../src/cambio-presa.js)
+[gente-pista.js](../src/gente-pista.js) · [corpi-pista.js](../src/corpi-pista.js) · [stile-pista.js](../src/stile-pista.js) · [pantaloni-sagome.js](../src/pantaloni-sagome.js) · [gesti-pista.js](../src/gesti-pista.js) · [passo-pista.js](../src/passo-pista.js) · [presa-pista.js](../src/presa-pista.js) · [presa-tavola-pista.js](../src/presa-tavola-pista.js) · [cambio-presa.js](../src/cambio-presa.js)
 
 | Movimento o posa | Prima | Dopo | Verifica |
 |---|---:|---:|---|
@@ -107,6 +107,8 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | indicazione | 5 | 8 | [Fotogrammi](../prove/fogli/codex-gesti-pista.jpg) · Gomito più basso, braccio teso e dito che anticipa il lato. Serve anche una ripresa frontale ravvicinata. |
 | esultanza | 6 | 8 | [Fotogrammi](../prove/fogli/codex-gesti-pista.jpg) · Le gambe si raccolgono in volo e le aste si aprono con tempi diversi. |
 | pattinata | — | — | Da riprendere |
+| ultima spinta prima della sosta | — | — | Da riprendere |
+| preparazione del salto | — | — | Da riprendere |
 | bastoni | 5 | 8 | [Fotogrammi](../prove/fogli/codex-presa-pista.jpg) · Continuità del polso e dei bastoni fra distanze diverse. Resta il gomito nel saluto. |
 | spazzaneve | — | — | Da riprendere |
 | frenata | — | — | Da riprendere |
@@ -140,7 +142,7 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 
 ## Pose di passanti e carabinieri
 
-[figure-azione.js](../src/figure-azione.js) · [azione.js](../src/azione.js) · [carabinieri.js](../src/carabinieri.js)
+[figure-azione.js](../src/figure-azione.js) · [azione.js](../src/azione.js) · [carabinieri.js](../src/carabinieri.js) · [divisa.js](../src/divisa.js) · [fascia-divisa.js](../src/fascia-divisa.js)
 
 | Movimento o posa | Prima | Dopo | Verifica |
 |---|---:|---:|---|

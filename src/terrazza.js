@@ -1,5 +1,6 @@
 import { regiaPiatti } from './regia-piatti.js'
 import { banco, bottiglia } from './banco-apres.js'
+import { pavimento } from './pedana-festa.js'
 import { braciere } from './braciere.js'
 import { tinozza } from './tinozza.js'
 import { consolle, diffusore as cassa } from './consolle-festa.js'
@@ -28,11 +29,6 @@ function acquaCalda(x, z, r) {
   return { o, passo(_, dt) { T += dt; t.offset.set(T * .035 + .03 * Math.sin(T * .9), .04 * Math.sin(T * .7)); o.position.y = .90 + .006 * Math.sin(T * 1.7) } }
 }
 function chitarraSci(C, M, x, z, giro) { C.entro(x, 0, z, giro, () => { for (const [d, i, m] of [[-.05, .07, 0], [.05, .06, 0], [.5, -.05, 3], [.6, -.06, 3]]) C.asta([d, 0, .12], [d + i, 1.72, -.05], .078, .018, M.sci[m], [0, 0, 1]) }) }
-/** Le assi del pavimento, con le teste che scendono fino alla neve. */
-function pavimento(C, M, W, D, suolo, assi) {
-  const n = Math.round(W / .145); for (let i = 0; i < n; i++) { const w = W / n, x = -W / 2 + (i + .5) * w, m = assi[Math.floor(caso(i * 3.3) * assi.length)], t = (caso(i * 5.1) - .5) * D * .7; C.asta([x, -.022, -D / 2], [x, -.022, t], w - .009, .044, m); C.asta([x, -.022, t + .006], [x, -.022, D / 2], w - .009, .044, m) }
-  for (const [a, b, L] of [[[-W / 2, D / 2], [W / 2, D / 2], W], [[W / 2, -D / 2], [-W / 2, -D / 2], W], [[W / 2, D / 2], [W / 2, -D / 2], D], [[-W / 2, -D / 2], [-W / 2, D / 2], D]]) { const k = Math.round(L / .9); C.asta([a[0], -.09, a[1]], [b[0], -.09, b[1]], .06, .19, M.scuro); for (let i = 0; i < k; i++) { const p = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], [x0, z0] = p(i / k), [x1, z1] = p((i + 1) / k), giu = Math.min(-.35, Math.min(suolo(x0, z0), suolo(x1, z1)) - .3); for (let y = -.2, r = 0; y > giu; y -= .17, r++) C.asta([x0, y - .08, z0], [x1, y - .08, z1], .035, .155, r % 2 ? M.vecchio : M.scuro) } }
-}
 /** Neve pestata e sporca attorno, chiazze e pozze sulle assi: un disegno solo steso sopra. */
 let sporcoM
 function sporco() {
