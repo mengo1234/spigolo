@@ -333,3 +333,18 @@ Gli agenti hanno concluso gli interventi sulle ghette, i passalacci, i modelli m
 A persone: in `diario/innesti-pc` le modifiche a file ancora occupati da altri rami restano in forma di patch. Applicare giacche-colori e poi morbidi-pista-dopo-giacche insieme ad attacco-morbido. La versione morbidi-pista senza suffisso è per la base senza giacche-colori. Gli innesti gusci-pista e contatto-divisa sono indipendenti. Il profilo più recente del giocatore è una bozza non collaudata, conservata insieme alla variazione dello studio fotografico. I nuovi ganci e materiali del giocatore sono già integrati.
 
 Interrotta la serie completa per la richiesta di chiusura. Nessuna pubblicazione manuale del sito con la serie parziale.
+
+## Ripresa audio del 26 dicembre · codex/audio-npc
+
+Primo lotto di 65 incisioni, pattuglie, panico e festa. Stessi preset locali Supertonic 3. Prova in `prove/ascolto.html`, sezione Nuove voci. Il test generale `node prove/voci.mjs` si ferma sulle nuove frasi dei rivali (Ilse, «Ti va una gara?»). Restano da verificare i timbri nei dialoghi dinamici e la resa in gioco e sul Pixel. Per continuare dal repository anche senza i WAV di Codex, usare l'ambiente di `strumenti/incidi-voci.py` e la stessa copia di Supertonic 3. Da radice, con Python dell'ambiente attivo, in Git Bash:
+
+```bash
+python strumenti/riprese-npc.py ../audizioni/super ../audizioni/ciak genera 0
+python strumenti/riprese-npc.py ../audizioni/super ../audizioni/ciak genera 1
+python strumenti/riprese-npc.py ../audizioni/super ../audizioni/ciak monta
+```
+
+I due comandi genera possono girare insieme. Montare in un solo processo. Ogni pacco completo viene aggiunto al copione, all'indice e ai crediti. I pacchi già montati si saltano. Controllare le battute in tedesco, quelle con numeri e il cast generico prima di pubblicare, il file di partenza è `diario/voci-da-rifare.md`. Ricontrollare i cambi successivi con `node strumenti/censimento-voci.mjs`. Nessun agente attivo.
+
+A après: in festa.js invio il fumetto già autorizzato alla voce spaziale.
+A pugni: in in-giro.js sovrappongo il contatto del guanto ai bassi e conservo la sintesi in assenza del file.

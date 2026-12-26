@@ -46,6 +46,7 @@ input{width:100%;accent-color:#c6360b}
     <option value="terrazza">Terrazza</option>
     <option value="pista">Pista</option>
     <option value="dintorni">Dintorni</option>
+    <option value="neve26">Nuove voci in pista, festa e storia</option>
     <option value="banco">Al banco</option>
     <option value="passanti">Brindisi e proteste</option>
   </optgroup>
@@ -171,7 +172,7 @@ function cambia(z) {
   for (const n of document.querySelectorAll('nav button')) n.setAttribute('aria-pressed',String(n.dataset.z===z))
   const dialogo=!!dati.scene[z]
   mostraCast(z)
-  const categorie={incarichi:'Richieste e chiamate in pista',imprevisti:'Inseguimento e soccorso',piste:'Presentazione della pista',pericolo:'Allarmi e cadute',evoluzioni:'Salti con gli sci e la tavola',sentieri:'Vie segrete, gradi e record',oggetti:'Attrezzatura e oggetti',misure:'Angolo, velocità e cadute',incontri:'Incontri in pista',giudizio:'A fine lezione',lode:'Quando la curva riesce',podio:'Speaker e traguardo',dintorni:'Voci di passaggio',rivali:'Rivali e sfidanti',maestro:'Correzioni e incoraggiamenti',avvisi:'Partenza, ripresa e fatica',distanza:'Ultime forze',toni:'Toni “Lamina”',banco:'Al banco',storia:'Missioni',premi:'Lo speaker a fine missione',pattuglia:'Pattuglia',passanti:'Proteste e brindisi',scuola:'Primi passi, fotocamera e lezioni'}
+  const categorie={neve26:'Voci del mondo',incarichi:'Richieste e chiamate in pista',imprevisti:'Inseguimento e soccorso',piste:'Presentazione della pista',pericolo:'Allarmi e cadute',evoluzioni:'Salti con gli sci e la tavola',sentieri:'Vie segrete, gradi e record',oggetti:'Attrezzatura e oggetti',misure:'Angolo, velocità e cadute',incontri:'Incontri in pista',giudizio:'A fine lezione',lode:'Quando la curva riesce',podio:'Speaker e traguardo',dintorni:'Voci di passaggio',rivali:'Rivali e sfidanti',maestro:'Correzioni e incoraggiamenti',avvisi:'Partenza, ripresa e fatica',distanza:'Ultime forze',toni:'Toni “Lamina”',banco:'Al banco',storia:'Missioni',premi:'Lo speaker a fine missione',pattuglia:'Pattuglia',passanti:'Proteste e brindisi',scuola:'Primi passi, fotocamera e lezioni'}
   el('#titolo').textContent=categorie[z]??'Conversazioni'
   const categoria=nome=>nome.startsWith('maestro-')||nome.startsWith('ritmo-')||nome.startsWith('aiuto-')?'maestro':nome.split('-')[0]
   const l=dialogo ? dialoghi().map(([r],i)=>(i+1)+' · '+r.testo)

@@ -1,5 +1,6 @@
+import { EffettiNeve } from './effetti-neve.js'
 import { VENTO } from './vento.js'
-// Vento, sci sulla neve e segnali, generati al volo: nessun file.
+// Vento, sci sulla neve e segnali, con un banco di effetti e strati generati al volo.
 // La neve ha quattro voci: il fruscio di chi scivola, il sibilo della lamina che incide, il gracchiare di chi
 // derapa o frena, il tonfo ovattato della neve fresca. Il vento sale con la velocità e va a raffiche.
 export class Suono {
@@ -15,6 +16,7 @@ export class Suono {
     }
     const fine = c.createDynamicsCompressor(); fine.threshold.value = -12; fine.ratio.value = 4; fine.connect(c.destination); this.fine = fine
     this.g = c.createGain(); this.g.gain.value = 1; this.g.connect(fine); this.buf = liscio; this.grani = grani
+    this.effetti = new EffettiNeve(this)
     const voce = (buf, tipi, uscita = this.g) => {
       const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = 0.85 + Math.random() * 0.3
       const f = tipi.map(([tipo, freq, Q]) => { const k = c.createBiquadFilter(); k.type = tipo; k.frequency.value = freq; k.Q.value = Q; return k })
@@ -45,6 +47,7 @@ export class Suono {
     // il ghiaccio stride più acuto e più forte; la tavola ha una lamina lunga sola e sta tutta più bassa
     const gelo = d?.gelo ?? 0, T = d?.attrezzo === 'tavola' ? 1 : 0
     if (gelo > 0.05 && su) { vai(this.raschia.g.gain, (gratta * 0.55 + inciso * 0.16) * mosso * (0.3 + 0.4 * q) * (1 + 0.5 * gelo), 0.04); vai(this.raschia.k.frequency, (2100 - 900 * gratta) * (1 + 0.75 * gelo), 0.06); vai(this.neve.k.frequency, 1100 + 1500 * q + 1300 * gelo, 0.1) }
+    if (su && gelo > .15) this.effetti?.crepa(gelo * mosso * (gratta + inciso*.32), T)
     if (T) { vai(this.lama.k.frequency, 900 + 700 * e + 420 * q, 0.07); vai(this.raschia.k.frequency, (1350 - 620 * gratta) * (1 + 0.6 * gelo), 0.08); vai(this.neve.k.frequency, 760 + 1100 * q, 0.1) }
     vai(this.cassa.g.gain, T * su * mosso * (gratta * (0.2 + 0.4 * q) + 0.05 * q) * (1 - 0.8 * fr), 0.05); vai(this.cassa.k.frequency, 170 + 130 * q + 60 * e, 0.1)
     if (T && d.piedeFuori > 0.6 && d.passata > 0.05 && d.passata < 0.25) { if (!this.passo) { this.passo = true; this.soffio(this.grani, 'lowpass', 1100, 0.16, 0.16) } } else this.passo = false
@@ -68,6 +71,7 @@ export class Suono {
       this.soffio(this.buf, 'lowpass', 420 - 200 * f, 0.55 * k * m, 0.4 + 0.45 * f); this.nota(58, 0.3, 0.16 * k * m); this.soffio(this.grani, 'lowpass', 900, 0.24 * k * m, 0.9 + 0.7 * f); setTimeout(() => this.soffio(this.grani, 'bandpass', 700, 0.12 * m * f, 0.8), 1000 * (T.giu + T.fermo)); if (m > 0.75) return; durata *= 1 - m }
     if (T?.neve === 'ghiaccio') this.soffio(this.grani, 'highpass', 3200, 0.2, 0.16)
     const k = Math.min(1.3, 0.25 + durata)
+    if (T?.neve === 'ghiaccio') this.effetti?.crepa(k, false, true)
     const t = this.c.currentTime, o = this.c.createOscillator(), g = this.c.createGain()
     o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18); g.gain.setValueAtTime(0.32 * k, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22); o.connect(g).connect(this.g); o.start(t); o.stop(t + 0.25)
     this.soffio(this.buf, 'lowpass', 900, 0.4 * k, 0.28); this.soffio(this.grani, 'bandpass', 1900, 0.22 * k, 0.45)

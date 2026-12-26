@@ -206,6 +206,11 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | incarichi-samuel-1.ogg, incarichi-samuel-1.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, slalom, fiaccolata e foto |
 | incarichi-samuel-2.ogg, incarichi-samuel-2.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, sfida, furto e salti |
 | incarichi-samuel-3.ogg, incarichi-samuel-3.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, chiamate in pista |
+| neve26-carabinieri-0.ogg, neve26-carabinieri-0.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Dialoghi carabinieri |
+| neve26-panico-0.ogg, neve26-panico-0.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi panico |
+| neve26-panico-1.ogg, neve26-panico-1.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi panico |
+| neve26-panico-2.ogg, neve26-panico-2.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi panico |
+| neve26-festa-0.ogg, neve26-festa-0.m4a | Supertone, Supertonic 3 F4 | Open RAIL-M | Dialoghi festa |
 
 Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
 
@@ -218,3 +223,7 @@ Lo stesso testo italiano è stato inciso con tre modelli, senza passare alcuna v
 - Supertonic 3, M3. Scelto il modello per la resa delle domande, le pause e la disponibilità di timbri predefiniti sotto la stessa licenza. M1 per il maestro dopo il secondo confronto.
 
 [Chatterbox multilingue](https://huggingface.co/ResembleAI/chatterbox) è stato considerato ed escluso prima della prova per evitare il ricorso a voci di riferimento.
+
+### Effetti di contatto e paura
+
+`public/voci/effetti26.ogg` e `public/voci/effetti26.m4a` contengono due colpi sul tessuto, tre fratture del ghiaccio e un grido senza parole. Effetti originali generati per Spigolo con OpenAI Sound, tagliati e montati a 48 kHz. Uso e distribuzione dell'output secondo le [condizioni di OpenAI](https://openai.com/policies/terms-of-use/). Nessun campione di terzi o voce clonata.

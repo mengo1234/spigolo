@@ -3,6 +3,7 @@
 import { legaBocca } from './labbra-voce.js'
 
 const distanza = (a,b) => Math.hypot(a.x - b.x, a.z - b.z)
+const parla = p => p.ruolo === 'festa' ? p.fum?.visible && p.fum.userData.fino > 0 : p.parla > 0
 const libero = n => !(n.giu > 0) && !n.azione && !(n.parla > 0)
 const fermo = n => n.vivo && libero(n) && n.stato === 'fermo' && !n.bimbo && n.ruolo !== 'allievo' && n.ruolo !== 'maestro'
 const attivita = new Set(['sta','parla','mangia','beve','brinda','ride'])
@@ -82,11 +83,12 @@ export class VociVicine {
   // scarta, altrimenti il passante parlerebbe quando è già lontano.
   fumetto(p, testo) {
     const agente = !!p.preso
-    if (!agente && (p.bimbo || p.ruolo === 'allievo' || p.giu > 0)) return
-    const ruolo = agente ? 'agente' : p.ruolo === 'maestro' ? 'istruttore' : p.stoffa?.donna ? 'pista-F' : 'pista-M'
+    if (!agente && p.giu > 0) return
+    const ruolo = agente ? 'agente' : p.ruolo === 'festa' ? 'festa' :
+      p.bimbo || p.ruolo === 'allievo' ? 'scuola' : p.ruolo === 'maestro' ? 'istruttore' : p.stoffa?.donna ? 'pista-F' : 'pista-M'
     const chiave = ruolo + '/' + testo
     const taglio = this.frasi[chiave]?.[0]
-    if (!taglio || this.ultimoTesto === testo) return
+    if (!taglio || (this.ultimoTesto === testo && this.silenzio > this.banca.suono.c.currentTime)) return
     if (!agente && (this.inVoce || this.risposta || this.avviso?.agente || this.silenzio > this.banca.suono.c.currentTime)) return
     this.avviso = { p, testo, taglio, ruolo, agente, scade:this.banca.suono.c.currentTime + .65 }
   }
@@ -115,7 +117,7 @@ export class VociVicine {
       const { p, fonte, filtro, stereo, r, fumetto, agente } = this.inVoce
       const q = proiezione(p, S.d, camera)
       if (this.inVoce.scambio && !disponibile(p,this.inVoce.gruppo)) return this.ferma()
-      if (q.r >= 30 || (fumetto ? !(p.parla > 0) || agente !== !!p.preso : !libero(p)) || p.vivo === false) return this.ferma()
+      if (q.r >= 30 || (fumetto ? !parla(p) || agente !== !!p.preso : !libero(p)) || p.vivo === false) return this.ferma()
       const t = c.currentTime
       stereo.pan?.setTargetAtTime(q.pan, t, .045)
       filtro.frequency.setTargetAtTime(q.taglio, t, .08)
@@ -129,7 +131,7 @@ export class VociVicine {
       const avviso = this.avviso
       const {p, testo, taglio, ruolo, agente, scade} = avviso
       this.avviso = null
-      if (c.currentTime > scade || p.vivo === false || !(p.parla > 0) || distanza(p,S.d) >= 26 || agente !== !!p.preso) return
+      if (c.currentTime > scade || p.vivo === false || !parla(p) || distanza(p,S.d) >= 26 || agente !== !!p.preso) return
       if (!this.banca.pronte.has(taglio[0])) {
         this.avviso = avviso
         if (!avviso.attesa) {

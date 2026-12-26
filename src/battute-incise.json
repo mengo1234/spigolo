@@ -17892,6 +17892,461 @@
     39.655,
     4.565
    ]
+  ],
+  "agente/Carabinieri. Si fermi.": [
+   [
+    "neve26-carabinieri-0",
+    0.0,
+    1.615
+   ]
+  ],
+  "agente/Si fermi o sparo!": [
+   [
+    "neve26-carabinieri-0",
+    1.715,
+    1.145
+   ]
+  ],
+  "agente/È lì, sulla pista.": [
+   [
+    "neve26-carabinieri-0",
+    2.96,
+    1.075
+   ]
+  ],
+  "agente/Non si vede più.": [
+   [
+    "neve26-carabinieri-0",
+    4.135,
+    1.025
+   ]
+  ],
+  "agente/Contatto perso.": [
+   [
+    "neve26-carabinieri-0",
+    5.26,
+    1.095
+   ]
+  ],
+  "agente/Guardate nel bosco.": [
+   [
+    "neve26-carabinieri-0",
+    6.455,
+    3.315
+   ]
+  ],
+  "agente/Basta, si fermi.": [
+   [
+    "neve26-carabinieri-0",
+    9.87,
+    1.235
+   ]
+  ],
+  "agente/Vai tu, io non ce la faccio.": [
+   [
+    "neve26-carabinieri-0",
+    11.205,
+    1.505
+   ]
+  ],
+  "agente/Serve un’altra pattuglia.": [
+   [
+    "neve26-carabinieri-0",
+    12.81,
+    1.375
+   ]
+  ],
+  "agente/Così va bene. Mani in alto.": [
+   [
+    "neve26-carabinieri-0",
+    14.285,
+    1.745
+   ]
+  ],
+  "agente/È finita. Mani in alto.": [
+   [
+    "neve26-carabinieri-0",
+    16.13,
+    1.735
+   ]
+  ],
+  "pista-M/State giù!": [
+   [
+    "neve26-panico-0",
+    0.0,
+    0.645
+   ]
+  ],
+  "pista-F/State giù!": [
+   [
+    "neve26-panico-0",
+    0.745,
+    0.845
+   ]
+  ],
+  "pista-M/Andiamo via di qui!": [
+   [
+    "neve26-panico-0",
+    1.69,
+    1.035
+   ]
+  ],
+  "pista-F/Andiamo via di qui!": [
+   [
+    "neve26-panico-0",
+    2.825,
+    1.265
+   ]
+  ],
+  "pista-M/È scoppiato qualcosa!": [
+   [
+    "neve26-panico-0",
+    4.19,
+    1.225
+   ]
+  ],
+  "pista-F/È scoppiato qualcosa!": [
+   [
+    "neve26-panico-0",
+    5.515,
+    1.495
+   ]
+  ],
+  "pista-M/State lontani!": [
+   [
+    "neve26-panico-0",
+    7.11,
+    0.835
+   ]
+  ],
+  "pista-F/State lontani!": [
+   [
+    "neve26-panico-0",
+    8.045,
+    1.085
+   ]
+  ],
+  "pista-M/Lo sto riprendendo.": [
+   [
+    "neve26-panico-0",
+    9.23,
+    0.925
+   ]
+  ],
+  "pista-F/Lo sto riprendendo.": [
+   [
+    "neve26-panico-0",
+    10.255,
+    1.365
+   ]
+  ],
+  "pista-M/Guarda lì. Guarda.": [
+   [
+    "neve26-panico-0",
+    11.72,
+    1.515
+   ]
+  ],
+  "pista-F/Guarda lì. Guarda.": [
+   [
+    "neve26-panico-0",
+    13.335,
+    1.815
+   ]
+  ],
+  "pista-M/Non sparare.": [
+   [
+    "neve26-panico-0",
+    15.25,
+    0.815
+   ]
+  ],
+  "pista-F/Non sparare.": [
+   [
+    "neve26-panico-0",
+    16.165,
+    0.995
+   ]
+  ],
+  "pista-M/Ok, ok. Sto giù.": [
+   [
+    "neve26-panico-0",
+    17.26,
+    1.185
+   ]
+  ],
+  "pista-F/Ok, ok. Sto giù.": [
+   [
+    "neve26-panico-0",
+    18.545,
+    1.235
+   ]
+  ],
+  "pista-M/Non ho fatto niente.": [
+   [
+    "neve26-panico-1",
+    0.0,
+    0.955
+   ]
+  ],
+  "pista-F/Non ho fatto niente.": [
+   [
+    "neve26-panico-1",
+    1.055,
+    1.445
+   ]
+  ],
+  "pista-M/Carabinieri? Qui in pista sparano.": [
+   [
+    "neve26-panico-1",
+    2.6,
+    2.085
+   ]
+  ],
+  "pista-F/Carabinieri? Qui in pista sparano.": [
+   [
+    "neve26-panico-1",
+    4.785,
+    2.445
+   ]
+  ],
+  "pista-M/C’è qualcuno che spara. Sì, adesso.": [
+   [
+    "neve26-panico-1",
+    7.33,
+    1.965
+   ]
+  ],
+  "pista-F/C’è qualcuno che spara. Sì, adesso.": [
+   [
+    "neve26-panico-1",
+    9.395,
+    2.465
+   ]
+  ],
+  "pista-M/È scoppiato qualcosa in pista. Venite.": [
+   [
+    "neve26-panico-1",
+    11.96,
+    2.445
+   ]
+  ],
+  "pista-F/È scoppiato qualcosa in pista. Venite.": [
+   [
+    "neve26-panico-1",
+    14.505,
+    2.775
+   ]
+  ],
+  "pista-M/Sì, un’esplosione. Ci sono persone vicino.": [
+   [
+    "neve26-panico-1",
+    17.38,
+    2.695
+   ]
+  ],
+  "pista-F/Sì, un’esplosione. Ci sono persone vicino.": [
+   [
+    "neve26-panico-1",
+    20.175,
+    3.225
+   ]
+  ],
+  "pista-M/La gamba. Non la muovo.": [
+   [
+    "neve26-panico-1",
+    23.5,
+    1.565
+   ]
+  ],
+  "pista-F/La gamba. Non la muovo.": [
+   [
+    "neve26-panico-1",
+    25.165,
+    1.845
+   ]
+  ],
+  "pista-M/Mi ha preso la gamba.": [
+   [
+    "neve26-panico-1",
+    27.11,
+    1.055
+   ]
+  ],
+  "pista-F/Mi ha preso la gamba.": [
+   [
+    "neve26-panico-1",
+    28.265,
+    1.335
+   ]
+  ],
+  "pista-M/Il braccio… chiamate qualcuno.": [
+   [
+    "neve26-panico-1",
+    29.7,
+    1.925
+   ]
+  ],
+  "pista-F/Il braccio… chiamate qualcuno.": [
+   [
+    "neve26-panico-1",
+    31.725,
+    2.465
+   ]
+  ],
+  "pista-M/Mi ha preso il braccio.": [
+   [
+    "neve26-panico-2",
+    0.0,
+    1.135
+   ]
+  ],
+  "pista-F/Mi ha preso il braccio.": [
+   [
+    "neve26-panico-2",
+    1.235,
+    1.375
+   ]
+  ],
+  "pista-M/Mi hanno sparato…": [
+   [
+    "neve26-panico-2",
+    2.71,
+    1.175
+   ]
+  ],
+  "pista-F/Mi hanno sparato…": [
+   [
+    "neve26-panico-2",
+    3.985,
+    1.315
+   ]
+  ],
+  "pista-M/Aiuto. Chiamate i soccorsi.": [
+   [
+    "neve26-panico-2",
+    5.4,
+    1.915
+   ]
+  ],
+  "pista-F/Aiuto. Chiamate i soccorsi.": [
+   [
+    "neve26-panico-2",
+    7.415,
+    2.145
+   ]
+  ],
+  "pista-M/Ahia, il ginocchio.": [
+   [
+    "neve26-panico-2",
+    9.66,
+    1.095
+   ]
+  ],
+  "pista-F/Ahia, il ginocchio.": [
+   [
+    "neve26-panico-2",
+    10.855,
+    1.325
+   ]
+  ],
+  "pista-M/Aspetta, non riesco ad alzarmi.": [
+   [
+    "neve26-panico-2",
+    12.28,
+    1.775
+   ]
+  ],
+  "pista-F/Aspetta, non riesco ad alzarmi.": [
+   [
+    "neve26-panico-2",
+    14.155,
+    2.015
+   ]
+  ],
+  "pista-M/La spalla. Fa male.": [
+   [
+    "neve26-panico-2",
+    16.27,
+    1.405
+   ]
+  ],
+  "pista-F/La spalla. Fa male.": [
+   [
+    "neve26-panico-2",
+    17.775,
+    1.595
+   ]
+  ],
+  "pista-M/Non sento più niente…": [
+   [
+    "neve26-panico-2",
+    19.47,
+    1.345
+   ]
+  ],
+  "pista-F/Non sento più niente…": [
+   [
+    "neve26-panico-2",
+    20.915,
+    1.525
+   ]
+  ],
+  "festa/Buoni, i canederli.": [
+   [
+    "neve26-festa-0",
+    0.0,
+    1.195
+   ]
+  ],
+  "festa/Noch a Runde?": [
+   [
+    "neve26-festa-0",
+    1.295,
+    0.725
+   ]
+  ],
+  "festa/Ho bevuto troppo.": [
+   [
+    "neve26-festa-0",
+    2.12,
+    1.015
+   ]
+  ],
+  "festa/Un attimo… esco.": [
+   [
+    "neve26-festa-0",
+    3.235,
+    1.065
+   ]
+  ],
+  "festa/Adesso va meglio.": [
+   [
+    "neve26-festa-0",
+    4.4,
+    0.985
+   ]
+  ],
+  "festa/Se vuoi, c’è posto.": [
+   [
+    "neve26-festa-0",
+    5.485,
+    1.105
+   ]
+  ],
+  "festa/Ciao.": [
+   [
+    "neve26-festa-0",
+    6.69,
+    0.495
+   ]
+  ],
+  "festa/State giù!": [
+   [
+    "neve26-festa-0",
+    7.285,
+    0.685
+   ]
   ]
  },
  "coppie": {
