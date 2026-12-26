@@ -7,6 +7,8 @@ Ramo `claude/ecstatic-brown-maiixj`. Prova da nodo: `fisica-mezzi`, `neve-mossa`
 - `neve-mossa.js`: l'unico posto che sa quanta neve è stata aggiunta o tolta. `mossa.versa(x, z, m3, raggio)`, `mossa.quanto(x, z)`; `altezza` la conta già, quindi ci si sale sopra senza fare niente.
 - `gatto.js` (lama, mucchio, rovescio), `neve-lama.js` (la neve sulla lama), `carico-lama.js` (tronchi, cartelli, panche, assi: corpi rigidi appoggiati sull'acciaio), `gente-lama.js` (le persone).
 - `cannone-guida.js` e `getto.js`: il cannone in mano e il suo pennacchio.
+- `sotto-cingoli.js`: un albero sotto il gatto si piega, si spezza e va in ciocchi, rami e aghi; i pezzi si raccolgono con la lama. `sotto.dosso(x, z)` dice quanto alza un tronco a terra.
+- `incendio.js`: come si vede il fuoco (lingue, cortina, fumo, riverbero, macchia sulla neve, carrozzeria che brucia, pezzi che si staccano). Per un fuoco altrove: `danni.inc.fiamma({ x, y, z, r, forza }, alto, lontano, dt)` a ogni fotogramma; `danni.inc.sbuffo(...)` per il fumo da solo. Quantità in `INCENDIO`.
 - `peso.js`: ghiaccio del lago, torrenti, tetti. Il ghiaccio regge 3,5 kg per centimetro di spessore al quadrato.
 - `zolle.js`: `materiaZolle({ sforma: 0.34 })` rende ogni pezzo diverso dagli altri partendo da una maglia sola; `ZOLLE` dice quanto è fitta, livello per livello.
 
