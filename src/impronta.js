@@ -29,13 +29,13 @@ export class Impronta {
     for (const m of [this.m, this.o]) { m.frustumCulled = false; m.visible = false; m.matrixAutoUpdate = false; m.userData.senzaPiede = true; m.geometry.setDrawRange(0, 0); scena.add(m) }
   }
   lunga(n) { this.usa = limita(n | 0, 12, this.n); this.svuota() }
-  svuota() { this.dove.clear(); this.T.length = 0; this.k = 0; this.sporchi.clear(); this.m.visible = this.o.visible = false; this.g.setDrawRange(0, 0); this.c.setDrawRange(0, 0) }
+  svuota() { this.dove.clear(); this.T.length = 0; this.k = 0; this.sporchi.clear(); this.lotto = null; this.m.visible = this.o.visible = false; this.g.setDrawRange(0, 0); this.c.setDrawRange(0, 0) }
 
   /** Il quadretto (a, b), nuovo o già premuto. giu: dove il corpo è arrivato (≤ 0); base: la quota della neve intatta. */
   quadretto(a, b) {
     const k = a * 65536 + b; let t = this.dove.get(k); if (t) return t
-    const i = this.k++ % this.usa; t = this.T[i]; if (t) { this.dove.delete(t.k); this.accanto(t.a, t.b) } else t = this.T[i] = { giu: new Float32Array(B * B), base: new Float32Array(B * B), ripido: new Float32Array(B * B), sasso: new Float32Array(B * B) }
-    Object.assign(t, { k, a, b, i, nuovo: true }); t.giu.fill(0); this.dove.set(k, t); this.accanto(a, b); this.sporchi.add(t)
+    const i = this.k++ % this.usa; t = this.T[i]; if (t) { this.dove.delete(t.k); this.accanto(t.a, t.b) } else t = this.T[i] = { giu: new Float32Array(B * B), base: new Float32Array(B * B), ripido: new Float32Array(B * B), sasso: new Float32Array(B * B), via: new Uint8Array(B * B), foto: new Float32Array(B * B), tolto: new Uint8Array(B * B), soli: [] }
+    Object.assign(t, { k, a, b, i }); t.giu.fill(0); t.via.fill(0); this.dove.set(k, t); this.accanto(a, b); this.sporchi.add(t)
     for (let j = 0; j < B; j++) for (let h = 0; h < B; h++) { const x = (a * N + h - G) * CELLA, z = (b * N + j - G) * CELLA, q = j * B + h, w = ((b * N + j) & LATO - 1) * LATO + ((a * N + h) & LATO - 1); t.base[q] = this.quota(x, z); t.ripido[q] = RIPIDO[w]; t.sasso[q] = SASSO[w] }
     t.duro = this.duro ?? 0; t.mar = this.margine((a + 0.5) * N * CELLA, (b + 0.5) * N * CELLA); return t
   }
@@ -64,13 +64,23 @@ export class Impronta {
     }
   }
 
+  /** Qui da adesso disegna qualcun altro (il canale degli sci che parte dalla buca): l'impronta si toglie lungo il tratto da p a q, largo r. */
+  taglia(px, pz, qx, qz, r) {
+    const ux = qx - px, uz = qz - pz, L = ux * ux + uz * uz, L3 = N * CELLA, a0 = Math.min(px, qx) - r, a1 = Math.max(px, qx) + r, b0 = Math.min(pz, qz) - r, b1 = Math.max(pz, qz) + r
+    for (let b = Math.floor(b0 / L3); b <= Math.floor(b1 / L3); b++) for (let a = Math.floor(a0 / L3); a <= Math.floor(a1 / L3); a++) {
+      const t = this.dove.get(a * 65536 + b); if (!t) continue; const X0 = (a * N - G) * CELLA, Z0 = (b * N - G) * CELLA; let cambia = false
+      for (let j = G; j <= N + G; j++) for (let i = G; i <= N + G; i++) { const k = j * B + i; if (t.via[k]) continue; const x = X0 + i * CELLA - px, z = Z0 + j * CELLA - pz, u = L > 1e-6 ? (x * ux + z * uz) / L : -1; if (u >= 0 && u <= 1 && (x - ux * u) ** 2 + (z - uz * u) ** 2 < r * r) { t.via[k] = 1; cambia = true } }
+      if (cambia) this.sporchi.add(t)
+    }
+  }
+
   /**
    * Le pareti troppo ripide franano, e la neve che manca si alza intorno: H diventa l'altezza finale rispetto alla neve intatta.
    * Prima la pendenza che la neve regge (due passate, avanti e indietro), poi una sfocatura larga di quello che è stato scavato, che fa gli orli.
    */
   frana(t) {
     const H = this.H ??= new Float32Array(B * B), S = this.S ??= new Float32Array(B * B), T = this.T_ ??= new Float32Array(B * B), R = t.ripido, p = CELLA * 2.1, o = p * 1.414
-    H.set(t.giu)
+    H.set(t.foto)
     for (let j = 1; j < B; j++) for (let i = 1; i < B - 1; i++) { const k = j * B + i, r = R[k]; H[k] = Math.min(H[k], H[k - 1] + p * r, H[k - B] + p * r, H[k - B - 1] + o * r, H[k - B + 1] + o * r) }
     for (let j = B - 2; j >= 0; j--) for (let i = B - 2; i > 0; i--) { const k = j * B + i, r = R[k]; H[k] = Math.min(H[k], H[k + 1] + p * r, H[k + B] + p * r, H[k + B + 1] + o * r, H[k + B - 1] + o * r) }
     // due medie mobili per verso, a finestra scorrevole: il costo non dipende da quanto è larga
@@ -85,18 +95,23 @@ export class Impronta {
     for (let j = 1; j < B - 1; j++) for (let i = 1; i < B - 1; i++) { const k = j * B + i; S[k] = H[k] * 0.25 + (H[k - 1] + H[k + 1] + H[k - B] + H[k + B]) * 0.125 + (H[k - B - 1] + H[k - B + 1] + H[k + B - 1] + H[k + B + 1]) * 0.0625 }
     for (let j = 2; j < B - 2; j++) for (let i = 2; i < B - 2; i++) { const k = j * B + i, q = (S[k - 1] + S[k + 1] + S[k - B] + S[k + B]) * 0.125 + (S[k - B - 1] + S[k - B + 1] + S[k + B - 1] + S[k + B + 1]) * 0.0625 + S[k] * 0.25, r = Math.min(1, Math.abs(H[k + 1] - H[k - 1]) * 14 + Math.abs(H[k + B] - H[k - B]) * 14); T[k] = S[k] + (q - S[k]) * r } // sulle pareti ripide di più, sul resto i grumi restano
     // dove manca il quadretto accanto (riusato altrove) la buca risale prima del bordo: mai una parete aperta sul vuoto
-    for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { if (!(a || b) || this.dove.has((t.a + a) * 65536 + t.b + b)) continue
+    for (const [a, b] of t.soli) {
       const x0 = a * N + G, z0 = b * N + G, F = 7; for (let j = Math.max(0, z0 - F); j <= Math.min(B - 1, z0 + N + F); j++) for (let i = Math.max(0, x0 - F); i <= Math.min(B - 1, x0 + N + F); i++) { const d = Math.max(x0 - i, i - x0 - N, z0 - j, j - z0 - N, 0) / F; T[j * B + i] *= d * d * (3 - 2 * d) } }
     return T
   }
 
-  /** Porta sulla scheda i quadretti cambiati (una volta per fotogramma, pochi per volta). */
-  aggiorna() {
-    if (!this.sporchi.size) return
+  /**
+   * Porta sulla scheda i quadretti cambiati, in `tempo` millisecondi per fotogramma. Il gruppo si fotografa tutto insieme, si calcola a rate e
+   * si mostra solo quando è completo: due vicini di momenti diversi non combaciano, e fra loro si aprirebbe una fessura nera.
+   */
+  aggiorna(tempo = 2.2) {
+    let Q = this.lotto; if (!Q) { if (!this.sporchi.size) return
+      Q = this.lotto = { tutti: [...this.sporchi].filter((t) => this.dove.get(t.k) === t), fatti: 0, fino: Math.min(this.k, this.usa) }; this.sporchi.clear()
+      for (const t of Q.tutti) { t.foto.set(t.giu); t.tolto.set(t.via); t.soli.length = 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) if ((a || b) && !this.dove.has((t.a + a) * 65536 + t.b + b)) t.soli.push([a, b]) } }
     const P = this.P.array, W = this.N.array, D = this.D.array, K = this.K.array
-    const via = performance.now(); let fatti = 0; for (const t of [...this.sporchi].sort((a, b) => (b.nuovo ? 1 : 0) - (a.nuovo ? 1 : 0))) {
-      if (fatti > 1 && performance.now() - via > 2.2) break; // il resto al prossimo fotogramma
-      t.nuovo = false; this.sporchi.delete(t); if (this.dove.get(t.k) !== t) continue
+    const via = performance.now(); for (let fatti = 0; Q.fatti < Q.tutti.length;) {
+      if (fatti && performance.now() - via > tempo) return // il resto al prossimo fotogramma
+      const t = Q.tutti[Q.fatti++]; if (this.dove.get(t.k) !== t) continue
       fatti++; const H = this.frana(t)
       for (let j = 0; j < V; j++) for (let i = 0; i < V; i++) {
         const k = (j + G) * B + i + G, q = (t.i * V * V + j * V + i) * 3, x = (t.a * N + i) * CELLA, z = (t.b * N + j) * CELLA, h = H[k], b = t.base, buco = h < -0.002
@@ -107,10 +122,11 @@ export class Impronta {
         D[q] = 0.013; D[q + 1] = buco || oltre || h > 0.004 ? 6 : t.mar; // 6 = neve smossa: qui la roccia non affiora
         D[q + 2] = buco ? limita(-h * (2.2 + 9 * t.duro), 0, 0.9) : 0 // in fondo arriva meno cielo
         K[q] = x; K[q + 1] = b[k] + (buco ? 0.006 : vicino ? 0.003 : -0.5); K[q + 2] = z // il coperchio finisce sempre prima dell'impronta: niente fessure
+        if (t.tolto[k]) { P[q + 1] = b[k] - INTATTA; K[q + 1] = b[k] - 0.5 }
       }
-      for (const a of [this.P, this.N, this.D, this.K]) { a.addUpdateRange(t.i * V * V * 3, V * V * 3); a.needsUpdate = true }
     }
-    const n = Math.min(this.k, this.usa) * N * N * 6; this.g.setDrawRange(0, n); this.c.setDrawRange(0, n); this.m.visible = this.o.visible = true
+    for (const a of [this.P, this.N, this.D, this.K]) { for (const t of Q.tutti) a.addUpdateRange(t.i * V * V * 3, V * V * 3); a.needsUpdate = true }
+    this.lotto = null; const n = Q.fino * N * N * 6; this.g.setDrawRange(0, n); this.c.setDrawRange(0, n); this.m.visible = this.o.visible = true
   }
 
   // ───────── Il corpo di chi scia

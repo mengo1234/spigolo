@@ -1,14 +1,15 @@
 // Quello che si lancia: la granata, la granata di neve e la scatola di botti. Arco di prova, rimbalzi e rotolate sul pendio, miccia,
 // scoppio con la colonna di neve, cratere, onda che butta giù tutto e, dove il pendio è carico, una piccola valanga.
 import * as THREE from 'three'
+import { materiaNeve, pallaPigiata } from './palle-neve.js'
 import { limita } from './corpo.js'
 import { modello } from './armi-modelli.js'
 import { cadi } from './caduta.js'
 import { bestie } from './armi.js'
 import { Gesti } from './gesti.js'
-import { grumo } from './oggetti.js'
 import { FUMO, FUOCO, SCINTILLA, Fumo } from './fumo.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
+import { colpetto, palo } from './palo.js'
 import { vivo } from './vivo.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), caso = (a, b) => a + Math.random() * (b - a)
@@ -37,7 +38,7 @@ export class Granate {
     if (this.pronto) return; this.pronto = true; this.scena = scena; this.fumo = new Fumo(scena)
     this.punti = new THREE.InstancedMesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, toneMapped: false, depthTest: true }), 30); this.punti.frustumCulled = false; this.punti.count = 0; scena.add(this.punti)
     this.cerchio = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff7a45, transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); this.cerchio.visible = false; scena.add(this.cerchio)
-    this.nevi = new THREE.InstancedMesh(grumo(1, 0.12, 5, 14), new THREE.MeshStandardMaterial({ color: 0xf6faff, roughness: 1, emissive: 0x2c4468, emissiveIntensity: 0.35 }), 12); this.nevi.frustumCulled = false; this.nevi.count = 0; this.nevi.castShadow = true; scena.add(this.nevi)
+    this.nevi = new THREE.InstancedMesh(pallaPigiata(0.7), materiaNeve(), 12); this.nevi.frustumCulled = false; this.nevi.count = 0; this.nevi.castShadow = true; scena.add(this.nevi)
     this.lampo = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); this.lampo.visible = false; this.lampoT = 9; scena.add(this.lampo)
     this.onda = new THREE.Mesh(anello(), new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); this.onda.visible = false; scena.add(this.onda); this.o = new THREE.Object3D()
   }
@@ -101,7 +102,7 @@ export class Granate {
     const colpisci = (tipo, o, px, py, pz) => { const ax = px - x, az2 = pz - z, l = Math.hypot(ax, az2), k = 1 - l / R0; if (k <= 0 || Math.abs(py - y) > 5) return; const f = (neve ? 3.4 : 8.5) * (0.35 + 0.65 * k), ux = ax / (l || 1), uz = az2 / (l || 1); az.travolto(S, tipo, o, { x: px, y: py + 0.9, z: pz, vx: ux * f, vy: (neve ? 1.6 : 4.6) * k + 1, vz: uz * f, come: neve ? 'palla' : 'botto', forza: 0.5 + k, k }) }
     for (const q of az.armi.bersagli(S, az.carabinieri?.lista)) if (!q.vietato && q.tipo !== 'cubo') colpisci(q.tipo, q.o, q.x, q.y, q.z); else if (q.tipo === 'cubo' && Math.hypot(q.x - x, q.z - z) < R0 * 0.6) az.armi.rompi('cubo', q.o, V(q.x - x, 0, q.z - z).normalize())
     for (const p of this.M.persone?.vicine?.(x, z, R0, []) ?? []) colpisci('festa', p, p.x, p.y, p.z); for (const p of [...bestie(this.M, x, z, R0)]) colpisci('animale', p.rif, p.x, p.petto - 0.9, p.z)
-    for (const q of this.M.segni?.qui ?? []) { const l = Math.hypot(q.x - x, q.z - z); if (l < R0 * 1.2 && !q.colpo?.giu) { q.colpo = { ax: (q.x - x) / l, az: (q.z - z) / l, a: 0.1, w: 9 * (1 - l / R0 / 1.3), giu: l < R0 * 0.6 }; this.M.segni.piegate.add(q) } }
+    for (const q of this.M.segni?.qui ?? []) { const l = Math.hypot(q.x - x, q.z - z); if (l < R0 * 1.2 && !q.via) { const f = 26 * (1 - l / R0 / 1.3) / Math.max(l, 0.2); colpetto(q.colpo ??= palo(), (q.x - x) * f, (q.z - z) * f); this.M.segni.piegate.add(q) } }
     az.armi.scrollaRami({ x, z }, scena, neve ? 0.4 : 1.6); this.M.boschi?.carico.vampata?.(x, z, neve ? 3 : 9, neve ? 900 : 9000); this.M.urti?.scoppio(x, z, R0, neve ? 4 : 17)
     if (dist < R0 * 0.75 && !d.caduta) { d.immune = 0; const era = d.v; if (cadi(d, neve ? 'valanga' : 'botto', (d.x - x) * Math.cos(d.rotta) + (d.z - z) * Math.sin(d.rotta) > 0 ? 1 : -1)) { d.v = Math.max(era, 7); if (!neve) az.ferito?.(S, 0.3 * (1 - dist / R0), x, z) } }
     vivo.manda('botto', { x, y, z, r: R0, forza: neve ? 0.4 : 1, tipo: id }); vivo.manda('paura', { x, z, r: neve ? 18 : 130, perche: 'botto' }); if (!neve) vivo.manda('reato', { tipo: 'sparo', x, z, gravita: 2 })

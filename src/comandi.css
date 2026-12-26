@@ -57,7 +57,7 @@ body:not([data-leva=tocco]) #leve :is(.leva, .bottoni) { display: none }
 .leva[data-leva=tocco] #legenda { display: none }
 /* il riquadro della gara: in alto e sottile, mai sopra chi scia né sotto i tasti */
 .leva.libero #garaBox.su { top: calc(56vmin + 10px + var(--su)); bottom: auto; flex-wrap: nowrap; max-width: calc(100vw - 24px) } .leva #garaBox .nome { display: none } .leva #garaBox .crono { flex-basis: auto; font-size: 1.5em }
-@media (orientation: landscape) { .leva.libero #garaBox.su { top: calc(14px + var(--su)) } .leva:has(#compito.su) #garaBox.su { left: 56% } }
+@media (orientation: landscape) { .leva.libero #garaBox.su { top: calc(52px + var(--su)) } .leva:has(#compito.su) #garaBox.su { left: 56% } }
 @media (orientation: portrait) { .leva:has(#compito.su) #garaBox.su { top: calc(56vmin + 44px + var(--su)) } }
 /* i primi passi con le levette: una targhetta di fianco, chi scia resta tutto in vista */
 .leva #compito.su { --w: clamp(56px, 15vmin, 104px); grid-template-columns: var(--w) auto; justify-items: start; align-items: center; column-gap: 12px; width: max-content; max-width: min(58vw, 520px); padding: 9px 18px 11px 11px; border-radius: 30px; text-align: left }

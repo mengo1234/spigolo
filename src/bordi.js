@@ -2,7 +2,7 @@
 // le paline a fasce coi bordi giusti, i bolli col numero, i cartelloni, le reti dove fuori si cade e le corde coi fiocchi.
 // Le paline seguono l'uso italiano: aste del colore della pista con le fasce rifrangenti, e la punta arancione solo sul bordo destro
 // (scendendo). Chi ci va addosso le piega; chi ci va forte le butta giù.
-import { PRESA } from './urti-conti.js'
+import { oscilla, palo, PALI, spingi } from './palo.js'
 import * as THREE from 'three'
 import { TINTA } from './aperto.js'
 import { cordone, recinto } from './recinti.js'
@@ -75,11 +75,11 @@ export function segnaPiste({ scena, altezza, piste, vicina, sgombro = () => true
 
 const BORDO = { value: new THREE.Vector2(MISURE.bordiPieni, MISURE.bordiVia) }
 /** La riga di colorante: da vicino granulosa e sottile, da lontano si allarga un poco e diventa piena, poi svanisce: sul versante di fronte si vede solo la neve battuta. */
-function spruzza(m, largo) {
+export function spruzza(m, largo) {
   m.onBeforeCompile = (s) => {
     s.uniforms.uBordo = BORDO
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying float vD; ${largo ? 'attribute vec3 dentro;' : ''} varying float vLontano; varying vec2 vSuolo;`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvSuolo=position.xz; vD=distance(transformed,cameraPosition); vLontano=smoothstep(35.,320.,vD); ${largo ? 'transformed+=dentro*vLontano*.95;' : ''} transformed.y+=vLontano*.4;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvec3 qui=(modelMatrix*vec4(transformed,1.)).xyz; vSuolo=qui.xz; vD=distance(qui,cameraPosition); vLontano=smoothstep(35.,320.,vD); ${largo ? 'transformed+=dentro*vLontano*.95;' : ''} transformed.y+=vLontano*.4;`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec2 uBordo; varying float vD, vLontano; varying vec2 vSuolo;
       float hS(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
       float gS(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hS(i),hS(i+vec2(1,0)),f.x),mix(hS(i+vec2(0,1)),hS(i+vec2(1,1)),f.x),f.y); }`)
@@ -115,18 +115,19 @@ export function formaPalina(grado) {
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), S = new THREE.Vector3(), V = new THREE.Vector3(), asse = new THREE.Vector3(), SU = new THREE.Vector3(0, 1, 0), col = new THREE.Color()
 /** Tutte le paline della montagna in tre maglie (addosso, vicine e lontane); più quello che si accende e si spegne con la distanza. */
+const PRENDE = 0.4 // gomiti e ginocchia contano: si prende un po' più largo del busto
 export class Paline {
   constructor(scena, altezza, pali, mucchi, ponti) {
     this.scorta = scorta(scena)
     Object.assign(this, { altezza, pali, mucchi, ponti, piegate: new Set(), qui: [], prima: null, tPrima: 0, colpite: 0 })
     pali.forEach((q, i) => { q.y = altezza(q.x, q.z); q.giro = 0.9 + 1.5 * (caso(i) - 0.5); q.pende = 0.012 + 0.075 * caso(i * 3 + 1) ** 2; q.verso = caso(i * 7) * 6.28; q.alta = 0.93 + 0.12 * caso(i * 5) })
-    const m = sostanza({ serie: true, pieghe: true }), fa = (g, n, ombra) => { for (const [k, d] of [['tintaI', 4], ['stampaI', 4], ['piegaI', 4], ['pianoI', 2]]) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(n * d), d)); const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.castShadow = ombra; o.receiveShadow = true; o.userData.senzaPiede = true; scena.add(o); return o }
+    const m = sostanza({ serie: true, pieghe: true }), fa = (g, n, ombra) => { for (const [k, d] of [['tintaI', 4], ['stampaI', 4], ['piegaI', 4], ['frustaI', 4], ['pianoI', 2]]) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(n * d), d)); const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.castShadow = ombra; o.receiveShadow = true; o.userData.senzaPiede = true; scena.add(o); return o }
     this.addosso = fa(formaPalina(2), 8, true); this.vicine = fa(formaPalina(1), 60, true); this.lontane = fa(formaPalina(0), 420, false); const e = 0.4; for (const q of pali) { q.gx = (altezza(q.x + e, q.z) - altezza(q.x - e, q.z)) / (2 * e); q.gz = (altezza(q.x, q.z + e) - altezza(q.x, q.z - e)) / (2 * e) }
   }
   posa(o, n, q, grossa = 1) {
     Q.setFromAxisAngle(asse.set(Math.cos(q.verso), 0, Math.sin(q.verso)), q.pende).multiply(Q2.setFromAxisAngle(SU, q.giro))
     o.setMatrixAt(n, M.compose(V.set(q.x, q.y, q.z), Q, q.via ? S.setScalar(0) : S.set(grossa, q.alta, grossa)))
-    const A = o.geometry.attributes, c = Math.cos(q.giro), s = Math.sin(q.giro), k = q.colpo; col.set(COLORI[q.c] ?? COLORI.rossa); A.tintaI.setXYZW(n, col.r, col.g, col.b, q.destro ? 1 : 0); A.pianoI.setXY(n, q.gx * c - q.gz * s, q.gx * s + q.gz * c); A.piegaI.setXYZW(n, k ? (k.ax * c - k.az * s) * k.a : 0, k ? (k.ax * s + k.az * c) * k.a : 0, 0, 0)
+    const A = o.geometry.attributes, c = Math.cos(q.giro), s = Math.sin(q.giro), k = q.colpo; col.set(COLORI[q.c] ?? COLORI.rossa); A.tintaI.setXYZW(n, col.r, col.g, col.b, q.destro ? 1 : 0); A.pianoI.setXY(n, q.gx * c - q.gz * s, q.gx * s + q.gz * c); if (k) { const { a, f } = k; A.piegaI.setXYZW(n, a[0] * c - a[1] * s, a[0] * s + a[1] * c, 0, 0); A.frustaI.setXYZW(n, f[0] * c - f[1] * s, f[0] * s + f[1] * c, 0, 0) } else { A.piegaI.setXYZW(n, 0, 0, 0, 0); A.frustaI.setXYZW(n, 0, 0, 0, 0) }
   }
   /** Ogni tanto: chi è vicino e chi è lontano. */
   aggiorna(x, z) {
@@ -137,30 +138,32 @@ export class Paline {
       const d = Math.hypot(dx, dz); if (d > D.palineLontane) continue
       if (d < 12 && c < 8) { q.m = this.addosso; q.n = c; this.qui.push(q); this.posa(q.m, c++, q) } else if (d < D.palineVicine && a < 60) { q.m = this.vicine; q.n = a; this.qui.push(q); this.posa(q.m, a++, q) } else if (b < 420) this.posa(this.lontane, b++, q, 1 + d / 110) // lontane si ingrossano appena, se no sfarfallano
     }
-    for (const [o, n] of [[this.addosso, c], [this.vicine, a], [this.lontane, b]]) { o.count = n; o.visible = n > 0; const A = o.geometry.attributes; o.instanceMatrix.needsUpdate = A.tintaI.needsUpdate = A.pianoI.needsUpdate = A.piegaI.needsUpdate = true }
+    for (const [o, n] of [[this.addosso, c], [this.vicine, a], [this.lontane, b]]) { o.count = n; o.visible = n > 0; const A = o.geometry.attributes; o.instanceMatrix.needsUpdate = A.tintaI.needsUpdate = A.pianoI.needsUpdate = A.piegaI.needsUpdate = A.frustaI.needsUpdate = true }
     for (const m of this.mucchi) m.o.visible = Math.hypot(m.x - x, m.z - z) < (typeof m.d === 'string' ? D[m.d] : m.d) + m.r
   }
-  /** A ogni fotogramma: chi ci passa sopra le piega, poi il manicotto le rimette su (o restano a terra). */
+  /** A ogni fotogramma: chi ci passa le spinge giù col corpo, poi il manicotto le rimette su oscillando (src/palo.js). */
   muovi(x, y, z, t) {
     this.scorta.passo(x, z); if (Math.hypot(x - (this.ax ?? 1e9), z - this.az) > 5) this.aggiorna(x, z) // chi arriva addosso prende il dettaglio per tempo
     const dt = Math.min(0.05, t - this.tPrima); this.tPrima = t; if (dt <= 0) return
     const P = this.prima; this.prima = [x, z]; if (!P) return
     const mx = x - P[0], mz = z - P[1], passo = Math.hypot(mx, mz)
-    if (passo > 0.02 && passo < 4) for (const q of this.qui) {
-      if (q.colpo?.giu || q.via || t - (q.preso ?? -9) < 0.3) continue
-      const k = Math.min(1, Math.max(0, ((q.x - P[0]) * mx + (q.z - P[1]) * mz) / (passo * passo))), d = Math.hypot(q.x - P[0] - mx * k, q.z - P[1] - mz * k)
-      if (d > PRESA || Math.abs(y - q.y) > 1.6) continue
-      const v = passo / dt, g = this.urti?.palina(q, mx / passo, mz / passo, v, Math.abs((q.x - P[0]) * mz - (q.z - P[1]) * mx) / passo, COLORI[q.c] ?? COLORI.rossa); q.preso = t; if (g >= 2) { if (q.m) { this.posa(q.m, q.n, q); q.m.instanceMatrix.needsUpdate = true } this.colpite++; continue } // sradicata o spezzata: src/urti.js
-      q.colpo = { ax: mx / passo, az: mz / passo, a: q.colpo?.a ?? 0.1, w: Math.min(9, 1.2 + v * 0.75), giu: g === undefined && v > 11 }; this.piegate.add(q); this.colpite++; this.suColpo?.(v)
+    if (passo > 0.004 && passo < 4) for (const q of this.qui) {
+      const dx = x - q.x, dz = z - q.z; if (q.via || dx * dx + dz * dz > 5 || Math.abs(y - q.y) > 1.6) continue
+      const v = Math.min(30, passo / dt), k = q.colpo ?? palo(), f = spingi(k, PALI.palina, dx, dz, mx / passo, mz / passo, v, dt, PRENDE); if (!(k.spinto > 0)) continue
+      if (f && t - (q.preso ?? -9) > 0.8) {
+        q.preso = t; this.colpite++; const g = this.urti?.palina(q, mx / passo, mz / passo, v, 0.35 + (1 - Math.min(1, f / v)) * 0.4, COLORI[q.c] ?? COLORI.rossa)
+        if (g >= 2) { if (q.m) { this.posa(q.m, q.n, q); q.m.instanceMatrix.needsUpdate = true } continue } this.suColpo?.(v) // sradicata o spezzata: src/urti.js
+      }
+      q.colpo = k; this.piegate.add(q)
     }
     if (!this.piegate.size) return
     for (const q of this.piegate) {
       const c = q.colpo; if (!c) { this.piegate.delete(q); continue }
-      for (let i = 0; i < 3; i++) { const h = dt / 3, riposo = c.giu ? 1.47 : 0; c.w += ((riposo - c.a) * (c.giu ? 26 : 95) - c.w * (c.giu ? 5 : 3.4)) * h; c.a += c.w * h; if (c.a > 1.5) { c.a = 1.5; c.w *= -0.25 } }
+      if (oscilla(c, PALI.palina, dt, q.gx, q.gz)) { this.piegate.delete(q); q.colpo = null }
+      if (c.botta > 2.5 && this.urti) { const n = Math.hypot(...c.a), X = q.x + c.a[0] / n * 1.2, Z = q.z + c.a[1] / n * 1.2; this.urti.sbuffo(X, this.altezza(X, Z), Z, c.a[0], c.a[1], Math.min(9, 2 + c.botta * 0.6) | 0, 0.7) }
       if (q.m) this.posa(q.m, q.n, q)
-      if (Math.abs(c.w) < 0.02 && Math.abs(c.a - (c.giu ? 1.47 : 0)) < 0.02) { this.piegate.delete(q); if (!c.giu) q.colpo = null }
     }
-    for (const o of [this.addosso, this.vicine]) o.instanceMatrix.needsUpdate = o.geometry.attributes.piegaI.needsUpdate = true
+    for (const o of [this.addosso, this.vicine]) o.instanceMatrix.needsUpdate = o.geometry.attributes.piegaI.needsUpdate = o.geometry.attributes.frustaI.needsUpdate = true
   }
   urto(x, z) { return this.scorta.urto(x, z) ?? this.ponti?.urto(x, z) ?? null }
 }

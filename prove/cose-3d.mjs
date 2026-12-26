@@ -26,8 +26,9 @@ export async function foto(browser, dir, nomi = [], prima = process.env.PRIMA) {
       s.environment = A.scena.environment
       s.environmentIntensity = A.scena.environmentIntensity
       const cose = new Cose(s, 1)
-      window.riprendi = (nome, camere) => {
+      window.riprendi = async (nome, camere) => {
         const h = cose.prendi(nome)
+        if (h.v.inAttesa) { await cose.preparaScarponi(h.v); if (h.v.inAttesa) throw Error(nome + " in versione leggera") }
         const m = new THREE.Matrix4().makeTranslation(0, 1.3, 0)
         cose.metti(h, m)
         const scatola = new THREE.Box3()

@@ -37,7 +37,7 @@ export class Giochi {
     const piane = posti({ percorsi: lunghi, pendenza, buono, quanti: 24, ogni: 430, primo: 150, lontane: 190, seme: 1, pendii: [0.07, 0.27] })
     this.pedane = new Pedane({ scena, altezza, posti: piane })
     const file = posti({ percorsi: lunghi, pendenza, buono: (x, z, tx, tz) => buono(x, z, tx, tz) && da(piane, x, z, 34), quanti: 40, ogni: 300, primo: 70, lontane: 130, scarto: 0.35, seme: 5, pendii: [0.02, 0.36] })
-    this.cubi = new Cubi({ scena, altezza, posti: file, polvere: this.nevischio, gente: () => this.bersagli(gente.lista), sorprese, urto: (x, z) => M.urto(x, z) }); this.cubi.pista = (x, z) => { const q = M.piste.vicina(x, z, dove); return q.margine > -12 ? q : null }
+    this.cubi = new Cubi({ scena, altezza, posti: file, polvere: this.nevischio, gente: () => this.bersagli(gente.lista), sorprese, urto: (x, z) => M.urto(x, z), mondo: M }); this.cubi.pista = (x, z) => { const q = M.piste.vicina(x, z, dove); return q.margine > -12 ? q : null }
   }
   /** Lo yeti del bosco (yeti.js): si muove solo se sei libero; mentre ti insegue niente sfide e niente vie segrete. */
   bestia(S, dt, A, G) {

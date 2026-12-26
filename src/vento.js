@@ -5,7 +5,7 @@
 //   vento.folata(1) ne fa partire una subito
 import * as THREE from 'three'
 import { GLSL_ARIA } from './luce.js'
-import { GRANELLO, NUVOLA, VELO, SCURO } from './spruzzi.js'
+import { ARIA_VIVA, GRANELLO, NUVOLA, VELO, SCURO } from './spruzzi.js'
 import { ARIA_BOSCO } from './alberi.js'
 import { NATURA } from './natura.js'
 import { qualita } from './qualita.js'
@@ -65,6 +65,7 @@ export class Vento {
     if (!this.f && (this.attesa -= dt * tira) < 0) { this.folata(tra(0.55, 1.15) * Math.min(1.2, 0.6 + 0.4 * tira)); this.attesa = tra(6, 15); this.f.c = u0 + this.f.da }
     if (this.f) { const f = this.f; f.c ??= u0 + f.da; f.c += VEL * dt; F.set(f.c, f.forza, f.largo); if (f.c > u0 + 75 || f.c < u0 - 140) { this.f = null; F.y = 0 } } else F.y = 0
     const qui = Math.min(1, this.in(p.x + av.x * 6, p.z + av.z * 6)); VENTO.qui += (qui - VENTO.qui) * (1 - Math.exp(-dt * 4))
+    { const w = 1.1 * VENTO.brezza + 7.5 * VENTO.qui; ARIA_VIVA.x = VENTO.x * w; ARIA_VIVA.z = VENTO.z * w; ARIA_VIVA.forza = VENTO.qui }
     ARIA_BOSCO.uVento.value = NATURA.vento * (0.7 + 0.4 * tira + 2.2 * VENTO.qui)
     // ───── i veli seguono il terreno, a passi della sua maglia
     const X0 = this.mondo.min?.[0] ?? 0, Z0 = this.mondo.min?.[1] ?? 0, ci = Math.round((p.x + av.x * 20 - X0) / MAGLIA), cj = Math.round((p.z + av.z * 20 - Z0) / MAGLIA)

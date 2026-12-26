@@ -11,6 +11,9 @@ import { LANE, vesti } from './persone-guardaroba.js'
 import { sci, tavola, QUANTI_SCI, QUANTE_TAVOLE } from './sci-fermi.js'
 import { Banco } from './banco.js'
 import { sostanza } from './sostanze.js'
+import { POSATE } from './posate-vicine.js'
+import { telefono } from './telefono-vicino.js'
+import { scarponiPosati } from './scarponi-posati.js'
 import { sera } from './lanterne.js'
 const C = new THREE.Color(), PI = Math.PI
 const opaco = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .05 }), metallo = new THREE.MeshStandardMaterial({ color: 0xd4d8dc, roughness: .22, metalness: .95 })
@@ -40,7 +43,7 @@ export const FORME = {
   forchetta: () => [[mergeGeometries([scatola(.135, .006, .0028, -.02), scatola(.028, .021, .0022, .062), ...[-.0078, -.0026, .0026, .0078].map((y) => scatola(.038, .0026, .0016, .092, y))]), metallo]],
   coltello: () => [[mergeGeometries([scatola(.10, .011, .006, -.02), scatola(.10, .015, .0016, .078, .002)]), metallo]],
   telefono: () => [[tinta(scatola(.152, .074, .0085), '#15171b'), opaco], [tinta(scatola(.144, .068, .0012, 0, 0, .0048), '#35506e'), liquido], [tinta(scatola(.026, .026, .0025, .054, .020, -.0052), '#2b2e34'), opaco]],
-  vassoio: () => [[tinta(new THREE.CylinderGeometry(.205, .195, .016, 26).rotateX(PI / 2), '#5a3a22'), opaco], [tinta(new THREE.TorusGeometry(.203, .007, 6, 28).translate(0, 0, .010), '#3a2414'), opaco], ...[[.10, .02], [-.08, .09], [-.03, -.10], [.07, -.12], [-.13, -.03]].flatMap(([x, y], i) => { const q = (g) => g.rotateX(PI / 2).translate(x, y, .070); return i % 2 ? [[q(giro([[.028, -.05], [.031, .045], [.029, .045], [.026, -.044]], 10)), vetro], [q(tinta(cil(.0255, .0275, .06, -.044, 10), '#e8b23c')), liquido], [q(tinta(giro([[.0285, .016], [.030, .036], [.012, .062], [0, .066]], 10), '#fdf8ee')), liquido]] : [[q(giro([[.038, -.062], [.038, .02], [.041, .078], [.0385, .078], [.0355, -.05]], 10)), vetro], [q(tinta(cil(.0352, .0362, .108, -.049, 10), '#e08a08')), liquido], [q(tinta(giro([[.037, .058], [.039, .068], [.02, .084], [0, .085]], 10), '#fbf0d8')), liquido]] })],
+  vassoio: () => [[tinta(new THREE.CylinderGeometry(.205, .195, .016, 26).rotateX(PI / 2), '#5a3a22'), opaco], [tinta(new THREE.TorusGeometry(.203, .007, 6, 28).translate(0, 0, .010), '#3a2414'), opaco], ...[[.10, .02], [-.08, .09], [-.03, -.10], [.07, -.12], [-.13, -.03]].flatMap(([x, y], i) => { const q = (g) => g.rotateX(PI / 2).translate(x, y, .008 + (i % 2 ? .050 : .062)); return i % 2 ? [[q(giro([[.028, -.05], [.031, .045], [.029, .045], [.026, -.044]], 10)), vetro], [q(tinta(cil(.0255, .0275, .06, -.044, 10), '#e8b23c')), liquido], [q(tinta(giro([[.0285, .016], [.030, .036], [.012, .062], [0, .066]], 10), '#fdf8ee')), liquido]] : [[q(giro([[.038, -.062], [.038, .02], [.041, .078], [.0385, .078], [.0355, -.05]], 10)), vetro], [q(tinta(cil(.0352, .0362, .108, -.049, 10), '#e08a08')), liquido], [q(tinta(giro([[.037, .058], [.039, .068], [.02, .084], [0, .085]], 10), '#fbf0d8')), liquido]] })],
   sigaretta: () => [[tinta(new THREE.CylinderGeometry(.004, .004, .058, 7).rotateX(PI / 2).translate(0, 0, -.018), '#f3f0e8'), opaco], [tinta(new THREE.CylinderGeometry(.0042, .0042, .024, 7).rotateX(PI / 2).translate(0, 0, .022), '#c98a4a'), opaco], [tinta(new THREE.CylinderGeometry(.0043, .0043, .005, 7).rotateX(PI / 2).translate(0, 0, -.049), '#ff5a1c'), opaco]],
   palla: () => [[tinta(new THREE.IcosahedronGeometry(.045, 2), '#f4f8fd'), opaco]],
   sci: () => [[tinta(scatola(2.7, .014, .10), '#c0201c'), opaco], [tinta(scatola(2.2, .0155, .045, .1), '#f2ede0'), opaco], [tinta(new THREE.CylinderGeometry(.16, .16, .014, 18, 1, true, 0, 1.0).rotateX(PI / 2).scale(1, 1, 7).rotateZ(-PI / 2 - .5).translate(1.42, .155, 0), '#c0201c'), opaco]],
@@ -96,29 +99,63 @@ export const ADDOSSO = {
   sole2: (d) => testa(occhiali('classici', { telaio: '#15171a' }, d, { casco: null })), sole3: (d) => testa(occhiali('classici', { telaio: '#6b3f1c', lente: { colori: ['#9a6a2c', '#c08a3e', '#e0b264'], fondo: '#3a2008' } }, d, { casco: null })),
 }
 const M = new THREE.Matrix4(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
+const vicine = { ...POSATE, telefono }
+
 export class Cose {
   constructor(scena, posti = 96) { this.scena = scena; this.posti = posti; this.vasche = new Map(); this.fini = [1, 2]; this.fermi = [] }
-  /** Un casco posato: sta fermo ma cambia finezza quando ci si avvicina. */
+  /** Caschi e scarponi restano sul pavimento anche quando cambia il livello di dettaglio. */
   posa(h, m) { this.metti(h, m, 1, true); this.fermi.push({ h, m: m.clone() }) }
-  guarda(cp, vicino) { for (const f of this.fermi) { const e = f.m.elements, b = Math.hypot(e[12] - cp.x, e[13] - cp.y, e[14] - cp.z) > vicino * (f.h.banda ? 1 : 1.15) ? 1 : 0; if (b !== f.h.banda) this.metti(f.h, f.m, 1, b === 1) } }
+  guarda(cp, vicino) {
+    for (const { h, m } of this.fermi) {
+      const e = m.elements, d = Math.hypot(e[12] - cp.x, e[13] - cp.y, e[14] - cp.z)
+      if (h.v.inAttesa) {
+        // Anticipa di qualche passo la consegna del modello. Il profilo leggero non lo chiede.
+        if (vicino > 0 && d < vicino + 8) h.v.pronta ??= this.preparaScarponi(h.v)
+        continue
+      }
+      const b = vicino <= 0 || d > vicino * (h.banda ? 1 : 1.15) ? 1 : 0
+      if (b !== h.banda) this.metti(h, m, 1, b === 1)
+    }
+  }
+  // Solo i rifugi con le scarpe sulla pedana richiedono il modello. Nel frattempo
+  // resta visibile la coppia semplice, anche se la risposta arriva dopo una partenza.
+  preparaScarponi(v) {
+    return scarponiPosati().then(([[g, m]]) => {
+      if (this.vasche.get('scarpone') !== v) { g.dispose(); return }
+      const o = new THREE.InstancedMesh(g, m, v.posti)
+      o.count = v.n
+      o.castShadow = o.receiveShadow = o.userData.condivisa = true
+      o.visible = o.frustumCulled = false
+      o.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+      for (let i = 0; i < v.n; i++) o.setMatrixAt(i, ZERO)
+      this.scena.add(o)
+      v.maglie.push({o, banda: 0})
+      v.inAttesa = false
+    }).catch(e => console.warn('Scarponi in versione leggera', e.message))
+  }
   vasca(tipo) {
     let v = this.vasche.get(tipo); if (v) return v
-    const gruppi = new Map(), T = ADDOSSO[tipo], parti = T ? [0, 1].flatMap((banda) => T(this.fini[banda]).map((q) => [...q, banda])) : FORME[tipo]() // banda: 0 da vicino, 1 da lontano
+    const gruppi = new Map(), T = ADDOSSO[tipo], vicina = vicine[tipo]
+    const pezzi = banda => T ? T(this.fini[banda]) : !banda && vicina ? vicina() : FORME[tipo]()
+    const conBanda = banda => pezzi(banda).map(q => [q[0], q[1], q[2], q[3], banda])
+    const parti = T || vicina ? [...conBanda(0), ...conBanda(1)] : tipo === 'scarpone' ? conBanda(1) : pezzi()
     for (const [g, m, pieno, intera, banda] of parti) { const k = m.uuid + (pieno ? 'p' : '') + (banda ?? '') + (intera ? Object.keys(g.attributes).sort().join() + !!g.index : ''); (gruppi.get(k) ?? gruppi.set(k, { m, pieno, intera, banda, l: [] }).get(k)).l.push(g) }
     const maglie = [...gruppi.values()].map(({ m, pieno, intera, banda, l }) => { if (!intera) l = l.map((g) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); if (m === vetro || m === metallo) g.deleteAttribute('color'); return g }); const o = new THREE.InstancedMesh(l.length > 1 ? mergeGeometries(l) : l[0], m, T ? Math.min(40, this.posti) : this.posti); o.frustumCulled = false; o.count = 0; o.castShadow = !m.transparent && banda !== 1; o.userData.condivisa = true; o.renderOrder = m.transparent ? 3 : 0; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(o); return { o, pieno, banda } })
-    v = { maglie, liberi: [], n: 0, posti: maglie[0].o.instanceMatrix.count, bande: [0, 0] }; this.vasche.set(tipo, v); return v
+    v = { maglie, fine: !!vicina, liberi: [], n: 0, posti: maglie[0].o.instanceMatrix.count, bande: [0, 0] }; this.vasche.set(tipo, v)
+    if (tipo === 'scarpone') v.inAttesa = true
+    return v
   }
   /** Prende un oggetto dalla vasca; torna una maniglia da passare a metti() e lascia(). */
   prendi(tipo) { const v = this.vasca(tipo), i = v.liberi.pop() ?? (v.n < v.posti ? v.n++ : -1); if (i < 0) return null; const h = { v, i, visto: false }; if (v.accesi === undefined) { v.accesi = 0; for (const { o } of v.maglie) o.visible = false } for (const { o } of v.maglie) { o.count = v.n; o.setMatrixAt(i, ZERO); o.instanceMatrix.needsUpdate = true } return h }
   /** pieno 0..1: quanto liquido resta (il livello scende, l'oggetto no). lontano: per le cose addosso, la versione leggera. */
   metti(h, m, pieno = 1, lontano = false) {
-    const v = h.v, banda = +lontano; if (!h.visto) { h.visto = true; h.banda = banda; v.bande[banda]++; v.accesi++; this.accendi(v) } else if (h.banda !== banda) { v.bande[h.banda]--; v.bande[banda]++; h.banda = banda; for (const q of v.maglie) if (q.banda !== undefined && q.banda !== banda) { q.o.setMatrixAt(h.i, ZERO); q.o.instanceMatrix.needsUpdate = true } this.accendi(v) }
+    const v = h.v, banda = v.inAttesa ? 1 : +lontano; if (!h.visto) { h.visto = true; h.banda = banda; v.bande[banda]++; v.accesi++; this.accendi(v) } else if (h.banda !== banda) { v.bande[h.banda]--; v.bande[banda]++; h.banda = banda; for (const q of v.maglie) if (q.banda !== undefined && q.banda !== banda) { q.o.setMatrixAt(h.i, ZERO); q.o.instanceMatrix.needsUpdate = true } this.accendi(v) }
     for (const { o, pieno: p, banda: b } of v.maglie) { if (b !== undefined && b !== banda) continue; if (p && pieno < .98) { M.copy(m); const e = M.elements, k = Math.max(.04, pieno), d = -.05 * (1 - k); e[12] += e[4] * d; e[13] += e[5] * d; e[14] += e[6] * d; e[4] *= k; e[5] *= k; e[6] *= k; o.setMatrixAt(h.i, M) } else o.setMatrixAt(h.i, m); o.instanceMatrix.needsUpdate = true }
   }
   accendi(v) { for (const { o, banda } of v.maglie) o.visible = banda === undefined ? v.accesi > 0 : v.bande[banda] > 0 }
   nascondi(h) { if (!h.visto) return; h.visto = false; h.v.accesi--; h.v.bande[h.banda]--; this.accendi(h.v); for (const { o } of h.v.maglie) { o.setMatrixAt(h.i, ZERO); o.instanceMatrix.needsUpdate = true } }
   lascia(h) { for (let i = this.fermi.length; i--;) if (this.fermi[i].h === h) this.fermi.splice(i, 1); this.nascondi(h); h.v.liberi.push(h.i) }
-  togli() { for (const v of this.vasche.values()) for (const { o } of v.maglie) { this.scena.remove(o); o.geometry.dispose(); o.dispose() } this.vasche.clear() }
+  togli() { for (const v of this.vasche.values()) for (const { o } of v.maglie) { this.scena.remove(o); o.geometry.dispose(); o.dispose() } this.vasche.clear(); this.fermi.length = 0 }
 }
 /** Gocce, coriandoli e neve che volano: una vasca sola, le piu' vecchie lasciano il posto. */
 export class Schizzi {
