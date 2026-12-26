@@ -95,7 +95,7 @@ const suola = (o, sez, cosa, colore, e = 0.3) => o.corpo(sez, cosa, colore, { e,
 /** Gli scarponi da sci. ganci sul guscio e sul gambale, fascia, leva per camminare, linguettone esterno (tre pezzi). */
 export const DA_SCI = {
   's-cresta': { rigido: 0.75, kg: 3.9, nome: 'Cresta', guscio: 0xeef1f4, gambale: 0xef7d14, scuro: 0x1b2027, acceso: 0xef7d14, leva: 0xc9ced4, ganci: [2, 2], scritta: ['SPIGOLO', '#17222f'], fascia: 0x15181c },
-  's-brace': { rigido: 0.95, kg: 4.6, nome: 'Brace', guscio: 0xb5160f, gambale: 0xc4190f, scuro: 0x111215, acceso: 0xffc31f, leva: 0xe2e5e8, ganci: [2, 2], gara: true, scritta: ['BRACE 140', '#ffd24a'], fascia: 0x111215 },
+  's-brace': { rigido: 0.95, kg: 4.6, nome: 'Brace', guscio: 0xb5160f, gambale: 0xc4190f, scuro: 0x111215, acceso: 0xffc31f, leva: 0xe2e5e8, ganci: [2, 2], gara: true, scritta: ['BRACE 140', '#ffd24a'], fascia: 0x111215, scarpetta: 0x4a4f57, linguetta: 0xd9d3c6 },
   's-laguna': { rigido: 0.65, kg: 3.6, nome: 'Laguna', guscio: 0x10313c, gambale: 0x19b5a8, scuro: 0x0e1b22, acceso: 0xeafffb, leva: 0x2fd0c0, ganci: [2, 1], linguettone: 0x2fd0c0, scritta: ['LAGUNA', '#0a2c49'], fascia: 0x0e1b22, cammina: true },
   's-fuorivia': { rigido: 0.55, kg: 2.4, nome: 'Fuorivia', guscio: 0xc6e01f, gambale: 0x2b2f34, scuro: 0x1b1e22, acceso: 0xc6e01f, leva: 0xb8bec4, ganci: [1, 1], nervi: true, scritta: ['FUORIVIA', '#c6e01f'], fascia: 0x3a4047, cammina: true, pin: true },
   's-folletto': { rigido: 0.35, kg: 2.2, nome: 'Folletto', guscio: 0x37b6f0, gambale: 0xffe04a, scuro: 0x1668d0, acceso: 0xe8332c, leva: 0xe8332c, ganci: [0, 2], tondo: true, scritta: ['FOLLETTO', '#e8332c'], fascia: 0xe8332c },
@@ -169,8 +169,8 @@ export function geometriaSci(id, lato, livello = 0) {
   { const F = (t0, t1, a0, a1, h, cosa, c) => telo(o, K, (u, v) => [t0 + (t1 - t0) * u, a0 + (a1 - a0) * v], 6, 44, h, cosa, c, { orlo: 0.003 }); F(4.7, 5.95, 0.2, 0.2 + Math.PI * 2, 0.0082, C.stoffa, D.fascia); F(4.75, 5.9, 0.7, 2.5, 0.0108, C.stoffa, D.fascia); F(5.1, 5.55, 0.85, 2.35, 0.0118, C.stoffa, D.acceso) }
   // scarpetta: bordo imbottito e linguetta che spuntano dal gambale
   { const L = manica([[0.31, -0.052, 0.295, 0.075, 0.053], [0.335, -0.06, 0.325, 0.068, 0.0555], [0.355, -0.0655, 0.35, 0.062, 0.0565], [0.366, -0.066, 0.361, 0.058, 0.054], [0.366, -0.056, 0.362, 0.048, 0.045], [0.34, -0.045, 0.335, 0.05, 0.041]], lato, { quadro: [0.9, 0.9] })
-    telo(o, L, tutto(0, L.fine), 12, 34, 0, C.stoffa, D.scuro, { chiusi: [0, 0, 0, 0] })
-    telo(o, L, (u, v) => [u * 2.7, P2 - 0.8 + v * 1.6], 8, 12, 0.0062, C.stoffa, D.fascia === 0x15181c ? 0x3a4149 : D.fascia, { orlo: 0.008 }) }
+    telo(o, L, tutto(0, L.fine), 12, 34, 0, C.stoffa, D.scarpetta ?? D.scuro, { chiusi: [0, 0, 0, 0] })
+    telo(o, L, (u, v) => [u * 2.7, P2 - 0.8 + v * 1.6], 8, 12, 0.0062, C.stoffa, D.linguetta ?? (D.fascia === 0x15181c ? 0x3a4149 : D.fascia), { orlo: 0.008 }) }
   K.punti = {}; K.dentro = dentroDi(K, 1.2, 6, 0.0066); ghetta(o, K, { O: SNODO_SCI, R: new THREE.Quaternion().setFromEuler(new THREE.Euler(-PENDE_SCI, 0, 0)) })
   return livello < 2 ? o.geometria(1, 0) : o.geometria() // la forma 0: i ganci aperti
 }
