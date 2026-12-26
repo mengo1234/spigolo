@@ -22,12 +22,13 @@ export const CORPI_SOCCORSO = [0, 1, 2, 3, 4, 5]
 const fra = (a, b) => a + Math.random() * (b - a), limita = (x, a, b) => Math.min(b, Math.max(a, x)), giro = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const SU = V(0, 1, 0), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), a = V(), b = V(), c = V(), UNO = V(1, 1, 1), NIENTE = new THREE.Matrix4().makeScale(0, 0, 0)
 
+const ASTE = new Map(), asta = (id) => ASTE.get(id) ?? ASTE.set(id, geometriaBastone(id, 2)).get(id)
 /** Sci e bastoni posati nella neve: a croce, piantati, oppure coricati accanto. */
 class Attrezzi {
   constructor(G) { this.G = G; this.g = new THREE.Group(); this.g.name = 'sci posati'; this.g.visible = false; G.scena.add(this.g); this.via = true }
   veste(n) {
     const A = sceltaGente(n.i * 5 + 2, false), id = A.sci; if (this.id !== id) { this.id = id; for (const m of [this.sci, this.aste]) if (m) { m.removeFromParent(); m.dispose() }
-      const copie = (g) => { const m = new THREE.InstancedMesh(g, materiaGente(), 2); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.condivisa = true; this.g.add(m); return m }; this.sci = copie(geometriaGente(id, 'medio')); this.aste = copie(geometriaBastone(id, 2)) }
+      const copie = (g) => { const m = new THREE.InstancedMesh(g, materiaGente(), 2); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.condivisa = true; this.g.add(m); return m }; this.sci = copie(geometriaGente(id, 'medio')); this.aste = copie(asta(id)) }
   }
   metti(o, i, x, z, su, avanti, dritto, alto = 0) { a.copy(dritto).normalize(); b.copy(su).addScaledVector(a, -su.dot(a)).normalize(); c.crossVectors(b, a); Q.setFromRotationMatrix(M4.makeBasis(c, b, a)); o.setMatrixAt(i, M4.compose(V(x, this.G.altezza(x, z) + alto, z).addScaledVector(a, avanti), Q, UNO)); o.instanceMatrix.needsUpdate = true }
   /** A croce, code nella neve: si vedono da lontano. tx, tz: verso valle. */
@@ -181,7 +182,9 @@ class Squadra {
 export class Soccorsi {
   constructor(G) { this.G = G; this.lista = []; this.sci = []; this.conto = 0; this.attesa = fra(12, 30); this.forme = { soccorso: { get: (k) => this.mappa.get(k) } }; this.mappa = new Map(); this.squadra = new Squadra(this); this.t = 0; this.caduta = -99 }
   /** Le figure senza sci si cuciono a poco a poco, quando il resto è pronto. */
-  prepara() { if (this.preparo) return; this.preparo = true; const C = CORPI_SOCCORSO.map((c) => [c, corpoDi(c)]); preparaFigure(C, mosseSoccorso, this.mappa, () => this.G.chiusa === true).then(() => (this.pronti = true)).catch((e) => console.warn('[soccorsi]', e)) }
+  prepara() { if (this.preparo) return; this.preparo = true; const C = CORPI_SOCCORSO.map((c) => [c, corpoDi(c)]); preparaFigure(C, mosseSoccorso, this.mappa, () => this.G.chiusa === true).then(() => this.cuce()).then(() => (this.pronti = true)).catch((e) => console.warn('[soccorsi]', e)) }
+  /** Gli sci di chi può fermarsi, uno per volta: cucirli quando servono faceva perdere tre quadri. */
+  async cuce() { materiaGente(); for (const id of new Set(this.G.lista.filter((n) => !n.tavola && !n.bimbo).map((n) => sceltaGente(n.i * 5 + 2, false).sci))) { await new Promise((r) => setTimeout(r, 30)); if (this.G.chiusa === true) return; geometriaGente(id, 'medio'); asta(id) } }
   ha(n) { return !!this.pronti && !n.tavola && !n.bimbo && this.mappa.has(`${n.taglia ?? this.G.F.corpoPista(n.i)}:2`) }
   attrezzi() { let q = this.sci.find((s) => s.via && !s.preso); if (!q) this.sci.push((q = new Attrezzi(this.G))); q.preso = true; return q }
   // ───── Le cadute di chi scia: poche, mai due di fila, e sempre perché qualcosa si è visto andare storto (gli sbagli di tecnica.js)

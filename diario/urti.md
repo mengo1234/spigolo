@@ -51,3 +51,11 @@
 - Le strisce nere e verdi di un fotogramma erano persone che diventavano vicine: la figura dettagliata si accendeva prima che le toccasse, tutta raccolta in un punto, e gomiti e pieghe spingevano i vertici fuori. Ora nasce spenta, e chi sta in un punto lì resta.
 
 Prove: `prove/appoggi.mjs` (mucchi e lanci, coi numeri) e `prove/sfuse.mjs` (dentro il gioco: niente sotto il pavimento, niente dentro un altro oggetto). Resta tollerato fino a 5 cm nel legno e 8 nella neve; in un tavolo spaccato un pezzo ancora in moto è arrivato a 10.
+
+## Scontri fra persone (26/12)
+
+- **Addosso alla gente:** velocità, pesi, direzione e altezza del colpo decidono chi sfiora, barcolla, cade o vola, che cosa si fa male e se esce sangue: conti in `src/scontro-conti.js`, piste e carabinieri in `src/scontro.js`, terrazze in `src/scontro-festa.js`. Bambini e scuola di sci ruzzolano al massimo, mai feriti. `persone.butta` e `urti.persona` hanno gli stessi parametri di prima. Prove: `node prove/scontri.mjs` (senza browser) e `prove/scontri-gioco.mjs`; foglio `prove/fogli/scontri-persone.jpg`.
+  - A persone: in `corpi-pista.js` chi è colpito tiene il corpo vero anche mentre agisce; in `gente-pista.js` ci si scontra anche in volo, sotto 1,7 m.
+  - A oggetti: `terra()` e `cadere.js` non li ho toccati. `crolla` passa `p.fis.alto` (altezza del colpo) e `p.fis.U` (tutto il resto); `scontro-festa.js` tira con `Caduta.tira` le mani dove fa male.
+  - A neve: lo scontro chiama `ferisci` per la botta contro l'altra persona; quella contro la neve resta di `caduta.js`.
+  - Attenti a `n.vc`: è la velocità lungo la pista, chi curva largo va anche quasi al doppio. Quella vera la dà `urti.scontri.corre(n)` (entro 15 m da chi gioca).
