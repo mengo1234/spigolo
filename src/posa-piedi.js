@@ -85,14 +85,6 @@ export const RACCOGLI = 0.42
 export function raccoglie(F, u, stretta) {
   const giu = liscio(0, 0.24, u) * (1 - liscio(RACCOGLI, RACCOGLI + 0.26, u)), pigia = liscio(RACCOGLI + 0.1, RACCOGLI + 0.32, u); F.a[1] -= 0.38 * giu; F.a[2] += 0.12 * giu; misto(F.su, [0.05, 0.62, -0.78], giu); misto(F.fr, [0, -0.78, -0.62], giu); F.te[0] += 26 * giu - 14 * pigia
   const o = 0.032 + 0.03 * (1 - stretta), y = F.a[1] + 0.3
-  for (const i of [0, 1]) { const l = i ? 1 : -1; misto(F.m[i], [l * 0.12, 0.1, -0.46], giu); misto(F.m[i], [l * o, y + 0.02 * stretta, -0.34], pigia * (1 - giu)); misto(F.g[i], [l * 0.9, -0.4, 0.2], Math.max(giu, pigia)) }
+  for (const i of [0, 1]) { const l = i ? 1 : -1; misto(F.m[i], [l * 0.12, 0.1, -0.46], giu); misto(F.m[i], [l * o, y + 0.02 * stretta, -0.34], pigia * (1 - giu)); misto(F.g[i], [l * 0.9, -0.4, 0.2], Math.max(giu, pigia)); const r = pigia * (1 - giu) * (1 - 0.5 * stretta); F.m[i][1] += l * 0.022 * r * Math.sin(u * 15.5); F.m[i][2] -= l * 0.026 * r * Math.cos(u * 15.5) } // le mani girano una contro l'altra
   return { giu, pigia }
-}
-/** La palla in mano destra, pronta, e il lancio: braccio dietro la testa e frustata. u < 0: solo tenuta. */
-export const LANCIO = { parte: 0.17, fine: 0.55 }
-export function lancia(F, u, carica = 0) {
-  const a = F.a[1], tiene = u < 0 ? 1 : 0; misto(F.m[1], [0.24, a + 0.16, -0.26], tiene * (1 - carica)); misto(F.g[1], [0.7, -0.6, 0.3], tiene)
-  const dietro = Math.max(carica, u >= 0 ? 1 - liscio(0.09, LANCIO.parte, u) : 0), via = u >= 0 ? liscio(0.09, LANCIO.parte + 0.02, u) * (1 - liscio(0.3, LANCIO.fine, u)) : 0
-  misto(F.m[1], [0.36, a + 0.72, 0.24], dietro); misto(F.m[0], [-0.2, a + 0.5, -0.44], dietro * 0.8); misto(F.g[1], [1, 0.1, 0.35], dietro); misto(F.fr, [0.75, 0, -0.7], dietro * 0.8); misto(F.su, [0.12, 1, 0.1], dietro * 0.8)
-  misto(F.m[1], [-0.1, a + 0.3, -0.62], via); misto(F.fr, [-0.5, -0.2, -0.85], via); misto(F.su, [-0.05, 0.92, -0.4], via); F.a[2] -= 0.1 * via; return via
 }
