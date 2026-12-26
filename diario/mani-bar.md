@@ -44,4 +44,5 @@
   - Trovato per strada: a Stubn un posacenere stava dentro un piatto e un casco dentro i bastoncini già da fermi. Spostati in `terrazza.js`.
   - Costo sul computer di prova, scena peggiore (uno scoppio): media 2,4 ms contro 2,0, fotogrammi peggiori 16 contro 8,5. Le forme si preparano prima, un paio di millesimi per fotogramma. Sul telefono non è misurato.
   - A sessione principale: ho toccato `sfuse.js` (`lancia`, `passo`, `piccole`, `prepara`) e due righe di `Zuppa` in `appoggi.js`. Un oggetto nuovo in `ROBA` prende la sua forma da solo. Il limite `svegli` non ferma più le cose a mezz'aria: toglie una scheggia.
+  - Nel gioco vero passano `mangia`, `brinda`, `tavolo`, `scoppio`, `granata`, `sparo`, `ombrellone` e `casco`. `casco` falliva anche su `main` perché guardava la testa a 5,85 secondi, con la caduta ancora in corso: ora aspetta che ci si rialzi.
   - Foglio: `prove/fogli/dentro-prima-dopo.jpg`.
