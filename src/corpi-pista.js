@@ -28,6 +28,8 @@ import { sarto as F, panniPista } from './folla.js'
 import { PIEDE, calzataMorbida } from './scarpe-gente.js'
 import { PIEDI_TAVOLA, angoloPiede, pianoSuola, geometriaGente, materiaGente, sceltaGente } from './attrezzi-gente.js'
 import { geometriaBastone } from './attacchi.js'
+import { SCI } from './attrezzi-grafiche.js'
+import { laccioGente } from './laccio-gente.js'
 import { casco, occhiali } from './caschi.js'
 import { Carne } from './ferite-ossa.js'
 import { mosseSpavento, mosseSpaventoTavola } from './figure-azione.js'
@@ -84,7 +86,7 @@ function paura(tavola, k) { const c = `p${+tavola}${k}`; let L = MOSSE.get(c); i
 const ASTE = new Map(), asta = (id, l) => { const k = `${id}${l}`; if (!ASTE.has(k)) ASTE.set(k, geometriaBastone(id, l)); return ASTE.get(k) }
 /** Quelli che la persona ha già ai piedi da lontano: [forma fine, forma leggera] di sci (o tavola) e bastoni. */
 function modello(i, C) { const A = sceltaGente(i * 5 + 2, C.bimbo); return C.tavola ? A.tavola : A.sci }
-function attrezzi(i, C) { const id = modello(i, C); return { assi: ['vicino', 'medio'].map((l) => geometriaGente(id, l, {}, true)), aste: C.tavola ? null : [0, 2].map((l) => asta(id, l)) } }
+function attrezzi(i, C) { const id = modello(i, C); return { assi: ['vicino', 'medio'].map((l) => geometriaGente(id, l, {}, true)), aste: C.tavola ? null : [0, 2].map((l) => asta(id, l)), lacci: C.tavola ? null : [0, 1].map((l) => laccioGente(l, SCI[id]?.c1 ?? 0xd9dde2)) } }
 
 // ───────── Come si veste
 const hex = (P, parte, k = 0) => F.tinta(P, F.PARTE[parte] * 64 + k).getHex(), css = (n) => `#${n.toString(16).padStart(6, '0')}`
@@ -265,7 +267,7 @@ export class CorpiPista {
     const o = { n, C, riga, spec, k, P: Object.assign(new Posa(spec.forma, spec.scala), { brina: n.i % 2 ? .25 + .06 * (n.i % 7) : 0 }), X: new Float32Array(N), g: new THREE.Group(), maglie: [null, null], ferri: [], teste: [], mix: 0, L: 1, visto: this.giro, capo: misuraCapo(spec.forma), cav: [V(), V()], qp: [Q_(), Q_()] }, mia = (m) => { m.frustumCulled = false; m.userData.condivisa = true; o.g.add(m); return m }
     const maglia = async (l) => { if (!l) await K.carica(); const f = K.cuciPiano([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > Q.ms) { await respiro(); t0 = performance.now() } if (l === 0 && this.chiuso) return r.value.dispose(); cavallo(r.value); if (l === 1 && !C.tavola) imbottisciPresa(r.value,o.P); const m = o.maglie[l] = mia(new THREE.Mesh(colletto(r.value, spec.forma, l), S.mat.m)); m.customDepthMaterial = S.mat.d; m.castShadow = m.receiveShadow = true; await respiro() }; await maglia(1)
     const copie = (forme, quante) => { const m = mia(new THREE.InstancedMesh(forme[0], materiaGente(), quante)); m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.forme = forme; o.ferri.push(m); return m }
-    if (C.tavola) o.tavola = copie(A.assi, 1); else { o.sci = copie(A.assi, 2); o.aste = copie(A.aste, 2) } await respiro()
+    if (C.tavola) o.tavola = copie(A.assi, 1); else { o.sci = copie(A.assi, 2); o.aste = copie(A.aste, 2); o.lacci = copie(A.lacci, 2) } await respiro()
     for (const f of Q.caschi) { const T = testa(P, C, f); T.scale.setScalar(o.capo[1] * spec.scala); T.visible = false; o.g.add(T); o.teste.push(T); await respiro() }
     if (C.zaino) { o.schiena = misuraSchiena(spec.forma); o.zaini = []; for (const f of Q.caschi) { const [g, m] = zaino(P, C, f); const M = mia(new THREE.Mesh(g, m)); M.castShadow = M.receiveShadow = true; o.zaini.push(M); await respiro() } }
     o.carne = new Carne(riga, () => o.maglie[1]); o.g.visible = false; if (this.chiuso) return this.libera(o); this.pronti.set(n, o); if (Q.fine) await maglia(0) // si fa vedere subito con la maglia media; quella da vicino arriva un attimo dopo
@@ -319,10 +321,11 @@ export class CorpiPista {
     if (o.sci) {
       for (let i = 0; i < 2; i++) { q.fromArray(X, 51 + i * 4).normalize(); a.set(0, 0, AVANTI * o.k).applyQuaternion(q); a.x += X[45 + i * 3]; a.y += X[46 + i * 3]; a.z += X[47 + i * 3]; o.sci.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k)))
         const presa = o.prese?.[i]
-        if (presa?.attiva) { o.aste.setMatrixAt(i, M4.compose(presa.centro, presa.rotazione, c.setScalar(o.k))); continue }
+        if (presa?.attiva) { o.aste.setMatrixAt(i, M4.compose(presa.centro, presa.rotazione, c.setScalar(o.k))); if (o.lacci) o.lacci.setMatrixAt(i, M4.compose(presa.centro, presa.rotazione, c.set(i ? -o.k : o.k, o.k, o.k))); continue }
+        o.lacci?.setMatrixAt(i, NIENTE) // la mano ha lasciato la presa: il giro del polso non è più quello
         P.punto(a, i ? I.R_Hand : I.L_Hand, 0, 0, 0); P.punto(t, i ? I.R_Finger2 : I.L_Finger2, 0, 0, 0); a.lerp(t, 0.9); a.lerp(c.fromArray(X, 59 + i * 3), 1 - X[74 + i]); b.fromArray(X, 65 + i * 3).normalize(); appoggioBastone(o, i, a, b); liberaPunta(o, n, a, b); q.setFromUnitVectors(c.set(0, -1, 0), b); o.aste.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k))) }
-      if (z?.perso?.sci) o.sci.setMatrixAt(0, NIENTE); if (z?.perso?.asta) o.aste.setMatrixAt(1, NIENTE) // volati via: src/urti.js
-      o.sci.instanceMatrix.needsUpdate = o.aste.instanceMatrix.needsUpdate = true
+      if (z?.perso?.sci) { o.sci.setMatrixAt(0, NIENTE); o.sci.setMatrixAt(1, NIENTE) } if (z?.perso?.asta) { o.aste.setMatrixAt(1, NIENTE); o.lacci?.setMatrixAt(1, NIENTE) } // volati via: src/urti.js
+      o.sci.instanceMatrix.needsUpdate = o.aste.instanceMatrix.needsUpdate = true; if (o.lacci) o.lacci.instanceMatrix.needsUpdate = true
     } else { q.fromArray(X, 79).normalize(); a.fromArray(X, 76); o.tavola.setMatrixAt(0, M4.compose(a, q, UNO)); o.tavola.instanceMatrix.needsUpdate = true }
     P.punto(a, I.Head, 0, o.capo[0] + 0.004, 0.01 * o.capo[1] - 0.004); q.fromArray(T, I.Head * 4).multiply(MEZZO); for (const G of o.teste) { G.position.copy(a); G.quaternion.copy(q) }
     if (o.zaini) { P.punto(a, I.Spine2, 0, 0, 0); q.fromArray(T, I.Spine2 * 4); for (const G of o.zaini) { G.position.copy(a); G.quaternion.copy(q); G.scale.set(o.schiena[0] * k, o.schiena[0] * k, o.schiena[1] * k) } }
