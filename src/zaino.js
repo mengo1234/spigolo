@@ -45,7 +45,7 @@ export class Zaino {
   }
   /** Il braccio che pesca e porta alla bocca, sopra la posa che c'è. */
   posa(p, avanti = null) {
-    const O = this.ora; this.peso = 0; p.sparisce = this.sparita > 0 ? [0, sfuma(0, 1, this.sparita)] : null; if (!O) return p
+    const O = this.ora; this.peso = 0; if (this.sparita > 0) p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, sfuma(0, 1, this.sparita))]; if (!O) return p
     const t = O.t, k = sfuma(0, 0.28, t) * (1 - sfuma(O.dura - 0.3, O.dura, t)), cerca = 1 - sfuma(0.55, 0.95, t), su = sfuma(0.9, 1.25, t), f = t - 1.3, morso = f > 0 ? 0.5 + 0.5 * Math.cos((f / MORSO) * Math.PI * 2) : 1
     const r = (p.rotta ?? 0) * 0.65 * Math.PI / 180, DIETRO = (cerca > 0 && this.dietro(avanti ?? [-Math.sin(r), -Math.cos(r)])) || DAVANTI
     const verso = (i) => [0, 1, 2].map((j) => { const m = DI_FIANCO[i][j] + (BOCCA[i][j] - DI_FIANCO[i][j]) * morso, b = DAVANTI[i][j] + (m - DAVANTI[i][j]) * su; return b + (DIETRO[i][j] - b) * cerca })
