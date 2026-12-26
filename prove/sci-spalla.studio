@@ -1,0 +1,64 @@
+// PORTA=5420 CHROME=… L=830 A=680 node prove/persone-studio.mjs prove/sci-spalla.studio prove/uscite/sci-spalla.jpg 3
+const { THREE:T, K, s } = ST
+const { Persone } = await import('/src/persone.js')
+const { dalTetto } = await import('/src/follie.js')
+const P = new Persone({ scena:s }, 'alta'), G = new T.Group()
+s.add(G)
+const S = { uno(tipo,fa,x,z,giro,o) { this.d = {tipo,fa,x,z,giro,...o,seme:91} } }
+dalTetto({ asta() {}, scatola() {}, tondo() {} }, {}, S, {
+  cima: x => x<6?0:3.2-Math.abs(x-10.5)*.18
+}, 8)
+const d=S.d
+// La sala ha un pavimento piano. Sul tetto ne adattiamo i vertici alla
+// stessa falda del copione, altrimenti spariscono le punte già in discesa.
+const sala=s.children.find(o=>o.geometry?.type==='PlaneGeometry'), piano=sala.geometry
+const falda=new T.PlaneGeometry(57.4,60,164,1), vertici=falda.attributes.position
+d.x=10.15; d.z=-2.85; d.y=d.suolo(d.x,d.z)
+for (let i=0;i<vertici.count;i++) {
+  const x = Math.max(-2.8,Math.min(3.5,vertici.getX(i)))
+  vertici.setZ(i,d.suolo(d.x+x,d.z)-d.y)
+}
+falda.computeVertexNormals()
+const g=P.gruppo({ G, nome:'Racines', gente:[d], suolo:d.suolo })
+await g.attiva()
+if (!g.pronto) throw Error('Manca il figurante')
+const p=g.gente[0], c=p.corpo
+g.eroe.set(30,0,12)
+g.angolo=g.accolti=0
+p.liv=p.prima=0
+p.resto=0
+p.mix=1
+p.dist=1
+p.davanti=true
+const o=p.maglie[0]=new T.Mesh(K.cuci([{ ...p.spec, riga:p.riga }],0),P.mat.m)
+o.customDepthMaterial=P.mat.d
+o.castShadow=o.receiveShadow=true
+o.frustumCulled=false
+G.add(o)
+const tondo = p.cose.find(q => q.tipo === 'scio').h.v
+for (const calza of [true,false]) {
+  sala.geometry=calza?falda:piano
+  c.nuovo=true
+  c.x=calza?10.15:0
+  c.y=calza?d.y:0
+  c.giro=-Math.PI/2
+  c.pianta()
+  p.t=4
+  p.m.st=calza?0:6
+  p.m.f=1
+  G.position.set(-c.x,-c.y,-c.z)
+  G.updateMatrixWorld(true)
+  let n=-60
+  const viste=calza ? [[0, -141, 2.98,.97],[.08,-103,.69,1.34],[.79,-110,2.95,1.10],[1.08,-46,3.54,.95],[1.29,-120,2.87,.63],[1.64,-163,2.12,.42]]
+    : [[.72,-146,2.26,.46],[1.23,-125,3.66,.84],[1.49,-62,3.61,1.13]]
+  for (const [t,az,dist,y] of viste) {
+    for (;n<=Math.round(60*t);n++) {
+      if (!n) { p.m.st=calza?3:7; p.m.f=.0004 }
+      if (!calza && n<0) { p.m.v=0; p.m.f=5.8 }
+      P.t=p.t+1/60
+      P.muovi(p,1/60,4+n/30,false,false)
+      if (n===-60) await tondo.pronta
+    }
+    await foto([dist<1.5?-.36:-.22,y,dist<1.5?-.23:0],az,dist,dist<1.5?.6:.18,42)
+  }
+}

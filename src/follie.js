@@ -1,4 +1,4 @@
-import { mettiSci, afferraSci } from './sci-spalla.js'
+import { mettiSci, afferraSci, chinoSci } from './sci-spalla.js'
 // Le follie della festa: chi salta dal tetto con gli sci, il tavolo che crolla sotto chi balla, la corsa coi vassoi, la birra spruzzata,
 // chi trema e corre a prendersi la coperta, la gara di ballo per chi arriva. Ognuna è un copione: recita(p, dt, motore) muove una persona sola.
 import * as THREE from 'three'
@@ -33,25 +33,50 @@ export function dalTetto(C, M, S, suolo, W, z = -2.85, zp = -2.15) {
     if (m.st === 0) { fermo(c); volta(c, -PI / 2, dt); AZIONI.sta(c, p.t, VUOTO); T[B.sorriso] = .9; if (m.f > 6 + p.seme % 5) via(1) }
     else if (m.st === 1) { const d = verso(p, c.x < ue ? ue + .5 : ur - .35, zp, c.x < x0 || c.x > ue ? .85 : .62, dt); AZIONI.cammina(c, p.t, m); T[B.sx] += c.x > x0 ? 11 : 0; if (c.x > ue + .4 && d < .12 && c.x > ur - .6) via(2) }
     else if (m.st === 2) { const d = verso(p, colmo[0], colmo[1], .5, dt); AZIONI.cammina(c, p.t, m); if (d < .06) via(3) }
-    else if (m.st === 3) { fermo(c); volta(c, -PI / 2, dt); const k = liscio(.4, 1, m.f) * (1 - liscio(2.6, 3.2, m.f)); AZIONI.sta(c, p.t, VUOTO); T[B.ginocchia] += .26 * k; T[B.sx] += 50 * k; T[B.tx] += 14 * k; for (const i of [0, 1]) { const s = i ? -1 : 1; if (k > .1) { c.mano(i, s * .13, lerp(.9, .34, k), .30, k); c.dita(i, .6, .5) } } sci = m.f > 1.4 ? 'piedi' : 'spalla'; if (m.f > 3.2) { AZIONI.accoglie(c, p.t, { fa: 'acclama' }) } if (m.f > 1.4) incolla(c, c.suolo(c.x, c.z)); if (m.f > 5.6) { m.v = .4; via(4) } }
+    else if (m.st === 3) { fermo(c); volta(c, -PI / 2, dt); const k = liscio(.72, 1.47, m.f) * (1 - liscio(2.6, 3.2, m.f)); AZIONI.sta(c, p.t, VUOTO); chinoSci(c,k,B); sci = m.f > 1.4 ? 'piedi' : 'spalla'; if (m.f > 3.2) { AZIONI.accoglie(c, p.t, { fa: 'acclama' }) } if (m.f > 1.4) incolla(c, c.suolo(c.x, c.z)); if (m.f > 5.6) { m.v = .4; via(4) } }
     else if (m.st === 4) { m.v += 2.9 * dt; c.x -= m.v * dt; c.y = pia(c.x, z); fermo(c); c.giro = -PI / 2; scia(c, p.t, .8); incolla(c); sci = 'piedi'; if (p.dist < 60) schizza(eng, g, c.x + .5, c.y + .03, z, 2, 1.4, .9, ['#f4f8fd', '#e6eef8'], .016); if (c.x < ue - .1) { m.vy = .35; c.y = yg; via(5) } }
     else if (m.st === 5) { m.vy -= 9.8 * dt; c.y += m.vy * dt; c.x -= m.v * dt; scia(c, p.t, .1); T[B.stupore] = 1; T[B.bocca] = .9; for (const i of [0, 1]) { const s = i ? -1 : 1; c.mano(i, s * .62, 1.62 + .10 * Math.sin(m.f * 17 + i), .05); c.palmo(i, s * .7, .5, .2, 0, -1, .2); c.dita(i, .1, .1) } incolla(c); sci = 'piedi'; if (c.y <= 0 && c.x < x0) { c.y = 0; schizza(eng, g, c.x, .04, z, 26, 3.6, 2.6, ['#f4f8fd', '#ffffff', '#d9e4f0'], .022); via(6) } }
     else if (m.st === 6) { m.v = Math.max(0, m.v - 11 * dt); c.x -= m.v * dt; const giu = liscio(.12, .5, m.f) * (1 - liscio(4.2, 5.3, m.f)); scia(c, p.t, 1 - liscio(.3, .8, m.f)); T[B.ginocchia] += .30 * (1 - liscio(0, .5, m.f)); if (giu > 0) { T[B.by] = -.62 * giu; T[B.bz] = -.34 * giu; T[B.sx] = 14 * giu; for (const i of [0, 1]) { const s = i ? -1 : 1; c.mano(i, s * lerp(.4, .34, giu), lerp(1.2, m.f > 1.3 ? 1.5 + .1 * Math.sin(p.t * 9 + i) : .12, giu), m.f > 1.3 ? .1 : -.42, 0); c.dita(i, .1, .1) } c.siede = 0 } ridi(c, p.t, liscio(.6, 1.2, m.f)); T[B.sx] = 12 * giu; incolla(c, 0); sci = 'piedi'; if (m.v > 1) schizza(eng, g, c.x - .6, .03, z, 3, 2, 1.2, ['#f4f8fd', '#d9e4f0'], .018); if (m.f > 6.2) via(7) }
-    else { const d = m.f < 1.6 ? 9 : verso(p, H0[0], H0[1], .8, dt); if (m.f < 1.6) { fermo(c); AZIONI.sta(c, p.t, VUOTO); T[B.sx] = 50 * Math.sin(PI * m.f / 1.6); T[B.ginocchia] = .2 * Math.sin(PI * m.f / 1.6); sci = m.f < .8 ? 'piedi' : 'spalla' } else AZIONI.cammina(c, p.t, m); if (d < .1) { m.f = 0; m.st = 0 } }
+    else if (m.f < 2.18) {
+      fermo(c); AZIONI.sta(c, p.t, VUOTO)
+      c.fermi=true // il piede resta piantato finché entrambe le code hanno lasciato il pavimento
+      chinoSci(c, liscio(.02,.45,m.f) * (1-liscio(.86,1.51,m.f)), B)
+      sci = m.f < 1.25 ? 'piedi' : 'spalla'
+    } else if (Math.abs(gira(Math.atan2(H0[0]-c.x,H0[1]-c.z)-c.giro)) > .24) {
+      // Fa perno sugli scarponi prima di partire. Una svolta istantanea
+      // spazzerebbe la terrazza con la coda dello sci.
+      fermo(c); AZIONI.sta(c,p.t,VUOTO)
+      const delta = gira(Math.atan2(H0[0]-c.x,H0[1]-c.z)-c.giro)
+      c.giro += Math.sign(delta)*Math.min(Math.abs(delta),dt*2.35)
+    } else {
+      const d = verso(p, H0[0], H0[1], .8, dt)
+      AZIONI.cammina(c, p.t, m)
+      if (d < .1) { m.f = 0; m.st = 0 }
+    }
     if (sci === 'spalla') { c.mano(1, -.25, 1.32, .34); c.palmo(1, .3, .4, .7, .6, -.7, 0); c.dita(1, .8, .5); c.gomito(1, -.7, -1, -.1) }
     m.sci = sci; if (p.dist > eng.Q.cose * 2.4) { for (const h of [a, b]) if (h) eng.cose.nascondi(h); return }
-    const u = m.st === 3 ? liscio(.1, 2.0, m.f) : m.st === 7 ? 1 - liscio(.04, 1.55, m.f) : +(sci === 'piedi')
-    c.posa.punto(Q3, 'R_UpperArm', 0, .06, 0)
+    const u = m.st === 3 ? THREE.MathUtils.clamp((m.f-.1)/1.9,0,1) : m.st === 7 ? 1-THREE.MathUtils.clamp((m.f-.4)/1.69,0,1) : +(sci === 'piedi')
+    const coppia = m.sciTetto ??= [{dx:0,dy:0,dz:0},{dx:0,dy:0,dz:0}]
+    const guanti = m.guantiSci ??= p.spec?.capi.some(capo => capo.n === 'guanti') ?? true
+    if (c.nuovo) { Q3.x = c.x-.20*c.k*Math.cos(c.giro); Q3.y = c.y+1.4*c.k; Q3.z = c.z+.20*c.k*Math.sin(c.giro) }
+    else {
+      c.posa.punto(Q3, 'R_UpperArm')
+      const a = c.giro-c.posa.giro, dx = Q3.x-c.posa.x, dz = Q3.z-c.posa.z
+      Q3.x = c.x + dx*Math.cos(a) + dz*Math.sin(a)
+      Q3.z = c.z - dx*Math.sin(a) + dz*Math.cos(a)
+      Q3.y += c.y-c.posa.y
+    }
     for (const i of [0, 1]) {
       const h = i ? b : a
       if (!h) continue
       const f = c.piedi[i]
       const su = m.st === 4 || m.st === 3 ? Math.atan2(pia(f.x + .4, z) - pia(f.x - .4, z), .8) : m.st === 5 ? -.12 : 0
-      const q = mettiSci(c, i, Q3, f, su, u, H)
-      afferraSci(c, i, q, u, B)
+      const q = mettiSci(c, i, Q3, f, su, u, coppia[i]); q.h = h
+      afferraSci(c, i, q, u, B, guanti)
       const limite = eng.Q.casco
       if (limite > 0 && h.v.inAttesa && p.dist < limite + 8) h.v.pronta ??= eng.cose.preparaVicino(h.v)
-      posa(eng, g, h, q.x, q.y, q.z, c.giro, q.su, q.rollio, S1, limite <= 0 || p.dist > limite * (h.banda ? 1 : 1.15))
+      q.lontano = limite <= 0 || p.dist > limite * (h.banda ? 1 : 1.15)
+      if (u >= .975 || !eng.presa) posa(eng, g, h, q.x, q.y, q.z, c.giro, q.su, q.rollio, S1, q.lontano)
     }
   } })
 }
