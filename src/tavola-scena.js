@@ -82,7 +82,7 @@ function solcaTavola(fx, tavola, dt, d, centro, dir, uovo) {
   const inciso = liscio(0.12, 0.6, e) * (1 - beta), mezza = MEZZA * 0.92 * beta + (LARGA + 0.012) * (1 - 0.66 * inciso) * (1 - 0.6 * beta) + 0.03 * fr
   fx.mezzaT = fx.tr.ult ? (fx.mezzaT ?? mezza) + (mezza - (fx.mezzaT ?? mezza)) * (1 - Math.exp(-dt * 14)) : mezza
   punto.copy(centro).addScaledVector(destra, lato * LARGA * 0.8 * inciso); C[0] = punto.clone()
-  fx.tr.aggiungi(C, V(cx, 0, cz), { largo: Math.min(1, sk * 0.75 + beta * 0.6), fresca: fr, spigolo: d.spigolo / 55, botta: fx.botta, mezza: fx.mezzaT })
+  fx.tr.aggiungi(C, V(cx, 0, cz), { forza: fx.forzaTraccia(d) < 0 ? -1 : 1, largo: Math.min(1, sk * 0.75 + beta * 0.6), fresca: fr, spigolo: d.spigolo / 55, botta: fx.botta, mezza: fx.mezzaT })
   fx.scava(d, C[0].x, C[0].z, dir, 0, fx.mezzaT, limita((beta - 0.15) / 0.6, 0, 1), e, 0.3 + (MEZZA - 0.3) * (1 - beta))
   if (v < 0.6) return fx.colpo
   // ── la lamina che lavora: un punto a caso lungo il bordo, a = −1 coda … +1 punta

@@ -104,6 +104,21 @@ const LISTA = {
   *'frenata-fresca'() { via(posto('fuori', [0.2, 0.42], 60), 13); passi(20); comando = { lato: 70 }; for (const n of [16, 16, 24]) { passi(n); yield scatto() } passi(60); yield daQui([-1.5, 3.4, 1.9], [-3, 0, 0], 'mucchio') },
   // i pezzetti di neve da vicino: in volo, appena caduti, fermi
   *pezzi() { for (const [tipo, v, fa] of [['fuori', 13, () => (await_()).cadi(D(), 'busto')], ['pista', 15, () => { comando = { lato: 70 } }]]) { via(posto(tipo, [0.2, 0.42], 60), v); passi(30); fa(); for (const n of [9, 9, 12]) { passi(n); yield daQui([-3.4, 1.5, 0.9], [-0.2, 0, 0.35], `${tipo} in volo`, 34) } passi(80); yield daQui([-4.6, 1.1, 0.75], [-2.6, 0, 0], `${tipo} fermi`, 34); comando = {} } },
+  // la neve addosso: pulito in pista, sciando in fresca, dopo una caduta (di lato e sulla schiena), scrollata via dalla corsa; poi le cadute in pista, piano e forte
+  *addosso() {
+    const vicino = function* (n, f = 34) { yield daQui([2.5, 1.7, 1.25], [0, 0, 0.8], `${n}: davanti`, f); yield daQui([-2.5, -1.7, 1.35], [0, 0, 0.85], `${n}: dietro`, f) }
+    const tomba = function* (n, modo) { D().modo = modo; D().immune = 0; (await_()).cadi(D(), 'busto', 1); D().modo = undefined; while (D().caduta && D().caduta.t < 1.7) passi(1); yield* vicino(`${n}, a terra`, 44); while (D().caduta) passi(1); passi(6); yield* vicino(`${n}, in piedi`) }
+    via(posto('pista', [0.2, 0.42], 60), 9); passi(30); yield* vicino('pista'); yield* tomba('pista piano', 'fianco'); via(posto('pista', [0.2, 0.42], 60), 20); passi(120); yield* tomba('pista forte', 'fianco')
+    let P; for (let k = 0; k < 12; k++) { P = posto('fuori', [0.2, 0.42], 70); via(P, 8); let poca = 9; passi(150, () => { poca = Math.min(poca, D().fresca) }); if (poca > 0.8) { via(P, 8); break } scartati.push(P); trovati.clear() }
+    passi(100); yield* vicino('fresca'); yield* tomba('fresca', 'fianco'); passi(240); yield* vicino('fresca, 4 s dopo'); via(P, 15); passi(40); yield* tomba('fresca, faccia', 'faccia')
+  },
+  *coda() { // dove il solco finisce nella buca di chi è caduto
+    let P; for (let k = 0; k < 12; k++) { P = posto('fuori', [0.2, 0.42], 70); via(P, 8); let poca = 9; passi(150, () => { poca = Math.min(poca, D().fresca) }); if (poca > 0.8) { via(P, 8); break } scartati.push(P); trovati.clear() }
+    passi(100);     D().modo = 'faccia'; D().immune = 0; (await_()).cadi(D(), 'busto', 1); D().modo = undefined; while (D().caduta) passi(1); passi(4); __s.scena.evid.f = 0; passi(1);  const V = [[[-2.4, 0.1, 1.1], [-4, 0, -0.2]], [[-5.8, 0.1, 1.2], [-3.8, 0, -0.2]], [[-3.6, 1.6, 1.5], [-3.7, 0, -0.1]]]; for (const [a, b] of V) yield daQui(a, b, 'coda', 45); },
+  *addossino() { // solo la fresca, da vicino
+    let P; for (let k = 0; k < 12; k++) { P = posto('fuori', [0.2, 0.42], 70); via(P, 8); let poca = 9; passi(150, () => { poca = Math.min(poca, D().fresca) }); if (poca > 0.8) { via(P, 8); break } scartati.push(P); trovati.clear() }
+    passi(100); yield daQui([1.7, 1.1, 1], [0, 0, 0.6], 'gambe', 36); yield daQui([-1.1, -0.9, 0.9], [0, 0, 0.25], 'scarponi', 36); D().modo = 'faccia'; D().immune = 0; (await_()).cadi(D(), 'busto', 1); D().modo = undefined; while (D().caduta) passi(1); passi(4); __s.scena.evid.f = 0; passi(1); yield daQui([1.9, 1.3, 1.35], [0, 0, 0.95], 'dopo la caduta', 40); yield daQui([-1.7, -1.3, 1.35], [0, 0, 0.95], 'da dietro', 40); yield scatto('nel gioco'); { const P2 = posto('pista', [0.1, 0.3], 60); via(P2, 13); passi(5); yield daQui([-1.1, -0.9, 0.9], [0, 0, 0.25], 'in pista', 36); passi(500); yield daQui([-1.7, 1.3, 1.2], [0, 0, 0.7], 'in pista, 8 s dopo', 40) }
+  },
   *caduta() { via(posto('fuori', [0.2, 0.42], 60), 13); passi(30); (await_()).cadi(D(), 'busto'); for (const n of [12, 18, 24, 40, 60]) { passi(n); yield scatto() } yield daQui([-4, 3.4, 2.2], [-3, 0, 0], 'solco') },
 }
 // la forma del corpo nella neve: a terra, da sopra, e quello che resta quando ci si è rialzati

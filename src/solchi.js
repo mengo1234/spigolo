@@ -40,13 +40,13 @@ export class Solchi {
   }
   /** Quante sezioni restano, secondo il livello di qualità. */
   lunga(n) { n = Math.min(this.n, n | 0); if (n === this.usa) return; this.svuota(); this.usa = n; this.indici() }
-  svuota() { this.P.array.fill(0); this.K.array.fill(0); this.manda(0, this.n, this.n); this.testa = 0; this.tratto = null; this.vuoto = true; this.m.visible = this.k.visible = false }
+  svuota() { this.fine = null; this.P.array.fill(0); this.K.array.fill(0); this.manda(0, this.n, this.n); this.testa = 0; this.tratto = null; this.vuoto = true; this.m.visible = this.k.visible = false }
   /** Gli sci si staccano dalla neve: il canale finisce lì, con la sua parete davanti. */
   azzera(aperta = false) {
-    if (this.tratto && aperta) { // qui comincia un'altra buca: niente parete, l'ultima sezione scende dritta sotto la neve e il nastro finisce in un punto (i due posti prima della coda restano com'erano)
-      const o = this.testa, q = this.dopo(1); this.copia(o, (o - 1 + this.usa) % this.usa); this.affonda(q, o); for (let i = 2; i <= DAVANTI; i++) this.punta(this.dopo(i), q)
-      this.manda(o, DAVANTI + 1); this.testa = this.dopo(3); this.tratto = null }
-    if (this.tratto) { this.testa = (this.testa + DAVANTI + 2) % this.usa; this.tratto = null } }
+    if (this.tratto && aperta) { // qui comincia un'altra buca: il canale finisce appena prima, con una paretina sua (i due posti prima della coda restano com'erano)
+      const o = this.testa, e = (o - 1 + this.usa) % this.usa; this.fine = { o: e, resta: 60 }; this.tappa(e); for (let i = 1; i <= DAVANTI; i++) this.schiaccia(this.dopo(i), o)
+      this.manda(e, DAVANTI + 2); this.testa = this.dopo(3); this.tratto = null }
+    if (this.tratto) { this.fine = { o: this.dopo(DAVANTI - 1), resta: 60 }; this.testa = (this.testa + DAVANTI + 2) % this.usa; this.tratto = null } }
 
   /**
    * Va avanti con chi scia. o: { x, z, dx, dz (dove si va), prof (metri), mezzo (dal centro a ogni sci), largo (mezza larghezza di uno sci),
@@ -68,7 +68,7 @@ export class Solchi {
     }
     if (quante) T.o = { ...o, x: u.x + (o.x - u.x) * (quante * PASSO / d), z: u.z + (o.z - u.z) * (quante * PASSO / d) }
     // la parte viva: dai piedi alla punta, rifatta a ogni fotogramma
-    const D = o.davanti ?? 0.9, m = o.mucchio ?? 0, passo = this.s + Math.hypot(o.x - T.o.x, o.z - T.o.z), vivo = { ...o, viva: true }; for (let i = 0; i < DAVANTI; i++) { const a = D * [0, 0.4, 0.72, 0.9, 1][i], k = [1, 1, 0.9, 0.66, 0][i]; this.sezione(this.dopo(i), { ...vivo, s: passo + a, x: o.x + o.dx * a, z: o.z + o.dz * a }, k, (o.mucchio ?? 0) * [0, 0.2, 0.7, 1, 0.8][i]) }
+    const D = o.davanti ?? 0.9, m = o.mucchio ?? 0, passo = this.s + Math.hypot(o.x - T.o.x, o.z - T.o.z), vivo = { ...o, viva: true }; for (let i = 0; i < DAVANTI; i++) { const a = D * [0, 0.4, 0.72, 0.9, 1][i], k = [1, 1, 0.9, 0.66, 0][i]; this.sezione(this.dopo(i), { ...vivo, s: passo + a, x: o.x + o.dx * a, z: o.z + o.dz * a, orlo: o.orlo * (1 - (o.molle ?? 0) * [0, 0.2, 0.45, 0.7, 1][i]) }, k, (o.mucchio ?? 0) * [0, 0.2, 0.7, 1, 0.8][i]) }
     this.chiusa(this.dopo(DAVANTI), o, D + 0.12 + 1.2 * m)
     const v = this.dopo(DAVANTI + 1), e = this.dopo(DAVANTI + 2); this.schiaccia(v, e) // il posto vuoto fra la testa e la coda
     const primo = (prima - 1 + this.usa) % this.usa, quanti = Math.min(this.usa, (this.testa - prima + this.usa) % this.usa + DAVANTI + 4); this.normali(primo, quanti); this.manda(primo, quanti)
@@ -101,10 +101,28 @@ export class Solchi {
   /** La parete in fondo: tutta la sezione raccolta in un punto sotto la neve, `a` metri avanti. */
   chiusa(k, o, a) { const x = o.x + o.dx * a, z = o.z + o.dz * a; this.punto(k, x, this.quota(x, z) - 0.05, z) }
   copia(k, da) { for (const A of [this.N, this.D]) A.array.copyWithin(k * C * 3, da * C * 3, (da + 1) * C * 3); this.P.array.copyWithin(k * C * 3, da * C * 3, (da + 1) * C * 3); this.K.array.copyWithin(k * L * 3, da * L * 3, (da + 1) * L * 3) }
+  /** La buca in cui finisce il canale si allarga mentre frana: il canale arretra con lei, se no ci resta dentro un pezzo di muro. buca(x, z): quanto è fonda lì. */
+  ritira(buca) {
+    const F = this.fine, P = this.P.array, n = this.usa; if (!F) return
+    const dentro = () => { // tutta la larghezza, qui e poco più avanti: le conche del corpo e degli sci sono più strette del canale
+      const p = (F.o * C + 3) * 3, q = (F.o * C + C - 4) * 3, ux = P[q] - P[p], uz = P[q + 2] - P[p + 2], l = Math.hypot(ux, uz) || 1, k = ((F.o - 1 + n) % n * C + 3) * 3, m = (P[p] - P[k]) * uz - (P[p + 2] - P[k + 2]) * ux < 0 ? -1 : 1
+      for (const a of [0, 0.12, 0.24]) for (let i = 0; i <= 14; i++) if (buca(P[p] + ux * i / 14 + m * uz / l * a, P[p + 2] + uz * i / 14 - m * ux / l * a) > 0.03) return true
+      return false }
+    while (F.resta > 0 && dentro()) {
+      const o = F.o, e = (o - 1 + n) % n; F.resta--; if (Math.hypot(P[(e * C + 6) * 3] - P[(o * C + 6) * 3], P[(e * C + 6) * 3 + 2] - P[(o * C + 6) * 3 + 2]) > 0.6) { this.fine = null; return }
+      this.tappa(e); this.manda(e, 2); F.o = e }
+    if (F.resta <= 0) this.fine = null
+  }
+  /** Il canale finisce alla sezione e: subito dopo la neve risale fino in superficie. */
+  tappa(e) {
+    const P = this.P.array, D = this.D.array, n = this.usa, k = (e + 1) % n, a = ((e - 1 + n) % n * C) * 3, b = e * C * 3, z = b + (C - 1) * 3, l = Math.hypot(P[b] - P[a], P[b + 2] - P[a + 2]) || 1, x = (P[b] + P[z]) / 2 + (P[b] - P[a]) / l * 0.07, y = (P[b + 2] + P[z + 2]) / 2 + (P[b + 2] - P[a + 2]) / l * 0.07
+    this.punto(k, x, this.quota(x, y) - 0.05, y); const N = this.N.array, dx = (P[b] - P[a]) / l, dz = (P[b + 2] - P[a + 2]) / l
+    for (let i = 0; i < C; i++) { const q = (k * C + i) * 3; D[q + 1] = 6; N[q] = -dx * 0.75; N[q + 1] = 0.66; N[q + 2] = -dz * 0.75 } // guarda indietro, verso il canale; le luci della sezione e restano le sue
+  }
   /** Il canale che nasce dentro una buca: la prima sezione scende dritta sotto la neve, come un taglio pieno, e niente telo davanti all'apertura. */
   apre(q) { const a = this.dopo(1), b = this.dopo(2); this.sezione(b, q, 1, 0); this.affonda(a, b); this.punta(this.testa, a); this.testa = this.dopo(3) }
   /** Al posto k la stessa sezione di `da`, tre metri più giù; il coperchio lì si raccoglie in un punto. */
-  affonda(k, da) { const P = this.P.array, K = this.K.array; this.copia(k, da); for (let i = 0; i < C; i++) P[(k * C + i) * 3 + 1] -= 3; for (let i = 1; i < L; i++) for (let c = 0; c < 3; c++) K[(k * L + i) * 3 + c] = K[k * L * 3 + c] }
+  affonda(k, da) { const P = this.P.array, K = this.K.array; this.copia(k, da); const D = this.D.array; for (let i = 0; i < C; i++) { const q = (k * C + i) * 3; P[q + 1] -= 3; D[q + 1] = D[(da * C + i) * 3 + 1] = 6 /* il taglio è neve, non roccia */ } for (let i = 1; i < L; i++) for (let c = 0; c < 3; c++) K[(k * L + i) * 3 + c] = K[k * L * 3 + c] }
   /** Al posto k un punto solo, attaccato alla sezione `da`. */
   punta(k, da) { const P = this.P.array, K = this.K.array; for (let c = 0; c < 3; c++) { const p = P[(da * C + 6) * 3 + c], q = K[da * L * 3 + c]; for (let i = 0; i < C; i++) P[(k * C + i) * 3 + c] = p; for (let i = 0; i < L; i++) K[(k * L + i) * 3 + c] = q } }
   /** Il posto vuoto fra la testa e la coda: raccolto dove comincia la coda, così non si tende nessun telo. */
