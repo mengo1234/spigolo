@@ -6,6 +6,7 @@ import * as K from './persone-corpo.js'
 import { Posa, manda, spegni } from './persone-ossa.js'
 import { vesti, tinteggia, dado } from './persone-guardaroba.js'
 import { fotoRicordo } from './foto-ricordo.js'
+import { serviBoccone } from './boccone-tavola.js'
 import { gestoTavola } from './gesto-tavola.js'
 import { gestoSorso, correggiPresaSorso } from './gesto-sorso.js'
 import { Corpo, AZIONI, B, liscio, vaga } from './movimenti.js'
@@ -270,6 +271,7 @@ export class Persone {
         const e = M.elements
         for (let i = 0; i < 3; i++) e[12 + i] += .011 * e[4 + i]
       }
+      if (q.tipo === 'forchetta' && p.d?.fa === 'siede') serviBoccone(this.cose, p, M)
       const pieno = /boccale|bombardino|vino|grappino/.test(q.tipo) ? p.pieno : 1; if (pieno < 1 || p.m.bicchiere >= 0) { const alza = M.elements[5] / c.k; if (alza < .72 && c.X[B.tx] < 0) { p.pieno -= dt * .10; if (p.pieno < .12) p.pieno = 1 } const vel = Math.hypot(M.elements[12] - (q.x ?? M.elements[12]), M.elements[13] - (q.y ?? M.elements[13]), M.elements[14] - (q.z ?? M.elements[14])) / Math.max(dt, .008); if (vel > 1.5 && p.dist < 14 && Math.random() < .3) { V.set(M.elements[12], M.elements[13] + .07, M.elements[14]).applyMatrix4(g.G.matrixWorld); this.schizzi.butta(V.x, V.y, V.z, (Math.random() - .5) * .9, .7 + Math.random() * .8, (Math.random() - .5) * .9, Math.random() < .5 ? '#fff4dc' : '#e0a040', .005 + Math.random() * .004, V.y - 1.1) } q.x = M.elements[12]; q.y = M.elements[13]; q.z = M.elements[14] }
       this.cose.metti(q.h, I4.multiplyMatrices(g.G.matrixWorld, M), pieno, (q.h.v.fine || q.lato === 'T' || q.lato === 'Z') && p.dist > this.Q.casco * (q.h.banda ? 1 : 1.15))
     }

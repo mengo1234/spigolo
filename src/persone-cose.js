@@ -11,6 +11,7 @@ import { LANE, vesti } from './persone-guardaroba.js'
 import { sci, tavola, QUANTI_SCI, QUANTE_TAVOLE } from './sci-fermi.js'
 import { Banco } from './banco.js'
 import { sostanza } from './sostanze.js'
+import { impasto } from './boccone-tavola.js'
 import { POSATE } from './posate-vicine.js'
 import { telefono } from './telefono-vicino.js'
 import { scarponiPosati } from './scarponi-posati.js'
@@ -48,7 +49,8 @@ export const FORME = {
   palla: () => [[tinta(new THREE.IcosahedronGeometry(.045, 2), '#f4f8fd'), opaco]],
   sci: () => [[tinta(scatola(2.7, .014, .10), '#c0201c'), opaco], [tinta(scatola(2.2, .0155, .045, .1), '#f2ede0'), opaco], [tinta(new THREE.CylinderGeometry(.16, .16, .014, 18, 1, true, 0, 1.0).rotateX(PI / 2).scale(1, 1, 7).rotateZ(-PI / 2 - .5).translate(1.42, .155, 0), '#c0201c'), opaco]],
   cuffie: () => [[tinta(new THREE.TorusGeometry(.112, .010, 7, 22, PI).translate(0, .035, 0), '#17181c'), opaco], ...[-1, 1].map((s) => [tinta(new THREE.CylinderGeometry(.040, .042, .034, 16).rotateZ(PI / 2).translate(s * .108, .015, 0), '#22242a'), opaco]), ...[-1, 1].map((s) => [tinta(new THREE.CylinderGeometry(.026, .026, .038, 16).rotateZ(PI / 2).translate(s * .110, .015, 0), '#e0721a'), opaco])],
-  piatto: () => [[tinta(giro([[0, 0], [.085, 0], [.132, .016], [.134, .020], [.085, .007], [0, .006]], 24), '#f0ede4'), opaco], [tinta(new THREE.SphereGeometry(.034, 12, 9).scale(1, .82, 1).translate(-.038, .030, .012), '#c98a3e'), opaco], [tinta(new THREE.SphereGeometry(.034, 12, 9).scale(1, .82, 1).translate(.026, .030, .038), '#b8782f'), opaco], [tinta(new THREE.CapsuleGeometry(.0125, .10, 4, 9).rotateZ(PI / 2).rotateY(.5).translate(.022, .020, -.036), '#7a2f1a'), opaco], [tinta(new THREE.SphereGeometry(.045, 9, 6).scale(1, .32, .8).translate(-.045, .012, -.045), '#8c9a3a'), opaco]],
+  boccone: () => [[impasto('boccone'), opaco]],
+  piatto: () => [[tinta(giro([[0, 0], [.085, 0], [.132, .016], [.134, .020], [.085, .007], [0, .006]], 24), '#f0ede4'), opaco], [impasto('tagliato'), opaco], [impasto('intero'), opaco], [tinta(new THREE.CapsuleGeometry(.0125, .10, 4, 9).rotateZ(PI / 2).rotateY(.5).translate(.022, .020, -.036), '#7a2f1a'), opaco], [tinta(new THREE.SphereGeometry(.045, 9, 6).scale(1, .32, .8).translate(-.045, .012, -.045), '#8c9a3a'), opaco]],
   cucchiaio: () => [[mergeGeometries([scatola(.12, .006, .003, -.02), new THREE.SphereGeometry(.016, 9, 6).scale(1.4, 1, .35).translate(.058, 0, 0).toNonIndexed()].map((g) => { const q = g.index ? g.toNonIndexed() : g; return q })), metallo]],
   scio: () => [sci(0)], ...Object.fromEntries(Array.from({ length: QUANTI_SCI }, (_, i) => ['sci' + i, () => [sci(i, 1.58 + .05 * (i * 3 % 5))]])), ...Object.fromEntries(Array.from({ length: QUANTE_TAVOLE }, (_, i) => ['tavola' + i, () => [tavola(i)]])),
   snow: () => [tavola(0)],
