@@ -152,7 +152,7 @@ Edifici: `node prove/rifugi.mjs cartella [nomi] [viste]` fotografa ogni rifugio 
 
 Macchine: «Generic passenger car pack» di Comrade1280, CC BY 4.0 (https://skfb.ly/6sUFy), modificate: vedi `public/auto/LICENZE.md`. Ferme in `src/auto.js`, in marcia in `src/traffico.js`.
 
-Persone: Microsoft Rocketbox, MIT (`public/atleti/LICENZA-Microsoft-Rocketbox.md`); ne derivano anche i volti, le mani e i corpi di `public/gente`. I movimenti della gente sono scritti a mano in `src/movimenti.js`: nessuna cattura di terzi.
+Persone: Microsoft Rocketbox, MIT (`public/atleti/LICENZA-Microsoft-Rocketbox.md`); ne derivano anche i volti, le mani e i corpi di `public/gente`. I movimenti della gente sono scritti a mano in `src/movimenti.js`, tranne camminata, corsa e rialzarsi, che vengono da persone vere: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, fondi NSF EIA-0196217) e Open Motion Project, ACCAD, The Ohio State University (CC BY 3.0); fonti e cambiamenti in `public/gente/LICENZA.md`.
 
 MediaPipe (libreria, wasm e modelli Pose Landmarker) di Google, Apache 2.0. three.js, MIT. Caratteri Barlow, SIL OFL 1.1.
 

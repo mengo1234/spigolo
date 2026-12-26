@@ -1,6 +1,7 @@
 // Il guardaroba: da un tipo e da un seme nasce una persona, sempre la stessa. Nessun marchio: solo tinte e disegni.
 import { POSTO as P, DISEGNO as D, tingi, numeri } from './persone-corpo.js'
 import { marcaPer, POSTI_ATLANTE } from './marche.js'
+import { SCARPE } from './scarpe-gente.js'
 import { BARBE, CHIOME, GRANDI } from './capelli.js'
 export function dado(seme) { let a = seme * 2654435761 >>> 0; const r = () => { a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }; r.fra = (x, y) => x + (y - x) * r(); r.uno = (l) => l[Math.min(l.length - 1, r() * l.length | 0)]; r.si = (p) => r() < p; return r }
 const PELLI = [0xc9a08c, 0xbf9079, 0xb98a72, 0xc49a86, 0xb07f64, 0xa9775a, 0x8a5d42, 0x6b4531, 0xc7a797], CAPELLI = [0x2a1a10, 0x3d2616, 0x573820, 0x7a5430, 0xa67c48, 0xc9a468, 0x15100c, 0x6e3318, 0x8f8a84], IRIDI = [0x5a7f9a, 0x4b6b52, 0x5b3d22, 0x7a5a34, 0x3a2616, 0x6f8c8e]
@@ -29,11 +30,15 @@ export const LANE = {
   fascia2: ['fascia', '#e4e2da', '#235f68', '#235f68', 5],
   fascia3: ['fascia', '#ff2f92', '#16d6c2', '#f5e019', 8],
 }
+/** Chi non scia ha le pedule di cuoio coi lacci; gli altri gli scarponi (src/scarpe-gente.js). */
+const PEDULE = ['montanaro', 'nonno', 'nonna', 'tirolese', 'dirndl', 'cameriere', 'cameriera', 'dj'], CUOI = [[0x5a3a22, 0x2b2119, 0xb03a28], [0x3b2618, 0x1d1a18, 0xc8b48a], [0x7a5230, 0x3a2a1c, 0x2f5a3a], [0x2a2320, 0x17181a, 0xa8332a], [0x6a4a34, 0x4a4038, 0xd9cfb8]]
+const inCuoio = (a, seme, t) => { const [x, y, z] = CUOI[seme * 7 % CUOI.length]; t(P.scarponi, a ?? x, .60); t(P.scarponi + 1, y, .60); t(P.scarponi + 2, z, .60) }
+const GUANTI = [[0x15171a, 0xa8332a], [0x4a3323, 0x15171a], [0x2a2d33, 0xc4952a], [0x15171a, 0x2a5688], [0x5c4430, 0xd9cfb8], [0x202226, 0x5a6068]] // palmo e nocche, cinturino
 export const TIPI = ['sciatore', 'sciatrice', 'piumino', 'montanaro', 'tirolese', 'dirndl', 'anni80', 'marmotta', 'mucca', 'leopardo', 'bagnante', 'bagnina', 'cameriere', 'cameriera', 'dj', 'nonno', 'nonna', 'bambino', 'bambina', 'maestro']
 /** { capi, forma, scala, tinte: [[slot, hex, a]], num: [[slot, a,b,c,d]], bambino, tipo, donna } */
 export function vesti(tipo, seme, senza = {}) {
   const r = dado(seme * 97 + TIPI.indexOf(tipo) * 13 + 5), bimbo = tipo.startsWith('bambin'), donna = /sciatrice|dirndl|bagnina|cameriera|nonna|bambina/.test(tipo) || (['piumino', 'anni80', 'mucca', 'leopardo', 'maestro'].includes(tipo) && r.si(.5)), vecchio = /^nonn/.test(tipo) || (['montanaro', 'tirolese'].includes(tipo) && r.si(.45))
-  const eta = bimbo ? 8 : vecchio ? r.fra(60, 74) : r.fra(22, 48), capi = [], tinte = [], num = [], t = (s, h, a = .7) => tinte.push([s, h, a]), c = (n, posto, disegno, x) => capi.push({ n, posto, disegno, ...x })
+  const eta = bimbo ? 8 : vecchio ? r.fra(60, 74) : r.fra(22, 48), capi = [], tinte = [], num = [], t = (s, h, a = .7) => tinte.push([s, h, a]), cuoio = PEDULE.includes(tipo), c = (n, posto, disegno, x) => capi.push({ n, posto, disegno, ...x })
   const nudo = tipo === 'bagnante' || tipo === 'bagnina', forma = { donna: donna ? r.fra(.8, 1) : 0, petto: bimbo ? 0 : r.fra(.2, .75), robusto: bimbo ? r.fra(-.1, .15) : vecchio || tipo === 'montanaro' ? r.fra(.1, .85) : Math.max(-.25, r.fra(-.35, .6) * r.fra(.3, 1)), bambino: bimbo ? 1 : 0, spalle: r.fra(-.6, .8), naso: r.fra(-.7, 1), punta: r.fra(-.8, .8), narici: r.fra(-.5, .9), mandibola: r.fra(-.8, 1), guance: r.fra(-.8, 1), mento: r.fra(-.7, 1), fronte: r.fra(-.7, .7) }
   if (bimbo) { forma.donna *= .35; forma.petto = 0 } const scala = bimbo ? r.fra(.64, .78) : (donna ? r.fra(.90, .975) : r.fra(.955, 1.05)), maestra = donna || r.si(.5), pelle = r.uno(r.si(.82) ? PELLI.slice(0, 6) : PELLI), capello = vecchio && r.si(.8) ? r.uno([0x8f8a84, 0xb9b5ae, 0x6b6560]) : ((h) => { const a = [h >> 16, h >> 8 & 255, h & 255]; return bimbo && Math.max(...a) - Math.min(...a) < 28 && a[0] > 80 ? 0x6b4a2c : h })(r.uno(CAPELLI)) // i bambini non hanno i capelli grigi
   t(P.pelle, pelle); for (let k = 0; k < 5; k++) t(P.capelli + k, k === 1 ? r.uno(VIVI) : capello, .5); const pelo = capello; for (let k = 0; k < 5; k++) t(P.barba + k, pelo, .7)
@@ -42,7 +47,7 @@ export function vesti(tipo, seme, senza = {}) {
   // --- testa: capelli e cappello
   let cappello = null, chioma = bimbo ? (donna ? r.uno(['coda', 'lunghi', 'trecce']) : 'corti') : donna ? r.uno(vecchio ? ['caschetto', 'ricci', 'raccolti'] : ['lunghi', 'lunghi', 'coda', 'raccolti', 'ricci', 'caschetto']) : r.uno(vecchio ? ['corona', 'corona', 'corti', null] : ['corti', 'corti', 'corti', 'ciuffo', 'ciuffo', 'ricci', 'lunghi', null, 'corti'])
   const k5 = (posto, a, b, cc, d, e, rv = .75) => { t(posto, a, rv); t(posto + 1, b, rv); t(posto + 2, cc, rv); t(posto + 3, d ?? 0x0c0c0e, .3); t(posto + 4, e ?? 0xdccfae, .5) }, berretto = () => { cappello = 'berretto'; const a = r.uno(r.si(.6) ? LANA : VIVI); k5(P.cappello, a, r.si(.5) ? r.uno(CHIARI) : a, 0, null, null, .95) }, fascia = () => { cappello = 'fascia'; k5(P.cappello, r.uno(VIVI), r.uno(CHIARI), 0, null, null, .95) }
-  const scarponi = (a, b, cc) => (c('scarponi', P.scarponi, D.scarpone), k5(P.scarponi, a ?? r.uno([0x17191d, 0x17191d, 0xe6e6e2, 0xd8d9d6, 0x2a3140, 0x3a3f49, ...VIVI.slice(0, 5)]), b ?? r.uno([0x17191d, 0xdfe1e2, 0x3a3f49]), cc ?? r.uno(VIVI), 0x121315, 0xb7bcc2, .38)), guanti = () => { c('guanti', P.guanti, D.liscio); const g = r.uno(SCURI); k5(P.guanti, g, g, g, null, null, .7) }, mani = () => c('mani', P.pelle, D.mani)
+  const scarponi = (a, b, cc) => (c(cuoio ? 'pedule' : 'scarponi', P.scarponi, D.scarpone), k5(P.scarponi, a ?? r.uno([0x17191d, 0x17191d, 0xe6e6e2, 0xd8d9d6, 0x2a3140, 0x3a3f49, ...VIVI.slice(0, 5)]), b ?? r.uno([0x17191d, 0xdfe1e2, 0x3a3f49]), cc ?? r.uno(VIVI), 0x121315, 0xb7bcc2, .38), cuoio && inCuoio(a, seme, t)), guanti = () => { c('guanti', P.guanti, D.liscio); const g = r.uno(SCURI); k5(P.guanti, g, GUANTI[seme % GUANTI.length][0], GUANTI[seme % GUANTI.length][1], null, null, .7) }, mani = () => c('mani', P.pelle, D.mani)
   const giu = (a, dis = D.liscio, b = null) => { c('calzoni', P.gambe, dis); const x = a ?? r.uno(r.si(.84) ? SCURI : VIVI), q = b ?? (r.si(.5) ? x : r.uno(SCURI)); k5(P.gambe, x, q, q, q, null, .72); t(P.gambe + 3, q, 0) }
   const su = (n, dis, a, b, cc, d = null, rv = .7) => { c(n, P.sopra, dis); k5(P.sopra, a, b, cc, d ?? cc, null, rv); if (n === 'maglione') t(P.sopra + 3, d ?? 0, d === null ? 0 : .5); else if (d !== null) t(P.sopra + 3, d, rv) }
   const giacca = (dis = D.liscio) => { const a = r.uno(r.si(.52) ? VIVI : r.si(.75) ? SCURI : CHIARI), b = r.si(.45) ? r.uno([...SCURI, ...SCURI, ...CHIARI, ...VIVI]) : a; su('giacca', dis, a, b, r.uno([0x0e1013, 0xe8e8e4, ...VIVI]), null, r.fra(.5, .78)); if (r.si(.8)) { c('cappuccio', P.cappuccio, D.liscio); k5(P.cappuccio, b, a, a, null, null, .7) } }
@@ -64,7 +69,7 @@ export function vesti(tipo, seme, senza = {}) {
   }
   // chi sta sotto e chi sopra: i calzoni entrano sotto la giacca, la camicia dentro i calzoni di cuoio
   for (const x of capi) { if (x.n === 'calzoni') { x.stringi = [.82, .87, -.026]; x.cima = .95; x.cavallo = .17 } if (x.n === 'maglione' && capi.some((q) => q.n === 'cuoio')) { x.fondo = .99; x.stringi = [1.10, 1.055, -.026] } if (x.n === 'cuoio') { x.gonfia = nudo ? .002 : .012; if (nudo) x.cima = .965 } }
-  if (!capi.some((x) => x.n === 'calzoni')) for (const x of capi) if (x.n === 'scarponi') x.alto = 1
+  if (!capi.some((x) => x.n === 'calzoni')) for (const x of capi) if (SCARPE.includes(x.n)) x.alto = 1
   if (nudo) for (const x of capi) { if (x.n === 'gambe') x.stringi = [.780, .810, -.005]; if (x.n === 'bacino') x.stringi = [.782, .756, -.013] }   // coscia e bacino si danno il cambio una volta sola
   if (nudo && !donna) for (const x of capi) if (x.n === 'bacino' || x.n === 'gambe') x.sotto = [.55, .985]
   // sotto il casco i capelli stanno tutti dentro (niente ciocche: sulla nuca resta la rasatura dipinta): chi ha una chioma che non ci sta porta la fascetta, non il casco

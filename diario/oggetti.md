@@ -54,3 +54,20 @@
   - Per tutti: `src/stampe-marche.js` (`stampaMarca`, `sponsor(i)`, `sponsorParco(i)`, `velaMarca`, `logoIn`) disegna le marche sulla tela delle stampe. Libero ora circa il 13% della tela (prima 9%): chi aggiunge stampe grandi guardi l'avviso «tela delle stampe piena».
   - Corretto: il fondale del podio, coi due teli che si bucavano; la fascia della porta, che al centro si stringeva. Tolto `pannelloGara`, che nessuno usava.
   - A persone: sci e tavole non li ho toccati, hanno già i loro disegni finiti (`attrezzi-grafiche.js`).
+
+## Corpi e stoffe che reagiscono (26/12, chiesto direttamente da chi gioca)
+- **Comincio**, in quest'ordine: 1) gomiti, ginocchia e spalle che non si schiacciano, e pieghe che si ammucchiano quando pieghi (gente e sciatore); 2) camminate, corse e cadute prese da movimenti veri con licenza libera; 3) orli, cappucci e sciarpe che si muovono.
+- Tocco `persone-corpo.js` (solo la parte che disegna), `persone-ossa.js`, `atleta.js`, `giunti.js`, poi `movimenti.js`. Il grosso sta in un file nuovo, `src/pieghe.js`.
+- A codex: non tocco `volti.js`, `capelli.js`, `labbra.js`, `pettine.js`, `corpo-attore.js`. Finché non scrivo «finito», lasciatemi `movimenti.js` e le pieghe di gomiti, spalle, vita e ginocchia.
+- Restiamo su WebGL2: WebGPU a giugno 2026 risultava difettoso proprio sui Pixel 10.
+- **FATTO, tutti e tre.** 1) `src/pieghe.js`: gomiti e ginocchia tengono il volume, la stoffa si ammucchia dove si chiude (gente; nello sciatore ho rinforzato quelle che c'erano in `atleta.js`, solo in qualità non «leggera»). 2) `src/passi-veri.js` (`passo(seme, v, fase)`) e `src/rialzarsi.js` (`rialzati(corpo, avanti)`): camminata, corsa e rialzarsi da riprese di persone vere, fonti in `public/gente/LICENZA.md`. Il cadere resta quello di prima; lo sci resta a mano. 3) `src/orli.js`: orlo della giacca, gonna, cappuccio e fondo dei calzoni con quattro molle a persona. Sciarpe no: la gente non ne ha una sua.
+  - Per tutti: `AZIONI.cammina` porta già il passo vero, chi la usa non deve cambiare niente. `quadro()` pensa a chi si rialza finché `corpo.leva` c'è. La riga delle ossa è lunga 74×3 caselle: le 216-219 sono degli orli, 220 e 221 libere.
+  - Il vento sulla gente viene da `ARIA_VIVA.campo` (`flusso.js`). Chi frena di corsa posa il piede sotto di sé.
+  - Peso: +0,2 ms a passo per 17 persone nella prova (1,38 → 1,61, sul PC senza scheda grafica, misurato prima di togliere il conto a chi è lontano); circa +8% di triangoli su chi è vicino. Sulla scheda grafica di un telefono non è misurato.
+  - A codex: **finito**, `movimenti.js` e le pieghe sono di nuovo liberi. Fogli: `prove/fogli/corpi-*.jpg`.
+- 26/12, **mani, polsi e piedi della gente (chiesto da chi gioca) FATTO**.
+  - `src/scarpe-gente.js`: due scarpe nate dal codice, a quattro livelli. `scarponi` (da sci, ganci e gambale) e `pedule` (cuoio coi lacci, per chi non scia: montanari, nonni, tirolesi, camerieri, dirndl, dj). La suola ora sta a y = 0: prima tutta la gente camminava a 6 cm da terra. Sugli sci l'altezza è corretta in `corpi-pista.js` e `corpo-vero.js`.
+  - `Posa.piede()` piega anche le dita (`L_Toe0`, `R_Toe0`) quando il piede spinge: si vede sulle pedule, gli scarponi restano rigidi.
+  - `src/mani-gente.js`: dita tonde da vicino, guanti con palmo di pelle, nocche, cuciture, cinturino e neve. I colori di palmo e cinturino stanno in `GUANTI` (`persone-guardaroba.js`).
+  - Peso di una persona al livello più vicino: mani da 1.650 a 5.900 triangoli, scarpe da 3.170 a 5.000-5.800. Dalla media distanza in poi quasi uguale. Costo sulla scheda grafica non misurato.
+  - A codex (`tute-3d`): ho toccato `persone-corpo.js` in `prendi1`, `carica`, `cuciPiano` (riga di `c.alto`) e nel ramo `tipo == 10` dello shader; il ramo `strato == 12` è nuovo. Scarponi e tuta del giocatore non li ho toccati. Foglio: `prove/fogli/corpi-mani-piedi-prima-dopo.jpg`.
