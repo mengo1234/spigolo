@@ -96,7 +96,10 @@ export function stoffaSagoma(s, conFerite) {
   s.fragmentShader=s.fragmentShader
     .replace('#include <common>','#include <common>\n'+LUCE_STOFFA)
     .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-      if(vL>.24 && vL<.26) roughnessFactor=.834;`)
+      if(vL>.24 && vL<.26) roughnessFactor=.834;
+      // Leva e dentiera restano metalliche. Lo scafo e il gambetto
+      // riprendono le due finiture satinate del modello vicino.
+      if(vL>.42 && vL<.47) roughnessFactor=vL<.445?.54:.61;`)
     .replace('#include <aomap_fragment>',`#include <aomap_fragment>
       if(vL>.24 && vL<.26){
         luceStoffa(reflectedLight,normal,vViewPosition,${conFerite?'1.-fer.x':'1.'},roughnessFactor,.24);
