@@ -10,7 +10,7 @@ export function steso(q, o = {}) {
 /** Dove mettere le ginocchia: di fianco al petto, dalla parte da cui si arriva (scelta una volta, resta in m.lato). */
 export function accanto(q, c, m, o = {}) {
   const F = steso(q, (m.steso ??= {})); if (!F) return null; m.lato ??= (c.x - F.x) * F.az - (c.z - F.z) * F.ax > 0 ? 1 : -1
-  const d = .31 * F.k + .28 * c.k, x = F.az * m.lato, z = -F.ax * m.lato; o.x = F.x + x * d; o.z = F.z + z * d; o.giro = Math.atan2(F.x + F.ax * .10 - o.x, F.z + F.az * .10 - o.z); return o
+  const d = .31 * F.k + .28 * c.k, x = F.az * m.lato, z = -F.ax * m.lato; o.x = F.x + x * d - F.ax * .06 * F.k; o.z = F.z + z * d - F.az * .06 * F.k; o.giro = Math.atan2(F.x + F.ax * .10 - o.x, F.z + F.az * .10 - o.z); q.cade.posto = o; return o
 }
 /** Mani, busto e testa di chi è in ginocchio lì accanto. B: i canali di movimenti.js. Quattro momenti: scuote la spalla, ascolta il respiro, chiama, riprova. */
 export function mani(c, t, m, B, F = steso(m.ferito, (m.steso ??= {}))) {

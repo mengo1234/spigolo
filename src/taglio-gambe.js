@@ -4,10 +4,10 @@
 // Quote in mm, variazione della larghezza, della profondità e traslazione
 // in avanti. La svasatura in fondo lascia libero il gambetto.
 const sezioni = [
-  [60, -.080, .020, -2], [180, -.075, .010, -2], [244, -.050, -.010, -1], [282, -.075, -.045, -1],
-  [325, -.018, .010, -5], [369, -.030, -.030, -3],
-  [423, -.095, -.124, 3], [461, -.109, -.105, 8],
-  [500, -.052, -.056, 11], [542, -.071, -.080, 6],
+  [180, 0, 0, 0], [244, -.030, -.010, -1], [282, -.070, -.045, -1],
+  [325, -.045, -.010, -4], [369, -.050, -.040, -2],
+  [423, -.072, -.100, 2], [461, -.086, -.090, 6],
+  [500, -.042, -.050, 10], [542, -.035, -.060, 5],
   [590, -.027, -.043, 1], [658, .044, .014, -1],
   [705, .055, .019, -2], [775, .019, .008, -1], [824, 0, 0, 0]
 ]
@@ -29,7 +29,7 @@ for (let i = 1; i < sezioni.length; ++i) {
 
 export function sagomaGamba(p, normali, indice) {
   const y = p[1]*1000, x = Math.abs(p[0])
-  if (y <= 60 || y >= 824 || x <= .012) return
+  if (y <= 180 || y >= 824 || x <= .012) return
   const i = Math.floor(y)*3, f = y - Math.floor(y)
   const ax = profilo[i+3] - profilo[i], az = profilo[i+4] - profilo[i+1], av = profilo[i+5] - profilo[i+2]
   const a = profilo[i]+f*ax, b = profilo[i+1]+f*az, c = profilo[i+2]+f*av
