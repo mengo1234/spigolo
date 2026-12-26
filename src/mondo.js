@@ -1,4 +1,5 @@
 // La montagna: pista battuta, bosco, cime, mare di nubi, seggiovia, luce del mattino.
+import { anelloScuola, smaltoScuola } from './gettone-scuola.js'
 import { nomeFinto } from './insegne.js'
 import * as THREE from 'three'
 import { creaRifugio } from './rifugio.js'
@@ -193,6 +194,7 @@ export class Mondo {
 
   gioco() {
     const ist = (g, m, n) => { const o = new THREE.InstancedMesh(g, m, n); o.frustumCulled = false; o.count = 0; o.castShadow = true; this.scena.add(o); return o }
+    this.anelli = ist(anelloScuola(), smaltoScuola(), 48)
     this.gettoni = ist(mergeGeometries([new THREE.TorusGeometry(0.42, 0.085, 12, 32), new THREE.OctahedronGeometry(0.17).toNonIndexed().scale(1, 1.5, 0.5)].map((g) => (g.index ? g.toNonIndexed() : g))), new THREE.MeshStandardMaterial({ color: 0xffc21a, metalness: 0.85, roughness: 0.22, emissive: 0x8a5200, emissiveIntensity: 0.9 }), 48)
     const asta = (x) => new THREE.CylinderGeometry(0.035, 0.035, 2.2, 8).translate(x, 1.1, 0)
     const bandiera = mergeGeometries([asta(-0.45), asta(0.45), new THREE.BoxGeometry(0.9, 0.55, 0.02).translate(0, 1.65, 0)])
@@ -206,11 +208,13 @@ export class Mondo {
   }
 
   muoviGettoni(s, t) {
-    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0); let n = 0
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0); let n = 0, vicini = 0
     this.oggetti.forEach((o, i) => {
-      if (o.tipo !== 'gettone' || this.presi.has(i) || o.s < s - 4 || o.s > s + 130 || n >= 48) return
-      const x = centro(o.s) + o.l; M.compose(V.set(x, this.altezza(x, -o.s) + o.alto, -o.s), Q.setFromAxisAngle(Y, t * 3 + i), S); this.gettoni.setMatrixAt(n++, M)
+      if (o.tipo !== 'gettone' || this.presi.has(i) || o.s < s - 4 || o.s > s + 130 || n + vicini >= 48) return
+      const x = centro(o.s) + o.l; M.compose(V.set(x, this.altezza(x, -o.s) + o.alto, -o.s), Q.setFromAxisAngle(Y, t * 3 + i), S)
+      if (o.s - s < 26) this.anelli.setMatrixAt(vicini++, M); else this.gettoni.setMatrixAt(n++, M)
     })
+    this.anelli.count = vicini; this.anelli.instanceMatrix.needsUpdate = true
     this.gettoni.count = n; this.gettoni.instanceMatrix.needsUpdate = true
   }
 
