@@ -102,6 +102,8 @@ def main():
     if set(args.pacchi) - gruppi.keys():
         parser.error('Nome del pacchetto sconosciuto')
     dati = json.loads(INDICE.read_text(encoding='utf8')) if args.pacchi else dict(scene={}, frasi={})
+    dati['coppie'] = {z: [a['voce'][0] + b['voce'][0] for a, b in zip(gruppi[z][::2], gruppi[z][1::2])]
+                      for z in ('terrazza', 'pista')}
     for nome in args.pacchi or gruppi:
         righe = gruppi[nome]
         genera(righe, args.modello, args.cartella)

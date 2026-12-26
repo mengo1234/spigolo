@@ -171,3 +171,43 @@ assert.equal(labbra(detto).fase,.5)
 stacca()
 assert.equal(labbra(detto),null)
 ok('Le labbra seguono il taglio audio e si chiudono nelle pause')
+
+const { numeroBanco, chiaveBanco, preparaBanco } = await import('../src/voci-banco.js')
+const posti = Array.from({length:10},(_,i)=>({tu:[i*20,0]}))
+const vecchio = {posti,oste:{}}
+const nuovo = {posti,oste:{parla(){}},qui:posti[2]}
+for(const [i,posto] of posti.entries()) {
+  assert.equal(numeroBanco(vecchio,posto),2*(i%3))
+  assert.equal(numeroBanco(nuovo,posto),i%5)
+  const l = {attiva:true,posto,banco:nuovo}
+  for (const [testo,k] of [['Ciao! Il solito?','benvenuto'],['Torna presto!','saluto'],['Mahlzeit!','Mahlzeit!']]) {
+    assert.equal(chiaveBanco(testo,l,indice.frasi),'banco-'+i%5+'/'+k)
+  }
+  assert.equal(chiaveBanco('Alza il petto',l,indice.frasi),null)
+  l.attiva=false
+  assert.equal(chiaveBanco('Ciao! Il solito?',l,indice.frasi),null)
+}
+const banca = new Incisioni(suono), richieste=[]
+banca.carica = nome => richieste.push(nome)
+for (const x of [-10,38]) preparaBanco({banco:nuovo},{x,z:0},banca,indice.frasi)
+assert.deepEqual(richieste,['banco-2'])
+ok('I cinque timbri corrispondono al banco e si preparano solo in zona')
+
+a.stoffa = { donna:true }
+b.stoffa = {}
+v.vicine.ritardo=0
+v.vicine.ultime.clear()
+assert.equal(coppia(S).timbri,'MF')
+v.intorno(S,camera,1)
+const primo = v.vicine.inVoce.p
+const quale = indice.scene.pista.findIndex(s=>s[0][1]===partite.at(-1).da)
+assert.equal(indice.coppie.pista[quale],primo===a?'FM':'MF')
+v.zitto()
+const ospite=(x,donna)=>({spec:{donna},rif:{x,z:-2,stato:'festa'},d:{fa:'parla'}})
+const gruppo={pronto:true,gente:[ospite(-3,false),ospite(-2,false)]}
+S.R.extra.festa={posti:[{x:0,z:-2,scena:{gruppo}}]}
+assert.equal(coppia(S).zona,'terrazza')
+assert.equal(coppia(S).timbri,'MM')
+gruppo.spaventati=true
+assert.equal(coppia(S).zona,'pista')
+ok('I timbri corrispondono alle persone presenti e la festa si ferma se scappano')

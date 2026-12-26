@@ -6,22 +6,27 @@ const fermo = n => n.vivo && libero(n) && n.stato === 'fermo' && !n.bimbo && n.r
 const ospite = p => p.rif?.stato === 'festa' && !p.spec?.bambino && !p.d?.recita && ['sta','parla','mangia','beve','brinda','ride'].includes(p.d?.fa)
 export function coppia(S) {
   const d = S.d
-  let a, b, min = 24, zona = 'pista'
+  let a, b, timbri, min = 24, zona = 'pista'
   function cerca(lista, filtra, posizione) {
-    let vicino, r = min
+    let vicino, primo, r = min
     for (const q of lista) {
       if (!filtra(q)) continue
       const p = posizione(q), l = distanza(p, d)
-      if (l < r) { vicino = p; r = l }
+      if (l < r) { vicino = p; primo = q; r = l }
     }
     if (!vicino) return false
-    let altro, spazio = 5
+    let altro, secondo, spazio = 5
     for (const q of lista) {
       if (!filtra(q)) continue
       const p = posizione(q), l = distanza(p, vicino)
-      if (l > .45 && l < spazio) { spazio = l; altro = p }
+      if (l > .45 && l < spazio) { spazio = l; altro = p; secondo = q }
     }
     if (!altro) return false
+    const voce = q => {
+      const tipo = q.spec ?? q.stoffa
+      return tipo ? tipo.donna ? 'F' : 'M' : ''
+    }
+    timbri = voce(primo) + voce(secondo)
     a = vicino; b = altro; min = r
     return true
   }
@@ -30,7 +35,7 @@ export function coppia(S) {
     if (g?.pronto && !g.spaventati && distanza(q,d) < 38 && cerca(g.gente, ospite, p => p.rif)) zona = 'terrazza'
   }
   if (!a) cerca(S.gente?.lista ?? [], fermo, n => n)
-  return a ? { a, b, zona } : null
+  return a ? { a, b, zona, timbri } : null
 }
 
 export function proiezione(p, d, camera) {
@@ -43,7 +48,8 @@ export function proiezione(p, d, camera) {
 }
 
 export class VociVicine {
-  constructor(incisioni, scene) {
+  constructor(incisioni, scene, coppie = {}) {
+    this.coppie = coppie
     this.banca = incisioni
     this.scene = scene
     this.ultime = new Map()
@@ -86,7 +92,7 @@ export class VociVicine {
     }
     const vicini = coppia(S)
     if (!vicini) return
-    const { a, b, zona } = vicini
+    const { a, b, zona, timbri } = vicini
     if (!this.banca.pronte.has(zona)) {
       if (!this.banca.inCorso.has(zona) && !(this.riprova?.[zona] > c.currentTime)) {
         this.riprova ??= {}
@@ -97,11 +103,16 @@ export class VociVicine {
     }
     const lista = this.scene[zona]
     const precedenti = this.ultime.get(zona) ?? []
-    const possibili = lista.filter(x => !precedenti.includes(x))
+    const ruoli = this.coppie[zona]
+    const abbinati = ruoli && timbri.length === 2
+    const inversi = timbri[1] + timbri[0]
+    const possibili = lista.filter((x,i) => !precedenti.includes(x) && (!abbinati || ruoli[i] === timbri || ruoli[i] === inversi))
+    if (!possibili.length) return
     const scena = possibili[Math.floor(Math.random() * possibili.length)]
+    const scambia = abbinati && ruoli[lista.indexOf(scena)] !== timbri
     this.ultime.set(zona, [scena,...precedenti].slice(0, Math.min(4, lista.length-1)))
-    this.dici(a, scena[0], S.d, camera)
-    this.risposta = { b, taglio: scena[1] }
+    this.dici(scambia ? b : a, scena[0], S.d, camera)
+    this.risposta = { b: scambia ? a : b, taglio: scena[1] }
   }
 
   dici(p, taglio, d, camera) {

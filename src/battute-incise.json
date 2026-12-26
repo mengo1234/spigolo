@@ -2174,6 +2174,878 @@
     23.425,
     4.335
    ]
+  ],
+  "banco-0/benvenuto": [
+   [
+    "banco-0",
+    0.0,
+    1.525
+   ],
+   [
+    "banco-0",
+    1.625,
+    1.425
+   ],
+   [
+    "banco-0",
+    3.15,
+    1.475
+   ],
+   [
+    "banco-0",
+    4.725,
+    1.825
+   ]
+  ],
+  "banco-0/saluto": [
+   [
+    "banco-0",
+    6.65,
+    0.985
+   ],
+   [
+    "banco-0",
+    7.735,
+    0.885
+   ],
+   [
+    "banco-0",
+    8.72,
+    1.035
+   ],
+   [
+    "banco-0",
+    9.855,
+    0.895
+   ]
+  ],
+  "banco-0/Ti hanno trovato nella neve. Bevi, che ti scaldi": [
+   [
+    "banco-0",
+    10.85,
+    3.755
+   ]
+  ],
+  "banco-0/Madonna, che faccia! Siediti": [
+   [
+    "banco-0",
+    14.705,
+    2.805
+   ]
+  ],
+  "banco-0/Lo zaino è pieno": [
+   [
+    "banco-0",
+    17.61,
+    1.825
+   ]
+  ],
+  "banco-0/Non ti bastano. Mi aiuti coi piatti?": [
+   [
+    "banco-0",
+    19.535,
+    2.825
+   ]
+  ],
+  "banco-0/Non ti bastano le monete": [
+   [
+    "banco-0",
+    22.46,
+    1.345
+   ]
+  ],
+  "banco-0/Tienili dritti!": [
+   [
+    "banco-0",
+    23.905,
+    1.235
+   ]
+  ],
+  "banco-0/Piano, che dopo devi sciare!": [
+   [
+    "banco-0",
+    25.24,
+    1.565
+   ]
+  ],
+  "banco-0/Ehi, i miei piatti!": [
+   [
+    "banco-0",
+    26.905,
+    1.385
+   ]
+  ],
+  "banco-0/Bravissimo! Tieni": [
+   [
+    "banco-0",
+    28.39,
+    1.345
+   ]
+  ],
+  "banco-0/Grazie lo stesso. Tieni": [
+   [
+    "banco-0",
+    29.835,
+    2.335
+   ]
+  ],
+  "banco-0/Attento che scotta": [
+   [
+    "banco-0",
+    32.27,
+    1.055
+   ]
+  ],
+  "banco-0/Occhio, è una bomba": [
+   [
+    "banco-0",
+    33.425,
+    1.275
+   ]
+  ],
+  "banco-0/Tutto d’un fiato!": [
+   [
+    "banco-0",
+    34.8,
+    1.005
+   ]
+  ],
+  "banco-0/Prosit!": [
+   [
+    "banco-0",
+    35.905,
+    0.625
+   ]
+  ],
+  "banco-0/Con la panna, si capisce": [
+   [
+    "banco-0",
+    36.63,
+    1.155
+   ]
+  ],
+  "banco-0/Fatto stamattina": [
+   [
+    "banco-0",
+    37.885,
+    1.055
+   ]
+  ],
+  "banco-0/Mahlzeit!": [
+   [
+    "banco-0",
+    39.04,
+    0.645
+   ]
+  ],
+  "banco-0/Speck nostro, eh": [
+   [
+    "banco-0",
+    39.785,
+    1.355
+   ]
+  ],
+  "banco-1/benvenuto": [
+   [
+    "banco-1",
+    0.0,
+    0.955
+   ],
+   [
+    "banco-1",
+    1.055,
+    1.235
+   ],
+   [
+    "banco-1",
+    2.39,
+    1.835
+   ],
+   [
+    "banco-1",
+    4.325,
+    1.055
+   ]
+  ],
+  "banco-1/saluto": [
+   [
+    "banco-1",
+    5.48,
+    0.745
+   ],
+   [
+    "banco-1",
+    6.325,
+    1.345
+   ],
+   [
+    "banco-1",
+    7.77,
+    0.805
+   ],
+   [
+    "banco-1",
+    8.675,
+    0.815
+   ]
+  ],
+  "banco-1/Ti hanno trovato nella neve. Bevi, che ti scaldi": [
+   [
+    "banco-1",
+    9.59,
+    3.665
+   ]
+  ],
+  "banco-1/Madonna, che faccia! Siediti": [
+   [
+    "banco-1",
+    13.355,
+    2.535
+   ]
+  ],
+  "banco-1/Lo zaino è pieno": [
+   [
+    "banco-1",
+    15.99,
+    1.715
+   ]
+  ],
+  "banco-1/Non ti bastano. Mi aiuti coi piatti?": [
+   [
+    "banco-1",
+    17.805,
+    2.425
+   ]
+  ],
+  "banco-1/Non ti bastano le monete": [
+   [
+    "banco-1",
+    20.33,
+    1.185
+   ]
+  ],
+  "banco-1/Tienili dritti!": [
+   [
+    "banco-1",
+    21.615,
+    1.185
+   ]
+  ],
+  "banco-1/Piano, che dopo devi sciare!": [
+   [
+    "banco-1",
+    22.9,
+    1.295
+   ]
+  ],
+  "banco-1/Ehi, i miei piatti!": [
+   [
+    "banco-1",
+    24.295,
+    1.345
+   ]
+  ],
+  "banco-1/Bravissimo! Tieni": [
+   [
+    "banco-1",
+    25.74,
+    1.475
+   ]
+  ],
+  "banco-1/Grazie lo stesso. Tieni": [
+   [
+    "banco-1",
+    27.315,
+    2.225
+   ]
+  ],
+  "banco-1/Attento che scotta": [
+   [
+    "banco-1",
+    29.64,
+    0.975
+   ]
+  ],
+  "banco-1/Occhio, è una bomba": [
+   [
+    "banco-1",
+    30.715,
+    1.075
+   ]
+  ],
+  "banco-1/Tutto d’un fiato!": [
+   [
+    "banco-1",
+    31.89,
+    0.925
+   ]
+  ],
+  "banco-1/Prosit!": [
+   [
+    "banco-1",
+    32.915,
+    0.545
+   ]
+  ],
+  "banco-1/Con la panna, si capisce": [
+   [
+    "banco-1",
+    33.56,
+    1.115
+   ]
+  ],
+  "banco-1/Fatto stamattina": [
+   [
+    "banco-1",
+    34.775,
+    0.965
+   ]
+  ],
+  "banco-1/Mahlzeit!": [
+   [
+    "banco-1",
+    35.84,
+    0.655
+   ]
+  ],
+  "banco-1/Speck nostro, eh": [
+   [
+    "banco-1",
+    36.595,
+    0.935
+   ]
+  ],
+  "banco-2/benvenuto": [
+   [
+    "banco-2",
+    0.0,
+    1.265
+   ],
+   [
+    "banco-2",
+    1.365,
+    1.365
+   ],
+   [
+    "banco-2",
+    2.83,
+    1.025
+   ],
+   [
+    "banco-2",
+    3.955,
+    1.125
+   ]
+  ],
+  "banco-2/saluto": [
+   [
+    "banco-2",
+    5.18,
+    1.005
+   ],
+   [
+    "banco-2",
+    6.285,
+    1.095
+   ],
+   [
+    "banco-2",
+    7.48,
+    1.305
+   ],
+   [
+    "banco-2",
+    8.885,
+    1.415
+   ]
+  ],
+  "banco-2/Ti hanno trovato nella neve. Bevi, che ti scaldi": [
+   [
+    "banco-2",
+    10.4,
+    3.335
+   ]
+  ],
+  "banco-2/Madonna, che faccia! Siediti": [
+   [
+    "banco-2",
+    13.835,
+    2.555
+   ]
+  ],
+  "banco-2/Lo zaino è pieno": [
+   [
+    "banco-2",
+    16.49,
+    1.635
+   ]
+  ],
+  "banco-2/Non ti bastano. Mi aiuti coi piatti?": [
+   [
+    "banco-2",
+    18.225,
+    2.375
+   ]
+  ],
+  "banco-2/Non ti bastano le monete": [
+   [
+    "banco-2",
+    20.7,
+    1.415
+   ]
+  ],
+  "banco-2/Tienili dritti!": [
+   [
+    "banco-2",
+    22.215,
+    1.235
+   ]
+  ],
+  "banco-2/Piano, che dopo devi sciare!": [
+   [
+    "banco-2",
+    23.55,
+    1.505
+   ]
+  ],
+  "banco-2/Ehi, i miei piatti!": [
+   [
+    "banco-2",
+    25.155,
+    1.455
+   ]
+  ],
+  "banco-2/Bravissimo! Tieni": [
+   [
+    "banco-2",
+    26.71,
+    1.425
+   ]
+  ],
+  "banco-2/Grazie lo stesso. Tieni": [
+   [
+    "banco-2",
+    28.235,
+    2.265
+   ]
+  ],
+  "banco-2/Attento che scotta": [
+   [
+    "banco-2",
+    30.6,
+    1.075
+   ]
+  ],
+  "banco-2/Occhio, è una bomba": [
+   [
+    "banco-2",
+    31.775,
+    1.105
+   ]
+  ],
+  "banco-2/Tutto d’un fiato!": [
+   [
+    "banco-2",
+    32.98,
+    1.045
+   ]
+  ],
+  "banco-2/Prosit!": [
+   [
+    "banco-2",
+    34.125,
+    0.635
+   ]
+  ],
+  "banco-2/Con la panna, si capisce": [
+   [
+    "banco-2",
+    34.86,
+    1.085
+   ]
+  ],
+  "banco-2/Fatto stamattina": [
+   [
+    "banco-2",
+    36.045,
+    1.135
+   ]
+  ],
+  "banco-2/Mahlzeit!": [
+   [
+    "banco-2",
+    37.28,
+    0.735
+   ]
+  ],
+  "banco-2/Speck nostro, eh": [
+   [
+    "banco-2",
+    38.115,
+    1.175
+   ]
+  ],
+  "banco-3/benvenuto": [
+   [
+    "banco-3",
+    0.0,
+    1.865
+   ],
+   [
+    "banco-3",
+    1.965,
+    1.405
+   ],
+   [
+    "banco-3",
+    3.47,
+    1.485
+   ],
+   [
+    "banco-3",
+    5.055,
+    1.115
+   ]
+  ],
+  "banco-3/saluto": [
+   [
+    "banco-3",
+    6.27,
+    0.805
+   ],
+   [
+    "banco-3",
+    7.175,
+    0.815
+   ],
+   [
+    "banco-3",
+    8.09,
+    1.145
+   ],
+   [
+    "banco-3",
+    9.335,
+    1.485
+   ]
+  ],
+  "banco-3/Ti hanno trovato nella neve. Bevi, che ti scaldi": [
+   [
+    "banco-3",
+    10.92,
+    4.435
+   ]
+  ],
+  "banco-3/Madonna, che faccia! Siediti": [
+   [
+    "banco-3",
+    15.455,
+    3.075
+   ]
+  ],
+  "banco-3/Lo zaino è pieno": [
+   [
+    "banco-3",
+    18.63,
+    1.895
+   ]
+  ],
+  "banco-3/Non ti bastano. Mi aiuti coi piatti?": [
+   [
+    "banco-3",
+    20.625,
+    2.995
+   ]
+  ],
+  "banco-3/Non ti bastano le monete": [
+   [
+    "banco-3",
+    23.72,
+    1.415
+   ]
+  ],
+  "banco-3/Tienili dritti!": [
+   [
+    "banco-3",
+    25.235,
+    1.355
+   ]
+  ],
+  "banco-3/Piano, che dopo devi sciare!": [
+   [
+    "banco-3",
+    26.69,
+    1.715
+   ]
+  ],
+  "banco-3/Ehi, i miei piatti!": [
+   [
+    "banco-3",
+    28.505,
+    1.455
+   ]
+  ],
+  "banco-3/Bravissimo! Tieni": [
+   [
+    "banco-3",
+    30.06,
+    1.735
+   ]
+  ],
+  "banco-3/Grazie lo stesso. Tieni": [
+   [
+    "banco-3",
+    31.895,
+    2.405
+   ]
+  ],
+  "banco-3/Attento che scotta": [
+   [
+    "banco-3",
+    34.4,
+    1.225
+   ]
+  ],
+  "banco-3/Occhio, è una bomba": [
+   [
+    "banco-3",
+    35.725,
+    1.095
+   ]
+  ],
+  "banco-3/Tutto d’un fiato!": [
+   [
+    "banco-3",
+    36.92,
+    1.095
+   ]
+  ],
+  "banco-3/Prosit!": [
+   [
+    "banco-3",
+    38.115,
+    0.745
+   ]
+  ],
+  "banco-3/Con la panna, si capisce": [
+   [
+    "banco-3",
+    38.96,
+    1.185
+   ]
+  ],
+  "banco-3/Fatto stamattina": [
+   [
+    "banco-3",
+    40.245,
+    1.115
+   ]
+  ],
+  "banco-3/Mahlzeit!": [
+   [
+    "banco-3",
+    41.46,
+    0.725
+   ]
+  ],
+  "banco-3/Speck nostro, eh": [
+   [
+    "banco-3",
+    42.285,
+    1.325
+   ]
+  ],
+  "banco-4/benvenuto": [
+   [
+    "banco-4",
+    0.0,
+    1.305
+   ],
+   [
+    "banco-4",
+    1.405,
+    0.705
+   ],
+   [
+    "banco-4",
+    2.21,
+    1.465
+   ],
+   [
+    "banco-4",
+    3.775,
+    1.015
+   ]
+  ],
+  "banco-4/saluto": [
+   [
+    "banco-4",
+    4.89,
+    0.745
+   ],
+   [
+    "banco-4",
+    5.735,
+    0.635
+   ],
+   [
+    "banco-4",
+    6.47,
+    0.935
+   ],
+   [
+    "banco-4",
+    7.505,
+    0.885
+   ]
+  ],
+  "banco-4/Ti hanno trovato nella neve. Bevi, che ti scaldi": [
+   [
+    "banco-4",
+    8.49,
+    3.355
+   ]
+  ],
+  "banco-4/Madonna, che faccia! Siediti": [
+   [
+    "banco-4",
+    11.945,
+    2.385
+   ]
+  ],
+  "banco-4/Lo zaino è pieno": [
+   [
+    "banco-4",
+    14.43,
+    1.555
+   ]
+  ],
+  "banco-4/Non ti bastano. Mi aiuti coi piatti?": [
+   [
+    "banco-4",
+    16.085,
+    2.445
+   ]
+  ],
+  "banco-4/Non ti bastano le monete": [
+   [
+    "banco-4",
+    18.63,
+    1.205
+   ]
+  ],
+  "banco-4/Tienili dritti!": [
+   [
+    "banco-4",
+    19.935,
+    1.125
+   ]
+  ],
+  "banco-4/Piano, che dopo devi sciare!": [
+   [
+    "banco-4",
+    21.16,
+    1.315
+   ]
+  ],
+  "banco-4/Ehi, i miei piatti!": [
+   [
+    "banco-4",
+    22.575,
+    1.375
+   ]
+  ],
+  "banco-4/Bravissimo! Tieni": [
+   [
+    "banco-4",
+    24.05,
+    1.275
+   ]
+  ],
+  "banco-4/Grazie lo stesso. Tieni": [
+   [
+    "banco-4",
+    25.425,
+    2.065
+   ]
+  ],
+  "banco-4/Attento che scotta": [
+   [
+    "banco-4",
+    27.59,
+    0.935
+   ]
+  ],
+  "banco-4/Occhio, è una bomba": [
+   [
+    "banco-4",
+    28.625,
+    1.025
+   ]
+  ],
+  "banco-4/Tutto d’un fiato!": [
+   [
+    "banco-4",
+    29.75,
+    0.775
+   ]
+  ],
+  "banco-4/Prosit!": [
+   [
+    "banco-4",
+    30.625,
+    0.555
+   ]
+  ],
+  "banco-4/Con la panna, si capisce": [
+   [
+    "banco-4",
+    31.28,
+    1.015
+   ]
+  ],
+  "banco-4/Fatto stamattina": [
+   [
+    "banco-4",
+    32.395,
+    0.835
+   ]
+  ],
+  "banco-4/Mahlzeit!": [
+   [
+    "banco-4",
+    33.33,
+    0.545
+   ]
+  ],
+  "banco-4/Speck nostro, eh": [
+   [
+    "banco-4",
+    33.975,
+    0.975
+   ]
+  ]
+ },
+ "coppie": {
+  "terrazza": [
+   "FM",
+   "MF",
+   "FF",
+   "MF",
+   "MM",
+   "FM",
+   "FM",
+   "MF"
+  ],
+  "pista": [
+   "FM",
+   "MF",
+   "MM",
+   "FF",
+   "MF",
+   "MF",
+   "FM",
+   "FM"
   ]
  }
 }

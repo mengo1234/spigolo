@@ -28,7 +28,7 @@ import { frenando } from './frenata.js'
 import { calma, indovina, sospendi } from './qualita.js'
 import { Fps } from './fps.js'
 import { riempiRacines, genteInPista, incontri } from './avventura.js'
-import { vivi, affamato, smetti } from './sopravvivi.js'
+import { vivi, affamato, smetti, dentro } from './sopravvivi.js'
 import { Palco } from './palco.js'
 import { ARMADIO, Progressi, MEDAGLIE, giornoDi } from './progressi.js'
 import { Aiuto } from './aiuto.js'
@@ -64,7 +64,7 @@ const nuovo = !io.storia?.length && !Object.keys(io.record).length && !io.pro //
 const salva = () => memoria.scrivi(io), pro = new Progressi(io, salva), aiuto = new Aiuto(io, salva)
 if (!nuovo) io.pratico ??= true
 const GARE = PISTE.map((p) => ({ id: p.id, tipo: 'gara', nome: p.nome, gara: p, intro: `${p.nome}. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.`, guarda: ['Accucciati per andare forte', 'Salta sulle rampe'] }))
-const suono = new Suono(), voce = new Voce(suono); voce.accesa = io.voce; voce.voluta = io.timbro
+const suono = new Suono(), voce = new Voce(suono, () => dentro()?.locanda); voce.accesa = io.voce; voce.voluta = io.timbro
 document.querySelector('.fonti')?.append(' Voci generate con Supertonic 3 di Supertone.')
 const LIBERO = { id: 'libero', tipo: 'libero', nome: 'Racines aperta', intro: 'Scia dove vuoi. Segui la freccia.', guarda: ['Segui la freccia'] }
 let racines = null

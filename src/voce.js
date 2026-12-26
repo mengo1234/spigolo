@@ -1,4 +1,5 @@
 import { Incisioni, canaleMusica, sottoVoce } from './incisioni.js'
+import { chiaveBanco, preparaBanco } from './voci-banco.js'
 import { uscitaVoce } from './acustica-voci.js'
 import { legaLabbra } from './labbra-voce.js'
 import { VociVicine } from './voci-vicine.js'
@@ -49,11 +50,12 @@ export function segmenti(testo, indice = incise.frasi) {
 const urgenza = /^(Pausa$|Toh, una caramella|Valanga!|Ultime forze|Non ti vedo più|Prima cosa:|Torna sul segno|Giù!|Frena$)/
 
 export class Voce {
-  constructor(suono) {
+  constructor(suono, locanda) {
+    this.locanda = locanda
     this.suono = suono
     this.banca = new Incisioni(suono)
     this.banca.fisse = new Set(pacchi)
-    this.vicine = new VociVicine(this.banca, incise.scene)
+    this.vicine = new VociVicine(this.banca, incise.scene, incise.coppie)
     this.coda = []
     this.ultime = new Map()
     this.accesa = true
@@ -105,8 +107,12 @@ export class Voce {
   }
 
   intorno(S, camera, dt) {
-    if (this.accesa && this.suono?.c?.state === 'running') this.vicine.passo(S, camera, dt, !!this.ora)
-    else this.vicine.ferma()
+    if (!this.accesa || this.suono?.c?.state !== 'running') return this.vicine.ferma()
+    this.vicine.passo(S, camera, dt, !!this.ora)
+    if (S.giro && this.locanda && !(this.attesaBanco > this.suono.c.currentTime)) {
+      this.attesaBanco = this.suono.c.currentTime + 2
+      preparaBanco(this.locanda(), S.d, this.banca, incise.frasi)
+    }
   }
 
   variante(chiave, lista) {
@@ -119,9 +125,10 @@ export class Voce {
 
   di(testo, o = {}) {
     if ((!this.accesa && !o.prova) || !testo) return Promise.resolve()
+    const banco = chiaveBanco(testo, this.locanda?.(), incise.frasi)
     const priorita = o.priorita ?? (urgenza.test(testo) ? 5 : scuola.has(testo) ? 4 : o.forza === false ? 1 : 3)
     return new Promise(fine => {
-      const q = { testo, o, priorita, fine, scade: performance.now() + (priorita === 1 ? 1800 : 4500) }
+      const q = { testo, banco, o, priorita, fine, scade: performance.now() + (priorita === 1 ? 1800 : 4500) }
       if (!this.ora) return this.parti(q)
       if (priorita > this.ora.priorita || (priorita === this.ora.priorita && o.forza !== false)) {
         this.taglia()
@@ -139,7 +146,7 @@ export class Voce {
     this.ora = q
     this.vicine.ferma()
     const c = this.suono?.c
-    const pezzi = segmenti(q.testo)
+    const pezzi = segmenti(q.banco ?? q.testo)
     if (pezzi.length && c?.state === 'running' && !q.o.prova) {
       const tagli = pezzi.map(k => this.variante(k, incise.frasi[k]))
       try {
@@ -148,7 +155,7 @@ export class Voce {
         if (this.ora !== q) return
         if (q.scade <= performance.now()) return this.fatto(q)
         if (tagli.every(([nome]) => this.banca.pronte.has(nome))) {
-          const ambiente = q.o.ambiente ?? (q.o.detto ? 'valle' : null)
+          const ambiente = q.o.ambiente ?? (q.banco ? 'rifugio' : q.o.detto ? 'valle' : null)
           const traccia = this.banca.sequenza(tagli, uscitaVoce(this.suono, ambiente), () => this.fatto(q))
           q.ferma = traccia.ferma
           if (q.o.detto) q.slega = legaLabbra(q.o.detto, c, this.banca.pronte.get(tagli[0][0]), tagli[0])

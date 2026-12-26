@@ -36,6 +36,11 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | toni-2.ogg, toni-2.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Toni, battute 21–30 |
 | toni-3.ogg, toni-3.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Toni, battute 31–40 |
 | toni-4.ogg, toni-4.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Toni, battute 41–50 |
+| banco-0.ogg, banco-0.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Barista 1, saluti, ordinazioni e servizio |
+| banco-1.ogg, banco-1.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Oste 1, saluti, ordinazioni e servizio |
+| banco-2.ogg, banco-2.m4a | Supertone, Supertonic 3 F4 | Open RAIL-M | Barista 2, saluti, ordinazioni e servizio |
+| banco-3.ogg, banco-3.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Oste 2, saluti, ordinazioni e servizio |
+| banco-4.ogg, banco-4.m4a | Supertone, Supertonic 3 F2 | Open RAIL-M | Barista 3, saluti, ordinazioni e servizio |
 
 ## Provini privati, esclusi dal sito
 

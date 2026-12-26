@@ -483,24 +483,24 @@ maestro	guida	trick	parlato	RAZZO! Mani al cielo	trick.js:1
 maestro	guida	trick	parlato	GRAB! Tocca le ginocchia	trick.js:1
 maestro	guida	trick	parlato	AEREO! Un braccio su, uno giù	trick.js:1
 maestro	guida	trick	parlato	360! Braccia tutte da un lato	trick.js:1
-maestro	guida	Piega di più le gambe	varianti	Dai, giù un po’ con le ginocchia / Piega un pochino di più le gambe / Più morbido sulle gambe	voce.js:9
-maestro	guida	Alza il petto	varianti	Su il petto, guarda avanti / Petto un po’ più alto	voce.js:10
-maestro	guida	Mani su e avanti	varianti	Le mani davanti, come se portassi un vassoio / Su le mani, avanti	voce.js:11
-maestro	guida	Allarga i piedi	varianti	Apri un pochino i piedi	voce.js:12
-maestro	guida	Apri le ginocchia	varianti	Ginocchia un po’ più aperte	voce.js:13
-maestro	guida	Bacino dentro, spalle fuori	varianti	Porta il bacino dentro la curva, spalle fuori	voce.js:14
-maestro	guida	Il petto guarda a valle	varianti	Il petto guarda giù, verso valle	voce.js:15
-maestro	guida	Perfetto, senti questa posizione	varianti	Ecco, così! Senti come va bene / Bellissimo, tienila	voce.js:16
-maestro	guida	Che botta!	varianti	Ahi! Tutto intero? Su, in piedi / Che volo! Stai bene? Si riparte	voce.js:17
-maestro	guida	Scontro!	varianti	Ops! Occhio a chi hai davanti: ha la precedenza	voce.js:18
-maestro	guida	Peso fuori!	varianti	Sei caduto perché pesavi sullo sci interno. Carica quello fuori	voce.js:19
-maestro	guida	Busto dritto!	varianti	Ti sei sbilanciato col busto. Tienilo più fermo	voce.js:20
-maestro	guida	Piega le gambe!	varianti	Giù con le ginocchia, non con la schiena	voce.js:21
-maestro	guida	Atterra morbido!	varianti	Quando atterri, piega le ginocchia: fai la molla	voce.js:22
-maestro	guida	Trick mancato!	varianti	Peccato, per un pelo! La prossima ti riesce / Il trick è scappato. Su, riproviamo	voce.js:23
-maestro	guida	Trick!	varianti	Grande! / Che numero! / Spettacolo! / Wow, bellissimo!	voce.js:24
-maestro	guida	Si sale	varianti	Si sale! Goditi il panorama / Su in seggiovia, riposa le gambe	voce.js:25
-maestro	guida	Si riparte	varianti	Si riparte! / Via, andiamo	voce.js:26
+maestro	guida	Piega di più le gambe	varianti	Dai, giù un po’ con le ginocchia / Piega un pochino di più le gambe / Più morbido sulle gambe	voce.js:10
+maestro	guida	Alza il petto	varianti	Su il petto, guarda avanti / Petto un po’ più alto	voce.js:11
+maestro	guida	Mani su e avanti	varianti	Le mani davanti, come se portassi un vassoio / Su le mani, avanti	voce.js:12
+maestro	guida	Allarga i piedi	varianti	Apri un pochino i piedi	voce.js:13
+maestro	guida	Apri le ginocchia	varianti	Ginocchia un po’ più aperte	voce.js:14
+maestro	guida	Bacino dentro, spalle fuori	varianti	Porta il bacino dentro la curva, spalle fuori	voce.js:15
+maestro	guida	Il petto guarda a valle	varianti	Il petto guarda giù, verso valle	voce.js:16
+maestro	guida	Perfetto, senti questa posizione	varianti	Ecco, così! Senti come va bene / Bellissimo, tienila	voce.js:17
+maestro	guida	Che botta!	varianti	Ahi! Tutto intero? Su, in piedi / Che volo! Stai bene? Si riparte	voce.js:18
+maestro	guida	Scontro!	varianti	Ops! Occhio a chi hai davanti: ha la precedenza	voce.js:19
+maestro	guida	Peso fuori!	varianti	Sei caduto perché pesavi sullo sci interno. Carica quello fuori	voce.js:20
+maestro	guida	Busto dritto!	varianti	Ti sei sbilanciato col busto. Tienilo più fermo	voce.js:21
+maestro	guida	Piega le gambe!	varianti	Giù con le ginocchia, non con la schiena	voce.js:22
+maestro	guida	Atterra morbido!	varianti	Quando atterri, piega le ginocchia: fai la molla	voce.js:23
+maestro	guida	Trick mancato!	varianti	Peccato, per un pelo! La prossima ti riesce / Il trick è scappato. Su, riproviamo	voce.js:24
+maestro	guida	Trick!	varianti	Grande! / Che numero! / Spettacolo! / Wow, bellissimo!	voce.js:25
+maestro	guida	Si sale	varianti	Si sale! Goditi il panorama / Su in seggiovia, riposa le gambe	voce.js:26
+maestro	guida	Si riparte	varianti	Si riparte! / Via, andiamo	voce.js:27
 F1	curiosa	terrazza	ambiente	Hai visto dov’è finito il mio guanto?	prove/testi-voce.json
 M2	curiosa	terrazza	ambiente	Quello sul termosifone? È lì da ieri!	prove/testi-voce.json
 M4	sornione	terrazza	ambiente	Facciamo l’ultima?	prove/testi-voce.json
@@ -704,3 +704,103 @@ toni	stupito	…Pettorale 7?	registrato	…Pettorale 7?	prove/testi-voce.json
 toni	sornione	Uno che hai mandato sulla pista sbagliata. Tu, domani, ti alleni.	registrato	Uno che hai mandato sulla pista sbagliata. Tu, domani, ti alleni.	prove/testi-voce.json
 toni	triste	Il pettorale lascialo lì. Sul palo.	registrato	Il pettorale lascialo lì. Sul palo.	prove/testi-voce.json
 toni	serio	La Discesa si corre ogni giorno. Se ti torna la pancia, sai dove sono.	registrato	La Discesa si corre ogni giorno. Se ti torna la pancia, sai dove sono.	prove/testi-voce.json
+barista	cordiale	banco-0/benvenuto	registrato	Ciao! Il solito? / Ah, sei qui! Hai fame? / Vieni, che ti scaldi un po’! / Servus! Cosa ti preparo?	prove/testi-voce.json
+barista	cordiale	banco-0/saluto	registrato	Buona discesa! / Torna presto! / Occhio alle curve! / Allora, a dopo!	prove/testi-voce.json
+barista	preoccupato	banco-0/Ti hanno trovato nella neve. Bevi, che ti scaldi	registrato	Ti hanno trovato nella neve! Bevi, che ti scaldi.	prove/testi-voce.json
+barista	preoccupato	banco-0/Madonna, che faccia! Siediti	registrato	Che faccia! Vieni, siediti un attimo.	prove/testi-voce.json
+barista	cordiale	banco-0/Lo zaino è pieno	registrato	Nello zaino non ci sta più niente!	prove/testi-voce.json
+barista	cordiale	banco-0/Non ti bastano. Mi aiuti coi piatti?	registrato	Non bastano. Mi dai una mano coi piatti?	prove/testi-voce.json
+barista	cordiale	banco-0/Non ti bastano le monete	registrato	Ti manca qualche moneta.	prove/testi-voce.json
+barista	cordiale	banco-0/Tienili dritti!	registrato	Dritti, mi raccomando!	prove/testi-voce.json
+barista	cordiale	banco-0/Piano, che dopo devi sciare!	registrato	Piano, che dopo devi sciare!	prove/testi-voce.json
+barista	preoccupato	banco-0/Ehi, i miei piatti!	registrato	Ehi! I miei piatti!	prove/testi-voce.json
+barista	cordiale	banco-0/Bravissimo! Tieni	registrato	Bravissimo! Tieni.	prove/testi-voce.json
+barista	cordiale	banco-0/Grazie lo stesso. Tieni	registrato	Grazie lo stesso. Tieni.	prove/testi-voce.json
+barista	cordiale	banco-0/Attento che scotta	registrato	Attento, scotta!	prove/testi-voce.json
+barista	cordiale	banco-0/Occhio, è una bomba	registrato	Occhio, è una bomba!	prove/testi-voce.json
+barista	cordiale	banco-0/Tutto d’un fiato!	registrato	Tutto d’un fiato!	prove/testi-voce.json
+barista	cordiale	banco-0/Prosit!	registrato	Prosit!	prove/testi-voce.json
+barista	cordiale	banco-0/Con la panna, si capisce	registrato	Con la panna, ovvio!	prove/testi-voce.json
+barista	cordiale	banco-0/Fatto stamattina	registrato	Fatto stamattina.	prove/testi-voce.json
+barista	cordiale	banco-0/Mahlzeit!	registrato	Mahlzeit!	prove/testi-voce.json
+barista	cordiale	banco-0/Speck nostro, eh	registrato	Questo speck lo facciamo noi.	prove/testi-voce.json
+oste	cordiale	banco-1/benvenuto	registrato	Ehi, come va la neve? / Hai fame? Ci penso io! / Oh, sei tornato! Il solito? / Dimmi, cosa ti do?	prove/testi-voce.json
+oste	cordiale	banco-1/saluto	registrato	Divertiti! / Vai piano, mi raccomando! / Buona sciata! / Ci vediamo su!	prove/testi-voce.json
+oste	preoccupato	banco-1/Ti hanno trovato nella neve. Bevi, che ti scaldi	registrato	Ti hanno trovato nella neve! Bevi, che ti scaldi.	prove/testi-voce.json
+oste	preoccupato	banco-1/Madonna, che faccia! Siediti	registrato	Che faccia! Vieni, siediti un attimo.	prove/testi-voce.json
+oste	cordiale	banco-1/Lo zaino è pieno	registrato	Nello zaino non ci sta più niente!	prove/testi-voce.json
+oste	cordiale	banco-1/Non ti bastano. Mi aiuti coi piatti?	registrato	Non bastano. Mi dai una mano coi piatti?	prove/testi-voce.json
+oste	cordiale	banco-1/Non ti bastano le monete	registrato	Ti manca qualche moneta.	prove/testi-voce.json
+oste	cordiale	banco-1/Tienili dritti!	registrato	Dritti, mi raccomando!	prove/testi-voce.json
+oste	cordiale	banco-1/Piano, che dopo devi sciare!	registrato	Piano, che dopo devi sciare!	prove/testi-voce.json
+oste	preoccupato	banco-1/Ehi, i miei piatti!	registrato	Ehi! I miei piatti!	prove/testi-voce.json
+oste	cordiale	banco-1/Bravissimo! Tieni	registrato	Bravissimo! Tieni.	prove/testi-voce.json
+oste	cordiale	banco-1/Grazie lo stesso. Tieni	registrato	Grazie lo stesso. Tieni.	prove/testi-voce.json
+oste	cordiale	banco-1/Attento che scotta	registrato	Attento, scotta!	prove/testi-voce.json
+oste	cordiale	banco-1/Occhio, è una bomba	registrato	Occhio, è una bomba!	prove/testi-voce.json
+oste	cordiale	banco-1/Tutto d’un fiato!	registrato	Tutto d’un fiato!	prove/testi-voce.json
+oste	cordiale	banco-1/Prosit!	registrato	Zum Wohl!	prove/testi-voce.json
+oste	cordiale	banco-1/Con la panna, si capisce	registrato	Con la panna, ovvio!	prove/testi-voce.json
+oste	cordiale	banco-1/Fatto stamattina	registrato	Fatto stamattina.	prove/testi-voce.json
+oste	cordiale	banco-1/Mahlzeit!	registrato	Mahlzeit!	prove/testi-voce.json
+oste	cordiale	banco-1/Speck nostro, eh	registrato	Lo speck è di casa.	prove/testi-voce.json
+barista	cordiale	banco-2/benvenuto	registrato	Oh, ciao! Com’è andata? / Ti tengo un posto qui, dai! / Vieni, c’è posto qui! / Che ti porto di buono?	prove/testi-voce.json
+barista	cordiale	banco-2/saluto	registrato	Buona discesa! / Ci vediamo presto! / Vai, che fuori è bello! / Mi raccomando, le curve!	prove/testi-voce.json
+barista	preoccupato	banco-2/Ti hanno trovato nella neve. Bevi, che ti scaldi	registrato	Ti hanno trovato nella neve! Bevi, che ti scaldi.	prove/testi-voce.json
+barista	preoccupato	banco-2/Madonna, che faccia! Siediti	registrato	Che faccia! Vieni, siediti un attimo.	prove/testi-voce.json
+barista	cordiale	banco-2/Lo zaino è pieno	registrato	Nello zaino non ci sta più niente!	prove/testi-voce.json
+barista	cordiale	banco-2/Non ti bastano. Mi aiuti coi piatti?	registrato	Non bastano. Mi dai una mano coi piatti?	prove/testi-voce.json
+barista	cordiale	banco-2/Non ti bastano le monete	registrato	Ti manca qualche moneta.	prove/testi-voce.json
+barista	cordiale	banco-2/Tienili dritti!	registrato	Dritti, mi raccomando!	prove/testi-voce.json
+barista	cordiale	banco-2/Piano, che dopo devi sciare!	registrato	Piano, che dopo devi sciare!	prove/testi-voce.json
+barista	preoccupato	banco-2/Ehi, i miei piatti!	registrato	Ehi! I miei piatti!	prove/testi-voce.json
+barista	cordiale	banco-2/Bravissimo! Tieni	registrato	Bravissimo! Tieni.	prove/testi-voce.json
+barista	cordiale	banco-2/Grazie lo stesso. Tieni	registrato	Grazie lo stesso. Tieni.	prove/testi-voce.json
+barista	cordiale	banco-2/Attento che scotta	registrato	Attento, scotta!	prove/testi-voce.json
+barista	cordiale	banco-2/Occhio, è una bomba	registrato	Occhio, è una bomba!	prove/testi-voce.json
+barista	cordiale	banco-2/Tutto d’un fiato!	registrato	Tutto d’un fiato!	prove/testi-voce.json
+barista	cordiale	banco-2/Prosit!	registrato	Prosit!	prove/testi-voce.json
+barista	cordiale	banco-2/Con la panna, si capisce	registrato	Con la panna, ovvio!	prove/testi-voce.json
+barista	cordiale	banco-2/Fatto stamattina	registrato	Fatto stamattina.	prove/testi-voce.json
+barista	cordiale	banco-2/Mahlzeit!	registrato	Mahlzeit!	prove/testi-voce.json
+barista	cordiale	banco-2/Speck nostro, eh	registrato	Lo speck è nostro, eh!	prove/testi-voce.json
+oste	cordiale	banco-3/benvenuto	registrato	Servus! Cosa ti preparo? / La pista mette fame, vero? / Vieni qua. Il solito? / Allora, cosa ti do?	prove/testi-voce.json
+oste	cordiale	banco-3/saluto	registrato	Buona neve! / Vai, vai! / Occhio al ghiaccio! / E quando ripassi, fermati!	prove/testi-voce.json
+oste	preoccupato	banco-3/Ti hanno trovato nella neve. Bevi, che ti scaldi	registrato	Ti han trovato sotto la neve! Su, bevi qualcosa di caldo.	prove/testi-voce.json
+oste	preoccupato	banco-3/Madonna, che faccia! Siediti	registrato	Che faccia! Vieni, siediti un attimo.	prove/testi-voce.json
+oste	cordiale	banco-3/Lo zaino è pieno	registrato	Nello zaino non ci sta più niente!	prove/testi-voce.json
+oste	cordiale	banco-3/Non ti bastano. Mi aiuti coi piatti?	registrato	Non bastano. Mi dai una mano coi piatti?	prove/testi-voce.json
+oste	cordiale	banco-3/Non ti bastano le monete	registrato	Ti manca qualche moneta.	prove/testi-voce.json
+oste	cordiale	banco-3/Tienili dritti!	registrato	Dritti, mi raccomando!	prove/testi-voce.json
+oste	cordiale	banco-3/Piano, che dopo devi sciare!	registrato	Piano, che dopo devi sciare!	prove/testi-voce.json
+oste	preoccupato	banco-3/Ehi, i miei piatti!	registrato	Ehi! I miei piatti!	prove/testi-voce.json
+oste	cordiale	banco-3/Bravissimo! Tieni	registrato	Bravissimo! Tieni.	prove/testi-voce.json
+oste	cordiale	banco-3/Grazie lo stesso. Tieni	registrato	Pazienza. Tieni, te lo sei meritato!	prove/testi-voce.json
+oste	cordiale	banco-3/Attento che scotta	registrato	Attento, scotta!	prove/testi-voce.json
+oste	cordiale	banco-3/Occhio, è una bomba	registrato	Occhio, è una bomba!	prove/testi-voce.json
+oste	cordiale	banco-3/Tutto d’un fiato!	registrato	Tutto d’un fiato!	prove/testi-voce.json
+oste	cordiale	banco-3/Prosit!	registrato	Prosit!	prove/testi-voce.json
+oste	cordiale	banco-3/Con la panna, si capisce	registrato	Con la panna, ovvio!	prove/testi-voce.json
+oste	cordiale	banco-3/Fatto stamattina	registrato	Fatto stamattina.	prove/testi-voce.json
+oste	cordiale	banco-3/Mahlzeit!	registrato	Mahlzeit!	prove/testi-voce.json
+oste	cordiale	banco-3/Speck nostro, eh	registrato	Questo è lo speck di casa.	prove/testi-voce.json
+barista	cordiale	banco-4/benvenuto	registrato	Ciao! Cosa ti preparo? / Ehi, che fame, eh? / Vieni, si è liberato un posto! / Ti va qualcosa di caldo?	prove/testi-voce.json
+barista	cordiale	banco-4/saluto	registrato	Buona sciata! / A domani! / Occhio alle curve! / Ciao, divertiti!	prove/testi-voce.json
+barista	preoccupato	banco-4/Ti hanno trovato nella neve. Bevi, che ti scaldi	registrato	Ti hanno trovato nella neve! Bevi, che ti scaldi.	prove/testi-voce.json
+barista	preoccupato	banco-4/Madonna, che faccia! Siediti	registrato	Che faccia! Vieni, siediti un attimo.	prove/testi-voce.json
+barista	cordiale	banco-4/Lo zaino è pieno	registrato	Nello zaino non ci sta più niente!	prove/testi-voce.json
+barista	cordiale	banco-4/Non ti bastano. Mi aiuti coi piatti?	registrato	Non bastano. Mi dai una mano coi piatti?	prove/testi-voce.json
+barista	cordiale	banco-4/Non ti bastano le monete	registrato	Ti manca qualche moneta.	prove/testi-voce.json
+barista	cordiale	banco-4/Tienili dritti!	registrato	Dritti, mi raccomando!	prove/testi-voce.json
+barista	cordiale	banco-4/Piano, che dopo devi sciare!	registrato	Piano, che dopo devi sciare!	prove/testi-voce.json
+barista	preoccupato	banco-4/Ehi, i miei piatti!	registrato	Ehi! I miei piatti!	prove/testi-voce.json
+barista	cordiale	banco-4/Bravissimo! Tieni	registrato	Bravissimo! Tieni.	prove/testi-voce.json
+barista	cordiale	banco-4/Grazie lo stesso. Tieni	registrato	Grazie lo stesso. Tieni.	prove/testi-voce.json
+barista	cordiale	banco-4/Attento che scotta	registrato	Attento, scotta!	prove/testi-voce.json
+barista	cordiale	banco-4/Occhio, è una bomba	registrato	Occhio, è una bomba!	prove/testi-voce.json
+barista	cordiale	banco-4/Tutto d’un fiato!	registrato	Tutto d’un fiato!	prove/testi-voce.json
+barista	cordiale	banco-4/Prosit!	registrato	Prosit!	prove/testi-voce.json
+barista	cordiale	banco-4/Con la panna, si capisce	registrato	Con la panna, ovvio!	prove/testi-voce.json
+barista	cordiale	banco-4/Fatto stamattina	registrato	Fatto stamattina.	prove/testi-voce.json
+barista	cordiale	banco-4/Mahlzeit!	registrato	Mahlzeit!	prove/testi-voce.json
+barista	cordiale	banco-4/Speck nostro, eh	registrato	Lo speck è nostro, eh!	prove/testi-voce.json
