@@ -62,8 +62,11 @@ export class Suono {
     for (let i = 0; i < 8; i++) this.nota(74 + (i % 2) * 9, 0.05, 0.05 + 0.03 * k, i * (0.09 - 0.045 * k))
   }
   /** L'atterraggio: il colpo delle solette e la neve che schizza, di più dopo un volo lungo. */
-  atterra(durata) {
-    if (!this.c) return; const k = Math.min(1.3, 0.25 + durata)
+  atterra(durata, T = null) {
+    if (!this.c) return; if (T?.soffice > 0.3) { const f = Math.min(1, T.fondo), k = Math.min(1.2, T.vn / 8), m = T.soffice // nella farina niente colpo: un «fumf» sordo, la neve che frana dagli orli, e il fruscio mentre si riemerge
+      this.soffio(this.buf, 'lowpass', 420 - 200 * f, 0.55 * k * m, 0.4 + 0.45 * f); this.nota(58, 0.3, 0.16 * k * m); this.soffio(this.grani, 'lowpass', 900, 0.24 * k * m, 0.9 + 0.7 * f); setTimeout(() => this.soffio(this.grani, 'bandpass', 700, 0.12 * m * f, 0.8), 1000 * (T.giu + T.fermo)); if (m > 0.75) return; durata *= 1 - m }
+    if (T?.neve === 'ghiaccio') this.soffio(this.grani, 'highpass', 3200, 0.2, 0.16)
+    const k = Math.min(1.3, 0.25 + durata)
     const t = this.c.currentTime, o = this.c.createOscillator(), g = this.c.createGain()
     o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18); g.gain.setValueAtTime(0.32 * k, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22); o.connect(g).connect(this.g); o.start(t); o.stop(t + 0.25)
     this.soffio(this.buf, 'lowpass', 900, 0.4 * k, 0.28); this.soffio(this.grani, 'bandpass', 1900, 0.22 * k, 0.45)
