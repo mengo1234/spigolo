@@ -57,10 +57,11 @@ function traverso(d) {
 const freno = (c) => 0.95 * (c.secco ?? (c.causa === 'urto' ? 5 : c.causa === 'scontro' ? 2 : c.causa === 'placcato' ? 1.6 : c.causa === 'botto' ? 0.7 : c.causa === 'atterraggio' ? 1.1 : c.causa === 'avanti' ? 0.8 : 1)) * (c.B ? 0.4 + 0.6 * (c.frena ?? 1) : 1)
 /** Mentre sei a terra: scivoli, rimbalzi, rallenti, poi ti rialzi. Lo spostamento lo fa chi chiama. */
 export function aTerra(d, dt) {
-  const c = d.caduta; c.v0 ??= Math.max(d.v, 8); const era = c.t; c.t += dt * ritmo(c); c.vero = (c.vero ?? 0) + dt
+  const c = d.caduta; c.v0 ??= Math.max(d.v, 8); const era = c.t, vola = d.aria > 0.06, batte = c.batte ?? 0.45; c.t += dt * ritmo(c); if (vola && era < batte) c.t = Math.max(era, Math.min(c.t, batte - 0.04)) // chi è ancora per aria batte quando tocca, non prima
+  c.vero = (c.vero ?? 0) + dt
   c.rotta ??= traverso(d)
   // contro un albero ci si ferma di colpo; in uno scontro quasi; il resto scivola: sulla schiena lontano, con la faccia nella farina ci si pianta
-  d.v = Math.max(0, d.v - (5 + d.v) * dt * (c.t < 0.25 ? 1.45 : 1) * freno(c)); d.giro = 0; d.sbando = c.t < 1 ? 1 : 0; d.piega = 0
+  d.v = Math.max(0, d.v - (5 + d.v) * dt * (c.t < 0.25 ? 1.45 : 1) * freno(c) * (vola ? 0.12 : 1)); d.giro = 0; d.sbando = c.t < 1 ? 1 : 0; d.piega = 0
   c.s = (c.s ?? 0) + d.v * dt
   d.spigolo += -d.spigolo * Math.min(1, dt * 6)
   if (c.B) { colpi(d, c, era, dt); c.resta = c.t < 0.32 ? 0 : d.v > 2.2 ? Math.min(5, (c.resta ?? 0) + 0.6 * d.v * dt) : Math.max(0, (c.resta ?? 0) - 2.4 * dt) } // gli sci persi restano indietro, poi scivolano giù fino a te
