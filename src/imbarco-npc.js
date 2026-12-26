@@ -78,6 +78,7 @@ export const posizioneFila = `
   // Il busto va prima in avanti, poi scende fra le ginocchia. In uscita il gesto si inverte.
   transformed=mix(transformed,seduta+vec3(0.,mossa.w,0.),ck);
   transformed.z+=.105*4.*ck*(1.-ck)*smoothstep(.76,1.52,cy);
+  if (co.y > 500.) transformed=vec3(0.,-60.,0.); // questo posto oggi è vuoto (chi-sale.js)
 `
 
 // Gli sci in spalla sono gli ultimi vertici della maglia. Dentro la cabina l'indice

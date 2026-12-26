@@ -29,7 +29,7 @@ import { Trick } from './trick.js'
 import { frenando } from './frenata.js'
 import { calma, indovina, sospendi } from './qualita.js'
 import { Fps } from './fps.js'
-import { riempiRacines, genteInPista, incontri } from './avventura.js'
+import { riempiRacines, genteInPista, incontri, dallAlto } from './avventura.js'
 import { clac } from './stacco.js'
 import { InGiro } from './in-giro.js'
 import { vivi, affamato, smetti, dentro } from './sopravvivi.js'
@@ -531,7 +531,7 @@ function ciclo(t) {
       if (S.giro) S.R.extra.inGiro.passo(S, dt) // a piedi: src/in-giro.js
       if (S.giro) vivi(S, dt, azioni, scena, io) // fiato, rifugi, zaino, notte: src/sopravvivi.js
       voce.intorno(S, scena.c, dt)
-      if (!S.giro?.salita) incontri(S, dt, azioni); else S.R?.extra.azione.salita(S, dt, azioni)
+      if (!S.giro?.salita) incontri(S, dt, azioni); else { S.R?.extra.azione.salita(S, dt, azioni); dallAlto(S, dt) }
       if (!S) return
       salti(dt); atterraggio(); if (S.giro) festeggia()
       if ((S.d.rischio ?? 0) > 0.45 && S.tempo > S.instabile) { S.instabile = S.tempo + 3; avviso('Attento!', 'occhio', 1100); suono.correggi() }

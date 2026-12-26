@@ -47,7 +47,7 @@ export class Carabinieri {
     Object.assign(n, { preso: u, vivo: true, azione: null, giu: 0, yaw: u.yaw, x: u.x, z: u.z, vc: u.v, parla: 0 }); n.w.fill(0); n.w[P.sci] = 1; if (n.fum) n.fum.visible = false; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0); this.az.sangue.pulisci(n.maglie[0]); u.f = n; return n
   }
   lascia(u) { const n = u.f; if (n) { this.veri.lascia(n); if (n.g.parent !== this.M.scena) this.M.scena.add(n.g); n.g.scale.setScalar(1); n.preso = null; n.vivo = false; n.g.visible = false; n.arma.visible = false; u.f = null } if (u.mezzo) { u.mezzo.g.visible = false; u.mezzo.libera = true; u.mezzo = null } }
-  parla(u, testo, s = 2.2) { if (u?.f && Math.hypot(u.x - this.d.x, u.z - this.d.z) < 60) dice(u.f, testo, s, 2.35) }
+  parla(u, testo, s = 2.2) { if (u?.f && Math.hypot(u.x - this.d.x, u.z - this.d.z) < 60) dice(u.f, testo, s, 2.35, 4, 'sei ricercato') }
 
   /** Le forme e i pesi: morbidi, come per la gente. */
   veste(u, dt, d) {
@@ -108,10 +108,10 @@ export class Carabinieri {
     const d = S.d, C = this.caccia
     for (const e of C.eventi.splice(0)) {
       if (e.tipo === 'stelle') { this.stelle = e.stelle; vivo.manda('ricercato', { stelle: e.stelle }); if (e.su) this.suoni.radio(); this.az.riquadro.stelle(e.stelle, e.su) }
-      else if (e.tipo === 'alt') { this.suoni.fischietto(); this.parla(e.u, uno(['Alt! Carabinieri!', 'Fermo lì!', 'Alt! Si fermi!'])) }
-      else if (e.tipo === 'avviso') { this.suoni.fischietto(); this.parla(e.u, 'Fermo o sparo!') }
-      else if (e.tipo === 'ritrovato') { this.suoni.fischietto(); this.parla(C.vicina(d), 'Eccolo!') } else if (e.tipo === 'perso') { this.parla(C.vicina(d), uno(['Dov’è finito?', 'L’ho perso!', 'Cercate nel bosco!'])); this.suoni.radio() }
-      else if (e.tipo === 'scatto') { if (Math.random() < 0.4) this.parla(e.u, uno(['Preso!', 'Dai che è mio!', 'Si fermi!']), 1.4) } else if (e.tipo === 'stanco') this.parla(e.u, uno(['Non ce la faccio…', 'Vai tu!', 'Rinforzi!']))
+      else if (e.tipo === 'alt') { this.suoni.fischietto(); this.parla(e.u, uno(['Alt! Carabinieri!', 'Carabinieri. Si fermi.', 'Alt! Si fermi!'])) }
+      else if (e.tipo === 'avviso') { this.suoni.fischietto(); this.parla(e.u, 'Si fermi o sparo!') }
+      else if (e.tipo === 'ritrovato') { this.suoni.fischietto(); this.parla(C.vicina(d), 'È lì, sulla pista.') } else if (e.tipo === 'perso') { this.parla(C.vicina(d), uno(['Non si vede più.', 'Contatto perso.', 'Guardate nel bosco.'])); this.suoni.radio() }
+      else if (e.tipo === 'scatto') { if (Math.random() < 0.4) this.parla(e.u, uno(['Si fermi!', 'Basta, si fermi.']), 1.4) } else if (e.tipo === 'stanco') this.parla(e.u, uno(['Vai tu, io non ce la faccio.', 'Serve un’altra pattuglia.']))
       else if (e.tipo === 'cambiato') A.avviso('Tuta nuova: non ti riconoscono', 'bene', 2200)
       else if (e.tipo === 'scappato') { A.avviso('Seminati!', 'bene', 2200); this.suoni.radio() }
       else if (e.tipo === 'placca') { if (cadi(d, 'placcato', Math.random() < 0.5 ? -1 : 1)) { this.suoni.colpito(1); e.u.v *= 0.4 } }
@@ -131,7 +131,7 @@ export class Carabinieri {
   comincia(S, A, { come, stelle }) {
     if (!vivo.occupa('arresto', 3)) vivo.azzera(), vivo.occupa('arresto', 3); const d = S.d, C = this.caccia, L = C.unita.filter((u) => !u.terra && u.tipo !== 'eli' && u.f).sort((a, b) => Math.hypot(a.x - d.x, a.z - d.z) - Math.hypot(b.x - d.x, b.z - d.z)); this.az.posaArmi()
     for (const u of L.slice(0, 2)) if (u.tipo === 'moto') { this.abbandonate.push({ m: u.mezzo, u: { x: u.x, z: u.z, yaw: u.yaw, v: u.v, curva: 0 } }); u.mezzo = null; u.tipo = 'sci'; this.M.scena.add(u.f.g); u.f.w.fill(0); u.f.w[P.fermo] = 1 }
-    this.arresto = { t: 0, come, stelle, agente: L[0], guardia: L[1], r: d.rotta, multa: 0, lato: Math.random() < 0.5 ? -1 : 1 }; for (const u of L) { u.arrivato = false; u.mira = 0; u.carica = 0 } this.parla(L[0], come === 'resa' ? 'Bravo, mani in alto!' : 'Preso! Mani in alto!', 2); this.suoni.fischietto()
+    this.arresto = { t: 0, come, stelle, agente: L[0], guardia: L[1], r: d.rotta, multa: 0, lato: Math.random() < 0.5 ? -1 : 1 }; for (const u of L) { u.arrivato = false; u.mira = 0; u.carica = 0 } this.parla(L[0], come === 'resa' ? 'Così va bene. Mani in alto.' : 'È finita. Mani in alto.', 2); this.suoni.fischietto()
   }
   scena(S, dt, A) {
     const Q = this.arresto, d = S.d, prima = Q.t; if (d.caduta && Q.t < 0.4 && (Q.aspetta = (Q.aspetta ?? 0) + dt) < 3.6) { this.vesteTutti(dt, d); return } Q.t += dt; const t = Q.t

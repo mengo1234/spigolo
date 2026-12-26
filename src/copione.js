@@ -7,6 +7,7 @@ import { Storia } from './storia.js'
 import { Incontri } from './incontri.js'
 import { Comparsa } from './comparse.js'
 import { PERSONE, PASSANTI } from './personaggi.js'
+import { parlata } from './parlata.js'
 
 const chiE = (id) => PERSONE[id] ?? PASSANTI.find((p) => p.id === id) ?? PASSANTI[0]
 
@@ -18,6 +19,7 @@ export class Copione {
     this.storia = new Storia(this); this.incontri = new Incontri(this)
     this.vie_ = [filo.su('comando', Object.assign((e) => { if (e.giu) this.comando(e.che) }, { soli: ['parla', 'si', 'no'] })), filo.su('sparo', (e) => { if (Math.hypot(e.x - this.d.x, e.z - this.d.z) < 120) this.sparo = 1.5 }), filo.su('ricercato', (e) => { this.stelle = e.stelle ?? 0 }),
       filo.su('colpito', (e) => { if (e.rif instanceof Comparsa) this.colpiti.add(e.rif); else if (e.come === 'palla' || e.come === 'sparo') for (const C of this.tutte()) if (C.fa === 'scia' && Math.hypot(C.x - e.x, C.z - e.z) < 1.6) this.colpiti.add(C) }),
+      filo.su('soccorso', (e) => { this.moneta(e.premio ?? 10); this.suona?.('moneta') }), // hai dato una mano a uno a terra: soccorsi-pista.js
       filo.su('sfrattato', ({ nome, da }) => { if (nome === 'incontro' || nome === 'missione') this.interrompi(da) })]
   }
   butta() { for (const f of this.vie_) f(); this.interrompi() }
@@ -85,6 +87,7 @@ export class Copione {
     if (S.m && S.m !== this.letta) { this.letta = S.m; const D = this.dialogo; for (const e of this.cenni.leggi(S.m, { scelta: !!D?.scelta, vicino: !!D || (this.storia.ora ? this.fermo : !!this.vicino(15) || this.incontri.sentito || !!this.sfide?.ascolta) })) this.filo.manda('comando', e) }
     this.misura(dt)
     if (this.dialogo) {
+      parlata.zitti = 1.5 // mentre parli con qualcuno gli altri intorno tacciono
       d.trattieni = true; d.spinta = 0; d.immune = Math.max(d.immune ?? 0, 1.5); S.giro.riposo = Math.max(S.giro.riposo ?? 0, 1.5); if (X?.gare) X.gare.tregua = 3
       this.dialogo.passo(dt, this.scena?.vociando?.() ?? false); if (this.dialogo?.finito) this.chiudi()
     } else {
