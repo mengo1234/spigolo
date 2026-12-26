@@ -2,6 +2,7 @@
 // Così un attrezzo intero è una chiamata di disegno sola, e da vicino ha vernice con lo smalto, carbonio, acciaio spazzolato, soletta strutturata,
 // fianco a strati, cuciture, graffi e neve attaccata. I particolari fini svaniscono con la distanza: da lontano costa come un materiale semplice.
 import * as THREE from 'three'
+import { BORDI } from './paesaggio-misure.js'
 import { sottraiMarca, materialeAttacco, finituraAttacco, neveAttacco } from './attacchi-materia.js'
 
 let usura = null
@@ -19,22 +20,31 @@ export function tramaUsura() {
 }
 
 const sost = (s, dove, che) => { if (!s.includes(dove)) throw new Error('[attrezzi] manca ' + dove); return s.replace(dove, () => che) }
+/** Con le scritte il foglio non può stare in `map`: per le ombre three taglierebbe lo scarpone dove il foglio è trasparente. Sta in userData.U.uScritte. */
+let pieno = null
+const foglioPieno = () => { if (!pieno) { pieno = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); pieno.needsUpdate = true } return pieno }
 /** map: la grafica (metà sinistra dorso, metà destra soletta; dove è trasparente si vede il carbonio). neve e consumo: 0..1, si cambiano al volo in userData. */
-export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5 } = {}) {
-  const m = new THREE.MeshPhysicalMaterial({ map, vertexColors: true, roughness: 0.4, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.07, side: THREE.DoubleSide, shadowSide: THREE.BackSide }), U = m.userData.U = { uUsura: { value: tramaUsura() }, uNeve: { value: neve }, uConsumo: { value: consumo }, uSciolta: { value: 0 }, uSnodo: { value: new THREE.Vector3() }, uPieghe: { value: 0.25 } } // pieghe: quanto è flessa la caviglia dello scarpone morbido (0..1)
+export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5, scritte = false } = {}) { // scritte: ha stampe ritagliate, coi bordi sfumati (scarponi)
+  const m = new THREE.MeshPhysicalMaterial({ map: scritte ? foglioPieno() : map, vertexColors: true, roughness: 0.4, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.07, side: THREE.DoubleSide, shadowSide: THREE.BackSide, ...(scritte ? BORDI : null) }), U = m.userData.U = { uUsura: { value: tramaUsura() }, uNeve: { value: neve }, uConsumo: { value: consumo }, uSciolta: { value: 0 }, uSnodo: { value: new THREE.Vector3() }, uPieghe: { value: 0.25 }, uScritte: { value: scritte ? map : null } } // pieghe: quanto è flessa la caviglia dello scarpone morbido (0..1)
   m.userData.alleggerisci = true // sciatore.js: ai telefoni deboli toglie smalto e particolari (define LEGGERA)
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U)
     s.vertexShader = sost(sost(s.vertexShader, '#include <common>', '#include <common>\nattribute vec2 strato; varying vec2 vStr; varying vec3 vO, vNo;'), '#include <begin_vertex>', '#include <begin_vertex>\nvStr=strato; vO=position; vNo=normal;')
     let f = sost(s.fragmentShader, '#include <common>', `#include <common>
-      varying vec2 vStr; varying vec3 vO, vNo; uniform sampler2D uUsura; uniform vec3 uSnodo; uniform float uNeve, uConsumo, uPieghe, uSciolta; float casoG(vec3 p){ return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.5); } float grumoN(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0.,1.); return mix(mix(mix(casoG(i),casoG(i+e.yxx),f.x),mix(casoG(i+e.xyx),casoG(i+e.yyx),f.x),f.y),mix(mix(casoG(i+e.xxy),casoG(i+e.yxy),f.x),mix(casoG(i+e.xyy),casoG(i+e.yyy),f.x),f.y),f.z); } // sciolta: quant'è bagnato, dopo che la neve si è sciolta
+      varying vec2 vStr; varying vec3 vO, vNo; uniform sampler2D uUsura, uScritte; uniform vec3 uSnodo; uniform float uNeve, uConsumo, uPieghe, uSciolta; float casoG(vec3 p){ return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.5); } float grumoN(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0.,1.); return mix(mix(mix(casoG(i),casoG(i+e.yxx),f.x),mix(casoG(i+e.xyx),casoG(i+e.yyx),f.x),f.y),mix(mix(casoG(i+e.xxy),casoG(i+e.yxy),f.x),mix(casoG(i+e.xyy),casoG(i+e.yyy),f.x),f.y),f.z); } // sciolta: quant'è bagnato, dopo che la neve si è sciolta
       float gRuv=.4, gMet=0., gSma=0., gNeve=0.; vec2 gPende=vec2(0.); // pende: quanto la superficie si inclina di lato (x) e per lungo (z)`)
     f = sost(f, '#include <map_fragment>', '')
     f = sost(f, '#include <color_fragment>', `
-      int cosa=int(vStr.x+.5); float dst=length(vViewPosition), q=vStr.y; vec3 an=abs(vNo), base=vColor.rgb;
+      float copre=1.; int cosa=int(vStr.x+.5); float dst=length(vViewPosition), q=vStr.y; vec3 an=abs(vNo), base=vColor.rgb;
       ${sottraiMarca}
       vec2 p=an.y>.55?vO.xz:an.x>.6?vec2(vO.y,vO.z):vec2(vO.x,vO.y); // la faccia più piatta, in metri
-      vec4 disegno=texture2D(map,vMapUv); if(cosa==0||cosa==3) base*=disegno.rgb;
+      
+      #ifdef ALPHA_TO_COVERAGE
+      vec4 disegno=texture2D(uScritte,vMapUv);
+      #else
+      vec4 disegno=texture2D(map,vMapUv);
+      #endif
+      float netto=max(fwidth(disegno.a),.02); if(cosa==0||cosa==3) base*=disegno.rgb;
       #ifdef LEGGERA
         float vic=0.; vec4 us=vec4(0.,.5,.5,.5);
       #else
@@ -85,7 +95,14 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5 } = {}) {
         #endif
       } else if(cosa==10){ // guscio dello scarpone: plastica lucida, segnata in punta, sul tallone e in basso
         gRuv=.31; gSma=.6; float basso=1.-smoothstep(.06,.15,vO.y), urti=clamp(basso+smoothstep(.10,.17,abs(vO.z)),0.,1.), gr=us.r*vic*uConsumo*(.3+1.*urti); float lu=dot(base,vec3(.3,.6,.1)); base=mix(base,lu>.4?base*.42:base*.7+.2,gr); base*=1.-.16*basso*us.g*vic; gRuv+=.3*gr; gSma*=1.-.7*gr;
-      } else if(cosa==12){ if(disegno.a<.45) discard; base=disegno.rgb; gRuv=.45; gSma=.3; base=mix(base,base*.6+.1,us.r*vic*uConsumo);
+      } else if(cosa==12){ copre=clamp((disegno.a-.5)/netto+.5,0.,1.); // il bordo è largo un pixel sullo schermo, a qualunque distanza
+        #ifdef ALPHA_TO_COVERAGE
+        if(copre<.02) discard;
+        #else
+        if(copre<.5) discard;
+        #endif
+        if(vColor.r+vColor.g+vColor.b>2.99) base=disegno.rgb/max(disegno.a,.5); // l'inchiostro è il colore del pezzo; se manca, quello del foglio
+         gRuv=.45; gSma=.3; base=mix(base,base*.6+.1,us.r*vic*uConsumo);
       } else if(cosa==13){ gRuv=.85; float h=vMapUv.x*7.+vMapUv.y*2.; base*=.72+.28*mix(1.,abs(sin(h*22.))*.6+.4*abs(cos(vMapUv.x*160.-vMapUv.y*6.283)),vic); // laccio intrecciato
       } else { gRuv=.12; gSma=1.; float t=fract(vO.z*420.); base*=.82+.18*step(.35,t); }
       ${finituraAttacco}
@@ -107,7 +124,7 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5 } = {}) {
       if(uNeve>.81&&cosa!=3){ // oltre 0,8: lo scarpone è affondato nella fresca, e la neve gli resta pressata addosso a grumi, su tutti i lati
         vec3 o=vO*31.; float g1=grumoN(o), g2=grumoN(o*3.3+5.), g3=grumoN(o*9.7+9.), k=(uNeve-.8)*2.38, n=smoothstep(-.08,.1,.4*g1+.34*g2+.26*g3-(.86-(.42+.12*smoothstep(-.2,.7,vNo.y))*k)); n=max(n,.5*k*smoothstep(.35,.8,.5*g2+.5*g3));
         base=mix(base,vec3(.80,.85,.94)*(.84+.12*g2+.1*g3),n); gRuv=mix(gRuv,.95,n); gMet*=1.-n; gSma*=1.-n; gPende*=1.-n; }
-      gSma=clamp(gSma,0.,1.); diffuseColor=vec4(base,opacity);`)
+      gSma=clamp(gSma,0.,1.); diffuseColor=vec4(base,opacity*copre);`)
     f = sost(f, '#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(gRuv,.08,1.);'); f = sost(f, '#include <metalnessmap_fragment>', 'float metalnessFactor=gMet;')
     f = sost(f, '#include <normal_fragment_maps>', `#ifndef LEGGERA
       if(dot(gPende,gPende)>1e-6){ // si inclina nel verso di x e z dell'attrezzo, qualunque sia la posa
