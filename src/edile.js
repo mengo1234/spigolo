@@ -598,7 +598,7 @@ function schiuma(C, M, r, h, alta, seme, lati) {
   C.minuti(() => tornito(C, { ...M.ceramica, base: M.B.schiuma, c: new THREE.Color(0xfff6e2) }, K, lati, { giro: 0.24, mosso: (k, j) => (j === 0 ? [0, -0.022 * Math.max(0, c(k) - 0.62) / 0.38] : j < 3 ? [0.0025 * (c(k + j * 13) - 0.5), 0.004 * (c(k * 2 + j * 7) - 0.5)] : [0, 0]) }))
 }
 /** Quello che si beve in terrazza: il boccale coi tondi pressati, la Weizen alta, lo spritz col calice e la fetta d'arancia. Vetro vero sopra il livello, la bevanda la disegna lo shader. */
-function boccale(C, M, x, y, z, giro, pieno) {
+export function boccale(C, M, x, y, z, giro, pieno) {
   const seme = x * 7.3 + z * 11.1 + giro, che = caso(seme * 1.9), V = M.bicchiere, liquido = (hex) => ({ ...M.birra, base: M.B.bevanda, c: new THREE.Color(hex), mosso: 0.04 })
   C.entro(x, y, z, giro, () => {
     C.tocca(0, 0, 0.034, 0.034, { y: 0.0036, sfuma: 0.045, forza: 0.9 }); if (caso(seme * 3.1) > 0.35) C.minuti(() => C.tondo([0.004, 0, 0.003], [0.004, 0.0022, 0.003], 0.05, { ...M.ocra, c: new THREE.Color(caso(seme * 4.7) > 0.5 ? 0xe9dfc8 : 0x9c2b26), neve: 0 }, 12)) // il sottobicchiere

@@ -1,5 +1,5 @@
 // La montagna: pista battuta, bosco, cime, mare di nubi, seggiovia, luce del mattino.
-import { nomeFinto } from './insegne.js'
+import { nomeRifugio } from './insegne.js'
 import * as THREE from 'three'
 import { creaRifugio } from './rifugio.js'
 import { formeBosco } from './alberi.js'
@@ -268,7 +268,7 @@ export class Mondo {
       this.rsScarpata = rs; if (this.scarpata) { this.scena.remove(this.scarpata); this.scarpata.geometry.dispose(); this.scarpata = null }
       if (rs > -500) { const q = this.scarpata = scarpata((x, z) => this.altezza(x, z), this.rifugio, 10.5, -5, 11, this.neveRifugio ??= new THREE.MeshStandardMaterial({ color: 0xeef3fa, roughness: 0.93 })); q.position.copy(this.rifugio.position); q.rotation.y = this.rifugio.rotation.y; this.scena.add(q) }
     }
-    if (nome !== this.nomeRifugio) { this.nomeRifugio = nome; this.rifugio.userData.scegli(nome); this.cartello.visible = !!nome; if (nome) this.scrivi(nomeFinto(nome)) }
+    if (nome !== this.nomeRifugio) { this.nomeRifugio = nome; this.rifugio.userData.scegli(nome); this.cartello.visible = !!nome; if (nome) this.scrivi(nomeRifugio(nome)) }
     this.striscia.visible = !!this.funzioneLinea
     if (this.funzioneLinea) {
       const a = this.striscia.geometry.attributes.position
