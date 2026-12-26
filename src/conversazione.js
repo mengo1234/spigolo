@@ -14,6 +14,35 @@ export function maniInAscolto(c,B){
   for(let i=0;i<28;i++)q[i]=c.T[B.L+i]
 }
 
+// Nel riposo del colloquio il braccio incrociato passa sopra il piumino,
+// le dita in tasca seguono il fianco e la presa posteriore resta fuori.
+export function spazioGiacca(c,B,m){
+  const T=c.T
+  if(m.libere===false&&m.bicchiere<0)return
+  for(let i=0;i<2;i++)if(i!==m.bicchiere){
+    const o=i?B.R:B.L,s=i?-1:1
+    const incrocio=curva((.04-s*T[o])*9)*curva((T[o+1]-1.03)*8)
+    const dietro=curva((-T[o+2]-.04)*10)
+    const tasca=curva((1.06-T[o+1])*15)*curva((s*T[o]-.14)*13)*curva((.14-T[o+2])*14)
+    T[o+2]+=.077*incrocio-.083*dietro+.035*tasca
+    T[o]=tra(T[o],-s*.021,incrocio)
+    T[o+1]+=incrocio*(i?-.025:.056)+.076*dietro
+    T[o+5]+=.86*incrocio-.74*dietro
+    T[o+3]+=s*1.36*dietro
+    T[o]+=s*(.025*tasca+.044*dietro+.35*dietro*(1-dietro))
+    T[o+6]=tra(T[o+6],s*.06,tasca)
+    T[o+8]=tra(T[o+8],.53,tasca)
+    // La manica invernale richiede un gomito leggermente piegato
+    // anche quando il braccio scende quasi in verticale.
+    const fianco=curva((.23-Math.abs(T[o+2]))*10)*curva((1.17-T[o+1])*10)*(1-dietro)
+    T[o]+=s*fianco*Math.max(0,.311-s*T[o])
+    T[o+1]=tra(T[o+1],Math.max(T[o+1],.967),fianco)
+    T[o+3]+=s*.92*fianco
+    T[o+6]=tra(T[o+6],s*.06,fianco)
+    T[o+8]=tra(T[o+8],.57,fianco)
+  }
+}
+
 export function conversazione(c,B,m,fase,tav=0){
   const T=c.T,giro=Math.floor(fase),u=2*(fase-giro)
   const seduto=tav>0,vetro=m.bicchiere??(seduto?1:-1)
@@ -50,7 +79,9 @@ export function conversazione(c,B,m,fase,tav=0){
     if(!seduto){
       const arco=incrocio*k*(1-k)
       // Dalla presa dietro la schiena si passa fuori dalla giacca.
-      T[o]+=s*.73*dietro*k*(1-k)
+      const uscita=dietro*k*(1-k)
+      T[o]+=s*1.16*uscita
+      T[o+6]+=s*.54*uscita
       T[o+1]+=s*.25*arco
       T[o+2]+=(i?.32:.12)*arco
     }
@@ -67,7 +98,7 @@ export function conversazione(c,B,m,fase,tav=0){
     T[o]=tra(T[o],px,w)
     T[o+1]=tra(T[o+1],py,w)
     T[o+2]=tra(T[o+2],pz,w)
-    T[o+3]=tra(T[o+3],s*.34+ex*2,w)
+    T[o+3]=tra(T[o+3],s*(seduto?.34:.69)+ex*2,w)
     T[o+4]=tra(T[o+4],ey*3,w)
     T[o+5]=tra(T[o+5],-.51+ez*2,w)
     // Le riprese terminano al polso. Prolunghiamo la direzione
@@ -80,5 +111,57 @@ export function conversazione(c,B,m,fase,tav=0){
     T[o+11]=tra(T[o+11],-.14,w)
     T[o+12]=tra(T[o+12],.29-.18*su,w)
     T[o+13]=tra(T[o+13],.24-.08*su,w)
+  }
+}
+
+// Il bordo non passa per il polso. Il polsino della giacca scende di
+// circa 55 mm e la punta delle dita si trova 16 cm oltre l'articolazione.
+export function appoggioAlTavolo(c,B,m,tav){
+  const T=c.T
+  // Terrazza.posto pone il centro a 53 cm dalla panca stretta e 76
+  // dalla larga. Il servizio è a quota comune, le assi da birra sono
+  // 15 mm più basse (edile.tavolo). Si abbassa soltanto la mano libera.
+  const z=m.centro? (m.centro.x-c.x)*Math.sin(c.giro)+(m.centro.z-c.z)*Math.cos(c.giro) : 0
+  const scarto=m.tavolo===.783&&Math.abs(z-.53)<.005?.015/c.k:0
+  for(let i=0;i<2;i++)if(i!==m.bicchiere){
+    const o=i?B.R:B.L,s=i?-1:1
+    const h=T[o+1]-tav,appoggio=curva((.25-h)/.17)
+    T[o+1]+=.040*curva((.13-h)/.095)-scarto*appoggio
+    T[o+6]=tra(T[o+6],-s*.46,appoggio)
+    T[o+7]=tra(T[o+7],.025,appoggio)
+    T[o+8]=tra(T[o+8],.89,appoggio)
+    T[o+9]=T[o+9]*(1-appoggio)-.95*s*appoggio*(1-appoggio)
+    T[o+10]=tra(T[o+10],-1,appoggio)
+    T[o+11]*=1-appoggio
+    T[o+12]=tra(T[o+12],.086,appoggio)
+    T[o+13]=tra(T[o+13],.13,appoggio)
+  }
+  c.staccoParla=0
+}
+
+// Nel rialzarsi il bacino è ancora basso. Prima si sollevano le dita
+// e si ritrae il gomito, poi il braccio raggiunge il primo passo.
+export function lasciaTavolo(c,B,dt){
+  if(c.nuovo||c.cade||c.leva){c.pianoParla=0;return}
+  const T=c.T,t=c.staccoParla+=dt
+  if(t>.42){c.pianoParla=0;return}
+  const k=curva((.42-t)/.24),f=curva(t/.25)
+  for(let i=0;i<2;i++){
+    const o=i?B.R:B.L,s=i?-1:1
+    T[o]=tra(T[o],s*(.24+.06*f),k)
+    T[o+1]=tra(T[o+1],c.pianoParla+.22+.075*f,k)
+    T[o+2]=tra(T[o+2],.36-.19*f,k)
+    T[o+3]=tra(T[o+3],s*.8,k)
+    T[o+4]=tra(T[o+4],-.4,k)
+    T[o+5]=tra(T[o+5],-.7,k)
+    T[o+6]=tra(T[o+6],-s*.24,k)
+    T[o+7]=tra(T[o+7],.07,k)
+    T[o+8]=tra(T[o+8],.93,k)
+    T[o+9]=tra(T[o+9],-s*.85,k)
+    T[o+10]=tra(T[o+10],-.25,k)
+    T[o+11]*=1-k
+    T[o+12]=tra(T[o+12],.09,k)
+    const j=i?B.mR:B.mL
+    T[j]=tra(T[j],1,k)
   }
 }
