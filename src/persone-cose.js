@@ -17,6 +17,7 @@ import { ACCESSORI, puntaLontana } from './accessori-vicini.js'
 import { modellata } from './folla.js'
 import { materiaAttrezzi } from './attrezzi-materia.js'
 import { impasto } from './boccone-tavola.js'
+import { caliciVicini, abbassa } from './calici-vicini.js'
 import { pallaVicina } from './neve-npc.js'
 import { POSATE } from './posate-vicine.js'
 import { telefono } from './telefono-vicino.js'
@@ -107,7 +108,8 @@ export const ADDOSSO = {
   sole2: (d) => testa(occhiali('classici', { telaio: '#15171a' }, d, { casco: null })), sole3: (d) => testa(occhiali('classici', { telaio: '#6b3f1c', lente: { colori: ['#9a6a2c', '#c08a3e', '#e0b264'], fondo: '#3a2008' } }, d, { casco: null })),
 }
 const M = new THREE.Matrix4(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
-const vicine = { ...POSATE, ...ACCESSORI, telefono, palla: pallaVicina }
+const calici = caliciVicini(liquido, opaco)
+const vicine = { ...calici, ...POSATE, ...ACCESSORI, telefono, palla: pallaVicina }
 let smalto
 async function rastrelliera(tipo) {
   const g = await modellata('rastrelliera', tipo)
@@ -124,9 +126,9 @@ function modelloVicino(tipo) {
 export class Cose {
   constructor(scena, posti = 96) { this.scena = scena; this.posti = posti; this.vasche = new Map(); this.fini = [1, 2]; this.fermi = [] }
   /** Gli oggetti fermi restano in posizione anche quando cambia il livello di dettaglio. */
-  posa(h, m) { this.metti(h, m, 1, true); this.fermi.push({ h, m: m.clone() }) }
+  posa(h, m, pieno = 1) { this.metti(h, m, pieno, true); this.fermi.push({ h, m: m.clone(), pieno }) }
   guarda(cp, vicino) {
-    for (const { h, m } of this.fermi) {
+    for (const { h, m, pieno } of this.fermi) {
       const e = m.elements, d = Math.hypot(e[12] - cp.x, e[13] - cp.y, e[14] - cp.z)
       if (h.v.inAttesa) {
         // Anticipa di qualche passo la consegna del modello. Il profilo leggero non lo chiede.
@@ -134,7 +136,7 @@ export class Cose {
         continue
       }
       const b = vicino <= 0 || d > vicino * (h.banda ? 1 : 1.15) ? 1 : 0
-      if (b !== h.banda) this.metti(h, m, 1, b === 1)
+      if (b !== h.banda) this.metti(h, m, pieno, b === 1)
     }
   }
   // Solo i rifugi con questo oggetto richiedono il modello. Nel frattempo
@@ -162,6 +164,7 @@ export class Cose {
     for (const [g, m, pieno, intera, banda] of parti) { const k = m.uuid + (pieno ? 'p' : '') + (banda ?? '') + (intera ? Object.keys(g.attributes).sort().join() + !!g.index : ''); (gruppi.get(k) ?? gruppi.set(k, { m, pieno, intera, banda, l: [] }).get(k)).l.push(g) }
     const maglie = [...gruppi.values()].map(({ m, pieno, intera, banda, l }) => { if (!intera) l = l.map((g) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); if (m === vetro || m === metallo) g.deleteAttribute('color'); return g }); const o = new THREE.InstancedMesh(l.length > 1 ? mergeGeometries(l) : l[0], m, T ? Math.min(40, this.posti) : this.posti); o.frustumCulled = false; o.count = 0; o.castShadow = !m.transparent && banda !== 1; o.userData.condivisa = true; o.renderOrder = m.transparent ? 3 : 0; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(o); return { o, pieno, banda } })
     v = { maglie, fine: !!vicina, liberi: [], n: 0, posti: maglie[0].o.instanceMatrix.count, bande: [0, 0] }; this.vasche.set(tipo, v)
+    if (calici[tipo]) v.calice = tipo
     if (carica) Object.assign(v, { tipo, carica, inAttesa: true })
     return v
   }
@@ -170,7 +173,11 @@ export class Cose {
   /** pieno 0..1: quanto liquido resta (il livello scende, l'oggetto no). lontano: per le cose addosso, la versione leggera. */
   metti(h, m, pieno = 1, lontano = false) {
     const v = h.v, banda = v.inAttesa ? 1 : +lontano; if (!h.visto) { h.visto = true; h.banda = banda; v.bande[banda]++; v.accesi++; this.accendi(v) } else if (h.banda !== banda) { v.bande[h.banda]--; v.bande[banda]++; h.banda = banda; for (const q of v.maglie) if (q.banda !== undefined && q.banda !== banda) { q.o.setMatrixAt(h.i, ZERO); q.o.instanceMatrix.needsUpdate = true } this.accendi(v) }
-    for (const { o, pieno: p, banda: b } of v.maglie) { if (b !== undefined && b !== banda) continue; if (p && pieno < .98) { M.copy(m); const e = M.elements, k = Math.max(.04, pieno), d = -.05 * (1 - k); e[12] += e[4] * d; e[13] += e[5] * d; e[14] += e[6] * d; e[4] *= k; e[5] *= k; e[6] *= k; o.setMatrixAt(h.i, M) } else o.setMatrixAt(h.i, m); o.instanceMatrix.needsUpdate = true }
+    for (const { o, pieno: p, banda: b } of v.maglie) {
+      if (b !== undefined && b !== banda) continue
+      o.setMatrixAt(h.i, p && pieno < .98 ? abbassa(M.copy(m), v.calice, pieno, banda) : m)
+      o.instanceMatrix.needsUpdate = true
+    }
   }
   accendi(v) { for (const { o, banda } of v.maglie) o.visible = banda === undefined ? v.accesi > 0 : v.bande[banda] > 0 }
   nascondi(h) { if (!h.visto) return; h.visto = false; h.v.accesi--; h.v.bande[h.banda]--; this.accendi(h.v); for (const { o } of h.v.maglie) { o.setMatrixAt(h.i, ZERO); o.instanceMatrix.needsUpdate = true } }
