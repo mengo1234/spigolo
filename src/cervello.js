@@ -43,13 +43,13 @@ export class Cervello {
   rialzato(n) {
     const d = this.G.d, dist = d ? Math.hypot(d.x - n.x, d.z - n.z) : 99
     if (!n.daSolo) { if (dist < 30) { if (this.dice(n, 'urtato', 3, 3.6, n.conto || 1)) this.fa(n, n.conto >= 3 ? 'telefona' : n.conto >= 2 ? 'pugno' : 'sbraccia', 2.4) } return }
-    if (n.classe) { this.dice(n, n.motivoSolo ?? 'allievoCade', 2, 2.2); return } if (n.soccorso?.vivo && Math.hypot(n.soccorso.x - n.x, n.soccorso.z - n.z) < 7) { this.dice(n, 'altroRisponde', 2, 2.4); this.fa(n, 'pollice', 1.4) } else if (dist < 14) this.dice(n, 'caduto', 2, 2.4)
+    if (n.classe) { this.dice(n, n.motivoSolo ?? 'allievoCade', 2, 2.2); return } if (n.soccorso?.vivo && Math.hypot(n.soccorso.x - n.x, n.soccorso.z - n.z) < 7) { if (n.domanda) this.dice(n, 'altroRisponde', 2, 2.4); n.domanda = false; this.fa(n, 'pollice', 1.4) } else if (dist < 14) this.dice(n, 'caduto', 2, 2.4)
   }
   /** Chi è fermo: ti guarda passare, ti riconosce, e se ti fermi lì ti dice perché sta aspettando. */
   fermo(n, dt, d, dist) {
     n.calma = Math.max(0, (n.calma ?? 0) - dt); if (dist > 22 || n.calma || d.a) return; const v = d.v ?? 0
     if (dist < 2.8 && v > 5) { n.calma = 9; this.G.torto(n, 'sfiorato'); if (this.dice(n, 'sfiorato', 3, 2.6, n.conto) && !n.bimbo) this.fa(n, n.conto > 2 ? 'telefona' : n.conto > 1 ? 'pugno' : 'sbraccia', 1.8); return }
-    if (n.conto > 0 && dist < 13 && v < 9 && !n.rivisto && this.G.t > (n.quandoTorto ?? 0) + 40) { n.rivisto = true; n.calma = 14; this.dice(n, 'riconosce', 3, 2.8); return }
+    if (n.conto > 0 && dist < 13 && v < 9 && !n.rivisto && this.G.t > (n.quandoTorto ?? 0) + 40) { n.rivisto = true; n.calma = 14; this.dice(n, 'riconosce', 3, 2.8, n.conto); return }
     if (!n.gruppo && !n.classe && dist < 9 && v < 2.5 && ['seduto', 'riposa', 'allaccia', 'guarda'].includes(n.fai)) { n.calma = 25; if (this.dice(n, n.fai, 2, 2.8)) this.fa(n, 'saluta', 1.4) }
   }
 
@@ -99,10 +99,10 @@ export class Cervello {
         n.calma = 9; const tua = !d.caduta && (tv > v + 1.5 || Math.abs(vl) > 3.5); if (tua) { G.torto(n, 'sfiorato'); n.quandoTorto = G.t; n.rivisto = false; this.dice(n, 'sfiorato', 3, 2.6, n.conto) }
         this.fa(n, n.conto > 2 ? 'telefona' : n.conto > 1 && !n.bimbo ? 'pugno' : C.liv === 0 || tua ? 'sbraccia' : 'saluta', 1.8); if (n.tipo === 'imbranato') { n.sbilancia = 1.4; n.inciampa = Math.min(n.inciampa, fra(0.4, 3)) }
       }
-      if (conto && dist < 14 && av > 2 && !n.calma && !n.rivisto && G.t > (n.quandoTorto ?? 0) + 40) { n.rivisto = true; n.calma = 14; this.dice(n, 'riconosce', 3, 2.8) }
+      if (conto && dist < 14 && av > 2 && !n.calma && !n.rivisto && G.t > (n.quandoTorto ?? 0) + 40) { n.rivisto = true; n.calma = 14; this.dice(n, 'riconosce', 3, 2.8, n.conto) }
       if (dist < 12 && !n.calma && av > -4 && (n.grato || n.tipo === 'curioso')) { n.calma = 16; this.fa(n, 'saluta', 2) }
       // chi ama le gare: se lo superi si mette a inseguirti; quando ti ripassa saluta
-      if (C.gara) { const prima = n.eri; n.eri = av > 1 ? 1 : av < -1 ? -1 : prima; if (prima === -1 && n.eri === 1 && tv > 4) { n.inseguo = 9; this.fa(n, 'pollice', 1.2); this.dice(n, 'superato', 2, 2) } else if (prima === 1 && n.eri === -1 && n.inseguo) { n.inseguo = 0; this.fa(n, 'saluta', 1.8); this.dice(n, 'ripassa', 2, 2) } if (n.inseguo && vuole === null) cede = Math.max(cede, limita(tv + 1.8, C.v[0], 17)) }
+      if (C.gara) { const prima = n.eri; n.eri = av > 1 ? 1 : av < -1 ? -1 : prima; if (prima === -1 && n.eri === 1 && tv > 4) { n.inseguo = 9; this.fa(n, 'pollice', 1.2); if (G.t > (n.sfottuto ?? 0)) { n.sfottuto = G.t + 120; this.dice(n, 'superato', 2, 2) } } else if (prima === 1 && n.eri === -1 && n.inseguo) { n.inseguo = 0; this.fa(n, 'saluta', 1.8); if (n.sfottuto > G.t) { n.sfottuto = G.t; this.dice(n, 'ripassa', 2, 2) } } if (n.inseguo && vuole === null) cede = Math.max(cede, limita(tv + 1.8, C.v[0], 17)) }
       // sei a terra poco più avanti: uno si ferma accanto e chiede, un altro si mette più a monte e fa segno a chi arriva
       if (d.caduta && av > 0 && av < 30 && !C.duro && C.liv > 0 && !n.calma && !n.aiuta && !n.gruppo && !n.classe && conto < 2) { const L = G.lista.filter((o) => o !== n && o.vivo && o.aiuta > 0 && !o.aiutaA); if (!L.length) { n.aiuta = 9; n.segnala = 0 } else if (av > 10 && !L.some((o) => o.segnala)) { n.aiuta = 9; n.segnala = 1 } }
       if (n.aiuta > 0 && !n.aiutaA) { const q = this.soccorre(n, dt, av, fi, cede, !d.caduta, dist); vuole = q.vuole; cede = q.cede; guarda = 1 }
@@ -153,7 +153,7 @@ export class Cervello {
     n.aiuta -= dt; const C = n.C, s = Math.sign(-fi) || 1, prima = n.segnala ? 11 : 2, vuole = limita(fi + s * (n.segnala ? 0.6 : 2.1), -1, 1) * C.cede
     if (n.vc < 1.2 && av < prima + 3) {
       if (n.segnala) { if (!n.gesto) this.fa(n, 'croce', 2.4) }
-      else if (!n.chiesto) { n.chiesto = true; this.dice(n, n.aiutaA ? 'altroATerra' : 'tuATerra', 2, 2.8); this.fa(n, 'alt', 2) }
+      else if (!n.chiesto) { n.chiesto = true; const detto = this.dice(n, n.aiutaA ? 'altroATerra' : 'tuATerra', 2, 2.8); if (n.aiutaA) n.aiutaA.domanda = detto; this.fa(n, 'alt', 2) }
     }
     if (n.aiuta <= 0 || (inPiedi && n.aiuta < 7)) { if (inPiedi && n.chiesto && !n.aiutaA && !n.segnala) { this.dice(n, 'tuInPiedi', 2, 2.4); this.fa(n, 'pollice', 1.4) } n.aiuta = 0; n.aiutaA = null; n.segnala = 0; n.calma = 14; n.chiesto = false }
     return { vuole, cede: av > prima + 1 ? Math.min(cede, Math.sqrt(Math.max(0, av - prima) * 5)) : 0 }

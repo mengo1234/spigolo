@@ -255,12 +255,13 @@ export class AltriSciatori {
   }
   /** Qualcosa di brutto: una valanga fa scappare tutti verso valle, la scuola accosta. Agli spari pensa panico.js. */
   paura(e) {
-    if (e.perche === 'sparo' || e.perche === 'botto') { if (e.da !== 'neve') this.spari = this.t; return } if (e.perche !== 'valanga') return
-    for (const n of this.lista) if (n.vivo && Math.hypot(n.x - e.x, n.z - e.z) < Math.max(160, e.r ?? 0)) { n.fuga = 12 + Math.random() * 5; n.aiuta = 0; if (n.stato === 'fermo' && !n.finito && !n.giu && !n.classe) { n.stato = 'parte'; n.t = 1.6 } if (n.ruolo !== 'allievo' && parlata.urlo()) this.mente.dice(n, 'valanga', 3, 2) }
+    if (e.perche === 'sparo' || e.perche === 'botto') { if (e.da !== 'neve') { this.spari = this.t; parlata.allarme = 40 } return } if (e.perche !== 'valanga') return
+    parlata.allarme = 25; for (const n of this.lista) if (n.vivo && Math.hypot(n.x - e.x, n.z - e.z) < Math.max(160, e.r ?? 0)) { n.fuga = 12 + Math.random() * 5; n.aiuta = 0; if (n.stato === 'fermo' && !n.finito && !n.giu && !n.classe) { n.stato = 'parte'; n.t = 1.6 } }
+    const vicino = this.lista.filter((n) => n.vivo && n.ruolo !== 'allievo' && !n.giu && parlata.lontano(n) < 30).sort((a, b) => parlata.lontano(a) - parlata.lontano(b))[0]; if (vicino && parlata.urlo()) this.mente.dice(vicino, 'valanga', 3, 2.4) // uno avverte, quello che senti meglio
   }
   /** Gli hai dato fastidio: se lo ricorda. Alla terza, chiama. */
   torto(n, motivo) {
-    n.conto = (n.conto ?? 0) + 1; n.grato = 0; if (n.conto < 3 || n.bimbo || n.ruolo === 'allievo' || n.denuncia || this.t < (this.dopoDenuncia ?? 0)) return; n.denuncia = true; this.dopoDenuncia = this.t + 150
+    n.conto = (n.conto ?? 0) + 1; n.grato = 0; n.quandoTorto = this.t; n.rivisto = false; if (n.conto < 3 || n.bimbo || n.ruolo === 'allievo' || n.denuncia || this.t < (this.dopoDenuncia ?? 0)) return; n.denuncia = true; this.dopoDenuncia = this.t + 150
     this.mente.fa(n, 'telefona', 4.5); if (this.d) vivo.manda('reato', { tipo: 'rissa', x: this.d.x, z: this.d.z, gravita: 1, perche: motivo })
   }
 

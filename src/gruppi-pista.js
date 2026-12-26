@@ -63,7 +63,7 @@ export class Compagnia {
     const G = this.G, c = this.capo, tutti = fermi.length === this.membri.length; let cx = 0, cz = 0; for (const n of fermi) { cx += n.x / fermi.length; cz += n.z / fermi.length }
     if (!this.girati || this.girati !== fermi.length) { this.girati = fermi.length; for (const n of fermi) if (n.posto && n.fai !== 'seduto') { const P = n.posto, pista = Math.atan2(-P.tz * P.lato, P.tx * P.lato), a = Math.atan2(cx - n.x, cz - n.z), l = Math.hypot(cx - n.x, cz - n.z); n.verso = l < 0.3 ? pista : pista + limita(Math.atan2(Math.sin(a - pista), Math.cos(a - pista)), -0.95, 0.95) }
       if (tutti && this.t > 5 && this.lento?.stato === 'fermo' && !this.visto) { this.visto = true; if (G.mente.dice(c, 'eccoti', 2)) { G.mente.fa(c, 'saluta', 1.6); this.battute = [{ n: this.lento, motivo: 'scusaRitardo', t: 2.7 }] } } }
-    const B = this.battute?.[0]; if (B && (B.t -= dt) < 0) { this.battute.shift(); if (B.n.vivo && !B.n.giu && !B.n.azione && (B.motivo ? G.mente.dice(B.n, B.motivo, 2) : dice(B.n, B.testo, 2.6, 2.3, 2, 'fra loro'))) G.mente.fa(B.n, uno(['pollice', 'indicaS', 'indicaD']), 1.2); else this.battute = null; if (this.battute && !this.battute.length) this.battute = null }
+    const B = this.battute?.[0]; if (B && (B.t -= dt) < 0) { this.battute.shift(); if (B.n.vivo && !B.n.giu && !B.n.azione && (B.motivo ? G.mente.dice(B.n, B.motivo, 2) : dice(B.n, B.testo, 2.6, 2.3, 2, B.nota ?? 'fra loro'))) G.mente.fa(B.n, uno(['pollice', 'indicaS', 'indicaD']), 1.2); else this.battute = null; if (this.battute && !this.battute.length) this.battute = null }
     if (this.scade > 1e8 && (tutti || this.t > 34)) this.scade = this.t + fra(7, 17)
     if (!this.battute && fermi.length > 1 && dist < 24 && (this.parlato -= dt) < 0) { this.parlato = 0.6; this.conversano(fermi) }
     if (this.t > this.scade && !this.battute) { // si va: prima si guarda a monte, tutti
@@ -80,7 +80,7 @@ export class Compagnia {
     const G = this.G, c = { ...G.clima(), ...G.attorno(this.capo), crocchio: fermi.length }, de = this.lingua === 'de', fam = this.tipo === 'famiglia', bimbi = fermi.filter((n) => n.bimbo), grandi = fermi.filter((n) => !n.bimbo); if (!grandi.length || (fam && !bimbi.length && grandi.length < 2)) return
     const L = [...(de || fam ? [] : NOTIZIE.map((q) => [2, q])), ...(SCAMBI[de ? 'tedeschi' : fam && !bimbi.length ? 'coppia' : this.tipo].map((q) => [1, q]))].filter(([, q]) => q[0](c) && !parlata.detta(q[1]) && !parlata.detta(q[2])); if (!L.length) { this.parlato = 20; return }
     const [peso, q] = L.find(([p]) => p === 2) ?? uno(L), io = uno(grandi), tu = fam && bimbi.length ? uno(bimbi) : uno(fermi.filter((n) => n !== io)); if (!tu || !dice(io, q[1], 2.5, 2.3, peso, peso > 1 ? 'quello che è appena successo' : 'fra loro')) return
-    G.mente.fa(io, uno(['indicaS', 'indicaD', 'pollice']), 1.3); this.battute = [{ n: tu, testo: q[2], t: 2.4 }]; if (q[3]) this.battute.push({ n: io, testo: q[3], t: 2.4 }); this.parlato = fra(9, 17)
+    G.mente.fa(io, uno(['indicaS', 'indicaD', 'pollice']), 1.3); this.battute = [{ n: tu, testo: q[2], t: 2.4, nota: peso > 1 ? 'quello che è appena successo' : undefined }]; if (q[3]) this.battute.push({ n: io, testo: q[3], t: 2.4 }); this.parlato = fra(9, 17)
   }
 
   /** Chi filma: scende per primo, si ferma sul bordo col telefono, gli altri gli passano davanti, poi li rincorre. */

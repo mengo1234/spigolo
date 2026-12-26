@@ -78,6 +78,36 @@ export async function prova(minuti = 1.5, seme = 11) {
   o.fila = { min: q(o.fila, 0), mezzo: q(o.fila, 0.5), max95: q(o.fila, 0.95), max: q(o.fila, 1) }; o.traccia = { mezzo: q(o.traccia, 0.5), max95: q(o.traccia, 0.95) }
   return o
 }
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+/** Dieci minuti di parole: chi gioca scia, sfiora, cade, si ferma, a un certo punto si spara e viene giù una valanga. Ogni riga: ora, chi, frase, motivo. */
+export async function registro(minuti = 10, seme = 5) {
+  const { parlata } = await usa('parlata.js'), { vivo } = await usa('vivo.js'); let s0 = seme; Math.random = () => { s0 = (s0 * 16807) % 2147483647; return s0 / 2147483647 }
+  const clima = { ora: 10, meteo: 'sereno' }, A = new AltriSciatori({ scena: new THREE.Scene(), altezza, percorsi, quanti: 14, affolla: true, impianti: M.impianti.map((i) => ({ ...i })), rifugi: M.rifugi, clima: () => clima, soste: { vicina, libero, evita: [] } }); A.corpi.Q.quanti = 0
+  for (let k = 0; k < 40 && !A.fermiPronti; k++) await new Promise((ok) => setTimeout(ok, 5))
+  const vie = ['Kalcher Alm III', 'Saxner II', 'Enzian I', 'Rinneralm II', 'Blosegg', 'Rinneralm Profi', 'Saxner I'].map((n) => A.percorsi.find((q, i) => percorsi[i].nome === n)).filter(Boolean), dt = 1 / 60, fatti = [], d = { v: 7, a: false, caduta: null }
+  let T = 0, i = 0, s = 30, lat = 0, via = vie[0], mira = null, volta = 0, insieme = 0; parlata.registro.length = 0; parlata.t = 0
+  const segna = (che) => fatti.push({ t: +T.toFixed(1), fatto: che })
+  for (; T < minuti * 60; T += dt) {
+    clima.ora = 10 + 7 * T / (minuti * 60); clima.meteo = T > minuti * 36 && T < minuti * 48 ? 'nevicata' : 'sereno'
+    if (s > via.lunga - 60) { via = vie[++i % vie.length]; s = 30; lat = 0; mira = null; segna('passa a un’altra pista') }
+    const k = T % 50, vicini = A.lista.filter((n) => n.vivo && !n.bimbo && n.q.qui && n.qi === A.percorsi.indexOf(via)); let v = 7, vuole = Math.sin(s / 11) * 3
+    if (k > 14 && k < 24) { // va addosso a qualcuno (sempre lo stesso finché c’è): lo sfiora
+      if (!mira?.vivo || mira.s < s - 4) { mira = vicini.filter((n) => n.s > s + 6 && n.s < s + 60 && n.stato === 'scia' && !n.classe).sort((a, b) => a.s - b.s)[0] ?? null; if (mira) segna(`punta dritto su ${mira.ruolo} ${mira.i}`) }
+      if (mira) { v = 13; vuole = A.lat(mira, mira.s) + 1.4 }
+    } else if (k > 30 && k < 38) { if (!d.caduta) { d.caduta = { t: 0 }; segna('cade') } v = 0 } else if (k > 41 && k < 49) { const f = vicini.filter((n) => n.stato === 'fermo' && n.s > s - 3 && n.s < s + 45).sort((a, b) => a.s - b.s)[0]; if (f) { vuole = A.lat(f, f.s) + (A.lat(f, f.s) > 0 ? -3 : 3); v = f.s - s > 4 ? 6 : 0; if (!v && volta !== f.i) { volta = f.i; segna(`si ferma vicino a ${f.ruolo} ${f.i}`) } } }
+    if (d.caduta && !(k > 30 && k < 38)) { d.caduta = null; segna('si rialza') }
+    if (Math.abs(T - minuti * 42) < dt / 2) { segna('spara un colpo'); vivo.manda('paura', { x: d.x, z: d.z, r: 150, perche: 'sparo', da: 'tu' }) } if (Math.abs(T - minuti * 56) < dt / 2) { segna('viene giù una valanga'); vivo.manda('paura', { x: d.x, z: d.z, r: 200, perche: 'valanga' }) }
+    d.v += (v - d.v) * Math.min(1, dt * 2.5); s += d.v * dt; lat += Math.max(-3 * dt, Math.min(3 * dt, vuole - lat)); const [x, z] = via.p(s), [x1, z1] = via.p(s + 4), tx = (x1 - x) / 4, tz = (z1 - z) / 4; d.x = x - tz * lat; d.z = z + tx * lat; d.y = altezza(d.x, d.z); d.rotta = Math.atan2(x1 - x, -(z1 - z))
+    const c = A.passo(dt, d); if (c) { segna(`urta ${c.ruolo} ${c.i}`); A.butta(c, 1, d.x, d.z) } insieme = Math.max(insieme, parlata.attivi.length)
+  }
+  return { righe: parlata.registro.filter((q) => q.t <= T + 1), fatti, insieme }
+}
+if (import.meta.url === pathToFileURL(process.argv[1]).href && process.argv[2] === 'parole') {
+  const { righe, fatti, insieme } = await registro(+(process.argv[3] ?? 10), +(process.env.SEME ?? 5)), ora = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`
+  for (const q of [...righe, ...fatti].sort((a, b) => a.t - b.t)) console.log(q.fatto ? `${ora(q.t).padStart(5)}        ── chi gioca ${q.fatto}` : `${ora(q.t).padStart(5)}  ${q.chi.padEnd(16)} «${q.testo}»  [${q.motivo}, a ${q.dist} m]`); console.log(righe.length, 'frasi · insieme al massimo', insieme)
+} else if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const o = await prova(+(process.argv[2] ?? 1.5), +(process.env.SEME ?? 11)); const { quali, ...n } = o; console.log(JSON.stringify(n, null, 1)); if (process.env.DATI) for (const k in quali) console.log(k, JSON.stringify(quali[k].slice(0, 30)))
+  if (!process.env.SRC) { // quello che non deve più succedere
+    const male = [['scontri vicino a te', o.vicini > 25], ['blocchi', o.blocchi > 1], ['fermi in mezzo alla pista', o.inMezzo > 0], ['compare in vista', o.compare > 3], ['sparisce in vista', o.sparisce > 3], ['piste vuote', o.vuoto > 3], ['muro', o.muro > 0], ['varco stretto', o.passaggio < 3], ['fuori pista', o.fuori > 2], ['numeri rotti', o.rotti > 0], ['fila della scuola sgranata', o.fila.mezzo > 5 || o.fila.max95 > 9], ['fila fuori traccia', o.traccia.max95 > 1], ['nessuna classe', o.classi < 0.6]].filter((q) => q[1]).map((q) => q[0])
+    if (male.length) { console.log('✗ ' + male.join(' · ')); process.exitCode = 1 } else console.log('✓ la gente scende bene')
+  }
 }

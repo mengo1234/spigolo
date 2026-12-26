@@ -8,18 +8,21 @@ export function chiParla(n) {
   if (n.ruolo === 'maestro') return 'maestro'; if (n.bimbo) return 'bimbo'; if (n.gruppo?.tipo === 'famiglia') return 'padre'; if (n.gruppo?.lingua === 'de' || (!n.gruppo && (n.i ?? 0) % 9 === 5)) return 'turista'
   return { imbranato: 'principiante', prudente: 'principiante', garista: 'sbruffone', velocista: 'sbruffone', giocoliere: 'sbruffone', testardo: 'anziano' }[n.tipo] ?? 'gente'
 }
+/** Quello che si dice anche col cuore in gola: aiuti e telefonate, e chi commenta quello che è appena successo. */
+const SERVE = /tuATerra|tuInPiedi|altroATerra|altroRisponde|carabinieri|appena successo|botto|sparo/, FUORI_LUOGO = /scuolaPiano|superato|ripassa|riconosce/
 const caso = (l) => l[Math.random() * l.length | 0]
 
 export class Parlata {
-  constructor() { this.t = 0; this.attivi = []; this.dette = new Map(); this.registro = []; this.d = null; this.zitti = 0; this.chiacchiera = 0; this.urla = 0; this.conto = 0 }
+  constructor() { this.t = 0; this.attivi = []; this.dette = new Map(); this.registro = []; this.d = null; this.zitti = 0; this.allarme = 0; this.chiacchiera = 0; this.urla = 0; this.conto = 0 }
   /** Un passo: d dove sei tu. Chi è più lontano di così non si legge, quindi non parla. */
-  passo(dt, d) { this.t += dt; this.d = d; this.zitti = Math.max(0, this.zitti - dt); this.attivi = this.attivi.filter((a) => a.fino > this.t && a.n.vivo !== false) }
+  passo(dt, d) { this.t += dt; this.d = d; this.zitti = Math.max(0, this.zitti - dt); this.allarme = Math.max(0, this.allarme - dt); this.attivi = this.attivi.filter((a) => a.fino > this.t && a.n.vivo !== false) }
   lontano(n) { return this.d ? Math.hypot((n.x ?? this.d.x) - this.d.x, (n.z ?? this.d.z) - this.d.z) : 0 }
   detta(testo, forte) { const t = this.dette.get(testo); return t !== undefined && this.t - t < (forte ? REGOLE.ripeteForte : REGOLE.ripete) }
   /** peso 4: carabinieri e storia · 3: ce l'ha con te, pericolo · 2: ti aiuta, risponde, avverte · 1: chiacchiere. Torna vero se può (e allora il posto è suo). */
   chiede(n, testo, secondi = 2.6, peso = 2, motivo = '') {
     if (this.lontano(n) > REGOLE.lontano || (this.zitti > 0 && peso < 4) || this.detta(testo, peso > 2)) return false
     if (peso === 1 && this.t < this.chiacchiera) return false
+    if (this.allarme > 0 && (peso < 3 ? !SERVE.test(motivo) : FUORI_LUOGO.test(motivo))) return false // si è appena sparato, o viene giù la neve: nessuno chiacchiera
     const mio = this.attivi.find((a) => a.n === n); if (mio) { if (mio.peso > peso) return false; this.toglie(mio) }
     if (this.attivi.length >= REGOLE.insieme) { const m = this.attivi.reduce((a, b) => (b.peso < a.peso ? b : a)); if (m.peso >= peso) return false; this.toglie(m) } // ha più da dire lui
     this.attivi.push({ n, peso, fino: this.t + secondi }); this.dette.set(testo, this.t); if (peso === 1) this.chiacchiera = this.t + REGOLE.fiato
