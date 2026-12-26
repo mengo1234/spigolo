@@ -36,7 +36,7 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5 } = {}) {
       #ifdef LEGGERA
         float vic=0.; vec4 us=vec4(0.,.5,.5,.5);
       #else
-        float vic=1.-smoothstep(1.6,5.,dst); vec4 us=texture2D(uUsura,p*2.7);
+        float vic=1.-smoothstep(1.6,5.,dst); vec4 us=texture2D(uUsura,p*(cosa==4 || cosa==5 ? 7.5 : 2.7));
       #endif
       if(cosa==0){ // dorso: stampa sotto lo smalto
         gRuv=.34; gSma=1.;
@@ -65,8 +65,8 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5 } = {}) {
         float cera=smoothstep(.42,.72,texture2D(uUsura,vec2(vO.x*2.1,vO.z*.36+.17)).g+.22*(lu.b-.5)); float passa=smoothstep(.35,.8,texture2D(uUsura,vec2(vO.x*13.,vO.z*.21)).b); base=mix(base,base*.80+vec3(.115,.12,.128),cera*(.45+.55*passa)*vic); gRuv+=.24*cera*vic; gSma+=.45*(1.-cera)*vic; // sciolina: velata dov'è rimasta, lucida dove la neve l'ha tirata
         base=mix(base,base*.62+.20,bordi*smoothstep(.25,.7,lu.g*.6+us.a*.4)*uConsumo*vic*1.3); // lungo le lamine la soletta è secca e grigia
         #endif
-      } else if(cosa==4){ gRuv=.56+.12*(us.a-.5)*vic; gSma=.06; base*=.95+.1*us.g*vic; base=mix(base,base+.10,us.r*vic*uConsumo*.7); // plastica caricata vetro
-      } else if(cosa==5){ gRuv=.3; gMet=.3; gSma=.8; float gr=us.r*vic*uConsumo; base=mix(base,vec3(.6),gr*.6); gRuv+=.2*gr;
+      } else if(cosa==4){ gRuv=.56+.12*(us.a-.5)*vic; gSma=.06; base*=.95+.1*us.g*vic; base=mix(base,base+.10,us.r*vic*uConsumo*.42); // plastica caricata vetro
+      } else if(cosa==5){ gRuv=.3; gMet=.3; gSma=.8; float gr=us.r*vic*uConsumo; base=mix(base,vec3(.6),gr*.27); gRuv+=.2*gr;
       } else if(cosa==6){ gRuv=.92; base*=.86+.28*us.g*vic+.0;
       } else if(cosa==7){ gMet=1.; gRuv=.2+.22*us.b*vic; base*=1.-.25*us.r*vic; gPende=vec2(us.b-.5)*.12*vic;
       } else if(cosa==8){ // nastro e imbottitura: trama e cuciture lungo i bordi

@@ -2,7 +2,7 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Aggiornare le valutazioni in `diario/voti-3d.json`.
 
-**107 di 1230 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**121 di 1230 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Sono collegati 56 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
@@ -250,16 +250,16 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | tavola | Lampo (t-lampo) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
 | tavola | Fiocco (t-fiocco) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
 | tavola | Notturna (t-notturna) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
-| scarponi | Cresta (s-cresta) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
-| scarponi | Folletto (s-folletto) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
-| scarponi | Laguna (s-laguna) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
-| scarponi | Brace (s-brace) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
-| scarponi | Fuorivia (s-fuorivia) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
-| morbidi | Duna (m-duna) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
-| morbidi | Ghiaccio (m-ghiaccio) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
-| morbidi | Larice (m-larice) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
-| morbidi | Gomma (m-gomma) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
-| morbidi | Notte (m-notte) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
+| scarponi | Cresta (s-cresta) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 9 | [Boccola con ghiera, doppio ponte e tallone a coste. Scritta libera sotto i ganci.](../prove/fogli/codex-scarponi.jpg) |
+| scarponi | Folletto (s-folletto) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 8 | [Due coste invece di tre. Il bordo scuro dietro è ancora sottile.](../prove/fogli/codex-scarponi-sci.jpg) |
+| scarponi | Laguna (s-laguna) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 8 | [Tallone sagomato, nervature poco visibili in nero.](../prove/fogli/codex-scarponi-sci.jpg) |
+| scarponi | Brace (s-brace) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 9 | [Tallone a contrasto e tre coste sul puntale scuro.](../prove/fogli/codex-scarponi-sci.jpg) |
+| scarponi | Fuorivia (s-fuorivia) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 8 | [Ponte sotto la ghetta, resta poca luce sul gancio.](../prove/fogli/codex-scarponi-sci.jpg) |
+| morbidi | Duna (m-duna) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 9 | [Cucitura sul bordo, passanti e sostegno del malleolo trapuntato.](../prove/fogli/codex-scarponi.jpg) |
+| morbidi | Ghiaccio (m-ghiaccio) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 8 | [Profilo scuro attorno alla pelle bianca, il tessuto schiarisce molto al sole.](../prove/fogli/codex-scarponi-tavola.jpg) |
+| morbidi | Larice (m-larice) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 9 | [Il filo oro dei lacci ritorna sui passanti e sulla pelle del fianco.](../prove/fogli/codex-scarponi-tavola.jpg) |
+| morbidi | Gomma (m-gomma) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 8 | [Il pannello sale dalla suola alla doppia rotella, da verificare la luce tra i cavi.](../prove/fogli/codex-scarponi-tavola.jpg) |
+| morbidi | Notte (m-notte) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 8 | [Passanti e guardolo indipendenti, il nero del rinforzo si perde sulla tomaia.](../prove/fogli/codex-scarponi-tavola.jpg) |
 | testa | Casco (casco) | [progressi.js](../src/progressi.js) | — | — | — |
 | testa | Larice (parco) | [progressi.js](../src/progressi.js) | — | — | — |
 | testa | Pompon (pompon) | [progressi.js](../src/progressi.js) | — | — | — |
@@ -304,9 +304,9 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | bastone | carbonio | [attacchi.js](../src/attacchi.js) | — | — | — |
 | bastone | fresca | [attacchi.js](../src/attacchi.js) | — | — | — |
 | bastone | bimbo | [attacchi.js](../src/attacchi.js) | — | — | — |
-| attacchi | puntale | [attacchi.js](../src/attacchi.js) | — | — | — |
-| attacchi | talloniera | [attacchi.js](../src/attacchi.js) | — | — | — |
-| attacchi | attaccoTavola | [attacchi.js](../src/attacchi.js) | — | — | — |
+| attacchi | puntale | [attacchi.js](../src/attacchi.js) · [attacchi-finiture.js](../src/attacchi-finiture.js) | 6 | 8 | [Indicatore rosso fra tacche in rilievo, ganasce e perni. Manca una scala numerata.](../prove/fogli/codex-attacchi.jpg) |
+| attacchi | talloniera | [attacchi.js](../src/attacchi.js) · [attacchi-finiture.js](../src/attacchi-finiture.js) | 6 | 9 | [Rinforzi della leva e sede del bastoncino con bordo metallico.](../prove/fogli/codex-attacchi.jpg) |
+| attacchi | attaccoTavola | [attacchi.js](../src/attacchi.js) · [attacchi-finiture.js](../src/attacchi-finiture.js) | 6 | 8 | [Cricchetto con vite e presa in gomma, fasce con costole sagomate.](../prove/fogli/codex-attacchi.jpg) |
 | casco | monte | [caschi.js](../src/caschi.js) | — | — | — |
 | casco | gara | [caschi.js](../src/caschi.js) | — | — | — |
 | casco | jet | [caschi.js](../src/caschi.js) | — | — | — |
@@ -950,7 +950,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
 | attacchi | freni | [attacchi.js](../src/attacchi.js) | — | — | — |
-| attacchi | daSalita | [attacchi.js](../src/attacchi.js) | — | — | — |
+| attacchi | daSalita | [attacchi.js](../src/attacchi.js) · [attacchi-finiture.js](../src/attacchi-finiture.js) | 4 | 9 | [I due perni entrano nelle ganasce. Si distinguono molle di ritorno, pulsante e alzatacco ripiegato.](../prove/fogli/codex-puntalini.jpg) |
 | attacchi | laccio | [attacchi.js](../src/attacchi.js) | — | — | — |
 | attacchi | cuscinetto | [attacchi.js](../src/attacchi.js) | — | — | — |
 | zaini | spallacci | [zaini.js](../src/zaini.js) | — | — | — |
