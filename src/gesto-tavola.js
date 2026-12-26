@@ -30,6 +30,7 @@ export function gestoTavola(c, t, m) {
   const { T, k, s } = c
   const tempo = t / (6.2 + .14 * s) + s + .022 * Math.sin(t * .81 + s)
   const giro = Math.floor(tempo), u = tempo - giro
+  m.fasePasto = u
   const pinza = fase(u, .018, .105, .29, .38)
   const taglia = fase(u, .07, .14, .256, .319)
   const alza = fase(u, .293, .462, .537, .709)

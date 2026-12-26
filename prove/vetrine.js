@@ -89,7 +89,7 @@ export const buco = async (scena) => {
 /** Un mezzo che brucia da `t` secondi; scoppiato = 1: dopo lo scoppio. Passa dagli stessi conti del gioco (src/danni.js). */
 export const incendio = async (scena, tipo = 'sportiva0', t = 5, scoppiato = 0) => {
   const { MezzoVisto, prepara } = await import('../src/mezzi-visti.js'), { Danni } = await import('../src/danni.js'), T = await import('three'), v = new MezzoVisto(scena, prepara(tipo, '4', 2)), q = { T: v.T, visto: v, vita: 0.1, f: { x: 0, y: 0, z: 0, rotta: 0, rollio: 0, becco: 0, sterzo: 0, molla: 0, cingolo: 0, giri: [0, 0], vx: 0, vz: 0, ribalta() {} } }
-  v.segui(q.f); if (v.tipo === 'gatto') v.alza(0.2); const M = { scena, altezza: () => 0, sole: new T.Vector3(0.4, 0.6, 0.6).normalize(), urti: null }, G = { M, lista: [q], T: { h: () => 0 }, S: { d: { x: 5, z: 5 } }, ora: 0 }, D = new Danni(G), S = G.S, A = {}
+  v.segui(q.f); if (v.tipo === 'gatto') v.alza(0.2); const M = { scena, altezza: () => 0, urti: null }, G = { M, lista: [q], T: { h: () => 0 }, S: { d: { x: 5, z: 5 } }, ora: 0 }, D = new Danni(G), S = G.S, A = {}
   const { ARIA_VIVA } = await import('../src/spruzzi.js'); ARIA_VIVA.x = 3.4; ARIA_VIVA.z = 1.2
   Object.defineProperty(D, 'fumo', { value: { lancia() {} } }); D.accendi(q); const f = D.fuochi[0]; f.dura = 1e9; const via = (s) => { for (let i = 0; i < s * 30; i++) D.passo(1 / 30, S, A) }; via(+t)
   if (+scoppiato) { D.scoppia(f); D.fuochi.splice(D.fuochi.indexOf(f), 1); via(+scoppiato) }

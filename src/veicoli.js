@@ -360,10 +360,11 @@ export function cabina() {
     const s = c ? -1 : 1, A = (z) => (c ? nero : ante[z < 0 ? 0 : 1]) // quello che sta sulla porta del marciapiede si muove con le ante
     if (c) nero.push([lembo(-3.6, SOPRA, c + 0.485, c + 0.515, 0.013), NERO]); for (const u of [0.02, 0.98]) nero.push([lembo(-3.6, SOTTO, c + u - 0.006, c + u + 0.006, 0.006), 0x3a4148])
     nero.push([box(0.05, 0.035, 1.5), ARG, s * 0.86, -1.79], [box(0.05, 0.05, 1.6), 0x5d656d, s * 0.88, -3.52]) // le guide delle porte
-    // il portasci su ogni anta: vaschetta, pettine e archetto
+    // Il profilo più largo richiede 126 mm fra i denti. La sponda
+    // lascia spazio alle code rialzate senza spostare la presa sul paio.
     for (const z of [-0.45, 0.45]) {
-      A(z).push([smussata(0.16, 0.035, 0.63, 0.012), 0x3a4047, s * 1.0, -3.42, z], [smussata(0.022, 0.10, 0.63, 0.009), ARG, s * 1.078, -3.385, z], [smussata(0.02, 0.16, 0.60, 0.008), ARG, s * 0.985, -3.32, z, 0, 0, s * 0.28])
-      for (const [y, x] of [[-3.1, 1.03], [-3.30, 0.995]]) { A(z).push([asta([s * x, y, z - 0.31], [s * x, y, z + 0.31], 0.015, 8), ARG]); for (let k = 0; k < 5; k++) A(z).push([tornito(0.017, 0.021, 0.12, 8), SCURO, s * (x + 0.055), y, z - 0.29 + k * 0.145, 0, 0, -s * PI / 2]) }
+      A(z).push([smussata(0.196, 0.035, 0.63, 0.012), 0x3a4047, s * 1.018, -3.42, z], [smussata(0.022, 0.10, 0.63, 0.009), ARG, s * 1.114, -3.385, z], [smussata(0.02, 0.16, 0.60, 0.008), ARG, s * 0.985, -3.32, z, 0, 0, s * 0.28])
+      for (const [y, x] of [[-3.1, 1.03], [-3.30, 0.995]]) { A(z).push([asta([s * x, y, z - 0.31], [s * x, y, z + 0.31], 0.015, 8), ARG]); for (let k = 0; k < 5; k++) A(z).push([tornito(0.0085, 0.009, 0.12, 8), SCURO, s * (x + 0.055), y, z - 0.29 + k * 0.145, 0, 0, -s * PI / 2]) }
       for (const e of [-0.24, 0.24]) A(z).push([gomiti([[s * 0.955, -3.05, z + e], [s * 1.03, -3.08, z + e], [s * 0.995, -3.30, z + e], [s * 0.985, -3.40, z + e]], 0.011, 0.04, 7), 0x5d656d])
     }
     for (const z of [-0.1, 0.1]) A(z).push([box(0.03, 0.26, 0.035), ARG, s * 1.06, -2.62, z]) // maniglie
@@ -392,6 +393,20 @@ export function cabina() {
     for (const x of [-0.55, 0.55]) nero.push([gomiti([[x, -3.235, z * 0.50], [x, -3.27, z * 0.62], [x, -3.53, z * 0.76]], 0.016, 0.08, 8), ARG], [smussata(0.09, 0.012, 0.07, 0.003), ARG, x, -3.545, z * 0.755]); for (let k = 0; k < 5; k++) nero.push([box(0.62, 0.014, 0.012), 0x23282e, 0, -3.47 + k * 0.032, z * 0.780])
     // il davanzale stampato sotto il vetro e il corrimano sopra lo schienale, coi suoi tre piedini
     nero.push([smussata(1.50, 0.035, 0.075, 0.014), 0xaab1b7, 0, -3.045 + 0.51, z * 0.955], [asta([-0.74, -2.475, z * 0.905], [0.74, -2.475, z * 0.905], 0.015, 10), ARG]); for (const x of [-0.7, 0, 0.7]) nero.push([asta([x, -2.52, z * 0.935], [x, -2.475, z * 0.905], 0.010, 7), ARG])
+    // Le due traverse del finestrino seguono il restringimento della scocca. Quattro collari per traversa.
+    for (const y of [-2.16, -1.93]) {
+      const [lato, , fondo] = giro(y, 2, -0.035), d = z * fondo
+      nero.push([asta([-lato, y, d], [lato, y, d], 0.013, 8), 0xc5cbd0])
+      if (!fine()) continue
+      for (const p of [-0.97, -0.73, -0.24, 0.24, 0.73, 0.97]) {
+        const x = p * lato, estremo = Math.abs(p) > 0.9
+        nero.push([new THREE.CylinderGeometry(0.026, 0.026, estremo ? 0.062 : 0.023, 8), NERO, x, y, d, 0, 0, PI / 2])
+        if (!estremo) {
+          const prof = 0.026 + 0.045 * (1 - p * p)
+          nero.push([cassa(0.02, 0.035, prof), SCURO, x, y, d + z * prof / 2])
+        }
+      }
+    }
   }
   // pavimento di gomma a bolli (i bolli li disegna il materiale), profili d'alluminio, soglia della porta, griglia dove cola la neve
   nero.push([smussata(1.62, 0.024, 1.62, 0.008), 0x454c53, 0, -3.562]); for (const z of [-0.44, 0.44]) nero.push([smussata(1.56, 0.014, 0.022, 0.004), ARG, 0, -3.548, z])

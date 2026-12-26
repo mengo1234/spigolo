@@ -1,0 +1,52 @@
+// PORTA=5420 L=830 A=680 CHROME=… node prove/persone-studio.mjs prove/sorso-festa.studio prove/uscite/sorso-festa.jpg 3
+const {THREE:T,K,s}=ST
+const { Persone } = await import('/src/persone.js')
+const P=new Persone({scena:s},'alta'), G=new T.Group()
+s.add(G)
+const gente=['sciatore','sciatrice','montanaro','piumino'].map((tipo,j)=>{
+  const a=j*Math.PI/2+.5
+  return {tipo,fa:'brinda',x:Math.sin(a)*.6,z:Math.cos(a)*.6,giro:a+Math.PI,seme:71*j+4,
+    m:{bicchiere:1,punto:{x:0,y:1.42,z:0},centro:{x:0,y:1.5,z:0}},cose:[['R','boccale']]}
+})
+// In questi istanti coincidono i sorsi delle due revisioni.
+gente.push({tipo:'sciatore',fa:'beve',x:4,z:0,giro:0,seme:62,m:{bicchiere:1},cose:[['R','bombardino']]})
+gente.push({tipo:'sciatrice',fa:'beve',x:-4,z:0,giro:0,seme:78,m:{bicchiere:0},cose:[['L','vino']]})
+const g=P.gruppo({G,nome:'Racines',gente,musica:true})
+await g.attiva()
+if(!g.pronto)throw Error('Mancano i clienti del rifugio')
+g.eroe.set(30,0,12)
+g.angolo=g.accolti=0
+G.updateMatrixWorld(true)
+for(const p of g.gente){
+  Object.assign(p,{liv:0,prima:0,mix:1,resto:0,dist:1,davanti:true})
+  const o=p.maglie[0]=new T.Mesh(K.cuci([{...p.spec,riga:p.riga}],0),P.mat.m)
+  o.customDepthMaterial=P.mat.d
+  o.castShadow=o.receiveShadow=true
+  o.frustumCulled=false
+  G.add(o)
+}
+function avanza(lista,da,a){
+  for(let n=Math.round(da*60);n<=Math.round(a*60);n++) {
+    P.t=n/60
+    for(const p of lista){
+      p.t=P.t-1/60
+      p.m.fase=(1+P.t/9.6)%1
+      P.muovi(p,1/60,P.t*2,false,false)
+    }
+  }
+}
+const quattro=g.gente.slice(0,4)
+avanza(quattro,-1,1.35)
+await foto([0,1.31,0],-16,2.24,.43,46)
+await foto([0,1.42,0],-16,.73,.60,37)
+avanza(quattro,1.35+1/60,4.87)
+await foto([0,1.39,0],-16,2.19,.28,44)
+for(const [id,fine,segno] of [[4,15.25,1],[5,13,-1]]){
+  const p=g.gente[id], {x,k}=p.corpo
+  avanza([p],fine-4,fine-2.5)
+  await foto([x-.20*k*segno,1.16*k,.33*k],-43*segno,.59,.19,40)
+  avanza([p],fine-2.5+1/60,fine-.90)
+  await foto([x-.14*k*segno,1.39*k,.18*k],-26*segno,1.28,.22,37)
+  avanza([p],fine-.90+1/60,fine)
+  await foto([x-.02*k*segno,1.60*k,.22*k],-66*segno,.72,.07,37)
+}

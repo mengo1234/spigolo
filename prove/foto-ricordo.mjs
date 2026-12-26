@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { caricaCorpi } from '../src/persone-corpo.js'
 import { vesti } from '../src/persone-guardaroba.js'
 import { Posa } from '../src/persone-ossa.js'
-import { Corpo, AZIONI } from '../src/movimenti.js'
+import { Corpo, AZIONI, B } from '../src/movimenti.js'
 import { fotoRicordo } from '../src/foto-ricordo.js'
 const rete = globalThis.fetch
 try {
@@ -58,4 +58,15 @@ for (const prima of [true,false]) for (const fps of [20,30,60]) {
     assert(vmax<1.75)
     assert(piede<.005)
   }
+}
+
+// Subito dopo la posa i due guardano di nuovo l'altra persona.
+const amici = coppia(17)
+for (let i=0; i<90; i++) for (const [c,m] of amici) {
+  fotoRicordo(c,46 + 10 + i/90 - amici[0][0].s*3,m)
+  c.quadro(1/60,-1)
+}
+for (const [i,[c]] of amici.entries()) {
+  const lato = i ? -1 : 1
+  assert(c.T[B.gx] * lato > 0, 'gli occhi tornano al compagno')
 }

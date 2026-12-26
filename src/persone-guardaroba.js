@@ -72,7 +72,7 @@ export function vesti(tipo, seme, senza = {}) {
   if (!capi.some((x) => x.n === 'calzoni')) for (const x of capi) if (SCARPE.includes(x.n)) x.alto = 1
   if (nudo) for (const x of capi) { if (x.n === 'gambe') x.stringi = [.780, .810, -.005]; if (x.n === 'bacino') x.stringi = [.782, .756, -.013] }   // coscia e bacino si danno il cambio una volta sola
   if (nudo && !donna) for (const x of capi) if (x.n === 'bacino' || x.n === 'gambe') x.sotto = [.55, .985]
-  // sotto il casco i capelli stanno tutti dentro (niente ciocche: sulla nuca resta la rasatura dipinta): chi ha una chioma che non ci sta porta la fascetta, non il casco
+  // sotto il casco si vedono solo basette e margine della nuca: chi ha una chioma che non ci sta porta la fascetta, non il casco
   if (senza.cappello) cappello = null; if (senza.chioma !== undefined) chioma = senza.chioma; const casco = !!senza.casco && !GRANDI.includes(chioma); if (senza.casco && !casco) fascia()
   if (cappello === 'marmotta') { const i = capi.findIndex((x) => x.n.startsWith('testa')); capi.splice(i, 1); const j = capi.findIndex((x) => BARBE.includes(x.n)); j >= 0 && capi.splice(j, 1) }
   if (donna && cappello && cappello !== 'fascia' && ['corti', 'ricci', 'raccolti'].includes(chioma)) chioma = r.uno(['coda', 'lunghi', 'trecce'])   // sotto il berretto i capelli si vedono uscire
@@ -80,11 +80,12 @@ export function vesti(tipo, seme, senza = {}) {
   if (capi.some((c) => c.n === 'cappuccio') && ['lunghi', 'coda'].includes(chioma)) chioma = seme & 1 ? 'caschetto' : 'raccolti' // i capelli lunghi passerebbero dentro il cappuccio
   const testa = maestra ? 'maestro' : 'tu', taglio6 = (seme * 5 + TIPI.indexOf(tipo)) % 6
   num[1][1] = chioma === null ? r.fra(.12, .55) : 1; num[1][3] = chioma === 'corona' ? .4 : chioma === 'corti' ? (taglio6 % 5 === 0 ? .5 : .12) : .1; num[1][4] = casco ? 1 : 0; num.push([P.viso + 3, forma.donna, forma.bambino, nudo ? 1 : 0, chioma === 'corona' ? 1 : 0]) // capelli dipinti sotto le ciocche, stempiatura; e la forma della testa, per disegnare al posto giusto
+  if (chioma && casco && cappello !== 'marmotta') c('sottoCasco', P.capelli, D.ciocche, { testa, seme: taglio6 })
   if (chioma && !casco && cappello !== 'marmotta') c(chioma, P.capelli, D.ciocche, { testa, seme: taglio6 }); const lana = cappello === 'berretto' ? 'berretto' + (tipo === 'dj' ? 6 : [0, 1, 2, 3, 4, 5, 7, 9, bimbo ? 0 : 8, bimbo ? 3 : 2][(seme * 7 + TIPI.indexOf(tipo) * 3) % 10]) : cappello === 'fascia' ? 'fascia' + (tipo === 'anni80' ? 3 : seme % 3) : ['tirolese', 'colbacco'].includes(cappello) ? cappello + (tipo === 'leopardo' ? 2 : seme % (cappello === 'colbacco' ? 2 : 3)) : cappello === 'corna' ? 'corna0' : null // di maglia: le forme stanno in berretti.js, qui solo quale
   if (lana) { const [, a, b] = LANE[lana]; t(P.cappello, parseInt(a.slice(1), 16), .95); t(P.cappello + 1, parseInt(b.slice(1), 16), .95); c(cappello, P.cappello, D.liscio); capi.at(-1).da = 3 } // la forma leggera, solo per chi è oltre i 50 metri
   else if (cappello) c(cappello, P.cappello, cappello === 'marmotta' ? D.muso : cappello === 'colbacco' ? D.pelliccia : cappello === 'tirolese' ? D.feltro : cappello === 'corna' ? D.feltro : D.liscio)
   if (cappello && cappello !== 'fascia') for (const x of capi) if (x.n === 'coda') x.cala = 1
-  if (cappello) for (const x of capi) if (CHIOME.includes(x.n)) x.lana = lana === 'berretto8' ? 'cappellino' : cappello // i capelli restano sotto la maglia
+  if (cappello) for (const x of capi) if (CHIOME.includes(x.n)) x.lana = cappello === 'berretto' ? LANE[lana][0] : cappello // i capelli restano sotto la maglia
   { const m = tipo === 'maestro' ? 'maestro' : marcaPer(capi.some((c) => c.n === 'piumino') ? 'piumino' : 'giacca', seme * 7 + TIPI.indexOf(tipo)); num.push([P.viso + 4, (POSTI_ATLANTE.indexOf(m) + 1) / 255, (tipo === 'maestro' ? 3 : seme % 3 ? 0 : capi.some((c) => c.n === 'cappuccio') ? 2 : 1) / 255, seme * .618 % 1, 0]) } // la marca sul giaccone
   return { lana, tipo, seme, capi, forma, scala, tinte, num, bambino: bimbo, donna, eta, cappello, casco, chioma, nudo }
 }

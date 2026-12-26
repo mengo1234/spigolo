@@ -1,7 +1,7 @@
 // I disegni degli edifici, tutti nostri (nessuna immagine copiata): le trame dei muri vengono da strumenti/muri.py, qui si fanno le stanze
 // dietro ai vetri, le tende, gli intagli dei balconi, i rami d'abete, le lavagne e le scritte. E i pochi materiali che li usano:
 // uno solo ("muratura") per legni, pietre, tinte, metalli e neve, così un rifugio intero costa una manciata di disegni.
-import { nomeFinto } from './insegne.js'
+import { nomeRifugio } from './insegne.js'
 import * as THREE from 'three'
 import { aggancia } from './luce.js'
 
@@ -339,19 +339,30 @@ const gotico = (t) => {
 }
 /** Una scritta: `stile` = piena, incisa (scavata nel legno), rilievo (lettere riportate), gotica; `fondo` la tavola dietro. */
 function dipingi(k, vero, W, H, { fondo = null, colore = '#4a2d18', tavola = false, serif = false, corsivo = false, stile = 'piena', abete = false, sotto = null }) {
-  const testo = nomeFinto(vero), go = stile === 'gotica' && gotico(testo) !== testo, tipo = (f) => `${corsivo ? 'italic ' : ''}${go ? 400 : 700} ${f}px ${serif || stile === 'gotica' ? 'Georgia, "Noto Serif", serif' : '"Barlow Condensed", sans-serif'}`, T = stile === 'gotica' ? gotico(testo) : testo
+  const nome = nomeRifugio(vero)
+  const testo = nome === 'PANORAMA-HÜTTE' || nome === 'CHIOSCO-PANORAMA' ? nome.replace('-', ' - ') : nome
+  const T = stile === 'gotica' ? gotico(testo) : testo
+  const leggero = T !== testo || corsivo || (testo === 'Waldhütte' && !abete) || ['tenne', 'ZUM SEPP', 'bed & breakfast'].includes(testo)
+  const tipo = (f) => `${corsivo ? 'italic ' : ''}${leggero ? 400 : 700} ${f}px ${serif || stile === 'gotica' ? 'Georgia, "Noto Serif", serif' : '"Barlow Condensed", sans-serif'}`
   if (fondo) {
     k.save(); k.beginPath()
     if (tavola) { const a = H * 0.05, r = H * 0.24, onda = (x0, x1, y, s) => k.bezierCurveTo(x0 + (x1 - x0) * 0.3, y + s * a, x0 + (x1 - x0) * 0.7, y - s * a * 0.7, x1, y); k.moveTo(r, a); onda(r, W - r, a, 0.8); for (const [x0, l] of [[W, 1], [0, -1]]) { if (l < 0) onda(W - r, r, H - a, -0.8); const b = x0 - l * r, c = x0 - l * r * 0.55; k.quadraticCurveTo(c, l > 0 ? a : H - a, c, l > 0 ? H * 0.24 : H * 0.76); k.quadraticCurveTo(x0, l > 0 ? H * 0.3 : H * 0.7, x0 - l * 2, H / 2); k.quadraticCurveTo(x0, l > 0 ? H * 0.7 : H * 0.3, c, l > 0 ? H * 0.76 : H * 0.24); k.quadraticCurveTo(c, l > 0 ? H - a : a, b, l > 0 ? H - a : a) } k.closePath() } else k.rect(0, 0, W, H) // la tavola ha le teste sagomate a punta
     k.clip(); k.fillStyle = fondo; k.fillRect(0, 0, W, H); for (let i = 0; i < 34; i++) { k.strokeStyle = `rgba(44,26,14,${0.06 + 0.18 * caso(i * 3)})`; k.lineWidth = 0.8 + 2 * caso(i); const y = H * (i + 0.5) / 34; k.beginPath(); k.moveTo(0, y); k.bezierCurveTo(W * 0.3, y + H * 0.05 * (caso(i) - 0.5), W * 0.62, y - H * 0.06 * (caso(i + 9) - 0.5), W, y + H * 0.03 * (caso(i + 4) - 0.5)); k.stroke() }
     k.restore()
   }
-  const posto = abete ? 0.76 : 0.93, alt = sotto ? 0.62 : 1; k.font = tipo(100); const f = Math.min(W * posto / (k.measureText(T).width / 100), H * alt * 0.86), X = abete ? W * 0.59 : W / 2, Y = H * (sotto ? 0.36 : 0.53)
-  k.textAlign = 'center'; k.textBaseline = 'middle'; k.font = tipo(f)
+  // Sulle tavole più spaziate calcoliamo l'ingombro includendo l'intervallo
+  // fra le lettere. La grandezza cambia anche fra il nome e la quota.
+  const spaziatura = ({ 'ENZIANHÜTTE': .17, 'MOUNTAIN CLUB': .085, tenne: .20, 'LODGES & CHALETS': .15 })[testo] ?? 0
+  const carattere = px => {
+    k.font = tipo(px)
+    if (spaziatura && 'letterSpacing' in k) k.letterSpacing = (spaziatura * px) + 'px'
+  }
+  const posto = testo === 'Kalcher-Alm' ? 0.69 : abete ? 0.76 : 0.93, alt = sotto ? 0.62 : 1; carattere(100); const f = Math.min(W * posto / (k.measureText(T).width / 100), H * alt * 0.86), X = abete ? W * 0.59 : W / 2, Y = H * (sotto ? 0.36 : 0.53)
+  k.textAlign = 'center'; k.textBaseline = 'middle'; carattere(f)
   if (stile === 'incisa') { k.fillStyle = 'rgba(255,238,208,.55)'; k.fillText(T, X + f * 0.018, Y + f * 0.024, W * posto); k.fillStyle = 'rgba(16,8,4,.85)'; k.fillText(T, X - f * 0.01, Y - f * 0.014, W * posto) }
   if (stile === 'rilievo') for (let i = 5; i > 0; i--) { k.fillStyle = 'rgba(14,9,6,.55)'; k.fillText(T, X + f * 0.008 * i, Y + f * 0.011 * i, W * posto) }
   k.fillStyle = colore; k.fillText(T, X, Y, W * posto)
-  if (sotto) { k.font = tipo(f * 0.46); k.fillText(stile === 'gotica' ? gotico(sotto) : sotto, X, H * 0.8, W * posto) }
+  if (sotto) { carattere(f * 0.46); k.fillText(stile === 'gotica' ? gotico(sotto) : sotto, X, H * 0.8, W * posto) }
   if (abete) { k.fillStyle = '#1f6b3a'; const a = W * 0.11; for (const [dy, l] of [[0, 0.22], [0.2, 0.32], [0.4, 0.42]]) { k.beginPath(); k.moveTo(a, H * (0.08 + dy)); k.lineTo(a + H * l, H * (0.44 + dy)); k.lineTo(a - H * l, H * (0.44 + dy)); k.fill() } k.fillStyle = '#5a3a20'; k.fillRect(a - H * 0.04, H * 0.84, H * 0.08, H * 0.13) }
 }
 /** Da [testo, larghezza, matrice, opzioni] a una maglia sola. */
