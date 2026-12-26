@@ -40,7 +40,7 @@ export function cinghiaChiusa(C, A, B, ra, rb, va, larghezza, colore, assi) {
   function striscia(curve) {
     const pos = [], percorso = [], ind = []
     for (let f = 0; f < 4; f++) {
-      if (piccolo && curve && f === 2) continue // fondo coperto dalla gola
+      if (piccolo && curve && f !== 0) continue // solo il dorso affiora fra le flange
       let ultimo = -1
       for (let i = 1; i < sez.length; i++) {
         const arco = i !== 1 && i !== n + 2

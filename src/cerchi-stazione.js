@@ -12,7 +12,6 @@ export function disco(r, mozzo, spessore, n, lati) {
     })
   }
   const esterno = anello(0, r, r, 0, lati)
-  const interno = anello(0, mozzo, mozzo, 0, 8)
   const fori = []
   for (let i = 0; i < n; i++) {
     const centro = (r + mozzo) / 2
@@ -20,12 +19,12 @@ export function disco(r, mozzo, spessore, n, lati) {
     fori.push(anello(centro, u, v, i * TAU / n, 6))
   }
   const pos = [], ind = [], lontano = []
-  const punti = [...esterno, ...interno, ...fori.flat()], m = punti.length, h = spessore / 2
-  // I piani stampati coprono solo le facce. Su bordo e perno si inseriscono
-  // nella gola del cerchio e sul mozzo, senza calotte nascoste.
+  const punti = [...esterno, ...fori.flat()], m = punti.length, h = spessore / 2
+  // La lamiera continua sotto il mozzo. Evitiamo una foratura interna
+  // coperta dal perno, mantenendo invece tutti i fori di alleggerimento.
   for (const y of [-h, h]) for (const v of punti) pos.push(v.x, y, v.y)
   function piani(uscita, ritagli) {
-    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(esterno, [interno, ...ritagli]))
+    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(esterno, ritagli))
       uscita.push(a, b, c, m + c, m + b, m + a)
   }
   piani(ind, fori)
@@ -50,18 +49,18 @@ export function disco(r, mozzo, spessore, n, lati) {
 export function riscontro(r, y) {
   // Una tacca di controllo sul bordo e sul dado. Restano allineate
   // durante la rotazione e si tolgono col primo cambio di dettaglio.
-  const g = new THREE.BoxGeometry(r * .17, .003, .014)
+  const g = new THREE.PlaneGeometry(r * .17, .014).rotateX(Math.PI / 2)
   g.userData.fine = true
   return [g, 0xf1ae2f, r * .19, y]
 }
 
-// A distanza il profilo resta identico, ma si saltano quattro meridiani
-// dei sedici. Le superfici accostate usano tutte la stessa successione.
+// A distanza restano dodici meridiani. Le superfici accostate
+// usano tutte la stessa successione senza spostare i vertici.
 export function corona(g) {
-  const passo = g.parameters.points.length
+  const passo = g.parameters.points.length, n = g.parameters.segments
   const ind = g.userData.lontano = []
-  for (let i = 0; i < 16;) {
-    const j = i + (i % 4 === 1 ? 2 : 1)
+  for (let i = 0; i < n;) {
+    const j = i + (i % (n === 14 ? 7 : 4) === 1 ? 2 : 1)
     for (let k = 0; k < passo - 1; k++) {
       const a = i * passo + k, b = j * passo + k
       ind.push(a, b, a + 1, b + 1, a + 1, b)
@@ -72,7 +71,7 @@ export function corona(g) {
 }
 
 // Dente rastremato con gioco sul fondo della gola della ruota opposta.
-// Conserva le dodici facce del blocco precedente.
+// La faccia posteriore resta interamente all'interno della corona.
 export function dente(m, spessore) {
   const g = new THREE.BoxGeometry(1, .085, 1)
   const p = g.attributes.position
@@ -81,6 +80,55 @@ export function dente(m, spessore) {
     p.setX(i, m * (punta ? .64 : -1))
     p.setZ(i, p.getZ(i) * m * (punta ? .99 : 1.87) * spessore)
   }
+  incassato(g, true) // il gruppo 1 della scatola è la faccia −x
   g.computeVertexNormals()
+  return g
+}
+
+// Testate coperte dal mozzo o dalla staffa. Si toglie solo il fondello
+// incassato, senza ridurre il numero di lati della testa in vista.
+export function incassato(g, sopra) {
+  const { start, count } = g.groups[sopra ? 1 : 2]
+  const ind = g.index.array
+  g.setIndex([...ind.subarray(0, start), ...ind.subarray(start + count)])
+  g.clearGroups()
+  return g
+}
+
+// Le due facce piane delle pulegge piccole arrivano sotto l'asse.
+// Un ventaglio per lato mantiene tutti i meridiani della gola.
+export function puleggina(r) {
+  const n = 10
+  // La sede a V tocca la cinghia a ±11 mm dall'asse mediano. La sua
+  // larghezza interna è 20,8 mm, quella esterna 26 mm.
+  const p = [[0, -.022], [r + .012, -.022], [r - .012, 0], [r + .012, .022], [0, .022]]
+  const g = new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), n)
+  const ind = []
+  for (let i = 0; i < n; i++) {
+    const a = i * p.length, b = a + p.length
+    ind.push(b + 1, a + 1, a)
+    for (let k = 1; k < p.length - 2; k++) ind.push(a + k, b + k, a + k + 1, b + k + 1, a + k + 1, b + k)
+    ind.push(a + 3, b + 3, a + 4)
+  }
+  g.setIndex(ind)
+  return g
+}
+
+// Le guide piegate hanno sei suddivisioni per gomito. Sulle tubazioni
+// di pochi centimetri bastano tre corde, con i medesimi punti di tangenza
+// e le normali originali. Rettifili e sezioni trasversali rimangono interi.
+export function piega(g, lati) {
+  const passo = lati + 1, n = g.attributes.position.count / passo
+  if (!Number.isInteger(n) || (n - 2) % 7) return g
+  const ind = []
+  for (let i = 0; i < n - 1;) {
+    const j = i + (i % 7 ? 2 : 1)
+    for (let k = 0; k < lati; k++) {
+      const a = i * passo + k, b = j * passo + k
+      ind.push(a, a + 1, b, b, a + 1, b + 1)
+    }
+    i = j
+  }
+  g.setIndex(ind)
   return g
 }

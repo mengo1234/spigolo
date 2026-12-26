@@ -10,6 +10,28 @@ const ctx = new Proxy({ measureText: () => ({ width: 200 }), createLinearGradien
 globalThis.document = { fonts: { load: () => new Promise(() => {}) }, createElement: () => ({ getContext: () => ctx }) }
 
 const origine = new THREE.Vector3(), direzione = new THREE.Vector3(), r = new THREE.Raycaster()
+// Nella maglia dei giranti i due intervalli dell'indice sono alternativi.
+// La passata più pesante deve rientrare nel budget. Entrambi gli intervalli
+// devono restare integri, disgiunti e puntare a vertici esistenti.
+function massimoIndici(g, nome) {
+  const totale = g.index?.count ?? g.attributes.position.count
+  if (!g.userData.magri) return totale
+  const [inizio, riserva] = g.userData.magri
+  const fine = (lista) => {
+    let misura = Infinity, fine = 0
+    for (const [m, n] of lista) {
+      assert.ok(m >= 0 && m <= misura && n > fine && n % 3 === 0, nome + ' soglia di dettaglio')
+      misura = m; fine = n
+    }
+    assert.ok(fine > 0)
+    return fine
+  }
+  const vicini = fine(g.userData.gradini), lontani = fine(riserva)
+  assert.equal(vicini, inizio, nome + ' intervalli adiacenti')
+  assert.equal(inizio + lontani, totale, nome + ' capienza totale della maglia')
+  assert.ok(g.index.array.every(i => i < g.attributes.position.count), nome + ' indici validi')
+  return Math.max(vicini, lontani)
+}
 function misura(G, nome, limite) {
   G.updateMatrixWorld()
   let triangoli = 0
@@ -17,7 +39,7 @@ function misura(G, nome, limite) {
     if (!m.isMesh || !m.material.colorWrite) return
     const g = m.geometry
     for (const a of Object.values(g.attributes)) assert.ok(a.array.every(Number.isFinite), nome + ' attributi finiti')
-    triangoli += (g.index?.count ?? g.attributes.position.count) / 3
+    triangoli += massimoIndici(g, nome) / 3
   })
   assert.ok(triangoli > 0 && triangoli <= limite, nome + ' triangoli ' + triangoli)
   console.log(nome, triangoli, 'triangoli incluse le minuterie')
