@@ -39,7 +39,9 @@ export function guscioPista(B,J,C,i,lod,griglia,quadro,zona,uv) {
   const f=J.piedi[i], lato=i?-1:1, tavola=!!C.tavola, profilo=tavola?morbido:rigido
   const tagli=stazioni[lod], sezione=sezioni[lod], n=(sezione.length-1)*2
   const base=f.sci ? -93 : -130, gomma=tavola?4:1
-  const lucido=z=>z===zona(gomma)?0:tavola?0:.62
+  // Sotto .5 il materiale di folla conserva la ruvidità assegnata.
+  // I pannelli in TPU diffondono la luce più della vernice degli sci.
+  const lucido=z=>tavola||z===zona(gomma)?0:z===zona(0)?.43:.46
   const suola=B.I.length
   griglia(B,tagli.length+1,n,(k,j,p)=>{
     const r=tagli[Math.min(tagli.length-1,Math.max(0,k-1))]
