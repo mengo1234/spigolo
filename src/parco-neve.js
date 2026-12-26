@@ -1,5 +1,6 @@
 // La neve lavorata dello snowpark: trampolini tirati dal gatto (corduroy, ciglio dipinto, muro tagliato a pala), box con piano di plastica e filetti d'acciaio, tubi, porta d'ingresso.
 // Le misure sono quelle della fisica (sorprese.js le importa da qui): quello che si vede è quello su cui si scia.
+import { guidaTonda, culle, pianoBox, bordoBox, montanti } from './guide-parco.js'
 import { caso, targa } from './banco.js'
 import { T, arcoGonfiabile, bandiera, bandierine, dipinto, fiamma, font, riga, stampaVela } from './archi.js'
 import { sponsorParco, velaMarca } from './stampe-marche.js'
@@ -57,23 +58,23 @@ export function zolla(B, x, y, z, r, seme = 0, schiaccia = 0.72) { const n = B.g
 
 /** Il box (o il tubo): si sale dalla neve a z = −PIANO/2, si scivola verso +z. */
 export function* boxParco(B, { tubo = false, colore = '#c4521c', indice = 0 } = {}) {
-  const G = B.grado, su = B.suolo, m = MEZZO_BOX, Q = (u) => u - PIANO / 2, passi = G > 1 ? 16 : G ? 8 : 3, lungo = (x, y, r = [0, PIANO], n = passi) => Array.from({ length: n + 1 }, (_, i) => { const u = r[0] + (r[1] - r[0]) * i / n; return [x, su(0, Q(u)) + (su(x, Q(u)) - su(0, Q(u))) + y, Q(u)] })
+  const G = B.grado, su = B.suolo, m = MEZZO_BOX, Q = (u) => u - PIANO / 2
   const bacchette = [-0.12, PIANO + 0.12]
   if (tubo) {
-    const R = 0.165, piega = (u, l) => [0.3, 0.6, 0.9, 1.2].map((a) => [0, su(0, Q(u)) + ALTO_BOX - R + 0.005 - 0.26 * (1 - Math.cos(a)) - 0.03 * a, Q(u + l * 0.26 * Math.sin(a))]), P = [...piega(0, -1).reverse(), ...lungo(0, ALTO_BOX - R + 0.005), ...piega(PIANO, 1)] /* le due teste curvano e finiscono sotto la neve */; B.con(colore, 'vernice', 0.1).tubo(P, R, 26); B.con('#ffffff', 'liscio'); const lustro = T('lustroTubo', 32, 256, (x) => { x.fillStyle = '#b9c0c6'; x.fillRect(0, 0, 32, 256); for (let k = 0; k < 70; k++) { x.fillStyle = k % 3 ? 'rgba(235,240,245,.35)' : 'rgba(60,66,74,.35)'; x.fillRect((k * 13) % 32, (k * 97) % 256, 1, 30 + (k * 17) % 70) } })
-    B.con('#ffffff', 'alluminio').griglia(8, passi, (p, q) => { const a = (p - 0.5) * 1.25, u = PIANO * q; return [Math.sin(a) * (R + 0.0015), su(0, Q(u)) + ALTO_BOX - R + 0.005 + Math.cos(a) * (R + 0.0015), Q(u)] }, { zona: lustro, rovescia: true, metri: [0.2, PIANO] }); yield // in cima la vernice è andata via a forza di lamine
-    if (G) for (let u = 0.5; u < PIANO; u += 1.25) { const y = su(0, Q(u)); B.con(colore, 'vernice', 0.3).scatola([0.09, 0.3, 0.09], [0, y + 0.02, Q(u)], null, 0.008); B.scatola([0.34, 0.012, 0.16], [0, y + 0.06, Q(u)], null, 0.003); B.con('#8f979c', 'zinco').tornio([[R + 0.003, -0.03], [R + 0.012, -0.026], [R + 0.012, 0.026], [R + 0.003, 0.03]], 20, [0, y + ALTO_BOX - R + 0.005, Q(u)], [PI / 2, 0, 0]) }
+    const lustro = T('lustroTubo', 32, 256, (x) => { x.fillStyle = '#b9c0c6'; x.fillRect(0, 0, 32, 256); for (let k = 0; k < 70; k++) { x.fillStyle = k % 3 ? 'rgba(235,240,245,.35)' : 'rgba(60,66,74,.35)'; x.fillRect((k * 13) % 32, (k * 97) % 256, 1, 30 + (k * 17) % 70) } })
+    guidaTonda(B, PIANO, ALTO_BOX, colore, lustro); yield
+    culle(B, PIANO, ALTO_BOX, colore)
     B.con('#e4eaf4', 'neve').griglia(G > 1 ? 16 : G ? 8 : 4, G > 1 ? 44 : 8, (p, q) => { const a = (p - 0.5) * 2, u = -0.3 + (PIANO + 0.6) * q, x = a * (0.62 + 0.08 * Math.sin(q * 17)); return [x, su(x, Q(u)) + 0.17 * (1 - a * a) ** 1.7 * (0.8 + 0.25 * Math.sin(q * 23 + a * 2) + (G > 1 ? 0.35 * (grana(x * 3, u * 1.7) - 0.5) : 0)) - 0.03 * a * a, Q(u)] }, { rovescia: true, uv: B.svanisce((p) => (Math.abs(p - 0.5) * 2 - 0.62) / 0.36, (p, q) => [p * 1.3, q * PIANO]) })
   } else {
     // il piano di polietilene, a lastre avvitate, fra due filetti d'acciaio lucidati dalle lamine
     const stampa = T('pianoBox', 160, 512, (x) => { x.fillStyle = '#e8e9e5'; x.fillRect(0, 0, 160, 512); x.save(); x.translate(80, 256); x.rotate(-PI / 2); x.fillStyle = '#4a2f8f'; x.font = font(104, 800, true); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('SNOWPARK', 0, 6, 440); x.restore(); x.strokeStyle = 'rgba(70,80,95,.30)'; for (let k = 0; k < 60; k++) { const a = (k * 53) % 160, b = (k * 197) % 512; x.lineWidth = 0.6 + (k % 3) * 0.5; x.beginPath(); x.moveTo(a, b); x.lineTo(a + ((k * 7) % 9) - 4, b + 60 + (k * 31) % 150); x.stroke() } })
-    for (let k = 0; k < 3; k++) { const a = PIANO / 3 * k + 0.004, b = PIANO / 3 * (k + 1) - 0.004; B.con('#ffffff', 'pvc', 0.1).griglia(4, G ? 6 : 2, (p, q) => { const x = (p - 0.5) * 2 * (m - 0.03), u = a + (b - a) * q; return [x, su(x, Q(u)) + ALTO_BOX, Q(u)] }, { zona: stampa, stampa: (p, q) => [1 - p, q], rovescia: true, metri: [1.1, 2] }); if (G > 1) for (const u of [a + 0.08, (a + b) / 2, b - 0.08]) for (const x of [-0.48, 0, 0.48]) B.bullone(x, su(x, Q(u)) + ALTO_BOX - 0.004, Q(u), 0.010, [-PI / 2, 0, 0]) }
+    pianoBox(B, PIANO, m, ALTO_BOX, stampa)
     yield
     for (const l of [-1, 1]) {
-      const c = lungo(l * (m - 0.012), ALTO_BOX - 0.012); c.unshift([l * (m - 0.012), c[0][1] - 0.13, c[0][2] - 0.10]); c.push([l * (m - 0.012), c.at(-1)[1] - 0.13, c.at(-1)[2] + 0.10]); B.con('#c6ccd1', 'alluminio', 0.05).tubo(c, 0.026, 12)
-      const fianco = (a, b, zona, col) => B.con(zona ? '#ffffff' : col, zona ? 'pvc' : 'vernice', 0.3).griglia(G ? 6 : 1, 2, (p, q) => { const u = a + (b - a) * p, x = l * (m - 0.02 + 0.015 * (1 - q)); return [x, su(x, Q(u)) - 0.03 + (ALTO_BOX - 0.0) * q, Q(u)] }, { zona, stampa: (p, q) => [l > 0 ? 1 - p : p, q], rovescia: l > 0, metri: [b - a, 0.32] })
+      bordoBox(B, PIANO, m, ALTO_BOX, l)
+      const fianco = (a, b, zona, col) => B.con(zona ? '#ffffff' : col, zona ? 'pvc' : 'vernice', 0.3).griglia(G ? 6 : 1, 2, (p, q) => { const u = a + (b - a) * p, x = l * (m - 0.039 + 0.011 * (1 - q)); return [x, su(x, Q(u)) - 0.03 + (ALTO_BOX - (G > 1 ? 0.021 : 0)) * q, Q(u)] }, { zona, stampa: (p, q) => [l > 0 ? 1 - p : p, q], rovescia: l > 0, metri: [b - a, 0.32] })
       fianco(0, 1.5, null, colore); fianco(1.5, 3.0, sponsorParco(indice * 2 + (l > 0 ? 1 : 0))); fianco(3.0, 4.5, null, colore); fianco(4.5, 6, sponsorParco(indice * 2 + 3))
-      if (G) for (let u = 0; u < PIANO + 0.1; u += 1.5) { const y = su(l * m, Q(u)); B.con('#8f979c', 'zinco', 0.3).scatola([0.03, 0.34, 0.05], [l * (m + 0.004), y + 0.12, Q(Math.min(PIANO - 0.03, Math.max(0.03, u)))], null, 0.005); if (G > 1) for (const h of [0.08, 0.22]) B.bullone(l * (m + 0.02), y + h, Q(Math.min(PIANO - 0.03, Math.max(0.03, u))), 0.009, [0, l * PI / 2, 0]) }
+      montanti(B, PIANO, m, ALTO_BOX, l)
       B.con('#e4eaf4', 'neve').griglia(3, G > 1 ? 24 : 8, (p, q) => { const u = PIANO * q, w = 0.30 + 0.12 * Math.sin(q * 19 + indice) + 0.05 * Math.sin(q * 41), x = l * (m - 0.03 + w * p); return [x, su(x, Q(u)) + (0.10 + 0.05 * Math.sin(q * 13 + l)) * (1 - p) ** 1.4 - 0.012 * p, Q(u)] }, { rovescia: l > 0, uv: B.svanisce((p) => (p - 0.35) / 0.6, (p, q) => [p * 0.4, q * PIANO]) })
     }
   }
