@@ -23,7 +23,7 @@ const ROBA = {
 }
 const nota = new Map()
 /** Che roba è: 'sci4' è uno sci, 'casco7' un casco; i berretti di lana hanno nomi loro. */
-export function roba(tipo) { let r = nota.get(tipo); if (r === undefined) { const n = tipo.replace(/\d+$/, ''); r = ROBA[n] ?? (/^(palla|zaino)/.test(n) ? null : ROBA.lana); nota.set(tipo, r) } return r }
+export function roba(tipo) { let r = nota.get(tipo); if (r === undefined) { const n = tipo === 'giacca1L' ? 'giacca' : tipo.replace(/\d+$/, ''); r = ROBA[n] ?? (/^(palla|zaino)/.test(n) ? null : ROBA.lana); nota.set(tipo, r) } return r }
 
 const sposta = (x, y, z, rx = 0, ry = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, 0)).setPosition(x, y, z)
 /** Quello che sta sopra a un'altra cosa parte per conto suo: il cibo dal piatto, i bicchieri dal vassoio. */
@@ -147,7 +147,7 @@ export class Sfuse {
       this.scrivi(q); if (c.dorme) this.svegli.delete(q)
     }
     if (occhio && (this.guarda = (this.guarda ?? 0) - dt) < 0) { this.guarda = 0.4; for (const q of [...this.tutte]) { const l = Math.hypot(q.c.p[0] - occhio.x, q.c.p[2] - occhio.z), eta = this.t - q.nato; if (q.R.mobile) continue; if (l > 75 && eta > 25 || q.R.resto && eta > 90 && l > 12) { this.togli(q); continue } const f = l > 7; if (q.h && f !== q.lontano && q.h.v.maglie.some((m) => m.banda !== undefined)) { q.lontano = f; this.scrivi(q) } }
-      for (const g of this.gruppi()) if (g.smosso && g.pronto && g.calma > 60 && g.visto > 45) { g.smosso = false; for (const q of g.posate) if (!q.h && (q.h = this.cose.prendi(q.tipo))) this.cose.metti(q.h, q.m, q.pieno) } } // con calma e senza nessuno che guarda, qualcuno riapparecchia
+      for (const g of this.gruppi()) if (g.smosso && g.pronto && g.calma > 60 && g.visto > 45) { g.smosso = false; for (const q of g.posate) if (!q.h && (q.h = this.cose.prendi(q.tipo))) this.cose.apparecchia(q.h, q.m, q.pieno) } } // con calma e senza nessuno che guarda, qualcuno riapparecchia
   }
   azzera() { for (const q of [...this.tutte]) this.togli(q) }
   via() { this.azzera(); this.chiazze.togli() }

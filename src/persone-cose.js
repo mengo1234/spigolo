@@ -144,6 +144,12 @@ function modelloVicino(tipo) {
 
 export class Cose {
   constructor(scena, posti = 96) { this.scena = scena; this.posti = posti; this.vasche = new Map(); this.fini = [1, 2]; this.fermi = [] }
+  // Scelta identica all'apertura e quando si riapparecchia dopo un urto.
+  // Registriamo soltanto gli oggetti con più livelli o il modello in arrivo.
+  apparecchia(h, m, pieno = 1) {
+    if (h.v.maglie.some(q => q.banda !== undefined)) this.posa(h, m, pieno)
+    else this.metti(h, m, pieno)
+  }
   /** Gli oggetti fermi restano in posizione anche quando cambia il livello di dettaglio. */
   posa(h, m, pieno = 1) { this.metti(h, m, pieno, true); this.fermi.push({ h, m: m.clone(), pieno }) }
   guarda(cp, vicino) {

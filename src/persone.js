@@ -305,7 +305,7 @@ export class Persone {
   }
   lancia(p, q) {
     const g = p.gruppo, a = p.corpo.giro + g.angolo
-    this.nelMondo(g, VA.set(p.corpo.x, p.corpo.y, p.corpo.z))
+    this.nelMondo(g, p.corpo)
     if (this.lanciNeve.lascia(this, q.h, a, V.y)) return
     // Se tutte le istanze sono occupate resta lo spruzzo originale.
     p.corpo.posa.punto(VA, 'R_Hand', 0, 0, 0); this.nelMondo(g, VA); this.schizzi.butta(V.x, V.y, V.z, Math.sin(a) * 6, 2.6, Math.cos(a) * 6, '#f6f9fd', .045, V.y - 1.0, 2) }
