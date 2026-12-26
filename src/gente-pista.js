@@ -225,6 +225,8 @@ export class AltriSciatori {
     const onda = lato(n, this, s) + n.scarto // una curva dopo l'altra, ognuna diversa: tecnica.js
     return n.blend > 0 ? onda + (n.latoPosto - onda) * n.blend : onda
   }
+  /** Riparte da (x, z) preciso: quello che avanza dai conti sparisce un po' per volta mentre scia. */
+  resta(n, x, z) { n.ox = n.oz = 0; const q = this.dove(n, n.s); n.ox = x - q[0]; n.oz = z - q[1] }
   dove(n, s) {
     const o = n.q.qui(s, []), l = this.lat(n, s); o[0] += (o[5] ?? o[3]) * l + (n.ox || 0); o[1] -= (o[4] ?? o[2]) * l - (n.oz || 0); return o
   }
@@ -327,7 +329,7 @@ export class AltriSciatori {
       if (n.ombra !== ombra) { n.ombra = ombra; for (const o of n.maglie) o.castShadow = ombra }
       this.scie()?.segna(n, h, n.x, n.z, n.yaw, { curva: n.giu ? 0 : n.curva, frena: n.giu ? 0.7 : n.stato === 'fermo' ? 0 : n.frenata, plow: n.giu ? 0 : n.plow, tavola: n.tavola, taglia: n.bimbo ? 0.7 : 1, dist, aria: !n.g.visible || n.alto > 0 }) // la sua scia nella neve
       this.corpi.veste(n, n.stoffa ??= this.F.corporatura(n.i, n.taglia), dist, h)
-      if (!n.giu && !n.tregua && dist < (n.fai === 'seduto' && n.stato === 'fermo' ? 1.15 : 1.45) && Math.abs((d.y ?? n.y) - n.y) < 1.4 && !d.a) colpito = n
+      if (!n.giu && !n.tregua && dist < (n.fai === 'seduto' && n.stato === 'fermo' ? 1.15 : 1.45) && Math.abs((d.y ?? n.y) - n.y) < 1.7) colpito = n // anche in volo: dall'altezza dipende dove lo si prende (scontro-conti.js)
     }
     if (colpito && !(d.caduta) && colpito !== this.ultimoTorto) { this.ultimoTorto = colpito; this.dopoTorto = this.t + 6; this.torto(colpito, 'urtato') } else if (this.t > (this.dopoTorto ?? 0)) this.ultimoTorto = null
     this.corpi.fine(); return colpito
@@ -349,7 +351,7 @@ export class AltriSciatori {
       if (n.t > 2.1) { // si va: dal bordo si rientra piano sulla linea delle curve
         const posto = n.posto, s = posto?.s ?? n.s, { x, z, gruppo, classe, fuga } = n
         this.libera(n); this.parte(n, n.qi, s, n.liv); if (gruppo) gruppo.linea(n); classe?.linea()
-        const o = n.q.qui(s, []); Object.assign(n, { blend: 1, latoPosto: (x - o[0]) * o[3] - (z - o[1]) * o[2], scarto: n.linea, vc: 1, x, z, lasciato: posto, fuga })
+        const o = n.q.qui(s, []); Object.assign(n, { blend: 1, latoPosto: (x - o[0]) * o[3] - (z - o[1]) * o[2], scarto: n.linea, vc: 1, x, z, lasciato: posto, fuga }); this.resta(n, x, z)
         return
       }
     } else {
@@ -481,7 +483,7 @@ export class AltriSciatori {
     } else {
       n.giu = 0; n.protesta = 0; n.daSolo = null; n.motivoSolo = null; n.soccorso = null; n.vs = 0; n.vc = Math.min(n.vc ?? 0, 1.5); n.corpo.scale.x = 1; n.tregua = 3; if (n.classe && n.ruolo === 'allievo') { n.daYaw = null; return }
       if (n.prima) { this.fermati(n, x, z, n.yawGiu, n.prima); n.prima = null }
-      else if (n.stato === 'scia') { n.blend = 0; const [ax, az, tx, tz] = this.dove(n, n.s); n.scarto += (x - ax) * tz - (z - az) * tx; n.daYaw = n.yaw } // riparte da dove è finito, girandosi con calma
+      else if (n.stato === 'scia') { n.blend = 0; const [ax, az, tx, tz] = this.dove(n, n.s); n.scarto += (x - ax) * tz - (z - az) * tx; n.s = Math.max(1, n.s + (x - ax) * tx + (z - az) * tz); this.resta(n, x, z); n.daYaw = n.yaw } // riparte da dove è finito, girandosi con calma
       return
     }
     this.posa(n, x, z, yaw, 0.03)

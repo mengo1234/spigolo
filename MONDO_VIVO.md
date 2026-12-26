@@ -16,6 +16,7 @@ Racines diventa un gioco a mondo aperto, come i grandi giochi d'azione ma sugli 
 | `botto` | `{ x, y, z, r, forza: 0..1, tipo: 'granata', 'granataNeve' o 'botti' }`: uno scoppio; chi ha oggetti che volano o si rovesciano li muove da qui | armi |
 | `paura` | `{ x, z, r, perche }` | armi, animali |
 | `reato` | `{ tipo: 'sparo', 'ferito', 'animale' o 'rissa', x, z, gravita: 1..3 }` | armi, incontri |
+| `soccorso` | `{ x, z, male, premio, chi }`: hai dato una mano a uno a terra in pista | soccorsi-pista |
 | `ricercato` | `{ stelle: 0..5 }` | carabinieri |
 | `fumetto` | `{ n, testo }` | gente in pista, alla comparsa di una frase sopra la persona |
 | `manette` | `{}` | suoni dell’azione, al primo scatto |
