@@ -28,6 +28,7 @@ import { frenando } from './frenata.js'
 import { calma, indovina, sospendi } from './qualita.js'
 import { Fps } from './fps.js'
 import { riempiRacines, genteInPista, incontri } from './avventura.js'
+import { clac } from './stacco.js'
 import { vivi, affamato, smetti, dentro } from './sopravvivi.js'
 import { Cinema, inOnda } from './cinema.js'
 import { Palco } from './palco.js'
@@ -703,7 +704,7 @@ await Promise.race([document.fonts.load('700 40px "Barlow Condensed"'), new Prom
 await new Promise((r) => setTimeout(r, 60))
 try {
   const nuova = new Scena($('pista'), { livello: io.qualita, tacca: io.grafica?.tacca, adagio: true }); for (const _ of nuova.passi) await calma(4)
-  nuova.vaiCasa(); scena = nuova; scena.inPiedi = io; vestiti(); await calma(4)
+  nuova.vaiCasa(); scena = nuova; scena.suonoStacco = clac(suono); scena.inPiedi = io; vestiti(); await calma(4)
   if (io.grafica && io.grafica.gpu !== scena.macchina.gpu) { io.grafica = null; scena.regola.tacca = indovina(scena.macchina); scena.scegli(io.qualita ?? 'auto') } // stessa memoria, altra scheda grafica: si riparte da capo
   if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, pro, aiuto, mio, rifai, allaPartenza, incontri: azioni, get ombra() { return ombra }, LEZIONI, GARE, LIBERO, io, comandi, scelta }
   scena.suTacca = (tacca) => { io.grafica = { tacca, gpu: scena.macchina.gpu }; memoria.scrivi(io) }

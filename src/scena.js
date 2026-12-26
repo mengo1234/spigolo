@@ -17,6 +17,7 @@ import { Sciatore, posaIdeale } from './sciatore.js'
 import { limita } from './corpo.js'
 import { equilibra } from './vita.js'
 import { gira, guarda, lascia, raccorda } from './salita.js'
+import { inStacco } from './stacco.js'
 import { Anima } from './anima.js'
 import { qualita, metti, macchina, indovina, taccaDi, TACCHE, LIVELLI, Regolatore, Cronometro, calma, turno } from './qualita.js'
 import { ritaglia } from './ombre-lontane.js'
@@ -213,7 +214,7 @@ export class Scena {
     const rot = d.rotta, x = d.x, z = d.z, suolo = M.altezza(x, z), quota = d.y ?? suolo
     const p = raccorda(this, S, { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0, spazza: d.spazza ?? 0 }, dt); equilibra(this, d, p, posa, dt) // src/vita.js
     d.vesti?.(p) // armi in mano, braccio che lancia (src/azione.js)
-    const T = inTavola(this, d, p, posa, dt); if (!T) { const q = posaCaduta(posaTrick(p, posa, d.trick), d.caduta); this.tu.applica(d.ritocca?.(q, dt) ?? q) } // src/tavola-scena.js, sopravvivi.js
+    const K = inStacco(this, this.giro.stacco, p, dt), T = !K && inTavola(this, d, p, posa, dt); if (!T && !K) { const q = posaCaduta(posaTrick(p, posa, d.trick), d.caduta); this.tu.applica(d.ritocca?.(q, dt) ?? q) } // src/tavola-scena.js, sopravvivi.js
     this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); if (!T) corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick) // nella neve fresca sci e scarponi spariscono sotto
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
     if (!T) this.sbuffi(p, this.fxAp.sp, dt)

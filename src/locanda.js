@@ -124,7 +124,7 @@ export class Locanda {
   fuori() {
     const { S, scena, posto, mondo } = this, d = S.d, P = {}, s0 = Math.sin(posto.rot), c0 = Math.cos(posto.rot), X = posto.x + s0 * 2.4, Z = posto.z + c0 * 2.4, h0 = mondo.altezza(X, Z), dentro = (x, z) => { const u = (x - posto.x) * c0 - (z - posto.z) * s0, v = (x - posto.x) * s0 + (z - posto.z) * c0; return Math.abs(u) < 2.7 && v > -2.4 && v < 1.6 }
     let r = posto.rot, m = -1e9; for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, dx = Math.sin(a), dz = -Math.cos(a), x = X + dx * 9, z = Z + dz * 9; let q = mondo.piste.vicina(x, z, P).margine * 0.55 + (h0 - mondo.altezza(x, z)) * 1.2; for (const k of [3, 6, 9]) if (mondo.urto(X + dx * k, Z + dz * k) || dentro(X + dx * k, Z + dz * k)) q -= 60; for (const k of [2.5, 4.9]) if (dentro(X - dx * k, Z - dz * k) || mondo.urto(X - dx * k, Z - dz * k)) q -= 18; if (q > m) { m = q; r = a } }
-    S.giro.vai(X, Z, r); d.v = 3.2; d.immune = 3; d.affondo = 0; scena.salta = true; scena.trAp?.azzera(); this.dopo = 14; this.lasciato = posto; vivo.manda('rifugio', { nome: posto.nome, dentro: false }); this.sgombra()
+    S.giro.vai(X, Z, r); d.v = 0; S.giro.staccati(-1, () => { d.v = 3.2 }); d.immune = 4; d.affondo = 0; scena.salta = true; scena.trAp?.azzera(); this.dopo = 14; this.lasciato = posto; vivo.manda('rifugio', { nome: posto.nome, dentro: false }); this.sgombra()
   }
   /** Tutto com'era, da qualunque punto della scena. */
   sgombra() {

@@ -2,6 +2,7 @@
 // diverse), poi la cima: ci si alza e si scivola via senza stacchi, fino a quando comandi tu. Dentro ogni inquadratura la fune va alla sua
 // velocità vera: fra una e l'altra si salta avanti, con una dissolvenza. Intanto si prepara il terreno della cima (Aperto.fuochi).
 // `S` è giro.salita: { imp, s, velocita }. Con `intera: true` si fa tutta la linea (serve alle prove, che passano su ogni pilone).
+import { METTI, inStacco } from './stacco.js'
 import * as THREE from 'three'
 import { inTavolaAPiedi, siedi } from './tavola-scena.js'
 import { limita } from './corpo.js'
@@ -86,12 +87,12 @@ const A_PIEDI = 5.2 // metri che si fanno a piedi scendendo dalla cabina
 function scivola(S, dt, d) {
   const K = S.imp.tipo === 'cabinovia', prima = S.scende; S.scende += dt
   if (K && S.q < A_PIEDI) S.vs = 2.3; else if (K && S.calza === undefined) S.calza = 0
-  if (S.calza < 0.5) { S.calza += dt; S.vs = 0.5 } else S.vs = Math.min(5, S.vs + (K && S.q < A_PIEDI ? 0 : 2.4) * dt)
+  if (S.calza < METTI) { S.calza += dt; S.vs = 0.01 } else S.vs = Math.min(5, S.vs + (K && S.q < A_PIEDI ? 0 : 2.4) * dt)
   S.q += S.vs * dt; const P = S.via.a(S.q), g = S.vs * P.curva
-  if (!S.sciando && (K ? S.calza >= 0.5 : S.scende > 0.75)) S.sciando = true
+  if (!S.sciando && (K ? S.calza >= METTI : S.scende > 0.75)) S.sciando = true
   d.metti(P.x, P.z, P.rot); d.v = S.vs; d.giro = g; d.spigolo = d.piega = limita(Math.atan(S.vs * g / 9.81) * 57.3 * 1.5, -24, 24)
   if (S.imp.mia) S.s = Math.min(S.imp.L + 2.2, S.s + 1.3 * dt)
-  return prima > 0 && (K ? S.calza >= 0.5 && S.q > 8 : S.scende > 2.5) ? 'cima' : null
+  return prima > 0 && (K ? S.calza >= METTI && S.q > 7 : S.scende > 2.5) ? 'cima' : null
 }
 /** Il pendolo: beccheggio b (avanti-indietro) e rollio r, spinti da accelerazione, piloni e refoli di vento. */
 function dondola(S, dt) {
@@ -222,7 +223,10 @@ function scatto(S, L, fermo) {
 
 /** Il passo negli scarponi, con gli sci in spalla; `S.calza` li rimette a terra e ai piedi. */
 const DA = new THREE.Vector3(), QA = new THREE.Quaternion(), T = new THREE.Vector3(), G = new THREE.Quaternion(), I = new THREE.Quaternion(), IN_SPALLA = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.3, 0.06, 0))
-export function dallaCabina(scena, posaIdeale, S, k) { if (!inTavolaAPiedi(scena, S, posaIdeale(0), k)) cammina(scena.tu, posaIdeale, S, k) }
+export function dallaCabina(scena, posaIdeale, S, k) {
+  if (S.calza > 0) { const u = Math.max(0, 1 - S.calza / METTI), K = (S.rimette ??= { verso: -1, u: 1, entra: 1, colpi: [], riposo: null }); for (const [i, q] of [[0, 0.11], [1, 0.35]]) if (K.u > q && u <= q) K.colpi.push(i); K.u = u; inStacco(scena, K, null, 0); return } // si rimettono gli sci: src/stacco.js
+  if (!inTavolaAPiedi(scena, S, posaIdeale(0), k)) cammina(scena.tu, posaIdeale, S, k)
+}
 function cammina(tu, posaIdeale, S, k) {
   const c = smooth(0, 0.42, S.calza ?? 0), fase = S.q / 1.5 * 2 * Math.PI, va = (1 - c) * k, passo = [0, 1].map((i) => Math.sin(fase + i * Math.PI)), su = [0, 1].map((i) => Math.max(0, Math.cos(fase + i * Math.PI))), B = posaIdeale(0).braccia, m = (a, b) => a.map((q, j) => q + (b[j] - q) * (1 - c))
   tu.applica({ ...posaIdeale(0), scalzo: 1 - c, sede: { w: 1 - k, ...SEDE_CABINA }, piega: 98 - 74 * k + 10 * c, bustoAvanti: -3 + 13 * k + 14 * c, base: 1 - 0.35 * va, rotta: 0, spigolo: 0, giroSpalle: 5 * passo[0] * va, passi: passo.map((q) => 0.3 * q * va + 0.16 * (1 - k)), alzaS: 0.13 * su[0] * va, alzaD: 0.13 * su[1] * va,

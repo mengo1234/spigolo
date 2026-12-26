@@ -3,6 +3,7 @@ import { calma } from './qualita.js'
 import { Discesa, raccoltoDa, spigoloDa } from './fisica.js'
 import { limita } from './corpo.js'
 import { avanza, imbarca, uscita } from './salita.js'
+import { Stacco } from './stacco.js'
 import { equilibrio, aTerra, cadi } from './caduta.js'
 import { TINTA } from './aperto.js'
 import { sogliaUrto } from './aiuto.js'
@@ -108,12 +109,15 @@ export class Giro {
   /** Dove si comincia scegliendo un impianto dalla cartina: alla fine della sua via d'uscita, già sulla pista. */
   uscita(imp) { const V = uscita(imp), { x, z, rot } = V.a(V.L); return [x, z, rot] }
 
-  sali(imp) { this.salita = imbarca(imp); return 'sali' }
+  sali(imp) { this.stacco = null; this.salita = imbarca(imp); return 'sali' }
 
-  parti(imp) { this.salita = null; this.d.metti(...this.uscita(imp)); this.riposo = 2; this.arrivato = imp }
+  /** Via gli sci (1) o di nuovo ai piedi (-1), poi `fine`: src/stacco.js. */
+  staccati(verso, fine) { if (this.stacco || this.d.caduta || this.d.aria) return false; this.d.trick = null; this.d.uovo = 0; this.stacco = new Stacco(verso, fine); return true }
+
+  parti(imp) { this.salita = this.stacco = null; this.d.metti(...this.uscita(imp)); this.riposo = 2; this.arrivato = imp }
 
   /** Dalla cartina: dritto a un punto, per esempio la partenza di una gara. */
-  vai(x, z, rotta) { this.salita = null; this.d.metti(x, z, rotta); this.d.caduta = null; this.riposo = 2 }
+  vai(x, z, rotta) { this.salita = this.stacco = null; this.d.metti(x, z, rotta); this.d.caduta = null; this.riposo = 2 }
 
   passo(m, dt) {
     const S = this.salita
@@ -121,8 +125,9 @@ export class Giro {
       if (avanza(S, dt, this.d, this.M)) { this.salita = null; this.d.via = S.via; S.via.qui = 0; this.riposo = 2; this.arrivato = S.imp; return 'cima' } // src/salita.js: ci porta già in movimento sulla neve
       return null
     }
+    const K = this.stacco; if (K) { this.d.immune = Math.max(this.d.immune ?? 0, 0.6); if (!K.passo(dt, this.d)) return null; this.stacco = null; return K.fine?.() ?? null }
     this.d.passo(m, dt); this.riposo -= dt
-    if (this.riposo < 0 && !this.d.aria) for (const imp of this.M.impianti) if (Math.hypot(this.d.x - imp.valle[0], this.d.z - imp.valle[1]) < 13) return this.sali(imp)
+    if (this.riposo < 0 && !this.d.aria) for (const imp of this.M.impianti) if (Math.hypot(this.d.x - imp.valle[0], this.d.z - imp.valle[1]) < 13) { if (imp.tipo === 'cabinovia' && this.staccati(1, () => this.sali(imp))) return null; return this.sali(imp) } // in cabina gli sci si portano in mano
     return null
   }
 

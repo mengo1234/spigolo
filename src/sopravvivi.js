@@ -85,7 +85,7 @@ class Vita {
     const [p, D] = banco.vicino(d.x, d.z); if (p && banco.qui === p && !d.caduta && !d.aria) {
       const vuole = this.cerca || fiato.energia < 0.5; if (locanda.lasciato === p && locanda.dopo > 0 && !(D > 25)) { if (D > 14) locanda.dopo = Math.min(locanda.dopo, 1) } else {
         if (D < (fiato.energia < RISERVA ? 30 : 17) && vuole) { const a = Math.atan2(p.tu[0] - d.x, d.z - p.tu[1]) - (d.corsa ?? d.rotta), w = Math.atan2(Math.sin(a), Math.cos(a)); svolta(d, Math.max(-1.6, Math.min(1.6, w)) * dt * 1.7); d.v += (Math.min(d.v, 2.4 + D * 0.32) - d.v) * (1 - Math.exp(-dt * 3)) }
-        if (D < (vuole ? 5 : 3) && d.v < (vuole ? 6 : 3.4)) { locanda.entra({ S, A, scena: this.scena, io: this.io, posto: p }); return }
+        if (D < (vuole ? 5 : 3) && d.v < (vuole ? 6 : 3.4)) { const va = () => { if (!locanda.attiva) locanda.entra({ S, A, scena: this.scena, io: this.io, posto: p }) }; if (!S.giro.stacco && !S.giro.staccati(1, va)) va(); return } // sci in spalla, poi dentro
       }
     }
     // finita: quello che c'è nello zaino si mangia da solo; se non c'è niente, il tempo per un ultimo tentativo e poi la notte

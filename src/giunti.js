@@ -32,7 +32,7 @@ for(int i=0;i<4;i++){
   float wa=pesoDi(uQuali[i].x), wb=pesoDi(uQuali[i].y), k=smoothstep(.55,.95,wa+wb); if(wa<.002) continue;
   vec3 a=uSnodi[i*3], c=uSnodi[i*3+1], b=uSnodi[i*3+2], p=(bindMatrix*vec4(riposo_,1.)).xyz; mat4 A=getBoneMatrix(uQuali[i].x);
   if(i<2){ vec3 x; float g=torce(p,i,x); if(abs(g)>.001){ vec3 t=a+attorno(p-a,x,g); transformed+=mat3(bindMatrixInverse)*(mat3(A)*(t-p))*wa; p=t; } } // solo la parte di stoffa che segue il braccio
-  if(k<.001||wb<.002) continue;
+  k*=smoothstep(0.,.1,wb/(wa+wb)); if(k<.001) continue; // entra piano: se no la stoffa fa i denti
   mat4 B=getBoneMatrix(uQuali[i].y); float s=length(A[0].xyz);
   vec4 qa=qDa(mat3(A[0].xyz,A[1].xyz,A[2].xyz)/s), qb=qDa(mat3(B[0].xyz,B[1].xyz,B[2].xyz)/s); if(dot(qa,qb)<0.) qb=-qb;
   float w=wb/(wa+wb); w=mix(w,smoothstep(.08,.92,w),.7); vec4 q=normalize(mix(qa,qb,w));
