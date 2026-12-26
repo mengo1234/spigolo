@@ -357,6 +357,7 @@ export function misureTeste(lod = 0) {
 // ───────── Il corpo
 const BUSTO = [[0, 0.188, 0.142], [0.14, 0.182, 0.136], [0.33, 0.162, 0.118], [0.52, 0.164, 0.12], [0.72, 0.19, 0.128], [0.84, 0.196, 0.118], [0.92, 0.15, 0.098], [0.97, 0.094, 0.082], [1, 0.07, 0.07]]
 const MANICA = [[0, 0.03, 0.035], [0.07, 0.07, 0.076], [0.16, 0.078, 0.082], [0.34, 0.066, 0.069], [0.52, 0.058, 0.061], [0.62, 0.062, 0.064], [0.86, 0.049, 0.051], [1, 0.045, 0.047]]
+import { bacino } from './bacino-sagome.js'
 import { pantalone } from './pantaloni-sagome.js'
 /** Gli anelli del busto: orlo, pancia, fascia a punta sul petto, carré col filetto. Fissi: li colora la fantasia. */
 function tagliBusto(lod) {
@@ -495,8 +496,7 @@ const testeImbarco = [PARTE.viso, PARTE.capelli, PARTE.berretto, PARTE.casco, PA
 function figura(B, J, C, lod) {
   appoggiaAste(J)
   busto(B, J, C, lod)
-  const bac = [-0.14, -0.08, 0, 0.07].map((d) => J.anca.clone().addScaledVector(J.su, d))
-  tubo(B, { tagli: [0, 1 / 3, 2 / 3, 1], lati: [12, 8, 4][lod], centro: (t) => { const k = Math.min(2, t * 3 | 0); return bac[k].clone().lerp(bac[k + 1], t * 3 - k) }, assi: J.assB.clone().add(V(0, 0.001, 0)), raggi: (t) => { const [a, b] = tab([[0, 0.05, 0.04], [0.33, 0.125, 0.09], [0.66, 0.152, 0.112], [1, 0.14, 0.11]], t), k = C.largo; return [a * k, b * k] }, zona: Z('gamba') })
+  bacino(B, J, C, lod, griglia, Z('gamba'), (k, j) => uvQ(Q.gamba, .12 + .10 * Math.abs(Math.sin(j)), .93), { rx: BUSTO[0][1] * C.largo * (C.donna ? 0.94 : 1), rz: BUSTO[0][2] * C.largo, giu: J.seduto ? 0.01 : C.largo > 1 ? 0.11 : 0.06 })
   for (const i of [0, 1]) { gamba(B, J, C, i, lod); braccio(B, J, C, i, lod); scarpa(B, J, C, i, lod) }
   testaCompleta(B, J, C, lod)
   if (C.zaino && !J.senzaZaino) zaino(B, J, C, lod)
