@@ -8,7 +8,7 @@ import { Zolle } from './zolle.js'
 import { Impronta } from './impronta.js'
 
 const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
-const tra = (a, b) => a + (b - a) * Math.random()
+const tra = (a, b) => a + (b - a) * Math.random(), taglia = (a, b) => a + (b - a) * Math.random() ** 3.2 /* la neve che si rompe: tante briciole, pochi pezzi grossi */
 /** Quante particelle questo fotogramma, dato il ritmo al secondo (le frazioni escono a caso). */
 let quota = 1 // secondo il livello di qualità
 const quante = (ritmo, dt) => Math.floor(ritmo * quota * dt + Math.random())
@@ -18,12 +18,12 @@ export class Effetti {
     this.mondo = mondo
     this.sp = new Spruzzi(scena, sole); this.tr = new Tracce(scena, mondo, sole)
     if (mondo.matNeve) { const p = {}; this.solchi = new Solchi(scena, mondo.matNeve, (x, z) => this.tr.quota(x, z), (x, z) => mondo.piste.vicina(x, z, p).margine); this.impronta = new Impronta(scena, mondo.matNeve, this.solchi.quota, this.solchi.margine) } // la neve spostata davvero, solo nel mondo aperto
-    this.zolle = new Zolle(scena, (x, z) => this.tr.quota(x, z), 170)
+    this.zolle = new Zolle(scena, (x, z) => this.tr.quota(x, z), 460, { sp: this.sp })
     this.aria = 0; this.giu = false; this.botta = 0; this.colpo = 0
   }
 
   /** Quante particelle e quanto a lungo restano le tracce, secondo il livello di qualità. */
-  quanto(particelle, tracce) { quota = particelle; this.sp.tetto(particelle); this.tr.lunga(tracce * 2.3); this.solchi?.lunga(tracce * 0.38); this.zolle.lunga(130 * particelle); this.impronta?.lunga(28 + 30 * particelle) }
+  quanto(particelle, tracce) { quota = particelle; this.sp.tetto(particelle); this.tr.lunga(tracce * 2.3); this.solchi?.lunga(tracce * 0.38); this.zolle.lunga(340 * particelle); this.impronta?.lunga(28 + 30 * particelle) }
 
   /** La matita si alza: traccia e canale finiscono qui. */
   alza(aperta = false) { this.tr.azzera(); this.solchi?.azzera(aperta) }
@@ -69,7 +69,7 @@ export class Effetti {
     if (!d.aria) {
       const der = Math.max(Math.abs(d.derapata ?? 0), d.attrezzo === 'tavola' ? Math.abs(Math.sin(d.rotta - corsa)) : 0), e = limita(Math.abs(d.spigolo) / 55, 0, 1), l = Math.sign(d.spigolo) || 1
       const q = d.caduta ? 1.6 * liscio(1.5, 8, v) : (liscio(0.25, 0.8, der) * liscio(3, 11, v) + 0.45 * liscio(0.7, 1, e) * liscio(9, 17, v)) * (1 - 0.7 * gelo)
-      for (let i = quante(26 * q, dt); i > 0; i--) { const t = tra(-0.8, 0.8), s = v * (d.caduta ? tra(0.3, 1) : der > 0.25 ? tra(0.6, 1.15) : tra(0.35, 0.7)), f = der > 0.25 || d.caduta ? tra(-1.2, 1.2) : -l * tra(1, 3.4); Z.lancia(p.x - cz * t * 0.6 + cx * 0.3, p.y + 0.06, p.z + cx * t * 0.6 + cz * 0.3, cx * s - cz * f, tra(0.5, 2.6), cz * s + cx * f, tra(0.018, 0.05 + 0.045 * fr), 8) }
+      for (let i = quante(62 * q, dt); i > 0; i--) { const t = tra(-0.8, 0.8), s = v * (d.caduta ? tra(0.15, 1.05) : der > 0.25 ? tra(0.45, 1.15) : tra(0.35, 0.75)), f = der > 0.25 || d.caduta ? tra(-1, 1) * tra(0.6, 2.8) : -l * tra(0.8, 3.6), u = v * dt * Math.random(), r = taglia(0.007, 0.045 + 0.05 * fr); Z.lancia(p.x - cz * t * 0.6 + cx * (0.3 - u), p.y + 0.06, p.z + cx * t * 0.6 + cz * (0.3 - u), cx * s - cz * f, tra(0.4, 1.4) + 2.2 * Math.random() ** 2, cz * s + cx * f, r, 8) }
     }
     Z.aggiorna(dt, fr); this.impronta?.aggiorna()
   }
@@ -84,12 +84,13 @@ export class Effetti {
   tonfo(T, p, cx, cz, v) {
     const m = T.soffice, k = limita(T.vn / 9, 0.12, 1.25), sp = this.sp, q = Math.min(1.1, quota), giro = (f) => { const a = Math.random() * 6.283; f(Math.cos(a), Math.sin(a)) }
     // in pista: una corona rasoterra di grumi, corta e secca
-    for (let i = (1 - m) * 30 * k * q; i > 0; i--) giro((c, s) => { const r = tra(1.2, 4.6) * k; this.zolle.lancia(p.x + c * 0.35, p.y + 0.05, p.z + s * 0.35, cx * v * tra(0.35, 0.8) + c * r, tra(0.6, 2.6) * k, cz * v * tra(0.35, 0.8) + s * r, tra(0.016, 0.042), 7) })
+    for (let i = (1 - m) * 64 * k * q; i > 0; i--) giro((c, s) => { const r = tra(1.2, 4.6) * k; this.zolle.lancia(p.x + c * 0.35, p.y + 0.05, p.z + s * 0.35, cx * v * tra(0.35, 0.8) + c * r, tra(0.6, 2.6) * k, cz * v * tra(0.35, 0.8) + s * r, taglia(0.007, 0.046), 7) })
     for (let i = (1 - m) * 16 * k * q; i > 0; i--) giro((c, s) => { const r = tra(2, 4.6) * k; sp.lancia(p.x + c * 0.3, p.y + 0.08, p.z + s * 0.3, cx * v * 0.4 + c * r, tra(0.1, 0.5), cz * v * 0.4 + s * r, 0.12, NUVOLA, p.y - 0.03, 0.8) })
     if (m < 0.1) return this.rami(p, 4 + 3 * k, 0.5 * k)
     // nella farina: la corona di zolle grosse che si aprono e rotolano giù dagli orli, e la colonna
     const f = Math.min(1, T.fondo)
-    for (let i = m * 26 * k * q; i > 0; i--) giro((c, s) => { const r = tra(0.8, 3.2) * (0.5 + 0.5 * k); this.zolle.lancia(p.x + c * tra(0.4, 0.8), p.y + tra(0, 0.25), p.z + s * tra(0.4, 0.8), cx * v * tra(0.2, 0.6) + c * r, tra(1.4, 4.4) * k, cz * v * tra(0.2, 0.6) + s * r, tra(0.02, 0.075) * (0.6 + 0.5 * f), 11) })
+    for (let i = m * 60 * k * q; i > 0; i--) giro((c, s) => { const r = tra(0.8, 3.2) * (0.5 + 0.5 * k); this.zolle.lancia(p.x + c * tra(0.4, 0.8), p.y + tra(0, 0.25), p.z + s * tra(0.4, 0.8), cx * v * tra(0.2, 0.6) + c * r, tra(1.4, 4.4) * k, cz * v * tra(0.2, 0.6) + s * r, taglia(0.01, 0.1) * (0.6 + 0.5 * f), 11) })
+    for (let i = m * 46 * k * q; i > 0; i--) giro((c, s) => { const r = tra(0.9, 2.1); this.zolle.lancia(p.x + c * r, p.y + tra(0.1, 0.5), p.z + s * r, cx * v * tra(0, 0.35) + c * 0.6, tra(-0.4, 0.9), cz * v * tra(0, 0.35) + s * 0.6, taglia(0.008, 0.07), 16) }) // le briciole che restano sparse attorno alla buca
     for (let i = m * 44 * k * q; i > 0; i--) giro((c, s) => { const alto = Math.random(), r = (0.4 + 2.6 * (1 - alto)) * (0.6 + 0.4 * k); sp.lancia(p.x + c * 0.4, p.y + 0.15, p.z + s * 0.4, cx * v * tra(0.25, 0.62) + c * r, (0.8 + 6.4 * alto * k) * (0.5 + 0.6 * f), cz * v * tra(0.25, 0.62) + s * r, tra(0.16, 0.3) * (0.7 + 0.5 * f), NUVOLA, p.y - 0.05, 0.95, tra(0.32, 0.6)) })
     for (let i = m * 110 * k * q; i > 0; i--) giro((c, s) => { const r = tra(0.5, 3.6); sp.lancia(p.x + c * 0.4, p.y + 0.2, p.z + s * 0.4, cx * v * tra(0.3, 0.8) + c * r, tra(1.5, 6) * k, cz * v * tra(0.3, 0.8) + s * r, tra(0.025, 0.075), GRANELLO, p.y - 0.15) })
     this.rami(p, 5 + 6 * k, k)
