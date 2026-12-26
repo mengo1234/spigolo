@@ -45,6 +45,8 @@ import { CorpoTavola } from './tavola-corpo.js'
 import { DIFETTI_TAVOLA } from './maestro-tavola.js'
 import { PASSI_TAVOLA, passiLeva } from './passi-leva.js'
 import './comandi.css'
+import './blocchi.css'
+import './spigolo.css' // il vestito: per ultimo
 
 const $ = (id) => document.getElementById(id)
 const ico = (nome, classe = '') => `<svg class="ico ${classe}" aria-hidden="true"><use href="#i-${nome}"/></svg>`
@@ -290,6 +292,7 @@ async function partenza() {
     await new Promise((r) => setTimeout(r, 30))
     if (S !== mia) return
   }
+  if (R) { sipario = 240; document.body.classList.add('sipario') } // i primi fotogrammi, dove la scheda grafica riceve tutto, si fanno dietro al caricamento
   suono.nota(1046, 0.35); schermo('sci'); if (io.ritardo && !S.demo) prova.metti(true); scritti.clear(); contaMonete(); $('lezN').textContent = S.demo ? 'Demo' : L.nome
   document.body.classList.toggle('profilo', L.tipo === 'profilo'); document.body.classList.toggle('gara', L.tipo === 'gara'); $('specchio').style.display = S.demo ? 'none' : ''
   S.m = S.fluida = null; $('punti').textContent = '0'
@@ -489,11 +492,12 @@ function scegliMeta() {
   if (corsa) { const [x, z] = corsa.punti.at(-1); G.cerca(`giu:${corsa.nome}`, [{ x, z, y: scena.ap.grezza(x, z), nome: corsa.nome.replace(/^Collegamento /, ''), figura: 'sci' }]); return }
   const p = pro.p; G.cerca(`${dove}:${Object.keys(p.piste).length}:${Object.values(p.gare).join('')}:${Object.keys(p.vie).length}:${io.stelle?.length ?? 0}`, mete(dove, { extra: S.R.extra, mondo: scena.ap, piste: G.piste, pro: p, stelle: io.stelle }))
 }
-let prima = 0
+let prima = 0, sipario = 0
 function ciclo(t) {
   requestAnimationFrame(ciclo)
   // Sugli schermi a 120 Hz si disegna a 60: la scheda grafica resta libera per leggere il corpo.
   if (t - prima < 10) return
+  if (sipario && document.body.dataset.schermo === 'sci' && (!--sipario || (sipario < 236 && scena?.guardia.libera))) { sipario = 0; document.body.classList.remove('sipario') }
   fps.passo(t)
   const dt = limita((t - prima) / 1000, 0.001, 0.1) * (S?.giro ? S.R.extra.azione.tempo : 1); prima = t // mirando il tempo va un po' più piano
   if (!scena) return
