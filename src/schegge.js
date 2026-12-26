@@ -28,8 +28,9 @@ const FORME = {
   cappello: () => ({ g: mergeGeometries([nudo(new THREE.SphereGeometry(0.115, 14, 8, 0, 6.2832, 0, 1.75).scale(1, 1.05, 1)), nudo(new THREE.TorusGeometry(0.112, 0.019, 7, 16).rotateX(Math.PI / 2).translate(0, -0.018, 0), '#d8d4ca'), nudo(new THREE.IcosahedronGeometry(0.036, 1).translate(0, 0.135, 0), '#efece4')]), mezzi: [0.11, 0.07, 0.11], due: true }),
   // i rami spezzati (src/rami-rotti.js): lunghi 1, la scala li fa grandi quanto quello che manca all'albero
   ramo: () => ({ g: ramoStaccato('ramo'), mezzi: [0.44, 0.028, 0.15], frasca: true }), ramoNudo: () => ({ g: ramoStaccato('nudo'), mezzi: [0.44, 0.022, 0.13], frasca: true }), ramoCiuffo: () => ({ g: ramoStaccato('ciuffo'), mezzi: [0.46, 0.06, 0.16], frasca: true }), stecco: () => ({ g: ramoStaccato('secco'), mezzi: [0.48, 0.02, 0.09], frasca: true }),
+  ciocco: () => ({ g: ramoStaccato('tronco'), mezzi: [0.5, 0.1, 0.1], frasca: true }), // il fusto schiacciato dal gatto (src/sotto-cingoli.js): la scala fa lunghezza e grossezza
 }
-const MATERIA = { tubo: 'plastica', asse: 'legno', lamiera: 'metallo', coccio: 'plastica', sci: 'plastica', bastone: 'metallo', cappello: 'stoffa', ramo: 'legno', ramoNudo: 'legno', ramoCiuffo: 'legno', stecco: 'legno' }, MASSA = { tubo: 0.5, asse: 1.4, lamiera: 1.1, coccio: 0.12, sci: 2.4, bastone: 0.25, cappello: 0.12, ramo: 2, ramoNudo: 1.6, ramoCiuffo: 4, stecco: 0.12 }
+const MATERIA = { tubo: 'plastica', asse: 'legno', lamiera: 'metallo', coccio: 'plastica', sci: 'plastica', bastone: 'metallo', cappello: 'stoffa', ramo: 'legno', ramoNudo: 'legno', ramoCiuffo: 'legno', stecco: 'legno', ciocco: 'legno' }, MASSA = { tubo: 0.5, asse: 1.4, lamiera: 1.1, coccio: 0.12, sci: 2.4, bastone: 0.25, cappello: 0.12, ramo: 2, ramoNudo: 1.6, ramoCiuffo: 4, stecco: 0.12, ciocco: 9 }
 
 export class Schegge {
   constructor(scena) {

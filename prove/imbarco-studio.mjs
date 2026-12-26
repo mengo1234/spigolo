@@ -3,11 +3,16 @@
 // FOTOGRAMMI=12 per una sequenza continua. STAZIONI=1 aggiunge gli edifici alla linea di prova.
 // SCAMBIO=1 segue di lato le ante della cabina mentre gli sci passano di mano.
 // PALMO=1..4 isola la presa dei quattro passeggeri in ordine di passaggio.
+// Per lo studio le vetture sono sempre piene. SQUADRA=0,2,4 cerca una vera
+// corsa vuota, in coppia o piena (sulle seggiole anche i codici 1 e 3).
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 
+const squadra = process.env.SQUADRA === undefined ? null : Number(process.env.SQUADRA)
+if (squadra !== null && (!Number.isInteger(squadra) || squadra < 0 || squadra > 4)) throw Error('SQUADRA da 0 a 4')
 const palmo = Number(process.env.PALMO ?? 0)
 if (!Number.isInteger(palmo) || palmo < 0 || palmo > 4) throw Error('PALMO da 1 a 4')
+if (palmo && squadra !== null && squadra !== 4) throw Error('Per PALMO con occupazione reale usare SQUADRA=4')
 const scambio = process.env.SCAMBIO === '1' || palmo > 0
 const [cartella = 'prove/uscite/impianti', ...nomi] = process.argv.slice(2)
 mkdirSync(cartella, { recursive: true })
@@ -27,11 +32,12 @@ try {
   // Questa pagina espone Three su entrambi i rami senza avviare il mondo né creare un renderer.
   await p.goto('http://127.0.0.1:' + (process.env.PORTA || 5410) + '/prove/marche.html?atlante')
   await p.waitForFunction('window.pronto')
-  await p.evaluate(async (conStazioni, scambio, palmo, livello, dita) => {
+  await p.evaluate(async (conStazioni, scambio, palmo, livello, dita, squadra) => {
     const { metti } = await import('/src/qualita.js')
     metti(livello)
     document.body.replaceChildren()
     const T = window.THREE
+    const chi = squadra === null ? null : await import('/src/chi-sale.js')
     const { Impianti, inStazione } = await import('/src/impianti.js')
     const { folla } = await import('/src/folla.js')
     const { apriOfficina } = await import('/src/officina.js')
@@ -73,6 +79,7 @@ try {
         punto: s => [0, s], giro: () => 0, suolo: () => 0, quota: () => inStazione(imp),
         proietta: (x, z) => [Math.max(0, Math.min(L, z)), x],
       }
+      imp.sempre = squadra === null
       impianti.monta(imp, gruppo)
       if (conStazioni) for (const capo of ['valle', 'monte']) gruppo.add(impianti.posaStazione(imp, capo))
       else if (id === 'enzian') imp.nastro = { y: 0, zN: 7.4 }
@@ -81,6 +88,11 @@ try {
       await imp.vivi.pronti
       if (cabina && imp.vivi.piedi.length !== 8) throw Error('Camminate incomplete')
       const fila = imp.vivi.gente[0], K = imp.corsa, m = new T.Matrix4()
+      let corsa = cabina ? K.n : K.n - 1
+      if (chi) {
+        while (corsa < K.n+500 && chi.equipaggio(imp,corsa) !== squadra) corsa++
+        if (chi.equipaggio(imp,corsa) !== squadra) throw Error('Squadra '+squadra+' assente su '+nome)
+      }
       let ombra = 0, colore = 0
       if (fila) {
         fila.onBeforeShadow = () => ombra++
@@ -89,7 +101,7 @@ try {
       let prima
       window.scatta = async (valle, dt, misura) => {
         const s = cabina ? (valle ? -.2 : L - 1.2) : (valle ? Math.max(.5, K.da) : Math.min(L - .5, K.a))
-        const t = K.T + K.quando(s - K.da) - (cabina ? 0 : K.ogni) + dt
+        const t = corsa * K.ogni + K.quando(s - K.da) + dt
         const x = cabina ? 3.45 : posti === 2 ? 2.5 : 3.4, mira = s + (cabina ? 1.05 : .06) * (valle ? -1 : 1)
         const bersaglio = new T.Vector3(x, cabina ? 1.1 : .97, mira)
         camera.position.copy(bersaglio).add(new T.Vector3(...(cabina ? [5.45, .68, 1.48] : posti === 2 ? [2.78, .35, 3.06] : [3.05, .56, 4.12])))
@@ -116,6 +128,24 @@ try {
         for (const o of su) for (let k = 0; k < o.count; k++) {
           o.getMatrixAt(k, m)
           if (!m.elements.every(Number.isFinite)) throw Error('Istanza non valida su ' + nome)
+        }
+        if (chi && misura) {
+          const attesa = (valle ? dt>0 : dt<0) ? squadra : 0
+          // Controlla soltanto il veicolo che attraversa la soglia d'imbarco.
+          // In curva la vettura precedente può essere ancora nell'inquadratura.
+          const alVarco = o => {
+            let n = 0
+            for (let k=0;k<o.count;k++) {
+              o.getMatrixAt(k,m)
+              if (Math.abs(m.elements[14]-s)<.055 && m.elements[12]>0) n++
+            }
+            return n
+          }
+          if (alVarco(imp.veicoli[0]) !== 1) throw Error('Vettura non individuata al passaggio')
+          const presenti = imp.gente.filter(o => alVarco(o))
+          if (presenti.length !== Number(attesa>0) || (presenti[0]?.userData.squadra ?? 0) !== attesa) {
+            throw Error('Squadra diversa dal programma alla corsa '+corsa+' a '+dt)
+          }
         }
         if (!imp.veicoli[0].count) throw Error('Manca il veicolo a ' + dt)
         if (cabina && palmo) {
@@ -171,7 +201,8 @@ try {
         if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR) throw Error('Errore WebGL su ' + nome)
         for (const q of r.info.programs) if (!gl.getProgramParameter(q.program, gl.LINK_STATUS)) throw Error('Programma non collegato su ' + nome)
         if (fila?.visible && (!ombra || !colore)) throw Error('Disegno incompleto della fila')
-        const dati = { dt, file: fila?.count, aPiedi: imp.vivi.piedi.filter(o => o.visible).length, aBordo: imp.gente.at(-1).count, triangoli: r.info.render.triangles }
+        const dati = { dt, file: fila?.count, aPiedi: imp.vivi.piedi.filter(o => o.visible).length, aBordo: imp.gente.some(o=>o.userData.squadra) ? imp.gente.reduce((n,o)=>n+o.count,0) : imp.gente.at(-1).count, triangoli: r.info.render.triangles }
+        if (chi) Object.assign(dati, {corsa, squadra})
         if (fila) {
           dati.filaVicina = !!imp.vivi.filaVicina?.o?.visible
           if (dati.filaVicina) dati.file++
@@ -197,12 +228,12 @@ try {
       }
       return { nome, attributi: fila && Object.keys(fila.geometry.attributes).length + 4, limite: gl.getParameter(gl.MAX_VERTEX_ATTRIBS) }
     }
-  }, process.env.STAZIONI === '1', scambio, palmo, process.env.LIVELLO || 'alta', process.env.DITA === '1')
+  }, process.env.STAZIONI === '1', scambio, palmo, process.env.LIVELLO || 'alta', process.env.DITA === '1', squadra)
   const fps = Number(process.env.FOTOGRAMMI || 0)
   for (const id of nomi.length ? nomi : ['blosegg', 'enzian', 'cabina']) {
     console.log(await p.evaluate(id => window.prepara(id), id))
     for (const valle of [true, false]) {
-      const nome = id + (palmo ? '-palmo' + palmo : '') + (valle ? '-valle' : '-monte')
+      const nome = id + (squadra === null ? '' : '-squadra'+squadra) + (palmo ? '-palmo' + palmo : '') + (valle ? '-valle' : '-monte')
       const confine = .001
       const pose = id === 'cabina' ? (scambio ? [5.06, 4.52, 3.64, 2.73, 2.11, 1.81, 1.49, .85] : [3.3, 1.64, .48]) : (valle ? [.83, .29] : [1.32, .51])
       const tempi = [-confine, confine, ...pose.map(t => valle ? -t : t)]
