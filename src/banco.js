@@ -193,7 +193,7 @@ export class Banco {
     }, { metri: [lungo, stretto * 2], rovescia: true })); this.con(t.colore, t.s, t.brina, t); return this
   }
   /** Il collare di neve attorno a un piede: conca scavata dal vento a ridosso, poi una spalla bassa e larga che muore nella neve attorno, con qualche zolla. */
-  cumulo(x, z, r = 0.35, alto = 0.10, dentro = 0.04, seme = x * 3.1 + z * 7.7, segni = 0, fitto = 1) {
+  cumulo(x, z, r = 0.35, alto = 0.10, dentro = 0.04, seme = x * 3.1 + z * 7.7, segni = 4 /* SUOLO: segue il pendio e resta giù se l'oggetto vola via */, fitto = 1) {
     const t = { ...this.t }; this.con('#e4eaf4', 'neve', 0, { segni }); const L = this.tondo(26 * fitto), K = [0, 0.09, 0.20, 0.34, 0.54, 0.80, 1.12], n = this.grado > 1 ? 6 * fitto : 3, y0 = this.suolo, A0 = alto * 0.8, f = (k) => Math.exp(-(((k - 0.17) / 0.36) ** 2))
     const quota = (a, k) => A0 * (0.74 + 0.26 * Math.sin(a + 2.5 + seme)) * (k < 0.17 ? 0.50 + 0.50 * Math.sin(k / 0.17 * 1.57) : f(k)) * (1 + 0.10 * Math.sin(a * 5 + seme * 5 + k * 4) * Math.sin(k * 4) + 0.06 * Math.sin(a * 9 - k * 11 + seme) * Math.min(1, k * 5)) + 0.014 * (1 - k) - 0.012 * Math.max(0, k - 0.75) * 3
     const raggio = (a) => r * 1.12 * (1 + 0.20 * Math.sin(a * 2 + seme) + 0.09 * Math.sin(a * 3 + seme * 2.3)), punto = (a, k) => { const q = dentro + (raggio(a) - dentro) * k, X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q; return [X, y0(X, Z) + quota(a, k), Z] }

@@ -97,8 +97,16 @@ const atlante = () => (atlantePronto ??= Promise.all(['tu', 'maestro'].map((n) =
 // `lucido`: −1 pelle, 0 stoffa, 1 plastica e vernice (casco, sci, scarponi), 2 lente a specchio e metallo
 export const materialeGente = new THREE.MeshStandardMaterial({ vertexColors: true, map: mappa, roughness: 0.74, side: THREE.DoubleSide })
 materialeGente.onBeforeCompile = (s) => {
-  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float lucido; varying float vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=lucido;')
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vL;')
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float lucido; varying float vL; flat varying float vBianco;')
+    .replace('#include <begin_vertex>', `#include <begin_vertex>
+      vL=lucido; vBianco=all(equal(uv,vec2(${BIANCO.join(',')}))) ? 1. : 0.;`)
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vL; flat varying float vBianco;')
+    // Come sui cartelli, il centro della pezza bianca è un segnaposto.
+    // Con derivate nulle alcuni filtri anisotropi danno pixel neri.
+    .replace('#include <map_fragment>', `
+      if (vBianco < .5) {
+        #include <map_fragment>
+      }`)
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=vL>1.5?.16:vL>.5?.34:roughnessFactor;')
     .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=vL>1.5?.75:0.;')
     .replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*(vL>1.5?.32:vL<-.5?.3:.11);\n#include <opaque_fragment>')
@@ -1055,7 +1063,7 @@ function conMosse(C, mosse, lod) {
 }
 
 /** Il sarto: chi è la persona, come si muove e di che colore è ogni pezzo, per chi la rifà con un corpo vero (src/corpi-pista.js). */
-export const sarto = { SUOLA, PARTE, PELLI, vestito, tinta, ZAINI: ZAINI_GENTE, giunti: (m) => { const p = typeof m === 'function' ? m() : m, J = scheletro(p); p.prima?.(J); p.rifinisci?.(J); return J }, mosse: (tavola, ferma) => (ferma ? (tavola ? mosseFermoTavola() : mosseFermo()) : tavola ? mosseTavola() : mosseSci()) }
+export const sarto = { SUOLA, BIANCO, PARTE, PELLI, vestito, tinta, ZAINI: ZAINI_GENTE, giunti: (m) => { const p = typeof m === 'function' ? m() : m, J = scheletro(p); p.prima?.(J); p.rifinisci?.(J); return J }, mosse: (tavola, ferma) => (ferma ? (tavola ? mosseFermoTavola() : mosseFermo()) : tavola ? mosseTavola() : mosseSci()) }
 
 let banca = null
 /** { persona(posa, i), muoviti(), animata(i, lod) } — si prepara una volta sola, la prima volta che serve. */

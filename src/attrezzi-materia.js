@@ -26,7 +26,7 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5 } = {}) {
     Object.assign(s.uniforms, U)
     s.vertexShader = sost(sost(s.vertexShader, '#include <common>', '#include <common>\nattribute vec2 strato; varying vec2 vStr; varying vec3 vO, vNo;'), '#include <begin_vertex>', '#include <begin_vertex>\nvStr=strato; vO=position; vNo=normal;')
     let f = sost(s.fragmentShader, '#include <common>', `#include <common>
-      varying vec2 vStr; varying vec3 vO, vNo; uniform sampler2D uUsura; uniform vec3 uSnodo; uniform float uNeve, uConsumo, uPieghe, uSciolta; // sciolta: quant'è bagnato, dopo che la neve si è sciolta
+      varying vec2 vStr; varying vec3 vO, vNo; uniform sampler2D uUsura; uniform vec3 uSnodo; uniform float uNeve, uConsumo, uPieghe, uSciolta; float casoG(vec3 p){ return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.5); } float grumoN(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0.,1.); return mix(mix(mix(casoG(i),casoG(i+e.yxx),f.x),mix(casoG(i+e.xyx),casoG(i+e.yyx),f.x),f.y),mix(mix(casoG(i+e.xxy),casoG(i+e.yxy),f.x),mix(casoG(i+e.xyy),casoG(i+e.yyy),f.x),f.y),f.z); } // sciolta: quant'è bagnato, dopo che la neve si è sciolta
       float gRuv=.4, gMet=0., gSma=0., gNeve=0.; vec2 gPende=vec2(0.); // pende: quanto la superficie si inclina di lato (x) e per lungo (z)`)
     f = sost(f, '#include <map_fragment>', '')
     f = sost(f, '#include <color_fragment>', `
@@ -87,7 +87,7 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5 } = {}) {
       if((cosa==8||cosa==9||cosa==4)&&uPieghe>.0){ float s=vO.y+.47*vO.z, g=exp(-pow((s-.166)/.032,2.))*(.4+.6*smoothstep(.07,-.01,vO.z))*uPieghe, f=(s+.012*sin(vO.x*55.+vO.z*30.))*265.; gPende.y+=g*.85*cos(f); base*=1.-g*.34*smoothstep(.1,1.,-sin(f)); } // la caviglia che si piega
       #ifndef LEGGERA
       if(uNeve>.01&&cosa!=2&&cosa!=3){ // la neve resta sui piani: attorno agli attacchi, sul dorso, nelle gole
-        float su=smoothstep(.35,.8,vNo.y), dove=cosa==0?(.5+.5*smoothstep(.62,.25,abs(vO.z)))*(.72+.28*smoothstep(1.,.4,q)):cosa==1?.0:.62, ch=us.g*.72+texture2D(uUsura,p*8.3).g*.28; float serve=1.-uNeve*dove*mix(.25,1.,su); if(uSnodo.z>0.){ // pressata nello snodo, nella fessura fra guscio e gambale e sotto le leve
+        float su=smoothstep(.35,.8,vNo.y), dove=cosa==0?(.5+.5*smoothstep(.62,.25,abs(vO.z)))*(.72+.28*smoothstep(1.,.4,q)):cosa==1?.0:.62, ch=us.g*.72+texture2D(uUsura,p*8.3).g*.28; float serve=1.-min(uNeve,.8)*dove*mix(.25,1.,su); if(uSnodo.z>0.){ // pressata nello snodo, nella fessura fra guscio e gambale e sotto le leve
           float rs=length(vO.yz-uSnodo.xy), fe=vO.y-(uSnodo.x-.022+.30*(uSnodo.y-vO.z)); serve-=min(.62,.25+1.1*uNeve)*max(exp(-pow((rs-.0195)/.0042,2.))*step(.03,abs(vO.x)),exp(-pow(fe/.0065,2.))*smoothstep(-.09,.0,vO.z)*.85); } gNeve=smoothstep(serve,serve+.13,ch)*step(.001,uNeve);
         if(vic>0.&&uSciolta+uNeve>.02&&su>0.){ // si scioglie: orlo bagnato attorno alle chiazze, e gocce sul resto
           float bagna=max(smoothstep(serve-.16,serve,ch)*step(.01,uNeve)*.8,uSciolta*smoothstep(.25,.6,us.g))*su*(1.-gNeve)*vic; vec2 gc=p*190., gi=floor(gc); float h1=fract(sin(dot(gi,vec2(127.1,311.7)))*43758.5453), h2=fract(h1*57.31), r=.10+.32*h2*h2; vec2 gd=fract(gc)-.5-(vec2(h2,fract(h1*91.7))-.5)*(.9-2.*r)*.9;
@@ -97,6 +97,9 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5 } = {}) {
       #else
         base=mix(base,vec3(.80,.85,.94),smoothstep(.35,.8,vNo.y)*uNeve*.45*(cosa==2||cosa==3?0.:1.));
       #endif
+      if(uNeve>.81&&cosa!=3){ // oltre 0,8: lo scarpone è affondato nella fresca, e la neve gli resta pressata addosso a grumi, su tutti i lati
+        vec3 o=vO*31.; float g1=grumoN(o), g2=grumoN(o*3.3+5.), g3=grumoN(o*9.7+9.), k=(uNeve-.8)*2.38, n=smoothstep(-.08,.1,.4*g1+.34*g2+.26*g3-(.86-(.42+.12*smoothstep(-.2,.7,vNo.y))*k)); n=max(n,.5*k*smoothstep(.35,.8,.5*g2+.5*g3));
+        base=mix(base,vec3(.80,.85,.94)*(.84+.12*g2+.1*g3),n); gRuv=mix(gRuv,.95,n); gMet*=1.-n; gSma*=1.-n; gPende*=1.-n; }
       gSma=clamp(gSma,0.,1.); diffuseColor=vec4(base,opacity);`)
     f = sost(f, '#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(gRuv,.08,1.);'); f = sost(f, '#include <metalnessmap_fragment>', 'float metalnessFactor=gMet;')
     f = sost(f, '#include <normal_fragment_maps>', `#ifndef LEGGERA

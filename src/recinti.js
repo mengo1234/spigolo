@@ -52,7 +52,7 @@ export function recinto(punti, { alto = 1.95, altezza = () => 0, colore = '#c420
       const [a, b] = inclina(x, z), y = suolo(x, z), H = alto + 0.16, su = (h) => [x + a * h, y + h, z + b * h]
       B.con(palo, 'liscio', 0.16).tubo([su(-0.35), su(H * 0.5), su(H)], B.grado ? 0.0165 : 0.024, B.grado > 1 ? 12 : 5)
       if (B.grado) { B.con('#1c1e21', 'gomma', 0.3).tubo([su(H - 0.02), su(H + 0.05)], 0.021, 10); for (const h of [0.12, alto * 0.5, alto - 0.04]) { B.con('#1c1e21', 'gomma').tubo([su(h - 0.022), su(h + 0.022)], 0.0215, 8); if (B.grado > 1) B.curvo([[su(h)[0] + 0.02, y + h - 0.01, z + b * h], [su(h)[0] + 0.045, y + h, z + b * h + 0.012], [su(h)[0] + 0.03, y + h + 0.03, z + b * h + 0.02]], 0.0045, 5, 3) } }
-      if (B.grado) { B.con('#f1f0ea', 'rifrangente', 0.1); for (const h of [0.80, 1.36]) B.tubo([su(h), su(h + 0.09)], 0.0178, 12, { tappi: false }); B.cumulo(x, z, 0.26, 0.07, 0.022) }
+      if (B.grado) { B.con('#f1f0ea', 'rifrangente', 0.1); for (const h of [alto * 0.42, alto * 0.72]) B.tubo([su(h), su(h + 0.09)], 0.0178, 12, { tappi: false }); B.cumulo(x, z, 0.26, 0.07, 0.022) }
       if (i % 6 === 5) yield
     }
     if (!B.grado) return
@@ -74,11 +74,12 @@ export function recinto(punti, { alto = 1.95, altezza = () => 0, colore = '#c420
 export function cordone(punti, { altezza = () => 0, scena } = {}) {
   const S = scorta(scena), C = centro(punti), y0 = altezza(C.x, C.z), suolo = (x, z) => altezza(C.x + x, C.z + z) - y0, Q = punti.map(([x, z]) => [x - C.x, z - C.z]), H = 0.98
   const nodo = (x, z) => { const [a, b] = inclina(x, z); return [x + a * H, suolo(x, z) + H, z + b * H] }
-  return S.unico({ x: C.x, z: C.z, y: y0, r: C.r, suolo, fa: function* (B) {
+  const o = S.unico({ x: C.x, z: C.z, y: y0, r: C.r, suolo, fa: function* (B) {
     for (const [x, z] of Q) {
       const [a, b] = inclina(x, z), y = suolo(x, z), su = (h) => [x + a * h, y + h, z + b * h]
       B.con('#8b5e35', 'legno', 0.2).tubo([su(-0.3), su(0.5), su(H + 0.14)], (t) => 0.027 - 0.004 * t, B.grado > 1 ? 11 : 5); if (B.grado) { B.con('#d9a21c', 'corda'); for (const k of [-1, 0, 1]) B.tubo(Array.from({ length: 9 }, (_, i) => { const g = i / 8 * 6.283, p = su(H + k * 0.012); return [p[0] + Math.cos(g) * 0.03, p[1], p[2] + Math.sin(g) * 0.03] }), 0.0065, 5, { tappi: false }); B.cumulo(x, z, 0.24, 0.07, 0.03) } else B.con('#e6ecf5', 'neve')
     } yield
     for (let i = 0; i + 1 < Q.length; i++) { bandierine(B, nodo(...Q[i]), nodo(...Q[i + 1]), { colori: i % 2 ? ['#d9a21c', '#1b1d20'] : ['#1b1d20', '#d9a21c'], pancia: 0.13 + 0.06 * caso(i, C.z), passo: 1.05, corda: ['#d9a21c', 0.0085] }); if (i % 3 === 2) yield }
   } })
+  o.userData.muri = [{ p: Q, tipo: 'corda', alto: 1.05 }]; return o // barriere.js
 }

@@ -32,7 +32,7 @@ export class Schegge {
   constructor(scena) {
     this.tipi = {}; this.svegli = new Set()
     for (const [nome, fa] of Object.entries(FORME)) { const { g, mezzi, due } = fa(), metallo = MATERIA[nome] === 'metallo', m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: nome === 'cappello' ? 0.95 : metallo ? 0.42 : nome === 'asse' ? 0.86 : 0.5, metalness: metallo ? 0.55 : 0, side: due ? THREE.DoubleSide : THREE.FrontSide }), o = new THREE.InstancedMesh(g, m, MASSIMO)
-      o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.setColorAt(0, C.set('#fff')); o.count = 0; o.visible = false; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; o.userData.senzaPiede = true; scena.add(o); this.tipi[nome] = { o, mezzi, k: 0, pezzi: [] } }
+      o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.setColorAt(0, C.set('#fff')); o.count = 0; o.visible = false; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; o.userData.senzaPiede = true; o.renderOrder = -29; scena.add(o); this.tipi[nome] = { o, mezzi, k: 0, pezzi: [] } }
   }
   /** Un pezzo in (x, y, z) che parte a (vx, vy, vz). scala: [di traverso, lungo l'altezza, in lunghezza]. */
   lancia(nome, x, y, z, vx, vy, vz, { colore = '#ffffff', scala = [1, 1, 1], q = null, gira = 1 } = {}) {
@@ -44,7 +44,7 @@ export class Schegge {
   }
   scrivi(p) { const { c, T, i, scala } = p; T.o.setMatrixAt(i, M.compose(P.fromArray(c.p), Q.fromArray(c.q), S.fromArray(scala))); T.o.instanceMatrix.needsUpdate = true }
   /** Chi scia ci passa sopra: i pezzi per terra saltano via. */
-  calcia(x, y, z, vx, vz) { for (const k in this.tipi) for (const p of this.tipi[k].pezzi) if (p?.c.dorme && Math.abs(p.c.p[0] - x) < 0.5 && Math.abs(p.c.p[2] - z) < 0.5 && Math.abs(p.c.p[1] - y) < 0.6) { const c = p.c, v = Math.hypot(vx, vz); c.dorme = false; c.quieto = 0; c.v = [vx * tra(0.3, 0.7) + tra(-1, 1), 0.4 + v * 0.08, vz * tra(0.3, 0.7) + tra(-1, 1)]; c.w = [tra(-v, v), tra(-v, v), tra(-v, v)].map((w) => w * 0.5); this.svegli.add(p) } }
-  passo(dt, altezza) { for (const p of this.svegli) { p.c.passo(dt, altezza); this.scrivi(p); if (p.c.dorme) this.svegli.delete(p) } }
+  calcia(x, y, z, vx, vz) { for (const k in this.tipi) for (const p of this.tipi[k].pezzi) if (p?.c.dorme && Math.abs(p.c.p[0] - x) < 0.5 && Math.abs(p.c.p[2] - z) < 0.5 && Math.abs(p.c.p[1] - y) < 0.6) { const c = p.c, v = Math.hypot(vx, vz); c.dorme = false; c.quieto = 0; c.v = [vx * tra(0.15, 0.5) + tra(-0.7, 0.7), 0.3 + v * 0.05, vz * tra(0.15, 0.5) + tra(-0.7, 0.7)]; c.w = [tra(-v, v), tra(-v, v), tra(-v, v)].map((w) => w * 0.5); this.svegli.add(p) } }
+  passo(dt, altezza, neve) { for (const p of this.svegli) { p.c.passo(dt, altezza, neve); this.scrivi(p); if (p.c.dorme) this.svegli.delete(p) } }
   togli() { for (const k in this.tipi) { const T = this.tipi[k]; T.o.count = 0; T.o.visible = false; T.pezzi.length = 0; T.k = 0 } this.svegli.clear() }
 }

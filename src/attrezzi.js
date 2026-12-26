@@ -45,7 +45,7 @@ export function materiali(tipo) {
     attacco: lucido(tu ? 0x1c222a : 0xe9edf2, { roughness: 0.42 }), acceso: lucido(tu ? 0xf2601d : 0xd9201c),
   }
   // neve addosso: una quantità per testa e mani, una per gli scarponi
-  M.neve = { value: 0 }; M.neveGiu = { value: 0 }
+  M.neve = { value: 0 }; M.neveGiu = { value: 0 }; M.neveMani = { value: 0 }
   for (const k of ['scafo', 'gambale', 'nero']) innevabile(M[k], M.neveGiu)
   return M
 }

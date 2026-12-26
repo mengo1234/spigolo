@@ -25,7 +25,7 @@ await p.evaluate(async () => {
     alberello() { return this.albero([1.9, 3.1], true) },
     palina() { const L = M.segni.pali; const q = L[Math.floor(L.length * 0.4)]; return { x: q.x, z: q.z } },
     di(nome, k = 0.5) { const L = serie(nome)?.lista ?? M.segni.scorta.serie.get(nome).lista, q = L[Math.floor(L.length * k)]; return { x: q.x, z: q.z, davanti: q.giro } },
-    avviso() { return this.di('avviso') }, cartellone() { const q = this.di('cartellone', 0.2); return { ...q, x: q.x + Math.cos(q.davanti) * 1.78, z: q.z - Math.sin(q.davanti) * 1.78 } }, panchina() { return this.di('panchina') }, cestino() { return this.di('cestino') }, motoslitta() { return this.di('motoslitta') },
+    avviso() { return this.di('avviso') }, cartellone() { const q = this.di('cartellone', 0.2); return { ...q, x: q.x + Math.cos(q.davanti) * 1.78, z: q.z - Math.sin(q.davanti) * 1.78 } }, panchina() { return this.di('panchina') }, cestino() { return this.di('cestino', +(window.QUALE ?? 0.5)) }, motoslitta() { return this.di('motoslitta') },
     muro(tipo) { const L = M.barriere.lista.filter((s) => s.tipo === tipo && (tipo !== 'legno' || s.alto < 1.5) && Math.hypot(s.bx - s.ax, s.bz - s.az) > 2), s = L[Math.floor(L.length / 2)], x = (s.ax + s.bx) / 2, z = (s.az + s.bz) / 2, a = Math.atan2(-(s.bz - s.az), -(s.bx - s.ax)) * 1, n = [s.bz - s.az, -(s.bx - s.ax)], v = giu(x, z), rot = Math.atan2(n[0], -n[1]); return { x, z, rot: Math.cos(rot - v) > 0 ? rot : rot + Math.PI } },
     rete() { return this.muro('rete') }, legno() { return this.muro('legno') },
     persona() { const { protetto } = window.__armi, G = S.gente, n = G.lista.find((q) => q.vivo && !protetto(q) && q.stato === 'scia' && !q.azione && !q.giu && !q.tavola && q.liv > 0 && q.ruolo === 'scia'); return n ? { x: n.x, z: n.z, n } : null }, bambino() { const n = S.gente.lista.find((q) => q.vivo && (q.bimbo || q.ruolo === 'allievo') && !q.azione && !q.giu); return n ? { x: n.x, z: n.z, n } : null }, animale() { const L = M.segni.pali, q = L[Math.floor(L.length * 0.25)]; return { x: q.x + 9 * Math.cos(giu(q.x, q.z)), z: q.z + 9 * Math.sin(giu(q.x, q.z)) } },
@@ -36,6 +36,7 @@ await p.evaluate(async () => {
     animale(D, rot) { const A = M.animali; A.sorprese_ = 0; const b = D.b = A.attore(A.disegno.specie.has('cervo') ? 'cervo' : 'camoscio', D.x, D.z, -rot + 1.5); if (!b) return null; b.salvo = 0; D.fermo = () => { A.guida(b, D.x, D.z, -rot + 1.5, 0, 1 / 60); const l = Math.hypot(b.x - d.x, b.z - d.z); if (l < 1.3) { b.stato = 'x'; b.v = 0 } }; return b },
   }
   window.__armi = await import('/src/armi.js')
+  window.QUALE = 0.8
   window.colpisci = async (nome, kmh, tempi) => {
     const D = await cerca[nome](); if (!D) return { errore: 'non trovato' }; M.urti?.azzera(); if (M.boschi.carico) { M.boschi.carico.stati.clear(); M.boschi.carico.extra.length = 0; M.boschi.centro.x = 1e9 }
     const v = kmh / 3.6, rot = D.rot ?? (D.davanti !== undefined ? -D.davanti : giu(D.x, D.z)), ux = Math.sin(rot), uz = -Math.cos(rot), fuori = 0.05, L = Math.max(4, v * 0.45), foto = [], c = sc.c

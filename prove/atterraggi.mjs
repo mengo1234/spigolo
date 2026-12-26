@@ -1,6 +1,7 @@
 // Il modello dell'atterraggio e il volo vero su neve diversa. node prove/atterraggi.mjs   (solo conti, pochi secondi)
 import { affondoA, cameraA, gambeA, spintaA, tonfo } from '../src/atterraggio.js'
 import { DiscesaLibera } from '../src/libero.js'
+import { NeveAddosso } from '../src/neve-addosso.js'
 const RAD = Math.PI / 180, cm = (x) => `${(x * 100).toFixed(0)} cm`
 let male = 0; const attesa = (ok, cosa, dato = '') => { console.log(ok ? 'ok ' : 'NO ', cosa, dato); if (!ok) male++ }
 const PISTA = {}, FRESCA = { fresca: 1, fonda: 0.42 }, POCA = { fresca: 0.6, fonda: 0.18 }, T = (o) => tonfo({ caduta: 5, piega: 48, v: 11, ...o })
@@ -31,4 +32,10 @@ for (const a of ['sci', 'tavola']) { const p = vola(a, false, 60), f = vola(a, t
   attesa(p.giu < 0.02 && f.giu > 0.3 && !p.caduto && !f.caduto, `${a}: in pista ${cm(p.giu)}, fuori ${cm(f.giu)}`, `${p.colpo.toFixed(1)} g contro ${f.colpo.toFixed(1)} g`)
   attesa(p.min > p.v0 * 0.94 && f.min < f.v0 * 0.85 && f.min > 3, `${a}: in pista non si rallenta, nella farina si riparte piano`, `${(p.v0 * 3.6).toFixed(0)} → ${(p.min * 3.6).toFixed(0)} · ${(f.v0 * 3.6).toFixed(0)} → ${(f.min * 3.6).toFixed(0)} km/h`)
   const q = [120, 30, 20].map((hz) => vola(a, true, hz).giu); attesa(Math.max(...q) - Math.min(...q) < 0.07, `${a}: uguale a 120, 30 e 20 fotogrammi`, q.map(cm).join(' · ')) }
+// ── 5 · la neve addosso
+{ const scia = (n, s, o) => { for (let i = 0; i < s * 60; i++) n.passo(1 / 60, o); return n }, cade = (n, v, o) => { for (let i = 0; i < 132; i++) n.passo(1 / 60, { v: Math.max(0, v - i * 0.12), ...o, caduto: { t: i / 60, causa: 'busto' }, petto: 0.25, anche: 0.2, testa: 0.6, mani: 0.1, verso: [0, 1], verso2: [0, 1] }); return n }
+  const F = { v: 11, fresca: 1, affondo: 0.18 }, P = { v: 11, fresca: 0, affondo: 0 }, f = scia(new NeveAddosso(), 5, F), p = scia(new NeveAddosso(), 5, P), alta = f.alta
+  attesa(f.gambe > 0.4 && f.gambe < 0.7 && alta > 0.3 && alta < 0.55 && p.gambe < 0.05 && f.corpo < 0.05, 'in fresca si imbiancano le gambe fino al ginocchio, in pista niente', `${cm(alta)}`)
+  const cf = cade(f, 11, F), forte = cade(scia(new NeveAddosso(), 1, { ...P, v: 20 }), 20, P), piano = cade(scia(new NeveAddosso(), 1, { ...P, v: 4 }), 4, P); attesa(cf.busto[2] > forte.busto[2] && forte.busto[2] > piano.busto[2] + 0.1 && cf.busto[2] > cf.busto[3] * 2, 'cadendo: più in fresca che in pista, più forte che piano, dal lato che tocca', [cf, forte, piano].map((n) => n.busto[2].toFixed(2)).join(' · '))
+  scia(cf, 25, { ...P, v: 14 }); attesa(cf.corpo < 0.1 && cf.gambe < 0.15, 'e sciando se ne va') }
 console.log(male ? `${male} controlli falliti` : 'tutto ok'); process.exit(male ? 1 : 0)

@@ -25,3 +25,5 @@ PORTA=5420 PALMO=3 LIVELLO=ultra node prove/imbarco-studio.mjs prove/uscite/line
 ```
 
 Le ciocche seguono la testa senza una simulazione separata del vento. Sul Pixel controllare il primo avvicinamento alla fila, le ciocche in controluce, il passaggio al modello seduto e la fluidità durante l'apertura dell'anta.
+
+Sul PC con grafica software comparivano punti neri su ciocche, collo e guanto. Su questi triangoli le coordinate di lettura della trama sono costanti. In `src/folla.js` applico lo stesso accorgimento delle superfici prive di stampa in `src/sostanze.js`. Il colore pieno evita il campionamento del bianco e i materiali stampati conservano l'anisotropia. Il controllo esamina i tre vertici di ogni triangolo dei passeggeri sia nella forma leggera sia in quella vicina.

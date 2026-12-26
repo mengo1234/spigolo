@@ -101,7 +101,12 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 grana, vento; uniform float uTempo, uVento;
       #ifdef SERIE
-        attribute vec4 tintaI, stampaI; attribute vec4 pianoI; varying vec4 vTaglio; // pianoI: pendenza, e dove è spezzato (src/urti.js): 2 resta sotto, 3 sopra, 4 intero ma strappato, 5 e 6 i due lati
+        attribute vec4 tintaI, stampaI; attribute vec4 pianoI; varying vec4 vTaglio; varying float vFibra; // pianoI: pendenza, e dove è spezzato (src/urti.js): 2 resta sotto, 3 sopra, 4 intero ma strappato, 5 e 6 i due lati; virgola 25 = legno, si rompe a fibre
+      #endif
+      #if defined(SERIE) && !defined(PIEGHE)
+        attribute vec4 dannoI; // dove ha preso il colpo, e quanto: intero = da che parte (64 giri, 64 = in giù), virgola = metri di ammaccatura, +.5 = larga (src/urti.js)
+        float ammacco(vec3 p, out vec3 verso, out vec3 da){ float g=floor(dannoI.w), f=dannoI.w-g; bool larga=f>=.5; if(larga) f-=.5; float R=larga?.95:.30; verso=g>63.5?vec3(0.,-1.,0.):vec3(sin(g*.0981748),0.,cos(g*.0981748)); da=(p-dannoI.xyz)/R;
+          float k=f*exp(-dot(da,da)*1.6); k*=1.+(larga?.30:.22)*sin(p.x*23.+p.y*17.)*sin(p.y*29.-p.z*21.); da*=3.2/R; return k; } // il fondo della bolla è grinzoso, non liscio
       #endif
       #ifdef PIEGHE
         attribute vec4 piegaI, frustaI; // quanto pende ognuno dei due pali, e quanto si inarca (src/palo.js)
@@ -118,6 +123,9 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
         if(mod(seg,4.)>1.5){ vSo=so; vMapUv=stampaI.xy+uv*stampaI.zw; }
       #endif`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+      #if defined(SERIE) && !defined(PIEGHE)
+        if(dannoI.w>.001){ vec3 vd_, da_; float k_=ammacco(position,vd_,da_); objectNormal=normalize(objectNormal+da_*k_*dot(vd_,objectNormal)); }
+      #endif
       #ifdef PIEGHE
         { vec2 a=inarca(mix(piegaI.xy,piegaI.zw,grana.w),mix(frustaI.xy,frustaI.zw,grana.w)*2.,position.y); float l=length(a); if(l>.001){ vec2 d=a/l; float c=cos(l), z=sin(l), k=dot(objectNormal.xz,d), h=objectNormal.y; objectNormal+=vec3(d.x,0.,d.y)*(k*(c-1.)+h*z)+vec3(0.,1.,0.)*(h*(c-1.)-k*z); } }
       #endif`)
@@ -125,10 +133,14 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
       #ifdef PIEGHE
         transformed=mix(curva(transformed,piegaI.xy,frustaI.xy),curva(transformed,piegaI.zw,frustaI.zw),grana.w);
       #endif
+      #if defined(SERIE) && !defined(PIEGHE)
+        if(dannoI.w>.001){ vec3 vd_, da_; float k_=ammacco(position,vd_,da_); transformed+=vd_*k_; }
+      #endif
       #ifdef SERIE
         if(mod(seg,8.)>3.5) transformed.y+=dot(pianoI.xy,position.xz);
         vTaglio=vec4(position,pianoI.w); if(pianoI.w>2.5 && mod(seg,8.)>3.5) transformed=vec3(0.); // la neve attorno al piede non vola via col palo
         if(pianoI.w>1.5) vTaglio.xyz=vec3(pianoI.w>4.5 ? position.x-pianoI.z : position.y-pianoI.z, position.x+position.z*1.7, position.y);
+        vFibra=position.z; if(pianoI.w>4.5 && fract(pianoI.w)>.1) vTaglio.y=position.z;
       #endif
       vOnda=vec2(0.);
       { float am=dot(vento.xyz,vento.xyz); if(am>.00001){ vec3 dove=(modelMatrix*vec4(position,1.)).xyz; float f=uTempo*(so>8.5&&so<9.5?5.4:1.1)+vento.w*12.566+dot(dove,vec3(.31,.0,.27)); transformed+=vento.xyz*.5*uVento*(sin(f)+.38*sin(f*2.17+1.3)); vOnda=vec2(cos(f)+.8*cos(f*2.17+1.3),min(1.,sqrt(am)*3.))*uVento; } }
@@ -142,12 +154,16 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
       uniform sampler2DArray uGrana; uniform float uTrame, uForte; const float uSbuccia=.25; uniform vec3 uSoleM; varying vec3 vNm, vPm; varying vec4 vGr; flat varying float vSo; varying vec2 vOnda;
       ${V2(2, 'float METALLO')} ${V2(3, 'float RILIEVO')} ${V2(4, 'float PASSA')}
       #ifdef SERIE
-        varying vec4 vTaglio;
+        varying vec4 vTaglio; varying float vFibra; float rotto_=0., dentro_=0.; float fibra_(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
       #endif
       vec4 gr; float nevosa; vec2 incisa; int so;`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
       #ifdef SERIE
-        if(vTaglio.w>1.5 && (vTaglio.w<3.5 || vTaglio.w>4.5)){ float d_=vTaglio.x, u_=vTaglio.y*(vTaglio.w>4.5 ? 0. : 1.)+vTaglio.z*(vTaglio.w>4.5 ? 1. : 0.); d_+=.05*sin(u_*61.)+.035*abs(fract(u_*23.)-.5)-.02+.02*sin(u_*190.); if(vTaglio.w<2.5 || (vTaglio.w>4.5 && vTaglio.w<5.5) ? d_>0. : d_<0.) discard; }
+        if(vTaglio.w>1.5 && (vTaglio.w<3.5 || vTaglio.w>4.5)){ float d_=vTaglio.x, u_=vTaglio.y*(vTaglio.w>4.5 ? 0. : 1.)+vTaglio.z*(vTaglio.w>4.5 ? 1. : 0.); d_+=.05*sin(u_*61.)+.035*abs(fract(u_*23.)-.5)-.02+.02*sin(u_*190.); bool sotto_=vTaglio.w<2.5||(vTaglio.w>4.5&&vTaglio.w<5.5);
+          if(fract(vTaglio.w)>.1){ // legno: si strappa a fibre, lunghe e corte, a ciuffi
+            vec2 f_=vTaglio.w>4.5?vTaglio.yz*vec2(1.,1.):vec2(vTaglio.y,vFibra); float g_=fibra_(floor(f_*vec2(26.,31.))), h_=fibra_(floor(f_*vec2(105.,118.))+7.), i_=fibra_(floor(f_*vec2(330.,310.))+3.);
+            d_=vTaglio.x+(g_-.5)*.10+(h_*h_-.35)*.13+(i_-.5)*.03; }
+          if(sotto_ ? d_>0. : d_<0.) discard; rotto_=1.-smoothstep(.0,.07,abs(d_)); dentro_=gl_FrontFacing?0.:1.-smoothstep(.02,.34,abs(d_)); }
       #endif`)
       .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
       // la stampa più vicina della sua grana: si cerca il bordo del colore e lo si ricalca netto, come se fosse tagliata nella pellicola
@@ -169,6 +185,9 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
       incisa=vec2(0.); if(vGr.z>.5){ const vec3 L=vec3(.3,.6,.1); float q=dot(sampledDiffuseColor.rgb,L); incisa=vec2(dFdx(q),dFdy(q)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       diffuseColor.rgb*=so==15?1.:gr.b*2.; if(so==12&&gr.b<uSbuccia) diffuseColor.rgb=vec3(.42,.43,.45);
+      #ifdef SERIE
+        if(rotto_+dentro_>.001 && so!=6) diffuseColor.rgb=mix(diffuseColor.rgb,fract(vTaglio.w)>.1?vec3(.60,.41,.22)*(.62+.38*gr.b*2.):mix(diffuseColor.rgb,vec3(.78),.45),max(rotto_*.85,dentro_)); // il legno vivo è chiaro; la plastica sbianca dove cede
+      #endif
       { vec3 nm=normalize(vNm)*(gl_FrontFacing?1.:-1.); float a=vGr.w; nevosa=0.;
         if(a>.004){ vec2 dove=vec2(dot(vPm,vec3(1.,.5,.3)),dot(vPm,vec3(-.3,.75,1.))); vec4 g1=texture(uGrana,vec3(dove*.9,6.)), g2=texture(uGrana,vec3(dove.yx*3.1,6.)); float n=(g1.r-.50196)*1.35+(g2.g-.50196)*.5;
           #ifdef SFUMA
