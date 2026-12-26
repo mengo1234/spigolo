@@ -1036,6 +1036,14 @@ export const FESTAIOLI = [
 ]
 // chi scia: ogni tanto un bambino o uno con la tavola
 const CORPO_PISTA = [0, 2, 1, 8, 5, 6, 4, 0, 2, 9, 1, 6, 5, 0]
+// L'indice della giacca si ripete dopo 997 combinazioni, l'attrezzatura
+// segue la persona e la taglia effettiva usata in attrezzi-gente.js.
+export function panniPista(i, corpo = CORPO_PISTA[i % CORPO_PISTA.length]) {
+  const indice = i * 5 + 2, P = vestito(indice), piccolo = !!CORPI[corpo].bimbo
+  return indice < 997 && piccolo === !!CORPI[P.corpo].bimbo
+    ? P : { ...P, attrezzi: sceltaGente(indice, piccolo) }
+}
+
 /** La maglia che si muove: `serie` = scia, fermo, festa (n di FESTAIOLI) o passo (n di CAMMINATORI). La chiama anche folla.worker.js. */
 export function modella(serie, n, lod) {
   if (serie === 'portasci') {
@@ -1135,7 +1143,7 @@ export function folla() {
       const lod = fine === true ? 0 : fine === false ? 1 : fine, k = `mossa:${i}:${corpo}:${lod}`
       let g = fatte.get(k)
       if (!g) {
-        const da = pronte.get(`${corpo}:${lod}`); g = vesti(da, vestitoPer(i * 5 + 2, corpo))
+        const da = pronte.get(`${corpo}:${lod}`); g = vesti(da, panniPista(i, corpo))
         g.morphAttributes = da.morphAttributes; g.morphTargetsRelative = true
         fatte.set(k, g)
       }
@@ -1155,7 +1163,7 @@ export function folla() {
       const lod = fine === true ? 0 : fine === false ? 1 : fine, k = `ferma:${i}:${corpo}:${lod}`
       let g = fatte.get(k)
       if (!g) {
-        const da = prontiFermi.get(`${corpo}:${lod}`); g = vesti(da, vestitoPer(i * 5 + 2, corpo))
+        const da = prontiFermi.get(`${corpo}:${lod}`); g = vesti(da, panniPista(i, corpo))
         g.morphAttributes = da.morphAttributes; g.morphTargetsRelative = true
         fatte.set(k, g)
       }
@@ -1190,7 +1198,8 @@ export function folla() {
     const materiali = new Map()
     /** Per chi si muove nel mondo aperto: [geometria condivisa fra tutti quelli di quella corporatura, materiale della persona i]. */
     const figura = (i, lod, corpo = corpoPista(i), ferma = false) => {
-      let m = materiali.get(i); if (!m) materiali.set(i, (m = materialePersona(vestitoPer(i * 5 + 2, corpoPista(i)))))
+      const chiave = i * 2 + (CORPI[corpo].bimbo ? 1 : 0)
+      let m = materiali.get(chiave); if (!m) materiali.set(chiave, (m = materialePersona(panniPista(i, corpo))))
       return [indicizza((ferma?.get ? ferma : ferma ? prontiFermi : pronte).get(`${corpo}:${lod}`)), m]
     }
     /** Di che corporatura è lo sciatore `i`: `tavola` e `bimbo` servono a chi decide come si muove. */
