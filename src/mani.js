@@ -53,7 +53,7 @@ function polsino(livello, lato) {
   { const c = new THREE.CatmullRomCurve3([[-4, -61, 88], [-3, -68, 98], [2, -70, 106], [6, -66, 100], [5, -61, 88]].map((q) => new THREE.Vector3(...q).multiplyScalar(0.001))), g = new THREE.TubeGeometry(c, 20, 0.0017, 6); g.deleteAttribute('uv'); g.setAttribute('cuci', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 4).fill(0).map((_, i) => i % 4 ? 0 : 12), 4)); L.push(g) }
   const g = mergeGeometries(L.map((q) => { q = q.toNonIndexed ? q : q; if (q.index.array.constructor !== Uint16Array) q.setIndex(new THREE.BufferAttribute(new Uint16Array(q.index.array), 1)); return q })), P = g.attributes.position, n = P.count, no = g.attributes.normal, om = new Uint8Array(n * 4), I = g.index
   for (let i = 0; i < n; i++) om.set([255, lato > 0 ? 255 : 0, 255, 255], i * 4); if (lato < 0) { for (let i = 0; i < n; i++) { P.setX(i, -P.getX(i)); no.setX(i, -no.getX(i)) } for (let i = 0; i < I.count; i += 3) { const t = I.getX(i + 1); I.setX(i + 1, I.getX(i + 2)); I.setX(i + 2, t) } }
-  g.setAttribute('ombra', new THREE.BufferAttribute(om, 4, true)); g.setAttribute('giu', new THREE.BufferAttribute(new Float32Array(n), 1)); forme.set(chiave, g); return g
+  g.setAttribute('ombra', new THREE.BufferAttribute(om, 4, true)); g.setAttribute('giu', new THREE.BufferAttribute(new Float32Array(n), 1)); g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(n * 4), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(n * 4).map((_, i) => i & 3 ? 0 : 255), 4, true)); forme.set(chiave, g); return g
 }
 export const APERTA = [8, 14, 9, 8, 15, 10, 9, 16, 11, 10, 18, 12, 2, 0, -2, -5, 0, 0, 4, 8, 8]
 const q1 = new THREE.Quaternion()
@@ -65,7 +65,7 @@ export class Mano {
     const av = new THREE.Bone(); this.polso.add(av); ossa.push(av)
     const M = new THREE.Matrix4(), uno = new THREE.Vector3(1, 1, 1), inversa = (p, q) => M.clone().compose(p, q, uno).invert()
     this.scheletro = new THREE.Skeleton(ossa, [inversa(Q.polso, Q.gira), ...Q.lega.map((z) => inversa(z.p, z.q.clone().multiply(Q.gira))), inversa(Q.polso, q1.identity())])
-    const m = this.maglia = new THREE.SkinnedMesh(forma(tipo, livello, lato), mat); m.bind(this.scheletro, new THREE.Matrix4()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.gruppo.add(m); this.ossa = ossa; if (tipo === 'guanto') { const p = this.manica = new THREE.Mesh(polsino(livello, lato), mat); p.castShadow = p.receiveShadow = true; this.polso.add(p) } this.metti(this.P)
+    const m = this.maglia = new THREE.SkinnedMesh(forma(tipo, livello, lato), mat); m.bind(this.scheletro, new THREE.Matrix4()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.gruppo.add(m); this.ossa = ossa; if (tipo === 'guanto') { const p = this.manica = new THREE.SkinnedMesh(polsino(livello, lato), mat); p.bind(new THREE.Skeleton([av], [new THREE.Matrix4()]), new THREE.Matrix4()); p.frustumCulled = false; /* un osso solo, che sta fermo: così il guanto intero usa un programma solo invece di due */ p.castShadow = p.receiveShadow = true; this.polso.add(p) } this.metti(this.P)
   }
   livello(n) { this.maglia.geometry = forma(this.tipo, n, this.lato); if (this.manica) this.manica.geometry = polsino(n, this.lato) }
   metti(P) { S.presa(this.l, P); const q = S.q; LATI[this.l].ossa.forEach((o, i) => this.ossa[i + 1].quaternion.fromArray(q, o.i * 4)); this.P.set(P) }
