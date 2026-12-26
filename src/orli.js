@@ -23,7 +23,7 @@ export function molleggia(s, D, o, I, t) {
 /** Nel vertice, dopo le pieghe. Vuole cella(), osso(), nostro(), vento, ora, chi. */
 export const ORLI = /* glsl */`
 void orla(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
-  if (chi.w > 63.5) return; float tipo = mod(chi.w + .1, 32.) - .1, z = floor(chi.z + .5), strato = z > 254.5 ? 9. : mod(z, 16.), w = 0., dentro = .004, giro = 0., onda = 1.; vec4 m; float x = abs(position.x), y = position.y;
+  if (chi.w > 63.5 || dot(a, a) < 1e-9) return; float tipo = mod(chi.w + .1, 32.) - .1, z = floor(chi.z + .5), strato = z > 254.5 ? 9. : mod(z, 16.), w = 0., dentro = .004, giro = 0., onda = 1.; vec4 m; float x = abs(position.x), y = position.y;
   if (strato < 2.5) { if (x > .34 || y > 1.06) return; w = smoothstep(1.06, .80, y); w *= w * (strato < .5 ? 1. : strato < 1.5 ? .6 : .55); m = cella(216); giro = m.w; }
   else if (strato < 3.5) { if (y > .36) return; w = smoothstep(.36, .10, y); w *= w; m = cella(position.x < 0. ? 219 : 218); }
   else if (strato > 4.5 && strato < 5.5) { if (y > .96 || x > .5) return; w = smoothstep(.96, .46, y); w *= w * 2.3; m = cella(216); giro = m.w * .7; dentro = .03; onda = 1.8; }
