@@ -7,9 +7,9 @@ import { liscio, misto } from './posa-piedi.js'
 export const MOSSE = {
   jab: { arriva: 0.12, resta: 0.17, fine: 0.33, gap: 0.86, tieni: 0.05, dove: 'testa', forza: 1 },
   diretto: { arriva: 0.18, resta: 0.25, fine: 0.48, gap: 0.84, tieni: 0.075, dove: 'testa', forza: 1 },
-  gancio: { arriva: 0.21, resta: 0.28, fine: 0.54, gap: 0.6, tieni: 0.09, dove: 'testa', forza: 1 },
-  corpo: { arriva: 0.2, resta: 0.28, fine: 0.52, gap: 0.68, tieni: 0.085, dove: 'pancia', forza: 1 },
-  spinta: { arriva: 0.22, resta: 0.34, fine: 0.6, gap: 0.6, tieni: 0.06, dove: 'petto', forza: 1 },
+  gancio: { arriva: 0.21, resta: 0.28, fine: 0.54, gap: 0.7, tieni: 0.09, dove: 'testa', forza: 1 },
+  corpo: { arriva: 0.2, resta: 0.28, fine: 0.52, gap: 0.74, tieni: 0.085, dove: 'pancia', forza: 1 },
+  spinta: { arriva: 0.22, resta: 0.34, fine: 0.6, gap: 0.66, tieni: 0.06, dove: 'petto', forza: 1 },
 }
 const SERIE = [['jab', 'diretto', 'gancio'], ['jab', 'jab', 'diretto', 'spinta'], ['diretto', 'gancio', 'corpo'], ['jab', 'corpo', 'gancio', 'diretto'], ['corpo', 'gancio', 'diretto'], ['jab', 'diretto', 'corpo', 'gancio']]
 const POLSO = 0.14, RAD = Math.PI / 180

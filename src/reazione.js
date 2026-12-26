@@ -7,7 +7,7 @@ import { AD, AS, Attivo, GD, GS, KD, KS, MD, MS, SD, SS, TE, VI } from './corpo-
 
 const PI = Math.PI, liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), stringi = (x, a, b) => Math.max(a, Math.min(b, x))
 /** Quanto pesa ogni colpo: male (tolto alla tenuta), sposta (m/s dati a tutto il corpo), molla (quanto si allentano i muscoli). */
-export const PESI = { jab: { male: 0.15, sposta: 0.45, molla: 0.4 }, diretto: { male: 0.27, sposta: 0.95, molla: 0.62 }, gancio: { male: 0.38, sposta: 0.75, molla: 0.72 }, corpo: { male: 0.25, sposta: 0.6, molla: 0.55 }, spinta: { male: 0.04, sposta: 2.1, molla: 0.3 }, palla: { male: 0.08, sposta: 0.35, molla: 0.35 } }
+export const PESI = { jab: { male: 0.15, sposta: 0.6, molla: 0.4 }, diretto: { male: 0.27, sposta: 1.4, molla: 0.62 }, gancio: { male: 0.38, sposta: 1.2, molla: 0.72 }, corpo: { male: 0.25, sposta: 0.75, molla: 0.55 }, spinta: { male: 0.04, sposta: 2.1, molla: 0.3 }, palla: { male: 0.08, sposta: 0.35, molla: 0.35 } }
 
 // ───────── Le pose. x è «dalla sua parte»: + in fuori, − oltre il centro. z avanti, y dai piedi, per una persona di un metro e settantacinque
 function arto(c, i, k, p, d, q, f, g) { const s = i ? -1 : 1, T = c.T, o = i ? B.R : B.L, L = [s * p[0], p[1], p[2], s * g[0], g[1], g[2], s * d[0], d[1], d[2], s * q[0], q[1], q[2], f, f]; for (let j = 0; j < 14; j++) T[o + j] += (L[j] - T[o + j]) * k }
@@ -83,7 +83,7 @@ export class Reazione {
   ancora(e) { const c = this.c; if (c.leva) { c.leva = null; c.posa.piega = 0; this.A = null; const A = this.corpo(); this.giu = false; this.crolla({ come: 'floscio', x: e.x, z: e.z, forza: 1 }); A.spinge(TE, e.x * 3, 0.4, e.z * 3) } return true }
   crolla({ come, x, z, forza }) {
     const c = this.c, A = this.corpo(); this.cede = null; this.giu = true; this.volte++; for (let i = 0; i < 12; i++) A.spinge(i, this.vx * 0.55, 0, this.vz * 0.55); if (come === 'ginocchia') { x = Math.sin(c.giro); z = Math.cos(c.giro); if (this.dove !== 'pancia' && this.caso() < 0.35) { x = -x * 0.6; z = -z * 0.6 } }
-    A.crolla(c, { come, dx: x, dz: z, spinta: forza / this.massa }); c.fermi = true; this.va('cede', 99); this.come = come; this.resta = come === 'floscio' ? this.caso(3.5, 7) : this.caso(1.1, 2.6) + 1.6 * Math.max(0, -this.vita) + (1 - this.I.robusto); this.casa.giu?.({ come, x, z, forza })
+    A.crolla(c, { come, dx: x, dz: z, spinta: forza / this.massa }); c.fermi = true; this.va('cede', 99); this.come = come; this.resta = come === 'floscio' ? this.caso(3.5, 7) : this.caso(1.1, 2.6) + 1.6 * Math.max(0, -this.vita) + (1 - this.I.robusto); this.casa.crollato?.({ come, x, z, forza })
   }
 
   /** Cosa fa adesso, secondo com'è fatto e quanto ne ha prese. */
