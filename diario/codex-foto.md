@@ -6,6 +6,14 @@ Confronti del gioco e dei modelli, preparati durante i lavori di Codex e degli a
 
 ## Atleti e soccorso
 
+### Ginocchia in pista
+
+Riprese WebGL in Ultra. A sinistra la base `6a94888`, a destra il lavoro riunito a `beaa8a0`. Sopra si vede il modello vicino a 1,54 m, sotto la sagoma leggera a 16 m ingrandita cambiando il campo della camera. Cambiano taglio di coscia e polpaccio, volume attorno al ginocchio e rinforzi. Restano da migliorare le pieghe sul retro e la continuità delle tinte degli scarponi fra i livelli.
+
+[![Ginocchia e raccordo fra scarpa e pantalone in posizione raccolta](../prove/fogli/codex-gambe-dettaglio.jpg)](../prove/fogli/codex-gambe-dettaglio.jpg)
+
+Tre sciatori con la stessa luce e la stessa camera per ogni coppia. [Da vicino](../prove/fogli/codex-gambe-pista-0.jpg) · [A 16 metri](../prove/fogli/codex-gambe-pista-1.jpg) · [Sagome a 16 metri](../prove/fogli/codex-gambe-pista-2.jpg)
+
 ### Sci e snowboard a piedi
 
 Prima a sinistra, dopo a destra. In fresca con scarponi da sci, in fresca con scarponi da snowboard e sulla battuta. Il giocatore è alla stessa fase del passo nelle due colonne. [Come ripetere la prova](codex-passo-scarponi.md).
