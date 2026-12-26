@@ -113,7 +113,7 @@ export function* peli(N, punti, { lungo, largo, verso, alza = .003, passi = 4, t
       if (morbida) return w * (.12+.98*S(0,.38,t)) * (1-.93*t*t*t)
       return w * (1-punta*t*t) * (attacco ? .12+.88*S(0,.42,t) : 1)
     }
-    const vento = barba ? Math.min(molle, Math.round(L*30)) : molle
+    const vento = barba ? (molle ? Math.min(11, Math.max(1, Math.round(L * (baffi ? 60 : 115)))) : 0) : molle
     N.ciocca(pt, no, profilo, { tinta: tinta ?? (caso(i, 34) < .2 ? 3 : caso(i, 35) < .3 ? 2 : 0), seme: Math.floor(caso(i, 36) * 31.9), molle: vento, storta: (caso(i, 37) - .5) * storta, ossa: () => ossa }) }
 }
 /** La nuca: lì la testa diventa collo e il cranio liscio non arriva. su = tirati verso l'alto (coda, chignon, trecce). */
@@ -205,17 +205,35 @@ export const TAGLI = {
         return [Math.sign(p[0]) * mis(.22, 1, k), inclinazione + varia + .17, 0]
       }
     })
+    if (d) ciglia(N, testa)
   },
   /** Due trecce che scendono davanti. */
   *trecce(N, liv, c, seme, testa) {
     yield* nuca(N, liv, testa, true, seme, [.0, 1.69, -.08]);
-    for (const s of [1, -1]) { const T = [s * .078, 1.648, -.030]; yield* raccolta(N, liv, c, seme, T, (p) => (p[0] || .001) * s > 0, .5); yield* treccia(N, liv, [T, [s * .092, 1.600, -.012], [s * .100, 1.540, .030], [s * .098, 1.470, .100], [s * .092, 1.400, .148], [s * .088, 1.330, .164]], .0150, seme) }
+    for (const s of [1, -1]) { const T = [s * .078, 1.648, -.030]; yield* raccolta(N, liv, c, seme, T, (p) => (p[0] || .001) * s > 0, .5); if (s > 0) yield* calotta(N, liv, c, seme, 0, (q, k) => [k * 1, -.45, -.25 - .5 * S(.06, .0, q[2])], 1.722); yield* treccia(N, liv, [T, [s * .092, 1.600, -.012], [s * .100, 1.540, .030], [s * .098, 1.470, .100], [s * .092, 1.400, .148], [s * .088, 1.330, .164]], .0150, seme) }
   },
+}
+/** Le ciglia di sopra: peli curvi piantati sul bordo della palpebra, legati al suo osso (sbattono con lei). Più lunghe verso l'angolo esterno. */
+function ciglia(N, testa) {
+  const M = MAGLIE[testa]; if (!M) return; const bordo = [[.0212, 1.6850, .1090], [.0241, 1.6872, .1104], [.0281, 1.6889, .1110], [.0341, 1.6901, .1113], [.0384, 1.6895, .1109], [.0425, 1.6884, .1102], [.0464, 1.6858, .1076]]
+  for (const s of [1, -1]) { const vicini = M.V.filter((v) => v.p[0] * s > .018 && v.p[0] * s < .050 && Math.abs(v.p[1] - 1.688) < .008 && v.p[2] > .104 && !v.fermo)
+    for (let i = 0; i < 40; i++) { const t = (i + .6 * caso(i, 71)) / 40, b = curva(bordo, t), p = [b[0] * s, b[1], b[2]]; let q = null, m = 1; for (const v of vicini) { const e = Math.hypot(v.p[0] - p[0], v.p[1] - p[1], v.p[2] - p[2]); if (e < m) { m = e; q = v } } if (!q) return
+      const L = mis(.0045, .0088, S(.05, .8, t)) * (.8 + .35 * caso(i, 72)), ap = mis(-.35, .85, t) + .25 * (caso(i, 73) - .5), pt = [], no = []; for (let k = 0; k < 4; k++) { const u = k / 3; pt.push([p[0] + s * ap * L * .55 * u, p[1] + L * (-.10 * u + .62 * u * u), p[2] + L * (.86 * u - .22 * u * u)]); no.push([0, .8, -.6]) }
+      N.ciocca(pt, no, (u) => .00030 * (1 - .8 * u), { tinta: 4, seme: i % 32, ossa: () => [q.o, q.w] }) } }
+}
+/** Lo strato pettinato sulla calotta: ciocche larghe e piatte dalla riga in giù (verso(p) → direzione). Senza, in cima si vedeva la testa dipinta. */
+function* calotta(N, liv, c, seme, riga, verso, da = 1.728) {
+  if (liv > 1) return; const m = sopraLinea(.08, .001), n = liv ? 130 : 1000, lar = liv ? 2.6 : 1, R = radici(n, c, (p) => m(p) && p[1] > da)
+  for (let i = 0; i < (liv ? 24 : 170); i++) { const s = i & 1 ? 1 : -1, f = mis(1.12, -.80, (i + caso(i, 60)) / (liv ? 24 : 170)), z = CZ + Math.sin(f) * .1, p = sulCranio([riga * S(-.06, .02, z) + s * .0014, CY + Math.cos(f) * .1, z], c); if (m(p)) R.push([p, 5000 + i]) } // la fila che nasce proprio sulla riga
+  let fatti = 0; for (const [p, i] of R) { if (++fatti % 60 === 0) yield; const a = caso(i, 61), s = Math.sign(p[0] - riga) || 1, on = onda(p[0], p[1], p[2] + seme * 1.3), vicino = S(.016, .0, Math.abs(p[0] - riga)), h = mis(.0022, .0046, a) + .003 * vicino
+    const [pt, no] = pettina(p, mis(.045, .075, caso(i, 62)), liv ? 4 : 7, (q) => { const v = verso(q, s); return [v[0] + .10 * on, v[1], v[2] + .16 * on] }, (t) => .0009 + h * Math.sin(Math.min(1, t * 1.7) * PI / 2) * (1 - .35 * S(.6, 1, t)), c, 0), w0 = .0043 * lar * (.75 + .5 * caso(i, 63))
+    N.ciocca(pt, no, (t) => w0 * mis(.22, 1, S(0, .22, t)) * (1 - .8 * t * t), { tinta: caso(i, 64) < .20 ? 3 : caso(i, 65) < .22 ? 2 : 0, seme: Math.floor(caso(i, 66) * 31.9), molle: 1, storta: (caso(i, 67) - .5) * .35 }) }
 }
 /** Capelli sciolti che partono dalla riga e cadono: fine = altezza delle punte. */
 function* sciolti(N, liv, c, seme, { fine, riga, mossi, frangia = false }) {
   yield* semina(N, liv, c, sopraLinea(.08, .002), (p, i, a, b) => { if (p[1] < 1.735 && caso(i, 41) < .62) return null; const s = Math.sign(p[0] - riga * S(-.06, .02, p[2])) || (a < .5 ? 1 : -1), an = angolo(p), av = S(.02, .08, p[2]), on = onda(p[0], p[1], p[2] + seme * 1.3), fr = frangia && p[2] > .055 && an < 46 && p[1] > 1.745, L = fr ? Math.max(.03, p[1] - 1.722 + .034) : (p[1] - fine) * (.74 + .34 * a * (2 - a)) + .045 + .06 * S(.09, 0, Math.abs(p[0] - riga)) * S(1.74, 1.80, p[1]), h = (.003 + .006 * b)
     return { lungo: L, passi: liv ? undefined : fr ? 9 : 19, largo: mis(.0037, .0090, S(.0, .022, p[1] - attaccatura(an, .08))), punta: .89, radice: .35, libera: 0, viso: !fr, alza: (t) => h * S(0, .16, t) * (1 + .25 * Math.sin(t * 9 * mossi + on * 3)), molle: fr ? 3 : fine > 1.5 ? 7 : 11, storta: .8, corrente: (q, t) => { if (fr) return [q[0] * 3 + .1 * on, -1, .75]; const g = S(1.735, 1.785, q[1]), viso = q[2] > .035 && q[1] < 1.745 ? 1 : 0, w = mossi * Math.sin(t * 11 + on * 4 + a * 1.5); return [s * (1.25 * g + .10 + .20 * viso) + .16 * w + .1 * on, -.35 - 1.15 * (1 - g) + (t < .22 ? .9 * S(.055, .085, q[2]) * (1 - viso) : 0), -.42 * av * g - 1.05 * viso - (p[2] < -.02 ? .06 : .10) * (1 - g) + .12 * w * mossi] } } }, seme, true, liv ? .95 : .42)
+  yield* calotta(N, liv, c, seme, riga, (q, s) => frangia && q[2] > .06 && Math.abs(q[0]) < .055 ? [q[0] * 4, -.8, 1] : [s * 1.0, -.30, -.20 - .25 * S(.03, .085, q[2])])
   yield* orlo(N, liv, c, .08, (q) => frangia && q[2] > .05 && Math.abs(q[0]) < .07 ? [q[0] * 3, -1, .7] : [Math.sign(q[0] - riga) * .9, .15, -.8], .026, seme)
 }
 /** Tutti i capelli tirati verso un punto T. */
@@ -226,7 +244,7 @@ function* raccolta(N, liv, c, seme, T, solo = () => true, quante = 1) {
       if (liv===0 && k>0) dietroOrecchio(pt[k], c===CRANI.maestro)
       no.push(normaleCranio(pt[k], c))
     }
-    const w0 = (liv ? .0066 : .0053) * lar * (.7 + .5 * caso(i, 3)); N.ciocca(pt, no, (t) => w0 * (1 - .5 * t), { tinta: caso(i, 4) < .2 ? 3 : caso(i, 5) < .28 ? 2 : 0, seme: Math.floor(caso(i, 6) * 31.9), molle: 0, storta: liv < 2 ? (caso(i, 7) - .5) * .5 : 0, da: 0 }) }
+    const w0 = (liv ? .0066 : .0045) * lar * (.7 + .5 * caso(i, 3)); N.ciocca(pt, no, (t) => w0 * (liv ? 1 : mis(.25, 1, S(0, .2, t))) * (1 - .5 * t), { tinta: caso(i, 4) < .2 ? 3 : caso(i, 5) < .28 ? 2 : 0, seme: Math.floor(caso(i, 6) * 31.9), molle: 0, storta: liv < 2 ? (caso(i, 7) - .5) * .5 : 0, da: 0 }) }
   yield* orlo(N, liv, c, .08, (q) => [T[0] - q[0], T[1] - q[1] + .06, T[2] - q[2]], .024, seme, (p) => solo(p))
 }
 const curva = (P, t) => { const n = P.length - 1, x = lim(t, 0, .9999) * n, i = Math.floor(x), u = x - i, q = (k) => P[lim(k, 0, n)]; return [0, 1, 2].map((j) => { const a = q(i - 1)[j], b = q(i)[j], c = q(i + 1)[j], d = q(i + 2)[j]; return .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u) }) }
@@ -259,7 +277,7 @@ function* barba(N, liv, testa, seme, dove, { quanti, lungo, largo = .0017, alza,
   if (liv > 2 || liv === 2 && typeof lungo !== 'function' || liv === 2 && dove.baffi) return // da lontano basta quella dipinta sulla pelle
   const n = Math.max(6, Math.round(quanti * TANTI[liv])); yield* peli(N, yield* sullaPelle(testa, n, dove, seme), { lungo: liv > 1 && typeof lungo === 'number' ? lungo * 1.2 : lungo, largo: largo * LARGHI[liv], passi: Math.max(2, Math.min(passi, [9, 4, 2, 2][liv])), alza, base: passi > 2 ? N.fine?.folta ? -.00032 : -.00075 : liv ? .0003 : -.00024, barba: true, baffi: !!dove.baffi, molle, curva, storta: liv < 2 ? storta : 0, verso, punta })
 }
-const baffi = (N, liv, testa, seme, { lungo = .013, quanti = 420, giu = 0, su = 0, folti = .0035, largo = .0013 } = {}) => barba(N, liv, testa, seme + 3, doveBaffi(giu), { quanti, largo, lungo: (p) => lungo * mis(.72, 1.15, S(.004, .026, Math.abs(p[0]))), alza: folti, passi: su ? 7 : 5, storta: .35, curva: -su, punta: .8, verso: (p, n, i) => { const s = Math.sign(p[0]) || 1, x = Math.abs(p[0]); return [s * mis(.55, 1, S(0, .02, x)) + .2 * (caso(i, 3) - .5), -mis(1, .55, S(.004, .03, x)) + su * .25, -.1] } })
+const baffi = (N, liv, testa, seme, { lungo = .013, quanti = 420, giu = 0, su = 0, folti = .0035, largo = .0013 } = {}) => barba(N, liv, testa, seme + 3, doveBaffi(giu), { quanti, largo, molle: lungo > .012 ? 3 : 0, lungo: (p) => lungo * mis(.72, 1.15, S(.004, .026, Math.abs(p[0]))), alza: folti, passi: su ? 7 : 5, storta: .35, curva: -su, punta: .8, verso: (p, n, i) => { const s = Math.sign(p[0]) || 1, x = Math.abs(p[0]); return [s * mis(.55, 1, S(0, .02, x)) + .2 * (caso(i, 3) - .5), -mis(1, .55, S(.004, .03, x)) + su * .25, -.1] } })
 Object.assign(TAGLI, {
   /** Ricrescita di qualche giorno: peletti cortissimi, il grosso lo fa la pelle dipinta. */
   *ricrescita(N, liv, c, seme, testa) { if (liv > 1) return; yield* barba(N, liv, testa, seme, doveBarba(testa), { quanti: 1500, lungo: .0036, largo: .00034, alza: .0012, passi: 2 }); yield* barba(N, liv, testa, seme, doveBaffi(), { quanti: 260, lungo: .0036, largo: .00034, alza: .0012, passi: 2 }) },
