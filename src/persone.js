@@ -5,6 +5,7 @@ import { posaSci } from './sci-spalla.js'
 import { posaCoperta } from './gesto-coperta.js'
 import { ARIA_VIVA } from './spruzzi.js'
 import { Caduta } from './cadere.js'
+import { accanto, sostiene } from './soccorso-vicino.js'
 import { rialzati } from './rialzarsi.js'
 import { labbra } from './labbra-voce.js'
 import * as THREE from 'three'
@@ -69,7 +70,7 @@ export class Via {
   /** Scrive in o x, z e la direzione g alla distanza s. */
   a(s, o) { const L = this.lunga; s = this.chiusa ? ((s % L) + L) % L : Math.min(L, Math.max(0, s)); const u = s / L * this.n, i = Math.min(this.n - 1, u | 0), k = u - i, p = this.p, dx = p[i * 2 + 2] - p[i * 2], dz = p[i * 2 + 3] - p[i * 2 + 1]; o.x = p[i * 2] + dx * k; o.z = p[i * 2 + 1] + dz * k; o.g = Math.atan2(dx, dz); return o }
 }
-const QUI = { x: 0, z: 0, g: 0 }
+const QUI = { x: 0, z: 0, g: 0 }, POSTO = {}
 
 class Persona {
   constructor(gruppo, d, seme) {
@@ -251,12 +252,12 @@ export class Persone {
       if (d < 1 || p.tf > 16) { rif.stato = 'riparo'; c.vx = c.vz = 0; p.tf = 0 } return
     }
     c.vx = c.vz = 0; const calma = g.calma; if (rif.stato === 'riparo') { m.come = p.seme % 3 ? 'copre' : 'ferma'; AZIONI.paura(c, p.t, m); if (calma > 24 + p.seme % 11 && !this.mondo.mobili?.manca(p)) { rif.stato = 'riparo'; p.ritorno = true; p.tf = 0 } return }
-    if (p.reaz === 'aiuta' && p.amico) { const a = p.amico.corpo, residuo = Math.hypot(a.x - c.x, a.z - c.z) - .75; if (residuo > 0) { this.versoPunto(p, a.x, a.z, velocitaArrivo(2.6, residuo), dt); AZIONI.corre(c, p.t, m) } else { c.vx = c.vz = 0; c.giro += gira(Math.atan2(a.x - c.x, a.z - c.z) - c.giro) * Math.min(1, dt * 6); AZIONI.soccorre(c, p.t, m) } if (p.amico.rif.stato !== 'giu') { p.reaz = 'fugge'; rif.stato = 'fugge'; p.vf = 2.4; p.tf = 0; p.amico = null } return }
+    if (p.reaz === 'aiuta' && p.amico) { const a = p.amico.corpo, A = p.amico.fis?.su ? null : accanto(a, c, m, POSTO) ?? { x: a.x, z: a.z, giro: Math.atan2(a.x - c.x, a.z - c.z), largo: .62 }, residuo = A ? Math.hypot(A.x - c.x, A.z - c.z) - (A.largo ?? (c.ginocchio ? .16 : .05)) : 0; m.ferito = a; if (residuo > 0) { this.versoPunto(p, A.x, A.z, velocitaArrivo(2.6, residuo), dt); AZIONI.corre(c, p.t, m) } else { c.vx = c.vz = 0; if (A) c.giro += gira(A.giro - c.giro) * Math.min(1, dt * 6); if (A) AZIONI.soccorre(c, p.t, m); else { AZIONI.sta(c, p.t, NIENTE); sostiene(c, a, B) } } if (p.amico.rif.stato !== 'giu') { p.reaz = 'fugge'; rif.stato = 'fugge'; p.vf = 2.4; p.tf = 0; p.amico = m.ferito = m.lato = null } return }
     m.come = p.reaz; AZIONI.paura(c, p.t, m); if (p.reaz !== 'filma' && p.tf > p.poi) { p.reaz = 'fugge'; rif.stato = 'fugge'; p.vf = 3.1; p.tf = 0 } else if (calma > 20 + p.seme % 9 && !this.mondo.mobili?.manca(p)) { rif.stato = 'riparo'; p.ritorno = true; p.tf = 0 }
   }
   /** Fuori scena: i bambini tornano per ultimi, gli altri quando è tutto finito. */
   torna(p, dt) { p.tf += dt; const g = p.gruppo; if (g.calma > 46 + p.seme % 9 && !this.mondo.mobili?.manca(p)) p.aCasa() }
-  butta(rif, { vx = 0, vy = 0, vz = 0, come = 'sparo', forza = 1 } = {}) { if (!rif || rif.bambino || rif.stato === 'giu' || rif.stato === 'via') return false; for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) if (p.rif === rif) { const a = -g.angolo, k = Math.cos(a), s = Math.sin(a); this.crolla(p, (vx * k + vz * s) * forza, vy * forza, (-vx * s + vz * k) * forza, come); if (g.calma > 5) { const w = g.G.matrixWorld.elements; if (come === 'scontro' || come === 'palla') this.spavento(rif.x, rif.z, 3.4, come); else this.spavento(w[12], w[14], 40, come) } /* una spinta spaventa chi è lì accanto, uno sparo tutta la terrazza */ for (const q of g.gente) if (q !== p && q.rif.stato !== 'giu' && !q.rif.bambino && !q.amico && Math.hypot(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z) < 7) { q.allarme = null; q.reaz = 'aiuta'; q.rif.stato = 'paura'; q.amico = p; q.tf = 0; q.poi = 99; q.da = g.da ?? { x: 0, y: 1, z: 0 }; q.corpo.siede = 0; break } return true } return false }
+  butta(rif, { vx = 0, vy = 0, vz = 0, come = 'sparo', forza = 1 } = {}) { if (!rif || rif.bambino || rif.stato === 'giu' || rif.stato === 'via') return false; for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) if (p.rif === rif) { const a = -g.angolo, k = Math.cos(a), s = Math.sin(a); this.crolla(p, (vx * k + vz * s) * forza, vy * forza, (-vx * s + vz * k) * forza, come); if (g.calma > 5) { const w = g.G.matrixWorld.elements; if (come === 'scontro' || come === 'palla') this.spavento(rif.x, rif.z, 3.4, come); else this.spavento(w[12], w[14], 40, come) } /* una spinta spaventa chi è lì accanto, uno sparo tutta la terrazza */ for (const q of g.gente) if (q !== p && q.rif.stato !== 'giu' && !q.rif.bambino && !q.amico && Math.hypot(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z) < 7) { q.allarme = null; q.reaz = 'aiuta'; q.rif.stato = 'paura'; q.amico = p; q.m.lato = null; q.tf = 0; q.poi = 99; q.da = g.da ?? { x: 0, y: 1, z: 0 }; q.corpo.siede = 0; break } return true } return false }
   crolla(p, vx, vy, vz, come) {
     const c = p.corpo; let v = Math.hypot(vx, vz); if (v < .4) { const a = c.giro + PI; vx = Math.sin(a) * .8; vz = Math.cos(a) * .8; v = .8 } const max = come === 'botto' ? 7 : 4.2; if (v > max) { vx *= max / v; vz *= max / v; v = max }
     const U = come === 'scontro' ? Urto.conti(p, vx, vz) : null; if (U && !U.giu) return Urto.traballa(this, p, vx, vz, U)
