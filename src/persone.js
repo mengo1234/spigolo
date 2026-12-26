@@ -222,6 +222,10 @@ export class Persone {
   viaDiFuga(p, scarto, l) { const c = p.corpo, da = p.gruppo.da ?? { x: 0, z: 0 }, a = Math.atan2(c.x - da.x, c.z - da.z) + scarto; return { x: c.x + Math.sin(a) * l, z: c.z + Math.cos(a) * l } }
   /** Muove verso un punto scansando tavoli e muri. */
   versoPunto(p, x, z, v, dt, passa = false) {
+    // Mentre le suole tornano da sotto il tavolo il bacino non può
+    // aver già percorso il primo metro. Dimentica la corsa precedente.
+    if (p.corpo.era) p.vero = 0
+    if (p.corpo.era || p.corpo.seduta) v = Math.min(.38, v)
     const c = p.corpo, g = p.gruppo; let dx = x - c.x, dz = z - c.z; const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d; p.vero = (p.vero ?? 0) + (v - (p.vero ?? 0)) * Math.min(1, dt * 4); let nx = c.x + dx * p.vero * dt, nz = c.z + dz * p.vero * dt
     if (!passa) for (const o of g.ostacoli) { const s = Math.sin(o.giro ?? 0), k = Math.cos(o.giro ?? 0), ux = (nx - o.x) * k - (nz - o.z) * s, uz = (nx - o.x) * s + (nz - o.z) * k, fx = o.w / 2 + .3 - Math.abs(ux), fz = o.d / 2 + .3 - Math.abs(uz); if (fx <= 0 || fz <= 0) continue; const q = Math.min(Math.min(fx, fz), 3.2 * dt); let a = 0, b = 0; if (fx < fz) a = Math.sign(ux) || 1; else b = Math.sign(uz) || 1; nx += (a * k + b * s) * q; nz += (-a * s + b * k) * q; if (fx < fz) { const t = Math.sign(-dx * s * -1 + dz * k) || 1; nx += s * t * v * dt * .7; nz += k * t * v * dt * .7 } else { const t = Math.sign(dx * k - dz * s) || 1; nx += k * t * v * dt * .7; nz -= s * t * v * dt * .7 } }
     c.vx = (nx - c.x) / dt; c.vz = (nz - c.z) / dt; c.x = nx; c.z = nz; c.giro += gira(Math.atan2(c.vx, c.vz) - c.giro) * Math.min(1, dt * 7); const y = c.suolo(nx, nz); c.y = y < c.y ? Math.max(y, c.y - dt * 3.4) : Math.min(y, c.y + dt * 2.6); return d
