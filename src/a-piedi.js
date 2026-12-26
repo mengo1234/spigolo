@@ -111,7 +111,7 @@ export class Pedone {
   posato(i, f, v) {
     const d = this.d, S = this.scena, fx = S?.fxAp; this.toccati = (this.toccati ?? 0) + 1; this.suoni?.('passo', limita(0.3 + v * 0.13, 0, 1), d); if (!fx) return
     const y = fx.impronta?.quota(f.x, f.z) ?? this.neve(f.x, f.z), sx = Math.sin(f.r), sz = -Math.cos(f.r), giu = 0.012 + 0.014 * Math.min(1, v / 4) + (d.affondo ?? 0), duro = d.gelo ?? 0
-    if (MIE.orme && fx.impronta && duro < 0.7) { fx.impronta.premi(f.x - sx * 0.085, y + 0.055, f.z - sz * 0.085, f.x + sx * 0.13, y + 0.055, f.z + sz * 0.13, 0.062, giu * (1 - 0.8 * duro), giu + 0.06); fx.impronta.aggiorna() }
+    if (MIE.orme && fx.impronta && duro < 0.7) { fx.impronta.premi(f.x - sx * 0.085, y + 0.055, f.z - sz * 0.085, f.x + sx * 0.13, y + 0.055, f.z + sz * 0.13, 0.062, giu * (1 - 0.8 * duro), giu + 0.01); fx.impronta.aggiorna() }
     for (let n = Math.round(MIE.granelli * (0.25 + 0.3 * Math.min(v, 5) + 1.4 * d.fresca) * (1 - 0.6 * duro)); n > 0; n--) fx.sp.lancia(f.x + tra(-0.06, 0.06) + sx * 0.1, y + 0.03, f.z + tra(-0.06, 0.06) + sz * 0.1, this.vx * tra(0.1, 0.6) + tra(-0.5, 0.5), tra(0.2, 0.7 + 0.22 * v), this.vz * tra(0.1, 0.6) + tra(-0.5, 0.5), tra(0.008, 0.02), GRANELLO, y - 0.05)
     if (d.fresca > 0.25) fx.sp.lancia(f.x, y + 0.06, f.z, this.vx * 0.3, 0.35, this.vz * 0.3, 0.13 + 0.08 * d.fresca, NUVOLA, y - 0.05, 0.5)
   }
