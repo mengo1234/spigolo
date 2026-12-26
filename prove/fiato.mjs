@@ -87,7 +87,11 @@ async function apri(cosa) {
   await cosa(p); for (const [n, s, q] of await p.evaluate(() => R)) ok(n, s, q); await cx.close()
 }
 
-const rifugio = (p) => p.evaluate(async () => {
+// Solo per i collaudi con grafica software. L'attesa è in millisecondi
+// reali e non modifica il passo di simulazione né i limiti delle missioni.
+const attesaOste = Number(process.env.ATTESA_OSTE ?? 60000)
+if (!Number.isFinite(attesaOste) || attesaOste <= 0) throw Error('ATTESA_OSTE non valida')
+const rifugio = (p) => p.evaluate(async (limiteOste) => {
   const S = __s.S, io = __s.io, d = S.d, A = __s.incontri, W = vita(), L = W.locanda, f = W.fiato, fatti = []; for (const n of ['acquisto', 'consuma', 'rifugio', 'energia', 'fine']) vivo.su(n, (q) => fatti.push([n, q])); const visto = (n, q = () => true) => fatti.some(([a, b]) => a === n && q(b)), detti = [], di = A.voce.di; A.voce.di = (t, o) => { detti.push(t); return di.call(A.voce, t, o) }
   const posto = W.posti.find((q) => /Stub/.test(q.nome)), arriva = () => { L.lasciato = null; L.dopo = 0; S.giro.vai(posto.tu[0] , posto.tu[1], posto.rotta); d.v = 1; return vai(6, null, () => L.fase === 'menu') < 6 }, pronto = () => { L.quando = 0 }, scegli = (id) => { let k = 0; while (L.voci[L.i].id !== id && k++ < 20) { pronto(); preme('no') } pronto(); preme('si') }
   // al banco con il corpo: piegarsi a sinistra scorre, a destra prende
@@ -112,7 +116,7 @@ const rifugio = (p) => p.evaluate(async () => {
   detti.length = 0; f.v.energia = 0.31; S.giro.vai(posto.tu[0] - 80, posto.tu[1] - 120, 0.4); f.passo(0.01, { v: 0 }); f.v.energia = 0.29; passo(); for (let k = 0; k < 6; k++) { d.v = 0; vai(1, null) } ok('la voce avvisa una volta sola', detti.filter((t) => /stanco/.test(t)).length === 1, detti.join(' / ')); ok('la freccia va al rifugio', V.affamato(S) && S.R.extra.guida.chiave === 'rifugio')
   { detti.length = 0; f.v.energia = 0.119; for (let k = 0; k < 5; k++) { d.v = 0; vai(1) } ok('a riserva dice quanto manca, una volta', detti.length === 1 && /metri|chilometri/.test(detti[0]), detti.join(' / ')); f.v.zaino = {}; f.v.tasca = true; f.v.energia = 0.0001; detti.length = 0; d.v = 4; vai(3); ok('la caramella in tasca dà un’altra occasione', f.energia > 0.1 && !f.v.tasca && !W.finale.attivo && detti.length === 1 && /caramella/.test(detti[0]), detti.join(' / ')) }
   // l'oste è una persona vera: le mani stanno sul bicchiere, sulla bottiglia e sul piatto
-  { io.monete = 90; f.v.energia = 0.4; arriva(); const O = W.banco.oste, scade = performance.now() + 60000; while (!O.pronto && performance.now() < scade) { L.quando = 0; vai(0.1); disegna(); await new Promise((r) => setTimeout(r, 200)) } vai(1); ok('dietro al banco c’è una persona', !!O.pronto); const lontano = (q, x, y, z) => Math.hypot(q.x - x, q.y - y, q.z - z), passi = (sec, ogni) => { for (let t = 0; t < sec; t += 1 / 60) { vai(0.01); S.R.extra.festa.prima = performance.now() - 1000 / 60; disegna(); ogni?.() } }
+  { io.monete = 90; f.v.energia = 0.4; arriva(); const O = W.banco.oste, scade = performance.now() + limiteOste; while (!O.pronto && performance.now() < scade) { L.quando = 0; vai(0.1); disegna(); await new Promise((r) => setTimeout(r, 200)) } vai(1); ok('dietro al banco c’è una persona', !!O.pronto); const lontano = (q, x, y, z) => Math.hypot(q.x - x, q.y - y, q.z - z), passi = (sec, ogni) => { for (let t = 0; t < sec; t += 1 / 60) { vai(0.01); S.R.extra.festa.prima = performance.now() - 1000 / 60; disegna(); ogni?.() } }
     // adesso prima stappa, poi versa; e il bicchiere lo tiene per il manico, che sta a sette centimetri dal centro
     scegli('bombardino'); let a = 0, b = 0, filo = 0, n = 0; passi(2.3, () => { const g = O.cosa?.position; if (!g || !O.filo.visible) return; n++; a = Math.max(a, lontano(O.presa[0], g.x, g.y + 0.055, g.z)); b = Math.max(b, O.presa[1].distanceTo(O.impugna)); filo = Math.max(filo, Math.hypot(O.filo.position.x - g.x, O.filo.position.z - g.z)) }); ok('finché versa, una mano sta sul bicchiere e una sulla bottiglia', n > 20 && a < 0.085 && b < 0.05 && filo < 0.045, [a, b, filo].map((q) => (+q).toFixed(3)).join(' ')); vai(12, null, () => L.fase === 'menu')
     scegli('canederli'); passi(1); const k = O.cosa.position, c = O.presa.map((q) => Math.hypot(q.x - k.x, q.y - k.y, q.z - k.z)); ok('il piatto lo portano due mani', Math.max(...c) < 0.15 && Math.abs(c[0] - c[1]) < 0.02, c.map((q) => q.toFixed(3)).join(' ')); vai(12, null, () => L.fase === 'menu'); scegli('esci'); vai(2) }
@@ -145,7 +149,7 @@ const rifugio = (p) => p.evaluate(async () => {
   const fermo = (nome, metti, togli) => { f.v.energia = 0.4; metti(); const e = f.energia; for (let k = 0; k < 300; k++) V.vivi(S, 1 / 60, A, W.scena, io); ok(`niente fame ${nome}`, f.energia === e && document.body.classList.contains('senzaVita')); togli(); passo() }
   const G = S.R.extra.gare; fermo('in dimostrazione', () => { S.demo = true }, () => { S.demo = false }); fermo('nei primi passi', () => { S.passi = {} }, () => { S.passi = null }); const at = Object.getOwnPropertyDescriptor(G, 'attiva'); fermo('in gara', () => Object.defineProperty(G, 'attiva', { value: {}, configurable: true, writable: true }), () => Object.defineProperty(G, 'attiva', at ?? { value: null, configurable: true, writable: true }))
   f.v.energia = 0.42; A.salva(); await new Promise((r) => setTimeout(r, 400)); ok('salvata con il resto', Object.keys(localStorage).some((k) => { try { return Math.abs(JSON.parse(localStorage[k]).vita.energia - 0.42) < 0.01 } catch { return false } })); V.smetti(); ok('uscendo sparisce tutto', !vivo.padrone && !document.body.classList.contains('senzaVita') && !W.scena.tu.zaino?.visible)
-})
+}, attesaOste)
 
 const strade = async (p) => { const N = await p.evaluate(() => __s.S.R.mondo.impianti.length); for (let i = 0; i < N; i++) await p.evaluate((i) => {
   const S = __s.S, d = S.d, W = vita(), L = W.locanda, G = S.R.extra.guida, f = W.fiato, imp = S.R.mondo.impianti[i]; window.T = window.T ?? { arrivi: 0, tempi: [], persi: [], monete: 0, min: 0 }

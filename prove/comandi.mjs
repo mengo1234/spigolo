@@ -46,7 +46,18 @@ const PROVE = {
     ok('i primi passi insegnano le levette, tutti riusciti', passi.finiti && passi.F.length === 8 && passi.monete >= 40, passi)
     const pronta = await ev(() => { const S = __s.S, d = S.d, q = __pad; d.metti(d.x, d.z, d.rotta); corri(1.2); const s0 = d.spigolo; q.axes[0] = 1; let n = 0; corri(1, () => { n++; return Math.abs(d.spigolo - s0) > 8 }); q.axes[0] = 0.4; corri(0.8); const mezza = Math.abs(d.spigolo); q.axes[0] = 1; corri(0.8); const piena = Math.abs(d.spigolo); q.axes[0] = 0.08; corri(0.8); const morta = Math.abs(d.spigolo); q.axes[0] = 0; return { n, mezza, piena, morta } })
     ok('risponde in tre fotogrammi, è graduale e ha la zona morta', pronta.n <= 4 && pronta.mezza > 4 && pronta.mezza < pronta.piena * 0.7 && pronta.piena > 40 && pronta.morta < 1, pronta)
-    const cam = await ev(() => { const C = __s.comandi.camera, q = __pad; q.axes[2] = 1; corri(0.5); const g = C.giro; q.axes[2] = 0; corri(5); return [g, C.giro] }); ok('la camera gira subito e torna dietro da sola', cam[0] > 1 && Math.abs(cam[1]) < 0.1, cam)
+    // La lezione può finire con lo sguardo già ruotato. Misuriamo lo
+    // spostamento a destra, anche se durante la panoramica si supera π.
+    const cam = await ev(() => {
+      const C = __s.comandi.camera, q = __pad, inizio = C.giro
+      q.axes[2] = 1
+      corri(0.5)
+      const fine = C.giro, delta = fine - inizio
+      q.axes[2] = 0
+      corri(5)
+      return { inizio, fine, spostamento: Math.atan2(Math.sin(delta), Math.cos(delta)), ritorno: C.giro }
+    })
+    ok('la camera gira subito e torna dietro da sola', cam.spostamento > 1 && Math.abs(cam.ritorno) < .1, cam)
     const g = await ev(() => gara((s, f) => { __pad.axes[0] = s; __pad.axes[1] = f })); await foto('arrivo'); ok('gara in tavola fino all’arrivo', !!g.arrivo && g.porte[0] >= g.porte[1] * 0.6 && g.attrezzo === 'tavola' && g.cadute < 3, g)
     const rifa = await ev(() => { corri(0.5); __pad.premi(3); corri(0.1); __pad.premi(3, false); corri(5); return !!__s.S.R.extra.gare.attiva }); ok('con un tasto si rifà la gara', rifa)
     const salto = await ev(() => { const S = __s.S, d = S.d, q = __pad; S.R.extra.gare.lascia(); S.R.extra.gare.tregua = 30; const monete = __s.io.monete; let fatto = 0, giri = 0; for (let k = 0; k < 4 && !fatto; k++) { d.metti(d.x, d.z, d.corsa ?? d.rotta); d.v = 11; corri(0.6); q.premi(0); corri(0.6); q.premi(0, false); corri(0.06); d.vy += 3; q.premi(5); q.axes[3] = -1; corri(0.55); q.premi(5, false); q.axes[3] = 0; corri(2, () => !d.aria); corri(0.4); fatto = __s.io.pro?.trick?.nose ?? 0; giri++ } return { fatto, giri, su: (__s.io.monete ?? 0) - monete, targa: document.getElementById('avviso').textContent } }); await foto('trick')
