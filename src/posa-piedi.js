@@ -80,11 +80,3 @@ export function inAria(F, o) {
   F.p[0] = misto(F.p[0], [-0.13, SUOLA + 0.17 + 0.05 * su, -0.2], k); F.p[1] = misto(F.p[1], [0.13, SUOLA + 0.07 - 0.02 * su, 0.12 + 0.1 * Math.max(0, su)], k)
   F.sc[0] = misto(F.sc[0], [-0.1, 0.05, -1], k); F.sc[1] = misto(F.sc[1], [0.1, -0.35, -0.95], k); misto(F.m[0], [-0.42, a + 0.14 + 0.1 * su, -0.24], k); misto(F.m[1], [0.44, a + 0.1 + 0.1 * su, -0.12], k)
 }
-/** Chinarsi a raccogliere la neve e pigiarla. u: secondi; dura: quando la palla è pronta. */
-export const RACCOGLI = 0.42
-export function raccoglie(F, u, stretta) {
-  const giu = liscio(0, 0.24, u) * (1 - liscio(RACCOGLI, RACCOGLI + 0.26, u)), pigia = liscio(RACCOGLI + 0.1, RACCOGLI + 0.32, u); F.a[1] -= 0.38 * giu; F.a[2] += 0.12 * giu; misto(F.su, [0.05, 0.62, -0.78], giu); misto(F.fr, [0, -0.78, -0.62], giu); F.te[0] += 26 * giu - 14 * pigia
-  const o = 0.032 + 0.03 * (1 - stretta), y = F.a[1] + 0.3
-  for (const i of [0, 1]) { const l = i ? 1 : -1; misto(F.m[i], [l * 0.12, 0.1, -0.46], giu); misto(F.m[i], [l * o, y + 0.02 * stretta, -0.34], pigia * (1 - giu)); misto(F.g[i], [l * 0.9, -0.4, 0.2], Math.max(giu, pigia)); const r = pigia * (1 - giu) * (1 - 0.5 * stretta); F.m[i][1] += l * 0.022 * r * Math.sin(u * 15.5); F.m[i][2] -= l * 0.026 * r * Math.cos(u * 15.5) } // le mani girano una contro l'altra
-  return { giu, pigia }
-}
