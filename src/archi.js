@@ -4,26 +4,24 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { tipografia } from './sostanze.js'
-import { caso, targa } from './banco.js'
+import { caso } from './banco.js'
+import { fondale, logoIn, sponsor, velaMarca } from './stampe-marche.js'
 
 const PI = Math.PI
 export const font = (px, peso = 800, corsivo = false) => `${corsivo ? 'italic ' : ''}${peso} ${px}px "Barlow Condensed", "Arial Narrow", sans-serif`
 export const T = (chiave, w, h, f) => tipografia().zona(chiave, w, h, f)
 const scuro = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString()
-/** Gli sponsor della valle: tutti inventati. [nome, fondo, scritta, sotto] */
-export const SPONSOR = [['NEVALTA', '#1c3f78', '#f2f1ea', 'sci e attacchi'], ['STUBENGLUT', '#6e2417', '#f3e3c2', 'speck · käse · brot'], ['TREVETTE', '#f0efe8', '#1d5c4a', 'acqua di fonte'], ['BRINA', '#d9a21c', '#17233a', 'neve dal 1987'], ['LUMEKRISTALL', '#23272c', '#d8e2ea', 'occhiali · brillen'], ['FÖHN 9', '#f0efe8', '#b3261e', 'radio valle']]
-export const sponsor = (i) => { const [n, a, b, s] = SPONSOR[((i % 6) + 6) % 6]; return T(`sp${n}`, 384, 112, (x) => { x.fillStyle = a; x.fillRect(0, 0, 384, 112); x.fillStyle = b; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font(66, 800, i % 2); x.fillText(n, 192, 48, 350); x.font = font(23, 600); x.fillText(s, 192, 93); x.fillRect(24, 91, 92 - s.length * 1.5, 2); x.fillRect(268 + s.length * 1.5, 91, 92 - s.length * 1.5, 2) }) }
 const quadri = (x, a, b, n, m, l) => { for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { x.fillStyle = (i + j) % 2 ? '#f2f2ee' : '#15171a'; x.fillRect(a + i * l, b + j * l, l + 0.5, l + 0.5) } }
 /** La scritta della traversa: il fondo è il telo stesso, così non si vede dove finisce la stampa. */
-const traversa = (testo, sotto, colore, scacchi) => T(`tr${testo}|${colore}`, 880, 80, (x) => {
+const traversa = (testo, sotto, colore, scacchi, marca) => T(`tr${testo}|${colore}|${marca}`, 880, 80, (x) => {
   x.scale(880 / 1024, 80 / 92)
   x.fillStyle = colore; x.fillRect(0, 0, 1024, 92); if (scacchi) { quadri(x, 6, 0, 6, 4, 23); quadri(x, 1024 - 144, 0, 6, 4, 23) }
-  x.fillStyle = '#f4f3ee'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font(sotto ? 62 : 86, 800, true); x.fillText(testo, 512, sotto ? 34 : 49, scacchi ? 660 : 940); if (sotto) { x.font = font(24, 600); x.fillText(sotto, 512, 76, 640) }
+  x.fillStyle = '#f4f3ee'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font(sotto ? 62 : 86, 800, true); x.fillText(testo, 512, sotto ? 34 : 49, scacchi ? 660 : 940); if (marca) { const l = (1024 - Math.min(940, x.measureText(testo).width)) / 2 - 50; if (l > 130) for (const a of [-1, 1]) logoIn(x, marca, 512 + a * (512 - 24 - l / 2), 47, l, 46, { colore: '#f4f3ee', fondo: colore }) } if (sotto) { x.font = font(24, 600); x.fillText(sotto, 512, 76, 640) }
 })
 const gamba = (testo, colore) => T(`ga${testo}|${colore}`, 96, 384, (x) => { x.fillStyle = colore; x.fillRect(0, 0, 96, 384); x.save(); x.translate(50, 192); x.rotate(-PI / 2); x.fillStyle = '#f4f3ee'; x.font = font(78, 800, true); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(testo, 0, 0, 360); x.restore() })
 
 /** L'arco gonfiabile. mezzo: metà della luce fra gli assi delle gambe; il tubo è largo un metro e sotto si passa in piedi. */
-export function* arcoGonfiabile(B, { mezzo = 5, alto = 5.5, colore = '#b3221c', testo = 'PARTENZA', sotto = '', scacchi = false, lato = 'START', R = 0.5 }) {
+export function* arcoGonfiabile(B, { mezzo = 5, alto = 5.5, colore = '#b3221c', testo = 'PARTENZA', sotto = '', scacchi = false, lato = 'START', R = 0.5, marca = null }) {
   const smusso = 1.15, cy = alto - R, su = B.suolo, G = B.grado, n = G === 2 ? 30 : G === 1 ? 18 : 9
   const mosso = (x, y) => { const k = Math.max(0, y) / alto; return [0.028 * k * k, 0, 0.075 * k ** 1.5, 0.1] }, vento = { vento: mosso }
   // l'asse del tubo: gamba, smusso, traversa, smusso, gamba; agli angoli le due pelli si tagliano sulla bisettrice, come cucite
@@ -44,7 +42,7 @@ export function* arcoGonfiabile(B, { mezzo = 5, alto = 5.5, colore = '#b3221c', 
     pelle(i, -PI, PI, null, nero, ...ord(giu[0], giu[1])); pelle(i, -PI, PI, null, bianco, ...ord(giu[1], giu[2])); const [a, b] = ord(giu[2], i ? 0 : 1)
     for (const f of [0, PI]) pelle(i, f - K, f + K, z, colore, a, b, (u, v) => { return i ? [1 - u, 1 - v] : [u, v] }); pelle(i, K, PI - K, null, colore, a, b); pelle(i, PI + K, 2 * PI - K, null, colore, a, b); yield
   }
-  for (const i of [1, 3]) pelle(i, -PI, PI, null, bianco); const z = traversa(testo, sotto, colore, scacchi)
+  for (const i of [1, 3]) pelle(i, -PI, PI, null, bianco); const z = traversa(testo, sotto, colore, scacchi, marca)
   const J = 0.28 // le scritte guardano un poco in basso, verso chi arriva
   pelle(2, -K - J, K - J, z, colore, 0, 1, (u, v) => [1 - v, u]); pelle(2, PI - K + J, PI + K + J, z, colore, 0, 1, (u, v) => [v, 1 - u]); pelle(2, K - J, PI - K + J, null, colore); pelle(2, PI + K + J, 2 * PI - K - J, null, colore); yield
   // la neve rimasta sopra: una cresta a chiazze, più spessa dove il telo fa sella
@@ -203,17 +201,14 @@ export function* transenne(B, punti) {
     if (k % 3 === 1) { const zo = sponsor(k + 2); for (const f of [-1, 1]) B.con('#ffffff', 'pvc', 0.1, { vento: (X) => [0, 0, 0.012, X * 0.2] }).griglia(G > 1 ? 14 : 3, G > 1 ? 5 : 2, (u, v) => [f * (u - 0.5) * 2.0, 0.3 + v * 0.66, f * 0.024 + 0.01 * Math.sin(u * 19) * (2 * v - 1) ** 2], { zona: zo, metri: [2, 0.66] }) } else B.cappello([W * 0.8, 0.045], [0, 1.092, 0], null, 0.03, k)
   }); if (G) { const c = Math.cos(giro), s = Math.sin(giro); for (const l of [-1, 1]) B.cumulo(x + c * l * W * 0.36, z - s * l * W * 0.36, 0.34, 0.06, 0, k + l) } if (k % 3 === 2) yield }
 }
-/** Pannelli di sponsor su picchetti, come lungo le piste di gara. */
-export function pannelloGara(B, x, z, giro, i) { const y = B.suolo(x, z); B.qui([x, y, z], [0.04, giro, 0.02 * Math.sin(i * 3)], () => { for (const l of [-1, 1]) B.con('#b4babf', 'zinco', 0.3).tubo([[l * 0.86, -0.3, 0], [l * 0.86, 0.98, 0]], 0.016, 8); B.con('#ffffff', 'pvc', 0.35).lastra(targa(1.9, 0.56, 0.03, 2), 0.014, { davanti: sponsor(i), dietro: sponsor(i + 1), orlo: ['#b4babf', 'alluminio'] }) }); return B }
-
 /** Il podio di legno, con la moquette e i numeri, e dietro il fondale con gli sponsor. */
 export function* podio(B, x, z, giro) {
   const y = B.suolo(x, z) - 0.04; yield* B.dentro([x, y, z], [0, giro, 0], function* () { // guarda −z
     for (const [n, a, h] of [['1', 0, 0.78], ['2', 0.92, 0.54], ['3', -0.92, 0.38]]) { B.con('#806049', 'legno', 0.1).scatola([0.9, h + 0.2, 0.8], [a, h / 2 - 0.1, 0], null, 0.012); B.con('#8e1f1b', 'tessuto', 0.35).scatola([0.92, 0.02, 0.82], [a, h + 0.008, 0], null, 0.008); const c = { 1: '#d9a21c', 2: '#aab1b6', 3: '#a8693a' }[n]; B.con('#ffffff', 'legno', 0.1).scatola([0.42, Math.min(0.42, h - 0.06), 0.02], [a, h / 2, -0.408], [0, PI, 0], 0.004, { davanti: T(`podio${n}`, 96, 96, (q) => { q.fillStyle = c; q.fillRect(0, 0, 96, 96); q.fillStyle = '#1c1e21'; q.font = font(92); q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(n, 48, 53) }) }); if (B.grado > 1) for (const l of [-1, 1]) B.bullone(a + l * 0.38, h - 0.08, -0.401, 0.012, [0, PI, 0]).bullone(a + l * 0.38, 0.12, -0.401, 0.012, [0, PI, 0]) } yield
     // fondale
     B.con('#b4babf', 'alluminio', 0.3); for (const l of [-1, 0, 1]) { B.tubo([[l * 1.75, -0.3, 0.85], [l * 1.75, 2.5, 0.85]], 0.022, 8); B.tubo([[l * 1.75, 1.7, 0.86], [l * 1.75, 0, 1.75]], 0.018, 7) } B.tubo([[-1.78, 2.48, 0.85], [1.78, 2.48, 0.85]], 0.022, 8)
-    const zo = T('fondale', 512, 320, (c) => { c.fillStyle = '#eceae3'; c.fillRect(0, 0, 512, 320); for (let j = 0; j < 6; j++) for (let i = 0; i < 4; i++) { const [n, a, b] = SPONSOR[(i + j * 2) % 6], X = i * 136 + (j % 2 ? -36 : 24), Y = 10 + j * 52; c.fillStyle = a === '#f0efe8' ? b : a; c.font = font(27, 800, i % 2); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(n, X, Y + 18, 112) } })
-    for (const f of [-1, 1]) B.con(f < 0 ? '#ffffff' : '#d5d3cb', 'pvc', 0.1, { vento: (X, Y) => [0, 0, 0.02 * Math.cos(X * 0.8), X * 0.1] }).griglia(B.grado > 1 ? 24 : 5, B.grado > 1 ? 14 : 3, (u, v) => { const X = (u - 0.5) * 3.44; return [f * X, 0.34 + v * 2.08, 0.845 + f * 0.004 + 0.02 * Math.sin(v * PI) * Math.sin(u * 13) * (0.3 + (2 * u - 1) ** 2)] }, { zona: f < 0 ? zo : null, metri: [3.44, 2.08] })
+    const zo = fondale()
+    for (const f of [-1, 1]) B.con(f < 0 ? '#ffffff' : '#d5d3cb', 'pvc', 0.1, { vento: (X, Y) => [0, 0, 0.02 * Math.cos(X * 0.8), X * 0.1] }).griglia(B.grado > 1 ? 24 : 5, B.grado > 1 ? 14 : 3, (u, v) => { const X = (u - 0.5) * 3.44; return [f * X, 0.34 + v * 2.08, 0.845 + f * 0.004 + 0.02 * Math.sin(v * PI) * Math.sin((f > 0 ? u : 1 - u) * 13) * (0.3 + (2 * u - 1) ** 2)] /* le due facce fanno la stessa pancia, se no si bucano */ }, { zona: f < 0 ? zo : null, metri: [3.44, 2.08] })
   }); const c = Math.cos(giro), s = Math.sin(giro); for (const [a, b] of [[-1.4, -0.3], [1.4, -0.3], [0, -0.5], [-1.75, 0.85], [1.75, 0.85]]) B.cumulo(x + a * c + b * s, z - a * s + b * c, 0.5, 0.1, 0)
 }
 /** La struttura del tabellone dei tempi: traliccio basso, cassa nera con le ventole, scritte. Le cifre stanno in Cifre. */
@@ -221,7 +216,7 @@ export function* tabellone(B, x, z, giro) {
   const y = B.suolo(x, z); yield* B.dentro([x, y, z], [0, giro, 0], function* () {
     for (const l of [-1, 1]) { B.con('#b4babf', 'alluminio', 0.3); for (const a of [-0.1, 0.1]) for (const b of [0.1, 0.3]) B.tubo([[l * 1.2 + a, -0.3, b], [l * 1.2 + a, 3.0, b]], 0.02, 7); if (B.grado) for (let k = 0; k < 8; k++) { const v = k % 2 ? 1 : -1; for (const b of [0.1, 0.3]) B.tubo([[l * 1.2 - 0.1 * v, k * 0.38, b], [l * 1.2 + 0.1 * v, (k + 1) * 0.38, b]], 0.008, 4, { tappi: false }) } B.con('#8f918c', 'vernice', 0.8).scatola([0.6, 0.3, 0.7], [l * 1.2, 0.1, 0.35], null, 0.03) } yield
     B.con('#1a1c1f', 'vernice', 0.4).scatola([3.1, 1.5, 0.24], [0, 2.3, -0.02], null, 0.03); B.con('#2a2d31', 'alluminio', 0.4).scatola([3.2, 0.05, 0.42], [0, 3.075, -0.08], null, 0.01); B.cappello([3.1, 0.38], [0, 3.1, -0.08], null, 0.12, 5); if (B.grado > 1) for (const l of [-1, 0, 1]) { B.con('#33373b', 'vernice').tornio([[0.16, 0], [0.17, 0.02], [0.13, 0.03]], 18, [l * 0.95, 2.3, 0.1], [PI / 2, 0, 0]); for (let k = 0; k < 4; k++) B.anello(0.04 + k * 0.035, 0.004, [l * 0.95, 2.3, 0.128], null, 16, 4) }
-    B.con('#ffffff', 'liscio').scatola([2.96, 0.36, 0.006], [0, 2.81, -0.143], [0, PI, 0], 0.001, { davanti: T('tempi', 512, 62, (c) => { c.fillStyle = '#1c3f78'; c.fillRect(0, 0, 512, 62); c.fillStyle = '#f2f1ea'; c.font = font(38, 800); c.textBaseline = 'middle'; c.fillText('TEMPO · ZEIT', 16, 34, 230); c.textAlign = 'right'; c.font = font(25, 700, true); c.fillText('NEVALTA CRONO', 496, 34) }) })
+    B.con('#ffffff', 'liscio').scatola([2.96, 0.36, 0.006], [0, 2.81, -0.143], [0, PI, 0], 0.001, { davanti: T('tempi', 512, 62, (c) => { c.fillStyle = '#1c3f78'; c.fillRect(0, 0, 512, 62); c.fillStyle = '#f2f1ea'; c.font = font(38, 800); c.textBaseline = 'middle'; c.fillText('TEMPO · ZEIT', 16, 34, 230); logoIn(c, 'lumacone', 418, 31, 160, 44, { colore: '#f2f1ea', fondo: '#1c3f78' }) }) })
     B.con('#0c0d0f', 'liscio').scatola([2.96, 0.98, 0.006], [0, 2.11, -0.143], null, 0.002); B.con('#17191b', 'gomma').curvo([[1.2, 1.6, 0.12], [1.35, 1.1, 0.2], [1.3, 0.2, 0.25], [1.9, 0.0, 0.8]], 0.016, 6)
   }); const c = Math.cos(giro), s = Math.sin(giro); for (const l of [-1, 1]) B.cumulo(x + l * 1.2 * c + 0.3 * s, z - l * 1.2 * s + 0.3 * c, 0.75, 0.16, 0)
 }
@@ -265,15 +260,15 @@ export const dipinto = (pezzi) => { const m = new THREE.Mesh(mergeGeometries(pez
 
 // ───────── Le composizioni intere, pronte per la scorta (e per il banco di prova)
 export function* partenzaIntera(B, { mezzo, nome, discesa }) {
-  if (discesa) yield* traliccio(B, { mezzo, colore: '#8e1f1b', testo: `GARA · ${nome}`.toUpperCase(), sotto: 'PARTENZA · START' }); else yield* arcoGonfiabile(B, { mezzo, colore: '#a81f1a', testo: `GARA · ${nome}`.toUpperCase(), lato: 'START' }); yield
-  const V = [stampaVela('PARTENZA', '#a81f1a', '#1c2b45'), stampaVela('NEVALTA', '#1c3f78', '#d9a21c')]
+  if (discesa) yield* traliccio(B, { mezzo, colore: '#8e1f1b', testo: `GARA · ${nome}`.toUpperCase(), sotto: 'PARTENZA · START' }); else yield* arcoGonfiabile(B, { mezzo, colore: '#a81f1a', testo: `GARA · ${nome}`.toUpperCase(), lato: 'START', marca: 'toroseduto' }); yield
+  const V = [stampaVela('PARTENZA', '#a81f1a', '#1c2b45'), velaMarca('toroseduto')]
   for (const l of [-1, 1]) { bandiera(B, [l * (mezzo + 1.5), -1.4], { alto: 4.6, verso: l, zona: V[0] }); bandiera(B, [l * (mezzo + 1.0), -11], { alto: 3.5, largo: 0.8, verso: l, zona: V[1] }); yield }
   yield* cancelletto(B, 0.4); yield* capanno(B, mezzo + 3.6, 1.2, -0.32, nome)
   for (const l of [-1, 1]) { const px = l * (mezzo + 4.4), y = B.suolo(px, -6); B.con('#b4babf', 'zinco', 0.2).tubo([[px, y - 0.3, -6], [px, y + 2.2, -6]], 0.022, 8); B.cumulo(px, -6, 0.3, 0.07, 0.03); bandierine(B, [px, y + 2.15, -6], [l * (mezzo + 1), B.suolo(l * (mezzo + 1), -11) + 1.9, -11]); yield }
 }
 export function* arrivoIntero(B, { mezzo, discesa }) {
   if (discesa) yield* traliccio(B, { mezzo, colore: '#1c3f78', testo: 'ARRIVO', sotto: 'ZIEL · FINISH', scacchi: true }); else yield* arcoGonfiabile(B, { mezzo, colore: '#1c3f78', testo: 'ARRIVO · ZIEL', scacchi: true, lato: 'ARRIVO' }); yield
-  const V = [stampaVela('ARRIVO', '#1c3f78', '#d9a21c'), stampaVela('NEVALTA', '#1c3f78', '#d9a21c')]
+  const V = [stampaVela('ARRIVO', '#1c3f78', '#d9a21c'), velaMarca('scivolino')]
   for (const l of [-1, 1]) { bandiera(B, [l * (mezzo + 1.5), -1.4], { alto: 4.6, verso: l, zona: V[0] }); fotocellula(B, l * (mezzo - 0.75), 0.75, l); yield }
   yield* tabellone(B, -(mezzo + 3.6), 3.2, 0.38); yield* podio(B, mezzo + 4.4, 9.5, -1.15)
   const m = mezzo; yield* materassi(B, [[-m - 1.2, 4.6], [-m - 2.6, 9], [-m - 2.4, 16]], undefined, 1); yield* materassi(B, [[m + 1.6, 1.5], [m + 2.6, 4.2], [m + 2.5, 6.6]], undefined, -1)

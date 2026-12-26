@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { VENTO, grumo, metti, solido, tinto, tubo } from './oggetti.js'
 import { bandiera, dipinto, pennellata, stampaVela } from './archi.js'
+import { velaMarca } from './stampe-marche.js'
 import { formaPupazzo, formaStella, stellaVera } from './premi.js'
 import { sostanza } from './sostanze.js'
 import { recinto } from './recinti.js'
@@ -82,7 +83,7 @@ export class Sorprese {
     R.forEach((r, i) => {
       if (!(i % 2)) return
       const [x, z] = fuori(r, bordo(r) - 0.7, -6), { suolo, y, giro } = this.posto(x, z, r.tx, r.tz)
-      scorta(this.scena).unico({ x, z, y, giro, r: 1, tipo: 'pezzi', suolo, fa: function* (B) { bandiera(B, [0, 0], { alto: 5.2, largo: 1, zona: i === 1 ? stampaVela('BRINA', '#d9a21c', '#17233a') : stampaVela('SNOWPARK', '#4a2f8f', '#c8501e') }) }, piedi: [[0, 0, 0.4]] })
+      scorta(this.scena).unico({ x, z, y, giro, r: 1, tipo: 'pezzi', suolo, fa: function* (B) { bandiera(B, [0, 0], { alto: 5.2, largo: 1, zona: i === 1 ? velaMarca('bufera') : stampaVela('SNOWPARK', '#4a2f8f', '#c8501e') }) }, piedi: [[0, 0, 0.4]] })
     })
   }
 
