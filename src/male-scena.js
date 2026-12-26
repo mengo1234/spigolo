@@ -20,9 +20,9 @@ export class SangueMio {
   colpo(q, d, tu, terra) {
     const S = this.sangue, u = Math.sin(d.corsa ?? d.rotta), w = -Math.cos(d.corsa ?? d.rotta), p = this.punto(q.parte, tu), f = q.quanto
     if (q.parte === 'testa' && this.viso) { // dal naso, o da un taglio sullo zigomo
-      const naso = Math.random() < 0.65; S.segna(this.viso, naso ? this.pelle(this.viso, 0.007 * q.lato, 1.606, 0.12) : this.pelle(this.viso, -0.04 * q.lato, 1.612, 0.09), naso ? 0.013 : 0.016, naso ? 0 : 2, 0.045 + 0.03 * f)
+      const naso = Math.random() < 0.65; S.segna(this.viso, naso ? this.pelle(this.viso, 0.007 * q.lato, 1.606, 0.12) : this.pelle(this.viso, -0.04 * q.lato, 1.612, 0.09), naso ? 0.018 : 0.016, naso ? 0 : 2, 0.045 + 0.03 * f)
       if (f > 0.6) this.stoffa(q, 0.03)
-    } else this.stoffa(q, 0.035 + 0.05 * f)
+    } else this.stoffa(q, 0.03 + 0.03 * f)
     S.macchia(p.x, p.z, 3, 0.2 + 0.16 * f, undefined, undefined, 0.9); for (let i = 0; i < 1 + 4 * f; i++) S.gocciola(V.set(p.x, Math.max(p.y, terra + 0.1), p.z), u * d.v * tra(0.1, 0.5) + tra(-1, 1), w * d.v * tra(0.1, 0.5) + tra(-1, 1))
     if (d.v > 5 && f > 0.6) S.macchia(p.x + u * 0.3, p.z + w * 0.3, 1, 0.22 + 0.16 * f, 0.34 + 0.26 * f, Math.atan2(-u, w), 0.7)
     this.perde = { parte: q.parte, f, t: 0, pozza: false }

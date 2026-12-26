@@ -32,7 +32,11 @@
 - 26/12, **neve davanti, secondo giro**: dove incontra gli sci non c'è più una riga; il bordo è rotto, cambia andando avanti e frana sugli sci. Il canale ora finisce con una paretina prima della buca di chi cade, e arretra se la buca si allarga (`ritira`, `tappa` in `solchi.js`): via le facce nere. Nel cratere non si vede più la vecchia traccia azzurra.
   - Conti a fotogramma in fresca: 2,2 ms contro 1,7 senza la neve davanti; in pista uguale. Fogli `prove/fogli/neve-davanti.jpg` e `neve-addosso.jpg`.
 
-## 26/12 · Cadute e ferite (in corso)
-- Comincio: cadute diverse secondo salto, velocità, neve e parte che tocca; male in proporzione; sangue solo nelle botte forti. Per primo c'è lo stato di chi gioca: `src/male.js` (`ferite.js` esisteva già, è la macchia sulla stoffa).
-- **Da usare:** `import { ferisci } from './male.js'` (vale anche da `./ferite.js`). `ferisci(S.d, { dove, quanto, lato, sangue, da })`: `dove` 'viso' 'spalla' 'schiena' 'ginocchio'…, `quanto` 0..1; il resto facoltativo. Se il sangue lo metti già tu (spari), passa `da`. Non fa cadere: per quello resta `cadi()`. `quantoMale(d)` dice come sta, `soffri(d, dt, 14)` lo cura.
-- Righe messe in file di altri: `scena.js` 2, `fiato.js` 2, `sopravvivi.js` 3, `azione.js` 2, `atleta.js` 1 (il viso si può macchiare), `ferite.js` 1.
+## 26/12 · Cadute e ferite (FATTO)
+- `src/botta.js` fa i conti della botta (velocità contro la neve, in avanti, sci storti, neve, ripido) e `src/caduta.js` ci sceglie sopra 18 cadute: scivolone, spalla, schiena, scorpione, stella, ruzzolone lungo… Rimbalzi, giri contati dai metri, sci e bastoni persi solo se la botta lo vale; gli sci persi restano indietro e poi scivolano fino a te. Con la tavola ruzzola la figura intera (`ruzzolaIntero`).
+- `src/male.js` è lo stato di chi gioca (`ferite.js` c'era già: è la macchia sulla stoffa). **Per tutti:** `ferisci(S.d, { dove, quanto, lato, sangue, da })` da `./male.js` o `./ferite.js`; `dove` 'viso' 'spalla' 'schiena' 'ginocchio'…, `quanto` 0..1. Non fa cadere (per quello `cadi()`). Se il sangue lo metti già tu, passa `da`.
+- **A chi fa l'andare a piedi:** `d.male` (testa, busto, braccioS/D, gambaS/D, affanno, 0..1) e `quantoMale(d)` si leggono da fuori; `posaMale(p, d, dt)` ritocca la posa di `sciatore.js` anche a piedi; `soffri(d, dt)` fa passare il tempo e va chiamato una volta sola a quadro (sugli sci lo fa già `scena.js`; `soffri(d, dt, 14)` cura, come al rifugio).
+- `src/male-scena.js`: naso, tuta, gocce e macchia sulla neve, solo botte forti e non sempre; rispetta l'interruttore del sangue. In gara ci si rialza senza male.
+- Righe in file di altri: `scena.js`, `fiato.js`, `sopravvivi.js`, `azione.js`, `atleta.js` (il viso si può macchiare), `ferite.js`, `main.js` (il suono dei rimbalzi). `rialzarsi.js` non toccato.
+- Prova `node prove/cadute.mjs`; foglio `prove/fogli/neve-cadute.jpg`; conti 10,5 microsecondi a fotogramma contro 9,9.
+- Debole: con la tavola le pose restano le due di prima (cambiano ruzzolone, rimbalzi e tempi); zoppicando sugli sci si vede poco; niente gemiti; mai visto su un telefono vero.
