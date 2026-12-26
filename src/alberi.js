@@ -143,10 +143,10 @@ function abete(k, leggero, senza = false, ricco = false) { // ricco: per quando 
         for (let j = 0; j < n; j++) { // corti in fondo, lunghi a metà, corti in punta: la fronda è un rombo
           const u = 0.16 + 0.80 * (j + 0.6 * caso(z, j)) / n, l = j % 2 ? -1 : 1, lung = L * (0.20 + 0.36 * Math.sin(Math.min(1, u * 1.15) * Math.PI) ** 0.7) * (0.8 + 0.4 * caso(j, z)), Q = P(u), b = a + l * (0.95 - 0.40 * u + 0.25 * caso(z + 3, j)), cade = 0.30 + 0.45 * caso(z + 5, j)
           F.rametto(RAMO, Q[0], Q[1] - 0.004, Q[2], b, lung, lung * 0.60, cade, l * (0.1 + 0.35 * caso(z + 8, j)), (0.66 + 0.3 * t) * (0.72 + 0.28 * u))
-          for (const g of j % 2 ? [1.4] : [1, 2.3]) F.rametto(RAMO, Q[0], Q[1] - 0.004 + g * 0.0019, Q[2], b, lung, lung * 0.60, cade, l * (0.1 + 0.35 * caso(z + 8, j)), 1, 2.5 + g * 0.1)
-          if (caso(z + 11, j) < 0.74) { const cb = Math.cos(b), sb = Math.sin(b); F.cuscino((v) => [Q[0] + cb * lung * v, Q[1] - 0.004 - cade * lung * v * v, Q[2] + sb * lung * v], 0.22 + 0.2 * caso(z, j + 40), 0.80 + 0.22 * caso(z + 2, j), lung * (0.26 + 0.16 * caso(z + 4, j)), 0.0042 + lung * (0.075 + 0.05 * caso(z + 6, j)), z + j * 3.3, 4, 5, 0.24) }
+          F.rametto(RAMO, Q[0], Q[1] - 0.0021, Q[2], b, lung, lung * 0.60, cade, l * (0.1 + 0.35 * caso(z + 8, j)), 1, 2.6)
+          if (caso(z + 11, j) < 0.74) { const cb = Math.cos(b), sb = Math.sin(b); F.cuscino((v) => [Q[0] + cb * lung * v, Q[1] - 0.004 - cade * lung * v * v, Q[2] + sb * lung * v], 0.22 + 0.2 * caso(z, j + 40), 0.80 + 0.22 * caso(z + 2, j), lung * (0.26 + 0.16 * caso(z + 4, j)), 0.0042 + lung * (0.075 + 0.05 * caso(z + 6, j)), z + j * 3.3, 7, 8, 0.24) }
         }
-        F.cuscino(P, 0.10 + 0.14 * caso(z, 90), 0.60 + 0.36 * caso(z, 91), L * (0.11 + 0.07 * caso(z, 92)), 0.005 + L * 0.055, z + 0.5, 6, 5, 0.1)
+        F.cuscino(P, 0.10 + 0.14 * caso(z, 90), 0.60 + 0.36 * caso(z, 91), L * (0.11 + 0.07 * caso(z, 92)), 0.005 + L * 0.055, z + 0.5, 9, 8, 0.1)
         { const Q = P(0.72), p = P(1); F.rametto(RAMO, Q[0], Q[1], Q[2], a, L * 0.40, L * 0.26, (Q[1] - p[1]) / (L * 0.28) * 0.5 + 0.15, 0, 0.95 + 0.1 * t) }
 continue
       }

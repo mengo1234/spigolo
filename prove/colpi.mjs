@@ -28,10 +28,11 @@ await p.evaluate(async () => {
     avviso() { return this.di('avviso') }, cartellone() { const q = this.di('cartellone', 0.2); return { ...q, x: q.x + Math.cos(q.davanti) * 1.78, z: q.z - Math.sin(q.davanti) * 1.78 } }, panchina() { return this.di('panchina') }, cestino() { return this.di('cestino') }, motoslitta() { return this.di('motoslitta') },
     muro(tipo) { const L = M.barriere.lista.filter((s) => s.tipo === tipo && (tipo !== 'legno' || s.alto < 1.5) && Math.hypot(s.bx - s.ax, s.bz - s.az) > 2), s = L[Math.floor(L.length / 2)], x = (s.ax + s.bx) / 2, z = (s.az + s.bz) / 2, a = Math.atan2(-(s.bz - s.az), -(s.bx - s.ax)) * 1, n = [s.bz - s.az, -(s.bx - s.ax)], v = giu(x, z), rot = Math.atan2(n[0], -n[1]); return { x, z, rot: Math.cos(rot - v) > 0 ? rot : rot + Math.PI } },
     rete() { return this.muro('rete') }, legno() { return this.muro('legno') },
-    persona() { const { protetto } = window.__armi, G = S.gente, n = G.lista.find((q) => q.vivo && !protetto(q) && q.stato === 'scia' && !q.azione && !q.giu && !q.tavola && q.liv > 0 && q.ruolo === 'scia'); return n ? { x: n.x, z: n.z, n } : null }, animale() { const L = M.segni.pali, q = L[Math.floor(L.length * 0.25)]; return { x: q.x + 9 * Math.cos(giu(q.x, q.z)), z: q.z + 9 * Math.sin(giu(q.x, q.z)) } },
+    persona() { const { protetto } = window.__armi, G = S.gente, n = G.lista.find((q) => q.vivo && !protetto(q) && q.stato === 'scia' && !q.azione && !q.giu && !q.tavola && q.liv > 0 && q.ruolo === 'scia'); return n ? { x: n.x, z: n.z, n } : null }, bambino() { const n = S.gente.lista.find((q) => q.vivo && (q.bimbo || q.ruolo === 'allievo') && !q.azione && !q.giu); return n ? { x: n.x, z: n.z, n } : null }, animale() { const L = M.segni.pali, q = L[Math.floor(L.length * 0.25)]; return { x: q.x + 9 * Math.cos(giu(q.x, q.z)), z: q.z + 9 * Math.sin(giu(q.x, q.z)) } },
   }
   const chi = {
     persona(D) { D.fermo = () => { const n = D.n; n.v = n.vc = n.di = 0.3; n.tregua = 0; D.x = n.x; D.z = n.z }; return D.n },
+    bambino(D) { D.fermo = () => { const n = D.n; n.v = n.vc = n.di = 0.3; n.tregua = 0; D.x = n.x; D.z = n.z }; return D.n },
     animale(D, rot) { const A = M.animali; A.sorprese_ = 0; const b = D.b = A.attore(A.disegno.specie.has('cervo') ? 'cervo' : 'camoscio', D.x, D.z, -rot + 1.5); if (!b) return null; b.salvo = 0; D.fermo = () => { A.guida(b, D.x, D.z, -rot + 1.5, 0, 1 / 60); const l = Math.hypot(b.x - d.x, b.z - d.z); if (l < 1.3) { b.stato = 'x'; b.v = 0 } }; return b },
   }
   window.__armi = await import('/src/armi.js')

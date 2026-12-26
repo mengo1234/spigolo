@@ -2,6 +2,7 @@
 // le paline a fasce coi bordi giusti, i bolli col numero, i cartelloni, le reti dove fuori si cade e le corde coi fiocchi.
 // Le paline seguono l'uso italiano: aste del colore della pista con le fasce rifrangenti, e la punta arancione solo sul bordo destro
 // (scendendo). Chi ci va addosso le piega; chi ci va forte le butta giù.
+import { PRESA } from './urti-conti.js'
 import * as THREE from 'three'
 import { TINTA } from './aperto.js'
 import { cordone, recinto } from './recinti.js'
@@ -148,7 +149,7 @@ export class Paline {
     if (passo > 0.02 && passo < 4) for (const q of this.qui) {
       if (q.colpo?.giu || q.via || t - (q.preso ?? -9) < 0.3) continue
       const k = Math.min(1, Math.max(0, ((q.x - P[0]) * mx + (q.z - P[1]) * mz) / (passo * passo))), d = Math.hypot(q.x - P[0] - mx * k, q.z - P[1] - mz * k)
-      if (d > 0.42 || Math.abs(y - q.y) > 1.6) continue
+      if (d > PRESA || Math.abs(y - q.y) > 1.6) continue
       const v = passo / dt, g = this.urti?.palina(q, mx / passo, mz / passo, v, Math.abs((q.x - P[0]) * mz - (q.z - P[1]) * mx) / passo, COLORI[q.c] ?? COLORI.rossa); q.preso = t; if (g >= 2) { this.posa(this.vicine, q.n, q); this.vicine.instanceMatrix.needsUpdate = true; this.colpite++; continue } // sradicata o spezzata: src/urti.js
       q.colpo = { ax: mx / passo, az: mz / passo, a: q.colpo?.a ?? 0.1, w: Math.min(9, 1.2 + v * 0.75), giu: g === undefined && v > 11 }; this.piegate.add(q); this.colpite++; this.suColpo?.(v)
     }
