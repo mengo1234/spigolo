@@ -5,6 +5,7 @@ import { preparaArco } from './angolazione-sci.js'
 import { sarto } from './folla.js'
 import { raggioPresa } from './presa-pista.js'
 
+const RIENTRO = .36 // termina prima dello stacco, dopo .38 s di carica
 const giro = new Euler(), q = new Quaternion(), r = new Quaternion(), v = new Vector3()
 const raggio = new Vector3(), polso = new Vector3()
 const limita = (x, a, b) => Math.min(b, Math.max(a, x))
@@ -17,12 +18,16 @@ const verso = (x, y, w) => x + (y - x) * w
 export function passoPista(o, X, n, dt) {
   let s = o.passo
   if (s) s.presa = 0
-  if (n.stato !== 'scia' || n.giu || n.alto || n.salto || n.azione || n.ossuto || dt <= 0 || dt > .25) {
+  // La sosta si decide ancora in corsa, a decine di metri dal bordo.
+  // Anche prima di un salto lento le gambe devono finire l'ultima spinta.
+  const carica = n.salto && n.stato === 'scia' && !n.salto.via && n.salto.t > 0 && n.salto.t < .38 && s?.w > .001
+  const chiude = !n.tavola && s?.rientro < RIENTRO && (carica || (n.stato === 'arriva' && !n.salto))
+  if ((!chiude && (n.stato !== 'scia' || n.salto)) || n.giu || n.alto || n.azione || n.ossuto || dt <= 0 || dt > .25) {
     if (s) {
       // Rilascia l'angolazione durante la preparazione alla sosta o allo stacco.
       const esce = !n.giu && !n.alto && !n.azione && !n.ossuto && dt > 0 && (n.stato === 'arriva' || n.salto)
       s.arco = esce && s.arco ? Math.max(0, s.arco - dt * 5) : 0
-      s.w = 0; s.curva = 0; s.piantato = false
+      s.w = 0; s.curva = 0; s.piantato = false; s.rientro = RIENTRO
     }
     return
   }
@@ -38,13 +43,23 @@ export function passoPista(o, X, n, dt) {
   const piano = (1 - sale(.025, .115, discesa)) * (1 - sale(3.9, 6.4, vel))
   const spinta = n.tavola || n.liv === 0 || n.aiuta ? 0 : Math.max(n.spinta || 0, piano)
   const obiettivo = spinta * sale(.45, 1.8, vel) * (1 - sale(5.5, 7.5, vel)) * (1 - sale(.18, .64, Math.abs(c))) * libero
-  s.w = verso(s.w, obiettivo, 1 - Math.exp(-dt * (obiettivo > s.w ? 8 : 13)))
+  let residuo = 1
+  if (chiude) {
+    if (!s.rientro) s.ultima = s.w
+    s.rientro += dt
+    residuo = 1 - sale(0, RIENTRO, s.rientro)
+    s.w = s.ultima * residuo
+  } else {
+    s.rientro = 0
+    s.w = verso(s.w, obiettivo, 1 - Math.exp(-dt * (obiettivo > s.w ? 8 : 13)))
+  }
   const w = mix * s.w, gesto = 1 - sale(0, .45, o.stile?.w || 0)
   // Il busto controbilancia la pressione sulla gamba esterna. Lo sguardo anticipa l'inversione
   // di circa un decimo di secondo, salvo quando l'NPC guarda qualcuno o fa un gesto.
   s.curva = verso(s.curva, c, 1 - Math.exp(-dt * 10))
-  const forza = mix * libero * (1 - w) * sale(.8, 5, vel)
-  preparaArco(s, n, forza * gesto * (1 - spinta), dt)
+  const forza = residuo * mix * libero * (1 - w) * sale(.8, 5, vel)
+  if (chiude) s.arco = Math.max(0, (s.arco || 0) - dt * 5)
+  else preparaArco(s, n, forza * gesto * (1 - spinta), dt)
   const carico = forza * (n.liv === 2 ? 1 : .72) * s.curva
   const cerca = gesto * (1 - sale(.01, .38, Math.abs(n.sguardo || 0)))
   const guarda = -.24 * limita(c + (c - s.curva) * 1.4, -1, 1) * forza * cerca
