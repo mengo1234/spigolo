@@ -2,50 +2,54 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Aggiornare le valutazioni in `diario/voti-3d.json`.
 
-**88 di 791 voci esaminate.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**88 di 1220 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+
+Sono collegati 56 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
+
+Per i gettoni, confrontare separatamente la medaglia del mondo aperto (`monete/moneta`), l’anello con cristallo delle piste guidate (`mondo/gettoni`) e il pagamento sul banco (`mani-banco/gettone`).
 
 Voti da 1 a 10. Controllare prima il profilo e il contatto col terreno, poi finiture, luce e leggibilità alle tre distanze. Sotto 9 si riapre il modello. Verificare anche la resa in movimento prima della consegna.
 
-Per le foto di studio la base è `2a2b8a8`. Per gli oggetti di pista la colonna “dopo” della tavola di Claude è di `b60fae4`. Le immagini di archivio restano consultabili ma non fanno voto. Per i luoghi vedi anche [il confronto con le foto reali](codex-riferimenti.md). Per le nuove foto conservare inquadratura e luce. Le immagini del mondo di `prove/oggetti.mjs` usano 2, 8 e 40 m salvo i soggetti di grandi dimensioni.
+Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati ripresi in partita su `b1155d9` a 2, 8 e 40 metri. Le immagini di archivio restano consultabili ma non fanno voto. Per i luoghi vedi anche [il confronto con le foto reali](codex-riferimenti.md). Per le nuove foto conservare inquadratura e luce. Le immagini del mondo di `prove/oggetti.mjs` usano 2, 8 e 40 m salvo i soggetti di grandi dimensioni.
 
 ## Atleti, persone e abiti
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
-| atleta | tu | [tu.bin](../public/atleti/tu.bin) | — | — | — |
-| atleta | maestro | [maestro.bin](../public/atleti/maestro.bin) | — | — | — |
-| atleta | tuta | [tuta.bin](../public/atleti/tuta.bin) | — | — | — |
-| gente | giacca | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | piumino | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | maglione | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | calzoni | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | cuoio | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | dirndl | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | gambe | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | bacino | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | busto | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | braccia | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | testa_tu | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | testa_maestro | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | mani | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | guanti | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | cappuccio | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | berretto | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | tirolese | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | colbacco | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | fascia | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | corna | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | marmotta | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | barbone | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | corti | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | lunghi | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | coda | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | ricci | [persone.json](../public/gente/persone.json) | — | — | — |
-| gente | scarponi | [persone.json](../public/gente/persone.json) | — | — | — |
-| mani | nuda0 | [mani.json](../public/mani/mani.json) | — | — | — |
-| mani | nuda1 | [mani.json](../public/mani/mani.json) | — | — | — |
-| mani | guanto0 | [mani.json](../public/mani/mani.json) | — | — | — |
-| mani | guanto1 | [mani.json](../public/mani/mani.json) | — | — | — |
+| atleta | tu | [tu.bin](../public/atleti/tu.bin) · [atleta.js](../src/atleta.js) · [tu.gltf](../public/atleti/tu.gltf) | — | — | — |
+| atleta | maestro | [maestro.bin](../public/atleti/maestro.bin) · [atleta.js](../src/atleta.js) · [maestro.gltf](../public/atleti/maestro.gltf) | — | — | — |
+| atleta | tuta | [tuta.bin](../public/atleti/tuta.bin) · [atleta.js](../src/atleta.js) · [tuta.json](../public/atleti/tuta.json) | — | — | — |
+| gente | giacca | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | piumino | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | maglione | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | calzoni | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | cuoio | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | dirndl | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | gambe | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | bacino | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | busto | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | braccia | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | testa_tu | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | testa_maestro | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | mani | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | guanti | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | cappuccio | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | berretto | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | tirolese | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | colbacco | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | fascia | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | corna | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | marmotta | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | barbone | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | corti | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | lunghi | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | coda | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | ricci | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | scarponi | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| mani | nuda0 | [mani.json](../public/mani/mani.json) · [mani.bin](../public/mani/mani.bin) | — | — | — |
+| mani | nuda1 | [mani.json](../public/mani/mani.json) · [mani.bin](../public/mani/mani.bin) | — | — | — |
+| mani | guanto0 | [mani.json](../public/mani/mani.json) · [mani.bin](../public/mani/mani.bin) | — | — | — |
+| mani | guanto1 | [mani.json](../public/mani/mani.json) · [mani.bin](../public/mani/mani.bin) | — | — | — |
 | storia | toni | [personaggi.js](../src/personaggi.js) | — | — | — |
 | storia | greta | [personaggi.js](../src/personaggi.js) | — | — | — |
 | storia | volpe | [personaggi.js](../src/personaggi.js) | — | — | — |
@@ -116,16 +120,16 @@ Per le foto di studio la base è `2a2b8a8`. Per gli oggetti di pista la colonna 
 | in mano | bombardino | [persone-cose.js](../src/persone-cose.js) | 3 | — | [La cannuccia buca il bicchiere verso il manico. La panna sembra un cono.](../prove/fogli/codex-prima-boccale-grappino-vino-bombardino.jpg) |
 | in mano | grappino | [persone-cose.js](../src/persone-cose.js) | 4 | — | [Nel distillato ci sono strisce triangolari e il bordo del bicchiere ha pochi lati.](../prove/fogli/codex-prima-boccale-grappino-vino-bombardino.jpg) |
 | in mano | vino | [persone-cose.js](../src/persone-cose.js) | 5 | — | [Buona trasparenza del calice. Piede spigoloso e giunzione del gambo troppo netta.](../prove/fogli/codex-prima-boccale-grappino-vino-bombardino.jpg) |
-| in mano | forchetta | [persone-cose.js](../src/persone-cose.js) | 3 | — | [Collo rettangolare e rebbi diritti, nessuna curva della luce lungo il manico.](../prove/fogli/codex-prima-forchetta-coltello-cucchiaio-telefono.jpg) |
-| in mano | coltello | [persone-cose.js](../src/persone-cose.js) | 2 | — | [La lama ha la stessa sezione fino alla punta squadrata. Manca il filo.](../prove/fogli/codex-prima-forchetta-coltello-cucchiaio-telefono.jpg) |
-| in mano | telefono | [persone-cose.js](../src/persone-cose.js) | 3 | — | [Spigoli vivi e schermo uniforme con un bordo nero.](../prove/fogli/codex-prima-forchetta-coltello-cucchiaio-telefono.jpg) |
+| in mano | forchetta | [persone-cose.js](../src/persone-cose.js) · [posate-vicine.js](../src/posate-vicine.js) | 3 | 8 | [Quattro rebbi rastremati e manico bombato. Il metallo si perde ancora contro la neve.](../prove/fogli/codex-foglio-forchetta-coltello.jpg) |
+| in mano | coltello | [persone-cose.js](../src/persone-cose.js) · [posate-vicine.js](../src/posate-vicine.js) | 2 | 8 | [Lama affilata con raccordo al manico in legno. Rivedere i riflessi in luce radente.](../prove/fogli/codex-foglio-forchetta-coltello.jpg) |
+| in mano | telefono | [persone-cose.js](../src/persone-cose.js) · [telefono-vicino.js](../src/telefono-vicino.js) | 3 | 8 | [Lenti, tasti, vetro e scocca si distinguono. L’anteprima è una piccola illustrazione statica.](../prove/fogli/codex-foglio-cucchiaio-telefono.jpg) |
 | in mano | vassoio | [persone-cose.js](../src/persone-cose.js) | 4 | — | [Bicchieri privi di manico, schiuma poligonale e piano senza venature.](../prove/fogli/codex-prima-piatto-vassoio-palla-cuffie.jpg) |
 | in mano | sigaretta | [persone-cose.js](../src/persone-cose.js) | 6 | — | [Braci visibili, filtro e carta molto uniformi.](../prove/fogli/codex-prima-sigaretta-sci-scio-sci0.jpg) |
 | in mano | palla | [persone-cose.js](../src/persone-cose.js) | 4 | — | [Palla di neve perfettamente liscia con bordo poligonale.](../prove/fogli/codex-prima-piatto-vassoio-palla-cuffie.jpg) |
 | in mano | sci | [persone-cose.js](../src/persone-cose.js) | 2 | — | [Sci per il brindisi a quattro. Profilo lungo 2,7 m corretto per la presa. La punta sembra staccata e manca lo spessore della lamina.](../prove/fogli/codex-prima-sigaretta-sci-scio-sci0.jpg) |
 | in mano | cuffie | [persone-cose.js](../src/persone-cose.js) | 4 | — | [Mancano snodi e imbottitura, si vede la forma cilindrica dei padiglioni.](../prove/fogli/codex-prima-piatto-vassoio-palla-cuffie.jpg) |
 | in mano | piatto | [persone-cose.js](../src/persone-cose.js) | 3 | — | [Canederli lucidi e lisci, quasi invisibile il bordo del piatto.](../prove/fogli/codex-prima-piatto-vassoio-palla-cuffie.jpg) |
-| in mano | cucchiaio | [persone-cose.js](../src/persone-cose.js) | 3 | — | [La coppa è un ellissoide pieno. Manca la concavità.](../prove/fogli/codex-prima-forchetta-coltello-cucchiaio-telefono.jpg) |
+| in mano | cucchiaio | [persone-cose.js](../src/persone-cose.js) · [posate-vicine.js](../src/posate-vicine.js) | 3 | 8 | [La coppa ha un interno cavo e un bordo arrotondato. Verificare sulla mano.](../prove/fogli/codex-foglio-cucchiaio-telefono.jpg) |
 | in mano | scio | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Punta rossa ben distinta, coda pallida. Da isolare gli attacchi.](../prove/fogli/codex-prima-sigaretta-sci-scio-sci0.jpg) |
 | in mano | sci0 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Disegno leggibile a distanza media. Controllare le lamine.](../prove/fogli/codex-prima-sigaretta-sci-scio-sci0.jpg) |
 | in mano | sci1 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Grafica gialla leggibile fino a sette metri. Da isolare gli attacchi.](../prove/fogli/codex-prima-sci1-sci2-sci3-sci4.jpg) |
@@ -153,7 +157,7 @@ Per le foto di studio la base è `2a2b8a8`. Per gli oggetti di pista la colonna 
 | in mano | slitta | [persone-cose.js](../src/persone-cose.js) | 5 | — | [Disco rosso molto piatto e maniglie a filo senza impugnatura.](../prove/fogli/codex-prima-bastoncini1-bastoncini2-slitta-magnum.jpg) |
 | in mano | magnum | [persone-cose.js](../src/persone-cose.js) | 4 | — | [Etichetta vuota e capsula conica, il vetro è ben distinto.](../prove/fogli/codex-prima-bastoncini1-bastoncini2-slitta-magnum.jpg) |
 | in mano | coperta | [persone-cose.js](../src/persone-cose.js) | 4 | — | [Panneggio rigido e pieghe spigolose fra le fasce.](../prove/fogli/codex-prima-coperta-scarpone-zaino0-zaino1.jpg) |
-| in mano | scarpone | [persone-cose.js](../src/persone-cose.js) | 2 | — | [Scarponi appoggiati con suola a blocco, punta tonda e barre rosse al posto delle leve.](../prove/fogli/codex-prima-coperta-scarpone-zaino0-zaino1.jpg) |
+| in mano | scarpone | [persone-cose.js](../src/persone-cose.js) · [scarponi-posati.js](../src/scarponi-posati.js) · [scarponi-posati.bin](../public/attrezzi/scarponi-posati.bin) | 2 | 8 | [Sagoma Cresta con gambetto, interno, leve e vera suola. Manca la neve accumulata a terra.](../prove/fogli/codex-foglio-scarpone.jpg) |
 | indossato | zaino0 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Buon rilievo degli spallacci, manca la verifica del lato tasche.](../prove/fogli/codex-prima-coperta-scarpone-zaino0-zaino1.jpg) |
 | indossato | zaino1 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Cintura in vita leggibile, da controllare le chiusure sul retro.](../prove/fogli/codex-prima-coperta-scarpone-zaino0-zaino1.jpg) |
 | indossato | zaino2 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Cinghie gialle leggibili su fondo nero. Da controllare le tasche.](../prove/fogli/codex-prima-zaino2-zaino3-casco0-casco1.jpg) |
@@ -223,35 +227,35 @@ Per le foto di studio la base è `2a2b8a8`. Per gli oggetti di pista la colonna 
 | tuta | Fonduta (fonduta) | [trama.js](../src/trama.js) | — | — | — |
 | tuta | La Discesa (discesa) | [trama.js](../src/trama.js) | — | — | — |
 | tuta | Cordata (cordata) | [trama.js](../src/trama.js) | — | — | — |
-| sci | Cresta (cresta) | [progressi.js](../src/progressi.js) | — | — | — |
-| sci | Laguna (laguna) | [progressi.js](../src/progressi.js) | — | — | — |
-| sci | Folletto (folletto) | [progressi.js](../src/progressi.js) | — | — | — |
-| sci | Brace (brace) | [progressi.js](../src/progressi.js) | — | — | — |
-| sci | Larice (larice) | [progressi.js](../src/progressi.js) | — | — | — |
-| sci | Viola (viola) | [progressi.js](../src/progressi.js) | — | — | — |
-| sci | Fuorivia (fuorivia) | [progressi.js](../src/progressi.js) | — | — | — |
-| sci | Cristallo (cristallo) | [progressi.js](../src/progressi.js) | — | — | — |
-| sci | Nuvola (nuvola) | [progressi.js](../src/progressi.js) | — | — | — |
-| sci | Nerofumo (nerofumo) | [progressi.js](../src/progressi.js) | — | — | — |
+| sci | Cresta (cresta) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
+| sci | Laguna (laguna) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
+| sci | Folletto (folletto) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
+| sci | Brace (brace) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
+| sci | Larice (larice) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
+| sci | Viola (viola) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
+| sci | Fuorivia (fuorivia) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
+| sci | Cristallo (cristallo) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
+| sci | Nuvola (nuvola) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
+| sci | Nerofumo (nerofumo) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
 | sci | Brunhilde (brunhilde) | [trama.js](../src/trama.js) | — | — | — |
 | sci | Lamina (lamina) | [trama.js](../src/trama.js) | — | — | — |
-| tavola | Cresta (t-cresta) | [progressi.js](../src/progressi.js) | — | — | — |
-| tavola | Marmotta (t-marmotta) | [progressi.js](../src/progressi.js) | — | — | — |
-| tavola | Gomma (t-gomma) | [progressi.js](../src/progressi.js) | — | — | — |
-| tavola | Larice (t-larice) | [progressi.js](../src/progressi.js) | — | — | — |
-| tavola | Lampo (t-lampo) | [progressi.js](../src/progressi.js) | — | — | — |
-| tavola | Fiocco (t-fiocco) | [progressi.js](../src/progressi.js) | — | — | — |
-| tavola | Notturna (t-notturna) | [progressi.js](../src/progressi.js) | — | — | — |
-| scarponi | Cresta (s-cresta) | [progressi.js](../src/progressi.js) | — | — | — |
-| scarponi | Folletto (s-folletto) | [progressi.js](../src/progressi.js) | — | — | — |
-| scarponi | Laguna (s-laguna) | [progressi.js](../src/progressi.js) | — | — | — |
-| scarponi | Brace (s-brace) | [progressi.js](../src/progressi.js) | — | — | — |
-| scarponi | Fuorivia (s-fuorivia) | [progressi.js](../src/progressi.js) | — | — | — |
-| morbidi | Duna (m-duna) | [progressi.js](../src/progressi.js) | — | — | — |
-| morbidi | Ghiaccio (m-ghiaccio) | [progressi.js](../src/progressi.js) | — | — | — |
-| morbidi | Larice (m-larice) | [progressi.js](../src/progressi.js) | — | — | — |
-| morbidi | Gomma (m-gomma) | [progressi.js](../src/progressi.js) | — | — | — |
-| morbidi | Notte (m-notte) | [progressi.js](../src/progressi.js) | — | — | — |
+| tavola | Cresta (t-cresta) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
+| tavola | Marmotta (t-marmotta) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
+| tavola | Gomma (t-gomma) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
+| tavola | Larice (t-larice) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
+| tavola | Lampo (t-lampo) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
+| tavola | Fiocco (t-fiocco) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
+| tavola | Notturna (t-notturna) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
+| scarponi | Cresta (s-cresta) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
+| scarponi | Folletto (s-folletto) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
+| scarponi | Laguna (s-laguna) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
+| scarponi | Brace (s-brace) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
+| scarponi | Fuorivia (s-fuorivia) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
+| morbidi | Duna (m-duna) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
+| morbidi | Ghiaccio (m-ghiaccio) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
+| morbidi | Larice (m-larice) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
+| morbidi | Gomma (m-gomma) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
+| morbidi | Notte (m-notte) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) | — | — | — |
 | testa | Casco (casco) | [progressi.js](../src/progressi.js) | — | — | — |
 | testa | Larice (parco) | [progressi.js](../src/progressi.js) | — | — | — |
 | testa | Pompon (pompon) | [progressi.js](../src/progressi.js) | — | — | — |
@@ -723,11 +727,11 @@ Per le foto di studio la base è `2a2b8a8`. Per gli oggetti di pista la colonna 
 | parco-neve | trampolino | [parco-neve.js](../src/parco-neve.js) | — | — | — |
 | parco-neve | boxParco | [parco-neve.js](../src/parco-neve.js) | — | — | — |
 | parco-neve | portaParco | [parco-neve.js](../src/parco-neve.js) | — | — | — |
-| monete | moneta | [monete.js](../src/monete.js) | 9 | — | [Smalto scuro, bordo zigrinato, lettere attorno al rilievo e riflessi distinti sullo spessore.](../prove/fogli/oggetti-prima-dopo-1.jpg) |
-| premi | stella | [premi.js](../src/premi.js) | 8 | — | [Nervature percepibili sulle foglie dorate. Da verificare la separazione fra i petali chiari a distanza.](../prove/fogli/oggetti-prima-dopo-1.jpg) |
+| monete | moneta | [monete.js](../src/monete.js) | 9 | — | [Smalto scuro, bordo zigrinato, lettere attorno al rilievo e riflessi distinti sullo spessore.](../prove/fogli/codex-prima-pista.jpg) |
+| premi | stella | [premi.js](../src/premi.js) | 8 | — | [Nervature percepibili sulle foglie dorate. Da verificare la separazione fra i petali chiari a distanza.](../prove/fogli/codex-prima-pista.jpg) |
 | premi | pupazzo | [premi.js](../src/premi.js) | — | — | — |
-| pedane | pedana | [pedane.js](../src/pedane.js) | 9 | — | [Le frecce si distinguono sotto il ghiaccio increspato. Da controllare la vista radente.](../prove/fogli/oggetti-prima-dopo-1.jpg) |
-| cubi | cubo | [cubi.js](../src/cubi.js) | 8 | — | [Il pacco resta ben visibile nel ghiaccio. Profilo delle stalattiti molto dritto.](../prove/fogli/oggetti-prima-dopo-1.jpg) |
+| pedane | pedana | [pedane.js](../src/pedane.js) | 9 | — | [Le frecce si distinguono sotto il ghiaccio increspato. Da controllare la vista radente.](../prove/fogli/codex-prima-pista.jpg) |
+| cubi | cubo | [cubi.js](../src/cubi.js) | 8 | — | [Il pacco resta ben visibile nel ghiaccio. Profilo delle stalattiti molto dritto.](../prove/fogli/codex-prima-pista.jpg) |
 | ghiaccio | ghiaccio | [ghiaccio.js](../src/ghiaccio.js) | — | — | — |
 | ghiaccio | scheggia | [ghiaccio.js](../src/ghiaccio.js) | — | — | — |
 | ghiaccio | pacco | [ghiaccio.js](../src/ghiaccio.js) | — | — | — |
@@ -751,27 +755,27 @@ Per le foto di studio la base è `2a2b8a8`. Per gli oggetti di pista la colonna 
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
-| auto | compatta | [macchine.json](../public/auto/macchine.json) | — | — | — |
-| auto | due-volumi | [macchine.json](../public/auto/macchine.json) | — | — | — |
-| auto | berlina | [macchine.json](../public/auto/macchine.json) | — | — | — |
-| auto | familiare | [macchine.json](../public/auto/macchine.json) | — | — | — |
-| auto | suv | [macchine.json](../public/auto/macchine.json) | — | — | — |
-| auto | furgoncino | [macchine.json](../public/auto/macchine.json) | — | — | — |
-| auto | pickup | [macchine.json](../public/auto/macchine.json) | — | — | — |
-| auto | fuoristrada | [macchine.json](../public/auto/macchine.json) | — | — | — |
-| armi | biathlon | [biathlon.bin](../public/armi/biathlon.bin) | — | — | — |
-| armi | caccia | [caccia.bin](../public/armi/caccia.bin) | — | — | — |
-| armi | doppietta | [doppietta.bin](../public/armi/doppietta.bin) | — | — | — |
-| armi | neve | [neve.bin](../public/armi/neve.bin) | — | — | — |
-| armi | pistola | [pistola.bin](../public/armi/pistola.bin) | — | — | — |
-| mezzi | elicottero | [elicottero.bin](../public/mezzi/elicottero.bin) | — | — | — |
-| mezzi | elicottero_lontano | [elicottero_lontano.bin](../public/mezzi/elicottero_lontano.bin) | — | — | — |
-| mezzi | motoslitta | [motoslitta.bin](../public/mezzi/motoslitta.bin) | — | — | — |
-| mezzi | motoslitta_lontano | [motoslitta_lontano.bin](../public/mezzi/motoslitta_lontano.bin) | — | — | — |
-| mezzi | rotore | [rotore.bin](../public/mezzi/rotore.bin) | — | — | — |
-| mezzi | rotore_lontano | [rotore_lontano.bin](../public/mezzi/rotore_lontano.bin) | — | — | — |
-| mezzi | rotorino | [rotorino.bin](../public/mezzi/rotorino.bin) | — | — | — |
-| mezzi | rotorino_lontano | [rotorino_lontano.bin](../public/mezzi/rotorino_lontano.bin) | — | — | — |
+| auto | compatta | [macchine.json](../public/auto/macchine.json) · [macchine.bin](../public/auto/macchine.bin) | — | — | — |
+| auto | due-volumi | [macchine.json](../public/auto/macchine.json) · [macchine.bin](../public/auto/macchine.bin) | — | — | — |
+| auto | berlina | [macchine.json](../public/auto/macchine.json) · [macchine.bin](../public/auto/macchine.bin) | — | — | — |
+| auto | familiare | [macchine.json](../public/auto/macchine.json) · [macchine.bin](../public/auto/macchine.bin) | — | — | — |
+| auto | suv | [macchine.json](../public/auto/macchine.json) · [macchine.bin](../public/auto/macchine.bin) | — | — | — |
+| auto | furgoncino | [macchine.json](../public/auto/macchine.json) · [macchine.bin](../public/auto/macchine.bin) | — | — | — |
+| auto | pickup | [macchine.json](../public/auto/macchine.json) · [macchine.bin](../public/auto/macchine.bin) | — | — | — |
+| auto | fuoristrada | [macchine.json](../public/auto/macchine.json) · [macchine.bin](../public/auto/macchine.bin) | — | — | — |
+| armi | biathlon | [biathlon.bin](../public/armi/biathlon.bin) · [biathlon.json](../public/armi/biathlon.json) | — | — | — |
+| armi | caccia | [caccia.bin](../public/armi/caccia.bin) · [caccia.json](../public/armi/caccia.json) | — | — | — |
+| armi | doppietta | [doppietta.bin](../public/armi/doppietta.bin) · [doppietta.json](../public/armi/doppietta.json) | — | — | — |
+| armi | neve | [neve.bin](../public/armi/neve.bin) · [neve.json](../public/armi/neve.json) | — | — | — |
+| armi | pistola | [pistola.bin](../public/armi/pistola.bin) · [pistola.json](../public/armi/pistola.json) | — | — | — |
+| mezzi | elicottero | [elicottero.bin](../public/mezzi/elicottero.bin) · [elicottero.json](../public/mezzi/elicottero.json) | — | — | — |
+| mezzi | elicottero_lontano | [elicottero_lontano.bin](../public/mezzi/elicottero_lontano.bin) · [elicottero_lontano.json](../public/mezzi/elicottero_lontano.json) | — | — | — |
+| mezzi | motoslitta | [motoslitta.bin](../public/mezzi/motoslitta.bin) · [motoslitta.json](../public/mezzi/motoslitta.json) | — | — | — |
+| mezzi | motoslitta_lontano | [motoslitta_lontano.bin](../public/mezzi/motoslitta_lontano.bin) · [motoslitta_lontano.json](../public/mezzi/motoslitta_lontano.json) | — | — | — |
+| mezzi | rotore | [rotore.bin](../public/mezzi/rotore.bin) · [rotore.json](../public/mezzi/rotore.json) | — | — | — |
+| mezzi | rotore_lontano | [rotore_lontano.bin](../public/mezzi/rotore_lontano.bin) · [rotore_lontano.json](../public/mezzi/rotore_lontano.json) | — | — | — |
+| mezzi | rotorino | [rotorino.bin](../public/mezzi/rotorino.bin) · [rotorino.json](../public/mezzi/rotorino.json) | — | — | — |
+| mezzi | rotorino_lontano | [rotorino_lontano.bin](../public/mezzi/rotorino_lontano.bin) · [rotorino_lontano.json](../public/mezzi/rotorino_lontano.json) | — | — | — |
 | lancio | granata | [armi-fatte.js](../src/armi-fatte.js) | — | — | — |
 | lancio | granataNeve | [armi-fatte.js](../src/armi-fatte.js) | — | — | — |
 | lancio | botti | [armi-fatte.js](../src/armi-fatte.js) | — | — | — |
@@ -782,17 +786,17 @@ Per le foto di studio la base è `2a2b8a8`. Per gli oggetti di pista la colonna 
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
-| animale | cervo | [animali-specie.js](../src/animali-specie.js) | — | — | — |
-| animale | capriolo | [animali-specie.js](../src/animali-specie.js) | — | — | — |
-| animale | camoscio | [animali-specie.js](../src/animali-specie.js) | — | — | — |
-| animale | stambecco | [animali-specie.js](../src/animali-specie.js) | — | — | — |
-| animale | lupo | [animali-specie.js](../src/animali-specie.js) | — | — | — |
-| animale | volpe | [animali-specie.js](../src/animali-specie.js) | — | — | — |
-| animale | cane | [animali-specie.js](../src/animali-specie.js) | — | — | — |
-| animale | lepre | [animali-specie.js](../src/animali-specie.js) | — | — | — |
-| animale | marmotta | [animali-specie.js](../src/animali-specie.js) | — | — | — |
-| animale | aquila | [animali-specie.js](../src/animali-specie.js) | — | — | — |
-| animale | gracchio | [animali-specie.js](../src/animali-specie.js) | — | — | — |
+| animale | cervo | [animali-specie.js](../src/animali-specie.js) · [cervo.dat](../public/animali/cervo.dat) | — | — | — |
+| animale | capriolo | [animali-specie.js](../src/animali-specie.js) · [capriolo.dat](../public/animali/capriolo.dat) | — | — | — |
+| animale | camoscio | [animali-specie.js](../src/animali-specie.js) · [camoscio.dat](../public/animali/camoscio.dat) | — | — | — |
+| animale | stambecco | [animali-specie.js](../src/animali-specie.js) · [stambecco.dat](../public/animali/stambecco.dat) | — | — | — |
+| animale | lupo | [animali-specie.js](../src/animali-specie.js) · [lupo.dat](../public/animali/lupo.dat) | — | — | — |
+| animale | volpe | [animali-specie.js](../src/animali-specie.js) · [volpe.dat](../public/animali/volpe.dat) | — | — | — |
+| animale | cane | [animali-specie.js](../src/animali-specie.js) · [cane.dat](../public/animali/cane.dat) | — | — | — |
+| animale | lepre | [animali-specie.js](../src/animali-specie.js) · [lepre.dat](../public/animali/lepre.dat) | — | — | — |
+| animale | marmotta | [animali-specie.js](../src/animali-specie.js) · [marmotta.dat](../public/animali/marmotta.dat) | — | — | — |
+| animale | aquila | [animali-specie.js](../src/animali-specie.js) · [aquila.dat](../public/animali/aquila.dat) | — | — | — |
+| animale | gracchio | [animali-specie.js](../src/animali-specie.js) · [gracchio.dat](../public/animali/gracchio.dat) | — | — | — |
 | bosco | abete | [alberi.js](../src/alberi.js) | — | — | — |
 | bosco | larice | [alberi.js](../src/alberi.js) | — | — | — |
 | bosco | cembro | [alberi.js](../src/alberi.js) | — | — | — |
@@ -809,7 +813,7 @@ Per le foto di studio la base è `2a2b8a8`. Per gli oggetti di pista la colonna 
 | acqua | ruscello | [acqua.js](../src/acqua.js) | — | — | — |
 | acqua | lago | [acqua.js](../src/acqua.js) | — | — | — |
 | cielo | volta | [cielo.js](../src/cielo.js) | — | — | — |
-| orizzonte | montagne | [orizzonte.js](../src/orizzonte.js) | — | — | — |
+| orizzonte | montagne | [orizzonte.js](../src/orizzonte.js) · [orizzonte.dat](../public/racines/orizzonte.dat) | — | — | — |
 | suolo | neve | [suolo.js](../src/suolo.js) | — | — | — |
 | scenografia | camoscio | [scenografia.js](../src/scenografia.js) | — | — | — |
 | creature | volpe | [creature.js](../src/creature.js) | — | — | — |
@@ -838,3 +842,467 @@ Per le foto di studio la base è `2a2b8a8`. Per gli oggetti di pista la colonna 
 | strane-forme | canna | [strane-forme.js](../src/strane-forme.js) | — | — | — |
 | strane-forme | tana | [strane-forme.js](../src/strane-forme.js) | — | — | — |
 | strane-forme | cometa | [strane-forme.js](../src/strane-forme.js) | — | — | — |
+
+## Folla in pista, in paese e alle feste
+
+| Tipo | Modello | Fonte | Prima | Dopo | Verifica |
+|---|---|---|---:|---:|---|
+| corporatura in pista | N. 0 · sci · casco monte · occhiali cilindro | [folla.js](../src/folla.js) | — | — | — |
+| corporatura in pista | N. 1 · sci · casco bosco · occhiali sfera · zaino cresta | [folla.js](../src/folla.js) | — | — | — |
+| corporatura in pista | N. 2 · sci · casco parco · occhiali aperta | [folla.js](../src/folla.js) | — | — | — |
+| corporatura in pista | N. 3 · sci · berretto marinaio | [folla.js](../src/folla.js) | — | — | — |
+| corporatura in pista | N. 4 · sci · casco gara · occhiali gara | [folla.js](../src/folla.js) | — | — | — |
+| corporatura in pista | N. 5 · sci · casco visiera | [folla.js](../src/folla.js) | — | — | — |
+| corporatura in pista | N. 6 · sci · casco bimbo · occhiali cilindro | [folla.js](../src/folla.js) | — | — | — |
+| corporatura in pista | N. 7 · sci · berretto pompon · occhiali sfera | [folla.js](../src/folla.js) | — | — | — |
+| corporatura in pista | N. 8 · tavola · casco parco · occhiali calamita | [folla.js](../src/folla.js) | — | — | — |
+| corporatura in pista | N. 9 · tavola · casco bosco · occhiali sopra · zaino lampo | [folla.js](../src/folla.js) | — | — | — |
+| a piedi | Vestito 17 · corpo 0 · sci in spalla | [folla.js](../src/folla.js) | — | — | — |
+| a piedi | Vestito 33 · corpo 2 | [folla.js](../src/folla.js) | — | — | — |
+| a piedi | Vestito 48 · corpo 4 · sci in spalla | [folla.js](../src/folla.js) | — | — | — |
+| a piedi | Vestito 71 · corpo 5 | [folla.js](../src/folla.js) | — | — | — |
+| alla festa | Vestito 3 · corpo 0 · boccale | [folla.js](../src/folla.js) | — | — | — |
+| alla festa | Vestito 11 · corpo 2 · boccale | [folla.js](../src/folla.js) | — | — | — |
+| alla festa | Vestito 26 · corpo 4 | [folla.js](../src/folla.js) | — | — | — |
+| alla festa | Vestito 40 · corpo 5 · boccale | [folla.js](../src/folla.js) | — | — | — |
+| alla festa | Vestito 57 · corpo 3 · boccale | [folla.js](../src/folla.js) | — | — | — |
+| alla festa | Vestito 62 · corpo 7 | [folla.js](../src/folla.js) | — | — | — |
+| alla festa | Vestito 75 · corpo 1 · boccale | [folla.js](../src/folla.js) | — | — | — |
+| alla festa | Vestito 88 · corpo 0 | [folla.js](../src/folla.js) | — | — | — |
+| in auto | Vestito 57 · posto 0 | [auto.js](../src/auto.js) | — | — | — |
+| in auto | Vestito 62 · posto 1 | [auto.js](../src/auto.js) | — | — | — |
+| in auto | Vestito 131 · posto 0 | [auto.js](../src/auto.js) | — | — | — |
+| in auto | Vestito 206 · posto 1 | [auto.js](../src/auto.js) | — | — | — |
+| in auto | Vestito 88 · posto 2 | [auto.js](../src/auto.js) | — | — | — |
+| in auto | Vestito 40 · posto 3 | [auto.js](../src/auto.js) | — | — | — |
+| carabiniere | c0 | [carabinieri.js](../src/carabinieri.js) | — | — | — |
+| carabiniere | c1 | [carabinieri.js](../src/carabinieri.js) | — | — | — |
+| carabiniere | c2 | [carabinieri.js](../src/carabinieri.js) | — | — | — |
+| divisa | cinturone | [divisa.js](../src/divisa.js) | — | — | — |
+| divisa | fondina | [divisa.js](../src/divisa.js) | — | — | — |
+| divisa | portamanette | [divisa.js](../src/divisa.js) | — | — | — |
+| divisa | radio | [divisa.js](../src/divisa.js) | — | — | — |
+| divisa | microfono | [divisa.js](../src/divisa.js) | — | — | — |
+| divisa | cavo | [divisa.js](../src/divisa.js) | — | — | — |
+| corpi-pista | colletto | [corpi-pista.js](../src/corpi-pista.js) | — | — | — |
+| componente della folla | busto | [folla.js](../src/folla.js) | — | — | — |
+| componente della folla | braccio | [folla.js](../src/folla.js) | — | — | — |
+| componente della folla | gamba | [folla.js](../src/folla.js) | — | — | — |
+| componente della folla | viso | [folla.js](../src/folla.js) | — | — | — |
+| componente della folla | casco | [folla.js](../src/folla.js) | — | — | — |
+| componente della folla | maschera | [folla.js](../src/folla.js) | — | — | — |
+| componente della folla | berretto | [folla.js](../src/folla.js) | — | — | — |
+| componente della folla | guanto | [folla.js](../src/folla.js) | — | — | — |
+| componente della folla | scarpa | [folla.js](../src/folla.js) | — | — | — |
+| componente della folla | sci | [folla.js](../src/folla.js) | — | — | — |
+| componente della folla | bastone | [folla.js](../src/folla.js) | — | — | — |
+| componente della folla | capelli | [folla.js](../src/folla.js) | — | — | — |
+| componente della folla | sciarpa | [folla.js](../src/folla.js) | — | — | — |
+| componente della folla | zaino | [folla.js](../src/folla.js) | — | — | — |
+| componente della folla | tazza | [folla.js](../src/folla.js) | — | — | — |
+| componente della folla | tavola | [folla.js](../src/folla.js) | — | — | — |
+| componente della folla | collo | [folla.js](../src/folla.js) | — | — | — |
+| componente della folla | boccale | [folla.js](../src/folla.js) | — | — | — |
+| componente della folla | birra | [folla.js](../src/folla.js) | — | — | — |
+| abito al bancone | Completo 1 · nastro | [abito-oste.js](../src/abito-oste.js) | — | — | — |
+| abito al bancone | Completo 2 · camicia | [abito-oste.js](../src/abito-oste.js) | — | — | — |
+| abito al bancone | Completo 3 · catenina | [abito-oste.js](../src/abito-oste.js) | — | — | — |
+| abito al bancone | Completo 4 · bretelle · camicia | [abito-oste.js](../src/abito-oste.js) | — | — | — |
+| abito al bancone | Completo 5 · catenina | [abito-oste.js](../src/abito-oste.js) | — | — | — |
+| abito-oste | grembiule | [abito-oste.js](../src/abito-oste.js) | — | — | — |
+| volti | occhiali | [volti.js](../src/volti.js) | — | — | — |
+| volti | mandibola | [volti.js](../src/volti.js) | — | — | — |
+| volti | lingua | [volti.js](../src/volti.js) | — | — | — |
+| mani-oste | lana | [mani-oste.js](../src/mani-oste.js) | — | — | — |
+| mani-oste | tela | [mani-oste.js](../src/mani-oste.js) | — | — | — |
+| mani-addosso | polsino | [mani-addosso.js](../src/mani-addosso.js) | — | — | — |
+| mani-addosso | laccio | [mani-addosso.js](../src/mani-addosso.js) | — | — | — |
+| mani-addosso | appeso | [mani-addosso.js](../src/mani-addosso.js) | — | — | — |
+| mani | cinghia | [mani.js](../src/mani.js) · [mani.bin](../public/mani/mani.bin) | — | — | — |
+| mani | fibbia | [mani.js](../src/mani.js) · [mani.bin](../public/mani/mani.bin) | — | — | — |
+| mani | passante | [mani.js](../src/mani.js) · [mani.bin](../public/mani/mani.bin) | — | — | — |
+| attori | boccale | [attori.js](../src/attori.js) | — | — | — |
+| attori | telecamera | [attori.js](../src/attori.js) | — | — | — |
+| attori | thermos | [attori.js](../src/attori.js) | — | — | — |
+| attori | quaderno | [attori.js](../src/attori.js) | — | — | — |
+| attori | cartina | [attori.js](../src/attori.js) | — | — | — |
+| attori | palla | [attori.js](../src/attori.js) | — | — | — |
+| scenografia | palo | [scenografia.js](../src/scenografia.js) | — | — | — |
+| scenografia | telo | [scenografia.js](../src/scenografia.js) | — | — | — |
+| scenografia | torcia | [scenografia.js](../src/scenografia.js) | — | — | — |
+| scenografia | slitta | [scenografia.js](../src/scenografia.js) | — | — | — |
+| scenografia | rastrelliera | [scenografia.js](../src/scenografia.js) | — | — | — |
+| scenografia | cassa | [scenografia.js](../src/scenografia.js) | — | — | — |
+| scenografia | baracchino | [scenografia.js](../src/scenografia.js) | — | — | — |
+| scenografia | faro | [scenografia.js](../src/scenografia.js) | — | — | — |
+| panico | telefono | [panico.js](../src/panico.js) | — | — | — |
+| panico | bastone | [panico.js](../src/panico.js) | — | — | — |
+| cappelli-festa | tirolese | [cappelli-festa.js](../src/cappelli-festa.js) | — | — | — |
+| cappelli-festa | colbacco | [cappelli-festa.js](../src/cappelli-festa.js) | — | — | — |
+| cappelli-festa | corna | [cappelli-festa.js](../src/cappelli-festa.js) | — | — | — |
+
+## Attrezzatura, mani e zaino aperto
+
+| Tipo | Modello | Fonte | Prima | Dopo | Verifica |
+|---|---|---|---:|---:|---|
+| attacchi | freni | [attacchi.js](../src/attacchi.js) | — | — | — |
+| attacchi | daSalita | [attacchi.js](../src/attacchi.js) | — | — | — |
+| attacchi | laccio | [attacchi.js](../src/attacchi.js) | — | — | — |
+| attacchi | cuscinetto | [attacchi.js](../src/attacchi.js) | — | — | — |
+| zaini | spallacci | [zaini.js](../src/zaini.js) | — | — | — |
+| zaini | maniglia | [zaini.js](../src/zaini.js) | — | — | — |
+| zaini | cintura | [zaini.js](../src/zaini.js) | — | — | — |
+| zaini | cerniera | [zaini.js](../src/zaini.js) | — | — | — |
+| zaini | tascaAlta | [zaini.js](../src/zaini.js) | — | — | — |
+| zaini | tascaDavanti | [zaini.js](../src/zaini.js) | — | — | — |
+| zaini | tascheLaterali | [zaini.js](../src/zaini.js) | — | — | — |
+| zaini | rete | [zaini.js](../src/zaini.js) | — | — | — |
+| zaini | patta | [zaini.js](../src/zaini.js) | — | — | — |
+| zaini | rotolo | [zaini.js](../src/zaini.js) | — | — | — |
+| zaini | schienale | [zaini.js](../src/zaini.js) | — | — | — |
+| zaini | fondo | [zaini.js](../src/zaini.js) | — | — | — |
+| zaini | radio | [zaini.js](../src/zaini.js) | — | — | — |
+| zaini | fibbia | [zaini.js](../src/zaini.js) | — | — | — |
+| zaini | fischietto | [zaini.js](../src/zaini.js) | — | — | — |
+| marche | targa | [marche.js](../src/marche.js) | — | — | — |
+| attrezzi-gente | attacco | [attrezzi-gente.js](../src/attrezzi-gente.js) | — | — | — |
+| attrezzi-gente | attaccoMorbido | [attrezzi-gente.js](../src/attrezzi-gente.js) | — | — | — |
+| attrezzi-forme | lamina | [attrezzi-forme.js](../src/attrezzi-forme.js) | — | — | — |
+| scarponi | suola | [scarponi.js](../src/scarponi.js) | — | — | — |
+| scarponi | gancio | [scarponi.js](../src/scarponi.js) | — | — | — |
+| scarponi | ghetta | [scarponi.js](../src/scarponi.js) | — | — | — |
+| scarponi | lacci | [scarponi.js](../src/scarponi.js) | — | — | — |
+| scarponi | manica | [scarponi.js](../src/scarponi.js) | — | — | — |
+| caschi | orecchio | [caschi.js](../src/caschi.js) | — | — | — |
+| caschi | sottogola | [caschi.js](../src/caschi.js) | — | — | — |
+| caschi | attacco | [caschi.js](../src/caschi.js) | — | — | — |
+| caschi | visierina | [caschi.js](../src/caschi.js) | — | — | — |
+| caschi | mentoniera | [caschi.js](../src/caschi.js) | — | — | — |
+| caschi | visieraIntera | [caschi.js](../src/caschi.js) | — | — | — |
+| caschi | lente | [caschi.js](../src/caschi.js) | — | — | — |
+| caschi | elastico | [caschi.js](../src/caschi.js) | — | — | — |
+| caschi | stanghette | [caschi.js](../src/caschi.js) | — | — | — |
+| berretti | ciuffo | [berretti.js](../src/berretti.js) | — | — | — |
+| berretti | etichetta | [berretti.js](../src/berretti.js) | — | — | — |
+| berretti | peluria | [berretti.js](../src/berretti.js) | — | — | — |
+| sacca | schienale | [sacca.js](../src/sacca.js) | — | — | — |
+| sacca | fianco | [sacca.js](../src/sacca.js) | — | — | — |
+| sacca | cerniera | [sacca.js](../src/sacca.js) | — | — | — |
+| sacca | cursore | [sacca.js](../src/sacca.js) | — | — | — |
+| sacca | taschini | [sacca.js](../src/sacca.js) | — | — | — |
+
+## Arredi del banco, servizio e festa
+
+| Tipo | Modello | Fonte | Prima | Dopo | Verifica |
+|---|---|---|---:|---:|---|
+| bottiglia sullo scaffale | Bordolese | [chiosco.js](../src/chiosco.js) | — | — | — |
+| bottiglia sullo scaffale | Borgognotta | [chiosco.js](../src/chiosco.js) | — | — | — |
+| bottiglia sullo scaffale | Renana alta | [chiosco.js](../src/chiosco.js) | — | — | — |
+| bottiglia sullo scaffale | Amaro | [chiosco.js](../src/chiosco.js) | — | — | — |
+| bottiglia sullo scaffale | Grappa sottile | [chiosco.js](../src/chiosco.js) | — | — | — |
+| bottiglia sullo scaffale | Panciuta | [chiosco.js](../src/chiosco.js) | — | — | — |
+| bottiglia sullo scaffale | Stretta in vita | [chiosco.js](../src/chiosco.js) | — | — | — |
+| bottiglia sullo scaffale | Farmacia | [chiosco.js](../src/chiosco.js) | — | — | — |
+| bottiglia sullo scaffale | A cono | [chiosco.js](../src/chiosco.js) | — | — | — |
+| bottiglia sullo scaffale | Spumante | [chiosco.js](../src/chiosco.js) | — | — | — |
+| bottiglia sullo scaffale | Rosolio bassa | [chiosco.js](../src/chiosco.js) | — | — | — |
+| terrazza | acquaCalda | [terrazza.js](../src/terrazza.js) | — | — | — |
+| chiosco | scandole | [chiosco.js](../src/chiosco.js) | — | — | — |
+| chiosco | finestra | [chiosco.js](../src/chiosco.js) | — | — | — |
+| chiosco | catasta | [chiosco.js](../src/chiosco.js) | — | — | — |
+| chiosco | bicchieri | [chiosco.js](../src/chiosco.js) | — | — | — |
+| chiosco | tazze | [chiosco.js](../src/chiosco.js) | — | — | — |
+| chiosco | paiolo | [chiosco.js](../src/chiosco.js) | — | — | — |
+| chiosco | lavagna | [chiosco.js](../src/chiosco.js) | — | — | — |
+| chiosco | sedili | [chiosco.js](../src/chiosco.js) | — | — | — |
+| chiosco | lanterne | [chiosco.js](../src/chiosco.js) | — | — | — |
+| bancone | insegna | [bancone.js](../src/bancone.js) | — | — | — |
+| bancone | segnale | [bancone.js](../src/bancone.js) | — | — | — |
+| oste | bottiglia | [oste.js](../src/oste.js) | — | — | — |
+| oste | bricco | [oste.js](../src/oste.js) | — | — | — |
+| oste | straccio | [oste.js](../src/oste.js) | — | — | — |
+| oste | pallotta | [oste.js](../src/oste.js) | — | — | — |
+| mani-banco | gettone | [mani-banco.js](../src/mani-banco.js) | — | — | — |
+| lavoretto | pila | [lavoretto.js](../src/lavoretto.js) | — | — | — |
+| cibi | cucchiaio | [cibi.js](../src/cibi.js) | — | — | — |
+| cibi | panna | [cibi.js](../src/cibi.js) | — | — | — |
+| festa | scrittaGrande | [festa.js](../src/festa.js) | — | — | — |
+| festa | festoni | [festa.js](../src/festa.js) | — | — | — |
+| festa | bandiere | [festa.js](../src/festa.js) | — | — | — |
+| festa | lampadine | [festa.js](../src/festa.js) | — | — | — |
+| festa | palo | [festa.js](../src/festa.js) | — | — | — |
+| festa | fisarmonica | [festa.js](../src/festa.js) | — | — | — |
+| festa | pupazzo | [festa.js](../src/festa.js) | — | — | — |
+| follie | passerella | [follie.js](../src/follie.js) | — | — | — |
+| follie | tavoloCheCrolla | [follie.js](../src/follie.js) | — | — | — |
+| follie | griglia | [follie.js](../src/follie.js) | — | — | — |
+| edile | apertura | [edile.js](../src/edile.js) | — | — | — |
+| edile | rami | [edile.js](../src/edile.js) | — | — | — |
+| edile | cuscino | [edile.js](../src/edile.js) | — | — | — |
+| edile | fiamma | [edile.js](../src/edile.js) | — | — | — |
+| edile | lanterna | [edile.js](../src/edile.js) | — | — | — |
+| edile | botte | [edile.js](../src/edile.js) | — | — | — |
+| edile | menuMuro | [edile.js](../src/edile.js) | — | — | — |
+| edile | festone | [edile.js](../src/edile.js) | — | — | — |
+| edile | steccato | [edile.js](../src/edile.js) | — | — | — |
+| edile | lucine | [edile.js](../src/edile.js) | — | — | — |
+
+## Particolari di case, chiesa e terreno
+
+| Tipo | Modello | Fonte | Prima | Dopo | Verifica |
+|---|---|---|---:|---:|---|
+| casa | soglia | [casa.js](../src/casa.js) | — | — | — |
+| casa | croci | [casa.js](../src/casa.js) | — | — | — |
+| casa | catasta | [casa.js](../src/casa.js) | — | — | — |
+| casa | capanno | [casa.js](../src/casa.js) | — | — | — |
+| casa | orto | [casa.js](../src/casa.js) | — | — | — |
+| paese | abbaino | [paese.js](../src/paese.js) | — | — | — |
+| strade | parapetto | [strade.js](../src/strade.js) | — | — | — |
+| strade | muretto | [strade.js](../src/strade.js) | — | — | — |
+| strade | scarpata | [strade.js](../src/strade.js) | — | — | — |
+| strade | palina | [strade.js](../src/strade.js) | — | — | — |
+| strade | steccato | [strade.js](../src/strade.js) | — | — | — |
+| disegni | insegne | [disegni.js](../src/disegni.js) | — | — | — |
+| disegni | fumo | [disegni.js](../src/disegni.js) | — | — | — |
+| chiesa | navata | [chiesa.js](../src/chiesa.js) | — | — | — |
+| chiesa | abside | [chiesa.js](../src/chiesa.js) | — | — | — |
+| chiesa | campanile | [chiesa.js](../src/chiesa.js) | — | — | — |
+| chiesa | guglia | [chiesa.js](../src/chiesa.js) | — | — | — |
+| chiesa | camposanto | [chiesa.js](../src/chiesa.js) | — | — | — |
+| appoggio | cumuli | [appoggio.js](../src/appoggio.js) | — | — | — |
+| appoggio | mucchi | [appoggio.js](../src/appoggio.js) | — | — | — |
+| appoggio | scarpate | [appoggio.js](../src/appoggio.js) | — | — | — |
+| appoggio | vialetti | [appoggio.js](../src/appoggio.js) | — | — | — |
+| stazioni | carena | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazioni | lama | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazioni | imbarco | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazioni | lettore | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazioni | totem | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazioni | sbarco | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazioni | porta | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazioni | panchina | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazioni | cestino | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazioni | casotto | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazioni | casetta | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazioni | tavolato | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazioni | baracca | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazioni | padiglione | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazioni | salone | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazioni | binari | [stazioni.js](../src/stazioni.js) | — | — | — |
+| veicoli | braccio | [veicoli.js](../src/veicoli.js) | — | — | — |
+| veicoli | molla | [veicoli.js](../src/veicoli.js) | — | — | — |
+| veicoli | sedile | [veicoli.js](../src/veicoli.js) | — | — | — |
+| veicoli | targaCabina | [veicoli.js](../src/veicoli.js) | — | — | — |
+| veicoli | sciCabina | [veicoli.js](../src/veicoli.js) | — | — | — |
+| veicoli | vetrata | [veicoli.js](../src/veicoli.js) | — | — | — |
+| funi | cavoAlto | [funi.js](../src/funi.js) | — | — | — |
+| meccanica | cinghia | [meccanica.js](../src/meccanica.js) | — | — | — |
+| meccanica | sottoPiano | [meccanica.js](../src/meccanica.js) | — | — | — |
+| impianti | ruota | [impianti.js](../src/impianti.js) | — | — | — |
+| impianti | scarpata | [impianti.js](../src/impianti.js) | — | — | — |
+
+## Discese guidate e mondo aperto
+
+| Tipo | Modello | Fonte | Prima | Dopo | Verifica |
+|---|---|---|---:|---:|---|
+| pista guidata | 7 · Kalcher Alm | [racines.js](../src/racines.js) | — | — | — |
+| pista guidata | Saxner I | [racines.js](../src/racines.js) | — | — | — |
+| pista guidata | 16 · Saxner II | [racines.js](../src/racines.js) | — | — | — |
+| pista guidata | Blosegg | [racines.js](../src/racines.js) | — | — | — |
+| pista guidata | 2a · Rinneralm Profi | [racines.js](../src/racines.js) | — | — | — |
+| pista guidata | Waldabfahrt | [racines.js](../src/racines.js) | — | — | — |
+| pista guidata | Il Bosco | [piste.js](../src/piste.js) | — | — | — |
+| pista guidata | Snowpark | [piste.js](../src/piste.js) | — | — | — |
+| pista guidata | Il Muro | [piste.js](../src/piste.js) | — | — | — |
+| pista guidata | Canalone Nero | [piste.js](../src/piste.js) | — | — | — |
+| tratto del comprensorio | 16 · Saxner II · rossa · inizio -1541.3, 1276.7 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | 5 · Collegamento Ratschungs Jaufen · blu · inizio 758.7, 1320 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | 7 · Kalcher Alm I · rossa · inizio 1308.3, 1077.8 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | 6 · Collegamento Jaufen-Ratschings · blu · inizio 984.6, 541.4 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Tratto senza nome · rossa · inizio 326.5, 685.6 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Tratto senza nome · rossa · inizio 742.8, 1330.1 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Saxner I · rossa · inizio -1541.3, 1276.7 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Wasserfalleralm · rossa · inizio -196, 1298.8 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | 11 · Enzian I · rossa · inizio -195.3, 1305.8 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | 2c · Piste 2C · rossa · inizio -195.3, 1305.8 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Blosegg · rossa · inizio 18.6, 513.6 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Collegamento Wasserfalleralm-Enzian · blu · inizio -696, 749.2 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Tratto senza nome · rossa · inizio -211.9, -813.7 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Saxner I · rossa · inizio -1076.9, 971.2 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Saxner II · rossa · inizio -1582.9, 1160.9 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Waldabfahrt · rossa · inizio -733, 339.3 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | 6 · Collegamento Jaufen-Ratschings · blu · inizio 1343.6, 1060.1 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | 5 · Collegamento Ratschungs Jaufen · blu · inizio 984.6, 541.4 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Enzian II · rossa · inizio -457.7, 1227.7 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | 3 · Rinneralm II · rossa · inizio 742.8, 1330.1 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Tratto senza nome · blu · inizio 347.5, 513.8 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | 9 · Kalcher Alm III · blu · inizio 1343.6, 1060.1 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Aberhamwiese · blu · inizio 299.6, -1058.4 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Tratto senza nome · rossa · inizio -271.5, -961.5 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Tratto senza nome · blu · inizio 89.1, 498.9 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Collegamento Wasserfalleralm-Enzian · blu · inizio -655.1, 638.3 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Blosegg · rossa · inizio -107.8, 477.8 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | 2b · Piste 2b · rossa · inizio 758.7, 1320 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Collegamento Wasserfalleralm-Enzian · blu · inizio -107.8, 477.8 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | 2 · Rinneralm I · rossa · inizio 546, 1191.9 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | 2 · Rinneralm I · rossa · inizio 411, 943.3 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Tratto senza nome · rossa · inizio -272, 1299.2 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | 12b · Enzian I · blu · inizio -58.3, 1187 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Tratto senza nome · rossa · inizio -1173.7, 669.4 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Collegamento Wasserfalleralm-Enzian · blu · inizio -603.2, 735.6 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | Tratto senza nome · rossa · inizio -812, 778 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| tratto del comprensorio | 2a · Rinneralm Profi · nera · inizio 411, 943.3 | [mappa.json](../public/racines/mappa.json) | — | — | — |
+| mondo | volta | [mondo.js](../src/mondo.js) | — | — | — |
+| mondo | manto | [mondo.js](../src/mondo.js) | — | — | — |
+| mondo | pali | [mondo.js](../src/mondo.js) | — | — | — |
+| mondo | dischi | [mondo.js](../src/mondo.js) | — | — | — |
+| mondo | portaGigante | [mondo.js](../src/mondo.js) | — | — | — |
+| mondo | gettoni | [mondo.js](../src/mondo.js) | — | — | — |
+| mondo | bandiera | [mondo.js](../src/mondo.js) | — | — | — |
+| mondo | segnali | [mondo.js](../src/mondo.js) | — | — | — |
+| mondo | arco | [mondo.js](../src/mondo.js) | — | — | — |
+| mondo | striscia | [mondo.js](../src/mondo.js) | — | — | — |
+| oggetti | vela | [oggetti.js](../src/oggetti.js) | — | — | — |
+| oggetti | festoni | [oggetti.js](../src/oggetti.js) | — | — | — |
+| oggetti | arco | [oggetti.js](../src/oggetti.js) | — | — | — |
+| oggetti | gatto | [oggetti.js](../src/oggetti.js) | — | — | — |
+| sfide-disegno | riga | [sfide-disegno.js](../src/sfide-disegno.js) | — | — | — |
+| sfide-disegno | palla | [sfide-disegno.js](../src/sfide-disegno.js) | — | — | — |
+| segnali | alone | [segnali.js](../src/segnali.js) | — | — | — |
+| arredo | cartina | [arredo.js](../src/arredo.js) | — | — | — |
+| bordi | palina | [bordi.js](../src/bordi.js) | — | — | — |
+| recinti | recinto | [recinti.js](../src/recinti.js) | — | — | — |
+| recinti | cordone | [recinti.js](../src/recinti.js) | — | — | — |
+| parco-neve | tubo | [parco-neve.js](../src/parco-neve.js) | — | — | — |
+| parco-neve | zolla | [parco-neve.js](../src/parco-neve.js) | — | — | — |
+| parco-neve | righeIngresso | [parco-neve.js](../src/parco-neve.js) | — | — | — |
+| parco-neve | righeAtterraggio | [parco-neve.js](../src/parco-neve.js) | — | — | — |
+| archi | riga | [archi.js](../src/archi.js) | — | — | — |
+| archi | pennellata | [archi.js](../src/archi.js) | — | — | — |
+| gare-aperte | faro | [gare-aperte.js](../src/gare-aperte.js) | — | — | — |
+| sorprese | fascio | [sorprese.js](../src/sorprese.js) | — | — | — |
+| pietra | roccione | [pietra.js](../src/pietra.js) | — | — | — |
+| pietra | arcoRoccia | [pietra.js](../src/pietra.js) · [sassi.js](../src/sassi.js) | — | — | — |
+| sassi | gigante | [sassi.js](../src/sassi.js) | — | — | — |
+| filari | chiome | [filari.js](../src/filari.js) · [bosco.dat](../public/racines/bosco.dat) | — | — | — |
+| rilievo | terreno | [rilievo.js](../src/rilievo.js) · [rilievo.dat](../public/racines/rilievo.dat) · [aperto.js](../src/aperto.js) | — | — | — |
+| paesaggio | versanti | [paesaggio.js](../src/paesaggio.js) · [lontano.js](../src/lontano.js) · [paesaggio.json](../public/racines/paesaggio.json) · [paesaggio.dat](../public/racines/paesaggio.dat) | — | — | — |
+
+## Percorsi segreti e relativi oggetti
+
+| Tipo | Modello | Fonte | Prima | Dopo | Verifica |
+|---|---|---|---:|---:|---|
+| percorso | La Slavina | [percorsi-segreti.js](../src/percorsi-segreti.js) | — | — | — |
+| percorso | I Giganti di Pietra | [percorsi-segreti.js](../src/percorsi-segreti.js) | — | — | — |
+| percorso | Grotta dei Cristalli | [percorsi-segreti.js](../src/percorsi-segreti.js) | — | — | — |
+| percorso | Sentiero degli Gnomi | [percorsi-segreti.js](../src/percorsi-segreti.js) | — | — | — |
+| percorso | Bosco del Capriolo | [percorsi-segreti.js](../src/percorsi-segreti.js) | — | — | — |
+| percorso | La Serpentina | [percorsi-segreti.js](../src/percorsi-segreti.js) | — | — | — |
+| percorso | Il Bosco che si Accende | [percorsi-segreti.js](../src/percorsi-segreti.js) | — | — | — |
+| percorso | La Pista dell’Aurora | [percorsi-segreti.js](../src/percorsi-segreti.js) | — | — | — |
+| percorso | Il Tubo di Ghiaccio | [percorsi-segreti.js](../src/percorsi-segreti.js) | — | — | — |
+| percorso | Dietro la Cascata | [percorsi-segreti.js](../src/percorsi-segreti.js) | — | — | — |
+| percorso | La Pista Dimenticata | [percorsi-segreti.js](../src/percorsi-segreti.js) | — | — | — |
+| percorsi-porte | tronco | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
+| percorsi-porte | cumulo | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
+| percorsi-porte | lanterna | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
+| percorsi-porte | telaio | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
+| percorsi-porte | portale | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
+| percorsi-porte | medaglione | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
+| percorsi-porte | uscita | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
+| percorsi-porte | baule | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
+| percorsi-porte | traccia | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
+| bosco-segreto | gnomo | [bosco-segreto.js](../src/bosco-segreto.js) | — | — | — |
+| bosco-segreto | casetta | [bosco-segreto.js](../src/bosco-segreto.js) | — | — | — |
+| bosco-segreto | civetta | [bosco-segreto.js](../src/bosco-segreto.js) | — | — | — |
+| bosco-segreto | dosso | [bosco-segreto.js](../src/bosco-segreto.js) | — | — | — |
+| bosco-segreto | troncoCaduto | [bosco-segreto.js](../src/bosco-segreto.js) | — | — | — |
+| bosco-segreto | arco | [bosco-segreto.js](../src/bosco-segreto.js) | — | — | — |
+| vie-nascoste | fungo | [vie-nascoste.js](../src/vie-nascoste.js) | — | — | — |
+| vie-nascoste | lucciola | [vie-nascoste.js](../src/vie-nascoste.js) | — | — | — |
+| vie-nascoste | alberiPiegati | [vie-nascoste.js](../src/vie-nascoste.js) | — | — | — |
+| vie-nascoste | aurora | [vie-nascoste.js](../src/vie-nascoste.js) | — | — | — |
+| vie-nascoste | skilift | [vie-nascoste.js](../src/vie-nascoste.js) | — | — | — |
+| vie-nascoste | fune | [vie-nascoste.js](../src/vie-nascoste.js) | — | — | — |
+| vie-nascoste | ancora | [vie-nascoste.js](../src/vie-nascoste.js) | — | — | — |
+| vie-nascoste | slalom | [vie-nascoste.js](../src/vie-nascoste.js) | — | — | — |
+| vie-nascoste | steccato | [vie-nascoste.js](../src/vie-nascoste.js) | — | — | — |
+| vie-nascoste | baracca | [vie-nascoste.js](../src/vie-nascoste.js) | — | — | — |
+| vie-nascoste | cronometro | [vie-nascoste.js](../src/vie-nascoste.js) | — | — | — |
+| vie-nascoste | sci | [vie-nascoste.js](../src/vie-nascoste.js) | — | — | — |
+| grotta | cristallo | [grotta.js](../src/grotta.js) | — | — | — |
+| grotta | ghiacciolo | [grotta.js](../src/grotta.js) | — | — | — |
+| grotta | fascio | [grotta.js](../src/grotta.js) | — | — | — |
+| galleria | linguaDiGhiaccio | [galleria.js](../src/galleria.js) | — | — | — |
+| galleria | gemma | [galleria.js](../src/galleria.js) | — | — | — |
+| galleria | nicchia | [galleria.js](../src/galleria.js) | — | — | — |
+| galleria | ghiacciolo | [galleria.js](../src/galleria.js) | — | — | — |
+| slavina | fronte | [slavina.js](../src/slavina.js) | — | — | — |
+| slavina | crepa | [slavina.js](../src/slavina.js) | — | — | — |
+| slavina | coltre | [slavina.js](../src/slavina.js) | — | — | — |
+| slavina | blocco | [slavina.js](../src/slavina.js) | — | — | — |
+| yeti | palla | [yeti.js](../src/yeti.js) | — | — | — |
+| yeti | orma | [yeti.js](../src/yeti.js) | — | — | — |
+| yeti | zampata | [yeti.js](../src/yeti.js) | — | — | — |
+| stranezze | occhialiPupazzo | [stranezze.js](../src/stranezze.js) | — | — | — |
+| stranezze | scintille | [stranezze.js](../src/stranezze.js) | — | — | — |
+| strane-forme | fascio | [strane-forme.js](../src/strane-forme.js) | — | — | — |
+| animali | boccone | [animali.js](../src/animali.js) | — | — | — |
+| animali-disegno | pelo | [animali-disegno.js](../src/animali-disegno.js) | — | — | — |
+| animali-disegno | ciuffi | [animali-disegno.js](../src/animali-disegno.js) | — | — | — |
+
+## Mezzi, rotture, tracce ed effetti nello spazio
+
+| Tipo | Modello | Fonte | Prima | Dopo | Verifica |
+|---|---|---|---:|---:|---|
+| mezzi | disco | [mezzi.js](../src/mezzi.js) | — | — | — |
+| mezzi | discoT | [mezzi.js](../src/mezzi.js) | — | — | — |
+| mezzi | fascio | [mezzi.js](../src/mezzi.js) | — | — | — |
+| armi | scia | [armi.js](../src/armi.js) | — | — | — |
+| granate | cratere | [granate.js](../src/granate.js) | — | — | — |
+| granate | anello | [granate.js](../src/granate.js) | — | — | — |
+| granate | onda | [granate.js](../src/granate.js) | — | — | — |
+| armi-fatte | leva | [armi-fatte.js](../src/armi-fatte.js) | — | — | — |
+| armi-fatte | spoletta | [armi-fatte.js](../src/armi-fatte.js) | — | — | — |
+| armi-fatte | anello | [armi-fatte.js](../src/armi-fatte.js) | — | — | — |
+| armi-fatte | fibbia | [armi-fatte.js](../src/armi-fatte.js) | — | — | — |
+| armi-fatte | pulsante | [armi-fatte.js](../src/armi-fatte.js) | — | — | — |
+| armi-fatte | miccia | [armi-fatte.js](../src/armi-fatte.js) | — | — | — |
+| frammento | tubo | [schegge.js](../src/schegge.js) | — | — | — |
+| frammento | asse | [schegge.js](../src/schegge.js) | — | — | — |
+| frammento | lamiera | [schegge.js](../src/schegge.js) | — | — | — |
+| frammento | coccio | [schegge.js](../src/schegge.js) | — | — | — |
+| frammento | sci | [schegge.js](../src/schegge.js) | — | — | — |
+| frammento | bastone | [schegge.js](../src/schegge.js) | — | — | — |
+| frammento | cappello | [schegge.js](../src/schegge.js) | — | — | — |
+| impronta sulla neve | zoccolo | [animali-tracce.js](../src/animali-tracce.js) | — | — | — |
+| impronta sulla neve | zampa | [animali-tracce.js](../src/animali-tracce.js) | — | — | — |
+| impronta sulla neve | lepre | [animali-tracce.js](../src/animali-tracce.js) | — | — | — |
+| impronta sulla neve | uccello | [animali-tracce.js](../src/animali-tracce.js) | — | — | — |
+| impronta sulla neve | solco | [animali-tracce.js](../src/animali-tracce.js) | — | — | — |
+| impronta sulla neve | goccia | [animali-tracce.js](../src/animali-tracce.js) | — | — | — |
+| impronta sulla neve | pozza | [animali-tracce.js](../src/animali-tracce.js) | — | — | — |
+| impronta sulla neve | tana | [animali-tracce.js](../src/animali-tracce.js) | — | — | — |
+| muso articolato | cervo | [animali-musi.js](../src/animali-musi.js) | — | — | — |
+| muso articolato | capriolo | [animali-musi.js](../src/animali-musi.js) | — | — | — |
+| muso articolato | camoscio | [animali-musi.js](../src/animali-musi.js) | — | — | — |
+| muso articolato | stambecco | [animali-musi.js](../src/animali-musi.js) | — | — | — |
+| muso articolato | volpe | [animali-musi.js](../src/animali-musi.js) | — | — | — |
+| muso articolato | lupo | [animali-musi.js](../src/animali-musi.js) | — | — | — |
+| fumo | fumo | [fumo.js](../src/fumo.js) | — | — | — |
+| fumo | fuoco | [fumo.js](../src/fumo.js) | — | — | — |
+| fumo | scintilla | [fumo.js](../src/fumo.js) | — | — | — |
+| impronta | corpo | [impronta.js](../src/impronta.js) | — | — | — |
+| finale | macchia | [finale.js](../src/finale.js) | — | — | — |
+| tracce | scia | [tracce.js](../src/tracce.js) | — | — | — |
+| solchi | solco | [solchi.js](../src/solchi.js) | — | — | — |
+| zolle | zolla | [zolle.js](../src/zolle.js) | — | — | — |
+| spruzzi | granello | [spruzzi.js](../src/spruzzi.js) | — | — | — |
+| sangue | goccia | [sangue.js](../src/sangue.js) | — | — | — |
+| festa | coriandoli | [festa.js](../src/festa.js) | — | — | — |
+| notte | stelle | [notte.js](../src/notte.js) | — | — | — |
+| notte | cupola | [notte.js](../src/notte.js) | — | — | — |
+| notturna | pozza | [notturna.js](../src/notturna.js) | — | — | — |
+| notturna | fiocchi | [notturna.js](../src/notturna.js) | — | — | — |
+| meteo | precipitazioni | [meteo.js](../src/meteo.js) | — | — | — |
+| vento | folata | [vento.js](../src/vento.js) | — | — | — |
