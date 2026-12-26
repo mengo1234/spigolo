@@ -12,8 +12,8 @@ export const raccoltoDa = (piega) => limita((piega - 70) / 25, 0, 1)
 
 /** Spigolo degli sci in gradi (+ = curva a destra). In casa ti pieghi poco: qui viene amplificato. */
 export function spigoloDa(m) {
-  const s = Math.sign(m.gambe) || 1
-  const spinta = Math.abs(m.gambe) + 0.3 * limita(m.angolazione * s, 0, 20)
+  const gambe = m.gambe || 0, s = Math.sign(gambe) || 1 // una posa senza gambe lette vale dritto, mai un numero rotto
+  const spinta = Math.abs(gambe) + 0.3 * limita((m.angolazione || 0) * s, 0, 20)
   const x = Math.max(0, spinta - 1.6)
   return s * 64 * (1 - Math.exp(-x / 9.5))
 }

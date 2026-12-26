@@ -9,7 +9,7 @@ const p = await b.newPage(); await p.setViewport({ width: FOTO ? 640 : 480, heig
 await p.evaluateOnNewDocument(() => { window.WebSocket = class { constructor() { this.readyState = 0 } addEventListener() {} send() {} close() {} } })
 await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5473}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'", { timeout: 200000 })
 await p.evaluate(() => { const s = __s.scena; s.scegli('media'); s.bloccaQualita = true; s.disegna = () => {}; document.getElementById('giretto').click() })
-await p.waitForFunction("document.body.dataset.schermo === 'sci' && window.__s.S?.R?.extra", { timeout: 300000 })
+await p.waitForFunction("document.body.dataset.schermo === 'sci' && window.__s.S?.R?.extra && window.__s.S.fase === 'scia'", { timeout: 300000 })
 await p.evaluate(async () => {
   const S = __s.S, sc = __s.scena, M = sc.ap, d = S.giro.d, A = S.R.extra.azione, G = S.gente, { posaIdeale } = await import('/src/sciatore.js'), { incontri } = await import('/src/avventura.js'), { protetto } = await import('/src/armi.js'), { incastro } = await import('/src/scontro-conti.js')
   S.fase = 'foto'; S.demo = false; S.passi = null; const passo = sc.passo.bind(sc); sc.passo = () => {}; S.fluida = posaIdeale(0)
@@ -24,6 +24,8 @@ await p.evaluate(async () => {
   window.P_ = { S, M, d, A, G, giro, dorme, contro, adulto, ferito, protetto, incastro, h, dt }; giro(30)
 })
 const prova = (f, ...a) => p.evaluate(f, ...a)
+// le mosse di chi cade si preparano a riposo: qui si aspetta che ci siano per tutti, come succede giocando
+await prova(async () => { const { A, G, protetto, giro } = P_, P = A.panico, t0 = performance.now(); while (performance.now() - t0 < 60000 && !(P.forme.size && G.lista.every((n) => protetto(n) || P.haForma(n)))) { giro(1); await new Promise((r) => setTimeout(r, 60)) } })
 // bambini e scuola: a 60 all'ora, più volte, da dietro e di lato
 { const r = await prova(async () => { const { G, d, giro, contro, dorme, protetto, ferito } = P_, L = []; G.scuola?.(P_.d, true); for (const n of G.lista.filter(protetto)) { if (!n.vivo) { for (let i = 0; i < 40 && !n.vivo; i++) if (n.ruolo === 'scia') G.semina(n, P_.d, P_.d.rotta, true) } if (!n.vivo || n.giu || n.azione || L.length > 5) continue; d.v = 0; const u = contro(n, 60, L.length % 2 ? 1.5 : 0); if (!u) { dorme(); continue } /* è caduto da solo un attimo prima */ const q = { chi: n.ruolo + (n.bimbo ? ' bimbo' : ''), u, giu: n.giu > 0, azione: !!n.azione }; dorme(); const da = giro(900, () => (n.vivo && n.giu > 0 ? undefined : false)); q.dopo = +(da / 60).toFixed(1); q.su = !n.giu; q.ferito = ferito(n) || P_.A.panico.sporchi.has(n); L.push(q) } return L })
   ok(r.length >= 2 && r.every((q) => q.u && q.u.danno === 0 && !q.u.sangue && !q.azione && !q.ferito), 'bambini e scuola di sci: mai feriti, mai sangue', r.map((q) => [q.chi, q.u?.grado, q.dopo].join(' ')).join(' · ')); ok(r.some((q) => q.giu) && r.every((q) => q.su && q.dopo < 12), 'ruzzolano e si rialzano sempre') }
