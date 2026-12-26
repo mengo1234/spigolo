@@ -1,6 +1,7 @@
 // Racines mondo aperto: il rilievo vero, le piste, gli impianti e i rifugi alle loro coordinate (x = est, z = sud).
 import { GLSL_LASTRA, GLSL_LASTRA_COLORE } from './lastra-disegno.js'
 import * as THREE from 'three'
+import { iscrivi } from './breccia.js'
 import { nomeRifugio } from './insegne.js'
 import './luce.js'
 import { Cielo } from './cielo.js'
@@ -322,7 +323,7 @@ export class Aperto {
           diffuseColor.rgb*=1.-pd.z*vec3(1.,.84,.62);`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(roughnessFactor,.52,gelo),.24+.10*smoothstep(30.,160.,dst),lasLuce),.95,roccia);')
         .replace('#include <normal_fragment_maps>', `
-          { float per=.052, fw=fwidth(lat/per), k=bt*(1.-smoothstep(.12,.34,fw))*(1.-smoothstep(7.,19.,dst));
+          { float per=.052, fw=fwidth(lat/per), k=bt*(1.-smossa)*(1.-smoothstep(.12,.34,fw))*(1.-smoothstep(7.,19.,dst));
             float riga=k>.001 ? cos(lat/per*6.28318)*.15*k*(1.-max(gelo*.8,las))*(1.-smoothstep(.04,.45,uGobbe*(.7+.6*ru.g)))*(.65+.5*texture2D(uRumore,vM.xz*vec2(.15,.12)).r) : 0.;
             float vic=1.-smoothstep(9.,28.,dst), l1=1.-smoothstep(30.,120.,dst), cuscini=max(riparo,.62-.6*macchie_), aperta=mix(.50,.27,cuscini);
             vec2 gr=vec2(0.);
@@ -458,9 +459,10 @@ export class Aperto {
     const i = Math.floor((x - this.min[0]) / TASS), j = Math.floor((z - this.min[1]) / TASS), f = this.foreste.get(j * 100 + i)
     if (f && !this.senzaAlberi) for (let k = 0; k < f.length; k += 5) if (Math.abs(f[k] - x) < 1.2 && Math.abs(f[k + 2] - z) < 1.2 && !this.boschi.carico.spezzato(f[k], f[k + 2])) return [f[k], f[k + 2]]
     for (const imp of this.impianti) for (const p of imp.piloni) if (Math.abs(p.x - x) < 1.1 && Math.abs(p.z - z) < 1.1) return [p.x, p.z]
-    for (const c of this.case) { const q = urtoMuri(c, x, z); if (q) return q }
-    for (const i of this.impianti) for (const a of i.annessi) if (Math.hypot(a.x - x, a.z - z) < Math.min(a.D.w, a.D.d) / 2 + 1) return [a.x, a.z]
-    return this.segni?.urto(x, z) ?? this.paese?.urto(x, z) ?? this.paesaggio.urto(x, z)
+    const passa = this.brecce?.rotti.size && this.brecce.aperto(x, z); if (!passa) for (const c of this.case) { const q = urtoMuri(c, x, z); if (q) return q }
+    const giu = this.crolli?.giu.length && this.crolli.tocca(x, z); if (giu) return giu
+    if (!passa) for (const i of this.impianti) for (const a of i.annessi) if (Math.hypot(a.x - x, a.z - z) < Math.min(a.D.w, a.D.d) / 2 + 1) return [a.x, a.z]
+    return this.segni?.urto(x, z) ?? (passa ? null : this.paese?.urto(x, z)) ?? this.paesaggio.urto(x, z)
   }
 
   // ───────── Impianti di risalita
@@ -476,7 +478,7 @@ export class Aperto {
       imp.punto = (s) => this.puntoFune(imp, s); imp.quota = (s) => this.quotaFune(imp, s); imp.giro = () => yaw; imp.suolo = (x, z) => this.altezza(x, z); imp.margine = (x, z) => this.piste.vicina(x, z, {}).margine; imp.sbarra = (a, b, c, d) => this.barriere?.tocca(a, b, c, d); imp.pali = P.map(([s], i) => [s, imp.curve[i]]).slice(2, -2)
       imp.proietta = (x, z) => { const dx = x - imp.valle[0], dz = z - imp.valle[1]; return [Math.min(imp.L, Math.max(0, dx * imp.ux + dz * imp.uz)), dx * lx + dz * lz] }
       I.monta(imp, this.scena) // piloni e veicoli
-      const cartelli = cartelliPiloni(imp.piloni.map((p, i) => ({ m: p.base, n: i + 1 }))); if (cartelli) this.scena.add(cartelli)
+      const cartelli = cartelliPiloni(imp.piloni.map((p, i) => ({ m: p.base, n: i + 1 }))); if (cartelli) this.scena.add((imp.cartelli = cartelli))
 
       // la fune: un anello solo, su da una parte e giù dall'altra, attorno alle due pulegge
       for (const f of I.funi(imp)) this.scena.add(f)
@@ -484,10 +486,10 @@ export class Aperto {
       // stazioni: l'asse z locale guarda fuori dalla linea
       for (const { capo, D, x, z } of imp.annessi) {
         const v = capo === 'valle' ? -1 : 1, g = Math.atan2(imp.ux * v, imp.uz * v), c = Math.cos(g), s = Math.sin(g), y = this.altezza(x, z)
-        const o = annesso({ ...D, x: 0, z: 0, lato: Math.sign(D.x) }, { suolo: (a, b) => this.altezza(x + a * c + b * s, z - a * s + b * c) - y }); o.position.set(x, y, z); o.rotation.y = g; this.scena.add(o); (this.stazioni ??= []).push(o)
+        const o = annesso({ ...D, x: 0, z: 0, lato: Math.sign(D.x) }, { suolo: (a, b) => this.altezza(x + a * c + b * s, z - a * s + b * c) - y }); o.position.set(x, y, z); o.rotation.y = g; this.scena.add(o); (this.stazioni ??= []).push(o); iscrivi(o)
       }
       imp.quote = [imp.valle, imp.monte].map((p) => Math.round(this.altezza(p[0], p[1]) + this.M.h0))
-      for (const capo of ['valle', 'monte']) { const o = I.posaStazione(imp, capo, true); this.scena.add(o); (this.stazioni ??= []).push(o); const m = mucchi(this, o); if (m) this.scena.add(m) }
+      for (const capo of ['valle', 'monte']) { const o = I.posaStazione(imp, capo, true); this.scena.add(o); (this.stazioni ??= []).push(o); iscrivi(o); const m = mucchi(this, o); if (m) this.scena.add(m) }
       yield
     }
     this.innevamento(); this.scena.add(provini())

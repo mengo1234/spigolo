@@ -33,7 +33,7 @@ export function slitta(q, dt, altezza) {
 export class Panico {
   constructor({ azione, gente, mondo, sangue, suoni }) {
     Object.assign(this, { az: azione, gente, M: mondo, sangue, suoni, t: 0, livello: 0, forme: new Map(), attesi: [], colpiti: 0, sporchi: new Set(), persi: [] })
-    if (!gente) return; gente.corpi.salta = (n, o, L) => this.az.veri.saltaCasco(n, { caschi: o.teste }, L)
+    if (!gente) return; gente.corpi.salta = (n, o, L) => this.az.veri.saltaCasco(n, { caschi: o.teste }, L); gente.corpi.eredita = (n, o) => this.az.veri.eredita(n, o)
     gente.azione = (n, dt, d, dist) => this.vive(n, dt, d, dist); gente.forme = { paura: { get: (k) => this.forme.get(k) } }
     // finché c'è paura i bambini e la scuola di sci non si fanno vedere
     const semina = gente.semina.bind(gente), scuola = gente.scuola.bind(gente); gente.semina = (n, ...r) => (this.nonDaBambini && protetto(n) ? false : semina(n, ...r)); gente.scuola = (...r) => { if (!this.nonDaBambini) scuola(...r) }
@@ -41,8 +41,12 @@ export class Panico {
   }
   /** Finché si è sparato da poco o ci sono i carabinieri in giro, qui bambini e scuola non ci vengono. */
   get nonDaBambini() { return this.livello > 0.02 || this.t - (this.ultimo ?? -99) < 60 || this.az.carabinieri.caccia.stelle > 0 }
-  /** Le forme si preparano quando la gente è pronta, piano piano. */
-  prepara() { if (this.preparo || !this.gente?.fermiPronti) return; this.preparo = true; const C = [...new Set(this.gente.lista.filter((n) => !protetto(n)).map((n) => (n.maglie[0].geometry.userData.corpo ??= n.taglia ?? this.gente.F.corpoPista(n.i))))]; preparaFigure(C.map((c) => [c, corpoDi(c)]), (q) => (q.tavola ? mosseSpaventoTavola() : mosseSpavento()), this.forme, () => this.gente.chiusa === true).then(() => (this.pronto = true)) }
+  /** Le forme si preparano quando la gente è pronta, piano piano: prima quelle di chi è vicino. Chi arriva dopo con una corporatura nuova la chiede appena c'è. */
+  prepara() {
+    const G = this.gente; if (this.preparo || !G?.fermiPronti || G.lista.length === this.contati) return; const d = this.d, l = (n) => (n.vivo && d ? Math.hypot(n.x - d.x, n.z - d.z) : 1e6), quanti = G.lista.length, chieste = this.chieste ??= new Set()
+    const C = [...new Set(G.lista.filter((n) => !protetto(n)).sort((a, b) => l(a) - l(b)).map((n) => (n.maglie[0].geometry.userData.corpo ??= n.taglia ?? G.F.corpoPista(n.i))))].filter((c) => !chieste.has(c)); this.contati = quanti; if (!C.length) return; for (const c of C) chieste.add(c)
+    this.preparo = true; preparaFigure(C.map((c) => [c, corpoDi(c)]), (q) => (q.tavola ? mosseSpaventoTavola() : mosseSpavento()), this.forme, () => G.chiusa === true).then(() => { this.pronto = true; this.preparo = false })
+  }
   haForma(n) { return this.forme.has(`${n.taglia ?? this.gente.F.corpoPista(n.i)}:2`) }
 
   /** Uno sparo o un botto: chi lo sente, dopo un attimo, reagisce. */
@@ -121,7 +125,7 @@ export class Panico {
   ferite(n, a, e) {
     if (!this.sangue.acceso || !(e.come === 'sparo' || (e.come === 'botto' && e.k > 0.45))) return null; const m = n.maglie[1] ?? n.maglie[0], w = a.w, I = m.morphTargetInfluences; if (I) for (let i = 1; i < w.length; i++) I[i - 1] = w[i]
     this.sporchi.add(n); const l = Math.hypot(e.vx, e.vz) || 1, d = e.dir ? new THREE.Vector3(e.dir.x, e.dir.y, e.dir.z) : new THREE.Vector3(e.vx / l, 0.05, e.vz / l), y0 = n.g.position.y, o = new THREE.Vector3(), da = (dx, y) => o.set(e.dir ? e.x : n.x, e.dir ? e.y : y0 + y, e.dir ? e.z : n.z).addScaledVector(d, -1.2).add(new THREE.Vector3(-d.z * dx, e.dir ? y : 0, d.x * dx)), S = this.sangue
-    const su = (m) => this.segnaColpo(S, m, da, d, e), lontano = su(m); if (!n.ossuto) return lontano; const F = su(n.ossuto.carne); if (F) F.f.riserva = lontano?.f; return F ?? lontano
+    const su = (m) => this.segnaColpo(S, m, da, d, e), lontano = su(m), vero = n.ossuto ?? n.corpoVero; if (!vero) return lontano; const F = su(vero.carne); if (F) F.f.riserva = lontano?.f; return F ?? lontano
   }
   /** Una botta forte: il naso che sanguina, un taglio dove ha battuto. Poco, e solo se il sangue è acceso. */
   graffia(n, a) {

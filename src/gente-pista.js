@@ -297,7 +297,7 @@ export class AltriSciatori {
   passo(dt, d) {
     if (!this.pronti) return null
     let colpito = null; const salto = this.d ? Math.hypot(d.x - this.qx, d.z - this.qz) > 60 : true, primo = !this.nati || salto // arrivati da lontano (la seggiovia, un salto): è un taglio, si ripopola tutto insieme
-    this.d = d; this.qx = d.x; this.qz = d.z; this.t += dt; this.mente.passo(dt); parlata.passo(dt, d); if (this.manca()) this.nuovi = true; else if (this.nuovi) { this.nuovi = false; this.corpi.scalda(this.lista.map((n) => [n.i, this.F.corporatura(n.i, n.taglia)])).catch(() => {}) }
+    this.d = this.corpi.d = d; this.qx = d.x; this.qz = d.z; this.t += dt; this.mente.passo(dt); parlata.passo(dt, d); if (this.manca()) this.nuovi = true; else if (this.nuovi) { this.nuovi = false; this.corpi.scalda(this.lista.map((n) => [n.i, this.F.corporatura(n.i, n.taglia)])).catch(() => {}) }
     if ((d.v ?? 0) > 15 && !d.a) this.forte = this.t; if (d.caduta) this.botta = this.t; this.nati = true
     if (this.fermiPronti) { const nuovo = primo || !this.hoScuola; if (primo) for (const K of [...this.classi]) if (Math.hypot(K.maestro.x - d.x, K.maestro.z - d.z) > this.quanta.raggio) K.spegni(); this.hoScuola = true; this.scuola(d, nuovo); this.scuole.passo(dt, d); this.compagnie.passo(dt, d, nuovo) }
     this.quanta.passo(dt, d, primo); this.soccorsi.passo(dt, d); this.pattuglia.passo(dt, d)
@@ -333,9 +333,11 @@ export class AltriSciatori {
       this.corpi.veste(n, n.stoffa ??= this.F.corporatura(n.i, n.taglia), dist, h)
       if (!n.giu && !n.tregua && dist < (n.fai === 'seduto' && n.stato === 'fermo' ? 1.15 : 1.45) && Math.abs((d.y ?? n.y) - n.y) < 1.7) colpito = n // anche in volo: dall'altezza dipende dove lo si prende (scontro-conti.js)
     }
-    if (colpito && !(d.caduta) && colpito !== this.ultimoTorto) { this.ultimoTorto = colpito; this.dopoTorto = this.t + 6; this.torto(colpito, 'urtato') } else if (this.t > (this.dopoTorto ?? 0)) this.ultimoTorto = null
+    if (this.t > (this.dopoTorto ?? 0)) this.ultimoTorto = null
     this.corpi.fine(); return colpito
   }
+  /** Gli sei finito addosso davvero: lo dice scontro.js quando i corpi si toccano. Un torto per volta. */
+  urtato(n) { if (n === this.ultimoTorto) return; this.ultimoTorto = n; this.dopoTorto = this.t + 6; this.torto(n, 'urtato') }
   /** Arriva qualcuno da monte? Allora si aspetta a ripartire. */
   arrivano(n) {
     const d = this.d, s = n.posto?.s ?? n.s; if (d && !d.a && (d.v ?? 0) > 2) { const dx = n.x - d.x, dz = n.z - d.z, l = Math.hypot(dx, dz); if (l < 9 + d.v * 2.4 && (dx * Math.sin(d.rotta) - dz * Math.cos(d.rotta)) / (l || 1) > 0.75) return true }

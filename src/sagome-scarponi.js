@@ -10,41 +10,36 @@ const due = [-1, 1]
 
 export function scafo(o, S, D, telo) {
   if (o.livello === 2) return
-  const metallo = D.gara ? 0x858c95 : 0x4c5560
+  // Uno scafo da gara è un getto solo: i rinforzi sono spessori della stessa
+  // plastica, che si leggono per come girano la luce e non per il colore.
+  const morbida = { orlo:.0062, fondo:.0002 }
   for (const s of due) {
-    // Talloniera biforcata. Lascia libero il marchio sul fianco e sale verso il perno.
-    const guscio = (u, v) => [5.92 + 2.92*u + (.62 - .94*u)*v, spalla(s, -.67 + .14*u + v*(.24 + .62*Math.sin(1.95*u)))]
-    telo(o, S, guscio, 13, 7, .0045, C.plastica, D.scuro, bordato)
-    telo(o, S, (u,v)=>guscio(.055+.9*u, .18 + .63*v), 11, 5, .0052, C.vernice, metallo, { orlo:.004, fondo:.002 })
-    telo(o, S, (u,v)=>guscio(.08+.8*u, .25 + (.24-.15*u)*v), 10, 3, .00585, C.vernice, D.acceso, { orlo:.001, fondo:.0041 })
-    if (!o.livello) for (let i=0;i<3;i++) {
-      telo(o, S, (u,v)=>guscio(.49+.113*i+.074*u-.093*v, .43+.44*v), 3, 5, .0068, C.gomma, D.scuro, { orlo:.002, fondo:.004 })
-    }
-    // Bordo di protezione sopra la suola fino al primo gancio.
-    telo(o, S, (u,v)=>[.38 + 2.77*u + .32*v, spalla(s, -.48 + .18*v + .23*Math.sin(Math.PI*u))], 11, 3, .0028, C.gomma, D.scuro, bordato)
-  }
-  for(const t of D.tondo ? [1.32,1.76] : [.98,1.33,1.68]) {
-    telo(o, S, (u,v)=>[t + .21*u - .26*Math.sin(Math.PI*v), .27 + 2.6*v], 3, 14, .0031, C.gomma, metallo, { orlo:.001, fondo:.0008 })
+    // La costola che porta il carico: dal perno scende in avanti fino alla
+    // pianta e si perde prima del puntale.
+    const braccio = (u,v) => [7.35 - 4.15*u + .55*v*(1-u), spalla(s, .56 - .50*u - .16*Math.sin(Math.PI*u) + (.33 - .20*u)*v)]
+    // Fra la costola e la patta la plastica è più morbida, stampata in un secondo colore: lì lo scarpone si apre per infilare il piede.
+    if (D.inserto !== undefined) telo(o, S, (u,v) => { const t = 2.55 + 4.75*u; return [t + .35*v, spalla(s, .60 - .34*(1-u) + (1.20 - .60 + .34*(1-u))*v)] }, 30, 14, .0019, C.plastica, D.inserto, { orlo:.0008, fondo:-.0012 })
+    if (!D.linguettone && !D.nervi && !D.tondo) telo(o, S, braccio, 24, 8, .0030, C.guscio, D.gara ? 0x141518 : D.guscio, morbida)
+    // La seconda abbraccia il calcagno sotto il gambale.
+    telo(o, S, (u,v) => [7.55 + 1.95*u + .3*v, spalla(s, .34 - .80*u + (.27 - .09*u)*v)], 14, 6, .0028, C.guscio, D.tallone ?? D.guscio, morbida)
+    // Scalino continuo sopra la suola: chiude il guscio sul risalto.
+    telo(o, S, (u,v) => [.25 + 8.3*u, spalla(s, -.80 + .20*v)], 30, 4, .0020, C.guscio, D.guscio, { orlo:.0035, fondo:.0002 })
   }
 }
 
 export function snodi(o, K, D, telo) {
   if (o.livello === 2) return
   for(const s of due) {
-    // Doppio ponte tra la spina dorsale del gambale e la boccola. Il vuoto
-    // triangolare tra le due razze lascia leggere la plastica sottostante.
-    for(const alto of [0,1]) {
-      const costa = (u,v) => [1.05 + .49*v + u*(.24 + .17*v) + alto*(.62 + 1.65*u*u), spalla(s, -.06 - 1.35*u - .1*v)]
-      telo(o, K, costa, 13, 5, .0089, C.guscio, D.scuro, { orlo:.0032, fondo:.003 })
-      telo(o, K, (u,v)=>costa(.18+.78*u,.25+.5*v), 10, 3, .00975, C.vernice, alto ? D.acceso : D.guscio, { orlo:.0015, fondo:.007 })
-    }
+    // Attorno al perno la plastica è più spessa, e da lì una costa sale
+    // dietro fino allo spoiler: è quella che rende rigido il gambale.
+    telo(o, K, (u,v)=>[1.02 + 2.0*u + .10*Math.sin(Math.PI*v), spalla(s,-.27 - .50*u + (.54 - .22*u)*v)], 14, 8, .0062, C.guscio, D.gambale, {orlo:.0075,fondo:.0030})
     o.sopra(K.qui(1.75, spalla(s,0)),()=>{
-      // La ghiera cava circonda il mozzo originale su un appoggio conico.
-      o.metti(new THREE.CylinderGeometry(.0218,.025,.006,24), C.plastica, D.scuro, 0,.003,0)
-      o.metti(new THREE.TorusGeometry(.018,.00135,5,24), C.metallo, 0x8994a1, 0,.006,0,Math.PI/2)
-      if(!o.livello) for(let j=-2;j<=2;j++) {
-        const a = j*.33
-        o.scatola(.0031,.00085,.0014,C.vernice,j===0 ? D.acceso : 0xc3cbd2,.02045*Math.cos(a),.0063,.02045*Math.sin(a),0,-a,0,0)
+      // Bussola e rondella del perno, in misura vera: 28 mm in tutto.
+      o.metti(new THREE.CylinderGeometry(.0132,.0146,.0060,26), C.plastica, D.scuro, 0,.0030,0)
+      if(!o.livello) {
+        o.metti(new THREE.TorusGeometry(.0116,.0007,5,26), C.metallo, 0x8994a1, 0,.0060,0,Math.PI/2)
+        // Le tacche della regolazione laterale.
+        for(let j=-1;j<=1;j++) o.scatola(.0019,.0007,.0007,C.vernice,j===0 ? D.acceso : 0xc3cbd2,.0124*Math.cos(j*.3-1.57),.0061,.0124*Math.sin(j*.3-1.57),0,-(j*.3-1.57),0,0)
       }
     })
   }
@@ -122,29 +117,16 @@ export function linguetta(o,S,D,telo) {
     const bordo=(u,v)=>collo(.018+.963*u,s ? .89+.16*v : -.05+.16*v)
     telo(o,S,bordo,18,3,.00265,C.plastica,D.scuro,{orlo:.0015,fondo:.0013})
   }
-  for(const t of D.linguettone ? [2.91,3.2,4.35,4.66,4.97,6.52] : [4.42,4.68,4.94]){
+  if(D.linguettone) for(const t of [2.91,3.2,4.35,4.66,4.97,6.52]){
     const costa=(u,v)=>[t+.118*u-.14*Math.sin(Math.PI*v),Math.PI/2+b*(1.4*v-.7)]
-    telo(o,S,costa,3,7,.0038,C.gomma,D.linguettone ? D.scuro : D.gara ? D.acceso : D.gambale,
+    telo(o,S,costa,3,7,.0038,C.gomma,D.scuro,
       {orlo:.0013,fondo:.0019})
-  }
-  // Il bordo in gomma abbraccia il puntale. Sui lati si assottiglia verso
-  // il primo gancio senza coprire la scritta sul fianco.
-  for(const s of due) {
-    const labbro=(u,v)=>[.24+3.44*u,spalla(s,-.30+u*.36+.13*Math.sin(u*Math.PI)+v*(.34-.18*u))]
-    telo(o,S,labbro,17,5,.004,C.gomma,D.scuro,{orlo:.004,fondo:.0012})
-    telo(o,S,(u,v)=>labbro(.08+.88*u,.49+.27*v),15,3,.00465,C.vernice,D.acceso,{orlo:.001,fondo:.0031})
   }
 }
 
 // Chiusura a strappo con risvolto cucito, due morsetti e un passante
 // metallico in cui si vede il ritorno del nastro.
 export function collare(o,K,D,telo) {
-  if(!o.livello) for(const s of due) {
-    // Stampaggio sul lato del gambale, sagomato attorno alla boccola.
-    const costa=(u,v)=>[2.26+2.53*u+.32*v,spalla(s,-.08-.33*u+v*(.18+.44*u))]
-    telo(o,K,costa,12,6,.0063,C.guscio,D.gambale,{orlo:.004,fondo:.0038,gonfio:.0011})
-    telo(o,K,(u,v)=>costa(.11+.83*u,.44+.29*v),11,3,.0075,C.vernice,D.scuro,{orlo:.001,fondo:.0057})
-  }
   const chiusura=(u,v)=>[4.82+.94*u,.31+.77*v+.062*Math.cos(Math.PI*2*u)]
   telo(o,K,chiusura,6,14,.0105,C.stoffa,D.fascia,{orlo:.003,fondo:.0062})
   telo(o,K,(u,v)=>chiusura(.16+.68*u,.11+.045*v),4,3,.0116,C.vernice,D.acceso,

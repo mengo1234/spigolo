@@ -8,10 +8,10 @@ export const TIPI = { slitta: 0, montagna: 1, cingoli: 2, battuta: 3 }
 const MEZZA = [0.78, 0.78, 2.3, 2.66], PASSO = 0.55, C = 9, SALTO = 6 // larghezza a metà di ogni tipo; metri fra due sezioni; punti per sezione
 
 const VERT = /* glsl */`
-attribute vec4 dove; attribute vec3 luce; varying vec4 D4; varying vec3 L; varying float D;
-void main(){ D4=dove; L=luce; vec4 p=modelViewMatrix*vec4(position,1.); D=-p.z; p.xyz*=1.-.004*smoothstep(50.,220.,D); gl_Position=projectionMatrix*p; }`
+attribute vec4 dove, luce; varying vec4 D4; varying vec3 L; varying float D, Sc;
+void main(){ D4=dove; L=luce.xyz; Sc=luce.w; vec4 p=modelViewMatrix*vec4(position,1.); D=-p.z; p.xyz*=1.-.004*smoothstep(50.,220.,D); gl_Position=projectionMatrix*p; }`
 const FRAG = /* glsl */`
-varying vec4 D4; varying vec3 L; varying float D; // D4: u in metri, s in metri, tipo, forza · L: sole di traverso, sole lungo, seme
+varying vec4 D4; varying vec3 L; varying float D, Sc; // Sc: 1 dove la neve è scavata · D4: u in metri, s in metri, tipo, forza · L: sole di traverso, sole lungo, seme
 float hh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
 float nn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
 float solco(float x,float w,float b){ return 1.-smoothstep(w-b,w+b,abs(x)); }          // 1 dentro, 0 fuori
@@ -33,7 +33,11 @@ float quota(vec2 q){ // metri
   return h;
 }
 void main(){
-  float via=1.-smoothstep(D4.z>2.5?260.:130.,D4.z>2.5?520.:300.,D), f=D4.w*via; if(f<.004) discard;
+  float via=1.-smoothstep(D4.z>2.5?260.:130.,D4.z>2.5?520.:300.,D), f=D4.w*via;
+  #ifdef SCAVO
+  f*=smoothstep(.15,.6,Sc);
+  #endif
+  if(f<.004) discard;
   vec2 q=D4.xy; float px=max(fwidth(q.x),fwidth(q.y)), e=max(.006,px*.8), fine=D4.z>2.5?.052:.10, netto=1.-smoothstep(fine*.28,fine*.85,px); // da lontano le tacche più fitte di un punto si spengono piano, senza sfarfallio
   vec2 k=vec2(fwidth(D4.x)); float h=quota(q), hx=(quota(q+vec2(e,0.))-h)/e, hs=(quota(q+vec2(0.,e))-h)/e;
   float l=clamp(-(hx*L.x+hs*L.y)*1.15,-1.,1.); float t=D4.z,a=abs(q.x)-(t<1.5?.52:1.47),dentro=t<1.5?max(solco(a,.09,.03),solco(q.x,.2,.03)):t<2.5?solco(a,.61,.05):solco(q.x,2.32,.05);
@@ -47,19 +51,23 @@ class Orme {
     const sole = mondo.volta?.material?.uniforms?.uSole?.value ?? new THREE.Vector3(-0.56, 0.47, 0.68), h = Math.hypot(sole.x, sole.z), alto = Math.max(0.25, sole.y / Math.hypot(sole.x, sole.y, sole.z)); this.sx = sole.x / h / alto * 0.62; this.sz = sole.z / h / alto * 0.62
     this.mondo = mondo; this.neve = Object.assign(Object.create(Tracce.prototype), { mondo, quote: new Map() }); this.fisse = []
     this.m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, vertexShader: VERT, fragmentShader: FRAG })
+    // dentro uno scavo (neve-mossa.js) il coperchio di sola profondità nasconde tutto quello che arriva dopo: lì le stesse impronte si disegnano prima, sul fondo
+    this.mS = this.m.clone(); this.mS.transparent = false; this.mS.defines = { SCAVO: 1 }
     this.n = 900; this.k = 0; this.viva = this.nastro(this.n); this.viva.frustumCulled = false; this.viva.visible = false
+    const s = this.scavo = new THREE.Mesh(this.viva.geometry, this.mS); s.renderOrder = -26.9; s.frustumCulled = false; s.userData.senzaPiede = true; this.viva.add(s)
   }
   nastro(n) {
     const g = new THREE.BufferGeometry(), V = n * 2 * C, idx = new Uint32Array(n * (C - 1) * 6); for (let s = 0, q = 0; s < n; s++) for (let j = 0; j < C - 1; j++) { const a = s * 2 * C + j, b = a + C; idx.set([a, a + 1, b, b, a + 1, b + 1], q); q += 6 }
-    for (const [nome, m] of [['position', 3], ['dove', 4], ['luce', 3]]) g.setAttribute(nome, new THREE.BufferAttribute(new Float32Array(V * m), m).setUsage(THREE.DynamicDrawUsage)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.setDrawRange(0, 0)
+    for (const [nome, m] of [['position', 3], ['dove', 4], ['luce', 4]]) g.setAttribute(nome, new THREE.BufferAttribute(new Float32Array(V * m), m).setUsage(THREE.DynamicDrawUsage)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.setDrawRange(0, 0)
     const o = new THREE.Mesh(g, this.m); o.renderOrder = 2; o.userData.senzaPiede = true; this.mondo.scena.add(o); return o
   }
   /** La neve com'è disegnata; attorno ai rifugi c'è un velo di neve in più, sopra la maglia grossa. */
   suolo(x, z) { const q = this.neve.quota(x, z), d = this.mondo.altezza(x, z) - q; return q + Math.min(0.045, Math.max(0, d)) }
+  scavato(x, z) { return (this.mondo.mossa?.quanto(x, z) ?? 0) < -0.004 ? 1 : 0 }
   /** Una riga di punti di traverso, scritta nel posto v. */
   riga(g, v, tipo, x, z, dx, dz, s, forza, seme) {
     const P = g.attributes.position.array, D = g.attributes.dove.array, L = g.attributes.luce.array, W = MEZZA[tipo], ax = -dz, az = dx, lx = ax * this.sx + az * this.sz, ls = dx * this.sx + dz * this.sz
-    for (let i = 0; i < C; i++, v++) { const u = (i / (C - 1) * 2 - 1) * W, X = x + ax * u, Z = z + az * u; P[v * 3] = X; P[v * 3 + 1] = this.suolo(X, Z) + 0.014; P[v * 3 + 2] = Z; D[v * 4] = u; D[v * 4 + 1] = s; D[v * 4 + 2] = tipo; D[v * 4 + 3] = forza; L[v * 3] = lx; L[v * 3 + 1] = ls; L[v * 3 + 2] = seme }
+    for (let i = 0; i < C; i++, v++) { const u = (i / (C - 1) * 2 - 1) * W, X = x + ax * u, Z = z + az * u; P[v * 3] = X; P[v * 3 + 1] = this.suolo(X, Z) + 0.014; P[v * 3 + 2] = Z; D[v * 4] = u; D[v * 4 + 1] = s; D[v * 4 + 2] = tipo; D[v * 4 + 3] = forza; L[v * 4] = lx; L[v * 4 + 1] = ls; L[v * 4 + 2] = seme; L[v * 4 + 3] = this.scavato(X, Z) }
   }
   /** Chi passa. penna: un oggetto di chi guida, ci si tiene l'ultima sezione; dx, dz: il verso del mezzo; forza 0 … 1; `alza`: il mezzo è in aria. */
   passa(penna, tipo, x, z, dx, dz, forza = 1, alza = false) {
@@ -71,9 +79,9 @@ class Orme {
   }
   /** La neve si è mossa dopo il passaggio (neve-mossa.js): le impronte in quei quadretti seguono la quota nuova. */
   rialza() {
-    const N = this.mondo.mossa, R = N?.cambiati; if (!R?.size) return; const u = this.viva.geometry, P = u.attributes.position, a = P.array, n = Math.min(this.k, this.n); let tocchi = 0
-    for (let s = 0; s < n; s++) { const o = s * 2 * C * 3; if (!R.has(N.dove(a[o + 3 * (C >> 1)], a[o + 3 * (C >> 1) + 2]))) continue; for (let i = 0; i < 2 * C; i++) a[o + i * 3 + 1] = this.suolo(a[o + i * 3], a[o + i * 3 + 2]) + 0.014; P.addUpdateRange(o, 2 * C * 3); tocchi++ }
-    if (tocchi) P.needsUpdate = true; R.clear()
+    const N = this.mondo.mossa, R = N?.cambiati; if (!R?.size) return; const u = this.viva.geometry, P = u.attributes.position, a = P.array, Lu = u.attributes.luce, n = Math.min(this.k, this.n); let tocchi = 0
+    for (let s = 0; s < n; s++) { const o = s * 2 * C * 3; if (!R.has(N.dove(a[o + 3 * (C >> 1)], a[o + 3 * (C >> 1) + 2]))) continue; for (let i = 0; i < 2 * C; i++) { a[o + i * 3 + 1] = this.suolo(a[o + i * 3], a[o + i * 3 + 2]) + 0.014; Lu.array[(s * 2 * C + i) * 4 + 3] = this.scavato(a[o + i * 3], a[o + i * 3 + 2]) } P.addUpdateRange(o, 2 * C * 3); Lu.addUpdateRange(s * 2 * C * 4, 2 * C * 4); tocchi++ }
+    if (tocchi) P.needsUpdate = Lu.needsUpdate = true; R.clear()
   }
   /** Una traccia ferma, di chi è passato prima: punti [x, z] dal più vecchio al più nuovo. */
   fissa(tipo, punti, { sfuma = 10, forza = 1 } = {}) {

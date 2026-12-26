@@ -48,11 +48,16 @@ export function telo(o, S, dove, nu, nv, alto, cosa, colore, { orlo = 0.006, chi
 /** Di quanto girano, da aperti, leva e tirante (radianti). */
 const APRE = [-1.75, 0.5]
 /** Un gancio sulla superficie: cremagliera da una parte, tirante e leva con la vite di regolazione dall'altra. a0 → a1: dalla cremagliera alla leva. */
-function gancio(o, S, t, a0, a1, { leva = 0xc3c8ce, base = 0x16181c, scala = 1, dente = 2, acceso = 0xf2601d, apre = APRE[0], rialzo = 0 } = {}) {
+function gancio(o, S, t, a0, a1, { leva = 0xc3c8ce, base = 0x16181c, scala = 1, dente = 2, acceso = 0xf2601d, apre = APRE[0], rialzo = 0, sede = null } = {}) {
   const passo = (a1 - a0), su = Math.sign(passo), W = 0.021 * scala, arco = Math.abs(S(t, a1).distanceTo(S(t, a0)))
   const Qp = (a,h=0) => S.qui(t,a,h+rialzo)
   // Restano in ombra i punti sotto i fissaggi anche aprendo la leva.
   if(o.livello<2)for(const a of [a0,a1])impronta(o,Qp(a).p,.025*scala,.72)
+  // Sotto la leva e sotto la cremagliera il guscio ha una sede in rilievo, con due ribattini.
+  if (sede !== null && o.livello < 2) for (const [a, x] of [[a0, 0.036], [a1, 0.038]]) o.sopra(Qp(a), () => {
+    o.scatola(x * scala, 0.0036, W * 1.42, COSA.guscio, sede, 0, -0.0010, 0, 0, 0, 0, 0.0016)
+    if (!o.livello) for (const z of [-1, 1]) o.tondo([a === a1 ? su * 0.0125 : 0, 0.0002, z * W * 0.59], [a === a1 ? su * 0.0125 : 0, 0.0017, z * W * 0.59], 0.0021, COSA.metallo, 0xa4abb2, 9, 0.0015)
+  })
   // cremagliera a quattro denti
   for (let k = 0; k < (o.livello === 2 ? 2 : 4); k++) o.sopra(Qp(a0 - su * 0.085 * scala * (k - 1)), () => { o.scatola(0.0046, 0.0052, W, COSA.metallo, 0xb9bec5, 0, 0.0022, 0, 0, 0, 0.35 * su, 0.0011) })
   o.sopra(Qp(a0), () => o.scatola(0.024 * scala, 0.0022, W * 1.08, COSA.metallo, 0x9ea4ab, 0, 0.0006, 0, 0, 0, 0, 0.0008))
@@ -132,11 +137,11 @@ const suola = (o, sez, cosa, colore, e = 0.3) => o.corpo(sez, cosa, colore, { e,
 
 /** Gli scarponi da sci. ganci sul guscio e sul gambale, fascia, leva per camminare, linguettone esterno (tre pezzi). */
 export const DA_SCI = {
-  's-cresta': { rigido: 0.75, kg: 3.9, nome: 'Cresta', guscio: 0xeef1f4, gambale: 0xef7d14, scuro: 0x1b2027, acceso: 0xef7d14, leva: 0xc9ced4, ganci: [2, 2], scritta: ['SPIGOLO', '#17222f'], fascia: 0x15181c },
+  's-cresta': { rigido: 0.75, kg: 3.9, nome: 'Cresta', guscio: 0xeef1f4, gambale: 0xef7d14, scuro: 0x1b2027, acceso: 0xef7d14, leva: 0xc9ced4, ganci: [2, 2], scritta: ['SPIGOLO', '#17222f'], fascia: 0x15181c, inserto: 0xaab2ba },
   's-brace': { rigido: 0.95, kg: 4.6, nome: 'Brace', guscio: 0xb5160f, gambale: 0xc4190f, scuro: 0x111215, acceso: 0xffc31f, leva: 0xe2e5e8, ganci: [2, 2], gara: true, scritta: ['BRACE 140', '#ffd24a'], fascia: 0x111215, scarpetta: 0x4a4f57, linguetta: 0xd9d3c6 },
   's-laguna': { rigido: 0.65, kg: 3.6, nome: 'Laguna', guscio: 0x10313c, gambale: 0x19b5a8, scuro: 0x0e1b22, acceso: 0xeafffb, leva: 0x2fd0c0, ganci: [2, 1], linguettone: 0x2fd0c0, scritta: ['LAGUNA', '#0a2c49'], fascia: 0x0e1b22, cammina: true },
-  's-fuorivia': { rigido: 0.55, kg: 2.4, nome: 'Fuorivia', guscio: 0xc6e01f, gambale: 0x2b2f34, scuro: 0x1b1e22, acceso: 0xc6e01f, leva: 0xb8bec4, ganci: [1, 1], nervi: true, scritta: ['FUORIVIA', '#c6e01f'], fascia: 0x3a4047, cammina: true, pin: true },
-  's-folletto': { rigido: 0.35, kg: 2.2, nome: 'Folletto', guscio: 0x37b6f0, gambale: 0xffe04a, scuro: 0x1668d0, acceso: 0xe8332c, leva: 0xe8332c, ganci: [0, 2], tondo: true, scritta: ['FOLLETTO', '#e8332c'], fascia: 0xe8332c },
+  's-fuorivia': { rigido: 0.55, kg: 2.4, nome: 'Fuorivia', guscio: 0xc6e01f, gambale: 0x2b2f34, scuro: 0x1b1e22, acceso: 0xc6e01f, leva: 0xb8bec4, ganci: [1, 1], nervi: true, scritta: ['FUORIVIA', '#1b1e22', '#c6e01f'], inserto: 0x2b2f34, fascia: 0x3a4047, cammina: true, pin: true },
+  's-folletto': { rigido: 0.35, kg: 2.2, nome: 'Folletto', guscio: 0x37b6f0, gambale: 0xffe04a, scuro: 0x1668d0, acceso: 0xe8332c, leva: 0xe8332c, ganci: [0, 2], tondo: true, scritta: ['FOLLETTO', '#e8332c'], inserto: 0x1f8fd0, fascia: 0xe8332c },
 }
 /** Quelli da tavola: lacci o rotella (una o due), pannelli di stoffa e pelle. */
 export const DA_TAVOLA = {
@@ -156,67 +161,99 @@ const dentroDi = (S, t0, t1, sporge) => (p) => { // sta dentro la superficie? si
   let m = 9, q = null; for (let i = 0; i <= 10; i++) { const t = t0 + (t1 - t0) * i / 10; for (let j = 0; j < 24; j++) { const a = j / 24 * Math.PI * 2, s = S.punti[`${i},${j}`] ??= { p: S(t, a, sporge), n: S.normale(t, a) }, d = s.p.distanceToSquared(p); if (d < m) { m = d; q = s } } } return q.n.dot(V().subVectors(p, q.p)) < 0
 }
 
+// Il foglio delle scritte ha tre righe: nome sul guscio, nome sul gambale, dati in piccolo.
+const riga3 = (r, v) => (2 - r + limita(v, 0.01, 0.99)) / 3
 /** Lo scarpone da sci. lato 1 destro, −1 sinistro. */
 export function geometriaSci(id, lato, livello = 0, o = new Officina(livello)) {
   const D = DA_SCI[id] ?? DA_SCI['s-cresta'], C = COSA, P2 = Math.PI / 2; o.ossa = true
   // ── suola: gomma sotto, risalti davanti (19 mm) e dietro (30 mm), larghi 69: sono loro che entrano nell'attacco; davanti sale un poco, per camminare
   const g0 = SUOLA_SCI
   suola(o, [[-0.186, 0.022, g0 + 0.0052, g0 + 0.0185], [-0.183, 0.0305, g0 + 0.0042, g0 + 0.019], [-0.172, 0.0345, g0 + 0.0022, g0 + 0.019], [-0.145, 0.0375, g0 + 0.0008, g0 + 0.0192], [-0.138, 0.043, g0 + 0.0012, g0 + 0.021]], C.gomma, D.scuro)
-  suola(o, [[-0.14, 0.043, g0 + 0.005, g0 + 0.024], [-0.08, 0.0445, g0 + 0.0052, g0 + 0.024], [-0.02, 0.034, g0 + 0.009, g0 + 0.024], [0.05, 0.034, g0 + 0.009, g0 + 0.024], [0.11, 0.0385, g0 + 0.005, g0 + 0.026]], C.plastica, D.scuro)
+  // Il ponte fra i due risalti è lo stesso pezzo del guscio, scavato sotto l'arco. Di gomma sono soltanto punta e tacco.
+  suola(o, [[-0.143, 0.044, g0 + 0.005, g0 + 0.026], [-0.08, 0.0475, g0 + 0.0052, g0 + 0.027], [-0.02, 0.0415, g0 + 0.013, g0 + 0.027], [0.05, 0.0385, g0 + 0.0135, g0 + 0.027], [0.112, 0.0405, g0 + 0.005, g0 + 0.029]], C.guscio, D.guscio)
   suola(o, [[0.108, 0.0385, g0 + 0.001, g0 + 0.03], [0.14, 0.0365, g0, g0 + 0.03], [0.158, 0.0345, g0 + 0.0004, g0 + 0.03], [0.166, 0.029, g0 + 0.0016, g0 + 0.0295], [0.169, 0.02, g0 + 0.004, g0 + 0.027]], C.gomma, D.scuro)
   if (livello < 2) for (const [z, n, w] of [[-0.126, 3, 0.021], [-0.108, 3, 0.022], [-0.09, 3, 0.022], [-0.072, 3, 0.021], [0.092, 3, 0.019]]) for (let k = 0; k < n; k++) o.scatola(w, 0.006, 0.0115, C.gomma, D.acceso === 0xeafffb ? 0x2fd0c0 : k === 1 ? D.scuro : D.scuro, (k - 1) * w * 1.22, g0 + 0.0035, z, 0, 0, 0, 0.0016)
   if (D.pin) for (const [z, y] of [[-0.168, 0.0105], [0.156, 0.018]]) for (const x of [-1, 1]) o.tondo([x * 0.0335, g0 + y, z], [x * 0.0362, g0 + y, z], 0.0042, C.metallo, 0xc7ccd1, 10) // gli incavi per l'attacco da salita
-  // ── guscio basso: la punta squadrata, il collo del piede con la sovrapposizione, il tallone, e il collo che sale dentro il gambale
+  // ── guscio basso: la punta arretrata sullo scalino della suola, il collo del piede con la sovrapposizione, il tallone, e il collo che sale dentro il gambale
   const sovr = (t, a) => { // la falda esterna che passa sopra quella interna, nervature di fianco, conca per il gancio
     const k = dolce(3.2, 4.2, t), b = a > Math.PI * 1.5 ? a - Math.PI * 2 : a, st = D.linguettone ? 0 : 0.0021 * k * dolce(1.86, 1.93, b) * (1 - dolce(3.3, 3.7, b)), nerv = D.nervi || D.tondo ? 0.0016 * Math.max(0, Math.sin(t * 9)) ** 3 * dolce(2.5, 3.2, t) * (1 - dolce(6.5, 7.4, t)) * dolce(0.25, 0.6, Math.abs(Math.cos(b))) : 0
     const cresta = 0.0019 * Math.exp(-(((b - 0.1 - 0.075 * t) / 0.055) ** 2)) + 0.0019 * Math.exp(-(((b - 3.04 + 0.075 * t) / 0.055) ** 2)), incavo = -0.0016 * Math.exp(-(((b + 0.18) / 0.12) ** 2)) - 0.0016 * Math.exp(-(((b - 3.32) / 0.12) ** 2))
     return st + nerv + (cresta + incavo) * dolce(1.6, 3, t) * (1 - dolce(8.6, 10, t)) * (D.tondo ? 0.4 : 1)
   }
-  const k = D.gara ? 0.955 : D.tondo ? 1.03 : 1, A = [[0.095, -0.1838, 0.079, -0.1838, 0.006, 0], [0.108, -0.1812, 0.0725, -0.1808, 0.034, 0.06], [0.1185, -0.173, 0.071, -0.174, 0.0468, 0.1], [0.1275, -0.151, 0.07, -0.152, 0.0528, 0.15], [0.1355, -0.119, 0.07, -0.12, 0.0562, 0.2], [0.148, -0.082, 0.07, -0.077, 0.0555, 0.26], [0.164, -0.05, 0.07, -0.02, 0.0515, 0.28], [0.178, -0.0305, 0.07, 0.055, 0.0485, 0.24], [0.187, -0.021, 0.072, 0.112, 0.047, 0.16], [0.193, -0.015, 0.088, 0.1455, 0.0475, 0.1], [0.2, -0.0125, 0.12, 0.149, 0.0498, 0.02], [0.207, -0.013, 0.157, 0.13, 0.0505, 0], [0.216, -0.013, 0.196, 0.106, 0.049, 0]].map((r) => [r[0], r[1], r[2], r[3], r[4] * k, r[5], -0.0025 * Math.max(0, -r[1] / 0.18)])
-  const S = manica(A, lato, { quadro: [D.tondo ? 0.86 : 0.74, 0.52], rilievo: sovr, da: 1 }), tutto = (t0, t1) => (u, v) => [t0 + (t1 - t0) * u, -P2 + v * Math.PI * 2]
+  const k = D.gara ? 0.955 : D.tondo ? 1.03 : 1, A = [
+    // [davanti y, z, sotto y, z, mezza larghezza, quanto si stringe in alto]. Punta bassa e tonda, arretrata sul risalto;
+    // il dorso resta quasi piano sulle dita, poi sale ripido sul collo del piede. Il tallone è stretto e si ferma prima della talloniera.
+    [0.0866, -0.1738, 0.0862, -0.1738, 0.0003, 0], [0.1010, -0.1726, 0.0735, -0.1725, 0.0235, 0.02], [0.1125, -0.1662, 0.0710, -0.1665, 0.0372, 0.05],
+    [0.1205, -0.1480, 0.0700, -0.1500, 0.0466, 0.09], [0.1272, -0.1190, 0.0700, -0.1210, 0.0532, 0.13], [0.1368, -0.0880, 0.0700, -0.0800, 0.0545, 0.17],
+    [0.1515, -0.0580, 0.0700, -0.0220, 0.0508, 0.20], [0.1710, -0.0350, 0.0700, 0.0520, 0.0468, 0.21], [0.1930, -0.0245, 0.0720, 0.1090, 0.0450, 0.16],
+    [0.2030, -0.0210, 0.0870, 0.1430, 0.0462, 0.08], [0.2120, -0.0180, 0.1200, 0.1465, 0.0492, 0.02], [0.2190, -0.0180, 0.1530, 0.1355, 0.0508, 0], [0.2230, -0.0180, 0.1930, 0.1080, 0.0490, 0],
+  ].map((r) => [...r.slice(0, 4), r[4] * k, r[5], -0.004 * Math.max(0, -r[1] / 0.18) ** 1.5])
+  const S = manica(A, lato, { quadro: [D.tondo ? .92 : .84, .46], rilievo: sovr, da: 1 }), tutto = (t0, t1) => (u, v) => [t0 + (t1 - t0) * u, -P2 + v * Math.PI * 2]
   telo(o, S, tutto(-1, S.fine), 46, 52, 0, C.guscio, D.guscio, { chiusi: [0, 0, 0, 0], tutto: true })
   telo(o, S, (u, v) => [S.fine - 3 + 3 * u, v * Math.PI * 2], 3, 26, -0.0005 - 0.0016 * livello, C.stoffa, D.scuro, { chiusi: [0, 0, 0, 0], tutto: true, rovescio: true }) // la fodera del collo
-  // riparo sulla punta e sul tallone, di un'altra plastica
-  telo(o, S, (u, v) => [-1 + u * (3.1 + 0.45 * Math.cos((v - 0.5) * 6.28)), -0.25 + v * (Math.PI + 0.5)], 14, 32, 0.0014, C.plastica, D.scuro, { chiusi: [0, 1, 1, 1] })
-  telo(o, S, (u, v) => [7.2 + u * 2.7, Math.PI + 0.42 + v * (Math.PI - 0.84)], 12, 30, 0.0017, C.plastica, D.scuro)
+  // Niente puntali riportati: dalla punta al tallone è un guscio solo. Dietro resta la conchiglia che tiene fermo il calcagno.
+  telo(o, S, (u, v) => [7.35 + u * 2.35, Math.PI + 0.62 + v * (Math.PI - 1.24)], 12, 26, 0.0015, C.guscio, D.tallone ?? D.guscio, { orlo: 0.007 })
   if (D.linguettone) { telo(o, S, (u, v) => [2.7 + u * 8.3, P2 - 0.62 + v * 1.24], 40, 14, (u) => 0.0024 + 0.0016 * Math.max(0, Math.sin(u * 46)) * dolce(0.2, 0.35, u) * (1 - dolce(0.85, 0.95, u)), C.guscio, D.linguettone) }
-  else telo(o, S, (u, v) => [2.35 + u * 0.55, P2 - 0.42 + v * 0.84], 6, 10, 0.0013, C.vernice, D.gara ? D.scuro : D.acceso) // il riparo sul collo delle dita
   const fianco = (s, c) => (u, v) => { const b = c(u, v); return [b[0], s > 0 ? b[1] : Math.PI - b[1]] }
   // la scritta sul guscio, fuori, sotto le leve: più su la coprirebbe la ghetta
-  telo(o, S, (u, v) => [3.7 + u * 2.6, -0.42 + v * 0.35], 14, 5, 0.0032, C.stampa, 0xffffff, { orlo: 0.0002, uv: (u, v) => [1 - u, v] })
-  if (D.nervi) for (const s of [-1, 1]) for (let q = 0; q < 4; q++) telo(o, S, fianco(s, (u, v) => [3.2 + q * 0.95 + v * 0.5 + u * 0.5, -0.42 + u * (0.95 - q * 0.08)]), 10, 4, 0.0019, C.guscio, q % 2 ? D.gambale : D.guscio, { orlo: 0.004 }) // costole
+  telo(o, S, (u, v) => [2.95 + u * 3.55, -0.47 + v * 0.47], 18, 6, 0.0032, C.stampa, 0xffffff, { orlo: 0.0002, uv: (u, v) => [1 - u, riga3(0, v)] })
+  if (D.nervi) for (const s of [-1, 1]) for (let q = 0; q < 5; q++) telo(o, S, fianco(s, (u, v) => [2.5 + q * 0.95 + v * 0.17 + u * 0.7, -0.02 + u * 0.30]), 14, 3, 0.0019, C.guscio, D.guscio, { orlo: 0.0022 }) // costole sottili, stampate nel guscio
   if (D.linguettone) for (const s of [-1, 1]) telo(o, S, fianco(s, (u, v) => [2.6 + u * 5.6, -0.5 + v * (0.34 + 0.5 * u * u)]), 24, 8, 0.0018, C.guscio, D.linguettone, { orlo: 0.004 }) // fascia bassa di colore
-  if (D.tondo) for (const s of [-1, 1]) for (const [t, a, q] of [[3.4, 0.2, 0.5], [4.7, 0.05, 0.36], [5.8, 0.3, 0.44]]) telo(o, S, fianco(s, (u, v) => { const g = v * 6.283, k = u * q; return [t + Math.cos(g) * k, a + Math.sin(g) * k * 0.55] }), 4, 14, 0.0014, C.vernice, D.gambale, { chiusi: [0, 1, 0, 0], orlo: 0.002 }) // bolli
-  if (D.gara) { for (const s of [-1, 1]) telo(o, S, fianco(s, (u, v) => [3 + u * 4.4 + v * 0.9, -0.42 + v * 0.62 + 0.1 * u]), 18, 8, 0.0013, C.guscio, 0x141518, { orlo: 0.003 }); telo(o, S, (u, v) => [2.6 + u * 6.2, P2 - 0.05 + v * 0.1], 20, 3, 0.0016, C.vernice, D.acceso, { orlo: 0.0015 }) }
-  if (D.gara) for (const s of [-1, 1]) telo(o, S, (u, v) => [3.2 + u * 4.2, P2 + s * (1.02 + 0.14 * v + 0.1 * u)], 18, 4, 0.0012, C.vernice, D.acceso, { orlo: 0.002 })
-  else if (!D.nervi && !D.tondo) for (const s of [-1, 1]) telo(o, S, (u, v) => { const b = 0.2 + 0.16 * v + 0.42 * u * u; return [2.8 + u * 5.6, s > 0 ? b : Math.PI - b] }, 22, 4, 0.0011, C.vernice, D.acceso, { orlo: 0.002 })
-  if (livello < 2 && !D.nervi && !D.tondo && !D.linguettone) for (const s of [-1, 1]) for (let q = 0; q < 3; q++) telo(o, S, (u, v) => { const b = -0.02 + 0.1 * v; return [4.3 + q * 0.42 + u * 0.24, s > 0 ? b : Math.PI - b] }, 3, 3, 0.0009, C.gomma, 0x08090b, { orlo: 0.0015 }) // sfiati
+  if (D.tondo) for (const s of [-1, 1]) for (const [t, a, q] of [[3.0, 0.24, 0.0105], [4.35, 0.36, 0.0078], [5.6, 0.40, 0.0098]]) o.sopra(S.qui(t, s > 0 ? a : Math.PI - a, 0), () => o.metti(new THREE.CylinderGeometry(q * 0.93, q, 0.0052, [26, 18, 8][livello]), C.vernice, D.gambale, 0, -0.0006, 0)) // bolli tondi
+  if (D.gara) for (const s of [-1, 1]) telo(o, S, fianco(s, (u, v) => [2.35 + u * 5.1 + v * 0.8, -0.50 + v * (0.50 + 0.34 * u)]), 22, 8, 0.0014, C.guscio, 0x141518, { orlo: 0.003 }) // il fianco nero, una campitura sola
+
+
   // ganci sul guscio: la leva sta fuori
-  const sg = [[], [[5.1, 2.35, 0.62]], [[3.55, 2.3, 0.55], [5.75, 2.4, 0.68]]][D.ganci[0]]; for (const [t, a0, a1] of sg) gancio(o, S, t, a0, a1, { leva: D.leva, acceso: D.acceso, scala: 1.02 })
+  const sg = [[], [[5.1, 2.35, 0.62]], [[3.36, 2.3, .325], [5.58, 2.4, .405]]][D.ganci[0]]; for (const [t, a0, a1] of sg) gancio(o, S, t, a0, a1, { leva: D.leva, acceso: D.acceso, scala: 1.02, sede: D.gara ? 0x141518 : D.guscio })
   scafo(o, S, D, telo)
   if (livello < 2) linguetta(o,S,D,telo)
   // ── gambale: una fascia di plastica che gira e si sovrappone davanti, più alta davanti e sul polpaccio
   o.pesa = 1
-  const zc = (y) => SNODO_SCI.z + 0.008 - (y - SNODO_SCI.y) * 0.3, CU = [[0.142, 0.056, 0.073], [0.165, 0.0595, 0.0735], [0.19, 0.0605, 0.0715], [0.215, 0.0595, 0.0685], [0.245, 0.0585, 0.067], [0.28, 0.0595, 0.0675], [0.315, 0.0615, 0.069], [0.345, 0.063, 0.070]].map(([y, w, d]) => { const p = 0.3 * d; return [y + p, zc(y) - d, y - p, zc(y) + d, w * (D.tondo ? 1.03 : 1), 0, 0] })
+  const zc = (y) => SNODO_SCI.z + 0.008 - (y - SNODO_SCI.y) * 0.3, CU = [
+    // Sella raccolta sopra il perno, svasatura in alto per il polpaccio.
+    [.142,.056,.073],[.165,.0595,.0735],[.190,.0605,.0715],
+    [.216,.055,.062],[.249,.055,.061],[.292,.0595,.066],
+    [.325,.065,.072],[.356,.068,.075],
+  ].map(([y, w, d]) => { const p = 0.3 * d; return [y + p, zc(y) - d, y - p, zc(y) + d, w * (D.tondo ? 1.03 : 1), 0, 0] })
   const K = manica(CU, lato, { quadro: [0.86, 0.86] }), giro = Math.PI * 2 + 0.95, inizio = 1.05 // la falda parte dentro e finisce fuori, sul davanti
-  const basso = (a) => { const s = Math.sin(a); return 0.55 + 0.4 * Math.max(0, s) ** 2 + 0.35 * Math.max(0, -s) }, alto = (a) => 5.9 + 0.7 * Math.max(0, -Math.sin(a)) - 0.6 * Math.max(0, Math.sin(a))
+  const basso = (a) => { const s = Math.sin(a); return .37 + 1.07 * Math.max(0, s) ** 2 + .76 * Math.max(0, -s) }, alto = (a) => 5.9 + 0.7 * Math.max(0, -Math.sin(a)) - 0.6 * Math.max(0, Math.sin(a))
   const falda = (v) => 0.0016 + 0.0024 * dolce(0.02, 0.2, v) + 0.0022 * dolce(0.8, 0.9, v)
   telo(o, K, (u, v) => { const a = inizio + v * giro; return [basso(a) + (alto(a) - basso(a)) * u, a] }, 26, 72, (u, v) => falda(v) + 0.0011 * Math.exp(-(((u - 0.06) / 0.03) ** 2)), C.guscio, D.gambale, { orlo: 0.0022 })
   telo(o, K, (u, v) => { const a = inizio + v * giro; return [alto(a) - 0.2 - 0.9 * u, a] }, 4, 40, -0.0008, C.plastica, D.scuro, { chiusi: [0, 0, 0, 0] }) // la parete di dentro
   telo(o, K, (u, v) => { const a = v * Math.PI * 2; return [basso(a) + 0.03 + 4 * u, a] }, 3, 26, -0.0004, C.stoffa, D.scuro, { chiusi: [0, 0, 0, 0], tutto: true, rovescio: true }) // la fodera: quando il gambale si apre non si vede il vuoto
   // rinforzo dietro, vite della flessione o leva per camminare
-  telo(o, K, (u, v) => [1.1 + u * 4.6, Math.PI * 1.5 - 0.62 + v * 1.24 * (1 - 0.35 * u)], 20, 14, 0.0058, C.plastica, D.scuro)
+  telo(o, K, (u, v) => [1.1 + u * 4.6, Math.PI * 1.5 - (0.5 - v) * 0.92 * (1 - 0.18 * u)], 20, 14, 0.0058, C.plastica, D.scuro)
   if (D.cammina) o.sopra(K.qui(2.3, Math.PI * 1.5, 0.007), () => { o.scatola(0.02, 0.006, 0.052, C.vernice, D.acceso, 0, 0.003, 0, 0, 0, 0, 0.002); o.scatola(0.012, 0.004, 0.018, C.metallo, 0xb8bec4, 0, 0.0065, 0.014, 0, 0, 0, 0.0015) })
   else for (const t of [1.55, 2.3]) o.sopra(K.qui(t, Math.PI * 1.5, 0.0062), () => { o.metti(new THREE.CylinderGeometry(0.0068, 0.0075, 0.003, 14), C.metallo, 0xc3c8ce, 0, 0.0015, 0); o.metti(new THREE.CylinderGeometry(0.0034, 0.0034, 0.0006, 6), C.gomma, 0x0a0b0d, 0, 0.0031, 0) })
+  if (!D.tondo) telo(o, K, (u, v) => [3.28 + u * 0.98, -1.0 + v * 1.18], 5, 14, 0.0072, C.stampa, 0xffffff, { orlo: 0.0002, uv: (u, v) => [v, riga3(1, u)] }) // il nome anche sul gambale
+  if (livello < 2) telo(o, S, (u, v) => [6.62 + u * 1.12, -0.44 + v * 0.27], 8, 4, 0.0034, C.stampa, 0xffffff, { orlo: 0.0002, uv: (u, v) => [1 - u, riga3(2, v)] }) // durezza, pianta e misura, in piccolo verso il tallone
   // snodi
   snodi(o, K, D, telo)
-  for (const a of [0, Math.PI]) o.sopra(K.qui(1.75, a, 0.0035), () => { o.metti(new THREE.CylinderGeometry(0.0155, 0.0168, 0.0036, 22), C.metallo, 0xb4bac1, 0, 0.0018, 0); o.metti(new THREE.CylinderGeometry(0.0112, 0.0112, 0.0042, 18), C.vernice, D.acceso, 0, 0.0022, 0); o.metti(new THREE.CylinderGeometry(0.0046, 0.0046, 0.0008, 6), C.gomma, 0x0a0b0d, 0, 0.0045, 0) })
-  for (const [t, a0, a1] of [[], [[1.45, 2.5, 0.62]], [[1.42, 2.55, 0.62], [3.3, 2.45, 0.6]]][D.ganci[1]]) gancio(o, K, t, a0, a1, { leva: D.leva, acceso: D.acceso, scala: 1.05, apre: -0.55, rialzo: livello < 2 ? .0044 : 0 }) // questi si aprono poco: sopra c'è il pantalone
+  for (const a of [0, Math.PI]) o.sopra(K.qui(1.75, a, 0.0035), () => { o.metti(new THREE.CylinderGeometry(0.0098, 0.0106, 0.0034, 22), C.metallo, 0xb4bac1, 0, 0.0018, 0); o.metti(new THREE.CylinderGeometry(0.0074, 0.0074, 0.0040, 18), C.metallo, 0x8d949c, 0, 0.0022, 0); o.metti(new THREE.CylinderGeometry(0.0036, 0.0036, 0.0008, 6), C.gomma, 0x0a0b0d, 0, 0.0043, 0) })
+  for (const [t, a0, a1] of [[], [[1.45, 2.5, 0.62]], [[2.44, 2.55, .50], [3.89, 2.45, .49]]][D.ganci[1]]) gancio(o, K, t, a0, a1, { leva: D.leva, acceso: D.acceso, scala: 1.05, sede: D.gambale, apre: -0.55, rialzo: livello < 2 ? .0044 : 0 }) // questi si aprono poco: sopra c'è il pantalone
   // la fascia larga, che gira e si chiude col velcro
   { const F = (t0, t1, a0, a1, h, cosa, c) => telo(o, K, (u, v) => [t0 + (t1 - t0) * u, a0 + (a1 - a0) * v], 6, 44, h, cosa, c, { orlo: 0.003 }); F(4.7, 5.95, 0.2, 0.2 + Math.PI * 2, 0.0082, C.stoffa, D.fascia); F(4.75, 5.9, 0.7, 2.5, 0.0108, C.stoffa, D.fascia); F(5.1, 5.55, 0.85, 2.35, 0.0118, C.stoffa, D.acceso) }
   if (livello < 2) collare(o,K,D,telo)
   // scarpetta: bordo imbottito e linguetta che spuntano dal gambale
-  { const L = manica([[0.31, -0.052, 0.295, 0.075, 0.053], [0.335, -0.06, 0.325, 0.068, 0.0555], [0.355, -0.0655, 0.35, 0.062, 0.0565], [0.366, -0.066, 0.361, 0.058, 0.054], [0.366, -0.056, 0.362, 0.048, 0.045], [0.34, -0.045, 0.335, 0.05, 0.041]], lato, { quadro: [0.9, 0.9] })
+  { const interno = manica([
+      [.31,-.052,.295,.075,.053],[.34,-.065,.325,.075,.056],
+      [.355,-.068,.35,.069,.059],[.364,-.067,.358,.064,.057],
+      [.364,-.055,.359,.051,.046],[.34,-.045,.335,.05,.041],
+    ], lato, { quadro: [.90,.90] })
+    // La scarpetta risale davanti, accompagna la tibia e dietro
+    // sostiene il polpaccio. Scende ai due lati della linguetta.
+    const L=(t,a,h)=>{
+      const p=interno(t,a,h),s=Math.sin(a)
+      p.y+=dolce(.4,2.7,t)*(-.012+.027*Math.max(0,s)**4+.050*Math.max(0,-s)**2)
+      return p
+    }
+    L.fine=interno.fine; L.normale=interno.normale
+    if(livello<2) {
+      // Asola ripiegata verso l'interno, larga 15 mm.
+      o.entro(0,0,0,0,Math.PI/2,0,()=>o.fascia(
+        [[-.068,.368,0],[-.067,.387,0],[-.059,.411,0],[-.049,.410,0],[-.048,.394,0],[-.051,.382,0]],
+        .015,.0023,C.stoffa,D.fascia,9))
+    }
     telo(o, L, tutto(0, L.fine), 12, 34, imbottitura, C.stoffa, D.scarpetta ?? D.scuro, { chiusi: [0, 0, 0, 0] })
     telo(o, L, (u, v) => [u * 2.7, P2 - 0.8 + v * 1.6], 8, 12, 0.0062, C.stoffa, D.linguetta ?? (D.fascia === 0x15181c ? 0x3a4149 : D.fascia), { orlo: 0.008 }) }
   if (livello < 2) luceScarpa(o)
@@ -285,7 +322,7 @@ export function geometriaTavola(id, lato, livello = 0) {
     }
   }
   // la scritta di fianco, sul tallone, ricamata
-  telo(o, S, (u, v) => [3.55 + u * 2.6, -0.2 + v * 0.42], 14, 5, 0.0032, C.stampa, 0xffffff, { orlo: 0.0002, uv: (u, v) => [1 - u, v] })
+  telo(o, S, (u, v) => [3.55 + u * 2.6, -0.2 + v * 0.42], 14, 5, 0.0032, C.stampa, 0xffffff, { orlo: 0.0002, uv: (u, v) => [1 - u, riga3(0, v)] })
   if (D.cuoio && livello < 2) for (const t of [2.2, 2.9]) telo(o, S, (u, v) => [t + u * 0.12, -0.1 + v * (Math.PI + 0.2)], 2, 30, 0.0022, C.cuoio, D.scuro, { orlo: 0.0012 }) // doppia cucitura sul puntale, in rilievo
   tomaia(o, S, D, telo)
   if (livello < 2) luceScarpa(o)
@@ -299,8 +336,13 @@ export function geometriaTavola(id, lato, livello = 0) {
 const FOGLI = new Map()
 /** Il foglietto con la scritta (trasparente): uno per scarpone. */
 export function foglioScarpone(id) {
-  if (FOGLI.has(id)) return FOGLI.get(id); const [t, c] = (DA_SCI[id] ?? DA_TAVOLA[id] ?? DA_SCI['s-cresta']).scritta, k = document.createElement('canvas'); k.width = 512; k.height = 128; const x = k.getContext('2d')
-  x.fillStyle = c; x.textAlign = 'center'; x.textBaseline = 'middle'; let corpo = 104; do x.font = `italic 800 ${corpo}px "Barlow Condensed", sans-serif`; while (x.measureText(t).width > 470 && (corpo -= 6)); x.fillText(t, 256, 70)
+  if (FOGLI.has(id)) return FOGLI.get(id)
+  const D = DA_SCI[id] ?? DA_TAVOLA[id] ?? DA_SCI['s-cresta'], [t, c, sopra = c] = D.scritta, k = document.createElement('canvas'); k.width = 1024; k.height = 768
+  const x = k.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'middle'
+  const nome = (testo, y, colore, alto) => { x.fillStyle = colore; do x.font = `italic 800 ${alto}px "Barlow Condensed", sans-serif`; while (x.measureText(testo).width > 940 && (alto -= 8)); x.fillText(testo, 512, y) }
+  nome(t, 140, c, 208); nome(t, 396, sopra, 208)
+  x.fillStyle = c
+  if (D.guscio !== undefined) { x.font = 'italic 800 150px "Barlow Condensed", sans-serif'; x.fillText(`FLEX ${Math.round(D.rigido * 14) * 10}`, 512, 582); x.font = '600 92px "Barlow Condensed", sans-serif'; x.fillText('98 MM · RACINES', 512, 702) }
   const o = new THREE.CanvasTexture(k); o.colorSpace = THREE.SRGBColorSpace; o.anisotropy = 8; FOGLI.set(id, o); return o
 }
 const FORME = new Map()

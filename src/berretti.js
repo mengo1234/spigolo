@@ -115,7 +115,7 @@ function berretto(G, T, C, d, seme) {
     const spicchi = cala*(.0028-.0038*pinza**8)
     const nuca = .0028 * sfuma(.22,.7,v) * sfuma(1,.74,v) * Math.max(0,-Math.cos(a))
     const lana = lento(a, v) + piega + torsione + spicchi + nuca
-    const schiacciata = T.risvolto ? Math.max(0, lana - .007) * sfuma(sopra - .045, sopra + .035, v) : 0
+    const schiacciata = T.risvolto ? Math.max(0, lana - .0052) * sfuma(sopra - .15, sopra - .045, v) : 0 // già stretta quando entra nel risvolto: se no lo buca e il bordo sembra strappato
     const p = v === 0 ? suTesta(0, 0, lento(0, 0) + e) : suTesta(a, v * lungo(angoli, a), lana - schiacciata + e)
     // La tensione del filato arrotonda la salita dalla tempia alla sommità.
     // Una cupola ellittica raccoglie la lana al di sopra delle ossa parietali.

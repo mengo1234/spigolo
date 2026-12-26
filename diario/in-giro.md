@@ -62,3 +62,8 @@
 - **Ogni pista le sue** (`usoPiste` in `gobbe.js`): conta quanto è ripida, il colore e quanta gente ci passa; i pezzi con lo stesso nome valgono come una pista sola. Nera Rinneralm Profi 1,45, rosse battute circa 1, blu 0,2–0,45, collegamenti 0,1–0,25. Una carta ogni 20 m (`battuta(x, z)`, `uUso`) vale per terreno, sci e disegno da lontano.
 - Da lontano le gobbe sono sparse e irregolari, niente righe. Camminando sui propri sci si spostano di un palmo; di corsa volano via.
 - Prove: `gobbe.mjs`, `controllo.mjs`, `gobbe-gioco.mjs cartella ore [sci|tavola]`, `gente-scende.mjs`.
+
+## Mezzi da rubare e guidare (cartelli e arredi, 26/12 notte)
+- **Motoslitte e gatti** si rubano e si guidano: `diario/mezzi.md` dice che cosa c'è e dove. Fogli `mezzi-*.jpg` e tre filmati in `prove/fogli/film/` (furto, gatto che spinge neve, rampa saltata).
+- Il fuoco scioglie la neve fino alla terra (erba, sassi, fuliggine, ghiaccio sul bordo); un albero sotto i cingoli si piega e va in pezzi, e i pezzi si caricano con la lama; la fresa lascia la pista a righe.
+- Restano fermi i muri delle case e il cemento delle stazioni. Non si caricano le motoslitte né chi sta sui terrazzi. Non è mai stato provato su un telefono vero.

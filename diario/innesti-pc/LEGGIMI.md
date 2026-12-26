@@ -1,5 +1,7 @@
-# Integrazione con la camminata di Claude
+# Innesti: tutti entrati
 
-Gli innesti per la camminata e il rientro negli attacchi sono integrati nel ramo codex/passo-integrato dopo la consegna di main d50cec9. Le due patch di questa cartella sono lo storico del lavoro precedente. Evita di applicarle di nuovo.
+Il 26/12 il ramo **recupero** ha messo in gioco gli ultimi cinque (giacche, morbidi con il loro attacco, gusci, divisa). Le patch di questa cartella restano solo come storia: **non vanno riapplicate**. Che cosa è cambiato e con quali prove sta in [recupero.md](../recupero.md).
 
-[Prove, limiti e foto degli scarponi](../codex-passo-scarponi.md). Le altre eventuali patch riguardano attività separate.
+La camminata e il rientro negli attacchi erano già entrati prima: [prove, limiti e foto](../codex-passo-scarponi.md).
+
+Le due bozze del profilo (`profilo-giocatore-bozza`, `studio-profilo-bozza`) sono servite da traccia per la forma nuova degli scarponi: vedi recupero.md.

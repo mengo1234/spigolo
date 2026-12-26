@@ -172,7 +172,7 @@ export class Figuranti {
       if (conta >= FILE) return
       Q.setFromAxisAngle(SU, yaw); if (inclina) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), inclina)); if (fianco) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), fianco))
       P.set(...p)
-      this.pendole[veicoloDi(K, n)]?.applica(t, P, Q, dove < -90 ? 1 - smooth(0, .72, alzata) : smooth(0, 1, siede))
+      this.pendole[veicoloDi(K, n)]?.applica(t, P, Q, dove < -90 ? 1 - smooth(0, .72, alzata % 64) : smooth(0, 1, siede))
       M.compose(P, Q, S); this.gente[0].setMatrixAt(conta, M)
       this.mosse.setXYZW(conta, siede, dove, segna(alzata, n), fune - p[1]); for (let n = 0; n < N; n++) { const [u, v] = scarto(n), A = this.scarti[n >> 1].array, k = conta * 4 + (n & 1) * 2; A[k] = u; A[k + 1] = v } conta++
     }

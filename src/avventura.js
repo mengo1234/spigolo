@@ -138,7 +138,7 @@ export function incontri(S, dt, A) {
   const corsa = gare.griglia?.g ?? gare.attiva?.g ?? null
   if (S.gente && corsa !== S.chiusa) { // in gara la pista è tua: chi ci scia sopra lascia il posto, chi arriva passa altrove
     S.chiusa = corsa; S.gente.chiusa = corsa && ((x, z) => gare.sopra(corsa, x, z))
-    if (corsa) for (const n of S.gente.lista) if (n.vivo && n.stato === 'scia' && S.gente.chiusa(n.x, n.z)) S.gente.spegni(n)
+    if (corsa) for (const n of S.gente.lista) if (n.vivo && n.stato === 'scia' && !n.azione?.terra && S.gente.chiusa(n.x, n.z)) S.gente.spegni(n) // chi è a terra non sparisce sotto gli occhi: si rialza e se ne va
   }
   festa.audio = A.suono; festa.voce = A.voce // l'interruttore con l'altoparlante zittisce anche la festa
   if (!S.demo && !S.passi && !corsa) festa.ospite(d, dt, A)

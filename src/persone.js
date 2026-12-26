@@ -23,6 +23,7 @@ import { Sfuse } from './sfuse.js'
 import { battito } from './schlager.js'
 import { NATURA } from './natura.js'
 import { vivo } from './vivo.js'
+import { materiaGente } from './attrezzi-gente.js'
 
 /**
  * Quanto dettaglio, per livello: un solo aspetto per tutti, cambia la finezza. Tutti i numeri stanno qui.
@@ -119,10 +120,15 @@ function orpelli(p) {
 export class Persone {
   constructor(mondo, livello = livelloDi()) {
     this.lanciNeve = new LanciNeve()
-    this.mondo = mondo; this.scena = mondo.scena; this.Q = {}; this.qualita(livello); this.gruppi = []; this.righe = [...Array(K.PESO.posti).keys()].reverse(); this.mat = K.materiale(); this.cose = new Cose(this.scena); this.cose.fini = this.Q.caschi; this.schizzi = new Schizzi(this.scena); this.fumo = new Fumo(this.scena); this.sfuse = new Sfuse({ mondo, cose: this.cose, schizzi: this.schizzi, gruppi: () => this.gruppi }); this.ordine = []; this.coda = []; this.t = 0; this.conti = [0, 0, 0, 0]
+    this.mondo = mondo; this.scena = mondo.scena; this.Q = {}; this.qualita(livello); this.gruppi = []; this.righe = [...Array(K.PESO.posti).keys()].reverse(); this.mat = K.materiale(); this.provino = [new THREE.Mesh(K.provino(), this.mat.m)]; this.provino[0].receiveShadow = true; this.cose = new Cose(this.scena); this.cose.fini = this.Q.caschi; this.schizzi = new Schizzi(this.scena); this.fumo = new Fumo(this.scena); this.sfuse = new Sfuse({ mondo, cose: this.cose, schizzi: this.schizzi, gruppi: () => this.gruppi }); this.ordine = []; this.coda = []; this.t = 0; this.conti = [0, 0, 0, 0]
     this.via = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 130, 'sparo')), vivo.su('paura', (e) => this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => { if (e.chi === 'gente' && e.rif) this.butta(e.rif, e) })]; const via = SCELTA?.suCambio?.(() => this.qualita(livelloDi())); if (typeof via === 'function') this.via.push(via)
   }
   /** Cambia livello mentre si gioca: un nome della tabella o dei numeri sciolti. Le trame si ricaricano solo se cambia la loro misura. */
+  /** Anche sci e bastoncini della gente: stesso motivo di provino (persone-corpo.js). */
+  async provaSci() {
+    const m = materiaGente(); await Promise.race([m.userData.pronta, new Promise((r) => setTimeout(r, 1500))]); const g = new THREE.BufferGeometry(); for (const [n, q] of [['position', 3], ['normal', 3], ['color', 3], ['uv', 2]]) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(q * 3), q))
+    const L = [new THREE.InstancedMesh(g, m, 1), new THREE.Mesh(g, m)]; for (const o of L) o.receiveShadow = true; this.provino.push(...L); return L
+  }
   qualita(q) {
     this.livello = typeof q === 'string' ? q : this.livello ?? 'alta'; const Q = Object.assign(this.Q, QUALITA[this.livello] ?? QUALITA.alta, typeof q === 'object' ? q : null)
     K.misure(Q); if (this.cose) this.cose.fini = Q.caschi; for (const g of this.gruppi ?? []) for (const p of g.gente) for (const m of p.maglie) if (m) m.castShadow = Q.ombre > 0
