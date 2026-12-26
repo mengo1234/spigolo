@@ -42,7 +42,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 
 const respiro = (ms = 0) => new Promise((si) => setTimeout(si, ms))
-import { armadio, casaTavola, inTavola, sciaTavola, togliTavola, vetrina } from './tavola-scena.js'
+import { bracciaTavola, armadio, casaTavola, inTavola, sciaTavola, togliTavola, vetrina } from './tavola-scena.js'
 export class Scena {
   /** scelta: { livello: 'auto' o il nome, tacca: quella dell'ultima volta su questo dispositivo, adagio: la si costruisce scorrendo `passi`, così la copertina resta viva } */
   constructor(tela, scelta = {}) {
@@ -217,7 +217,8 @@ export class Scena {
     if (this.saliva) lascia(M.impianti, this.tu, this); this.saliva = false; this.tu.chi = d; this.tu.gruppo.rotation.order = 'XYZ'
     const rot = d.rotta, x = d.x, z = d.z, suolo = M.altezza(x, z), quota = d.y ?? suolo
     const p = raccorda(this, S, { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0, spazza: d.spazza ?? 0 }, dt); equilibra(this, d, p, posa, dt) // src/vita.js
-    soffri(d, dt); posaMale(p, d, dt); d.vesti?.(p); d.posaCubi?.(p) // armi in mano, braccio che lancia (src/azione.js)
+    const sue = p.braccia; soffri(d, dt); posaMale(p, d, dt); d.vesti?.(p); d.posaCubi?.(p) // armi in mano, braccio che lancia (src/azione.js)
+    if (d.attrezzo === 'tavola') bracciaTavola(p, posa, sue)
     const K = inStacco(this, this.giro.stacco, p, dt), T = !K && inTavola(this, d, p, posa, dt); if (!T && !K) { const q = posaCaduta(posaTrick(p, posa, d.trick), d.caduta); this.tu.applica(d.ritocca?.(q, dt) ?? q) } // src/tavola-scena.js, sopravvivi.js
     this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); if (T) ruzzolaTavola(this.tu.gruppo, d.caduta, this.posaT); giraTrick(this.tu.gruppo, d.trick); cascoVia(this.tu, d, M) // nella neve fresca sci e scarponi spariscono sotto
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))

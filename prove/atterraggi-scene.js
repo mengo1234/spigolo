@@ -141,6 +141,12 @@ const LISTA = {
     for (const [dove, lato, txt, v] of [['braccio', 1, 'braccio destro', 4], ['fianco', -1, 'fianco sinistro', 4], ['gamba', 1, 'gamba destra', 3], ['viso', 1, 'viso', 4]]) { via(P, v); D().male = null; passi(20); D().eventi.length = 0; (await_()).ferisci(D(), { dove, lato, quanto: 0.9, sangue: true }); passi(75); __s.scena.evid.f = 0; passi(1); yield daQui([dove === 'viso' ? 2.2 : 2.6, dove === 'viso' ? 0.7 : 0.9, dove === 'viso' ? 1.6 : 1.4], [0, dove === 'viso' ? -0.2 : 0, dove === 'viso' ? 1.5 : 0.9], txt, dove === 'viso' ? 17 : 40) }
     yield scatto('nel gioco')
   },
+  *zoppo(attrezzo = 'sci') { // chi si è fatto male, piano e poi più forte: la gamba in due momenti del passo, il braccio, il fianco
+    const P = posto('pista', [0.1, 0.25], 80); via(P, 3, attrezzo); const mie = base.braccia; base.braccia = undefined; if (attrezzo === 'tavola') for (let i = 0; i < 8; i++) { passi(3); yield { aspetta: 400 } }
+    for (const [dove, lato, v, n] of [['niente', 1, 3, 1], ['gamba', 1, 2.5, 2], ['gamba', -1, 9, 1], ['braccio', 1, 3, 1], ['fianco', -1, 3, 1]]) { via(P, v, attrezzo); const d = D(); d.male = null; passi(8); d.eventi.length = 0; if (dove !== 'niente') (await_()).ferisci(d, { dove, lato, quanto: 0.9, sangue: false }); passi(70, () => { d.v = v })
+      for (let i = 0; i < n; i++) { passi(17, () => { d.v = v }); __s.scena.evid.f = 0; yield daQui(attrezzo === 'tavola' ? [3.2, 0.8, 1.3] : [1.1 * lato, 3.2, 1.1], [0, 0, 0.85], `${dove} ${lato > 0 ? 'destra' : 'sinistra'} a ${v} m/s`, 40) } }
+    base.braccia = mie
+  }, *zoppotavola() { yield* LISTA.zoppo('tavola') },
   *caduta() { via(posto('fuori', [0.2, 0.42], 60), 13); passi(30); (await_()).cadi(D(), 'busto'); for (const n of [12, 18, 24, 40, 60]) { passi(n); yield scatto() } yield daQui([-4, 3.4, 2.2], [-3, 0, 0], 'solco') },
 }
 // la forma del corpo nella neve: a terra, da sopra, e quello che resta quando ci si è rialzati

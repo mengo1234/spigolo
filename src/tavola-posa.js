@@ -68,7 +68,7 @@ export class Posa {
       if (q > 0) { const o = Math.sin(E.t * 1.7) * 0.012 * q; m[0] = mischia(m[0], [petto[0] + 0.1, petto[1] - 0.46 + o, petto[2] - 0.33], q * 0.85); m[1] = mischia(m[1], [petto[0] + 0.06, petto[1] - 0.47 - o, petto[2] + 0.33], q * 0.85) }
     }
     const g = [[-0.25, -0.5, -0.5], [-0.3, -0.5, 0.5]], gi = [[1, 0.12, -0.42 - 0.2 * tall], [1, 0.12, 0.42 - 0.35 * punte]]
-    const f = { a, su: busto, fr, m, g, c, t, te: [(p.testaS ?? 0) * 0.5 - fa / R * 0.42 + 4, this.testa], gi, curva: Math.tan(Math.min(1, Math.abs(e) * R)) * (1 - tr) + 0, galla: (d?.fresca ?? 0) * dolce(1, 7, v) * (1 - aria), scarico: d?.aria ? dolce(0, 0.12, d.aria) : 0, carica: carica + pop * 0.7, w, presa, mie }
+    const f = { a, su: busto, fr, m, g, c, t, te: [(p.testaS ?? 0) * 0.5 - fa / R * 0.42 + 4, this.testa], gi, curva: Math.tan(Math.min(1, Math.abs(e) * R)) * (1 - tr) + 0, galla: (d?.fresca ?? 0) * dolce(1, 7, v) * (1 - aria), scarico: d?.aria ? dolce(0, 0.12, d.aria) : 0, carica: carica + pop * 0.7, w, presa, mie, sole }
     if (spinge > 0) this.spinta(f, d, spinge)
     if (d?.male) acciacchi(f, d, F)
     return f
@@ -121,7 +121,7 @@ export class Posa {
       aperti[I] = Math.min(1, L.w * 1.6);      const qa = new THREE.Quaternion().setFromEuler(new THREE.Euler(-L.alza, L.giro * R * F, 0, 'YXZ')); fissi[I].slerp(qa, L.w); piedi[I].lerp(S(L.p).add(V(0, SUOLA, TALLONE).applyQuaternion(qa)), L.w)
     }
     const o = { a: S(f.a), su: S(f.su), fr: S(f.fr), m: [], g: [], gi: [] }; for (const n of ['m', 'g', 'gi']) { o[n][D] = S(f[n][0]); o[n][I] = S(f[n][1]) }
-    if (f.mie && !f.w) this.tueBraccia(p, o)
+    if (f.mie && !f.w) { const R0 = f.regge && ['m', 'g'].map((n) => o[n].map((v) => v.clone())); this.tueBraccia(p, o); if (R0) for (const j of [0, 1]) { const i = j ? I : D; o.m[i].lerp(R0[0][i], f.regge[j]); o.g[i].lerp(R0[1][i], f.regge[j]) } }
     if (f.w > 0) { // la mano arriva davvero alla lamina: se non basta il braccio, ci si china
       const P = f.presa, j = P.mano ? I : D, mira = V(P.p[0] * F, 0.012, P.p[1]).applyQuaternion(q).add(c), su = o.su.clone().normalize(), x = V().crossVectors(o.fr, su).normalize()
       for (let n = 0; n < 5; n++) { const sp = o.a.clone().addScaledVector(su, 0.46).addScaledVector(x, j ? 0.17 : -0.17), v = mira.clone().sub(sp), l = v.length() - 0.5; if (l <= 0) break; v.normalize(); o.a.addScaledVector(v, l * 0.45 * f.w); su.addScaledVector(v, l * 0.8 * f.w).normalize(); o.su.copy(su); o.fr.addScaledVector(su, -o.fr.dot(su)).normalize() }
