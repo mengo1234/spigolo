@@ -16,6 +16,7 @@ import { Quartiere } from './quartiere.js'
 import { materiali } from './edile.js'
 import { strade, materialiStrade, Tela, granito } from './strade.js'
 import { costaEnzian } from './costa-enzian.js'
+import { FERMATA, tettoFermata, bandieraNazione } from './fermata.js'
 
 /** Il posto vero di ogni rifugio: punto, verso del davanti (gradi), raggio spianato, piazzale [mezza larghezza, da, a], altezza del nome. */
 const POSTI = {
@@ -32,8 +33,8 @@ const POSTI = {
   Flecknerhütte: { p: [-1432, 1448], g: 3, alta: 14 },
   "Ratschingser Stub'n": { p: [219, -1313], g: -20, piazzale: [9, -5, 10], alta: 11.5 },
   'Pizzeria zum Sepp': { p: [794, -1427], g: 10, alta: 17, piazzale: [9, -5, 8] },
-  // il piazzale sta al livello della strada, non a metà pendio: [x, z, raggio, sfumatura, quota] nelle coordinate del rifugio
-  'Tenne Lodges': { p: [62, -1389], g: 12, alta: 24, piazzale: [17, -5, 6], piane: [[-35, 3, 9, 7, -5.0], [-26, 3, 9, 7, -5.3], [-16, 3, 9, 7, -5.5], [28, 2, 12, 8, -6.3], [15, 2, 10, 7, -5.8], [-6, 3, 10, 7, -5.5], [5, 3, 10, 7, -5.5]] },
+  // il piazzale sta al livello della strada, non a metà pendio, e dietro il pendio è tagliato sotto le finestre della seconda fila: [x, z, raggio, sfumatura, quota] nelle coordinate del rifugio
+  'Tenne Lodges': { p: [62, -1389], g: 12, alta: 25, piazzale: [17, -5, 6], piane: [...[-30, -20, -10, 0, 10, 20].map((x) => [x, -16.5, 9, 15, 3.2]), [-35, 3, 9, 7, -5.0], [-26, 3, 9, 7, -5.3], [-16, 3, 9, 7, -5.5], [28, 2, 12, 8, -6.3], [15, 2, 10, 7, -5.8], [-6, 3, 10, 7, -5.5], [5, 3, 10, 7, -5.5]] },
 }
 export function posaRifugi(rifugi) {
   for (const r of rifugi) { const q = POSTI[r.n]; if (q) Object.assign(r, { p: [...q.p], rot: q.g * Math.PI / 180, raggio: q.raggio, piazzale: q.piazzale, alta: q.alta, dietro: q.dietro, piane: q.piane?.map(([x, z, ...o]) => { const g = q.g * Math.PI / 180, s = Math.sin(g), c = Math.cos(g); return [q.p[0] + x * c + z * s, q.p[1] - x * s + z * c, ...o] }) }) }
@@ -124,6 +125,8 @@ const STATALE = [
 // parcheggi: [x, z, largo, fondo, giro, pieno]
 const PARCHI = [
   [-122, -1299, 140, 15, -3, 0.75], [170, -1332, 34, 20, -18, 0.8], [84, -1367, 40, 11, 12, 0.7], [818, -1423, 17, 13, 10, 0.7],
+  // riportati dalla veduta aerea 42: lungo la strada sotto lo Sporthotel, sotto il Seeber, davanti alla sala, sotto la chiesa
+  [306.6, -1366.4, 54, 14.2, -19, 0.86], [320, -1401.5, 13, 17, -14, 0.8], [374, -1416.5, 24, 7, -11, 0.8], [417, -1410.5, 25, 7, 20, 0.7],
   [-262, -1456, 26, 11, -5, 0.6], [358, -1433, 22, 9, 25, 0.6], [1244, 1419, 22, 14, 30, 0.8],
 ]
 
@@ -133,6 +136,7 @@ const PIAZZE = [
   [459.4, -1448.7, 21, 29, -60, [458, -1445], 0], // Via Colle, davanti alla Haus der Vereine
   [225.6, -1333, 21, 13.4, -20, [240, -1343], 0], // la strada sotto la Ratschingser Stub'n, un piano più in basso della sua terrazza
   [244, -1342, 31, 7.4, 2.5, [273.4, -1329.5], 0], // davanti alla biglietteria della cabinovia
+  [265.6, -1374.2, 14, 9.6, -14, [267, -1366.5], 0], // la fermata del bus
 ]
 
 /** Le strade sono lette a occhio, le case sono quelle vere: dove una strada entrerebbe in una casa, gira al largo. */
@@ -189,7 +193,7 @@ export function livella(mondo) {
     if (mondo.impianti.some((i) => i.annessi.some((a) => Math.abs(x - a.x) < a.D.d / 2 + 4 && Math.abs(z - a.z) < a.D.d / 2 + 4))) continue
     // la sede della strada (fino a una maglia oltre il ciglio) è sua; più in là non si tocca sotto case e rifugi
     if (d > 4.5 && (CASE_VERE.some(([a, b, w, p]) => Math.abs(x - a) < Math.max(w, p) / 2 + 4 && Math.abs(z - b) < Math.max(w, p) / 2 + 4) || M.rifugi.some((r) => Math.hypot(x - r.p[0], z - r.p[1]) < 20))) continue
-    if (d > 0.5 && M.rifugi.some((r) => Math.hypot(x - r.p[0], z - r.p[1]) < 13)) continue
+    if (d > 0.5 && (M.rifugi.some((r) => Math.hypot(x - r.p[0], z - r.p[1]) < 13) || Math.hypot(x - 238.9, z + 1311) < 9)) continue // e il padiglione dello Stub'n
     const t = Math.min(1, Math.max(0, (d - 4) / 10))
     mondo.q[n] += Math.max(-14, Math.min(14, h - 0.15 - mondo.q[n])) * (1 - t * t * (3 - 2 * t)) // in costa la strada si scava il suo posto
   }
@@ -511,7 +515,9 @@ export class Paese {
     for (const imp of mondo.impianti) for (const { capo, D, x, z } of imp.annessi) if (D.tipo === 'partenza') { // la biglietteria della cabinovia (le masse sono in stazioni.js)
       const v = capo === 'valle' ? -1 : 1, giro = Math.atan2(imp.ux * v, imp.uz * v), u = (D.w - 22) / 2
       this.quartiere.aggiungi({ x: x + u * Math.cos(giro), z: z - u * Math.sin(giro), y: mondo.altezza(x, z), w: 19, d: 20, giro }, 'biglietteria')
+      const [vx, vz] = imp[capo]; this.quartiere.aggiungi({ x: vx, z: vz, y: mondo.altezza(vx, vz), w: 50, d: 40, giro }, 'tettoia') // davanti alla cabinovia (tettoia-valle.js)
     }
+    this.fermata(265.2, -1376, -14 * Math.PI / 180); this.bandiere()
     this.strade()
     this.macchine = new Macchine(this.gruppo); for (const q of PARCHI) this.parcheggio(suolo, ...q); for (const [x, z, w, d, g] of PIAZZE) this.parcheggio(suolo, x, z, w, d, g, 0, true)
     this.sottoCasa()
@@ -675,6 +681,32 @@ export class Paese {
     this.quartiere.aggiungi({ x, z, y, w: 24, d: 18, giro, nascondi: (si) => { for (const q of fette) spegni(q, si) } }, 'chiesa', { giu: y - basso + 1.2, muretti, croci })
     this.ingombra(...(([a, , b]) => [a, b])(P((x0 - r + x1) / 2, 0, 0)), x1 - x0 + r, l, giro); this.ingombra(tx, tz, lato, lato, giro)
     const nome = this.mondo.scritta('Racines di Dentro'); nome.position.set(x, y + 49, z); nome.scale.set(24, 4.5, 1); this.gruppo.add(nome)
+  }
+
+  /** La fermata del bus vista da lontano (da vicino: fermata.js). */
+  fermata(x, z, giro) {
+    const Z = this.zona(x, z), { T } = Z, da = [T.p.length, Z.R.p.length], P = posa(x, z, giro), { w, d, muro: X, h } = FERMATA, y = this.suolo(...(([a, , b]) => [a, b])(P(0, 0, d / 2 + 0.4))) + 0.1, panna = col(0xf0eadc), a = -w / 2
+    scatola(T, P, (a + X) / 2, y + h / 2 - 0.5, 0, X - a, h + 1, d, panna); scatola(T, P, (X + w / 2) / 2, y + h / 2 - 0.5, -d / 2 + 0.12, w / 2 - X, h + 1, 0.24, panna)
+    scatola(T, P, (X + w / 2) / 2, y - 0.4, 0, w / 2 - X, 0.9, d, col(0xa9a8a4)); for (const v of [-d / 2 + 0.3, d / 2 - 0.14]) scatola(T, P, w / 2 - 0.12, y + h / 2, v, 0.2, h, 0.2, col(0x5a4030))
+    for (const u of [-1.35, 0.1]) scatola(T, P, (a + X) / 2 + u, y + 1.05, d / 2, 0.95, 2.05, 0.06, col(0x7a5030))
+    for (const q of tettoFermata(0.34)) T.quad(...q.map(([u, v, k]) => P(u, y + v, k)), col(0xeef3fb))
+    scatola(T, P, 0, y + h + 0.2, 0, w + 1.9, 0.3, d + 1.9, col(0x4a3626))
+    const fette = [{ M: T, da: da[0], a: T.p.length }]
+    this.quartiere.aggiungi({ x, z, y, w: w + 2, d: d + 2, giro, nascondi: (si) => { for (const q of fette) spegni(q, si) } }, 'fermata')
+    const [cx, , cz] = P((a + X) / 2, 0, 0), [mx, , mz] = P((X + w / 2) / 2, 0, -d / 2 + 0.2); this.ingombra(cx, cz, X - a, d, giro); this.ingombra(mx, mz, w / 2 - X, 0.6, giro)
+  }
+  /** Le otto bandiere sul bordo della terrazza, dove finisce la pista: il filo è quello vero, qualche metro più vicino alla stazione: nel gioco la pista finisce prima. */
+  bandiere() {
+    const quota = this.suolo(284, -1300)
+    for (let k = 0; k < 8; k++) {
+      let x = 285.5 + k * 2.4, z = -1308; for (let n = 0; n < 40 && this.suolo(x, z) < quota - 0.75 && this.margine(x, z + 0.8) < -1; n++) z += 0.4
+      if (this.suolo(x, z) < quota - 2.2) continue
+      const { T } = this.zona(x, z), y = this.suolo(x, z), P = posa(x, z, -0.42), ferro = col(0xb9bec4)
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, b = a + Math.PI / 3, p = (t, h, r) => P(r * Math.sin(t), y + h, r * Math.cos(t)); T.quad(p(a, -0.6, 0.06), p(b, -0.6, 0.06), p(b, 8.3, 0.035), p(a, 8.3, 0.035), ferro) }
+      scatola(T, P, 0, y + 8.36, 0, 0.12, 0.12, 0.12, col(0xd9a825)); scatola(T, P, 0.66, y + 8.06, 0, 1.3, 0.04, 0.04, ferro)
+      for (const [a, b, c, d, h] of bandieraNazione(k)) T.quad(...[a, b, c, d].map(([u, v, w]) => P(u, y + v, w)), col(h))
+      this.occupa(x, z, 3); this.mondo.contatti?.aggiungi([[x, z, 0.09]])
+    }
   }
 
   /** La chiesetta sotto il passo: muri crema con gli angoli rosati, tetto di scandole grigie e la torretta rossa. */

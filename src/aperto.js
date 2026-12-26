@@ -29,6 +29,7 @@ import { NEVE_FINE, regolaNatura } from './natura.js'
 import { regolaPaesaggio } from './paesaggio-misure.js'
 import { GLSL_GNEISS, tramaGneiss } from './pietra.js'
 import { NeveMossa } from './neve-mossa.js'
+import { vanoValle } from './tettoia-valle.js'
 
 /** Lascia che il browser disegni e ascolti prima di continuare. */
 export const respiro = () => calma()
@@ -171,7 +172,21 @@ export class Aperto {
     }
     this.spiazzi = new Map(); for (const i of this.impianti) for (const p of [i.valle, i.monte]) for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) { const k = (Math.floor(p[0] / 64) + u) * 4096 + Math.floor(p[1] / 64) + v; this.spiazzi.set(k, [...(this.spiazzi.get(k) ?? []), p]) }
     for (const i of this.impianti) { fai(i.valle[0], i.valle[1], 12, 16); fai(i.monte[0], i.monte[1], 12, 16); const [mx, mz] = i.monte, q = this.grezza(mx, mz); if (i.tipo !== 'cabinovia' && this.grezza(mx + i.ux * 15, mz + i.uz * 15) > q + 0.1) fai(mx + i.ux * 9, mz + i.uz * 9, 10, 14, q) } // in cima si scende sempre in piano, mai contro un dosso
-    for (const i of this.impianti) for (const { D, x, z, capo } of i.annessi) fai(x, z, Math.max(D.w, D.d) / 2 + 2, 10, D.tipo === 'partenza' ? undefined : this.grezza(...i[capo])) // il capannone sta al livello della sua stazione
+    for (const i of this.impianti) for (const { D, x, z, capo } of i.annessi) if (D.tipo !== 'partenza') fai(x, z, Math.max(D.w, D.d) / 2 + 2, 10, this.grezza(...i[capo])) // il capannone sta al livello della sua stazione
+      else { // la biglietteria è lunga e sottile, al livello della strada: si spiana solo il suo rettangolo. Un cerchio portava giù di 7 m anche la cabinovia, che nel rilievo vero sta alla quota della terrazza lì accanto
+        const h = this.grezza(x, z), v = capo === 'valle' ? -1 : 1, cos = i.uz * v, sin = i.ux * v, R = D.w / 2 + 12; this.paesaggio.piana(x, z, D.d / 2 + 6, 10)
+        for (let j = Math.floor((z - R - M.z0) / M.passo); j <= Math.ceil((z + R - M.z0) / M.passo); j++) for (let k = Math.floor((x - R - M.x0) / M.passo); k <= Math.ceil((x + R - M.x0) / M.passo); k++) {
+          const dx = M.x0 + k * M.passo - x, dz = M.z0 + j * M.passo - z, a = Math.abs(dx * cos - dz * sin) - D.w / 2, b = dx * sin + dz * cos, fuori = Math.hypot(Math.max(0, a), Math.max(0, b > 0 ? b - 22 : -b - D.d / 2)) // davanti c'è il piazzale col torrente, dietro sale subito il marciapiede della cabinovia
+          this.q[j * M.w + k] += (h - this.q[j * M.w + k]) * (1 - smooth(1, b > 0 ? 11 : 8, fuori))
+        }
+        const [px, pz] = i[capo], q = this.grezza(px, pz) // davanti, la tettoia col suo pavimento alla quota della stazione (tettoia-valle.js)
+        for (let j = Math.floor((pz - 40 - M.z0) / M.passo); j <= Math.ceil((pz + 40 - M.z0) / M.passo); j++) for (let k = Math.floor((px - 40 - M.x0) / M.passo); k <= Math.ceil((px + 40 - M.x0) / M.passo); k++) {
+          const dx = M.x0 + k * M.passo - px, dz = M.z0 + j * M.passo - pz, u = dx * cos - dz * sin, w = dx * sin + dz * cos, fuori = Math.hypot(Math.max(0, -14 - u, u - 25), Math.max(0, -11 - w, w - 18))
+          this.q[j * M.w + k] += (q - this.q[j * M.w + k]) * (1 - smooth(1, w > 18 ? 5 : 9, fuori))
+        }
+        const m = this.accanto(i, capo, 15, 4), cella = Math.floor(m[0] / 64) * 4096 + Math.floor(m[1] / 64); for (const e of [-4097, -4096, -4095, -1, 0, 1, 4095, 4096, 4097]) this.spiazzi.set(cella + e, [m, ...(this.spiazzi.get(cella + e) ?? [])])
+        this.vano = vanoValle(i)
+      }
     for (const r of M.rifugi) if (r.piane) { const h = this.grezza(...r.p); for (const [x, z, q, sfuma, giu] of r.piane) fai(x, z, q, sfuma, h + giu) } // chi ha il piazzale più in basso del suo punto sulla mappa
     for (const r of M.rifugi) if (!r.piane) { // lo spiazzo arriva fin sotto la pista più vicina, se c'è posto
       const libero = M.piste.reduce((m, p) => p.p.reduce((n, [x, z]) => Math.min(n, Math.hypot(x - r.p[0], z - r.p[1])), m), 1e9)
@@ -368,10 +383,10 @@ export class Aperto {
   /** `lati`: quanti tasselli prende per lato (i blocchi lontani sono un disegno solo). */
   *tassello(i, j, n, lati = 1) {
     const passo = TASS * lati / n, x0 = this.min[0] + i * TASS, z0 = this.min[1] + j * TASS, W = n + 1, E = n + 3
-    const alt = new Float32Array(E * E), mar = new Float32Array(E * E), lat = new Float32Array(E * E), p = {}
+    const vano = passo < 2.6 ? this.vano : null, alt = new Float32Array(E * E), mar = new Float32Array(E * E), lat = new Float32Array(E * E), p = {}
     for (let b = 0; b < E; b++) { if (b % 2) yield; for (let a = 0; a < E; a++) {
       const x = Math.min(this.max[0], x0 + (a - 1) * passo), z = Math.min(this.max[1], z0 + (b - 1) * passo), k = b * E + a
-      this.piste.vicina(x, z, p); mar[k] = p.margine; lat[k] = p.lat; alt[k] = this.quotaNeve(x, z, p.margine)
+      this.piste.vicina(x, z, p); mar[k] = p.margine; lat[k] = p.lat; alt[k] = this.quotaNeve(x, z, p.margine); if (vano) alt[k] = vano(x, z, alt[k])
     } }
     const nV = W * W + 4 * W, pos = new Float32Array(nV * 3), nor = new Float32Array(nV * 3), dati = new Float32Array(nV * 3), idx = []
     const gob = passo < 2.6 ? new Float32Array(nV * 3) : null // le gobbe della pista: il vertice sa quanto alzarsi, l'ora lo decide

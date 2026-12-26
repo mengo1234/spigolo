@@ -24,6 +24,15 @@ const scene = {
 // Le nuove viste si chiedono esplicitamente, così il giro della cabinovia resta leggero.
 const base = Object.keys(scene)
 Object.assign(scene, {
+  'tetto-alto': ['valle', [14, 34, -62], [10, 0, 6], 45],
+  'tetto-pista': ['valle', [17, 1.9, -24], [16, 2.2, 0], 62],
+  'tetto-angolo': ['valle', [8, 1.8, -19], [16.5, 2, 0], 68],
+  'tetto-scala': ['valle', [18.6, 1.8, -9.6], [18.4, 1.3, 2], 72],
+  'tetto-dentro': ['valle', [11, 1.8, 15.5], [16, 1.9, 0], 82],
+  'tetto-fossa': ['valle', [15.6, 1.9, -4.2], [17.5, -2, 3], 78],
+  'tetto-varchi': ['valle', [4, 1.8, 15.8], [-7, 1.5, 12], 80],
+  'tetto-strada': ['ingresso', [18, 6, 46], [8, 4, 0], 62],
+  'tetto-3m': ['valle', [16.3, 1.7, -6], [18.6, 0.4, 1], 62],
   'pass-ovovia': ['valle', [-6.91,1.71,15.08], [-6.83,1.67,10.48], 45],
   'pass-tornello': ['valle', [-7.93,1.17,11.99], [-7.29,1.06,10.69], 53],
   'pass-schermo': ['valle', [-7.69,1.52,11.19], [-7.29,1.34,10.48], 32],
@@ -133,6 +142,7 @@ try {
       // Per lo studio le sole superfici di neve usano un materiale neutro, anche ai piedi delle stazioni.
       matAttorno: new T.MeshStandardMaterial({ color: 0xd9e4f0, vertexColors: true, transparent: true, roughness: .93 }),
     })
+    ap.mossa ??= { quanto: () => 0 }
     ap.paesaggio = new Paesaggio(ap, paesaggio)
     ap.piazzaAnnessi(); posaRifugi(M.rifugi)
     for (const _ of ap.paesaggio.ricuci()) void _
@@ -162,6 +172,7 @@ try {
         const { D } = imp.annessi.find(a => a.D.tipo === 'partenza')
         const origine = locali.ingresso.localToWorld(new T.Vector3((D.w - 22) / 2, 0, 0))
         quartiere.aggiungi({ ...origine, w: 19, d: 20, giro: locali.ingresso.rotation.y }, 'biglietteria')
+        quartiere.aggiungi({ x: locali.valle.position.x, y: locali.valle.position.y, z: locali.valle.position.z, w: 50, d: 40, giro: locali.valle.rotation.y }, 'tettoia')
       }
       quartiere.chiudi()
       quartiere.aggiorna(locali.valle.position.x, locali.valle.position.z, true)
@@ -172,7 +183,7 @@ try {
         const X = ap.min[0] + 2.5 * Math.round((c.x - ap.min[0]) / 2.5)
         const Z = ap.min[1] + 2.5 * Math.round((c.z - ap.min[1]) / 2.5)
         const p = g.attributes.position
-        for (let i = 0; i < p.count; i++) p.setY(i, ap.altezza(X + p.getX(i), Z + p.getZ(i)))
+        for (let i = 0; i < p.count; i++) { const x = X + p.getX(i), z = Z + p.getZ(i), h = ap.altezza(x, z); p.setY(i, ap.vano ? ap.vano(x, z, h) : h) }
         g.computeVertexNormals()
         const m = new T.Mesh(g, neve)
         m.position.set(X, 0, Z); m.receiveShadow = true; gruppo.add(m)
