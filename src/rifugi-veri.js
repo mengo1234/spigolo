@@ -447,7 +447,7 @@ function* fleckner(M) {
   yield
   corpo(C, M, { x: 9, z: -3, w: 4.8, d: 9, h: 2.35, pend: 0, giro: 0, fasce: [{ a: 1.0, m: M.T('legno', 0xf0ece2, { vert: true }) }, { m: M.T('legno', 0xf0ece2) }], copri: null, ap: { f: [{ x: 0, y: 1.0, w: 3.8, h: 1.1, tipo: 'vetrata', croce: [4, 1], telaio: M.bianco }], d: [{ x: 0, y: 1.0, w: 7.6, h: 1.1, tipo: 'vetrata', croce: [8, 1], telaio: M.bianco }] }, muto: 's' })
   yield
-  C.entro(6.6, 0, -3, PI / 2, () => tettoia(C, M, { w: 9.8, p: 5.3, y: 3.75, pend: 0.14, manto: M.scandoleGrigie, legno: M.bianco, neve: 0.36 }))
+  C.entro(6.6, 0, -3, PI / 2, () => tettoia(C, M, { w: 9.8, p: 5.3, y: 3.75, pend: 0.14, manto: M.scandoleGrigie, legno: M.bianco, neve: 0.3, fianchi: { y: 2.88, p: 4.8, rientro: 0.4, m: M.T('legno', 0xf0ece2) } }))
   yield
   camino(C, M, 2.8, -8, 7, 9.7, { lato: 0.8, m: M.pietraChiara }); camino(C, M, -2.6, -3.6, 7, 9.4, { tipo: 'canna' })
   yield

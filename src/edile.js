@@ -316,19 +316,22 @@ export function coltre(C, M, { a0, a1, b0, b1, base, punto = (a, b, y) => [a, y,
 /** La neve di un tetto, a falde: `falde` = [{ m: larghezza della falda dal colmo, p: (a, b, y) => punto }] (una o due, col colmo in comune), da `b0` a `b1` lungo il colmo.
  *  Il bordo non è mai dritto: si divide in lastre, e ognuna o sporge gonfia oltre la gronda, o si è spezzata netta, o è scivolata giù e lascia vedere il tetto.
  *  Torna per ogni falda le lastre [b0, b1, fin dove arriva], che servono ai ghiaccioli e alle scandole scoperte. */
-export function nevaio(C, M, { falde, b0, b1, sp = 0.42, seme = 1, ritiro = 1, testate = [1, 1], scivola = 0.22 }) {
+export function nevaio(C, M, { falde, b0, b1, sp = 0.42, seme = 1, ritiro = 1, testate = [1, 1], scivola = 0.22, piana = false }) {
   const r = (k) => caso(seme * 7.3 + k * 3.91), L = b1 - b0, fette = falde.map((f, q) => {
     const o = []; let b = b0; for (let k = 0; b < b1 - 0.01; k++) {
       const i = k + q * 40, l = 0.9 + 3.4 * r(i) ** 1.4, fine = b1 - b - l < 0.8 ? b1 : b + l, t = r(i + 7), capo = b === b0 || fine === b1
       const sporge = t < 0.5 ? 0.1 + 0.16 * r(i + 11) : t < 0.8 ? -0.02 + 0.1 * r(i + 11) : -0.06 - 0.3 * r(i + 11), giu = !capo && t > 1 - scivola * 0.7 && f.m > 3 && L > 7 // una lastra intera è venuta giù
-      o.push({ da: b, a: fine, E: giu ? f.m * (0.34 + 0.3 * r(i + 13)) : ritiro < 1 ? f.m * ritiro * (0.9 + 0.13 * r(i + 11)) : f.m + sporge, rotta: giu || t >= 0.8 || ritiro < 1 ? 1 : 0 }); b = fine
+      if (piana) o.push({ da: b, a: fine, E: f.m + 0.03 + 0.1 * r(i + 11), rotta: 0 }) // su una falda quasi piatta la neve non scivola: un bordo solo, a onde
+      else o.push({ da: b, a: fine, E: giu ? f.m * (0.34 + 0.3 * r(i + 13)) : ritiro < 1 ? f.m * ritiro * (0.9 + 0.13 * r(i + 11)) : f.m + sporge, rotta: giu || t >= 0.8 || ritiro < 1 ? 1 : 0 }); b = fine
     } return o })
   const B = new Set([b0, b0 + 0.05, b0 + 0.16, b0 + 0.36, b1 - 0.36, b1 - 0.16, b1 - 0.05, b1]); for (let k = 1, n = Math.max(1, Math.round(L / 1.3)); k < n; k++) B.add(b0 + L * k / n)
-  for (const o of fette) for (const { da } of o) if (da > b0) for (const d of [-0.3, -0.1, 0.02, 0.14, 0.34]) B.add(da + d)
+  // fra due lastre ancora intere il bordo cambia piano piano (mezzo passo di qua e di là); lo stacco netto resta solo dove la neve si è rotta davvero
+  const LENTO = 0.4, dolce = (a, b) => !a.rotta && !b.rotta
+  for (const o of fette) o.forEach((z, k) => { if (k) for (const d of dolce(o[k - 1], z) ? [-0.4, -0.2, 0, 0.2, 0.4] : [-0.3, -0.1, 0.02, 0.14, 0.34]) B.add(z.da + d) })
   const st = [...B].map((v) => +v.toFixed(3)).sort((a, b) => a - b).filter((v, i, A) => v >= b0 - 1e-3 && v <= b1 + 1e-3 && (!i || v - A[i - 1] > 0.012)), orlo = (d) => { const t = 1 - Math.min(1, Math.max(0, d) / 0.36); return Math.sqrt(Math.max(0, 1 - t * t)) }
   const profilo = (f, q, b) => { // vicino a uno stacco i due profili si fondono, e il labbro va storto
-    const Z = fette[q], i = Math.max(0, Z.findIndex((o) => b <= o.a)), z = Z[i], s = Z[i].da > b0 && b - z.da < 0.35 ? [Z[i - 1], z, b - z.da, i] : z.a < b1 && z.a - b < 0.31 ? [z, Z[i + 1], b - z.a, i + 1] : null, t = s && Math.min(1, Math.max(0, (s[2] + 0.1) / 0.24)), k = s && t * t * (3 - 2 * t)
-    if (!s) return sagoma(f, q, b, z).map(([a, y]) => f.p(a, b, y)); const A = sagoma(f, q, b, s[0]), D = sagoma(f, q, b, s[1]), vicino = Math.max(0, 1 - Math.abs(s[2]) / 0.34)
+    const Z = fette[q], i = Math.max(0, Z.findIndex((o) => b <= o.a)), z = Z[i], piano = (j) => dolce(Z[j - 1], Z[j]), s = i > 0 && b - z.da < (piano(i) ? LENTO : 0.35) ? [Z[i - 1], z, b - z.da, i] : i + 1 < Z.length && z.a - b < (piano(i + 1) ? LENTO : 0.31) ? [z, Z[i + 1], b - z.a, i + 1] : null, lento = s && piano(s[3]), t = s && Math.min(1, Math.max(0, lento ? (s[2] + LENTO) / (2 * LENTO) : (s[2] + 0.1) / 0.24)), k = s && t * t * (3 - 2 * t)
+    if (!s) return sagoma(f, q, b, z).map(([a, y]) => f.p(a, b, y)); const A = sagoma(f, q, b, s[0]), D = sagoma(f, q, b, s[1]), vicino = lento ? 0 : Math.max(0, 1 - Math.abs(s[2]) / 0.34)
     return A.map((p, j) => { const a = p[0] + (D[j][0] - p[0]) * k, y = p[1] + (D[j][1] - p[1]) * k; return f.p(a, b + 0.13 * vicino * Math.sin(a * 2.1 + seme * 3 + s[3]), y) })
   }
   const sagoma = (f, q, b, z) => {
@@ -394,15 +397,19 @@ export function tetto(C, M, { w, d, y, pend = 0.42, sporto = 0.95, sf = 1.1, sfr
   return { colmo: su + S, q: (x) => q(x) + S }
 }
 /** Tettoia a una falda: parte dal muro a z = 0, alta `y`, e scende di `pend` per `p` metri. */
-export function tettoia(C, M, { x = 0, w, p, y, pend = 0.22, manto = M.scandoleGrigie, neve = 0.24, pali = 0, legno = M.scuro, piede = 0.57, saette = false, lamiera = false, ghiaccio = 0.4, seme = 5 }) {
+export function tettoia(C, M, { x = 0, w, p, y, pend = 0.22, manto = M.scandoleGrigie, neve = 0.24, pali = 0, legno = M.scuro, piede = 0.57, saette = false, lamiera = false, ghiaccio = 0.4, seme = 5, fianchi = null }) {
   C.entro(x, 0, 0, 0, () => {
     const b = y - pend * p, s = 0.09, q = (z) => y - pend * z
     C.quad(lamiera ? M.lamiera : manto, [-w / 2, b + s, p], [w / 2, b + s, p], [w / 2, y + s, 0], [-w / 2, y + s, 0]); C.quad({ ...legno, vert: true }, [-w / 2, y, 0], [w / 2, y, 0], [w / 2, b, p], [-w / 2, b, p])
     C.asta([-w / 2, b + 0.04, p], [w / 2, b + 0.04, p], 0.05, 0.14, legno); for (const l of [-1, 1]) C.asta([l * w / 2, y + 0.04, 0], [l * w / 2, b + 0.04, p], 0.05, 0.14, legno)
     for (let k = 0, n = Math.max(1, Math.round(w / 0.9)); k <= n; k++) { const u = -w / 2 + 0.08 + k * (w - 0.16) / n; C.asta([u, y - 0.08, 0], [u, b - 0.07, p - 0.05], 0.08, 0.12, legno) }
     if (pali) { C.asta([-w / 2 + 0.05, b - 0.2, p - 0.25], [w / 2 - 0.05, b - 0.2, p - 0.25], 0.15, 0.17, legno); for (let k = 0; k < pali; k++) { const u = pali > 1 ? -w / 2 + 0.15 + k * (w - 0.3) / (pali - 1) : 0; C.asta([u, piede, p - 0.25], [u, b - 0.28, p - 0.25], 0.16, 0.16, legno) } }
+    if (fianchi) { // chiusa sotto: i due triangoli fra il muro e la falda, e la fascia davanti fra il muro e i travetti
+      const { y: giu, p: pf, rientro: e = 0.3, m } = fianchi; for (const l of [-1, 1]) { const u = l * (w / 2 - e), A = [u, giu, 0], B = [u, giu, pf], D = [u, q(pf) - 0.005, pf], E = [u, y - 0.005, 0]; l > 0 ? C.quad(m, B, A, E, D) : C.quad(m, A, B, D, E) }
+      C.quad(m, [-w / 2 + e, giu, pf], [w / 2 - e, giu, pf], [w / 2 - e, q(pf) - 0.005, pf], [-w / 2 + e, q(pf) - 0.005, pf])
+    }
     if (saette) for (const l of [-1, 1]) C.asta([l * (w / 2 - 0.1), y - 0.9, 0.03], [l * (w / 2 - 0.1), q(p * 0.75) - 0.1, p * 0.75], 0.1, 0.1, legno)
-    if (neve) { nevaio(C, M, { falde: [{ m: p + 0.05, p: (a, u, y) => [u, q(Math.min(a, p)) - Math.max(0, a - p) * 0.3 + s + y, a] }], b0: -w / 2 - 0.05, b1: w / 2 + 0.05, sp: neve, seme, scivola: 0.1 }); ghiaccioli(C, M, -w / 2 + 0.2, w / 2 - 0.2, (u, h) => [u, b + 0.02 - h, p + 0.03], seme, ghiaccio) }
+    if (neve) { nevaio(C, M, { falde: [{ m: p + 0.05, p: (a, u, y) => [u, q(Math.min(a, p)) - Math.max(0, a - p) * 0.3 + s + y, a] }], b0: -w / 2 - 0.05, b1: w / 2 + 0.05, sp: neve, seme, scivola: 0.1, piana: pend < 0.3 }); ghiaccioli(C, M, -w / 2 + 0.2, w / 2 - 0.2, (u, h) => [u, b + 0.02 - h, p + 0.03], seme, ghiaccio) }
     if (!lamiera && manto.base.userData.metri > 1) C.segna({ k: 'gronda', piatta: 1, m: p, y: b + s, pend, z0: -w / 2 + 0.02, z1: w / 2 - 0.02, col: C.tinta({ ...manto, mosso: 0 }) })
   })
 }

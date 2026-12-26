@@ -8,3 +8,5 @@
 - 26/12, comincio (2): vetrate della Rinneralm con stanze diverse, intonaco di Rinneralm e Seeber con zoccolo e giunti.
 - 26/12, fatto (2): dietro le vetrate sei sale diverse invece di due (chiare col bancone, scure col camino), anche specchiate; più vetri vicini mostrano la stessa sala che continua (`sala: [quale, da, a, accesa]` in `apertura`). L'intonaco da vicino ha le onde della cazzuola e la sabbia, dappertutto. In `facciate.js` `zoccolatura` (lastre al piede) e `giunti` (fughe e fori dei casseri): li usano Rinneralm e Hotel Seeber.
 - 26/12, comincio (3): la neve a gradini sulla veranda della Flecknerhütte e sugli altri tetti con lo stesso difetto.
+- 26/12, fatto (3): la neve sui tetti non fa più gradini: fra due lastre intere il bordo cambia in 80 cm (lo stacco netto resta solo dove si è rotta), e sulle falde quasi piatte (`nevaio` con `piana`) il bordo è uno solo. Vale per tutti i tetti. `tettoia` ha `fianchi: { y, p, rientro, m }` che chiude i triangoli fra muro e falda: la veranda della Flecknerhütte non è più aperta.
+- 26/12, comincio (4): tavoli, panche e ombrelloni con gli incastri veri.
