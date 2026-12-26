@@ -92,6 +92,10 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
   const chiave = `${serie}${pieghe}${forte}`, gia = materiali.get(chiave); if (gia) return gia
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, map: tipografia().mappa, roughness: 1, metalness: 1, side: THREE.DoubleSide, shadowSide: THREE.BackSide }); if (serie) m.defines = { ...m.defines, SERIE: 1 }; if (pieghe) m.defines = { ...m.defines, PIEGHE: 1 }
   if (ARREDO.sfuma) m.defines = { ...m.defines, SFUMA: 1 }; if (ARREDO.nitide) m.defines = { ...m.defines, NITIDE: 1 }
+  // Banco.v assegna il centro della zona bianca a ogni vertice senza stampa. Con UV costanti
+  // alcuni filtri anisotropi restituiscono punti neri. Il bit 16 di vSo evita la lettura del bianco.
+  const bianco = tipografia().bianco
+  const senzaStampa = `vec2(${(bianco.u0 + bianco.u1) / 2},${(bianco.v0 + bianco.v1) / 2})`
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uTrame, uVento, uTempo: VENTO, uGrana: { value: trame() }, uSoleM: SOLE, uForte: { value: forte } })
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -106,12 +110,12 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
       #endif
       varying vec3 vNm, vPm; varying vec4 vGr; flat varying float vSo; varying vec2 vOnda;`)
       .replace('#include <uv_vertex>', `#include <uv_vertex>
-      float so=mod(grana.z,16.), seg=floor(grana.z/16.); vSo=so; vGr=vec4(grana.xy,step(8.,mod(seg,16.)),color.a);`)
+      float so=mod(grana.z,16.), seg=floor(grana.z/16.); vSo=so+(all(equal(uv,${senzaStampa}))?16.:0.); vGr=vec4(grana.xy,step(8.,mod(seg,16.)),color.a);`)
       .replace('#include <color_vertex>', `#include <color_vertex>
       vColor=vec4(color.rgb,1.);
       #ifdef SERIE
         if(mod(seg,2.)>.5) vColor.rgb*=(mod(seg,32.)>15.5&&tintaI.a>.5)?vec3(.93,.16,.012):tintaI.rgb;
-        if(mod(seg,4.)>1.5) vMapUv=stampaI.xy+uv*stampaI.zw;
+        if(mod(seg,4.)>1.5){ vSo=so; vMapUv=stampaI.xy+uv*stampaI.zw; }
       #endif`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
       #ifdef PIEGHE
@@ -153,12 +157,15 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
         float l=length(g); if(l<.03) return c; g*=e/l*1.15; vec4 p=textureLod(map,uv-g,0.), q=textureLod(map,uv+g,0.); vec3 d=q.rgb-p.rgb; float dd=dot(d,d); if(dd<.004) return c;
         float t=dot(c.rgb-p.rgb,d)/dd, w=clamp(px*.42,.16,.5), dentro=smoothstep(-.12,.02,t)*smoothstep(1.12,.98,t); return mix(c,vec4(mix(p.rgb,q.rgb,smoothstep(.5-w,.5+w,t)),c.a),dentro*smoothstep(.004,.03,dd)*smoothstep(.75,.5,px)); }`)
       .replace('#include <map_fragment>', `
-      vec4 sampledDiffuseColor=texture2D(map,vMapUv);
-      #ifdef NITIDE
-        sampledDiffuseColor=stampaVicina(vMapUv,sampledDiffuseColor);
-      #endif
-      diffuseColor*=sampledDiffuseColor;
-      so=int(vSo+.5); gr=uTrame>0.?mix(vec4(.50196,.50196,.50196,.45),texture(uGrana,vec3(vGr.xy,float(so))),uTrame):vec4(.50196,.50196,.50196,.45);
+      vec4 sampledDiffuseColor=vec4(1.);
+      if(vSo<16.){
+        sampledDiffuseColor=texture2D(map,vMapUv);
+        #ifdef NITIDE
+          sampledDiffuseColor=stampaVicina(vMapUv,sampledDiffuseColor);
+        #endif
+        diffuseColor*=sampledDiffuseColor;
+      }
+      so=int(mod(vSo,16.)+.5); gr=uTrame>0.?mix(vec4(.50196,.50196,.50196,.45),texture(uGrana,vec3(vGr.xy,float(so))),uTrame):vec4(.50196,.50196,.50196,.45);
       incisa=vec2(0.); if(vGr.z>.5){ const vec3 L=vec3(.3,.6,.1); float q=dot(sampledDiffuseColor.rgb,L); incisa=vec2(dFdx(q),dFdy(q)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       diffuseColor.rgb*=so==15?1.:gr.b*2.; if(so==12&&gr.b<uSbuccia) diffuseColor.rgb=vec3(.42,.43,.45);
