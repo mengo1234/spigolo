@@ -140,3 +140,21 @@ Restano la sintesi di riserva per alcune battute, tra cui il totale punti e i la
 Build riuscita, resta l'avviso sulle dimensioni del JavaScript. Ascolto in Chromium riuscito per tutte le 2.675 battute nei due formati, comprese le prove di interruzione e la pagina autonoma senza rete. Superate salite e le prove comandi per menu, tastiera, tocco e corpo simulato.
 
 Resta da riprovare con accelerazione grafica. In avventura il tempo reale non è bastato a raggiungere i due sciatori. In partita nuova a 60 passi al secondo i due contatti danno l'esito atteso a 1,70 e a 11 m/s. Una ripetizione dopo la gara ha fatto cadere anche lo sciatore lento. In fiato superati 89 controlli su 92. L'oste non era pronto entro 60 s. Nella verifica aggiuntiva caricamento in 102 s e riusciti tutti e tre i controlli al banco. Con il pad 13 su 14, angolo della telecamera negativo e ritorno a zero riuscito. In isolamento il passaggio da +π a −π spiega un valore negativo anche girando a destra, ritorno riuscito da 361 orientamenti. Non è stato registrato l'angolo di partenza del tutorial in quella corsa. Nessuna modifica alla fisica o ai comandi in questa consegna.
+
+## Studio 3D dopo la consegna voci
+
+Integrato main b1155d9 e la consegna 7347df3 di Claude per lo yeti e la guida. Il censimento include componenti, varianti e impronte del paese. 84 oggetti e accessori hanno tre viste ciascuno, con posa e dimensioni riproducibili in `prove/cose-3d.mjs`. Verifiche degli ingombri in `prove/cose-misure.mjs`. Prima serie di foto reali consultate in `diario/codex-riferimenti.md`.
+
+A oggetti: la tavola giochi.jpg era vecchia. Corretto il diario usando il confronto di b60fae4. In `prove/oggetti.mjs` la distanza per i dettagli di gettoni, cubi e pedane viene dal punto della ripresa. Prima, anche a 40 m il gettone appariva a 4,24 m dal giocatore simulato e la pedana a 0 m.
+A rifugi: i confronti 3352c28 precedono le ultime modifiche a muri, neve e terrazze. Tenuti come archivio senza voto fino alle nuove riprese.
+
+## NPC e oggetti vicini · base 751bbc1
+
+Esteso il censimento di modelli, parti e varianti in `strumenti/censimento-3d.mjs` e aperto `diario/codex-animazioni.md`. Foto della partita su b1155d9 per gettone del mondo aperto, cubo, stella e pedana. I tre gettoni del gioco sono modelli diversi.
+
+A persone: in `persone.js`, `movimenti.js` e `corpi-pista.js` ho collegato i gesti del selfie in coppia, taglio, morso, sorso, servizio, ballo e appoggio dei bastoni. In `persone-ossa.js` la normalizzazione delle rotazioni della catena di braccia e gambe evita che la presa si sposti col tempo. Nessun filtro aggiunto al tracciamento del giocatore.
+A persone: in `persone-cose.js` ho collegato posate, telefono e scarponi vicini. Da lontano restano le forme originali. `strumenti/scarponi-posati.mjs` usa lo stampo Cresta per il modello in `public/attrezzi`. La versione leggera non richiede questo file.
+A rifugi: in `festa.js` gli scarponi posati seguono la distanza dalla camera come i caschi. In `figuranti.js` i passeggeri seguono il sedile reale anche dove gira prima del capolinea.
+A oggetti: in `veicoli.js` si condividono i quattro posti della cabina con la banchina. In `folla.js` lo stesso operaio che prepara la folla monta le camminate per le persone che viaggiano nella cabina.
+
+Otto prove Node superate e build riuscita. In Chromium, confronti in `prove/fogli/codex-npc-*.jpg` e `codex-foglio-*.jpg` tramite `prove/gesti-npc.mjs`, `prove/imbarco-studio.mjs` e `prove/cose-3d.mjs`. Ancora da rifinire il cambio di carico alla salita, il portasci, il boccone e il pollice sul telefono. Sul Pixel provare i passeggeri, la latenza durante il caricamento delle persone e il passaggio da lontano a vicino nelle feste affollate.

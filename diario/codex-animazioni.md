@@ -1,0 +1,360 @@
+# Spigolo · Animazioni
+
+6 valutazioni su 236 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
+
+Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine.mjs`. Rigenerare con `node strumenti/censimento-animazioni.mjs`.
+
+## NPC al rifugio
+
+[movimenti.js](../src/movimenti.js) · [persone.js](../src/persone.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| fisa | — | — | Da riprendere |
+| scigrappa | — | — | Da riprendere |
+| soccorre | — | — | Da riprendere |
+| giu | — | — | Da riprendere |
+| sta | — | — | Da riprendere |
+| balla | 6 | 8 | [Fotogrammi](../prove/fogli/codex-npc-balla.jpg) · Un appoggio durante i passi a terra. Restano da rivedere le svolte vicino agli altri ballerini. |
+| parla | — | — | Da riprendere |
+| beve | — | — | Da riprendere |
+| brinda | — | — | Da riprendere |
+| siede | — | — | Da riprendere |
+| vassoio | — | — | Da riprendere |
+| cammina | — | — | Da riprendere |
+| trenino | — | — | Da riprendere |
+| abbraccio | — | — | Da riprendere |
+| dj | — | — | Da riprendere |
+| male | — | — | Da riprendere |
+| selfie | 4 | 8 | [Fotogrammi](../prove/fogli/codex-npc-selfie.jpg) · La coppia prepara la posa, scatta e si china sul telefono. Da rifinire la presa del pollice. |
+| fuma | — | — | Da riprendere |
+| scalda | — | — | Da riprendere |
+| sdraio | — | — | Da riprendere |
+| casca | — | — | Da riprendere |
+| instabile | — | — | Da riprendere |
+| bagno | — | — | Da riprendere |
+| paura | — | — | Da riprendere |
+| corre | — | — | Da riprendere |
+| accoglie | — | — | Da riprendere |
+| gioca | — | — | Da riprendere |
+| angelo | — | — | Da riprendere |
+| trema | — | — | Da riprendere |
+
+## Sulla panca
+
+[movimenti.js](../src/movimenti.js) · [gesto-tavola.js](../src/gesto-tavola.js) · [gesto-sorso.js](../src/gesto-sorso.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| mangia | 3 | 7 | [Fotogrammi](../prove/fogli/codex-npc-mangia.jpg) · Il taglio avviene sul piatto, la forchetta raggiunge la bocca. Manca il boccone sui rebbi. |
+| beve | — | — | Da riprendere |
+| parla | 5 | 8 | [Fotogrammi](../prove/fogli/codex-npc-mangia.jpg) · La cliente interrompe il gesto per bere dalla cannuccia. Controllare ancora la mano attorno al manico. |
+| canta | — | — | Da riprendere |
+| ride | — | — | Da riprendere |
+| dorme | — | — | Da riprendere |
+| scarponi | — | — | Da riprendere |
+
+## Pista da ballo
+
+[movimenti.js](../src/movimenti.js) · [passi-ballo.js](../src/passi-ballo.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| rimbalzo | — | — | Da riprendere |
+| alCielo | — | — | Da riprendere |
+| pugno | — | — | Da riprendere |
+| battimani | — | — | Da riprendere |
+| dito | — | — | Da riprendere |
+| twist | — | — | Da riprendere |
+| chitarra | — | — | Da riprendere |
+| testate | — | — | Da riprendere |
+| spalle | — | — | Da riprendere |
+| nuoto | — | — | Da riprendere |
+
+## Scene di gruppo
+
+[terrazza.js](../src/terrazza.js) · [follie.js](../src/follie.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| salto dal tetto | — | — | Da riprendere |
+| tavolo che cede | — | — | Da riprendere |
+| spruzzo | — | — | Da riprendere |
+| coperta | — | — | Da riprendere |
+| corsa coi vassoi | — | — | Da riprendere |
+| griglia | — | — | Da riprendere |
+| gara di ballo | — | — | Da riprendere |
+
+## NPC sulla neve
+
+[gente-pista.js](../src/gente-pista.js) · [corpi-pista.js](../src/corpi-pista.js) · [stile-pista.js](../src/stile-pista.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| pattinata | — | — | Da riprendere |
+| bastoni | — | — | Da riprendere |
+| spazzaneve | — | — | Da riprendere |
+| frenata | — | — | Da riprendere |
+| salto | — | — | Da riprendere |
+| caduta | — | — | Da riprendere |
+| lezione | — | — | Da riprendere |
+| sosta | — | — | Da riprendere |
+| sorpasso | — | — | Da riprendere |
+| saluto | — | — | Da riprendere |
+| curva sugli sci | — | — | Da riprendere |
+| curva sulla tavola | — | — | Da riprendere |
+
+## Passeggeri
+
+[figuranti.js](../src/figuranti.js) · [veicoli.js](../src/veicoli.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| attesa | — | — | Da riprendere |
+| tappeto | — | — | Da riprendere |
+| aggancio al sedile | 2 | 8 | [Fotogrammi](../prove/fogli/codex-npc-blosegg.jpg) · Anche a Blosegg i corpi raggiungono il sedile. Si avverte ancora il cambio di carico. |
+| seduta | — | — | Da riprendere |
+| sbarco | — | — | Da riprendere |
+| uscita | — | — | Da riprendere |
+| porta | — | — | Da riprendere |
+| entrata in cabina | 3 | 7 | [Fotogrammi](../prove/fogli/codex-npc-cabina.jpg) · Quattro passeggeri raggiungono i rispettivi posti. Resta il passaggio dell’attrezzatura al portasci. |
+| viaggio in cabina | — | — | Da riprendere |
+| uscita dalla cabina | — | — | Da riprendere |
+| addetto | — | — | Da riprendere |
+
+## Pose di passanti e carabinieri
+
+[figure-azione.js](../src/figure-azione.js) · [azione.js](../src/azione.js) · [carabinieri.js](../src/carabinieri.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| sci | — | — | Da riprendere |
+| destra | — | — | Da riprendere |
+| sinistra | — | — | Da riprendere |
+| uovo | — | — | Da riprendere |
+| fermo | — | — | Da riprendere |
+| testa | — | — | Da riprendere |
+| bassa | — | — | Da riprendere |
+| urla | — | — | Da riprendere |
+| filmaA | — | — | Da riprendere |
+| filmaB | — | — | Da riprendere |
+| telA | — | — | Da riprendere |
+| telB | — | — | Da riprendere |
+| maniSu | — | — | Da riprendere |
+| indietro | — | — | Da riprendere |
+| voloI | — | — | Da riprendere |
+| supino | — | — | Da riprendere |
+| supinoB | — | — | Da riprendere |
+| avanti | — | — | Da riprendere |
+| voloA | — | — | Da riprendere |
+| prono | — | — | Da riprendere |
+| pronoB | — | — | Da riprendere |
+| cede | — | — | Da riprendere |
+| fianco | — | — | Da riprendere |
+| fiancoB | — | — | Da riprendere |
+| seduto | — | — | Da riprendere |
+| zoppoA | — | — | Da riprendere |
+| zoppoB | — | — | Da riprendere |
+| fugaA | — | — | Da riprendere |
+| fugaB | — | — | Da riprendere |
+| volta | — | — | Da riprendere |
+| spingeA | — | — | Da riprendere |
+| spingeB | — | — | Da riprendere |
+| alt | — | — | Da riprendere |
+| mira | — | — | Da riprendere |
+| rincula | — | — | Da riprendere |
+| manette | — | — | Da riprendere |
+| radio | — | — | Da riprendere |
+| miraSci | — | — | Da riprendere |
+| guida | — | — | Da riprendere |
+| passeggero | — | — | Da riprendere |
+
+## Giocatore
+
+[anima.js](../src/anima.js) · [atleta.js](../src/atleta.js) · [sciatore.js](../src/sciatore.js) · [tavola-corpo.js](../src/tavola-corpo.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| attesa | — | — | Da riprendere |
+| spigolo | — | — | Da riprendere |
+| curva | — | — | Da riprendere |
+| uovo | — | — | Da riprendere |
+| spazzaneve | — | — | Da riprendere |
+| freno | — | — | Da riprendere |
+| pattinata | — | — | Da riprendere |
+| spinta | — | — | Da riprendere |
+| stacco | — | — | Da riprendere |
+| volo | — | — | Da riprendere |
+| atterraggio | — | — | Da riprendere |
+| sbilanciamento | — | — | Da riprendere |
+| recupero | — | — | Da riprendere |
+| sgancio | — | — | Da riprendere |
+| aggancio | — | — | Da riprendere |
+| tavola | — | — | Da riprendere |
+| presa dei bastoni | — | — | Da riprendere |
+| saluto | — | — | Da riprendere |
+
+## Trick sugli sci
+
+[trick.js](../src/trick.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| stella | — | — | Da riprendere |
+| razzo | — | — | Da riprendere |
+| grab | — | — | Da riprendere |
+| aereo | — | — | Da riprendere |
+| giro | — | — | Da riprendere |
+
+## Trick sulla tavola
+
+[trick-tavola.js](../src/trick-tavola.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| indy | — | — | Da riprendere |
+| melon | — | — | Da riprendere |
+| method | — | — | Da riprendere |
+| nose | — | — | Da riprendere |
+| tail | — | — | Da riprendere |
+| giro | — | — | Da riprendere |
+
+## Cadute
+
+[caduta.js](../src/caduta.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| fianco | — | — | Da riprendere |
+| scivola | — | — | Da riprendere |
+| trottola | — | — | Da riprendere |
+| rotola | — | — | Da riprendere |
+| tuffo | — | — | Da riprendere |
+| faccia | — | — | Da riprendere |
+| capriola | — | — | Da riprendere |
+| seduta | — | — | Da riprendere |
+| volo | — | — | Da riprendere |
+| schiaffo | — | — | Da riprendere |
+| botta | — | — | Da riprendere |
+| rimbalzo | — | — | Da riprendere |
+| inciampo | — | — | Da riprendere |
+
+## Rialzate
+
+[caduta.js](../src/caduta.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| fianco | — | — | Da riprendere |
+| dondolo | — | — | Da riprendere |
+| ginocchio | — | — | Da riprendere |
+| bastoni | — | — | Da riprendere |
+| stordito | — | — | Da riprendere |
+| carponi | — | — | Da riprendere |
+
+## Altre azioni
+
+[salita.js](../src/salita.js) · [zaino.js](../src/zaino.js) · [armi.js](../src/armi.js) · [cubi.js](../src/cubi.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| salire in seggiovia | — | — | Da riprendere |
+| alzare la barra | — | — | Da riprendere |
+| scendere | — | — | Da riprendere |
+| entrare in cabina | — | — | Da riprendere |
+| sedersi | — | — | Da riprendere |
+| uscire | — | — | Da riprendere |
+| bar | — | — | Da riprendere |
+| bere | — | — | Da riprendere |
+| zaino | — | — | Da riprendere |
+| lancio | — | — | Da riprendere |
+| mira | — | — | Da riprendere |
+| rinculo | — | — | Da riprendere |
+| cambio arma | — | — | Da riprendere |
+| uso del premio | — | — | Da riprendere |
+
+## Scene con camera
+
+[scena.js](../src/scena.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| bar | — | — | Da riprendere |
+| finale | — | — | Da riprendere |
+| seggiovia | — | — | Da riprendere |
+| cabinovia | — | — | Da riprendere |
+| arresto | — | — | Da riprendere |
+| valanga | — | — | Da riprendere |
+| arrivo | — | — | Da riprendere |
+| trick | — | — | Da riprendere |
+| caduta | — | — | Da riprendere |
+
+## Animali a terra
+
+[animali.js](../src/animali.js) · [animali-corpo.js](../src/animali-corpo.js) · [animali-crollo.js](../src/animali-crollo.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| cervo · fermo | — | — | Da riprendere |
+| cervo · passo | — | — | Da riprendere |
+| cervo · corsa | — | — | Da riprendere |
+| cervo · caduta | — | — | Da riprendere |
+| capriolo · fermo | — | — | Da riprendere |
+| capriolo · passo | — | — | Da riprendere |
+| capriolo · corsa | — | — | Da riprendere |
+| capriolo · caduta | — | — | Da riprendere |
+| camoscio · fermo | — | — | Da riprendere |
+| camoscio · passo | — | — | Da riprendere |
+| camoscio · corsa | — | — | Da riprendere |
+| camoscio · caduta | — | — | Da riprendere |
+| stambecco · fermo | — | — | Da riprendere |
+| stambecco · passo | — | — | Da riprendere |
+| stambecco · corsa | — | — | Da riprendere |
+| stambecco · caduta | — | — | Da riprendere |
+| lepre · fermo | — | — | Da riprendere |
+| lepre · passo | — | — | Da riprendere |
+| lepre · corsa | — | — | Da riprendere |
+| lepre · caduta | — | — | Da riprendere |
+| volpe · fermo | — | — | Da riprendere |
+| volpe · passo | — | — | Da riprendere |
+| volpe · corsa | — | — | Da riprendere |
+| volpe · caduta | — | — | Da riprendere |
+| marmotta · fermo | — | — | Da riprendere |
+| marmotta · passo | — | — | Da riprendere |
+| marmotta · corsa | — | — | Da riprendere |
+| marmotta · caduta | — | — | Da riprendere |
+| lupo · fermo | — | — | Da riprendere |
+| lupo · passo | — | — | Da riprendere |
+| lupo · corsa | — | — | Da riprendere |
+| lupo · caduta | — | — | Da riprendere |
+| cane · fermo | — | — | Da riprendere |
+| cane · passo | — | — | Da riprendere |
+| cane · corsa | — | — | Da riprendere |
+| cane · caduta | — | — | Da riprendere |
+
+## Volo
+
+[animali-volo.js](../src/animali-volo.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| aquila · battito | — | — | Da riprendere |
+| aquila · planata | — | — | Da riprendere |
+| aquila · virata | — | — | Da riprendere |
+| gracchio · battito | — | — | Da riprendere |
+| gracchio · planata | — | — | Da riprendere |
+| gracchio · virata | — | — | Da riprendere |
+
+## Incontri
+
+[animali-branco.js](../src/animali-branco.js) · [yeti-corpo.js](../src/yeti-corpo.js) · [mezzi.js](../src/mezzi.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| ululato | — | — | Da riprendere |
+| inseguimento | — | — | Da riprendere |
+| balzo | — | — | Da riprendere |
+| fuga | — | — | Da riprendere |
+| yeti | — | — | Da riprendere |
+| motoslitta | — | — | Da riprendere |
+| elicottero | — | — | Da riprendere |
