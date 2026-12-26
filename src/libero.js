@@ -10,6 +10,8 @@ import { sogliaUrto } from './aiuto.js'
 import { attrito, frenando, leggiFreno, strisciata } from './frenata.js'
 import { passoTavola } from './tavola.js'
 import { NEUTRO, vibra } from './carattere.js'
+import { controllo, presaRimasta } from './controllo.js'
+import { sulleGobbe } from './gobbe-fisica.js'
 import { GALLA, frenoNeve, neveSotto, tenutaNeve } from './neve.js'
 
 const g = 9.81, RAD = Math.PI / 180
@@ -48,7 +50,7 @@ export class DiscesaLibera extends Discesa {
     const p = M.piste.vicina(this.x, this.z, this.dove), piano = 1 / Math.hypot(1, G)
     neveSotto(this, M, p, dt, C.galla ?? GALLA.sci) // src/neve.js
     // La sciancratura vorrebbe questa curva; la neve ne regge solo un po': oltre, gli sci scappano di lato e raschiano.
-    const vuole = presa * tiene * this.v / raggio * (1 - 0.22 * this.fresca), regge = tenutaNeve(this, e, piano) * (1 - vibra(C, this.v)) / Math.max(3, this.v)
+    const vuole = presa * tiene * this.v / raggio * (1 - 0.22 * this.fresca), regge = tenutaNeve(this, e, piano) * (1 - vibra(C, this.v)) * presaRimasta(this) / Math.max(3, this.v)
     if (!this.aria && vuole > regge) this.sbando = Math.max(this.sbando, Math.min(0.85, (1 - regge / vuole) * 1.6))
     this.giro = lato * Math.min(vuole, regge) * (this.aria ? 0.15 : 1)
     this.rotta += this.giro * dt
@@ -89,7 +91,7 @@ export class DiscesaLibera extends Discesa {
     }
     M.barriere?.ferma(this, x0, z0, dt, massima) // reti, guardrail, staccionate: src/barriere.js
     this.s = -this.z; this.max = Math.max(this.max, this.v); this.ripido = Math.max(0, Math.atan(G) / RAD)
-    this.verticale(dt, piega)
+    M.gobbe?.sotto(this, dt); sulleGobbe(this, piega, dt); controllo(this, piega, dt, cadi); this.verticale(dt, piega)
     this.piega = Math.atan(this.v * Math.abs(this.giro) / g) / RAD * lato
   }
 }

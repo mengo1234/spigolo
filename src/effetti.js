@@ -1,5 +1,6 @@
 // Quello che gli sci fanno alla neve: ventaglio dalla lamina in curva, muro di neve in frenata, sbuffo allo
 // stacco e botto all'atterraggio, nuvola pesante nella fresca, polvere nelle cadute. E le tracce che restano.
+import { neveGobbe } from './gobbe-fisica.js'
 import { limita } from './corpo.js'
 import { Spruzzi, GRANELLO, NUVOLA } from './spruzzi.js'
 import { Tracce } from './tracce.js'
@@ -101,6 +102,7 @@ export class Effetti {
     const Z = this.zolle, T = d.tonfo, v = d.v, fr = d.fresca ?? 0, corsa = d.corsa ?? d.rotta, cx = Math.sin(corsa), cz = -Math.cos(corsa), gelo = d.gelo ?? 0
     if (d.caduta && !this.giu) { const k = limita(v / 15, 0.12, 0.8); d.scossa = Math.max(d.scossa ?? 0, k); this.rami(p, 4 + 4 * k, k) } // il botto di chi cade scuote la vista e gli alberi vicini
     if (T?.nuovo) { T.nuovo = false; this.tonfo(T, p, cx, cz, v) }
+    neveGobbe(this, d, p, dt) // i fianchi e le cime della pista rovinata
     if (T && T.soffice > 0.3 && !d.caduta) { // mentre ci si tira fuori la farina scivola giù dal corpo
       const u = limita((T.t - T.giu - T.fermo) / T.su, 0, 1), k = T.t > T.giu ? T.soffice * Math.min(1, T.fondo) * (1 - u) : 0
       for (let i = quante(80 * k, dt); i > 0; i--) { const a = Math.random() * 6.283, r = tra(0.15, 0.5); this.sp.lancia(p.x + Math.cos(a) * r, p.y + tra(0.3, 1.1), p.z + Math.sin(a) * r, cx * v * 0.75 + Math.cos(a) * 0.8, tra(0.2, 1.4), cz * v * 0.75 + Math.sin(a) * 0.8, tra(0.025, 0.06), GRANELLO, p.y) }

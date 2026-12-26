@@ -106,6 +106,18 @@ export class AltriSciatori {
         }
       }
     })
+    this.motivi()
+  }
+
+  /** Perché ci si ferma proprio lì: l'incrocio, la cima del muro, la fine del ripido, l'arrivo dell'impianto, il rifugio. Contano più di un bordo qualsiasi. */
+  motivi() {
+    const G = new Map(), chiave = (x, z) => Math.floor(x / 24) * 8192 + Math.floor(z / 24); this.percorsi.forEach((q, i) => { for (let s = 0; s < q.lunga; s += 8) { const [x, z] = q.p(s), k = chiave(x, z); if (!G.has(k)) G.set(k, []); G.get(k).push([x, z, i]) } })
+    const presso = (L, k, x, z, r) => L.some((q) => q[k] && Math.hypot(q[k][0] - x, q[k][1] - z) < r)
+    for (const P of this.posti) {
+      const q = this.percorsi[P.q], h = (s) => { const [x, z] = q.p(Math.min(q.lunga, Math.max(0, s))); return this.altezza(x, z) }, giu = (h(P.s + 8) - h(P.s + 48)) / 40, su = (h(P.s - 48) - h(P.s - 8)) / 40
+      let incrocio = false; for (let i = -1; i <= 1 && !incrocio; i++) for (let j = -1; j <= 1; j++) if (G.get(chiave(P.x + i * 24, P.z + j * 24))?.some(([x, z, k]) => k !== P.q && Math.hypot(x - P.x, z - P.z) < 30)) { incrocio = true; break }
+      P.perche = incrocio ? 'incrocio' : giu > 0.27 && giu > su + 0.04 ? 'muro' : su > 0.27 && su > giu + 0.06 ? 'fondo' : presso(this.impianti, 'monte', P.x, P.z, 130) ? 'arrivo' : presso(this.rifugi, 'p', P.x, P.z, 100) ? 'rifugio' : 'bordo'
+    }
   }
 
   crea() { while (this.manca()) ; this.corpi.scalda(this.lista.map((n) => [n.i, this.F.corporatura(n.i, n.taglia)])).catch((e) => console.warn('[corpi in pista]', e)) }
@@ -257,7 +269,7 @@ export class AltriSciatori {
   /** Che cosa c'è attorno, per chi ne parla. */
   attorno(n) {
     const vicino = (L, k, r) => L.some((q) => Math.hypot(q[k][0] - n.x, q[k][1] - n.z) < r); let coda = false; for (const i of this.impianti) if (Math.hypot(i.valle[0] - n.x, i.valle[1] - n.z) < 130 && i.coda) coda = true
-    return { rifugio: vicino(this.rifugi, 'p', 130), impianto: vicino(this.impianti, 'valle', 150), coda, nera: n.q?.c === 'nera', forte: this.t - this.forte < 7, botta: this.t - this.botta < 14, spari: this.t - this.spari < 70 && this.t - this.spari > 9 }
+    return { perche: n.posto?.perche, rifugio: vicino(this.rifugi, 'p', 130), impianto: vicino(this.impianti, 'valle', 150), coda, nera: n.q?.c === 'nera', forte: this.t - this.forte < 7, botta: this.t - this.botta < 14, spari: this.t - this.spari < 70 && this.t - this.spari > 9 }
   }
   /** Qualcosa di brutto: una valanga fa scappare tutti verso valle, la scuola accosta. Agli spari pensa panico.js. */
   paura(e) {

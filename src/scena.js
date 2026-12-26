@@ -233,10 +233,11 @@ export class Scena {
     const fx = Math.sin(this.yaw), fz = -Math.cos(this.yaw), die = (this.verticale ? 5.6 : 4.9) - 0.6 * p.uovo - 0.45 * liscio(8, 23, d.v), alt = (this.verticale ? 2.3 : 1.9) - 0.22 * p.uovo - 0.28 * liscio(8, 23, d.v) /* a uovo e in velocità la camera si abbassa con te */
     const avanti = (M.altezza(x + fx * 14, z + fz * 14) - suolo) / 14
     this.pendio = this.salta || this.pendio === undefined ? avanti : this.pendio + (avanti - this.pendio) * (1 - Math.exp(-dt * 2.2))
+    const piano = quota - 0.8 * (d.onda?.h ?? 0) // la camera viaggia sul piano della pista: è l'omino che sale sulla gobba e scende nella conca
     this.allarga(dt, d.v + (d.turbo ?? 0) * 12) // la spinta delle pedane allarga il mondo
     const giu = this.molleggia(dt)
     const px = x - fx * die, pz = z - fz * die, m = limita(this.pendio, -0.6, 0.35)
-    const pos = V(px, Math.max(quota - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira = V(x + fx * 5, quota + 5 * m + (this.verticale ? 0.75 : 1.05), z + fz * 5)
+    const pos = V(px, Math.max(piano - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira = V(x + fx * 5, piano + 5 * m + (this.verticale ? 0.75 : 1.05), z + fz * 5)
     gira(this, dt, pos, mira, x, z) // appena scesi dalla seggiovia
     this.giro.stacco?.inquadra?.(this, pos, mira) // gli attacchi da vicino: src/sgancio.js
     d.regia?.(pos, mira) // valanga e botti spostano la camera (giochi.js)
@@ -284,7 +285,7 @@ export class Scena {
   molleggia(dt) { this.giuV += (-140 * this.giu - 15 * this.giuV) * dt; this.giu += this.giuV * dt; const T = this.d?.tonfo; this.trema = 0; if (!T) return this.giu; const [y, t] = cameraA(T, T.t); this.trema = t; return this.giu - y } // src/atterraggio.js
   /** Il fondo che passa sotto gli sci arriva alla camera: poco sul battuto, di più se raschi o sei nella fresca. */
   scuoti(d, giu) {
-    const q = d.aria || d.caduta ? 0 : liscio(8, 24, d.v) * (0.011 + 0.022 * (d.sbando ?? 0) + 0.02 * Math.abs(d.derapata ?? 0) + 0.012 * (d.fresca ?? 0)) + (this.trema ?? 0), t = this.t, p = this.c.position
+    const q = d.aria || d.caduta ? 0 : liscio(8, 24, d.v) * (0.011 + 0.022 * (d.sbando ?? 0) + 0.02 * Math.abs(d.derapata ?? 0) + 0.012 * (d.fresca ?? 0) + 0.045 * Math.min(1, d.perde ?? 0)) + (this.trema ?? 0), t = this.t, p = this.c.position
     p.y += giu + q * (0.6 * Math.sin(t * 71) + 0.4 * Math.sin(t * 43 + 1.7)); p.x += q * 0.6 * Math.sin(t * 57 + 0.6); p.z += q * 0.6 * Math.sin(t * 49 + 2.2)
   }
 

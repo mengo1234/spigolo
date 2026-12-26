@@ -46,6 +46,7 @@ export async function prova(minuti = 1.5, seme = 11) {
   senzaForme(A)
   const o = { minuti: 0, gente: 0, massimo: 0, scontri: 0, vicini: 0, blocchi: 0, inMezzo: 0, compare: 0, sparisce: 0, vuoto: 0, muro: 0, passaggio: 1e9, urti: 0, ms: 0, msMax: 0, fuori: 0, rotti: 0, fila: [], traccia: [], classi: 0, bande: 0, soste: 0, cadute: 0, terra: { scene: 0, insieme: 0, aiutati: 0, toboga: 0, bimbi: 0, durata: 0 }, ronda: { minuti: 0, soste: 0 }, quali: {} }, dt = 1 / +(process.env.FPS ?? 60)
   const vie = ['Saxner II', 'Kalcher Alm III', 'Enzian I', 'Blosegg', 'Rinneralm II', 'Rinneralm Profi', 'Collegamento Jaufen-Ratschings'].map((n) => A.percorsi.find((q, i) => percorsi[i].nome === n)).filter(Boolean)
+  const ATTESE = {}
   let N = 0, T = 0, campioni = 0
   for (const via of vie) {
     let s = 20; const d = { v: 7.5, a: false, caduta: false }, prima = new Map(), dentro = new Map(), lento = new Map(); let visti = 0
@@ -57,6 +58,7 @@ export async function prova(minuti = 1.5, seme = 11) {
         const L = A.soccorsi.lista; o.terra.insieme = Math.max(o.terra.insieme, L.length); for (const S of L) { if (!S.contata) { S.contata = true; o.terra.scene++; if (S.t < 5) o.terra.cadutiOra = (o.terra.cadutiOra ?? 0) + 1; if (S.ferito.bimbo) o.terra.bimbi++ } if (S.aiuto && !S.contato) { S.contato = true; o.terra.aiutati++ } if (S.squadra && S.squadra.stato === 'giu' && !S.sceso) { S.sceso = true; o.terra.toboga++ } o.terra.durata = Math.max(o.terra.durata, S.t | 0) }
         const P = A.pattuglia.due.filter((n) => n.vivo); if (P.length) o.ronda.minuti += dt / 60; if (P[0]?.stato === 'fermo' && !P[0].contata) { P[0].contata = true; o.ronda.soste++ } if (P[0]?.stato === 'scia') P[0].contata = false
       }
+      if (N % 30 === 0) for (const g of A.compagnie?.lista ?? []) if (g.stato === 'sosta' && g.posto && !g.segnata) { g.segnata = true; ATTESE[g.posto.perche] = (ATTESE[g.posto.perche] ?? 0) + 1 } else if (g.stato !== 'sosta') g.segnata = false
       const V = A.lista.filter((n) => n.vivo); o.gente += V.length; o.massimo = Math.max(o.massimo, V.length)
       if (t > 1.5) for (const n of A.lista) { const q = prima.get(n); if (!q) continue // apparizioni e sparizioni
         const g = n.g.position, salto = Math.hypot(g.x - q.gx, g.z - q.gz) > 3; if (n.vivo && (!q.vivo || salto) && inVista(d, n.x, n.z)) { o.compare++; (o.quali.compare ??= []).push([n.ruolo, n.stato, Math.hypot(n.x - d.x, n.z - d.z) | 0]) } if (q.vivo && (!n.vivo || salto) && inVista(d, q.x, q.z)) { o.sparisce++; (o.quali.sparisce ??= []).push([n.ruolo, q.st, Math.hypot(q.x - d.x, q.z - d.z) | 0]) } }
@@ -94,6 +96,7 @@ export async function prova(minuti = 1.5, seme = 11) {
   const q = (L, k) => { const S = [...L].sort((a, b) => a - b); return S.length ? +S[Math.floor((S.length - 1) * k)].toFixed(2) : null }
   o.davanti = +(o.davanti / o.nDavanti).toFixed(1); o.aPortata = +(o.aPortata / o.nDavanti).toFixed(1); delete o.nDavanti; for (const k in o.quali.davanti) { const z = o.quali.davanti[k]; o.quali.davanti[k] = +(z[0] / z[1]).toFixed(1) }
   o.minuti = +(N / 3600).toFixed(1); o.gente = Math.round(o.gente / N); o.ms = +(T / N).toFixed(3); o.msMax = +o.msMax.toFixed(1); o.classi = +(o.classi / campioni).toFixed(1); o.bande = +(o.bande / campioni).toFixed(1); o.vuoto = Math.round(100 * o.vuoto / campioni); o.passaggio = +o.passaggio.toFixed(1)
+  o.posti = A.posti.reduce((c, p) => ((c[p.perche] = (c[p.perche] ?? 0) + 1), c), {}); o.attese = ATTESE; // dove ci si può fermare, e dove si fermano davvero i gruppi
   o.fila = { min: q(o.fila, 0), mezzo: q(o.fila, 0.5), max95: q(o.fila, 0.95), max: q(o.fila, 1) }; o.traccia = { mezzo: q(o.traccia, 0.5), max95: q(o.traccia, 0.95) }
   return o
 }

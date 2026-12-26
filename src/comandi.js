@@ -223,6 +223,7 @@ export class Comandi {
     const p = this.pad()?.vibrationActuator, colpo = (f, l, ms) => { if (this.tipo === 'tocco') navigator.vibrate?.(ms * 0.35 * f | 0); else if (this.tipo !== 'tasti') p?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: f, weakMagnitude: l }).catch?.(() => {}) }
     const T = d.tonfo, ora = performance.now()
     if (d.caduta && !this.eraGiu) { const k = Math.min(1, 0.35 + (d.caduta.v0 ?? 8) / 16); colpo(k, 0.8 * k, 200 + 260 * k) } else if (T && T !== this.tonfo) { const k = Math.min(1, T.vn / 9), m = T.soffice; colpo((0.35 + 0.65 * k) * (1 - 0.65 * m), 0.25 + 0.4 * m * k, 110 + 60 * k + 420 * m * Math.min(1, T.fondo)) } // in pista secco e corto, nella farina sordo e lungo
+    else if (d.perde > 0.3 && !d.aria && !d.caduta && ora > (this.trema ?? 0)) { this.trema = ora + 90; const k = Math.min(1, d.perde); colpo(0.25 * k, 0.6 * k, 100) } // gli sci scappano
     else if (d.rombo > 0.08 && ora > (this.trema ?? 0)) { this.trema = ora + 170; colpo(Math.min(1, d.rombo) ** 1.5, 0.35 * d.rombo, 190) } // la valanga alle spalle: cresce
     else if (!d.aria && !T && this.vola > 0.3) colpo(Math.min(1, 0.25 + this.vola * 0.5), 0.3, 160)
     else if (!d.aria && !d.caduta && d.v > 4 && (d.sbando ?? 0) > 0.35 && performance.now() > (this.grattaDopo ?? 0) && this.tipo !== 'tocco') { this.grattaDopo = performance.now() + 110; colpo(0.05 + 0.12 * d.sbando, 0.15 + 0.35 * d.sbando, 120) }

@@ -37,15 +37,15 @@ export class Tracce {
     this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 2; scena.add(this.mesh)
   }
 
-  /** La quota della neve com'è disegnata (la maglia vicina ha un punto ogni 2,5 m), così il solco non affonda e non galleggia. */
+  /** La quota della neve com'è disegnata (la maglia vicina ha un punto ogni 1,25 m), così il solco non affonda e non galleggia. */
   quota(x, z) { return this.pendio(x, z) + (this.mondo.mossa?.quanto(x, z) ?? 0) }
   /** Lo stesso, senza la neve spostata (neve-mossa.js). */
   pendio(x, z) {
     const M = this.mondo; if (!M.piste) return M.altezza(x, z)
-    const L = 2.5, u = (x - M.min[0]) / L, v = (z - M.min[1]) / L, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j
+    const L = 1.25, u = (x - M.min[0]) / L, v = (z - M.min[1]) / L, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j
     const h = (I, J) => { const k = I * 65536 + J; let q = this.quote.get(k); if (q === undefined) { if (this.quote.size > 4000) this.quote.clear(); const X = M.min[0] + I * L, Z = M.min[1] + J * L; q = M.grezza(X, Z) + M.cunette(X, Z, M.piste.vicina(X, Z, this._p ??= {}).margine); this.quote.set(k, q) } return q }
     const K = this.casella ??= [NaN, 0, 0, 0, 0, 0]; if (K[0] !== i || K[1] !== j) { K[2] = h(i, j); K[3] = h(i + 1, j); K[4] = h(i, j + 1); K[5] = h(i + 1, j + 1); K[0] = i; K[1] = j } // quasi sempre si chiede ancora lo stesso quadretto
-    return a + b < 1 ? K[2] * (1 - a - b) + K[3] * a + K[4] * b : K[5] * (a + b - 1) + K[4] * (1 - a) + K[3] * (1 - b)
+    const su = M.gobbe?.alza(x, z) ?? 0; return su + (a + b < 1 ? K[2] * (1 - a - b) + K[3] * a + K[4] * b : K[5] * (a + b - 1) + K[4] * (1 - a) + K[3] * (1 - b))
   }
 
   /** Quanti pezzi di traccia restano, secondo il livello di qualità (fino al posto riservato). */

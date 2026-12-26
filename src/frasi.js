@@ -141,6 +141,26 @@ export const NOTIZIE = [
   [(c) => c.forte, 'Hai visto a quanto andava?', 'Prima o poi prende qualcuno.'], [(c) => c.forte, 'Ma chi è quello?', 'Non lo so. Sta’ sul bordo.'],
   [(c) => c.botta, 'Hai visto che botta?', 'Sì. Però si muove.'], [(c) => c.botta, 'Andiamo a vedere?', 'Aspetta. Si sta rialzando.'],
 ]
+/** Quello che si dice proprio in quel punto della pista. a = amici, c = coppia, f = famiglia. */
+export const POSTI = {
+  incrocio: [
+    ['ac', 'Destra o sinistra?', 'Sinistra. A destra si finisce in fila.'], ['a', 'Marco dov’è?', 'Ha preso l’altra. Sempre così.', 'Gli scrivo.'], ['a', 'Ci siamo tutti?', 'Ne manca uno.', 'Aspettiamo due minuti.'], ['c', 'Eravamo già passati di qui?', 'Stamattina. Dall’altra parte.'],
+    ['f', 'All’incrocio ci si ferma. Sempre.', 'Lo so. Mi sono fermato.'], ['ac', 'Quale porta alla seggiovia?', 'Tutte e due. Questa è più larga.'], ['f', 'Da che parte si va?', 'Dietro a me. Non superarmi.'],
+  ],
+  muro: [
+    ['a', 'Da qui sembra più ripido.', 'È uguale a ieri.', 'Ieri sono caduto.'], ['a', 'Vai prima tu?', 'No, no. Prego.'], ['a', 'Chi arriva ultimo paga.', 'Allora parto adesso.'], ['c', 'Non c’è un’altra strada?', 'C’è. Ma allunga di mezz’ora.'], ['c', 'Lo faccio a pezzi, va bene?', 'Va bene. Ti aspetto sotto.'],
+    ['f', 'Curve larghe. Come dal maestro.', 'E se prendo velocità?', 'Giri verso monte e ti fermi.'], ['ac', 'È tutto gobbe.', 'Sta’ sul lato. Lì è più liscio.'],
+  ],
+  fondo: [
+    ['a', 'Mi bruciano le gambe.', 'Siamo a metà.'], ['a', 'Hai visto che volo ha fatto?', 'Lo sci è arrivato prima di lui.'], ['c', 'Ce l’hai fatta.', 'Non guardavo giù.'], ['c', 'Tutto bene?', 'Sì. Un minuto e riparto.'], ['f', 'Bravo. Senza cadere.', 'Una volta sola.', 'Quella non vale.'], ['ac', 'Rifacciamo?', 'Prima respiro.'],
+  ],
+  arrivo: [
+    ['ac', 'Che freddo, lassù.', 'Al sole si sta meglio.'], ['a', 'Da dove cominciamo?', 'Dalla rossa. Poi si vede.'], ['c', 'Facciamo una foto?', 'Dopo. Ho il casco storto.'], ['f', 'Guanti. Occhiali. Casco.', 'Ce li ho tutti.', 'Lo skipass?'], ['ac', 'Aspetta, allaccio gli scarponi.', 'Fai con calma.'],
+  ],
+  rifugio: [
+    ['ac', 'C’è un tavolo libero?', 'Dentro no. Fuori due.'], ['a', 'Un bombardino e riparto.', 'L’hai detto anche prima.'], ['f', 'Posso avere la cioccolata?', 'Dopo la prossima discesa.'], ['c', 'Entriamo cinque minuti?', 'Cinque dei tuoi o dei miei?'],
+  ],
+}
 export const SCAMBI = {
   pattuglia: [
     [mattina, 'Fondo?', 'Duro in alto. Sotto tiene.'], [pranzo, 'Dopo passiamo dal rifugio?', 'Sì. Facciamo due parole con il gestore.'], [tardi, 'Ultimo giro e poi scendiamo.', 'Sì. Prima controlliamo il bordo.'], [nevica, 'Si vede poco.', 'Stiamo sul lato dei pali.'], [(c) => c.nera, 'Qui ieri tre cadute.', 'Restiamo un attimo.'],
