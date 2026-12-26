@@ -1,0 +1,16 @@
+// Quanto pesano gli alberi vicini sulla scheda grafica: nella stessa pagina, accesi e spenti a fotogrammi alterni, col cronometro della scheda.
+// PORTE=5474,5473 node prove/peso-bosco.mjs · una pagina per volta, così le due versioni non si disturbano
+import puppeteer from 'puppeteer-core'
+const VISTE = { bosco: [-538, -500, 1.8, 60], 'albero-5m': [-445, -437, 1.7, 200], margine: [-306, -245, 1.9, 285] }
+for (const porta of (process.env.PORTE ?? '5474,5473').split(',')) {
+  const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 120000, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] })
+  try { const p = await b.newPage(); await p.setViewport({ width: 1280, height: 800 }); await p.goto(`http://127.0.0.1:${porta}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'", { timeout: 90000 })
+    await p.evaluate((n) => { const s = __s.scena; s.scegli(n); s.bloccaQualita = true; s.disegna = () => {}; document.getElementById('giretto').click() }, process.env.LIVELLO ?? 'alta'); await p.waitForFunction("document.body.dataset.schermo === 'sci' && window.__s.S?.R?.extra", { timeout: 90000, polling: 200 })
+    for (const [nome, v] of Object.entries(VISTE)) console.log(porta, nome.padEnd(10), await p.evaluate(async ([x, z, su, dir]) => {
+      const sc = __s.scena, M = sc.ap, gl = sc.r.getContext(), E = gl.getExtension('EXT_disjoint_timer_query_webgl2'); if (!E) return 'niente cronometro'
+      __s.S.fase = 'foto'; sc.passo = () => {}; if (sc.guardia) sc.guardia.spenta = true; M.prepara(x, z); await M.pronto; const c = sc.c, y = M.altezza(x, z) + su, a = dir * Math.PI / 180; c.position.set(x, y, z); c.fov = 62; c.updateProjectionMatrix(); c.lookAt(x + Math.sin(a), y, z - Math.cos(a)); c.updateMatrixWorld(); for (let i = 0; i < 12; i++) { M.aggiorna(c, { x, y, z }, 100 + i * 0.1); sc.ritrae() }
+      sc.r.shadowMap.autoUpdate = false; sc.r.shadowMap.needsUpdate = false; for (const l of [M.sole, ...(M.soli ?? [])]) if (l?.shadow) { l.shadow.autoUpdate = false; l.shadow.needsUpdate = false }
+      const L = [...M.boschi.modelli, ...(M.boschi.ricchi ?? [])], o = { si: [], no: [] }, med = (q) => q.sort((a, b) => a - b)[q.length >> 1]; let tri = {}
+      for (let i = 0; i < 32; i++) { const si = i % 2 === 0; for (const m of L) m.visible = si; const q = gl.createQuery(); gl.beginQuery(E.TIME_ELAPSED_EXT, q); sc.ritrae(); gl.endQuery(E.TIME_ELAPSED_EXT); gl.flush(); tri[si] = sc.r.info.render.triangles; const t = performance.now(); while (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE) && performance.now() - t < 1500) await new Promise((r) => setTimeout(r, 2)); if (i > 3 && !gl.getParameter(E.GPU_DISJOINT_EXT)) o[si ? 'si' : 'no'].push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6); gl.deleteQuery(q) }
+      for (const m of L) m.visible = true; const s = med(o.si), n = med(o.no); return `con ${s.toFixed(1)} ms, senza ${n.toFixed(1)} ms, alberi vicini ${(s - n).toFixed(1)} ms (minimi ${o.si[0].toFixed(1)}/${o.no[0].toFixed(1)}) · ${(tri[true] / 1e6).toFixed(2)}/${(tri[false] / 1e6).toFixed(2)} M` }, v))
+  } catch (e) { console.log(porta, 'NO', e.message) } await b.close() }
