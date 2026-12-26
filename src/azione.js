@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { Armi, ARMI, protetto } from './armi.js'
 import { Granate, LANCI } from './granate.js'
 import { Sangue } from './sangue.js'
+import { SangueMio } from './male-scena.js'
 import { SuoniAzione } from './armi-suoni.js'
 import { Panico } from './panico.js'
 import { CorpiVeri } from './corpo-vero.js'
@@ -97,6 +98,7 @@ export class Azione {
   passo(S, dt, A) {
     const d = S.d, vale = this.puo(S); this.S = S; this.A = A; this.t += dt; if (A.suono?.c && this.suoni.s !== A.suono) this.suoni.s = A.suono
     if (vale !== this.vale) { this.vale = vale; if (!vale) this.sospendi(S) }
+    if (this.scena?.tu && d) (this.mio ??= new SangueMio(this.sangue)).passo(d, this.scena.tu, (x, z) => this.M.altezza(x, z), dt) // il male delle cadute e di ferisci(): male.js, male-scena.js
     this.sangue.passo(dt); if (!vale || !this.scena) { this.panico.passo(S, dt, 0); if (this.gare.attiva || this.gare.griglia) this.carabinieri.fermo(); return }
     // i gesti del corpo diventano gli stessi comandi del joystick
     if (this.gestiAccesi && S.m?.braccia && this.armi.arma && !this.giochi.cubi.ho?.gesto) for (const c of this.fucile.leggi(S.m)) { if (c.che === 'mira') { if (c.giu !== this.miraCorpo || c.giu) vivo.manda('comando', c); this.miraCorpo = c.giu } else vivo.manda('comando', c) }

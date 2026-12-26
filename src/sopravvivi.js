@@ -12,6 +12,7 @@ import { Locanda, DISEGNI } from './locanda.js'
 import { Finale } from './finale.js'
 import { Scelta } from './scelta-corpo.js'
 import { SuoniGioco } from './suoni-gioco.js'
+import { soffri } from './male.js'
 import { cadi, PERCHE } from './caduta.js'
 import { NUVOLA } from './spruzzi.js'
 
@@ -65,7 +66,7 @@ class Vita {
     this.accesa = !(S.demo || S.passi || gara || storia); const fuori = !!X.giochi.percorsi.attiva; document.body.classList.toggle('senzaVita', !this.accesa); d.ritocca ??= (p, q) => this.posa(p, q); d.ripresa ??= (a, b) => this.ripresa(a, b)
     if (!this.accesa) { this.via(); d.rollio = 0; S.fermati = d.scena = false; return }
     if (!locanda.attiva) for (const p of this.posti) if (!p.sodo && banco.verifica(p) && X.guida.chiave === 'rifugio') X.guida.chiave = null // il banco si è spostato: la freccia lo segue
-    if (finale.attivo) finale.passo(dt); else if (locanda.attiva) { fiato.v.ebbro = Math.max(0, fiato.v.ebbro - dt / 260); fiato.fase += dt * 0.25; locanda.passo(dt, S.m) } else if (this.aperto.attiva) { d.trattieni = true; fiato.fase += dt * 0.3; this.aperto.passo(dt, S.m); if (d.caduta || sal) this.aperto.chiudi() } else this.scia(dt, d, { sal, fuori })
+    if (finale.attivo) finale.passo(dt); else if (locanda.attiva) { fiato.v.ebbro = Math.max(0, fiato.v.ebbro - dt / 260); fiato.fase += dt * 0.25; soffri(d, dt, 14); locanda.passo(dt, S.m) } else if (this.aperto.attiva) { d.trattieni = true; fiato.fase += dt * 0.3; this.aperto.passo(dt, S.m); if (d.caduta || sal) this.aperto.chiudi() } else this.scia(dt, d, { sal, fuori })
     S.fermati = d.scena = locanda.attiva || finale.attivo || this.aperto.attiva // d.scena: niente salti con le levette, il tasto dice «sì»
     banco.passo(dt, d.x, d.z, { segno: !S.fermati && !sal, stanco: fiato.stanco }); this.guarda(dt)
     d.rollio = S.fermati || sal ? 0 : fiato.giri * (0.085 * Math.sin(fiato.t * 0.9) + 0.03 * Math.sin(fiato.t * 2.1)); this.sbircia(dt, sal)
@@ -125,7 +126,7 @@ class Vita {
     const f = this.fiato, N = this.nome, e = Math.round(f.energia * 50) / 50, q = this.zaino.quanti, serve = q > 0 && f.energia < 0.35 && !this.zaino.ora
     if (N.e !== e) { N.e = e; this.barra.querySelector('i').style.transform = `scaleX(${e})`; this.barra.setAttribute('aria-valuenow', Math.round(e * 100)) } if (N.l !== f.livello) { N.l = f.livello; this.barra.className = `vita ${f.livello}` }
     if (N.q !== q || N.s !== serve) { N.q = q; N.s = serve; this.sacca.lastElementChild.textContent = q; this.sacca.className = `sacca${q ? '' : ' vuota'}${serve ? ' serve' : ''}`; this.sacca.title = `${q} di ${POSTI}` }
-    const o = this.finale.attivo || this.locanda.attiva || this.aperto.attiva ? 0 : Math.round(Math.max(0, (0.16 - f.energia) / 0.16) * (0.75 + 0.25 * Math.sin(f.fase * 6.283)) * 40) / 40; if (N.o !== o) { N.o = o; this.ombra.style.opacity = o }
+    const o = this.finale.attivo || this.locanda.attiva || this.aperto.attiva ? 0 : Math.round(Math.max(0, (0.16 - f.energia) / 0.16, 0.8 * (f.affanno ?? 0) ** 1.5) * (0.75 + 0.25 * Math.sin(f.fase * 6.283)) * 40) / 40; if (N.o !== o) { N.o = o; this.ombra.style.opacity = o }
   }
   via() { this.aperto.chiudi(true); this.locanda.sgombra(); this.finale.chiudi(); this.zaino.lascia(); if (this.nome.o) { this.nome.o = 0; this.ombra.style.opacity = 0 } if (this.banco.segno) this.banco.segno.visible = false }
 }
