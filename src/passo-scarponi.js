@@ -120,7 +120,7 @@ export function passoScarponi(F, pedone, o, appoggio, legno = !!pedone.dentro) {
     // verso il nuovo appoggio. Restano istantanei il carico e la guida.
     const prec = ritorno.piedi[i]
     if (w < 1 && dt > 0 && dt < .12 && prec.angolo!=null) {
-      const gira = (2.7+7*w)*dt, sale = (.55+fondo*5+2*w)*dt
+      const gira = (2.7+7*w)*dt, sale = (.46+2.2*fondo+2.7*w)*dt
       angolo = limita(angolo, prec.angolo-gira, prec.angolo+gira)
       if (!f.giu || f.su > 0) alza = limita(alza, prec.alza-sale, prec.alza+sale)
     }

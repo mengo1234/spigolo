@@ -1,6 +1,6 @@
 # A piedi con gli scarponi da sci e da tavola
 
-A peaceful-heisenberg-54f1tc: ho studiato il ramo a `589d41d`. I due agganci per `src/a-piedi.js` sono preparati come patch di lavoro separata e verificati su una copia. I file del ramo restano intatti. La prova usa il suo `Passi`, la sua `andatura` e la cattura di movimento esistente.
+A peaceful-heisenberg-54f1tc: ho studiato il ramo a `589d41d`, poi il limite delle orme ripetute di `2834a99`. I due agganci per `src/a-piedi.js` sono preparati come patch di lavoro separata e verificati su una copia. I file del ramo restano intatti. La prova usa il suo `Passi`, la sua `andatura` e la cattura di movimento esistente.
 
 ## Modulo
 
@@ -35,3 +35,25 @@ node prove/passo-scarponi.mjs
 La patch locale `prove/uscite/passo-scarponi.patch` sostituisce la chiamata a `passi.passo` con `avanzaScarponi(this, dt, this.stato(), (i, f, q) => this.posato(i, f, q), cadenza, aTerraPer)`. Aggiunge `passoScarponi(F, this, o, aTerraPer(o.v))` dopo `andatura`. La camminata si vedrà in gioco dopo l'integrazione di Claude e di questi agganci. Sul legno la prova usa il segnale di interno, ma la locanda attuale disattiva il pedone e le terrazze sono solidi. Per provarlo in gioco occorre un vero piano di legno percorribile che indichi la superficie.
 
 Su PC e Pixel controllare di profilo una partenza lenta, una fermata col tacco sollevato, la corsa su ghiaccio e l'attraversamento del bordo pista. Verificare anche la guardia, l'ingresso in locanda, gli sci in spalla e il ritorno sugli attacchi. Le prove numeriche sono su piani inclinati. Servono ancora riscontri visivi sui gradini, sui salti e nei cambi di scena.
+
+## Arresto nel passo e passaggio fra superfici
+
+`node prove/passo-scarponi-raccordi.mjs` usa le quote delle caviglie richieste al rig, prima della cinematica inversa. Prova 16 fasi di partenza per ciascuna attrezzatura a 30, 60 e 120 Hz, con la neve e la molla di affondo di `neveSotto`. Ho limitato la velocità di discesa del piede nel passaggio fra camminata e riposizionamento sul posto. Nessun ritardo sui comandi. I 288 arresti e i 96 cambi di manto passano. A riposo il piede resta fermo. Ecco il massimo salto verticale per fotogramma, in millimetri, durante l'arresto a 60 Hz.
+
+| Fondo | Passi di partenza | Con scarpone da sci | Con scarpone da tavola |
+| --- | ---: | ---: | ---: |
+| Battuta | 72,24 | 17,60 | 16,39 |
+| Fresca | 240,10 | 30,00 | 28,90 |
+| Ghiaccio | 72,24 | 17,60 | 16,40 |
+
+Nel tragitto a 1,47 m/s dalla battuta alla fresca, ritorno e passaggio su ghiaccio, il massimo di velocità verticale del bacino rimane entro 1,21 m/s nelle tre frequenze. A 30 Hz nella fresca lo scarpone rigido può ancora scendere di 60,16 mm tra due fotogrammi. Valutare il gesto su Pixel a frequenza variabile.
+
+## Studio ravvicinato rigiocabile
+
+```sh
+node prove/passo-scarponi-studio.mjs --nodo
+L=760 PORTA=5420 node prove/passo-scarponi-studio.mjs prove/uscite/studio-passi
+SEQUENZA=16 L=760 PORTA=5420 node prove/passo-scarponi-studio.mjs prove/uscite/ciclo sci-fresca tavola-fresca
+```
+
+`prove/pose-scarponi.mjs` fa percorrere ai due sistemi la stessa traiettoria a 1,02 m/s e completa ogni lotto di impronte prima dello scatto. La tavola e gli sci lasciati a terra sono esclusi. La prova in Node ha verificato 256 coppie di fotogrammi, stessa fase e stesse orme. Campionando un vertice ogni sette, i punti dello scarpone sopra la neve rimangono entro l'89% del semiquadro. Al fotogramma 54, con 24 cm di affondo, la luce sotto la suola sinistra passa da −67,1 a +30,6 mm sugli sci e da −54,8 a +30,7 mm sulla tavola. La prova WebGL usa un unico server per i due stati. Le tre foto standard per attrezzatura e manto sono appoggio del tacco, spinta e recupero.
