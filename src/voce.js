@@ -126,6 +126,9 @@ export class Voce {
   di(testo, o = {}) {
     if (!testo || (!this.accesa && !o.prova)) return Promise.resolve()
     const banco = chiaveBanco(testo, this.locanda?.(), incise.frasi)
+    // Il banco aspetta la traccia anche se il primo ordine arriva a cache fredda.
+    // Una battuta interrotta non deve far ripartire il movimento a tempo stimato.
+    if (banco && o.detto) o.detto.attendiAudio = true
     const priorita = o.priorita ?? (urgenza.test(testo) ? 5 : scuola.has(testo) ? 4 : o.forza === false ? 1 : 3)
     return new Promise(fine => {
       const q = { testo, banco, o, priorita, fine, scade: performance.now() + (priorita === 1 ? 1800 : 4500) }
@@ -164,6 +167,7 @@ export class Voce {
         }
       } catch { /* Il dispositivo ha perso il contesto audio. */ }
     }
+    if (q.banco && q.o.detto) q.o.detto.attendiAudio = false
     if (!this.s) return this.fatto(q)
     const { ritmo = 1.02, tono = 1.08, timbro = null, lingua = 'it' } = q.o
     this.scegli()

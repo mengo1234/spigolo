@@ -53,10 +53,10 @@ const dette = [], partite = []
 globalThis.speechSynthesis = { speak(u) { dette.push(u) }, cancel(){}, getVoices(){return []} }
 globalThis.SpeechSynthesisUtterance = class { constructor(t){this.text=t} }
 const parametro = () => ({ value:1, cancelScheduledValues(){}, setTargetAtTime(v){this.value=v} })
-const nodo = () => ({ connect(n) { return n }, disconnect(){}, gain:parametro(), pan:parametro(), frequency:parametro(), playbackRate:parametro() })
+const nodo = () => ({ connect(n) { return n }, disconnect(){}, Q:parametro(), delayTime:parametro(), gain:parametro(), pan:parametro(), frequency:parametro(), playbackRate:parametro() })
 const c = {
   currentTime: 0, state:'running',
-  createGain:nodo, createBiquadFilter:nodo, createStereoPanner:nodo,
+  createDelay:nodo, createGain:nodo, createBiquadFilter:nodo, createStereoPanner:nodo,
   createBufferSource:() => ({...nodo(), start(t,da,durata){ this.t = t; this.da = da; this.durata = durata; partite.push(this) }, stop(){this.fermata=true} }),
   decodeAudioData:async b => {assert.ok(b.byteLength); return b},
 }
@@ -256,3 +256,39 @@ new SuoniAzione({}).manette()
 fineEventi()
 assert.equal(ordini.length,6)
 ok('Una sola radio al cambio di livello, manette sincronizzate e brindisi')
+
+const { Oste } = await import('../src/oste.js')
+const { Locanda } = await import('../src/locanda.js')
+const { B } = await import('../src/movimenti.js')
+const oste = Object.create(Oste.prototype)
+const l = Object.assign(Object.create(Locanda.prototype), { attiva:true, posto:posti[2], banco:{posti,oste} })
+const alBanco = new Voce(suono,()=>l)
+l.A={voce:alBanco}
+const bocca = () => {
+  const corpo={T:new Float32Array(256),s:7}
+  oste.parlaOra(corpo,.4)
+  return corpo.T[B.bocca]
+}
+let pronto
+alBanco.banca.carica = () => new Promise(r=>{ pronto=r })
+l.dici('Ciao! Il solito?')
+assert.equal(bocca(),0)
+assert.equal(alBanco.ora.banco,'banco-2/benvenuto')
+const dati = new Float32Array(24000*120).fill(.15)
+alBanco.banca.pronte.set('banco-2',{sampleRate:24000,getChannelData:()=>dati})
+pronto()
+await new Promise(r=>setImmediate(r))
+assert.equal(bocca(),.75)
+dati.fill(0)
+assert.equal(bocca(),0)
+dati.fill(.15)
+oste.parole=-1
+assert.equal(bocca(),.75)
+l.dici('Torna presto!')
+assert.equal(bocca(),.75)
+alBanco.zitto()
+assert.equal(bocca(),0)
+alBanco.accesa=false
+l.dici('Ciao! Il solito?')
+assert.ok(bocca()>0)
+ok('Al banco si attende il suono, si seguono pause e interruzioni e si conserva il gesto in modalità muta')

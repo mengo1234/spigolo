@@ -57,3 +57,7 @@ A persone: preparati altri dodici scambi nei due ambienti, anche in tedesco, ten
 743 tagli fra pista, terrazza, maestro, banco, radio e missioni. In `prove/testi-voce.json` e `public/voci` arrivano Luis, Milo, Fumagalli e Rudi, i primi passi, la calibrazione e le nove lezioni. `strumenti/incidi-voci.py` varia leggermente la velocità di tre timbri. Ascoltate le prese e rifatto anche il primo saluto di Milo. Restano alcuni accenti poco locali e passaggi troppo scanditi. Da provare sul Pixel la chiarezza della guida durante la calibrazione e la rapidità di risposta a freddo.
 
 Superate build, prove voci e cache offline. Pagina di ascolto senza rete controllata a 412 × 915 in Chromium. Su 5865f7f le sette risalite intere passano, le quattordici brevi restano fuori misura per scatti o durata. Ripetere sul ramo aggiornato, che ha cambiato salita e scena. Ancora da pubblicare.
+
+## Bocca e voce al banco
+
+A mani-bar: dopo il passaggio su main ho collegato `Locanda.dici` e `Oste.parla` alla stessa battuta di `src/voce.js`. In `src/oste.js` restano il sorriso, i gesti, il servizio e il movimento stimato quando non si usa la traccia. Durante il caricamento il personaggio aspetta, nelle pause chiude la bocca e si ferma se la battuta viene interrotta. `prove/voci.mjs` usa le due classi reali e un segnale a tratti silenzioso. Da vedere da vicino nei cinque rifugi e sul Pixel quanto il ritardo degli altoparlanti cambia l'impressione di sincronia.
