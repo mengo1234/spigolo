@@ -85,3 +85,17 @@
 - **Mirino**: parte da dove guardi, la levetta lo muove a velocità, in fondo accelera, sul bersaglio rallenta (`aggancio`). Grilletti con scatto e riarmo.
 - **Mani** (`tremito.js`): due motori per neve, lamina, ghiaccio, raschiata; botte, rinculo e puntali sopra; grilletti se il pad li ha. In pausa: Sensibilità e Vibrazione.
 - Prove: `levetta.mjs` (conti), `comandi.mjs`.
+
+## Rotture, fuoco e unione di tutte le chat (sessione principale, 27/12 notte)
+- **Ogni materiale si rompe a modo suo** (`breccia.js`, `schegge.js`): mattoni sotto l'intonaco, pietre, assi a schegge, vetro a lastre e briciole, lamiera che si piega, asfalto con la terra sotto. I frammenti hanno bordi scheggiati veri.
+- **Fuoco** (`incendio.js`, `rogo.js`): attacca il legno, si allarga, annerisce; fumo denso. Dopo un botto forte la neve si scioglie fino all'erba (`scopre`).
+- **Mezzi pesanti sulla gente** (`investire.js`): solo adulti, segue l'interruttore del sangue. Bambini, allievi e maestri mai.
+- **Lo scatto alla prima esplosione** veniva dalle foto degli specchi nei vetri (`fabbrica.js`), che chiedevano programmi della scheda grafica diversi da quelli dello schermo: da 3,9 s a 0,1 s. `guardia.js` tiene d'occhio chi cambia materiale.
+- Prova: `mezzi.mjs materie g` (con `PROFILO=1` dice dove va il tempo).
+- Restano deboli: un pezzo di tavolo rotto può entrare nel pavimento di una decina di centimetri; bottiglie e lampade del bar non reagiscono.
+
+## Solchi dei mezzi, ruote del gatto e mucchi (sessione principale, 27/12 notte)
+- `solchi-mezzi.js`: motoslitta e gatto scavano canali veri (gli stessi di `solchi.js`), più fondi nella farina; `orme-mezzi.js` stampa i tasselli sul fondo. Con la fresa giù niente canali: resta il battuto.
+- Sci delle motoslitte a 0,56 m dal centro: la stessa misura in `slitte.js`, `macchine.js`, `mezzi-visti.js`, `solchi-mezzi.js`.
+- Gatto (`gatti.js`): `motrice`, `rullo` e `ruota` sono pezzi loro e girano con la strada fatta.
+- Mucchi: `briciole-mucchi.js` mette i pezzi rotti su quello che è smosso e non pressato; nello shader della neve `vD.y` da 6 a 7 dice quanto è sciolta.

@@ -35,6 +35,13 @@ export class SolchiMezzi {
     if (gatto) una(this.coppia, AFFONDA.cingoli, this.giu); else { una(this.nastro, AFFONDA.nastro, this.giu); una(this.coppia, AFFONDA.pattini, Math.min(this.giu, AFFONDA.pattini.duro + AFFONDA.pattini.fresca * soffice) * (1 + 0.35 * Math.abs(piega))) }
     return (this.ora = { fondo: this.giu, corre: (gatto ? this.coppia : this.nastro).s })
   }
+  /** I pezzi che il cingolo strappa: la motoslitta li spara indietro quando pattina, dal gatto cadono le lastre pressate fra una costola e l'altra. */
+  zolle(Z, f, dt, soffice, N, gatto) {
+    const v = Math.abs(f.v), gira = Math.min(1, f.pattina ?? 0); if (!Z || f.aria || (v < 0.5 && gira < 0.1)) return
+    const s = Math.sin(f.rotta), c = Math.cos(f.rotta), q = gatto ? 7 * liscio(0.3, 4, v) : (4 * liscio(3, 14, v) + 34 * gira + 10 * liscio(1.5, 5, Math.abs(f.lato ?? 0))) * (1 - 0.6 * soffice); let n = q * N * dt; n = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0)
+    for (let k = 0; k < n; k++) { const u = gatto ? (Math.random() < 0.5 ? -1 : 1) * 1.47 + caso(-0.55, 0.55) : caso(-0.2, 0.2), a = gatto ? -2.35 : -1.35, w = gatto ? caso(0.1, 0.6) : 1.5 + 7 * gira + caso(0, 1.5), t = Math.random()
+      Z.lancia(f.x + s * a + c * u, f.y + (gatto ? caso(0.1, 0.8) : 0.12), f.z - c * a + s * u, (f.vx ?? s * f.v) * 0.45 - s * w + caso(-0.5, 0.5), gatto ? caso(0, 0.6) : caso(0.6, 2 + 2.6 * gira), (f.vz ?? -c * f.v) * 0.45 + c * w + caso(-0.5, 0.5), (gatto ? 0.018 : 0.010) + (gatto ? 0.075 : 0.05) * t ** 3, 9) }
+  }
   /** Quello che i pattini buttano di lato: un filo basso da dritti, un ventaglio dal pattino di fuori in curva. */
   baffi(sp, f, dt, soffice, N) {
     const v = Math.abs(f.v); if (!sp || v < 1.5 || f.aria) return
