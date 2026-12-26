@@ -10,7 +10,7 @@ import { Banco, caso } from './banco.js'
 import { tipografia } from './sostanze.js'
 import { misura, occhiali, testa } from './caschi.js'
 import { colbacco, corna, tirolese } from './cappelli-festa.js'
-import { Pelle, fibra, pelo, pezzo, sbalzo, trameDa } from './copricapi.js'
+import { Pelle, ciuffo, fibra, pelo, pezzo, sbalzo, trameDa } from './copricapi.js'
 
 const PI = Math.PI, PI2 = PI * 2, lim = (x, a, b) => Math.min(b, Math.max(a, x)), sfuma = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 const lin = (c) => { const q = new THREE.Color(c); return [q.r, q.g, q.b] }
@@ -90,81 +90,231 @@ function lana(nome, C, seme) {
   m.customProgramCacheKey = () => 'lana'; return m
 }
 
-/** Fili di lana tagliati attorno a un centro: a mazzetti, schiacciati dal vento, più scuri dentro. */
-function ciuffo(peli, O, r, n, tinte, spesso) {
-  for (let i = 0; i < n; i++) {
-    const m = Math.floor(i / 5), h = 1 - 2 * (m + 0.5) / Math.ceil(n / 5), w = Math.sqrt(Math.max(0, 1 - h * h)), a = m * 2.39996, D = [w * Math.cos(a) + (caso(i, 31) - 0.5) * 0.26, h + (caso(i, 32) - 0.5) * 0.26, w * Math.sin(a) + (caso(i, 33) - 0.5) * 0.26], L = Math.hypot(...D), l = r * (0.84 + 0.24 * caso(m, 34)) * (h < -0.4 ? 0.8 : 1), z = 0.4, c = tinte[Math.floor(caso(m, 37) * tinte.length)]
-    peli.push({ p: D.map((x, k) => O[k] + x / L * l * z), d: D, l: l * (1 - z), w: spesso, c: c.map((x) => x * (0.8 + 0.2 * caso(m, 35))), giu: [0.002 * (caso(m, 36) - 0.5), -0.0035, 0.004] })
-  }
-}
-
 // ───────── I berretti di maglia
 /** Una treccia: due capi che si scavalcano ogni 8 ferri. x: −1…1 nella colonna, y: ferri. Torna quanto sporge, 0…1. */
 const treccia = (x, y) => { const f = y / 8 * PI; let h = 0; for (const s of [0, PI]) { const c = 0.4 * Math.cos(f + s), sopra = 0.8 + 0.2 * Math.sin(f + s), q = (x - c) / 0.36; h = Math.max(h, sopra * Math.sqrt(Math.max(0, 1 - q * q))) } return Math.max(h, 0.42 * Math.exp(-(((Math.abs(x) - 0.93) / 0.07) ** 2))) }
 function berretto(G, T, C, d, seme) {
-  const Q = QUALITA_CAPPELLI, P = new Pelle(), RIGA = 0.0043, corto = T.corto ?? 0, basso = (a) => versoY(a, orlo(a, corto)), giri = Math.round(Q.giri[d] * (T.trecce && d < 2 ? 1.5 : 1)), nodo = (a, v) => T.trecce ? treccia((((a / PI2 + 0.5) * T.trecce) % 1) * 2 - 1, v * 47) * sfuma(0.02, 0.22, v) : 0
+  const Q = QUALITA_CAPPELLI, P = new Pelle(), corto = T.corto ?? 0, giri = Math.round(Q.giri[d] * (T.trecce && d < 2 ? 1.5 : 1)), nodo = (a, v) => T.trecce ? treccia((((a / PI2 + 0.5) * T.trecce) % 1) * 2 - 1, v * 47) * sfuma(0.02, 0.22, v) : 0
   // il sacco: aderente all'orlo, più lento salendo; in cima le otto diminuzioni e la stoffa che si raccoglie
   const lento = (a, v) => { const su = 1 - v, dietro = Math.max(0, -Math.cos(a)); return 0.0042 - 0.006 * dietro * sfuma(0.7, 1, v) + T.cima * sfuma(0.12, 0.72, su) + (T.alto ?? 0) * sfuma(0.8, 0.12, v) + 0.0068 * nodo(a, v) + (T.risvolto ? 0 : 0.0042 * Math.max(0, Math.cos(a)) ** 0.6 * sfuma(0.3, 0.7, v)) + (T.dietro ?? 0) * dietro ** 1.5 * Math.exp(-(((v - 0.56) / 0.2) ** 2))
     + (0.0010 + 0.05 * (T.cima - 0.006)) * Math.sin(a * 5 + v * 5 + seme) * sfuma(0, 0.3, v) * sfuma(1, 0.6, v) + (T.dietro ? 0.0035 * Math.sin(v * 21 + 2 * Math.sin(a * 2)) * dietro * sfuma(0.1, 0.35, v) * sfuma(0.95, 0.6, v) : 0) - 0.0022 * (1 - Math.abs(Math.sin(a * 4))) ** 6 * sfuma(0.5, 0.15, v) * sfuma(0, 0.05, v) }
-  const sacco = (a, v) => suTesta(a, Math.max(0.004, v * basso(a)), lento(a, v)), righe = 47
+  // L'angolo del bordo è identico su ogni colonna di maglie. Calcolarlo una volta
+  // permette di usare la stessa superficie per il tessuto e per la peluria.
+  const angoli = Array.from({ length: giri }, (_, i) => { const a = i / giri * PI2 - PI; return versoY(a, orlo(a, corto)) })
+  const imbocco = T.risvolto && angoli.map((s, i) => {
+    const a = i / giri * PI2 - PI
+    return versoY(a, orlo(a, corto) + T.risvolto) / s
+  })
+  function lungo(giro, a) {
+    const x = (a / PI2 + .5) * giri, i = Math.floor(x), t = x - i
+    return giro[i % giri] * (1 - t) + giro[(i + 1) % giri] * t
+  }
+  const sacco = (a, v, e = 0) => {
+    const raccolta = sfuma(.66, .05, v), pence = Math.sin(a * 4 + .22 * Math.sin(5 * v)) ** 2
+    const piega = raccolta * sfuma(0, .16, v) * (.0025 + (T.alto ?? 0) * .12) * (pence - .42)
+    // Le trecce scompaiono sotto il risvolto a coste. L'imboccatura è
+    // inclinata verso la nuca e comprime la lana sotto la toppa.
+    const sopra = imbocco && lungo(imbocco, a)
+    const lana = lento(a, v) + piega
+    const schiacciata = T.risvolto ? Math.max(0, lana - .007) * sfuma(sopra - .045, sopra + .035, v) : 0
+    const p = v === 0 ? suTesta(0, 0, lento(0, 0) + e) : suTesta(a, v * lungo(angoli, a), lana - schiacciata + e)
+    // La cima del modello morbido ricade sulla nuca. La piega laterale cambia
+    // con chi lo porta, lasciando ferme la fronte e l'imboccatura.
+    const cede = T.dietro ?? 0
+    p[0] += raccolta * (.003 + cede * .28) * Math.sin(seme)
+    p[1] -= raccolta * cede * .31
+    p[2] += raccolta * (cede * 1.65 + (T.alto ?? 0) * .36)
+    return p
+  }
+  const righe = 47
   const dove = (u) => (u - 0.5) * PI2, uv = (u, r) => [u * PUNTI / 8, -r / 8]
   P.stendi(giri, Math.round(Q.file[d] * (T.trecce && d < 2 ? 2 : 1)), (u, v) => sacco(dove(u), v), (u, v) => uv(u, v * righe), (u, v) => { const o = (T.trecce ? 1 - 0.5 * sfuma(0.02, 0.22, v) * (1 - nodo(dove(u), v)) ** 1.5 : 1) * (T.risvolto ? 1 - 0.45 * Math.exp(-(((v - (1 - T.risvolto / 0.2)) / 0.03) ** 2)) : 1); return [o, o, o] }, { giro: true })
+  // L’etichetta comprime appena le coste. Bordo, fibre e cucitura usano lo
+  // stesso profilo, anche sulle coste laterali più inclinate.
+  function costa(a, h, e, rialzo = 0) {
+    const c = Math.abs((((a / PI2 + .5) * 28) % 1) * 2 - 1)
+    const onda = .0022 * Math.sin(a * 3 + seme) + .0012 * Math.sin(a * 7 + seme * 2)
+    const y = orlo(a, corto) + h * T.risvolto + onda * sfuma(.5, 1, h)
+    const cresta = (.0024 * (1 - c ** 2.4) - .001) * sfuma(.002, .008, e)
+    const premuta = sfuma(.2, .14, Math.abs(a - .62)) * sfuma(.32, .21, Math.abs(h - .49))
+    const spessore = e + cresta * (1 - .84 * premuta) - .006 * Math.max(0, -Math.cos(a)) * sfuma(.9, 0, h)
+    return suTesta(a, versoY(a, y), spessore + .0012 * Math.sin(a * 4 + seme) * h + rialzo)
+  }
   if (T.risvolto) { // il risvolto a coste: scende sulla pelle, gira all'orlo e risale, più grosso; le coste sono vere
-    const H = T.risvolto, prof = [[0.35, 0.0008], [0.1, 0.0012], [-0.045, 0.0034], [-0.07, 0.0068], [-0.045, 0.0102], [0.1, 0.0122], [0.5, 0.0128], [0.85, 0.0124], [0.985, 0.0106], [1.0, 0.0074], [0.93, 0.0046]], n = prof.length - 1, nv = [26, 14, 6][d], coste = 28
+    const prof = [[0.35, 0.0008], [0.1, 0.0012], [-0.045, 0.0034], [-0.07, 0.0068], [-0.045, 0.0102], [0.1, 0.0122], [0.5, 0.0128], [0.85, 0.0124], [0.985, 0.0106], [1.0, 0.0074], [0.93, 0.0046]], n = prof.length - 1, nv = [26, 14, 6][d], coste = 28
     const pr = (v) => { const x = v * n, i = Math.min(n - 1, Math.floor(x)), t = x - i; return [0, 1].map((k) => prof[i][k] + (prof[i + 1][k] - prof[i][k]) * t) }
-    P.stendi(giri, nv, (u, v) => { const a = dove(u), [h, e] = pr(v), c = Math.abs(((u * coste) % 1) * 2 - 1), costa = (0.0024 * (1 - c ** 2.4) - 0.001) * sfuma(0.002, 0.008, e), onda = 0.0022 * Math.sin(a * 3 + seme) + 0.0012 * Math.sin(a * 7 + seme * 2); return suTesta(a, versoY(a, orlo(a, corto) + h * H + onda * sfuma(0.5, 1, h)), e - 0.006 * Math.max(0, -Math.cos(a)) * sfuma(0.9, 0, h) + costa + 0.0012 * Math.sin(a * 4 + seme) * h) },
+    P.stendi(giri, nv, (u, v) => costa(dove(u), ...pr(v)),
       (u, v) => { const [h] = pr(v); return uv(u, FASCIA + 1 + (1 - h) * 13) }, (u, v) => { const c = Math.abs(((u * coste) % 1) * 2 - 1), o = 1 - 0.5 * c ** 5; return [o, o, o] }, { giro: true })
-  } else { const o = 0.0032; P.stendi(giri, [10, 6, 3][d], (u, v) => { const a = dove(u), g = v * PI2, s = basso(a) - 0.012; return suTesta(a, s + Math.sin(g) * o * 5.2 + 0.014, 0.0038 + 0.003 * Math.max(0, Math.cos(a)) ** 0.6 + Math.cos(g) * o) }, (u, v) => uv(u, FASCIA + 2 + v * 6), null, { giro: true }) } // l'orlo a tubolare
-  const peli = [], tinte = [C.base, C.secondo, C.terzo].map(lin), nero = [0.03, 0.03, 0.035]
+  } else { const o = 0.0032; P.stendi(giri, [10, 6, 3][d], (u, v) => { const a = dove(u), g = v * PI2, s = lungo(angoli, a) - 0.012; return suTesta(a, s + Math.sin(g) * o * 5.2 + 0.014, 0.0038 + 0.003 * Math.max(0, Math.cos(a)) ** 0.6 + Math.cos(g) * o) }, (u, v) => uv(u, FASCIA + 2 + v * 6), null, { giro: true }) } // l'orlo a tubolare
+  const peli = [], tinte = [C.base, C.secondo, C.terzo].map(lin)
   if (T.orecchie) for (const l of [1, -1]) { // i paraorecchi con la treccia
     const a0 = l * 1.62, y0 = orlo(a0, corto) + 0.012, alto = 0.082, largo = (v) => 0.047 * Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.25) / 0.75) ** 2.6)) + 0.002, p = (u, v, e) => { const y = y0 - v * alto, az = a0 + (u - 0.5) * 2 * largo(v) / 0.1; const r = testa(az, Math.max(-0.075, y)) + e; return [Math.sin(az) * r, y, -Math.cos(az) * r] }
-    for (const [e, k] of [[0.0072, 1], [0.0024, 0.55]]) P.stendi([28, 16, 8][d], [20, 12, 6][d], (u, v) => p(u, v, e - 0.0032 * (Math.abs(u - 0.5) * 2) ** 5 * (e > 0.005 ? 1 : 0)), (u, v) => [(0.5 - (u - 0.5) * 2) * 20 / 8, -(FASCIA + 1 + v * 14) / 8], () => [k, k, k], { rovescia: (l > 0) === (e > 0.005) })
-    if (d < 2) { const giu = p(0.5, 1, 0.004), n = 46; for (let c = 0; c < 3; c++) P.tubo(Array.from({ length: n }, (_, i) => { const t = i / (n - 1), g = t * 26 + c * PI2 / 3; return [giu[0] + Math.sin(g) * 0.0042 + l * 0.006 * t, giu[1] - t * 0.17, giu[2] + Math.sin(g * 2) * 0.0026 - 0.014 * Math.sin(t * PI) ] }), 0.0033, 6, (u, v) => [v * 5, -(FASCIA + 2 + u * 2) / 8]); ciuffo(peli, [giu[0] + l * 0.006, giu[1] - 0.188, giu[2]], 0.02, d ? 90 : 420, tinte, d ? 0.004 : 0.0017) }
+    const lati = [24, 14, 8][d], file = [18, 12, 6][d]
+    const orlato = (u, v, s) => {
+      const bordo = Math.max(Math.abs(2 * u - 1), v)
+      return p(u, v, .0048 + s * .0024 * Math.sqrt(Math.max(0, 1 - bordo ** 8)))
+    }
+    for (const [s, k] of [[1, 1], [-1, .55]]) {
+      P.stendi(lati, file, (u, v) => orlato(u, v, s),
+        (u, v) => [(1.5 - u * 2) * 20 / 8, -(FASCIA + 1 + v * 14) / 8],
+        () => [k, k, k], { rovescia: s < 0 })
+    }
+    if (d < 2) {
+      // La passamaneria termina nel nodo in cima alla treccia.
+      const giu = p(.5, 1, .0048), n = d ? 33 : 46
+      const filo = (u, v) => [v * 5, -(FASCIA + 2 + u * 2) / 8]
+      const bordo = Array.from({ length: file * 2 + 1 }, (_, i) =>
+        p(i === file ? .5 : i < file ? 0 : 1, 1 - Math.abs(1 - i / file), .0048))
+      P.tubo(bordo, .0022, d ? 4 : 6, filo)
+      const passo = (t, g, r) => [
+        giu[0] + Math.sin(g) * .0042 * r + l * .006 * t,
+        giu[1] - t * .17,
+        giu[2] + Math.sin(g * 2) * .0026 * r - (.017 + l * .006 * Math.sin(seme)) * Math.sin(t * PI),
+      ]
+      for (let c = 0; c < 3; c++) P.tubo(Array.from({ length: n }, (_, i) => {
+        const t = i / (n - 1)
+        return passo(t, t * 26 + c * PI2 / 3, sfuma(0, .055, t) * sfuma(1, .95, t))
+      }), .0033, d ? 5 : 6, filo)
+      for (const t of [0, 1]) {
+        const h = t ? -.05 : -.025
+        P.tubo([passo(t + h, 0, 0), passo(t + h + .04, 0, 0), passo(t + h + .08, 0, 0)],
+          v => .005 + .0013 * Math.sin(v * PI), 8, filo)
+      }
+      ciuffo(peli, passo(1.086, 0, 0), .02, d ? 90 : 420, tinte, d ? .004 : .0017)
+    }
   }
   pezzo(G, P.forma(), lana(T.disegno, C, seme))
-  if (T.pompon) { const cima = sacco(0, 0.001), O = [cima[0], cima[1] + T.pompon * 0.72, cima[2]], n = Q.pompon[d], palla = new Pelle(), col = lin(C.pompon ?? C.secondo)
+  if (T.pompon) { const cima = sacco(0, 0), O = [cima[0], cima[1] + T.pompon * 0.72, cima[2]], n = Q.pompon[d], palla = new Pelle(), col = lin(C.pompon ?? C.secondo)
     ciuffo(peli, O, T.pompon * 1.08, n, [C.pompon ?? C.secondo, C.pompon ?? C.secondo, C.pompon ?? C.terzo].map(lin), d ? 0.0056 : 0.0021)
     palla.stendi([20, 14, 12][d], [12, 8, 8][d], (u, v) => { const r = T.pompon * (n ? 0.66 : 0.98) * (1 + (n ? 0 : 0.34) * (caso(Math.round(u * 12) % 12, Math.round(v * 8)) - 0.5)); return [O[0] + Math.cos(u * PI2) * Math.sin(v * PI) * r, O[1] + Math.cos(v * PI) * r, O[2] + Math.sin(u * PI2) * Math.sin(v * PI) * r] }, undefined, (u, v) => col.map((x) => x * (n ? 0.4 : 0.62 + 0.3 * caso(Math.round(u * 12) % 12, Math.round(v * 8)))), { giro: true }); pezzo(G, palla.forma(), fibra()) }
-  peluria(peli, Q.peluria[d], (i) => { const a = caso(i, 21) * PI2, v = Math.sqrt(caso(i, 22)); if (T.risvolto && v > 0.72) { const h = (v - 0.72) / 0.28; return [(e) => suTesta(a, versoY(a, orlo(a, corto) + h * T.risvolto), 0.0135 + e), tinte[SCHEMI[T.disegno](0, FASCIA + 5)]] } return [(e) => suTesta(a, Math.max(0.01, v * basso(a)), lento(a, v) + e), tinte[SCHEMI[T.disegno](Math.floor((a / PI2 + 0.5) * PUNTI), Math.floor(v * righe))]] })
+  peluria(peli, Q.peluria[d], (i) => { const a = (caso(i, 21) - .5) * PI2, v = Math.sqrt(caso(i, 22)); if (T.risvolto && v > 0.72) { const h = (v - 0.72) / 0.28; return [(e) => costa(a, h, .01245, e), tinte[SCHEMI[T.disegno](0, FASCIA + 5)]] } return [(e) => sacco(a, v, e), tinte[SCHEMI[T.disegno](Math.floor((a / PI2 + 0.5) * PUNTI), Math.floor(v * righe))]] })
   if (peli.length) pezzo(G, pelo(peli), fibra(), d === 0)
   // l'etichetta di stoffa cucita sul risvolto
-  if (d < 2 && T.risvolto) { const B = new Banco(2 - d); etichetta(B, (u, v) => { const a = 0.62 + (u - 0.5) * 0.30; return suTesta(a, versoY(a, orlo(a, corto) + T.risvolto * (0.28 + 0.42 * (1 - v))), 0.0172) }); G.add(finito(B.maglia(false))) }
+  if (d < 2 && T.risvolto) {
+    const B = new Banco(2 - d)
+    etichetta(B, (u, v, e) => costa(.62 + (u - .5) * .30, .7 - .42 * v, .0128, (d ? .0007 : .00115) + e))
+    G.add(finito(B.maglia(false)))
+  }
 }
 function peluria(peli, n, f) { for (let i = 0; i < n; i++) { const [p, c] = f(i), a = p(0), b = p(0.01); peli.push({ p: a, d: [0, 1, 2].map((k) => (b[k] - a[k]) * 100 + (caso(i, 23 + k) - 0.5) * 2.4), l: 0.0025 + 0.004 * caso(i, 27), w: 0.0002, c: c.map((x) => Math.min(1, x * 1.2 + 0.01)), giu: [0, (caso(i, 28) - 0.6) * 0.003, 0] }) } }
 const finito = (m) => { m.userData.finito = true; return m }
 const MARCHI = ['CIMA', 'LARICE', 'BORA']
 function etichetta(B, p, n = 0) {
   const z = tipografia().zona(`etichetta:${n}`, 128, 80, (x, w, h) => { x.fillStyle = '#17191d'; x.fillRect(0, 0, w, h); x.strokeStyle = '#d9dde2'; x.lineWidth = 2; x.setLineDash([5, 4]); x.strokeRect(5, 5, w - 10, h - 10); x.setLineDash([]); x.fillStyle = '#f2f4f6'; x.beginPath(); x.moveTo(w * 0.28, h * 0.52); x.lineTo(w * 0.44, h * 0.2); x.lineTo(w * 0.54, h * 0.38); x.lineTo(w * 0.61, h * 0.27); x.lineTo(w * 0.74, h * 0.52); x.fill(); x.font = '800 22px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(MARCHI[n % 3], w / 2, h * 0.72) })
-  B.con('#ffffff', 'tessuto'); B.griglia(8, 4, (u, v) => p(u, v), { zona: z, stampa: (u, v) => [1 - u, 1 - v], metri: [0.03, 0.02], rovescia: true })
+  B.con('#ffffff', 'tessuto')
+  B.griglia(8, 4, (u, v) => p(u, v, .00035 * Math.sin(u * PI) * Math.sin(v * PI)), { zona: z, stampa: (u, v) => [1 - u, 1 - v], metri: [.03, .02] })
+  B.con('#17191d', 'tessuto')
+  for (const l of [0, 1]) {
+    B.griglia(8, 1, (u, v) => p(u, l, -.0034 * v), { rovescia: !l })
+    B.griglia(4, 1, (u, v) => p(l, u, -.0034 * v), { rovescia: !!l })
+  }
 }
 
 // ───────── La fascia: due strati di maglia, più alta sulle orecchie
 function fascia(G, T, C, d, seme) {
   const P = new Pelle(), Q = QUALITA_CAPPELLI, mezzo = (a) => 0.036 - 0.052 * sfuma(0.5, 1.5, davanti(a)) + 0.004 * sfuma(1.9, 2.9, davanti(a)), alto = (a) => 0.027 + 0.017 * Math.exp(-(((davanti(a) - 1.6) / 0.62) ** 2)), nv = [30, 18, 8][d]
-  P.stendi(Q.giri[d], nv, (u, v) => { const a = (u - 0.5) * PI2, g = v * PI2, c = Math.cos(g), s = Math.sin(g), y = mezzo(a) + Math.sign(c) * Math.abs(c) ** 0.42 * alto(a), k = Math.sign(s) * Math.abs(s) ** 0.6; return suTesta(a, versoY(a, y), 0.0052 + k * 0.0032 + 0.0007 * Math.sin(a * 9 + seme) * Math.max(0, k)) }, (u, v) => [u * PUNTI / 8, -(v < 0.5 ? v * 2 * 21 : 21 + (v - 0.5) * 4) / 8], (u, v) => (v < 0.5 ? [1, 1, 1] : [0.5, 0.5, 0.5]), { giro: true, rovescia: false })
+  P.stendi(Q.giri[d], nv, (u, v) => {
+    const a = (u - .5) * PI2, g = v * PI2, c = Math.cos(g), s = Math.sin(g)
+    const h = Math.sign(c) * Math.abs(c) ** .42, k = Math.sign(s) * Math.abs(s) ** .6
+    const y = mezzo(a) + h * alto(a)
+    // Due cordoncini di maglia ribattuti ai bordi e una ripresa dietro la nuca.
+    const costa = .002 * Math.exp(-(((Math.abs(h) - .943) / .046) ** 2))
+    const chiusura = -.0016 * Math.exp(-(((PI - Math.abs(a)) / .042) ** 2))
+    const r = .0052 + k * .0032 + (.0007 * Math.sin(a * 9 + seme) + costa + chiusura) * Math.max(0, k)
+    return suTesta(a, versoY(a, y), r)
+  }, (u, v) => [u * PUNTI / 8, -(v < 0.5 ? v * 2 * 21 : 21 + (v - 0.5) * 4) / 8], (u, v) => (v < 0.5 ? [1, 1, 1] : [0.5, 0.5, 0.5]), { giro: true, rovescia: false })
   pezzo(G, P.forma(), lana(T.disegno, C, seme))
   const peli = [], tinte = [C.base, C.secondo, C.terzo].map(lin); peluria(peli, Q.peluria[d] >> 1, (i) => { const a = caso(i, 21) * PI2, v = caso(i, 22); return [(e) => suTesta(a, versoY(a, mezzo(a) + (1 - 2 * v) * alto(a)), 0.0084 * (1 - (2 * v - 1) ** 6) + e), tinte[SCHEMI[T.disegno](Math.floor((a / PI2 + 0.5) * PUNTI), Math.floor(v * 21))]] }); if (peli.length) pezzo(G, pelo(peli), fibra(), false)
-  if (d < 2) { const B = new Banco(2 - d); etichetta(B, (u, v) => { const a = -1.9 + (u - 0.5) * 0.28; return suTesta(a, versoY(a, mezzo(a) + 0.010 - v * 0.02), 0.0092) }, 1); G.add(finito(B.maglia(false))) }
+  if (d < 2) { const B = new Banco(2 - d); etichetta(B, (u, v, e) => { const a = -1.9 + (u - 0.5) * 0.28; return suTesta(a, versoY(a, mezzo(a) + 0.010 - v * 0.02), .0094 + e + .0007 * Math.sin(a * 9 + seme)) }, 1); G.add(finito(B.maglia(false))) }
 }
 
 // ───────── Il cappellino: sei spicchi cuciti, visiera curva a doppio strato, dietro l'asola con la fibbia
 function cappellino(G, T, C, d) {
   const B = new Banco(2 - d), nu = [96, 60, 30][d], nv = [26, 16, 8][d], fondo = (a) => { const q = davanti(a); return 0.034 - 0.034 * sfuma(0.7, 1.7, q) - 0.012 * sfuma(1.8, 2.8, q) }, asola = (a) => { const q = PI - davanti(a); return q < 0.44 ? 0.05 * Math.sqrt(1 - (q / 0.44) ** 2) : 0 }
   const cresce = (a, v) => 0.0055 + 0.013 * Math.max(0, Math.cos(a)) ** 0.7 * sfuma(1, 0.6, v) * sfuma(0, 0.45, v) + 0.006 * sfuma(1, 0.5, v) - 0.007 * Math.max(0, -Math.cos(a)) * sfuma(0.6, 1, v), solco = (a) => Math.abs(((a / PI2 * 6) % 1 + 1) % 1 - 0.5) * PI2 / 6 // distanza dalla cucitura
-  const su = (a, v, e = 0) => { const s1 = versoY(a, fondo(a) + asola(a)), s = Math.max(0.002, v * s1), w = solco(a) * Math.sin(s) * 0.1; return suTesta(a, s, cresce(a, v) + e - 0.0011 * Math.exp(-((w / 0.0013) ** 2)) + 0.0007 * Math.exp(-(((w - 0.004) / 0.002) ** 2))) }
-  const dove = (u) => (u - 0.5) * PI2
-  for (const [e, c] of [[0, 1], [-0.0014, 0.5]]) { B.con(c === 1 ? C.base : '#1c1e22', 'tessuto'); B.griglia(nu * (d ? 1 : 2), nv, (u, v) => su(dove(u), v, e), { giro: true, metri: [0.6, 0.16], rovescia: c !== 1 }) }
-  if (d < 2) { // le due file di punti accanto a ogni cucitura e lungo l'orlo
-    B.con(C.filo ?? C.secondo, 'corda'); for (let k = 0; k < 6; k++) for (const l of [-1, 1]) { const a = (k + 0.5) / 6 * PI2, n = d ? 14 : 34; for (let i = 2; i < n; i++) { const v = i / n, w = 0.004 / (0.1 * Math.sin(Math.max(0.1, v * versoY(a, fondo(a)))) + 0.004), p = su(a + l * w, v, 0.0004), q = su(a + l * w, v + 0.55 / n, 0.0004); if (!d) B.tubo([p, q], 0.00035, 3, { tappi: false }) } }
+  const dove = (u) => (u - .5) * PI2
+  const angolo = (a) => versoY(a, fondo(a) + asola(a))
+  const su = (a, v, e = 0, s1 = angolo(a)) => {
+    const s = v * s1, w = solco(a) * Math.sin(s) * .1
+    const teso = sfuma(.35, 1, v) * sfuma(.6, 1.4, davanti(a))
+    const pieghe = .0018 * teso * Math.sin(9 * a + v * 3) * Math.sin((1 - v) * PI * 5)
+    return suTesta(a, s, cresce(a, v) + e + pieghe - .0011 * Math.exp(-((w / .0013) ** 2)) + .0007 * Math.exp(-(((w - .004) / .002) ** 2)))
+  }
+  const fuori = nu * (d ? 1 : 2), dentro = d === 2 ? fuori : fuori / 2
+  const colonne = Array.from({ length: fuori + 1 }, (_, i) => angolo(dove(i / fuori)))
+  // I pannelli esterni hanno le pieghe e la cucitura. La fodera, coperta
+  // dalla testa, basta più rada. Si uniscono su tutto il bordo dell'asola.
+  for (const [e, lato] of [[0, true], [-.0018, false]]) {
+    B.con(lato ? C.base : '#1c1e22', 'tessuto')
+    B.griglia(lato ? fuori : dentro, lato || d === 2 ? nv : nv >> 1,
+      (u, v) => su(dove(u), v, e, colonne[Math.round(u * fuori)]), { giro: true, metri: [.6, .16], rovescia: !lato })
+  }
+  if (d < 2) {
+    B.con(C.base, 'tessuto')
+    B.griglia(fuori, 1, (u, v) => su(dove(u), 1, -.0018 * v, colonne[Math.round(u * fuori)]), { giro: true, metri: [.6, .002] })
+    const bordo = Array.from({ length: d ? 15 : 33 }, (_, i, p = d ? 14 : 32) => su(PI + (i / p - .5) * .96, 1, -.0004))
+    B.tubo(bordo, .00165, 5)
+    if (!d) {
+      B.con(C.filo ?? C.secondo, 'corda')
+      for (let k = 0; k < 6; k++) for (const l of [-1, 1]) {
+        const a = (k + .5) / 6 * PI2, n = 34, s = angolo(a)
+        for (let i = 2; i < n; i++) {
+          const v = i / n, w = .004 / (.1 * Math.sin(Math.max(.1, v * s)) + .004)
+          B.tubo([su(a + l * w, v, .0004), su(a + l * w, v + .55 / n, .0004)], .00035, 3, { tappi: false })
+        }
+      }
+      // Occhielli ricamati ai lati e dietro, col centro incassato e scuro.
+      for (const a of [-2, -1, 1, 2].map(k => k * PI / 3)) {
+        const occhio = (u, r, e) => su(a + .049 * r * Math.cos(u * PI2), .46 + .021 * r * Math.sin(u * PI2), e)
+        B.con('#14171a', 'tessuto')
+        B.griglia(12, 1, (u, v) => occhio(u, .7 * v, .0006), { giro: true, rovescia: true })
+        B.con(C.base, 'corda')
+        B.tubo(Array.from({ length: 13 }, (_, i) => occhio(i / 12, .87, .00045)), .0012, 6, { tappi: false })
+      }
+    }
     B.con(C.base, 'tessuto'); const c = suTesta(0, 0.002, cresce(0, 0)); B.qui([c[0], c[1] - 0.001, c[2]], [], () => B.tornio([[0, 0.0052], [0.004, 0.0046], [0.0068, 0.0022], [0.0074, 0]], 16))
-    B.con(C.base, 'tessuto'); B.tubo(Array.from({ length: 13 }, (_, i) => { const q = -0.46 + i / 12 * 0.92, a = PI + q; return suTesta(a, versoY(a, fondo(a) + 0.008), -0.0005) }), 0.0032, 6) // la fascetta
-    const f = suTesta(PI + 0.12, versoY(PI, fondo(PI) + 0.008), 0.0032); B.con('#b9bfc5', 'zinco'); B.qui(f, [0, -0.12, 0], () => { for (const y of [-0.0085, 0.0085]) B.scatola([0.017, 0.0022, 0.0022], [0, y, 0], null, 0.0008); for (const x of [-0.0075, 0, 0.0075]) B.scatola([0.0022, 0.018, 0.0022], [x, 0, 0], null, 0.0008) })
+    // Nastro regolabile da 14 mm. Passa sopra il traversino della fibbia
+    // e sotto le sbarrette esterne. Gli orli lo chiudono anche dal basso.
+    const nastro = (u, v, e = 0) => {
+      const q = (u - .5) * .95, a = PI + q, y = fondo(a) + .002 + v * .014
+      const k = .0016 + .0036 * Math.exp(-(((q - .12) / .033) ** 2)) - .003 * sfuma(.4, .475, Math.abs(q))
+      return suTesta(a, versoY(a, y), k + e)
+    }
+    const p = d ? 22 : 46
+    B.con(C.base, 'tessuto')
+    B.griglia(p, 3, (u, v) => nastro(u, v), { metri: [.11, .014], rovescia: true })
+    for (const v of [0, 1]) B.tubo(Array.from({ length: p + 1 }, (_, i) => nastro(i / p, v, -.00045)), .0009, 4)
+    const f = nastro(.5 + .12 / .95, .5, -.0018)
+    B.con('#b9bfc5', 'zinco')
+    B.qui(f, [0, -.12, 0], () => {
+      for (const y of [-.0087, .0087]) B.scatola([.017, .0022, .0022], [0, y, 0], null, .0008)
+      for (const x of [-.0075, 0, .0075]) B.scatola([.0022, .018, .0022], [x, 0, 0], null, .0008)
+    })
   }
   // la visiera
-  const LV = 0.071, visiera = (u, v, e = 0) => { const q = (u - 0.5) * 2, a = q * 1.12, r = suTesta(a, versoY(a, fondo(a) + 0.003), 0.0058), av = LV * Math.sqrt(Math.max(0, 1 - Math.abs(q) ** 2.5)) * v, x = r[0] * (1 + 0.10 * v), curva = -0.028 * (x / 0.09) ** 2 * (0.35 + 0.65 * v) * v; return [x, r[1] + curva - 0.10 * av + 0.028 * Math.min(1, v * 1.5) * (x / 0.09) ** 2 * 0 + e, r[2] - av] }
-  B.con(C.visiera ?? C.base, 'tessuto'); B.griglia([48, 28, 14][d], [16, 9, 4][d], (u, v) => visiera(u, v, 0.0014 + (d ? 0 : 0.00035 * Math.cos(v * PI2 * 7) * sfuma(0.08, 0.2, v) * sfuma(1, 0.93, v))), { metri: [0.2, 0.07], rovescia: true })
-  B.con(C.sotto ?? '#3a4a3c', 'tessuto'); B.griglia([48, 28, 14][d], [16, 9, 4][d], (u, v) => visiera(u, v, -0.0014), { metri: [0.2, 0.07] })
-  B.con(C.visiera ?? C.base, 'tessuto'); B.tubo(Array.from({ length: [41, 25, 13][d] }, (_, i, n = [40, 24, 12][d]) => visiera(i / n, 1)), 0.0019, 6)
+  const LV = 0.071, visiera = (u, v, e = 0) => { const q = (u - 0.5) * 2, a = q * 1.12, r = suTesta(a, versoY(a, fondo(a) + 0.003), 0.0045 + .0013 * sfuma(0, .12, v)), av = LV * Math.sqrt(Math.max(0, 1 - Math.abs(q) ** 2.5)) * v, x = r[0] * (1 + 0.10 * v), curva = -0.028 * (x / 0.09) ** 2 * (0.35 + 0.65 * v) * v; return [x, r[1] + curva - 0.10 * av + e, r[2] - av] }
+  const larghezza = [48, 28, 14][d], lunghezza = [16, 9, 4][d]
+  const rilievo = v => d ? 0 : .00035 * Math.cos(v * PI2 * 7) * sfuma(.08, .2, v) * sfuma(1, .93, v)
+  B.con(C.visiera ?? C.base, 'tessuto')
+  B.griglia(larghezza, lunghezza, (u, v) => visiera(u, v, .0014 + rilievo(v)), { metri: [.2, .07] })
+  B.con(C.sotto ?? '#3a4a3c', 'tessuto')
+  B.griglia(larghezza, lunghezza, (u, v) => visiera(u, v, -.0014), { metri: [.2, .07], rovescia: true })
+  B.con(C.visiera ?? C.base, 'tessuto')
+  const profilo = Array.from({ length: larghezza + 1 }, (_, i) => visiera(i / larghezza, 1))
+  B.tubo(profilo, .0019, 6)
+  if (d < 2) {
+    for (const l of [0, 1]) B.griglia(lunghezza, 1, (u, v) => visiera(l, u, v * (.0028 + rilievo(u)) - .0014), { rovescia: !l })
+    B.griglia(larghezza, 1, (u, v) => visiera(u, 0, v * .0028 - .0014))
+  }
+  if (!d) {
+    // Impuntura parallela al bordo, aderente anche dove la visiera si incurva.
+    const filo = new THREE.Color(C.visiera ?? C.base).lerp(new THREE.Color(C.filo ?? C.secondo), .12)
+    B.con(filo.getHex(), 'corda')
+    for (const v of [.79, .93]) {
+      const punto = u => visiera(.035 + .93 * u, v, .00155 + rilievo(v))
+      for (let i = 0; i < 50; i++) B.tubo([punto(i / 50), punto((i + .66) / 50)], .0004, 3, { tappi: false })
+    }
+  }
   // la toppa ricamata davanti
   const z = tipografia().zona(`toppa:${C.base}${C.secondo}`, 192, 128, (x, w, h) => { x.fillStyle = C.secondo; x.beginPath(); x.roundRect(0, 0, w, h, 26); x.fill(); x.lineWidth = 9; x.strokeStyle = C.terzo; x.beginPath(); x.roundRect(6, 6, w - 12, h - 12, 21); x.stroke(); x.fillStyle = C.terzo; x.beginPath(); x.moveTo(w * 0.14, h * 0.62); x.lineTo(w * 0.36, h * 0.2); x.lineTo(w * 0.5, h * 0.44); x.lineTo(w * 0.62, h * 0.28); x.lineTo(w * 0.86, h * 0.62); x.fill(); x.font = 'italic 800 32px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('SPIGOLO', w / 2, h * 0.78); for (let i = 0; i < w; i += 3) { x.fillStyle = i % 2 ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.12)'; x.fillRect(i, 0, 1, h) } })
   if (d < 2) { B.con('#ffffff', 'corda'); const toppa = (u, v, e) => { const x = (u - 0.5) * 2, y = (v - 0.5) * 2; return su(x * 0.29, 0.62 + y * 0.17, e) }; B.griglia(16, 10, (u, v) => toppa(u, v, 0.0016 + 0.0006 * (1 - Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) * 2)), { zona: z, stampa: (u, v) => [1 - u, 1 - v], metri: [0.06, 0.04] }); B.con(C.terzo, 'corda'); B.tubo(Array.from({ length: 41 }, (_, i) => { const g = i / 40 * PI2, c = Math.cos(g), s = Math.sin(g), k = 0.5 * (Math.abs(c) ** 5 + Math.abs(s) ** 5) ** (-1 / 5); return toppa(0.5 + c * k, 0.5 + s * k, 0.0014) }), 0.0012, 5, { tappi: false }) }
@@ -179,15 +329,69 @@ function cappuccio(G, T, C, d) {
     const th = t * PI * (0.985 + 0.015 * sfuma(0.02, 0.25, k)), ap = 0.93 + 0.02 * Math.cos(th) - 0.05 * Math.sin(th) ** 2, ps = ap + (PI - ap) * k, dx = Math.sin(ps) * Math.sin(th), dy = Math.sin(ps) * Math.cos(th), dz = -Math.cos(ps), a = Math.atan2(dx, -dz), s = Math.acos(lim(dy, -1, 1))
     let r = raggio(a, Math.min(s, 2.25)) + 0.011 + 0.012 * Math.max(0, dy) * sfuma(0, 0.4, k) + 0.013 * Math.max(0, dz) + 0.045 * sfuma(-0.42, -0.85, dy) + e
     const polo = sfuma(1, 0.8, k); r += 0.0045 * polo * Math.sin(k * 17 + 3 * Math.cos(th * 2)) * sfuma(0.25, 0.7, Math.abs(t)) * sfuma(0.05, 0.3, k) + 0.003 * polo * Math.sin(th * 7 + k * 9) * sfuma(0.5, 0.9, k) - 0.0016 * Math.exp(-(((Math.abs(dx) * r - 0.045) / 0.0018) ** 2)) * sfuma(0.06, 0.12, k) * (dy > -0.4 ? 1 : 0)
-    const p = [dx * r, dy * r, dz * r]; if (k < 0.12) p[2] -= 0.006 * (1 - k / 0.12) * Math.max(0, Math.cos(th)); if (p[1] < giu) { const q = giu / p[1], w = 1 + 0.35 * (1 - q); p[0] *= w; p[2] = p[2] * w; p[1] = giu - 0.006 * (1 - q) } return p
+    // Tensione dell'elastico sul bordo, soffietti dal collo all'orecchio.
+    const allaccio = Math.abs(t), coppe = sfuma(.39, .78, allaccio) * sfuma(1, .84, allaccio)
+    const piega = allaccio - .14 * k + .027 * Math.sin(k * 8 + th)
+    r += .0033 * Math.exp(-(((k - .039) / .025) ** 2))
+      + .0022 * Math.sin(26 * th + k * 18) * sfuma(.105, 0, k) * sfuma(.28, .55, allaccio)
+      + .009 * coppe * Math.sin(piega * 41) * sfuma(.04, .25, k) * sfuma(.78, .35, k)
+    const p = [dx * r, dy * r, dz * r]
+    // Un becco corto sopra la fronte, stondato ai lati. La fodera segue
+    // il becco e non arretra alla prima piega.
+    const becco = sfuma(.36, 0, allaccio) * sfuma(.21, 0, k)
+    p[2] -= .029 * becco
+    p[1] += .005 * becco
+    if (p[1] < giu) {
+      const q = giu / p[1], w = 1 + .35 * (1 - q)
+      p[0] *= w; p[2] *= w; p[1] = giu - .006 * (1 - q)
+    }
+    return p
   }
   const dv = (u) => u * 2 - 1, v2 = (v) => v ** 1.25
-  B.con(C.base, 'tessuto'); B.griglia(nu, nv, (u, v) => punto(dv(u), v2(v)), { metri: [0.7, 0.3], rovescia: true })
-  B.con(C.fodera ?? '#23262b', 'tessuto'); B.griglia(nu, nv >> 1, (u, v) => punto(dv(u), v2(v), -0.0035), { metri: [0.7, 0.3] })
+  B.con(C.base, 'tessuto')
+  B.griglia(nu, nv, (u, v) => punto(dv(u), v2(v)), { metri: [.7, .3], rovescia: true })
+  B.con(C.fodera ?? '#23262b', 'tessuto')
+  // La fodera visibile resta densa fino al risvolto.
+  B.griglia(nu, d === 2 ? nv >> 1 : Math.round(nv * .29), (u, v) => punto(dv(u), v ** 1.8, -.0035), { metri: [.7, .3] })
   const giro = (k, e, da = -1, a = 1, n = [72, 44, 22][d]) => Array.from({ length: n + 1 }, (_, i) => punto(da + (a - da) * i / n, k, e))
-  B.con(C.base, 'tessuto'); B.tubo(giro(0, -0.0015), 0.0036, 8); if (d < 2) { B.con(C.secondo, 'tessuto'); B.tubo(giro(0.075, 0.0006), 0.0011, 5)
-    for (const l of [-1, 1]) { const a = punto(l * 0.80, 0.03, 0.002), f = [[...a], [a[0] + l * 0.004, a[1] - 0.012, a[2] - 0.008], [a[0] + l * 0.003, a[1] - 0.05, a[2] - 0.010], [a[0] - l * 0.004, a[1] - 0.085, a[2] - 0.006]]; B.con('#0f1114', 'corda'); B.curvo(f, 0.0016, 6); B.con('#1c1f24', 'pvc'); B.qui([a[0] + l * 0.004, a[1] - 0.028, a[2] - 0.010], [], () => { B.tubo([[0, -0.008, 0], [0, 0.007, 0]], 0.0052, 10); B.con(C.secondo, 'pvc'); B.tubo([[0, 0.007, 0], [0, 0.0115, 0]], 0.0034, 8) }); B.con('#c3c8cc', 'zinco'); B.anello(0.0032, 0.0011, a, [0, l * 0.8, 0], 12, 5) }
-    B.con('#c9ced3', 'rifrangente'); B.tubo(giro(0.42, 0.0004, -0.16, 0.16, 12), 0.0016, 5) }
+  B.con(C.base, 'tessuto')
+  B.tubo(giro(0, -.0015), .0036, 8)
+  // Patta del sottomento sull'apertura dei due lembi.
+  B.griglia(2, d ? 2 : 5, (u, v) => {
+    const p = punto(1, v * .19, -.001)
+    p[0] *= (2 * u - 1) * 1.1
+    return p
+  }, { metri: [.016, .06], rovescia: true })
+  if (d < 2) {
+    // Bordo della coulisse e due cuciture che scendono lungo il pannello centrale.
+    B.con(C.secondo, 'tessuto')
+    B.tubo(giro(.075, .0006), .0011, 5)
+    const n = d ? 12 : 29
+    for (const l of [-1, 1]) {
+      B.con(C.base, 'corda')
+      B.tubo(Array.from({ length: n + 1 }, (_, i) => {
+        const t = i / n
+        return punto(l * (.143 - .041 * Math.sin(t * PI) + .089 * t ** 4), .075 + .847 * t, .0004)
+      }), .0012, 5)
+      const a = punto(l * .80, .03, .002)
+      const filo = (h, dx, dz) => [a[0] + l * dx, a[1] - h, a[2] - dz]
+      // Fermo a pressione e terminale gommato, calzati sullo stesso cordino.
+      const f = [a, filo(.012, .004, .008), filo(.028, .004, .01), filo(.05, .003, .01), filo(.085, -.004, .006)]
+      B.con('#0f1114', 'corda')
+      B.curvo(f, .0016, 6, 4)
+      B.con('#1c1f24', 'pvc')
+      B.tubo([filo(.077, -.0024, .007), f[4]], .0025, 7)
+      B.qui(f[2], [], () => {
+        B.tubo([[0, -.008, 0], [0, .007, 0]], .0052, 10)
+        B.con(C.secondo, 'pvc')
+        B.tubo([[0, .007, 0], [0, .0115, 0]], .0034, 8)
+      })
+      B.con('#c3c8cc', 'zinco')
+      B.anello(.0032, .0011, a, [0, -l * .8, 0], 12, 5)
+    }
+    B.con('#c9ced3', 'rifrangente')
+    B.tubo(giro(.42, .0004, -.16, .16, 12), .0016, 5)
+  }
   G.add(finito(B.maglia()))
 }
 

@@ -42,6 +42,20 @@ export function pelo(peli) {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); return g
 }
+/** Pompon e nappe, con gli stessi ciuffi sui berretti di lana e sul casco.
+ * Un mazzetto si apre all'estremità e cade di lato col peso della lana. */
+export function ciuffo(peli, O, r, n, tinte, spesso) {
+  for (let i = 0; i < n; i++) {
+    const m = Math.floor(i / 5), h = 1 - 2 * (m + .5) / Math.ceil(n / 5), w = Math.sqrt(1 - h * h), a = m * 2.39996
+    const D = [w * Math.cos(a), h, w * Math.sin(a)], c = tinte[Math.floor(caso(m, 37) * tinte.length)]
+    const p = D.map((x, k) => O[k] + x * r * .42)
+    const d = D.map((x, k) => x + (caso(i, 31 + k) - .5) * .32)
+    const punta = (caso(m, 34) - .5) * .22 + (caso(i, 38) - .5) * .12
+    const l = r * (.58 + punta - .13 * sfuma(-.4, -1, h))
+    const giu = [r * .12 * (caso(m, 36) - .5), -r * (.09 + .13 * w), r * (.11 + .06 * Math.sin(a * 3))]
+    peli.push({ p, d, l, w: spesso * (.84 + .36 * caso(i, 39)), c: c.map(x => x * (.77 + .23 * caso(m, 35))), giu })
+  }
+}
 const lin = (c) => { const q = new THREE.Color(c); return [q.r, q.g, q.b] }
 /** Da un disegno in grigio (l'altezza) alle tre trame: colore (scuro nei solchi), rilievo, ruvidezza. */
 export function trameDa(W, H, disegna, { fondo, cima, ruvido = [0.7, 0.2], macchie = 0 }) {
@@ -115,15 +129,22 @@ export const COPRICAPI = {
       x.fillStyle = '#1c1c1c'; x.fillRect(0, 0, W, H); const w = W / 8, h = H / 8; for (let j = -1; j <= 8; j++) for (let i = 0; i < 8; i++) for (const s of [-1, 1]) { const cx = (i + 0.5) * w, y = j * h, z = (caso(i, (j + 8) % 8) - 0.5) * 5, tr = (dx) => (c) => { c.moveTo(cx + s * w * 0.40 + dx + z, y - h * 0.18); c.quadraticCurveTo(cx + s * w * 0.36 + dx, y + h * 0.55, cx + s * w * 0.07 + dx * 0.5, y + h * 0.98) }; sbalzo(x, w * 0.44, tr(0), 60, 215); for (const k of [-0.13, -0.04, 0.05, 0.14]) { x.strokeStyle = `rgba(${k > 0 ? '255,255,255,.22' : '0,0,0,.26'})`; x.lineWidth = 2.2; x.setLineDash([9, 5]); x.beginPath(); tr(k * w)(x); x.stroke() } x.setLineDash([]) }
       for (let i = 0; i < 900; i++) { x.strokeStyle = i % 2 ? 'rgba(255,255,255,.13)' : 'rgba(0,0,0,.13)'; x.lineWidth = 1; const a = caso(i, 5) * W, b = caso(i, 6) * H, g = caso(i, 7) * 7; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + Math.cos(g) * 14, b + Math.sin(g) * 14, a + Math.cos(g + 0.8) * 26, b + Math.sin(g + 0.8) * 26); x.stroke() }
     }, { fondo: tinta.map((c) => c * 0.30), cima: tinta, ruvido: [1, 0.9] }); return new THREE.MeshPhysicalMaterial({ ...t, roughness: 1, bumpScale: 9, sheen: 0.45, sheenRoughness: 0.6, sheenColor: new THREE.Color(tinta[1] < 100 ? '#ff6a60' : '#ffffff'), side: THREE.DoubleSide }) })
-    const M = 18, R = 7, dov = (u) => (u - 0.5) * PI2, C = new Pelle(), B = new Pelle(), righe = [[0.5, 0.57], [0.64, 0.67]], bianca = (v) => righe.some(([a, b]) => v > a && v < b), maglia = (a, s) => 0.0082 + 0.0012 * Math.sin(a * 5 + s * 4) * sfuma(0.3, 0.8, s) + 0.0016 * Math.exp(-(((s - 1.02) / 0.07) ** 2)) - 0.0009 * Math.abs(Math.sin(a * 2.5)) * sfuma(0.5, 0.05, s)
-    const tratto = (P, v0, v1) => P.stendi([192, 96, 48, 32][d], Math.max(2, Math.round((v1 - v0) * 46)), (u, v) => { const a = dov(u), s = Math.max(0.003, (v0 + (v1 - v0) * v) * (giu + 0.02)); return f.punto(a, s, maglia(a, s)) }, (u, v) => [u * M, -(v0 + (v1 - v0) * v) * R], null, { giro: true })
+    const M = 18, R = 7, dov = (u) => (u - 0.5) * PI2, C = new Pelle(), B = new Pelle(), righe = [[0.5, 0.57], [0.64, 0.67]], bianca = (v) => righe.some(([a, b]) => v > a && v < b), maglia = (a, s) => {
+      // La lana si raccoglie in sei pieghe al laccio del pompon e si gonfia appena sopra il risvolto.
+      const raccolta = Math.sin(a * 3 + .24 * Math.sin(3 * s)) ** 2
+      const piega = (.0064 * raccolta - .0015) * sfuma(0, .24, s) * sfuma(.86, .32, s)
+      return .0082 + piega + .0021 * Math.sin(a * 5 + s * 4) * sfuma(.3, .8, s)
+        + .0045 * Math.exp(-(((s - .98 - .022 * Math.sin(3 * a)) / .08) ** 2))
+    }
+    const tratto = (P, v0, v1) => P.stendi([192, 96, 48, 32][d], Math.max(2, Math.round((v1 - v0) * 46)), (u, v) => { const a = dov(u), s = (v0 + (v1 - v0) * v) * (giu + 0.02); return f.punto(a, s, maglia(a, s)) }, (u, v) => [u * M, -(v0 + (v1 - v0) * v) * R], null, { giro: true })
     let da = 0; for (const [a, b] of righe) { tratto(C, da, a); tratto(B, a, b); da = b } tratto(C, da, 1)
-    const K = [[-0.13, 0.005], [-0.135, 0.0135], [-0.10, 0.0178], [0.02, 0.0190], [0.115, 0.0176], [0.15, 0.0128], [0.13, 0.0045]], pr = (a, v) => { const w = v * 6, i = Math.min(5, Math.floor(w)), t = w - i, k = K[i].map((x, n) => x + (K[i + 1][n] - x) * t), c = Math.abs(((a / PI2 * 66) % 1 + 1) % 1 * 2 - 1); return [giu + k[0] + 0.02 * Math.cos(a) + 0.006 * Math.sin(a * 4 + 1), k[1] + 0.0026 * (1 - c ** 2.2) - 0.0008] }
+    const K = [[-0.13, 0.005], [-0.135, 0.0135], [-0.10, 0.0178], [0.02, 0.0190], [0.115, 0.0176], [0.15, 0.0128], [0.13, 0.0045]], pr = (a, v) => { const w = v * 6, i = Math.min(5, Math.floor(w)), t = w - i, k = K[i].map((x, n) => x + (K[i + 1][n] - x) * t), c = Math.abs(((a / PI2 * 66) % 1 + 1) % 1 * 2 - 1); return [giu + k[0] + 0.02 * Math.cos(a) + 0.021 * Math.sin(a * 4 + 1) + .008 * Math.cos(a * 7), k[1] + 0.0026 * (1 - c ** 2.2) - 0.0008] }
     B.stendi([528, 264, 66, 44][d], 14, (u, v) => { const a = dov(u), [s, e] = pr(a, v); return f.punto(a, s, e) }, (u, v) => [u * 16.5, -v * 1.5], null, { giro: true })
     pezzo(G, C.forma(), lana('lanaRossa', ROSSO)); pezzo(G, B.forma(), lana('lanaEcru', ECRU))
     const peli = [], cr = ROSSO.map((c) => (c / 255) ** 2.2), ce = ECRU.map((c) => (c / 255) ** 2.2); for (let i = 0; i < 5200 * q; i++) { const a = caso(i, 21) * PI2, r = i % 3 === 0, v = caso(i, 22); let s, e, c; if (r) { [s, e] = pr(a, 0.15 + v * 0.7); c = ce } else { s = Math.acos(1 - v * (1 - Math.cos(giu))); e = maglia(a, s); c = bianca(s / (giu + 0.02)) ? ce : cr } const p = f.punto(a, s, e), o = f.punto(a, s, e + 0.01); peli.push({ p, d: [0, 1, 2].map((k) => (o[k] - p[k]) * 100 + (caso(i, 23 + k) - 0.5) * 2.4), l: 0.003 + 0.0045 * caso(i, 27), w: 0.00022, c: c.map((x) => Math.min(1, x * 1.25)), giu: [0, (caso(i, 28) - 0.6) * 0.003, 0] }) }
     // il pompon: migliaia di fili tagliati, a mazzetti, un po' schiacciati dal vento
-    const O = [0, 0.157, 0.004], n = Math.round(6500 * q) + 300, r = 0.04; for (let i = 0; i < n; i++) { const m = Math.floor(i / 5), h = 1 - 2 * (m + 0.5) / Math.ceil(n / 5), w = Math.sqrt(1 - h * h), a = m * 2.39996, D = [w * Math.cos(a) + (caso(i, 31) - 0.5) * 0.22, h + (caso(i, 32) - 0.5) * 0.22, w * Math.sin(a) + (caso(i, 33) - 0.5) * 0.22], L = Math.hypot(...D), l = r * (0.86 + 0.2 * caso(m, 34)) * (h < -0.4 ? 0.8 : 1), z = 0.45; peli.push({ p: D.map((x, k) => O[k] + x / L * l * z), d: D, l: l * (1 - z), w: 0.0019 / Math.sqrt(Math.max(0.35, q)), c: ce.map((x) => x * (0.82 + 0.18 * caso(m, 35))), giu: [0.002 * (caso(m, 36) - 0.5), -0.0035, 0.004] }) }
+    const r = .04, cima = f.punto(0, 0, maglia(0, 0)), O = [0, cima[1] + r * .76, .005]
+    ciuffo(peli, O, r, Math.round(6500 * q) + 300, [ce], .0019 / Math.sqrt(Math.max(.35, q)))
     const cuore = new Pelle(); cuore.palla(O, r * 0.6, 24); cuore.C.fill(0.35); pezzo(G, cuore.forma(), fibra()); pezzo(G, pelo(peli), fibra())
   },
 
