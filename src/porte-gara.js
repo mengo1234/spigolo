@@ -2,13 +2,20 @@
 // buco nella neve e colorante spruzzato attorno. Tutte le porte sono una maglia sola per livello (vedi src/scorta.js).
 import { TINTA, graffi, tipografia } from './sostanze.js'
 import { scorta } from './scorta.js'
+<<<<<<< HEAD
 import { colpetto, oscilla, palo, PALI, spingi } from './palo.js'
+=======
+import { logoIn } from './stampe-marche.js'
+import { segno } from './marche.js'
+import { PRESA } from './urti-conti.js'
+>>>>>>> origin/claude/clever-wright-73re2t
 
 const T = (k, w, h, f) => tipografia().zona(k, w, h, f)
 /** Metà distanza fra i due pali di un telo: il telo da gigante vero è largo 75 cm e alto 50, col bordo basso a un metro dalla neve. */
 export const MEZZA = 0.395
-const telo = () => T('telo', 256, 116, (x) => { // bianco dove prende il colore della porta; la fascia chiara resta chiara (vedi sotto)
+const telo = () => T('telo', 384, 174, (x) => { x.scale(0.75, 0.75); x.save(); x.scale(2, 2); // bianco dove prende il colore della porta; la fascia chiara resta chiara (vedi sotto)
   x.fillStyle = '#ffffff'; x.fillRect(0, 0, 256, 116); x.fillStyle = 'rgba(0,0,0,.10)'; x.fillRect(0, 0, 256, 7); x.fillRect(0, 109, 256, 7); x.fillStyle = 'rgba(0,0,0,.22)'; for (let i = 0; i < 64; i++) { x.fillRect(i * 4, 6, 2, 1); x.fillRect(i * 4, 109, 2, 1) }
+  x.restore(); logoIn(x, 'rosicone', 256, 116, 330, 50, { colore: '#c8102e', filo: '#ffffff', fondo: '#ffffff', taglio: false }); for (const a of [46, 466]) segno(x, 'rosicone', a, 116, 25, '#17191d', '#ffffff')
 })
 /** Un telo fra due pali, a cavallo dell'origine. */
 export function* modelloPorta(B) {
@@ -26,10 +33,10 @@ export function* modelloPorta(B) {
   // il telo: guaine infilate sui pali, tese ai quattro angoli; pieghe che scendono dagli angoli alti e pancia di vento
   const y0 = 1.02, h = 0.51, z = telo(), nu = G > 1 ? 26 : G ? 10 : 2, nv = G > 1 ? 10 : G ? 4 : 1
   const piega = (u, v) => { const a = Math.min(u, 1 - u), t = Math.sin(Math.PI * u); return 0.035 * t * Math.sin(Math.PI * (0.25 + v * 0.6)) + (G ? 0.012 * Math.sin((u * 2.2 + v) * 7) * t + 0.010 * Math.sin((v - a * 1.9) * 26) * Math.exp(-a * 5) * t ** 0.3 : 0) }
-  const bordo = (u, v) => y0 + h * v + (v > 0.5 ? -1 : 1) * 0.022 * Math.sin(Math.PI * u)
+  const bordo = (u, v) => y0 + h * v + (1 - 2 * v) * 0.022 * Math.sin(Math.PI * u)
   for (const f of G > 1 ? [1, -1] : [1]) {
     const riga = (v0, v1, segni, col, zona) => { const n = Math.max(1, Math.round(nv * (v1 - v0))); B.con(col, 'tessuto', 0.05, { segni, vento: (x) => [0, 0, 0.022 * Math.sin(Math.PI * (x / MEZZA + 1) / 2), x * 0.12] }); const da = B.n; B.griglia(nu, n, (u, w) => { const v = v0 + (v1 - v0) * w, U = f > 0 ? u : 1 - u; return [(U - 0.5) * 2 * MEZZA, bordo(U, v), piega(U, v) + f * (0.0015 + 0.0075 * Math.sin(Math.PI * v) ** 0.5)] /* i due strati un po' staccati: così il telo non si fa ombra da solo a quadretti */ }, { zona, stampa: (u, w) => [u, v0 + (v1 - v0) * w], metri: [1.5, h * (v1 - v0)] }); for (let i = da; i < B.n; i++) B.G[i * 4 + 3] = Math.max(0, Math.min(1, (B.P[i * 3] / MEZZA + 1) / 2)) }
-    riga(0, 0.36, TINTA, '#ffffff', z); riga(0.36, 0.60, 0, '#f1efe8', z); riga(0.60, 1, TINTA, '#ffffff', z)
+    riga(0, 0.35, TINTA, '#ffffff', z); riga(0.35, 0.65, 0, '#f1efe8', z); riga(0.65, 1, TINTA, '#ffffff', z)
   }
   if (G) for (const [k, l] of [[0, -1], [1, 1]]) { B.con('#ffffff', 'tessuto', 0.05, { segni: TINTA, peso: k }).tornio([[0.0185, y0], [0.021, y0 + 0.01], [0.021, y0 + h - 0.01], [0.0185, y0 + h]], 10, [l * MEZZA, 0, 0]) }
   // le fascette che chiudono la guaina ai quattro angoli, con la coda tagliata, e il tappo del palo

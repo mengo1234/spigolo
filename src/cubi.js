@@ -156,15 +156,16 @@ export class Cubi {
     // ── l'oggetto in mano e il suo gesto
     const h = this.ho
     if (h) {
-      h.t += dt; const O = OGGETTI[h.id], libero = !d.caduta && !d.trick && h.t > 0.35 && !h.finita && (O.gesto !== 'lancio' || this.palla.pronta)
+      h.t += dt; const O = OGGETTI[h.id], libero = !d.caduta && !d.trick && h.t > 0.35 && !h.finita, pronta = O.gesto !== 'lancio' || this.palla.pronta
       let via = null
-      if (S.demo) { if (h.t > 2.2 && (O.gesto !== 'lancio' || this.bersaglio(d) || h.t > 6)) via = { mano: 'D' } } else if (libero) { via = S.m?.leva ? (S.m.usa ? { gesto: O.gesto, mano: 'D' } : null) : this.gesti.leggi(S.m, O.gesto); if (via?.gesto === 'ruggito') S.mani = -0.8 } else this.gesti.azzera()
+      if (S.demo) { if (h.t > 2.2 && (O.gesto !== 'lancio' || this.bersaglio(d) || h.t > 6)) via = { mano: 'D' } } else if (libero) { via = S.m?.leva ? (S.m.usa ? { gesto: O.gesto, mano: 'D' } : null) : this.gesti.leggi(S.m, O.gesto); if (via?.gesto === 'ruggito') S.mani = -0.8 } else { this.gesti.azzera(); this.coda = null }
+      if (!pronta) { this.coda = via ?? this.coda; via = null } else if (this.coda) { via ??= this.coda; this.coda = null } // tirata mentre la stai ancora pigiando: parte appena è fatta
       const l = this.gesti.caricata ?? 'D'; this.box?.classList.toggle('carico', !!this.gesti.caricata)
       this.tieni(h, l === 'S' ? 0 : 1, d, A, dt)
       const B = O.gesto === 'lancio' && h.id === 'palla' ? this.bersaglio(d) : null; this.mirino.visible = !!B; if (B) { this.mirino.position.set(B.x, B.y, B.z); const k = 0.075 + 0.006 * Math.sin(this.t * 9); this.mirino.scale.set(k, k, 1); this.mirino.material.rotation = this.t * 1.4 }
       if (h.finita) { this.beve += dt / 1.5; riempi(this.mani.tazza, 1 - limita((this.beve - 0.3) / 0.45, 0, 1)); if (this.beve > 1) this.posa() }
       else if (via) { const e = this.usa(d, G, A.mano?.(via.mano === 'S' ? 0 : 1)); if (e) out.push(e) }
-    } else for (const q of Object.values(this.mani)) q.visible = false
+    } else { this.coda = null; for (const q of Object.values(this.mani)) q.visible = false }
     this.braccio += dt; this.urlo = this.urlo > 0 && this.urlo < 1.15 ? this.urlo + dt : 0; d.posaCubi = (p) => this.vesti(p, S)
 
     // ── le palle in volo e quelle che rotolano
