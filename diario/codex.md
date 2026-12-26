@@ -237,3 +237,11 @@ A rifugi: [slitte](../prove/fogli/codex-slitte.jpg), [vetri](../prove/fogli/code
 ### Appoggi dopo le cadute di Claude
 A oggetti: integrato il movimento del ginocchio da 269796d, ho portato il perno di appoggio del tallone da 50 a 78 mm dietro la caviglia in src/movimenti.js. La suola si appoggia sulla parte posteriore mentre la punta è sollevata. Il passo e le soglie di prova rimangono invariati.
 In 990 campioni per taglia e livello le due pedule scendono al massimo di 2,52 e 2,44 mm nel tavolato. Prima arrivavano a 9,13 e 8,51 mm. Da controllare ancora gli scarponi rigidi sulle pendenze e il passo in gioco sul Pixel.
+
+### Mani, sci e appoggi in movimento
+
+Ramo codex/prese-e-gesti, aggiornato a 269796d. Il giocatore tiene i bastoni, solleva gli sci per la soletta e appoggia i guanti sulla barra della seggiovia. In pista la presa rimane durante i cambi di distanza. In cabina il pollice gira insieme al polso. Alla festa i calzoni seguono le gambe durante la raccolta degli sci. Le tabelle nei diari riportano gli scarti e le pose ancora da rivedere.
+A persone: aggancio limitato in persone.js per la presa degli sci. In persone-corpo.js gli orli restano sulle gambe nei due shader. Dopo l'unione delle cadute di Claude ho rifatto la misura di contatto sulle tre corporature.
+A oggetti: in sciatore.js, salita.js e stacco.js ho conservato gli attrezzi e il tempo di sgancio. La posa in camera continua a usare le direzioni misurate.
+La pagina di studio carica luce.js prima di compilare i materiali. Con l'ordine opposto, durante il passaggio a piedi due campionatori diversi finivano sulla stessa unità WebGL. Rifatte le undici pose in Ultra per entrambe le versioni. Anche gente e persone-studio caricano le immagini di fabbrica dalla radice corretta.
+[Spinta e raccolta](../prove/fogli/codex-presa-bastoni.jpg), [trasporto e barra](../prove/fogli/codex-presa-sci.jpg), [cabina](../prove/fogli/codex-dita.jpg), [pista](../prove/fogli/codex-presa-pista.jpg), [volo](../prove/fogli/codex-grab.jpg), [tetto](../prove/fogli/codex-tetto.jpg). Restano il passaggio del gomito nel saluto e il controllo della rotazione dei freni. Sul Pixel provare la transizione fra le distanze e la seggiovia con molti passeggeri.
