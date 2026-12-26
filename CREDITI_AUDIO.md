@@ -152,6 +152,34 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | misure-marta-4.ogg, misure-marta-4.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, angolo, velocità e cadute |
 | misure-marta-5.ogg, misure-marta-5.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, angolo, velocità e cadute |
 | misure-marta-commenti.ogg, misure-marta-commenti.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, angolo, velocità e cadute |
+| misure-samuel-0.ogg, misure-samuel-0.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, angolo, velocità e cadute |
+| misure-samuel-1.ogg, misure-samuel-1.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, angolo, velocità e cadute |
+| misure-samuel-2.ogg, misure-samuel-2.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, angolo, velocità e cadute |
+| misure-samuel-3.ogg, misure-samuel-3.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, angolo, velocità e cadute |
+| misure-samuel-4.ogg, misure-samuel-4.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, angolo, velocità e cadute |
+| misure-samuel-5.ogg, misure-samuel-5.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, angolo, velocità e cadute |
+| misure-samuel-commenti.ogg, misure-samuel-commenti.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, angolo, velocità e cadute |
+| misure-otto-0.ogg, misure-otto-0.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, angolo, velocità e cadute |
+| misure-otto-1.ogg, misure-otto-1.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, angolo, velocità e cadute |
+| misure-otto-2.ogg, misure-otto-2.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, angolo, velocità e cadute |
+| misure-otto-3.ogg, misure-otto-3.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, angolo, velocità e cadute |
+| misure-otto-4.ogg, misure-otto-4.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, angolo, velocità e cadute |
+| misure-otto-5.ogg, misure-otto-5.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, angolo, velocità e cadute |
+| misure-otto-commenti.ogg, misure-otto-commenti.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, angolo, velocità e cadute |
+| misure-nives-0.ogg, misure-nives-0.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, angolo, velocità e cadute |
+| misure-nives-1.ogg, misure-nives-1.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, angolo, velocità e cadute |
+| misure-nives-2.ogg, misure-nives-2.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, angolo, velocità e cadute |
+| misure-nives-3.ogg, misure-nives-3.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, angolo, velocità e cadute |
+| misure-nives-4.ogg, misure-nives-4.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, angolo, velocità e cadute |
+| misure-nives-5.ogg, misure-nives-5.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, angolo, velocità e cadute |
+| misure-nives-commenti.ogg, misure-nives-commenti.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, angolo, velocità e cadute |
+| misure-jonas-0.ogg, misure-jonas-0.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, angolo, velocità e cadute |
+| misure-jonas-1.ogg, misure-jonas-1.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, angolo, velocità e cadute |
+| misure-jonas-2.ogg, misure-jonas-2.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, angolo, velocità e cadute |
+| misure-jonas-3.ogg, misure-jonas-3.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, angolo, velocità e cadute |
+| misure-jonas-4.ogg, misure-jonas-4.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, angolo, velocità e cadute |
+| misure-jonas-5.ogg, misure-jonas-5.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, angolo, velocità e cadute |
+| misure-jonas-commenti.ogg, misure-jonas-commenti.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, angolo, velocità e cadute |
 
 Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
 

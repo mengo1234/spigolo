@@ -2067,5 +2067,513 @@ marta	consiglio	p1/aumenta	registrato	Prova con dieci in più. Vedrai che fanno 
 marta	stupore	p1/imparato	registrato	Dove hai imparato a sciare così?	prove/testi-voce.json
 marta	protesta	p1/piano	registrato	Qui c’è gente che sta imparando!	prove/testi-voce.json
 marta	sfottò	p1/raccolta	registrato	Fai la collezione?	prove/testi-voce.json
+samuel	consiglio	p2/gradi0	registrato	Zero gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi1	registrato	Sei a un grado.	prove/testi-voce.json
+samuel	consiglio	p2/gradi2	registrato	Due gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi3	registrato	Tre gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi4	registrato	Sei a quattro gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi5	registrato	Cinque gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi6	registrato	Sei a sei gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi7	registrato	Sei a sette gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi8	registrato	Otto gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi9	registrato	Sei a nove gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi10	registrato	Dieci gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi11	registrato	Undici gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi12	registrato	Dodici gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi13	registrato	Sei a tredici gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi14	registrato	Sei a quattordici gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi15	registrato	Quindici gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi16	registrato	Sedici gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi17	registrato	Sei a diciassette gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi18	registrato	Sei a diciotto gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi19	registrato	Sei a diciannove gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi20	registrato	Venti gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi21	registrato	Ventuno gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi22	registrato	Ventidue gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi23	registrato	Ventitré gradi.	prove/testi-voce.json
+samuel	consiglio	p2/gradi24	registrato	Ventiquattro gradi.	prove/testi-voce.json
+samuel	stupore	p2/gradi32	registrato	Trentadue gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi33	registrato	Trentatré gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi34	registrato	Trentaquattro gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi35	registrato	Trentacinque gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi36	registrato	Trentasei gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi37	registrato	Trentasette gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi38	registrato	Trentotto gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi39	registrato	Trentanove gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi40	registrato	Quaranta gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi41	registrato	Quarantuno gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi42	registrato	Quarantadue gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi43	registrato	Quarantatré gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi44	registrato	Quarantaquattro gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi45	registrato	Quarantacinque gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi46	registrato	Quarantasei gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi47	registrato	Quarantasette gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi48	registrato	Quarantotto gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi49	registrato	Quarantanove gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi50	registrato	Cinquanta gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi51	registrato	Cinquantuno gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi52	registrato	Cinquantadue gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi53	registrato	Cinquantatré gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi54	registrato	Cinquantaquattro gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi55	registrato	Cinquantacinque gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi56	registrato	Cinquantasei gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi57	registrato	Cinquantasette gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi58	registrato	Cinquantotto gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi59	registrato	Cinquantanove gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi60	registrato	Sessanta gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi61	registrato	Sessantuno gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi62	registrato	Sessantadue gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi63	registrato	Sessantatré gradi di lamina!	prove/testi-voce.json
+samuel	stupore	p2/gradi64	registrato	Sessantaquattro gradi di lamina!	prove/testi-voce.json
+samuel	protesta	p2/veloce52	registrato	Cinquantadue all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce53	registrato	Cinquantatré all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce54	registrato	Facevi i cinquantaquattro all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce55	registrato	Facevi i cinquantacinque all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce56	registrato	Cinquantasei all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce57	registrato	Cinquantasette all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce58	registrato	Cinquantotto all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce59	registrato	Cinquantanove all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce60	registrato	Facevi i sessanta all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce61	registrato	Sessantuno all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce62	registrato	Sessantadue all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce63	registrato	Sessantatré all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce64	registrato	Sessantaquattro all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce65	registrato	Facevi i sessantacinque all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce66	registrato	Sessantasei all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce67	registrato	Sessantasette all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce68	registrato	Sessantotto all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce69	registrato	Sessantanove all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce70	registrato	Settanta all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce71	registrato	Settantuno all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce72	registrato	Facevi i settantadue all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce73	registrato	Settantatré all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce74	registrato	Settantaquattro all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce75	registrato	Settantacinque all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce76	registrato	Settantasei all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce77	registrato	Settantasette all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce78	registrato	Facevi i settantotto all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce79	registrato	Facevi i settantanove all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce80	registrato	Facevi i ottanta all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce81	registrato	Facevi i ottantuno all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce82	registrato	Ottantadue all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce83	registrato	Facevi i ottantatré all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce84	registrato	Ottantaquattro all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce85	registrato	Ottantacinque all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce86	registrato	Ottantasei all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce87	registrato	Ottantasette all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce88	registrato	Ottantotto all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce89	registrato	Ottantanove all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce90	registrato	Novanta all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce91	registrato	Novantuno all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce92	registrato	Novantadue all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce93	registrato	Facevi i novantatré all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce94	registrato	Novantaquattro all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce95	registrato	Novantacinque all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce96	registrato	Novantasei all’ora!	prove/testi-voce.json
+samuel	protesta	p2/veloce97	registrato	Novantasette all’ora!	prove/testi-voce.json
+samuel	sfottò	p2/cadute3	registrato	Tre cadute, oggi!	prove/testi-voce.json
+samuel	sfottò	p2/cadute4	registrato	Quattro cadute, oggi!	prove/testi-voce.json
+samuel	sfottò	p2/cadute5	registrato	Già cinque cadute in un giorno!	prove/testi-voce.json
+samuel	sfottò	p2/cadute6	registrato	Sei cadute, oggi!	prove/testi-voce.json
+samuel	sfottò	p2/cadute7	registrato	Già sette cadute in un giorno!	prove/testi-voce.json
+samuel	sfottò	p2/cadute8	registrato	Otto cadute, oggi!	prove/testi-voce.json
+samuel	sfottò	p2/cadute9	registrato	Nove cadute, oggi!	prove/testi-voce.json
+samuel	sfottò	p2/cadute10	registrato	Dieci cadute, oggi!	prove/testi-voce.json
+samuel	sfottò	p2/cadute11	registrato	Undici cadute, oggi!	prove/testi-voce.json
+samuel	sfottò	p2/cadute12	registrato	Dodici cadute, oggi!	prove/testi-voce.json
+samuel	sfottò	p2/cadute13	registrato	Tredici cadute, oggi!	prove/testi-voce.json
+samuel	sfottò	p2/cadute14	registrato	Quattordici cadute, oggi!	prove/testi-voce.json
+samuel	sfottò	p2/cadute15	registrato	Quindici cadute, oggi!	prove/testi-voce.json
+samuel	sfottò	p2/cadute16	registrato	Sedici cadute, oggi!	prove/testi-voce.json
+samuel	sfottò	p2/cadute17	registrato	Diciassette cadute in giornata!	prove/testi-voce.json
+samuel	sfottò	p2/cadute18	registrato	Diciotto cadute, oggi!	prove/testi-voce.json
+samuel	sfottò	p2/cadute19	registrato	Diciannove cadute, oggi!	prove/testi-voce.json
+samuel	sfottò	p2/cadute20	registrato	Venti cadute, oggi!	prove/testi-voce.json
+samuel	sfottò	p2/tante	registrato	Più di venti cadute in un giorno!	prove/testi-voce.json
+samuel	consiglio	p2/aumenta	registrato	Prova con dieci in più. Vedrai che fanno tutto gli sci.	prove/testi-voce.json
+samuel	stupore	p2/imparato	registrato	Dove hai imparato a sciare così?	prove/testi-voce.json
+samuel	protesta	p2/piano	registrato	Qui c’è gente che sta imparando!	prove/testi-voce.json
+samuel	sfottò	p2/raccolta	registrato	Fai la collezione?	prove/testi-voce.json
+otto	consiglio	p3/gradi0	registrato	Zero gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi1	registrato	Un grado.	prove/testi-voce.json
+otto	consiglio	p3/gradi2	registrato	Due gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi3	registrato	Tre gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi4	registrato	Quattro gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi5	registrato	Cinque gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi6	registrato	Sei gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi7	registrato	Sette gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi8	registrato	Otto gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi9	registrato	Nove gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi10	registrato	Dieci gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi11	registrato	Undici gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi12	registrato	Dodici gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi13	registrato	Tredici gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi14	registrato	Quattordici gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi15	registrato	Quindici gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi16	registrato	Sedici gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi17	registrato	Diciassette gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi18	registrato	Diciotto gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi19	registrato	Diciannove gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi20	registrato	Venti gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi21	registrato	Ventuno gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi22	registrato	Ventidue gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi23	registrato	Ventitré gradi.	prove/testi-voce.json
+otto	consiglio	p3/gradi24	registrato	Ventiquattro gradi.	prove/testi-voce.json
+otto	stupore	p3/gradi32	registrato	Trentadue gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi33	registrato	Trentatré gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi34	registrato	Trentaquattro gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi35	registrato	Trentacinque gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi36	registrato	Trentasei gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi37	registrato	Trentasette gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi38	registrato	Trentotto gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi39	registrato	Trentanove gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi40	registrato	Quaranta gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi41	registrato	Quarantuno gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi42	registrato	Quarantadue gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi43	registrato	Quarantatré gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi44	registrato	Quarantaquattro gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi45	registrato	Quarantacinque gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi46	registrato	Quarantasei gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi47	registrato	Quarantasette gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi48	registrato	Quarantotto gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi49	registrato	Quarantanove gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi50	registrato	Cinquanta gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi51	registrato	Cinquantuno gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi52	registrato	Cinquantadue gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi53	registrato	Cinquantatré gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi54	registrato	Cinquantaquattro gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi55	registrato	Cinquantacinque gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi56	registrato	Cinquantasei gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi57	registrato	Cinquantasette gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi58	registrato	Cinquantotto gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi59	registrato	Cinquantanove gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi60	registrato	Sessanta gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi61	registrato	Sessantuno gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi62	registrato	Sessantadue gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi63	registrato	Sessantatré gradi di lamina!	prove/testi-voce.json
+otto	stupore	p3/gradi64	registrato	Sessantaquattro gradi di lamina!	prove/testi-voce.json
+otto	protesta	p3/veloce52	registrato	Cinquantadue all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce53	registrato	Cinquantatré all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce54	registrato	Cinquantaquattro all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce55	registrato	Cinquantacinque all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce56	registrato	Cinquantasei all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce57	registrato	Cinquantasette all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce58	registrato	Cinquantotto all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce59	registrato	Cinquantanove all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce60	registrato	Sessanta all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce61	registrato	Sessantuno all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce62	registrato	Sessantadue all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce63	registrato	Sessantatré all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce64	registrato	Sessantaquattro all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce65	registrato	Sessantacinque all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce66	registrato	Sessantasei all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce67	registrato	Sessantasette all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce68	registrato	Sessantotto all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce69	registrato	Sessantanove all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce70	registrato	Settanta all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce71	registrato	Settantuno all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce72	registrato	Settantadue all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce73	registrato	Settantatré all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce74	registrato	Settantaquattro all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce75	registrato	Settantacinque all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce76	registrato	Settantasei all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce77	registrato	Settantasette all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce78	registrato	Settantotto all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce79	registrato	Settantanove all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce80	registrato	Ottanta all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce81	registrato	Ottantuno all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce82	registrato	Ottantadue all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce83	registrato	Ottantatré all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce84	registrato	Ottantaquattro all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce85	registrato	Ottantacinque all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce86	registrato	Ottantasei all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce87	registrato	Ottantasette all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce88	registrato	Ottantotto all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce89	registrato	Ottantanove all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce90	registrato	Novanta all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce91	registrato	Novantuno all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce92	registrato	Novantadue all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce93	registrato	Novantatré all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce94	registrato	Novantaquattro all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce95	registrato	Novantacinque all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce96	registrato	Novantasei all’ora!	prove/testi-voce.json
+otto	protesta	p3/veloce97	registrato	Novantasette all’ora!	prove/testi-voce.json
+otto	sfottò	p3/cadute3	registrato	Tre cadute, oggi!	prove/testi-voce.json
+otto	sfottò	p3/cadute4	registrato	Quattro cadute, oggi!	prove/testi-voce.json
+otto	sfottò	p3/cadute5	registrato	Cinque cadute, oggi!	prove/testi-voce.json
+otto	sfottò	p3/cadute6	registrato	Sei cadute, oggi!	prove/testi-voce.json
+otto	sfottò	p3/cadute7	registrato	Sette cadute, oggi!	prove/testi-voce.json
+otto	sfottò	p3/cadute8	registrato	Otto cadute, oggi!	prove/testi-voce.json
+otto	sfottò	p3/cadute9	registrato	Nove cadute, oggi!	prove/testi-voce.json
+otto	sfottò	p3/cadute10	registrato	Dieci cadute, oggi!	prove/testi-voce.json
+otto	sfottò	p3/cadute11	registrato	Undici cadute, oggi!	prove/testi-voce.json
+otto	sfottò	p3/cadute12	registrato	Dodici cadute, oggi!	prove/testi-voce.json
+otto	sfottò	p3/cadute13	registrato	Tredici cadute, oggi!	prove/testi-voce.json
+otto	sfottò	p3/cadute14	registrato	Quattordici cadute, oggi!	prove/testi-voce.json
+otto	sfottò	p3/cadute15	registrato	Quindici cadute, oggi!	prove/testi-voce.json
+otto	sfottò	p3/cadute16	registrato	Sedici cadute, oggi!	prove/testi-voce.json
+otto	sfottò	p3/cadute17	registrato	Diciassette cadute, oggi!	prove/testi-voce.json
+otto	sfottò	p3/cadute18	registrato	Diciotto cadute, oggi!	prove/testi-voce.json
+otto	sfottò	p3/cadute19	registrato	Diciannove cadute, oggi!	prove/testi-voce.json
+otto	sfottò	p3/cadute20	registrato	Venti cadute, oggi!	prove/testi-voce.json
+otto	sfottò	p3/tante	registrato	Più di venti cadute in un giorno!	prove/testi-voce.json
+otto	consiglio	p3/aumenta	registrato	Prova con dieci in più. Vedrai che fanno tutto gli sci.	prove/testi-voce.json
+otto	stupore	p3/imparato	registrato	Dove hai imparato a sciare così?	prove/testi-voce.json
+otto	protesta	p3/piano	registrato	Qui c’è gente che sta imparando!	prove/testi-voce.json
+otto	sfottò	p3/raccolta	registrato	Fai la collezione?	prove/testi-voce.json
+nives	consiglio	p4/gradi0	registrato	Zero gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi1	registrato	Un grado.	prove/testi-voce.json
+nives	consiglio	p4/gradi2	registrato	Due gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi3	registrato	Tre gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi4	registrato	Quattro gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi5	registrato	Cinque gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi6	registrato	Sei a sei gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi7	registrato	Sei a sette gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi8	registrato	Otto gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi9	registrato	Sei a nove gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi10	registrato	Sei a dieci gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi11	registrato	Sei a undici gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi12	registrato	Dodici gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi13	registrato	Tredici gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi14	registrato	Quattordici gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi15	registrato	Sei a quindici gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi16	registrato	Sei a sedici gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi17	registrato	Diciassette gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi18	registrato	Sei a diciotto gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi19	registrato	Sei a diciannove gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi20	registrato	Venti gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi21	registrato	Sei a ventuno gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi22	registrato	Ventidue gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi23	registrato	Ventitré gradi.	prove/testi-voce.json
+nives	consiglio	p4/gradi24	registrato	Sei a ventiquattro gradi.	prove/testi-voce.json
+nives	stupore	p4/gradi32	registrato	Trentadue gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi33	registrato	Trentatré gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi34	registrato	Trentaquattro gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi35	registrato	Trentacinque gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi36	registrato	Trentasei gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi37	registrato	Trentasette gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi38	registrato	Trentotto gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi39	registrato	Trentanove gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi40	registrato	Quaranta gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi41	registrato	Quarantuno gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi42	registrato	Quarantadue gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi43	registrato	Quarantatré gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi44	registrato	Hai fatto quarantaquattro gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi45	registrato	Quarantacinque gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi46	registrato	Quarantasei gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi47	registrato	Quarantasette gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi48	registrato	Quarantotto gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi49	registrato	Quarantanove gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi50	registrato	Cinquanta gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi51	registrato	Cinquantuno gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi52	registrato	Cinquantadue gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi53	registrato	Cinquantatré gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi54	registrato	Hai fatto cinquantaquattro gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi55	registrato	Cinquantacinque gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi56	registrato	Cinquantasei gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi57	registrato	Cinquantasette gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi58	registrato	Cinquantotto gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi59	registrato	Cinquantanove gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi60	registrato	Sessanta gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi61	registrato	Sessantuno gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi62	registrato	Sessantadue gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi63	registrato	Sessantatré gradi di lamina!	prove/testi-voce.json
+nives	stupore	p4/gradi64	registrato	Sessantaquattro gradi di lamina!	prove/testi-voce.json
+nives	protesta	p4/veloce52	registrato	Cinquantadue all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce53	registrato	Cinquantatré all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce54	registrato	Cinquantaquattro all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce55	registrato	Facevi i cinquantacinque all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce56	registrato	Facevi i cinquantasei all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce57	registrato	Cinquantasette all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce58	registrato	Cinquantotto all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce59	registrato	Cinquantanove all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce60	registrato	Facevi i sessanta all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce61	registrato	Sessantuno all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce62	registrato	Sessantadue all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce63	registrato	Facevi i sessantatré all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce64	registrato	Sessantaquattro all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce65	registrato	Sessantacinque all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce66	registrato	Sessantasei all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce67	registrato	Sessantasette all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce68	registrato	Sessantotto all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce69	registrato	Sessantanove all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce70	registrato	Facevi i settanta all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce71	registrato	Settantuno all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce72	registrato	Facevi i settantadue all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce73	registrato	Settantatré all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce74	registrato	Facevi i settantaquattro all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce75	registrato	Settantacinque all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce76	registrato	Settantasei all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce77	registrato	Settantasette all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce78	registrato	Settantotto all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce79	registrato	Facevi i settantanove all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce80	registrato	Facevi i ottanta all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce81	registrato	Facevi i ottantuno all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce82	registrato	Ottantadue all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce83	registrato	Facevi i ottantatré all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce84	registrato	Facevi i ottantaquattro all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce85	registrato	Ottantacinque all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce86	registrato	Facevi i ottantasei all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce87	registrato	Facevi i ottantasette all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce88	registrato	Ottantotto all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce89	registrato	Ottantanove all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce90	registrato	Novanta all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce91	registrato	Novantuno all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce92	registrato	Facevi i novantadue all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce93	registrato	Novantatré all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce94	registrato	Novantaquattro all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce95	registrato	Novantacinque all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce96	registrato	Novantasei all’ora!	prove/testi-voce.json
+nives	protesta	p4/veloce97	registrato	Novantasette all’ora!	prove/testi-voce.json
+nives	sfottò	p4/cadute3	registrato	Già tre cadute in un giorno!	prove/testi-voce.json
+nives	sfottò	p4/cadute4	registrato	Già quattro cadute in un giorno!	prove/testi-voce.json
+nives	sfottò	p4/cadute5	registrato	Cinque cadute, oggi!	prove/testi-voce.json
+nives	sfottò	p4/cadute6	registrato	Già sei cadute in un giorno!	prove/testi-voce.json
+nives	sfottò	p4/cadute7	registrato	Già sette cadute in un giorno!	prove/testi-voce.json
+nives	sfottò	p4/cadute8	registrato	Otto cadute, oggi!	prove/testi-voce.json
+nives	sfottò	p4/cadute9	registrato	Già nove cadute in un giorno!	prove/testi-voce.json
+nives	sfottò	p4/cadute10	registrato	Dieci cadute, oggi!	prove/testi-voce.json
+nives	sfottò	p4/cadute11	registrato	Undici cadute, oggi!	prove/testi-voce.json
+nives	sfottò	p4/cadute12	registrato	Dodici cadute, oggi!	prove/testi-voce.json
+nives	sfottò	p4/cadute13	registrato	Tredici cadute, oggi!	prove/testi-voce.json
+nives	sfottò	p4/cadute14	registrato	Già quattordici cadute in un giorno!	prove/testi-voce.json
+nives	sfottò	p4/cadute15	registrato	Quindici cadute, oggi!	prove/testi-voce.json
+nives	sfottò	p4/cadute16	registrato	Già sedici cadute in un giorno!	prove/testi-voce.json
+nives	sfottò	p4/cadute17	registrato	Diciassette cadute, oggi!	prove/testi-voce.json
+nives	sfottò	p4/cadute18	registrato	Già diciotto cadute in un giorno!	prove/testi-voce.json
+nives	sfottò	p4/cadute19	registrato	Diciannove cadute, oggi!	prove/testi-voce.json
+nives	sfottò	p4/cadute20	registrato	Venti cadute, oggi!	prove/testi-voce.json
+nives	sfottò	p4/tante	registrato	Più di venti cadute in un giorno!	prove/testi-voce.json
+nives	consiglio	p4/aumenta	registrato	Prova con dieci in più. Vedrai che fanno tutto gli sci.	prove/testi-voce.json
+nives	stupore	p4/imparato	registrato	Dove hai imparato a sciare così?	prove/testi-voce.json
+nives	protesta	p4/piano	registrato	Qui c’è gente che sta imparando!	prove/testi-voce.json
+nives	sfottò	p4/raccolta	registrato	Fai la collezione?	prove/testi-voce.json
+jonas	consiglio	p5/gradi0	registrato	Sei a zero gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi1	registrato	Un grado.	prove/testi-voce.json
+jonas	consiglio	p5/gradi2	registrato	Due gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi3	registrato	Tre gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi4	registrato	Sei a quattro gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi5	registrato	Cinque gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi6	registrato	Sei gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi7	registrato	Sette gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi8	registrato	Otto gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi9	registrato	Nove gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi10	registrato	Sei a dieci gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi11	registrato	Sei a undici gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi12	registrato	Dodici gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi13	registrato	Tredici gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi14	registrato	Quattordici gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi15	registrato	Sei a quindici gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi16	registrato	Sedici gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi17	registrato	Sei a diciassette gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi18	registrato	Sei a diciotto gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi19	registrato	Sei a diciannove gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi20	registrato	Venti gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi21	registrato	Sei a ventuno gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi22	registrato	Ventidue gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi23	registrato	Ventitré gradi.	prove/testi-voce.json
+jonas	consiglio	p5/gradi24	registrato	Ventiquattro gradi.	prove/testi-voce.json
+jonas	stupore	p5/gradi32	registrato	Trentadue gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi33	registrato	Trentatré gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi34	registrato	Hai fatto trentaquattro gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi35	registrato	Trentacinque gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi36	registrato	Trentasei gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi37	registrato	Trentasette gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi38	registrato	Trentotto gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi39	registrato	Trentanove gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi40	registrato	Quaranta gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi41	registrato	Quarantuno gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi42	registrato	Quarantadue gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi43	registrato	Quarantatré gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi44	registrato	Quarantaquattro gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi45	registrato	Quarantacinque gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi46	registrato	Hai fatto quarantasei gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi47	registrato	Quarantasette gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi48	registrato	Quarantotto gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi49	registrato	Quarantanove gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi50	registrato	Cinquanta gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi51	registrato	Cinquantuno gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi52	registrato	Hai fatto cinquantadue gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi53	registrato	Cinquantatré gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi54	registrato	Cinquantaquattro gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi55	registrato	Hai fatto cinquantacinque gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi56	registrato	Cinquantasei gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi57	registrato	Cinquantasette gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi58	registrato	Cinquantotto gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi59	registrato	Hai fatto cinquantanove gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi60	registrato	Sessanta gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi61	registrato	Hai fatto sessantuno gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi62	registrato	Sessantadue gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi63	registrato	Sessantatré gradi di lamina!	prove/testi-voce.json
+jonas	stupore	p5/gradi64	registrato	Hai fatto sessantaquattro gradi di lamina!	prove/testi-voce.json
+jonas	protesta	p5/veloce52	registrato	Andavi a cinquantadue all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce53	registrato	Cinquantatré all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce54	registrato	Cinquantaquattro all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce55	registrato	Andavi a cinquantacinque all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce56	registrato	Andavi a cinquantasei all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce57	registrato	Andavi a cinquantasette all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce58	registrato	Andavi a cinquantotto all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce59	registrato	Cinquantanove all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce60	registrato	Andavi a sessanta all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce61	registrato	Sessantuno all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce62	registrato	Andavi a sessantadue all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce63	registrato	Andavi a sessantatré all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce64	registrato	Sessantaquattro all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce65	registrato	Sessantacinque all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce66	registrato	Sessantasei all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce67	registrato	Sessantasette all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce68	registrato	Sessantotto all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce69	registrato	Andavi a sessantanove all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce70	registrato	Settanta all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce71	registrato	Andavi a settantuno all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce72	registrato	Andavi a settantadue all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce73	registrato	Andavi a settantatré all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce74	registrato	Settantaquattro all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce75	registrato	Settantacinque all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce76	registrato	Settantasei all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce77	registrato	Settantasette all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce78	registrato	Andavi a settantotto all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce79	registrato	Andavi a settantanove all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce80	registrato	Andavi a ottanta all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce81	registrato	Andavi a ottantuno all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce82	registrato	Andavi a ottantadue all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce83	registrato	Ottantatré all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce84	registrato	Andavi a ottantaquattro all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce85	registrato	Ottantacinque all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce86	registrato	Andavi a ottantasei all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce87	registrato	Andavi a ottantasette all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce88	registrato	Ottantotto all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce89	registrato	Andavi a ottantanove all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce90	registrato	Novanta all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce91	registrato	Andavi a novantuno all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce92	registrato	Andavi a novantadue all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce93	registrato	Novantatré all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce94	registrato	Andavi a novantaquattro all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce95	registrato	Novantacinque all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce96	registrato	Andavi a novantasei all’ora!	prove/testi-voce.json
+jonas	protesta	p5/veloce97	registrato	Novantasette all’ora!	prove/testi-voce.json
+jonas	sfottò	p5/cadute3	registrato	Già tre cadute in un giorno!	prove/testi-voce.json
+jonas	sfottò	p5/cadute4	registrato	Quattro cadute, oggi!	prove/testi-voce.json
+jonas	sfottò	p5/cadute5	registrato	Già cinque cadute in un giorno!	prove/testi-voce.json
+jonas	sfottò	p5/cadute6	registrato	Sei cadute, oggi!	prove/testi-voce.json
+jonas	sfottò	p5/cadute7	registrato	Sette cadute, oggi!	prove/testi-voce.json
+jonas	sfottò	p5/cadute8	registrato	Già otto cadute in un giorno!	prove/testi-voce.json
+jonas	sfottò	p5/cadute9	registrato	Nove cadute, oggi!	prove/testi-voce.json
+jonas	sfottò	p5/cadute10	registrato	Dieci cadute, oggi!	prove/testi-voce.json
+jonas	sfottò	p5/cadute11	registrato	Già undici cadute in un giorno!	prove/testi-voce.json
+jonas	sfottò	p5/cadute12	registrato	Già dodici cadute in un giorno!	prove/testi-voce.json
+jonas	sfottò	p5/cadute13	registrato	Tredici cadute, oggi!	prove/testi-voce.json
+jonas	sfottò	p5/cadute14	registrato	Quattordici cadute, oggi!	prove/testi-voce.json
+jonas	sfottò	p5/cadute15	registrato	Quindici cadute, oggi!	prove/testi-voce.json
+jonas	sfottò	p5/cadute16	registrato	Già sedici cadute in un giorno!	prove/testi-voce.json
+jonas	sfottò	p5/cadute17	registrato	Diciassette cadute, oggi!	prove/testi-voce.json
+jonas	sfottò	p5/cadute18	registrato	Diciotto cadute, oggi!	prove/testi-voce.json
+jonas	sfottò	p5/cadute19	registrato	Già diciannove cadute in un giorno!	prove/testi-voce.json
+jonas	sfottò	p5/cadute20	registrato	Venti cadute, oggi!	prove/testi-voce.json
+jonas	sfottò	p5/tante	registrato	Più di venti cadute in un giorno!	prove/testi-voce.json
+jonas	consiglio	p5/aumenta	registrato	Prova con dieci in più. Vedrai che fanno tutto gli sci.	prove/testi-voce.json
+jonas	stupore	p5/imparato	registrato	Dove hai imparato a sciare così?	prove/testi-voce.json
+jonas	protesta	p5/piano	registrato	Qui c’è gente che sta imparando!	prove/testi-voce.json
+jonas	sfottò	p5/raccolta	registrato	Fai la collezione?	prove/testi-voce.json
 maestro	guida	voci-eventi	parlato	Lei viene con noi	voci-eventi.js:18
 maestro	guida	voci-eventi	parlato	Prost! Offre la casa	voci-eventi.js:20

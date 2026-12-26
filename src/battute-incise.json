@@ -12119,6 +12119,3562 @@
     7.205,
     1.135
    ]
+  ],
+  "p2/gradi0": [
+   [
+    "misure-samuel-0",
+    0.0,
+    0.735
+   ]
+  ],
+  "p2/gradi1": [
+   [
+    "misure-samuel-0",
+    0.835,
+    0.875
+   ]
+  ],
+  "p2/gradi2": [
+   [
+    "misure-samuel-0",
+    1.81,
+    0.715
+   ]
+  ],
+  "p2/gradi3": [
+   [
+    "misure-samuel-0",
+    2.625,
+    0.675
+   ]
+  ],
+  "p2/gradi4": [
+   [
+    "misure-samuel-0",
+    3.4,
+    1.135
+   ]
+  ],
+  "p2/gradi5": [
+   [
+    "misure-samuel-0",
+    4.635,
+    0.795
+   ]
+  ],
+  "p2/gradi6": [
+   [
+    "misure-samuel-0",
+    5.53,
+    1.035
+   ]
+  ],
+  "p2/gradi7": [
+   [
+    "misure-samuel-0",
+    6.665,
+    1.095
+   ]
+  ],
+  "p2/gradi8": [
+   [
+    "misure-samuel-0",
+    7.86,
+    0.855
+   ]
+  ],
+  "p2/gradi9": [
+   [
+    "misure-samuel-0",
+    8.815,
+    1.125
+   ]
+  ],
+  "p2/gradi10": [
+   [
+    "misure-samuel-0",
+    10.04,
+    0.755
+   ]
+  ],
+  "p2/gradi11": [
+   [
+    "misure-samuel-0",
+    10.895,
+    0.875
+   ]
+  ],
+  "p2/gradi12": [
+   [
+    "misure-samuel-0",
+    11.87,
+    0.915
+   ]
+  ],
+  "p2/gradi13": [
+   [
+    "misure-samuel-0",
+    12.885,
+    1.375
+   ]
+  ],
+  "p2/gradi14": [
+   [
+    "misure-samuel-0",
+    14.36,
+    1.415
+   ]
+  ],
+  "p2/gradi15": [
+   [
+    "misure-samuel-0",
+    15.875,
+    1.015
+   ]
+  ],
+  "p2/gradi16": [
+   [
+    "misure-samuel-0",
+    16.99,
+    0.885
+   ]
+  ],
+  "p2/gradi17": [
+   [
+    "misure-samuel-0",
+    17.975,
+    1.455
+   ]
+  ],
+  "p2/gradi18": [
+   [
+    "misure-samuel-0",
+    19.53,
+    1.295
+   ]
+  ],
+  "p2/gradi19": [
+   [
+    "misure-samuel-0",
+    20.925,
+    1.455
+   ]
+  ],
+  "p2/gradi20": [
+   [
+    "misure-samuel-0",
+    22.48,
+    0.845
+   ]
+  ],
+  "p2/gradi21": [
+   [
+    "misure-samuel-1",
+    0.0,
+    0.875
+   ]
+  ],
+  "p2/gradi22": [
+   [
+    "misure-samuel-1",
+    0.975,
+    0.995
+   ]
+  ],
+  "p2/gradi23": [
+   [
+    "misure-samuel-1",
+    2.07,
+    1.125
+   ]
+  ],
+  "p2/gradi24": [
+   [
+    "misure-samuel-1",
+    3.295,
+    1.155
+   ]
+  ],
+  "p2/gradi32": [
+   [
+    "misure-samuel-1",
+    4.55,
+    1.455
+   ]
+  ],
+  "p2/gradi33": [
+   [
+    "misure-samuel-1",
+    6.105,
+    1.415
+   ]
+  ],
+  "p2/gradi34": [
+   [
+    "misure-samuel-1",
+    7.62,
+    1.585
+   ]
+  ],
+  "p2/gradi35": [
+   [
+    "misure-samuel-1",
+    9.305,
+    1.585
+   ]
+  ],
+  "p2/gradi36": [
+   [
+    "misure-samuel-1",
+    10.99,
+    1.575
+   ]
+  ],
+  "p2/gradi37": [
+   [
+    "misure-samuel-1",
+    12.665,
+    1.575
+   ]
+  ],
+  "p2/gradi38": [
+   [
+    "misure-samuel-1",
+    14.34,
+    1.475
+   ]
+  ],
+  "p2/gradi39": [
+   [
+    "misure-samuel-1",
+    15.915,
+    1.475
+   ]
+  ],
+  "p2/gradi40": [
+   [
+    "misure-samuel-1",
+    17.49,
+    1.435
+   ]
+  ],
+  "p2/gradi41": [
+   [
+    "misure-samuel-1",
+    19.025,
+    1.495
+   ]
+  ],
+  "p2/gradi42": [
+   [
+    "misure-samuel-1",
+    20.62,
+    1.625
+   ]
+  ],
+  "p2/gradi43": [
+   [
+    "misure-samuel-1",
+    22.345,
+    1.615
+   ]
+  ],
+  "p2/gradi44": [
+   [
+    "misure-samuel-1",
+    24.06,
+    1.725
+   ]
+  ],
+  "p2/gradi45": [
+   [
+    "misure-samuel-1",
+    25.885,
+    1.665
+   ]
+  ],
+  "p2/gradi46": [
+   [
+    "misure-samuel-1",
+    27.65,
+    1.505
+   ]
+  ],
+  "p2/gradi47": [
+   [
+    "misure-samuel-1",
+    29.255,
+    1.735
+   ]
+  ],
+  "p2/gradi48": [
+   [
+    "misure-samuel-1",
+    31.09,
+    1.585
+   ]
+  ],
+  "p2/gradi49": [
+   [
+    "misure-samuel-2",
+    0.0,
+    1.695
+   ]
+  ],
+  "p2/gradi50": [
+   [
+    "misure-samuel-2",
+    1.795,
+    1.485
+   ]
+  ],
+  "p2/gradi51": [
+   [
+    "misure-samuel-2",
+    3.38,
+    1.545
+   ]
+  ],
+  "p2/gradi52": [
+   [
+    "misure-samuel-2",
+    5.025,
+    1.745
+   ]
+  ],
+  "p2/gradi53": [
+   [
+    "misure-samuel-2",
+    6.87,
+    1.585
+   ]
+  ],
+  "p2/gradi54": [
+   [
+    "misure-samuel-2",
+    8.555,
+    1.795
+   ]
+  ],
+  "p2/gradi55": [
+   [
+    "misure-samuel-2",
+    10.45,
+    1.695
+   ]
+  ],
+  "p2/gradi56": [
+   [
+    "misure-samuel-2",
+    12.245,
+    1.725
+   ]
+  ],
+  "p2/gradi57": [
+   [
+    "misure-samuel-2",
+    14.07,
+    1.595
+   ]
+  ],
+  "p2/gradi58": [
+   [
+    "misure-samuel-2",
+    15.765,
+    1.555
+   ]
+  ],
+  "p2/gradi59": [
+   [
+    "misure-samuel-2",
+    17.42,
+    1.715
+   ]
+  ],
+  "p2/gradi60": [
+   [
+    "misure-samuel-2",
+    19.235,
+    1.595
+   ]
+  ],
+  "p2/gradi61": [
+   [
+    "misure-samuel-2",
+    20.93,
+    1.655
+   ]
+  ],
+  "p2/gradi62": [
+   [
+    "misure-samuel-2",
+    22.685,
+    1.765
+   ]
+  ],
+  "p2/gradi63": [
+   [
+    "misure-samuel-2",
+    24.55,
+    1.695
+   ]
+  ],
+  "p2/gradi64": [
+   [
+    "misure-samuel-2",
+    26.345,
+    1.735
+   ]
+  ],
+  "p2/veloce52": [
+   [
+    "misure-samuel-2",
+    28.18,
+    1.135
+   ]
+  ],
+  "p2/veloce53": [
+   [
+    "misure-samuel-2",
+    29.415,
+    1.245
+   ]
+  ],
+  "p2/veloce54": [
+   [
+    "misure-samuel-2",
+    30.76,
+    1.735
+   ]
+  ],
+  "p2/veloce55": [
+   [
+    "misure-samuel-2",
+    32.595,
+    1.785
+   ]
+  ],
+  "p2/veloce56": [
+   [
+    "misure-samuel-2",
+    34.48,
+    1.125
+   ]
+  ],
+  "p2/veloce57": [
+   [
+    "misure-samuel-3",
+    0.0,
+    1.105
+   ]
+  ],
+  "p2/veloce58": [
+   [
+    "misure-samuel-3",
+    1.205,
+    1.085
+   ]
+  ],
+  "p2/veloce59": [
+   [
+    "misure-samuel-3",
+    2.39,
+    1.065
+   ]
+  ],
+  "p2/veloce60": [
+   [
+    "misure-samuel-3",
+    3.555,
+    1.585
+   ]
+  ],
+  "p2/veloce61": [
+   [
+    "misure-samuel-3",
+    5.24,
+    1.135
+   ]
+  ],
+  "p2/veloce62": [
+   [
+    "misure-samuel-3",
+    6.475,
+    1.115
+   ]
+  ],
+  "p2/veloce63": [
+   [
+    "misure-samuel-3",
+    7.69,
+    1.125
+   ]
+  ],
+  "p2/veloce64": [
+   [
+    "misure-samuel-3",
+    8.915,
+    1.195
+   ]
+  ],
+  "p2/veloce65": [
+   [
+    "misure-samuel-3",
+    10.21,
+    1.625
+   ]
+  ],
+  "p2/veloce66": [
+   [
+    "misure-samuel-3",
+    11.935,
+    1.225
+   ]
+  ],
+  "p2/veloce67": [
+   [
+    "misure-samuel-3",
+    13.26,
+    1.265
+   ]
+  ],
+  "p2/veloce68": [
+   [
+    "misure-samuel-3",
+    14.625,
+    1.145
+   ]
+  ],
+  "p2/veloce69": [
+   [
+    "misure-samuel-3",
+    15.87,
+    1.305
+   ]
+  ],
+  "p2/veloce70": [
+   [
+    "misure-samuel-3",
+    17.275,
+    0.955
+   ]
+  ],
+  "p2/veloce71": [
+   [
+    "misure-samuel-3",
+    18.33,
+    1.055
+   ]
+  ],
+  "p2/veloce72": [
+   [
+    "misure-samuel-3",
+    19.485,
+    1.575
+   ]
+  ],
+  "p2/veloce73": [
+   [
+    "misure-samuel-3",
+    21.16,
+    1.045
+   ]
+  ],
+  "p2/veloce74": [
+   [
+    "misure-samuel-3",
+    22.305,
+    1.235
+   ]
+  ],
+  "p2/veloce75": [
+   [
+    "misure-samuel-3",
+    23.64,
+    1.295
+   ]
+  ],
+  "p2/veloce76": [
+   [
+    "misure-samuel-3",
+    25.035,
+    1.225
+   ]
+  ],
+  "p2/veloce77": [
+   [
+    "misure-samuel-3",
+    26.36,
+    1.275
+   ]
+  ],
+  "p2/veloce78": [
+   [
+    "misure-samuel-4",
+    0.0,
+    1.715
+   ]
+  ],
+  "p2/veloce79": [
+   [
+    "misure-samuel-4",
+    1.815,
+    1.605
+   ]
+  ],
+  "p2/veloce80": [
+   [
+    "misure-samuel-4",
+    3.52,
+    1.385
+   ]
+  ],
+  "p2/veloce81": [
+   [
+    "misure-samuel-4",
+    5.005,
+    1.455
+   ]
+  ],
+  "p2/veloce82": [
+   [
+    "misure-samuel-4",
+    6.56,
+    1.055
+   ]
+  ],
+  "p2/veloce83": [
+   [
+    "misure-samuel-4",
+    7.715,
+    1.575
+   ]
+  ],
+  "p2/veloce84": [
+   [
+    "misure-samuel-4",
+    9.39,
+    1.255
+   ]
+  ],
+  "p2/veloce85": [
+   [
+    "misure-samuel-4",
+    10.745,
+    1.135
+   ]
+  ],
+  "p2/veloce86": [
+   [
+    "misure-samuel-4",
+    11.98,
+    1.125
+   ]
+  ],
+  "p2/veloce87": [
+   [
+    "misure-samuel-4",
+    13.205,
+    1.185
+   ]
+  ],
+  "p2/veloce88": [
+   [
+    "misure-samuel-4",
+    14.49,
+    1.095
+   ]
+  ],
+  "p2/veloce89": [
+   [
+    "misure-samuel-4",
+    15.685,
+    1.165
+   ]
+  ],
+  "p2/veloce90": [
+   [
+    "misure-samuel-4",
+    16.95,
+    0.965
+   ]
+  ],
+  "p2/veloce91": [
+   [
+    "misure-samuel-4",
+    18.015,
+    1.035
+   ]
+  ],
+  "p2/veloce92": [
+   [
+    "misure-samuel-4",
+    19.15,
+    1.155
+   ]
+  ],
+  "p2/veloce93": [
+   [
+    "misure-samuel-4",
+    20.405,
+    1.655
+   ]
+  ],
+  "p2/veloce94": [
+   [
+    "misure-samuel-4",
+    22.16,
+    1.305
+   ]
+  ],
+  "p2/veloce95": [
+   [
+    "misure-samuel-4",
+    23.565,
+    1.185
+   ]
+  ],
+  "p2/veloce96": [
+   [
+    "misure-samuel-4",
+    24.85,
+    1.205
+   ]
+  ],
+  "p2/veloce97": [
+   [
+    "misure-samuel-4",
+    26.155,
+    1.175
+   ]
+  ],
+  "p2/cadute3": [
+   [
+    "misure-samuel-4",
+    27.43,
+    1.145
+   ]
+  ],
+  "p2/cadute4": [
+   [
+    "misure-samuel-5",
+    0.0,
+    1.285
+   ]
+  ],
+  "p2/cadute5": [
+   [
+    "misure-samuel-5",
+    1.385,
+    1.765
+   ]
+  ],
+  "p2/cadute6": [
+   [
+    "misure-samuel-5",
+    3.25,
+    1.155
+   ]
+  ],
+  "p2/cadute7": [
+   [
+    "misure-samuel-5",
+    4.505,
+    1.845
+   ]
+  ],
+  "p2/cadute8": [
+   [
+    "misure-samuel-5",
+    6.45,
+    1.165
+   ]
+  ],
+  "p2/cadute9": [
+   [
+    "misure-samuel-5",
+    7.715,
+    1.245
+   ]
+  ],
+  "p2/cadute10": [
+   [
+    "misure-samuel-5",
+    9.06,
+    1.265
+   ]
+  ],
+  "p2/cadute11": [
+   [
+    "misure-samuel-5",
+    10.425,
+    1.275
+   ]
+  ],
+  "p2/cadute12": [
+   [
+    "misure-samuel-5",
+    11.8,
+    1.235
+   ]
+  ],
+  "p2/cadute13": [
+   [
+    "misure-samuel-5",
+    13.135,
+    1.335
+   ]
+  ],
+  "p2/cadute14": [
+   [
+    "misure-samuel-5",
+    14.57,
+    1.505
+   ]
+  ],
+  "p2/cadute15": [
+   [
+    "misure-samuel-5",
+    16.175,
+    1.285
+   ]
+  ],
+  "p2/cadute16": [
+   [
+    "misure-samuel-5",
+    17.56,
+    1.345
+   ]
+  ],
+  "p2/cadute17": [
+   [
+    "misure-samuel-5",
+    19.005,
+    1.745
+   ]
+  ],
+  "p2/cadute18": [
+   [
+    "misure-samuel-5",
+    20.85,
+    1.395
+   ]
+  ],
+  "p2/cadute19": [
+   [
+    "misure-samuel-5",
+    22.345,
+    1.445
+   ]
+  ],
+  "p2/cadute20": [
+   [
+    "misure-samuel-5",
+    23.89,
+    1.195
+   ]
+  ],
+  "p2/tante": [
+   [
+    "misure-samuel-5",
+    25.185,
+    1.745
+   ]
+  ],
+  "p2/aumenta": [
+   [
+    "misure-samuel-commenti",
+    0.0,
+    3.525
+   ]
+  ],
+  "p2/imparato": [
+   [
+    "misure-samuel-commenti",
+    3.625,
+    1.715
+   ]
+  ],
+  "p2/piano": [
+   [
+    "misure-samuel-commenti",
+    5.44,
+    1.615
+   ]
+  ],
+  "p2/raccolta": [
+   [
+    "misure-samuel-commenti",
+    7.155,
+    1.115
+   ]
+  ],
+  "p3/gradi0": [
+   [
+    "misure-otto-0",
+    0.0,
+    0.815
+   ]
+  ],
+  "p3/gradi1": [
+   [
+    "misure-otto-0",
+    0.915,
+    0.755
+   ]
+  ],
+  "p3/gradi2": [
+   [
+    "misure-otto-0",
+    1.77,
+    0.795
+   ]
+  ],
+  "p3/gradi3": [
+   [
+    "misure-otto-0",
+    2.665,
+    0.795
+   ]
+  ],
+  "p3/gradi4": [
+   [
+    "misure-otto-0",
+    3.56,
+    0.985
+   ]
+  ],
+  "p3/gradi5": [
+   [
+    "misure-otto-0",
+    4.645,
+    0.835
+   ]
+  ],
+  "p3/gradi6": [
+   [
+    "misure-otto-0",
+    5.58,
+    0.695
+   ]
+  ],
+  "p3/gradi7": [
+   [
+    "misure-otto-0",
+    6.375,
+    0.975
+   ]
+  ],
+  "p3/gradi8": [
+   [
+    "misure-otto-0",
+    7.45,
+    0.855
+   ]
+  ],
+  "p3/gradi9": [
+   [
+    "misure-otto-0",
+    8.405,
+    0.845
+   ]
+  ],
+  "p3/gradi10": [
+   [
+    "misure-otto-0",
+    9.35,
+    0.865
+   ]
+  ],
+  "p3/gradi11": [
+   [
+    "misure-otto-0",
+    10.315,
+    0.975
+   ]
+  ],
+  "p3/gradi12": [
+   [
+    "misure-otto-0",
+    11.39,
+    0.915
+   ]
+  ],
+  "p3/gradi13": [
+   [
+    "misure-otto-0",
+    12.405,
+    1.015
+   ]
+  ],
+  "p3/gradi14": [
+   [
+    "misure-otto-0",
+    13.52,
+    1.225
+   ]
+  ],
+  "p3/gradi15": [
+   [
+    "misure-otto-0",
+    14.845,
+    1.015
+   ]
+  ],
+  "p3/gradi16": [
+   [
+    "misure-otto-0",
+    15.96,
+    0.985
+   ]
+  ],
+  "p3/gradi17": [
+   [
+    "misure-otto-0",
+    17.045,
+    1.045
+   ]
+  ],
+  "p3/gradi18": [
+   [
+    "misure-otto-0",
+    18.19,
+    1.045
+   ]
+  ],
+  "p3/gradi19": [
+   [
+    "misure-otto-0",
+    19.335,
+    1.065
+   ]
+  ],
+  "p3/gradi20": [
+   [
+    "misure-otto-0",
+    20.5,
+    0.945
+   ]
+  ],
+  "p3/gradi21": [
+   [
+    "misure-otto-1",
+    0.0,
+    1.035
+   ]
+  ],
+  "p3/gradi22": [
+   [
+    "misure-otto-1",
+    1.135,
+    1.055
+   ]
+  ],
+  "p3/gradi23": [
+   [
+    "misure-otto-1",
+    2.29,
+    1.165
+   ]
+  ],
+  "p3/gradi24": [
+   [
+    "misure-otto-1",
+    3.555,
+    1.215
+   ]
+  ],
+  "p3/gradi32": [
+   [
+    "misure-otto-1",
+    4.87,
+    1.485
+   ]
+  ],
+  "p3/gradi33": [
+   [
+    "misure-otto-1",
+    6.455,
+    1.565
+   ]
+  ],
+  "p3/gradi34": [
+   [
+    "misure-otto-1",
+    8.12,
+    1.725
+   ]
+  ],
+  "p3/gradi35": [
+   [
+    "misure-otto-1",
+    9.945,
+    1.695
+   ]
+  ],
+  "p3/gradi36": [
+   [
+    "misure-otto-1",
+    11.74,
+    1.575
+   ]
+  ],
+  "p3/gradi37": [
+   [
+    "misure-otto-1",
+    13.415,
+    1.745
+   ]
+  ],
+  "p3/gradi38": [
+   [
+    "misure-otto-1",
+    15.26,
+    1.395
+   ]
+  ],
+  "p3/gradi39": [
+   [
+    "misure-otto-1",
+    16.755,
+    1.625
+   ]
+  ],
+  "p3/gradi40": [
+   [
+    "misure-otto-1",
+    18.48,
+    1.405
+   ]
+  ],
+  "p3/gradi41": [
+   [
+    "misure-otto-1",
+    19.985,
+    1.595
+   ]
+  ],
+  "p3/gradi42": [
+   [
+    "misure-otto-1",
+    21.68,
+    1.555
+   ]
+  ],
+  "p3/gradi43": [
+   [
+    "misure-otto-1",
+    23.335,
+    1.615
+   ]
+  ],
+  "p3/gradi44": [
+   [
+    "misure-otto-1",
+    25.05,
+    1.805
+   ]
+  ],
+  "p3/gradi45": [
+   [
+    "misure-otto-1",
+    26.955,
+    1.695
+   ]
+  ],
+  "p3/gradi46": [
+   [
+    "misure-otto-1",
+    28.75,
+    1.575
+   ]
+  ],
+  "p3/gradi47": [
+   [
+    "misure-otto-1",
+    30.425,
+    1.805
+   ]
+  ],
+  "p3/gradi48": [
+   [
+    "misure-otto-1",
+    32.33,
+    1.635
+   ]
+  ],
+  "p3/gradi49": [
+   [
+    "misure-otto-2",
+    0.0,
+    1.735
+   ]
+  ],
+  "p3/gradi50": [
+   [
+    "misure-otto-2",
+    1.835,
+    1.535
+   ]
+  ],
+  "p3/gradi51": [
+   [
+    "misure-otto-2",
+    3.47,
+    1.615
+   ]
+  ],
+  "p3/gradi52": [
+   [
+    "misure-otto-2",
+    5.185,
+    1.645
+   ]
+  ],
+  "p3/gradi53": [
+   [
+    "misure-otto-2",
+    6.93,
+    1.685
+   ]
+  ],
+  "p3/gradi54": [
+   [
+    "misure-otto-2",
+    8.715,
+    1.925
+   ]
+  ],
+  "p3/gradi55": [
+   [
+    "misure-otto-2",
+    10.74,
+    1.925
+   ]
+  ],
+  "p3/gradi56": [
+   [
+    "misure-otto-2",
+    12.765,
+    1.815
+   ]
+  ],
+  "p3/gradi57": [
+   [
+    "misure-otto-2",
+    14.68,
+    1.875
+   ]
+  ],
+  "p3/gradi58": [
+   [
+    "misure-otto-2",
+    16.655,
+    1.535
+   ]
+  ],
+  "p3/gradi59": [
+   [
+    "misure-otto-2",
+    18.29,
+    1.735
+   ]
+  ],
+  "p3/gradi60": [
+   [
+    "misure-otto-2",
+    20.125,
+    1.665
+   ]
+  ],
+  "p3/gradi61": [
+   [
+    "misure-otto-2",
+    21.89,
+    1.785
+   ]
+  ],
+  "p3/gradi62": [
+   [
+    "misure-otto-2",
+    23.775,
+    1.915
+   ]
+  ],
+  "p3/gradi63": [
+   [
+    "misure-otto-2",
+    25.79,
+    1.815
+   ]
+  ],
+  "p3/gradi64": [
+   [
+    "misure-otto-2",
+    27.705,
+    1.905
+   ]
+  ],
+  "p3/veloce52": [
+   [
+    "misure-otto-2",
+    29.71,
+    1.105
+   ]
+  ],
+  "p3/veloce53": [
+   [
+    "misure-otto-2",
+    30.915,
+    1.185
+   ]
+  ],
+  "p3/veloce54": [
+   [
+    "misure-otto-2",
+    32.2,
+    1.415
+   ]
+  ],
+  "p3/veloce55": [
+   [
+    "misure-otto-2",
+    33.715,
+    1.385
+   ]
+  ],
+  "p3/veloce56": [
+   [
+    "misure-otto-2",
+    35.2,
+    1.245
+   ]
+  ],
+  "p3/veloce57": [
+   [
+    "misure-otto-3",
+    0.0,
+    1.195
+   ]
+  ],
+  "p3/veloce58": [
+   [
+    "misure-otto-3",
+    1.295,
+    1.055
+   ]
+  ],
+  "p3/veloce59": [
+   [
+    "misure-otto-3",
+    2.45,
+    1.315
+   ]
+  ],
+  "p3/veloce60": [
+   [
+    "misure-otto-3",
+    3.865,
+    1.155
+   ]
+  ],
+  "p3/veloce61": [
+   [
+    "misure-otto-3",
+    5.12,
+    1.155
+   ]
+  ],
+  "p3/veloce62": [
+   [
+    "misure-otto-3",
+    6.375,
+    1.245
+   ]
+  ],
+  "p3/veloce63": [
+   [
+    "misure-otto-3",
+    7.72,
+    1.265
+   ]
+  ],
+  "p3/veloce64": [
+   [
+    "misure-otto-3",
+    9.085,
+    1.495
+   ]
+  ],
+  "p3/veloce65": [
+   [
+    "misure-otto-3",
+    10.68,
+    1.325
+   ]
+  ],
+  "p3/veloce66": [
+   [
+    "misure-otto-3",
+    12.105,
+    1.405
+   ]
+  ],
+  "p3/veloce67": [
+   [
+    "misure-otto-3",
+    13.61,
+    1.525
+   ]
+  ],
+  "p3/veloce68": [
+   [
+    "misure-otto-3",
+    15.235,
+    1.175
+   ]
+  ],
+  "p3/veloce69": [
+   [
+    "misure-otto-3",
+    16.51,
+    1.415
+   ]
+  ],
+  "p3/veloce70": [
+   [
+    "misure-otto-3",
+    18.025,
+    1.065
+   ]
+  ],
+  "p3/veloce71": [
+   [
+    "misure-otto-3",
+    19.19,
+    1.055
+   ]
+  ],
+  "p3/veloce72": [
+   [
+    "misure-otto-3",
+    20.345,
+    1.305
+   ]
+  ],
+  "p3/veloce73": [
+   [
+    "misure-otto-3",
+    21.75,
+    1.245
+   ]
+  ],
+  "p3/veloce74": [
+   [
+    "misure-otto-3",
+    23.095,
+    1.265
+   ]
+  ],
+  "p3/veloce75": [
+   [
+    "misure-otto-3",
+    24.46,
+    1.305
+   ]
+  ],
+  "p3/veloce76": [
+   [
+    "misure-otto-3",
+    25.865,
+    1.205
+   ]
+  ],
+  "p3/veloce77": [
+   [
+    "misure-otto-3",
+    27.17,
+    1.395
+   ]
+  ],
+  "p3/veloce78": [
+   [
+    "misure-otto-4",
+    0.0,
+    1.285
+   ]
+  ],
+  "p3/veloce79": [
+   [
+    "misure-otto-4",
+    1.385,
+    1.375
+   ]
+  ],
+  "p3/veloce80": [
+   [
+    "misure-otto-4",
+    2.86,
+    0.965
+   ]
+  ],
+  "p3/veloce81": [
+   [
+    "misure-otto-4",
+    3.925,
+    1.125
+   ]
+  ],
+  "p3/veloce82": [
+   [
+    "misure-otto-4",
+    5.15,
+    1.155
+   ]
+  ],
+  "p3/veloce83": [
+   [
+    "misure-otto-4",
+    6.405,
+    1.195
+   ]
+  ],
+  "p3/veloce84": [
+   [
+    "misure-otto-4",
+    7.7,
+    1.355
+   ]
+  ],
+  "p3/veloce85": [
+   [
+    "misure-otto-4",
+    9.155,
+    1.275
+   ]
+  ],
+  "p3/veloce86": [
+   [
+    "misure-otto-4",
+    10.53,
+    1.275
+   ]
+  ],
+  "p3/veloce87": [
+   [
+    "misure-otto-4",
+    11.905,
+    1.265
+   ]
+  ],
+  "p3/veloce88": [
+   [
+    "misure-otto-4",
+    13.27,
+    1.185
+   ]
+  ],
+  "p3/veloce89": [
+   [
+    "misure-otto-4",
+    14.555,
+    1.195
+   ]
+  ],
+  "p3/veloce90": [
+   [
+    "misure-otto-4",
+    15.85,
+    1.015
+   ]
+  ],
+  "p3/veloce91": [
+   [
+    "misure-otto-4",
+    16.965,
+    1.045
+   ]
+  ],
+  "p3/veloce92": [
+   [
+    "misure-otto-4",
+    18.11,
+    1.055
+   ]
+  ],
+  "p3/veloce93": [
+   [
+    "misure-otto-4",
+    19.265,
+    1.175
+   ]
+  ],
+  "p3/veloce94": [
+   [
+    "misure-otto-4",
+    20.54,
+    1.425
+   ]
+  ],
+  "p3/veloce95": [
+   [
+    "misure-otto-4",
+    22.065,
+    1.265
+   ]
+  ],
+  "p3/veloce96": [
+   [
+    "misure-otto-4",
+    23.43,
+    1.395
+   ]
+  ],
+  "p3/veloce97": [
+   [
+    "misure-otto-4",
+    24.925,
+    1.325
+   ]
+  ],
+  "p3/cadute3": [
+   [
+    "misure-otto-4",
+    26.35,
+    1.095
+   ]
+  ],
+  "p3/cadute4": [
+   [
+    "misure-otto-5",
+    0.0,
+    1.275
+   ]
+  ],
+  "p3/cadute5": [
+   [
+    "misure-otto-5",
+    1.375,
+    1.235
+   ]
+  ],
+  "p3/cadute6": [
+   [
+    "misure-otto-5",
+    2.71,
+    1.195
+   ]
+  ],
+  "p3/cadute7": [
+   [
+    "misure-otto-5",
+    4.005,
+    1.145
+   ]
+  ],
+  "p3/cadute8": [
+   [
+    "misure-otto-5",
+    5.25,
+    1.255
+   ]
+  ],
+  "p3/cadute9": [
+   [
+    "misure-otto-5",
+    6.605,
+    1.415
+   ]
+  ],
+  "p3/cadute10": [
+   [
+    "misure-otto-5",
+    8.12,
+    1.245
+   ]
+  ],
+  "p3/cadute11": [
+   [
+    "misure-otto-5",
+    9.465,
+    1.345
+   ]
+  ],
+  "p3/cadute12": [
+   [
+    "misure-otto-5",
+    10.91,
+    1.385
+   ]
+  ],
+  "p3/cadute13": [
+   [
+    "misure-otto-5",
+    12.395,
+    1.375
+   ]
+  ],
+  "p3/cadute14": [
+   [
+    "misure-otto-5",
+    13.87,
+    1.565
+   ]
+  ],
+  "p3/cadute15": [
+   [
+    "misure-otto-5",
+    15.535,
+    1.325
+   ]
+  ],
+  "p3/cadute16": [
+   [
+    "misure-otto-5",
+    16.96,
+    1.345
+   ]
+  ],
+  "p3/cadute17": [
+   [
+    "misure-otto-5",
+    18.405,
+    1.445
+   ]
+  ],
+  "p3/cadute18": [
+   [
+    "misure-otto-5",
+    19.95,
+    1.345
+   ]
+  ],
+  "p3/cadute19": [
+   [
+    "misure-otto-5",
+    21.395,
+    1.405
+   ]
+  ],
+  "p3/cadute20": [
+   [
+    "misure-otto-5",
+    22.9,
+    1.255
+   ]
+  ],
+  "p3/tante": [
+   [
+    "misure-otto-5",
+    24.255,
+    1.925
+   ]
+  ],
+  "p3/aumenta": [
+   [
+    "misure-otto-commenti",
+    0.0,
+    3.895
+   ]
+  ],
+  "p3/imparato": [
+   [
+    "misure-otto-commenti",
+    3.995,
+    1.775
+   ]
+  ],
+  "p3/piano": [
+   [
+    "misure-otto-commenti",
+    5.87,
+    1.665
+   ]
+  ],
+  "p3/raccolta": [
+   [
+    "misure-otto-commenti",
+    7.635,
+    1.125
+   ]
+  ],
+  "p4/gradi0": [
+   [
+    "misure-nives-0",
+    0.0,
+    0.845
+   ]
+  ],
+  "p4/gradi1": [
+   [
+    "misure-nives-0",
+    0.945,
+    0.655
+   ]
+  ],
+  "p4/gradi2": [
+   [
+    "misure-nives-0",
+    1.7,
+    0.755
+   ]
+  ],
+  "p4/gradi3": [
+   [
+    "misure-nives-0",
+    2.555,
+    0.765
+   ]
+  ],
+  "p4/gradi4": [
+   [
+    "misure-nives-0",
+    3.42,
+    0.915
+   ]
+  ],
+  "p4/gradi5": [
+   [
+    "misure-nives-0",
+    4.435,
+    0.825
+   ]
+  ],
+  "p4/gradi6": [
+   [
+    "misure-nives-0",
+    5.36,
+    1.025
+   ]
+  ],
+  "p4/gradi7": [
+   [
+    "misure-nives-0",
+    6.485,
+    1.255
+   ]
+  ],
+  "p4/gradi8": [
+   [
+    "misure-nives-0",
+    7.84,
+    0.775
+   ]
+  ],
+  "p4/gradi9": [
+   [
+    "misure-nives-0",
+    8.715,
+    1.175
+   ]
+  ],
+  "p4/gradi10": [
+   [
+    "misure-nives-0",
+    9.99,
+    1.025
+   ]
+  ],
+  "p4/gradi11": [
+   [
+    "misure-nives-0",
+    11.115,
+    1.195
+   ]
+  ],
+  "p4/gradi12": [
+   [
+    "misure-nives-0",
+    12.41,
+    0.855
+   ]
+  ],
+  "p4/gradi13": [
+   [
+    "misure-nives-0",
+    13.365,
+    1.005
+   ]
+  ],
+  "p4/gradi14": [
+   [
+    "misure-nives-0",
+    14.47,
+    1.105
+   ]
+  ],
+  "p4/gradi15": [
+   [
+    "misure-nives-0",
+    15.675,
+    1.215
+   ]
+  ],
+  "p4/gradi16": [
+   [
+    "misure-nives-0",
+    16.99,
+    1.135
+   ]
+  ],
+  "p4/gradi17": [
+   [
+    "misure-nives-0",
+    18.225,
+    1.005
+   ]
+  ],
+  "p4/gradi18": [
+   [
+    "misure-nives-0",
+    19.33,
+    1.235
+   ]
+  ],
+  "p4/gradi19": [
+   [
+    "misure-nives-0",
+    20.665,
+    1.535
+   ]
+  ],
+  "p4/gradi20": [
+   [
+    "misure-nives-0",
+    22.3,
+    0.795
+   ]
+  ],
+  "p4/gradi21": [
+   [
+    "misure-nives-1",
+    0.0,
+    1.295
+   ]
+  ],
+  "p4/gradi22": [
+   [
+    "misure-nives-1",
+    1.395,
+    0.925
+   ]
+  ],
+  "p4/gradi23": [
+   [
+    "misure-nives-1",
+    2.42,
+    1.115
+   ]
+  ],
+  "p4/gradi24": [
+   [
+    "misure-nives-1",
+    3.635,
+    1.395
+   ]
+  ],
+  "p4/gradi32": [
+   [
+    "misure-nives-1",
+    5.13,
+    1.525
+   ]
+  ],
+  "p4/gradi33": [
+   [
+    "misure-nives-1",
+    6.755,
+    1.335
+   ]
+  ],
+  "p4/gradi34": [
+   [
+    "misure-nives-1",
+    8.19,
+    1.765
+   ]
+  ],
+  "p4/gradi35": [
+   [
+    "misure-nives-1",
+    10.055,
+    1.655
+   ]
+  ],
+  "p4/gradi36": [
+   [
+    "misure-nives-1",
+    11.81,
+    1.365
+   ]
+  ],
+  "p4/gradi37": [
+   [
+    "misure-nives-1",
+    13.275,
+    1.725
+   ]
+  ],
+  "p4/gradi38": [
+   [
+    "misure-nives-1",
+    15.1,
+    1.505
+   ]
+  ],
+  "p4/gradi39": [
+   [
+    "misure-nives-1",
+    16.705,
+    1.565
+   ]
+  ],
+  "p4/gradi40": [
+   [
+    "misure-nives-1",
+    18.37,
+    1.475
+   ]
+  ],
+  "p4/gradi41": [
+   [
+    "misure-nives-1",
+    19.945,
+    1.455
+   ]
+  ],
+  "p4/gradi42": [
+   [
+    "misure-nives-1",
+    21.5,
+    1.565
+   ]
+  ],
+  "p4/gradi43": [
+   [
+    "misure-nives-1",
+    23.165,
+    1.525
+   ]
+  ],
+  "p4/gradi44": [
+   [
+    "misure-nives-1",
+    24.79,
+    2.315
+   ]
+  ],
+  "p4/gradi45": [
+   [
+    "misure-nives-1",
+    27.205,
+    1.575
+   ]
+  ],
+  "p4/gradi46": [
+   [
+    "misure-nives-1",
+    28.88,
+    1.515
+   ]
+  ],
+  "p4/gradi47": [
+   [
+    "misure-nives-1",
+    30.495,
+    1.785
+   ]
+  ],
+  "p4/gradi48": [
+   [
+    "misure-nives-1",
+    32.38,
+    1.605
+   ]
+  ],
+  "p4/gradi49": [
+   [
+    "misure-nives-2",
+    0.0,
+    1.735
+   ]
+  ],
+  "p4/gradi50": [
+   [
+    "misure-nives-2",
+    1.835,
+    1.445
+   ]
+  ],
+  "p4/gradi51": [
+   [
+    "misure-nives-2",
+    3.38,
+    1.505
+   ]
+  ],
+  "p4/gradi52": [
+   [
+    "misure-nives-2",
+    4.985,
+    1.585
+   ]
+  ],
+  "p4/gradi53": [
+   [
+    "misure-nives-2",
+    6.67,
+    1.515
+   ]
+  ],
+  "p4/gradi54": [
+   [
+    "misure-nives-2",
+    8.285,
+    2.375
+   ]
+  ],
+  "p4/gradi55": [
+   [
+    "misure-nives-2",
+    10.76,
+    1.745
+   ]
+  ],
+  "p4/gradi56": [
+   [
+    "misure-nives-2",
+    12.605,
+    1.705
+   ]
+  ],
+  "p4/gradi57": [
+   [
+    "misure-nives-2",
+    14.41,
+    1.765
+   ]
+  ],
+  "p4/gradi58": [
+   [
+    "misure-nives-2",
+    16.275,
+    1.515
+   ]
+  ],
+  "p4/gradi59": [
+   [
+    "misure-nives-2",
+    17.89,
+    1.655
+   ]
+  ],
+  "p4/gradi60": [
+   [
+    "misure-nives-2",
+    19.645,
+    1.555
+   ]
+  ],
+  "p4/gradi61": [
+   [
+    "misure-nives-2",
+    21.3,
+    1.625
+   ]
+  ],
+  "p4/gradi62": [
+   [
+    "misure-nives-2",
+    23.025,
+    1.555
+   ]
+  ],
+  "p4/gradi63": [
+   [
+    "misure-nives-2",
+    24.68,
+    1.655
+   ]
+  ],
+  "p4/gradi64": [
+   [
+    "misure-nives-2",
+    26.435,
+    1.845
+   ]
+  ],
+  "p4/veloce52": [
+   [
+    "misure-nives-2",
+    28.38,
+    1.125
+   ]
+  ],
+  "p4/veloce53": [
+   [
+    "misure-nives-2",
+    29.605,
+    1.105
+   ]
+  ],
+  "p4/veloce54": [
+   [
+    "misure-nives-2",
+    30.81,
+    1.295
+   ]
+  ],
+  "p4/veloce55": [
+   [
+    "misure-nives-2",
+    32.205,
+    1.635
+   ]
+  ],
+  "p4/veloce56": [
+   [
+    "misure-nives-2",
+    33.94,
+    1.655
+   ]
+  ],
+  "p4/veloce57": [
+   [
+    "misure-nives-3",
+    0.0,
+    1.375
+   ]
+  ],
+  "p4/veloce58": [
+   [
+    "misure-nives-3",
+    1.475,
+    1.085
+   ]
+  ],
+  "p4/veloce59": [
+   [
+    "misure-nives-3",
+    2.66,
+    1.265
+   ]
+  ],
+  "p4/veloce60": [
+   [
+    "misure-nives-3",
+    4.025,
+    1.455
+   ]
+  ],
+  "p4/veloce61": [
+   [
+    "misure-nives-3",
+    5.58,
+    1.195
+   ]
+  ],
+  "p4/veloce62": [
+   [
+    "misure-nives-3",
+    6.875,
+    1.155
+   ]
+  ],
+  "p4/veloce63": [
+   [
+    "misure-nives-3",
+    8.13,
+    1.665
+   ]
+  ],
+  "p4/veloce64": [
+   [
+    "misure-nives-3",
+    9.895,
+    1.175
+   ]
+  ],
+  "p4/veloce65": [
+   [
+    "misure-nives-3",
+    11.17,
+    1.245
+   ]
+  ],
+  "p4/veloce66": [
+   [
+    "misure-nives-3",
+    12.515,
+    1.205
+   ]
+  ],
+  "p4/veloce67": [
+   [
+    "misure-nives-3",
+    13.82,
+    1.295
+   ]
+  ],
+  "p4/veloce68": [
+   [
+    "misure-nives-3",
+    15.215,
+    1.155
+   ]
+  ],
+  "p4/veloce69": [
+   [
+    "misure-nives-3",
+    16.47,
+    1.125
+   ]
+  ],
+  "p4/veloce70": [
+   [
+    "misure-nives-3",
+    17.695,
+    1.535
+   ]
+  ],
+  "p4/veloce71": [
+   [
+    "misure-nives-3",
+    19.33,
+    1.085
+   ]
+  ],
+  "p4/veloce72": [
+   [
+    "misure-nives-3",
+    20.515,
+    1.535
+   ]
+  ],
+  "p4/veloce73": [
+   [
+    "misure-nives-3",
+    22.15,
+    1.235
+   ]
+  ],
+  "p4/veloce74": [
+   [
+    "misure-nives-3",
+    23.485,
+    1.845
+   ]
+  ],
+  "p4/veloce75": [
+   [
+    "misure-nives-3",
+    25.43,
+    1.385
+   ]
+  ],
+  "p4/veloce76": [
+   [
+    "misure-nives-3",
+    26.915,
+    1.195
+   ]
+  ],
+  "p4/veloce77": [
+   [
+    "misure-nives-3",
+    28.21,
+    1.305
+   ]
+  ],
+  "p4/veloce78": [
+   [
+    "misure-nives-4",
+    0.0,
+    0.985
+   ]
+  ],
+  "p4/veloce79": [
+   [
+    "misure-nives-4",
+    1.085,
+    1.855
+   ]
+  ],
+  "p4/veloce80": [
+   [
+    "misure-nives-4",
+    3.04,
+    1.405
+   ]
+  ],
+  "p4/veloce81": [
+   [
+    "misure-nives-4",
+    4.545,
+    1.385
+   ]
+  ],
+  "p4/veloce82": [
+   [
+    "misure-nives-4",
+    6.03,
+    1.005
+   ]
+  ],
+  "p4/veloce83": [
+   [
+    "misure-nives-4",
+    7.135,
+    1.545
+   ]
+  ],
+  "p4/veloce84": [
+   [
+    "misure-nives-4",
+    8.78,
+    1.735
+   ]
+  ],
+  "p4/veloce85": [
+   [
+    "misure-nives-4",
+    10.615,
+    1.315
+   ]
+  ],
+  "p4/veloce86": [
+   [
+    "misure-nives-4",
+    12.03,
+    1.545
+   ]
+  ],
+  "p4/veloce87": [
+   [
+    "misure-nives-4",
+    13.675,
+    1.605
+   ]
+  ],
+  "p4/veloce88": [
+   [
+    "misure-nives-4",
+    15.38,
+    0.995
+   ]
+  ],
+  "p4/veloce89": [
+   [
+    "misure-nives-4",
+    16.475,
+    1.295
+   ]
+  ],
+  "p4/veloce90": [
+   [
+    "misure-nives-4",
+    17.87,
+    1.095
+   ]
+  ],
+  "p4/veloce91": [
+   [
+    "misure-nives-4",
+    19.065,
+    1.065
+   ]
+  ],
+  "p4/veloce92": [
+   [
+    "misure-nives-4",
+    20.23,
+    1.635
+   ]
+  ],
+  "p4/veloce93": [
+   [
+    "misure-nives-4",
+    21.965,
+    1.155
+   ]
+  ],
+  "p4/veloce94": [
+   [
+    "misure-nives-4",
+    23.22,
+    1.385
+   ]
+  ],
+  "p4/veloce95": [
+   [
+    "misure-nives-4",
+    24.705,
+    1.275
+   ]
+  ],
+  "p4/veloce96": [
+   [
+    "misure-nives-4",
+    26.08,
+    1.155
+   ]
+  ],
+  "p4/veloce97": [
+   [
+    "misure-nives-4",
+    27.335,
+    1.315
+   ]
+  ],
+  "p4/cadute3": [
+   [
+    "misure-nives-4",
+    28.75,
+    1.765
+   ]
+  ],
+  "p4/cadute4": [
+   [
+    "misure-nives-5",
+    0.0,
+    1.845
+   ]
+  ],
+  "p4/cadute5": [
+   [
+    "misure-nives-5",
+    1.945,
+    1.225
+   ]
+  ],
+  "p4/cadute6": [
+   [
+    "misure-nives-5",
+    3.27,
+    1.735
+   ]
+  ],
+  "p4/cadute7": [
+   [
+    "misure-nives-5",
+    5.105,
+    1.815
+   ]
+  ],
+  "p4/cadute8": [
+   [
+    "misure-nives-5",
+    7.02,
+    1.195
+   ]
+  ],
+  "p4/cadute9": [
+   [
+    "misure-nives-5",
+    8.315,
+    1.895
+   ]
+  ],
+  "p4/cadute10": [
+   [
+    "misure-nives-5",
+    10.31,
+    1.315
+   ]
+  ],
+  "p4/cadute11": [
+   [
+    "misure-nives-5",
+    11.725,
+    1.225
+   ]
+  ],
+  "p4/cadute12": [
+   [
+    "misure-nives-5",
+    13.05,
+    1.285
+   ]
+  ],
+  "p4/cadute13": [
+   [
+    "misure-nives-5",
+    14.435,
+    1.255
+   ]
+  ],
+  "p4/cadute14": [
+   [
+    "misure-nives-5",
+    15.79,
+    2.125
+   ]
+  ],
+  "p4/cadute15": [
+   [
+    "misure-nives-5",
+    18.015,
+    1.435
+   ]
+  ],
+  "p4/cadute16": [
+   [
+    "misure-nives-5",
+    19.55,
+    2.115
+   ]
+  ],
+  "p4/cadute17": [
+   [
+    "misure-nives-5",
+    21.765,
+    1.305
+   ]
+  ],
+  "p4/cadute18": [
+   [
+    "misure-nives-5",
+    23.17,
+    2.115
+   ]
+  ],
+  "p4/cadute19": [
+   [
+    "misure-nives-5",
+    25.385,
+    1.285
+   ]
+  ],
+  "p4/cadute20": [
+   [
+    "misure-nives-5",
+    26.77,
+    1.375
+   ]
+  ],
+  "p4/tante": [
+   [
+    "misure-nives-5",
+    28.245,
+    1.745
+   ]
+  ],
+  "p4/aumenta": [
+   [
+    "misure-nives-commenti",
+    0.0,
+    3.585
+   ]
+  ],
+  "p4/imparato": [
+   [
+    "misure-nives-commenti",
+    3.685,
+    1.735
+   ]
+  ],
+  "p4/piano": [
+   [
+    "misure-nives-commenti",
+    5.52,
+    1.715
+   ]
+  ],
+  "p4/raccolta": [
+   [
+    "misure-nives-commenti",
+    7.335,
+    0.985
+   ]
+  ],
+  "p5/gradi0": [
+   [
+    "misure-jonas-0",
+    0.0,
+    0.935
+   ]
+  ],
+  "p5/gradi1": [
+   [
+    "misure-jonas-0",
+    1.035,
+    0.595
+   ]
+  ],
+  "p5/gradi2": [
+   [
+    "misure-jonas-0",
+    1.73,
+    0.615
+   ]
+  ],
+  "p5/gradi3": [
+   [
+    "misure-jonas-0",
+    2.445,
+    0.625
+   ]
+  ],
+  "p5/gradi4": [
+   [
+    "misure-jonas-0",
+    3.17,
+    0.985
+   ]
+  ],
+  "p5/gradi5": [
+   [
+    "misure-jonas-0",
+    4.255,
+    0.675
+   ]
+  ],
+  "p5/gradi6": [
+   [
+    "misure-jonas-0",
+    5.03,
+    0.675
+   ]
+  ],
+  "p5/gradi7": [
+   [
+    "misure-jonas-0",
+    5.805,
+    0.695
+   ]
+  ],
+  "p5/gradi8": [
+   [
+    "misure-jonas-0",
+    6.6,
+    0.785
+   ]
+  ],
+  "p5/gradi9": [
+   [
+    "misure-jonas-0",
+    7.485,
+    0.695
+   ]
+  ],
+  "p5/gradi10": [
+   [
+    "misure-jonas-0",
+    8.28,
+    1.065
+   ]
+  ],
+  "p5/gradi11": [
+   [
+    "misure-jonas-0",
+    9.445,
+    1.015
+   ]
+  ],
+  "p5/gradi12": [
+   [
+    "misure-jonas-0",
+    10.56,
+    0.875
+   ]
+  ],
+  "p5/gradi13": [
+   [
+    "misure-jonas-0",
+    11.535,
+    0.855
+   ]
+  ],
+  "p5/gradi14": [
+   [
+    "misure-jonas-0",
+    12.49,
+    0.935
+   ]
+  ],
+  "p5/gradi15": [
+   [
+    "misure-jonas-0",
+    13.525,
+    1.025
+   ]
+  ],
+  "p5/gradi16": [
+   [
+    "misure-jonas-0",
+    14.65,
+    0.865
+   ]
+  ],
+  "p5/gradi17": [
+   [
+    "misure-jonas-0",
+    15.615,
+    1.215
+   ]
+  ],
+  "p5/gradi18": [
+   [
+    "misure-jonas-0",
+    16.93,
+    1.095
+   ]
+  ],
+  "p5/gradi19": [
+   [
+    "misure-jonas-0",
+    18.125,
+    1.215
+   ]
+  ],
+  "p5/gradi20": [
+   [
+    "misure-jonas-0",
+    19.44,
+    0.795
+   ]
+  ],
+  "p5/gradi21": [
+   [
+    "misure-jonas-1",
+    0.0,
+    1.075
+   ]
+  ],
+  "p5/gradi22": [
+   [
+    "misure-jonas-1",
+    1.175,
+    0.915
+   ]
+  ],
+  "p5/gradi23": [
+   [
+    "misure-jonas-1",
+    2.19,
+    0.945
+   ]
+  ],
+  "p5/gradi24": [
+   [
+    "misure-jonas-1",
+    3.235,
+    0.985
+   ]
+  ],
+  "p5/gradi32": [
+   [
+    "misure-jonas-1",
+    4.32,
+    1.195
+   ]
+  ],
+  "p5/gradi33": [
+   [
+    "misure-jonas-1",
+    5.615,
+    1.285
+   ]
+  ],
+  "p5/gradi34": [
+   [
+    "misure-jonas-1",
+    7.0,
+    1.835
+   ]
+  ],
+  "p5/gradi35": [
+   [
+    "misure-jonas-1",
+    8.935,
+    1.375
+   ]
+  ],
+  "p5/gradi36": [
+   [
+    "misure-jonas-1",
+    10.41,
+    1.275
+   ]
+  ],
+  "p5/gradi37": [
+   [
+    "misure-jonas-1",
+    11.785,
+    1.355
+   ]
+  ],
+  "p5/gradi38": [
+   [
+    "misure-jonas-1",
+    13.24,
+    1.285
+   ]
+  ],
+  "p5/gradi39": [
+   [
+    "misure-jonas-1",
+    14.625,
+    1.335
+   ]
+  ],
+  "p5/gradi40": [
+   [
+    "misure-jonas-1",
+    16.06,
+    1.155
+   ]
+  ],
+  "p5/gradi41": [
+   [
+    "misure-jonas-1",
+    17.315,
+    1.315
+   ]
+  ],
+  "p5/gradi42": [
+   [
+    "misure-jonas-1",
+    18.73,
+    1.395
+   ]
+  ],
+  "p5/gradi43": [
+   [
+    "misure-jonas-1",
+    20.225,
+    1.375
+   ]
+  ],
+  "p5/gradi44": [
+   [
+    "misure-jonas-1",
+    21.7,
+    1.495
+   ]
+  ],
+  "p5/gradi45": [
+   [
+    "misure-jonas-1",
+    23.295,
+    1.465
+   ]
+  ],
+  "p5/gradi46": [
+   [
+    "misure-jonas-1",
+    24.86,
+    1.685
+   ]
+  ],
+  "p5/gradi47": [
+   [
+    "misure-jonas-1",
+    26.645,
+    1.425
+   ]
+  ],
+  "p5/gradi48": [
+   [
+    "misure-jonas-1",
+    28.17,
+    1.365
+   ]
+  ],
+  "p5/gradi49": [
+   [
+    "misure-jonas-2",
+    0.0,
+    1.385
+   ]
+  ],
+  "p5/gradi50": [
+   [
+    "misure-jonas-2",
+    1.485,
+    1.305
+   ]
+  ],
+  "p5/gradi51": [
+   [
+    "misure-jonas-2",
+    2.89,
+    1.285
+   ]
+  ],
+  "p5/gradi52": [
+   [
+    "misure-jonas-2",
+    4.275,
+    1.785
+   ]
+  ],
+  "p5/gradi53": [
+   [
+    "misure-jonas-2",
+    6.16,
+    1.205
+   ]
+  ],
+  "p5/gradi54": [
+   [
+    "misure-jonas-2",
+    7.465,
+    1.535
+   ]
+  ],
+  "p5/gradi55": [
+   [
+    "misure-jonas-2",
+    9.1,
+    1.875
+   ]
+  ],
+  "p5/gradi56": [
+   [
+    "misure-jonas-2",
+    11.075,
+    1.505
+   ]
+  ],
+  "p5/gradi57": [
+   [
+    "misure-jonas-2",
+    12.68,
+    1.455
+   ]
+  ],
+  "p5/gradi58": [
+   [
+    "misure-jonas-2",
+    14.235,
+    1.335
+   ]
+  ],
+  "p5/gradi59": [
+   [
+    "misure-jonas-2",
+    15.67,
+    1.785
+   ]
+  ],
+  "p5/gradi60": [
+   [
+    "misure-jonas-2",
+    17.555,
+    1.325
+   ]
+  ],
+  "p5/gradi61": [
+   [
+    "misure-jonas-2",
+    18.98,
+    1.795
+   ]
+  ],
+  "p5/gradi62": [
+   [
+    "misure-jonas-2",
+    20.875,
+    1.515
+   ]
+  ],
+  "p5/gradi63": [
+   [
+    "misure-jonas-2",
+    22.49,
+    1.345
+   ]
+  ],
+  "p5/gradi64": [
+   [
+    "misure-jonas-2",
+    23.935,
+    2.115
+   ]
+  ],
+  "p5/veloce52": [
+   [
+    "misure-jonas-2",
+    26.15,
+    1.365
+   ]
+  ],
+  "p5/veloce53": [
+   [
+    "misure-jonas-2",
+    27.615,
+    0.975
+   ]
+  ],
+  "p5/veloce54": [
+   [
+    "misure-jonas-2",
+    28.69,
+    1.065
+   ]
+  ],
+  "p5/veloce55": [
+   [
+    "misure-jonas-2",
+    29.855,
+    1.445
+   ]
+  ],
+  "p5/veloce56": [
+   [
+    "misure-jonas-2",
+    31.4,
+    1.345
+   ]
+  ],
+  "p5/veloce57": [
+   [
+    "misure-jonas-3",
+    0.0,
+    1.555
+   ]
+  ],
+  "p5/veloce58": [
+   [
+    "misure-jonas-3",
+    1.655,
+    1.415
+   ]
+  ],
+  "p5/veloce59": [
+   [
+    "misure-jonas-3",
+    3.17,
+    0.985
+   ]
+  ],
+  "p5/veloce60": [
+   [
+    "misure-jonas-3",
+    4.255,
+    1.335
+   ]
+  ],
+  "p5/veloce61": [
+   [
+    "misure-jonas-3",
+    5.69,
+    0.955
+   ]
+  ],
+  "p5/veloce62": [
+   [
+    "misure-jonas-3",
+    6.745,
+    1.445
+   ]
+  ],
+  "p5/veloce63": [
+   [
+    "misure-jonas-3",
+    8.29,
+    1.445
+   ]
+  ],
+  "p5/veloce64": [
+   [
+    "misure-jonas-3",
+    9.835,
+    1.075
+   ]
+  ],
+  "p5/veloce65": [
+   [
+    "misure-jonas-3",
+    11.01,
+    1.045
+   ]
+  ],
+  "p5/veloce66": [
+   [
+    "misure-jonas-3",
+    12.155,
+    1.055
+   ]
+  ],
+  "p5/veloce67": [
+   [
+    "misure-jonas-3",
+    13.31,
+    1.145
+   ]
+  ],
+  "p5/veloce68": [
+   [
+    "misure-jonas-3",
+    14.555,
+    1.025
+   ]
+  ],
+  "p5/veloce69": [
+   [
+    "misure-jonas-3",
+    15.68,
+    1.345
+   ]
+  ],
+  "p5/veloce70": [
+   [
+    "misure-jonas-3",
+    17.125,
+    0.895
+   ]
+  ],
+  "p5/veloce71": [
+   [
+    "misure-jonas-3",
+    18.12,
+    1.315
+   ]
+  ],
+  "p5/veloce72": [
+   [
+    "misure-jonas-3",
+    19.535,
+    1.455
+   ]
+  ],
+  "p5/veloce73": [
+   [
+    "misure-jonas-3",
+    21.09,
+    1.385
+   ]
+  ],
+  "p5/veloce74": [
+   [
+    "misure-jonas-3",
+    22.575,
+    1.075
+   ]
+  ],
+  "p5/veloce75": [
+   [
+    "misure-jonas-3",
+    23.75,
+    1.085
+   ]
+  ],
+  "p5/veloce76": [
+   [
+    "misure-jonas-3",
+    24.935,
+    1.055
+   ]
+  ],
+  "p5/veloce77": [
+   [
+    "misure-jonas-3",
+    26.09,
+    1.045
+   ]
+  ],
+  "p5/veloce78": [
+   [
+    "misure-jonas-4",
+    0.0,
+    1.345
+   ]
+  ],
+  "p5/veloce79": [
+   [
+    "misure-jonas-4",
+    1.445,
+    1.395
+   ]
+  ],
+  "p5/veloce80": [
+   [
+    "misure-jonas-4",
+    2.94,
+    1.175
+   ]
+  ],
+  "p5/veloce81": [
+   [
+    "misure-jonas-4",
+    4.215,
+    1.155
+   ]
+  ],
+  "p5/veloce82": [
+   [
+    "misure-jonas-4",
+    5.47,
+    1.235
+   ]
+  ],
+  "p5/veloce83": [
+   [
+    "misure-jonas-4",
+    6.805,
+    0.975
+   ]
+  ],
+  "p5/veloce84": [
+   [
+    "misure-jonas-4",
+    7.88,
+    1.365
+   ]
+  ],
+  "p5/veloce85": [
+   [
+    "misure-jonas-4",
+    9.345,
+    1.045
+   ]
+  ],
+  "p5/veloce86": [
+   [
+    "misure-jonas-4",
+    10.49,
+    1.355
+   ]
+  ],
+  "p5/veloce87": [
+   [
+    "misure-jonas-4",
+    11.945,
+    1.425
+   ]
+  ],
+  "p5/veloce88": [
+   [
+    "misure-jonas-4",
+    13.47,
+    0.955
+   ]
+  ],
+  "p5/veloce89": [
+   [
+    "misure-jonas-4",
+    14.525,
+    1.465
+   ]
+  ],
+  "p5/veloce90": [
+   [
+    "misure-jonas-4",
+    16.09,
+    0.865
+   ]
+  ],
+  "p5/veloce91": [
+   [
+    "misure-jonas-4",
+    17.055,
+    1.225
+   ]
+  ],
+  "p5/veloce92": [
+   [
+    "misure-jonas-4",
+    18.38,
+    1.225
+   ]
+  ],
+  "p5/veloce93": [
+   [
+    "misure-jonas-4",
+    19.705,
+    0.885
+   ]
+  ],
+  "p5/veloce94": [
+   [
+    "misure-jonas-4",
+    20.69,
+    1.565
+   ]
+  ],
+  "p5/veloce95": [
+   [
+    "misure-jonas-4",
+    22.355,
+    1.055
+   ]
+  ],
+  "p5/veloce96": [
+   [
+    "misure-jonas-4",
+    23.51,
+    1.455
+   ]
+  ],
+  "p5/veloce97": [
+   [
+    "misure-jonas-4",
+    25.065,
+    1.055
+   ]
+  ],
+  "p5/cadute3": [
+   [
+    "misure-jonas-4",
+    26.22,
+    1.555
+   ]
+  ],
+  "p5/cadute4": [
+   [
+    "misure-jonas-5",
+    0.0,
+    0.925
+   ]
+  ],
+  "p5/cadute5": [
+   [
+    "misure-jonas-5",
+    1.025,
+    1.555
+   ]
+  ],
+  "p5/cadute6": [
+   [
+    "misure-jonas-5",
+    2.68,
+    0.945
+   ]
+  ],
+  "p5/cadute7": [
+   [
+    "misure-jonas-5",
+    3.725,
+    1.085
+   ]
+  ],
+  "p5/cadute8": [
+   [
+    "misure-jonas-5",
+    4.91,
+    1.475
+   ]
+  ],
+  "p5/cadute9": [
+   [
+    "misure-jonas-5",
+    6.485,
+    1.005
+   ]
+  ],
+  "p5/cadute10": [
+   [
+    "misure-jonas-5",
+    7.59,
+    0.985
+   ]
+  ],
+  "p5/cadute11": [
+   [
+    "misure-jonas-5",
+    8.675,
+    1.555
+   ]
+  ],
+  "p5/cadute12": [
+   [
+    "misure-jonas-5",
+    10.33,
+    1.595
+   ]
+  ],
+  "p5/cadute13": [
+   [
+    "misure-jonas-5",
+    12.025,
+    1.135
+   ]
+  ],
+  "p5/cadute14": [
+   [
+    "misure-jonas-5",
+    13.26,
+    1.295
+   ]
+  ],
+  "p5/cadute15": [
+   [
+    "misure-jonas-5",
+    14.655,
+    1.125
+   ]
+  ],
+  "p5/cadute16": [
+   [
+    "misure-jonas-5",
+    15.88,
+    1.525
+   ]
+  ],
+  "p5/cadute17": [
+   [
+    "misure-jonas-5",
+    17.505,
+    1.245
+   ]
+  ],
+  "p5/cadute18": [
+   [
+    "misure-jonas-5",
+    18.85,
+    1.075
+   ]
+  ],
+  "p5/cadute19": [
+   [
+    "misure-jonas-5",
+    20.025,
+    1.775
+   ]
+  ],
+  "p5/cadute20": [
+   [
+    "misure-jonas-5",
+    21.9,
+    1.145
+   ]
+  ],
+  "p5/tante": [
+   [
+    "misure-jonas-5",
+    23.145,
+    1.555
+   ]
+  ],
+  "p5/aumenta": [
+   [
+    "misure-jonas-commenti",
+    0.0,
+    2.835
+   ]
+  ],
+  "p5/imparato": [
+   [
+    "misure-jonas-commenti",
+    2.935,
+    1.465
+   ]
+  ],
+  "p5/piano": [
+   [
+    "misure-jonas-commenti",
+    4.5,
+    1.325
+   ]
+  ],
+  "p5/raccolta": [
+   [
+    "misure-jonas-commenti",
+    5.925,
+    0.965
+   ]
   ]
  },
  "coppie": {
@@ -12730,7 +16286,515 @@
   "p1/aumenta": "Prova con dieci in più. Vedrai che fanno tutto gli sci.",
   "p1/imparato": "Dove hai imparato a sciare così?",
   "p1/piano": "Qui c’è gente che sta imparando!",
-  "p1/raccolta": "Fai la collezione?"
+  "p1/raccolta": "Fai la collezione?",
+  "p2/gradi0": "Zero gradi.",
+  "p2/gradi1": "Sei a un grado.",
+  "p2/gradi2": "Due gradi.",
+  "p2/gradi3": "Tre gradi.",
+  "p2/gradi4": "Sei a quattro gradi.",
+  "p2/gradi5": "Cinque gradi.",
+  "p2/gradi6": "Sei a sei gradi.",
+  "p2/gradi7": "Sei a sette gradi.",
+  "p2/gradi8": "Otto gradi.",
+  "p2/gradi9": "Sei a nove gradi.",
+  "p2/gradi10": "Dieci gradi.",
+  "p2/gradi11": "Undici gradi.",
+  "p2/gradi12": "Dodici gradi.",
+  "p2/gradi13": "Sei a tredici gradi.",
+  "p2/gradi14": "Sei a quattordici gradi.",
+  "p2/gradi15": "Quindici gradi.",
+  "p2/gradi16": "Sedici gradi.",
+  "p2/gradi17": "Sei a diciassette gradi.",
+  "p2/gradi18": "Sei a diciotto gradi.",
+  "p2/gradi19": "Sei a diciannove gradi.",
+  "p2/gradi20": "Venti gradi.",
+  "p2/gradi21": "Ventuno gradi.",
+  "p2/gradi22": "Ventidue gradi.",
+  "p2/gradi23": "Ventitré gradi.",
+  "p2/gradi24": "Ventiquattro gradi.",
+  "p2/gradi32": "Trentadue gradi di lamina!",
+  "p2/gradi33": "Trentatré gradi di lamina!",
+  "p2/gradi34": "Trentaquattro gradi di lamina!",
+  "p2/gradi35": "Trentacinque gradi di lamina!",
+  "p2/gradi36": "Trentasei gradi di lamina!",
+  "p2/gradi37": "Trentasette gradi di lamina!",
+  "p2/gradi38": "Trentotto gradi di lamina!",
+  "p2/gradi39": "Trentanove gradi di lamina!",
+  "p2/gradi40": "Quaranta gradi di lamina!",
+  "p2/gradi41": "Quarantuno gradi di lamina!",
+  "p2/gradi42": "Quarantadue gradi di lamina!",
+  "p2/gradi43": "Quarantatré gradi di lamina!",
+  "p2/gradi44": "Quarantaquattro gradi di lamina!",
+  "p2/gradi45": "Quarantacinque gradi di lamina!",
+  "p2/gradi46": "Quarantasei gradi di lamina!",
+  "p2/gradi47": "Quarantasette gradi di lamina!",
+  "p2/gradi48": "Quarantotto gradi di lamina!",
+  "p2/gradi49": "Quarantanove gradi di lamina!",
+  "p2/gradi50": "Cinquanta gradi di lamina!",
+  "p2/gradi51": "Cinquantuno gradi di lamina!",
+  "p2/gradi52": "Cinquantadue gradi di lamina!",
+  "p2/gradi53": "Cinquantatré gradi di lamina!",
+  "p2/gradi54": "Cinquantaquattro gradi di lamina!",
+  "p2/gradi55": "Cinquantacinque gradi di lamina!",
+  "p2/gradi56": "Cinquantasei gradi di lamina!",
+  "p2/gradi57": "Cinquantasette gradi di lamina!",
+  "p2/gradi58": "Cinquantotto gradi di lamina!",
+  "p2/gradi59": "Cinquantanove gradi di lamina!",
+  "p2/gradi60": "Sessanta gradi di lamina!",
+  "p2/gradi61": "Sessantuno gradi di lamina!",
+  "p2/gradi62": "Sessantadue gradi di lamina!",
+  "p2/gradi63": "Sessantatré gradi di lamina!",
+  "p2/gradi64": "Sessantaquattro gradi di lamina!",
+  "p2/veloce52": "Cinquantadue all’ora!",
+  "p2/veloce53": "Cinquantatré all’ora!",
+  "p2/veloce54": "Facevi i cinquantaquattro all’ora!",
+  "p2/veloce55": "Facevi i cinquantacinque all’ora!",
+  "p2/veloce56": "Cinquantasei all’ora!",
+  "p2/veloce57": "Cinquantasette all’ora!",
+  "p2/veloce58": "Cinquantotto all’ora!",
+  "p2/veloce59": "Cinquantanove all’ora!",
+  "p2/veloce60": "Facevi i sessanta all’ora!",
+  "p2/veloce61": "Sessantuno all’ora!",
+  "p2/veloce62": "Sessantadue all’ora!",
+  "p2/veloce63": "Sessantatré all’ora!",
+  "p2/veloce64": "Sessantaquattro all’ora!",
+  "p2/veloce65": "Facevi i sessantacinque all’ora!",
+  "p2/veloce66": "Sessantasei all’ora!",
+  "p2/veloce67": "Sessantasette all’ora!",
+  "p2/veloce68": "Sessantotto all’ora!",
+  "p2/veloce69": "Sessantanove all’ora!",
+  "p2/veloce70": "Settanta all’ora!",
+  "p2/veloce71": "Settantuno all’ora!",
+  "p2/veloce72": "Facevi i settantadue all’ora!",
+  "p2/veloce73": "Settantatré all’ora!",
+  "p2/veloce74": "Settantaquattro all’ora!",
+  "p2/veloce75": "Settantacinque all’ora!",
+  "p2/veloce76": "Settantasei all’ora!",
+  "p2/veloce77": "Settantasette all’ora!",
+  "p2/veloce78": "Facevi i settantotto all’ora!",
+  "p2/veloce79": "Facevi i settantanove all’ora!",
+  "p2/veloce80": "Facevi i ottanta all’ora!",
+  "p2/veloce81": "Facevi i ottantuno all’ora!",
+  "p2/veloce82": "Ottantadue all’ora!",
+  "p2/veloce83": "Facevi i ottantatré all’ora!",
+  "p2/veloce84": "Ottantaquattro all’ora!",
+  "p2/veloce85": "Ottantacinque all’ora!",
+  "p2/veloce86": "Ottantasei all’ora!",
+  "p2/veloce87": "Ottantasette all’ora!",
+  "p2/veloce88": "Ottantotto all’ora!",
+  "p2/veloce89": "Ottantanove all’ora!",
+  "p2/veloce90": "Novanta all’ora!",
+  "p2/veloce91": "Novantuno all’ora!",
+  "p2/veloce92": "Novantadue all’ora!",
+  "p2/veloce93": "Facevi i novantatré all’ora!",
+  "p2/veloce94": "Novantaquattro all’ora!",
+  "p2/veloce95": "Novantacinque all’ora!",
+  "p2/veloce96": "Novantasei all’ora!",
+  "p2/veloce97": "Novantasette all’ora!",
+  "p2/cadute3": "Tre cadute, oggi!",
+  "p2/cadute4": "Quattro cadute, oggi!",
+  "p2/cadute5": "Già cinque cadute in un giorno!",
+  "p2/cadute6": "Sei cadute, oggi!",
+  "p2/cadute7": "Già sette cadute in un giorno!",
+  "p2/cadute8": "Otto cadute, oggi!",
+  "p2/cadute9": "Nove cadute, oggi!",
+  "p2/cadute10": "Dieci cadute, oggi!",
+  "p2/cadute11": "Undici cadute, oggi!",
+  "p2/cadute12": "Dodici cadute, oggi!",
+  "p2/cadute13": "Tredici cadute, oggi!",
+  "p2/cadute14": "Quattordici cadute, oggi!",
+  "p2/cadute15": "Quindici cadute, oggi!",
+  "p2/cadute16": "Sedici cadute, oggi!",
+  "p2/cadute17": "Diciassette cadute in giornata!",
+  "p2/cadute18": "Diciotto cadute, oggi!",
+  "p2/cadute19": "Diciannove cadute, oggi!",
+  "p2/cadute20": "Venti cadute, oggi!",
+  "p2/tante": "Più di venti cadute in un giorno!",
+  "p2/aumenta": "Prova con dieci in più. Vedrai che fanno tutto gli sci.",
+  "p2/imparato": "Dove hai imparato a sciare così?",
+  "p2/piano": "Qui c’è gente che sta imparando!",
+  "p2/raccolta": "Fai la collezione?",
+  "p3/gradi0": "Zero gradi.",
+  "p3/gradi1": "Un grado.",
+  "p3/gradi2": "Due gradi.",
+  "p3/gradi3": "Tre gradi.",
+  "p3/gradi4": "Quattro gradi.",
+  "p3/gradi5": "Cinque gradi.",
+  "p3/gradi6": "Sei gradi.",
+  "p3/gradi7": "Sette gradi.",
+  "p3/gradi8": "Otto gradi.",
+  "p3/gradi9": "Nove gradi.",
+  "p3/gradi10": "Dieci gradi.",
+  "p3/gradi11": "Undici gradi.",
+  "p3/gradi12": "Dodici gradi.",
+  "p3/gradi13": "Tredici gradi.",
+  "p3/gradi14": "Quattordici gradi.",
+  "p3/gradi15": "Quindici gradi.",
+  "p3/gradi16": "Sedici gradi.",
+  "p3/gradi17": "Diciassette gradi.",
+  "p3/gradi18": "Diciotto gradi.",
+  "p3/gradi19": "Diciannove gradi.",
+  "p3/gradi20": "Venti gradi.",
+  "p3/gradi21": "Ventuno gradi.",
+  "p3/gradi22": "Ventidue gradi.",
+  "p3/gradi23": "Ventitré gradi.",
+  "p3/gradi24": "Ventiquattro gradi.",
+  "p3/gradi32": "Trentadue gradi di lamina!",
+  "p3/gradi33": "Trentatré gradi di lamina!",
+  "p3/gradi34": "Trentaquattro gradi di lamina!",
+  "p3/gradi35": "Trentacinque gradi di lamina!",
+  "p3/gradi36": "Trentasei gradi di lamina!",
+  "p3/gradi37": "Trentasette gradi di lamina!",
+  "p3/gradi38": "Trentotto gradi di lamina!",
+  "p3/gradi39": "Trentanove gradi di lamina!",
+  "p3/gradi40": "Quaranta gradi di lamina!",
+  "p3/gradi41": "Quarantuno gradi di lamina!",
+  "p3/gradi42": "Quarantadue gradi di lamina!",
+  "p3/gradi43": "Quarantatré gradi di lamina!",
+  "p3/gradi44": "Quarantaquattro gradi di lamina!",
+  "p3/gradi45": "Quarantacinque gradi di lamina!",
+  "p3/gradi46": "Quarantasei gradi di lamina!",
+  "p3/gradi47": "Quarantasette gradi di lamina!",
+  "p3/gradi48": "Quarantotto gradi di lamina!",
+  "p3/gradi49": "Quarantanove gradi di lamina!",
+  "p3/gradi50": "Cinquanta gradi di lamina!",
+  "p3/gradi51": "Cinquantuno gradi di lamina!",
+  "p3/gradi52": "Cinquantadue gradi di lamina!",
+  "p3/gradi53": "Cinquantatré gradi di lamina!",
+  "p3/gradi54": "Cinquantaquattro gradi di lamina!",
+  "p3/gradi55": "Cinquantacinque gradi di lamina!",
+  "p3/gradi56": "Cinquantasei gradi di lamina!",
+  "p3/gradi57": "Cinquantasette gradi di lamina!",
+  "p3/gradi58": "Cinquantotto gradi di lamina!",
+  "p3/gradi59": "Cinquantanove gradi di lamina!",
+  "p3/gradi60": "Sessanta gradi di lamina!",
+  "p3/gradi61": "Sessantuno gradi di lamina!",
+  "p3/gradi62": "Sessantadue gradi di lamina!",
+  "p3/gradi63": "Sessantatré gradi di lamina!",
+  "p3/gradi64": "Sessantaquattro gradi di lamina!",
+  "p3/veloce52": "Cinquantadue all’ora!",
+  "p3/veloce53": "Cinquantatré all’ora!",
+  "p3/veloce54": "Cinquantaquattro all’ora!",
+  "p3/veloce55": "Cinquantacinque all’ora!",
+  "p3/veloce56": "Cinquantasei all’ora!",
+  "p3/veloce57": "Cinquantasette all’ora!",
+  "p3/veloce58": "Cinquantotto all’ora!",
+  "p3/veloce59": "Cinquantanove all’ora!",
+  "p3/veloce60": "Sessanta all’ora!",
+  "p3/veloce61": "Sessantuno all’ora!",
+  "p3/veloce62": "Sessantadue all’ora!",
+  "p3/veloce63": "Sessantatré all’ora!",
+  "p3/veloce64": "Sessantaquattro all’ora!",
+  "p3/veloce65": "Sessantacinque all’ora!",
+  "p3/veloce66": "Sessantasei all’ora!",
+  "p3/veloce67": "Sessantasette all’ora!",
+  "p3/veloce68": "Sessantotto all’ora!",
+  "p3/veloce69": "Sessantanove all’ora!",
+  "p3/veloce70": "Settanta all’ora!",
+  "p3/veloce71": "Settantuno all’ora!",
+  "p3/veloce72": "Settantadue all’ora!",
+  "p3/veloce73": "Settantatré all’ora!",
+  "p3/veloce74": "Settantaquattro all’ora!",
+  "p3/veloce75": "Settantacinque all’ora!",
+  "p3/veloce76": "Settantasei all’ora!",
+  "p3/veloce77": "Settantasette all’ora!",
+  "p3/veloce78": "Settantotto all’ora!",
+  "p3/veloce79": "Settantanove all’ora!",
+  "p3/veloce80": "Ottanta all’ora!",
+  "p3/veloce81": "Ottantuno all’ora!",
+  "p3/veloce82": "Ottantadue all’ora!",
+  "p3/veloce83": "Ottantatré all’ora!",
+  "p3/veloce84": "Ottantaquattro all’ora!",
+  "p3/veloce85": "Ottantacinque all’ora!",
+  "p3/veloce86": "Ottantasei all’ora!",
+  "p3/veloce87": "Ottantasette all’ora!",
+  "p3/veloce88": "Ottantotto all’ora!",
+  "p3/veloce89": "Ottantanove all’ora!",
+  "p3/veloce90": "Novanta all’ora!",
+  "p3/veloce91": "Novantuno all’ora!",
+  "p3/veloce92": "Novantadue all’ora!",
+  "p3/veloce93": "Novantatré all’ora!",
+  "p3/veloce94": "Novantaquattro all’ora!",
+  "p3/veloce95": "Novantacinque all’ora!",
+  "p3/veloce96": "Novantasei all’ora!",
+  "p3/veloce97": "Novantasette all’ora!",
+  "p3/cadute3": "Tre cadute, oggi!",
+  "p3/cadute4": "Quattro cadute, oggi!",
+  "p3/cadute5": "Cinque cadute, oggi!",
+  "p3/cadute6": "Sei cadute, oggi!",
+  "p3/cadute7": "Sette cadute, oggi!",
+  "p3/cadute8": "Otto cadute, oggi!",
+  "p3/cadute9": "Nove cadute, oggi!",
+  "p3/cadute10": "Dieci cadute, oggi!",
+  "p3/cadute11": "Undici cadute, oggi!",
+  "p3/cadute12": "Dodici cadute, oggi!",
+  "p3/cadute13": "Tredici cadute, oggi!",
+  "p3/cadute14": "Quattordici cadute, oggi!",
+  "p3/cadute15": "Quindici cadute, oggi!",
+  "p3/cadute16": "Sedici cadute, oggi!",
+  "p3/cadute17": "Diciassette cadute, oggi!",
+  "p3/cadute18": "Diciotto cadute, oggi!",
+  "p3/cadute19": "Diciannove cadute, oggi!",
+  "p3/cadute20": "Venti cadute, oggi!",
+  "p3/tante": "Più di venti cadute in un giorno!",
+  "p3/aumenta": "Prova con dieci in più. Vedrai che fanno tutto gli sci.",
+  "p3/imparato": "Dove hai imparato a sciare così?",
+  "p3/piano": "Qui c’è gente che sta imparando!",
+  "p3/raccolta": "Fai la collezione?",
+  "p4/gradi0": "Zero gradi.",
+  "p4/gradi1": "Un grado.",
+  "p4/gradi2": "Due gradi.",
+  "p4/gradi3": "Tre gradi.",
+  "p4/gradi4": "Quattro gradi.",
+  "p4/gradi5": "Cinque gradi.",
+  "p4/gradi6": "Sei a sei gradi.",
+  "p4/gradi7": "Sei a sette gradi.",
+  "p4/gradi8": "Otto gradi.",
+  "p4/gradi9": "Sei a nove gradi.",
+  "p4/gradi10": "Sei a dieci gradi.",
+  "p4/gradi11": "Sei a undici gradi.",
+  "p4/gradi12": "Dodici gradi.",
+  "p4/gradi13": "Tredici gradi.",
+  "p4/gradi14": "Quattordici gradi.",
+  "p4/gradi15": "Sei a quindici gradi.",
+  "p4/gradi16": "Sei a sedici gradi.",
+  "p4/gradi17": "Diciassette gradi.",
+  "p4/gradi18": "Sei a diciotto gradi.",
+  "p4/gradi19": "Sei a diciannove gradi.",
+  "p4/gradi20": "Venti gradi.",
+  "p4/gradi21": "Sei a ventuno gradi.",
+  "p4/gradi22": "Ventidue gradi.",
+  "p4/gradi23": "Ventitré gradi.",
+  "p4/gradi24": "Sei a ventiquattro gradi.",
+  "p4/gradi32": "Trentadue gradi di lamina!",
+  "p4/gradi33": "Trentatré gradi di lamina!",
+  "p4/gradi34": "Trentaquattro gradi di lamina!",
+  "p4/gradi35": "Trentacinque gradi di lamina!",
+  "p4/gradi36": "Trentasei gradi di lamina!",
+  "p4/gradi37": "Trentasette gradi di lamina!",
+  "p4/gradi38": "Trentotto gradi di lamina!",
+  "p4/gradi39": "Trentanove gradi di lamina!",
+  "p4/gradi40": "Quaranta gradi di lamina!",
+  "p4/gradi41": "Quarantuno gradi di lamina!",
+  "p4/gradi42": "Quarantadue gradi di lamina!",
+  "p4/gradi43": "Quarantatré gradi di lamina!",
+  "p4/gradi44": "Hai fatto quarantaquattro gradi di lamina!",
+  "p4/gradi45": "Quarantacinque gradi di lamina!",
+  "p4/gradi46": "Quarantasei gradi di lamina!",
+  "p4/gradi47": "Quarantasette gradi di lamina!",
+  "p4/gradi48": "Quarantotto gradi di lamina!",
+  "p4/gradi49": "Quarantanove gradi di lamina!",
+  "p4/gradi50": "Cinquanta gradi di lamina!",
+  "p4/gradi51": "Cinquantuno gradi di lamina!",
+  "p4/gradi52": "Cinquantadue gradi di lamina!",
+  "p4/gradi53": "Cinquantatré gradi di lamina!",
+  "p4/gradi54": "Hai fatto cinquantaquattro gradi di lamina!",
+  "p4/gradi55": "Cinquantacinque gradi di lamina!",
+  "p4/gradi56": "Cinquantasei gradi di lamina!",
+  "p4/gradi57": "Cinquantasette gradi di lamina!",
+  "p4/gradi58": "Cinquantotto gradi di lamina!",
+  "p4/gradi59": "Cinquantanove gradi di lamina!",
+  "p4/gradi60": "Sessanta gradi di lamina!",
+  "p4/gradi61": "Sessantuno gradi di lamina!",
+  "p4/gradi62": "Sessantadue gradi di lamina!",
+  "p4/gradi63": "Sessantatré gradi di lamina!",
+  "p4/gradi64": "Sessantaquattro gradi di lamina!",
+  "p4/veloce52": "Cinquantadue all’ora!",
+  "p4/veloce53": "Cinquantatré all’ora!",
+  "p4/veloce54": "Cinquantaquattro all’ora!",
+  "p4/veloce55": "Facevi i cinquantacinque all’ora!",
+  "p4/veloce56": "Facevi i cinquantasei all’ora!",
+  "p4/veloce57": "Cinquantasette all’ora!",
+  "p4/veloce58": "Cinquantotto all’ora!",
+  "p4/veloce59": "Cinquantanove all’ora!",
+  "p4/veloce60": "Facevi i sessanta all’ora!",
+  "p4/veloce61": "Sessantuno all’ora!",
+  "p4/veloce62": "Sessantadue all’ora!",
+  "p4/veloce63": "Facevi i sessantatré all’ora!",
+  "p4/veloce64": "Sessantaquattro all’ora!",
+  "p4/veloce65": "Sessantacinque all’ora!",
+  "p4/veloce66": "Sessantasei all’ora!",
+  "p4/veloce67": "Sessantasette all’ora!",
+  "p4/veloce68": "Sessantotto all’ora!",
+  "p4/veloce69": "Sessantanove all’ora!",
+  "p4/veloce70": "Facevi i settanta all’ora!",
+  "p4/veloce71": "Settantuno all’ora!",
+  "p4/veloce72": "Facevi i settantadue all’ora!",
+  "p4/veloce73": "Settantatré all’ora!",
+  "p4/veloce74": "Facevi i settantaquattro all’ora!",
+  "p4/veloce75": "Settantacinque all’ora!",
+  "p4/veloce76": "Settantasei all’ora!",
+  "p4/veloce77": "Settantasette all’ora!",
+  "p4/veloce78": "Settantotto all’ora!",
+  "p4/veloce79": "Facevi i settantanove all’ora!",
+  "p4/veloce80": "Facevi i ottanta all’ora!",
+  "p4/veloce81": "Facevi i ottantuno all’ora!",
+  "p4/veloce82": "Ottantadue all’ora!",
+  "p4/veloce83": "Facevi i ottantatré all’ora!",
+  "p4/veloce84": "Facevi i ottantaquattro all’ora!",
+  "p4/veloce85": "Ottantacinque all’ora!",
+  "p4/veloce86": "Facevi i ottantasei all’ora!",
+  "p4/veloce87": "Facevi i ottantasette all’ora!",
+  "p4/veloce88": "Ottantotto all’ora!",
+  "p4/veloce89": "Ottantanove all’ora!",
+  "p4/veloce90": "Novanta all’ora!",
+  "p4/veloce91": "Novantuno all’ora!",
+  "p4/veloce92": "Facevi i novantadue all’ora!",
+  "p4/veloce93": "Novantatré all’ora!",
+  "p4/veloce94": "Novantaquattro all’ora!",
+  "p4/veloce95": "Novantacinque all’ora!",
+  "p4/veloce96": "Novantasei all’ora!",
+  "p4/veloce97": "Novantasette all’ora!",
+  "p4/cadute3": "Già tre cadute in un giorno!",
+  "p4/cadute4": "Già quattro cadute in un giorno!",
+  "p4/cadute5": "Cinque cadute, oggi!",
+  "p4/cadute6": "Già sei cadute in un giorno!",
+  "p4/cadute7": "Già sette cadute in un giorno!",
+  "p4/cadute8": "Otto cadute, oggi!",
+  "p4/cadute9": "Già nove cadute in un giorno!",
+  "p4/cadute10": "Dieci cadute, oggi!",
+  "p4/cadute11": "Undici cadute, oggi!",
+  "p4/cadute12": "Dodici cadute, oggi!",
+  "p4/cadute13": "Tredici cadute, oggi!",
+  "p4/cadute14": "Già quattordici cadute in un giorno!",
+  "p4/cadute15": "Quindici cadute, oggi!",
+  "p4/cadute16": "Già sedici cadute in un giorno!",
+  "p4/cadute17": "Diciassette cadute, oggi!",
+  "p4/cadute18": "Già diciotto cadute in un giorno!",
+  "p4/cadute19": "Diciannove cadute, oggi!",
+  "p4/cadute20": "Venti cadute, oggi!",
+  "p4/tante": "Più di venti cadute in un giorno!",
+  "p4/aumenta": "Prova con dieci in più. Vedrai che fanno tutto gli sci.",
+  "p4/imparato": "Dove hai imparato a sciare così?",
+  "p4/piano": "Qui c’è gente che sta imparando!",
+  "p4/raccolta": "Fai la collezione?",
+  "p5/gradi0": "Sei a zero gradi.",
+  "p5/gradi1": "Un grado.",
+  "p5/gradi2": "Due gradi.",
+  "p5/gradi3": "Tre gradi.",
+  "p5/gradi4": "Sei a quattro gradi.",
+  "p5/gradi5": "Cinque gradi.",
+  "p5/gradi6": "Sei gradi.",
+  "p5/gradi7": "Sette gradi.",
+  "p5/gradi8": "Otto gradi.",
+  "p5/gradi9": "Nove gradi.",
+  "p5/gradi10": "Sei a dieci gradi.",
+  "p5/gradi11": "Sei a undici gradi.",
+  "p5/gradi12": "Dodici gradi.",
+  "p5/gradi13": "Tredici gradi.",
+  "p5/gradi14": "Quattordici gradi.",
+  "p5/gradi15": "Sei a quindici gradi.",
+  "p5/gradi16": "Sedici gradi.",
+  "p5/gradi17": "Sei a diciassette gradi.",
+  "p5/gradi18": "Sei a diciotto gradi.",
+  "p5/gradi19": "Sei a diciannove gradi.",
+  "p5/gradi20": "Venti gradi.",
+  "p5/gradi21": "Sei a ventuno gradi.",
+  "p5/gradi22": "Ventidue gradi.",
+  "p5/gradi23": "Ventitré gradi.",
+  "p5/gradi24": "Ventiquattro gradi.",
+  "p5/gradi32": "Trentadue gradi di lamina!",
+  "p5/gradi33": "Trentatré gradi di lamina!",
+  "p5/gradi34": "Hai fatto trentaquattro gradi di lamina!",
+  "p5/gradi35": "Trentacinque gradi di lamina!",
+  "p5/gradi36": "Trentasei gradi di lamina!",
+  "p5/gradi37": "Trentasette gradi di lamina!",
+  "p5/gradi38": "Trentotto gradi di lamina!",
+  "p5/gradi39": "Trentanove gradi di lamina!",
+  "p5/gradi40": "Quaranta gradi di lamina!",
+  "p5/gradi41": "Quarantuno gradi di lamina!",
+  "p5/gradi42": "Quarantadue gradi di lamina!",
+  "p5/gradi43": "Quarantatré gradi di lamina!",
+  "p5/gradi44": "Quarantaquattro gradi di lamina!",
+  "p5/gradi45": "Quarantacinque gradi di lamina!",
+  "p5/gradi46": "Hai fatto quarantasei gradi di lamina!",
+  "p5/gradi47": "Quarantasette gradi di lamina!",
+  "p5/gradi48": "Quarantotto gradi di lamina!",
+  "p5/gradi49": "Quarantanove gradi di lamina!",
+  "p5/gradi50": "Cinquanta gradi di lamina!",
+  "p5/gradi51": "Cinquantuno gradi di lamina!",
+  "p5/gradi52": "Hai fatto cinquantadue gradi di lamina!",
+  "p5/gradi53": "Cinquantatré gradi di lamina!",
+  "p5/gradi54": "Cinquantaquattro gradi di lamina!",
+  "p5/gradi55": "Hai fatto cinquantacinque gradi di lamina!",
+  "p5/gradi56": "Cinquantasei gradi di lamina!",
+  "p5/gradi57": "Cinquantasette gradi di lamina!",
+  "p5/gradi58": "Cinquantotto gradi di lamina!",
+  "p5/gradi59": "Hai fatto cinquantanove gradi di lamina!",
+  "p5/gradi60": "Sessanta gradi di lamina!",
+  "p5/gradi61": "Hai fatto sessantuno gradi di lamina!",
+  "p5/gradi62": "Sessantadue gradi di lamina!",
+  "p5/gradi63": "Sessantatré gradi di lamina!",
+  "p5/gradi64": "Hai fatto sessantaquattro gradi di lamina!",
+  "p5/veloce52": "Andavi a cinquantadue all’ora!",
+  "p5/veloce53": "Cinquantatré all’ora!",
+  "p5/veloce54": "Cinquantaquattro all’ora!",
+  "p5/veloce55": "Andavi a cinquantacinque all’ora!",
+  "p5/veloce56": "Andavi a cinquantasei all’ora!",
+  "p5/veloce57": "Andavi a cinquantasette all’ora!",
+  "p5/veloce58": "Andavi a cinquantotto all’ora!",
+  "p5/veloce59": "Cinquantanove all’ora!",
+  "p5/veloce60": "Andavi a sessanta all’ora!",
+  "p5/veloce61": "Sessantuno all’ora!",
+  "p5/veloce62": "Andavi a sessantadue all’ora!",
+  "p5/veloce63": "Andavi a sessantatré all’ora!",
+  "p5/veloce64": "Sessantaquattro all’ora!",
+  "p5/veloce65": "Sessantacinque all’ora!",
+  "p5/veloce66": "Sessantasei all’ora!",
+  "p5/veloce67": "Sessantasette all’ora!",
+  "p5/veloce68": "Sessantotto all’ora!",
+  "p5/veloce69": "Andavi a sessantanove all’ora!",
+  "p5/veloce70": "Settanta all’ora!",
+  "p5/veloce71": "Andavi a settantuno all’ora!",
+  "p5/veloce72": "Andavi a settantadue all’ora!",
+  "p5/veloce73": "Andavi a settantatré all’ora!",
+  "p5/veloce74": "Settantaquattro all’ora!",
+  "p5/veloce75": "Settantacinque all’ora!",
+  "p5/veloce76": "Settantasei all’ora!",
+  "p5/veloce77": "Settantasette all’ora!",
+  "p5/veloce78": "Andavi a settantotto all’ora!",
+  "p5/veloce79": "Andavi a settantanove all’ora!",
+  "p5/veloce80": "Andavi a ottanta all’ora!",
+  "p5/veloce81": "Andavi a ottantuno all’ora!",
+  "p5/veloce82": "Andavi a ottantadue all’ora!",
+  "p5/veloce83": "Ottantatré all’ora!",
+  "p5/veloce84": "Andavi a ottantaquattro all’ora!",
+  "p5/veloce85": "Ottantacinque all’ora!",
+  "p5/veloce86": "Andavi a ottantasei all’ora!",
+  "p5/veloce87": "Andavi a ottantasette all’ora!",
+  "p5/veloce88": "Ottantotto all’ora!",
+  "p5/veloce89": "Andavi a ottantanove all’ora!",
+  "p5/veloce90": "Novanta all’ora!",
+  "p5/veloce91": "Andavi a novantuno all’ora!",
+  "p5/veloce92": "Andavi a novantadue all’ora!",
+  "p5/veloce93": "Novantatré all’ora!",
+  "p5/veloce94": "Andavi a novantaquattro all’ora!",
+  "p5/veloce95": "Novantacinque all’ora!",
+  "p5/veloce96": "Andavi a novantasei all’ora!",
+  "p5/veloce97": "Novantasette all’ora!",
+  "p5/cadute3": "Già tre cadute in un giorno!",
+  "p5/cadute4": "Quattro cadute, oggi!",
+  "p5/cadute5": "Già cinque cadute in un giorno!",
+  "p5/cadute6": "Sei cadute, oggi!",
+  "p5/cadute7": "Sette cadute, oggi!",
+  "p5/cadute8": "Già otto cadute in un giorno!",
+  "p5/cadute9": "Nove cadute, oggi!",
+  "p5/cadute10": "Dieci cadute, oggi!",
+  "p5/cadute11": "Già undici cadute in un giorno!",
+  "p5/cadute12": "Già dodici cadute in un giorno!",
+  "p5/cadute13": "Tredici cadute, oggi!",
+  "p5/cadute14": "Quattordici cadute, oggi!",
+  "p5/cadute15": "Quindici cadute, oggi!",
+  "p5/cadute16": "Già sedici cadute in un giorno!",
+  "p5/cadute17": "Diciassette cadute, oggi!",
+  "p5/cadute18": "Diciotto cadute, oggi!",
+  "p5/cadute19": "Già diciannove cadute in un giorno!",
+  "p5/cadute20": "Venti cadute, oggi!",
+  "p5/tante": "Più di venti cadute in un giorno!",
+  "p5/aumenta": "Prova con dieci in più. Vedrai che fanno tutto gli sci.",
+  "p5/imparato": "Dove hai imparato a sciare così?",
+  "p5/piano": "Qui c’è gente che sta imparando!",
+  "p5/raccolta": "Fai la collezione?"
  },
  "aperture": {
   "p0/consiglio": "incontri-luca-0",

@@ -108,3 +108,9 @@ A in-giro: in `src/incontri.js` salvo i valori che hanno fatto scattare l'incont
 Aggiunti Nives e Jonas, 36 battute di sfida e i primi 254 tagli delle misure per Luca e Marta. Copione, indice, crediti e pagina di ascolto aggiornati insieme alle prove. In `src/voce.js` il caricamento comincia negli ultimi 52 metri, solo per l'apertura prevista. In `src/misure-voci.js` numero e unità sono una singola presa. Dopo la ventesima caduta la voce dice più di venti e il sottotitolo conserva il totale. Altre quattro voci da montare per i valori variabili. Sul telefono controllare il primo incontro dopo la partenza e il ritmo delle due parti.
 
 Passano 246 casi numerici da `TIPI`, tutti i 48 controlli della storia, build, cache e pagina di ascolto senza rete con 1.828 registrazioni. Su 3fc7b91 i casi pad e tasti hanno superato le prove in sequenza dopo menu.
+
+## Numeri dei sei passanti
+
+Aggiunte 508 prese per Samuel, Otto, Nives e Jonas fra `public/voci`, copione, indice, censimento e crediti. Tutti e sei ora seguono l'angolo, la velocità e le cadute. Le voci più rapide perdevano alcune consonanti finali. Nuove prese con l'attacco più lungo, fra cui «Andavi a» per Jonas. Restano alcuni accenti poco locali. Il totale arriva a 2.336 tagli, 69 minuti e 36 secondi. I pacchetti sono 170 per formato, caricati per scena salvo quelli fissi del maestro e del conto alla rovescia.
+
+Passano 738 combinazioni numeriche, build e cache nei due formati. Sul ramo a 3fc7b91 passano anche i casi tocco e corpo dei comandi e tutte le 21 risalite. Sul Pixel provare la prima discesa in assenza di rete dopo il completamento della cache e verificare memoria e latenza dopo diversi incontri.
