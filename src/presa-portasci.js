@@ -10,10 +10,36 @@ const u = new Vector3(), v = new Vector3(), polo = new Vector3(-.5, -1, .5)
 const sopra = new Quaternion(), sotto = new Quaternion()
 const p = new Vector3(), n = new Vector3(), dp = new Vector3(), dn = new Vector3()
 
-function aggiorna(a, inizio, fine) {
-  a.clearUpdateRanges()
+function aggiorna(a, inizio, fine, appendi = false) {
+  if (!appendi) a.clearUpdateRanges()
   a.addUpdateRange(inizio * 3, (fine + 1 - inizio) * 3)
   a.needsUpdate = true
+}
+
+// La sagoma di riferimento resta identica per tutte le distanze. Solo
+// la seconda superficie visibile da vicino ha bisogno dei pesi aggiuntivi.
+export function manicaDestra(g) {
+  const z = g.userData.zone, uv = g.attributes.uv
+  const destra = t => t >> 6 === officina.PARTE.imbottito && (t & 32)
+  const inizio = z.findIndex(destra), fine = z.findLastIndex(destra)
+  if (inizio < 0) return
+  const pesi = new Float32Array(fine - inizio + 1)
+  const da = uv.getY(inizio), a = uv.getY(z.findIndex(t => destra(t) && (t & 31) > 4) - 1)
+  for (let i = inizio; i <= fine; i++) {
+    const t = (z[i] & 31) > 4 ? 1 : .92 * (uv.getY(i) - da) / (a - da)
+    const k = Math.max(0, Math.min(1, (t - .33) / .34))
+    pesi[i - inizio] = k * k * (3 - 2 * k)
+  }
+  return { inizio, fine, pesi, base: g.attributes,
+    posizioni: g.attributes.position.array.subarray(inizio * 3, (fine + 1) * 3),
+    normali: g.attributes.normal.array.subarray(inizio * 3, (fine + 1) * 3) }
+}
+
+function ripristina({ inizio, fine, posizioni, normali }, attiva, appendi = false) {
+  attiva.position.array.set(posizioni, inizio * 3)
+  attiva.normal.array.set(normali, inizio * 3)
+  aggiorna(attiva.position, inizio, fine, appendi)
+  aggiorna(attiva.normal, inizio, fine, appendi)
 }
 
 export class PresaPaio {
@@ -44,19 +70,17 @@ export class PresaPaio {
 
   libera() {
     if (!this.attiva) return
-    const { inizio, fine, attiva } = this
-    attiva.position.array.set(this.posizioni, inizio * 3)
-    attiva.normal.array.set(this.normali, inizio * 3)
-    aggiorna(attiva.position, inizio, fine)
-    aggiorna(attiva.normal, inizio, fine)
+    ripristina(this, this.attiva)
+    if (this.manica) ripristina(this.manica, this.attiva, true)
+    this.manica = null
     this.attiva = null
   }
 
   segui(o, sci, k, peso, spalla) {
     if (!this.pesi || !peso || k >= 1) return
-    const { inizio, fine, pesi, base } = this
-    const { attributes, morphAttributes } = o.geometry
-    this.attiva = attributes
+    const { inizio, fine } = this
+    this.attiva = o.geometry.attributes
+    this.manica = o.geometry.userData.manica
     // Centri dell'attacco della manica e del guanto nella posa interpolata.
     o.getVertexPosition(inizio, attacco).lerp(o.getVertexPosition(inizio + 6, u), .5)
     o.getVertexPosition(fine - 27, mano).lerp(o.getVertexPosition(fine, u), .5)
@@ -79,6 +103,12 @@ export class PresaPaio {
     sopra.setFromUnitVectors(u.subVectors(gomito, attacco).normalize(), v.subVectors(mezzo, attacco).normalize())
     sotto.setFromUnitVectors(u.subVectors(mano, gomito).normalize(), v.subVectors(pugno, mezzo).normalize())
 
+    this.piega(o, this, pugno, false)
+    if (this.manica) this.piega(o, this.manica, pugno, true)
+  }
+
+  piega(o, { inizio, fine, pesi, base }, pugno, appendi) {
+    const { attributes, morphAttributes } = o.geometry
     // Come nello shader di Three, prima il passo, poi la rotazione dei
     // due segmenti. Si carica solo la differenza, così il passo non raddoppia.
     const influenze = o.morphTargetInfluences
@@ -100,7 +130,7 @@ export class PresaPaio {
       attributes.position.setXYZ(i, p.x, p.y, p.z)
       attributes.normal.setXYZ(i, n.x, n.y, n.z)
     }
-    aggiorna(attributes.position, inizio, fine)
-    aggiorna(attributes.normal, inizio, fine)
+    aggiorna(attributes.position, inizio, fine, appendi)
+    aggiorna(attributes.normal, inizio, fine, appendi)
   }
 }

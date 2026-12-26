@@ -2,6 +2,7 @@
 // in tanti: poche migliaia di triangoli, i colori sui vertici (netti, a zone) e un solo atlante di dettagli (viso, cerniere,
 // cuciture, lente a specchio). La forma non dipende dai colori: la stessa maglia veste persone diverse.
 import { lineamenti } from './lineamenti-imbarco.js'
+import { sopraDaVicino, raccordaAllaPanca } from './imbottiti.js'
 import { sciDelPasseggero } from './sci-portasci.js'
 import { costruisciRastrelliera } from './rastrelliera-vicina.js'
 import * as THREE from 'three'
@@ -163,7 +164,7 @@ function spezzata(a, b, c, morbido = 0.1) {
 }
 
 // ───────── Zone: ognuna è un pezzo di un certo colore (parte * 64 + numero)
-const PARTE = { busto: 1, braccio: 2, gamba: 3, viso: 4, casco: 5, maschera: 6, berretto: 7, guanto: 8, scarpa: 9, sci: 10, bastone: 11, capelli: 12, sciarpa: 13, zaino: 14, tazza: 15, tavola: 16, collo: 17, boccale: 18, birra: 19 }
+const PARTE = { busto: 1, braccio: 2, gamba: 3, viso: 4, casco: 5, maschera: 6, berretto: 7, guanto: 8, scarpa: 9, sci: 10, bastone: 11, capelli: 12, sciarpa: 13, zaino: 14, tazza: 15, tavola: 16, collo: 17, boccale: 18, birra: 19, imbottito: 20 }
 const Z = (parte, k = 0) => PARTE[parte] * 64 + k
 
 // ───────── Lo scheletro: dalla posa (in coordinate della persona: +z avanti, +x la sua sinistra, piedi a y = 0) ai punti del corpo
@@ -484,6 +485,10 @@ function zaino(B, J, C, lod) {
   for (const l of [-1, 1]) { const f = S.file[S.tasca[1]], y = f[0] * S.alto + 0.006; scatola(B, man(l * 0.03, y, -(S.d * f[2] + 0.017)), 0.058, 0.010, 0.006, q, Z('zaino', 2), 0.3) } scatola(B, man(0.062, S.file[S.tasca[1]][0] * S.alto - 0.008, -(S.d * S.file[S.tasca[1]][2] + 0.016)), 0.006, 0.024, 0.006, q, Z('zaino', 3)) // cerniera e tirante
 }
 
+const taglioImbarco = { gamba: PARTE.gamba, griglia, Z, tubo, uvQ, Q, lineaBusto, tagliBusto, bande: BANDE_BUSTO[0], tab, MANICA, spezzata, verso }
+const capiImbarco = [PARTE.busto, PARTE.braccio, PARTE.collo, PARTE.guanto]
+const testeImbarco = [PARTE.viso, PARTE.capelli, PARTE.berretto, PARTE.casco, PARTE.maschera, PARTE.sciarpa]
+
 /** Dalla posa risolta a tutti i pezzi. */
 function figura(B, J, C, lod) {
   busto(B, J, C, lod)
@@ -502,6 +507,16 @@ function figura(B, J, C, lod) {
   if (J.tazza && lod < 2) {
     const c = J.mani[1].clone().addScaledVector(J.mani[1].clone().sub(J.gomiti[1]).normalize(), 0.075).add(V(0, 0.02, 0))
     tubo(B, { tagli: [0, 0.02, 0.98, 1], lati: lod ? 5 : 8, centro: (t) => c.clone().add(V(0, -0.055 + t * 0.11, 0)), assi: V(1, 0, 0), raggi: (t) => (t < 0.01 || t > 0.99 ? [0.001, 0.001] : [0.037, 0.037]), zona: Z('tazza') })
+  }
+  if (C.imbarco) {
+    // Conserva i vertici di riferimento della presa e degli sci ai loro
+    // indici. Si sostituiscono le facce, senza disegnare due giacche.
+    const prima = B.Z.length, origine = B.I
+    const testaFine = C.imbarco === 'cabina'
+    B.I = B.I.filter(i => !capiImbarco.includes(B.Z[i] >> 6) && !(testaFine && testeImbarco.includes(B.Z[i] >> 6)))
+    sopraDaVicino(B, J, C, taglioImbarco)
+    if (J.pancaImbarco) raccordaAllaPanca(B, origine, prima, PARTE)
+    if (testaFine) testaImbarco(B, J, C)
   }
 }
 
@@ -723,6 +738,17 @@ function tinta(P, zona) {
     case PARTE.casco: return k === 2 ? colore('#1a1d22') : k === 4 ? colore('#07080a') : k === 5 ? colore('#c9ced4') : k === 1 ? colore(P.rigaCasco !== P.casco ? P.rigaCasco : P.casco === '#eef1f4' ? A : '#eef1f4') : k === 3 ? colore(P.terzoCasco) : colore(P.casco)
     case PARTE.maschera: return k === 0 ? colore(P.lente) : k === 1 ? colore('#17191e') : k === 2 ? colore('#23272e') : colore(B)
     case PARTE.berretto: return colore(k === 0 ? (A === P.casco ? B : P.casco) : k === 1 ? B : P.terzo)
+    case PARTE.imbottito: {
+      const t = k & 31
+      if (t <= 4) return tinta(P, Z('braccio', t))
+      if (t === 5) return colore(P.guanti)
+      if (t === 6) return scuro(P.guanti, .61)
+      if (t === 7) return scuro(P.guanti, P.guanti === '#e8ebee' ? .86 : 1.65)
+      if (t === 8) return colore(P.secondo)
+      if (t === 13) return scuro(A, .48)
+      if (t === 14) return colore('#1a1b22')
+      return colore('#a8acb0')
+    }
     case PARTE.guanto: return k === 1 ? scuro(P.guanti, 0.6) : colore(P.guanti)
     case PARTE.bastone: return colore('#16191e')
     case PARTE.capelli: return k ? scuro(P.capelli, .60 + .18 * k) : colore(P.capelli)
@@ -975,6 +1001,15 @@ export function modella(serie, n, lod) {
     return sciDelPasseggero(p.attrezzi.sci, formaDi(CORPI[p.corpo]), lod)
   }
   if (serie === 'rastrelliera') return costruisciRastrelliera(n)
+  if (serie === 'fila-imbottita') {
+    const P = vestito(n), corpo = CORPI[P.corpo].bimbo ? 0 : P.corpo
+    const pose = (CORPI[corpo].tavola && POSE[lod + 'Tavola']) || POSE[lod]
+    const posa = pose[P.posa % pose.length]()
+    posa.pancaImbarco = lod === 'sospeso'
+    const g = geometria(costruisci(posa, { ...CORPI[corpo], imbarco: 'seggiovia', variante: n }, 1))
+    g.morphAttributes = { position: [], normal: [] }
+    return g
+  }
   if (serie === 'imbarco') {
     const p = vestito(n), seduto = POSE.cabina[p.posa % POSE.cabina.length](), posa = seduto.rifinisci, mosse = mossePasso(true).map(f => f())
     // A piedi i due bastoni si tengono nella stessa mano. Sulla panca gli sci sono esclusi dall'indice.
@@ -983,6 +1018,10 @@ export function modella(serie, n, lod) {
       m.rifinisci = J => { cammina(J); const b = J.bastoni[0]; J.bastoni[1] = { p: b.p.clone().add(V(0, 0, .035)), d: b.d.clone() } }
     }
     seduto.rifinisci = J => { mosse[6].rifinisci(J); posa(J) }
+    if (lod === 'vicino') {
+      seduto.pancaImbarco = true
+      return conMosse({ ...CORPI[p.corpo], imbarco: 'cabina', variante: n }, [...mosse, seduto], 1)
+    }
     return conMosse(CORPI[p.corpo], [...mosse, seduto], lod)
   }
   if (serie === 'guida') { const g = conMosse({ ...CORPI[n % 2 ? 7 : 3], zaino: false }, [n < 2 ? () => seduta(0.66, -9, [mano(0, 0.15, 1.17, 0.36, [0.12, -1, -0.1]), mano(1, 0.15, 1.17, 0.36, [0.12, -1, -0.1])], [0.06, 0, 0]) : () => seduta(0.66, -12, [mano(0, 0.09, 0.8, 0.27, [0.2, -0.6, -0.6]), mano(1, 0.09, 0.8, 0.27, [0.2, -0.6, -0.6])], [0.04, 0.35, 0])], lod); return g } // al volante (0, 1) e accanto (2, 3): auto.js
@@ -995,6 +1034,12 @@ export function modella(serie, n, lod) {
 let fuori = null
 export const chiModella = (f) => { fuori = f }
 export const modellata = async (...q) => { try { if (fuori) return await fuori(...q) } catch (e) { console.warn('[folla]', e) } return modella(...q) }
+// I vestiti da vicino hanno già la loro versione leggera in scena.
+// Se il browser perde il worker non blocchiamo un fotogramma per rifarli.
+export async function modellaSupplemento(...q) {
+  if (fuori) return fuori(...q)
+  return typeof window === 'undefined' ? modella(...q) : null
+}
 const prepara = (corpo, lod, fermo = false) => modellata(fermo ? 'fermo' : 'scia', corpo, lod)
 /** La prima mossa fa la maglia, le altre diventano bersagli di deformazione. */
 function conMosse(C, mosse, lod) {
@@ -1154,4 +1199,4 @@ export function gruppoDiGente(F, posti) {
 }
 
 /** Il laboratorio delle figure, per chi inventa mosse nuove con lo stesso corpo (src/figure-azione.js). */
-export const officina = { V, R, verso, cadutaSci, SUOLA, CORPI, PARTE, lato, euler, inclina, piede, dirs, mano, gambe, piantati, impugnati, conSci, piediSci, posaSci, posaTavola, fermoSci, fermoTavola, sedutoTavola, cadutaTavola, seduta, mosseSci, vestito, materialePersona, indicizza, conMosse, giunti, tinta, vesti }
+export const officina = { V, R, vestitoPer, verso, cadutaSci, SUOLA, CORPI, PARTE, lato, euler, inclina, piede, dirs, mano, gambe, piantati, impugnati, conSci, piediSci, posaSci, posaTavola, fermoSci, fermoTavola, sedutoTavola, cadutaTavola, seduta, mosseSci, vestito, materialePersona, indicizza, conMosse, giunti, tinta, vesti }

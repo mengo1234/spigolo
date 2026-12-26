@@ -4,7 +4,10 @@
 import * as THREE from 'three'
 import { materialeGente, PASSO } from './folla.js'
 import { occupati, seduto, POSTI_CABINA } from './veicoli.js'
-import { dichiarazioniFila, posizioneFila, normaleFila, filaSeduta, imbarco, sbarco, allaPorta, passeggero, Pendola } from './imbarco-npc.js'
+import { dichiarazioniFila, posizioneFila, normaleFila, filaSeduta, imbarco, sbarco, allaPorta, passeggero, passeggeroVicino, Pendola } from './imbarco-npc.js'
+import { qualita } from './qualita.js'
+import { manicaDestra } from './presa-portasci.js'
+import { FilaImbottita } from './fila-imbottita.js'
 import { Portasci } from './portasci-npc.js'
 import { MISURE } from './misure.js'
 import { uscita } from './salita.js'
@@ -34,7 +37,10 @@ const SPOGLI = new Map(), SCI = 10 // la zona «sci» in PARTE di folla.js
 /** La stessa persona a mani libere: gli stessi vertici, con un indice che salta gli sci (si riconoscono dalla zona del colore). */
 function senzaSci(g) {
   if (SPOGLI.has(g)) return SPOGLI.get(g); const zone = g.userData.zone, n = g.index ? g.index.count : g.attributes.position.count, idx = []; if (!zone) return g
-  for (let i = 0; i < n; i += 3) { const v = [0, 1, 2].map((k) => (g.index ? g.index.getX(i + k) : i + k)); if (zone[v[0]] >> 6 !== SCI) idx.push(...v) }
+  for (let i = 0; i < n; i += 3) {
+    const a = g.index ? g.index.getX(i) : i
+    if (zone[a] >> 6 !== SCI) idx.push(a, g.index ? g.index.getX(i + 1) : i + 1, g.index ? g.index.getX(i + 2) : i + 2)
+  }
   const s = new THREE.BufferGeometry()
   // L'IK agisce sui vertici della manica solo nella posa senza sci.
   // Prepariamo le copie al caricamento prima che cominci lo scambio.
@@ -50,6 +56,30 @@ function senzaSci(g) {
   return s
 }
 
+// Anche le due cabine consecutive condividono questi quattro modelli.
+// Il modello leggero resta in scena se l'operaio non è disponibile.
+const raggiAbito = { leggera: 0, media: 2.2, alta: 3.8, ultra: 5.2 }
+function vestizione(c) {
+  const v = {}
+  v.pronto = new Promise(r => setTimeout(r, 0)).then(() => passeggeroVicino(c.giacca)).then(con => {
+    if (!con) return
+    const senza = senzaSci(con)
+    senza.userData.manica = manicaDestra(con)
+    v.dettaglio = { con, senza }
+  }).catch(e => console.warn('[imbarco] resto sulla maglia base', e))
+  return v
+}
+function avvicina(c, o, occhio, seduto) {
+  c.normale ??= o.userData
+  const r = raggiAbito[qualita.nome]
+  if (!r || !occhio) { o.userData = c.normale; return }
+  const d2 = o.position.distanceToSquared(occhio)
+  if (d2 < (r + 3) ** 2) c.abito ??= vestizione(c)
+  const vicino = c.abito?.dettaglio
+  const limite = r + (o.userData === vicino ? .58 : 0)
+  o.userData = vicino && d2 < limite * limite && seduto < 1 ? vicino : c.normale
+}
+
 export class Figuranti {
   constructor(imp, gruppo, F) {
     this.pendole = []
@@ -58,6 +88,7 @@ export class Figuranti {
     if (!this.cabine) {
       this.posti = occupati(imp.posti)
       const luogo = this.posti.map((i) => [seduto(imp.posti, i) * 1.03, 0.12 * Math.sin(i * 2.3)]); this.centri = luogo.map((q) => q[0])
+      this.filaVicina = new FilaImbottita(luogo)
       GENTE ??= personale(materialeGente, 'gente')
       const gg = filaSeduta(F, imp.posti, this.posti, luogo, imp.nastro?.zN)
       this.scarti = [0, 1, 2, 3].map(() => new THREE.InstancedBufferAttribute(new Float32Array(FILE * 4), 4)); this.mosse = new THREE.InstancedBufferAttribute(new Float32Array(FILE * 4), 4)
@@ -116,7 +147,7 @@ export class Figuranti {
     for (const [j, p] of [[i, 1 - f], [(i + 1) % 6, f]]) if (j) w[j - 1] += p * (1 - fermo)
     w[5] = fermo
   }
-  nascondi() { if (this.n === 0) return; this.n = 0; for (const o of this.gente) { o.count = 0; o.visible = false } for (const o of this.piedi) o.visible = false; this.addetto.visible = false }
+  nascondi() { if (this.n === 0) return; this.n = 0; this.filaVicina?.nascondi(); for (const o of this.gente) { o.count = 0; o.visible = false } for (const o of this.piedi) o.visible = false; this.addetto.visible = false }
 
   /** `t` è il tempo del convoglio, `ora` quello vero; (x, z) chi guarda; tuo: ci sei seduto tu. */
   muovi(x, z, t, ora) {
@@ -168,6 +199,7 @@ export class Figuranti {
       }
     }
     for (const o of this.gente) { o.count = conta; o.visible = conta > 0; o.instanceMatrix.needsUpdate = true } this.mosse.needsUpdate = true; for (const a of this.scarti) a.needsUpdate = true
+    this.filaVicina.aggiorna(this, x, z)
   }
 
   /** Cabinovia: quattro per volta, entrano mentre la cabina passa piano lungo il marciapiede. */
@@ -188,10 +220,11 @@ export class Figuranti {
         const m = allaPorta(posto, j, valle, tau, velocita)
         const p = W(m.x, m.z, m.su)
         p[1] += (fune + posto.y - p[1]) * m.aBordo
-        o.geometry = m.sci ? o.userData.con : o.userData.senza
         o.scale.setScalar(1 - (1 - posto.scala) * m.aBordo)
         this.passo(o, p, m.giro, m.strada + j * .31, 0)
         this.pendole[c]?.applica(t, o.position, o.quaternion, m.aBordo)
+        avvicina(this.portasci.coppie[indice], o, this.portasci.occhio, m.siede)
+        o.geometry = m.sci ? o.userData.con : o.userData.senza
         const w = o.morphTargetInfluences
         for (let k = 0; k < 5; k++) w[k] *= 1 - m.siede
         w[6] = m.siede

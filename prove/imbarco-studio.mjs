@@ -106,6 +106,11 @@ try {
         impianti.davanti = (x, y, z) => x > 0 && Math.abs(z - s) < (palmo ? 6 : 5)
         impianti.muoviLinea(imp, ...camera.position.toArray(), t)
         if (!conStazioni) imp.vivi.addetto.visible = false
+        if (!cabina && imp.vivi.filaVicina?.pronta) {
+          await imp.vivi.filaVicina.pronta
+          impianti.muoviLinea(imp, ...camera.position.toArray(), t)
+          if (!conStazioni) imp.vivi.addetto.visible = false
+        }
         const paia = imp.vivi.portasci?.coppie.map(c => c.o) ?? []
         const su = [...imp.veicoli, ...imp.gente, ...imp.vivi.gente, ...paia]
         for (const o of su) for (let k = 0; k < o.count; k++) {
@@ -133,6 +138,7 @@ try {
           impianti.guarda(camera)
           impianti.muoviLinea(imp, ...camera.position.toArray(), t)
           await Promise.all(coppie.flatMap(c => Object.values(c.vicini).map(v => v.pronto)))
+          await Promise.all(coppie.map(c => c.abito?.pronto))
           impianti.muoviLinea(imp, ...camera.position.toArray(), t)
           if (!conStazioni) imp.vivi.addetto.visible = false
         }
@@ -166,6 +172,11 @@ try {
         for (const q of r.info.programs) if (!gl.getProgramParameter(q.program, gl.LINK_STATUS)) throw Error('Programma non collegato su ' + nome)
         if (fila?.visible && (!ombra || !colore)) throw Error('Disegno incompleto della fila')
         const dati = { dt, file: fila?.count, aPiedi: imp.vivi.piedi.filter(o => o.visible).length, aBordo: imp.gente.at(-1).count, triangoli: r.info.render.triangles }
+        if (fila) {
+          dati.filaVicina = !!imp.vivi.filaVicina?.o?.visible
+          if (dati.filaVicina) dati.file++
+        }
+        if (cabina) dati.imbottiti = imp.vivi.piedi.filter(o => o.visible && o.userData.senza.userData.manica).length
         if (paia.length) {
           dati.dettagli = dettagli.length
           dati.giacche = dettagli.map(c => c.giacca)
