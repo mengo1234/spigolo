@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Corpo } from './urti-conti.js'
 import { perLivello } from './qualita.js'
+import { materiaRamo, ramoStaccato } from './alberi.js'
 
 export const MISURE = { posti: 20, svegli: 26 }
 perLivello(MISURE, { leggera: { posti: 10, svegli: 12 }, media: { posti: 16, svegli: 20 }, ultra: { posti: 36, svegli: 44 } })
@@ -25,21 +26,23 @@ const FORME = {
   sci: () => ({ g: sci(), mezzi: [0.045, 0.018, 0.8] }),
   bastone: () => ({ g: mergeGeometries([nudo(new THREE.CylinderGeometry(0.0075, 0.006, 1.12, 7)), nudo(new THREE.CylinderGeometry(0.017, 0.014, 0.13, 8).translate(0, 0.54, 0), '#17191c'), nudo(new THREE.CylinderGeometry(0.036, 0.030, 0.009, 10).translate(0, -0.49, 0), '#17191c')]), mezzi: [0.03, 0.58, 0.03] }),
   cappello: () => ({ g: mergeGeometries([nudo(new THREE.SphereGeometry(0.115, 14, 8, 0, 6.2832, 0, 1.75).scale(1, 1.05, 1)), nudo(new THREE.TorusGeometry(0.112, 0.019, 7, 16).rotateX(Math.PI / 2).translate(0, -0.018, 0), '#d8d4ca'), nudo(new THREE.IcosahedronGeometry(0.036, 1).translate(0, 0.135, 0), '#efece4')]), mezzi: [0.11, 0.07, 0.11], due: true }),
+  // i rami spezzati (src/rami-rotti.js): lunghi 1, la scala li fa grandi quanto quello che manca all'albero
+  ramo: () => ({ g: ramoStaccato('ramo'), mezzi: [0.44, 0.028, 0.15], frasca: true }), ramoNudo: () => ({ g: ramoStaccato('nudo'), mezzi: [0.44, 0.022, 0.13], frasca: true }), ramoCiuffo: () => ({ g: ramoStaccato('ciuffo'), mezzi: [0.46, 0.06, 0.16], frasca: true }), stecco: () => ({ g: ramoStaccato('secco'), mezzi: [0.48, 0.02, 0.09], frasca: true }),
 }
-const MATERIA = { tubo: 'plastica', asse: 'legno', lamiera: 'metallo', coccio: 'plastica', sci: 'plastica', bastone: 'metallo', cappello: 'stoffa' }, MASSA = { tubo: 0.5, asse: 1.4, lamiera: 1.1, coccio: 0.12, sci: 2.4, bastone: 0.25, cappello: 0.12 }
+const MATERIA = { tubo: 'plastica', asse: 'legno', lamiera: 'metallo', coccio: 'plastica', sci: 'plastica', bastone: 'metallo', cappello: 'stoffa', ramo: 'legno', ramoNudo: 'legno', ramoCiuffo: 'legno', stecco: 'legno' }, MASSA = { tubo: 0.5, asse: 1.4, lamiera: 1.1, coccio: 0.12, sci: 2.4, bastone: 0.25, cappello: 0.12, ramo: 2, ramoNudo: 1.6, ramoCiuffo: 4, stecco: 0.12 }
 
 export class Schegge {
   constructor(scena) {
     this.tipi = {}; this.svegli = new Set()
-    for (const [nome, fa] of Object.entries(FORME)) { const { g, mezzi, due } = fa(), metallo = MATERIA[nome] === 'metallo', m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: nome === 'cappello' ? 0.95 : metallo ? 0.42 : nome === 'asse' ? 0.86 : 0.5, metalness: metallo ? 0.55 : 0, side: due ? THREE.DoubleSide : THREE.FrontSide }), o = new THREE.InstancedMesh(g, m, MASSIMO)
+    for (const [nome, fa] of Object.entries(FORME)) { const { g, mezzi, due, frasca } = fa(), metallo = MATERIA[nome] === 'metallo', m = frasca ? (this.frasca ??= materiaRamo()) : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: nome === 'cappello' ? 0.95 : metallo ? 0.42 : nome === 'asse' ? 0.86 : 0.5, metalness: metallo ? 0.55 : 0, side: due ? THREE.DoubleSide : THREE.FrontSide }), o = new THREE.InstancedMesh(g, m, MASSIMO)
       o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.setColorAt(0, C.set('#fff')); o.count = 0; o.visible = false; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; o.userData.senzaPiede = true; o.renderOrder = -29; scena.add(o); this.tipi[nome] = { o, mezzi, k: 0, pezzi: [] } }
   }
   /** Un pezzo in (x, y, z) che parte a (vx, vy, vz). scala: [di traverso, lungo l'altezza, in lunghezza]. */
-  lancia(nome, x, y, z, vx, vy, vz, { colore = '#ffffff', scala = [1, 1, 1], q = null, gira = 1 } = {}) {
+  lancia(nome, x, y, z, vx, vy, vz, { colore = '#ffffff', scala = [1, 1, 1], q = null, gira = 1, massa = MASSA[nome] } = {}) {
     const T = this.tipi[nome], i = T.k++ % Math.min(MASSIMO, MISURE.posti); let p = T.pezzi[i]; if (p) this.svegli.delete(p)
     if (this.svegli.size >= MISURE.svegli) { const primo = this.svegli.values().next().value; primo.c.dorme = true; this.svegli.delete(primo) }
     Q.set(tra(-1, 1), tra(-1, 1), tra(-1, 1), tra(-1, 1)).normalize(); const v = Math.hypot(vx, vy, vz), g = gira * (1.5 + v * 0.55)
-    p = T.pezzi[i] = { T, i, scala, c: new Corpo({ p: [x, y, z], q: q ?? [Q.x, Q.y, Q.z, Q.w], v: [vx, vy, vz], w: [tra(-g, g), tra(-g, g), tra(-g, g)], mezzi: T.mezzi.map((m, k) => m * scala[k]), massa: MASSA[nome], materia: MATERIA[nome], aria: nome === 'cappello' ? 1.1 : nome === 'lamiera' ? 0.4 : 0.12 }) }
+    p = T.pezzi[i] = { T, i, scala, c: new Corpo({ p: [x, y, z], q: q ?? [Q.x, Q.y, Q.z, Q.w], v: [vx, vy, vz], w: [tra(-g, g), tra(-g, g), tra(-g, g)], mezzi: T.mezzi.map((m, k) => m * scala[k]), massa, materia: MATERIA[nome], aria: nome === 'cappello' ? 1.1 : nome === 'lamiera' ? 0.4 : nome.startsWith('ramo') ? 0.9 : 0.12 }) }
     T.o.setColorAt(i, C.set(colore)); T.o.instanceColor.needsUpdate = true; T.o.count = Math.max(T.o.count, i + 1); T.o.visible = true; this.svegli.add(p); this.scrivi(p); return p
   }
   scrivi(p) { const { c, T, i, scala } = p; T.o.setMatrixAt(i, M.compose(P.fromArray(c.p), Q.fromArray(c.q), S.fromArray(scala))); T.o.instanceMatrix.needsUpdate = true }
