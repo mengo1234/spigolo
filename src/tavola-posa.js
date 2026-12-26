@@ -6,6 +6,7 @@ import { limita } from './corpo.js'
 import { BRACCIA } from './sciatore.js'
 import { DURATA } from './caduta.js'
 import { acciacchi, cadutaTavola } from './tavola-cade.js'
+import { dove, fondi, fotografa } from './attacco.js'
 import { faccia } from './tavola.js'
 import { INDIETRO, PASSO, Tavola, giroPiede } from './tavola-3d.js'
 
@@ -35,6 +36,7 @@ export class Posa {
       const k = dolce(0, 0.7, this.tPrima += dt), v = this.prima; if (k >= 1 || d?.caduta) this.prima = null
       else { const l = (a, b) => (a && (!b || a.w * (1 - k) > b.w) ? { ...a, w: a.w * (1 - k) } : b); f = { ...f, ...sfumaF(v, f, k), libero: l(v.libero, f.libero), avanti: l(v.avanti, null), diritto: k < 0.5 && v.diritto } }
     }
+    if (this.ultima) { const { W, t } = this.ultima; this.ultima = null; if (W && !d?.caduta && this.scena.t - t < 0.2) this.fuso = { W, t, s: 0.45 } } // appena agganciata: si riparte da lì
     this.metti(p, f, F, d)
   }
 
@@ -109,6 +111,13 @@ export class Posa {
     const in_ = this.assetto(p, { ...d, caduta: null, spigolo: d.spigolo, aria: 0, trick: null, v: 0 }, 0, F), o = sfumaF(in_, f, k); o.gira = f.gira; return o
   }
 
+  /** Dal prossimo fotogramma si riparte dalla posa che si vede adesso, che svanisce in `s` secondi. `piedi`: anche gli scarponi. */
+  raccorda(t, s = 0.4, piedi = false) { const W = fotografa(this.tu); this.fuso = W && { W, t, s, piedi } }
+  sfuma(C) {
+    const S = this.scena, t = S.t, f = this.fuso, k = 1 - dolce(0, f.s, t - f.t); if (k <= 0 || t < f.t || !S.ap || !S.d) { this.fuso = null; return } const { inv } = dove(S); fondi(C, f.W, inv, k)
+    if (f.piedi) { const g = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(inv)); for (const i of [0, 1]) { const { p, q } = f.W.piedi[i], r = g.clone().multiply(q), a = V(0, SUOLA, TALLONE).applyQuaternion(r).add(p.clone().applyMatrix4(inv)); C.fissi[i].slerp(r, k); C.p[i] = C.p[i].map((v, j) => v + (a.getComponent(j) - v) * k) } }
+  }
+
   /** Dal fotogramma allo sciatore: specchia, lega i piedi alla tavola, prende la tavola con la mano. */
   metti(p, f, F, d) {
     const S = (a) => V(a[0] * F, a[1], a[2]), D = F > 0 ? 0 : 1, I = 1 - D // D: quale piede (0 sinistro, 1 destro) sta davanti
@@ -131,6 +140,7 @@ export class Posa {
     if (f.gira) { q.premultiply(q1); for (const v of fissi) v.premultiply(q1) }
     const A = (v) => [v.x, v.y, v.z], C = this.C ??= { k: 1, sganci: [0, 0], cadute: [0, 0], sc: [[0, 0, -1], [0, 0, -1]], as: [[0, -1, 0], [0, -1, 0]] }
     Object.assign(C, { a: A(o.a), su: A(o.su), fr: A(o.fr), m: o.m.map(A), g: o.g.map(A), gi: o.gi.map(A), p: piedi.map(A), te: [f.te[0], f.te[1] * F], fissi, libere: !!d && !d.caduta && !f.w, t: d?.caduta ? d.caduta.t : 9, s: d?.caduta?.s ?? 0, lato: F, causa: d?.caduta?.causa })
+    if (this.fuso) this.sfuma(C)
     this.T.metti(true); this.tu.applica({ ...p, spigolo: 0, spazza: 0, apre: 0, raccolta: 0, presa: null, caduto: C })
     Object.assign(this.o, { aperti, centro: c, q, z: zeta, gira, rovescia: d?.fakie, curva: f.curva, galla: f.galla, carica: f.carica, scarico: f.scarico }); this.T.segui(this.o)
   }

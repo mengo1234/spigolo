@@ -73,10 +73,12 @@ export class Paio {
   get fermi() { return !this.pezzi.some((p) => p.sveglio) }
   /** Divisi: troppo lontani per infilarci i piedi uno dopo l'altro. */
   get divisi() { const [a, b] = this.pezzi; return !!b && !(a.mano || b.mano) && Math.hypot(a.x - b.x, a.z - b.z) > 1.1 }
-  get storti() { const [a, b] = this.pezzi; if (!b) return Math.abs(a.rolla) > 0.05; const w = a.dove(b.x, b.z); return Math.abs(giro(a.rotta - b.rotta)) > 0.05 || Math.abs(Math.abs(w[1]) - 0.21) > 0.03 || Math.abs(w[0]) > 0.05 }
+  get storti() { const [a, b] = this.pezzi; if (!b) return Math.abs(a.rolla) > 0.05; const w = a.dove(b.x, b.z), l = Math.abs(w[1]); return Math.abs(giro(a.rotta - b.rotta)) > 0.05 || l < 0.18 || l > 0.37 || Math.abs(w[0]) > 0.05 }
+  /** Metà della distanza fra i due sci, com'erano ai piedi di chi li ha lasciati. */
+  get mezzo() { const [a, b] = this.pezzi; return b ? limita(Math.abs(a.dove(b.x, b.z)[1]) / 2, 0.105, 0.17) : 0.105 }
   centro() { let x = 0, z = 0, s = 0, c = 0; const L = this.pezzi.filter((p) => !p.mano); for (const p of L) { x += p.x; z += p.z; const r = Math.cos(p.rotta - L[0].rotta) < 0 ? p.rotta + Math.PI : p.rotta; s += Math.sin(r); c += Math.cos(r) } return { x: x / L.length, z: z / L.length, rotta: Math.atan2(s, c) } }
   /** Dove deve stare ognuno perché ci si salga: { x, z, rotta }. */
-  posto(i, C) { const l = this.pezzi.length < 2 ? 0 : i ? 0.105 : -0.105; return { x: C.x + Math.cos(C.rotta) * l, z: C.z + Math.sin(C.rotta) * l, rotta: C.rotta } }
+  posto(i, C) { const l = this.pezzi.length < 2 ? 0 : i ? C.mezzo ?? 0.105 : -(C.mezzo ?? 0.105); return { x: C.x + Math.cos(C.rotta) * l, z: C.z + Math.sin(C.rotta) * l, rotta: C.rotta } }
 }
 
 /** Uno scarpone contro un attrezzo a terra. f: { x, z, su, vx, vz } (su: quanto è alto da terra). Torna quanto ci si inciampa, 0..1. */
