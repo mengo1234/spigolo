@@ -24,7 +24,7 @@ export class Tracce {
       float hh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
       float nn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
       void main(){
-        float vicino=1.-smoothstep(8.,28.,D), a=T.a*(1.-smoothstep(160.,420.,D));
+        float vicino=1.-smoothstep(8.,28.,D), a=abs(T.a)*(1.-smoothstep(160.,420.,D)); if(T.a<0.) a*=smoothstep(26.,60.,D); // forza negativa: lì la neve è scavata davvero (solchi.js), il disegno serve solo da lontano
         vec3 c=T.rgb;
         if(vicino>0.){
           c+=(nn(vec2(S.x*5.,S.y*9.))-.5)*.07*vicino;                                  // la grana dei cristalli smossi

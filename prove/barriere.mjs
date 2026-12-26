@@ -12,7 +12,8 @@ const r = await p.evaluate(async () => {
     const s = L[Math.floor(caso() * L.length)], t = 0.3 + 0.4 * caso(), l = caso() < 0.5 ? 1 : -1, dx = s.bx - s.ax, dz = s.bz - s.az, D = Math.hypot(dx, dz), nx = dz / D * l, nz = -dx / D * l, px = s.ax + dx * t, pz = s.az + dz * t, x = px + nx * 3, z = pz + nz * 3, ang = (caso() - 0.5) * 1.4
     if (B.tocca(px + nx * 0.6, pz + nz * 0.6, x, z) || M.urto(x, z) || M.urto(px + nx, pz + nz)) continue
     d.caduta = null; d.immune = 0; d.metti(x, z, Math.atan2(-nx, nz) + ang); d.v = v; d.cade = true; d.eventi.length = 0; B.lascia = B.fermo = 0; prove++; let giu = false
-    for (let i = 0; i < 60; i++) { const a = [d.x, d.z]; d.passo(null, 1 / 60); if (d.caduta) giu = true; const prima = (a[0] - s.ax) * dz - (a[1] - s.az) * dx, ora = (d.x - s.ax) * dz - (d.z - s.az) * dx, u = ((d.x - s.ax) * dx + (d.z - s.az) * dz) / D / D; if (prima * ora < 0 && u > 0.02 && u < 0.98 && d.aria && d.y > M.altezza(d.x, d.z) + s.alto - 0.6) { sopra++; break } // saltata di netto
+    for (let i = 0; i < 60; i++) { const a = [d.x, d.z]; d.passo(null, 1 / 60); if (d.caduta) giu = true; if (B.presa) continue // la rete ti sta tenendo: oltre la linea ci si va, poi ti riporta di qua
+      const prima = (a[0] - s.ax) * dz - (a[1] - s.az) * dx, ora = (d.x - s.ax) * dz - (d.z - s.az) * dx, u = ((d.x - s.ax) * dx + (d.z - s.az) * dz) / D / D; if (prima * ora < 0 && u > 0.02 && u < 0.98 && d.aria && d.y > M.altezza(d.x, d.z) + s.alto - 0.6) { sopra++; break } // saltata di netto
       if (prima * ora < 0 && u > 0.02 && u < 0.98) { if (s.varchi?.length) { sfondate++; break } // una staccionata presa forte si rompe e si passa: src/urti.js
         passati++; if (out.passati.length < 6) out.passati.push([tipo, v, i, d.aria, Math.round(d.x), Math.round(d.z), (d.y - M.altezza(d.x, d.z)).toFixed(1)]); break } }
     if (giu) cadute++; if (d.v < 2) fermi++ }
