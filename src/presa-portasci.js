@@ -1,0 +1,106 @@
+// La folla cammina per fotogrammi precalcolati. Nel breve passaggio tra
+// l'anta e la spalla risolviamo solo la manica e il guanto della destra.
+import { Matrix4, Quaternion, Vector3 } from 'three'
+import { officina, piega2 } from './folla.js'
+
+const { braccio, guanto } = officina.PARTE
+const locale = new Matrix4(), termine = new Matrix4(), destro = new Vector3()
+const attacco = new Vector3(), gomito = new Vector3(), mano = new Vector3(), mira = new Vector3()
+const u = new Vector3(), v = new Vector3(), polo = new Vector3(-.5, -1, .5)
+const sopra = new Quaternion(), sotto = new Quaternion()
+const p = new Vector3(), n = new Vector3(), dp = new Vector3(), dn = new Vector3()
+
+function aggiorna(a, inizio, fine) {
+  a.clearUpdateRanges()
+  a.addUpdateRange(inizio * 3, (fine + 1 - inizio) * 3)
+  a.needsUpdate = true
+}
+
+export class PresaPaio {
+  constructor(g) {
+    // Il secondo braccio è il destro. Ogni anello della manica ha una
+    // coordinata tessile costante lungo la circonferenza, compresa la cucitura.
+    const z = g.userData.zone, uv = g.attributes.uv
+    const ultimo = z.findLastIndex(t => t >> 6 === braccio)
+    const fine = z.findLastIndex(t => t >> 6 === guanto)
+    let inizio = ultimo
+    while (inizio && z[inizio - 1] >> 6 === braccio) inizio--
+    // A dettaglio 1 la sfera del pugno ha 4 anelli di 7 vertici.
+    // Se l'officina cambia la topologia, rimane la posa di camminata.
+    if (ultimo - inizio !== 97 || fine - ultimo !== 63) return
+    this.inizio = inizio
+    this.fine = fine
+    const pesi = this.pesi = new Float32Array(fine - inizio + 1)
+    const da = uv.getY(inizio), a = uv.getY(ultimo)
+    for (let i = inizio; i <= fine; i++) {
+      const t = i > ultimo ? 1 : (uv.getY(i) - da) / (a - da)
+      const k = Math.max(0, Math.min(1, (t - .33) / .34))
+      pesi[i - inizio] = k * k * (3 - 2 * k)
+    }
+    this.base = g.attributes
+    this.posizioni = g.attributes.position.array.subarray(inizio * 3, (fine + 1) * 3)
+    this.normali = g.attributes.normal.array.subarray(inizio * 3, (fine + 1) * 3)
+  }
+
+  libera() {
+    if (!this.attiva) return
+    const { inizio, fine, attiva } = this
+    attiva.position.array.set(this.posizioni, inizio * 3)
+    attiva.normal.array.set(this.normali, inizio * 3)
+    aggiorna(attiva.position, inizio, fine)
+    aggiorna(attiva.normal, inizio, fine)
+    this.attiva = null
+  }
+
+  segui(o, sci, k, peso, spalla) {
+    if (!this.pesi || !peso || k >= 1) return
+    const { inizio, fine, pesi, base } = this
+    const { attributes, morphAttributes } = o.geometry
+    this.attiva = attributes
+    // Centri dell'attacco della manica e del guanto nella posa interpolata.
+    o.getVertexPosition(inizio, attacco).lerp(o.getVertexPosition(inizio + 6, u), .5)
+    o.getVertexPosition(fine - 27, mano).lerp(o.getVertexPosition(fine, u), .5)
+    gomito.copy(mano).addScaledVector(u.sub(mano), -.302 / .062)
+
+    // Avvicina il palmo alla faccia esterna del paio, tra gli attacchi.
+    // Alla fine torna gradualmente alla presa già modellata sulla spalla.
+    if (!k) o.updateMatrix()
+    locale.copy(o.matrix).invert().multiply(sci)
+    const t = Math.max(0, (k - .65) / .35)
+    const w = t * t * (3 - 2 * t)
+    mira.set(.041, -.012, -.048)
+    if (w) {
+      termine.copy(spalla).invert().multiply(o.matrix)
+      mira.lerp(destro.copy(mano).applyMatrix4(termine), w)
+    }
+    mira.applyMatrix4(locale).lerp(mano, 1 - peso)
+    polo.set(-.5, -1, .5).lerp(u.subVectors(gomito, attacco).normalize(), 1 - peso * (1 - w))
+    const { mezzo, fine: pugno } = piega2(attacco, mira, attacco.distanceTo(gomito), gomito.distanceTo(mano), polo)
+    sopra.setFromUnitVectors(u.subVectors(gomito, attacco).normalize(), v.subVectors(mezzo, attacco).normalize())
+    sotto.setFromUnitVectors(u.subVectors(mano, gomito).normalize(), v.subVectors(pugno, mezzo).normalize())
+
+    // Come nello shader di Three, prima il passo, poi la rotazione dei
+    // due segmenti. Si carica solo la differenza, così il passo non raddoppia.
+    const influenze = o.morphTargetInfluences
+    for (let i = inizio; i <= fine; i++) {
+      dp.set(0, 0, 0); dn.set(0, 0, 0)
+      for (let j = 0; j < influenze.length; j++) if (influenze[j]) {
+        dp.addScaledVector(u.fromBufferAttribute(morphAttributes.position[j], i), influenze[j])
+        dn.addScaledVector(u.fromBufferAttribute(morphAttributes.normal[j], i), influenze[j])
+      }
+      const piega = pesi[i - inizio]
+      p.fromBufferAttribute(base.position, i).add(dp)
+      u.subVectors(p, attacco).applyQuaternion(sopra).add(attacco)
+      v.subVectors(p, mano).applyQuaternion(sotto).add(pugno)
+      p.copy(u.lerp(v, piega)).sub(dp)
+      n.fromBufferAttribute(base.normal, i).add(dn)
+      u.copy(n).applyQuaternion(sopra)
+      v.copy(n).applyQuaternion(sotto)
+      n.copy(u.lerp(v, piega)).normalize().sub(dn)
+      attributes.position.setXYZ(i, p.x, p.y, p.z)
+      attributes.normal.setXYZ(i, n.x, n.y, n.z)
+    }
+    aggiorna(attributes.position, inizio, fine)
+    aggiorna(attributes.normal, inizio, fine)
+  }
+}

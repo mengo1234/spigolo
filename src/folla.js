@@ -165,7 +165,7 @@ const Z = (parte, k = 0) => PARTE[parte] * 64 + k
 
 // ───────── Lo scheletro: dalla posa (in coordinate della persona: +z avanti, +x la sua sinistra, piedi a y = 0) ai punti del corpo
 const COSCIA = 0.44, TIBIA = 0.43, BRACCIO = 0.285, AVAMBRACCIO = 0.25, SUOLA = 0.13
-function piega2(a, c, l1, l2, polo) {
+export function piega2(a, c, l1, l2, polo) {
   const d = c.clone().sub(a), D = limita(d.length(), 0.08, (l1 + l2) * 0.999); d.normalize()
   const x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)), n = polo.clone().addScaledVector(d, -polo.dot(d))
   if (n.lengthSq() < 1e-6) n.set(0, 0, 1).addScaledVector(d, -d.z)

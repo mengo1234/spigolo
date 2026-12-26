@@ -3,10 +3,10 @@
 // A Racines seguono il tracciato vero rispetto alla pista, anche dove la incrociano.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { materiaGente } from './attrezzi-gente.js'
 import { folla, materialeGente } from './folla.js'
-import { seggiola, cabina, morsa, morsaFissa, targaCabina, genteSeduta, genteCabina, sciCabina, vetroCabina, materialiVeicoli, colorati, perGrandezza, sfoltisci, sgrossata, fine, gomiti, asta, griglia, smussata, tornito, PERNO, ALZATA, antaAperta, barraMossa } from './veicoli.js'
+import { seggiola, cabina, morsa, morsaFissa, targaCabina, genteSeduta, genteCabina, vetroCabina, materialiVeicoli, colorati, perGrandezza, sfoltisci, sgrossata, fine, gomiti, asta, griglia, smussata, tornito, PERNO, ALZATA, antaAperta, barraMossa } from './veicoli.js'
 import { Figuranti } from './figuranti.js'
+import { caricoSedile } from './imbarco-npc.js'
 import { MISURE } from './misure.js'
 import { RF, MEZZA_TRECCIA, materialeFune, corde, cavoAlto, teso, Treccia } from './funi.js'
 import { pancia as panciaVera } from './linea.js'
@@ -212,7 +212,7 @@ export class Impianti {
       Object.assign(imp.veicoli[3].userData, { fino: 4.5, taglio: 0.1 }) // l'interno, da fuori, si vede solo attraverso il vetro
       imp.ante = [ist(F.ante[0], v.scocca, nv), ist(F.ante[1], v.scocca, nv), ist(F.vetriAnte[0], m.cabinaMia, nv), ist(F.vetriAnte[1], m.cabinaMia, nv)]; imp.leggeri = [ist(F.lontano, v.scocca, lontani), null]
       imp.vetroMio = ist(F.vetro, m.cabinaMia, 1) // il vetro della tua cabina è più chiaro: ti si deve vedere
-      imp.gente.push(ist(this.forme('sci-cabina', () => ({ g: sciCabina() })).g, materiaGente(), nv)); folla().then((f) => imp.gente.push(ist(this.forme('gc', () => ({ g: genteCabina(f) })).g, materialeGente, nv))).catch(avvisa)
+      folla().then((f) => imp.gente.push(ist(this.forme('gc', () => ({ g: genteCabina(f) })).g, materialeGente, nv))).catch(avvisa)
     } else {
       imp.veicoli = [ist(F.telaio, v.ferro, nv, true), ist(F.sedili, v.sedile, nv, true)]; imp.barra = ist(F.barra, v.ferro, nv); imp.leggeri = [ist(F.lontanoSu, v.lontano, lontani), ist(F.lontanoGiu, v.lontano, lontani)]
       if (F.vetro) imp.cupole = [ist(F.vetro, v.cupola(F.stile), nv), ist(F.bordo, v.scocca, nv)]
@@ -264,6 +264,8 @@ export class Impianti {
     imp.teste.forEach((o, k) => { o.count = h[k]; o.visible = h[k] > 0; o.instanceMatrix.needsUpdate = o.geometry.attributes.stato.needsUpdate = true })
     imp.lontani.count = f; imp.lontani.visible = f > 0; imp.lontani.instanceMatrix.needsUpdate = true
 
+    const portasci = imp.vivi?.portasci
+    portasci?.inizia()
     let n = 0, g = 0; const l = [0, 0]
     const intero = (pieno, alzata, numero, s, vetro = true, barra) => {
       const ferma = 1 - smooth(5, 8.5, Math.min(s, imp.L - s)) // nelle stazioni la porta è aperta e la barra è su
@@ -272,12 +274,15 @@ export class Impianti {
       imp.numeri.setMatrixAt(n, M); imp.numeri.geometry.attributes.cella.setX(n, numero % 100)
       for (const o of imp.veicoli) if (vetro || !imp.vetroMio || o !== imp.veicoli[2]) o.setMatrixAt(n, M)
       imp.morse.setMatrixAt(n, MM); imp.morse.geometry.attributes.apre.setX(n, K.fissa ? 0 : 1 - smooth(8.1, 8.9, Math.min(s, imp.L - s))); if (imp.cupole.length) { cupolaMondo(C, M, A, alzata); for (const o of imp.cupole) o.setMatrixAt(n, C) }
-      n++; if (pieno) { for (const o of imp.gente) o.setMatrixAt(g, M); g++ }
+      n++; if (pieno) { portasci?.pieni(M, ferma); for (const o of imp.gente) o.setMatrixAt(g, M); g++ }
     }
+    // Nelle curve di stazione le cabine consecutive distano meno di
+    // nove metri. Riserva soltanto il posto della vettura del giocatore.
+    const riserva = sopra && imp.tipo === 'cabinovia' ? .7 * K.ogni * K.passo(0) : 9
     if (vicino) for (let i = 0; i < K.n; i++) {
       const [d, acc, da, prima] = K.dove(imp.tempo + i * K.ogni); let s, lat, gira = 0
       if (d < K.lungo) { s = K.da + d; lat = 1 } else if (d < K.lungo + K.semi) { const u = (d - K.lungo) / DIST; s = K.a + DIST * Math.sin(u); lat = Math.cos(u); gira = -u } else if (d < 2 * K.lungo + K.semi) { s = K.a - (d - K.lungo - K.semi); lat = -1; gira = PI } else { const u = (d - 2 * K.lungo - K.semi) / DIST; s = K.da - DIST * Math.sin(u); lat = -Math.cos(u); gira = PI - u }
-      if (Math.abs(s - sc) > MISURE.veicoliLontani || (sopra && lat > 0 && Math.abs(s - sc) < 9)) continue
+      if (Math.abs(s - sc) > MISURE.veicoliLontani || (sopra && lat > 0 && Math.abs(s - sc) < riserva)) continue
       const q = Math.min(imp.L - 3.4, Math.max(3.4, s)), yaw = imp.giro(q), [px, pz] = imp.punto(s), sale = d < K.lungo
       V.set(px + Math.cos(yaw) * DIST * lat, imp.quota(q), pz - Math.sin(yaw) * DIST * lat)
       const libero = smooth(6, 20, Math.min(s, imp.L - s)), dist = Math.hypot(V.x - x, V.z - z); if (!this.davanti(V.x, V.y, V.z, dist)) continue
@@ -287,8 +292,9 @@ export class Impianti {
         // il pendolo: quando la spinta cambia il veicolo la insegue e ci ballonzola sopra; ogni rulliera gli dà un colpetto; il vento lo culla
         const molla = (tau, k) => Math.exp(-0.42 * tau) * Math.cos(k * tau), dir = sale ? 1 : -1, capo = Math.min(s, imp.L - s); let colpo = 0
         if (libero > 0) { let vic = 1e9; for (const p of imp.piloni) { const m = (s - p.s) * dir; if (m > 0 && m < vic) vic = m } if (vic < 40) { const tau = vic / K.v; colpo = 0.034 * Math.exp(-0.45 * tau) * Math.sin(1.9 * tau) } }
-        const larga = K.fissa ? 0 : 0.062 * (acc + (prima - acc) * molla(da, 1.9)), raffica = 0.6 + 0.4 * Math.sin(t * 0.21 + s * 0.004), sale2 = pieno && capo < 9 && gira !== PI ? 0.012 * Math.sin(t * 5.1 + i) * smooth(9, 5, capo) * smooth(-1.5, 0.5, s) : 0 // chi sale e si siede lo fa ballare
+        const larga = K.fissa ? 0 : 0.062 * (acc + (prima - acc) * molla(da, 1.9)), raffica = 0.6 + 0.4 * Math.sin(t * 0.21 + s * 0.004), sale2 = pieno && capo < 9 && gira !== PI ? 0.012 * Math.sin(t * 5.1 + i) * smooth(9, 5, capo) * smooth(-1.5, 0.5, s) * caricoSedile(imp, s) : 0 // chi sale e si siede lo fa ballare
         M.compose(V, Q.setFromEuler(E.set(larga + colpo + 0.009 * libero * Math.sin(t * 1.9 + i * 2.4), yaw + gira, sale2 + 0.017 * libero * raffica * Math.sin(t * 1.27 + i * 1.7))), uno)
+        if (capo < 6 && lat > 0) imp.vivi?.oscillazione(i, M, yaw + gira, imp.tempo)
         MM.compose(V, Q.setFromEuler(E.set(-Math.atan((imp.quota(q + 0.6) - imp.quota(q - 0.6)) / 1.2) * (sale ? 1 : gira === PI ? -1 : 0), yaw + gira, 0)), uno)
         // la cupola: aperta in stazione; in linea chiusa sulle vuote e su chi ha freddo
         const chiusa = pieno && i % 4 !== 1 ? 0 : sale ? smooth(10, 24, s) * (1 - smooth(-24, -10, s - imp.L)) : smooth(10, 24, imp.L - s) * smooth(8, 20, s)
@@ -302,6 +308,7 @@ export class Impianti {
       M.compose(V, Q.setFromEuler(E.set(mia.dondola, yaw, mia.rolla)), uno); intero(false, mia.cupola, imp.nome.length * 7, mia.s, false, mia.barra); tua = 1; if (imp.vetroMio) imp.vetroMio.setMatrixAt(0, M)
     }
     imp.numeri.geometry.attributes.cella.needsUpdate = imp.morse.geometry.attributes.apre.needsUpdate = true; imp.vivi?.muovi(x, z, imp.tempo, t)
+    portasci?.fine()
     for (const o of [...imp.veicoli, ...imp.cupole, imp.morse, ...(imp.ante ?? []), ...(imp.barra ? [imp.barra] : []), ...imp.gente]) o.userData.vicino = veicolo / nitido
     for (const o of [...imp.veicoli, ...imp.cupole, imp.morse, imp.numeri, ...(imp.ante ?? []), ...(imp.barra ? [imp.barra] : [])]) { o.count = imp.vetroMio && o === imp.veicoli[2] ? n - tua : n; o.visible = o.count > 0; o.instanceMatrix.needsUpdate = true }
     if (imp.vetroMio) { imp.vetroMio.count = tua; imp.vetroMio.visible = tua > 0; imp.vetroMio.instanceMatrix.needsUpdate = true }

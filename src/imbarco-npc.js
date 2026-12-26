@@ -1,6 +1,6 @@
 // I due estremi della stessa persona, in piedi sul tappeto e sul sedile del veicolo.
 // La fila resta una sola maglia istanziata anche durante l'imbarco.
-import { BufferAttribute, CatmullRomCurve3, Vector3 } from 'three'
+import { BufferAttribute, CatmullRomCurve3, Vector3, Quaternion, Matrix4 } from 'three'
 import { gruppoDiGente, sarto, officina, modellata } from './folla.js'
 import { genteSeduta } from './veicoli.js'
 
@@ -102,12 +102,28 @@ const volta = (a, b, k) => a + k * Math.atan2(Math.sin(b - a), Math.cos(b - a))
 // Per ciascun posto, tempo alla soglia, z fra le colonne, x di corsia,
 // velocità sulla soglia e a regime. In cima si gira attorno al padiglione.
 const VALLE = [
-  [1.16, 1.03, 6.12, 1.55, .48], [2.13, 2.09, 5.84, 1.79, .49],
-  [3.02, 4.00, 5.34, 1.49, .50], [3.93, 5.05, 5.74, 1.67, .61],
+  [1.16, .99, 6.22, 1.55, .48], [2.13, 2.09, 5.91, 1.79, .49],
+  [3.02, 4.08, 5.41, 1.55, .47], [4.11, 5.48, 6.43, 1.90, .75],
 ]
 const MONTE = [
-  [1.19, .12, 8.01, 1.56, 1.13], [2.12, .48, 8.33, 1.48, 1.15],
-  [2.86, 1.55, 7.5, 1.55, .99], [3.93, 4.33, 8.14, 1.63, 1.35],
+  [1.19, .17, 7.91, 1.74, 1.53], [2.12, .58, 8.33, 1.47, 1.09],
+  [2.86, 1.55, 7.51, 1.55, .90], [3.93, 1.95, 8.48, 1.16, .69],
+]
+// Tempi dalla soglia al contatto e alla spalla, inizio e fine del rientro
+// in corsia. Poi x sulla banchina, distanza lungo l'anta, angolo del busto,
+// velocità relative alla cabina e ritardo della torsione rispetto ai passi.
+// A valle si ripercorrono i gesti a ritroso per posare il paio nell'anta.
+const PRESA_V = [
+  [.39, 1.44, .48, 1.59, 3.90, .62, -.17, .83, -.91, .11],
+  [.48, 1.31, .60, 1.49, 4.12, .56, -.34, .35, .78, -.17],
+  [.35, 1.83, .64, 1.13, 3.87, .37, 4.01, .02, .76, 0],
+  [.56, 1.78, .81, 1.58, 3.86, .74, 3.53, .29, -.66, -.17],
+]
+const PRESA_M = [
+  [.61, 1.62, .64, 1.84, 3.90, .36, -.06, .81, .57, .04],
+  [.48, 1.25, .60, 1.32, 3.97, .57, .75, .57, .09, -.17],
+  [.31, 1.37, .50, 1.36, 3.86, .74, 2.70, .11, -.26, -.17],
+  [.50, 1.83, .70, 1.38, 3.86, .71, 2.71, .01, .42, .26],
 ]
 function marciapiede(valle, passo, x, z) {
   const nodi = [[SOGLIA, z], [4.55, passo], [5.15, passo + .18], [x, passo + (valle ? 1.25 : 2.75)], [x, 10], [x, 30]]
@@ -131,11 +147,55 @@ export function allaPorta(posto, j, valle, t, velocita) {
   const siede = 1 - liscio(0, .54, p), cammina = p * p * (2 - p)
   const dx = SOGLIA - 2.5 - posto.x, dz = -posto.z
   const mira = volta(posto.giro + (valle ? Math.PI : 0), Math.atan2(dx, dz), liscio(.1, .84, p))
-  const giro = volta(mira, fuori, liscio(.6, 1, p))
-  const x = u >= 0 ? punto.x : SOGLIA - dx * (1 - cammina)
-  const lungo = u >= 0 ? punto.z : z + velocita * u - lato * dz * (1 - cammina)
+  const verso = Math.atan2(corsia - SOGLIA, lato * (passo + .2 - z))
+  let giro = u < 0 ? volta(mira, verso, liscio(.6, 1, p)) : volta(verso, fuori, liscio(.86, 1.72, u))
+  let x = u >= 0 ? punto.x : SOGLIA - dx * (1 - cammina)
+  let lungo = u >= 0 ? punto.z : z + velocita * u - lato * dz * (1 - cammina)
+  // Un passo di lato, accanto all'anta. La destra raggiunge gli sci
+  // quando il corpo è quasi fermo rispetto alla cabina.
+  const anta = j < 2 ? 1 : -1
+  const [inizio, fine, richiamo, liberi, riga, laterale, svolta, vaX, vaZ, rit] = (valle ? PRESA_V : PRESA_M)[j]
+  const dopo = Math.max(0, u - inizio)
+  const k = liscio(0, inizio, u) * (1 - liscio(richiamo, liberi, u))
+  x += k * (riga + dopo * vaX - x)
+  lungo += k * (z + velocita * u + lato * anta * (laterale + dopo * vaZ) - lungo)
+  const kg = liscio(0, inizio, u) * (1 - liscio(richiamo + rit, liberi, u))
+  giro += (svolta + (valle && j < 2 ? Math.PI * 2 : 0) - giro - (valle ? Math.PI : 0)) * kg
   const strada = lato * (d - Math.hypot(dx, dz) * (1 - cammina))
   // La soletta in cemento è larga 90 cm e termina a z=5,7.
   const su = .02 + .18 * liscio(3.85, 4.15, x) * liscio(5.25, 4.98, x) * liscio(5.85, 5.55, lungo)
-  return { x: lato * x, z: lungo, strada, su, giro, siede, aBordo: liscio(3.99, SOGLIA, x), sci: d > .59 }
+  const trasporto = liscio(inizio, fine, u)
+  return { x: lato * x, z: lungo, strada, su, giro, siede, aBordo: liscio(3.99, SOGLIA, x), trasporto, presa: liscio(.02, inizio, u), sci: trasporto === 1 }
+}
+
+// Il carico prende e lascia il sedile in circa mezzo metro. Lo strappo della
+// morsa e il vento restano quelli del veicolo, anche con la cabina vuota.
+export function caricoSedile(imp, s) {
+  const cabina = imp.tipo === 'cabinovia'
+  const inizio = cabina ? -.2 : imbarco(imp.corsa), fine = cabina ? imp.L - 1.2 : sbarco(imp)
+  return liscio(0, .54, Math.min(s - inizio, fine - s))
+}
+
+// Prima del cambio di maglia la persona segue la rotazione della pendola
+// in coordinate del mondo, attorno al perno sulla fune. La traiettoria a
+// terra dà già la direzione, quindi si esclude la curva attorno alla puleggia.
+const su = new Vector3(0, 1, 0), rotazione = new Quaternion()
+export class Pendola {
+  constructor() {
+    this.matrice = new Matrix4()
+    this.perno = new Vector3()
+    this.giro = new Quaternion()
+  }
+  leggi(matrice, yaw, t) {
+    this.t = t
+    this.matrice.copy(matrice)
+    this.perno.setFromMatrixPosition(matrice)
+    this.giro.setFromRotationMatrix(matrice).multiply(rotazione.setFromAxisAngle(su, -yaw))
+  }
+  applica(t, p, q, peso) {
+    if (t !== this.t || peso <= 0) return
+    rotazione.identity().slerp(this.giro, peso)
+    p.sub(this.perno).applyQuaternion(rotazione).add(this.perno)
+    q.premultiply(rotazione)
+  }
 }
