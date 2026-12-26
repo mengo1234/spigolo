@@ -27,3 +27,10 @@ A chi cuce capi suoi: `cuciCapo(B, pezzo, nome, scala)` è un generatore; un cap
 - Corretto un errore mio: con le ferite attive il materiale della gente non si compilava più (un dato dichiarato due volte).
 - Barbe, chiome e capi si preparano a fettine: gli sciatori vicini appaiono presto come prima.
 **Difetti piccoli:** scarponi Brace con scarpetta grigia e linguetta chiara. Tavola in seggiovia: già a posto (`sedile`: al massimo 1 cm nello schienale). Le tavole di chi scia hanno già tutte il loro disegno.
+
+**Capelli, barbe e trecce nuovi anche ai personaggi della storia** (26/12, finito). Toni, Greta, Volpe, Sepp, Cardamone, Milo, Fumagalli, Rudi, Jonas, Marta e i passanti usano le stesse ciocche della gente in pista (`pelame` in `src/corpo-attore.js`). Chi aggiunge un personaggio può scegliere in `personaggi.js` con `pelo: { chioma, barba, seme }`; senza, si ricava da barba, treccia e casco che ha già. Foglio: `prove/fogli/persone-storia.jpg`.
+
+**Sciatori con una testa** (26/12, finito). `src/cervello.js`: dieci caratteri (tranquillo, prudente, imbranato, curioso, testardo, esperto, garista, velocista, giocoliere, bimbo), ognuno col suo passo, le sue curve, i suoi riflessi. Prevedono dove sarete tu e loro: si scansano, frenano, ti avvisano da che parte passano, salutano, ti rincorrono se li superi, si fermano se sei a terra. L'imbranato sbaglia lato e ogni tanto cade da solo. Fra loro si evitano. `src/stile-pista.js`: portamento e gesti diversi per ognuno, da vicino.
+- Per tutti: `n.indole = 'velocista'` impone il carattere a uno sciatore; `gente.mente.fa(n, 'saluta')` gli fa fare un gesto (saluta, indicaS, indicaD, alt, pollice, pugno, esulta, sbraccia, afferra); `d.caduta` va passato a `gente.passo` (già fatto in `avventura.js`).
+- Prove: `node prove/schiva.mjs` (gli vai addosso), `node prove/sciatori.mjs` (pista affollata), `node prove/stili.mjs` (foto).
+- A neve: in `gente-pista.js`, quando chiami `scie().segna`, metti `aria: !n.g.visible || n.alto > 0` (ora qualcuno salta). Chi cade da solo passa da `Cervello.cade`: se vuoi le tue cadute diverse anche lì, aggiungi `n.cade = this.G.comeCade(...)`.

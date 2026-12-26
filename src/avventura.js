@@ -112,7 +112,7 @@ const traguardo = (gare, g) => { const oro = (gare.vinte[g.nome] ?? 0) >= 2; ret
 /** Un passo di incontri. `A` sono le cose che il gioco sa fare: avviso, voce, suono, record, salva. */
 export function incontri(S, dt, A) {
   const d = S.d, x = S.giro ? d.x : centro(d.s) + d.x, z = S.giro ? d.z : -d.s
-  const n = S.gente?.passo(dt, { x, z, y: d.y, rotta: d.rotta, v: d.v, a: d.aria })
+  const n = S.gente?.passo(dt, { x, z, y: d.y, rotta: d.rotta, v: d.v, a: d.aria, caduta: !!d.caduta })
   if (n && !d.caduta && !(d.immune > 0)) {
     const lato = Math.random() < 0.5 ? -1 : 1
     S.gente.butta(n, -lato, x, z); A.suono.botta(); S.R?.extra?.vivi?.H.urtato(n)

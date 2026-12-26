@@ -5,6 +5,7 @@ import { qualita } from './qualita.js'
 import * as THREE from 'three'
 import { folla, CADUTA_ALTRI, FERMO } from './folla.js'
 import { CorpiPista } from './corpi-pista.js'
+import { Cervello, CARATTERI, carattereDi } from './cervello.js'
 
 const PROTESTE = ['Ehi! Ma guarda dove vai!', 'Sei matto?! Vai piano!', 'Ero davanti io: la precedenza è mia!', 'Ma dai, il mio ginocchio!', 'La pista è larga, eh!', 'Al rifugio offri tu, capito?']
 const PROTESTE_BIMBI = ['Maestrooo!', 'Uffa, mi ero quasi alzato!', 'Lo dico alla mamma!']
@@ -40,12 +41,14 @@ export function dice(n, testo, secondi = 3, alto = 2.35) {
   n.fum.material = f.material; n.fum.position.y = alto; n.fum.visible = true; n.parla = secondi
 }
 
+M.protestaB = 10 // l'altro braccio alzato
 export class AltriSciatori {
   /** percorsi: [{ p: s => [x, z], lunga, w }] in discesa.
    *  soste (solo nel mondo aperto): { vicina(x, z), libero(x, z), evita: [[x, z, r]] } — dove ci si può fermare. */
   constructor({ scena, altezza, percorsi, quanti = 12, soste = null, persone = undefined }) {
     Object.assign(this, { scena, altezza, percorsi, quanti, soste, lista: [], posti: [], gruppi: [], pronti: false, t: 0, attesaGruppi: 0 })
     this.campioni = []; this.corpi = new CorpiPista({ persone }) // da vicino la gente ha un corpo vero
+    this.mente = new Cervello(this, dice) // chi vede, chi sente, chi decide: src/cervello.js
     percorsi.forEach((q, i) => { for (let s = 0; s < q.lunga - 20; s += 14) { const [x, z] = q.p(s); this.campioni.push([x, z, i, s]) } })
     folla().then((F) => F.muoviti().then(async () => {
       if (this.chiusa) return
@@ -179,9 +182,7 @@ export class AltriSciatori {
 
   livello(n) {
     if (n.ruolo === 'maestro') return 1
-    if (n.bimbo || n.ruolo === 'allievo') return 0
-    const c = Math.random()
-    return c < 0.22 ? 0 : c < 0.72 ? 1 : 2
+    return CARATTERI[carattereDi(n)].liv // ognuno scia sempre come sa
   }
 
   /** Il carattere di chi scia: velocità, ampiezza e ritmo delle curve. */
@@ -192,6 +193,7 @@ export class AltriSciatori {
     const amp = P.w * (liv === 0 ? fra(0.2, 0.3) : liv === 1 ? fra(0.13, 0.23) : fra(0.09, 0.17))
     const onda = liv === 0 ? fra(34, 48) : liv === 1 ? fra(24, 36) : fra(20, 30)
     Object.assign(n, { vivo: true, stato: 'scia', fermo: false, q: P, qi: q, s, liv, v, amp, onda, fase: Math.random() * 6.28, giu: 0, protesta: 0, t: 0, visto: null, basso: liv === 2 ? 0.55 : liv === 1 && n.i % 3 === 0 ? 0.3 : 0 })
+    const C = CARATTERI[carattereDi(n)]; this.mente.sveglia(n); if (C.liv === liv) Object.assign(n, { v: fra(...C.v), amp: Math.min(P.w * 0.32, amp * C.ampia), onda: onda * C.corta, basso: n.tipo === 'velocista' ? 0.95 : n.basso })
     if (n.ruolo === 'maestro') Object.assign(n, { v: 3.3, amp: P.w * 0.24, onda: 34, basso: 0 })
     n.di = n.v
     n.corpo.scale.x = 1; if (n.fum) n.fum.visible = false
@@ -291,7 +293,7 @@ export class AltriSciatori {
   passo(dt, d) {
     if (!this.pronti) return null
     let colpito = null; const primo = !this.nati
-    this.t += dt
+    this.t += dt; this.mente.passo(dt)
     this.turni(dt, d)
     if (this.fermiPronti) this.scuola(d, !this.hoScuola)
     for (const n of this.lista) {
@@ -303,7 +305,7 @@ export class AltriSciatori {
       else if (n.stato === 'fermo' || n.stato === 'parte') this.sta(n, dt, d, dist)
       else this.scia(n, dt, d, dist)
       if (!n.vivo) continue
-      n.g.visible = dist < 260 * qualita.ora.gente
+      n.g.visible = dist < 260 * qualita.ora.gente; if (n.alto && !n.giu) n.g.position.y += n.alto
       // l'ombra solo a chi è vicino: lontano non si vede e costa
       const ombra = dist < 45
       if (n.ombra !== ombra) { n.ombra = ombra; for (const o of n.maglie) o.castShadow = ombra }
@@ -373,19 +375,21 @@ export class AltriSciatori {
       Object.assign(n, { amp: m.amp, onda: m.onda, fase: m.fase + 0.22 * Math.sin(n.i * 2.3 + this.t * 0.4) })
       cede = m.giu ? 0 : Math.max(0, Math.min(5, m.vc + (m.s - n.dietro - n.s) * 0.8))
     }
-    // se sei fermo davanti a loro provano a passarti di fianco
-    const avanti = dx * tx + dz * tz, fianco = dx * tz - dz * tx, lat = this.lat(n, n.s)
-    if (avanti > 0 && avanti < 9 && Math.abs(fianco) < 2.2 && (d.v ?? 0) < n.vc) n.scarto += (fianco > 0 ? -1 : 1) * dt * 3.5
-    else n.scarto *= 1 - Math.min(1, dt * 0.6)
+    // ognuno guarda, prevede e decide a modo suo: si scansa, frena, sorpassa, saluta, o si impappina
+    n.x = x; n.z = z; n.yaw ??= Math.atan2(tx, tz); const T = this.mente.pensa(n, dt, d, dist, tx, tz, this.lat(n, n.s), cede)
+    if (!T) return // è caduto da solo
+    cede = T.cede; plow = Math.max(plow, T.plow)
     if (n.di !== n.v) { n.di = n.v; n.vc = n.v } // chi gli cambia il passo da fuori (le prove delle palle di neve) lo vede subito
     n.vc += (cede - n.vc) * Math.min(1, dt * (cede < n.vc ? 2.4 : 0.9))
     n.s += n.vc * dt
     n.vero = n.vc
     const [bx, bz] = this.dove(n, n.s + 1.2)
-    let yaw = Math.atan2(bx - x, bz - z)
+    let yaw = Math.atan2(bx - x, bz - z) + T.devia + n.gira
+    if (n.daYaw != null) { n.resto = verso(yaw, n.daYaw); n.daYaw = null }
+    if (n.resto) { yaw += n.resto; n.resto *= 1 - Math.min(1, dt * 2.5); if (Math.abs(n.resto) < 0.01) n.resto = 0 }
     // la curva va con la curvatura della traiettoria (il seno): piena all'apice, piatta al cambio di spigolo
     const fase = n.s * 6.283 / n.onda + n.fase, forza = Math.min(1, n.amp * 6.283 / n.onda * n.v * [0.16, 0.2, 0.24][n.liv]) * (1 - n.blend * 0.8)
-    const curva = Math.sin(fase) * forza
+    const curva = Math.max(-1.1, Math.min(1.1, Math.sin(fase) * forza * Math.min(1, n.vc / 3) + T.curva))
     if (meta && n.liv > 0 && !n.tavola) { // l'arresto: sci di traverso, lamine nella neve, piegati indietro
       const p = n.posto, alCentro = Math.atan2(-p.tz * p.lato, p.tx * p.lato)
       yaw += verso(yaw, alCentro) * meta * 0.92
@@ -411,6 +415,10 @@ export class AltriSciatori {
         const f = fase + 0.4
         punta = Math.max(0, 1 - Math.abs(Math.sin(f)) / 0.45) * Math.sign(Math.cos(f)) * resta * Math.min(1, forza * 2)
       }
+      if (n.spinta && !n.tavola) { const g = Math.sin(this.t * 7 + n.i); altro.condD = Math.max(altro.condD ?? 0, g * 0.5 * n.spinta); altro.condS = Math.max(altro.condS ?? 0, -g * 0.5 * n.spinta); uovo *= 1 - n.spinta } // a passo di pattinaggio, per prendere velocità
+      if (n.aiuta > 0 && n.vc < 2 && n.liv > 0) altro.frenaD = Math.max(0, 1 - n.vc / 2)
+      if (n.molla) uovo = Math.max(uovo, n.molla)
+      if (n.gesto && !n.corpoVero && n.gesto.nome !== 'afferra') { const a = 0.5 + 0.5 * Math.sin(this.t * 9), g = 0.7 * Math.min(1, n.gesto.t * 5, Math.max(0, n.gesto.dura - n.gesto.t) * 4); altro.protesta = g * a; altro.protestaB = g * (1 - a) } // da lontano il braccio alzato è quello della figura leggera
       if (meta) { const p = n.posto; altro[p.lato > 0 ? 'frenaD' : 'frenaS'] = meta; uovo = 0; punta = 0; plow = n.liv === 0 ? plow : 0 }
       this.muovi(n, c, punta, plow, uovo, altro)
     }
@@ -426,11 +434,11 @@ export class AltriSciatori {
     if (n.giu < 2.6) yaw += n.lato * Math.PI * 2 * (1 - (1 - Math.min(1, n.giu / 1.25)) ** 2.2) // e gira su se stesso
     else if (n.giu < 8.5) { // di nuovo in piedi: ti guarda e protesta
       const a = Math.atan2(d.x - x, d.z - z); yaw += verso(yaw, a) * liscio(2.6, 3.1, n.giu)
-      if (!n.protesta && n.giu > 2.8) { n.protesta = 1; const testo = uno(n.bimbo || n.ruolo === 'allievo' ? PROTESTE_BIMBI : PROTESTE); dice(n, testo, 5.4); this.detto = testo }
+      if (!n.protesta && n.giu > 2.8) { n.protesta = 1; const testo = n.daSolo ?? uno(n.bimbo || n.ruolo === 'allievo' ? PROTESTE_BIMBI : PROTESTE); dice(n, testo, n.daSolo ? 3 : 5.4); if (!n.daSolo) this.detto = testo }
     } else {
-      n.giu = 0; n.protesta = 0; n.corpo.scale.x = 1; if (n.fum) n.fum.visible = false; n.tregua = 3
+      n.giu = 0; n.protesta = 0; n.daSolo = null; n.vs = 0; n.vc = Math.min(n.vc ?? 0, 1.5); n.corpo.scale.x = 1; if (n.fum) n.fum.visible = false; n.tregua = 3
       if (n.prima) { this.fermati(n, x, z, n.yawGiu, n.prima); n.prima = null }
-      else if (n.stato === 'scia') { const [ax, az, tx, tz] = this.dove(n, n.s); n.scarto += (x - ax) * tz - (z - az) * tx } // riparte da dove è finito
+      else if (n.stato === 'scia') { n.blend = 0; const [ax, az, tx, tz] = this.dove(n, n.s); n.scarto += (x - ax) * tz - (z - az) * tx; n.daYaw = n.yaw } // riparte da dove è finito, girandosi con calma
       return
     }
     this.posa(n, x, z, yaw, 0.03)
@@ -439,7 +447,7 @@ export class AltriSciatori {
 
   /** Cade a un paio di metri da te, così poi non ti resta addosso. */
   butta(n, lato, x, z) {
-    n.azione = null
+    n.azione = null; Object.assign(n, { daSolo: null, gesto: null, salto: null, alto: 0, gira: 0, molla: 0, vs: 0, as: 0, aiuta: 0 })
     const dx = n.x - x, dz = n.z - z, l = Math.hypot(dx, dz) || 1
     const fermo = n.stato === 'fermo' || n.stato === 'parte', yaw = n.yaw ?? 0, v = fermo ? 0.6 : (n.vc ?? n.v) * 0.5
     n.prima = fermo ? n.fai : null
