@@ -327,7 +327,7 @@ float altezza_(vec3 d,float tipo){
           outgoingLight+=diffuseColor.rgb*(.1+.22*max(0.,dot(normal,normalize(vViewPosition))));
           #include <opaque_fragment>`)
     }
-    const dopo = m.onBeforeCompile, ferite = m.userData.sangue = nuoveFerite(); m.userData.viso = true; m.onBeforeCompile = (q) => { dopo(q); insanguinabile(q, ferite, 'vB') } // il naso che sanguina: src/male-scena.js
+    const dopo = m.onBeforeCompile, ferite = m.userData.sangue = nuoveFerite(); m.userData.viso = m.name === 'testa'; m.onBeforeCompile = (q) => { dopo(q); insanguinabile(q, ferite, 'vB') } // il naso che sanguina: src/male-scena.js
     m.customProgramCacheKey = () => 'testa'
   }
 
