@@ -3,12 +3,14 @@ import puppeteer from 'puppeteer-core'
 import { writeFileSync } from 'node:fs'
 const [, , file = 'prove/uscite/braccia.jpg', quali] = process.argv, PORTA = process.env.PORTA ?? 5410
 const POSE = {
-  'mani in alto': { braccia: { sopraS: [-0.82, 0.5, 0.12], sopraD: [0.82, 0.5, 0.12], sottoS: [0.06, 0.99, 0.08], sottoD: [-0.06, 0.99, 0.08] }, alto: 1.62, mani: ['tesa', 'tesa'], pollice: [{ verso: [1, 0, 0], cade: 1 }, { verso: [-1, 0, 0], cade: 1 }] },
-  manette: { braccia: { sopraS: [-0.26, -0.84, -0.48], sopraD: [0.26, -0.84, -0.48], sottoS: [0.74, -0.6, -0.31], sottoD: [-0.74, -0.6, -0.31] }, busto: 22, alto: 1.25, mani: ['sciolta', 'sciolta'], pollice: [{ verso: [0, 1, 0.25], cade: 1 }, { verso: [0, 1, 0.25], cade: 1 }] },
+  'mani in alto': { braccia: { sopraS: [-0.78, -0.4, 0.42], sopraD: [0.76, -0.46, 0.45], sottoS: [-0.24, 0.94, 0.2], sottoD: [0.2, 0.94, 0.26] }, alto: 1.5, mani: ['tesa', 'tesa'], pollice: [{ verso: [1, 0, 0.25], cade: 1 }, { verso: [-1, 0, 0.25], cade: 1 }] },
+  'tese in su': { braccia: { sopraS: [-0.82, 0.5, 0.12], sopraD: [0.82, 0.5, 0.12], sottoS: [0.06, 0.99, 0.08], sottoD: [-0.06, 0.99, 0.08] }, alto: 1.62, mani: ['tesa', 'tesa'], pollice: [{ verso: [1, 0, 0], cade: 1 }, { verso: [-1, 0, 0], cade: 1 }] },
+  manette: { manette: 1, braccia: { sopraS: [-0.26, -0.84, -0.48], sopraD: [0.26, -0.84, -0.48], sottoS: [0.74, -0.6, -0.31], sottoD: [-0.74, -0.6, -0.31] }, busto: 22, alto: 1.25, mani: ['sciolta', 'sciolta'], pollice: [{ verso: [0, 1, 0.25], cade: 1 }, { verso: [0, 1, 0.25], cade: 1 }] },
   'di lato': { braccia: { sopraS: [-1, 0, 0], sopraD: [1, 0, 0], sottoS: [-1, 0.05, 0.05], sottoD: [1, 0.05, 0.05] } },
   avanti: { braccia: { sopraS: [-0.15, 0, 1], sopraD: [0.15, 0, 1], sottoS: [0, 0.1, 1], sottoD: [0, 0.1, 1] } },
   sci: { braccia: { sopraS: [-0.52, -0.74, 0.42], sottoS: [-0.12, -0.2, 0.97], sopraD: [0.52, -0.74, 0.42], sottoD: [0.12, -0.2, 0.97] }, busto: 28, piega: 45, alto: 1.2 },
 }
+if (process.env.ALTO) for (const q of Object.values(POSE)) q.alto = +process.env.ALTO
 if (process.env.MANI) for (const q of Object.values(POSE)) q.mira = +process.env.MANI
 const solo = quali?.split(','), pose = Object.fromEntries(Object.entries(POSE).filter(([k]) => !solo || solo.includes(k)))
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 240000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--no-sandbox'] })

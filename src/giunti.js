@@ -37,12 +37,12 @@ float rilievo(vec3 p,int i,out vec3 n){
   vec3 a=uSnodi[i*3], c=uSnodi[i*3+1], b=uSnodi[i*3+2], k=normalize(c-a), h=normalize(b-c); float t=dot(p-a,k), u=dot(p-c,h), q=smoothstep(-.035,.035,u); // metri, dalla spalla e dal gomito
   vec3 r=mix(p-a-k*t,p-c-h*u,q); float l=length(r); n=r/max(l,1e-4); float fuori=smoothstep(-.35,.8,n.y), g=i==0?uGom.x:uGom.y, al=i==0?uAlza.x:uAlza.y;
   vec3 dentro=normalize(h-k*dot(h,k)); float inc=dot(n,dentro), giro=atan(n.z,n.y), s=t<.285?t-.285:u, seme=float(i)*2.3; // inc: 1 nell'incavo del gomito, −1 sulla punta
-  float su=.0185*gob_(t-.068,.055)*fuori-.0050*gob_(t+.004,.016)-.0080*gob_(t-.160,.036)*fuori+.0050*gob_(t-.175,.055)*(1.-fuori)-.0035*gob_(t-.265,.03);
+  float su=.0185*(1.-.9*smoothstep(.45,.8,al))*gob_(t-.068,.055)*fuori-.0050*gob_(t+.004,.016)-.0060*gob_(t-.150,.036)*fuori+.0050*gob_(t-.175,.055)*(1.-fuori)-.0035*gob_(t-.265,.03);
   float giu=.0080*gob_(u-.065,.050)-.0130*smoothstep(.10,.235,u), d=mix(su,giu,q), forma=d;
   float storta=.9*sin(giro*2.+seme)+.5*sin(giro*3.-seme*1.7);
   d+=g*.0085*cos(s*175.+storta*.6)*gob_(s,.055)*smoothstep(-.25,.75,inc);                              // l'incavo a fisarmonica
   d+=g*.0050*sin(s*96.+abs(inc)*4.+storta)*gob_(s,.10)*(1.-abs(inc));                                   // i fianchi, a ventaglio
-  d+=.0042*sin(t*62.+giro*1.6+storta*1.3)*smoothstep(.09,.15,t)*(1.-smoothstep(.0,.05,u)*.4);           // la stoffa molle lungo il braccio
+  d+=(1.-.95*gob_(t-.205,.05)*fuori)*.0042*sin(t*62.+giro*1.6+storta*1.3)*smoothstep(.09,.15,t)*(1.-smoothstep(.0,.05,u)*.4);           // la stoffa molle lungo il braccio
   d+=.0062*(.45+.55*sin(u*190.+storta*.8))*gob_(u-.172,.040);                                            // appoggiata sul guanto
   d+=al*.0050*sin(t*120.+storta)*gob_(t-.01,.06)*fuori+(1.-al)*.0050*sin(t*88.+giro*2.2+storta)*gob_(t-.10,.05); // spalla: su si arriccia, giù cade
   ril_=d-forma; return d; }
@@ -57,16 +57,23 @@ for(int i=0;i<4;i++){
   vec3 a=uSnodi[i*3], c=uSnodi[i*3+1], b=uSnodi[i*3+2], p=(bindMatrix*vec4(riposo_,1.)).xyz; mat4 A=getBoneMatrix(uQuali[i].x);
   if(i<2){ vec3 x,p0=p; float g=torce(p,i,x), ws=clamp(wa+wb,0.,1.), ks=smoothstep(.01,.16,ws)*mix(1.-smoothstep(.07,.16,length(p0-uSnodi[i*3])),1.,smoothstep(.35,.85,ws)); // lontano dal perno la stoffa resta al busto
      if(abs(g)>.001){ vec3 t=a+attorno(p-a,x,g); transformed+=mat3(bindMatrixInverse)*(mat3(A)*(t-p))*wa; p=t; } // solo la parte di stoffa che segue il braccio
-    if(ks>.001&&ws<.999){ // la spalla: mediando clavicola e braccio la manica alzata si strozzava; così gira attorno al suo perno e resta piena
+    if(ws<.999){ // la spalla: mediando clavicola e braccio la manica alzata si strozzava; così gira attorno al suo perno e resta piena
       mat4 C=getBoneMatrix(i==0?uClav.x:uClav.y); float sc=length(C[0].xyz), sa=length(A[0].xyz);
       vec4 qc=qDa(mat3(C[0].xyz,C[1].xyz,C[2].xyz)/sc), qo=qPer(qDa(mat3(A[0].xyz,A[1].xyz,A[2].xyz)/sa),vec4(x*sin(g*.5),cos(g*.5))); if(dot(qc,qo)<0.) qo=-qo;
-      float wo=mix(ws,smoothstep(.05,.95,ws),.55); vec3 m=mix((C*vec4(a,1.)).xyz,(A*vec4(a,1.)).xyz,wo);
-      transformed=mix(transformed,(bindMatrixInverse*vec4(m+qGira(normalize(mix(qc,qo,wo)),p0-a)*sa,1.)).xyz,ks);
-      // alzando il braccio: il fianco resta al busto (se no la stoffa tira una vela dalla vita al gomito) e sopra il perno esce il tondo della spalla
+      if(ks>.001){ float wo=mix(ws,smoothstep(.05,.95,ws),.55); vec3 m=mix((C*vec4(a,1.)).xyz,(A*vec4(a,1.)).xyz,wo);
+        transformed=mix(transformed,(bindMatrixInverse*vec4(m+qGira(normalize(mix(qc,qo,wo)),p0-a)*sa,1.)).xyz,ks); }
       vec3 r0=p0-a; float t0=dot(r0,x); r0-=x*t0; float d0=length(r0), su0=clamp(length(qGira(qc,x)-qGira(qo,x))*.8,0.,1.);
-      float fianco=smoothstep(.085,.155,d0)*smoothstep(.02,-.10,r0.y)*smoothstep(.12,.6,su0)*step(ws,.98);
-      if(fianco>.001) transformed=mix(transformed,(bindMatrixInverse*vec4((C*vec4(a,1.)).xyz+qGira(qc,p0-a)*sc,1.)).xyz,fianco*.62);
-      float colmo=exp(-pow((t0-.045)/.065,2.))*smoothstep(-.2,.75,r0.y/max(d0,1e-4))*smoothstep(.02,.05,d0)*su0*(1.-fianco);
+      // alzando il braccio il fianco resta al petto, con le sole ossa del busto: se no la stoffa tira una vela dalla vita al gomito
+      float fianco=smoothstep(.054,.104,d0)*(1.-smoothstep(-.055,-.005,r0.y))*(1.-smoothstep(.17,.23,t0)*smoothstep(.25,.6,ws))*smoothstep(.12,.6,su0);
+      if(fianco>.001){ vec4 fermo=vec4(0.); float peso=0., cl=i==0?uClav.x:uClav.y; for(int j=0;j<4;j++){ float o=skinIndex[j], z=skinWeight[j]; if(z>0.&&abs(o-uQuali[i].x)>.5&&abs(o-uQuali[i].y)>.5&&abs(o-cl)>.5){ fermo+=getBoneMatrix(o)*vec4(p0,1.)*z; peso+=z; } }
+        transformed=mix(transformed,(bindMatrixInverse*vec4(peso>.02?fermo.xyz/peso:(C*vec4(a,1.)).xyz+qGira(qc,p0-a)*sc,1.)).xyz,fianco); }
+      // fra collo e manica clavicola e braccio alzato fanno un angolo, e lì la stoffa cadeva in una conca. La spalla vera è piena (trapezio e
+      // deltoide si accorciano): al posto dell'angolo si segue la curva che lo smussa, solo dal lato dove si chiude.
+      vec3 Pj=(A*vec4(a,1.)).xyz, Pn=(C*vec4(a-vec3(i==0?.135:-.135,-.022,0.),1.)).xyz, Po=(A*vec4(a+x*.135,1.)).xyz, conca=Pn+Po-2.*Pj;
+      float cl_=length(conca), uu=clamp(t0<0.?.5+t0/.27:.5+t0/.27,0.,1.); uu=min(uu,1.-uu); vec3 ora=normalize((bindMatrix*vec4(transformed,1.)).xyz-mix(Pj,mix(Pn,Po,step(0.,t0)),1.-2.*uu)+vec3(1e-5));
+      float alto_=smoothstep(-.35,.5,dot(ora,conca/max(cl_,1e-4)))*su0*(1.-fianco);
+      transformed+=mat3(bindMatrixInverse)*conca*(3.4*uu*uu*alto_);
+      float colmo=exp(-pow((t0-mix(.045,-.02,su0))/.075,2.))*smoothstep(-.2,.75,r0.y/max(d0,1e-4))*smoothstep(.02,.05,d0)*su0*(1.-fianco); // il tondo del deltoide
       transformed+=mat3(bindMatrixInverse)*(qGira(normalize(mix(qc,qo,.5)),r0/max(d0,1e-4))*sa)*colmo*.021; }
   }
   k*=smoothstep(0.,.1,wb/(wa+wb)); if(k<.001) continue; // entra piano: se no la stoffa fa i denti

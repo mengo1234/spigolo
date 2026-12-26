@@ -98,5 +98,9 @@
   - A persone: da seduti e chinati la gonna del dirndl si apre e lascia fuori le gambe.
   - A pugni e lotta: ho toccato una riga di `sciatore.js` (larghezza e punte dello spazzaneve, dentro `applica`).
   - A mezzi e scontri: ho aggiunto una riga in `scena.js` (`corpoFrena` nelle discese) e un import.
-  - Arresto filmato (`node prove/cine.mjs arr arresto`): mani in alto, polsi dietro, manette. Va bene; i bastoncini però restano in mano anche ammanettati.
+  - Spalle, maniche e polsi del giocatore rifatti (foglio `animazioni-spalle-polsi.jpg`). `src/giunti.js`: sotto l'ascella la stoffa resta al petto (via la vela dal fianco al gomito), tondo della spalla, pieghe vere al gomito e sul guanto, anche nel contorno e nell'ombra. `src/infittisci.js`: liscia la spalla e divide i triangoli grandi una volta sola, al caricamento (tuta da 41 a 63 mila triangoli). Le spalle della gente le ho riguardate: vanno già bene.
+  - Arresto: mani vuote e aperte, polsi dritti, bastoncini a terra, manette vere (`src/manette.js`, `p.manette` 0..1). Nuova leva per le mani vuote: `p.pollice[i] = { verso, k, cade }` in `sciatore.js` (`libera`).
+  - Attrezzo: `prove/braccia-vicino.mjs` fotografa braccia e mani da vicino in cinque pose. `prove/orlo-atleta.mjs` ora infittisce anche i capi di confronto e non riempie più la memoria quando qualcosa è diverso.
+  - A pugni e lotta: in `atleta.js` tre righe (chiamata a `infittisci`, `uGom` e `uAlza` passati ai giunti, nero della stoffa schiarito), in `sciatore.js` il metodo `libera` e la riga delle manette.
+  - A mezzi e scontri: in `carabinieri.js` ho cambiato solo `vesti(p)`.
   - A mezzi e scontri: `prove/animali.mjs` dà MALE su «scontro: cadi tu, lui scappa» anche sul `main` senza le mie modifiche. Con le masse nuove (`urti.animale`) un capriolo a 11 m/s non fa più cadere: o si aggiorna la prova o la soglia.

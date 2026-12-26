@@ -26,7 +26,7 @@ async function tuta() { // la stessa per tutti e due: stesso corpo, colori diver
   g.setIndex(new THREE.BufferAttribute(leggi(Uint16Array, t.indici), 1))
   foderaAtleta(g, pezze?.atleta)
   orloAtleta(g)
-  infittisci(g, { perni: [-1, 1].map((l) => new THREE.Vector3(l * 0.21, 1.428, -0.025)) }) // spalle e maniche tonde anche da vicino
+  infittisci(g) // spalle e maniche tonde anche da vicino
   return { g, ossa: t.ossa, misure: t.misure, rilievo }
 }
 export const atletiPronti = Promise.all(['tu', 'maestro'].map(async (n) => { MODELLI[n] = (await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}atleti/${n}.gltf`)).scene; TUTE[n] = await (TUTE.una ??= tuta()) }))

@@ -12,6 +12,7 @@ import { ManiAddosso, carica as caricaMani, POLSO, PUGNO } from './mani-addosso.
 import { casco, occhiali } from './caschi.js'
 import { Zaino, ZAINI_DI } from './zaini.js'
 import { Attrezzatura, passoRigido } from './attrezzatura.js'
+import { manette } from './manette.js'
 import { SNODO_SCI as SNODO, SUOLA_SCI, PENDE_SCI } from './scarponi.js'
 const R = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const COSCIA = 0.44, TIBIA = 0.43, SUOLA = 0.13, TALLONE = 0.055 // la caviglia sta nel terzo posteriore dello scarpone
@@ -416,7 +417,7 @@ export class Sciatore {
       if (p.pollice?.[i]) this.libera(i, polso, v, p.pollice[i], b) // mano vuota: polso dritto, bastone per terra
       punte.push(b.position.clone().addScaledVector(V(0, -1, 0).applyQuaternion(b.quaternion), LUNGA))
     }
-    this.dita.passo(p.tempo)
+    this.dita.passo(p.tempo); if (p.manette || this.ferri) manette(this, p.manette)
   }
 
   /** La mano lascia il bastone (che resta appeso al polso per il lacciolo) e stringe l'arma. */

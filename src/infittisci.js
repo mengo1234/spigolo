@@ -6,7 +6,8 @@ import { BufferAttribute, Vector3 } from 'three'
 const BRACCIA = new Set([5, 6, 7, 9, 10, 11]) // clavicola, braccio, avambraccio: l'ordine delle ossa di tuta.json
 
 /** g: la geometria della tuta. perni: i centri delle due spalle a riposo; raggio: dove lisciare; lato: il lato più lungo ammesso (m). */
-export function infittisci(g, { perni, raggio = 0.13, lato = 0.0115, giri = 2 } = {}) {
+const SPALLE = [-1, 1].map((l) => new Vector3(l * 0.21, 1.428, -0.025)) // i perni della tuta di tuta.json, a riposo
+export function infittisci(g, { perni = SPALLE, raggio = 0.13, lato = 0.0115, giri = 2 } = {}) {
   const A = Object.fromEntries(Object.entries(g.attributes).map(([n, a]) => [n, { n: a.itemSize, v: Array.from(a.array), T: a.array.constructor, pieno: a.normalized }])); let I = Array.from(g.index.array)
   const P = A.position.v, quanti = () => P.length / 3, chi = [], posti = new Map(), nodo = (i) => { const k = `${Math.round(P[i * 3] * 2e4)},${Math.round(P[i * 3 + 1] * 2e4)},${Math.round(P[i * 3 + 2] * 2e4)}`; let q = posti.get(k); if (q === undefined) posti.set(k, q = posti.size); return q }
   const braccio = (i) => { let s = 0; for (let k = 0; k < 4; k++) if (BRACCIA.has(A.skinIndex.v[i * 4 + k])) s += A.skinWeight.v[i * 4 + k]; return s }
