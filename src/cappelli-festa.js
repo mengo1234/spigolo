@@ -15,11 +15,21 @@ const feltro = () => feltro_ ??= (() => {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
   return new THREE.MeshPhysicalMaterial({ vertexColors: true, side: THREE.DoubleSide, map: t, bumpMap: t, bumpScale: 1.1, roughness: 1, specularIntensity: .12, sheen: .28, sheenRoughness: .6, sheenColor: new THREE.Color('#ffffff') })
 })()
+// Il riflesso bianco della lana su ogni pelo faceva leggere il pelo
+// bruno come fili metallici. Il velluto conserva una luce di bordo più calda.
+let vello_
+const vello = () => vello_ ??= Object.assign(fibra().clone(), {
+  sheen: .23, sheenRoughness: .78, sheenColor: new THREE.Color('#d7c6ae'), specularIntensity: .28,
+})
 let argento_ = null; const argento = () => argento_ ??= new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: .34, metalness: .95 })
 /** Pelo su una superficie p(u, v, e): a ciocche che si aprono, un po' giù per il peso. */
 function manto(peli, n, p, l, w, tinta, giu = .3, sdraia = .9) {
   for (let i = 0; i < n; i++) {
-    const m = i >> 3, u = lim(caso(m, 41) + (caso(i, 42) - .5) * .02, 0, 1), v = lim(caso(m, 43) + (caso(i, 44) - .5) * .03, 0, 1), a = p(u, v, 0), b = p(u, v, .01), g = p(u, v < .97 ? v + .03 : v - .03, 0), s = (v < .97 ? 1 : -1) * sdraia / (Math.hypot(g[0] - a[0], g[1] - a[1], g[2] - a[2]) || 1), d = [0, 1, 2].map((k) => (b[k] - a[k]) * 100 + (g[k] - a[k]) * s * (g[1] > a[1] === s > 0 ? -1 : 1) + (caso(m, 45 + k) - .5) * .9 + (caso(i, 48 + k) - .5) * .35), q = l * (.65 + .6 * caso(m, 51))
+    // A spirale sulla pezza aperta, in piccoli gruppi di tre. Anche a
+    // distanza di dialogo le radici coprono il fondo senza chiazze nude.
+    const m = Math.floor(i / 3), u = lim((m * .618033989 + .5) % 1 + (caso(i, 42) - .5) * .012, 0, 1)
+    const v = lim((m + .5) / Math.ceil(n / 3) + (caso(i, 44) - .5) * .026, 0, 1)
+    const a = p(u, v, 0), b = p(u, v, .01), g = p(u, v < .97 ? v + .03 : v - .03, 0), s = (v < .97 ? 1 : -1) * sdraia / (Math.hypot(g[0] - a[0], g[1] - a[1], g[2] - a[2]) || 1), d = [0, 1, 2].map((k) => (b[k] - a[k]) * 100 + (g[k] - a[k]) * (g[1] > a[1] ? -Math.abs(s) : Math.abs(s)) + (caso(m, 45 + k) - .5) * .9 + (caso(i, 48 + k) - .5) * .35), q = l * (.65 + .6 * caso(m, 51))
     peli.push({ p: a, d, l: q, w, c: per(tinta(u, v, m), .72 + .5 * caso(m, 52)), giu: [0, -giu * q, 0] })
   }
 }
@@ -33,29 +43,47 @@ export function tirolese(G, C, d, seme = 1) {
     const X = x * k, Z = z * k * (1 + .02 * su), piega = .030 * Math.exp(-((X / .024) ** 2)) * sfuma(.10, .045, Math.abs(Z + .004)) * sfuma(0, .5, dentro)
     return [X, y + H * su * (1 - .06 * Math.cos(a)) + .0065 * curva + .010 * dentro ** 2 - piega + .0012 * Math.sin(a * 3 + seme) * su, Z]
   }
-  F.stendi(giri, [44, 24, 10][d], cupola, (u, v) => [u * 9, v * 3], (u, v) => per(base, .62 + .38 * sfuma(.02, .16, v)), { giro: true })
+  F.stendi(giri, [40, 22, 10][d], cupola, (u, v) => [u * 9, v * 3], (u, v) => per(base, .62 + .38 * sfuma(.02, .16, v)), { giro: true })
   // la tesa: due strati e il bordo ripiegato, su dietro e ai lati, giù davanti
   const LARGA = .050, tesa = (u, v, e) => { const a = dove(u), [x, y, z] = piede(a), l = Math.hypot(x, z), w = LARGA * (1 + .10 * Math.cos(a)) * v, c = Math.cos(a), s = Math.abs(Math.sin(a)); return [x + x / l * w, y + e + v * v * (.026 * s ** 2 + .022 * Math.max(0, -c) - .010 * Math.max(0, c)) - .003 * v + .0014 * Math.sin(a * 5 + seme * 2) * v, z + z / l * w] }
-  for (const [e, k] of [[.0016, 1], [-.0016, .6]]) F.stendi(giri, [14, 8, 3][d], (u, v) => tesa(u, v, e), (u, v) => [u * 11, v * 1.1], (u, v) => per(base, k * (.5 + .5 * sfuma(0, .3, v)) * (d === 0 && Math.abs(v - .88) < .035 ? .72 : 1)), { giro: true })
+  for (const [e, k] of [[.0016, 1], [-.0016, .6]]) F.stendi(giri, [14, 7, 3][d], (u, v) => tesa(u, v, e), (u, v) => [u * 11, v * 1.1], (u, v) => per(base, k * (.5 + .5 * sfuma(0, .3, v)) * (d === 0 && Math.abs(v - .88) < .035 ? .72 : 1)), { giro: true })
   if (d < 2) F.tubo(Array.from({ length: giri + 1 }, (_, i) => tesa(i / giri, 1, 0)), .0024, 8, (u, v) => [v * 14, u], () => per(base, .92))
   pezzo(G, F.forma(), feltro())
   // il cordone ritorto e la nappina
   const L = new Pelle(), giriC = [38, 30, 0][d], capi = [sec, sec, ter]
   if (d < 2) capi.forEach((c, k) => L.tubo(Array.from({ length: [260, 130][d] + 1 }, (_, i, n = [260, 130][d]) => { const t = i / n, q = cupola(t, .075, .0035), g = t * PI2 * giriC + k * PI2 / 3; return [q[0] * (1 + .030 * Math.cos(g)), q[1] + .0034 * Math.sin(g), q[2] * (1 + .030 * Math.cos(g))] }), .0032, 6, undefined, (u) => per(c, .7 + .3 * Math.abs(Math.sin(u * PI2)))))
   else L.stendi(giri, 2, (u, v) => cupola(u, .03 + v * .09, .005), undefined, () => sec, { giro: true })
-  pezzo(G, L.forma(), fibra())
+
   // il pennacchio di camoscio e la penna, infilati nel cordone dietro a sinistra
   const lato = seme % 2 ? 1 : -1, u0 = .5 + lato * .36, p0 = cupola(u0, .09, .0085), fuori = [p0[0] * 2.2, 1, p0[2] * 2.2 + .12], q = Math.hypot(...fuori), D = fuori.map((x) => x / q), peli = [], cima = [0, 1, 2].map((k) => p0[k] + D[k] * .026)
-  const A = new Pelle(); A.tubo([p0, [0, 1, 2].map((k) => mis(p0[k], cima[k], .5)), cima], (v) => .0042 + .0022 * v, 10); if (d < 2) pezzo(G, A.forma(), argento())
+  const A = new Pelle(); A.tubo([p0, [0, 1, 2].map((k) => mis(p0[k], cima[k], .5)), cima], (v) => .0042 + .0022 * v, 10); if (d < 2) {
+    // Bordo arrotolato del portapennacchio, due ghiere e un collarino.
+    for (const t of [.11, .26, .91, .98]) {
+      const anello = Array.from({length: 3}, (_, j) => p0.map((x, i) => mis(x, cima[i], t + .025 * (j - 1))))
+      A.tubo(anello, v => .0045 + t * .0022 + .00045 * Math.sin(v * PI), d ? 8 : 16)
+    }
+    pezzo(G, A.forma(), argento())
+  }
   const scuro = lin('#3a2c20'), chiaro = lin('#d9cdb2'), nb = [1100, 240, 60][d]
   for (let i = 0; i < nb; i++) { const g = caso(i, 61) * PI2, r = Math.sqrt(caso(i, 62)) * .62, o = [D[0] + Math.cos(g) * r, D[1] + .15 * r * Math.sin(g * 2), D[2] + Math.sin(g) * r], l = .070 * (1 - .22 * r) * (.86 + .28 * caso(i, 63)), m = Math.hypot(...o), giu = [0, -.012 * r, 0], w = [.0007, .0017, .004][d]; peli.push({ p: cima, d: o, l, w, c: per(scuro, .8 + .8 * caso(i, 64)), giu }); if (d < 2) peli.push({ p: cima.map((x, k) => x + o[k] / m * l * .8 + giu[k] * .64), d: o, l: l * .17, w: w * .9, c: per(chiaro, 1.1), giu: [0, -.006 * r, 0] }) }
   const pd = cupola(u0 - lato * .05, .09, .008), nP = [340, 110, 40][d], strisce = [lin('#e9e2d0'), lin('#4a3a2c')], asse = (t) => [pd[0] + lato * .012 * t, pd[1] + .118 * t, pd[2] + .055 * t * t]
   for (let i = 0; i < nP; i++) { const t = .16 + .84 * (i >> 1) / (nP >> 1), s = i & 1 ? 1 : -1, l = .0165 * Math.sin(Math.min(1, t * 1.02) * PI) ** .5 + .002; peli.push({ p: asse(t), d: [lato * .35 * s, .95, s * .9], l, w: [.0011, .0032, .008][d], c: strisce[Math.floor(t * 8.5) & 1], giu: [0, 0, 0] }) }
-  pezzo(G, pelo(peli), fibra(), d < 2)
+  // Il rachide collega alla corda le barbe, prima sospese sopra la tesa.
+  if (d < 2) {
+    const n = d ? 10 : 20
+    L.tubo(Array.from({ length: n + 1 }, (_, i) => asse(i / n)), v => .00165 - .0014 * v, d ? 5 : 8, undefined, () => strisce[0])
+    L.stendi(4, n, (u, v) => {
+      const t = .19 + .81 * v, s = 2 * u - 1, p = asse(t)
+      const l = .0105 * Math.sqrt(Math.max(0, Math.sin(v * PI)))
+      return [p[0] + lato * l * .35 * s, p[1] + Math.abs(s) * l * .65, p[2] + s * l * .9]
+    }, undefined, (u, v) => per(strisce[Math.floor((.19 + .81 * v) * 8.5) & 1], .75))
+  }
+  pezzo(G, L.forma(), fibra())
+  pezzo(G, pelo(peli), vello(), d < 2)
 }
 
 export function colbacco(G, C, d, seme = 1) {
-  const P = new Pelle(), giri = [128, 64, 28][d], pel = lin(C.base), sopra = lin(C.secondo), scuro = per(pel, .5), dove = (u) => (u - .5) * PI2, peli = [], n = [1.25, .2, 0][d], l = .021, w = [.0010, .0034, 0][d], cotto = (u, v, m) => (caso(m, 71) > .82 ? per(pel, 1.55) : pel), base = d === 2 ? pel : scuro
+  const P = new Pelle(), giri = [128, 64, 28][d], pel = lin(C.base), sopra = lin(C.secondo), scuro = per(pel, .5), dove = (u) => (u - .5) * PI2, peli = [], n = [1.15, .175, 0][d], l = .021, w = [.0010, .0034, 0][d], cotto = (u, v, m) => (caso(m, 71) > .82 ? per(pel, 1.55) : pel), base = d === 2 ? pel : scuro
   // la calotta trapuntata a spicchi
   const cal = (u, v, e = 0) => { const a = dove(u), s = Math.max(.004, v * versoY(a, .045)), sp = Math.abs(((a / PI2 * 6) % 1 + 1) % 1 - .5) * 2; return suTesta(a, s, .013 + .014 * sfuma(1, .3, v) - .003 * Math.exp(-((sp / .10) ** 2)) * sfuma(0, .2, v) + e) }
   P.stendi(giri, [24, 14, 7][d], cal, undefined, (u, v) => per(sopra, .75 + .25 * sfuma(1, .7, v)), { giro: true })
@@ -65,25 +93,62 @@ export function colbacco(G, C, d, seme = 1) {
   const falda = (u, v, e = 0) => { const x = (u - .5) * 2, a = x * .92, r = Math.sqrt(Math.max(0, 1 - Math.abs(x) ** 6)), y = mis(.028 + .006 * x * x, .040 + .062 * r, v); return suTesta(a, versoY(a, y), .0195 + .011 * Math.sin(lim(v, .02, .98) * PI) ** .5 * r + .006 * v + e) }
   P.stendi([36, 20, 10][d], [12, 8, 4][d], falda, undefined, () => base)
   // i paraorecchi, fuori di pelo e dentro foderati, un po' aperti
-  const orecchio = (s) => (u, v, e = 0) => { const x = (u - .5) * 2, k = Math.sqrt(Math.max(0, 1 - Math.max(0, (v - .35) / .65) ** 2.6)), a = s * 1.66 + x * .50 * k, y = orlo(a) + .012 - v * .108, r = suTesta(a, versoY(a, Math.max(-.062, y)), .010 + .012 * v + .010 * Math.sqrt(Math.max(0, 1 - x * x)) + e); return [r[0], y, r[2]] }
-  for (const s of [1, -1]) { const o = orecchio(s); P.stendi([18, 10, 6][d], [18, 10, 5][d], (u, v) => o(u, v), undefined, () => base); P.stendi([18, 10, 6][d], [18, 10, 5][d], (u, v) => o(u, v, -.012 * Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2))), undefined, () => per(sopra, .6)); if (n) manto(peli, 1900 * n, o, l, w, cotto, .55); if (d < 2) { const g = o(.5, 1); P.tubo(Array.from({ length: 12 }, (_, i) => [g[0] + s * .004 * Math.sin(i * .5), g[1] - i * .0085, g[2] - .006 * Math.sin(i * .3)]), .0019, 6, undefined, () => per(sopra, .8)) } }
+  const orecchio = (s) => (u, v, e = 0) => { const x = (u - .5) * 2, k = Math.sqrt(Math.max(0, 1 - Math.max(0, (v - .35) / .65) ** 2.6)), a = s * 1.66 + x * .50 * k, y = orlo(a) + .012 - v * .108, r = suTesta(a, versoY(a, Math.max(-.062, y)), .010 + .012 * v + .010 * k * Math.sqrt(Math.max(0, 1 - x * x)) + e); return [r[0], y, r[2]] }
+  for (const s of [1, -1]) {
+    const o = orecchio(s), nu = [18, 10, 6][d], nv = [18, 10, 5][d]
+    const imbottitura = (u, v) => Math.sqrt(Math.max(0, (1 - (2 * u - 1) ** 2) * (1 - v ** 9)))
+    P.stendi(nu, nv, (u, v) => o(u, v), undefined, () => base)
+    P.stendi(nu, nv, (u, v) => o(u, v, -.012 * imbottitura(u, v)), undefined, () => per(sopra, .68), { rovescia: true })
+    if (n) manto(peli, 1900 * n, o, l, w, cotto, .55)
+    if (d < 2) {
+      // Un solo orlo fra fodera e faccia esterna, poi un laccio di
+      // cuoio a sezione piatta con una piega all’uscita dal passante.
+      const orli = Array.from({ length: 2 * nv + 1 }, (_, i) => o(i < nv ? 0 : 1, 1 - Math.abs(i / nv - 1)))
+      P.tubo(orli, .0025, d ? 4 : 7, undefined, () => per(sopra, .85))
+      const g = o(.5, 1), chiaro = per(sopra, 1.65)
+      const nastro = (u, v) => {
+        const a = u * PI2, t = v * .72 + .52 * s
+        const x = .00135 * Math.cos(a), z = .0046 * Math.sin(a)
+        return [g[0] + s * .004 * Math.sin(v * 5.5) + x * Math.cos(t) + z * Math.sin(t),
+          g[1] - v * .091 + .002, g[2] - .006 * Math.sin(v * 3.3) + z * Math.cos(t) - x * Math.sin(t)]
+      }
+      P.stendi(8, d ? 6 : 12, nastro, undefined, (u, v) => u % .5 === .25 ? chiaro : sopra, { giro: true })
+      P.stendi(8, 1, (u, v) => nastro(u, 1).map((x, i) => mis(x, (nastro(.5, 1)[i] + nastro(0, 1)[i]) / 2, v)), undefined, () => scuro, { giro: true })
+      for (const t of [.11, .84]) P.tubo([nastro(0,t), nastro(0,t + .03), nastro(0,t + .06)], v => .005 + .0006 * Math.sin(v * PI), 8, undefined, () => chiaro)
+    }
+  }
   if (n) { manto(peli, 5200 * n, fascia, l, w, cotto, .5); manto(peli, 2100 * n, falda, l, w, cotto, .35) }
-  pezzo(G, P.forma(), fibra()); if (peli.length) pezzo(G, pelo(peli), fibra(), d === 0)
+  pezzo(G, P.forma(), fibra()); if (peli.length) pezzo(G, pelo(peli), vello(), d === 0)
 }
 
 export function corna(G, C, d, seme = 1) {
   const P = new Pelle(), giri = [128, 64, 28][d], bianco = lin(C.base), nero = lin(C.secondo), rosa = lin(C.terzo), dove = (u) => (u - .5) * PI2, peli = [], n = [1, .18, 0][d]
   const macchia = (a, v) => Math.sin(a * 2.3 + seme) + Math.sin(v * 7 + a * 1.3 + 2) + .5 * Math.sin(a * 5 + v * 3) > .75 ? nero : bianco
   const sacco = (u, v, e = 0) => { const a = dove(u); return suTesta(a, Math.max(.004, v * versoY(a, orlo(a))), .006 + .007 * sfuma(1, .55, v) + .003 * Math.sin(a * 3 + v * 4) * sfuma(1, .7, v) + e) }
-  P.stendi(giri, [30, 18, 8][d], sacco, undefined, (u, v) => per(macchia(dove(u), v), d === 2 ? 1 : .62), { giro: true })
+  P.stendi(giri, [26, 15, 8][d], sacco, undefined, (u, v) => per(macchia(dove(u), v), d === 2 ? 1 : .62), { giro: true })
   P.stendi(giri, [8, 5, 3][d], (u, v) => { const a = dove(u), g = v * PI2; return suTesta(a, versoY(a, orlo(a) + .005 + .006 * Math.cos(g)), .006 + .0042 * Math.sin(g)) }, undefined, () => per(rosa, .8), { giro: true })
   for (const s of [1, -1]) {
     const o = suTesta(s * 1.15, versoY(s * 1.15, .080), .006), pt = Array.from({ length: [22, 14, 7][d] }, (_, i, k = [22, 14, 7][d] - 1) => { const t = i / k; return [o[0] + s * (.075 * Math.sin(t * 1.75)), o[1] - .004 + .085 * t * t + .010 * t, o[2] - .020 * t] }), avorio = lin('#e3d3ac'), punta = lin('#4a3a2a')
     P.tubo(pt, (v) => .0195 * (1 - v) ** .72 + .0008 + (d ? 0 : .0007 * Math.sin(v * 70) * (1 - v)), [18, 12, 7][d], undefined, (u, v) => { const k = sfuma(.62, .95, v), r = .82 + .18 * Math.sin(v * 70) ** 2; return avorio.map((x, i) => mis(x, punta[i], k) * r) })
-    const e0 = suTesta(s * 1.45, versoY(s * 1.45, .048), .008), foglia = (u, v, e = 0) => { const x = (u - .5) * 2, b = .023 * Math.sin(Math.min(1, v * 1.02 + .08) * PI) ** .6, r = e + .006 * (1 - x * x); return [e0[0] + s * .072 * v, e0[1] - .020 * v * v + x * b * .9 + r * .3, e0[2] - r - .006 * v] }
-    P.stendi([12, 8, 4][d], [14, 8, 4][d], (u, v) => foglia(u, v), undefined, () => per(rosa, .85)); P.stendi([12, 8, 4][d], [14, 8, 4][d], (u, v) => { const q = foglia(u, v, -.0065); q[2] += .0095; return q }, undefined, () => per(s > 0 ? nero : bianco, .8))
-    if (n) manto(peli, 900 * n, (u, v, e) => { const q = foglia(u, v, -.0065); q[2] += .0095 + e; q[1] += e * (u - .5); return q }, .009, [.0007, .0024][d], () => (s > 0 ? nero : bianco), .3)
+    const e0 = suTesta(s * 1.45, versoY(s * 1.45, .048), .008), foglia = (u, v, e = 0) => { const x = (u - .5) * 2, b = .023 * Math.sin(Math.min(1, v * .92 + .08) * PI) ** .6, r = e + .006 * (1 - x * x) * (1 - v ** 6); return [e0[0] + s * .072 * v, e0[1] - .020 * v * v + x * b * .9 + r * .3, e0[2] - r - .006 * v] }
+    // La tela maculata e il feltro rosa si riuniscono lungo tutta
+    // la cimosa. Il vecchio spazio fra i lembi era di 16 mm.
+    const retro = (u, v) => {
+      const spessore = .012 * Math.sqrt(Math.max(0, 4 * u * (1 - u) * (1 - v ** 6)))
+      const q = foglia(u, v)
+      q[2] += spessore
+      return q
+    }
+    const nu = [12, 8, 4][d], nv = [14, 8, 4][d], dorso = s > 0 ? nero : bianco
+    P.stendi(nu, nv, (u, v) => foglia(u, v), undefined, (u, v) => per(rosa, .52 + .42 * Math.abs(2 * u - 1)))
+    P.stendi(nu, nv, retro, undefined, () => per(dorso, .82), { rovescia: true })
+    if (d < 2) {
+      const orli = Array.from({ length: 2 * nv + 1 }, (_, i) => foglia(i < nv ? 0 : 1, 1 - Math.abs(i / nv - 1)))
+      P.tubo(orli, v => .0017 + .0013 * Math.abs(2 * v - 1), d ? 4 : 7, undefined, () => dorso)
+      P.tubo(pt.slice(0, 3), v => .020 + .0027 * Math.sin(v * PI), d ? 8 : 16, undefined, () => per(dorso, .74))
+    }
+    if (n) manto(peli, 900 * n, (u, v, e) => { const q = retro(u, v); q[2] += e; q[1] += e * (u - .5); return q }, .009, [.0007, .0024][d], () => dorso)
   }
   if (n) { manto(peli, 11000 * n, sacco, .012, [.0009, .003][d], (u, v) => macchia(dove(u), v), .3, 1.3); const c = sacco(.5, .28); for (let i = 0; i < 500 * n; i++) peli.push({ p: [c[0] + (caso(i, 81) - .5) * .05, c[1] + .002, c[2] + (caso(i, 82) - .5) * .03], d: [(caso(i, 83) - .5) * 1.4, 1, -.5 + (caso(i, 84) - .5)], l: .030 * (.7 + .5 * caso(i, 85)), w: [.0011, .0032][d], c: per(bianco, .8 + .25 * caso(i, 86)), giu: [0, -.018, -.012] }) }
-  pezzo(G, P.forma(), fibra()); if (peli.length) pezzo(G, pelo(peli), fibra(), d === 0)
+  pezzo(G, P.forma(), fibra()); if (peli.length) pezzo(G, pelo(peli), vello(), d === 0)
 }
