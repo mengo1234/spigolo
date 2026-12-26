@@ -380,11 +380,12 @@ float altezza_(vec3 d,float tipo){
       this.osso(s + '_Clavicle', qS); W[s + '_Clavicle'].p = c0
       // La spalla segue il braccio, come quella vera: scende quando pende, sale quando lo alzi (se no la giacca fa la palla).
       const riposo = L[s + '_Forearm'].p.clone().sub(L[s + '_UpperArm'].p).normalize().applyQuaternion(qS)
-      const prima = this.piega(this.posto(s + '_UpperArm', s + '_Clavicle'), J.manine[i], this.lun.om, this.lun.av, J.gomiti[i])
+      const polo = (S) => (J.poli?.[i] ? J.gomiti[i].clone().lerp(S.clone().addScaledVector(J.poli[i], 0.3), J.k) : J.gomiti[i]) // il gomito va dalla parte chiesta, anche se la spalla vera è un po' più in là
+      const S0 = this.posto(s + '_UpperArm', s + '_Clavicle'), prima = this.piega(S0, J.manine[i], this.lun.om, this.lun.av, polo(S0))
       const voluto = prima.mezzo.clone().sub(this.posto(s + '_UpperArm', s + '_Clavicle')).normalize(); if (J.versi?.[i]) voluto.lerp(J.versi[i].sopra, J.versi[i].w).normalize()
       const alzato = voluto.dot(su) - riposo.dot(su), giro = Q().setFromUnitVectors(riposo, voluto)
       this.osso(s + '_Clavicle', Q().slerp(giro, alzato < 0 ? 0.24 : 0.2 + 0.12 * limita(alzato, 0, 1)).multiply(qS)); W[s + '_Clavicle'].p = c0
-      const S = this.posto(s + '_UpperArm', s + '_Clavicle'), b = this.piega(S, J.manine[i], this.lun.om, this.lun.av, J.gomiti[i])
+      const S = this.posto(s + '_UpperArm', s + '_Clavicle'), b = this.piega(S, J.manine[i], this.lun.om, this.lun.av, polo(S))
       // Le braccia tengono gli angoli misurati sulle tue: gomito e polso stanno dove li hai tu, non dove li metterebbe una mira.
       const w = J.versi?.[i]
       if (w) {
@@ -402,7 +403,7 @@ float altezza_(vec3 d,float tipo){
       const pieno = ternaY(om, cb).multiply(R[s + 'om']); this.osso(s + '_UpperArm', pieno)
       // l'osso gira come vuole il gomito; la spalla resta quasi dritta, e in mezzo la manica si torce poco alla volta
       const T = this.snodi.uTorci.value; this.giri ??= [0, 0]; this.giri[i] = torsione(pieno, dritto, L[s + '_Forearm'].p.clone().sub(L[s + '_UpperArm'].p).normalize(), this.giri[i]); T.setComponent(i, this.giri[i] * 0.7); this.osso(s + '_Forearm', qa); this.osso(s + '_Hand', qa); W[s + '_Hand'].p = b.fine
-      this.braccia[i] = { gomito: b.mezzo, polso: b.fine }
+      this.braccia[i] = { spalla: S, gomito: b.mezzo, polso: b.fine }
     }
     this.dentro ??= this.maglia.matrixWorld.clone().invert().multiply(this.gruppo.matrixWorld)
     this.gambe.forEach((g, i) => { this.cosce.value[i * 2].copy(g.anca).applyMatrix4(this.dentro); this.cosce.value[i * 2 + 1].copy(g.ginocchio).applyMatrix4(this.dentro) })

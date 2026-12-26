@@ -54,7 +54,7 @@ class InPista extends Colpito {
     c.giro = Math.atan2(era.elements[8], era.elements[10]); c.x = c.z = 0; c.suolo = (x, z) => this.M.altezza(this.x0 + x, this.z0 + z) - this.y0 + (this.sci ? 0.036 : 0.012); c.y = c.suolo(0, 0); P.avanti() // le ossa sono ancora dove le ha messe chi scia
     L.scena.add(g); g.position.set(this.x0, this.y0, this.z0); g.quaternion.identity(); g.scale.setScalar(1); g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert().multiply(era); this.giro = inv; for (const m of [...(o.sci?.isInstancedMesh ? [o.sci, o.aste] : [o.sci, o.aste].flat()), o.tavola].filter(Boolean)) { m.applyMatrix4(inv); m.updateMatrix() }
     P.x = 0; P.z = 0; P.y = c.y; P.giro = c.giro; P.piega = P.lato = 0; this.R.corpo(); this.R.va('vede', 0.5); n.maglie[0].parent.visible = false
-    this.azione = n.azione = { fa: 'lotta', t: 0, alto: 1.75, w: n.azione?.w, vx: 0, vz: 0, v: 0, pianta: true, senza: true, perso: n.azione?.perso }; n.lotta = this; n.giu = 0; n.parla = 0
+    this.azione = n.azione = { fa: 'lotta', t: 0, alto: 1.75, w: n.azione?.w, vx: 0, vz: 0, v: 0, pianta: true, senza: true, perso: n.azione?.perso }; n.lotta = this; n.giu = 0; n.parla = 0; if (n.fum) n.fum.visible = false
   }
   dentro(x, y, z, o) { o.x = x - this.x0; o.y = y - this.y0; o.z = z - this.z0; return o }
   fuori(o) { o.x += this.x0; o.y += this.y0; o.z += this.z0; return o }
@@ -80,7 +80,7 @@ class InPista extends Colpito {
   dietro() { const c = this.L.scena3.c, e = c.matrixWorld.elements; return (this.n.x - e[12]) * -e[8] + (this.n.z - e[14]) * -e[10] < 0 }
   passo(dt) {
     const n = this.n, c = this.c, o = this.o; if (!this.finito && n.azione !== this.azione) return this.lascia(false) // un'arma, un botto: da qui in poi comanda la paura
-    if (n.parla > 0 && (this.R.morto || !(this.azione.t < this.detto))) n.parla = 0.001 // quello che stava per dire prima, adesso no
+    if (n.parla > 0 && (this.R.morto || !(this.azione.t < this.detto))) { n.parla = 0; if (n.fum) n.fum.visible = false } // quello che stava per dire prima, adesso no
     this.azione.t += dt; if (this.R.passo(dt) || this.morto) return; if (this.finito) return this.lascia(true); o.visto = this.L.gente.corpi.giro
     const x = c.x + this.x0, z = c.z + this.z0; this.L.gente.posa(n, x, z, c.giro, 0.012); if (this.azione.terra) { this.azione.x = x; this.azione.z = z } c.quadro(dt, o.riga); this.cose()
   }
