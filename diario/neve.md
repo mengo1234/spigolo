@@ -33,10 +33,19 @@
   - Conti a fotogramma in fresca: 2,2 ms contro 1,7 senza la neve davanti; in pista uguale. Fogli `prove/fogli/neve-davanti.jpg` e `neve-addosso.jpg`.
 
 ## 26/12 · Cadute e ferite (FATTO)
-- `src/botta.js` fa i conti della botta (velocità contro la neve, in avanti, sci storti, neve, ripido) e `src/caduta.js` ci sceglie sopra 19 cadute: scivolone, spalla, schiena, scorpione, stella, ruzzolone lungo… Rimbalzi, giri contati dai metri, sci e bastoni persi solo se la botta lo vale; gli sci persi restano indietro e poi scivolano fino a te. Con la tavola ruzzola la figura intera (`ruzzolaIntero`).
+- `src/botta.js` fa i conti della botta (velocità contro la neve, in avanti, sci storti, neve, ripido) e `src/caduta.js` ci sceglie sopra 19 cadute: scivolone, spalla, schiena, scorpione, stella, ruzzolone lungo… Rimbalzi, giri contati dai metri, sci e bastoni persi solo se la botta lo vale; gli sci persi restano indietro e poi scivolano fino a te. 
 - `src/male.js` è lo stato di chi gioca (`ferite.js` c'era già: è la macchia sulla stoffa). **Per tutti:** `ferisci(S.d, { dove, quanto, lato, sangue, da })` da `./male.js` o `./ferite.js`; `dove` 'viso' 'spalla' 'schiena' 'ginocchio'…, `quanto` 0..1. Non fa cadere (per quello `cadi()`). Se il sangue lo metti già tu, passa `da`.
 - **A chi fa l'andare a piedi:** `d.male` (testa, busto, braccioS/D, gambaS/D, affanno, 0..1) e `quantoMale(d)` si leggono da fuori; `posaMale(p, d, dt)` ritocca la posa di `sciatore.js` anche a piedi; `soffri(d, dt)` fa passare il tempo e va chiamato una volta sola a quadro (sugli sci lo fa già `scena.js`; `soffri(d, dt, 14)` cura, come al rifugio).
 - `src/male-scena.js`: naso, tuta, gocce e macchia sulla neve, solo botte forti e non sempre; rispetta l'interruttore del sangue. In gara ci si rialza senza male.
 - Righe in file di altri: `scena.js`, `fiato.js`, `sopravvivi.js`, `azione.js`, `atleta.js` (il viso si può macchiare), `ferite.js`, `main.js` (il suono dei rimbalzi). `rialzarsi.js` non toccato.
 - Prova `node prove/cadute.mjs`; foglio `prove/fogli/neve-cadute.jpg`; conti 10,5 microsecondi a fotogramma contro 9,9.
-- Debole: con la tavola le pose restano le due di prima (cambiano ruzzolone, rimbalzi e tempi); zoppicando sugli sci si vede poco; niente gemiti; mai visto su un telefono vero.
+
+## 26/12 · Seconda passata sui punti deboli (FATTO)
+- `src/tavola-cade.js` (nuovo): 14 figure di caduta con la tavola al posto di due (seduti, in ginocchio, faccia nella fresca, scorpione, spalla, stella, ruzzolone lungo…), scelte dagli stessi modi di `caduta.js`, diverse se si cade dalle punte o dai talloni. `ruzzolaTavola` prende il posto di `ruzzolaIntero` (tolto) e tiene il corpo appoggiato alla neve mentre gira.
+- Ferite in piedi più evidenti: sugli sci il piede che fa male si alza, la mano va sulla coscia e il corpo cede a ogni passo (`posaMale`); con la tavola ci pensa `acciacchi` in `tavola-cade.js`.
+- `src/male-suoni.js` (nuovo): fiato mozzato alla botta e respiro affannato finché passa. Solo soffi, nessuna voce.
+- Chi cade mentre è ancora in aria batte (e si fa male) quando tocca, non prima.
+- Con le levette la tavola usa di nuovo le sue braccia, non quelle degli sci (`bracciaTavola` in `tavola-scena.js`).
+- Righe in file di altri: `scena.js`, `main.js` (i due suoni), `tavola-posa.js`, `tavola-riposo.js`, `tavola-scena.js`.
+- Conti per fotogramma nel gioco vero: sano 2,8-3,4 ms, ferito 1,8-3,3, in caduta con sci o tavola 3,1-3,3. Foglio `prove/fogli/neve-tavola-cadute.jpg`; scene `tavolate1`, `tavolate2`, `zoppo`, `zoppotavola` in `prove/atterraggi-scene.js`.
+- Debole: i suoni li ho provati solo a numeri, mai ascoltati; mai visto su un telefono vero.
