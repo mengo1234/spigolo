@@ -319,3 +319,7 @@ A casa: in [ritmo degli impianti](codex-ritmo-impianti.md) il limite delle inqua
 Le [foto WebGL degli scarponi](codex-foto.md) provengono da `prove/scarponi-giocatore-studio.mjs`, prima con il gioco a `beaa8a0`, poi a `789c71b`. Sfondo di studio, prospettiva identica e materiali del gioco. Ho controllato i due livelli con Chrome e SwiftShader. Resta la prova della piega completa coi pantaloni e il riscontro sul Pixel.
 
 A persone: l'intervento diretto in `src/attrezzi-gente.js` riguarda gli attacchi, la rastrelliera e gli stampi. L'innesto per le scarpe delle [sagome di pista](codex-gusci-pista.md) resta separato finché ci sono modifiche in arrivo su `folla.js`.
+
+## Indice delle forme
+
+`strumenti/censimento-3d.mjs` elenca ora anche fibbie, occhielli, livree di gatti e motoslitte, vetri, getto dei cannoni, deformazioni della neve, ghiaccio del lago, tracce, indicatori degli sci lasciati e componenti di chioschi e pieghevoli. Le tabelle delle livree sono lette direttamente dal codice. Verificate le fonti pubbliche e i 214 moduli con costruttori. Restano da scattare e giudicare molte viste. [Indice](codex-3d.md) e `diario/voti-3d.json` mantengono le singole valutazioni, comprese quelle ancora sotto 9.
