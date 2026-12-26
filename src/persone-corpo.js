@@ -2,6 +2,8 @@
 // Una persona = una maglia sola con tutti i pezzi; ossa e tinte stanno in due texture condivise, quindi il materiale è uno per tutti.
 import { sera } from './lanterne.js'
 import * as THREE from 'three'
+import { pressioneLana } from './filamenti.js'
+import { FIBRA } from './fibra-capelli.js'
 import { IMPUNTURE } from './tute-tessuto.js'
 import { atlante, caratteri, POSTI_ATLANTE } from './marche.js'
 import { dotazione } from './divisa.js'
@@ -108,11 +110,15 @@ export function* cuciPiano(persone, livello) {
       if (c.cavallo && p[1] > .38 && p[1] < .88) { const k = (1 - S(.02, .085, Math.abs(p[0]))) * c.cavallo; p[1] += k * (p[1] < .55 ? S(.38, .55, p[1]) : 1 - (p[1] - .55) / .33) }   // il cavallo dei calzoni sta dove sta, non a metà coscia
       if (c.alto && p[1] > .17) { const k = Math.min(1, (p[1] - .17) / .12); p[1] += .085 * k; p[2] += .010 * k; if (c.n === 'scarponi') { const a = Math.sign(p[0]) * .113; p[0] = a + (p[0] - a) * (1 + .26 * k); p[2] = -.004 + (p[2] + .004) * (1 + .20 * k) } }   // a gambe scoperte si vede il gambetto intero, fino a metà polpaccio
       if (c.cala && p[2] < -.088 && p[1] < 1.80) { const k = S(-.088, -.112, p[2]); p[1] -= .055 * k; p[2] += .040 * k }   // sotto il berretto la coda esce più in basso, alla nuca
-      if (c.lana) { // sotto il berretto o la fascia i capelli stanno schiacciati sulla testa, e si riaprono appena fuori dall'orlo
-        const z = p[2] - .012, a = Math.abs(Math.atan2(p[0], z)), orlo = c.lana === 'cappellino' ? 1.744 - .030 * S(.7, 1.7, a) - .008 * S(1.8, 2.8, a) : c.lana === 'tirolese' ? 1.734 + .018 * S(.55, 1, a) - .010 * S(1.2, 2.6, a) : 1.722 - .052 * S(.55, 1.45, a) - .014 * S(1.7, 2.9, a), t = S(orlo - .022, orlo + .004, p[1]) * (c.lana === 'fascia' ? 1 - S(orlo + .055, orlo + .085, p[1]) : 1)
+      let freno = 0
+      if (c.lana) { // compressione del capello e del suo movimento nel vento
+        const z = p[2] - .012, a = Math.abs(Math.atan2(p[0], z)), t = pressioneLana(c.lana, a, p[1])
+        // Nei quattro bit alti dello strato, liberi sulle ciocche, 15
+        // blocca il vento sotto la maglia. Le punte libere restano mobili.
+        if (livello < 2 && c.disegno === DISEGNO.ciocche) freno = 16 * Math.min(15,Math.round(22*t))
         if (t) { const y = p[1] - 1.702, r = Math.hypot(p[0] / .073, z / .092, y > 0 ? y / .1 : 0); if (r > 1) { const k = 1 + (1 / r - 1) * t; p[0] *= k; p[2] = .012 + z * k; if (y > 0) p[1] = 1.702 + y * k } } }
       if (c.foggia) c.foggia(p); else deforma(p, forma); pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]; for (let a = 0; a < 3; a++) nor[q * 4 + a] = B.i8[o + 6 + a]
-      chi[q * 4] = c.posto + B.u8[o + 9]; chi[q * 4 + 1] = riga; chi[q * 4 + 2] = z.str ? z.str[k] : z.strato; chi[q * 4 + 3] = (z.disegno ?? c.disegno | 0) + 32 * livello
+      chi[q * 4] = c.posto + B.u8[o + 9]; chi[q * 4 + 1] = riga; chi[q * 4 + 2] = z.str ? z.str[k] : z.strato + freno; chi[q * 4 + 3] = (z.disegno ?? c.disegno | 0) + 32 * livello
       uv[q * 2] = B.i16[h + 5] & 65535; uv[q * 2 + 1] = B.i16[h + 6] & 65535; for (let a = 0; a < 4; a++) { oss[q * 4 + a] = B.u8[o + 14 + a]; pes[q * 4 + a] = B.u8[o + 18 + a] }
     }
     for (let k = 0; k < m; k++) idx[i + k] = B.i[i0 + k] + v
@@ -162,7 +168,7 @@ vec3 osso(int o, int y, vec3 p){ vec4 q = vec4(p, 1.); return vec3(dot(texelFetc
 void riga3(int o, int y, float w, inout vec4 a, inout vec4 b, inout vec4 c){ a += w * texelFetch(ossaT, ivec2(o, y), 0); b += w * texelFetch(ossaT, ivec2(o + 1, y), 0); c += w * texelFetch(ossaT, ivec2(o + 2, y), 0); }
 vec3 nostro(vec3 v){ return v * mat3(modelMatrix) / dot(modelMatrix[0].xyz, modelMatrix[0].xyz); }
 // le ciocche: il vento del luogo più quello che si fa muovendosi (casella 207 della riga), di più in punta e dove i capelli sono lunghi
-vec3 soffia(){ if (abs(mod(chi.w + .1, 32.) - 20.1) > .5) return vec3(0.); float s = uvp.y * 16., m = floor(s) / 15., v = fract(s), k = m * v * sqrt(v) * .17; if (k < .0004) return vec3(0.); vec4 q = texelFetch(ossaT, ivec2(207, int(chi.y + .5)), 0); vec3 a = nostro(vento) + q.xyz; float f = length(a) + .001, se = floor(uvp.x * 32.) * 2.1 + chi.y * 1.7;
+vec3 soffia(){ if (abs(mod(chi.w + .1, 32.) - 20.1) > .5) return vec3(0.); float s = uvp.y * 16., m = floor(s) / 15., v = fract(s), k = m * v * sqrt(v) * .17 * (1. - floor(chi.z / 16.) / 15.); if (k < .0004) return vec3(0.); vec4 q = texelFetch(ossaT, ivec2(207, int(chi.y + .5)), 0); vec3 a = nostro(vento) + q.xyz; float f = length(a) + .001, se = floor(uvp.x * 32.) * 2.1 + chi.y * 1.7;
   float o = ora * (2.2 + min(f, 14.) * .9), on = sin(o + se - v * 5.) * .6 + sin(o * 1.73 + se * 1.9 - v * 8.) * .4; vec3 d = a / f, tr = normalize(vec3(-d.z, .35, d.x) + .001); return (d + vec3(0., .25, 0.)) * k * (1. - exp(-f * .10)) * (1. + .22 * on) + tr * k * on * min(.32, .05 + f * .03); }
 vec4 cella(int x){ return texelFetch(ossaT, ivec2(x, int(chi.y + .5)), 0); }
 // Lo strato 13 descrive la finitura di zip, tasche e ghette. Usiamo il
@@ -214,6 +220,7 @@ float onde(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); 
 float norve(vec2 p){ vec2 q = floor(abs(fract(p) - .5) * 17.); float d = q.x + q.y; float s = step(d, 7.5) * step(.5, abs(q.x - q.y)) * step(1.5, abs(d - 4.)) + step(d, .5); return clamp(s + step(abs(d - 8.), .4) * step(q.y, 2.5), 0., 1.); }
 // una scritta dell'atlante di marche.js: c centro, larga in metri (l'altezza è un ottavo), p il punto; torna quanto è coperto da scritta e filo
 vec2 scritta(int id, vec2 p, vec2 c, float larga){ vec2 q = (p - c) / vec2(larga, larga * .125) + .5; vec2 a = vec2((q.x + float(id % 2)) * .5, 1. - (float(id / 2) + 1. - q.y) / 16.); vec2 g = textureGrad(scritte, a, dFdx(q) * vec2(.5, .0625), dFdy(q) * vec2(.5, .0625)).rg; return (q.x < .0 || q.x > 1. || q.y < .03 || q.y > .97) ? vec2(0.) : g; }
+${FIBRA}
 vec3 gFilo; float gLuce, gAlfa = 1.;
 // dove cominciano i capelli: la stessa formula di attaccatura() in capelli.js
 float attaccatura(float an, float st){ if (an < 50.) return 1.7520 + .003 * cos(an * .1) + st * .030 * smoothstep(10., 34., an) - .024 * smoothstep(32., 50., an) * (1. - st * .5); if (an < 63.) return mix(1.7281 + st * .042, 1.668, smoothstep(50., 63., an)); if (an < 82.) return 1.668; if (an < 98.) return mix(1.668, 1.706, smoothstep(82., 87., an)); return mix(1.706, 1.588, smoothstep(98., 124., an)); }
@@ -276,11 +283,21 @@ const COLORE = /* glsl */`
   else if (tipo == 20) { // le ciocche: undici fili per nastro, ognuno finisce dove vuole; radice in ombra, punte schiarite
     float qx = vUvp.x * 32., se = floor(qx), a = clamp((fract(qx) - .02) / .96, 0., .999), v = clamp((fract(vUvp.y * 16.) - .01) / .98, 0., 1.), gru = floor(vChi.x / 5. + .01), k = vChi.x - gru * 5.; vec3 t = pow(texelFetch(tinteT, ivec2(int(gru * 5. + .5), int(vChi.y + .5)), 0).rgb, vec3(2.2));
     if (k > .5 && k < 1.5) { col = tinta(0.).rgb * (.7 + .4 * abs(sin(a * 22.))); gRuvido = .8; }
-    else { float fil = a * 11., id = floor(fil), r = caso(vec2(id + .5, se + .5)), r2 = caso(vec2(se * 3. + 1.5, id + 7.5)), px = max(fwidth(fil), .001), corta = step(floor(vUvp.y * 16.), .5), dett = vic * (1. - smoothstep(.5, 1.4, px));
+    else {
+      // I fasci si aprono leggermente, ogni capello ha una linea curva
+      // e il diametro apparente resta filtrato a distanza di gioco.
+      float barba = step(1.5, gru);
+      float fil = a * 11. + a * (1. - a) * sin(v * (7. + barba * 2.) + se + 2.6 * a) * 1.48;
+      float id = floor(fil), r = caso(vec2(id + .5, se + .5)), r2 = caso(vec2(se * 3. + 1.5, id + 7.5)), px = max(fwidth(fil), .001), corta = step(floor(vUvp.y * 16.), .5), dett = vic * (1. - smoothstep(.5, 1.4, px));
       // piene in mezzo, a fili solo ai bordi e in punta: niente trasparenze a retino sulla massa
       if (lont < 14.) { float fv = max(fwidth(v), .004), sfr = smoothstep(mix(.55, .22, corta), 1., v), orl = smoothstep(3.2, 5.6, abs(fil - 5.5)), A = clamp((.74 + .26 * r - v) / fv + .5, 0., 1.) * clamp((v - mix(.16, .07, corta) * r2) / fv + .5, 0., 1.);
         float buco = (.62 - .46 * max(sfr, orl * smoothstep(.12, .5, v)) * (.35 + r2) - abs(fract(fil) - .5)) / px + .5; A *= mix(1., clamp(buco, 0., 1.), step(.02, dett)); if (A < .12) discard; gAlfa = smoothstep(.12, .75, A); }
-      col = t * mix(mix(gru > 1.5 && gru < 2.5 ? .72 : .34, .90, corta), 1., smoothstep(.0, .42, v)) * mix(1., .66 + .68 * r, .35 + .65 * dett) * (.86 + .28 * onde(vec2(fil * .45 + se, v * 9.))) * (k > 2.5 ? 1.20 : k > 1.5 ? .72 : 1.); col += t * .10 * smoothstep(.55, 1., v); gLuce = (k > 1.5 && k < 2.5 ? .45 : 1.) * smoothstep(.02, .3, v) * (.6 + .8 * r); gRuvido = .68; { float br = texelFetch(ossaT, ivec2(207, int(vChi.y + .5)), 0).w; if (br > .01) { float g = (gru > 1.5 && gru < 2.5 ? 1. : .55 * step(vRest.y, 1.72)) * br * smoothstep(.30, .95, v + .5 * (r - .5) + .35 * (onde(vRest.xy * 90.) - .5)); col = mix(col, vec3(.80, .85, .91), min(.9, g)); gLuce *= 1. - g; } } /* la brina, in punta */ gOcc = mix(mix(.45, .95, corta), 1., smoothstep(0., .5, v)); gFilo = vec3(fract(fil) - .5, r - .5, dett); }
+      col = t * mix(mix(gru > 1.5 && gru < 2.5 ? .72 : .34, .90, corta), 1., smoothstep(.0, .42, v)) * mix(1., .66 + .68 * r, .35 + .65 * dett) * (.86 + .28 * onde(vec2(fil * .45 + se, v * 9.))) * (k > 2.5 ? 1.20 : k > 1.5 ? .72 : 1.); col += t * .10 * smoothstep(.55, 1., v); gLuce = (k > 1.5 && k < 2.5 ? .45 : 1.) * smoothstep(.02, .3, v) * (.6 + .8 * r); gRuvido = .68; { float br = texelFetch(ossaT, ivec2(207, int(vChi.y + .5)), 0).w; if (br > .01) { float g = (gru > 1.5 && gru < 2.5 ? 1. : .55 * step(vRest.y, 1.72)) * br * smoothstep(.30, .95, v + .5 * (r - .5) + .35 * (onde(vRest.xy * 90.) - .5)); col = mix(col, vec3(.80, .85, .91), min(.9, g)); gLuce *= 1. - g; } } /* la brina, in punta */ gOcc = mix(mix(.45, .95, corta), 1., smoothstep(0., .5, v)); vec3 fibra = fibraCapelli(a, v, se, dett, barba);
+      // Sole lungo il fusto, ombra fredda alle radici. Una componente
+      // pigmentata rimane sulle punte anche per le barbe più chiare.
+      col *= fibra.x * mix(vec3(1.), mix(vec3(.86, .86, .89), vec3(1.05, 1.02, .98), smoothstep(.08, .95, v)), vic);
+      gFilo = vec3(fract(fil) - .5 + fibra.y, r - .5 + fibra.z, dett);
+    }
   }
   else if (tipo == 6) {
     vec3 m = texture(masch, vec3(vUvp, 7.)).rgb; vec4 t = tinta(0.); float soglia = m.g * .95 + (m.r - .5) * 1.5; if (lont < 14. && soglia < .34) discard; { float cop = grezza(56.).w; if (cop > .2 && cop < .5) { float k = cop > .35 ? 1.24 : 1., cy = 1.55 + (.194 - .004 * cos(atan(vRest.x, vRest.z))) * k; if (abs(vRest.y - cy) < .033 * k) discard; } /* sotto la fascia i capelli stanno schiacciati: escono sopra e sotto, mai attraverso */ if (cop > .5 && vRest.y > (cop > .9 ? 1.650 : 1.705 + .02 * sin(vRest.x * 90.))) discard; } { float an = atan(vRest.x, vRest.z - .01), fi = onde(vec2(an * 95., vRest.y * 16.)) * .6 + onde(vec2(an * 210. + 3., vRest.y * 26.)) * .4; m.r = mix(m.r, clamp(m.r * .55 + fi * .55, 0., 1.), vic); } col = t.rgb * (.20 + 1.55 * m.r * m.r + .15 * m.r) * (.80 + .34 * onde(vRest.xy * 38.)); gRuvido = mix(.62, .46, m.r); gVello = .35; gAlt = m.r * .0022 * vic; gOcc *= .45 + .55 * m.r;
