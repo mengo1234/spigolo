@@ -131,7 +131,7 @@ export class Guida {
 export function mete(dove, { extra, mondo, piste, pro, stelle = [] }) {
   const { gare, giochi, sorprese } = extra, y = (x, z) => mondo.grezza(x, z), corto = (n) => n.replace(/^Collegamento /, '')
   if (dove === 'gara') { const l = gare.lista, m = Math.min(...l.map((g) => pro.gare[g.nome] ?? 0)); return l.filter((g) => (pro.gare[g.nome] ?? 0) <= Math.max(m, 1)).map((g) => { const P = gare.posto(g, -6); return { x: P.x, z: P.z, y: y(P.x, P.z), nome: `Gara ${corto(g.nome)}`, figura: 'gara' } }) }
-  if (dove === 'via') { const l = giochi.percorsi.lista, da = l.filter((V) => !pro.vie[V.id]); return (da.length ? da : l).map((V) => { const [x, z] = giochi.percorsi.davanti(V, 14); return { x, z, y: y(x, z), nome: V.nome, figura: 'stella' } }) }
+  if (dove === 'via') { const l = giochi.percorsi.lista.filter((V) => giochi.nota?.(V) ?? true), da = l.filter((V) => !pro.vie[V.id]); return (da.length ? da : l).map((V) => { const [x, z] = giochi.percorsi.davanti(V, 14); return { x, z, y: y(x, z), nome: V.nome, figura: 'stella' } }) }
   if (dove === 'salto') return sorprese.rampe.map((r) => { const x = r.x - r.tx * 14, z = r.z - r.tz * 14; return { x, z, y: y(x, z), nome: 'Trampolino', figura: 'salto' } })
   if (dove === 'fiore') return sorprese.stelle.filter((s) => !stelle.includes(s.i)).map((s) => ({ x: s.x, z: s.z, y: y(s.x, s.z), nome: 'Stella alpina', figura: 'stella' }))
   if (dove === 'impianto') return mondo.impianti.map((i) => ({ x: i.valle[0], z: i.valle[1], y: y(...i.valle), nome: i.nome, figura: 'impianto' }))
