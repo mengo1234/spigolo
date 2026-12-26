@@ -74,20 +74,61 @@ export function leveGente(livello, appoggio, vertice, faccia) {
     }
   }
 
+  // Nervature fuse sul guscio. Le due coste riprendono lo sforzo dello
+  // snodo sulla zona larga della pianta e sul tallone, lasciando a vista
+  // il colore della scocca nell’arco. Ogni sezione segue la doppia curva
+  // del piede e rientra nel guscio su entrambi i lati.
+  function costa(segno, campioni, tinta, base=-1.4, triangolare=false) {
+    let prima
+    for (const [f,y,Y,h] of campioni) {
+      const bordo=Math.min(2.5,(Y-y)*.3)
+      const profilo=triangolare ? [[y,base],[(y+Y)*.5,h],[Y,base]]
+        : [[y,base],[y+bordo,h],[Y-bordo,h+.45],[Y,base]]
+      const r=profilo.map(
+        ([quota,z])=>vertice(appoggio(quota,segno*f)(0,0,z),tinta))
+      if (prima) {
+        const [a,b]=segno>0?[prima,r]:[r,prima]
+        for(let i=0;i<r.length-1;i++) {
+          faccia(a[i],b[i],a[i+1])
+          faccia(a[i+1],b[i],b[i+1])
+        }
+      }
+      prima=r
+    }
+  }
+
   // Su punta e collo del piede le due leve si aprono verso l'esterno.
   // Il filo piegato a U va dal perno al terzo dente. Le altre due chiusure,
   // quasi sempre sotto alla ghetta, hanno lo stesso profilo con meno parti.
   for (const [h,largh,a,b,inclina] of LEVE) {
     const su=f=>appoggio(h+inclina*(f-a)/(b-a),f)
     const w=largh/2
-    if (livello || h>140) {
-      striscia(su,a,b,[[-w,-1.5],[-w+2,4.2],[w-2,4.2],[w,-1.5]],2,livello?5:8,true)
-      striscia(su,.31,.89,[[-6,3],[-5,7],[5,7],[6,3]],4,livello?2:3,true)
-      if (!livello) {
-        for (const v of [-4,4]) striscia(su,-.36,.4,[[v-1,2],[v,6.6],[v+1,2]],4,4)
-        for(const f of [-.56,-.39]) rilievo(su(f),0,0,4,3.8,14,2,4)
-        rilievo(su(.62),0,0,6,18,5,2,3)
+    if(livello) {
+      // La luce fra i due bracci della leva, il ritorno della staffa
+      // e il dente restano distinti anche sulla figura media.
+      const base=[[-w,-2],[-w+2,4.4],[w-2,4.4],[w,-2]]
+      if(h>140){
+        striscia(su,a,b,base,2,4)
+        rilievo(su(.62),0,0,-1.5,31,13,9,4)
+      } else {
+        striscia(su,a,-.12,base,2,2,true)
+        striscia(su,.22,b+.03,base,2,2,true)
+        for(const v of [-4.6,4.6])
+          striscia(su,-.36,.41,[[v-1.6,7.5],[v+1.6,7.5]],4,3)
+        rilievo(su(-.36),0,0,3.8,4,14,4.5,4)
+        striscia(su,.36,.91,[[-7,3.4],[-6,10],[-2.8,11]],4,2)
+        striscia(su,.36,.91,[[2.8,11],[6,10],[7,3.4]],4,2)
+        rilievo(su(.39),0,0,3.8,10,14,7.5,4)
+        rilievo(su(.92),0,0,3.8,14,16,9,4)
       }
+      continue
+    }
+    if(h>140) {
+      striscia(su,a,b,[[-w,-1.5],[-w+2,4.2],[w-2,4.2],[w,-1.5]],2,8,true)
+      striscia(su,.31,.89,[[-6,3],[-5,7],[5,7],[6,3]],4,3,true)
+      for (const v of [-4,4]) striscia(su,-.36,.4,[[v-1,2],[v,6.6],[v+1,2]],4,4)
+      for(const f of [-.56,-.39]) rilievo(su(f),0,0,4,3.8,14,2,4)
+      rilievo(su(.62),0,0,6,18,5,2,3)
       continue
     }
 
@@ -117,32 +158,41 @@ export function leveGente(livello, appoggio, vertice, faccia) {
     disco(su(.393),3.8,3,10,12.4,3,8)
     disco(su(.393),2.1,1.7,12,12.7,4,6)
   }
-  striscia(f=>appoggio(236,f),-2.2,2.2,[[-13,-1],[-12,3.5],[12,3.5],[13,-1]],3,livello?8:12,true)
-  if (livello) return
+  if(livello) {
+    striscia(f=>appoggio(236,f),-2.2,2.2,[[-13,-2],[0,5],[13,-2]],3,6)
+    // Profilo a V della nervatura con l'occhiello sul fulcro.
+    for(const s of [-1,1]) {
+      if(s>0) {
+        costa(s,[[.61,35,45,-1],[.96,32,49,5.4],[1.22,34,52,5.4],
+          [1.45,47,83,5.4],[1.71,63,110,5],[1.97,52,83,5],
+          [2.28,38,64,5],[2.60,38,49,-1]],1)
+        striscia(f=>appoggio(43,f),1.46,2.14,[[-9,-2],[2,4.6],[10,-2]],3,3)
+      } else {
+        costa(s,[[.73,34,47,6],[1.28,33,64,6],[1.71,64,112,6],
+          [2.1,42,76,6],[2.58,37,48,6]],1,-1.8,true)
+      }
+      const p=appoggio(87,s*1.704)
+      disco(p,11,8.5,1,7.8,4,s>0?8:6)
+      if(s>0)rilievo(p,0,0,7,8,8,2,3)
+    }
+    striscia(f=>appoggio(41,f),-.71,.71,[[-5,-2],[0,3.8],[5,-1]],3,4)
+    let prima
+    for(const h of [51,65,79,94,108]) {
+      const r=[[-.29,-1.8],[-.04,5],[.21,-1.8]].map(([f,z])=>vertice(appoggio(h,f)(0,0,z),1))
+      if(prima)for(let i=0;i<2;i++) {
+        faccia(prima[i],prima[i+1],r[i])
+        faccia(prima[i+1],r[i+1],r[i])
+      }
+      prima=r
+    }
+    return
+  }
+  striscia(f=>appoggio(236,f),-2.2,2.2,[[-13,-1],[-12,3.5],[12,3.5],[13,-1]],3,12,true)
 
   // Risvolto di gomma sul puntale e contrafforte dietro al tallone.
   striscia(f=>appoggio(41,f),-.71,.71,[[-5,-2],[-4,1.4],[2,2.2],[5,-1]],3,10,true)
   striscia(f=>appoggio(44,f),2.45,3.83,[[-8,-2],[-5,2.4],[4,2.4],[7,-2]],3,10,true)
-  // Nervature fuse sul guscio. Le due coste riprendono lo sforzo dello
-  // snodo sulla zona larga della pianta e sul tallone, lasciando a vista
-  // il colore della scocca nell’arco. Ogni sezione segue la doppia curva
-  // del piede e rientra nel guscio su entrambi i lati.
-  function costa(segno, campioni, tinta, base=-1.4) {
-    let prima
-    for (const [f,y,Y,h] of campioni) {
-      const bordo=Math.min(2.5,(Y-y)*.3)
-      const r=[[y,base],[y+bordo,h],[Y-bordo,h+.45],[Y,base]].map(
-        ([quota,z])=>vertice(appoggio(quota,segno*f)(0,0,z),tinta))
-      if (prima) {
-        const [a,b]=segno>0?[prima,r]:[r,prima]
-        for(let i=0;i<3;i++) {
-          faccia(a[i],b[i],a[i+1])
-          faccia(a[i+1],b[i],b[i+1])
-        }
-      }
-      prima=r
-    }
-  }
+
   // Patta continua fra le due staffe. Il bordo libero è più spesso
   // della radice e gira verso l’esterno risalendo sul collo del piede.
   let lembo
