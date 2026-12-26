@@ -8,11 +8,23 @@ import { perLivello } from './qualita.js'
 import { ARIA_VIVA } from './spruzzi.js'
 import { Corpo } from './urti-conti.js'
 
-export const INCENDIO = { lingue: 22, sbuffi: 130, fumo: 21, segni: 6 } // lingue: per fuoco; sbuffi: di fumo in tutto; fumo: quanti al secondo
-perLivello(INCENDIO, { leggera: { lingue: 11, sbuffi: 44, fumo: 7 }, media: { lingue: 16, sbuffi: 74, fumo: 12 }, ultra: { lingue: 32, sbuffi: 190, fumo: 26 } })
-const LINGUE = 260, SBUFFI = 200, V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), limita = (v, a, b) => Math.min(b, Math.max(a, v)), tra = (a, b) => a + (b - a) * Math.random(), caso = (k, s) => { const v = Math.sin(k * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v) }
+export const INCENDIO = { lingue: 22, sbuffi: 130, fumo: 21, segni: 6, ciuffi: 40, giro: 200 } // giro: punti attorno al ciglio; ciuffi: d'erba per macchia; lingue: per fuoco; sbuffi: di fumo in tutto; fumo: quanti al secondo
+perLivello(INCENDIO, { leggera: { giro: 110, ciuffi: 18, lingue: 11, sbuffi: 44, fumo: 7 }, media: { giro: 150, ciuffi: 28, lingue: 16, sbuffi: 74, fumo: 12 }, ultra: { giro: 260, lingue: 32, sbuffi: 190, fumo: 26 } })
+const VELATO = { transparent: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor } // fra le cose piene, ma velato: deve stare fra la neve mossa e il suo coperchio
+const W4 = new THREE.Matrix4(), SU = new THREE.Vector3(0, 1, 0), PASSO = 0.5 /* CELLA di neve-mossa.js: stessi punti, stessa superficie */, LINGUE = 260, SBUFFI = 200, V = new THREE.Vector3(), W = new THREE.Vector3(), V2 = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), limita = (v, a, b) => Math.min(b, Math.max(a, v)), tra = (a, b) => a + (b - a) * Math.random(), caso = (k, s) => { const v = Math.sin(k * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v) }
 const lama = (n, nomi) => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = 0; const A = nomi.map((k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a }); return [g, A] }
 const PREMOLTO = { side: THREE.DoubleSide, transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }
+
+/** Il prato d'alta quota quando la neve se ne va, un paio di metri che si ripetono: terra bagnata, sassolini, radici e l'erba secca coricata, filo per filo. */
+function suolo(L = 512) {
+  const c = document.createElement('canvas'); c.width = c.height = L; const g = c.getContext('2d', { willReadFrequently: true }), k = L / 512; let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, giro = (x, y, m, fa) => { for (const a of x < m ? [0, L] : x > L - m ? [0, -L] : [0]) for (const b of y < m ? [0, L] : y > L - m ? [0, -L] : [0]) { g.save(); g.translate(x + a, y + b); fa(); g.restore() } }
+  g.fillStyle = '#5a4634'; g.fillRect(0, 0, L, L)
+  for (let i = 0; i < 1500; i++) { const R = (2 + 13 * r() ** 3) * k, v = r(); giro(r() * L, r() * L, 16 * k, () => { g.globalAlpha = 0.35; g.fillStyle = v < 0.45 ? '#3a2b1f' : v < 0.8 ? '#75604a' : '#8c7558'; g.beginPath(); g.ellipse(0, 0, R, R * 0.7, v * 9, 0, 7); g.fill() }) } // zolle
+  for (let i = 0; i < 420; i++) { const R = (1.2 + 5 * r() ** 4) * k, v = r(), w = r() * 3; giro(r() * L, r() * L, 10 * k, () => { g.rotate(w); g.globalAlpha = 0.75; g.fillStyle = '#231a13'; g.beginPath(); g.ellipse(R * 0.25, R * 0.4, R * 1.15, R * 0.85, 0, 0, 7); g.fill(); g.globalAlpha = 1; const t = 95 + v * 75; g.fillStyle = `rgb(${t},${t * 0.96},${t * 0.88})`; g.beginPath(); g.ellipse(0, 0, R, R * 0.72, 0, 0, 7); g.fill(); g.globalAlpha = 0.5; g.fillStyle = '#cfc8bb'; g.beginPath(); g.ellipse(-R * 0.25, -R * 0.22, R * 0.45, R * 0.28, 0, 0, 7); g.fill() }) } // ghiaia
+  g.lineCap = 'round'; for (let i = 0; i < 5200; i++) { const x = r() * L, y = r() * L, m = Math.sin(x / L * 6.283 * 2 + 1) * Math.cos(y / L * 6.283 * 2) + 0.5 * Math.sin((x + y) / L * 6.283 * 3); if (r() > 0.42 + 0.5 * m) continue; const a = 0.9 + m * 0.8 + (r() - 0.5) * 1.5, l = (12 + 26 * r()) * k, q = (r() - 0.5) * 12 * k, v = 0.55 + 0.75 * r(), verde = r() < 0.16
+    giro(x, y, 40 * k, () => { g.rotate(a); g.globalAlpha = 0.45; g.strokeStyle = '#1e160e'; g.lineWidth = 1.5 * k; g.beginPath(); g.moveTo(0, 1.3 * k); g.quadraticCurveTo(l / 2, q + 1.3 * k, l, 1.3 * k); g.stroke(); g.globalAlpha = 0.95; g.strokeStyle = verde ? `rgb(${118 * v},${122 * v},${62 * v})` : `rgb(${196 * v},${168 * v},${112 * v})`; g.lineWidth = (0.7 + 0.8 * v) * k; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l / 2, q, l, 0); g.stroke() }) }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t
+}
 
 export class Incendio {
   constructor(scena, M) {
@@ -97,33 +109,147 @@ export class Incendio {
   }
 
   // ───────── La neve attorno
-  /** La macchia che si allarga: neve sciolta, fuliggine a chiazze, schizzi. f tiene la sua. quanto: 0..1. */
-  sporca(f, quanto, r) {
-    let m = f.macchia; if (!m) {
-      const N = 20, g = new THREE.PlaneGeometry(2, 2, N, N).rotateX(-Math.PI / 2); this.matS ??= new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { mappa: { value: this.mappa } },
-        vertexShader: 'attribute float quanta; varying vec2 vU; varying float vQ; varying vec2 vS; void main(){ vU=uv*2.-1.; vQ=quanta; vS=modelMatrix[3].xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-        fragmentShader: /* glsl */`uniform sampler2D mappa; varying vec2 vU, vS; varying float vQ;
-        void main(){ float r=length(vU); if(r>1.) discard; vec2 s=fract(vS*.137); float a=texture2D(mappa,vU*.21+s).r, b=texture2D(mappa,vU*.62+s.yx).r, c=texture2D(mappa,vU*2.1+s).r, d=texture2D(mappa,vU*4.7+s.yx).b, bordo=1.-smoothstep(.72,1.,r);
-          float R=r/max(.05,vQ), pozza=1.-smoothstep(.36,.43,R+(a-.5)*.9+(b-.5)*.3); // sciolta: ghiaccio bagnato, più scuro e azzurro
-          float nero=(1.-smoothstep(.10,.98,R+(a-.5)*1.3+(b-.5)*.7))*(.25+.95*smoothstep(.36,.58,b*.55+c*.45)); nero=clamp(nero,0.,1.)*bordo; float grani=step(.93-.10*nero,d)*(1.-smoothstep(.5,1.15,R+(b-.5)*.5))*.5*bordo; // cenere e granelli caduti
-          vec3 f=mix(vec3(1.),vec3(.50,.58,.66),pozza*bordo*.8); f*=mix(vec3(1.),vec3(.085,.080,.078),nero*.93); f*=1.-grani; gl_FragColor=vec4(f,1.); }` })
-      g.setAttribute('quanta', new THREE.BufferAttribute(new Float32Array((N + 1) * (N + 1)), 1)); m = f.macchia = new THREE.Mesh(g, this.matS); m.renderOrder = 2; m.userData.senzaPiede = true; m.frustumCulled = false; this.scena.add(m); this.segni.push(m); if (this.segni.length > INCENDIO.segni) { const v = this.segni.shift(); this.scena.remove(v); v.geometry.dispose() }
-      
+  /**
+   * Il ciglio della conca: neve fradicia rigelata a croste, con il labbro sfrangiato e i grumi caduti dentro. Un anello fitto (punti ogni 5–6 cm) sopra la neve mossa,
+   * fatto della stessa neve e dipinto con lo stesso sporco; ai due bordi si infila sotto la superficie, e così non ha un contorno.
+   */
+  ciglio(m, r, quanto) {
+    const NA = INCENDIO.giro, NR = 18, T = m.userData, S = this.M.mossa; if (!S?.m || !S.vista) return
+    if (!T.ciglio) {
+      const g = T.ciglio = new THREE.BufferGeometry(), n = (NA + 1) * NR, idx = []; for (const [k, l] of [['position', 3], ['normal', 3], ['uv', 2]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * l), l)); g.setAttribute('dati', new THREE.BufferAttribute(new Float32Array(n * 4), 4))
+      for (let i = 0; i < NA; i++) for (let j = 0; j < NR - 1; j++) { const a = i * NR + j, b = a + NR; idx.push(a, a + 1, b, b, a + 1, b + 1) } g.setIndex(idx)
+      const neve = T.neveG = new THREE.BufferGeometry(); neve.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); neve.setAttribute('normal', g.attributes.normal); neve.setIndex(g.index); const D = new Float32Array(n * 3); for (let i = 0; i < n; i++) { D[i * 3] = 0.013; D[i * 3 + 1] = 6 } neve.setAttribute('dati', new THREE.BufferAttribute(D, 3))
+      for (const [G, q, o] of [[neve, S.m.material, -26.9], [g, this.matS[3], -26.45], [g, this.matS[2], -26.35]]) { const M = new THREE.Mesh(G, q); M.renderOrder = o; M.frustumCulled = false; M.receiveShadow = true; M.castShadow = G === neve; M.userData.senzaPiede = true; if (G === neve) { T.neve = M; this.scena.add(M) } else m.add(M) } } // la materia della neve vuole i punti nel mondo, non rispetto al fuoco
+    const g = T.ciglio, p = g.attributes.position, w = T.neveG.attributes.position, u = g.attributes.uv, D = g.attributes.dati, x0 = m.position.x, y0 = m.position.y, z0 = m.position.z, rum = (x, z, f) => { x *= f; z *= f; const i = Math.floor(x), j = Math.floor(z), a = x - i, b = z - j, q = a * a * (3 - 2 * a), w = b * b * (3 - 2 * b); return (caso(i, j) * (1 - q) + caso(i + 1, j) * q) * (1 - w) + (caso(i, j + 1) * (1 - q) + caso(i + 1, j + 1) * q) * w }
+    const F = [], I = []; for (let i = 0; i < NA; i++) { const a = i / NA * 6.2832, ca = Math.cos(a), sa = Math.sin(a), prof = (R) => -S.quanto(T.x + ca * R, T.z + sa * R); let fuori = r, dentro; while (fuori > 0.3 && prof(fuori) < 0.03) fuori -= 0.06; dentro = fuori; while (dentro > 0.15 && prof(dentro) < 0.31) dentro -= 0.06; F.push(fuori); I.push(dentro) }
+    const liscio = (L, i, w) => { let q = 0; for (let k = -w; k <= w; k++) q += L[(i + k + NA) % NA]; return q / (2 * w + 1) }
+    for (let i = 0; i <= NA; i++) { const a = (i % NA) / NA * 6.2832, ca = Math.cos(a), sa = Math.sin(a), fuori = liscio(F, i % NA, 3), dentro = liscio(I, i % NA, 3) + 0.09 * (rum(ca * 9 + 30, sa * 9 + 30, 1.3) - 0.5)
+      const A = fuori + 0.42 + 0.25 * rum(ca * 3 + 9, sa * 3 + 9, 1.7), B = dentro - 0.1, labbro = (A - fuori + 0.05) / (A - B)
+      for (let j = 0; j < NR; j++) { const t = j / (NR - 1), R = A + (B - A) * t, X = T.x + ca * R, Z = T.z + sa * R, q = S.quanto(X, Z), k = i * NR + j, su = t < labbro ? (t / labbro) ** 2 * (3 - 2 * t / labbro) : 1 - 0.75 * Math.min(1, (t - labbro) / 0.35), fine = Math.min(1, t * 9, (1 - t) * 7)
+        const n1 = rum(X, Z, 3.1), n2 = rum(X + 5, Z, 8.3), n3 = rum(X, Z + 7, 19), croste = Math.max(0, n1 - 0.32) * 1.4, y = fine * (su * (0.022 + 0.085 * croste) + 0.035 * (n2 - 0.4) * (0.3 + su) + 0.022 * (n3 - 0.45)) - 0.022 * (1 - fine) - 0.004
+        const Y = S.vista(X, Z) + q + y; p.setXYZ(k, X - x0, Y - y0, Z - z0); w.setXYZ(k, X, Y, Z); u.setXY(k, (X - T.x) / r, (Z - T.z) / r); D.setXYZW(k, quanto, Math.max(0, -q - Math.max(0, y) * 0.8), 0, 0) } }
+    p.needsUpdate = w.needsUpdate = u.needsUpdate = D.needsUpdate = true; g.computeVertexNormals(); { const n = g.attributes.normal; for (let j = 0; j < NR; j++) { const a = j, b = NA * NR + j; for (let c = 0; c < 3; c++) { const v = (n.array[a * 3 + c] + n.array[b * 3 + c]) / 2; n.array[a * 3 + c] = n.array[b * 3 + c] = v } } n.needsUpdate = true } T.fatto = quanto
+  }
+  pitture() { if (this.matS) return; const fa = (dentro, ciglio) => new THREE.ShaderMaterial({ transparent: !dentro, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, defines: { ...(dentro && { DENTRO: 1 }), ...(ciglio && { CIGLIO: 1 }) }, uniforms: { mappa: { value: this.mappa }, suolo: { value: this.suolo ??= suolo() }, uSole: this.M.volta?.material?.uniforms?.uSole ?? { value: new THREE.Vector3(0.5, 0.6, 0.4) } },
+        vertexShader: /* glsl */`attribute vec4 dati; varying vec2 vU, vS; varying float vQ, vC; void main(){ vU=uv; vQ=dati.x; vC=dati.y; vS=(modelMatrix*vec4(position,1.)).xz; vec3 p=position;
+          #ifndef DENTRO
+          p.y+=dati.y;
+          #endif
+          #ifdef CIGLIO
+          p.y+=.006;
+          #endif
+          vec4 v=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v; }`,
+        fragmentShader: /* glsl */`uniform sampler2D mappa, suolo; uniform vec3 uSole; varying vec2 vU, vS; varying float vQ, vC;
+        float zolle(vec2 s){ return texture2D(mappa,s*.43).r*.40+texture2D(mappa,s*1.37+.4).g*.32+texture2D(mappa,s*3.9+.7).g*.28; }
+        void main(){ float r=length(vU), dove=smoothstep(.012,.035,vC);
+          #ifndef DENTRO
+          dove=1.-dove;
+          #endif
+          #ifdef CIGLIO
+          dove=1.;
+          #endif
+          if(r>1.||dove<.01) discard; float a=texture2D(mappa,vS*.071).r, b=texture2D(mappa,vS*.21+.3).r, c=texture2D(mappa,vS*.72+.6).r, d=texture2D(mappa,vS*1.63).b, e=texture2D(mappa,vS*.47).b, bordo=1.-smoothstep(.72,1.,r);
+          float R=r/max(.05,vQ), bagna=smoothstep(.02,.22,vC+(b-.5)*.10), acqua=smoothstep(.16,.34,vC+(a-.5)*.16+(c-.5)*.05);              // più è sciolta, più è fradicia: in fondo acqua e ghiaccio grigio
+          vec2 u=vU/max(r,.001); float raggi=texture2D(mappa,u*.23+.5+r*.045).r*.6+texture2D(mappa,u*.61+r*.07).r*.4, fine=texture2D(mappa,vS*2.9+.1).g, fine2=texture2D(mappa,vS*6.3).r, trama=fine*.55+fine2*.45;
+          float quanta=(1.-smoothstep(.12,1.02,R+(a-.5)*.9+(raggi-.5)*1.5)); float nero=quanta*.34*smoothstep(.30,.62,b*.5+trama*.5)+.95*smoothstep(.665-.25*quanta,.80-.25*quanta,b*.22+c*.28+trama*.5)*smoothstep(.02,.25,quanta); // un velo che sfuma, e sopra i granelli di fuliggine a mazzi, coi raggi verso fuori
+          nero=clamp(nero,0.,1.)*bordo; float schizzi=smoothstep(.0,.035,texture2D(mappa,vS*1.27+.44).r*.62+raggi*.38-mix(.72,.575,1.-smoothstep(.35,1.05,R)))*bordo; // il fango schizzato fuori
+          float orlo=smoothstep(.01,.05,vC)*(1.-smoothstep(.05,.13,vC))*smoothstep(.35,.62,c*.6+trama*.4);
+          float vicino=1.-smoothstep(.35,1.25,R+(b-.5)*.5), grani=step(.965-.10*vicino,d)*vicino*bordo*.7, pezzi=step(.965-.04*vicino,e)*vicino*bordo*.85; // cenere e briciole di carbone
+          vec3 f=mix(vec3(1.),vec3(.60,.67,.74),bagna*bordo); f=mix(f,vec3(.30,.35,.40),acqua*bordo*.85); 
+          #ifdef DENTRO
+          float terra=smoothstep(.0,.035,vC-.27+(c-.5)*.11+(b-.5)*.09+(d-.5)*.05); // la neve è finita: il prato sotto, fradicio, con l'erba dell'autunno schiacciata
+          if(terra>.01){ float h=zolle(vS); vec2 g=vec2(zolle(vS+vec2(.018,0.))-h,zolle(vS+vec2(0.,.018))-h); float luce=clamp(1.-dot(g,normalize(uSole.xz+1e-4))*4.2,.42,1.65);
+            float an=floor(a*9.)*1.1; vec2 q=mat2(cos(an),-sin(an),sin(an),cos(an))*vS; vec4 p1=texture2D(suolo,vS*.52), p2=texture2D(suolo,vS.yx*.83+.37); vec3 t=mix(p1.rgb,p2.rgb,smoothstep(.42,.58,b))*1.45; t=mix(t,vec3(dot(t,vec3(.34,.5,.16)))*vec3(1.06,1.,.86),.38); // due posature della stessa terra: la ripetizione non si legge
+            t*=(.80+1.0*smoothstep(.34,.62,h))*mix(1.,luce,.8); t=mix(t,t*vec3(1.18,1.02,.70),smoothstep(.45,.62,c)*.6); float poz=smoothstep(.43,.38,h)*smoothstep(.47,.55,a); t=mix(t,vec3(.17,.205,.25),poz*.8); // pozzanghere: ci si vede il cielo
+            f=mix(f*mix(1.,.72,smoothstep(.0,.5,terra)*(1.-terra)),t,terra); nero*=1.-.62*terra; }
+          #endif
+          f*=mix(vec3(1.),vec3(.085,.080,.078),nero*.90); f=mix(f,vec3(.36,.27,.185)*(.7+.6*trama),schizzi*.88*(1.-smoothstep(.2,.3,vC))); f*=1.-orlo*.38; f*=1.-max(grani,pezzi); gl_FragColor=vec4(mix(vec3(1.),f,dove),1.); }` })
+    this.matS = [fa(true), fa(false), this.vetro(), fa(true, true)]
+  }
+  erba() { if (this.ciuffi) return; 
+      const pos = [], col = [], idx = [], nor = []; for (let i = 0; i < 34; i++) { const a = i * 2.4, R = 0.10 * Math.sqrt((i + 0.5) / 34), L = 0.10 + 0.13 * caso(i, 1), pende = 0.5 + 0.9 * caso(i, 2), b = a + (caso(i, 3) - 0.5) * 1.6, w = 0.0042 + 0.0025 * caso(i, 4), v = 0.7 + 0.6 * caso(i, 5), k = pos.length / 3, dx = Math.cos(b), dz = Math.sin(b)
+        for (let j = 0; j < 4; j++) { const t = j / 3, x = Math.cos(a) * R + dx * L * pende * t * t, z = Math.sin(a) * R + dz * L * pende * t * t, y = L * (t - 0.42 * pende * t * t), q = w * (1 - t * 0.85); pos.push(x - dz * q, y, z + dx * q, x + dz * q, y, z - dx * q); for (let l = 0; l < 2; l++) { nor.push(dx * 0.35, 0.93, dz * 0.35); col.push((0.20 + 0.62 * t) * v, (0.16 + 0.50 * t) * v, (0.07 + 0.25 * t) * v) } if (j) { const a = k + j * 2 - 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2, a, a + 2, a + 1, a + 1, a + 2, a + 3) } } } // le due facce con la stessa normale: l'erba prende luce da sopra, mai nera
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); const q = new THREE.MeshLambertMaterial({ vertexColors: true }); q.userData.insieme = [1, 0]
+      const o = this.ciuffi = new THREE.InstancedMesh(g, q, INCENDIO.segni * INCENDIO.ciuffi); o.count = 0; o.renderOrder = -29; o.frustumCulled = false; o.receiveShadow = true; o.userData.senzaPiede = true; this.scena.add(o); this.posto = 0 }
+  vetrini() { if (this.lastre) return; 
+      const lastra = (n, s) => { const pos = [], idx = [], R = Array.from({ length: n }, (_, i) => 0.6 + 0.4 * caso(i, s)); for (const y of [0.5, -0.5]) { const b = pos.length / 3; pos.push(0, y * 1.1, 0); for (let i = 0; i < n; i++) { const a = i / n * 6.283 + 0.4 * caso(i, s + 1), k = R[i] * (y > 0 ? 0.93 : 1); pos.push(Math.cos(a) * k, y, Math.sin(a) * k * 0.72) } for (let i = 0; i < n; i++) { const c = b + 1 + i, d = b + 1 + (i + 1) % n; y > 0 ? idx.push(b, d, c) : idx.push(b, c, d) } } for (let i = 0; i < n; i++) { const a = 1 + i, b = 1 + (i + 1) % n, c = a + n + 1, d = b + n + 1; idx.push(a, b, c, b, d, c) }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); const f = g.toNonIndexed(); f.computeVertexNormals(); return f }
+      const q = new THREE.MeshPhysicalMaterial({ color: '#8aa9bb', roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.5, emissive: '#2a3a44', emissiveIntensity: 0.3 }); Object.assign(q, VELATO); q.opacity = 0.5; q.userData.insieme = [0, 0]
+      this.lastre = [lastra(7, 3), lastra(5, 8)].map((g) => { const o = new THREE.InstancedMesh(g, q, INCENDIO.segni * 26); o.count = 0; o.renderOrder = -26.2; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.userData.senzaPiede = true; this.scena.add(o); return o }); this.lastra = [0, 0] }
+  /** Tutto quello che il fuoco disegna, pronto per la scheda grafica prima che serva: senza, le prime fiamme si vedono in ritardo. */
+  scalda(sc) {
+    if (this.caldo || !sc?.compila) return; this.caldo = true; this.pitture(); this.erba(); this.vetrini(); const n = 3, g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); g.setAttribute('dati', new THREE.BufferAttribute(new Float32Array(16), 4)); const G = new THREE.Group()
+    this.matS.forEach((q, k) => { const o = new THREE.Mesh(g, q); o.receiveShadow = k === 2; G.add(o) }); sc.compila([G, this.fuoco, this.fumo, this.ciuffi, ...this.lastre], this.scena, { cede: true, pausa: 30 }).then(() => g.dispose(), () => {})
+  }
+  /** I ciuffi si alzano dalla neve dove è diventata sottile: attorno a ognuno se ne scioglie un po' di più. */
+  spunta(m) { const S = this.M.mossa; for (const [i, x, z, k, h, g] of m.userData.ciuffi) { const q = -(S?.quanto(x, z) ?? 0), su = limita((q - 0.24) / 0.12, 0, 1); this.ciuffi.setMatrixAt(i, W4.compose(V.set(x, this.M.altezza(x, z) - 0.02 - 0.3 * (1 - su), z), Q.setFromAxisAngle(SU, g), W.set(k, h, k))) } this.ciuffi.instanceMatrix.needsUpdate = true }
+  /** Attorno alla conca l'acqua rigela: lastre spezzate sul ciglio, a mazzi. */
+  gelo(m, r) {
+    this.vetrini()
+    m.userData.gelo = true; const { x, z } = m.userData, S = this.M.mossa, h = (a, b) => this.M.altezza(a, b), q = (a, b) => -(S?.quanto(a, b) ?? 0), metti = (k, M) => { const o = this.lastre[k], i = this.lastra[k]; o.setMatrixAt(i, M); this.lastra[k] = (i + 1) % (INCENDIO.segni * 26); o.count = Math.max(o.count, i + 1); o.instanceMatrix.needsUpdate = true }
+    const mazzi = [Math.random() * 6.283, Math.random() * 6.283, Math.random() * 6.283]
+    for (let i = 0; i < 26; i++) { const a = mazzi[i % 3] + tra(-0.55, 0.55); let R = r; while (R > 0.3 && q(x + Math.cos(a) * R, z + Math.sin(a) * R) < tra(0.05, 0.16)) R -= 0.05; const X = x + Math.cos(a) * R, Z = z + Math.sin(a) * R, y = h(X, Z)
+      { const k = tra(0.03, 0.11), e = 0.12, p = (h(X - e, Z) - h(X + e, Z)) / (2 * e), s = (h(X, Z - e) - h(X, Z + e)) / (2 * e), storta = i % 6 ? 0.14 : 0.42 /* stese sulla neve com'è lì, ogni tanto una alzata */; metti(i % 2, W4.compose(V.set(X, y + (i % 6 ? 0.002 : k * 0.12), Z), Q.setFromUnitVectors(SU, V2.set(p + tra(-storta, storta), 1, s + tra(-storta, storta)).normalize()).multiply(Q2.setFromAxisAngle(SU, Math.random() * 6.283)), W.set(k, tra(0.008, 0.018), k))) } }
+  }
+  /** Il vetro sull'acqua: pozzanghere fra le zolle che specchiano il cielo, il velo che ci gela sopra, e il ciglio fradicio che rigela lucido. */
+  vetro() {
+    const q = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.06, metalness: 0, envMapIntensity: 1.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); Object.assign(q, VELATO); q.userData.insieme = [0, 0]
+    q.onBeforeCompile = (s) => { s.uniforms.mappaG = { value: this.mappa }
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 dati; varying vec4 vG; varying vec2 vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvG=vec4((modelMatrix*vec4(position,1.)).xz,dati.y,dati.x); vR=uv;')
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        uniform sampler2D mappaG; varying vec4 vG; varying vec2 vR; vec4 gelo_;
+        float zolle(vec2 s){ return texture2D(mappaG,s*.43).r*.40+texture2D(mappaG,s*1.37+.4).g*.32+texture2D(mappaG,s*3.9+.7).g*.28; }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+        { vec2 s=vG.xy; float a=texture2D(mappaG,s*.071).r, b=texture2D(mappaG,s*.21+.3).r, c=texture2D(mappaG,s*.72+.6).r, d=texture2D(mappaG,s*1.63).b, h=zolle(s), sotto=smoothstep(.27,.31,vG.z+(c-.5)*.11+(b-.5)*.09+(d-.5)*.05);
+          float acqua=smoothstep(.43,.385,h)*smoothstep(.44,.54,a)*sotto, pelle=smoothstep(.375,.42,h)*acqua;                                           // l'acqua nei bassi, gelata dai bordi
+          float cre=min(abs(texture2D(mappaG,s*1.1+.2).r-.5),abs(texture2D(mappaG,s*1.9+.7).r-.47)), crepe=1.-smoothstep(.002,.010,cre);              // crepe sottili
+          float lastra=smoothstep(.05,.10,vG.z)*(1.-smoothstep(.24,.31,vG.z))*smoothstep(.47,.56,b*.55+c*.45), bolle=smoothstep(.60,.70,texture2D(mappaG,s*2.7).r);
+          float al=max(acqua*.62,max(pelle*.80,lastra*.62)); al=max(al,crepe*max(pelle,lastra)*.9); if(al<.02) discard;
+          vec3 ghiaccio=mix(vec3(.36,.50,.60),vec3(.70,.80,.87),bolle*.7+crepe*.6); diffuseColor=vec4(mix(vec3(.018,.026,.030),ghiaccio,max(pelle,lastra)),al); gelo_=vec4(acqua,lastra,crepe,bolle); }`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(.05,.16,gelo_.y)+.4*gelo_.z+.18*gelo_.w;')
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { vec2 s=vG.xy; float e=.03, k=texture2D(mappaG,s*.9).r; vec2 g=vec2(texture2D(mappaG,(s+vec2(e,0.))*.9).r-k,texture2D(mappaG,(s+vec2(0.,e))*.9).r-k)*mix(.25,2.6,gelo_.y); vec3 su=normalize((viewMatrix*vec4(-g.x,1.,-g.y,0.)).xyz); normal=normalize(mix(normal+su*.0,su,mix(.55,1.,gelo_.x))); }`) }
+    q.customProgramCacheKey = () => 'vetro-conca'; return q
+  }
+  /** Quello che stava sotto la neve: ciuffi d'erba secca e sassi, posati sul terreno. Li scopre la neve che cala. */
+  prato(m, r) {
+    this.erba()
+    m.userData.prato = true; const { x, z } = m.userData, S = this.M.mossa, n = INCENDIO.ciuffi, U = this.M.urti, giu = 0.5, terra = (a, b) => this.M.altezza(a, b) - (S?.quanto(a, b) ?? 0) - giu
+    const L = m.userData.ciuffi = []; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, R = r * 0.6 * Math.sqrt(Math.random()), k = tra(0.75, 1.5); L.push([this.posto, x + Math.cos(a) * R, z + Math.sin(a) * R, k, k * tra(0.95, 1.6), Math.random() * 6.283]); this.posto = (this.posto + 1) % (INCENDIO.segni * n); this.ciuffi.count = Math.max(this.ciuffi.count, L[i][0] + 1) }
+    if (U?.minuzie) for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283, R = r * 0.62 * Math.sqrt(Math.random()), X = x + Math.cos(a) * R, Z = z + Math.sin(a) * R, k = i < 5 ? tra(0.12, 0.26) : tra(0.03, 0.08); U.minuzie.lancia(i < 5 ? 'sasso' : i % 2 ? 'ghiaia' : 'ghiaia2', X, terra(X, Z) + k * 0.12, Z, 0, 0, 0, k, 0.6, 1) }
+    for (let i = 0; i < 34; i++) { const a = Math.random() * 6.283, R = r * tra(0.55, 1.25), X = x + Math.cos(a) * R, Z = z + Math.sin(a) * R, k = i % 2 ? tra(0.012, 0.04) : tra(0.015, 0.05); if (i % 2) U?.minuzie?.lancia(i % 4 === 1 ? 'ghiaia' : 'ghiaia2', X, this.M.altezza(X, Z) + 0.3, Z, Math.cos(a), 1, Math.sin(a), k, 0.6); else this.M.fx?.zolle?.lancia(X, this.M.altezza(X, Z) + 0.3, Z, Math.cos(a) * 0.8, 0.8, Math.sin(a) * 0.8, k, 90) } // zolle di fango e di neve buttate fuori
+  }
+  /**
+   * Il fuoco sulla neve: la scioglie davvero (neve-mossa.js: una conca dove si affonda), con il fondo bagnato, la fuliggine a chiazze e la cenere intorno.
+   * La macchia è una maglia sui punti della neve mossa, disegnata due volte: nella conca subito prima del coperchio che apre il buco, fuori sopra il pendio.
+   */
+  sporca(f, quanto, r, giu = 0, calore = 0.03) {
+    const S = this.M.mossa; if (giu > 0) S?.scioglie?.(f.x, f.z, r * (0.34 + 0.42 * quanto), giu * Math.min(1, 0.25 + quanto), calore)
+    let m = f.macchia; if (m && Math.hypot(m.userData.x - f.x, m.userData.z - f.z) > 1.1) { m = f.macchia = null; quanto = f.largo = 0.15 } // si è spostato: la vecchia resta lì
+    if (!m) {
+      const n = Math.ceil(r / PASSO) * 2, g = new THREE.PlaneGeometry(1, 1, n, n); this.pitture(); g.setAttribute('dati', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 4), 4)); m = f.macchia = new THREE.Group(); m.userData = { x: f.x, z: f.z, n, g }
+      this.matS.slice(0, 3).forEach((q, k) => { const o = new THREE.Mesh(g, q); o.renderOrder = k === 1 ? 2 : k ? -26.93 : -26.95; /* fra la neve mossa (−27) e il suo coperchio (−26) */ o.userData.senzaPiede = true; o.frustumCulled = false; if (k === 2) o.receiveShadow = true; m.add(o) }); this.scena.add(m); this.segni.push(m); if (this.segni.length > INCENDIO.segni) { const v = this.segni.shift(); this.scena.remove(v); v.userData.g.dispose(); v.userData.ciglio?.dispose(); if (v.userData.neve) this.scena.remove(v.userData.neve); v.userData.neveG?.dispose() }
     }
-    if (m.parent !== this.scena) return; const p = m.geometry.attributes.position, S = this.M.mossa, h = (a, b) => this.M.altezza(a, b) - Math.min(0, S?.quanto(a, b) ?? 0) /* sopra gli scavi il coperchio di neve-mossa.js nasconde quello che sta sotto */, y0 = h(f.x, f.z), n = Math.sqrt(p.count); m.position.set(f.x, y0, f.z); for (let i = 0; i < p.count; i++) { const a = -1 + 2 * (i % n) / (n - 1), b = -1 + 2 * Math.floor(i / n) / (n - 1); p.setXYZ(i, a * r, h(f.x + a * r, f.z + b * r) - y0 + 0.025, b * r) } p.needsUpdate = true; m.geometry.attributes.quanta.array.fill(quanto); m.geometry.attributes.quanta.needsUpdate = true
+    if (m.parent !== this.scena) return; if (giu > 0.3 && !m.userData.prato && quanto > 0.2) this.prato(m, r)
+    const { n, g } = m.userData, p = g.attributes.position, u = g.attributes.uv, D = g.attributes.dati, x0 = Math.round(m.userData.x / PASSO) * PASSO, z0 = Math.round(m.userData.z / PASSO) * PASSO, vista = S?.vista ?? ((a, b) => this.M.altezza(a, b) - (S?.quanto(a, b) ?? 0)), y0 = vista(x0, z0); m.position.set(x0, y0, z0)
+    for (let i = 0; i < p.count; i++) { const a = (i % (n + 1) - n / 2) * PASSO, b = (Math.floor(i / (n + 1)) - n / 2) * PASSO, X = x0 + a, Z = z0 + b, q = S?.quanto(X, Z) ?? 0; p.setXYZ(i, a, vista(X, Z) - y0 + q + 0.02, b); u.setXY(i, (X - m.userData.x) / r, (Z - m.userData.z) / r); D.setXYZW(i, quanto, Math.max(0, -q), 0, 0) }
+    p.needsUpdate = u.needsUpdate = D.needsUpdate = true; g.computeVertexNormals(); if (m.userData.ciuffi) this.spunta(m); if (giu > 0.3 && quanto > 0.2 && Math.abs(quanto - (m.userData.fatto ?? 0)) + (quanto === 1 && !m.userData.ultimo ? 1 : 0) > 0.1) { m.userData.ultimo = quanto === 1; this.ciglio(m, r, quanto) } if (giu > 0.3 && quanto > 0.62 && !m.userData.gelo) this.gelo(m, r)
   }
 
   // ───────── I pezzi interi che si staccano: pattini, manubrio, fresa
   /** Stacca la maglia o dal mezzo e la lancia (vx, vy, vz): da qui in poi è un corpo vero. */
   stacca(o, vx, vy, vz, massa, altezza) {
-    if (!o?.isMesh || !o.parent) return null; o.updateWorldMatrix(true, false); const g = o.geometry; g.boundingBox ?? g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()), m = g.boundingBox.getSize(new THREE.Vector3()).multiplyScalar(0.46), P = c.clone().applyMatrix4(o.matrixWorld); o.matrixWorld.decompose(V, Q, W); o.removeFromParent(); this.scena.add(o); o.scale.copy(W)
-    const p = { o, c, altezza, k: new Corpo({ p: P.toArray(), q: Q.toArray(), v: [vx, vy, vz], w: [tra(-5, 5), tra(-3, 3), tra(-5, 5)], mezzi: m.toArray().map((v) => Math.max(0.03, v)), massa, materia: 'metallo' }) }; this.staccati.push(p); this.posa(p); if (this.staccati.length > 10) this.scena.remove(this.staccati.shift().o); return p
+    if (!o?.isMesh || !o.parent) return null; o.updateWorldMatrix(true, false); const g = o.geometry; g.boundingBox ?? g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()), m = g.boundingBox.getSize(new THREE.Vector3()).multiplyScalar(0.46), P = c.clone().applyMatrix4(o.matrixWorld); o.matrixWorld.decompose(V, Q, W); o.removeFromParent(); this.scena.add(o); o.scale.copy(W); if (!o.material?.transparent) o.renderOrder = -29 /* prima dei coperchi: dentro un solco si vede */
+    const p = { o, c, altezza, k: new Corpo({ p: P.toArray(), q: Q.toArray(), v: [vx, vy, vz], w: [tra(-5, 5), tra(-3, 3), tra(-5, 5)], mezzi: m.toArray().map((v) => Math.max(0.03, v)), massa, materia: 'metallo' }), segno: { penna: {} }, caldo: 9 }; p.segno.c = p.k; this.staccati.push(p); this.posa(p); if (this.staccati.length > 10) this.scena.remove(this.staccati.shift().o); return p
   }
   posa({ o, c, k }) { o.quaternion.fromArray(k.q); o.position.copy(c).multiply(o.scale).applyQuaternion(o.quaternion).negate().add(V.fromArray(k.p)) }
 
   /** Prima si chiamano `fiamma` e `sbuffo` di questo fotogramma, poi questo. */
   passo(dt, occhio) {
-    this.t += dt; this.uT.value = this.t; for (const p of this.staccati) if (!p.k.dorme) { p.k.passo(dt, p.altezza); this.posa(p) }
+    this.t += dt; this.uT.value = this.t; const U = this.M.urti; for (const p of this.staccati) {
+      if (!p.k.dorme) { p.k.passo(dt, p.altezza, U?.neve); this.posa(p); U?.segno(p.segno, dt) } // cade, striscia, e lascia il suo solco
+      else if (p.caldo > 0) { // rovente: si scava il posto nella neve, e fuma
+        p.caldo -= dt; p.k.p[1] -= dt * 0.011; this.posa(p); if ((p.poi = (p.poi ?? 0) - dt) < 0) { p.poi = 0.7; const { r, a } = p.k.asse(), c = p.k.p, k = 1 - p.caldo / 9, R = Math.min(0.32, r + 0.05); this.M.fx?.impronta?.premi(c[0] - a[0], c[1] - a[1], c[2] - a[2], c[0] + a[0], c[1] + a[1], c[2] + a[2], R, 0.03 + 0.05 * k, 0.26); if (U) U.premuto = true; this.sbuffo(c[0], c[1] + 0.1, c[2], tra(-0.2, 0.2), 0.7, tra(-0.2, 0.2), 0.1, tra(0.4, 0.7), tra(1, 1.8), 0.5, 0.2 * (1 - k)) } } }
     if (this.lampi) for (let i = this.lampi.length - 1; i >= 0; i--) { const l = this.lampi[i]; l.t += dt; const u = l.t / 0.85; if (u >= 1) { this.lampi.splice(i, 1); continue } const f = (1 - u) ** 0.8; this.una(l.x, this.M.altezza(l.x, l.z) + 0.12, l.z, 0, 6.5 * l.r, 0, 0.5 * f, 1, l.gx ??= (this.M.altezza(l.x + 3, l.z) - this.M.altezza(l.x - 3, l.z)) / 6, l.gz ??= (this.M.altezza(l.x, l.z + 3) - this.M.altezza(l.x, l.z - 3)) / 6) }
     { const g = this.fuoco.geometry; g.instanceCount = this.n; this.fuoco.visible = this.n > 0; if (this.n) for (const a of this.A) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * 4); a.needsUpdate = true } this.n = 0 }
     const L = this.ordine; let n = 0; for (const p of this.P) { if (p.t >= p.dura) continue; p.t += dt; if (p.t >= p.dura) continue; const e = p.t / p.dura; if (!(p.soffia > this.t)) { p.soffia = this.t + 0.3; const h = Math.max(0.5, p.y - this.M.altezza(p.x, p.z)), w = this.vento(p.x, p.z, h); p.wx = w[0]; p.wz = w[1] } const f = 1 - Math.exp(-dt * 1.1); p.vx += ((p.wx ?? 0) * 0.55 - p.vx) * f; p.vz += ((p.wz ?? 0) * 0.55 - p.vz) * f; p.vy += (0.9 - p.vy) * f * 0.7; const g = p.seme * 40 + this.t * 0.9, mu = Math.min(1, e * 4) * 0.55; p.x += (p.vx + Math.sin(g + p.y * 1.3) * mu) * dt; p.y += (p.vy + Math.sin(g * 1.7) * mu * 0.4) * dt; p.z += (p.vz + Math.cos(g * 0.8 + p.y * 1.1) * mu) * dt; /* i vortici */ p.d = occhio ? (p.x - occhio.x) ** 2 + (p.y - occhio.y) ** 2 + (p.z - occhio.z) ** 2 : 0; p.e = e; L[n++] = p }

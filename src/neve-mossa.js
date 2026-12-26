@@ -75,6 +75,13 @@ export class NeveMossa {
     }
     return preso
   }
+  /** Il calore: attorno a (x, z) la neve si scioglie verso una conca profonda `giu` metri, al massimo `k` metri per volta. L'acqua se ne va: qui la neve non torna. */
+  scioglie(x, z, r, giu, k) {
+    let via = 0; for (let j = Math.ceil((z - r) / CELLA); j <= (z + r) / CELLA; j++) for (let i = Math.ceil((x - r) / CELLA); i <= (x + r) / CELLA; i++) {
+      const e = Math.hypot(i * CELLA - x, j * CELLA - z) / r + (caso(i, j) - 0.5) * 0.34, t = Math.min(1, Math.max(0, (1 - e) / 0.5)); if (t <= 0) continue
+      const c = this.nodo(i, j), manca = c + giu * t * t * (3 - 2 * t); if (manca > 0.004) via -= this.metti(i, j, -Math.min(manca, k * (0.4 + 0.6 * t)), 1) }
+    return via * AREA
+  }
   /** Metri cubi in più dentro un rettangolo davanti a (x, z): quello che la lama ha davanti. */
   davanti(x, z, dx, dz, largo, lungo) { const R = Math.hypot(largo / 2, lungo); let s = 0; for (let j = Math.ceil((z - R) / CELLA); j <= (z + R) / CELLA; j++) for (let i = Math.ceil((x - R) / CELLA); i <= (x + R) / CELLA; i++) { const ex = i * CELLA - x, ez = j * CELLA - z, av = ex * dx + ez * dz; if (av < 0 || av > lungo || Math.abs(ex * dz - ez * dx) > largo / 2) continue; s += Math.max(0, this.nodo(i, j)) } return s * AREA }
   quotaBase(i, j) { const a = Math.floor(i / N), b = Math.floor(j / N), q = this.prendi(a, b); return q ? q.h[(j - b * N) * N + i - a * N] : this.base(i * CELLA, j * CELLA) }
@@ -113,7 +120,8 @@ export class NeveMossa {
 
   // ───────── Vedersi
   /** materia: la neve del pendio. vista(x, z): il pendio com'è disegnato. Il buco si apre come in solchi.js: prima questa, poi un coperchio di sola profondità, poi il pendio. */
-  monta(scena, materia, vista) {
+  monta(scena, materia, vista, margine) {
+    this.margine = margine
     const n = this.n, g = this.g = new THREE.BufferGeometry(), c = this.c = new THREE.BufferGeometry(), at = (geo, nome) => { const a = new THREE.BufferAttribute(new Float32Array(n * V * V * 3), 3); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(nome, a); return a }
     this.vista = vista; this.P = at(g, 'position'); this.Nn = at(g, 'normal'); this.D = at(g, 'dati'); this.C = at(c, 'position')
     const I = new Uint32Array(n * N * N * 6); let q = 0; for (let t = 0; t < n; t++) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = t * V * V + j * V + i; I.set([a, a + V, a + 1, a + 1, a + V, a + V + 1], q); q += 6 }
@@ -136,9 +144,9 @@ export class NeveMossa {
         const buco = d < -NIENTE, accanto = min < -NIENTE, pieno = d > NIENTE
         P[k] = K[k] = (q.a * N + i) * CELLA; P[k + 2] = K[k + 2] = (q.b * N + j) * CELLA
         P[k + 1] = H[e] + (buco || pieno ? d : accanto ? 0.006 : max > NIENTE ? -0.025 : -3) // la neve intatta la disegna il pendio
-        K[k + 1] = H[e] + (buco ? 0.012 : accanto ? 0.002 : -3.5) // il coperchio finisce sempre prima: niente fessure
+        K[k + 1] = H[e] + (buco ? 0.012 + Math.min(0.05, Math.max(0, -d - 0.1) * 0.25) /* al centro più alto: il pendio, disegnato a triangoli più larghi, non spunta */ : accanto ? 0.002 : -3.5) // il coperchio finisce sempre prima: niente fessure
         const gx = (H[e + 1] + Q[e + 1] - H[e - 1] - Q[e - 1]) / (2 * CELLA), gz = (H[e + E] + Q[e + E] - H[e - E] - Q[e - E]) / (2 * CELLA), l = 1 / Math.hypot(gx, 1, gz); W[k] = -gx * l; W[k + 1] = l; W[k + 2] = -gz * l
-        D[k] = 0.013; D[k + 1] = 6; D[k + 2] = 0 // 6 = neve smossa: qui la roccia non affiora
+        const poca = Math.min(1, Math.max(0, (Math.max(max, -min) - 0.02) / 0.10)), R = this.margine?.(P[k], P[k + 2]), mar = R ? Math.max(-4, Math.min(4, R.margine)) : 6; D[k] = R ? R.lat ?? 0.013 : 0.013; D[k + 1] = mar + (6 - mar) * poca; D[k + 2] = 0 // 6 = neve smossa: qui la roccia non affiora; dove è mossa appena restano le righe del gatto
       }
       manda(q.posto) }
     let alto = 0; for (const q of this.T.values()) alto = Math.max(alto, q.posto + 1); this.g.setDrawRange(0, alto * N * N * 6); this.c.setDrawRange(0, alto * N * N * 6); this.m.visible = this.o.visible = alto > 0

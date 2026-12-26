@@ -1,5 +1,6 @@
 // Ammaccature, rotture e fuoco. I mezzi hanno una `vita` da 1 a 0: la lamiera si piega dove prende il colpo (i vertici si spostano davvero), sotto metà esce fumo,
 // in fondo prende fuoco e dopo un po' scoppia. Il fuoco passa a quello che brucia (legno, stoffa, gomma) e lo spengono la neve e l'acqua.
+import { primaDelCoperchio } from './solchi.js'
 import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { SCHEDE } from './urti-conti.js'
@@ -29,7 +30,7 @@ export class Danni {
   /** Fiamme, fumo e braci (src/incendio.js): nascono la prima volta che servono. */
   get inc() { return this.inc_ ??= new Incendio(this.G.M.scena, this.G.M) }
   /** I materiali del mezzo diventano quelli che bruciano: la chiazza parte dal motore. */
-  arde(q) { if (q.arde) return; const G = q.T.di === 'gatto', u = q.arde = { uBr: { value: 0 }, uBrace: { value: 0 }, uDa: { value: G ? new THREE.Vector3(0, 1.3, -1.2) : new THREE.Vector3(0, 0.55, 0.55) }, uLargo: { value: G ? 3.4 : 1.6 } }, fatti = new Map(); q.visto.telaio.traverse((o) => { if (!o.isMesh || !o.material?.isMeshStandardMaterial) return; if (o.material.transparent) { o.userData.vetro = true; return } let m = fatti.get(o.material); if (!m) fatti.set(o.material, m = materiaBruciata(o.material, u)); o.material = m }) }
+  arde(q) { if (q.arde) return; primaDelCoperchio(q.visto.g); const G = q.T.di === 'gatto', u = q.arde = { uBr: { value: 0 }, uBrace: { value: 0 }, uDa: { value: G ? new THREE.Vector3(0, 1.3, -1.2) : new THREE.Vector3(0, 0.55, 0.55) }, uLargo: { value: G ? 3.4 : 1.6 } }, fatti = new Map(); q.visto.telaio.traverse((o) => { if (!o.isMesh || !o.material?.isMeshStandardMaterial) return; if (o.material.transparent) { o.userData.vetro = true; return } let m = fatti.get(o.material); if (!m) fatti.set(o.material, m = materiaBruciata(o.material, u)); o.material = m }) }
   /** Una botta: quanto toglie, e dove (punto e verso nel mondo) se si deve vedere. */
   botta(q, quanto, dove) {
     if (quanto <= 0) return; const prima = q.vita; q.vita = Math.max(0, q.vita - quanto)
@@ -46,6 +47,7 @@ export class Danni {
   // ───────── Il fuoco
   /** Quanto è bruciata la carrozzeria e quanto brillano le braci, poi si disegna tutto. */
   vedi(dt, S) {
+    if (!this.inc_?.caldo && this.G.sc?.compila && this.G.lista.some((q) => q.f && Math.hypot(q.f.x - S.d.x, q.f.z - S.d.z) < 70)) this.inc.scalda(this.G.sc) // vicino a un mezzo il fuoco si tiene pronto
     for (const q of this.G.lista) if (q.arde) { const u = q.arde; if (q.brucia) { u.uBr.value = Math.min(0.78, u.uBr.value + dt * 0.085); u.uBrace.value += (1 - u.uBrace.value) * dt * 2 } else if (q.bruciato) { u.uBr.value = Math.min(1, u.uBr.value + dt * 0.05); u.uBrace.value += (0 - u.uBrace.value) * dt * 0.055 } else u.uBrace.value *= Math.exp(-dt * 1.5) }
     if (this.inc_) { const o = this.G.sc?.c?.position ?? S.d; this.inc_.passo(dt, o) }
   }
@@ -69,7 +71,7 @@ export class Danni {
   aPezzi(q, x, y, z) {
     const v = q.visto, G = q.T.di === 'gatto', U = this.G.M.urti, via = (o, m) => { const a = Math.random() * 6.283, k = caso(1.5, 4); this.inc.stacca(o, Math.cos(a) * k, caso(3.5, 6), Math.sin(a) * k, m, this.G.T.h) }
     v.telaio.traverse((o) => { if (o.userData.vetro) o.visible = false }); if (G) via(v.pennello?.children[0], 420); else { via(v.manubrio?.children[0], 9); via(v.pattini?.[Math.random() * 2 | 0]?.children[0], 14) }
-    if (U) for (let i = 0; i < (G ? 16 : 10); i++) { const a = Math.random() * 6.283, k = caso(2, 7); U.schegge.lancia(i % 3 === 2 ? 'coccio' : i % 5 === 1 ? 'tubo' : 'lamiera', x + Math.cos(a) * 0.4, y + 0.3, z + Math.sin(a) * 0.4, Math.cos(a) * k, caso(2.5, 7), Math.sin(a) * k, { colore: ['#1b1817', '#2a2421', '#3a2418', '#151312'][i % 4], scala: [caso(0.6, 1.3), 1, caso(0.6, 1.3)] }) }
+    if (U) for (let i = 0; i < (G ? 30 : 20); i++) { const a = Math.random() * 6.283, k = caso(1.2, 7); U.schegge.lancia(i % 3 === 2 ? 'coccio' : i % 5 === 1 ? 'tubo' : 'lamiera', x + Math.cos(a) * 0.4, y + 0.3, z + Math.sin(a) * 0.4, Math.cos(a) * k, caso(2.5, 7), Math.sin(a) * k, { colore: ['#1b1817', '#2a2421', '#3a2418', '#151312'][i % 4], scala: [caso(0.6, 1.3), 1, caso(0.6, 1.3)] }) }
   }
   passo(dt, S, A) {
     this.vedi(dt, S)
@@ -80,7 +82,9 @@ export class Danni {
     for (let i = this.fuochi.length - 1; i >= 0; i--) {
       const f = this.fuochi[i]; f.t += dt; if (f.resti?.f) { f.x = f.resti.f.x; f.y = f.resti.f.y; f.z = f.resti.f.z } if (f.q) { f.x = f.q.f.x; f.y = f.q.f.y; f.z = f.q.f.z; if (f.q.f.bagnato) { this.spegni(f.q); continue } } const u = f.t / f.dura; f.forza = f.resti ? 0.7 * (1 - u) : Math.min(1, f.forza + dt * (f.q ? 0.16 : 0.3)) * (f.e && u > 0.75 ? (1 - u) * 4 : 1)
       const l = Math.hypot(f.x - d.x, f.z - d.z); if (l < 160) { const n = FUOCHI.fiamme * 0.09 * f.forza * dt * (l > 60 ? 0.4 : 1), alto = f.e ? (this.G.M.urti?.misure(f.e.s).alto ?? 1) : f.q?.T.di === 'gatto' ? 1.7 : 0.6; this.resto = (this.resto ?? 0) + n; while (this.resto > 1) { this.resto--; const x = f.x + caso(-f.r, f.r), z = f.z + caso(-f.r, f.r), y = f.y + caso(0.1, alto); F.lancia(SCINTILLA, x, y, z, caso(-1, 1), caso(2, 5), caso(-1, 1), 0.028, caso(0.6, 1.5), 1, 0.6, 0.2) }
-        { const q = f.q ?? (f.resti?.f ? f.resti : null); this.inc.fiamma(f, alto, l, dt, q ? q.f.rotta : 0, q ? f.r * (q.T.di === 'gatto' ? 1.7 : 1.5) : f.r); if ((f.stende = (f.stende ?? 0) - dt) < 0) { f.stende = 0.45; f.largo = Math.min(1, (f.largo ?? 0.12) + (f.q || f.resti ? 0.035 : 0.02)); if (f.q || f.resti || f.r > 0.3) this.inc.sporca(f, f.largo, 1.2 + f.r * 2.6) } }
+        { const q = f.q ?? (f.resti?.f ? f.resti : null); this.inc.fiamma(f, alto, l, dt, q ? q.f.rotta : 0, q ? f.r * (q.T.di === 'gatto' ? 1.7 : 1.5) : f.r); if ((f.stende = (f.stende ?? 0) - dt) < 0) { f.stende = 0.45; f.largo = Math.min(1, (f.largo ?? 0.12) + (f.q || f.resti ? 0.035 : 0.02)); const G = (f.q ?? f.resti)?.T.di === 'gatto', piano = !q || Math.hypot(q.f.vx, q.f.vz) < 0.8; if (piano) { this.inc.sporca(f, f.largo, 1.2 + f.r * 2.6, q ? 0.5 : 0.4, 0.014 + 0.03 * f.forza); if (q) { q.quieto = 0; q.scosso = true } /* la neve cala sotto di lui: si riassesta */
+            const a = Math.random() * 6.283, R = (1.2 + f.r * 2.6) * (0.3 + 0.3 * f.largo); this.inc.sbuffo(f.x + Math.cos(a) * R, f.y + 0.15, f.z + Math.sin(a) * R, caso(-0.3, 0.3), caso(0.6, 1.3), caso(-0.3, 0.3), 0.2, caso(0.7, 1.3), caso(1.2, 2.2), 0.5, 0.2) } // l'acqua che va in vapore sul ciglio
+          if (q && l < 60 && Math.random() < 0.1) { const a = Math.random() * 6.283; this.G.M.urti?.schegge.lancia('coccio', f.x + Math.cos(a) * f.r, f.y + caso(0.4, alto), f.z + Math.sin(a) * f.r, Math.cos(a) * 1.2, 0.8, Math.sin(a) * 1.2, { colore: '#171412', scala: [caso(0.4, 1), 1, caso(0.4, 1)] }) } } }
         if (!(this.crepita > this.G.ora)) { this.crepita = this.G.ora + caso(0.07, 0.2); const s = A.suono; s?.soffio?.(s.grani, 'bandpass', caso(700, 2600), 0.05 * limita(1 - l / 50, 0, 1), 0.09) } }
       if (f.e) { const e = f.e, k = 1 - 0.88 * Math.min(1, u * 1.4); if (e.rgb) for (let j = 0; j < 3; j++) e.rgb[j] = f.tinta[j] * k; this.G.M.urti?.S.tocca(e.s, e) }
       if ((f.passa = (f.passa ?? FUOCHI.dopo) - dt) < 0) { f.passa = FUOCHI.dopo; if (f.forza > 0.4) { for (const o of [...(this.G.M.urti?.S.vicini(f.x, f.z) ?? [])]) if (o.e && o.e !== f.e && Math.hypot(o.x - f.x, o.z - f.z) < FUOCHI.passa + f.r) this.incendia(o.e); for (const q of this.G.lista) if (q.f && q !== f.q && !q.perso && Math.hypot(q.f.x - f.x, q.f.z - f.z) < FUOCHI.passa + f.r + 0.6) this.botta(q, 0.3, null) } }
