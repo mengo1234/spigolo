@@ -175,7 +175,7 @@ float altezza_(vec3 d,float tipo){
           #ifdef LEGGERA
           float alta=0.;
           #else
-          float alta=altezza_(vD.xyz,tipo), alta0=alta; vec2 pende=vec2(altezza_(vD.xyz+dFdx(vD.xyz),tipo),altezza_(vD.xyz+dFdy(vD.xyz),tipo))-alta; // la pendenza si calcola, non si legge dai pixel vicini: niente quadretti
+          vec3 dpx_=dFdx(vD.xyz), dpy_=dFdy(vD.xyz); float alta=0.; vec2 pende=vec2(0.); for(int j=0;j<3;j++){ float q=altezza_(vD.xyz+(j==1?dpx_:j==2?dpy_:vec3(0.)),tipo); if(j==0) alta=q; else if(j==1) pende.x=q; else pende.y=q; } pende-=alta; float alta0=alta; // la pendenza si calcola, non si legge dai pixel vicini: niente quadretti. In un ciclo: scritto tre volte, il programma ci metteva il doppio a prepararsi
           #endif
           float incavo=smoothstep(.45,1.,nMappa.b), neve=0.;
           float pant=step(tipo,.5), giac=step(.5,tipo)*step(tipo,1.5), collo=step(1.5,tipo)*step(tipo,2.5);
