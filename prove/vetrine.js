@@ -43,7 +43,7 @@ export const cabina = async (scena) => {
 }
 /** Il pilone in piedi, e la sua testa. */
 export const pilone = async (scena, giu = 0) => {
-  const I = await import('../src/impianti.js'), G = I.geometrie(), M = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.55, roughness: 0.45 }), P = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, color: 0xc4421c }), N = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })
+  const I = await import('../src/impianti.js'), G = I.geometrie(), M = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.55, roughness: 0.45 }), P = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62 }), N = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })
   const g = new THREE.Group(); g.add(new THREE.Mesh(G.fusto, M), new THREE.Mesh(G.materasso, P), new THREE.Mesh(G.neve, N)); const t = new THREE.Mesh(+giu ? G.testaGiu : G.testa, M); t.position.y = 12.6; g.add(t); sta(scena, g)
 }
 /** Cose del bosco: abete:0, larice, cembro, alberello, cespuglio, ceppo, caduto, zolla. */
