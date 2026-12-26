@@ -439,7 +439,7 @@ export class Aperto {
   /** C'è un tronco, un muro o un pilone entro un metro e mezzo? Restituisce il punto da cui allontanarsi. */
   urto(x, z) {
     const i = Math.floor((x - this.min[0]) / TASS), j = Math.floor((z - this.min[1]) / TASS), f = this.foreste.get(j * 100 + i)
-    if (f) for (let k = 0; k < f.length; k += 5) if (Math.abs(f[k] - x) < 1.2 && Math.abs(f[k + 2] - z) < 1.2) return [f[k], f[k + 2]]
+    if (f) for (let k = 0; k < f.length; k += 5) if (Math.abs(f[k] - x) < 1.2 && Math.abs(f[k + 2] - z) < 1.2 && !this.boschi.carico.spezzato(f[k], f[k + 2])) return [f[k], f[k + 2]]
     for (const imp of this.impianti) for (const p of imp.piloni) if (Math.abs(p.x - x) < 1.1 && Math.abs(p.z - z) < 1.1) return [p.x, p.z]
     for (const c of this.cannoni) for (const p of c.lista) if (Math.abs(p.x - x) < 0.9 && Math.abs(p.z - z) < 0.9) return [p.x, p.z]
     for (const c of this.case) { const q = urtoMuri(c, x, z); if (q) return q }
