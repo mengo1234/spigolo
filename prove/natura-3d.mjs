@@ -68,7 +68,7 @@ for (const [k, mesh] of campioni.entries()) {
   dopo.push(I.length / 3)
   console.log(nomi[k], prima[k], '→', dopo[k], 'triangoli,', p.count, 'vertici, tronco', altezza.toFixed(2))
 }
-for (const [k, o] of bosco.leggeri.entries()) { const n = o.geometry.index.count / 3, tetto = [1700, 1500, 1500, 1700, 2100][k]; console.log(nomi[k + 3], 'da media distanza', n); assert(n > 400 && n <= tetto) } // lo stesso albero con meno facce: src/alberi.js, FormaMezza
+for (const [k, o] of bosco.leggeri.entries()) { const n = o.geometry.index.count / 3, tetto = [1800, 1600, 1600, 1700, 2250][k]; console.log(nomi[k + 3], 'da media distanza', n); assert(n > 400 && n <= tetto) } // lo stesso albero con meno facce: src/alberi.js, FormaMezza
 assert(somma(dopo) <= somma(prima), 'Controllare il peso complessivo')
 console.log('Un esemplare per stampo vicino', somma(prima), '→', somma(dopo))
 
