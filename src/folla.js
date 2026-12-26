@@ -347,7 +347,7 @@ export function misureTeste(lod = 0) {
 // ───────── Il corpo
 const BUSTO = [[0, 0.188, 0.142], [0.14, 0.182, 0.136], [0.33, 0.162, 0.118], [0.52, 0.164, 0.12], [0.72, 0.19, 0.128], [0.84, 0.196, 0.118], [0.92, 0.15, 0.098], [0.97, 0.094, 0.082], [1, 0.07, 0.07]]
 const MANICA = [[0, 0.03, 0.035], [0.07, 0.07, 0.076], [0.16, 0.078, 0.082], [0.34, 0.066, 0.069], [0.52, 0.058, 0.061], [0.62, 0.062, 0.064], [0.86, 0.049, 0.051], [1, 0.045, 0.047]]
-const CALZONE = [[0, 0.085, 0.098], [0.1, 0.098, 0.11], [0.3, 0.09, 0.098], [0.5, 0.078, 0.083], [0.6, 0.079, 0.085], [0.82, 0.072, 0.076], [0.93, 0.082, 0.088], [1, 0.078, 0.084]]
+import { pantalone } from './pantaloni-sagome.js'
 /** Gli anelli del busto: orlo, pancia, fascia a punta sul petto, carré col filetto. Fissi: li colora la fantasia. */
 function tagliBusto(lod) {
   const v = (base, k) => (a) => base + k * Math.abs(Math.cos(a)), carre = (d) => (a) => 0.775 - 0.045 * Math.max(0, Math.sin(a)) ** 3 - d
@@ -395,15 +395,11 @@ function braccio(B, J, C, i, lod) {
   } else palla(B, w.clone().addScaledVector(v, 0.045), 0.045, 0.06, 0.05, q, 2, 4, Z('guanto'))
 }
 function gamba(B, J, C, i, lod) {
-  const st = J.cav[i], fine = J.ginocchia[i].clone().lerp(st, 0.86), P = spezzata(J.anche[i].clone().addScaledVector(J.su, 0.03), J.ginocchia[i], fine, 0.13)
-  const tagli = [[0, 0.1, 0.22, 0.34, 0.41, 0.46, 0.5, 0.55, 0.61, 0.72, 0.84, 0.92, 0.985, 1], [0, 0.15, 0.4, 0.5, 0.6, 0.84, 0.99, 1], [0, 0.45, 0.6, 0.99, 1]][lod], lati = [10, 6, 4][lod]
+  const { tagli, lati, punto } = pantalone(J, C, i, lod, tab)
   const banda = (t) => (t < 0.45 ? 0 : t < 0.6 ? 1 : t < 0.84 ? 2 : 3)
-  tubo(B, {
-    tagli, lati, centro: P, assi: J.assB.clone().add(V(0, 0.001, 0)),
-    raggi: (t) => { if (t > 0.995) return [0.062, 0.07]; const [a, b] = tab(CALZONE, t), k = C.largo > 1 ? 1.16 + 0.1 * t : C.donna ? 0.92 : 1; return [a * k, b * k] }, // l'orlo si stringe sul gambale
-    zona: (i_, j) => { const a = -Math.PI / 2 + (j + 0.5) / lati * Math.PI * 2, fuori = (i ? -1 : 1) * Math.cos(a) > 0.85; return Z('gamba', banda((tagli[i_] + tagli[i_ + 1]) / 2) * 2 + (fuori ? 1 : 0)) },
-    uv: (u, t) => uvQ(Q.gamba, u, 1 - t),
-  })
+  griglia(B, tagli.length - 1, lati, punto,
+    (i_, j) => { const a = -Math.PI / 2 + (j + 0.5) / lati * Math.PI * 2, fuori = (i ? -1 : 1) * Math.cos(a) > 0.85; return Z('gamba', banda((tagli[i_] + tagli[i_ + 1]) / 2) * 2 + (fuori ? 1 : 0)) },
+    (k, j) => uvQ(Q.gamba, j / lati, 1 - tagli[k]))
 }
 /** Lo scarpone. Da sci: guscio e gambale rigidi, ganci, perno. Da tavola: più alto e morbido, suola chiara, lacci; il gambale segue la tibia. Colori: coloriGente (0..4 da sci, 5..9 da tavola). */
 function scarpa(B, J, C, i, lod) {
