@@ -1,40 +1,51 @@
 import { COSA as C } from './attrezzi-forme.js'
 
-// Profilo sul piano locale XY, apertura verso +Z. Tre campioni per lato
-// dell'impronta, con facce piane dentro ed esterno arrotondato dal tornio.
-export function brugola(o,x,y,z,r,verso,diametro=18) {
-  const P=[],N=[],I=[],U=[],luce=[]
-  const n=diametro, angolo=Math.PI*2/n
-  function cerchio(raggio,h,ang,cava,ao) {
+// Profilo della testa tornita: raggio, quota, normale radiale e assiale,
+// occlusione al fondo del foro, raggio misurato all'apotema dell'esagono.
+const SCI = [
+  [1,-.38,1,0,.46],[1,-.134,Math.sin(1.23),Math.cos(1.23),.96],
+  [.895,-.016,Math.sin(.36),Math.cos(.36),1],[.83,0,0,1,1],
+  [.454,0,0,1,.93,true],[.375,-.081,-Math.sin(1.16),Math.cos(1.16),.52,true],
+  [.375,-.215,-1,0,.055,true],[.375,-.215,0,1,.028,true],
+]
+const TAVOLA = [
+  [1,0,.91,.42,.55],[.86,.8,.42,.91,.9],[.76,1,0,1,1],
+  [.47*.866,1,-.28,.96,.78,true],[.4*.866,.51,-.78,.63,.11,true],
+]
+const RIDOTTA = [TAVOLA[0],TAVOLA[2],TAVOLA[3],TAVOLA[4]]
+
+// Nel piano XY con apertura verso +Z. Le UV sono coordinate in metri sul disco.
+function tornisci(o,profilo,r,h,n) {
+  const sci=profilo===SCI, P=[],N=[],I=[],U=[],luce=[]
+  for(const [j,[rho,quota,nr,nz,ao,cava]] of profilo.entries()) {
     for(let i=0;i<n;i++) {
-      const t=i*angolo,c=Math.cos(t),s=Math.sin(t)
+      const t=i*Math.PI*2/n,c=Math.cos(t),s=Math.sin(t)
       const fianco=(Math.floor(i*6/n)+.5)*Math.PI/3
-      const d=cava ? r*raggio/Math.cos(t-fianco) : r*raggio
-      P.push(d*c,d*s,h*r)
-      U.push(d*c,d*s)
-      N.push(Math.sin(ang)*c,Math.sin(ang)*s,Math.cos(ang))
+      const d=cava ? r*rho/Math.cos(t-fianco) : r*rho
+      P.push(d*c,d*s,quota*h)
+      U.push(d*c,(sci?1:-1)*d*s)
+      N.push(nr*c,nr*s,nz)
       luce.push(ao)
-    }
-  }
-  function unisci() {
-    const k=luce.length-2*n
-    for(let i=0;i<n;i++){
-      const a=k+i,b=k+(i+1)%n
+      if(!j || sci && j===profilo.length-1) continue
+      const a=(j-1)*n+i,b=(j-1)*n+(i+1)%n
       I.push(a,b,a+n,b,b+n,a+n)
     }
   }
-  cerchio(1,-.38,1.57,false,.46)
-  cerchio(1,-.134,1.23,false,.96); unisci()
-  cerchio(.895,-.016,.36,false,1); unisci()
-  cerchio(.83,0,0,false,1); unisci()
-  cerchio(.454,0,0,true,.93); unisci()
-  cerchio(.375,-.081,-1.16,true,.52); unisci()
-  cerchio(.375,-.215,-1.57,true,.055); unisci()
-  const e=luce.length
-  cerchio(.375,-.215,0,true,.028)
-  for(let i=2;i<n;i++) I.push(e,e+i-1,e+i)
+  const fondo=(profilo.length-1)*n
+  for(let i=2;i<n;i++) I.push(fondo,fondo+i-1,fondo+i)
   const da=o.C.length
-  o.entro(x,y,z,verso==='su' ? -Math.PI/2 : 0,verso==='su' ? 0 : verso*Math.PI/2,0,
-    ()=>o.aggiungi(P,N,I,C.metallo,0xb7c2cf,U,luce.map(()=>40)))
+  // La tavola somma altre 20 unità al termine dell'assemblaggio.
+  o.aggiungi(P,N,I,C.metallo,sci?0xb7c2cf:0xd1d6dc,U,luce.map(()=>sci?40:20))
   for(let i=0;i<luce.length;i++) for(let c=0;c<3;c++) o.C[da+3*i+c]*=luce[i]
+}
+
+export function brugola(o,x,y,z,r,verso,diametro=12) {
+  o.entro(x,y,z,verso==='su' ? -Math.PI/2 : 0,verso==='su' ? 0 : verso*Math.PI/2,0,
+    ()=>tornisci(o,SCI,r,r,diametro))
+}
+
+export function brugolaTavola(o,x,y,z,r,h,rx=0,rz=0) {
+  if(o.livello===2) return
+  o.entro(x,y,z,rx,0,rz,()=>o.entro(0,0,0,-Math.PI/2,0,0,
+    ()=>tornisci(o,o.livello?RIDOTTA:TAVOLA,r,h,o.livello?6:12)))
 }
