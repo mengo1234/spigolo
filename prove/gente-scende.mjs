@@ -39,12 +39,14 @@ export function inVista(d, x, z, largo = 0.85) {
 /** Le figure di chi è senza sci qui sono finte come le altre: conta quello che la gente fa. */
 const senzaForme = async (A) => { const T = A.soccorsi; if (!T) return; await T.cuce?.(); T.preparo = T.pronti = true; for (const c of CORPO) for (let k = 0; k < 3; k++) T.mappa.set(c + ':' + k, FERMA) }
 
+/** Lastre di ghiaccio finte ma sempre le stesse: una chiazza ogni tanto, larga una decina di metri. */
+export const gelo = (x, z) => Math.max(0, Math.min(1, (Math.sin(x * 0.11 + 2 * Math.sin(z * 0.05)) * Math.sin(z * 0.13 + 1.7 * Math.sin(x * 0.04)) - 0.55) * 5))
 export async function prova(minuti = 1.5, seme = 11) {
   let s0 = seme; Math.random = () => { s0 = (s0 * 16807) % 2147483647; return s0 / 2147483647 }
-  const imp = M.impianti.map((i) => ({ ...i })), A = new AltriSciatori({ scena: new THREE.Scene(), altezza, percorsi, quanti: 14, affolla: true, impianti: imp, rifugi: M.rifugi, soste: { vicina, libero, evita: [] } }); A.corpi.Q.quanti = 0
+  const imp = M.impianti.map((i) => ({ ...i })), A = new AltriSciatori({ scena: new THREE.Scene(), altezza, percorsi, quanti: 14, affolla: true, gelo, impianti: imp, rifugi: M.rifugi, soste: { vicina, libero, evita: [] } }); A.corpi.Q.quanti = 0
   for (let k = 0; k < 40 && !A.fermiPronti; k++) await new Promise((ok) => setTimeout(ok, 5))
   await senzaForme(A)
-  const o = { minuti: 0, gente: 0, massimo: 0, scontri: 0, vicini: 0, blocchi: 0, inMezzo: 0, compare: 0, sparisce: 0, vuoto: 0, muro: 0, passaggio: 1e9, urti: 0, ms: 0, msMax: 0, fuori: 0, rotti: 0, fila: [], traccia: [], classi: 0, bande: 0, soste: 0, cadute: 0, terra: { scene: 0, insieme: 0, aiutati: 0, toboga: 0, bimbi: 0, durata: 0 }, ronda: { minuti: 0, soste: 0 }, quali: {} }, dt = 1 / +(process.env.FPS ?? 60)
+  const o = { neve: { ghiaccio: { t: 0, v: 0, cadute: 0 }, neve: { t: 0, v: 0, cadute: 0 }, fermiSuLastra: 0 }, minuti: 0, gente: 0, massimo: 0, scontri: 0, vicini: 0, blocchi: 0, inMezzo: 0, compare: 0, sparisce: 0, vuoto: 0, muro: 0, passaggio: 1e9, urti: 0, ms: 0, msMax: 0, fuori: 0, rotti: 0, fila: [], traccia: [], classi: 0, bande: 0, soste: 0, cadute: 0, terra: { scene: 0, insieme: 0, aiutati: 0, toboga: 0, bimbi: 0, durata: 0 }, ronda: { minuti: 0, soste: 0 }, quali: {} }, dt = 1 / +(process.env.FPS ?? 60)
   const vie = ['Saxner II', 'Kalcher Alm III', 'Enzian I', 'Blosegg', 'Rinneralm II', 'Rinneralm Profi', 'Collegamento Jaufen-Ratschings'].map((n) => A.percorsi.find((q, i) => percorsi[i].nome === n)).filter(Boolean)
   const ATTESE = {}
   let N = 0, T = 0, campioni = 0
@@ -64,7 +66,8 @@ export async function prova(minuti = 1.5, seme = 11) {
         const g = n.g.position, salto = Math.hypot(g.x - q.gx, g.z - q.gz) > 3; if (n.vivo && (!q.vivo || salto) && inVista(d, n.x, n.z)) { o.compare++; (o.quali.compare ??= []).push([n.ruolo, n.stato, Math.hypot(n.x - d.x, n.z - d.z) | 0]) } if (q.vivo && (!n.vivo || salto) && inVista(d, q.x, q.z)) { o.sparisce++; (o.quali.sparisce ??= []).push([n.ruolo, q.st, Math.hypot(q.x - d.x, q.z - d.z) | 0]) } }
       for (const n of V) {
         if (!Number.isFinite(n.x + n.z + n.yaw)) { o.rotti++; continue } const q = prima.get(n), dist = Math.hypot(n.x - d.x, n.z - d.z)
-        if (n.giu && !q?.giu) o.cadute++; if (n.stato === 'fermo' && q?.st !== 'fermo' && q?.vivo) { o.soste++; if (n.q.w / 2 - Math.abs(A.lat(n, n.s)) > 4.5 && !n.capo && !n.recita && n.serve !== 'soccorso' && n.fai !== 'allaccia') { o.inMezzo++; (o.quali.inMezzo ??= []).push([n.ruolo, n.s | 0, n.fai]) } }
+        if (n.stato === 'scia' && !n.giu && dist < 80) { const k = gelo(n.x, n.z) > 0.4 ? 'ghiaccio' : 'neve'; o.neve[k].t += dt; o.neve[k].v += n.vc * dt }
+        if (n.giu && !q?.giu) { o.cadute++; if (q && dist < 80) o.neve[gelo(n.x, n.z) > 0.4 ? 'ghiaccio' : 'neve'].cadute++ } if (n.stato === 'fermo' && q?.st !== 'fermo' && q?.vivo && !n.recita && n.fai !== 'allaccia' && gelo(n.x, n.z) > 0.55) o.neve.fermiSuLastra++; if (n.stato === 'fermo' && q?.st !== 'fermo' && q?.vivo) { o.soste++; if (n.q.w / 2 - Math.abs(A.lat(n, n.s)) > 4.5 && !n.capo && !n.recita && n.serve !== 'soccorso' && n.fai !== 'allaccia') { o.inMezzo++; (o.quali.inMezzo ??= []).push([n.ruolo, n.s | 0, n.fai]) } }
         const f = n.stato === 'scia' && !n.giu && !n.aiuta && !n.classe && !n.recita && n.vc < 0.4 ? (lento.get(n) ?? 0) + dt : 0; if (f > 8 && f - dt <= 8) { o.blocchi++; (o.quali.blocchi ??= []).push([n.ruolo, n.tipo, n.s | 0, n.q.lunga | 0, dist | 0]) } lento.set(n, f)
         if (N % 30 === 0 && n.stato === 'scia' && !n.giu && vicina(n.x, n.z).margine < -1.5) { o.fuori++; (o.quali.fuori ??= []).push([n.ruolo, n.s | 0, n.q.lunga | 0, +vicina(n.x, n.z).margine.toFixed(1)]) }
         prima.set(n, { vivo: true, x: n.x, z: n.z, gx: n.g.position.x, gz: n.g.position.z, st: n.stato, giu: n.giu })
@@ -143,7 +146,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href && process.argv[2] =
 } else if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const o = await prova(+(process.argv[2] ?? 1.5), +(process.env.SEME ?? 11)); const { quali, ...n } = o; n.ronda.minuti = +n.ronda.minuti.toFixed(1); console.log(JSON.stringify(n, null, 1)); if (process.env.DATI) for (const k in quali) console.log(k, JSON.stringify(quali[k].slice?.(0, 30) ?? quali[k]))
   if (!process.env.SRC) { // quello che non deve più succedere
-    const male = [['troppi a terra insieme', o.terra.insieme > 2], ['un bambino resta a terra', o.terra.bimbi > 0], ['nessuno a terra', o.terra.scene < 1], ['nessuna ronda', o.ronda.minuti <= 0], ['scontri vicino a te', o.vicini > Math.max(25, 0.45 * o.gente)], ['blocchi', o.blocchi > 2], ['fermi in mezzo alla pista', o.inMezzo > 0], ['compare in vista', o.compare > 3], ['sparisce in vista', o.sparisce > 3], ['piste vuote', o.vuoto > 3], ['fermo e nessuno davanti', o.daSolo > 20], ['muro', o.muro > 0], ['varco stretto', o.passaggio < 3], ['fuori pista', o.fuori > 2], ['numeri rotti', o.rotti > 0], ['fila della scuola sgranata', o.fila.mezzo > 5 || o.fila.max95 > 9], ['fila fuori traccia', o.traccia.max95 > 1], ['nessuna classe', o.classi < 0.6]].filter((q) => q[1]).map((q) => q[0])
+    const male = [['troppi a terra insieme', o.terra.insieme > 2], ['un bambino resta a terra', o.terra.bimbi > 0], ['nessuno a terra', o.terra.scene < 1], ['nessuna ronda', o.ronda.minuti <= 0], ['scontri vicino a te', o.vicini > 12], ['blocchi', o.blocchi > 2], ['fermi in mezzo alla pista', o.inMezzo > 0], ['compare in vista', o.compare > 3], ['sparisce in vista', o.sparisce > 3], ['piste vuote', o.vuoto > 3], ['fermo e nessuno davanti', o.daSolo > 20], ['muro', o.muro > 0], ['varco stretto', o.passaggio < 3], ['fuori pista', o.fuori > 2], ['numeri rotti', o.rotti > 0], ['fila della scuola sgranata', o.fila.mezzo > 5 || o.fila.max95 > 9], ['fila fuori traccia', o.traccia.max95 > 1], ['nessuna classe', o.classi < 0.6]].filter((q) => q[1]).map((q) => q[0])
     if (male.length) { console.log('✗ ' + male.join(' · ')); process.exitCode = 1 } else console.log('✓ la gente scende bene')
   }
 }
