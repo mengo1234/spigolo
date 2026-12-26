@@ -547,6 +547,13 @@ export function formeBosco() { return { alto: abete(0, false, true), stretto: ab
 
 /** Un ramo staccato, lungo 1 da −0,5 (dove si è strappato) a +0,5: per i pezzi che volano via (src/schegge.js). tipo: 'ramo' d'abete, 'nudo' di larice, 'ciuffo' di cirmolo, 'secco'. */
 export function ramoStaccato(tipo) {
+  if (tipo === 'tronco') { // un pezzo di fusto, raggio 0,1: strappato dai due capi, col legno chiaro a schegge
+    const F = new Forma(163), r = (t, a) => 0.1 * (1.06 - 0.12 * t) * (1 + 0.05 * Math.sin(a * 3 + t * 5) + 0.03 * Math.sin(a * 11 + t * 9)), capo = (a, k) => 0.035 * (caso(Math.round(a * 2.55), k) - 0.35), P = (t, a) => { const q = r(t, a), x = -0.5 + t + (t < 0.02 ? capo(a, 3) : t > 0.98 ? capo(a, 5) : 0); return [x, Math.sin(a) * q + 0.02 * Math.sin(t * 5), Math.cos(a) * q] }
+    F.fusto(14, 7, P, 1, 1); F.taglio([-0.485, 0, 0], [0, 0, 1], [0, 1, 0], [-1, 0, 0], (a) => r(0, a) * 0.97, 3, 14); F.taglio([0.485, 0.02 * Math.sin(5), 0], [0, 0, 1], [0, 1, 0], [1, 0, 0], (a) => r(1, a) * 0.97, 3, 14)
+    const da = F.pos.length / 3; for (let i = 0; i < 16; i++) { const l = i % 2 ? 1 : -1, a = i * 2.4, q = 0.085 * Math.sqrt(caso(i, 2)), y = Math.sin(a) * q, z = Math.cos(a) * q; F.tondo([l * 0.47, y, z], [l * (0.50 + 0.075 * caso(i, 9)), y * 1.1, z * 1.1], 0.016, 0.002, 4, 1.4) } F.tinge(da, 2.9, 2.35, 1.55)
+    for (const [t, a, l] of [[0.22, 0.8, 0.10], [0.45, 2.9, 0.07], [0.62, 4.6, 0.12], [0.83, 1.9, 0.06]]) { const A = P(t, a), n = [0.3, Math.sin(a), Math.cos(a)]; F.tondo(A, A.map((v, k) => v + n[k] * l), 0.017, 0.010, 5, 0.95) } // i monconi dei rami
+    F.fr.fill(0.012); return F.chiudi()
+  }
   const F = new Forma(151), nudo = tipo === 'nudo', P = tipo === 'secco' ? (u) => [u - 0.5, 0.05 * Math.sin(u * 5), 0.06 * u * u] : (u) => [u - 0.5, 0.10 * u - 0.16 * u * u, 0.05 * Math.sin(u * 3.4)], R = tipo === 'secco' ? 0.016 : tipo === 'ciuffo' ? 0.034 : 0.0155
   F.arco(P, 0, 1, R, R * 0.2, 6, 6, 0.95, 1.05); { const da = F.pos.length / 3; for (let i = 0; i < 5; i++) { const a = i * 1.257, c = Math.cos(a) * R * 0.45, s = Math.sin(a) * R * 0.45; F.tondo([-0.49, c, s], [-0.5 - R * (0.8 + 3 * caso(i, 4)), c * 1.3, s * 1.3], R * 0.45, R * 0.05, 4, 1.4) } F.tinge(da, 3.2, 2.6, 1.7) }
   if (tipo === 'secco') for (const [u, l, m] of [[0.34, 1, 0.34], [0.52, -1, 0.30], [0.68, 1, 0.2], [0.82, -1, 0.13]]) { const A = P(u); F.arco((v) => [A[0] + m * 0.72 * v, A[1] + 0.12 * m * v, A[2] + l * m * 0.7 * v], 0, 1, R * 0.5, R * 0.15, 2, 4, 0.95, 1.05) }

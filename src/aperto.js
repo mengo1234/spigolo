@@ -12,9 +12,11 @@ import { sostegni, quotaFune } from './linea.js'
 import { MISURE } from './misure.js'
 import { cartelliPiloni } from './arredo.js'
 import { lancia, ventola } from './macchine.js'
+import { lancia as lanciaNuova, ventola as ventolaNuova } from './cannoni.js'
 import { scorta } from './scorta.js'
 import { rifugioAPassi } from './rifugio.js'
 import { Rilievo, RILIEVO, GLSL_ALZA, GLSL_RILIEVO } from './rilievo.js'
+import { GLSL_GOBBE, GLSL_GOBBE_LONTANE, GOBBE, Gobbe } from './gobbe.js'
 import { appoggiaAPassi, cumuli, mucchi, scarpate, urtoMuri } from './appoggio.js'
 import { Paese, posaRifugi, livella } from './paese.js'
 import { qualita, calma } from './qualita.js'
@@ -24,6 +26,7 @@ import { GLSL_NEVE, tramaNeve } from './trame-neve.js'
 import { NEVE_FINE, regolaNatura } from './natura.js'
 import { regolaPaesaggio } from './paesaggio-misure.js'
 import { GLSL_GNEISS, tramaGneiss } from './pietra.js'
+import { NeveMossa } from './neve-mossa.js'
 
 /** Lascia che il browser disegni e ascolti prima di continuare. */
 export const respiro = () => calma()
@@ -77,7 +80,7 @@ export class Aperto {
     this.r = renderer; this.M = dati.M; this.q = dati.vicino; this.selva = dati.bosco
     const M = this.M; this.min = [M.x0, M.z0]; this.max = [M.x0 + (M.w - 1) * M.passo, M.z0 + (M.h - 1) * M.passo]
     this.scena = new THREE.Scene(); this.scena.fog = new THREE.FogExp2(new THREE.Color(0.36, 0.53, 0.83), 0.000085)
-    this.piste = new Piste(M.piste); this._p = {}
+    this.piste = new Piste(M.piste); this._p = {}; const p = {}; this.mossa = new NeveMossa((x, z) => this.quotaNeve(x, z, this.piste.vicina(x, z, p).margine) + (this.gobbe?.alza(x, z) ?? 0)) // la neve spostata dai mezzi
     this.sole0 = SOLE; this.ultimo = new THREE.Vector3(1e9, 0, 0); this.pronto = this.costruisci(dati)
   }
 
@@ -110,8 +113,8 @@ export class Aperto {
     const riga = (k) => { const r = Math.min(M.h - 1, Math.max(0, j + k)) * w; return cubica(q[r + Math.max(0, i - 1)], q[r + i], q[r + i + 1], q[r + Math.min(w - 1, i + 2)], a) }
     return cubica(riga(-1), riga(0), riga(1), riga(2), b)
   }
-  /** La neve: liscia in pista, con cunette e accumuli fuori. */
-  altezza(x, z) { const q = this.quotaNeve(x, z, this.piste.vicina(x, z, this._p).margine); return this.pianoValle ? this.pianoValle(x, z, q) : q }
+  /** La neve: in pista liscia al mattino e a gobbe al pomeriggio (gobbe.js), con cunette e accumuli fuori. */
+  altezza(x, z) { const q = this.quotaNeve(x, z, this.piste.vicina(x, z, this._p).margine) + this.mossa.quanto(x, z) + (this.gobbe?.alza(x, z) ?? 0); return this.pianoValle ? this.pianoValle(x, z, q) : q }
   /** Una formula sola per tutti: il terreno disegnato, gli sci, gli alberi e quello che si posa. */
   quotaNeve(x, z, margine) {
     const k = Math.floor(x / 4) * 8192 + Math.floor(z / 4), h = this.grezza(x, z) + (this.celleStrada?.has(k) ? 0 : this.cunette(x, z, margine)), T = this.tettoStrada?.get(k)
@@ -223,12 +226,12 @@ export class Aperto {
   materialeNeve() {
     const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.87, 0.885, 0.912), roughness: 0.8, metalness: 0, envMapIntensity: 0.55 }); m.userData.insieme = [0, 0] // la neve è la terra di tutti: le altre cose si adattano a lei
     m.onBeforeCompile = (s) => {
-      s.uniforms.uSole = { value: SOLE }; s.uniforms.uDettaglio = this.dettaglio ??= { value: qualita.ora.dettaglio }; Object.assign(s.uniforms, this.contatti.U, RILIEVO, { uNeve: { value: tramaNeve() }, uGneiss: { value: tramaGneiss() }, uNeveFine: NEVE_FINE })
+      s.uniforms.uSole = { value: SOLE }; s.uniforms.uDettaglio = this.dettaglio ??= { value: qualita.ora.dettaglio }; Object.assign(s.uniforms, this.contatti.U, RILIEVO, GOBBE, { uNeve: { value: tramaNeve() }, uGneiss: { value: tramaGneiss() }, uNeveFine: NEVE_FINE })
       for (const n of ['uRoccia', 'uRumore', 'uMappa', 'uMappaDa', 'uMappaDim', 'uLago', 'uBosco', 'uBoscoDa', 'uBoscoDim']) s.uniforms[n] = this.paesaggio.U[n]
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 dati; varying vec3 vM,vD,vN;' + GLSL_ALZA)
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y+=alza_(position); vM=transformed; vD=dati; vN=normal;')
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 dati; varying vec3 vM,vD,vN; varying vec3 vGo;' + GLSL_ALZA + GLSL_GOBBE)
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y+=alza_(position)+gobba.x*gobbaSu_(position); vM=transformed; vD=dati; vGo=gobba*uGobbe; vN=normalize(normal-vec3(gobba.y,0.,gobba.z)*uGobbe*normal.y);')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vM,vD,vN; uniform vec3 uSole;
+        varying vec3 vM,vD,vN; uniform vec3 uSole; varying vec3 vGo; uniform float uGobbe;
         float hh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
         uniform float uDettaglio;
         uniform sampler2D uMappa, uBosco; uniform vec2 uMappaDa, uMappaDim, uLago; uniform float uBoscoDa, uBoscoDim;
@@ -238,7 +241,8 @@ export class Aperto {
         ${GLSL_GNEISS}
         ${GLSL_CONTATTI}
         ${GLSL_NEVE}
-        ${GLSL_RILIEVO}`)
+        ${GLSL_RILIEVO}
+        ${GLSL_GOBBE_LONTANE}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
           vec3 pd=piede(vM.xz);                                          // tronchi, massi e pali vicini: pendenza e ombra al piede
           vec4 carta=texture2D(uMappa,(vM.xz-uMappaDa)/uMappaDim);        // roccia, dentro la pista, dal mezzo, pietrisco
@@ -248,6 +252,7 @@ export class Aperto {
           float macchie_=chiazze_(vM.xz,17.), fr=1.-smoothstep(-2.8,-.6,marg), ciglio=exp(-pow((marg+.9)/.8,2.)), qui=1.-smoothstep(25.,110.,dst);   // neve fresca, e la neve spinta sul ciglio
           vec4 ril=rilievo_(vM.xz); float medio=ril.w*smoothstep(45.,170.,dst), acc=ril.z*ril.w;   // da lontano la forma la dà la carta dei versanti, non i vertici radi
           vec3 nm=normalize(mix(normalize(vN),normalize(vec3(-ril.x,1.,-ril.y)),medio)); float smossa=smoothstep(5.,6.,vD.y), ripido=(1.-nm.y)*(1.-smossa);   // smossa: le pareti dei canali scavati dagli sci (solchi.js) sono neve, non roccia
+          vec3 goL=gobbeLontane_(vM.xz,length(nm.xz)/max(.2,nm.y),uGobbe*bt*smoothstep(1.,4.,marg)*smoothstep(95.,140.,dst)*(1.-smoothstep(380.,900.,dst))), go=vGo*(1.-smoothstep(95.,140.,dst))+goL;   // le gobbe: vicino i vertici veri, lontano il disegno
           vec4 ru=texture2D(uRumore,vM.xz/53.);
           float aspro=max(max(0.,carta.r*1.067-.067)*(.9+smoothstep(.1,.24,ripido)*.9), smoothstep(.215,.32,ripido+(ru.r-.5)*.15-acc*.10*medio)*smoothstep(0.,.063,carta.r));
           float presso=1.-smoothstep(150.,560.,dst);
@@ -282,6 +287,11 @@ export class Aperto {
           // lastre di ghiaccio, piccole e rare, dove le lamine hanno portato via la neve
           float gelo=bt*smoothstep(.70,.95,texture2D(uRumore,vM.xz*vec2(.021,.033)).a+(texture2D(uRumore,vM.xz/3.1).g-.5)*.22)*smoothstep(1.,3.,marg)*(1.-smoothstep(40.,90.,dst));
           diffuseColor.rgb*=mix(vec3(1.),vec3(.925,.952,.975),gelo);
+          // la pista a fine giornata: conche raschiate e lucide, cime di neve smossa; da lontano, dove i vertici non ci sono più, restano le macchie
+          float usata=bt*uGobbe, conca=smoothstep(.03,-.2,go.x)*usata, cima=smoothstep(0.,.22,go.x)*usata, fianco=-dot(go.yz,normalize(uSole.xz+vec2(1e-4)))*bt, grumi=smoothstep(.46,.72,texture2D(uRumore,vM.xz/3.9).g*.6+texture2D(uRumore,vM.zx/1.7).r*.4)*usata*(1.-smoothstep(60.,150.,dst));
+          diffuseColor.rgb*=mix(vec3(1.),vec3(.68,.77,.9),conca)*mix(vec3(1.),vec3(1.05,1.04,1.02),max(cima,grumi*.5))*(1.+clamp(fianco*.8,-.3,.18));   // in fondo alle conche arriva meno cielo, il fianco verso il sole ne prende di più: si leggono anche in ombra
+          gelo=max(gelo*(1.-cima),conca*.38);
+          diffuseColor.rgb*=1.-usata*.05*smoothstep(110.,220.,dst)*smoothstep(.40,.70,texture2D(uRumore,vM.xz/17.).g);
           vec4 cruda=vec4(0.); if(dst<150.) cruda=neveCruda(vM.xz,13.);
           if(fr*qui>.002){
             vec2 cu=neveDa(cruda,max(riparo,.62-.6*macchie_)); diffuseColor.rgb*=1.+fr*qui*vec3(.22,.15,.06)*clamp(dot(cu,vec2(-.62,.55)),-.3,.3);      // le conche fra un accumulo e l'altro, azzurrine
@@ -312,19 +322,20 @@ export class Aperto {
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.52,gelo),.95,roccia);')
         .replace('#include <normal_fragment_maps>', `
           { float per=.052, fw=fwidth(lat/per), k=bt*(1.-smoothstep(.12,.34,fw))*(1.-smoothstep(7.,19.,dst));
-            float riga=k>.001 ? cos(lat/per*6.28318)*.15*k*(1.-gelo*.8)*(.65+.5*texture2D(uRumore,vM.xz*vec2(.15,.12)).r) : 0.;
+            float riga=k>.001 ? cos(lat/per*6.28318)*.15*k*(1.-gelo*.8)*(1.-smoothstep(.04,.45,uGobbe*(.7+.6*ru.g)))*(.65+.5*texture2D(uRumore,vM.xz*vec2(.15,.12)).r) : 0.;
             float vic=1.-smoothstep(9.,28.,dst), l1=1.-smoothstep(30.,120.,dst), cuscini=max(riparo,.62-.6*macchie_), aperta=mix(.50,.27,cuscini);
             vec2 gr=vec2(0.);
             if(dst<150.){
               gr=neveDa(cruda,cuscini)*(mix(.05,aperta,fr)+.10*ciglio)*l1;                                          // creste del vento, o cuscini nel bosco
               if(fr*l1>.02) gr+=neveTrama(vM.xz+31.,47.,mix(.4,1.,cuscini))*.26*fr*l1;                          // lo stesso disegno in grande
+              if(usata>.01 && dst<90.) gr+=neveTrama(vM.xz*.97+vM.zx*.13,3.4,.9)*usata*(.10+.26*max(cima,grumi))*(1.-smoothstep(35.,90.,dst));   // la neve smossa sulle cime
               if(uNeveFine>.5 && dst<28.) gr+=neveTrama(vM.xz+vM.zx*.21,2.7,max(riparo,ciglio))*(.16*fr+.34*ciglio+.035*bt)*vic;   // increspature e zolle
               if(uFine>.5 && dst<11.){ float qv=1.-smoothstep(4.,11.,dst); gr+=neveTrama(vM.zx*1.03+vM.xz*.33,.74,.88)*(.30*fr+.13*bt)*(1.-gelo)*qv;   // a un passo si vedono i grani: croste, fiocchi, briciole
                 if(uFine>1.5 && dst<5.) gr+=neveTrama(vM.xz*.91-vM.zx*.4,.19,1.)*(.26*fr+.15*bt)*(1.-gelo)*(1.-smoothstep(1.8,5.,dst)); } }
             float cordone=(fract(fc+.5)-.5)*4.6; riga+=cordone*7.*exp(-cordone*cordone*26.)*.22*via*(1.-smoothstep(30.,70.,dst))*step(fwidth(fc),.3);   // il cordolo fra una passata del gatto e l'altra
             if(dst>30.) gr+=ventata_(vM.xz,dst,riparo)*mix(.045,.34-.12*acc,fr)*smoothstep(30.,115.,dst);   // la pelle del vento, nitida a ogni distanza
             gr=gr*(1.-.6*min(1.,pd.z*2.))+pd.xy;
-            vec3 lato=normalize(vec3(vN.z,0.,-vN.x)+vec3(1e-4)); normal=normalize(mix(normal,(viewMatrix*vec4(nm,0.)).xyz,medio));
+            vec3 lato=normalize(vec3(vN.z,0.,-vN.x)+vec3(1e-4)); normal=normalize(mix(normal,(viewMatrix*vec4(nm,0.)).xyz,medio)); normal=normalize(normal-(viewMatrix*vec4(vGo.y,0.,vGo.z,0.)).xyz*1.15*(1.-medio)-(viewMatrix*vec4(goL.y,0.,goL.z,0.)).xyz);
             normal=normalize(normal-(viewMatrix*vec4(gr.x,0.,gr.y,0.)).xyz-riga*normalize((viewMatrix*vec4(lato,0.)).xyz)+(viewMatrix*vec4(rilievoSasso,0.)).xyz*1.3); }`)
         .replace('#include <opaque_fragment>', `
           { vec3 V=normalize(vViewPosition), S=(viewMatrix*vec4(uSole,0.)).xyz, H=normalize(V+S);
@@ -346,6 +357,7 @@ export class Aperto {
   }
 
   terreno() {
+    this.gobbe = new Gobbe(this)
     this.matNeve = this.materialeNeve(); this.tasselli = new Map(); this.blocchi = new Map(); this.gruppoNeve = new THREE.Group(); this.scena.add(this.gruppoNeve)
     this.nx = Math.ceil((this.max[0] - this.min[0]) / TASS); this.nz = Math.ceil((this.max[1] - this.min[1]) / TASS)
     this.coda = []; this.fuochi = []
@@ -360,10 +372,11 @@ export class Aperto {
       this.piste.vicina(x, z, p); mar[k] = p.margine; lat[k] = p.lat; alt[k] = this.quotaNeve(x, z, p.margine)
     } }
     const nV = W * W + 4 * W, pos = new Float32Array(nV * 3), nor = new Float32Array(nV * 3), dati = new Float32Array(nV * 3), idx = []
+    const gob = passo < 2.6 ? new Float32Array(nV * 3) : null // le gobbe della pista: il vertice sa quanto alzarsi, l'ora lo decide
     const rado = passo > 5.01 // il bosco al suolo serve solo a distanza
     for (let b = 0; b < W; b++) { if (b % 4 === 1) yield; for (let a = 0; a < W; a++) {
       const k = b * W + a, e = (b + 1) * E + a + 1, x = Math.min(this.max[0], x0 + a * passo), z = Math.min(this.max[1], z0 + b * passo)
-      pos.set([x, alt[e], z], k * 3)
+      pos.set([x, alt[e], z], k * 3); if (gob && mar[e] > 0.4) this.gobbe.dati(x, z, gob, k * 3)
       const nx = alt[e - 1] - alt[e + 1], nz = alt[e - E] - alt[e + E], ny = 2 * passo, L = Math.hypot(nx, ny, nz); nor.set([nx / L, ny / L, nz / L], k * 3)
       dati.set([lat[e], Math.max(-4, Math.min(4, mar[e])), rado || (a % 4 === 0 && b % 4 === 0) ? this.bosco(x, z, alt[e], mar[e]) : 0], k * 3)
     } }
@@ -376,10 +389,10 @@ export class Aperto {
     let v = W * W
     for (const [da, di, verso] of [[0, 1, 1], [n * W, 1, 0], [0, W, 0], [n, W, 1]]) {
       const primo = v
-      for (let t = 0; t < W; t++) { const s = da + t * di; pos.set([pos[s * 3], pos[s * 3 + 1] - 1 - passo * 0.5, pos[s * 3 + 2]], v * 3); nor.set(nor.subarray(s * 3, s * 3 + 3), v * 3); dati.set(dati.subarray(s * 3, s * 3 + 3), v * 3); v++ }
+      for (let t = 0; t < W; t++) { const s = da + t * di; pos.set([pos[s * 3], pos[s * 3 + 1] - 1 - passo * 0.5, pos[s * 3 + 2]], v * 3); nor.set(nor.subarray(s * 3, s * 3 + 3), v * 3); dati.set(dati.subarray(s * 3, s * 3 + 3), v * 3); if (gob) gob.set(gob.subarray(s * 3, s * 3 + 3), v * 3); v++ }
       for (let t = 0; t < n; t++) { const a = da + t * di, b = a + di, c = primo + t, d = c + 1; if (verso) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d) }
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('dati', new THREE.BufferAttribute(dati, 3)); g.setIndex(idx); g.computeBoundingSphere()
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('dati', new THREE.BufferAttribute(dati, 3)); if (gob) g.setAttribute('gobba', new THREE.BufferAttribute(gob, 3)); g.setIndex(idx); g.computeBoundingSphere()
     const o = new THREE.Mesh(g, this.matNeve); o.receiveShadow = true; o.userData.n = n; o.matrixAutoUpdate = o.matrixWorldAutoUpdate = false; return o
   }
 
@@ -390,8 +403,8 @@ export class Aperto {
       for (let J = 0; J < this.nz; J += BLOCCO) for (let I = 0; I < this.nx; I += BLOCCO) { const qui = this.coda.length, blocco = this.blocchi.get(J * 100 + I); let grosso = true, vicina = 1e9
       for (let j = J; j < Math.min(this.nz, J + BLOCCO); j++) for (let i = I; i < Math.min(this.nx, I + BLOCCO); i++) {
         const cx = this.min[0] + (i + 0.5) * TASS, cz = this.min[1] + (j + 0.5) * TASS, o = this.tasselli.get(j * 100 + i); let d = Math.hypot(cx - x, cz - z); for (const f of this.fuochi) d = Math.min(d, Math.hypot(cx - f[0], cz - f[1])); d /= qualita.ora.neve
-        let n = d < 185 ? 64 : d < 420 ? 32 : d < 900 ? 16 : 8
-        if (o && n < o.userData.n && d < (o.userData.n === 64 ? 215 : o.userData.n === 32 ? 470 : 980)) n = o.userData.n // un margine, per non fare avanti e indietro
+        let n = d < 118 ? 128 : d < 185 ? 64 : d < 420 ? 32 : d < 900 ? 16 : 8
+        if (o && n < o.userData.n && d < (o.userData.n === 128 ? 140 : o.userData.n === 64 ? 215 : o.userData.n === 32 ? 470 : 980)) n = o.userData.n // un margine, per non fare avanti e indietro
         if (n > 8) grosso = false; vicina = Math.min(vicina, d); if (!o || o.userData.n !== n) this.coda.push([d, i, j, n])
       }
       if (grosso) { this.coda.length = qui; if (!blocco) this.coda.push([vicina, I, J, 0]) } } // tutto lontano: un pezzo solo invece di sedici
@@ -503,7 +516,7 @@ export class Aperto {
     }
     // i modelli stanno in src/macchine.js; la scorta decide quanto dettaglio dare a ognuno e respinge chi ci va addosso
     const S = scorta(this.scena), e = 0.8, h = (x, z) => this.altezza(x, z)
-    this.cannoni = posti.map((lista, i) => { const s = S.modello(i ? 'ventola' : 'lancia', i ? ventola : lancia, { tipo: 'macchine', quanti: [6, 14, 60] }); for (const c of lista) Object.assign(S.ostacolo(c.x, c.z, 0.5), { e: s.metti({ x: c.x, z: c.z, y: h(c.x, c.z) - 0.03, giro: c.verso, gx: (h(c.x + e, c.z) - h(c.x - e, c.z)) / (2 * e), gz: (h(c.x, c.z + e) - h(c.x, c.z - e)) / (2 * e) }) }); return { lista } })
+    this.cannoni = posti.map((lista, i) => { const o = { tipo: 'macchine', quanti: [4, 9, 40] }, due = i ? [S.modello('ventolaNuova', ventolaNuova, o), S.modello('ventola', ventola, o)] : [S.modello('lanciaNuova', lanciaNuova, o), S.modello('lancia', lancia, o)]; for (const [k, c] of lista.entries()) Object.assign(S.ostacolo(c.x, c.z, 0.5), { e: due[k % 3 === 2 ? 1 : 0].metti({ x: c.x, z: c.z, y: h(c.x, c.z) - 0.03, giro: c.verso, gx: (h(c.x + e, c.z) - h(c.x - e, c.z)) / (2 * e), gz: (h(c.x, c.z + e) - h(c.x, c.z - e)) / (2 * e) }) }); return { lista } })
   }
 
   muoviImpianti(x, z, t, y = 0) {
@@ -561,7 +574,7 @@ export class Aperto {
 
   aggiorna(camera, sciatore, t) {
     const { x, y, z } = sciatore
-    this.cielo.aggiorna(t, camera, x, y, z)
+    this.cielo.aggiorna(t, camera, x, y, z); this.gobbe.aggiorna(this.cielo.h, Math.min(0.1, Math.max(0, t - (this.tGobbe ?? t)))); this.tGobbe = t
     if (this.fuochi.length) { this.scaldaUnPoco(); if (Math.hypot(this.fuochi.at(-1)[0] - x, this.fuochi.at(-1)[1] - z) < 60) this.fuochi = [] }
     this.aggiornaNeve(x, z)
     const passo = Math.hypot(x - this.ultimo.x, z - this.ultimo.z)

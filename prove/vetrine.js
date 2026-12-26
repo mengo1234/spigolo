@@ -63,3 +63,34 @@ export const marche = async (scena) => {
   tutto(A.podio(B, 0, 1, Math.PI)); for (const [i, id] of ['toroseduto', 'scivolino', 'kappao', 'bufera'].entries()) A.bandiera(B, [(i < 2 ? -5.4 : 2.6) + (i % 2) * 2.2, 0], { alto: 4.2, verso: 1, zona: velaMarca(id) })
   tutto(A.materassi(B, [[-9, 5], [-9, -3]])); tutto(A.transenne(B, [[-6, 7], [6, 7]])); scena.add(B.maglia())
 }
+/** Un mezzo montato a pezzi mobili (mezzi-visti.js): tipo slitta/gatto, sterzo −1 … 1, lama in metri, rollio e beccheggio in radianti. */
+export const guidato = async (scena, tipo = 'sportiva0', sterzo = 0, lama = 0, rollio = 0, becco = 0, grado = 2) => {
+  const { MezzoVisto, prepara } = await import('../src/mezzi-visti.js'), m = new MezzoVisto(scena, prepara(tipo, '4', +grado))
+  m.segui({ x: 0, y: 0, z: 0, rotta: 0, rollio: +rollio, becco: +becco, sterzo: +sterzo, molla: 0, cingolo: 0.03, giri: [0.05, 0.12], aria: false, pattina: 0 }); if (m.tipo === 'gatto') m.alza(+lama)
+}
+
+/** Zolle e sassolini di neve posati in fila, da briciola a blocco: da guardare a un passo. */
+export const sassolini = async (scena) => {
+  const { Zolle } = await import('../src/zolle.js'), Z = new Zolle(scena, () => 0, 160); let i = 0
+  for (const [r, n] of [[0.012, 34], [0.025, 22], [0.045, 14], [0.08, 8], [0.14, 4]]) for (let k = 0; k < n; k++) { const u = (k + 0.5) / n; Z.lancia((u - 0.5) * 1.5 + 0.02 * Math.sin(k * 7), r * 0.4, (i - 2) * 0.24 + 0.05 * Math.sin(k * 5), 0, 0, 0, r, 1e6); Z.s[Z.i * 13 + 12] = 1 } void i++
+  let g = 0; for (let k = 1; k <= 82; k++) { const f = [34, 56, 70, 78, 82].findIndex((q) => k <= q); Z.s[k * 13 + 2] = (f - 2) * 0.27 + 0.05 * Math.sin(k * 5); g++ } void g
+  Z.aggiorna(0.2); Z.aggiorna(0.02)
+}
+/** Il getto del cannone sparaneve da solo, a regime. */
+export const getto = async (scena) => {
+  const { Getto } = await import('../src/getto.js'), T = await import('three'), { ventola } = await import('../src/cannoni.js'); void ventola; const via = []; let v = [17, 9, 0], p = [0, 2.6, 0]; const sole = new T.Vector3(0.4, 0.6, 0.6).normalize()
+  while (via.length < 90 && p[1] > 0) { const q = Math.exp(-0.55 * 0.06); v = [v[0] * q, v[1] * q - 3.4 * 0.06, 0]; p = p.map((e, i) => e + v[i] * 0.06); via.push([...p, ...v]) }
+  const G = new Getto(scena, sole); for (let i = 0; i < 120; i++) G.segui(new T.Vector3(0, 2.6, 0), via, via.length, 0.06, 1, 0.05)
+}
+/** Il ghiaccio del lago appena rotto da un mezzo. */
+export const buco = async (scena) => {
+  const { Peso } = await import('../src/peso.js'), T = await import('three'), P = new Peso({ M: { paesaggio: { livello: 0.12 }, scena } }); const g = new T.Mesh(new T.CircleGeometry(7, 40).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: 0x7fb4c4, roughness: 0.25 })); g.position.y = 0.11; scena.add(g); P.buco(0, 0, 2)
+}
+/** Un mezzo che brucia da `t` secondi; scoppiato = 1: dopo lo scoppio. Passa dagli stessi conti del gioco (src/danni.js). */
+export const incendio = async (scena, tipo = 'sportiva0', t = 5, scoppiato = 0) => {
+  const { MezzoVisto, prepara } = await import('../src/mezzi-visti.js'), { Danni } = await import('../src/danni.js'), T = await import('three'), v = new MezzoVisto(scena, prepara(tipo, '4', 2)), q = { T: v.T, visto: v, vita: 0.1, f: { x: 0, y: 0, z: 0, rotta: 0, rollio: 0, becco: 0, sterzo: 0, molla: 0, cingolo: 0, giri: [0, 0], vx: 0, vz: 0, ribalta() {} } }
+  v.segui(q.f); if (v.tipo === 'gatto') v.alza(0.2); const M = { scena, altezza: () => 0, sole: new T.Vector3(0.4, 0.6, 0.6).normalize(), urti: null }, G = { M, lista: [q], T: { h: () => 0 }, S: { d: { x: 5, z: 5 } }, ora: 0 }, D = new Danni(G), S = G.S, A = {}
+  const { ARIA_VIVA } = await import('../src/spruzzi.js'); ARIA_VIVA.x = 3.4; ARIA_VIVA.z = 1.2
+  Object.defineProperty(D, 'fumo', { value: { lancia() {} } }); D.accendi(q); const f = D.fuochi[0]; f.dura = 1e9; const via = (s) => { for (let i = 0; i < s * 30; i++) D.passo(1 / 30, S, A) }; via(+t)
+  if (+scoppiato) { D.scoppia(f); D.fuochi.splice(D.fuochi.indexOf(f), 1); via(+scoppiato) }
+}

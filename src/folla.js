@@ -1,6 +1,8 @@
+import { lungoGamba, toppePista } from './toppe-pista.js'
 // L'altra gente: chi scia sulle piste, chi mangia ai rifugi, chi fa la coda o sale in seggiovia. Figure fatte apposta per stare
 // in tanti: poche migliaia di triangoli, i colori sui vertici (netti, a zone) e un solo atlante di dettagli (viso, cerniere,
 // cuciture, lente a specchio). La forma non dipende dai colori: la stessa maglia veste persone diverse.
+import { stoffaSagoma, rinforziSagoma } from './giacche-pista.js'
 import { portaInSpalla } from './presa-in-spalla.js'
 import { lineamenti } from './lineamenti-imbarco.js'
 import { sopraDaVicino, raccordaAllaPanca } from './imbottiti.js'
@@ -47,14 +49,21 @@ function disegnaAtlante(x, visi) {
       riga([0, h * 0.24, w * 0.22, h * 0.2], 2, '#999'); riga([w * 0.78, h * 0.2, w, h * 0.24], 2, '#999') // carré sulla schiena
       riga([w * 0.012, h * 0.3, w * 0.012, h * 0.8], 2, '#a4a4a4')
     }
+    rinforziSagoma(x, false)
     for (let i = 0; i < w; i += 5) riga([i, h - 14, i, h], 1.5, '#c0c0c0'); riga([0, h - 15, w, h - 15], 2, '#8a8a8a') // elastico in fondo
     cerniera([w / 2, 0, w / 2, h]); x.fillStyle = '#333'; x.fillRect(w / 2 - 3, h * 0.1, 6, 16)
     // un segno di montagna sul petto, inventato
     x.fillStyle = '#d4d4d4'; x.beginPath(); x.moveTo(w * 0.585, h * 0.27); x.lineTo(w * 0.6, h * 0.22); x.lineTo(w * 0.61, h * 0.25); x.lineTo(w * 0.618, h * 0.235); x.lineTo(w * 0.632, h * 0.27); x.closePath(); x.fill()
   }
   dentro(Q.giacca, busto(false)); dentro(Q.piuma, busto(true))
-  dentro(Q.manica, (w, h) => { x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h); pieghe(w, h, 22, 11); for (let i = 0; i < 6; i++) riga([w * 0.05, h * (0.47 + i * 0.018), w * 0.45, h * (0.49 + i * 0.015)], 2.5, 'rgba(0,0,0,.13)'); riga([w * 0.25, 0, w * 0.27, h], 2, '#9c9c9c'); riga([w * 0.75, 0, w * 0.73, h], 2, '#a8a8a8'); x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(0, h - 24, w, 24); for (let i = 0; i < w; i += 5) riga([i, h - 24, i, h], 1.5, 'rgba(0,0,0,.2)'); cerniera([w * 0.6, h * 0.14, w * 0.6, h * 0.27]) })
-  dentro(Q.gamba, (w, h) => { x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h); pieghe(w, h, 24, 23); for (const u of [0.25, 0.75]) riga([u * w, 0, u * w, h], 2, '#8e8e8e'); riga([w * 0.32, h * 0.46, w * 0.68, h * 0.46], 2.5, '#8e8e8e'); riga([w * 0.34, h * 0.63, w * 0.66, h * 0.63], 2.5, '#8e8e8e'); for (const u of [0.13, 0.87]) cerniera([w * u, h * 0.18, w * u, h * 0.4]); riga([0, h * 0.04, w, h * 0.04], 5, '#777'); for (let i = 0; i < 4; i++) riga([0, h * (0.9 + i * 0.022), w, h * (0.905 + i * 0.022)], 2, 'rgba(0,0,0,.18)') })
+  dentro(Q.manica, (w, h) => { x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h); pieghe(w, h, 22, 11); rinforziSagoma(x, true); for (let i = 0; i < 6; i++) riga([w * 0.05, h * (0.47 + i * 0.018), w * 0.45, h * (0.49 + i * 0.015)], 2.5, 'rgba(0,0,0,.13)'); riga([w * 0.25, 0, w * 0.27, h], 2, '#9c9c9c'); riga([w * 0.75, 0, w * 0.73, h], 2, '#a8a8a8'); x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(0, h - 24, w, 24); for (let i = 0; i < w; i += 5) riga([i, h - 24, i, h], 1.5, 'rgba(0,0,0,.2)'); cerniera([w * 0.6, h * 0.14, w * 0.6, h * 0.27]) })
+  dentro(Q.gamba, (w, h) => {
+    x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h)
+    pieghe(w, h, 24, 23)
+    toppePista(x)
+    riga([0, h * 0.04, w, h * 0.04], 5, '#777')
+    for (let i = 0; i < 4; i++) riga([0, h * (0.9 + i * 0.022), w, h * (0.905 + i * 0.022)], 2, 'rgba(0,0,0,.18)')
+  })
   dentro(Q.lente, (w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ffffff'); g.addColorStop(0.42, '#d0d0d0'); g.addColorStop(0.55, '#5c5c5c'); g.addColorStop(1, '#a8a8a8'); x.fillStyle = g; x.fillRect(0, 0, w, h)
     x.fillStyle = '#e8e8e8'; x.beginPath(); x.moveTo(0, h * 0.58); for (let i = 0; i <= 16; i++) x.lineTo(i * w / 16, h * (0.55 - 0.16 * caso(i * 9))); x.lineTo(w, h * 0.6); x.closePath(); x.fill() // le montagne riflesse
     x.fillStyle = 'rgba(255,255,255,.85)'; for (const [a, l] of [[0.16, 0.055], [0.25, 0.018], [0.7, 0.04]]) { x.beginPath(); x.moveTo(w * a, 0); x.lineTo(w * (a + l), 0); x.lineTo(w * (a + l - 0.16), h); x.lineTo(w * (a - 0.16), h); x.closePath(); x.fill() } })
@@ -98,6 +107,10 @@ const atlante = () => (atlantePronto ??= Promise.all(['tu', 'maestro'].map((n) =
 // `lucido`: −1 pelle, 0 stoffa, 1 plastica e vernice (casco, sci, scarponi), 2 lente a specchio e metallo
 export const materialeGente = new THREE.MeshStandardMaterial({ vertexColors: true, map: mappa, roughness: 0.74, side: THREE.DoubleSide })
 materialeGente.onBeforeCompile = (s) => {
+  preparaSagoma(s)
+  stoffaSagoma(s, false)
+}
+function preparaSagoma(s) {
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float lucido; varying float vL; flat varying float vBianco;')
     .replace('#include <begin_vertex>', `#include <begin_vertex>
       vL=lucido; vBianco=all(equal(uv,vec2(${BIANCO.join(',')}))) ? 1. : 0.;`)
@@ -110,7 +123,7 @@ materialeGente.onBeforeCompile = (s) => {
       }`)
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=vL>1.5?.16:vL>.5?.34:roughnessFactor;')
     .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=vL>1.5?.75:0.;')
-    .replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*(vL>1.5?.32:vL<-.5?.3:.11);\n#include <opaque_fragment>')
+    .replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*(vL>1.5?.32:vL<-.5?.3:vL>.24&&vL<.26?0.:.11);\n#include <opaque_fragment>')
 }
 
 // ───────── Il banco: raccoglie vertici, zone (per i colori) e triangoli
@@ -341,7 +354,7 @@ export function misureTeste(lod = 0) {
 // ───────── Il corpo
 const BUSTO = [[0, 0.188, 0.142], [0.14, 0.182, 0.136], [0.33, 0.162, 0.118], [0.52, 0.164, 0.12], [0.72, 0.19, 0.128], [0.84, 0.196, 0.118], [0.92, 0.15, 0.098], [0.97, 0.094, 0.082], [1, 0.07, 0.07]]
 const MANICA = [[0, 0.03, 0.035], [0.07, 0.07, 0.076], [0.16, 0.078, 0.082], [0.34, 0.066, 0.069], [0.52, 0.058, 0.061], [0.62, 0.062, 0.064], [0.86, 0.049, 0.051], [1, 0.045, 0.047]]
-const CALZONE = [[0, 0.085, 0.098], [0.1, 0.098, 0.11], [0.3, 0.09, 0.098], [0.5, 0.078, 0.083], [0.6, 0.079, 0.085], [0.82, 0.072, 0.076], [0.93, 0.082, 0.088], [1, 0.078, 0.084]]
+import { pantalone } from './pantaloni-sagome.js'
 /** Gli anelli del busto: orlo, pancia, fascia a punta sul petto, carré col filetto. Fissi: li colora la fantasia. */
 function tagliBusto(lod) {
   const v = (base, k) => (a) => base + k * Math.abs(Math.cos(a)), carre = (d) => (a) => 0.775 - 0.045 * Math.max(0, Math.sin(a)) ** 3 - d
@@ -389,15 +402,11 @@ function braccio(B, J, C, i, lod) {
   } else palla(B, w.clone().addScaledVector(v, 0.045), 0.045, 0.06, 0.05, q, 2, 4, Z('guanto'))
 }
 function gamba(B, J, C, i, lod) {
-  const st = J.cav[i], fine = J.ginocchia[i].clone().lerp(st, 0.86), P = spezzata(J.anche[i].clone().addScaledVector(J.su, 0.03), J.ginocchia[i], fine, 0.13)
-  const tagli = [[0, 0.1, 0.22, 0.34, 0.41, 0.46, 0.5, 0.55, 0.61, 0.72, 0.84, 0.92, 0.985, 1], [0, 0.15, 0.4, 0.5, 0.6, 0.84, 0.99, 1], [0, 0.45, 0.6, 0.99, 1]][lod], lati = [10, 6, 4][lod]
+  const { tagli, lati, punto } = pantalone(J, C, i, lod, tab)
   const banda = (t) => (t < 0.45 ? 0 : t < 0.6 ? 1 : t < 0.84 ? 2 : 3)
-  tubo(B, {
-    tagli, lati, centro: P, assi: J.assB.clone().add(V(0, 0.001, 0)),
-    raggi: (t) => { if (t > 0.995) return [0.062, 0.07]; const [a, b] = tab(CALZONE, t), k = C.largo > 1 ? 1.16 + 0.1 * t : C.donna ? 0.92 : 1; return [a * k, b * k] }, // l'orlo si stringe sul gambale
-    zona: (i_, j) => { const a = -Math.PI / 2 + (j + 0.5) / lati * Math.PI * 2, fuori = (i ? -1 : 1) * Math.cos(a) > 0.85; return Z('gamba', banda((tagli[i_] + tagli[i_ + 1]) / 2) * 2 + (fuori ? 1 : 0)) },
-    uv: (u, t) => uvQ(Q.gamba, u, 1 - t),
-  })
+  griglia(B, tagli.length - 1, lati, punto,
+    (i_, j) => { const a = -Math.PI / 2 + (j + 0.5) / lati * Math.PI * 2, fuori = (i ? -1 : 1) * Math.cos(a) > 0.85; return Z('gamba', banda((tagli[i_] + tagli[i_ + 1]) / 2) * 2 + (fuori ? 1 : 0)) },
+    (k, j) => uvQ(Q.gamba, lungoGamba(i,j,lati), 1 - tagli[k]))
 }
 /** Lo scarpone. Da sci: guscio e gambale rigidi, ganci, perno. Da tavola: più alto e morbido, suola chiara, lacci; il gambale segue la tibia. Colori: coloriGente (0..4 da sci, 5..9 da tavola). */
 function scarpa(B, J, C, i, lod) {
@@ -964,15 +973,16 @@ function materialePersona(P) {
   const m = new THREE.MeshStandardMaterial({ map: mappa, roughness: 0.74, side: THREE.DoubleSide })
   const uTinte = { value: ZONE.map((z) => tinta(P, z)) }, uViso = { value: (P.viso ?? 0) * 0.25 }, uDisegni = { value: spostaDisegni(P) }, ferite = m.userData.sangue = nuoveFerite() // src/ferite.js
   m.onBeforeCompile = (s) => {
-    materialeGente.onBeforeCompile(s)
+    preparaSagoma(s)
     s.uniforms.uTinte = uTinte; s.uniforms.uViso = uViso; s.uniforms.uDisegni = uDisegni
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tinta; uniform vec3 uTinte[${ZONE.length}]; uniform float uViso; uniform vec2 uDisegni[2]; varying vec3 vTinta, vRiposo;`)
       .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n if (lucido < -0.5) vMapUv.x += uViso; else if (lucido > 1.22 && lucido < 1.28) vMapUv += uDisegni[0]; else if (lucido > 1.28 && lucido < 1.35) vMapUv += uDisegni[1];\n#endif')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTinta = uTinte[int(tinta + 0.5)]; vRiposo = position;')
     insanguinabile(s, ferite, 'vRiposo') // prima della tinta, che così resta sotto la macchia
+    stoffaSagoma(s, true)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTinta, vRiposo;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vTinta;')
   }
-  m.customProgramCacheKey = () => 'gente-tavolozza-3'
+  m.customProgramCacheKey = () => 'gente-tavolozza-5'
   return m
 }
 

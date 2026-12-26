@@ -1,6 +1,8 @@
 // Lo snowboard: una tavola sola, di fianco, con due lamine (punte e talloni) e due capi uguali.
 // Qui la velocità è un vettore vero: lungo la tavola si scivola, di traverso la neve frena quanto regge la lamina.
 // Da questa sola regola escono la conduzione, la derapata, la foglia morta, la frenata di traverso e la contro-lamina.
+import { controllo, presaRimasta } from './controllo.js'
+import { sulleGobbe } from './gobbe-fisica.js'
 import { limita } from './corpo.js'
 import { PERCHE, cadi, equilibrio } from './caduta.js'
 import { spigoloDa } from './fisica.js'
@@ -52,7 +54,7 @@ export function passoTavola(d, m, dt) {
   const voluto = d.aria ? 0 : taglio + (piena - taglio) * liscio(0.06, 0.4, tr)
   d.spigolo += (voluto - d.spigolo) * (1 - Math.exp(-dt * (d.aria ? 9 : 17)))
   const lato = Math.sign(d.spigolo) || 1, e = Math.min(1.1, Math.abs(d.spigolo) * RAD), presa = Math.min(1, e / (0.5 * C.entra)), piatta = 1 - presa
-  const tenuta = (0.86 + 0.14 * Math.min(1, piega / 45)) * (d.fakie ? 0.92 : 1), massimo = tenutaNeve(d, e, piano) * tenuta * (1 - vibra(C, d.v))
+  const tenuta = (0.86 + 0.14 * Math.min(1, piega / 45)) * (d.fakie ? 0.92 : 1), massimo = tenutaNeve(d, e, piano) * tenuta * (1 - vibra(C, d.v)) * presaRimasta(d)
 
   // ── la tavola gira: la sciancratura in conduzione, le spalle quando la butti di traverso
   if (d.aria) { // in volo gira chi si avvita; negli ultimi istanti la tavola cerca da sola il verso di marcia
@@ -132,7 +134,7 @@ export function passoTavola(d, m, dt) {
     if (!d.caduta) d.v = 2.4
   }
   d.s = -d.z; d.max = Math.max(d.max, d.v); d.ripido = Math.max(0, Math.atan(G) / RAD)
-  d.verticale(dt, piega)
+  M.gobbe?.sotto(d, dt); sulleGobbe(d, piega, dt); controllo(d, piega, dt, cadi); d.verticale(dt, piega)
   if (aria0 > 0.5 && !d.aria && !d.caduta && d.v > 5) { const q = Math.abs(Math.sin(giro(d.rotta - corsa))); if (q > 0.8) cadi(d, 'controlamina', Math.sign(giro(d.rotta - corsa)) || 1) } // atterrare di traverso
   d.piega = Math.atan(d.v * Math.abs(d.giro) / g) / RAD * (Math.sign(d.giro) || lato)
 }

@@ -7,6 +7,8 @@ import { massa } from './biglietteria.js'
 import { scrittaVetrata } from './segno-racines.js'
 import { garittaRinneralm } from './garitta-rinneralm.js'
 import { ponteValle } from './ponte-valle.js'
+import { finisciCassa, varchiOvovia, varchiSeggiovia } from './varchi-skipass.js'
+import { cancelliNastro } from './cancelli-nastro.js'
 import { fiancoCalice, rivestiRimessa } from './facciate-impianti.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -143,6 +145,7 @@ export function cantiere(sito = {}) {
       const fanno = []; for (const o of [...G.children, ...neve.children]) if (o.isMesh && o.castShadow && !o.material.map) { const g = new THREE.BufferGeometry(); g.setAttribute('position', o.geometry.attributes.position); if (o.geometry.index) g.setIndex(o.geometry.index); fanno.push(g.index ? g.toNonIndexed() : g); o.castShadow = false }
       occludi(G); const gira = giranti.maglia(); if (gira) { const qui = gira.geometry.boundingSphere ?? (gira.geometry.computeBoundingSphere(), gira.geometry.boundingSphere), p = new THREE.Vector3(), sfoltita = gira.onBeforeRender; gira.onBeforeRender = (r, s, cam) => { gira.material.userData.tempo.value = G.userData.tempo?.() ?? 0; gira.userData.vicino = Math.max(0, p.copy(qui.center).applyMatrix4(gira.matrixWorld).distanceTo(cam.position) - qui.radius * 0.7) / Math.min(1.6, MISURE.minuterie / 90); sfoltita() }; G.add(gira) } // dopo l'occlusione: ha il suo materiale, e l'ombra negli angoli girerebbe con lei
       if (fanno.length) { const o = new THREE.Mesh(mergeGeometries(fanno), (SAGOMA ??= new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }))); o.castShadow = true; o.renderOrder = 5; neve.add(o) }
+      if (C.ante) vicino.add(C.ante)
       return G
     },
     scritta(testo, sotto, w, x, y, z, ry, stile) {
@@ -357,22 +360,7 @@ function imbarco(C, posti, { zN = 7.4, zC = 9.4, xc = -DIST } = {}) {
   righe.push([scatola(w, 0.006, 0.12), xc, 0.131, 1.7], [scatola(w, 0.006, 0.06), xc, 0.131, 1.95]); for (const z of [z0 - 0.12, zN + 0.12]) rulli.push([cil(0.07, 0.07, w + 0.2, 10), xc, 0.07, z, 0, 0, PI / 2])
   C.minuto(righe, T('opacoD', 0xd8dde0)); C.minuto(rulli, C.grigio); C.piede(xc, z1, w + 0.7, L + 0.5)
   C.add([[scatola(w + 1.2, 0.2, 1.6), xc, -0.04, zN + 1.05]], C.nero, false) // il tappeto di gomma prima del nastro
-  // i varchi dello skipass: colonnina col lettore inclinato e l'anello acceso, pannello dell'antenna di fianco dentro il suo telaio, perno e bandiere che si aprono
-  const ferro = [], corpi = [], piastre = [], pannelli = [], schermi = [], blu = [], verdi = [], gomme = [], adesivi = [], n = Math.max(3, Math.min(8, posti)), p = (w + 0.8) / n, I = 0.38, co = Math.cos(I), si = Math.sin(I)
-  for (let k = 0; k <= n; k++) {
-    const x = xc - (w + 0.8) / 2 + k * p, y = C.suolo(x, zC), testa = (f, su = 0) => [x, y + 1.2 + si * f + co * su, zC + 0.07 + co * f - si * su, -I]
-    piastre.push([scatola(0.2, 0.36, 1.5), x, y - 0.14, zC + 0.62]); for (const v of [-0.04, 1.28]) for (const l of [-1, 1]) piastre.push([cil(0.012, 0.012, 0.02, 6), x + l * 0.075, y + 0.05, zC + v])
-    corpi.push([new RoundedBoxGeometry(0.16, 1.12, 0.2, 2, 0.045), x, y + 0.6, zC], [new RoundedBoxGeometry(0.2, 0.27, 0.27, 2, 0.05), ...testa(0)])
-    ferro.push([gomiti([[x, y, zC + 0.16], [x, y + 1.02, zC + 0.16], [x, y + 1.02, zC + 1.28], [x, y, zC + 1.28]], 0.021, 0.16, 8)]); pannelli.push([new RoundedBoxGeometry(0.05, 0.74, 0.98, 1, 0.02), x, y + 0.57, zC + 0.72])
-    for (const l of [-1, 1]) { blu.push([scatola(0.004, 0.012, 0.72), x + l * 0.027, y + 0.86, zC + 0.72]); adesivi.push([scatola(0.003, 0.09, 0.3), x + l * 0.027, y + 0.7, zC + 0.9]) }
-    schermi.push([scatola(0.145, 0.19, 0.008), ...testa(0.135)]); blu.push([anello(0.042, 0.005, 5, 20), ...testa(0.141, -0.03)]); verdi.push([scatola(0.11, 0.022, 0.012), ...testa(0.139, 0.068)]); adesivi.push([scatola(0.05, 0.034, 0.004), ...testa(0.141, -0.03)])
-    if (k < n) { // due bandiere imbottite che si toccano in mezzo al varco, ognuna sul suo perno
-      for (const [a, v] of [[0.1, 0.46], [p - 0.1, 0.54]]) { ferro.push([gomiti([[x + a, y + 0.92, zC], [x + p * v, y + 0.92, zC - 0.05], [x + p * v, y + 0.4, zC - 0.05], [x + a, y + 0.4, zC]], 0.017, 0.12, 7)]); gomme.push([cil(0.026, 0.026, 0.34, 8), x + p * v, y + 0.66, zC - 0.05], [cil(0.03, 0.03, 0.64, 10), x + a, y + 0.66, zC]) }
-      C.cartelli([[k, x, 1.47, zC + 0.012, 0, 0.17]]); corpi.push([scatola(0.165, 0.135, 0.014), x, y + 1.47, zC], [cil(0.012, 0.012, 0.14, 6), x, y + 1.36, zC - 0.01])
-    }
-    C.piede(x, zC + 0.62, 0.2, 1.5)
-  }
-  C.minuto(piastre, C.scuro); C.minuto(corpi, C.antracite, true); C.minuto(ferro, C.chiaro, true); C.minuto(pannelli, C.pannello, true); C.minuto(schermi, C.dentro(C.scuro)); C.minuto(gomme, C.rosso); C.minuto(adesivi, C.dentro(C.bianco)); C.minuto(blu, C.dentro(T('lucido', 0x38a5ff))); C.minuto(verdi, C.dentro(T('lucido', 0x2cf07a)))
+  varchiSeggiovia(C, xc, zC, Math.max(3, Math.min(8, posti)))
   totem(C, xc + (w + 0.8) / 2 + 0.8, zC + 0.4)
   const corsie = []; for (const x of [xc - (w + 0.8) / 2, xc, xc + (w + 0.8) / 2]) { const q = (z, h) => [x, C.suolo(x, z) + h, z]; corsie.push([gomiti([q(zC + 2.0, 0.95), q(zC + 4, 0.95), q(zC + 6, 0.95)], 0.024, 0.1, 6)]); for (const z of [zC + 2.0, zC + 4, zC + 6]) { corsie.push([asta(q(z, -0.3), q(z, 0.95), 0.024, 6)]); C.piede(x, z, 0.1, 0.1) } }
   C.minuto(corsie, C.rosso, true)
@@ -384,6 +372,7 @@ function totem(C, x, z) {
   C.minuto([[scatola(0.74, 0.4, 0.44), ...P(0, -0.12, 0)]], C.cemento); C.minuto([[new RoundedBoxGeometry(0.58, 1.72, 0.24, 2, 0.05), ...P(0, 0.94, 0)]], C.antracite, true); C.minuto([[scatola(0.72, 0.045, 0.46), ...P(0, 1.86, 0.06, 0.12)], [scatola(0.5, 0.62, 0.012), ...P(0, 1.28, 0.121)]], C.chiaro, true)
   C.minuto([[scatola(0.46, 0.44, 0.012), ...P(0, 1.34, 0.127)]], C.dentro(T('lucido', 0x1f5f9e))); C.minuto([[scatola(0.16, 0.02, 0.012), ...P(0.12, 0.86, 0.124)], [scatola(0.2, 0.14, 0.02), ...P(-0.1, 0.83, 0.122)]], C.dentro(C.scuro)); C.minuto([[cil(0.022, 0.022, 0.03, 12), ...P(0.16, 0.76, 0.13, PI / 2)], [scatola(0.16, 0.012, 0.014), ...P(0.12, 0.885, 0.124)]], C.dentro(T('lucido', 0x2cf07a)))
   const tasti = []; for (let i = 0; i < 12; i++) tasti.push([scatola(0.034, 0.022, 0.012), ...P(-0.148 + (i % 4) * 0.032 * 1.02, 0.875 - Math.floor(i / 4) * 0.034, 0.134)]); C.minuto(tasti, C.chiaro)
+  finisciCassa(C, x, s, z)
   C.scritta('Skipass', 'ricarica · info', 0.45, x, s + 1.42, z + 0.136, 0, { tinta: '#ffffff', sotto: '#dcecff', monte: '#ffffff' }); C.blocco(x, z, 0.6, 0.3)
 }
 /** A monte: la rampa di neve su cui si scende, i cartelli e lo spazio per andare via. */
@@ -646,17 +635,7 @@ function varchiCabinovia(C) {
     C.minuto([[scatola(0.8, 0.035, 0.13), x, 3.3, z + q * 1.8]], C.luce)
     C.minuto([[cil(0.187, 0.187, 0.043, 12), -8.89, 1.02 + q * 0.79, z]], gomma)
   }
-  // Lettori senza bracci sporgenti. Le guide finiscono prima della fila animata.
-  const ferri = [], luci = [], lettori = [], plastiche = []
-  for (let k = 0; k < 4; k++) {
-    const u = x + (k - 1.5) * 1.14
-    ferri.push([scatola(0.24, 0.035, 1.38), u, 0.16, z + 0.45], [gomiti([[u, 0.16, z + 0.11], [u, 1.23, z + 0.11], [u, 1.23, z + 1.08], [u, 0.16, z + 1.08]], 0.028, 0.14, 7)])
-    plastiche.push([scatola(0.065, 0.8, 0.86), u, 0.73, z + 0.59], [new RoundedBoxGeometry(0.17, 1.15, 0.22, 1, 0.05), u, 0.75, z - 0.09])
-    lettori.push([new RoundedBoxGeometry(0.19, 0.28, 0.26, 1, 0.05), u, 1.34, z - 0.07, -0.46])
-    luci.push([scatola(0.115, 0.025, 0.01), u, 1.445, z + 0.031, -0.46])
-    for (const l of [-1, 1]) ferri.push([cil(0.016, 0.016, 0.017, 6), u + l * 0.08, 0.182, z + 1.065])
-  }
-  C.minuto(ferri, metallo); C.minuto(plastiche, C.dentro(C.pannello2)); C.minuto(lettori, gomma); C.minuto(luci, T('lucidoD', 0x37ed95))
+  varchiOvovia(C, x, z)
   // Il tappeto continua oltre il casotto. A distanza resta solo lo spessore scuro.
   const zone = [[-9.08, -4.75, 7.42, 13.16], [-6.04, -4.75, -1.08, 7.42]], piani = []
   for (const [a, b, d, e] of zone) {
@@ -815,7 +794,10 @@ export function stazione(imp, capo, sito = {}) {
   C.zona = capo === 'monte' ? [9, -9, 17, 0.4] : [8.5, -9, 18, 0.46]
   ;(STAZIONI[imp.nome] ?? STAZIONI.Enzian)[capo](C)
   if (capo === 'valle' && imp.tipo !== 'cabinovia' && !fissa && imp.nome !== 'Malga Calice') { const P = portale(imp.nome, `Seggiovia ${imp.posti} posti${C.quote}`), y = Math.min(C.suolo(-6.6, 16.4), C.suolo(1.7, 16.4)); P.position.set(-DIST, y, 16.4); C.G.add(P); C.piede(-6.7, 16.4, 0.2, 0.2); C.piede(1.7, 16.4, 0.2, 0.2) }
-  C.chiudi(); vita(C, imp, capo); return C.G
+  // Le ante mobili seguono la stessa distanza di disegno dei lettori.
+  if (C.battenti) C.ante = cancelliNastro(C.battenti, imp)
+  C.chiudi()
+  vita(C, imp, capo); return C.G
 }
 
 /** Chi c'è in stazione: la coda ai cancelletti, l'addetto, e in cima chi si sistema prima di partire. */

@@ -1,4 +1,4 @@
-# Codex · voci in lavorazione
+# Codex · Spigolo, voci, mondo e animazioni
 
 Ramo `codex/voci`. Copia isolata in ambiente Linux. Il giro di riferimento è partito da cedfc97, separato dal ramo su cui entrano gli aggiornamenti di main. Su main sono arrivati anche gli atterraggi di Claude e gli urti di f02a4af. Ho mantenuto entrambi.
 
@@ -268,3 +268,36 @@ A sessione principale: le casse usano ancora la sagoma di src/mobili.js. Anche i
 Il mixer ha quattro canali, leve, manopole e due banchi di tasti. I giradischi hanno puntina, braccio e contrappeso. Sulle casse il profilo dei coni guida le normali delle membrane. I dettagli vicini usano il gruppo del cantiere a 95 m. Le prove sono in prove/consolle-festa.mjs e prove/palco-festa.mjs, le immagini in prove/fogli/codex-palco-festa.jpg. Da completare i cavi e il movimento dei piatti. Controllare sul Pixel la stabilità della griglia e dei solchi in movimento.
 
 A neve: nel conflitto con 8724f32 in src/tavola-posa.js ho mantenuto cadute, ferite e guida delle braccia con la fotocamera insieme alla presa della lamina, alle ginocchia e allo sgancio animato. Passano cadute, prese-tavola, tavola-corpo e gambe-tavola.
+
+## Ritmo sul banco
+
+A rifugi: in src/terrazza.js la regia entra nei mobili esistenti della festa. Il banco aggiunge un disegno vicino, 180 triangoli, con etichette a 33⅓ giri, indicatori e due forme d’onda che scorrono sul battito dei ballerini. Le barre sono coreografate sul tempo, senza analisi del segnale audio. Quando la festa tace le luci calano. Da 22 m non si aggiornano più. La forma statica rinuncia a 160 triangoli. Restano da verificare moiré e leggibilità degli indicatori sul telefono.
+
+## Pista e après-ski dopo la consegna delle cadute
+
+Ho riunito il lavoro passato al PC, le nuove cadute di Claude e il giro di controllo sul ramo `codex/festa-in-montagna`. I movimenti di presa e piega in `src/tavola-posa.js` convivono con gli esiti delle cadute. I rami ancora aperti sullo sgancio degli sci e sul soccorso restano separati. Per le istruzioni sulle prove del passo vedere il ramo `codex/passo-scarponi`.
+
+- [Tessuti e luce](codex-luce-tute.md), [giacche in pista](codex-giacche-pista.md) e [contatto con gli sci](codex-contatto-sci.md). [Confronto in Ultra](../prove/fogli/codex-tute-opache.jpg) per il busto, la curva e la divisa del soccorso. Le prove controllano anche le tinte degli altri personaggi. Rimane il passaggio fra alcune combinazioni di colori della folla.
+- [Barbe](codex-barbe.md) e [mani al tavolo](codex-contatti-conversazione.md), con [luce radente](../prove/fogli/codex-barbe-luce.jpg) e [sequenza del gesto](../prove/fogli/codex-contatti-conversazione.jpg).
+- [Varchi skipass](codex-accessi-impianti.md), [scale mobili](codex-scala-mobile.md), [gradini](codex-scale-rifugi.md), [sdraio](codex-sdraio.md). In terrazza `src/regia-piatti.js` anima il vinile e le spie della consolle. Restano da rivedere con molte persone in movimento.
+- L’inventario comprende anche piccoli oggetti staccabili, ghiaino, particelle di legno, spicchi del berretto e pezzi dei cancelli. Il voto rimane vuoto dove mancano le inquadrature. Le prove funzionali nel browser software non misurano il costo grafico. Sul Pixel provare i cambi di distanza in pista, le luci dei rifugi e la folla mentre gira la musica.
+
+### Entrata al banco e maniche
+
+A atleta: in `src/atleta.js` la lunghezza della manica è disponibile alla creazione della tuta. Il banco toglie i guanti anche se il primo materiale non è ancora stato disegnato. Nella prova senza disegno il valore si creava troppo tardi e l’ingresso al rifugio si interrompeva in `Atleta.manica`. In `prove/luce-stoffa.mjs` verifico prima la tuta con guanti, poi il passaggio a mani nude prima del primo disegno, il ritorno ai guanti e una seconda compilazione. Passano tutte le combinazioni di giocatore e maestro.
+
+### Raccordo con la consegna d50cec9
+
+A impianti: in `src/aperto.js`, `src/impianti.js` e `src/figuranti.js` ho riunito la gestione degli occupanti e delle code con i portasci e le pose di imbarco. In prova anche la cabina con due posti occupati, quella piena e quella riservata al giocatore.
+
+A persone: in `src/corpi-pista.js` e `src/gente-pista.js` ho tenuto il soccorso e gli stili in pista. Quando il soccorritore nasconde gli sci, il bacino deve seguire gli scarponi a terra. In `src/sciatore.js` restano sia lo sgancio sia le prese dei bastoni e degli sci.
+
+A tavola: in `src/tavola-posa.js` il rientro di Claude dopo il riaggancio convive con la presa in volo e l’inclinazione delle ginocchia. In `prove/orologio.js` il tempo fotografico fermo di `unPasso` convive con l’avanzamento regolare di `corri`. Verifica con `node prove/orologio-passi.mjs`.
+
+[Apri i confronti fotografici](codex-foto.md).
+
+## Tavola, soccorso e imbarco dopo d50cec9
+
+A tavola: in src/tavola-posa.js conservo la gestione dei piedi liberi e abilito la posa delle mani durante la presa. Prove prese-tavola, gambe-tavola e tavola-corpo superate.
+A impianti: in src/figuranti.js la seconda fila arretra gradualmente all'avvicinarsi della cabina. Distanza minima verificata tra sci e passeggeri 23,75 cm a monte e 27,85 cm a valle. Allineati src/aperto.js e prove/imbarco-studio.mjs agli occupanti di main. Superate sci-portasci e imbarco-npc.
+In prove/soccorso.mjs il terreno di prova espone le stesse quote richieste dalle orme dei mezzi. Prova superata. Restano da verificare a video imbarco e sgancio sul telefono.

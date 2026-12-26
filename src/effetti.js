@@ -1,11 +1,13 @@
 // Quello che gli sci fanno alla neve: ventaglio dalla lamina in curva, muro di neve in frenata, sbuffo allo
 // stacco e botto all'atterraggio, nuvola pesante nella fresca, polvere nelle cadute. E le tracce che restano.
+import { neveGobbe } from './gobbe-fisica.js'
 import { limita } from './corpo.js'
 import { Spruzzi, GRANELLO, NUVOLA } from './spruzzi.js'
 import { Tracce } from './tracce.js'
 import { Solchi } from './solchi.js'
 import { Zolle } from './zolle.js'
 import { Impronta } from './impronta.js'
+import { ContattoSci } from './contatto-sci.js'
 import { Onda } from './onda.js'
 
 const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
@@ -18,6 +20,7 @@ export class Effetti {
   constructor(scena, mondo, sole) {
     this.mondo = mondo
     this.sp = new Spruzzi(scena, sole); this.tr = new Tracce(scena, mondo, sole)
+    this.sp.contatto = new ContattoSci(scena, this.tr)
     if (mondo.matNeve) { const p = {}; this.solchi = new Solchi(scena, mondo.matNeve, (x, z) => this.tr.quota(x, z), (x, z) => mondo.piste.vicina(x, z, p).margine); this.impronta = new Impronta(scena, mondo.matNeve, this.solchi.quota, this.solchi.margine); this.onda = new Onda(scena, mondo.matNeve, this.solchi.quota) } // la neve spostata davvero, solo nel mondo aperto
     this.zolle = new Zolle(scena, (x, z) => this.tr.quota(x, z), 460, { sp: this.sp })
     this.aria = 0; this.giu = false; this.botta = 0; this.colpo = 0
@@ -75,6 +78,7 @@ export class Effetti {
 
   /** La neve che si stacca da chi scia (neve-addosso.js): farina che resta indietro correndo, e grumi che cadono quando ci si rialza. */
   scrolla(dt, d, tu) {
+    this.sp.contatto?.giocatore(d, tu)
     const N = tu.neve, U = tu.punti; if (!N?.persa || !U || !this.sp) return
     this.via = Math.min(60, (this.via ?? 0) + N.persa * 420 * quota); const G = tu.gruppo, C = [U.petto, U.anche, ...U.ginocchia, ...U.gomiti], vx = Math.sin(d.corsa ?? d.rotta) * d.v, vz = -Math.cos(d.corsa ?? d.rotta) * d.v
     for (; this.via > 1; this.via--) {
@@ -91,7 +95,7 @@ export class Effetti {
    * d: la discesa; piedi: due punti nel mondo; dir: dove puntano gli sci; uovo: quanto sei raccolto.
    * Torna la forza del colpo (0 se niente), per la macchina da presa.
    */
-  scia(dt, d, piedi, dir, uovo = 0) { this.strada(dt, d, piedi[0]); this.smuovi(dt, d, piedi[0]); const f = this.solca(dt, d, piedi, dir, uovo); this.sp.scorre(); return f }
+  scia(dt, d, piedi, dir, uovo = 0) { this.sp.contatto?.piedi(d, piedi, dir); this.strada(dt, d, piedi[0]); this.smuovi(dt, d, piedi[0]); const f = this.solca(dt, d, piedi, dir, uovo); this.sp.scorre(); return f }
   /**
    * La neve che si rompe, per sci e tavola: il botto dell'atterraggio, le zolle delle frenate e delle curve strette, il corpo che striscia, i rami vicini che si scaricano.
    * La forma viene dal tonfo (atterraggio.js): in pista una corona bassa di schegge e grumi, nella farina una colonna che sale, resta appesa e ricade.
@@ -101,6 +105,7 @@ export class Effetti {
     const Z = this.zolle, T = d.tonfo, v = d.v, fr = d.fresca ?? 0, corsa = d.corsa ?? d.rotta, cx = Math.sin(corsa), cz = -Math.cos(corsa), gelo = d.gelo ?? 0
     if (d.caduta && !this.giu) { const k = limita(v / 15, 0.12, 0.8); d.scossa = Math.max(d.scossa ?? 0, k); this.rami(p, 4 + 4 * k, k) } // il botto di chi cade scuote la vista e gli alberi vicini
     if (T?.nuovo) { T.nuovo = false; this.tonfo(T, p, cx, cz, v) }
+    neveGobbe(this, d, p, dt) // i fianchi e le cime della pista rovinata
     if (T && T.soffice > 0.3 && !d.caduta) { // mentre ci si tira fuori la farina scivola giù dal corpo
       const u = limita((T.t - T.giu - T.fermo) / T.su, 0, 1), k = T.t > T.giu ? T.soffice * Math.min(1, T.fondo) * (1 - u) : 0
       for (let i = quante(80 * k, dt); i > 0; i--) { const a = Math.random() * 6.283, r = tra(0.15, 0.5); this.sp.lancia(p.x + Math.cos(a) * r, p.y + tra(0.3, 1.1), p.z + Math.sin(a) * r, cx * v * 0.75 + Math.cos(a) * 0.8, tra(0.2, 1.4), cz * v * 0.75 + Math.sin(a) * 0.8, tra(0.025, 0.06), GRANELLO, p.y) }

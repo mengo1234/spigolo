@@ -18,6 +18,7 @@ export class Scie {
    * o: { v (m/s), curva (−1 … 1, + a destra), frena (0..1), plow (spazzaneve 0..1), tavola, taglia (1 = adulto), dist (metri da te), aria }
    */
   segna(chi, dt, x, z, yaw, o) {
+    if (!o.aria) this.mondo.spruzzi?.contatto?.sciatore(chi, o.dist)
     let p = this.penne.get(chi); if (!p) this.penne.set(chi, (p = { ult: null, x, z, n: 0 }))
     const dx = x - p.x, dz = z - p.z, passo = Math.hypot(dx, dz); p.x = x; p.z = z
     if (o.aria || o.dist > TRACCIA || passo > 4) { p.ult = null; return }

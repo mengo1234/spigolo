@@ -2,6 +2,7 @@
 // (e dai mucchi attorno agli edifici) quando ci si sposta di qualche metro. Ogni oggetto la legge per sapere dove finisce lui e comincia la neve.
 import * as THREE from 'three'
 import { LUCE } from './luce.js'
+import { GOBBE } from './gobbe.js'
 import { ASPETTO, seCambia } from './aspetto.js'
 
 const LATO = 128, PASSO = 14
@@ -9,9 +10,9 @@ const LATO = 128, PASSO = 14
 export class Suolo {
   constructor(ap) {
     this.ap = ap; this.dove = new THREE.Vector2(1e9, 0); this.scena = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-LATO / 2, LATO / 2, -LATO / 2, LATO / 2, 1, 1200); this.firma = 0 // alto e basso scambiati: nella carta il sud (z che cresce) sta dove cresce v
-    this.cam.up.set(0, 0, -1); this.u = { uZero: { value: 0 } }
+    this.cam.up.set(0, 0, -1); this.u = { uZero: { value: 0 }, ...GOBBE }
     this.m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, toneMapped: false, uniforms: this.u,
-      vertexShader: 'uniform float uZero; varying vec3 vN; varying float vH; void main(){ vec4 p=modelMatrix*vec4(position,1.); vN=mat3(modelMatrix)*normal; vH=p.y-uZero; gl_Position=projectionMatrix*viewMatrix*p; }',
+      vertexShader: 'uniform float uZero, uGobbe; attribute vec3 gobba; varying vec3 vN; varying float vH; void main(){ vec4 p=modelMatrix*vec4(position+vec3(0.,gobba.x*uGobbe,0.),1.); vN=mat3(modelMatrix)*normalize(normal-vec3(gobba.y,0.,gobba.z)*uGobbe*normal.y); vH=p.y-uZero; gl_Position=projectionMatrix*viewMatrix*p; }',
       fragmentShader: 'varying vec3 vN; varying float vH; void main(){ vec3 n=normalize(vN); gl_FragColor=vec4(vH,n.x/max(n.y,.2),n.z/max(n.y,.2),1.); }' })
     this.via = seCambia((Q) => { if (this.rt?.width === Q.suolo) return; this.rt?.dispose(); this.rt = null; this.dove.x = 1e9 })
   }

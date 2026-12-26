@@ -41,7 +41,7 @@ export class Palco {
   passo(S, dt, azioni) {
     const H = this.H; H.passo(S, dt, azioni); const D = H.dialogo, ora = H.storia.ora, occupato = !!(D || ora); if (occupato) { if (!this.mio && S.R.extra.giochi.cubi?.ho) S.R.extra.giochi.cubi.posa(); S.fermati = this.mio = true } else if (this.mio) S.fermati = this.mio = false
     S.R.extra.segnali.zitti = occupato; this.sguardi(S, dt, ora?.t)
-    if (H.attivo && !this.invito && !occupato && S.tempo > 9) { this.invito = true; if (!this.io.trama.fatte.lama && !this.io.trama.ora) this.radio(PERSONE.toni, 'Tu, sì, tu! Passa da me. Ti spiego a cosa servono le lamine.') }
+    if (H.attivo && !this.invito && !occupato && S.tempo > 9) { this.invito = true; if (!this.io.trama.fatte.lama && !this.io.trama.ora) this.radio(PERSONE.toni, 'Sono Toni, insegno qui. Se passi dalla Saxner, ti faccio vedere una cosa.') }
     this.regia.mostra(D, H.cenni.tenuta, this.voce, (che) => H.comando(che)); this.regia.scriviCompito(ora?.t && H.attivo ? ora.t.compito() : null)
   }
   /** La camera delle missioni: dietro la slitta sta più indietro e più in alto; alla valanga si volta un attimo a guardare che cosa arriva. */

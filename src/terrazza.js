@@ -1,4 +1,6 @@
 import { pavimento } from './pedana-festa.js'
+import { regiaPiatti } from './regia-piatti.js'
+import { banco, bottiglia } from './banco-apres.js'
 import { braciere } from './braciere.js'
 import { tinozza } from './tinozza.js'
 import { consolle, diffusore as cassa } from './consolle-festa.js'
@@ -20,7 +22,6 @@ function legni() {
   if (MM) return MM; const M = materiali(), T = M.T
   return (MM = { ...M, T, ...Object.fromEntries(Object.getOwnPropertyNames(M).map((n) => [n, M[n]])), assi: T('legno', 0xc0a284, { neve: 0, mosso: .2 }), assiB: T('legno', 0xa5876a, { neve: 0, mosso: .2 }), laccato: T('legno', 0xffc04a, { neve: 0, mosso: .08 }), pelle: T('tinta', 0xe6dcc8, { neve: 0, mosso: .06 }), pelleG: T('tinta', 0xa89c8c, { neve: 0 }), tela1: T('tinta', 0xb3202a, { neve: 0 }), tela2: T('tinta', 0xf0ebdd, { neve: 0 }), telaV: T('tinta', 0x2f5a44, { neve: 0 }), nero: T('tinta', 0x15171b, { neve: 0 }), cono: T('tinta', 0x34383f, { neve: 0 }), vetroV: T('tinta', 0x1f4d2a, { neve: 0 }), vetroB: T('tinta', 0x5a3414, { neve: 0 }), salsiccia: T('tinta', 0x7a2f1a, { neve: 0 }), acqua: T('lastra', 0x4f9aa8, { neve: .86 }), cenere: T('tinta', 0x2a2523, { neve: 0 }), quadri: T('tinta', 0xc23a3a, { neve: 0 }), tovaglia: T('tinta', 0xf3eee2, { neve: 0 }), banco: T('neve', 0xffffff) })
 }
-function bottiglia(C, M, x, y, z, m = M.vetroV, h = .29) { C.tondo([x, y, z], [x, y + h * .58, z], .036, m, 9); C.tondo([x, y + h * .58, z], [x, y + h * .74, z], .036, m, 9, .014, false); C.tondo([x, y + h * .74, z], [x, y + h, z], .0135, m, 8); C.tondo([x, y + h * .18, z], [x, y + h * .46, z], .0367, M.tovaglia, 9, .0367, false); C.tondo([x, y + h * .95, z], [x, y + h * 1.02, z], .0155, M.rosso, 8) }
 /** L'acqua della tinozza: torbida di bollicine, che si muove; una trama sola fatta qui e due strati che scorrono in versi opposti. */
 function acquaCalda(x, z, r) {
   const N = 128, c = document.createElement('canvas'); c.width = c.height = N; const q = c.getContext('2d'); q.fillStyle = '#4f97a3'; q.fillRect(0, 0, N, N); for (let k = 0; k < 420; k++) { const a = caso(k * 3.1) * N, b = caso(k * 7.7) * N, s = .6 + caso(k * 1.3) ** 3 * 5; for (const [i, j] of [[0, 0], [N, 0], [-N, 0], [0, N], [0, -N]]) { q.beginPath(); q.arc(a + i, b + j, s, 0, 7); q.fillStyle = `rgba(232,248,250,${.10 + .30 * caso(k)})`; q.fill() } }
@@ -28,8 +29,6 @@ function acquaCalda(x, z, r) {
   const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 2.2, roughness: .10, envMapIntensity: 1.2 })); o.position.set(x, .90, z); o.receiveShadow = true; let T = 0
   return { o, passo(_, dt) { T += dt; t.offset.set(T * .035 + .03 * Math.sin(T * .9), .04 * Math.sin(T * .7)); o.position.y = .90 + .006 * Math.sin(T * 1.7) } }
 }
-/** Banco scavato nella neve: blocchi, bottiglie infilate, piano di legno. */
-function banco(C, M, x, z, w = 2.6, giro = 0) { C.entro(x, 0, z, giro, () => { const g = new THREE.BoxGeometry(w, 1.04, .72, 40, 14, 10), P = g.attributes.position; for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i), z = P.getZ(i); const a = x / (w / 2), b = z / .36, e = Math.max(0, Math.hypot(Math.max(0, Math.abs(a) - .86) / .14, Math.max(0, Math.abs(b) - .6) / .4) - .55), n = Math.sin(x * 7.1 + y * 5) * Math.sin(y * 9 + z * 6 + 1) * .022 + Math.sin(x * 19 + y * 13) * Math.sin(z * 17 + y * 21) * .008, piede = Math.max(0, -.1 - y) ** 2 * .55; x += a * (n - e * .05 + piede); z += b * (n - e * .05 + piede); P.setXYZ(i, x, y, z) } g.computeVertexNormals(); C.metti(g, M.banco, 0, .51, 0); C.scatola(w + .26, .065, .78, M.mieleP, 0, 1.045, 0); C.scatola(w + .28, .10, .05, M.scuro, 0, 1.02, .39); for (let k = 0; k < 9; k++) bottiglia(C, M, -w / 2 + .15 + k * .13, 1.08, -.22 + .03 * (k % 2), k % 3 === 0 ? M.vetroB : k % 3 === 1 ? M.vetroV : M.lastra, .26 + .06 * caso(k)); for (let k = 0; k < 4; k++) bottiglia(C, M, -w * .3 + k * .55, .62 + .12 * (k % 2), .36, M.vetroV, .28); C.tondo([-w * .40, 1.08, .18], [-w * .40, 1.36, .18], .12, M.inox, 16); C.tondo([-w * .40, 1.36, .18], [-w * .40, 1.39, .18], .128, M.inox, 16); C.scatola(.03, .03, .08, M.nero, -w * .40, 1.17, .31) }) }
 function chitarraSci(C, M, x, z, giro) { C.entro(x, 0, z, giro, () => { for (const [d, i, m] of [[-.05, .07, 0], [.05, .06, 0], [.5, -.05, 3], [.6, -.06, 3]]) C.asta([d, 0, .12], [d + i, 1.72, -.05], .078, .018, M.sci[m], [0, 0, 1]) }) }
 /** Neve pestata e sporca attorno, chiazze e pozze sulle assi: un disegno solo steso sopra. */
 let sporcoM
@@ -112,6 +111,7 @@ function scatenata(C, M, S, W, D, cosa) {
   const f = -D / 2, y = .55
   C.scatola(7.4, .06, 2.7, M.mieleP, 0, y - .03, f + 1.45); for (let k = 0; k < 9; k++) C.scatola(.80, y - .06, .05, k % 2 ? M.scuro : M.vecchio, -3.3 + k * .825, (y - .06) / 2, f + 2.78); for (const s of [-1, 1]) C.scatola(.05, y - .06, 2.6, M.scuro, s * 3.68, (y - .06) / 2, f + 1.45); C.scatola(1.1, y / 2, .32, M.vecchioP, 2.9, y / 4, f + 2.98); S.ostacoli.push({ x: 0, z: f + 1.45, w: 7.5, d: 2.8 }); S.piani.push({ x: 0, z: f + 1.45, w: 7.4, d: 2.7, y })
   C.entro(-1.3, y, f + 1.95, 0, () => consolle(C, M))
+  S.mobili.push(regiaPiatti(-1.3, y, f + 1.95))
   for (const x of [-3.2, 3.2]) { cassa(C, M, x, y, f + 1.0, x > 0 ? -.25 : .25); cassa(C, M, x, y + 1.04, f + 1.0, x > 0 ? -.25 : .25) }
   S.uno('dj', 'dj', -1.3, f + 1.42, 0, { y, m: { tavolo: 1.03 }, cose: [['T', 'cuffie']], fisso: true }); S.uno('tirolese', 'fisa', 1.35, f + 1.75, -.15, { y, fisso: true, fisarmonica: true })
   const T1 = S.tavolo(C, M, -5.35, -.9, PI / 2, 'pesante'), F = S.suolo
