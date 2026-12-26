@@ -61,7 +61,7 @@ for (const file of ['personaggi.js', ...readdirSync('src').filter(f => f.endsWit
       }
       if (f === 'frasi' && k === 'NOTIZIE') for (const q of elenco(v)) scrivi(q, 'due sciatori', 'NOTIZIE', 'calmo', testi(q), 'fumetto')
       if (f === 'frasi' && k === 'SCAMBI') for (const p of v.properties) for (const q of elenco(p.value)) scrivi(q, 'due sciatori, ' + p.key.name, 'SCAMBI', 'calmo', testi(q), 'fumetto')
-      if (f === 'panico' && ['GRIDA','FILMA','CHIAMA','MALE','RESA'].includes(k)) scrivi(n, 'passante', k, 'paura', testi(v), 'fumetto')
+      if (f === 'panico' && ['GRIDA','FILMA','CHIAMA','MALE','RESA','DOLE','SGRIDA','SOCCORSO'].includes(k)) scrivi(n, 'passante', k, 'paura', testi(v), 'fumetto')
       if (k === 'FRASI' && ['voce','festa'].includes(f)) for (const p of v.properties) scrivi(p, f === 'festa' ? 'ospite' : 'maestro', p.key.name ?? p.key.value, f === 'festa' ? 'festa' : 'guida', testi(p.value), f === 'festa' ? 'fumetto' : 'varianti')
     }
     if (n.type === 'AssignmentExpression' && n.left?.object?.name === 'PERCHE') {
