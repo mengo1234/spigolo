@@ -138,7 +138,7 @@ function abete(k, leggero, senza = false, ricco = false) { // ricco: per quando 
       }
       if (ricco) { // stessi rami maestri dell'albero di mezzo, così uno prende il posto dell'altro senza che si noti
         if (t < 0.86) F.n += t < 0.5 ? 24 : 12 // i numeri a caso che l'albero di mezzo spende nei rametti: così i rami maestri restano quelli
-        const alla = (u) => y + (u * su - giu * u * u + punta * u * u * u) * L, P = (u) => { const rr = 0.006 + L * u; return [Math.cos(a) * rr, alla(u), Math.sin(a) * rr] }, z = i * 31 + q * 7 + k * 101, n = t > 0.8 ? 4 : t > 0.5 ? 7 : 11
+        const alla = (u) => y + (u * su - giu * u * u + punta * u * u * u) * L, P = (u) => { const rr = 0.006 + L * u; return [Math.cos(a) * rr, alla(u), Math.sin(a) * rr] }, z = i * 31 + q * 7 + k * 101, n = t > 0.8 ? 5 : t > 0.5 ? 8 : 12
         F.tondo(P(0), P(0.45), 0.0027 * (1.15 - t), 0.0018 * (1.15 - t), 5, 0.62); F.tondo(P(0.45), P(0.92), 0.0018 * (1.15 - t), 0.0006, 4, 0.7)
         // la neve in basso, all'altezza degli occhi, è tonda; quella in alto, lontana metri, si accontenta di poche facce
         for (let j = 0; j < n; j++) { // corti in fondo, lunghi a metà, corti in punta: la fronda è un rombo
@@ -584,7 +584,7 @@ export class Bosco {
     if (!meglio) return null
     const [x, z] = meglio, p = {}, h = M.grezza(x, z), gx = (M.grezza(x + 1.5, z) - M.grezza(x - 1.5, z)) / 3, gz = (M.grezza(x, z + 1.5) - M.grezza(x, z - 1.5)) / 3, ripido = 1 - 1 / Math.sqrt(1 + gx * gx + gz * gz)
     if (h < -60 + 120 * caso(cx, cz + 7) || ripido < 0.025 || ripido > 0.22) return null
-    M.piste.vicina(x, z, p); if (p.margine > -8 || M.battuto?.(x, z) > 0.1 || M.paese?.occupato(x, z) || M.celleStrada?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) || M.paesaggio.riva(x, z) < 9) return null
+    M.piste.vicina(x, z, p); if (p.margine > -8 || M.paese?.occupato(x, z) || M.celleStrada?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) || M.paesaggio.riva(x, z) < 9) return null
     return [x, h + M.cunette(x, z, p.margine) - 0.02, z, 0.8 + 0.7 * caso(cx + 3, cz + 9), caso(cx, cz) * 6.283, 0.85 + 0.3 * caso(cz, cx), gx, gz]
   }
 
