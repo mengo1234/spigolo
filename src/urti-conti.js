@@ -14,6 +14,9 @@ export const MATERIE = {
   gomma: { assorbe: 0.2, molla: 0.5, attrito: 0.6, torna: 1, smorza: 5 },
   neve: { assorbe: 0.6, molla: 0.02, attrito: 0.7, torna: 0, smorza: 9 },
   corpo: { assorbe: 0.2, molla: 0.12, attrito: 0.46, torna: 0, smorza: 6 },
+  vetro: { assorbe: 0.05, molla: 0.34, attrito: 0.34, torna: 0, smorza: 3 },
+  coccio: { assorbe: 0.05, molla: 0.26, attrito: 0.42, torna: 0, smorza: 3 },
+  cibo: { assorbe: 0.5, molla: 0.06, attrito: 0.75, torna: 0, smorza: 8 },
 }
 
 /** Porte e paline hanno lo snodo e restano piantate (src/palo.js): si sradicano solo in pieno e a velocità da gara, 95 e 40 all'ora. */
@@ -98,12 +101,12 @@ export class Corpo {
   }
   /** Il suo asse lungo, come segmento con uno spessore: serve per gli urti contro tronchi, persone e altri pezzi. */
   asse() { const M = this.mezzi, k = M[0] > M[1] ? (M[0] > M[2] ? 0 : 2) : M[1] > M[2] ? 1 : 2, r = Math.min(Math.max(M[(k + 1) % 3], M[(k + 2) % 3]), M[k]), l = Math.max(0, M[k] - r), a = this.gira(k === 0 ? l : 0, k === 1 ? l : 0, k === 2 ? l : 0); return { r, l, a } }
-  /** neve(x, z): quanto è soffice lì, 0 pista battuta … 1 fresca alta. La neve non fa rimbalzare: si scava, si ammucchia davanti e frena. */
+  /** neve(x, z): quanto è soffice lì, 0 pista battuta … 1 fresca alta; −1 non è neve: legno o pietra, non si affonda e si rimbalza. La neve non fa rimbalzare: si scava, si ammucchia davanti e frena. */
   passo(dt, altezza, neve = null) {
     if (this.dorme) return
     dt = Math.min(dt, 0.05); const e = 0.35, { p, v, w, mezzi, m } = this, h = altezza(p[0], p[2]), gx = (altezza(p[0] + e, p[2]) - altezza(p[0] - e, p[2])) / (2 * e), gz = (altezza(p[0], p[2] + e) - altezza(p[0], p[2] - e)) / (2 * e), L = Math.hypot(gx, 1, gz), N = [-gx / L, 1 / L, -gz / L]
     const n = Math.max(1, Math.ceil(dt / 0.009)), H = dt / n, x0 = p[0], z0 = p[2]; this.botta = 0; let tocca = 0
-    const soffice = neve ? neve(p[0], p[2]) : 0, [M0, M1, M2] = [...mezzi].sort((a, b) => b - a), peso = this.massa * 9.81 / (4 * M0 * M1), posato = Math.min(0.75 * (M1 + M2), limita(peso / 45000, 0.004, 0.03) * (1 - soffice) + limita(peso / 4200, 0.03, 0.26) * soffice) // quanto affonda da fermo: il suo peso su quello che poggia
+    const quanta = neve ? neve(p[0], p[2]) : 0, duro = quanta < 0, soffice = Math.max(0, quanta), [M0, M1, M2] = [...mezzi].sort((a, b) => b - a), peso = this.massa * 9.81 / (4 * M0 * M1), posato = duro ? 0 : Math.min(0.75 * (M1 + M2), limita(peso / 45000, 0.004, 0.03) * (1 - soffice) + limita(peso / 4200, 0.03, 0.26) * soffice) // quanto affonda da fermo: il suo peso su quello che poggia
     this.scavo = this.scavo === undefined ? 0 : this.scavo + (posato - this.scavo) * Math.min(1, dt * (0.6 + 0.5 * Math.hypot(v[0], v[2])))
     for (let k = 0; k < n; k++) {
       v[1] -= 9.81 * H; const f = Math.exp(-H * this.aria); for (let i = 0; i < 3; i++) { v[i] *= f; p[i] += v[i] * H; w[i] *= Math.exp(-H * 0.25) }
@@ -115,14 +118,14 @@ export class Corpo {
         const r = this.angoli ? this.gira(...this.angoli[i]) : this.gira(i & 1 ? mezzi[0] : -mezzi[0], i & 2 ? mezzi[1] : -mezzi[1], i & 4 ? mezzi[2] : -mezzi[2]), y = p[1] + r[1] - (h - giuNeve + gx * (p[0] + r[0] - x0) + gz * (p[2] + r[2] - z0)), giu = -y * N[1]; if (giu < 0) continue
         tocca++; fondo = Math.max(fondo, giu)
         const u = [v[0] + w[1] * r[2] - w[2] * r[1], v[1] + w[2] * r[0] - w[0] * r[2], v[2] + w[0] * r[1] - w[1] * r[0]], un = u[0] * N[0] + u[1] * N[1] + u[2] * N[2]; if (un >= 0) continue
-        this.botta = Math.max(this.botta, -un); if (un < -0.8) this.scavo = Math.min(posato + 0.03 + 0.22 * soffice, Math.max(this.scavo, posato - un * (0.004 + 0.028 * soffice) * Math.min(1.6, 0.6 + this.massa / 25))) // la botta apre una buca
+        this.botta = Math.max(this.botta, -un); if (un < -0.8 && !duro) this.scavo = Math.min(posato + 0.03 + 0.22 * soffice, Math.max(this.scavo, posato - un * (0.004 + 0.028 * soffice) * Math.min(1.6, 0.6 + this.massa / 25))) // la botta apre una buca
         const spinta = (D) => { const x = [r[1] * D[2] - r[2] * D[1], r[2] * D[0] - r[0] * D[2], r[0] * D[1] - r[1] * D[0]], y = this.inverso(...x); return 1 / this.massa + (y[1] * r[2] - y[2] * r[1]) * D[0] + (y[2] * r[0] - y[0] * r[2]) * D[1] + (y[0] * r[1] - y[1] * r[0]) * D[2] }
-        const j = -(1 + (un < -2.2 ? m.molla * 0.3 * (1 - soffice) : 0)) * un / spinta(N), T = [u[0] - un * N[0], u[1] - un * N[1], u[2] - un * N[2]], t = Math.hypot(...T), J = [N[0] * j, N[1] * j, N[2] * j]
+        const j = -(1 + (duro ? (un < -0.5 ? m.molla : 0) : un < -2.2 ? m.molla * 0.3 * (1 - soffice) : 0)) * un / spinta(N), T = [u[0] - un * N[0], u[1] - un * N[1], u[2] - un * N[2]], t = Math.hypot(...T), J = [N[0] * j, N[1] * j, N[2] * j]
         if (t > 1e-3) { const D = T.map((x) => x / t), g = Math.min(m.attrito * j, t / spinta(D)); for (let i = 0; i < 3; i++) J[i] -= D[i] * g }
         const x = this.inverso(r[1] * J[2] - r[2] * J[1], r[2] * J[0] - r[0] * J[2], r[0] * J[1] - r[1] * J[0]); for (let i = 0; i < 3; i++) { v[i] += J[i] / this.massa; w[i] += x[i] }
       }
       if (fondo > 0.012) { const su = (fondo - 0.012) * 0.35; for (let i = 0; i < 3; i++) p[i] += N[i] * su }
-      if (tocca) { const scava = this.scavo * 22, f = Math.exp(-H * (1.4 + 0.9 * scava)), s = Math.hypot(...v), g = s > 1e-4 ? Math.max(0, 1 - (0.9 + 0.22 * s) * (1 + scava) * H / s) : 0; for (let i = 0; i < 3; i++) { w[i] *= f; v[i] *= g } } // la neve si scava e frena
+      if (tocca && duro) { const f = Math.exp(-H * 1.6), s = Math.hypot(...v), g = s > 1e-4 ? Math.max(0, 1 - 0.5 * H / s) : 0; for (let i = 0; i < 3; i++) { w[i] *= f; v[i] *= g } } else if (tocca) { const scava = this.scavo * 22, f = Math.exp(-H * (1.4 + 0.9 * scava)), s = Math.hypot(...v), g = s > 1e-4 ? Math.max(0, 1 - (0.9 + 0.22 * s) * (1 + scava) * H / s) : 0; for (let i = 0; i < 3; i++) { w[i] *= f; v[i] *= g } } // la neve si scava e frena
       tocca = Math.min(tocca, 1)
     }
     this.aTerra = tocca > 0; const Z = this.posa ??= [p[0], p[1], p[2], [0, 0, 0, 0], 0]; Z[4] += dt // se in mezzo secondo non ha fatto cinque centimetri e non si sta ribaltando piano, dorme

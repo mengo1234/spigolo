@@ -1,6 +1,7 @@
 // Il corpo con le ossa (persone-corpo.js) per chi scia vicino a te: carabinieri, chi scappa, chi cade. Le mosse sono le stesse della gente in pista
 // (figure-azione.js, folla.js): di ognuna si tengono i punti — bacino, mani, piedi, sci, bastoni — e il corpo ci arriva con la cinematica inversa.
 // Da lontano resta il corpo leggero di folla.js: si passa dall'uno all'altro sciogliendo.
+import { vola } from './casco-via.js'
 import * as THREE from 'three'
 import * as K from './persone-corpo.js'
 import { Posa, spegni } from './persone-ossa.js'
@@ -62,9 +63,12 @@ export class CorpiVeri {
   /** A ogni quadro, per chi è vicino. n: { corpo, maglie } di gente-pista; w: i pesi delle mosse. */
   veste(n, chi, w, dist, dt) {
     this.conta(); if (dist > 34 || (!n.ossuto && this.usati >= VICINI + 2)) { if (n.ossuto) { n.ossuto.mix -= dt * 5; if (n.ossuto.mix <= 0 || dist > 60) return this.lascia(n) } else return } else if (!n.ossuto) { if (dist > 28) return; const o = this.chiedi(chi.nome, chi); if (!o) return; n.ossuto = o; o.mix = 0; n.corpo.add(o.g); chi.tingi?.(o); o.nato = true } else n.ossuto.mix = Math.min(1, n.ossuto.mix + dt * 5)
-    const o = n.ossuto, L = dist < (o.L ? 6.5 : 7.5) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV; o.L = L; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = o.mix; D[k + 3] = 1; o.maglie[0].visible = !L; o.maglie[1].visible = !!L; n.maglie[0].parent.visible = o.mix < 1; const cose = o.mix > 0.5; for (const m of [...o.sci, ...o.aste]) m.visible = cose; if (n.azione?.perso) { o.sci[0].visible &&= !n.azione.perso.sci; o.aste[1].visible &&= !n.azione.perso.asta } /* volati via nell'urto: src/urti.js */ if (o.caschi) o.caschi.forEach((c, i) => { c.visible = cose && i === L })
-    this.posa(o, w, chi); if (o.nato) { o.nato = false; this.eredita(n, o) }
+    const o = n.ossuto, L = dist < (o.L ? 6.5 : 7.5) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV; o.L = L; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = o.mix; D[k + 3] = 1; o.maglie[0].visible = !L; o.maglie[1].visible = !!L; n.maglie[0].parent.visible = o.mix < 1; const cose = o.mix > 0.5; for (const m of [...o.sci, ...o.aste]) m.visible = cose; if (n.azione?.perso) { o.sci[0].visible &&= !n.azione.perso.sci; o.aste[1].visible &&= !n.azione.perso.asta } /* volati via nell'urto: src/urti.js */ if (o.caschi) o.caschi.forEach((c, i) => { c.visible = cose && i === L && n.azione?.perso?.casco !== 'via' })
+    this.posa(o, w, chi); if (n.azione?.perso?.casco === 'vuole' && o.caschi && o.mix > 0.9) this.saltaCasco(n, o, L)
+    if (o.nato) { o.nato = false; this.eredita(n, o) }
   }
+  /** La testa batte e il casco parte (casco-via.js); torna quando si rialza. */
+  saltaCasco(n, o, L) { const a = n.azione, F = this.persone?.sfuse; a.perso.casco = 'via'; if (!F) return; const c = o.caschi[L], v = [(a.vx ?? 0) * 0.8 + Math.random() - 0.5, 1.6 + Math.random() * 1.4, (a.vz ?? 0) * 0.8 + Math.random() - 0.5], s = vola(F, this.M.scena, [...c.children], v); c.visible = false; if (s) { (this.M.urti.caschi ??= []).push({ n, a, s }); s.o.traverse((m) => { const V = c.userData.vernice; if (V && m.material === V) { m.material = V.clone(); m.material.onBeforeCompile = V.onBeforeCompile; m.material.customProgramCacheKey = V.customProgramCacheKey } }) } }
   /** Era già ferito quando era lontano: le stesse ferite passano sul corpo nuovo, nel punto più vicino. */
   eredita(n, o) {
     const m = n.maglie[1] ?? n.maglie[0], F = m.material?.userData?.sangue, f = n.azione?.fer; if (!F || !this.sangue?.acceso) return; const p = m.geometry.attributes.position.array, G = { m: o.carne, i: -1, j: -1, riserva: f }
