@@ -17,6 +17,12 @@ export function ascoltaEventi(voce, vivo = mondo) {
     }),
     vivo.su('manette', () => voce.di('Lei viene con noi', { ambiente:'valle', priorita:4 })),
     vivo.su('arresto', () => { livello = 0; radio('Pattuglia a valle') }),
+    vivo.su('ballo', ({rifugio}) => {
+      if (!voce.accesa || voce.ora || !voce.suono?.c) return
+      voce.vicine.tifo = {nome:rifugio, fino:voce.suono.c.currentTime+1.4}
+      voce.vicine.ritardo = 0
+      voce.banca.carica('allegri26')
+    }),
     vivo.su('brindisi', () => voce.di('Prost! Offre la casa', { forza:false, ambiente:'valle' })),
   ]
   return () => { for (const f of via) f() }

@@ -299,7 +299,9 @@ export class Festa {
   }
 
   /** Un fumetto in un punto della festa (già disegnato, si accende e si sposta). I muri lo coprono. */
-  grida(S, chiave, x, y, z, secondi, quale = 0) { const f = S.bolle.get(chiave)?.[quale]; if (!f || (chiave === 'paura' && !parlata.urlo())) return; const chi = f.userData.chi ??= { ruolo: 'festa', fum: f }; chi.x = x; chi.z = z; if (!parlata.chiede(chi, FRASI[chiave][quale], secondi, chiave === 'paura' ? 3 : chiave === 'ciao' ? 2 : 1, PERCHE[chiave])) return; f.position.set(x, y, z); f.visible = true; f.userData.fino = secondi }
+  grida(S, chiave, x, y, z, secondi, quale = 0) { const f = S.bolle.get(chiave)?.[quale]; if (!f || (chiave === 'paura' && !parlata.urlo())) return; const chi = f.userData.chi ??= { ruolo: 'festa', fum: f }; chi.x = x; chi.z = z; if (!parlata.chiede(chi, FRASI[chiave][quale], secondi, chiave === 'paura' ? 3 : chiave === 'ciao' ? 2 : 1, PERCHE[chiave])) return; f.position.set(x, y, z); f.visible = true; f.userData.fino = secondi
+    vivo.manda('fumetto', { n: chi, testo: FRASI[chiave][quale] })
+  }
   parole(S, B, b, dist) {
     const g = S.gruppo; if (!g.pronto || g.spaventati) return; const sopra = (p) => p.corpo.y + (p.corpo.siede ? 1.55 : 2.05) * p.corpo.k, trova = (f) => g.gente.filter((p) => f(p) && p.rif.stato === 'festa'), dice = (p, k, s, n = 0) => p && this.grida(S, k, p.corpo.x, sopra(p), p.corpo.z, s, n)
     if (B % 24 === 0) { const l = trova((p) => p.d.fa === 'brinda'); dice(l[(B / 24) % (l.length || 1) | 0], 'prost', 1.4) }
