@@ -100,11 +100,22 @@ export class Affollamento {
 
   /** Chi sta fermo a guardare vede passare gente: se davanti non c'è nessuno arriva qualcuno da dietro o da un dosso, su una strada che gli passa davanti. */
   passano(d, soli) {
-    if ((d.v ?? 0) > 2.5) { this.quieto = 0; return } if (this.t < (this.quieto || (this.quieto = this.t + 0.6))) return; this.quieto = this.t + 1.2
+    if ((d.v ?? 0) > 2.5) { this.quieto = 0; return this.compagnia(d, soli) } if (this.t < (this.quieto || (this.quieto = this.t + 0.6))) return; this.quieto = this.t + 1.2
     const davanti = this.G.lista.reduce((a, n) => a + (n.vivo && Math.hypot(n.x - d.x, n.z - d.z) < 130 && this.vede(d, n.x, n.z) ? 1 : 0), 0); if (davanti >= 2 + 4 * this.voglia) return
     const arriva = (p) => [18, 40, 70, 100].some((g) => { const V = this.vie[p.q]; if (p.s + g > V.lunga - 30) return false; const [x, z] = V.p(p.s + g); return Math.hypot(x - d.x, z - d.z) < 105 && this.vede(d, x, z) })
     const p = this.punto(d, { min: 13, va: arriva }); if (!p || !soli.length) return; const n = this.libero(d); if (!n) return
     this.G.semina(n, d, d.rotta, false, { q: p.q, s: p.s, lat: (Math.random() - 0.5) * this.vie[p.q].w * 0.5, vc: 4 + Math.random() * 3 })
+  }
+
+  /** Mentre scendi c'è sempre qualcuno a portata: chi è poco avanti prende un passo che raggiungi, e da dietro ogni tanto ti supera uno più veloce. */
+  compagnia(d, soli) {
+    if (this.t < (this.giro_ ?? 0)) return; this.giro_ = this.t + 0.8; const v = d.v, fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta), avanti = []; let qui = 0
+    for (const n of this.G.lista) if (n.vivo) { const dx = n.x - d.x, dz = n.z - d.z, l = Math.hypot(dx, dz); if (l > 170 || dx * fx + dz * fz < l * 0.6) continue; if (l < 70) qui++; if (l > 18 && n.ruolo === 'scia' && n.stato === 'scia' && !n.giu && !n.azione && !n.finito) avanti.push([l, n]) }
+    const vuole = Math.round((2 + 3 * this.voglia) * Math.min(1.2, 0.5 + 0.5 * qualita.ora.gente)); avanti.sort((a, b) => a[0] - b[0]); avanti.slice(0, vuole).forEach(([l, n]) => { n.conTe = 2; n.passoTuo = Math.max(2.4, l < 40 ? v * 0.95 : v * 0.62) })
+    if (qui >= vuole || v > 14 || this.mia < 0 || this.t < (this.sorpasso ?? 0)) return; this.sorpasso = this.t + 2.4 + Math.random() * 2
+    const V = this.vie[this.mia], t = V.trova(d.x, d.z), s = t.s - 20 - Math.random() * 12; if (t.r > V.w / 2 + 6 || s < 3 || t.s > V.lunga - 120) return; const lato = t.lat > 0 ? -1 : 1, lat = limita(t.lat + lato * (4 + Math.random() * 5), -V.w / 2 + 2.5, V.w / 2 - 2.5), [x, z] = V.p(s)
+    if (this.vede(d, x, z) || !soli.length) return; const n = this.libero(d); if (!n || !this.adatto(this.G.livello(n), this.mia) || !this.G.semina(n, d, d.rotta, false, { q: this.mia, s, lat, vc: v + 3 })) return
+    n.v = n.di = Math.max(n.v, Math.min(15, v + 3)); n.scopo = 'pista'; n.meta = null
   }
 
   /** Ogni tanto: chi manca nasce, chi è rimasto troppo lontano se ne va. */
