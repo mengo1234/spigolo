@@ -4,6 +4,8 @@
 import * as THREE from 'three'
 import { SCIATORE } from './urti-conti.js'
 import { misura } from './sfuse.js'
+import { forma, Zuppa } from './appoggi.js'
+import { perLivello } from './qualita.js'
 
 const V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), S1 = new THREE.Vector3(), M1 = new THREE.Matrix4(), tra = (a, b) => a + (b - a) * Math.random(), limita = (v, a, b) => Math.min(b, Math.max(a, v))
 const scatola = (x, y0, y1, z, u = 0, w = 0) => (p) => Math.abs(p.x - u) < x && p.y > y0 && p.y < y1 && Math.abs(p.z - w) < z
@@ -23,12 +25,23 @@ const TIPI = {
   rastrelliera: { massa: () => 70, dentro: (o) => scatola(o.L / 2 + 0.4, -0.3, 1.16, 0.55), pianta: (o) => [o.L / 2, 0.12], alto: 1, corpo: (o) => [[0, 0.5, 0], [o.L / 2 + 0.2, 0.5, 0.45]] },
 }
 
+/** In quante scatole si divide al massimo un mobile per gli urti, e quanti millisecondi al quadro per preparare i triangoli attorno. */
+const CONTATTI = { scatole: 14, ms: 1.2 }
+perLivello(CONTATTI, { leggera: { scatole: 7, ms: 0.5 }, media: { scatole: 10, ms: 0.8 }, ultra: { scatole: 18, ms: 1.6 } })
+
 export class Mobili {
   constructor(mondo) { this.M = mondo; this.gruppi = []; this.via = []; this.t = 0; this.conti = { mossi: 0, rotti: 0 } }
   /** R: un edificio montato (fabbrica.js) che ha lasciato scritto i suoi mobili. */
   aggiungi(R) {
     const L = R.userData.terra?.mobili; if (!L?.length || this.gruppi.some((g) => g.R === R)) return; R.updateWorldMatrix(true, false)
     this.gruppi.push({ R, x: R.matrixWorld.elements[12], z: R.matrixWorld.elements[14], pezzi: L.filter((o) => TIPI[o.tipo]).map((o) => { const T = TIPI[o.tipo], m = new THREE.Matrix4().multiplyMatrices(R.matrixWorld, M1.fromArray(o.e)), e = m.elements, [a, b] = T.pianta(o); return { o, T, R, m, inv: m.clone().invert(), locale: new THREE.Matrix4().fromArray(o.e).invert(), x: e[12], y: e[13], z: e[14], a, b, alto: o.alto ?? T.alto, raggio: Math.hypot(a, b), via: null } }) })
+  }
+  /** I triangoli fermi (pavimenti, pali, muri, ringhiere, tavoli ancora in piedi) degli edifici vicini a (x, z). Se servono e non sono pronti, si finiscono subito. */
+  zuppe(x, z, r) { const L = []; for (const g of this.gruppi) if (g.pezzi.some((q) => Math.abs(q.x - x) < 7 + r && Math.abs(q.z - z) < 7 + r)) { const Z = this.zuppa(g); Z.avanti(); L.push(Z) } return L }
+  zuppa(g) {
+    if (g.Z) return g.Z; let y0 = 1e9, y1 = -1e9; for (const q of g.pezzi) { y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y) } const piani = []
+    for (const p of this.M.persone?.gruppi ?? []) if (p.pedana && p.inv) { const e = p.G.matrixWorld.elements; if (Math.abs(e[12] - g.x) < 20 && Math.abs(e[14] - g.z) < 20) piani.push({ inv: p.inv.elements, w: p.pedana.w, d: p.pedana.d, y: e[13] }) }
+    return (g.Z = new Zuppa(g.R, g.pezzi.map((q) => [q.x, q.z, 6]), { basso: y0 - 2.5, alto: y1 + 3.4, piani }))
   }
   /** L'edificio sparisce: i suoi mobili tornano al loro posto e se ne vanno con lui. */
   lascia(R) { for (const q of [...this.via]) if (q.R === R) this.rimetti(q); this.gruppi = this.gruppi.filter((g) => g.R !== R) }
@@ -66,12 +79,13 @@ export class Mobili {
       const f = !rotto && T.corpo?.(o), B = f ? { c: new THREE.Vector3(...f[0]), m: f[1] } : misura(G), u = rotto ? [v[0] + tra(-1.2, 1.2), v[1] + tra(0.3, 1.6), v[2] + tra(-1.2, 1.2)] : [...v]
       const s = F.lancia('mobile', q.m, u, rotto ? null : [0, 0, 0], { o: G, scatola: B, R: { massa: rotto ? massa / pezzi.length : massa, di: T.di ?? 'legno', mobile: true, aria: o.tipo === 'ombrellone' && o.aperto ? 0.5 : 0.06 } }); if (!s) { G.parent.remove(G); continue }
       if (!rotto && T.angoli) s.c.angoli = T.angoli(o).map((a) => [a[0] - B.c.x, a[1] - B.c.y, a[2] - B.c.z]), s.c.raggio = Math.max(...s.c.angoli.map((a) => Math.hypot(...a)))
+      const Y = forma(G, B.c, CONTATTI.scatole); s.c.punti = Y.punti; s.c.pezzi = Y.pezzi; s.c.raggio = Y.raggio // tocca con la sua forma vera, non con la scatola
       if (J) s.c.spingi(J.map((j) => j / pezzi.length), ...(rotto ? s.c.p : K)); L.push(s)
     }
     // quello che ci stava sopra e chi ci stava seduto o ci ballava vanno giù con lui
     const w = L[0]?.c.v ?? v, giu = this.M.persone; q.piani = []; for (const g of giu.gruppi) for (const t of g.piani ?? []) if (T.sopra) { V.set(t.x, t.y, t.z).applyMatrix4(g.G.matrixWorld); if (Math.hypot(V.x - q.x, V.z - q.z) < 0.35 && Math.abs(V.y - q.y - T.sopra) < 0.2) { t.via = true; q.piani.push(t) } }
     if (T.sopra) { F.travolge(q.x, q.z, q.raggio * 0.95, [w[0] * 0.8, 0, w[2] * 0.8], 1); for (const r of giu.vicine(q.x, q.z, q.raggio + 0.55)) { const p = giu.di(r); if (!p || r.stato === 'giu') continue; const l = Math.hypot(r.x - q.x, r.z - q.z) || 1, siede = p.d.fa === 'siede' || p.d.sul; if (siede || l < q.raggio + 0.1) giu.butta(r, { vx: w[0] * 0.7 + (r.x - q.x) / l, vy: 0.6, vz: w[2] * 0.7 + (r.z - q.z) / l, come: 'scontro', forza: siede ? 0.8 : 0.55 }) } }
-    this.M.persone.lanterna?.(q.x, q.z, q.raggio, false); return L
+    this.M.persone.lanterna?.(q.x, q.z, q.raggio, false); F.sveglia(q.x, q.z, q.raggio + 0.2); return L
   }
 
   /** Chi scia passa da (x0, z0) a dov'è: un mobile in mezzo lo si porta via, o ci si ferma contro. Vero se ci ha sbattuto. */
@@ -97,12 +111,15 @@ export class Mobili {
   /** Manca il posto a questa persona? (il suo tavolo è ancora per terra) */
   manca(p) { if (!this.via.length || !(p.d.fa === 'siede' || p.d.sul)) return false; W.set(p.d.x, 0, p.d.z).applyMatrix4(p.gruppo.G.matrixWorld); return this.via.some((q) => q.T.sopra && Math.hypot(q.x - W.x, q.z - W.z) < q.raggio + 0.7) }
   passo(dt, occhio) {
+    for (const g of this.gruppi) if (!g.Z?.pronta && g.pezzi.length && Math.hypot(g.x - occhio.x, g.z - occhio.z) < 60) { this.zuppa(g).avanti(CONTATTI.ms); break } // un po' per volta, prima che serva
     this.t += dt; for (const q of [...this.via]) {
       const V0 = q.via, lontano = Math.hypot(q.x - occhio.x, q.z - occhio.z); V0.t += dt; const calma = this.calma(q)
-      if (V0.torna === undefined) { if (lontano > 90 && V0.t > 8) this.rimetti(q); else if (V0.t > (V0.rotto ? 40 : 19) && calma > (V0.rotto ? 38 : 18) && Math.hypot(occhio.x - q.x, occhio.z - q.z) > 5) { V0.torna = 0; for (const s of V0.L) { s.da = [s.o.position.clone(), s.o.quaternion.clone()]; s.c.dorme = true; this.M.persone.sfuse.svegli.delete(s) } } continue }
+      if (V0.torna === undefined) { if (lontano > 90 && V0.t > 8) this.rimetti(q); else if (V0.t > (V0.rotto ? 40 : 19) && calma > (V0.rotto ? 38 : 18) && Math.hypot(occhio.x - q.x, occhio.z - q.z) > 5) { V0.torna = 0; for (const s of V0.L) { s.da = [s.o.position.clone(), s.o.quaternion.clone()]; s.c.dorme = true; s.fisso = true; this.M.persone.sfuse.svegli.delete(s) } this.sgombra(q) } continue }
       V0.torna += dt / 1.6; const t = Math.min(1, V0.torna), k = t * t * (3 - 2 * t); q.m.decompose(V, Q, S1); for (const s of V0.L) { if (s.via) continue; s.o.position.lerpVectors(s.da[0], V, k); s.o.position.y += Math.sin(k * Math.PI) * 0.12; s.o.quaternion.slerpQuaternions(s.da[1], Q, k); s.o.updateMatrixWorld(true) } if (t >= 1) this.rimetti(q) // qualcuno lo rimette in piedi
     }
   }
+  /** Chi lo rimette in piedi raccoglie anche quello che c'è per terra lì dove va. */
+  sgombra(q) { const F = this.M.persone.sfuse; for (const s of [...F.tutte]) if (!s.R.mobile && !s.o && Math.hypot(s.c.p[0] - q.x, s.c.p[2] - q.z) < q.raggio + 0.25 && s.c.p[1] < q.y + q.alto) F.togli(s); F.sveglia(q.x, q.z, q.raggio + 1) }
   calma(q) { let c = 1e9; for (const g of this.M.persone?.gruppi ?? []) { const e = g.G.matrixWorld.elements; if (g.pronto && Math.hypot(e[12] - q.x, e[14] - q.z) < 18) c = Math.min(c, g.calma) } return c }
   rimetti(q) { const v = q.via; if (!v) return; q.via = null; this.via.splice(this.via.indexOf(q), 1); for (const [I, a] of v.giri) { for (let i = 0; i < a.length; i += 5) { const j = a[i]; I.array[j] = a[i + 1]; I.array[j + 1] = a[i + 2]; I.array[j + 2] = a[i + 3] } I.needsUpdate = true } for (const s of v.L) { this.M.persone?.sfuse?.togli(s); for (const m of s.o.children) m.geometry.dispose() } for (const t of q.piani ?? []) t.via = false; this.M.persone?.lanterna?.(q.x, q.z, q.raggio, true) }
   azzera() { for (const q of [...this.via]) this.rimetti(q) }
