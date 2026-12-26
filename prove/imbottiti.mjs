@@ -21,7 +21,8 @@ const L = 150, fune = 3.62, quotaCabina = 3.85
 function linea(nome, posti, da, a, cabina = false) {
   const passo = cabina ? .9 : posti === 2 ? 2.3 : 1.2
   return {
-    nome, posti, tipo: cabina ? 'cabinovia' : 'seggiovia', L,
+    // Il veicolo -1 è riservato al giocatore in chi-sale.js. Qui occorre una fila piena.
+    sempre: true, nome, posti, tipo: cabina ? 'cabinovia' : 'seggiovia', L,
     punto: s => [0, s], giro: () => 0, suolo: () => 0, quota: () => cabina ? quotaCabina : fune,
     valle0: [0, 0], monte0: [0, L], nastro: { y: 0, zN: 7.4 },
     corsa: { T: 360, n: 40, ogni: 9, da, a, quando: d => d / passo, passo: () => passo },
