@@ -87,7 +87,7 @@ export class CorpiVeri {
     P.azzera(); su.fromArray(X, 3).normalize(); fr.fromArray(X, 6); fr.addScaledVector(su, -fr.dot(su)).normalize(); sx.crossVectors(su, fr); base(qT, sx, su, fr); ab.fromArray(X, 71); ab.addScaledVector(su, -ab.dot(su)).normalize(); base(qB, ab, su, a.crossVectors(ab, su)); qP.copy(qB).slerp(qT, 0.3)
     P.avanti(); for (const [n, u] of [['Pelvis', 0], ['Spine', 0.25], ['Spine1', 0.65], ['Spine2', 1]]) fissa(P, I[n], q.copy(qP).slerp(qT, u)); q.fromArray(X, 41).normalize(); fissa(P, I.Neck, qB.copy(qT).slerp(q, 0.5)); fissa(P, I.Head, q)
     // il bacino va dove dice la mossa, ma scende se le gambe non arrivano ai piedi
-    P.avanti(); const h = P.L.caviglia + 0.022 / k, sopra = P.P, A = [I.L_Thigh * 3, I.R_Thigh * 3], lg = (P.L.coscia + P.L.stinco) * 0.995; for (let j = 0; j < 3; j++) a.setComponent(j, X[j] / k - (sopra[A[0] + j] + sopra[A[1] + j]) / 2)
+    P.avanti(); const h = P.L.caviglia + 0.05 / k, sopra = P.P, A = [I.L_Thigh * 3, I.R_Thigh * 3], lg = (P.L.coscia + P.L.stinco) * 0.995; for (let j = 0; j < 3; j++) a.setComponent(j, X[j] / k - (sopra[A[0] + j] + sopra[A[1] + j]) / 2)
     const cav = o.cav ??= [V(), V()], qp = o.qp ??= [Q(), Q()]; for (let i = 0; i < 2; i++) { qp[i].fromArray(X, 33 + i * 4).normalize(); cav[i].set(0, -O.SUOLA, 0).applyQuaternion(qp[i]); cav[i].x += X[27 + i * 3]; cav[i].y += X[28 + i * 3]; cav[i].z += X[29 + i * 3]; cav[i].divideScalar(k).add(b.set(0, h, 0).applyQuaternion(qp[i])) }
     for (let g = 0; g < 4; g++) for (let i = 0; i < 2; i++) { b.fromArray(sopra, A[i]).add(a); const d = b.distanceTo(cav[i]) - lg; if (d > 0) a.addScaledVector(c.copy(cav[i]).sub(b).normalize(), d) }
     P.bx = a.x; P.by = a.y; P.bz = a.z; P.avanti()
