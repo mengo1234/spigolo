@@ -1,3 +1,4 @@
+import { pavimento } from './pedana-festa.js'
 import { braciere } from './braciere.js'
 import { tinozza } from './tinozza.js'
 import { consolle, diffusore as cassa } from './consolle-festa.js'
@@ -29,11 +30,6 @@ function acquaCalda(x, z, r) {
 /** Banco scavato nella neve: blocchi, bottiglie infilate, piano di legno. */
 function banco(C, M, x, z, w = 2.6, giro = 0) { C.entro(x, 0, z, giro, () => { const g = new THREE.BoxGeometry(w, 1.04, .72, 40, 14, 10), P = g.attributes.position; for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i), z = P.getZ(i); const a = x / (w / 2), b = z / .36, e = Math.max(0, Math.hypot(Math.max(0, Math.abs(a) - .86) / .14, Math.max(0, Math.abs(b) - .6) / .4) - .55), n = Math.sin(x * 7.1 + y * 5) * Math.sin(y * 9 + z * 6 + 1) * .022 + Math.sin(x * 19 + y * 13) * Math.sin(z * 17 + y * 21) * .008, piede = Math.max(0, -.1 - y) ** 2 * .55; x += a * (n - e * .05 + piede); z += b * (n - e * .05 + piede); P.setXYZ(i, x, y, z) } g.computeVertexNormals(); C.metti(g, M.banco, 0, .51, 0); C.scatola(w + .26, .065, .78, M.mieleP, 0, 1.045, 0); C.scatola(w + .28, .10, .05, M.scuro, 0, 1.02, .39); for (let k = 0; k < 9; k++) bottiglia(C, M, -w / 2 + .15 + k * .13, 1.08, -.22 + .03 * (k % 2), k % 3 === 0 ? M.vetroB : k % 3 === 1 ? M.vetroV : M.lastra, .26 + .06 * caso(k)); for (let k = 0; k < 4; k++) bottiglia(C, M, -w * .3 + k * .55, .62 + .12 * (k % 2), .36, M.vetroV, .28); C.tondo([-w * .40, 1.08, .18], [-w * .40, 1.36, .18], .12, M.inox, 16); C.tondo([-w * .40, 1.36, .18], [-w * .40, 1.39, .18], .128, M.inox, 16); C.scatola(.03, .03, .08, M.nero, -w * .40, 1.17, .31) }) }
 function chitarraSci(C, M, x, z, giro) { C.entro(x, 0, z, giro, () => { for (const [d, i, m] of [[-.05, .07, 0], [.05, .06, 0], [.5, -.05, 3], [.6, -.06, 3]]) C.asta([d, 0, .12], [d + i, 1.72, -.05], .078, .018, M.sci[m], [0, 0, 1]) }) }
-/** Le assi del pavimento, con le teste che scendono fino alla neve. */
-function pavimento(C, M, W, D, suolo, assi) {
-  const n = Math.round(W / .145); for (let i = 0; i < n; i++) { const w = W / n, x = -W / 2 + (i + .5) * w, m = assi[Math.floor(caso(i * 3.3) * assi.length)], t = (caso(i * 5.1) - .5) * D * .7; C.asta([x, -.022, -D / 2], [x, -.022, t], w - .009, .044, m); C.asta([x, -.022, t + .006], [x, -.022, D / 2], w - .009, .044, m) }
-  for (const [a, b, L] of [[[-W / 2, D / 2], [W / 2, D / 2], W], [[W / 2, -D / 2], [-W / 2, -D / 2], W], [[W / 2, D / 2], [W / 2, -D / 2], D], [[-W / 2, -D / 2], [-W / 2, D / 2], D]]) { const k = Math.round(L / .9); C.asta([a[0], -.09, a[1]], [b[0], -.09, b[1]], .06, .19, M.scuro); for (let i = 0; i < k; i++) { const p = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], [x0, z0] = p(i / k), [x1, z1] = p((i + 1) / k), giu = Math.min(-.35, Math.min(suolo(x0, z0), suolo(x1, z1)) - .3); for (let y = -.2, r = 0; y > giu; y -= .17, r++) C.asta([x0, y - .08, z0], [x1, y - .08, z1], .035, .155, r % 2 ? M.vecchio : M.scuro) } }
-}
 /** Neve pestata e sporca attorno, chiazze e pozze sulle assi: un disegno solo steso sopra. */
 let sporcoM
 function sporco() {
