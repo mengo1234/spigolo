@@ -1,6 +1,6 @@
 // La gente in pista senza grafica, sul rilievo vero: chi gioca scende per le piste e intorno si conta tutto.
 // node prove/gente-scende.mjs [minuti per tratto] → scontri fra loro, blocchi, fermate in mezzo, fila della scuola, chi compare o sparisce in vista, vuoti, muri, millesimi a passo.
-// SRC=cartella di un'altra versione (per il confronto) · LIVELLO=leggera|media|alta|ultra · SEME · DATI=1 stampa i numeri nudi
+// SRC=cartella di un'altra versione (per il confronto) · LIVELLO=leggera|media|alta|ultra · FPS=60 (12: un telefono in affanno) · SEME · DATI=1 stampa i numeri nudi
 import fs from 'node:fs'
 import zlib from 'node:zlib'
 import { registerHooks } from 'node:module'
@@ -40,7 +40,7 @@ export async function prova(minuti = 1.5, seme = 11) {
   let s0 = seme; Math.random = () => { s0 = (s0 * 16807) % 2147483647; return s0 / 2147483647 }
   const imp = M.impianti.map((i) => ({ ...i })), A = new AltriSciatori({ scena: new THREE.Scene(), altezza, percorsi, quanti: 14, affolla: true, impianti: imp, rifugi: M.rifugi, soste: { vicina, libero, evita: [] } }); A.corpi.Q.quanti = 0
   for (let k = 0; k < 40 && !A.fermiPronti; k++) await new Promise((ok) => setTimeout(ok, 5))
-  const o = { minuti: 0, gente: 0, massimo: 0, scontri: 0, vicini: 0, blocchi: 0, inMezzo: 0, compare: 0, sparisce: 0, vuoto: 0, muro: 0, passaggio: 1e9, urti: 0, ms: 0, msMax: 0, fuori: 0, rotti: 0, fila: [], traccia: [], classi: 0, bande: 0, soste: 0, cadute: 0, quali: {} }, dt = 1 / 60
+  const o = { minuti: 0, gente: 0, massimo: 0, scontri: 0, vicini: 0, blocchi: 0, inMezzo: 0, compare: 0, sparisce: 0, vuoto: 0, muro: 0, passaggio: 1e9, urti: 0, ms: 0, msMax: 0, fuori: 0, rotti: 0, fila: [], traccia: [], classi: 0, bande: 0, soste: 0, cadute: 0, quali: {} }, dt = 1 / +(process.env.FPS ?? 60)
   const vie = ['Saxner II', 'Kalcher Alm III', 'Enzian I', 'Blosegg', 'Rinneralm II', 'Rinneralm Profi', 'Collegamento Jaufen-Ratschings'].map((n) => A.percorsi.find((q, i) => percorsi[i].nome === n)).filter(Boolean)
   let N = 0, T = 0, campioni = 0
   for (const via of vie) {

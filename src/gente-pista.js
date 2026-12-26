@@ -292,7 +292,7 @@ export class AltriSciatori {
       if (n.parla > 0 && (n.parla -= dt) <= 0 && n.fum) n.fum.visible = false
       // chi è lontano pensa meno volte al secondo: fra un pensiero e l'altro va diritto dal punto dove si vede a quello che ha appena deciso
       const lontano = dist > vicino && !n.azione && !n.giu && !salto, ogni = dist > medio ? 0.2 : 0.066
-      if (lontano && n.va) { n.debito += dt; if (n.debito < ogni) { const a = n.va; if (a[0] || a[2]) { n.x += a[0] * dt; n.z += a[1] * dt; n.y += a[2] * dt; n.g.position.set(n.x, n.y + 0.03, n.z); n.g.quaternion.slerp(n.qb, Math.min(1, dt / Math.max(dt, ogni - n.debito + dt))) } this.sfuma(n, dist); continue } h = Math.min(0.3, n.debito) } n.debito = 0
+      if (lontano && n.va) { n.debito += dt; const a = n.va; n.x += a[0] * dt; n.z += a[1] * dt; n.y += a[2] * dt; if (n.debito < ogni) { if (a[0] || a[1]) { n.g.position.set(n.x, n.y + 0.03, n.z); n.g.quaternion.slerp(n.qb, Math.min(1, dt / Math.max(dt, ogni - n.debito + dt))) } this.sfuma(n, dist); continue } h = Math.min(0.3, n.debito) } n.debito = 0
       const x0 = n.x, z0 = n.z, y0 = n.y, pensava = n.va; if (lontano) QC.copy(n.g.quaternion)
       if (n.azione) this.azione(n, h, d, dist) // spaventati e colpiti: src/panico.js
       else if (n.giu) this.caduto(n, h, d)
@@ -302,7 +302,7 @@ export class AltriSciatori {
       if (n.stato !== 'fermo' || n.azione || n.giu) n.la = null; else if (n.la) { [n.x, n.z, n.y] = n.la; n.la = null } // fermo più in là di dove lo si vede: ci arriva
       const salta = Math.hypot(n.x - x0, n.z - z0)
       if (lontano && n.vivo && (n.stato !== 'fermo' || salta > 0.05) && Number.isFinite(y0) && salta < 9) { // se era rimasto indietro recupera un po' per volta, mai di scatto
-        const k = Math.min(1 / ogni, (n.vc * 1.5 + 2.5) / Math.max(0.01, salta)); if (n.stato === 'fermo') n.la = [n.x, n.z, n.y]; n.va = [(n.x - x0) * k, (n.z - z0) * k, (n.y - y0) * k]; n.x = x0; n.z = z0; n.y = y0; n.g.position.set(x0, y0 + 0.03, z0); (n.qb ??= new THREE.Quaternion()).copy(n.g.quaternion); if (pensava) n.g.quaternion.copy(QC)
+        const k = Math.min(1 / Math.max(ogni, dt), (n.vc * 1.5 + 2.5) / Math.max(0.01, salta)); if (n.stato === 'fermo') n.la = [n.x, n.z, n.y]; n.va = [(n.x - x0) * k, (n.z - z0) * k, (n.y - y0) * k]; n.x = x0; n.z = z0; n.y = y0; n.g.position.set(x0, y0 + 0.03, z0); (n.qb ??= new THREE.Quaternion()).copy(n.g.quaternion); if (pensava) n.g.quaternion.copy(QC)
       } else {
         if (pensava && salta > 0.05 && salta < 9 && Number.isFinite(y0)) { n.rx = x0 - n.x; n.rz = z0 - n.z; n.ry = y0 - n.y } n.va = lontano ? [0, 0, 0] : null; if (lontano) (n.qb ??= new THREE.Quaternion()).copy(n.g.quaternion)
         if (n.rx || n.rz) { const k = Math.exp(-h * 5); n.rx *= k; n.rz *= k; n.ry *= k; if (Math.abs(n.rx) + Math.abs(n.rz) < 0.02) n.rx = n.rz = n.ry = 0; else if (n.stato !== 'fermo' || dist > 25) { n.g.position.x += n.rx; n.g.position.z += n.rz; n.g.position.y += n.ry } }
