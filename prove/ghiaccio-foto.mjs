@@ -29,7 +29,7 @@ try {
     window.__scia = async (leva, sec, quale = 1) => {
       const q = L[quale], D = 26, x = q.x - q.tx * D, z = q.z - q.tz * D; d.metti(x, z, Math.atan2(q.tx, -q.tz)); Object.assign(d, { v: 11, cade: true, caduta: null, immune: 0, aiuto: 0, attrezzo: 'sci', y: null }); for (const g of G.lista) if (g.vivo && Math.hypot(g.x - q.x, g.z - q.z) < 90) G.spegni(g)
       let t = 0, su = -1, m; const scendi = () => { if (su < 0 && (d.lastra ?? 0) > 0.6) su = t; const y = su < 0 ? 0 : leva === 'botto' ? -1 : leva === 'piano' ? -Math.min(0.5, (t - su) * 0.6) : 0; m = misura({ x: 0, y }, d); d.passo(m, 1 / 60); t += 1 / 60 }
-      sc.tu.gruppo.visible = true; while (t < 9 && (su < 0 || t - su < sec)) { scendi(); sc.passo(1 / 60, m) } for (let k = 0; k < 40; k++) { disegna(1 / 600); if (k > 6 && sc.guardia.libera !== false) break; await new Promise((r) => setTimeout(r, 25)) }
+      sc.tu.gruppo.visible = true; while (t < 9 && (su < 0 || t - su < sec)) { scendi(); sc.passo(1 / 60, { ...posa, ...m, base: 1 }) } for (let k = 0; k < 40; k++) { disegna(1 / 600); if (k > 6 && sc.guardia.libera !== false) break; await new Promise((r) => setTimeout(r, 25)) }
       return [`v ${(d.v * 3.6).toFixed(0)} km/h · barcolla ${(d.barcolla ?? 0).toFixed(2)} · ghiaccio ${(d.gelo ?? 0).toFixed(2)} · ${d.caduta ? 'a terra: ' + d.caduta.causa + ' ' + d.caduta.modo : 'in piedi'}`, sc.r.domElement.toDataURL('image/jpeg', 0.93)]
     }
     return L.map((q) => `${q.nome} ${q.k.toFixed(2)}`).join(' · ')

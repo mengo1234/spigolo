@@ -18,7 +18,7 @@ export const GLSL_LASTRA_COLORE = /* glsl */`
           float las=0., lasLuce=0.; vec2 lasGr=vec2(0.);
           if(geloV>.02){
             vec4 l1=texture2D(uRumore,vM.xz/1.35), l2=texture2D(uRumore,vM.zx/.37); float vicL=1.-smoothstep(14.,46.,dst), piu=1.-smoothstep(4.,15.,dst);
-            float bordo=geloV+(l1.g-.5)*.26+(l2.r-.5)*.12*vicL; las=smoothstep(.20,.20+mix(.16,.055,vicL),bordo);
+            float bordo=geloV+(l1.g-.5)*.26+(l2.r-.5)*.12*vicL; las=smoothstep(.16,.16+mix(.34,.24,vicL),bordo);
             if(las>.003){
               vec3 occhio=normalize(cameraPosition-vM); vec2 giuL=occhio.xz/max(.22,occhio.y);                     // di quanto si sposta ciò che sta sotto, per metro di fondo
               vec2 nvL=vec2(dot(vM.xz,vec2(.86,.51)),dot(vM.xz,vec2(-.51,.86)));
@@ -43,10 +43,10 @@ export const GLSL_LASTRA_COLORE = /* glsl */`
               // la neve che il vento ferma sopra: lingue sottili, e la crosta sull'orlo
               float ling=texture2D(uRumore,vec2(nvL.x/7.5,nvL.y/1.7)).g*.62+l1.b*.26+l2.g*.12, coperta=smoothstep(.555,.66,ling)*.92; float orloL=1.-smoothstep(.0,.20,bordo-.22); coperta=max(coperta,orloL*smoothstep(.40,.62,l2.b*.5+l1.r*.5)*.85);
               vec3 neveL=diffuseColor.rgb*vec3(.985,.995,1.01), sopra=mix(corpo,vec3(.74,.82,.87),gf*.72);
-              float lontL=smoothstep(40.,170.,dst); sopra=mix(sopra,vec3(.42,.53,.62),lontL*.6);
+              sopra=mix(diffuseColor.rgb*vec3(.835,.875,.915),sopra,.24*vicL);                       // è neve dura e lucida: un tono più grigia del resto, le crepe si indovinano solo da vicino
               diffuseColor.rgb=mix(diffuseColor.rgb,mix(sopra,neveL,coperta),las);
-              diffuseColor.rgb*=1.-.16*las*exp(-pow((bordo-.235)/.022,2.))*vicL;                                      // il gradino del bordo fa un filo d'ombra
-              lasLuce=las*(1.-coperta)*(1.-.55*gf)*(1.-.55*smoothstep(8.,45.,dst));                                                                   // dove il ghiaccio è nudo e specchia
+              diffuseColor.rgb*=1.-.04*las*exp(-pow((bordo-.235)/.022,2.))*vicL;                                      // il gradino del bordo fa un filo d'ombra
+              lasLuce=.8*las*(1.-coperta)*(1.-.55*gf)*(1.-.55*smoothstep(8.,45.,dst));                                                                   // dove il ghiaccio è nudo e specchia
               lasGr=((texture2D(uRumore,vM.xz/.83).rg-.5)*.055+(texture2D(uRumore,vM.xz/3.4).ba-.5)*.10)*las+(l2.rb-.5)*.5*gf*las*piu;
             } }
 `

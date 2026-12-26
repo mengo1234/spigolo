@@ -283,8 +283,8 @@ export class Aperto {
           diffuseColor.rgb*=1.-bt*.05*smoothstep(.45,.75,largo_.y);               // neve piu' battuta e neve smossa
           diffuseColor.rgb*=mix(vec3(.955,.968,.99),vec3(1.025,1.015,1.),fr);             // la fresca e' piu' bianca del battuto
           float riparo=max(smoothstep(.12,.5,vD.z+(ru.b-.5)*.5),1.-smoothstep(150.,230.,length(vM.xz-vec2(470.,-1400.))));                               // 0 dorsale spazzata dal vento, 1 neve soffice al riparo del bosco
-          // lastre di ghiaccio, poche e larghe una decina di metri, dove le lamine hanno portato via la neve
-          float geloV=0.; if(bt>.01&&dst<650.) geloV=bt*smoothstep(.80,.94,texture2D(uRumore,vM.xz*vec2(.0038,.0056)).a+(texture2D(uRumore,vM.xz/vec2(410.,530.)).g-.5)*.42+(texture2D(uRumore,vM.xz/17.).b-.5)*.2+(texture2D(uRumore,vM.xz/3.1).g-.5)*.1)*smoothstep(1.,3.,marg)*(1.-smoothstep(380.,650.,dst))*(1.-smossa); float gelo=geloV; ${GLSL_LASTRA_COLORE}
+          // lastre di ghiaccio: poche, piccole e solo sul ripido, dove le lamine hanno portato via la neve (gli stessi conti di neve.js)
+          float geloV=0.; if(bt>.01&&dst<420.){ float ripG=length(vN.xz/max(.2,vN.y)+vGo.yz); geloV=bt*smoothstep(.95,1.07,texture2D(uRumore,vM.xz*vec2(.0045,.0068)).a+(texture2D(uRumore,vM.xz/vec2(410.,530.)).g-.5)*.42+(texture2D(uRumore,vM.xz/17.).b-.5)*.14+(texture2D(uRumore,vM.xz/3.1).g-.5)*.06+(smoothstep(.14,.36,ripG)-.6)*.3)*smoothstep(1.,3.,marg)*(1.-smoothstep(220.,420.,dst))*(1.-smossa); } float gelo=geloV; ${GLSL_LASTRA_COLORE}
           // la pista a fine giornata: conche raschiate e lucide, cime di neve smossa; da lontano, dove i vertici non ci sono più, restano le macchie
           float usata=bt*uGobbe, conca=smoothstep(.03,-.2,go.x)*usata, cima=smoothstep(0.,.22,go.x)*usata, fianco=-dot(go.yz,normalize(uSole.xz+vec2(1e-4)))*bt, grumi=smoothstep(.46,.72,texture2D(uRumore,vM.xz/3.9).g*.6+texture2D(uRumore,vM.zx/1.7).r*.4)*usata*(1.-smoothstep(60.,150.,dst));
           diffuseColor.rgb*=mix(vec3(1.),vec3(.68,.77,.9),conca)*mix(vec3(1.),vec3(1.05,1.04,1.02),max(cima,grumi*.5))*(1.+clamp(fianco*.8,-.3,.18));   // in fondo alle conche arriva meno cielo, il fianco verso il sole ne prende di più: si leggono anche in ombra
@@ -317,7 +317,7 @@ export class Aperto {
           diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.44,.5,.56),vec3(.075,.080,.062),smoothstep(700.,1250.,dst)),selva*smoothstep(90.,420.,dst));  // da lontano il suolo del bosco e' scuro
           diffuseColor.rgb*=1.-.14*vD.z;
           diffuseColor.rgb*=1.-pd.z*vec3(1.,.84,.62);`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(roughnessFactor,.52,gelo),.11+.10*smoothstep(30.,160.,dst),lasLuce),.95,roccia);')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(roughnessFactor,.52,gelo),.24+.10*smoothstep(30.,160.,dst),lasLuce),.95,roccia);')
         .replace('#include <normal_fragment_maps>', `
           { float per=.052, fw=fwidth(lat/per), k=bt*(1.-smoothstep(.12,.34,fw))*(1.-smoothstep(7.,19.,dst));
             float riga=k>.001 ? cos(lat/per*6.28318)*.15*k*(1.-max(gelo*.8,las))*(1.-smoothstep(.04,.45,uGobbe*(.7+.6*ru.g)))*(.65+.5*texture2D(uRumore,vM.xz*vec2(.15,.12)).r) : 0.;
