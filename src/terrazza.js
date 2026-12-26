@@ -1,3 +1,4 @@
+import { regiaPiatti } from './regia-piatti.js'
 import { consolle, diffusore as cassa } from './consolle-festa.js'
 import { appoggiaAsse } from './appoggio-rastrelliera.js'
 // Le terrazze delle feste: assi consumate, neve sporca, tavoli, panche con le pelli, banco di neve, tinozza, braciere, sdraio…
@@ -113,6 +114,7 @@ function scatenata(C, M, S, W, D, cosa) {
   const f = -D / 2, y = .55
   C.scatola(7.4, .06, 2.7, M.mieleP, 0, y - .03, f + 1.45); for (let k = 0; k < 9; k++) C.scatola(.80, y - .06, .05, k % 2 ? M.scuro : M.vecchio, -3.3 + k * .825, (y - .06) / 2, f + 2.78); for (const s of [-1, 1]) C.scatola(.05, y - .06, 2.6, M.scuro, s * 3.68, (y - .06) / 2, f + 1.45); C.scatola(1.1, y / 2, .32, M.vecchioP, 2.9, y / 4, f + 2.98); S.ostacoli.push({ x: 0, z: f + 1.45, w: 7.5, d: 2.8 }); S.piani.push({ x: 0, z: f + 1.45, w: 7.4, d: 2.7, y })
   C.entro(-1.3, y, f + 1.95, 0, () => consolle(C, M))
+  S.mobili.push(regiaPiatti(-1.3, y, f + 1.95))
   for (const x of [-3.2, 3.2]) { cassa(C, M, x, y, f + 1.0, x > 0 ? -.25 : .25); cassa(C, M, x, y + 1.04, f + 1.0, x > 0 ? -.25 : .25) }
   S.uno('dj', 'dj', -1.3, f + 1.42, 0, { y, m: { tavolo: 1.03 }, cose: [['T', 'cuffie']], fisso: true }); S.uno('tirolese', 'fisa', 1.35, f + 1.75, -.15, { y, fisso: true, fisarmonica: true })
   const T1 = S.tavolo(C, M, -5.35, -.9, PI / 2, 'pesante'), F = S.suolo
