@@ -48,7 +48,7 @@ for zona in ['carabinieri','panico','festa','trama','sfide-gente','soccorso','fr
 if __name__ == '__main__':
     modello, ciak = map(Path,sys.argv[1:3])
     ciak.mkdir(exist_ok=True,parents=True)
-    ids = {r['id'] for r in righe}
+    ids = {r['id'].split('-pausa')[0] for r in righe}
     presenti = {nome for nome, gruppo in pacchi.items() if all(r['id'] in ids for r in gruppo)}
     coda = [r for p in pacchi if p not in presenti for r in pacchi[p]]
     if sys.argv[3] == 'genera':
