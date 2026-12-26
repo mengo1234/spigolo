@@ -21,6 +21,15 @@ Chi deve toccare un file di un altro fa il minimo, lo scrive nel proprio diario 
 
 **Vento (26/12), da riusare:** `flusso.js` è l'aria punto per punto: `campo.soffio(x, z, h)` dà la velocità (m/s), `esposto()` quanto un posto è battuto. Accelera sulle creste, si calma sottovento, gira attorno a tronchi, pali e sciatore; le particelle la leggono da `ARIA_VIVA.campo` (`spruzzi.js`). Tira in quota e sul largo, quasi niente in paese, nel bosco e nelle conche. Bandiere, fumo e capelli che si muovono col vento la leggano da lì. (`aria.js` è un'altra cosa: la luce del cielo.)
 
+## Giro in corso (26/12, pomeriggio)
+- **neve** (ramo compassionate-fermat): come cade chi gioca secondo salto e velocità, quanto si fa male, sangue. `caduta.js`, `salto.js`, `male.js`.
+- **fucili e carabinieri**: scontri fra chi scia e la gente. Restano uguali `persone.butta` e `urti.persona`.
+- **incontri e storia** (trusting-cray): cervello della gente, gruppi, scuola di sci, code corte agli impianti, frasi serie; l'elenco delle voci da reincidere sta in `diario/voci-da-rifare.md`.
+- **oggetti** (clever-wright): movimenti della gente (già su main), rami che si spezzano, sassi e ghiaia.
+- **joystick**: scendere dagli sci, girare a piedi, pugni, palle di neve, sci sulla mappa, sci rubati.
+- **cartelli e arredi** (ecstatic-brown): motoslitte e gatti da rubare, neve spinta, rampe, cannone; `neve-mossa.js`.
+- **sessione principale**: `appoggi.js`, `sfuse.js`, `mobili.js`. Chi ha una cosa che cade o vola usa `avanza` e `forma` di `appoggi.js`, senza farne un altro. Chi monta un oggetto fermo accanto a una terrazza (non dentro) gli mette `userData.urto = true`, altrimenti le cose ci passano attraverso.
+
 ## Incroci da rispettare
 - In `persone-corpo.js` ci sono già la `banda` della divisa, `taglia` (toglie quello che sta sotto la giacca) e 188 posti; per le macchie `GANCI.push(insanguinaOssa)` invece dell'import diretto. Chi si unisce tiene la versione di stoic-mendel.
 - Caschi e occhiali: un sistema solo, `src/caschi.js`. Da stoic-mendel sono entrati il casco `jet`, gli occhiali `classici`, la lente `ARANCIO`, il cinturino chiuso per chi ha il collo nudo (`mento`) e la correzione delle lenti bianche; `copricapi.js` ha il dettaglio 3 per la folla; `zaini.js` ha `zainoFermo()`. Confronti in `prove/fogli/caschi-confronto-*.jpg`.

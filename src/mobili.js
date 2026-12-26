@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { SCIATORE } from './urti-conti.js'
 import { misura } from './sfuse.js'
-import { forma, Zuppa } from './appoggi.js'
+import { forma, firma, Zuppa } from './appoggi.js'
 import { perLivello } from './qualita.js'
 
 const V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), S1 = new THREE.Vector3(), M1 = new THREE.Matrix4(), tra = (a, b) => a + (b - a) * Math.random(), limita = (v, a, b) => Math.min(b, Math.max(a, v))
@@ -38,9 +38,12 @@ export class Mobili {
   }
   /** I triangoli fermi (pavimenti, pali, muri, ringhiere, tavoli ancora in piedi) degli edifici vicini a (x, z). Se servono e non sono pronti, si finiscono subito. */
   zuppe(x, z, r) { const L = []; for (const g of this.gruppi) if (g.pezzi.some((q) => Math.abs(q.x - x) < 7 + r && Math.abs(q.z - z) < 7 + r)) { const Z = this.zuppa(g); Z.avanti(); L.push(Z) } return L }
+  /** Una volta per fotogramma basta. */
+  firma(g) { if (g.visto !== this.t) { g.visto = this.t; g.firma = firma(g.R) } return g.firma }
   zuppa(g) {
-    if (g.Z) return g.Z; let y0 = 1e9, y1 = -1e9; for (const q of g.pezzi) { y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y) } const piani = []
+    const piani = []
     for (const p of this.M.persone?.gruppi ?? []) if (p.pedana && p.inv) { const e = p.G.matrixWorld.elements; if (Math.abs(e[12] - g.x) < 20 && Math.abs(e[14] - g.z) < 20) piani.push({ inv: p.inv.elements, w: p.pedana.w, d: p.pedana.d, y: e[13] }) }
+    if (g.Z && g.Z.firma === this.firma(g) && g.Z.piani.length === piani.length) return g.Z; let y0 = 1e9, y1 = -1e9; for (const q of g.pezzi) { y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y) } // la gente (e con lei la pedana) può arrivare dopo l'edificio
     return (g.Z = new Zuppa(g.R, g.pezzi.map((q) => [q.x, q.z, 6]), { basso: y0 - 2.5, alto: y1 + 3.4, piani }))
   }
   /** L'edificio sparisce: i suoi mobili tornano al loro posto e se ne vanno con lui. */
@@ -58,7 +61,7 @@ export class Mobili {
       const A = I.array, F = P.isInterleavedBufferAttribute ? P.data.array : P.array, passo = P.isInterleavedBufferAttribute ? P.data.stride : P.itemSize, da = P.offset ?? 0, presi = []
       tri: for (let i = 0; i < n; i += 3) {
         let alto = -1; for (let k = 0; k < 3; k++) { const j = A[i + k] * passo + da, x = F[j], z = F[j + 2]; if (x - X > R || X - x > R || z - Z > R || Z - z > R) continue tri; const y = F[j + 1], v = p[k]; v.set(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]); if (!dentro(v)) continue tri; if (v.y > alto) alto = v.y }
-        if (alto < 0.027 || A[i] === A[i + 1]) continue // il pavimento e l'ombra sotto restano dove sono
+        if (A[i] === A[i + 1] || alto < 0.027 && (p[1].z - p[0].z) * (p[2].x - p[0].x) - (p[1].x - p[0].x) * (p[2].z - p[0].z) > -1e-7) continue // il pavimento e l'ombra sotto restano dove sono; il fondo del mobile, che guarda in giù, va via con lui
         c.copy(p[0]).add(p[1]).add(p[2]).multiplyScalar(1 / 3); presi.push(i, A[i], A[i + 1], A[i + 2], parti ? parti(c) : 0)
       }
       if (!presi.length) continue; giri.push([I, presi]); for (let i = 0; i < presi.length; i += 5) { const j = presi[i]; A[j] = A[j + 1] = A[j + 2] = 0 } I.needsUpdate = true
@@ -111,7 +114,7 @@ export class Mobili {
   /** Manca il posto a questa persona? (il suo tavolo è ancora per terra) */
   manca(p) { if (!this.via.length || !(p.d.fa === 'siede' || p.d.sul)) return false; W.set(p.d.x, 0, p.d.z).applyMatrix4(p.gruppo.G.matrixWorld); return this.via.some((q) => q.T.sopra && Math.hypot(q.x - W.x, q.z - W.z) < q.raggio + 0.7) }
   passo(dt, occhio) {
-    for (const g of this.gruppi) if (!g.Z?.pronta && g.pezzi.length && Math.hypot(g.x - occhio.x, g.z - occhio.z) < 60) { this.zuppa(g).avanti(CONTATTI.ms); break } // un po' per volta, prima che serva
+    for (const g of this.gruppi) if (g.pezzi.length && Math.hypot(g.x - occhio.x, g.z - occhio.z) < 60 && !(g.Z?.pronta && g.Z.firma === this.firma(g))) { this.zuppa(g).avanti(CONTATTI.ms); break } // un po' per volta, prima che serva
     this.t += dt; for (const q of [...this.via]) {
       const V0 = q.via, lontano = Math.hypot(q.x - occhio.x, q.z - occhio.z); V0.t += dt; const calma = this.calma(q)
       if (V0.torna === undefined) { if (lontano > 90 && V0.t > 8) this.rimetti(q); else if (V0.t > (V0.rotto ? 40 : 19) && calma > (V0.rotto ? 38 : 18) && Math.hypot(occhio.x - q.x, occhio.z - q.z) > 5) { V0.torna = 0; for (const s of V0.L) { s.da = [s.o.position.clone(), s.o.quaternion.clone()]; s.c.dorme = true; s.fisso = true; this.M.persone.sfuse.svegli.delete(s) } this.sgombra(q) } continue }
