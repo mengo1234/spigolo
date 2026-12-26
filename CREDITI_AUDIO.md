@@ -257,3 +257,5 @@ Lo stesso testo italiano è stato inciso con tre modelli, senza passare alcuna v
 Sei brani originali di Spigolo in `src/schlager.js`, elaborati con Web Audio a 132 battiti al minuto. Giro di Racines, Ultima cabina, Neve alle tre, Salto del gallo, Tavoli in pista e Fino al Giovo. Nessuna registrazione o melodia di terzi.
 
 I file `ballo26-0.ogg`, `ballo26-0.m4a`, `ballo26-1.ogg`, `ballo26-1.m4a`, `ballo26-2.ogg`, `ballo26-2.m4a`, `ballo26-3.ogg`, `ballo26-3.m4a`, `ballo26-4.ogg`, `ballo26-4.m4a`, `ballo26-5.ogg` e `ballo26-5.m4a` sono render originali dell'orchestra di Spigolo, nello stesso ordine dei titoli qui sopra. Si rigenerano con `prove/mix-neve.mjs` e `strumenti/incidi-festa.sh` senza campioni esterni.
+
+Il campione di ascolto `prove/ascolto/toni.mp3` è un estratto delle prese di Toni in `neve26-trama-0.ogg`, da 6,835 a 12,755 secondi. Supertone, Supertonic 3, preset M3, Open RAIL-M.
