@@ -4,6 +4,7 @@
 //   Zuppa             → i triangoli fermi di un edificio attorno ai suoi mobili, a caselle
 //   avanza(c, dt, A)  → un passo di un Corpo (urti-conti.js) in mezzo a tutto questo
 import * as THREE from 'three'
+import { STRATI } from './disegni-misure.js'
 
 const limita = (v, a, b) => Math.min(b, Math.max(a, v)), LATO = 0.5, PIENO = 0.004
 /** Direzioni sparse sulla sfera: in ognuna si prende il punto più lontano. */
@@ -64,11 +65,12 @@ export class Zuppa {
   *prepara() {
     const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], e = new THREE.Vector3(), f = new THREE.Vector3(), segni = new Map(), chiave = (p) => `${Math.round(p.x * 400)},${Math.round(p.y * 400)},${Math.round(p.z * 400)};`; this.R.updateWorldMatrix(true, false); let conta = 0
     for (const o of ferme(this.R)) for (let copia = 0; copia < (o.isInstancedMesh ? o.count : 1); copia++) {
-      const P = o.geometry.attributes.position, I = o.geometry.index; o.updateMatrix(); const m = o.parent.matrixWorld.clone().multiply(o.matrix); if (o.isInstancedMesh) m.multiply(new THREE.Matrix4().fromArray(o.instanceMatrix.array, copia * 16))
+      const P = o.geometry.attributes.position, I = o.geometry.index, G = o.geometry.attributes.strato; o.updateMatrix(); const m = o.parent.matrixWorld.clone().multiply(o.matrix); if (o.isInstancedMesh) m.multiply(new THREE.Matrix4().fromArray(o.instanceMatrix.array, copia * 16))
       for (let i = 0; i < I.count; i += 3) {
         if (++conta % 400 === 0) yield; const a = I.array[i], b = I.array[i + 1], c = I.array[i + 2]; if (a === b || b === c) continue
         v[0].fromBufferAttribute(P, a).applyMatrix4(m); if (v[0].y > this.alto + 6 || !this.vicino(v[0], 9)) continue; v[1].fromBufferAttribute(P, b).applyMatrix4(m); v[2].fromBufferAttribute(P, c).applyMatrix4(m)
-        const x0 = Math.min(v[0].x, v[1].x, v[2].x), x1 = Math.max(v[0].x, v[1].x, v[2].x), z0 = Math.min(v[0].z, v[1].z, v[2].z), z1 = Math.max(v[0].z, v[1].z, v[2].z), y0 = Math.min(v[0].y, v[1].y, v[2].y), y1 = Math.max(v[0].y, v[1].y, v[2].y); if (y0 > this.alto || y1 < this.basso) continue
+        const x0 = Math.min(v[0].x, v[1].x, v[2].x), x1 = Math.max(v[0].x, v[1].x, v[2].x), z0 = Math.min(v[0].z, v[1].z, v[2].z), z1 = Math.max(v[0].z, v[1].z, v[2].z), y0 = Math.min(v[0].y, v[1].y, v[2].y), y1 = Math.max(v[0].y, v[1].y, v[2].y); if (y0 > this.alto || y1 < this.basso || this.asse(v, y0, y1)) continue
+        if (G) { const s = G.getX(a); if (s === STRATI.pesta || s === STRATI.orme || s === STRATI.neve && y1 - y0 < 0.2) continue } // la neve posata cede: ferma solo un muro di neve
         e.subVectors(v[1], v[0]).cross(f.subVectors(v[2], v[0])); const l = e.length(); if (l < 2e-6) continue; e.divideScalar(l); const k = this.n++; this.F.push(v[0].x, v[0].y, v[0].z, v[1].x, v[1].y, v[1].z, v[2].x, v[2].y, v[2].z, e.x, e.y, e.z, y1); this.da.push([I.array, i])
         for (let q = Math.floor((x0 - 0.12) / LATO); q <= Math.floor((x1 + 0.12) / LATO); q++) for (let w = Math.floor((z0 - 0.12) / LATO); w <= Math.floor((z1 + 0.12) / LATO); w++) {
           const cx = (q + 0.5) * LATO, cz = (w + 0.5) * LATO; if (!this.posti.some((p) => Math.hypot(cx - p[0], cz - p[1]) < p[2])) continue
@@ -86,6 +88,8 @@ export class Zuppa {
   }
   /** Tutto dentro il piano di una pedana (le fessure fra le assi)? */
   piatto(A, B) { for (const q of this.piani) { const t = q.inv, su = (p) => Math.abs(p.y - q.y) < 0.05 && Math.abs(t[0] * p.x + t[4] * p.y + t[8] * p.z + t[12]) < q.w / 2 - 0.04 && Math.abs(t[2] * p.x + t[6] * p.y + t[10] * p.z + t[14]) < q.d / 2 - 0.04; if (su(A) || su(B)) return Math.abs(A.y - q.y) < 0.05 && Math.abs(B.y - q.y) < 0.05 } return false }
+  /** Una faccia delle assi di una pedana: ci pensa già il piano, liscio. Da sola fa inciampare le cose che strisciano nelle fessure. */
+  asse(v, y0, y1) { const x = (v[0].x + v[1].x + v[2].x) / 3, y = (v[0].y + v[1].y + v[2].y) / 3, z = (v[0].z + v[1].z + v[2].z) / 3; for (const q of this.piani) { if (y1 > q.y + 0.02 || y0 < q.y - 0.3) continue; const t = q.inv; if (Math.abs(t[0] * x + t[4] * y + t[8] * z + t[12]) < q.w / 2 - 0.03 && Math.abs(t[2] * x + t[6] * y + t[10] * z + t[14]) < q.d / 2 - 0.03) return true } return false }
   vicino(p, r) { for (const q of this.posti) if (Math.hypot(p.x - q[0], p.z - q[1]) < q[2] + r) return true; return false }
   /** Il triangolo k c'è ancora? (il mobile di cui faceva parte può essere già partito) */
   vivo(k) { const [A, i] = this.da[k]; return A[i] !== A[i + 1] }
@@ -177,14 +181,15 @@ export function avanza(c, dt, A) {
       const r = c.gira(...L[i]); PZ[0] = p[0] + r[0]; PZ[1] = p[1] + r[1]; PZ[2] = p[2] + r[2]; const j = i * 3; if (Q[j] !== Q[j]) { Q[j] = PZ[0] - v[0] * H; Q[j + 1] = PZ[1] - v[1] * H; Q[j + 2] = PZ[2] - v[2] * H } PR[0] = Q[j]; PR[1] = Q[j + 1]; PR[2] = Q[j + 2]
       let su = false; for (const k of piani) { const t = k.inv, x = t[0] * PZ[0] + t[4] * PZ[1] + t[8] * PZ[2] + t[12], z = t[2] * PZ[0] + t[6] * PZ[1] + t[10] * PZ[2] + t[14]; if (Math.abs(x) > k.w / 2 || Math.abs(z) > k.d / 2) continue; if (PR[1] < k.y - 0.04 && p[1] < k.y) continue; su = true; if (PZ[1] < k.y) C.push({ P: [...PZ], N: [0, 1, 0], giu: k.y - PZ[1], duro: true }) }
       if (!su) { const y = (h + S[i] - c.scavo / N[1] + gx * (PZ[0] - x0) + gz * (PZ[2] - z0) - PZ[1]) * N[1]; if (y > 0) C.push({ P: [...PZ], N, giu: y, duro: false }) }
-      const preso = []; for (const z of A.zuppe) z.tocca(PZ, PR, U[i].filter((o) => o[0] === z).map((o) => o[1]), (nx, ny, nz, giu, k) => { if (ny > 0.8 && piani.some((o) => Math.abs(PZ[1] + giu - o.y) < 0.05)) return; C.push({ P: [...PZ], N: [nx, ny, nz], giu, duro: true }); preso.push([z, k]) }); U[i] = preso; Q[j] = PZ[0]; Q[j + 1] = PZ[1]; Q[j + 2] = PZ[2] // il tratto che farà spinto dalla correzione si guarda al giro dopo
+      const preso = []; for (const z of A.zuppe) z.tocca(PZ, PR, U[i].filter((o) => o[0] === z).map((o) => o[1]), (nx, ny, nz, giu, k) => { if (ny > 0.8 && piani.some((o) => Math.abs(PZ[1] + giu - o.y) < 0.05)) return; C.push({ P: [...PZ], N: [nx, ny, nz], giu, duro: true, z, k }); preso.push([z, k]) }); U[i] = preso; Q[j] = PZ[0]; Q[j + 1] = PZ[1]; Q[j + 2] = PZ[2] // il tratto che farà spinto dalla correzione si guarda al giro dopo
       for (const { B, S } of coppie) { const V = c.punto(...PZ), O = B.punto(...PZ), t = inScatole(B, S, PZ[0], PZ[1], PZ[2], (V[0] - O[0]) * H * 1.5, (V[1] - O[1]) * H * 1.5, (V[2] - O[2]) * H * 1.5); if (t) C.push({ P: [...PZ], N: t[0], giu: t[1], duro: true, B }) }
     }
     if (c.pezzi) {
-      const V = [0, 0, 0], urto = (t, B) => { if (!t) return; if (t[2] >= 0.4) perso = true; else C.push({ P: t[0], N: [-t[1][0], -t[1][1], -t[1][2]], giu: t[2], duro: true, B }) }, scorre = (x, y, z, B) => { const u = c.punto(x, y, z), o = B ? B.punto(x, y, z) : V; return [(o[0] - u[0]) * H * 1.5, (o[1] - u[1]) * H * 1.5, (o[2] - u[2]) * H * 1.5] }
-      for (const [b, S] of bordi) { const t = bordoIn(c, S, b[0], b[1], b[2], b[3], b[4], b[5], ...scorre(limita(p[0], Math.min(b[0], b[3]), Math.max(b[0], b[3])), limita(p[1], Math.min(b[1], b[4]), Math.max(b[1], b[4])), limita(p[2], Math.min(b[2], b[5]), Math.max(b[2], b[5])))); urto(t) }
+      const V = [0, 0, 0], urto = (t, B, b) => { if (!t) return; if (t[2] >= 0.4) perso = true; else C.push({ P: t[0], N: [-t[1][0], -t[1][1], -t[1][2]], giu: t[2], duro: true, B, b }) }, scorre = (x, y, z, B) => { const u = c.punto(x, y, z), o = B ? B.punto(x, y, z) : V; return [(o[0] - u[0]) * H * 1.5, (o[1] - u[1]) * H * 1.5, (o[2] - u[2]) * H * 1.5] }
+      for (const [b, S] of bordi) { const t = bordoIn(c, S, b[0], b[1], b[2], b[3], b[4], b[5], ...scorre(limita(p[0], Math.min(b[0], b[3]), Math.max(b[0], b[3])), limita(p[1], Math.min(b[1], b[4]), Math.max(b[1], b[4])), limita(p[2], Math.min(b[2], b[5]), Math.max(b[2], b[5])))); urto(t, undefined, b) }
       for (const { B, lati } of coppie) for (const [q, S] of lati) for (const [f, h] of bordiDi(q)) { const r = B.gira(...f), s = B.gira(...h), x = B.p[0], y = B.p[1], z = B.p[2]; urto(bordoIn(c, S, x + r[0], y + r[1], z + r[2], x + s[0], y + s[1], z + s[2], ...scorre(x + (r[0] + s[0]) / 2, y + (r[1] + s[1]) / 2, z + (r[2] + s[2]) / 2, B)), B) }
     }
+    c.tocchi = C // cosa sta toccando: per chi guarda da fuori (suoni, prove)
     if (C.length) {
       // una tavola sottile si può toccare da tutte e due le parti: vale quella da cui si è arrivati
       if (altri.length) { const lati = new Map(); for (const k of C) if (k.B && !lati.has(k.B)) { let r = c.lati?.get(k.B); if (!r || g === 0 && !C.some((o) => o.B === k.B && punto3(o.N, r) > 0.5)) { const O = k.B.punto(...k.P), u = c.punto(...k.P); r = k.N; let voto = 1e9; for (const o of C) if (o.B === k.B) { const q = punto3(o.N, [u[0] - O[0], u[1] - O[1], u[2] - O[2]]) + 0.2 * o.giu; if (q < voto) { voto = q; r = o.N } } } lati.set(k.B, r) } c.lati = lati; for (let i = C.length - 1; i >= 0; i--) if (C[i].B && punto3(C[i].N, lati.get(C[i].B)) < -0.5) C.splice(i, 1) }
