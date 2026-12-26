@@ -1,6 +1,7 @@
 // Gli attacchi da sci (gara, pista, fuoripista, salita, bambini) e da tavola, i bastoni, e l'attrezzo intero in una maglia sola.
 // Misure prese dallo scarpone: risalto davanti a z −0,186 (alto 19 mm), dietro a z 0,169 (30 mm), suola a quota SUOLA_SCI.
 import * as THREE from 'three'
+import { modellaBastone } from './bastoni-forme.js'
 import { COSA, Officina, lamina, piegaCon, taglio, unite } from './attrezzi-forme.js'
 import { SCI, TAVOLE, formaSci, formaTavola } from './attrezzi-grafiche.js'
 import { SUOLA_SCI, superficieMorbida, telo } from './scarponi.js'
@@ -137,19 +138,8 @@ export const BASTONI = {
   fresca: { r: 0.0086, rotella: 0.052, manico: 0x2b2f34, telescopio: true }, bimbo: { r: 0.0078, rotella: 0.036, manico: 0x23303c },
 }
 export function geometriaBastone(id, livello = 0) {
-  const D = SCI[id] ?? SCI.cresta, B = BASTONI[D.bastone] ?? BASTONI.pista, o = new Officina(livello), lati = livello === 2 ? 7 : 16, giro = (p, cosa, c, n = lati) => o.metti(new THREE.LatheGeometry(p.map(([r, y]) => new THREE.Vector2(r, y)), n), cosa, c)
-  const r = B.r, fondo = B.sottile ? 0.0042 : 0.0049; giro([[fondo, -1.06], [fondo + 0.0004, -0.98], [r * 0.82, -0.7], [r, -0.32], [r, -0.07]], C.vernice, D.asta, livello === 2 ? 6 : 12)
-  for (const [y, h, c] of [[-0.14, 0.05, D.c1], [-0.176, 0.01, D.c2], [-0.193, 0.005, D.c2], [-0.66, 0.05, D.c2], [-0.7, 0.012, D.c1]]) { const q = y < -0.5 ? r * 0.84 : r; giro([[q + 0.0004, y - h / 2], [q + 0.0004, y + h / 2]], C.vernice, c, livello === 2 ? 6 : 12) }
-  if (B.telescopio) { giro([[r, -0.565], [r + 0.0052, -0.56], [r + 0.0056, -0.525], [r, -0.518]], C.plastica, NERO); o.scatola(0.009, 0.034, 0.0055, C.vernice, D.c2, 0, -0.542, r + 0.006, 0, 0, 0, 0.0016) } // la chiusura che regola la lunghezza
-  // impugnatura: gomma con le onde per le dita, testa larga, vite del laccio
-  giro([[r + 0.0003, -0.086], [0.0165, -0.077], [0.0138, -0.058], [0.0162, -0.042], [0.0143, -0.027], [0.017, -0.011], [0.0152, 0.004], [0.0176, 0.021], [0.0163, 0.041], [0.0186, 0.06], [0.0222, 0.074], [0.0213, 0.085], [0.0135, 0.0915], [0, 0.0925]], C.gomma, B.manico)
-  o.corpo([[-0.004, 0.0085, 0.066, 0.083], [0.018, 0.009, 0.068, 0.0885], [0.0305, 0.006, 0.072, 0.0855]], C.gomma, B.manico, { e: 0.6, lati: 12 }); o.scatola(0.0125, 0.0055, 0.022, C.vernice, D.c2, 0, 0.0915, 0.011, 0, 0, 0, 0.0022); o.metti(new THREE.TorusGeometry(0.0171, 0.0019, 5, lati), C.vernice, D.c2, 0, 0.057, 0, P2)
-  if (livello < 1) for (let k = 0; k < 7; k++) for (const s of [-1, 1]) o.scatola(0.0012, 0.0016, 0.011, C.gomma, 0x2c3138, s * 0.0158, -0.05 + k * 0.0145, 0)
-  // rotella
-  const y = -1.012, R = B.rotella; giro([[fondo, -1.036], [0.0098, -1.03], [0.0115, -1.013], [0.0088, -0.99], [fondo + 0.0006, -0.972]], C.plastica, NERO)
-  if (D.bastone === 'gara') giro([[0.009, y - 0.012], [R, y + 0.004], [R * 0.92, y + 0.0075], [0.009, y + 0.002]], C.plastica, D.c2)
-  else { const n = D.bastone === 'fresca' ? 6 : 4; o.metti(new THREE.TorusGeometry(R, R > 0.04 ? 0.0036 : 0.003, livello === 2 ? 4 : 7, livello === 2 ? 12 : 30), C.plastica, NERO, 0, y, 0, P2); for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; o.entro(0, y, 0, 0, a, 0, () => o.corpo([[0.007, 0.0045, -0.0035, 0.003], [R * 0.6, 0.0032, -0.0022, 0.0018], [R, 0.0042, -0.002, 0.002]], C.plastica, k % 2 ? D.c2 : NERO, { e: 0.5, lati: 8 })) } }
-  giro([[0, -1.113], [0.0016, -1.1115], [0.0021, -1.1], [0.0046, -1.082], [0.0058, -1.062], [0.0052, -1.05]], C.metallo, 0xd2d6da, livello === 2 ? 6 : 12)
+  const D = SCI[id] ?? SCI.cresta, o = new Officina(livello)
+  modellaBastone(o, D, BASTONI[D.bastone] ?? BASTONI.pista)
   return o.geometria()
 }
 
