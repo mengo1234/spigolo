@@ -49,7 +49,7 @@ export class Tavola {
     const g = this.gruppo, F = this.F, m = this.lama.morphTargetInfluences, gira = this.gira = !!T.rovescia; g.position.copy(T.centro); g.quaternion.copy(T.q); this.lama.rotation.y = gira ? Math.PI : 0 // il disegno resta fermo sulla tavola quando si va in switch
     const G = gira ? { ...F, larghi: [...F.larghi].reverse(), tocca: [F.tocca[1], F.tocca[0]], avanti: F.dietro, dietro: F.avanti } : F, w = this.piega = flessione(G, T.curva ?? 0, T.galla ?? 0, T.scarico ?? 0, [0.13, 0.012]); if (gira) w.reverse(); w[gira ? 1 : 0] += 1.6 * (T.carica ?? 0)
     m[0] = w[0]; m[1] = w[1]; m[2] = gira ? 0 : T.carica ?? 0
-    const [n, l, bagnato = 0] = this.tu.addosso ?? [0, 0]; this.mat.userData.U.uSciolta.value = this.matS.userData.U.uSciolta.value = bagnato; this.mat.userData.U.uNeve.value = 0.16 + 0.5 * Math.max(n, l, T.galla ?? 0); this.matS.userData.U.uNeve.value = 0.08 + 0.72 * Math.max(n, l)
+    const [n, l, bagnato = 0] = this.tu.addosso ?? [0, 0]; this.mat.userData.U.uSciolta.value = this.matS.userData.U.uSciolta.value = bagnato; this.mat.userData.U.uNeve.value = 0.16 + 0.5 * Math.max(n, l, T.galla ?? 0); this.matS.userData.U.uNeve.value = 0.08 + 0.72 * Math.max(n, l, l > 0.15 ? 1 + 0.58 * Math.min(1, (l - 0.15) / 0.75) : 0)
     for (const i of [0, 1]) { this.attacchi[i].position.set(INDIETRO * Math.sin(T.gira[i]), this.dorso, T.z[i] + INDIETRO * Math.cos(T.gira[i])); if (this.attacchi[i].morphTargetInfluences) this.attacchi[i].morphTargetInfluences[2] = T.aperti?.[i] ?? 0; this.attacchi[i].rotation.set(0, T.gira[i], 0) }
     const A = this.tu.atleta; let pieghe = 0
     for (const i of [0, 1]) { // il gambale morbido segue la tibia, e la caviglia fa le grinze

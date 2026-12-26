@@ -32,7 +32,7 @@ export class ManiAddosso {
   }
   /** Arrivate le forme: i guanti veri. */
   monta(giacca) {
-    const tu = this.tu, neve = tu.M.neve; stoffa(tu.mat.mani, neve); tu.mat.mani.needsUpdate = true; this.pelle = pelle(undefined, neve); this.tessuto = new THREE.MeshStandardMaterial({ color: new THREE.Color(giacca).multiplyScalar(0.8), roughness: 0.92, side: THREE.DoubleSide })
+    const tu = this.tu, neve = tu.M.neveMani; stoffa(tu.mat.mani, neve); tu.mat.mani.needsUpdate = true; this.pelle = pelle(undefined, neve); this.tessuto = new THREE.MeshStandardMaterial({ color: new THREE.Color(giacca).multiplyScalar(0.8), roughness: 0.92, side: THREE.DoubleSide })
     this.fettuccia = new THREE.MeshStandardMaterial({ color: 0x17191d, roughness: 0.85, side: THREE.DoubleSide })
     for (const [i, q] of this.pezzi.entries()) {
       for (const g of [q.mano, q.polso]) for (const m of [...g.children]) if (m.isMesh) g.remove(m)
