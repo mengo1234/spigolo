@@ -75,7 +75,7 @@ export class Mozzati {
   passo(dt) {
     const S = this.sangue; if (this.monchi.length) battito.value = (battito.value + dt) % 1000
     for (let i = this.monchi.length - 1; i >= 0; i--) {
-      const m = this.monchi[i]; m.t += dt; if (datiOssa[m.cella] !== m.codice || !m.casa) { m.T.o.removeFromParent(); this.monchi.splice(i, 1); continue } // la persona non c'è più, o è tornata intera
+      const m = this.monchi[i]; if (m.chi?.vivo === false) { if (datiOssa[m.cella] === m.codice) { datiOssa[m.cella] = 0; manda(m.riga) } m.T.o.removeFromParent(); this.monchi.splice(i, 1); continue } if (m.casa && !m.casa.parent) continue /* adesso si vede la figura da lontano */; m.t += dt; if (datiOssa[m.cella] !== m.codice || !m.casa) { m.T.o.removeFromParent(); this.monchi.splice(i, 1); continue } // la persona non c'è più, o è tornata intera
       this.segui(m); const polso = Math.max(0, Math.sin(m.t * (8.6 - Math.min(3, m.t * 0.16)))) ** 3, forza = Math.exp(-m.t / 7) * polso * (m.k === 4 ? 0.3 : 1), h = m.p.y - this.quota(m.p.x, m.p.z)
       if (m.t < 26 && caso() < dt * (6 + 70 * forza)) S.getto?.(m.p, m.d, 0.35 + 1.1 * forza, 1 + (2 * forza | 0))
       const l = m.px === undefined ? 0 : Math.hypot(m.p.x - m.px, m.p.z - m.pz); m.px = m.p.x; m.pz = m.p.z; m.v = (m.v ?? 0) + (l / Math.max(dt, 1e-3) - (m.v ?? 0)) * Math.min(1, dt * 5)

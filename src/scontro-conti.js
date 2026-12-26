@@ -75,7 +75,7 @@ export function vivacizza(X, a, k = 1) {
   mossa(X, a, k); if (!a) return; if (!a.terra && !a.urto) spaventa(X, a, k); if (a.cede?.fine && !a.terra) a.cede.scrivi(X)
   // da una reazione all'altra senza scatti: si parte da com'era un attimo fa
   const D = a.prec, q = D ? liscio(0, 0.42, a.t) : 1; if (q < 1 && !a.terra && D.length === X.length) { for (const i of QUATERNI) { if (i + 3 >= X.length) continue; let d = 0; for (let j = 0; j < 4; j++) d += X[i + j] * D[i + j]; if (d < 0) for (let j = 0; j < 4; j++) D[i + j] *= -1 } for (let i = 0; i < X.length; i++) if (i < 59 || i > 75) X[i] = D[i] + (X[i] - D[i]) * q } else if (D) a.prec = null
-  ;(a.ultima ??= new Float32Array(X.length)).set(X)
+  if (a.ultima?.length !== X.length) a.ultima = new Float32Array(X.length); a.ultima.set(X) // da vicino e da lontano i corpi hanno pose di misura diversa
 }
 function mossa(X, a, k) {
   if (!a) return; if (a.cede && a.terra) return a.cede.scrivi(X); const t = a.t, U = a.urto, S = a.semi ??= Array.from({ length: 12 }, () => Math.random() * 2 - 1); assi(X)

@@ -54,7 +54,7 @@ export class Cedimento {
     // le gambe cedono, una prima dell'altra; quella ferita di schianto; chi perde i sensi va giù tutto insieme
     if (!this.a || t - this.a < 0.6) for (const [a, c, i] of [[AS, CS, 0], [AD, CD, 1]]) { const zop = this.zoppa === i, da = zop ? 0.01 : this.cosciente < 0.2 ? 0.02 : 0.05 + 0.2 * S[8 + i], in_ = zop ? 0.16 : this.cosciente < 0.2 ? 0.2 : 0.42, giu = 1 - (zop ? 0.55 : this.cosciente < 0.2 ? 0.52 : 0.34 + 0.16 * S[10 + i]) * liscio(da, da + in_, t); this.lega(a, c, 0, (COSCIA + TIBIA) * k * giu, zop ? 0.35 : 0.2) }
     if (quieto && V1 < 3) this.soffre(cx, cy, cz)
-    this.colpi = 0; const h = this.h ??= new Float64Array(N * 3); for (let i = 0; i < n; i++) { const j = i * 3; h[j] = p[j]; h[j + 2] = p[j + 2]; h[j + 1] = this.quota(p[j], p[j + 2]) } const { gx, gz, nx, ny, nz } = this, mu = 0.4 + Math.min(0.5, 0.08 * t) + 0.0016 * V1 * V1, sc = this.sci
+    this.colpi = 0; const h = this.h ??= new Float64Array(N * 3); for (let i = 0; i < n; i++) { const j = i * 3; h[j] = p[j]; h[j + 2] = p[j + 2]; h[j + 1] = this.quota(p[j], p[j + 2]) } const { gx, gz, nx, ny, nz } = this, mu = 0.42 + Math.min(0.6, 0.09 * t) + 0.12 * Math.max(0, t - 6) + 0.0016 * V1 * V1, sc = this.sci
     for (let it = 0; it < 7; it++) {
       for (const [a, b, l] of OSSA) this.lega(a, b, l * k, l * k); for (const [a, b, m, M] of LIMITI) this.lega(a, b, m * k, M * k, 0.6)
       for (const L of this.legami) { const i = L[0] >= PS ? L[0] : L[1], q = this.tavola ? -1 : i < PD ? 0 : 1; if (q >= 0 && !sc[q]) continue; const e = this.lega(L[0], L[1], L[2], L[2], 0.8); if (it === 6 && q >= 0 && (e > 0.1 || e < -0.1) && t > 0.08) this.sgancia[q] = Math.min(this.sgancia[q], t) } // troppa leva: l'attacco si apre
@@ -70,6 +70,9 @@ export class Cedimento {
         if (e > 0 && it === 6) { o[j] += nx * e * 0.86; o[j + 1] += ny * e * 0.86; o[j + 2] += nz * e * 0.86 } // la neve non rimbalza
       }
     }
+    // dopo i vincoli: chi è sbalzato molto più in fretta del corpo resta indietro: nessuno scatto
+    let svelto = false; for (let i = 0; i < 14; i++) { const j = i * 3, a = p[j] - o[j] - mx, b = p[j + 1] - o[j + 1] - my, c = p[j + 2] - o[j + 2] - mz, l = Math.hypot(a, b, c), m = 6.6 * PASSO; if (l > m) { const e = (l - m) / l; p[j] -= a * e; p[j + 1] -= b * e; p[j + 2] -= c * e; svelto = true } }
+    if (svelto) for (let q = 0; q < 3; q++) for (const [a, b, l] of OSSA) this.lega(a, b, l * k, l * k)
     if (!this.a && this.colpi >= 1) this.a = t || PASSO; this.t += PASSO
   }
   /** Chi è cosciente e si è fatto male: la mano sulla ferita, le ginocchia che salgono, il busto che gira; qualcuno si trascina. */
@@ -116,7 +119,7 @@ export class Cedimento {
   scrivi(X) {
     const F = this.fine, e = F ? 1 - liscio(0, F.quanto, F.t) : 1; if (e <= 0) return; let da
     if (F?.X) da = F.X; else {
-      da = this.fatta ??= new Float32Array(X.length); da.set(X); const { p, taglia: k } = this; this.corpo.updateWorldMatrix(true, false); INV.copy(this.corpo.matrixWorld).invert(); const L = this.lo ??= Array.from({ length: N }, V); for (let i = 0; i < N; i++) L[i].set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]).applyMatrix4(INV)
+      da = this.fatta?.length === X.length ? this.fatta : (this.fatta = new Float32Array(X.length)); da.set(X); const { p, taglia: k } = this; this.corpo.updateWorldMatrix(true, false); INV.copy(this.corpo.matrixWorld).invert(); const L = this.lo ??= Array.from({ length: N }, V); for (let i = 0; i < N; i++) L[i].set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]).applyMatrix4(INV)
       const met = (i, a) => a.toArray(da, i), petto = (o) => { u.copy(L[SS]).add(L[SD]).multiplyScalar(0.5); v.copy(L[AS]).add(L[AD]).multiplyScalar(0.5); s.copy(u).sub(v).normalize(); x.copy(L[SS]).sub(L[SD]); x.addScaledVector(s, -x.dot(s)).normalize(); f.crossVectors(x, s); return base(o, x, s, f) }
       petto(qa); met(0, v); met(3, s); met(6, f); w.copy(L[AS]).sub(L[AD]).normalize(); met(71, w)
       // la testa: come stava sul petto, più quanto il collo si è piegato

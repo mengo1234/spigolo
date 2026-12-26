@@ -69,7 +69,7 @@ export class Sangue {
   /** Brandelli: pezzetti scuri che volano, cadono e restano lì, a numero chiuso. */
   brandelli(p, vx, vy, vz, quanti = 8) {
     if (!this.acceso) return; this.preparaPezzi()
-    for (let k = 0; k < quanti; k++) this.volo.push({ x: p.x, y: p.y, z: p.z, vx: vx * fra(0.2, 0.9) + fra(-1.3, 1.3), vy: Math.max(0, vy) + fra(0.4, 3), vz: vz * fra(0.2, 0.9) + fra(-1.3, 1.3), r: fra(0.5, 1.5), lembo: this.kp++ % 40, gira: fra(-14, 14), a: fra(0, 6) }); this.pezzi.count = Math.min(40, this.kp)
+    for (let k = 0; k < quanti && this.volo.length < GOCCE + 40; k++) this.volo.push({ x: p.x, y: p.y, z: p.z, vx: vx * fra(0.2, 0.9) + fra(-1.3, 1.3), vy: Math.max(0, vy) + fra(0.4, 3), vz: vz * fra(0.2, 0.9) + fra(-1.3, 1.3), r: fra(0.5, 1.5), lembo: this.kp++ % 40, gira: fra(-14, 14), a: fra(0, 6) }); this.pezzi.count = Math.min(40, this.kp)
   }
   posato(q) { const o = this.o; o.position.set(q.x, this.quota(q.x, q.z) + 0.004, q.z); o.rotation.set(0, q.a, 0); o.scale.setScalar(q.r * 0.024); o.updateMatrix(); this.pezzi.setMatrixAt(q.lembo, o.matrix); this.pezzi.instanceMatrix.needsUpdate = true }
   /** Una goccia che cade da una ferita. */
