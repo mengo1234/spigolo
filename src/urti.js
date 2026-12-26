@@ -10,11 +10,18 @@ import { AMMACCA, calcola, controFermo, Corpo, effetto, LARGO, molla, MORBIDO, p
 import { suonaRami, suonaUrto } from './urti-suoni.js'
 import { PIEGHEVOLE } from './neve-rami.js'
 import { scorta } from './scorta.js'
+import { Minuzie } from './minuzie.js'
+import { RamiRotti } from './rami-rotti.js'
+import { Sassolini } from './sassolini.js'
 import { formaPalina } from './bordi.js'
 import { vivo } from './vivo.js'
-import { sceltaGente } from './attrezzi-gente.js'
+import { sceltaGente, geometriaGente, materiaGente } from './attrezzi-gente.js'
+import { geometriaBastone } from './attacchi.js'
+import { misura } from './sfuse.js'
 import { SCI } from './attrezzi-grafiche.js'
+import { avanza, sporgenti, intera } from './appoggi.js'
 
+const ASTE = new Map() // i bastoncini di chi scia, una forma per disegno
 const BOSCO = 0.62 // nel bosco si perdona: un tronco ti ferma, ma per volare giù ci vuole una botta vera; e dopo una botta, per tre secondi, ancora di più
 const LONTANO = 110, SU = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), V = new THREE.Vector3(), A = new THREE.Vector3()
 const tra = (a, b) => a + (b - a) * Math.random(), limita = (v, a, b) => Math.min(b, Math.max(a, v)), verso = (a) => Math.atan2(Math.sin(a), Math.cos(a))
@@ -24,7 +31,8 @@ export class Urti {
   constructor(mondo) {
     Object.assign(this, { M: mondo, S: scorta(mondo.scena), corpi: new Set(), giu: new Set(), mosse: new Set(), ammaccati: new Set(), storia: [], t: 0, conti: { sfiorati: 0, piegati: 0, staccati: 0, rotti: 0 }, giaPreso: new Map() })
     this.h = (x, z) => mondo.altezza(x, z); const qui = {}; this.neve = (x, z) => { const k = limita((-0.5 - (mondo.piste?.vicina(x, z, qui).margine ?? 0)) / 3, 0, 1) * (1 - (mondo.battuto?.(x, z) ?? 0)) * (mondo.lontanoDaStazioni?.(x, z) ?? 1); return k * k * (3 - 2 * k) } // quanto è soffice: come neveSotto in src/neve.js
-    this.schegge = new Schegge(mondo.scena)
+    this.schegge = new Schegge(mondo.scena); this.minuzie = new Minuzie(mondo.scena); this.rami = new RamiRotti(this, this.minuzie); this.sassi = new Sassolini(this, this.minuzie) // rami spezzati, ghiaia e sassi
+    this.minuzie.batte = (x, y, z, v) => this.suona('pietra', Math.min(0.4, v * 0.04), x, z)
     // le paline che volano via: la stessa forma di bordi.js, pronta prima che serva
     this.palineVia = this.S.modello('palina', null, { quanti: [8, 12, 12], fisso: true }); this.palineVia.forma = (g) => formaPalina(g > 0 ? 2 : 0); this.S.apri(this.palineVia)
     this.S.urti = this; if (mondo.segni) mondo.segni.urti = this
@@ -54,12 +62,15 @@ export class Urti {
   valle(d) { const e = 1.5, gx = this.h(d.x + e, d.z) - this.h(d.x - e, d.z), gz = this.h(d.x, d.z + e) - this.h(d.x, d.z - e), giu = Math.atan2(-gx, gz); return d.rotta + verso(giu - d.rotta) * 0.35 + (Math.sign(verso(giu - d.rotta)) || 1) * 0.4 }
 
   /** Chi scia è passato da (x0, z0) a dove sta adesso. Restituisce un punto da cui allontanarsi (muri, piloni: come prima) oppure niente. */
-  sciatore(d, x0, z0) {
+  sciatore(d, x0, z0) { this.M.tu = d; try { return this.passaggio(d, x0, z0) } finally { this.M.tu = null } }
+  passaggio(d, x0, z0) {
     const M = this.M, mx = d.x - x0, mz = d.z - z0, L = Math.hypot(mx, mz); this.d = d; if (L > 4) return d.aria ? null : M.urto(d.x, d.z)
     const rotta = d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta, ux = L > 1e-3 ? mx / L : Math.sin(rotta), uz = L > 1e-3 ? mz / L : -Math.cos(rotta), su = d.aria ? (d.y ?? 0) - this.h(d.x, d.z) : 0
     if (this.giu.size) this.detriti(d, ux, uz, su)
-    if (this.alberi(d, x0, z0, ux, uz, su) || this.cose(d, x0, z0, ux, uz, su) || d.aria) return null
-    if (d.v > 2) this.schegge.calcia(d.x, this.h(d.x, d.z), d.z, ux * d.v, uz * d.v)
+    M.festa?.sale(this, d, x0, z0, ux, uz)
+    this.rami.passa(d, x0, z0, ux, uz, su); if (this.sassi.passa(d, x0, z0, ux, uz, su)) return null
+    if (this.alberi(d, x0, z0, ux, uz, su) || this.cose(d, x0, z0, ux, uz, su) || M.mobili?.sciatore(this, d, x0, z0, ux, uz, su) || d.aria) return null
+    this.M.persone?.sfuse?.calcia(d); if (d.v > 2) this.schegge.calcia(d.x, this.h(d.x, d.z), d.z, ux * d.v, uz * d.v)
     M.senzaAlberi = this.S.soloMuti = true; const u = M.urto(d.x, d.z); M.senzaAlberi = this.S.soloMuti = false
     if (u && this.muro(d, x0, z0, ux, uz, u)) return null
     if (u && d.v > 2) { const l = Math.hypot(d.x - u[0], d.z - u[1]) || 1; this.suona('legno', Math.min(1, d.v / 14), d.x, d.z); d.scossa = Math.max(d.scossa ?? 0, limita(d.v * 0.06, 0, 0.9)); this.sbuffo(d.x, this.h(d.x, d.z) + 0.3, d.z, (d.x - u[0]) / l * 2, (d.z - u[1]) / l * 2, 6) }
@@ -73,7 +84,7 @@ export class Urti {
     let l = Math.hypot(nx, nz); if (l < 0.4) { nx = d.x - u[0]; nz = d.z - u[1]; l = Math.hypot(nx, nz) || 1 } nx /= l; nz /= l; if (ux * nx + uz * nz > -0.02) { nx = -ux; nz = -uz }
     const v = d.v, pieno = limita(-(ux * nx + uz * nz), 0, 1), c = controFermo({ v, pieno }), tx = ux + nx * pieno, tz = uz + nz * pieno, L = Math.hypot(tx, tz) || 1; d.x = x0; d.z = z0; if (libero(x0 + nx * 0.04, z0 + nz * 0.04)) { d.x += nx * 0.04; d.z += nz * 0.04 }
     this.velocita(d, tx / L * c.vt + nx * c.indietro, tz / L * c.vt + nz * c.indietro); if (d.v < 1.2 && !d.caduta) { d.rotta = Math.atan2(tx / L + nx * 0.35, -(tz / L + nz * 0.35)); d.v = 1.3 }
-    if (v * pieno > 1 && !this.presoDaPoco('muro', 0.4)) { const y = this.h(d.x, d.z); this.suona('legno', Math.min(1, v * pieno / 12), d.x, d.z); this.sbuffo(d.x - nx * 0.4, y + 0.4, d.z - nz * 0.4, nx * 2, nz * 2, 4 + v * pieno | 0); this.suChi(d, c.persa, nx, nz) }
+    if (v * pieno > 1 && !this.presoDaPoco('muro', 0.4)) { const y = this.h(d.x, d.z); this.suona(M.paesaggio?.urto?.(u[0], u[1]) ? 'pietra' : 'legno', Math.min(1, v * pieno / 12), d.x, d.z); this.sbuffo(d.x - nx * 0.4, y + 0.4, d.z - nz * 0.4, nx * 2, nz * 2, 4 + v * pieno | 0); this.suChi(d, c.persa, nx, nz) }
     return true
   }
   /** I pezzi per terra o ancora in volo: chi ci passa contro li sposta col suo peso, e ci lascia un po' di velocità; quelli bassi si scavalcano con un sobbalzo. */
@@ -154,6 +165,16 @@ export class Urti {
     for (let i = 0; i < p.count; i++) { if (Math.floor(k.getZ(i) / 16) % 8 > 3) continue; const q = [p.getX(i), p.getY(i), p.getZ(i)]; if (q[1] < 0) q[1] = 0; for (let j = 0; j < 3; j++) { a[j] = Math.min(a[j], q[j]); b[j] = Math.max(b[j], q[j]) } }
     return (s.misure = { a, b, alto: b[1], c: a.map((x, j) => (x + b[j]) / 2), mezzi: a.map((x, j) => Math.max(0.02, (b[j] - x) / 2)) })
   }
+  /** I punti sporgenti veri del pezzo fra a e b, attorno al suo centro. */
+  punti(s, a, b, c, scala) {
+    const chi = [...a, ...b].map((x) => x.toFixed(2)).join() + scala, M = (s.sporge ??= new Map()); let L = M.get(chi); if (L) return L; const g = s.o[0].geometry, p = g.attributes.position, k = g.attributes.grana, P = []
+    for (let i = 0; i < p.count; i++) { if (Math.floor(k.getZ(i) / 16) % 8 > 3) continue; const x = [p.getX(i), Math.max(0, p.getY(i)), p.getZ(i)]; if (x.every((w, j) => w >= a[j] - 0.01 && w <= b[j] + 0.01)) P.push(x.map((w, j) => w * scala - c[j])) }
+    L = sporgenti(P); if (L.length < 4) L = Array.from({ length: 8 }, (_, i) => [0, 1, 2].map((j) => (i >> j & 1 ? b[j] : a[j]) * scala - c[j])); if (M.size > 40) M.clear(); M.set(chi, L); return L
+  }
+  /** Su che cosa può appoggiarsi un pezzo: la neve, gli edifici vicini, e tutto il resto che è per terra. */
+  attorno(c) {
+    const F = this.M.persone?.sfuse, A = F ? F.attorno(c.p[0], c.p[2], c.raggio) : { piani: [], zuppe: [] }, corpi = [...(F?.grossi ?? [])]; for (const g of this.giu) if (g.c !== c) corpi.push(g.c); return { altezza: this.h, neve: this.neve, piani: A.piani, zuppe: A.zuppe, corpi }
+  }
   base(e, q) { q.setFromAxisAngle(SU, e.giro); if (e.storto) q.premultiply(Q2.setFromAxisAngle(A.set(Math.cos(e.verso), 0, Math.sin(e.verso)), e.storto)); return q }
   /** Chi sta attaccato allo stesso palo (le frecce dei bivi). */
   insieme(e) { return e.con ? [e, ...e.con] : [e] }
@@ -215,7 +236,7 @@ export class Urti {
         const k = { ...q, acceso: true, modo, taglio: t, ost: null, con: null, mossa: null, Q: this.base(q, new THREE.Quaternion()), liv: -1 }; if (q.Q) k.Q.copy(q.Q); if (q.piega) k.piega = new Float32Array(q.piega); s.lista.push(k); R.copie.push([s, k]); if (!a) { this.dondola(k, ux, uz, 0.05 + 0.09 * Math.random()); continue } // il moncone resta piantato, un po' storto
         const c = a.map((w, j) => (w + b[j]) / 2 * q.scala), mezzi = a.map((w, j) => Math.max(0.02, (b[j] - w) / 2 * q.scala)), quota = V.fromArray(c).applyQuaternion(k.Q), parte = pezzi.length > 1 ? Math.max(0.2, (inX ? mezzi[0] / Tq.mezzi[0] : mezzi[1] / Tq.mezzi[1])) : 1, m = Math.max(0.5, K.massa / gruppo.length * (capo && gruppo.length > 1 ? 1.4 : 1) * parte)
         const corpo = new Corpo({ p: [q.x + quota.x, q.y + quota.y, q.z + quota.z], q: k.Q.toArray(), mezzi, massa: m, materia: K.materia, aria: nome === 'striscione' || nome === 'porta' ? 0.5 : 0.08 }), g = { s, e: k, c: corpo, cc: c, R, nato: this.t, penna: { ult: null } }; R.pezzi.push(g); this.giu.add(g)
-        if (nome === 'panchina' && pezzi.length > 1) { const su = 0.42 * Tq.alto * q.scala, cx = modo < 6 ? 1 : -1; corpo.angoli = Array.from({ length: 8 }, (_, i) => { const X = i & 1 ? 1 : -1; return [X * mezzi[0], i & 2 ? mezzi[1] : X === cx ? -mezzi[1] + su : -mezzi[1], (i & 4 ? 1 : -1) * mezzi[2]] }) } // mezza panca ha le gambe da una parte sola: dall'altra va giù
+        corpo.punti = this.punti(s, a, b, c, q.scala); corpo.pezzi = intera(mezzi); corpo.raggio = Math.max(corpo.raggio * 0.5, ...corpo.punti.map((o) => Math.hypot(...o))) // tocca con i suoi punti veri: mezza panca ha le gambe da una parte sola, e dall'altra va giù
         if (capo) corpoCapo ??= corpo
         const spinta = v || via
         if (K.massa < 6 && mezzi[1] > 0.5 && !Tq.basso) { const w = Math.min(7, spinta * tra(0.36, 0.5)); corpo.v = [ux * spinta * 0.6, 0.3, uz * spinta * 0.6]; corpo.w = [uz * w, tra(-1.5, 1.5), -ux * w]; if (massa) { R.J += m * spinta * 0.6 } } // un palo piantato prima si corica in avanti attorno al piede, poi il piede esce: cade nel verso della corsa, non all'indietro
@@ -274,6 +295,7 @@ export class Urti {
   schianto({ x, y, z, dx, dz, v, h }) { for (let i = 0; i < 7; i++) this.schegge.lancia('coccio', x, y, z, dx * v * tra(0.2, 0.8) + tra(-1.5, 1.5), tra(1, 3.5), dz * v * tra(0.2, 0.8) + tra(-1.5, 1.5), { colore: '#d9b98a', scala: [tra(0.8, 1.8), 0.7, 0.35] }) }
   /** Uno scoppio, una palla: tutto quello che sta entro `raggio` prende la sua parte. forza: metri al secondo al centro per una cosa di dieci chili. */
   scoppio(x, z, raggio, forza) {
+    this.M.mobili?.scoppio(x, z, raggio, forza)
     for (const v of this.S.vicini(x, z)) { const e = v.e, K = e && v.r && SCHEDE[e.s.nome]; if (!K) continue; const dx = v.x - x, dz = v.z - z, l = Math.hypot(dx, dz) || 1, k = 1 - l / raggio; if (k <= 0) continue; const ux = dx / l, uz = dz / l, c = calcola(K, { v: forza * k * 1.6, pieno: 1 }); if (c.grado < 2) this.piega(e, ux, uz, c); else if (c.grado === 2 && K.cede === 'snodo') this.corica(e, { ux, uz, v: Math.min(12, forza * k) }); else this.parte(e, { ux, uz, via: Math.min(12, c.via + 60 * k / K.massa), rotto: c.grado === 3 }) }
     for (const g of this.giu) { const [a, , b] = g.c.p, l = Math.hypot(a - x, b - z); if (l < raggio) { this.corpi.add(g); g.c.spingi([(a - x) / (l || 1) * forza * 4, forza * 3, (b - z) / (l || 1) * forza * 4], a, g.c.p[1] - 0.1, b) } }
   }
@@ -320,6 +342,11 @@ export class Urti {
   perde(n, e, v) {
     const suoi = SCI[sceltaGente((n.i ?? 0) * 5 + 2).sci], esa = (c) => '#' + (c ?? 0xc9ced2).toString(16).padStart(6, '0'); if (n.azione) n.azione.perso = { sci: v > 3.4 && !n.tavola && !n.servizio, asta: v > 2.4 }
     const y = this.h(n.x, n.z), via = (nome, su, k, o) => this.schegge.lancia(nome, n.x + tra(-0.3, 0.3), y + su, n.z + tra(-0.3, 0.3), e.vx * k + tra(-1, 1), 1 + v * 0.3 * Math.random(), e.vz * k + tra(-1, 1), o), T = ['#c0392b', '#1f5fa8', '#e0a020', '#20262c', '#2f8f5b'][(n.i ?? 0) % 5]
+    const F = this.M.persone?.sfuse; if (F && n.azione && this.lontano(n.x, n.z) < 40) { // da vicino vola roba vera: i suoi sci, i suoi bastoncini, il telefono, e di rado il casco
+      const id = sceltaGente((n.i ?? 0) * 5 + 2, n.bimbo).sci, pezzo = (g, su, k, giu) => { const o = new THREE.Mesh(g, materiaGente()); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.userData.condivisa = true; this.M.scena.add(o); g.computeBoundingBox(); V.set(0, 0, 0); Q.setFromAxisAngle(SU, tra(-0.5, 0.5) - (n.yaw ?? 0)); if (giu) Q.multiply(Q2.setFromAxisAngle(A.set(1, 0, 0), tra(-0.6, 0.6))); return F.lancia(giu ? 'bastoncini0' : 'sci0', new THREE.Matrix4().compose(V.set(n.x + tra(-0.25, 0.25), y + su, n.z + tra(-0.25, 0.25)), Q, A.set(1, 1, 1)), [e.vx * k + tra(-0.9, 0.9), 1.2 + v * 0.3 * Math.random(), e.vz * k + tra(-0.9, 0.9)], null, { o, scatola: misura(o) }) }
+      if (n.azione.perso.sci) pezzo(geometriaGente(id, 'vicino'), 0.2, tra(0.5, 0.9), false); if (n.azione.perso.asta) pezzo(ASTE.get(id) ?? ASTE.set(id, geometriaBastone(id, 0)).get(id), 0.9, tra(0.4, 1.1), true)
+      if (n.tel?.visible) { n.tel.visible = false; F.lancia('telefono', new THREE.Matrix4().makeTranslation(n.x, y + 1.4, n.z), [e.vx + tra(-1, 1), 2, e.vz + tra(-1, 1)]) } if (v > 5 && Math.random() < 0.05 * (v - 4) && !(this.caschi?.length)) n.azione.perso.casco = 'vuole'; return
+    }
     if (n.azione && v > 3.4 && !n.tavola && !n.servizio) via('sci', 0.15, tra(0.5, 0.9), { colore: esa(suoi?.c2), gira: 0.7 }); if (v > 2.4) via('bastone', 0.8, tra(0.4, 1.1), { colore: esa(suoi?.asta) }); if (v > 5) via('cappello', 1.6, 1.1, { colore: T })
   }
   /** Chi ruzzola prende dentro gli altri e quello che trova sulla strada. */
@@ -336,10 +363,12 @@ export class Urti {
     if (this.mosse.size) this.muoviMosse(dt)
     if (this.ammaccati.size) this.rigonfia(dt)
     if (d.torce) { const k = d.caduta || d.aria ? 1 : 1 - Math.exp(-dt * 8), a = d.torce * k; if (!d.caduta) { d.rotta += a; if (d.moto !== undefined) d.moto += a * 0.4 } d.torce = Math.abs(d.torce - a) < 0.004 ? 0 : d.torce - a }
-    if (this.corpi.size) for (const g of [...this.corpi]) { this.strada(g, dt, gente, S); g.c.passo(dt, this.h, this.neve); this.segno(g, dt); this.posa(g); if (g.c.botta > 1.4) { this.suona(g.c.materia, Math.min(0.8, g.c.botta * 0.07), g.c.p[0], g.c.p[2]); if (g.c.botta > 2.5) this.sbuffo(g.c.p[0], this.h(g.c.p[0], g.c.p[2]), g.c.p[2], 0, 0, 3) } if (g.c.dorme) this.corpi.delete(g) }
+    if (this.corpi.size) for (const g of [...this.corpi]) { this.strada(g, dt, gente, S); avanza(g.c, dt, this.attorno(g.c)); this.segno(g, dt); this.posa(g); if (g.c.botta > 1.4) { this.suona(g.c.materia, Math.min(0.8, g.c.botta * 0.07), g.c.p[0], g.c.p[2]); if (g.c.botta > 2.5) this.sbuffo(g.c.p[0], this.h(g.c.p[0], g.c.p[2]), g.c.p[2], 0, 0, 3) } if (g.c.dorme) this.corpi.delete(g) }
+    this.minuzie.passo(dt, this.sassi.vista, this.neve); this.sassi.passo(dt, d)
     if (this.schegge.svegli.size) this.schegge.passo(dt, this.h, this.neve)
     if (this.premuto) { this.premuto = false; this.M.fx?.impronta?.aggiorna(1.4) }
     if (gente?.lista.length && S) this.catena(gente, S)
+    if (this.caschi?.length) this.caschi = this.caschi.filter((q) => { if (q.n.azione === q.a && q.n.vivo) return true; this.M.persone?.sfuse.togli(q.s); return false }) // si rialza e se lo rimette
     this.addosso(d)
     if (this.storia.length && (this.guarda = (this.guarda ?? 0) - dt) < 0) { this.guarda = 1; for (let i = this.storia.length - 1; i >= 0; i--) { const R = this.storia[i]; if (Math.hypot(R.x - d.x, R.z - d.z) > LONTANO && this.t - R.t > 12) { this.torna(R); this.storia.splice(i, 1) } } }
   }
@@ -350,6 +379,6 @@ export class Urti {
   }
   /** Lontano dagli occhi tutto torna al suo posto. */
   torna(R) { for (const e of R.spenti) { e.acceso = true; if (e.mossa) { for (const { q, x, y, z } of e.mossa.tutti) { q.x = x; q.y = y; q.z = z; q.Q = null; q.mossa = null } } e.Q = null } for (const [s, k] of R.copie) { const i = s.lista.indexOf(k); if (i >= 0) s.lista.splice(i, 1) } for (const g of R.pezzi ?? []) { this.corpi.delete(g); this.giu.delete(g) } for (const [o, r] of R.ost) o.r = r; R.torna?.(); for (const s of new Set(R.copie.map(([s]) => s))) this.rifai(s) }
-  azzera() { for (const R of this.storia) this.torna(R); this.storia.length = 0; this.corpi.clear(); this.giu.clear(); this.ammaccati.clear(); this.schegge.togli() }
+  azzera() { this.M.mobili?.azzera(); this.M.persone?.sfuse?.azzera(); this.caschi = []; for (const R of this.storia) this.torna(R); this.storia.length = 0; this.corpi.clear(); this.giu.clear(); this.ammaccati.clear(); this.schegge.togli(); this.minuzie.togli() }
 }
 export { protetto, scambio }

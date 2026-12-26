@@ -26,3 +26,28 @@
 - **Muri:** `muro` ferma dove si è, senza più spostare chi scia di qualche metro.
 - **Reti e corde:** `src/rete-viva.js` deforma maglia, funi e pali insieme; `barriere.js` (`prendi`, `tieni`, `strappa`) fa i conti. Tese fino a circa 40 all'ora di petto, poi i pali si sfilano, poi si strappa. Le corde di fine pista prima non si toccavano: ora frenano e cedono.
 - La neve posata al piede di un oggetto (`cumulo`) resta a terra quando l'oggetto parte: il default dei `segni` è 4.
+
+## Cose sfuse, mobili, festa (26/12, terza passata)
+
+- **`src/sfuse.js`** (`mondo.persone.sfuse`): boccali, piatti, cibo, vassoi, bastoncini, sci, telefoni, caschi. `lancia(tipo, m, v, w)` ne fa partire uno, `scoppio`, `trafigge`, `travolge` per granate, spari e corpi che cadono. Vetro e coccio si rompono, il cibo sporca, tutto resta a terra e si può calciare.
+- **`src/casco-via.js`**: il casco di chi gioca salta di rado (al massimo 17% oltre i 45 all'ora, solo in una caduta vera) e torna in testa quando ci si rialza.
+- **`src/mobili.js`** (`mondo.mobili`): tavoli, panche, sedie, ombrelloni, funghi, botti, lavagne, slitte, sdraio, casse, alberelli, rastrelliere. In `edile.js` chi costruisce un mobile chiama `C.mobile(tipo, misure)` nel suo sistema: basta quello, i triangoli si staccano dall'edificio solo quando qualcosa lo colpisce. Dopo una ventina di secondi di calma tornano al loro posto. Vale per rifugi, feste e case del paese (`quartiere.js`).
+- **Mobile nuovo:** una riga in `TIPI` (massa, quali punti sono suoi, pianta, altezza, a che velocità si spacca) e la chiamata a `C.mobile`.
+- **Festa:** piano ci si ferma al bordo; sopra i 3,2 m/s, se il gradino è sotto i 60 cm, si sale con gli sci (`festa.sale`). Palco, tinozza, banco, braciere e pali fermano. I bambini non si toccano mai e il tavolo dove siedono non si muove.
+- **Cannoni e lance da neve:** hanno la scheda, tremano e fermano, non cadono.
+- **Prova:** `PORTA=… node prove/sfuse.mjs cartella brinda,mangia,scoppio,sparo,casco,tavolo,spacca,ombrellone,granata,entra` (filma e controlla che niente sprofondi).
+
+## Contatti con la forma vera (26/12)
+
+- **`src/appoggi.js`**: chi si muove tocca con la sua forma, non con la scatola attorno. `forma(gruppo, centro)` dà i punti sporgenti e una scatola per ogni parte; `Zuppa` sono i triangoli fermi di un edificio; `avanza(corpo, dt, { altezza, neve, piani, zuppe, corpi })` fa un passo. Vale per mobili, cose sfuse e pezzi in pista.
+- Per sapere su cosa può appoggiarsi una cosa: `mondo.persone.sfuse.attorno(x, z, r)`. Non rifare un altro motore: chi ha un oggetto nuovo che vola gli dà `punti`, `pezzi`, `raggio` e chiama `avanza`.
+- `attraversa(triangoli, matrice, attorno)` è il controllo, scritto in un altro modo dal motore: dice quanti metri una cosa è dentro pavimento, neve, pali, muri o un'altra cosa.
+- **Prove:** `node prove/appoggi.mjs 60` (lanci a caso e mucchi, pochi secondi, senza browser); `prove/sfuse.mjs` ripete il controllo nel gioco vero dopo ogni scena.
+
+### Tre cose imparate facendo cadere l'ombrellone (26/12, sera)
+
+- Un mobile che si stacca deve portarsi via anche le facce di sotto: se restano nell'edificio lo tengono inchiodato al pavimento.
+- Un assito va trattato come un piano solo: le fessure fra le assi catturano i piedi dei mobili. La neve posata sotto i 20 cm non è cemento.
+- Le strisce nere e verdi di un fotogramma erano persone che diventavano vicine: la figura dettagliata si accendeva prima che le toccasse, tutta raccolta in un punto, e gomiti e pieghe spingevano i vertici fuori. Ora nasce spenta, e chi sta in un punto lì resta.
+
+Prove: `prove/appoggi.mjs` (mucchi e lanci, coi numeri) e `prove/sfuse.mjs` (dentro il gioco: niente sotto il pavimento, niente dentro un altro oggetto). Resta tollerato fino a 5 cm nel legno e 8 nella neve; in un tavolo spaccato un pezzo ancora in moto è arrivato a 10.
