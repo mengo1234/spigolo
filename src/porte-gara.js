@@ -2,13 +2,9 @@
 // buco nella neve e colorante spruzzato attorno. Tutte le porte sono una maglia sola per livello (vedi src/scorta.js).
 import { TINTA, graffi, tipografia } from './sostanze.js'
 import { scorta } from './scorta.js'
-<<<<<<< HEAD
 import { colpetto, oscilla, palo, PALI, spingi } from './palo.js'
-=======
 import { logoIn } from './stampe-marche.js'
 import { segno } from './marche.js'
-import { PRESA } from './urti-conti.js'
->>>>>>> origin/claude/clever-wright-73re2t
 
 const T = (k, w, h, f) => tipografia().zona(k, w, h, f)
 /** Metà distanza fra i due pali di un telo: il telo da gigante vero è largo 75 cm e alto 50, col bordo basso a un metro dalla neve. */
