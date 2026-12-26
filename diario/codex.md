@@ -307,3 +307,9 @@ In prove/soccorso.mjs il terreno di prova espone le stesse quote richieste dalle
 A persone: nella fusione con d50cec9 la tecnica tornava a pieno peso appena lo sciatore decideva di fermarsi. In src/tecnica-gesti.js e src/passo-pista.js il carico della curva si scarica insieme al passo e la frequenza cala durante il richiamo. Il raccordo dura 375 ms, prima dello stacco a 380 ms. Rimane esclusivo degli NPC con sci. I dati della fotocamera e la velocità di gioco sono invariati.
 
 In prove/flessione-pista.mjs ho aggiunto la frenata che comincia durante il richiamo a 30, 60 e 120 Hz. Al cambio in curva a 60 Hz la caviglia passava di 59,9 mm e il ginocchio di 38 mm in un fotogramma. Ora sono 8,4 e 20,7 mm. Sul Pixel controllare il gesto da dietro nel passaggio tra i livelli di dettaglio.
+
+## Scarponi del giocatore e degli altri sciatori
+
+Ho riunito i lavori sugli scafi, la distinzione tra plastica satinata e gomma, gli occhielli e le fibbie dei dieci modelli del giocatore e il contatto fra ganasce e suola degli altri sciatori. I dettagli dei file e dei controlli sono in [scarponi del giocatore](codex-scarponi-giocatore.md), [contatto degli attacchi](codex-contatto-aggancio.md) e [materiali](codex-gusci-materia.md). [Confronti di studio](codex-foto.md). Resta da controllare sul telefono la leggibilità dei dettagli durante la discesa.
+
+A casa: in [ritmo degli impianti](codex-ritmo-impianti.md) il limite delle inquadrature tiene conto del tempo necessario per scendere e riagganciare gli sci. Resta da ripetere la prova completa delle salite nel browser.

@@ -6,6 +6,16 @@ Confronti del gioco e dei modelli, preparati durante i lavori di Codex e degli a
 
 ## Atleti e soccorso
 
+### Gli scarponi di chi gioca
+
+A sinistra la base, a destra il nuovo modello. Studio della geometria con luce semplificata, senza neve né riflessi del paesaggio. La terza coppia di viste serve a controllare cosa resta a dettaglio medio.
+
+[![Leve e guscio dello scarpone da sci](../prove/fogli/codex-giocatore-scarponi-sci.jpg)](../prove/fogli/codex-giocatore-scarponi-sci.jpg)
+
+[![Lacci e rotelle dello scarpone da tavola](../prove/fogli/codex-giocatore-scarponi-tavola.jpg)](../prove/fogli/codex-giocatore-scarponi-tavola.jpg)
+
+[Livello medio](../prove/fogli/codex-giocatore-scarponi-medio.jpg) · [Misure e comandi di prova](codex-scarponi-giocatore.md)
+
 ### Scarpone da sci degli altri atleti
 
 Confronto ravvicinato sulla maglia 3D del gioco. A sinistra lo scarpone di partenza a `6a94888`, a destra il prototipo di `codex/scafo-vicino`. La prova usa Blender Cycles a luce radente, con materiali di studio e pantalone escluso per vedere il gambetto. Nel browser sono ancora da verificare la luce del pendio, la copertura della ghetta e il passaggio al modello più lontano.
