@@ -56,7 +56,8 @@ function segno(o, punti, w, { giro = 0, raggio, alto = .13, colmo = 0, posa = (x
   for (const [i, p] of punti.entries()) {
     const q = punti[i + 1]
     if (!q) { fitti.push(p); break }
-    const n = Math.max(1, Math.ceil(Math.abs(posa(...p)[0] - posa(...q)[0]) / 2.6))
+    // Tanti gomiti quanti bastano perché la corda non scenda di più di un decimo sotto il tondo.
+    const n = Math.max(1, Math.ceil(Math.abs(posa(...p)[0] - posa(...q)[0]) / Math.sqrt(.8 * raggio(posa(...p)[1]))))
     for (let k = 0; k < n; k++) fitti.push([p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n])
   }
   const P = [], N = [], I = [], righe = colmo ? [-1, 0, 1] : [-1, 1], m = righe.length
@@ -128,7 +129,7 @@ const chiaro = c => ((c >> 16) * .3 + (c >> 8 & 255) * .59 + (c & 255) * .11) / 
 const spicca = (fondo, ...scelte) => scelte.sort((a, b) => Math.abs(chiaro(b) - chiaro(fondo)) - Math.abs(chiaro(a) - chiaro(fondo)))[0]
 
 function asta(o, D, B, fondo, r, nome) {
-  const n = [20, 8, 6][o.livello]
+  const n = [16, 8, 6][o.livello]
   // La vernice è la superficie del tubo. Le fasce seguono i diametri effettivi,
   // comprese quelle sul tratto conico e sulla parte sfilabile del telescopico.
   const fineCono = B.telescopio ? -543 : -320
@@ -199,8 +200,8 @@ const fermo = { gara: [17,13,9], carbonio: [10,6.6,5], fresca: [13,10,9], pista:
 const presa = [[16.5,-77],[13.8,-58],[16.2,-42],[14.3,-27],[17,-11],[15.2,4],[17.6,21],
   [16.3,41],[18.6,60],[22.2,74],[21.3,85]]
 function impugnatura(o, D, B, r) {
-  const n = [28, 10, 8][o.livello], fine = !o.livello
-  const testa = [[21.3,85],[19.6,88],[16,90.2]], curva = liscia([...presa.slice(0,-1), ...testa], 3)
+  const n = [22, 10, 8][o.livello], fine = !o.livello
+  const testa = [[21.3,85],[19.6,88],[16,90.2]], curva = liscia([...presa.slice(0,-1), ...testa], o.sobrio ? 2 : 3)
   tornio(o, [[r - .7,-86], ...(fine ? curva : [...presa, [16,90]]), [0,91]], n, C.gomma, B.manico)
   if (o.livello === 2) {
     o.corpo([[.012,.011,.066,.082],[.0305,.008,.072,.087]], C.gomma, B.manico, { lati: 8 })
@@ -254,21 +255,21 @@ function impugnatura(o, D, B, r) {
     }
     normali(P,N,I)
     o.aggiungi(P,N,I,C.gomma,chiara)
-    for (let k = 0; k < 9; k++) {
+    if (!o.sobrio) for (let k = 0; k < 9; k++) {
       const y = -47 + k * 10.8, w = 3.3 + 2.2 * k / 8
       segno(o, [[-w, y - 2.4], [0, y + 1.6], [w, y - 2.4]], 2.6, { giro: l * PI / 2, raggio: manico, alto: .42, colmo: .42,
         strato: C.gomma, tinta: k % 4 === 0 ? D.c2 : nero })
     }
   }
   // Il segno delle tre punte sulla fronte del pomo.
-  segno(o, [[-9,66.5],[-4.6,72],[-2.6,69.8],[1.4,77],[4.6,71.6],[6,73.4],[9.6,66.5]], 1.15, { giro: PI, raggio: manico, alto: .16, strato: C.vernice, tinta: D.c2 })
+  segno(o, [[-9,66.5],[-4.6,72],[-2.6,69.8],[1.4,77],[4.6,71.6],[6,73.4],[9.6,66.5]], 1.15, { giro: PI, raggio: manico, alto: .30, strato: C.vernice, tinta: D.c2 })
 }
 
 // La coppetta da gara si allunga dietro per aprire il foro lasciato dal puntale.
 // Sulle altre rotelle le razze si allargano dove incontrano l'anello stampato.
 const razze = { pista: 4, fresca: 6, carbonio: 3, bimbo: 5 }
 function rotella(o, D, B, fondo) {
-  const fine = !o.livello, lontano = o.livello === 2, n = [20, 10, 6][o.livello]
+  const fine = !o.livello, lontano = o.livello === 2, n = [16, 10, 6][o.livello]
   const R = B.rotella * 1000, polvere = B.telescopio, gara = D.bastone === 'gara', piccolo = D.bastone === 'bimbo'
   tornio(o, fine ? [[fondo-.5,-1037],[7.6,-1035.5],[9.4,-1032],[10.4,-1024],[11,-1013],[10.4,-1003],[8.8,-990],[7.4,-980],[6.6,-973.5],[fondo-.6,-972]]
     : [[fondo-.5,-1036],[9.8,-1030],[11.5,-1013],[8.8,-990],[fondo-.35,-972]], n, C.plastica, nero)
@@ -289,10 +290,10 @@ function rotella(o, D, B, fondo) {
       return
     }
     // Coppa incavata col labbro tondo: la gola scura di sopra è quella che si vede correndo.
-    tornio(o, [[9,-1026],[12.5,-1022.5],[R-7,-1016.5],[R-2.2,-1010.2],[R-.5,-1008.6]], 40, C.plastica, D.c2, bordo)
-    tornio(o, [[R-.5,-1008.6],[R,-1007.4],[R-.3,-1006],[R-1.4,-1005.2]], 40, C.gomma, nero, bordo)
-    tornio(o, [[R-1.4,-1005.2],[R-3.4,-1005.8],[R-7.5,-1011]], 40, C.plastica, D.c2, bordo)
-    tornio(o, [[R-7.5,-1011],[13,-1015],[9,-1015.5]], 40, C.gomma, nero, bordo)
+    tornio(o, [[9,-1026],[12.5,-1022.5],[R-7,-1016.5],[R-2.2,-1010.2],[R-.5,-1008.6]], 32, C.plastica, D.c2, bordo)
+    tornio(o, [[R-.5,-1008.6],[R,-1007.4],[R-.3,-1006],[R-1.4,-1005.2]], 32, C.gomma, nero, bordo)
+    tornio(o, [[R-1.4,-1005.2],[R-3.4,-1005.8],[R-7.5,-1011]], 32, C.plastica, D.c2, bordo)
+    tornio(o, [[R-7.5,-1011],[13,-1015],[9,-1015.5]], 32, C.gomma, nero, bordo)
     for (const a of [0,2*PI/3,4*PI/3]) {
       o.entro(0, -1.012, 0, 0, a, 0, () => {
         o.corpo([[.009,.003,0,.005],[.013,.002,.001,.006],[.019,.001,.002,.0035]],
@@ -310,7 +311,7 @@ function rotella(o, D, B, fondo) {
   const profilo = lontano ? [[dentro,-1015],[R+spessore,-1014],[R+spessore,-1010],[dentro,-1009]]
     : fine ? [[dentro,-1013.6],[dentro+1.4,-1015.4],[R+.6,-1015.8],[R+spessore-.4,-1014.4],[R+spessore,-1012.2],[R+spessore-1.2,-1009.6],[R+.4,-1008.6],[dentro+.4,-1010]]
     : [[dentro,-1014],[R,-1016],[R+spessore,-1014],[R+spessore-.6,-1010],[R+.5,-1008.5],[dentro,-1009.5]]
-  tornio(o, profilo, k * [[0,0,0,12,10,9,8][k],4,3][o.livello], C.plastica, piccolo ? D.c2 : nero, bordo, true)
+  tornio(o, profilo, k * [[0,0,0,10,9,8,7][k],4,3][o.livello], C.plastica, piccolo ? D.c2 : nero, bordo, true)
   for (let j = 0; j < k; j++) {
     const a = j * 2 * PI / k, w = polvere ? .0077 : piccolo ? .0045 : .0053, d = mm(R)
     const s = B.sottile ? .0048 : polvere ? .003 : .0012
@@ -340,6 +341,7 @@ function puntale(o, fondo) {
   }
 }
 
+/** o.sobrio: il bastone di chi ci scia vicino, senza le coste sotto le dita, che la mano copre. */
 export function modellaBastone(o, D, B, nome = '') {
   const fondo = B.sottile ? 4.2 : 4.9, r = B.r * 1000
   asta(o, D, B, fondo, r, nome)

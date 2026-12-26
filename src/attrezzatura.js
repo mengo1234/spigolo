@@ -50,7 +50,7 @@ export class Scarpa extends THREE.Group {
 export class Attrezzatura {
   constructor(tu, { sci = 'cresta', scarponi = 's-cresta' } = {}) {
     this.livello = 0; this.id = sci; this.idS = scarponi; this.F = formaSci(sci); const bianco = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); bianco.needsUpdate = true
-    this.mat = materiaAttrezzi(bianco); this.matS = materiaAttrezzi(bianco); this.matS.userData.U.uSnodo.value.set(SNODO_SCI.y, SNODO_SCI.z, 1)
+    this.mat = materiaAttrezzi(bianco); this.matS = materiaAttrezzi(bianco, { scritte: true }); this.matS.userData.U.uSnodo.value.set(SNODO_SCI.y, SNODO_SCI.z, 1)
     this.piedi = [0, 1].map((i) => {
       const P = new THREE.Group(), sci = P.userData.sci = new THREE.Group(), lama = P.userData.lama = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); lama.castShadow = lama.receiveShadow = true; lama.visible = false; lama.frustumCulled = false; lama.morphTargetInfluences = [0, 0, 0]; lama.userData.fatto = true; sci.add(lama)
       P.add(sci, (P.userData.scarpa = new Scarpa(i ? 1 : -1, this.matS, false))); return P
@@ -66,7 +66,7 @@ export class Attrezzatura {
       this.quale = k; this.F = formaSci(id); this.foglio = prendiFoglio(id, l, this.foglio); this.mat.map = this.foglio.t
       const g = una(`${id},${l}`, () => geometriaAttrezzo(id, l)), b = una(`b,${id},${l}`, () => geometriaBastone(id, l)); for (const P of this.piedi) { const L = P.userData.lama, m = [...L.morphTargetInfluences]; L.geometry = g; L.updateMorphTargets(); L.morphTargetInfluences.splice(0, 3, ...m); L.visible = true } for (const q of this.bastoni) { q.children[0].geometry = b; q.children[0].visible = true }
     }
-    for (const P of this.piedi) P.userData.scarpa.forma(idS, l); this.matS.map = foglioScarpone(idS)
+    for (const P of this.piedi) P.userData.scarpa.forma(idS, l); this.matS.userData.U.uScritte.value = foglioScarpone(idS)
   }
   /** Neve addosso [corpo, gambe] 0..1, più quella che c'è sempre sul dorso. */
   neve(n, g, bagnato = 0) { this.mat.userData.U.uSciolta.value = this.matS.userData.U.uSciolta.value = bagnato; this.mat.userData.U.uNeve.value = 0.2 + 0.5 * Math.max(n, g); this.matS.userData.U.uNeve.value = 0.08 + 0.72 * Math.max(n, g) + 0.1 * g; if (g > 0.15) this.matS.userData.U.uNeve.value = Math.max(this.matS.userData.U.uNeve.value, 0.8 + 0.42 * Math.min(1, (g - 0.15) / 0.75)) }

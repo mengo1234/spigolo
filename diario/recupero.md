@@ -66,3 +66,17 @@ In `prove/zaini.html` la caduta del controllo incastri non aveva il seme e dava 
 
 A persone: toccata in `persone-corpo.js` la riga del cinturone. Dopo l'unione, nella caduta `cade_interno_1.1` di `prove/zaini.html` un braccio entra nel sacco di `cresta`, `vetta` e `lampo` (14-15 punti): prima dell'unione non succedeva, viene da spalle e braccia. Non l'ho toccato.
 A animazioni: in `persone-ossa.js` il limite morbido delle gambe è di nuovo legato a `morbida`; le braccia restano come le avete fatte.
+
+## 5. I punti deboli rimasti (26-27/12)
+- **Scritte degli scarponi**: il nome sul gambale, quello sul fianco e la riga piccola sul tallone affondavano nella plastica e si leggevano a metà, anche sul paio esposto. Ora sono intere, a tutti i livelli vicini, e il bordo è sfumato dall'antialias (`scritte: true` in `materiaAttrezzi`). Il foglio delle scritte sta in `uScritte`, non in `map`: con `alphaToCoverage` three lo usava anche per le ombre e le bucava. Foglio `recupero-stampe.jpg`.
+- **Bastoncini**: circa 5.900 triangoli per chi gioca invece di 6.850 (il telescopico 6.800 invece di 7.750), stessa figura; circa 900 in meno per la gente vicina, senza le coste sotto le dita. Tetti di `prove/bastoni.mjs` riabbassati a 6.200 (7.000 il telescopico). I livelli `media` e `leggera` usavano già i modelli da 1.200 e 670.
+- **Laccio al polso**: quando la mano si apre il nastro pende dal fermo, ondeggia poco e si corica sulla neve, invece di sparire. Anche il bastoncino perso in un urto ha il suo. La prova `laccio-gente` chiedeva che sparisse: ora chiede che resti attaccato, che penda e che non entri nella neve. Foglio `recupero-laccio-appeso.jpg`.
+- **Mani delle sagome**: la mano libera finiva a punta, il bordo del polsino era seghettato dalla manica. Stessi triangoli, forma nuova. Foglio `recupero-mani-lontane.jpg`.
+- **Prove**: `in-giro sci` falliva ogni tanto perché uno sciatore di passaggio urtava gli sci lasciati, cosa giusta nel gioco: la prova ora tiene fermi i passanti durante la passeggiata. `scontri-gioco` prova la gente del rifugio per prima, perché dopo le spallate non torna subito. `zaini` conta la parte di braccio nel sacco (0,7%, come i 12 punti di prima) e non il numero di punti, che è cresciuto quando la giacca è stata infittita: nel giro completo, nessuna posa da rifare.
+
+Restano: i lacci alla rastrelliera sono fermi; la punta dello scarpone all'ultimo livello è squadrata, ma compare oltre i 30 m, dove misura una decina di pixel; nel gruppo delle botte di `scontri-gioco` «chi è lontano cade col corpo vero» dipende dalla velocità della macchina. Il peso va misurato sul Pixel.
+
+A pista e folla: in `folla.js` la manica si stringe un poco prima del polso e la mano libera è in `guanti-sagome.js`; i due poli del livello medio sono dov'erano, `presa-portasci.js` li usa.
+A urti: in `urti.js` il bastoncino perso ha il laccio.
+A tutti: `strumenti/censimento-3d.mjs` si ferma perché alcuni voti (`après/botte`, `gente/stoffe in pista` e altri) hanno nomi che non stanno nel censimento. I miei li ho sistemati.
+A gambe e pantaloni: `prove/pantaloni-sagome.mjs` non passa su main (`3d9d25f`) già da solo: aspetta 2.088 indici e ne trova 2.844, forse per il bacino nuovo delle sagome. Non l'ho toccata.

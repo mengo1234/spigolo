@@ -22,7 +22,7 @@ try {
     const f=document.createElement('canvas'), g=f.getContext('2d'); f.width=w*quali.length; f.height=h*ids.length; const tri=[]
     for(const [y,id] of ids.entries()){
       const esposti=id==='posati' ? (await (await import('/src/scarponi-posati.js')).scarponiPosati())[0] : null
-      const G=esposti ? sciolti(esposti[0]) : geometriaScarpone(id,1,l,gamba), m=esposti ? esposti[1] : gesso?new T.MeshStandardMaterial({color:0x9a9a9a,roughness:.55}):materiaAttrezzi(foglioScarpone(id),{neve:+gesso===0?.05:.13,consumo:.45})
+      const G=esposti ? sciolti(esposti[0]) : geometriaScarpone(id,1,l,gamba), m=esposti ? esposti[1] : gesso?new T.MeshStandardMaterial({color:0x9a9a9a,roughness:.55}):materiaAttrezzi(foglioScarpone(id),{neve:+gesso===0?.05:.13,scritte:true,consumo:.45})
       let K=G; if(!gesso){ await m.userData.pronta } 
       const o=new T.Mesh(K,m); o.castShadow=o.receiveShadow=true; s.add(o); tri.push(id+' '+G.index.count/3)
       for(const [x,q] of quali.entries()){
