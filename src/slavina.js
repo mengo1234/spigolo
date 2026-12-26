@@ -92,7 +92,7 @@ export class Slavina {
     Object.assign(this, { V, altezza, mondo }); this.f = null; this.quieta = 0; this.quote = new Map()
     this.o = new THREE.Group(); this.o.visible = false; G.add(this.o); this.muro = muro(); this.velo = velo(); this.o.add(this.muro, this.velo)
     const quota = (x, z) => this.suolo(x, z)
-    this.blocchi = new Zolle(G, quota, 260, { geometria: pezzo(11, 6), ombra: true }); this.blocchi.m.visible = false
+    this.blocchi = new Zolle(G, quota, 260, { geometria: pezzo(11, 4), ombra: true }); this.blocchi.m.visible = false
     this.fumo = new Nevischio(G, mondo, 1100); this.fumo.m.material.uniforms.uAvanti.value = 8; this.p = new THREE.Vector3()
     // la crepa: una spaccatura principale e due che si diramano, nastro scuro che si apre dal centro
     this.crepa = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({ color: 0x46618f, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })); this.crepa.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * 2 * 3 * 61), 3)); this.crepa.geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(3 * 2 * 3 * 61).map((_, i) => i % 3 === 1 ? 1 : 0), 3))
@@ -236,7 +236,8 @@ export class Slavina {
     const raggio = d.caduta && preso ? 1.5 * liscio(1.1, 2.1, d.caduta.t) : d.caduta ? 0 : 1.35
     if (raggio > 0.05) for (let v = 0; v < n; v++) { const m = (v * CU + (CU >> 1)) * 3; if (Math.abs(P[m] - d.x) > 18 || Math.abs(P[m + 2] - d.z) > 18) continue
       for (let u = 0; u < CU; u++) { const k = v * CU + u, r = Math.hypot(P[k * 3] - d.x, P[k * 3 + 2] - d.z); if (r > raggio + 0.9) continue; const giu = r < raggio ? -0.12 : -0.12 + (r - raggio) / 0.9 * 1.3; const passato = da + (this.capo + v) * MAGLIA < F - 3; if (passato && giu < H[k] || giu < A[k]) { if (passato) H[k] = Math.min(H[k], giu); A[k] = Math.min(A[k], giu); tocca = Math.min(tocca, v - 1); ultima = Math.max(ultima, v + 1) } } }
-    if (raggio > 0.05) for (let n = 0; n < this.massi.count; n++) if (Math.hypot(this.dove[n * 2] - d.x, this.dove[n * 2 + 1] - d.z) < raggio + 0.25) { this.dove[n * 2] = 1e9; this.massi.setMatrixAt(n, MM.makeScale(0, 0, 0)); this.massi.instanceMatrix.needsUpdate = true }
+    const E = preso && this.blocchi.occhio; if (raggio > 0.05 || E) for (let n = 0; n < this.massi.count; n++) if (Math.hypot(this.dove[n * 2] - d.x, this.dove[n * 2 + 1] - d.z) < raggio + 0.25 || E && Math.hypot(this.dove[n * 2] - E.x, this.dove[n * 2 + 1] - E.z) < 3) { // né addosso a chi scava né davanti agli occhi
+      this.dove[n * 2] = 1e9; this.massi.setMatrixAt(n, MM.makeScale(0, 0, 0)); this.massi.instanceMatrix.needsUpdate = true }
     if (preso && d.caduta.t > 1.1 && d.caduta.t < 1.9 && Math.random() < 0.5) for (let i = 0; i < 2; i++) { const y = this.suolo(d.x, d.z) + 0.8, a = tra(0, 6.28); this.blocchi.lancia(d.x, y, d.z, Math.cos(a) * tra(1, 3), tra(2, 4), Math.sin(a) * tra(1, 3), tra(0.05, 0.16), 200); for (let j = 0; j < 4; j++) this.fumo.lancia(d.x, y, d.z, tra(-2.5, 2.5), tra(1, 4), tra(-2.5, 2.5), 0.2) }
     // le file davanti al fronte e sotto il muso si muovono ancora: le lastre si alzano, si inclinano e vengono travolte
     const viva = Math.max(0, Math.floor((F - 12 - da) / MAGLIA) - this.capo); if (viva < n && !this.quieta) { tocca = Math.min(tocca, viva); ultima = n - 1 } else if (this.quieta && !this.ferme) { this.ferme = true; tocca = 0; ultima = n - 1 }
