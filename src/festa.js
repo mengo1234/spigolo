@@ -8,6 +8,7 @@ import { Schlager, incidi, battito } from './schlager.js'
 import { Persone, Via, eHey, eCoro } from './persone.js'
 import { terrazza, TEMI } from './terrazza.js'
 import { vivo } from './vivo.js'
+import { parlata } from './parlata.js'
 import { corsaVassoi, GaraDiBallo } from './follie.js'
 
 /** Quali rifugi fanno festa. La prima è quella grande, accanto alla cabinovia di partenza. */
@@ -18,7 +19,8 @@ const FESTE = [
   { nome: 'Kalcheralm', w: 10.5, d: 8.5 },
 ]
 const VISTA = 380, MOSSA = 170
-const FRASI = { hey: ['HEY!'], prost: ['Prost!'], fame: ['Che buoni i canederli!', 'Noch a Runde!'], male1: ['Hick…'], male2: ['Bleah…'], male3: ['Tutto bene… ultimo giro!'], ciao: ['Vieni, brinda con noi!', 'Hoila!', 'Servus!'], paura: ['Aiuto!', 'Giù!', 'Scappa!'] }
+const FRASI = { prost: ['Prost!'], fame: ['Buoni, i canederli.', 'Noch a Runde?'], male1: ['Ho bevuto troppo.'], male2: ['Un attimo… esco.'], male3: ['Adesso va meglio.'], ciao: ['Se vuoi, c’è posto.', 'Ciao.', 'Servus!'], paura: ['Sparano!', 'State giù!', 'Via, via!'] }
+const PERCHE = { prost: 'brinda col suo tavolo', fame: 'sta mangiando', male1: 'ha bevuto troppo', male2: 'ha bevuto troppo', male3: 'ha bevuto troppo', ciao: 'ti sei avvicinato alla terrazza', paura: 'spari alla festa' }
 const liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, frac = (x) => x - Math.floor(x)
 const M4 = new THREE.Matrix4(), M5 = new THREE.Matrix4(), P3 = new THREE.Vector3(), Q = new THREE.Quaternion(), S3 = new THREE.Vector3(1, 1, 1), SU = new THREE.Vector3(0, 1, 0), C = new THREE.Color(), EU = new THREE.Euler()
 
@@ -263,11 +265,10 @@ export class Festa {
   }
 
   /** Un fumetto in un punto della festa (già disegnato, si accende e si sposta). I muri lo coprono. */
-  grida(S, chiave, x, y, z, secondi, quale = 0) { const f = S.bolle.get(chiave)?.[quale]; if (!f) return; f.position.set(x, y, z); f.visible = true; f.userData.fino = secondi }
+  grida(S, chiave, x, y, z, secondi, quale = 0) { const f = S.bolle.get(chiave)?.[quale]; if (!f || (chiave === 'paura' && !parlata.urlo())) return; const chi = f.userData.chi ??= { ruolo: 'festa', fum: f }; chi.x = x; chi.z = z; if (!parlata.chiede(chi, FRASI[chiave][quale], secondi, chiave === 'paura' ? 3 : chiave === 'ciao' ? 2 : 1, PERCHE[chiave])) return; f.position.set(x, y, z); f.visible = true; f.userData.fino = secondi }
   parole(S, B, b, dist) {
     const g = S.gruppo; if (!g.pronto || g.spaventati) return; const sopra = (p) => p.corpo.y + (p.corpo.siede ? 1.55 : 2.05) * p.corpo.k, trova = (f) => g.gente.filter((p) => f(p) && p.rif.stato === 'festa'), dice = (p, k, s, n = 0) => p && this.grida(S, k, p.corpo.x, sopra(p), p.corpo.z, s, n)
-    if (eHey(b) && !S.tranquilla) dice(trova((p) => p.d.sul)[0], 'hey', .45)
-    else if (B % 24 === 0) { const l = trova((p) => p.d.fa === 'brinda'); dice(l[(B / 24) % (l.length || 1) | 0], 'prost', 1.4) }
+    if (B % 24 === 0) { const l = trova((p) => p.d.fa === 'brinda'); dice(l[(B / 24) % (l.length || 1) | 0], 'prost', 1.4) }
     else if (B % 48 === 12) { const l = trova((p) => p.d.fa2 === 'mangia' && !p.spec.bambino); dice(l[((B / 24) | 0) % (l.length || 1)], 'fame', 2, S.tranquilla ? 0 : (B / 48 | 0) % 2) }
     const chi = dist < 12 && B % 6 === 3 && trova((p) => p.saluta > 1)[0]; if (chi) dice(chi, 'ciao', 1.8, chi.seme % 3)
     if (S.male >= 0) { const p = g.gente[S.male], f = p.m.fase; if (p.dist < 14 && p.rif.stato === 'festa') { if (f > .2 && f < .24) dice(p, 'male1', 1.2); else if (f > .33 && f < .37) dice(p, 'male2', 1.6); else if (f > .62 && f < .67) dice(p, 'male3', 2.6) } }

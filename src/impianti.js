@@ -282,7 +282,7 @@ export class Impianti {
       const q = Math.min(imp.L - 3.4, Math.max(3.4, s)), yaw = imp.giro(q), [px, pz] = imp.punto(s), sale = d < K.lungo
       V.set(px + Math.cos(yaw) * DIST * lat, imp.quota(q), pz - Math.sin(yaw) * DIST * lat)
       const libero = smooth(6, 20, Math.min(s, imp.L - s)), dist = Math.hypot(V.x - x, V.z - z); if (!this.davanti(V.x, V.y, V.z, dist)) continue
-      const squadra = equipaggio(imp, numero(K, i, imp.tempo)), pieno = imp.tipo === 'cabinovia' ? (sale || gira === PI ? s > -0.2 && s < imp.L - 1.2 ? (sale ? squadra : i % 9 === 2 ? 2 : 0) : 0) : sale && s > 0.5 && s < imp.L - 0.5 ? squadra : 0
+      const squadra = equipaggio(imp, numero(K, i, imp.tempo)), pieno = imp.tipo === 'cabinovia' ? ((sale || gira === PI) && s > -0.2 && s < imp.L - 1.2 ? (sale ? squadra : i % 9 === 2 ? 2 : 0) : 0) : sale && s > 0.5 && s < imp.L - 0.5 ? squadra : 0
       if (dist < soglia && n < quanti) {
         veicolo = Math.min(veicolo, Math.hypot(dist, V.y - y) - 2.5)
         // il pendolo: quando la spinta cambia il veicolo la insegue e ci ballonzola sopra; ogni rulliera gli dà un colpetto; il vento lo culla

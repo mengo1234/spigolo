@@ -8,12 +8,13 @@ import { sostanza } from './sostanze.js'
 import { Banco } from './banco.js'
 import { modello as modelloCibo, riempi } from './cibi.js'
 import { fumetto } from './gente-pista.js'
+import { parlata } from './parlata.js'
 import { Gesti } from './gesti.js'
 import { posata } from './pedane.js'
 import { Fronte, PallaInMano, Rotolone, RAGGIO, buco, materiaNeve, pallaPigiata, schianto } from './palle-neve.js'
 
 const caso = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v) }
-const SPLAT = ['Ehi! Chi è stato?!', 'Brrr, mi è finita nel collo!', 'Adesso te la tiro io!', 'Bella mira, però…', 'Ma sei un bambino?!', 'La giacca era nuova!']
+const SPLAT = ['Ehi. Ma sei serio?', 'Mi è finita nel collo.', 'Adesso te ne tiro una io.', 'Non fa ridere.', 'La smetti?', 'Ma quanti anni hai?']
 
 // ───────── Le figurine: braccia in coordinate del disegno, come nei trick
 const FERMO = { bs: 'M60 46 L45 62 L42 78', bd: 'M60 46 L75 62 L78 78' }
@@ -132,7 +133,7 @@ export class Cubi {
     const G = S.gente, cade = !n.fermo && !(n.giu > 0) && !n.sta && (n.v ?? 0) > 1
     if (cade && G?.butta) { G.butta(n, Math.random() < 0.5 ? -1 : 1, n.x - ux * 2.4, n.z - uz * 2.4); return 'cade' }
     const testo = SPLAT[Math.random() * SPLAT.length | 0]
-    if (G && 'detto' in G || G) { if (n.fum) n.g.remove(n.fum); n.fum = fumetto(testo); n.fum.position.y = 2.35; n.g.add(n.fum); n.fumFino = this.t + 3.6; this.parlano ??= new Set(); this.parlano.add(n); G.detto = testo }
+    if (G && !n.bimbo && parlata.chiede(n, testo, 3.4, 3, 'una palla di neve addosso')) { if (n.fum) n.g.remove(n.fum); n.fum = fumetto(testo); n.fum.position.y = 2.35; n.g.add(n.fum); n.fumFino = this.t + 3.6; this.parlano ??= new Set(); this.parlano.add(n); G.detto = testo }
     return 'sporco'
   }
 

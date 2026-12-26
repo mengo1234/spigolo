@@ -103,9 +103,9 @@ class Scorta extends Tappa {
     if (C.fa === 'fermo' && this.voli) { C.segui(this.via, { s: C.s, v: () => this.passoSuo(), amp: 1.8, onda: 40, scarto: 2 }); C.senti({ triste: 0.6 }) }
     const troppo = Math.max(0, d.v - this.vmax); this.paura = limita(this.paura + (g < 45 && C.fa === 'scia' ? troppo * 0.055 : 0) * dt - (troppo ? 0 : 0.07 * dt), 0, 1)
     C.senti({ stupore: this.paura, triste: this.paura * 0.6 }); C.frena = this.paura > 0.5 ? 1 : C.frena
-    if (this.paura > 0.6 && !this.avvisato) { this.avvisato = true; this.X.radio(C.chi.id, this.q.piano ?? 'Piano! Piano! Ho famiglia!') } else if (this.paura < 0.25) this.avvisato = false
-    if (this.paura >= 1 && C.fa === 'scia') { C.cade('avanti'); this.paura = 0.2; this.voli++; this.X.suona('tonfo'); if (this.voli > (this.q.voli ?? 1)) return { persa: `${this.q.nome ?? 'Il ragioniere'} si è fatto male` }; this.X.radio(C.chi.id, this.q.volo ?? 'Tutto intero. Quasi tutto.') }
-    this.lontano = g > 62 ? this.lontano + dt : 0; if (this.lontano > 1.5 && !this.chiama) { this.chiama = true; this.X.radio(C.chi.id, this.q.aspetta ?? 'Aspetti! Non la vedo più!') } else if (!this.lontano) this.chiama = false
+    if (this.paura > 0.6 && !this.avvisato) { this.avvisato = true; this.X.radio(C.chi.id, this.q.piano ?? 'Più piano, per favore. Così non le sto dietro.') } else if (this.paura < 0.25) this.avvisato = false
+    if (this.paura >= 1 && C.fa === 'scia') { C.cade('avanti'); this.paura = 0.2; this.voli++; this.X.suona('tonfo'); if (this.voli > (this.q.voli ?? 1)) return { persa: `${this.q.nome ?? 'Il ragioniere'} si è fatto male` }; this.X.radio(C.chi.id, this.q.volo ?? 'Sto bene. Però andiamo più piano.') }
+    this.lontano = g > 62 ? this.lontano + dt : 0; if (this.lontano > 1.5 && !this.chiama) { this.chiama = true; this.X.radio(C.chi.id, this.q.aspetta ?? 'Mi aspetta? Non la vedo più.') } else if (!this.lontano) this.chiama = false
     if (this.lontano > 11) return { persa: 'L’hai perso' }
     if (this.arrivato() && g < 30) { this.X.tecnica('calma', 1 - this.voli * 0.5); return 'fatta' }
     return null
@@ -126,7 +126,7 @@ class Folla extends Tappa {
   passo(dt) {
     const via = this.segui(dt); if (via) return via
     const { d } = this.X; this.pausa -= dt
-    if (this.pausa <= 0 && !d.aria) for (const g of this.gente) if (!g.colpito && Math.abs(g.s - this.s) < 6 && Math.hypot(g.x - d.x, g.z - d.z) < 0.95) { g.colpito = 1; this.urti++; this.pausa = 0.8; this.X.suona('tonfo'); d.v *= 0.72; this.X.radio('festa', this.X.scegli(['Ehi! La birra!', 'Prost… ahia!', 'Il ballo è a destra!', 'Mi hai fatto la doccia!']), false); if (this.urti > (this.q.urti ?? 4)) return { persa: 'La festa ti ha buttato fuori' }; break }
+    if (this.pausa <= 0 && !d.aria) for (const g of this.gente) if (!g.colpito && Math.abs(g.s - this.s) < 6 && Math.hypot(g.x - d.x, g.z - d.z) < 0.95) { g.colpito = 1; this.urti++; this.pausa = 0.8; this.X.suona('tonfo'); d.v *= 0.72; this.X.radio('festa', this.X.scegli(['Ehi, la birra.', 'Ahi. Piano, c’è gente.', 'Guarda dove vai, no?', 'Me l’hai rovesciata addosso.']), false); if (this.urti > (this.q.urti ?? 4)) return { persa: 'La festa ti ha buttato fuori' }; break }
     if (!this.arrivato()) return null
     this.X.tecnica('strette', 1 - this.urti / 5); return 'fatta'
   }
@@ -193,7 +193,7 @@ class Foto extends Tappa {
     if (b.fa === 'fugge') { b.x += b.tx * 11 * dt - b.tz * this.lato * 2 * dt; b.z += b.tz * 11 * dt + b.tx * this.lato * 2 * dt; if (b.t > 3) this.metti(this.sa + 150); return null }
     const rumore = r < 50 ? Math.max(0, d.v - (r < 26 ? 3.4 : 6.5)) * 0.11 + (d.caduta ? 0.8 : 0) + (this.X.sparo > 0 ? 3 : 0) : 0
     this.allarme = limita(this.allarme + (rumore || -0.16) * dt, 0, 1); b.fa = this.allarme > 0.35 ? 'guarda' : 'bruca'
-    if (this.allarme >= 1 || r < 3) { this.allarme = 0; if (++this.salti > (this.q.fughe ?? 2)) return { persa: 'È scappato nel bosco' }; Object.assign(b, { fa: 'fugge', t: 0, ...this.punto(this.sa, this.lato * (this.via.w / 2 + 3)) }); this.X.radio(this.q.chi ?? 'greta', this.X.scegli(['Troppo rumore! Si è spostato più giù.', 'Hai frenato come una valanga. Riprova più giù.']), false); return null }
+    if (this.allarme >= 1 || r < 3) { this.allarme = 0; if (++this.salti > (this.q.fughe ?? 2)) return { persa: 'È scappato nel bosco' }; Object.assign(b, { fa: 'fugge', t: 0, ...this.punto(this.sa, this.lato * (this.via.w / 2 + 3)) }); this.X.radio(this.q.chi ?? 'greta', this.X.scegli(['Ti ha sentito. Si è spostato più giù.', 'Hai frenato tardi, è scappato. Riprova più giù.']), false); return null }
     if (this.s > this.sa + 45) { if (++this.salti > (this.q.fughe ?? 2)) return { persa: 'L’hai passato' }; this.metti(this.sa + 150); return null }
     this.fermo = r < 24 && d.v < 0.9 && !d.caduta ? this.fermo + dt : Math.max(0, this.fermo - dt * 2)
     if (this.fermo < 2.4) return null
@@ -213,7 +213,7 @@ class Slitta extends Tappa {
     const urla = Math.max(0, this.sbanda - 0.27) * d.v * 0.085 + Math.max(0, d.v - (this.q.vmax ?? 15)) * 0.05 + Math.min(frenata, 6) * 0.02
     this.male = limita(this.male + (d.caduta ? 0.12 : urla) * dt - (urla ? 0 : 0.012 * dt), 0, 1)
     Object.assign(this.sl, { x: d.x - Math.sin(this.psi) * 3.1, z: d.z + Math.cos(this.psi) * 3.1, rotta: this.psi, sbanda: giro }); Object.assign(this.C, { x: this.sl.x, z: this.sl.z, rotta: this.psi }); this.C.senti({ triste: 0.4 + this.male * 0.6, stupore: urla > 0.05 ? 1 : 0 })
-    if (urla > 0.05 && (this.zitto = (this.zitto ?? 0) - dt) <= 0) { this.zitto = 7; this.X.radio(this.q.chi, this.X.scegli(this.q.lamenti ?? ['Ahia! La gamba!', 'Più dolce, la prego!', 'Curve larghe! LARGHE!']), false) }
+    if (urla > 0.05 && (this.zitto = (this.zitto ?? 0) - dt) <= 0) { this.zitto = 7; this.X.radio(this.q.chi, this.X.scegli(this.q.lamenti ?? ['Ahi, la gamba.', 'Più piano, per favore.', 'Curve più larghe.']), false) }
     if (this.male >= 1) return { persa: 'Il ferito vuole scendere a piedi' }
     if (!this.arrivato()) return null
     this.X.tecnica('tonde', 1 - this.male); return 'fatta'
@@ -228,7 +228,7 @@ class Caccia extends Tappa {
   passo(dt) {
     const via = this.segui(dt); if (via) return via
     const C = this.C, d = this.X.d, g = C.s - this.s, r = Math.hypot(C.x - d.x, C.z - d.z); this.lento -= dt; if (d.raccolto > 0.3) this.uovo += dt
-    if (this.X.colpiti.has(C)) { this.lento = 2.2; this.X.suona('tonfo'); this.X.radio(C.chi.id, 'Ehi! Le palle di neve no!', false); C.fai('testa', 1.2) }
+    if (this.X.colpiti.has(C)) { this.lento = 2.2; this.X.suona('tonfo'); this.X.radio(C.chi.id, 'Ma mi tiri le palle di neve?', false); C.fai('testa', 1.2) }
     if ((this.lascia -= dt) < 0 && g > 10 && g < 60 && this.q.ostacoli !== false) { this.lascia = 8 + 5 * this.X.caso(); const P = this.punto(C.s - 3, C.l); this.X.cose.push({ tipo: 'cassa', ...P, s: C.s - 3 }); C.fai('getta', 0.9) }
     for (const o of this.X.cose) if (o.tipo === 'cassa' && !o.rotta2 && !d.aria && Math.hypot(o.x - d.x, o.z - d.z) < 0.9) { o.rotta2 = true; o.colpita = 1; d.v *= 0.62; this.X.suona('tonfo') }
     this.preso = r < 5.5 || (Math.abs(g) < 4.5 && r < 8) ? this.preso + dt : Math.max(0, this.preso - dt); if (this.preso > 0.55 || g < -6) { this.X.tecnica('uovo', limita(this.uovo / Math.max(6, this.t * 0.3), 0, 1)); C.cade('scontro'); return 'fatta' }
@@ -262,7 +262,7 @@ class Salti extends Tappa {
     const { d } = this.X; this.resta -= dt; const T = d.trick; if (T) { this.T = T; if (T.fatto) this.bello = T.t.nome }
     if (d.aria) this.aria += dt
     else { if (this.aria > 0.3 && !d.caduta) this.atterra = { t: 0.35, a: this.aria, b: this.bello }; if (this.aria) { this.aria = 0; this.bello = null } }
-    if (this.atterra) { if (d.caduta) { this.atterra = null; this.tutti++; this.X.radio(this.q.chi, this.X.scegli(['Atterraggio originale.', 'Era un trick o un ricovero?']), false) } else if ((this.atterra.t -= dt) < 0) { const q = this.atterra, p = q.b ? 25 + Math.round(10 * q.a) : q.a > 0.85 ? Math.round(10 * q.a) : 2; this.punti += p; this.tutti++; this.puliti++; this.atterra = null; this.X.suona('bene'); this.X.fx('punti', { p, nome: q.b }) } }
+    if (this.atterra) { if (d.caduta) { this.atterra = null; this.tutti++; this.X.radio(this.q.chi, this.X.scegli(['Caduta. Questa non la conto.', 'Tutto a posto? Riprova con calma.']), false) } else if ((this.atterra.t -= dt) < 0) { const q = this.atterra, p = q.b ? 25 + Math.round(10 * q.a) : q.a > 0.85 ? Math.round(10 * q.a) : 2; this.punti += p; this.tutti++; this.puliti++; this.atterra = null; this.X.suona('bene'); this.X.fx('punti', { p, nome: q.b }) } }
     const serve = this.q.serve ?? 60; this.lui = Math.min(serve - 1, serve * (1 - this.resta / (this.q.secondi ?? 150)) ** 0.8 | 0)
     if (this.punti >= serve) { this.X.tecnica('salti', this.puliti / Math.max(1, this.tutti)); return 'fatta' }
     return this.resta <= 0 ? { persa: 'Ha vinto lui' } : null
@@ -301,7 +301,7 @@ class Gara extends Tappa {
     if (this.fallo && C.fa !== 'scia') { // a terra non riparte più: fermarsi o tirare dritto è la scelta
       if (C.giu > 1.6 || C.fa === 'fermo') { C.fa = 'seduto'; C.guarda = 'tu'; C.senti({ triste: 1 }) }
       const r = Math.hypot(C.x - d.x, C.z - d.z); this.fermo = d.v < 1.3 && (r < 13 || (this.s > C.s && r < 140)) ? /* anche se eri già davanti: fermarsi vuol dire tornare su */ (this.fermo ?? 0) + dt : 0
-      if (r < 40 && d.v < 6 && !this.detto) { this.detto = true; this.X.radio(C.chi.id, 'Non… non ti fermi davvero?') }
+      if (r < 40 && d.v < 6 && !this.detto) { this.detto = true; this.X.radio(C.chi.id, 'Ma non ti fermi?') }
       if (this.fermo > 1.1) return { scelta: 'corda' }
     }
     if (this.arrivato()) { this.X.tecnica('uovo', limita(this.uovo / Math.max(6, this.t * 0.25), 0, 1)); return 'fatta' }
