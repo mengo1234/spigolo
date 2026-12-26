@@ -100,7 +100,14 @@ elenco('chiosco', 'banco', 'COSE')
 elenco('cibi', 'servizio', 'FATTI')
 pezzi('oste', 'sughero getto coltello speck')
 pezzi('consolle-festa', 'consolle bancoMixer piatto diffusore')
-pezzi('terrazza', 'bottiglia braciere tinozza banco chitarraSci pavimento rastrelliera')
+pezzi('terrazza', 'chitarraSci pavimento rastrelliera')
+elenco('banco-apres','terrazza',['banco','bottiglia'])
+elenco('braciere','terrazza',['braciere'])
+elenco('tinozza','terrazza',['tinozza'])
+pezzi('banco-apres', 'neve etichetta mensola piano')
+pezzi('spina-doppia', 'spinaDoppia ferramenta')
+pezzi('braciere', 'catino supporto carboni ceppo')
+pezzi('tinozza', 'botte gradini stufa')
 elenco('pelli-panca', 'terrazza', ['pelle'])
 elenco('sdraio', 'terrazza', ['sdraio'])
 pezzi('sdraio', 'telaio telo')
@@ -202,6 +209,8 @@ function serie(file, nome, tipo, descrivi) {
 }
 
 gruppo('Folla in pista, in paese e alle feste')
+pezzi('pantaloni-sagome','pantalone')
+
 serie('folla', 'CORPI', 'corporatura in pista', (q, i) => [i, [
   'N. ' + i, campo(q, 'tavola') ? 'tavola' : 'sci',
   campo(q, 'casco') ? 'casco ' + campo(q, 'casco') : 'berretto ' + campo(q, 'berretto'),
@@ -272,7 +281,7 @@ collega('in mano/scarpone', 'src/scarponi-posati.js', 'public/attrezzi/scarponi-
 gruppo('Arredi del banco, servizio e festa')
 const bottiglie = ['Bordolese', 'Borgognotta', 'Renana alta', 'Amaro', 'Grappa sottile',
   'Panciuta', 'Stretta in vita', 'Farmacia', 'A cono', 'Spumante', 'Rosolio bassa']
-serie('chiosco', 'FORME', 'bottiglia sullo scaffale', (_, i) => [i, bottiglie[i]])
+serie('profili-bar', 'FORME', 'bottiglia sullo scaffale', (_, i) => [i, bottiglie[i]])
 pezzi('terrazza', 'acquaCalda')
 pezzi('chiosco', 'scandole finestra catasta bicchieri tazze paiolo lavagna sedili lanterne')
 pezzi('bancone', 'insegna segnale')
@@ -389,6 +398,8 @@ collega('mezzi/motoslitta','src/meccanica-motoslitta.js','src/snodi-mezzi.js')
 collega('mezzi/elicottero','src/ricerca-elicottero.js')
 collega('volti/denti','src/arcate.js')
 collega('volti/bocca','src/labbra.js')
+collega('gente/calzoni','src/taglio-gambe.js','src/pieghe.js','src/luce-stoffa.js')
+collega('pantaloni-sagome/pantalone','src/toppe-pista.js','src/folla.js')
 collega('volti/viso','src/pettine.js','src/capelli.js')
 collega('massi/masso','src/natura-massi.js')
 for (const albero of ['abete','larice','cembro','alberello']) collega('bosco/'+albero,'src/natura-rami.js','src/alberi-lontani.js')
