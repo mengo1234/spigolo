@@ -57,3 +57,5 @@ SEQUENZA=16 L=760 PORTA=5420 node prove/passo-scarponi-studio.mjs prove/uscite/c
 ```
 
 `prove/pose-scarponi.mjs` fa percorrere ai due sistemi la stessa traiettoria a 1,02 m/s e completa ogni lotto di impronte prima dello scatto. La tavola e gli sci lasciati a terra sono esclusi. La prova in Node ha verificato 256 coppie di fotogrammi, stessa fase e stesse orme. Campionando un vertice ogni sette, i punti dello scarpone sopra la neve rimangono entro l'89% del semiquadro. Al fotogramma 54, con 24 cm di affondo, la luce sotto la suola sinistra passa da −67,1 a +30,6 mm sugli sci e da −54,8 a +30,7 mm sulla tavola. La prova WebGL usa un unico server per i due stati. Le tre foto standard per attrezzatura e manto sono appoggio del tacco, spinta e recupero.
+
+Il [confronto in studio](../prove/fogli/codex-passo-scarponi.jpg) mostra la stessa fase del passo in neve fresca con entrambi gli scarponi e sulla battuta. La posa di riferimento proviene dal lavoro di Claude sulla camminata, ancora separata da main.
