@@ -1,5 +1,6 @@
 // Il guardaroba: da un tipo e da un seme nasce una persona, sempre la stessa. Nessun marchio: solo tinte e disegni.
 import { POSTO as P, DISEGNO as D, tingi, numeri } from './persone-corpo.js'
+import { marcaPer, POSTI_ATLANTE } from './marche.js'
 import { BARBE, CHIOME, GRANDI } from './capelli.js'
 export function dado(seme) { let a = seme * 2654435761 >>> 0; const r = () => { a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }; r.fra = (x, y) => x + (y - x) * r(); r.uno = (l) => l[Math.min(l.length - 1, r() * l.length | 0)]; r.si = (p) => r() < p; return r }
 const PELLI = [0xc9a08c, 0xbf9079, 0xb98a72, 0xc49a86, 0xb07f64, 0xa9775a, 0x8a5d42, 0x6b4531, 0xc7a797], CAPELLI = [0x2a1a10, 0x3d2616, 0x573820, 0x7a5430, 0xa67c48, 0xc9a468, 0x15100c, 0x6e3318, 0x8f8a84], IRIDI = [0x5a7f9a, 0x4b6b52, 0x5b3d22, 0x7a5a34, 0x3a2616, 0x6f8c8e]
@@ -71,6 +72,7 @@ export function vesti(tipo, seme, senza = {}) {
   if (cappello === 'marmotta') { const i = capi.findIndex((x) => x.n.startsWith('testa')); capi.splice(i, 1); const j = capi.findIndex((x) => BARBE.includes(x.n)); j >= 0 && capi.splice(j, 1) }
   if (donna && cappello && cappello !== 'fascia' && ['corti', 'ricci', 'raccolti'].includes(chioma)) chioma = r.uno(['coda', 'lunghi', 'trecce'])   // sotto il berretto i capelli si vedono uscire
   if (['tirolese', 'colbacco', 'corna'].includes(cappello) && ['ricci', 'ciuffo'].includes(chioma)) chioma = 'corti'
+  if (capi.some((c) => c.n === 'cappuccio') && ['lunghi', 'coda'].includes(chioma)) chioma = seme & 1 ? 'caschetto' : 'raccolti' // i capelli lunghi passerebbero dentro il cappuccio
   const testa = maestra ? 'maestro' : 'tu', taglio6 = (seme * 5 + TIPI.indexOf(tipo)) % 6
   num[1][1] = chioma === null ? r.fra(.12, .55) : 1; num[1][3] = chioma === 'corona' ? .4 : chioma === 'corti' ? (taglio6 % 5 === 0 ? .5 : .12) : .1; num[1][4] = casco ? 1 : 0; num.push([P.viso + 3, forma.donna, forma.bambino, nudo ? 1 : 0, chioma === 'corona' ? 1 : 0]) // capelli dipinti sotto le ciocche, stempiatura; e la forma della testa, per disegnare al posto giusto
   if (chioma && !casco && cappello !== 'marmotta') c(chioma, P.capelli, D.ciocche, { testa, seme: taglio6 }); const lana = cappello === 'berretto' ? 'berretto' + (tipo === 'dj' ? 6 : [0, 1, 2, 3, 4, 5, 7, 9, bimbo ? 0 : 8, bimbo ? 3 : 2][(seme * 7 + TIPI.indexOf(tipo) * 3) % 10]) : cappello === 'fascia' ? 'fascia' + (tipo === 'anni80' ? 3 : seme % 3) : ['tirolese', 'colbacco'].includes(cappello) ? cappello + (tipo === 'leopardo' ? 2 : seme % (cappello === 'colbacco' ? 2 : 3)) : cappello === 'corna' ? 'corna0' : null // di maglia: le forme stanno in berretti.js, qui solo quale
@@ -78,6 +80,7 @@ export function vesti(tipo, seme, senza = {}) {
   else if (cappello) c(cappello, P.cappello, cappello === 'marmotta' ? D.muso : cappello === 'colbacco' ? D.pelliccia : cappello === 'tirolese' ? D.feltro : cappello === 'corna' ? D.feltro : D.liscio)
   if (cappello && cappello !== 'fascia') for (const x of capi) if (x.n === 'coda') x.cala = 1
   if (cappello) for (const x of capi) if (CHIOME.includes(x.n)) x.lana = lana === 'berretto8' ? 'cappellino' : cappello // i capelli restano sotto la maglia
+  { const m = tipo === 'maestro' ? 'maestro' : marcaPer(capi.some((c) => c.n === 'piumino') ? 'piumino' : 'giacca', seme * 7 + TIPI.indexOf(tipo)); num.push([P.viso + 4, (POSTI_ATLANTE.indexOf(m) + 1) / 255, (tipo === 'maestro' ? 3 : seme % 3 ? 0 : capi.some((c) => c.n === 'cappuccio') ? 2 : 1) / 255, 0, 0]) } // la marca sul giaccone
   return { lana, tipo, seme, capi, forma, scala, tinte, num, bambino: bimbo, donna, eta, cappello, casco, chioma, nudo }
 }
 export function tinteggia(spec, riga) { for (const [s, h, a] of spec.tinte) tingi(riga, s, h, a); for (const [s, a, b, c, d] of spec.num) numeri(riga, s, a, b, c, d) }

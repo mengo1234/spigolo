@@ -189,9 +189,9 @@ Object.assign(TAGLI, {
   /** Ricrescita di qualche giorno: peletti cortissimi, il grosso lo fa la pelle dipinta. */
   ricrescita(N, liv, c, seme, testa) { if (liv > 1) return; barba(N, liv, testa, seme, doveBarba(testa), { quanti: 1500, lungo: .0036, largo: .00034, alza: .0012, passi: 2 }); barba(N, liv, testa, seme, doveBaffi(), { quanti: 260, lungo: .0036, largo: .00034, alza: .0012, passi: 2 }) },
   /** Corta e curata. */
-  barbacorta(N, liv, c, seme, testa) { barba(N, liv, testa, seme, doveBarba(testa), { quanti: 2300, lungo: .0088, largo: .0010, alza: .0030, passi: 4 }); baffi(N, liv, testa, seme, { lungo: .0095, folti: .0024, largo: .0009 }) },
+  barbacorta(N, liv, c, seme, testa) { barba(N, liv, testa, seme, doveBarba(testa), { quanti: 4200, lungo: .0088, largo: .00062, alza: .0030, passi: 3 }); baffi(N, liv, testa, seme, { lungo: .0095, folti: .0024, largo: .0009 }) },
   /** Piena: due o tre centimetri, più lunga sul mento. */
-  barbapiena(N, liv, c, seme, testa) { barba(N, liv, testa, seme, doveBarba(testa, .004), { quanti: 2700, lungo: (p) => mis(.026, .011, S(1.575, 1.65, p[1])), largo: .0014, alza: (p) => mis(.0100, .0034, S(1.575, 1.65, p[1])), molle: 2, passi: 4 }); baffi(N, liv, testa, seme, { lungo: .014, folti: .0042, giu: .006 }) },
+  barbapiena(N, liv, c, seme, testa) { barba(N, liv, testa, seme, doveBarba(testa, .004), { quanti: 3200, lungo: (p) => mis(.026, .012, S(1.575, 1.65, p[1])), largo: .0011, alza: (p) => mis(.0100, .0034, S(1.575, 1.65, p[1])), molle: 2, passi: 4 }); baffi(N, liv, testa, seme, { lungo: .014, folti: .0042, giu: .006 }) },
   /** Da montanaro: scende sul petto e si muove col vento. */
   barbalunga(N, liv, c, seme, testa) { const m = MENTO[testa]; barba(N, liv, testa, seme, doveBarba(testa, .006), { quanti: 2000, lungo: (p) => p[1] > m - .012 && p[2] < .05 || p[1] > 1.625 ? .017 : mis(.082, .026, S(m + .006, 1.63, p[1])) * mis(.62, 1, S(.05, .012, Math.abs(p[0]))), largo: .0024, alza: (p) => mis(.020, .005, S(m, 1.64, p[1])), molle: 6, curva: .8, passi: 8, storta: .9 }); baffi(N, liv, testa, seme, { lungo: .021, folti: .006, giu: .008, largo: .0016 }) },
   /** Pizzetto coi baffi: mento e giro della bocca. */

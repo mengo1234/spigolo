@@ -13,6 +13,7 @@ import { geometriaGente, materiaGente, sceltaGente } from './attrezzi-gente.js'
 import { geometriaBastone } from './attacchi.js'
 import { casco, occhiali } from './caschi.js'
 import { misuraCapo } from './persone.js'
+import { POSTI_ATLANTE } from './marche.js'
 import { CHIOME } from './capelli.js'
 
 const N = 76, LIV = 215 * 4, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), Y = V(0, 1, 0), MEZZO = Q().setFromAxisAngle(Y, Math.PI), M4 = new THREE.Matrix4(), VICINI = 4
@@ -106,7 +107,7 @@ export class CorpiVeri {
 /** Il carabiniere: blu notte, banda rossa, nessuno stemma. */
 export const divisa = (seme) => () => {
   const s = vesti('sciatore', seme, { cappello: true, casco: true }), P = K.POSTO, D = K.DISEGNO, BLU = 0x16264f, SCURO = 0x0d1733, ROSSO = 0xc4141f; s.capi = [...s.capi.filter((c) => c.n.startsWith('testa')), { n: 'giacca', posto: P.sopra, disegno: D.banda }, { n: 'calzoni', posto: P.gambe, disegno: D.banda, taglia: 0.89, stringi: [0.8, 0.87, -0.024] }, { n: 'guanti', posto: P.guanti, disegno: D.liscio }, { n: 'scarponi', posto: P.scarponi, disegno: D.scarpone }]
-  const cinque = (p, a, b, c, d, r) => [a, b, c, d].forEach((h, i) => s.tinte.push([p + i, h, r])); cinque(P.sopra, BLU, SCURO, ROSSO, ROSSO, 0.6); cinque(P.gambe, SCURO, SCURO, ROSSO, SCURO, 0.66); cinque(P.guanti, 0x15181e, 0x15181e, 0x15181e, 0x15181e, 0.7); cinque(P.scarponi, 0x1a1d22, 0x2a2f38, ROSSO, 0x121315, 0.36); s.num.push([P.viso + 1, 0.5, 0.5, 0.5, 1]); s.scala = Math.min(1.04, Math.max(0.98, s.scala)); return s
+  const cinque = (p, a, b, c, d, r) => [a, b, c, d].forEach((h, i) => s.tinte.push([p + i, h, r])); cinque(P.sopra, BLU, SCURO, ROSSO, ROSSO, 0.6); cinque(P.gambe, SCURO, SCURO, ROSSO, SCURO, 0.66); cinque(P.guanti, 0x15181e, 0x15181e, 0x15181e, 0x15181e, 0.7); cinque(P.scarponi, 0x1a1d22, 0x2a2f38, ROSSO, 0x121315, 0.36); s.num.push([P.viso + 1, 0.5, 0.5, 0.5, 1]); s.num.push([P.viso + 4, (POSTI_ATLANTE.indexOf('carabinieri') + 1) / 255, 0, 0, 0]); s.scala = Math.min(1.04, Math.max(0.98, s.scala)); return s
 }
 export const COLORI_DIVISA = { casco: { tipo: 'monte', base: '#f1f3f6', riga: '#c4141f', terzo: '#f1f3f6', finitura: 'lucida', grafica: 'fascia', seme: 3 }, occhi: { telaio: '#14181f', fascia: '#16264f', filo: '#c4141f' }, sci: 'nerofumo', tinte: { fianco: 0xc4141f, c1: 0x16264f, c2: 0xc4141f } }
 

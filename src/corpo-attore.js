@@ -44,7 +44,7 @@ export class CorpoAttore {
     s.zaino.visible = false; s.atleta.gruppo.add(this.g)
   }
   tingi(abito) {
-    const r = this.riga, v = this.a.chi.veste ?? {}, c = { giacca: '#394b63', spalle: '#2a2d31', pantaloni: '#23262c', filo: '#dfe1e2', ...this.a.chi.abito, ...abito }, cinque = (p, L, a) => L.forEach((x, i) => K.tingi(r, p + i, x, a)), lana = this.spec.capi[0].n === 'maglione'
+    K.numeri(this.riga, S.viso + 4, 0, 0, 0, 0); const r = this.riga, v = this.a.chi.veste ?? {}, c = { giacca: '#394b63', spalle: '#2a2d31', pantaloni: '#23262c', filo: '#dfe1e2', ...this.a.chi.abito, ...abito }, cinque = (p, L, a) => L.forEach((x, i) => K.tingi(r, p + i, x, a)), lana = this.spec.capi[0].n === 'maglione'
     cinque(S.sopra, [hex(c.giacca), hex(c.spalle), hex(c.filo), hex(c.filo)], lana ? 0.9 : 0.62); if (lana) K.tingi(r, S.sopra + 3, 0, 0); if (v.disegno === 'banda') { K.tingi(r, S.sopra + 1, scuro(c.giacca, 0.7), 0.62) } cinque(S.gambe, [hex(c.pantaloni), hex(c.pantaloni), v.disegno === 'banda' ? hex(c.filo) : scuro(c.pantaloni, 0.6), hex(c.pantaloni)], 0.7); K.tingi(r, S.gambe + 3, hex(c.pantaloni), 0)
     const g = this.a.chi.veste?.tintaGuanti ?? scuro(c.pantaloni, 0.8); cinque(S.guanti, [hex(g), hex(g), hex(g)], 0.7)
     const p = this.a.chi.pelle ?? [1, 1, 1], k = [1.85, 2.9, 3.6]; K.tingi(r, S.pelle, p.reduce((h, x, i) => h << 8 | Math.min(255, Math.round((x / k[i]) ** (1 / 2.2) * 255)), 0), 0.7)

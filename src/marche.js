@@ -165,7 +165,7 @@ let ATL = null
 export function atlante(lato = 1024) {
   if (ATL) return ATL; const c = tela(lato, lato), x = c.getContext('2d'), w = lato / 2, h = lato / 16; x.fillStyle = '#000'; x.fillRect(0, 0, lato, lato); const R = '#ff0000', G = '#00ff00'
   POSTI_ATLANTE.forEach((id, i) => { const cx = (i % 2 + 0.5) * w, cy = (Math.floor(i / 2) + 0.5) * h; x.save(); x.beginPath(); x.rect(cx - w / 2, cy - h / 2, w, h); x.clip()
-    if (MARCHE[id]) { const s = h * 0.86; segno(x, id, cx - w / 2 + h / 2, cy, s / 2, R, G); const W = Math.min(w - h * 1.25, larga(x, MARCHE[id], h * 0.98)); scritta(x, MARCHE[id], cx + h / 2, cy, W, R, '#000') }
+    if (MARCHE[id]) { const s = h * 0.86; const W = Math.min(w - h * 1.4, larga(x, MARCHE[id], h * 0.98)), x0 = cx - (s * 1.25 + W) / 2; segno(x, id, x0 + s / 2, cy, s / 2, R, G); scritta(x, MARCHE[id], x0 + s * 1.25 + W / 2, cy, W, R, '#000') }
     else if (id === 'fiamma') fiamma(x, cx, cy, h * 0.46, R, G)
     else { x.font = `800 ${h * 0.98}px "Barlow Condensed", "Arial Narrow", sans-serif`; x.letterSpacing = `${h * 0.06}px`; x.fillStyle = R; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText({ carabinieri: 'CARABINIERI', maestro: 'MAESTRO', soccorso: 'SOCCORSO' }[id], cx, cy + h * 0.35, w * 0.97) }
     x.restore() }); return ATL = c
