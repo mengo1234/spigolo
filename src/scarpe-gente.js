@@ -3,7 +3,7 @@
 // Misure in metri nel piede sinistro: u verso l'esterno, y dalla neve in su, w verso la punta; lo zero è sotto la caviglia. La suola sta a y = 0.
 // Tinte dentro il posto degli scarponi: 0 scafo o tomaia, 1 gambale o collo, 2 accento (fasce, lacci), 3 nero (suola, bordo), 4 metallo.
 import { SCALA, PASSO } from './capelli.js'
-import { leveGente } from './leve-gente.js'
+import { leveGente, ombraLeve } from './leve-gente.js'
 const PI = Math.PI, lim = (x, a, b) => Math.min(b, Math.max(a, x)), S = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, mix = (a, b, t) => a + (b - a) * t
 const uni = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l] }, cro = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], piu = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]
 /** Dove sta il piede a riposo: caviglia e quanto la punta guarda in fuori. L'articolazione delle dita serve a persone-corpo.js. */
@@ -30,7 +30,7 @@ export function scarpe(nome, liv) { const k = nome + liv; let z = FATTE.get(k); 
 export const SCARPE = Object.keys(MODELLI)
 
 function fai(nome, liv) {
-  const M = MODELLI[nome], giro = [36, 18, 10, 7][liv], V = [], T = [], anelli = M.anelli.filter((a) => a.liv >= liv)
+  const M = MODELLI[nome], vicino = !M.flette && liv===0, giro = vicino ? 30 : [36, 18, 10, 7][liv], V = [], T = [], anelli = M.anelli.filter((a) => a.liv >= liv)
   // Dove il bordo del gambetto rientra si separano le normali del
   // risvolto da quelle della parete. Restano identici i tagli lontani.
   if (!M.flette && liv<2) for (let i=1;i<anelli.length;i++) {
@@ -49,12 +49,40 @@ function fai(nome, liv) {
       if (i<anelli.length-1) anelli[i]={...a,taglio:1}
     }
   }
+  if (vicino) {
+    // Bordo alto del battistrada in due mescole. La parte piatta per il
+    // puntale dell’attacco resta a 21 mm, col medesimo sbalzo.
+    anelli.splice(1,1,
+      A(-.130,.006,.190,.007,.036,.038,.43,3,0,{ponte:.005,taglio:1}),
+      A(-.128,.009,.188,.010,.034,.036,.43,1,0,{ponte:.003}),
+      A(-.131,.013,.191,.014,.036,.038,.44,1,0,{taglio:1}))
+  }
   const pesi = (y, w) => { const g = M.flette ? S(.095, .185, y) : S(.112, .150, y), d = M.flette ? S(DITA.w - .022, DITA.w + .026, w) * (1 - S(.07, .10, y)) : 0; return [1 - g - d, d, g] }
   const metti = (p, tinta, u = 0, v = 0) => { V.push({ p, n: [0, 0, 0], tinta, u, v, w: pesi(p[1], p[2]) }); return V.length - 1 }
   // un punto della scarpa: anello (anche a metà fra due) e angolo (0 = punta, PI = tallone, positivo = fuori)
   const uno = (a, f, i = 0) => { const c = Math.cos(f), s = Math.sin(f), t = (1 + c) / 2, basso = 1 - S(.05, .11, (a.d[1] + a.f[1]) / 2), dentro = s < 0 ? 1 : 0
     let w = mix(a.d[0], a.f[0], t), y = mix(a.d[1], a.f[1], t), l = mix(a.t, a.p, S(.12, .72, t)) - basso * dentro * .007 * Math.exp(-(((t - .40) / .16) ** 2)), u = Math.sign(s) * Math.pow(Math.abs(s), a.e) * l
-    u -= basso * .009 * S(.55, 1, t); if (a.ponte) y += a.ponte * S(.26, .31, t) * (1 - S(.44, .56, t)); if (a.intacca && liv === 0 && (i >> 1) % 2) { const k = 1 - a.intacca / .05; u *= k; w = mix((a.d[0] + a.f[0]) / 2, w, k); y += a.intacca * 1.1 } return [u, y, w] }
+    u -= basso * .009 * S(.55, 1, t); if (a.ponte) y += a.ponte * S(.26, .31, t) * (1 - S(.44, .56, t)); if (a.intacca && liv === 0 && (i >> 1) % 2) { const k = 1 - a.intacca / .05; u *= k; w = mix((a.d[0] + a.f[0]) / 2, w, k); y += a.intacca * 1.1 }
+    if (vicino && y>.022 && y<.11) {
+      // Pianta ampia al metatarso, incavo dell’arco e calotta del
+      // tallone. Il medesimo profilo funge da dima per le parti applicate.
+      const k=S(.022,.044,y)*(1-S(.078,.11,y))
+      const invaso=S(.13,.33,t)*(1-S(.36,.60,t))
+      const punta=S(.71,.97,t)
+      u *= 1 + k*(.125*S(.53,.72,t) - (.16+.04*dentro)*invaso - .15*punta)
+      w -= (.009+.003*s)*punta*S(.040,.075,y)*(1-S(.091,.11,y))
+      y -= (.010+.002*s)*punta*k
+    }
+    if (vicino && y>.119) {
+      // Caviglia stretta all’Achille e profilo svasato sul polpaccio.
+      // L’incavo posteriore lascia posto alla traversa dello spoiler.
+      const k=S(.119,.155,y)*(1-S(.172,.242,y))
+      const retro=1-S(.08,.47,t)
+      u *= 1 - k*(.082+.032*retro)
+      w += .006*retro*S(.122,.151,y)*(1-S(.225,.247,y))
+      y += (.010*retro - .007*S(.6,.95,t))*S(.216,.255,y)
+    }
+    return [u, y, w] }
   const fra = (r) => { r = lim(r, 0, anelli.length - 1); const i = Math.min(anelli.length - 2, Math.floor(r)), t = r - i, a = anelli[i], b = anelli[i + 1], o = anelli[i - 1] && !a.taglio ? anelli[i - 1] : a, q = anelli[i + 2] && !b.taglio ? anelli[i + 2] : b, cat = (f) => { const [w, x, y, z] = [f(o), f(a), f(b), f(q)]; return x + .5 * t * (y - w + t * (2 * w - 5 * x + 4 * y - z + t * (3 * (x - y) + z - w))) }
     return { d: [cat((n) => n.d[0]), cat((n) => n.d[1])], f: [cat((n) => n.f[0]), cat((n) => n.f[1])], t: cat((n) => n.t), p: cat((n) => n.p), e: cat((n) => n.e) } }
   const su = (r, f) => uno(fra(r), f), fuori = (r, f) => { const a = su(r, f), b = piu(su(r, f + .02), su(r, f - .02), -1), c = piu(su(r + .04, f), su(r - .04, f), -1); let n = uni(cro(c, b)); const m = su(r, 0), k = su(r, PI), q = [a[0], 0, a[2] - (m[2] + k[2]) / 2]; if (n[0] * q[0] + n[1] * .02 + n[2] * q[2] < 0) n = n.map((x) => -x); return [a, n] }
@@ -63,10 +91,10 @@ function fai(nome, liv) {
   // il guscio: gli anelli uno sull'altro; dove cambia tinta o c'è uno spigolo l'anello è doppio
   const cucite = anelli.map((a, i) => (a.cuci ? i : -1)).filter((i) => i >= 0), alto = (i) => { let l = 0; for (let k = 1; k <= i; k++) l += Math.hypot(anelli[k].f[0] - anelli[k - 1].f[0], anelli[k].f[1] - anelli[k - 1].f[1]) * .5 + Math.hypot(anelli[k].d[0] - anelli[k - 1].d[0], anelli[k].d[1] - anelli[k - 1].d[1]) * .5; return l }, cuc = cucite.map(alto)
   const angoli = [0, .4].map((s) => Array.from({ length: giro + 1 }, (_, k) => PI + 2 * PI * (k % 2 ? k + s : k - (k && k < giro ? s : 0)) / giro)), fila = (r, a, tinta) => { let l = 0, p0 = null; const h = alto(Math.floor(r)) + (r % 1 ? (alto(Math.ceil(r)) - alto(Math.floor(r))) * (r % 1) : 0); let d = 9; for (const c of cuc) if (Math.abs(h - c) < Math.abs(d)) d = h - c
-    return angoli[a.tasselli && !liv ? 1 : 0].map((f, i) => { const p = uno(a, f, i); if (p0) l += Math.hypot(...piu(p, p0, -1)); p0 = p; return metti(p, tinta, l, lim(.5 + d / .04, 0, 1)) }) }
+    return angoli[a.tasselli && !liv ? 1 : 0].map((f, i) => { const p = uno(a, f, i); if (p0) l += Math.hypot(...piu(p, p0, -1)); p0 = p; return metti(p, tinta, l, !M.flette && liv<2 && tinta<2 ? ombraLeve(a.f[1]*1000,f-2*PI) : lim(.5 + d / .04, 0, 1)) }) }
   const lega = (a, b) => { for (let k = 0; k < giro; k++) { facce(a[k], b[k], a[k + 1]); facce(a[k + 1], b[k], b[k + 1]) } }, bordi = []
   let sotto = null; for (let i = 0; i < anelli.length; i++) { const a = anelli[i], dopo = anelli[i + 1]; let f = fila(i, a, sotto === null ? a.tinta : anelli[i].tinta); bordi.push(f)
-    if (sotto) { if (liv === 0 && a.f[1] > .06 && a.f[1] < .125 && a.d[1] > anelli[i - 1].d[1]) { const m = fila(i - .5, fra(i - .5), a.tinta); lega(sotto, m); lega(m, f); bordi.push(m) } else lega(sotto, f) } else { // la pianta: dal tallone alla punta, una striscia sola
+    if (sotto) { if (liv === 0 && a.f[1] > (vicino ? .067 : .06) && a.f[1] < (vicino ? .103 : .125) && a.d[1] > anelli[i - 1].d[1]) { const m = fila(i - .5, fra(i - .5), a.tinta); lega(sotto, m); lega(m, f); bordi.push(m) } else lega(sotto, f) } else { // la pianta: dal tallone alla punta, una striscia sola
       const b = fila(i, a, 3); for (let k = 0; k < giro / 2 - .5; k++) { const x = b[k], y = b[giro - k], x1 = b[k + 1], y1 = b[giro - k - 1]; if (x1 === y1) facce(x, x1, y); else { if (k) facce(x, x1, y); facce(x1, y1, y) } } }
     if (dopo && (a.taglio || dopo.tinta !== a.tinta)) { f = fila(i, a, dopo.tinta); bordi.push(f) } sotto = f }
   for (const f of bordi) { const n = piu(V[f[0]].n, V[f[giro]].n); V[f[0]].n = n; V[f[giro]].n = n.slice() }
@@ -77,7 +105,7 @@ function fai(nome, liv) {
   const altezze=[]
   if (liv<2) for (let r=0;r<anelli.length-1;r+=.05) {
     const h=fra(r).f[1]
-    if (h>.03) altezze.push([r,h])
+    if (h>.03 || vicino) altezze.push([r,h])
   }
   const quale = tw=>{
     let m=0,dm=9
@@ -104,7 +132,7 @@ function fai(nome, liv) {
     }
     // Gli anelli del guscio vengono ribaltati insieme alla suola in uscita.
     // Le leve hanno già le facce verso l'esterno nel telaio locale.
-    leveGente(liv,appoggio,metti,(a,b,c)=>facce(a,c,b))
+    leveGente(liv,appoggio,(p,t)=>metti(p,t,.98,.98),(a,b,c)=>facce(a,c,b))
   }
   // nel formato di persone.bin, tutti e due i piedi
   const n = V.length * 2, b = new ArrayBuffer(n * PASSO), i16 = new Int16Array(b), u16 = new Uint16Array(b), i8 = new Int8Array(b), u8 = new Uint8Array(b), I = n > 65535 ? new Uint32Array(T.length * 2) : new Uint16Array(T.length * 2), c = Math.cos(PIEDE.gira), q = Math.sin(PIEDE.gira), quota = 1 / SCALA

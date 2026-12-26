@@ -1,4 +1,5 @@
-import { presaSagoma, guantoSagoma, chiudiManopola } from './guanti-sagome.js'
+import { astaSagoma, appoggiaAste } from './aste-folla.js'
+import { presaSagoma, guantoSagoma } from './guanti-sagome.js'
 import { leveSagome } from './leve-sagome.js'
 import { lungoGamba, toppePista } from './toppe-pista.js'
 // L'altra gente: chi scia sulle piste, chi mangia ai rifugi, chi fa la coda o sale in seggiovia. Figure fatte apposta per stare
@@ -447,17 +448,6 @@ function stendi(B, ff, dove, parte, c, segno) {
 function sci(B, pos, q, lod, C) {
   const F = formaDi(C); stendi(B, [...facce(F, lod), ...attacco(F, lod, 0.037)], (v) => { v.z += 0.03; return v.applyQuaternion(q).add(pos) }, 'sci', PRIMA_SCI, DISEGNO_SCI)
 }
-function bastone(B, pugno, dir, lod) {
-  const q = new THREE.Quaternion().setFromUnitVectors(Y, dir.clone().negate().normalize()), d = dir.clone().normalize(), p = (t) => pugno.clone().addScaledVector(d, t)
-  const asta = (a, b, r0, r1, lati, zona, lucido) => griglia(B, 1, lati, (i, j, v) => { const g = -Math.PI / 2 + j / lati * Math.PI * 2, r = i ? r0 : r1; v.set(Math.cos(g) * r, 0, Math.sin(g) * r).applyQuaternion(q).add(p(i ? a : b)) }, zona, null, lucido)
-  asta(-0.06, 1.1, 0.0095, 0.006, [5, 3, 3][lod], Z('bastone'), 2)
-  if (lod < 2) {
-    const n = lod ? 4 : 7
-    asta(-0.085, 0.06, 0.017, 0.015, n, Z('bastone', 1), 0)
-    chiudiManopola(B, n, d)
-    asta(0.97, 0.985, 0.038, 0.038, n, Z('bastone', 1), 0)
-  }
-}
 /** Tavola da snowboard lungo +z. Gli attacchi stanno sotto i piedi; se la si porta in mano, al loro posto sulla tavola. */
 function tavola(B, J, C, lod) {
   const F = FORME_TAVOLA[C.zaino ? 'direzionale' : 'ognidove'], T = J.tavola, su = (v) => v.applyQuaternion(T.q).add(T.p); stendi(B, facce(F, lod, true), su, 'tavola', PRIMA_TAVOLA, DISEGNO_TAVOLA)
@@ -520,6 +510,7 @@ const testeImbarco = [PARTE.viso, PARTE.capelli, PARTE.berretto, PARTE.casco, PA
 
 /** Dalla posa risolta a tutti i pezzi. */
 function figura(B, J, C, lod) {
+  appoggiaAste(J)
   busto(B, J, C, lod)
   const bac = [-0.14, -0.08, 0, 0.07].map((d) => J.anca.clone().addScaledVector(J.su, d))
   tubo(B, { tagli: [0, 1 / 3, 2 / 3, 1], lati: [12, 8, 4][lod], centro: (t) => { const k = Math.min(2, t * 3 | 0); return bac[k].clone().lerp(bac[k + 1], t * 3 - k) }, assi: J.assB.clone().add(V(0, 0.001, 0)), raggi: (t) => { const [a, b] = tab([[0, 0.05, 0.04], [0.33, 0.125, 0.09], [0.66, 0.152, 0.112], [1, 0.14, 0.11]], t), k = C.largo; return [a * k, b * k] }, zona: Z('gamba') })
@@ -527,7 +518,7 @@ function figura(B, J, C, lod) {
   testaCompleta(B, J, C, lod)
   if (C.zaino && !J.senzaZaino) zaino(B, J, C, lod)
   J.sci?.forEach((s) => s && sci(B, s.p, s.q, lod, C))
-  J.bastoni?.forEach((b) => b && bastone(B, b.p, b.d, lod))
+  J.bastoni?.forEach((b,i) => b && astaSagoma(B, b, J, i, C, lod, griglia, Z))
   if (J.tavola) tavola(B, J, C, lod)
   if (C.boccale && lod < 2) boccale(B, J, J.sorso ?? 0, lod)
   if (J.spalla) { // gli sci in spalla, soletta contro soletta
@@ -563,7 +554,7 @@ const dirs = (s, d = s) => [s, d].map(([a, b], i) => ({ d: [V(a[0] * lato(i), a[
 const mano = (i, x, y, z, g = [1, -0.5, -0.4]) => ({ m: V(x * lato(i), y, z), g: V(g[0] * lato(i), g[1], g[2]) })
 const GIU = [[0.13, -0.98, 0.02], [0.04, -0.97, 0.2]]
 /** Bastoni dalle mani fino a un punto sulla neve (o nella direzione data). */
-const piantati = (J, x, z) => [0, 1].map((i) => ({ p: J.mani[i].clone().addScaledVector(J.mani[i].clone().sub(J.gomiti[i]).normalize(), 0.055), d: V(x * lato(i), 0.04, z).sub(J.mani[i]) }))
+const piantati = (J, x, z) => [0, 1].map((i) => ({ p: J.mani[i].clone().addScaledVector(J.mani[i].clone().sub(J.gomiti[i]).normalize(), 0.055), d: V(x * lato(i), 0.04, z).sub(J.mani[i]), piantato: true }))
 const impugnati = (J, dirs_) => [0, 1].map((i) => dirs_[i] && { p: J.mani[i].clone().addScaledVector(J.mani[i].clone().sub(J.gomiti[i]).normalize(), 0.055), d: dirs_[i](i) })
 
 /** Posa dello sci: piega, spigolo (+ = curva a destra), busto, braccia; come quella del maestro. */
@@ -583,6 +574,7 @@ function posaSci({ piega = 52, spigolo = 0, avanti = 30, braccia = [[0.4, -0.78,
       J.sci = J.piedi.map((f) => ({ p: f.p.clone().add(V(0, -SUOLA, 0).applyQuaternion(f.q)), q: f.q }))
       J.sci.forEach((c) => (c.p.y = Math.max(c.p.y, 0)))
       J.bastoni = impugnati(J, [0, 1].map((i) => () => (punta === i ? V(lato(i) * 0.3, -0.92, 0.12) : V(lato(i) * 0.2 - Math.sin(fi) * 0.25, -0.66, -0.72)).applyQuaternion(qt)))
+      if (punta !== null) J.bastoni[punta].piantato = true
     },
   }
 }

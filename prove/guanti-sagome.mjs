@@ -2,6 +2,7 @@
 // F.figura, con i delta di posizione effettivamente inviati alla GPU.
 import assert from 'node:assert/strict'
 import { Vector3, Triangle } from 'three'
+import { appoggiaAste } from '../src/aste-folla.js'
 import { modella, sarto as F } from '../src/folla.js'
 const V=()=>new Vector3()
 const {guanto,imbottito,bastone}=F.PARTE
@@ -14,12 +15,11 @@ const intero=(g,k,P,D,j)=>P.fromBufferAttribute(g.attributes[k],j).add(D ? delta
 const parte=(g,zona,indice=false)=>Array.from(indice ? g.index.array:g.userData.zone.keys()).filter(k=>zona(g.userData.zone[k]>>6,g.userData.zone[k]&63))
 function studia(serie,id,lod,pose,lato,passo=false) {
   const fine=serie==='imbarco'||serie==='fila-imbottita'
-  const g=modella(serie,id,lod), l=fine?1:lod, settori=l?4:7
+  const g=modella(serie,id,lod), l=fine?1:lod, settori=l?5:7
   const maniche=parte(g,(z,k)=>z===F.PARTE.braccio&&k===4,true)
-  const guanti=parte(g,z=>z===guanto), manici=parte(g,(z,k)=>z===bastone&&k===1,true)
-  const aste=parte(g,(z,k)=>z===bastone&&!k,true)
-  const quanti=aste.length/(6*(l?3:5)), passoManico=manici.length/quanti
-  assert.equal(passoManico,12*settori+3*(settori-2))
+  const guanti=parte(g,z=>z===guanto), aste=parte(g,z=>z===bastone,true)
+  const passoManico=(l?77:187)*3, quanti=aste.length/passoManico
+  assert(quanti===1 || quanti===2)
   const mani=[0,1].map(i=>parte(g,(z,k)=>fine ?
     z===imbottito && (k>>5)===i && (k&31)>=5 && (k&31)<=8 :
     z===guanto,true))
@@ -34,18 +34,20 @@ function studia(serie,id,lod,pose,lato,passo=false) {
     }
     const punto=j=>leggi('position',j)
     const posa=!fine&&a===b ? F.giunti(F.mosse(false,serie==='fermo')[a]) : null
+    if(posa)appoggiaAste(posa)
     for(const i of lato) {
       // La seconda asta è nella stessa mano solo a piedi verso la cabina.
       const mano=passo?0:i
       if(passo && i===1 && quanti===1)continue
-      const inizioManico=i*passoManico, fineManico=inizioManico+6*settori
-      const indice=manici.slice(inizioManico,fineManico)
+      const inizioManico=i*passoManico+12*(l?3:5), fineManico=inizioManico+6*settori*(l?4:6)
+      const presa=inizioManico+6*settori*(l?1:2)
+      const indice=aste.slice(presa,presa+6*settori)
       const anello=(I,N,f)=>media(Array.from({length:N},(_,j)=>punto(I[6*j+f])))
       const A=anello(indice,settori,1), B=anello(indice,settori,0)
       const D=B.clone().sub(A).normalize()
       if(a===b){
         for(let j=fineManico;j<fineManico+(settori-2)*3;j+=3){
-          const tappo=new Triangle(...manici.slice(j,j+3).map(punto))
+          const tappo=new Triangle(...aste.slice(j,j+3).map(punto))
           assert(tappo.getNormal(prova).dot(D)<-.9999)
           assert(tappo.getArea()>1e-6)
         }
@@ -53,12 +55,12 @@ function studia(serie,id,lod,pose,lato,passo=false) {
       const vecchio=posa?.bastoni[i]
       if(vecchio){
         const N=l?3:5
-        const punta=anello(aste.slice(i*6*N),N,0)
+        const punta=anello(aste.slice(i*passoManico+6*N),N,0)
         const errore=punta.distanceTo(vecchio.p.clone().addScaledVector(vecchio.d.clone().normalize(),1.1))
         massimi.punta=Math.max(massimi.punta,errore)
         if(vecchio.p.distanceTo(posa.mani[i])>.06){liberi++;continue}
       }
-      const medio=A.clone().lerp(B,85/145)
+      const medio=A.clone().lerp(B,.5)
       // Nel manicotto, l'anello a -1 mm condivide la zona con
       // quello precedente, mentre l'anello a +20 mm è l'ultimo.
       const polso=media(Array.from({length:lati-1},(_,j)=>punto(guanti[mano*n+2*lati+1+2*j])
