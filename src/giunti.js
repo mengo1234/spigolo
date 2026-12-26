@@ -37,12 +37,14 @@ float rilievo(vec3 p,int i,out vec3 n){
   vec3 a=uSnodi[i*3], c=uSnodi[i*3+1], b=uSnodi[i*3+2], k=normalize(c-a), h=normalize(b-c); float t=dot(p-a,k), u=dot(p-c,h), q=smoothstep(-.035,.035,u); // metri, dalla spalla e dal gomito
   vec3 r=mix(p-a-k*t,p-c-h*u,q); float l=length(r); n=r/max(l,1e-4); float fuori=smoothstep(-.35,.8,n.y), g=i==0?uGom.x:uGom.y, al=i==0?uAlza.x:uAlza.y;
   vec3 dentro=normalize(h-k*dot(h,k)); float inc=dot(n,dentro), giro=atan(n.z,n.y), s=t<.285?t-.285:u, seme=float(i)*2.3; // inc: 1 nell'incavo del gomito, −1 sulla punta
-  float su=.0185*(1.-.9*smoothstep(.45,.8,al))*gob_(t-.068,.055)*fuori-.0050*gob_(t+.004,.016)-.0060*gob_(t-.150,.036)*fuori+.0050*gob_(t-.175,.055)*(1.-fuori)-.0035*gob_(t-.265,.03);
-  float giu=.0080*gob_(u-.065,.050)-.0130*smoothstep(.10,.235,u), d=mix(su,giu,q), forma=d;
+  // Una linea sola dalla spalla al polso: la maglia di sopra è stretta alla spalla (3,7 cm) e larga a metà braccio (5,8), al contrario di un braccio vero.
+  // Il deltoide la riempie e poi cala sempre, senza strozzarsi alla cucitura: prima si stringeva e si riallargava, e il braccio faceva una S.
+  float su=.0225*(1.-.55*smoothstep(.45,.9,al))*exp(-max(t,0.)/.095)*smoothstep(-.07,.012,t)*fuori+.0025*gob_(t-.150,.07)*(1.-fuori);
+  float giu=.0025*gob_(u-.055,.055)-.0110*smoothstep(.06,.235,u), d=mix(su,giu,q), forma=d;
   float storta=.9*sin(giro*2.+seme)+.5*sin(giro*3.-seme*1.7);
-  d+=g*.0085*cos(s*175.+storta*.6)*gob_(s,.055)*smoothstep(-.25,.75,inc);                              // l'incavo a fisarmonica
+  d+=g*.0058*cos(s*175.+storta*.6)*gob_(s,.055)*smoothstep(-.25,.75,inc);                              // l'incavo a fisarmonica
   d+=g*.0050*sin(s*96.+abs(inc)*4.+storta)*gob_(s,.10)*(1.-abs(inc));                                   // i fianchi, a ventaglio
-  d+=(1.-.95*gob_(t-.205,.05)*fuori)*.0042*sin(t*62.+giro*1.6+storta*1.3)*smoothstep(.09,.15,t)*(1.-smoothstep(.0,.05,u)*.4);           // la stoffa molle lungo il braccio
+  d+=(1.-.95*gob_(t-.205,.05)*fuori)*.0022*sin(t*92.+giro*1.6+storta*1.3)*smoothstep(.09,.15,t)*(1.-smoothstep(.0,.05,u)*.4);           // la stoffa molle lungo il braccio
   d+=.0062*(.45+.55*sin(u*190.+storta*.8))*gob_(u-.172,.040);                                            // appoggiata sul guanto
   d+=smoothstep(.3,.9,al)*(.0062*sin(t*104.+storta*1.4+.8*sin(giro*2.3+seme))+.0022*sin(t*217.-storta*2.))*gob_(t+.005,.085)*smoothstep(-.1,.7,n.y)+(1.-al)*.0050*sin(t*88.+giro*2.2+storta)*gob_(t-.10,.05); // spalla: su si arriccia, giù cade
   ril_=d-forma; return d; }
@@ -73,7 +75,7 @@ for(int i=0;i<4;i++){
       float cl_=length(conca), uu=clamp(t0<0.?.5+t0/.27:.5+t0/.27,0.,1.); uu=min(uu,1.-uu); vec3 ora=normalize((bindMatrix*vec4(transformed,1.)).xyz-mix(Pj,mix(Pn,Po,step(0.,t0)),1.-2.*uu)+vec3(1e-5));
       float alto_=smoothstep(-.35,.5,dot(ora,conca/max(cl_,1e-4)))*su0*(1.-fianco);
       transformed+=mat3(bindMatrixInverse)*conca*(3.4*uu*uu*alto_*smoothstep(0.,.20,ws));
-      transformed+=mat3(bindMatrixInverse)*mat3(C)*vec3(0.,.023,0.)*exp(-pow((t0+.052)/.080,2.))*smoothstep(-.050,.022,p0.y-a.y)*su0*smoothstep(0.,.10,ws); // il trapezio che si accorcia; entra piano, se no fa un gradino
+      transformed+=mat3(bindMatrixInverse)*mat3(C)*vec3(0.,.023,0.)*exp(-pow((t0+.052)/.080,2.))*smoothstep(-.050,.022,p0.y-a.y)*mix(.42,1.,su0)*smoothstep(0.,.10,ws); // il trapezio che si accorcia; entra piano, se no fa un gradino
       float colmo=exp(-pow((t0-mix(.045,-.02,su0))/.075,2.))*smoothstep(-.2,.75,r0.y/max(d0,1e-4))*smoothstep(.02,.05,d0)*su0*(1.-fianco); // il tondo del deltoide
       transformed+=mat3(bindMatrixInverse)*(qGira(normalize(mix(qc,qo,.5)),r0/max(d0,1e-4))*sa)*colmo*mix(.021,.009,smoothstep(.15,.6,su0)); }
   }
@@ -83,7 +85,7 @@ for(int i=0;i<4;i++){
   float w=wb/(wa+wb); w=mix(w,smoothstep(.08,.92,w),.7); vec4 q=normalize(mix(qa,qb,w));
   vec3 e1=qGira(qa,normalize(c-a)), e2=qGira(qb,normalize(b-c)), f=e1-e2; float piegato=length(f); f/=max(piegato,1e-4); piegato=smoothstep(.25,1.6,piegato);
   vec3 d=qGira(q,p-c); float r=length(d), lungo=dot(p-c,normalize(b-a)), vicino=exp(-lungo*lungo/(i<2?.0030:.0040)), fuori=dot(d/max(r,1e-4),f);
-  d+=f*piegato*vicino*pow(max(0.,fuori),i<2?1.7:2.6)*(i<2?.0085:.017);          // la punta del gomito, la rotula
+  d+=f*piegato*vicino*pow(max(0.,fuori),i<2?1.7:2.6)*(i<2?.0050:.017);          // la punta del gomito, la rotula
   d-=f*piegato*vicino*max(0.,-fuori)*(i<2?-.006:-.008);               // dentro la piega la stoffa si ammucchia, non sparisce
   vec3 h=cross(e1,e2); float hl=length(h); if(hl>.05) d+=h/hl*dot(d,h/hl)*piegato*vicino*.09; // e si allarga di lato
   vec3 m=mix((A*vec4(c,1.)).xyz,(B*vec4(c,1.)).xyz,w);
