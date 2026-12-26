@@ -106,7 +106,7 @@ function* kalcher(M) {
   yield
   C.entro(8.8, 0, 10.7, -PI / 2, () => { C.scatola(2.2, 0.07, 0.45, M.mieleP, 0, 1.5, 0.2); C.in(2, () => { for (let k = 0; k < 4; k++) C.tondo([-0.8 + k * 0.5, 1.54, 0.25], [-0.8 + k * 0.5, 1.7, 0.25], 0.045, M.birra, 7) }); C.scritta('Schirmbar', 1.5, 0, 2.62, 0.09, { stile: 'gotica', colore: '#5c2412', alto: 0.22 }) })
   yield
-  terrazza(C, M, { x0: -9.5, x1: 11.6, z0: 3.2, z1: 12.4, piano: 'lastre', recinto: { tipo: 'stanghe', m: M.grigio, legno: M.grigio }, varchi: [[-1.4, 1.8]] })
+  terrazza(C, M, { x0: -9.5, x1: 11.6, z0: 3.2, z1: 12.4, piano: 'lastre', recinto: { tipo: 'stanghe', m: M.grigio, legno: M.grigio }, accesso: { quota: 0 }, varchi: [[-1.4, 1.8]] })
   yield
   tavoli(C, M, [[-7.2, 5.6], [-4.2, 5.6], [4.6, 5.8], [7.6, 5.8], [-7.2, 8.2], [-4.0, 8.2], [4.4, 8.4], [-6.8, 10.8], [-3.6, 10.8], [4.6, 11]], { tipo: 'birra', gente: 0.34, seme: 2 })
   yield
@@ -114,7 +114,7 @@ function* kalcher(M) {
   yield
   lavagna(C, M, 2.3, 11.6, 0.57, 0.3); botte(C, M, -8.8, 4); fungo(C, M, 3, 7.4); fungo(C, M, -2.2, 6.8); legnaia(C, M, 14.6, -3.75, 1.7, 1.2, 0, 0.05); slitta(C, M, 7.4, 3.55, 0.57, 0, true); bandiera(C, M, 11.3, 13.2, 7.5)
   yield
-  rastrelliera(C, M, -6.5, 13.4, 4.5, 2); rastrelliera(C, M, 5.4, 13.6, 4, 6); inPiedi(C, [[0.6, 13.4, 2.6, 0.1], [-1.9, 13.2, 1.2, 0.1], [2.8, 9.4, -2, 0.57]], 4); steccato(C, M, [[12.2, 12.6], [17.4, 10.4], [18.6, 2], [16.4, -3]], 0.05)
+  rastrelliera(C, M, -6.5, 13.4, 4.5, 2); rastrelliera(C, M, 5.4, 13.6, 4, 6); inPiedi(C, [[0.6, 13.73, 2.6, -0.005], [-1.9, 13.2, 1.2, 0.069], [2.8, 9.4, -2, 0.57]], 4); steccato(C, M, [[12.2, 12.6], [17.4, 10.4], [18.6, 2], [16.4, -3]], 0.05)
   yield
   C.sentiero([[-13, -6], [-14, -1], [-11, 4], [-10.4, 9]], 1.7); C.sentiero([[12, -3.4], [12.6, 2], [12.4, 8]], 1.6); C.persona(-13.6, 0.1, -4.8, 21, false, -1)
   return C.chiudi()
@@ -165,13 +165,13 @@ function* saxner(M) {
   yield
   camino(C, M, -6.2, -6.4, 4.3, 6.3, { lato: 0.8 }); camino(C, M, 2.8, -4.4, 4.3, 5.9, { tipo: 'canna' })
   yield
-  terrazza(C, M, { x0: -6.6, x1: 13.4, z0: -0.6, z1: 13, m: M.mieleP, recinto: { tipo: 'stanghe', m: M.miele, legno: M.vecchio }, varchi: [[1.2, 4.6]], lati: { f: 1, d: 1, s: 1 } })
+  terrazza(C, M, { x0: -6.6, x1: 13.4, z0: -0.6, z1: 13, m: M.mieleP, recinto: { tipo: 'stanghe', m: M.miele, legno: M.vecchio }, accesso: { quota: .006 }, varchi: [[1.2, 4.6]], lati: { f: 1, d: 1, s: 1 } })
   yield
   tavoli(C, M, [[-4.6, 3], [-1.6, 3], [2.2, 3], [5.4, 3], [-4.6, 6], [-1.4, 6], [5.2, 6], [8, 6], [-4.4, 9], [-1.2, 9], [6, 9], [9.2, 9.4], [-4.2, 11.6], [-1, 11.6], [6.6, 11.6], [10, 11.6]], { m: M.mieleP, gente: 0.3, seme: 5 })
   yield
   for (const [x, z] of [[0.4, 4.6], [-3, 7.6], [7.2, 7.6], [-2.6, 10.4], [8, 10.6]]) ombrellone(C, M, x, z, { m: M.azzurro })
   yield
-  rastrelliera(C, M, -4, 14, 4.6, 4); rastrelliera(C, M, 8, 14, 4.6, 7); panca(C, M, -4.4, -0.15, 2.4, 0.57, 0, M.mieleP); fungo(C, M, 3.9, 7.6); fungo(C, M, -6, 10.4); slitta(C, M, 6.6, 0, 0.57, 0, true); botte(C, M, 12.6, 9.2); C.sentiero([[3, 14.2], [3.4, 18], [1.6, 22]], 2.2); steccato(C, M, [[-6.8, 13.4], [-11.6, 12.2], [-14.6, 7.2]], 0.05); inPiedi(C, [[2.4, 14.3, 2.4, 0.1], [3.6, 14.1, -1.8, 0.1], [2.9, 8.2, 0.6, 0.57]], 3); alberello(C, M, -0.9, 0.35, 0.57, 1.2); lavagna(C, M, 1, 12.2)
+  rastrelliera(C, M, -4, 14, 4.6, 4); rastrelliera(C, M, 8, 14, 4.6, 7); panca(C, M, -4.4, -0.15, 2.4, 0.57, 0, M.mieleP); fungo(C, M, 3.9, 7.6); fungo(C, M, -6, 10.4); slitta(C, M, 6.6, 0, 0.57, 0, true); botte(C, M, 12.6, 9.2); C.sentiero([[3, 14.2], [3.4, 18], [1.6, 22]], 2.2); steccato(C, M, [[-6.8, 13.4], [-11.6, 12.2], [-14.6, 7.2]], 0.05); inPiedi(C, [[2.4, 14.3, 2.4, 0.006], [3.6, 14.34, -1.8, 0.029], [2.9, 8.2, 0.6, 0.57]], 3); alberello(C, M, -0.9, 0.35, 0.57, 1.2); lavagna(C, M, 1, 12.2)
   return C.chiudi()
 }
 
@@ -263,7 +263,7 @@ function* waldhuette(M) {
     coltre(C, M, { a0: -2.5, a1: 2.5, b0: -2.9, b1: 2.9, base: () => 2.55, sp: 0.4, seme: 3 })
   }))
   yield
-  terrazza(C, M, { x0: 5.6, x1: 23, z0: -1.6, z1: 9.2, m: M.vecchioP, recinto: { tipo: 'stanghe', m: M.miele, legno: M.vecchio }, varchi: [[7, 10]], lati: { f: 1, d: 0, s: 1 } })
+  terrazza(C, M, { x0: 5.6, x1: 23, z0: -1.6, z1: 9.2, m: M.vecchioP, recinto: { tipo: 'stanghe', m: M.miele, legno: M.vecchio }, accesso: { quota: .1, tubo: true }, varchi: [[7, 10]], lati: { f: 1, d: 0, s: 1 } })
   yield
   tavoli(C, M, [8, 11.2, 14.4, 17.6, 20.8].flatMap((x) => [[x, 0.9], [x, 3.6], [x, 6.3]]).filter(([x, z]) => !(x < 10 && z > 5)), { tipo: 'birra', gente: 0.32, seme: 3 })
   yield
@@ -300,7 +300,7 @@ function* midls(M) {
   })
   C.entro(0.6, 0, 8.5, 0, () => porticoMidls(C, M))
   yield
-  terrazza(C, M, { x0: -6.4, x1: 7.4, z0: 8.5, z1: 13.6, y: 0.8, m: M.vecchioP, muro: M.pietra, recinto: null, varchi: [[2, 5]] })
+  terrazza(C, M, { x0: -6.4, x1: 7.4, z0: 8.5, z1: 13.6, y: 0.8, m: M.vecchioP, muro: M.pietra, recinto: null, accesso: { quota: 1.135 }, varchi: [[2, 5]] })
   yield
   tavoli(C, M, [[-4.6, 10], [-1.6, 10], [0.9, 12.4], [-4.4, 12.5], [-1.8, 12.5], [6, 11.2, PI / 2]], { tipo: 'birra', y: 0.8, gente: 0.36, seme: 4 }); for (const [x, z] of [[-3, 11.3], [3.3, 12.6]]) ombrellone(C, M, x, z, { y: 0.8, m: M.arancione })
   yield
@@ -396,7 +396,7 @@ function* wasserfaller(M) {
     C.tondo([0, H + 1.6, 0], [0, H + 3.25, 0], 0.85, M.scuro, 12); C.metti(new THREE.ConeGeometry(1.35, 0.7, 12), M.scandoleScure, 0, H + 3.6, 0); C.metti(new THREE.SphereGeometry(1.25, 14, 7, 0, 7, 0, 1.4).scale(1, 0.5, 1), M.neve, 0, H + 3.45, 0)
   })
   yield
-  terrazza(C, M, { x0: -4.2, x1: 12, z0: 8.4, z1: 16.6, m: M.vecchioP, recinto: { tipo: 'stanghe', m: M.vecchio, legno: M.vecchio }, varchi: [[1.6, 4.6]] })
+  terrazza(C, M, { x0: -4.2, x1: 12, z0: 8.4, z1: 16.6, m: M.vecchioP, recinto: { tipo: 'stanghe', m: M.vecchio, legno: M.vecchio }, accesso: { quota: .36 }, varchi: [[1.6, 4.6]] })
   yield
   C.scatola(5.6, 0.12, 2, M.vecchioP, -6.8, 0.51, 9.6)
   yield
@@ -495,7 +495,7 @@ function* jaufenalm(M) {
     corpo(C, M, { x: -7.2, z: -3, w: 3.2, d: 4.2, h: 2.2, pend: 0, mono: 0.7, fasce: [{ a: 0.9, m: M.pietra }, { m: M.grigioV }], ap: { f: [porta(0, { w: 0.95, m: M.scuro })] }, muto: 'd', copri: { manto: M.scandoleNere, sporto: 0.4, sf: 0.6, neve: 0.4, legno: grigio } })
   })
   yield
-  terrazza(C, M, { x0: -7, x1: 8.6, z0: 2.4, z1: 11.6, piano: 'lastre', recinto: null, varchi: [[-0.4, 2.4]] })
+  terrazza(C, M, { x0: -7, x1: 8.6, z0: 2.4, z1: 11.6, piano: 'lastre', recinto: null, accesso: { quota: .26 }, varchi: [[-0.4, 2.4]] })
   yield
   C.entro(8.5, 0, 0, 0, () => { for (let z = 4.6, k = 0; k < 5; k++, z += 1.65) { C.scatola(0.1, 2.0, 0.1, M.telaioScuro, 0, 1.5, z); if (k < 4) { for (const d of [0, 1]) C.quad(M.lastra, ...(d ? [[0, 0.65, z + 1.6], [0, 0.65, z + 0.05], [0, 2.35, z + 0.05], [0, 2.35, z + 1.6]] : [[0, 0.65, z + 0.05], [0, 0.65, z + 1.6], [0, 2.35, z + 1.6], [0, 2.35, z + 0.05]])); C.asta([0, 2.42, z], [0, 2.42, z + 1.65], 0.09, 0.07, M.telaioScuro); C.asta([0, 0.62, z], [0, 0.62, z + 1.65], 0.09, 0.07, M.telaioScuro) } } }) // i paravento di vetro
   yield
@@ -564,7 +564,7 @@ function* enzian(M) {
   camino(C, M, -4.4, -3, 7.2, 9.7, { lato: 0.75 }); camino(C, M, 0.2, -8, 7.8, 10, { tipo: 'canna' })
   yield
   // la terrazza di ghiaia coi pilastrini di pietra
-  terrazza(C, M, { x0: -10, x1: 9.4, z0: 1.4, z1: 10.4, piano: 'lastre', recinto: { tipo: 'stanghe', m: M.vecchio, legno: M.vecchio }, varchi: [[-1.4, 1.4]], giu: 4 })
+  terrazza(C, M, { x0: -10, x1: 9.4, z0: 1.4, z1: 10.4, piano: 'lastre', recinto: { tipo: 'stanghe', m: M.vecchio, legno: M.vecchio }, accesso: { quota: .15, pilastro: .275 }, varchi: [[-1.4, 1.4]], giu: 4 })
   C.muri.at(-1).pend = 1.3 // la neve riportata contro la terrazza segue il ciglio
   yield
   // Due gradoni interrati ai lati del sentiero. Le quote delle lastre seguono
@@ -641,7 +641,7 @@ function* rinneralm(M) {
     tavoli(C, M, [-14, -9.5, -5, 8, 12.5, 16].map((x) => [x, 6.6]), { tipo: 'tondo', y: 4.15, gente: 0.3 })
   })
   yield
-  terrazza(C, M, { x0: -20, x1: 20, z0: 2.6, z1: 17.6, piano: 'lastre', muro: M.cemento, recinto: { tipo: 'vetro', alto: 1.05 }, varchi: [[-4, 2]], lati: { f: 1, d: 1, s: 1 } })
+  terrazza(C, M, { x0: -20, x1: 20, z0: 2.6, z1: 17.6, piano: 'lastre', muro: M.cemento, recinto: { tipo: 'vetro', alto: 1.05 }, accesso: { quota: .1 }, varchi: [[-4, 2]], lati: { f: 1, d: 1, s: 1 } })
   yield
   // il portale d'acciaio nero attorno al fuoco
   C.entro(-9.4, 0.57, 9.8, 0, () => { const P = [[-3, -2.4], [3, -2.4], [3, 2.4], [-3, 2.4]], Q = [[-1.7, -1.3], [1.7, -1.3], [1.7, 1.3], [-1.7, 1.3]]; P.forEach(([x, z], k) => { const [u, v] = Q[k], [u2, v2] = Q[(k + 1) % 4], [x2, z2] = P[(k + 1) % 4]; C.asta([x, 0, z], [u, 4.4, v], 0.3, 0.3, M.ferro); C.asta([u, 4.4, v], [u2, 4.4, v2], 0.26, 0.26, M.ferro); C.asta([x * 0.86, 1.4, z * 0.86], [x2 * 0.74, 3.1, z2 * 0.74], 0.16, 0.16, M.ferro) }); C.tondo([0, 0, 0], [0, 0.55, 0], 0.9, M.ferro, 14); C.tondo([0, 0.55, 0], [0, 0.6, 0], 0.75, M.buio, 14); C.tondo([0, 3.2, 0], [0, 4.4, 0], 0.5, M.ferro, 10, 0.25) })
@@ -683,7 +683,7 @@ function* fleckner(M) {
   yield
   camino(C, M, 2.8, -8, 7, 9.7, { lato: 0.8, m: M.pietraChiara }); camino(C, M, -2.6, -3.6, 7, 9.4, { tipo: 'canna' })
   yield
-  terrazza(C, M, { x0: -8.8, x1: 10.4, z0: 3.7, z1: 12, piano: 'lastre', recinto: { tipo: 'stanghe', m: M.T('legno', 0xe9e4d8), legno: M.grigio }, varchi: [[-1.6, 1.4]] })
+  terrazza(C, M, { x0: -8.8, x1: 10.4, z0: 3.7, z1: 12, piano: 'lastre', recinto: { tipo: 'stanghe', m: M.T('legno', 0xe9e4d8), legno: M.grigio }, accesso: { quota: .19 }, varchi: [[-1.6, 1.4]] })
   yield
   tavoli(C, M, [[-6.6, 6], [-3.6, 6], [3.6, 6], [6.8, 6], [-6.4, 9.2], [-3.4, 9.2], [3.8, 9.2], [7, 9.2]], { gente: 0.36, seme: 1, m: M.vecchioP }); for (const [x, z] of [[-5, 7.6], [5.4, 7.6]]) ombrellone(C, M, x, z, { m: M.rosso })
   yield
@@ -828,14 +828,14 @@ function* stubn(M) {
   yield
   C.sentiero([[11.6, 3], [9, 11], [3, 13]], 2)
   yield
-  terrazza(C, M, { x0: -8.6, x1: 8.6, z0: 1.7, z1: 9.4, piano: 'lastre', recinto: { tipo: 'croci', m: ambra, legno: ambra }, varchi: [[-3.6, -0.6]] })
+  terrazza(C, M, { x0: -8.6, x1: 8.6, z0: 1.7, z1: 9.4, piano: 'lastre', recinto: { tipo: 'croci', m: ambra, legno: ambra }, accesso: { quota: .41 }, varchi: [[-3.6, -0.6]] })
   yield
   C.entro(6, 0.57, 3.4, 0, () => C.in(2, () => { C.tondo([0, 0.9, 0], [0, 0.96, 0], 0.5, M.miele, 14); for (const w of [0.5, 2.6, 4.7]) C.entro(Math.sin(w) * 0.85, 0, Math.cos(w) * 0.85, 0, () => { C.tondo([0, 0, 0], [0, 0.66, 0], 0.03, M.ferro, 6); C.tondo([0, 0.66, 0], [0, 0.74, 0], 0.18, M.rosso, 10) }) })); botte(C, M, 6, 3.4, 0.57)
   yield
   const dehors = { ...M, arancioP: M.T('legno', 0xe9933d, { neve: 0.08, mosso: 0.06 }), verde: M.T('metallo', 0x22523b, { neve: 0.13 }) }
   tavoli(C, dehors, [[-6.6, 5.8], [1.6, 5.8], [5, 6.2], [-6.4, 8], [1.4, 8.1], [5, 8.1]], { tipo: 'birra', gente: 0.38, seme: 5 }); tavoli(C, M, [[7.6, 4.6]], { tipo: 'tondo', gente: 0.4 }); for (const [x, z] of [[-4.9, 6.9], [3.3, 7]]) ombrellone(C, M, x, z, { aperto: true, m: M.tela, r: 1.7 })
   yield
-  rastrelliera(C, M, 3.6, 10.6, 4.4, 3); rastrelliera(C, M, -6.8, 10.6, 3.4, 5); inPiedi(C, [[-1.8, 10.4, 2.7, 0.1], [-2.8, 5, 0.4, 0.57]], 8); lavagna(C, M, -0.1, 8.8, 0.57, -0.2); fungo(C, M, 3.4, 5.1)
+  rastrelliera(C, M, 3.6, 10.6, 4.4, 3); rastrelliera(C, M, -6.8, 10.6, 3.4, 5); inPiedi(C, [[-1.8, 10.4, 2.7, 0.417], [-2.8, 5, 0.4, 0.57]], 8); lavagna(C, M, -0.1, 8.8, 0.57, -0.2); fungo(C, M, 3.4, 5.1)
   return C.chiudi()
 }
 

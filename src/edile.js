@@ -4,6 +4,7 @@
 // metalli e neve sono un materiale solo, tinto vertice per vertice. Per ogni muro, trave, tronco, finestra e gronda resta scritta
 // anche una commessa: da vicino pezzi.js ci mette sopra le pietre, le assi e i telai veri.
 import * as THREE from 'three'
+import { scalaRifugio } from './scale-rifugi.js'
 import { slittaDiLegno } from './slitta-legno.js'
 import { piantato, lasciati } from './attrezzi-gente.js'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -552,7 +553,7 @@ export function parapetto(C, M, punti, y, { tipo = 'assi', m = M.larice, legno =
   }
 }
 /** Terrazza: piano (assi o lastre), muro sotto, parapetto con i varchi. Coordinate del rifugio. */
-export function terrazza(C, M, { x0, x1, z0, z1, y = 0.57, giu = 2.4, piano = 'assi', m = M.vecchioP, muro = M.pietra, recinto = null, lati = { f: 1, d: 1, s: 1 }, varchi = [], pestata = 0.85 }) {
+export function terrazza(C, M, { x0, x1, z0, z1, y = 0.57, giu = 2.4, piano = 'assi', m = M.vecchioP, muro = M.pietra, recinto = null, lati = { f: 1, d: 1, s: 1 }, varchi = [], pestata = 0.85, accesso }) {
   C.impronta((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0)
   const p = piano === 'lastre' ? M.lastre : m
   C.quad(p, [x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0])
@@ -564,7 +565,7 @@ export function terrazza(C, M, { x0, x1, z0, z1, y = 0.57, giu = 2.4, piano = 'a
   C.spiazzi = [...(C.spiazzi ?? []), { x0, x1, z0, z1, y }]
   const o = 0.05; C.asta([x0 - o, y - 0.06, z1 + o], [x1 + o, y - 0.06, z1 + o], 0.12, 0.13, M.scuro); C.asta([x1 + o, y - 0.06, z1], [x1 + o, y - 0.06, z0], 0.12, 0.13, M.scuro); C.asta([x0 - o, y - 0.06, z1], [x0 - o, y - 0.06, z0], 0.12, 0.13, M.scuro)
   if (recinto) { if (lati.f) parapetto(C, M, [[x0, z1], [x1, z1]], y, { ...recinto, varchi: varchi.map(([a, b]) => [a - x0, b - x0]) }); if (lati.d) parapetto(C, M, [[x1, z1], [x1, z0]], y, recinto); if (lati.s) parapetto(C, M, [[x0, z0], [x0, z1]], y, recinto) }
-  for (const [a, b] of varchi) { for (let k = 0; k < 3; k++) C.scatola(b - a, 0.19, 0.34, { ...M.lastre, neve: 0.5 }, (a + b) / 2, y - 0.14 - k * 0.19, z1 + 0.17 + k * 0.33); C.sentiero([[(a + b) / 2, z1 + 0.8], [(a + b) / 2 + 0.4, z1 + 3.4], [(a + b) / 2 - 0.5, z1 + 6.5]], b - a + 0.5) }
+  for (const [a, b] of varchi) { scalaRifugio(C, M, { SASSO, cuscino }, a, b, z1, y, p, recinto, accesso); C.sentiero([[(a + b) / 2, z1 + 0.8], [(a + b) / 2 + 0.4, z1 + 3.4], [(a + b) / 2 - 0.5, z1 + 6.5]], b - a + 0.5) }
 }
 
 // ───────── Arredi
