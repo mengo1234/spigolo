@@ -18,7 +18,7 @@ function dentro(x, t) {
   }
   return in_ ? D : -D
 }
-let peggio = Infinity, largo = 0, visti = 0
+let peggio = Infinity, largo = 0, visti = 0, appesi = Infinity, neve = Infinity
 for (const [i, tipo] of [[1, 'sciatore'], [5, 'sciatore'], [8, 'sciatrice'], [3, 'bambino'], [4, 'bambina']]) {
   const { o, n, vai } = sciatore(i, 0, false, tipo), bimbo = tipo.startsWith('bamb'), spec = vesti(tipo, i * 7 + 3, { cappello: true, casco: true })
   o.k = bimbo ? .73 : 1; o.C.bimbo = bimbo; o.P = new Posa(spec.forma, spec.scala * (bimbo ? 1 : .96))
@@ -43,12 +43,27 @@ for (const [i, tipo] of [[1, 'sciatore'], [5, 'sciatore'], [8, 'sciatrice'], [3,
     }
     g.dispose()
   }
-  // Mano aperta: il laccio sparisce invece di restare per aria.
-  assert(Math.abs(m[0].determinant()) > 0); n.giu = 1; vai(1 / 60); assert.equal(m[0].determinant(), 0); assert.equal(m[1].determinant(), 0)
+  // Mano aperta: il laccio resta appeso al fermo del suo bastone, pende e non entra nella neve; e ci arriva senza scatti.
+  const quote = (j) => laccioGente(1, 0).attributes.position, prima = m.map((x) => x.clone())
+  n.giu = 1; vai(1 / 60)
+  for (const j of [0, 1]) for (let e = 0; e < 16; e++) assert(Math.abs(m[j].elements[e] - prima[j].elements[e]) < 1.2, 'scatto del laccio')
+  for (let f = 0; f < 90; f++) {
+    vai(1 / 60)
+    for (const j of [0, 1]) {
+      const fermo = v.set(0, ...cima).applyMatrix4(o.aste.m[j]).distanceTo(q.set(0, ...cima).applyMatrix4(m[j])); assert(fermo < .0005, `staccato dal fermo di ${(fermo * 1000).toFixed(1)} mm`)
+      assert(j ? m[j].determinant() < 0 : m[j].determinant() > 0)
+    }
+  }
+  for (const j of [0, 1]) {
+    const P = quote(j); let giu = Infinity, sotto = 0; v.set(0, ...cima).applyMatrix4(m[j])
+    for (let e = 0; e < P.count; e++) { p.fromBufferAttribute(P, e).applyMatrix4(m[j]); giu = Math.min(giu, p.y); sotto = Math.max(sotto, v.y - p.y) }
+    appesi = Math.min(appesi, sotto); neve = Math.min(neve, giu); assert(giu > -.03, 'laccio sotto la neve ' + giu); assert(v.y < .2 || sotto > .09 * o.k, 'non pende: ' + sotto)
+  }
 }
 assert(visti > 100 && largo < 14, 'laccio troppo largo: ' + largo)
 for (const l of [0, 1]) {
   const g = laccioGente(l, 0xff8800), n = g.index.count / 3; assert(n < [2200, 320][l], 'triangoli ' + n)
   const { position: P, normal: N } = g.attributes; for (let i = 0; i < P.count; i++) assert(Number.isFinite(P.getX(i)) && Math.abs(Math.hypot(N.getX(i), N.getY(i), N.getZ(i)) - 1) < .02)
 }
+console.log('appeso: scende almeno', (appesi * 1000).toFixed(0), 'mm, quota minima', (neve * 1000).toFixed(0), 'mm')
 console.log(visti, 'vertici del guanto; margine minimo', peggio.toFixed(1), 'mm; gioco sul dorso', largo.toFixed(1), 'mm; triangoli', [0, 1].map((l) => laccioGente(l, 0xff8800).index.count / 3).join(' / '))
