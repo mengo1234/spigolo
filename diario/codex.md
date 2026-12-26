@@ -1,4 +1,4 @@
-# Codex · voci in lavorazione
+# Codex · Spigolo, voci, mondo e animazioni
 
 Ramo `codex/voci`. Copia isolata in ambiente Linux. Il giro di riferimento è partito da cedfc97, separato dal ramo su cui entrano gli aggiornamenti di main. Su main sono arrivati anche gli atterraggi di Claude e gli urti di f02a4af. Ho mantenuto entrambi.
 
@@ -272,3 +272,12 @@ A neve: nel conflitto con 8724f32 in src/tavola-posa.js ho mantenuto cadute, fer
 ## Ritmo sul banco
 
 A rifugi: in src/terrazza.js la regia entra nei mobili esistenti della festa. Il banco aggiunge un disegno vicino, 180 triangoli, con etichette a 33⅓ giri, indicatori e due forme d’onda che scorrono sul battito dei ballerini. Le barre sono coreografate sul tempo, senza analisi del segnale audio. Quando la festa tace le luci calano. Da 22 m non si aggiornano più. La forma statica rinuncia a 160 triangoli. Restano da verificare moiré e leggibilità degli indicatori sul telefono.
+
+## Pista e après-ski dopo la consegna delle cadute
+
+Ho riunito il lavoro passato al PC, le nuove cadute di Claude e il giro di controllo sul ramo `codex/festa-in-montagna`. I movimenti di presa e piega in `src/tavola-posa.js` convivono con gli esiti delle cadute. I rami ancora aperti sullo sgancio degli sci e sul soccorso restano separati. Per le istruzioni sulle prove del passo vedere il ramo `codex/passo-scarponi`.
+
+- [Tessuti e luce](codex-luce-tute.md), [giacche in pista](codex-giacche-pista.md) e [contatto con gli sci](codex-contatto-sci.md). [Confronto in Ultra](../prove/fogli/codex-tute-opache.jpg) per il busto, la curva e la divisa del soccorso. Le prove controllano anche le tinte degli altri personaggi. Rimane il passaggio fra alcune combinazioni di colori della folla.
+- [Barbe](codex-barbe.md) e [mani al tavolo](codex-contatti-conversazione.md), con [luce radente](../prove/fogli/codex-barbe-luce.jpg) e [sequenza del gesto](../prove/fogli/codex-contatti-conversazione.jpg).
+- [Varchi skipass](codex-accessi-impianti.md), [scale mobili](codex-scala-mobile.md), [gradini](codex-scale-rifugi.md), [sdraio](codex-sdraio.md). In terrazza `src/regia-piatti.js` anima il vinile e le spie della consolle. Restano da rivedere con molte persone in movimento.
+- L’inventario comprende anche piccoli oggetti staccabili, ghiaino, particelle di legno, spicchi del berretto e pezzi dei cancelli. Il voto rimane vuoto dove mancano le inquadrature. Le prove funzionali nel browser software non misurano il costo grafico. Sul Pixel provare i cambi di distanza in pista, le luci dei rifugi e la folla mentre gira la musica.

@@ -2,7 +2,7 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Aggiornare le valutazioni in `diario/voti-3d.json`.
 
-**210 di 1260 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**213 di 1290 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Sono collegati 58 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
@@ -16,9 +16,12 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
+| frontino | ricamo | [frontino.js](../src/frontino.js) | — | — | — |
+| frontino | impuntura | [frontino.js](../src/frontino.js) | — | — | — |
+| frontino | spicchi | [frontino.js](../src/frontino.js) | — | — | — |
 | atleta | tu | [tu.bin](../public/atleti/tu.bin) · [paramenti.bin](../public/atleti/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [atleta.js](../src/atleta.js) · [tu.gltf](../public/atleti/tu.gltf) | — | — | — |
 | atleta | maestro | [maestro.bin](../public/atleti/maestro.bin) · [paramenti.bin](../public/atleti/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [atleta.js](../src/atleta.js) · [maestro.gltf](../public/atleti/maestro.gltf) | — | — | — |
-| atleta | tuta | [tuta.bin](../public/atleti/tuta.bin) · [paramenti.bin](../public/atleti/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [atleta.js](../src/atleta.js) · [tuta.json](../public/atleti/tuta.json) | 6 | 8 | [Cuciture, denti della zip e motivo sulla schiena. Eliminate le zone nere sulla GPU software. Verificare ancora i gomiti in chiusura.](../prove/fogli/codex-tute.jpg) |
+| atleta | tuta | [tuta.bin](../public/atleti/tuta.bin) · [paramenti.bin](../public/atleti/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [atleta.js](../src/atleta.js) · [tuta.json](../public/atleti/tuta.json) | 6 | 8 | [Tessuto più opaco, zip, cuciture e fibbie distinte. Da valutare il raccordo con i gambetti.](../prove/fogli/codex-tute-opache.jpg) |
 | gente | giacca | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | 7 | 8 | [Cuciture, orli e raccordo con i guanti di Claude sul personaggio in Ultra.](../prove/fogli/codex-tute-ultra.jpg) |
 | gente | piumino | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | 7 | 8 | [Imbottitura continua fino al polsino. Osservare la piega sotto il braccio alzato.](../prove/fogli/codex-tute-ultra.jpg) |
 | gente | maglione | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
@@ -212,8 +215,8 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | taglio | trecce | [capelli.js](../src/capelli.js) | — | — | — |
 | barba | ricrescita | [capelli.js](../src/capelli.js) | — | — | — |
 | barba | barbacorta | [capelli.js](../src/capelli.js) | — | — | — |
-| barba | barbapiena | [capelli.js](../src/capelli.js) | — | — | — |
-| barba | barbalunga | [capelli.js](../src/capelli.js) | — | — | — |
+| barba | barbapiena | [capelli.js](../src/capelli.js) | 6 | 8 | [Riflessi più morbidi sui ciuffi in controluce, con meno scintillio a distanza.](../prove/fogli/codex-barbe-luce.jpg) |
+| barba | barbalunga | [capelli.js](../src/capelli.js) | 6 | 8 | [La barba segue la guancia senza la riga scura fra radici e ciocche. Verificare su neve al tramonto.](../prove/fogli/codex-barbe-luce.jpg) |
 | barba | pizzetto | [capelli.js](../src/capelli.js) | — | — | — |
 | barba | baffoni | [capelli.js](../src/capelli.js) | — | — | — |
 | barba | soli_baffi | [capelli.js](../src/capelli.js) | — | — | — |
@@ -236,6 +239,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
+| gambe-tavola | gambaleAllacciato | [gambe-tavola.js](../src/gambe-tavola.js) | — | — | — |
 | tuta | Spigolo (spigolo) | [progressi.js](../src/progressi.js) | — | — | — |
 | tuta | Ghiaccio (ghiaccio) | [progressi.js](../src/progressi.js) | — | — | — |
 | tuta | Abete (abete) | [progressi.js](../src/progressi.js) | — | — | — |
@@ -244,7 +248,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | tuta | Neve (neve) | [progressi.js](../src/progressi.js) | — | — | — |
 | tuta | Oro (oro) | [progressi.js](../src/progressi.js) | — | — | — |
 | tuta | Vecchia scuola (vecchiascuola) | [trama.js](../src/trama.js) | — | — | — |
-| tuta | Soccorso (soccorso) | [trama.js](../src/trama.js) | — | — | — |
+| tuta | Soccorso (soccorso) | [trama.js](../src/trama.js) | 6 | 8 | [Sparito il riflesso bianco su pantaloni e spalle. Da valutare al crepuscolo.](../prove/fogli/codex-tute-opache.jpg) |
 | tuta | Fonduta (fonduta) | [trama.js](../src/trama.js) | — | — | — |
 | tuta | La Discesa (discesa) | [trama.js](../src/trama.js) | — | — | — |
 | tuta | Cordata (cordata) | [trama.js](../src/trama.js) | — | — | — |
@@ -422,18 +426,21 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | oste | coltello | [oste.js](../src/oste.js) | — | — | — |
 | oste | speck | [oste.js](../src/oste.js) | — | — | — |
 | consolle-festa | consolle | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Piano di metallo, giunti, sei assi e maniglie. Mancano ancora i cavi e il passaggio per le prese.](../prove/fogli/codex-palco-festa.jpg) |
-| consolle-festa | bancoMixer | [consolle-festa.js](../src/consolle-festa.js) | 3 | 8 | [Quattro canali e due banchi sotto le mani. Display e indicatori ancora statici.](../prove/fogli/codex-palco-festa.jpg) |
-| consolle-festa | piatto | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Disco a solchi, puntina e contrappeso. Il disco resta fermo.](../prove/fogli/codex-palco-festa.jpg) |
+| consolle-festa | bancoMixer | [consolle-festa.js](../src/consolle-festa.js) | 3 | 8 | [Quattro canali sotto le mani. Il livello delle spie segue il battito.](../prove/fogli/codex-palco-festa.jpg) |
+| consolle-festa | piatto | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Giradischi con solchi e contrappeso. Il disco ruota quando il DJ mette la musica.](../prove/fogli/codex-palco-festa.jpg) |
 | consolle-festa | diffusore | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Membrane profilate, griglia, maniglie, prese posteriori e piedini. Resta da controllare la risposta in controluce.](../prove/fogli/codex-palco-festa.jpg) |
-| terrazza | pelle | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | bottiglia | [terrazza.js](../src/terrazza.js) | — | — | — |
-| terrazza | sdraio | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | braciere | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | tinozza | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | banco | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | chitarraSci | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | pavimento | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | rastrelliera | [terrazza.js](../src/terrazza.js) | — | — | — |
+| terrazza | pelle | [pelli-panca.js](../src/pelli-panca.js) | — | — | — |
+| terrazza | sdraio | [sdraio.js](../src/sdraio.js) | — | — | — |
+| sdraio | telaio | [sdraio.js](../src/sdraio.js) | — | — | — |
+| sdraio | telo | [sdraio.js](../src/sdraio.js) | — | — | — |
+| regia-piatti | regiaPiatti | [regia-piatti.js](../src/regia-piatti.js) | — | — | — |
 | edile | cornice | [edile.js](../src/edile.js) | — | — | — |
 | edile | ghiaccioli | [edile.js](../src/edile.js) | — | — | — |
 | edile | coltre | [edile.js](../src/edile.js) | — | — | — |
@@ -668,6 +675,12 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
+| cancelli-nastro | cancelliNastro | [cancelli-nastro.js](../src/cancelli-nastro.js) | — | — | — |
+| vano-scale | anello | [vano-scale.js](../src/vano-scale.js) | — | — | — |
+| vano-scale | maniglia | [vano-scale.js](../src/vano-scale.js) | — | — | — |
+| vano-scale | fianco | [vano-scale.js](../src/vano-scale.js) | — | — | — |
+| vano-scale | pettine | [vano-scale.js](../src/vano-scale.js) | — | — | — |
+| vano-scale | vanoScale | [vano-scale.js](../src/vano-scale.js) | — | — | — |
 | stazione valle | Racines-Giovo | [stazioni.js](../src/stazioni.js) · [ponte-valle.js](../src/ponte-valle.js) · [biglietteria.js](../src/biglietteria.js) | 8 | 9 | [Tornelli e corridoio d’ingresso con piano in gomma. Il ponte è allineato alla biglietteria.](../prove/fogli/codex-cabinovia.jpg) |
 | stazione monte | Racines-Giovo | [stazioni.js](../src/stazioni.js) · [segno-racines.js](../src/segno-racines.js) | 8 | 9 | [Vetrata continua e tetto sopra il corridoio. Verificare riflessi e trasparenze sulla GPU del telefono.](../prove/fogli/codex-cabinovia.jpg) |
 | cabinovia | Racines-Giovo · 8 posti | [veicoli.js](../src/veicoli.js) | — | — | — |
@@ -810,6 +823,11 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
+| minuzie | aghi | [minuzie.js](../src/minuzie.js) | — | — | — |
+| minuzie | scorza | [minuzie.js](../src/minuzie.js) | — | — | — |
+| minuzie | scheggia | [minuzie.js](../src/minuzie.js) | — | — | — |
+| minuzie | sasso | [minuzie.js](../src/minuzie.js) | — | — | — |
+| sassolini | Sassolini | [sassolini.js](../src/sassolini.js) | — | — | — |
 | animale | cervo | [animali-specie.js](../src/animali-specie.js) · [cervo.dat](../public/animali/cervo.dat) · [animali-dettagli.js](../src/animali-dettagli.js) · [animali-profili.js](../src/animali-profili.js) | — | — | — |
 | animale | capriolo | [animali-specie.js](../src/animali-specie.js) · [capriolo.dat](../public/animali/capriolo.dat) · [animali-dettagli.js](../src/animali-dettagli.js) · [animali-profili.js](../src/animali-profili.js) | — | — | — |
 | animale | camoscio | [animali-specie.js](../src/animali-specie.js) · [camoscio.dat](../public/animali/camoscio.dat) · [animali-dettagli.js](../src/animali-dettagli.js) · [animali-profili.js](../src/animali-profili.js) | — | — | — |
@@ -1101,6 +1119,15 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | appoggio | mucchi | [appoggio.js](../src/appoggio.js) | — | — | — |
 | appoggio | scarpate | [appoggio.js](../src/appoggio.js) | — | — | — |
 | appoggio | vialetti | [appoggio.js](../src/appoggio.js) | — | — | — |
+| scala-mobile | gradiniMobili | [scala-mobile.js](../src/scala-mobile.js) | — | — | — |
+| scala-mobile | montaScale | [scala-mobile.js](../src/scala-mobile.js) | — | — | — |
+| varchi-skipass | lettore | [varchi-skipass.js](../src/varchi-skipass.js) | — | — | — |
+| varchi-skipass | antenna | [varchi-skipass.js](../src/varchi-skipass.js) | — | — | — |
+| varchi-skipass | varchiSeggiovia | [varchi-skipass.js](../src/varchi-skipass.js) | — | — | — |
+| varchi-skipass | varchiOvovia | [varchi-skipass.js](../src/varchi-skipass.js) | — | — | — |
+| varchi-skipass | finisciCassa | [varchi-skipass.js](../src/varchi-skipass.js) | — | — | — |
+| scale-rifugi | scalaRifugio | [scale-rifugi.js](../src/scale-rifugi.js) | — | — | — |
+| scale-rifugi | tuboPiegato | [scale-rifugi.js](../src/scale-rifugi.js) | — | — | — |
 | stazioni | carena | [stazioni.js](../src/stazioni.js) | — | — | — |
 | stazioni | lama | [stazioni.js](../src/stazioni.js) | — | — | — |
 | stazioni | imbarco | [stazioni.js](../src/stazioni.js) | — | — | — |
@@ -1285,6 +1312,9 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
+| sfuse | Chiazze | [sfuse.js](../src/sfuse.js) | — | — | — |
+| mobili | parti staccabili | [mobili.js](../src/mobili.js) | — | — | — |
+| urti | sci sganciato | [urti.js](../src/urti.js) | — | — | — |
 | mezzi | disco | [mezzi.js](../src/mezzi.js) | — | — | — |
 | mezzi | discoT | [mezzi.js](../src/mezzi.js) | — | — | — |
 | mezzi | fascio | [mezzi.js](../src/mezzi.js) | — | — | — |
