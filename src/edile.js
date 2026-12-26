@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import { scalaRifugio } from './scale-rifugi.js'
 import { slittaDiLegno } from './slitta-legno.js'
 import { piantato, lasciati } from './attrezzi-gente.js'
+import { cavallettoSci, appoggioCoppia } from './cavalletto-sci.js'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { caso, TAVOLE, STRATI, METRI, ritaglio } from './disegni-misure.js'
 
@@ -715,7 +716,14 @@ export function sciPiantati(C, M, x, z, quanti, passo = 0.4, seme = 1, y = -0.05
 }
 /** Rastrelliera di tronchi con gli sci appoggiati. */
 export function rastrelliera(C, M, x, z, L = 4, seme = 3, giro = 0) {
-  C.entro(x, 0, z, giro, () => C.in(2, () => { C.mobile('rastrelliera', { L }); for (const l of [-1, 1]) for (const s of [-1, 1]) C.piede(l * L / 2, s * 0.42, 0.06); for (const l of [-1, 1]) for (const s of [-1, 1]) C.tondo([l * L / 2, -0.2, s * 0.45], [l * L / 2, 1.05, s * 0.03], 0.06, M.vecchio, 6); C.tondo([-L / 2 - 0.25, 0.98, 0], [L / 2 + 0.25, 0.98, 0], 0.065, M.vecchio, 7); for (let u = -L / 2 + 0.25, k = 0; u < L / 2 - 0.2; u += 0.31, k++) { if (caso(k * 5 + seme) > 0.8) continue; C.sci(k + seme * 7, u, -0.04, 0.46, { indietro: 0.38, fianco: (caso(k * 7 + seme) - 0.5) * 0.08 }) } }))
+  C.entro(x, 0, z, giro, () => C.in(2, () => {
+    cavallettoSci(C, M, L, seme)
+    for (let u = -L / 2 + 0.25, k = 0; u < L / 2 - 0.2; u += 0.31, k++) {
+      if (caso(k * 5 + seme) > 0.8) continue
+      const n = k + seme * 7, [y, fondo, posa] = appoggioCoppia(lasciati(n).id)
+      C.sci(n, u, y, fondo, { ...posa, fianco: (caso(k * 7 + seme) - 0.5) * 0.08 })
+    }
+  }))
 }
 /** Bandiera sull'asta: il telo lo muove il vento nello shader (u va dall'asta alla punta). */
 export function bandiera(C, M, x, z, h = 7, colori = [M.bianco, M.rosso], y = 0) {
