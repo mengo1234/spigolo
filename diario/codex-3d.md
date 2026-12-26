@@ -2,7 +2,7 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Aggiornare le valutazioni in `diario/voti-3d.json`.
 
-**213 di 1304 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**213 di 1311 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Sono collegati 58 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
@@ -430,8 +430,15 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | consolle-festa | piatto | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Giradischi con solchi e contrappeso. Il disco ruota quando il DJ mette la musica.](../prove/fogli/codex-palco-festa.jpg) |
 | consolle-festa | diffusore | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Membrane profilate, griglia, maniglie, prese posteriori e piedini. Resta da controllare la risposta in controluce.](../prove/fogli/codex-palco-festa.jpg) |
 | terrazza | chitarraSci | [terrazza.js](../src/terrazza.js) | — | — | — |
-| terrazza | pavimento | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | rastrelliera | [terrazza.js](../src/terrazza.js) | — | — | — |
+| terrazza | pavimento | [pedana-festa.js](../src/pedana-festa.js) | — | — | — |
+| pedana-festa | asse | [pedana-festa.js](../src/pedana-festa.js) | — | — | — |
+| pedana-festa | bullone | [pedana-festa.js](../src/pedana-festa.js) | — | — | — |
+| pedana-festa | staffa | [pedana-festa.js](../src/pedana-festa.js) | — | — | — |
+| pedana-festa | chiodo | [pedana-festa.js](../src/pedana-festa.js) | — | — | — |
+| pedana-festa | ritiro | [pedana-festa.js](../src/pedana-festa.js) | — | — | — |
+| pedana-festa | neve | [pedana-festa.js](../src/pedana-festa.js) | — | — | — |
+| pedana-festa | fiancata | [pedana-festa.js](../src/pedana-festa.js) | — | — | — |
 | terrazza | banco | [banco-apres.js](../src/banco-apres.js) | — | — | — |
 | terrazza | bottiglia | [banco-apres.js](../src/banco-apres.js) | — | — | — |
 | terrazza | braciere | [braciere.js](../src/braciere.js) | — | — | — |
