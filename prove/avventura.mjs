@@ -44,6 +44,6 @@ const posto = async (nome, f, dist) => { const r = await p.evaluate(f, dist); aw
 await posto('a_stella', (d) => { const s = __s.S.R.extra.sorprese.stelle.find((s) => s.o.visible); return [s.x - s.tx * d, s.z - s.tz * d, Math.atan2(s.tx, -s.tz)] }, 6)
 await posto('a_pupazzo', (d) => { const s = __s.S.R.extra.sorprese.pupazzi[0]; return [s.x - s.tx * d, s.z - s.tz * d, Math.atan2(s.tx, -s.tz)] }, 5)
 await posto('a_yeti', (d) => { const s = __s.S.R.extra.sorprese.yeti; return [s.x - s.tx * d, s.z - s.tz * d, Math.atan2(s.tx, -s.tz)] }, 9)
-console.log('yeti', await stato(() => [__s.S.R.extra.sorprese.yeti.visto > 0, document.getElementById('avviso').textContent]))
+console.log('yeti', await stato(() => [__s.S.R.extra.giochi.yeti.tane.length, __s.S.R.extra.giochi.yeti.stato]))
 console.log('quadro ms', await stato(() => __s.scena.media.toFixed(1)), '| triangoli', await stato(() => __s.scena.r.info.render.triangles))
 await b.close()
