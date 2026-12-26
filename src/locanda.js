@@ -57,7 +57,7 @@ export class Locanda {
   /** Si entra. sveglio: ti hanno raccolto nella neve. */
   entra({ S, A, scena, io, posto, sveglio = false }) {
     if (this.attiva || !vivo.occupa('rifugio', 2)) return false
-    Object.assign(this, { attiva: true, S, A, scena, io, posto, sveglio, fase: 'entra', t: 0, giro: {}, sentito: {}, servito: 0, prossima: null }); this.gioco ??= new SuoniGioco(A.suono); this.zaino.lascia()
+    Object.assign(this, { attiva: true, S, A, scena, io, posto, sveglio, fase: 'entra', t: 0, visti: 0, giro: {}, sentito: {}, servito: 0, prossima: null }); this.gioco ??= new SuoniGioco(A.suono); this.zaino.lascia()
     this.spinta = 0; this.corpo.a = null; this.corpo.nome = null; this.corpo.posa('banco'); this.corpo.vai('banco', 0.01); this.k = 0; this.nero.classList.add('su'); S.d.caduta = null; S.d.trick = null; return true
   }
   metti() { // nel buio: davanti al banco, sci di fianco
@@ -65,7 +65,7 @@ export class Locanda {
     this.cartelli = togliBollini(this.mondo.scena); this.banco.sposta(posto); this.banco.fai('saluta'); this.k = 1; this.dita.inizia(); document.body.classList.add('inLocanda'); this.scelta.azzera()
     vivo.manda('rifugio', { nome: posto.nome, dentro: true })
   }
-  dici(testo) { this.A.voce.di(testo, { forza: true }) }
+  dici(testo) { this.banco.oste.parla(testo); this.A.voce.di(testo, { forza: true }) }
   saluto() {
     if (this.sveglio) return this.dici('Ti hanno trovato nella neve. Bevi, che ti scaldi')
     const n = (this.fiato.v.visite = (this.fiato.v.visite ?? 0) + 1), e = this.fiato.energia
@@ -107,7 +107,7 @@ export class Locanda {
     if (v.caro || v.pieno) { const b = this.giostra.children[this.i]; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); this.A.suono.nota(180, 0.18, 0.14); if (!this.sentito[v.pieno ? 'p' : 'c']) { this.sentito[v.pieno ? 'p' : 'c'] = 1; this.dici(v.pieno ? 'Lo zaino è pieno' : (this.io.monete ?? 0) < 14 ? 'Non ti bastano. Mi aiuti coi piatti?' : 'Non ti bastano le monete') } return }
     if (v.offerto) this.giro.offerto = true; if (v.prezzo) this.A.moneta(-v.prezzo); this.giro.preso = true; vivo.manda('acquisto', { id: v.id, prezzo: v.prezzo })
     this.gioco.cubo(); this.id = v.id; this.t = 0; this.colpi = 0; this.box.classList.add('tavola')
-    const p = this.pezzo(v.id); this.banco.G.add(p); p.scale.setScalar(1); riempi(p, 1); morsicato(p, 0); for (const f of p.userData.fette ?? []) f.visible = true; this.paga(v.prezzo); this.fase = 'serve'; this.corpo.vai('banco', 0.3); this.attesa = this.banco.oste.servi(p, v.id, v.tipo); if (v.tipo === 'zaino') this.fiato.metti(v.id)
+    const p = this.pezzo(v.id); this.banco.G.add(p); p.scale.setScalar(1); riempi(p, 1); morsicato(p, 0); for (const f of p.userData.fette ?? []) f.visible = true; this.paga(v.prezzo); this.fase = 'serve'; this.corpo.vai('banco', 0.3); this.attesa = this.banco.oste.servi(p, v.id, v.tipo, this.conto.n ? this.dita.soldi.slice(0, this.conto.n) : null); if (v.tipo === 'zaino') this.fiato.metti(v.id)
   }
   /** L'oste prepara; quando ha finito tocca a te. */
   serve(t) {
@@ -135,7 +135,8 @@ export class Locanda {
     this.t += dt; this.dita.passo(dt); const { S, posto, corpo } = this, d = S.d, t = this.t; d.trattieni = true; corpo.passo(dt)
     if (this.fase !== 'entra' && this.fase !== 'esce' && Math.hypot(d.x - posto.tu[0], d.z - posto.tu[1]) > 6) return this.sgombra() // portato via dalla cartina
     this.pila?.passo(dt, this.mondo.altezza.bind(this.mondo), this.V?.a ?? 0)
-    if (this.fase === 'entra') { if (t > 0.34 && !this.k) this.metti(); if (t > 0.5) this.nero.classList.remove('su'); if (t > 0.7 && !this.sentito.s) { this.sentito.s = 1; this.saluto() } if (t > 1.35) this.apri() }
+    if (this.fase === 'entra') { if (t > 0.34 && !this.k) this.metti(); // il nero si apre quando chi serve è già lì, vestita e con le mani sue (al massimo due secondi e mezzo in più)
+      if (t > 0.5 && !this.visti && (this.banco.oste.vicino || t > 3)) { this.visti = t; this.nero.classList.remove('su'); this.banco.fai('saluta') } const v = this.visti ? t - this.visti : 0; if (v > 0.2 && !this.sentito.s) { this.sentito.s = 1; this.saluto() } if (v > 0.85) this.apri() }
     else if (this.fase === 'menu') { if (m?.leva) this.leva(m.sterzo ?? 0, dt); const q = this.scelta.passo(m, dt); this.bSi.style.setProperty('--k', q.verso > 0 ? q.k.toFixed(2) : 0); this.bNo.style.setProperty('--k', q.verso < 0 ? q.k.toFixed(2) : 0) }
     else if (this.fase === 'serve') this.serve(t)
     else if (this.fase === 'tavola') this.tavola(t)
@@ -151,7 +152,6 @@ export class Locanda {
     const C = this.conto, D = this.dita; if (!C?.n) return; const s = D.soldi, una = (n, q, f) => { if (t >= q && C.fatto < n) { C.fatto = n; f() } }, giu = (k) => [0.31 - 0.027 * k, PIANO + 0.0002, 0.13 + 0.018 * (k % 2)]
     una(1, 0.02, () => { s[0].visible = true; D.stringe(1, s[0], 'gettone'); D.posa(1, (M) => M.compose(V1.set(...giu(0)).add(SU.set(0, 0.0015, 0)), GIRATO, UNO), 10) })
     una(2, 0.62, () => { D.lascia(1); s.forEach((g, i) => { if (i < C.n) { g.visible = true; g.position.set(...giu(i)); g.rotation.set(0, i * 1.3, 0) } }); this.gioco.graffio?.(); this.A.suono.nota(2600, 0.07, 0.04); D.riposo(1) })
-    una(3, 1.9, () => { for (const g of s) g.visible = false })
   }
 
   /** Bere e mangiare: il bicchiere va dal banco alla mano, in alto per il brindisi, alle labbra, e si svuota; il cibo cala a ogni morso. */
