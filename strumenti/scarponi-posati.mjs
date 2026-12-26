@@ -4,23 +4,39 @@ import * as THREE from 'three'
 import { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.js'
 import { strict as assert } from 'node:assert'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { COSA } from '../src/attrezzi-forme.js'
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
+import { COSA, Officina } from '../src/attrezzi-forme.js'
 import { geometriaSci, DA_SCI, SUOLA_SCI, specchio } from '../src/scarponi.js'
 
+// Sui piccoli distanziali fissi si perdono gli smussi da meno di 1 mm
+// quando si quantizza. Li costruiamo già compatti, preservando la corsa
+// della leva e lasciando a Meshopt il profilo della pelle e del guscio.
+class Posato extends Officina {
+  densita = .49
+  scatola(w,h,d,c,t,x,y,z,rx,ry,rz,r) {
+    if (Math.min(w,h,d)>=.006 || this.muovi) return super.scatola(w,h,d,c,t,x,y,z,rx,ry,rz,r)
+    const g=mergeVertices(new THREE.BoxGeometry(w,h,d).deleteAttribute('uv').deleteAttribute('normal'))
+    g.computeVertexNormals()
+    return this.metti(g,c,t,x,y,z,rx,ry,rz)
+  }
+}
 DA_SCI.posato = { ...DA_SCI['s-cresta'], guscio: 0xe9e6dc, gambale: 0xf0ede5, acceso: 0xcf2129, leva: 0xc02327 }
-const destro = geometriaSci('posato', 1, 1)
+const destro = geometriaSci('posato', 1, 1, new Posato(1))
 const { position, normal, color, strato } = destro.attributes
 const col = new THREE.Color()
 const ghetta = i => strato.getX(i) === COSA.stoffa && col.fromBufferAttribute(color, i).getHex() === 0x1b1f25
-const indici = destro.index.array.filter(i => !ghetta(i))
+const indici = destro.index.array.subarray(0,destro.userData.senzaGhetta)
+assert(indici.every(i=>!ghetta(i)))
 assert.equal(destro.index.count - indici.length, 480 * 3, 'Verificare il taglio della ghetta del pantalone')
 
 // Come per le macchine, riduciamo le facce senza sacrificare scritte, ganci o punti di contatto.
 await MeshoptSimplifier.ready
 const fermi = Uint8Array.from({ length: position.count }, (_, i) =>
-  +(strato.getX(i) === COSA.stampa || destro.morphAttributes.position[0].getX(i) !== 0 || position.getY(i) <= SUOLA_SCI + .00001))
+  +(strato.getX(i) === COSA.stampa || strato.getX(i) === COSA.laccio ||
+    (strato.getX(i) === COSA.metallo && Math.abs(position.getX(i)) > .060 && Math.abs(position.getY(i) - .185) < .03) ||
+    destro.morphAttributes.position[0].getX(i) !== 0 || position.getY(i) <= SUOLA_SCI + .00001))
 const [I, errore] = MeshoptSimplifier.simplifyWithAttributes(indici, position.array, 3,
-  normal.array, 3, [.02, .02, .02], fermi, 7050 * 3, .003, ['ErrorAbsolute'])
+  normal.array, 3, [.02, .02, .02], fermi, 6880 * 3, .003, ['ErrorAbsolute'])
 const [nuovo, n] = MeshoptSimplifier.compactMesh(I)
 assert(I.length * 2 <= 15000 * 3 && errore < .001)
 

@@ -185,7 +185,7 @@ function sfoltita(g, passo, stacca = 0) {
 /** Un paio di scarponi in piedi, uno accanto all'altro, punta verso +z. */
 export function geometriaPaio(id, livello = 'medio') {
   const k = `paio,${id},${livello}`; if (FATTE.has(k)) return FATTE.get(k); const l = { vicino: 0, medio: 1 }[livello] ?? 2
-  const p = [1, -1].map((s) => { const g = pulita(geometriaScarpone(id, s, l)), T = g.attributes.strato, I = [], J = g.index.array ?? g.index; for (let i = 0; i < J.length; i += 3) if (T.getX(J[i]) !== COSA.stampa) I.push(J[i], J[i + 1], J[i + 2]); g.setIndex(I); return spostata(g, M(-s * 0.075, 0, 0, 0, Math.PI - s * 0.09)) }) // la scritta sta su un foglio suo: qui si salta
+  const p = [1, -1].map((s) => { const g = pulita(geometriaScarpone(id, s, l, false)), T = g.attributes.strato, I = [], J = g.index.array ?? g.index; for (let i = 0; i < J.length; i += 3) if (T.getX(J[i]) !== COSA.stampa) I.push(J[i], J[i + 1], J[i + 2]); g.setIndex(I); return spostata(g, M(-s * 0.075, 0, 0, 0, Math.PI - s * 0.09)) }) // la scritta sta su un foglio suo: qui si salta
   const g = l ? sfoltita(unite(p), l > 1 ? 0.017 : 0.0115, l > 1 ? 0.014 : 0) : unite(p); FATTE.set(k, g); return g
 }
 export const scarponi = (id, livello) => maglia(geometriaPaio(id, livello))
