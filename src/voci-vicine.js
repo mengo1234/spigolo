@@ -82,8 +82,7 @@ export class VociVicine {
   // Un fumetto vive solo per pochi secondi. Se la voce arriva tardi si
   // scarta, altrimenti il passante parlerebbe quando è già lontano.
   fumetto(p, testo) {
-    const agente = !!p.preso
-    if (!agente && p.giu > 0) return
+    const agente = !!p.preso || p.ruolo === 'pattuglia'
     const ruolo = agente ? 'agente' : p.ruolo === 'festa' ? 'festa' :
       p.bimbo || p.ruolo === 'allievo' ? 'scuola' : p.ruolo === 'maestro' ? 'istruttore' : p.stoffa?.donna ? 'pista-F' : 'pista-M'
     const chiave = ruolo + '/' + testo
@@ -117,7 +116,7 @@ export class VociVicine {
       const { p, fonte, filtro, stereo, r, fumetto, agente } = this.inVoce
       const q = proiezione(p, S.d, camera)
       if (this.inVoce.scambio && !disponibile(p,this.inVoce.gruppo)) return this.ferma()
-      if (q.r >= 30 || (fumetto ? !parla(p) || agente !== !!p.preso : !libero(p)) || p.vivo === false) return this.ferma()
+      if (q.r >= 30 || (fumetto ? !parla(p) || agente !== (!!p.preso || p.ruolo === 'pattuglia') : !libero(p)) || p.vivo === false) return this.ferma()
       const t = c.currentTime
       stereo.pan?.setTargetAtTime(q.pan, t, .045)
       filtro.frequency.setTargetAtTime(q.taglio, t, .08)
@@ -131,7 +130,7 @@ export class VociVicine {
       const avviso = this.avviso
       const {p, testo, taglio, ruolo, agente, scade} = avviso
       this.avviso = null
-      if (c.currentTime > scade || p.vivo === false || !parla(p) || distanza(p,S.d) >= 26 || agente !== !!p.preso) return
+      if (c.currentTime > scade || p.vivo === false || !parla(p) || distanza(p,S.d) >= 26 || agente !== (!!p.preso || p.ruolo === 'pattuglia')) return
       if (!this.banca.pronte.has(taglio[0])) {
         this.avviso = avviso
         if (!avviso.attesa) {

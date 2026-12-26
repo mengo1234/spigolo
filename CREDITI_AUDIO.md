@@ -216,6 +216,12 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | neve26-trama-2.ogg, neve26-trama-2.m4a | Supertone, Supertonic 3 M3, M4 | Open RAIL-M | Dialoghi trama |
 | neve26-trama-3.ogg, neve26-trama-3.m4a | Supertone, Supertonic 3 M2, M3, M4, M5 | Open RAIL-M | Dialoghi trama |
 | neve26-trama-4.ogg, neve26-trama-4.m4a | Supertone, Supertonic 3 F5, M5 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-5.ogg, neve26-trama-5.m4a | Supertone, Supertonic 3 F5, M2, M3, M5 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-6.ogg, neve26-trama-6.m4a | Supertone, Supertonic 3 F3, F5, M2, M3, M4 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-7.ogg, neve26-trama-7.m4a | Supertone, Supertonic 3 F3, M1, M4 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-8.ogg, neve26-trama-8.m4a | Supertone, Supertonic 3 M1, M3, M5 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-9.ogg, neve26-trama-9.m4a | Supertone, Supertonic 3 F5, M2, M3 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-10.ogg, neve26-trama-10.m4a | Supertone, Supertonic 3 F5, M2, M3 | Open RAIL-M | Dialoghi trama |
 
 Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
 
