@@ -73,7 +73,7 @@ export class CorpoAttore {
   /** Le feste possono spegnersi e rinascere: la riga resta mia. */
   casaMia(mondo) { const C = mondo.persone; if (!C || C === this.casa) return; this.casa = C; const i = C.righe.indexOf(this.riga); if (i >= 0) C.righe.splice(i, 1); for (const m of this.maglie) { m.material = C.mat.m; m.customDepthMaterial = C.mat.d } this.tingi(this.a.abito ?? {}) }
   /** Prende in mano una cosa vera (cose-attori.js), o la lascia. Torna falso se è una di quelle che si appendono ancora al vecchio guanto. */
-  prendi(nome) { if (this.cosa) { this.cosa.removeFromParent(); this.cosa = null } this.nomeCosa = tenuta(nome) ? nome : null; if (!this.nomeCosa) return false; this.cosa = cosaVera(nome); this.g.add(this.cosa); this.entra = 0; return true }
+  prendi(nome) { if (this.cosa) { this.cosa.gruppo.removeFromParent(); this.cosa.libera?.(); this.cosa = null } this.nomeCosa = tenuta(nome) ? nome : null; if (!this.nomeCosa) return false; this.cosa = cosaVera(nome); this.g.add(this.cosa.gruppo); this.entra = 0; return true }
   /** Quando la mano gira, gira anche l'avambraccio: la rotazione non sta tutta nel polso, se no il guanto buca il polsino. */
   torci(l) {
     const P = this.P, q = P.q, r = P.r, a = K.INDICE[l + '_Forearm'], h = K.INDICE[l + '_Hand'], f = a * 4, m = h * 4; X.set(r[h * 3] - r[a * 3], r[h * 3 + 1] - r[a * 3 + 1], r[h * 3 + 2] - r[a * 3 + 2]).normalize()
@@ -91,9 +91,9 @@ export class CorpoAttore {
     const k = P.scala, r = P.r, h = I.Pelvis * 3; P.bx = -A.W0.x / k - r[h]; P.by = A.W0.y / k - r[h + 1]; P.bz = -A.W0.z / k - r[h + 2]; P.avanti()
     const G = DITA[this.a.nome], ke = 1 - Math.exp(-dt * 12), s = this.a.s, tieni = C.bastoni === 'mano' && C.fa !== 'seduto'
     const tiene = this.nomeCosa && !tieni && C.fa !== 'caduto', M2 = tiene ? impugna(P, I, this.nomeCosa, C.gesto, this.a.t, this.entra = Math.min(1, (this.entra ?? 0) + dt / 0.18)) : null
-    if (this.cosa) this.cosa.visible = !!tiene
+    if (this.cosa) this.cosa.gruppo.visible = !!tiene
     for (const [i, l] of ['L', 'R'].entries()) {
-      const cosa = M2?.[i]; if (cosa) { const f = this.f[i], { d, n } = cosa; P.palmo(l, d.x, d.y, d.z, n.x, n.y, n.z, this.entra); this.torci(l); f.chiuse += (cosa.chiuse - f.chiuse) * ke; f.pollice += (cosa.pollice - f.pollice) * ke; f.indice = f.chiuse; P.dita(l, f.chiuse, f.pollice); continue }
+      const cosa = M2?.[i]; if (cosa) { const { d, n } = cosa; P.palmo(l, d.x, d.y, d.z, n.x, n.y, n.z, this.entra); this.torci(l); for (let j = 0; j < 21; j++) GRADI[j] = cosa.dita[j] * this.entra; P.presa(l, GRADI); continue }
       const D1 = i ? 0 : 1, m = tieni ? PRESA : i && C.cosa ? PRESA : (G?.[D1] ?? (C.fa === 'caduto' ? APERTA : MOLLE)), f = this.f[i]; for (const n in f) f[n] += ((n === 'indice' ? m.indice ?? m.chiuse : m[n] ?? 0) - f[n]) * ke
       // il palmo: attorno al bastone, o verso il corpo quando il braccio pende, o in avanti quando la mano sale
       const b = A.braccia[i]; F.copy(b.polso).sub(b.gomito).normalize().set(-F.x, F.y, -F.z)
@@ -104,9 +104,9 @@ export class CorpoAttore {
       if (w > 0.01) { N.copy(this.n[i]).addScaledVector(F, -this.n[i].dot(F)).normalize(); X.lerp(N, w).normalize(); const a = this.e[i] * w * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); N.copy(X); X.multiplyScalar(c).addScaledVector(F, s); F.multiplyScalar(c).addScaledVector(N, -s) }
       P.palmo(l, F.x, F.y, F.z, X.x, X.y, X.z); this.torci(l); P.dita(l, f.chiuse, f.pollice, f.sparse); if (f.indice < f.chiuse - 0.02) for (const e of P.M[l].f) if (e.k === 1) { const v = f.indice * (e.g === 0 ? 64 : e.g === 1 ? 84 : 50) * Math.PI / 360, z = Math.sin(v); q[e.i * 4] = e.asse[0] * z; q[e.i * 4 + 1] = e.asse[1] * z; q[e.i * 4 + 2] = e.asse[2] * z; q[e.i * 4 + 3] = Math.cos(v) }
     }
-    P.avanti(); if (tiene) appendi(P, I, this.nomeCosa, this.cosa); P.scrivi(this.riga)
+    P.avanti(); if (tiene) appendi(P, I, this.nomeCosa, this.cosa, dt); P.scrivi(this.riga)
     const vuole = lontano < (this.L ? 6.5 : 7.5) ? 0 : 1; if (vuole !== this.L && this.mix >= 1) { this.L = vuole; this.mix = 0 } this.mix = Math.min(1, this.mix + dt / 0.28)
     const o = this.riga * K.RIGA + LIV, B = K.datiOssa; B[o] = this.L; B[o + 1] = 1 - this.L; B[o + 2] = this.mix; B[o + 3] = 1; this.maglie.forEach((m, l) => { m.visible = l === this.L || this.mix < 1 })
   }
 }
-const T = [0, 0, 0, 1], R = [], F = V(), N = V(), X = V(), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion()
+const GRADI = new Float32Array(21), T = [0, 0, 0, 1], R = [], F = V(), N = V(), X = V(), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion()

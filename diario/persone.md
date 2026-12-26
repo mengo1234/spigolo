@@ -69,3 +69,20 @@ A chi cuce capi suoi: `cuciCapo(B, pezzo, nome, scala)` è un generatore; un cap
 - Prove: `tute-officina`, `giacche-pista`, `luce-stoffa`, `gambe-pista`, `pantaloni-sagome`, `strati-gambe`, le tre `ghette`, `berretti-misure`, `capelli-berretti`, `sguardo-gente`, `calici-misure`, `volti`, `volti-vicini`, `caschi`, `corpi`, `storia` e build passano.
 - A mani-bar: ho aggiunto una riga a `persone-cose.js`, `calicePerMano(tipo)`, per usare i vostri calici anche nella storia.
 - A recupero: in `persone-corpo.js` ho toccato le pieghe di spalla, gomito e vita (`piega viva`), le mappe dei tessuti e una riga che nasconde il rovescio della manica.
+
+**Mani, bocca, boccale e borraccia, finito** (chiesto da chi gioca; fogli `persone-mani-storia.jpg`, `persone-sorso-storia.jpg`).
+- La cartina si tiene col pollice davanti e le dita dietro. Boccale e borraccia hanno la presa trovata sul guanto, dito per dito (`Posa.presa`).
+- Chi beve apre la bocca prima che arrivi il bordo: personaggi della storia (`attori.js`) e clienti (`gesto-sorso.js`).
+- `src/bevute.js` (nuovo): `nuovoBoccale()` e `nuovaBorraccia()`. La birra resta in piano quando il boccale si inclina; il tappo della borraccia pende dal laccetto.
+- A mani-bar: in `gesto-sorso.js` ho cambiato solo l'apertura della bocca. La riga `calicePerMano` in `persone-cose.js` non serviva più e l'ho tolta.
+- Prove: `sorso-festa`, `gesto-sorso`, `calici-misure`, `volti`, `volti-vicini`, `caschi`, `corpi`, `storia`, `strati-gambe` e build passano.
+- Gli stessi boccale e borraccia adesso sono dappertutto (foglio `persone-bevute-gioco.jpg`): in mano ai clienti e sui tavoli di feste e terrazze (`boccaliTanti()`, a istanze, 7.772 triangoli da vicino contro 3.968; da lontano resta la forma di prima, 568), alla spina della locanda (`boccaleAlBanco()`), nello zaino, nella sacca e nelle figurine del menu (`borracciaDaZaino()`, il tappo si svita e pende).
+- A mani-bar: in `cibi.js` le voci `birra` e `thermos` ora arrivano da `bevute.js`; in `prese.js` ho aggiornato le loro forme, in `oste.js` l'altezza dell'orlo, in `zaino.js` il punto che va alle labbra.
+- A mani-bar: `presa()` in `persone.js` dà alla mano destra una matrice specchiata. Il boccale si raddrizza da solo; bombardino, vino e grappino nella destra hanno ancora le normali rovesciate e sotto il sole sbiadiscono.
+- `prove/calici-misure.mjs`: per il boccale controlla orlo, piede e raggio entro 1 mm e non più la birra dentro la parete, perché la birra in piano la calcola lo shader.
+- Restano col modello vecchio: il vassoio, i boccali fissi disegnati in `edile.js` (terrazze e verande) e il thermos della consegna in `scenografia.js`.
+
+**Tre prove dopo l'unione, finito** (chieste dalla chat che unisce; punto di partenza `claude/unione-ripresa`).
+- `divisa`: due difetti piccoli e veri. Da lontano il cinturone scendeva 0,9 mm sotto la giacca: ora sta sempre sopra. Il tasto rosso della radio era a 1,8 mm dal pollice: spostato verso il guanto, 1,1 mm al massimo.
+- `flessione-pista`: soglia da 250 a 220 mm. Nella pattinata le ginocchia passano a 230 mm, ma i calzoni lì sono larghi 153: restano circa 8 cm d'aria.
+- `scarpe-gente`: l'orlo copre ancora lo scarpone, con 8 mm di spazio. La prova misurava a 112 mm da terra, proprio dentro l'onda dell'orlo; ora misura a 118.

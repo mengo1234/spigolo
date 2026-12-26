@@ -10,6 +10,7 @@ import { pallaPigiata } from './palle-neve.js'
 import { compilaPrima } from './ombre.js'
 import { verso } from './comparse.js'
 import { CorpoAttore } from './corpo-attore.js'
+import { sorso } from './cose-attori.js'
 
 const G = 180 / Math.PI, limita = (x, a, b) => Math.min(b, Math.max(a, x)), liscio = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, onda = (t, f) => 0.5 + 0.5 * Math.sin(t * f)
 const caso = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
@@ -133,8 +134,9 @@ export class Attore {
     if (parla) { const T = C.detto, audio = labbra(T), fase = audio?.fase ?? T.t / (T.dura - 0.35), testo = audio?.pronunciato ?? T.testo, i = Math.min(testo.length - 1, fase * testo.length | 0), q = BOCCHE[testo[i]?.toLowerCase()] ?? CHIUSA, forte = 0.85 + 0.5 * U.rabbia; W[M.apri] = (audio ? (0.32 + q[0] * 0.65) * audio.apertura : q[0]) * forte; W[M.stretta] = q[1] * 0.85 * (audio?.apertura ?? 1); W[M.sorriso] = q[2] * 0.5 }
     if (C.gesto?.nome === 'ride') { W[M.apri] = 0.35 + 0.15 * Math.sin(this.t * 17); W[M.sorriso] = 1 }
     W[M.sorriso] += U.sorriso * 0.85; W[M.broncio] = Math.max(U.triste * 0.9, U.rabbia * 0.75) * (parla ? 0.5 : 1); W[M.rabbia] = U.rabbia; W[M.sopracciglia] = U.stupore + U.triste * 0.35 + (parla ? 0.35 * Math.max(0, Math.sin(this.t * 2.3)) : 0); W[M.apri] += U.stupore * (parla ? 0 : 0.3)
+    { const q = sorso(C.gesto); if (q.apre) { W[M.apri] = Math.max(W[M.apri] * (1 - q.apre), q.apre * (0.44 + 0.07 * q.inclina * Math.sin(this.t * 7))); W[M.stretta] = Math.max(W[M.stretta], 0.42 * q.apre); W[M.sorriso] *= 1 - 0.8 * q.apre; W[M.broncio] *= 1 - q.apre } } // chi beve apre la bocca prima che arrivi il bordo e la chiude quando se ne va
     this.batte -= dt; if (this.batte < -0.13) this.batte = 1.4 + caso(this.t) * 3.6
-    W[M.palpebre] = Math.max(this.batte < 0 ? 1 : 0, (C.ubriaco ? 0.55 : 0) + U.sorriso * 0.14 + U.rabbia * 0.12 + U.triste * 0.12 - this.occhi.y * 0.28)
+    W[M.palpebre] = Math.max(0.34 * sorso(C.gesto).inclina, this.batte < 0 ? 1 : 0, (C.ubriaco ? 0.55 : 0) + U.sorriso * 0.14 + U.rabbia * 0.12 + U.triste * 0.12 - this.occhi.y * 0.28)
     const kb = 1 - Math.exp(-dt * 26), ke = 1 - Math.exp(-dt * 7)
     for (let i = 0; i < 7; i++) v[i] += (W[i] - v[i]) * (i < 2 ? kb : i === M.palpebre ? 1 - Math.exp(-dt * 34) : ke)
     v[M.guardaX] = -this.occhi.x; v[M.guardaY] = this.occhi.y
