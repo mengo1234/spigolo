@@ -193,6 +193,7 @@ export class Aperto {
       fai(r.p[0], r.p[1], Math.max(r.raggio ?? 0, Math.min(17, Math.max(11, libero - 4))), 15)
     }
     livella(this)
+    for (const i of this.impianti) for (const { D, x, z } of i.annessi) if (D.tipo === 'partenza') fai(...this.accanto(i, 'valle', D.x + 33, D.z + 26), 3.4, 7, this.grezza(x, z) + 0.66) // il greto non deve salire sulla rampa del ponte (ponte-valle.js)
     const b = this.impianti.find((i) => i.nome === 'Blosegg'); if (b) fai(...this.accanto(b, 'valle', 0, 0.8), 9.6, 5, this.grezza(...this.accanto(b, 'valle', -11, -4))) // il terrazzino di Blosegg: alla quota del parcheggio, sopra la strada
     for (const i of this.impianti) this.corsia(i)
   }

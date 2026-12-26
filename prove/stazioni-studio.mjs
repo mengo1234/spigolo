@@ -14,6 +14,8 @@ const scene = {
   casse: ['ingresso', [32.9, 1.92, 15.4], [32, 2.45, 6.2], 54],
   scala: ['ingresso', [25.8, 1.84, 13.6], [25.7, 2.25, 6.7], 63],
   valle: ['ingresso', [5, 13, 61], [0, 3.1, 0], 51],
+  vetrine: ['ingresso', [-22, 2.2, 18.2], [-11, 2.6, 8], 60],
+  torrente: ['ingresso', [-2, 2.3, 15.5], [-16, 1.2, 21], 62],
   imbarco: ['valle', [-9, 1.8, 12], [-2.5, 1.6, 3], 61],
   monte: ['monte', [0, 1.58, 26], [1.2, 2, 17.8], 54],
   lato: ['monte', [18, 1.7, 19], [9.72, 2, 7], 57],
@@ -109,6 +111,7 @@ try {
     const { Impianti } = await import('/src/impianti.js')
     const { Quartiere } = await import('/src/quartiere.js')
     const { finito } = await import('/src/fabbrica.js')
+    const { metti, LIVELLI } = await import('/src/qualita.js'); if (LIVELLI[livello]) metti(livello)
     const { folla } = await import('/src/folla.js')
     const { apriOfficina } = await import('/src/officina.js')
     const { materiaGente } = await import('/src/attrezzi-gente.js')
@@ -129,7 +132,11 @@ try {
     sole.shadow.mapSize.set(2048, 2048)
     sole.shadow.normalBias = .018
     sole.shadow.bias = -.00012
-    scena.add(sole, sole.target, new T.HemisphereLight(0xe4efff, 0xdbe6ff, 1.6))
+    // Il cielo del gioco in piccolo: azzurro in alto, chiaro all'orizzonte, monti scuri, neve abbagliante sotto. Senza, metallo e vetro non hanno niente da riflettere.
+    const volta = new T.Mesh(new T.SphereGeometry(50, 48, 32), new T.ShaderMaterial({ side: T.BackSide, vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: 'varying vec3 d; void main(){ vec3 v=normalize(d); float a=atan(v.z,v.x), m=.10+.07*sin(a*3.+1.)+.045*sin(a*7.+2.)+.02*sin(a*17.); vec3 c=mix(vec3(.62,.80,1.05),vec3(.13,.29,.62),pow(max(v.y,0.),.55)); if(v.y<m) c=mix(vec3(.80,.86,.96),vec3(.20,.24,.27),step(.5,fract(a*2.3+v.y*3.))*.8); if(v.y<0.) c=vec3(.95,.98,1.05); c+=vec3(1.,.93,.8)*(pow(max(dot(v,normalize(vec3(.45,.62,.55))),0.),900.)*60.); gl_FragColor=vec4(c,1.); }' }))
+    const cielo = new T.Scene(); cielo.add(volta); scena.environment = new T.PMREMGenerator(r).fromScene(cielo, .01).texture; scena.environmentIntensity = .62
+    scena.add(sole, sole.target, new T.HemisphereLight(0xe4efff, 0xdbe6ff, .35))
 
     // Esegue le stesse correzioni di quota di Aperto.costruisci, senza istanziare il mondo.
     const impianti = M.impianti.map(d => {

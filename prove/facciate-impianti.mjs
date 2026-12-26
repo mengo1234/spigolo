@@ -54,7 +54,7 @@ function vetro(colpi, distanza) {
   assert.ok(!colpi.some(q => q.distance < distanza + 0.1 && !q.object.material.transparent), 'nessuna parete dietro il vetro')
 }
 const calice = stazione({ nome: 'Malga Calice', posti: 4 }, 'valle')
-const colpisci = misura(calice, 'Malga Calice', 91000)
+const colpisci = misura(calice, 'Malga Calice', 99500) // +9% del 26 dicembre: funivieri al banco, porte a telaio, ruote a venti lati
 for (const s of [-1, 1]) {
   const tiro = (z, y) => colpisci(s * 8, y, z, -s)
   for (const z of [-6, -4.6, -3.2]) for (const y of [1.92, 2.6]) vetro(tiro(z, y), 2.524)

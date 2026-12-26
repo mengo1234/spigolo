@@ -49,7 +49,7 @@ export const MASSI = {
     if (this.grete) return this.grete; const G = (this.grete = new Map())
     for (const r of this.D.J.torrenti) for (let i = 0; i + 1 < r.length; i++) {
       const [ax, az, aw] = r[i], [bx, bz, bw] = r[i + 1], L = Math.hypot(bx - ax, bz - az) || 1, n = Math.ceil(L / 1.3)
-      for (let k = 0; k < n; k++) { const t = k / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t, c = Math.floor(z / 80) * 4096 + Math.floor(x / 80); let g = G.get(c); if (!g) G.set(c, (g = [])); g.push([x, z, aw + (bw - aw) * t, -(bz - az) / L, (bx - ax) / L]) }
+      for (let k = 0; k < n; k++) { const t = k / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t, c = Math.floor(z / 80) * 4096 + Math.floor(x / 80); if (this.inStazione?.(x, z)) continue; let g = G.get(c); if (!g) G.set(c, (g = [])); g.push([x, z, aw + (bw - aw) * t, -(bz - az) / L, (bx - ax) / L]) }
     }
     return G
   },
