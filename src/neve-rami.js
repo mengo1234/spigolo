@@ -53,14 +53,14 @@ export class CaricoRami {
   /** Dallo spicchio k all'altezza t si stacca una parte (0..1) di quello che c'era. */
   scarica(s, t, k, parte, spinta = 0, dx = 0, dz = 0) {
     const i = t * SPICCHI + k, prima = s.q[i], via = prima * Math.min(1, parte); if (via < 0.004) return 0; const passo0 = Math.round((1 - prima) * 7); s.q[i] = prima - via; if (Math.round((1 - s.q[i]) * 7) !== passo0) s.cambiato = true
-    s.avanza = (s.avanza ?? 0) + via; this.cade(s, t, k, via, spinta, dx, dz); return via
+    this.ultimo = this.t; this.cade(s, t, k, via, spinta, dx, dz); return via
   }
   cade(s, t, k, via, spinta, dx, dz) {
     const F = this.fx, sp = this.B.M.spruzzi, u0 = ALTEZZE[t], g = s.giro, picc = s.h < PIEGHEVOLE, R0 = picc ? 0.33 : s.tipo === 3 ? 0.12 : s.tipo === 4 ? 0.26 : 0.215, nudo = s.tipo === 3 ? 0.35 : 1
     const dove = (f) => { const a = ((k + Math.random()) / SPICCHI) * 6.2832 - g, u = u0 + tra(-0.13, 0.13), r = Math.max(0.15, R0 * (1 - u) * s.h * f); return [s.x + Math.cos(a) * r, s.y + 0.2 + s.h * u, s.z + Math.sin(a) * r, Math.cos(a), Math.sin(a)] }
     const massa = via * s.h * (1 - 0.55 * u0) * nudo // quanta neve, in numero di blocchi
-    if (F?.zolle) for (let n = Math.floor(massa * 0.9 * this.peso + Math.random()); n > 0; n--) { const [x, y, z, c, w] = dove(tra(0.35, 1)), r = (picc ? tra(0.025, 0.07) : tra(0.05, 0.12) + 0.13 * Math.random() ** 4 * Math.min(1, via * 2)); F.zolle.lancia(x, y, z, dx * spinta * 0.25 + c * tra(0, 0.7), tra(-0.6, 0.3), dz * spinta * 0.25 + w * tra(0, 0.7), r, 16) }
-    if (sp) for (let n = Math.floor((massa * 5 + (via > 0.04 ? 3 : 0)) * this.peso + Math.random()); n > 0; n--) { const [x, y, z, c, w] = dove(tra(0.4, 1.1)), nube = Math.random() < 0.32; sp.lancia(x, y, z, dx * spinta * 0.3 + c * 0.5, tra(-1.1, 0.1), dz * spinta * 0.3 + w * 0.5, nube ? tra(0.12, 0.34) * (0.6 + via) : tra(0.02, 0.055), nube ? 1 : 0, s.y + 0.25, 0.9, nube ? 0.6 : 0.8) }
+    if (F?.zolle) for (let n = Math.floor(massa * 0.62 * this.peso + Math.random()); n > 0; n--) { const [x, y, z, c, w] = dove(tra(0.6, 1.2)), r = (picc ? tra(0.03, 0.09) : tra(0.06, 0.14) + 0.24 * Math.random() ** 3 * Math.min(1, via * 2)) /* zolle e, ogni tanto, una lastra intera */; F.zolle.lancia(x, y, z, dx * spinta * 0.25 + c * tra(0, 0.7), tra(-0.6, 0.3), dz * spinta * 0.25 + w * tra(0, 0.7), r, 16) }
+    if (sp) for (let n = Math.floor((massa * 7 + (via > 0.04 ? 3 : 0)) * this.peso + Math.random()); n > 0; n--) { const [x, y, z, c, w] = dove(tra(0.65, 1.3)), nube = Math.random() < 0.32; sp.lancia(x, y, z, dx * spinta * 0.3 + c * 0.5, tra(-1.1, 0.1), dz * spinta * 0.3 + w * 0.5, nube ? tra(0.16, 0.44) * (0.6 + (picc ? 0.4 : 1.2) * via) : tra(0.02, 0.055), nube ? 1 : 0, s.y + 0.25, 0.9, nube ? 0.6 : 0.8) }
     if (t > 0 && via > 0.12) this.coda.push({ quando: this.t + 0.22 + 0.12 * Math.sqrt(s.h * 0.3), s, f: () => { this.scarica(s, t - 1, k, via * 0.42) } }) // quello che cade da sopra trascina i rami sotto
   }
   /**
@@ -88,6 +88,9 @@ export class CaricoRami {
   /** L'albero che sta in (x, z), se è fra i vicini. */
   trova(x, z, max = 0.6) { const [b, n] = this.B.vicini; for (let i = 0; i < n; i++) { const o = i * PASSO; if (b[o + 16] <= this.TIPI && Math.abs(b[o + 17] - x) < max && Math.abs(b[o + 18] - z) < max) return this.scheda(o) } return null }
 
+  /** Uno scoppio: gli alberelli vicini si piegano o si spezzano, i grandi si scaricano. */
+  vampata(x, z, raggio, E) { const [b, n] = this.B.vicini; for (let i = 0, k = 0; i < n && k < 8; i++) { const o = i * PASSO; if (b[o + 16] > this.TIPI) continue; const dx = b[o + 17] - x, dz = b[o + 18] - z, d = Math.hypot(dx, dz) || 0.1; if (d > raggio) continue; k++; const s = this.scheda(o), e = E * (1 - d / raggio) ** 2; if (s.h < PIEGHEVOLE) this.alberello(s, e, dx / d, dz / d, Math.sqrt(e / 45)); else this.colpo(s, e, dx / d, dz / d, 4) } }
+
   // ───────── Gli alberelli
   spingi(s, dx, dz, w) { const g = s.a, mx = s.ax * s.w + dx * w, mz = s.az * s.w + dz * w, l = Math.hypot(mx, mz) || 1; if (Math.abs(g) < 0.05) { s.ax = mx / l; s.az = mz / l; s.w = l } else s.w += (s.ax * dx + s.az * dz) * w; s.w = Math.max(-9, Math.min(9, s.w)); this.svegli.add(s) }
   /** Si spezza: resta il moncone, il resto parte nel verso del colpo. */
@@ -108,10 +111,11 @@ export class CaricoRami {
   tocca(x, y, z, t) {
     const U = ARIA_BOSCO, q = this.chi ??= { x, z, t }, dt = t - q.t, passo = Math.hypot(x - q.x, z - q.z), v = dt > 0.001 && dt < 0.5 ? passo / dt : 0, mx = x - q.x, mz = z - q.z; q.x = x; q.z = z; q.t = t
     U.uChi.value.set(x, y + 0.75, z, 1.5); if (v > 60) { this.dentro.clear(); return }
-    const [b, n] = this.B.vicini, T = this.TIPI, ora = new Map()
+    const [b, n] = this.B.vicini, T = this.TIPI, ora = new Map(), qui = this.attorno ??= []; let quanti = 0
     for (let i = 0; i < n; i++) {
       const o = i * PASSO, dx = b[o + 17] - x, dz = b[o + 18] - z; if (dx > 5 || dx < -5 || dz > 5 || dz < -5) continue
       const tipo = b[o + 16], h = b[o + 5]; if (tipo === T + 4 && dx * dx + dz * dz < 0.3) this.B.schiaccia(x, z, 0.55); if (tipo > T + 1 || b[o + 13] < -9e3) continue
+      if (tipo <= T) { const a = qui[quanti] ??= {}; quanti++; a.x = b[o + 17]; a.z = b[o + 18]; a.y = b[o + 13]; a.h = h; a.o = o } // i tronchi a portata, per src/urti.js
       const su = (y + 0.9 - b[o + 13]) / h; if (su > 1.02 || su < -0.5) continue
       const R = tipo === T ? h * 0.36 * (1 - 0.7 * su) + 0.25 : tipo === T + 1 ? h * 0.34 + 0.3 : tipo === 3 ? h * 0.10 : Math.min(3.2, h * 0.225 * (1 - su) + 0.2), d = Math.hypot(dx, dz); if (d > R) continue
       const k = this.chiave(b[o + 17], b[o + 18]), da = this.dentro.get(k); ora.set(k, (da ?? 0) + dt); if (v < 0.8) continue
@@ -120,7 +124,7 @@ export class CaricoRami {
       if (da === undefined) { const forza = Math.min(1, 0.15 + v / 16) * (0.4 + 0.6 * f); U.uScosse.value[this.n++ % 8].set(s.x, s.z, t, forza * 0.8); vivo.manda('frasca', { x: s.x, z: s.z, forza }) }
       if (h < PIEGHEVOLE && passo > 0) this.spingi(s, mx / passo, mz / passo, v * f * dt * 5 / h)
     }
-    this.dentro = ora
+    qui.length = quanti; this.dentro = ora
   }
 
   passo(t) {

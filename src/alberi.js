@@ -211,7 +211,7 @@ function alberello() {
   F.tronco(6, 0.020, 0.97, 1)
   for (let i = 0; i < 8; i++) { // palchi veri fino in cima: da vicino è un abetino, non tre cartoncini incrociati
     const t = i / 8, R = 0.34 * Math.pow(1 - t, 0.9) + 0.045, n = t < 0.6 ? 6 : 5
-    for (let q = 0; q < n; q++) { const a = ((q + 0.5 * F.r()) / n) * 6.283 + i * 2.4, L = R * (0.8 + 0.35 * F.r()); F.ramo(RAMO, a, 0.07 + 0.86 * t, L, L * 0.74, (u) => u * (0.05 + 0.45 * t) - 0.40 * u * u, t < 0.5 ? [0, 0.5, 1] : [0, 1], false, 0.88 + 0.2 * t); if (caso(i * 3, q + 20) < 0.8) F.cuscino((u) => [Math.cos(a) * (0.006 + L * u), 0.07 + 0.86 * t + (u * (0.05 + 0.45 * t) - 0.40 * u * u) * L, Math.sin(a) * (0.006 + L * u)], 0.25, 1, L * 0.44, 0.012 + L * 0.12, i * 11 + q, 3, 5, 0.15) }
+    for (let q = 0; q < n; q++) { const a = ((q + 0.5 * F.r()) / n) * 6.283 + i * 2.4, L = R * (0.8 + 0.35 * F.r()); F.ramo(RAMO, a, 0.07 + 0.86 * t, L, L * 0.74, (u) => u * (0.05 + 0.45 * t) - 0.40 * u * u, t < 0.5 ? [0, 0.5, 1] : [0, 1], false, 0.88 + 0.2 * t); if (caso(i * 3, q + 20) < 0.8) F.cuscino((u) => [Math.cos(a) * (0.006 + L * u), 0.07 + 0.86 * t + (u * (0.05 + 0.45 * t) - 0.40 * u * u) * L, Math.sin(a) * (0.006 + L * u)], 0.22 + 0.2 * caso(i, q + 3), 0.8 + 0.2 * caso(i, q + 7), L * (0.22 + 0.10 * caso(i, q + 5)), 0.014 + L * 0.15, i * 11 + q, 4, 5, 0.3) } // stretti e alti: larghi sembravano ombrellini
   }
   F.ombraDa()
   F.sagoma(SAGOMA.piccolo, 3, 0.92, 1, 0.4, 0.72, -1); F.colletto(0.02, 0.16, 0.05, 10)
