@@ -1,3 +1,4 @@
+import { leveSagome } from './leve-sagome.js'
 import { lungoGamba, toppePista } from './toppe-pista.js'
 // L'altra gente: chi scia sulle piste, chi mangia ai rifugi, chi fa la coda o sale in seggiovia. Figure fatte apposta per stare
 // in tanti: poche migliaia di triangoli, i colori sui vertici (netti, a zone) e un solo atlante di dettagli (viso, cerniere,
@@ -415,6 +416,7 @@ function scarpa(B, J, C, i, lod) {
     ? [[[-0.118, 0.04, 0.0], [-0.1, 0.055, 0.03], [-0.03, 0.057, 0.03], [0.05, 0.058, -0.008], [0.12, 0.057, -0.03], [0.168, 0.044, -0.044], [0.186, 0.024, -0.062]], [[-0.115, 0.044, 0.01], [-0.02, 0.058, 0.03], [0.11, 0.057, -0.028], [0.184, 0.032, -0.055]], [[-0.11, 0.055, 0.01], [0.04, 0.062, 0], [0.18, 0.04, -0.055]]][lod]
     : [[[-0.12, 0.036, -0.035], [-0.108, 0.05, 0.004], [-0.06, 0.053, 0.026], [0.02, 0.052, 0.014], [0.07, 0.053, -0.014], [0.125, 0.051, -0.036], [0.165, 0.041, -0.05], [0.18, 0.027, -0.064]], [[-0.115, 0.046, -0.01], [-0.02, 0.055, 0.024], [0.09, 0.054, -0.026], [0.176, 0.034, -0.058]], [[-0.11, 0.052, 0.01], [0.04, 0.058, 0], [0.17, 0.04, -0.055]]][lod]
   const n = [12, 6, 4][lod], fondo = f.sci ? -0.093 : -0.098, sotto = (j) => (lod === 2 ? j === 0 || j === 3 : j === 0 || j === n - 1 || (!lod && (j === 1 || j === n - 2)))
+  const suola=B.I.length
   griglia(B, sez.length + 1, n, (k, j, v) => {
     const [z, w, h] = sez[limita(k - 1, 0, sez.length - 1)], a = -Math.PI / 2 + j / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), chiuso = k === 0 || k === sez.length + 1 ? 0.04 : 1
     const cx = Math.sign(c) * Math.abs(c) ** 0.6, cy = Math.sign(s) * Math.abs(s) ** (soffice ? 0.75 : 0.6)
@@ -422,12 +424,11 @@ function scarpa(B, J, C, i, lod) {
     v.set(-cx * w * chiuso, (h + fondo) / 2 + cy * (h - fondo) / 2 * chiuso, z).applyMatrix4(M)
   }, (k, j) => Z('scarpa', z0 + (lod === 2 ? 0 : sotto(j) ? (soffice ? 4 : 1) : k >= sez.length - 1 || (!lod && k < 2) ? (soffice ? 2 : 1) : 0)), (k, j) => uvQ(Q.scarpa, j / n, 0.12 + 0.1 * k), soffice ? 0 : 1)
   const tib = J.ginocchia[i].clone().sub(f.p).normalize(), su = V(0, 1, 0).applyQuaternion(f.q).lerp(tib, soffice ? 0.92 : 0.65).normalize()
+  const cuffia=B.I.length
   tubo(B, { tagli: lod === 2 ? [0, 1] : [0, 0.3, 0.66, 0.78, 1], lati: n, centro: (t) => f.p.clone().addScaledVector(su, -0.04 + t * 0.2).addScaledVector(lz, -0.015), assi: lx, raggi: (t) => (soffice ? [0.06 + 0.004 * t, 0.068 + 0.003 * t] : [0.056 + 0.003 * t, 0.065 + 0.003 * t]), zona: (k) => Z('scarpa', z0 + (lod < 2 && k === 3 ? 1 : soffice ? (k === 1 ? 0 : 2) : k === 2 && lod < 2 ? 1 : 2)), uv: (u, t) => uvQ(Q.scarpa, u, t), lucido: soffice ? 0 : 1 })
   if (lod < 2 && !f.sci) scatola(B, V(0, -0.112, 0.02).applyMatrix4(M), soffice ? 0.112 : 0.11, 0.035, 0.29, f.q, Z('scarpa', soffice ? 9 : 1))
   if (lod) return
-  const fuori = i ? -1 : 1, pezzo = (x, y, z, w, h, d, k, l, rx = 0) => scatola(B, V(x, y, z).applyMatrix4(M), w, h, d, f.q.clone().multiply(euler(rx, 0, 0)), Z('scarpa', z0 + k), l)
-  if (soffice) for (const [y, z] of [[0.03, 0.03], [0.012, 0.055], [-0.006, 0.08]]) pezzo(0, y, z, 0.05, 0.008, 0.012, 3, 0, 0.7) // i lacci sul collo del piede
-  else { for (const [y, z, w] of [[0.008, 0.052, 0.09], [-0.021, 0.104, 0.092]]) { pezzo(0, y, z, w * 0.72, 0.007, 0.02, 4, 2, 0.5); pezzo(fuori * w * 0.42, y - 0.016, z - 0.004, 0.012, 0.026, 0.026, 3, 1, 0.5) } for (const x of [-1, 1]) pezzo(x * 0.054, -0.012, -0.03, 0.008, 0.024, 0.024, 4, 2) } // ganci e perno del gambale
+  leveSagome(B, suola, cuffia, i ? -1 : 1, soffice, quadro, k => Z('scarpa',z0+k))
 }
 
 // ───────── Attrezzi: forme e disegni di attrezzi-gente.js; qui stanno sul primo disegno, chi li porta li sposta sul suo (vesti, materialePersona)
@@ -963,10 +964,20 @@ export const CAMMINATORI = [{ corpo: 0, chi: 17, sci: true }, { corpo: 2, chi: 3
 CAMMINATORI.push({ corpo: 8, chi: 12, sci: 'tavola' }) // e uno con la tavola sotto il braccio
 const ZONE = [['busto', 12], ['braccio', 5], ['gamba', 8], ['viso', 1], ['casco', 6], ['maschera', 4], ['berretto', 3], ['guanto', 2], ['scarpa', 2], ['sci', 3], ['bastone', 2], ['capelli', 1], ['sciarpa', 1], ['zaino', 4], ['tazza', 1], ['tavola', 3], ['collo', 1], ['boccale', 2], ['birra', 1]]
   .flatMap(([parte, n]) => Array.from({ length: n }, (_, k) => Z(parte, k)))
-const INDICE = new Map(ZONE.map((z, i) => [z, i]))
+// Conserva la numerazione delle tinte esistenti, comprese le geometrie
+// condivise tra scia, sosta, guida e reazioni. Finiture di coloriGente.
+for (let k=2; k<10; k++) ZONE.push(Z('scarpa',k))
+ZONE.push(Z('sci',3), Z('tavola',3))
+const INDICE = new Map(ZONE.map((z, i) => [z, i])), tinteAttuali = new WeakSet()
 /** Aggiunge alla geometria (una volta) l'indice di tavolozza di ogni vertice. */
 function indicizza(g) {
-  if (!g.attributes.tinta) g.setAttribute('tinta', new THREE.Float32BufferAttribute(Array.from(g.userData.zone, (z) => INDICE.get(z) ?? 0), 1))
+  // Le maglie già indicizzate con la vecchia tavolozza hanno anche lo
+  // zero del busto sulle leve. Si rigenera il solo attributo alla prima visita.
+  if (!tinteAttuali.has(g.attributes.tinta)) {
+    const t = new THREE.Float32BufferAttribute(Array.from(g.userData.zone, z => INDICE.get(z) ?? 0), 1)
+    g.setAttribute('tinta',t)
+    tinteAttuali.add(t)
+  }
   return g
 }
 function materialePersona(P) {
@@ -982,7 +993,7 @@ function materialePersona(P) {
     stoffaSagoma(s, true)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTinta, vRiposo;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vTinta;')
   }
-  m.customProgramCacheKey = () => 'gente-tavolozza-5'
+  m.customProgramCacheKey = () => 'gente-tavolozza-6'
   return m
 }
 
