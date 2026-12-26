@@ -77,6 +77,7 @@ export class Finale {
     if (t < 1.8 && !this.saltato) d.v = Math.min(d.v, Math.max(0, this.v0 * (1 - t / 1.8))); else { d.v = 0; d.trattieni = true }
     if (t < 1.85) { rif.x = d.x; rif.z = d.z; rif.rotta = d.rotta }
     this.k = sfuma(0.5, 1.6, t); if (t > 5.2) this.corpo.vai('steso', 1.1); else if (t > 4.1) this.corpo.vai('mano', 0.8); else if (t > 2.6) this.corpo.vai('ginocchia', 0.75); this.corpo.passo(dt)
+    { const giu = 0.065 * sfuma(5.3, 6.3, t); d.affondo = Math.max(d.affondo ?? 0, giu); const C = this.corpo.c; for (let i = 0; i < 2; i++) { C.sciVia[i].p[1] = 0.012 + d.affondo; C.astaVia[i].p[1] = 0.045 + d.affondo } } // chi si stende affonda nella neve col suo peso; sci e bastoncini, leggeri, restano in superficie
     this.notte.imposta(sfuma(1, 4.6, t), dt); this.notte.nevica(t > 1.6, dt, scena.c, scena.t)
     this.una('cuore1', 2.7, () => cuore(s, 0.34)); this.una('cuore2', 4.2, () => cuore(s, 0.28)); this.una('cuore3', 6, () => cuore(s, 0.2)); this.una('neve', 5.6, () => this.gioco.neve())
     this.una('ulula', 4.4, () => { ulula(s, 0, 1, 0.75); ulula(s, 1.5, 1.19, 0.5); ulula(s, 2.4, 0.86, 0.35) }); this.una('voce', 5.9, () => A.voce.di('Lupi…', { forza: true }))
