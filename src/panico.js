@@ -57,7 +57,7 @@ export class Panico {
     if (!this.haForma(n)) { if (n.stato === 'fermo') this.gente.riparti(n); else { n.v = Math.max(n.v, 9); n.basso = 0.8 } return }
     const G = this.gente, nuova = n.forma !== 'paura', da = n.azione, fermo = n.stato === 'fermo' || n.stato === 'parte'
     if (n.stato === 'arriva' || n.stato === 'frena') { G.libera(n); n.stato = 'scia' }
-    const a = n.azione = { fa, t: 0, w: da?.w ?? new Float32Array(QUANTE), v: da?.v ?? (fermo ? 0 : n.vc ?? 0), dura: { urla: caso(1.1, 2.4), accuccia: caso(4, 10), filma: caso(7, 14), telefona: caso(5.5, 9), maniSu: caso(4, 8), fugge: 60 }[fa] ?? 5, alto: { accuccia: 1.05 }[fa] ?? 1.75, stile: Math.random() * 4 | 0, ritmo: caso(0.8, 1.25), pianta: fermo, ...altro }
+    const a = n.azione = { fa, t: 0, w: da?.w ?? new Float32Array(QUANTE), v: da?.v ?? (fermo ? 0 : n.vc ?? 0), dura: { urla: caso(1.1, 2.4), accuccia: caso(4, 10), filma: caso(7, 14), telefona: caso(5.5, 9), maniSu: caso(4, 8), fugge: 60 }[fa] ?? 5, alto: { accuccia: 1.05 }[fa] ?? 1.75, stile: Math.random() * 4 | 0, ritmo: caso(0.8, 1.25), pianta: fermo, tavola: n.tavola, ...altro }
     if (nuova) { G.vestiForma(n, 'paura'); a.w.fill(0); a.w[fermo ? P.fermo : P.sci] = 1 } n.giu = 0; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0)
     if (['urla', 'accuccia', 'maniSu', 'filma', 'telefona'].includes(fa) || (fa === 'fugge' && a.stile === 1)) this.lascia(n) // i bastoni cadono
     if (fa === 'filma' || fa === 'telefona') this.telefono(n, fa); else if (n.tel) n.tel.visible = false
