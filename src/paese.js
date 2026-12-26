@@ -187,7 +187,7 @@ export function livella(mondo) {
     if (mondo.impianti.some((i) => i.annessi.some((a) => Math.abs(x - a.x) < a.D.d / 2 + 4 && Math.abs(z - a.z) < a.D.d / 2 + 4))) continue
     // la sede della strada (fino a una maglia oltre il ciglio) è sua; più in là non si tocca sotto case e rifugi
     if (d > 4.5 && (CASE_VERE.some(([a, b, w, p]) => Math.abs(x - a) < Math.max(w, p) / 2 + 4 && Math.abs(z - b) < Math.max(w, p) / 2 + 4) || M.rifugi.some((r) => Math.hypot(x - r.p[0], z - r.p[1]) < 20))) continue
-    if (d > 0.5 && M.rifugi.some((r) => Math.hypot(x - r.p[0], z - r.p[1]) < 13)) continue
+    if (d > 0.5 && (M.rifugi.some((r) => Math.hypot(x - r.p[0], z - r.p[1]) < 13) || Math.hypot(x - 238.9, z + 1311) < 9)) continue // e il padiglione dello Stub'n
     const t = Math.min(1, Math.max(0, (d - 4) / 10))
     mondo.q[n] += Math.max(-14, Math.min(14, h - 0.15 - mondo.q[n])) * (1 - t * t * (3 - 2 * t)) // in costa la strada si scava il suo posto
   }
@@ -509,6 +509,7 @@ export class Paese {
     for (const imp of mondo.impianti) for (const { capo, D, x, z } of imp.annessi) if (D.tipo === 'partenza') { // la biglietteria della cabinovia (le masse sono in stazioni.js)
       const v = capo === 'valle' ? -1 : 1, giro = Math.atan2(imp.ux * v, imp.uz * v), u = (D.w - 22) / 2
       this.quartiere.aggiungi({ x: x + u * Math.cos(giro), z: z - u * Math.sin(giro), y: mondo.altezza(x, z), w: 19, d: 20, giro }, 'biglietteria')
+      const [vx, vz] = imp[capo]; this.quartiere.aggiungi({ x: vx, z: vz, y: mondo.altezza(vx, vz), w: 50, d: 40, giro }, 'tettoia') // davanti alla cabinovia (tettoia-valle.js)
     }
     this.strade()
     this.macchine = new Macchine(this.gruppo); for (const q of PARCHI) this.parcheggio(suolo, ...q); for (const [x, z, w, d, g] of PIAZZE) this.parcheggio(suolo, x, z, w, d, g, 0, true)

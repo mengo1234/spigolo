@@ -15,7 +15,7 @@ import { Mobili } from './mobili.js'
 /** Quali rifugi fanno festa. La prima è quella grande, accanto alla cabinovia di partenza. */
 const FESTE = [
   // retro: dove sta chi non si sente bene, dietro il muro vero della casa (coordinate del rifugio: lo Stub'n va indietro fino a -15,3)
-  { nome: "Ratschingser Stub'n", grande: true, w: 15.5, d: 12.5, retro: [[8.4, -17.4], [-7, -21.5], [-10.6, -12], [11, -10.5], [14.5, -14]] },
+  { nome: "Ratschingser Stub'n", grande: true, w: 15.5, d: 12.5, retro: [[8.4, -17.4], [-7, -21.5], [-10.6, -12], [13.6, -10.5], [14.5, -14]] },
   { nome: 'Saxnerhütte', w: 10.5, d: 8.5 },
   { nome: 'Kalcheralm', w: 10.5, d: 8.5 },
 ]
