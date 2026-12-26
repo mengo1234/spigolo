@@ -39,7 +39,7 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9
   for (const r of tutti) { const c = Math.abs(Math.cos(r.g)), s = Math.abs(Math.sin(r.g)), a = r.w * c + r.d * s, b = r.w * s + r.d * c; x0 = Math.min(x0, r.x - a); x1 = Math.max(x1, r.x + a); z0 = Math.min(z0, r.z - b); z1 = Math.max(z1, r.z + b) }
   x0 -= orlo; x1 += orlo; z0 -= orlo; z1 += orlo
-  const nx = Math.ceil((x1 - x0) / passo), nz = Math.ceil((z1 - z0) / passo), N = (nx + 1) * (nz + 1), P = new Float32Array(N * 3), C = new Float32Array(N * 4), D = new Float32Array(N * 3), tolto = new Uint8Array(N), lungi = new Float32Array(N).fill(99), I = []
+  const nx = Math.ceil((x1 - x0) / passo), nz = Math.ceil((z1 - z0) / passo), N = (nx + 1) * (nz + 1), P = new Float32Array(N * 3), C = new Float32Array(N * 4), D = new Float32Array(N * 3), tolto = new Uint8Array(N), I = []
   const davanti = (x, z) => { let m = 0; for (const [a, b, u, v, l] of soglie) { const dx = x - a, dz = z - b, f = dx * u + dz * v; if (f < -0.7 || f > 3) continue; m = Math.max(m, (1 - liscio(l + 0.15, l + 1.7, Math.abs(dx * v - dz * u))) * (1 - liscio(1.7, 3, f))) } return m } // spalato davanti alle porte
   // quanto un punto è chiuso fra i corpi: sul bordo di un muro vero metà attorno è libera; dove due corpi si toccano (il portico e la sua terrazza) no, e lì la neve non si ammucchia
   const chiuso = (x, z) => {
@@ -60,23 +60,16 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
     // ai lati di chi passa resta la neve spalata, a blocchi
     const spalata = ds > 0 && ds < 1.6 && dt > -0.2 ? 0.36 * Math.exp(-(((ds - 0.55) / 0.36) ** 2)) * (0.55 + 0.45 * Math.sin(x * 2.9 + z * 1.7) * Math.sin(z * 3.3 - x * 1.1)) : 0
     const mucchio = (dm < 4.5 ? cumulo * onda * duna * (1 - pestata) * dentro * (dm < 0.4 ? liscio(-1.2, -0.12, dm) * (1 - liscio(0.6, 0.9, chiuso(x, z))) : 1) : 0) + spalata * (1 - pulito), strada = dt > 0.35 && via?.has(Math.floor(X / 4) * 8192 + Math.floor(Z / 4)) // sulla pedana e contro il muro comanda la casa, non la strada
-    return { X, Z, y: strada ? h - 0.8 : base + 0.02 + mucchio - 0.05 * pestata, dm, dt, pestata, strada, vale: Math.max(liscio(0.0, 0.07, base + mucchio - h), Math.exp(-Math.max(0, dm - 0.4) / 0.7), pestata * 0.7) * (1 - liscio(orlo - 2.2, orlo - 0.6, dt)) * dentro }
+    return { X, Z, y: strada ? h - 0.8 : base + 0.02 + mucchio - 0.05 * pestata, dm, dt, pestata, strada, vale: Math.max(liscio(0.0, 0.07, base + mucchio - h), Math.exp(-Math.max(0, dm - 0.4) / 0.7), pestata * 0.7) * (1 - liscio(orlo - 2.2, orlo - 0.6, dt)) * dentro * liscio(-1.4, -0.35, dt) }
   }
   let ora = performance.now(); const basta = () => performance.now() - ora > 3
   for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) {
     if (!(i % 16) && basta()) { yield; ora = performance.now() }
     let x = x0 + i * passo, z = z0 + j * passo
     if (taglio) for (const r of piani) { const q = dalMuro(r, x, z); if (q > 0 && q < passo * 1.02) { const c = Math.cos(r.g), s = Math.sin(r.g), dx = x - r.x, dz = z - r.z, u = Math.max(-r.w, Math.min(r.w, dx * c - dz * s)), v = Math.max(-r.d, Math.min(r.d, dx * s + dz * c)); x = r.x + u * c + v * s; z = r.z - u * s + v * c } } // sul ciglio di un muro la neve finisce netta
-    const f = forma(x, z); P[k * 3] = f.X; P[k * 3 + 1] = f.y + o.y; P[k * 3 + 2] = f.Z; tolto[k] = f.strada || f.vale < 0.01 || f.dt < -1.4 ? 1 : 0; if (f.strada) lungi[k] = 0
+    const f = forma(x, z); P[k * 3] = f.X; P[k * 3 + 1] = f.y + o.y; P[k * 3 + 2] = f.Z; tolto[k] = f.strada || f.vale < 0.01 || f.dt < -1.4 ? 1 : 0
     ap.piste.vicina(f.X, f.Z, p); D[k * 3] = p.lat; D[k * 3 + 1] = Math.max(-4, Math.min(4, p.margine))
     const b = 1 - 0.42 * Math.exp(-Math.max(0, f.dm) / 0.55), q = f.pestata * 0.12; C[k * 4] = b * (1 - q); C[k * 4 + 1] = b * (1 - q * 0.93); C[k * 4 + 2] = (b * 0.84 + 0.16) * (1 - q * 0.78); C[k * 4 + 3] = Math.min(1, f.vale)
-  }
-  // dove passa una strada il manto si ferma: ci arriva sfumando, se no si vedono i quadretti da 4 metri della carta delle strade
-  if (lungi.includes(0)) {
-    const W = nx + 1, vicini = (k, i, j, s) => { let m = lungi[k]; if (i - s >= 0 && i - s <= nx) m = Math.min(m, lungi[k - s] + 1); if (j - s >= 0 && j - s <= nz) { m = Math.min(m, lungi[k - s * W] + 1); for (const e of [-1, 1]) if (i + e >= 0 && i + e <= nx) m = Math.min(m, lungi[k - s * W + e] + 1.41) } lungi[k] = m }
-    for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) vicini(k, i, j, 1)
-    for (let j = nz, k = N - 1; j >= 0; j--) for (let i = nx; i >= 0; i--, k--) { vicini(k, i, j, -1); C[k * 4 + 3] *= liscio(1.2, 1.2 + 1.7 / passo, lungi[k]) }
-    yield; ora = performance.now()
   }
   for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) if (i < nx && j < nz) { if (!(i % 64) && basta()) { yield; ora = performance.now() } const a = k, b = k + nx + 1, c = b + 1, d = k + 1; if (taglio && Math.max(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1], P[d * 3 + 1]) - Math.min(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1], P[d * 3 + 1]) > 1.1) continue; if (!(tolto[a] && tolto[b] && tolto[c] && tolto[d])) I.push(a, b, d, d, b, c) }
   // la riga sotto la gronda: un solco bagnato con gli orli rialzati e gelati, mai dritto

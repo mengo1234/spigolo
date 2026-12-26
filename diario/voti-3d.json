@@ -224,5 +224,7 @@
   "montagne/versanti": {"prima":6,"dopo":8,"foglio":"natura-cielo.jpg","nota":"Neve nei canalini, erba e sasso sui fili. Il bordo fra neve e bosco è netto da vicino."},
   "bosco/lontano": {"prima":5,"dopo":8,"foglio":"natura-bosco.jpg","nota":"Le terrazze sui versanti sono sparite."},
   "massi/pietra": {"prima":5,"dopo":8,"foglio":"natura-sassi.jpg","nota":"Gneiss grigio senza vene da corteccia, tolte le scaglie di neve appese."},
-  "luce/raggi": {"prima":5,"dopo":8,"foglio":"natura-raggi.jpg","nota":"Rimbalzo di colore e ombre sottili. Vedono solo ciò che è nell'inquadratura; da provare su AMD e telefono veri."}
+  "luce/raggi": {"prima":5,"dopo":8,"foglio":"natura-raggi.jpg","nota":"Rimbalzo di colore e ombre sottili. Vedono solo ciò che è nell'inquadratura; da provare su AMD e telefono veri."},
+  "neve/nevicata": {"prima":3,"dopo":8,"foglio":"natura-nevicata.jpg","nota":"Fiocchi veri, neve che si posa su cose e vestiti e cresce in pista. I solchi vecchi non si riempiono ancora alla vista."},
+  "neve/vestiti": {"prima":4,"dopo":8,"foglio":"natura-vestiti.jpg","nota":"Spalle, maniche, zaino e casco si imbiancano; chi corre se la scrolla. Sui polpacci segue troppo le pieghe."}
 }

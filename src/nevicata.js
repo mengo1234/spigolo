@@ -55,10 +55,10 @@ export class Fiocchi {
     g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3])
     const semi = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) semi[i] = Math.random()
     g.setAttribute('seme', new THREE.InstancedBufferAttribute(semi, 4)); g.instanceCount = 0
-    this.u = { uTempo: { value: 0 }, uCorsa: { value: new THREE.Vector3() }, uVia: { value: new THREE.Vector3() }, uAria: { value: new THREE.Vector3() }, uPunto: { value: 0.001 }, uSuolo: LUCE.uSuolo, uSuoloDove: LUCE.uSuoloDove }
+    this.u = { uTempo: { value: 0 }, uCorsa: { value: new THREE.Vector3() }, uVia: { value: new THREE.Vector3() }, uAria: { value: new THREE.Vector3() }, uPunto: { value: 0.001 }, uSuolo: LUCE.uSuolo, uSuoloDove: LUCE.uSuoloDove, uGiorno: LUCE.uGiorno }
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: this.u,
       vertexShader: /* glsl */`
-      attribute vec4 seme; uniform float uTempo, uPunto; uniform vec3 uCorsa, uVia, uAria; uniform sampler2D uSuolo; uniform vec4 uSuoloDove; varying vec2 v; varying vec4 q;
+      attribute vec4 seme; uniform float uTempo, uPunto; uniform vec3 uCorsa, uVia, uAria; uniform vec4 uGiorno; uniform sampler2D uSuolo; uniform vec4 uSuoloDove; varying vec2 v; varying vec4 q;
       void main(){
         float quale=fract(seme.w*7.31), L=quale<.26 ? 8. : quale<.68 ? 20. : 52., grosso=fract(seme.w*131.7), f=seme.w*6.283*17., t=uTempo;
         float raggio=mix(.0026,.0070,grosso*grosso)*(L<9. ? 1.1 : L<21. ? 2.1 : 4.2), cade=.75+.75*grosso;   // i grossi scendono più svelti; lontano ogni punto è un ciuffo di fiocchi
@@ -70,7 +70,7 @@ export class Fiocchi {
         vec2 s=(mat3(viewMatrix)*(moto-uCorsa)).xy; float l=length(s), lungo=vero+min(.30,max(0.,l-1.5)*.0065*min(1.,d*.4)); vec2 asse=l>.01 ? s/l : vec2(0.,1.);
         float a=smoothstep(.25,.8,d)*(1.-smoothstep(L*.40,L*.5,length(p-cameraPosition)))*mix(.92,.42,vicino)*pow(raggio/vero,1.4)*pow(vero/lungo,.55);
         vec2 u=(p.xz-uSuoloDove.xy)/max(1.,abs(uSuoloDove.w)); if(uSuoloDove.w!=0. && max(abs(u.x),abs(u.y))<.49){ vec4 tetto=textureLod(uSuolo,vec2(u.x*.5+.75,u.y+.5),0.); if(tetto.a>.5 && tetto.r+uSuoloDove.z>p.y+.15) a=0.; }
-        v=position.xy; q=vec4(a,f,vicino,smoothstep(-.06,.22,normalize(p-cameraPosition).y)*.75+.25*fract(seme.w*53.3));
+        v=position.xy; q=vec4(a,f,vicino,smoothstep(-.06,.22,normalize(p-cameraPosition).y)*(1.-uGiorno.w)*(.75+.25*fract(seme.w*53.3)));
         gl_Position=a<.01 ? vec4(2.,2.,2.,1.) : projectionMatrix*(mv+vec4(asse*position.x*lungo+vec2(-asse.y,asse.x)*position.y*vero,0.,0.));
       }`,
       fragmentShader: GLSL_ARIA + `varying vec2 v; varying vec4 q;

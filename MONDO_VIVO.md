@@ -136,6 +136,7 @@ mondo.nevicata.sotto(x, z, margine)                                      // metr
 - Un materiale che non deve imbiancarsi: terzo numero, `materiale.userData.insieme = [colori, piede, 0]`.
 - Chi scrive uno shader da sé (`insieme = [0, 0]`) legge `uFresca`: x posata, y pista, z quanta ne cade adesso, w fuori.
 - La fisica la legge `src/neve.js`: con la fresca si affonda, si frena, si fa polvere e il ghiaccio sparisce.
+- `nevicata.pesta(x, z)` pesta la neve in un punto, `pestata(x, z)` dice quanto lo è (0-1), `umida` quanto il sole l'ha bagnata. Chi scia arriva con `d.pestata` e `d.pesante`.
 - Il tasto «Tempo» della cartina ferma il tempo scelto (`TEMPO.scelto`, `src/aspetto.js`). Le storie mettono `cielo.auto = false` e comandano loro.
 - Prova: `node prove/nevicata.mjs` (i conti), `node prove/nevicata.mjs foto cartella` (le viste, e che nessun punto dello schermo resti senza valore).
 

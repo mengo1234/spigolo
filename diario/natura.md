@@ -43,6 +43,8 @@ Prima «nevicata» era solo nebbia con quattro puntini. Adesso nevica: fiocchi v
 
 **Come cambia la sciata.** La fresca in pista copre le righe del gatto e il ghiaccio, ci si affonda qualche centimetro, si frena un po' (58 → 50 km/h sulla stessa discesa), gli sci scavano i solchi e alzano la polvere come fuori pista. Quando smette, la pista torna battuta in qualche minuto; fuori la neve resta più a lungo.
 
+**La neve si ricorda.** Dove passi resta pestata: sulla propria traccia si scorre meglio e ci si affonda meno, di fianco no; se intanto nevica ancora la traccia si riempie. Appena caduta è farina, leggera, e resta un velo per aria; poi il sole la bagna: frena di più e fa grumi invece che fumo. Buttarsi troppo avanti col busto manda sotto le punte.
+
 **Il tasto «Tempo»** nella cartina: tempo vario, sereno, nevica, bufera, nebbia. Resta quello scelto.
 
 **Un difetto mio, trovato qui.** Con lo sciatore in scena, ad alta e ultra comparivano quadrati neri: un granello di neve con un valore non valido, allargato dalla passata della luce riflessa. Nelle foto del giro prima lo sciatore era nascosto e non si vedeva. Tolto alla radice, con una guardia nelle passate, e `prove/nevicata.mjs foto` conta i punti non validi.
@@ -50,6 +52,8 @@ Prima «nevicata» era solo nebbia con quattro puntini. Adesso nevica: fiocchi v
 **Sottobosco.** Sotto gli alberi la neve ha aghi a chiazze e rametti; la nevicata li copre.
 
 A neve: in `src/neve.js` si aggiunge la neve nuova a `d.fresca` e `d.fonda` e si toglie `d.gelo`; in `src/aperto.js` la copertura della pista (`nuova_`). Senza neve caduta i conti sono identici a prima.
+
+A rifugi: in `src/appoggio.js` il manto attorno agli edifici sfuma anche verso l'interno dei muri; sotto una tettoia aperta (Kalcheralm) si vedeva tagliato a triangoli.
 
 A persone: le giacche si imbiancano da sole (`MOSSO` in `src/luce.js`); i volti e gli interni vanno esclusi con il terzo numero di `insieme`, se serve.
 
