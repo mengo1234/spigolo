@@ -2,6 +2,7 @@
 // Così un attrezzo intero è una chiamata di disegno sola, e da vicino ha vernice con lo smalto, carbonio, acciaio spazzolato, soletta strutturata,
 // fianco a strati, cuciture, graffi e neve attaccata. I particolari fini svaniscono con la distanza: da lontano costa come un materiale semplice.
 import * as THREE from 'three'
+import { sottraiMarca, materialeAttacco, finituraAttacco, neveAttacco } from './attacchi-materia.js'
 
 let usura = null
 /** La trama comune (512², si ripete): R graffi, G chiazze per la neve, B righe fini della spazzolatura, A grana. */
@@ -31,6 +32,7 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5 } = {}) {
     f = sost(f, '#include <map_fragment>', '')
     f = sost(f, '#include <color_fragment>', `
       int cosa=int(vStr.x+.5); float dst=length(vViewPosition), q=vStr.y; vec3 an=abs(vNo), base=vColor.rgb;
+      ${sottraiMarca}
       vec2 p=an.y>.55?vO.xz:an.x>.6?vec2(vO.y,vO.z):vec2(vO.x,vO.y); // la faccia più piatta, in metri
       vec4 disegno=texture2D(map,vMapUv); if(cosa==0||cosa==3) base*=disegno.rgb;
       #ifdef LEGGERA
@@ -65,6 +67,8 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5 } = {}) {
         float cera=smoothstep(.42,.72,texture2D(uUsura,vec2(vO.x*2.1,vO.z*.36+.17)).g+.22*(lu.b-.5)); float passa=smoothstep(.35,.8,texture2D(uUsura,vec2(vO.x*13.,vO.z*.21)).b); base=mix(base,base*.80+vec3(.115,.12,.128),cera*(.45+.55*passa)*vic); gRuv+=.24*cera*vic; gSma+=.45*(1.-cera)*vic; // sciolina: velata dov'è rimasta, lucida dove la neve l'ha tirata
         base=mix(base,base*.62+.20,bordi*smoothstep(.25,.7,lu.g*.6+us.a*.4)*uConsumo*vic*1.3); // lungo le lamine la soletta è secca e grigia
         #endif
+      } else if(attacco&&((cosa>=4&&cosa<=7)||cosa==11)){
+        ${materialeAttacco}
       } else if(cosa==4){ gRuv=.56+.12*(us.a-.5)*vic; gSma=.06; base*=.95+.1*us.g*vic; base=mix(base,base+.10,us.r*vic*uConsumo*.42); // plastica caricata vetro
       } else if(cosa==5){ gRuv=.3; gMet=.3; gSma=.8; float gr=us.r*vic*uConsumo; base=mix(base,vec3(.6),gr*.27); gRuv+=.2*gr;
       } else if(cosa==6){ gRuv=.92; base*=.86+.28*us.g*vic+.0;
@@ -84,10 +88,13 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5 } = {}) {
       } else if(cosa==12){ if(disegno.a<.45) discard; base=disegno.rgb; gRuv=.45; gSma=.3; base=mix(base,base*.6+.1,us.r*vic*uConsumo);
       } else if(cosa==13){ gRuv=.85; float h=vMapUv.x*7.+vMapUv.y*2.; base*=.72+.28*mix(1.,abs(sin(h*22.))*.6+.4*abs(cos(vMapUv.x*160.-vMapUv.y*6.283)),vic); // laccio intrecciato
       } else { gRuv=.12; gSma=1.; float t=fract(vO.z*420.); base*=.82+.18*step(.35,t); }
-      if((cosa==8||cosa==9||cosa==4)&&uPieghe>.0){ float s=vO.y+.47*vO.z, g=exp(-pow((s-.166)/.032,2.))*(.4+.6*smoothstep(.07,-.01,vO.z))*uPieghe, f=(s+.012*sin(vO.x*55.+vO.z*30.))*265.; gPende.y+=g*.85*cos(f); base*=1.-g*.34*smoothstep(.1,1.,-sin(f)); } // la caviglia che si piega
+      ${finituraAttacco}
+      if(!attacco&&(cosa==8||cosa==9||cosa==4)&&uPieghe>.0){ float s=vO.y+.47*vO.z, g=exp(-pow((s-.166)/.032,2.))*(.4+.6*smoothstep(.07,-.01,vO.z))*uPieghe, f=(s+.012*sin(vO.x*55.+vO.z*30.))*265.; gPende.y+=g*.85*cos(f); base*=1.-g*.34*smoothstep(.1,1.,-sin(f)); } // la caviglia che si piega
       #ifndef LEGGERA
       if(uNeve>.01&&cosa!=2&&cosa!=3){ // la neve resta sui piani: attorno agli attacchi, sul dorso, nelle gole
-        float su=smoothstep(.35,.8,vNo.y), dove=cosa==0?(.5+.5*smoothstep(.62,.25,abs(vO.z)))*(.72+.28*smoothstep(1.,.4,q)):cosa==1?.0:.62, ch=us.g*.72+texture2D(uUsura,p*8.3).g*.28; float serve=1.-min(uNeve,.8)*dove*mix(.25,1.,su); if(uSnodo.z>0.){ // pressata nello snodo, nella fessura fra guscio e gambale e sotto le leve
+        float su=smoothstep(.35,.8,vNo.y), dove=cosa==0?(.5+.5*smoothstep(.62,.25,abs(vO.z)))*(.72+.28*smoothstep(1.,.4,q)):cosa==1?.0:.62, ch=us.g*.72+texture2D(uUsura,p*8.3).g*.28; float serve=1.-min(uNeve,.8)*dove*mix(.25,1.,su);
+        ${neveAttacco}
+        if(uSnodo.z>0.){ // pressata nello snodo, nella fessura fra guscio e gambale e sotto le leve
           float rs=length(vO.yz-uSnodo.xy), fe=vO.y-(uSnodo.x-.022+.30*(uSnodo.y-vO.z)); serve-=min(.62,.25+1.1*uNeve)*max(exp(-pow((rs-.0195)/.0042,2.))*step(.03,abs(vO.x)),exp(-pow(fe/.0065,2.))*smoothstep(-.09,.0,vO.z)*.85); } gNeve=smoothstep(serve,serve+.13,ch)*step(.001,uNeve);
         if(vic>0.&&uSciolta+uNeve>.02&&su>0.){ // si scioglie: orlo bagnato attorno alle chiazze, e gocce sul resto
           float bagna=max(smoothstep(serve-.16,serve,ch)*step(.01,uNeve)*.8,uSciolta*smoothstep(.25,.6,us.g))*su*(1.-gNeve)*vic; vec2 gc=p*190., gi=floor(gc); float h1=fract(sin(dot(gi,vec2(127.1,311.7)))*43758.5453), h2=fract(h1*57.31), r=.10+.32*h2*h2; vec2 gd=fract(gc)-.5-(vec2(h2,fract(h1*91.7))-.5)*(.9-2.*r)*.9;
