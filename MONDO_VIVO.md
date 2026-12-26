@@ -40,6 +40,7 @@ Chi ha bisogno di un gesto non legge né la fotocamera né i tasti: ascolta `viv
 | `si`, `no` | pollice della scelta: piegati a destra o a sinistra e tieni | croce destra o sinistra, tocco sulla scelta |
 | `zaino` | mano alla schiena | quadrato o X, tasto zaino |
 | `usa` | gesto dell'oggetto che hai in mano | cerchio o B, tasto oggetto |
+| `attacchi` | da fermi, chinati con le mani agli scarponi per 1,6 s | F, croce giù, pulsante verde: togliersi e rimettersi gli sci, raccogliere, rubare, o quello che offre `mondo.pedone.offri` |
 | `resa` | tutte e due le mani in alto, tieni | tieni premuto `usa` |
 
 Il joystick manda i suoi comandi da `src/comandi.js`; quelli del corpo li manda il modulo che li inventa, passando da `src/gesti.js`. In prova si simulano con `vivo.manda('comando', …)`.
