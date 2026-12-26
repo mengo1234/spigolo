@@ -182,5 +182,9 @@
   "berretto/trecce": {"prima":7,"dopo":8,"foglio":"codex-berretti.jpg","nota":"Pompon e trecce terminano sulla calotta."},
   "berretto/fascia": {"prima":7,"dopo":8,"foglio":"codex-berretti.jpg","nota":"Lana compressa lungo il bordo."},
   "berretto/norvegese": {"prima":7,"dopo":8,"foglio":"codex-berretti.jpg","nota":"Nappe, bordatura e copriorecchie più spessi."},
-  "berretto/pompon": {"prima":7,"dopo":8,"foglio":"codex-berretti.jpg","nota":"Punto di raccolta in cima e fiocco sfilacciato."}
+  "berretto/pompon": {"prima":7,"dopo":8,"foglio":"codex-berretti.jpg","nota":"Punto di raccolta in cima e fiocco sfilacciato."},
+  "gente/scarponi": {"prima":5,"dopo":8,"foglio":"codex-appoggi-0.jpg","nota":"Quota aggiornata dal pattino del modello montato, controllata su piedi destro e sinistro."},
+  "gente/colbacco": {"prima":7,"dopo":8,"foglio":"codex-feltro.jpg","nota":"Pelo scuro e calotta cucita. Il controluce mantiene un bordo più irregolare."},
+  "gente/tirolese": {"prima":8,"dopo":8,"foglio":"codex-feltro.jpg","nota":"Bordo del feltro e passamaneria raccordati al pennacchio."},
+  "gente/corna": {"prima":7,"dopo":8,"foglio":"codex-feltro.jpg","nota":"Fodere delle orecchie e attacchi delle corna messi in risalto."}
 }

@@ -366,7 +366,7 @@ collega('volti/denti','src/arcate.js')
 collega('volti/bocca','src/labbra.js')
 collega('volti/viso','src/pettine.js','src/capelli.js')
 collega('massi/masso','src/natura-massi.js')
-for (const albero of ['abete','larice','cembro','alberello']) collega('bosco/'+albero,'src/natura-rami.js')
+for (const albero of ['abete','larice','cembro','alberello']) collega('bosco/'+albero,'src/natura-rami.js','src/alberi-lontani.js')
 
 collega('stazione monte/Rinneralm','src/garitta-rinneralm.js')
 collega('veicoli/sciCabina','src/sci-portasci.js','src/portasci-npc.js','src/presa-portasci.js')
