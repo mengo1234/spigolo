@@ -135,7 +135,7 @@ export function dietroOrecchio(p, maestro) {
 
 // Misure di berretto(), cappellino() e fascia() in berretti.js, riportate
 // nel riferimento di Persone.posaCose. La pressione cala fuori dall'orlo.
-export function pressioneLana(lana, a, y) {
+export function pressioneLana(lana, a, y, lunga = false) {
   if (lana==='fascia') {
     const centro = 1.742 - .052*S(.5,1.5,a) + .004*S(1.9,2.9,a)
     const b = (a-1.6)/.62
@@ -145,7 +145,9 @@ export function pressioneLana(lana, a, y) {
   const bordo = lana==='cappellino' ? 1.740 - .034*S(.7,1.7,a) - .012*S(1.8,2.8,a)
     : lana==='tirolese' ? 1.734 + .018*S(.55,1,a) - .010*S(1.2,2.6,a)
     : (lana==='marinaio'?1.744:1.722) - .052*S(.55,1.45,a) - .014*S(1.7,2.9,a)
-  const t=S(bordo-.022,bordo+.004,y)
+  // Un fascio lungo si distende progressivamente sotto il risvolto.
+  // Il punto di compressione massima rimane dentro la maglia.
+  const t=lunga && lana==='berretto' ? S(bordo-.041,bordo+.008,y) : S(bordo-.022,bordo+.004,y)
   if (lana!=='norvegese' && lana!=='colbacco') return t
   // I paraorecchi si stringono in basso, la chioma rimane libera sulla
   // nuca e dietro ai lacci. Il colbacco scende altri due centimetri.
@@ -198,4 +200,74 @@ export function piegaFascio(pt,i,seme,sciolti) {
       p[1]+=t*t*.006*(g-.5)
     }
   }
+}
+
+// Dove la chioma esce dal risvolto prende la curva del padiglione, poi
+// cade in gruppi vicini. Le punte ai due lati della spalla restano libere.
+export function cadutaLunga(pt,no,maestro,i,seme) {
+  const fine=pt.length-1, orecchio=maestro ? 1.683 : 1.670
+  const lato=pt.find(p=>p[1]<1.666) ?? pt[fine]
+  const s=Math.sign(lato[0]) || 1
+  const fase=Math.floor(lato[2]*47)*1.62+seme+s*.89+caso(i,37)*.68
+  const fuori=maestro ? .096 : .101
+  for(let j=1;j<=fine;j++) {
+    const p=pt[j], y=p[1], x=Math.abs(p[0]), peso=S(1.716,1.665,y)*S(.048,.089,x)
+    // Alla nuca le ciocche seguono il collo prima di aprirsi sul dorso.
+    // Una saturazione morbida contiene solo i fili più esterni del gruppo.
+    const nuca=(maestro ? .091 : .100)+.012*S(1.68,1.59,y)+.048*S(1.57,1.43,y)
+    if(-p[2]>nuca) {
+      const e=-p[2]-nuca
+      p[2]+=S(1.69,1.637,y)*(e-.008*Math.tanh(e/.008))
+    }
+    if(!peso)continue
+    const spalla=S(1.55,1.42,y)
+    const onda=Math.sin((1.67-y)*34+fase)
+    const r=fuori+.004+.0045*onda+.049*spalla
+    const limite=r+.006*Math.tanh((x-r)*63)
+    p[0]+=s*peso*(limite-x)*S(r-.018,r+.006,x)
+    p[2]+=peso*(.0045*Math.cos((1.65-y)*32+fase)-.002)
+    // Passa davanti o dietro l'orecchio come un unico fascio.
+    const z=p[2]-(maestro ? .008 : 0)
+    if(Math.abs(z)<.038 && Math.abs(y-orecchio)<.083) {
+      const bordo=S(.083,.033,Math.abs(y-orecchio))*S(.038,.013,Math.abs(z))
+      p[0]+=s*bordo*S(.057,.077,x)*Math.max(0,fuori+.004-Math.abs(p[0]))
+    }
+  }
+
+  // Due passate locali tolgono gli spigoli lungo la tempia, lasciando
+  // ferme radice e punta. La normale segue la stessa curva del nastro.
+  for(let k=0;k<2;k++){
+    const p=pt.map(a=>a.slice())
+    for(let j=1;j<fine;j++){
+      const peso=.23*S(1.745,1.70,p[j][1])
+      for(let d=0;d<3;d++)pt[j][d]+=peso*(p[j-1][d]+p[j+1][d]-2*p[j][d])
+    }
+  }
+  // Campionamento per lunghezza d'arco. Nella fascia che la lana stringe
+  // occorre più risoluzione perché qui il raggio cambia in pochi millimetri.
+  const lung=[0]
+  for(let j=1;j<=fine;j++){
+    const a=pt[j-1],b=pt[j],y=.5*(a[1]+b[1])
+    const peso=1+1.65*S(1.72,1.68,y)*S(1.605,1.642,y)
+    lung.push(lung[j-1]+peso*Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]))
+  }
+  const n=Math.max(fine,Math.min(29,Math.ceil(lung[fine]/.018)))
+  const P=pt.slice(),N=no.slice()
+  let j=0
+  for(let k=1;k<n;k++){
+    const u=lung[fine]*k/n
+    while(j<fine-1 && u>lung[j+1])j++
+    const t=(u-lung[j])/(lung[j+1]-lung[j]||1), v=1-t
+    const a=P[Math.max(0,j-1)], b=P[j], c=P[j+1], d=P[Math.min(fine,j+2)]
+    const p=[],m=[]
+    for(let e=0;e<3;e++){
+      p.push(b[e]*v+c[e]*t+.5*v*t*(v*(2*b[e]-a[e]-c[e])+t*(2*c[e]-b[e]-d[e])))
+      m.push(N[j][e]*v+N[j+1][e]*t)
+    }
+    const l=Math.hypot(...m)||1
+    pt[k]=p
+    no[k]=[m[0]/l,m[1]/l,m[2]/l]
+  }
+  pt[n]=P[fine]
+  no[n]=N[fine]
 }
