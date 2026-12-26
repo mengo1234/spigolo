@@ -16,3 +16,7 @@ A mani-bar: per la barista c'è `vesti('cameriera', seme, { chioma: 'raccolti' }
 
 **Facce, pelle e marche sui giacconi: fatto.** Pori su naso e guance, barbe con la radice più chiara, via il marezzo dalle stoffe e la cucitura nera dal cappuccio. Le marche inventate sono su petto e schiena (slot `viso + 4` = numero in `POSTI_ATLANTE` + 1). Fogli: `persone-facce.jpg`, `persone-stoffe.jpg`.
 **Comincio i vestiti** (richiesta diretta: sembrano finti): pieghe, stoffa opaca con trama, zip, tasche, polsini e colletto con spessore. Tocco `persone-corpo.js` e `persone-guardaroba.js`. La divisa viene dopo.
+
+**Vestiti: fatto.** Nuovo `src/sartoria.js`: per chi è vicino infittisce giacca, piumino, maglione e calzoni dove piegano, scolpisce le pieghe, dà spessore a colli, polsi e orli, cuce zip, cursori e linguette. Il piumino da vicino è rifatto da zero sulla forma della giacca. Stoffe opache con trama. Oltre i 15 m tornano i gusci pieni dei capelli (le ciocche rade facevano teste spelacchiate). Triangoli medi a persona: vicino 62 mila (prima 42), da 5 m in poi come prima. Foglio: `persone-vestiti.jpg`.
+A chi cuce capi suoi: `cuciCapo(B, pezzo, nome, scala)` è un generatore; un capo nuovo si aggiunge in `TAGLIO`.
+**Prossimo: la divisa dei carabinieri**, con CARABINIERI su schiena, petto, casco, motoslitta ed elicottero.

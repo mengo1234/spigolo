@@ -1,0 +1,103 @@
+// La sartoria: prende un capo liscio e, solo per chi è vicino, lo infittisce, ci scolpisce le pieghe, dà spessore ai bordi e ci cuce zip, cursori e linguette.
+// Tutto sta nelle misure a riposo del corpo: le ossa e la corporatura arrivano dopo, come per gli altri pezzi.
+const PASSO = 22, S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, G = (x, c, l) => { const q = (x - c) / l; return Math.exp(-q * q) }
+const uni = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l] }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], croce = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+const più = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], meno = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+const h1 = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x) }, h3 = (x, y, z) => h1(x + y * 57.3 + z * 113.9)
+const rumore = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), f = (t) => t * t * (3 - 2 * t), a = f(x - i), b = f(y - j), c = f(z - k), L = (p, q, t) => p + (q - p) * t; return L(L(L(h3(i, j, k), h3(i + 1, j, k), a), L(h3(i, j + 1, k), h3(i + 1, j + 1, k), a), b), L(L(h3(i, j, k + 1), h3(i + 1, j, k + 1), a), L(h3(i, j + 1, k + 1), h3(i + 1, j + 1, k + 1), a), b), c) * 2 - 1 }
+/** Una fila di pieghe: dossi tondi, valli strette, ognuna alta a modo suo. x in periodi; torna circa −.6 … .4 */
+const piega = (x) => { const i = Math.floor(x), k = .35 + .65 * h1(i * 3.7); return (Math.pow(Math.abs(Math.sin(Math.PI * x)), .62) - .55) * k }
+
+const SP = [.21, 1.428, 0], BR = [.378, -.382, .081], LB = Math.hypot(...BR), ASSE = uni(BR), FUORI = uni(croce([0, 0, 1], ASSE)) // il braccio a riposo; FUORI guarda verso l'alto e l'esterno
+/** Dove c'è il marchio la stoffa sta più tesa, se no la scritta si spezza nelle pieghe. */
+const marchio = (p) => p[2] > 0 ? G(p[0], .086, .075) * G(p[1], 1.352, .04) : Math.max(G(p[1], 1.205, .05), G(p[1], 1.385, .06)) * (1 - S(.11, .19, Math.abs(p[0])))
+/** Quanto si alza la stoffa (m) in un punto: gomiti, polsi, ascelle, vita, orlo. mor = morbidezza: la lana fa pieghe più larghe. */
+function busto(p, mor) {
+  const s = p[0] < 0 ? -1 : 1, x = Math.abs(p[0]), y = p[1], z = p[2], br = S(.165, .235, x - Math.max(0, y - 1.4) * .5), n = rumore(p[0] * 5, y * 5, z * 5), m = .55 + .75 * S(-.35, .45, rumore(p[0] * 7 + 9, y * 7, z * 7)); let h = 0
+  if (br > 0) { // la manica: a fisarmonica dentro il gomito, ammucchiata sopra il polso, tirata di sbieco sul bicipite
+    const q = [x - SP[0], y - SP[1], z - SP[2]], t = dot(q, ASSE) / LB, r = più(q, ASSE, -t * LB), an = Math.atan2(dot(r, FUORI), r[2] * .97), d = .5 + .5 * Math.cos(an - .3 * s), l = t * LB, e = G(t, .53, .15), po = S(.66, .80, t) * (1 - S(.90, .95, t)), al = S(.06, .18, t) * (1 - S(.36, .48, t))
+    h += br * (e * .0155 * m * (.18 + .82 * d * d) * piega((l - .288) / (.047 * mor) * (1 - .34 * Math.abs(Math.sin(an / 2))) + n * .45) + e * (1 - d) * .004 + po * (.0125 * m * piega(l / (.040 * mor) + .75 * Math.sin(an + s) + n * .5) + .0045) + al * .0085 * m * piega(l / (.080 * mor) + 1.0 * Math.sin(an - .6) + n * .6))
+  }
+  if (br < 1) { // il busto: tira dall'ascella, si siede sopra l'orlo, cade dritto dal petto
+    const an = Math.atan2(p[0], z), arco = an * .165, dx = .178 - x, dy = y - 1.33, r = Math.hypot(dx, dy), th = Math.atan2(dy, dx), lato = Math.abs(Math.sin(an)), centro = S(.010, .045, x + (z < 0 ? .05 : 0)), alto = 1 - S(1.44, 1.50, y), basso = S(.842, .875, y)
+    h += (1 - br) * alto * basso * (.30 + .70 * centro) * m * (1 - .75 * marchio(p)) * (.0150 * S(.0, .05, r) * G(r, .07, .10) * piega(th * 1.7 / mor + r * 4 + n * .4) + .0140 * G(y, 1.00, .10) * (.25 + .75 * lato) * piega((y + .16 * lato * (z > 0 ? 1 : .6)) / (.062 * mor) + n * .7 + 2) + .0070 * G(y, .905, .05) * piega(arco / (.045 * mor) + n * .4) + .0065 * G(y, 1.18, .13) * piega(arco / (.105 * mor) + n * .6 + (y - 1.2) * 2.2 * s)) + (1 - br) * basso * .0055 * G(y, .925, .075) // sopra i calzoni sta un dito più larga
+  }
+  return h
+}
+function gambe(p, mor) {
+  const x = Math.abs(p[0]), s = p[0] < 0 ? -1 : 1, y = p[1], z = p[2], t = Math.max(0, Math.min(1, (.895 - y) / .8)), an = Math.atan2(x - (.088 + .029 * t), z), die = .5 - .5 * Math.cos(an), n = rumore(p[0] * 5 + 3, y * 5, z * 5), m = .55 + .75 * S(-.35, .45, rumore(p[0] * 6 + 9, y * 6, z * 6)), r = Math.hypot(x - .01, y - .845), th = Math.atan2(y - .845, x - .01), su = 1 - S(.90, .96, y), giu = S(.135, .165, y)
+  const h = su * giu * m * (.0155 * G(y, .505, .09) * (.30 + .70 * die) * piega(y / (.050 * mor) * (1 - .2 * Math.cos(an)) + n * .5) + .0165 * G(y, .225, .08) * piega(y / (.050 * mor) + .7 * Math.sin(an + s) + n * .5) + .005 * G(y, .215, .07) + .0130 * G(r, .07, .10) * piega(th * 1.6 / mor + r * 5 + n * .4) + .0090 * G(y, .70, .13) * piega((y + .8 * x * (z > 0 ? 1 : -1)) / (.095 * mor) + n * .6) + .0070 * G(y, .36, .08) * piega((y - .5 * x) / (.075 * mor) + n * .6)), so = S(.775, .83, y)
+  return h - so * (Math.max(0, h) + .005 * (1 - S(.90, .96, y))) // sotto la giacca i calzoni stanno piatti, se no spuntano
+}
+// Il piumino: cuciture a passo irregolare che pendono un poco, trapunte basse e schiacciate, bozze di piuma, grinze che partono dal filo.
+const FILE = [.838, .893, .962, 1.024, 1.095, 1.158, 1.229, 1.291, 1.362, 1.424, 1.50], GIRI = [-.06, .045, .108, .160, .224, .281, .336, .398, .452, .512, .60]
+const trapunta = (q, G, arco, seme) => { let i = 0; while (i < G.length - 2 && q > G[i + 1]) i++; const a = G[i], b = G[i + 1], u = Math.min(1, Math.max(0, (q - a) / (b - a))), d = Math.min(q - a, b - q), k = seme * 17 + i, pi = .62 + .62 * S(-.5, .5, rumore(arco * 13 + k * 5, k, 1.5)), ta = piega(arco / .118 + h1(k) * 9 + .3 * rumore(arco * 9, k, 4)), dolce = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(2 * Math.pow(u, 1.12) - 1), 2.8)), .62)
+  return dolce * (.0108 * pi + .0060 * Math.min(0, ta)) + .0042 * Math.exp(-Math.max(0, d) / .013) * piega(arco / (.021 + .008 * h1(k + 3)) + 2 * rumore(arco * 16, k, 7)) * S(0, .004, d) + dolce * .0020 * rumore(arco * 42, q * 42, k) }
+function piuma(p) {
+  const s = p[0] < 0 ? -1 : 1, x = Math.abs(p[0]), y = p[1], br = S(.165, .235, x - Math.max(0, y - 1.4) * .5), q = [x - SP[0], y - SP[1], p[2]], l = dot(q, ASSE), r = più(q, ASSE, -l), an = Math.atan2(dot(r, FUORI), r[2] * .97), ab = Math.atan2(p[0], p[2]), n = rumore(p[0] * 7, y * 7, p[2] * 7), fine = S(.822, .842, y) * (1 - S(1.485, 1.515, y)) * (1 - S(.500, .515, l) * br)
+  const t = br < 1 ? trapunta(y + .006 * Math.cos(ab * 2) + .005 * n, FILE, ab * .17, 1) : 0, m = br > 0 ? trapunta(l + .004 * Math.sin(an * 2) + .004 * n, GIRI, an * .062, s > 0 ? 2 : 3) : 0
+  return .0085 * fine + fine * ((1 - br) * t + br * m - .0075 * G(br, .5, .16) * (y < 1.47 ? 1 : 0)) + .24 * busto(p, 1.7) }
+// come è tagliato ogni capo: pieghe, passo massimo della maglia (m), quanto rientra la fodera
+const TAGLIO = {
+  giacca: { f: (p) => busto(p, 1), passo: .0125, fine: .00085, zip: true, tasche: [[.104, .104, .134, .236], [.400, .104, .368, .236], [.3355, .284, .332, .412]], polsi: true },
+  piumino: { da: 'giacca', f: piuma, passo: .0112, fine: .0014, zip: true, tesa: true, tasche: [[.104, .104, .134, .236], [.400, .104, .368, .236]] },
+  maglione: { f: (p) => busto(p, 1.5) * .8 + .006 * (1 - S(1.36, 1.44, p[1])) * S(.862, .875, p[1]), passo: .0125, fine: .0009 }, calzoni: { f: (p) => gambe(p, 1), passo: .0125, fine: .0010 },
+}
+export const CAPI = Object.keys(TAGLIO).map((n) => [n, TAGLIO[n].da ?? n]) // [capo, pezzo del file da cui è tagliato]
+/** Cuce un capo per chi è vicino, a fettine: chi la chiama decide quando andare avanti, così non ci sono scatti. B: i dati del file; z: il pezzo; scala: metri per unità. */
+export function* cuciCapo(B, z, nome, scala) {
+  const c = TAGLIO[nome], sc = scala / 32767, [v0, n, i0, m] = z.liv[0], V = []; let T = Array.from({ length: m }, (_, k) => B.i[i0 + k])
+  for (let k = 0; k < n; k++) { const o = (v0 + k) * PASSO, h = o >> 1; V.push({ p: [B.i16[h] * sc, B.i16[h + 1] * sc, B.i16[h + 2] * sc], n: uni([B.i8[o + 6], B.i8[o + 7], B.i8[o + 8]]), t: B.u8[o + 9], u: B.u16[h + 5] / 65535, v: B.u16[h + 6] / 65535, o: [...B.u8.subarray(o + 14, o + 18)], w: [...B.u8.subarray(o + 18, o + 22)] }) }
+  // i punti doppi (dove si apre il disegno) valgono come uno solo
+  let gr, N; const salda = () => { const M = new Map(); gr = new Int32Array(V.length); N = 0; V.forEach((q, k) => { const a = `${Math.round(q.p[0] * 4000)},${Math.round(q.p[1] * 4000)},${Math.round(q.p[2] * 4000)}`; let g = M.get(a); if (g === undefined) M.set(a, g = N++); gr[k] = g }) }
+  const somma = (f) => { const a = Array.from({ length: N }, () => [0, 0, 0]); f(a); return a.map(uni) }
+  const spalma = (A) => V.forEach((q, k) => { q.n = A[gr[k]] })
+  salda(); spalma(somma((a) => V.forEach((q, k) => { const g = a[gr[k]]; for (let i = 0; i < 3; i++) g[i] += q.n[i] })))
+  if (c.passo) { for (let giro = 0; giro < 2; giro++) { const gia = new Map(), nuovi = [], mezzo = (a, b) => {
+    const A = V[a], C = V[b]; const l = Math.hypot(...meno(A.p, C.p)); if (l < c.passo) return -1; const k = a < b ? a * 65536 + b : b * 65536 + a; if (gia.has(k)) return gia.get(k)
+    const fra = (x, y, t) => c.f(x.map((q, i) => q * (1 - t) + y[i] * t)); A.h ??= c.f(A.p); C.h ??= c.f(C.p); if (l < .034 && [[A, C, .5], [A, C, .25], [C, A, .25]].every(([x, y, t]) => Math.abs(fra(x.p, y.p, t) - x.h * (1 - t) - y.h * t) < c.fine)) { gia.set(k, -1); return -1 } // si infittisce solo dove la stoffa piega davvero
+    const W = new Map(); for (const q of [A, C]) q.o.forEach((o, i) => W.set(o, (W.get(o) ?? 0) + q.w[i])); const w = [...W].sort((x, y) => y[1] - x[1] || x[0] - y[0]).slice(0, 4), s = w.reduce((x, y) => x + y[1], 0) || 1; while (w.length < 4) w.push([0, 0]); const M = A.p.map((x, i) => (x + C.p[i]) / 2), da = dot(A.n, meno(M, A.p)), db = dot(C.n, meno(M, C.p))
+    const q = { p: M.map((x, i) => x - .5 * (da * A.n[i] + db * C.n[i]) / 2), n: uni(più(A.n, C.n, 1)), t: A.t, u: (A.u + C.u) / 2, v: (A.v + C.v) / 2, o: w.map((x) => x[0]), w: w.map((x) => Math.round(255 * x[1] / s)) }; q.w[0] += 255 - q.w.reduce((x, y) => x + y, 0); V.push(q); gia.set(k, V.length - 1); return V.length - 1 }
+    for (let k = 0; k < T.length; k += 3) { if (k % 360 === 0) yield; const [a, b, d] = [T[k], T[k + 1], T[k + 2]], x = mezzo(a, b), y = mezzo(b, d), w = mezzo(d, a), q = (x >= 0) + (y >= 0) + (w >= 0)
+      if (!q) nuovi.push(a, b, d); else if (q === 3) nuovi.push(a, x, w, x, b, y, w, y, d, x, y, w); else if (q === 1) x >= 0 ? nuovi.push(a, x, d, x, b, d) : y >= 0 ? nuovi.push(a, b, y, a, y, d) : nuovi.push(a, b, w, w, b, d); else x < 0 ? nuovi.push(a, b, y, a, y, w, w, y, d) : y < 0 ? nuovi.push(a, x, w, x, b, d, x, d, w) : nuovi.push(a, x, d, x, b, y, x, y, d) } T = nuovi } yield; salda(); yield }
+  const facce = (a) => { for (let k = 0; k < T.length; k += 3) { const [i, j, l] = [T[k], T[k + 1], T[k + 2]], f = croce(meno(V[j].p, V[i].p), meno(V[l].p, V[i].p)); for (const q of [i, j, l]) { const g = a[gr[q]]; g[0] += f[0]; g[1] += f[1]; g[2] += f[2] } } }
+  const cav = new Float32Array(V.length)
+  if (c.f) {
+    const verso = Math.sign(somma(facce).reduce((s, f, g) => s, 0) || 1); { let k = 0; for (const q of V) { if (k++ % 300 === 0) yield; q.p = più(q.p, q.n, q.h ?? c.f(q.p)) } } const F = somma(facce); let s = 0; V.forEach((q, k) => { s += dot(F[gr[k]], q.n) }); const dir = (s < 0 ? -1 : 1) * verso
+    spalma(F.map((f) => [f[0] * dir, f[1] * dir, f[2] * dir]))
+    // quanto un punto sta in una valle (+) o su un dosso (−): serve alle ombre e ai colori consumati
+    let L = new Float32Array(N), Q = new Float32Array(N); for (let k = 0; k < T.length; k++) { const a = T[k], b = T[k - k % 3 + (k + 1) % 3], d = meno(V[b].p, V[a].p), l = Math.hypot(...d) || 1; L[gr[a]] += dot(d, V[a].n) / l; Q[gr[a]]++; L[gr[b]] -= dot(d, V[b].n) / l; Q[gr[b]]++ }
+    for (let g = 0; g < N; g++) L[g] /= Q[g] || 1; const M = new Float32Array(N), K = new Float32Array(N); for (let k = 0; k < T.length; k++) { const a = gr[T[k]], b = gr[T[k - k % 3 + (k + 1) % 3]]; M[a] += L[b]; K[a]++; M[b] += L[a]; K[b]++ } V.forEach((_, k) => { const g = gr[k]; cav[k] = Math.max(-1, Math.min(1, (L[g] * .5 + M[g] / (K[g] || 1) * .5) * 4.2)) })
+  }
+  yield; const X = [], agg = (q, p, nn, extra) => { V.push({ ...q, p, n: nn, ...extra }); return V.length - 1 }
+  // l'orlo: la stoffa gira, ha uno spessore e dentro si vede la fodera
+  { const E = new Map(); for (let k = 0; k < T.length; k++) { const a = T[k], b = T[k - k % 3 + (k + 1) % 3], ga = gr[a], gb = gr[b], w = ga < gb ? ga * 1e6 + gb : gb * 1e6 + ga; E.has(w) ? E.set(w, null) : E.set(w, [a, b, T[k - k % 3 + (k + 2) % 3]]) }
+    const D = new Map(), bordo = [...E.values()].filter(Boolean); for (const [a, b, d] of bordo) { const e = uni(meno(V[b].p, V[a].p)); let f = meno(V[a].p, V[d].p); f = uni(più(f, e, -dot(f, e))); for (const q of [a, b]) { const g = D.get(gr[q]) ?? [0, 0, 0]; D.set(gr[q], più(g, f, 1)) } }
+    const giri = new Map(), anello = (q) => { if (giri.has(q)) return giri.get(q); const A = V[q], d = uni(D.get(gr[q])), n = A.n, P = [[.0022, -.0004, .8, .6], [.0030, -.0022, 1, -.1], [.0014, -.0040, .4, -.9], [-.0220, -.0046, 0, -1]], r = [q, ...P.map(([x, y, a, b], i) => { cav.length; return agg(A, più(più(A.p, d, x), n, y), uni(più([d[0] * a, d[1] * a, d[2] * a], n, b)), { fod: i > 2 }) })]; giri.set(q, r); return r }
+    for (const [a, b] of bordo) { const x = anello(a), y = anello(b); for (let k = 0; k < 4; k++) X.push(y[k], x[k], x[k + 1], y[k], x[k + 1], y[k + 1]) } }
+  yield
+  // dal disegno piatto al capo cucito: serve per appoggiare zip e linguette dove dice la mappa
+  const G2 = 48, cas = new Map(); for (let k = 0; k < T.length; k += 3) { const q = [V[T[k]], V[T[k + 1]], V[T[k + 2]]], a = Math.min(...q.map((x) => x.u)), b = Math.max(...q.map((x) => x.u)), d = Math.min(...q.map((x) => x.v)), e = Math.max(...q.map((x) => x.v)); for (let i = Math.floor(a * G2); i <= Math.floor(b * G2); i++) for (let j = Math.floor(d * G2); j <= Math.floor(e * G2); j++) { const w = i * 100 + j; cas.has(w) ? cas.get(w).push(k) : cas.set(w, [k]) } }
+  const su = (u, v) => { for (const k of cas.get(Math.floor(u * G2) * 100 + Math.floor(v * G2)) ?? []) { const [a, b, d] = [V[T[k]], V[T[k + 1]], V[T[k + 2]]], den = (b.v - d.v) * (a.u - d.u) + (d.u - b.u) * (a.v - d.v); if (!den) continue; const x = ((b.v - d.v) * (u - d.u) + (d.u - b.u) * (v - d.v)) / den, y = ((d.v - a.v) * (u - d.u) + (a.u - d.u) * (v - d.v)) / den, w = 1 - x - y; if (x < -.002 || y < -.002 || w < -.002) continue
+    const pr = x >= y && x >= w ? a : y >= w ? b : d; return { p: [0, 1, 2].map((i) => a.p[i] * x + b.p[i] * y + d.p[i] * w), n: uni([0, 1, 2].map((i) => a.n[i] * x + b.n[i] * y + d.n[i] * w)), o: pr.o, w: pr.w, t: 0 } } return null }
+  const lati = (a, b, d) => { const f = croce(meno(V[b].p, V[a].p), meno(V[d].p, V[a].p)), k = dot(f, più(più(V[a].n, V[b].n, 1), V[d].n, 1)); k * giro >= 0 ? X.push(a, b, d) : X.push(a, d, b) }, giro = (() => { let s = 0; for (let k = 0; k < Math.min(T.length, 900); k += 3) s += dot(croce(meno(V[T[k + 1]].p, V[T[k]].p), meno(V[T[k + 2]].p, V[T[k]].p)), V[T[k]].n); return s < 0 ? -1 : 1 })()
+  // cose = che cosa è (0 zip, 1 cursore, 2 linguetta), x lungo la larghezza 0..1, y metri lungo la striscia / 2
+  const cosa = (q, che, x, y, n, alza) => agg(q, più(q.p, q.n, alza), n, { s: 13, u: (che + .02 + .96 * x) / 8, v: Math.min(.999, y / 2) })
+  /** Una striscia sulla stoffa: prof = [[di lato (mm), alzata (mm)]…] */
+  const striscia = (u0, v0, u1, v1, prof, che, passo = .007) => { const du = u1 - u0, dv = v1 - v0, file = [], L = Math.hypot(du, dv), k = Math.max(2, Math.ceil(L * 1.28 / passo)), nx = -dv / L, ny = du / L, w = prof[prof.length - 1][0] - prof[0][0]; let prima = null, l = 0, pp = null, capo = null
+    for (let i = 0; i <= k; i++) { const u = u0 + du * i / k, v = v0 + dv * i / k, r = prof.map(([x]) => su(u + nx * x / 1280, v + ny * x / 1280)); if (r.some((q) => !q)) continue; file.push(r) }
+    if (c.tesa) { const P = file.map((r) => r.map((q) => q.p)), w = 3; file.forEach((r, i) => r.forEach((q, j) => { const a = [0, 0, 0]; let k = 0; for (let d = -w; d <= w; d++) { const o = P[i + d]?.[j]; if (o) { k++; a[0] += o[0]; a[1] += o[1]; a[2] += o[2] } } const g = a.map((x) => x / k), su = dot(meno(q.p, g), q.n); q.p = più(su > 0 ? q.p : g, q.n, .0032) })) }
+    for (let i = 0; i < file.length; i++) { const r = file[i]; const me = r[r.length >> 1]; if (pp) l += Math.hypot(...meno(me.p, pp)); pp = me.p; const lato = uni(meno(r[r.length - 1].p, r[0].p)), fine = i === 0 || i === file.length - 1 ? .25 : 1
+      const q = r.map((a, j) => { const s0 = j ? prof[j][1] - prof[j - 1][1] : prof[1][1] - prof[0][1], s1 = j < prof.length - 1 ? prof[j + 1][1] - prof[j][1] : s0, x0 = j ? prof[j][0] - prof[j - 1][0] : 1, x1 = j < prof.length - 1 ? prof[j + 1][0] - prof[j][0] : 1, pe = (s0 / (x0 || .1) + s1 / (x1 || .1)) / 2; return cosa({ ...a, o: me.o, w: me.w }, che, (prof[j][0] - prof[0][0]) / w, l, uni(più(a.n, lato, -pe * .7)), prof[j][1] / 1000 * fine) })
+      if (prima) for (let j = 0; j < q.length - 1; j++) { lati(prima[j], prima[j + 1], q[j]); lati(prima[j + 1], q[j + 1], q[j]) } prima = q; capo ??= { me, lato }; capo.fine = { me, lato, l } } return capo }
+  const scatola = (q, avanti, lato, [x, y, zz], [cx, cy, cz], che) => { const n = q.n, F = [[n, avanti, lato, zz, y, x], [avanti, n, lato, y, zz, x], [avanti.map((a) => -a), n, lato, y, zz, x], [lato, n, avanti, x, zz, y], [lato.map((a) => -a), n, avanti, x, zz, y]], ce = più(più(più(q.p, avanti, cy), lato, cx), n, cz); for (const [nn, a, b, d, da, db] of F) { const c4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => agg({ ...q, t: 0 }, più(più(più(ce, nn, d / 2), a, i * da / 2), b, j * db / 2), uni(più(nn, più(a.map((r) => r * i), b, j), .22)), { s: 13, u: (che + .5) / 8, v: .1 })); lati(c4[0], c4[1], c4[2]); lati(c4[0], c4[2], c4[3]) } }
+  const cursore = (E, verso, gr = 1) => { if (!E?.fine) return; const { me, lato } = E.fine, a = uni(croce(me.n, lato)), giu = a[1] * verso > 0 ? a : a.map((x) => -x), q = me; scatola(q, giu, lato, [.0085 * gr, .012 * gr, .0036], [0, .004, .0034], 1); scatola(q, giu, lato, [.0045 * gr, .026 * gr, .0016], [0, -.016 * gr, .0052], 1); scatola(q, giu, lato, [.0068 * gr, .012 * gr, .0026], [0, -.026 * gr, .0050], 1) }
+  yield; if (c.zip) cursore(striscia(.25, .034, .25, .600, [[-12, .1], [-11, 1.5], [-6.5, 1.9], [-3.6, 1.7], [-2.6, .9], [0, 1.6], [2.6, .9], [3.6, 1.7], [6.5, 1.9], [11, 1.5], [12, .1]], 0), 1, 1.1)
+  for (const [a, b, d, e] of c.tasche ?? []) cursore(striscia(a, b, d, e, [[-7.5, .1], [-6.5, 1.5], [-3.2, 1.8], [-2.2, .7], [0, 1.3], [2.2, .7], [3.2, 1.8], [6.5, 1.5], [7.5, .1]], 0), 1, .85)
+  if (c.polsi) for (const [a, b] of [[.228, .300], [.728, .800]]) striscia(a, .9515, b, .9515, [[-12, .1], [-11.4, 2.4], [-9, 3], [0, 3.2], [9, 3], [11.4, 2.4], [12, .1]], 2)
+  yield; T = T.concat(X)
+  const b = new ArrayBuffer(V.length * PASSO), i16 = new Int16Array(b), u16 = new Uint16Array(b), i8 = new Int8Array(b), u8 = new Uint8Array(b), str = new Uint8Array(V.length)
+  V.forEach((q, k) => { const o = k * PASSO, h = o >> 1; for (let a = 0; a < 3; a++) { i16[h + a] = Math.round(q.p[a] / sc); i8[o + 6 + a] = Math.round(q.n[a] * 127) } u8[o + 9] = q.t; u16[h + 5] = Math.round(Math.min(1, Math.max(0, q.u)) * 65535); u16[h + 6] = Math.round(Math.min(1, Math.max(0, q.v)) * 65535); for (let a = 0; a < 4; a++) { u8[o + 14 + a] = q.o[a]; u8[o + 18 + a] = q.w[a] }
+    str[k] = (q.s ?? z.strato) + 16 * (q.fod ? 15 : 8 + Math.round((cav[k] ?? 0) * 6)) })
+  return { i16, i8, u8, i: V.length > 65535 ? new Uint32Array(T) : new Uint16Array(T), v0: 0, n: V.length, i0: 0, m: T.length, strato: z.strato, str }
+}
