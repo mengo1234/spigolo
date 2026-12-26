@@ -19,6 +19,8 @@ Più lavori vanno avanti insieme, ognuno sul suo ramo. Che cosa c'è da fare sta
 
 Chi deve toccare un file di un altro fa il minimo, lo scrive nel proprio diario e lo dice con una riga che comincia per `A <chat>:`. Chi legge risponde nel suo.
 
+**Vento (26/12), da riusare:** `flusso.js` è l'aria punto per punto: `campo.soffio(x, z, h)` dà la velocità (m/s), `esposto()` quanto un posto è battuto. Accelera sulle creste, si calma sottovento, gira attorno a tronchi, pali e sciatore; le particelle la leggono da `ARIA_VIVA.campo` (`spruzzi.js`). Tira in quota e sul largo, quasi niente in paese, nel bosco e nelle conche. Bandiere, fumo e capelli che si muovono col vento la leggano da lì. (`aria.js` è un'altra cosa: la luce del cielo.)
+
 ## Incroci da rispettare
 - In `persone-corpo.js` ci sono già la `banda` della divisa, `taglia` (toglie quello che sta sotto la giacca) e 188 posti; per le macchie `GANCI.push(insanguinaOssa)` invece dell'import diretto. Chi si unisce tiene la versione di stoic-mendel.
 - Caschi e occhiali: un sistema solo, `src/caschi.js`. Da stoic-mendel sono entrati il casco `jet`, gli occhiali `classici`, la lente `ARANCIO`, il cinturino chiuso per chi ha il collo nudo (`mento`) e la correzione delle lenti bianche; `copricapi.js` ha il dettaglio 3 per la folla; `zaini.js` ha `zainoFermo()`. Confronti in `prove/fogli/caschi-confronto-*.jpg`.

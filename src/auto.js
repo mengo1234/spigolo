@@ -20,11 +20,19 @@ const carica = () => (file ??= Promise.all(['json', 'bin'].map((e) => fetch(`${r
   let o = 0; const M = d.map((m) => ({ ...m, livelli: m.livelli.map(({ v, i, vetri }) => {
     const p = new Int16Array(b, o, v * 4); o += v * 8; const n = new Int16Array(b, o, v * 4); o += v * 8; const t = new Uint16Array(b, o, v * 2); o += v * 4; const I = new Uint16Array(b, o, i); o += i * 2 + (i % 2) * 2
     const P = new Float32Array(v * 3), c = new Float32Array(v * 4) // c: di che è fatto, spessore della neve, e per le ruote il centro (y, z)
-    for (let k = 0; k < v; k++) { const q = n[k * 4 + 3], z = p[k * 4 + 2] / 10000; n[k * 4 + 3] = 0; for (let j = 0; j < 3; j++) P[k * 3 + j] = p[k * 4 + j] / 10000; const a = m.assi[z > 0 ? 0 : 1]; c.set([q, p[k * 4 + 3] / 10000, q === RUOTA && Math.hypot(P[k * 3 + 1] - a[0], z - a[1]) < a[2] * 1.05 ? a[0] : 0, a[1]], k * 4) }
+    for (let k = 0; k < v; k++) {
+      const q = n[k * 4 + 3], z = p[k * 4 + 2] / 10000
+      n[k * 4 + 3] = 0
+      for (let j = 0; j < 3; j++) P[k * 3 + j] = p[k * 4 + j] / 10000
+      const centro = m.ruote?.[(z > 0 ? 0 : 2) + (p[k * 4] > 0 ? 1 : 0)]
+      const a = m.assi[z > 0 ? 0 : 1], y0 = centro?.[1] ?? a[0], z0 = centro?.[2] ?? a[1]
+      const gira = q === RUOTA && Math.hypot(P[k * 3 + 1] - y0, z - z0) < (centro?.[3] ?? a[2]) * 1.05
+      c.set([q, p[k * 4 + 3] / 10000, gira ? y0 : 0, z0], k * 4)
+    }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(t, 2, true)); g.setAttribute('fatto', new THREE.BufferAttribute(c, 4)); g.setIndex(new THREE.BufferAttribute(I, 1))
     g.addGroup(0, i - vetri, 0); if (vetri) g.addGroup(i - vetri, vetri, 1); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, m.alto / 2, 0), Math.hypot(m.lungo, m.largo, m.alto) / 2 + 0.1); return g
   }) }))
-  await Promise.all(M.map(async (m) => { const [t, q] = await Promise.all([foglio(m.nome, true), foglio(m.nome + '-dati')]); m.materiali = materiali(t, q, m.assi) })); return M
+  await Promise.all(M.map(async (m) => { const [t, q] = await Promise.all([foglio(m.nome, true), foglio(m.nome + '-dati')]); m.materiali = materiali(t, q, m.assi, m.ruote) })); return M
 }))
 /** Targhe inventate: hanno lettere (I, O, Q, U) che su quelle vere non ci sono mai. */
 function targhe() {
@@ -34,19 +42,35 @@ function targhe() {
 }
 let TARGHE_
 /** Due materiali con lo stesso shader: i pieni e, solo da vicino, i vetri trasparenti con l'abitacolo dietro. */
-function materiali(tinte, dati, assi) {
-  const u = { tinte: { value: tinte }, dati: { value: dati }, targhe: (TARGHE_ ??= { value: targhe() }), assi: { value: new THREE.Vector4(assi[0][1], assi[1][1], assi[0][0], assi[0][2]) } }
+function materiali(tinte, dati, assi, ruote) {
+  // I centri sono già misurati dal generatore. Le vecchie tabelle in cache
+  // hanno solo gli assi, con il perno trasversale originale a 68 cm.
+  const avantreno = new THREE.Vector3(ruote?.[0][0] ?? -.68, ruote?.[1][0] ?? .68, 1 / (assi[0][1] - assi[1][1]))
+  const u = { tinte: { value: tinte }, dati: { value: dati }, targhe: (TARGHE_ ??= { value: targhe() }), assi: { value: new THREE.Vector4(assi[0][1], assi[1][1], assi[0][0], assi[0][2]) }, avantreno: { value: avantreno } }
   return [false, true].map((vetri) => {
     const m = new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 1, clearcoat: 1, clearcoatRoughness: 0.035, side: vetri ? THREE.FrontSide : THREE.DoubleSide, transparent: vetri, depthWrite: !vetri })
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u)
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 fatto, moto; attribute vec2 neve; varying vec3 vTin, vPos; varying vec4 vChe, vLuci; varying vec2 vFog;')
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 avantreno; attribute vec4 fatto, moto; attribute vec2 neve; varying vec3 vTin, vPos; varying vec4 vChe, vLuci; varying vec2 vFog;')
         .replace('#include <beginnormal_vertex>', `vec3 objectNormal=normal.xyz; bool gira=fatto.x>1.5&&fatto.x<2.5&&fatto.z>0.; float cR=cos(moto.x), sR=sin(moto.x), cS=cos(moto.y), sS=sin(moto.y);
-          if(gira){ objectNormal.yz=vec2(cR*objectNormal.y-sR*objectNormal.z,sR*objectNormal.y+cR*objectNormal.z); if(fatto.w>0.) objectNormal.xz=vec2(cS*objectNormal.x+sS*objectNormal.z,cS*objectNormal.z-sS*objectNormal.x); }`)
+          float perno=0.;
+          if(gira){
+            objectNormal.yz=vec2(cR*objectNormal.y-sR*objectNormal.z,sR*objectNormal.y+cR*objectNormal.z);
+            if(fatto.w>0.){
+              // Ackermann. I prolungamenti dei due assi di sterzo si incontrano sullo stesso centro di curva.
+              perno=position.x<0. ? avantreno.x : avantreno.y;
+              vec2 sterzo=normalize(vec2(cS-perno*avantreno.z*sS,sS));
+              cS=sterzo.x; sS=sterzo.y;
+              objectNormal.xz=vec2(cS*objectNormal.x+sS*objectNormal.z,cS*objectNormal.z-sS*objectNormal.x);
+            }
+          }`)
         .replace('#include <begin_vertex>', `vec3 transformed=position;
-          if(gira){ vec2 q=position.yz-fatto.zw; transformed.yz=fatto.zw+vec2(cR*q.x-sR*q.y,sR*q.x+cR*q.y); if(fatto.w>0.){ vec2 h=vec2(position.x-sign(position.x)*.68,transformed.z-fatto.w); transformed.xz=vec2(sign(position.x)*.68,fatto.w)+vec2(cS*h.x+sS*h.y,cS*h.y-sS*h.x); } }
+          if(gira){ vec2 q=position.yz-fatto.zw; transformed.yz=fatto.zw+vec2(cR*q.x-sR*q.y,sR*q.x+cR*q.y); if(fatto.w>0.){ vec2 h=vec2(position.x-perno,transformed.z-fatto.w); transformed.xz=vec2(perno,fatto.w)+vec2(cS*h.x+sS*h.y,cS*h.y-sS*h.x); } }
           if(fatto.x>4.5) transformed.y+=neve.x>0.?fatto.y*neve.x*.1:-.06;
-          vTin=instanceColor; vChe=vec4(fatto.x,neve,0.); vPos=position; vFog=uv; vLuci=moto;`).replace('#include <color_vertex>', '')
+          // Coordinate del battistrada prima del rotolamento e della sterzata.
+          float centroX=position.x<0. ? avantreno.x : avantreno.y;
+          vTin=instanceColor; vChe=vec4(fatto.x,neve,position.x-centroX); vPos=position; vFog=uv;
+          vLuci=vec4(position.yz-fatto.zw,moto.zw);`).replace('#include <color_vertex>', '')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
           uniform sampler2D tinte, dati, targhe; uniform vec4 assi; varying vec3 vTin, vPos; varying vec4 vChe, vLuci; varying vec2 vFog;
           float hA(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
@@ -63,6 +87,21 @@ function materiali(tinte, dati, assi) {
           if(che==4.){ float kA=floor(vChe.z*${TARGHE - 0.01}); tA=texture2D(targhe,vec2((mod(kA,2.)+vFog.x)*.5,1.-(floor(kA/2.)+1.-vFog.y)*56./512.)).rgb; sale*=.5; }
           // neve incrostata nei passaruota e sulle gomme
           float crosta=(1.-bianco)*step(.5,abs(vPos.x))*((che==2.)?smoothstep(.62,.78,n1*.6+n2*.5)*.8*smoothstep(assi.w*.86,assi.w*.97,length(vPos.yz-vec2(assi.z,vPos.z>0.?assi.x:assi.y))):0.);
+          if(che==2. && length(vViewPosition)<10. && length(vLuci.xy)>.90*assi.w){
+            // 64 tasselli a V, canali longitudinali e neve rimasta nei solchi.
+            float vicino=1.-smoothstep(2.,10.,length(vViewPosition));
+            float gomma=smoothstep(.90,.97,length(vLuci.xy)/assi.w)*vicino;
+            float x=abs(vChe.w)/assi.w;
+            float giro=atan(vLuci.x,vLuci.y)*10.185916;
+            float taglio=abs(fract(giro-3.85*x+.22*step(.12,x))-.5);
+            float solco=1.-smoothstep(.055,.15,taglio);
+            solco=max(solco,1.-smoothstep(.009,.028,abs(x-.12)));
+            float bordo=1.-smoothstep(.018,.07,abs(taglio-.16));
+            tA=mix(tA,tA*.24,solco*gomma)+vec3(.014)*bordo*gomma;
+            dA.r=mix(dA.r,.82,gomma);
+            sale*=1.-gomma*(.42+.44*solco);
+            crosta*=mix(1.,.08+solco*.65,gomma);
+          }
           if(bianco>.5) tA=vec3(.84,.885,.95)*(.95+.08*nz);
           diffuseColor.rgb=mix(mix(tA,vec3(.36,.345,.32)*(.8+.4*n2),sale*.85),vec3(.8,.84,.9),crosta)*(1.-.85*dentroA);`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=bianco>.5?.94:mix(max(dA.r,vernice*.42),.9,max(sale,crosta));').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=(bianco>.5||che==1.)?0.:max(dA.g,vernice*.28)*(1.-sale)*(1.-crosta)*(1.-dentroA);')

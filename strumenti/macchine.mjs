@@ -2,6 +2,7 @@
 // li raddrizza, unisce carrozzeria, vetri, fanali e ruote in una maglia, ci modella sopra la neve, fa tre livelli e un foglio di colori per modello.
 // node strumenti/macchine.mjs generic_passenger_car_pack.glb      (serve il server acceso: PORTA, e CHROME, ANGOLO come le prove)
 import puppeteer from 'puppeteer-core'
+import { arrotondaAuto } from './pneumatici.mjs'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 const [, , da] = process.argv, E = process.env, base = `http://127.0.0.1:${E.PORTA ?? 5410}`, qui = (f) => new URL('../' + f, import.meta.url)
 const b = await puppeteer.launch({ executablePath: E.CHROME, headless: true, protocolTimeout: 600000, args: ['--no-sandbox', '--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] }), p = await b.newPage()
@@ -77,6 +78,7 @@ const fatti = await p.evaluate(async () => {
   }
   return fuori
 }); await b.close()
+for (const m of fatti) m.bin = arrotondaAuto(m, Buffer.from(m.bin, 'base64')).toString('base64')
 mkdirSync(qui('public/auto'), { recursive: true }); const B = Buffer.concat(fatti.map((f) => Buffer.from(f.bin, 'base64'))); writeFileSync(qui('public/auto/macchine.bin'), B); let kb = B.length
 for (const f of fatti) for (const [k, n] of [['tinte', f.nome], ['dati', f.nome + '-dati']]) { const q = Buffer.from(f[k], 'base64'); kb += q.length; writeFileSync(qui(`public/auto/${n}.webp`), q) }
 writeFileSync(qui('public/auto/macchine.json'), JSON.stringify(fatti.map(({ bin, tinte, dati, ...q }) => q))); console.log('in tutto', (kb / 1024).toFixed(0), 'KB')
