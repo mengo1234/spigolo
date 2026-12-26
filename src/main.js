@@ -24,6 +24,7 @@ import { scaricaRacines, Aperto, TINTA, respiro } from './aperto.js'
 import { Giro, Mappa } from './libero.js'
 import { saltaSalita } from './salita.js'
 import { PERCHE } from './caduta.js'
+import { ansima, mozzato } from './male-suoni.js'
 import { Trick } from './trick.js'
 import { frenando } from './frenata.js'
 import { calma, indovina, sospendi } from './qualita.js'
@@ -429,6 +430,7 @@ function eventi() {
   for (const e of S.d.eventi.splice(0)) {
     if (e.tipo === 'atterra' && e.durata > 0.15) suono.atterra(e.durata, S?.d?.tonfo)
     if (e.tipo === 'caduta') { S.combo = 1; suono.botta(); avviso(PERCHE[e.causa], 'caduta', 3000); voce.di(PERCHE[e.causa]); if (S.giro) fatto('caduta') }
+    else if (e.tipo === 'ferito') mozzato(suono, e.quanto)
     else if (e.tipo === 'ribatte') suono.atterra(0.6 * e.forza, { soffice: e.soffice, fondo: 0.4 * e.forza, vn: 7 * e.forza, giu: 0.05, fermo: 0.05 })
     else if (e.tipo === 'rialzo') avviso('Di nuovo in piedi', 'info', 1100)
     else if (e.tipo === 'stacco') suono.nota(660, 0.12)
@@ -533,7 +535,7 @@ function ciclo(t) {
       if (!S) return
       salti(dt); atterraggio(); if (S.giro) festeggia()
       if ((S.d.rischio ?? 0) > 0.45 && S.tempo > S.instabile) { S.instabile = S.tempo + 3; avviso('Attento!', 'occhio', 1100); suono.correggi() }
-      const fermo = !!S.giro?.salita; if (fermo && S.giro.salita.tocca) { suono.rulliera(S.giro.salita.tocca); S.giro.salita.tocca = 0 } suono.scia(fermo ? 0 : S.d.v, S.d.aria || fermo ? 0 : S.d.spigolo, S.d.aria || fermo ? 0 : S.d.sbando, fermo ? null : S.d); eventi(); if (S.lezione.tipo !== 'gara' && !S.giro) chiama()
+      const fermo = !!S.giro?.salita; if (fermo && S.giro.salita.tocca) { suono.rulliera(S.giro.salita.tocca); S.giro.salita.tocca = 0 } suono.scia(fermo ? 0 : S.d.v, S.d.aria || fermo ? 0 : S.d.spigolo, S.d.aria || fermo ? 0 : S.d.sbando, fermo ? null : S.d); ansima(suono, S.d, dt); eventi(); if (S.lezione.tipo !== 'gara' && !S.giro) chiama()
       scrivi('pendenza', Math.round(S.d.gradi))
       if (S.fluida) metti('piega', Math.round((S.fluida.piegaS + S.fluida.piegaD) / 2), (g) => { $('piegaN').textContent = g; $('piegaI').style.transform = `scaleY(${limita(g, 0, 100) / 100})`; $('piegaBox').classList.toggle('uovo', g > 82) })
       if (S.lezione.tipo === 'gara') { gioca(); if (S.fase !== 'scia') return }

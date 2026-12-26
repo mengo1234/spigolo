@@ -126,10 +126,12 @@ const LISTA = {
       for (const q of T) { while (D().caduta && t < q) { passi(1); t += 1 / 60; su = Math.max(su, D().caduta?.su ?? 0) } if (!D().caduta) break; __s.scena.evid.f = 0; passi(1); t += 1 / 60; yield daQui([3.6, 0.6, 1.5], [0, 0, 0.6], `${nome}, ${q} s`, 44) }
       while (D().caduta && t < 20) { passi(1); t += 1 / 60 } console.warn('CADUTA', nome, `in piedi dopo ${t.toFixed(1)} s`, JSON.stringify(d.male && Object.fromEntries(Object.entries(d.male).filter(([, x]) => typeof x === 'number' && x > 0.02).map(([k, x]) => [k, +x.toFixed(2)])))) }
   },
-  *tavolate() { // le cadute con la tavola: piano, di schiena da in alto, lunga e veloce
-    for (const [nome, vn, alto, v, storto, modo] of [['tavola, piano', 2, 0.3, 5, 0], ['tavola, stella', 9, 4, 18, 0.9, 'stella']]) { const P = posto('pista', [0.2, 0.4], 70); via(P, v, 'tavola'); passi(12); const d = D(); d.v = v; d.male = null; d.immune = 0; d.modo = modo; if (storto) d.corsa = d.rotta - storto; (await_()).tocca(d, vn, alto, 30); if (!d.caduta) (await_()).cadi(d, 'atterraggio', 1); d.modo = undefined; let t = 0
-      for (const q of [0.4, 0.8, 1.2, 1.8, 2.6, 4]) { while (D().caduta && t < q) { passi(1); t += 1 / 60 } if (!D().caduta) break; __s.scena.evid.f = 0; passi(1); yield daQui([3.6, 0.6, 1.5], [0, 0, 0.6], `${nome}, ${q} s`, 44) } while (D().caduta) passi(1) }
+  *tavolate(voglio = TAVOLATE) { // le cadute con la tavola, una per modo: [modo, neve, velocità, contro la neve, dalle punte]
+    { const P = posto('pista', [0.1, 0.2], 70); via(P, 4, 'tavola'); yield* carica(); passi(10) }
+    for (const [modo, tipo, v, vn, punte] of voglio) { const P = posto(tipo, v > 14 ? [0.3, 0.5] : [0.15, 0.35], 70) ?? posto(tipo, [0.1, 0.6], 60); via(P, v, 'tavola'); passi(12); const d = D(); d.v = v; aTerraOra(d); d.male = null; d.immune = 0; d.modo = modo; d.tonfo = { t: 0, vn, storto: v > 14 ? 0.8 : 0, soffice: tipo === 'fuori' ? 0.8 : 0, gambe: 0.2 }; (await_()).cadi(d, 'atterraggio', 1); d.modo = undefined; d.tonfo = null; if (!d.caduta) { console.warn('NON CADE', modo); continue } d.caduta.punte = punte; let t = 0
+      for (const q of [0.22, 0.42, 0.7, 1.1, 1.9, 2.9]) { while (D().caduta && t < q) { passi(1); t += 1 / 60; window.__quote?.(modo, t) } if (!D().caduta) break; __s.scena.evid.f = 0; yield daQui([3.4, 0.6, 1.4], [0, 0, 0.5], `${modo}, ${q} s`, 44) } while (D().caduta && t < 20) { passi(1); t += 1 / 60 } console.warn('CADUTA', modo, `${t.toFixed(1)} s`) }
   },
+  *tavolate1() { yield* LISTA.tavolate(TAVOLATE.slice(0, 5)) }, *tavolate2() { yield* LISTA.tavolate(TAVOLATE.slice(5)) },
   *sangue() { // da vicino: il viso, la stoffa, la neve; poi la striscia di chi scivola; poi con l'interruttore spento
     for (const [dove, modo, v] of [['viso', 'scorpione', 13], ['spalla', 'spalla', 16]]) { const P = posto('pista', [0.15, 0.35], 70); via(P, v); passi(12); const d = D(); d.male = null; d.immune = 0; d.modo = modo; (await_()).cadi(d, 'atterraggio', 1); d.modo = undefined; d.caduta.giace = 1.5; while (d.caduta.t < d.caduta.batte + 0.03) passi(1); (await_()).ferisci(d, { dove, quanto: 1, lato: 1, sangue: true })
       while (D().caduta && D().caduta.t < 1.35) passi(1); passi(40); __s.scena.evid.f = 0; passi(1); yield daQui([1.6, 1.2, 1.5], [-0.5, 0, 0.1], `${dove}, a terra`, 44); while (D().caduta) passi(1); passi(6); __s.scena.evid.f = 0; passi(1); yield daQui([2.4, 0.9, 1.6], [0, -0.16, 1.42], `${dove}, in piedi`, 19); yield daQui([-1.5, 1.5, 2.6], [-1.5, 0, 0], `${dove}, la neve`, 60); yield scatto('nel gioco') }
@@ -139,6 +141,12 @@ const LISTA = {
     for (const [dove, lato, txt, v] of [['braccio', 1, 'braccio destro', 4], ['fianco', -1, 'fianco sinistro', 4], ['gamba', 1, 'gamba destra', 3], ['viso', 1, 'viso', 4]]) { via(P, v); D().male = null; passi(20); D().eventi.length = 0; (await_()).ferisci(D(), { dove, lato, quanto: 0.9, sangue: true }); passi(75); __s.scena.evid.f = 0; passi(1); yield daQui([dove === 'viso' ? 2.2 : 2.6, dove === 'viso' ? 0.7 : 0.9, dove === 'viso' ? 1.6 : 1.4], [0, dove === 'viso' ? -0.2 : 0, dove === 'viso' ? 1.5 : 0.9], txt, dove === 'viso' ? 17 : 40) }
     yield scatto('nel gioco')
   },
+  *zoppo(attrezzo = 'sci') { // chi si è fatto male, piano e poi più forte: la gamba in due momenti del passo, il braccio, il fianco
+    const P = posto('pista', [0.1, 0.25], 80); via(P, 3, attrezzo); const mie = base.braccia; base.braccia = undefined; if (attrezzo === 'tavola') yield* carica()
+    for (const [dove, lato, v, n] of [['niente', 1, 3, 1], ['gamba', 1, 2.5, 2], ['gamba', -1, 9, 1], ['braccio', 1, 3, 1], ['fianco', -1, 3, 1]]) { via(P, v, attrezzo); const d = D(); d.male = null; passi(8); d.eventi.length = 0; if (dove !== 'niente') (await_()).ferisci(d, { dove, lato, quanto: 0.9, sangue: false }); passi(70, () => { d.v = v })
+      for (let i = 0; i < n; i++) { passi(17, () => { d.v = v }); __s.scena.evid.f = 0; yield daQui(attrezzo === 'tavola' ? [3.2, 0.8, 1.3] : [1.1 * lato, 3.2, 1.1], [0, 0, 0.85], `${dove} ${lato > 0 ? 'destra' : 'sinistra'} a ${v} m/s`, 40) } }
+    base.braccia = mie
+  }, *zoppotavola() { yield* LISTA.zoppo('tavola') },
   *caduta() { via(posto('fuori', [0.2, 0.42], 60), 13); passi(30); (await_()).cadi(D(), 'busto'); for (const n of [12, 18, 24, 40, 60]) { passi(n); yield scatto() } yield daQui([-4, 3.4, 2.2], [-3, 0, 0], 'solco') },
 }
 // la forma del corpo nella neve: a terra, da sopra, e quello che resta quando ci si è rialzati
@@ -147,6 +155,9 @@ function* stampo(tipo, modi, attrezzo) {
     for (const q of [0.55, 1.15, 1.9]) { while (D().caduta && D().caduta.t < q) passi(1); yield scatto() }
     const d = D(), x = d.x, z = d.z, r = d.corsa ?? d.rotta, fx = Math.sin(r), fz = -Math.cos(r); while (D().caduta) passi(1); passi(70)
     yield fuori([x - fx * 2.2 + fz * 1.6, z - fz * 2.2 - fx * 1.6, 2.6], [x - fx * 0.6, z - fz * 0.6, 0], `${tipo} ${m} da vicino`); yield fuori([x - fx * 5 + fz * 4, z - fz * 5 - fx * 4, 4.2], [x - fx * 2, z - fz * 2, 0]) } }
+const aTerraOra = (d) => { const h = (k) => M().altezza(d.x + Math.sin(d.rotta) * d.v * k, d.z - Math.cos(d.rotta) * d.v * k); d.y = h(0); d.aria = 0; d.vy = (h(1 / 60) - h(0)) * 60 } // sulla neve, col pendio che scende sotto
+const carica = function* () { for (let i = 0; i < 60 && !(__s.scena.tu.tavola3d?.pronta && __s.scena.tu.tavola3d.lama.visible); i++) { passi(2); yield { aspetta: 500 } } for (let i = 0; i < 14; i++) { passi(2); scatto(''); yield { aspetta: 400 } } } // la tavola si carica nel tempo vero
+const TAVOLATE = [['anca', 'pista', 5, 2, false], ['anca', 'pista', 5, 2, true], ['fianco', 'pista', 10, 5, false], ['schienata', 'pista', 11, 10, false], ['scorpione', 'pista', 14, 9, true], ['faccia', 'fuori', 13, 8, true], ['spalla', 'pista', 14, 8, false], ['stella', 'pista', 19, 9, true], ['tronco', 'pista', 19, 9, true]]
 const CADUTE = [['scivolone piano', 'pista', [0.1, 0.25], 2, 0.3, 5, 0, 40], ['saltino storto', 'pista', [0.15, 0.3], 5, 1.4, 11, 1.2, 40], ['salto alto rigido', 'pista', [0.1, 0.25], 10, 5, 12, 0, 10], ['lungo e veloce', 'pista', [0.3, 0.5], 9, 4, 21, 0.9, 20], ['fresca, punte sotto', 'fuori', [0.2, 0.42], 8, 3, 13, 0, 8], ['fresca, ripido e veloce', 'fuori', [0.3, 0.6], 12, 7, 19, 1, 25]]
 let caduta_ = null; Promise.all([import('/src/caduta.js'), import('/src/male.js'), import('/src/atterraggio.js')]).then((L) => { caduta_ = Object.assign({}, ...L) }); const await_ = () => caduta_
 window.SCENE = { metti(n) { __ultimo = null; coda = (LISTA[n] ?? SCENE.altre[n])() }, prossimo() { const r = coda.next(); return r.done ? null : r.value }, altre: {}, posto, via, passi, scatto, daQui, comando: (c) => { comando = c }, D, M, LISTA }
