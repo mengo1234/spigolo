@@ -31,5 +31,9 @@ export function lanterne(G, posti, lampadine = [], colore = null) {
   const dove = [], come = []; for (const [x, y, z, , piano] of posti) { dove.push(x, y + .102, z, .42); come.push(1, .56, .20, 1); dove.push(x, piano + .012, z, y - piano > .5 ? 3.2 : 1.05); come.push(.50, .25, .085, 2) }
   lampadine.forEach((p, i) => { dove.push(p[0], p[1], p[2], .17); const c = colore ? colore(i) : C.set('#ffd9a0'); come.push(c.r * .30, c.g * .30, c.b * .30, 0) })
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]); g.instanceCount = dove.length / 4
-  g.setAttribute('dove', new THREE.InstancedBufferAttribute(new Float32Array(dove), 4)); g.setAttribute('come', new THREE.InstancedBufferAttribute(new Float32Array(come), 4)); const a = new THREE.Mesh(g, F.alone); a.frustumCulled = false; a.renderOrder = 6; a.onBeforeRender = () => {}; a.visible = false; G.add(a); return a
+  g.setAttribute('dove', new THREE.InstancedBufferAttribute(new Float32Array(dove), 4)); g.setAttribute('come', new THREE.InstancedBufferAttribute(new Float32Array(come), 4)); const a = new THREE.Mesh(g, F.alone); a.frustumCulled = false; a.renderOrder = 6; a.onBeforeRender = () => {}; a.visible = false; G.add(a)
+  /** Le lanterne sui tavoli vicino a (x, z) si spengono e spariscono, o tornano: il tavolo si è rovesciato. */
+  const copie = G.children.filter((o) => o.isInstancedMesh && o.count === n && [F.ferro, F.vetri, F.fiamma].includes(o.geometry)), D = g.attributes.dove
+  a.userData.mostra = (x, z, r, si) => posti.forEach(([u, y, v, giro = 0], i) => { if (y > 1.3 || Math.hypot(u - x, v - z) > r) return; for (const o of copie) { o.setMatrixAt(i, M.compose(P.set(u, y, v), Q.setFromAxisAngle(SU, giro), S.setScalar(si ? 1 : 0))); o.instanceMatrix.needsUpdate = true } D.setW(i * 2, si ? .42 : 0); D.setW(i * 2 + 1, si ? 1.05 : 0); D.needsUpdate = true })
+  return a
 }

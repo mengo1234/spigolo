@@ -51,6 +51,8 @@ export class Cantiere {
   segna(o) { if (!this.zitto && this.gruppo < 2) { const e = this.M4.elements; o.e = [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10], e[12], e[13], e[14]]; o.n = ++this.nc; this.commesse.push(o) } }
   /** Quello che `fai` monta non lascia commesse. */
   senza(fai) { this.zitto++; fai(); this.zitto-- }
+  /** Un mobile che si può spostare, rovesciare o rompere (mobili.js): dove sta e che misure ha. */
+  mobile(tipo, o = {}) { if (!this.zitto) (this.mobili ??= []).push({ tipo, e: [...this.M4.elements], ...o }) }
   /** Un palo piantato nella neve: lì sotto la neve si scava e fa ombra (contatti.js). */
   piede(x, z, r) { const e = this.M4.elements; this.piedi.push([e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14], r]) }
   /** Tutto quello che `fai` monta sta in un sistema spostato e girato. */
@@ -178,7 +180,7 @@ export class Cantiere {
   chiudi({ lato = 0.75, voxel = 0.24, suolo = 0.05 } = {}) {
     if (this.spiazzi) { attacchi(this, materiali()); this.spiazzi = null }
     const maglie = [...this.maglie.values()].filter((q) => q.n).map((q) => ({ tipo: q.tipo, g: q.g, v: q.v.slice(0, q.n), lato: q.larga ? 2.2 : q.g ? Math.max(1.5, lato) : lato, ombra: q.g !== 1 && q.tipo !== 'vetro' && !['lastra', 'orme', 'pesta'].includes(q.tipo) }))
-    return { maglie, cartelli: this.cartelli.map(([t, w, m, o]) => [t, w, [...m.elements], o]), fumi: this.fumi, gente: this.gente, attrezzi: this.attrezzi.map((q) => ({ ...q, m: [...q.m.elements] })), commesse: this.commesse, voxel, suolo, terra: { muri: this.muri, piani: this.piani, sentieri: this.sentieri, gocce: this.gocce, soglie: this.soglie, piedi: this.piedi, ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) } }
+    return { maglie, cartelli: this.cartelli.map(([t, w, m, o]) => [t, w, [...m.elements], o]), fumi: this.fumi, gente: this.gente, attrezzi: this.attrezzi.map((q) => ({ ...q, m: [...q.m.elements] })), commesse: this.commesse, voxel, suolo, terra: { muri: this.muri, piani: this.piani, sentieri: this.sentieri, gocce: this.gocce, soglie: this.soglie, piedi: this.piedi, mobili: this.mobili ?? [], ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) } }
   }
 }
 /** Dove i muri di una casa toccano la sua terrazza: l'angolo scuro e sporco e, a tratti, il cumulo di neve che ci spinge il vento. Davanti alle porte è spalato.
@@ -649,10 +651,12 @@ function cavalletto(C, M, m, u, l, P) {
 export function tavolo(C, M, { x, z, y = 0.57, giro = 0, tipo = 'pesante', m = M.mieleP, seme = 1, gente = 0.3, panche = 2 }) {
   C.entro(x, y, z, giro, () => C.in(2, () => {
     if (tipo === 'tondo') {
+      C.mobile('tondo'); for (const a of [0.4, 2.5, 4.6]) C.entro(Math.sin(a) * 0.85, 0, Math.cos(a) * 0.85, a, () => C.mobile('sedia'))
       C.tondo([0, 0.73, 0], [0, 0.77, 0], 0.48, M.bianco, 14); C.tondo([0, 0, 0], [0, 0.73, 0], 0.04, M.ferro, 6)
       for (const a of [0.4, 2.5, 4.6]) C.entro(Math.sin(a) * 0.85, 0, Math.cos(a) * 0.85, a, () => { C.scatola(0.46, 0.07, 0.44, M.vimini, 0, 0.44, 0); C.scatola(0.46, 0.45, 0.05, M.vimini, 0, 0.72, 0.2); for (const u of [-0.19, 0.19]) for (const v of [-0.18, 0.18]) C.scatola(0.04, 0.42, 0.04, M.ferro, u, 0.21, v); if (caso(seme + a * 3.3) < gente) C.persona(0, 0, 0, Math.floor(seme * 7 + a * 3), true, PI) })
     } else {
       const birra = tipo === 'birra', L = birra ? 2.2 : 2.0, P = birra ? 0.52 : 0.82, t = birra ? 0.035 : 0.065, d = birra ? 0.55 : 0.78, gm = birra ? M.verde : { ...m, neve: 0.1 }, top = birra ? M.arancioP : m
+      C.mobile('tavolo', { L, P, birra }); for (const s of panche === 2 ? [-1, 1] : [panche]) C.entro(0, 0, s * (birra ? d : d + 0.06), 0, () => C.mobile('panca', { L, birra }))
       const ul = L / 2 - 0.28; tavole(C, M, top, L, 0.75, t, -P / 2, P / 2, birra ? 3 : 5, seme, birra ? [-0.45, 0.45] : [-ul, ul])
       if (birra) { // il tavolo da festa: gambe di ferro che si ripiegano, col puntone e la cerniera
         for (const l of [-1, 1]) { const u = l * ul; for (const s of [-1, 1]) { C.tocca(u, s * 0.22, 0.02, 0.02, { sfuma: 0.07 }); C.asta([u, 0, s * 0.22], [u, 0.725, s * 0.17], 0.035, 0.035, gm); C.asta([u, 0.4, s * 0.19], [u - l * 0.34, 0.715, s * 0.13], 0.006, 0.026, gm) } C.asta([u, 0.3, -0.2], [u, 0.3, 0.2], 0.03, 0.03, gm); C.asta([u, 0.722, -0.23], [u, 0.722, 0.23], 0.045, 0.02, gm); C.asta([u - l * 0.34, 0.722, -0.2], [u - l * 0.34, 0.722, 0.2], 0.05, 0.016, gm) }
@@ -678,7 +682,7 @@ function portacarte(C, M, u, seme) {
 /** Ombrellone aperto a spicchi o legato stretto. */
 export function ombrellone(C, M, x, z, { y = 0.57, aperto = false, m = M.telaCrema, m2 = m, r = 1.7, h = 2.6 } = {}) {
   C.entro(x, y, z, caso(x + z) * 2, () => C.in(aperto ? 0 : 2, () => {
-    C.tocca(0, 0, 0.31, 0.31, { sfuma: 0.12 }); C.tondo([0, 0.06, 0], [0, h + (aperto ? 0.15 : 0.1), 0], 0.03, M.vecchio, 10)
+    C.mobile('ombrellone', { r, h, aperto }); C.tocca(0, 0, 0.31, 0.31, { sfuma: 0.12 }); C.tondo([0, 0.06, 0], [0, h + (aperto ? 0.15 : 0.1), 0], 0.03, M.vecchio, 10)
     for (const i of [-1, 1]) for (const j of [-1, 1]) C.scatola(0.3, 0.055, 0.3, M.cemento, i * 0.158, 0.035, j * 0.158) // quattro lastre dentro la crociera di ferro
     C.scatola(0.72, 0.045, 0.012, M.ferroA, 0, 0.045, 0); C.scatola(0.012, 0.045, 0.72, M.ferroA, 0, 0.045, 0); C.tondo([0, 0.03, 0], [0, 0.44, 0], 0.041, M.ferroA, 10, 0.041, false); C.tondo([0, 0.44, 0], [0, 0.45, 0], 0.045, M.ferroA, 10, 0.034); C.asta([0.04, 0.36, 0], [0.09, 0.36, 0], 0.012, 0.012, M.ferroA); C.asta([0.09, 0.325, 0], [0.09, 0.395, 0], 0.012, 0.012, M.ferroA) // il tubo col galletto che stringe il palo
     const n = 8, stoffa = (q, neve = 0.3) => (q.base.userData.tipo === 'tinta' ? { ...q, base: M.B.tessuto, neve: Math.min(q.neve, neve), mosso: 0.02 } : q), sm = caso(x * 3 + z) * 9, falda = (p, u, ix, q) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uvM', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); g.computeVertexNormals(); C.metti(g, q) }
@@ -709,7 +713,7 @@ export function sciPiantati(C, M, x, z, quanti, passo = 0.4, seme = 1, y = -0.05
 }
 /** Rastrelliera di tronchi con gli sci appoggiati. */
 export function rastrelliera(C, M, x, z, L = 4, seme = 3, giro = 0) {
-  C.entro(x, 0, z, giro, () => C.in(2, () => { for (const l of [-1, 1]) for (const s of [-1, 1]) C.piede(l * L / 2, s * 0.42, 0.06); for (const l of [-1, 1]) for (const s of [-1, 1]) C.tondo([l * L / 2, -0.2, s * 0.45], [l * L / 2, 1.05, s * 0.03], 0.06, M.vecchio, 6); C.tondo([-L / 2 - 0.25, 0.98, 0], [L / 2 + 0.25, 0.98, 0], 0.065, M.vecchio, 7); for (let u = -L / 2 + 0.25, k = 0; u < L / 2 - 0.2; u += 0.31, k++) { if (caso(k * 5 + seme) > 0.8) continue; C.sci(k + seme * 7, u, -0.04, 0.46, { indietro: 0.38, fianco: (caso(k * 7 + seme) - 0.5) * 0.08 }) } }))
+  C.entro(x, 0, z, giro, () => C.in(2, () => { C.mobile('rastrelliera', { L }); for (const l of [-1, 1]) for (const s of [-1, 1]) C.piede(l * L / 2, s * 0.42, 0.06); for (const l of [-1, 1]) for (const s of [-1, 1]) C.tondo([l * L / 2, -0.2, s * 0.45], [l * L / 2, 1.05, s * 0.03], 0.06, M.vecchio, 6); C.tondo([-L / 2 - 0.25, 0.98, 0], [L / 2 + 0.25, 0.98, 0], 0.065, M.vecchio, 7); for (let u = -L / 2 + 0.25, k = 0; u < L / 2 - 0.2; u += 0.31, k++) { if (caso(k * 5 + seme) > 0.8) continue; C.sci(k + seme * 7, u, -0.04, 0.46, { indietro: 0.38, fianco: (caso(k * 7 + seme) - 0.5) * 0.08 }) } }))
 }
 /** Bandiera sull'asta: il telo lo muove il vento nello shader (u va dall'asta alla punta). */
 export function bandiera(C, M, x, z, h = 7, colori = [M.bianco, M.rosso], y = 0) {
@@ -724,7 +728,7 @@ function fiamma(C, M, x, y, z) {
   toni.forEach((t, k) => { const o = da + k * 13 + 8; F.v[o] = Math.min(1, F.v[o] * t); F.v[o + 1] = Math.min(1, F.v[o + 1] * t * (t > 1 ? 1 : 0.88)); F.v[o + 2] = Math.min(1, F.v[o + 2] * t * (t > 1 ? 1.1 : 0.7)) })
 }
 export function lanterna(C, M, x, y, z) { C.in(1, () => { C.asta([x, y + 0.24, z], [x, y + 0.24, z + 0.22], 0.025, 0.03, M.ferroA); fiamma(C, M, x, y, z + 0.22); for (const a of [-1, 1]) for (const b of [-1, 1]) C.asta([x + a * 0.07, y - 0.1, z + 0.22 + b * 0.07], [x + a * 0.07, y + 0.12, z + 0.22 + b * 0.07], 0.016, 0.016, M.ferroA, [0, 0, 1], true); C.scatola(0.18, 0.025, 0.18, M.ferroA, x, y - 0.11, z + 0.22); C.metti(new THREE.ConeGeometry(0.15, 0.11, 4, 1, true), M.ferroA, x, y + 0.17, z + 0.22, 0, PI / 4) }) }
-export function botte(C, M, x, z, y = 0.57, m = M.vecchio) { C.entro(x, y, z, 0, () => C.in(2, () => { C.tocca(0, 0, 0.26, 0.26, { sfuma: 0.16 }); const K = [[0, 0.3], [0.25, 0.37], [0.6, 0.37], [0.88, 0.3]]; for (let k = 0; k < 3; k++) C.tondo([0, K[k][0], 0], [0, K[k + 1][0], 0], K[k][1], m, 12, K[k + 1][1], k === 2); for (const h of [0.14, 0.7]) C.tondo([0, h, 0], [0, h + 0.05, 0], 0.365, M.ferro, 12, 0.375, false) })) }
+export function botte(C, M, x, z, y = 0.57, m = M.vecchio) { C.entro(x, y, z, 0, () => C.in(2, () => { C.mobile('botte'); C.tocca(0, 0, 0.26, 0.26, { sfuma: 0.16 }); const K = [[0, 0.3], [0.25, 0.37], [0.6, 0.37], [0.88, 0.3]]; for (let k = 0; k < 3; k++) C.tondo([0, K[k][0], 0], [0, K[k + 1][0], 0], K[k][1], m, 12, K[k + 1][1], k === 2); for (const h of [0.14, 0.7]) C.tondo([0, h, 0], [0, h + 0.05, 0], 0.365, M.ferro, 12, 0.375, false) })) }
 /** Catasta: la fronte è un disegno di ceppi, sopra il tettuccio di neve. */
 export function legnaia(C, M, x, z, w, h, giro = 0, y = 0.57) {
   C.entro(x, y, z, giro, () => C.in(2, () => {
@@ -738,6 +742,7 @@ export function legnaia(C, M, x, z, w, h, giro = 0, y = 0.57) {
 /** Un piccolo abete vero nel suo mastello: sei palchi di rami che pendono e una fila di lucine. */
 export function alberello(C, M, x, z, y = 0.57, h = 1.4, vaso = M.vecchio) {
   C.entro(x, y, z, caso(x + z) * 3, () => C.in(2, () => {
+    C.mobile('alberello', { h })
     C.tondo([0, 0, 0], [0, 0.4, 0], 0.22, asciutto(vaso), 9, 0.28); C.tondo([0, 0.1, 0], [0, 0.14, 0], 0.247, M.ferroA, 9, 0.252, false); cuscino(C, M, 0.44, 0.07, 0.44, 0, 0.38, 0)
     C.tondo([0, 0.38, 0], [0, 0.36 + h, 0], 0.03, M.scuro, 5, 0.008, false)
     // rami veri (il ritaglio viene dal bosco): nove giri fitti, ognuno piegato a metà e con un rametto che pende sotto
@@ -752,7 +757,7 @@ export function alberello(C, M, x, z, y = 0.57, h = 1.4, vaso = M.vecchio) {
 }
 /** Il cavalletto col menù scritto col gesso. */
 export function lavagna(C, M, x, z, y = 0.57, giro = 0) {
-  C.entro(x, y, z, giro, () => C.in(2, () => { const P = (u, h, s, o = 0) => [u, h, s * (0.27 - h * 0.2 + o)]; for (const s of [-1, 1]) { for (const u of [-0.3, 0.3]) C.asta(P(u, 0, s), P(u, 1.12, s), 0.05, 0.04, M.scuro, [0, 0, 1]); const n = s > 0 ? 'menu' : 'menu2', l = s * 0.3; C.ritaglia(M.stampaA, n, P(-l, 0.16, s, 0.02), P(l, 0.16, s, 0.02), P(l, 1.1, s, 0.02), P(-l, 1.1, s, 0.02)) } }))
+  C.entro(x, y, z, giro, () => C.in(2, () => { C.mobile('lavagna'); const P = (u, h, s, o = 0) => [u, h, s * (0.27 - h * 0.2 + o)]; for (const s of [-1, 1]) { for (const u of [-0.3, 0.3]) C.asta(P(u, 0, s), P(u, 1.12, s), 0.05, 0.04, M.scuro, [0, 0, 1]); const n = s > 0 ? 'menu' : 'menu2', l = s * 0.3; C.ritaglia(M.stampaA, n, P(-l, 0.16, s, 0.02), P(l, 0.16, s, 0.02), P(l, 1.1, s, 0.02), P(-l, 1.1, s, 0.02)) } }))
 }
 /** Un menù appeso al muro (z = 0, guarda +z): `menu`, `menu2` di gesso o `carta`. */
 export function menuMuro(C, M, x, y, z, tipo = 'menu', w = 0.6) { C.in(1, () => { const h = w * (tipo === 'carta' ? 1.37 : 1.33); C.scatola(w + 0.05, h + 0.05, 0.028, asciutto(M.vecchio), x, y + h / 2, z + 0.012); C.scatola(w + 0.12, 0.022, 0.09, M.vecchio, x, y + h + 0.045, z + 0.045); C.ritaglia(M.stampaA, tipo, [x - w / 2, y, z + 0.03], [x + w / 2, y, z + 0.03], [x + w / 2, y + h, z + 0.03], [x - w / 2, y + h, z + 0.03]) }) }
@@ -760,11 +765,12 @@ export function menuMuro(C, M, x, y, z, tipo = 'menu', w = 0.6) { C.in(1, () => 
 export function festone(C, M, a, b, n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / 1.7))) { C.in(1, () => { for (let k = 0; k < n; k++) { const P = (t, dy) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + dy, a[2] + (b[2] - a[2]) * t], p = k / n, q = (k + 1) / n; C.ritaglia(M.stampa, 'festone', P(p, -0.36), P(q, -0.36), P(q, 0.04), P(p, 0.04)) } }) }
 /** Slitta di legno coi pattini di ferro, appoggiata in piedi al muro o a terra. */
 export function slitta(C, M, x, z, y = 0.57, giro = 0, dritta = false) {
-  C.entro(x, y, z, giro, () => C.in(2, () => { const T = dritta ? (u, h, l) => [u, l + 0.55, 0.32 - h - 0.12 * l] : (u, h, l) => [u, h, l]; for (const s of [-0.2, 0.2]) { C.asta(T(s, 0.02, -0.5), T(s, 0.02, 0.38), 0.03, 0.04, M.miele); C.asta(T(s, 0.02, 0.38), T(s, 0.3, 0.6), 0.03, 0.04, M.miele); C.asta(T(s, 0.28, -0.45), T(s, 0.3, 0.6), 0.03, 0.04, M.miele); for (const l of [-0.32, 0.18]) C.asta(T(s, 0.03, l), T(s, 0.28, l), 0.03, 0.035, M.miele, [0, 0, 1]) } for (const u of [-0.16, -0.05, 0.06, 0.17]) C.asta(T(u, 0.31, -0.48), T(u, 0.32, 0.5), 0.075, 0.018, M.larice) }))
+  C.entro(x, y, z, giro, () => C.in(2, () => { C.mobile('slitta', { dritta }); const T = dritta ? (u, h, l) => [u, l + 0.55, 0.32 - h - 0.12 * l] : (u, h, l) => [u, h, l]; for (const s of [-0.2, 0.2]) { C.asta(T(s, 0.02, -0.5), T(s, 0.02, 0.38), 0.03, 0.04, M.miele); C.asta(T(s, 0.02, 0.38), T(s, 0.3, 0.6), 0.03, 0.04, M.miele); C.asta(T(s, 0.28, -0.45), T(s, 0.3, 0.6), 0.03, 0.04, M.miele); for (const l of [-0.32, 0.18]) C.asta(T(s, 0.03, l), T(s, 0.28, l), 0.03, 0.035, M.miele, [0, 0, 1]) } for (const u of [-0.16, -0.05, 0.06, 0.17]) C.asta(T(u, 0.31, -0.48), T(u, 0.32, 0.5), 0.075, 0.018, M.larice) }))
 }
 /** Il fungo che scalda la terrazza. */
 export function fungo(C, M, x, z, y = 0.57) {
   C.entro(x, y, z, caso(x * 3 + z) * 6, () => C.in(2, () => {
+    C.mobile('fungo')
     const I = asciutto({ ...M.inox, c: new THREE.Color(0x8e959b) }), giro = (r, h, N = 20) => { const P = h.map((q, j) => [r[j], q]); C.metti(new THREE.LatheGeometry(P.map(([a, b]) => new THREE.Vector2(a, b)), N), I) }
     giro([0.25, 0.26, 0.25, 0.235, 0.225, 0.222, 0.205, 0.16, 0.05], [0, 0.03, 0.05, 0.06, 0.5, 0.76, 0.79, 0.81, 0.83]) // il mobiletto della bombola: zoccolo, fianco, spalla tonda
     C.tondo([0, 0.012, 0], [0, 0.04, 0], 0.268, M.ferroA, 20, 0.268, false); C.lista([0, 0.1, 0.236], [0, 0.7, 0.224], 0.2, 0.012, I); C.scatola(0.02, 0.09, 0.02, M.ferroA, 0.075, 0.42, 0.24); for (const q of [0.16, 0.2, 0.24]) C.scatola(0.12, 0.008, 0.008, M.ferroA, 0, q, 0.243)
@@ -779,7 +785,7 @@ export function fungo(C, M, x, z, y = 0.57) {
 /** Pelle di pecora buttata su una panca: sul sedile e giù dal bordo. */
 export function pelle(C, M, x, y, z, giro = 0) { C.entro(x, y, z, giro, () => C.in(2, () => { C.ritaglia(M.stampaA, 'pelle', [-0.26, 0.012, 0.2], [0.26, 0.012, 0.2], [0.26, 0.012, -0.19], [-0.26, 0.012, -0.19], [0, 1, 0.3, 1]); C.ritaglia(M.stampaA, 'pelle', [-0.26, -0.17, 0.225], [0.26, -0.17, 0.225], [0.26, 0.012, 0.2], [-0.26, 0.012, 0.2], [0, 1, 0, 0.3]) })) }
 /** Panca col poggiaschiena contro un muro, con le pelli. */
-export function panca(C, M, x, z, L = 2, y = 0.57, giro = 0, m = M.vecchioP) { C.entro(x, y, z, giro, () => C.in(2, () => { pancone(C, M, m, L, -1, { seme: x + z, piede: 0.135, pend: 0.05, schiena: [0.7, 0.87] }); for (let k = 0, n = Math.max(1, Math.round(L / 1.1)); k < n; k++) if (caso(k + x * 3) > 0.25) pelle(C, M, -L / 2 + (k + 0.5) * L / n, 0.475, 0) })) }
+export function panca(C, M, x, z, L = 2, y = 0.57, giro = 0, m = M.vecchioP) { C.entro(x, y, z, giro, () => C.in(2, () => { C.mobile('panca', { L }); pancone(C, M, m, L, -1, { seme: x + z, piede: 0.135, pend: 0.05, schiena: [0.7, 0.87] }); for (let k = 0, n = Math.max(1, Math.round(L / 1.1)); k < n; k++) if (caso(k + x * 3) > 0.25) pelle(C, M, -L / 2 + (k + 0.5) * L / n, 0.475, 0) })) }
 /** Steccato rustico di pali spaccati lungo una spezzata [x, z]. */
 export function steccato(C, M, punti, y = 0, { m = M.grigio, alto = 0.95 } = {}) { C.in(2, () => { for (let i = 1; i < punti.length; i++) { const [a, b] = [punti[i - 1], punti[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 2.1)), P = (t, h) => [a[0] + (b[0] - a[0]) * t, y + h, a[1] + (b[1] - a[1]) * t]; for (let k = 0; k <= n; k++) C.piede(P(k / n, 0)[0], P(k / n, 0)[2], 0.06); for (let k = 0; k <= n; k++) C.tondo(P(k / n, -0.5), P(k / n, alto + 0.12 * caso(k + i)), 0.055, m, 5, 0.045); for (let k = 0; k < n; k++) for (const h of [0.42, 0.8]) C.tondo(P((k - 0.08) / n, h * alto + 0.05 * caso(k + h)), P((k + 1.08) / n, h * alto + 0.05 * caso(k * 3 + h)), 0.04, m, 5, 0.034) } }) }
 /** Lucine appese a un filo fra due punti. */
