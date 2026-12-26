@@ -1,6 +1,7 @@
 // L'altra gente: chi scia sulle piste, chi mangia ai rifugi, chi fa la coda o sale in seggiovia. Figure fatte apposta per stare
 // in tanti: poche migliaia di triangoli, i colori sui vertici (netti, a zone) e un solo atlante di dettagli (viso, cerniere,
 // cuciture, lente a specchio). La forma non dipende dai colori: la stessa maglia veste persone diverse.
+import { lineamenti } from './lineamenti-imbarco.js'
 import { sciDelPasseggero } from './sci-portasci.js'
 import { costruisciRastrelliera } from './rastrelliera-vicina.js'
 import * as THREE from 'three'
@@ -294,16 +295,20 @@ function berretto(B, H, lod, tipo = 'pompon') {
     griglia(B, nl, nn, (i, j, v) => { const b = (i / nl - 0.5) * Math.PI, a = j / nn * Math.PI * 2, k = r * (1 + (i && i < nl ? 0.30 * (caso(i * 31 + (j % nn) * 7) - 0.5) : 0)); v.set(-Math.cos(b) * Math.sin(a) * k, Math.sin(b) * k, Math.cos(b) * Math.cos(a) * k).add(O).applyMatrix4(H) }, Z('berretto', 2), punti)
   } else if (tipo === 'pompon') palla(B, V(0, cima + 0.022, -0.004).applyMatrix4(H), 0.031, 0.031, 0.031, null, 2, 5, Z('berretto', 2))
 }
-function testaCompleta(B, J, C, lod) {
+function testaImbarco(B, J, C) {
+  testaCompleta(B, J, C, 0, true)
+}
+function testaCompleta(B, J, C, lod, vicina = false) {
   const H = new THREE.Matrix4().compose(J.testa, J.qTesta, V(1, 1, 1).multiplyScalar(C.bimbo ? 1.16 : 1))
-  viso(B, H, lod)
+  if (vicina) lineamenti(B, H, C, { griglia, Z, tab, TL, SY, uvViso, nuovoBanco, V })
+  else viso(B, H, lod)
   const giu = J.petto.clone().addScaledVector(J.su, 0.05), su = V(0, -0.07, -0.006).applyMatrix4(H)
   tubo(B, { tagli: [0, 0.5, 1], lati: [10, 6, 4][lod], centro: (t) => giu.clone().lerp(su, t), assi: J.sx, raggi: () => [0.052, 0.055], zona: Z('viso'), uv: (u) => uvViso(440 + u * 144, 600), lucido: -1 })
   if (C.berretto) berretto(B, H, lod, C.berretto); else casco(B, H, lod, C.casco)
   if (C.maschera === 'giu' || C.maschera === 'su') maschera(B, H, lod, C.maschera === 'su', C.berretto, C.occhiali, forma(C.casco ?? 'monte'))
   else if (C.maschera === 'occhiali') occhialiSole(B, H, lod)
-  if (C.capelli === 'lunghi') { const n = [10, 6, 4][lod]; griglia(B, lod ? 1 : 3, n, (i, j, v) => { const q = 1 - i / (lod ? 1 : 3), a = Math.PI + (j / n - 0.5) * -3.3, r = 0.086 + 0.028 * q + 0.004 * Math.sin(j * 4.7) * q; v.set(r * Math.sin(a) * 1.05, -0.005 - 0.165 * q - 0.012 * q * Math.abs(Math.sin(j * 3.1)), r * Math.cos(a) - 0.006).applyMatrix4(H) }, Z('capelli'), null, 0, false) }
-  if (C.capelli === 'coda') { const P = spezzata(V(0, -0.02, -0.098), V(0, -0.075, -0.155), V(0.015, -0.2, -0.158), 0.2); tubo(B, { tagli: lod ? [0, 0.5, 1] : [0, 0.2, 0.45, 0.7, 0.88, 1], lati: lod ? 4 : 7, centro: (t) => P(t).applyMatrix4(H), assi: V(1, 0, 0).applyQuaternion(J.qTesta), raggi: (t) => { const r = 0.012 + 0.026 * Math.sin(Math.min(1, t * 1.15) * Math.PI) * (C.bimbo ? 0.9 : 1); return [t > 0.98 ? 0.001 : r, t > 0.98 ? 0.001 : r] }, zona: Z('capelli') }) }
+  if (!vicina && C.capelli === 'lunghi') { const n = [10, 6, 4][lod]; griglia(B, lod ? 1 : 3, n, (i, j, v) => { const q = 1 - i / (lod ? 1 : 3), a = Math.PI + (j / n - 0.5) * -3.3, r = 0.086 + 0.028 * q + 0.004 * Math.sin(j * 4.7) * q; v.set(r * Math.sin(a) * 1.05, -0.005 - 0.165 * q - 0.012 * q * Math.abs(Math.sin(j * 3.1)), r * Math.cos(a) - 0.006).applyMatrix4(H) }, Z('capelli'), null, 0, false) }
+  if (!vicina && C.capelli === 'coda') { const P = spezzata(V(0, -0.02, -0.098), V(0, -0.075, -0.155), V(0.015, -0.2, -0.158), 0.2); tubo(B, { tagli: lod ? [0, 0.5, 1] : [0, 0.2, 0.45, 0.7, 0.88, 1], lati: lod ? 4 : 7, centro: (t) => P(t).applyMatrix4(H), assi: V(1, 0, 0).applyQuaternion(J.qTesta), raggi: (t) => { const r = 0.012 + 0.026 * Math.sin(Math.min(1, t * 1.15) * Math.PI) * (C.bimbo ? 0.9 : 1); return [t > 0.98 ? 0.001 : r, t > 0.98 ? 0.001 : r] }, zona: Z('capelli') }) }
   if (C.sciarpa && lod < 2) { const n = lod ? 6 : 14; griglia(B, lod ? 2 : 3, n, (i, j, v) => { const q = i / (lod ? 2 : 3), y = -0.15 + q * 0.106, a = (0.5 - j / n) * 4.4, [w, da, di] = tab(TL, Math.max(-0.1, y)), c = Math.cos(a), naso = Math.exp(-((a / 0.3) ** 2)) * liscio(0.5, 1, q); v.set((w + 0.009) * Math.sin(a), y, c * ((c > 0 ? da : di) + 0.011 + naso * 0.012)).applyMatrix4(H) }, Z('sciarpa'), null, 0, false) }
 }
 
@@ -720,7 +725,7 @@ function tinta(P, zona) {
     case PARTE.berretto: return colore(k === 0 ? (A === P.casco ? B : P.casco) : k === 1 ? B : P.terzo)
     case PARTE.guanto: return k === 1 ? scuro(P.guanti, 0.6) : colore(P.guanti)
     case PARTE.bastone: return colore('#16191e')
-    case PARTE.capelli: return colore(P.capelli)
+    case PARTE.capelli: return k ? scuro(P.capelli, .60 + .18 * k) : colore(P.capelli)
     case PARTE.sciarpa: return colore(P.posa % 2 ? '#1b1f26' : B)
     case PARTE.zaino: { const c = ZAINI_GENTE[(P.posa * 5 + P.corpo * 3 + P.fantasia) % ZAINI_GENTE.length]; return colore(k === 2 ? '#16191e' : c[k === 3 ? 2 : k]) }
     case PARTE.tazza: return colore(P.posa % 2 ? '#f4f2ec' : '#b8202a')
