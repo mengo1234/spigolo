@@ -94,7 +94,7 @@ export class Finale {
 
   /** Il fiato dei lupi nella luce della luna, e il capobranco che scopre i denti. */
   fiatoLupi(dt) {
-    const l = this.lupi?.lupi, t = this.t; if (!l?.length || t < 6 || this.saltato) return; const c = this.capo; if (c?.vivo && t > 7.9 && t < 9.4) c.C.bocca = Math.max(c.C.bocca, 0.62 + 0.16 * Math.sin(t * 23)) * sfuma(7.9, 8.4, t)
+    const l = this.lupi?.lupi, t = this.t; if (!l?.length || t < 6 || this.saltato) return; const c = this.capo; if (c?.vivo && t > 7.9 && t < 9.4) { const k = sfuma(7.9, 8.4, t); c.C.bocca = Math.max(c.C.bocca, 0.40 + 0.10 * Math.sin(t * 23)) * k; c.C.ringhio = Math.max(c.C.ringhio, k) }
     if ((this.sbuffi -= dt) > 0) return; this.sbuffi = 0.09; const M = this.mondo
     for (const b of l) { if (!b.vivo || Math.sin(t * 5.2 + b.i * 1.9) < 0.1) continue; const sx = Math.sin(b.rotta), sz = Math.cos(b.rotta), x = b.x + sx * 0.98, z = b.z + sz * 0.98, y = M.altezza(b.x, b.z) + 0.74; this.scena.fxAp.sp.lancia(x, y, z, sx * (0.6 + b.v * 0.7) + 0.2 * (Math.random() - 0.5), 0.22 + 0.15 * Math.random(), sz * (0.6 + b.v * 0.7) + 0.2 * (Math.random() - 0.5), 0.1, NUVOLA, y - 2.2, 0.36) }
   }

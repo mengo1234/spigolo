@@ -35,28 +35,30 @@ export class Branco {
     if (this.guidato) { for (const b of this.lupi) A.uno(b, dt) }
   }
   pensa(b, dt) {
-    const { A } = this, S = b.S, C = b.C, ex = this.x - b.x, ez = this.z - b.z, D = Math.hypot(ex, ez), h = Math.atan2(ex, ez); b.gx = this.x; b.gz = this.z; b.stato = b.stato === 'addosso' ? 'addosso' : 'branco'; let basso = 0, bocca = 0
+    const { A } = this, S = b.S, C = b.C, ex = this.x - b.x, ez = this.z - b.z, D = Math.hypot(ex, ez), h = Math.atan2(ex, ez); b.gx = this.x; b.gz = this.z; b.stato = b.stato === 'addosso' ? 'addosso' : 'branco'; let basso = 0, bocca = 0, ringhio = 0, agguato = 0
     if (b.canta > 0) { b.canta -= dt; b.vuole = 0; C.ulula += ((b.canta > 0.5 ? 1 : 0) - C.ulula) * Math.min(1, dt * 3); return } C.ulula *= Math.exp(-dt * 4)
     if (b.esita > 0) { b.esita -= dt; b.verso = h + 2.4 * (b.i & 1 ? 1 : -1); b.vuole = 5; return }
     if (this.modo === 'via') { b.vuole = S.corre * 0.7; if ((b.presto ?? 0) <= 0) { b.presto = 0.3; A.scegli(b, A.me.x, A.me.z) } return }
     if (this.modo === 'attacca') {
-      if (b.stato === 'addosso') { b.vuole = 0; b.verso = h; bocca = 0.7 + 0.3 * Math.sin(A.t * 11 + b.i); basso = 0.35; C.scodinzola = 0; C.gYaw = 0.35 * Math.sin(A.t * 13 + b.i * 2); if (D > (this.t > b.parte + 2.5 ? 5 : 2.6)) b.stato = 'branco' }
-      else if (this.t > b.parte) { b.vuole = D > 7 ? S.corre : Math.max(6.5, D * 1.6); if (D < 4) b.verso = h; else if (b.presto <= 0) { b.presto = 0.15; this.punta(b, this.x, this.z) } bocca = 0.9; if (D < 3.2 && !b.balzo) { b.balzo = 0.42; A.voci.ringhio(b.D, A.lato(b.x, b.z)) } if (D < 0.95 + 0.25 * (b.i % 3) || (D < 4.6 && this.t > b.parte + 2.5)) { // o più vicino di così non si arriva: c'è un muro
-        b.stato = 'addosso'; b.v = 0; b.vuole = 0 } } else { this.attorno(b, dt, D); bocca = 0.5 }
+      if (b.stato === 'addosso') { b.vuole = 0; b.verso = h; bocca = 0.7 + 0.3 * Math.sin(A.t * 11 + b.i); ringhio = 1; basso = 0.35; C.scodinzola = 0; C.gYaw = 0.35 * Math.sin(A.t * 13 + b.i * 2); if (D > (this.t > b.parte + 2.5 ? 5 : 2.6)) b.stato = 'branco' }
+      else if (this.t > b.parte) { b.vuole = D > 7 ? S.corre : Math.max(6.5, D * 1.6); if (D < 4) b.verso = h; else if (b.presto <= 0) { b.presto = 0.15; this.punta(b, this.x, this.z) } bocca = 0.9; ringhio = 1; if (D < 3.2 && !b.balzo) { b.balzo = 0.42; A.voci.ringhio(b.D, A.lato(b.x, b.z)) } if (D < 0.95 + 0.25 * (b.i % 3) || (D < 4.6 && this.t > b.parte + 2.5)) { // o più vicino di così non si arriva: c'è un muro
+        b.stato = 'addosso'; b.v = 0; b.vuole = 0 } } else { this.attorno(b, dt, D); bocca = 0.4; ringhio = agguato = 1 }
       if (b.balzo > 0) { b.balzo -= dt; b.andatura = 'balzi' }
-    } else if (this.modo === 'gira') { this.attorno(b, dt, D); basso = 0.25; bocca = Math.sin(A.t * 0.7 + b.i * 2) > 0.4 ? 0.55 : 0 }
+    } else if (this.modo === 'gira') { // in cerchio, bassi e lenti; ogni tanto uno scopre i denti, il capobranco più spesso
+      this.attorno(b, dt, D); basso = 0.30; agguato = 1; if (Math.sin(A.t * 0.7 + b.i * 2) > (b.i ? 0.3 : -0.2)) { ringhio = 1; bocca = 0.30 + 0.10 * Math.sin(A.t * 9 + b.i) } }
     else if (this.modo === 'segue') { // da lontano, fra gli alberi; se ti fermi si fermano a guardarti
       const a = Math.atan2(b.x - this.x, b.z - this.z), r = this.raggio + 5 * (b.i % 3); if (D > r + 6) { b.vuole = limita((D - r) * 0.35, 1.2, S.corre * 0.85); if ((b.presto ?? 0) <= 0) { b.presto = 0.3; this.punta(b, this.x + Math.sin(a) * r, this.z + Math.cos(a) * r) } } else if (D < r - 12) { b.vuole = 3; b.verso = a } else b.vuole = 0; if (!b.vuole) b.verso = h
     } else { // accosta: vengono avanti uniti, bassi, a scatti e soste, e si aprono a ventaglio nell'ultimo tratto
       const a = b.ang + giro(this.lupi[0].ang + (b.i - (this.quanti - 1) / 2) * (6.283 / this.quanti) - b.ang) * limita((this.da * 0.8 - D) / (this.da * 0.45), 0, 1), r = this.raggio + 1.5 * (b.i % 2); b.pausa -= dt; if (b.pausa < -2.2 - 0.5 * b.i % 1.4) b.pausa = 0.5 + 0.7 * Math.random()
-      if (b.presto <= 0) { b.presto = 0.25; this.punta(b, this.x + Math.sin(a) * r, this.z + Math.cos(a) * r) } b.vuole = b.pausa > 0 && D < 45 && D > r + 4 ? 0 : D > 45 ? 6.5 : D > r + 2 ? 3 : 1.4; basso = D < 40 ? 0.45 : 0
+      if (b.presto <= 0) { b.presto = 0.25; this.punta(b, this.x + Math.sin(a) * r, this.z + Math.cos(a) * r) } b.vuole = b.pausa > 0 && D < 45 && D > r + 4 ? 0 : D > 45 ? 6.5 : D > r + 9 ? 3 : 1.5; agguato = D < r + 12 ? 1 : 0; basso = D < 40 ? 0.45 : 0
     }
     C.accucciato += (basso - C.accucciato) * Math.min(1, dt * 3); C.bocca += (bocca - C.bocca) * Math.min(1, dt * 8)
+    C.ringhio += (ringhio - C.ringhio) * Math.min(1, dt * 6); C.agguato += (agguato * limita(2.6 - b.v, 0, 1) - C.agguato) * Math.min(1, dt * 3) // se deve correre si rialza
   }
   /** In cerchio attorno alla preda, ognuno al suo posto. */
   attorno(b, dt, D) {
     const n = this.lupi.length, a = this.lupi[0].ang0 ??= Math.atan2(this.lupi[0].x - this.x, this.lupi[0].z - this.z); if (b.i === 0) b.ang0 = a + this.verso * dt * 1.5 / Math.max(5, this.raggio) * 1.0
-    const w = this.lupi[0].ang0 + b.i * 6.283 / n + this.verso * 0.35, tx = this.x + Math.sin(w) * this.raggio, tz = this.z + Math.cos(w) * this.raggio, l = Math.hypot(tx - b.x, tz - b.z); this.punta(b, tx, tz, D); b.vuole = limita(l * 0.7, 0.9, 4.5)
+    const w = this.lupi[0].ang0 + b.i * 6.283 / n + this.verso * 0.35, tx = this.x + Math.sin(w) * this.raggio, tz = this.z + Math.cos(w) * this.raggio, l = Math.hypot(tx - b.x, tz - b.z); this.punta(b, tx, tz, D); b.vuole = limita(l * 0.7, 0.7, l > 5 ? 4.5 : 1.7)
   }
   /** Verso un punto, girando attorno alla preda e ai tronchi, senza calpestarsi. */
   punta(b, tx, tz) {
