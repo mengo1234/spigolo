@@ -125,9 +125,11 @@ function* donna(p, st, Z) {
   const bianco = lin(st.camicia ?? '#f1ece0'), corpo = lin(st.corpo), filoC = lin(st.filo), scollo = (giu, dietro, w) => (q) => { const y0 = dietro + (giu - dietro) * S(-0.03, 0.05, q[2]), t = 1.515; return ((Math.abs(q[0] / w) ** 2.6 + Math.max(0, (t - q[1]) / (t - y0)) ** 2.6) ** (1 / 2.6) - 1) * 0.1 }
 
   // la camicetta: il busto sotto il corpetto, con lo scollo tondo e la balza
+  const fT = scollo(st.corpetto ?? 1.335, 1.40, 0.112), fB = (q) => { const x = Math.abs(q[0]), y = q[1], xa = 0.153 + 0.004 * S(1.43, 1.36, y) + 0.103 * S(1.345, 1.262, y), [l, r] = lungo(q); return Math.min(fT(q), xa - x, Math.max(0.03 - l, r - 0.075), y - 0.998) }
   const fC = scollo(st.scollo ?? 1.378, 1.432, 0.094); let M = ritaglia(pelle, (q) => { const [l, r] = lungo(q); return Math.min(fC(q), Math.max(0.022 - l, r - 0.082), q[1] - 1.2) }); const cam = alza(M, (q) => 0.0042 + 0.0022 * (nuvole(q[0] * 26 + 4, q[1] * 9, q[2] * 26, 3) - 0.3) + 0.0014 * piega(Math.atan2(q[0], q[2]) * 9.5) * S(1.2, 1.4, q[1]), 2, 0.0028); yield
   const collo = bordi(cam).filter((L) => L.reduce((s, q) => s + q.p[1], 0) / L.length > 1.36 && L.reduce((s, q) => s + Math.abs(q.p[0]), 0) / L.length < 0.115).sort((a, b) => b.length - a.length)[0]
-  Z.push(addosso(geo(cam), bianco, PANNO.lino, ossa, { dove: null, ruvido: 0.9 })); yield
+  // sotto il corpetto la camicetta non c'è, resta un dito di orlo che si muove con lui: così a braccio alzato non lo buca
+  { const fuori = ritaglia(cam, (q) => 0.013 - fB(q)), orlo = ritaglia(fuori, (q) => fB(q) + 0.022), resto = ritaglia(fuori, (q) => -0.022 - fB(q)); Z.push(addosso(geo(orlo), bianco, PANNO.lino, ossa, { dove: 'busto', ruvido: 0.9 })); if (resto.T.length) Z.push(addosso(geo(resto), bianco, PANNO.lino, ossa, { dove: null, ruvido: 0.9 })) } yield
   if (collo) { const R = passi(collo, 0.0024), k = Math.round(R.lungo / 0.0125), o = (s) => Math.sin(s / R.lungo * TAU * k), w = (s) => 1 + 0.12 * Math.abs(Math.sin(s / R.lungo * PI * k * 2))
     Z.push(addosso(nastro(R, 5, (v, s) => [-0.011 + 0.021 * v * w(s), 0.0024 + 0.0034 * Math.sin(PI * v) * 0.5 + 0.0026 * o(s) * v ** 0.7]), (q) => bianco, PANNO.lino, ossa, { dove: 'busto', ruvido: 0.92 }), addosso(nastro(R, 4, (v, s) => [-0.0105 - 0.0085 * v * w(s), 0.0036 + 0.0014 * o(s + 0.002) * v ** 0.7]), bianco, PANNO.lino, ossa, { dove: 'busto', ruvido: 0.92 }), addosso(cordino(R, 0.0021, -0.0105, 0.0042), filoC, PANNO.velluto, ossa, { dove: 'busto', ruvido: 0.7 })) } yield
 
@@ -141,7 +143,6 @@ function* donna(p, st, Z) {
     Z.push(addosso(fascia, st.fascia ? lin(st.fascia) : filoC, PANNO.velluto, ossa, K), addosso(balza, bianco, PANNO.lino, ossa, K)); yield }
 
   // il corpetto: teso, con le spalline, i bordi col cordino e le cuciture
-  const fT = scollo(st.corpetto ?? 1.335, 1.40, 0.112), fB = (q) => { const x = Math.abs(q[0]), y = q[1], xa = 0.153 + 0.004 * S(1.43, 1.36, y) + 0.103 * S(1.345, 1.262, y), [l, r] = lungo(q); return Math.min(fT(q), xa - x, Math.max(0.03 - l, r - 0.075), y - 0.998) }
   M = ritaglia(pelle, fB); yield; const cucito = (q) => { const x = Math.abs(q[0]); return q[2] > 0 ? Math.min(Math.abs(x - 0.068 - 0.03 * S(1.12, 1.36, q[1])), Math.abs(x - 0.0285)) : Math.min(Math.abs(x - 0.05 - 0.04 * S(1.1, 1.36, q[1])), x) }
   const cor = alza(M, () => 0.0085, 9, 0.0072), cre = cor.P.map((q, i) => più(q, cor.N[i], -0.0011 * Math.exp(-((cucito(q) / 0.0022) ** 2)) + 0.0011 * piega(q[1] / 0.021 + nuvole(q[0] * 20, q[1] * 6, 3, 2)) * C(q[1], 1.09, 0.045) * S(0.05, 0.12, Math.abs(q[0])))); cor.P = cre; normali(cor)
   const lato = ritaglia(cor, (q) => (q[2] > 0 ? Math.abs(q[0]) - 0.0285 : 0.05)), mezzo = ritaglia(cor, (q) => (q[2] > 0 ? 0.0300 - Math.abs(q[0]) : -0.05)); mezzo.P = mezzo.P.map((q, i) => più(q, mezzo.N[i], -0.0018)); const PA = PANNO[st.panno ?? 'loden'], rP = 0.9
