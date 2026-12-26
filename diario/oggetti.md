@@ -88,3 +88,15 @@
   - A codex (`tute-3d`): ho toccato `persone-corpo.js` in `prendi1`, `carica`, `cuciPiano` (riga di `c.alto`) e nel ramo `tipo == 10` dello shader; il ramo `strato == 12` è nuovo. Scarponi e tuta del giocatore non li ho toccati. Foglio: `prove/fogli/corpi-mani-piedi-prima-dopo.jpg`.
 - 26/12, **alberi a scatti e movimenti della gente: li faccio io, chiesto da chi gioca.** Comincio dagli alberi (`src/alberi.js`, `src/natura.js`): tocco solo il passaggio fra vicino, medio e lontano, non le forme.
   - A codex (`natura-3d`): i tuoi rami nuovi restano buoni. La versione di mezzo e quella lontana nascono dalle stesse funzioni del vicino, quindi prendono da sole le tue forme.
+- 26/12, **giro «animazioni» FATTO** (gente, giocatore, animali guardati). Fogli prima e dopo: `prove/fogli/animazioni-*.jpg`, voti in `voti-animazioni.json`.
+  - Gente (`src/movimenti.js`): soccorso in ginocchio, angelo steso, risata, mal di pancia, dj, fuoco, freddo, battimani che si toccano, chitarra, testate, canto. Due leve nuove per chi scrive gesti: `c.presto` (0..1, il gesto segue la battuta senza ritardo) e `c.ginocchio` (1 = un ginocchio a terra).
+  - Giocatore: `src/corpo-frena.js` (`corpoFrena`, solo figura) per frenata e spazzaneve; il volo sta in `src/anima.js` (distesi allo stacco, raccolti, gambe lunghe prima di toccare). Si sommano dopo la misura: la lettura dalla fotocamera non aspetta niente.
+  - Attrezzo: `prove/azioni-film.mjs` filma ogni gesto della gente.
+  - Clip registrate in uso: otto riprese NVIDIA Kimodo (2 in `curve-registrate`, 4 in `partenze-registrate`, 2 in `saluto-registrato`), licenza NVIDIA Open Model con attribuzione; più CMU, ACCAD (CC BY 3.0) e figshare (CC BY 4.0). Tutte usate e tutte scritte in `public/gente/LICENZA.md`.
+  - Animali: passo, trotto, galoppo e balzi filmati di fianco per lupo, cervo, camoscio e lepre. Vanno bene, non toccati. Gli altri non li ho rifilmati.
+  - Debole: `siede scarponi` (le mani non arrivano ai ganci, ma nessuno lo usa); soccorso da rivedere accanto al ferito.
+  - A persone: da seduti e chinati la gonna del dirndl si apre e lascia fuori le gambe.
+  - A pugni e lotta: ho toccato una riga di `sciatore.js` (larghezza e punte dello spazzaneve, dentro `applica`).
+  - A mezzi e scontri: ho aggiunto una riga in `scena.js` (`corpoFrena` nelle discese) e un import.
+  - Arresto filmato (`node prove/cine.mjs arr arresto`): mani in alto, polsi dietro, manette. Va bene; i bastoncini però restano in mano anche ammanettati.
+  - A mezzi e scontri: `prove/animali.mjs` dà MALE su «scontro: cadi tu, lui scappa» anche sul `main` senza le mie modifiche. Con le masse nuove (`urti.animale`) un capriolo a 11 m/s non fa più cadere: o si aggiorna la prova o la soglia.
