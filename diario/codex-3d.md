@@ -4,7 +4,7 @@ Indice generato con `node strumenti/censimento-3d.mjs`. Aggiornare le valutazion
 
 **121 di 1230 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
-Sono collegati 56 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
+Sono collegati 58 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
 Per i gettoni, confrontare separatamente la medaglia del mondo aperto (`monete/moneta`), l’anello con cristallo delle piste guidate (`mondo/gettoni`) e il pagamento sul banco (`mani-banco/gettone`).
 
@@ -16,36 +16,36 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
-| atleta | tu | [tu.bin](../public/atleti/tu.bin) · [atleta.js](../src/atleta.js) · [tu.gltf](../public/atleti/tu.gltf) | — | — | — |
-| atleta | maestro | [maestro.bin](../public/atleti/maestro.bin) · [atleta.js](../src/atleta.js) · [maestro.gltf](../public/atleti/maestro.gltf) | — | — | — |
-| atleta | tuta | [tuta.bin](../public/atleti/tuta.bin) · [atleta.js](../src/atleta.js) · [tuta.json](../public/atleti/tuta.json) | — | — | — |
-| gente | giacca | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | piumino | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | maglione | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | calzoni | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | cuoio | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | dirndl | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | gambe | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | bacino | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | busto | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | braccia | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | testa_tu | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | testa_maestro | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | mani | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | guanti | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | cappuccio | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | berretto | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | tirolese | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | colbacco | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | fascia | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | corna | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | marmotta | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | barbone | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | corti | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | lunghi | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | coda | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | ricci | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | scarponi | [persone.json](../public/gente/persone.json) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| atleta | tu | [tu.bin](../public/atleti/tu.bin) · [paramenti.bin](../public/atleti/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [atleta.js](../src/atleta.js) · [tu.gltf](../public/atleti/tu.gltf) | — | — | — |
+| atleta | maestro | [maestro.bin](../public/atleti/maestro.bin) · [paramenti.bin](../public/atleti/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [atleta.js](../src/atleta.js) · [maestro.gltf](../public/atleti/maestro.gltf) | — | — | — |
+| atleta | tuta | [tuta.bin](../public/atleti/tuta.bin) · [paramenti.bin](../public/atleti/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [atleta.js](../src/atleta.js) · [tuta.json](../public/atleti/tuta.json) | — | — | — |
+| gente | giacca | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | piumino | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | maglione | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | calzoni | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | cuoio | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | dirndl | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | gambe | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | bacino | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | busto | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | braccia | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | testa_tu | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | testa_maestro | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | mani | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | guanti | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | cappuccio | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | berretto | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | tirolese | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | colbacco | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | fascia | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | corna | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | marmotta | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | barbone | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | corti | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | lunghi | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | coda | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | ricci | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
+| gente | scarponi | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
 | mani | nuda0 | [mani.json](../public/mani/mani.json) · [mani.bin](../public/mani/mani.bin) | — | — | — |
 | mani | nuda1 | [mani.json](../public/mani/mani.json) · [mani.bin](../public/mani/mani.bin) | — | — | — |
 | mani | guanto0 | [mani.json](../public/mani/mani.json) · [mani.bin](../public/mani/mani.bin) | — | — | — |
@@ -307,25 +307,25 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | attacchi | puntale | [attacchi.js](../src/attacchi.js) · [attacchi-finiture.js](../src/attacchi-finiture.js) | 6 | 8 | [Indicatore rosso fra tacche in rilievo, ganasce e perni. Manca una scala numerata.](../prove/fogli/codex-attacchi.jpg) |
 | attacchi | talloniera | [attacchi.js](../src/attacchi.js) · [attacchi-finiture.js](../src/attacchi-finiture.js) | 6 | 9 | [Rinforzi della leva e sede del bastoncino con bordo metallico.](../prove/fogli/codex-attacchi.jpg) |
 | attacchi | attaccoTavola | [attacchi.js](../src/attacchi.js) · [attacchi-finiture.js](../src/attacchi-finiture.js) | 6 | 8 | [Cricchetto con vite e presa in gomma, fasce con costole sagomate.](../prove/fogli/codex-attacchi.jpg) |
-| casco | monte | [caschi.js](../src/caschi.js) | — | — | — |
-| casco | gara | [caschi.js](../src/caschi.js) | — | — | — |
-| casco | jet | [caschi.js](../src/caschi.js) | — | — | — |
-| casco | parco | [caschi.js](../src/caschi.js) | — | — | — |
-| casco | bosco | [caschi.js](../src/caschi.js) | — | — | — |
-| casco | visiera | [caschi.js](../src/caschi.js) | — | — | — |
-| casco | cuoio | [caschi.js](../src/caschi.js) | — | — | — |
-| casco | bimbo | [caschi.js](../src/caschi.js) | — | — | — |
-| casco | soccorso | [caschi.js](../src/caschi.js) | — | — | — |
-| montatura | cilindro | [caschi.js](../src/caschi.js) | — | — | — |
-| montatura | sfera | [caschi.js](../src/caschi.js) | — | — | — |
-| montatura | aperta | [caschi.js](../src/caschi.js) | — | — | — |
-| montatura | calamita | [caschi.js](../src/caschi.js) | — | — | — |
-| montatura | gara | [caschi.js](../src/caschi.js) | — | — | — |
-| montatura | sopra | [caschi.js](../src/caschi.js) | — | — | — |
-| montatura | aviatore | [caschi.js](../src/caschi.js) | — | — | — |
-| montatura | ghiacciaio | [caschi.js](../src/caschi.js) | — | — | — |
-| montatura | classici | [caschi.js](../src/caschi.js) | — | — | — |
-| montatura | sportivi | [caschi.js](../src/caschi.js) | — | — | — |
+| casco | monte | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
+| casco | gara | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
+| casco | jet | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
+| casco | parco | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
+| casco | bosco | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
+| casco | visiera | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
+| casco | cuoio | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
+| casco | bimbo | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
+| casco | soccorso | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
+| montatura | cilindro | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
+| montatura | sfera | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
+| montatura | aperta | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
+| montatura | calamita | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
+| montatura | gara | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
+| montatura | sopra | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
+| montatura | aviatore | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
+| montatura | ghiacciaio | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
+| montatura | classici | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
+| montatura | sportivi | [caschi.js](../src/caschi.js) · [caschi-inserti.js](../src/caschi-inserti.js) | — | — | — |
 | berretto | pompon | [berretti.js](../src/berretti.js) | — | — | — |
 | berretto | trecce | [berretti.js](../src/berretti.js) | — | — | — |
 | berretto | marinaio | [berretti.js](../src/berretti.js) | — | — | — |

@@ -363,6 +363,11 @@ for (const albero of ['abete','larice','cembro','alberello']) collega('bosco/'+a
 // modello non sono personaggi o versioni ulteriori.
 for (const id of righe.keys()) {
   const [tipo, nome] = id.split('/')
+  if (tipo === 'casco' || tipo === 'montatura') collega(id, 'src/caschi-inserti.js')
+  if (tipo === 'atleta' || tipo === 'gente') {
+    const cartella = tipo === 'atleta' ? 'atleti' : 'gente'
+    collega(id, 'public/' + cartella + '/paramenti.bin', 'src/sartoria.js', 'src/tute-dettagli.js', 'src/tute-tessuto.js')
+  }
   if (tipo === 'atleta') collega(id, 'src/atleta.js', 'public/atleti/' + nome + (nome === 'tuta' ? '.json' : '.gltf'))
   if ((tipo === 'armi' || tipo === 'mezzi') && righe.get(id).fonte.endsWith('.bin')) collega(id, 'public/' + id + '.json')
   if (tipo === 'auto') collega(id, 'public/auto/macchine.bin')
