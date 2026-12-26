@@ -45,6 +45,12 @@ export const ACQUA = {
     this.ap.scena.add(recinto(this.ap, posti))
   },
 
+  /** Davanti alla cabinovia il torrente ha già sassi, rive e acqua suoi (facciata-valle.js): il nastro e i massi della mappa si fermano qui, o passerebbero sopra il ponte e dentro le casse. */
+  inStazione(x, z) {
+    this.partenze ??= this.ap.impianti.flatMap((i) => i.annessi.filter((q) => q.D.tipo === 'partenza').map((q) => [q.x, q.z, -i.ux, -i.uz]))
+    return this.partenze.some(([a, b, vx, vz]) => { const dx = x - a, dz = z - b, v = dx * vx + dz * vz; return Math.abs(dx * vz - dz * vx) < 44 && v > -12 && v < 34 })
+  },
+
   // ───────── I torrenti: dove l'acqua scende davvero sul rilievo, qua e là coperti di neve
   torrenti() {
     const ap = this.ap, dentro = (x, z) => x > ap.min[0] && x < ap.max[0] && z > ap.min[1] && z < ap.max[1], blocchi = new Map()
@@ -56,7 +62,7 @@ export const ACQUA = {
       for (let i = 0; i < P.length; i++) {
         const [x, z, w] = P[i], a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L
         lun += i ? Math.hypot(x - P[i - 1][0], z - P[i - 1][1]) : 0
-        const vicino = dentro(x, z), libero = !vicino || (ap.piste.vicina(x, z).margine < -1.5 && !ap.paese?.occupato(x, z) && this.riva(x, z) > 6), qui = []
+        const vicino = dentro(x, z), libero = !vicino || (!this.inStazione(x, z) && ap.piste.vicina(x, z).margine < -1.5 && !ap.paese?.occupato(x, z) && this.riva(x, z) > 6), qui = []
         for (const l of [-1, 0, 1]) { const px = x + nx * l * w * 1.5, pz = z + nz * l * w * 1.5; qui.push(px, (vicino ? ap.altezza(px, pz) + (l ? 0.22 : 0.12) : this.quotaLontana(px, pz) + 0.8), pz) }
         const chiave = Math.floor(x / 900) * 4096 + Math.floor(z / 900); let B = blocchi.get(chiave); if (!B) blocchi.set(chiave, (B = { pos: [], dat: [], ver: [], idx: [] }))
         if (prima && (libero || prima.libero)) {
