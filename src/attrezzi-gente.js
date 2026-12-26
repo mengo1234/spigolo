@@ -5,6 +5,7 @@
 //   scarponi('s-brace') / scarponi('m-duna')        → un paio di scarponi in piedi
 //   sceltaGente(n)                                  → che cosa usa la persona numero n (sempre uguale)
 //   posati([{ id, m, livello }])                    → tanti attrezzi fermi in una maglia sola (rastrelliere)
+import { ganasce, fasce } from './agganci-sagome.js'
 import * as THREE from 'three'
 import { COSA, taglio, unite } from './attrezzi-forme.js'
 import { SCI, TAVOLE, foglioAttrezzo, formaSci, formaTavola } from './attrezzi-grafiche.js'
@@ -78,11 +79,9 @@ const blocco = (z0, z1, w0, w1, y0, h0, h1, stringe = 0.8) => {
 }
 /** L'attacco da sci: puntale, talloniera con la leva, piastra. Il piede è lungo da −0,16 a 0,16 e la sua suola sta a `alto`. Colore 1 o 2. */
 export function attacco(F, fine, alto = 0.05, calzato = false) {
-  const y = F.alto, w = F.larghi[1] / 2, o = [], di = (q, c) => q.forEach((f) => o.push([f, COSA.plastica, null, c]))
+  const o = [], di = (q, c) => q.forEach((f) => o.push([f, COSA.plastica, null, c]))
   if (fine > 1) return o
-  const punta = calzato ? 0.163 : 0.12, tacco = calzato ? -0.164 : -0.145
-  di(blocco(punta, 0.262, w * 0.86, w * 0.5, y, alto + 0.022, alto - 0.012), 1); di(blocco(-0.265, tacco, w * 0.5, w * 0.86, y, alto - 0.014, alto + 0.034), 1)
-  if (!fine) { di(blocco(calzato ? tacco : -0.14, punta, w * 0.7, w * 0.7, y, alto, alto, 0.9), 1); di(blocco(-0.31, -0.235, w * 0.36, w * 0.4, alto - 0.012, alto + 0.002, alto + 0.03, 0.9), 2); di(blocco(0.2, 0.25, w * 0.34, w * 0.26, alto - 0.004, alto + 0.012, alto, 0.9), 2); for (const s of [1, -1]) di(blocco(-0.2, -0.1, 0.006, 0.006, y - 0.002, y + 0.012, y + 0.008).map((f) => f.map(([a, b, c]) => [a + s * (w + 0.006), b, c])), 2) }
+  ganasce(di, blocco, F, fine, alto, calzato)
   return o
 }
 /** Quanto è girato e dove sta ogni piede sulla tavola (metà passo). */
@@ -97,9 +96,9 @@ export function pianoSuola(id) {
 }
 /** L'attacco da tavola leggero: base sotto la suola (che sta a `alto`), spoiler, cavigliera e puntale. */
 export function attaccoMorbido(F, fine, z, gira, alto = F.alto + 0.018, chiuso = false) {
-  if (fine > 1) return []; const c = Math.cos(gira), s = Math.sin(gira), y = F.alto, o = [], di = (q, k) => q.forEach((f) => o.push([f.map(([a, b, d]) => [a * c + d * s, b, z - a * s + d * c]), COSA.plastica, null, k]))
-  di(blocco(-0.125, 0.125, 0.062, 0.058, y, alto, alto, 1), 1); di(chiuso ? blocco(-0.15, 0.06, 0.044, 0.05, alto + 0.062, alto + 0.08, alto + 0.076, 1) : blocco(-0.158, -0.137, 0.044, 0.05, y, alto + 0.215, alto + 0.215, 0.8), 1) // base e spoiler (abbassato quando la si porta)
-  if (!fine) { for (const l of [1, -1]) di(blocco(-0.16, 0.0, 0.004, 0.004, y, alto + 0.075, alto + 0.012, 1).map((f) => f.map(([a, b, d]) => [a + l * 0.063, b, d])), 2); di(blocco(-0.02, 0.022, 0.066, 0.064, alto + 0.108, alto + 0.128, alto + 0.108, 0.6), 1); di(blocco(0.085, 0.118, 0.062, 0.06, alto + 0.052, alto + 0.068, alto + 0.058, 0.7), 1) } return o
+  if (fine > 1) return []; const c = Math.cos(gira), s = Math.sin(gira), o = [], di = (q, k) => q.forEach((f) => o.push([f.map(([a, b, d]) => [a * c + d * s, b, z - a * s + d * c]), COSA.plastica, null, k]))
+  fasce(di, blocco, F, fine, alto, chiuso)
+  return o
 }
 
 /** I colori dei pezzi per chi li porta: 'sci' e 'tavola' (0 disegno, 1 fianco, 2 e 3 attacco), 'bastone' (0 asta), 'scarpa' (da sci: 0 guscio, 1 suola e fascia, 2 gambale, 3 leve, 4 ganci; da tavola: 5 tela, 6 imbottitura, 7 pelle, 8 lacci, 9 suola). */
