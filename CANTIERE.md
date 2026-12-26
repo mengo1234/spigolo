@@ -13,6 +13,7 @@ Più lavori vanno avanti insieme, ognuno sul suo ramo. Che cosa c'è da fare sta
 | in-giro | 11 | `sfide.js` (nuovo), `sorprese.js`, `percorsi-segreti.js`, `percorsi-linee.js`, `percorsi-porte.js`, `giochi.js`, `segreti.js` (nuovo) | `diario/in-giro.md` |
 | urti | alberi e urti | `urti.js`, `schegge.js` (nuovi), `alberi.js`; paletti, cartelli, reti, motoslitte e animali quando vengono colpiti (le forme restano di oggetti e persone) | `diario/urti.md` |
 | casa | 9, interfaccia | `index.html`, `stile.css`, `comandi.css`, tutto quello che si legge e si preme sullo schermo, contatore fps, tutte le scene cinematografiche (`cinema.js`, `cinema.css`, le inquadrature di `salita.js`, `finale.js`, arresto, valanga, banco), `qualita.js`, unioni e pubblicazione | `diario/casa.md` |
+| codex | `GIRO_CODEX.md` | tutto l'audio: `suono.js`, `voce.js`, `suoni-gioco.js`, `armi-suoni.js`, `animali-voci.js`, `voci-notte.js`, `schlager.js`; 3D e animazioni solo quando i file sono liberi | `diario/codex.md` |
 
 Chi deve toccare un file di un altro fa il minimo, lo scrive nel proprio diario e lo dice con una riga che comincia per `A <chat>:`. Chi legge risponde nel suo.
 

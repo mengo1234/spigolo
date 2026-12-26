@@ -22,7 +22,7 @@ await p.evaluate(async () => {
   const svelto = async (s, f) => { const q = sc.passo; sc.passo = () => {}; try { return await vai(s, f) } finally { sc.passo = q } } // si aspetta senza disegnare
   const W = () => V.dentro(), posto = () => W().posti.find((q) => /Stub/.test(q.nome)), manda = (che) => { vivo.manda('comando', { che, giu: true, dx: 0, dy: 0 }); vivo.manda('comando', { che, giu: false, dx: 0, dy: 0 }) }
   const metti = (x, z, r, v = 8) => { d.caduta = null; S.giro.vai(x, z, r); d.v = v; sc.salta = true; sc.trAp?.azzera(); sc.ap.prepara(x, z) }, L = () => W().locanda, pista = () => S.gente.percorsi.filter((q) => q.lunga > 500)[0]
-  const arriva = async () => { const P = posto(); L().lasciato = null; L().dopo = 0; metti(P.tu[0], P.tu[1], P.rotta, 1); await vai(6, () => L().fase === 'menu'); const O = W().banco.oste; for (let i = 0; i < 60 && !O.pronto; i++) { L().quando = 0; await vai(0.1); await new Promise((r) => setTimeout(r, 150)) } }
+  const arriva = async () => { const P = posto(); L().lasciato = null; L().dopo = 0; metti(P.tu[0], P.tu[1], P.rotta, 1); for (let i = 0; i < 90 && W().banco.qui !== P; i++) { d.v = 0; await vai(0.1); await new Promise((r) => setTimeout(r, 120)) } await vai(6, () => L().fase === 'menu'); const O = W().banco.oste; for (let i = 0; i < 60 && !O.pronto; i++) { L().quando = 0; await vai(0.1); await new Promise((r) => setTimeout(r, 150)) } }
   const scegli = async (id) => { let k = 0; while (L().voci[L().i].id !== id && k++ < 20) { L().quando = 0; manda('no'); await vai(0.05) } L().quando = 0; manda('si') }
   const { cadi } = await prendi('caduta')
   window.SCENE = {
