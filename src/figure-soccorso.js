@@ -25,8 +25,8 @@ const MOSSE_S = [
   () => figura({ avanti: 24, anca: [0, 0.15, -0.36], piedi: [[0.2, 0.11, 0.4, 0.3, -0.45], [-0.16, SUOLA, 0.12, -0.1]], ginocchia: [[0.25, 1, 0.2], [-0.1, 1, 0.3]], braccia: [mano(0, 0.24, 0.3, 0.05, [1, 0.1, -0.3]), mano(1, 0.02, 0.33, 0.06, [1, 0.3, 0])], testa: [0.35, 0.1, 0.06] }),
   // steso sulla slitta
   () => ({ ...figura({ anca: [0, 0.13, 0], piedi: [[0.09, 0.14, 0.82, 0.1, -1.35], [-0.09, 0.14, 0.82, -0.1, -1.35]], ginocchia: [[0.1, 1, 0], [-0.1, 1, 0]], braccia: [mano(0, 0.07, 0.31, -0.24, [1, 0.1, -0.1]), mano(1, 0.05, 0.33, -0.18, [1, 0.1, -0.1])], testa: [0.32, 0, 0] }), su: V(0, 0.12, -0.99).normalize(), fr: V(0, 0.99, 0.12).normalize() }),
-  () => figura({ avanti: 34, ...INGINOCCHIO, braccia: [mano(0, 0.2, 0.44, 0.56, [1, 0, -0.3]), mano(1, 0.16, 0.42, 0.6, [1, 0, -0.3])], testa: [0.12, 0.1, 0] }),
-  () => figura({ avanti: 17, giro: -8, ...INGINOCCHIO, braccia: [mano(0, 0.2, 0.52, 0.36, [1, 0, -0.4]), mano(1, 0.26, 1.02, 0.46, [1, -0.5, -0.2])], testa: [0.05, -0.18, 0.08] }),
+  () => figura({ avanti: 27, ...INGINOCCHIO, braccia: [mano(0, 0.13, 0.70, 0.47, [1, -0.3, -0.3]), mano(1, 0.15, 0.50, 0.49, [1, -0.1, -0.3])], testa: [0.14, 0.06, 0.05] }) /* le mani sulla spalla e sul braccio di chi è seduto lì accanto */,
+  () => figura({ avanti: 17, giro: -8, ...INGINOCCHIO, braccia: [mano(0, 0.14, 0.66, 0.46, [1, -0.3, -0.3]), mano(1, 0.26, 1.02, 0.46, [1, -0.5, -0.2])], testa: [0.05, -0.18, 0.08] }),
   // il segno a chi arriva da monte: braccia incrociate in alto, poi aperte
   () => figura({ avanti: -2, anca: [0, 0.95, -0.02], piedi: [[0.2, SUOLA, 0.02, 0.15], [-0.2, SUOLA, -0.02, -0.15]], ginocchia: DRITTE, braccia: [mano(0, -0.13, 1.98, 0.2, [1, 0.1, 0.2]), mano(1, -0.13, 1.96, 0.24, [1, 0.1, 0.2])], testa: [-0.08, 0, 0] }),
   () => figura({ avanti: -1, anca: [0, 0.94, -0.02], piedi: [[0.2, SUOLA, 0.02, 0.15], [-0.2, SUOLA, -0.02, -0.15]], ginocchia: DRITTE, braccia: [mano(0, 0.62, 1.72, 0.12, [1, -0.3, 0]), mano(1, 0.62, 1.72, 0.12, [1, -0.3, 0])], testa: [-0.05, 0, 0] }),
