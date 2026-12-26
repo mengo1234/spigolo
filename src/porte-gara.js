@@ -2,6 +2,7 @@
 // buco nella neve e colorante spruzzato attorno. Tutte le porte sono una maglia sola per livello (vedi src/scorta.js).
 import { TINTA, graffi, tipografia } from './sostanze.js'
 import { scorta } from './scorta.js'
+import { PRESA } from './urti-conti.js'
 
 const T = (k, w, h, f) => tipografia().zona(k, w, h, f)
 /** Metà distanza fra i due pali di un telo: il telo da gigante vero è largo 75 cm e alto 50, col bordo basso a un metro dalla neve. */
@@ -50,9 +51,9 @@ export class PorteGara {
     if (!this.serie.lista.length) return
     const P = this.prima ?? (this.prima = [d.x, d.z]), mx = d.x - P[0], mz = d.z - P[1], L = Math.hypot(mx, mz); P[0] = d.x; P[1] = d.z
     if (L > 0.02 && L < 4 && dt > 0) for (const q of this.serie.lista) {
-      const ax = d.x - q.x, az = d.z - q.z; if (ax * ax + az * az > 16 || Math.abs((d.y ?? q.y) - q.y) > 1.9) continue
+      if (!q.acceso || q.modo) continue; const ax = d.x - q.x, az = d.z - q.z; if (ax * ax + az * az > 16 || Math.abs((d.y ?? q.y) - q.y) > 1.9) continue
       const c = Math.cos(q.giro), s = Math.sin(q.giro), v = Math.min(24, L / dt)
-      for (let k = 0; k < 2; k++) { const l = k ? MEZZA : -MEZZA, px = q.x + l * c, pz = q.z - l * s, t = Math.min(1, Math.max(0, ((px - d.x + mx) * mx + (pz - d.z + mz) * mz) / (L * L))), g = Math.hypot(px - d.x + mx * (1 - t), pz - d.z + mz * (1 - t)); if (g < 0.42 && !(q.fermo > 0)) { this.colpo(q, k, mx / L, mz / L, 2.5 + v * 0.62); this.suColpo?.(v) } else if (g < 0.76 && !(q.fermo > 0)) this.colpo(q, k, mx / L, mz / L, 1 + v * 0.2) }
+      for (let k = 0; k < 2; k++) { const l = k ? MEZZA : -MEZZA, px = q.x + l * c, pz = q.z - l * s, t = Math.min(1, Math.max(0, ((px - d.x + mx) * mx + (pz - d.z + mz) * mz) / (L * L))), g = Math.hypot(px - d.x + mx * (1 - t), pz - d.z + mz * (1 - t)); if (g < PRESA && !(q.fermo > 0)) { if (this.S.urti?.porta(q, mx / L, mz / L, v, Math.abs((px - d.x) * mz - (pz - d.z) * mx) / L)) break; this.colpo(q, k, mx / L, mz / L, 2.5 + v * 0.62); this.suColpo?.(v) } else if (g < 1.05 && !(q.fermo > 0)) this.colpo(q, k, mx / L, mz / L, 1 + v * 0.2) }
       if (Math.abs(ax * s + az * c) < 0.5 && Math.abs(ax * c - az * s) < MEZZA + 0.4) q.fermo = 0.5
     }
     for (const q of this.mosse) {

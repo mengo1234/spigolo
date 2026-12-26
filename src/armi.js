@@ -199,9 +199,10 @@ export class Armi {
   scrollaRami(o, scena, forza) {
     if (!forza) return; const M = this.M, k0 = Math.floor((o.z - M.min[1]) / TASS) * 100 + Math.floor((o.x - M.min[0]) / TASS), f = M.foreste.get(k0), V0 = this.vicini; V0.length = 0; if (!f) return
     for (let i = 0; i < f.length; i += 5) { const l = Math.hypot(f[i] - o.x, f[i + 2] - o.z); if (l < 32) V0.push([l, f[i], f[i + 2], f[i + 3]]) }
+    if (M.boschi?.carico) return void M.boschi.carico.scuoti(o.x, 0, o.z, 32, 420 * forza * forza, 7, null) // la neve vera sui rami: src/neve-rami.js
     V0.sort((a, b) => a[0] - b[0]); for (const [l, x, z, alto] of V0.slice(0, 7)) this.scrolla({ x, z, alto, attesa: l / 340 }, scena, forza * (1 - l / 45))
   }
-  scrolla(q, scena, forza) { const sp = scena.fxAp.sp, y = this.M.altezza(q.x, q.z), h = Math.min(q.alto ?? 9, 15); for (let k = 0; k < 14 * forza; k++) { const u = caso(0.25, 0.85), a = Math.random() * 6.283, r = (1 - u) * h * 0.24 * caso(0.6, 1.1); sp.lancia(q.x + Math.cos(a) * r, y + h * u, q.z + Math.sin(a) * r, caso(-0.3, 0.3), caso(-0.9, 0), caso(-0.3, 0.3), k % 3 ? caso(0.03, 0.07) : caso(0.3, 0.75), k % 3 ? GRANELLO : NUVOLA, y) } }
+  scrolla(q, scena, forza) { const s = this.M.boschi?.carico.trova(q.x, q.z); if (s) return void this.M.boschi.carico.colpo(s, 900 * forza * forza, 0, 0, 0); const sp = scena.fxAp.sp, y = this.M.altezza(q.x, q.z), h = Math.min(q.alto ?? 9, 15); for (let k = 0; k < 14 * forza; k++) { const u = caso(0.25, 0.85), a = Math.random() * 6.283, r = (1 - u) * h * 0.24 * caso(0.6, 1.1); sp.lancia(q.x + Math.cos(a) * r, y + h * u, q.z + Math.sin(a) * r, caso(-0.3, 0.3), caso(-0.9, 0), caso(-0.3, 0.3), k % 3 ? caso(0.03, 0.07) : caso(0.3, 0.75), k % 3 ? GRANELLO : NUVOLA, y) } }
   espelli(tipo, U, v, vx, vz, quando) {
     const b = this.bossoli[this.bk++ % this.bossoli.length], p = (U.espelle ?? V(0.02, 0.06, -0.05)).clone(); this.gruppo.localToWorld(p); const x = V(-v.z, 0, v.x).normalize()
     b.a.visible = tipo === 'bossolo'; b.b.visible = !b.a.visible; b.g.position.copy(p); b.v.set(vx, caso(2, 2.8), vz).addScaledVector(x, caso(1.4, 2.4)).addScaledVector(v, -0.5); b.w.set(caso(-20, 20), caso(-20, 20), caso(-20, 20)); b.t = -quando; b.p = p; b.suona = true; b.g.visible = false; b.fuori = () => { p.copy(U.espelle ?? V()); this.gruppo?.localToWorld(p); b.g.position.copy(p) }
