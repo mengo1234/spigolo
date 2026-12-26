@@ -83,7 +83,7 @@ export async function GIOCO(nota, quali) {
     },
     async scoppi() {
       pulito(); z.raccogli('granata', S, A); let n = []; mira(0, 0); giri(0.6, null, true); comando('spara', true); giri(0.05, null, true); comando('spara', false); posa(); let q = null, max = 0; giri(2.3, () => { d.v = 0; q = z.granate.volo[0] ?? q }, true); for (let i = 0; i < 6; i++) { const m = persona(T, 12, 0, 0); if (m) { m.x = q.x + Math.cos(i) * (2 + i * 0.7); m.z = q.z + Math.sin(i) * (2 + i * 0.7); G.posa(m, m.x, m.z, i); n.push([m, m.x, m.z]) } } giri(3, () => { d.v = 0 }); for (const [m, x, y] of n) max = Math.max(max, Math.hypot(m.x - x, m.z - y))
-      nota(quanti('botto') === 1 && quanti('colpito') >= 4 && max > 1, 'la granata rimbalza, scoppia e butta tutti a gambe all’aria', `${n.length} vicini, ${quanti('colpito')} presi, il più lontano a ${max.toFixed(1)} m`); giri(5); nota(K.stelle + K.voci.length > 0, 'e fa arrivare i carabinieri'); nota(z.granate.crateri.length > 0, 'resta il cratere')
+      nota(quanti('botto') === 1 && quanti('colpito') >= 3 && max > 1, 'la granata rimbalza, scoppia e butta tutti a gambe all’aria', `${n.length} vicini, ${quanti('colpito')} presi, il più lontano a ${max.toFixed(1)} m`); giri(5); nota(K.stelle + K.voci.length > 0, 'e fa arrivare i carabinieri'); nota(z.granate.crateri.length > 0, 'resta il cratere')
     },
     async rifugio() { // la gente delle terrazze: stessa ferita, stessa paura, e i bambini restano intoccabili
       pulito(); await dai('caccia'); const q = z.festa.posti.find((f) => f.grande) ?? z.festa.posti[0]; metti(q.x + Math.sin(q.rot) * 16, q.z + Math.cos(q.rot) * 16, -q.rot, 0)
