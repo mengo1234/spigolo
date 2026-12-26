@@ -3,6 +3,7 @@
 import * as THREE from 'three'
 import { edificio } from './fabbrica.js'
 import { appoggiaAPassi } from './appoggio.js'
+import { montaScale } from './scala-mobile.js'
 
 /** Distanze in metri, le può cambiare il livello di grafica: da `vicino` un isolato si monta, oltre `via` tornano le case semplici, oltre `butta` si libera la memoria. */
 /** Quello che di una casa può passare al lavoratore: al posto delle funzioni, la quota del terreno e i posti presi su una griglia di un metro (rifà le funzioni officina-case.js). */
@@ -26,6 +27,7 @@ export class Quartiere {
   * costruisci(q, subito) {
     const lista = []; for (const { c, che, dato } of q.case) lista.push({ che, dato, c: yield* spoglia(c), x: c.x - q.x, y: c.y - q.y, z: c.z - q.z, giro: c.giro })
     const G = yield* edificio({ tipo: 'isolato', case: lista }, subito); G.position.set(q.x, q.y, q.z); G.userData.quota = (x, z) => this.ap.altezza(x, z); yield
+    for (const c of lista) if (c.che === 'biglietteria') montaScale(G, c, this.ap)
     q.o = new THREE.Group(); q.o.add(G); q.G = G
     if (G.userData.terra.muri.length) { q.neve = yield* appoggiaAPassi(this.ap, { x: q.x, y: q.y, z: q.z, rot: 0 }, G.userData.terra, { passo: 1, orlo: 6, cumulo: 0.5 }); q.o.add(q.neve) }
     this.gruppo.add(q.o); q.pronto = true; this.ap.mobili?.aggiungi(G)
