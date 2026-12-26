@@ -159,8 +159,8 @@ function monta(festa, q) {
   const scena = { G, S, aloni, gente: S.gente, luci: F.luci, lampadine: F.n, sventola, bolle, battuta: -1, male, tranquilla, coriandoli: q.grande ? coriandoli(G) : null, mantice, sciTavola: null, fermi: null }
   scena.gruppo = persone.gruppo({
     G, nome: q.nome, gente: S.gente, suolo: suoloDi, ostacoli: S.ostacoli, musica: true, seme: q.nome.length * 7, scene: {
-      nasce(g, P) { for (const f of S.quandoNasce) f(g); scena.fermi = S.fermi.map((f) => { const h = P.cose.prendi(f.tipo); if (h) P.cose[f.tipo.startsWith('casco') || f.tipo === 'scarpone' ? 'posa' : 'metti'](h, M5.multiplyMatrices(G.matrixWorld, M4.compose(P3.set(f.x, f.y, f.z), Q.setFromEuler(EU.set(f.su ?? 0, f.giro, f.rollio ?? 0, 'YXZ')), S3)), f.pieno ?? 1); EU.order = 'XYZ'; return h }).filter(Boolean); if (S.sci) scena.sciTavola = { h: P.cose.prendi('sci'), b: S.sci.gente.map(() => P.cose.prendi('grappino')) } },
-      muore(g, P) { for (const h of scena.fermi ?? []) P.cose.lascia(h); scena.fermi = null; if (scena.sciTavola) { P.cose.lascia(scena.sciTavola.h); for (const b of scena.sciTavola.b) if (b) P.cose.lascia(b); scena.sciTavola = null } },
+      nasce(g, P) { for (const f of S.quandoNasce) f(g); scena.fermi = g.posate = S.fermi.map((f) => { const h = P.cose.prendi(f.tipo), m = new THREE.Matrix4().multiplyMatrices(G.matrixWorld, M4.compose(P3.set(f.x, f.y, f.z), Q.setFromEuler(EU.set(f.su ?? 0, f.giro, f.rollio ?? 0, 'YXZ')), S3)); EU.order = 'XYZ'; if (h) P.cose[f.tipo.startsWith('casco') || f.tipo === 'scarpone' ? 'posa' : 'metti'](h, m, f.pieno ?? 1); const e = m.elements; return { h, tipo: f.tipo, m, pieno: f.pieno ?? 1, x: e[12], y: e[13], z: e[14] } }); g.smosso = false; g.pedana = { w: W, d: D }; g.piani = S.piani; if (S.sci) scena.sciTavola = { h: P.cose.prendi('sci'), b: S.sci.gente.map(() => P.cose.prendi('grappino')) } },
+      muore(g, P) { for (const q of scena.fermi ?? []) if (q.h) P.cose.lascia(q.h); scena.fermi = g.posate = null; if (scena.sciTavola) { P.cose.lascia(scena.sciTavola.h); for (const b of scena.sciTavola.b) if (b) P.cose.lascia(b); scena.sciTavola = null } },
       passo(g, dt, b, P) { festa.regia(q, scena, g, dt, b, P, brindisi, fisa) },
       panico() { festa.grida(scena, 'paura', S.gente[2].x, 2.3, S.gente[2].z, 1.6, Math.random() * 3 | 0) },
     },
@@ -286,7 +286,7 @@ export class Festa {
 
   /** La gente seduta alle terrazze degli altri rifugi (folla.js la mette in attesa): stesso motore, stessi corpi. */
   arrivano() {
-    for (let i = attese.length - 1; i >= 0; i--) { const a = attese[i]; let su = a.G; while (su.parent) su = su.parent; if (su !== this.mondo.scena) continue; attese.splice(i, 1); a.G.updateWorldMatrix(true, false); const e = a.G.matrixWorld.elements, c = this.mondo.case.find((c) => Math.hypot(c.p[0] - e[12], c.p[1] - e[14]) < 26), nome = c?.n ?? 'rifugio', gente = aTavola(a.posti, nome); this.terrazze.set(nome, gente.map((p) => ({ x: p.x, z: p.z, giro: p.giro, quota: p.y + e[13] }))); this.persone.gruppo({ G: a.G, nome, gente, seme: nome.length * 11 + 5, suolo: (x, z, p) => (p && Math.hypot(x - p.d.x, z - p.d.z) < 2.5 ? (p.d.fa === 'siede' ? p.d.y : sottoIPiedi(this.mondo, c, e, p)) : this.mondo.altezza(e[12] + x * e[0] + z * e[8], e[14] + x * e[2] + z * e[10]) - e[13]) }) }
+    for (let i = attese.length - 1; i >= 0; i--) { const a = attese[i]; let su = a.G; while (su.parent) su = su.parent; if (su !== this.mondo.scena) continue; attese.splice(i, 1); a.G.updateWorldMatrix(true, false); const e = a.G.matrixWorld.elements, c = this.mondo.case.find((c) => Math.hypot(c.p[0] - e[12], c.p[1] - e[14]) < 26), nome = c?.n ?? 'rifugio', gente = aTavola(a.posti, nome); this.terrazze.set(nome, gente.map((p) => ({ x: p.x, z: p.z, giro: p.giro, quota: p.y + e[13] }))); this.persone.gruppo({ G: a.G, nome, gente, piani: pianiDi(gente), seme: nome.length * 11 + 5, suolo: (x, z, p) => (p && Math.hypot(x - p.d.x, z - p.d.z) < 2.5 ? (p.d.fa === 'siede' ? p.d.y : sottoIPiedi(this.mondo, c, e, p)) : this.mondo.altezza(e[12] + x * e[0] + z * e[8], e[14] + x * e[2] + z * e[10]) - e[13]) }) }
   }
 
   /** La gara di ballo e il bicchiere offerto a chi si ferma davanti alla festa. d: la discesa del giocatore; A: le azioni di main.js. Una riga in avventura.js. */
@@ -327,6 +327,8 @@ function sottoIPiedi(mondo, c, e, p) {
   if (c?.o) { RAGGIO.set(P3.set(X, Y + 1.7, Z), GIU); RAGGIO.far = 3.4; const l = []; c.o.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh && !o.isSprite && o.geometry.attributes.position?.count > 100 && !o.geometry.attributes.chi) o.raycast(RAGGIO, l) }); for (const h of l) y = Math.max(y, h.point.y) }
   if (Math.abs(y - Y) < 2) { d.y = y - e[13]; if (p.rif.stato === 'festa') p.corpo.y = d.y } return d.y
 }
+/** I tavoli davanti a chi è seduto: dove si ferma quello che gli scappa di mano. */
+export const pianiDi = (gente) => gente.filter((p) => p.fa === 'siede' && p.m?.tavolo).map((p) => ({ x: p.x + Math.sin(p.giro ?? 0) * .66, z: p.z + Math.cos(p.giro ?? 0) * .66, w: 1, d: .74, giro: p.giro ?? 0, y: (p.y ?? 0) + p.m.tavolo }))
 const SEDUTI = ['mangia', 'parla', 'beve', 'mangia', 'ride', 'parla', 'mangia', 'dorme'], GENTE = ['sciatore', 'sciatrice', 'piumino', 'montanaro', 'sciatrice', 'nonno', 'maestro', 'piumino', 'nonna', 'sciatore', 'tirolese', 'dirndl']
 /** Da «posti a tavola» di edile.js a persone con qualcosa da fare. */
 function aTavola(posti, nome) {

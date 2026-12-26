@@ -12,9 +12,12 @@ import { PIEGHEVOLE } from './neve-rami.js'
 import { scorta } from './scorta.js'
 import { formaPalina } from './bordi.js'
 import { vivo } from './vivo.js'
-import { sceltaGente } from './attrezzi-gente.js'
+import { sceltaGente, geometriaGente, materiaGente } from './attrezzi-gente.js'
+import { geometriaBastone } from './attacchi.js'
+import { misura } from './sfuse.js'
 import { SCI } from './attrezzi-grafiche.js'
 
+const ASTE = new Map() // i bastoncini di chi scia, una forma per disegno
 const BOSCO = 0.62 // nel bosco si perdona: un tronco ti ferma, ma per volare giù ci vuole una botta vera; e dopo una botta, per tre secondi, ancora di più
 const LONTANO = 110, SU = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), V = new THREE.Vector3(), A = new THREE.Vector3()
 const tra = (a, b) => a + (b - a) * Math.random(), limita = (v, a, b) => Math.min(b, Math.max(a, v)), verso = (a) => Math.atan2(Math.sin(a), Math.cos(a))
@@ -59,7 +62,7 @@ export class Urti {
     const rotta = d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta, ux = L > 1e-3 ? mx / L : Math.sin(rotta), uz = L > 1e-3 ? mz / L : -Math.cos(rotta), su = d.aria ? (d.y ?? 0) - this.h(d.x, d.z) : 0
     if (this.giu.size) this.detriti(d, ux, uz, su)
     if (this.alberi(d, x0, z0, ux, uz, su) || this.cose(d, x0, z0, ux, uz, su) || d.aria) return null
-    if (d.v > 2) this.schegge.calcia(d.x, this.h(d.x, d.z), d.z, ux * d.v, uz * d.v)
+    this.M.persone?.sfuse?.calcia(d); if (d.v > 2) this.schegge.calcia(d.x, this.h(d.x, d.z), d.z, ux * d.v, uz * d.v)
     M.senzaAlberi = this.S.soloMuti = true; const u = M.urto(d.x, d.z); M.senzaAlberi = this.S.soloMuti = false
     if (u && this.muro(d, x0, z0, ux, uz, u)) return null
     if (u && d.v > 2) { const l = Math.hypot(d.x - u[0], d.z - u[1]) || 1; this.suona('legno', Math.min(1, d.v / 14), d.x, d.z); d.scossa = Math.max(d.scossa ?? 0, limita(d.v * 0.06, 0, 0.9)); this.sbuffo(d.x, this.h(d.x, d.z) + 0.3, d.z, (d.x - u[0]) / l * 2, (d.z - u[1]) / l * 2, 6) }
@@ -320,6 +323,11 @@ export class Urti {
   perde(n, e, v) {
     const suoi = SCI[sceltaGente((n.i ?? 0) * 5 + 2).sci], esa = (c) => '#' + (c ?? 0xc9ced2).toString(16).padStart(6, '0'); if (n.azione) n.azione.perso = { sci: v > 3.4 && !n.tavola && !n.servizio, asta: v > 2.4 }
     const y = this.h(n.x, n.z), via = (nome, su, k, o) => this.schegge.lancia(nome, n.x + tra(-0.3, 0.3), y + su, n.z + tra(-0.3, 0.3), e.vx * k + tra(-1, 1), 1 + v * 0.3 * Math.random(), e.vz * k + tra(-1, 1), o), T = ['#c0392b', '#1f5fa8', '#e0a020', '#20262c', '#2f8f5b'][(n.i ?? 0) % 5]
+    const F = this.M.persone?.sfuse; if (F && n.azione && this.lontano(n.x, n.z) < 40) { // da vicino vola roba vera: i suoi sci, i suoi bastoncini, il telefono, e di rado il casco
+      const id = sceltaGente((n.i ?? 0) * 5 + 2, n.bimbo).sci, pezzo = (g, su, k, giu) => { const o = new THREE.Mesh(g, materiaGente()); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.userData.condivisa = true; this.M.scena.add(o); g.computeBoundingBox(); V.set(0, 0, 0); Q.setFromAxisAngle(SU, tra(-0.5, 0.5) - (n.yaw ?? 0)); if (giu) Q.multiply(Q2.setFromAxisAngle(A.set(1, 0, 0), tra(-0.6, 0.6))); return F.lancia(giu ? 'bastoncini0' : 'sci0', new THREE.Matrix4().compose(V.set(n.x + tra(-0.25, 0.25), y + su, n.z + tra(-0.25, 0.25)), Q, A.set(1, 1, 1)), [e.vx * k + tra(-0.9, 0.9), 1.2 + v * 0.3 * Math.random(), e.vz * k + tra(-0.9, 0.9)], null, { o, scatola: misura(o) }) }
+      if (n.azione.perso.sci) pezzo(geometriaGente(id, 'vicino'), 0.2, tra(0.5, 0.9), false); if (n.azione.perso.asta) pezzo(ASTE.get(id) ?? ASTE.set(id, geometriaBastone(id, 0)).get(id), 0.9, tra(0.4, 1.1), true)
+      if (n.tel?.visible) { n.tel.visible = false; F.lancia('telefono', new THREE.Matrix4().makeTranslation(n.x, y + 1.4, n.z), [e.vx + tra(-1, 1), 2, e.vz + tra(-1, 1)]) } if (v > 5 && Math.random() < 0.05 * (v - 4) && !(this.caschi?.length)) n.azione.perso.casco = 'vuole'; return
+    }
     if (n.azione && v > 3.4 && !n.tavola && !n.servizio) via('sci', 0.15, tra(0.5, 0.9), { colore: esa(suoi?.c2), gira: 0.7 }); if (v > 2.4) via('bastone', 0.8, tra(0.4, 1.1), { colore: esa(suoi?.asta) }); if (v > 5) via('cappello', 1.6, 1.1, { colore: T })
   }
   /** Chi ruzzola prende dentro gli altri e quello che trova sulla strada. */
@@ -340,6 +348,7 @@ export class Urti {
     if (this.schegge.svegli.size) this.schegge.passo(dt, this.h, this.neve)
     if (this.premuto) { this.premuto = false; this.M.fx?.impronta?.aggiorna(1.4) }
     if (gente?.lista.length && S) this.catena(gente, S)
+    if (this.caschi?.length) this.caschi = this.caschi.filter((q) => { if (q.n.azione === q.a && q.n.vivo) return true; this.M.persone?.sfuse.togli(q.s); return false }) // si rialza e se lo rimette
     this.addosso(d)
     if (this.storia.length && (this.guarda = (this.guarda ?? 0) - dt) < 0) { this.guarda = 1; for (let i = this.storia.length - 1; i >= 0; i--) { const R = this.storia[i]; if (Math.hypot(R.x - d.x, R.z - d.z) > LONTANO && this.t - R.t > 12) { this.torna(R); this.storia.splice(i, 1) } } }
   }
@@ -350,6 +359,6 @@ export class Urti {
   }
   /** Lontano dagli occhi tutto torna al suo posto. */
   torna(R) { for (const e of R.spenti) { e.acceso = true; if (e.mossa) { for (const { q, x, y, z } of e.mossa.tutti) { q.x = x; q.y = y; q.z = z; q.Q = null; q.mossa = null } } e.Q = null } for (const [s, k] of R.copie) { const i = s.lista.indexOf(k); if (i >= 0) s.lista.splice(i, 1) } for (const g of R.pezzi ?? []) { this.corpi.delete(g); this.giu.delete(g) } for (const [o, r] of R.ost) o.r = r; R.torna?.(); for (const s of new Set(R.copie.map(([s]) => s))) this.rifai(s) }
-  azzera() { for (const R of this.storia) this.torna(R); this.storia.length = 0; this.corpi.clear(); this.giu.clear(); this.ammaccati.clear(); this.schegge.togli() }
+  azzera() { this.M.persone?.sfuse?.azzera(); this.caschi = []; for (const R of this.storia) this.torna(R); this.storia.length = 0; this.corpi.clear(); this.giu.clear(); this.ammaccati.clear(); this.schegge.togli() }
 }
 export { protetto, scambio }

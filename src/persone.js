@@ -12,6 +12,7 @@ import { gestoTavola } from './gesto-tavola.js'
 import { gestoSorso, correggiPresaSorso } from './gesto-sorso.js'
 import { Corpo, AZIONI, B, liscio, vaga } from './movimenti.js'
 import { Cose, Schizzi, Fumo } from './persone-cose.js'
+import { Sfuse } from './sfuse.js'
 import { battito } from './schlager.js'
 import { NATURA } from './natura.js'
 import { vivo } from './vivo.js'
@@ -69,13 +70,13 @@ class Persona {
     this.t = (seme * 37 % 100); this.saluta = 0; this.riposoSaluto = 0; this.allarme = null; this.pieno = .55 + .45 * ((seme * 31 % 17) / 17); this.cose = []; this.s = d.s ?? 0; this.fermo = 0; this.vista = false; this.rientra = 0; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z; c.giro = QUI.g; c.y = c.suolo(c.x, c.z) }
   }
   /** Rimette la persona al suo posto, come se niente fosse. */
-  aCasa() { const { corpo: c, d } = this; this.m.f = 0; c.leva = null; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z } else if (Math.hypot(c.x - d.x, c.z - d.z) < 1) this.rientra = 1.2; else { c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.nuovo = true } c.vx = c.vz = 0; c.posa.piega = c.posa.lato = 0; c.crollo = 0; c.alza = 0; this.rif.stato = 'festa'; this.allarme = null; this.fis = null; this.ritorno = false; this.meta = this.amico = null; this.zoppo = false }
+  aCasa() { const { corpo: c, d } = this; this.m.f = 0; c.leva = null; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z } else if (Math.hypot(c.x - d.x, c.z - d.z) < 1) this.rientra = 1.2; else { c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.nuovo = true } c.vx = c.vz = 0; c.posa.piega = c.posa.lato = 0; c.crollo = 0; c.alza = 0; this.rif.stato = 'festa'; this.allarme = null; this.fis = null; this.ritorno = false; this.meta = this.amico = null; this.zoppo = false; for (const q of this.cose) { q.via = false; if (q.sfusa) { this.gruppo.capo.sfuse.togli(q.sfusa); q.sfusa = null } } }
 }
 
 export class Gruppo {
   /** G: Object3D di riferimento. gente: [{ tipo, x, z, y, giro, fa, fa2, m, cose: [[lato, tipo]], via, v, s, soste }]. */
-  constructor(persone, { G, nome, gente, suolo = () => 0, ostacoli = [], uscita = null, musica = false, seme = 1, scene = null }) {
-    Object.assign(this, { capo: persone, G, nome, dati: gente, suolo, ostacoli, uscita, musica, seme, scene }); this.gente = []; this.pronto = false; this.monta = false; this.maglia = [null, null, null, null]; this.calma = 1e9; this.allegria = 1; this.via = false; this.loc = new THREE.Vector3(); this.eroe = new THREE.Vector3(); this.visto = 0; this.inv = new THREE.Matrix4()
+  constructor(persone, { G, nome, gente, suolo = () => 0, ostacoli = [], uscita = null, musica = false, seme = 1, scene = null, piani = null }) {
+    Object.assign(this, { capo: persone, G, nome, dati: gente, suolo, ostacoli, uscita, musica, seme, scene, piani }); this.gente = []; this.pronto = false; this.monta = false; this.maglia = [null, null, null, null]; this.calma = 1e9; this.allegria = 1; this.via = false; this.loc = new THREE.Vector3(); this.eroe = new THREE.Vector3(); this.visto = 0; this.inv = new THREE.Matrix4()
   }
   get spaventati() { return this.calma < 26 }
   async attiva() {
@@ -108,7 +109,7 @@ function orpelli(p) {
 
 export class Persone {
   constructor(mondo, livello = livelloDi()) {
-    this.mondo = mondo; this.scena = mondo.scena; this.Q = {}; this.qualita(livello); this.gruppi = []; this.righe = [...Array(K.PESO.posti).keys()].reverse(); this.mat = K.materiale(); this.cose = new Cose(this.scena); this.cose.fini = this.Q.caschi; this.schizzi = new Schizzi(this.scena); this.fumo = new Fumo(this.scena); this.ordine = []; this.coda = []; this.t = 0; this.conti = [0, 0, 0, 0]
+    this.mondo = mondo; this.scena = mondo.scena; this.Q = {}; this.qualita(livello); this.gruppi = []; this.righe = [...Array(K.PESO.posti).keys()].reverse(); this.mat = K.materiale(); this.cose = new Cose(this.scena); this.cose.fini = this.Q.caschi; this.schizzi = new Schizzi(this.scena); this.fumo = new Fumo(this.scena); this.sfuse = new Sfuse({ mondo, cose: this.cose, schizzi: this.schizzi, gruppi: () => this.gruppi }); this.ordine = []; this.coda = []; this.t = 0; this.conti = [0, 0, 0, 0]
     this.via = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 130, 'sparo')), vivo.su('paura', (e) => this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => { if (e.chi === 'gente' && e.rif) this.butta(e.rif, e) })]; const via = SCELTA?.suCambio?.(() => this.qualita(livelloDi())); if (typeof via === 'function') this.via.push(via)
   }
   /** Cambia livello mentre si gioca: un nome della tabella o dei numeri sciolti. Le trame si ricaricano solo se cambia la loro misura. */
@@ -145,7 +146,7 @@ export class Persone {
       this.muovi(p, dt, b, coro, hey)
     }
     for (const g of this.gruppi) if (g.pronto) { let a = false, c = false; for (const p of g.gente) { const s = p.mix < 1; if (p.liv === 2 || s && p.prima === 2) a = true; if (p.liv === 3 || s && p.prima === 3) c = true } g.maglia[2].visible = a; g.maglia[2].castShadow = Q.ombre > 0 && g.visto < Math.max(60, Q.ombre * 1.6); g.maglia[3].visible = c }
-    this.costruisci(); this.schizzi.passo(dt); this.fumo.passo(dt)
+    this.costruisci(); this.sfuse.passo(dt, cp); this.schizzi.passo(dt); this.fumo.passo(dt)
   }
   chiedi(p, l) { for (const q of this.coda) if (q.p === p && q.l === l) return; this.coda.push({ p, l, g: null }) }
   /** Cuce i corpi dettagliati a fettine da pochi millesimi, uno per volta, il più vicino per primo; butta quelli che non servono più. */
@@ -205,7 +206,8 @@ export class Persone {
     if (p.rif.bambino) { p.reaz = 'fugge'; p.rif.stato = 'fugge'; p.vf = 3.6 } else if (n < .52) { p.reaz = 'fugge'; p.rif.stato = 'fugge'; p.vf = r.fra(2.7, 4.1) } else { p.reaz = n < .72 ? 'copre' : n < .82 ? 'sotto' : n < .90 ? 'ferma' : 'filma'; p.rif.stato = 'paura'; p.poi = r.fra(2.5, 7) }
     p.scivola = !p.rif.bambino && r.si(.22) ? r.fra(.6, 2.2) : -1
     p.meta = this.viaDiFuga(p, r.fra(-.9, .9), r.fra(22, 42))
-    if (p.lasciate && p.cose.length && p.dist < 40) { const q = p.cose[0]; if (/boccale|bombardino|vino|vassoio/.test(q.tipo)) { c.posa.punto(VA, 'R_Hand', 0, 0, 0); this.nelMondo(g, VA); for (let i = 0; i < 10; i++) this.schizzi.butta(V.x, V.y, V.z, (Math.random() - .5) * 2.4, 1 + Math.random() * 1.6, (Math.random() - .5) * 2.4, i % 3 ? '#d8942a' : '#fff4dc', .009, V.y - 1.15) } }
+    if (p.lasciate && p.cose.length && p.dist < 40) { const q = p.cose[0]; if (/boccale|bombardino|vino|vassoio/.test(q.tipo)) { c.posa.punto(VA, 'R_Hand', 0, 0, 0); this.nelMondo(g, VA); for (let i = 0; i < 4; i++) this.schizzi.butta(V.x, V.y, V.z, (Math.random() - .5) * 2.4, 1 + Math.random() * 1.6, (Math.random() - .5) * 2.4, i % 3 ? '#d8942a' : '#fff4dc', .009, V.y - 1.15) } }
+    if (p.lasciate) { const a = Math.random() * 6.28; this.perde(p, Math.sin(a) * .8, .6, Math.cos(a) * .8, 'paura'); if (p.d.fa === 'siede' && r.si(.4)) { this.nelMondo(g, c); this.sfuse.travolge(V.x + Math.sin(c.giro + g.angolo) * .5, V.z + Math.cos(c.giro + g.angolo) * .5, .5, [Math.sin(c.giro + g.angolo) * 1.1, 0, Math.cos(c.giro + g.angolo) * 1.1], .5) } }
   }
   /** Lontano dallo sparo, allargandosi a ventaglio. */
   viaDiFuga(p, scarto, l) { const c = p.corpo, da = p.gruppo.da ?? { x: 0, z: 0 }, a = Math.atan2(c.x - da.x, c.z - da.z) + scarto; return { x: c.x + Math.sin(a) * l, z: c.z + Math.cos(a) * l } }
@@ -231,10 +233,21 @@ export class Persone {
   }
   /** Fuori scena: i bambini tornano per ultimi, gli altri quando è tutto finito. */
   torna(p, dt) { p.tf += dt; const g = p.gruppo; if (g.calma > 46 + p.seme % 9) p.aCasa() }
-  butta(rif, { vx = 0, vy = 0, vz = 0, come = 'sparo', forza = 1 } = {}) { if (!rif || rif.bambino || rif.stato === 'giu' || rif.stato === 'via') return false; for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) if (p.rif === rif) { const a = -g.angolo, k = Math.cos(a), s = Math.sin(a); this.crolla(p, (vx * k + vz * s) * forza, vy * forza, (-vx * s + vz * k) * forza, come); if (g.calma > 5) { const w = g.G.matrixWorld.elements; this.spavento(w[12], w[14], 40, come) } for (const q of g.gente) if (q !== p && q.rif.stato !== 'giu' && !q.rif.bambino && !q.amico && Math.hypot(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z) < 7) { q.allarme = null; q.reaz = 'aiuta'; q.rif.stato = 'paura'; q.amico = p; q.tf = 0; q.poi = 99; q.da = g.da ?? { x: 0, y: 1, z: 0 }; q.corpo.siede = 0; break } return true } return false }
+  butta(rif, { vx = 0, vy = 0, vz = 0, come = 'sparo', forza = 1 } = {}) { if (!rif || rif.bambino || rif.stato === 'giu' || rif.stato === 'via') return false; for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) if (p.rif === rif) { const a = -g.angolo, k = Math.cos(a), s = Math.sin(a); this.crolla(p, (vx * k + vz * s) * forza, vy * forza, (-vx * s + vz * k) * forza, come); if (g.calma > 5) { const w = g.G.matrixWorld.elements; if (come === 'scontro' || come === 'palla') this.spavento(rif.x, rif.z, 3.4, come); else this.spavento(w[12], w[14], 40, come) } /* una spinta spaventa chi è lì accanto, uno sparo tutta la terrazza */ for (const q of g.gente) if (q !== p && q.rif.stato !== 'giu' && !q.rif.bambino && !q.amico && Math.hypot(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z) < 7) { q.allarme = null; q.reaz = 'aiuta'; q.rif.stato = 'paura'; q.amico = p; q.tf = 0; q.poi = 99; q.da = g.da ?? { x: 0, y: 1, z: 0 }; q.corpo.siede = 0; break } return true } return false }
   crolla(p, vx, vy, vz, come) {
     const c = p.corpo; let v = Math.hypot(vx, vz); if (v < .4) { const a = c.giro + PI; vx = Math.sin(a) * .8; vz = Math.cos(a) * .8; v = .8 } const max = come === 'botto' ? 7 : 4.2; if (v > max) { vx *= max / v; vz *= max / v; v = max }
-    const rel = gira(Math.atan2(vx, vz) - c.giro), avanti = Math.abs(rel) < PI / 2 ? 1 : -1; p.fis = { vx, vz, vy: come === 'botto' ? Math.max(3.2, vy) : vy, ang: .06, w: .9 + v * .55, avanti, meta: Math.atan2(vx, vz) + (avanti < 0 ? PI : 0), t: 0, dura: come === 'scivola' ? 1.1 : 7 + (p.seme % 6), come }; p.rif.stato = 'giu'; c.siede = 0; c.fermi = true; p.zoppo = come !== 'scivola'; p.lasciate = true
+    const rel = gira(Math.atan2(vx, vz) - c.giro), avanti = Math.abs(rel) < PI / 2 ? 1 : -1; p.fis = { vx, vz, vy: come === 'botto' ? Math.max(3.2, vy) : vy, ang: .06, w: .9 + v * .55, avanti, meta: Math.atan2(vx, vz) + (avanti < 0 ? PI : 0), t: 0, dura: come === 'scivola' ? 1.1 : 7 + (p.seme % 6), come }; p.rif.stato = 'giu'; c.siede = 0; c.fermi = true; p.zoppo = come !== 'scivola'; p.lasciate = true; this.perde(p, vx, Math.max(.4, vy), vz, come)
+    if (come !== 'scivola') { this.nelMondo(p.gruppo, c); const a = p.gruppo.angolo, k = Math.cos(a), s = Math.sin(a), wx = vx * k + vz * s, wz = -vx * s + vz * k; for (const l of [.2, 1]) this.sfuse.travolge(V.x + wx / v * l, V.z + wz / v * l, .62, [wx, 0, wz]) } // cadendo si porta via quello che c'è sul tavolo
+  }
+  /** Quello che ha in mano vola, ognuno col suo peso; in testa resta quasi tutto: il casco salta di rado, e solo con una botta vera. (vx, vy, vz) nel gruppo. */
+  perde(p, vx, vy, vz, come) {
+    const l = Math.hypot(vx, vy, vz), F = this.sfuse; const e = p.gruppo.G.matrixWorld.elements, wx = e[0] * vx + e[8] * vz, wz = e[2] * vx + e[10] * vz, forte = come === 'botto' ? 1 : come === 'sparo' ? .5 : come === 'paura' || come === 'scivola' ? 0 : Math.min(.8, l / 6)
+    for (const q of p.cose) {
+      if (q.via || !q.mondo || !q.h.visto || q.lato === 'X' || q.lato === 'Z') continue
+      const testa = q.lato === 'T'; if (testa && Math.random() > (q.tipo.startsWith('casco') ? .16 * forte : q.tipo.startsWith('sole') || q.tipo === 'mascherina' ? .30 * forte : .22 * forte)) continue
+      const k = testa ? .75 : .45 + Math.random() * .7, su = testa ? 1.2 + 1.6 * forte : .5 + Math.random() * 1.4 + vy * .3, s = F.lancia(q.tipo, q.mondo, [wx * k + (Math.random() - .5) * 1.4, su, wz * k + (Math.random() - .5) * 1.4], null, { pieno: /boccale|bombardino|vino|grappino/.test(q.tipo) ? p.pieno : 1 })
+      if (!s) continue; q.via = true; this.cose.nascondi(q.h); if (testa) q.sfusa = s
+    }
   }
   terra(p, dt) {
     const { corpo: c, m, fis: f, gruppo: g } = p; f.t += dt
@@ -267,7 +280,7 @@ export class Persone {
   }
   posaCose(p, dt) {
     const g = p.gruppo, c = p.corpo, via = p.dist > this.Q.cose || p.rif.stato !== 'festa' && p.lasciate !== false; p.vista = !via; const testa = p.dist > this.Q.cose * 2.6; for (const q of p.cose) {   // il casco resta in testa anche a chi scappa
-      if (q.lato === 'X') { if (via) this.cose.nascondi(q.h); continue }
+      if (q.via) continue; if (q.lato === 'X') { if (via) this.cose.nascondi(q.h); continue }
       if ((q.lato === 'T' || q.lato === 'Z' ? testa : via) || q.tipo === 'palla' && !c.palla) { if (q.tipo === 'palla' && q.era && !via) this.lancia(p, q); q.era = false; this.cose.nascondi(q.h); continue } q.era = true
       if (q.lato === 'Z') { const P = c.posa, i = K.INDICE.Spine2, e = M.elements, [kx, kz] = p.schiena ??= misuraSchiena(p.spec.forma); P.punto(HERO, i, 0, 0, 0); P.punto(VA, i, 1, 0, 0); P.punto(VB, i, 0, 1, 0); P.punto(V, i, 0, 0, 1)
         e[0] = (VA.x - HERO.x) * kx; e[1] = (VA.y - HERO.y) * kx; e[2] = (VA.z - HERO.z) * kx; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = (V.x - HERO.x) * kz; e[9] = (V.y - HERO.y) * kz; e[10] = (V.z - HERO.z) * kz; e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 }
@@ -279,10 +292,10 @@ export class Persone {
         for (let i = 0; i < 3; i++) e[12 + i] += .011 * e[4 + i]
       }
       const pieno = /boccale|bombardino|vino|grappino/.test(q.tipo) ? p.pieno : 1; if (pieno < 1 || p.m.bicchiere >= 0) { const alza = M.elements[5] / c.k; if (alza < .72 && c.X[B.tx] < 0) { p.pieno -= dt * .10; if (p.pieno < .12) p.pieno = 1 } const vel = Math.hypot(M.elements[12] - (q.x ?? M.elements[12]), M.elements[13] - (q.y ?? M.elements[13]), M.elements[14] - (q.z ?? M.elements[14])) / Math.max(dt, .008); if (vel > 1.5 && p.dist < 14 && Math.random() < .3) { V.set(M.elements[12], M.elements[13] + .07, M.elements[14]).applyMatrix4(g.G.matrixWorld); this.schizzi.butta(V.x, V.y, V.z, (Math.random() - .5) * .9, .7 + Math.random() * .8, (Math.random() - .5) * .9, Math.random() < .5 ? '#fff4dc' : '#e0a040', .005 + Math.random() * .004, V.y - 1.1) } q.x = M.elements[12]; q.y = M.elements[13]; q.z = M.elements[14] }
-      this.cose.metti(q.h, I4.multiplyMatrices(g.G.matrixWorld, M), pieno, (q.h.v.fine || q.lato === 'T' || q.lato === 'Z') && p.dist > this.Q.casco * (q.h.banda ? 1 : 1.15))
+      this.cose.metti(q.h, (q.mondo ??= new THREE.Matrix4()).multiplyMatrices(g.G.matrixWorld, M), pieno, (q.h.v.fine || q.lato === 'T' || q.lato === 'Z') && p.dist > this.Q.casco * (q.h.banda ? 1 : 1.15))
     }
   }
   lancia(p, q) { const g = p.gruppo, a = p.corpo.giro + g.angolo; p.corpo.posa.punto(VA, 'R_Hand', 0, 0, 0); this.nelMondo(g, VA); this.schizzi.butta(V.x, V.y, V.z, Math.sin(a) * 6, 2.6, Math.cos(a) * 6, '#f6f9fd', .045, V.y - 1.0, 2) }
-  togli() { for (const f of this.via) f(); for (const g of this.gruppi) if (g.pronto) g.spegni(); this.gruppi.length = 0; this.cose.togli(); this.schizzi.togli(); this.fumo.togli(); this.mat.m.dispose(); this.mat.d.dispose() }
+  togli() { for (const f of this.via) f(); for (const g of this.gruppi) if (g.pronto) g.spegni(); this.gruppi.length = 0; this.sfuse.via(); this.cose.togli(); this.schizzi.togli(); this.fumo.togli(); this.mat.m.dispose(); this.mat.d.dispose() }
 }
 const FUORI = { boccale: .052, bombardino: .042, grappino: .032, vino: .022, magnum: .055, slitta: .03, forchetta: .022, coltello: .022, telefono: .024, vassoio: .030, sigaretta: .004, palla: .050, cucchiaio: .022 }, LUNGO = { forchetta: .150, coltello: .150, cucchiaio: .150, telefono: .092, vassoio: .10, sigaretta: .150, vino: .10, magnum: .09, slitta: .10, grappino: .11 }
