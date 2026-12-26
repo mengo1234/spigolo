@@ -45,7 +45,7 @@ export class Corpo {
     const v = Math.hypot(this.vx, this.vz) * 1, a = this.piedi[0], b = this.piedi[1]; if (this.aria > 0) return; const mosso = a.t < 1 || b.t < 1, T = v > 2.2 ? .37 / Math.sqrt(this.fretta) : v > .2 ? Math.max(.30, .52 - v * .085) / this.fretta : .34
     if (v > 1.5) { // di corsa: il piede resta giù finché il corpo gli passa davanti, poi vola in avanti; a metà volo parte l'altro
       const i = this.turno, f = this.piedi[i], o = this.piedi[1 - i], h = this.casa(i, H, 0), dietro = ((h.x - f.x) * this.vx + (h.z - f.z) * this.vz) / v, g = this.piedi[1 - i], ho = this.casa(1 - i, H2, 0), scappa = g.t === 1 && ((ho.x - g.x) * this.vx + (ho.z - g.z) * this.vz) / v > .52
-      if (f.t === 1 && (dietro > .26 && o.t >= .42 || dietro > .5)) { const k = T + .20 / v, q = this.casa(i, H, 0); this.passo(i, q.x + this.vx * k, q.z + this.vz * k, q.g, T, .10 + .045 * v); this.turno = 1 - i } else if (scappa && f.t < 1) { const k = T * .8 + .16 / v; this.passo(1 - i, ho.x + this.vx * k, ho.z + this.vz * k, ho.g, T * .8, .12) }
+      if (f.t === 1 && (dietro > .26 && o.t >= .42 || dietro > .5)) { const k = T + .05 / v, q = this.casa(i, H, 0); this.passo(i, q.x + this.vx * k, q.z + this.vz * k, q.g, T, .10 + .045 * v); this.turno = 1 - i } else if (scappa && f.t < 1) { const k = T * .8 + .16 / v; this.passo(1 - i, ho.x + this.vx * k, ho.z + this.vz * k, ho.g, T * .8, .12) }
       return
     }
     if (mosso) return
@@ -60,7 +60,7 @@ export class Corpo {
   }
   /** Di quanto è piegata la caviglia i, in gradi (più = punta in giù). Chi sta in aria segue il suo volo, chi sta giù segue il volo dell'altro. */
   caviglia(i) {
-    const f = this.piedi[i], o = this.piedi[1 - i], v = Math.hypot(this.vx, this.vz), giu = appoggio(v), u = f.t < 1 ? giu + (1 - giu) * f.t : o.t < 1 ? Math.min(giu, Math.max(0, giu - .5 + (1 - giu) * o.t)) : 0; return passo(this.s, v, i ? u + .5 : u)[24 + i] * .82
+    const f = this.piedi[i], o = this.piedi[1 - i], v = Math.hypot(this.vx, this.vz), giu = appoggio(v), u = f.t < 1 ? giu + (1 - giu) * f.t : o.t < 1 ? lerp(Math.min(giu, Math.max(0, giu - .5 + (1 - giu) * o.t)), giu * Math.min(1, o.t / .45), liscio(1.5, 2.4, v)) : 0; return passo(this.s, v, i ? u + .5 : u)[24 + i] * .82
   }
   /** Il peso: chi parte, frena o gira si inclina, e busto, testa e braccia arrivano dopo il bacino. Riempie O, che si somma ai bersagli. */
   inerzia(dt) {
@@ -71,7 +71,7 @@ export class Corpo {
   }
   /** Un quadro: molle, piedi, cinematica inversa, scrittura. riga = riga della texture (o -1 per non scrivere). */
   quadro(dt, riga) {
-    const { T, X, V, posa: P, k } = this; if (this.nuovo) { X.set(T); V.fill(0); this.A1.set(T); this.A2.set(T); this.moto.x = this.x; this.moto.z = this.z; this.moto.g = this.giro; this.pianta(); this.nuovo = false }
+    const { T, X, V, posa: P, k } = this; if (this.nuovo) { this.gom = this.pol = null; X.set(T); V.fill(0); this.A1.set(T); this.A2.set(T); this.moto.x = this.x; this.moto.z = this.z; this.moto.g = this.giro; this.pianta(); this.nuovo = false }
     const { A1, A2, O } = this, svelto = this.fretta * this.pronto; this.inerzia(Math.max(.002, dt)); let w0 = 0, z0 = 0, e = 0, co = 0, si = 0, wd = 1
     for (let i = 0; i < N; i++) {
       let M = T[i]; const r = LENTO[i]; if (r) { const k = 1 - Math.exp(-r * svelto * dt); A1[i] += (M - A1[i]) * k; A2[i] += (A1[i] - A2[i]) * k; const fermo = i > 11 && i < 40 ? X[i < 26 ? B.mL : B.mR] : 0; M += (A1[i] - RINCORSA[i] * (M - 2 * A1[i] + A2[i]) - M) * (1 - fermo) } M += O[i] // chi tocca qualcosa ci tiene sopra la mano, senza rincorse
@@ -81,27 +81,46 @@ export class Corpo {
     if (!this.siede && !this.fermi) this.bilancia(dt)
     if (this.siede !== this.era) { this.era = this.siede; this.pianta() }
     // chi frena mentre il piede è in volo non lo lascia andare dove voleva: lo posa sotto di sé
-    if (!this.siede && !this.fermi && !this.aria) for (let i = 0; i < 2; i++) { const f = this.piedi[i]; if (f.t >= 1) continue; const h = this.casa(i, H, 0), r = (1 - f.t) * f.T + (Math.hypot(this.vx, this.vz) > .2 ? .18 : 0), ex = h.x + this.vx * r - f.x1, ez = h.z + this.vz * r - f.z1, e = Math.hypot(ex, ez); if (e > .2) { const q = (1 - .2 / e) * (1 - Math.exp(-dt * 14)); f.x1 += ex * q; f.z1 += ez * q; f.y1 = this.terra(f.x1, f.z1) } }
-    for (let i = 0; this.va && i < 2; i++) { const f = this.piedi[i]; f.punta += (this.caviglia(i) * this.va - f.punta) * (1 - Math.exp(-dt * 26)) }
-    for (const f of this.piedi) { if (f.t < 1) { f.t = Math.min(1, f.t + dt / f.T); if (f.t === 1 && !this.siede) { const q = Math.min(1, Math.hypot(this.vx, this.vz) / 1.6) * Math.min(1, f.su * 14); V[B.ginocchia] += .16 * q; V[B.tx] += 16 * q; V[B.spL] -= 30 * q; V[B.spR] -= 30 * q } /* il tallone tocca: il colpo sale fino alla testa */ const u = f.t, e = liscio(0, 1, u); f.x = lerp(f.x0, f.x1, e); f.z = lerp(f.z0, f.z1, e); f.g = lerp(f.g0, f.g1, e); f.y = lerp(f.y0, f.y1, liscio(.1, .9, u)) + f.su * sin(PI * Math.pow(u, .8)) * (this.va ? .55 + .55 * liscio(2, 3.2, Math.hypot(this.vx, this.vz)) : 1); if (!this.va) f.punta = sin(PI * u) * (u < .5 ? 16 + Math.min(1, Math.max(0, Math.hypot(this.vx, this.vz) - 1.5)) * 34 : -10) } else if (!this.va) f.punta *= Math.exp(-dt * 18) }
+    if (!this.siede && !this.fermi && !this.aria) for (let i = 0; i < 2; i++) { const f = this.piedi[i]; if (f.t >= 1) continue; const h = this.casa(i, H, 0), vv = Math.hypot(this.vx, this.vz), r = (1 - f.t) * f.T + (vv > .2 ? lerp(.18, .05, liscio(1.3, 1.8, vv)) : 0), ex = h.x + this.vx * r - f.x1, ez = h.z + this.vz * r - f.z1, e = Math.hypot(ex, ez); if (e > .2) { const q = (1 - .2 / e) * (1 - Math.exp(-dt * 14)); f.x1 += ex * q; f.z1 += ez * q; f.y1 = this.terra(f.x1, f.z1) } }
+    const va = this.vaS = (this.vaS ?? 0) + ((this.va || 0) - (this.vaS ?? 0)) * (1 - Math.exp(-dt * 11)); this.va = va > .02 ? va : 0 // chi si ferma smette di camminare un po' per volta: il piede non salta
+    for (let i = 0; this.va && i < 2; i++) { const f = this.piedi[i]; const M = this.caviglia(i) * this.va, w = 34, d = f.punta - M, u = ((f.vp || 0) + w * d) * dt, q = Math.exp(-w * dt); f.vp = ((f.vp || 0) - w * u) * q; f.punta = M + (d + u) * q }
+    for (const f of this.piedi) { if (f.t < 1) { f.t = Math.min(1, f.t + dt / f.T); if (f.t === 1 && !this.siede) { const q = Math.min(1, Math.hypot(this.vx, this.vz) / 1.6) * Math.min(1, f.su * 14); V[B.ginocchia] += .16 * q; V[B.tx] += 16 * q; V[B.spL] -= 30 * q; V[B.spR] -= 30 * q } /* il tallone tocca: il colpo sale fino alla testa */ const u = f.t, e = liscio(0, 1, u); f.x = lerp(f.x0, f.x1, e); f.z = lerp(f.z0, f.z1, e); f.g = lerp(f.g0, f.g1, e); f.y = lerp(f.y0, f.y1, liscio(.1, .9, u)) + f.su * Math.pow(sin(PI * Math.pow(u, .85)), 1.6) * (this.va ? .55 + .55 * liscio(2, 3.2, Math.hypot(this.vx, this.vz)) : 1); if (!this.va) f.punta = sin(PI * u) * (u < .5 ? 16 + Math.min(1, Math.max(0, Math.hypot(this.vx, this.vz) - 1.5)) * 34 : -10) } else if (!this.va) f.punta *= Math.exp(-dt * 18) }
     P.x = this.x; P.z = this.z; P.giro = this.giro; P.y = this.y + X[B.su] * k + (this.alza || 0) * k
     const c = cos(-this.giro), s = sin(-this.giro), I = INDICE, g = 1 / 3
     P.metti(I.Pelvis, X[B.brx], X[B.bry], X[B.brz]); P.metti(I.Spine, X[B.sx] * g - X[B.brx] * .25, X[B.sy] * g, X[B.sz] * g); P.metti(I.Spine1, X[B.sx] * g - X[B.brx] * .25, X[B.sy] * g, X[B.sz] * g); P.metti(I.Spine2, X[B.sx] * g, X[B.sy] * g, X[B.sz] * g); P.metti(I.Neck, X[B.tx] * .4, X[B.ty] * .4, X[B.tz] * .45); P.metti(I.Head, X[B.tx] * .6, X[B.ty] * .6, X[B.tz] * .55)
     P.metti(I.L_Clavicle, 0, 0, X[B.spL]); P.metti(I.R_Clavicle, 0, 0, -X[B.spR]); P.dita('L', X[B.L + 12], X[B.L + 13], X[B.ditaL]); P.dita('R', X[B.R + 12], X[B.R + 13], X[B.ditaR]); VISO.bocca = X[B.bocca]; VISO.sorriso = X[B.sorriso]; VISO.occhi = X[B.occhi]; VISO.stupore = X[B.stupore]; VISO.broncio = X[B.broncio]; VISO.sx = X[B.gx]; VISO.sy = X[B.gy]; P.viso(VISO)
     // il bacino scende quanto basta perché le gambe arrivino ai piedi
     for (let i = 0; i < 2; i++) { const f = this.piedi[i], dx = f.x - this.x, dz = f.z - this.z; QX[i] = (dx * c + dz * s) / k; QZ[i] = (-dx * s + dz * c) / k; QY[i] = (f.y - this.y) / k - X[B.su] + (this.aria ? X[B.su] * this.aria : 0); if (this.va) { const p = f.punta * PI / 180, d = p > 0 ? .125 : -.05; QZ[i] += d * (1 - cos(p)); QY[i] += d * sin(p) } /* il piede rotola: sul tallone quando arriva, sulla punta quando parte */ if (this.crollo) { const s = i ? -1 : 1, w = this.crollo; QX[i] = lerp(QX[i], s * (.13 + .05 * sin(this.s + i * 2)), w); QY[i] = lerp(QY[i], .05 + .16 * (.5 + .5 * sin(this.s * 3 + i * 2.6)), w); QZ[i] = lerp(QZ[i], .02 + .10 * sin(this.s * 2 + i), w) } }
-    const lg = P.L.coscia + P.L.stinco - .004; P.bx = X[B.bx]; P.bz = X[B.bz]; let giu = X[B.by] - X[B.ginocchia]; if (!this.siede) for (let i = 0; i < 2; i++) { const h = (i ? -.088 : .088), o = Math.hypot(QX[i] - h - P.bx, QZ[i] - P.bz), max = Math.sqrt(Math.max(.01, lg * lg - o * o)) + QY[i] + P.L.caviglia - P.L.bacino + (this.va ? .30 * sin(PI * this.piedi[i].t) * this.va : 0); if (giu > max) giu = max } P.by = giu
+    // L'anca vera (il bacino gira e pende) e la caviglia vera (il piede rotola): il ginocchio non arriva mai dritto di schianto, e il limite dell'una o dell'altra gamba subentra piano
+    const lg = (P.L.coscia + P.L.stinco) * .985, pel = I.Pelvis * 3; P.bx = X[B.bx]; P.bz = X[B.bz]; const giu = X[B.by] - X[B.ginocchia]; P.by = giu
+    if (!this.siede) { let som = Math.exp(-giu / MOLLE); for (let i = 0; i < 2; i++) { const f = this.piedi[i], th = (i ? I.R_Thigh : I.L_Thigh) * 3, a = gira(f.g - this.giro), b = (f.punta + (this.punte || 0)) * PI / 180, h = P.L.caviglia; ruotaV(P.q, I.Pelvis * 4, P.r[th] - P.r[pel], P.r[th + 1] - P.r[pel + 1], P.r[th + 2] - P.r[pel + 2])
+        const ox = QX[i] + sin(a) * h * sin(b) - P.r[pel] - P.bx - VV[0], oz = QZ[i] + cos(a) * h * sin(b) - P.r[pel + 2] - P.bz - VV[2], max = Math.sqrt(Math.max(.04, lg * lg - ox * ox - oz * oz)) + QY[i] + h * cos(b) - P.r[pel + 1] - VV[1] + (f.t < 1 ? .30 * (f.t < .5 ? sin(PI * f.t) : 1 - liscio(.6, 1, f.t)) * Math.max(.4, this.va) : 0); som += Math.exp(-max / MOLLE) } P.by = -MOLLE * Math.log(som) }
     P.avanti(); const sp = I.Spine2 * 4, sv = I.Spine2 * 3
     for (let i = 0; i < 2; i++) { const f = this.piedi[i], l = i ? 'R' : 'L'; P.piede(l, QX[i], QY[i], QZ[i], (gira(f.g - this.giro)) * 180 / PI, f.punta + (this.punte || 0), (i ? -1 : 1) * (this.siede ? .12 : .08), 1) }
-    for (let i = 0; i < 2; i++) { const o = i ? B.R : B.L, l = i ? 'R' : 'L', m = X[i ? B.mR : B.mL]; let x = X[o], y = X[o + 1], z = X[o + 2]; if (m < .999) { ruotaV(P.R, sp, x - P.r[sv], y - P.r[sv + 1], z - P.r[sv + 2]); x = lerp(P.P[sv] + VV[0], x, m); y = lerp(P.P[sv + 1] + VV[1], y, m); z = lerp(P.P[sv + 2] + VV[2], z, m) } P.mano(l, x, y, z, X[o + 3], X[o + 4], X[o + 5]); P.palmo(l, X[o + 6], X[o + 7], X[o + 8], X[o + 9], X[o + 10], X[o + 11]) }
-    this.va = 0; if (this.leva) levata(this, dt); P.avanti(); if (riga >= 0) P.scrivi(riga)
+    for (let i = 0; i < 2; i++) { const o = i ? B.R : B.L, l = i ? 'R' : 'L', m = X[i ? B.mR : B.mL]; let x = X[o], y = X[o + 1], z = X[o + 2]; if (m < .999) { ruotaV(P.R, sp, x - P.r[sv], y - P.r[sv + 1], z - P.r[sv + 2]); x = lerp(P.P[sv] + VV[0], x, m); y = lerp(P.P[sv + 1] + VV[1], y, m); z = lerp(P.P[sv + 2] + VV[2], z, m) } this.gomitoLiscio(i, dt, x, y, z, X[o + 3], X[o + 4], X[o + 5]); P.mano(l, x, y, z, VV[0], VV[1], VV[2]); P.palmo(l, X[o + 6], X[o + 7], X[o + 8], X[o + 9], X[o + 10], X[o + 11]); this.polsoLiscio(i, dt) }
+    this.va = 0; if (this.cade) this.cade.posa(this); if (this.leva) levata(this, dt); P.avanti(); if (riga >= 0) P.scrivi(riga)
+  }
+  /** Il gomito gira attorno alla linea spalla-mano con una sua molla: quando un gesto lo vuole dall'altra parte ci arriva passando, non saltando. Lascia il verso in VV. */
+  gomitoLiscio(i, dt, x, y, z, px, py, pz) {
+    const P = this.posa, s = (i ? INDICE.R_UpperArm : INDICE.L_UpperArm) * 3, e = (this.gom ??= [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]])[i]; let ax = x - P.P[s], ay = y - P.P[s + 1], az = z - P.P[s + 2]; const l = Math.hypot(ax, ay, az) || 1; ax /= l; ay /= l; az /= l
+    let k = px * ax + py * ay + pz * az, dx = px - k * ax, dy = py - k * ay, dz = pz - k * az; const n = Math.hypot(dx, dy, dz), m = Math.hypot(px, py, pz) || 1; k = e[0] * ax + e[1] * ay + e[2] * az; let ex = e[0] - k * ax, ey = e[1] - k * ay, ez = e[2] - k * az; const q = Math.hypot(ex, ey, ez)
+    if (!e[4] || q < 1e-3) { ex = dx; ey = dy; ez = dz; e[3] = 0; e[4] = 1 } else if (n > 1e-4) {
+      ex /= q; ey /= q; ez /= q; const an = Math.atan2((ey * dz - ez * dy) * ax + (ez * dx - ex * dz) * ay + (ex * dy - ey * dx) * az, ex * dx + ey * dy + ez * dz), b = abs(an), vuole = Math.sign(an) * Math.min(10, Math.sqrt(120 * b), 12 * b, b / dt) * Math.min(1, .25 + 2 * n / m); e[3] += Math.max(-110 * dt, Math.min(110 * dt, vuole - e[3])); const r = e[3] * dt
+      const c = cos(r), t = sin(r), ux = ay * ez - az * ey, uy = az * ex - ax * ez, uz = ax * ey - ay * ex; ex = ex * c + ux * t; ey = ey * c + uy * t; ez = ez * c + uz * t
+    }
+    e[0] = ex; e[1] = ey; e[2] = ez; VV[0] = ex; VV[1] = ey; VV[2] = ez
+  }
+  /** Il polso: la mano non può voltarsi più in fretta di 13 radianti al secondo. */
+  polsoLiscio(i, dt) {
+    const P = this.posa, o = i ? INDICE.R_Hand : INDICE.L_Hand, a = o * 4, R = P.R, e = this.pol ??= [null, null]; if (!e[i]) { e[i] = [R[a], R[a + 1], R[a + 2], R[a + 3]]; return } const q = e[i]; let d = q[0] * R[a] + q[1] * R[a + 1] + q[2] * R[a + 2] + q[3] * R[a + 3]; const g = d < 0 ? -1 : 1; d = Math.min(1, abs(d)); const an = 2 * Math.acos(d), max = 13 * dt, k = an > max ? max / an : 1; let n = 0
+    for (let j = 0; j < 4; j++) { q[j] = q[j] * (1 - k) + R[a + j] * g * k; n += q[j] * q[j] } n = 1 / Math.sqrt(n || 1); for (let j = 0; j < 4; j++) q[j] *= n; if (k < 1) P.orienta(o, q[0], q[1], q[2], q[3])
   }
   /** Da punto del gruppo a spazio della persona (scala tolta). */
   locale(o, x, y, z) { const c = cos(-this.giro), s = sin(-this.giro), dx = x - this.x, dz = z - this.z; o.x = (dx * c + dz * s) / this.k; o.z = (-dx * s + dz * c) / this.k; o.y = (y - this.y) / this.k; return o }
   /** Gira testa e occhi verso un punto del gruppo. quanto 0..1. */
   guarda(x, y, z, quanto = 1) { const p = this.locale(H, x, y, z), a = Math.atan2(p.x, p.z) * 180 / PI, d = Math.hypot(p.x, p.z), e = -Math.atan2(p.y - 1.66, d) * 180 / PI, T = this.T; if (abs(a) > 115) return; const t = Math.max(-72, Math.min(72, a)); T[B.ty] = lerp(T[B.ty], t * .8 - T[B.sy] * .7, quanto); T[B.tx] = lerp(T[B.tx], Math.max(-25, Math.min(30, e)) * .7 - T[B.sx] * .6, quanto); T[B.gx] = Math.max(-24, Math.min(24, a - T[B.ty] - T[B.sy])) * quanto; T[B.gy] = Math.max(-12, Math.min(14, e * .3)) * quanto }
 }
-const H = { x: 0, y: 0, z: 0, g: 0 }, QX = [0, 0], QY = [0, 0], QZ = [0, 0], VV = [0, 0, 0], VISO = {}
+const MOLLE = .010, H = { x: 0, y: 0, z: 0, g: 0 }, QX = [0, 0], QY = [0, 0], QZ = [0, 0], VV = [0, 0, 0], VISO = {}
 function ruotaV(q, k, x, y, z) { const a = q[k], b = q[k + 1], c = q[k + 2], w = q[k + 3], tx = 2 * (b * z - c * y), ty = 2 * (c * x - a * z), tz = 2 * (a * y - b * x); VV[0] = x + w * tx + b * tz - c * ty; VV[1] = y + w * ty + c * tx - a * tz; VV[2] = z + w * tz + a * ty - b * tx }
 
 // ───────── Gesti che si sommano a un'azione
