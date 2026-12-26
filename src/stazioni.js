@@ -12,10 +12,11 @@ import { ponteValle } from './ponte-valle.js'
 import { finisciCassa, varchiOvovia, varchiSeggiovia } from './varchi-skipass.js'
 import { cancelliNastro } from './cancelli-nastro.js'
 import { fiancoCalice, rivestiRimessa } from './facciate-impianti.js'
+import { bilancieri, cisterna, coltre, ghiaccioli, gronda, ipe, liscio, montaGuscio, officina, parcheggio, pavimento, portale as portaleDiFerro, rivesti } from './finiture.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { folla, gruppoDiGente, materialeGente } from './folla.js'
-import { gomiti, asta, griglia, vetrata, cabina, materialiVeicoli } from './veicoli.js'
+import { gomiti, asta, griglia, vetrata, cabina, materialiVeicoli, sgrossata, morsa, vetroCabina } from './veicoli.js'
 import { MISURE } from './misure.js'
 import { rete, portale, marchio, quadretti } from './arredo.js'
 import { occludi, inverno } from './ombre.js'
@@ -123,7 +124,7 @@ function insegna(testo, sotto, { fondo = null, tinta = '#14336b', sotto: tenue =
 
 // ───────── Il cantiere: si aggiungono pezzi, alla fine si fondono per materiale
 export function cantiere(sito = {}) {
-  const G = new THREE.Group(), casse = new Map(), appoggi = [], giranti = new Giranti(), targhe = [], muri = (G.userData.muri = []), C = {
+  const G = new THREE.Group(), casse = new Map(), appoggi = [], giranti = new Giranti(), targhe = [], tratti = [], muri = (G.userData.muri = []), C = {
     G, appoggi, corda: sito.corda ?? (() => 3.7), suolo: sito.suolo ?? (() => 0), fune: sito.fune ?? sito.corda ?? (() => 3.7), passo: sito.passo ?? (() => 1), vFune: sito.vFune ?? 4.6, rampa: sito.rampa ?? 8.4, ...TINTE,
     /** Pezzi che girano (meccanica.js): attorno a `dove`, sull'asse `asse`, a `giri` radianti al secondo di linea. */
     gira(...q) { giranti.metti(...q) }, cinghia(...q) { giranti.cinghia(...q) },
@@ -135,6 +136,8 @@ export function cantiere(sito = {}) {
       for (const [geo, ...p] of pezzi) { if (K) { q.g.push(pezzoDi(geo, m, p)); continue } const g = posa(geo, ...p); q.g.push(g.attributes.color ? g : tinta(g, suo ? 0xffffff : m.c)) }
     },
     minuto(pezzi, m, ombra = false) { C.add(pezzi, m, ombra, true) },
+    /** Un tratto lungo (le rive del torrente) col dettaglio suo: `fini` finché si è entro `fin` metri da (x, z), poi `magri`. Tutti e due = [[pezzi, tinta]…]. */
+    tratto(x, z, fin, fini, magri) { tratti.push({ x, z, fin, fini, magri }) },
     /** Fonde tutto: i pezzi grossi prendono l'occlusione, le minuterie spariscono oltre una certa distanza. */
     chiudi(fin = MISURE.minuterie, lato = 0.9) {
       const vicino = new THREE.Group(), neve = new THREE.Group(); G.add(neve) // la neve e i vetri stanno a parte: l'occlusione dei muri li sporcherebbe
@@ -146,6 +149,10 @@ export function cantiere(sito = {}) {
       if (appoggi.length) G.add(orme(C))
       // l'ombra di tutta la costruzione la fa una sagoma sola, che non si vede: un disegno invece di otto, e uno per ogni cascata
       const fanno = []; for (const o of [...G.children, ...neve.children]) if (o.isMesh && o.castShadow && !o.material.map) { const g = new THREE.BufferGeometry(); g.setAttribute('position', o.geometry.attributes.position); if (o.geometry.index) g.setIndex(o.geometry.index); fanno.push(g.index ? g.toNonIndexed() : g); o.castShadow = false }
+      for (const { x, z, fin, fini, magri } of tratti) {
+        const L = new THREE.LOD(), livello = (lista, ombre) => { const Q = new THREE.Group(); for (const [pezzi, m] of lista) { if (!pezzi.length) continue; const K = CLASSE[m.k], g = mergeGeometries(pezzi.map(([geo, ...p]) => { if (K) return pezzoDi(geo, m, p); const q = posa(geo, ...p); return q.attributes.color ? q : tinta(q, m.c) })), o = new THREE.Mesh(g.translate(-x, 0, -z), K ? inverno(corpo(!!K[4])) : CLASSI[m.k]); o.receiveShadow = true; Q.add(o); if (ombre) { const s = new THREE.BufferGeometry(); s.setAttribute('position', g.attributes.position.clone()); fanno.push(s.translate(x, 0, z)) } } return Q }
+        L.position.set(x, 0, z); L.addLevel(livello(fini, false), 0); L.addLevel(livello(magri, true), fin); neve.add(L)
+      }
       occludi(G); const gira = giranti.maglia(); if (gira) { const qui = gira.geometry.boundingSphere ?? (gira.geometry.computeBoundingSphere(), gira.geometry.boundingSphere), p = new THREE.Vector3(), sfoltita = gira.onBeforeRender; gira.onBeforeRender = (r, s, cam) => { gira.material.userData.tempo.value = G.userData.tempo?.() ?? 0; gira.userData.vicino = Math.max(0, p.copy(qui.center).applyMatrix4(gira.matrixWorld).distanceTo(cam.position) - qui.radius * 0.7) / Math.min(1.6, MISURE.minuterie / 90); sfoltita() }; G.add(gira) } // dopo l'occlusione: ha il suo materiale, e l'ombra negli angoli girerebbe con lei
       if (fanno.length) { const o = new THREE.Mesh(mergeGeometries(fanno), (SAGOMA ??= new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }))); o.castShadow = true; o.renderOrder = 5; neve.add(o) }
       if (C.ante) vicino.add(C.ante)
@@ -291,6 +298,8 @@ function carena(C, V, { bocca = [-5.4, 1.15, 5.1], piatto = false } = {}) {
   }
   const K = {
     P, W, H, zc, a, b, punto,
+    /** I punti della pianta dove cadono i giunti di `costole`, spostati di `fuori` lungo il giro. */
+    giunti(ogni, fuori = 0) { const L = lungo.at(-1), n = Math.round(L / ogni); return Array.from({ length: n }, (_, k) => presso(Math.max(0, Math.min(L, (k + 0.5) * L / n + fuori)))) },
     fascia(righe, m, f = 0, ombra = true) { const sporca = m.k === 'lucido', T0 = new THREE.Color(m.c), T1 = new THREE.Color(); let g = griglia(P.length - 1, righe.length - 1, (i, j) => { const p = punto(P[P.length - 1 - i], ...righe[j], f); if (sporca) p.push(T1.copy(T0).multiplyScalar(1 - (0.03 + 0.13 * caso(i * 7.3 + a) ** 2) * (1 - j / righe.length)).getHex()); return p }) /* le colature di neve sciolta e sale */; if (piatto) { g = g.toNonIndexed(); g.computeVertexNormals() } C.add([[g]], m, ombra); return K },
     tappo(i, y, m) {
       const q = P.map((p) => punto(p, i, y)), z0 = a + i + 0.01, z1 = b - i - 0.01, asse = (z) => Math.max(z0, Math.min(z1, z)), pos = []
@@ -434,7 +443,7 @@ function casotto(C, x, z, { stile = 'pannelli', w = 2.5, d = 3.4, h = 2.75, fasc
   C.minuto([[scatola(0.4, 0.05, 0.05), ...P(w * 0.1, h - 0.36, d / 2 + 0.04)]], C.luce)
 panchina(C, x - l0 * (w / 2 + 0.42), z - d * 0.02, -l0 * PI / 2); cestino(C, x - l0 * (w / 2 + 0.36), z - d * 0.02 - 1.15)
   if (!sopralzo) {
-    C.add([[scatola(w + 0.5, 0.2, d + 0.5), ...P(0, h + 0.1, 0)]], stile === 'legno' ? C.scuro : fascia); C.add([[scatola(w + 0.4, 0.32, d + 0.4, 0.13), ...P(0, h + 0.29, 0)]], C.neve)
+    C.add([[scatola(w + 0.5, 0.2, d + 0.5), ...P(0, h + 0.1, 0)]], stile === 'legno' ? C.scuro : fascia); coltre(C, x, s + h + 0.2, z, w + 0.5, d + 0.5, 0.3, { seme: Math.abs(x + z) }); const my = s + h + 0.02; C.minuto([-1, 1].flatMap((q) => [[scatola(w + 0.54, 0.028, 0.03), x, my, z + q * (d / 2 + 0.26)], [scatola(0.03, 0.028, d + 0.54), x + q * (w / 2 + 0.26), my, z]]), C.grigio); ghiaccioli(C, [x + l0 * (w / 2 + 0.27), my - 0.01, z - d / 2], [x + l0 * (w / 2 + 0.27), my - 0.01, z + d / 2], Math.abs(x * 3 + z), 0.4)
   }
   { // quello che si appoggia o si avvita a un casotto: griglia, quadro con la guaina, pluviale, pala e scopa, estintore
     const k = -l0 * (w / 2), lam = [], f = d / 2 + 0.06, ux = w * 0.1; for (let q = 0; q < 6; q++) lam.push([scatola(0.02, 0.012, 0.52), ...P(k - l0 * 0.03, h - 0.95 + q * 0.055, d * 0.24)])
@@ -446,10 +455,11 @@ panchina(C, x - l0 * (w / 2 + 0.42), z - d * 0.02, -l0 * PI / 2); cestino(C, x -
   C.cumulo(x, z, w + 1.9, d + 1.9, 0.3); C.blocco(x, z, w, d); C.addetto ??= [x + l0 * (w / 2 + 0.8), z + 1.2]
 }
 /** Una casetta a tetto piano, vetrata su un fianco. parapetto: il tetto ha il bordo rialzato e la neve dentro. */
-function casetta(C, x, z, w, d, h, { muro = C.bianco, tetto = C.pannello2, verso = 1, parapetto = false } = {}) {
+function casetta(C, x, z, w, d, h, { muro = { k: 'intonaco', c: 0xe4e7ea }, tetto = C.pannello2, verso = 1, parapetto = false } = {}) {
   const s = C.suolo(x, z) - 0.05
   const zoc = Math.max(0.5, s + 0.1 - C.fondo(x, z, w, d)); C.add([[scatola(w, h, d), x, s + h / 2, z]], muro); C.add([[scatola(w + 0.1, zoc, d + 0.1), x, s + 0.1 - zoc / 2, z]], C.cemento)
-  if (parapetto) { for (const l of [-1, 1]) C.add([[scatola(0.24, 0.5, d), x + l * (w / 2 - 0.12), s + h + 0.25, z], [scatola(w, 0.5, 0.24), x, s + h + 0.25, z + l * (d / 2 - 0.12)]], muro); C.add([[scatola(w - 0.5, 0.36, d - 0.5, 0.1), x, s + h + 0.12, z]], C.neve) } else { C.add([[scatola(w + 0.7, 0.24, d + 0.7), x, s + h + 0.12, z]], tetto); C.add([[scatola(w + 0.5, 0.34, d + 0.5, 0.14), x, s + h + 0.36, z]], C.neve) }
+  if (parapetto) { for (const l of [-1, 1]) C.add([[scatola(0.24, 0.5, d), x + l * (w / 2 - 0.12), s + h + 0.25, z], [scatola(w, 0.5, 0.24), x, s + h + 0.25, z + l * (d / 2 - 0.12)]], muro); coltre(C, x, s + h + 0.02, z, w - 0.46, d - 0.46, 0.34, { seme: x + z, sporge: 0 }); C.add([-1, 1].flatMap((l) => [[scatola(0.32, 0.03, d + 0.08), x + l * (w / 2 - 0.12), s + h + 0.515, z], [scatola(w + 0.08, 0.03, 0.32), x, s + h + 0.515, z + l * (d / 2 - 0.12)]]), C.grigio) } else { C.add([[scatola(w + 0.7, 0.24, d + 0.7), x, s + h + 0.12, z]], tetto); coltre(C, x, s + h + 0.24, z, w + 0.7, d + 0.7, 0.36, { seme: x + z }) }
+  rivesti(C, { x, z, w, d, s, h, u: -w * 0.18, tetto: !parapetto, verso })
   const v = [], t = [], g = [], n = Math.max(2, Math.round(d / 1.25)); for (let k = 0; k < n; k++) v.push([scatola(0.08, h - 1.4, d / n - 0.14), x + verso * (w / 2 + 0.01), s + h / 2 + 0.3, z - d / 2 + (k + 0.5) * d / n]); for (let k = 0; k <= n; k++) t.push([scatola(0.12, h - 1.2, 0.08), x + verso * (w / 2 + 0.02), s + h / 2 + 0.3, z - d / 2 + k * d / n * 0.999])
   for (let k = 1; k < d / 0.4; k++) g.push([scatola(0.014, h, 0.02), x - verso * (w / 2 + 0.003), s + h / 2, z - d / 2 + k * 0.4]); for (let k = 1; k < w / 0.4; k++) g.push([scatola(0.02, h, 0.014), x - w / 2 + k * 0.4, s + h / 2, z - d / 2 - 0.003])
   C.add(v, C.vetro, false); C.minuto(t, C.chiaro); C.minuto(g, C.avorio); porta(C, x - w * 0.18, s + 0.08, z + d / 2 + 0.01, 1.0, 2.1, C.antracite); C.minuto([[scatola(0.3, 0.12, 0.14), x - w * 0.18, s + 2.4, z + d / 2 + 0.08]], C.luce); C.add([[scatola(w + 0.03, 0.5, d + 0.03), x, s + 0.32, z]], C.pannello2, false); C.minuto([[cil(0.04, 0.04, h, 8), x + w / 2 + 0.05, s + h / 2, z + d / 2 - 0.12]], C.chiaro)
@@ -467,7 +477,7 @@ const LABBRO = [[0.5, 3.25], [0.2, 3.32], [0.05, 3.6], [0, 4.05], [0.03, 4.5], [
 const VOLTA = { alta: [[0.36, 5.3], [0.55, 5.72], [0.88, 6.25], [1.35, 6.72], [1.9, 7.02], [2.45, 7.18]], bassa: [[0.36, 5.3], [0.6, 5.62], [0.98, 6.0], [1.42, 6.28], [1.85, 6.42]], lunga: [[0.36, 5.3], [0.48, 5.75], [0.75, 6.4], [1.15, 6.95], [1.6, 7.28], [2.05, 7.42]] }
 function guscio(C, V, zT, { fascia = C.bianco, filo = C.blu, volta = VOLTA.alta, neve = 1, giunti = 1.35, costola = C.pannello, bocca = [-5.2, 1.1, 5.1] } = {}) {
   const K = carena(C, V, { bocca })
-  K.fascia(LABBRO, fascia).fascia([[0.26, 5.1], [0.23, 5.13], [0.23, 5.27], [0.36, 5.3]], filo).fascia(volta, C.volta, 0, false); K.costole(LABBRO, giunti * 1.6, 0.005, C.avorio, 0.002).costole(volta, giunti, 0.032, costola, 0.012).filo(volta[2][0], volta[2][1], 0.02, costola, 0.01)
+  K.fascia(liscio(LABBRO, 2), fascia).fascia([[0.26, 5.1], [0.23, 5.13], [0.23, 5.27], [0.36, 5.3]], filo).fascia(volta, C.volta, 0, false); montaGuscio(C, K, LABBRO, { ogni: giunti * 1.6, scuro: fascia === C.antracite, sportelli: [[1, zT + 2, 0.9], [-1, zT + 2, 0.9], [1, K.a + 6.2, 0.6]] }); K.costole(volta, giunti, 0.032, costola, 0.012).filo(volta[2][0], volta[2][1], 0.02, costola, 0.01)
   // in cima il colmo di lamiera grecata, con la neve che ci resta sopra
   const [i, y] = volta.at(-1); K.fascia([[i - 0.1, y - 0.03], [i - 0.12, y + 0.1], [i, y + 0.13]], C.pannello2).tappo(i, y + 0.13, C.pannello2)
   if (neve) K.fascia([[i + 0.12, y + 0.12], [i + 0.16, y + 0.12 + 0.13 * neve], [i + 0.34, y + 0.14 + 0.2 * neve]], C.neve).tappo(i + 0.34, y + 0.14 + 0.2 * neve, C.neve)
@@ -549,7 +559,7 @@ const STAZIONI = {
 function sax(C, capo) {
   const zT = 2.2, monte = capo === 'monte', V = [[1.6, -8.6, 1.2], [4.3, -5.2, 3.2], [4.3, 3.4, 2.4], [2.9, 7.2, 1.8]], K = carena(C, V, { bocca: [-5, 1.1, 5.0] })
   const tubo = [[0.62, 3.25], [0.24, 3.3], [0.03, 3.6], [0, 4.0], [0.06, 4.42], [0.3, 4.78], [0.62, 4.92]], volta = [[0.5, 5.12], [0.68, 5.55], [1.02, 6.2], [1.5, 6.82], [2.05, 7.25], [2.5, 7.4]]
-  K.fascia(tubo, C.bianco).fascia([[0.62, 4.92], [0.5, 4.95], [0.46, 5.1], [0.5, 5.12]], C.turchese).fascia(volta, C.volta, 0, false); K.costole(tubo, 2.6, 0.006, C.avorio, 0.002).costole(volta, 1.6, 0.022, C.scuro, 0.01)
+  K.fascia(liscio(tubo, 2), C.bianco).fascia([[0.62, 4.92], [0.5, 4.95], [0.46, 5.1], [0.5, 5.12]], C.turchese).fascia(volta, C.volta, 0, false); montaGuscio(C, K, tubo, { ogni: 2.6, sportelli: [[1, 2.9, 0.8], [-1, 2.9, 0.8]] }); K.costole(volta, 1.6, 0.022, C.scuro, 0.01)
   const [i, y] = volta.at(-1); K.fascia([[i - 0.06, y - 0.02], [i - 0.05, y + 0.1], [i + 0.08, y + 0.14]], C.pannello2).tappo(i + 0.08, y + 0.14, monte ? C.neve : C.pannello2)
   for (const x of [-1.25, 1.25]) C.add([[griglia(volta.length, 1, (k, j) => { const [a, b] = volta[Math.min(k, volta.length - 1)], p = K.punto([(x + (j - 0.5) * 0.72) * K.W / (K.W - a), K.b], a, b, 0.05); if (k === volta.length) { p[1] += 0.2; p[2] -= 0.5 } return p })]], C.bianco, false)
   for (const l of [-1, 1]) K.nome(l, monte ? -4.2 : -3.6, monte ? 1.4 : 2, [[0.06, 3.55], [0, 4.0], [0.05, 4.42], [0.18, 4.66]], 'Saxner', `Seggiovia 6 posti${C.quote}`)
@@ -575,7 +585,7 @@ function tavolato(C, x, z, w, d) {
 function was(C, capo) {
   const zT = 2.6, monte = capo === 'monte', V = [[4.25, -9.8, 0], [4.25, 4.4, 0], [2.0, 7.8, 0]], K = carena(C, V, { bocca: [-6.6, 1.1, 4.9], piatto: true }), yT = 5.2
   K.fascia([[0.55, 3.25], [0, 3.62], [0, 4.62]], C.bianco).fascia([[-0.02, 4.62], [-0.02, 4.82]], C.turchese).fascia([[0, 4.82], [0.12, 5.02]], C.bianco).fascia([[0.12, 5.02], [0.42, 5.62]], C.volta, 0, false).fascia([[0.42, 5.62], [0.5, 5.98], [1.02, 6.04], [1.06, yT]], C.bianco)
-  K.tappo(1.06, yT, C.pannello2); K.costole([[0.55, 3.25], [0, 3.62], [0, 4.62]], 2.1, 0.007, C.avorio, 0.002).costole([[0.12, 5.02], [0.42, 5.62]], 2.1, 0.03, C.chiaro, 0.01)
+  K.tappo(1.06, yT, C.pannello2); montaGuscio(C, K, [[0.55, 3.25], [0.28, 3.43], [0, 3.62], [0, 3.95], [0, 4.29], [0, 4.62]], { ogni: 2.1 }); K.costole([[0.12, 5.02], [0.42, 5.62]], 2.1, 0.03, C.chiaro, 0.01)
   for (const l of [-1, 1]) K.nome(l, -4.6, 2.4, [[0, 3.64], [0, 4.6]], 'Wasserfalleralm', `Seggiovia 4 posti${C.quote}`)
   interno(C, K, zT, 0.8, 4.6)
   // sul tetto, dentro la vasca: passerella col parapetto, motore, riduttore, quadri e i pezzi blu
@@ -587,9 +597,9 @@ function was(C, capo) {
   C.add([[cil(0.24, 0.27, 5.4, 16), 0, 1.3, -8.4]], C.grigio); C.plinto(0, -8.4, 1.4, 1.4)
   if (monte) { // la casetta col parapetto da un lato, quella coi pannelli solari e il camino dall'altro
     sbarco(C); casetta(C, 8.0, 4.6, 3.4, 5.6, 2.9, { verso: -1, parapetto: true }); tavolato(C, 5.35, -7.6, 1.9, 5.4); tavolato(C, -5.0, -3.4, 1.3, 9.4)
-    const x = -8.3, z = 4.8, s = C.suolo(x, z) - 0.05; C.add([[scatola(4.4, 4.6, 6), x, s + 0.85, z]], C.bianco); C.add([[scatola(5, 0.2, 6.6), x, s + 3.3, z, 0, 0, 0.1]], C.pannello2); C.add([[scatola(4.8, 0.26, 6.4, 0.12), x, s + 3.48, z, 0, 0, 0.1]], C.neve)
+    const x = -8.3, z = 4.8, s = C.suolo(x, z) - 0.05; C.add([[scatola(4.4, 4.6, 6), x, s + 0.85, z]], { k: 'intonaco', c: 0xe4e7ea }); C.add([[scatola(5, 0.2, 6.6), x, s + 3.3, z, 0, 0, 0.1]], C.pannello2); coltre(C, x + 0.95, s + 3.5, z, 2.9, 6.5, 0.24, { seme: 4, rz: 0.1 }); gronda(C, [x - 2.6, s + 2.95, z - 3.3], [x - 2.6, s + 2.95, z + 3.3], s, [1, 0]); ghiaccioli(C, [x - 2.66, s + 2.9, z - 3.2], [x - 2.66, s + 2.9, z + 3.2], 11, 0.5)
     const p = []; for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) p.push([scatola(1.0, 0.05, 1.1), x - 1.3 + i * 1.08, s + 3.62 - 0.13 + i * 0.11, z - 1.8 + j * 1.18, 0, 0, 0.1]); C.add(p, C.vetro, false); C.add([[cil(0.2, 0.2, 4.6, 14), x + 2.5, s + 2.2, z - 2.6], [cil(0.3, 0.3, 0.12, 14), x + 2.5, s + 4.6, z - 2.6]], C.chiaro)
-    const v = []; for (let k = 0; k < 3; k++) v.push([scatola(0.08, 0.8, 0.8), x + 2.21, s + 1.7, z - 1.4 + k * 1.3]); C.add(v, C.vetro, false); C.cumulo(x, z, 6.4, 8, 0.4); C.blocco(x, z, 4.4, 6)
+    const v = []; for (let k = 0; k < 3; k++) v.push([scatola(0.08, 0.8, 0.8), x + 2.21, s + 1.7, z - 1.4 + k * 1.3]); C.add(v, C.vetro, false); C.add([[scatola(4.46, 0.5, 6.06), x, s + 0.32, z]], C.pannello2, false); porta(C, x - 0.7, s + 0.08, z + 3.01, 1.0, 2.1, C.antracite); C.minuto([[scatola(0.3, 0.12, 0.14), x - 0.7, s + 2.42, z + 3.08]], C.luce); rivesti(C, { x, z, w: 4.4, d: 6, s, h: 3.05, u: -0.7, tetto: false }); C.cumulo(x, z, 6.4, 8, 0.4); C.blocco(x, z, 4.4, 6)
     C.steccato([[-5.4, -11], [-5.4, 0.6]], 3); C.steccato([[5.4, -11], [5.4, -5.6]], 3); C.banco([[-6.5, -10], [-6.5, 0]], 2.2, 0.75)
   } else {
     imbarco(C, 4); casotto(C, -6.6, 1, { stile: 'bianco', fascia: C.turchese }); casetta(C, 8.4, 1.5, 4.4, 7.5, 3, { verso: -1 }); C.add([[scatola(1.4, 0.2, 6), 5.3, -0.05, 1.5]], C.arancio, false)
@@ -604,7 +614,7 @@ function baracca(C, x, z) {
   const t = new THREE.Shape([[-w / 2, 0], [w / 2, 0], [0, w / 2 * Math.tan(p)]].map(([a, b]) => new THREE.Vector2(a, b))); C.add([[new THREE.ExtrudeGeometry(t, { depth: d, bevelEnabled: false }), x, s + 0.1 + h, z - d / 2]], C.legno2)
   const f = (w / 2 + 0.35) / Math.cos(p), cy = s + h + 0.18 + (w / 4 - 0.18) * Math.tan(p); for (const l of [-1, 1]) { C.add([[scatola(f, 0.08, d + 0.8), x + l * (w / 4 + 0.17), cy, z, 0, 0, -l * p]], C.verde); C.add([[scatola(f * 0.86, 0.2, d + 0.6, 0.08), x + l * (w / 4 + 0.08), cy + 0.16, z, 0, 0, -l * p]], C.neve) }
   porta(C, x + 0.3, s + 0.15, z + d / 2 + 0.02, 0.85, 1.95, C.legno); C.cumulo(x, z, w + 2, d + 2, 0.35); C.blocco(x, z, w, d)
-  const qx = x + 0.2, qz = z - 4.1, q = C.suolo(qx, qz); C.add([[cil(0.62, 0.62, 2.0, 18), qx, q + 0.95, qz, 0, 0, PI / 2]], C.bianco); C.add([[scatola(0.14, 0.7, 1.0), qx - 0.6, q + 0.2, qz], [scatola(0.14, 0.7, 1.0), qx + 0.6, q + 0.2, qz]], C.cemento); C.add([[scatola(1.7, 0.14, 0.6, 0.06), qx, q + 1.58, qz]], C.neve)
+  const qx = x + 0.2, qz = z - 4.1, q = C.suolo(qx, qz); cisterna(C, qx, q, qz)
   const ceppi = [[], []], lx = x - w / 2 - 0.45; for (let r = 0; r < 6; r++) for (let k = 0; k < 14; k++) ceppi[(r * 3 + k * 5) % 2].push([cil(0.105, 0.105, 0.7, 6), lx, C.suolo(lx, z) + 0.12 + r * 0.19, z - 1.5 + k * 0.21 + (r % 2) * 0.1, 0, 0, PI / 2]); C.minuto(ceppi[0], C.larice, true); C.minuto(ceppi[1], C.legno, true); C.add([[scatola(0.9, 0.16, 3.2, 0.06), lx, C.suolo(lx, z) + 1.3, z]], C.neve)
 }
 /** Blosegg, la vecchia biposto ad ammorsamento fisso: ferro verde scuro, disco tondo sulla puleggia, casotto di legno. */
@@ -619,17 +629,16 @@ function blo(C, capo) {
     C.paletto(-4.2, -5.2); C.cartelli([[60, -4.2, 2.0, -5.12, 0], [62, -4.2, 1.4, -5.12, 0, 0.5]]); C.paletto(-4.9, 5.5, 3.4, C.verde); C.paletto(-0.9, 5.5, 3.4, C.verde); C.scritta('Blosegg', 'Seggiovia biposto', 4.2, -2.9, C.suolo(-2.9, 5.5) + 2.95, 5.56, 0, { fondo: '#f4f6f4', tinta: '#1d4a34', sotto: '#1d4a34' })
   } else {
     // davanti alla puleggia il portale quadrato di trave (la sua ombra si vede dall'alto), di fianco la baracca col tetto verde, il serbatoio e la legnaia
-    for (const l of [-1, 1]) { C.add([[scatola(0.26, y + 2.1, 0.26), l * 3.6, (y + 1.5) / 2 - 0.3, 0.6]], C.verde); C.plinto(l * 3.6, 0.6, 0.9, 0.9, 0.3, 0.15) } C.add([[scatola(7.5, 0.28, 0.28), 0, y + 1.35, 0.6], [scatola(7.5, 0.2, 0.2), 0, y + 0.75, 0.6]], C.verde); C.minuto([-2.4, -1.2, 0, 1.2, 2.4].map((u) => [scatola(0.1, 0.5, 0.1), u, y + 1.05, 0.6]), C.verde)
+    for (const l of [-1, 1]) { C.plinto(l * 3.6, 0.6, 0.9, 0.9, 0.3, 0.15) } portaleDiFerro(C, 3.6, 0.6, y + 1.35); C.add([[ipe(6.96, 0.16, 0.2, 0.012), 0, y + 0.75, 0.6, 0, 0, PI / 2]], C.verde); C.minuto([-2.4, -1.2, 0, 1.2, 2.4].map((u) => [scatola(0.1, 0.5, 0.1), u, y + 1.05, 0.6]), C.verde)
     baracca(C, -7.6, 1.5)
     C.add([[cil(0.3, 0.34, y + 1.2, 16), 0, (y + 0.4) / 2 - 0.4, -3.4]], C.verde); C.plinto(0, -3.4, 1.9, 1.9)
-    C.add([[scatola(0.22, 0.26, 6.4), 0.7, y + 0.45, -3.8], [scatola(0.22, 0.26, 6.4), -0.7, y + 0.45, -3.8], [scatola(1.7, 0.22, 0.24), 0, y + 0.45, -0.8], [scatola(1.7, 0.22, 0.24), 0, y + 0.45, -6.8]], C.verde); C.add([[cil(0.16, 0.18, y + 1.6, 12), 0, y / 2 - 0.2, -6.8]], C.verde); C.plinto(0, -6.8, 1.0, 1.0, 0.25, 0.15) // slitta del contrappeso
+    C.add([[ipe(6.4, 0.18, 0.26), 0.7, y + 0.45, -3.8, PI / 2, 0, 0], [ipe(6.4, 0.18, 0.26), -0.7, y + 0.45, -3.8, PI / 2, 0, 0], [ipe(1.38, 0.2, 0.22), 0, y + 0.45, -0.8, 0, 0, PI / 2], [ipe(1.38, 0.2, 0.22), 0, y + 0.45, -6.8, 0, 0, PI / 2]], C.verde); C.add([[cil(0.16, 0.18, y + 1.6, 12), 0, y / 2 - 0.2, -6.8]], C.verde); C.plinto(0, -6.8, 1.0, 1.0, 0.25, 0.15) // slitta del contrappeso
     casotto(C, 6.2, -3, { stile: 'bianco', fascia: C.verde, w: 2.4, d: 2.8 }); C.reti([[-4.8, -9], [-4.8, 0], [-3, 6]], '#e8581c', 1.3); C.reti([[4.8, 0.5], [6.5, 5]], '#e8581c', 1.3); sbarco(C)
   }
   // il portale verde con le ruote che tengono giù la fune
-  const z = -10.2, h = C.corda(z), t = [], ferro = []; rulli(C, z - 0.66, 4, 0.44)
-  for (const l of [-1, 1]) { t.push([scatola(0.24, h + 2.4, 0.24), l * 4.1, h / 2 + 0.05, z]); C.plinto(l * 4.1, z, 0.9, 0.9, 0.3, 0.15) } t.push([scatola(8.6, 0.3, 0.28), 0, h + 0.95, z], [cil(0.05, 0.05, 1.5, 6), 0, h + 1.8, z]); C.add(t, C.verde)
-  for (const l of [-1, 1]) { ferro.push([scatola(0.06, 0.14, 1.7), l * (DIST - 0.12), h + 0.36, z], [scatola(0.14, 0.6, 0.16), l * (DIST - 0.12), h + 0.65, z]) }
-  C.add(ferro, C.verde)
+  const z = -10.2, h = C.corda(z), t = []; rulli(C, z - 0.66, 4, 0.44)
+  for (const l of [-1, 1]) { C.plinto(l * 4.1, z, 0.9, 0.9, 0.3, 0.15) } portaleDiFerro(C, 4.1, z, h + 0.95); t.push([cil(0.05, 0.05, 1.5, 6), 0, h + 1.8, z]); C.add(t, C.verde)
+  const ruote = [0, 1, 2, 3].map((k) => { const q = z - 0.66 + k * 0.44; return [q, C.fune(q) + 0.197] }); for (const l of [-1, 1]) bilancieri(C, l * DIST, ruote, h + 0.8, z)
 }
 /** La parte bassa della cabinovia: colonne tonde d'acciaio a coppie, puleggia, rotaia, uscita e marciapiede d'imbarco. */
 function cab(C) {
@@ -838,29 +847,13 @@ export const ANNESSI = {
 /** I capannoni: pannelli grigi orizzontali, finestre a nastro, tetto piano con la neve. «vetrata» è il salone a monte della cabinovia. */
 export function annesso(D, sito) {
   const C = cantiere(sito); if (D.tipo === 'partenza') return partenza(C, D); if (D.tipo === 'vetrata') return salone(C, D)
-  const { w, d, h, x, z } = D, vetrata = D.tipo === 'vetrata', giunti = [], mont = [], verso = -Math.sign(D.x) || 1
+  const { w, d, h, x, z } = D
   let basso = 0; for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) basso = Math.min(basso, C.suolo(x + u * w, z + v * d)) // lo zoccolo scende fino al terreno più basso
   C.add([[scatola(w + 0.16, 1.4 - basso, d + 0.16), x, (basso - 0.7) / 2, z]], C.cemento)
   const y0 = h * (D.vetrataAlta ? 0.47 : 0.6), y1 = h * (D.vetrataAlta ? 0.96 : 0.84)
-  if (D.vetrataAlta || D.nome === 'Rinneralm') rivestiRimessa(C, D, y0, y1, scatola)
-  else {
-    C.add([[scatola(w, h - 0.3, d, 0.05), x, h / 2 + 0.15, z]], C.pannello)
-    // il nastro di finestre: vetro appena sporgente, montanti chiari, davanzale
-    const hv = y1 - y0
-    C.add([[scatola(w + 0.06, hv, d - 1.2), x, (y0 + y1) / 2, z], [scatola(w - 1.2, hv, d + 0.06), x, (y0 + y1) / 2, z]], vetrata ? C.specchio : C.vetro, false)
-    const passo = vetrata ? 1.8 : 1.5
-    for (const l of [-1, 1]) {
-      for (let k = 0, n = Math.round((d - 1.2) / passo); k <= n; k++) mont.push([scatola(0.1, hv + 0.1, 0.08), x + l * (w / 2 + 0.04), (y0 + y1) / 2, z - d / 2 + 0.6 + k * (d - 1.2) / n]); for (let k = 0, n = Math.round((w - 1.2) / passo); k <= n; k++) mont.push([scatola(0.08, hv + 0.1, 0.1), x - w / 2 + 0.6 + k * (w - 1.2) / n, (y0 + y1) / 2, z + l * (d / 2 + 0.04)])
-      for (const y of vetrata ? [y0, y0 + hv / 3, y0 + hv * 2 / 3, y1] : [y0, y1]) mont.push([scatola(0.13, 0.08, d - 1.1), x + l * (w / 2 + 0.05), y, z], [scatola(w - 1.1, 0.08, 0.13), x, y, z + l * (d / 2 + 0.05)])
-      for (let y = 0.45; y < h - 0.2; y += 0.42) if (y < y0 - 0.1 || y > y1 + 0.1) giunti.push([scatola(0.02, 0.022, d), x + l * (w / 2 + 0.002), y, z], [scatola(w, 0.022, 0.02), x, y, z + l * (d / 2 + 0.002)]) // le fughe dei pannelli
-      for (const q of [-1, 1]) C.minuto([[cil(0.05, 0.05, h, 8), x + l * (w / 2 + 0.07), h / 2, z + q * (d / 2 - 0.3)]], C.chiaro)
-    }
-    C.minuto(mont, C.chiaro); C.minuto(giunti, C.scuro)
-    const porte = [], stecche = [], xp = x + verso * (w / 2 + 0.03); for (let k = -1; k <= 1; k++) { porte.push([scatola(0.1, Math.min(3, y0 - 0.1), 3.2), xp, Math.min(3, y0 - 0.1) / 2, z + k * d / 3.4]); for (let y = 0.25; y < Math.min(3, y0 - 0.1); y += 0.3) stecche.push([scatola(0.12, 0.02, 3.2), xp, y, z + k * d / 3.4]) }
-    C.add(porte, C.antracite, false); C.minuto(stecche, C.pannello2)
-  }
-  C.add([[scatola(w + 0.5, 0.42, d + 0.5, 0.05), x, h + 0.2, z]], C.pannello2); C.add([[scatola(w + 0.1, 0.5, d + 0.1, 0.2), x, h + 0.5, z]], C.neve)
-  const sfiati = [], n = Math.max(2, Math.round(d / 9)); for (let i = 0; i < n; i++) { const q = z - d / 2 + (i + 0.5) * d / n, u = x + w * 0.3 * (i % 2 ? 1 : -1); sfiati.push([cil(0.28, 0.28, 0.9, 14), u, h + 1.0, q], [cil(0.42, 0.42, 0.1, 14), u, h + 1.5, q]) } if (!vetrata) C.add(sfiati, C.grigio)
+  rivestiRimessa(C, D, y0, y1, scatola); officina(C, D, y0)
+  C.add([[scatola(w + 0.5, 0.42, d + 0.5, 0.05), x, h + 0.2, z]], C.pannello2); coltre(C, x, h + 0.41, z, w + 0.5, d + 0.5, 0.42, { seme: x + d })
+  const sfiati = [], n = Math.max(2, Math.round(d / 9)); for (let i = 0; i < n; i++) { const q = z - d / 2 + (i + 0.5) * d / n, u = x + w * 0.3 * (i % 2 ? 1 : -1); sfiati.push([cil(0.28, 0.28, 0.9, 14), u, h + 1.0, q], [cil(0.42, 0.42, 0.1, 14), u, h + 1.5, q]) } C.add(sfiati, C.grigio)
   if (D.nome) for (const l of [-1, 1]) {
     const p = z - d / 6.8 * l
     C.add([[scatola(0.11, 0.98, 4.42), x + l * (w / 2 + 0.066), y0 - 0.75, p]], C.avorio, false)
@@ -872,12 +865,13 @@ export function annesso(D, sito) {
 
 /** Il salone a monte della cabinovia, dove dormono le cabine: telaio d'acciaio chiaro su uno zoccolo, vetro su tutti i lati a cinque
  *  file di lastre, tetto piano col parapetto bianco. Si vede attraverso: binari blu, cabine in fila, travi e lampade. */
+let FERME = null // la cabina ferma in deposito: forme e materiali una volta sola
 function salone(C, D) {
   const { w, d, h, x, z } = D, X = w / 2, Z = d / 2, lato = D.lato ?? -1, telaio = [], fini = [], vetri = [], y0 = 0.75, y1 = h - 0.45
   let basso = 0; for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) basso = Math.min(basso, C.suolo(x + u * w, z + v * d))
   C.add([[scatola(w + 0.2, 0.3 - basso + 0.7, d + 0.2), x, (basso - 0.7 + 0.12) / 2 - 0.02, z]], C.cemento)
   for (const l of [-1, 1]) C.add([[scatola(0.3, y0, d + 0.2), x + l * X, y0 / 2, z], [scatola(w + 0.2, y0, 0.3), x, y0 / 2, z + l * Z]], C.cemento)
-  C.add([[scatola(w - 0.4, 0.04, d - 0.4), x, 0.12, z]], C.cemento2, false)
+  const yP = pavimento(C, { x, z, w: w - 0.2, d: d - 0.2 }, 0.62); C.minuto([-1, 1].flatMap((l) => [[scatola(0.1, 0.006, d - 3), x + l * (X - 1.2), yP + 0.004, z], [scatola(w - 2.4, 0.006, 0.1), x, yP + 0.004, z + l * (Z - 1.5)]]), C.dentro(C.giallo))
   // pilastri ogni sei metri, correnti fra le lastre, montanti sottili
   const nz = 5, nx = 5
   for (const l of [-1, 1]) {
@@ -892,10 +886,14 @@ function salone(C, D) {
   C.add([[scatola(w + 0.5, 0.3, d + 0.5), x, h - 0.15, z]], C.pannello2); for (const l of [-1, 1]) C.add([[scatola(0.3, 0.75, d + 0.6), x + l * (X + 0.12), h + 0.2, z], [scatola(w + 0.6, 0.75, 0.3), x, h + 0.2, z + l * (Z + 0.12)]], C.bianco)
   C.add([[scatola(w - 0.1, 0.3, d - 0.1, 0.1), x, h + 0.14, z]], C.neve); C.add([[cil(0.35, 0.35, 0.8, 12), x - 6, h + 0.6, z - 7], [cil(0.35, 0.35, 0.8, 12), x + 5, h + 0.6, z + 8], [scatola(2.2, 0.9, 1.6), x + 3, h + 0.65, z - 6]], C.grigio)
   // i binari blu con le cabine parcheggiate: sagome leggere, appese alla guida
-  const guide = [], sagoma = cabina().lontano, cabine = []
-  for (let k = 0; k < 5; k++) { const u = x - X + 3.6 + k * (w - 7) / 4; guide.push([scatola(0.16, 0.26, d - 5), u, h - 0.95, z]); for (let q = 0; q < 8; q++) if ((k * 3 + q * 5) % 7 !== 0) cabine.push([sagoma, u - 0.16, h - 1.12, z - Z + 4.2 + q * (d - 8.4) / 7]) }
+  const guide = [], cabine = []
+  for (let k = 0; k < 5; k++) { const u = x - X + 3.6 + k * (w - 7) / 4; guide.push([scatola(0.16, 0.26, d - 5), u, h - 0.95, z]); for (let q = 0; q < 8; q++) if ((k * 3 + q * 5) % 7 !== 0) cabine.push([u - 0.16, h - 1.12, z - Z + 4.2 + q * (d - 8.4) / 7]) }
   for (const l of [-1, 1]) guide.push([scatola(w - 6.8, 0.26, 0.16), x, h - 0.95, z + l * (Z - 2.5)]); C.add(guide, C.blu, false)
-  for (const c of cabine) c[2] = Math.min(c[2], 3.72 + 0.12); C.add(cabine, C.bianco, false)
+  for (const c of cabine) c[1] = Math.min(c[1], 3.72 + 0.12)
+  // ogni cabina pende dalla guida con un carrello: due guance ai lati della trave, quattro rotelle sull'ala, il bilancino fino alla morsa
+  const bielle = [], rotelle = [], gr = h - 0.95; for (const [u0, q, v] of cabine) { const u = u0 + 0.16, H = gr + 0.02 - (q + 0.3); bielle.push([scatola(0.07, H - 0.22, 0.1), u, q + 0.3 + (H - 0.22) / 2, v], [scatola(0.3, 0.05, 0.34), u, gr - 0.2, v]); for (const l of [-1, 1]) { bielle.push([scatola(0.018, 0.4, 0.34), u + l * 0.14, gr - 0.02, v]); for (const s of [-1, 1]) rotelle.push([cil(0.05, 0.05, 0.04, 16), u + l * 0.105, gr + 0.18, v + s * 0.1, 0, 0, PI / 2]) } }
+  C.add(bielle, C.dentro(C.grigio), false); C.minuto(rotelle, C.dentro(C.nero))
+  FERME ??= { F: { ...sgrossata(cabina), morsa: sgrossata(morsa) }, m: { ...materialiVeicoli(), vetro: vetroCabina() } }; parcheggio(C.G, cabine, FERME.F, FERME.m)
   // Panorama 75. Panche di larice con schienale, lungo il vetro rivolto alla stazione.
   for (let k = 0; k < 4; k++) panchina(C, x - lato * (X + 0.75), z - 6 + k * 3.4, -lato * PI / 2, 2.4)
   C.scritta('Racines-Giovo', 'Ratschings-Jaufen', 7, x, h + 0.16, z + Z + 0.3, 0, { tinta: '#1b2430' })

@@ -8,7 +8,7 @@ export const GENERE = { vernice: 0, zinco: 1, cemento: 2, legno: 3, sasso: 4, lu
 /** Per ogni classe: [metallo, ruvidezza, genere, quanta neve ci si posa, si vede da due lati]. */
 export const CLASSE = {
   lucido: [0.15, 0.34, 0, 1, true], metallo: [0.6, 0.42, 1, 1], opaco: [0, 0.88, 6, 1], cemento: [0, 0.9, 2, 1], intonaco: [0, 0.92, 8, 1], legno: [0, 0.86, 3, 1], asse: [0, 0.86, 3, 0],
-  lucidoD: [0.15, 0.34, 0, 0, true], metalloD: [0.6, 0.42, 1, 0], opacoD: [0, 0.88, 6, 0], // al chiuso: la neve non ci arriva
+  lucidoD: [0.15, 0.34, 0, 0, true], metalloD: [0.6, 0.42, 1, 0], opacoD: [0, 0.88, 6, 0], cementoD: [0, 0.9, 2, 0], // al chiuso: la neve non ci arriva
   sasso: [0, 1, 4, 1], roccia: [0, 1, 4, 1], manto: [0, 0.93, 9, 0], luce: [0, 0.6, 5, 0], acqua: [0.3, 0.14, 6, 0], stoffa: [0, 0.75, 7, 1, true],
 }
 const lungo = new THREE.Vector3(), caso = (n) => { const v = Math.sin(n * 91.7 + 4.1) * 43758.5453; return v - Math.floor(v) }
@@ -64,14 +64,15 @@ export function corpo(due = false, ao = false) {
         } else if(gen==1){ // zinco: i fiori della zincatura e un po' di ossido bianco
           vec3 sb=vPm*74.+.9*nB; float fiore=.6*ih(floor(vec3(dot(sb,vec3(.8,.36,.48)),dot(sb,vec3(-.52,.81,.27)),dot(sb,vec3(-.29,-.46,.84)))))+.4*ih(floor(vec3(dot(sb,vec3(.33,.9,-.28)),dot(sb,vec3(.71,-.05,.7)),dot(sb,vec3(.62,-.43,-.66)))*.8)+9.), oss=smoothstep(.6,.86,nA); fiore=mix(fiore,nB,.45); diffuseColor.rgb*=1.+(fiore-.5)*.10*fine+.05*vFib.w; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.75,.78),consumo*.6); ruvida=-consumo*.16; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.72+vec3(.1,.098,.09),oss*.45); ruvida+=(fiore-.5)*.16*fine+oss*.22;
         } else if(gen==2||gen==8){ // calcestruzzo (con le tavole del cassero) e intonaco
-          float tav=vPm.y*5.4, asse=ih(vec3(floor(tav),7.,3.)), giunto=smoothstep(.93,1.,abs(fract(tav)*2.-1.)), cola=smoothstep(.55,.95,nA)*muro, cls=gen==2?1.:.35, pori=smoothstep(.8,.9,nB)*(1.-smoothstep(4.,13.,lontan))*.8*cls;
-          diffuseColor.rgb*=1.+cls*(muro*((asse-.5)*.17-giunto*.24*fine)+(nC-.5)*.34)-.16*pori; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.5,.49,.47),cola*(gen==2?.6:.3)); ruvida=-.18*cola; incava=max(pori,consumo*.55);
+          float tav=vPm.y*5.4, asse=ih(vec3(floor(tav),7.,3.)), giunto=smoothstep(.93,1.,abs(fract(tav)*2.-1.)), cola=smoothstep(.55,.95,nA)*muro, cls=gen==2?1.:.35, pori=smoothstep(.80,.88,in3(vPm*132.))*smoothstep(.45,.7,nB)*(1.-smoothstep(2.5,8.,lontan))*.7*cls, vena=(in3(vec3(vPm.x*5.,vPm.y*76.,vPm.z*5.)+asse*31.)-.5)*fine*muro; // bolle piccole e rade, e la vena delle tavole rimasta stampata
+          diffuseColor.rgb*=1.+cls*(muro*((asse-.5)*.17-giunto*.24*fine+vena*.13)+(nC-.5)*.34)-.16*pori; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.5,.49,.47),cola*(gen==2?.6:.3)); ruvida=-.18*cola; incava=max(pori,consumo*.55);
         } else if(gen==3){ // legno: venature lungo la tavola, un tono per ognuna, ingrigito dal sole
           float vena=mix(.5,nB,fine)*.6+nA*.4, sole=smoothstep(.25,.95,nC); diffuseColor.rgb*=(1.+.24*vFib.w)*(.62+.76*vena); float l=dot(diffuseColor.rgb,vec3(.3,.5,.2));
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(l*1.08,l*1.04,l*.98),sole*.36); ruvida=(.5-vena)*.2; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.25+vec3(.05,.04,.03),consumo*.7); incava=smoothstep(.42,.2,vena)*fine*.6; storta=cross(f,vNm)*storta.x;
         } else if(gen==4){ // roccia: strati, crepe scure, licheni, e il piede bagnato dal torrente
-          float strato=mix(.5,nB,fine), crepa=1.-smoothstep(.0,.07,abs(nC-.5)), lichene=smoothstep(.62,.72,nC*.6+in3(vPm*17.)*.4)*smoothstep(-.2,.5,vNm.y);
-          diffuseColor.rgb*=(.55+.5*grana+.35*strato)*(1.+.25*vFib.w); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.43,.34),lichene*.5); incava=crepa*smoothstep(.45,.7,grana)*.6*fine; ruvida=-.32*smoothstep(.45,.75,macchia)*(1.-lichene);
+          float strato=mix(.5,nB,fine), crepa=1.-smoothstep(.0,.07,abs(nC-.5)), da_=1.-smoothstep(1.5,7.,lontan), cristalli=da_>.01?mix(.5,in3(vPm*88.)*.55+in3(vPm*231.)*.45,da_):.5, lichene=smoothstep(.62,.72,nC*.6+in3(vPm*17.)*.4+(cristalli-.5)*.42)*smoothstep(-.2,.5,vNm.y);
+          diffuseColor.rgb*=.52+.96*cristalli; diffuseColor.rgb+=.16*smoothstep(.70,.80,cristalli)*da_; // la grana del granito e la mica che luccica: solo a portata di mano
+          diffuseColor.rgb*=(.55+.5*grana+.35*strato)*(1.+.25*vFib.w); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.43,.34),lichene*.5); incava=max(crepa*smoothstep(.45,.7,grana)*.6*fine,smoothstep(.34,.24,cristalli)*.7); ruvida=-.32*smoothstep(.45,.75,macchia)*(1.-lichene);
         } else if(gen==9){ // asfalto spazzato: la ghiaia nel bitume, le chiazze bagnate dal sale, i rattoppi, un velo di neve nei bassi
           float sasso=mix(.5,nB,1.-smoothstep(2.,14.,lontan)), bagna=smoothstep(.50,.62,nA*.45+nC*.55), velo=smoothstep(.60,.80,nC*.4+nA*.3+in3(vPm*7.)*.3)*(1.-bagna);
           diffuseColor.rgb*=(.62+.62*sasso)*(1.-.36*bagna); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.70,.76),velo*.42); ruvida=-.70*bagna*(.6+.4*(1.-sasso)); storta*=1.-.85*bagna;
