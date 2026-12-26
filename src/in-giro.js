@@ -36,7 +36,7 @@ export class InGiro {
   }
   get attivo() { return this.P.attivo }
   /** Si può? Solo nel mondo aperto, mai a scuola, in gara o nei primi passi. */
-  puo(S) { return !!(S?.giro && !S.demo && !S.passi && !S.giro.salita && !S.fermati && !this.X.gare.attiva && !this.X.gare.griglia && !this.X.giochi.percorsi.attiva && !this.X.azione?.carabinieri.arresto) }
+  puo(S) { return !!(S?.giro && !S.demo && !S.passi && !S.giro.salita && !S.giro.mezzo && !S.fermati && !this.X.gare.attiva && !this.X.gare.griglia && !this.X.giochi.percorsi.attiva && !this.X.azione?.carabinieri.arresto) }
 
   // ───────── Lasciare e riprendere
   scendi() {
@@ -160,7 +160,7 @@ export class InGiro {
 
   /** Gli scarponi e gli attrezzi a terra: ci si sale, scappano, si calciano. */
   piedi(dt, d) {
-    const P = this.P, N = this.presso; N.length = 0; if (!P.attivo || dt <= 0) return; for (const p of this.lasciati.pezzi) if (!p.mano && Math.abs(p.x - d.x) < 2.2 && Math.abs(p.z - d.z) < 2.2) N.push(p); const E = this.eraP
+    const P = this.P, N = this.presso; N.length = 0; if (!P.attivo || dt <= 0) return; for (const p of this.lasciati.pezzi) if (!p.mano && Math.abs(p.x - d.x) < 2.2 && Math.abs(p.z - d.z) < 2.2) N.push(p); const E = this.eraP, Q = this.lasciati.miei; if (Q?.paio && !Q.lasciati) { const c = Q.paio.centro(); if (Math.hypot(c.x - d.x, c.z - d.z) > 1.7) Q.lasciati = true; else for (let i = N.length; i--;) if (Q.paio.pezzi.includes(N[i])) N.splice(i, 1) } // appena scesi si scavalcano i propri attrezzi senza calciarli via
     if (!P.porta && !this.fase && !d.caduta && d.v > 1.8) for (const q of this.lasciati.altri) if (q.dritto && q.g && !q.cade && Math.hypot(q.x - d.x, q.z - d.z) < 0.42) { this.lasciati.abbatti(q, P.vx, P.vz); this.suona('legno', 1) }
     for (const i of [0, 1]) { const f = P.passi.p[i], e = E[i], colpo = !!this.pugni.affondo, m = colpo ? 1 : 9, vx = e.x == null ? 0 : limita((f.x - e.x) / dt, -m, m), vz = e.x == null ? 0 : limita((f.z - e.z) / dt, -m, m); e.x = f.x; e.z = f.z; if (!N.length || P.porta || this.fase || d.caduta || P.volo) continue; for (const p of N) { const k = calpesta(p, { x: f.x, z: f.z, su: f.su, giu: f.giu, vx, vz, px: colpo ? 0 : P.vx, pz: colpo ? 0 : P.vz }, i + 1, dt, liscio(3, 5, d.v)); if (k > 0.04 && !colpo) this.scivola(k, p, d) } }
   }

@@ -38,7 +38,7 @@ export class CaricoRami {
     for (const e of this.extra) { if ((n + 1) * PASSO > b.length) { const c = new Float32Array(b.length * 2); c.set(b); b = c } e.io = n; e.posti = []; this.conStato[n] = e; this.metti(b, n++, e) }
     return [b, n]
   }
-  metti(b, i, e) { const o = i * PASSO, c = e.c, p = c.p, q = c.q, h = e.h; Q.set(q[0], q[1], q[2], q[3]); V.set(0, -h * e.meta, 0).applyQuaternion(Q); M.compose(S.set(p[0] + V.x, p[1] + V.y, p[2] + V.z), Q, V.set(e.largo, h, e.largo)); b.set(M.elements, o); b[o + 16] = e.tipo; b[o + 17] = p[0]; b[o + 18] = p[2]; b.set(e.tinta, o + 19); b[o + 22] = b[o + 23] = 0 }
+  metti(b, i, e) { const o = i * PASSO, c = e.c, p = c.p, q = c.q, h = e.h; Q.set(q[0], q[1], q[2], q[3]); V.set(0, -h * e.meta, 0).applyQuaternion(Q); M.compose(S.set(p[0] + V.x, p[1] + V.y, p[2] + V.z), Q, V.set(e.largo, h, e.largo)); if (e.piatto < 1) { const m = M.elements; m[1] *= e.piatto; m[5] *= e.piatto; m[9] *= e.piatto; m[13] -= (1 - e.piatto) * h * 0.1 } /* schiacciato dai cingoli: src/sotto-cingoli.js */ b.set(M.elements, o); b[o + 16] = e.tipo; b[o + 17] = p[0]; b[o + 18] = p[2]; b.set(e.tinta, o + 19); b[o + 22] = b[o + 23] = 0 }
   /** Si rifanno gli stampi: i posti di prima non valgono più. Torna falso se nessuno ha una scheda. */
   riparti() { for (const s of this.stati.values()) s.posti.length = 0; for (const e of this.extra) e.posti.length = 0; if (!this.stati.size && !this.sporchi) return false; this.sporchi = !!this.stati.size; this.finiti = true; return true }
   /** L'albero i è finito nello stampo s, al posto j. */
@@ -85,11 +85,11 @@ export class CaricoRami {
   }
   /** Qui c'era un alberello e adesso c'è solo il moncone? */
   spezzato(x, z) { return this.stati.size > 0 && !!this.stati.get(this.chiave(Math.fround(x), Math.fround(z)))?.rotto }
-  /** L'albero che sta in (x, z), se è fra i vicini. */
-  trova(x, z, max = 0.6) { const [b, n] = this.B.vicini; for (let i = 0; i < n; i++) { const o = i * PASSO; if (b[o + 16] <= this.TIPI && Math.abs(b[o + 17] - x) < max && Math.abs(b[o + 18] - z) < max) return this.scheda(o) } return null }
+  /** L'albero in piedi in (x, z), se è fra i vicini: i tronchi già caduti non contano, se no si rispezzano da soli all'infinito. */
+  trova(x, z, max = 0.6) { const [b, n] = this.B.vicini; for (let i = 0; i < n; i++) { const o = i * PASSO; if (b[o + 16] <= this.TIPI && !this.conStato[i]?.c && Math.abs(b[o + 17] - x) < max && Math.abs(b[o + 18] - z) < max) return this.scheda(o) } return null }
 
   /** Uno scoppio: gli alberelli vicini si piegano o si spezzano, i grandi si scaricano. */
-  vampata(x, z, raggio, E) { const [b, n] = this.B.vicini; for (let i = 0, k = 0; i < n && k < 8; i++) { const o = i * PASSO; if (b[o + 16] > this.TIPI) continue; const dx = b[o + 17] - x, dz = b[o + 18] - z, d = Math.hypot(dx, dz) || 0.1; if (d > raggio) continue; k++; const s = this.scheda(o), e = E * (1 - d / raggio) ** 2; if (s.h < PIEGHEVOLE) this.alberello(s, e, dx / d, dz / d, Math.sqrt(e / 45)); else this.colpo(s, e, dx / d, dz / d, 4) } }
+  vampata(x, z, raggio, E) { const [b, n] = this.B.vicini; for (let i = 0, k = 0; i < n && k < 8; i++) { const o = i * PASSO; if (b[o + 16] > this.TIPI || this.conStato[i]?.c) continue; const dx = b[o + 17] - x, dz = b[o + 18] - z, d = Math.hypot(dx, dz) || 0.1; if (d > raggio) continue; k++; const s = this.scheda(o), e = E * (1 - d / raggio) ** 2; if (s.h < PIEGHEVOLE) this.alberello(s, e, dx / d, dz / d, Math.sqrt(e / 45)); else this.colpo(s, e, dx / d, dz / d, 4) } }
 
   // ───────── Gli alberelli
   spingi(s, dx, dz, w) { const g = s.a, mx = s.ax * s.w + dx * w, mz = s.az * s.w + dz * w, l = Math.hypot(mx, mz) || 1; if (Math.abs(g) < 0.05) { s.ax = mx / l; s.az = mz / l; s.w = l } else s.w += (s.ax * dx + s.az * dz) * w; s.w = Math.max(-9, Math.min(9, s.w)); this.svegli.add(s) }
@@ -115,7 +115,7 @@ export class CaricoRami {
       if (v > 0.8 && Math.hypot(x - S.x, z - S.z) > 1 + v * 0.05) { const k = S.k++ % 6; U.uScia.value[k].set(x, y + 0.75, z, t); U.uSciaV.value[k].set(w.x, w.y, 0.45 + 0.75 * w.z); S.x = x; S.z = z } } else U.uVa.value.z *= Math.exp(-4 * Math.max(0, dt))
     const [b, n] = this.B.vicini, T = this.TIPI, ora = new Map(), qui = this.attorno ??= []; let quanti = 0
     for (let i = 0; i < n; i++) {
-      const o = i * PASSO, dx = b[o + 17] - x, dz = b[o + 18] - z; if (dx > 5 || dx < -5 || dz > 5 || dz < -5) continue
+      const o = i * PASSO, dx = b[o + 17] - x, dz = b[o + 18] - z; if (dx > 5 || dx < -5 || dz > 5 || dz < -5 || this.conStato[i]?.c) continue
       const tipo = b[o + 16], h = b[o + 5]; if (tipo === T + 4 && dx * dx + dz * dz < 0.3) this.B.schiaccia(x, z, 0.55); if (tipo > T + 1 || b[o + 13] < -9e3) continue
       if (tipo <= T) { const a = qui[quanti] ??= {}; quanti++; a.x = b[o + 17]; a.z = b[o + 18]; a.y = b[o + 13]; a.h = h; a.o = o } // i tronchi a portata, per src/urti.js
       const su = (y + 0.9 - b[o + 13]) / h; if (su > 1.02 || su < -0.5) continue
@@ -129,11 +129,16 @@ export class CaricoRami {
     qui.length = quanti; this.dentro = ora
   }
 
+  /** Un tronco caduto che non c'è più: è andato in pezzi. */
+  togli(e) { const i = this.extra.indexOf(e); if (i < 0) return; this.extra.splice(i, 1); this.svegli.delete(e); for (const [s, j] of e.posti) { const m = this.stampi[s].instanceMatrix; m.array.fill(0, j * 16, j * 16 + 16); m.clearUpdateRanges(); m.needsUpdate = true } e.posti = []; const [b] = this.B.vicini, o = (e.io ?? -1) * PASSO; if (o >= 0 && this.conStato[e.io] === e) { b[o + 17] = b[o + 18] = 1e7; b[o + 13] = -1e4; b[o + 16] = this.TIPI + 5; b.fill(0, o, o + 12); this.conStato[e.io] = undefined } this.B.centro.x = 1e9 }
+  /** Ridisegna un tronco caduto dove sta adesso (lo sposta anche la lama del gatto, carico-lama.js). */
+  riposa(e) { if (e.io !== undefined) { const [b] = this.B.vicini; this.metti(b, e.io, e); for (const [s, j] of e.posti) { const m = this.stampi[s].instanceMatrix; m.array.set(b.subarray(e.io * PASSO, e.io * PASSO + 16), j * 16); m.clearUpdateRanges(); m.needsUpdate = true } } }
+
   passo(t) {
     const dt = Math.min(0.05, Math.max(0, t - this.tPrima)); this.tPrima = t; this.t = t; ARIA_BOSCO.uBotte.value = ARIA_BOSCO.uScosse.value.some((q) => t - q.z < 6 && t >= q.z) ? 1 : 0 /* fermi tutti, il conto non si fa */; if (!dt) return
     if (this.coda.length) for (let i = this.coda.length - 1; i >= 0; i--) if (this.coda[i].quando <= t) { const c = this.coda[i]; this.coda.splice(i, 1); c.f() }
     if (this.svegli.size) for (const e of this.svegli) {
-      if (e.c) { e.c.passo(dt, this.suolo ??= (x, z) => this.B.M.altezza(x, z)); if (e.c.botta > 2) vivo.manda('tonfo', { x: e.c.p[0], z: e.c.p[2], v: e.c.botta, materia: 'legno', massa: 20 }); if (e.io !== undefined) { const [b] = this.B.vicini; this.metti(b, e.io, e); for (const [s, j] of e.posti) { const m = this.stampi[s].instanceMatrix; m.array.set(b.subarray(e.io * PASSO, e.io * PASSO + 16), j * 16); m.clearUpdateRanges(); m.needsUpdate = true } } if (e.c.dorme) this.svegli.delete(e); continue }
+      if (e.c) { e.c.passo(dt, this.suolo ??= (x, z) => this.B.M.altezza(x, z)); if (e.c.botta > 2) vivo.manda('tonfo', { x: e.c.p[0], z: e.c.p[2], v: e.c.botta, materia: 'legno', massa: 20 }); this.riposa(e); if (e.c.dorme) this.svegli.delete(e); continue }
       if (molla(e, dt, 420 / (e.h * e.h) + 14, 2.6)) { this.svegli.delete(e) } this.riscrivi(e)
     }
     for (const s of this.conStato) if (s?.cambiato) { s.cambiato = false; this.riscrivi(s) }

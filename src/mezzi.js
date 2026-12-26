@@ -32,6 +32,7 @@ export class Motoslitta {
     if (this.corpo.levels[0].object.visible) this.trasmissione.passo(dt,v,u.curva ?? 0)
     const l = (this.t * 2.6) % 1; this.blu.material.opacity = l < 0.12 || (l > 0.2 && l < 0.32) ? 1 : 0.08
     if (sp && v > 2) for (let k = 0; k < Math.min(5, v * 0.3); k++) { const q = Math.random(); sp.lancia(u.x - s * 1.5 + c * caso(-0.2, 0.2), y + 0.1, u.z - c * 1.5 - s * caso(-0.2, 0.2), -s * v * 0.35 + caso(-0.8, 0.8), caso(1.2, 3.6), -c * v * 0.35 + caso(-0.8, 0.8), q < 0.6 ? 0.045 : 0.5, q < 0.6 ? 0 : 1) }
+    this.orme?.passa(this, 0, u.x - s * 0.2, u.z - c * 0.2, s, c)
     this.g.visible = true
   }
   togli() { this.trasmissione.togli(); this.scena.remove(this.g) }

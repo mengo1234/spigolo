@@ -21,6 +21,7 @@ const L = 150, fune = 3.62
 function linea(nome, posti, da, a, cabina = false) {
   const passo = cabina ? .9 : posti === 2 ? 2.3 : 1.2
   return {
+    sempre: true, // qui si misura la maglia: tutti i posti pieni (chi sale davvero lo decide chi-sale.js)
     nome, posti, tipo: cabina ? 'cabinovia' : 'seggiovia', L,
     punto: s => [0, s], giro: () => 0, suolo: () => 0, quota: () => fune,
     valle0: [0, 0], monte0: [0, L], nastro: { y: 0, zN: 7.4 },
