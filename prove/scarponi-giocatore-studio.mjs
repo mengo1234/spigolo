@@ -1,5 +1,7 @@
 // CPU=1 node prove/scarponi-giocatore-studio.mjs cartella [ganci occhietti ...]
 // PORTA=5420 CHROME=… node prove/scarponi-giocatore-studio.mjs cartella
+// DISTANZE=1 aggiunge per ogni modello tre viste sulla stessa linea di mira.
+// Gli angoli di campo e le distanze sono riportati nel nome della serie.
 // LIVELLO=0 o 1, SCARPONI=/altra/copia/src/scarponi.js per il prima in CPU.
 import {mkdirSync,writeFileSync,unlinkSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
@@ -21,9 +23,18 @@ const viste={
 }
 for(const id of ['s-cresta','s-laguna','s-brace','s-folletto','s-fuorivia','m-duna','m-gomma','m-notte','m-ghiaccio','m-larice']) {
   viste[id]=[id,[.55,.383,-.414],[0,id.startsWith('s')?.205:.157,.004],32,false]
+  if(process.env.DISTANZE==='1'){
+    // Tre tagli geometrici verificabili nella stessa prospettiva.
+    const centro=viste[id][2], punto=new T.Vector3(...centro)
+    const verso=new T.Vector3(...viste[id][1]).sub(punto).normalize()
+    for(const [d,f,l] of [[.72,32,0],[3,46,1],[9,46,2]]){
+      const camera=punto.clone().addScaledVector(verso,d)
+      viste[id+'-'+d+'m-'+f]=[id,camera.toArray(),centro,f,false,0,l]
+    }
+  }
 }
 const [dir='prove/uscite/scarponi-giocatore',...elenco]=process.argv.slice(2)
-const nomi=elenco.length?elenco:Object.keys(viste)
+const nomi=elenco.length?elenco:Object.keys(viste).filter(n=>process.env.DISTANZE!=='1'||n.includes('m-46')||n.includes('m-32'))
 if(dir==='--elenca'){console.log(nomi.join(' '));process.exit(0)}
 for(const n of nomi) if(!viste[n]) throw Error('Vista sconosciuta '+n)
 const e=process.env, w=+(e.L||960), h=+(e.A||720), livello=+(e.LIVELLO||0)
@@ -31,14 +42,14 @@ mkdirSync(dir,{recursive:true})
 if(e.CPU) {
   const {geometriaScarpone}=await import(e.SCARPONI?pathToFileURL(resolve(e.SCARPONI)):'../src/scarponi.js')
   for(const n of nomi) {
-    const [id,da,a,f,indossato,apri]=viste[n]
-    const g=geometriaScarpone(id,1,livello,indossato).clone()
+    const [id,da,a,f,indossato,apri,l=livello]=viste[n]
+    const g=geometriaScarpone(id,1,l,indossato).clone()
     if(apri&&g.morphAttributes.position) {
       const p=g.attributes.position.array,m=g.morphAttributes.position[0].array
       for(let j=0;j<p.length;j++) p[j]+=apri*m[j]
       g.computeVertexNormals()
     }
-    const c=new T.PerspectiveCamera(f,w/h,.004,5)
+    const c=new T.PerspectiveCamera(f,w/h,.004,12)
     c.position.set(...da);c.lookAt(...a);c.updateMatrixWorld()
     const rgb=proiezione([g],c,w,h),ppm=join(dir,n+'-'+process.pid+'.ppm')
     writeFileSync(ppm,Buffer.concat([Buffer.from('P6\n'+w+' '+h+'\n255\n'),rgb]))
@@ -70,9 +81,9 @@ if(e.CPU) {
       sole.shadow.camera.updateProjectionMatrix()
       sole.shadow.normalBias=.00028
       sole.shadow.bias=-.000045
-      const c=new T.PerspectiveCamera(33,innerWidth/innerHeight,.004,5)
-      window.ripresa=([id,da,a,f,indossato,apri])=>{
-        const g=geometriaScarpone(id,1,livello,indossato)
+      const c=new T.PerspectiveCamera(33,innerWidth/innerHeight,.004,12)
+      window.ripresa=([id,da,a,f,indossato,apri,l=livello])=>{
+        const g=geometriaScarpone(id,1,l,indossato)
         const m=materiaAttrezzi(foglioScarpone(id),{neve:.13,consumo:.62})
         const o=new T.Mesh(g,m)
         o.castShadow=o.receiveShadow=true

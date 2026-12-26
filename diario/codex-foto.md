@@ -6,6 +6,14 @@ Confronti del gioco e dei modelli, preparati durante i lavori di Codex e degli a
 
 ## Atleti e soccorso
 
+### Lo scarpone giallo in pista
+
+WebGL in Ultra. Stesso atleta 6, stesso obiettivo a 1,54 m, azimut di −39°. A sinistra la versione della foto precedente a `beaa8a0`, a destra il ramo di prova a `419984d` con i collegamenti di gusci-pista, giacche-colori e morbidi-pista in memoria. Sulla prima maglia ci sono 83.594 triangoli. La foto mostra una versione in verifica.
+
+[![Ganci, punta e battistrada in pista](../prove/fogli/codex-scarponi-gialli-pista.jpg)](../prove/fogli/codex-scarponi-gialli-pista.jpg)
+
+[Figura vicina e sagoma di riserva ingrandita a 16 m](../prove/fogli/codex-scarponi-in-pista.jpg). La parte bassa forza il modello che subentra quando si esauriscono i posti in alta definizione. Restano evidenti gli spigoli al ginocchio e il riflesso uniforme del guscio.
+
 ### Gli scarponi di chi gioca
 
 Queste foto usano WebGL e i materiali del gioco. Il modello di partenza è a sinistra, il nuovo è a destra. Nel primo riquadro di ogni coppia si vede anche lo scarpone esposto senza pantalone. La ghetta nera appartiene alla tuta e ora compare solo quando lo si indossa.
@@ -15,6 +23,12 @@ Queste foto usano WebGL e i materiali del gioco. Il modello di partenza è a sin
 [![Tomaia, linguetta e occhielli della tavola](../prove/fogli/codex-scarponi-tavola-webgl.jpg)](../prove/fogli/codex-scarponi-tavola-webgl.jpg)
 
 [Regolazione a cavo e apertura](../prove/fogli/codex-scarponi-regolazione-webgl.jpg) · [Dettaglio medio in WebGL](../prove/fogli/codex-scarponi-medio-webgl.jpg)
+
+#### Dieci modelli a tre distanze
+
+[Cinque scarponi da sci](../prove/fogli/codex-scarponi-s-distanze.jpg) · [Cinque scarponi da tavola](../prove/fogli/codex-scarponi-m-distanze.jpg)
+
+Le tre colonne mantengono lo stesso asse di ripresa a 72 cm, 3 m e 9 m. Campo verticale di 32° a sinistra e 46° nelle altre due. Le proiezioni sulla CPU isolano la geometria dei livelli 0, 1 e 2 con luce semplice. Si possono ripetere anche in WebGL con `DISTANZE=1 PORTA=5420 node prove/scarponi-giocatore-studio.mjs`.
 
 #### Controlli geometrici
 
