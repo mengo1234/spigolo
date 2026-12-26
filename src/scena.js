@@ -1,4 +1,5 @@
 // Regia 3D: mondo, sciatori, camera, qualità adattiva.
+import { Guardia } from './guardia.js'
 import { corica, posaCaduta } from './caduta.js'
 import { giraTrick, posaTrick } from './trick.js'
 import * as THREE from 'three'
@@ -41,7 +42,7 @@ export class Scena {
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap
     this.r.toneMapping = THREE.CustomToneMapping; this.r.toneMappingExposure = 0.76
     this.r.debug.checkShaderErrors = import.meta.env.DEV // in produzione non si aspetta il compilatore per leggere errori che non ci sono
-    this.macchina = macchina(this.r.getContext()); this.crono = new Cronometro(this.r.getContext()); this.regola = new Regolatore(); this.lavori = []; this.finitura = new Finitura(this.r); this.qualita = qualita
+    this.macchina = macchina(this.r.getContext()); this.crono = new Cronometro(this.r.getContext()); this.regola = new Regolatore(); this.lavori = []; this.guardia = new Guardia(this.r); this.finitura = new Finitura(this.r); this.qualita = qualita
     this.regola.tacca = scelta.tacca ?? indovina(this.macchina); metti(TACCHE[this.regola.tacca].nome)
     this.s = new THREE.Scene(); this.c = new THREE.PerspectiveCamera(52, 1, 0.2, 6000)
     this.passi = this.nasce(scelta); if (!scelta.adagio) for (const _ of this.passi);
@@ -53,7 +54,7 @@ export class Scena {
     this.modo = 'casa'; this.t = 0; this.scala = 1; this.media = 16
     this.pos = V(); this.mira = V(); this.gradi = 13; this.anima = new Anima(); this.salta = true; this.casa = 210; this.evid = { parte: null, f: 0 }
     this.scegli(scelta.livello ?? 'auto'); yield
-    apriOfficina(); chiCompila((o) => this.compila([o], this.scenaAp ?? this.s))
+    apriOfficina(); chiCompila((o) => this.compila([o], this.scenaAp ?? this.s).then((l) => this.carica(l)))
     addEventListener('resize', () => { this.scala = this.finezza(); this.dimensiona() })
   }
 
@@ -118,7 +119,7 @@ export class Scena {
   /** Le immagini salgono sulla scheda grafica una per volta. */
   async carica(lista) {
     const viste = new Set()
-    for (const o of lista) for (const m of [o.material].flat()) for (const t of [...Object.values(m), ...Object.values(this.r.properties.get(m).uniforms ?? {}).map((u) => u?.value)]) if (t?.isTexture && !t.isRenderTargetTexture && t.image && t.image.complete !== false && !viste.has(t)) { viste.add(t); if (!this.r.properties.get(t).__webglTexture) { this.r.initTexture(t); await respiro() } }
+    for (const o of lista) { for (const m of [o.material].flat()) for (const t of [...Object.values(m), ...Object.values(this.r.properties.get(m).uniforms ?? {}).map((u) => u?.value)]) if (t?.isTexture && !t.isRenderTargetTexture && t.image && t.image.complete !== false && !viste.has(t)) { viste.add(t); if (!this.r.properties.get(t).__webglTexture) { this.r.initTexture(t); await respiro() } }; this.guardia.pronti([o]) }
   }
   /** La copertina: appena ha i suoi pezzi si preparano i programmi di quello che si vede; il resto dopo, senza fretta. */
   async copertina() {
@@ -132,7 +133,7 @@ export class Scena {
     this.vesti(mondo); await respiro(); for (const _ of mondo.accosta(x, z)) await calma(); await mondo.rilievo.pronto; mondo.prepara(x, z); await respiro()
     this.applica(true)
     await this.carica(await this.compila([mondo.scena, this.tu.gruppo], mondo.scena))
-    folla().then((F) => F.muoviti()).then(() => respiro(300)).then(() => this.compila([mondo.scena], mondo.scena, { pausa: 40 })).catch((e) => console.warn('[programmi]', e)) // gli altri sciatori arrivano dopo
+    folla().then((F) => F.muoviti()).then(() => respiro(300)).then(() => this.compila([mondo.scena], mondo.scena, { pausa: 40 })).then((l) => this.carica(l)).catch((e) => console.warn('[programmi]', e)) // gli altri sciatori arrivano dopo
   }
   vesti(mondo) {
     if (this.scenaAp === mondo.scena) return
@@ -332,7 +333,8 @@ export class Scena {
     const libero = this.modo === 'libero', r = this.r, ora = performance.now()
     const ms = ora - (this.oraPrima ?? ora - 16); this.oraPrima = ora; if (ms < 400) this.media = this.media * 0.96 + ms * 0.04
     // La fluidità viene prima, e prima ancora il corpo, che deve comandare senza ritardo: qui si decide se scendere o salire. Si fa prima di disegnare, perché cambiando misura il quadro si svuota.
-    if (!this.bloccaQualita) {
+    const calmo = this.modo !== 'casa' && this.guardia.libera && !document.body.classList.contains('sipario') // mentre si preparano pezzi nuovi i tempi non fanno testo: prima si scendeva di qualità per niente
+    if (!this.bloccaQualita && calmo) {
       const R = this.regola, prima = R.tacca
       if (R.passo(ms, { gpu: this.crono.leggi(), corpo: this.corpoMs ?? 0, sali: libero || this.modo === 'sci' }) !== prima) this.applica(false)
       if (this.scelta === 'auto' && R.sicura !== this.ultimaSicura) { this.ultimaSicura = R.sicura; this.suTacca?.(R.sicura) }
@@ -340,7 +342,8 @@ export class Scena {
     this.lavori.shift()?.()
     if (!this.bloccaQualita) this.crono.via()
     r.info.autoReset = false; r.info.reset()
-    this.ritrae()
+    const G = this.guardia; G.ora = libero ? this.scenaAp : this.s; G.viva = this.modo !== 'casa' && !G.spenta
+    this.ritrae(); G.viva = false; G.passo(document.body.classList.contains('sipario') ? 6 : 1)
     this.sopra?.(this.r, dt) // lo zaino aperto si disegna sopra il gioco: src/sacca.js
     this.dopo?.() // la dissolvenza della salita copia il fotogramma appena disegnato
     this.crono.stop()

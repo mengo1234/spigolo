@@ -146,7 +146,7 @@ export class Regolatore {
     if (this.prova && this.stabile > 8) { this.attesa.delete(this.prova.a); this.prova = null } // la salita ha retto
     // ───── salire: solo con agio vero e continuo
     const g = this.gpu.length > 5 ? mediana(this.gpu) : 0, lunghi = Q.filter((v) => v > B * 1.5).length
-    const comodo = sali && m < B * 1.08 && lunghi <= 2 && (!g || g < B * 0.5) && (!corpo || corpo < Math.max(this.corpoBase * 1.15, this.corpoBase + 2.5))
+    const comodo = sali && m < B * 1.08 && lunghi <= 2 && (!g || g < B * 0.65) && (!corpo || corpo < Math.max(this.corpoBase * 1.15, this.corpoBase + 2.5))
     this.agio = comodo ? this.agio + dt : Math.max(0, this.agio - dt * 3)
     const su = this.tacca + 1, chiusa = this.attesa.get(su)
     if (su <= this.max && this.t > this.riposo && !(chiusa?.fino > this.t) && this.agio > (g && g < B * 0.3 ? 5 : 10)) { this.sposta(su); this.prova = { a: su } }
