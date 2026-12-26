@@ -35,6 +35,7 @@ export class Giochi {
       && sorprese.rampe.every((r) => { const dx = x - r.x, dz = z - r.z, u = dx * r.tx + dz * r.tz, l = Math.abs(dx * r.tz - dz * r.tx); return l > 8 || u < -48 || u > 40 }) && !M.urto(x, z)
     const pendenza = (x, z, tx, tz) => (altezza(x - tx * 6, z - tz * 6) - altezza(x + tx * 6, z + tz * 6)) / 12, lunghi = percorsi.filter((q) => q.lunga > 260 && q.w > 11)
     const piane = posti({ percorsi: lunghi, pendenza, buono, quanti: 24, ogni: 430, primo: 150, lontane: 190, seme: 1, pendii: [0.07, 0.27] })
+    for (const g of gare.lista) M.gobbe?.spiana(g.a[0], g.a[1], 9); for (const q of piane) M.gobbe?.spiana(q.x, q.z, 4.5); for (const r of sorprese.rampe) M.gobbe?.spiana(r.x, r.z, 12) // qui la neve resta piana
     this.pedane = new Pedane({ scena, altezza, posti: piane })
     const file = posti({ percorsi: lunghi, pendenza, buono: (x, z, tx, tz) => buono(x, z, tx, tz) && da(piane, x, z, 34), quanti: 40, ogni: 300, primo: 70, lontane: 130, scarto: 0.35, seme: 5, pendii: [0.02, 0.36] })
     this.cubi = new Cubi({ scena, altezza, posti: file, polvere: this.nevischio, gente: () => this.bersagli(gente.lista), sorprese, urto: (x, z) => M.urto(x, z), mondo: M }); this.cubi.pista = (x, z) => { const q = M.piste.vicina(x, z, dove); return q.margine > -12 ? q : null }

@@ -95,15 +95,15 @@ export class Granate {
       for (let k = 0; k < 26; k++) { const a = Math.random() * 6.283, u = caso(0, 1), r = caso(2, 9) * (1 - u * 0.6); F.lancia(FUOCO, x + Math.cos(a) * 0.3, y + 0.4 + u * 0.5, z + Math.sin(a) * 0.3, Math.cos(a) * r, 1 + u * 9, Math.sin(a) * r, caso(0.7, 1.5), caso(0.28, 0.62), 1, 0.52, 0.13) }
       for (let k = 0; k < 30; k++) { const a = Math.random() * 6.283, r = caso(0.3, 3), g = caso(0.13, 0.36), h = caso(0, 1); F.lancia(FUMO, x + Math.cos(a) * 0.8, y + 0.6 + h * 1.8, z + Math.sin(a) * 0.8, Math.cos(a) * r, caso(2, 6), Math.sin(a) * r, caso(0.8, 1.7), caso(2, 4.4), g * 1.04, g, g * 0.98, caso(0.12, 0.4)) }
       for (let k = 0; k < 44; k++) { const a = Math.random() * 6.283, r = caso(3, 15); F.lancia(SCINTILLA, x, y + 0.3, z, Math.cos(a) * r, caso(2, 11), Math.sin(a) * r, caso(0.07, 0.15), caso(0.4, 1.1), 1, 0.6, 0.2) }
-      this.cratere(x, z, 1.9)
+      if (!this.senzaSegno) this.cratere(x, z, 1.9) // chi brucia lascia il suo segno: src/incendio.js
     }
     d.scossa = Math.min(1.6, (d.scossa ?? 0) + (neve ? 0.4 : 1.6) / (1 + dist / 9)); if (!neve && dist < 16) this.suoni.ovatta(1 - dist / 16)
     // la spinta: più vicino, più forte; chi ha un muro in mezzo la sente meno
     const colpisci = (tipo, o, px, py, pz) => { const ax = px - x, az2 = pz - z, l = Math.hypot(ax, az2), k = 1 - l / R0; if (k <= 0 || Math.abs(py - y) > 5) return; const f = (neve ? 3.4 : 8.5) * (0.35 + 0.65 * k), ux = ax / (l || 1), uz = az2 / (l || 1); az.travolto(S, tipo, o, { x: px, y: py + 0.9, z: pz, vx: ux * f, vy: (neve ? 1.6 : 4.6) * k + 1, vz: uz * f, come: neve ? 'palla' : 'botto', forza: 0.5 + k, k }) }
-    for (const q of az.armi.bersagli(S, az.carabinieri?.lista)) if (!q.vietato && q.tipo !== 'cubo') colpisci(q.tipo, q.o, q.x, q.y, q.z); else if (q.tipo === 'cubo' && Math.hypot(q.x - x, q.z - z) < R0 * 0.6) az.armi.rompi('cubo', q.o, V(q.x - x, 0, q.z - z).normalize())
+    for (const q of az.armi?.bersagli(S, az.carabinieri?.lista) ?? []) if (!q.vietato && q.tipo !== 'cubo') colpisci(q.tipo, q.o, q.x, q.y, q.z); else if (q.tipo === 'cubo' && Math.hypot(q.x - x, q.z - z) < R0 * 0.6) az.armi.rompi('cubo', q.o, V(q.x - x, 0, q.z - z).normalize())
     for (const p of this.M.persone?.vicine?.(x, z, R0, []) ?? []) colpisci('festa', p, p.x, p.y, p.z); for (const p of [...bestie(this.M, x, z, R0)]) colpisci('animale', p.rif, p.x, p.petto - 0.9, p.z)
     for (const q of this.M.segni?.qui ?? []) { const l = Math.hypot(q.x - x, q.z - z); if (l < R0 * 1.2 && !q.via) { const f = 26 * (1 - l / R0 / 1.3) / Math.max(l, 0.2); colpetto(q.colpo ??= palo(), (q.x - x) * f, (q.z - z) * f); this.M.segni.piegate.add(q) } }
-    az.armi.scrollaRami({ x, z }, scena, neve ? 0.4 : 1.6); this.M.boschi?.carico.vampata?.(x, z, neve ? 3 : 9, neve ? 900 : 9000); this.M.urti?.scoppio(x, z, R0, neve ? 4 : 17); this.M.persone?.sfuse?.scoppio(x, y, z, R0, neve ? 4 : 13)
+    az.armi?.scrollaRami({ x, z }, scena, neve ? 0.4 : 1.6); this.M.boschi?.carico.vampata?.(x, z, neve ? 3 : 9, neve ? 900 : 9000); this.M.urti?.scoppio(x, z, R0, neve ? 4 : 17); this.M.persone?.sfuse?.scoppio(x, y, z, R0, neve ? 4 : 13)
     if (dist < R0 * 0.75 && !d.caduta) { d.immune = 0; const era = d.v; if (cadi(d, neve ? 'valanga' : 'botto', (d.x - x) * Math.cos(d.rotta) + (d.z - z) * Math.sin(d.rotta) > 0 ? 1 : -1)) { d.v = Math.max(era, 7); if (!neve) az.ferito?.(S, 0.3 * (1 - dist / R0), x, z) } }
     vivo.manda('botto', { x, y, z, r: R0, forza: neve ? 0.4 : 1, tipo: id }); vivo.manda('paura', { x, z, r: neve ? 18 : 130, perche: 'botto' }); if (!neve) vivo.manda('reato', { tipo: 'sparo', x, z, gravita: 2 })
     this.stacca(x, y, z, neve ? 0.25 : 1)
