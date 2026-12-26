@@ -9,8 +9,8 @@ import * as THREE from 'three'
 import { COSA, taglio, unite } from './attrezzi-forme.js'
 import { SCI, TAVOLE, foglioAttrezzo, formaSci, formaTavola } from './attrezzi-grafiche.js'
 import { materiaAttrezzi } from './attrezzi-materia.js'
-import { attaccoTavola, geometriaAttrezzo, geometriaBastone } from './attacchi.js'
-import { DA_SCI, DA_TAVOLA, geometriaScarpone } from './scarponi.js'
+import { SOTTOPIEDE, attaccoTavola, geometriaAttrezzo, geometriaBastone } from './attacchi.js'
+import { SUOLA_SCI, DA_SCI, DA_TAVOLA, geometriaScarpone } from './scarponi.js'
 
 export const DISEGNI = { sci: Object.keys(SCI), tavole: Object.keys(TAVOLE), scarponi: Object.keys(DA_SCI), morbidi: Object.keys(DA_TAVOLA) }
 // i disegni girano: vicini di fila (n, n+1) e altri sciatori (che contano di cinque in cinque) li hanno sempre diversi
@@ -77,15 +77,24 @@ const blocco = (z0, z1, w0, w1, y0, h0, h1, stringe = 0.8) => {
   return [f(4, 5, 6, 7), f(0, 4, 7, 3), f(1, 2, 6, 5), f(3, 7, 6, 2), f(0, 1, 5, 4)]
 }
 /** L'attacco da sci: puntale, talloniera con la leva, piastra. Il piede è lungo da −0,16 a 0,16 e la sua suola sta a `alto`. Colore 1 o 2. */
-export function attacco(F, fine, alto = 0.05) {
+export function attacco(F, fine, alto = 0.05, calzato = false) {
   const y = F.alto, w = F.larghi[1] / 2, o = [], di = (q, c) => q.forEach((f) => o.push([f, COSA.plastica, null, c]))
   if (fine > 1) return o
-  di(blocco(0.12, 0.262, w * 0.86, w * 0.5, y, alto + 0.022, alto - 0.012), 1); di(blocco(-0.265, -0.145, w * 0.5, w * 0.86, y, alto - 0.014, alto + 0.034), 1)
-  if (!fine) { di(blocco(-0.14, 0.12, w * 0.7, w * 0.7, y, alto, alto, 0.9), 1); di(blocco(-0.31, -0.235, w * 0.36, w * 0.4, alto - 0.012, alto + 0.002, alto + 0.03, 0.9), 2); di(blocco(0.2, 0.25, w * 0.34, w * 0.26, alto - 0.004, alto + 0.012, alto, 0.9), 2); for (const s of [1, -1]) di(blocco(-0.2, -0.1, 0.006, 0.006, y - 0.002, y + 0.012, y + 0.008).map((f) => f.map(([a, b, c]) => [a + s * (w + 0.006), b, c])), 2) }
+  const punta = calzato ? 0.163 : 0.12, tacco = calzato ? -0.164 : -0.145
+  di(blocco(punta, 0.262, w * 0.86, w * 0.5, y, alto + 0.022, alto - 0.012), 1); di(blocco(-0.265, tacco, w * 0.5, w * 0.86, y, alto - 0.014, alto + 0.034), 1)
+  if (!fine) { di(blocco(calzato ? tacco : -0.14, punta, w * 0.7, w * 0.7, y, alto, alto, 0.9), 1); di(blocco(-0.31, -0.235, w * 0.36, w * 0.4, alto - 0.012, alto + 0.002, alto + 0.03, 0.9), 2); di(blocco(0.2, 0.25, w * 0.34, w * 0.26, alto - 0.004, alto + 0.012, alto, 0.9), 2); for (const s of [1, -1]) di(blocco(-0.2, -0.1, 0.006, 0.006, y - 0.002, y + 0.012, y + 0.008).map((f) => f.map(([a, b, c]) => [a + s * (w + 0.006), b, c])), 2) }
   return o
 }
 /** Quanto è girato e dove sta ogni piede sulla tavola (metà passo). */
 export const PIEDI_TAVOLA = 0.27
+export const angoloPiede = (lato) => Math.PI / 2 - lato * 0.2
+/** Altezza effettiva del battistrada rigido della gente. I tamponi della tavola
+ * stanno 2 mm sotto il riferimento dello scarpone morbido di attacchi.js,
+ * la gomma sotto la punta dell'attacco da salita è ribassata di 1,5 mm. */
+export function pianoSuola(id) {
+  if (eTavola(id)) return formaTavola(id).alto * 1.03 + SOTTOPIEDE - 0.002
+  return SUOLA_SCI - (formaSci(id).attacco === 'alpinismo' ? 0.0015 : 0)
+}
 /** L'attacco da tavola leggero: base sotto la suola (che sta a `alto`), spoiler, cavigliera e puntale. */
 export function attaccoMorbido(F, fine, z, gira, alto = F.alto + 0.018, chiuso = false) {
   if (fine > 1) return []; const c = Math.cos(gira), s = Math.sin(gira), y = F.alto, o = [], di = (q, k) => q.forEach((f) => o.push([f.map(([a, b, d]) => [a * c + d * s, b, z - a * s + d * c]), COSA.plastica, null, k]))
@@ -123,11 +132,14 @@ function piena(id, livello, colori) {
 }
 const LIVELLI = { compatto: -2, vicino: -1, medio: 0, lontano: 1, puntino: 2 }
 /** La geometria di uno sci solo o di una tavola, punta verso +z. livello: 'vicino' (tutti i particolari), 'compatto' (stesso stampo alleggerito), 'medio' (circa 230 triangoli), 'lontano', 'puntino'. Non si modifica: è in comune. */
-export function geometriaGente(id, livello = 'medio', colori = {}) {
-  const t = eTavola(id), D = (t ? TAVOLE : SCI)[id] ?? SCI.cresta, K = { fianco: D.fianco, c1: D.c1, c2: D.c2, ...colori }, k = `${id},${livello},${K.fianco},${K.c1},${K.c2}`; if (FATTE.has(k)) return FATTE.get(k)
+export function geometriaGente(id, livello = 'medio', colori = {}, calzato = false) {
+  // Gli attrezzi portati conservano l'assetto da trasporto. Quando sono ai piedi,
+  // spoiler alzato e attacchi aperti verso le punte anche cambiando distanza.
+  const indosso = calzato && (eTavola(id) || livello === 'medio')
+  const t = eTavola(id), D = (t ? TAVOLE : SCI)[id] ?? SCI.cresta, K = { fianco: D.fianco, c1: D.c1, c2: D.c2, ...colori }, k = `${id},${livello},${K.fianco},${K.c1},${K.c2},${+indosso}`; if (FATTE.has(k)) return FATTE.get(k)
   const F = t ? formaTavola(id) : formaSci(id), l = LIVELLI[livello] ?? 0
-  let g; if (l < 0) { g = piena(id, -l, K); if (t) g = unite([pulita(g), ...[1, -1].map((s) => { const a = attaccoTavola(s, -l, K.c1, K.c2); a.morphAttributes = {}; return pulita(a.rotateY(-Math.PI / 2 + s * 0.2).translate(0, F.alto * 1.03, s * PIEDI_TAVOLA)) })]) }
-  else g = cuci([...facce(F, l, t), ...(t ? [1, -1].flatMap((s) => attaccoMorbido(F, l, s * PIEDI_TAVOLA, Math.PI / 2 - s * 0.2, undefined, true)) : attacco(F, l))], id, K)
+  let g; if (l < 0) { g = piena(id, -l, K); if (t) g = unite([pulita(g), ...[1, -1].map((s) => { const a = attaccoTavola(s, -l, K.c1, K.c2); a.morphAttributes = {}; return pulita(a.rotateY(indosso ? angoloPiede(s) - Math.PI : -Math.PI / 2 + s * 0.2).translate(0, F.alto * 1.03, s * PIEDI_TAVOLA)) })]) }
+  else g = cuci([...facce(F, l, t), ...(t ? [1, -1].flatMap((s) => attaccoMorbido(F, l, s * PIEDI_TAVOLA, angoloPiede(s), indosso ? pianoSuola(id) : undefined, !indosso)) : attacco(F, l, indosso ? pianoSuola(id) : undefined, indosso))], id, K)
   g.computeBoundingSphere(); FATTE.set(k, g); return g
 }
 /** Solo gli attributi che servono, con l'indice. */

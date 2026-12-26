@@ -4,7 +4,7 @@ import { Matrix4, Ray, Triangle, Vector3 } from 'three'
 import { sciatore } from './figurante-pista.mjs'
 import { Cervello } from '../src/cervello.js'
 import { INDICE } from '../src/persone-corpo.js'
-import { geometriaGente, sceltaGente } from '../src/attrezzi-gente.js'
+import { geometriaGente, sceltaGente, pianoSuola } from '../src/attrezzi-gente.js'
 import { gestoInPista } from '../src/gesti-pista.js'
 
 const c = new Cervello(null, null)
@@ -38,7 +38,7 @@ function esegui(i, fps, tipo, nome, salto, tavola = false, curva = 0) {
   const { o, n, vai } = sciatore(i, 2, tavola, tipo)
   const dt = 1 / fps, pesi = n.maglie[0].morphTargetInfluences
   n.vc = 9; n.tipo = salto ? 'giocoliere' : 'esperto'; n.curva = curva
-  const forma = sceltaGente(i).sci
+  const forma = sceltaGente(i * 5 + 2).sci
   const g = nome === 'afferra' && !tavola ? geometriaGente(forma, 'vicino') : null
   let bordo = 1, presa = 0, campioni = 0, neve = Infinity, scarpa = 0, dx = 0, altezza = 0, localita = 0
   let punta = 0, ritorno = 0, massima = 0
@@ -71,7 +71,7 @@ function esegui(i, fps, tipo, nome, salto, tavola = false, curva = 0) {
     for (let j = 0; j < 2; j++) {
       const lato = j ? 'R_' : 'L_', asta = o.aste.m[j], sci = o.sci.m[j]
       P.punto(a, INDICE[lato + 'Foot'], 0, 0, 0)
-      b.set(0, P.L.caviglia * P.scala + .006, -.03).applyMatrix4(sci)
+      b.set(0, P.L.caviglia * P.scala + pianoSuola(forma), -.03).applyMatrix4(sci)
       scarpa = Math.max(scarpa, a.distanceTo(b))
       P.punto(a, INDICE[lato + 'Hand'], 0, 0, 0)
       P.punto(b, INDICE[lato + 'Finger2'], 0, 0, 0)

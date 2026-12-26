@@ -16,7 +16,8 @@ import { misuraCapo, misuraSchiena, livelloDi } from './persone.js'
 import { zainoGente } from './persone-cose.js'
 import { qualita } from './qualita.js'
 import { sarto as F } from './folla.js'
-import { PIEDI_TAVOLA, geometriaGente, materiaGente, sceltaGente } from './attrezzi-gente.js'
+import { PIEDE } from './scarpe-gente.js'
+import { PIEDI_TAVOLA, angoloPiede, pianoSuola, geometriaGente, materiaGente, sceltaGente } from './attrezzi-gente.js'
 import { geometriaBastone } from './attacchi.js'
 import { casco, occhiali } from './caschi.js'
 import { cappello } from './berretti.js'
@@ -33,7 +34,7 @@ export const QUALITA_PISTA = {
   alta: { quanti: 4, tieni: 6, entra: 18, fine: 5, caschi: [1, 2], ms: 2 },
   ultra: { quanti: 9, tieni: 14, entra: 40, fine: 14, caschi: [0, 1], ms: 4 },
 }
-const N = 83, LIV = 215 * 4, AVANTI = 0.03, SOPRA = 0.036, CARNAGIONE = [0xc9a08c, 0xc9a08c, 0xb98a72, 0xc7a797, 0xa9775a, 0x8a5d42, 0xbf9079, 0x6b4531]
+const N = 83, LIV = 215 * 4, AVANTI = 0.03, CARNAGIONE = [0xc9a08c, 0xc9a08c, 0xb98a72, 0xc7a797, 0xa9775a, 0x8a5d42, 0xbf9079, 0x6b4531]
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q_ = () => new THREE.Quaternion(), Y = V(0, 1, 0), MEZZO = Q_().setFromAxisAngle(Y, Math.PI), M4 = new THREE.Matrix4(), UNO = V(1, 1, 1), respiro = () => new Promise((r) => setTimeout(r, 0))
 
 // ───────── Le mosse come numeri
@@ -46,11 +47,15 @@ function punti(mossa, prima, k) {
     v(9 + i * 3, J.mani[i]); v(15 + i * 3, J.gomiti[i]); v(21 + i * 3, J.ginocchia[i]); v(27 + i * 3, J.piedi[i].p); r(33 + i * 4, J.piedi[i].q); v(45 + i * 3, S[i].p); r(51 + i * 4, S[i].q)
     const b = B[i]; v(59 + i * 3, b?.p ?? J.mani[i]); d(65 + i * 3, b ? b.d.clone().normalize() : V(0, -1, 0)); o[74 + i] = b && b.p.distanceTo(J.mani[i]) < 0.12 ? 1 : 0
   }
-  if (J.tavola) { // le punte dei piedi stanno sempre dalla stessa parte, e ogni piede sta nel suo attacco (folla.js li mette accanto)
+  if (J.tavola) { // la tavola guarda sempre le punte dei piedi col proprio asse +x
     const T = J.tavola.q.clone(), punte = V(0, 0, 1).applyQuaternion(J.piedi[0].q).add(V(0, 0, 1).applyQuaternion(J.piedi[1].q)); if (punte.dot(V(1, 0, 0).applyQuaternion(T)) < 0) T.multiply(MEZZO); v(76, J.tavola.p); r(79, T)
-    const da = J.piedi[0].p.clone().sub(J.piedi[1].p).dot(V(0, 0, 1).applyQuaternion(T)) < 0 ? 0 : 1
-    for (let i = 0; i < 2; i++) { const n = i ? 1 - da : da; v(27 + i * 3, V(-0.05, F.SUOLA + SOPRA - 0.022, n ? PIEDI_TAVOLA : -PIEDI_TAVOLA).applyQuaternion(T).add(J.tavola.p)); r(33 + i * 4, T.clone().multiply(Q_().setFromAxisAngle(Y, Math.PI / 2 + (n ? -0.2 : 0.2)))) }
-  } else o[82] = 1
+  } else {
+    // Con gli sci le prime due celle della tavola sono libere. Una rotazione
+    // indipendente segnala lo sgancio di cadutaSci. Il solo rialzo della
+    // soletta per non bucare la neve non è uno sgancio.
+    for (let i = 0; i < 2; i++) o[76 + i] = J.piedi[i].q.angleTo(S[i].q) > .00001 ? 1 : 0
+    o[82] = 1
+  }
   if (prima) for (const i of QUATERNI) { let s = 0; for (let j = 0; j < 4; j++) s += o[i + j] * prima[i + j]; if (s < 0) for (let j = 0; j < 4; j++) o[i + j] *= -1 }
   return o
 }
@@ -61,18 +66,39 @@ function mosse(tavola, ferma, k) { const c = `${+tavola}${+ferma}${k}`; let L = 
 // ───────── L'attrezzatura: gli stessi sci, bastoni e tavole di chi gioca (attrezzi-gente.js), ognuno col suo disegno; due copie per persona, una chiamata
 const ASTE = new Map(), asta = (id, l) => { const k = `${id}${l}`; if (!ASTE.has(k)) ASTE.set(k, geometriaBastone(id, l)); return ASTE.get(k) }
 /** Quelli che la persona ha già ai piedi da lontano: [forma fine, forma leggera] di sci (o tavola) e bastoni. */
-function attrezzi(i, C) { const A = sceltaGente(i * 5 + 2, C.bimbo), id = C.tavola ? A.tavola : A.sci; return { assi: ['vicino', 'medio'].map((l) => geometriaGente(id, l)), aste: C.tavola ? null : [0, 2].map((l) => asta(id, l)) } }
+function modello(i, C) { const A = sceltaGente(i * 5 + 2, C.bimbo); return C.tavola ? A.tavola : A.sci }
+function attrezzi(i, C) { const id = modello(i, C); return { assi: ['vicino', 'medio'].map((l) => geometriaGente(id, l, {}, true)), aste: C.tavola ? null : [0, 2].map((l) => asta(id, l)) } }
 
 // ───────── Come si veste
 const hex = (P, parte, k = 0) => F.tinta(P, F.PARTE[parte] * 64 + k).getHex(), css = (n) => `#${n.toString(16).padStart(6, '0')}`
+/** Sullo sci il puntale deve prendere anche la suola più corta. Si adatta
+ * soltanto la lunghezza, seguendo l'asse del piede. Il raccordo termina sotto
+ * il gambale, così restano al loro posto anche ganci, fibbie e pantaloni. */
+export function scarponiPista(forma, scala, k, tavola) {
+  const capo = { n: 'scarponi', posto: K.POSTO.scarponi, disegno: K.DISEGNO.scarpone }
+  if (tavola) return capo
+  const taglia = scala / k, fattore = THREE.MathUtils.clamp(taglia, .96, 1.01) / taglia - 1
+  if (fattore === 0) return capo
+  const si = Math.sin(PIEDE.gira), co = Math.cos(PIEDE.gira)
+  capo.foggia = (p) => {
+    K.deforma(p, forma)
+    if (p[1] >= .12) return
+    const l = p[0] < 0 ? -1 : 1, w = (l * p[0] - PIEDE.x) * si + (p[2] - PIEDE.z) * co
+    const d = w * fattore * (1 - THREE.MathUtils.smoothstep(p[1], .026, .12))
+    p[0] += l * si * d; p[2] += co * d
+  }
+  return capo
+}
+
 function abito(n, P, C) {
   const s = vesti(C.bimbo ? (n.i % 2 ? 'bambina' : 'bambino') : C.donna ? 'sciatrice' : 'sciatore', n.i * 7 + 3, { cappello: true, casco: true }), S = K.POSTO, D = K.DISEGNO, chioma = C.capelli ?? (C.berretto && !C.donna ? 'corti' : null), piuma = C.piuma
-  s.capi = [...s.capi.filter((c) => c.n.startsWith('testa') || BARBE.includes(c.n)), { n: piuma ? 'piumino' : 'giacca', posto: S.sopra, disegno: piuma ? D.trapunta : D.liscio }, { n: 'calzoni', posto: S.gambe, disegno: D.liscio, stringi: [0.82, 0.87, -0.026], cima: 0.95 }, { n: 'guanti', posto: S.guanti, disegno: D.liscio }, { n: 'scarponi', posto: S.scarponi, disegno: D.scarpone }]
+  s.scala *= C.bimbo ? 1 : 0.96
+  s.capi = [...s.capi.filter((c) => c.n.startsWith('testa') || BARBE.includes(c.n)), { n: piuma ? 'piumino' : 'giacca', posto: S.sopra, disegno: piuma ? D.trapunta : D.liscio }, { n: 'calzoni', posto: S.gambe, disegno: D.liscio, stringi: [0.82, 0.87, -0.026], cima: 0.95 }, { n: 'guanti', posto: S.guanti, disegno: D.liscio }, scarponiPista(s.forma, s.scala, C.bimbo ? .73 : 1, C.tavola)]
   if (chioma) s.capi.push({ n: chioma, posto: S.capelli, disegno: D.ciocche, testa: 'tu', seme: n.i % 6, lana: C.berretto ? 'berretto' : 'casco', ...(chioma === 'coda' && { cala: 1 }) })
   if (!C.zaino && !C.capelli && n.i % 3 !== 1) s.capi.push({ n: 'cappuccio', posto: S.cappuccio, disegno: piuma ? D.trapunta : D.liscio })
   const t = (p, l, r) => l.forEach((h, k) => s.tinte.push([p + k, h, r])), A = hex(P, 'busto', 4), B = hex(P, 'busto', 10), c = hex(P, 'busto', 8), g = hex(P, 'gamba', 4), q = hex(P, 'guanto'), z = hex(P, 'scarpa'), pelo = hex(P, 'capelli')
   t(S.sopra, [A, B, c, c], 0.62); t(S.cappuccio, [A, B, B], 0.66); t(S.gambe, [g, g, hex(P, 'gamba', 3), g], 0.7); t(S.guanti, [q, hex(P, 'guanto', 1), q], 0.7); t(S.scarponi, [z, 0x17191d, hex(P, 'busto', 4), 0x121315], C.tavola ? 0.72 : 0.38); t(S.capelli, [pelo, pelo, pelo, pelo, pelo], 0.5); t(S.barba, [pelo, pelo, pelo, pelo, pelo], 0.7)
-  s.scala *= C.bimbo ? 1 : 0.96; s.tinte.push([S.pelle, CARNAGIONE[Math.max(0, F.PELLI.indexOf(P.pelle))], 0.7]); return s
+  s.tinte.push([S.pelle, CARNAGIONE[Math.max(0, F.PELLI.indexOf(P.pelle))], 0.7]); return s
 }
 /** Casco (o berretto) e occhiali, girati come vuole l'osso della testa. */
 function testa(P, C, fine) {
@@ -116,7 +142,37 @@ function zaino(P, C, fine) { const z = F.ZAINI[(P.posa * 5 + P.corpo * 3 + P.fan
 
 // ───────── I corpi
 const su = V(), fr = V(), sx = V(), ab = V(), a = V(), b = V(), c = V(), t = V(), qT = Q_(), qB = Q_(), qP = Q_(), q = Q_(), q2 = Q_(), base = (o, x, y, z) => o.setFromRotationMatrix(M4.makeBasis(x, y, z))
-const SPL = Q_().setFromAxisAngle(Y, -0.28), SPR = Q_().setFromAxisAngle(Y, 0.28)
+const SPL = Q_().setFromAxisAngle(Y, -PIEDE.gira), SPR = Q_().setFromAxisAngle(Y, PIEDE.gira)
+const APERTURA = [-1, 1].map(s => Q_().setFromAxisAngle(Y, angoloPiede(s)))
+
+/** Appoggia la suola dopo la fusione delle mosse. Interpolare i piedi a parte
+ * farebbe percorrere ai talloni la corda invece dell'arco descritto dalla tavola.
+ * I due attacchi restano a ±27 cm anche sulla tavola corta, gli sci scalano con o.k. */
+function appoggi(o, n) {
+  const { X, P, cav, qp, k } = o
+  const quota = o.quotaSuola ??= pianoSuola(modello(n.i, o.C))
+  const h = P.L.caviglia * P.scala + quota * (o.tavola ? 1 : k)
+  if (o.tavola) q.fromArray(X, 79).normalize()
+  for (let i = 0; i < 2; i++) {
+    const p = cav[i], r = qp[i]
+    if (o.tavola) {
+      // Con le punte verso +x la sinistra è sempre a -z, anche in switch.
+      r.copy(q).multiply(APERTURA[i])
+      p.set(0, 0, (i ? 1 : -1) * PIEDI_TAVOLA).applyQuaternion(q).add(b.fromArray(X, 76))
+      p.add(b.set(0, h, -AVANTI * P.scala).applyQuaternion(r))
+    } else {
+      r.fromArray(X, 51 + i * 4).normalize()
+      p.set(0, h, 0).applyQuaternion(r).add(b.fromArray(X, 45 + i * 3))
+      if (n.giu && X[76 + i] > 0) {
+        // Si libera soltanto lo scarpone dello sci che sta volando via.
+        r.fromArray(X, 33 + i * 4).normalize()
+        b.set(0, h - F.SUOLA * k, 0).applyQuaternion(r).add(c.fromArray(X, 27 + i * 3))
+        p.lerp(b, X[76 + i])
+      }
+    }
+    p.divideScalar(P.scala)
+  }
+}
 /** Fissa come sta un osso nel mondo della persona; i figli si rifanno con avanti(). */
 const fissa = (P, i, w) => { const p = K.PADRE[i], R = P.R; if (p >= 0) q2.set(-R[p * 4], -R[p * 4 + 1], -R[p * 4 + 2], R[p * 4 + 3]).multiply(w); else q2.copy(w); q2.toArray(P.q, i * 4); w.toArray(R, i * 4) }
 
@@ -188,8 +244,8 @@ export class CorpiPista {
     P.azzera(); su.fromArray(X, 3).normalize(); fr.fromArray(X, 6); fr.addScaledVector(su, -fr.dot(su)).normalize(); sx.crossVectors(su, fr); base(qT, sx, su, fr); ab.fromArray(X, 71); ab.addScaledVector(su, -ab.dot(su)).normalize(); base(qB, ab, su, a.crossVectors(ab, su)); qP.copy(qB).slerp(qT, 0.3)
     P.avanti(); fissa(P, I.Pelvis, qP); fissa(P, I.Spine, q.copy(qP).slerp(qT, 0.25)); fissa(P, I.Spine1, q.copy(qP).slerp(qT, 0.65)); fissa(P, I.Spine2, qT); q.fromArray(X, 41).normalize(); fissa(P, I.Neck, qB.copy(qT).slerp(q, 0.5)); fissa(P, I.Head, q); P.avanti()
     // il bacino va dove dice la mossa, ma scende se le gambe non arrivano ai piedi
-    const h = P.L.caviglia + (o.C.tavola ? 0.05 : 0.036) / k, aS = I.L_Thigh * 3, aD = I.R_Thigh * 3, lg = (P.L.coscia + P.L.stinco) * 0.995, { cav, qp } = o, terra = (X[28] + X[31]) / 2, corte = Math.min(1, lg * k / (0.866 * o.k)); a.set(X[0] / k - (sopra[aS] + sopra[aD]) / 2, (terra + (X[1] - terra) * corte) / k - (sopra[aS + 1] + sopra[aD + 1]) / 2, X[2] / k - (sopra[aS + 2] + sopra[aD + 2]) / 2)
-    for (let i = 0; i < 2; i++) { qp[i].fromArray(X, 33 + i * 4).normalize(); cav[i].set(0, -F.SUOLA * o.k, 0).applyQuaternion(qp[i]); cav[i].x += X[27 + i * 3]; cav[i].y += X[28 + i * 3]; cav[i].z += X[29 + i * 3]; cav[i].divideScalar(k).add(b.set(0, h, 0).applyQuaternion(qp[i])) }
+    const aS = I.L_Thigh * 3, aD = I.R_Thigh * 3, lg = (P.L.coscia + P.L.stinco) * 0.995, { cav, qp } = o, terra = (X[28] + X[31]) / 2, corte = Math.min(1, lg * k / (0.866 * o.k)); a.set(X[0] / k - (sopra[aS] + sopra[aD]) / 2, (terra + (X[1] - terra) * corte) / k - (sopra[aS + 1] + sopra[aD + 1]) / 2, X[2] / k - (sopra[aS + 2] + sopra[aD + 2]) / 2)
+    appoggi(o, n)
     for (let g = 0; g < 4; g++) for (let i = 0; i < 2; i++) { b.fromArray(sopra, i ? aD : aS).add(a); const d = b.distanceTo(cav[i]) - lg; if (d > 0) a.addScaledVector(c.copy(cav[i]).sub(b).normalize(), d) }
     P.bx = a.x; P.by = a.y; P.bz = a.z; P.avanti()
     for (let i = 0; i < 2; i++) { const F_ = i ? I.R_Foot : I.L_Foot; if (o.tavola) b.set(0, 0.2, 1).applyQuaternion(qp[i]); else b.set(X[21 + i * 3] - X[0], X[22 + i * 3] - X[1] + 0.05, X[23 + i * 3] - X[2] + 0.02); // sulla tavola il ginocchio guarda dove guarda la punta

@@ -4,8 +4,22 @@ import { readFile } from 'node:fs/promises'
 import { Group, Matrix4, Vector3, Quaternion } from 'three'
 import { CorpiPista, QUALITA_PISTA } from '../src/corpi-pista.js'
 import { caricaCorpi } from '../src/persone-corpo.js'
+import { scarpe } from '../src/scarpe-gente.js'
+import { PASSO, SCALA } from '../src/capelli.js'
 import { Posa } from '../src/persone-ossa.js'
 import { vesti } from '../src/persone-guardaroba.js'
+
+// Il fondo dei due scarponi è lo zero da portare alla quota del singolo attacco.
+for (let l = 0; l < 4; l++) {
+  const { i16, n } = scarpe('scarponi', l)
+  for (let piede = 0; piede < 2; piede++) {
+    let minimo = Infinity
+    for (let i = piede * n / 2; i < (piede + 1) * n / 2; i++) {
+      minimo = Math.min(minimo, i16[i * PASSO / 2 + 1] * SCALA)
+    }
+    assert.equal(minimo, 0, 'quota della suola al livello ' + l)
+  }
+}
 
 const rete = globalThis.fetch
 try {
