@@ -1,6 +1,7 @@
 // Cadute: quanto sei in equilibrio, e cosa succede quando lo perdi. Vale nelle gare e nello sci libero.
 // Ogni causa ha la sua caduta, scritta a fotogrammi chiave per tutto il corpo: urto, perdita dell'equilibrio,
 // tuffo in avanti, sedere a terra, ruzzolone. Poi ci si tira su puntando i bastoni e si rimettono gli sci.
+// La stessa causa non dà sempre la stessa caduta: MODI è il catalogo, `scegliModo` pesa causa, velocità, neve e pendio e scarta le ultime due.
 import { limita } from './corpo.js'
 
 export const DURATA = 3.4
@@ -20,7 +21,7 @@ export const PERCHE = {
 
 export function cadi(d, causa, lato) {
   if (!d.cade || d.caduta || d.immune > 0) return false
-  d.caduta = { t: 0, causa, lato: lato ?? (Math.sign(d.spigolo) || 1), s: 0, v0: d.v }; d.rischio = 0; d.aria = 0; d.spinta = 0; d.daAtterrare = 0
+  d.caduta = { t: 0, causa, lato: lato ?? (Math.sign(d.spigolo) || 1), s: 0, v0: d.v }; scegliModo(d, d.caduta); d.rischio = 0; d.aria = 0; d.spinta = 0; d.daAtterrare = 0
   d.eventi.push({ tipo: 'caduta', causa })
   return true
 }
@@ -51,10 +52,10 @@ function traverso(d) {
 
 /** Mentre sei a terra: scivoli, rallenti, poi ti rialzi. Lo spostamento lo fa chi chiama. */
 export function aTerra(d, dt) {
-  const c = d.caduta; c.v0 ??= Math.max(d.v, 8); c.t += dt
+  const c = d.caduta; c.v0 ??= Math.max(d.v, 8); c.t += dt * ritmo(c)
   c.rotta ??= traverso(d)
   // contro un albero ci si ferma di colpo; in uno scontro quasi; il resto scivola
-  const secco = c.causa === 'urto' ? 5 : c.causa === 'scontro' ? 2 : c.causa === 'placcato' ? 1.6 : c.causa === 'botto' ? 0.7 : c.causa === 'atterraggio' ? 1.1 : c.causa === 'avanti' ? 0.8 : 1
+  const secco = c.causa === 'urto' ? 5 : c.causa === 'scontro' ? 2 : c.causa === 'placcato' ? 1.6 : c.causa === 'botto' ? 0.7 : c.causa === 'atterraggio' ? 1.1 : c.causa === 'avanti' ? 0.8 : 1, terra = c.frena ?? 1 // sulla schiena si va lontano, con la faccia nella farina ci si pianta
   d.v = Math.max(0, d.v - (5 + d.v) * dt * (c.t < 0.25 ? 1.4 : 0.95) * secco); d.giro = 0; d.sbando = c.t < 1 ? 1 : 0; d.piega = 0 // dopo la botta si scivola: più andavi forte, più lontano
   c.s = (c.s ?? 0) + d.v * dt
   d.spigolo += -d.spigolo * Math.min(1, dt * 6)
@@ -164,6 +165,109 @@ const STILI = {
   placcato: { chiavi: [...ROTOLA, ...CARPONI], giro: 0, sci: [1], asta: [0], rotoli: 1, da: 0.4, a: 1.3 },
 }
 
+const POI = (chiavi, t) => ({ ...chiavi, t }) // lo stesso fotogramma in un altro momento
+/** Lo sci scappa e si va giù lunghi sull'anca e sulla schiena, piedi a valle, una mano che raspa la neve per fermarsi. */
+const SCIVOLA = [
+  POI(FIANCO[0], 0.2),
+  K(0.5, { a: [0.34, 0.17, 0.2], su: [0.6, 0.36, 0.71], fr: [-0.28, 0.86, -0.42], m: [[-0.34, 0.92, 0.25], [1.02, 0.08, 0.5]], g: [[-1, 0.3, 0], [0.7, 0.3, -0.6]], p: [[-0.14, 0.42, -0.36], [0.16, 0.2, -0.44]], gi: [[-0.2, 1, -0.4], [0.1, 1, -0.4]], sc: [[-0.1, 0.4, -0.91], [0.1, 0.22, -0.97]], as: [[-0.7, 0.5, 0.5], [0.8, 0, 0.6]], te: [30, -8] }, true),
+  K(0.95, { a: [0.32, 0.15, 0.24], su: [0.42, 0.3, 0.86], fr: [-0.2, 0.93, -0.3], m: [[-0.42, 0.5, 0.35], [0.94, 0.07, 0.3]], g: [[-1, 0.3, 0.2], [0.8, 0.4, -0.4]], p: [[-0.2, 0.3, -0.42], [0.24, 0.46, -0.3]], gi: [[-0.2, 1, -0.3], [0.2, 1, -0.3]], sc: [[-0.2, 0.25, -0.95], [0.2, 0.5, -0.84]], as: [[-0.6, 0.2, 0.75], [0.6, -0.02, 0.8]], te: [36, 10] }),
+  K(1.35, { a: [0.28, 0.16, 0.26], su: [0.46, 0.5, 0.73], fr: [-0.25, 0.83, -0.5], m: [[0.12, 0.42, -0.02], [0.9, 0.07, 0.16]], g: [[-0.7, 0.5, 0.4], [0.9, 0.4, -0.2]], p: [[-0.2, 0.17, -0.4], [0.2, 0.2, -0.38]], gi: [[-0.15, 1, -0.35], [0.15, 1, -0.35]], sc: [[-0.15, 0.1, -0.98], [0.1, 0.1, -0.99]], as: [[-0.3, -0.2, 0.93], [0.5, -0.05, 0.86]], te: [22, -6] }), POI(SEDUTA[3], 1.72),
+]
+/** I piedi partono avanti: giù piatti sulla schiena, gambe e braccia larghe, e si gira come una trottola. */
+const SCHIENA = [
+  POI(SEDUTA[0], 0.16), POI(BOTTA[2], 0.44),
+  K(0.9, { a: [0.02, 0.15, 0.5], su: [-0.1, 0.12, 0.99], fr: [0.05, 0.99, -0.12], m: [[-0.9, 0.12, 0.6], [0.72, 0.34, 1.16]], g: [[-0.6, 0.3, -0.7], [0.6, 0.4, -0.7]], p: [[-0.36, 0.3, -0.1], [0.3, 0.7, 0.04]], gi: [[-0.4, 1, -0.2], [0.3, 0.9, 0.1]], sc: [[-0.4, 0.3, -0.87], [0.3, 0.7, -0.65]], as: [[-0.9, 0.05, 0.4], [0.7, 0.3, 0.6]], te: [24, 20] }),
+  K(1.35, { a: [0.02, 0.15, 0.5], su: [0.04, 0.18, 0.98], fr: [0, 0.98, -0.18], m: [[-0.72, 0.08, 0.5], [0.74, 0.08, 0.52]], g: [[-0.5, 0.2, -0.85], [0.5, 0.2, -0.85]], p: [[-0.28, 0.18, -0.12], [0.26, 0.18, -0.16]], gi: [[-0.2, 1, -0.2], [0.2, 1, -0.2]], sc: [[-0.2, 0.12, -0.97], [0.2, 0.1, -0.97]], as: [[-0.7, 0.02, 0.7], [0.7, 0.02, 0.7]], te: [30, -20] }), POI(BOTTA[4], 1.74),
+]
+/** Le punte si piantano nella farina: si vola sopra gli sci e la faccia va dentro, il sedere resta in aria; poi ci si tira fuori sputando neve. */
+const FACCIA = [
+  POI(TUFFO[0], 0.17),
+  K(0.4, { a: [0, 0.52, -0.42], su: [0, -0.22, -0.975], fr: [0, -0.975, 0.22], m: [[-0.42, 0.1, -1.2], [0.44, 0.1, -1.16]], g: [[-1, 0.4, 0], [1, 0.4, 0]], p: [[-0.2, 0.36, 0.2], [0.2, 0.44, 0.24]], gi: [[-0.15, -0.5, -1], [0.15, -0.5, -1]], sc: [[-0.1, -0.6, -0.8], [0.1, -0.55, -0.83]], as: [[-0.6, 0.2, 0.75], [0.6, 0.2, 0.75]], te: [26, 0] }, true),
+  K(0.95, { a: [0.02, 0.44, -0.34], su: [0.02, -0.3, -0.95], fr: [0, -0.95, 0.3], m: [[-0.62, 0.08, -0.96], [0.66, 0.1, -0.86]], g: [[-1, 0.5, 0.2], [1, 0.5, 0.2]], p: [[-0.22, 0.16, 0.18], [0.2, 0.3, 0.3]], gi: [[-0.2, -0.5, -0.9], [0.2, -0.4, -0.9]], sc: [[-0.2, -0.2, -0.96], [0.25, -0.35, -0.9]], as: [[-0.8, 0.05, 0.6], [0.75, 0.05, 0.65]], te: [20, 10] }),
+  K(1.6, { a: [0.02, 0.44, -0.02], su: [0.02, 0.3, -0.954], fr: [0, -0.954, -0.3], m: [[-0.32, 0.08, -0.66], [0.34, 0.08, -0.64]], g: [[-1, 0.4, 0.3], [1, 0.4, 0.3]], p: [[-0.2, 0.16, 0.42], [0.2, 0.16, 0.36]], gi: [[-0.15, -0.9, -0.5], [0.15, -0.9, -0.5]], sc: [[0, -0.05, -1], [0, -0.05, -1]], as: [[-0.4, -0.05, 0.9], [0.4, -0.05, 0.9]], te: [44, -14] }),
+]
+/** Capriola: ci si raccoglie, un giro intero in avanti e si finisce seduti, increduli. */
+const CAPRIOLA = [
+  POI(TUFFO[0], 0.16),
+  K(0.42, { a: [0, 0.5, -0.2], su: [0, 0.42, -0.9], fr: [0, -0.9, -0.42], m: [[-0.26, 0.4, -0.62], [0.26, 0.38, -0.62]], g: [[-1, 0.1, 0.2], [1, 0.1, 0.2]], p: [[-0.16, 0.26, 0.06], [0.16, 0.28, 0.04]], gi: avantiG, sc: [[0, -0.1, -1], [0, -0.1, -1]], as: [[-0.6, 0.1, 0.8], [0.6, 0.1, 0.8]], te: [30, 0] }),
+  { ...SEDUTA[1], a: [0.02, 0.18, 0.34], t: 0.98 }, POI(SEDUTA[3], 1.6),
+]
+/** Piano: uno sci si incrocia, si finisce su un ginocchio e una mano, e via. */
+const INCIAMPO = [
+  K(0.26, { a: [0.1, 0.66, -0.04], su: [0.16, 0.74, -0.65], fr: [0, -0.66, -0.75], m: [[-0.68, 1.0, -0.2], [0.46, 0.5, -0.72]], g: [[-1, 0.1, 0.2], [1, -0.1, 0.2]], p: [[-0.18, 0.13, -0.18], [0.14, 0.2, 0.2]], gi: [[-0.1, 0.3, -1], [0.1, -0.2, -1]], sc: [[0.1, 0, -1], [-0.25, -0.15, -0.95]], as: [[-0.7, -0.2, 0.7], [0.3, -0.4, 0.85]], te: [10, -10] }),
+  K(0.56, { a: [0.1, 0.44, 0.06], su: [0.14, 0.5, -0.855], fr: [0, -0.86, -0.5], m: [[-0.5, 0.52, -0.42], [0.46, 0.08, -0.62]], g: [[-1, 0.2, 0.3], [1, 0.3, 0.2]], p: [[-0.2, 0.13, -0.22], [0.18, 0.16, 0.46]], gi: [[-0.2, 0.7, -0.8], [0.1, -1, -0.5]], sc: [[0.05, 0, -1], [-0.1, -0.5, -0.86]], as: [[-0.5, -0.3, 0.8], [0.3, -0.05, 0.95]], te: [14, 6] }, true),
+  K(1.3, { a: [0.06, 0.48, 0.1], su: [0.08, 0.7, -0.71], fr: [0, -0.71, -0.7], m: [[-0.22, 0.6, -0.36], [0.44, 0.1, -0.5]], g: [[-1, 0.2, 0.4], [1, 0.2, 0.3]], p: [[-0.19, 0.13, -0.24], [0.17, 0.16, 0.5]], gi: [[-0.15, 0.7, -0.85], [0.05, -1, -0.5]], sc: [[0, 0, -1], [0, -0.6, -0.8]], as: [[-0.3, -0.4, 0.86], [0.3, -0.1, 0.95]], te: [2, -14] }),
+]
+
+// ───────── Il catalogo. fine: come si resta (fianco, seduto, pancia) · frena: quanto la neve ti ferma · giro, rotoli, capriole, da, a: come in STILI
+// tieni: gli sci non si staccano · svelto: ci si rialza subito
+const MODI = {
+  fianco: { chiavi: FIANCO, fine: 'fianco' },
+  scivola: { chiavi: SCIVOLA, fine: 'seduto', frena: 0.72 },
+  trottola: { chiavi: SCHIENA, fine: 'seduto', giro: 1.5, frena: 0.68 },
+  rotola: { chiavi: ROTOLA, fine: 'seduto', rotoli: 2, da: 0.45, a: 1.5, frena: 0.85 },
+  tuffo: { chiavi: TUFFO, fine: 'pancia', frena: 0.9 },
+  faccia: { chiavi: FACCIA, fine: 'pancia', frena: 2.1, perde: 1 },
+  capriola: { chiavi: CAPRIOLA, fine: 'seduto', capriole: 1, da: 0.2, a: 0.98, frena: 0.95 },
+  seduta: { chiavi: SEDUTA, fine: 'seduto', tieni: 1 },
+  volo: { chiavi: VOLO, fine: 'fianco', capriole: 1, rotoli: 1, da: 0.12, a: 1.35 },
+  schiaffo: { chiavi: VOLO, fine: 'fianco', giro: 1 },
+  botta: { chiavi: BOTTA, fine: 'seduto', stordito: 1 },
+  rimbalzo: { chiavi: BOTTA, fine: 'seduto', giro: 0.5, stordito: 1 },
+  inciampo: { chiavi: INCIAMPO, fine: 'pancia', svelto: 1, tieni: 1, frena: 1.3 },
+}
+/** Quanto è probabile ogni modo, per causa: v velocità, m neve soffice 0..1, r ripido 0..1. */
+const PESI = {
+  interno: (v, m, r) => ({ fianco: 3, scivola: 2 + 2 * r, rotola: v > 10 ? 1.5 : 0, trottola: v > 11 ? 1 : 0, inciampo: v < 7 ? 4 : 0 }),
+  busto: (v, m, r) => ({ rotola: 2, fianco: 2, scivola: 1 + r, trottola: v > 9 ? 1.2 : 0, inciampo: v < 7 ? 4 : 0 }),
+  avanti: (v, m) => ({ tuffo: 3 - 1.5 * m, faccia: 0.4 + 3 * m, capriola: v > 8 ? 0.8 + 2 * m : 0, rotola: 0.8, inciampo: v < 7 ? 3 : 0 }),
+  atterraggio: (v, m) => ({ seduta: 2.4, trottola: 1 + (1 - m), tuffo: 1, capriola: 0.6 + 2 * m, faccia: 2.4 * m, rotola: v > 10 ? 1 : 0.2 }),
+  trick: (v, m) => ({ volo: 2, capriola: 1.2, trottola: 1.2, rotola: 1, tuffo: 0.8, faccia: 2 * m }),
+  urto: (v) => ({ botta: 3, rimbalzo: 2, schiaffo: v > 9 ? 1.4 : 0.4, seduta: 1 }),
+  scontro: (v) => ({ schiaffo: 2, rotola: 1.2, trottola: 1.2, seduta: 1, fianco: 1, inciampo: v < 6 ? 2 : 0 }),
+  valanga: () => ({ rotola: 1.5, volo: 1.5 }),
+  colpo: () => ({ botta: 2, fianco: 1, seduta: 1, rimbalzo: 1.5 }),
+  botto: () => ({ volo: 2, trottola: 1, capriola: 1 }),
+  placcato: () => ({ rotola: 2, tuffo: 1.2, fianco: 1.2, schiaffo: 1 }),
+  controlamina: (v, m) => ({ tuffo: 2, rotola: 1, seduta: 1.4, faccia: 1.5 * m }),
+  brillo: () => ({ inciampo: 2, seduta: 1.4, fianco: 1 }),
+}
+const RIALZI = { fianco: DAL_FIANCO, dondolo: DONDOLO, ginocchio: [GINOCCHIO, SPINGE, IN_PIEDI], bastoni: BASTONI, stordito: STORDITO, carponi: CARPONI }
+/** Come si rialza chi è finito così: senza sci si può inginocchiare e andare a quattro zampe, con gli sci no. */
+const rialzi = (fine, sciVia, stordito) => stordito ? ['stordito', 'dondolo'] : fine === 'pancia' ? ['ginocchio', 'carponi'] : fine === 'fianco' ? (sciVia ? ['carponi', 'dondolo', 'ginocchio'] : ['fianco', 'bastoni']) : sciVia ? ['dondolo', 'stordito', 'carponi'] : ['bastoni', 'fianco']
+/** Un numero 0..1 che dipende dalla caduta, sempre lo stesso. */
+const dado = (c, i) => { const n = Math.sin(c.seme * 91.7 + i * 37.3) * 43758.5453; return n - Math.floor(n) }
+/** Pesca fra i pesi, lasciando fuori quelli appena usati (se resta altro). */
+function pesca(pesi, usati, caso) { const L = Object.entries(pesi).filter(([, p]) => p > 0.05), N = L.filter(([n]) => !usati.includes(n)), O = L.filter(([n]) => n !== usati.at(-1)), Q = N.length ? N : O.length ? O : L; let x = caso * Q.reduce((a, [, p]) => a + p, 0); for (const [n, p] of Q) if ((x -= p) <= 0) return n; return Q.at(-1)[0] }
+
+/** Sceglie come si cade e come ci si rialza. Scrive in c: modo, rialzo, seme, frena, sci (persi), asta (persa). `modo` si può imporre (prove, storie). */
+export function scegliModo(d, c, modo = d.modo) {
+  const P = PESI[c.causa]; if (!P) return
+  const v = c.v0 ?? d.v ?? 8, m = limita(d.fresca ?? 0, 0, 1), U = d.cadute ??= [], r = d.mondo?.altezza && d.z !== undefined ? limita((Math.hypot(d.mondo.altezza(d.x + 2, d.z) - d.mondo.altezza(d.x - 2, d.z), d.mondo.altezza(d.x, d.z + 2) - d.mondo.altezza(d.x, d.z - 2)) / 4 - 0.2) / 0.4, 0, 1) : 0.3
+  c.seme = Math.random(); c.modo = modo ?? pesca(P(v, m, r), U.slice(-2).map((q) => q[0]), Math.random())
+  const T = MODI[c.modo], forte = limita((v - 5) / 12, 0, 1) * (1 - 0.35 * m)
+  c.sci = T.perde ? [0, 1] : T.tieni ? [] : [0, 1].filter((j) => dado(c, j) < 0.12 + 0.75 * forte); if (T.fine === 'pancia' && !T.svelto) c.sci = [0, 1] // da pancia sotto ci si inginocchia: gli sci sono via
+  c.asta = [0, 1].filter((j) => dado(c, 2 + j) < 0.1 + 0.55 * forte)
+  c.rialzo = T.svelto ? 'svelto' : pesca(Object.fromEntries(rialzi(T.fine, c.sci.length > 0, T.stordito).map((n) => [n, 1])), U.slice(-1).map((q) => q[1]), Math.random())
+  c.frena = (T.frena ?? 1) * (1 + 0.7 * m) * (1 - 0.35 * (d.gelo ?? 0)) * (1 - 0.3 * r); U.push([c.modo, c.rialzo]); if (U.length > 4) U.shift()
+}
+/** I tempi cambiano: chi va piano è già su, chi ha preso una botta resta giù un po' di più. */
+const ritmo = (c) => !c.modo ? 1 : c.t < 0.5 ? 0.94 + 0.12 * dado(c, 5) : c.t < 1.9 ? (MODI[c.modo].svelto ? 1.9 : 1.12 - 0.3 * dado(c, 6) * limita(c.v0 / 12, 0.3, 1)) : (MODI[c.modo].svelto ? 1.35 : 0.92 + 0.2 * dado(c, 7))
+const fatti = new Map()
+/** Il modo pronto da disegnare: caduta più rialzo. Senza `modo` vale la caduta di sempre per quella causa (figure ferme, manifesti). */
+function stileDi(c) {
+  if (!c.modo) return STILI[c.causa] ?? STILI.interno
+  const k = c.modo + c.rialzo; let S = fatti.get(k); if (!S) { const T = MODI[c.modo]; fatti.set(k, (S = { giro: 0, ...T, chiavi: [...T.chiavi, ...(c.rialzo === 'svelto' ? [GINOCCHIO, SPINGE, IN_PIEDI] : RIALZI[c.rialzo])] })) }
+  return S
+}
+/** Ogni volta il corpo cade un po' diverso: mani, piedi, busto e testa si spostano di quanto dice il seme; rialzandosi tornano al loro posto. */
+function varia(F, c) {
+  if (c.seme === undefined) return
+  const k = sfuma(c.t / 0.3) * (1 - sfuma((c.t - 1.5) / 0.5)), q = (i) => (dado(c, 20 + i) * 2 - 1) * k; if (k <= 0) return
+  for (let i = 0; i < 2; i++) { for (let j = 0; j < 3; j++) { F.m[i][j] += q(i * 3 + j) * (j === 1 ? 0.1 : 0.2); F.p[i][j] += q(6 + i * 3 + j) * (j === 1 ? 0.08 : 0.11) } F.sc[i][0] += q(12 + i) * 0.3 }
+  F.su[0] += q(14) * 0.22; F.su[2] += q(15) * 0.12; F.te[0] += q(16) * 14; F.te[1] += q(17) * 18
+}
+
 const sfuma = (x) => { const t = limita(x, 0, 1); return t * t * (3 - 2 * t) }
 /** Curva morbida fra i fotogrammi: tangenti continue, tranne sui colpi (si arriva veloci e ci si ferma). */
 function fra(chiavi, i, u, prendi) {
@@ -179,11 +283,12 @@ function fra(chiavi, i, u, prendi) {
 
 /** Tutto il corpo in questo istante. */
 function fotogramma(c) {
-  const stile = STILI[c.causa] ?? STILI.interno, K2 = stile.chiavi, t = limita(c.t, K2[0].t, K2.at(-1).t)
+  const stile = stileDi(c), K2 = stile.chiavi, t = limita(c.t, K2[0].t, K2.at(-1).t)
   let i = 0; while (i < K2.length - 2 && t > K2[i + 1].t) i++
   const u = (t - K2[i].t) / (K2[i + 1].t - K2[i].t)
   const uno = (nome) => fra(K2, i, u, (k) => k[nome]), due = (nome) => [0, 1].map((j) => fra(K2, i, u, (k) => k[nome][j]))
   const F = { a: uno('a'), su: uno('su'), fr: uno('fr'), m: due('m'), g: due('g'), p: due('p'), gi: due('gi'), sc: due('sc'), as: due('as'), te: uno('te') }
+  varia(F, c)
   // il contraccolpo: dopo ogni botta il corpo rimbalza e vibra un attimo
   let scossa = 0
   for (const k of K2) if (k.duro && c.t > k.t && c.t < k.t + 0.5) { const q = c.t - k.t; scossa += 0.05 * Math.exp(-q * 9) * Math.abs(Math.sin(q * 22)) }
@@ -240,15 +345,16 @@ export function posaCaduta(p, c) {
   }
   const quale = (j) => (sin ? 1 - j : j), persi = (parte, ritorno) => sfuma((c.t - parte) / 0.45) * (1 - sfuma((c.t - ritorno) / 0.35))
   const sganci = [0, 0], cadute = [0, 0], passo = [0, 0]
-  for (const j of stile.sci) { const r = 2.5 + (stile.sci.length > 1 ? j * 0.2 : 0.1); sganci[quale(j)] = persi(0.3 + j * 0.06, r); passo[quale(j)] = Math.sin(Math.PI * limita((c.t - r - 0.02) / 0.4, 0, 1)) }
-  for (const j of stile.asta) cadute[quale(j)] = persi(0.26, 1.85)
+  const viaSci = c.sci ?? stile.sci, viaAste = c.asta ?? stile.asta
+  for (const j of viaSci) { const r = 2.5 + (viaSci.length > 1 ? j * 0.2 : 0.1); sganci[quale(j)] = persi(0.3 + j * 0.06, r); passo[quale(j)] = Math.sin(Math.PI * limita((c.t - r - 0.02) / 0.4, 0, 1)) }
+  for (const j of viaAste) cadute[quale(j)] = persi(0.26, 1.85)
   F.p = F.p.map((q, i) => piu(q, [0, 0.12 * passo[i], 0])) // si alza il piede, lo sci arriva sotto, e si pesta il tallone nell'attacco
   const C = { k, ...F, sganci, cadute, s: c.s ?? 0, t: c.t, lato: c.lato, causa: c.causa }
   if (c.v0 === undefined) return { ...p, caduto: C } // senza la velocità di partenza resta il fotogramma pulito (così lo usa la folla)
   const forza = limita((c.v0 - 3) / 9, 0.35, 1.15)
   // ruzzoloni: attorno al corpo disteso e a testa in giù; veloci all'inizio, poi si spengono
   const u = stile.da === undefined ? 0 : limita((c.t - stile.da) / (stile.a - stile.da), 0, 1), corsa = 1 - (1 - u) ** 1.7, largo = Math.sin(Math.PI * Math.min(1, u * 1.02)) ** 0.6
-  const rot = Math.round((stile.rotoli ?? 0) * Math.min(1, forza)), cap = c.v0 > 7 ? stile.capriole ?? 0 : 0
+  const rot = Math.round((stile.rotoli ?? 0) * Math.min(1, forza) * (c.modo ? 0.75 + 0.5 * dado(c, 8) : 1)), cap = c.v0 > 7 ? stile.capriole ?? 0 : 0
   if (u > 0 && u < 1 && (rot || cap)) {
     const su = unita(C.su), fr = unita(C.fr)
     if (rot) { // braccia e gambe si raccolgono, se no non si rotola
@@ -259,7 +365,7 @@ export function posaCaduta(p, c) {
   }
   // si gira su se stessi scivolando e si finisce di traverso; rialzandosi gli sci tornano verso valle
   // Se cadi a monte gli sci sono già dalla parte giusta; se finisci a valle dei tuoi sci devi prima farli passare di sotto, gambe in aria.
-  const fermo = limita((c.rotta ?? 0) - RIPOSO * L, -2.7, 2.7), aValle = sfuma((-L * (c.rotta ?? 0) - 0.3) / 0.35), giro = (stile.giro ?? 0) * L * Math.PI * 2 * (1 - (1 - limita(c.t / 1.25, 0, 1)) ** 2.2), traverso = fermo * (sfuma((c.t - 0.12) / 1.15) * (1 - 0.7 * aValle) + 0.7 * aValle * sfuma((c.t - 1.12) / 0.62))
+  const fermo = limita((c.rotta ?? 0) - RIPOSO * L, -2.7, 2.7), aValle = sfuma((-L * (c.rotta ?? 0) - 0.3) / 0.35), giro = (stile.giro ?? 0) * (c.modo ? Math.round((0.6 + 0.9 * dado(c, 9)) * forza) || (stile.giro ? 1 : 0) : 1) * L * Math.PI * 2 * (1 - (1 - limita(c.t / 1.25, 0, 1)) ** 2.2), traverso = fermo * (sfuma((c.t - 0.12) / 1.15) * (1 - 0.7 * aValle) + 0.7 * aValle * sfuma((c.t - 1.12) / 0.62))
   const sopra = aValle * Math.sin(Math.PI * limita((c.t - 1.02) / 0.8, 0, 1)) ** 0.8 // le gambe che passano sopra
   if (sopra > 0) {
     const su = unita(misto(C.su, [C.su[0] * 0.5, 0.35, 0.94], 0.6 * sopra)); C.fr = unita(misto(C.fr, [0, 0.94, -0.35], 0.6 * sopra)); C.su = su

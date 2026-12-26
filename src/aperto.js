@@ -244,7 +244,7 @@ export class Aperto {
           float lat=vD.x, bt=smoothstep(-.7,1.,marg);
           float macchie_=chiazze_(vM.xz,17.), fr=1.-smoothstep(-2.8,-.6,marg), ciglio=exp(-pow((marg+.9)/.8,2.)), qui=1.-smoothstep(25.,110.,dst);   // neve fresca, e la neve spinta sul ciglio
           vec4 ril=rilievo_(vM.xz); float medio=ril.w*smoothstep(45.,170.,dst), acc=ril.z*ril.w;   // da lontano la forma la dà la carta dei versanti, non i vertici radi
-          vec3 nm=normalize(mix(normalize(vN),normalize(vec3(-ril.x,1.,-ril.y)),medio)); float ripido=1.-nm.y;
+          vec3 nm=normalize(mix(normalize(vN),normalize(vec3(-ril.x,1.,-ril.y)),medio)); float smossa=smoothstep(5.,6.,vD.y), ripido=(1.-nm.y)*(1.-smossa);   // smossa: le pareti dei canali scavati dagli sci (solchi.js) sono neve, non roccia
           vec4 ru=texture2D(uRumore,vM.xz/53.);
           float aspro=max(max(0.,carta.r*1.067-.067)*(.9+smoothstep(.1,.24,ripido)*.9), smoothstep(.215,.32,ripido+(ru.r-.5)*.15-acc*.10*medio)*smoothstep(0.,.063,carta.r));
           float presso=1.-smoothstep(150.,560.,dst);
