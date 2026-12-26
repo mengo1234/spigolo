@@ -1,7 +1,7 @@
 // node prove/gesti-pista.mjs — tempo di salto del gioco e sagoma reale degli sci.
 import assert from 'node:assert/strict'
 import { Matrix4, Ray, Triangle, Vector3 } from 'three'
-import { sciatore } from './figurante-pista.mjs'
+import { sciatore, PIANO_ATTACCO } from './figurante-pista.mjs'
 import { Cervello } from '../src/cervello.js'
 import { INDICE } from '../src/persone-corpo.js'
 import { geometriaGente, sceltaGente } from '../src/attrezzi-gente.js'
@@ -71,7 +71,7 @@ function esegui(i, fps, tipo, nome, salto, tavola = false, curva = 0) {
     for (let j = 0; j < 2; j++) {
       const lato = j ? 'R_' : 'L_', asta = o.aste.m[j], sci = o.sci.m[j]
       P.punto(a, INDICE[lato + 'Foot'], 0, 0, 0)
-      b.set(0, P.L.caviglia * P.scala + .006, -.03).applyMatrix4(sci)
+      b.set(0, P.L.caviglia * P.scala + PIANO_ATTACCO, -.03).applyMatrix4(sci)
       scarpa = Math.max(scarpa, a.distanceTo(b))
       P.punto(a, INDICE[lato + 'Hand'], 0, 0, 0)
       P.punto(b, INDICE[lato + 'Finger2'], 0, 0, 0)

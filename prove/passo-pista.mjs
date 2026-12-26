@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { Vector3, Quaternion } from 'three'
 import { INDICE } from '../src/persone-corpo.js'
 import { passoPista } from '../src/passo-pista.js'
-import { sciatore } from './figurante-pista.mjs'
+import { sciatore, PIANO_ATTACCO } from './figurante-pista.mjs'
 const V = () => new Vector3()
 
 function pattina(i, liv, velocita, fps, tipo) {
@@ -30,7 +30,7 @@ function pattina(i, liv, velocita, fps, tipo) {
       const l = h ? -1 : 1
       const s = sci.m[h], b = aste.m[h]
       P.punto(caviglia, INDICE[lato + 'Foot'], 0, 0, 0)
-      piede.set(0, P.L.caviglia * P.scala + .006, -.03).applyMatrix4(s)
+      piede.set(0, P.L.caviglia * P.scala + PIANO_ATTACCO, -.03).applyMatrix4(s)
       assert(caviglia.distanceTo(piede) < .001, 'scarpone fuori dall’attacco')
       P.punto(mano, INDICE[lato + 'Hand'], 0, 0, 0)
       P.punto(dito, INDICE[lato + 'Finger2'], 0, 0, 0)
