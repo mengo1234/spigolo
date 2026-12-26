@@ -3,6 +3,8 @@
 // Bocca, palpebre, sguardo e sopracciglia sono deformazioni della stessa maglia: costano come una testa ferma.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { arrotondaLabbra } from './labbra.js'
+import { arcate } from './arcate.js'
 import { cappello } from './berretti.js'
 import { BORDI } from './paesaggio-misure.js'
 
@@ -49,19 +51,25 @@ export function sagoma(p, F) {
 
 const GEO = new Map()
 /** La testa con le sue mosse, una volta per persona. `da` = la geometria già pronta di Atleta (con l'attributo `mano`). */
-function testa(chi, da) {
+function testa(chi, da, dialogo = false) {
   let g = GEO.get(chi.id); if (g) return g
   g = da.clone(); const P = g.attributes.position, U = g.attributes.uv, n = P.count, F = chi.forma ?? {}, T = Array.from({ length: 9 }, () => new Float32Array(n * 3)), p = V(), q = V()
-  const occhio = (i) => U.getX(i) < 0.36 && U.getY(i) > 0.82 && U.getX(i) > 0.19, dentro = (i) => U.getX(i) < 0.21 && U.getY(i) > 0.6
+  // Tre punti della gola cadono nella stessa zona UV degli occhi.
+  const occhio = (i) => P.getY(i) > 1.65 && U.getX(i) < 0.36 && U.getY(i) > 0.82 && U.getX(i) > 0.19, dentro = (i) => U.getX(i) < 0.21 && U.getY(i) > 0.6
   const sposta = (k, i, x, y, z) => { T[k][i * 3] += x; T[k][i * 3 + 1] += y; T[k][i * 3 + 2] += z }
   for (let i = 0; i < n; i++) {
     p.fromBufferAttribute(P, i)
     if (P.getY(i) < 1.5) continue
     const s = Math.sign(p.x) || 1, a = Math.abs(p.x), { x, y, z } = p
     if (occhio(i)) { // il bulbo gira attorno al suo centro; per angoli piccoli basta una retta
-      const cx = s * OCCHIO[0], dx = x - cx, dy = y - OCCHIO[1], dz = z - OCCHIO[2], c = Math.cos(0.4) - 1, d = Math.sin(0.4)
-      sposta(MOSSE.guardaX, i, dx * c * 0.4 + dz * d, 0, -dx * d * 0.6); sposta(MOSSE.guardaY, i, 0, dy * c * 0.4 + dz * d * 0.8, -dy * d * 0.5)
-      if (F.occhi) { p.set(cx + dx * (1 + F.occhi), OCCHIO[1] + dy * (1 + F.occhi), z + F.occhi * 0.004); P.setXYZ(i, p.x, p.y, p.z) }
+      const cx = s * OCCHIO[0], dx = x - cx, dy = y - OCCHIO[1], dz = z - OCCHIO[2], d = Math.sin(0.4)
+      const scala = 1 + (F.occhi ?? 0), largo = 1 + (F.largo ?? 0)
+      P.setXYZ(i, (cx + dx * scala) * largo, OCCHIO[1] + dy * scala, z)
+      sposta(MOSSE.guardaX, i, dz * d * .86 * largo, 0, -dx * d * .83)
+      sposta(MOSSE.guardaY, i, 0, dz * d * .76, -dy * d * .74)
+      // La rotazione interpolata allunga il bulbo quando lo sguardo è laterale.
+      // Al battito si riporta la cornea sotto il margine delle palpebre.
+      sposta(MOSSE.palpebre, i, 0, 0, -.0024)
       continue
     }
     const d = dentro(i), w = mandibola(x, y, z, U.getX(i) * 1024, U.getY(i) * 1024, chi.base)
@@ -80,16 +88,25 @@ function testa(chi, da) {
       // le palpebre scendono seguendo il bulbo
       const ex = a - OCCHIO[0], ey = y - OCCHIO[1]
       if (Math.abs(ex) < 0.024 && ey > -0.014 && ey < 0.024 && z > 0.088) {
-        const k = gob(ex, 0.021), su = ey > -0.0008
+        // Il bordo esterno della palpebra superiore scende sotto l'asse
+        // dell'occhio. Le coordinate della trama distinguono i due lembi.
+        const k = gob(ex, 0.021), su = U.getY(i) * 1024 < 291.5
         const dy = su ? -liscio(0.0135, 0.0045, ey) * (ey + 0.0052) * k : 0.0022 * k * liscio(-0.014, -0.005, ey), y1 = ey + dy, r = RAGGIO + 0.0016, zz = OCCHIO[2] + Math.sqrt(Math.max(0, r * r - ex * ex - y1 * y1))
-        sposta(MOSSE.palpebre, i, 0, dy, su ? Math.max(0, zz - z) * liscio(0.0135, 0.0045, ey) * k : 0)
+        sposta(MOSSE.palpebre, i, 0, dy * (1 + (F.occhi ?? 0)), su ? Math.max(0, zz - z) * liscio(0.0135, 0.0045, ey) * k : 0)
       }
     }
     q.copy(p); sagoma(q, F); if (F.occhi && !d) { const w2 = gob(a - OCCHIO[0], 0.02) * gob(y - OCCHIO[1], 0.012) * liscio(0.085, 0.1, z); q.y += (y - OCCHIO[1]) * F.occhi * w2; q.x += s * (a - OCCHIO[0]) * F.occhi * w2 }
+    // A riposo i lembi delle labbra si toccano anche contro luce.
+    if (dialogo && !d && z > .115 && a < .022) {
+      const bordo = 1 - liscio(.9, 2.4, Math.abs(U.getY(i) * 1024 - (chi.base === 'tu' ? 414.3 : 413.4)))
+      q.y += .00032 * (w * 2 - 1) * bordo * (1 - liscio(.017, .022, a))
+    }
     if (chi.addosso && !d && z < 0.07) { const k = liscio(1.672, 1.7, y - 0.3 * Math.max(0, z)) * liscio(0.07, 0.03, z); q.x *= 1 - 0.065 * k; q.z -= (q.z - 0.005) * 0.06 * k } // il berretto schiaccia i capelli
     P.setXYZ(i, q.x, q.y, q.z)
   }
-  g.computeBoundingSphere(); g.morphTargetsRelative = true; g.morphAttributes = { position: T.map((t) => new THREE.BufferAttribute(t, 3)) }
+  g.morphTargetsRelative = true; g.morphAttributes = { position: T.map((t) => new THREE.BufferAttribute(t, 3)) }
+  if (dialogo) arrotondaLabbra(g)
+  g.computeBoundingSphere()
   GEO.set(chi.id, g); return g
 }
 
@@ -243,20 +260,15 @@ let ARCATE = null
 /** I denti: due arcate basse, nelle coordinate della testa. Quella di sotto segue la mandibola. */
 function denti(da) {
   if (ARCATE) return ARCATE
-  const N = 96, P = [], C = [], I = [], sotto = [], w = new THREE.Color(), smalto = colore('#efe6d6'), gengiva = colore('#8a3b3c')
-  for (const giu of [0, 1]) { const inizio = P.length / 3
-    for (let j = 0; j <= 4; j++) for (let i = 0; i <= N; i++) {
-      const u = i / N * 2 - 1, a = u * 1.25, dente = Math.abs(((u * 5.5 + 50 + (giu ? 0.5 : 0)) % 1) * 2 - 1), solco = dente > 0.86 ? (dente - 0.86) / 0.14 : 0, t = j / 4, r = giu ? 0.94 : 1
-      const lungo = (giu ? 0.0075 : 0.0095) * (1 - 0.22 * u * u) - solco * 0.0011, y = giu ? BOCCA - 0.0105 + t * lungo : BOCCA + 0.0072 - t * lungo
-      P.push(Math.sin(a) * 0.0235 * r, y, 0.0945 + Math.cos(a) * 0.0272 * r - solco * 0.0006 - (t > 0.8 ? 0.0009 : 0)); sotto.push(giu)
-      w.copy(gengiva).lerp(smalto, liscio(0, 0.24, t)).multiplyScalar((1 - 0.4 * solco) * (1 - 0.5 * u * u)); C.push(w.r, w.g, w.b)
-    }
-    for (let j = 0; j < 4; j++) for (let i = 0; i < N; i++) { const p = inizio + j * (N + 1) + i; I.push(p, p + 1, p + N + 1, p + 1, p + N + 2, p + N + 1) }
-  }
+  const P = [], C = [], I = [], sotto = [], w = new THREE.Color()
+  arcate(P, C, I, sotto, BOCCA)
+  const dorso = []
   { const S = new THREE.SphereGeometry(1, 28, 18), p = S.attributes.position, inizio = P.length / 3, buio = colore('#4a1416'), lingua = colore('#a34a4c') // il cavo della bocca, con la lingua sul fondo
     for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), su = y > -0.25 ? 0 : 1, l = su * liscio(0.8, 0.3, Math.abs(x)) * liscio(0.9, 0.3, z)
-      P.push(x * 0.034, BOCCA - 0.001 + y * 0.0125 + l * 0.0035, 0.092 + z * 0.024); sotto.push(liscio(0.5, -0.5, y)); w.copy(buio).multiplyScalar(0.35 + 0.65 * liscio(-0.6, 0.7, z)).lerp(lingua, l * 0.8); C.push(w.r, w.g, w.b)
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), l = liscio(-.13, -.48, y) * liscio(.86, .32, Math.abs(x)) * liscio(.95, .48, z)
+      const solco = gob(x, .12) * l, rilievo = l * (1 - .5 * x * x) - .22 * solco
+      dorso.push([inizio + i, rilievo])
+      P.push(x * 0.034, BOCCA - 0.001 + y * 0.0125 + rilievo * 0.0040, 0.092 + z * 0.024); sotto.push(liscio(0.5, -0.5, y)); w.copy(buio).multiplyScalar(0.35 + 0.65 * liscio(-0.6, 0.7, z)).lerp(lingua, l * (.62 + .24 * z - .12 * solco)); C.push(w.r, w.g, w.b)
     }
     for (let i = 0; i < S.index.count; i += 3) { const t = [0, 1, 2].map((j) => S.index.getX(i + j)); if (t.every((v) => p.getZ(v) < 0.5 || (p.getY(v) < -0.3 && p.getZ(v) < 0.9))) I.push(...t.map((v) => v + inizio)) }
   }
@@ -265,6 +277,11 @@ function denti(da) {
   for (const nome of ['skinIndex', 'skinWeight']) { const A = q[nome], T = new A.array.constructor(n * 4); for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) T[i * 4 + j] = A.array[k * 4 + j]; g.setAttribute(nome, new THREE.BufferAttribute(T, 4, A.normalized)) }
   const c = Math.cos(0.27), m = Math.sin(0.27), T = Array.from({ length: 9 }, () => new Float32Array(n * 3))
   for (let i = 0; i < n; i++) if (sotto[i]) { const dy = P[i * 3 + 1] - CARDINE[0], dz = P[i * 3 + 2] - CARDINE[1]; T[MOSSE.apri][i * 3 + 1] = (dy * c - dz * m - dy) * sotto[i]; T[MOSSE.apri][i * 3 + 2] = (dy * m + dz * c - dz) * sotto[i] }
+  // Nelle vocali arrotondate il dorso della lingua si alza e arretra.
+  for (const [i, k] of dorso) {
+    T[MOSSE.stretta][i * 3 + 1] = k * .0018
+    T[MOSSE.stretta][i * 3 + 2] = -k * .0025
+  }
   g.morphTargetsRelative = true; g.morphAttributes = { position: T.map((t) => new THREE.BufferAttribute(t, 3)) }; return ARCATE = g
 }
 const FATTI = { divisa, chioma, treccia, occhiali }
@@ -314,8 +331,8 @@ function ciocca(tinta) {
 const LUCIDI = new Set(['occhiali'])
 
 /** Dove si taglia la testa sotto il cappello: [quota davanti, quanto scende ai lati, quanto scende ancora sulla nuca]. */
-const TAGLIO = { maglia: [1.75, 0.05, 0.016], cappellino: [1.752, 0.026, 0], divisa: [1.74, 0.02, 0.004] }
-const chiCopre = (chi) => { for (const [t, q] of chi.addosso ?? []) if (t === 'divisa' || q.cappello) return t === 'divisa' || q.cappello === 'cappellino' ? (t === 'divisa' ? t : 'cappellino') : 'maglia' }
+const TAGLIO = { marinaio: [1.764, 0.045, 0.010], maglia: [1.75, 0.05, 0.016], cappellino: [1.752, 0.026, 0], divisa: [1.74, 0.02, 0.004] }
+const chiCopre = (chi) => { for (const [t, q] of chi.addosso ?? []) if (t === 'divisa' || q.cappello) return t === 'divisa' || q.cappello === 'cappellino' ? (t === 'divisa' ? t : 'cappellino') : q.cappello === 'marinaio' ? 'marinaio' : 'maglia' }
 
 /** Solo la bocca che si apre, coi suoi denti, sulla faccia che c'è già: per chi gioca (src/viso-mio.js). Restituisce le maglie da muovere. */
 export function conBocca(sciatore, base) {
@@ -331,7 +348,7 @@ export function conBocca(sciatore, base) {
 /** Mette a `sciatore` (quando è pronto) la faccia di `chi`. Restituisce { mosse: Float32Array, teste: [mesh] }. */
 export function daiVolto(sciatore, chi) {
   const A = sciatore.atleta; let testaM = null; A.gruppo.traverse((o) => { if (o.isSkinnedMesh && o.material.name === 'testa') testaM = o })
-  const g = testa(chi, testaM.geometry); testaM.geometry = g; testaM.updateMorphTargets()
+  const g = testa(chi, testaM.geometry, true); testaM.geometry = g; testaM.updateMorphTargets()
   const coperto = chiCopre(chi); unisciVolto(testaM.material, chi, coperto && TAGLIO[coperto])
   const teste = [testaM]
   { const m = new THREE.SkinnedMesh(denti(g), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, side: THREE.DoubleSide })); m.frustumCulled = false; testaM.parent.add(m); m.bind(testaM.skeleton, testaM.bindMatrix); m.updateMorphTargets(); teste.push(m) }
