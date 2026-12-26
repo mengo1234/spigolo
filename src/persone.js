@@ -141,7 +141,7 @@ export class Persone {
       const k = p.liv <= 0 ? 1.12 : 1, k1 = p.liv <= 1 ? 1.08 : 1, k2 = p.liv <= 2 ? 1.05 : 1; let vuole = p.rif.stato === 'via' ? 4 : p.dist < Q.d0 * k && n0 < Q.vicini ? 0 : p.dist < Q.d1 * k1 && n1 < Q.medi ? 1 : p.dist < Q.d2 * k2 ? 2 : 3
       if (!p.davanti && vuole < 2) vuole = p.maglie[vuole] ? vuole : 2; if (vuole === 0) n0++; else if (vuole === 1) n1++
       if (vuole < 2 && !p.maglie[vuole]) { this.chiedi(p, vuole); vuole = vuole === 0 && p.maglie[1] ? 1 : p.maglie[vuole] ? vuole : p.liv < 2 && p.maglie[p.liv] ? p.liv : 2 }
-      if (vuole !== p.liv && p.mix >= 1) { p.prima = p.liv; p.liv = vuole; p.mix = 0 }
+      if (vuole !== p.liv && p.mix >= 1) { p.nuovo = vuole < 2; p.prima = p.liv; p.liv = vuole; p.mix = 0 }
       if (p.mix < 1) p.mix = Math.min(1, p.mix + (this.fretta ? 1 : dt / .28)); if (p.liv < 4) this.conti[p.liv]++
       this.muovi(p, dt, b, coro, hey)
     }
@@ -159,7 +159,7 @@ export class Persone {
     const { corpo: c, m, gruppo: g, rif } = p, D = K.datiOssa, o = p.riga * K.RIGA + LIV; D[o] = p.liv; D[o + 1] = p.prima; D[o + 2] = p.mix; D[o + 3] = 1; manda(p.riga)
     for (const l of [0, 1]) if (p.maglie[l]) p.maglie[l].visible = p.davanti && (p.liv === l || p.mix < 1 && p.prima === l)
     p.resto += dt; p.t += dt; if (p.liv === 4 && p.mix >= 1) { if (p.vista) { p.vista = false; for (const q of p.cose) this.cose.nascondi(q.h) } this.torna(p, p.resto); p.resto = 0; return }
-    const ogni = p.davanti ? this.Q.ogni[Math.min(3, p.liv)] : .16; if (p.resto < ogni) return; const h = Math.min(.12, p.resto); p.resto = 0
+    const ogni = p.davanti ? this.Q.ogni[Math.min(3, p.liv)] : .16; if (p.resto < ogni && !p.nuovo) return; const h = Math.max(.002, Math.min(.12, p.resto)); p.resto = 0; p.nuovo = false // appena diventa vicino si rifà subito: gomiti, pieghe e orli da lontano non si calcolano
     m.b = b; m.coro = coro && g.musica && !g.spaventati; m.hey = hey && g.musica && !g.spaventati; c.fermi = false; c.punte = 0; c.fretta = 1; if (!m.hey) c.aria = 0
     const st = rif.stato; if (st === 'festa') this.vive(p, h) ; else if (st === 'giu') this.terra(p, h); else this.scappa(p, h)
     const voce = st === 'festa' && labbra(rif)

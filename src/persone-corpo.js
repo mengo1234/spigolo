@@ -169,7 +169,7 @@ void snoda(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn){
   wa = dot(vec4(lessThan(abs(ossa4 - A), vec4(.5))), pesi4); wb = dot(vec4(lessThan(abs(ossa4 - B), vec4(.5))), pesi4);
   if (wa + wb < .5) { br = false; A = vec4(2. + 4. * s); B = vec4(3. + 4. * s); wa = dot(vec4(lessThan(abs(ossa4 - A), vec4(.5))), pesi4); wb = dot(vec4(lessThan(abs(ossa4 - B), vec4(.5))), pesi4); }
   float mor = tipo > 14.5 && tipo < 15.5 ? 1.8 : tipo > .5 && tipo < 3.5 ? 1.4 : 1.; int is = int(s);
-  if (wa + wb > .5) { vec4 g = cella((br ? 192 : 194) + is), de = cella((br ? 208 : 210) + is); float ra = br ? .058 : .080; vec3 q = position - g.xyz, asse = normalize(g.xyz - cella((br ? 196 : 212) + is).xyz);
+  if (wa + wb > .5) { vec4 g = cella((br ? 192 : 194) + is), de = cella((br ? 208 : 210) + is); float ra = br ? .058 : .080; vec3 q = position - g.xyz, asse = normalize(g.xyz - cella((br ? 196 : 212) + is).xyz + vec3(0., 1e-6, 0.));
     if (wa > .004 && wb > .004 && g.w > .02) { int y = int(chi.y + .5), ia = int(A.x) * 3, ib = int(B.x) * 3; vec4 a0 = texelFetch(ossaT, ivec2(ia, y), 0), a1 = texelFetch(ossaT, ivec2(ia + 1, y), 0), a2 = texelFetch(ossaT, ivec2(ia + 2, y), 0), b0 = texelFetch(ossaT, ivec2(ib, y), 0), b1 = texelFetch(ossaT, ivec2(ib + 1, y), 0), b2 = texelFetch(ossaT, ivec2(ib + 2, y), 0);
       float w = wb / (wa + wb), k2 = dot(a0.xyz, a0.xyz); w = mix(w, smoothstep(.16, .84, w), .8); vec4 m0 = mix(a0, b0, w), m1 = mix(a1, b1, w), m2 = mix(a2, b2, w);
       vec3 h = vec3(dot(b2.xyz, a1.xyz) - dot(b1.xyz, a2.xyz), dot(b0.xyz, a2.xyz) - dot(b2.xyz, a0.xyz), dot(b1.xyz, a0.xyz) - dot(b0.xyz, a1.xyz)) / k2; float sn = length(h), co = .5 * ((dot(b0.xyz, a0.xyz) + dot(b1.xyz, a1.xyz) + dot(b2.xyz, a2.xyz)) / k2 - 1.); h /= max(sn, 1e-4);

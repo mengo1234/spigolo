@@ -30,7 +30,9 @@ export class Mobili {
     const L = R.userData.terra?.mobili; if (!L?.length || this.gruppi.some((g) => g.R === R)) return; R.updateWorldMatrix(true, false)
     this.gruppi.push({ R, x: R.matrixWorld.elements[12], z: R.matrixWorld.elements[14], pezzi: L.filter((o) => TIPI[o.tipo]).map((o) => { const T = TIPI[o.tipo], m = new THREE.Matrix4().multiplyMatrices(R.matrixWorld, M1.fromArray(o.e)), e = m.elements, [a, b] = T.pianta(o); return { o, T, R, m, inv: m.clone().invert(), locale: new THREE.Matrix4().fromArray(o.e).invert(), x: e[12], y: e[13], z: e[14], a, b, alto: o.alto ?? T.alto, raggio: Math.hypot(a, b), via: null } }) })
   }
-  *vicini(x, z, r) { for (const g of this.gruppi) if (Math.abs(g.x - x) < 60 + r && Math.abs(g.z - z) < 60 + r) for (const q of g.pezzi) if (!q.via && Math.abs(q.x - x) < r + q.raggio && Math.abs(q.z - z) < r + q.raggio) yield q }
+  /** L'edificio sparisce: i suoi mobili tornano al loro posto e se ne vanno con lui. */
+  lascia(R) { for (const q of [...this.via]) if (q.R === R) this.rimetti(q); this.gruppi = this.gruppi.filter((g) => g.R !== R) }
+  *vicini(x, z, r) { for (const g of this.gruppi) if (Math.abs(g.x - x) < 75 + r && Math.abs(g.z - z) < 75 + r) for (const q of g.pezzi) if (!q.via && Math.abs(q.x - x) < r + q.raggio && Math.abs(q.z - z) < r + q.raggio) yield q }
   /** Un bambino seduto lì vicino: quel tavolo non si muove, qualunque cosa succeda. */
   bimbo(q) { for (const g of this.M.persone?.gruppi ?? []) if (g.pronto) for (const p of g.gente) if (p.rif.bambino && Math.hypot(p.rif.x - q.x, p.rif.z - q.z) < q.raggio + 1.3) return true; return false }
 

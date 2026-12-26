@@ -198,7 +198,7 @@ export class Festa {
     // Piano ci si ferma al bordo; se si arriva forti si entra in mezzo alla festa e si porta via tutto (`sale`). Gli altri che sciano ci girano sempre attorno.
     mondo.festa = this; mondo.mobili = new Mobili(mondo); this.dentro = null
     const urto = mondo.urto.bind(mondo), altezza = mondo.altezza.bind(mondo)
-    mondo.altezza = (x, z) => { const q = this.dentro; if (q && Math.abs(x - q.x) < 14 && Math.abs(z - q.z) < 14) { const [u, v] = nelPosto(q, x, z); if (Math.abs(u) < q.w / 2 && Math.abs(v) < q.d / 2) return q.y } return altezza(x, z) }
+    mondo.altezza = (x, z) => { const q = this.dentro; if (q && Math.abs(x - q.x) < 14 && Math.abs(z - q.z) < 14) { const [u, v] = nelPosto(q, x, z); const o = this.salendo ? 1 : 0; if (Math.abs(u) < q.w / 2 + 0.55 * o && Math.abs(v) < q.d / 2 + 1.15 * o) return q.y } return altezza(x, z) }
     mondo.urto = (x, z) => {
       for (const q of this.posti) {
         if (Math.abs(x - q.x) > 14 || Math.abs(z - q.z) > 14) continue
@@ -223,10 +223,11 @@ export class Festa {
   /** Chi scia arriva sulla pedana, ci sta sopra o ne esce; e quelli che trova davanti li travolge. */
   sale(U, d, x0, z0, ux, uz) {
     let q = this.dentro; const sopra = (q, x, z) => { const [u, v] = nelPosto(q, x, z); return [Math.abs(u) < q.w / 2 && Math.abs(v) < q.d / 2, Math.abs(u) < q.w / 2 + 0.55 && Math.abs(v) < q.d / 2 + 1.15] }
-    if (q) { const [su, zona] = sopra(q, d.x, d.z); if (!zona || !q.scena) this.dentro = q = null; else if (su && !sopra(q, x0, z0)[0] && !d.aria && q.y - this.mondo.altezza(x0, z0) > 0.6) { this.dentro = null; return } }
+    if (q) { const [su, zona] = sopra(q, d.x, d.z); if (su) this.salendo = false; if (!zona || !q.scena) this.dentro = q = null; else if (su && !sopra(q, x0, z0)[0] && !d.aria && q.y - this.mondo.altezza(x0, z0) > 0.6) { this.dentro = null; return } }
     else for (const p of this.posti) {
       if (!p.scena || Math.abs(p.x - d.x) > 14 || Math.abs(p.z - d.z) > 14 || !sopra(p, d.x, d.z)[1]) continue; const gradino = p.y - this.mondo.altezza(d.x + ux * 0.8, d.z + uz * 0.8)
-      if (d.aria ? (d.y ?? 0) < p.y - 0.15 : d.v < 3.2 || gradino > 0.6) continue; this.dentro = q = p; d.via = null
+      if (d.aria ? (d.y ?? 0) < p.y - 0.15 : d.v < 3.2 || gradino > 0.6) continue; this.dentro = q = p; this.salendo = true; d.via = null
+      if (!d.aria) { d.y = Math.max(d.y ?? 0, p.y); d.sotto = p.y; d.vy = gradino * 1.6 } // il gradino dà un colpetto, non fa da trampolino
       if (!d.aria) { d.scossa = Math.max(d.scossa ?? 0, 0.12 + gradino * 0.5); d.v *= 1 - limita01(gradino) * 0.3; U.suona('legno', Math.min(1, d.v / 12), d.x, d.z) } this.persone.spavento(d.x, d.z, 7, 'scontro'); break
     }
     if (!q || d.aria && (d.y ?? 0) > q.y + 1.5 || d.v < 1.2) return; if (!d.aria && sopra(q, d.x, d.z)[0]) d.v = Math.max(d.caduta ? 0 : 1.2, d.v - 2.4 * (this.dt || 0.016)) // sul legno gli sci grattano
@@ -244,7 +245,7 @@ export class Festa {
   passo(camera, sciatore) {
     const ora = performance.now(), dt = Math.min(0.1, (ora - this.prima) / 1000); this.prima = ora; this.dt = dt
     const b = battito(); if (this.tace > 0) this.tace -= dt; if (attese.length) this.arrivano()
-    if ((this.conta = (this.conta ?? 0) - dt) < 0) { this.conta = 1; for (const c of this.mondo.case) if (c.o && c.terra) this.mondo.mobili.aggiungi(c.o.children[0]) } this.mondo.mobili.passo(dt, camera.position)
+    if ((this.conta = (this.conta ?? 0) - dt) < 0) { this.conta = 1; for (const c of this.mondo.case) if (c.o && c.terra) this.mondo.mobili.aggiungi(c.o.children[0]); for (const q of this.posti) if (q.scena && q.casaPedana) this.mondo.mobili.aggiungi(q.casaPedana) } this.mondo.mobili.passo(dt, camera.position)
     const sera = guardaSole(this.mondo.sole, dt, this.sera ?? null); for (const q of this.posti) if (q.scena?.aloni) q.scena.aloni.visible = sera > .01 // festa.sera = 0..1 la decide da fuori
     let forza = 0, taglio = 600, lato = 0
     for (const q of this.posti) {
