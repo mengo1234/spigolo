@@ -2,7 +2,7 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Aggiornare le valutazioni in `diario/voti-3d.json`.
 
-**149 di 1231 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**155 di 1231 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Sono collegati 58 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
@@ -18,7 +18,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 |---|---|---|---:|---:|---|
 | atleta | tu | [tu.bin](../public/atleti/tu.bin) · [paramenti.bin](../public/atleti/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [atleta.js](../src/atleta.js) · [tu.gltf](../public/atleti/tu.gltf) | — | — | — |
 | atleta | maestro | [maestro.bin](../public/atleti/maestro.bin) · [paramenti.bin](../public/atleti/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [atleta.js](../src/atleta.js) · [maestro.gltf](../public/atleti/maestro.gltf) | — | — | — |
-| atleta | tuta | [tuta.bin](../public/atleti/tuta.bin) · [paramenti.bin](../public/atleti/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [atleta.js](../src/atleta.js) · [tuta.json](../public/atleti/tuta.json) | — | — | — |
+| atleta | tuta | [tuta.bin](../public/atleti/tuta.bin) · [paramenti.bin](../public/atleti/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [atleta.js](../src/atleta.js) · [tuta.json](../public/atleti/tuta.json) | 6 | 8 | [Cuciture, denti della zip e motivo sulla schiena. Eliminate le zone nere sulla GPU software. Verificare ancora i gomiti in chiusura.](../prove/fogli/codex-tute.jpg) |
 | gente | giacca | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
 | gente | piumino | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
 | gente | maglione | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
@@ -125,7 +125,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | in mano | telefono | [persone-cose.js](../src/persone-cose.js) · [telefono-vicino.js](../src/telefono-vicino.js) | 3 | 8 | [Lenti, tasti, vetro e scocca si distinguono. L’anteprima è una piccola illustrazione statica.](../prove/fogli/codex-foglio-cucchiaio-telefono.jpg) |
 | in mano | vassoio | [persone-cose.js](../src/persone-cose.js) | 4 | — | [Bicchieri privi di manico, schiuma poligonale e piano senza venature.](../prove/fogli/codex-prima-piatto-vassoio-palla-cuffie.jpg) |
 | in mano | sigaretta | [persone-cose.js](../src/persone-cose.js) | 6 | — | [Braci visibili, filtro e carta molto uniformi.](../prove/fogli/codex-prima-sigaretta-sci-scio-sci0.jpg) |
-| in mano | palla | [persone-cose.js](../src/persone-cose.js) · [neve-npc.js](../src/neve-npc.js) · [palle-neve.js](../src/palle-neve.js) | 4 | — | [Palla di neve perfettamente liscia con bordo poligonale.](../prove/fogli/codex-prima-piatto-vassoio-palla-cuffie.jpg) |
+| in mano | palla | [persone-cose.js](../src/persone-cose.js) · [neve-npc.js](../src/neve-npc.js) · [palle-neve.js](../src/palle-neve.js) | 4 | 8 | [Le conche delle dita e i grumi rompono il bordo. In luce frontale la crosta è ancora molto bianca.](../prove/fogli/codex-neve-npc.jpg) |
 | in mano | sci | [persone-cose.js](../src/persone-cose.js) · [accessori-vicini.js](../src/accessori-vicini.js) | 2 | 9 | [Sci del brindisi continuo fino alla punta. La presa di tutti e quattro resta allineata.](../prove/fogli/codex-punte-e-lacci.jpg) |
 | in mano | cuffie | [persone-cose.js](../src/persone-cose.js) · [accessori-vicini.js](../src/accessori-vicini.js) | 4 | 8 | [Arco imbottito, supporto dei padiglioni e riflessi sulle coppe. Da seguire durante il ballo.](../prove/fogli/codex-sci-cuffie.jpg) |
 | in mano | boccone | [persone-cose.js](../src/persone-cose.js) · [boccone-tavola.js](../src/boccone-tavola.js) | — | — | — |
@@ -339,11 +339,11 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | copricapo | pompon | [copricapi.js](../src/copricapi.js) | — | — | — |
 | copricapo | punte | [copricapi.js](../src/copricapi.js) | — | — | — |
 | copricapo | stambecco | [copricapi.js](../src/copricapi.js) | — | — | — |
-| zaino | cresta | [zaini.js](../src/zaini.js) | — | — | — |
-| zaino | vetta | [zaini.js](../src/zaini.js) | — | — | — |
-| zaino | lampo | [zaini.js](../src/zaini.js) | — | — | — |
-| zaino | rullo | [zaini.js](../src/zaini.js) | — | — | — |
-| zaino | scuola | [zaini.js](../src/zaini.js) | — | — | — |
+| zaino | cresta | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | 8 | 9 | [Elastico della rete e affaccio della fibbia davanti visibili anche in curva. Da verificare la massima compressione.](../prove/fogli/codex-zaino-cresta.jpg) |
+| zaino | vetta | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | 8 | 9 | [Sotto la patta si leggono le chiusure, il tubo dell’acqua termina sullo spallaccio.](../prove/fogli/codex-zaini.jpg) |
+| zaino | lampo | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | 8 | 8 | [La zip segue la tasca ondulata. La zona bianca frontale resta molto uniforme.](../prove/fogli/codex-zaini.jpg) |
+| zaino | rullo | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | 8 | 8 | [Le fettucce seguono le tasche. Da riprovare l’avvolgimento a sacco vuoto.](../prove/fogli/codex-zaini.jpg) |
+| zaino | scuola | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | 7 | 8 | [Cinghie e regolatori posati sul petto del maestro. Provare sotto il mento quando si raccoglie.](../prove/fogli/codex-zaini.jpg) |
 | sci-fermi | sci | [sci-fermi.js](../src/sci-fermi.js) | — | — | — |
 | sci-fermi | tavola | [sci-fermi.js](../src/sci-fermi.js) | — | — | — |
 
@@ -662,7 +662,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | stazione monte | Malga Calice | [stazioni.js](../src/stazioni.js) | 8 | — | [Fascia scura ben visibile sulla neve. La lamiera della cabina di servizio è troppo uniforme.](../prove/fogli/codex-impianto-3.jpg) |
 | seggiovia | Malga Calice · 4 posti | [veicoli.js](../src/veicoli.js) | — | — | — |
 | stazione valle | Rinneralm | [stazioni.js](../src/stazioni.js) · [facciate-impianti.js](../src/facciate-impianti.js) | 8 | 8 | [Il binario con fermo e i serramenti interrompono la parete. Restano da verificare i materiali della rimessa.](../prove/fogli/codex-rinneralm-rimessa.jpg) |
-| stazione monte | Rinneralm | [stazioni.js](../src/stazioni.js) | 8 | — | [Volumi ben separati. La parete laterale della garitta è uniforme.](../prove/fogli/codex-impianto-4.jpg) |
+| stazione monte | Rinneralm | [stazioni.js](../src/stazioni.js) · [garitta-rinneralm.js](../src/garitta-rinneralm.js) | 8 | — | [Volumi ben separati. La parete laterale della garitta è uniforme.](../prove/fogli/codex-impianto-4.jpg) |
 | seggiovia | Rinneralm · 6 posti | [veicoli.js](../src/veicoli.js) | — | — | — |
 | stazione valle | Enzian | [stazioni.js](../src/stazioni.js) · [facciate-impianti.js](../src/facciate-impianti.js) | 7 | 9 | [Portoni arretrati, profilo delle travi e argano visibili da sotto. Retro della rimessa stimato.](../prove/fogli/codex-enzian.jpg) |
 | stazione monte | Enzian | [stazioni.js](../src/stazioni.js) | 8 | — | [La copertura scura si stacca bene dal panorama. La garitta ripete il modello del Rinneralm.](../prove/fogli/codex-impianto-5.jpg) |
@@ -730,13 +730,13 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | porte-gara | porta | [porte-gara.js](../src/porte-gara.js) | — | — | — |
 | parco-neve | astina | [parco-neve.js](../src/parco-neve.js) | — | — | — |
 | parco-neve | trampolino | [parco-neve.js](../src/parco-neve.js) | — | — | — |
-| parco-neve | boxParco | [parco-neve.js](../src/parco-neve.js) | — | — | — |
+| parco-neve | boxParco | [parco-neve.js](../src/parco-neve.js) · [guide-parco.js](../src/guide-parco.js) | — | — | — |
 | parco-neve | portaParco | [parco-neve.js](../src/parco-neve.js) | — | — | — |
 | monete | moneta | [monete.js](../src/monete.js) | 9 | — | [Smalto scuro, bordo zigrinato, lettere attorno al rilievo e riflessi distinti sullo spessore.](../prove/fogli/codex-prima-pista.jpg) |
 | premi | stella | [premi.js](../src/premi.js) | 8 | 9 | [Le incisioni dorate si distinguono dalla faccia ghiacciata senza macchie nere.](../prove/fogli/codex-stella.jpg) |
 | premi | pupazzo | [premi.js](../src/premi.js) | — | — | — |
 | pedane | pedana | [pedane.js](../src/pedane.js) | 9 | 9 | [Restano le frecce sotto il ghiaccio, puliti i bordi in ombra.](../prove/fogli/codex-pista.jpg) |
-| cubi | cubo | [cubi.js](../src/cubi.js) | 8 | 8 | [Niente più artefatti neri sulla neve. Restano troppo diritte le stalattiti.](../prove/fogli/codex-pista.jpg) |
+| cubi | cubo | [cubi.js](../src/cubi.js) · [ghiaccio.js](../src/ghiaccio.js) · [colata.js](../src/colata.js) | 8 | 8 | [Niente più artefatti neri sulla neve. Restano troppo diritte le stalattiti.](../prove/fogli/codex-pista.jpg) |
 | ghiaccio | ghiaccio | [ghiaccio.js](../src/ghiaccio.js) | — | — | — |
 | ghiaccio | scheggia | [ghiaccio.js](../src/ghiaccio.js) | — | — | — |
 | ghiaccio | pacco | [ghiaccio.js](../src/ghiaccio.js) | — | — | — |
@@ -752,8 +752,8 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | macchine | slittino | [macchine.js](../src/macchine.js) | — | — | — |
 | macchine | sci | [macchine.js](../src/macchine.js) | — | — | — |
 | macchine | rastrelliera | [macchine.js](../src/macchine.js) | — | — | — |
-| macchine | cestino | [macchine.js](../src/macchine.js) | — | — | — |
-| macchine | panchina | [macchine.js](../src/macchine.js) | — | — | — |
+| macchine | cestino | [macchine.js](../src/macchine.js) · [arredo-piazzole.js](../src/arredo-piazzole.js) | — | — | — |
+| macchine | panchina | [macchine.js](../src/macchine.js) · [arredo-piazzole.js](../src/arredo-piazzole.js) | — | — | — |
 | macchine | webcam | [macchine.js](../src/macchine.js) | — | — | — |
 
 ## Mezzi e azione
@@ -954,21 +954,21 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | attacchi | daSalita | [attacchi.js](../src/attacchi.js) · [attacchi-finiture.js](../src/attacchi-finiture.js) | 4 | 9 | [I due perni entrano nelle ganasce. Si distinguono molle di ritorno, pulsante e alzatacco ripiegato.](../prove/fogli/codex-puntalini.jpg) |
 | attacchi | laccio | [attacchi.js](../src/attacchi.js) | — | — | — |
 | attacchi | cuscinetto | [attacchi.js](../src/attacchi.js) | — | — | — |
-| zaini | spallacci | [zaini.js](../src/zaini.js) | — | — | — |
-| zaini | maniglia | [zaini.js](../src/zaini.js) | — | — | — |
-| zaini | cintura | [zaini.js](../src/zaini.js) | — | — | — |
-| zaini | cerniera | [zaini.js](../src/zaini.js) | — | — | — |
-| zaini | tascaAlta | [zaini.js](../src/zaini.js) | — | — | — |
-| zaini | tascaDavanti | [zaini.js](../src/zaini.js) | — | — | — |
-| zaini | tascheLaterali | [zaini.js](../src/zaini.js) | — | — | — |
-| zaini | rete | [zaini.js](../src/zaini.js) | — | — | — |
-| zaini | patta | [zaini.js](../src/zaini.js) | — | — | — |
-| zaini | rotolo | [zaini.js](../src/zaini.js) | — | — | — |
-| zaini | schienale | [zaini.js](../src/zaini.js) | — | — | — |
-| zaini | fondo | [zaini.js](../src/zaini.js) | — | — | — |
-| zaini | radio | [zaini.js](../src/zaini.js) | — | — | — |
-| zaini | fibbia | [zaini.js](../src/zaini.js) | — | — | — |
-| zaini | fischietto | [zaini.js](../src/zaini.js) | — | — | — |
+| zaini | spallacci | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | — | — | — |
+| zaini | maniglia | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | — | — | — |
+| zaini | cintura | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | — | — | — |
+| zaini | cerniera | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | — | — | — |
+| zaini | tascaAlta | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | — | — | — |
+| zaini | tascaDavanti | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | — | — | — |
+| zaini | tascheLaterali | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | — | — | — |
+| zaini | rete | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | — | — | — |
+| zaini | patta | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | — | — | — |
+| zaini | rotolo | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | — | — | — |
+| zaini | schienale | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | — | — | — |
+| zaini | fondo | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | — | — | — |
+| zaini | radio | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | — | — | — |
+| zaini | fibbia | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | — | — | — |
+| zaini | fischietto | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | — | — | — |
 | marche | targa | [marche.js](../src/marche.js) | — | — | — |
 | attrezzi-gente | attacco | [attrezzi-gente.js](../src/attrezzi-gente.js) | — | — | — |
 | attrezzi-gente | attaccoMorbido | [attrezzi-gente.js](../src/attrezzi-gente.js) | — | — | — |
@@ -1098,7 +1098,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | veicoli | molla | [veicoli.js](../src/veicoli.js) | — | — | — |
 | veicoli | sedile | [veicoli.js](../src/veicoli.js) | — | — | — |
 | veicoli | targaCabina | [veicoli.js](../src/veicoli.js) | — | — | — |
-| veicoli | sciCabina | [veicoli.js](../src/veicoli.js) | — | — | — |
+| veicoli | sciCabina | [veicoli.js](../src/veicoli.js) · [sci-portasci.js](../src/sci-portasci.js) · [portasci-npc.js](../src/portasci-npc.js) · [presa-portasci.js](../src/presa-portasci.js) | — | — | — |
 | veicoli | vetrata | [veicoli.js](../src/veicoli.js) | — | — | — |
 | funi | cavoAlto | [funi.js](../src/funi.js) | — | — | — |
 | meccanica | cinghia | [meccanica.js](../src/meccanica.js) | — | — | — |
@@ -1178,7 +1178,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | bordi | palina | [bordi.js](../src/bordi.js) | — | — | — |
 | recinti | recinto | [recinti.js](../src/recinti.js) | — | — | — |
 | recinti | cordone | [recinti.js](../src/recinti.js) | — | — | — |
-| parco-neve | tubo | [parco-neve.js](../src/parco-neve.js) | — | — | — |
+| parco-neve | tubo | [parco-neve.js](../src/parco-neve.js) · [guide-parco.js](../src/guide-parco.js) | — | — | — |
 | parco-neve | zolla | [parco-neve.js](../src/parco-neve.js) | — | — | — |
 | parco-neve | righeIngresso | [parco-neve.js](../src/parco-neve.js) | — | — | — |
 | parco-neve | righeAtterraggio | [parco-neve.js](../src/parco-neve.js) | — | — | — |

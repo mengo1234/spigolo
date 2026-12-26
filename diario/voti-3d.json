@@ -13,7 +13,7 @@
   "in mano/bombardino": {"prima":3,"foglio":"codex-prima-boccale-grappino-vino-bombardino.jpg","nota":"La cannuccia buca il bicchiere verso il manico. La panna sembra un cono."},
   "in mano/piatto": {"prima":3,"foglio":"codex-boccone.jpg","nota":"Il pezzo si stacca dalla crosta, arriva sulle labbra e scompare. Il bordo del piatto resta sfaccettato.","dopo":8},
   "in mano/vassoio": {"prima":4,"foglio":"codex-prima-piatto-vassoio-palla-cuffie.jpg","nota":"Bicchieri privi di manico, schiuma poligonale e piano senza venature."},
-  "in mano/palla": {"prima":4,"foglio":"codex-prima-piatto-vassoio-palla-cuffie.jpg","nota":"Palla di neve perfettamente liscia con bordo poligonale."},
+  "in mano/palla": {"prima":4,"foglio":"codex-neve-npc.jpg","nota":"Le conche delle dita e i grumi rompono il bordo. In luce frontale la crosta è ancora molto bianca.","dopo":8},
   "in mano/cuffie": {"prima":4,"foglio":"codex-sci-cuffie.jpg","nota":"Arco imbottito, supporto dei padiglioni e riflessi sulle coppe. Da seguire durante il ballo.","dopo":8},
   "in mano/bastoncini1": {"prima":7,"foglio":"codex-punte-e-lacci.jpg","nota":"Cinghie aperte e punte complete di rotelle. I lacci sono ancora immobili.","dopo":8},
   "in mano/bastoncini2": {"prima":7,"foglio":"codex-punte-e-lacci.jpg","nota":"Cinghie aperte e punte complete di rotelle. I lacci sono ancora immobili.","dopo":8},
@@ -147,5 +147,11 @@
   "stazione valle/Enzian": {"prima":7,"foglio":"codex-enzian.jpg","nota":"Portoni arretrati, profilo delle travi e argano visibili da sotto. Retro della rimessa stimato.","dopo":9},
   "stazione monte/Enzian": {"prima":8,"foglio":"codex-impianto-5.jpg","nota":"La copertura scura si stacca bene dal panorama. La garitta ripete il modello del Rinneralm."},
   "stazione valle/Blosegg": {"prima":8,"foglio":"codex-impianto-6.jpg","nota":"Seggiola e nastro sono proporzionati. Da lontano i rami nascondono la struttura, verificare dall’altro lato."},
-  "stazione monte/Blosegg": {"prima":8,"foglio":"codex-impianto-6.jpg","nota":"Ruota e garitta ben separate. Mancano dettagli nei montanti della recinzione."}
+  "stazione monte/Blosegg": {"prima":8,"foglio":"codex-impianto-6.jpg","nota":"Ruota e garitta ben separate. Mancano dettagli nei montanti della recinzione."},
+  "zaino/cresta": {"prima":8,"dopo":9,"foglio":"codex-zaino-cresta.jpg","nota":"Elastico della rete e affaccio della fibbia davanti visibili anche in curva. Da verificare la massima compressione."},
+  "atleta/tuta": {"prima":6,"dopo":8,"foglio":"codex-tute.jpg","nota":"Cuciture, denti della zip e motivo sulla schiena. Eliminate le zone nere sulla GPU software. Verificare ancora i gomiti in chiusura."},
+  "zaino/vetta": {"prima":8,"dopo":9,"foglio":"codex-zaini.jpg","nota":"Sotto la patta si leggono le chiusure, il tubo dell’acqua termina sullo spallaccio."},
+  "zaino/lampo": {"prima":8,"dopo":8,"foglio":"codex-zaini.jpg","nota":"La zip segue la tasca ondulata. La zona bianca frontale resta molto uniforme."},
+  "zaino/rullo": {"prima":8,"dopo":8,"foglio":"codex-zaini.jpg","nota":"Le fettucce seguono le tasche. Da riprovare l’avvolgimento a sacco vuoto."},
+  "zaino/scuola": {"prima":7,"dopo":8,"foglio":"codex-zaini.jpg","nota":"Cinghie e regolatori posati sul petto del maestro. Provare sotto il mento quando si raccoglie."}
 }

@@ -15,7 +15,7 @@ A persone: in `src/persone-corpo.js` il caricamento aggiunge i particolari al de
 
 Eseguire `node strumenti/tute-paramenti.mjs` quando cambia la tuta, la sartoria, lo scheletro o l'atlante di partenza. Il generatore usa `strumenti/tute-officina.mjs` per leggere i modelli e `strumenti/tute-taglio.mjs` per proiettare e cucire. I binari di origine restano intatti.
 
-`src/tute-dettagli.js` scarica due file gzip in parallelo ai relativi capi. Il giocatore e il maestro condividono `public/atleti/paramenti.bin` (159.533 byte). La gente usa `public/gente/paramenti.bin` (97.257 byte) quando serve il livello 0. I due percorsi rientrano nella lista offline generata da `vite.config.js`. Il lettore usa DecompressionStream oppure fflate di Three.js. Se manca il supplemento, arriva troncato o cambia il numero dei vertici di partenza, conserva il vestito senza le aggiunte. Un cambio di forma a parità di vertici richiede comunque la rigenerazione e la prova.
+`src/tute-dettagli.js` scarica due file gzip in parallelo ai relativi capi. Il giocatore e il maestro condividono `public/atleti/paramenti.bin` (159.533 byte). La gente usa `public/gente/paramenti.bin` (97.285 byte) quando serve il livello 0. I due percorsi rientrano nella lista offline generata da `vite.config.js`. Il lettore usa DecompressionStream oppure fflate di Three.js. Se manca il supplemento, arriva troncato o cambia il numero dei vertici di partenza, conserva il vestito senza le aggiunte. Un cambio di forma a parità di vertici richiede comunque la rigenerazione e la prova.
 
 ## Verifiche
 

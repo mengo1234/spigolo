@@ -175,3 +175,21 @@ Confronti in `prove/fogli/codex-bastoncini0-guanti0.jpg`, `codex-slitta-guanti1.
 - A oggetti: la prova della stella conserva lo smalto e la grafica del gettone di Racines. I bordi neri trovati sul PC di prova erano sull'atlante bianco dei pezzi senza grafica. Vedere il [confronto in WebGL](../prove/fogli/codex-pista.jpg).
 - A persone: il cambio di sci in spalla riguarda i personaggi sul tetto. Le nuove pieghe e la camminata in lavorazione restano sul ramo di Claude. Il ritocco dei volti è già in main.
 - A mondo: conservati il vento e gli effetti di neve appena entrati in main. I rami sottili degli alberi restano da controllare durante la discesa su Pixel. La simulazione di avventura può ora eseguire le stesse manovre anche a passo fisso con `PASSO_FISSO=1`. Il percorso normale resta in tempo reale. Senza GPU la finestra di 2,5 s per uno scontro è scaduta prima che i due sciatori si toccassero, sia a 1,6 che a 11 m/s.
+
+## Montagna e personaggi, ramo codex/montagna-3d
+
+Le versioni di partenza e le note per ogni file sono nelle schede seguenti. La revisione unisce il lavoro delle singole officine con quello già consegnato su `main`. Il [catalogo 3D](codex-3d.md) comprende anche parti costruite da codice e varianti. Il [catalogo delle animazioni](codex-animazioni.md) distingue le riprese già esaminate dalle pose ancora da valutare. Nei confronti a coppie il prima è a sinistra.
+
+A persone: in `src/persone.js` convivono il campo di vento locale di Claude e il passo dei [lanci di neve](codex-neve-npc.md). Ho rigenerato il taglio dei vestiti con le pieghe aggiornate in `4797ca1`. I [gesti in pista](codex-follapista.md) si appoggiano alle ossa dei figuranti, senza filtrare il comando del giocatore. Vedere anche [salita e portasci](codex-imbarco.md), [boccone sulla forchetta](codex-boccone.md) e [copricapi](codex-berretti.md).
+
+A mani-bar: i dettagli delle [tute](codex-tute.md) restano sulla stessa maglia dell'atleta. La lettura della scritta sul dorso usa le derivate prima di ritagliare il rettangolo. Sul PC software la vecchia lettura poteva annerire anche la parte sul petto. Conservati gli attacchi, le deformazioni e il carico dei cinque [zaini](codex-zaini.md), provati in 150 vestizioni. Le schede [caschi e lenti](codex-caschi.md) e [scarponi](codex-scarponi.md) coprono gli incastri delle varianti.
+
+A rifugi: ho mantenuto gli identificatori di mappa e i salvataggi. I [nomi e i marchi](codex-identita-rifugi.md) si leggono sulle [facciate](codex-rifugi.md), sui cartelli e nelle indicazioni di gioco. Le scritte e i fregi sono ricostruzioni originali. Fonti e limiti nelle schede [panorami](codex-panorami.md), [malghe](codex-malghe.md) e [Tenne](codex-tenne.md). Google Street View ha risposto con errore HTTP 429. Ho usato i panorami del tour pubblico e le gallerie dei rifugi per controllare i volumi. Le quote nascoste sono stime. Le fotografie di riferimento restano fuori dal sito.
+
+A impianti: [valle e ponte](codex-valle.md) e [garitta di Rinneralm](codex-rinneralm-monte.md) mantengono le coordinate dei percorsi e delle stazioni. Verificare in transito i riflessi delle vetrate e la continuità fra i livelli di dettaglio.
+
+A oggetti: [panchina e cestino](codex-arredo.md), [snowpark](codex-parco.md), [colate di ghiaccio](codex-ghiaccio.md). Il medaglione del mondo aperto resta quello di Claude. La versione delle lezioni è distinta.
+
+La prova `prove/orologio.mjs` controlla che cinquanta avanzamenti consecutivi creino una sola catena di animazione. Con `PASSO_FISSO=1` la prova avventura attraversa urti e rampe a 60 passi al secondo, riposizionando il personaggio con il metodo del gioco. La verifica della levetta destra usa la rotazione relativa anche se la lezione termina con la camera girata. Per i test del banco su grafica software, `ATTESA_OSTE` esprime il tempo consentito al caricamento in millisecondi. Con `SOLO_POSE=1` il test evita di ridisegnare la scena durante le misure di contatto, mantenendo gli aggiornamenti delle pose.
+
+Sul Pixel 10 Pro XL vanno verificati il primo ingresso e il ritorno offline, la fluidità vicino alla folla e durante il passaggio fra vestiti e attrezzature a diversi livelli di dettaglio. Le prove su Chromium in cloud usano grafica software e non misurano il tempo di risposta del telefono.

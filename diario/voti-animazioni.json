@@ -1,8 +1,13 @@
 {
   "NPC al rifugio/selfie":{"prima":4,"dopo":8,"foglio":"codex-npc-selfie.jpg","nota":"La coppia prepara la posa, scatta e si china sul telefono. Da rifinire la presa del pollice."},
   "NPC al rifugio/balla":{"prima":6,"dopo":8,"foglio":"codex-npc-balla.jpg","nota":"Un appoggio durante i passi a terra. Restano da rivedere le svolte vicino agli altri ballerini."},
-  "Sulla panca/mangia":{"prima":3,"dopo":7,"foglio":"codex-npc-mangia.jpg","nota":"Il taglio avviene sul piatto, la forchetta raggiunge la bocca. Manca il boccone sui rebbi."},
+  "Sulla panca/mangia":{"prima":3,"dopo":8,"foglio":"codex-boccone.jpg","nota":"La forchetta solleva un pezzetto di canederlo e lo porta alle labbra. La porzione si ripete senza esaurirsi."},
   "Sulla panca/parla":{"prima":5,"dopo":8,"foglio":"codex-npc-mangia.jpg","nota":"La cliente interrompe il gesto per bere dalla cannuccia. Controllare ancora la mano attorno al manico."},
   "Passeggeri/aggancio al sedile":{"prima":2,"dopo":8,"foglio":"codex-npc-blosegg.jpg","nota":"Anche a Blosegg i corpi raggiungono il sedile. Si avverte ancora il cambio di carico."},
-  "Passeggeri/entrata in cabina":{"prima":3,"dopo":7,"foglio":"codex-npc-cabina.jpg","nota":"Quattro passeggeri raggiungono i rispettivi posti. Resta il passaggio dell’attrezzatura al portasci."}
+  "Passeggeri/entrata in cabina":{"prima":3,"dopo":8,"foglio":"codex-portasci.jpg","nota":"Gli sci restano sul vano che viaggia con la porta. Controllare ancora la presa delle dita."},
+  "Passeggeri/passaggio degli sci":{"prima":3,"dopo":8,"foglio":"codex-portasci.jpg","nota":"Alla discesa gli sci passano dal vano alla mano e poi alla spalla. Il guanto resta chiuso."},
+  "NPC sulla neve/presa dello sci in volo":{"prima":4,"dopo":8,"foglio":"codex-gesti-pista.jpg","nota":"L’atleta richiama la gamba sotto il palmo e accompagna il rientro. Il puntale scende ancora di 16 mm sotto il piano di riferimento."},
+  "NPC sulla neve/indicazione":{"prima":5,"dopo":8,"foglio":"codex-gesti-pista.jpg","nota":"Gomito più basso, braccio teso e dito che anticipa il lato. Serve anche una ripresa frontale ravvicinata."},
+  "NPC sulla neve/esultanza":{"prima":6,"dopo":8,"foglio":"codex-gesti-pista.jpg","nota":"Le gambe si raccolgono in volo e le aste si aprono con tempi diversi."},
+  "NPC sulla neve/saluto":{"prima":6,"dopo":8,"foglio":"codex-gesti-pista.jpg","nota":"La mano oscilla sopra la testa e il polso guida il bastoncino. Da rivedere su pendio ripido."}
 }

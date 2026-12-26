@@ -360,6 +360,11 @@ collega('volti/viso','src/pettine.js','src/capelli.js')
 collega('massi/masso','src/natura-massi.js')
 for (const albero of ['abete','larice','cembro','alberello']) collega('bosco/'+albero,'src/natura-rami.js')
 
+collega('stazione monte/Rinneralm','src/garitta-rinneralm.js')
+collega('veicoli/sciCabina','src/sci-portasci.js','src/portasci-npc.js','src/presa-portasci.js')
+collega('cubi/cubo','src/ghiaccio.js','src/colata.js')
+for (const n of ['panchina','cestino']) collega('macchine/' + n,'src/arredo-piazzole.js')
+for (const n of ['tubo','boxParco']) collega('parco-neve/' + n,'src/guide-parco.js')
 const fontiRifugio = {
   Kalcheralm: ['malghe-intagli'],
   Saxnerhütte: ['malghe-veranda'],
@@ -384,6 +389,7 @@ for (const n of ['Malga Calice','Rinneralm','Enzian']) collega('stazione valle/'
 // modello non sono personaggi o versioni ulteriori.
 for (const id of righe.keys()) {
   const [tipo, nome] = id.split('/')
+  if (tipo === 'zaino' || tipo === 'zaini') collega(id,'src/zaini-finiture.js')
   if (tipo === 'casco' || tipo === 'montatura') collega(id, 'src/caschi-inserti.js')
   if (tipo === 'atleta' || tipo === 'gente') {
     const cartella = tipo === 'atleta' ? 'atleti' : 'gente'
