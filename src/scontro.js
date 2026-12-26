@@ -1,7 +1,7 @@
 // Quando chi gioca va addosso a qualcuno, e i corpi che si toccano mentre cadono. I conti sono in scontro-conti.js, le cadute della gente in panico.js.
 import * as THREE from 'three'
 import * as K from './persone-corpo.js'
-import * as Ferite from './ferite.js'
+import { ferisci } from './male.js'
 import { protetto } from './armi.js'
 import { calcolaUrto, contatto, incastro } from './scontro-conti.js'
 import { limita } from './corpo.js'
@@ -46,8 +46,7 @@ export class Scontri {
   te(d, u, S) {
     const U = this.U, rotta = d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta, via = limita(Math.sin(rotta) * u.n[0] - Math.cos(rotta) * u.n[1], 0, 1); if (d.caduta) { d.v = Math.max(0, d.v - u.persa * via); return }
     d.v = Math.max(0.6, d.v - u.persa * via * 0.9); const come = U.suChi(d, u.persa, -u.n[0], -u.n[1], 'scontro', u.zona === 'gambe' || u.groviglio); if (come !== 'lancia' || !d.caduta) return
-    const { dove, quanto } = u.tuo; if (quanto < 0.12) return; const f = Ferite['ferisci'], A = S.R?.extra?.azione // la fa la chat delle cadute: appena c'è, si usa la sua
-    if (f) f(d, { dove, quanto }); else if (A && quanto > 0.5 && u.sangue && A.sangue.acceso) { A.tuaFerita(-u.b * 1.5); A.ferite = Math.max(A.ferite, quanto * 0.4) }
+    const { dove, quanto } = u.tuo; if (quanto >= 0.12) ferisci(d, { dove, quanto, lato: Math.sign(-u.b) }) // la botta contro l'altro; quella contro la neve la conta caduta.js
   }
 
   // ───────── I corpi a terra si toccano
