@@ -78,7 +78,8 @@ window.film = (nome, { n = 9, w = 250, h = 300, viste = ['gioco', 'lato'], da = 
 }
 /** Le braccia da vicino, ferme: pose { nome: { braccia, busto?, piega?, ... } } × azimut in gradi (0 da dietro, 180 davanti) → un foglio. */
 window.pesoTuta = () => { const g = S.tu.atleta.maglia.geometry; return [g.attributes.position.count, g.index.count / 3] }
-window.braccia = (pose, { giri = [0, 90, 180, 230], w = 460, h = 420, dist = 2.1, alto = 1.42, fov = 34 } = {}) => {
+window.braccia = (pose, { giri = [0, 90, 180, 230], w = 460, h = 420, dist = 2.1, alto = 1.42, fov = 34, creta = 0 } = {}) => {
+  if (creta) S.tu.gruppo.traverse((o) => { for (const m of [o.material].flat()) if (m?.userData.tuta && !m.userData.creta) { m.userData.creta = 1; const f = m.onBeforeCompile; m.onBeforeCompile = (q, r) => { f?.call(m, q, r); q.fragmentShader = q.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight=vec3(.10+.62*pow(saturate(dot(normal,normalize(vec3(-.45,.75,.5)))),1.)+.10*saturate(normal.x));\n#include <opaque_fragment>') }; m.customProgramCacheKey = () => 'creta'; m.needsUpdate = true } }) // la forma senza i colori
   passo(1 / 60, COPIONI.curve, 0, null); const F = document.createElement('canvas'), N = Object.entries(pose); F.width = giri.length * w; F.height = N.length * h; const x = F.getContext('2d'), g = S.tu.gruppo, cam = S.c; S.r.setPixelRatio(1); S.r.setSize(w, h, false); cam.aspect = w / h; cam.fov = fov; cam.near = .05; cam.updateProjectionMatrix()
   N.forEach(([nome, q], r) => {
     for (let k = 0; k < 30; k++) S.tu.applica({ piega: q.piega ?? 22, spigolo: 0, angolazione: 0, bustoAvanti: q.busto ?? 12, giroSpalle: 0, avanti: 0, base: 1, tempo: k / 60, vento: 0, ...q, braccia: { ...BRACCIA, ...q.braccia } })
