@@ -36,3 +36,10 @@
 - **Festa:** piano ci si ferma al bordo; sopra i 3,2 m/s, se il gradino è sotto i 60 cm, si sale con gli sci (`festa.sale`). Palco, tinozza, banco, braciere e pali fermano. I bambini non si toccano mai e il tavolo dove siedono non si muove.
 - **Cannoni e lance da neve:** hanno la scheda, tremano e fermano, non cadono.
 - **Prova:** `PORTA=… node prove/sfuse.mjs cartella brinda,mangia,scoppio,sparo,casco,tavolo,spacca,ombrellone,granata,entra` (filma e controlla che niente sprofondi).
+
+## Contatti con la forma vera (26/12)
+
+- **`src/appoggi.js`**: chi si muove tocca con la sua forma, non con la scatola attorno. `forma(gruppo, centro)` dà i punti sporgenti e una scatola per ogni parte; `Zuppa` sono i triangoli fermi di un edificio; `avanza(corpo, dt, { altezza, neve, piani, zuppe, corpi })` fa un passo. Vale per mobili, cose sfuse e pezzi in pista.
+- Per sapere su cosa può appoggiarsi una cosa: `mondo.persone.sfuse.attorno(x, z, r)`. Non rifare un altro motore: chi ha un oggetto nuovo che vola gli dà `punti`, `pezzi`, `raggio` e chiama `avanza`.
+- `attraversa(triangoli, matrice, attorno)` è il controllo, scritto in un altro modo dal motore: dice quanti metri una cosa è dentro pavimento, neve, pali, muri o un'altra cosa.
+- **Prove:** `node prove/appoggi.mjs 60` (lanci a caso e mucchi, pochi secondi, senza browser); `prove/sfuse.mjs` ripete il controllo nel gioco vero dopo ogni scena.
