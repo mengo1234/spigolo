@@ -25,7 +25,7 @@ export class GenteLama {
       const p = this.lista[i], { n, a } = p, f = q?.f; p.t += dt; const lascia = !f || q.perso || lama.apre > 0.35 || p.t > PORTATI.resta || (lama.b < 0.2 && Math.abs(f.v) < 0.4 && p.t > 2.5)
       if (!n.vivo || n.azione !== a || a.fa !== 'cade') { this.lista.splice(i, 1); continue }
       if (lascia) { const s = Math.sin(f?.rotta ?? 0), k = Math.cos(f?.rotta ?? 0), via = p.t > PORTATI.resta ? 0.4 : 1.3; a.vx = (f?.vx ?? 0) + s * via; a.vz = (f?.vz ?? 0) - k * via; a.vy = 0; a.giro = caso(-2, 2); if (a.fase2 !== undefined) a.resta = a.t - a.fase2 + caso(0.8, 1.6); this.lista.splice(i, 1); vivo.manda('rovesciato', { n, x: a.x, z: a.z }); continue }
-      p.su += ((lama.b > 0.3 ? 1 : 0) - p.su) * Math.min(1, dt * 5); const pala = q.visto.pala, fondo = lama.inPala > 0.4 ? 0.62 : 0.2 // sulla neve, se ce n'è, se no in fondo alla lama
+      p.su += ((lama.b > 0.3 ? 1 : 0) - p.su) * Math.min(1, dt * 5); const pala = q.visto.pala, fondo = lama.inPala > 0.4 ? 0.98 : 0.2 // sulla neve, se ce n'è, se no in fondo alla lama
       V.set(p.la - LAMA.perno[0], fondo * p.su + 0.02 - LAMA.perno[1], LAMA.z + 0.42 + 0.5 * (1 - p.su) - LAMA.perno[2]).applyMatrix4(pala.matrixWorld); const h = this.G.M.altezza(V.x, V.z), k = Math.min(1, p.t * 6)
       const ox = a.x, oz = a.z; a.x += (V.x - a.x) * k; a.z += (V.z - a.z) * k; a.h = Math.max(0, (V.y - h) * p.su); a.vx = f.vx; a.vz = f.vz; a.vy = 0; void ox; void oz
       const lungo = Math.PI - f.rotta + p.verso * Math.PI / 2, d = Math.atan2(Math.sin(lungo - a.yaw), Math.cos(lungo - a.yaw)); a.yaw += d * Math.min(1, dt * 5); a.giro = 0; if (a.fase2 !== undefined) a.resta = a.t - a.fase2 + 1 // finché è lassù non si rialza

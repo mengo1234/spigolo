@@ -95,7 +95,7 @@ export class Granate {
       for (let k = 0; k < 26; k++) { const a = Math.random() * 6.283, u = caso(0, 1), r = caso(2, 9) * (1 - u * 0.6); F.lancia(FUOCO, x + Math.cos(a) * 0.3, y + 0.4 + u * 0.5, z + Math.sin(a) * 0.3, Math.cos(a) * r, 1 + u * 9, Math.sin(a) * r, caso(0.7, 1.5), caso(0.28, 0.62), 1, 0.52, 0.13) }
       for (let k = 0; k < 30; k++) { const a = Math.random() * 6.283, r = caso(0.3, 3), g = caso(0.13, 0.36), h = caso(0, 1); F.lancia(FUMO, x + Math.cos(a) * 0.8, y + 0.6 + h * 1.8, z + Math.sin(a) * 0.8, Math.cos(a) * r, caso(2, 6), Math.sin(a) * r, caso(0.8, 1.7), caso(2, 4.4), g * 1.04, g, g * 0.98, caso(0.12, 0.4)) }
       for (let k = 0; k < 44; k++) { const a = Math.random() * 6.283, r = caso(3, 15); F.lancia(SCINTILLA, x, y + 0.3, z, Math.cos(a) * r, caso(2, 11), Math.sin(a) * r, caso(0.07, 0.15), caso(0.4, 1.1), 1, 0.6, 0.2) }
-      this.cratere(x, z, 1.9)
+      if (!this.senzaSegno) this.cratere(x, z, 1.9) // chi brucia lascia il suo segno: src/incendio.js
     }
     d.scossa = Math.min(1.6, (d.scossa ?? 0) + (neve ? 0.4 : 1.6) / (1 + dist / 9)); if (!neve && dist < 16) this.suoni.ovatta(1 - dist / 16)
     // la spinta: più vicino, più forte; chi ha un muro in mezzo la sente meno
