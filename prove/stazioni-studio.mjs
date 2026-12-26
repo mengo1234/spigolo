@@ -24,6 +24,14 @@ const scene = {
 // Le nuove viste si chiedono esplicitamente, così il giro della cabinovia resta leggero.
 const base = Object.keys(scene)
 Object.assign(scene, {
+  'pass-ovovia': ['valle', [-6.91,1.71,15.08], [-6.83,1.67,10.48], 45],
+  'pass-tornello': ['valle', [-7.93,1.17,11.99], [-7.29,1.06,10.69], 53],
+  'pass-schermo': ['valle', [-7.69,1.52,11.19], [-7.29,1.34,10.48], 32],
+  'pass-enzian': ['valle', [-5.64,1.67,14.43], [-2.5,.92,9.78], 35, 'Enzian'],
+  'pass-lettore': ['valle', [-5.65,1.62,10.51], [-4.83,1.26,9.58], 37, 'Enzian'],
+  'pass-piastra': ['valle', [-5.95,.49,10.94], [-4.83,.39,10.22], 49, 'Enzian'],
+  'pass-varco': ['valle', [-5.49,.91,10.95], [-4.57,.74,9.47], 48, 'Enzian'],
+  'pass-ricarica': ['valle', [1.50,1.55,11.23], [.9,1.14,9.93], 61, 'Enzian'],
   puleggia: ['valle', [1.01, 1.65, -1.12], [0, 3.55, -3.48], 62, 'Blosegg'],
   pinze: ['valle', [1.81, 2.48, -3.44], [1.18, 3.23, -4.59], 48, 'Rinneralm'],
   rinvio: ['monte', [-1.6, 1.49, -3.88], [.09, 3.52, -3.43], 64, 'Rinneralm'],
