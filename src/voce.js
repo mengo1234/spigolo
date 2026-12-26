@@ -25,14 +25,32 @@ export const FRASI = {
 }
 const naturale = (v) => (/natural|neural|premium|enhanced|online|wavenet/i.test(v.name) ? 6 : 0) + (/google/i.test(v.name) ? 3 : 0) + (/elsa|isabella|federica|alice|giulia/i.test(v.name) ? 1.5 : 0) + (!v.localService && navigator.onLine ? 4 : 0) + (v.localService ? 0.5 : 0)
 
-const scuola = new Set(Object.keys(incise.frasi))
-const pacchi = [...new Set(Object.values(incise.frasi).flat().map(t => t[0]))]
-const urgenza = /^(Valanga!|Ultime forze|Non ti vedo più|Prima cosa:|Torna sul segno|Giù!|Frena$)/
+const correzione = nome => /^(maestro|ritmo)-/.test(nome)
+const scuola = new Set(Object.keys(incise.frasi).filter(k => correzione(incise.frasi[k][0][0])))
+const pacchi = [...new Set(Object.values(incise.frasi).flat().map(t => t[0]).filter(correzione))]
+// I numeri sono pronunciati insieme al nome e all’unità. Si monta solo fra
+// due frasi intere, programmando entrambe sull’orologio audio del dispositivo.
+export function segmenti(testo, indice = incise.frasi) {
+  if (Object.hasOwn(indice, testo)) return [testo]
+  const prefissi = [
+    ['Ultime forze: ', 'Ultime forze'],
+    ['Toh, una caramella in tasca! Ancora due minuti: ', 'Caramella'],
+  ]
+  for (const [prima, chiave] of prefissi) {
+    if (!testo.startsWith(prima)) continue
+    const dove = testo.slice(prima.length)
+    if (indice[chiave] && Object.hasOwn(indice, dove)) return [chiave, dove]
+  }
+  return []
+}
+
+const urgenza = /^(Pausa$|Toh, una caramella|Valanga!|Ultime forze|Non ti vedo più|Prima cosa:|Torna sul segno|Giù!|Frena$)/
 
 export class Voce {
   constructor(suono) {
     this.suono = suono
     this.banca = new Incisioni(suono)
+    this.banca.fisse = new Set(pacchi)
     this.vicine = new VociVicine(this.banca, incise.scene)
     this.coda = []
     this.ultime = new Map()
@@ -69,16 +87,19 @@ export class Voce {
   }
 
   async prepara() {
-    if (this.caricando || !this.suono?.c) return
-    this.caricando = true
+    if (!this.suono?.c) return
+    if (this.caricando) return this.caricando
+    this.caricando = this.precarica()
+    try { await this.caricando } finally { this.caricando = null }
+  }
+
+  async precarica() {
     canaleMusica(this.suono.c, this.suono.g)
     // Non si aspetta la voce per avviare la discesa.
-    try {
-      for (const nome of pacchi) {
-        if (!this.accesa) break
-        await this.banca.carica(nome)
-      }
-    } finally { this.caricando = false }
+    for (const nome of pacchi) {
+      if (!this.accesa) break
+      await this.banca.carica(nome)
+    }
   }
 
   intorno(S, camera, dt) {
@@ -116,18 +137,18 @@ export class Voce {
     this.ora = q
     this.vicine.ferma()
     const c = this.suono?.c
-    const lista = incise.frasi[q.testo]
-    if (lista && c?.state === 'running' && !q.o.prova) {
-      const taglio = this.variante(q.testo, lista)
+    const pezzi = segmenti(q.testo)
+    if (pezzi.length && c?.state === 'running' && !q.o.prova) {
+      const tagli = pezzi.map(k => this.variante(k, incise.frasi[k]))
       try {
-        if (!this.banca.pronte.has(taglio[0])) await this.banca.carica(taglio[0])
+        const mancanti = tagli.filter(([nome]) => !this.banca.pronte.has(nome))
+        if (mancanti.length) await Promise.all(mancanti.map(([nome]) => this.banca.carica(nome)))
         if (this.ora !== q) return
-        const fonte = this.banca.crea(taglio)
-        if (fonte) {
-          fonte.gain.connect(this.suono.fine)
-          q.ferma = () => fonte.ferma()
+        if (q.scade <= performance.now()) return this.fatto(q)
+        if (tagli.every(([nome]) => this.banca.pronte.has(nome))) {
+          const traccia = this.banca.sequenza(tagli, this.suono.fine, () => this.fatto(q))
+          q.ferma = traccia.ferma
           sottoVoce(c, true)
-          fonte.parti(() => this.fatto(q))
           return
         }
       } catch { /* Il dispositivo ha perso il contesto audio. */ }

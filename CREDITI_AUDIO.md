@@ -21,6 +21,16 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | maestro-8.ogg, maestro-8.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Correzioni a sinistra |
 | terrazza.ogg, terrazza.m4a | Supertone, Supertonic 3 F1–F5 e M1–M5 | Open RAIL-M | Otto conversazioni, anche in tedesco |
 | pista.ogg, pista.m4a | Supertone, Supertonic 3 F1–F5 e M1–M5 | Open RAIL-M | Otto conversazioni, anche in tedesco |
+| ritmo-0.ogg, ritmo-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Incoraggiamenti e frenata |
+| ritmo-1.ogg, ritmo-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Ripartenza, direzioni e gobbe |
+| avvisi.ogg, avvisi.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Zaino, fiato, emergenze e lupi |
+| partenza.ogg, partenza.m4a | Supertone, Supertonic 3 F3 e M1 | Open RAIL-M | Speaker alla partenza e maestro all’atterraggio |
+| distanza-0.ogg, distanza-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Rifugio a 50–500 m |
+| distanza-1.ogg, distanza-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Rifugio a 550 m–1 km |
+| distanza-2.ogg, distanza-2.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Rifugio a 1,1–2 km |
+| distanza-3.ogg, distanza-3.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Rifugio a 2,1–3 km |
+| distanza-4.ogg, distanza-4.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Rifugio a 3,1–4 km |
+| distanza-5.ogg, distanza-5.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Rifugio a 4,1–5 km |
 
 ## Provini privati, esclusi dal sito
 

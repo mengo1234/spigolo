@@ -43,7 +43,7 @@ for (const file of ['personaggi.js', ...readdirSync('src').filter(f => f.endsWit
     const k = [chi, dove, emozione, ...varianti].join('|')
     if (!righe.has(k)) righe.set(k, [chi, emozione, dove, tipo, varianti.join(' / '), origine])
   }
-  visita(program, n => {
+  visita(program, (n, padre) => {
     if (n.type === 'VariableDeclarator') {
       const k = n.id.name, v = n.init
       if (k === 'PERSONE') for (const p of v.properties) cast.add(p.key.name)
@@ -52,7 +52,7 @@ for (const file of ['personaggi.js', ...readdirSync('src').filter(f => f.endsWit
       if (f === 'panico' && ['GRIDA','FILMA','CHIAMA','MALE','RESA'].includes(k)) scrivi(n, 'passante', k, 'paura', testi(v), 'fumetto')
       if (k === 'FRASI' && ['voce','festa'].includes(f)) for (const p of v.properties) scrivi(p, f === 'festa' ? 'ospite' : 'maestro', p.key.name ?? p.key.value, f === 'festa' ? 'festa' : 'guida', testi(p.value), f === 'festa' ? 'fumetto' : 'varianti')
     }
-    if (n.type === 'ArrayExpression' && ['trama','incontri','storia'].includes(f)) {
+    if (n.type === 'ArrayExpression' && padre?.key?.name !== 'chi' && ['trama','incontri','storia'].includes(f)) {
       let [a,b,o] = n.elements
       if (typeof lettera(a) === 'number' && cast.has(lettera(b))) scrivi(n, b.value, 'radio', 'richiamo', testi(o))
       else if (cast.has(lettera(a)) || nome(a) === 'chi') {
@@ -83,11 +83,11 @@ for (const file of ['personaggi.js', ...readdirSync('src').filter(f => f.endsWit
     const correzioni = new Map()
     for (const q of testi) {
       if (q.chiave) {
-        if (!correzioni.has(q.chiave)) correzioni.set(q.chiave,[])
-        correzioni.get(q.chiave).push(q.testo)
+        if (!correzioni.has(q.chiave)) correzioni.set(q.chiave,{ chi:q.personaggio ?? 'maestro', umore:q.umore ?? 'guida', frasi:[] })
+        correzioni.get(q.chiave).frasi.push(q.testo)
       } else scrivi(program,q.voce,q.id.startsWith('pista')?'pista':'terrazza',q.umore,[q.testo],'ambiente')
     }
-    for (const [k,v] of correzioni) scrivi(program,'maestro',k,'incoraggiamento',v,'registrato')
+    for (const [k,v] of correzioni) scrivi(program,v.chi,k,v.umore,v.frasi,'registrato')
   }
   if (f === 'maestro') {
     const { DIFETTI } = await import('../src/maestro.js')

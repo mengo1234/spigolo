@@ -32,6 +32,10 @@ try {
       varianti.add(await p.$eval('#frase',n=>n.textContent))
     }
     assert.equal(varianti.size,4)
+    await p.click('[data-z="distanza"]')
+    await p.select('#scelte','Ultime forze: il rifugio è a 300 metri')
+    await p.click('#ora')
+    await p.waitForFunction('document.querySelector("#frase").textContent.includes("trecento metri")')
     await p.click('#stop')
     assert.deepEqual(errori,[])
     console.log('ok Ascolto alternato, dialoghi e quattro varianti',url?'http':'senza rete')
@@ -52,7 +56,7 @@ try {
         const r = await fetch('/voci/'+nome+'.'+est)
         const audio = await decoder.decodeAudioData(await r.arrayBuffer())
         const y = audio.getChannelData(0)
-        if (nome.startsWith('maestro')) memoria+=y.byteLength
+        if (/^(maestro|ritmo)-/.test(nome)) memoria+=y.byteLength
         for (const [id,da,durata] of tagli) if(id===nome) {
           const fine=Math.round((da+durata)*audio.sampleRate)
           let picco=0

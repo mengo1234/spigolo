@@ -28,8 +28,23 @@ export class Incisioni {
     this.suono = suono
     this.base = base
     this.pronte = new Map()
+    this.fisse = new Set()
+    this.recenti = new Set()
     this.inCorso = new Map()
     this.ordine = formati()
+  }
+
+  // Le lezioni restano pronte. Per dialoghi e zone conserviamo soltanto gli
+  // ultimi pacchetti usati, evitando di tenere tutta la storia in memoria.
+  ricorda(nome) {
+    if (this.fisse.has(nome)) return
+    this.recenti.delete(nome)
+    this.recenti.add(nome)
+    while (this.recenti.size > 4) {
+      const primo = this.recenti.values().next().value
+      this.recenti.delete(primo)
+      this.pronte.delete(primo)
+    }
   }
 
   carica(nome) {
@@ -52,6 +67,7 @@ export class Incisioni {
         if (!r.ok) continue
         const b = await this.decoder.decodeAudioData(await r.arrayBuffer())
         this.pronte.set(nome, b)
+        this.ricorda(nome)
         return b
       } catch { /* Alcuni browser dichiarano Opus ma non decodificano il contenitore. */ }
       finally { clearTimeout(timer) }
@@ -59,19 +75,44 @@ export class Incisioni {
     return null
   }
 
+  // Un solo comando di arresto per tutte le sillabe e le frasi già programmate.
+  sequenza(tagli, uscita, fine) {
+    const fonti = []
+    let quando = this.suono.c.currentTime
+    try {
+      for (const taglio of tagli) {
+        const fonte = this.crea(taglio)
+        fonti.push(fonte)
+        fonte.gain.connect(uscita)
+        fonte.parti(fonti.length === tagli.length ? fine : () => {}, quando)
+        quando += fonte.durata + .075
+      }
+    } catch (e) {
+      for (const f of fonti) {
+        if (!f) continue
+        f.s.onended = null
+        f.s.disconnect()
+        f.gain.disconnect()
+      }
+      throw e
+    }
+    return { ferma() { for (const f of fonti) f.ferma() } }
+  }
+
   // Il chiamante collega i filtri prima di avviare la sorgente.
   crea([nome, da, durata]) {
     const b = this.pronte.get(nome)
     if (!b) return null
+    this.ricorda(nome)
     const c = this.suono.c, s = c.createBufferSource(), gain = c.createGain()
     s.buffer = b
     s.connect(gain)
     let finita = false
     return {
       s, gain, durata,
-      parti(fine) {
+      parti(fine, quando = 0) {
         s.onended = () => { finita = true; s.disconnect(); gain.disconnect(); fine() }
-        s.start(0, da, durata)
+        s.start(quando, da, durata)
       },
       ferma() {
         if (finita) return

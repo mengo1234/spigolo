@@ -1,0 +1,126 @@
+"""Rigenera le tracce dai preset locali di Supertonic 3 e dai testi approvati.
+
+Con Python, numpy, scipy, soundfile, supertonic==1.3.1 e ffmpeg:
+python strumenti/incidi-voci.py /percorso/supertonic-3 /percorso/ciak
+Le due directory restano fuori da public. Per rifare un singolo pacchetto
+aggiungere il nome alla fine del comando. Assegnare un id nuovo ad ogni
+nuovo ciak. I file grezzi già presenti con lo stesso id vengono riutilizzati.
+"""
+from argparse import ArgumentParser
+from pathlib import Path
+import json
+import subprocess
+import numpy as np
+from scipy import ndimage, signal
+import soundfile as sf
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / 'public/voci'
+INDICE = ROOT / 'src/battute-incise.json'
+R = 24000
+
+
+def genera(righe, modello, cartella):
+    tts = None
+    stili = {}
+    for r in righe:
+        file = cartella / (r['id'] + '.wav')
+        if file.is_file():
+            continue
+        if tts is None:
+            import onnxruntime as rt
+            rt.disable_telemetry_events()
+            from supertonic import TTS
+            tts = TTS(model_dir=str(modello), auto_download=False,
+                      intra_op_num_threads=2, inter_op_num_threads=1)
+        v = r['voce']
+        if v not in stili:
+            stili[v] = tts.get_voice_style(v)
+        np.random.seed(r['seme'])
+        y, _ = tts.synthesize(r.get('leggi', r['testo']), stili[v],
+                              lang=r.get('lingua', 'it'), total_steps=8,
+                              speed=r.get('ritmo', 1.045))
+        sf.write(file, y.ravel(), tts.sample_rate, subtype='FLOAT')
+
+
+def filtro(y, f):
+    return signal.sosfilt(signal.butter(2, f, 'highpass', fs=R, output='sos'), y)
+
+
+def inviluppo(a):
+    return np.sqrt(np.maximum(1e-10, ndimage.uniform_filter1d(a*a, 960)))
+
+
+def monta(file):
+    y, sr = sf.read(file)
+    y = filtro(signal.resample_poly(y, R, sr), 77)
+    # Finestre di 10 ms. Tieni il respiro prima dell'attacco e le consonanti finali.
+    e = np.sqrt(np.mean(np.pad(y, (0, (-len(y)) % 240)).reshape(-1, 240)**2, axis=1))
+    vivi = np.flatnonzero(e > max(.0003, e.max()*.016))
+    if not len(vivi):
+        raise ValueError(f'Ciak muto {file}')
+    y = y[max(0, vivi[0]*240-960):vivi[-1]*240+2280]
+    y[:240] *= np.linspace(0, 1, 240)
+    y[-720:] *= np.linspace(1, 0, 720)
+    # Riduzione dinamica delle esse e livellamento delle parti attive.
+    alti = filtro(y, 5100)
+    y -= alti * np.clip((inviluppo(alti)/inviluppo(y)-.38)*.72, 0, .37)
+    pesato = filtro(y, 120) + .46*filtro(y, 1650)
+    q = inviluppo(pesato)
+    y *= .102/np.sqrt(np.mean(pesato[q > q.max()*.085]**2))
+    return .86*np.tanh(y/.86)
+
+
+def codifica(cartella, nome, righe):
+    campioni, tagli, n = [], [], 0
+    for r in righe:
+        y = monta(cartella / (r['id'] + '.wav'))
+        tagli.append([nome, round(n/R, 5), round(len(y)/R, 5)])
+        campioni.extend([y, np.zeros(2400)])
+        n += len(y) + 2400
+    wav = cartella / (nome + '.wav')
+    sf.write(wav, np.concatenate(campioni), R)
+    for est, codec, k in [('ogg', 'libopus', '40k'), ('m4a', 'aac', '64k')]:
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(wav), '-ac', '1',
+                        '-c:a', codec, '-b:a', k, '-metadata',
+                        'comment=Spigolo - voci sintetiche, Supertonic 3 di Supertone',
+                        str(OUT / (nome + '.' + est))], check=True)
+    return tagli
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('modello', type=Path)
+    parser.add_argument('cartella', type=Path)
+    parser.add_argument('pacchi', nargs='*')
+    args = parser.parse_args()
+    args.cartella.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(exist_ok=True)
+    gruppi = {}
+    for r in json.loads((ROOT / 'prove/testi-voce.json').read_text(encoding='utf8')):
+        gruppi.setdefault(r['pacco'], []).append(r)
+    if set(args.pacchi) - gruppi.keys():
+        parser.error('Nome del pacchetto sconosciuto')
+    dati = json.loads(INDICE.read_text(encoding='utf8')) if args.pacchi else dict(scene={}, frasi={})
+    for nome in args.pacchi or gruppi:
+        righe = gruppi[nome]
+        genera(righe, args.modello, args.cartella)
+        tagli = codifica(args.cartella, nome, righe)
+        if nome in ('terrazza', 'pista'):
+            assert len(tagli) % 2 == 0
+            dati['scene'][nome] = [tagli[i:i+2] for i in range(0, len(tagli), 2)]
+        else:
+            frasi = dati['frasi']
+            for k in list(frasi):
+                if frasi[k][0][0] == nome:
+                    del frasi[k]
+            for r, taglio in zip(righe, tagli):
+                lista = frasi.setdefault(r['chiave'], [])
+                if lista and lista[0][0] != nome:
+                    raise ValueError('Tenere insieme tutte le varianti di ' + r['chiave'])
+                lista.append(taglio)
+    INDICE.write_text(json.dumps(dati, ensure_ascii=False, indent=1), encoding='utf8')
+
+
+if __name__ == '__main__':
+    main()

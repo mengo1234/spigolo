@@ -5,7 +5,9 @@
   "testo": "Hai visto dov’è finito il mio guanto?",
   "lingua": "it",
   "ritmo": 1.02,
-  "umore": "curiosa"
+  "umore": "curiosa",
+  "seme": 3374019169,
+  "pacco": "terrazza"
  },
  {
   "id": "terrazza-00-1",
@@ -13,7 +15,9 @@
   "testo": "Quello sul termosifone? È lì da ieri!",
   "lingua": "it",
   "ritmo": 1.02,
-  "umore": "curiosa"
+  "umore": "curiosa",
+  "seme": 209744666,
+  "pacco": "terrazza"
  },
  {
   "id": "terrazza-01-0",
@@ -21,7 +25,9 @@
   "testo": "Facciamo l’ultima?",
   "lingua": "it",
   "ritmo": 1.039,
-  "umore": "sornione"
+  "umore": "sornione",
+  "seme": 3031675112,
+  "pacco": "terrazza"
  },
  {
   "id": "terrazza-01-1b",
@@ -29,7 +35,9 @@
   "testo": "Lo dici da tre piste!",
   "lingua": "it",
   "ritmo": 1.075,
-  "umore": "sornione"
+  "umore": "sornione",
+  "seme": 1991213174,
+  "pacco": "terrazza"
  },
  {
   "id": "terrazza-02-0",
@@ -37,7 +45,9 @@
   "testo": "Due strudel, per favore!",
   "lingua": "it",
   "ritmo": 1.058,
-  "umore": "allegra"
+  "umore": "allegra",
+  "seme": 9321019,
+  "pacco": "terrazza"
  },
  {
   "id": "terrazza-02-1",
@@ -45,7 +55,9 @@
   "testo": "E per me niente?",
   "lingua": "it",
   "ritmo": 1.058,
-  "umore": "allegra"
+  "umore": "allegra",
+  "seme": 2498105852,
+  "pacco": "terrazza"
  },
  {
   "id": "terrazza-03-0",
@@ -53,7 +65,9 @@
   "testo": "Ma hai ballato con gli scarponi?",
   "lingua": "it",
   "ritmo": 1.077,
-  "umore": "sorpreso"
+  "umore": "sorpreso",
+  "seme": 823773808,
+  "pacco": "terrazza"
  },
  {
   "id": "terrazza-03-1",
@@ -61,7 +75,9 @@
   "testo": "Certo! Almeno non mi pestano i piedi.",
   "lingua": "it",
   "ritmo": 1.077,
-  "umore": "sorpreso"
+  "umore": "sorpreso",
+  "seme": 224613715,
+  "pacco": "terrazza"
  },
  {
   "id": "terrazza-04-0b",
@@ -69,7 +85,9 @@
   "testo": "Alla tua, eh!",
   "lingua": "it",
   "ritmo": 1.075,
-  "umore": "allegro"
+  "umore": "allegro",
+  "seme": 1527885587,
+  "pacco": "terrazza"
  },
  {
   "id": "terrazza-04-1b",
@@ -77,7 +95,9 @@
   "testo": "Alla nostra!",
   "lingua": "it",
   "ritmo": 1.0,
-  "umore": "allegro"
+  "umore": "allegro",
+  "seme": 1519576406,
+  "pacco": "terrazza"
  },
  {
   "id": "terrazza-05-0",
@@ -85,7 +105,9 @@
   "testo": "Noch eine Runde?",
   "lingua": "de",
   "ritmo": 1.039,
-  "umore": "allegra"
+  "umore": "allegra",
+  "seme": 472523406,
+  "pacco": "terrazza"
  },
  {
   "id": "terrazza-05-1",
@@ -93,7 +115,9 @@
   "testo": "Ja, aber dann fahren wir!",
   "lingua": "de",
   "ritmo": 1.039,
-  "umore": "allegra"
+  "umore": "allegra",
+  "seme": 2667468004,
+  "pacco": "terrazza"
  },
  {
   "id": "terrazza-06-0b",
@@ -101,7 +125,9 @@
   "testo": "Ehi, questa è la nostra canzone!",
   "lingua": "it",
   "ritmo": 1.075,
-  "umore": "divertita"
+  "umore": "divertita",
+  "seme": 24252600,
+  "pacco": "terrazza"
  },
  {
   "id": "terrazza-06-1",
@@ -109,7 +135,9 @@
   "testo": "Aspetta, appoggio il bicchiere!",
   "lingua": "it",
   "ritmo": 1.058,
-  "umore": "divertita"
+  "umore": "divertita",
+  "seme": 665596368,
+  "pacco": "terrazza"
  },
  {
   "id": "terrazza-07-0",
@@ -117,7 +145,9 @@
   "testo": "Me ne lasci un pezzetto?",
   "lingua": "it",
   "ritmo": 1.077,
-  "umore": "affamato"
+  "umore": "affamato",
+  "seme": 3265886098,
+  "pacco": "terrazza"
  },
  {
   "id": "terrazza-07-1",
@@ -125,7 +155,9 @@
   "testo": "Del piatto, se vuoi.",
   "lingua": "it",
   "ritmo": 1.077,
-  "umore": "affamato"
+  "umore": "affamato",
+  "seme": 4065365373,
+  "pacco": "terrazza"
  },
  {
   "id": "pista-08-0",
@@ -133,7 +165,9 @@
   "testo": "Per la rossa si va di qua?",
   "lingua": "it",
   "ritmo": 1.02,
-  "umore": "curiosa"
+  "umore": "curiosa",
+  "seme": 1714606767,
+  "pacco": "pista"
  },
  {
   "id": "pista-08-1",
@@ -141,7 +175,9 @@
   "testo": "Sì, tieni la destra!",
   "lingua": "it",
   "ritmo": 1.02,
-  "umore": "curiosa"
+  "umore": "curiosa",
+  "seme": 4246335979,
+  "pacco": "pista"
  },
  {
   "id": "pista-09-0b",
@@ -149,7 +185,9 @@
   "testo": "Ci vediamo al ponte!",
   "lingua": "it",
   "ritmo": 1.075,
-  "umore": "allegro"
+  "umore": "allegro",
+  "seme": 3322344901,
+  "pacco": "pista"
  },
  {
   "id": "pista-09-1b",
@@ -157,7 +195,9 @@
   "testo": "Dai, arrivo!",
   "lingua": "it",
   "ritmo": 1.075,
-  "umore": "allegro"
+  "umore": "allegro",
+  "seme": 1179082934,
+  "pacco": "pista"
  },
  {
   "id": "pista-10-0",
@@ -165,7 +205,9 @@
   "testo": "Pausa? Non mi sento più le gambe.",
   "lingua": "it",
   "ritmo": 1.058,
-  "umore": "stanco"
+  "umore": "stanco",
+  "seme": 472717363,
+  "pacco": "pista"
  },
  {
   "id": "pista-10-1",
@@ -173,7 +215,9 @@
   "testo": "Buona idea. Aspettiamo gli altri.",
   "lingua": "it",
   "ritmo": 1.058,
-  "umore": "stanco"
+  "umore": "stanco",
+  "seme": 1995755458,
+  "pacco": "pista"
  },
  {
   "id": "pista-11-0",
@@ -181,7 +225,9 @@
   "testo": "Mi fai una foto?",
   "lingua": "it",
   "ritmo": 1.077,
-  "umore": "divertita"
+  "umore": "divertita",
+  "seme": 516333649,
+  "pacco": "pista"
  },
  {
   "id": "pista-11-1",
@@ -189,7 +235,9 @@
   "testo": "Sì, ma stavolta guarda qui!",
   "lingua": "it",
   "ritmo": 1.077,
-  "umore": "divertita"
+  "umore": "divertita",
+  "seme": 1794818449,
+  "pacco": "pista"
  },
  {
   "id": "pista-12-0b",
@@ -197,7 +245,9 @@
   "testo": "Ma che bella neve!",
   "lingua": "it",
   "ritmo": 1.075,
-  "umore": "allegro"
+  "umore": "allegro",
+  "seme": 1611712424,
+  "pacco": "pista"
  },
  {
   "id": "pista-12-1",
@@ -205,7 +255,9 @@
   "testo": "Sì, di là è ancora tutta liscia.",
   "lingua": "it",
   "ritmo": 1.02,
-  "umore": "allegro"
+  "umore": "allegro",
+  "seme": 3958860214,
+  "pacco": "pista"
  },
  {
   "id": "pista-13-0b",
@@ -213,7 +265,9 @@
   "testo": "Oh, finalmente! Dove sei stata?",
   "lingua": "it",
   "ritmo": 1.075,
-  "umore": "sorpreso"
+  "umore": "sorpreso",
+  "seme": 2798493423,
+  "pacco": "pista"
  },
  {
   "id": "pista-13-1b",
@@ -221,7 +275,9 @@
   "testo": "Ho preso la seggiovia sbagliata!",
   "lingua": "it",
   "ritmo": 1.075,
-  "umore": "sorpreso"
+  "umore": "sorpreso",
+  "seme": 579691328,
+  "pacco": "pista"
  },
  {
   "id": "pista-14-0",
@@ -229,7 +285,9 @@
   "testo": "Ancora un giro prima di pranzo?",
   "lingua": "it",
   "ritmo": 1.058,
-  "umore": "curiosa"
+  "umore": "curiosa",
+  "seme": 456330587,
+  "pacco": "pista"
  },
  {
   "id": "pista-14-1",
@@ -237,7 +295,9 @@
   "testo": "Dai, c’è tempo!",
   "lingua": "it",
   "ritmo": 1.058,
-  "umore": "curiosa"
+  "umore": "curiosa",
+  "seme": 3085230334,
+  "pacco": "pista"
  },
  {
   "id": "pista-15-0",
@@ -245,7 +305,9 @@
   "testo": "Schau mal, da oben!",
   "lingua": "de",
   "ritmo": 1.077,
-  "umore": "felice"
+  "umore": "felice",
+  "seme": 1968964721,
+  "pacco": "pista"
  },
  {
   "id": "pista-15-1",
@@ -253,1014 +315,2638 @@
   "testo": "Wahnsinn!",
   "lingua": "de",
   "ritmo": 1.077,
-  "umore": "felice"
+  "umore": "felice",
+  "seme": 1903213906,
+  "pacco": "pista"
  },
  {
   "id": "m-00-0",
   "chiave": "Piega di più le gambe",
   "voce": "M1",
   "testo": "Giù un po’ con le ginocchia!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 1002797476,
+  "pacco": "maestro-0"
  },
  {
   "id": "m-00-1",
   "chiave": "Piega di più le gambe",
   "voce": "M1",
   "testo": "Dai, piega le gambe!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 4018840711,
+  "pacco": "maestro-0"
  },
  {
   "id": "m-00-2b",
   "chiave": "Piega di più le gambe",
   "voce": "M1",
   "testo": "Un po’ di più. Sì, così, giù!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 2883192300,
+  "pacco": "maestro-0"
  },
  {
   "id": "m-00-3",
   "chiave": "Piega di più le gambe",
   "voce": "M1",
   "testo": "Su, fammi vedere quelle molle!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 2081814156,
+  "pacco": "maestro-0"
  },
  {
   "id": "m-01-0",
   "chiave": "Su al cambio, giù in curva",
   "voce": "M1",
   "testo": "Su al cambio, giù in curva!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 1185177487,
+  "pacco": "maestro-0"
  },
  {
   "id": "m-01-1",
   "chiave": "Su al cambio, giù in curva",
   "voce": "M1",
   "testo": "Distendi le gambe, poi piega!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 3641526883,
+  "pacco": "maestro-0"
  },
  {
   "id": "m-01-2",
   "chiave": "Su al cambio, giù in curva",
   "voce": "M1",
   "testo": "Al cambio sali, poi giù!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 3745222670,
+  "pacco": "maestro-0"
  },
  {
   "id": "m-01-3",
   "chiave": "Su al cambio, giù in curva",
   "voce": "M1",
   "testo": "Dai, sali e scendi con la curva!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 559790944,
+  "pacco": "maestro-0"
  },
  {
   "id": "m-02-0",
   "chiave": "Piega di più la gamba interna",
   "voce": "M1",
   "testo": "Piega la gamba interna!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 2683241293,
+  "pacco": "maestro-0"
  },
  {
   "id": "m-02-1",
   "chiave": "Piega di più la gamba interna",
   "voce": "M1",
   "testo": "Accorcia la gamba di dentro!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 4173973449,
+  "pacco": "maestro-0"
  },
  {
   "id": "m-02-2",
   "chiave": "Piega di più la gamba interna",
   "voce": "M1",
   "testo": "Più piegata, quella interna!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 3288073349,
+  "pacco": "maestro-0"
  },
  {
   "id": "m-02-3",
   "chiave": "Piega di più la gamba interna",
   "voce": "M1",
   "testo": "Dentro la curva, gamba corta!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 3770727884,
+  "pacco": "maestro-0"
  },
  {
   "id": "m-03-0",
   "chiave": "Peso sul piede esterno",
   "voce": "M1",
   "testo": "Carica il piede esterno!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 2120546478,
+  "pacco": "maestro-0"
  },
  {
   "id": "m-03-1",
   "chiave": "Peso sul piede esterno",
   "voce": "M1",
   "testo": "Il peso va fuori!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 3223343115,
+  "pacco": "maestro-0"
  },
  {
   "id": "m-03-2",
   "chiave": "Peso sul piede esterno",
   "voce": "M1",
   "testo": "Premi sullo sci esterno!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 537906265,
+  "pacco": "maestro-0"
  },
  {
   "id": "m-03-3b",
   "chiave": "Peso sul piede esterno",
   "voce": "M1",
   "testo": "Dai, spingi sul piede di fuori!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 2053072803,
+  "pacco": "maestro-0"
  },
  {
   "id": "m-04-0",
   "chiave": "Tieni le spalle in piano",
   "voce": "M1",
   "testo": "Spalle in piano!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 87518769,
+  "pacco": "maestro-1"
  },
  {
   "id": "m-04-1",
   "chiave": "Tieni le spalle in piano",
   "voce": "M1",
   "testo": "Raddrizza le spalle!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 3092898392,
+  "pacco": "maestro-1"
  },
  {
   "id": "m-04-2",
   "chiave": "Tieni le spalle in piano",
   "voce": "M1",
   "testo": "Le spalle alla stessa altezza!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 480763911,
+  "pacco": "maestro-1"
  },
  {
   "id": "m-04-3",
   "chiave": "Tieni le spalle in piano",
   "voce": "M1",
   "testo": "Tieni in linea le spalle!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 3694796449,
+  "pacco": "maestro-1"
  },
  {
   "id": "m-05-0",
   "chiave": "Bacino dentro, spalle fuori",
   "voce": "M1",
   "testo": "Bacino dentro, spalle fuori!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 2523159446,
+  "pacco": "maestro-1"
  },
  {
   "id": "m-05-1",
   "chiave": "Bacino dentro, spalle fuori",
   "voce": "M1",
   "testo": "Entra col fianco, spalle fuori!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 370453864,
+  "pacco": "maestro-1"
  },
  {
   "id": "m-05-2",
   "chiave": "Bacino dentro, spalle fuori",
   "voce": "M1",
   "testo": "Dentro con le anche! Spalle fuori!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 2605748465,
+  "pacco": "maestro-1"
  },
  {
   "id": "m-05-3",
   "chiave": "Bacino dentro, spalle fuori",
   "voce": "M1",
   "testo": "Le spalle fuori, il bacino dentro!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 4060414893,
+  "pacco": "maestro-1"
  },
  {
   "id": "m-06-0",
   "chiave": "Alza il petto",
   "voce": "M1",
   "testo": "Su col petto!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 3153660921,
+  "pacco": "maestro-1"
  },
  {
   "id": "m-06-1",
   "chiave": "Alza il petto",
   "voce": "M1",
   "testo": "Petto alto, guarda avanti!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 3205553164,
+  "pacco": "maestro-1"
  },
  {
   "id": "m-06-2",
   "chiave": "Alza il petto",
   "voce": "M1",
   "testo": "Apri il petto!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 232499321,
+  "pacco": "maestro-1"
  },
  {
   "id": "m-06-3b",
   "chiave": "Alza il petto",
   "voce": "M1",
   "testo": "Dai, un po’ più su col busto!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 3755529858,
+  "pacco": "maestro-1"
  },
  {
   "id": "m-07-0",
   "chiave": "Il petto guarda a valle",
   "voce": "M1",
   "testo": "Petto a valle!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 2344580320,
+  "pacco": "maestro-1"
  },
  {
   "id": "m-07-1b",
   "chiave": "Il petto guarda a valle",
   "voce": "M1",
   "testo": "Tieni il petto verso valle!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 4181427869,
+  "pacco": "maestro-1"
  },
  {
   "id": "m-07-2",
   "chiave": "Il petto guarda a valle",
   "voce": "M1",
   "testo": "Resta col busto verso valle!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 2109320418,
+  "pacco": "maestro-1"
  },
  {
   "id": "m-07-3",
   "chiave": "Il petto guarda a valle",
   "voce": "M1",
   "testo": "Il petto verso valle, dai!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 849911217,
+  "pacco": "maestro-1"
  },
  {
   "id": "m-08-0b",
   "chiave": "Mani su e avanti",
   "voce": "M1",
   "testo": "Mani avanti. Più in alto!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 1505799820,
+  "pacco": "maestro-2"
  },
  {
   "id": "m-08-1",
   "chiave": "Mani su e avanti",
   "voce": "M1",
   "testo": "Fammi vedere le mani!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 1379090812,
+  "pacco": "maestro-2"
  },
  {
   "id": "m-08-2",
   "chiave": "Mani su e avanti",
   "voce": "M1",
   "testo": "Le mani qui, davanti a te!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 1653050598,
+  "pacco": "maestro-2"
  },
  {
   "id": "m-08-3",
   "chiave": "Mani su e avanti",
   "voce": "M1",
   "testo": "Su con le mani, come col vassoio!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 874043892,
+  "pacco": "maestro-2"
  },
  {
   "id": "m-09-0",
   "chiave": "Apri le ginocchia",
   "voce": "M1",
   "testo": "Apri le ginocchia!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 3709832177,
+  "pacco": "maestro-2"
  },
  {
   "id": "m-09-1",
   "chiave": "Apri le ginocchia",
   "voce": "M1",
   "testo": "Ancora un po’ più larghe, le ginocchia!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 1538012735,
+  "pacco": "maestro-2"
  },
  {
   "id": "m-09-2",
   "chiave": "Apri le ginocchia",
   "voce": "M1",
   "testo": "Ginocchia in linea coi piedi!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 550029959,
+  "pacco": "maestro-2"
  },
  {
   "id": "m-09-3b",
   "chiave": "Apri le ginocchia",
   "voce": "M1",
   "testo": "Dai, allarga le ginocchia!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 872064147,
+  "pacco": "maestro-2"
  },
  {
   "id": "m-10-0",
   "chiave": "Allarga i piedi",
   "voce": "M1",
   "testo": "Piedi più larghi!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 1203686667,
+  "pacco": "maestro-2"
  },
  {
   "id": "m-10-1",
   "chiave": "Allarga i piedi",
   "voce": "M1",
   "testo": "Allarga un po’ i piedi!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 980432054,
+  "pacco": "maestro-2"
  },
  {
   "id": "m-10-2",
   "chiave": "Allarga i piedi",
   "voce": "M1",
   "testo": "Apri la base!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 3831642941,
+  "pacco": "maestro-2"
  },
  {
   "id": "m-10-3",
   "chiave": "Allarga i piedi",
   "voce": "M1",
   "testo": "Dai, un po’ di spazio fra i piedi!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 1598867307,
+  "pacco": "maestro-2"
  },
  {
   "id": "m-11-0",
   "chiave": "Piega di più le ginocchia",
   "voce": "M1",
   "testo": "Piega ancora un po’ le ginocchia!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 4039424329,
+  "pacco": "maestro-2"
  },
  {
   "id": "m-11-1",
   "chiave": "Piega di più le ginocchia",
   "voce": "M1",
   "testo": "Scendi un pochino!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 2345924442,
+  "pacco": "maestro-2"
  },
  {
   "id": "m-11-2",
   "chiave": "Piega di più le ginocchia",
   "voce": "M1",
   "testo": "Più giù con le gambe!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 2050888905,
+  "pacco": "maestro-2"
  },
  {
   "id": "m-11-3",
   "chiave": "Piega di più le ginocchia",
   "voce": "M1",
   "testo": "Ancora un po’ di piega!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 3298636755,
+  "pacco": "maestro-2"
  },
  {
   "id": "m-12-0",
   "chiave": "Sei sui talloni. Porta il bacino avanti",
   "voce": "M1",
   "testo": "Sei sui talloni. Avanza col bacino!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 4164521493,
+  "pacco": "maestro-3"
  },
  {
   "id": "m-12-1",
   "chiave": "Sei sui talloni. Porta il bacino avanti",
   "voce": "M1",
   "testo": "Un po’ più avanti con le anche!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 3251304822,
+  "pacco": "maestro-3"
  },
  {
   "id": "m-12-2",
   "chiave": "Sei sui talloni. Porta il bacino avanti",
   "voce": "M1",
   "testo": "Dai, via dai talloni!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 580679724,
+  "pacco": "maestro-3"
  },
  {
   "id": "m-12-3",
   "chiave": "Sei sui talloni. Porta il bacino avanti",
   "voce": "M1",
   "testo": "Avanti col bacino!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 3115513120,
+  "pacco": "maestro-3"
  },
  {
   "id": "m-13-0",
   "chiave": "Troppo sulle punte. Torna al centro del piede",
   "voce": "M1",
   "testo": "Torna al centro del piede!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 1271777005,
+  "pacco": "maestro-3"
  },
  {
   "id": "m-13-1",
   "chiave": "Troppo sulle punte. Torna al centro del piede",
   "voce": "M1",
   "testo": "Sei sulle punte, torna al centro!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 3234981497,
+  "pacco": "maestro-3"
  },
  {
   "id": "m-13-2",
   "chiave": "Troppo sulle punte. Torna al centro del piede",
   "voce": "M1",
   "testo": "Al centro, senti tutto il piede!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 3359110324,
+  "pacco": "maestro-3"
  },
  {
   "id": "m-13-3",
   "chiave": "Troppo sulle punte. Torna al centro del piede",
   "voce": "M1",
   "testo": "Un filo indietro, al centro!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 2903039853,
+  "pacco": "maestro-3"
  },
  {
   "id": "m-14-0",
   "chiave": "Spingi le tibie in avanti, contro lo scarpone",
   "voce": "M1",
   "testo": "Tibie contro gli scarponi!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 1757309644,
+  "pacco": "maestro-3"
  },
  {
   "id": "m-14-1",
   "chiave": "Spingi le tibie in avanti, contro lo scarpone",
   "voce": "M1",
   "testo": "Premi sulla linguetta!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 3760184616,
+  "pacco": "maestro-3"
  },
  {
   "id": "m-14-2",
   "chiave": "Spingi le tibie in avanti, contro lo scarpone",
   "voce": "M1",
   "testo": "Tibie un po’ più avanti!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 1622044931,
+  "pacco": "maestro-3"
  },
  {
   "id": "m-14-3",
   "chiave": "Spingi le tibie in avanti, contro lo scarpone",
   "voce": "M1",
   "testo": "Cerca lo scarpone con la tibia!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 25341811,
+  "pacco": "maestro-3"
  },
  {
   "id": "m-15-0",
   "chiave": "Sei troppo basso, risali un poco",
   "voce": "M1",
   "testo": "Troppo basso, risali!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 1278592046,
+  "pacco": "maestro-3"
  },
  {
   "id": "m-15-1",
   "chiave": "Sei troppo basso, risali un poco",
   "voce": "M1",
   "testo": "Un po’ più su!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 3487272291,
+  "pacco": "maestro-3"
  },
  {
   "id": "m-15-2",
   "chiave": "Sei troppo basso, risali un poco",
   "voce": "M1",
   "testo": "Distendi appena le gambe!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 3932174882,
+  "pacco": "maestro-3"
  },
  {
   "id": "m-15-3",
   "chiave": "Sei troppo basso, risali un poco",
   "voce": "M1",
   "testo": "Dai, vieni su di un palmo!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 2645964495,
+  "pacco": "maestro-3"
  },
  {
   "id": "m-16-0",
   "chiave": "Porta il busto un poco avanti",
   "voce": "M1",
   "testo": "Un filo avanti col busto!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 3482567546,
+  "pacco": "maestro-4"
  },
  {
   "id": "m-16-1",
   "chiave": "Porta il busto un poco avanti",
   "voce": "M1",
   "testo": "Porta avanti il petto!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 2670032931,
+  "pacco": "maestro-4"
  },
  {
   "id": "m-16-2",
   "chiave": "Porta il busto un poco avanti",
   "voce": "M1",
   "testo": "Il busto più avanti!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 3983223077,
+  "pacco": "maestro-4"
  },
  {
   "id": "m-16-3",
   "chiave": "Porta il busto un poco avanti",
   "voce": "M1",
   "testo": "Avanza appena col busto!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 622970211,
+  "pacco": "maestro-4"
  },
  {
   "id": "m-17-0",
   "chiave": "Perfetto, senti questa posizione",
   "voce": "M1",
   "testo": "Ecco, fermo lì! La senti?",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 3196106780,
+  "pacco": "maestro-4"
  },
  {
   "id": "m-17-1",
   "chiave": "Perfetto, senti questa posizione",
   "voce": "M1",
   "testo": "Benissimo, tienila!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 1116764522,
+  "pacco": "maestro-4"
  },
  {
   "id": "m-17-2",
   "chiave": "Perfetto, senti questa posizione",
   "voce": "M1",
   "testo": "Quella è la posizione!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 3211747658,
+  "pacco": "maestro-4"
  },
  {
   "id": "m-17-3b",
   "chiave": "Perfetto, senti questa posizione",
   "voce": "M1",
   "testo": "Ecco, così! Come ti senti?",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 1464080603,
+  "pacco": "maestro-4"
  },
  {
   "id": "m-18-0",
   "chiave": "Che botta!",
   "voce": "M1",
   "testo": "Ahi! Tutto intero?",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 1967122542,
+  "pacco": "maestro-4"
  },
  {
   "id": "m-18-1",
   "chiave": "Che botta!",
   "voce": "M1",
   "testo": "Che volo! Come va?",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 2518840069,
+  "pacco": "maestro-4"
  },
  {
   "id": "m-18-2",
   "chiave": "Che botta!",
   "voce": "M1",
   "testo": "Ohi, piano! Riprendi fiato.",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 431510209,
+  "pacco": "maestro-4"
  },
  {
   "id": "m-18-3",
   "chiave": "Che botta!",
   "voce": "M1",
   "testo": "Neve buona, almeno?",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 3970630228,
+  "pacco": "maestro-4"
  },
  {
   "id": "m-19-0",
   "chiave": "Scontro!",
   "voce": "M1",
   "testo": "Occhio a chi sta sotto!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 1790743355,
+  "pacco": "maestro-4"
  },
  {
   "id": "m-19-1",
   "chiave": "Scontro!",
   "voce": "M1",
   "testo": "Piano, lascia spazio!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 1585536145,
+  "pacco": "maestro-4"
  },
  {
   "id": "m-19-2",
   "chiave": "Scontro!",
   "voce": "M1",
   "testo": "Guarda avanti! Ha la precedenza.",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 2526962803,
+  "pacco": "maestro-4"
  },
  {
   "id": "m-19-3",
   "chiave": "Scontro!",
   "voce": "M1",
   "testo": "Passa più largo, dai!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 523696060,
+  "pacco": "maestro-4"
  },
  {
   "id": "m-20-0",
   "chiave": "Peso fuori!",
   "voce": "M1",
   "testo": "Hai caricato lo sci interno!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 745688731,
+  "pacco": "maestro-5"
  },
  {
   "id": "m-20-1",
   "chiave": "Peso fuori!",
   "voce": "M1",
   "testo": "La prossima, peso fuori!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 2135786911,
+  "pacco": "maestro-5"
  },
  {
   "id": "m-20-2",
   "chiave": "Peso fuori!",
   "voce": "M1",
   "testo": "Sei finito dentro. Premi sull’esterno!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 927456207,
+  "pacco": "maestro-5"
  },
  {
   "id": "m-20-3",
   "chiave": "Peso fuori!",
   "voce": "M1",
   "testo": "Carica lo sci di fuori!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 1623581988,
+  "pacco": "maestro-5"
  },
  {
   "id": "m-21-0c",
   "chiave": "Busto dritto!",
   "voce": "M1",
   "testo": "Più fermo col busto, dai!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 3405837534,
+  "pacco": "maestro-5"
  },
  {
   "id": "m-21-1",
   "chiave": "Busto dritto!",
   "voce": "M1",
   "testo": "Più stabile col busto!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 3410750818,
+  "pacco": "maestro-5"
  },
  {
   "id": "m-21-2",
   "chiave": "Busto dritto!",
   "voce": "M1",
   "testo": "Tieni su il busto!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 1735090767,
+  "pacco": "maestro-5"
  },
  {
   "id": "m-21-3",
   "chiave": "Busto dritto!",
   "voce": "M1",
   "testo": "Il busto dritto, dai!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 2981875636,
+  "pacco": "maestro-5"
  },
  {
   "id": "m-22-0",
   "chiave": "Piega le gambe!",
   "voce": "M1",
   "testo": "Giù con le gambe, schiena ferma!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 4191070992,
+  "pacco": "maestro-5"
  },
  {
   "id": "m-22-1",
   "chiave": "Piega le gambe!",
   "voce": "M1",
   "testo": "Piega le ginocchia, dai!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 764587597,
+  "pacco": "maestro-5"
  },
  {
   "id": "m-22-2c",
   "chiave": "Piega le gambe!",
   "voce": "M1",
   "testo": "Lascia che le gambe facciano da molla!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 3885138199,
+  "pacco": "maestro-5"
  },
  {
   "id": "m-22-3",
   "chiave": "Piega le gambe!",
   "voce": "M1",
   "testo": "Lavora con le gambe!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 2580458904,
+  "pacco": "maestro-5"
  },
  {
   "id": "m-23-0",
   "chiave": "Atterra morbido!",
   "voce": "M1",
   "testo": "All’arrivo fai la molla!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 1181315650,
+  "pacco": "maestro-5"
  },
  {
   "id": "m-23-1",
   "chiave": "Atterra morbido!",
   "voce": "M1",
   "testo": "Quando tocchi, piega le gambe!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 1422580732,
+  "pacco": "maestro-5"
  },
  {
   "id": "m-23-2",
   "chiave": "Atterra morbido!",
   "voce": "M1",
   "testo": "Morbido sulla neve!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 2139065654,
+  "pacco": "maestro-5"
  },
  {
   "id": "m-23-3c",
   "chiave": "Atterra morbido!",
   "voce": "M1",
   "testo": "Appena tocchi, piega le ginocchia!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 2855673298,
+  "pacco": "maestro-5"
  },
  {
   "id": "m-24-0",
   "chiave": "Trick mancato!",
   "voce": "M1",
   "testo": "Mancava un soffio!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 1321544811,
+  "pacco": "maestro-6"
  },
  {
   "id": "m-24-1",
   "chiave": "Trick mancato!",
   "voce": "M1",
   "testo": "Peccato! Ci riproviamo.",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 2797909635,
+  "pacco": "maestro-6"
  },
  {
   "id": "m-24-2",
   "chiave": "Trick mancato!",
   "voce": "M1",
   "testo": "Quasi! Ancora una?",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 2626516282,
+  "pacco": "maestro-6"
  },
  {
   "id": "m-24-3",
   "chiave": "Trick mancato!",
   "voce": "M1",
   "testo": "Dai, al prossimo salto!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 2622880769,
+  "pacco": "maestro-6"
  },
  {
   "id": "m-25-0",
   "chiave": "Trick!",
   "voce": "M1",
   "testo": "Che numero!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 4062522141,
+  "pacco": "maestro-6"
  },
  {
   "id": "m-25-1c",
   "chiave": "Trick!",
   "voce": "M1",
   "testo": "Oh, sì! Grande!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 1356602281,
+  "pacco": "maestro-6"
  },
  {
   "id": "m-25-2",
   "chiave": "Trick!",
   "voce": "M1",
   "testo": "Ma guarda che roba!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 1441699407,
+  "pacco": "maestro-6"
  },
  {
   "id": "m-25-3",
   "chiave": "Trick!",
   "voce": "M1",
   "testo": "Questa me la insegni tu!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 4046447395,
+  "pacco": "maestro-6"
  },
  {
   "id": "m-26-0",
   "chiave": "Si sale",
   "voce": "M1",
   "testo": "Si sale! Riposa le gambe.",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 2692111951,
+  "pacco": "maestro-6"
  },
  {
   "id": "m-26-1d",
   "chiave": "Si sale",
   "voce": "M1",
   "testo": "Ma guarda che vista da quassù!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 1634482899,
+  "pacco": "maestro-6"
  },
  {
   "id": "m-26-2",
   "chiave": "Si sale",
   "voce": "M1",
   "testo": "Su, che in cima si sta bene!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 557724024,
+  "pacco": "maestro-6"
  },
  {
   "id": "m-26-3",
   "chiave": "Si sale",
   "voce": "M1",
   "testo": "Un attimo di fiato, dai.",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 1057619883,
+  "pacco": "maestro-6"
  },
  {
   "id": "m-27-0",
   "chiave": "Si riparte",
   "voce": "M1",
   "testo": "Si riparte!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 60375113,
+  "pacco": "maestro-6"
  },
  {
   "id": "m-27-1",
   "chiave": "Si riparte",
   "voce": "M1",
   "testo": "Dai, andiamo!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 2507991120,
+  "pacco": "maestro-6"
  },
  {
   "id": "m-27-2",
   "chiave": "Si riparte",
   "voce": "M1",
   "testo": "Via, di nuovo in pista!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 2151697310,
+  "pacco": "maestro-6"
  },
  {
   "id": "m-27-3",
   "chiave": "Si riparte",
   "voce": "M1",
   "testo": "Ci siamo, andiamo!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 292313735,
+  "pacco": "maestro-6"
  },
  {
   "id": "m-28-0",
   "chiave": "Curva a destra: piega la gamba destra",
   "voce": "M1",
   "testo": "A destra, piega la destra!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 3801621261,
+  "pacco": "maestro-7"
  },
  {
   "id": "m-28-1",
   "chiave": "Curva a destra: piega la gamba destra",
   "voce": "M1",
   "testo": "Piega la gamba destra!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 4176593133,
+  "pacco": "maestro-7"
  },
  {
   "id": "m-28-2",
   "chiave": "Curva a destra: piega la gamba destra",
   "voce": "M1",
   "testo": "Accorcia la destra!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 1691812201,
+  "pacco": "maestro-7"
  },
  {
   "id": "m-28-3",
   "chiave": "Curva a destra: piega la gamba destra",
   "voce": "M1",
   "testo": "Gamba destra più piegata!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 3470501746,
+  "pacco": "maestro-7"
  },
  {
   "id": "m-29-0",
   "chiave": "Curva a destra: peso sul piede sinistro",
   "voce": "M1",
   "testo": "A destra, peso sul sinistro!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 2557677450,
+  "pacco": "maestro-7"
  },
  {
   "id": "m-29-1",
   "chiave": "Curva a destra: peso sul piede sinistro",
   "voce": "M1",
   "testo": "Carica lo sci sinistro!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 654687615,
+  "pacco": "maestro-7"
  },
  {
   "id": "m-29-2",
   "chiave": "Curva a destra: peso sul piede sinistro",
   "voce": "M1",
   "testo": "Premi sul piede sinistro!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 2365097887,
+  "pacco": "maestro-7"
  },
  {
   "id": "m-29-3",
   "chiave": "Curva a destra: peso sul piede sinistro",
   "voce": "M1",
   "testo": "Curva a destra, spingi sul sinistro!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 3966812543,
+  "pacco": "maestro-7"
  },
  {
   "id": "m-30-0d",
   "chiave": "Curva a destra: su la spalla destra",
   "voce": "M1",
   "testo": "Più su, la spalla destra!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 876740359,
+  "pacco": "maestro-7"
  },
  {
   "id": "m-30-1",
   "chiave": "Curva a destra: su la spalla destra",
   "voce": "M1",
   "testo": "Spalla destra più alta!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 2739807131,
+  "pacco": "maestro-7"
  },
  {
   "id": "m-30-2",
   "chiave": "Curva a destra: su la spalla destra",
   "voce": "M1",
   "testo": "A destra, alza la spalla interna!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 779372640,
+  "pacco": "maestro-7"
  },
  {
   "id": "m-30-3",
   "chiave": "Curva a destra: su la spalla destra",
   "voce": "M1",
   "testo": "Alza un filo la spalla destra!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 2409304296,
+  "pacco": "maestro-7"
  },
  {
   "id": "m-31-0d",
   "chiave": "Su la mano destra",
   "voce": "M1",
   "testo": "Più su, la mano destra!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 2098346811,
+  "pacco": "maestro-7"
  },
  {
   "id": "m-31-1",
   "chiave": "Su la mano destra",
   "voce": "M1",
   "testo": "Alza la destra!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 1285145784,
+  "pacco": "maestro-7"
  },
  {
   "id": "m-31-2",
   "chiave": "Su la mano destra",
   "voce": "M1",
   "testo": "La mano destra più su!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 4151791582,
+  "pacco": "maestro-7"
  },
  {
   "id": "m-31-3",
   "chiave": "Su la mano destra",
   "voce": "M1",
   "testo": "Avanti la mano destra!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 119032112,
+  "pacco": "maestro-7"
  },
  {
   "id": "m-32-0",
   "chiave": "Curva a sinistra: piega la gamba sinistra",
   "voce": "M1",
   "testo": "A sinistra, piega la sinistra!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 4103693913,
+  "pacco": "maestro-8"
  },
  {
   "id": "m-32-1",
   "chiave": "Curva a sinistra: piega la gamba sinistra",
   "voce": "M1",
   "testo": "Piega la gamba sinistra!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 1680173610,
+  "pacco": "maestro-8"
  },
  {
   "id": "m-32-2",
   "chiave": "Curva a sinistra: piega la gamba sinistra",
   "voce": "M1",
   "testo": "Accorcia la sinistra!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 523964925,
+  "pacco": "maestro-8"
  },
  {
   "id": "m-32-3",
   "chiave": "Curva a sinistra: piega la gamba sinistra",
   "voce": "M1",
   "testo": "Gamba sinistra più piegata!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 471726985,
+  "pacco": "maestro-8"
  },
  {
   "id": "m-33-0",
   "chiave": "Curva a sinistra: peso sul piede destro",
   "voce": "M1",
   "testo": "A sinistra, peso sul destro!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 3462995877,
+  "pacco": "maestro-8"
  },
  {
   "id": "m-33-1",
   "chiave": "Curva a sinistra: peso sul piede destro",
   "voce": "M1",
   "testo": "Carica lo sci destro!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 2277267392,
+  "pacco": "maestro-8"
  },
  {
   "id": "m-33-2",
   "chiave": "Curva a sinistra: peso sul piede destro",
   "voce": "M1",
   "testo": "Premi sul piede destro!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 1329734773,
+  "pacco": "maestro-8"
  },
  {
   "id": "m-33-3",
   "chiave": "Curva a sinistra: peso sul piede destro",
   "voce": "M1",
   "testo": "Curva a sinistra, spingi sul destro!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 4095959957,
+  "pacco": "maestro-8"
  },
  {
   "id": "m-34-0d",
   "chiave": "Curva a sinistra: su la spalla sinistra",
   "voce": "M1",
   "testo": "Più su, la spalla sinistra!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 220309618,
+  "pacco": "maestro-8"
  },
  {
   "id": "m-34-1",
   "chiave": "Curva a sinistra: su la spalla sinistra",
   "voce": "M1",
   "testo": "Spalla sinistra più alta!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 3524192931,
+  "pacco": "maestro-8"
  },
  {
   "id": "m-34-2",
   "chiave": "Curva a sinistra: su la spalla sinistra",
   "voce": "M1",
   "testo": "A sinistra, alza la spalla interna!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 284970467,
+  "pacco": "maestro-8"
  },
  {
   "id": "m-34-3",
   "chiave": "Curva a sinistra: su la spalla sinistra",
   "voce": "M1",
   "testo": "Alza un filo la spalla sinistra!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 33876683,
+  "pacco": "maestro-8"
  },
  {
   "id": "m-35-0d",
   "chiave": "Su la mano sinistra",
   "voce": "M1",
   "testo": "Più su, la mano sinistra!",
-  "ritmo": 1.09
+  "ritmo": 1.09,
+  "seme": 1862242606,
+  "pacco": "maestro-8"
  },
  {
   "id": "m-35-1",
   "chiave": "Su la mano sinistra",
   "voce": "M1",
   "testo": "Alza la sinistra!",
-  "ritmo": 1.055
+  "ritmo": 1.055,
+  "seme": 1976137717,
+  "pacco": "maestro-8"
  },
  {
   "id": "m-35-2",
   "chiave": "Su la mano sinistra",
   "voce": "M1",
   "testo": "La mano sinistra più su!",
-  "ritmo": 1.095
+  "ritmo": 1.095,
+  "seme": 3271312845,
+  "pacco": "maestro-8"
  },
  {
   "id": "m-35-3",
   "chiave": "Su la mano sinistra",
   "voce": "M1",
   "testo": "Avanti la mano sinistra!",
-  "ritmo": 1.035
+  "ritmo": 1.035,
+  "seme": 2076761313,
+  "pacco": "maestro-8"
+ },
+ {
+  "id": "ag-000",
+  "voce": "M1",
+  "chiave": "Bella curva",
+  "testo": "Che bella curva!",
+  "umore": "contento",
+  "ritmo": 1.05,
+  "seme": 2130263675,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-001",
+  "voce": "M1",
+  "chiave": "Bella curva",
+  "testo": "Eccola, questa sì!",
+  "umore": "contento",
+  "ritmo": 1.0350000000000001,
+  "seme": 2165357916,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-002",
+  "voce": "M1",
+  "chiave": "Bella curva",
+  "testo": "L’hai sentita? Bella!",
+  "umore": "contento",
+  "ritmo": 1.07,
+  "seme": 619757384,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-003",
+  "voce": "M1",
+  "chiave": "Bella curva",
+  "testo": "Così, fino in fondo!",
+  "umore": "contento",
+  "ritmo": 1.0250000000000001,
+  "seme": 3971804180,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-004",
+  "voce": "M1",
+  "chiave": "Continua così",
+  "testo": "Tienila così!",
+  "umore": "contento",
+  "ritmo": 1.05,
+  "seme": 1769314752,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-005",
+  "voce": "M1",
+  "chiave": "Continua così",
+  "testo": "Dai, un’altra uguale!",
+  "umore": "contento",
+  "ritmo": 1.0350000000000001,
+  "seme": 3144768502,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-006",
+  "voce": "M1",
+  "chiave": "Continua così",
+  "testo": "Bravo, ci sei!",
+  "umore": "contento",
+  "ritmo": 1.07,
+  "seme": 3198674587,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-007",
+  "voce": "M1",
+  "chiave": "Continua così",
+  "testo": "Avanti così!",
+  "umore": "contento",
+  "ritmo": 1.0250000000000001,
+  "seme": 1038238648,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-008",
+  "voce": "M1",
+  "chiave": "Ottimo ritmo",
+  "testo": "Che bel ritmo!",
+  "umore": "contento",
+  "ritmo": 1.05,
+  "seme": 4201407051,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-009",
+  "voce": "M1",
+  "chiave": "Ottimo ritmo",
+  "testo": "Dai, tieni il tempo!",
+  "umore": "contento",
+  "ritmo": 1.0350000000000001,
+  "seme": 2323727326,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-010",
+  "voce": "M1",
+  "chiave": "Ottimo ritmo",
+  "testo": "Ecco il tuo ritmo!",
+  "umore": "contento",
+  "ritmo": 1.07,
+  "seme": 3259860321,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-011",
+  "voce": "M1",
+  "chiave": "Ottimo ritmo",
+  "testo": "Così, una dietro l’altra!",
+  "umore": "contento",
+  "ritmo": 1.0250000000000001,
+  "seme": 682884703,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-012",
+  "voce": "M1",
+  "chiave": "Ti seguo io",
+  "testo": "Vai, ti seguo io!",
+  "umore": "contento",
+  "ritmo": 1.05,
+  "seme": 1220768852,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-013b",
+  "voce": "M1",
+  "chiave": "Ti seguo io",
+  "testo": "Eccomi. Si va?",
+  "umore": "contento",
+  "ritmo": 1.09,
+  "seme": 498955922,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-014",
+  "voce": "M1",
+  "chiave": "Ti seguo io",
+  "testo": "Vai pure, sono qui!",
+  "umore": "contento",
+  "ritmo": 1.07,
+  "seme": 831371237,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-015",
+  "voce": "M1",
+  "chiave": "Ti seguo io",
+  "testo": "Pronto? Partiamo!",
+  "umore": "contento",
+  "ritmo": 1.0250000000000001,
+  "seme": 627124495,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-016",
+  "voce": "M1",
+  "chiave": "Frena",
+  "testo": "Frena!",
+  "umore": "deciso",
+  "ritmo": 1.05,
+  "seme": 96259450,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-017",
+  "voce": "M1",
+  "chiave": "Frena",
+  "testo": "Frena, adesso!",
+  "umore": "deciso",
+  "ritmo": 1.0350000000000001,
+  "seme": 426867137,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-018",
+  "voce": "M1",
+  "chiave": "Frena",
+  "testo": "Ora frena!",
+  "umore": "deciso",
+  "ritmo": 1.07,
+  "seme": 3573355169,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-019",
+  "voce": "M1",
+  "chiave": "Frena",
+  "testo": "Frena qui!",
+  "umore": "deciso",
+  "ritmo": 1.0250000000000001,
+  "seme": 738179174,
+  "pacco": "ritmo-0"
+ },
+ {
+  "id": "ag-020",
+  "voce": "M1",
+  "chiave": "Vai",
+  "testo": "Vai!",
+  "umore": "deciso",
+  "ritmo": 1.05,
+  "seme": 1857641821,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-021",
+  "voce": "M1",
+  "chiave": "Vai",
+  "testo": "Via, riparti!",
+  "umore": "deciso",
+  "ritmo": 1.0350000000000001,
+  "seme": 1508696644,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-022",
+  "voce": "M1",
+  "chiave": "Vai",
+  "testo": "Dai, vai!",
+  "umore": "deciso",
+  "ritmo": 1.07,
+  "seme": 842230157,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-023",
+  "voce": "M1",
+  "chiave": "Vai",
+  "testo": "Riparti!",
+  "umore": "deciso",
+  "ritmo": 1.0250000000000001,
+  "seme": 3826417328,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-024",
+  "voce": "M1",
+  "chiave": "Destra",
+  "testo": "Destra!",
+  "umore": "deciso",
+  "ritmo": 1.05,
+  "seme": 1611032594,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-025",
+  "voce": "M1",
+  "chiave": "Destra",
+  "testo": "A destra!",
+  "umore": "deciso",
+  "ritmo": 1.0350000000000001,
+  "seme": 2880695199,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-026",
+  "voce": "M1",
+  "chiave": "Destra",
+  "testo": "Vai a destra!",
+  "umore": "deciso",
+  "ritmo": 1.07,
+  "seme": 3059061272,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-027",
+  "voce": "M1",
+  "chiave": "Destra",
+  "testo": "Ora a destra!",
+  "umore": "deciso",
+  "ritmo": 1.0250000000000001,
+  "seme": 940469110,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-028",
+  "voce": "M1",
+  "chiave": "Sinistra",
+  "testo": "Sinistra!",
+  "umore": "deciso",
+  "ritmo": 1.05,
+  "seme": 2542896737,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-029",
+  "voce": "M1",
+  "chiave": "Sinistra",
+  "testo": "A sinistra!",
+  "umore": "deciso",
+  "ritmo": 1.0350000000000001,
+  "seme": 2347126472,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-030",
+  "voce": "M1",
+  "chiave": "Sinistra",
+  "testo": "Vai a sinistra!",
+  "umore": "deciso",
+  "ritmo": 1.07,
+  "seme": 4256472903,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-031",
+  "voce": "M1",
+  "chiave": "Sinistra",
+  "testo": "Ora a sinistra!",
+  "umore": "deciso",
+  "ritmo": 1.0250000000000001,
+  "seme": 2926345601,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-032",
+  "voce": "M1",
+  "chiave": "Su",
+  "testo": "Su!",
+  "umore": "deciso",
+  "ritmo": 1.05,
+  "seme": 4258660076,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-033",
+  "voce": "M1",
+  "chiave": "Su",
+  "testo": "Su, dai!",
+  "umore": "deciso",
+  "ritmo": 1.0350000000000001,
+  "seme": 2664184285,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-034",
+  "voce": "M1",
+  "chiave": "Su",
+  "testo": "Risali!",
+  "umore": "deciso",
+  "ritmo": 1.07,
+  "seme": 3661398983,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-035b",
+  "voce": "M1",
+  "chiave": "Su",
+  "testo": "Ora su!",
+  "umore": "deciso",
+  "ritmo": 1.09,
+  "seme": 730190578,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-036",
+  "voce": "M1",
+  "chiave": "Giù",
+  "testo": "Giù!",
+  "umore": "deciso",
+  "ritmo": 1.05,
+  "seme": 3008744026,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-037",
+  "voce": "M1",
+  "chiave": "Giù",
+  "testo": "Giù, dai!",
+  "umore": "deciso",
+  "ritmo": 1.0350000000000001,
+  "seme": 2795961077,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-038b",
+  "voce": "M1",
+  "chiave": "Giù",
+  "testo": "Ora giù!",
+  "umore": "deciso",
+  "ritmo": 1.09,
+  "seme": 2701463151,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-039",
+  "voce": "M1",
+  "chiave": "Giù",
+  "testo": "Scendi!",
+  "umore": "deciso",
+  "ritmo": 1.0250000000000001,
+  "seme": 1638271013,
+  "pacco": "ritmo-1"
+ },
+ {
+  "id": "ag-040bc",
+  "voce": "F3",
+  "chiave": "Via!",
+  "testo": "Pronti... via!",
+  "umore": "entusiasta",
+  "ritmo": 1.04,
+  "seme": 802815657,
+  "pacco": "partenza",
+  "personaggio": "speaker"
+ },
+ {
+  "id": "ag-041bc",
+  "voce": "F3",
+  "chiave": "Via!",
+  "testo": "E sono partiti!",
+  "umore": "entusiasta",
+  "ritmo": 1.04,
+  "seme": 4294841561,
+  "pacco": "partenza",
+  "personaggio": "speaker"
+ },
+ {
+  "id": "ag-042bc",
+  "voce": "F3",
+  "chiave": "Via!",
+  "testo": "Via, via, via!",
+  "umore": "entusiasta",
+  "ritmo": 1.04,
+  "seme": 3346700252,
+  "pacco": "partenza",
+  "personaggio": "speaker"
+ },
+ {
+  "id": "ag-043bc",
+  "voce": "F3",
+  "chiave": "Via!",
+  "testo": "E si parte!",
+  "umore": "entusiasta",
+  "ritmo": 1.04,
+  "seme": 4151380569,
+  "pacco": "partenza",
+  "personaggio": "speaker"
+ },
+ {
+  "id": "ag-044",
+  "voce": "M1",
+  "chiave": "Atterra piegando le ginocchia",
+  "testo": "Piega le ginocchia quando atterri!",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1955460915,
+  "pacco": "partenza"
+ },
+ {
+  "id": "ag-045",
+  "voce": "M1",
+  "chiave": "Atterra piegando le ginocchia",
+  "testo": "All’arrivo, gambe morbide!",
+  "umore": "guida",
+  "ritmo": 1.0350000000000001,
+  "seme": 1686095773,
+  "pacco": "partenza"
+ },
+ {
+  "id": "ag-046",
+  "voce": "M1",
+  "chiave": "Atterra piegando le ginocchia",
+  "testo": "Atterra sulle gambe piegate!",
+  "umore": "guida",
+  "ritmo": 1.07,
+  "seme": 3434327923,
+  "pacco": "partenza"
+ },
+ {
+  "id": "ag-047",
+  "voce": "M1",
+  "chiave": "Atterra piegando le ginocchia",
+  "testo": "Ammortizza con le ginocchia!",
+  "umore": "guida",
+  "ritmo": 1.0250000000000001,
+  "seme": 1126702816,
+  "pacco": "partenza"
+ },
+ {
+  "id": "ag-048",
+  "voce": "M1",
+  "chiave": "Ultime forze",
+  "testo": "Tieni duro!",
+  "umore": "preoccupato",
+  "ritmo": 1.05,
+  "seme": 2822693183,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-049",
+  "voce": "M1",
+  "chiave": "Ultime forze",
+  "testo": "Coraggio!",
+  "umore": "preoccupato",
+  "ritmo": 1.0350000000000001,
+  "seme": 3361066925,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-050",
+  "voce": "M1",
+  "chiave": "Ultime forze",
+  "testo": "Ancora uno sforzo!",
+  "umore": "preoccupato",
+  "ritmo": 1.07,
+  "seme": 134318660,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-051",
+  "voce": "M1",
+  "chiave": "Ultime forze",
+  "testo": "Dai, ci sei quasi!",
+  "umore": "preoccupato",
+  "ritmo": 1.0250000000000001,
+  "seme": 1693457934,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-052",
+  "voce": "M1",
+  "chiave": "Caramella",
+  "testo": "Una caramella! Hai altri due minuti.",
+  "umore": "sollevato",
+  "ritmo": 1.05,
+  "seme": 169284064,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-053b",
+  "voce": "M1",
+  "chiave": "Caramella",
+  "testo": "Oh, una caramella! Due minuti in più.",
+  "umore": "sollevato",
+  "ritmo": 1.08,
+  "seme": 1669545608,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-054",
+  "voce": "M1",
+  "chiave": "Caramella",
+  "testo": "Una caramella in tasca! Altri due minuti.",
+  "umore": "sollevato",
+  "ritmo": 1.07,
+  "seme": 1068220615,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-055",
+  "voce": "M1",
+  "chiave": "Caramella",
+  "testo": "Dai, una caramella! Hai due minuti.",
+  "umore": "sollevato",
+  "ritmo": 1.0250000000000001,
+  "seme": 225210422,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-056b",
+  "voce": "M1",
+  "chiave": "Lo zaino è vuoto",
+  "testo": "Lo zaino? È vuoto.",
+  "umore": "sorpreso",
+  "ritmo": 1.08,
+  "seme": 644918218,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-057",
+  "voce": "M1",
+  "chiave": "Lo zaino è vuoto",
+  "testo": "Finito tutto, eh?",
+  "umore": "sorpreso",
+  "ritmo": 1.0350000000000001,
+  "seme": 2662498017,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-058",
+  "voce": "M1",
+  "chiave": "Lo zaino è vuoto",
+  "testo": "Niente. Zaino vuoto.",
+  "umore": "sorpreso",
+  "ritmo": 1.07,
+  "seme": 2284988359,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-059",
+  "voce": "M1",
+  "chiave": "Lo zaino è vuoto",
+  "testo": "Non ti resta niente nello zaino.",
+  "umore": "sorpreso",
+  "ritmo": 1.0250000000000001,
+  "seme": 3092543856,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-060",
+  "voce": "M1",
+  "chiave": "Ultime forze: mangia dallo zaino!",
+  "testo": "Dai, apri lo zaino. Mangia qualcosa!",
+  "umore": "preoccupato",
+  "ritmo": 1.05,
+  "seme": 2654819432,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-061b",
+  "voce": "M1",
+  "chiave": "Ultime forze: mangia dallo zaino!",
+  "testo": "Sei al limite! Mangia qualcosa, nello zaino!",
+  "umore": "preoccupato",
+  "ritmo": 1.08,
+  "seme": 159357602,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-062b",
+  "voce": "M1",
+  "chiave": "Ultime forze: mangia dallo zaino!",
+  "testo": "Lo zaino! Forza, mangia qualcosa!",
+  "umore": "preoccupato",
+  "ritmo": 1.08,
+  "seme": 1669246577,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-063b",
+  "voce": "M1",
+  "chiave": "Ultime forze: mangia dallo zaino!",
+  "testo": "Su, prendi qualcosa da mangiare dallo zaino!",
+  "umore": "preoccupato",
+  "ritmo": 1.08,
+  "seme": 2507367203,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-064",
+  "voce": "M1",
+  "chiave": "Sei stanco. Una mano alla schiena: mangia qualcosa",
+  "testo": "Hai fame? Mano dietro la schiena, prendi qualcosa da mangiare.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 2003510966,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-065",
+  "voce": "M1",
+  "chiave": "Sei stanco. Segui la freccia: c’è un rifugio",
+  "testo": "Ti serve una pausa. Segui la freccia fino al rifugio.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1897290198,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-066",
+  "voce": "M1",
+  "chiave": "cerca un rifugio",
+  "testo": "Cerca un rifugio!",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1804226234,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-067",
+  "voce": "M1",
+  "chiave": "Ti riporto in pista",
+  "testo": "Dai, ti riporto in pista.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1071916015,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-068",
+  "voce": "M1",
+  "chiave": "Scia dove vuoi. Segui la freccia.",
+  "testo": "Scegli tu la strada. Tieni d’occhio la freccia!",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 990042939,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-069",
+  "voce": "M1",
+  "chiave": "Hai visto? Lo yeti!",
+  "testo": "L’hai visto anche tu? Lo yeti!",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 3578888024,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-070",
+  "voce": "M1",
+  "chiave": "Torna sul segno di partenza",
+  "testo": "Torna sul segno di partenza.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 868217520,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-071",
+  "voce": "M1",
+  "chiave": "Sfida del giorno fatta!",
+  "testo": "E anche la sfida di oggi è fatta!",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 3761418638,
+  "pacco": "avvisi"
+ },
+ {
+  "id": "ag-072",
+  "voce": "M1",
+  "chiave": "il rifugio è a 50 metri",
+  "testo": "Il rifugio è a cinquanta metri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1396024024,
+  "pacco": "distanza-0"
+ },
+ {
+  "id": "ag-073",
+  "voce": "M1",
+  "chiave": "il rifugio è a 100 metri",
+  "testo": "Il rifugio è a cento metri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 685223344,
+  "pacco": "distanza-0"
+ },
+ {
+  "id": "ag-074",
+  "voce": "M1",
+  "chiave": "il rifugio è a 150 metri",
+  "testo": "Il rifugio è a centocinquanta metri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 2695992494,
+  "pacco": "distanza-0"
+ },
+ {
+  "id": "ag-075",
+  "voce": "M1",
+  "chiave": "il rifugio è a 200 metri",
+  "testo": "Il rifugio è a duecento metri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1327248804,
+  "pacco": "distanza-0"
+ },
+ {
+  "id": "ag-076",
+  "voce": "M1",
+  "chiave": "il rifugio è a 250 metri",
+  "testo": "Il rifugio è a duecentocinquanta metri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1332934818,
+  "pacco": "distanza-0"
+ },
+ {
+  "id": "ag-077",
+  "voce": "M1",
+  "chiave": "il rifugio è a 300 metri",
+  "testo": "Il rifugio è a trecento metri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 386655271,
+  "pacco": "distanza-0"
+ },
+ {
+  "id": "ag-078",
+  "voce": "M1",
+  "chiave": "il rifugio è a 350 metri",
+  "testo": "Il rifugio è a trecentocinquanta metri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 3434771478,
+  "pacco": "distanza-0"
+ },
+ {
+  "id": "ag-079",
+  "voce": "M1",
+  "chiave": "il rifugio è a 400 metri",
+  "testo": "Il rifugio è a quattrocento metri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 4119798080,
+  "pacco": "distanza-0"
+ },
+ {
+  "id": "ag-080",
+  "voce": "M1",
+  "chiave": "il rifugio è a 450 metri",
+  "testo": "Il rifugio è a quattrocentocinquanta metri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 3079001131,
+  "pacco": "distanza-0"
+ },
+ {
+  "id": "ag-081",
+  "voce": "M1",
+  "chiave": "il rifugio è a 500 metri",
+  "testo": "Il rifugio è a cinquecento metri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 525281258,
+  "pacco": "distanza-0"
+ },
+ {
+  "id": "ag-082",
+  "voce": "M1",
+  "chiave": "il rifugio è a 550 metri",
+  "testo": "Il rifugio è a cinquecentocinquanta metri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 3934856226,
+  "pacco": "distanza-1"
+ },
+ {
+  "id": "ag-083",
+  "voce": "M1",
+  "chiave": "il rifugio è a 600 metri",
+  "testo": "Il rifugio è a seicento metri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 3987128180,
+  "pacco": "distanza-1"
+ },
+ {
+  "id": "ag-084",
+  "voce": "M1",
+  "chiave": "il rifugio è a 650 metri",
+  "testo": "Il rifugio è a seicentocinquanta metri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 3430013087,
+  "pacco": "distanza-1"
+ },
+ {
+  "id": "ag-085",
+  "voce": "M1",
+  "chiave": "il rifugio è a 700 metri",
+  "testo": "Il rifugio è a settecento metri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 4270757347,
+  "pacco": "distanza-1"
+ },
+ {
+  "id": "ag-086",
+  "voce": "M1",
+  "chiave": "il rifugio è a 750 metri",
+  "testo": "Il rifugio è a settecentocinquanta metri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1781582553,
+  "pacco": "distanza-1"
+ },
+ {
+  "id": "ag-087",
+  "voce": "M1",
+  "chiave": "il rifugio è a 800 metri",
+  "testo": "Il rifugio è a ottocento metri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 680989744,
+  "pacco": "distanza-1"
+ },
+ {
+  "id": "ag-088b",
+  "voce": "M1",
+  "chiave": "il rifugio è a 850 metri",
+  "testo": "Mancano ottocentocinquanta metri al rifugio.",
+  "umore": "guida",
+  "ritmo": 1.07,
+  "seme": 1128696105,
+  "pacco": "distanza-1"
+ },
+ {
+  "id": "ag-089",
+  "voce": "M1",
+  "chiave": "il rifugio è a 900 metri",
+  "testo": "Il rifugio è a novecento metri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1103607383,
+  "pacco": "distanza-1"
+ },
+ {
+  "id": "ag-090",
+  "voce": "M1",
+  "chiave": "il rifugio è a 950 metri",
+  "testo": "Il rifugio è a novecentocinquanta metri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 3031061217,
+  "pacco": "distanza-1"
+ },
+ {
+  "id": "ag-091",
+  "voce": "M1",
+  "chiave": "il rifugio è a 1 chilometri",
+  "testo": "Il rifugio è a un chilometro.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 528759109,
+  "pacco": "distanza-1"
+ },
+ {
+  "id": "ag-092",
+  "voce": "M1",
+  "chiave": "il rifugio è a 1,1 chilometri",
+  "testo": "Il rifugio è a uno virgola uno chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 990278826,
+  "pacco": "distanza-2"
+ },
+ {
+  "id": "ag-093",
+  "voce": "M1",
+  "chiave": "il rifugio è a 1,2 chilometri",
+  "testo": "Il rifugio è a uno virgola due chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 2002414422,
+  "pacco": "distanza-2"
+ },
+ {
+  "id": "ag-094",
+  "voce": "M1",
+  "chiave": "il rifugio è a 1,3 chilometri",
+  "testo": "Il rifugio è a uno virgola tre chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1610665201,
+  "pacco": "distanza-2"
+ },
+ {
+  "id": "ag-095",
+  "voce": "M1",
+  "chiave": "il rifugio è a 1,4 chilometri",
+  "testo": "Il rifugio è a uno virgola quattro chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 188567929,
+  "pacco": "distanza-2"
+ },
+ {
+  "id": "ag-096",
+  "voce": "M1",
+  "chiave": "il rifugio è a 1,5 chilometri",
+  "testo": "Il rifugio è a uno virgola cinque chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 3500279820,
+  "pacco": "distanza-2"
+ },
+ {
+  "id": "ag-097",
+  "voce": "M1",
+  "chiave": "il rifugio è a 1,6 chilometri",
+  "testo": "Il rifugio è a uno virgola sei chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 3150846032,
+  "pacco": "distanza-2"
+ },
+ {
+  "id": "ag-098",
+  "voce": "M1",
+  "chiave": "il rifugio è a 1,7 chilometri",
+  "testo": "Il rifugio è a uno virgola sette chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1024795384,
+  "pacco": "distanza-2"
+ },
+ {
+  "id": "ag-099",
+  "voce": "M1",
+  "chiave": "il rifugio è a 1,8 chilometri",
+  "testo": "Il rifugio è a uno virgola otto chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1040480406,
+  "pacco": "distanza-2"
+ },
+ {
+  "id": "ag-100",
+  "voce": "M1",
+  "chiave": "il rifugio è a 1,9 chilometri",
+  "testo": "Il rifugio è a uno virgola nove chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 152507158,
+  "pacco": "distanza-2"
+ },
+ {
+  "id": "ag-101",
+  "voce": "M1",
+  "chiave": "il rifugio è a 2 chilometri",
+  "testo": "Il rifugio è a due chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 2312184678,
+  "pacco": "distanza-2"
+ },
+ {
+  "id": "ag-102",
+  "voce": "M1",
+  "chiave": "il rifugio è a 2,1 chilometri",
+  "testo": "Il rifugio è a due virgola uno chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1382890678,
+  "pacco": "distanza-3"
+ },
+ {
+  "id": "ag-103",
+  "voce": "M1",
+  "chiave": "il rifugio è a 2,2 chilometri",
+  "testo": "Il rifugio è a due virgola due chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 506536778,
+  "pacco": "distanza-3"
+ },
+ {
+  "id": "ag-104",
+  "voce": "M1",
+  "chiave": "il rifugio è a 2,3 chilometri",
+  "testo": "Il rifugio è a due virgola tre chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 158041325,
+  "pacco": "distanza-3"
+ },
+ {
+  "id": "ag-105",
+  "voce": "M1",
+  "chiave": "il rifugio è a 2,4 chilometri",
+  "testo": "Il rifugio è a due virgola quattro chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 3709603510,
+  "pacco": "distanza-3"
+ },
+ {
+  "id": "ag-106",
+  "voce": "M1",
+  "chiave": "il rifugio è a 2,5 chilometri",
+  "testo": "Il rifugio è a due virgola cinque chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 660484012,
+  "pacco": "distanza-3"
+ },
+ {
+  "id": "ag-107",
+  "voce": "M1",
+  "chiave": "il rifugio è a 2,6 chilometri",
+  "testo": "Il rifugio è a due virgola sei chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 3534049356,
+  "pacco": "distanza-3"
+ },
+ {
+  "id": "ag-108",
+  "voce": "M1",
+  "chiave": "il rifugio è a 2,7 chilometri",
+  "testo": "Il rifugio è a due virgola sette chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 2741362540,
+  "pacco": "distanza-3"
+ },
+ {
+  "id": "ag-109",
+  "voce": "M1",
+  "chiave": "il rifugio è a 2,8 chilometri",
+  "testo": "Il rifugio è a due virgola otto chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 711741329,
+  "pacco": "distanza-3"
+ },
+ {
+  "id": "ag-110",
+  "voce": "M1",
+  "chiave": "il rifugio è a 2,9 chilometri",
+  "testo": "Il rifugio è a due virgola nove chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 4221123024,
+  "pacco": "distanza-3"
+ },
+ {
+  "id": "ag-111",
+  "voce": "M1",
+  "chiave": "il rifugio è a 3 chilometri",
+  "testo": "Il rifugio è a tre chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 3441549904,
+  "pacco": "distanza-3"
+ },
+ {
+  "id": "ag-112",
+  "voce": "M1",
+  "chiave": "il rifugio è a 3,1 chilometri",
+  "testo": "Il rifugio è a tre virgola uno chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 90242959,
+  "pacco": "distanza-4"
+ },
+ {
+  "id": "ag-113",
+  "voce": "M1",
+  "chiave": "il rifugio è a 3,2 chilometri",
+  "testo": "Il rifugio è a tre virgola due chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1228726387,
+  "pacco": "distanza-4"
+ },
+ {
+  "id": "ag-114",
+  "voce": "M1",
+  "chiave": "il rifugio è a 3,3 chilometri",
+  "testo": "Il rifugio è a tre virgola tre chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1583761364,
+  "pacco": "distanza-4"
+ },
+ {
+  "id": "ag-115",
+  "voce": "M1",
+  "chiave": "il rifugio è a 3,4 chilometri",
+  "testo": "Il rifugio è a tre virgola quattro chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 2205625246,
+  "pacco": "distanza-4"
+ },
+ {
+  "id": "ag-116",
+  "voce": "M1",
+  "chiave": "il rifugio è a 3,5 chilometri",
+  "testo": "Il rifugio è a tre virgola cinque chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 2457995732,
+  "pacco": "distanza-4"
+ },
+ {
+  "id": "ag-117",
+  "voce": "M1",
+  "chiave": "il rifugio è a 3,6 chilometri",
+  "testo": "Il rifugio è a tre virgola sei chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 2242417525,
+  "pacco": "distanza-4"
+ },
+ {
+  "id": "ag-118",
+  "voce": "M1",
+  "chiave": "il rifugio è a 3,7 chilometri",
+  "testo": "Il rifugio è a tre virgola sette chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 2945226449,
+  "pacco": "distanza-4"
+ },
+ {
+  "id": "ag-119",
+  "voce": "M1",
+  "chiave": "il rifugio è a 3,8 chilometri",
+  "testo": "Il rifugio è a tre virgola otto chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1967049306,
+  "pacco": "distanza-4"
+ },
+ {
+  "id": "ag-120",
+  "voce": "M1",
+  "chiave": "il rifugio è a 3,9 chilometri",
+  "testo": "Il rifugio è a tre virgola nove chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1610027320,
+  "pacco": "distanza-4"
+ },
+ {
+  "id": "ag-121",
+  "voce": "M1",
+  "chiave": "il rifugio è a 4 chilometri",
+  "testo": "Il rifugio è a quattro chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 3625010686,
+  "pacco": "distanza-4"
+ },
+ {
+  "id": "ag-122",
+  "voce": "M1",
+  "chiave": "il rifugio è a 4,1 chilometri",
+  "testo": "Il rifugio è a quattro virgola uno chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1955764717,
+  "pacco": "distanza-5"
+ },
+ {
+  "id": "ag-123",
+  "voce": "M1",
+  "chiave": "il rifugio è a 4,2 chilometri",
+  "testo": "Il rifugio è a quattro virgola due chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 564099717,
+  "pacco": "distanza-5"
+ },
+ {
+  "id": "ag-124",
+  "voce": "M1",
+  "chiave": "il rifugio è a 4,3 chilometri",
+  "testo": "Il rifugio è a quattro virgola tre chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1677057925,
+  "pacco": "distanza-5"
+ },
+ {
+  "id": "ag-125",
+  "voce": "M1",
+  "chiave": "il rifugio è a 4,4 chilometri",
+  "testo": "Il rifugio è a quattro virgola quattro chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 3163054489,
+  "pacco": "distanza-5"
+ },
+ {
+  "id": "ag-126",
+  "voce": "M1",
+  "chiave": "il rifugio è a 4,5 chilometri",
+  "testo": "Il rifugio è a quattro virgola cinque chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 2476552270,
+  "pacco": "distanza-5"
+ },
+ {
+  "id": "ag-127",
+  "voce": "M1",
+  "chiave": "il rifugio è a 4,6 chilometri",
+  "testo": "Il rifugio è a quattro virgola sei chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 2479427224,
+  "pacco": "distanza-5"
+ },
+ {
+  "id": "ag-128",
+  "voce": "M1",
+  "chiave": "il rifugio è a 4,7 chilometri",
+  "testo": "Il rifugio è a quattro virgola sette chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1968453364,
+  "pacco": "distanza-5"
+ },
+ {
+  "id": "ag-129",
+  "voce": "M1",
+  "chiave": "il rifugio è a 4,8 chilometri",
+  "testo": "Il rifugio è a quattro virgola otto chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1182411179,
+  "pacco": "distanza-5"
+ },
+ {
+  "id": "ag-130",
+  "voce": "M1",
+  "chiave": "il rifugio è a 4,9 chilometri",
+  "testo": "Il rifugio è a quattro virgola nove chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 2370062383,
+  "pacco": "distanza-5"
+ },
+ {
+  "id": "ag-131",
+  "voce": "M1",
+  "chiave": "il rifugio è a 5 chilometri",
+  "testo": "Il rifugio è a cinque chilometri.",
+  "umore": "guida",
+  "ritmo": 1.05,
+  "seme": 1300151767,
+  "pacco": "distanza-5"
+ },
+ {
+  "id": "ag-lupic",
+  "chiave": "Lupi…",
+  "voce": "M1",
+  "testo": "Piano... Li senti? I lupi.",
+  "ritmo": 0.97,
+  "umore": "paura",
+  "seme": 338145321,
+  "pacco": "avvisi"
  }
 ]

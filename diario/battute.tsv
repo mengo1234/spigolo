@@ -298,7 +298,6 @@ greta	sornione	trama	parlato	Il thermos non ha il tappo. L’ha perso lui, nell�
 greta	fianchi	trama	parlato	Il brodo aspetta. Le schiene meno.	trama.js:35
 greta	richiamo	radio	parlato	Curve larghe e tonde! Il brodo non ama gli strappi.	trama.js:38
 greta	richiamo	radio	parlato	Qui è più ripido. Entra piano, esci piano.	trama.js:39
-toni	naturale	trama	parlato	greta	trama.js:40
 toni	felice	trama	parlato	Brodo! L’unica medicina che non discute.	trama.js:41
 toni	sornione	trama	parlato	Ne manca. Lo avete annaffiato, il larice?	trama.js:41
 toni	felice	trama	parlato	Non ne manca una goccia. Hai le ginocchia di velluto.	trama.js:42
@@ -326,7 +325,6 @@ sepp	conserte	trama	tedesco	Gut. Brunhilde schläft gern.	trama.js:67
 sepp	richiamo	radio	parlato	Non guardare gli sci. Loro sanno dove sono.	trama.js:70
 sepp	richiamo	radio	parlato	Bravo. Augen vor. Occhi avanti.	trama.js:70
 sepp	richiamo	radio	parlato	Adesso il bosco. Una torcia, e già cerchi la prossima.	trama.js:71
-sepp	naturale	trama	parlato	volpe	trama.js:72
 volpe	sornione	trama	parlato	Che romantico. Un trattore e una candela.	trama.js:73
 sepp	seccato	trama	parlato	Gatto. Delle nevi.	trama.js:73
 volpe	sornione	trama	parlato	Da lunedì qui c’è un cancello. Soci, spumante, silenzio.	trama.js:74
@@ -338,7 +336,6 @@ fumagalli	preoccupato	trama	parlato	Volpe è in fondo alla pista. In mezzo ci so
 fumagalli	preoccupato	trama	parlato	Ballano. Non guardano. Alcuni non stanno in piedi già da soli.	trama.js:84
 fumagalli	annuisce	trama	parlato	Intanto controllo le virgole.	trama.js:84
 fumagalli	richiamo	radio	parlato	Curve corte! E chieda permesso!	trama.js:87
-volpe	naturale	trama	parlato	rudi	trama.js:88
 volpe	sornione	trama	parlato	Sei entrato. E sai di birra. Rudi, leggi.	trama.js:89
 rudi	stupito	trama	parlato	«Il sottoscritto sfida…» Ci sono tre timbri.	trama.js:89
 volpe	serio	trama	parlato	Una gara. La Discesa intera. Se vinco io, cancello.	trama.js:90
@@ -351,7 +348,6 @@ cardamone	spiega	trama	parlato	Lo segua. Se si volta, lei è un albero.	trama.js
 cardamone	conserte	trama	parlato	Resto qui. Mimetizzato.	trama.js:99
 cardamone	richiamo	radio	parlato	Quando rallenta, freni anche lei. Di traverso!	trama.js:102
 cardamone	richiamo	radio	parlato	Ottimo albero. Continui.	trama.js:103
-cardamone	naturale	trama	parlato	rudi	trama.js:104
 cardamone	accusa	trama	parlato	Allora? Con chi si è visto?	trama.js:105
 cardamone	stupito	trama	parlato	Un berretto viola… e una telecamera. Interessante.	trama.js:105
 cardamone	sornione	trama	parlato	In paese ce n’è uno solo. O due. Uno è in lavatrice.	trama.js:106
@@ -412,7 +408,6 @@ milo	triste	trama	parlato	Va bene! Va bene. L’ho venduto a Volpe. Cioè, quasi
 milo	triste	trama	parlato	Mi pagava l’affitto. Tre mesi. E la telecamera.	trama.js:177
 milo	stupito	trama	parlato	Ehi… lo senti anche tu questo rumore?	trama.js:177
 milo	richiamo	radio	parlato	VALANGA! Non frenare! NON FRENARE!	trama.js:178
-milo	naturale	trama	parlato	cardamone	trama.js:179
 milo	stupito	trama	parlato	Siamo vivi. E non stavo filmando.	trama.js:180
 cardamone	serio	trama	parlato	Buongiorno. Io invece passavo. Il quaderno, prego.	trama.js:180
 milo	triste	trama	parlato	Dopo quello che ho fatto? …Ti devo una vita. E un caffè.	trama.js:182
@@ -424,7 +419,6 @@ toni	spiega	trama	parlato	In piano, basso! È lì che ti scappa, il signorino.	t
 toni	sornione	trama	parlato	Ancora la Discesa? Si può sempre finire in un altro modo.	trama.js:191
 toni	felice	trama	parlato	Lama nelle curve, uovo in piano. Lo sai già. Respira.	trama.js:191
 toni	sornione	trama	parlato	La montagna non scappa. Lui forse sì.	trama.js:192
-volpe	naturale	trama	parlato	greta	trama.js:195
 volpe	sornione	trama	parlato	Facciamo prima. Trecento monete, e tu hai mal di pancia.	trama.js:196
 volpe	sornione	trama	parlato	Che spreco di dignità. La mia, a stare qui.	trama.js:198
 greta	serio	trama	parlato	Pettorale 7. L’ho tenuto trentasette anni. Ora è tuo.	trama.js:198
@@ -441,7 +435,6 @@ volpe	seccato	trama	parlato	E sugli sci avevo… formaggio. Fatti qualche domand
 volpe	triste	trama	parlato	Io avrei fatto uguale. Non è un complimento.	trama.js:210
 toni	serio	trama	parlato	Hai vinto. Nell’89, io ho perso così. E dormo benissimo.	trama.js:210
 volpe	seccato	trama	parlato	Pulito. Mi secca dirlo. Pulito.	trama.js:211
-volpe	naturale	trama	parlato	toni	trama.js:213
 volpe	stupito	trama	parlato	Ti sei fermato. Stavi vincendo. Perché?	trama.js:214
 volpe	felice	trama	parlato	Bugiardo. Grazie.	trama.js:215
 volpe	triste	trama	parlato	Me l’avevano detto. Non ci credevo.	trama.js:215
@@ -451,7 +444,6 @@ volpe	felice	trama	parlato	Niente cancello. E il primo socio del club è il ragi
 greta	felice	trama	parlato	Nell’89 qualcuno si fermò per me. Aveva una giacca rossa.	trama.js:217
 toni	stupito	trama	parlato	…Pettorale 7?	trama.js:218
 greta	felice	trama	parlato	Ce ne hai messo. Vieni, la zuppa è pronta.	trama.js:218
-volpe	naturale	trama	parlato	fumagalli	trama.js:220
 volpe	sornione	trama	parlato	Ho vinto. Cancello lunedì. Rudi, il nastro.	trama.js:221
 fumagalli	sornione	trama	parlato	Un attimo. Ho letto il contratto. Tutte le trentuno pagine.	trama.js:221
 fumagalli	felice	trama	parlato	Il cancello va aperto a chiunque lo chieda con un modulo.	trama.js:222
@@ -541,39 +533,124 @@ F5	curiosa	pista	ambiente	Ancora un giro prima di pranzo?	prove/testi-voce.json
 M1	curiosa	pista	ambiente	Dai, c’è tempo!	prove/testi-voce.json
 F1	felice	pista	ambiente	Schau mal, da oben!	prove/testi-voce.json
 M2	felice	pista	ambiente	Wahnsinn!	prove/testi-voce.json
-maestro	incoraggiamento	Piega di più le gambe	registrato	Giù un po’ con le ginocchia! / Dai, piega le gambe! / Un po’ di più. Sì, così, giù! / Su, fammi vedere quelle molle!	prove/testi-voce.json
-maestro	incoraggiamento	Su al cambio, giù in curva	registrato	Su al cambio, giù in curva! / Distendi le gambe, poi piega! / Al cambio sali, poi giù! / Dai, sali e scendi con la curva!	prove/testi-voce.json
-maestro	incoraggiamento	Piega di più la gamba interna	registrato	Piega la gamba interna! / Accorcia la gamba di dentro! / Più piegata, quella interna! / Dentro la curva, gamba corta!	prove/testi-voce.json
-maestro	incoraggiamento	Peso sul piede esterno	registrato	Carica il piede esterno! / Il peso va fuori! / Premi sullo sci esterno! / Dai, spingi sul piede di fuori!	prove/testi-voce.json
-maestro	incoraggiamento	Tieni le spalle in piano	registrato	Spalle in piano! / Raddrizza le spalle! / Le spalle alla stessa altezza! / Tieni in linea le spalle!	prove/testi-voce.json
-maestro	incoraggiamento	Bacino dentro, spalle fuori	registrato	Bacino dentro, spalle fuori! / Entra col fianco, spalle fuori! / Dentro con le anche! Spalle fuori! / Le spalle fuori, il bacino dentro!	prove/testi-voce.json
-maestro	incoraggiamento	Alza il petto	registrato	Su col petto! / Petto alto, guarda avanti! / Apri il petto! / Dai, un po’ più su col busto!	prove/testi-voce.json
-maestro	incoraggiamento	Il petto guarda a valle	registrato	Petto a valle! / Tieni il petto verso valle! / Resta col busto verso valle! / Il petto verso valle, dai!	prove/testi-voce.json
-maestro	incoraggiamento	Mani su e avanti	registrato	Mani avanti. Più in alto! / Fammi vedere le mani! / Le mani qui, davanti a te! / Su con le mani, come col vassoio!	prove/testi-voce.json
-maestro	incoraggiamento	Apri le ginocchia	registrato	Apri le ginocchia! / Ancora un po’ più larghe, le ginocchia! / Ginocchia in linea coi piedi! / Dai, allarga le ginocchia!	prove/testi-voce.json
-maestro	incoraggiamento	Allarga i piedi	registrato	Piedi più larghi! / Allarga un po’ i piedi! / Apri la base! / Dai, un po’ di spazio fra i piedi!	prove/testi-voce.json
-maestro	incoraggiamento	Piega di più le ginocchia	registrato	Piega ancora un po’ le ginocchia! / Scendi un pochino! / Più giù con le gambe! / Ancora un po’ di piega!	prove/testi-voce.json
-maestro	incoraggiamento	Sei sui talloni. Porta il bacino avanti	registrato	Sei sui talloni. Avanza col bacino! / Un po’ più avanti con le anche! / Dai, via dai talloni! / Avanti col bacino!	prove/testi-voce.json
-maestro	incoraggiamento	Troppo sulle punte. Torna al centro del piede	registrato	Torna al centro del piede! / Sei sulle punte, torna al centro! / Al centro, senti tutto il piede! / Un filo indietro, al centro!	prove/testi-voce.json
-maestro	incoraggiamento	Spingi le tibie in avanti, contro lo scarpone	registrato	Tibie contro gli scarponi! / Premi sulla linguetta! / Tibie un po’ più avanti! / Cerca lo scarpone con la tibia!	prove/testi-voce.json
-maestro	incoraggiamento	Sei troppo basso, risali un poco	registrato	Troppo basso, risali! / Un po’ più su! / Distendi appena le gambe! / Dai, vieni su di un palmo!	prove/testi-voce.json
-maestro	incoraggiamento	Porta il busto un poco avanti	registrato	Un filo avanti col busto! / Porta avanti il petto! / Il busto più avanti! / Avanza appena col busto!	prove/testi-voce.json
-maestro	incoraggiamento	Perfetto, senti questa posizione	registrato	Ecco, fermo lì! La senti? / Benissimo, tienila! / Quella è la posizione! / Ecco, così! Come ti senti?	prove/testi-voce.json
-maestro	incoraggiamento	Che botta!	registrato	Ahi! Tutto intero? / Che volo! Come va? / Ohi, piano! Riprendi fiato. / Neve buona, almeno?	prove/testi-voce.json
-maestro	incoraggiamento	Scontro!	registrato	Occhio a chi sta sotto! / Piano, lascia spazio! / Guarda avanti! Ha la precedenza. / Passa più largo, dai!	prove/testi-voce.json
-maestro	incoraggiamento	Peso fuori!	registrato	Hai caricato lo sci interno! / La prossima, peso fuori! / Sei finito dentro. Premi sull’esterno! / Carica lo sci di fuori!	prove/testi-voce.json
-maestro	incoraggiamento	Busto dritto!	registrato	Più fermo col busto, dai! / Più stabile col busto! / Tieni su il busto! / Il busto dritto, dai!	prove/testi-voce.json
-maestro	incoraggiamento	Piega le gambe!	registrato	Giù con le gambe, schiena ferma! / Piega le ginocchia, dai! / Lascia che le gambe facciano da molla! / Lavora con le gambe!	prove/testi-voce.json
-maestro	incoraggiamento	Atterra morbido!	registrato	All’arrivo fai la molla! / Quando tocchi, piega le gambe! / Morbido sulla neve! / Appena tocchi, piega le ginocchia!	prove/testi-voce.json
-maestro	incoraggiamento	Trick mancato!	registrato	Mancava un soffio! / Peccato! Ci riproviamo. / Quasi! Ancora una? / Dai, al prossimo salto!	prove/testi-voce.json
-maestro	incoraggiamento	Trick!	registrato	Che numero! / Oh, sì! Grande! / Ma guarda che roba! / Questa me la insegni tu!	prove/testi-voce.json
-maestro	incoraggiamento	Si sale	registrato	Si sale! Riposa le gambe. / Ma guarda che vista da quassù! / Su, che in cima si sta bene! / Un attimo di fiato, dai.	prove/testi-voce.json
-maestro	incoraggiamento	Si riparte	registrato	Si riparte! / Dai, andiamo! / Via, di nuovo in pista! / Ci siamo, andiamo!	prove/testi-voce.json
-maestro	incoraggiamento	Curva a destra: piega la gamba destra	registrato	A destra, piega la destra! / Piega la gamba destra! / Accorcia la destra! / Gamba destra più piegata!	prove/testi-voce.json
-maestro	incoraggiamento	Curva a destra: peso sul piede sinistro	registrato	A destra, peso sul sinistro! / Carica lo sci sinistro! / Premi sul piede sinistro! / Curva a destra, spingi sul sinistro!	prove/testi-voce.json
-maestro	incoraggiamento	Curva a destra: su la spalla destra	registrato	Più su, la spalla destra! / Spalla destra più alta! / A destra, alza la spalla interna! / Alza un filo la spalla destra!	prove/testi-voce.json
-maestro	incoraggiamento	Su la mano destra	registrato	Più su, la mano destra! / Alza la destra! / La mano destra più su! / Avanti la mano destra!	prove/testi-voce.json
-maestro	incoraggiamento	Curva a sinistra: piega la gamba sinistra	registrato	A sinistra, piega la sinistra! / Piega la gamba sinistra! / Accorcia la sinistra! / Gamba sinistra più piegata!	prove/testi-voce.json
-maestro	incoraggiamento	Curva a sinistra: peso sul piede destro	registrato	A sinistra, peso sul destro! / Carica lo sci destro! / Premi sul piede destro! / Curva a sinistra, spingi sul destro!	prove/testi-voce.json
-maestro	incoraggiamento	Curva a sinistra: su la spalla sinistra	registrato	Più su, la spalla sinistra! / Spalla sinistra più alta! / A sinistra, alza la spalla interna! / Alza un filo la spalla sinistra!	prove/testi-voce.json
-maestro	incoraggiamento	Su la mano sinistra	registrato	Più su, la mano sinistra! / Alza la sinistra! / La mano sinistra più su! / Avanti la mano sinistra!	prove/testi-voce.json
+maestro	guida	Piega di più le gambe	registrato	Giù un po’ con le ginocchia! / Dai, piega le gambe! / Un po’ di più. Sì, così, giù! / Su, fammi vedere quelle molle!	prove/testi-voce.json
+maestro	guida	Su al cambio, giù in curva	registrato	Su al cambio, giù in curva! / Distendi le gambe, poi piega! / Al cambio sali, poi giù! / Dai, sali e scendi con la curva!	prove/testi-voce.json
+maestro	guida	Piega di più la gamba interna	registrato	Piega la gamba interna! / Accorcia la gamba di dentro! / Più piegata, quella interna! / Dentro la curva, gamba corta!	prove/testi-voce.json
+maestro	guida	Peso sul piede esterno	registrato	Carica il piede esterno! / Il peso va fuori! / Premi sullo sci esterno! / Dai, spingi sul piede di fuori!	prove/testi-voce.json
+maestro	guida	Tieni le spalle in piano	registrato	Spalle in piano! / Raddrizza le spalle! / Le spalle alla stessa altezza! / Tieni in linea le spalle!	prove/testi-voce.json
+maestro	guida	Bacino dentro, spalle fuori	registrato	Bacino dentro, spalle fuori! / Entra col fianco, spalle fuori! / Dentro con le anche! Spalle fuori! / Le spalle fuori, il bacino dentro!	prove/testi-voce.json
+maestro	guida	Alza il petto	registrato	Su col petto! / Petto alto, guarda avanti! / Apri il petto! / Dai, un po’ più su col busto!	prove/testi-voce.json
+maestro	guida	Il petto guarda a valle	registrato	Petto a valle! / Tieni il petto verso valle! / Resta col busto verso valle! / Il petto verso valle, dai!	prove/testi-voce.json
+maestro	guida	Mani su e avanti	registrato	Mani avanti. Più in alto! / Fammi vedere le mani! / Le mani qui, davanti a te! / Su con le mani, come col vassoio!	prove/testi-voce.json
+maestro	guida	Apri le ginocchia	registrato	Apri le ginocchia! / Ancora un po’ più larghe, le ginocchia! / Ginocchia in linea coi piedi! / Dai, allarga le ginocchia!	prove/testi-voce.json
+maestro	guida	Allarga i piedi	registrato	Piedi più larghi! / Allarga un po’ i piedi! / Apri la base! / Dai, un po’ di spazio fra i piedi!	prove/testi-voce.json
+maestro	guida	Piega di più le ginocchia	registrato	Piega ancora un po’ le ginocchia! / Scendi un pochino! / Più giù con le gambe! / Ancora un po’ di piega!	prove/testi-voce.json
+maestro	guida	Sei sui talloni. Porta il bacino avanti	registrato	Sei sui talloni. Avanza col bacino! / Un po’ più avanti con le anche! / Dai, via dai talloni! / Avanti col bacino!	prove/testi-voce.json
+maestro	guida	Troppo sulle punte. Torna al centro del piede	registrato	Torna al centro del piede! / Sei sulle punte, torna al centro! / Al centro, senti tutto il piede! / Un filo indietro, al centro!	prove/testi-voce.json
+maestro	guida	Spingi le tibie in avanti, contro lo scarpone	registrato	Tibie contro gli scarponi! / Premi sulla linguetta! / Tibie un po’ più avanti! / Cerca lo scarpone con la tibia!	prove/testi-voce.json
+maestro	guida	Sei troppo basso, risali un poco	registrato	Troppo basso, risali! / Un po’ più su! / Distendi appena le gambe! / Dai, vieni su di un palmo!	prove/testi-voce.json
+maestro	guida	Porta il busto un poco avanti	registrato	Un filo avanti col busto! / Porta avanti il petto! / Il busto più avanti! / Avanza appena col busto!	prove/testi-voce.json
+maestro	guida	Perfetto, senti questa posizione	registrato	Ecco, fermo lì! La senti? / Benissimo, tienila! / Quella è la posizione! / Ecco, così! Come ti senti?	prove/testi-voce.json
+maestro	guida	Che botta!	registrato	Ahi! Tutto intero? / Che volo! Come va? / Ohi, piano! Riprendi fiato. / Neve buona, almeno?	prove/testi-voce.json
+maestro	guida	Scontro!	registrato	Occhio a chi sta sotto! / Piano, lascia spazio! / Guarda avanti! Ha la precedenza. / Passa più largo, dai!	prove/testi-voce.json
+maestro	guida	Peso fuori!	registrato	Hai caricato lo sci interno! / La prossima, peso fuori! / Sei finito dentro. Premi sull’esterno! / Carica lo sci di fuori!	prove/testi-voce.json
+maestro	guida	Busto dritto!	registrato	Più fermo col busto, dai! / Più stabile col busto! / Tieni su il busto! / Il busto dritto, dai!	prove/testi-voce.json
+maestro	guida	Piega le gambe!	registrato	Giù con le gambe, schiena ferma! / Piega le ginocchia, dai! / Lascia che le gambe facciano da molla! / Lavora con le gambe!	prove/testi-voce.json
+maestro	guida	Atterra morbido!	registrato	All’arrivo fai la molla! / Quando tocchi, piega le gambe! / Morbido sulla neve! / Appena tocchi, piega le ginocchia!	prove/testi-voce.json
+maestro	guida	Trick mancato!	registrato	Mancava un soffio! / Peccato! Ci riproviamo. / Quasi! Ancora una? / Dai, al prossimo salto!	prove/testi-voce.json
+maestro	guida	Trick!	registrato	Che numero! / Oh, sì! Grande! / Ma guarda che roba! / Questa me la insegni tu!	prove/testi-voce.json
+maestro	guida	Si sale	registrato	Si sale! Riposa le gambe. / Ma guarda che vista da quassù! / Su, che in cima si sta bene! / Un attimo di fiato, dai.	prove/testi-voce.json
+maestro	guida	Si riparte	registrato	Si riparte! / Dai, andiamo! / Via, di nuovo in pista! / Ci siamo, andiamo!	prove/testi-voce.json
+maestro	guida	Curva a destra: piega la gamba destra	registrato	A destra, piega la destra! / Piega la gamba destra! / Accorcia la destra! / Gamba destra più piegata!	prove/testi-voce.json
+maestro	guida	Curva a destra: peso sul piede sinistro	registrato	A destra, peso sul sinistro! / Carica lo sci sinistro! / Premi sul piede sinistro! / Curva a destra, spingi sul sinistro!	prove/testi-voce.json
+maestro	guida	Curva a destra: su la spalla destra	registrato	Più su, la spalla destra! / Spalla destra più alta! / A destra, alza la spalla interna! / Alza un filo la spalla destra!	prove/testi-voce.json
+maestro	guida	Su la mano destra	registrato	Più su, la mano destra! / Alza la destra! / La mano destra più su! / Avanti la mano destra!	prove/testi-voce.json
+maestro	guida	Curva a sinistra: piega la gamba sinistra	registrato	A sinistra, piega la sinistra! / Piega la gamba sinistra! / Accorcia la sinistra! / Gamba sinistra più piegata!	prove/testi-voce.json
+maestro	guida	Curva a sinistra: peso sul piede destro	registrato	A sinistra, peso sul destro! / Carica lo sci destro! / Premi sul piede destro! / Curva a sinistra, spingi sul destro!	prove/testi-voce.json
+maestro	guida	Curva a sinistra: su la spalla sinistra	registrato	Più su, la spalla sinistra! / Spalla sinistra più alta! / A sinistra, alza la spalla interna! / Alza un filo la spalla sinistra!	prove/testi-voce.json
+maestro	guida	Su la mano sinistra	registrato	Più su, la mano sinistra! / Alza la sinistra! / La mano sinistra più su! / Avanti la mano sinistra!	prove/testi-voce.json
+maestro	contento	Bella curva	registrato	Che bella curva! / Eccola, questa sì! / L’hai sentita? Bella! / Così, fino in fondo!	prove/testi-voce.json
+maestro	contento	Continua così	registrato	Tienila così! / Dai, un’altra uguale! / Bravo, ci sei! / Avanti così!	prove/testi-voce.json
+maestro	contento	Ottimo ritmo	registrato	Che bel ritmo! / Dai, tieni il tempo! / Ecco il tuo ritmo! / Così, una dietro l’altra!	prove/testi-voce.json
+maestro	contento	Ti seguo io	registrato	Vai, ti seguo io! / Eccomi. Si va? / Vai pure, sono qui! / Pronto? Partiamo!	prove/testi-voce.json
+maestro	deciso	Frena	registrato	Frena! / Frena, adesso! / Ora frena! / Frena qui!	prove/testi-voce.json
+maestro	deciso	Vai	registrato	Vai! / Via, riparti! / Dai, vai! / Riparti!	prove/testi-voce.json
+maestro	deciso	Destra	registrato	Destra! / A destra! / Vai a destra! / Ora a destra!	prove/testi-voce.json
+maestro	deciso	Sinistra	registrato	Sinistra! / A sinistra! / Vai a sinistra! / Ora a sinistra!	prove/testi-voce.json
+maestro	deciso	Su	registrato	Su! / Su, dai! / Risali! / Ora su!	prove/testi-voce.json
+maestro	deciso	Giù	registrato	Giù! / Giù, dai! / Ora giù! / Scendi!	prove/testi-voce.json
+speaker	entusiasta	Via!	registrato	Pronti... via! / E sono partiti! / Via, via, via! / E si parte!	prove/testi-voce.json
+maestro	guida	Atterra piegando le ginocchia	registrato	Piega le ginocchia quando atterri! / All’arrivo, gambe morbide! / Atterra sulle gambe piegate! / Ammortizza con le ginocchia!	prove/testi-voce.json
+maestro	preoccupato	Ultime forze	registrato	Tieni duro! / Coraggio! / Ancora uno sforzo! / Dai, ci sei quasi!	prove/testi-voce.json
+maestro	sollevato	Caramella	registrato	Una caramella! Hai altri due minuti. / Oh, una caramella! Due minuti in più. / Una caramella in tasca! Altri due minuti. / Dai, una caramella! Hai due minuti.	prove/testi-voce.json
+maestro	sorpreso	Lo zaino è vuoto	registrato	Lo zaino? È vuoto. / Finito tutto, eh? / Niente. Zaino vuoto. / Non ti resta niente nello zaino.	prove/testi-voce.json
+maestro	preoccupato	Ultime forze: mangia dallo zaino!	registrato	Dai, apri lo zaino. Mangia qualcosa! / Sei al limite! Mangia qualcosa, nello zaino! / Lo zaino! Forza, mangia qualcosa! / Su, prendi qualcosa da mangiare dallo zaino!	prove/testi-voce.json
+maestro	guida	Sei stanco. Una mano alla schiena: mangia qualcosa	registrato	Hai fame? Mano dietro la schiena, prendi qualcosa da mangiare.	prove/testi-voce.json
+maestro	guida	Sei stanco. Segui la freccia: c’è un rifugio	registrato	Ti serve una pausa. Segui la freccia fino al rifugio.	prove/testi-voce.json
+maestro	guida	cerca un rifugio	registrato	Cerca un rifugio!	prove/testi-voce.json
+maestro	guida	Ti riporto in pista	registrato	Dai, ti riporto in pista.	prove/testi-voce.json
+maestro	guida	Scia dove vuoi. Segui la freccia.	registrato	Scegli tu la strada. Tieni d’occhio la freccia!	prove/testi-voce.json
+maestro	guida	Hai visto? Lo yeti!	registrato	L’hai visto anche tu? Lo yeti!	prove/testi-voce.json
+maestro	guida	Torna sul segno di partenza	registrato	Torna sul segno di partenza.	prove/testi-voce.json
+maestro	guida	Sfida del giorno fatta!	registrato	E anche la sfida di oggi è fatta!	prove/testi-voce.json
+maestro	guida	il rifugio è a 50 metri	registrato	Il rifugio è a cinquanta metri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 100 metri	registrato	Il rifugio è a cento metri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 150 metri	registrato	Il rifugio è a centocinquanta metri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 200 metri	registrato	Il rifugio è a duecento metri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 250 metri	registrato	Il rifugio è a duecentocinquanta metri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 300 metri	registrato	Il rifugio è a trecento metri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 350 metri	registrato	Il rifugio è a trecentocinquanta metri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 400 metri	registrato	Il rifugio è a quattrocento metri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 450 metri	registrato	Il rifugio è a quattrocentocinquanta metri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 500 metri	registrato	Il rifugio è a cinquecento metri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 550 metri	registrato	Il rifugio è a cinquecentocinquanta metri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 600 metri	registrato	Il rifugio è a seicento metri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 650 metri	registrato	Il rifugio è a seicentocinquanta metri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 700 metri	registrato	Il rifugio è a settecento metri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 750 metri	registrato	Il rifugio è a settecentocinquanta metri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 800 metri	registrato	Il rifugio è a ottocento metri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 850 metri	registrato	Mancano ottocentocinquanta metri al rifugio.	prove/testi-voce.json
+maestro	guida	il rifugio è a 900 metri	registrato	Il rifugio è a novecento metri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 950 metri	registrato	Il rifugio è a novecentocinquanta metri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 1 chilometri	registrato	Il rifugio è a un chilometro.	prove/testi-voce.json
+maestro	guida	il rifugio è a 1,1 chilometri	registrato	Il rifugio è a uno virgola uno chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 1,2 chilometri	registrato	Il rifugio è a uno virgola due chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 1,3 chilometri	registrato	Il rifugio è a uno virgola tre chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 1,4 chilometri	registrato	Il rifugio è a uno virgola quattro chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 1,5 chilometri	registrato	Il rifugio è a uno virgola cinque chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 1,6 chilometri	registrato	Il rifugio è a uno virgola sei chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 1,7 chilometri	registrato	Il rifugio è a uno virgola sette chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 1,8 chilometri	registrato	Il rifugio è a uno virgola otto chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 1,9 chilometri	registrato	Il rifugio è a uno virgola nove chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 2 chilometri	registrato	Il rifugio è a due chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 2,1 chilometri	registrato	Il rifugio è a due virgola uno chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 2,2 chilometri	registrato	Il rifugio è a due virgola due chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 2,3 chilometri	registrato	Il rifugio è a due virgola tre chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 2,4 chilometri	registrato	Il rifugio è a due virgola quattro chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 2,5 chilometri	registrato	Il rifugio è a due virgola cinque chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 2,6 chilometri	registrato	Il rifugio è a due virgola sei chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 2,7 chilometri	registrato	Il rifugio è a due virgola sette chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 2,8 chilometri	registrato	Il rifugio è a due virgola otto chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 2,9 chilometri	registrato	Il rifugio è a due virgola nove chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 3 chilometri	registrato	Il rifugio è a tre chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 3,1 chilometri	registrato	Il rifugio è a tre virgola uno chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 3,2 chilometri	registrato	Il rifugio è a tre virgola due chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 3,3 chilometri	registrato	Il rifugio è a tre virgola tre chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 3,4 chilometri	registrato	Il rifugio è a tre virgola quattro chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 3,5 chilometri	registrato	Il rifugio è a tre virgola cinque chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 3,6 chilometri	registrato	Il rifugio è a tre virgola sei chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 3,7 chilometri	registrato	Il rifugio è a tre virgola sette chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 3,8 chilometri	registrato	Il rifugio è a tre virgola otto chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 3,9 chilometri	registrato	Il rifugio è a tre virgola nove chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 4 chilometri	registrato	Il rifugio è a quattro chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 4,1 chilometri	registrato	Il rifugio è a quattro virgola uno chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 4,2 chilometri	registrato	Il rifugio è a quattro virgola due chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 4,3 chilometri	registrato	Il rifugio è a quattro virgola tre chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 4,4 chilometri	registrato	Il rifugio è a quattro virgola quattro chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 4,5 chilometri	registrato	Il rifugio è a quattro virgola cinque chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 4,6 chilometri	registrato	Il rifugio è a quattro virgola sei chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 4,7 chilometri	registrato	Il rifugio è a quattro virgola sette chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 4,8 chilometri	registrato	Il rifugio è a quattro virgola otto chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 4,9 chilometri	registrato	Il rifugio è a quattro virgola nove chilometri.	prove/testi-voce.json
+maestro	guida	il rifugio è a 5 chilometri	registrato	Il rifugio è a cinque chilometri.	prove/testi-voce.json
+maestro	paura	Lupi…	registrato	Piano... Li senti? I lupi.	prove/testi-voce.json

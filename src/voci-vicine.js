@@ -1,7 +1,7 @@
 // Due persone davvero presenti sulla pista o in terrazza si scambiano una battuta.
 // Le posizioni sono in metri nel mondo, il lato è quello della camera.
 const distanza = (a,b) => Math.hypot(a.x - b.x, a.z - b.z)
-const libero = n => !n.giu && !n.azione && !n.parla
+const libero = n => !(n.giu > 0) && !n.azione && !(n.parla > 0)
 const fermo = n => n.vivo && libero(n) && n.stato === 'fermo' && !n.bimbo && n.ruolo !== 'allievo' && n.ruolo !== 'maestro'
 const ospite = p => p.rif?.stato === 'festa' && !p.spec?.bambino && !p.d?.recita && ['sta','parla','mangia','beve','brinda','ride'].includes(p.d?.fa)
 export function coppia(S) {
@@ -25,7 +25,7 @@ export function coppia(S) {
     a = vicino; b = altro; min = r
     return true
   }
-  for (const q of S.R.extra.festa?.posti ?? []) {
+  for (const q of S.R?.extra?.festa?.posti ?? []) {
     const g = q.scena?.gruppo
     if (g?.pronto && !g.spaventati && distanza(q,d) < 38 && cerca(g.gente, ospite, p => p.rif)) zona = 'terrazza'
   }
@@ -65,7 +65,7 @@ export class VociVicine {
     if (this.inVoce) {
       const { p, fonte, filtro, stereo, r } = this.inVoce
       const q = proiezione(p, S.d, camera)
-      if (q.r >= 30 || p.giu || p.azione || p.vivo === false) return this.ferma()
+      if (q.r >= 30 || !libero(p) || p.vivo === false) return this.ferma()
       const t = c.currentTime
       stereo.pan?.setTargetAtTime(q.pan, t, .045)
       filtro.frequency.setTargetAtTime(q.taglio, t, .08)
