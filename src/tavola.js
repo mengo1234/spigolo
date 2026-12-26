@@ -5,7 +5,7 @@ import { controllo, presaRimasta } from './controllo.js'
 import { sulleGobbe } from './gobbe-fisica.js'
 import { limita } from './corpo.js'
 import { PERCHE, cadi, equilibrio } from './caduta.js'
-import { spigoloDa } from './fisica.js'
+import { chinato, spigoloDa } from './fisica.js'
 import { sogliaUrto } from './aiuto.js'
 import { NEUTRO, vibra } from './carattere.js'
 import { GALLA, frenoNeve, neveSotto, tenutaNeve } from './neve.js'
@@ -90,7 +90,7 @@ export function passoTavola(d, m, dt) {
 
   // ── le forze: gravità, attrito lungo la tavola, tenuta di traverso
   d.raccolto = limita((piega - 55) / 25, 0, 1)
-  const forma = piega > 55 ? 1 - 0.32 * d.raccolto : 1 + 0.3 * limita((30 - piega) / 25, 0, 1), ax = Math.sin(th), az = -Math.cos(th)
+  const forma = (piega > 55 ? 1 - 0.32 * d.raccolto : 1 + 0.3 * limita((30 - piega) / 25, 0, 1)) * chinato(m), ax = Math.sin(th), az = -Math.cos(th)
   let va, vn
   if (d.aria) { const k = 1 - 0.0048 * d.v * forma * dt; vx *= k; vz *= k; va = vx * ax + vz * az; vn = -vx * az + vz * ax } else {
     vx -= g * gx * piano * dt; vz -= g * gz * piano * dt

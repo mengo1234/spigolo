@@ -183,7 +183,7 @@ export class Lotta {
     const k = this.lato * this.lato * (3 - 2 * this.lato); if (k > 0.003 && this.mezzo) { const alto = P.scena.verticale, g = P.yaw - (alto ? 0.72 : 0.85) * k, D = (alto ? 4.1 : 3.3) + 0.5 * Math.max(0, l - 1), y = (P.corpoY ?? P.d.y), X = this.mezzo.x - Math.sin(g) * D, Z = this.mezzo.z + Math.cos(g) * D, Y = Math.max(y + 1.62 - 0.5 * D * Math.sin(P.alza ?? 0), P.M.altezza(X, Z) + 0.7); a.set(X, Y, Z); pos.lerp(a, k); a.set(this.mezzo.x, y + 1.08, this.mezzo.z); mira.lerp(a, k) }
     pos.addScaledVector(this.spinta, 0.7); mira.add(this.spinta); if (this.bassa > 0.01) { mira.y -= 0.45 * this.bassa; pos.y -= 0.22 * this.bassa }
   }
-  trema(f, ms) { const c = this.comandi; if (c?.tipo === 'tocco') navigator.vibrate?.(ms * 0.4 * f | 0); else if (c && c.tipo !== 'tasti') c.pad?.()?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: f, weakMagnitude: 0.6 * f }).catch?.(() => {}) }
+  trema(f, ms) { this.comandi?.trema?.(f, ms) }
   /** Cade: la neve si alza dove arriva il peso, e si sente. */
   cade(v, forza) {
     const q = v.punto('pancia', {}), k = Math.min(1, forza / 4), sp = this.P.scena?.fxAp?.sp, y = this.P.M.altezza(q.x, q.z); this.suoni('tonfo', 0.5 + 0.5 * k, v); if (v.p || !sp) return

@@ -6,11 +6,12 @@ const T = (d) => d.attrezzo === 'tavola'
 /** Una levetta che si muove da sola: `x, y` dove andare, `segno` il tasto al centro se non è una levetta. */
 const leva = (x, y, extra = '') => `<svg class="levetta" viewBox="0 0 120 120" aria-hidden="true"><circle class="buca" cx="60" cy="60" r="46"/>${x || y ? `<path class="verso" d="M60 14l9 13H51z" transform="rotate(${Math.atan2(x, y) * 57.3} 60 60)"/>` : ''}<g class="pomo" style="--x:${x * 26}px;--y:${-y * 26}px"><circle cx="60" cy="64" r="26" fill="#0b2a52" opacity=".45"/><circle cx="60" cy="60" r="26"/><circle cx="54" cy="53" r="9" opacity=".5"/></g>${extra}</svg>`
 export function passiLeva(tavola, segno) {
-  const tasto = (k) => `<span class="grosso">${segno(k)}</span>`
+  const come = globalThis.document?.body.dataset.leva, tasto = (k) => `<span class="grosso">${segno(k)}</span>`
   return [
     { id: 'destra', nome: tavola ? 'Curva a destra' : 'Curva a destra', voce: 'Curva a destra', tieni: 0.4, ok: (m, d) => d.spigolo > 17, disegno: () => leva(1, 0) },
     { id: 'sinistra', nome: 'Curva a sinistra', voce: 'E ora a sinistra', tieni: 0.4, ok: (m, d) => d.spigolo < -17, disegno: () => leva(-1, 0) },
-    { id: 'uovo', nome: 'Giù, più veloce!', voce: 'In avanti: ti abbassi e vai forte', tieni: 0.6, ok: (m) => m.piegaS > 68, disegno: () => leva(0, 1) },
+    { id: 'avanti', nome: 'Avanti: più veloce', voce: 'In avanti: ti abbassi un po’ e vai più forte', tieni: 0.6, ok: (m) => m.basso > 0.7, disegno: () => leva(0, 1) },
+    { id: 'uovo', nome: 'A uovo!', voce: come === 'tocco' ? 'Spingi ancora più su, oltre il bordo: ti metti a uovo' : come === 'tasti' ? 'Tieni Maiuscolo: ti metti a uovo' : 'Schiaccia la levetta: ti metti a uovo', tieni: 0.6, ok: (m) => m.uovo > 0.8, disegno: () => come === 'tocco' ? leva(0, 2.1) : tasto('uovo') },
     { id: 'frena', nome: tavola ? 'Di traverso: freni' : 'Indietro: freni', voce: tavola ? 'Indietro: la tavola va di traverso e frena' : 'Indietro per frenare', tieni: 0.6, ok: (m, d) => T(d) ? d.trav > 0.6 : frenando(d), disegno: () => leva(0, -1) },
     ...(tavola ? [{ id: 'foglia', nome: 'Foglia morta', voce: 'Di traverso, spingi a destra o a sinistra: scivoli come una foglia', tieni: 0.6, ok: (m, d) => d.trav > 0.6 && Math.abs(m.foglia) > 0.25, disegno: () => leva(0.7, -0.75) }] : []),
     { id: 'salta', nome: tavola ? 'Ollie!' : 'Salta!', voce: 'Tieni premuto, poi molla: salti', tieni: 0.12, ok: (m, d) => d.aria > 0.1, disegno: () => tasto('salto') },

@@ -66,7 +66,7 @@ export class Pugni {
     if (era < M.arriva && this.u >= M.arriva && !this.dato && this.C.M === M) { this.dato = true; if (!this.finto) this.arriva() }
     if (this.neve < RACCOGLI + 0.25) { P.legato = Math.max(P.legato ?? 0, 0.05); if (!this.nata && this.neve > 0.26) { this.nata = true; this.palla.nasci(true, V(0, -0.25, 0)); this.graffia() } }
     if (this.tira >= LANCIO.parte && !this.partita && this.ho && this.tira < 1) { this.partita = true; this.parte() }
-    const mira = !!az?.armi.miraOra || !!az?.granate.premuto; if (mira) { P.yaw += (az.armi.dx ?? 0) * 1.5 * dt; P.mira = P.yaw } else if (!this.occupate) { this.ferma = Math.max(0, (this.ferma ?? 0) - dt); if (!this.ferma || d.v > 1.2) P.mira = null }
+    const mira = !!az?.armi.miraOra || !!az?.granate.premuto; if (mira) { if (az.armi.svelta) az.armi.dx = az.granate.dx = limita(giro(P.yaw - d.rotta) / 0.98, -1, 1); else P.yaw += (az.armi.dx ?? 0) * 1.5 * dt; P.mira = P.yaw } else if (!this.occupate) { this.ferma = Math.max(0, (this.ferma ?? 0) - dt); if (!this.ferma || d.v > 1.2) P.mira = null }
     P.spalla = (P.spalla ?? 0) + ((this.chi && this.u < 1.6 ? 1 : 0) - (P.spalla ?? 0)) * (1 - Math.exp(-dt * 7)); P.guardia += ((this.u < this.C.M.fine || (this.ferma > 0 && this.dato) || this.lotta.turno ? 1 : 0) - P.guardia) * (1 - Math.exp(-dt * (this.u < this.C.M.fine ? 26 : 7))); this.palla?.passo(dt)
   }
 

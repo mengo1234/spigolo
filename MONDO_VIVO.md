@@ -35,14 +35,17 @@ Chi ha bisogno di un gesto non legge né la fotocamera né i tasti: ascolta `viv
 
 | `che` | corpo | joystick |
 |---|---|---|
-| `mira` | braccia tese avanti, come se tenessi il fucile | grilletto sinistro, tasto mirino |
+| `mira` | braccia tese avanti, come se tenessi il fucile | grilletto sinistro, tasto mirino. Le levette aggiungono `svelta: true`: `dx, dy` sono già il punto esatto, non vanno ammorbiditi |
 | `spara` | mentre miri, tira indietro una mano | grilletto destro, tasto sparo |
 | `parla` | alza una mano e salutala | triangolo o Y, tasto fumetto |
 | `si`, `no` | pollice della scelta: piegati a destra o a sinistra e tieni | croce destra o sinistra, tocco sulla scelta |
 | `zaino` | mano alla schiena | quadrato o X, tasto zaino |
 | `usa` | gesto dell'oggetto che hai in mano | cerchio o B, tasto oggetto |
+| `cambia` | – | L1 o LB, G: passa dall'arma alla cosa da lanciare e viceversa |
 | `attacchi` | da fermi, chinati con le mani agli scarponi per 1,6 s | F, croce giù, pulsante verde: togliersi e rimettersi gli sci, raccogliere, rubare, o quello che offre `mondo.pedone.offri` |
 | `resa` | tutte e due le mani in alto, tieni | tieni premuto `usa` |
+
+Il resto del pad: A o croce salta (tieni e molla), R1 o RB tiene la presa in volo e a piedi fa correre, la levetta sinistra schiacciata è l'uovo, la destra schiacciata guarda dietro. Mentre ci sono i tasti dei trick a schermo (`comandi.combo.vive`) i quattro tasti colorati vanno a loro e non escono comandi. Per far tremare le mani: `comandi.trema(forza, ms)`, mai `playEffect` o `navigator.vibrate` diretti (`src/tremito.js` mescola tutto e rispetta la scelta in pausa).
 
 Il joystick manda i suoi comandi da `src/comandi.js`; quelli del corpo li manda il modulo che li inventa, passando da `src/gesti.js`. In prova si simulano con `vivo.manda('comando', …)`.
 

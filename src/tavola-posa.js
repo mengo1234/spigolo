@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { BRACCIA } from './sciatore.js'
 import { DURATA } from './caduta.js'
+import { piuForte } from './trick-leva.js'
 import { accompagnaPresa, guidaPresa, presaLamina } from './presa-tavola.js'
 import { guidaGinocchia } from './gambe-tavola.js'
 import { acciacchi, cadutaTavola } from './tavola-cade.js'
@@ -51,7 +52,7 @@ export class Posa {
     const volo = d?.aria || 0
     if (!volo) this.coda = limita(d?.carica ?? 0, 0, 1)
     const carica = (this.coda ?? 0) * (1 - dolce(0, 0.20, volo))
-    const raccolta = p.raccolta ?? 0, trick = d?.trick?.fatto && d.trick.t.presa ? d.trick : null, presa = trick ? PRESE[trick.t.presa] : null, w = presa ? dolce(0.0, 0.28, trick.aria - (trick.presaT ?? 0.02)) * (trick.giu ? Math.max(0, 1 - trick.giu / 0.18) : 1) * dolce(0, 0.32, p.tocca ?? 1) : 0
+    const raccolta = p.raccolta ?? 0, sua = d?.trick?.libera ? piuForte(d.trick.figure) : null, trick = sua ? d.trick : d?.trick?.fatto && !d.trick.libera && d.trick.t.presa ? d.trick : null, nomePresa = sua ? sua.t.presa : trick?.t.presa, presa = trick ? PRESE[nomePresa] : null, w = presa ? (sua ? dolce(0.5, 1, sua.k) : dolce(0.0, 0.28, trick.aria - (trick.presaT ?? 0.02))) * (trick.giu ? Math.max(0, 1 - trick.giu / 0.18) : 1) * dolce(0, 0.32, p.tocca ?? 1) : 0
     // Anima riconosce i salti lunghi dopo 50 ms. Accompagna il solo
     // contributo automatico di distensione mentre la tavola si stacca.
     const scatto = p.dondolo && volo > 0.05 ? dolce(0.35, 0.75, volo + (p.tocca ?? 0)) * (1 - dolce(0.06, 0.26, volo)) * (1 - 0.50 * dolce(0.05, 0.19, volo)) : 0

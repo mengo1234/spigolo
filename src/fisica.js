@@ -9,6 +9,8 @@ const g = 9.81, RAD = Math.PI / 180
 
 /** Quanto sei a uovo (0..1), dai gradi veri delle ginocchia: comincia oltre la posizione da sci e a circa 85° è pieno. */
 export const raccoltoDa = (piega) => limita((piega - 70) / 25, 0, 1)
+/** Con la levetta avanti ci si abbassa senza andare a uovo: un po' meno aria addosso, un po' più veloci. Col corpo non c'è: lì contano le gambe. */
+export const chinato = (m) => 1 - 0.2 * (m?.basso ?? 0)
 
 /** Spigolo degli sci in gradi (+ = curva a destra). In casa ti pieghi poco: qui viene amplificato. */
 export function spigoloDa(m) {
@@ -75,7 +77,7 @@ export class Discesa {
     const a = this.gradi * RAD
     // Raccolto a uovo offri meno aria e vai più forte; in piedi freni.
     this.raccolto = raccoltoDa(piega)
-    const forma = this.raccolto > 0 ? 1 - 0.45 * this.raccolto : 1 + 0.35 * limita((36 - piega) / 25, 0, 1)
+    const forma = this.raccolto > 0 ? Math.min(1 - 0.45 * this.raccolto, chinato(m)) : (1 + 0.35 * limita((36 - piega) / 25, 0, 1)) * chinato(m)
     const spinta = g * Math.sin(a) * Math.cos(this.rotta)
     const freno = this.aria ? 0.0045 * this.v * this.v * forma : g * Math.cos(a) * (0.045 + 0.32 * this.sbando) + 0.0068 * this.v * this.v * forma + Math.abs(this.giro) * 0.55 + (this.aria ? 0 : attrito(this, Math.cos(a)))
     this.v = limita(this.v + ((this.aria ? 0 : spinta) - freno) * dt, frenando(this) ? 0 : Math.min(3.2, this.v + 2.2 * dt), 27) // frenando ci si ferma; poi si riparte piano
