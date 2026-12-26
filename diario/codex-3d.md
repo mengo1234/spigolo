@@ -434,7 +434,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | edile | legnaia | [edile.js](../src/edile.js) | — | — | — |
 | edile | alberello | [edile.js](../src/edile.js) | — | — | — |
 | edile | lavagna | [edile.js](../src/edile.js) | — | — | — |
-| edile | slitta | [edile.js](../src/edile.js) | — | — | — |
+| edile | slitta | [edile.js](../src/edile.js) · [slitta-legno.js](../src/slitta-legno.js) · [rifugi-veri.js](../src/rifugi-veri.js) | — | — | — |
 | edile | fungo | [edile.js](../src/edile.js) | — | — | — |
 | edile | pelle | [edile.js](../src/edile.js) | — | — | — |
 | edile | panca | [edile.js](../src/edile.js) | — | — | — |
@@ -726,7 +726,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | archi | materassi | [archi.js](../src/archi.js) | — | — | — |
 | archi | transenne | [archi.js](../src/archi.js) | — | — | — |
 | archi | pannelloGara | [archi.js](../src/archi.js) | — | — | — |
-| archi | podio | [archi.js](../src/archi.js) | — | — | — |
+| archi | podio | [archi.js](../src/archi.js) · [podio-gara.js](../src/podio-gara.js) | — | — | — |
 | archi | tabellone | [archi.js](../src/archi.js) | — | — | — |
 | porte-gara | porta | [porte-gara.js](../src/porte-gara.js) | 7 | 8 | [Rinforzi cuciti agli angoli, molla e cuffia sullo snodo.](../prove/fogli/codex-porta-gara.jpg) |
 | parco-neve | astina | [parco-neve.js](../src/parco-neve.js) | — | — | — |
@@ -749,8 +749,8 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | macchine | lancia | [macchine.js](../src/macchine.js) | — | — | — |
 | macchine | gattoNevi | [macchine.js](../src/macchine.js) | — | — | — |
 | macchine | motoslitta | [macchine.js](../src/macchine.js) | — | — | — |
-| macchine | akja | [macchine.js](../src/macchine.js) | — | — | — |
-| macchine | slittino | [macchine.js](../src/macchine.js) | — | — | — |
+| macchine | akja | [macchine.js](../src/macchine.js) · [slitte-pista.js](../src/slitte-pista.js) | — | — | — |
+| macchine | slittino | [macchine.js](../src/macchine.js) · [slitte-pista.js](../src/slitte-pista.js) | — | — | — |
 | macchine | sci | [macchine.js](../src/macchine.js) | — | — | — |
 | macchine | rastrelliera | [macchine.js](../src/macchine.js) | — | — | — |
 | macchine | cestino | [macchine.js](../src/macchine.js) · [arredo-piazzole.js](../src/arredo-piazzole.js) | 6 | 8 | [Cerniera del coperchio, bordo interno del sacco e bulloni sui sostegni.](../prove/fogli/codex-cestino.jpg) |

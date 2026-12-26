@@ -215,3 +215,11 @@ A oggetti: nel [guardrail](codex-guardrail.md) il profilo piegato arriva ai mont
 A in-giro: le [casette nel bosco](codex-gnomi.md) conservano il tracciato e le lanterne già in gioco. Gli undici [bauli](codex-baule.md) riusano il conio di Racines anche quando le monete raggiungono il giocatore. Posizioni e premi invariati.
 
 Il primo collaudo degli esterni su `f126507` comprende la build e le prove baule, argine, guardrail, gnomi, qualita, protezioni-cartelli, urti e natura-3d. Controllare sul Pixel i dettagli di passaggio nelle curve del passo e il costo delle parti vicine quando compaiono le monete.
+
+## Montagna viva con gli esterni del passo
+
+Integrazione con `1806e9a`, compresa la nuova distanza di disegno di Claude. Le carte degli alberi lontani entrano nel censimento insieme alle geometrie vicine. Nel collaudo si usano i rami riuniti dei due gruppi per provare gli oggetti nello stesso mondo.
+
+A rifugi: [slitte sui terrazzi](codex-slitte.md). Sulle nove baite i punti di contatto seguono tavolato, asfalto e terreno. Le misure usano i vertici dei pattini. Alla Wasserfaller Alm la vecchia slitta era oltre 41 cm sopra il suolo, alla Panorama-Hütte entrava nella pavimentazione fino a 8,5 cm.
+
+A oggetti: [slitta di soccorso e slittino](codex-soccorso.md), [podio](codex-podio.md). Alle pendenze provate restano liberi i numeri e si appoggiano sia gli zoccoli sia i tiranti. Su telefono resta da verificare la comparsa dei gradoni in prossimità dell'arrivo. La fune della slitta di legno per ora ha due pose fisse.
