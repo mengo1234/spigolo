@@ -20,7 +20,7 @@ const POSE = {
   preso(c, L) {
     const b = L.barcolla, v = Math.sin(L.t * 7.1 + L.seme); if (L.dove === 'pancia') { piega(c, 34, 16); c.T[B.by] -= 0.05; c.T[B.bz] -= 0.10; c.T[B.ginocchia] = 0.09; for (const i of [0, 1]) arto(c, i, 0.9, [-0.05, 1.06 - 0.04 * i, 0.19], [-0.9, -0.1, 0.1], [0, 0, -1], 0.5, [0.9, -0.5, 0.35]) } else {
       piega(c, -5 - 6 * b, L.dove === 'testa' ? 8 : 2, L.lato * -9, L.lato * 5); c.T[B.ginocchia] = 0.05 + 0.05 * b; for (const i of [0, 1]) arto(c, i, 0.55 + 0.4 * b, [0.34 + 0.24 * b + 0.05 * v * (i ? 1 : -1), 1.08 + 0.16 * b + 0.07 * v * (i ? -1 : 1), 0.20], [0.55, -0.1, 0.7], [0, -1, 0.1], 0.18, [0.6, -0.8, -0.5]) } // braccia aperte, a cercare l'equilibrio
-    smorfia(c, 1); c.T[B.stupore] = 0.5 * (1 - liscio(0.2, 0.6, L.f))
+    smorfia(c, 1); if (L.dove === 'testa') { const k = 1 - liscio(0.16, 0.5, L.f); c.T[B.occhi] = Math.max(c.T[B.occhi], 1.15 * k); c.T[B.bocca] = 0.35 + 0.35 * k * (1 - liscio(0, 0.05, L.f) * 0.4); c.T[B.stupore] = 0 } else { c.T[B.bocca] = 0.75 * (1 - 0.5 * liscio(0.2, 0.6, L.f)); c.T[B.stupore] = 0.6 * (1 - liscio(0.2, 0.6, L.f)) } // in faccia si strizzano gli occhi, nella pancia esce l'aria
   },
   /** Si tiene dove fa male. */
   tiene(c, L) {

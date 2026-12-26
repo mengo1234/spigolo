@@ -34,7 +34,7 @@ export class Pestaggio {
     if (!giu) { this.pozza = null; if (Math.random() < dt * 3.4 * this.perde) { this.faccia(0, 0.03, 0.115, a); S.gocciola(a, R.vx * 0.7, R.vz * 0.7) } return }
     // fermo a terra: la neve sotto il viso si imbeve piano; se il corpo si sposta, resta il segno
     this.faccia(0, 0.03, 0.09, a); const q = this.pozza; if (A.t < A.a + 0.7) return
-    if (!q || Math.hypot(q.x - a.x, q.z - a.z) > 0.28) { if (q) S.striscia(q.s, a.x, a.z, 0.12); this.pozza = { x: a.x, z: a.z, s: { sx: a.x, sz: a.z }, morto: this.morto }; const r = 0.13 + 0.16 * Math.min(1, this.viso / 4); S.macchia(a.x, a.z, 0, r, undefined, undefined, 0.95, 5) }
+    if (!q || Math.hypot(q.x - a.x, q.z - a.z) > 0.28) { if (q) S.striscia(q.s, a.x, a.z, 0.12); this.pozza = { x: a.x, z: a.z, s: { sx: a.x, sz: a.z }, morto: this.morto }; const r = 0.13 + 0.16 * Math.min(1, this.viso / 4); S.macchia(a.x, a.z, 0, r, undefined, undefined, 0.95, 5); this.pozza.morto = false }
     else if (this.morto && !q.morto) { q.morto = true; S.macchia(a.x, a.z, 0, 0.36 + 0.14 * Math.min(1, this.viso / 5), undefined, undefined, 1, 24) } // qui non si ferma: si allarga per mezzo minuto
   }
   /** Se il corpo torna a chi lo muoveva, le macchie se ne vanno con lui. */

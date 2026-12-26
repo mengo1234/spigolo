@@ -13,6 +13,7 @@ import { perLivello } from './qualita.js'
 import { misura } from './sfuse.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
 import { Pestaggio } from './pestaggio.js'
+import { Testa, TestaMia } from './testa-nuda.js'
 import { vivo } from './vivo.js'
 
 /** Quanti alla volta hanno i muscoli, e quanta neve si alza quando uno cade. */
@@ -41,7 +42,7 @@ class Colpito {
   carica() { this.L.suoni('fiato', 0.5, this) }
   scatta(e) { }
   botto(v, amico) { this.L.suoni(amico ? 'stoffa' : 'muro', Math.min(1, v / 2), this) }
-  terra(v) { this.L.cade(this, v) }
+  terra(v) { this.L.cade(this, v); this.capo?.batte(v) }
   trattiene(dt) { const P = this.L.P; P.frena = 0.12 }
 }
 
@@ -91,7 +92,7 @@ class InPista extends Colpito {
   via() { this.morto = true; this.stacca(); this.L.gente.spegni(this.n) }
   /** Non si rialza: il corpo diventa nostro, così in pista ne resta uno libero per gli altri. */
   spento() { const C = this.L.gente.corpi, n = this.n; if (n.corpoVero !== this.o) return; this.mio = true; C.pronti.delete(n); C.usati-- }
-  stacca() { const n = this.n, o = this.o; this.botte?.via(); if (this.mio) { this.mio = false; const C = this.L.gente.corpi; C.pronti.set(n, o); C.usati++ } n.lotta = null; this.morto = true; if (this.L.turno === this) this.L.turno = null; o.g.position.set(0, 0, 0); for (const m of [o.sci, o.aste, o.tavola].flat().filter(Boolean)) { m.visible = true; m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.setScalar(1) } if (n.corpoVero === o) this.L.gente.corpi.svesti(n) }
+  stacca() { const n = this.n, o = this.o; this.botte?.via(); this.capo?.riapre(); if (this.mio) { this.mio = false; const C = this.L.gente.corpi; C.pronti.set(n, o); C.usati++ } n.lotta = null; this.morto = true; if (this.L.turno === this) this.L.turno = null; o.g.position.set(0, 0, 0); for (const m of [o.sci, o.aste, o.tavola].flat().filter(Boolean)) { m.visible = true; m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.setScalar(1) } if (n.corpoVero === o) this.L.gente.corpi.svesti(n) }
   /** Rende il corpo a chi lo muoveva prima. */
   lascia(bene) { const n = this.n, o = this.o; this.stacca(); if (n.servizio) { if (n.ossuto === o) n.corpo.add(o.g); if (bene) { n.azione = this.azione; n.rialza?.() } } }
 }
@@ -127,7 +128,7 @@ export class Tu extends Colpito {
   prende(e, chi) {
     const P = this.L.P, d = P.d, c = this.c, R = this.R; if (!P.attivo || d.caduta || this.occupato || P.volo) return 0; this.chi = chi
     if (!this.attivo) { if (I.Pelvis === undefined) return 0; this.attivo = true; this.x0 = d.x; this.z0 = d.z; this.y0 = P.neve(d.x, d.z); c.x = c.z = 0; c.y = c.suolo(0, 0); c.giro = PI - d.rotta; c.nuovo = true; c.cade = c.leva = null; R.A = null; R.giu = R.lev = false; R.cede = null; R.vx = P.vx; R.vz = P.vz; R.barcolla = 0; R.va('sta'); c.riposo(); c.vx = c.vz = 0; c.quadro(1 / 60, -1); this.k = 0 }
-    const lato = Math.sign(Math.sin(gira(Math.atan2(-e.x, -e.z) - c.giro))) || 1, giu = R.prende({ ...e, lato, fermo: 0.05 }); this.presa = 0; if (R.vita < 0.9) this.tregua = 5; ferisci(d, { dove: e.dove === 'testa' ? 'viso' : 'busto', quanto: e.che === 'jab' ? 0.14 : 0.24, lato: -lato, sangue: e.dove === 'testa' && e.che !== 'jab' && R.vita < 0.75 }); this.L.scossa(e, 1); this.L.suoni(e.dove === 'testa' ? 'testa' : 'pancia', e.che === 'jab' ? 0.6 : 0.95, this); this.L.suoni('verso', giu ? 1 : 0.6, this); vivo.manda('colpito', { chi: 'tu', rif: d, x: d.x, y: (d.y ?? 0) + 1.4, z: d.z, vx: e.x * 2, vz: e.z * 2, come: 'pugno', giu }); this.L.trema(giu ? 1 : 0.7, giu ? 260 : 140); return 0.06
+    const lato = Math.sign(Math.sin(gira(Math.atan2(-e.x, -e.z) - c.giro))) || 1, giu = R.prende({ ...e, lato, fermo: 0.05 }); if (e.dove === 'testa') this.L.testaMia.colpo(e.che, e.x, e.z); this.presa = 0; if (R.vita < 0.9) this.tregua = 5; ferisci(d, { dove: e.dove === 'testa' ? 'viso' : 'busto', quanto: e.che === 'jab' ? 0.14 : 0.24, lato: -lato, sangue: e.dove === 'testa' && e.che !== 'jab' && R.vita < 0.75 }); this.L.scossa(e, 1); this.L.suoni(e.dove === 'testa' ? 'testa' : 'pancia', e.che === 'jab' ? 0.6 : 0.95, this); this.L.suoni('verso', giu ? 1 : 0.6, this); vivo.manda('colpito', { chi: 'tu', rif: d, x: d.x, y: (d.y ?? 0) + 1.4, z: d.z, vx: e.x * 2, vz: e.z * 2, come: 'pugno', giu }); this.L.trema(giu ? 1 : 0.7, giu ? 260 : 140); return 0.06
   }
   terra(v) { super.terra(v); this.L.trema(0.9, 220); this.L.scossa({ x: 0, z: 0, giu: true }, 1) }
   fine() { this.finito = true; return true }
@@ -149,7 +150,7 @@ export class Tu extends Colpito {
 }
 
 export class Lotta {
-  constructor(P, comandi) { this.P = P; this.comandi = comandi; this.vivi = []; this.tu = new Tu(this); this.turno = null; this.spinta = V(); this.spintaV = V(); this.gelo = 0 }
+  constructor(P, comandi) { this.P = P; this.comandi = comandi; this.vivi = []; this.tu = new Tu(this); this.testaMia = new TestaMia(this); this.turno = null; this.spinta = V(); this.spintaV = V(); this.gelo = 0 }
   get scena() { return this.P.M.scena } get scena3() { return this.P.scena }
   /** Prende in mano una persona già sulla mira. Torna null se da lontano non ha ancora un corpo: allora vale la caduta di sempre. */
   prendi(tipo, q, az) {
@@ -162,15 +163,16 @@ export class Lotta {
   /** Una riga sola negli altri: chi è in una lotta non lo muove nessun altro. */
   agganciaPista(G, az) { if (this.presoG === G) return; this.presoG = G; const veste = G.corpi.veste.bind(G.corpi), azione = G.azione; G.corpi.veste = (n, ...r) => (n.lotta ? undefined : veste(n, ...r)); G.azione = (n, dt, ...r) => (n.lotta ? undefined : azione(n, dt, ...r)); const p = az.panico, V_ = az.veri, B = G.butta.bind(G); G.butta = (n, ...r) => { n.lotta?.stacca(); return B(n, ...r) }; if (p) { const C = p.colpito.bind(p); p.colpito = (n, ...r) => { n.lotta?.stacca(); return C(n, ...r) }; const t = p.aTerra.bind(p); p.aTerra = (n, ...r) => (n.lotta ? 1 : t(n, ...r)) } if (V_) { const v = V_.veste.bind(V_), l = V_.lascia.bind(V_); V_.veste = (n, ...r) => (n.lotta ? undefined : v(n, ...r)); V_.lascia = (n) => { if (n.lotta) n.lotta.stacca(); l(n) } } }
   aggancia(K) { if (this.presoK === K) return; this.presoK = K; const s = K.scappa.bind(K), t = K.terra.bind(K); K.scappa = (p, dt) => (p.lotta ? p.lotta.passo(dt) : s(p, dt)); K.terra = (p, dt) => (p.lotta ? p.lotta.passo(dt) : t(p, dt)) }
-  azzera() { for (const v of this.vivi) if (!v.morto) v.n ? v.via() : v.lascia('fugge'); this.vivi.length = 0; this.turno = null; if (this.tu.attivo) this.tu.smetti() }
+  azzera() { for (const v of this.vivi) if (!v.morto) v.n ? v.via() : v.lascia('fugge'); this.vivi.length = 0; this.turno = null; if (this.tu.attivo) this.tu.smetti(); this.testaMia.azzera() }
 
   /** Un colpo andato a segno su v: il sangue, e se era l'ultimo. */
   pesta(v, C, w, d) {
+    v.capo ??= new Testa(v); if (C.dove === 'testa') v.capo.colpo(C.che, d.x, d.z)
     if (v.R.presi > 6 && v.botte?.morto && C.che !== 'calcio') return false; const B = v.botte ??= new Pestaggio(v, this.az); if (!B.colpo(C.che, C.dove, d.x, d.z)) return false
     B.muore(); v.R.muore(w[0], w[1]); v.spento(); if (this.turno === v) this.turno = null; this.suoni('rantolo', 1, v); return true
   }
   passo(S, dt) {
-    this.S = S; this.gente = S.gente; const L = this.vivi; { let n = 0; for (let i = L.length - 1; i >= 0; i--) { const v = L[i]; v.botte?.passo(dt); if (v.R.morto && v.n && !v.morto) { n++; const l = Math.hypot(v.n.x - this.P.d.x, v.n.z - this.P.d.z); if (l > 150 || (l > 9 && n > MIE.morti && v.dietro())) v.via() } } } for (let i = L.length - 1; i >= 0; i--) { const v = L[i]; if (!v.morto && v.n) { if (!v.n.vivo) v.stacca(); else v.passo(dt) } if (v.morto) L.splice(i, 1) } this.tu.passo(dt)
+    this.S = S; this.gente = S.gente; const L = this.vivi; { let n = 0; for (let i = L.length - 1; i >= 0; i--) { const v = L[i]; v.botte?.passo(dt); if (v.R.morto && v.n && !v.morto) { n++; const l = Math.hypot(v.n.x - this.P.d.x, v.n.z - this.P.d.z); if (l > 150 || (l > 9 && n > MIE.morti && v.dietro())) v.via() } } } for (let i = L.length - 1; i >= 0; i--) { const v = L[i]; if (!v.morto && v.n) { if (!v.n.vivo) v.stacca(); else v.passo(dt) } if (v.morto) L.splice(i, 1) } this.tu.passo(dt); this.testaMia.passo(dt)
     const s = this.spinta, q = this.spintaV; q.addScaledVector(s, -210 * dt).multiplyScalar(Math.exp(-dt * 17)); s.addScaledVector(q, dt); const giu = this.tu.giu ? 1 : this.chi && !this.chi.morto && this.chi.R.giu && this.lato > 0.3 ? 0.6 : 0; this.bassa = (this.bassa ?? 0) + (giu - (this.bassa ?? 0)) * (1 - Math.exp(-dt * (giu ? 4 : 2)))
   }
   /** La camera sente il colpo: un cenno nel verso del pugno, che torna da solo. */
@@ -195,6 +197,7 @@ export class Lotta {
     else if (che === 'verso') { const f = (v?.o?.C?.donna ? 230 : 128) * r; s.nota(f, 0.1, 0.10 * k); s.nota(f * 0.8, 0.13, 0.09 * k, 0.05); so(s.buf, 'bandpass', f * 5.2, 0.22 * k, 0.14); so(s.buf, 'bandpass', f * 9, 0.1 * k, 0.11) } // l'aria che esce
     else if (che === 'rantolo') { const f = v?.o?.C?.donna ? 1500 : 1050; so(s.buf, 'bandpass', f * r, 0.13 * k, 0.75); s.nota((v?.o?.C?.donna ? 190 : 104) * r, 0.5, 0.05 * k, 0.08); so(s.buf, 'lowpass', 500, 0.16 * k, 0.9) } // l'ultima aria
     else if (che === 'fiato') so(s.buf, 'bandpass', 1300 * r, 0.07 * k, 0.2); else if (che === 'attacco') { s.nota(1450 * r, 0.02, 0.09 * k); so(s.buf, 'highpass', 2600, 0.2 * k, 0.03); so(s.buf, 'bandpass', 900, 0.2 * k, 0.05) }
+    else if (che === 'plastica') { so(s.buf, 'bandpass', 2300 * r, 0.3 * k, 0.03); so(s.buf, 'bandpass', 880 * r, 0.26 * k, 0.05); s.nota(540 * r, 0.03, 0.07 * k) }
     else if (che === 'muro') { so(s.buf, 'lowpass', 300, 0.7 * k, 0.12); s.nota(88 * r, 0.12, 0.3 * k) } else if (che === 'tonfo') { so(s.buf, 'lowpass', 260 * r, 0.9 * k, 0.17); s.nota(47, 0.24, 0.4 * k); so(s.grani, 'lowpass', 1200 * r, 0.42 * k, 0.34); setTimeout(() => so(s.grani, 'bandpass', 1900, 0.12 * k, 0.25), 90) }
   }
 }

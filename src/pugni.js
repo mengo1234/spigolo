@@ -96,9 +96,15 @@ export class Pugni {
   // ───────── Sul corpo
   sopra(F, p, dt) {
     const P = this.P; this.velocita = P.d.v; if (this.neve < DURA) { this.st = this.nata ? this.palla.stretta : 0; const { giu } = raccoglie(F, this.neve, this.st); p.mani = giu > 0.5 ? ['neve', 'neve'] : ['sciolta', 'pallaNeve'] } else if (this.ho || this.tira < LANCIO.fine) { lancia(F, this.tira < LANCIO.fine ? this.tira : -1); p.mani = ['sciolta', this.ho ? 'pallaNeve' : 'tesa'] }
-    if (P.guardia > 0.02 && !this.ho) p.mani = this.u < this.C.M.fine && this.C.mano === 2 ? ['tesa', 'tesa'] : ['bastone', 'bastone']
+    if (P.guardia > 0.02 && !this.ho) p.mani = this.u < this.C.M.fine && this.C.mano === 2 ? ['tesa', 'tesa'] : ['pugno', 'pugno']
+    if (P.guardia > 0.3 && p.mani[0] === 'pugno') p.pugno = [0, 1].map((i) => this.nocche(i))
     if (this.u < this.C.M.fine) tira(F, this.C, this.u, this.bersaglio(), this.chi?.v ? GROSSO[this.C.dove] : 0.2)
     this.lotta.tu.quota = P.ora.quota; this.lotta.tu.disegna(F)
+  }
+  /** Come gira il pugno della mano i: in guardia e nel gancio il pollice sta in su, nel diretto ruota mentre va e arriva col palmo in giù. */
+  nocche(i) {
+    const C = this.C, M = C.M, s = i ? 1 : -1, ora = this.u < M.fine && C.mano === i, via = ora ? liscio(M.arriva * 0.45, M.arriva * 0.95, this.u) * (1 - liscio(M.resta, M.fine, this.u)) : 0, giu = C.che === 'corpo' ? -0.5 : C.che === 'gancio' ? 0.15 : 1, k = 0.25 + (giu - 0.25) * via
+    return [s * k * 1.2, -Math.max(0.08, 1 - Math.abs(k)), 0.12]
   }
   /** Il punto da toccare, nel sistema del corpo; dopo il contatto la mano accompagna un palmo e non entra mai. */
   bersaglio() {
