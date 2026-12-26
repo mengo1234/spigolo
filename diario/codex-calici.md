@@ -25,3 +25,5 @@ PORTA=5420 node prove/gesti-npc.mjs prove/uscite/terrazza sorso
 ```
 
 Il liquido varia col consumo ma ruota solidale al bicchiere, senza simulazione dello sciabordio. Su Pixel restano da verificare la trasparenza di più bicchieri sovrapposti, l'arrivo sulla terrazza affollata e il costo del passaggio alle varianti vicine.
+
+Il confronto sulla neve in luce piena ha evidenziato che stelo e manici diventavano quasi invisibili. Per questi recipienti in `src/scultura.js` il vetro spesso attenua la parte diffusa della luce in funzione dell'angolo di vista. I riflessi restano leggibili. La modifica è specifica di questi bicchieri e del vassoio. Gli altri impieghi del vetro sottile mantengono la taratura di partenza.
