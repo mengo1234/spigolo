@@ -335,7 +335,7 @@ function testaCompleta(B, J, C, lod, vicina = false) {
   else if (C.maschera === 'occhiali') occhialiSole(B, H, lod)
   if (!vicina && C.capelli === 'lunghi') { const n = [10, 6, 4][lod]; griglia(B, lod ? 1 : 3, n, (i, j, v) => { const q = 1 - i / (lod ? 1 : 3), a = Math.PI + (j / n - 0.5) * -3.3, r = 0.086 + 0.028 * q + 0.004 * Math.sin(j * 4.7) * q; v.set(r * Math.sin(a) * 1.05, -0.005 - 0.165 * q - 0.012 * q * Math.abs(Math.sin(j * 3.1)), r * Math.cos(a) - 0.006).applyMatrix4(H) }, Z('capelli'), null, 0, false) }
   if (!vicina && C.capelli === 'coda') { const P = spezzata(V(0, -0.02, -0.098), V(0, -0.075, -0.155), V(0.015, -0.2, -0.158), 0.2); tubo(B, { tagli: lod ? [0, 0.5, 1] : [0, 0.2, 0.45, 0.7, 0.88, 1], lati: lod ? 4 : 7, centro: (t) => P(t).applyMatrix4(H), assi: V(1, 0, 0).applyQuaternion(J.qTesta), raggi: (t) => { const r = 0.012 + 0.026 * Math.sin(Math.min(1, t * 1.15) * Math.PI) * (C.bimbo ? 0.9 : 1); return [t > 0.98 ? 0.001 : r, t > 0.98 ? 0.001 : r] }, zona: Z('capelli') }) }
-  if (C.sciarpa && lod < 2) { const n = lod ? 6 : 14; griglia(B, lod ? 2 : 3, n, (i, j, v) => { const q = i / (lod ? 2 : 3), y = -0.15 + q * 0.106, a = (0.5 - j / n) * 4.4, [w, da, di] = tab(TL, Math.max(-0.1, y)), c = Math.cos(a), naso = Math.exp(-((a / 0.3) ** 2)) * liscio(0.5, 1, q); v.set((w + 0.009) * Math.sin(a), y, c * ((c > 0 ? da : di) + 0.011 + naso * 0.012)).applyMatrix4(H) }, Z('sciarpa'), null, 0, false) }
+  if (C.sciarpa && lod < 2) { const n = lod ? 6 : 14; griglia(B, lod ? 2 : 3, n, (i, j, v) => { const q = i / (lod ? 2 : 3), y = -0.15 + q * 0.046 /* abbassato sul collo: da vicino bocca, baffi e barba si vedono */, a = (0.5 - j / n) * 4.4, [w, da, di] = tab(TL, Math.max(-0.1, y)), c = Math.cos(a), naso = Math.exp(-((a / 0.3) ** 2)) * liscio(0.5, 1, q); v.set((w + 0.009) * Math.sin(a), y, c * ((c > 0 ? da : di) + 0.011 + naso * 0.012)).applyMatrix4(H) }, Z('sciarpa'), null, 0, false) }
 }
 
 /** Casco e occhiali in una maglia sola coi colori nei vertici (usa materialeGente): per chi sta lontano. Origine al centro della testa, viso verso +z.
@@ -721,6 +721,8 @@ export function vestito(i) {
 const COLORI = new Map()
 const colore = (hex) => { let c = COLORI.get(hex); if (!c) COLORI.set(hex, (c = new THREE.Color(hex))); return c }
 const scuro = (hex, k) => { const chiave = hex + k; let c = COLORI.get(chiave); if (!c) COLORI.set(chiave, (c = new THREE.Color(hex).multiplyScalar(k))); return c }
+/** La stoffa antitaglio in fondo ai calzoni: quella di src/tute-tessuto.js. */
+const ghetta = (hex) => { const chiave = 'g' + hex; let c = COLORI.get(chiave); if (!c) COLORI.set(chiave, (c = new THREE.Color().setRGB(.029, .033, .042).lerp(new THREE.Color(hex), .12))); return c }
 /** Il colore di una zona per quella persona. */
 function tinta(P, zona) {
   const parte = zona >> 6, k = zona & 63, A = P.giacca, B = P.secondo, f = P.fantasia
@@ -741,7 +743,7 @@ function tinta(P, zona) {
     case PARTE.braccio:
       if (k === 4) return scuro(f === 1 || f === 3 ? B : A, 0.5)
       return colore((f === 1 || f === 3) && k === 0 ? B : f === 2 && k === 1 ? B : f === 4 && k === 3 ? B : f === 5 && k === 1 ? P.terzo : f === 6 && k === 1 ? P.terzo : A)
-    case PARTE.gamba: { const banda = k >> 1, fuori = k & 1; return banda === 3 ? scuro(P.pantaloni, 0.55) : banda === 1 ? scuro(P.pantaloni, 0.82) : fuori && f % 3 === 0 ? colore(A) : colore(P.pantaloni) }
+    case PARTE.gamba: { const banda = k >> 1, fuori = k & 1; return banda === 3 ? (fuori ? colore(P.pantaloni) : ghetta(P.pantaloni)) : banda === 1 ? scuro(P.pantaloni, 0.82) : colore(P.pantaloni) } // tono su tono, come i calzoni cuciti di chi è vicino
     case PARTE.viso: return pelle(P.pelle)
     case PARTE.collo: return scuro(f === 1 || f === 3 ? B : A, 0.72)
     case PARTE.casco: return k === 2 ? colore('#1a1d22') : k === 4 ? colore('#07080a') : k === 5 ? colore('#c9ced4') : k === 1 ? colore(P.rigaCasco !== P.casco ? P.rigaCasco : P.casco === '#eef1f4' ? A : '#eef1f4') : k === 3 ? colore(P.terzoCasco) : colore(P.casco)
@@ -973,6 +975,7 @@ function indicizza(g) {
 function materialePersona(P) {
   const m = new THREE.MeshStandardMaterial({ map: mappa, roughness: 0.74, side: THREE.DoubleSide })
   const uTinte = { value: ZONE.map((z) => tinta(P, z)) }, uViso = { value: (P.viso ?? 0) * 0.25 }, uDisegni = { value: spostaDisegni(P) }, ferite = m.userData.sangue = nuoveFerite() // src/ferite.js
+  m.userData.uViso = uViso // chi da vicino ha la barba la tiene anche da lontano: corpi-pista.js
   m.onBeforeCompile = (s) => {
     preparaSagoma(s)
     s.uniforms.uTinte = uTinte; s.uniforms.uViso = uViso; s.uniforms.uDisegni = uDisegni

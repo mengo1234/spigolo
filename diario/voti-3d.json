@@ -230,5 +230,10 @@
   "après/lucine": {"prima": 3, "dopo": 9, "foglio": "apres-luci-griglia.jpg", "nota": "Lampadine a goccia col portalampada al posto degli ottaedri."},
   "scarponi/gente vicina": {"prima":4,"dopo":9,"foglio":"recupero-scarponi-gente.jpg","nota":"Lo stesso scarpone di chi gioca: punta tonda, linguetta larga, campitura sul fianco col nome, leve di traverso al piede."},
   "scarponi/gente media": {"prima":4,"dopo":9,"foglio":"recupero-scarponi-gente.jpg","nota":"Stessa forma e stessi colori, scarto di sagoma sotto il 3 per cento."},
-  "scarponi/sagome lontane": {"prima":5,"dopo":9,"foglio":"recupero-scarponi-pista.jpg","nota":"Punta tonda e collo scavato, colori uguali avvicinandosi."}
+  "scarponi/sagome lontane": {"prima":5,"dopo":9,"foglio":"recupero-scarponi-pista.jpg","nota":"Punta tonda e collo scavato, colori uguali avvicinandosi."},
+  "gente/stoffe in pista": {"prima": 6, "dopo": 8, "foglio": "persone-stoffe-pista.jpg", "nota": "Tinte da filato, orlo pulito, stesse lenti e stessi calzoni a ogni distanza. Pieghe ancora deboli sul nero e a media distanza."},
+  "gente/gambe in pista": {"prima": 5, "dopo": 8, "foglio": "persone-gambe-pista.jpg", "nota": "Gambe sotto le anche, pieghe che cadono, ghetta a ogni distanza. Da lontano la sagoma resta liscia."},
+  "gente/vestiti della storia": {"prima": 5, "dopo": 8, "foglio": "persone-vestiti-storia.jpg", "nota": "Piumini a file piene e regolari, giacche stirate. Resta gonfia la manica a gomito molto chiuso."},
+  "gente/cose in mano nella storia": {"prima": 3, "dopo": 8, "foglio": "persone-prese-storia.jpg", "nota": "Boccale preso dal manico e portato alla bocca, thermos vero, cartina di carta piegata. Telecamera, quaderno e palla sono ancora quelli vecchi."},
+  "gente/maschera sul berretto": {"prima": 3, "dopo": 8, "foglio": "persone-maschera-storia.jpg", "nota": "Maschera da sci con elastico sopra la lana, stanghette che arrivano all'orecchio."}
 }
