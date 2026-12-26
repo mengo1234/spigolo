@@ -24,6 +24,14 @@ const scene = {
 // Le nuove viste si chiedono esplicitamente, così il giro della cabinovia resta leggero.
 const base = Object.keys(scene)
 Object.assign(scene, {
+  puleggia: ['valle', [1.01, 1.65, -1.12], [0, 3.55, -3.48], 62, 'Blosegg'],
+  pinze: ['valle', [1.81, 2.48, -3.44], [1.18, 3.23, -4.59], 48, 'Rinneralm'],
+  rinvio: ['monte', [-1.6, 1.49, -3.88], [.09, 3.52, -3.43], 64, 'Rinneralm'],
+  gomme: ['valle', [3.31, 3.68, -.42], [2.59, 4.12, -1.40], 41, 'Rinneralm'],
+  rulli: ['valle', [3.62, 3.26, -8.06], [2.5, 3.96, -9.32], 38, 'Rinneralm'],
+  cinghie: ['valle', [1.73, 4.01, 1.15], [2.54, 4.16, .08], 34, 'Rinneralm'],
+  disco: ['valle', [.48, 3.151, -5.411], [1.223, 3.185, -4.64], 32, 'Rinneralm'],
+  motore: ['valle', [1.05, 1.13, -1.49], [1.24, .89, -3.29], 43, 'Blosegg'],
   'rinneralm-monte': ['monte', [19.9, 2.32, -6.1], [4.1, 2.9, 1.16], 41, 'Rinneralm'],
   'rinneralm-fianco': ['monte', [15.14, 1.78, -.57], [8.14, 2.64, 3.5], 49, 'Rinneralm'],
   'rinneralm-sbarco': ['monte', [4.25, 1.69, -3.49], [7.21, 2.71, 2.62], 51, 'Rinneralm'],
