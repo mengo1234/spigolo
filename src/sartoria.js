@@ -43,6 +43,8 @@ const TAGLIO = {
   piumino: { da: 'giacca', f: piuma, passo: .0112, fine: .0014, zip: true, tesa: true, tasche: [[.104, .104, .134, .236], [.400, .104, .368, .236]] },
   maglione: { f: (p) => busto(p, 1.5) * .8 + .006 * (1 - S(1.36, 1.44, p[1])) * S(.862, .875, p[1]), passo: .0125, fine: .0009 }, calzoni: { f: (p) => gambe(p, 1), passo: .0125, fine: .0010 },
 }
+/** Attorno a gomiti e ginocchia la maglia è fitta anche dove a riposo la stoffa è liscia: lì piega dopo, quando ci si muove (pieghe.js). */
+const snodo = (a, b) => { const x = Math.abs(a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, z = (a[2] + b[2]) / 2; return Math.hypot(x - .416, y - 1.230, z + .019) < .105 || x < .24 && Math.hypot((y - .497) * .9, 0) < .115 }
 export const CAPI = Object.keys(TAGLIO).map((n) => [n, TAGLIO[n].da ?? n]) // [capo, pezzo del file da cui è tagliato]
 /** Cuce un capo per chi è vicino, a fettine: chi la chiama decide quando andare avanti, così non ci sono scatti. B: i dati del file; z: il pezzo; scala: metri per unità. */
 export function* cuciCapo(B, z, nome, scala, aggiunte) {
@@ -55,7 +57,7 @@ export function* cuciCapo(B, z, nome, scala, aggiunte) {
   salda(); spalma(somma((a) => V.forEach((q, k) => { const g = a[gr[k]]; for (let i = 0; i < 3; i++) g[i] += q.n[i] })))
   if (c.passo) { for (let giro = 0; giro < 2; giro++) { const gia = new Map(), nuovi = [], mezzo = (a, b) => {
     const A = V[a], C = V[b]; const l = Math.hypot(...meno(A.p, C.p)); if (l < c.passo) return -1; const k = a < b ? a * 65536 + b : b * 65536 + a; if (gia.has(k)) return gia.get(k)
-    const fra = (x, y, t) => c.f(x.map((q, i) => q * (1 - t) + y[i] * t)); A.h ??= c.f(A.p); C.h ??= c.f(C.p); if (l < .034 && [[A, C, .5], [A, C, .25], [C, A, .25]].every(([x, y, t]) => Math.abs(fra(x.p, y.p, t) - x.h * (1 - t) - y.h * t) < c.fine)) { gia.set(k, -1); return -1 } // si infittisce solo dove la stoffa piega davvero
+    const fra = (x, y, t) => c.f(x.map((q, i) => q * (1 - t) + y[i] * t)); A.h ??= c.f(A.p); C.h ??= c.f(C.p); if (l < (snodo(A.p, C.p) ? .015 : .034) && [[A, C, .5], [A, C, .25], [C, A, .25]].every(([x, y, t]) => Math.abs(fra(x.p, y.p, t) - x.h * (1 - t) - y.h * t) < c.fine)) { gia.set(k, -1); return -1 } // si infittisce solo dove la stoffa piega davvero
     const W = new Map(); for (const q of [A, C]) q.o.forEach((o, i) => W.set(o, (W.get(o) ?? 0) + q.w[i])); const w = [...W].sort((x, y) => y[1] - x[1] || x[0] - y[0]).slice(0, 4), s = w.reduce((x, y) => x + y[1], 0) || 1; while (w.length < 4) w.push([0, 0]); const M = A.p.map((x, i) => (x + C.p[i]) / 2), da = dot(A.n, meno(M, A.p)), db = dot(C.n, meno(M, C.p))
     const q = { p: M.map((x, i) => x - .5 * (da * A.n[i] + db * C.n[i]) / 2), n: uni(più(A.n, C.n, 1)), t: A.t, u: (A.u + C.u) / 2, v: (A.v + C.v) / 2, o: w.map((x) => x[0]), w: w.map((x) => Math.round(255 * x[1] / s)) }; q.w[0] += 255 - q.w.reduce((x, y) => x + y, 0); V.push(q); gia.set(k, V.length - 1); return V.length - 1 }
     for (let k = 0; k < T.length; k += 3) { if (k % 360 === 0) yield; const [a, b, d] = [T[k], T[k + 1], T[k + 2]], x = mezzo(a, b), y = mezzo(b, d), w = mezzo(d, a), q = (x >= 0) + (y >= 0) + (w >= 0)
