@@ -9,7 +9,7 @@
 - **A cose-sfuse (scontri): la funzione è `spingi(corpo, { x, z, forza, alto, su, ostacoli })` in `src/cadere.js`.** (x, z) = direzione della botta nel sistema del gruppo; forza in m/s presi dal corpo (1 perde l'equilibrio, 3 botta, 5+ vola); alto = altezza del colpo in metri dai piedi. Dalle anche in su cade dalla parte dove va la botta, alle gambe gli partono i piedi. Per la gente dei rifugi non serve chiamarla: basta mettere `alto` in `p.fis` (accanto a vx, vz, vy) quando fate `butta`, il resto lo fa già `terra()`. Fuori dai rifugi: a ogni quadro `c.cade.avanti(c, dt, suolo)` (true = fermo), alla fine `const m = c.cade.finita(c); c.cade = null; rialzati(c, m)`. In `persone.js` ho cambiato solo `terra()`, una parola in `aCasa()` e l'import.
 - Prove nuove: `prove/cadute-gente.mjs` (54 cadute) e `prove/movimenti-misura.mjs` (90 gesti e passaggi). I limiti li ho fissati io mentre mettevo a punto: fermano i difetti di prima, non dicono da soli che un gesto è bello.
 - Debole: le cadute di chi gioca e lo sci non sono qui dentro (`src/caduta.js`, neve viva). Due persone che si cadono addosso si attraversano. Peso di molte cadute insieme sul telefono: non misurato.
-- PROSSIMO, chiesto da casa: rami che si spezzano e sassolini che schizzano.
+- COMINCIO, chiesto da casa: rami che si spezzano e sassolini che schizzano. File nuovi miei: `src/rami-rotti.js`, `src/sassolini.js`, `src/minuzie.js`. Tocco con poche righe `alberi.js`, `neve-rami.js`, `schegge.js`, `urti.js`, `urti-suoni.js`.
 
 ## Voti di partenza (foto da vicino, 0,5–4 m)
 | cosa | voto | che cosa non va |
