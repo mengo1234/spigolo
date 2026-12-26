@@ -164,7 +164,7 @@ for (const [id, {prima, dopo, foglio, nota}] of Object.entries(voti)) {
   for (const n of [prima, dopo ?? prima]) assert(Number.isInteger(n) && n >= 1 && n <= 10, id)
   assert(nota && existsSync('prove/fogli/' + foglio), id)
 }
-const valutati = Object.keys(voti).length
+const valutati = Object.values(voti).filter(v => !v.archivio).length
 const linee = [
   '# Spigolo · Diario dei modelli',
   '',
@@ -174,7 +174,7 @@ const linee = [
   '',
   'Voti da 1 a 10. Controllare prima il profilo e il contatto col terreno, poi finiture, luce e leggibilità alle tre distanze. Sotto 9 si riapre il modello. Verificare anche la resa in movimento prima della consegna.',
   '',
-  'Per i confronti ereditati il riferimento iniziale è la colonna “dopo” di Claude. Per le nuove foto conservare inquadratura e luce. Le immagini del mondo di `prove/oggetti.mjs` usano 2, 8 e 40 m salvo i soggetti di grandi dimensioni.',
+  'Per le foto di studio la base è `2a2b8a8`. Per gli oggetti di pista la colonna “dopo” della tavola di Claude è di `b60fae4`. Le immagini di archivio restano consultabili ma non fanno voto. Per i luoghi vedi anche [il confronto con le foto reali](codex-riferimenti.md). Per le nuove foto conservare inquadratura e luce. Le immagini del mondo di `prove/oggetti.mjs` usano 2, 8 e 40 m salvo i soggetti di grandi dimensioni.',
 ]
 let ultimo
 for (const [id, {sezione, tipo, nome, fonte}] of righe) {
@@ -183,8 +183,8 @@ for (const [id, {sezione, tipo, nome, fonte}] of righe) {
     ultimo = sezione
   }
   const v = voti[id]
-  const nota = v ? '[' + v.nota + '](../prove/fogli/' + v.foglio + ')' : '—'
-  linee.push('| ' + [tipo, nome, '[' + fonte.split('/').at(-1) + '](../' + fonte + ')', v?.prima ?? '—', v?.dopo ?? '—', nota].join(' | ') + ' |')
+  const nota = v?.archivio ? '[Archivio ' + v.archivio + ' · da rifotografare](../prove/fogli/' + v.foglio + ')' : v ? '[' + v.nota + '](../prove/fogli/' + v.foglio + ')' : '—'
+  linee.push('| ' + [tipo, nome, '[' + fonte.split('/').at(-1) + '](../' + fonte + ')', v?.archivio ? '—' : v?.prima ?? '—', v?.dopo ?? '—', nota].join(' | ') + ' |')
 }
 const indice = 'diario/codex-3d.md'
 const testo = linee.join('\n') + '\n'

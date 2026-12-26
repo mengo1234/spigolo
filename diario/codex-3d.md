@@ -2,11 +2,11 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Aggiornare le valutazioni in `diario/voti-3d.json`.
 
-**102 di 791 voci esaminate.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**88 di 791 voci esaminate.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Voti da 1 a 10. Controllare prima il profilo e il contatto col terreno, poi finiture, luce e leggibilità alle tre distanze. Sotto 9 si riapre il modello. Verificare anche la resa in movimento prima della consegna.
 
-Per i confronti ereditati il riferimento iniziale è la colonna “dopo” di Claude. Per le nuove foto conservare inquadratura e luce. Le immagini del mondo di `prove/oggetti.mjs` usano 2, 8 e 40 m salvo i soggetti di grandi dimensioni.
+Per le foto di studio la base è `2a2b8a8`. Per gli oggetti di pista la colonna “dopo” della tavola di Claude è di `b60fae4`. Le immagini di archivio restano consultabili ma non fanno voto. Per i luoghi vedi anche [il confronto con le foto reali](codex-riferimenti.md). Per le nuove foto conservare inquadratura e luce. Le immagini del mondo di `prove/oggetti.mjs` usano 2, 8 e 40 m salvo i soggetti di grandi dimensioni.
 
 ## Atleti, persone e abiti
 
@@ -342,20 +342,20 @@ Per i confronti ereditati il riferimento iniziale è la colonna “dopo” di Cl
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
-| rifugio | Kalcheralm | [rifugi-veri.js](../src/rifugi-veri.js) | 8 | — | [Insegna e fronte molto leggibili, nella fiancata in ombra si perdono i giunti del legno.](../prove/fogli/edifici-kalcheralm.jpg) |
-| rifugio | Saxnerhütte | [rifugi-veri.js](../src/rifugi-veri.js) | 8 | — | [Bello stacco della base in pietra. La neve sul tetto nasconde parte dell’insegna.](../prove/fogli/edifici-saxner.jpg) |
-| rifugio | Waldhütte | [rifugi-veri.js](../src/rifugi-veri.js) | 7 | — | [Incastri dei tronchi riusciti. La foto ufficiale mostra due finestre e un timpano intonacato a due falde. Vedi codex-riferimenti.md.](../prove/fogli/edifici-waldhuette.jpg) |
-| rifugio | Midls Kostn | [rifugi-veri.js](../src/rifugi-veri.js) | 7 | — | [Buon profilo del corpo basso contro il grande chalet. Portico e ingresso troppo scuri.](../prove/fogli/edifici-midls-kostn.jpg) |
-| rifugio | Wasserfaller Alm | [rifugi-veri.js](../src/rifugi-veri.js) | 8 | — | [Rivestimento in scandole leggibile. I ghiaccioli al centro della tettoia sembrano un pettine.](../prove/fogli/edifici-wasserfaller.jpg) |
-| rifugio | Edelweisshütte | [rifugi-veri.js](../src/rifugi-veri.js) | 7 | — | [Bei riflessi da vicino. Attraverso le vetrate si vedono lampade tutte uguali e interni molto ripetitivi.](../prove/fogli/edifici-edelweiss.jpg) |
-| rifugio | Panorama-Hütte | [rifugi-veri.js](../src/rifugi-veri.js) | 8 | — | [Il legno ha buoni toni caldi. Il cumulo di neve sotto al portico ha un taglio troppo regolare.](../prove/fogli/edifici-panorama.jpg) |
-| rifugio | Jaufenalm | [rifugi-veri.js](../src/rifugi-veri.js) | 9 | — | [Ottima profondità delle pietre e dei conci angolari. Travi e davanzali ben raccordati.](../prove/fogli/edifici-jaufenalm.jpg) |
-| rifugio | Enzianhütte | [rifugi-veri.js](../src/rifugi-veri.js) | 8 | — | [Intonaco e zoccolo in pietra ben distinti. Un palo copre l’insegna e parte dell’ingresso dalla terrazza.](../prove/fogli/edifici-enzian.jpg) |
-| rifugio | Bergrestaurant Rinneralm | [rifugi-veri.js](../src/rifugi-veri.js) | 8 | — | [Ottimo volume rosso a distanza. Lo spigolo in ombra alla base del portico è quasi privo di dettagli.](../prove/fogli/edifici-rinneralm.jpg) |
-| rifugio | Flecknerhütte | [rifugi-veri.js](../src/rifugi-veri.js) | 9 | — | [Pietra irregolare ai cantonali, scandole e neve distinguibili. Silhouette ben riconoscibile.](../prove/fogli/edifici-fleckner.jpg) |
-| rifugio | Ratschingser Stub'n | [rifugi-veri.js](../src/rifugi-veri.js) | 9 | — | [Si leggono bene l’orditura della tettoia e il passaggio dalla pietra all’intonaco.](../prove/fogli/edifici-stubn.jpg) |
-| rifugio | Pizzeria zum Sepp | [rifugi-veri.js](../src/rifugi-veri.js) | 8 | — | [Archi ben integrati nel muro, tutte le sale visibili hanno la stessa illuminazione e gli stessi tendaggi.](../prove/fogli/edifici-sepp.jpg) |
-| rifugio | Tenne Lodges | [rifugi-veri.js](../src/rifugi-veri.js) | 8 | — | [Pilastri e frontoni riconoscibili a distanza. Porta quasi al buio sotto la balconata.](../prove/fogli/edifici-tenne.jpg) |
+| rifugio | Kalcheralm | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-kalcheralm.jpg) |
+| rifugio | Saxnerhütte | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-saxner.jpg) |
+| rifugio | Waldhütte | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-waldhuette.jpg) |
+| rifugio | Midls Kostn | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-midls-kostn.jpg) |
+| rifugio | Wasserfaller Alm | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-wasserfaller.jpg) |
+| rifugio | Edelweisshütte | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-edelweiss.jpg) |
+| rifugio | Panorama-Hütte | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-panorama.jpg) |
+| rifugio | Jaufenalm | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-jaufenalm.jpg) |
+| rifugio | Enzianhütte | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-enzian.jpg) |
+| rifugio | Bergrestaurant Rinneralm | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-rinneralm.jpg) |
+| rifugio | Flecknerhütte | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-fleckner.jpg) |
+| rifugio | Ratschingser Stub'n | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-stubn.jpg) |
+| rifugio | Pizzeria zum Sepp | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-sepp.jpg) |
+| rifugio | Tenne Lodges | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | [Archivio 3352c28 · da rifotografare](../prove/fogli/edifici-tenne.jpg) |
 | rifugio | capanna | [rifugi-veri.js](../src/rifugi-veri.js) | — | — | — |
 | terrazza | Ratschingser Stub'n | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | Saxnerhütte | [terrazza.js](../src/terrazza.js) | — | — | — |
@@ -723,11 +723,11 @@ Per i confronti ereditati il riferimento iniziale è la colonna “dopo” di Cl
 | parco-neve | trampolino | [parco-neve.js](../src/parco-neve.js) | — | — | — |
 | parco-neve | boxParco | [parco-neve.js](../src/parco-neve.js) | — | — | — |
 | parco-neve | portaParco | [parco-neve.js](../src/parco-neve.js) | — | — | — |
-| monete | moneta | [monete.js](../src/monete.js) | 7 | — | [Il bordo si legge bene. Il disco interno ha una luce piatta e il fiore sparisce di taglio.](../prove/fogli/giochi.jpg) |
-| premi | stella | [premi.js](../src/premi.js) | 7 | — | [Petali chiari ancora piatti e tagli netti sulle punte. Buona sagoma a distanza.](../prove/fogli/giochi.jpg) |
+| monete | moneta | [monete.js](../src/monete.js) | 9 | — | [Smalto scuro, bordo zigrinato, lettere attorno al rilievo e riflessi distinti sullo spessore.](../prove/fogli/oggetti-prima-dopo-1.jpg) |
+| premi | stella | [premi.js](../src/premi.js) | 8 | — | [Nervature percepibili sulle foglie dorate. Da verificare la separazione fra i petali chiari a distanza.](../prove/fogli/oggetti-prima-dopo-1.jpg) |
 | premi | pupazzo | [premi.js](../src/premi.js) | — | — | — |
-| pedane | pedana | [pedane.js](../src/pedane.js) | 8 | — | [Telaio leggibile. I punti luminosi si confondono già a distanza di gioco.](../prove/fogli/giochi.jpg) |
-| cubi | cubo | [cubi.js](../src/cubi.js) | 8 | — | [Ottima distinzione fra neve e ghiaccio. Le stalattiti sono tutte molto lisce e dritte.](../prove/fogli/giochi.jpg) |
+| pedane | pedana | [pedane.js](../src/pedane.js) | 9 | — | [Le frecce si distinguono sotto il ghiaccio increspato. Da controllare la vista radente.](../prove/fogli/oggetti-prima-dopo-1.jpg) |
+| cubi | cubo | [cubi.js](../src/cubi.js) | 8 | — | [Il pacco resta ben visibile nel ghiaccio. Profilo delle stalattiti molto dritto.](../prove/fogli/oggetti-prima-dopo-1.jpg) |
 | ghiaccio | ghiaccio | [ghiaccio.js](../src/ghiaccio.js) | — | — | — |
 | ghiaccio | scheggia | [ghiaccio.js](../src/ghiaccio.js) | — | — | — |
 | ghiaccio | pacco | [ghiaccio.js](../src/ghiaccio.js) | — | — | — |
