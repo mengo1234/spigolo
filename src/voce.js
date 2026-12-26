@@ -153,10 +153,18 @@ export class Voce {
       this.inArrivo = C
       const chi = C.chi.id+'/', tipo = incontro.q.tipo, tu = incontro.q.visto ?? S.R.extra.vivi.H.tu
       const nome = incise.aperture?.[chi+tipo]
-      const parti = aperturaMisurata(chi,tipo,tu,incise.frasi)
+      // Il nuovo copione dice i gradi solo dopo aver accettato il consiglio.
+      // Solo l'avviso sulla velocità apre ancora con una misura.
+      const parti = tipo === 'veloce' ? aperturaMisurata(chi,tipo,tu,incise.frasi) : []
       if (parti.length) {
         for (const k of parti) this.banca.carica(incise.frasi[k][0][0])
-      } else if (nome) this.banca.carica(nome)
+      } else if (nome) {
+        this.banca.carica(nome)
+        if (tipo === 'consiglio') {
+          const altra = incise.frasi[chi+'Scusa, insegno sci. Ti posso dare un consiglio?']?.[0][0]
+          if (altra && altra !== nome) this.banca.carica(altra)
+        }
+      }
     } else if (!C) this.inArrivo = null
     this.vicine.passo(S, camera, dt, !!this.ora)
     if (S.giro && this.locanda && !(this.attesaBanco > this.suono.c.currentTime)) {

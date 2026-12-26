@@ -5,6 +5,7 @@ import { caricaPezze, foderaAtleta } from './tute-dettagli.js'
 import * as THREE from 'three'
 import { LUCE_STOFFA, TUTA_RUVIDA } from './luce-stoffa.js'
 import { IMPUNTURE } from './tute-tessuto.js'
+import { infittisci } from './infittisci.js'
 import { giunti, ombraSnodata, snoda, torsione } from './giunti.js'
 import { insanguinabile, nuoveFerite } from './ferite.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -25,6 +26,7 @@ async function tuta() { // la stessa per tutti e due: stesso corpo, colori diver
   g.setIndex(new THREE.BufferAttribute(leggi(Uint16Array, t.indici), 1))
   foderaAtleta(g, pezze?.atleta)
   orloAtleta(g)
+  infittisci(g) // spalle e maniche tonde anche da vicino
   return { g, ossa: t.ossa, misure: t.misure, rilievo }
 }
 export const atletiPronti = Promise.all(['tu', 'maestro'].map(async (n) => { MODELLI[n] = (await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}atleti/${n}.gltf`)).scene; TUTE[n] = await (TUTE.una ??= tuta()) }))
@@ -157,7 +159,7 @@ if(disegno.w>.5 && disegno.w<1.5){
     transformed+=su*clamp(R*sqrt(max(0.,1.-c*c*.8))-s,0.,.24)*(1.-smoothstep(.72,1.12,c))*quanto*smoothstep(.12,.5,mix(uFletti.y,uFletti.x,float(1-i))); }
 }`)
       q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>
-uniform vec3 cG,cS,cP,cL; uniform float uManica; uniform vec4 tinta,mis; uniform vec2 mis2; uniform float scelta; uniform sampler2D scritta; uniform vec2 uNeve,uNeveG; uniform vec4 uNeveB,uNeveC; varying vec4 vD; varying vec3 vNr; varying vec2 vPezza;${PIEGHE}${COPERTA}
+uniform vec3 cG,cS,cP,cL; uniform float uManica; varying float vRil; uniform vec4 tinta,mis; uniform vec2 mis2; uniform float scelta; uniform sampler2D scritta; uniform vec2 uNeve,uNeveG; uniform vec4 uNeveB,uNeveC; varying vec4 vD; varying vec3 vNr; varying vec2 vPezza;${PIEGHE}${COPERTA}
 ${IMPUNTURE}
 float caso(vec3 p){ return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.5); }
 float nuvola(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0.,1.);
@@ -298,7 +300,7 @@ float altezza_(vec3 d,float tipo){
           vec2 tr=floor(vec2(x+f,z)*520.); float grana=fract(sin(dot(tr,vec2(12.9,78.2)))*437.5);
           float tramaVicino=1.-clamp(max(fwidth(x+f),fwidth(z))*400.,0.,1.);
           cc*=1.+.09*(grana-.5)*tramaVicino;
-          diffuseColor.rgb=gl_FrontFacing||collo>.5?cc:cP*.35; // il rovescio e' la fodera scura`)
+          cc+=vec3(.013,.017,.024)*(1.-smoothstep(.012,.11,dot(cc,vec3(.33)))); diffuseColor.rgb=gl_FrontFacing||collo>.5?cc:cP*.35; /* nessuna stoffa è nera come la notte: senza questo minimo la spalla scura non mostra la forma */ // il rovescio e' la fodera scura`)
         .replace('#include <normal_fragment_maps>', `
           { float tesa=1.-.55*clamp(uBusto.x,0.,1.)*giac*(1.-davanti)*busto; vec2 nxy=(nMappa.xy*2.-1.)*normalScale*tesa*(1.-.6*neve); // la schiena piegata tende la stoffa
             normal=normalize(tbn*vec3(nxy,sqrt(max(.05,1.-dot(nxy,nxy)))));
@@ -316,10 +318,11 @@ float altezza_(vec3 d,float tipo){
           float w=acc*tinta.a, b=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.); outgoingLight=mix(outgoingLight,tinta.rgb*(.35+dot(outgoingLight,vec3(.6))),w*.62)+tinta.rgb*b*w*1.3; }
           // Le pieghe profonde trattengono meno luce. Il resto segue
           // la stessa esposizione del paesaggio, anche di notte.
-          outgoingLight*=mix(1.,mix(.89,1.,incavo),stoffa);
+          outgoingLight*=mix(1.,mix(.89,1.,incavo),stoffa)*mix(1.,clamp(1.+vRil*62.,.58,1.22),giac);
+          { float bordo=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.2); outgoingLight+=stoffa*bordo*(1.+vRil*50.)*(reflectedLight.indirectDiffuse+reflectedLight.directDiffuse*.6)/max(diffuseColor.rgb,vec3(.012))*vec3(.050,.058,.070); } // il nylon di taglio prende il cielo: così si legge il tondo anche sul blu scuro
           #include <opaque_fragment>`)
     }
-    const G = this.snodi = giunti(this.B, T.ossa); { const [S_, E_, W_] = G.uSnodi.value, e = E_.clone().sub(S_).normalize(), c = W_.clone().sub(E_).normalize(); c.addScaledVector(e, -c.dot(e)); const l = Math.sign(S_.x) || 1; incavo.set(c.x * l * 0.69 + c.y * 0.72, c.z).normalize() } // da che parte si piega il gomito, a riposo
+    const G = this.snodi = Object.assign(giunti(this.B, T.ossa), { uGom: this.gom, uAlza: this.alza }); { const [S_, E_, W_] = G.uSnodi.value, e = E_.clone().sub(S_).normalize(), c = W_.clone().sub(E_).normalize(); c.addScaledVector(e, -c.dot(e)); const l = Math.sign(S_.x) || 1; incavo.set(c.x * l * 0.69 + c.y * 0.72, c.z).normalize() } // da che parte si piega il gomito, a riposo
     const o = new THREE.SkinnedMesh(T.g, mat); o.customDepthMaterial = ombraSnodata(G); o.userData.tuta = true; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; m.add(o); m.updateMatrixWorld(true)
     const ossa = T.ossa.map((n) => this.B[n])
     o.bind(new THREE.Skeleton(ossa, ossa.map((b) => b.matrixWorld.clone().invert())), o.matrixWorld.clone()); this.maglia = o
@@ -416,7 +419,7 @@ float altezza_(vec3 d,float tipo){
       const S0 = this.posto(s + '_UpperArm', s + '_Clavicle'), prima = this.piega(S0, J.manine[i], this.lun.om, this.lun.av, polo(S0))
       const voluto = prima.mezzo.clone().sub(this.posto(s + '_UpperArm', s + '_Clavicle')).normalize(); if (J.versi?.[i]) voluto.lerp(J.versi[i].sopra, J.versi[i].w).normalize()
       const alzato = voluto.dot(su) - riposo.dot(su), giro = Q().setFromUnitVectors(riposo, voluto)
-      this.osso(s + '_Clavicle', Q().slerp(giro, alzato < 0 ? 0.24 : 0.2 + 0.12 * limita(alzato, 0, 1)).multiply(qS)); W[s + '_Clavicle'].p = c0
+      this.osso(s + '_Clavicle', Q().slerp(giro, alzato < 0 ? 0.24 : 0.2 + 0.2 * limita(alzato, 0, 1.2)).multiply(qS)); W[s + '_Clavicle'].p = c0
       const S = this.posto(s + '_UpperArm', s + '_Clavicle'), b = this.piega(S, J.manine[i], this.lun.om, this.lun.av, polo(S))
       // Le braccia tengono gli angoli misurati sulle tue: gomito e polso stanno dove li hai tu, non dove li metterebbe una mira.
       const w = J.versi?.[i]

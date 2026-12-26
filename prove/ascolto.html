@@ -134,8 +134,9 @@ const esempi = {
   'Pugno': f=>f.pugno(1),
   'Grido': f=>f.urlo(2,.25,.35),
 }
+const cori = ['Risata in pista','Risate della classe','Grido di gioia','Tifo della terrazza']
 const menu = el('#effetto')
-menu.replaceChildren(...[...Object.keys(esempi),...titoli].map(n=>new Option(n,n)))
+menu.replaceChildren(...[...Object.keys(esempi),...cori,...titoli].map(n=>new Option(n,n)))
 let bancoFx, disco, busFx
 el('#ferma').onclick = stop
 el('#senti').onclick = async()=>{
@@ -145,7 +146,15 @@ el('#senti').onclick = async()=>{
   await c.resume()
   if(giro!==sequenza)return
   el('#infoFx').textContent='Preparazione…'
-  if (esempi[n]) {
+  if (cori.includes(n)) {
+    const b = await banca.carica('allegri26')
+    if(giro!==sequenza)return
+    if(!b){el('#infoFx').textContent='Audio non disponibile';return}
+    disco = c.createBufferSource()
+    disco.buffer = b
+    disco.connect(c.destination)
+    disco.start(0, cori.indexOf(n)*1.7, 1.65)
+  } else if (esempi[n]) {
     bancoFx ??= new EffettiNeve({c},'../voci/')
     await bancoFx.pronti
     if(giro!==sequenza)return

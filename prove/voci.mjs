@@ -441,7 +441,8 @@ const primaIncontro = dette.length
 for(const chi of interpreti) {
   const C = new Comparsa(chi)
   const parti = copione.filter(r=>r.pacco.startsWith('incontri-'+chi.nome.toLowerCase()+'-'))
-  assert.equal(parti.length,68)
+  assert.equal(parti.filter(r=>!r.pacco.includes('-neve26-')).length,68)
+  assert.equal(parti.filter(r=>r.pacco.includes('-neve26-')).length,57)
   for(const r of parti) {
     assert.ok(r.chiave.startsWith(chi.id+'/'))
     incontro.banca.pronte.set(r.pacco,{sampleRate:24000,getChannelData:()=>dati})
@@ -532,7 +533,7 @@ const attesa = new Voce(suono), richiesteZona = []
 attesa.banca.carica=async nome=>{richiesteZona.push(nome)}
 for (const chi of interpreti) {
   for (const [tipo,T] of Object.entries(TIPI)) {
-    if (tipo==='complimento' || tipo==='veloce') continue
+    if (tipo==='veloce') continue
     const C = new Comparsa(chi,{x:60}), incontri={C,q:{tipo,T}}
     const pista={giro:{},d,R:{extra:{vivi:{H:{incontri}}}}}
     richiesteZona.length=0
@@ -540,14 +541,16 @@ for (const chi of interpreti) {
     assert.equal(richiesteZona.length,0)
     C.x=45
     for(let i=0;i<10;i++)attesa.intorno(pista,camera,.1)
+    const attese = new Set()
     for (const caso of [0,.0011]) {
       const D=new Dialogo(T.copione,{persone:{p:C},x:{caso,tu:{cadute:1}}})
       const chiave=chi.id+'/'+D.riga.suona.replace(/[«»“”]/g,'')
-      assert.deepEqual(richiesteZona,[indice.frasi[chiave][0][0]],tipo)
+      attese.add(indice.frasi[chiave][0][0])
     }
+    assert.deepEqual(richiesteZona,[...attese],tipo)
   }
 }
-ok('Una sola prima traccia quando si avvicina un passante, comprese le aperture alternative')
+ok('Solo le tracce delle aperture effettive di ciascun passante')
 
 for (const chi of PASSANTI) for(const testo of Object.values(DETTI).flat()){
   const C = new Comparsa(chi)
@@ -578,15 +581,20 @@ for(const chi of misurano){
     for(let i=a;i<=b;i++){
       const C=new Comparsa(chi)
       const tu={[campo]:i}
-      const D=new Dialogo(T.copione,{persone:{p:C},x:{tu}})
+      // Conserva la verifica dei vecchi numeri anche dopo la riscrittura
+      // delle aperture di complimento e sfotto, oggi senza cifre.
+      const storico = tipo==='complimento' ? i+' gradi di lamina! Dove hai imparato?' :
+        tipo==='sfotto' ? 'Sono '+i+', oggi. Fai la collezione?' : null
+      const D=new Dialogo(storico ? [['p',storico]] : T.copione,{persone:{p:C},x:{tu}})
       if(tipo==='consiglio'){D.avanti();D.scelte(D.scelta.opzioni[1])}
       const r=D.riga
-      assert.ok(casi.includes(n+r.suona),n+r.suona)
+      if (storico) assert.ok(casi.includes(n+r.suona),n+r.suona)
+      else assert.ok(r.suona.includes(String(i)),r.suona)
       const pezzi=segmenti(n+r.suona)
       assert.equal(pezzi.length,2)
       const nomi=pezzi.map(k=>indice.frasi[k][0][0])
       assert.ok(nomi.every(nome=>nome.startsWith('misure-'+chi.nome.toLowerCase()+'-')))
-      if(tipo!=='consiglio'){
+      if(tipo==='veloce'){
         richiesteZona.length=0
         attesa.intorno({giro:{},d,R:{extra:{vivi:{H:{incontri:{C,q:{tipo,T}},tu}}}}},camera,.05)
         assert.deepEqual(richiesteZona,nomi)
@@ -622,7 +630,7 @@ H.incontri.C.x=1;H.incontri.C.z=0
 richiesteZona.length=0
 attesa.intorno({giro:{},d,R:{extra:{vivi:{H}}}},camera,.05)
 assert.ok(H.incontri.parla('veloce'))
-assert.equal(H.dialogo.riga.suona,'Ehi! Facevi i 66! Qui c’è gente che impara!')
+assert.equal(H.dialogo.riga.suona,'Andavi ai 66 all’ora. Qui c’è gente che impara.')
 assert.deepEqual(richiesteZona,segmenti('p0/'+H.dialogo.riga.suona).map(k=>indice.frasi[k][0][0]))
 ok('Il passante ricorda la velocità prima della frenata e prepara la stessa traccia che poi usa')
 

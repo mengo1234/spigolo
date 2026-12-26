@@ -1,6 +1,6 @@
 # Spigolo · Animazioni
 
-33 valutazioni su 258 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
+34 valutazioni su 258 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
 
 Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine.mjs`. Rigenerare con `node strumenti/censimento-animazioni.mjs`.
 
@@ -319,7 +319,7 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | finale | — | — | Da riprendere |
 | seggiovia | — | — | Da riprendere |
 | cabinovia | — | — | Da riprendere |
-| arresto | — | — | Da riprendere |
+| arresto | 4 | 8 | [Fotogrammi](../prove/fogli/animazioni-spalle-polsi.jpg) · Mani aperte, polsi dritti, bastoncini a terra, manette vere. Da provare su un telefono. |
 | valanga | — | — | Da riprendere |
 | arrivo | — | — | Da riprendere |
 | trick | — | — | Da riprendere |
