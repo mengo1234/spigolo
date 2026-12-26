@@ -12,7 +12,7 @@ const mescola = (a, b, t) => a.clone().lerp(b, Math.min(1, Math.max(0, t)))
 const ottone = { metallo: 1, ruvido: .27 }
 const chiaro = '#f6edce'
 let vetro, finitura
-const trasparente = () => vetro ??= cristallo()
+const trasparente = () => vetro ??= cristallo(true)
 const superficie = () => finitura ??= ricco()
 
 function colora(g, tinta) {
