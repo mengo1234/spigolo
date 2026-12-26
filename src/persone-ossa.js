@@ -12,6 +12,8 @@ function qTra(o, i, ax, ay, az, bx, by, bz) {   // la rotazione più corta che p
   const la = Math.hypot(ax, ay, az) || 1, lb = Math.hypot(bx, by, bz) || 1; ax /= la; ay /= la; az /= la; bx /= lb; by /= lb; bz /= lb; let w = 1 + ax * bx + ay * by + az * bz, x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx
   if (w < 1e-5) { x = -ay; y = ax; z = 0; if (Math.abs(x) + Math.abs(y) < 1e-3) { x = 0; y = -az; z = ay }; w = 0 } const l = Math.hypot(x, y, z, w); o[i] = x / l; o[i + 1] = y / l; o[i + 2] = z / l; o[i + 3] = w / l
 }
+/** Chi ha un arto rotto o perso: arti.js corregge la riga appena scritta. */
+export const RITOCCHI = { fa: null }
 export class Posa {
   constructor(forma = {}, scala = 1) {
     this.q = new Float32Array(NOSSA * 4); this.r = scheletro(forma); this.R = new Float32Array(NOSSA * 4); this.P = new Float32Array(NOSSA * 3); this.scala = scala
@@ -92,7 +94,7 @@ export class Posa {
       D[o] = m0; D[o + 1] = m1; D[o + 2] = m2; D[o + 3] = this.x + T[20] * k - (m0 * rx + m1 * ry + m2 * rz); D[o + 4] = m4; D[o + 5] = m5; D[o + 6] = m6; D[o + 7] = this.y + T[21] * k - (m4 * rx + m5 * ry + m6 * rz); D[o + 8] = m8; D[o + 9] = m9; D[o + 10] = m10; D[o + 11] = this.z + T[22] * k - (m8 * rx + m9 * ry + m10 * rz)
     }
     this._aria(riga); for (let j = 0; j < 2; j++) this._aiuto(D, o + j * 12, INDICE[j ? 'R_Clavicle' : 'L_Clavicle'], INDICE[j ? 'R_UpperArm' : 'L_UpperArm'], k)
-    if (!(D[riga * RIGA + 863] > .5 && D[riga * RIGA + 860] > 1.5)) misura(r, R, D, riga * RIGA, INDICE); this._orli = molleggia(this._orli, D, riga * RIGA, INDICE, comune.ora.value); manda(riga)
+    if (!(D[riga * RIGA + 863] > .5 && D[riga * RIGA + 860] > 1.5)) misura(r, R, D, riga * RIGA, INDICE); this._orli = molleggia(this._orli, D, riga * RIGA, INDICE, comune.ora.value); if (this.guasti) RITOCCHI.fa?.(this, riga); manda(riga)
   }
   /** Chi si sposta con tutto il gruppo (sci, seggiovia): da chiamare prima di scrivi() con l'oggetto che lo porta, così i capelli sentono la velocità. */
   marcia(g) { const e = g.matrixWorld.elements, t = comune.ora.value, m = this._m ??= { x: e[12], y: e[13], z: e[14], t, v: [0, 0, 0] }, dt = t - m.t; if (dt < .004) return; const v = [e[12] - m.x, e[13] - m.y, e[14] - m.z].map((x) => x / dt), l = Math.hypot(...v), k = Math.min(1, dt * 5); m.x = e[12]; m.y = e[13]; m.z = e[14]; m.t = t; if (l > 45 || dt > .5) return; const s = Math.hypot(e[0], e[1], e[2]) || 1; for (let a = 0; a < 3; a++) m.v[a] += ((v[0] * e[a * 4] + v[1] * e[a * 4 + 1] + v[2] * e[a * 4 + 2]) / s - m.v[a]) * k }

@@ -424,6 +424,8 @@ const NEVE = /* glsl */`
 /** Chi vuole aggiungere qualcosa alla pelle e ai vestiti di tutti (macchie, neve…) mette qui una funzione che riceve lo shader, prima che nasca la prima persona.
  *  Le caselle 198-206 della riga delle ossa sono libere per questo. */
 export const GANCI = []
+/** Un triangolo da niente con tutto quello che ha un corpo: la scheda grafica prepara il materiale della gente (è il più pesante del gioco) prima che si incontri qualcuno. */
+export function provino() { const g = new THREE.BufferGeometry(); for (const [n, q] of [['position', 3], ['normal', 4], ['chi', 4], ['uvp', 2], ['ossa4', 4], ['pesi4', 4]]) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(q * 3), q)); return g }
 export function materiale() {
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1, metalness: 1, ...BORDI }), d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })
   m.onBeforeCompile = (s) => {

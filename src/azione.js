@@ -66,6 +66,7 @@ export class Azione {
     const sangue = e.come === 'sparo' || (e.come === 'botto' && e.k > 0.45), l = Math.hypot(e.vx, e.vz) || 1
     if (tipo === 'pupazzo') { this.rompi('pupazzo', chi, { x: e.vx / l, z: e.vz / l }); return true }
     let giu = tipo === 'animale' ? undefined : true // quanto è grave, un animale lo decide da sé
+    if (e.come === 'botto' && this.M.mezzi?.investe.scoppio(S, tipo, chi, e)) { vivo.manda('reato', { tipo: 'ferito', x: e.x, z: e.z, gravita: 2, chi: tipo }); return true }
     if (tipo === 'gente') giu = this.panico.colpito(chi, e, S)
     else if (tipo === 'carabiniere') giu = this.carabinieri.colpito(chi, e, S)
     else if (tipo === 'festa') e.presa = this.festaColpita.colpita(chi, e)

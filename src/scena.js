@@ -140,8 +140,11 @@ export class Scena {
   async arreda(mondo, x, z) {
     this.vesti(mondo); await respiro(); for (const _ of mondo.accosta(x, z)) await calma(); await mondo.rilievo.pronto; mondo.prepara(x, z); await respiro()
     this.applica(true)
+    if (mondo.persone?.provino) { // i due materiali più pesanti (la gente e i suoi attrezzi) partono per primi, e non li aspetta nessuno
+      const prepara = (L) => this.r.compileAsync({ traverse: (f) => L.forEach(f), traverseVisible() {} }, this.c, mondo.scena); prepara([...mondo.persone.provino]).then(() => mondo.persone.provaSci()).then(prepara).then(() => { this.gentePronta = performance.now() }).catch((e) => console.warn('[programmi]', e))
+    }
     await this.carica(await this.compila([mondo.scena, this.tu.gruppo], mondo.scena))
-    folla().then((F) => F.muoviti()).then(() => respiro(300)).then(() => this.compila([mondo.scena], mondo.scena, { pausa: 40 })).then((l) => this.carica(l)).catch((e) => console.warn('[programmi]', e)) // gli altri sciatori arrivano dopo
+    folla().then((F) => F.muoviti()).then(() => respiro(300)).then(() => this.compila([mondo.scena, ...(mondo.persone?.provino ?? [])], mondo.scena, { pausa: 40 })).then((l) => this.carica(l)).catch((e) => console.warn('[programmi]', e)) // gli altri sciatori arrivano dopo
   }
   vesti(mondo) {
     if (this.scenaAp === mondo.scena) return
@@ -359,7 +362,7 @@ export class Scena {
     this.lavori.shift()?.()
     if (!this.bloccaQualita) this.crono.via()
     r.info.autoReset = false; r.info.reset()
-    const G = this.guardia; G.ora = libero ? this.scenaAp : this.s; G.viva = this.modo !== 'casa' && !G.spenta
+    const G = this.guardia; G.ora = libero ? this.scenaAp : this.s; G.viva = this.modo !== 'casa' && !G.spenta; G.accesa = G.viva
     this.ritrae(); G.viva = false; G.passo(document.body.classList.contains('sipario') ? 6 : 1)
     this.sopra?.(this.r, dt) // lo zaino aperto si disegna sopra il gioco: src/sacca.js
     this.dopo?.() // la dissolvenza della salita copia il fotogramma appena disegnato

@@ -16,6 +16,7 @@ import { esceDiPista, cambioInPista, fineDissolvenza, preparaCambio, raccordaCam
 import { impugnaPista, imbottisciPresa } from './presa-pista.js'
 import { gestoInPista, liberaPunta, ditaGesto } from './gesti-pista.js'
 import * as THREE from 'three'
+import { disegnabile } from './guardia.js'
 import * as K from './persone-corpo.js'
 import { Posa, spegni } from './persone-ossa.js'
 import { tinteggia, vesti } from './persone-guardaroba.js'
@@ -211,12 +212,13 @@ export class CorpiPista {
   }
 
   /** A ogni quadro, per ogni sciatore vivo, dopo che si è mosso. C: la sua corporatura in folla.js. */
-  veste(n, C, dist, dt) { n.stoffa = C;
+  veste(n, C, dist, dt) { n.stoffa = C; if (this.strada) dist = this.strada(n, dist) // chi sta davanti a un mezzo che corre si prepara prima: src/investire.js
     const o = n.corpoVero, Q = this.Q
     if (n.ossuto || (n.azione && !o && !this.veste1(n, dist))) { if (o) this.svesti(n); return }
     if (!o) {
       if (dist > Q.entra || this.usati >= Q.quanti) return; const p = this.pronti.get(n)
       if (!p) { if (dist < this.vicino) { this.vicino = dist; this.attesa = n } return }
+      if (!disegnabile(p.g)) return // la figura leggera resta finché il corpo vero non è pronto anche sulla scheda grafica
       p.passo = p.peso = p.stile = null
       n.corpoVero = p; p.mix = 0; p.esce = false; this.usati++; n.corpo.add(p.g); return this.anima(n, p, dist, 0)
     }

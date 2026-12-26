@@ -3,6 +3,7 @@
 // Da lontano resta il corpo leggero di folla.js: si passa dall'uno all'altro sciogliendo.
 import { vola } from './casco-via.js'
 import * as THREE from 'three'
+import { disegnabile } from './guardia.js'
 import * as K from './persone-corpo.js'
 import { Posa, spegni } from './persone-ossa.js'
 import { Carne } from './ferite-ossa.js'
@@ -51,7 +52,7 @@ export class CorpiVeri {
   get persone() { return this.M.persone }
   /** Un corpo vestito così (nome uguale, vestito uguale). Torna null finché non è pronto: intanto si vede quello leggero. */
   chiedi(nome, { spec, colori, mosse }) {
-    const i = this.liberi.findIndex((o) => o.nome === nome); if (i >= 0) return this.liberi.splice(i, 1)[0]
+    const i = this.liberi.findIndex((o) => o.nome === nome); if (i >= 0 && !disegnabile(this.liberi[i].g)) return null; if (i >= 0) return this.liberi.splice(i, 1)[0]
     this.inCorso ??= new Set(); if (this.inCorso.size || !this.persone?.righe.length || this.tutti.length >= 11 || this.tutti.filter((o) => o.nome === nome).length >= 3) return null; this.inCorso.add(nome); this.fa = this.fa.then(() => this.cuci(nome, spec(), colori, mosse)).catch((e) => console.warn('[corpo]', e)).finally(() => this.inCorso.delete(nome)); return null
   }
   async cuci(nome, spec, colori, mosse) {
