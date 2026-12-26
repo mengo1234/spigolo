@@ -15,11 +15,11 @@ function atlante(L = 128) {
   const rumore = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (caso(i, j) * (1 - a) + caso(i + 1, j) * a) * (1 - b) + (caso(i, j + 1) * (1 - a) + caso(i + 1, j + 1) * a) * b }
   const fbm = (x, y) => rumore(x, y) * 0.55 + rumore(x * 2.1 + 9, y * 2.1) * 0.28 + rumore(x * 4.6, y * 4.6 + 5) * 0.17
   const liscio = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
-  const granelli = Array.from({ length: 6 }, (_, k) => { const a = k * 2.4 + caso(k, 1), r = k ? 0.32 + 0.34 * caso(k, 2) : 0; return [Math.cos(a) * r, Math.sin(a) * r, k ? 0.13 + 0.13 * caso(k, 3) : 0.36] })
+  const granelli = Array.from({ length: 6 }, (_, k) => { const a = k * 2.4 + caso(k, 1), r = k ? 0.24 + 0.14 * caso(k, 2) : 0; return [Math.cos(a) * r, Math.sin(a) * r, k ? 0.36 + 0.2 * caso(k, 3) : 0.6] }) // attaccati: una briciola storta, non una stellina
   const forme = [
     (x, y) => { const r = Math.hypot(x, y); return liscio(0.05, 0.75, (1 - r) * 1.15 + (fbm(x * 3.2 + 3, y * 3.2) - 0.55) * 1.1) * liscio(1, 0.78, r) },
     (x, y) => { const r = Math.hypot(x, y); return liscio(0.08, 0.8, (1 - r) * 1.05 + (fbm(x * 4.4 + 21, y * 4.4 + 8) - 0.55) * 1.45) * liscio(1, 0.75, r) },
-    (x, y) => { let q = 0; for (const [gx, gy, r] of granelli) q = Math.max(q, liscio(r, r * 0.3, Math.hypot(x - gx, y - gy) * (0.8 + 0.4 * rumore(x * 7, y * 7)))); return q },
+    (x, y) => { let q = 0; for (const [gx, gy, r] of granelli) q = Math.max(q, liscio(r, r * 0.45, Math.hypot(x - gx, y - gy) * (0.9 + 0.2 * rumore(x * 5, y * 5)))); return q },
     (x, y) => liscio(1, 0.1, Math.hypot(x, y * 1.25)) * liscio(0.3, 0.85, fbm(x * 1.6 + 40, y * 7 + 3)),
   ]
   const d = new Uint8Array(L * 2 * L * 2 * 4)
@@ -97,11 +97,15 @@ export class Spruzzi {
   /** dim: mezzo lato in metri. suolo: quota della neve sotto, per non tagliare i batuffoli. */
   lancia(x, y, z, vx, vy, vz, dim = 0.05, tipo = GRANELLO, suolo = y - 0.06, forza = 1) {
     if (tipo !== GRANELLO && this.pieno > this.max && Math.random() < 0.95) return
-    const i = this.i = (this.i + 1) % this.n, s = this.s, k = i * STATO
+    const i = this.i = (this.i + 1) % this.n, s = this.s, k = i * STATO, F = this.flusso; let eta = 0
+    if (F) { const u = Math.random(), t = eta = u * F.dt; x += vx * t - F.x * u; y += vy * t - F.y * u; z += vz * t - F.z * u; suolo -= F.y * u } // nata lungo la strada fatta in questo fotogramma, non tutta in un punto: il getto è continuo a ogni velocità
     s[k] = x; s[k + 1] = y; s[k + 2] = z; s[k + 3] = vx; s[k + 4] = vy; s[k + 5] = vz
-    s[k + 6] = 1; s[k + 7] = dim * (0.7 + 0.6 * Math.random()); s[k + 8] = Math.random(); s[k + 9] = tipo; s[k + 10] = suolo; s[k + 11] = forza
+    s[k + 6] = 1 - eta; s[k + 7] = dim * (0.7 + 0.6 * Math.random()); s[k + 8] = Math.random(); s[k + 9] = tipo; s[k + 10] = suolo; s[k + 11] = forza
     if (this.vivi < i + 1) this.vivi = i + 1
   }
+
+  /** Da qui in poi le particelle nascono sparse sulla strada fatta in questo fotogramma (x, y, z metri, dt secondi); `scorre()` senza numeri smette. */
+  scorre(x, y, z, dt) { this.flusso = dt > 0 && Math.hypot(x, y, z) < 6 ? { x, y, z, dt } : null }
 
   /** Il tetto dello schermo coperto, secondo il livello di qualità. */
   tetto(k) { this.max = TETTO * Math.min(1.2, k) }
@@ -126,7 +130,7 @@ export class Spruzzi {
       o[q] = s[k]; o[q + 1] = s[k + 1]; o[q + 2] = s[k + 2]
       o[q + 3] = tipo === NUVOLA ? s[k + 7] * (1 + 2.2 * Math.sqrt(eta)) : tipo === VELO ? s[k + 7] * (0.7 + eta) : s[k + 7]
       o[q + 4] = s[k + 3]; o[q + 5] = s[k + 4]; o[q + 6] = s[k + 5]
-      o[q + 7] = s[k + 11] * (tipo === NUVOLA ? 0.6 * Math.min(1, eta * 9) * v * (0.5 + 0.5 * v) : tipo === VELO ? 0.34 * Math.min(1, eta * 4) * Math.min(1, v * 2.5) : 0.82 * Math.min(1, v * 1.7))
+      o[q + 7] = s[k + 11] * (tipo === NUVOLA ? 0.6 * Math.min(1, 0.4 + eta * 14) * v * (0.5 + 0.5 * v) : tipo === VELO ? 0.34 * Math.min(1, eta * 4) * Math.min(1, v * 2.5) : 0.82 * Math.min(1, v * 1.7))
       o[q + 8] = s[k + 8]; o[q + 9] = tipo; o[q + 10] = s[k + 10]
       if (tipo !== GRANELLO && occhio) { const dx = s[k] - occhio.x, dy = s[k + 1] - occhio.y, dz = s[k + 2] - occhio.z, l = Math.min(tipo === NUVOLA ? 0.24 : 0.4, 2 * o[q + 3] / Math.sqrt(dx * dx + dy * dy + dz * dz + 0.01)); pieno += l * l }
     }

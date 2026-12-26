@@ -8,6 +8,8 @@ import { nitide } from './aspetto.js'
 import { Mondo, centro, SOLE } from './mondo.js'
 import { Effetti } from './effetti.js'
 import { Tracce } from './tracce.js'
+import { primaDelCoperchio } from './solchi.js'
+import { Scie } from './scie.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
 import { Meteo, velo } from './meteo.js'
 import { Sciatore, posaIdeale } from './sciatore.js'
@@ -137,7 +139,8 @@ export class Scena {
   vesti(mondo) {
     if (this.scenaAp === mondo.scena) return
     this.ap = mondo; this.scenaAp = mondo.scena; const sole = this.soleAp = mondo.volta.material.uniforms?.uSole?.value ?? V(-0.56, 0.47, 0.68).normalize()
-    this.fxAp = new Effetti(mondo.scena, mondo, sole); mondo.spruzzi = this.fxAp.sp; this.trAp = this.fxAp.tr // main.js alza la matita da qui
+    this.fxAp = new Effetti(mondo.scena, mondo, sole); mondo.spruzzi = this.fxAp.sp; mondo.scie = new Scie(mondo.scena, mondo, sole); // la scia degli altri: src/scie.js
+    this.trAp = this.fxAp.tr // main.js alza la matita da qui
     this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo, LIVELLI.ultra.fiocchi)
   }
 
@@ -145,7 +148,7 @@ export class Scena {
   libero(mondo, giro) {
     this.modo = 'libero'; this.salta = true; this.ap = mondo; this.giro = giro; this.d = giro.d; this.anima.gioco = true; this.maestro.gruppo.visible = false
     this.vesti(mondo)
-    mondo.scena.add(this.tu.gruppo); senzaPiede(this.tu.gruppo); this.fxAp.salto(); this.c.near = 0.4; this.c.far = 70000; this.c.updateProjectionMatrix()
+    mondo.scena.add(this.tu.gruppo); senzaPiede(this.tu.gruppo); primaDelCoperchio(this.tu.gruppo); this.fxAp.salto(); this.c.near = 0.4; this.c.far = 70000; this.c.updateProjectionMatrix()
     mondo.prepara(giro.d.x, giro.d.z); this.applica(true)
   }
   lascia() {
@@ -321,7 +324,7 @@ export class Scena {
   ritrae() {
     const fuori = this.modo === 'libero', s = fuori ? this.ap.scena : this.s, r = this.r, L = LUCE, Q = qualita.ora
     L.uInsieme.value = L.uPresa.value.x = fuori ? 1 : 0; r.toneMappingExposure = fuori ? this.ap.cielo.esposizione : 0.76; L.uEspo.value = r.toneMappingExposure; r.getDrawingBufferSize(L.uSchermo.value)
-    if (fuori && !((this.conta = (this.conta ?? 0) + 1) & 31)) senzaPiede(this.tu.gruppo) // sci, tavola e bastoncini arrivano quando sono pronti: la neve del posto non gli si attacca
+    if (fuori && !((this.conta = (this.conta ?? 0) + 1) & 31)) { senzaPiede(this.tu.gruppo); primaDelCoperchio(this.tu.gruppo) } // sci, tavola e bastoncini arrivano quando sono pronti: la neve del posto non gli si attacca
     if (fuori) L.uPixel.value = Math.min(1.6, Math.max(0.25, 1400 / (this.c.projectionMatrix.elements[5] * L.uSchermo.value.y)))
     if (!passate(Q) || !this.finitura.pronta) return r.render(s, this.c)
     const su = fuori && Q.sfocato && this.giro?.salita && this.tu.gruppo.visible // sfondo sfocato solo in seggiovia

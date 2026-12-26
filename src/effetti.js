@@ -3,6 +3,7 @@
 import { limita } from './corpo.js'
 import { Spruzzi, GRANELLO, NUVOLA } from './spruzzi.js'
 import { Tracce } from './tracce.js'
+import { Solchi } from './solchi.js'
 
 const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 const tra = (a, b) => a + (b - a) * Math.random()
@@ -14,20 +15,40 @@ export class Effetti {
   constructor(scena, mondo, sole) {
     this.mondo = mondo
     this.sp = new Spruzzi(scena, sole); this.tr = new Tracce(scena, mondo, sole)
-    this.aria = 0; this.vy = 0; this.giu = false; this.botta = 0; this.colpo = 0
+    if (mondo.matNeve) { const p = {}; this.solchi = new Solchi(scena, mondo.matNeve, (x, z) => this.tr.quota(x, z), (x, z) => mondo.piste.vicina(x, z, p).margine) } // la neve spostata davvero, solo nel mondo aperto
+    this.aria = 0; this.giu = false; this.botta = 0; this.colpo = 0
   }
 
   /** Quante particelle e quanto a lungo restano le tracce, secondo il livello di qualità. */
-  quanto(particelle, tracce) { quota = particelle; this.sp.tetto(particelle); this.tr.lunga(tracce) }
+  quanto(particelle, tracce) { quota = particelle; this.sp.tetto(particelle); this.tr.lunga(tracce * 2.3); this.solchi?.lunga(tracce * 0.38) }
+
+  /** La matita si alza: traccia e canale finiscono qui. */
+  alza() { this.tr.azzera(); this.solchi?.azzera() }
+
+  /**
+   * Il canale sotto chi scia. mezzo: dal centro a uno sci; largo: mezza larghezza di quello che tocca; traverso 0..1; e: quanto è sulla lamina.
+   * Vale per sci e tavola; la forma viene da quanto si affonda e dal tonfo (atterraggio.js).
+   */
+  scava(d, x, z, dir, mezzo, largo, traverso, e, davanti = 0.9) {
+    const S = this.solchi; if (!S) return
+    const T = d.tonfo, fr = d.fresca ?? 0, duro = 1 - fr, sotto = d.affondo ?? 0, corsa = d.corsa ?? Math.atan2(dir.x, -dir.z), v = d.v
+    const botta = T ? limita(1 - T.t / (0.12 + 0.5 * T.soffice), 0, 1) * limita(T.vn / 7, 0.3, 1.2) : 0 // appena toccato: buco largo e orli alti
+    const inciso = duro * (0.05 * botta + 0.03 * liscio(0.35, 0.95, e) * liscio(4, 11, v) + 0.03 * traverso * liscio(1, 6, v)) * (1 - 0.8 * (d.gelo ?? 0))
+    const prof = sotto * fr + inciso + 0.02 * fr
+    S.segui({ x, z, dx: Math.sin(corsa), dz: -Math.cos(corsa), prof, mezzo: mezzo + 0.05 * botta * fr, largo: largo + fr * (0.05 + 0.16 * botta + 0.1 * sotto), orlo: Math.min(0.2, prof * (0.16 + 0.16 * botta + 0.16 * e)) + 0.025 * duro * botta + 0.25 * inciso, fuori: Math.sign(d.spigolo) * e * 0.8, rotta: 0.35 + 0.65 * Math.max(botta, traverso, fr * 0.5), mucchio: 0, davanti })
+  }
 
   /** Cambio di posto (partenza, seggiovia, cartina): la matita si alza e l'aria si pulisce; le tracce restano. */
-  salto() { this.tr.azzera(); this.sp.azzera(); this.aria = 0; this.giu = false; this.botta = 0 }
+  salto() { this.alza(); this.sp.azzera(); this.aria = 0; this.giu = false; this.botta = 0 }
 
   /**
    * d: la discesa; piedi: due punti nel mondo; dir: dove puntano gli sci; uovo: quanto sei raccolto.
    * Torna la forza del colpo (0 se niente), per la macchina da presa.
    */
-  scia(dt, d, piedi, dir, uovo = 0) {
+  scia(dt, d, piedi, dir, uovo = 0) { this.strada(dt, d, piedi[0]); const f = this.solca(dt, d, piedi, dir, uovo); this.sp.scorre(); return f }
+  /** Quanta strada si è fatta dal fotogramma prima: lo spruzzo nasce tutto lungo quella. */
+  strada(dt, d, p) { const q = this.dovEra ??= { x: 1e9, y: 0, z: 0 }; this.sp.scorre(p.x - q.x, p.y - q.y, p.z - q.z, d.aria ? 0 : dt); q.x = p.x; q.y = p.y; q.z = p.z }
+  solca(dt, d, piedi, dir, uovo) {
     const M = this.mondo, sp = this.sp, v = d.v, fr = d.fresca ?? 0, e = limita(Math.abs(d.spigolo) / 55, 0, 1)
     const corsa = d.corsa ?? Math.atan2(dir.x, -dir.z), cx = Math.sin(corsa), cz = -Math.cos(corsa) // dove stai andando davvero
     const der = Math.abs(d.derapata ?? 0), uova = d.spazza ?? 0, sk = d.sbando ?? 0
@@ -38,14 +59,14 @@ export class Effetti {
       const f = piedi[0]
       if (!this.giu) { this.giu = true; this.scoppio(f, 34, 70, cx * v * 0.45, cz * v * 0.45, 1.5) }
       else if (v > 0.8) for (let i = quante(9 * Math.min(v, 14), dt); i > 0; i--) sp.lancia(f.x + tra(-0.6, 0.6), f.y + 0.1, f.z + tra(-0.6, 0.6), cx * v * 0.35 + tra(-1, 1), tra(0.3, 1.4), cz * v * 0.35 + tra(-1, 1), 0.2, NUVOLA, f.y - 0.05)
-      this.aria = d.aria; this.tr.azzera(); return 0
+      this.aria = d.aria; this.alza(); return 0
     }
     this.giu = false
     // ───── in volo e ritorno sulla neve
     if (d.aria) {
       if (!this.aria) for (const f of piedi) this.scoppio(f, 3, 12, cx * v * 0.6, cz * v * 0.6, 0.45)
       this.aria = d.aria
-      if (d.aria > 0.16) { this.tr.azzera(); return 0 } // i saltelli sulle gobbe non interrompono la traccia
+      if (d.aria > 0.16 && (d.alto ?? 1) > 0.18) { this.alza(); return 0 } // i saltelli sulle gobbe non interrompono la traccia
     }
     if (this.aria && !d.aria) {
       const k = limita(this.aria * 1.25, 0, 1.5); this.aria = 0
@@ -54,7 +75,8 @@ export class Effetti {
     // ───── la traccia
     const storti = Math.abs(dir.x * cz - dir.z * cx); this.fascia = storti > 0.26 ? (this.fascia ?? 0.2) + (0.84 * storti + 0.1 - (this.fascia ?? 0.2)) * (1 - Math.exp(-dt * 14)) : null
     if (this.fascia) this.tr.aggiungi([piedi[0].clone().lerp(piedi[1], 0.5)], dir.clone().set(cx, 0, cz), { largo: Math.min(1, 0.35 + storti * 0.8), fresca: fr, spigolo: d.spigolo / 55, botta: this.botta, mezza: this.fascia }) // sci di traverso: una fascia raschiata, larga quanto sono lunghi
-    else this.tr.aggiungi(piedi, dir, { largo: Math.min(1, sk * 0.8 + der * 1.15 + uova * 0.3), fresca: fr, spigolo: d.spigolo / 55, botta: this.botta })
+    else this.tr.aggiungi(piedi, dir, { forza: this.solchi?.tratto && !d.fonda ? 0.55 : 1, largo: Math.min(1, sk * 0.8 + der * 1.15 + uova * 0.3), fresca: fr, spigolo: d.spigolo / 55, botta: this.botta })
+    { const a = piedi[0], b = piedi[1], gx = (a.x - b.x) / 2, gz = (a.z - b.z) / 2, tr = limita((storti - 0.2) / 0.6, 0, 1); this.scava(d, (a.x + b.x) / 2, (a.z + b.z) / 2, dir, Math.abs(gx * cz - gz * cx) * (1 - tr), 0.05 + 0.8 * storti * tr, tr, e) }
     if (v < 0.6) return this.colpo
 
     const gelo = d.gelo ?? 0, duro = (1 - fr * 0.6) * (1 - 0.55 * gelo) // sul ghiaccio la lamina morde poco

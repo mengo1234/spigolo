@@ -43,8 +43,8 @@ export function dice(n, testo, secondi = 3, alto = 2.35) {
 export class AltriSciatori {
   /** percorsi: [{ p: s => [x, z], lunga, w }] in discesa.
    *  soste (solo nel mondo aperto): { vicina(x, z), libero(x, z), evita: [[x, z, r]] } — dove ci si può fermare. */
-  constructor({ scena, altezza, percorsi, quanti = 12, soste = null, persone = undefined }) {
-    Object.assign(this, { scena, altezza, percorsi, quanti, soste, lista: [], posti: [], gruppi: [], pronti: false, t: 0, attesaGruppi: 0 })
+  constructor({ scena, altezza, percorsi, quanti = 12, soste = null, persone = undefined, scie = () => null }) {
+    Object.assign(this, { scena, altezza, percorsi, quanti, soste, scie, lista: [], posti: [], gruppi: [], pronti: false, t: 0, attesaGruppi: 0 })
     this.campioni = []; this.corpi = new CorpiPista({ persone }) // da vicino la gente ha un corpo vero
     percorsi.forEach((q, i) => { for (let s = 0; s < q.lunga - 20; s += 14) { const [x, z] = q.p(s); this.campioni.push([x, z, i, s]) } })
     folla().then((F) => F.muoviti().then(async () => {
@@ -307,6 +307,7 @@ export class AltriSciatori {
       // l'ombra solo a chi è vicino: lontano non si vede e costa
       const ombra = dist < 45
       if (n.ombra !== ombra) { n.ombra = ombra; for (const o of n.maglie) o.castShadow = ombra }
+      this.scie()?.segna(n, dt, n.x, n.z, n.yaw, { curva: n.giu ? 0 : n.curva, frena: n.giu ? 0.7 : n.stato === 'fermo' ? 0 : n.frenata, plow: n.giu ? 0 : n.plow, tavola: n.tavola, taglia: n.bimbo ? 0.7 : 1, dist, aria: !n.g.visible }) // la sua scia nella neve
       this.corpi.veste(n, n.stoffa ??= this.F.corporatura(n.i, n.taglia), dist, dt)
       if (!n.giu && !n.tregua && dist < (n.fai === 'seduto' && n.stato === 'fermo' ? 1.0 : 1.15) && Math.abs((d.y ?? n.y) - n.y) < 1.4 && !d.a) colpito = n
     }
@@ -392,6 +393,7 @@ export class AltriSciatori {
     }
     n.tregua = Math.max(0, (n.tregua ?? 0) - dt)
     this.posa(n, x, z, yaw, 0.03)
+    n.curva = curva * (1 - meta); n.frenata = meta; n.plow = plow
     if (dist < 140) {
       const resta = 1 - meta, altro = {}
       let c = curva, punta = 0, uovo = n.basso * (n.liv === 2 ? liscio(0.3, 0.12, discesa) : 1)
