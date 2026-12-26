@@ -3,6 +3,7 @@ import { chiaveBanco, preparaBanco } from './voci-banco.js'
 import { uscitaVoce } from './acustica-voci.js'
 import { legaSequenza } from './labbra-voce.js'
 import { VociVicine } from './voci-vicine.js'
+import { aperturaMisurata, misuraDetta } from './misure-voci.js'
 import incise from './battute-incise.json' with { type: 'json' }
 
 // Varianti originali per il confronto e per il ripiego su dispositivi senza il pacchetto.
@@ -36,6 +37,7 @@ const pacchi = [...new Set(Object.values(incise.frasi).flat().map(t => t[0]).fil
 // due frasi intere, programmando entrambe sull’orologio audio del dispositivo.
 export function segmenti(testo, indice = incise.frasi) {
   if (Object.hasOwn(indice, testo)) return [testo]
+  if (/^p[0-9]+\//.test(testo)) return misuraDetta(testo,indice)
   const voto = /^(Voto (?:[0-9]|[1-9][0-9]|100))\. (.+)$/.exec(testo)
   if (voto && Object.hasOwn(indice,voto[1]) && Object.hasOwn(indice,voto[2])) return [voto[1],voto[2]]
   // La gara può finire senza medaglia e col solo invito a ripartire.
@@ -125,6 +127,19 @@ export class Voce {
   intorno(S, camera, dt) {
     if (!this.accesa || this.suono?.c?.state !== 'running') return this.vicine.ferma()
     this.sfide = S.R?.extra?.giochi?.sfide
+    // Un passante viene scelto a monte. Avvicinandosi si prepara solo la
+    // prima traccia del suo incontro, senza eseguire il copione in anticipo.
+    const incontro = S.R?.extra?.vivi?.H?.incontri
+    const C = incontro?.C
+    if (C && incontro.q && C !== this.inArrivo && Math.hypot(C.x-S.d.x,C.z-S.d.z) < 52) {
+      this.inArrivo = C
+      const chi = C.chi.id+'/', tipo = incontro.q.tipo, tu = incontro.q.visto ?? S.R.extra.vivi.H.tu
+      const nome = incise.aperture?.[chi+tipo]
+      const parti = aperturaMisurata(chi,tipo,tu,incise.frasi)
+      if (parti.length) {
+        for (const k of parti) this.banca.carica(incise.frasi[k][0][0])
+      } else if (nome) this.banca.carica(nome)
+    } else if (!C) this.inArrivo = null
     this.vicine.passo(S, camera, dt, !!this.ora)
     if (S.giro && this.locanda && !(this.attesaBanco > this.suono.c.currentTime)) {
       this.attesaBanco = this.suono.c.currentTime + 2
@@ -145,6 +160,8 @@ export class Voce {
   sottotitolo(interprete, riga) {
     if (!interprete || riga.voce?.lingua === 'de' || !riga.suona) return riga.testo
     const chiave = interprete + '/' + riga.suona.replace(/[«»“”]/g, '')
+    const parti = misuraDetta(chiave,incise.frasi)
+    if (parti.length && !parti[0].endsWith('/tante')) return parti.map(k=>incise.sottotitoli[k]).join(' ')
     return incise.sottotitoli?.[chiave] ?? riga.testo
   }
 
@@ -159,7 +176,7 @@ export class Voce {
     }
     const id = o.interprete ?? (o.detto && o.detto === rivale?.detto ? rivale.chi.id : null)
     const chiave = id && id + '/' + testo
-    const incontro = chiave && Object.hasOwn(incise.frasi,chiave) ? chiave : null
+    const incontro = chiave && segmenti(chiave).length ? chiave : null
     const banco = chiaveBanco(testo, this.locanda?.(), incise.frasi)
     // Il banco aspetta la traccia anche se il primo ordine arriva a cache fredda.
     // Una battuta interrotta non deve far ripartire il movimento a tempo stimato.
@@ -220,7 +237,7 @@ export class Voce {
     const { ritmo = 1.02, tono = 1.08, timbro = null, lingua = 'it' } = q.o
     this.scegli()
     const modi = FRASI[q.testo]
-    const detto = incise.sottotitoli?.[q.incontro] ?? (modi ? this.variante('riserva/' + q.testo, modi) : q.testo)
+    const detto = incise.sottotitoli?.[q.incontro ?? q.sfida] ?? (modi ? this.variante('riserva/' + q.testo, modi) : q.testo)
     const u = new SpeechSynthesisUtterance(detto)
     u.lang = lingua === 'de' ? 'de-DE' : 'it-IT'
     const v = this.voceDi(timbro, lingua)
@@ -271,6 +288,7 @@ export class Voce {
   }
 
   zitto() {
+    this.inArrivo = null
     this.sfide = null
     this.taglia()
     for (const q of this.coda.splice(0)) q.fine()

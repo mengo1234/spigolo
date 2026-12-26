@@ -527,3 +527,101 @@ terrazza.vicine.risposta.b.stato='fugge'
 terrazza.intorno(fuori,camera,1)
 assert.equal(partite.length,primaDellaFuga)
 ok('Gruppi dietro un passante solo, tavoli fuori dalle feste e silenzio quando gli ospiti scappano')
+
+const attesa = new Voce(suono), richiesteZona = []
+attesa.banca.carica=async nome=>{richiesteZona.push(nome)}
+for (const chi of interpreti) {
+  for (const [tipo,T] of Object.entries(TIPI)) {
+    if (tipo==='complimento' || tipo==='veloce') continue
+    const C = new Comparsa(chi,{x:60}), incontri={C,q:{tipo,T}}
+    const pista={giro:{},d,R:{extra:{vivi:{H:{incontri}}}}}
+    richiesteZona.length=0
+    attesa.intorno(pista,camera,.1)
+    assert.equal(richiesteZona.length,0)
+    C.x=45
+    for(let i=0;i<10;i++)attesa.intorno(pista,camera,.1)
+    for (const caso of [0,.0011]) {
+      const D=new Dialogo(T.copione,{persone:{p:C},x:{caso,tu:{cadute:1}}})
+      const chiave=chi.id+'/'+D.riga.suona.replace(/[«»“”]/g,'')
+      assert.deepEqual(richiesteZona,[indice.frasi[chiave][0][0]],tipo)
+    }
+  }
+}
+ok('Una sola prima traccia quando si avvicina un passante, comprese le aperture alternative')
+
+for (const chi of PASSANTI) for(const testo of Object.values(DETTI).flat()){
+  const C = new Comparsa(chi)
+  C.dice(testo)
+  inGara.intorno({giro:{},R:{extra:{giochi:{sfide:{C}}}},d},camera,.05)
+  const chiave=indice.frasi[chi.id+'/'+testo] ? chi.id+'/'+testo : 'sfida-'+(chi.donna?'F':'M')+'/'+testo
+  const presa=copione.find(q=>q.chiave===chiave)
+  if (interpreti.includes(chi))assert.equal(presa.voce,copione.find(r=>r.personaggio===chi.nome.toLowerCase() && r.pacco.startsWith('incontri-')).voce)
+  inGara.banca.pronte.set(presa.pacco,{sampleRate:24000,getChannelData:()=>dati})
+  const fine=inGara.di(testo,{forza:false})
+  assert.equal(partite.at(-1).buffer,inGara.banca.pronte.get(presa.pacco))
+  assert.equal(labbra(C.detto).pronunciato,presa.testo)
+  partite.at(-1).onended()
+  await fine
+}
+ok('Sei sfidanti conservano la voce anche dopo un incontro')
+
+const { esempiMisure } = await import('../src/misure-voci.js')
+const misurano=PASSANTI.filter(p=>indice.frasi[p.id+'/aumenta'])
+assert.ok(misurano.length)
+for(const chi of misurano){
+  const n=chi.id+'/'
+  const casi=esempiMisure(chi.id,indice.frasi)
+  assert.equal(casi.length,123)
+  const parla=new Voce(suono)
+  for(const [tipo,campo,a,b] of [['consiglio','spigolo',0,24],['complimento','spigolo',32,64],['veloce','kmh',52,97],['sfotto','cadute',3,21]]){
+    const T=TIPI[tipo]
+    for(let i=a;i<=b;i++){
+      const C=new Comparsa(chi)
+      const tu={[campo]:i}
+      const D=new Dialogo(T.copione,{persone:{p:C},x:{tu}})
+      if(tipo==='consiglio'){D.avanti();D.scelte(D.scelta.opzioni[1])}
+      const r=D.riga
+      assert.ok(casi.includes(n+r.suona),n+r.suona)
+      const pezzi=segmenti(n+r.suona)
+      assert.equal(pezzi.length,2)
+      const nomi=pezzi.map(k=>indice.frasi[k][0][0])
+      assert.ok(nomi.every(nome=>nome.startsWith('misure-'+chi.nome.toLowerCase()+'-')))
+      if(tipo!=='consiglio'){
+        richiesteZona.length=0
+        attesa.intorno({giro:{},d,R:{extra:{vivi:{H:{incontri:{C,q:{tipo,T}},tu}}}}},camera,.05)
+        assert.deepEqual(richiesteZona,nomi)
+      }
+      for(const nome of nomi)parla.banca.pronte.set(nome,{sampleRate:24000,getChannelData:()=>dati})
+      const fine=parla.di(r.suona,{...r.voce,interprete:chi.id,detto:C.detto})
+      assert.equal(labbra(C.detto).pronunciato,indice.sottotitoli[pezzi[0]])
+      const sottotitolo=parla.sottotitolo(chi.id,r)
+      assert.equal(sottotitolo,pezzi[0]===n+'tante'?r.testo:pezzi.map(k=>indice.sottotitoli[k]).join(' '))
+      c.currentTime=partite.at(-1).t+.02
+      assert.equal(labbra(C.detto).pronunciato,indice.sottotitoli[pezzi[1]])
+      partite.at(-1).onended()
+      await fine
+    }
+  }
+  for(const t of ['0 gradi di lamina! Dove hai imparato?','Sono 2, oggi. Fai la collezione?','Ehi! Facevi i 98! Qui c’è gente che impara!']){
+    assert.deepEqual(segmenti(n+t),[])
+  }
+}
+ok(misurano.length*123+' incontri numerici dal copione, con due tracce dello stesso interprete, anticipo e sottotitoli')
+
+const { Incontri } = await import('../src/incontri.js')
+const H = {
+  d:{x:0,z:0,rotta:0}, tu:{kmh:65.9,spigolo:37.7,cadute:4,curve:11},
+  caso:()=>.01, tutte:()=>[], occupato:()=>false, rifugi:[], filo:{occupa:()=>true},
+  vie:{test:{w:25,lunga:1800,p:s=>[0,-s]}}, storia:{datori:[],T:{gente:{}}},
+  apri(copione,persone,x){ this.dialogo=new Dialogo(copione,{persone,x}) },
+}
+H.incontri=new Incontri(H)
+assert.ok(H.incontri.prepara('veloce'))
+H.tu.kmh=24
+H.incontri.C.x=1;H.incontri.C.z=0
+richiesteZona.length=0
+attesa.intorno({giro:{},d,R:{extra:{vivi:{H}}}},camera,.05)
+assert.ok(H.incontri.parla('veloce'))
+assert.equal(H.dialogo.riga.suona,'Ehi! Facevi i 66! Qui c’è gente che impara!')
+assert.deepEqual(richiesteZona,segmenti('p0/'+H.dialogo.riga.suona).map(k=>indice.frasi[k][0][0]))
+ok('Il passante ricorda la velocità prima della frenata e prepara la stessa traccia che poi usa')

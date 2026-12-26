@@ -60,6 +60,12 @@ try {
       await p.waitForFunction('document.querySelector("output").textContent.startsWith("Variante 1 ")')
     }
     await p.click('#stop')
+    await p.click('[data-z="misure"]')
+    await p.select('#interprete','p0')
+    await p.select('#scelte','p0/38 gradi di lamina! Dove hai imparato?')
+    await p.click('#ora')
+    await p.waitForFunction('document.querySelector("#frase").textContent.includes("Trentotto gradi di lamina")')
+    await p.click('#stop')
     assert.deepEqual(errori,[])
     console.log('ok Ascolto alternato, dialoghi e quattro varianti',url?'http':'senza rete')
   }

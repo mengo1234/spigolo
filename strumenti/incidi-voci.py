@@ -107,9 +107,11 @@ def main():
         parser.error('Nome del pacchetto sconosciuto')
     dati = json.loads(INDICE.read_text(encoding='utf8')) if args.pacchi else dict(scene={}, frasi={})
     dati['sottotitoli'] = {r['chiave']: r['testo']
-                           for nome, righe in gruppi.items() if nome.startswith('incontri-')
+                           for nome, righe in gruppi.items() if nome.startswith(('incontri-', 'inviti-', 'misure-')) or nome == 'rivali-pista'
                            for r in righe if r.get('lingua', 'it') == 'it'
                            and r['chiave'].split('/', 1)[1] != r['testo']}
+    dati['aperture'] = {r['chiave'].split('/', 1)[0] + '/' + r['apre']: nome
+                         for nome, righe in gruppi.items() for r in righe if 'apre' in r}
     dati['coppie'] = {z: [a['voce'][0] + b['voce'][0] for a, b in zip(gruppi[z][::2], gruppi[z][1::2])]
                       for z in ('terrazza', 'pista')}
     for nome in args.pacchi or gruppi:

@@ -100,3 +100,11 @@ A in-giro: in `src/voci-vicine.js` leggo anche i tavoli dei rifugi senza palco d
 Prova menu su 3fc7b91 superata, inclusi tavola, pad e scuola sci. La nuova prova in `prove/ascolto.mjs` copre anche il passaggio italiano-tedesco con la Regia del gioco. Restano da verificare la versione completa dal vivo, i tempi di prima decodifica sul Pixel e la resa delle consonanti fra le voci e il rumore di fondo.
 
 Sui 1.402 tagli passano `npx vite build`, le prove delle voci e della cache nei due formati. Ho eseguito anche il blocco Regia della prova nel Chrome già aperto, con i moduli del ramo riuniti mediante Vite e le richieste audio servite dai file locali. Primo tentativo senza traccia attiva al controllo, secondo riuscito con 19 file Opus, comprese le due tracce corrette di Marta. Da riprovare con cache fredda via HTTP e sul telefono. Non considero chiusa la verifica del primo avvio.
+
+## Sei incontri e misure
+
+A in-giro: in `src/incontri.js` salvo i valori che hanno fatto scattare l'incontro, così rallentare per parlare non cambia il numero. La prova porta la velocità da 66 a 24 e confronta la traccia caricata con la battuta effettiva. Invariati i pesi, le scelte e i premi.
+
+Aggiunti Nives e Jonas, 36 battute di sfida e i primi 254 tagli delle misure per Luca e Marta. Copione, indice, crediti e pagina di ascolto aggiornati insieme alle prove. In `src/voce.js` il caricamento comincia negli ultimi 52 metri, solo per l'apertura prevista. In `src/misure-voci.js` numero e unità sono una singola presa. Dopo la ventesima caduta la voce dice più di venti e il sottotitolo conserva il totale. Altre quattro voci da montare per i valori variabili. Sul telefono controllare il primo incontro dopo la partenza e il ritmo delle due parti.
+
+Passano 246 casi numerici da `TIPI`, tutti i 48 controlli della storia, build, cache e pagina di ascolto senza rete con 1.828 registrazioni. Su 3fc7b91 i casi pad e tasti hanno superato le prove in sequenza dopo menu.

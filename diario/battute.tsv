@@ -534,24 +534,24 @@ maestro	guida	trick	parlato	RAZZO! Mani al cielo	trick.js:1
 maestro	guida	trick	parlato	GRAB! Tocca le ginocchia	trick.js:1
 maestro	guida	trick	parlato	AEREO! Un braccio su, uno giù	trick.js:1
 maestro	guida	trick	parlato	360! Braccia tutte da un lato	trick.js:1
-maestro	guida	Piega di più le gambe	varianti	Dai, giù un po’ con le ginocchia / Piega un pochino di più le gambe / Più morbido sulle gambe	voce.js:10
-maestro	guida	Alza il petto	varianti	Su il petto, guarda avanti / Petto un po’ più alto	voce.js:11
-maestro	guida	Mani su e avanti	varianti	Le mani davanti, come se portassi un vassoio / Su le mani, avanti	voce.js:12
-maestro	guida	Allarga i piedi	varianti	Apri un pochino i piedi	voce.js:13
-maestro	guida	Apri le ginocchia	varianti	Ginocchia un po’ più aperte	voce.js:14
-maestro	guida	Bacino dentro, spalle fuori	varianti	Porta il bacino dentro la curva, spalle fuori	voce.js:15
-maestro	guida	Il petto guarda a valle	varianti	Il petto guarda giù, verso valle	voce.js:16
-maestro	guida	Perfetto, senti questa posizione	varianti	Ecco, così! Senti come va bene / Bellissimo, tienila	voce.js:17
-maestro	guida	Che botta!	varianti	Ahi! Tutto intero? Su, in piedi / Che volo! Stai bene? Si riparte	voce.js:18
-maestro	guida	Scontro!	varianti	Ops! Occhio a chi hai davanti: ha la precedenza	voce.js:19
-maestro	guida	Peso fuori!	varianti	Sei caduto perché pesavi sullo sci interno. Carica quello fuori	voce.js:20
-maestro	guida	Busto dritto!	varianti	Ti sei sbilanciato col busto. Tienilo più fermo	voce.js:21
-maestro	guida	Piega le gambe!	varianti	Giù con le ginocchia, non con la schiena	voce.js:22
-maestro	guida	Atterra morbido!	varianti	Quando atterri, piega le ginocchia: fai la molla	voce.js:23
-maestro	guida	Trick mancato!	varianti	Peccato, per un pelo! La prossima ti riesce / Il trick è scappato. Su, riproviamo	voce.js:24
-maestro	guida	Trick!	varianti	Grande! / Che numero! / Spettacolo! / Wow, bellissimo!	voce.js:25
-maestro	guida	Si sale	varianti	Si sale! Goditi il panorama / Su in seggiovia, riposa le gambe	voce.js:26
-maestro	guida	Si riparte	varianti	Si riparte! / Via, andiamo	voce.js:27
+maestro	guida	Piega di più le gambe	varianti	Dai, giù un po’ con le ginocchia / Piega un pochino di più le gambe / Più morbido sulle gambe	voce.js:11
+maestro	guida	Alza il petto	varianti	Su il petto, guarda avanti / Petto un po’ più alto	voce.js:12
+maestro	guida	Mani su e avanti	varianti	Le mani davanti, come se portassi un vassoio / Su le mani, avanti	voce.js:13
+maestro	guida	Allarga i piedi	varianti	Apri un pochino i piedi	voce.js:14
+maestro	guida	Apri le ginocchia	varianti	Ginocchia un po’ più aperte	voce.js:15
+maestro	guida	Bacino dentro, spalle fuori	varianti	Porta il bacino dentro la curva, spalle fuori	voce.js:16
+maestro	guida	Il petto guarda a valle	varianti	Il petto guarda giù, verso valle	voce.js:17
+maestro	guida	Perfetto, senti questa posizione	varianti	Ecco, così! Senti come va bene / Bellissimo, tienila	voce.js:18
+maestro	guida	Che botta!	varianti	Ahi! Tutto intero? Su, in piedi / Che volo! Stai bene? Si riparte	voce.js:19
+maestro	guida	Scontro!	varianti	Ops! Occhio a chi hai davanti: ha la precedenza	voce.js:20
+maestro	guida	Peso fuori!	varianti	Sei caduto perché pesavi sullo sci interno. Carica quello fuori	voce.js:21
+maestro	guida	Busto dritto!	varianti	Ti sei sbilanciato col busto. Tienilo più fermo	voce.js:22
+maestro	guida	Piega le gambe!	varianti	Giù con le ginocchia, non con la schiena	voce.js:23
+maestro	guida	Atterra morbido!	varianti	Quando atterri, piega le ginocchia: fai la molla	voce.js:24
+maestro	guida	Trick mancato!	varianti	Peccato, per un pelo! La prossima ti riesce / Il trick è scappato. Su, riproviamo	voce.js:25
+maestro	guida	Trick!	varianti	Grande! / Che numero! / Spettacolo! / Wow, bellissimo!	voce.js:26
+maestro	guida	Si sale	varianti	Si sale! Goditi il panorama / Su in seggiovia, riposa le gambe	voce.js:27
+maestro	guida	Si riparte	varianti	Si riparte! / Via, andiamo	voce.js:28
 F1	curiosa	terrazza	ambiente	Hai visto dov’è finito il mio guanto?	prove/testi-voce.json
 M2	curiosa	terrazza	ambiente	Quello sul termosifone? È lì da ieri!	prove/testi-voce.json
 M4	sornione	terrazza	ambiente	Facciamo l’ultima?	prove/testi-voce.json
@@ -1641,5 +1641,431 @@ otto	sornione	p3/I bastoni li raccolgo io.	registrato	I bastoni li raccolgo io.	
 otto	felice	p3/Però… ho fatto due giri. In aria. Due!	registrato	Però hai visto? Due giri in aria! Due!	prove/testi-voce.json
 otto	felice	p3/Va bene, va bene. Succede. Buona neve.	registrato	Va bene dai, capita. Buona neve!	prove/testi-voce.json
 otto	felice	p3/Accettata. La prossima volta passa largo.	registrato	Scuse accettate. La prossima volta passa largo.	prove/testi-voce.json
+nives	saluta	p4/Ti ho visto scendere. Posso dirti una cosa?	registrato	Ti ho visto scendere. Posso dirti una cosa?	prove/testi-voce.json
+nives	saluta	p4/Scusa, sono maestro anche in ferie. Posso?	registrato	Anche in ferie faccio la maestra. Posso?	prove/testi-voce.json
+nives	felice	p4/Ginocchia verso la montagna, spalle verso valle. Provaci!	registrato	Ginocchia verso la montagna, spalle verso valle. Provaci!	prove/testi-voce.json
+nives	felice	p4/Aspetta il binario. Quando lo senti, non toccare niente.	registrato	Aspetta di sentire il binario. Ecco, ora resta così.	prove/testi-voce.json
+nives	sornione	p4/Giusto. In ferie bisogna riposare.	registrato	Giusto. In ferie bisogna riposare.	prove/testi-voce.json
+nives	stupito	p4/Al… telefono? Mio figlio ci guarda i gattini.	registrato	Col telefono? A casa lo usiamo per i video dei gatti!	prove/testi-voce.json
+nives	felice	p4/Si vede. Hai due binari al posto degli sci.	registrato	Si vede. Hai due binari al posto degli sci.	prove/testi-voce.json
+nives	felice	p4/Bella caduta! Avevi anche preparato la musica?	registrato	Che volo! Avevi preparato anche la musica?	prove/testi-voce.json
+nives	felice	p4/Nove, dai. Hai perso mezzo punto col berretto.	registrato	Ti do nove. Mezzo punto in meno per il berretto.	prove/testi-voce.json
+nives	sornione	p4/Io? Io cado solo da fermo. È una specialità.	registrato	Io? Io cado solo da ferma. È una specialità.	prove/testi-voce.json
+nives	spiega	p4/Va bene. E lascia spazio quando superi: non ha gli occhi dietro nessuno.	registrato	Quando sorpassi lascia spazio, eh? Mica ho gli occhi dietro.	prove/testi-voce.json
+nives	spiega	p4/Apprezzo. Chi sta sotto ha sempre la precedenza.	registrato	Grazie. Chi sta sotto ha la precedenza, ricorda.	prove/testi-voce.json
+nives	preoccupato	p4/Scusa, sei di qui? Io non sono più di nessun posto.	registrato	Scusa, sei di qui? Io non so più nemmeno dove sono.	prove/testi-voce.json
+nives	preoccupato	p4/La cartina dice che sono in un lago.	registrato	Qui sulla cartina… sarei in mezzo a un lago.	prove/testi-voce.json
+nives	felice	p4/Di là? Dall’altra parte! La tenevo al contrario.	registrato	Di là? Ah, cavolo! Avevo la cartina al contrario.	prove/testi-voce.json
+nives	felice	p4/Tieni, per un caffè. E grazie!	registrato	Tieni, per un caffè. E grazie!	prove/testi-voce.json
+nives	sornione	p4/Siamo in due. Fa quasi compagnia.	registrato	Siamo in due. Fa quasi compagnia.	prove/testi-voce.json
+nives	triste	p4/Ahi. Non è rotto. Credo. Mi aiuti a tirarmi su?	registrato	Ahia! Non è rotto, credo. Mi dai una mano?	prove/testi-voce.json
+nives	triste	p4/Lo sci è andato a sinistra. Io no.	registrato	Lo sci è andato a sinistra. Io no.	prove/testi-voce.json
+nives	felice	p4/Oplà. Grazie. Tu ti fermi, gli altri mi schivavano.	registrato	Grazie! Gli altri mi prendevano per una porta da slalom.	prove/testi-voce.json
+nives	dito	p4/Regola della pista: chi vede uno a terra si ferma. Sempre.	registrato	Se vedi qualcuno a terra, ti fermi. Sempre.	prove/testi-voce.json
+nives	arrabbiato	p4/Certo. Vai. Io resto qui a fare la bandierina.	registrato	Va bene, vai pure. Io resto qui a fare la bandierina.	prove/testi-voce.json
+nives	sornione	p4/Tranquillo, c’è posto. Un metro di qua, uno di là.	registrato	Guarda che c’è posto. Un metro qui, un metro là.	prove/testi-voce.json
+nives	sornione	p4/Sto aspettando gli altri. Da stamattina.	registrato	Sto aspettando gli altri. Da stamattina.	prove/testi-voce.json
+nives	stupito	p4/Dici? …Dietro il dosso non mi vede nessuno. Hai ragione.	registrato	Dici? Ah, dietro il dosso non mi vedono. Hai ragione.	prove/testi-voce.json
+nives	felice	p4/Mi fermo a bordo. Promesso.	registrato	Mi fermo a bordo. Promesso.	prove/testi-voce.json
+nives	felice	p4/Tu! Tu sei uguale a… a uno. Uno uguale a te.	registrato	Sai che sei uguale a… a uno? Uno uguale a te!	prove/testi-voce.json
+nives	felice	p4/La montagna gira. Diglielo tu di stare ferma.	registrato	Gira la montagna! Dille un po’ di stare ferma.	prove/testi-voce.json
+nives	felice	p4/Alla neve! E a chi la… la… stende!	registrato	Alla neve! E a chi la… chi la stende!	prove/testi-voce.json
+nives	triste	p4/Hai ragione. Scendo in cabina. La cabina non beve.	registrato	Hai ragione. Scendo in cabina. Lei mica ha bevuto.	prove/testi-voce.json
+nives	felice	p4/Servus! Schöner Tag, oder?	registrato	Servus! Schöner Tag, oder?	prove/testi-voce.json
+nives	felice	p4/Super! Schöner Schnee, schöne Leute, schreckliche Handschuhe.	registrato	Super! Schöner Schnee, schöne Leute, schreckliche Handschuhe.	prove/testi-voce.json
+nives	felice	p4/Anche italiano, certo. Qui parliamo tutto, piano.	registrato	Italiano? Certo! Qui parliamo un po’ di tutto.	prove/testi-voce.json
+nives	sornione	p4/Kante vuol dire spigolo. Adesso sai già metà del tedesco.	registrato	Kante vuol dire spigolo. E sai già mezzo tedesco!	prove/testi-voce.json
+nives	sornione	p4/Fino al rifugio. Chi arriva dopo paga.	registrato	Fino al rifugio. Chi arriva dopo paga.	prove/testi-voce.json
+nives	sornione	p4/Hai gli sci belli. Vediamo se sono anche veloci?	registrato	Belli gli sci! Vediamo se vanno anche forte?	prove/testi-voce.json
+nives	felice	p4/Saggio. Ho il cioccolato nelle gambe, oggi.	registrato	Fai bene. Oggi ho il cioccolato nelle gambe.	prove/testi-voce.json
+nives	stupito	p4/Ma tu… ti cercano i carabinieri! C’è pure la foto. Venuta male.	registrato	Ma cercano te i carabinieri? C’è la tua foto! Venuta male, però.	prove/testi-voce.json
+nives	preoccupato	p4/Io? Mai visto nessuno. Nemmeno me.	registrato	Io? Mai visto nessuno. Neanche me.	prove/testi-voce.json
+nives	sornione	p4/Certo. Era uno coi tuoi stessi sci.	registrato	Certo, certo. Era uno coi tuoi stessi sci.	prove/testi-voce.json
+nives	felice	p4/Guarda chi c’è! Quello che si ferma!	registrato	Ecco chi mi ha aiutato! Allora, come va?	prove/testi-voce.json
+nives	felice	p4/Ciao! Oggi le gambe funzionano, grazie a te.	registrato	Ciao! Oggi le gambe funzionano, grazie a te.	prove/testi-voce.json
+nives	felice	p4/Ti riconosco dalle curve. Meno male.	registrato	Ti riconosco dalle curve. Meno male.	prove/testi-voce.json
+nives	felice	p4/Ho una barretta in più. Tieni.	registrato	Ho una barretta in più. Tieni.	prove/testi-voce.json
+nives	arrabbiato	p4/Tu. Mi hai lasciato seduto nella neve.	registrato	Ah, tu! Mi hai lasciato lì, nella neve.	prove/testi-voce.json
+nives	arrabbiato	p4/Tu. Ho ancora il livido a forma di te.	registrato	Tu! Ho ancora un livido a forma di te!	prove/testi-voce.json
+nives	arrabbiato	p4/Tu. Di nuovo.	registrato	No, di nuovo tu? Non ci credo!	prove/testi-voce.json
+nives	arrabbiato	p4/Ehi! Ma guardi dove vai?	registrato	Ehi! Ma guardi dove vai?	prove/testi-voce.json
+nives	arrabbiato	p4/Io ero FERMO. Fermo!	registrato	Io ero ferma! Ferma!	prove/testi-voce.json
+nives	arrabbiato	p4/La pista è larga quaranta metri. Quaranta!	registrato	Quaranta metri di pista, e mi vieni addosso?	prove/testi-voce.json
+nives	arrabbiato	p4/E non mi spingere! Cioè, spingo io!	registrato	Non mi spingere! Scusa, ho perso l’equilibrio.	prove/testi-voce.json
+nives	arrabbiato	p4/Dillo ancora! Dillo più vicino!	registrato	Ripetilo un po’! Dai, vieni più vicino!	prove/testi-voce.json
+nives	arrabbiato	p4/Lo vuoi vedere il mio skipass? È VALIDO!	registrato	Guarda qui! Il mio abbonamento vale tutta la stagione!	prove/testi-voce.json
+nives	seccato	p4/Scusa, dice. SCUSA. Va bene. Quasi.	registrato	Scusa, dice. Va bene… quasi.	prove/testi-voce.json
+nives	seccato	p4/Mh. Dillo guardandomi. Ho gli occhiali, si vede poco.	registrato	Guardami quando lo dici! Sì, lo so, ho gli occhiali.	prove/testi-voce.json
+nives	arrabbiato	p4/Ti fa ridere? A ME non fa ridere!	registrato	A te fa ridere? A me, per niente!	prove/testi-voce.json
+nives	arrabbiato	p4/COSA hai detto?	registrato	Che cosa hai detto?	prove/testi-voce.json
+nives	arrabbiato	p4/Levati TU! Io ho pagato!	registrato	La pista è anche mia! Fatti in là, dai!	prove/testi-voce.json
+nives	seccato	p4/Non parla. Fantastico. Uno che non parla.	registrato	Niente. Muto. Perfetto!	prove/testi-voce.json
+nives	arrabbiato	p4/Basta! Tienimi i bastoni!	registrato	Adesso basta! Tienimi i bastoni.	prove/testi-voce.json
+nives	felice	p4/Ah! In piena fronte! Uno a zero!	registrato	Presa in pieno! Uno a zero per me!	prove/testi-voce.json
+nives	stupito	p4/…Ho la neve anche nei pensieri. Pari, va bene?	registrato	Ho neve pure nei pensieri. Pari, va bene?	prove/testi-voce.json
+nives	sornione	p4/Ecco. Adesso siamo pari.	registrato	Pari! E adesso una tregua.	prove/testi-voce.json
+nives	triste	p4/…Hai ragione. Sto litigando con dei guanti a muffola.	registrato	Hai ragione. Ma guarda se devo litigare con le muffole.	prove/testi-voce.json
+nives	sornione	p4/I bastoni li raccolgo io.	registrato	I bastoni li raccolgo io.	prove/testi-voce.json
+nives	felice	p4/Però… ho fatto due giri. In aria. Due!	registrato	Però hai visto? Due giri in aria! Due!	prove/testi-voce.json
+nives	felice	p4/Va bene, va bene. Succede. Buona neve.	registrato	Va bene dai, capita. Buona neve!	prove/testi-voce.json
+nives	felice	p4/Accettata. La prossima volta passa largo.	registrato	Scuse accettate. La prossima volta passa largo.	prove/testi-voce.json
+jonas	saluta	p5/Ti ho visto scendere. Posso dirti una cosa?	registrato	Ti ho visto scendere. Posso dirti una cosa?	prove/testi-voce.json
+jonas	saluta	p5/Scusa, sono maestro anche in ferie. Posso?	registrato	Anche in ferie faccio il maestro. Posso?	prove/testi-voce.json
+jonas	felice	p5/Ginocchia verso la montagna, spalle verso valle. Provaci!	registrato	Ginocchia verso la montagna, spalle verso valle. Provaci!	prove/testi-voce.json
+jonas	felice	p5/Aspetta il binario. Quando lo senti, non toccare niente.	registrato	Aspetta di sentire il binario. Ecco, ora resta così.	prove/testi-voce.json
+jonas	sornione	p5/Giusto. In ferie bisogna riposare.	registrato	Giusto. In ferie bisogna riposare.	prove/testi-voce.json
+jonas	stupito	p5/Al… telefono? Mio figlio ci guarda i gattini.	registrato	Col telefono? Mio figlio ci guarda i gattini!	prove/testi-voce.json
+jonas	felice	p5/Si vede. Hai due binari al posto degli sci.	registrato	Si vede, lasci due binari perfetti!	prove/testi-voce.json
+jonas	felice	p5/Bella caduta! Avevi anche preparato la musica?	registrato	Che volo! Avevi preparato anche la musica?	prove/testi-voce.json
+jonas	felice	p5/Nove, dai. Hai perso mezzo punto col berretto.	registrato	Ti do nove. Mezzo punto in meno per il berretto.	prove/testi-voce.json
+jonas	sornione	p5/Io? Io cado solo da fermo. È una specialità.	registrato	Io? Io cado solo da fermo. È una specialità.	prove/testi-voce.json
+jonas	spiega	p5/Va bene. E lascia spazio quando superi: non ha gli occhi dietro nessuno.	registrato	Quando sorpassi lascia spazio, eh? Mica ho gli occhi dietro.	prove/testi-voce.json
+jonas	spiega	p5/Apprezzo. Chi sta sotto ha sempre la precedenza.	registrato	Grazie. Chi sta sotto ha la precedenza, ricorda.	prove/testi-voce.json
+jonas	preoccupato	p5/Scusa, sei di qui? Io non sono più di nessun posto.	registrato	Scusa, sei di qui? Io non so più nemmeno dove sono.	prove/testi-voce.json
+jonas	preoccupato	p5/La cartina dice che sono in un lago.	registrato	Qui sulla cartina… sarei in mezzo a un lago.	prove/testi-voce.json
+jonas	felice	p5/Di là? Dall’altra parte! La tenevo al contrario.	registrato	Di là? Ah, cavolo! Avevo la cartina al contrario.	prove/testi-voce.json
+jonas	felice	p5/Tieni, per un caffè. E grazie!	registrato	Tieni, per un caffè. E grazie!	prove/testi-voce.json
+jonas	sornione	p5/Siamo in due. Fa quasi compagnia.	registrato	Siamo in due. Fa quasi compagnia.	prove/testi-voce.json
+jonas	triste	p5/Ahi. Non è rotto. Credo. Mi aiuti a tirarmi su?	registrato	Ahia, il ginocchio! Mi aiuti un attimo?	prove/testi-voce.json
+jonas	triste	p5/Lo sci è andato a sinistra. Io no.	registrato	Lo sci è andato a sinistra. Io no.	prove/testi-voce.json
+jonas	felice	p5/Oplà. Grazie. Tu ti fermi, gli altri mi schivavano.	registrato	Grazie, mi passavano tutti a due dita dal naso!	prove/testi-voce.json
+jonas	dito	p5/Regola della pista: chi vede uno a terra si ferma. Sempre.	registrato	Se vedi qualcuno a terra, ti fermi. Sempre.	prove/testi-voce.json
+jonas	arrabbiato	p5/Certo. Vai. Io resto qui a fare la bandierina.	registrato	Va bene, vai pure. Io resto qui a fare la bandierina.	prove/testi-voce.json
+jonas	sornione	p5/Tranquillo, c’è posto. Un metro di qua, uno di là.	registrato	Spazio ce n’è! Guarda, un metro qui e uno là.	prove/testi-voce.json
+jonas	sornione	p5/Sto aspettando gli altri. Da stamattina.	registrato	Sto aspettando gli altri. Da stamattina.	prove/testi-voce.json
+jonas	stupito	p5/Dici? …Dietro il dosso non mi vede nessuno. Hai ragione.	registrato	Dici? Ah, dietro il dosso non mi vedono. Hai ragione.	prove/testi-voce.json
+jonas	felice	p5/Mi fermo a bordo. Promesso.	registrato	Mi fermo a bordo. Promesso.	prove/testi-voce.json
+jonas	felice	p5/Tu! Tu sei uguale a… a uno. Uno uguale a te.	registrato	Sai che sei uguale a… a uno? Uno uguale a te!	prove/testi-voce.json
+jonas	felice	p5/La montagna gira. Diglielo tu di stare ferma.	registrato	Gira la montagna! Dille un po’ di stare ferma.	prove/testi-voce.json
+jonas	felice	p5/Alla neve! E a chi la… la… stende!	registrato	Alla neve! E a chi la… chi la stende!	prove/testi-voce.json
+jonas	triste	p5/Hai ragione. Scendo in cabina. La cabina non beve.	registrato	Hai ragione. Scendo in cabina. Lei mica ha bevuto.	prove/testi-voce.json
+jonas	felice	p5/Servus! Schöner Tag, oder?	registrato	Servus! Schöner Tag, oder?	prove/testi-voce.json
+jonas	felice	p5/Super! Schöner Schnee, schöne Leute, schreckliche Handschuhe.	registrato	Super! Schöner Schnee, schöne Leute, schreckliche Handschuhe.	prove/testi-voce.json
+jonas	felice	p5/Anche italiano, certo. Qui parliamo tutto, piano.	registrato	Italiano? Certo! Qui parliamo un po’ di tutto.	prove/testi-voce.json
+jonas	sornione	p5/Kante vuol dire spigolo. Adesso sai già metà del tedesco.	registrato	Kante vuol dire spigolo. E sai già mezzo tedesco!	prove/testi-voce.json
+jonas	sornione	p5/Fino al rifugio. Chi arriva dopo paga.	registrato	Fino al rifugio. Chi arriva dopo paga.	prove/testi-voce.json
+jonas	sornione	p5/Hai gli sci belli. Vediamo se sono anche veloci?	registrato	Belli gli sci! Vediamo se vanno anche forte?	prove/testi-voce.json
+jonas	felice	p5/Saggio. Ho il cioccolato nelle gambe, oggi.	registrato	Fai bene. Oggi ho il cioccolato nelle gambe.	prove/testi-voce.json
+jonas	stupito	p5/Ma tu… ti cercano i carabinieri! C’è pure la foto. Venuta male.	registrato	Ma cercano te i carabinieri? C’è la tua foto! Venuta male, però.	prove/testi-voce.json
+jonas	preoccupato	p5/Io? Mai visto nessuno. Nemmeno me.	registrato	Io? Mai visto nessuno. Neanche me.	prove/testi-voce.json
+jonas	sornione	p5/Certo. Era uno coi tuoi stessi sci.	registrato	Certo, certo. Era uno coi tuoi stessi sci.	prove/testi-voce.json
+jonas	felice	p5/Guarda chi c’è! Quello che si ferma!	registrato	Guarda chi si rivede! Ti devo ancora un caffè.	prove/testi-voce.json
+jonas	felice	p5/Ciao! Oggi le gambe funzionano, grazie a te.	registrato	Ciao! Oggi le gambe funzionano, grazie a te.	prove/testi-voce.json
+jonas	felice	p5/Ti riconosco dalle curve. Meno male.	registrato	Ti riconosco dalle curve. Meno male.	prove/testi-voce.json
+jonas	felice	p5/Ho una barretta in più. Tieni.	registrato	Ho una barretta in più. Tieni.	prove/testi-voce.json
+jonas	arrabbiato	p5/Tu. Mi hai lasciato seduto nella neve.	registrato	Ah, tu! Mi hai lasciato lì, nella neve.	prove/testi-voce.json
+jonas	arrabbiato	p5/Tu. Ho ancora il livido a forma di te.	registrato	Tu! Ho ancora un livido a forma di te!	prove/testi-voce.json
+jonas	arrabbiato	p5/Tu. Di nuovo.	registrato	Ah, di nuovo tu.	prove/testi-voce.json
+jonas	arrabbiato	p5/Ehi! Ma guardi dove vai?	registrato	Ehi! Ma guardi dove vai?	prove/testi-voce.json
+jonas	arrabbiato	p5/Io ero FERMO. Fermo!	registrato	Io ero fermo! Fermo!	prove/testi-voce.json
+jonas	arrabbiato	p5/La pista è larga quaranta metri. Quaranta!	registrato	Quaranta metri di pista, e mi vieni addosso?	prove/testi-voce.json
+jonas	arrabbiato	p5/E non mi spingere! Cioè, spingo io!	registrato	Non mi spingere! Aspetta, è colpa mia.	prove/testi-voce.json
+jonas	arrabbiato	p5/Dillo ancora! Dillo più vicino!	registrato	Ripetilo un po’! Dai, vieni più vicino!	prove/testi-voce.json
+jonas	arrabbiato	p5/Lo vuoi vedere il mio skipass? È VALIDO!	registrato	Guarda, ho il giornaliero! È valido fino alle quattro!	prove/testi-voce.json
+jonas	seccato	p5/Scusa, dice. SCUSA. Va bene. Quasi.	registrato	Scusa, dice. Va bene… quasi.	prove/testi-voce.json
+jonas	seccato	p5/Mh. Dillo guardandomi. Ho gli occhiali, si vede poco.	registrato	Guardami quando lo dici! Sì, lo so, ho gli occhiali.	prove/testi-voce.json
+jonas	arrabbiato	p5/Ti fa ridere? A ME non fa ridere!	registrato	A te fa ridere? A me, per niente!	prove/testi-voce.json
+jonas	arrabbiato	p5/COSA hai detto?	registrato	Che cosa hai detto?	prove/testi-voce.json
+jonas	arrabbiato	p5/Levati TU! Io ho pagato!	registrato	Largo! Ho pagato anch’io, sai?	prove/testi-voce.json
+jonas	seccato	p5/Non parla. Fantastico. Uno che non parla.	registrato	Niente. Muto. Perfetto!	prove/testi-voce.json
+jonas	arrabbiato	p5/Basta! Tienimi i bastoni!	registrato	Adesso basta! Tienimi i bastoni.	prove/testi-voce.json
+jonas	felice	p5/Ah! In piena fronte! Uno a zero!	registrato	Centrato! Uno a zero, dai!	prove/testi-voce.json
+jonas	stupito	p5/…Ho la neve anche nei pensieri. Pari, va bene?	registrato	Ho neve pure nei pensieri. Pari, va bene?	prove/testi-voce.json
+jonas	sornione	p5/Ecco. Adesso siamo pari.	registrato	Ecco. Adesso siamo pari.	prove/testi-voce.json
+jonas	triste	p5/…Hai ragione. Sto litigando con dei guanti a muffola.	registrato	Hai ragione. Ma guarda se devo litigare con le muffole.	prove/testi-voce.json
+jonas	sornione	p5/I bastoni li raccolgo io.	registrato	I bastoni li raccolgo io.	prove/testi-voce.json
+jonas	felice	p5/Però… ho fatto due giri. In aria. Due!	registrato	Però hai visto? Due giri in aria! Due!	prove/testi-voce.json
+jonas	felice	p5/Va bene, va bene. Succede. Buona neve.	registrato	Va bene dai, capita. Buona neve!	prove/testi-voce.json
+jonas	felice	p5/Accettata. La prossima volta passa largo.	registrato	Scuse accettate. La prossima volta passa largo.	prove/testi-voce.json
+luca	sfida	p0/Con me? Volentieri!	registrato	Sfidi me? Volentieri!	prove/testi-voce.json
+luca	sfida	p0/Ci sto! Via!	registrato	Ci sto, dai! Partiamo!	prove/testi-voce.json
+luca	deciso	p0/Ancora tu! Stavolta vinco!	registrato	Ancora tu! Stavolta vinco!	prove/testi-voce.json
+luca	ironico	p0/Di nuovo? Va bene!	registrato	La rivincita? E sia!	prove/testi-voce.json
+luca	esulta	p0/Non male, per un turista!	registrato	Non male, per un turista!	prove/testi-voce.json
+luca	esulta	p0/Offri tu il tè!	registrato	Offri tu il tè!	prove/testi-voce.json
+luca	incredulo	p0/Che gambe! Chapeau.	registrato	Che gambe! Tanto di cappello!	prove/testi-voce.json
+luca	incredulo	p0/Mi arrendo!	registrato	Va bene, mi arrendo!	prove/testi-voce.json
+luca	seccato	p0/Sarà per un’altra volta.	registrato	Sarà per un’altra volta.	prove/testi-voce.json
+samuel	sfida	p2/Con me? Volentieri!	registrato	Io e te? Quando vuoi!	prove/testi-voce.json
+samuel	sfida	p2/Ci sto! Via!	registrato	Ci sto! Via!	prove/testi-voce.json
+samuel	deciso	p2/Ancora tu! Stavolta vinco!	registrato	Ancora tu! Stavolta vinco!	prove/testi-voce.json
+samuel	ironico	p2/Di nuovo? Va bene!	registrato	Di nuovo? Va bene!	prove/testi-voce.json
+samuel	esulta	p2/Non male, per un turista!	registrato	Per essere in vacanza, vai forte!	prove/testi-voce.json
+samuel	esulta	p2/Offri tu il tè!	registrato	Offri tu il tè!	prove/testi-voce.json
+samuel	incredulo	p2/Che gambe! Chapeau.	registrato	Che gambe! Questa te la sei meritata.	prove/testi-voce.json
+samuel	incredulo	p2/Mi arrendo!	registrato	Va bene, mi arrendo!	prove/testi-voce.json
+samuel	seccato	p2/Sarà per un’altra volta.	registrato	Sarà per un’altra volta.	prove/testi-voce.json
+otto	sfida	p3/Con me? Volentieri!	registrato	Una sfida? Perché no!	prove/testi-voce.json
+otto	sfida	p3/Ci sto! Via!	registrato	Ci sto! Via!	prove/testi-voce.json
+otto	deciso	p3/Ancora tu! Stavolta vinco!	registrato	Ancora tu? Stavolta ti batto!	prove/testi-voce.json
+otto	ironico	p3/Di nuovo? Va bene!	registrato	Di nuovo? Va bene!	prove/testi-voce.json
+otto	esulta	p3/Non male, per un turista!	registrato	Non male, per un turista!	prove/testi-voce.json
+otto	esulta	p3/Offri tu il tè!	registrato	Il tè lo paghi tu, però!	prove/testi-voce.json
+otto	incredulo	p3/Che gambe! Chapeau.	registrato	Che gambe! Tanto di cappello!	prove/testi-voce.json
+otto	incredulo	p3/Mi arrendo!	registrato	Va bene, mi arrendo!	prove/testi-voce.json
+otto	seccato	p3/Sarà per un’altra volta.	registrato	Sarà per un’altra volta.	prove/testi-voce.json
+nives	sfida	p4/Con me? Volentieri!	registrato	Vuoi sfidarmi? Ci sto!	prove/testi-voce.json
+nives	sfida	p4/Ci sto! Via!	registrato	Volentieri! Partiamo!	prove/testi-voce.json
+nives	deciso	p4/Ancora tu! Stavolta vinco!	registrato	Ancora tu! Stavolta vinco!	prove/testi-voce.json
+nives	ironico	p4/Di nuovo? Va bene!	registrato	Di nuovo? Va bene!	prove/testi-voce.json
+nives	esulta	p4/Non male, per un turista!	registrato	Non male, per un turista!	prove/testi-voce.json
+nives	esulta	p4/Offri tu il tè!	registrato	Stavolta il tè lo offri tu!	prove/testi-voce.json
+nives	incredulo	p4/Che gambe! Chapeau.	registrato	Che gambe! Tanto di cappello!	prove/testi-voce.json
+nives	incredulo	p4/Mi arrendo!	registrato	Va bene, mi arrendo!	prove/testi-voce.json
+nives	seccato	p4/Sarà per un’altra volta.	registrato	Sarà per un’altra volta.	prove/testi-voce.json
+luca	consiglio	p0/gradi0	registrato	Sei a zero gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi1	registrato	Un grado.	prove/testi-voce.json
+luca	consiglio	p0/gradi2	registrato	Due gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi3	registrato	Sei a tre gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi4	registrato	Quattro gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi5	registrato	Sei a cinque gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi6	registrato	Sei a sei gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi7	registrato	Sette gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi8	registrato	Otto gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi9	registrato	Nove gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi10	registrato	Sei a dieci gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi11	registrato	Undici gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi12	registrato	Sei a dodici gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi13	registrato	Tredici gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi14	registrato	Quattordici gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi15	registrato	Quindici gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi16	registrato	Sedici gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi17	registrato	Diciassette gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi18	registrato	Diciotto gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi19	registrato	Diciannove gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi20	registrato	Venti gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi21	registrato	Ventuno gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi22	registrato	Ventidue gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi23	registrato	Ventitré gradi.	prove/testi-voce.json
+luca	consiglio	p0/gradi24	registrato	Ventiquattro gradi.	prove/testi-voce.json
+luca	stupore	p0/gradi32	registrato	Trentadue gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi33	registrato	Trentatré gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi34	registrato	Hai fatto trentaquattro gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi35	registrato	Trentacinque gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi36	registrato	Trentasei gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi37	registrato	Trentasette gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi38	registrato	Trentotto gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi39	registrato	Trentanove gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi40	registrato	Quaranta gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi41	registrato	Quarantuno gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi42	registrato	Quarantadue gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi43	registrato	Quarantatré gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi44	registrato	Quarantaquattro gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi45	registrato	Quarantacinque gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi46	registrato	Quarantasei gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi47	registrato	Quarantasette gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi48	registrato	Quarantotto gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi49	registrato	Quarantanove gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi50	registrato	Cinquanta gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi51	registrato	Cinquantuno gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi52	registrato	Cinquantadue gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi53	registrato	Cinquantatré gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi54	registrato	Cinquantaquattro gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi55	registrato	Cinquantacinque gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi56	registrato	Cinquantasei gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi57	registrato	Cinquantasette gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi58	registrato	Cinquantotto gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi59	registrato	Cinquantanove gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi60	registrato	Sessanta gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi61	registrato	Sessantuno gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi62	registrato	Sessantadue gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi63	registrato	Sessantatré gradi di lamina!	prove/testi-voce.json
+luca	stupore	p0/gradi64	registrato	Sessantaquattro gradi di lamina!	prove/testi-voce.json
+luca	protesta	p0/veloce52	registrato	Cinquantadue all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce53	registrato	Cinquantatré all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce54	registrato	Cinquantaquattro all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce55	registrato	Cinquantacinque all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce56	registrato	Cinquantasei all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce57	registrato	Cinquantasette all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce58	registrato	Facevi i cinquantotto all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce59	registrato	Cinquantanove all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce60	registrato	Sessanta all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce61	registrato	Sessantuno all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce62	registrato	Sessantadue all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce63	registrato	Sessantatré all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce64	registrato	Sessantaquattro all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce65	registrato	Sessantacinque all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce66	registrato	Sessantasei all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce67	registrato	Sessantasette all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce68	registrato	Sessantotto all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce69	registrato	Sessantanove all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce70	registrato	Settanta all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce71	registrato	Settantuno all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce72	registrato	Settantadue all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce73	registrato	Settantatré all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce74	registrato	Settantaquattro all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce75	registrato	Settantacinque all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce76	registrato	Settantasei all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce77	registrato	Settantasette all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce78	registrato	Settantotto all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce79	registrato	Settantanove all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce80	registrato	Ottanta all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce81	registrato	Ottantuno all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce82	registrato	Ottantadue all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce83	registrato	Ottantatré all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce84	registrato	Ottantaquattro all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce85	registrato	Ottantacinque all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce86	registrato	Ottantasei all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce87	registrato	Ottantasette all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce88	registrato	Ottantotto all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce89	registrato	Ottantanove all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce90	registrato	Novanta all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce91	registrato	Novantuno all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce92	registrato	Novantadue all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce93	registrato	Novantatré all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce94	registrato	Novantaquattro all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce95	registrato	Novantacinque all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce96	registrato	Novantasei all’ora!	prove/testi-voce.json
+luca	protesta	p0/veloce97	registrato	Novantasette all’ora!	prove/testi-voce.json
+luca	sfottò	p0/cadute3	registrato	Tre cadute, oggi!	prove/testi-voce.json
+luca	sfottò	p0/cadute4	registrato	Quattro cadute, oggi!	prove/testi-voce.json
+luca	sfottò	p0/cadute5	registrato	Cinque cadute, oggi!	prove/testi-voce.json
+luca	sfottò	p0/cadute6	registrato	Già sei cadute in un giorno!	prove/testi-voce.json
+luca	sfottò	p0/cadute7	registrato	Sette cadute, oggi!	prove/testi-voce.json
+luca	sfottò	p0/cadute8	registrato	Otto cadute, oggi!	prove/testi-voce.json
+luca	sfottò	p0/cadute9	registrato	Nove cadute, oggi!	prove/testi-voce.json
+luca	sfottò	p0/cadute10	registrato	Dieci cadute, oggi!	prove/testi-voce.json
+luca	sfottò	p0/cadute11	registrato	Undici cadute, oggi!	prove/testi-voce.json
+luca	sfottò	p0/cadute12	registrato	Dodici cadute, oggi!	prove/testi-voce.json
+luca	sfottò	p0/cadute13	registrato	Tredici cadute, oggi!	prove/testi-voce.json
+luca	sfottò	p0/cadute14	registrato	Quattordici cadute, oggi!	prove/testi-voce.json
+luca	sfottò	p0/cadute15	registrato	Quindici cadute, oggi!	prove/testi-voce.json
+luca	sfottò	p0/cadute16	registrato	Sedici cadute, oggi!	prove/testi-voce.json
+luca	sfottò	p0/cadute17	registrato	Diciassette cadute, oggi!	prove/testi-voce.json
+luca	sfottò	p0/cadute18	registrato	Diciotto cadute, oggi!	prove/testi-voce.json
+luca	sfottò	p0/cadute19	registrato	Diciannove cadute, oggi!	prove/testi-voce.json
+luca	sfottò	p0/cadute20	registrato	Venti cadute, oggi!	prove/testi-voce.json
+luca	sfottò	p0/tante	registrato	Più di venti cadute in un giorno!	prove/testi-voce.json
+luca	consiglio	p0/aumenta	registrato	Prova con dieci in più. Vedrai che fanno tutto gli sci.	prove/testi-voce.json
+luca	stupore	p0/imparato	registrato	Dove hai imparato a sciare così?	prove/testi-voce.json
+luca	protesta	p0/piano	registrato	Qui c’è gente che sta imparando!	prove/testi-voce.json
+luca	sfottò	p0/raccolta	registrato	Fai la collezione?	prove/testi-voce.json
+marta	consiglio	p1/gradi0	registrato	Zero gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi1	registrato	Un grado.	prove/testi-voce.json
+marta	consiglio	p1/gradi2	registrato	Sei a due gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi3	registrato	Tre gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi4	registrato	Quattro gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi5	registrato	Sei a cinque gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi6	registrato	Sei a sei gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi7	registrato	Sette gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi8	registrato	Sei a otto gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi9	registrato	Sei a nove gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi10	registrato	Dieci gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi11	registrato	Undici gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi12	registrato	Sei a dodici gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi13	registrato	Tredici gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi14	registrato	Quattordici gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi15	registrato	Quindici gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi16	registrato	Sedici gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi17	registrato	Diciassette gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi18	registrato	Diciotto gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi19	registrato	Diciannove gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi20	registrato	Venti gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi21	registrato	Ventuno gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi22	registrato	Ventidue gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi23	registrato	Ventitré gradi.	prove/testi-voce.json
+marta	consiglio	p1/gradi24	registrato	Ventiquattro gradi.	prove/testi-voce.json
+marta	stupore	p1/gradi32	registrato	Trentadue gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi33	registrato	Trentatré gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi34	registrato	Trentaquattro gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi35	registrato	Trentacinque gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi36	registrato	Trentasei gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi37	registrato	Trentasette gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi38	registrato	Trentotto gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi39	registrato	Trentanove gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi40	registrato	Quaranta gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi41	registrato	Quarantuno gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi42	registrato	Quarantadue gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi43	registrato	Quarantatré gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi44	registrato	Quarantaquattro gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi45	registrato	Quarantacinque gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi46	registrato	Quarantasei gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi47	registrato	Quarantasette gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi48	registrato	Quarantotto gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi49	registrato	Quarantanove gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi50	registrato	Cinquanta gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi51	registrato	Cinquantuno gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi52	registrato	Cinquantadue gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi53	registrato	Cinquantatré gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi54	registrato	Cinquantaquattro gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi55	registrato	Cinquantacinque gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi56	registrato	Cinquantasei gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi57	registrato	Cinquantasette gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi58	registrato	Cinquantotto gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi59	registrato	Cinquantanove gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi60	registrato	Sessanta gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi61	registrato	Sessantuno gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi62	registrato	Sessantadue gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi63	registrato	Sessantatré gradi di lamina!	prove/testi-voce.json
+marta	stupore	p1/gradi64	registrato	Sessantaquattro gradi di lamina!	prove/testi-voce.json
+marta	protesta	p1/veloce52	registrato	Facevi i cinquantadue all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce53	registrato	Cinquantatré all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce54	registrato	Cinquantaquattro all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce55	registrato	Cinquantacinque all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce56	registrato	Cinquantasei all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce57	registrato	Cinquantasette all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce58	registrato	Cinquantotto all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce59	registrato	Cinquantanove all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce60	registrato	Facevi i sessanta all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce61	registrato	Sessantuno all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce62	registrato	Sessantadue all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce63	registrato	Sessantatré all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce64	registrato	Sessantaquattro all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce65	registrato	Sessantacinque all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce66	registrato	Facevi i sessantasei all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce67	registrato	Sessantasette all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce68	registrato	Sessantotto all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce69	registrato	Sessantanove all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce70	registrato	Settanta all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce71	registrato	Settantuno all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce72	registrato	Facevi i settantadue all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce73	registrato	Settantatré all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce74	registrato	Settantaquattro all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce75	registrato	Settantacinque all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce76	registrato	Facevi i settantasei all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce77	registrato	Settantasette all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce78	registrato	Settantotto all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce79	registrato	Facevi i settantanove all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce80	registrato	Facevi i ottanta all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce81	registrato	Ottantuno all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce82	registrato	Ottantadue all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce83	registrato	Ottantatré all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce84	registrato	Ottantaquattro all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce85	registrato	Ottantacinque all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce86	registrato	Ottantasei all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce87	registrato	Facevi i ottantasette all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce88	registrato	Ottantotto all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce89	registrato	Ottantanove all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce90	registrato	Novanta all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce91	registrato	Novantuno all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce92	registrato	Novantadue all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce93	registrato	Novantatré all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce94	registrato	Novantaquattro all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce95	registrato	Novantacinque all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce96	registrato	Novantasei all’ora!	prove/testi-voce.json
+marta	protesta	p1/veloce97	registrato	Novantasette all’ora!	prove/testi-voce.json
+marta	sfottò	p1/cadute3	registrato	Tre cadute, oggi!	prove/testi-voce.json
+marta	sfottò	p1/cadute4	registrato	Quattro cadute, oggi!	prove/testi-voce.json
+marta	sfottò	p1/cadute5	registrato	Cinque cadute, oggi!	prove/testi-voce.json
+marta	sfottò	p1/cadute6	registrato	Sei cadute, oggi!	prove/testi-voce.json
+marta	sfottò	p1/cadute7	registrato	Sette cadute, oggi!	prove/testi-voce.json
+marta	sfottò	p1/cadute8	registrato	Otto cadute, oggi!	prove/testi-voce.json
+marta	sfottò	p1/cadute9	registrato	Nove cadute, oggi!	prove/testi-voce.json
+marta	sfottò	p1/cadute10	registrato	Dieci cadute, oggi!	prove/testi-voce.json
+marta	sfottò	p1/cadute11	registrato	Undici cadute, oggi!	prove/testi-voce.json
+marta	sfottò	p1/cadute12	registrato	Dodici cadute, oggi!	prove/testi-voce.json
+marta	sfottò	p1/cadute13	registrato	Tredici cadute, oggi!	prove/testi-voce.json
+marta	sfottò	p1/cadute14	registrato	Quattordici cadute, oggi!	prove/testi-voce.json
+marta	sfottò	p1/cadute15	registrato	Quindici cadute, oggi!	prove/testi-voce.json
+marta	sfottò	p1/cadute16	registrato	Già sedici cadute in un giorno!	prove/testi-voce.json
+marta	sfottò	p1/cadute17	registrato	Diciassette cadute, oggi!	prove/testi-voce.json
+marta	sfottò	p1/cadute18	registrato	Diciotto cadute, oggi!	prove/testi-voce.json
+marta	sfottò	p1/cadute19	registrato	Diciannove cadute, oggi!	prove/testi-voce.json
+marta	sfottò	p1/cadute20	registrato	Venti cadute, oggi!	prove/testi-voce.json
+marta	sfottò	p1/tante	registrato	Più di venti cadute in un giorno!	prove/testi-voce.json
+marta	consiglio	p1/aumenta	registrato	Prova con dieci in più. Vedrai che fanno tutto gli sci.	prove/testi-voce.json
+marta	stupore	p1/imparato	registrato	Dove hai imparato a sciare così?	prove/testi-voce.json
+marta	protesta	p1/piano	registrato	Qui c’è gente che sta imparando!	prove/testi-voce.json
+marta	sfottò	p1/raccolta	registrato	Fai la collezione?	prove/testi-voce.json
 maestro	guida	voci-eventi	parlato	Lei viene con noi	voci-eventi.js:18
 maestro	guida	voci-eventi	parlato	Prost! Offre la casa	voci-eventi.js:20

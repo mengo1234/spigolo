@@ -122,6 +122,36 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | incontri-otto-3.ogg, incontri-otto-3.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, incontri e litigi |
 | incontri-otto-4.ogg, incontri-otto-4.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, incontri e litigi |
 | incontri-otto-5.ogg, incontri-otto-5.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, incontri e litigi |
+| inviti-luca.ogg, inviti-luca.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, sfide in pista |
+| inviti-samuel.ogg, inviti-samuel.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, sfide in pista |
+| inviti-otto.ogg, inviti-otto.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, sfide in pista |
+| inviti-nives.ogg, inviti-nives.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, sfide in pista |
+| incontri-nives-0.ogg, incontri-nives-0.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, incontri e litigi |
+| incontri-nives-1.ogg, incontri-nives-1.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, incontri e litigi |
+| incontri-nives-2.ogg, incontri-nives-2.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, incontri e litigi |
+| incontri-nives-3.ogg, incontri-nives-3.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, incontri e litigi |
+| incontri-nives-4.ogg, incontri-nives-4.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, incontri e litigi |
+| incontri-nives-5.ogg, incontri-nives-5.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, incontri e litigi |
+| misure-luca-0.ogg, misure-luca-0.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, angolo, velocità e cadute |
+| misure-luca-1.ogg, misure-luca-1.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, angolo, velocità e cadute |
+| misure-luca-2.ogg, misure-luca-2.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, angolo, velocità e cadute |
+| misure-luca-3.ogg, misure-luca-3.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, angolo, velocità e cadute |
+| misure-luca-4.ogg, misure-luca-4.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, angolo, velocità e cadute |
+| misure-luca-5.ogg, misure-luca-5.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, angolo, velocità e cadute |
+| misure-luca-commenti.ogg, misure-luca-commenti.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, angolo, velocità e cadute |
+| incontri-jonas-0.ogg, incontri-jonas-0.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, incontri e litigi |
+| incontri-jonas-1.ogg, incontri-jonas-1.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, incontri e litigi |
+| incontri-jonas-2.ogg, incontri-jonas-2.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, incontri e litigi |
+| incontri-jonas-3.ogg, incontri-jonas-3.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, incontri e litigi |
+| incontri-jonas-4.ogg, incontri-jonas-4.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, incontri e litigi |
+| incontri-jonas-5.ogg, incontri-jonas-5.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, incontri e litigi |
+| misure-marta-0.ogg, misure-marta-0.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, angolo, velocità e cadute |
+| misure-marta-1.ogg, misure-marta-1.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, angolo, velocità e cadute |
+| misure-marta-2.ogg, misure-marta-2.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, angolo, velocità e cadute |
+| misure-marta-3.ogg, misure-marta-3.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, angolo, velocità e cadute |
+| misure-marta-4.ogg, misure-marta-4.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, angolo, velocità e cadute |
+| misure-marta-5.ogg, misure-marta-5.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, angolo, velocità e cadute |
+| misure-marta-commenti.ogg, misure-marta-commenti.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, angolo, velocità e cadute |
 
 Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
 

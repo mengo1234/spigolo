@@ -9137,6 +9137,2988 @@
     25.505,
     3.545
    ]
+  ],
+  "p0/Con me? Volentieri!": [
+   [
+    "inviti-luca",
+    0.0,
+    1.435
+   ]
+  ],
+  "p0/Ci sto! Via!": [
+   [
+    "inviti-luca",
+    1.535,
+    1.265
+   ]
+  ],
+  "p0/Ancora tu! Stavolta vinco!": [
+   [
+    "inviti-luca",
+    2.9,
+    2.015
+   ]
+  ],
+  "p0/Di nuovo? Va bene!": [
+   [
+    "inviti-luca",
+    5.015,
+    1.245
+   ]
+  ],
+  "p0/Non male, per un turista!": [
+   [
+    "inviti-luca",
+    6.36,
+    1.305
+   ]
+  ],
+  "p0/Offri tu il tè!": [
+   [
+    "inviti-luca",
+    7.765,
+    0.755
+   ]
+  ],
+  "p0/Che gambe! Chapeau.": [
+   [
+    "inviti-luca",
+    8.62,
+    1.785
+   ]
+  ],
+  "p0/Mi arrendo!": [
+   [
+    "inviti-luca",
+    10.505,
+    0.955
+   ]
+  ],
+  "p0/Sarà per un’altra volta.": [
+   [
+    "inviti-luca",
+    11.56,
+    1.185
+   ]
+  ],
+  "p2/Con me? Volentieri!": [
+   [
+    "inviti-samuel",
+    0.0,
+    1.245
+   ]
+  ],
+  "p2/Ci sto! Via!": [
+   [
+    "inviti-samuel",
+    1.345,
+    1.045
+   ]
+  ],
+  "p2/Ancora tu! Stavolta vinco!": [
+   [
+    "inviti-samuel",
+    2.49,
+    2.155
+   ]
+  ],
+  "p2/Di nuovo? Va bene!": [
+   [
+    "inviti-samuel",
+    4.745,
+    1.265
+   ]
+  ],
+  "p2/Non male, per un turista!": [
+   [
+    "inviti-samuel",
+    6.11,
+    1.755
+   ]
+  ],
+  "p2/Offri tu il tè!": [
+   [
+    "inviti-samuel",
+    7.965,
+    0.945
+   ]
+  ],
+  "p2/Che gambe! Chapeau.": [
+   [
+    "inviti-samuel",
+    9.01,
+    2.355
+   ]
+  ],
+  "p2/Mi arrendo!": [
+   [
+    "inviti-samuel",
+    11.465,
+    1.155
+   ]
+  ],
+  "p2/Sarà per un’altra volta.": [
+   [
+    "inviti-samuel",
+    12.72,
+    1.375
+   ]
+  ],
+  "p3/Con me? Volentieri!": [
+   [
+    "inviti-otto",
+    0.0,
+    1.505
+   ]
+  ],
+  "p3/Ci sto! Via!": [
+   [
+    "inviti-otto",
+    1.605,
+    0.985
+   ]
+  ],
+  "p3/Ancora tu! Stavolta vinco!": [
+   [
+    "inviti-otto",
+    2.69,
+    2.275
+   ]
+  ],
+  "p3/Di nuovo? Va bene!": [
+   [
+    "inviti-otto",
+    5.065,
+    1.295
+   ]
+  ],
+  "p3/Non male, per un turista!": [
+   [
+    "inviti-otto",
+    6.46,
+    1.545
+   ]
+  ],
+  "p3/Offri tu il tè!": [
+   [
+    "inviti-otto",
+    8.105,
+    1.355
+   ]
+  ],
+  "p3/Che gambe! Chapeau.": [
+   [
+    "inviti-otto",
+    9.56,
+    2.065
+   ]
+  ],
+  "p3/Mi arrendo!": [
+   [
+    "inviti-otto",
+    11.725,
+    1.205
+   ]
+  ],
+  "p3/Sarà per un’altra volta.": [
+   [
+    "inviti-otto",
+    13.03,
+    1.465
+   ]
+  ],
+  "p4/Con me? Volentieri!": [
+   [
+    "inviti-nives",
+    0.0,
+    1.375
+   ]
+  ],
+  "p4/Ci sto! Via!": [
+   [
+    "inviti-nives",
+    1.475,
+    1.665
+   ]
+  ],
+  "p4/Ancora tu! Stavolta vinco!": [
+   [
+    "inviti-nives",
+    3.24,
+    2.075
+   ]
+  ],
+  "p4/Di nuovo? Va bene!": [
+   [
+    "inviti-nives",
+    5.415,
+    1.385
+   ]
+  ],
+  "p4/Non male, per un turista!": [
+   [
+    "inviti-nives",
+    6.9,
+    1.465
+   ]
+  ],
+  "p4/Offri tu il tè!": [
+   [
+    "inviti-nives",
+    8.465,
+    1.435
+   ]
+  ],
+  "p4/Che gambe! Chapeau.": [
+   [
+    "inviti-nives",
+    10.0,
+    1.895
+   ]
+  ],
+  "p4/Mi arrendo!": [
+   [
+    "inviti-nives",
+    11.995,
+    1.175
+   ]
+  ],
+  "p4/Sarà per un’altra volta.": [
+   [
+    "inviti-nives",
+    13.27,
+    1.375
+   ]
+  ],
+  "p4/Ti ho visto scendere. Posso dirti una cosa?": [
+   [
+    "incontri-nives-0",
+    0.0,
+    2.775
+   ]
+  ],
+  "p4/Scusa, sono maestro anche in ferie. Posso?": [
+   [
+    "incontri-nives-0",
+    2.875,
+    2.525
+   ]
+  ],
+  "p4/Ginocchia verso la montagna, spalle verso valle. Provaci!": [
+   [
+    "incontri-nives-0",
+    5.5,
+    3.825
+   ]
+  ],
+  "p4/Aspetta il binario. Quando lo senti, non toccare niente.": [
+   [
+    "incontri-nives-0",
+    9.425,
+    3.655
+   ]
+  ],
+  "p4/Giusto. In ferie bisogna riposare.": [
+   [
+    "incontri-nives-0",
+    13.18,
+    2.575
+   ]
+  ],
+  "p4/Al… telefono? Mio figlio ci guarda i gattini.": [
+   [
+    "incontri-nives-0",
+    15.855,
+    3.625
+   ]
+  ],
+  "p4/Si vede. Hai due binari al posto degli sci.": [
+   [
+    "incontri-nives-0",
+    19.58,
+    2.925
+   ]
+  ],
+  "p4/Bella caduta! Avevi anche preparato la musica?": [
+   [
+    "incontri-nives-0",
+    22.605,
+    3.105
+   ]
+  ],
+  "p4/Nove, dai. Hai perso mezzo punto col berretto.": [
+   [
+    "incontri-nives-0",
+    25.81,
+    3.135
+   ]
+  ],
+  "p4/Io? Io cado solo da fermo. È una specialità.": [
+   [
+    "incontri-nives-1",
+    0.0,
+    3.155
+   ]
+  ],
+  "p4/Va bene. E lascia spazio quando superi: non ha gli occhi dietro nessuno.": [
+   [
+    "incontri-nives-1",
+    3.255,
+    4.085
+   ]
+  ],
+  "p4/Apprezzo. Chi sta sotto ha sempre la precedenza.": [
+   [
+    "incontri-nives-1",
+    7.44,
+    3.355
+   ]
+  ],
+  "p4/Scusa, sei di qui? Io non sono più di nessun posto.": [
+   [
+    "incontri-nives-1",
+    10.895,
+    3.165
+   ]
+  ],
+  "p4/La cartina dice che sono in un lago.": [
+   [
+    "incontri-nives-1",
+    14.16,
+    3.115
+   ]
+  ],
+  "p4/Di là? Dall’altra parte! La tenevo al contrario.": [
+   [
+    "incontri-nives-1",
+    17.375,
+    4.345
+   ]
+  ],
+  "p4/Tieni, per un caffè. E grazie!": [
+   [
+    "incontri-nives-1",
+    21.82,
+    2.215
+   ]
+  ],
+  "p4/Siamo in due. Fa quasi compagnia.": [
+   [
+    "incontri-nives-1",
+    24.135,
+    2.195
+   ]
+  ],
+  "p4/Ahi. Non è rotto. Credo. Mi aiuti a tirarmi su?": [
+   [
+    "incontri-nives-1",
+    26.43,
+    3.435
+   ]
+  ],
+  "p4/Lo sci è andato a sinistra. Io no.": [
+   [
+    "incontri-nives-1",
+    29.965,
+    1.995
+   ]
+  ],
+  "p4/Oplà. Grazie. Tu ti fermi, gli altri mi schivavano.": [
+   [
+    "incontri-nives-1",
+    32.06,
+    4.705
+   ]
+  ],
+  "p4/Regola della pista: chi vede uno a terra si ferma. Sempre.": [
+   [
+    "incontri-nives-2",
+    0.0,
+    2.725
+   ]
+  ],
+  "p4/Certo. Vai. Io resto qui a fare la bandierina.": [
+   [
+    "incontri-nives-2",
+    2.825,
+    3.265
+   ]
+  ],
+  "p4/Tranquillo, c’è posto. Un metro di qua, uno di là.": [
+   [
+    "incontri-nives-2",
+    6.19,
+    2.935
+   ]
+  ],
+  "p4/Sto aspettando gli altri. Da stamattina.": [
+   [
+    "incontri-nives-2",
+    9.225,
+    2.685
+   ]
+  ],
+  "p4/Dici? …Dietro il dosso non mi vede nessuno. Hai ragione.": [
+   [
+    "incontri-nives-2",
+    12.01,
+    3.555
+   ]
+  ],
+  "p4/Mi fermo a bordo. Promesso.": [
+   [
+    "incontri-nives-2",
+    15.665,
+    1.905
+   ]
+  ],
+  "p4/Tu! Tu sei uguale a… a uno. Uno uguale a te.": [
+   [
+    "incontri-nives-2",
+    17.67,
+    3.595
+   ]
+  ],
+  "p4/La montagna gira. Diglielo tu di stare ferma.": [
+   [
+    "incontri-nives-2",
+    21.365,
+    3.405
+   ]
+  ],
+  "p4/Alla neve! E a chi la… la… stende!": [
+   [
+    "incontri-nives-2",
+    24.87,
+    3.235
+   ]
+  ],
+  "p4/Hai ragione. Scendo in cabina. La cabina non beve.": [
+   [
+    "incontri-nives-2",
+    28.205,
+    3.695
+   ]
+  ],
+  "p4/Servus! Schöner Tag, oder?": [
+   [
+    "incontri-nives-2",
+    32.0,
+    1.585
+   ]
+  ],
+  "p4/Super! Schöner Schnee, schöne Leute, schreckliche Handschuhe.": [
+   [
+    "incontri-nives-2",
+    33.685,
+    4.055
+   ]
+  ],
+  "p4/Anche italiano, certo. Qui parliamo tutto, piano.": [
+   [
+    "incontri-nives-3",
+    0.0,
+    3.915
+   ]
+  ],
+  "p4/Kante vuol dire spigolo. Adesso sai già metà del tedesco.": [
+   [
+    "incontri-nives-3",
+    4.015,
+    3.335
+   ]
+  ],
+  "p4/Fino al rifugio. Chi arriva dopo paga.": [
+   [
+    "incontri-nives-3",
+    7.45,
+    2.595
+   ]
+  ],
+  "p4/Hai gli sci belli. Vediamo se sono anche veloci?": [
+   [
+    "incontri-nives-3",
+    10.145,
+    2.715
+   ]
+  ],
+  "p4/Saggio. Ho il cioccolato nelle gambe, oggi.": [
+   [
+    "incontri-nives-3",
+    12.96,
+    2.785
+   ]
+  ],
+  "p4/Ma tu… ti cercano i carabinieri! C’è pure la foto. Venuta male.": [
+   [
+    "incontri-nives-3",
+    15.845,
+    4.945
+   ]
+  ],
+  "p4/Io? Mai visto nessuno. Nemmeno me.": [
+   [
+    "incontri-nives-3",
+    20.89,
+    2.635
+   ]
+  ],
+  "p4/Certo. Era uno coi tuoi stessi sci.": [
+   [
+    "incontri-nives-3",
+    23.625,
+    2.935
+   ]
+  ],
+  "p4/Guarda chi c’è! Quello che si ferma!": [
+   [
+    "incontri-nives-3",
+    26.66,
+    2.975
+   ]
+  ],
+  "p4/Ciao! Oggi le gambe funzionano, grazie a te.": [
+   [
+    "incontri-nives-3",
+    29.735,
+    3.545
+   ]
+  ],
+  "p4/Ti riconosco dalle curve. Meno male.": [
+   [
+    "incontri-nives-3",
+    33.38,
+    2.485
+   ]
+  ],
+  "p4/Ho una barretta in più. Tieni.": [
+   [
+    "incontri-nives-3",
+    35.965,
+    1.905
+   ]
+  ],
+  "p4/Tu. Mi hai lasciato seduto nella neve.": [
+   [
+    "incontri-nives-4",
+    0.0,
+    2.905
+   ]
+  ],
+  "p4/Tu. Ho ancora il livido a forma di te.": [
+   [
+    "incontri-nives-4",
+    3.005,
+    2.775
+   ]
+  ],
+  "p4/Tu. Di nuovo.": [
+   [
+    "incontri-nives-4",
+    5.88,
+    2.055
+   ]
+  ],
+  "p4/Ehi! Ma guardi dove vai?": [
+   [
+    "incontri-nives-4",
+    8.035,
+    1.685
+   ]
+  ],
+  "p4/Io ero FERMO. Fermo!": [
+   [
+    "incontri-nives-4",
+    9.82,
+    1.575
+   ]
+  ],
+  "p4/La pista è larga quaranta metri. Quaranta!": [
+   [
+    "incontri-nives-4",
+    11.495,
+    2.555
+   ]
+  ],
+  "p4/E non mi spingere! Cioè, spingo io!": [
+   [
+    "incontri-nives-4",
+    14.15,
+    2.975
+   ]
+  ],
+  "p4/Dillo ancora! Dillo più vicino!": [
+   [
+    "incontri-nives-4",
+    17.225,
+    2.615
+   ]
+  ],
+  "p4/Lo vuoi vedere il mio skipass? È VALIDO!": [
+   [
+    "incontri-nives-4",
+    19.94,
+    4.055
+   ]
+  ],
+  "p4/Scusa, dice. SCUSA. Va bene. Quasi.": [
+   [
+    "incontri-nives-4",
+    24.095,
+    1.945
+   ]
+  ],
+  "p4/Mh. Dillo guardandomi. Ho gli occhiali, si vede poco.": [
+   [
+    "incontri-nives-4",
+    26.14,
+    3.805
+   ]
+  ],
+  "p4/Ti fa ridere? A ME non fa ridere!": [
+   [
+    "incontri-nives-4",
+    30.045,
+    2.045
+   ]
+  ],
+  "p4/COSA hai detto?": [
+   [
+    "incontri-nives-5",
+    0.0,
+    0.895
+   ]
+  ],
+  "p4/Levati TU! Io ho pagato!": [
+   [
+    "incontri-nives-5",
+    0.995,
+    2.875
+   ]
+  ],
+  "p4/Non parla. Fantastico. Uno che non parla.": [
+   [
+    "incontri-nives-5",
+    3.97,
+    1.735
+   ]
+  ],
+  "p4/Basta! Tienimi i bastoni!": [
+   [
+    "incontri-nives-5",
+    5.805,
+    2.615
+   ]
+  ],
+  "p4/Ah! In piena fronte! Uno a zero!": [
+   [
+    "incontri-nives-5",
+    8.52,
+    2.375
+   ]
+  ],
+  "p4/…Ho la neve anche nei pensieri. Pari, va bene?": [
+   [
+    "incontri-nives-5",
+    10.995,
+    2.425
+   ]
+  ],
+  "p4/Ecco. Adesso siamo pari.": [
+   [
+    "incontri-nives-5",
+    13.52,
+    1.795
+   ]
+  ],
+  "p4/…Hai ragione. Sto litigando con dei guanti a muffola.": [
+   [
+    "incontri-nives-5",
+    15.415,
+    3.605
+   ]
+  ],
+  "p4/I bastoni li raccolgo io.": [
+   [
+    "incontri-nives-5",
+    19.12,
+    1.585
+   ]
+  ],
+  "p4/Però… ho fatto due giri. In aria. Due!": [
+   [
+    "incontri-nives-5",
+    20.805,
+    2.725
+   ]
+  ],
+  "p4/Va bene, va bene. Succede. Buona neve.": [
+   [
+    "incontri-nives-5",
+    23.63,
+    2.125
+   ]
+  ],
+  "p4/Accettata. La prossima volta passa largo.": [
+   [
+    "incontri-nives-5",
+    25.855,
+    3.285
+   ]
+  ],
+  "p0/gradi0": [
+   [
+    "misure-luca-0",
+    0.0,
+    1.075
+   ]
+  ],
+  "p0/gradi1": [
+   [
+    "misure-luca-0",
+    1.175,
+    0.595
+   ]
+  ],
+  "p0/gradi2": [
+   [
+    "misure-luca-0",
+    1.87,
+    0.725
+   ]
+  ],
+  "p0/gradi3": [
+   [
+    "misure-luca-0",
+    2.695,
+    1.015
+   ]
+  ],
+  "p0/gradi4": [
+   [
+    "misure-luca-0",
+    3.81,
+    0.815
+   ]
+  ],
+  "p0/gradi5": [
+   [
+    "misure-luca-0",
+    4.725,
+    1.015
+   ]
+  ],
+  "p0/gradi6": [
+   [
+    "misure-luca-0",
+    5.84,
+    0.965
+   ]
+  ],
+  "p0/gradi7": [
+   [
+    "misure-luca-0",
+    6.905,
+    0.845
+   ]
+  ],
+  "p0/gradi8": [
+   [
+    "misure-luca-0",
+    7.85,
+    0.715
+   ]
+  ],
+  "p0/gradi9": [
+   [
+    "misure-luca-0",
+    8.665,
+    0.735
+   ]
+  ],
+  "p0/gradi10": [
+   [
+    "misure-luca-0",
+    9.5,
+    1.065
+   ]
+  ],
+  "p0/gradi11": [
+   [
+    "misure-luca-0",
+    10.665,
+    0.865
+   ]
+  ],
+  "p0/gradi12": [
+   [
+    "misure-luca-0",
+    11.63,
+    1.055
+   ]
+  ],
+  "p0/gradi13": [
+   [
+    "misure-luca-0",
+    12.785,
+    0.755
+   ]
+  ],
+  "p0/gradi14": [
+   [
+    "misure-luca-0",
+    13.64,
+    0.985
+   ]
+  ],
+  "p0/gradi15": [
+   [
+    "misure-luca-0",
+    14.725,
+    0.865
+   ]
+  ],
+  "p0/gradi16": [
+   [
+    "misure-luca-0",
+    15.69,
+    0.885
+   ]
+  ],
+  "p0/gradi17": [
+   [
+    "misure-luca-0",
+    16.675,
+    1.025
+   ]
+  ],
+  "p0/gradi18": [
+   [
+    "misure-luca-0",
+    17.8,
+    0.875
+   ]
+  ],
+  "p0/gradi19": [
+   [
+    "misure-luca-0",
+    18.775,
+    0.875
+   ]
+  ],
+  "p0/gradi20": [
+   [
+    "misure-luca-0",
+    19.75,
+    0.805
+   ]
+  ],
+  "p0/gradi21": [
+   [
+    "misure-luca-1",
+    0.0,
+    0.915
+   ]
+  ],
+  "p0/gradi22": [
+   [
+    "misure-luca-1",
+    1.015,
+    0.935
+   ]
+  ],
+  "p0/gradi23": [
+   [
+    "misure-luca-1",
+    2.05,
+    0.905
+   ]
+  ],
+  "p0/gradi24": [
+   [
+    "misure-luca-1",
+    3.055,
+    1.115
+   ]
+  ],
+  "p0/gradi32": [
+   [
+    "misure-luca-1",
+    4.27,
+    1.225
+   ]
+  ],
+  "p0/gradi33": [
+   [
+    "misure-luca-1",
+    5.595,
+    1.405
+   ]
+  ],
+  "p0/gradi34": [
+   [
+    "misure-luca-1",
+    7.1,
+    2.185
+   ]
+  ],
+  "p0/gradi35": [
+   [
+    "misure-luca-1",
+    9.385,
+    1.475
+   ]
+  ],
+  "p0/gradi36": [
+   [
+    "misure-luca-1",
+    10.96,
+    1.465
+   ]
+  ],
+  "p0/gradi37": [
+   [
+    "misure-luca-1",
+    12.525,
+    1.365
+   ]
+  ],
+  "p0/gradi38": [
+   [
+    "misure-luca-1",
+    13.99,
+    1.505
+   ]
+  ],
+  "p0/gradi39": [
+   [
+    "misure-luca-1",
+    15.595,
+    1.285
+   ]
+  ],
+  "p0/gradi40": [
+   [
+    "misure-luca-1",
+    16.98,
+    1.295
+   ]
+  ],
+  "p0/gradi41": [
+   [
+    "misure-luca-1",
+    18.375,
+    1.355
+   ]
+  ],
+  "p0/gradi42": [
+   [
+    "misure-luca-1",
+    19.83,
+    1.595
+   ]
+  ],
+  "p0/gradi43": [
+   [
+    "misure-luca-1",
+    21.525,
+    1.555
+   ]
+  ],
+  "p0/gradi44": [
+   [
+    "misure-luca-1",
+    23.18,
+    1.715
+   ]
+  ],
+  "p0/gradi45": [
+   [
+    "misure-luca-1",
+    24.995,
+    1.675
+   ]
+  ],
+  "p0/gradi46": [
+   [
+    "misure-luca-1",
+    26.77,
+    1.455
+   ]
+  ],
+  "p0/gradi47": [
+   [
+    "misure-luca-1",
+    28.325,
+    1.435
+   ]
+  ],
+  "p0/gradi48": [
+   [
+    "misure-luca-1",
+    29.86,
+    1.505
+   ]
+  ],
+  "p0/gradi49": [
+   [
+    "misure-luca-2",
+    0.0,
+    1.545
+   ]
+  ],
+  "p0/gradi50": [
+   [
+    "misure-luca-2",
+    1.645,
+    1.245
+   ]
+  ],
+  "p0/gradi51": [
+   [
+    "misure-luca-2",
+    2.99,
+    1.335
+   ]
+  ],
+  "p0/gradi52": [
+   [
+    "misure-luca-2",
+    4.425,
+    1.555
+   ]
+  ],
+  "p0/gradi53": [
+   [
+    "misure-luca-2",
+    6.08,
+    1.405
+   ]
+  ],
+  "p0/gradi54": [
+   [
+    "misure-luca-2",
+    7.585,
+    1.665
+   ]
+  ],
+  "p0/gradi55": [
+   [
+    "misure-luca-2",
+    9.35,
+    1.655
+   ]
+  ],
+  "p0/gradi56": [
+   [
+    "misure-luca-2",
+    11.105,
+    1.465
+   ]
+  ],
+  "p0/gradi57": [
+   [
+    "misure-luca-2",
+    12.67,
+    1.545
+   ]
+  ],
+  "p0/gradi58": [
+   [
+    "misure-luca-2",
+    14.315,
+    1.485
+   ]
+  ],
+  "p0/gradi59": [
+   [
+    "misure-luca-2",
+    15.9,
+    1.525
+   ]
+  ],
+  "p0/gradi60": [
+   [
+    "misure-luca-2",
+    17.525,
+    1.345
+   ]
+  ],
+  "p0/gradi61": [
+   [
+    "misure-luca-2",
+    18.97,
+    1.265
+   ]
+  ],
+  "p0/gradi62": [
+   [
+    "misure-luca-2",
+    20.335,
+    1.495
+   ]
+  ],
+  "p0/gradi63": [
+   [
+    "misure-luca-2",
+    21.93,
+    1.485
+   ]
+  ],
+  "p0/gradi64": [
+   [
+    "misure-luca-2",
+    23.515,
+    1.685
+   ]
+  ],
+  "p0/veloce52": [
+   [
+    "misure-luca-2",
+    25.3,
+    1.145
+   ]
+  ],
+  "p0/veloce53": [
+   [
+    "misure-luca-2",
+    26.545,
+    0.985
+   ]
+  ],
+  "p0/veloce54": [
+   [
+    "misure-luca-2",
+    27.63,
+    1.235
+   ]
+  ],
+  "p0/veloce55": [
+   [
+    "misure-luca-2",
+    28.965,
+    1.185
+   ]
+  ],
+  "p0/veloce56": [
+   [
+    "misure-luca-2",
+    30.25,
+    0.995
+   ]
+  ],
+  "p0/veloce57": [
+   [
+    "misure-luca-3",
+    0.0,
+    1.005
+   ]
+  ],
+  "p0/veloce58": [
+   [
+    "misure-luca-3",
+    1.105,
+    1.425
+   ]
+  ],
+  "p0/veloce59": [
+   [
+    "misure-luca-3",
+    2.63,
+    1.025
+   ]
+  ],
+  "p0/veloce60": [
+   [
+    "misure-luca-3",
+    3.755,
+    1.215
+   ]
+  ],
+  "p0/veloce61": [
+   [
+    "misure-luca-3",
+    5.07,
+    0.895
+   ]
+  ],
+  "p0/veloce62": [
+   [
+    "misure-luca-3",
+    6.065,
+    1.105
+   ]
+  ],
+  "p0/veloce63": [
+   [
+    "misure-luca-3",
+    7.27,
+    1.185
+   ]
+  ],
+  "p0/veloce64": [
+   [
+    "misure-luca-3",
+    8.555,
+    1.275
+   ]
+  ],
+  "p0/veloce65": [
+   [
+    "misure-luca-3",
+    9.93,
+    1.185
+   ]
+  ],
+  "p0/veloce66": [
+   [
+    "misure-luca-3",
+    11.215,
+    0.925
+   ]
+  ],
+  "p0/veloce67": [
+   [
+    "misure-luca-3",
+    12.24,
+    1.275
+   ]
+  ],
+  "p0/veloce68": [
+   [
+    "misure-luca-3",
+    13.615,
+    1.145
+   ]
+  ],
+  "p0/veloce69": [
+   [
+    "misure-luca-3",
+    14.86,
+    1.145
+   ]
+  ],
+  "p0/veloce70": [
+   [
+    "misure-luca-3",
+    16.105,
+    0.915
+   ]
+  ],
+  "p0/veloce71": [
+   [
+    "misure-luca-3",
+    17.12,
+    1.095
+   ]
+  ],
+  "p0/veloce72": [
+   [
+    "misure-luca-3",
+    18.315,
+    1.085
+   ]
+  ],
+  "p0/veloce73": [
+   [
+    "misure-luca-3",
+    19.5,
+    1.085
+   ]
+  ],
+  "p0/veloce74": [
+   [
+    "misure-luca-3",
+    20.685,
+    1.255
+   ]
+  ],
+  "p0/veloce75": [
+   [
+    "misure-luca-3",
+    22.04,
+    1.215
+   ]
+  ],
+  "p0/veloce76": [
+   [
+    "misure-luca-3",
+    23.355,
+    1.055
+   ]
+  ],
+  "p0/veloce77": [
+   [
+    "misure-luca-3",
+    24.51,
+    1.175
+   ]
+  ],
+  "p0/veloce78": [
+   [
+    "misure-luca-4",
+    0.0,
+    1.015
+   ]
+  ],
+  "p0/veloce79": [
+   [
+    "misure-luca-4",
+    1.115,
+    1.145
+   ]
+  ],
+  "p0/veloce80": [
+   [
+    "misure-luca-4",
+    2.36,
+    0.765
+   ]
+  ],
+  "p0/veloce81": [
+   [
+    "misure-luca-4",
+    3.225,
+    0.965
+   ]
+  ],
+  "p0/veloce82": [
+   [
+    "misure-luca-4",
+    4.29,
+    1.175
+   ]
+  ],
+  "p0/veloce83": [
+   [
+    "misure-luca-4",
+    5.565,
+    1.085
+   ]
+  ],
+  "p0/veloce84": [
+   [
+    "misure-luca-4",
+    6.75,
+    1.225
+   ]
+  ],
+  "p0/veloce85": [
+   [
+    "misure-luca-4",
+    8.075,
+    1.155
+   ]
+  ],
+  "p0/veloce86": [
+   [
+    "misure-luca-4",
+    9.33,
+    0.905
+   ]
+  ],
+  "p0/veloce87": [
+   [
+    "misure-luca-4",
+    10.335,
+    1.045
+   ]
+  ],
+  "p0/veloce88": [
+   [
+    "misure-luca-4",
+    11.48,
+    1.025
+   ]
+  ],
+  "p0/veloce89": [
+   [
+    "misure-luca-4",
+    12.605,
+    1.005
+   ]
+  ],
+  "p0/veloce90": [
+   [
+    "misure-luca-4",
+    13.71,
+    0.975
+   ]
+  ],
+  "p0/veloce91": [
+   [
+    "misure-luca-4",
+    14.785,
+    0.855
+   ]
+  ],
+  "p0/veloce92": [
+   [
+    "misure-luca-4",
+    15.74,
+    1.035
+   ]
+  ],
+  "p0/veloce93": [
+   [
+    "misure-luca-4",
+    16.875,
+    1.035
+   ]
+  ],
+  "p0/veloce94": [
+   [
+    "misure-luca-4",
+    18.01,
+    1.195
+   ]
+  ],
+  "p0/veloce95": [
+   [
+    "misure-luca-4",
+    19.305,
+    1.125
+   ]
+  ],
+  "p0/veloce96": [
+   [
+    "misure-luca-4",
+    20.53,
+    1.015
+   ]
+  ],
+  "p0/veloce97": [
+   [
+    "misure-luca-4",
+    21.645,
+    1.215
+   ]
+  ],
+  "p0/cadute3": [
+   [
+    "misure-luca-4",
+    22.96,
+    0.895
+   ]
+  ],
+  "p0/cadute4": [
+   [
+    "misure-luca-5",
+    0.0,
+    1.195
+   ]
+  ],
+  "p0/cadute5": [
+   [
+    "misure-luca-5",
+    1.295,
+    1.095
+   ]
+  ],
+  "p0/cadute6": [
+   [
+    "misure-luca-5",
+    2.49,
+    1.515
+   ]
+  ],
+  "p0/cadute7": [
+   [
+    "misure-luca-5",
+    4.105,
+    1.105
+   ]
+  ],
+  "p0/cadute8": [
+   [
+    "misure-luca-5",
+    5.31,
+    1.015
+   ]
+  ],
+  "p0/cadute9": [
+   [
+    "misure-luca-5",
+    6.425,
+    1.215
+   ]
+  ],
+  "p0/cadute10": [
+   [
+    "misure-luca-5",
+    7.74,
+    0.905
+   ]
+  ],
+  "p0/cadute11": [
+   [
+    "misure-luca-5",
+    8.745,
+    1.035
+   ]
+  ],
+  "p0/cadute12": [
+   [
+    "misure-luca-5",
+    9.88,
+    1.235
+   ]
+  ],
+  "p0/cadute13": [
+   [
+    "misure-luca-5",
+    11.215,
+    1.215
+   ]
+  ],
+  "p0/cadute14": [
+   [
+    "misure-luca-5",
+    12.53,
+    1.215
+   ]
+  ],
+  "p0/cadute15": [
+   [
+    "misure-luca-5",
+    13.845,
+    1.155
+   ]
+  ],
+  "p0/cadute16": [
+   [
+    "misure-luca-5",
+    15.1,
+    1.055
+   ]
+  ],
+  "p0/cadute17": [
+   [
+    "misure-luca-5",
+    16.255,
+    1.355
+   ]
+  ],
+  "p0/cadute18": [
+   [
+    "misure-luca-5",
+    17.71,
+    1.165
+   ]
+  ],
+  "p0/cadute19": [
+   [
+    "misure-luca-5",
+    18.975,
+    1.325
+   ]
+  ],
+  "p0/cadute20": [
+   [
+    "misure-luca-5",
+    20.4,
+    1.145
+   ]
+  ],
+  "p0/tante": [
+   [
+    "misure-luca-5",
+    21.645,
+    1.645
+   ]
+  ],
+  "p0/aumenta": [
+   [
+    "misure-luca-commenti",
+    0.0,
+    3.505
+   ]
+  ],
+  "p0/imparato": [
+   [
+    "misure-luca-commenti",
+    3.605,
+    1.625
+   ]
+  ],
+  "p0/piano": [
+   [
+    "misure-luca-commenti",
+    5.33,
+    1.455
+   ]
+  ],
+  "p0/raccolta": [
+   [
+    "misure-luca-commenti",
+    6.885,
+    0.895
+   ]
+  ],
+  "p5/Ti ho visto scendere. Posso dirti una cosa?": [
+   [
+    "incontri-jonas-0",
+    0.0,
+    2.215
+   ]
+  ],
+  "p5/Scusa, sono maestro anche in ferie. Posso?": [
+   [
+    "incontri-jonas-0",
+    2.315,
+    1.705
+   ]
+  ],
+  "p5/Ginocchia verso la montagna, spalle verso valle. Provaci!": [
+   [
+    "incontri-jonas-0",
+    4.12,
+    3.065
+   ]
+  ],
+  "p5/Aspetta il binario. Quando lo senti, non toccare niente.": [
+   [
+    "incontri-jonas-0",
+    7.285,
+    2.685
+   ]
+  ],
+  "p5/Giusto. In ferie bisogna riposare.": [
+   [
+    "incontri-jonas-0",
+    10.07,
+    2.065
+   ]
+  ],
+  "p5/Al… telefono? Mio figlio ci guarda i gattini.": [
+   [
+    "incontri-jonas-0",
+    12.235,
+    2.445
+   ]
+  ],
+  "p5/Si vede. Hai due binari al posto degli sci.": [
+   [
+    "incontri-jonas-0",
+    14.78,
+    1.735
+   ]
+  ],
+  "p5/Bella caduta! Avevi anche preparato la musica?": [
+   [
+    "incontri-jonas-0",
+    16.615,
+    2.385
+   ]
+  ],
+  "p5/Nove, dai. Hai perso mezzo punto col berretto.": [
+   [
+    "incontri-jonas-0",
+    19.1,
+    2.375
+   ]
+  ],
+  "p5/Io? Io cado solo da fermo. È una specialità.": [
+   [
+    "incontri-jonas-1",
+    0.0,
+    2.385
+   ]
+  ],
+  "p5/Va bene. E lascia spazio quando superi: non ha gli occhi dietro nessuno.": [
+   [
+    "incontri-jonas-1",
+    2.485,
+    2.975
+   ]
+  ],
+  "p5/Apprezzo. Chi sta sotto ha sempre la precedenza.": [
+   [
+    "incontri-jonas-1",
+    5.56,
+    2.615
+   ]
+  ],
+  "p5/Scusa, sei di qui? Io non sono più di nessun posto.": [
+   [
+    "incontri-jonas-1",
+    8.275,
+    2.295
+   ]
+  ],
+  "p5/La cartina dice che sono in un lago.": [
+   [
+    "incontri-jonas-1",
+    10.67,
+    2.525
+   ]
+  ],
+  "p5/Di là? Dall’altra parte! La tenevo al contrario.": [
+   [
+    "incontri-jonas-1",
+    13.295,
+    3.195
+   ]
+  ],
+  "p5/Tieni, per un caffè. E grazie!": [
+   [
+    "incontri-jonas-1",
+    16.59,
+    1.585
+   ]
+  ],
+  "p5/Siamo in due. Fa quasi compagnia.": [
+   [
+    "incontri-jonas-1",
+    18.275,
+    1.545
+   ]
+  ],
+  "p5/Ahi. Non è rotto. Credo. Mi aiuti a tirarmi su?": [
+   [
+    "incontri-jonas-1",
+    19.92,
+    2.345
+   ]
+  ],
+  "p5/Lo sci è andato a sinistra. Io no.": [
+   [
+    "incontri-jonas-1",
+    22.365,
+    1.725
+   ]
+  ],
+  "p5/Oplà. Grazie. Tu ti fermi, gli altri mi schivavano.": [
+   [
+    "incontri-jonas-1",
+    24.19,
+    2.765
+   ]
+  ],
+  "p5/Regola della pista: chi vede uno a terra si ferma. Sempre.": [
+   [
+    "incontri-jonas-2",
+    0.0,
+    2.095
+   ]
+  ],
+  "p5/Certo. Vai. Io resto qui a fare la bandierina.": [
+   [
+    "incontri-jonas-2",
+    2.195,
+    2.595
+   ]
+  ],
+  "p5/Tranquillo, c’è posto. Un metro di qua, uno di là.": [
+   [
+    "incontri-jonas-2",
+    4.89,
+    2.575
+   ]
+  ],
+  "p5/Sto aspettando gli altri. Da stamattina.": [
+   [
+    "incontri-jonas-2",
+    7.565,
+    2.155
+   ]
+  ],
+  "p5/Dici? …Dietro il dosso non mi vede nessuno. Hai ragione.": [
+   [
+    "incontri-jonas-2",
+    9.82,
+    2.685
+   ]
+  ],
+  "p5/Mi fermo a bordo. Promesso.": [
+   [
+    "incontri-jonas-2",
+    12.605,
+    1.445
+   ]
+  ],
+  "p5/Tu! Tu sei uguale a… a uno. Uno uguale a te.": [
+   [
+    "incontri-jonas-2",
+    14.15,
+    2.775
+   ]
+  ],
+  "p5/La montagna gira. Diglielo tu di stare ferma.": [
+   [
+    "incontri-jonas-2",
+    17.025,
+    2.655
+   ]
+  ],
+  "p5/Alla neve! E a chi la… la… stende!": [
+   [
+    "incontri-jonas-2",
+    19.78,
+    2.475
+   ]
+  ],
+  "p5/Hai ragione. Scendo in cabina. La cabina non beve.": [
+   [
+    "incontri-jonas-2",
+    22.355,
+    2.815
+   ]
+  ],
+  "p5/Servus! Schöner Tag, oder?": [
+   [
+    "incontri-jonas-2",
+    25.27,
+    1.375
+   ]
+  ],
+  "p5/Super! Schöner Schnee, schöne Leute, schreckliche Handschuhe.": [
+   [
+    "incontri-jonas-2",
+    26.745,
+    3.115
+   ]
+  ],
+  "p5/Anche italiano, certo. Qui parliamo tutto, piano.": [
+   [
+    "incontri-jonas-3",
+    0.0,
+    2.645
+   ]
+  ],
+  "p5/Kante vuol dire spigolo. Adesso sai già metà del tedesco.": [
+   [
+    "incontri-jonas-3",
+    2.745,
+    2.695
+   ]
+  ],
+  "p5/Fino al rifugio. Chi arriva dopo paga.": [
+   [
+    "incontri-jonas-3",
+    5.54,
+    2.015
+   ]
+  ],
+  "p5/Hai gli sci belli. Vediamo se sono anche veloci?": [
+   [
+    "incontri-jonas-3",
+    7.655,
+    1.975
+   ]
+  ],
+  "p5/Saggio. Ho il cioccolato nelle gambe, oggi.": [
+   [
+    "incontri-jonas-3",
+    9.73,
+    2.275
+   ]
+  ],
+  "p5/Ma tu… ti cercano i carabinieri! C’è pure la foto. Venuta male.": [
+   [
+    "incontri-jonas-3",
+    12.105,
+    3.695
+   ]
+  ],
+  "p5/Io? Mai visto nessuno. Nemmeno me.": [
+   [
+    "incontri-jonas-3",
+    15.9,
+    1.955
+   ]
+  ],
+  "p5/Certo. Era uno coi tuoi stessi sci.": [
+   [
+    "incontri-jonas-3",
+    17.955,
+    2.305
+   ]
+  ],
+  "p5/Guarda chi c’è! Quello che si ferma!": [
+   [
+    "incontri-jonas-3",
+    20.36,
+    2.955
+   ]
+  ],
+  "p5/Ciao! Oggi le gambe funzionano, grazie a te.": [
+   [
+    "incontri-jonas-3",
+    23.415,
+    2.885
+   ]
+  ],
+  "p5/Ti riconosco dalle curve. Meno male.": [
+   [
+    "incontri-jonas-3",
+    26.4,
+    1.915
+   ]
+  ],
+  "p5/Ho una barretta in più. Tieni.": [
+   [
+    "incontri-jonas-3",
+    28.415,
+    1.555
+   ]
+  ],
+  "p5/Tu. Mi hai lasciato seduto nella neve.": [
+   [
+    "incontri-jonas-4",
+    0.0,
+    2.205
+   ]
+  ],
+  "p5/Tu. Ho ancora il livido a forma di te.": [
+   [
+    "incontri-jonas-4",
+    2.305,
+    2.145
+   ]
+  ],
+  "p5/Tu. Di nuovo.": [
+   [
+    "incontri-jonas-4",
+    4.55,
+    0.855
+   ]
+  ],
+  "p5/Ehi! Ma guardi dove vai?": [
+   [
+    "incontri-jonas-4",
+    5.505,
+    1.395
+   ]
+  ],
+  "p5/Io ero FERMO. Fermo!": [
+   [
+    "incontri-jonas-4",
+    7.0,
+    1.175
+   ]
+  ],
+  "p5/La pista è larga quaranta metri. Quaranta!": [
+   [
+    "incontri-jonas-4",
+    8.275,
+    2.315
+   ]
+  ],
+  "p5/E non mi spingere! Cioè, spingo io!": [
+   [
+    "incontri-jonas-4",
+    10.69,
+    2.295
+   ]
+  ],
+  "p5/Dillo ancora! Dillo più vicino!": [
+   [
+    "incontri-jonas-4",
+    13.085,
+    2.135
+   ]
+  ],
+  "p5/Lo vuoi vedere il mio skipass? È VALIDO!": [
+   [
+    "incontri-jonas-4",
+    15.32,
+    3.235
+   ]
+  ],
+  "p5/Scusa, dice. SCUSA. Va bene. Quasi.": [
+   [
+    "incontri-jonas-4",
+    18.655,
+    1.665
+   ]
+  ],
+  "p5/Mh. Dillo guardandomi. Ho gli occhiali, si vede poco.": [
+   [
+    "incontri-jonas-4",
+    20.42,
+    2.885
+   ]
+  ],
+  "p5/Ti fa ridere? A ME non fa ridere!": [
+   [
+    "incontri-jonas-4",
+    23.405,
+    1.735
+   ]
+  ],
+  "p5/COSA hai detto?": [
+   [
+    "incontri-jonas-5",
+    0.0,
+    0.765
+   ]
+  ],
+  "p5/Levati TU! Io ho pagato!": [
+   [
+    "incontri-jonas-5",
+    0.865,
+    1.475
+   ]
+  ],
+  "p5/Non parla. Fantastico. Uno che non parla.": [
+   [
+    "incontri-jonas-5",
+    2.44,
+    1.625
+   ]
+  ],
+  "p5/Basta! Tienimi i bastoni!": [
+   [
+    "incontri-jonas-5",
+    4.165,
+    2.095
+   ]
+  ],
+  "p5/Ah! In piena fronte! Uno a zero!": [
+   [
+    "incontri-jonas-5",
+    6.36,
+    1.545
+   ]
+  ],
+  "p5/…Ho la neve anche nei pensieri. Pari, va bene?": [
+   [
+    "incontri-jonas-5",
+    8.005,
+    2.025
+   ]
+  ],
+  "p5/Ecco. Adesso siamo pari.": [
+   [
+    "incontri-jonas-5",
+    10.13,
+    1.355
+   ]
+  ],
+  "p5/…Hai ragione. Sto litigando con dei guanti a muffola.": [
+   [
+    "incontri-jonas-5",
+    11.585,
+    2.955
+   ]
+  ],
+  "p5/I bastoni li raccolgo io.": [
+   [
+    "incontri-jonas-5",
+    14.64,
+    1.305
+   ]
+  ],
+  "p5/Però… ho fatto due giri. In aria. Due!": [
+   [
+    "incontri-jonas-5",
+    16.045,
+    2.055
+   ]
+  ],
+  "p5/Va bene, va bene. Succede. Buona neve.": [
+   [
+    "incontri-jonas-5",
+    18.2,
+    1.825
+   ]
+  ],
+  "p5/Accettata. La prossima volta passa largo.": [
+   [
+    "incontri-jonas-5",
+    20.125,
+    2.645
+   ]
+  ],
+  "p1/gradi0": [
+   [
+    "misure-marta-0",
+    0.0,
+    0.825
+   ]
+  ],
+  "p1/gradi1": [
+   [
+    "misure-marta-0",
+    0.925,
+    0.725
+   ]
+  ],
+  "p1/gradi2": [
+   [
+    "misure-marta-0",
+    1.75,
+    1.135
+   ]
+  ],
+  "p1/gradi3": [
+   [
+    "misure-marta-0",
+    2.985,
+    0.725
+   ]
+  ],
+  "p1/gradi4": [
+   [
+    "misure-marta-0",
+    3.81,
+    0.935
+   ]
+  ],
+  "p1/gradi5": [
+   [
+    "misure-marta-0",
+    4.845,
+    1.245
+   ]
+  ],
+  "p1/gradi6": [
+   [
+    "misure-marta-0",
+    6.19,
+    1.095
+   ]
+  ],
+  "p1/gradi7": [
+   [
+    "misure-marta-0",
+    7.385,
+    0.925
+   ]
+  ],
+  "p1/gradi8": [
+   [
+    "misure-marta-0",
+    8.41,
+    1.135
+   ]
+  ],
+  "p1/gradi9": [
+   [
+    "misure-marta-0",
+    9.645,
+    1.145
+   ]
+  ],
+  "p1/gradi10": [
+   [
+    "misure-marta-0",
+    10.89,
+    0.905
+   ]
+  ],
+  "p1/gradi11": [
+   [
+    "misure-marta-0",
+    11.895,
+    1.045
+   ]
+  ],
+  "p1/gradi12": [
+   [
+    "misure-marta-0",
+    13.04,
+    1.325
+   ]
+  ],
+  "p1/gradi13": [
+   [
+    "misure-marta-0",
+    14.465,
+    1.015
+   ]
+  ],
+  "p1/gradi14": [
+   [
+    "misure-marta-0",
+    15.58,
+    1.105
+   ]
+  ],
+  "p1/gradi15": [
+   [
+    "misure-marta-0",
+    16.785,
+    1.035
+   ]
+  ],
+  "p1/gradi16": [
+   [
+    "misure-marta-0",
+    17.92,
+    0.985
+   ]
+  ],
+  "p1/gradi17": [
+   [
+    "misure-marta-0",
+    19.005,
+    1.215
+   ]
+  ],
+  "p1/gradi18": [
+   [
+    "misure-marta-0",
+    20.32,
+    1.045
+   ]
+  ],
+  "p1/gradi19": [
+   [
+    "misure-marta-0",
+    21.465,
+    1.105
+   ]
+  ],
+  "p1/gradi20": [
+   [
+    "misure-marta-0",
+    22.67,
+    0.995
+   ]
+  ],
+  "p1/gradi21": [
+   [
+    "misure-marta-1",
+    0.0,
+    1.015
+   ]
+  ],
+  "p1/gradi22": [
+   [
+    "misure-marta-1",
+    1.115,
+    1.045
+   ]
+  ],
+  "p1/gradi23": [
+   [
+    "misure-marta-1",
+    2.26,
+    1.065
+   ]
+  ],
+  "p1/gradi24": [
+   [
+    "misure-marta-1",
+    3.425,
+    1.175
+   ]
+  ],
+  "p1/gradi32": [
+   [
+    "misure-marta-1",
+    4.7,
+    1.525
+   ]
+  ],
+  "p1/gradi33": [
+   [
+    "misure-marta-1",
+    6.325,
+    1.545
+   ]
+  ],
+  "p1/gradi34": [
+   [
+    "misure-marta-1",
+    7.97,
+    1.725
+   ]
+  ],
+  "p1/gradi35": [
+   [
+    "misure-marta-1",
+    9.795,
+    1.705
+   ]
+  ],
+  "p1/gradi36": [
+   [
+    "misure-marta-1",
+    11.6,
+    1.655
+   ]
+  ],
+  "p1/gradi37": [
+   [
+    "misure-marta-1",
+    13.355,
+    1.595
+   ]
+  ],
+  "p1/gradi38": [
+   [
+    "misure-marta-1",
+    15.05,
+    1.535
+   ]
+  ],
+  "p1/gradi39": [
+   [
+    "misure-marta-1",
+    16.685,
+    1.615
+   ]
+  ],
+  "p1/gradi40": [
+   [
+    "misure-marta-1",
+    18.4,
+    1.475
+   ]
+  ],
+  "p1/gradi41": [
+   [
+    "misure-marta-1",
+    19.975,
+    1.625
+   ]
+  ],
+  "p1/gradi42": [
+   [
+    "misure-marta-1",
+    21.7,
+    1.695
+   ]
+  ],
+  "p1/gradi43": [
+   [
+    "misure-marta-1",
+    23.495,
+    1.625
+   ]
+  ],
+  "p1/gradi44": [
+   [
+    "misure-marta-1",
+    25.22,
+    1.915
+   ]
+  ],
+  "p1/gradi45": [
+   [
+    "misure-marta-1",
+    27.235,
+    1.815
+   ]
+  ],
+  "p1/gradi46": [
+   [
+    "misure-marta-1",
+    29.15,
+    1.665
+   ]
+  ],
+  "p1/gradi47": [
+   [
+    "misure-marta-1",
+    30.915,
+    1.765
+   ]
+  ],
+  "p1/gradi48": [
+   [
+    "misure-marta-1",
+    32.78,
+    1.625
+   ]
+  ],
+  "p1/gradi49": [
+   [
+    "misure-marta-2",
+    0.0,
+    1.685
+   ]
+  ],
+  "p1/gradi50": [
+   [
+    "misure-marta-2",
+    1.785,
+    1.525
+   ]
+  ],
+  "p1/gradi51": [
+   [
+    "misure-marta-2",
+    3.41,
+    1.565
+   ]
+  ],
+  "p1/gradi52": [
+   [
+    "misure-marta-2",
+    5.075,
+    1.665
+   ]
+  ],
+  "p1/gradi53": [
+   [
+    "misure-marta-2",
+    6.84,
+    1.645
+   ]
+  ],
+  "p1/gradi54": [
+   [
+    "misure-marta-2",
+    8.585,
+    1.825
+   ]
+  ],
+  "p1/gradi55": [
+   [
+    "misure-marta-2",
+    10.51,
+    1.725
+   ]
+  ],
+  "p1/gradi56": [
+   [
+    "misure-marta-2",
+    12.335,
+    1.695
+   ]
+  ],
+  "p1/gradi57": [
+   [
+    "misure-marta-2",
+    14.13,
+    1.855
+   ]
+  ],
+  "p1/gradi58": [
+   [
+    "misure-marta-2",
+    16.085,
+    1.635
+   ]
+  ],
+  "p1/gradi59": [
+   [
+    "misure-marta-2",
+    17.82,
+    1.665
+   ]
+  ],
+  "p1/gradi60": [
+   [
+    "misure-marta-2",
+    19.585,
+    1.545
+   ]
+  ],
+  "p1/gradi61": [
+   [
+    "misure-marta-2",
+    21.23,
+    1.705
+   ]
+  ],
+  "p1/gradi62": [
+   [
+    "misure-marta-2",
+    23.035,
+    1.685
+   ]
+  ],
+  "p1/gradi63": [
+   [
+    "misure-marta-2",
+    24.82,
+    1.675
+   ]
+  ],
+  "p1/gradi64": [
+   [
+    "misure-marta-2",
+    26.595,
+    1.935
+   ]
+  ],
+  "p1/veloce52": [
+   [
+    "misure-marta-2",
+    28.63,
+    1.645
+   ]
+  ],
+  "p1/veloce53": [
+   [
+    "misure-marta-2",
+    30.375,
+    1.165
+   ]
+  ],
+  "p1/veloce54": [
+   [
+    "misure-marta-2",
+    31.64,
+    1.225
+   ]
+  ],
+  "p1/veloce55": [
+   [
+    "misure-marta-2",
+    32.965,
+    1.275
+   ]
+  ],
+  "p1/veloce56": [
+   [
+    "misure-marta-2",
+    34.34,
+    1.165
+   ]
+  ],
+  "p1/veloce57": [
+   [
+    "misure-marta-3",
+    0.0,
+    1.315
+   ]
+  ],
+  "p1/veloce58": [
+   [
+    "misure-marta-3",
+    1.415,
+    1.105
+   ]
+  ],
+  "p1/veloce59": [
+   [
+    "misure-marta-3",
+    2.62,
+    1.165
+   ]
+  ],
+  "p1/veloce60": [
+   [
+    "misure-marta-3",
+    3.885,
+    1.505
+   ]
+  ],
+  "p1/veloce61": [
+   [
+    "misure-marta-3",
+    5.49,
+    1.155
+   ]
+  ],
+  "p1/veloce62": [
+   [
+    "misure-marta-3",
+    6.745,
+    1.235
+   ]
+  ],
+  "p1/veloce63": [
+   [
+    "misure-marta-3",
+    8.08,
+    1.285
+   ]
+  ],
+  "p1/veloce64": [
+   [
+    "misure-marta-3",
+    9.465,
+    1.375
+   ]
+  ],
+  "p1/veloce65": [
+   [
+    "misure-marta-3",
+    10.94,
+    1.285
+   ]
+  ],
+  "p1/veloce66": [
+   [
+    "misure-marta-3",
+    12.325,
+    1.865
+   ]
+  ],
+  "p1/veloce67": [
+   [
+    "misure-marta-3",
+    14.29,
+    1.315
+   ]
+  ],
+  "p1/veloce68": [
+   [
+    "misure-marta-3",
+    15.705,
+    1.235
+   ]
+  ],
+  "p1/veloce69": [
+   [
+    "misure-marta-3",
+    17.04,
+    1.305
+   ]
+  ],
+  "p1/veloce70": [
+   [
+    "misure-marta-3",
+    18.445,
+    0.985
+   ]
+  ],
+  "p1/veloce71": [
+   [
+    "misure-marta-3",
+    19.53,
+    1.175
+   ]
+  ],
+  "p1/veloce72": [
+   [
+    "misure-marta-3",
+    20.805,
+    1.715
+   ]
+  ],
+  "p1/veloce73": [
+   [
+    "misure-marta-3",
+    22.62,
+    1.285
+   ]
+  ],
+  "p1/veloce74": [
+   [
+    "misure-marta-3",
+    24.005,
+    1.365
+   ]
+  ],
+  "p1/veloce75": [
+   [
+    "misure-marta-3",
+    25.47,
+    1.275
+   ]
+  ],
+  "p1/veloce76": [
+   [
+    "misure-marta-3",
+    26.845,
+    1.805
+   ]
+  ],
+  "p1/veloce77": [
+   [
+    "misure-marta-3",
+    28.75,
+    1.385
+   ]
+  ],
+  "p1/veloce78": [
+   [
+    "misure-marta-4",
+    0.0,
+    1.195
+   ]
+  ],
+  "p1/veloce79": [
+   [
+    "misure-marta-4",
+    1.295,
+    1.745
+   ]
+  ],
+  "p1/veloce80": [
+   [
+    "misure-marta-4",
+    3.14,
+    1.465
+   ]
+  ],
+  "p1/veloce81": [
+   [
+    "misure-marta-4",
+    4.705,
+    1.085
+   ]
+  ],
+  "p1/veloce82": [
+   [
+    "misure-marta-4",
+    5.89,
+    1.185
+   ]
+  ],
+  "p1/veloce83": [
+   [
+    "misure-marta-4",
+    7.175,
+    1.245
+   ]
+  ],
+  "p1/veloce84": [
+   [
+    "misure-marta-4",
+    8.52,
+    1.275
+   ]
+  ],
+  "p1/veloce85": [
+   [
+    "misure-marta-4",
+    9.895,
+    1.255
+   ]
+  ],
+  "p1/veloce86": [
+   [
+    "misure-marta-4",
+    11.25,
+    1.195
+   ]
+  ],
+  "p1/veloce87": [
+   [
+    "misure-marta-4",
+    12.545,
+    1.735
+   ]
+  ],
+  "p1/veloce88": [
+   [
+    "misure-marta-4",
+    14.38,
+    1.115
+   ]
+  ],
+  "p1/veloce89": [
+   [
+    "misure-marta-4",
+    15.595,
+    1.375
+   ]
+  ],
+  "p1/veloce90": [
+   [
+    "misure-marta-4",
+    17.07,
+    1.025
+   ]
+  ],
+  "p1/veloce91": [
+   [
+    "misure-marta-4",
+    18.195,
+    1.045
+   ]
+  ],
+  "p1/veloce92": [
+   [
+    "misure-marta-4",
+    19.34,
+    1.155
+   ]
+  ],
+  "p1/veloce93": [
+   [
+    "misure-marta-4",
+    20.595,
+    1.165
+   ]
+  ],
+  "p1/veloce94": [
+   [
+    "misure-marta-4",
+    21.86,
+    1.345
+   ]
+  ],
+  "p1/veloce95": [
+   [
+    "misure-marta-4",
+    23.305,
+    1.345
+   ]
+  ],
+  "p1/veloce96": [
+   [
+    "misure-marta-4",
+    24.75,
+    1.265
+   ]
+  ],
+  "p1/veloce97": [
+   [
+    "misure-marta-4",
+    26.115,
+    1.275
+   ]
+  ],
+  "p1/cadute3": [
+   [
+    "misure-marta-4",
+    27.49,
+    1.125
+   ]
+  ],
+  "p1/cadute4": [
+   [
+    "misure-marta-5",
+    0.0,
+    1.315
+   ]
+  ],
+  "p1/cadute5": [
+   [
+    "misure-marta-5",
+    1.415,
+    1.195
+   ]
+  ],
+  "p1/cadute6": [
+   [
+    "misure-marta-5",
+    2.71,
+    1.165
+   ]
+  ],
+  "p1/cadute7": [
+   [
+    "misure-marta-5",
+    3.975,
+    1.175
+   ]
+  ],
+  "p1/cadute8": [
+   [
+    "misure-marta-5",
+    5.25,
+    1.275
+   ]
+  ],
+  "p1/cadute9": [
+   [
+    "misure-marta-5",
+    6.625,
+    1.255
+   ]
+  ],
+  "p1/cadute10": [
+   [
+    "misure-marta-5",
+    7.98,
+    1.205
+   ]
+  ],
+  "p1/cadute11": [
+   [
+    "misure-marta-5",
+    9.285,
+    1.325
+   ]
+  ],
+  "p1/cadute12": [
+   [
+    "misure-marta-5",
+    10.71,
+    1.315
+   ]
+  ],
+  "p1/cadute13": [
+   [
+    "misure-marta-5",
+    12.125,
+    1.425
+   ]
+  ],
+  "p1/cadute14": [
+   [
+    "misure-marta-5",
+    13.65,
+    1.695
+   ]
+  ],
+  "p1/cadute15": [
+   [
+    "misure-marta-5",
+    15.445,
+    1.335
+   ]
+  ],
+  "p1/cadute16": [
+   [
+    "misure-marta-5",
+    16.88,
+    1.925
+   ]
+  ],
+  "p1/cadute17": [
+   [
+    "misure-marta-5",
+    18.905,
+    1.365
+   ]
+  ],
+  "p1/cadute18": [
+   [
+    "misure-marta-5",
+    20.37,
+    1.405
+   ]
+  ],
+  "p1/cadute19": [
+   [
+    "misure-marta-5",
+    21.875,
+    1.505
+   ]
+  ],
+  "p1/cadute20": [
+   [
+    "misure-marta-5",
+    23.48,
+    1.285
+   ]
+  ],
+  "p1/tante": [
+   [
+    "misure-marta-5",
+    24.865,
+    1.785
+   ]
+  ],
+  "p1/aumenta": [
+   [
+    "misure-marta-commenti",
+    0.0,
+    3.475
+   ]
+  ],
+  "p1/imparato": [
+   [
+    "misure-marta-commenti",
+    3.575,
+    1.695
+   ]
+  ],
+  "p1/piano": [
+   [
+    "misure-marta-commenti",
+    5.37,
+    1.735
+   ]
+  ],
+  "p1/raccolta": [
+   [
+    "misure-marta-commenti",
+    7.205,
+    1.135
+   ]
   ]
  },
  "coppie": {
@@ -9174,6 +12156,10 @@
   ]
  },
  "sottotitoli": {
+  "sfida-M/Che gambe! Chapeau.": "Che gambe! Tanto di cappello!",
+  "sfida-M/Mi arrendo!": "Va bene, mi arrendo!",
+  "sfida-F/Che gambe! Chapeau.": "Che gambe! Tanto di cappello!",
+  "sfida-F/Mi arrendo!": "Va bene, mi arrendo!",
   "p0/Scusa, sono maestro anche in ferie. Posso?": "Anche in ferie faccio il maestro. Posso?",
   "p0/Ginocchia verso la montagna, spalle verso valle. Provaci!": "Dai, prova! Ginocchia a monte e spalle a valle.",
   "p0/Aspetta il binario. Quando lo senti, non toccare niente.": "Aspetta di sentire il binario. Ecco, ora resta così.",
@@ -9370,6 +12356,454 @@
   "p3/…Hai ragione. Sto litigando con dei guanti a muffola.": "Hai ragione. Ma guarda se devo litigare con le muffole.",
   "p3/Però… ho fatto due giri. In aria. Due!": "Però hai visto? Due giri in aria! Due!",
   "p3/Va bene, va bene. Succede. Buona neve.": "Va bene dai, capita. Buona neve!",
-  "p3/Accettata. La prossima volta passa largo.": "Scuse accettate. La prossima volta passa largo."
+  "p3/Accettata. La prossima volta passa largo.": "Scuse accettate. La prossima volta passa largo.",
+  "p4/Scusa, sono maestro anche in ferie. Posso?": "Anche in ferie faccio la maestra. Posso?",
+  "p4/Aspetta il binario. Quando lo senti, non toccare niente.": "Aspetta di sentire il binario. Ecco, ora resta così.",
+  "p4/Al… telefono? Mio figlio ci guarda i gattini.": "Col telefono? A casa lo usiamo per i video dei gatti!",
+  "p4/Bella caduta! Avevi anche preparato la musica?": "Che volo! Avevi preparato anche la musica?",
+  "p4/Nove, dai. Hai perso mezzo punto col berretto.": "Ti do nove. Mezzo punto in meno per il berretto.",
+  "p4/Io? Io cado solo da fermo. È una specialità.": "Io? Io cado solo da ferma. È una specialità.",
+  "p4/Va bene. E lascia spazio quando superi: non ha gli occhi dietro nessuno.": "Quando sorpassi lascia spazio, eh? Mica ho gli occhi dietro.",
+  "p4/Apprezzo. Chi sta sotto ha sempre la precedenza.": "Grazie. Chi sta sotto ha la precedenza, ricorda.",
+  "p4/Scusa, sei di qui? Io non sono più di nessun posto.": "Scusa, sei di qui? Io non so più nemmeno dove sono.",
+  "p4/La cartina dice che sono in un lago.": "Qui sulla cartina… sarei in mezzo a un lago.",
+  "p4/Di là? Dall’altra parte! La tenevo al contrario.": "Di là? Ah, cavolo! Avevo la cartina al contrario.",
+  "p4/Ahi. Non è rotto. Credo. Mi aiuti a tirarmi su?": "Ahia! Non è rotto, credo. Mi dai una mano?",
+  "p4/Oplà. Grazie. Tu ti fermi, gli altri mi schivavano.": "Grazie! Gli altri mi prendevano per una porta da slalom.",
+  "p4/Regola della pista: chi vede uno a terra si ferma. Sempre.": "Se vedi qualcuno a terra, ti fermi. Sempre.",
+  "p4/Certo. Vai. Io resto qui a fare la bandierina.": "Va bene, vai pure. Io resto qui a fare la bandierina.",
+  "p4/Tranquillo, c’è posto. Un metro di qua, uno di là.": "Guarda che c’è posto. Un metro qui, un metro là.",
+  "p4/Dici? …Dietro il dosso non mi vede nessuno. Hai ragione.": "Dici? Ah, dietro il dosso non mi vedono. Hai ragione.",
+  "p4/Tu! Tu sei uguale a… a uno. Uno uguale a te.": "Sai che sei uguale a… a uno? Uno uguale a te!",
+  "p4/La montagna gira. Diglielo tu di stare ferma.": "Gira la montagna! Dille un po’ di stare ferma.",
+  "p4/Alla neve! E a chi la… la… stende!": "Alla neve! E a chi la… chi la stende!",
+  "p4/Hai ragione. Scendo in cabina. La cabina non beve.": "Hai ragione. Scendo in cabina. Lei mica ha bevuto.",
+  "p4/Anche italiano, certo. Qui parliamo tutto, piano.": "Italiano? Certo! Qui parliamo un po’ di tutto.",
+  "p4/Kante vuol dire spigolo. Adesso sai già metà del tedesco.": "Kante vuol dire spigolo. E sai già mezzo tedesco!",
+  "p4/Hai gli sci belli. Vediamo se sono anche veloci?": "Belli gli sci! Vediamo se vanno anche forte?",
+  "p4/Saggio. Ho il cioccolato nelle gambe, oggi.": "Fai bene. Oggi ho il cioccolato nelle gambe.",
+  "p4/Ma tu… ti cercano i carabinieri! C’è pure la foto. Venuta male.": "Ma cercano te i carabinieri? C’è la tua foto! Venuta male, però.",
+  "p4/Io? Mai visto nessuno. Nemmeno me.": "Io? Mai visto nessuno. Neanche me.",
+  "p4/Certo. Era uno coi tuoi stessi sci.": "Certo, certo. Era uno coi tuoi stessi sci.",
+  "p4/Guarda chi c’è! Quello che si ferma!": "Ecco chi mi ha aiutato! Allora, come va?",
+  "p4/Tu. Mi hai lasciato seduto nella neve.": "Ah, tu! Mi hai lasciato lì, nella neve.",
+  "p4/Tu. Ho ancora il livido a forma di te.": "Tu! Ho ancora un livido a forma di te!",
+  "p4/Tu. Di nuovo.": "No, di nuovo tu? Non ci credo!",
+  "p4/Io ero FERMO. Fermo!": "Io ero ferma! Ferma!",
+  "p4/La pista è larga quaranta metri. Quaranta!": "Quaranta metri di pista, e mi vieni addosso?",
+  "p4/E non mi spingere! Cioè, spingo io!": "Non mi spingere! Scusa, ho perso l’equilibrio.",
+  "p4/Dillo ancora! Dillo più vicino!": "Ripetilo un po’! Dai, vieni più vicino!",
+  "p4/Lo vuoi vedere il mio skipass? È VALIDO!": "Guarda qui! Il mio abbonamento vale tutta la stagione!",
+  "p4/Scusa, dice. SCUSA. Va bene. Quasi.": "Scusa, dice. Va bene… quasi.",
+  "p4/Mh. Dillo guardandomi. Ho gli occhiali, si vede poco.": "Guardami quando lo dici! Sì, lo so, ho gli occhiali.",
+  "p4/Ti fa ridere? A ME non fa ridere!": "A te fa ridere? A me, per niente!",
+  "p4/COSA hai detto?": "Che cosa hai detto?",
+  "p4/Levati TU! Io ho pagato!": "La pista è anche mia! Fatti in là, dai!",
+  "p4/Non parla. Fantastico. Uno che non parla.": "Niente. Muto. Perfetto!",
+  "p4/Basta! Tienimi i bastoni!": "Adesso basta! Tienimi i bastoni.",
+  "p4/Ah! In piena fronte! Uno a zero!": "Presa in pieno! Uno a zero per me!",
+  "p4/…Ho la neve anche nei pensieri. Pari, va bene?": "Ho neve pure nei pensieri. Pari, va bene?",
+  "p4/Ecco. Adesso siamo pari.": "Pari! E adesso una tregua.",
+  "p4/…Hai ragione. Sto litigando con dei guanti a muffola.": "Hai ragione. Ma guarda se devo litigare con le muffole.",
+  "p4/Però… ho fatto due giri. In aria. Due!": "Però hai visto? Due giri in aria! Due!",
+  "p4/Va bene, va bene. Succede. Buona neve.": "Va bene dai, capita. Buona neve!",
+  "p4/Accettata. La prossima volta passa largo.": "Scuse accettate. La prossima volta passa largo.",
+  "p5/Scusa, sono maestro anche in ferie. Posso?": "Anche in ferie faccio il maestro. Posso?",
+  "p5/Aspetta il binario. Quando lo senti, non toccare niente.": "Aspetta di sentire il binario. Ecco, ora resta così.",
+  "p5/Al… telefono? Mio figlio ci guarda i gattini.": "Col telefono? Mio figlio ci guarda i gattini!",
+  "p5/Si vede. Hai due binari al posto degli sci.": "Si vede, lasci due binari perfetti!",
+  "p5/Bella caduta! Avevi anche preparato la musica?": "Che volo! Avevi preparato anche la musica?",
+  "p5/Nove, dai. Hai perso mezzo punto col berretto.": "Ti do nove. Mezzo punto in meno per il berretto.",
+  "p5/Va bene. E lascia spazio quando superi: non ha gli occhi dietro nessuno.": "Quando sorpassi lascia spazio, eh? Mica ho gli occhi dietro.",
+  "p5/Apprezzo. Chi sta sotto ha sempre la precedenza.": "Grazie. Chi sta sotto ha la precedenza, ricorda.",
+  "p5/Scusa, sei di qui? Io non sono più di nessun posto.": "Scusa, sei di qui? Io non so più nemmeno dove sono.",
+  "p5/La cartina dice che sono in un lago.": "Qui sulla cartina… sarei in mezzo a un lago.",
+  "p5/Di là? Dall’altra parte! La tenevo al contrario.": "Di là? Ah, cavolo! Avevo la cartina al contrario.",
+  "p5/Ahi. Non è rotto. Credo. Mi aiuti a tirarmi su?": "Ahia, il ginocchio! Mi aiuti un attimo?",
+  "p5/Oplà. Grazie. Tu ti fermi, gli altri mi schivavano.": "Grazie, mi passavano tutti a due dita dal naso!",
+  "p5/Regola della pista: chi vede uno a terra si ferma. Sempre.": "Se vedi qualcuno a terra, ti fermi. Sempre.",
+  "p5/Certo. Vai. Io resto qui a fare la bandierina.": "Va bene, vai pure. Io resto qui a fare la bandierina.",
+  "p5/Tranquillo, c’è posto. Un metro di qua, uno di là.": "Spazio ce n’è! Guarda, un metro qui e uno là.",
+  "p5/Dici? …Dietro il dosso non mi vede nessuno. Hai ragione.": "Dici? Ah, dietro il dosso non mi vedono. Hai ragione.",
+  "p5/Tu! Tu sei uguale a… a uno. Uno uguale a te.": "Sai che sei uguale a… a uno? Uno uguale a te!",
+  "p5/La montagna gira. Diglielo tu di stare ferma.": "Gira la montagna! Dille un po’ di stare ferma.",
+  "p5/Alla neve! E a chi la… la… stende!": "Alla neve! E a chi la… chi la stende!",
+  "p5/Hai ragione. Scendo in cabina. La cabina non beve.": "Hai ragione. Scendo in cabina. Lei mica ha bevuto.",
+  "p5/Anche italiano, certo. Qui parliamo tutto, piano.": "Italiano? Certo! Qui parliamo un po’ di tutto.",
+  "p5/Kante vuol dire spigolo. Adesso sai già metà del tedesco.": "Kante vuol dire spigolo. E sai già mezzo tedesco!",
+  "p5/Hai gli sci belli. Vediamo se sono anche veloci?": "Belli gli sci! Vediamo se vanno anche forte?",
+  "p5/Saggio. Ho il cioccolato nelle gambe, oggi.": "Fai bene. Oggi ho il cioccolato nelle gambe.",
+  "p5/Ma tu… ti cercano i carabinieri! C’è pure la foto. Venuta male.": "Ma cercano te i carabinieri? C’è la tua foto! Venuta male, però.",
+  "p5/Io? Mai visto nessuno. Nemmeno me.": "Io? Mai visto nessuno. Neanche me.",
+  "p5/Certo. Era uno coi tuoi stessi sci.": "Certo, certo. Era uno coi tuoi stessi sci.",
+  "p5/Guarda chi c’è! Quello che si ferma!": "Guarda chi si rivede! Ti devo ancora un caffè.",
+  "p5/Tu. Mi hai lasciato seduto nella neve.": "Ah, tu! Mi hai lasciato lì, nella neve.",
+  "p5/Tu. Ho ancora il livido a forma di te.": "Tu! Ho ancora un livido a forma di te!",
+  "p5/Tu. Di nuovo.": "Ah, di nuovo tu.",
+  "p5/Io ero FERMO. Fermo!": "Io ero fermo! Fermo!",
+  "p5/La pista è larga quaranta metri. Quaranta!": "Quaranta metri di pista, e mi vieni addosso?",
+  "p5/E non mi spingere! Cioè, spingo io!": "Non mi spingere! Aspetta, è colpa mia.",
+  "p5/Dillo ancora! Dillo più vicino!": "Ripetilo un po’! Dai, vieni più vicino!",
+  "p5/Lo vuoi vedere il mio skipass? È VALIDO!": "Guarda, ho il giornaliero! È valido fino alle quattro!",
+  "p5/Scusa, dice. SCUSA. Va bene. Quasi.": "Scusa, dice. Va bene… quasi.",
+  "p5/Mh. Dillo guardandomi. Ho gli occhiali, si vede poco.": "Guardami quando lo dici! Sì, lo so, ho gli occhiali.",
+  "p5/Ti fa ridere? A ME non fa ridere!": "A te fa ridere? A me, per niente!",
+  "p5/COSA hai detto?": "Che cosa hai detto?",
+  "p5/Levati TU! Io ho pagato!": "Largo! Ho pagato anch’io, sai?",
+  "p5/Non parla. Fantastico. Uno che non parla.": "Niente. Muto. Perfetto!",
+  "p5/Basta! Tienimi i bastoni!": "Adesso basta! Tienimi i bastoni.",
+  "p5/Ah! In piena fronte! Uno a zero!": "Centrato! Uno a zero, dai!",
+  "p5/…Ho la neve anche nei pensieri. Pari, va bene?": "Ho neve pure nei pensieri. Pari, va bene?",
+  "p5/…Hai ragione. Sto litigando con dei guanti a muffola.": "Hai ragione. Ma guarda se devo litigare con le muffole.",
+  "p5/Però… ho fatto due giri. In aria. Due!": "Però hai visto? Due giri in aria! Due!",
+  "p5/Va bene, va bene. Succede. Buona neve.": "Va bene dai, capita. Buona neve!",
+  "p5/Accettata. La prossima volta passa largo.": "Scuse accettate. La prossima volta passa largo.",
+  "p0/Con me? Volentieri!": "Sfidi me? Volentieri!",
+  "p0/Ci sto! Via!": "Ci sto, dai! Partiamo!",
+  "p0/Di nuovo? Va bene!": "La rivincita? E sia!",
+  "p0/Che gambe! Chapeau.": "Che gambe! Tanto di cappello!",
+  "p0/Mi arrendo!": "Va bene, mi arrendo!",
+  "p2/Con me? Volentieri!": "Io e te? Quando vuoi!",
+  "p2/Non male, per un turista!": "Per essere in vacanza, vai forte!",
+  "p2/Che gambe! Chapeau.": "Che gambe! Questa te la sei meritata.",
+  "p2/Mi arrendo!": "Va bene, mi arrendo!",
+  "p3/Con me? Volentieri!": "Una sfida? Perché no!",
+  "p3/Ancora tu! Stavolta vinco!": "Ancora tu? Stavolta ti batto!",
+  "p3/Offri tu il tè!": "Il tè lo paghi tu, però!",
+  "p3/Che gambe! Chapeau.": "Che gambe! Tanto di cappello!",
+  "p3/Mi arrendo!": "Va bene, mi arrendo!",
+  "p4/Con me? Volentieri!": "Vuoi sfidarmi? Ci sto!",
+  "p4/Ci sto! Via!": "Volentieri! Partiamo!",
+  "p4/Offri tu il tè!": "Stavolta il tè lo offri tu!",
+  "p4/Che gambe! Chapeau.": "Che gambe! Tanto di cappello!",
+  "p4/Mi arrendo!": "Va bene, mi arrendo!",
+  "p0/gradi0": "Sei a zero gradi.",
+  "p0/gradi1": "Un grado.",
+  "p0/gradi2": "Due gradi.",
+  "p0/gradi3": "Sei a tre gradi.",
+  "p0/gradi4": "Quattro gradi.",
+  "p0/gradi5": "Sei a cinque gradi.",
+  "p0/gradi6": "Sei a sei gradi.",
+  "p0/gradi7": "Sette gradi.",
+  "p0/gradi8": "Otto gradi.",
+  "p0/gradi9": "Nove gradi.",
+  "p0/gradi10": "Sei a dieci gradi.",
+  "p0/gradi11": "Undici gradi.",
+  "p0/gradi12": "Sei a dodici gradi.",
+  "p0/gradi13": "Tredici gradi.",
+  "p0/gradi14": "Quattordici gradi.",
+  "p0/gradi15": "Quindici gradi.",
+  "p0/gradi16": "Sedici gradi.",
+  "p0/gradi17": "Diciassette gradi.",
+  "p0/gradi18": "Diciotto gradi.",
+  "p0/gradi19": "Diciannove gradi.",
+  "p0/gradi20": "Venti gradi.",
+  "p0/gradi21": "Ventuno gradi.",
+  "p0/gradi22": "Ventidue gradi.",
+  "p0/gradi23": "Ventitré gradi.",
+  "p0/gradi24": "Ventiquattro gradi.",
+  "p0/gradi32": "Trentadue gradi di lamina!",
+  "p0/gradi33": "Trentatré gradi di lamina!",
+  "p0/gradi34": "Hai fatto trentaquattro gradi di lamina!",
+  "p0/gradi35": "Trentacinque gradi di lamina!",
+  "p0/gradi36": "Trentasei gradi di lamina!",
+  "p0/gradi37": "Trentasette gradi di lamina!",
+  "p0/gradi38": "Trentotto gradi di lamina!",
+  "p0/gradi39": "Trentanove gradi di lamina!",
+  "p0/gradi40": "Quaranta gradi di lamina!",
+  "p0/gradi41": "Quarantuno gradi di lamina!",
+  "p0/gradi42": "Quarantadue gradi di lamina!",
+  "p0/gradi43": "Quarantatré gradi di lamina!",
+  "p0/gradi44": "Quarantaquattro gradi di lamina!",
+  "p0/gradi45": "Quarantacinque gradi di lamina!",
+  "p0/gradi46": "Quarantasei gradi di lamina!",
+  "p0/gradi47": "Quarantasette gradi di lamina!",
+  "p0/gradi48": "Quarantotto gradi di lamina!",
+  "p0/gradi49": "Quarantanove gradi di lamina!",
+  "p0/gradi50": "Cinquanta gradi di lamina!",
+  "p0/gradi51": "Cinquantuno gradi di lamina!",
+  "p0/gradi52": "Cinquantadue gradi di lamina!",
+  "p0/gradi53": "Cinquantatré gradi di lamina!",
+  "p0/gradi54": "Cinquantaquattro gradi di lamina!",
+  "p0/gradi55": "Cinquantacinque gradi di lamina!",
+  "p0/gradi56": "Cinquantasei gradi di lamina!",
+  "p0/gradi57": "Cinquantasette gradi di lamina!",
+  "p0/gradi58": "Cinquantotto gradi di lamina!",
+  "p0/gradi59": "Cinquantanove gradi di lamina!",
+  "p0/gradi60": "Sessanta gradi di lamina!",
+  "p0/gradi61": "Sessantuno gradi di lamina!",
+  "p0/gradi62": "Sessantadue gradi di lamina!",
+  "p0/gradi63": "Sessantatré gradi di lamina!",
+  "p0/gradi64": "Sessantaquattro gradi di lamina!",
+  "p0/veloce52": "Cinquantadue all’ora!",
+  "p0/veloce53": "Cinquantatré all’ora!",
+  "p0/veloce54": "Cinquantaquattro all’ora!",
+  "p0/veloce55": "Cinquantacinque all’ora!",
+  "p0/veloce56": "Cinquantasei all’ora!",
+  "p0/veloce57": "Cinquantasette all’ora!",
+  "p0/veloce58": "Facevi i cinquantotto all’ora!",
+  "p0/veloce59": "Cinquantanove all’ora!",
+  "p0/veloce60": "Sessanta all’ora!",
+  "p0/veloce61": "Sessantuno all’ora!",
+  "p0/veloce62": "Sessantadue all’ora!",
+  "p0/veloce63": "Sessantatré all’ora!",
+  "p0/veloce64": "Sessantaquattro all’ora!",
+  "p0/veloce65": "Sessantacinque all’ora!",
+  "p0/veloce66": "Sessantasei all’ora!",
+  "p0/veloce67": "Sessantasette all’ora!",
+  "p0/veloce68": "Sessantotto all’ora!",
+  "p0/veloce69": "Sessantanove all’ora!",
+  "p0/veloce70": "Settanta all’ora!",
+  "p0/veloce71": "Settantuno all’ora!",
+  "p0/veloce72": "Settantadue all’ora!",
+  "p0/veloce73": "Settantatré all’ora!",
+  "p0/veloce74": "Settantaquattro all’ora!",
+  "p0/veloce75": "Settantacinque all’ora!",
+  "p0/veloce76": "Settantasei all’ora!",
+  "p0/veloce77": "Settantasette all’ora!",
+  "p0/veloce78": "Settantotto all’ora!",
+  "p0/veloce79": "Settantanove all’ora!",
+  "p0/veloce80": "Ottanta all’ora!",
+  "p0/veloce81": "Ottantuno all’ora!",
+  "p0/veloce82": "Ottantadue all’ora!",
+  "p0/veloce83": "Ottantatré all’ora!",
+  "p0/veloce84": "Ottantaquattro all’ora!",
+  "p0/veloce85": "Ottantacinque all’ora!",
+  "p0/veloce86": "Ottantasei all’ora!",
+  "p0/veloce87": "Ottantasette all’ora!",
+  "p0/veloce88": "Ottantotto all’ora!",
+  "p0/veloce89": "Ottantanove all’ora!",
+  "p0/veloce90": "Novanta all’ora!",
+  "p0/veloce91": "Novantuno all’ora!",
+  "p0/veloce92": "Novantadue all’ora!",
+  "p0/veloce93": "Novantatré all’ora!",
+  "p0/veloce94": "Novantaquattro all’ora!",
+  "p0/veloce95": "Novantacinque all’ora!",
+  "p0/veloce96": "Novantasei all’ora!",
+  "p0/veloce97": "Novantasette all’ora!",
+  "p0/cadute3": "Tre cadute, oggi!",
+  "p0/cadute4": "Quattro cadute, oggi!",
+  "p0/cadute5": "Cinque cadute, oggi!",
+  "p0/cadute6": "Già sei cadute in un giorno!",
+  "p0/cadute7": "Sette cadute, oggi!",
+  "p0/cadute8": "Otto cadute, oggi!",
+  "p0/cadute9": "Nove cadute, oggi!",
+  "p0/cadute10": "Dieci cadute, oggi!",
+  "p0/cadute11": "Undici cadute, oggi!",
+  "p0/cadute12": "Dodici cadute, oggi!",
+  "p0/cadute13": "Tredici cadute, oggi!",
+  "p0/cadute14": "Quattordici cadute, oggi!",
+  "p0/cadute15": "Quindici cadute, oggi!",
+  "p0/cadute16": "Sedici cadute, oggi!",
+  "p0/cadute17": "Diciassette cadute, oggi!",
+  "p0/cadute18": "Diciotto cadute, oggi!",
+  "p0/cadute19": "Diciannove cadute, oggi!",
+  "p0/cadute20": "Venti cadute, oggi!",
+  "p0/tante": "Più di venti cadute in un giorno!",
+  "p0/aumenta": "Prova con dieci in più. Vedrai che fanno tutto gli sci.",
+  "p0/imparato": "Dove hai imparato a sciare così?",
+  "p0/piano": "Qui c’è gente che sta imparando!",
+  "p0/raccolta": "Fai la collezione?",
+  "p1/gradi0": "Zero gradi.",
+  "p1/gradi1": "Un grado.",
+  "p1/gradi2": "Sei a due gradi.",
+  "p1/gradi3": "Tre gradi.",
+  "p1/gradi4": "Quattro gradi.",
+  "p1/gradi5": "Sei a cinque gradi.",
+  "p1/gradi6": "Sei a sei gradi.",
+  "p1/gradi7": "Sette gradi.",
+  "p1/gradi8": "Sei a otto gradi.",
+  "p1/gradi9": "Sei a nove gradi.",
+  "p1/gradi10": "Dieci gradi.",
+  "p1/gradi11": "Undici gradi.",
+  "p1/gradi12": "Sei a dodici gradi.",
+  "p1/gradi13": "Tredici gradi.",
+  "p1/gradi14": "Quattordici gradi.",
+  "p1/gradi15": "Quindici gradi.",
+  "p1/gradi16": "Sedici gradi.",
+  "p1/gradi17": "Diciassette gradi.",
+  "p1/gradi18": "Diciotto gradi.",
+  "p1/gradi19": "Diciannove gradi.",
+  "p1/gradi20": "Venti gradi.",
+  "p1/gradi21": "Ventuno gradi.",
+  "p1/gradi22": "Ventidue gradi.",
+  "p1/gradi23": "Ventitré gradi.",
+  "p1/gradi24": "Ventiquattro gradi.",
+  "p1/gradi32": "Trentadue gradi di lamina!",
+  "p1/gradi33": "Trentatré gradi di lamina!",
+  "p1/gradi34": "Trentaquattro gradi di lamina!",
+  "p1/gradi35": "Trentacinque gradi di lamina!",
+  "p1/gradi36": "Trentasei gradi di lamina!",
+  "p1/gradi37": "Trentasette gradi di lamina!",
+  "p1/gradi38": "Trentotto gradi di lamina!",
+  "p1/gradi39": "Trentanove gradi di lamina!",
+  "p1/gradi40": "Quaranta gradi di lamina!",
+  "p1/gradi41": "Quarantuno gradi di lamina!",
+  "p1/gradi42": "Quarantadue gradi di lamina!",
+  "p1/gradi43": "Quarantatré gradi di lamina!",
+  "p1/gradi44": "Quarantaquattro gradi di lamina!",
+  "p1/gradi45": "Quarantacinque gradi di lamina!",
+  "p1/gradi46": "Quarantasei gradi di lamina!",
+  "p1/gradi47": "Quarantasette gradi di lamina!",
+  "p1/gradi48": "Quarantotto gradi di lamina!",
+  "p1/gradi49": "Quarantanove gradi di lamina!",
+  "p1/gradi50": "Cinquanta gradi di lamina!",
+  "p1/gradi51": "Cinquantuno gradi di lamina!",
+  "p1/gradi52": "Cinquantadue gradi di lamina!",
+  "p1/gradi53": "Cinquantatré gradi di lamina!",
+  "p1/gradi54": "Cinquantaquattro gradi di lamina!",
+  "p1/gradi55": "Cinquantacinque gradi di lamina!",
+  "p1/gradi56": "Cinquantasei gradi di lamina!",
+  "p1/gradi57": "Cinquantasette gradi di lamina!",
+  "p1/gradi58": "Cinquantotto gradi di lamina!",
+  "p1/gradi59": "Cinquantanove gradi di lamina!",
+  "p1/gradi60": "Sessanta gradi di lamina!",
+  "p1/gradi61": "Sessantuno gradi di lamina!",
+  "p1/gradi62": "Sessantadue gradi di lamina!",
+  "p1/gradi63": "Sessantatré gradi di lamina!",
+  "p1/gradi64": "Sessantaquattro gradi di lamina!",
+  "p1/veloce52": "Facevi i cinquantadue all’ora!",
+  "p1/veloce53": "Cinquantatré all’ora!",
+  "p1/veloce54": "Cinquantaquattro all’ora!",
+  "p1/veloce55": "Cinquantacinque all’ora!",
+  "p1/veloce56": "Cinquantasei all’ora!",
+  "p1/veloce57": "Cinquantasette all’ora!",
+  "p1/veloce58": "Cinquantotto all’ora!",
+  "p1/veloce59": "Cinquantanove all’ora!",
+  "p1/veloce60": "Facevi i sessanta all’ora!",
+  "p1/veloce61": "Sessantuno all’ora!",
+  "p1/veloce62": "Sessantadue all’ora!",
+  "p1/veloce63": "Sessantatré all’ora!",
+  "p1/veloce64": "Sessantaquattro all’ora!",
+  "p1/veloce65": "Sessantacinque all’ora!",
+  "p1/veloce66": "Facevi i sessantasei all’ora!",
+  "p1/veloce67": "Sessantasette all’ora!",
+  "p1/veloce68": "Sessantotto all’ora!",
+  "p1/veloce69": "Sessantanove all’ora!",
+  "p1/veloce70": "Settanta all’ora!",
+  "p1/veloce71": "Settantuno all’ora!",
+  "p1/veloce72": "Facevi i settantadue all’ora!",
+  "p1/veloce73": "Settantatré all’ora!",
+  "p1/veloce74": "Settantaquattro all’ora!",
+  "p1/veloce75": "Settantacinque all’ora!",
+  "p1/veloce76": "Facevi i settantasei all’ora!",
+  "p1/veloce77": "Settantasette all’ora!",
+  "p1/veloce78": "Settantotto all’ora!",
+  "p1/veloce79": "Facevi i settantanove all’ora!",
+  "p1/veloce80": "Facevi i ottanta all’ora!",
+  "p1/veloce81": "Ottantuno all’ora!",
+  "p1/veloce82": "Ottantadue all’ora!",
+  "p1/veloce83": "Ottantatré all’ora!",
+  "p1/veloce84": "Ottantaquattro all’ora!",
+  "p1/veloce85": "Ottantacinque all’ora!",
+  "p1/veloce86": "Ottantasei all’ora!",
+  "p1/veloce87": "Facevi i ottantasette all’ora!",
+  "p1/veloce88": "Ottantotto all’ora!",
+  "p1/veloce89": "Ottantanove all’ora!",
+  "p1/veloce90": "Novanta all’ora!",
+  "p1/veloce91": "Novantuno all’ora!",
+  "p1/veloce92": "Novantadue all’ora!",
+  "p1/veloce93": "Novantatré all’ora!",
+  "p1/veloce94": "Novantaquattro all’ora!",
+  "p1/veloce95": "Novantacinque all’ora!",
+  "p1/veloce96": "Novantasei all’ora!",
+  "p1/veloce97": "Novantasette all’ora!",
+  "p1/cadute3": "Tre cadute, oggi!",
+  "p1/cadute4": "Quattro cadute, oggi!",
+  "p1/cadute5": "Cinque cadute, oggi!",
+  "p1/cadute6": "Sei cadute, oggi!",
+  "p1/cadute7": "Sette cadute, oggi!",
+  "p1/cadute8": "Otto cadute, oggi!",
+  "p1/cadute9": "Nove cadute, oggi!",
+  "p1/cadute10": "Dieci cadute, oggi!",
+  "p1/cadute11": "Undici cadute, oggi!",
+  "p1/cadute12": "Dodici cadute, oggi!",
+  "p1/cadute13": "Tredici cadute, oggi!",
+  "p1/cadute14": "Quattordici cadute, oggi!",
+  "p1/cadute15": "Quindici cadute, oggi!",
+  "p1/cadute16": "Già sedici cadute in un giorno!",
+  "p1/cadute17": "Diciassette cadute, oggi!",
+  "p1/cadute18": "Diciotto cadute, oggi!",
+  "p1/cadute19": "Diciannove cadute, oggi!",
+  "p1/cadute20": "Venti cadute, oggi!",
+  "p1/tante": "Più di venti cadute in un giorno!",
+  "p1/aumenta": "Prova con dieci in più. Vedrai che fanno tutto gli sci.",
+  "p1/imparato": "Dove hai imparato a sciare così?",
+  "p1/piano": "Qui c’è gente che sta imparando!",
+  "p1/raccolta": "Fai la collezione?"
+ },
+ "aperture": {
+  "p0/consiglio": "incontri-luca-0",
+  "p0/sfotto": "incontri-luca-0",
+  "p0/smarrito": "incontri-luca-1",
+  "p0/ferito": "incontri-luca-1",
+  "p0/tavola": "incontri-luca-2",
+  "p0/ubriaco": "incontri-luca-2",
+  "p0/tedesco": "incontri-luca-2",
+  "p0/sfida": "incontri-luca-3",
+  "p0/ricercato": "incontri-luca-3",
+  "p0/amico": "incontri-luca-3",
+  "p0/rancore": "incontri-luca-4",
+  "p0/lite": "incontri-luca-4",
+  "p1/consiglio": "incontri-marta-0",
+  "p1/sfotto": "incontri-marta-0",
+  "p1/smarrito": "incontri-marta-1",
+  "p1/ferito": "incontri-marta-1",
+  "p1/tavola": "incontri-marta-2",
+  "p1/ubriaco": "incontri-marta-2",
+  "p1/tedesco": "incontri-marta-2",
+  "p1/sfida": "incontri-marta-3",
+  "p1/ricercato": "incontri-marta-3",
+  "p1/amico": "incontri-marta-3",
+  "p1/rancore": "incontri-marta-4",
+  "p1/lite": "incontri-marta-4",
+  "p2/consiglio": "incontri-samuel-0",
+  "p2/sfotto": "incontri-samuel-0",
+  "p2/smarrito": "incontri-samuel-1",
+  "p2/ferito": "incontri-samuel-1",
+  "p2/tavola": "incontri-samuel-2",
+  "p2/ubriaco": "incontri-samuel-2",
+  "p2/tedesco": "incontri-samuel-2",
+  "p2/sfida": "incontri-samuel-3",
+  "p2/ricercato": "incontri-samuel-3",
+  "p2/amico": "incontri-samuel-3",
+  "p2/rancore": "incontri-samuel-4",
+  "p2/lite": "incontri-samuel-4",
+  "p3/consiglio": "incontri-otto-0",
+  "p3/sfotto": "incontri-otto-0",
+  "p3/smarrito": "incontri-otto-1",
+  "p3/ferito": "incontri-otto-1",
+  "p3/tavola": "incontri-otto-2",
+  "p3/ubriaco": "incontri-otto-2",
+  "p3/tedesco": "incontri-otto-2",
+  "p3/sfida": "incontri-otto-3",
+  "p3/ricercato": "incontri-otto-3",
+  "p3/amico": "incontri-otto-3",
+  "p3/rancore": "incontri-otto-4",
+  "p3/lite": "incontri-otto-4",
+  "p4/consiglio": "incontri-nives-0",
+  "p4/sfotto": "incontri-nives-0",
+  "p4/smarrito": "incontri-nives-1",
+  "p4/ferito": "incontri-nives-1",
+  "p4/tavola": "incontri-nives-2",
+  "p4/ubriaco": "incontri-nives-2",
+  "p4/tedesco": "incontri-nives-2",
+  "p4/sfida": "incontri-nives-3",
+  "p4/ricercato": "incontri-nives-3",
+  "p4/amico": "incontri-nives-3",
+  "p4/rancore": "incontri-nives-4",
+  "p4/lite": "incontri-nives-4",
+  "p5/consiglio": "incontri-jonas-0",
+  "p5/sfotto": "incontri-jonas-0",
+  "p5/smarrito": "incontri-jonas-1",
+  "p5/ferito": "incontri-jonas-1",
+  "p5/tavola": "incontri-jonas-2",
+  "p5/ubriaco": "incontri-jonas-2",
+  "p5/tedesco": "incontri-jonas-2",
+  "p5/sfida": "incontri-jonas-3",
+  "p5/ricercato": "incontri-jonas-3",
+  "p5/amico": "incontri-jonas-3",
+  "p5/rancore": "incontri-jonas-4",
+  "p5/lite": "incontri-jonas-4"
  }
 }
