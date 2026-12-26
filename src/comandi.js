@@ -38,6 +38,32 @@ export function misura(L, d, { t = 0, carica = 0, trick = null, usa = false } = 
   return m
 }
 
+/**
+ * Il corpo di chi scia con le levette. Il comando parte nello stesso fotogramma, ma una persona ha peso: le gambe arrivano in mezzo decimo,
+ * il busto e le braccia dopo, la testa prima di tutti; fra una curva e l'altra ci si alza e poi si riaffonda. Così non sembra un automa.
+ */
+export class Scioltezza {
+  constructor() { this.azzera() }
+  azzera() { this.x = this.y = this.busto = this.vb = this.testa = this.peso = this.avanti = 0; this.t = Math.random() * 60 }
+  /** La levetta come la sentono le gambe: subito metà strada, poi si posa. */
+  leva(L, d, dt) {
+    const T = d?.attrezzo === 'tavola', v = d?.v ?? 0, tau = (T ? 0.062 : 0.045) + Math.min(0.03, v * 0.0012), k = 1 - Math.exp(-dt / tau); if (!d) { this.azzera(); return L }
+    this.x += (L.x - this.x) * k; this.y += (L.y - this.y) * (1 - Math.exp(-dt / 0.055)); if (Math.abs(L.x - this.x) < 0.002) this.x = L.x; if (Math.abs(L.y - this.y) < 0.002) this.y = L.y
+    return { x: this.x, y: this.y }
+  }
+  passo(m, L, d, dt) {
+    if (!d || d.aria || d.caduta) return m
+    const T = d.attrezzo === 'tavola', x = this.x, v = Math.min(1, d.v / 14); this.t += dt * (0.8 + v)
+    for (let n = Math.ceil(dt / 0.02), h = dt / n; n--;) { this.vb += ((x - this.busto) * 160 - this.vb * 19.5) * h; this.busto += this.vb * h } // una molla: arriva dopo e appena oltre
+    this.testa += (L.x - this.testa) * (1 - Math.exp(-dt / 0.07)); const cambio = limita(Math.abs(x - this.busto) * 1.5, 0, 1); this.peso += (cambio - this.peso) * (1 - Math.exp(-dt / 0.08)); this.avanti += (L.y - this.avanti) * (1 - Math.exp(-dt / 0.14))
+    const t = this.t, onda = Math.sin(t * 2.1) * 0.6 + Math.sin(t * 3.7 + 1) * 0.4, trema = (Math.sin(t * 23) + Math.sin(t * 31 + 2)) * v * v, q = Math.sign(x) || 0
+    const piega = limita((m.piegaS + m.piegaD) / 2 - 15 * this.peso + 1.3 * onda + 0.8 * trema, 0, 104), apre = T ? 0 : 5 * Math.abs(x) * q // in curva la gamba di fuori è più lunga di quella di dentro
+    m.piegaS = limita(piega + (q < 0 ? Math.abs(apre) : -Math.abs(apre) * 0.6), 0, 104); m.piegaD = limita(piega + (q > 0 ? Math.abs(apre) : -Math.abs(apre) * 0.6), 0, 104)
+    m.busto = -4 * this.busto; m.bustoAvanti += 5 * this.peso + 0.9 * onda; if (!T) m.giroSpalle = -11 * this.busto + 1.2 * onda; m.testaGiro = (m.testaGiro ?? 0) + 15 * this.testa
+    return m
+  }
+}
+
 // ───────── Chi li manda
 const PAD = { salto: 0, usa: 1, zaino: 2, parla: 3, trick: 5, trick2: 4, mira: 6, spara: 7, mappa: 8, pausa: 9, dietro: 11, su: 12, giu: 13, no: 14, si: 15 }
 const TASTI = { Space: 'salto', KeyE: 'usa', KeyQ: 'parla', Tab: 'zaino', KeyI: 'zaino', ShiftLeft: 'trick', ShiftRight: 'trick', KeyM: 'mappa', Escape: 'pausa', KeyP: 'pausa', KeyC: 'dietro', KeyY: 'si', KeyN: 'no', KeyR: 'rifai' }
@@ -55,7 +81,7 @@ export class Comandi {
   constructor({ dove, che, stato }) {
     this.che = che; this.stato = stato; this.camera = new CameraLibera(); this.acceso = false; this.tipo = matchMedia('(pointer: coarse)').matches ? 'tocco' : 'tasti'
     this.giu = new Set(); this.prima = new Set(); this.premuti = new Set(); this.lasciati = new Set(); this.tasti = new Set(); this.dita = new Set()
-    this.L = { x: 0, y: 0 }; this.C = { x: 0, y: 0 }; this.T = { x: 0, y: 0 }; this.tocco = { x: 0, y: 0, si: false }; this.dito = null; this.sguardo = [0, 0]; this.presaDito = null; this.k = [0, 0]; this.carica = 0; this.mira = false; this.vola = 0
+    this.L = { x: 0, y: 0 }; this.C = { x: 0, y: 0 }; this.T = { x: 0, y: 0 }; this.tocco = { x: 0, y: 0, si: false }; this.dito = null; this.sguardo = [0, 0]; this.presaDito = null; this.k = [0, 0]; this.carica = 0; this.mira = false; this.vola = 0; this.scioltezza = new Scioltezza()
     this.disegna(dove); this.ascolta(); this.segna()
   }
 
@@ -121,7 +147,7 @@ export class Comandi {
   segno(k) { return this.tipo === 'tocco' ? `<kbd class="segno">${ico({ salto: 'salto', trick: 'stella', usa: 'mano', rifai: 'gara' }[k] ?? k)}</kbd>` : `<kbd class="segno ${this.tipo} s-${k}">${SEGNI[this.tipo][k] ?? ''}</kbd>` }
   pad() { for (const p of navigator.getGamepads?.() ?? []) if (p?.connected && p.buttons.length > 9) return p; return null }
 
-  accendi(si) { this.acceso = si; document.body.classList.toggle('leva', si); this.molla(); this.giu.clear(); this.prima.clear(); this.colpo.clear(); this.carica = 0; this.camera.azzera(); if (this.mira) this.mandaMira(false); if (!si && document.pointerLockElement) document.exitPointerLock?.() }
+  accendi(si) { this.acceso = si; document.body.classList.toggle('leva', si); this.molla(); this.giu.clear(); this.prima.clear(); this.colpo.clear(); this.carica = 0; this.camera.azzera(); this.scioltezza.azzera(); if (this.mira) this.mandaMira(false); if (!si && document.pointerLockElement) document.exitPointerLock?.() }
   get gioca() { return this.acceso && this.stato() === 'gioca' }
 
   /** Una volta per fotogramma, in ogni schermata. */
@@ -171,7 +197,7 @@ export class Comandi {
       if (l) { if (this.lato && l !== this.lato && this.latoT > 0.45) { this.che('curva', this.sporco / this.latoT < 0.35); this.latoT = this.sporco = 0 } else if (l !== this.lato) this.latoT = this.sporco = 0; this.lato = l; this.latoT = (this.latoT ?? 0) + dt; this.sporco = (this.sporco ?? 0) + dt * (d.sbando ?? 0) }
     }
     const L = this.sinistraPresa && d?.aria ? { x: 0, y: 0 } : this.L
-    const m = misura(L, d, { t: performance.now(), carica: this.carica, trick: this.T, usa: this.premuti.has('usa') }); m.guarda = this.guardato; this.camera.passo(dt, d ? d.v : 2, this.mira); return m
+    const m = this.scioltezza.passo(misura(this.scioltezza.leva(L, d, dt), d, { t: performance.now(), carica: this.carica, trick: this.T, usa: this.premuti.has('usa') }), L, d, dt); m.guarda = this.guardato; this.camera.passo(dt, d ? d.v : 2, this.mira); return m
   }
   /** Sci ai piedi, quasi fermi o piano sul piatto: il tasto del salto diventa la racchettata. */
   piano(d) {
