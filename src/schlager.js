@@ -1,5 +1,5 @@
-import { canaleMusica } from './incisioni.js'
-// La musica dei rifugi, suonata al volo con WebAudio: cassa dritta, tuba in «um-pa», fisarmonica e il coro che fa «hey!».
+import { canaleMusica, formati } from './incisioni.js'
+// La musica dei rifugi, incisa con WebAudio: cassa dritta, tuba in «um-pa», fisarmonica e il coro che fa «hey!».
 // Il motivo è nostro (sedici battute in fa maggiore): nessun file e nessuna canzone esistente.
 export const BPM = 132
 const SEDICESIMO = 60 / BPM / 4
@@ -51,11 +51,26 @@ const dischi = new Map()
 export function incidi(i = 0) {
   if (!dischi.has(i)) {
     if (dischi.size >= 2) dischi.delete(dischi.keys().next().value)
-    dischi.set(i, registra(i))
+    dischi.set(i, apriDisco(i))
   }
   return dischi.get(i)
 }
-async function registra(brano) {
+// Solo due dischi in memoria. I campioni hanno la stessa origine temporale
+// di battito(). La durata utile esclude la coda di riempimento di AAC.
+let decoder
+async function apriDisco(i) {
+  decoder ??= new OfflineAudioContext(1, 1, 32000)
+  for (const est of formati()) {
+    const stop = new AbortController(), timer = setTimeout(()=>stop.abort(), 6500)
+    try {
+      const r = await fetch(new URL('../voci/ballo26-'+i+'.'+est, import.meta.url), {signal:stop.signal})
+      if (r.ok) return await decoder.decodeAudioData(await r.arrayBuffer())
+    } catch { /* Prova l'altro contenitore anche se il browser dichiara Opus. */ }
+    finally { clearTimeout(timer) }
+  }
+  return registra(i)
+}
+export async function registra(brano) {
   const c = new OfflineAudioContext(1, Math.ceil(32000 * DURATA), 32000), o = new Orchestra(c, brano)
   for (let i = 0; i < 256; i++) { o.scrivi(i, i * SEDICESIMO); if (i % 3 === 2) await new Promise((r) => setTimeout(r, 12)) }
   o.lfo.stop(DURATA)
@@ -109,7 +124,7 @@ export class Schlager {
       if (Math.min(scarto, DURATA - scarto) < 0.09) return void this.sorgente.stop(t + 2) // se nessuno chiama più (pausa, uscita) si spegne da sé
       this.ferma()
     }
-    const s = c.createBufferSource(); s.buffer = this.buf; s.loop = true; s.connect(this.lontano); s.start(t, giusto); s.stop(t + 2)
+    const s = c.createBufferSource(); s.buffer = this.buf; s.loop = true; s.loopEnd = DURATA; s.connect(this.lontano); s.start(t, giusto); s.stop(t + 2)
     s.onended = () => { s.disconnect(); if (this.sorgente === s) this.sorgente = null }
     this.sorgente = s; this.partita = t - giusto
   }

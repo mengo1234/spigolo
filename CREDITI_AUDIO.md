@@ -222,6 +222,17 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | neve26-trama-8.ogg, neve26-trama-8.m4a | Supertone, Supertonic 3 M1, M3, M5 | Open RAIL-M | Dialoghi trama |
 | neve26-trama-9.ogg, neve26-trama-9.m4a | Supertone, Supertonic 3 F5, M2, M3 | Open RAIL-M | Dialoghi trama |
 | neve26-trama-10.ogg, neve26-trama-10.m4a | Supertone, Supertonic 3 F5, M2, M3 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-11.ogg, neve26-trama-11.m4a | Supertone, Supertonic 3 F3, F5, M2, M3 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-12.ogg, neve26-trama-12.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-13.ogg, neve26-trama-13.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Dialoghi trama |
+| neve26-soccorso-0.ogg, neve26-soccorso-0.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi soccorso |
+| neve26-soccorso-1.ogg, neve26-soccorso-1.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi soccorso |
+| neve26-soccorso-2.ogg, neve26-soccorso-2.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi soccorso |
+| neve26-frasi-0.ogg, neve26-frasi-0.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-1.ogg, neve26-frasi-1.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-2.ogg, neve26-frasi-2.m4a | Supertone, Supertonic 3 F2, F3, M2 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-3.ogg, neve26-frasi-3.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-4.ogg, neve26-frasi-4.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
 
 Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
 
@@ -244,3 +255,5 @@ Lo stesso testo italiano è stato inciso con tre modelli, senza passare alcuna v
 ### Musica dei rifugi
 
 Sei brani originali di Spigolo in `src/schlager.js`, elaborati con Web Audio a 132 battiti al minuto. Giro di Racines, Ultima cabina, Neve alle tre, Salto del gallo, Tavoli in pista e Fino al Giovo. Nessuna registrazione o melodia di terzi.
+
+I file `ballo26-0.ogg`, `ballo26-0.m4a`, `ballo26-1.ogg`, `ballo26-1.m4a`, `ballo26-2.ogg`, `ballo26-2.m4a`, `ballo26-3.ogg`, `ballo26-3.m4a`, `ballo26-4.ogg`, `ballo26-4.m4a`, `ballo26-5.ogg` e `ballo26-5.m4a` sono render originali dell'orchestra di Spigolo, nello stesso ordine dei titoli qui sopra. Si rigenerano con `prove/mix-neve.mjs` e `strumenti/incidi-festa.sh` senza campioni esterni.

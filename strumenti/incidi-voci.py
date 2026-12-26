@@ -92,12 +92,12 @@ def codifica(cartella, nome, righe):
     return tagli
 
 
-def main():
+def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('modello', type=Path)
     parser.add_argument('cartella', type=Path)
     parser.add_argument('pacchi', nargs='*')
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     args.cartella.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(exist_ok=True)
     gruppi = {}

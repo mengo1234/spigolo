@@ -1,6 +1,6 @@
 """Incidi solo i testi mancanti del giro del 26/12. Eseguire dalla radice."""
 from pathlib import Path
-import json, sys, runpy, zlib, subprocess
+import json, sys, runpy, zlib
 from collections import defaultdict
 
 copione = Path('prove/testi-voce.json')
@@ -59,6 +59,7 @@ if __name__ == '__main__':
                 print(p, sum((ciak/(r['id']+'.wav')).is_file() for r in gruppo), '/', len(gruppo))
         print(len(coda), 'prese da montare')
     elif sys.argv[3] == 'monta':
+        incidi = runpy.run_path('strumenti/incidi-voci.py')['main']
         crediti = Path('CREDITI_AUDIO.md')
         for nome, gruppo in pacchi.items():
             if nome in presenti or not all((ciak/(r['id']+'.wav')).is_file() for r in gruppo): continue
@@ -66,7 +67,7 @@ if __name__ == '__main__':
             prima = copione.read_bytes()
             try:
                 copione.write_text(json.dumps(righe+gruppo,ensure_ascii=False,indent=1),encoding='utf8')
-                subprocess.run([sys.executable,'strumenti/incidi-voci.py',str(modello),str(ciak),nome],check=True)
+                incidi([str(modello),str(ciak),nome])
             except BaseException:
                 copione.write_bytes(prima)
                 raise
@@ -76,5 +77,5 @@ if __name__ == '__main__':
             timbri = ', '.join(sorted({r['voce'] for r in gruppo}))
             riga = f'| {nome}.ogg, {nome}.m4a | Supertone, Supertonic 3 {timbri} | Open RAIL-M | Dialoghi {nome.split("-")[1]} |'
             crediti.write_text(s.replace('\n\nPer distinguere','\n'+riga+'\n\nPer distinguere',1),encoding='utf8')
-            print(nome,len(gruppo))
+            print(nome,len(gruppo),flush=True)
     else: raise SystemExit('genera 0, genera 1 oppure monta')
