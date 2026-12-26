@@ -1,6 +1,6 @@
 # Spigolo · Animazioni
 
-12 valutazioni su 245 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
+13 valutazioni su 245 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
 
 Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine.mjs`. Rigenerare con `node strumenti/censimento-animazioni.mjs`.
 
@@ -287,7 +287,7 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | rotazione del gettone | — | — | Da riprendere |
 | raccolta | — | — | Da riprendere |
 | scoppio del gettone | — | — | Da riprendere |
-| cascata dal baule | — | — | Da riprendere |
+| cascata dal baule | 4 | 8 | [Fotogrammi](../prove/fogli/codex-baule.jpg) · Le monete escono dal coperchio e mantengono il conio in volo. |
 
 ## Scene con camera
 
