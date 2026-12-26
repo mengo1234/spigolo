@@ -2,7 +2,8 @@
 // Una persona = una maglia sola con tutti i pezzi; ossa e tinte stanno in due texture condivise, quindi il materiale è uno per tutti.
 import { sera } from './lanterne.js'
 import * as THREE from 'three'
-import { atlante, caratteri } from './marche.js'
+import { atlante, caratteri, POSTI_ATLANTE } from './marche.js'
+import { dotazione } from './divisa.js'
 import { taglio, taglioPiano, TAGLI, BARBE } from './capelli.js'
 import { ritocca } from './teste.js'
 import { CAPI, cuciCapo } from './sartoria.js'
@@ -17,9 +18,10 @@ const SLOT = 64, LARGA = 72 * 3
 /** I posti delle tinte (5 ciascuno: tinta, seconda, terza, quarta, avorio/metallo). */
 export const POSTO = { pelle: 0, capelli: 5, barba: 10, sopra: 15, sotto: 20, gambe: 25, scarponi: 30, cappello: 35, guanti: 40, cappuccio: 45, costume: 50, viso: 55 }
 export const DISEGNO = { liscio: 0, maglia: 1, quadri: 2, norvegese: 3, anni80: 4, pelliccia: 5, capelli: 6, pelle: 7, testa: 8, mani: 9, scarpone: 10, cuoio: 11, fiori: 12, mucca: 13, leopardo: 14, trapunta: 15, righe: 16, feltro: 17, muso: 18, banda: 19, ciocche: 20 }
-let D = null, B = null, promessa = null
-export function carica() {
-  return promessa ??= (async () => {
+let D = null, B = null, promessa = null, primi = null
+/** Il minimo per cucire dalla media distanza in poi (livelli 1, 2, 3): ossa, pezzi del file, teste. */
+export function caricaCorpi() {
+  return primi ??= (async () => {
     const [d, b] = await Promise.all([fetch(DOVE + 'persone.json').then((r) => r.json()), fetch(DOVE + 'persone.bin').then((r) => r.arrayBuffer())])
     // le cosce pendono dal bacino e le clavicole dal petto (nel modello d'origine erano appese a schiena e collo)
     d.ossa.forEach(([n, p, x, y, z], i) => { OSSA[i] = n; INDICE[n] = i; PADRE[i] = p; RIPOSO[i] = [x, y, z] })
@@ -27,11 +29,20 @@ export function carica() {
     for (const [n, i] of Object.entries(INDICE)) { if (n.endsWith('_Thigh')) PADRE[i] = INDICE.Pelvis; if (n.endsWith('_Clavicle')) PADRE[i] = INDICE.Spine2 }
     PADRE[INDICE.Pelvis] = -1; D = d; B = { v: new DataView(b, 0, d.vertici * d.passo), i16: new Int16Array(b, 0, d.vertici * d.passo / 2), u16: new Uint16Array(b, 0, d.vertici * d.passo / 2), u8: new Uint8Array(b, 0, d.vertici * d.passo), i8: new Int8Array(b, 0, d.vertici * d.passo), i: new Uint16Array(b.slice(d.vertici * d.passo)) }
     for (const [n, t] of [['testa_tu', 'tu'], ['testa_maestro', 'maestro']]) NUOVI[n] = d.pezzi[n].liv.map((l, k) => Object.assign(ritocca(B, l, t, k ? [] : [.0125, .0085]), { strato: d.pezzi[n].strato }))
-    for (const [n, da] of CAPI) { const g = cuciCapo(B, d.pezzi[da], n, d.scala); let q, t = performance.now(); while (!(q = g.next()).done) if (performance.now() - t > 6) { await new Promise((r) => setTimeout(r)); t = performance.now() } VICINI[n] = q.value }
     ordine(); return d
   })()
 }
-export const pronto = () => !!D
+/** Tutto: anche i vestiti da vicino, che la sartoria taglia qui (un secondo, a fettine). Serve prima di cucire un livello 0. */
+export function carica() {
+  return promessa ??= (async () => {
+    const d = await caricaCorpi()
+    for (const [n, da] of CAPI) { const g = cuciCapo(B, d.pezzi[da], n, d.scala); let q, t = performance.now(); while (!(q = g.next()).done) if (performance.now() - t > 6) { await new Promise((r) => setTimeout(r)); t = performance.now() } VICINI[n] = q.value }
+    await new Promise((r) => setTimeout(r)); NUOVI.dotazione = [dotazione(VICINI.giacca, 0), dotazione(VICINI.giacca, 1), NIENTE, NIENTE]
+    tutto = true; return d
+  })()
+}
+let tutto = false
+export const pronto = () => tutto
 const VICINI = {} // i capi passati dalla sartoria: solo al livello più vicino
 const NUOVI = {} // le teste ritoccate, al posto di quelle del file
 /** Un capo a un livello: dal file, ritoccato, o pettinato dal codice. */
@@ -228,10 +239,18 @@ const COLORE = /* glsl */`
       if (tipo == 15) { gAlt = (.00048 * cr * f2 + .00030 * onde(mm * .22)) * vic; gRuvido = .62 + .12 * (me - .5); gVello = .12; col *= (.90 + .16 * n) * (1. + sa * .07 * f1) * mix(1., .90 + .2 * me, f2); }
       else { gAlt = (mix(sa * .00006, gq * .00010, ge) * f1 + mix(.00022, .00062, ge) * cr * f2 + .00055 * onde(mm * vec2(.05, .034))) * vic; col *= (.90 + .16 * n) * mix(1., .80 + .40 * me, f2 * .8) * (1. + mix(sa * .10, -gq * .13, ge) * f1); gRuvido = clamp(max(gRuvido, mix(.82, .70, ge)) + .10 * (me - .5), .6, .95); gVello = mix(.30, .10, ge); } }
     if (muso) { vec3 q = vec3(abs(vRest.x), vRest.yz); float oc = length((q - vec3(.058, 1.735, .143)) / vec3(.0185, .0225, .0205)), na = length((q - vec3(0., 1.688, .192)) / vec3(.026, .019, .020)), de = max(abs(q.x - .009) / .0085, max(abs(q.y - 1.583) / .026, (.168 - q.z) / .001)); if (oc < 1. || na < 1.) { col = vec3(.012); gRuvido = oc < 1. ? .06 : .32; gAlt = 0.; gVello = 0.; } else if (de < 1.) { col = lin(grezza(39.)); gRuvido = .3; gAlt = 0.; gVello = 0.; } }
-    if (tipo == 19) { float b = vRest.y > .795 && strato < 6 && vChi.x < 24.5 ? smoothstep(.030, .028, abs(vRest.y - 1.285)) : smoothstep(.024, .022, abs(vRest.z + .012)) * step(.13, abs(vRest.x)); col = mix(col, t2.rgb * (.9 + .2 * onde(mm * .5)), b); }   // la divisa: la banda sul petto e sulle maniche, e lungo la gamba
+    if (tipo == 19) { // la divisa: sprone più scuro col filetto rosso, banda rossa e filo catarifrangente su busto e maniche, tasche, grado sul petto, fiamma sulla manica; lungo la gamba la banda larga
+      vec3 ro = t2.rgb * (.88 + .22 * onde(mm * .5)); float ax = abs(vRest.x), y = vRest.y;
+      if (strato == 0 && vCav < 1.02) { bool man = vUvp.y > .645, dav = vRest.z > 0. && !man; float lm = (ax - .21) * .695 - (y - 1.428) * .703 + vRest.z * .149, sp = man ? .075 - lm : -1., b = man ? abs(lm - .205) : abs(y - 1.275), pw = max(fwidth(sp), .0003), pb = max(fwidth(b), .0003);
+        col = mix(col, t1.rgb * (.9 + .16 * onde(mm * .035)), smoothstep(-pw, pw, sp)); if (!man && y < 1.24) { float fi = abs(vRest.z + .01) - .040; col = mix(col, t1.rgb, smoothstep(pw, -pw, fi) * step(.10, ax)); }
+        col = mix(col, ro, smoothstep(.0032 + pw, .0032 - pw, abs(sp))); gAlt += .0008 * smoothstep(.0045, .001, abs(sp)) * vic; col = mix(col, ro, smoothstep(.020 + pb, .020 - pb, b)); float ca = smoothstep(.0050 + pb, .0050 - pb, abs(b - .0275)); col = mix(col, vec3(.47, .50, .53) * (.92 + .16 * step(.5, fract((mm.x + mm.y) * .5))), ca); gRuvido = mix(gRuvido, .34, ca);
+        if (dav) { vec2 q = vec2(ax - .112, y - 1.212), d = abs(q) - vec2(.046, .021), e = abs(vec2(ax - .118, y - .905)) - vec2(.052, .024); float f = min(abs(max(d.x, d.y)), abs(max(e.x, e.y))), g = min(max(d.x, d.y), max(e.x, e.y)); col *= 1. - .45 * smoothstep(.0022, .0006, f); gAlt += .0011 * smoothstep(.001, -.0015, g) * vic; col = mix(col, col * 1.6 + .02, smoothstep(.0009, .0004, abs(g + .0045)) * step(.4, fract((mm.x + mm.y) / 3.4)) * (1. - smoothstep(.8, 2., max(fwidth(mm.x), fwidth(mm.y)))));
+          vec2 gr = (vRest.xy - vec2(-.090, 1.352)) / vec2(.021, .030); float m1 = max(abs(gr.x), abs(gr.y)), gw = max(fwidth(gr.x), fwidth(gr.y)); if (m1 < 1.1) { int n = int(grezza(59.).w * 255. + .5); vec3 c = t1.rgb * .6; float v = (gr.y - .62 + abs(gr.x) * .42) / -.34, k = step(0., v) * step(v, float(n)) * step(abs(gr.x), .68) * smoothstep(.30, .20, abs(fract(v) - .42)); c = mix(c, vec3(.74, .75, .77), k); c = mix(c, ro, smoothstep(.86 - gw, .86, m1)); col = mix(col, c, smoothstep(1. + gw, 1. - gw, m1)); gAlt += .0010 * smoothstep(1.05, .95, m1) * vic; } }
+        if (man && (ax - .21) * .703 + (y - 1.428) * .695 > .0) { vec2 s = scritta(${POSTI_ATLANTE.indexOf('fiamma')}, vec2(-vRest.z * sign(vRest.x), -lm), vec2(0., -.130), .52); float k = smoothstep(.25, .75, s.r); col = mix(col, vec3(.78, .79, .80), k); col = mix(col, ro, smoothstep(.25, .75, s.g) * (1. - k)); } }
+      else if (strato == 3 && vCav < 1.02) { float b = abs(vRest.z + .012), pb = max(fwidth(b), .0003); float gi = smoothstep(.022, .0, abs(y - .50) - .085) * step(.0, vRest.z); col = mix(col, t1.rgb * .8, gi * .8); col = mix(col, ro, smoothstep(.021 + pb, .021 - pb, b) * step(.13, ax)); } }
     if ((strato == 0 || strato == 1 || strato == 3) && (tipo == 0 || tipo == 15 || tipo == 19)) { ivec4 mk = ivec4(grezza(59.) * 255. + .5); if (mk.x > 0) { int id = mk.x - 1; vec2 s = vec2(0.); float dav = step(0., vRest.z), ax = abs(vRest.x); // il marchio: piccolo sul petto a sinistra, fra le scapole, sulla coscia
       if (tipo != 19) { if (strato < 3) s = ax > .235 ? vec2(0.) : dav > .5 ? scritta(id, vRest.xy, vec2(.086, 1.352), .135) : mk.y > 0 ? scritta(id, vec2(-vRest.x, vRest.y), mk.y > 2 ? vec2(0., 1.36) : mk.y > 1 ? vec2(0., 1.205) : vec2(0., 1.415), mk.y > 2 ? .40 : .24) : vec2(0.); else if (dav > .5) s = scritta(id, vec2(-vRest.y, vRest.x), vec2(-.70, .125), .13); }
-      else if (strato == 0) s = ax > .235 ? vec2(0.) : dav > .5 ? scritta(id, vRest.xy, vec2(.092, 1.352), .125) : scritta(id, vec2(-vRest.x, vRest.y), vec2(0., 1.365), .36);
+      else if (strato == 0) s = ax > .235 ? vec2(0.) : dav > .5 ? scritta(id, vRest.xy, vec2(.092, 1.352), .135) : scritta(id, vec2(-vRest.x, vRest.y), vec2(0., 1.362), .40);
       float lu = dot(mix(t0.rgb, t1.rgb, strato < 2 ? smoothstep(.4, .6, m.r) : 0.), vec3(.3, .55, .15)); vec3 in_ = tipo == 19 || lu < .22 ? vec3(.80, .82, .84) : vec3(.012, .013, .016); float k = smoothstep(.25, .75, s.r); col = mix(col, in_, k); col = mix(col, tipo == 19 ? vec3(.5, .01, .02) : in_, smoothstep(.25, .75, s.g) * (1. - k)); gRuvido = mix(gRuvido, .42, k); gAlt += k * .0003 * vic; } }
     if (sarto) { // nelle valli delle pieghe è più scuro e più pieno, sui dossi la stoffa è consumata; gli orli hanno due cuciture; dentro c'è la fodera
       float va = clamp(vCav, 0., 1.), ds = clamp(-vCav, 0., 1.), lu = dot(col, vec3(.3, .55, .15)); col = mix(col, max(vec3(0.), mix(vec3(lu), col, 1.04)) * .70, va * .75); col = mix(col, mix(vec3(lu), col, .86) * 1.13 + .006, ds * .7); gOcc *= 1. - .45 * va;

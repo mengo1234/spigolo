@@ -1,9 +1,10 @@
 // La motoslitta e l'elicottero dei carabinieri: il modello (vicino e leggero da lontano), quello che si muove, la neve che alzano, le luci.
 import * as THREE from 'three'
 import { materiali, modello } from './armi-modelli.js'
+import { scrivi } from './scritte-mezzi.js'
 
 const SU = new THREE.Vector3(0, 1, 0), N = new THREE.Vector3(), A = new THREE.Quaternion(), B = new THREE.Quaternion(), caso = (a, b) => a + Math.random() * (b - a)
-const doppio = (id, da) => { const l = new THREE.LOD(); l.addLevel(modello(id, 'mezzi'), 0); l.addLevel(modello(`${id}_lontano`, 'mezzi'), da); return l }
+const doppio = (id, da) => { const l = new THREE.LOD(); l.addLevel(scrivi(id, modello(id, 'mezzi')), 0); l.addLevel(scrivi(`${id}_lontano`, modello(`${id}_lontano`, 'mezzi')), da); return l }
 /** Un alone di luce: costa niente e non fa ricompilare i materiali come una lampada vera. */
 let alone = null
 function luce(colore, dim) { if (!alone) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); alone = new THREE.CanvasTexture(c) } const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: alone, color: colore, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); s.scale.setScalar(dim); return s }

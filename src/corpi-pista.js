@@ -2,7 +2,7 @@
 // È la stessa persona: stessi colori, stesso casco o berretto, stesso zaino, stesse mosse. Di ogni mossa di folla.js si tengono i punti (bacino, mani,
 // gomiti, ginocchia, piedi, sci, bastoni) e il corpo ci arriva con la cinematica inversa; fra una figura e l'altra si passa sciogliendo.
 // Chi è spaventato o colpito (n.azione) lo veste corpo-vero.js: qui lo si lascia stare. Il metodo dei punti è quello di quel file.
-import { BARBE } from './capelli.js'
+import { BARBE, TAGLI, taglioPiano } from './capelli.js'
 import { pesoPista } from './movimenti.js'
 import * as THREE from 'three'
 import * as K from './persone-corpo.js'
@@ -124,8 +124,9 @@ export class CorpiPista {
 
   /** All'arrivo nel mondo, mentre si carica: attrezzi, tavola e zaini si cuciono qui, così dopo non c'è nessuno scatto. gente: [[numero, corporatura]]. */
   async scalda(gente) {
-    if (!this.Q.quanti) return; await K.carica(); await K.caricaTrame(); await materiaGente().userData.pronta
+    if (!this.Q.quanti) return; await K.caricaCorpi(); await K.caricaTrame(); await materiaGente().userData.pronta
     for (const [i, C] of gente) { if (this.chiuso) return; attrezzi(i, C); await respiro(); if (C.zaino) for (const f of this.Q.caschi) { zaino(F.vestito(i * 5 + 2), C, f); await respiro() } }
+    for (const [i, C] of gente) { let t0 = performance.now(); for (const c of abito({ i }, F.vestito(i * 5 + 2), C).capi) if (TAGLI[c.n]) for (const _ of taglioPiano(c.n, 1, c.testa, c.seme)) if (performance.now() - t0 > this.Q.ms) { await respiro(); if (this.chiuso) return; t0 = performance.now() } } // barbe e capelli di media distanza: già pettinati quando servono
   }
 
   /** A ogni quadro, per ogni sciatore vivo, dopo che si è mosso. C: la sua corporatura in folla.js. */
@@ -159,10 +160,10 @@ export class CorpiPista {
     this.attesa = null; this.vicino = 1e9
   }
   async cuci(n) {
-    await K.carica(); await K.caricaTrame(); const S = this.fonte, C = n.stoffa, Q = this.Q; if (this.chiuso || !S.righe.length) return
+    await K.caricaCorpi(); await K.caricaTrame(); const S = this.fonte, C = n.stoffa, Q = this.Q; if (this.chiuso || !S.righe.length) return
     const A = attrezzi(n.i, C), P = F.vestito(n.i * 5 + 2), spec = abito(n, P, C), riga = S.righe.pop(), k = C.bimbo ? 0.73 : 1; tinteggia(spec, riga); spegni(riga); await respiro()
     const o = { n, C, riga, spec, k, P: Object.assign(new Posa(spec.forma, spec.scala), { brina: n.i % 2 ? .25 + .06 * (n.i % 7) : 0 }), X: new Float32Array(N), g: new THREE.Group(), maglie: [null, null], ferri: [], teste: [], mix: 0, L: 1, visto: this.giro, capo: misuraCapo(spec.forma), cav: [V(), V()], qp: [Q_(), Q_()] }, mia = (m) => { m.frustumCulled = false; m.userData.condivisa = true; o.g.add(m); return m }
-    const maglia = async (l) => { const f = K.cuciPiano([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > Q.ms) { await respiro(); t0 = performance.now() } if (l === 0 && this.chiuso) return r.value.dispose(); cavallo(r.value); const m = o.maglie[l] = mia(new THREE.Mesh(colletto(r.value, spec.forma, l), S.mat.m)); m.customDepthMaterial = S.mat.d; m.castShadow = m.receiveShadow = true; await respiro() }; await maglia(1)
+    const maglia = async (l) => { if (!l) await K.carica(); const f = K.cuciPiano([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > Q.ms) { await respiro(); t0 = performance.now() } if (l === 0 && this.chiuso) return r.value.dispose(); cavallo(r.value); const m = o.maglie[l] = mia(new THREE.Mesh(colletto(r.value, spec.forma, l), S.mat.m)); m.customDepthMaterial = S.mat.d; m.castShadow = m.receiveShadow = true; await respiro() }; await maglia(1)
     const copie = (forme, quante) => { const m = mia(new THREE.InstancedMesh(forme[0], materiaGente(), quante)); m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.forme = forme; o.ferri.push(m); return m }
     if (C.tavola) o.tavola = copie(A.assi, 1); else { o.sci = copie(A.assi, 2); o.aste = copie(A.aste, 2) } await respiro()
     for (const f of Q.caschi) { const T = testa(P, C, f); T.scale.setScalar(o.capo[1] * spec.scala); T.visible = false; o.g.add(T); o.teste.push(T); await respiro() }
