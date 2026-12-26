@@ -37,13 +37,13 @@ export function inVista(d, x, z, largo = 0.85) {
 }
 
 /** Le figure di chi è senza sci qui sono finte come le altre: conta quello che la gente fa. */
-const senzaForme = (A) => { const T = A.soccorsi; if (!T) return; T.preparo = T.pronti = true; for (const c of CORPO) for (let k = 0; k < 3; k++) T.mappa.set(c + ':' + k, FERMA) }
+const senzaForme = async (A) => { const T = A.soccorsi; if (!T) return; await T.cuce?.(); T.preparo = T.pronti = true; for (const c of CORPO) for (let k = 0; k < 3; k++) T.mappa.set(c + ':' + k, FERMA) }
 
 export async function prova(minuti = 1.5, seme = 11) {
   let s0 = seme; Math.random = () => { s0 = (s0 * 16807) % 2147483647; return s0 / 2147483647 }
   const imp = M.impianti.map((i) => ({ ...i })), A = new AltriSciatori({ scena: new THREE.Scene(), altezza, percorsi, quanti: 14, affolla: true, impianti: imp, rifugi: M.rifugi, soste: { vicina, libero, evita: [] } }); A.corpi.Q.quanti = 0
   for (let k = 0; k < 40 && !A.fermiPronti; k++) await new Promise((ok) => setTimeout(ok, 5))
-  senzaForme(A)
+  await senzaForme(A)
   const o = { minuti: 0, gente: 0, massimo: 0, scontri: 0, vicini: 0, blocchi: 0, inMezzo: 0, compare: 0, sparisce: 0, vuoto: 0, muro: 0, passaggio: 1e9, urti: 0, ms: 0, msMax: 0, fuori: 0, rotti: 0, fila: [], traccia: [], classi: 0, bande: 0, soste: 0, cadute: 0, terra: { scene: 0, insieme: 0, aiutati: 0, toboga: 0, bimbi: 0, durata: 0 }, ronda: { minuti: 0, soste: 0 }, quali: {} }, dt = 1 / +(process.env.FPS ?? 60)
   const vie = ['Saxner II', 'Kalcher Alm III', 'Enzian I', 'Blosegg', 'Rinneralm II', 'Rinneralm Profi', 'Collegamento Jaufen-Ratschings'].map((n) => A.percorsi.find((q, i) => percorsi[i].nome === n)).filter(Boolean)
   const ATTESE = {}
@@ -64,7 +64,7 @@ export async function prova(minuti = 1.5, seme = 11) {
         const g = n.g.position, salto = Math.hypot(g.x - q.gx, g.z - q.gz) > 3; if (n.vivo && (!q.vivo || salto) && inVista(d, n.x, n.z)) { o.compare++; (o.quali.compare ??= []).push([n.ruolo, n.stato, Math.hypot(n.x - d.x, n.z - d.z) | 0]) } if (q.vivo && (!n.vivo || salto) && inVista(d, q.x, q.z)) { o.sparisce++; (o.quali.sparisce ??= []).push([n.ruolo, q.st, Math.hypot(q.x - d.x, q.z - d.z) | 0]) } }
       for (const n of V) {
         if (!Number.isFinite(n.x + n.z + n.yaw)) { o.rotti++; continue } const q = prima.get(n), dist = Math.hypot(n.x - d.x, n.z - d.z)
-        if (n.giu && !q?.giu) o.cadute++; if (n.stato === 'fermo' && q?.st !== 'fermo' && q?.vivo) { o.soste++; if (n.q.w / 2 - Math.abs(A.lat(n, n.s)) > 4.5 && !n.capo && !n.recita && n.serve !== 'soccorso') { o.inMezzo++; (o.quali.inMezzo ??= []).push([n.ruolo, n.s | 0, n.fai]) } }
+        if (n.giu && !q?.giu) o.cadute++; if (n.stato === 'fermo' && q?.st !== 'fermo' && q?.vivo) { o.soste++; if (n.q.w / 2 - Math.abs(A.lat(n, n.s)) > 4.5 && !n.capo && !n.recita && n.serve !== 'soccorso' && n.fai !== 'allaccia') { o.inMezzo++; (o.quali.inMezzo ??= []).push([n.ruolo, n.s | 0, n.fai]) } }
         const f = n.stato === 'scia' && !n.giu && !n.aiuta && !n.classe && !n.recita && n.vc < 0.4 ? (lento.get(n) ?? 0) + dt : 0; if (f > 8 && f - dt <= 8) { o.blocchi++; (o.quali.blocchi ??= []).push([n.ruolo, n.tipo, n.s | 0, n.q.lunga | 0, dist | 0]) } lento.set(n, f)
         if (N % 30 === 0 && n.stato === 'scia' && !n.giu && vicina(n.x, n.z).margine < -1.5) { o.fuori++; (o.quali.fuori ??= []).push([n.ruolo, n.s | 0, n.q.lunga | 0, +vicina(n.x, n.z).margine.toFixed(1)]) }
         prima.set(n, { vivo: true, x: n.x, z: n.z, gx: n.g.position.x, gz: n.g.position.z, st: n.stato, giu: n.giu })
@@ -105,7 +105,7 @@ export async function registro(minuti = 10, seme = 5) {
   const { parlata } = await usa('parlata.js'), { vivo } = await usa('vivo.js'); let s0 = seme; Math.random = () => { s0 = (s0 * 16807) % 2147483647; return s0 / 2147483647 }
   const clima = { ora: 10, meteo: 'sereno' }, A = new AltriSciatori({ scena: new THREE.Scene(), altezza, percorsi, quanti: 14, affolla: true, impianti: M.impianti.map((i) => ({ ...i })), rifugi: M.rifugi, clima: () => clima, soste: { vicina, libero, evita: [] } }); A.corpi.Q.quanti = 0
   for (let k = 0; k < 40 && !A.fermiPronti; k++) await new Promise((ok) => setTimeout(ok, 5))
-  senzaForme(A)
+  await senzaForme(A)
   const vie = ['Kalcher Alm III', 'Saxner II', 'Enzian I', 'Rinneralm II', 'Blosegg', 'Rinneralm Profi', 'Saxner I'].map((n) => A.percorsi.find((q, i) => percorsi[i].nome === n)).filter(Boolean), dt = 1 / 60, fatti = [], d = { v: 7, a: false, caduta: null }
   let T = 0, i = 0, s = 30, lat = 0, via = vie[0], mira = null, volta = 0, insieme = 0; parlata.registro.length = 0; parlata.t = 0
   const segna = (che) => fatti.push({ t: +T.toFixed(1), fatto: che })
@@ -128,7 +128,7 @@ export async function registro(minuti = 10, seme = 5) {
 export async function soccorso({ male = false, tu = false, seme = 3 } = {}) {
   const { Scena } = await usa('soccorsi-pista.js'), { parlata } = await usa('parlata.js'), { vivo } = await usa('vivo.js'); let s0 = seme; Math.random = () => { s0 = (s0 * 16807) % 2147483647; return s0 / 2147483647 }
   const A = new AltriSciatori({ scena: new THREE.Scene(), altezza, percorsi, quanti: 14, affolla: true, impianti: M.impianti.map((i) => ({ ...i })), rifugi: M.rifugi, soste: { vicina, libero, evita: [] } }); A.corpi.Q.quanti = 0
-  for (let k = 0; k < 40 && !A.fermiPronti; k++) await new Promise((ok) => setTimeout(ok, 5)); senzaForme(A); parlata.registro.length = 0; parlata.t = 0
+  for (let k = 0; k < 40 && !A.fermiPronti; k++) await new Promise((ok) => setTimeout(ok, 5)); await senzaForme(A); parlata.registro.length = 0; parlata.t = 0
   const q = percorsi.findIndex((p) => p.nome === 'Saxner II'), V = A.percorsi[q], [x, z] = V.p(400), [x1, z1] = V.p(406), d = { v: 0, a: false, caduta: false, x, z, y: altezza(x, z), rotta: Math.atan2(x1 - x, -(z1 - z)) }, L = [], dt = 1 / 60; let premio = 0; const via = vivo.su('soccorso', (e) => (premio += e.premio))
   for (let k = 0; k < 600; k++) A.passo(dt, d); for (const S of A.soccorsi.lista.splice(0)) S.chiude()
   const n = A.lista.find((o) => o.ruolo === 'soccorsi' && !o.vivo && !o.tavola), s = 428, lat = V.w / 2 - 3; A.semina(n, d, d.rotta, false, { q, s, lat, stretto: true }); n.vivo = true; const S = new Scena(A.soccorsi, n, { q, s, lat, male }); A.soccorsi.lista.push(S); A.soccorsi.attesa = 1e9
