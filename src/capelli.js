@@ -162,10 +162,27 @@ export const TAGLI = {
     for (let i = 0; i < n; i++) { const y = 1 - (i + .5) / n * 2, r0 = Math.sqrt(1 - y * y), a0 = i * 2.4, pt = [], no = [], len = 1.5 + caso(i, 1); for (let k = 0; k < g; k++) { const t = k / (g - 1), a = a0 + t * len, yy = lim(y + .5 * (t - .5) * (caso(i, 2) - .5), -.97, .97), r = Math.sqrt(1 - yy * yy), q = [Math.cos(a) * r, Math.sin(a) * r, yy * .72], m = R * (1 + .10 * caso(i, 3) + .05 * Math.sin(a * 3)); pt.push([B[0] + q[0] * m, B[1] + q[1] * m, B[2] + q[2] * m]); no.push(uni(q)) } N.ciocca(pt, no, () => .0052 * lar * (.7 + .5 * caso(i, 4)), { tinta: caso(i, 5) < .25 ? 3 : caso(i, 5) > .75 ? 2 : 0, seme: i % 32 }) }
     if (liv < 2) for (let i = 0; i < (liv ? 6 : 14); i++) { const s = i % 2 ? 1 : -1, p = sulCranio([s * .08, 1.700 + .008 * caso(i, 1), .050 + .012 * caso(i, 2)], c); if (i > 7) continue; const [pt, no] = pettina(p, .075 + .035 * caso(i, 3), 7, (q, t) => [s * .25, -1, .1 - .5 * t], (t) => .004 + .010 * t, c, 1); N.ciocca(pt, no, (t) => .0022 * (1 - .6 * t), { seme: i * 3, molle: 8 }) }
   },
-  /** Le sopracciglia: peli veri sopra quelle dipinte. Seme pari = da uomo, folte e basse; dispari = sottili e arcuate. Nel posto dei capelli, tinta 2. */
+  /** Le sopracciglia: peli veri sopra quelle dipinte. Seme pari = da uomo, folte e basse; dispari = sottili e arcuate. Nel posto dei capelli, tinta 4. */
   *sopracciglia(N, liv, c, seme, testa) {
     if (liv) return; const d = seme % 2, arco = (x) => d ? 1.6955 + .0088 * Math.sin(lim((x - .012) / .043, 0, 1) * 2.35) - .0022 * S(.040, .060, x) : 1.6952 + .0056 * Math.sin(lim((x - .010) / .048, 0, 1) * 2.3) - .004 * S(.044, .062, x), alto = (x) => (d ? .0022 : .0040) * (1 - .72 * S(.028, .060, x))
-    yield* peli(N, yield* sullaPelle(testa, d ? 230 : 330, (p, n) => { const x = Math.abs(p[0]); return n[2] > .1 && p[2] > .05 && x > (d ? .013 : .010) && x < .058 && Math.abs(p[1] - arco(x)) < alto(x) ? 1 : 0 }, seme), { lungo: d ? .0058 : .0078, largo: d ? .00034 : .00042, passi: 3, alza: .0013, base: -.00023, tinta: 2, storta: .3, verso: (p) => { const x = Math.abs(p[0]), k = S(.010, .026, x); return [Math.sign(p[0]) * mis(.25, 1, k), mis(1, d ? .20 : .26, k) - .55 * S(.036, .056, x), 0] } })
+    const radici = yield* sullaPelle(testa, d ? 230 : 330, (p, n) => {
+      const x = Math.abs(p[0])
+      return n[2] > .1 && p[2] > .05 && x > (d ? .013 : .010) && x < .058 && Math.abs(p[1] - arco(x)) < alto(x) ? 1 : 0
+    }, seme)
+    // I due bordi dell'arcata convergono nella parte folta. All'esterno
+    // il pelo decade seguendo il profilo e si accorcia verso la tempia.
+    yield* peli(N, radici, {
+      lungo: p => (d ? .0058 : .0078) * (1 - .25 * S(.042, .058, Math.abs(p[0]))),
+      largo: d ? .00030 : .00034, passi: 3, alza: .00113, base: -.00023,
+      tinta: 4, storta: .52, curva: .32, punta: .85,
+      verso(p, n, i) {
+        const x = Math.abs(p[0]), k = S(.010, .026, x)
+        const bordo = (p[1] - arco(x)) / alto(x)
+        const inclinazione = mis(1, d ? .20 : .26, k) - .55 * S(.036, .056, x)
+        const varia = .23 * (caso(i, 43) - .5) - .36 * bordo
+        return [Math.sign(p[0]) * mis(.22, 1, k), inclinazione + varia + .17, 0]
+      }
+    })
   },
   /** Due trecce che scendono davanti. */
   *trecce(N, liv, c, seme, testa) {
