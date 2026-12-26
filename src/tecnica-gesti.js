@@ -1,6 +1,7 @@
 // Combina la tecnica individuale con le pose articolate di pista.
 // La tecnica avanza anche durante una presa, per tornare alla stessa
 // fase della curva al rilascio. Nessun filtro sul movimento finale.
+import { RIENTRO } from './passo-pista.js'
 import { corpo } from './tecnica.js'
 import { preparaPresaTavola, tecnicaTavola } from './curva-snowboard.js'
 
@@ -29,7 +30,15 @@ function sovrapposizione(o,n) {
 export function tecnicaGesti(o,X,n,dt) {
   // Il recupero di equilibrio ha precedenza e la sua intensità cresce
   // da zero, così anche il primo fotogramma conserva la posa precedente.
-  const peso=n.stato==='scia'?sovrapposizione(o,n)*(1-(n.sbilico?.w??0)):0
+  // L'arrivo può iniziare al culmine della curva. Il carico si scarica
+  // nello stesso intervallo del passo, anche se comincia la frenata.
+  let peso=0
+  if(n.stato==='scia') {
+    peso=sovrapposizione(o,n)*(1-(n.sbilico?.w??0))
+    if(!n.tavola) o.caricoUscita=peso
+  } else if(!n.tavola && (n.stato==='arriva'||n.stato==='frena') && o.caricoUscita && o.passo) {
+    peso=o.caricoUscita*(1-sale((o.passo.rientro+dt)/RIENTRO))
+  } else o.caricoUscita=0
   if(peso) {
     if(n.tavola&&n.tec.goffo) preparaPresaTavola(X,peso)
     base.set(X)

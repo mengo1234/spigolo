@@ -1,6 +1,7 @@
 // La tavola addosso: lamina, attacchi con le fasce e scarponi morbidi (attacchi.js, scarponi.js), e il modo di metterli al posto degli sci.
 // Origine della tavola: al centro fra i piedi, sulla neve; la punta guarda −z. Origine dello scarpone: sotto il piede, la punta guarda −z.
 import * as THREE from 'three'
+import { appoggiaOrlo, liberaOrlo } from './orlo-gambale.js'
 import { gambaleAllacciato, piegaGambale } from './gambe-tavola.js'
 import { apriFasce } from './attacco-snowboard.js'
 import { limita } from './corpo.js'
@@ -44,6 +45,7 @@ export class Tavola {
   /** Mette la tavola ai piedi (o rimette gli sci). */
   metti(si) {
     if (si === this.addosso) return; this.addosso = si; const tu = this.tu
+    if (!si) liberaOrlo(tu.atleta)
     if (si) { tu.gruppo.add(this.gruppo); tu.piedi.forEach((p, i) => p.add(this.scarponi[i])) } else { tu.gruppo.remove(this.gruppo); tu.piedi.forEach((p, i) => p.remove(this.scarponi[i])) }
     for (const p of tu.piedi) for (const o of p.children) if (!this.scarponi.includes(o)) o.visible = !si // sci, attacchi e scarponi rigidi restano lì, spenti
     for (const b of tu.bastoni) b.visible = !si
@@ -62,6 +64,7 @@ export class Tavola {
       const P = this.tu.piedi[i], s = this.scarponi[i].gamba, a = A ? A.gambe[i].caviglia : this.tu.punti.cav[i], k = A ? A.gambe[i].ginocchio : this.tu.punti.ginocchia[i]
       q0.copy(P.quaternion).invert(); v0.copy(k).sub(a).applyQuaternion(q0).normalize().lerp(DRITTO, 0.12).normalize()
       piegaGambale(s, v0, CAVIGLIA_TAVOLA)
+      if (this.addosso) appoggiaOrlo(A,i,P,this.scarponi[i])
       pieghe += limita(Math.atan2(-v0.z, v0.y) / 0.6, 0, 1) / 2
     }
     this.matS.userData.U.uPieghe.value = 0.12 + 0.88 * pieghe

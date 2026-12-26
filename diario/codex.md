@@ -301,3 +301,35 @@ A tavola: in `src/tavola-posa.js` il rientro di Claude dopo il riaggancio conviv
 A tavola: in src/tavola-posa.js conservo la gestione dei piedi liberi e abilito la posa delle mani durante la presa. Prove prese-tavola, gambe-tavola e tavola-corpo superate.
 A impianti: in src/figuranti.js la seconda fila arretra gradualmente all'avvicinarsi della cabina. Distanza minima verificata tra sci e passeggeri 23,75 cm a monte e 27,85 cm a valle. Allineati src/aperto.js e prove/imbarco-studio.mjs agli occupanti di main. Superate sci-portasci e imbarco-npc.
 In prove/soccorso.mjs il terreno di prova espone le stesse quote richieste dalle orme dei mezzi. Prova superata. Restano da verificare a video imbarco e sgancio sul telefono.
+
+## Dal carico della curva alla fermata in pista
+
+A persone: nella fusione con d50cec9 la tecnica tornava a pieno peso appena lo sciatore decideva di fermarsi. In src/tecnica-gesti.js e src/passo-pista.js il carico della curva si scarica insieme al passo e la frequenza cala durante il richiamo. Il raccordo dura 375 ms, prima dello stacco a 380 ms. Rimane esclusivo degli NPC con sci. I dati della fotocamera e la velocità di gioco sono invariati.
+
+In prove/flessione-pista.mjs ho aggiunto la frenata che comincia durante il richiamo a 30, 60 e 120 Hz. Al cambio in curva a 60 Hz la caviglia passava di 59,9 mm e il ginocchio di 38 mm in un fotogramma. Ora sono 8,4 e 20,7 mm. Sul Pixel controllare il gesto da dietro nel passaggio tra i livelli di dettaglio.
+
+## Scarponi del giocatore e degli altri sciatori
+
+Ho riunito i lavori sugli scafi, la distinzione tra plastica satinata e gomma, gli occhielli e le fibbie dei dieci modelli del giocatore e il contatto fra ganasce e suola degli altri sciatori. I dettagli dei file e dei controlli sono in [scarponi del giocatore](codex-scarponi-giocatore.md), [contatto degli attacchi](codex-contatto-aggancio.md) e [materiali](codex-gusci-materia.md). [Confronti di studio](codex-foto.md). Resta da controllare sul telefono la leggibilità dei dettagli durante la discesa.
+
+A casa: in [ritmo degli impianti](codex-ritmo-impianti.md) il limite delle inquadrature tiene conto del tempo necessario per scendere e riagganciare gli sci. Resta da ripetere la prova completa delle salite nel browser.
+
+## Confronti in WebGL
+
+Le [foto WebGL degli scarponi](codex-foto.md) provengono da `prove/scarponi-giocatore-studio.mjs`, prima con il gioco a `beaa8a0`, poi a `789c71b`. Sfondo di studio, prospettiva identica e materiali del gioco. Ho controllato i due livelli con Chrome e SwiftShader. Resta la prova della piega completa coi pantaloni e il riscontro sul Pixel.
+
+A persone: l'intervento diretto in `src/attrezzi-gente.js` riguarda gli attacchi, la rastrelliera e gli stampi. L'innesto per le scarpe delle [sagome di pista](codex-gusci-pista.md) resta separato finché ci sono modifiche in arrivo su `folla.js`.
+
+## Indice delle forme
+
+`strumenti/censimento-3d.mjs` elenca ora anche fibbie, occhielli, livree di gatti e motoslitte, vetri, getto dei cannoni, deformazioni della neve, ghiaccio del lago, tracce, indicatori degli sci lasciati e componenti di chioschi e pieghevoli. Le tabelle delle livree sono lette direttamente dal codice. Verificate le fonti pubbliche e i 214 moduli con costruttori. Restano da scattare e giudicare molte viste. [Indice](codex-3d.md) e `diario/voti-3d.json` mantengono le singole valutazioni, comprese quelle ancora sotto 9.
+
+## Chiusura del giro su richiesta
+
+Il [profilo degli scarponi da sci degli NPC](../prove/fogli/codex-profilo-sci.jpg) è più basso e allungato sopra le dita. Ho scavato il collo e inclinato il gambetto. Sono rimasti fissi la suola sotto i 21 mm, la piastra e l'ancoraggio delle leve. Verifiche superate con scarpe-gente, rigidi-medi, contatto-aggancio e appoggi-pista. Viste Blender dello stampo del gioco. Resta la prova del nuovo profilo in pista.
+
+Gli agenti hanno concluso gli interventi sulle ghette, i passalacci, i modelli medi, le pedule degli avventori e [gli appoggi ai tavoli](../prove/fogli/codex-piedi-panca.jpg). Registrati anche i cambiamenti alle gambe delle sagome. Ultimo controllo sul Pixel ancora da fare.
+
+A persone: in `diario/innesti-pc` le modifiche a file ancora occupati da altri rami restano in forma di patch. Applicare giacche-colori e poi morbidi-pista-dopo-giacche insieme ad attacco-morbido. La versione morbidi-pista senza suffisso è per la base senza giacche-colori. Gli innesti gusci-pista e contatto-divisa sono indipendenti. Il profilo più recente del giocatore è una bozza non collaudata, conservata insieme alla variazione dello studio fotografico. I nuovi ganci e materiali del giocatore sono già integrati.
+
+Interrotta la serie completa per la richiesta di chiusura. Nessuna pubblicazione manuale del sito con la serie parziale.

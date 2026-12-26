@@ -68,7 +68,14 @@ export function avanza(S, dt, d, M) {
   S.t = (S.t ?? 0) + dt; if (S.via) return scivola(S, dt, d)
   if (S.scene) {
     const Q = S.scene, q = Q[S.k]; S.tk += dt
-    if (S.vai === undefined && S.k < Q.length - 1 && S.tk > q.dura && (S.k + 1 < Q.length - 1 || !M || M.pronta(...uscita(S.imp).p[0]) || S.tk > q.dura + 4)) S.vai = S.k + 1 // la cima non è pronta? si resta a guardare il panorama
+    if (S.vai === undefined && S.k < Q.length - 1) {
+      // La camminata e il riaggancio all'uscita dall'ovovia richiedono
+      // fino a 5,05 s, la seggiovia 3,2. Conserviamo anche il tempo della
+      // dissolvenza finale e 1,9 s per ciascuna vista ancora da mostrare.
+      const panorami = Q.length - S.k - 2
+      const limite = (K ? 9.4 : 11.25) - panorami * 2.2
+      if (S.t >= limite || (S.tk > q.dura && (panorami || !M || M.pronta(...uscita(S.imp).p[0])))) S.vai = S.k + 1
+    }
     if (S.taglia && (S.copiata || S.tk > (S.tt ??= S.tk + 0.15))) { S.k = S.taglia; S.taglia = S.vai = undefined; S.tt = undefined; S.copiata = false; S.tk = 0; S.s = Q[S.k].da; S.v = Q[S.k].tipo === 'arrivo' ? 1.9 : S.velocita; S.nuova = true; M?.scalda(tappe(S)) } else if (S.vai) S.taglia = S.vai
   }
   if (S.s >= fine) { S.via = uscita(S.imp); S.q = 0; S.vs = K ? 1.6 : 1.7; S.scende = 0; S.v = 1.5; return null }
