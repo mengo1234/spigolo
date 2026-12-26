@@ -144,16 +144,16 @@ function abete(k, leggero, senza = false, ricco = false) { // ricco: per quando 
           const u = 0.16 + 0.80 * (j + 0.6 * caso(z, j)) / n, l = j % 2 ? -1 : 1, lung = L * (0.20 + 0.36 * Math.sin(Math.min(1, u * 1.15) * Math.PI) ** 0.7) * (0.8 + 0.4 * caso(j, z)), Q = P(u), b = a + l * (0.95 - 0.40 * u + 0.25 * caso(z + 3, j)), cade = 0.30 + 0.45 * caso(z + 5, j)
           F.rametto(RAMO, Q[0], Q[1] - 0.004, Q[2], b, lung, lung * 0.60, cade, l * (0.1 + 0.35 * caso(z + 8, j)), (0.66 + 0.3 * t) * (0.72 + 0.28 * u))
           F.rametto(RAMO, Q[0], Q[1] - 0.0021, Q[2], b, lung, lung * 0.60, cade, l * (0.1 + 0.35 * caso(z + 8, j)), 1, 2.6)
-          if (caso(z + 11, j) < 0.74) { const cb = Math.cos(b), sb = Math.sin(b); F.cuscino((v) => [Q[0] + cb * lung * v, Q[1] - 0.004 - cade * lung * v * v, Q[2] + sb * lung * v], 0.22 + 0.2 * caso(z, j + 40), 0.80 + 0.22 * caso(z + 2, j), lung * (0.26 + 0.16 * caso(z + 4, j)), 0.0042 + lung * (0.075 + 0.05 * caso(z + 6, j)), z + j * 3.3, 6, 7, 0.24) }
+          if (caso(z + 11, j) < 0.74) { const cb = Math.cos(b), sb = Math.sin(b); F.cuscino((v) => [Q[0] + cb * lung * v, Q[1] - 0.004 - cade * lung * v * v, Q[2] + sb * lung * v], 0.22 + 0.2 * caso(z, j + 40), 0.80 + 0.22 * caso(z + 2, j), lung * (0.26 + 0.16 * caso(z + 4, j)), 0.0042 + lung * (0.075 + 0.05 * caso(z + 6, j)), z + j * 3.3, 4, 5, 0.24) }
         }
-        F.cuscino(P, 0.10 + 0.14 * caso(z, 90), 0.60 + 0.36 * caso(z, 91), L * (0.11 + 0.07 * caso(z, 92)), 0.005 + L * 0.055, z + 0.5, 8, 7, 0.1)
+        F.cuscino(P, 0.10 + 0.14 * caso(z, 90), 0.60 + 0.36 * caso(z, 91), L * (0.11 + 0.07 * caso(z, 92)), 0.005 + L * 0.055, z + 0.5, 6, 5, 0.1)
         { const Q = P(0.72), p = P(1); F.rametto(RAMO, Q[0], Q[1], Q[2], a, L * 0.40, L * 0.26, (Q[1] - p[1]) / (L * 0.28) * 0.5 + 0.15, 0, 0.95 + 0.1 * t) }
 continue
       }
       F.ramo(RAMO, a, y, L, L * (leggero ? 0.8 : 0.68 - 0.38 * t), (u) => u * su - giu * u * u + punta * u * u * u, leggero ? [0, 1] : t < 0.3 ? [0, 0.36, 0.7, 1] : t < 0.55 ? [0, 0.5, 1] : [0, 1], !leggero, 0.72 + 0.3 * t)
       if (!leggero && !senza && caso(i * 7 + k, q) < 0.86) { // un cuscino o due sul ramo maestro
         const alla = (u) => { const rr = 0.006 + L * u; return [Math.cos(a) * rr, y + (u * su - giu * u * u + punta * u * u * u) * L, Math.sin(a) * rr] }, z = i * 13 + q * 5 + k * 77, W = L * (0.29 - 0.08 * t), H = 0.0055 + L * 0.068, due = L > 0.10 && caso(z, 3) < 0.7
-        F.cuscino(alla, 0.20 + 0.16 * caso(z, 1), due ? 0.55 + 0.1 * caso(z, 4) : 0.94, W * (due ? 0.8 : 1), H, z, 4, 6, 0.14); if (due) F.cuscino(alla, 0.60 + 0.08 * caso(z, 6), 1.0, W * (0.8 + 0.5 * caso(z, 7)), H * 0.9, z + 9, 4, 6, 0.2)
+        F.cuscino(alla, 0.20 + 0.16 * caso(z, 1), due ? 0.55 + 0.1 * caso(z, 4) : 0.94, W * (due ? 0.8 : 1), H, z, 3, 4, 0.14); if (due) F.cuscino(alla, 0.60 + 0.08 * caso(z, 6), 1.0, W * (0.8 + 0.5 * caso(z, 7)), H * 0.9, z + 9, 3, 4, 0.2)
       }
     }
   }
@@ -171,7 +171,7 @@ function larice(leggero) {
     for (let q = 0; q < 3; q++) {
       const a = ((q + 0.8 * F.r()) / 3) * 6.283 + i * 2.1, L = R * (0.7 + 0.5 * F.r())
       F.ramo(LARICE, a, 0.15 + 0.79 * t + 0.03 * (F.r() - 0.5), L, L * 0.6, (u) => (t < 0.7 ? -0.3 * u * u + 0.36 * u * u * u : 0.24 * u), [0, 0.55, 1], true, 1.0)
-      if (caso(i, q + 60) < 0.5) F.cuscino((u) => [Math.cos(a) * (0.006 + L * u), 0.15 + 0.79 * t + (t < 0.7 ? -0.3 * u * u + 0.36 * u * u * u : 0.24 * u) * L, Math.sin(a) * (0.006 + L * u)], 0.06, 0.5 + 0.3 * caso(i, q), 0.011, 0.0065, i * 9 + q, 4, 4)
+      if (caso(i, q + 60) < 0.5) F.cuscino((u) => [Math.cos(a) * (0.006 + L * u), 0.15 + 0.79 * t + (t < 0.7 ? -0.3 * u * u + 0.36 * u * u * u : 0.24 * u) * L, Math.sin(a) * (0.006 + L * u)], 0.06, 0.5 + 0.3 * caso(i, q), 0.011, 0.0065, i * 9 + q, 3, 3)
     }
   }
   F.ombraDa()
@@ -190,7 +190,7 @@ function cembro(leggero) {
     for (const [u, l, k] of [[0.42, 1, 0.80], [0.58, -1, 0.92], [0.74, 1, 0.98], [0.88, -1, 0.95], [1, 0, 1.05]]) {
       const q = punto(u), d = 0.145 * k * (0.82 + 0.4 * F.r()) * (1 - 0.18 * t), w = l * (0.7 + 0.5 * F.r()), r = 0.035 * Math.abs(l), dx = c - s * w, dz = s + c * w
       F.mazzetto(q[0] + dx * r, q[1] + r * 0.4, q[2] + dz * r, dx * 0.75, 0.62 + 0.5 * t + 0.25 * F.r(), dz * 0.75, d, F.r() * 3, (0.62 + 0.42 * u) * (0.82 + 0.24 * t))
-      if (caso(i * 5, u * 100) < 0.62) F.cuscino((v) => [q[0] + dx * d * (v * 0.9 - 0.05), q[1] + d * (0.34 + 0.24 * v), q[2] + dz * d * (v * 0.9 - 0.05)], 0, 1, d * 0.62, d * 0.27, i * 7 + u * 31, 4, 5, 0.2)
+      if (caso(i * 5, u * 100) < 0.62) F.cuscino((v) => [q[0] + dx * d * (v * 0.9 - 0.05), q[1] + d * (0.34 + 0.24 * v), q[2] + dz * d * (v * 0.9 - 0.05)], 0, 1, d * 0.62, d * 0.27, i * 7 + u * 31, 3, 4, 0.2)
     }
   }
   if (!leggero) for (const [y, d] of [[0.80, 0.16], [0.87, 0.14]]) F.mazzetto(0, y, 0, 0.12, 1, 0.05, d, y * 9, 1.05)
@@ -309,7 +309,7 @@ const TAGLIO = `
 const ADDOSSO = 'if(fronda<-.5) vSoglie.x*=fronda<-.8 ? smoothstep(8.8,9.1,lontananza) : smoothstep(3.6,3.9,lontananza);'
 // Vento, sole e tempo sono gli stessi per tutto il bosco. uVento: 0 fermo, 1 brezza.
 export const ARIA_BOSCO = { uTempo: { value: 0 }, uVento: { value: 1 }, uSole: { value: new THREE.Vector3(-0.56, 0.47, 0.68).normalize() },
-  uChi: { value: new THREE.Vector4(0, -1e4, 0, 0) }, uSoffio: { value: new THREE.Vector4(0, 0, 1, 0) }, uSoffioV: { value: new THREE.Vector2(0, 1) }, uScosse: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, -99, 0)) } } // chi passa fra i rami (x, y, z, raggio) e gli ultimi alberi urtati (x, z, quando, quanto forte)
+  uChi: { value: new THREE.Vector4(0, -1e4, 0, 0) }, uSoffio: { value: new THREE.Vector4(0, 0, 1, 0) }, uSoffioV: { value: new THREE.Vector2(0, 1) }, uBotte: { value: 0 }, uScosse: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, -99, 0)) } } // chi passa fra i rami (x, y, z, raggio) e gli ultimi alberi urtati (x, z, quando, quanto forte)
 // Contro sole gli aghi si accendono: luce che passa attraverso, più forte sul bordo della chioma e guardando verso il sole.
 // Poi un velo d'aria azzurra cresce con la distanza: il bosco lontano si stacca da quello vicino e non diventa una macchia nera.
 const LUCE = /* glsl */`
@@ -338,7 +338,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float fronda; attribute vec2 pendio; attribute vec3 spoglio, moto; varying float vFronda,vVelo,vAlto,vManca;
       // quanta neve manca qui: tre altezze, quattro spicchi, otto passi (src/neve-rami.js); moto: di quanto è piegato l'albero e verso dove
       float mancaA(vec3 p){ float q=p.y<.33?spoglio.x:p.y<.62?spoglio.y:spoglio.z; if(q<.5) return 0.; float s=floor(fract(atan(p.z,p.x)/6.2831853+1.)*4.); q=floor(q/(s<.5?1.:s<1.5?8.:s<2.5?64.:512.)+.001); return (q-8.*floor(q/8.))/7.; }
-       varying vec2 vSoglie; uniform vec2 uEntra,uEsce; uniform float uTempo,uVento; uniform vec4 uChi, uSoffio, uScosse[8]; uniform vec2 uSoffioV;`)
+       varying vec2 vSoglie; uniform vec2 uEntra,uEsce; uniform float uTempo,uVento; uniform float uBotte; uniform vec4 uChi, uSoffio, uScosse[8]; uniform vec2 uSoffioV;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vFronda=fronda; vManca=abs(fronda)<.1 || (fronda>3.4 && fronda<3.6) ? 0. : mancaA(position);
         { vec3 q=(instanceMatrix*vec4(position,1.)).xyz-instanceMatrix[3].xyz; vAlto=q.y-(fronda>.005 && fronda<.02 ? .0 : .25)-dot(pendio,q.xz); } // metri sopra la neve, che qui segue il pendio
@@ -361,7 +361,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
             if(fronda<-.1) cede=smoothstep(.25,1.6,r)*.8;
             vec3 M=(instanceMatrix*vec4(transformed,1.)).xyz, spinta=vec3(0.);
             // un albero urtato trema e si calma, i rami più della cima del tronco
-            for(int k=0;k<8;k++){ float eta=uTempo-uScosse[k].z-position.y*.32; /* la botta sale lungo il tronco */ if(eta>=0. && eta<3.5 && distance(pie.xz,uScosse[k].xy)<.4){ float s=uScosse[k].w*exp(-eta*1.7); spinta+=vec3(sin(eta*15.+position.y*4.),.5*sin(eta*19.+r*3.),cos(eta*13.+position.y*5.))*s*(.05*position.y*position.y*grande*.12+.11*cede); } }
+            if(uBotte>.5) for(int k=0;k<8;k++){ float eta=uTempo-uScosse[k].z-position.y*.32; /* la botta sale lungo il tronco */ if(eta>=0. && eta<3.5 && distance(pie.xz,uScosse[k].xy)<.4){ float s=uScosse[k].w*exp(-eta*1.7); spinta+=vec3(sin(eta*15.+position.y*4.),.5*sin(eta*19.+r*3.),cos(eta*13.+position.y*5.))*s*(.05*position.y*position.y*grande*.12+.11*cede); } }
             { float l=length(moto.xy); if(l>.001){ float su=position.y*sqrt(max(position.y,0.))*grande; spinta+=vec3(moto.x/l*sin(l)*su,(cos(l)-1.)*su,moto.y/l*sin(l)*su); } } // piegato
             // il soffio della valanga li piega tutti dalla stessa parte: la cima di più, e frustano
             if(uSoffio.w>0.){ float s=uSoffio.w*(1.-smoothstep(.45,1.,distance(pie.xz,uSoffio.xy)/uSoffio.z)); spinta+=vec3(uSoffioV.x,-.22,uSoffioV.y)*s*(.8+.2*sin(uTempo*11.+pie.x)+.1*sin(uTempo*23.+pie.z+position.y*5.))*(.2*position.y*position.y*grande+.22*cede); }
