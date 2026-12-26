@@ -118,15 +118,17 @@ export function materialePietra(mondo, { neve = 1, lato = THREE.FrontSide, piano
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 dn, d2; vec3 nw=normalize(vW); vec2 s=strato(vM,nw,1./3.4,dn), s2=strato(vM.zyx*vec3(1.,1.,-1.)+3.7,nw.zyx,1./1.1,d2);
         vec4 rr=texture2D(uRumore,vM.xz/7.+vM.y*.05), r3=texture2D(uRumore,(vM.xz+vM.y)/1.9);
-        vec2 st=s*.68+s2*.32; float ruvido=(st.x-.5)*.35+(r3.b-.5)*.35;
+        vec2 st=s*.68+s2*.32; float presso=1.-smoothstep(6.,20.,length(vViewPosition)); vec3 d3=vec3(0.);
+        if(presso>0. && uNeveFine>.5){ vec2 s3=strato(vM.yxz*vec3(.8,1.,1.)+1.9,nw.yxz,1./.38,d3); st+=(s3-.5)*vec2(.42,.30)*presso; d3*=presso; } // a un passo si vedono i cristalli e le scaglie
+        float ruvido=(st.x-.5)*.35+(r3.b-.5)*.35;
         float nv=max(smoothstep(.36,.50,vCap+ruvido*.8), smoothstep(.66,.76,nw.y+ruvido*1.1));   // la coperta sopra, e la neve sulle cenge
         nv=max(nv, smoothstep(.70,.80,s.x*.5+max(0.,nw.y)*.75+(r3.r-.5)*.5));
         float piede=1.; vec2 pelle=neveTrama(vM.xz,13.,.8)*.4; vec3 nNeve=normalize(nw+vec3(-pelle.x,.9,-pelle.y));
         ${piano ? `{ float su=vSu+(r3.g-.5)*.16+(rr.r-.5)*.24; float sale=1.-smoothstep(.03,.13,su-.20*max(0.,dot(normalize(vec3(nw.x,.001,nw.z)),vec3(-.8,0.,.6))));
           nNeve=normalize(mix(nNeve,normalize(vPiano+nw*.35-vec3(pelle.x,0.,pelle.y)),sale)); nv=max(nv,sale); piede=mix(.55,1.,smoothstep(.05,.8,vSu)); }` : ''}
-        nv*=${neve.toFixed(2)};
-        diffuseColor.rgb=mix(tintaSasso(st,marmo(vM.xz),rr.b)*piede,vec3(.87,.885,.912)*(.96+.07*rr.r),nv);`)
-      .replace('#include <normal_fragment_maps>', 'normal=normalize(mix(normal+(viewMatrix*vec4(dn*1.5+d2.zyx*vec3(-1.,1.,1.)*.9,0.)).xyz, (viewMatrix*vec4(nNeve,0.)).xyz, nv));')
+        nv*=${neve.toFixed(2)}; float orlo_=smoothstep(.02,.30,vCap+ruvido*.8)*(1.-nv); // sotto il bordo della neve la pietra è bagnata e in ombra
+        diffuseColor.rgb=mix(tintaSasso(st,marmo(vM.xz),rr.b)*piede*(1.-.45*orlo_),vec3(.87,.885,.912)*(.96+.07*rr.r),nv);`)
+      .replace('#include <normal_fragment_maps>', 'normal=normalize(mix(normal+(viewMatrix*vec4(dn*1.5+d2.zyx*vec3(-1.,1.,1.)*.9+d3.yxz*1.2,0.)).xyz, (viewMatrix*vec4(nNeve,0.)).xyz, nv));')
   }
   m.customProgramCacheKey = () => `pietra${neve}${piano}`
   return m

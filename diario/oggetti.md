@@ -1,0 +1,42 @@
+# Oggetti: punti 5 e 8
+- **A casa: richiesta di chi gioca, da smistare.** Chiede (e vuole che decida la chat principale a chi darlo): alberi che cambiano versione a scatti e troppo da vicino, poca differenza fra vicino e lontano; nel boschetto si cade troppo; alberi semitrasparenti quando coprono la vista. Aspetto una riga `A oggetti:` prima di toccare i passaggi di distanza in `alberi.js`.
+
+## Voti di partenza (foto da vicino, 0,5–4 m)
+| cosa | voto | che cosa non va |
+|---|---|---|
+| motoslitta di pista | 4 | muso a siluro, niente cofano né sospensioni leggibili |
+| scatola di botti | 4 | un cubo rosso con tubi lisci |
+| ceppo, tronco caduto | 4 | prismi a nove facce |
+| corda di fine pista | 5 | bandierine come triangoli di carta |
+| paline di pista | 6 | un tubo a fasce liscio, collare di neve a ciambella |
+| bomba di neve | 6 | palla liscia, cinghie senza fibbie |
+| lupo | 6 | muso lungo e sottile, niente ringhio, niente agguato |
+| seggiole | 6 | scatole a spigolo vivo su braccio, giogo e staffe; schienale posteriore piatto |
+| pilone | 6 | ruote a pochi lati, scatole a spigolo vivo, fusto liscio |
+| tubo dello snowpark, astine | 6 | poco spessore, telo delle astine piatto |
+| gatto delle nevi | 6 | davanti squadrato, vetri neri senza cabina dentro |
+| abeti da vicino | 6 | rami di carta, neve piatta |
+| porte, reti | 7 | palo e telo buoni, snodo e fissaggi poco leggibili |
+| cubo «?», stella | 7 | cappuccio di neve a lastra; petali dorati piatti |
+| cabina, lancia, akja, slittini, box, piede dell'arco | 7 | piccoli pezzi squadrati |
+| granata, pistola, sparaneve | 7 | manca la leva di sicurezza, ombre sfocate |
+| massi | 7 | buoni, bordo della neve netto |
+| cervo, capriolo, camoscio, stambecco, volpe | 7 | muso troppo a cono |
+| cartelli, cartina, tabelloni, insegne, archi, cestino, rastrelliera | 8 | restano |
+| monete, pedane, salti, cannone a ventola | 8 | restano |
+| fucili, doppietta, carabina, motoslitta ed elicottero dei carabinieri | 8 | restano (le scritte le fa `persone`) |
+| cane, lepre, marmotta, aquila, gracchi | 8 | restano |
+
+- Per tutti: `prove/vetrine.js` ora mostra anche `arma`, `mezzo`, `seggiola`, `cabina`, `pilone`, `bosco` (`node prove/oggetti.mjs banco foto.jpg vetrina:seggiola:Enzian,6 "25,4.6,1.6,0.15"`): sei secondi a foto.
+
+## Lavori
+- FATTO, paline, corda, porte, reti e astine. Paline con tappo zigrinato, fasce fra due labbri, giunto, adesivo, manicotto a soffietto con fascetta e neve soffiata da un lato; fiamme di stoffa orlate con le pieghe e la guaina; reti con nastro agli orli, fune di mezzo, neve nelle celle basse; porte con fascette e tappo.
+  - Per tutti: `B.cumulo` (collare di neve) è più basso, largo e senza ciambella, cambia da solo dappertutto; `B.crosta(x, z, r, y0, y1, verso)` è la neve soffiata su un palo; `fiamma(B, colore, p, {...})` in `src/archi.js` è una bandierina di stoffa orlata.
+- FATTO, cubo «?» e stella: la neve sul cubo è un mucchio con le spalle e un angolo franato; petali della stella con canale, nervature e punte storte.
+- FATTO, cose da lanciare e armi: granata, bomba di neve e scatola di botti rifatte al banco (`src/armi-fatte.js`, via sei file da `public/armi`: mezzo mega in meno da scaricare); spigoli consumati e fessure più strette su pistola, sparaneve, fucili, motoslitta ed elicottero dei carabinieri (`consumato()` in `armi-modelli.js`); palle di neve, tazza e cristallo in mano.
+- FATTO, mezzi (`src/macchine.js`): motoslitta di pista con cofano, vasca, fari, muso e parabrezza nuovi; gatto con parafanghi spessi, fari veri e neve posata; akja con cinghie che seguono la coperta, testate chiuse e stanghe nei manicotti; slittino con ferri, viti e corda annodata; lancia con forcella, argano e attacchi dei tubi.
+- FATTO, impianti (`veicoli.js`, `impianti.js`; chi gioca ha chiesto anche l'interno): cabina rifatta dentro (sedute sagomate, pavimento a bolli, pareti, plafoniera, maniglie, interfono, divieti, cartina), portasci con le dita di gomma, neve sul tetto; sedili della seggiovia imbottiti e col retro, biposto con ferri e viti; piloni con materassi a spicchi e ruote tonde. Per tutti: `smussata()` e `tornito()` in `veicoli.js`, scatole e cilindri senza spigoli vivi.
+- FATTO, bosco (`src/alberi.js`, `src/pietra.js`): un gradino in più per gli abeti a meno di 12 metri (`abete(k, false, false, true)`, al massimo 36: rametti fini su legno vero, neve a strati col bordo sfrangiato); i rami bassi spariscono nella neve invece di posarcisi come carta; ceppi con radici, taglio ad anelli e cerniera strappata; tronchi caduti con monconi; abetini a palchi; grana da vicino sui massi. Passaggi fra distanze, trasparenza e cadute nel bosco NON toccati: aspetto casa. `prove/amalgama.mjs` ha le viste 26-29.
+- FATTO, animali: `src/animali-musi.js` rimodella i musi all'arrivo del modello (cervo, capriolo, camoscio, stambecco, volpe, lupo; niente file nuovi). Il lupo ha il labbro di sopra su un osso suo: `corpo.ringhio` 0-1 (a riposo i denti sono coperti) e `corpo.agguato` 0-1 con l'andatura `agguato` (basso, testa in linea, scapole che sporgono); li usano il branco e il finale. `node prove/animali-foto.mjs f.jpg lupo ringhio|agguato`.
+- FATTO, finale: chi si stende affonda di 6 cm e gambe, petto e scarponi poggiano (`src/finale.js`; in `src/pose-vita.js` ho solo spostato uno sci e un bastoncino che finivano sotto la coscia). `node prove/finale-foto.mjs cartella 6.6,8.3` fotografa il finale a quei secondi e misura le quote.
+- In corso: tubo, box, piede dell'arco, webcam, poi passata finale.

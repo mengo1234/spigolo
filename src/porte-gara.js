@@ -31,6 +31,8 @@ export function* modelloPorta(B) {
     riga(0, 0.36, TINTA, '#ffffff', z); riga(0.36, 0.60, 0, '#f1efe8', z); riga(0.60, 1, TINTA, '#ffffff', z)
   }
   if (G) for (const [k, l] of [[0, -1], [1, 1]]) { B.con('#ffffff', 'tessuto', 0.05, { segni: TINTA, peso: k }).tornio([[0.0185, y0], [0.021, y0 + 0.01], [0.021, y0 + h - 0.01], [0.0185, y0 + h]], 10, [l * MEZZA, 0, 0]) }
+  // le fascette che chiudono la guaina ai quattro angoli, con la coda tagliata, e il tappo del palo
+  if (G > 1) for (const [k, l] of [[0, -1], [1, 1]]) { B.con('#1b1d20', 'pvc', 0, { peso: k }); for (const y of [y0 + 0.022, y0 + h - 0.022]) { B.tornio([[0.0205, y - 0.0035], [0.0232, y - 0.003], [0.0232, y + 0.003], [0.0205, y + 0.0035]], 14, [l * MEZZA, 0, 0]); B.scatola([0.008, 0.010, 0.009], [l * (MEZZA + 0.0235), y, 0.006], null, 0.002); B.tubo([[l * (MEZZA + 0.024), y, 0.010], [l * (MEZZA + 0.030), y + 0.004, 0.026]], 0.0016, 4) } B.con('#1b1d20', 'gomma', 0.5, { peso: k }).tornio([[0.0158, H - 0.05], [0.0182, H - 0.046], [0.0182, H - 0.012], [0.0135, H + 0.003], [0, H + 0.006]], 14, [l * MEZZA, 0, 0]) }
   // la neve: un foro slabbrato con l'orlo rialzato, e il colore spruzzato attorno
   if (G) for (const l of [-1, 1]) B.cumulo(l * MEZZA, 0, 0.27, 0.075, 0.034, l * 3, 4, G > 1 ? 2 : 1)
 }

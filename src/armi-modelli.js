@@ -2,6 +2,7 @@
 // Assi: la canna guarda −z, y in su, l'origine è nel pugno destro. Unità: metri. Una maglia per materiale, ombre delle fessure sui vertici.
 import * as THREE from 'three'
 import { Banco } from './attrezzi.js'
+import { FATTE, fatta } from './armi-fatte.js'
 import { cruscotto, manometro, pelleElicottero, pelleMotoslitta, similpelle } from './pelli-mezzi.js'
 
 const caso = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x) }
@@ -33,6 +34,23 @@ const riccioli = () => tela(512, 512, (x, W) => { // girali d'acanto incisi, inv
 const grana = (n, a, b, w = 256, lungo = 1) => tela(w, w, (x) => { x.fillStyle = '#808080'; x.fillRect(0, 0, w, w); for (let i = 0; i < n; i++) { const g = 128 + (caso(i) - 0.5) * a; x.fillStyle = `rgb(${g},${g},${g})`; const r = b * (0.4 + caso(i + 3)); x.beginPath(); x.ellipse(caso(i + 5) * w, caso(i + 9) * w, r * lungo, r, 0, 0, 7); x.fill() } })
 const tessuto = () => tela(128, 128, (x) => { x.fillStyle = '#777'; x.fillRect(0, 0, 128, 128); for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) { x.fillStyle = (i + j) % 2 ? '#aaa' : '#555'; x.fillRect(i * 4, j * 4, 3, 3) } })
 
+/** Gli spigoli vivi si lucidano con l'uso: dove la superficie gira stretta (la curvatura, dal pezzo che si sta disegnando) il colore va verso il metallo nudo, a chiazze. L'ombra delle fessure si stringe: era una macchia larga. */
+function consumato(m, nudo, forza = 1, lucido = 0.3) {
+  const c = new THREE.Color(nudo); m.onBeforeCompile = (s) => {
+    s.uniforms.uNudo = { value: new THREE.Vector4(c.r, c.g, c.b, forza) }
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPu;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPu=position;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vPu; uniform vec4 uNudo; float vivoS;
+      float hU(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); } float nU(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(hU(i),hU(i+vec3(1,0,0)),f.x),mix(hU(i+vec3(0,1,0)),hU(i+vec3(1,1,0)),f.x),f.y),mix(mix(hU(i+vec3(0,0,1)),hU(i+vec3(1,0,1)),f.x),mix(hU(i+vec3(0,1,1)),hU(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
+      .replace('#include <color_fragment>', `#ifdef USE_COLOR_ALPHA\n diffuseColor.rgb*=mix(1.,pow(vColor.r,1.3),.62);\n#elif defined(USE_COLOR)\n diffuseColor.rgb*=mix(1.,pow(vColor.r,1.3),.62);\n#endif
+      { vec3 a=dFdx(vNormal), b=dFdy(vNormal), p=dFdx(vPu), q=dFdy(vPu); float k=sqrt((dot(a,a)+dot(b,b))/max(1e-12,dot(p,p)+dot(q,q))), px=sqrt(max(dot(p,p),dot(q,q)));
+        vivoS=smoothstep(70.,380.,k)*smoothstep(.0030,.0007,px)*smoothstep(.22,.55,nU(vPu*85.)*.6+nU(vPu*310.)*.4)*uNudo.w; diffuseColor.rgb=mix(diffuseColor.rgb,uNudo.rgb,vivoS*.75);
+        diffuseColor.rgb*=.93+.14*nU(vPu*42.); }`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n roughnessFactor=mix(clamp(roughnessFactor+(nU(vPu*60.)-.5)*.14,.04,1.),${lucido.toFixed(2)},vivoS*.7);`)
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor=mix(metalnessFactor,max(metalnessFactor,.8),vivoS);')
+  }
+  m.customProgramCacheKey = () => 'consumato' + lucido; return m
+}
+
 let M = null
 /** I materiali, per nome come escono dal modellatore. `vertexColors` porta l'ombra delle fessure. */
 export function materiali() {
@@ -44,10 +62,10 @@ export function materiali() {
     noce: fis({ map: noce, roughness: 0.44, clearcoat: 0.42, clearcoatRoughness: 0.34, ...N(fine, 0.25) }), ebano: fis({ color: 0x17100c, roughness: 0.36, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
     zigrino: std({ map: noce, color: 0xb59a88, roughness: 0.7, ...N(R, 1.1) }), zigrino_b: std({ map: betulla, color: 0xbfae98, roughness: 0.7, ...N(R, 1) }), zigrino_n: std({ color: 0x17191c, roughness: 0.72, ...N(R, 1.1) }), zigrino_f: std({ color: 0xaab0b6, metalness: 0.9, roughness: 0.4, ...N(R, 0.9) }),
     betulla: fis({ map: betulla, roughness: 0.4, clearcoat: 0.55, clearcoatRoughness: 0.24, ...N(fine, 0.2) }),
-    brunito: std({ color: 0x3a424e, metalness: 0.86, roughness: 0.36, ...N(fine, 0.22) }), scuro: std({ color: 0x15171a, metalness: 0.55, roughness: 0.46, ...N(buccia, 0.18) }), acciaio: std({ color: 0xbfc5cb, metalness: 0.96, roughness: 0.24, ...N(fine, 0.2) }), argento: std({ color: 0xc9c5b8, metalness: 0.92, roughness: 0.3 }), inciso: std({ color: 0xc6c1b2, metalness: 0.9, roughness: 0.33, ...N(inciso, 0.9) }), ottone: std({ color: 0xc9973f, metalness: 0.95, roughness: 0.24 }),
-    nero: std({ color: 0x0f1113, roughness: 0.55 }), polimero: std({ color: 0x17191c, roughness: 0.6, ...N(buccia, 0.5) }), gomma: std({ color: 0x17181a, roughness: 0.88, ...N(buccia, 0.6) }), cuoio: std({ color: 0x5b3216, roughness: 0.66, ...N(cuoio, 0.6) }), tessuto: std({ color: 0x16181c, roughness: 0.95, ...N(trama(rilievo(tessuto(), 1.4), false, 20, 14), 0.8) }), corda: std({ color: 0x1b1c1f, roughness: 0.95 }), cartone: std({ color: 0xb98a55, roughness: 0.92 }), carta: std({ color: 0xc31f2c, roughness: 0.62 }),
+    brunito: consumato(std({ color: 0x4b4f56, metalness: 0.86, roughness: 0.36, ...N(fine, 0.22) }), 0xaeb6bd), scuro: consumato(std({ color: 0x15171a, metalness: 0.55, roughness: 0.46, ...N(buccia, 0.18) }), 0x8d9399, 0.8), acciaio: consumato(std({ color: 0xbfc5cb, metalness: 0.96, roughness: 0.24, ...N(fine, 0.2) }), 0xf2f5f7, 0.6, 0.18), argento: std({ color: 0xc9c5b8, metalness: 0.92, roughness: 0.3 }), inciso: std({ color: 0xc6c1b2, metalness: 0.9, roughness: 0.33, ...N(inciso, 0.9) }), ottone: std({ color: 0xc9973f, metalness: 0.95, roughness: 0.24 }),
+    nero: std({ color: 0x0f1113, roughness: 0.55 }), polimero: consumato(std({ color: 0x202327, roughness: 0.6, ...N(buccia, 0.5) }), 0x4a4e54, 0.5, 0.5), gomma: std({ color: 0x17181a, roughness: 0.88, ...N(buccia, 0.6) }), cuoio: std({ color: 0x5b3216, roughness: 0.66, ...N(cuoio, 0.6) }), tessuto: std({ color: 0x16181c, roughness: 0.95, ...N(trama(rilievo(tessuto(), 1.4), false, 20, 14), 0.8) }), corda: std({ color: 0x1b1c1f, roughness: 0.95 }), cartone: std({ color: 0xb98a55, roughness: 0.92 }), carta: std({ color: 0xc31f2c, roughness: 0.62 }),
     lente: fis({ color: 0x081022, roughness: 0.03, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.02, iridescence: 0.9, iridescenceIOR: 1.7, emissive: 0x1a0f3c, emissiveIntensity: 0.35, vertexColors: false }), lente_r: fis({ color: 0x07140f, roughness: 0.03, metalness: 0.35, clearcoat: 1, iridescence: 0.7, vertexColors: false }), buio: new THREE.MeshStandardMaterial({ color: 0x030304, roughness: 1, side: THREE.DoubleSide }),
-    rosso: fis({ color: 0xc4161f, roughness: 0.3, clearcoat: 0.7 }), azzurro: fis({ color: 0x1597aa, roughness: 0.3, clearcoat: 0.7, side: THREE.DoubleSide }), vernice: fis({ color: 0x1596a8, roughness: 0.32, clearcoat: 0.85, clearcoatRoughness: 0.12, ...N(buccia, 0.05), side: THREE.DoubleSide }), giallo: fis({ color: 0xf5b51c, roughness: 0.34, clearcoat: 0.6 }), bianco_v: fis({ color: 0xe9edf0, roughness: 0.34, clearcoat: 0.7 }),
+    rosso: fis({ color: 0xc4161f, roughness: 0.3, clearcoat: 0.7 }), azzurro: fis({ color: 0x1597aa, roughness: 0.3, clearcoat: 0.7, side: THREE.DoubleSide }), vernice: consumato(fis({ color: 0x1596a8, roughness: 0.32, clearcoat: 0.85, clearcoatRoughness: 0.12, ...N(buccia, 0.05), side: THREE.DoubleSide }), 0xc9ced2, 0.8), giallo: consumato(fis({ color: 0xf5b51c, roughness: 0.34, clearcoat: 0.6 }), 0xd8d2c0, 0.6), bianco_v: consumato(fis({ color: 0xe9edf0, roughness: 0.34, clearcoat: 0.7 }), 0xb7bcc0, 0.5),
     neve: std({ color: 0xf5f9ff, roughness: 0.96, emissive: 0x2c4468, emissiveIntensity: 0.25, ...N(cristalli, 0.7) }), verde: std({ color: 0x3f4c2b, roughness: 0.56, metalness: 0.3, ...N(buccia, 0.35) }), quadrante: std({ map: trama(manometro(), true), roughness: 0.4 }), scintilla: new THREE.MeshBasicMaterial({ color: 0xffc050, toneMapped: false }),
     // i mezzi: blu con la banda rossa, vetri, fari e lampeggianti
     blu: fis({ color: 0x14285a, roughness: 0.34, clearcoat: 0.9, clearcoatRoughness: 0.08 }), rosso_v: fis({ color: 0xc01824, roughness: 0.34, clearcoat: 0.8, side: THREE.DoubleSide }), vetro: fis({ color: 0x0b1218, roughness: 0.05, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.72, side: THREE.DoubleSide }),
@@ -81,6 +99,7 @@ export function scarica(id, dove = 'armi') {
 }
 /** Il gruppo pronto: compare appena il file è arrivato; in `userData` i punti che servono (bocca, calcio, avanti, espelle). */
 export function modello(id, dove = 'armi') {
+  if (dove === 'armi' && FATTE[id]) { const g = new THREE.Group(); g.add(fatta(id)); g.userData = { id, raggio: FATTE[id][1], pronto: Promise.resolve(g) }; return g } // queste nascono al banco, senza file: src/armi-fatte.js
   const g = new THREE.Group(); g.userData = { id, pronto: scarica(id, dove).then(({ parti, punti }) => { Object.assign(g.userData, punti); const m = materiali(); for (const [n, q] of parti) { const o = new THREE.Mesh(q, m[n] ?? m.nero); o.castShadow = o.receiveShadow = true; o.name = n; o.userData.condivisa = true; g.add(o) } return g }) }
   g.userData.pronto.catch((e) => console.warn('[armi]', e)); return g
 }
