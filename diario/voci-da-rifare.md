@@ -1210,3 +1210,10 @@ Testi cambiati il 26/12 perché «sembravano tutti pazzi». Chi registra trova q
 - committente, grazie: C’è ancora tutto dentro. Grazie.
 - committente, chiede: Ho appena fatto cinquanta punti. Ci provi anche tu?
 - committente, grazie: Meglio di me. Bei salti.
+
+## Chiuso il 26/12: le prese rimaste
+
+- Registrate con lo stesso Supertonic 3 e `strumenti/riprese-npc.py`: 336 battute dei lavoretti (56 testi, sei passanti), 18 risposte a chi dice di no (erano solo in `storia.js` e il censimento non le vede), 12 varianti del maestro per «Ammortizza le gobbe!», «Troppo veloce!» e «Ghiaccio: frena prima!», un annuncio per «La sciolina».
+- Nessuno le ha ascoltate a orecchio. Le ha riscritte un riconoscitore vocale e il testo è stato confrontato: rifatte nove prese. «Grazie davvero.» letto da solo diventa un farfuglio di sette secondi, quindi non si spezza.
+- «Guardate nel bosco.» della pattuglia veniva stirata a più di tre secondi: adesso è «Cercate nel bosco.».
+- «Il video» e «Trecento monete» usano di nuovo gli annunci già registrati, che cercavano i titoli vecchi delle missioni.
