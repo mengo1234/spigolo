@@ -94,3 +94,8 @@ export const incendio = async (scena, tipo = 'sportiva0', t = 5, scoppiato = 0) 
   Object.defineProperty(D, 'fumo', { value: { lancia() {} } }); D.accendi(q); const f = D.fuochi[0]; f.dura = 1e9; const via = (s) => { for (let i = 0; i < s * 30; i++) D.passo(1 / 30, S, A) }; via(+t)
   if (+scoppiato) { D.scoppia(f); D.fuochi.splice(D.fuochi.indexOf(f), 1); via(+scoppiato) }
 }
+/** Boccali e borracce nei vari posti: a istanze dritti, inclinati e mezzi vuoti, poi quello della locanda, la borraccia chiusa e aperta. */
+export const bevute = async (scena) => {
+  const { Cose } = await import('../src/persone-cose.js'), { modello, riempi } = await import('../src/cibi.js'), { Matrix4, Vector3, Quaternion, Euler } = await import('three'), C = new Cose(scena, 8)
+  for (const [x, z, pieno, lontano] of [[-0.42, 0, 1], [-0.28, 0.55, 1], [-0.13, 0, 0.45], [0, -0.6, 0.6], [-0.56, 0, 1, true]]) C.metti(C.prendi('boccale'), new Matrix4().compose(new Vector3(x, 0.8, 0), new Quaternion().setFromEuler(new Euler(0, 0.6, z)), new Vector3(1, 1, x === -0.28 ? -1 : 1)), pieno, !!lontano)
+  const b = modello('birra'), c = modello('thermos'), d = modello('thermos'); riempi(b, 0.7); d.userData.accanto.visible = false; b.position.set(0.16, 0.738, 0); c.position.set(0.31, 0.7, 0); d.position.set(0.44, 0.72, 0); d.rotation.z = 0.5; scena.add(b, c, d); await new Promise((r) => setTimeout(r, 600)) }
