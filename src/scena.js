@@ -29,6 +29,7 @@ import { folla } from './folla.js'
 // Impianti e bordi pista: le misure del livello alto, che ogni livello allunga o accorcia.
 const PIENE = { ...MISURE }, regolaMisure = (k) => { for (const n of ['piloniVicini', 'piloniLontani', 'cabineVicine', 'seggioleVicine', 'veicoliLontani', 'minuterie', 'figuranti', 'palineVicine', 'palineLontane', 'reti', 'corde', 'cartelloni', 'treccia', 'cannoni', 'guardrail', 'paramassi']) MISURE[n] = PIENE[n] * k; MISURE.veicoliVicini = Math.min(23, Math.round(PIENE.veicoliVicini * k)) }
 
+const FILM = new THREE.Vector3()
 const passate = (Q) => Q.ao || Q.bagliore || Q.raggi || Q.sfocato
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
@@ -315,7 +316,8 @@ export class Scena {
     if (this.modo === 'libero' && !this.salta) { this.pos.lerp(pos, Math.min(1, f * 1.6)); this.mira.lerp(mira, Math.min(1, f * 2.2)) } else if (this.salta || this.modo !== 'sci') { this.pos.lerp(pos, f); this.mira.lerp(mira, f) } else { // in discesa il ritardo vale solo di lato, non lungo la pista
       this.pos.set(this.pos.x + (pos.x - this.pos.x) * f, this.pos.y + (pos.y - this.pos.y) * Math.min(1, f * 1.8), pos.z); this.mira.set(this.mira.x + (mira.x - this.mira.x) * Math.min(1, f * 1.5), this.mira.y + (mira.y - this.mira.y) * Math.min(1, f * 1.8), mira.z)
     }
-    this.salta = false; this.c.position.copy(this.pos); this.c.up.set(Math.sin(-rollio), Math.cos(rollio), 0); this.c.lookAt(this.mira)
+    this.salta = false; this.c.position.copy(this.pos); this.c.up.set(Math.sin(-rollio), Math.cos(rollio), 0)
+    if (this.film) { FILM.copy(this.mira); this.film.trema(this.pos, FILM); this.c.lookAt(FILM) } else this.c.lookAt(this.mira) // nelle scene la camera è a mano: cinema.js
   }
 
   /** Una foto: il mondo aperto con la luce comune (src/luce.js), la Scuola con la sua di sempre; ai livelli alti con le passate di src/finitura.js. */
@@ -326,7 +328,8 @@ export class Scena {
     if (fuori) L.uPixel.value = Math.min(1.6, Math.max(0.25, 1400 / (this.c.projectionMatrix.elements[5] * L.uSchermo.value.y)))
     if (!passate(Q) || !this.finitura.pronta) return r.render(s, this.c)
     const su = fuori && Q.sfocato && this.giro?.salita && this.tu.gruppo.visible // sfondo sfocato solo in seggiovia
-    this.finitura.ritrae(s, this.c, Q, fuori, su ? Math.max(2, this.c.position.distanceTo(this.tu.gruppo.position)) : 0)
+    const scenaVera = fuori && Q.sfocato && this.film && !su && this.film.nome !== 'valanga' // nelle scene è a fuoco quello che si guarda
+    this.finitura.ritrae(s, this.c, Q, fuori, su ? Math.max(1.2, this.c.position.distanceTo(this.tu.gruppo.position)) : scenaVera ? Math.max(0.6, this.pos.distanceTo(this.mira)) : 0)
   }
 
   disegna(dt) {
