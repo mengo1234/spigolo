@@ -119,6 +119,26 @@ const LISTA = {
     let P; for (let k = 0; k < 12; k++) { P = posto('fuori', [0.2, 0.42], 70); via(P, 8); let poca = 9; passi(150, () => { poca = Math.min(poca, D().fresca) }); if (poca > 0.8) { via(P, 8); break } scartati.push(P); trovati.clear() }
     passi(100); yield daQui([1.7, 1.1, 1], [0, 0, 0.6], 'gambe', 36); yield daQui([-1.1, -0.9, 0.9], [0, 0, 0.25], 'scarponi', 36); D().modo = 'faccia'; D().immune = 0; (await_()).cadi(D(), 'busto', 1); D().modo = undefined; while (D().caduta) passi(1); passi(4); __s.scena.evid.f = 0; passi(1); yield daQui([1.9, 1.3, 1.35], [0, 0, 0.95], 'dopo la caduta', 40); yield daQui([-1.7, -1.3, 1.35], [0, 0, 0.95], 'da dietro', 40); yield scatto('nel gioco'); { const P2 = posto('pista', [0.1, 0.3], 60); via(P2, 13); passi(5); yield daQui([-1.1, -0.9, 0.9], [0, 0, 0.25], 'in pista', 36); passi(500); yield daQui([-1.7, 1.3, 1.2], [0, 0, 0.7], 'in pista, 8 s dopo', 40) }
   },
+  *cadute() { // le stesse sei cadute di salti e velocità diverse, guardate di fianco: caduta contro la neve (m/s), metri d'altezza, velocità, sci storti, ginocchia
+    for (const [nome, tipo, pend, vn, alto, v, storto, piega] of CADUTE) { const P = posto(tipo, pend, 70) ?? posto(tipo, [pend[0] - 0.1, pend[1] + 0.1], 60); if (!P) { console.warn('SENZA POSTO', nome); continue } via(P, v); passi(12); const d = D(); d.v = v; d.male = null; d.cadute = []; d.immune = 0; d.modo = undefined; d.corsa = undefined; d.impatto = vn; __s.scena.evid.f = 0
+      d.tonfo = null; if (storto) d.corsa = d.rotta - storto; (await_()).tocca(d, vn, alto, piega); if (!d.caduta) (await_()).cadi(d, 'atterraggio', 1); if (!d.caduta) { console.warn('NON CADE', nome); continue }
+      const v0 = d.v; let dove = null, t = 0, su = 0, max = 0; const T = [0.3, 0.7, 1.2, 1.9, 2.8, 4.2]
+      for (const q of T) { while (D().caduta && t < q) { passi(1); t += 1 / 60; su = Math.max(su, D().caduta?.su ?? 0) } if (!D().caduta) break; __s.scena.evid.f = 0; passi(1); t += 1 / 60; yield daQui([3.6, 0.6, 1.5], [0, 0, 0.6], `${nome}, ${q} s`, 44) }
+      while (D().caduta && t < 20) { passi(1); t += 1 / 60 } console.warn('CADUTA', nome, `in piedi dopo ${t.toFixed(1)} s`, JSON.stringify(d.male && Object.fromEntries(Object.entries(d.male).filter(([, x]) => typeof x === 'number' && x > 0.02).map(([k, x]) => [k, +x.toFixed(2)])))) }
+  },
+  *tavolate() { // le cadute con la tavola: piano, di schiena da in alto, lunga e veloce
+    for (const [nome, vn, alto, v, storto, modo] of [['tavola, piano', 2, 0.3, 5, 0], ['tavola, stella', 9, 4, 18, 0.9, 'stella']]) { const P = posto('pista', [0.2, 0.4], 70); via(P, v, 'tavola'); passi(12); const d = D(); d.v = v; d.male = null; d.immune = 0; d.modo = modo; if (storto) d.corsa = d.rotta - storto; (await_()).tocca(d, vn, alto, 30); if (!d.caduta) (await_()).cadi(d, 'atterraggio', 1); d.modo = undefined; let t = 0
+      for (const q of [0.4, 0.8, 1.2, 1.8, 2.6, 4]) { while (D().caduta && t < q) { passi(1); t += 1 / 60 } if (!D().caduta) break; __s.scena.evid.f = 0; passi(1); yield daQui([3.6, 0.6, 1.5], [0, 0, 0.6], `${nome}, ${q} s`, 44) } while (D().caduta) passi(1) }
+  },
+  *sangue() { // da vicino: il viso, la stoffa, la neve; poi la striscia di chi scivola; poi con l'interruttore spento
+    for (const [dove, modo, v] of [['viso', 'scorpione', 13], ['spalla', 'spalla', 16]]) { const P = posto('pista', [0.15, 0.35], 70); via(P, v); passi(12); const d = D(); d.male = null; d.immune = 0; d.modo = modo; (await_()).cadi(d, 'atterraggio', 1); d.modo = undefined; d.caduta.giace = 1.5; while (d.caduta.t < d.caduta.batte + 0.03) passi(1); (await_()).ferisci(d, { dove, quanto: 1, lato: 1, sangue: true })
+      while (D().caduta && D().caduta.t < 1.35) passi(1); passi(40); __s.scena.evid.f = 0; passi(1); yield daQui([1.6, 1.2, 1.5], [-0.5, 0, 0.1], `${dove}, a terra`, 44); while (D().caduta) passi(1); passi(6); __s.scena.evid.f = 0; passi(1); yield daQui([2.4, 0.9, 1.6], [0, -0.16, 1.42], `${dove}, in piedi`, 19); yield daQui([-1.5, 1.5, 2.6], [-1.5, 0, 0], `${dove}, la neve`, 60); yield scatto('nel gioco') }
+  },
+  *male() { // gli acciacchi in piedi, uno per volta, e il sangue sul viso e sulla tuta (src/male.js)
+    const P = posto('pista', [0.1, 0.3], 80); __s.scena.evid.f = 0
+    for (const [dove, lato, txt, v] of [['braccio', 1, 'braccio destro', 4], ['fianco', -1, 'fianco sinistro', 4], ['gamba', 1, 'gamba destra', 3], ['viso', 1, 'viso', 4]]) { via(P, v); D().male = null; passi(20); D().eventi.length = 0; (await_()).ferisci(D(), { dove, lato, quanto: 0.9, sangue: true }); passi(75); __s.scena.evid.f = 0; passi(1); yield daQui([dove === 'viso' ? 2.2 : 2.6, dove === 'viso' ? 0.7 : 0.9, dove === 'viso' ? 1.6 : 1.4], [0, dove === 'viso' ? -0.2 : 0, dove === 'viso' ? 1.5 : 0.9], txt, dove === 'viso' ? 17 : 40) }
+    yield scatto('nel gioco')
+  },
   *caduta() { via(posto('fuori', [0.2, 0.42], 60), 13); passi(30); (await_()).cadi(D(), 'busto'); for (const n of [12, 18, 24, 40, 60]) { passi(n); yield scatto() } yield daQui([-4, 3.4, 2.2], [-3, 0, 0], 'solco') },
 }
 // la forma del corpo nella neve: a terra, da sopra, e quello che resta quando ci si è rialzati
@@ -127,6 +147,7 @@ function* stampo(tipo, modi, attrezzo) {
     for (const q of [0.55, 1.15, 1.9]) { while (D().caduta && D().caduta.t < q) passi(1); yield scatto() }
     const d = D(), x = d.x, z = d.z, r = d.corsa ?? d.rotta, fx = Math.sin(r), fz = -Math.cos(r); while (D().caduta) passi(1); passi(70)
     yield fuori([x - fx * 2.2 + fz * 1.6, z - fz * 2.2 - fx * 1.6, 2.6], [x - fx * 0.6, z - fz * 0.6, 0], `${tipo} ${m} da vicino`); yield fuori([x - fx * 5 + fz * 4, z - fz * 5 - fx * 4, 4.2], [x - fx * 2, z - fz * 2, 0]) } }
-let caduta_ = null; import('/src/caduta.js').then((m) => { caduta_ = m }); const await_ = () => caduta_
+const CADUTE = [['scivolone piano', 'pista', [0.1, 0.25], 2, 0.3, 5, 0, 40], ['saltino storto', 'pista', [0.15, 0.3], 5, 1.4, 11, 1.2, 40], ['salto alto rigido', 'pista', [0.1, 0.25], 10, 5, 12, 0, 10], ['lungo e veloce', 'pista', [0.3, 0.5], 9, 4, 21, 0.9, 20], ['fresca, punte sotto', 'fuori', [0.2, 0.42], 8, 3, 13, 0, 8], ['fresca, ripido e veloce', 'fuori', [0.3, 0.6], 12, 7, 19, 1, 25]]
+let caduta_ = null; Promise.all([import('/src/caduta.js'), import('/src/male.js'), import('/src/atterraggio.js')]).then((L) => { caduta_ = Object.assign({}, ...L) }); const await_ = () => caduta_
 window.SCENE = { metti(n) { __ultimo = null; coda = (LISTA[n] ?? SCENE.altre[n])() }, prossimo() { const r = coda.next(); return r.done ? null : r.value }, altre: {}, posto, via, passi, scatto, daQui, comando: (c) => { comando = c }, D, M, LISTA }
 const vecchio = window.avanza; window.avanza = () => { vecchio(); spia() }
