@@ -4,6 +4,8 @@
 import { INDICE } from './persone-corpo.js'
 import { passiBallo } from './passi-ballo.js'
 import { reggiVassoio } from './gesto-vassoio.js'
+import { passo, appoggio } from './passi-veri.js'
+import { levata } from './rialzarsi.js'
 export const B = { bx: 0, by: 1, bz: 2, brx: 3, bry: 4, brz: 5, sx: 6, sy: 7, sz: 8, tx: 9, ty: 10, tz: 11, L: 12, R: 26, spL: 40, spR: 41, bocca: 42, sorriso: 43, occhi: 44, stupore: 45, broncio: 46, gx: 47, gy: 48, largo: 49, ginocchia: 50, aperti: 51, mL: 52, mR: 53, ditaL: 54, ditaR: 55, su: 56 }
 const N = 57
 // quanto in fretta ogni parte raggiunge il bersaglio: il bacino guida, mani e testa seguono in ritardo (sovrapposizione)
@@ -52,6 +54,14 @@ export class Corpo {
       // chi sta accelerando mette il piede più avanti e più in fretta: dove sarà, non dov'è
       const m = this.moto, c = cos(this.giro), s = sin(this.giro), o = this.piedi[1 - chi], ho = this.casa(1 - chi, H2, 0), tira = v > .2 ? liscio(.12, .40, Math.hypot(ho.x - o.x, ho.z - o.z)) : 0, Q = T * (1 - .3 * tira), avanti = Q * (v > .2 ? 1.42 : .2), ax = v > .2 ? (m.ax * c + m.az * s) * T * Q * .9 : 0, az = v > .2 ? (-m.ax * s + m.az * c) * T * Q * .9 : 0, h = this.casa(chi, H, 0); this.passo(chi, h.x + this.vx * avanti + ax, h.z + this.vz * avanti + az, h.g, Q, v > .2 ? .075 : .05); this.turno = 1 - chi }
   }
+  /** A che punto del passo siamo (0 = tocca il tallone sinistro): lo dicono i piedi, il ciclo scorre liscio in mezzo. */
+  ciclo(t, v) {
+    const [a, b] = this.piedi, giu = appoggio(v), dt = Math.min(.1, Math.max(0, t - (this.tc ?? t))); this.tc = t; let f = this.fase ?? 0; f += dt / (2 * Math.max(.25, a.T, b.T)); const q = a.t < 1 ? giu + (1 - giu) * a.t : b.t < 1 ? .5 + giu + (1 - giu) * b.t : f, d = q - f; f += (d - Math.round(d)) * (1 - Math.exp(-dt * 12)); return this.fase = f - Math.floor(f)
+  }
+  /** Di quanto è piegata la caviglia i, in gradi (più = punta in giù). Chi sta in aria segue il suo volo, chi sta giù segue il volo dell'altro. */
+  caviglia(i) {
+    const f = this.piedi[i], o = this.piedi[1 - i], v = Math.hypot(this.vx, this.vz), giu = appoggio(v), u = f.t < 1 ? giu + (1 - giu) * f.t : o.t < 1 ? Math.min(giu, Math.max(0, giu - .5 + (1 - giu) * o.t)) : 0; return passo(this.s, v, i ? u + .5 : u)[24 + i] * .82
+  }
   /** Il peso: chi parte, frena o gira si inclina, e busto, testa e braccia arrivano dopo il bacino. Riempie O, che si somma ai bersagli. */
   inerzia(dt) {
     const m = this.moto, O = this.O, X = this.X, c = cos(this.giro), s = sin(this.giro), vx = (this.x - m.x) / dt, vz = (this.z - m.z) / dt, w = gira(this.giro - m.g) / dt; m.x = this.x; m.z = this.z; m.g = this.giro; O.fill(0); if (Math.hypot(vx, vz) > 9 || this.siede) { m.vx = m.vz = m.ax = m.az = m.w = 0; return }
@@ -70,18 +80,21 @@ export class Corpo {
     }
     if (!this.siede && !this.fermi) this.bilancia(dt)
     if (this.siede !== this.era) { this.era = this.siede; this.pianta() }
-    let basso = 0; for (const f of this.piedi) { if (f.t < 1) { f.t = Math.min(1, f.t + dt / f.T); if (f.t === 1 && !this.siede) { const q = Math.min(1, Math.hypot(this.vx, this.vz) / 1.6) * Math.min(1, f.su * 14); V[B.ginocchia] += .16 * q; V[B.tx] += 16 * q; V[B.spL] -= 30 * q; V[B.spR] -= 30 * q } /* il tallone tocca: il colpo sale fino alla testa */ const u = f.t, e = liscio(0, 1, u); f.x = lerp(f.x0, f.x1, e); f.z = lerp(f.z0, f.z1, e); f.g = lerp(f.g0, f.g1, e); f.y = lerp(f.y0, f.y1, liscio(.1, .9, u)) + f.su * sin(PI * Math.pow(u, .8)); f.punta = sin(PI * u) * (u < .5 ? 16 + Math.min(1, Math.max(0, Math.hypot(this.vx, this.vz) - 1.5)) * 34 : -10) } else f.punta *= Math.exp(-dt * 18) }
+    // chi frena mentre il piede è in volo non lo lascia andare dove voleva: lo posa sotto di sé
+    if (!this.siede && !this.fermi && !this.aria) for (let i = 0; i < 2; i++) { const f = this.piedi[i]; if (f.t >= 1) continue; const h = this.casa(i, H, 0), r = (1 - f.t) * f.T + (Math.hypot(this.vx, this.vz) > .2 ? .18 : 0), ex = h.x + this.vx * r - f.x1, ez = h.z + this.vz * r - f.z1, e = Math.hypot(ex, ez); if (e > .2) { const q = (1 - .2 / e) * (1 - Math.exp(-dt * 14)); f.x1 += ex * q; f.z1 += ez * q; f.y1 = this.terra(f.x1, f.z1) } }
+    for (let i = 0; this.va && i < 2; i++) { const f = this.piedi[i]; f.punta += (this.caviglia(i) * this.va - f.punta) * (1 - Math.exp(-dt * 26)) }
+    for (const f of this.piedi) { if (f.t < 1) { f.t = Math.min(1, f.t + dt / f.T); if (f.t === 1 && !this.siede) { const q = Math.min(1, Math.hypot(this.vx, this.vz) / 1.6) * Math.min(1, f.su * 14); V[B.ginocchia] += .16 * q; V[B.tx] += 16 * q; V[B.spL] -= 30 * q; V[B.spR] -= 30 * q } /* il tallone tocca: il colpo sale fino alla testa */ const u = f.t, e = liscio(0, 1, u); f.x = lerp(f.x0, f.x1, e); f.z = lerp(f.z0, f.z1, e); f.g = lerp(f.g0, f.g1, e); f.y = lerp(f.y0, f.y1, liscio(.1, .9, u)) + f.su * sin(PI * Math.pow(u, .8)) * (this.va ? .55 + .55 * liscio(2, 3.2, Math.hypot(this.vx, this.vz)) : 1); if (!this.va) f.punta = sin(PI * u) * (u < .5 ? 16 + Math.min(1, Math.max(0, Math.hypot(this.vx, this.vz) - 1.5)) * 34 : -10) } else if (!this.va) f.punta *= Math.exp(-dt * 18) }
     P.x = this.x; P.z = this.z; P.giro = this.giro; P.y = this.y + X[B.su] * k + (this.alza || 0) * k
     const c = cos(-this.giro), s = sin(-this.giro), I = INDICE, g = 1 / 3
     P.metti(I.Pelvis, X[B.brx], X[B.bry], X[B.brz]); P.metti(I.Spine, X[B.sx] * g - X[B.brx] * .25, X[B.sy] * g, X[B.sz] * g); P.metti(I.Spine1, X[B.sx] * g - X[B.brx] * .25, X[B.sy] * g, X[B.sz] * g); P.metti(I.Spine2, X[B.sx] * g, X[B.sy] * g, X[B.sz] * g); P.metti(I.Neck, X[B.tx] * .4, X[B.ty] * .4, X[B.tz] * .45); P.metti(I.Head, X[B.tx] * .6, X[B.ty] * .6, X[B.tz] * .55)
     P.metti(I.L_Clavicle, 0, 0, X[B.spL]); P.metti(I.R_Clavicle, 0, 0, -X[B.spR]); P.dita('L', X[B.L + 12], X[B.L + 13], X[B.ditaL]); P.dita('R', X[B.R + 12], X[B.R + 13], X[B.ditaR]); VISO.bocca = X[B.bocca]; VISO.sorriso = X[B.sorriso]; VISO.occhi = X[B.occhi]; VISO.stupore = X[B.stupore]; VISO.broncio = X[B.broncio]; VISO.sx = X[B.gx]; VISO.sy = X[B.gy]; P.viso(VISO)
     // il bacino scende quanto basta perché le gambe arrivino ai piedi
-    for (let i = 0; i < 2; i++) { const f = this.piedi[i], dx = f.x - this.x, dz = f.z - this.z; QX[i] = (dx * c + dz * s) / k; QZ[i] = (-dx * s + dz * c) / k; QY[i] = (f.y - this.y) / k - X[B.su] + (this.aria ? X[B.su] * this.aria : 0); if (this.crollo) { const s = i ? -1 : 1, w = this.crollo; QX[i] = lerp(QX[i], s * (.13 + .05 * sin(this.s + i * 2)), w); QY[i] = lerp(QY[i], .05 + .16 * (.5 + .5 * sin(this.s * 3 + i * 2.6)), w); QZ[i] = lerp(QZ[i], .02 + .10 * sin(this.s * 2 + i), w) } }
-    const lg = P.L.coscia + P.L.stinco - .004; P.bx = X[B.bx]; P.bz = X[B.bz]; let giu = X[B.by] - X[B.ginocchia]; if (!this.siede) for (let i = 0; i < 2; i++) { const h = (i ? -.088 : .088), o = Math.hypot(QX[i] - h - P.bx, QZ[i] - P.bz), max = Math.sqrt(Math.max(.01, lg * lg - o * o)) + QY[i] + P.L.caviglia - P.L.bacino; if (giu > max) giu = max } P.by = giu
+    for (let i = 0; i < 2; i++) { const f = this.piedi[i], dx = f.x - this.x, dz = f.z - this.z; QX[i] = (dx * c + dz * s) / k; QZ[i] = (-dx * s + dz * c) / k; QY[i] = (f.y - this.y) / k - X[B.su] + (this.aria ? X[B.su] * this.aria : 0); if (this.va) { const p = f.punta * PI / 180, d = p > 0 ? .125 : -.05; QZ[i] += d * (1 - cos(p)); QY[i] += d * sin(p) } /* il piede rotola: sul tallone quando arriva, sulla punta quando parte */ if (this.crollo) { const s = i ? -1 : 1, w = this.crollo; QX[i] = lerp(QX[i], s * (.13 + .05 * sin(this.s + i * 2)), w); QY[i] = lerp(QY[i], .05 + .16 * (.5 + .5 * sin(this.s * 3 + i * 2.6)), w); QZ[i] = lerp(QZ[i], .02 + .10 * sin(this.s * 2 + i), w) } }
+    const lg = P.L.coscia + P.L.stinco - .004; P.bx = X[B.bx]; P.bz = X[B.bz]; let giu = X[B.by] - X[B.ginocchia]; if (!this.siede) for (let i = 0; i < 2; i++) { const h = (i ? -.088 : .088), o = Math.hypot(QX[i] - h - P.bx, QZ[i] - P.bz), max = Math.sqrt(Math.max(.01, lg * lg - o * o)) + QY[i] + P.L.caviglia - P.L.bacino + (this.va ? .30 * sin(PI * this.piedi[i].t) * this.va : 0); if (giu > max) giu = max } P.by = giu
     P.avanti(); const sp = I.Spine2 * 4, sv = I.Spine2 * 3
     for (let i = 0; i < 2; i++) { const f = this.piedi[i], l = i ? 'R' : 'L'; P.piede(l, QX[i], QY[i], QZ[i], (gira(f.g - this.giro)) * 180 / PI, f.punta + (this.punte || 0), (i ? -1 : 1) * (this.siede ? .12 : .08), 1) }
     for (let i = 0; i < 2; i++) { const o = i ? B.R : B.L, l = i ? 'R' : 'L', m = X[i ? B.mR : B.mL]; let x = X[o], y = X[o + 1], z = X[o + 2]; if (m < .999) { ruotaV(P.R, sp, x - P.r[sv], y - P.r[sv + 1], z - P.r[sv + 2]); x = lerp(P.P[sv] + VV[0], x, m); y = lerp(P.P[sv + 1] + VV[1], y, m); z = lerp(P.P[sv + 2] + VV[2], z, m) } P.mano(l, x, y, z, X[o + 3], X[o + 4], X[o + 5]); P.palmo(l, X[o + 6], X[o + 7], X[o + 8], X[o + 9], X[o + 10], X[o + 11]) }
-    P.avanti(); if (riga >= 0) P.scrivi(riga)
+    this.va = 0; if (this.leva) levata(this, dt); P.avanti(); if (riga >= 0) P.scrivi(riga)
   }
   /** Da punto del gruppo a spazio della persona (scala tolta). */
   locale(o, x, y, z) { const c = cos(-this.giro), s = sin(-this.giro), dx = x - this.x, dz = z - this.z; o.x = (dx * c + dz * s) / this.k; o.z = (-dx * s + dz * c) / this.k; o.y = (y - this.y) / this.k; return o }
@@ -212,9 +225,14 @@ export const AZIONI = {
   /** Il vassoio sulla mano sinistra, la destra libera continua ad accompagnare il passo. */
   vassoio(c, t, m) { AZIONI.cammina(c, t, m); reggiVassoio(c, t, B) },
   /** Camminare con gli scarponi: passi larghi e rigidi, braccia che bilanciano. Corre se la velocità è alta. */
-  cammina(c, t, m) { c.riposo(); vivo(c, t); const T = c.T, v = Math.hypot(c.vx, c.vz), a = c.piedi[0], b = c.piedi[1], w = Math.min(1, v / 1.2), co = liscio(2, 3.4, v), fa = a.t < 1 ? 1 - 2 * a.t : b.t < 1 ? -(1 - 2 * b.t) : 0, l = a.t < 1 ? -sin(PI * a.t) : b.t < 1 ? sin(PI * b.t) : 0; T[B.bx] = l * .045 * w * (1 - co * .6); T[B.brz] = -l * 4.5 * w; T[B.sz] = l * 5 * w; T[B.by] = -.02 * w + (.03 * co) * abs(l); T[B.sx] = 4 + v * 3.4; T[B.bz] = -.01; T[B.ginocchia] = .03 + .03 * co; T[B.largo] = .04; T[B.sy] = fa * 9 * w; T[B.bry] = -fa * 6 * w
-    { const p = c.seme, z = caso(p * 2.7) - .5, y = caso(p * 6.1) - .5; T[B.by] += .020 * w * (1 - co) * (abs(l) - .5); T[B.bz] += .012 * w * sin(PI * 2 * (a.t < 1 ? a.t : b.t < 1 ? b.t : 0)); T[B.sx] += 5 * z; T[B.largo] += .018 * y; T[B.sz] += l * 3 * z * w; T[B.bx] *= 1 + y * .7 } // ognuno ha la sua andatura; il bacino sale a metà passo e spinge a ogni appoggio
-    for (const i of [0, 1]) { const s = i ? -1 : 1, d = -fa * s * w * (1 + .5 * (caso(c.seme * 3.3 + i) - .5)); c.mano(i, s * lerp(.31, .25, co), lerp(.93, 1.14, co) + abs(d) * .05, .07 + d * lerp(.17, .24, co)); c.palmo(i, 0, lerp(-1, .15, co), lerp(.25, 1, co), -s, 0, 0); c.dita(i, lerp(.35, .85, co), .3) } T[B.tx] += -v * 1.5 },
+  cammina(c, t, m) {
+    c.riposo(); vivo(c, t); const T = c.T, v = Math.hypot(c.vx, c.vz), co = liscio(2, 3.4, v), w = Math.min(1, v / .5), p = c.seme, z = caso(p * 2.7) - .5, y = caso(p * 6.1) - .5; c.va = w
+    // il passo di una persona vera (passi-veri.js), chiesto un attimo prima: le molle arrivano dopo
+    const f = c.ciclo(t, v), P = passo(c.s, v, f + .14 / (2 * Math.max(.25, c.piedi[0].T)))
+    for (let i = 0; i < 6; i++) T[i] = P[i] * w; T[B.bx] *= 1 + y * .7; T[B.sx] = (P[6] + 1.5 + v * .8 + 5 * z) * w; T[B.sy] = P[7] * w * (1 + z * .5); T[B.sz] = P[8] * w * (1 + z * .6); T[B.tx] += (P[9] - v * .6) * w; T[B.ty] += P[10] * w; T[B.tz] += P[11] * w
+    T[B.by] += (.024 + .014 * co) * w; T[B.ginocchia] = 0; T[B.largo] = .015 + .02 * co + .018 * y
+    for (const i of [0, 1]) { const s = i ? -1 : 1, o = i ? B.R : B.L, q = 12 + i * 3, g = 18 + i * 3, a = 1 + .5 * (caso(p * 3.3 + i) - .5), m0 = lerp(.02, .06, co); T[o] = lerp(T[o], P[q] + s * .012, w); T[o + 1] = lerp(T[o + 1], P[q + 1] + .05 * co, w); T[o + 2] = lerp(T[o + 2], m0 + (P[q + 2] - m0) * a * (1 + .7 * co) + .05 * co, w); T[o + 3] = lerp(T[o + 3], P[g], w); T[o + 4] = lerp(T[o + 4], P[g + 1], w); T[o + 5] = lerp(T[o + 5], P[g + 2], w); c.palmo(i, -s * .1, lerp(-1, .25, co), lerp(.32, 1, co), -s, 0, -.15); c.dita(i, lerp(.38, .85, co), .3); T[i ? B.spR : B.spL] += 2.5 * co }
+  },
   /** La fila che balla: mani sulle spalle di chi sta davanti (m.davanti = Corpo). */
   trenino(c, t, m) { AZIONI.cammina(c, t, m); const T = c.T, b = m.b, l = sin(b * PI); T[B.bx] += l * .05; T[B.sz] += l * 8; T[B.brz] -= l * 6; T[B.sorriso] = .9; canta(c, b, m.coro ? 1 : .5); if (m.davanti) { const d = m.davanti; for (const i of [0, 1]) { d.posa.punto(H2, i ? 'R_UpperArm' : 'L_UpperArm', (i ? .03 : -.03), .062, -.045); const p = c.locale(H, H2.x, H2.y, H2.z); c.mano(i, p.x, p.y, p.z - .055, 1); c.palmo(i, 0, -.12, 1, 0, -1, -.1); c.dita(i, .35, .3); c.gomito(i, i ? -.8 : .8, -1, 0) } } else { FIGURE[m.coro ? 'pugno' : 'nuoto'](c, b, 1) } },
   /** A braccetto: m.vicini = [sinistra, destra] Corpi o null; dondolano insieme. */
