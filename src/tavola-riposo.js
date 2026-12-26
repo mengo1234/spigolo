@@ -20,7 +20,7 @@ export function stancaTavola(d, p, P, dt) {
     const v = q.braccia[n + l], o = prima[n + l], w = l === 'S' ? wS : wD, r = [-v[0] * fz + v[2] * fx, v[1], -(v[0] * fx + v[2] * fz)]
     B[n + l] = P.suoi ? r : [0, 1, 2].map((i) => tra(o[i], r[i], w))
   }
-  q.braccia = B; q.mischia = P.suoi ? d.pesoBraccia : null; return q
+  q.braccia = B; q.mischia = P.suoi ? d.pesoBraccia : p.mischia ?? null; return q
 }
 /** Le braccia sono quelle di serie (levette) o le tue? */
 export const diSerie = (B) => !B || Object.keys(BRACCIA).every((k) => BRACCIA[k].every((v, i) => Math.abs(v - B[k][i]) < 1e-3))
