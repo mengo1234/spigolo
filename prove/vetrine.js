@@ -21,3 +21,37 @@ export const pali = async (scena) => {
   l[3].colpo = { ax: 0.8, az: 0.6, a: 0.42 }; l[4].colpo = { ax: 0.5, az: 0.86, a: 1.47 }; P.aggiorna(0, 2)
   const G = new PorteGara(scena, () => 0); G.pianta(0, -3, 0, '#c8161d'); const q = G.pianta(2.6, -3.4, 0, '#1450b4'); q.piega.set([0.15, 0.5, 0.05, 0.2]); G.S.passo?.(0, 0)
 }
+
+const sta = (scena, o, x = 0, y = 0, z = 0, giro = 0) => { o.position.set(x, y, z); o.rotation.y = giro; o.traverse((q) => { q.castShadow = q.receiveShadow = true }); scena.add(o); return o }
+/** Un'arma o una cosa da lanciare, in aria a un metro e mezzo: nome come in public/armi. */
+export const arma = async (scena, nome = 'caccia', scala = 1) => { const { modello } = await import('../src/armi-modelli.js'), g = modello(nome); await g.userData.pronto; sta(scena, g, 0, 1.5, 0, Math.PI / 2).scale.setScalar(+scala) }
+/** Un mezzo dei carabinieri sulla neve: motoslitta, elicottero (e le versioni _lontano). */
+export const mezzo = async (scena, nome = 'motoslitta', y = 0) => { const { modello } = await import('../src/armi-modelli.js'), g = modello(nome, 'mezzi'); await g.userData.pronto; sta(scena, g, 0, +y, 0) }
+/** Una seggiola intera (sedile a mezzo metro da terra) con morsa, sedili, barra, cupola: nome dell'impianto. su = 1 alza la barra e la cupola. */
+export const seggiola = async (scena, nome = 'Enzian', posti = 6, su = 0) => {
+  const V = await import('../src/veicoli.js'), s = V.seggiola(+posti, nome), m = V.materialiVeicoli(), g = new THREE.Group(), T = (geo, mat) => { const o = new THREE.Mesh(geo, mat); g.add(o); return o }, morsa = s.semplice ? V.morsaFissa() : V.morsa()
+  morsa.setAttribute('apre', new THREE.BufferAttribute(new Float32Array(morsa.attributes.position.count), 1)); T(morsa, m.morsa); T(s.telaio, m.ferro); T(s.sedili, m.sedile); const b = T(s.barra, m.ferro); b.matrixAutoUpdate = false; V.barraMossa(b.matrix, +su); s.numero.setAttribute('cella', new THREE.BufferAttribute(new Float32Array(s.numero.attributes.position.count).fill(6), 1)); T(s.numero, m.numeri)
+  if (s.vetro) { const A = new THREE.Matrix4(), cu = [T(s.bordo, m.sedile), T(s.vetro, m.cupola(s.stile))]; const { cupolaMondo } = await import('../src/impianti.js'); for (const c of cu) { c.matrixAutoUpdate = false; cupolaMondo(c.matrix, new THREE.Matrix4(), A, +su) } cu[1].renderOrder = 3 }
+  sta(scena, g, 0, 4, 0); if (s.vetro) g.children.at(-1).castShadow = false
+}
+export const cabina = async (scena) => {
+  const V = await import('../src/veicoli.js'), s = V.cabina(), m = V.materialiVeicoli(), g = new THREE.Group(), T = (geo, mat) => { const o = new THREE.Mesh(geo, mat); g.add(o); return o }, morsa = V.morsa(), t = V.targaCabina(), v = V.vetroCabina()
+  morsa.setAttribute('apre', new THREE.BufferAttribute(new Float32Array(morsa.attributes.position.count), 1)); T(morsa, m.morsa); T(s.ferro, m.ferro); T(s.guscio, m.scocca); T(s.nero, m.sedile); for (const a of s.ante) T(a, m.scocca); s.numero.setAttribute('cella', new THREE.BufferAttribute(new Float32Array(s.numero.attributes.position.count).fill(6), 1)); T(s.numero, m.numeri)
+  const n = g.children.length; sta(scena, g, 0, 4, 0); for (const [q, w] of [[s.vetro, v], ...s.vetriAnte.map((q) => [q, v]), [t.g, t.m]]) { const o = new THREE.Mesh(q, w); o.renderOrder = 3; g.add(o) }
+}
+/** Il pilone in piedi, e la sua testa. */
+export const pilone = async (scena, giu = 0) => {
+  const I = await import('../src/impianti.js'), G = I.geometrie(), M = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.55, roughness: 0.45 }), P = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, color: 0xc4421c }), N = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })
+  const g = new THREE.Group(); g.add(new THREE.Mesh(G.fusto, M), new THREE.Mesh(G.materasso, P), new THREE.Mesh(G.neve, N)); const t = new THREE.Mesh(+giu ? G.testaGiu : G.testa, M); t.position.y = 12.6; g.add(t); sta(scena, g)
+}
+/** Cose del bosco: abete:0, larice, cembro, alberello, cespuglio, ceppo, caduto, zolla. */
+export const bosco = async (scena, nome = 'abete', k = 0, scala = 1) => {
+  const { FORME_BOSCO: F, materialeBosco } = await import('../src/alberi.js'), geo = nome === 'abete' ? F.abete(+k, false) : F[nome](false), o = new THREE.InstancedMesh(geo, materialeBosco(), 1); o.setMatrixAt(0, new THREE.Matrix4().makeScale(+scala, +scala, +scala)); o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3).fill(1), 3); geo.setAttribute('pendio', new THREE.InstancedBufferAttribute(new Float32Array(2), 2)); o.frustumCulled = false; o.castShadow = o.receiveShadow = true; scena.add(o); await new Promise((r) => setTimeout(r, 1500))
+}
+/** La rete di protezione, la corda con le fiamme e tre astine dello snowpark. */
+export const reti = async (scena) => {
+  const { recinto, cordone } = await import('/src/recinti.js'), { astina } = await import('/src/parco-neve.js'), { Banco } = await import('/src/banco.js')
+  scena.add(recinto([[-5, -2], [0, -2.4], [5, -2]], { scena }), cordone([[-5, 1], [0, 1.2], [5, 1]], { scena })); const B = new Banco(2); astina(B, -2, 2.6, '#c8285a'); astina(B, 0, 2.6, '#1c5fb8', 1.15, -1); scena.add(B.maglia())
+}
+/** Quello che si tiene in mano dai cubi «?»: palla, pallone, tazza, cristallo dello yeti. */
+export const inMano = async (scena) => { const { Cubi } = await import('../src/cubi.js'), C = new Cubi({ scena, altezza: () => 0, posti: [], gente: () => [] }); Object.values(C.mani).forEach((m, i) => { m.visible = true; m.position.set((i - 1.5) * 0.55, 1, 0) }) }

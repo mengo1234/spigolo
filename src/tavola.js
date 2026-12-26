@@ -118,13 +118,13 @@ export function passoTavola(d, m, dt) {
   if (v > 0.35 && !d.aria && Math.cos(corsa - th) < -0.12) { th += Math.PI; d.fakie = !d.fakie; d.spigolo = -d.spigolo; vn = -vn; d.eventi.push({ tipo: 'switch', fakie: d.fakie }) }
   th = giro(th); const beta = giro(th - corsa), larga = Math.abs(beta)
 
-  d.x += Math.sin(corsa) * v * dt; d.z -= Math.cos(corsa) * v * dt; d.v = v; d.rotta = th; d.moto = corsa // la direzione vera, anche quando la differenza è troppo piccola per mostrarla
+  const x0 = d.x, z0 = d.z; d.x += Math.sin(corsa) * v * dt; d.z -= Math.cos(corsa) * v * dt; d.v = v; d.rotta = th; d.moto = corsa // la direzione vera, anche quando la differenza è troppo piccola per mostrarla
   if (v < 0.6 && tr > 0.5 && G > 0.04) corsa += limita(giro(massima - corsa), -dt * 2.6, dt * 2.6) // fermo di traverso si guarda a valle, e la camera con te
   d.corsa = Math.abs(giro(th - corsa)) > 0.02 && !(v < 0.2 && tr < 0.05) ? corsa : undefined
   d.sbando = d.aria ? 0 : limita(Math.abs(vn) / 4, 0, 1); d.spazza = 0
   d.derapata = d.aria ? 0 : Math.sign(beta) * liscio(0.3, 1.25, Math.min(larga, Math.PI - larga)) // per spruzzi, suono e camera
   d.giro += (giro(corsa - prima) / dt - d.giro) * Math.min(1, dt * 14)
-  const u = !d.aria && M.urto(d.x, d.z)
+  const u = M.urti ? M.urti.sciatore(d, x0, z0) : !d.aria && M.urto(d.x, d.z)
   if (u) {
     const dx = d.x - u[0], dz = d.z - u[1], L = Math.hypot(dx, dz) || 1, R = L < 3 ? 1.9 : 7.7
     d.x = u[0] + dx / L * R; d.z = u[1] + dz / L * R; d.rotta += (Math.sign(giro(massima - th)) || 1) * 0.5; d.corsa = undefined

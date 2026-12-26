@@ -59,7 +59,7 @@ export class Panico {
     if (nuova) { G.vestiForma(n, 'paura'); a.w.fill(0); a.w[fermo ? P.fermo : P.sci] = 1 } n.giu = 0; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0)
     if (['urla', 'accuccia', 'maniSu', 'filma', 'telefona'].includes(fa) || (fa === 'fugge' && a.stile === 1)) this.lascia(n) // i bastoni cadono
     if (fa === 'filma' || fa === 'telefona') this.telefono(n, fa); else if (n.tel) n.tel.visible = false
-    if (Math.random() < 0.55 || fa === 'urla') dice(n, uno(altro.festa ? ['Che spettacolo!', 'Uooo!', 'Bellissimo!'] : fa === 'filma' ? FILMA : fa === 'telefona' ? CHIAMA : fa === 'maniSu' ? RESA : GRIDA), 2.4, 2.35)
+    if (Math.random() < 0.55 || fa === 'urla') dice(n, uno(altro.scontro ? ['Ehi!', 'Attento!', 'Ma guarda dove vai!', 'Ooh!'] : altro.festa ? ['Che spettacolo!', 'Uooo!', 'Bellissimo!'] : fa === 'filma' ? FILMA : fa === 'telefona' ? CHIAMA : fa === 'maniSu' ? RESA : GRIDA), 2.4, 2.35)
     if (fa === 'urla' || Math.random() < 0.3) this.suoni.urlo(this.dist(n), this.pan(n), corpoDi(n.taglia ?? this.gente.F.corpoPista(n.i))?.donna ? caso(0.6, 1) : caso(0, 0.4))
     return a
   }
@@ -80,7 +80,7 @@ export class Panico {
   colpito(n, e, S) {
     if (protetto(n) || (n.azione?.terra && n.azione.t < 1.5)) return false
     if (!n.servizio && !this.haForma(n)) { this.gente.butta(n, Math.random() < 0.5 ? -1 : 1, n.x - e.vx, n.z - e.vz); return true }
-    const v0 = n.servizio ? n.vc : n.azione?.v ?? (n.stato === 'scia' || n.stato === 'arriva' ? n.vc ?? 0 : 0), a = n.servizio ? (n.azione = { fa: 'cade', t: 0, w: n.w, v: v0, dura: 5, alto: 0.5 }) : this.comincia(n, 'cade', { alto: 0.5 }), l = Math.hypot(e.vx, e.vz) || 1, ang = verso(n.yaw, Math.atan2(e.vx, e.vz)), F = this.ferite(n, a, e), parte = F?.parte ?? e.parte, gamba = parte === 'gamba' && e.come === 'sparo', braccio = parte === 'braccio' && e.come === 'sparo'; e.presa = F
+    const v0 = n.servizio ? n.vc : n.azione?.v ?? (n.stato === 'scia' || n.stato === 'arriva' ? n.vc ?? 0 : 0), a = n.servizio ? (n.azione = { fa: 'cade', t: 0, w: n.w, v: v0, dura: 5, alto: 0.5 }) : this.comincia(n, 'cade', { alto: 0.5, scontro: e.come === 'scontro' }), l = Math.hypot(e.vx, e.vz) || 1, ang = verso(n.yaw, Math.atan2(e.vx, e.vz)), F = this.ferite(n, a, e), parte = F?.parte ?? e.parte, gamba = parte === 'gamba' && e.come === 'sparo', braccio = parte === 'braccio' && e.come === 'sparo'; e.presa = F
     const come = gamba ? 'fianco' : Math.abs(ang) > 2 ? 'indietro' : Math.abs(ang) < 1.05 ? 'avanti' : Math.random() < 0.5 ? 'fianco' : Math.abs(ang) > 1.57 ? 'indietro' : 'avanti'
     // quanto si è fatto male decide come va a finire
     const c = Math.random(), male = e.come === 'palla' ? 0 : e.come === 'botto' ? (e.k > 0.6 ? (c < 0.55 ? 2 : 1) : c < 0.5 ? 1 : 0) : gamba || braccio ? (c < 0.85 ? 1 : 0) : parte === 'testa' && e.come === 'sparo' ? 2 : e.forza < 0.75 ? (c < 0.3 ? 2 : 1) : c < 0.62 ? 2 : 1

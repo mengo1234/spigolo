@@ -11,11 +11,16 @@ export function uovo(B, [x, y, z], [a, b, c], ruvido = 0, seme = 0, nu = 24, nv 
 /** La stella alpina: brattee di lana bianca sopra una corona d'oro, i capolini a grappolo in mezzo. Guarda in su (y). */
 export function formaStella() {
   const B = new Banco(2), petalo = (L, W, y, alza, k, n, sfasa, spesso, oro) => B.qui([0, y, 0], [0, (k + sfasa) / n * PI2, 0], () => B.qui([0, 0, 0], [-alza, 0, 0], () => {
-    const larga = (v) => W * Math.sin(PI * Math.min(1, 0.10 + 0.90 * v ** 0.82)) ** 0.8 + 0.004, l = L * (1 + 0.07 * Math.sin(k * 5.1))
-    B.griglia(14, 12, (u, v) => { const a = u * PI2, w = larga(v), s = Math.cos(a), t = Math.sin(a); return [s * w, t * spesso * (0.35 + 0.65 * (1 - v)) + 0.10 * W * s * s - 0.05 * L * v * v + (oro ? 0.012 * Math.abs(s) ** 3 : 0.006 * Math.cos(s * 9) * (1 - v)), 0.05 + v * l] }, { giro: true, metri: [W * 3, L] })
+    // il petalo vero: canale in mezzo, due nervature, labbro tondo che si arriccia, punta che piega ognuna a modo suo
+    const q1 = Math.sin(k * 5.1 + sfasa * 9), q2 = Math.sin(k * 3.3 + 1 + sfasa * 4), l = L * (1 + 0.08 * q1), larga = (v) => (W * Math.sin(PI * Math.min(1, 0.12 + 0.88 * v ** 0.86)) ** 0.72 + 0.005) * (1 + (oro ? 0 : 0.035 * Math.sin(v * 23 + k * 2) + 0.02 * Math.sin(v * 47 + k)))
+    B.griglia(oro ? 28 : 24, 14, (u, v) => {
+      const a = u * PI2, w = larga(v), c = Math.cos(a), s = c, t = Math.sin(a), su = t > 0 ? 1 : 0.55, m = Math.sqrt(Math.max(0, 1 - s * s)), canale = Math.exp(-((s / 0.26) ** 2)), costa = Math.exp(-(((Math.abs(s) - 0.55) / 0.2) ** 2))
+      const spess = spesso * (0.09 + 0.91 * (1 - v) ** 0.6) * (Math.sign(t) * m ** 0.55) * su, pelle = t > 0 ? spesso * (1 - v * 0.8) * (-0.95 * canale + 0.42 * costa) * (0.3 + 0.7 * Math.min(1, v * 6)) : 0
+      return [s * w + 0.05 * q2 * l * v ** 3, spess + pelle + (oro ? 0.17 : 0.24) * W * s * s * (1 - 0.35 * v) - (0.05 - 0.07 * q2) * L * v * v + 0.02 * L * q1 * s * v, 0.05 + v * l]
+    }, { giro: true, metri: [W * 3, L] })
   }))
   B.con('#ffc02e', 'oro'); for (let k = 0; k < 9; k++) petalo(0.80, 0.15, -0.03, 0.06, k, 9, 0, 0.022, true)
-  B.con('#fbf6e6', 'tessuto'); for (let k = 0; k < 9; k++) petalo(k % 2 ? 0.55 : 0.67, 0.105, 0.03, 0.13, k, 9, 0.5, 0.034); for (let k = 0; k < 7; k++) petalo(0.40, 0.078, 0.075, 0.30, k, 7, 0.2, 0.028)
+  B.con('#f4efe0', 'neve'); for (let k = 0; k < 9; k++) petalo(k % 2 ? 0.55 : 0.67, 0.105, 0.03, 0.13, k, 9, 0.5, 0.034); for (let k = 0; k < 7; k++) petalo(0.40, 0.078, 0.075, 0.30, k, 7, 0.2, 0.028)
   for (let k = 0; k < 7; k++) { const a = k / 6 * PI2, r = k === 6 ? 0 : 0.105, x = r * Math.cos(a), z = r * Math.sin(a), y = 0.11 + (k === 6 ? 0.035 : 0); B.con('#e9c24a', 'tessuto'); uovo(B, [x, y, z], [0.062, 0.05, 0.062], 0.1, k, 12, 8); B.con('#ffb51c', 'oro'); for (let j = 0; j < 9; j++) { const g = j * 2.399, q = 0.05 * Math.sqrt(j / 9); uovo(B, [x + Math.cos(g) * q, y + 0.044 - q * 0.35, z + Math.sin(g) * q], [0.0125, 0.0125, 0.0125], 0, 0, 7, 5) } }
   return B.forma()
 }

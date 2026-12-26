@@ -17,6 +17,7 @@ export const aTerra = (vr) => limita(0.52 * Math.pow(Math.max(vr, 0.2), -0.54), 
 /** Le andature: a che punto del ciclo ogni zampa tocca (ant. sin., ant. des., post. sin., post. des.) e per quanto porta il peso. */
 export const ANDATURE = {
   passo: { fasi: [0.17, 0.67, 0, 0.5], porta: 0.63, su: 0.012, onde: 2, becca: 0.008, schiena: 0.012, alza: 0.13 },
+  agguato: { fasi: [0.21, 0.71, 0, 0.5], porta: 0.72, su: 0.003, onde: 2, becca: 0.003, schiena: 0.006, alza: 0.11 }, // il lupo che si avvicina: tre zampe sempre a terra, schiena ferma
   trotto: { fasi: [0.5, 0, 0, 0.5], porta: 0.44, su: 0.034, onde: 2, becca: 0.006, schiena: 0.015, alza: 0.24 },
   galoppo: { fasi: [0.46, 0.60, 0, 0.13], porta: 0.27, su: 0.06, onde: 1, becca: 0.10, schiena: 0.20, alza: 0.34 },
   balzi: { fasi: [0.44, 0.50, 0, 0.05], porta: 0.22, su: 0.22, onde: 1, becca: 0.15, schiena: 0.17, alza: 0.52 }, // capriolo e camoscio: tutte insieme, e si vola
@@ -26,10 +27,10 @@ const NOMI = Object.keys(ANDATURE)
 
 /** Le misure di una specie, ricavate una volta sola dalle articolazioni del modello. */
 export class Ossatura {
-  constructor(giunti, S) {
+  constructor(giunti, S, asse = null) {
     const r = this.r = new Float32Array(N_OSSA * 3), G = (n) => giunti[n]
     for (let i = 0; i < 31; i++) { const q = G(OSSA[i]); r.set(q, i * 3) }
-    this.S = S; this.muso = Float32Array.from(G('muso')); this.codaF = Float32Array.from(G('codaF'))
+    this.S = S; this.asse = asse; this.muso = Float32Array.from(G('muso')); this.codaF = Float32Array.from(G('codaF'))
     const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), v = (n) => G(n)
     this.gambe = [['A', 'S'], ['A', 'D'], ['P', 'S'], ['P', 'D']].map(([q, l], k) => {
       const C = q === 'A' ? ['omero', 'radio', 'metaA', 'piedeA', 'puntaA'] : ['femore', 'tibia', 'metaP', 'piedeP', 'puntaP'], P = C.map((n) => v(n + l)), ossa = C.slice(0, 4).map((n) => I[n + l])
@@ -65,7 +66,7 @@ export class Corpo {
     this.O = ossatura; this.k = scala; this.R = new Float32Array(N_OSSA * 9); this.P = new Float32Array(N_OSSA * 3); this.muso = new Float32Array(3); this.L = new Float32Array(9)
     this.fase = Math.random(); this.t = Math.random() * 50; this.piedi = [0, 1, 2, 3].map(() => ({ x: 0, y: 0, z: 0, x0: 0, y0: 0, z0: 0, su: false, u: 0, tocca: false, alto: 0 }))
     this.a = { ...ANDATURE.passo, fasi: [...ANDATURE.passo.fasi] }; this.y = 0; this.beccheggio = 0; this.rollio = 0; this.bruca = 0; this.brucaA = 0; this.gYaw = 0; this.gSu = 0; this.piegaS = 0; this.peso = [1, 1, 1, 1]; this.zoppa = -1
-    this.orecchie = [0, 0]; this.scodinzola = 0; this.bocca = 0; this.accucciato = 0; this.siede = 0; this.corna = 1; this.collo = 1; this.volo = 0; this.acqua = 0; this.salta = true; this.ansima = 0; this.coda = 0; this.ulula = 0
+    this.orecchie = [0, 0]; this.scodinzola = 0; this.bocca = 0; this.accucciato = 0; this.siede = 0; this.corna = 1; this.collo = 1; this.volo = 0; this.acqua = 0; this.salta = true; this.ansima = 0; this.coda = 0; this.ulula = 0; this.ringhio = 0; this.agguato = 0 // ringhio: labbro su e orecchie indietro; agguato: basso, testa in linea con la schiena, scapole che sporgono
   }
   posa(x, z, rotta) { this.salta = true; this.x = x; this.z = z; this.rotta = rotta }
 
@@ -113,7 +114,7 @@ export class Corpo {
     const w = this.fase * Math.PI * 2, vola = a.onde === 1, on = vola ? -Math.cos(w + 0.75) : -Math.cos(2 * w + 0.4), forza = limita(v / 2.2, 0.35, 1) * moto; this.volo = vola ? Math.max(0, on) * a.su : 0
     this.fx = x; this.fz = z; this.x = x; this.z = z; this.rotta = rotta; this.v = v
     const zop = this.zoppa >= 0 ? Math.max(0, Math.sin((this.fase - a.fasi[this.zoppa]) * Math.PI * 2 + 0.6)) * moto : 0
-    const su = a.su * h * (vola ? on * 0.62 + 0.30 : on) * forza - 0.03 * h * zop - this.accucciato * h * 0.30 - this.siede * 0, p2 = (vola ? a.becca * Math.sin(w + 0.35) : a.becca * Math.sin(2 * w)) * forza + (this.zoppa >= 0 ? (this.zoppa < 2 ? -0.05 : 0.05) * zop : 0)
+    const su = a.su * h * (vola ? on * 0.62 + 0.30 : on) * forza - 0.03 * h * zop - this.accucciato * h * 0.30 - this.agguato * h * 0.20 - this.siede * 0, p2 = (vola ? a.becca * Math.sin(w + 0.35) : a.becca * Math.sin(2 * w)) * forza + (this.zoppa >= 0 ? (this.zoppa < 2 ? -0.05 : 0.05) * zop : 0)
     // da fermo il peso passa piano da una zampa all'altra; al passo il bacino e le spalle vanno sopra la zampa che porta
     const calma = (1 - moto) * (1 - this.accucciato), pesa = calma * (0.62 * Math.sin(this.t * 0.31) + 0.38 * Math.sin(this.t * 0.73 + 1.3)), lente = vola ? 0 : moto * (1 - 0.55 * liscio(1.4, 3.6, v)), sposta = h * (0.034 * pesa + 0.022 * Math.sin(w + 0.5) * lente)
     this.serpe = 0.055 * Math.sin(w - 0.4) * lente
@@ -136,11 +137,11 @@ export class Corpo {
     const se = this.serpe ?? 0; osso(1, g * 0.4 + se, arco * 0.55 + 0.006 * fiato, 0); osso(2, g * 0.5 + se * 0.8, arco * 0.55, -se * 0.5)
     // collo e testa: brucare, guardare, bilanciare il galoppo
     const B = this.bruca, gy = this.gYaw, gs = this.gSu, onda = this.v > 0.1 ? Math.sin(this.fase * Math.PI * 4 + 0.8) * 0.035 * this.moto : 0, U = this.ulula, corsa = liscio(2.5, 7, this.v ?? 0) * (S.colloCorsa ?? 0.30)
-    const giu = B * (S.brucaCollo ?? 1.05) + this.brucaA * B + corsa - becca * (1 - B) * 0.45 - gs * 0.45 + onda - U * 0.30 - sied * (S.siede ?? 0.5) * 0.25
+    const giu = B * (S.brucaCollo ?? 1.05) + this.brucaA * B + corsa - becca * (1 - B) * 0.45 - gs * 0.45 + onda - U * 0.30 - sied * (S.siede ?? 0.5) * 0.25 + this.agguato * 0.40 + this.ringhio * 0.10
     osso(3, gy * 0.34 + g * 0.35 - se * 0.9, giu, 0); osso(4, gy * 0.30 + g * 0.35 - se * 0.6, giu * 0.62 - U * 0.25, 0)
     osso(5, gy * 0.36, -giu * (B > 0.02 ? mix(1.0, S.brucaTesta ?? 0.55, B) : 1.0) - becca * 0.3 * (1 - B) + arco * 0.2 - gs * 0.55 - U * 0.75 + onda * -1.2 + sied * (S.siede ?? 0.5) * 0.95 * (1 - U), gy * 0.10 * (1 - B))
     const mastica = B > 0.5 ? 0.05 + 0.05 * Math.sin(t * 9) : 0; osso(6, 0, (S.chiudi ?? 0) * (1 - Math.min(1, this.bocca + this.ansima * 0.45)) + mastica - this.bocca * 0.12, 0)
-    const vO = liscio(5, 9, this.v ?? 0) * 0.5; for (let i = 0; i < 2; i++) { const l = i ? -1 : 1; osso(7 + i, l * this.orecchie[i] * 0.9, (S.orecchieSu ?? 0) * (1 - vO * 2) - vO - 0.10 * Math.abs(this.orecchie[i]), l * -vO * 0.3 + 0.05 * Math.sin(t * 23 + i) * (Math.sin(t * 0.9 + i * 2.1) > 0.94 ? 1 : 0) * 5) }
+    const vO = liscio(5, 9, this.v ?? 0) * 0.5; for (let i = 0; i < 2; i++) { const l = i ? -1 : 1; osso(7 + i, l * this.orecchie[i] * 0.9, (S.orecchieSu ?? 0) * (1 - vO * 2) - vO - 0.10 * Math.abs(this.orecchie[i]) - 0.75 * this.ringhio - 0.18 * this.agguato, l * -vO * 0.3 + 0.05 * Math.sin(t * 23 + i) * (Math.sin(t * 0.9 + i * 2.1) > 0.94 ? 1 : 0) * 5) }
     const cW = this.scodinzola, cc = this.coda, frusta = 0.55 * liscio(0.90, 0.98, Math.sin(t * 0.61)); for (let i = 9; i < 12; i++) osso(i, cW * Math.sin(t * (S.codaFreq ?? 3) - i * 0.6) * 0.5 - g * 0.3 - se * 1.6 + frusta * Math.sin(t * 15 - i * 0.8), cc * (i === 9 ? 0.9 : 0.35) + (S.codaCorsa ?? 0) * vO * (i === 9 ? 1.4 : 0.2), 0)
     osso(30, 0, 0, 0)
     if (this.collo !== 1) for (let i = 3; i < 5; i++) for (let j = 0; j < 3; j++) R[i * 9 + j] *= this.collo // la femmina ha il collo sottile
@@ -160,7 +161,7 @@ export class Corpo {
     // la scapola scorre sul torace
     if (G.ant) {
       const sc = G.scapola, q = pad * 9, dx0 = tx - this.x, dz0 = tz - this.z, avanti = (dx0 * sn + dz0 * cs - G.z * k) / (O.anca * k), ry = -limita(avanti * 0.42, -0.32, 0.32)
-      terna(A9, 0, 0, ry, 0); per(R, sc * 9, R, q, A9, 0); this.attacca(sc, pad); this.attacca(o0, sc)
+      terna(A9, 0, 0, ry, 0); per(R, sc * 9, R, q, A9, 0); this.attacca(sc, pad); if (this.agguato > 0.01) P[sc * 3 + 1] += this.agguato * O.anca * k * 0.075 * (p.su ? 1 - 1.4 * Math.sin(Math.PI * p.u) : 1); this.attacca(o0, sc)
     } else this.attacca(o0, pad)
     const ax = P[o0 * 3], ay = P[o0 * 3 + 1], az = P[o0 * 3 + 2]; let ex = tx - ax, ey = ty - ay, ez = tz - az, D = Math.hypot(ex, ey, ez) || 1e-3; const corta = G.riposo * k * (G.ant ? 0.50 : 0.80 - 0.34 * this.accucciato - 0.3 * this.siede); if (p.su && D < corta) { ey -= (corta - D) * 0.8; ex -= sn * (corta - D) * 0.5; ez -= cs * (corta - D) * 0.5; D = Math.hypot(ex, ey, ez) } const [La, Lb, Lc] = G.lung, a = La * k, b = Lb * k, c = Lc * k
     // quanto si chiude il carpo o il garretto
@@ -197,6 +198,10 @@ export class Corpo {
       const o = i * 9, q = i * 3, w = da + i * 12, a = r[q], b = r[q + 1], c = r[q + 2], X = P[q] - ox, Y = P[q + 1] - oy, Z = P[q + 2] - oz
       for (let j = 0; j < 3; j++) { const m0 = R[o + j] * k, m1 = R[o + 3 + j] * k, m2 = R[o + 6 + j] * k; out[w + j * 4] = m0; out[w + j * 4 + 1] = m1; out[w + j * 4 + 2] = m2; out[w + j * 4 + 3] = (j === 0 ? X : j === 1 ? Y : Z) - m0 * a - m1 * b - m2 * c }
     }
+    const M = this.O.asse; if (!M) return // il labbro di sopra: segue la testa, a riposo copre i denti, nel ringhio si arriccia in su e indietro
+    const g = this.ringhio, su = -0.011 + g * (0.0195 + 0.0018 * Math.sin(this.t * 41)), av = -0.006 * g, ly = su * M[2] + av * M[0], lz = su * M[3] + av * M[1], w = da + 372, v = da + 60
+    for (let j = 0; j < 12; j++) out[w + j] = out[v + j]
+    for (let j = 0; j < 3; j++) out[w + j * 4 + 3] += out[v + j * 4 + 1] * ly + out[v + j * 4 + 2] * lz
   }
 }
 export { I as OSSO, limita, liscio, giro, NOMI, terna, per }
