@@ -3,7 +3,7 @@
 import { nomeRifugio } from './insegne.js'
 import * as THREE from 'three'
 import { caso, fondiMaterie, ricco } from './scultura.js'
-import { costruisci, foglio, vetroTinto, vapore, leva, LAMPADE, SPINA, STILI } from './chiosco.js'
+import { costruisci, foglio, rinominaLavagna, vetroTinto, vapore, leva, LAMPADE, SPINA, STILI } from './chiosco.js'
 import { qualita, calma } from './qualita.js'
 import { Oste } from './oste.js'
 import { neveVista } from './festa.js'
@@ -104,9 +104,19 @@ export class Bancone {
 
   /** Costruisce il chiosco di questo rifugio, a fettine: finché non c'è resta quello di prima. */
   async arreda(n, nome) {
-    if (this.arredo === n) return; this.arredo = n; const U = {}, fine = qualita.nome === 'alta' || qualita.nome === 'ultra' ? 0.7 : qualita.nome === 'leggera' ? 0.4 : 0.52
-    for (const _ of costruisci(n, U, fine)) { await calma(); if (this.arredo !== n) return }
-    for (const [o, g] of [[this.casa, fondiMaterie([U.casa, U.neve])], [this.dentro, U.dentro], [this.vetri, U.vetri], [this.carte, U.carte], [this.fuoco, U.luci]]) { o.geometry.dispose(); o.geometry = g } this.carte.material.map?.dispose(); this.carte.material.map = foglio(n, nome); this.carte.material.needsUpdate = true; this.pronta = n
+    // Diversi rifugi hanno gli stessi legni e la stessa lavagna. Il nome
+    // segue l'insegna anche quando l'arredo precedente è ancora visibile.
+    if (this.pronta >= 0 && this.nomeLavagna !== nome) rinominaLavagna(this.carte.material.map, nome)
+    this.nomeLavagna = nome
+    if (this.arredo === n) return
+    this.arredo = n
+    const richiesta = this.richiestaArredo = {} // distingue anche due arrivi A → B → A
+    if (this.pronta === n) return
+    const U = {}, fine = qualita.nome === 'alta' || qualita.nome === 'ultra' ? 0.7 : qualita.nome === 'leggera' ? 0.4 : 0.52
+    for (const _ of costruisci(n, U, fine)) { await calma(); if (this.richiestaArredo !== richiesta) return }
+    for (const [o, g] of [[this.casa, fondiMaterie([U.casa, U.neve])], [this.dentro, U.dentro], [this.vetri, U.vetri], [this.carte, U.carte], [this.fuoco, U.luci]]) { o.geometry.dispose(); o.geometry = g }
+    this.carte.material.map?.dispose(); this.carte.material.map = foglio(n, this.nomeLavagna)
+    this.carte.material.needsUpdate = true; this.pronta = n
   }
 
   /** gesto: 'calmo', 'saluta', 'aspetta'. Servire e brindare: src/oste.js. */

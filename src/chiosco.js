@@ -148,11 +148,28 @@ export function foglio(n, nome) {
   NOMI.forEach((q, i) => { const X = (i % 4) * w, Y = W - (Math.floor(i / 4) + 1) * h, a = CARTA[(i + n) % 6], b = SEGNO[(i + n) % 6]; x.fillStyle = a; x.fillRect(X, Y, w, h); for (let k = 0; k < 160; k++) { x.fillStyle = `rgba(90,60,20,${0.05 * caso(k + i)})`; x.fillRect(X + caso(k * 3 + i) * w, Y + caso(k * 5 + i) * h, 8 * caso(k), 5 * caso(k * 7)) } x.strokeStyle = b; x.lineWidth = 4; x.strokeRect(X + 9, Y + 9, w - 18, h - 18); x.lineWidth = 1.5; x.strokeRect(X + 16, Y + 16, w - 32, h - 32); x.fillStyle = b
     x.beginPath(); const mx = X + w / 2, my = Y + h * 0.36; if (i % 3 === 0) { x.moveTo(mx - 52, my + 28); x.lineTo(mx - 14, my - 34); x.lineTo(mx + 4, my - 6); x.lineTo(mx + 20, my - 24); x.lineTo(mx + 52, my + 28) } else if (i % 3 === 1) for (let k = 0; k < 6; k++) { const q1 = k * PI / 3; x.moveTo(mx, my); x.ellipse(mx + 19 * Math.cos(q1), my + 19 * Math.sin(q1), 18, 8, q1, 0, TAU) } else for (let k = 0; k < 4; k++) { x.moveTo(mx, my - 38 + k * 14); x.lineTo(mx - 14 - k * 9, my - 12 + k * 14); x.lineTo(mx + 14 + k * 9, my - 12 + k * 14) } x.fill()
     x.textAlign = 'center'; x.font = `italic 700 ${q.length > 7 ? 32 : 39}px Georgia, serif`; x.fillText(q, mx, Y + h * 0.72, w - 40); x.font = '600 15px Georgia, serif'; x.fillText('FATTO IN CASA', mx, Y + h * 0.84) })
-  const X = W / 2, V0 = 0, H = W; x.fillStyle = '#20282a'; x.fillRect(X, V0, X, H); for (let k = 0; k < 420; k++) { x.strokeStyle = `rgba(225,232,228,${0.035 * caso(k)})`; x.lineWidth = 14 * caso(k * 3); x.beginPath(); const a = X + caso(k * 5) * X, b = caso(k * 7) * H; x.moveTo(a, b); x.lineTo(a + 170 * (caso(k * 9) - 0.5), b + 60 * (caso(k * 11) - 0.5)); x.stroke() }
+  dipingiLavagna(c, nome, false)
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
+}
+
+/** Il menù e le etichette sono già dipinti. Al cambio di nome si rifà solo
+ * la testata, con lo stesso fondo di gesso, sulla tela già in uso. */
+export function rinominaLavagna(mappa, nome) {
+  dipingiLavagna(mappa.image, nome, true)
+  mappa.needsUpdate = true
+}
+
+function dipingiLavagna(c, nome, soloTitolo) {
+  const x = c.getContext('2d'), W = c.width, X = W / 2, V0 = 0, H = W
+  if (soloTitolo) {
+    x.save(); x.beginPath(); x.rect(X, 0, X, 232); x.clip()
+  }
+  x.fillStyle = '#20282a'; x.fillRect(X, V0, X, H); for (let k = 0; k < 420; k++) { x.strokeStyle = `rgba(225,232,228,${0.035 * caso(k)})`; x.lineWidth = 14 * caso(k * 3); x.beginPath(); const a = X + caso(k * 5) * X, b = caso(k * 7) * H; x.moveTo(a, b); x.lineTo(a + 170 * (caso(k * 9) - 0.5), b + 60 * (caso(k * 11) - 0.5)); x.stroke() }
   const gesso = (t, a, b, f, col, al = 'left', largo = 620) => { x.textAlign = al; x.font = f; x.fillStyle = col; x.globalAlpha = 0.86; x.fillText(t, a, b, largo); x.globalAlpha = 0.25; x.fillText(t, a + 1.5, b + 1, largo); x.globalAlpha = 1 }
   gesso(nome, X * 1.5, 150, 'italic 700 96px Georgia, serif', '#f5e7c0', 'center', 690); x.strokeStyle = '#d9c890'; x.lineWidth = 5; x.beginPath(); x.moveTo(X + 120, 196); x.quadraticCurveTo(X * 1.5, 222, W - 120, 192); x.stroke()
+  if (soloTitolo) { x.restore(); return }
   Object.values(CIBI).filter((q) => q.tipo !== 'zaino').forEach((q, i) => { const y = 316 + i * 128; gesso(q.nome, X + 62, y, '600 62px Georgia, serif', ['#f3f1e6', '#f2d9a0', '#e8efe9'][i % 3], 'left', 520); gesso(`${q.prezzo}`, W - 62, y, '700 66px Georgia, serif', '#f2c25e', 'right'); x.fillStyle = 'rgba(240,240,230,.4)'; for (let d = 0; d < 4; d++) x.fillRect(W - 210 + d * 19, y - 8, 6, 6) })
-  gesso('Prosit!', X * 1.5, H - 70, 'italic 700 82px Georgia, serif', '#e98b7a', 'center'); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
+  gesso('Prosit!', X * 1.5, H - 70, 'italic 700 82px Georgia, serif', '#e98b7a', 'center')
 }
 
 // ───────── Quello che sta attorno a chi serve
