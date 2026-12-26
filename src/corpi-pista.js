@@ -47,7 +47,7 @@ function punti(mossa, prima, k) {
     v(9 + i * 3, J.mani[i]); v(15 + i * 3, J.gomiti[i]); v(21 + i * 3, J.ginocchia[i]); v(27 + i * 3, J.piedi[i].p); r(33 + i * 4, J.piedi[i].q); v(45 + i * 3, S[i].p); r(51 + i * 4, S[i].q)
     const b = B[i]; v(59 + i * 3, b?.p ?? J.mani[i]); d(65 + i * 3, b ? b.d.clone().normalize() : V(0, -1, 0)); o[74 + i] = b && b.p.distanceTo(J.mani[i]) < 0.12 ? 1 : 0
   }
-  if (J.tavola) { // le punte dei piedi stanno sempre dalla stessa parte, e ogni piede sta nel suo attacco (folla.js li mette accanto)
+  if (J.tavola?.sotto) { v(76, J.tavola.p); r(79, J.tavola.q) } else if (J.tavola) { // le punte dei piedi stanno sempre dalla stessa parte, e ogni piede sta nel suo attacco (folla.js li mette accanto)
     const T = J.tavola.q.clone(), punte = V(0, 0, 1).applyQuaternion(J.piedi[0].q).add(V(0, 0, 1).applyQuaternion(J.piedi[1].q)); if (punte.dot(V(1, 0, 0).applyQuaternion(T)) < 0) T.multiply(MEZZO); v(76, J.tavola.p); r(79, T)
     const da = J.piedi[0].p.clone().sub(J.piedi[1].p).dot(V(0, 0, 1).applyQuaternion(T)) < 0 ? 0 : 1
     for (let i = 0; i < 2; i++) { const n = i ? 1 - da : da; v(27 + i * 3, V(-0.05, F.SUOLA + SOPRA - 0.022, n ? PIEDI_TAVOLA : -PIEDI_TAVOLA).applyQuaternion(T).add(J.tavola.p)); r(33 + i * 4, T.clone().multiply(Q_().setFromAxisAngle(Y, Math.PI / 2 + (n ? -0.2 : 0.2)))) }
@@ -60,7 +60,7 @@ const MOSSE = new Map()
 function mosse(tavola, ferma, k) { const c = `${+tavola}${+ferma}${k}`; let L = MOSSE.get(c); if (!L) { L = []; for (const m of F.mosse(tavola, ferma)) L.push(punti(m, L[0], k)); MOSSE.set(c, L) } return L }
 
 /** Chi è a terra o aiuta, senza sci: figure-soccorso.js. */
-function senzaSci(k) { const c = 's' + k; let L = MOSSE.get(c); if (!L) { L = []; for (const m of mosseSoccorso()) L.push(punti(m, L[0], k)); MOSSE.set(c, L) } return L }
+function senzaSci(k, C) { const c = 's' + k + !!C.tavola; let L = MOSSE.get(c); if (!L) { L = []; for (const m of mosseSoccorso(C)) L.push(punti(m, L[0], k)); MOSSE.set(c, L) } return L }
 
 // ───────── L'attrezzatura: gli stessi sci, bastoni e tavole di chi gioca (attrezzi-gente.js), ognuno col suo disegno; due copie per persona, una chiamata
 const ASTE = new Map(), asta = (id, l) => { const k = `${id}${l}`; if (!ASTE.has(k)) ASTE.set(k, geometriaBastone(id, l)); return ASTE.get(k) }
@@ -154,7 +154,7 @@ export class CorpiPista {
     o.L = L; o.visto = this.giro; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = o.mix; D[k + 3] = 1; if (o.maglie[0]) o.maglie[0].visible = !L; o.maglie[1].visible = !!L; n.maglie[0].parent.visible = o.mix < 1
     for (const m of o.ferri) { m.visible = cose; m.geometry = m.userData.forme[dist < Q.fine * 1.2 ? 0 : 1] } o.teste[0].visible = cose && dist < Q.fine * 1.2; o.teste[1].visible = cose && !o.teste[0].visible; if (o.zaini) { o.zaini[0].visible = cose && dist < Q.fine * 1.2; o.zaini[1].visible = cose && !o.zaini[0].visible }
     const ombra = n.ombra !== false; if (o.ombra !== ombra) { o.ombra = ombra; for (const m of o.maglie) if (m) m.castShadow = ombra }
-    o.dt = dt; this.posa(o, n.maglie[0].morphTargetInfluences, n.forma === 'soccorso' ? senzaSci(o.k) : mosse(n.tavola, n.forma === 'ferma', o.k), n)
+    o.dt = dt; this.posa(o, n.maglie[0].morphTargetInfluences, n.forma === 'soccorso' ? senzaSci(o.k, o.C) : mosse(n.tavola, n.forma === 'ferma', o.k), n)
   }
   svesti(n) { const o = n.corpoVero; if (!o) return; o.g.visible = false; o.g.removeFromParent(); n.corpoVero = null; this.usati--; n.maglie[0].parent.visible = true }
 
@@ -190,7 +190,7 @@ export class CorpiPista {
     if (!n.giu && !a_) stile(o, X, n, o.dt ?? 0, this.giro / 60) // ognuno a modo suo
     if (!n.giu && !a_) pesoPista(o, X, o.dt ?? 0, n.y ?? 0, n.i, n.stato === 'fermo'); else o.peso = null
     passoPista(o, X, n, o.dt ?? 0)
-    if (o.scioglie > 0) { o.scioglie = Math.max(0, o.scioglie - (o.dt ?? 0) / 0.7); const e = o.scioglie * o.scioglie * (3 - 2 * o.scioglie), D = o.da; for (const i of QUATERNI) { let s = 0; for (let j = 0; j < 4; j++) s += X[i + j] * D[i + j]; if (s < 0) for (let j = 0; j < 4; j++) D[i + j] *= -1 } for (let j = 0; j < N; j++) if (j < 45 || j > 70) X[j] += (D[j] - X[j]) * e } (o.fatta ??= new Float32Array(N)).set(X) // da una serie di mosse all'altra senza scatti; gli sci no, quelli si staccano
+    if (o.scioglie > 0) { o.scioglie = Math.max(0, o.scioglie - (o.dt ?? 0) / 0.7); const e = o.scioglie * o.scioglie * (3 - 2 * o.scioglie), D = o.da; for (const i of QUATERNI) { let s = 0; for (let j = 0; j < 4; j++) s += X[i + j] * D[i + j]; if (s < 0) for (let j = 0; j < 4; j++) D[i + j] *= -1 } for (let j = 0; j < N; j++) if (j < 45 || (j > 70 && (j < 76 || !a_))) X[j] += (D[j] - X[j]) * e } (o.fatta ??= new Float32Array(N)).set(X) // da una serie di mosse all'altra senza scatti; gli sci no, quelli si staccano
     P.azzera(); su.fromArray(X, 3).normalize(); fr.fromArray(X, 6); fr.addScaledVector(su, -fr.dot(su)).normalize(); sx.crossVectors(su, fr); base(qT, sx, su, fr); ab.fromArray(X, 71); ab.addScaledVector(su, -ab.dot(su)).normalize(); base(qB, ab, su, a.crossVectors(ab, su)); qP.copy(qB).slerp(qT, 0.3)
     P.avanti(); fissa(P, I.Pelvis, qP); fissa(P, I.Spine, q.copy(qP).slerp(qT, 0.25)); fissa(P, I.Spine1, q.copy(qP).slerp(qT, 0.65)); fissa(P, I.Spine2, qT); q.fromArray(X, 41).normalize(); fissa(P, I.Neck, qB.copy(qT).slerp(q, 0.5)); fissa(P, I.Head, q); P.avanti()
     // il bacino va dove dice la mossa, ma scende se le gambe non arrivano ai piedi
@@ -198,7 +198,7 @@ export class CorpiPista {
     for (let i = 0; i < 2; i++) { qp[i].fromArray(X, 33 + i * 4).normalize(); cav[i].set(0, -F.SUOLA * o.k, 0).applyQuaternion(qp[i]); cav[i].x += X[27 + i * 3]; cav[i].y += X[28 + i * 3]; cav[i].z += X[29 + i * 3]; cav[i].divideScalar(k).add(b.set(0, h, 0).applyQuaternion(qp[i])) }
     for (let g = 0; g < 4; g++) for (let i = 0; i < 2; i++) { b.fromArray(sopra, i ? aD : aS).add(a); const d = b.distanceTo(cav[i]) - lg; if (d > 0) a.addScaledVector(c.copy(cav[i]).sub(b).normalize(), d) }
     P.bx = a.x; P.by = a.y; P.bz = a.z; P.avanti()
-    for (let i = 0; i < 2; i++) { const F_ = i ? I.R_Foot : I.L_Foot; if (o.tavola) b.set(0, 0.2, 1).applyQuaternion(qp[i]); else b.set(X[21 + i * 3] - X[0], X[22 + i * 3] - X[1] + 0.05, X[23 + i * 3] - X[2] + 0.02); // sulla tavola il ginocchio guarda dove guarda la punta
+    for (let i = 0; i < 2; i++) { const F_ = i ? I.R_Foot : I.L_Foot; if (o.tavola && !a_) b.set(0, 0.2, 1).applyQuaternion(qp[i]); else b.set(X[21 + i * 3] - X[0], X[22 + i * 3] - X[1] + 0.05, X[23 + i * 3] - X[2] + 0.02); // sulla tavola il ginocchio guarda dove guarda la punta
       P.due(i ? I.R_Thigh : I.L_Thigh, i ? I.R_Calf : I.L_Calf, F_, cav[i].x, cav[i].y, cav[i].z, b.x, b.y, b.z); fissa(P, F_, q.copy(qp[i]).multiply(i ? SPR : SPL)) }
     for (let i = 0; i < 2; i++) {
       const l = i ? 'R' : 'L', S = i ? -1 : 1, u = (i ? I.R_UpperArm : I.L_UpperArm) * 3; a.set(X[9 + i * 3], X[10 + i * 3], X[11 + i * 3]).divideScalar(k); b.set(X[15 + i * 3], X[16 + i * 3], X[17 + i * 3]).divideScalar(k); P.mano(l, a.x, a.y, a.z, b.x - (sopra[u] + a.x) / 2, b.y - (sopra[u + 1] + a.y) / 2, b.z - (sopra[u + 2] + a.z) / 2)
