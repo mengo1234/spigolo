@@ -4,6 +4,7 @@
 // metalli e neve sono un materiale solo, tinto vertice per vertice. Per ogni muro, trave, tronco, finestra e gronda resta scritta
 // anche una commessa: da vicino pezzi.js ci mette sopra le pietre, le assi e i telai veri.
 import * as THREE from 'three'
+import { slittaDiLegno } from './slitta-legno.js'
 import { piantato, lasciati } from './attrezzi-gente.js'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { caso, TAVOLE, STRATI, METRI, ritaglio } from './disegni-misure.js'
@@ -759,8 +760,8 @@ export function menuMuro(C, M, x, y, z, tipo = 'menu', w = 0.6) { C.in(1, () => 
 /** Festone d'abete con le lucine fra due punti alla stessa quota circa. */
 export function festone(C, M, a, b, n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / 1.7))) { C.in(1, () => { for (let k = 0; k < n; k++) { const P = (t, dy) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + dy, a[2] + (b[2] - a[2]) * t], p = k / n, q = (k + 1) / n; C.ritaglia(M.stampa, 'festone', P(p, -0.36), P(q, -0.36), P(q, 0.04), P(p, 0.04)) } }) }
 /** Slitta di legno coi pattini di ferro, appoggiata in piedi al muro o a terra. */
-export function slitta(C, M, x, z, y = 0.57, giro = 0, dritta = false) {
-  C.entro(x, y, z, giro, () => C.in(2, () => { const T = dritta ? (u, h, l) => [u, l + 0.55, 0.32 - h - 0.12 * l] : (u, h, l) => [u, h, l]; for (const s of [-0.2, 0.2]) { C.asta(T(s, 0.02, -0.5), T(s, 0.02, 0.38), 0.03, 0.04, M.miele); C.asta(T(s, 0.02, 0.38), T(s, 0.3, 0.6), 0.03, 0.04, M.miele); C.asta(T(s, 0.28, -0.45), T(s, 0.3, 0.6), 0.03, 0.04, M.miele); for (const l of [-0.32, 0.18]) C.asta(T(s, 0.03, l), T(s, 0.28, l), 0.03, 0.035, M.miele, [0, 0, 1]) } for (const u of [-0.16, -0.05, 0.06, 0.17]) C.asta(T(u, 0.31, -0.48), T(u, 0.32, 0.5), 0.075, 0.018, M.larice) }))
+export function slitta(C, M, x, z, y = 0.57, giro = 0, dritta = false, pendenza) {
+  C.entro(x, y, z, giro, () => C.in(2, () => slittaDiLegno(C, M, dritta, pendenza)))
 }
 /** Il fungo che scalda la terrazza. */
 export function fungo(C, M, x, z, y = 0.57) {
