@@ -23,7 +23,7 @@ let campioni = 0, errore = 0, laterale = 0, controlli = 0, sella = 0, sganci = 0
 // Il raggio parte sotto le ganasce ma sopra la superficie del pattino.
 function piano({ sci, tinte }) {
   if (!quote.has(sci)) {
-    const { attributes, index } = geometriaGente(sci, 'vicino', tinte)
+    const { attributes, index } = geometriaGente(sci, 'vicino', tinte, true)
     const t = new Triangle(), r = new Ray(V(), new Vector3(0, -1, 0))
     const misura = z => {
       r.origin.set(0, .063, z)
@@ -83,7 +83,7 @@ function verifica(chi, indice) {
     figurante((indice + 1) % 9, false, false).tingi(o)
     chi.tingi(o)
     modello = sceltaGente(indice * 5 + 2)
-    for (const s of o.sci) assert.equal(s.geometry, geometriaGente(modello.sci, 'vicino'))
+    for (const s of o.sci) assert.equal(s.geometry, geometriaGente(modello.sci, 'vicino', {}, true))
   }
   const { davanti, dietro } = piano(modello)
 
@@ -92,6 +92,10 @@ function verifica(chi, indice) {
     c.veste(n, chi, w, distanza, 1 / 60)
     assert.equal(o.L, distanza < 5 ? 0 : 1)
     assert(o.P.P.every(Number.isFinite) && o.P.R.every(Number.isFinite))
+    if (u === 1 && (mossa === P.supino || mossa === P.seduto)) {
+      o.P.punto(v, INDICE.Pelvis)
+      assert(Math.abs(v.y - o.X[1]) < .003, chi.nome + ' bacino sollevato durante la caduta ' + mm(v.y - o.X[1]))
+    }
     const moto = mossa === P.guida || mossa === P.passeggero
     for (const [j, osso] of piedi.entries()) {
       const ski = o.sci[j], nome = chi.nome + ' ' + modello.sci + ' ' + nomi[mossa] + ' ' + j
@@ -106,15 +110,17 @@ function verifica(chi, indice) {
         continue
       }
 
-      // Solo diagnostica per le curve interpolate e i fotogrammi di caduta.
-      // Le pose della gente e gli sganci restano di competenza della chat persone.
+      // Anche a metà curva e nelle cadute il piede resta agganciato,
+      // tranne negli sganci previsti dalla mossa.
       if (u < 1 || (mossa >= P.indietro && mossa <= P.seduto)) {
         o.P.punto(v, osso, 0, -o.P.L.caviglia, 0)
         v.applyMatrix4(inversa)
+        if (u < 1 && (sciPersi[j].has(da) || sciPersi[j].has(mossa))) continue // sta sganciando
         if (sciPersi[j].has(mossa)) {
           assert(v.length() > .3, nome + ' sci sganciato')
           sganci++
         } else {
+          assert(Math.hypot(v.x, v.y - davanti, v.z + .03) < .0005, nome + ' sgancio involontario')
           const key = u < 1 ? 'curva interpolata' : nomi[mossa]
           residui.set(key, Math.max(residui.get(key) ?? 0, Math.abs(v.y - davanti)))
         }
@@ -144,7 +150,14 @@ function verifica(chi, indice) {
 
   for (const d of [3, 10]) {
     for (let j = 0; j < f.length; j++) misura(j, d)
-    for (let i = 1; i < 10; i++) misura(P.destra, d, P.sci, i / 10)
+    for (let i = 1; i < 10; i++) {
+      misura(P.destra, d, P.sci, i / 10)
+      misura(P.sinistra, d, P.destra, i / 10)
+      misura(P.voloI, d, P.indietro, i / 10)
+      misura(P.supino, d, P.voloI, i / 10)
+      misura(P.prono, d, P.voloA, i / 10)
+      misura(P.seduto, d, P.fiancoB, i / 10)
+    }
   }
 
   // Nel passaggio dal corpo leggero al corpo vicino resta invisibile l'attrezzatura persa.

@@ -1,6 +1,6 @@
 import { astaSagoma, appoggiaAste } from './aste-folla.js'
 import { presaSagoma, guantoSagoma } from './guanti-sagome.js'
-import { leveSagome } from './leve-sagome.js'
+import { guscioPista, atlanteGuscio } from './gusci-pista.js'
 import { lungoGamba, toppePista } from './toppe-pista.js'
 // L'altra gente: chi scia sulle piste, chi mangia ai rifugi, chi fa la coda o sale in seggiovia. Figure fatte apposta per stare
 // in tanti: poche migliaia di triangoli, i colori sui vertici (netti, a zone) e un solo atlante di dettagli (viso, cerniere,
@@ -81,7 +81,7 @@ function disegnaAtlante(x, visi) {
     x.fillStyle = 'rgba(20,22,26,.85)'; x.fillRect(w * 0.42, h * 0.33, w * 0.16, h * 0.19); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(w * 0.438, h * 0.48); x.lineTo(w * 0.479, h * 0.37); x.lineTo(w * 0.503, h * 0.43); x.lineTo(w * 0.523, h * 0.39); x.lineTo(w * 0.562, h * 0.48); x.fill()
   })
   dentro(Q.spallaccio, (w, h) => { x.fillStyle = '#ececec'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(0,0,0,.62)'; x.fillRect(w * 0.38, 0, w * 0.24, h); for (let i = 0; i < 7; i++) { x.fillStyle = '#0c0d10'; x.fillRect(w * 0.35, h * (0.08 + i * 0.13), w * 0.3, 4) } for (const u of [0.09, 0.91]) { x.setLineDash([5, 4]); riga([w * u, 0, w * u, h], 3, 'rgba(0,0,0,.55)'); x.setLineDash([]) } pieghe(w, h, 10, 71) })
-  dentro(Q.scarpa, (w, h) => { x.fillStyle = '#f2f2f2'; x.fillRect(0, 0, w, h); riga([0, h * 0.2, w, h * 0.2], 3, '#b9b9b9'); riga([0, h * 0.5, w, h * 0.5], 3, '#c4c4c4'); for (let i = 0; i < 9; i++) riga([w * (0.1 + i * 0.1), h * 0.56, w * (0.13 + i * 0.1), h * 0.92], 2, '#d6d6d6') })
+  atlanteGuscio(x, Q.scarpa)
   // quattro visi: due volti, uno truccato, uno con la barba; gli occhi si dipingono nelle orbite
   const [vx, vy, vw, vh] = RITAGLIO
   ;[[0, '#4a3424'], [1, '#4d6f8c'], [1, '#5a4228'], [0, '#3d5540']].forEach(([chi, iride], n) => {
@@ -417,24 +417,8 @@ function gamba(B, J, C, i, lod) {
 }
 /** Lo scarpone. Da sci: guscio e gambale rigidi, ganci, perno. Da tavola: più alto e morbido, suola chiara, lacci; il gambale segue la tibia. Colori: coloriGente (0..4 da sci, 5..9 da tavola). */
 function scarpa(B, J, C, i, lod) {
-  const f = J.piedi[i], M = new THREE.Matrix4().compose(f.p, f.q, V(1, 1, 1)), soffice = !!C.tavola, z0 = soffice ? 5 : 0, lx = V(1, 0, 0).applyQuaternion(f.q), lz = V(0, 0, 1).applyQuaternion(f.q)
-  const sez = soffice // z, mezza larghezza, cima
-    ? [[[-0.118, 0.04, 0.0], [-0.1, 0.055, 0.03], [-0.03, 0.057, 0.03], [0.05, 0.058, -0.008], [0.12, 0.057, -0.03], [0.168, 0.044, -0.044], [0.186, 0.024, -0.062]], [[-0.115, 0.044, 0.01], [-0.02, 0.058, 0.03], [0.11, 0.057, -0.028], [0.184, 0.032, -0.055]], [[-0.11, 0.055, 0.01], [0.04, 0.062, 0], [0.18, 0.04, -0.055]]][lod]
-    : [[[-0.12, 0.036, -0.035], [-0.108, 0.05, 0.004], [-0.06, 0.053, 0.026], [0.02, 0.052, 0.014], [0.07, 0.053, -0.014], [0.125, 0.051, -0.036], [0.165, 0.041, -0.05], [0.18, 0.027, -0.064]], [[-0.115, 0.046, -0.01], [-0.02, 0.055, 0.024], [0.09, 0.054, -0.026], [0.176, 0.034, -0.058]], [[-0.11, 0.052, 0.01], [0.04, 0.058, 0], [0.17, 0.04, -0.055]]][lod]
-  const n = [12, 6, 4][lod], fondo = f.sci ? -0.093 : -0.098, sotto = (j) => (lod === 2 ? j === 0 || j === 3 : j === 0 || j === n - 1 || (!lod && (j === 1 || j === n - 2)))
-  const suola=B.I.length
-  griglia(B, sez.length + 1, n, (k, j, v) => {
-    const [z, w, h] = sez[limita(k - 1, 0, sez.length - 1)], a = -Math.PI / 2 + j / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), chiuso = k === 0 || k === sez.length + 1 ? 0.04 : 1
-    const cx = Math.sign(c) * Math.abs(c) ** 0.6, cy = Math.sign(s) * Math.abs(s) ** (soffice ? 0.75 : 0.6)
-    // sezione attorno all'asse lungo del piede: j gira in verticale, i avanza verso la punta
-    v.set(-cx * w * chiuso, (h + fondo) / 2 + cy * (h - fondo) / 2 * chiuso, z).applyMatrix4(M)
-  }, (k, j) => Z('scarpa', z0 + (lod === 2 ? 0 : sotto(j) ? (soffice ? 4 : 1) : k >= sez.length - 1 || (!lod && k < 2) ? (soffice ? 2 : 1) : 0)), (k, j) => uvQ(Q.scarpa, j / n, 0.12 + 0.1 * k), soffice ? 0 : 1)
-  const tib = J.ginocchia[i].clone().sub(f.p).normalize(), su = V(0, 1, 0).applyQuaternion(f.q).lerp(tib, soffice ? 0.92 : 0.65).normalize()
-  const cuffia=B.I.length
-  tubo(B, { tagli: lod === 2 ? [0, 1] : [0, 0.3, 0.66, 0.78, 1], lati: n, centro: (t) => f.p.clone().addScaledVector(su, -0.04 + t * 0.2).addScaledVector(lz, -0.015), assi: lx, raggi: (t) => (soffice ? [0.06 + 0.004 * t, 0.068 + 0.003 * t] : [0.056 + 0.003 * t, 0.065 + 0.003 * t]), zona: (k) => Z('scarpa', z0 + (lod < 2 && k === 3 ? 1 : soffice ? (k === 1 ? 0 : 2) : k === 2 && lod < 2 ? 1 : 2)), uv: (u, t) => uvQ(Q.scarpa, u, t), lucido: soffice ? 0 : 1 })
-  if (lod < 2 && !f.sci) scatola(B, V(0, -0.112, 0.02).applyMatrix4(M), soffice ? 0.112 : 0.11, 0.035, 0.29, f.q, Z('scarpa', soffice ? 9 : 1))
-  if (lod) return
-  leveSagome(B, suola, cuffia, i ? -1 : 1, soffice, quadro, k => Z('scarpa',z0+k))
+  const da = C.tavola ? 5 : 0
+  guscioPista(B, J, C, i, lod, griglia, quadro, k => Z('scarpa', da + k), (u, v) => uvQ(Q.scarpa, u, v))
 }
 
 // ───────── Attrezzi: forme e disegni di attrezzi-gente.js; qui stanno sul primo disegno, chi li porta li sposta sul suo (vesti, materialePersona)

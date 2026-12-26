@@ -49,5 +49,6 @@ for(const angolo of [-75,-35,0,35,75,125]) {
   }
   console.log(angolo,'° sagoma', (100*sagoma/unione).toFixed(2), '%, tinta', (100*cambio/unione).toFixed(2),'%, metallo',metallo,'mm², riporti',profilo,'mm²')
   assert(sagoma/unione<.04 && cambio/unione<.27, `scarto tra i due livelli a ${angolo}°`)
-  assert(metallo>700 && profilo>2500, `leve e nervature poco visibili a ${angolo}°`)
+  // Da dietro resta in vista un capo solo delle leve: lo snodo sta sotto l’orlo.
+  assert(metallo>(angolo>90 ? 450 : 700) && profilo>2500, `leve e nervature poco visibili a ${angolo}°`)
 }

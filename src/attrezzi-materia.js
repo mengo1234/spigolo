@@ -38,7 +38,7 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5 } = {}) {
       #ifdef LEGGERA
         float vic=0.; vec4 us=vec4(0.,.5,.5,.5);
       #else
-        float vic=1.-smoothstep(1.6,5.,dst); vec4 us=texture2D(uUsura,p*(cosa==4 || cosa==5 ? 7.5 : 2.7));
+        float vic=1.-smoothstep(1.6,5.,dst); vec4 us=texture2D(uUsura,p*(cosa==4 || cosa==5 ? 7.5 : cosa==10 ? 6.3 : 2.7));
       #endif
       if(cosa==0){ // dorso: stampa sotto lo smalto
         gRuv=.34; gSma=1.;
