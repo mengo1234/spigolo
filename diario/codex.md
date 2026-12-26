@@ -1,0 +1,142 @@
+# Codex · voci in lavorazione
+
+Ramo `codex/voci`. Copia isolata in ambiente Linux. Il giro di riferimento è partito da cedfc97, separato dal ramo su cui entrano gli aggiornamenti di main. Su main sono arrivati anche gli atterraggi di Claude e gli urti di f02a4af. Ho mantenuto entrambi.
+
+## Primo ascolto
+
+- `strumenti/censimento-voci.mjs` genera `diario/battute.tsv` dal gioco, incluse FRASI, indicazioni di lato, richieste dinamiche e fumetti. Per aggiornarlo usare `node strumenti/censimento-voci.mjs > diario/battute.tsv`. Le parentesi graffe indicano parti determinate in partita. Le righe di copione e quelle di montaggio non sono un conteggio di frasi uniche.
+- Provini sulle medesime dieci frasi con Piper Paola, Kokoro Nicola e Supertonic 3 M3. Paola tronca alcune finali, Nicola è piatto sugli avvisi, M3 rende meglio pause e domande. Fra i preset Supertonic ho scelto M1 per le correzioni. Sussurri ed esclamazioni hanno ancora un tono letto. Crediti, fonti ed esclusioni in `CREDITI_AUDIO.md`.
+- `public/voci`, `src/battute-incise.json`, `prove/testi-voce.json` contengono la prima sessione di 36 indicazioni in 4 versioni e 16 scambi tra sciatori e ospiti. File Opus e AAC, 24 kHz mono. `src/incisioni.js` usa il contesto audio degli sci. `src/voce.js` ordina le richieste, interrompe i dialoghi per le correzioni e conserva la riserva del dispositivo. `src/schlager.js` conserva il battito e abbassa l'uscita sotto la voce.
+- `src/voci-vicine.js` si appoggia a persone presenti in pista e in terrazza. Posizione stereo, filtro e intonazione cambiano in movimento. `vite.config.js` scrive la cache offline con un solo formato per dispositivo. La decodifica delle conversazioni avviene in zona.
+- `prove/ascolto.html` per confrontare vecchio e nuovo. Controlli automatici in `prove/voci.mjs` e `prove/ascolto.mjs`.
+
+A casa: in `src/main.js` agganci audio, attribuzione nella riga delle fonti già esistente e formato del service worker. Nessuna modifica a index, stile o livelli grafici. Il selettore del timbro agisce sulla voce di riserva.
+
+A persone: le voci vicine leggono le posizioni degli adulti, senza modificare gli attori. Per le labbra serve poter passare un'apertura normalizzata alla mascella di chi parla. Tengo liberi volti e ossa finché sono in lavorazione.
+
+A mani-bar: non ho modificato locanda, oste e bancone. Mantengo separate le chiacchiere dei clienti dai turni di dialogo.
+
+## Da verificare prima della pubblicazione
+
+La sintesi di sistema è ancora necessaria per le parti di copione senza file. Da completare cast, scene, montaggio dei numeri, spazialità e sincronizzazione labiale. Su PC controllare intelligibilità durante la festa e passaggio di fronte a gruppi diversi. Sul Pixel 10 Pro XL provare avvio a freddo, ritorno dalla sospensione, prima correzione in fotocamera e discesa in modalità aereo dopo il riempimento della cache. Il browser Linux senza voce italiana non sostituisce queste prove.
+
+Il giro iniziale ha prodotto 19 scatti e una registrazione del mixer. Le immagini del fuoripista, della pattuglia, dell'arresto e del menu non mostrano bene le azioni e vanno ripetute. In Chromium qui manca una voce italiana del sistema. Il registro delle chiamate permette di individuare fra le altre le battute di Toni, i saluti al banco e le distanze per il rifugio. Il collaudo con Chromium ha decodificato i 176 tagli in entrambi i formati e confermato il primo attacco dal buffer sul contesto degli sci (20,3 MiB di correzioni a 24 kHz). `prove/voci-offline.mjs` controlla la logica della cache generata dopo la build, con richieste simulate.
+
+## Comandi, partenza, ultime forze
+
+Altre 133 incisioni includono le lodi udite in discesa, il comando di frenata, destra e sinistra, la partenza, lo zaino, i lupi e 60 distanze. Gli avvisi uniscono due frasi sull'orologio Web Audio. Il numero e l'unità si sentono nella stessa presa. Fuori dall'intervallo 50 m–5 km rimane la voce di riserva. Rifatte le finali troncate e il valore 850. Le esclamazioni di gara e la paura dei lupi richiedono ancora lavoro di recitazione.
+
+Il nuovo `strumenti/incidi-voci.py` ricostruisce i pacchetti da `prove/testi-voce.json` con modello locale e ffmpeg. In `src/incisioni.js` restano pronte le correzioni e al massimo quattro pacchetti di passaggio. `src/voci-vicine.js` ammette di nuovo chi ha finito una battuta anche se il suo timer è diventato negativo. `prove/ascolto.html` ora permette di provare le distanze. `prove/voci.mjs` controlla anche tempi, interruzione di una sequenza e limite della memoria. `prove/voci-offline.mjs` controlla entrambe le preferenze di formato del service worker costruito. La batteria di gioco sul primo commit usa Chromium Linux con rendering software e attese più lunghe per il caricamento.
+
+## Toni e sincronizzazione
+
+50 battute di Toni dal primo incontro ai finali, compresi i richiami via radio. Le sue frasi di storia restano fedeli alle scelte e ai sottotitoli già scritti. Le voci a distanza usano il filtro radio in `src/acustica-voci.js`. In primo piano arrivano riflessioni laterali di valle. `src/labbra-voce.js` legge l'ampiezza su una breve finestra della registrazione e la combina con la posizione nella frase. Le lettere continuano a definire la forma delle labbra. Nessuna elaborazione della fotocamera e nessun microfono. Il test di `prove/voci.mjs` controlla apertura, pausa e distacco. Manca l'ispezione dei primi piani durante una partita.
+
+A persone: aggancio limitato a `src/regia.js` e `src/attori.js` per il singolo oggetto detto della comparsa. Ho controllato il file di attori nel ramo dei lupi, identico a main. Restano il preriscaldamento dei materiali, le espressioni e le vocali di Claude. Nessuna modifica a volti, ossa o corpi.
+
+## Il banco
+
+A mani-bar: `src/voci-banco.js` usa il posto già scelto da Bancone, letto tramite `dentro()` in `src/main.js`. Su 22bfb8a l'indice dell'oste è sempre 1, con aspetto da cameriera. Lì si alternano le tre voci femminili in base al rifugio. Quando arriva il banco con `oste.parla` le cinque voci seguono l'ordine di CHI, cameriera, cameriere, cameriera, tirolese, cameriera. Ho verificato la corrispondenza sul ramo del banco. Non ho cambiato oste, locanda, movimenti o bancone. La temporizzazione di `oste.parla` andrà collegata all'audio effettivo dopo l'unione.
+
+Le frasi d'ingresso e uscita hanno quattro varianti per persona. Il pacchetto del rifugio si prepara entro 24 metri. Il menu e i piatti usano le chiavi originali di locanda e dispensa. Riflessioni brevi della stanza, senza ritardo sul segnale diretto. Verificare che in partita i tempi di presa del piatto e del bicchiere lascino finire le battute e che l'uscita dal menu non spezzi il saluto. Alcune frasi del personale più lento suonano ancora lette.
+
+Il primo gruppo del banco comprende 130 battute in cinque pacchetti per formato, 26 per persona. Con il maestro, gli scambi ambientali e Toni sono 489 tagli in totale. In pista e terrazza `src/voci-vicine.js` assegna domanda e risposta secondo i timbri di entrambe le comparse. `prove/voci.mjs` controlla il banco precedente, l'ordine del nuovo banco, i dialoghi dei gruppi e gli ospiti spaventati.
+
+## Radio, missioni, brindisi
+
+A persone: intatti carabinieri e gente in pista. La radio di `src/voci-eventi.js` risponde ai fatti ricercato, arresto e brindisi del mondo vivo. Il nuovo evento manette parte in `src/armi-suoni.js` insieme allo scatto già sincronizzato con il fumetto. `src/main.js` si limita a collegare gli ascoltatori all'unica voce. Sono ancora da doppiare i singoli fumetti durante l'inseguimento.
+
+Greta, Egon e il maresciallo Cardamone hanno un timbro costante per le missioni. In `prove/ascolto.html` ci sono anche la radio e gli incontri. Le proteste di chi viene urtato usano la richiesta vocale già presente in avventura. Da verificare con un inseguimento vero, soprattutto quando un avviso urgente interrompe la pattuglia. Prova fiato su 5865f7f completata con 92 controlli superati, a schermo mobile simulato.
+
+## Lezioni e missioni dopo l'unione con 2a2b8a8
+
+A casa: in `src/main.js` convivono la nuova regia di Cinema, il vento, il gesto di attivazione del suono e gli agganci alle voci. In `src/voce.js` il controllo dei testi vuoti resta prima della coda. Verificato il credito nella schermata di partenza.
+A mani-bar: il banco con cinque persone è ora su main. Verificato che la tabella delle voci corrisponda ai posti di Bancone.
+A persone: preparati altri dodici scambi nei due ambienti, anche in tedesco, tenendo conto dei due interlocutori presenti.
+
+743 tagli fra pista, terrazza, maestro, banco, radio e missioni. In `prove/testi-voce.json` e `public/voci` arrivano Luis, Milo, Fumagalli e Rudi, i primi passi, la calibrazione e le nove lezioni. `strumenti/incidi-voci.py` varia leggermente la velocità di tre timbri. Ascoltate le prese e rifatto anche il primo saluto di Milo. Restano alcuni accenti poco locali e passaggi troppo scanditi. Da provare sul Pixel la chiarezza della guida durante la calibrazione e la rapidità di risposta a freddo.
+
+Superate build, prove voci e cache offline. Pagina di ascolto senza rete controllata a 412 × 915 in Chromium. Su 5865f7f le sette risalite intere passano, le quattordici brevi restano fuori misura per scatti o durata. Ripetere sul ramo aggiornato, che ha cambiato salita e scena. Ancora da pubblicare.
+
+## Bocca e voce al banco
+
+A mani-bar: dopo il passaggio su main ho collegato `Locanda.dici` e `Oste.parla` alla stessa battuta di `src/voce.js`. In `src/oste.js` restano il sorriso, i gesti, il servizio e il movimento stimato quando non si usa la traccia. Durante il caricamento il personaggio aspetta, nelle pause chiude la bocca e si ferma se la battuta viene interrotta. `prove/voci.mjs` usa le due classi reali e un segnale a tratti silenzioso. Da vedere da vicino nei cinque rifugi e sul Pixel quanto il ritardo degli altoparlanti cambia l'impressione di sincronia.
+
+## Sfide, pattuglie, bordo pista e scuola
+
+A in-giro: `sfide.js` e `sfide-gente.js` restano intatti. `src/voce.js` riconosce le parole di C.detto durante la sfida e ne usa l'orologio. I sei rivali hanno ciascuno un timbro. Per i passanti che accettano c'è una doppia lettura, scelta secondo chi è in scena. Aggiunti i detti al censimento.
+A persone: in `src/gente-pista.js` la creazione del fumetto invia il fatto fumetto. Alla scadenza il tempo poteva diventare negativo e bloccare i successivi. In `src/corpi-pista.js` le labbra leggono l'audio, con il gesto precedente in assenza della traccia. Nessuna modifica alle collisioni, alla scuola o alle regole sui bersagli.
+
+`src/voci-vicine.js` usa il punto in cui si trova la persona, sceglie una risposta fra gli allievi vicini all'istruttore e lascia spazio agli ordini durante la caccia. Gli ordini duplicati da altri eventi restano esclusi. Prese rifatte per sillabe tronche, interiezioni e parole straniere. Il totale sale a 879 tagli. I timbri dei bambini sono preset rielaborati e l'età di alcuni adulti si distingue ancora poco. Sul Pixel provare la prima richiesta del file vicino alla scuola e la posizione delle voci in cuffia.
+
+Passano build, voci, cache offline e pagina di ascolto senza rete a 412 × 915. Su 5865f7f avventura esce con codice 0 ma indica zero tempo in aria sui cinque trampolini, da ricontrollare con la grafica accelerata. Manca ancora la verifica della versione da pubblicare.
+
+## Seconda correzione, lode, speaker
+
+Il maestro ha quattro modi di aiutare e quattro di riconoscere il progresso per ciascuna delle undici correzioni di `DIFETTI`. La voce dello speaker segue medaglia, risultato e comandi senza supporre una posizione in classifica. `src/voce.js` aspetta la riattivazione audio al primo tocco. Aggiornati copione, indice, censimento, pagina d'ascolto e crediti. Su 994 battute passano build, voci, cache, decodifica integrale Opus e AAC in Chrome, pagina in HTTP e senza rete, avvio di una correzione a caldo con il vero Suono. RAM audio fissa misurata 36,6 MiB, da ridurre separando le chiamate di partenza. Lo speaker è ancora troppo pacato in alcune premiazioni. Verificare su Pixel avvio e ripresa dopo il blocco dello schermo.
+
+La prova comandi su 5865f7f è stata interrotta. I cinque contesti simultanei della prova su un solo Chrome, insieme alle incisioni, hanno portato l'uso complessivo vicino al limite di RAM. Eseguire i casi pad, tocco, tasti, menu, corpo uno per volta sulla versione aggiornata.
+
+## Pagella e memoria
+
+In `src/voce.js` la pagella combina il voto intero da zero a cento con il consiglio adatto. Il numero di secondi tenuti è pronunciato nella frase, anche al singolare. Se si arrotonda a venti prima del traguardo reale il maestro dice «quasi venti». Ascoltate le prese e rifatti otto e cinquantacinque. Aggiornati indice, copione, crediti, file audio, censimento e prove. I punti variabili della gara sono un altro caso, ancora aperto.
+
+`conto` e `podio` ora sono pacchetti separati. In Chrome, a 24 kHz, la memoria dei file precaricati è scesa da 36,6 a 33,2 MiB. `prove/ascolto.mjs` ha decodificato in entrambi i formati tutti i 1.130 tagli e verificato l'attacco a caldo. `prove/voci.mjs` controlla 3.535 coppie di voto e commento. Da verificare sul Pixel la naturalezza della pausa fra i due pezzi, soprattutto a volume basso.
+
+## Incontri in pista
+
+A in-giro: in `src/regia.js` passo alla voce l'identità di chi sta parlando. Le battute sono associate alle chiavi del copione attuale, senza alterare scelte o condizioni. Restano leggibili i sottotitoli italiani delle risposte tedesche.
+A persone: in `src/attori.js` le vocali seguono le parole effettivamente pronunciate, anche quando il testo a schermo è una traduzione. Restano intatti i gesti e il movimento di riserva.
+
+Primi due interpreti, Luca e Marta, 68 prese ciascuno, 14 rifatte dopo l'ascolto. Aggiornati `src/voce.js`, `src/labbra-voce.js`, `strumenti/incidi-voci.py`, indice, copione, crediti e prove. Nella pagina di ascolto si cambia persona tenendo ferma la battuta. Restano quattro interpreti, gli incontri con quantità variabili e l'intensità emotiva delle proteste. Sul telefono controllare la corrispondenza tra le labbra e il suono al primo incontro con la cache vuota.
+
+## Samuel, Otto e le terrazze
+
+Samuel e Otto aggiungono altre 136 prese agli incontri. Sei nuove letture per Samuel e sette per Otto, compreso il brindisi a chi stira la neve. Per le frasi composte `src/incisioni.js` comunica a `src/labbra-voce.js` il momento di partenza di ogni pezzo. In `src/voce.js` e `prove/voci.mjs` la bocca segue la traccia corrente e si richiude durante la pausa.
+
+A persone: in `src/persone.js` il valore di apertura della mandibola segue il volume del campione solo quando la persona sta davvero parlando. Gli altri movimenti restano quelli di Persone.
+A in-giro: in `src/voci-vicine.js` leggo anche i tavoli dei rifugi senza palco da `festa.persone.gruppi`. Uno sciatore isolato più vicino non nasconde le coppie dietro di lui. Gli ospiti addormentati sono esclusi. La conversazione si interrompe se il gruppo si spaventa.
+
+Prova menu su 3fc7b91 superata, inclusi tavola, pad e scuola sci. La nuova prova in `prove/ascolto.mjs` copre anche il passaggio italiano-tedesco con la Regia del gioco. Restano da verificare la versione completa dal vivo, i tempi di prima decodifica sul Pixel e la resa delle consonanti fra le voci e il rumore di fondo.
+
+Sui 1.402 tagli passano `npx vite build`, le prove delle voci e della cache nei due formati. Ho eseguito anche il blocco Regia della prova nel Chrome già aperto, con i moduli del ramo riuniti mediante Vite e le richieste audio servite dai file locali. Primo tentativo senza traccia attiva al controllo, secondo riuscito con 19 file Opus, comprese le due tracce corrette di Marta. Da riprovare con cache fredda via HTTP e sul telefono. Non considero chiusa la verifica del primo avvio.
+
+## Sei incontri e misure
+
+A in-giro: in `src/incontri.js` salvo i valori che hanno fatto scattare l'incontro, così rallentare per parlare non cambia il numero. La prova porta la velocità da 66 a 24 e confronta la traccia caricata con la battuta effettiva. Invariati i pesi, le scelte e i premi.
+
+Aggiunti Nives e Jonas, 36 battute di sfida e i primi 254 tagli delle misure per Luca e Marta. Copione, indice, crediti e pagina di ascolto aggiornati insieme alle prove. In `src/voce.js` il caricamento comincia negli ultimi 52 metri, solo per l'apertura prevista. In `src/misure-voci.js` numero e unità sono una singola presa. Dopo la ventesima caduta la voce dice più di venti e il sottotitolo conserva il totale. Altre quattro voci da montare per i valori variabili. Sul telefono controllare il primo incontro dopo la partenza e il ritmo delle due parti.
+
+Passano 246 casi numerici da `TIPI`, tutti i 48 controlli della storia, build, cache e pagina di ascolto senza rete con 1.828 registrazioni. Su 3fc7b91 i casi pad e tasti hanno superato le prove in sequenza dopo menu.
+
+## Numeri dei sei passanti
+
+Aggiunte 508 prese per Samuel, Otto, Nives e Jonas fra `public/voci`, copione, indice, censimento e crediti. Tutti e sei ora seguono l'angolo, la velocità e le cadute. Le voci più rapide perdevano alcune consonanti finali. Nuove prese con l'attacco più lungo, fra cui «Andavi a» per Jonas. Restano alcuni accenti poco locali. Il totale arriva a 2.336 tagli, 69 minuti e 36 secondi. I pacchetti sono 170 per formato, caricati per scena salvo quelli fissi del maestro e del conto alla rovescia.
+
+Passano 738 combinazioni numeriche, build e cache nei due formati. Sul ramo a 3fc7b91 passano anche i casi tocco e corpo dei comandi e tutte le 21 risalite. Sul Pixel provare la prima discesa in assenza di rete dopo il completamento della cache e verificare memoria e latenza dopo diversi incontri.
+
+## Richiami in volo, pericoli e premi
+
+Su main 2a2b8a8 aggiunte 152 prese. Ora sono 2.488, 73 minuti e 53 secondi in 180 pacchetti per formato. Aggiornati indice, copione, crediti e pagina di ascolto. Il censimento include anche le cause di caduta aggiunte da tavola e rifugi e i 15 titoli effettivamente annunciati. In caso di ripetizione o lavoretto lo speaker varia fra quattro battute.
+
+A casa: in `src/main.js` passo alla voce i secondi al ciglio, dalla distanza già calcolata per `trick.passo`. Nessun cambio alla fisica, alla lettura del corpo o ai comandi.
+
+In `src/voce.js` i richiami delle 11 figure durano da 0,625 a 1,485 secondi e vengono scelti dopo la decodifica. Se nessuna variante finisce in tempo resta la figura. L’attesa per il caricamento scade dopo 220 ms. Solo con il corpo o in dimostrazione si conserva in memoria il pacchetto dei gesti dell’attrezzo attivo. I pericoli passano davanti alle altre voci. Registrate anche le cadute, le vie segrete, i gradi e la spiegazione degli oggetti.
+
+Passano 28 gruppi di prove voci, build e cache Opus e AAC. Su 3fc7b91 la prova avventura non rileva i due scontri nel tempo di parete disponibile e non vede il volo su cinque rampe con la grafica software. La simulazione di salti passa su tutte le 31 rampe a 120, 60, 30 e 20 fotogrammi al secondo. Resta la verifica degli scontri a tempo simulato. Sul Pixel provare i richiami con la fotocamera e con le cuffie Bluetooth, che aggiungono ritardo. Alcuni annunci di fine missione hanno ancora una cadenza troppo uniforme.
+
+## Consegna audio richiesta prima del giro 3D
+
+Il giocatore ha chiesto di pubblicare il doppiaggio raggiunto e proseguire col 3D. Si ferma qui la produzione delle voci. 2.675 registrazioni, 80 minuti e 15 secondi, 196 pacchetti per formato. Nella pagina di ascolto ci sono quattro scelte rapide e le altre scene raggruppate per argomento. I dieci annunci delle piste precedono il conto alla rovescia.
+
+A in-giro: in `src/regia.js` anche la radio passa l'identità di chi parla a `src/voce.js`. Lo stesso personaggio conserva la voce nelle riprese di missione. Per Luca, Marta e Samuel anche nei nove lavoretti, comprese le chiamate dalla pista. `strumenti/incidi-voci.py` aggiorna i testi mostrati insieme alle prese.
+
+Passano 29 gruppi in `prove/voci.mjs`, build e cache nei due formati. Confermati i 48 controlli della storia e i conti degli urti. La pagina `prove/ascolto.html` ha il confronto con la voce del dispositivo. Su 1ba5c21 il controllo HTTP delle scene è passato ma la decodifica completa ha superato i 180 secondi concessi dal protocollo del browser. Esteso il tempo concesso alla prova. Su 3fc7b91 il controllo fiato non ha trovato pronto l'oste entro un minuto, con entrambe le scene di prova aperte sullo stesso browser software. Da riprovare al banco.
+
+Restano la sintesi di riserva per alcune battute, tra cui il totale punti e i lavoretti degli altri tre passanti, alcune inflessioni poco naturali, e i suoni e le musiche già presenti nel gioco. Sul Pixel reale verificare avvio, occupazione della cache, fluidità con la fotocamera e voce di chi parla fuori campo. I provini non selezionati restano fuori dal pacchetto pubblico.
+
+### Verifiche finali delle voci su 01be338 con main 2a2b8a8
+
+Build riuscita, resta l'avviso sulle dimensioni del JavaScript. Ascolto in Chromium riuscito per tutte le 2.675 battute nei due formati, comprese le prove di interruzione e la pagina autonoma senza rete. Superate salite e le prove comandi per menu, tastiera, tocco e corpo simulato.
+
+Resta da riprovare con accelerazione grafica. In avventura il tempo reale non è bastato a raggiungere i due sciatori. In partita nuova a 60 passi al secondo i due contatti danno l'esito atteso a 1,70 e a 11 m/s. Una ripetizione dopo la gara ha fatto cadere anche lo sciatore lento. In fiato superati 89 controlli su 92. L'oste non era pronto entro 60 s. Nella verifica aggiuntiva caricamento in 102 s e riusciti tutti e tre i controlli al banco. Con il pad 13 su 14, angolo della telecamera negativo e ritorno a zero riuscito. In isolamento il passaggio da +π a −π spiega un valore negativo anche girando a destra, ritorno riuscito da 361 orientamenti. Non è stato registrato l'angolo di partenza del tutorial in quella corsa. Nessuna modifica alla fisica o ai comandi in questa consegna.

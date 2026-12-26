@@ -1,0 +1,220 @@
+# Crediti audio di Spigolo
+
+## Voci sintetiche preregistrate
+
+Testi originali per Spigolo, recitazione sintetica con [Supertonic 3 di Supertone](https://huggingface.co/Supertone/supertonic-3). Sono stati usati solo i [timbri predefiniti inclusi nel pacchetto](https://huggingface.co/Supertone/supertonic-3/tree/main/voice_styles). Nessuna registrazione di riferimento, imitazione di attori o clonazione personalizzata.
+
+Il modello e i preset distribuiti insieme hanno [licenza BigScience Open RAIL-M del 18 agosto 2022](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE). La sezione 6 lascia i diritti sull'uscita a chi la genera nei limiti della licenza. L'allegato A, punto e, richiede di indicare l'origine artificiale. La copertina, la pagina di ascolto e i metadati dei file la dichiarano. I pesi e gli stili del modello rimangono fuori dal sito. La licenza del modello non è una licenza CC0 sui file del gioco.
+
+In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigolo a 24 kHz mono, filtro sulle frequenze basse, attenuazione dinamica delle sibilanti, tagli con dissolvenza, livellamento, codifica Opus a 40 kb/s e AAC a 64 kb/s. Il [registro delle battute](prove/testi-voce.json) riporta i singoli testi e i timbri. Gli intervalli in secondi sono nell'[indice](src/battute-incise.json).
+
+| File in public/voci | Autore e fonte dei timbri | Licenza del modello e dei timbri | Uso |
+|---|---|---|---|
+| maestro-0.ogg, maestro-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Piega e carico |
+| maestro-1.ogg, maestro-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Spalle, bacino e busto |
+| maestro-2.ogg, maestro-2.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Mani, ginocchia e piedi |
+| maestro-3.ogg, maestro-3.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Appoggio, tibie e altezza |
+| maestro-4.ogg, maestro-4.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Profilo, caduta e precedenza |
+| maestro-5.ogg, maestro-5.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Equilibrio e atterraggio |
+| maestro-6.ogg, maestro-6.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Salti, salita e ripartenza |
+| maestro-7.ogg, maestro-7.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Correzioni a destra |
+| maestro-8.ogg, maestro-8.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Correzioni a sinistra |
+| terrazza.ogg, terrazza.m4a | Supertone, Supertonic 3 F1–F5 e M1–M5 | Open RAIL-M | Quattordici conversazioni, anche in tedesco |
+| pista.ogg, pista.m4a | Supertone, Supertonic 3 F1–F5 e M1–M5 | Open RAIL-M | Quattordici conversazioni, anche in tedesco |
+| ritmo-0.ogg, ritmo-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Incoraggiamenti e frenata |
+| ritmo-1.ogg, ritmo-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Ripartenza, direzioni e gobbe |
+| avvisi.ogg, avvisi.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Zaino, fiato, emergenze e lupi |
+| partenza.ogg, partenza.m4a | Supertone, Supertonic 3 F3 e M1 | Open RAIL-M | Speaker alla partenza e maestro all’atterraggio |
+| distanza-0.ogg, distanza-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Rifugio a 50–500 m |
+| distanza-1.ogg, distanza-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Rifugio a 550 m–1 km |
+| distanza-2.ogg, distanza-2.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Rifugio a 1,1–2 km |
+| distanza-3.ogg, distanza-3.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Rifugio a 2,1–3 km |
+| distanza-4.ogg, distanza-4.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Rifugio a 3,1–4 km |
+| distanza-5.ogg, distanza-5.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Rifugio a 4,1–5 km |
+| toni-0.ogg, toni-0.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Toni, battute 1–10 |
+| toni-1.ogg, toni-1.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Toni, battute 11–20 |
+| toni-2.ogg, toni-2.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Toni, battute 21–30 |
+| toni-3.ogg, toni-3.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Toni, battute 31–40 |
+| toni-4.ogg, toni-4.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Toni, battute 41–50 |
+| banco-0.ogg, banco-0.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Barista 1, saluti, ordinazioni e servizio |
+| banco-1.ogg, banco-1.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Oste 1, saluti, ordinazioni e servizio |
+| banco-2.ogg, banco-2.m4a | Supertone, Supertonic 3 F4 | Open RAIL-M | Barista 2, saluti, ordinazioni e servizio |
+| banco-3.ogg, banco-3.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Oste 2, saluti, ordinazioni e servizio |
+| banco-4.ogg, banco-4.m4a | Supertone, Supertonic 3 F2 | Open RAIL-M | Barista 3, saluti, ordinazioni e servizio |
+| greta-0.ogg, greta-0.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Greta, battute 1–10 |
+| greta-1.ogg, greta-1.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Greta, battute 11–20 |
+| greta-2.ogg, greta-2.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Greta, battute 21–29 |
+| volpe-0.ogg, volpe-0.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Volpe, battute 1–10 |
+| volpe-1.ogg, volpe-1.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Volpe, battute 11–20 |
+| volpe-2.ogg, volpe-2.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Volpe, battute 21–22 |
+| pattuglia.ogg, pattuglia.m4a | Supertone, Supertonic 3 M5 e F4 | Open RAIL-M | Pattuglia e radio |
+| passanti.ogg, passanti.m4a | Supertone, Supertonic 3 M1–M5, F2–F5 | Open RAIL-M | Proteste e brindisi |
+| cardamone-0.ogg, cardamone-0.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Maresciallo Cardamone, battute 1–10 |
+| cardamone-1.ogg, cardamone-1.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Maresciallo Cardamone, battute 11–19 |
+| sepp-0.ogg, sepp-0.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Luis, battute 1–10 |
+| sepp-1.ogg, sepp-1.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Luis, battute 11–18 |
+| milo-0.ogg, milo-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Milo, battute 1–10 |
+| milo-1.ogg, milo-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Milo, battute 11–17 |
+| fumagalli-0.ogg, fumagalli-0.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Fumagalli, battute 1–10 |
+| fumagalli-1.ogg, fumagalli-1.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Fumagalli, battute 11–20 |
+| fumagalli-2.ogg, fumagalli-2.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Fumagalli, battuta 21 |
+| rudi-0.ogg, rudi-0.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Rudi, battuta 1 |
+| impara-0.ogg, impara-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Primi passi, battute 1–11 |
+| impara-1.ogg, impara-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Primi passi, battute 12–18 |
+| prepara-0.ogg, prepara-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Inquadratura e calibrazione, battute 1–11 |
+| prepara-1.ogg, prepara-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Inquadratura e calibrazione, battute 12–22 e varianti del doppio salto |
+| prepara-2.ogg, prepara-2.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Inquadratura e calibrazione, battute 23–33 |
+| prepara-3.ogg, prepara-3.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Inquadratura e calibrazione, battute 34–46 |
+| prepara-4.ogg, prepara-4.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Inquadratura e calibrazione, battute 47–50 |
+| lezioni-0.ogg, lezioni-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Scuola sci, battute 1–9 |
+| rivali-ilse.ogg, rivali-ilse.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Ilse, sfide |
+| rivali-tobia.ogg, rivali-tobia.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Tobia, sfide |
+| rivali-herta.ogg, rivali-herta.m4a | Supertone, Supertonic 3 F4 | Open RAIL-M | Herta, sfide |
+| rivali-bruno.ogg, rivali-bruno.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Bruno, sfide |
+| rivali-mirta.ogg, rivali-mirta.m4a | Supertone, Supertonic 3 F2 | Open RAIL-M | Mirta, sfide |
+| rivali-zeno.ogg, rivali-zeno.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Il Bianco, sfide |
+| rivali-pista.ogg, rivali-pista.m4a | Supertone, Supertonic 3 M3 e F5 | Open RAIL-M | Sfidanti in pista, sfide |
+| dintorni-0.ogg, dintorni-0.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Ordini e richiami della pattuglia |
+| dintorni-1.ogg, dintorni-1.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Sciatori a bordo pista |
+| dintorni-2.ogg, dintorni-2.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Sciatrici a bordo pista |
+| dintorni-3.ogg, dintorni-3.m4a | Supertone, Supertonic 3 M1, F1–F3 e F5 | Open RAIL-M | Istruttore e risposte della scuola sci |
+| aiuto-0.ogg, aiuto-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Seconda correzione, battute 1–12 |
+| aiuto-1.ogg, aiuto-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Seconda correzione, battute 13–24 |
+| aiuto-2.ogg, aiuto-2.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Seconda correzione, battute 25–36 |
+| aiuto-3.ogg, aiuto-3.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Seconda correzione, battute 37–44 |
+| lode-0.ogg, lode-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Incoraggiamenti, battute 1–12 |
+| lode-1.ogg, lode-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Incoraggiamenti, battute 13–24 |
+| lode-2.ogg, lode-2.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Incoraggiamenti, battute 25–36 |
+| lode-3.ogg, lode-3.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Incoraggiamenti, battute 37–44 |
+| podio.ogg, podio.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Speaker, arrivo e premiazione |
+| conto.ogg, conto.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Speaker, conto alla rovescia |
+| voto-0.ogg, voto-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Voti, 0–14 |
+| voto-1.ogg, voto-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Voti, 15–29 |
+| voto-2.ogg, voto-2.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Voti, 30–44 |
+| voto-3.ogg, voto-3.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Voti, 45–59 |
+| voto-4.ogg, voto-4.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Voti, 60–74 |
+| voto-5.ogg, voto-5.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Voti, 75–89 |
+| voto-6.ogg, voto-6.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Voti, 90–100 |
+| tenuta-0.ogg, tenuta-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Posizione mantenuta in secondi, 0–10 |
+| tenuta-1.ogg, tenuta-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Posizione mantenuta in secondi, 11–20 |
+| giudizio.ogg, giudizio.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Commenti a fine lezione |
+| incontri-luca-0.ogg, incontri-luca-0.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, incontri e litigi |
+| incontri-luca-1.ogg, incontri-luca-1.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, incontri e litigi |
+| incontri-luca-2.ogg, incontri-luca-2.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, incontri e litigi |
+| incontri-luca-3.ogg, incontri-luca-3.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, incontri e litigi |
+| incontri-luca-4.ogg, incontri-luca-4.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, incontri e litigi |
+| incontri-luca-5.ogg, incontri-luca-5.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, incontri e litigi |
+| incontri-marta-0.ogg, incontri-marta-0.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, incontri e litigi |
+| incontri-marta-1.ogg, incontri-marta-1.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, incontri e litigi |
+| incontri-marta-2.ogg, incontri-marta-2.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, incontri e litigi |
+| incontri-marta-3.ogg, incontri-marta-3.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, incontri e litigi |
+| incontri-marta-4.ogg, incontri-marta-4.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, incontri e litigi |
+| incontri-marta-5.ogg, incontri-marta-5.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, incontri e litigi |
+| incontri-samuel-0.ogg, incontri-samuel-0.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, incontri e litigi |
+| incontri-samuel-1.ogg, incontri-samuel-1.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, incontri e litigi |
+| incontri-samuel-2.ogg, incontri-samuel-2.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, incontri e litigi |
+| incontri-samuel-3.ogg, incontri-samuel-3.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, incontri e litigi |
+| incontri-samuel-4.ogg, incontri-samuel-4.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, incontri e litigi |
+| incontri-samuel-5.ogg, incontri-samuel-5.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, incontri e litigi |
+| incontri-otto-0.ogg, incontri-otto-0.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, incontri e litigi |
+| incontri-otto-1.ogg, incontri-otto-1.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, incontri e litigi |
+| incontri-otto-2.ogg, incontri-otto-2.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, incontri e litigi |
+| incontri-otto-3.ogg, incontri-otto-3.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, incontri e litigi |
+| incontri-otto-4.ogg, incontri-otto-4.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, incontri e litigi |
+| incontri-otto-5.ogg, incontri-otto-5.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, incontri e litigi |
+| inviti-luca.ogg, inviti-luca.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, sfide in pista |
+| inviti-samuel.ogg, inviti-samuel.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, sfide in pista |
+| inviti-otto.ogg, inviti-otto.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, sfide in pista |
+| inviti-nives.ogg, inviti-nives.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, sfide in pista |
+| incontri-nives-0.ogg, incontri-nives-0.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, incontri e litigi |
+| incontri-nives-1.ogg, incontri-nives-1.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, incontri e litigi |
+| incontri-nives-2.ogg, incontri-nives-2.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, incontri e litigi |
+| incontri-nives-3.ogg, incontri-nives-3.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, incontri e litigi |
+| incontri-nives-4.ogg, incontri-nives-4.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, incontri e litigi |
+| incontri-nives-5.ogg, incontri-nives-5.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, incontri e litigi |
+| misure-luca-0.ogg, misure-luca-0.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, angolo, velocità e cadute |
+| misure-luca-1.ogg, misure-luca-1.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, angolo, velocità e cadute |
+| misure-luca-2.ogg, misure-luca-2.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, angolo, velocità e cadute |
+| misure-luca-3.ogg, misure-luca-3.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, angolo, velocità e cadute |
+| misure-luca-4.ogg, misure-luca-4.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, angolo, velocità e cadute |
+| misure-luca-5.ogg, misure-luca-5.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, angolo, velocità e cadute |
+| misure-luca-commenti.ogg, misure-luca-commenti.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, angolo, velocità e cadute |
+| incontri-jonas-0.ogg, incontri-jonas-0.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, incontri e litigi |
+| incontri-jonas-1.ogg, incontri-jonas-1.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, incontri e litigi |
+| incontri-jonas-2.ogg, incontri-jonas-2.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, incontri e litigi |
+| incontri-jonas-3.ogg, incontri-jonas-3.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, incontri e litigi |
+| incontri-jonas-4.ogg, incontri-jonas-4.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, incontri e litigi |
+| incontri-jonas-5.ogg, incontri-jonas-5.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, incontri e litigi |
+| misure-marta-0.ogg, misure-marta-0.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, angolo, velocità e cadute |
+| misure-marta-1.ogg, misure-marta-1.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, angolo, velocità e cadute |
+| misure-marta-2.ogg, misure-marta-2.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, angolo, velocità e cadute |
+| misure-marta-3.ogg, misure-marta-3.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, angolo, velocità e cadute |
+| misure-marta-4.ogg, misure-marta-4.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, angolo, velocità e cadute |
+| misure-marta-5.ogg, misure-marta-5.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, angolo, velocità e cadute |
+| misure-marta-commenti.ogg, misure-marta-commenti.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, angolo, velocità e cadute |
+| misure-samuel-0.ogg, misure-samuel-0.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, angolo, velocità e cadute |
+| misure-samuel-1.ogg, misure-samuel-1.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, angolo, velocità e cadute |
+| misure-samuel-2.ogg, misure-samuel-2.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, angolo, velocità e cadute |
+| misure-samuel-3.ogg, misure-samuel-3.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, angolo, velocità e cadute |
+| misure-samuel-4.ogg, misure-samuel-4.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, angolo, velocità e cadute |
+| misure-samuel-5.ogg, misure-samuel-5.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, angolo, velocità e cadute |
+| misure-samuel-commenti.ogg, misure-samuel-commenti.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, angolo, velocità e cadute |
+| misure-otto-0.ogg, misure-otto-0.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, angolo, velocità e cadute |
+| misure-otto-1.ogg, misure-otto-1.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, angolo, velocità e cadute |
+| misure-otto-2.ogg, misure-otto-2.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, angolo, velocità e cadute |
+| misure-otto-3.ogg, misure-otto-3.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, angolo, velocità e cadute |
+| misure-otto-4.ogg, misure-otto-4.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, angolo, velocità e cadute |
+| misure-otto-5.ogg, misure-otto-5.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, angolo, velocità e cadute |
+| misure-otto-commenti.ogg, misure-otto-commenti.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, angolo, velocità e cadute |
+| misure-nives-0.ogg, misure-nives-0.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, angolo, velocità e cadute |
+| misure-nives-1.ogg, misure-nives-1.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, angolo, velocità e cadute |
+| misure-nives-2.ogg, misure-nives-2.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, angolo, velocità e cadute |
+| misure-nives-3.ogg, misure-nives-3.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, angolo, velocità e cadute |
+| misure-nives-4.ogg, misure-nives-4.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, angolo, velocità e cadute |
+| misure-nives-5.ogg, misure-nives-5.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, angolo, velocità e cadute |
+| misure-nives-commenti.ogg, misure-nives-commenti.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Nives, angolo, velocità e cadute |
+| misure-jonas-0.ogg, misure-jonas-0.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, angolo, velocità e cadute |
+| misure-jonas-1.ogg, misure-jonas-1.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, angolo, velocità e cadute |
+| misure-jonas-2.ogg, misure-jonas-2.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, angolo, velocità e cadute |
+| misure-jonas-3.ogg, misure-jonas-3.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, angolo, velocità e cadute |
+| misure-jonas-4.ogg, misure-jonas-4.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, angolo, velocità e cadute |
+| misure-jonas-5.ogg, misure-jonas-5.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, angolo, velocità e cadute |
+| misure-jonas-commenti.ogg, misure-jonas-commenti.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, angolo, velocità e cadute |
+| pericolo.ogg, pericolo.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Tronchi, valanga e yeti |
+| tonfi-0.ogg, tonfi-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Valanga, colpi e scoppi |
+| tonfi-1.ogg, tonfi-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Placcaggio, controlamina e un bicchiere di troppo |
+| evoluzioni-sci.ogg, evoluzioni-sci.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Cinque gesti per gli sci |
+| evoluzioni-tavola.ogg, evoluzioni-tavola.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Sei gesti per lo snowboard |
+| sentieri.ogg, sentieri.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Ingresso nelle undici vie segrete |
+| scoperte.ogg, scoperte.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Gradi e percorsi scoperti |
+| uscite.ogg, uscite.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Ritorno in pista, fughe e record |
+| oggetti.ogg, oggetti.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Primo utilizzo degli oggetti |
+| premi.ogg, premi.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Speaker a fine missione, lavoretti e quattro finali |
+| incarichi-luca-0.ogg, incarichi-luca-0.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, consegne e assistenza |
+| incarichi-luca-1.ogg, incarichi-luca-1.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, slalom, fiaccolata e foto |
+| incarichi-luca-2.ogg, incarichi-luca-2.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, sfida, furto e salti |
+| incarichi-luca-3.ogg, incarichi-luca-3.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, chiamate in pista |
+| incarichi-marta-0.ogg, incarichi-marta-0.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, consegne e assistenza |
+| incarichi-marta-1.ogg, incarichi-marta-1.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, slalom, fiaccolata e foto |
+| incarichi-marta-2.ogg, incarichi-marta-2.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, sfida, furto e salti |
+| incarichi-marta-3.ogg, incarichi-marta-3.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, chiamate in pista |
+| riprese.ogg, riprese.m4a | Supertone, Supertonic 3 F5, M1, M3, M4, M5 | Open RAIL-M | Ripresa della missione con il personaggio iniziale |
+| soccorritori.ogg, soccorritori.m4a | Supertone, Supertonic 3 F5, M2, M3 | Open RAIL-M | Toni in barella, Fumagalli in pista, Greta e Volpe |
+| imprevisti.ogg, imprevisti.m4a | Supertone, Supertonic 3 F2, M1, M2, M4 | Open RAIL-M | Festa, Milo, Volpe, allievo e sciatore nella neve |
+| piste-gara.ogg, piste-gara.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Dieci presentazioni delle gare |
+| incarichi-samuel-0.ogg, incarichi-samuel-0.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, consegne e assistenza |
+| incarichi-samuel-1.ogg, incarichi-samuel-1.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, slalom, fiaccolata e foto |
+| incarichi-samuel-2.ogg, incarichi-samuel-2.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, sfida, furto e salti |
+| incarichi-samuel-3.ogg, incarichi-samuel-3.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, chiamate in pista |
+
+Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
+
+## Provini privati, esclusi dal sito
+
+Lo stesso testo italiano è stato inciso con tre modelli, senza passare alcuna voce umana come esempio.
+
+- [Piper, Paola medium](https://huggingface.co/rhasspy/piper-voices/blob/main/it/it_IT/paola/medium/MODEL_CARD). La scheda indica CC0 per il dataset e un modello di partenza diverso. Il dataset da solo non certifica la licenza di tutte le componenti. Escluso.
+- [Kokoro 82M v1.0, im_nicola](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md). Pesi Apache 2.0. Nessuna licenza individuale aggiuntiva indicata per il timbro italiano. Escluso.
+- Supertonic 3, M3. Scelto il modello per la resa delle domande, le pause e la disponibilità di timbri predefiniti sotto la stessa licenza. M1 per il maestro dopo il secondo confronto.
+
+[Chatterbox multilingue](https://huggingface.co/ResembleAI/chatterbox) è stato considerato ed escluso prima della prova per evitare il ricorso a voci di riferimento.

@@ -11,6 +11,7 @@ import { morbida, quanto } from './scorri.js'
 import { ProvaRitardo } from './prova-ritardo.js'
 import { Scena } from './scena.js'
 import { Voce } from './voce.js'
+import { ascoltaEventi } from './voci-eventi.js'
 import { Suono } from './suono.js'
 import { disegnaSpecchio } from './specchio.js'
 import { posaIdeale, BRACCIA } from './sciatore.js'
@@ -66,7 +67,9 @@ const nuovo = !io.storia?.length && !Object.keys(io.record).length && !io.pro //
 const salva = () => memoria.scrivi(io), pro = new Progressi(io, salva), aiuto = new Aiuto(io, salva)
 if (!nuovo) io.pratico ??= true
 const GARE = PISTE.map((p) => ({ id: p.id, tipo: 'gara', nome: p.nome, gara: p, intro: `${p.nome}. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.`, guarda: ['Accucciati per andare forte', 'Salta sulle rampe'] }))
-const voce = new Voce(), suono = new Suono(); voce.accesa = io.voce; voce.voluta = io.timbro
+const suono = new Suono(), voce = new Voce(suono, () => dentro()?.locanda); voce.accesa = io.voce; voce.voluta = io.timbro
+ascoltaEventi(voce)
+document.querySelector('.fonti')?.append(' Voci generate con Supertonic 3 di Supertone.')
 const LIBERO = { id: 'libero', tipo: 'libero', nome: 'Racines aperta', intro: 'Scia dove vuoi. Segui la freccia.', guarda: ['Segui la freccia'] }
 let racines = null
 /** La montagna intera si prepara una volta sola, quando serve. */
@@ -144,10 +147,10 @@ const mioCarattere = (attrezzo) => carattere(...(attrezzo === 'tavola' ? ['tavol
 const vestiti = () => vesti(scena.tu, Object.fromEntries(['tuta', 'sci', 'scarponi', 'tavola', 'morbidi', 'testa', 'occhiali'].map((k) => [k, pro.capo(k)])))
 const nomeFotocamera = () => { $('opzCam').querySelector('small').textContent = io.lato === 'user' ? 'Davanti' : 'Dietro' }
 $('opzSangue').onclick = () => { io.sangue = io.sangue === false; memoria.scrivi(io); $('opzSangue').ariaPressed = io.sangue }
-$('opzVoce').onclick = () => { io.voce = voce.accesa = !io.voce; memoria.scrivi(io); $('opzVoce').ariaPressed = io.voce; if (io.voce) voce.di('Ti seguo io') }
+$('opzVoce').onclick = () => { io.voce = voce.accesa = !io.voce; memoria.scrivi(io); $('opzVoce').ariaPressed = io.voce; if (io.voce) { voce.prepara(); voce.di('Ti seguo io') } }
 $('opzCam').onclick = () => { io.lato = io.lato === 'user' ? 'environment' : 'user'; memoria.scrivi(io); nomeFotocamera(); if (S && !S.demo && posa.flusso) { posa.spegni(); posa.accendi(io.lato).then(() => posa.prepara()).catch((e) => intoppo(e, S.lezione)) } }
 // Il timbro: si passa da una voce italiana del telefono all'altra, sentendo come suona.
-$('opzTimbro').onclick = () => { voce.sblocca(); const n = voce.prossima(); if (n) { io.timbro = n; memoria.scrivi(io) } const si = voce.accesa; voce.accesa = true; voce.di('Ciao! Sono il tuo maestro. Andiamo a sciare?'); voce.accesa = si }
+$('opzTimbro').onclick = () => { voce.sblocca(); const n = voce.prossima(); if (n) { io.timbro = n; memoria.scrivi(io) } voce.di('Ciao! Sono il tuo maestro. Andiamo a sciare?', { prova: true }) }
 // La Scuola sci e le impostazioni stanno nel menu del gioco, insieme alla cartina.
 $('scuola').onclick = () => casa(true)
 $('indietro').onclick = () => casa()
@@ -187,7 +190,7 @@ const comandi = new Comandi({
 }); comandi.passi = () => S.passi // ai primi passi il tasto resta quello del salto
 
 async function avvia(lezione, demo = false) {
-  chiudi(); voce.sblocca(); suono.avvia()
+  chiudi(); suono.avvia(); voce.sblocca()
   document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {})
   veglia()
   S = { lezione, demo, fase: 'prepara', tempo: 0, corpo: new Corpo(), passo: 'inquadra', ok: 0, campioni: [], detto: -9999, dettoCosa: null, m: null, fluida: null, ultimaPosa: 0 }
@@ -448,8 +451,9 @@ function atterraggio() {
 const saltoDavanti = (P, d) => { const j = P.salti.find((q) => q.h >= 1 && q.s - d.s > -6 && Math.abs(q.l - d.x) < 7); return j ? j.s - d.s : null }
 function salti(dt) {
   if (S.giro?.salita || !(S.giro || S.lezione.tipo === 'gara')) return
-  const e = trick.passo(dt, S.d, S.m, S.giro ? S.R.extra.sorprese.davanti(S.d.x, S.d.z, S.d.rotta) : saltoDavanti(S.lezione.gara, S.d), S.demo)
-  if (e?.tipo === 'annuncio') { suono.nota(784, 0.1); suono.nota(1175, 0.18, 0.1, 0.14); if (!e.zitto) voce.di(`${e.t.nome}! ${e.t.come}`, { forza: false, ritmo: 1.2 }) }
+  const avanti = S.giro ? S.R.extra.sorprese.davanti(S.d.x, S.d.z, S.d.rotta) : saltoDavanti(S.lezione.gara, S.d)
+  const e = trick.passo(dt, S.d, S.m, avanti, S.demo)
+  if (e?.tipo === 'annuncio') { suono.nota(784, 0.1); suono.nota(1175, 0.18, 0.1, 0.14); if (!e.zitto) voce.di(`${e.t.nome}! ${e.t.come}`, { forza: false, ritmo: 1.2, ciglio: avanti / S.d.v }) }
   else if (e?.tipo === 'fatto') { S.fatta = S.tempo; if (S.lezione.tipo === 'gara') S.punti += 500 * S.combo; suono.bene(); if (S.giro) { azioni.moneta(e.premio ?? 5); for (const id of e.tutti ?? [e.t.id]) fatto('trick', id) } avviso(S.giro ? `${e.t.nome}! +${e.premio ?? 5}` : `${e.t.nome}! +500`, 'trick', 1800); voce.di(e.doppio ? 'Doppio!' : 'Trick!') }
 }
 const scatola = Object.assign(document.createElement('div'), { id: 'garaBox' }); $('sci').append(scatola)
@@ -520,6 +524,7 @@ function ciclo(t) {
     if (S.d) {
       if (S.giro) { const cambio = S.giro.passo(S.fluida, dt); if (cambio) risalita(cambio); if (!S.giro.salita) { const m = S.d.v * dt / 1000; S.km += m; if ((S.kmOra = (S.kmOra ?? 0) + m) > 0.1) { fatto('km', S.kmOra); S.kmOra = 0 } if (!S.demo) aiuto.passo(dt, S.d); accompagna(dt) } racconta(dt) } else S.d.passo(S.fluida, dt)
       if (S.giro) vivi(S, dt, azioni, scena, io) // fiato, rifugi, zaino, notte: src/sopravvivi.js
+      voce.intorno(S, scena.c, dt)
       if (!S.giro?.salita) incontri(S, dt, azioni); else S.R?.extra.azione.salita(S, dt, azioni)
       if (!S) return
       salti(dt); atterraggio(); if (S.giro) festeggia()
@@ -712,4 +717,4 @@ try {
   // mentre guardi la copertina la montagna arriva; dove c'è forza da vendere si prepara già
   setTimeout(() => { scaricata ??= scaricaRacines(); scaricata.catch(() => { scaricata = null }); if (scena.nomeQualita !== 'leggera') setTimeout(() => apriRacines().catch(() => {}), 700) }, 500)
 } catch (e) { console.error(e); schermo('carica'); $('attesaT').textContent = 'Questo browser non riesce a mostrare la grafica 3D. Prova con Chrome aggiornato.' }
-if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js').catch((e) => console.warn(e))
+if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js?audio=' + voce.banca.ordine[0]).catch((e) => console.warn(e))

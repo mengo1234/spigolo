@@ -20,7 +20,13 @@ export class Regia {
     if (su !== this.aperto) { this.aperto = su; document.body.classList.toggle('dialogo', su); this.box.classList.toggle('scena', su); if (!su) { this.nuova = this.nuove = null; this.box.classList.remove('conScelta'); this.s.replaceChildren(); this.r.children[1].textContent = this.r.children[0].textContent = ''; this.s.replaceChildren(); this.box.classList.remove('scelta') } }
     this.box.classList.toggle('su', su || !!this.radio); if (!su) return
     if (this.radio) this.radio = null; this.box.classList.remove('radio')
-    if (D.riga && D.riga !== this.nuova) { this.nuova = D.riga; if (D.riga.testo) this.scrivi(D.riga, D.persone[D.riga.chi]?.chi.tinta); if (D.riga.voce) this.parla(D.riga.suona, D.riga.voce, voce) }
+    if (D.riga && D.riga !== this.nuova) {
+      const riga = this.nuova = D.riga, C = D.persone[riga.chi]
+      const interprete = C?.chi.id
+      const testo = voce?.sottotitolo?.(interprete, riga) ?? riga.testo
+      if (testo) this.scrivi({ ...riga, testo }, C?.chi.tinta)
+      if (riga.voce) this.parla(riga.suona, { ...riga.voce, detto:C?.detto, interprete }, voce)
+    }
     if (D.scelta !== this.nuove) {
       this.nuove = D.scelta; this.box.classList.toggle('conScelta', !!D.scelta); this.s.replaceChildren(...(D.scelta?.opzioni ?? []).map((o) => { const b = el('button', o.che, `<i>${figuraScelta(o.figura)}</i>`); b.append(o.parole); b.dataset.che = o.che; b.onclick = () => manda(o.che); return b }))
     }
@@ -29,7 +35,15 @@ export class Regia {
   scrivi(r, tinta) { this.r.style.setProperty('--tinta', tinta ?? '#ffd66b'); this.r.children[0].textContent = r.nome; this.r.children[1].textContent = r.testo }
   parla(testo, o, voce) { this.vociando = true; const n = (this.giro = (this.giro ?? 0) + 1); Promise.resolve(voce?.di(testo.replace(/[«»“”]/g, ''), o)).then(() => { if (n === this.giro) this.vociando = false }) }
   /** Una frase detta mentre si scia: solo sottotitolo e voce. */
-  viaRadio(C, testo, voce, dura = 2 + testo.length / 16, forza = true) { if (this.aperto) return; this.radio = { t: dura }; this.box.classList.add('su', 'radio'); this.scrivi({ nome: C.chi?.nome ?? C.nome, testo }, C.chi?.tinta ?? C.tinta); this.parla(testo, { tono: 1, ritmo: 1.05, ...(C.chi?.voce ?? C.voce), forza }, voce) }
+  viaRadio(C, testo, voce, dura = 2 + testo.length / 16, forza = true) {
+    if (this.aperto) return
+    const chi = C.chi ?? C, interprete = chi.id
+    this.radio = { t: dura }
+    this.box.classList.add('su', 'radio')
+    const parole = voce?.sottotitolo?.(interprete, { testo, suona:testo }) ?? testo
+    this.scrivi({ nome: chi.nome, testo: parole }, chi.tinta)
+    this.parla(testo, { tono: 1, ritmo: 1.05, ...chi.voce, forza, ambiente: 'radio', interprete }, voce)
+  }
   passo(dt) { this.t += dt; if (this.radio && (this.radio.t -= dt) <= 0) { this.radio = null; this.box.classList.remove('radio'); if (!this.aperto) { this.box.classList.remove('su'); this.r.children[1].textContent = this.r.children[0].textContent = '' } } }
   /** Il compito: { figura, testo, k 0..1 o null, tono: 'bene' | 'occhio' | 'male' } o null. */
   scriviCompito(q) {

@@ -119,11 +119,13 @@ export class Incontri {
     const w = P.via.w / 2, lato = q.centro ? (H.caso() - 0.5) * 4 : (H.caso() < 0.5 ? -1 : 1) * (w - 2.8); let Q = null; for (let i = 0; i < 6 && !Q; i++) { const u = posto(P.via, Math.min(avanti + i * 5, P.via.lunga - 20), lato * (i % 2 && !q.centro ? -1 : 1)); if (!H.occupato(u.x, u.z) && H.storia.datori.every((g) => Math.hypot(g.x - u.x, g.z - u.z) > 45)) Q = u }
     if (!Q) return false
     const chi = this.libero(H.caso() * PASSANTI.length | 0), C = this.C = new Comparsa(chi, { x: Q.x, z: Q.z, rotta: Math.atan2(-Q.tx, Q.tz), fa: q.posa ?? 'fermo', abito: H.vestito?.(PASSANTI.indexOf(chi) * 7 + 3), cosa: q.cosa ?? null, ubriaco: q.ubriaco })
-    const g = this.memoria(chi.id); this.q = { tipo: q.posa || q.rifugio ? tipo : g?.b <= -1 && H.caso() < 0.8 ? 'rancore' : g?.b >= 2 && H.caso() < 0.45 ? 'amico' : tipo, T: q, t: 0, min: 1e9 }; this.ultimo = tipo; C.senti(q.posa === 'seduto' && tipo === 'ferito' ? { triste: 0.7 } : {}); return true
+    const g = this.memoria(chi.id); this.q = { tipo: q.posa || q.rifugio ? tipo : g?.b <= -1 && H.caso() < 0.8 ? 'rancore' : g?.b >= 2 && H.caso() < 0.45 ? 'amico' : tipo, T: q, t: 0, min: 1e9, visto: { ...H.tu } }; this.ultimo = tipo; C.senti(q.posa === 'seduto' && tipo === 'ferito' ? { triste: 0.7 } : {}); return true
   }
   parla(tipo, C = this.C, extra) {
     const { H } = this; if (!H.filo.occupa('incontro', 1)) return false
     const copione = tipo === 'lite' ? LITE : tipo === 'amico' ? AMICO : tipo === 'rancore' ? RANCORE : TIPI[tipo].copione, x = this.contesto(C, { tipo, ...extra }), seduto = C.fa === 'seduto'
+    // Chi ci aspetta commenta la curva che ha visto prima che frenassimo per salutarlo.
+    if (C === this.C && tipo === this.q?.tipo) x.tu = this.q.visto ?? H.tu
     H.apri(copione, { p: C }, x, (D) => { if (x.poi === 'lite') return this.riprende(LITE, C, x); this.finito(C, x, D) }); if (seduto) C.fa = 'seduto'; this.ignorati = 0; return true
   }
   riprende(copione, C, x) { this.H.apri(copione, { p: C }, x, (D) => this.finito(C, x, D)) }

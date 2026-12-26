@@ -1,3 +1,4 @@
+import { canaleMusica } from './incisioni.js'
 // La musica dei rifugi, suonata al volo con WebAudio: cassa dritta, tuba in «um-pa», fisarmonica e il coro che fa «hey!».
 // Il motivo è nostro (sedici battute in fa maggiore): nessun file e nessuna canzone esistente.
 export const BPM = 132
@@ -39,7 +40,7 @@ export class Schlager {
     this.volume = c.createGain(); this.volume.gain.value = 0
     this.lontano = c.createBiquadFilter(); this.lontano.type = 'lowpass'; this.lontano.frequency.value = 800 // da lontano arriva ovattata
     this.lato = c.createStereoPanner ? c.createStereoPanner() : c.createGain()
-    this.lontano.connect(this.volume).connect(this.lato).connect(uscita)
+    this.lontano.connect(this.volume).connect(this.lato).connect(canaleMusica(c, uscita))
     incidi().then((b) => (this.buf = b)).catch((e) => console.warn('[musica]', e))
   }
 

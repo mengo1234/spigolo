@@ -65,7 +65,7 @@ export class Locanda {
     this.cartelli = togliBollini(this.mondo.scena); this.banco.sposta(posto); this.banco.fai('saluta'); this.k = 1; this.dita.inizia(); document.body.classList.add('inLocanda'); this.scelta.azzera()
     vivo.manda('rifugio', { nome: posto.nome, dentro: true })
   }
-  dici(testo) { this.banco.oste.parla(testo); this.A.voce.di(testo, { forza: true }) }
+  dici(testo) { const detto = this.banco.oste.parla(testo); this.A.voce.di(testo, { forza: true, detto, ambiente: 'rifugio' }) }
   saluto() {
     if (this.sveglio) return this.dici('Ti hanno trovato nella neve. Bevi, che ti scaldi')
     const n = (this.fiato.v.visite = (this.fiato.v.visite ?? 0) + 1), e = this.fiato.energia

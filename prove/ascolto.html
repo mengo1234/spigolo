@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spigolo · Prova voci</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f8;color:#11263d;font:16px/1.45 system-ui,sans-serif}
+main{width:min(100%,850px);padding:24px clamp(16px,5vw,46px) 80px;margin:auto}
+header{background:#102743;color:white;border-top:6px solid #fc5b27}
+header main{padding-block:26px}
+b{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
+h1{font-size:clamp(2rem,7vw,3.8rem);line-height:1.04;margin:10px 0;letter-spacing:-.04em}
+p{margin:8px 0;max-width:65ch}
+button,select{font:inherit;padding:12px;border:1px solid #b1c2cf;border-radius:9px;color:inherit;background:white;cursor:pointer;min-height:48px}
+button{font-weight:680}
+button[aria-pressed=true],button:hover{background:#11263d;color:white}
+button.nuovo{background:#c6360b;color:white;border-color:#c6360b}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #00a1ff;outline-offset:3px}
+nav,.azioni{display:flex;gap:8px;flex-wrap:wrap}
+nav button{flex:1;padding-inline:5px}
+#scene{margin-bottom:0;font-weight:650}
+@media(max-width:480px){nav{gap:4px}nav button{font-size:.875rem;white-space:nowrap}header main{padding-block:14px}main{padding-top:16px}section{padding:14px}#frase{font-size:1.05rem}}
+select{max-width:100%;width:100%;margin:12px 0}
+section{padding:18px;margin:16px 0;border-radius:14px;background:white;border:1px solid #d5e0e9}
+h2{font-size:1.15rem;margin:0 0 6px}
+.azioni button{flex:1}
+small,output{display:block;color:#465c71}
+output{min-height:3em;padding-top:12px}
+#frase{font-size:1.25rem;font-weight:580;min-height:3.2em}
+label{display:block;margin:12px 0}
+input{width:100%;accent-color:#c6360b}
+</style>
+<header><main><b>Spigolo / Racines</b><h1>Voci in pista</h1>
+<p>Scegli una scena e confronta le voci. In cuffia puoi seguire chi parla in pista e in terrazza.</p></main></header>
+<main>
+<nav aria-label="Ascolto rapido">
+  <button aria-pressed="true" data-z="terrazza">Terrazza</button>
+  <button aria-pressed="false" data-z="pista">Pista</button>
+  <button aria-pressed="false" data-z="maestro">Maestro</button>
+  <button aria-pressed="false" data-z="banco">Al banco</button>
+</nav>
+<select id="scene" aria-label="Tutte le scene">
+  <optgroup label="Voci di sottofondo">
+    <option value="terrazza">Terrazza</option>
+    <option value="pista">Pista</option>
+    <option value="dintorni">Dintorni</option>
+    <option value="banco">Al banco</option>
+    <option value="passanti">Brindisi e proteste</option>
+  </optgroup>
+  <optgroup label="Scuola sci">
+    <option value="maestro">Maestro</option>
+    <option value="scuola">Scuola</option>
+    <option value="lode">Incoraggiamenti</option>
+    <option value="giudizio">Pagella</option>
+  </optgroup>
+  <optgroup label="In discesa">
+    <option value="avvisi">In discesa</option>
+    <option value="distanza">Rifugio</option>
+    <option value="pericolo">Pericoli</option>
+    <option value="evoluzioni">Salti</option>
+    <option value="oggetti">Oggetti</option>
+    <option value="sentieri">Segreti</option>
+  </optgroup>
+  <optgroup label="Persone e missioni">
+    <option value="incontri">Incontri</option>
+    <option value="misure">Angolo e velocità</option>
+    <option value="incarichi">Lavoretti</option>
+    <option value="toni">Toni</option>
+    <option value="storia">Missioni</option>
+    <option value="premi">Premi</option>
+    <option value="imprevisti">Imprevisti</option>
+    <option value="pattuglia">Pattuglia</option>
+  </optgroup>
+  <optgroup label="Competizioni">
+    <option value="piste">Piste di gara</option>
+    <option value="rivali">Sfide</option>
+    <option value="podio">Gara</option>
+  </optgroup>
+</select>
+<section>
+<h2 id="titolo">Conversazioni</h2>
+<select hidden id="interprete" aria-label="Personaggio"></select>
+<select id="scelte" aria-label="Battuta"></select>
+<p id="frase"></p>
+<div id="spazio"><label>Posizione del gruppo <input type="range" min="-12" max="12" value="-2" id="lato" aria-label="Posizione a sinistra o a destra"></label>
+<label>Distanza in avanti <span id="metri">4 m</span><input id="distanza" type="range" min="1" max="25" value="4"></label></div>
+<div class="azioni"><button id="prima">Prima</button><button class="nuovo" id="ora">Ascolta</button><button id="stop">Ferma</button></div>
+<output aria-live="polite"></output>
+</section>
+<p id="nota"></p>
+<small>Le nuove voci sono generate con Supertonic 3 di Supertone. I file sono locali. La sintesi del dispositivo serve per ascoltare la versione precedente del maestro.</small>
+</main>
+<script type="module">
+import { esempiMisure } from '../src/misure-voci.js'
+import { uscitaVoce } from '../src/acustica-voci.js'
+import { Incisioni } from '../src/incisioni.js'
+import { VociVicine } from '../src/voci-vicine.js'
+import { FRASI, segmenti } from '../src/voce.js'
+import dati from '../src/battute-incise.json' with { type: 'json' }
+import testi from './testi-voce.json' with { type: 'json' }
+
+const el = s => document.querySelector(s)
+const suono = {}, banca = new Incisioni(suono, '../voci/'), vicine = new VociVicine(banca,dati.scene)
+const camera = { position:{x:0,z:0}, matrixWorld:{elements:[1,0,0,0,0,1,0,0,0,0,1]} }
+const d={x:0,z:0}
+const a={x:0,z:0}, b={x:0,z:0}
+let zona, sequenza=0, traccia, variante=0, timer, raf
+function posiziona() {
+  a.x=Number(el('#lato').value)-1.2; b.x=a.x+2.4
+  b.z=a.z=-Number(el('#distanza').value)
+  el('#metri').textContent=-a.z+' m'
+}
+el('#distanza').oninput=el('#lato').oninput=posiziona
+posiziona()
+const stato = t => { el('output').textContent=t }
+function stop() {
+  sequenza++
+  traccia?.ferma(); traccia=null
+  window.speechSynthesis?.cancel()
+  clearTimeout(timer); cancelAnimationFrame(raf)
+  vicine.ferma()
+  stato('')
+}
+const scelta=el('#scelte'), interprete=el('#interprete')
+const cast=new Map()
+for(const r of testi) if(r.pacco.startsWith('incontri-'))cast.set(r.chiave.split('/')[0],r.personaggio)
+function mostraCast(z) {
+  interprete.hidden=!['misure','incontri','incarichi'].includes(z)
+  if(interprete.hidden)return
+  const attore=interprete.value
+  interprete.replaceChildren()
+  for (const [id,nome] of cast) {
+    if(z==='incarichi' && !testi.some(r=>r.pacco.startsWith('incarichi-'+nome+'-')))continue
+    if(z==='misure' && !dati.frasi[id+'/aumenta'])continue
+    interprete.add(new Option(nome[0].toUpperCase()+nome.slice(1),id,false,id===attore))
+  }
+}
+interprete.onchange=()=>{
+  const chiave=interprete.value+'/'+originale(scelta.value)
+  cambia(zona)
+  if(segmenti(chiave,dati.frasi).length)scelta.value=chiave
+  scrivi()
+}
+const ruoli = ['Barista 1','Oste 1','Barista 2','Oste 2','Barista 3']
+function originale(k) {
+  if(/^p[0-5]\//.test(k))return k.slice(3)
+  if(zona==='storia' && k.includes('/'))return k.split('/')[1]
+  if(k.startsWith('sfida-'))return k.split('/')[1]
+  if(zona==='dintorni'){
+    const [ruolo,frase]=k.split('/')
+    const chi=({'pista-M':'Sciatore','pista-F':'Sciatrice',agente:'Carabiniere',istruttore:'Istruttore',allievo:'Allievo'})[ruolo]
+    return chi+' · '+(ruolo==='allievo'?testi.find(t=>t.chiave===k).testo:frase)
+  }
+  if(!k.startsWith('banco-'))return FRASI[k]?.[0]??k
+  const frase=k.split('/')[1]
+  return ({benvenuto:'Ciao! Il solito?',saluto:'Buona discesa!'})[frase]??frase
+}
+function scrivi() {
+  stop(); variante=0
+  el('#frase').textContent=!dati.scene[zona] ? scelta.selectedOptions[0].textContent : dialoghi()[scelta.selectedIndex].map(q=>q.testo).join('  ·  ')
+}
+function dialoghi() {
+  const parti=testi.filter(t=>t.id.startsWith(zona+'-'))
+  return dati.scene[zona].map((_,i)=>parti.slice(i*2,i*2+2))
+}
+function cambia(z) {
+  zona=z
+  el('#scene').value=z
+  for (const n of document.querySelectorAll('nav button')) n.setAttribute('aria-pressed',String(n.dataset.z===z))
+  const dialogo=!!dati.scene[z]
+  mostraCast(z)
+  const categorie={incarichi:'Richieste e chiamate in pista',imprevisti:'Inseguimento e soccorso',piste:'Presentazione della pista',pericolo:'Allarmi e cadute',evoluzioni:'Salti con gli sci e la tavola',sentieri:'Vie segrete, gradi e record',oggetti:'Attrezzatura e oggetti',misure:'Angolo, velocità e cadute',incontri:'Incontri in pista',giudizio:'A fine lezione',lode:'Quando la curva riesce',podio:'Speaker e traguardo',dintorni:'Voci di passaggio',rivali:'Rivali e sfidanti',maestro:'Correzioni e incoraggiamenti',avvisi:'Partenza, ripresa e fatica',distanza:'Ultime forze',toni:'Toni “Lamina”',banco:'Al banco',storia:'Missioni',premi:'Lo speaker a fine missione',pattuglia:'Pattuglia',passanti:'Proteste e brindisi',scuola:'Primi passi, fotocamera e lezioni'}
+  el('#titolo').textContent=categorie[z]??'Conversazioni'
+  const categoria=nome=>nome.startsWith('maestro-')||nome.startsWith('ritmo-')||nome.startsWith('aiuto-')?'maestro':nome.split('-')[0]
+  const l=dialogo ? dialoghi().map(([r],i)=>(i+1)+' · '+r.testo)
+    : z==='misure' ? esempiMisure(interprete.value,dati.frasi)
+    : Object.keys(dati.frasi).filter(k=>{
+      const tipo=categoria(dati.frasi[k][0][0])
+      if(z==='pericolo') return ['pericolo','tonfi'].includes(tipo)
+      if(z==='evoluzioni') return tipo===z || k==='Doppio!'
+      if(z==='sentieri') return ['sentieri','scoperte','uscite'].includes(tipo)
+      if(z==='rivali') return tipo==='rivali' || tipo==='inviti'
+      if(z==='imprevisti') return ['imprevisti','soccorritori'].includes(tipo)
+      if(z==='incontri' || z==='incarichi') return tipo===z && k.startsWith(interprete.value+'/')
+      if(z==='podio') return ['podio','conto'].includes(tipo)||k==='Via!'
+      if(z==='giudizio') return ['voto','tenuta','giudizio'].includes(tipo)
+      if(z==='scuola') return ['impara','prepara','lezioni'].includes(tipo)
+      if(z==='storia') return ['greta','volpe','cardamone','sepp','milo','fumagalli','rudi','riprese'].includes(tipo)
+      if(z==='avvisi') return ['avvisi','partenza'].includes(tipo)&&!['Caramella','Ultime forze'].includes(k)
+      return tipo===z
+    }).map(k=>z==='distanza'?'Ultime forze: '+k:k)
+  if(z==='giudizio')l.unshift('Voto 84. Discesa pulita. Nessun difetto da correggere.', 'Voto 61. Hai tenuto la posizione giusta per 14 secondi di fila. Il traguardo è venti.')
+  if(z==='podio')l.unshift('Oro, nuovo record. Alza una mano per rifarla','Argento, hai battuto il rivale')
+  scelta.replaceChildren(...l.map(t=>{
+    const chi=['storia','rivali'].includes(zona)?testi.find(r=>r.chiave===t).personaggio:null
+    const nome=chi?({zeno:'Il Bianco',sepp:'Luis',volpe:'Egon “Volpe”'})[chi]??chi[0].toUpperCase()+chi.slice(1):null
+    return new Option(z==='banco'?ruoli[t[6]]+' · '+originale(t):nome?nome+' · '+originale(t):['dintorni','incontri','misure','incarichi'].includes(z)?originale(t):t,t)
+  }))
+  el('#spazio').hidden=!dialogo
+  const muto=dialogo||z==='pattuglia'||z==='dintorni'
+  el('#prima').disabled=muto
+  el('#prima').textContent=muto?'Prima · silenzio':'Prima'
+  el('#nota').textContent=dialogo?'Questi scambi sono nuovi. Prima, in questi punti, non c’era una conversazione doppiata. Muovi i cursori anche durante l’ascolto.':'Premi di nuovo Ascolta per cambiare variante, dove disponibile. Se il dispositivo non ha una voce italiana la versione precedente può restare muta.'
+  scrivi()
+}
+for (const n of document.querySelectorAll('nav button')) n.onclick=()=>cambia(n.dataset.z)
+el('#scene').onchange=()=>cambia(el('#scene').value)
+scelta.onchange=scrivi
+el('#stop').onclick=stop
+el('#prima').onclick=()=>{
+  stop()
+  if(!window.speechSynthesis) return stato('Sintesi del dispositivo assente.')
+  const t=originale(scelta.value)
+  const u=new SpeechSynthesisUtterance(t)
+  u.lang=testi.find(r=>r.chiave===scelta.value)?.lingua==='de'?'de-DE':'it-IT';u.pitch=1.08;u.rate=1.02;u.onerror=()=>stato('Sintesi del dispositivo non disponibile.')
+  stato(t);window.speechSynthesis.speak(u)
+}
+el('#ora').onclick=async()=>{
+  stop()
+  const giro=sequenza
+  suono.c??=new AudioContext()
+  suono.fine=suono.c.destination
+  await suono.c.resume()
+  if(giro!==sequenza)return
+  const c=suono.c, i=scelta.selectedIndex, k=scelta.value
+  const pezzi=segmenti(k,dati.frasi)
+  const tagli=pezzi.map(t=>dati.frasi[t][variante%dati.frasi[t].length])
+  stato('Caricamento…')
+  const nomi=tagli.length?tagli.map(t=>t[0]):[zona]
+  const buf=await Promise.all(nomi.map(n=>banca.carica(n)))
+  if(giro!==sequenza)return
+  if(buf.some(b=>!b))return stato('Traccia non disponibile.')
+  if(tagli.length){
+    const n=Math.max(...pezzi.map(t=>dati.frasi[t].length))
+    el('#frase').textContent=pezzi.map(t=>testi.filter(r=>r.chiave===t)[variante%dati.frasi[t].length].testo).join(' ')
+    stato('Variante '+(variante+1)+' di '+n)
+    variante=(variante+1)%n
+    const tono=testi.find(t=>t.chiave===k)?.umore
+    const ambiente=zona==='banco'?'rifugio':['richiamo','radio'].includes(tono)?'radio':['toni','storia','pattuglia','rivali','incontri','misure','incarichi'].includes(zona)?'valle':null
+    traccia=banca.sequenza(tagli,uscitaVoce(suono,ambiente),()=>{})
+    return
+  }
+  const scena=dati.scene[zona][i], turni=dialoghi()[i]
+  function parla(j){
+    vicine.dici(j?b:a,scena[j],d,camera)
+    stato(turni[j].voce+' · '+turni[j].testo)
+    function aggiorna(){
+      if(giro!==sequenza)return
+      if(vicine.inVoce){
+        vicine.passo({giro:{},R:{extra:{}},d},camera,1/60,false)
+        raf=requestAnimationFrame(aggiorna)
+      } else if(!j) timer=setTimeout(()=>parla(1),310)
+    }
+    aggiorna()
+  }
+  parla(0)
+}
+cambia('terrazza')
+</script>
+</html>

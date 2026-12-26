@@ -3,6 +3,7 @@
 // Il copione dice dove deve stare ogni cosa; la mano ci va con la sua presa, e appena la stringe è la cosa che segue la mano.
 // Tutto nel sistema del banco: +z verso chi ordina, il piano a 1,052.
 import * as THREE from 'three'
+import { labbra } from './labbra-voce.js'
 import { AZIONI, B, liscio, vaga, canta, ridi } from './movimenti.js'
 import { modello, riempi } from './cibi.js'
 import { materia, tornio, filo, fondiMaterie, ricco, velo, pezzo, poni, nuvole } from './scultura.js'
@@ -86,7 +87,21 @@ export class Oste {
   /** C'è, ed è già vestita da vicino. */
   get vicino() { const p = this.pronto; return !!p && !!p.maglie[0] && p.liv === 0 }
   fai(fase) { if (fase === this.fase && fase !== 'saluta') return; if (fase === 'saluta') { this.spillata = false; if (this.boccale) this.boccale.visible = false } if (fase !== 'calmo') this.passoX = QUI.x; this.fase = fase; this.da = this.t; if (fase !== 'calmo' || this.gesto === 'scaffale') this.cambiaGesto(fase === 'aspetta' ? 'appoggio' : null) }
-  parla(testo) { this.parole = Math.min(3.2, 0.35 + 0.062 * testo.length) }
+  parla(testo) {
+    this.parole = Math.min(3.2, 0.35 + 0.062 * testo.length)
+    this.battuta = { testo, t: 0, dura: this.parole }
+    return this.battuta
+  }
+  parlaOra(c, t) {
+    const T = c.T, audio = labbra(this.battuta)
+    if (audio) {
+      T[B.bocca] = Math.max(T[B.bocca], 0.75 * audio.apertura)
+      T[B.sorriso] = Math.max(T[B.sorriso], 0.35)
+    } else if (this.parole > 0 && !this.battuta?.attendiAudio) canta(c, t * 2.3, 0.62)
+    else return
+    T[B.tx] += 2.5 * Math.sin(t * 5.1)
+    T[B.stupore] = Math.max(T[B.stupore], 0.2 + 0.2 * Math.sin(t * 3))
+  }
 
   /** Serve: `p` è il modello, già figlio del banco. soldi: i gettoni da ritirare. Torna quanti secondi ci vogliono. */
   servi(p, id, tipo, soldi = null) {
@@ -177,7 +192,7 @@ export class Oste {
     else if (this.fase === 'brinda' && u < 3.4) this.alza(u, c, T)
     else if (this.fase === 'saluta' && u < SCIOLTO) { const k = liscio(0, 0.35, u) * (1 - liscio(1.5, SCIOLTO, u)), w = Math.sin(t * 8.5) * k; this.mette(1, mescola(-0.24, -0.3 + 0.05 * w, k), mescola(1.12, 1.56, k), mescola(-0.2, -0.16, k), verso([0.25 * w, 1, 0.15], [1, 0, 0.25]), 'saluto', 9); this.appoggia(0, 0.36); T[B.sorriso] = 0.95; T[B.bocca] = 0.16 * k; T[B.stupore] = 0.35 * k; T[B.sz] += 3 * k }
     else this.ozio(p, c, T, tu)
-    if (this.parole > 0) { canta(c, t * 2.3, 0.62); T[B.tx] += 2.5 * Math.sin(t * 5.1); T[B.stupore] = Math.max(T[B.stupore], 0.2 + 0.2 * Math.sin(t * 3)) }
+    this.parlaOra(c, t)
     if (tu && this.guarda) c.guarda(tu.x, tu.y + 1.56, tu.z, 0.95)
     K.guida(c, dt); if (this.vaso && K.mani[1].cosa === this.vaso) this.impugna.copy(K.mani[1].vP)
   }

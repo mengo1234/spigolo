@@ -17,6 +17,8 @@ Racines diventa un gioco a mondo aperto, come i grandi giochi d'azione ma sugli 
 | `paura` | `{ x, z, r, perche }` | armi, animali |
 | `reato` | `{ tipo: 'sparo', 'ferito', 'animale' o 'rissa', x, z, gravita: 1..3 }` | armi, incontri |
 | `ricercato` | `{ stelle: 0..5 }` | carabinieri |
+| `fumetto` | `{ n, testo }` | gente in pista, alla comparsa di una frase sopra la persona |
+| `manette` | `{}` | suoni dell’azione, al primo scatto |
 | `arresto` | `{ multa }` | carabinieri |
 | `incontro` | `{ tipo, chi, scelta, esito }` | incontri |
 | `rifugio` | `{ nome, dentro }` | rifugio |
