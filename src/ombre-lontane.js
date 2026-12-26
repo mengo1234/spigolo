@@ -3,6 +3,7 @@
 import * as THREE from 'three'
 import { LUCE } from './luce.js'
 import { ASPETTO } from './aspetto.js'
+import { CHI, LATI } from './alberi-lontani.js'
 
 export const STRATO = 3 // chi sta in questo strato fa ombra anche da lontano (oggetto.layers.enable(STRATO))
 const A = new THREE.Vector3(), B = new THREE.Vector3(), SU = new THREE.Vector3(0, 1, 0)
@@ -42,7 +43,7 @@ export class OmbreLontane {
     this.mat ??= new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { map: { value: b.colori.texture } },
       vertexShader: `attribute vec4 albero; attribute vec2 specie; varying vec2 v;
         void main(){ vec3 su=vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]); vec3 d=normalize(vec3(su.z,0.,-su.x));
-          v=vec2((specie.x+position.x+.5)/5.,position.y); gl_Position=projectionMatrix*viewMatrix*vec4(albero.xyz+(d*position.x*(specie.x<2.5?.65:.72)+vec3(0.,position.y*1.1-.06,0.))*albero.w,1.); }`,
+          v=vec2((specie.x+position.x+.5)/5.,position.y/${LATI}.); gl_Position=projectionMatrix*viewMatrix*vec4(albero.xyz+(d*position.x*${(CHI.largo * 0.93).toFixed(3)}+vec3(0.,position.y*${CHI.alto.toFixed(3)}-${CHI.giu.toFixed(3)},0.))*albero.w,1.); }`,
       fragmentShader: 'uniform sampler2D map; varying vec2 v; void main(){ if(texture2D(map,v).a<.4) discard; gl_FragColor=vec4(1.); }' })
     let nuovi = 0
     for (const [k, o] of b.lontani) if (o && !this.ombre.has(k)) { const q = new THREE.Mesh(o.geometry, this.mat); q.customDepthMaterial = this.mat; q.layers.set(STRATO); q.castShadow = true; q.matrixAutoUpdate = false; this.ap.scena.add(q); this.ombre.set(k, q); nuovi++ }

@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=/src/stile.css><style>body{margin:0;overflow:hidden;background:#222}canvas{display:block;position:static!important}</style><canvas id=c></canvas>
+<script type=module>
+// Il bosco vero (src/alberi.js) su un campo di neve piatto, senza il resto del mondo: per guardare e misurare i passaggi fra le versioni di un albero. Si usa con node prove/alberi-passaggi.mjs
+import * as THREE from 'three'
+import '../src/scena.js'
+import { luceStudio } from '/prove/luce-studio.js'
+import { Banco } from '../src/banco.js'
+import { trame } from '../src/sostanze.js'
+import { NATURA } from '../src/natura.js'
+import { LIVELLI } from '../src/qualita.js'
+const livello = new URLSearchParams(location.search).get('livello') ?? 'alta', L = (Array.isArray(LIVELLI) ? LIVELLI.find((l) => l.nome === livello) : LIVELLI?.[livello]) ?? {}; Object.assign(NATURA, L.natura ?? {}, { vento: 0 })
+const { Bosco } = await import('../src/alberi.js')
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76
+const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(40, 1, 0.1, 3000)
+const T = new Banco(2, () => 0); T.con('#e4eaf4', 'neve'); T.griglia(2, 2, (u, v) => [(u - 0.5) * 3000, 0, (v - 0.5) * 3000], { metri: [3000, 3000], rovescia: true }); s.add(T.maglia(false)); trame(); await trame().userData.pronto
+const { LUCE } = await import('../src/luce.js'), P = await import('../src/paesaggio-trame.js')
+s.fog = new THREE.FogExp2(new THREE.Color(0.36, 0.53, 0.83), 0.000085); LUCE.uInsieme.value = 1; LUCE.uFine.value = 1; LUCE.uPolvere.value = P.tramaRumore(); LUCE.uRay.value.set(5.0e-6, 10.6e-6, 23.5e-6); A.volta.visible = false; s.background = new THREE.Color(0.30, 0.46, 0.72)
+for (const [i, v] of [[0.25, 0.36, 0.62], [0.25, 0.36, 0.62], [0.42, 0.62, 1.05], [0.30, 0.34, 0.42], [0.25, 0.36, 0.62], [0.25, 0.36, 0.62]].entries()) LUCE.uCubo.value[i].set(...v); LUCE.uRimbalzo.value.set(0.5, 0.47, 0.42)
+const TASS = 160, N = 14, min = [-N * 80, -N * 80], M = { scena: s, r, min, nx: N, nz: N, volta: null }, B = new Bosco(M); M.boschi = B; await B.pronto
+/** alberi: [x, z, alto, specie] */
+window.pianta = (alberi) => {
+  for (const o of B.lontani.values()) if (o) s.remove(o); B.lontani.clear(); B.foreste.clear(); B.piante.clear(); for (let k = 0; k < N * N; k++) { const i = k % N, j = (k / N) | 0; B.foreste.set(j * 100 + i, []); B.piante.set(j * 100 + i, { tipi: [], giovani: [], cespi: [], legna: [], zolle: [] }) }
+  for (const [x, z, h, t] of alberi) { const k = Math.floor((z - min[1]) / TASS) * 100 + Math.floor((x - min[0]) / TASS); B.foreste.get(k).push(x, -0.25, z, h, (x * 7.3 + z) % 6.28); B.piante.get(k).tipi.push(t, 0.95, 0, 0) } B.messo = null }
+/** Uno scatto: chi guarda sta in (x, y, z) e guarda (tx, ty, tz). Torna i triangoli disegnati. */
+window.guarda = (x, y, z, tx, ty, tz, fov) => {
+  if (!B.messo || Math.hypot(x - B.messo.x, z - B.messo.z) > 60) B.prepara(x, z); r.setSize(innerWidth, innerHeight, false); c.aspect = innerWidth / innerHeight; c.fov = fov; c.position.set(x, y, z); c.lookAt(tx, ty, tz); c.updateProjectionMatrix(); c.updateMatrixWorld(); B.taglio.x = 1e9; B.aggiorna(c); r.render(s, c); return r.info.render.triangles }
+window.B = B; window.pronto = true
+</script>

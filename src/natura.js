@@ -1,8 +1,8 @@
 // Quanta natura si disegna: un numero solo per ogni cosa, così i livelli di qualità li spostano senza toccare altro.
 // Si cambiano con regolaNatura(mondo, { alberiMedi: 70, ... }) anche mentre si scia.
 export const NATURA = {
-  alberiVicini: 30,    // metri: fin qui gli alberi ramo per ramo (con ombra)
-  alberiMedi: 94,      // metri: fin qui le sagome incrociate, poi un cartello per albero
+  alberiVicini: 22,    // metri: fin qui gli alberi ramo per ramo (con ombra)
+  alberiMedi: 50,      // metri: fin qui gli stessi alberi con un quarto delle facce, poi un cartello con la loro foto
   alberiLontani: 1000, // metri: dove finiscono i cartelli
   sottobosco: 70,      // metri: alberelli, cespugli, ceppi, tronchi caduti e ciuffi d'erba sui dossi ventati (0 = niente)
   massi: 330,          // metri: fin dove si seminano i massi

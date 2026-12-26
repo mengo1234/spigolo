@@ -15,19 +15,19 @@ export const NOMI = ['leggera', 'media', 'alta', 'ultra']
 export const LIVELLI = {
   leggera: { punti: 1.0, scala: 1, ombra: 1024, raggio: 30, morbida: 1, gente: 0.6, impianti: 0.65, neve: 0.8, dettaglio: 0, ao: 0, bagliore: 0, raggi: 0, particelle: 0.45, fiocchi: 110, tracce: 420, aniso: 2, corpo: 2,
     lontane: 0, raggioOmbra: 200, ombraMonti: 1, ombraNubi: 0, nubi: 1, rilievo: 1024, rilievoLargo: 1024, scartoMonti: 0.0016, suolo: 128, finezza: 0, trame: 2, gamma: 0, sfocato: 0, grana: 0.6, vignetta: 0.55,
-    natura: { alberiVicini: 20, alberiMedi: 62, alberiLontani: 800, sottobosco: 34, massi: 200, massiVicini: 42, contatti: 1, vento: 1, cascate: 0, neveFine: 0 },
+    natura: { alberiVicini: 15, alberiMedi: 32, alberiLontani: 800, sottobosco: 34, massi: 200, massiVicini: 42, contatti: 1, vento: 1, cascate: 0, neveFine: 0 },
     paesaggio: { boscoLontano: 1900, nervature: 0, tramaRoccia: 256, tramaBosco: 256 } },
   media: { punti: 2.1, scala: 1.4, ombra: 2048, raggio: 42, morbida: 1.1, gente: 0.85, impianti: 0.9, neve: 1, dettaglio: 1, ao: 0, bagliore: 0, raggi: 0, particelle: 0.75, fiocchi: 260, tracce: 800, aniso: 4, corpo: 1,
     lontane: 1024, raggioOmbra: 240, ombraMonti: 1, ombraNubi: 1, nubi: 2, rilievo: 2048, rilievoLargo: 1024, scartoMonti: 0.0012, suolo: 256, finezza: 0, trame: 2, gamma: 0, sfocato: 0, grana: 0.6, vignetta: 0.55,
-    natura: { alberiVicini: 26, alberiMedi: 80, alberiLontani: 1100, sottobosco: 56, massi: 280, massiVicini: 58, contatti: 1, vento: 1, cascate: 0.7, neveFine: 1 },
+    natura: { alberiVicini: 18, alberiMedi: 40, alberiLontani: 1100, sottobosco: 56, massi: 280, massiVicini: 58, contatti: 1, vento: 1, cascate: 0.7, neveFine: 1 },
     paesaggio: { boscoLontano: 2900, nervature: 1, tramaRoccia: 512, tramaBosco: 512 } },
   alta: { punti: 3.2, scala: 1.6, ombra: 2048, raggio: 48, morbida: 1.15, gente: 1, impianti: 1, neve: 1, dettaglio: 2, ao: 1, bagliore: 0.5, raggi: 0, particelle: 1, fiocchi: 420, tracce: 1100, aniso: 8, corpo: 0,
     lontane: 1024, raggioOmbra: 300, ombraMonti: 1, ombraNubi: 1, nubi: 2, rilievo: 2048, rilievoLargo: 2048, scartoMonti: 0.0008, suolo: 256, finezza: 1, trame: 4, gamma: 0, sfocato: 0, grana: 0.6, vignetta: 0.55,
-    natura: { alberiVicini: 30, alberiMedi: 94, alberiLontani: 1400, sottobosco: 70, massi: 330, massiVicini: 70, contatti: 1, vento: 1, cascate: 1, neveFine: 1 },
+    natura: { alberiVicini: 22, alberiMedi: 50, alberiLontani: 1400, sottobosco: 70, massi: 330, massiVicini: 70, contatti: 1, vento: 1, cascate: 1, neveFine: 1 },
     paesaggio: { boscoLontano: 3800, nervature: 1, tramaRoccia: 512, tramaBosco: 512 } },
   ultra: { punti: 5.6, scala: 2, oltre: 1.25, ombra: 4096, raggio: 56, morbida: 1.3, gente: 1.3, impianti: 1.4, neve: 1.35, dettaglio: 3, ao: 2, bagliore: 0.5, raggi: 1, particelle: 1.3, fiocchi: 900, tracce: 1100, aniso: 16, corpo: 0,
     lontane: 2048, raggioOmbra: 420, ombraMonti: 1, ombraNubi: 1, nubi: 2, rilievo: 4096, rilievoLargo: 4096, scartoMonti: 0.0004, suolo: 512, finezza: 2, trame: 8, gamma: 1, sfocato: 1, grana: 0.6, vignetta: 0.55,
-    natura: { alberiVicini: 54, alberiMedi: 165, alberiLontani: 2400, sottobosco: 120, massi: 480, massiVicini: 120, contatti: 1, vento: 1, cascate: 1, neveFine: 1 },
+    natura: { alberiVicini: 36, alberiMedi: 84, alberiLontani: 2400, sottobosco: 120, massi: 480, massiVicini: 120, contatti: 1, vento: 1, cascate: 1, neveFine: 1 },
     paesaggio: { boscoLontano: 4800, nervature: 1, tramaRoccia: 512, tramaBosco: 512 } },
 }
 // Le tacche della regolazione: dentro un livello si tocca prima la finezza dell'immagine, che non si nota e costa molto.
