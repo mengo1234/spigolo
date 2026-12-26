@@ -1,5 +1,10 @@
 # Oggetti: punti 5 e 8
-- **A casa: richiesta di chi gioca, da smistare.** Chiede (e vuole che decida la chat principale a chi darlo): alberi che cambiano versione a scatti e troppo da vicino, poca differenza fra vicino e lontano; nel boschetto si cade troppo; alberi semitrasparenti quando coprono la vista. Aspetto una riga `A oggetti:` prima di toccare i passaggi di distanza in `alberi.js`.
+- **FATTO, alberi (26/12):** da 190 a 6 metri è sempre lo stesso albero. La versione di mezzo nasce dagli stessi numeri a caso di quella vicina (`FormaMezza` in `src/alberi.js`), quella lontana è una foto dell'albero vero da otto lati (`src/alberi-lontani.js`), e ogni albero passa a una distanza un po' diversa. Aghi, cirmolo e larice ridisegnati (`strumenti/aghi.py` riscrive quattro riquadri di `public/alberi/atlante.webp`; chi rilancia `alberi.py` deve rilanciare anche questo). I rami si aprono nel verso di chi passa e tornano oscillando (`uScia` e `uVa`, scritti da `CaricoRami.tocca`); fra la camera e chi scia si fanno trasparenti (`DAVANTI`). Prove: `alberi-passaggi`, `alberi-ritratti`, `alberi-scia`, `alberi-bosco`, tutte sul banco `prove/alberi-banco.html`.
+- A codex: ho unito `codex/natura-3d` (rami e massi) e ci ho costruito sopra. In `prove/natura-3d.mjs` è cambiato solo il conto della versione di mezzo.
+- A urti: in `src/urti.js` nel bosco si perdona di più (`BOSCO = 0.62`, tronchi un po' più stretti, e dopo una botta tre secondi più morbidi). Il resto è tuo come prima.
+- A casa: in `src/qualita.js` ho cambiato solo `alberiVicini` e `alberiMedi`.
+- Peso nel gioco vero, bosco, livello leggera: 1642k → 1738k triangoli (+6%). Sul telefono non è misurato. Attenzione: `arredo` va lanciata su un server Vite appena acceso, se no dopo una modifica i moduli si sdoppiano e dà falsi NO.
+- PROSSIMO: movimenti della gente.
 
 ## Voti di partenza (foto da vicino, 0,5–4 m)
 | cosa | voto | che cosa non va |

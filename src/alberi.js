@@ -77,12 +77,13 @@ class Forma {
     piano(c * 0.92, -0.3, s * 0.92, luce, 2)
     if (inPiedi) piano(c * 0.25, 0.8, s * 0.25, luce * 0.8, 0)
   }
-  /** Un mazzetto d'aghi in fondo a un rametto: tre fogli incrociati attorno al suo asse (vx, vy, vz), pieno da ogni parte. */
-  mazzetto(x, y, z, vx, vy, vz, d, giro, luce) {
-    const V = new THREE.Vector3(vx, vy, vz).normalize(), A = new THREE.Vector3(0, 1, 0).cross(V); if (A.lengthSq() < 1e-4) A.set(1, 0, 0); A.normalize(); const B = V.clone().cross(A)
-    for (let k = 0; k < 3; k++) {
-      const g = giro + k * 1.047, c = Math.cos(g), s = Math.sin(g), S = [A.x * c + B.x * s, A.y * c + B.y * s, A.z * c + B.z * s], piega = 0.12 * d * (k - 1)
-      this.quad(...[[-1, 0], [1, 0], [-1, 1], [1, 1]].map(([i, j]) => this.v(x + S[0] * i * d * 0.5 + V.x * d * (j * 0.86 - 0.1), y + S[1] * i * d * 0.5 + V.y * d * (j * 0.86 - 0.1) + piega * j, z + S[2] * i * d * 0.5 + V.z * d * (j * 0.86 - 0.1), CIUFFO, (i + 1) / 2, j, V.x * 0.6 + S[0] * i * 0.55, V.y * 0.6 + S[1] * i * 0.55 + 0.35, V.z * 0.6 + S[2] * i * 0.55, luce * (0.84 + 0.34 * j), 0.5)))
+  /** Un mazzetto d'aghi in fondo a un rametto: petali curvi aperti attorno all'asse (vx, vy, vz), più uno in mezzo. Le normali girano attorno al mazzetto e alla chioma: prende luce come una cosa tonda. */
+  mazzetto(x, y, z, vx, vy, vz, d, giro, luce, petali = 5, curvo = true) {
+    const V = new THREE.Vector3(vx, vy, vz).normalize(), A = new THREE.Vector3(0, 1, 0).cross(V); if (A.lengthSq() < 1e-4) A.set(1, 0, 0); A.normalize(); const B = V.clone().cross(A), R = Math.hypot(x, z) || 1, fuori = [x / R * Math.min(1, R * 7), Math.max(-0.5, (y - 0.5) * 1.4), z / R * Math.min(1, R * 7)]
+    for (let k = 0; k < petali; k++) {
+      const mezzo = k === petali - 1, g = giro + k * 6.283185 / (petali - 1), c = Math.cos(g), s = Math.sin(g), O = [0, 1, 2].map((i) => A.getComponent(i) * c + B.getComponent(i) * s), L = [0, 1, 2].map((i) => -A.getComponent(i) * s + B.getComponent(i) * c), tt = curvo ? [0, 0.5, 1] : [0, 1], v3 = [V.x, V.y, V.z], apre = mezzo ? 0.1 : 0.62 + 0.22 * ((k * 7 + 3) % 5) / 4, largo = d * (mezzo ? 0.86 : 0.74)
+      const righe = tt.map((t) => { const an = apre * (0.55 + 0.75 * t), su = Math.cos(an) * t * d * 0.84 - 0.06 * d, via = Math.sin(an) * t * d * 0.84; return [-1, 1].map((l) => { const P = [0, 1, 2].map((i) => v3[i] * su + O[i] * via + L[i] * l * largo * 0.5 * (0.7 + 0.3 * t) - O[i] * 0.10 * d * t * (mezzo ? 0 : 1)), n = P.map((q, i) => (q - v3[i] * d * 0.28) / d * 1.15 + fuori[i] * 0.55); return this.v(x + P[0], y + P[1], z + P[2], CIUFFO, (l + 1) / 2, t, n[0], n[1] + 0.32, n[2], luce * (0.42 + 0.80 * t), 0.5) }) })
+      for (let i = 0; i + 1 < righe.length; i++) this.quad(righe[i][0], righe[i][1], righe[i + 1][0], righe[i + 1][1])
     }
   }
   /** Un salsicciotto di neve posato lungo una linea: largo `w`, alto `h`, coi bordi che si assottigliano e gobbe diverse. */
@@ -125,7 +126,7 @@ class FormaMezza extends Forma {
     const v = (Q, x, y, u, t, ax, ay, az, f) => this.v(Q[0] + nx * x, Q[1] + y, Q[2] + nz * x, NEVE, u, t, ax, ay, az, 0.80, 4 + Math.max(0, f)), a = v(A, 0, 0, 0.5, 0.10, -dx / L * 0.6, 0.6, -dz / L * 0.6, 0), b = v(B, 0, 0, 0.5, 0.90, dx / L * 0.6, 0.6, dz / L * 0.6, 0)
     const s = v(M, -wl, -0.1 * h - giu * wl, 0.08, 0.5, -nx, 0.45, -nz, 0), d = v(M, wl, -0.1 * h - giu * wl, 0.92, 0.5, nx, 0.45, nz, 0), c = v(M, 0, alto, 0.5, 0.5, 0, 1, 0, alto); this.idx.push(a, s, c, a, c, d, b, c, s, b, d, c)
   }
-  mazzetto(x, y, z, vx, vy, vz, d, giro, luce) { if ((this.quale = (this.quale ?? 0) + 1) % 2) super.mazzetto(x, y, z, vx, vy, vz, d * 1.3, giro, luce) } // uno sì e uno no, più grandi
+  mazzetto(x, y, z, vx, vy, vz, d, giro, luce) { if ((this.quale = (this.quale ?? 0) + 1) % 2) super.mazzetto(x, y, z, vx, vy, vz, d * 1.3, giro, luce, 3, false) } // uno sì e uno no, più grandi
   tondo(A, B, ra, rb, lati, ...x) { super.tondo(A, B, ra, rb, 3, ...x) }
   arco(P, u0, u1, r0, r1, tratti, lati, ...x) { Forma.prototype.arco.call(this, P, u0, u1, r0, r1, 2, 3, ...x) }
   tronco(lati, ...x) { super.tronco(6, ...x) }
@@ -160,7 +161,9 @@ function abete(k, leggero, senza = false, ricco = false, mezzo = false) { // ric
         // la neve in basso, all'altezza degli occhi, è tonda; quella in alto, lontana metri, si accontenta di poche facce
         for (let j = 0; j < n; j++) { // corti in fondo, lunghi a metà, corti in punta: la fronda è un rombo
           const u = 0.16 + 0.80 * (j + 0.6 * caso(z, j)) / n, l = j % 2 ? -1 : 1, lung = L * (0.20 + 0.36 * Math.sin(Math.min(1, u * 1.15) * Math.PI) ** 0.7) * (0.8 + 0.4 * caso(j, z)), Q = P(u), b = a + l * (0.95 - 0.40 * u + 0.25 * caso(z + 3, j)), cade = 0.30 + 0.45 * caso(z + 5, j)
-          F.rametto(RAMO, Q[0], Q[1] - 0.004, Q[2], b, lung, lung * 0.60, cade, l * (0.1 + 0.35 * caso(z + 8, j)), (0.66 + 0.3 * t) * (0.72 + 0.28 * u))
+          F.rametto(RAMO, Q[0], Q[1] - 0.004, Q[2], b, lung, lung * 0.60, cade, l * (0.1 + 0.35 * caso(z + 8, j)), (0.74 + 0.3 * t) * (0.52 + 0.58 * u))
+          if (t < 0.62 && lung > 0.03 && (j + q) % 2) { // i rametti che pendono sotto il ramo, tipici dell'abete rosso: visto di fianco ha spessore
+            const cb = Math.cos(b), sb = Math.sin(b), giu_ = lung * (0.26 + 0.26 * caso(z + 21, j)), q = [0.12, 0.92].map((v) => { const X = Q[0] + cb * lung * v, Y = Q[1] - 0.004 - cade * lung * v * v, Z = Q[2] + sb * lung * v, k = (caso(z + 23, j + v * 9) - 0.5) * 0.5; return [0, 1].map((g) => F.v(X - sb * g * giu_ * k, Y - g * giu_ * (1.1 - 0.45 * v), Z + cb * g * giu_ * k, RAMO, 0.5 + (0.12 + 0.36 * g) * (j % 4 > 1 ? 1 : -1), 0.25 + 0.6 * v, -sb * (j % 2 ? 1 : -1), 0.35, cb * (j % 2 ? 1 : -1), (0.80 + 0.25 * t) * (0.55 + 0.50 * u), 1)) }); F.quad(q[0][0], q[0][1], q[1][0], q[1][1]) }
           if (t < 0.3) ramettoLegno(F, SCORZA, Q, [Q[0] + Math.cos(b) * lung * .76, Q[1] - .004 - cade * lung * .76 ** 2, Q[2] + Math.sin(b) * lung * .76], .00135, .69)
           if (t < 0.28) F.rametto(RAMO, Q[0], Q[1] - 0.0021, Q[2], b, lung, lung * 0.60, cade, l * (0.1 + 0.35 * caso(z + 8, j)), 1, 2.6)
           if (caso(z + 11, j) < 0.74) { const cb = Math.cos(b), sb = Math.sin(b); F.cuscino((v) => [Q[0] + cb * lung * v, Q[1] - 0.004 - cade * lung * v * v, Q[2] + sb * lung * v], 0.22 + 0.2 * caso(z, j + 40), 0.80 + 0.22 * caso(z + 2, j), Math.min(0.020, lung * (0.26 + 0.16 * caso(z + 4, j))) * (0.8 + 0.4 * caso(z + 9, j)), Math.min(0.0085, 0.0042 + lung * (0.075 + 0.05 * caso(z + 6, j))), z + j * 3.3, t < 0.3 ? 6 : 3, t < 0.3 ? 5 : 4, 0.24) }
@@ -231,7 +234,7 @@ function cembro(leggero, mezzo = false) {
       const A = [q[0] + dx * r, q[1] + r * 0.4, q[2] + dz * r]
       const vy = .62 + .5 * t + .25 * F.r()
       if (l && i < 14) ramettoLegno(F, SCORZA, q, [A[0] + dx * .018, A[1] + vy * .024, A[2] + dz * .018], .0036, .69)
-      F.mazzetto(...A, dx * .75, vy, dz * .75, d, F.r() * 3, (.62 + .42 * u) * (.82 + .24 * t))
+      F.mazzetto(...A, dx * .75, vy, dz * .75, d, F.r() * 3, (.50 + .62 * u) * (.82 + .24 * t), 5, i < 12)
       if (caso(i * 5, u * 100) < .46) {
         const P = v => [A[0] + dx * d * (v * .56 - .1), A[1] + d * (.21 + .23 * v), A[2] + dz * d * (v * .56 - .1)]
         F.cuscino(P, 0, 1, d * .74, d * .20, i * 7 + u * 31, i < 10 ? 5 : 3, i < 10 ? 6 : 4, .2)
@@ -359,7 +362,7 @@ let atlante = null, caricato = null
 function texture() {
   if (atlante) return atlante
   caricato = new Promise((r) => { atlante = new THREE.TextureLoader().load(`${import.meta.env?.BASE_URL ?? '/'}alberi/atlante.webp`, r, undefined, r) })
-  atlante.colorSpace = THREE.SRGBColorSpace; atlante.anisotropy = 4
+  atlante.colorSpace = THREE.SRGBColorSpace; atlante.anisotropy = NATURA.alberiLontani >= 1400 ? 8 : 4 // i rami si guardano quasi sempre di taglio
   return atlante
 }
 
@@ -373,7 +376,7 @@ const DAVANTI = `
 const TAGLIO = `
   if(vFronda<-.1 && pu>7.*abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),normalize(vViewPosition)))-.35) discard;`
 // il pieno in mezzo ai rami si ritira verso il tronco mentre ci si avvicina, prima in basso; in cima, lontana metri dagli occhi, resta. Niente puntini: sparisce dietro ai rami
-const ADDOSSO = 'float ritira_=1.; if(fronda<-.5){ ritira_=max(fronda<-.8 ? smoothstep(7.,17.,lontananza) : smoothstep(6.,20.,lontananza), fronda<-.8 ? smoothstep(.25,1.,position.y)*.55 : 0.); if(ritira_<.02) vSoglie.x=0.; }'
+const ADDOSSO = 'float ritira_=1.; if(fronda<-.5){ ritira_=max(fronda<-.8 ? smoothstep(4.5,12.,lontananza) : smoothstep(6.,20.,lontananza), fronda<-.8 ? smoothstep(.25,1.,position.y)*.55 : 0.); vSoglie.x*=smoothstep(.12,.42,ritira_); }'
 // Vento, sole e tempo sono gli stessi per tutto il bosco. uVento: 0 fermo, 1 brezza.
 export const ARIA_BOSCO = { uTempo: { value: 0 }, uVento: { value: 1 }, uSole: { value: new THREE.Vector3(-0.56, 0.47, 0.68).normalize() },
   uVa: { value: new THREE.Vector3() }, uScia: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -1e4, 0, -99)) }, uSciaV: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, // dove va chi passa (verso x, z e quanto forte) e dove è appena passato (x, y, z, quando): lo scrive src/neve-rami.js
