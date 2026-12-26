@@ -13,9 +13,12 @@ const FOGLI = {
   busto: [4, 400, 520, CAST.map((c) => [c, 160, {}, {}, [2.6, 0.06, 30, -0.42]])],
 }
 const N = ['parla', 'spiega', 'mostra', 'indica', 'saluta', 'aiuto', 'spalle', 'pugno', 'accusa', 'fianchi', 'conserte', 'petto', 'calma', 'dito', 'testa', 'gratta', 'freddo', 'applaude', 'abbraccia', 'beve', 'filma', 'orologio', 'ride', 'spinta', 'raccoglie', 'lancio', 'getta', 'cartina']
+const vicino = ([c, a], i) => [c, { bastoni: 'no' }, null, i % 3 ? null : 'Allora, andiamo', [1.05, 0.03, 26, 1.62, 1], a] // testa e spalle di chi parla, coi capelli veri
 const COSE = { beve: 'boccale', filma: 'telecamera', lancio: 'palla', cartina: 'cartina' }
 const AZIONI = {
   gesti: [7, 260, 340, N.map((n, i) => [CAST[i % 7], { cosa: COSE[n], bastoni: 'no', umore: /pugno|accusa|spinta|getta|lancio/.test(n) ? { rabbia: 1 } : /abbraccia|applaude|saluta/.test(n) ? { sorriso: 1 } : {} }, { nome: n, dura: 2, t: n === 'spinta' ? 1.2 : n === 'lancio' ? 0.8 : n === 'getta' ? 0.7 : 1.05, v: 0.7 }])],
+  chiome: [5, 380, 400, [['toni', 165], ['toni', 100], ['greta', 160], ['greta', 60], ['volpe', 130], ['sepp', 160], ['cardamone', 165], ['cardamone', 60], ['milo', 150], ['fumagalli', 165]].map(vicino)],
+  chiome2: [5, 380, 400, [['rudi', 160], ['p0', 130], ['p1', 160], ['p1', 40], ['p2', 160], ['p3', 160], ['p4', 160], ['p4', 60], ['p5', 160], ['p5', 60]].map(vicino)],
   figura: [7, 260, 420, CAST.map((c) => [c, { bastoni: 'no' }, { nome: 'parla', dura: 9, t: 1.2 }, null, [3.6, 0.04, 34, 0.95], 155])],
   gente: [7, 260, 420, [...P, 'rudi'].map((c) => [c, { bastoni: 'no' }, { nome: 'parla', dura: 9, t: 1.2 }, null, [3.6, 0.04, 34, 0.95], 155])],
   vicino: [4, 450, 450, [['toni', 'accusa'], ['greta', 'spiega'], ['volpe', 'dito'], ['sepp', 'saluta'], ['milo', 'filma'], ['p3', 'cartina'], ['p1', 'calma'], ['cardamone', 'beve']].map(([c, n]) => [c, { cosa: COSE[n], bastoni: 'no' }, { nome: n, dura: 2, t: 1.05, v: 0.3 }, 'Allora, andiamo', [1.75, 0.03, 36, 1.42], 172])],
