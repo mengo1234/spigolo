@@ -148,6 +148,18 @@ const SCENE = {
       if (giro !== 'gatto') { await p.evaluate(async () => { const q = T.colpo; T.occhio(q.p, q.N, 2.6, -1.4, 1.2); await T.vai(0.1) }); await scatta(`breccia-${giro}-10`) } else await p.evaluate(async () => { T.fissa = null; T.L.y = 0; await T.svelto(0.5) })
     }
   },
+  // una granata contro una parete di legno: scoppio, schegge, fuoco che sale, assi che cadono, muro nero
+  rogo: async () => {
+    console.log(await p.evaluate(async (nome) => {
+      const M = T.M, V3 = T.sc.c.position.constructor, c = T.casa = M.case.find((c) => c.n.includes(nome)) ?? M.case[0]; T.metti(c.p[0] + 22, c.p[1] + 14, 0, 0); T.X.azione.crea(); T.tieni = () => { T.d.v = 0; T.d.immune = 9; if (T.fermo) { T.d.x = T.fermo[0]; T.d.z = T.fermo[1]; T.d.caduta = null } }; for (let i = 0; i < 900 && !(c.o && c.terra && c.neve !== undefined && i > 60); i++) { T.tieni(); T.passo(); await new Promise((r) => setTimeout(r, 12)) } await __fabbrica.finito(); await T.vai(1.5)
+      const E = T.E = [...M.brecce.tutti].find((E) => { let o = E.R; while (o) { if (o === c.o) return true; o = o.parent } }); if (!E) return 'niente edificio'; const b = E.box, W = E.R.matrixWorld, y0 = W.elements[13], L = []
+      for (const [dx, dz] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) for (let k = -0.4; k < 0.45; k += 0.1) { const u = (b[3] + b[0]) / 2 + (dx ? dx * (b[3] - b[0]) / 2 : k * (b[3] - b[0])), v = (b[5] + b[2]) / 2 + (dz ? dz * (b[5] - b[2]) / 2 : k * (b[5] - b[2])); for (let q = 0.5; q > -7; q -= 0.5) { const l = new V3(u + dx * q, 0, v + dz * q), m = l.clone().applyMatrix4(W); l.y = M.altezza(m.x, m.z) - y0 + 1.4; const s = M.brecce.superfici(E, l, 0.5).find((s) => [0, 5, 10].includes(s.strato) && Math.abs(s.n.y) < 0.2 && s.area > 2.5); if (s) { L.push([s, s.p.clone().applyMatrix4(W), s.n.clone().transformDirection(W)]); break } } }
+      L.sort((a, b) => b[0].area - a[0].area); if (!L.length) return 'niente legno in ' + c.n; const [s, p, n] = L[0]; T.colpo = { p: p.clone().addScaledVector(n, 0.35), N: n }; T.metti(p.x + n.x * 16, p.z + n.z * 16, 0, 0); T.fermo = [T.d.x, T.d.z]; M.mezzi.danni.inc.scalda(T.sc); const x = p.x + n.x * 6 - n.z * 2.6, z = p.z + n.z * 6 + n.x * 2.6; T.fissa = { da: [x, Math.max(M.altezza(x, z) + 1.6, p.y + 0.6), z], a: [p.x, p.y + 0.6, p.z] }; await T.vai(1.2); return JSON.stringify({ casa: c.n, area: s.area, strato: s.strato, candidati: L.length })
+    }, process.env.CASA ?? '')); await scatta('rogo-00')
+    await p.evaluate(async () => { const q = T.colpo.p; T.X.azione.granate.scoppia(T.S, T.sc, T.X.azione, q.x, q.y, q.z, 'granata') })
+    for (const [i, t] of [0.05, 0.12, 0.25, 0.6, 1.5, 4, 8, 12, 14].entries()) { console.log(i, await p.evaluate(async (t) => { const a = performance.now(); let n = 0, max = 0; for (let u = 0; u < t; u += 1 / 30) { const b = performance.now(); T.tieni(); await T.vai(1 / 30); max = Math.max(max, performance.now() - b); n++ } const D = T.M.mezzi.danni, B = T.M.brecce; return JSON.stringify({ ms: +((performance.now() - a) / n).toFixed(1), max: Math.round(max), fuochi: D.fuochi.map((f) => (f.casa ? 'c' : f.s ? 's' : '?') + f.forza.toFixed(2)).join(' '), rogo: B.rogo.conti, brecce: B.conti }) }, t)); await scatta(`rogo-0${i + 1}`) }
+    await p.evaluate(async () => { const q = T.colpo, x = q.p.x + q.N.x * 2.6 + q.N.z * 1.2, z = q.p.z + q.N.z * 2.6 - q.N.x * 1.2; T.fissa = { da: [x, Math.max(T.M.altezza(x, z) + 1.5, q.p.y + 0.5), z], a: [q.p.x, q.p.y + 0.3, q.p.z] }; await T.vai(0.1) }); await scatta('rogo-10')
+  },
   // dove finiscono i pezzi di una breccia e che cosa sa il gioco dei mobili di quella casa
   macerie: async () => {
     console.log(await p.evaluate(async (nome) => {
