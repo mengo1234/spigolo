@@ -7,6 +7,8 @@ import { labbra } from './labbra-voce.js'
 import { pesoPista } from './movimenti.js'
 import { stile } from './stile-pista.js'
 import { passoPista, appoggioBastone } from './passo-pista.js'
+import { esceDiPista, cambioInPista, fineDissolvenza, preparaCambio, raccordaCambio } from './cambio-presa.js'
+import { impugnaPista, imbottisciPresa } from './presa-pista.js'
 import { gestoInPista, liberaPunta, ditaGesto } from './gesti-pista.js'
 import * as THREE from 'three'
 import * as K from './persone-corpo.js'
@@ -196,14 +198,17 @@ export class CorpiPista {
     if (!o) {
       if (dist > Q.entra || this.usati >= Q.quanti) return; const p = this.pronti.get(n)
       if (!p) { if (dist < this.vicino) { this.vicino = dist; this.attesa = n } return }
+      p.passo = p.peso = p.stile = null
       n.corpoVero = p; p.mix = 0; p.esce = false; this.usati++; n.corpo.add(p.g); return this.anima(n, p, dist, 0)
     }
-    o.esce = dist > Q.entra + 5; this.anima(n, o, dist, dt)
+    o.esce = esceDiPista(dist,Q.entra); this.anima(n, o, dist, dt)
   }
   anima(n, o, dist, dt) {
-    o.mix = Math.min(1, Math.max(0, o.mix + (o.esce ? -dt : dt) * 5)); if (o.esce && !o.mix) return this.svesti(n)
-    const Q = this.Q, L = o.maglie[0] && dist < Q.fine * (o.L ? 0.9 : 1.1) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV, cose = o.mix > 0.5
-    o.L = L; o.visto = this.giro; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = o.mix; D[k + 3] = 1; if (o.maglie[0]) o.maglie[0].visible = !L; o.maglie[1].visible = !!L; n.maglie[0].parent.visible = o.mix < 1
+    const cambio = cambioInPista(n)
+    o.mix = Math.min(1, Math.max(0, o.mix + (o.esce ? -dt : dt) * (cambio ? 3 : 5))); if (o.esce && !o.mix) return this.svesti(n)
+    const Q = this.Q, L = o.maglie[0] && dist < Q.fine * (o.L ? 0.9 : 1.1) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV, cose = cambio ? o.mix >= fineDissolvenza : o.mix > 0.5
+    const copertura = cambio ? Math.min(1,o.mix/fineDissolvenza) : o.mix
+    o.L = L; o.visto = this.giro; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = copertura; D[k + 3] = 1; if (o.maglie[0]) o.maglie[0].visible = !L; o.maglie[1].visible = !!L; n.maglie[0].parent.visible = copertura < 1
     for (const m of o.ferri) { m.visible = cose; m.geometry = m.userData.forme[dist < Q.fine * 1.2 ? 0 : 1] } o.teste[0].visible = cose && dist < Q.fine * 1.2; o.teste[1].visible = cose && !o.teste[0].visible; if (o.zaini) { o.zaini[0].visible = cose && dist < Q.fine * 1.2; o.zaini[1].visible = cose && !o.zaini[0].visible }
     const ombra = n.ombra !== false; if (o.ombra !== ombra) { o.ombra = ombra; for (const m of o.maglie) if (m) m.castShadow = ombra }
     o.dt = dt; this.posa(o, n.maglie[0].morphTargetInfluences, mosse(n.tavola, n.forma === 'ferma', o.k), n)
@@ -223,7 +228,7 @@ export class CorpiPista {
     await K.caricaCorpi(); await K.caricaTrame(); const S = this.fonte, C = n.stoffa, Q = this.Q; if (this.chiuso || !S.righe.length) return
     const A = attrezzi(n.i, C), P = F.vestito(n.i * 5 + 2), spec = abito(n, P, C), riga = S.righe.pop(), k = C.bimbo ? 0.73 : 1; tinteggia(spec, riga); spegni(riga); await respiro()
     const o = { n, C, riga, spec, k, P: Object.assign(new Posa(spec.forma, spec.scala), { brina: n.i % 2 ? .25 + .06 * (n.i % 7) : 0 }), X: new Float32Array(N), g: new THREE.Group(), maglie: [null, null], ferri: [], teste: [], mix: 0, L: 1, visto: this.giro, capo: misuraCapo(spec.forma), cav: [V(), V()], qp: [Q_(), Q_()] }, mia = (m) => { m.frustumCulled = false; m.userData.condivisa = true; o.g.add(m); return m }
-    const maglia = async (l) => { if (!l) await K.carica(); const f = K.cuciPiano([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > Q.ms) { await respiro(); t0 = performance.now() } if (l === 0 && this.chiuso) return r.value.dispose(); cavallo(r.value); const m = o.maglie[l] = mia(new THREE.Mesh(colletto(r.value, spec.forma, l), S.mat.m)); m.customDepthMaterial = S.mat.d; m.castShadow = m.receiveShadow = true; await respiro() }; await maglia(1)
+    const maglia = async (l) => { if (!l) await K.carica(); const f = K.cuciPiano([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > Q.ms) { await respiro(); t0 = performance.now() } if (l === 0 && this.chiuso) return r.value.dispose(); cavallo(r.value); if (l === 1 && !C.tavola) imbottisciPresa(r.value,o.P); const m = o.maglie[l] = mia(new THREE.Mesh(colletto(r.value, spec.forma, l), S.mat.m)); m.customDepthMaterial = S.mat.d; m.castShadow = m.receiveShadow = true; await respiro() }; await maglia(1)
     const copie = (forme, quante) => { const m = mia(new THREE.InstancedMesh(forme[0], materiaGente(), quante)); m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.forme = forme; o.ferri.push(m); return m }
     if (C.tavola) o.tavola = copie(A.assi, 1); else { o.sci = copie(A.assi, 2); o.aste = copie(A.aste, 2) } await respiro()
     for (const f of Q.caschi) { const T = testa(P, C, f); T.scale.setScalar(o.capo[1] * spec.scala); T.visible = false; o.g.add(T); o.teste.push(T); await respiro() }
@@ -237,8 +242,11 @@ export class CorpiPista {
   /** Il corpo nella mossa: w sono i pesi delle mosse di folla.js (la prima è la base). */
   posa(o, w, FF, n) {
     const X = o.X, P = o.P, k = P.scala, I = K.INDICE, sopra = P.P, f0 = FF[0]; X.set(f0); for (let i = 0; i < w.length; i++) { const u = w[i], f = FF[i + 1]; if (f && (u > 0.003 || u < -0.003)) for (let j = 0; j < N; j++) X[j] += (f[j] - f0[j]) * u }
+    const cambio = cambioInPista(n) && (o.mix < 1 || w[9] > 0 || w[10] > 0)
+    if (cambio) preparaCambio(o,w,FF)
     if (!n.giu) stile(o, X, n, o.dt ?? 0, this.giro / 60) // ognuno a modo suo
     if (!n.giu) pesoPista(o, X, o.dt ?? 0, n.y ?? 0, n.i, n.stato === 'fermo'); else o.peso = null
+    if (cambio) raccordaCambio(o)
     passoPista(o, X, n, o.dt ?? 0)
     gestoInPista(o, X, n)
     P.azzera(); su.fromArray(X, 3).normalize(); fr.fromArray(X, 6); fr.addScaledVector(su, -fr.dot(su)).normalize(); sx.crossVectors(su, fr); base(qT, sx, su, fr); ab.fromArray(X, 71); ab.addScaledVector(su, -ab.dot(su)).normalize(); base(qB, ab, su, a.crossVectors(ab, su)); qP.copy(qB).slerp(qT, 0.3)
@@ -251,6 +259,7 @@ export class CorpiPista {
     for (let i = 0; i < 2; i++) { const F_ = i ? I.R_Foot : I.L_Foot; if (o.tavola) b.set(0, 0.2, 1).applyQuaternion(qp[i]); else b.set(X[21 + i * 3] - X[0], X[22 + i * 3] - X[1] + 0.05, X[23 + i * 3] - X[2] + 0.02); // sulla tavola il ginocchio guarda dove guarda la punta
       P.due(i ? I.R_Thigh : I.L_Thigh, i ? I.R_Calf : I.L_Calf, F_, cav[i].x, cav[i].y, cav[i].z, b.x, b.y, b.z); fissa(P, F_, q.copy(qp[i]).multiply(i ? SPR : SPL)) }
     for (let i = 0; i < 2; i++) {
+      if (impugnaPista(o, n, i)) { ditaGesto(o, n, i ? 'R' : 'L'); continue }
       const l = i ? 'R' : 'L', S = i ? -1 : 1, u = (i ? I.R_UpperArm : I.L_UpperArm) * 3; a.set(X[9 + i * 3], X[10 + i * 3], X[11 + i * 3]).divideScalar(k); b.set(X[15 + i * 3], X[16 + i * 3], X[17 + i * 3]).divideScalar(k); P.mano(l, a.x, a.y, a.z, b.x - (sopra[u] + a.x) / 2, b.y - (sopra[u + 1] + a.y) / 2, b.z - (sopra[u + 2] + a.z) / 2)
       const f = c.copy(a).sub(b).normalize(), tiene = X[74 + i], v = f.dot(su), z = Math.abs(v); t.copy(su).multiplyScalar(1 - z).addScaledVector(v > 0 ? sx : fr, z * (v > 0 ? -S : 1)); if (tiene > 0.02) t.lerp(b.set(-X[65 + i * 3], -X[66 + i * 3], -X[67 + i * 3]), tiene)
       t.addScaledVector(f, -t.dot(f)).normalize(); b.crossVectors(f, t).multiplyScalar(S); P.palmo(l, f.x, f.y, f.z, b.x, b.y, b.z); P.dita(l, 0.22 + 0.66 * tiene, 0.2 + 0.4 * tiene)
@@ -260,6 +269,8 @@ export class CorpiPista {
     // gli attrezzi, il casco e lo zaino seguono le ossa
     if (o.sci) {
       for (let i = 0; i < 2; i++) { q.fromArray(X, 51 + i * 4).normalize(); a.set(0, 0, AVANTI * o.k).applyQuaternion(q); a.x += X[45 + i * 3]; a.y += X[46 + i * 3]; a.z += X[47 + i * 3]; o.sci.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k)))
+        const presa = o.prese?.[i]
+        if (presa?.attiva) { o.aste.setMatrixAt(i, M4.compose(presa.centro, presa.rotazione, c.setScalar(o.k))); continue }
         P.punto(a, i ? I.R_Hand : I.L_Hand, 0, 0, 0); P.punto(t, i ? I.R_Finger2 : I.L_Finger2, 0, 0, 0); a.lerp(t, 0.9); a.lerp(c.fromArray(X, 59 + i * 3), 1 - X[74 + i]); b.fromArray(X, 65 + i * 3).normalize(); appoggioBastone(o, i, a, b); liberaPunta(o, n, a, b); q.setFromUnitVectors(c.set(0, -1, 0), b); o.aste.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k))) }
       o.sci.instanceMatrix.needsUpdate = o.aste.instanceMatrix.needsUpdate = true
     } else { q.fromArray(X, 79).normalize(); a.fromArray(X, 76); o.tavola.setMatrixAt(0, M4.compose(a, q, UNO)); o.tavola.instanceMatrix.needsUpdate = true }

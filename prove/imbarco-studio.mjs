@@ -27,7 +27,7 @@ try {
   // Questa pagina espone Three su entrambi i rami senza avviare il mondo né creare un renderer.
   await p.goto('http://127.0.0.1:' + (process.env.PORTA || 5410) + '/prove/marche.html?atlante')
   await p.waitForFunction('window.pronto')
-  await p.evaluate(async (conStazioni, scambio, palmo, livello) => {
+  await p.evaluate(async (conStazioni, scambio, palmo, livello, dita) => {
     const { metti } = await import('/src/qualita.js')
     metti(livello)
     document.body.replaceChildren()
@@ -126,7 +126,7 @@ try {
           persona.updateMatrix()
           persona.getVertexPosition(fine, bersaglio)
           bersaglio.lerp(persona.getVertexPosition(fine - 27, new T.Vector3()), .5).applyMatrix4(persona.matrix)
-          camera.position.copy(bersaglio).add(new T.Vector3(-.88, .16, .45).applyQuaternion(persona.quaternion))
+          camera.position.copy(bersaglio).add((dita ? new T.Vector3(.285, -.08, .51) : new T.Vector3(-.88, .16, .45)).applyQuaternion(persona.quaternion))
           camera.lookAt(bersaglio)
           sole.position.copy(bersaglio).add(new T.Vector3(-6, 8, 4).applyQuaternion(persona.quaternion))
           sole.target.position.copy(bersaglio)
@@ -197,7 +197,7 @@ try {
       }
       return { nome, attributi: fila && Object.keys(fila.geometry.attributes).length + 4, limite: gl.getParameter(gl.MAX_VERTEX_ATTRIBS) }
     }
-  }, process.env.STAZIONI === '1', scambio, palmo, process.env.LIVELLO || 'alta')
+  }, process.env.STAZIONI === '1', scambio, palmo, process.env.LIVELLO || 'alta', process.env.DITA === '1')
   const fps = Number(process.env.FOTOGRAMMI || 0)
   for (const id of nomi.length ? nomi : ['blosegg', 'enzian', 'cabina']) {
     console.log(await p.evaluate(id => window.prepara(id), id))

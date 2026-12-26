@@ -1,6 +1,7 @@
 // Gesti in corsa sulle pose di stile-pista. Le coordinate sono quelle
 // degli sciatori di CorpiPista, in metri. Il lato destro è x negativo.
 import { Euler, Quaternion, Vector3 } from 'three'
+import { raccogliTavola, serraTavola } from './presa-tavola-pista.js'
 import { sarto } from './folla.js'
 
 const q = new Quaternion(), r = new Quaternion(), angolo = new Euler()
@@ -30,6 +31,7 @@ function sposta(X, i, x, y, z) {
 // L'occhio sceglie la direzione prima del braccio. Lo sciatore si bilancia
 // spostando il bacino dalla parte opposta. L'asta segue il polso in ritardo.
 export function gestoInPista(o, X, n) {
+  o.presaTavola = 0
   if (n.giu || n.azione || n.ossuto || n.stato !== 'scia') return
   const S = o.stile, G = S?.ultimo
   const mix = morbido(.3, 1, o.mix)
@@ -94,12 +96,24 @@ export function gestoInPista(o, X, n) {
 function inVolo(o, X, n, mix) {
   const S = n.salto
   const u = (S.t - .38) / (.62 * S.su)
+  if (n.tavola && S.posa === 'afferra') {
+    const corpo = mix*morbido(0,.35,u)*(1-morbido(.64,1,u))
+    const mano = mix*morbido(-.26,.34,u)*(1-morbido(.64,1.44,u))
+    if (mano) raccogliTavola(o,n,corpo,mano)
+  }
   const raccogli = S.posa === 'afferra' && !n.tavola
+  // Allarga il puntale prima dello stacco, anche in uscita di curva.
+  if (raccogli) asta(X, 1, .53 * mix * morbido(-.42,-.08,u) * (1-morbido(.07,.34,u)), -.52, -.55, -.74)
   // Al rilascio passa all'esterno della lamina prima di raddrizzare il busto.
   // Tiene il puntale indietro finché il carico non è tornato sullo sci.
   if (raccogli && u > .62) {
-    const apri = mix * morbido(.62, .83, u) * (1 - morbido(1.02, 1.55, u))
-    sposta(X, 1, -.21 * o.k * apri, .14 * o.k * apri, 0)
+    const apri = mix * morbido(.62, .83, u) * (1 - morbido(1.38, 1.635, u))
+    // Dopo la presa il gomito torna accanto al busto. La mano scavalca
+    // il bordo davanti al ginocchio e non si capovolge dietro la coscia.
+    sposta(X, 1, (-.49 * o.k - X[12])*apri, (.62 * o.k - X[13])*apri, (.36 * o.k - X[14])*apri)
+    X[18] = interpola(X[18], -.52 * o.k, apri)
+    X[19] = interpola(X[19], .72 * o.k, apri)
+    X[20] = interpola(X[20], .14 * o.k, apri)
     asta(X, 1, apri, -.34, -.22, -.90)
   }
   if (!(u > 0 && u < 1)) return
@@ -138,7 +152,7 @@ function inVolo(o, X, n, mix) {
     X[4] = interpola(X[4], .57, w)
     X[5] = interpola(X[5], .80, w)
     // La destra va sul bordo esterno, appena davanti all'attacco.
-    v.set(-.101 * k, .094 * k, .39 * k).applyQuaternion(q)
+    v.set(-.120 * k, .066 * k, .355 * k).applyQuaternion(q)
     sposta(X, 1, (X[48] + v.x - X[12]) * w, (X[49] + v.y - X[13]) * w, (X[50] + v.z - X[14]) * w)
     X[18] = interpola(X[18], -.48 * k, w)
     X[19] = interpola(X[19], .72 * k, w)
@@ -162,6 +176,7 @@ export function liberaPunta(o, n, presa, d) {
 // Per indicare si distende l'indice, lasciando medio, anulare e mignolo
 // attorno all'impugnatura. Sulla tavola la mano è libera anche nel saluto.
 export function ditaGesto(o, n, lato) {
+  if (lato === 'R' && o.presaTavola) return serraTavola(o)
   const S = o.stile
   if (!(S?.w > .01) || n.giu || n.stato !== 'scia' || n.azione || n.ossuto) return
   const nome = S.ultimo?.nome, P = o.P

@@ -420,13 +420,23 @@ float altezza_(vec3 d,float tipo){
         if (w.w >= 0.999) { b.mezzo = g; b.fine = f } else { const q = this.piega(S, b.fine.lerp(f, w.w), this.lun.om, this.lun.av, b.mezzo.lerp(g, w.w)); b.mezzo = q.mezzo; b.fine = q.fine }
       }
       this.gom.value.setComponent(i, limita((b.mezzo.clone().sub(S).angleTo(b.fine.clone().sub(b.mezzo)) - 0.25) / 1.2, 0, 1))
-      const cb = V().crossVectors(b.mezzo.clone().sub(S), b.fine.clone().sub(b.mezzo)); if (cb.length() < 0.004) cb.copy(R[s + 'cer']); cb.normalize()
-      const qa = ternaY(b.fine.clone().sub(b.mezzo), cb).multiply(R[s + 'av'])
       // Il braccio alla spalla non si attorciglia: va dritto dove deve, e della rotazione attorno al suo asse prende
       // solo una parte (il resto la fa il gomito). Con la torsione intera la spalla si strozzava.
       const om = b.mezzo.clone().sub(S).normalize(), petto = W[s + '_Clavicle'].D, riposoOm = L[s + '_Forearm'].p.clone().sub(L[s + '_UpperArm'].p).normalize().applyQuaternion(petto)
       { const A = this.alza.value; A.setComponent(i, limita((om.dot(su) + 0.7) / 1.5, 0, 1)); A.setComponent(2 + i, limita(om.clone().addScaledVector(su, -om.dot(su)).length() - 0.25, 0, 1)) } // quanto è alzato, quanto è teso in fuori
       const dritto = Q().setFromUnitVectors(riposoOm, om).multiply(petto)
+      // A braccio teso il piano del gomito è indeterminato. La manica
+      // segue la clavicola e ritrova la cerniera a mano a mano che si piega.
+      const av = b.fine.clone().sub(b.mezzo)
+      const cb = V().crossVectors(om, av)
+      if (this.tipo === 'tu') {
+        const neutro = R[s + 'cer'].clone().applyQuaternion(dritto)
+        const peso = limita(cb.length() / (this.lun.av * .58), 0, 1)
+        const rot = Math.atan2(om.dot(V().crossVectors(neutro, cb)), Math.max(.04 * (1 - peso), neutro.dot(cb)))
+        cb.copy(neutro).applyAxisAngle(om, rot * peso * (2 - peso))
+      } else if (cb.length() * this.lun.om < .004) cb.copy(R[s + 'cer'])
+      cb.normalize()
+      const qa = ternaY(av, cb).multiply(R[s + 'av'])
       const pieno = ternaY(om, cb).multiply(R[s + 'om']); this.osso(s + '_UpperArm', pieno)
       // l'osso gira come vuole il gomito; la spalla resta quasi dritta, e in mezzo la manica si torce poco alla volta
       const T = this.snodi.uTorci.value; this.giri ??= [0, 0]; this.giri[i] = torsione(pieno, dritto, L[s + '_Forearm'].p.clone().sub(L[s + '_UpperArm'].p).normalize(), this.giri[i]); T.setComponent(i, this.giri[i] * 0.7); this.osso(s + '_Forearm', qa); this.osso(s + '_Hand', qa); W[s + '_Hand'].p = b.fine

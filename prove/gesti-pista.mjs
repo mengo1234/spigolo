@@ -1,12 +1,14 @@
 // node prove/gesti-pista.mjs — tempo di salto del gioco e sagoma reale degli sci.
 import assert from 'node:assert/strict'
 import { Matrix4, Ray, Triangle, Vector3 } from 'three'
+import { centroPresa } from './centro-presa.mjs'
 import { sciatore } from './figurante-pista.mjs'
 import { Cervello } from '../src/cervello.js'
 import { INDICE } from '../src/persone-corpo.js'
 import { geometriaGente, sceltaGente, pianoSuola } from '../src/attrezzi-gente.js'
 import { gestoInPista } from '../src/gesti-pista.js'
 
+const centro = new Vector3()
 const c = new Cervello(null, null)
 const V = () => new Vector3()
 const a = V(), b = V(), v = V(), vicino = V(), palmo = V(), bersaglio = V()
@@ -65,7 +67,7 @@ function esegui(i, fps, tipo, nome, salto, tavola = false, curva = 0) {
       for (const f of P.M[mano].f) {
         const arco = Math.abs(P.q[f.i * 4 + 3])
         if (f.k === dito) assert(arco > .99, 'dito chiuso durante ' + nome)
-        if (f.k === 3) assert(arco < .96, 'anulare staccato dal bastone')
+        if (f.k === 3) assert(f.g === 0 ? arco < .997 && arco > .98 : arco < .96, 'anulare staccato dal bastone')
       }
     }
     for (let j = 0; j < 2; j++) {
@@ -76,7 +78,7 @@ function esegui(i, fps, tipo, nome, salto, tavola = false, curva = 0) {
       P.punto(a, INDICE[lato + 'Hand'], 0, 0, 0)
       P.punto(b, INDICE[lato + 'Finger2'], 0, 0, 0)
       palmo.lerpVectors(a, b, .9)
-      assert(palmo.distanceTo(v.setFromMatrixPosition(asta)) < .001, 'Impugnatura persa')
+      assert(centroPresa(P,o.k,j,centro).distanceTo(v.setFromMatrixPosition(asta)) < .001, 'Impugnatura persa')
       v.set(0, -1.113, 0).applyMatrix4(asta)
       neve = Math.min(neve, v.y + (n.alto || 0))
       if (f) punta = Math.max(punta, v.distanceTo(estremi[j]) * fps)
@@ -85,7 +87,7 @@ function esegui(i, fps, tipo, nome, salto, tavola = false, curva = 0) {
       if (j === Number(nome === 'indicaD')) dx = Math.max(dx, palmo.x * (j ? -1 : 1))
       if (g && j === 1 && n.salto) {
         const u = (n.salto.t - .38) / (.62 * n.salto.su)
-        if (u >= 0 && u <= 1) assert(!attraversa(g, sci, palmo, v), 'Asta nello sci a ' + u)
+        if (u >= 0 && u <= 1) assert(!attraversa(g, sci, centro, v), 'Asta nello sci a ' + u)
         if (u >= .34 && u <= .62) {
           bersaglio.copy(palmo).applyMatrix4(matrice.copy(sci).invert())
           bordo = Math.min(bordo, -bersaglio.x)

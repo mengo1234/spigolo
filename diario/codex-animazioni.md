@@ -1,6 +1,6 @@
 # Spigolo · Animazioni
 
-12 valutazioni su 245 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
+18 valutazioni su 247 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
 
 Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine.mjs`. Rigenerare con `node strumenti/censimento-animazioni.mjs`.
 
@@ -78,7 +78,7 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | Movimento o posa | Prima | Dopo | Verifica |
 |---|---:|---:|---|
 | lancio della neve | — | — | Da riprendere |
-| salto dal tetto | — | — | Da riprendere |
+| salto dal tetto | 4 | 8 | [Fotogrammi](../prove/fogli/codex-tetto.jpg) · Stabili gli scarponi nella raccolta, corretti orli e trasporto. |
 | tavolo che cede | — | — | Da riprendere |
 | spruzzo | — | — | Da riprendere |
 | coperta | 4 | 8 | [Fotogrammi](../prove/fogli/codex-coperta.jpg) · La presa precede il distacco dal gancio, poi i due lembi arrivano sotto le dita. Controllare ancora le frange da dietro. |
@@ -88,15 +88,16 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 
 ## NPC sulla neve
 
-[gente-pista.js](../src/gente-pista.js) · [corpi-pista.js](../src/corpi-pista.js) · [stile-pista.js](../src/stile-pista.js) · [gesti-pista.js](../src/gesti-pista.js) · [passo-pista.js](../src/passo-pista.js)
+[gente-pista.js](../src/gente-pista.js) · [corpi-pista.js](../src/corpi-pista.js) · [stile-pista.js](../src/stile-pista.js) · [gesti-pista.js](../src/gesti-pista.js) · [passo-pista.js](../src/passo-pista.js) · [presa-pista.js](../src/presa-pista.js) · [presa-tavola-pista.js](../src/presa-tavola-pista.js) · [cambio-presa.js](../src/cambio-presa.js)
 
 | Movimento o posa | Prima | Dopo | Verifica |
 |---|---:|---:|---|
 | presa dello sci in volo | 4 | 8 | [Fotogrammi](../prove/fogli/codex-gesti-pista.jpg) · L’atleta richiama la gamba sotto il palmo e accompagna il rientro. Il puntale scende ancora di 16 mm sotto il piano di riferimento. |
+| presa della tavola in volo | 4 | 8 | [Fotogrammi](../prove/fogli/codex-grab.jpg) · Presa al centro fra gli scarponi, da provare in prospettiva sulla neve. |
 | indicazione | 5 | 8 | [Fotogrammi](../prove/fogli/codex-gesti-pista.jpg) · Gomito più basso, braccio teso e dito che anticipa il lato. Serve anche una ripresa frontale ravvicinata. |
 | esultanza | 6 | 8 | [Fotogrammi](../prove/fogli/codex-gesti-pista.jpg) · Le gambe si raccolgono in volo e le aste si aprono con tempi diversi. |
 | pattinata | — | — | Da riprendere |
-| bastoni | — | — | Da riprendere |
+| bastoni | 5 | 8 | [Fotogrammi](../prove/fogli/codex-presa-pista.jpg) · Continuità del polso e dei bastoni fra distanze diverse. Resta il gomito nel saluto. |
 | spazzaneve | — | — | Da riprendere |
 | frenata | — | — | Da riprendere |
 | salto | — | — | Da riprendere |
@@ -110,11 +111,11 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 
 ## Passeggeri
 
-[figuranti.js](../src/figuranti.js) · [veicoli.js](../src/veicoli.js) · [imbarco-npc.js](../src/imbarco-npc.js) · [portasci-npc.js](../src/portasci-npc.js) · [presa-portasci.js](../src/presa-portasci.js) · [fila-imbottita.js](../src/fila-imbottita.js) · [imbottiti.js](../src/imbottiti.js)
+[figuranti.js](../src/figuranti.js) · [veicoli.js](../src/veicoli.js) · [imbarco-npc.js](../src/imbarco-npc.js) · [portasci-npc.js](../src/portasci-npc.js) · [presa-portasci.js](../src/presa-portasci.js) · [presa-in-spalla.js](../src/presa-in-spalla.js) · [fila-imbottita.js](../src/fila-imbottita.js) · [imbottiti.js](../src/imbottiti.js)
 
 | Movimento o posa | Prima | Dopo | Verifica |
 |---|---:|---:|---|
-| passaggio degli sci | 3 | 8 | [Fotogrammi](../prove/fogli/codex-portasci.jpg) · Alla discesa gli sci passano dal vano alla mano e poi alla spalla. Il guanto resta chiuso. |
+| passaggio degli sci | 3 | 8 | [Fotogrammi](../prove/fogli/codex-dita.jpg) · Pollice e dita seguono il bordo lungo il percorso. |
 | attesa | — | — | Da riprendere |
 | tappeto | — | — | Da riprendere |
 | aggancio al sedile | 2 | 8 | [Fotogrammi](../prove/fogli/codex-npc-blosegg.jpg) · Anche a Blosegg i corpi raggiungono il sedile. Si avverte ancora il cambio di carico. |
@@ -176,7 +177,7 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 
 ## Giocatore
 
-[anima.js](../src/anima.js) · [atleta.js](../src/atleta.js) · [sciatore.js](../src/sciatore.js) · [tavola-corpo.js](../src/tavola-corpo.js)
+[anima.js](../src/anima.js) · [atleta.js](../src/atleta.js) · [sciatore.js](../src/sciatore.js) · [tavola-corpo.js](../src/tavola-corpo.js) · [presa-bastoni.js](../src/presa-bastoni.js) · [presa-sci.js](../src/presa-sci.js) · [stacco.js](../src/stacco.js)
 
 | Movimento o posa | Prima | Dopo | Verifica |
 |---|---:|---:|---|
@@ -196,7 +197,8 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | sgancio | — | — | Da riprendere |
 | aggancio | — | — | Da riprendere |
 | tavola | — | — | Da riprendere |
-| presa dei bastoni | — | — | Da riprendere |
+| trasporto sci | 3 | 8 | [Fotogrammi](../prove/fogli/codex-presa-sci.jpg) · La mano raccoglie gli sci e li porta fino alla spalla. Restano da controllare i freni. |
+| presa dei bastoni | 4 | 8 | [Fotogrammi](../prove/fogli/codex-presa-bastoni.jpg) · Presa sul manico e bastoni fuori dal fianco nella spinta e a uovo. |
 | saluto | — | — | Da riprendere |
 
 ## Trick sugli sci
@@ -287,7 +289,7 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | rotazione del gettone | — | — | Da riprendere |
 | raccolta | — | — | Da riprendere |
 | scoppio del gettone | — | — | Da riprendere |
-| cascata dal baule | — | — | Da riprendere |
+| cascata dal baule | 4 | 8 | [Fotogrammi](../prove/fogli/codex-baule.jpg) · Le monete escono dal coperchio e mantengono il conio in volo. |
 
 ## Scene con camera
 

@@ -9,3 +9,39 @@ La camminata e la corsa (`src/passi-veri.js`) e il rialzarsi da terra (`src/rial
 
 - **CMU Graphics Lab Motion Capture Database**, http://mocap.cs.cmu.edu: una delle camminate e il rialzarsi (140_01, 140_09). «The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.» Uso libero, anche dentro un prodotto; i dati da soli non si possono rivendere, nemmeno convertiti.
 - **Open Motion Project**, ACCAD, The Ohio State University, https://accad.osu.edu/research/motion-lab/mocap-system-and-data, licenza CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/): due camminate e la corsa.
+
+## Corsa in curva
+
+In `src/curve-registrate.js` ci sono due cicli da [Nara Motion](https://github.com/Mateus-Az/nara-motion/tree/0d68cd70011d4cd627dd7264b7ff7136e3696755/data) generati con NVIDIA Kimodo e MotionBricks. I nomi nel catalogo sono `Kimodo mb_arc_2.9_r2.5_0_s1` e `Kimodo mb_arc_3.8_r4_0_s1`. Abbiamo estratto, adattato e ricampionato spalla, gomito, polso, orientamento della mano e alzata della caviglia con `strumenti/corsa-in-curva.mjs`. Nessun modello o peso distribuito. [Accordo NVIDIA](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/).
+
+Avviso originale di Nara Motion, riportato per intero per includere anche i riferimenti alle catture di partenza.
+
+```text
+Nara Motion
+Source code: Apache License 2.0, see LICENSE.
+Motion data in data/: NOT covered by the Apache license. Each source keeps its own terms, below and in data/README.md.
+
+CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu
+The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217.
+Changes: trimmed, mirrored, filtered, retargeted to this project's skeleton, resampled to 60 Hz.
+
+Open Motion Project by ACCAD / The Ohio State University
+https://accad.osu.edu/research/motion-lab/mocap-system-and-data
+Licensed under CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+Changes: trimmed, mirrored, filtered, retargeted to this project's skeleton, resampled to 60 Hz.
+
+The 100STYLE Dataset, Ian Mason, Sebastian Starke and Taku Komura, 2022
+https://www.ianxmason.com/100style/, https://zenodo.org/records/8127870
+Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Changes: side steps of the Neutral style only, trimmed, mirrored, chained, filtered, retargeted to this project's skeleton.
+
+Generated motion: NVIDIA Kimodo and NVIDIA MotionBricks
+Licensed by NVIDIA Corporation under the NVIDIA Open Model License / NVIDIA Open Model Agreement.
+NVIDIA does not claim ownership of the outputs. No model, weight or skeleton file of NVIDIA is distributed here.
+Kimodo's text encoder is built with Meta Llama 3.
+Some generated takes follow the timing or key poses of takes from the CMU and ACCAD databases above.
+
+three.js, https://threejs.org
+Copyright three.js authors. MIT License. Installed from npm, not included in this repository.
+```

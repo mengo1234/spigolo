@@ -2,7 +2,7 @@
 // +x è la sinistra della persona, +z la punta degli sci. Niente modifiche a traiettoria o velocità.
 import { Euler, Quaternion, Vector3 } from 'three'
 import { sarto } from './folla.js'
-import { INDICE } from './persone-corpo.js'
+import { raggioPresa } from './presa-pista.js'
 
 const giro = new Euler(), q = new Quaternion(), r = new Quaternion(), v = new Vector3()
 const raggio = new Vector3(), polso = new Vector3()
@@ -12,7 +12,6 @@ function sale(a, b, x) {
   return u * u * (3 - 2 * u)
 }
 const verso = (x, y, w) => x + (y - x) * w
-const asta = 1.113 // centro impugnatura → puntale in geometriaBastone()
 
 export function passoPista(o, X, n, dt) {
   let s = o.passo
@@ -23,7 +22,7 @@ export function passoPista(o, X, n, dt) {
   }
   const c = limita(n.curva || 0, -1, 1), vel = n.vc ?? 0
   if (!s) s = o.passo = {
-    w: 0, curva: c, dita: .9 * o.P.scala * v.fromArray(o.P.r, INDICE.L_Hand * 3).distanceTo(polso.fromArray(o.P.r, INDICE.L_Finger2 * 3)), fase: (n.i * .618034) % 1, presa: 0, piantato: false,
+    w: 0, curva: c, raggio: raggioPresa(o.k,o.P.scala), fase: (n.i * .618034) % 1, presa: 0, piantato: false,
     terra: [new Vector3(), new Vector3()], punta: [new Vector3(), new Vector3()],
   }
   const k = o.k, mix = sale(.35, 1, o.mix), ritmo = n.ritmo ?? 1
@@ -91,9 +90,9 @@ export function passoPista(o, X, n, dt) {
 function bastoni(s, X, n, k, w, frequenza) {
   const p = (s.fase + (n.i % 2) * .5) % 1, g = n.g
   const tratto = limita(n.vc / frequenza, 2.4, 6.5)
-  const t = (p - .11) * tratto, spingi = sale(-.12, .98, t) - sale(.54, .96, p)
-  const contatto = sale(-.25, 0, t) * (1 - sale(.72, 1.08, t))
-  const pianta = t >= 0 && t < 1.08
+  const t = (p - .11) * tratto, spingi = sale(-.12, .84, t) - sale(.54, .96, p)
+  const contatto = sale(-.25, 0, t) * (1 - sale(.48, .82, t))
+  const pianta = t >= 0 && t < .82
   q.copy(g.quaternion).invert()
   s.presa = w * contatto
   for (let i = 0; i < 2; i++) {
@@ -103,17 +102,9 @@ function bastoni(s, X, n, k, w, frequenza) {
       if (!s.piantato) s.terra[i].copy(punta).applyQuaternion(g.quaternion).add(g.position)
       punta.copy(s.terra[i]).sub(g.position).applyQuaternion(q)
     }
-    const x = l * (.315 + .042 * spingi) * k, z = (.49 - .635 * spingi) * k
-    const ex = l * .39 * k, ey = (1.025 + .075 * spingi) * k, ez = (.15 - .465 * spingi) * k
-    // L'asta parte dalla presa, oltre il polso. Risolvi la quota del polso a lunghezza fissa
-    // tenendo conto anche del tratto finale fra mano e dita orientato come in CorpiPista.posa().
-    let y = k
-    if (contatto > 0) for (let j = 0; j < 4; j++) {
-      const d = s.dita / Math.hypot(x - ex, y - ey, z - ez)
-      const dx = x + d * (x - ex) - punta.x, dz = z + d * (z - ez) - punta.z
-      const quota = punta.y + Math.sqrt(Math.max(.54 * k * k, (asta * k) ** 2 - dx * dx - dz * dz)) - d * (y - ey)
-      y = verso(y, quota, .74)
-    }
+    const x = l * (.315 + .042 * spingi) * k, z = (.49 - .415 * spingi) * k
+    const ex = l * .39 * k, ey = (.94 - .065 * spingi) * k, ez = (.15 - .405 * spingi) * k
+    const y = punta.y + Math.sqrt(Math.max(.28*k*k, s.raggio*s.raggio - (x-punta.x)**2 - (z-punta.z)**2))
     const h = verso((1.13 - .23 * spingi + .09 * Math.sin(2 * Math.PI * p)) * k, y, contatto)
     X[m] = verso(X[m], x, w); X[m + 1] = verso(X[m + 1], h, w); X[m + 2] = verso(X[m + 2], z, w)
     X[m + 6] = verso(X[m + 6], ex, w)
