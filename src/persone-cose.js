@@ -8,9 +8,19 @@ import { cappello } from './berretti.js'
 import { zainoFermo, COLORI_ZAINI } from './zaini.js'
 import { cuci, RIPOSO, INDICE } from './persone-corpo.js'
 import { LANE, vesti } from './persone-guardaroba.js'
-import { sci, tavola, QUANTI_SCI, QUANTE_TAVOLE } from './sci-fermi.js'
+import { lunghezzaAsse } from './appoggio-rastrelliera.js'
+import { graficaRastrelliera, sci, tavola, QUANTI_SCI, QUANTE_TAVOLE } from './sci-fermi.js'
 import { Banco } from './banco.js'
 import { sostanza } from './sostanze.js'
+import { copertaVicina, preparaCoperta, giaccaPosata } from './tessili.js'
+import { guantiPosati } from './guanti-posati.js'
+import { ACCESSORI, puntaLontana } from './accessori-vicini.js'
+import { modellata } from './folla.js'
+import { materiaAttrezzi } from './attrezzi-materia.js'
+import { impasto } from './boccone-tavola.js'
+import { caliciVicini, abbassa } from './calici-vicini.js'
+import { pallaVicina } from './neve-npc.js'
+import { BRACI } from './braci.js'
 import { POSATE } from './posate-vicine.js'
 import { telefono } from './telefono-vicino.js'
 import { scarponiPosati } from './scarponi-posati.js'
@@ -52,9 +62,10 @@ export const FORME = {
   vassoio: () => [[tinta(new THREE.CylinderGeometry(.205, .195, .016, 26).rotateX(PI / 2), '#5a3a22'), opaco], [tinta(new THREE.TorusGeometry(.203, .007, 6, 28).translate(0, 0, .010), '#3a2414'), opaco], ...[[.10, .02], [-.08, .09], [-.03, -.10], [.07, -.12], [-.13, -.03]].flatMap(([x, y], i) => { const q = (g) => g.rotateX(PI / 2).translate(x, y, .008 + (i % 2 ? .050 : .062)); return i % 2 ? [[q(giro([[.028, -.05], [.031, .045], [.029, .045], [.026, -.044]], 10)), vetro], [q(tinta(cil(.0255, .0275, .06, -.044, 10), '#e8b23c')), liquido], [q(tinta(giro([[.0285, .016], [.030, .036], [.012, .062], [0, .066]], 10), '#fdf8ee')), liquido]] : [[q(giro([[.038, -.062], [.038, .02], [.041, .078], [.0385, .078], [.0355, -.05]], 10)), vetro], [q(tinta(cil(.0352, .0362, .108, -.049, 10), '#e08a08')), liquido], [q(tinta(giro([[.037, .058], [.039, .068], [.02, .084], [0, .085]], 10), '#fbf0d8')), liquido]] })],
   sigaretta: () => [[tinta(new THREE.CylinderGeometry(.004, .004, .058, 7).rotateX(PI / 2).translate(0, 0, -.018), '#f3f0e8'), opaco], [tinta(new THREE.CylinderGeometry(.0042, .0042, .024, 7).rotateX(PI / 2).translate(0, 0, .022), '#c98a4a'), opaco], [tinta(new THREE.CylinderGeometry(.0043, .0043, .005, 7).rotateX(PI / 2).translate(0, 0, -.049), '#ff5a1c'), opaco]],
   palla: () => [[tinta(new THREE.IcosahedronGeometry(.045, 2), '#f4f8fd'), opaco]],
-  sci: () => [[tinta(scatola(2.7, .014, .10), '#c0201c'), opaco], [tinta(scatola(2.2, .0155, .045, .1), '#f2ede0'), opaco], [tinta(new THREE.CylinderGeometry(.16, .16, .014, 18, 1, true, 0, 1.0).rotateX(PI / 2).scale(1, 1, 7).rotateZ(-PI / 2 - .5).translate(1.42, .155, 0), '#c0201c'), opaco]],
+  sci: () => [[tinta(scatola(2.55, .014, .10, -.075), '#c0201c'), opaco], [tinta(scatola(2.2, .0155, .045, .1), '#f2ede0'), opaco], [tinta(puntaLontana(), '#c0201c'), opaco]],
   cuffie: () => [[tinta(new THREE.TorusGeometry(.112, .010, 7, 22, PI).translate(0, .035, 0), '#17181c'), opaco], ...[-1, 1].map((s) => [tinta(new THREE.CylinderGeometry(.040, .042, .034, 16).rotateZ(PI / 2).translate(s * .108, .015, 0), '#22242a'), opaco]), ...[-1, 1].map((s) => [tinta(new THREE.CylinderGeometry(.026, .026, .038, 16).rotateZ(PI / 2).translate(s * .110, .015, 0), '#e0721a'), opaco])],
-  piatto: () => [[tinta(giro([[0, 0], [.085, 0], [.132, .016], [.134, .020], [.085, .007], [0, .006]], 24), '#f0ede4'), opaco], [tinta(new THREE.SphereGeometry(.034, 12, 9).scale(1, .82, 1).translate(-.038, .030, .012), '#c98a3e'), opaco], [tinta(new THREE.SphereGeometry(.034, 12, 9).scale(1, .82, 1).translate(.026, .030, .038), '#b8782f'), opaco], [tinta(new THREE.CapsuleGeometry(.0125, .10, 4, 9).rotateZ(PI / 2).rotateY(.5).translate(.022, .020, -.036), '#7a2f1a'), opaco], [tinta(new THREE.SphereGeometry(.045, 9, 6).scale(1, .32, .8).translate(-.045, .012, -.045), '#8c9a3a'), opaco]],
+  boccone: () => [[impasto('boccone'), opaco]],
+  piatto: () => [[tinta(giro([[0, 0], [.085, 0], [.132, .016], [.134, .020], [.085, .007], [0, .006]], 24), '#f0ede4'), opaco], [impasto('tagliato'), opaco], [impasto('intero'), opaco], [tinta(new THREE.CapsuleGeometry(.0125, .10, 4, 9).rotateZ(PI / 2).rotateY(.5).translate(.022, .020, -.036), '#7a2f1a'), opaco], [tinta(new THREE.SphereGeometry(.045, 9, 6).scale(1, .32, .8).translate(-.045, .012, -.045), '#8c9a3a'), opaco]],
   // quello che resta quando cadono (sfuse.js): il piatto e il vassoio vuoti, il cibo, i cocci
   piattovuoto: () => [[tinta(giro([[0, 0], [.085, 0], [.132, .016], [.134, .020], [.085, .007], [0, .006]], 24), '#f0ede4'), lucido]],
   vassoiovuoto: () => [[tinta(new THREE.CylinderGeometry(.205, .195, .016, 26).rotateX(PI / 2), '#5a3a22'), opaco], [tinta(new THREE.TorusGeometry(.203, .007, 6, 28).translate(0, 0, .010), '#3a2414'), opaco]],
@@ -66,7 +77,7 @@ export const FORME = {
   manicov: () => [[ansa(.034, .0065, 0, 0), vetroRotto]],
   ...Object.fromEntries([0, 1, 2].map((i) => ['coccio' + i, () => { const g = new THREE.LatheGeometry([[.012 + .02 * i, .006], [.085, .007], [.134, .020], [.132, .016], [.085, 0], [.012 + .02 * i, 0]].map(([r, y]) => new THREE.Vector2(r, y)), 4, 0, .62 + .22 * i); g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); return [[tinta(g.translate(-c.x, -c.y, -c.z), '#f0ede4'), lucido]] }])),
   cucchiaio: () => [[mergeGeometries([scatola(.12, .006, .003, -.02), new THREE.SphereGeometry(.016, 9, 6).scale(1.4, 1, .35).translate(.058, 0, 0).toNonIndexed()].map((g) => { const q = g.index ? g.toNonIndexed() : g; return q })), metallo]],
-  scio: () => [sci(0)], ...Object.fromEntries(Array.from({ length: QUANTI_SCI }, (_, i) => ['sci' + i, () => [sci(i, 1.58 + .05 * (i * 3 % 5))]])), ...Object.fromEntries(Array.from({ length: QUANTE_TAVOLE }, (_, i) => ['tavola' + i, () => [tavola(i)]])),
+  scio: () => [sci(0)], ...Object.fromEntries(Array.from({ length: QUANTI_SCI }, (_, i) => ['sci' + i, () => [sci(i, lunghezzaAsse('sci' + i))]])), ...Object.fromEntries(Array.from({ length: QUANTE_TAVOLE }, (_, i) => ['tavola' + i, () => [tavola(i)]])),
   snow: () => [tavola(0)],
   // le cose lasciate in giro, come sui tavoli veri: guanti, posacenere, giacche buttate sulla panca, bastoncini
   ...Object.fromEntries(['#17191e', '#8e1f2c', '#24425e'].map((c, i) => ['guanti' + i, () => [-1, 1].flatMap((s) => { const g = (q) => q.rotateY(s * .35 + .2).translate(s * .062, .020 + (s > 0 ? .012 : 0), s * .018), dito = (x, a, l) => new THREE.CapsuleGeometry(.0115, l, 3, 8).rotateX(PI / 2).rotateY(a).translate(x, 0, .088); return [[tinta(g(new THREE.SphereGeometry(.052, 12, 8).scale(.86, .40, 1.15)), c), opaco], ...[[-.030, -.16, .040], [-.010, -.04, .052], [.011, .06, .050], [.030, .18, .036]].map(([x, a, l]) => [tinta(g(dito(x, a, l)), c), opaco]), [tinta(g(new THREE.CapsuleGeometry(.0125, .036, 3, 8).rotateX(PI / 2).rotateY(s * .85).translate(s * .050, -.002, .022)), c), opaco], [tinta(g(new THREE.CylinderGeometry(.040, .050, .070, 12, 1, true).scale(1, 1, .46).rotateX(-PI / 2).translate(0, 0, -.078)), '#2a2d33'), lana], [tinta(g(scatola(.058, .006, .016, 0, .021, -.045)), '#c9ccd2'), opaco]] })])),
@@ -115,29 +126,49 @@ export const ADDOSSO = {
   sole2: (d) => testa(occhiali('classici', { telaio: '#15171a' }, d, { casco: null })), sole3: (d) => testa(occhiali('classici', { telaio: '#6b3f1c', lente: { colori: ['#9a6a2c', '#c08a3e', '#e0b264'], fondo: '#3a2008' } }, d, { casco: null })),
 }
 const M = new THREE.Matrix4(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
-const vicine = { ...POSATE, telefono }
+const calici = caliciVicini(liquido, opaco)
+const vicine = { coperta: copertaVicina, ...BRACI, ...calici, ...POSATE, ...ACCESSORI, telefono, palla: pallaVicina }
+let smalto
+async function rastrelliera(tipo) {
+  const g = await modellata('rastrelliera', tipo)
+  g.morphAttributes = {}
+  smalto ??= materiaAttrezzi(graficaRastrelliera(), { neve: .2, consumo: .76 })
+  return [[g, smalto, 0, true]]
+}
+function modelloVicino(tipo) {
+  if (tipo === 'scarpone') return scarponiPosati
+  if (/^giacca([0-2]|1L)$/.test(tipo)) return giaccaPosata
+  if (/^guanti[0-2]$/.test(tipo)) return guantiPosati
+  if (/^(snow|scio|sci[0-7]|tavola[0-3]|bastoncini[0-2])$/.test(tipo)) return rastrelliera
+}
 
 export class Cose {
   constructor(scena, posti = 96) { this.scena = scena; this.posti = posti; this.vasche = new Map(); this.fini = [1, 2]; this.fermi = [] }
-  /** Caschi e scarponi restano sul pavimento anche quando cambia il livello di dettaglio. */
-  posa(h, m) { this.metti(h, m, 1, true); this.fermi.push({ h, m: m.clone() }) }
+  // Scelta identica all'apertura e quando si riapparecchia dopo un urto.
+  // Registriamo soltanto gli oggetti con più livelli o il modello in arrivo.
+  apparecchia(h, m, pieno = 1) {
+    if (h.v.maglie.some(q => q.banda !== undefined)) this.posa(h, m, pieno)
+    else this.metti(h, m, pieno)
+  }
+  /** Gli oggetti fermi restano in posizione anche quando cambia il livello di dettaglio. */
+  posa(h, m, pieno = 1) { this.metti(h, m, pieno, true); this.fermi.push({ h, m: m.clone(), pieno }) }
   guarda(cp, vicino) {
-    for (const { h, m } of this.fermi) {
+    for (const { h, m, pieno } of this.fermi) {
       const e = m.elements, d = Math.hypot(e[12] - cp.x, e[13] - cp.y, e[14] - cp.z)
       if (h.v.inAttesa) {
         // Anticipa di qualche passo la consegna del modello. Il profilo leggero non lo chiede.
-        if (vicino > 0 && d < vicino + 8) h.v.pronta ??= this.preparaScarponi(h.v)
+        if (vicino > 0 && d < vicino + 8) h.v.pronta ??= this.preparaVicino(h.v)
         continue
       }
       const b = vicino <= 0 || d > vicino * (h.banda ? 1 : 1.15) ? 1 : 0
-      if (b !== h.banda) this.metti(h, m, 1, b === 1)
+      if (b !== h.banda) this.metti(h, m, pieno, b === 1)
     }
   }
-  // Solo i rifugi con le scarpe sulla pedana richiedono il modello. Nel frattempo
-  // resta visibile la coppia semplice, anche se la risposta arriva dopo una partenza.
-  preparaScarponi(v) {
-    return scarponiPosati().then(([[g, m]]) => {
-      if (this.vasche.get('scarpone') !== v) { g.dispose(); return }
+  // Solo i rifugi con questo oggetto richiedono il modello. Nel frattempo
+  // resta visibile la forma semplice, anche se la risposta arriva dopo una partenza.
+  preparaVicino(v) {
+    return v.carica(v.tipo).then(([[g, m]]) => {
+      if (this.vasche.get(v.tipo) !== v) { g.dispose(); return }
       const o = new THREE.InstancedMesh(g, m, v.posti)
       o.count = v.n
       o.castShadow = o.receiveShadow = o.userData.condivisa = true
@@ -147,18 +178,20 @@ export class Cose {
       this.scena.add(o)
       v.maglie.push({o, banda: 0})
       v.inAttesa = false
-    }).catch(e => console.warn('Scarponi in versione leggera', e.message))
+    }).catch(e => console.warn(v.tipo + ' in versione leggera', e.message))
   }
   vasca(tipo) {
     let v = this.vasche.get(tipo); if (v) return v
-    const gruppi = new Map(), T = ADDOSSO[tipo], vicina = vicine[tipo]
-    const pezzi = banda => T ? T(this.fini[banda]) : !banda && vicina ? vicina() : FORME[tipo]()
+    const gruppi = new Map(), T = ADDOSSO[tipo], vicina = vicine[tipo], carica = modelloVicino(tipo)
+    const pezzi = banda => T ? T(this.fini[banda]) : !banda && vicina ? vicina() : FORME[tipo === 'giacca1L' ? 'giacca1' : tipo]()
     const conBanda = banda => pezzi(banda).map(q => [q[0], q[1], q[2], q[3], banda])
-    const parti = T || vicina ? [...conBanda(0), ...conBanda(1)] : tipo === 'scarpone' ? conBanda(1) : pezzi()
+    const parti = T || vicina ? [...conBanda(0), ...conBanda(1)] : carica ? conBanda(1) : pezzi()
     for (const [g, m, pieno, intera, banda] of parti) { const k = m.uuid + (pieno ? 'p' : '') + (banda ?? '') + (intera ? Object.keys(g.attributes).sort().join() + !!g.index : ''); (gruppi.get(k) ?? gruppi.set(k, { m, pieno, intera, banda, l: [] }).get(k)).l.push(g) }
     const maglie = [...gruppi.values()].map(({ m, pieno, intera, banda, l }) => { if (!intera) l = l.map((g) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); if (m === vetro || m === metallo) g.deleteAttribute('color'); return g }); const o = new THREE.InstancedMesh(l.length > 1 ? mergeGeometries(l) : l[0], m, T ? Math.min(40, this.posti) : this.posti); o.frustumCulled = false; o.count = 0; o.castShadow = !m.transparent && banda !== 1; o.userData.condivisa = true; o.renderOrder = m.transparent ? 3 : 0; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(o); return { o, pieno, banda } })
+    if (tipo === 'coperta') preparaCoperta(maglie[0].o)
     v = { maglie, fine: !!vicina, liberi: [], n: 0, posti: maglie[0].o.instanceMatrix.count, bande: [0, 0] }; this.vasche.set(tipo, v)
-    if (tipo === 'scarpone') v.inAttesa = true
+    if (calici[tipo]) v.calice = tipo
+    if (carica) Object.assign(v, { tipo, carica, inAttesa: true })
     return v
   }
   /** Prende un oggetto dalla vasca; torna una maniglia da passare a metti() e lascia(). */
@@ -166,7 +199,11 @@ export class Cose {
   /** pieno 0..1: quanto liquido resta (il livello scende, l'oggetto no). lontano: per le cose addosso, la versione leggera. */
   metti(h, m, pieno = 1, lontano = false) {
     const v = h.v, banda = v.inAttesa ? 1 : +lontano; if (!h.visto) { h.visto = true; h.banda = banda; v.bande[banda]++; v.accesi++; this.accendi(v) } else if (h.banda !== banda) { v.bande[h.banda]--; v.bande[banda]++; h.banda = banda; for (const q of v.maglie) if (q.banda !== undefined && q.banda !== banda) { q.o.setMatrixAt(h.i, ZERO); q.o.instanceMatrix.needsUpdate = true } this.accendi(v) }
-    for (const { o, pieno: p, banda: b } of v.maglie) { if (b !== undefined && b !== banda) continue; if (p && pieno < .98) { M.copy(m); const e = M.elements, k = Math.max(.04, pieno), d = -.05 * (1 - k); e[12] += e[4] * d; e[13] += e[5] * d; e[14] += e[6] * d; e[4] *= k; e[5] *= k; e[6] *= k; o.setMatrixAt(h.i, M) } else o.setMatrixAt(h.i, m); o.instanceMatrix.needsUpdate = true }
+    for (const { o, pieno: p, banda: b } of v.maglie) {
+      if (b !== undefined && b !== banda) continue
+      o.setMatrixAt(h.i, p && pieno < .98 ? abbassa(M.copy(m), v.calice, pieno, banda) : m)
+      o.instanceMatrix.needsUpdate = true
+    }
   }
   accendi(v) { for (const { o, banda } of v.maglie) o.visible = banda === undefined ? v.accesi > 0 : v.bande[banda] > 0 }
   nascondi(h) { if (!h.visto) return; h.visto = false; h.v.accesi--; h.v.bande[h.banda]--; this.accendi(h.v); for (const { o } of h.v.maglie) { o.setMatrixAt(h.i, ZERO); o.instanceMatrix.needsUpdate = true } }

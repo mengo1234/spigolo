@@ -1,5 +1,6 @@
 // Il lago dell'innevamento e i torrenti. Sono metodi di Paesaggio (src/paesaggio.js).
 import * as THREE from 'three'
+import { recinto } from './argine.js'
 import { GLSL_NEVE, tramaNeve } from './trame-neve.js'
 import { NEVE_FINE } from './natura.js'
 
@@ -36,18 +37,12 @@ export const ACQUA = {
     }
     const acqua = new THREE.Mesh(g, m); acqua.receiveShadow = true; this.ap.scena.add(acqua)
     // la recinzione sull'argine
-    const posti = [], fili = []
-    for (let i = 0; i <= n; i++) {
-      const [x, z] = P[i % n], L = Math.hypot(x - cx, z - cz) || 1, px = x + (x - cx) / L * 4.2, pz = z + (z - cz) / L * 4.2
-      posti.push(this.ap.piste.vicina(px, pz).margine < -2 ? [px, this.ap.altezza(px, pz), pz] : null)
+    const posti = []
+    for (let i = 0; i < n; i++) {
+      const [x, z] = P[i], L = Math.hypot(x - cx, z - cz) || 1, px = x + (x - cx) / L * 4.2, pz = z + (z - cz) / L * 4.2
+      posti.push(this.ap.piste.vicina(px, pz).margine < -2 ? new THREE.Vector3(px, this.ap.altezza(px, pz), pz) : null)
     }
-    for (let i = 0; i < n; i++) if (posti[i] && posti[i + 1]) for (const su of [0.55, 1.05]) fili.push(posti[i][0], posti[i][1] + su, posti[i][2], posti[i + 1][0], posti[i + 1][1] + su, posti[i + 1][2])
-    const veri = posti.slice(0, n).filter(Boolean), legno = new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 0.9 })
-    const pali = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.085, 1.25, 5).translate(0, 0.5, 0), legno, veri.length), o = new THREE.Object3D()
-    veri.forEach((p, i) => { o.position.set(...p); o.updateMatrix(); pali.setMatrixAt(i, o.matrix) })
-    pali.castShadow = true; pali.computeBoundingSphere()
-    const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(fili, 3))
-    this.ap.scena.add(pali, new THREE.LineSegments(f, new THREE.LineBasicMaterial({ color: 0x3a2c22 })))
+    this.ap.scena.add(recinto(this.ap, posti))
   },
 
   // ───────── I torrenti: dove l'acqua scende davvero sul rilievo, qua e là coperti di neve

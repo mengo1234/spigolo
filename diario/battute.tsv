@@ -3,7 +3,7 @@ maestro	guida	armi	parlato	Fucile da caccia. Braccia avanti per mirare, tira ind
 maestro	guida	armi	parlato	Doppietta. Braccia avanti per mirare, tira indietro una mano per sparare	armi.js:1
 maestro	guida	armi	parlato	Carabina da biathlon. Braccia avanti per mirare, tira indietro una mano per sparare	armi.js:1
 maestro	guida	armi	parlato	Sparaneve. Braccia avanti per mirare, tira indietro una mano per sparare	armi.js:1
-speaker	entusiasta	avventura	parlato	Via!	avventura.js:137
+speaker	entusiasta	avventura	parlato	Via!	avventura.js:140
 speaker	entusiasta	premio	parlato	{medaglia} / {medaglia}, hai battuto il rivale / {medaglia}, nuovo record / Alza una mano per rifarla	avventura.js:1
 maestro	guida	caduta	parlato	Che botta!	caduta.js:1
 maestro	guida	caduta	parlato	Trick mancato!	caduta.js:1
@@ -16,13 +16,13 @@ maestro	guida	caduta	parlato	Travolto dalla valanga!	caduta.js:1
 maestro	guida	caduta	parlato	Colpito!	caduta.js:1
 maestro	guida	caduta	parlato	Saltato in aria!	caduta.js:1
 maestro	guida	caduta	parlato	Placcato!	caduta.js:1
-pattuglia	ordine	carabinieri	fumetto	Alt! Carabinieri! / Fermo lì! / Alt! Si fermi!	carabinieri.js:111
-pattuglia	ordine	carabinieri	fumetto	Fermo o sparo!	carabinieri.js:112
-pattuglia	ordine	carabinieri	fumetto	Eccolo!	carabinieri.js:113
-pattuglia	ordine	carabinieri	fumetto	Dov’è finito? / L’ho perso! / Cercate nel bosco!	carabinieri.js:113
-pattuglia	ordine	carabinieri	fumetto	Preso! / Dai che è mio! / Si fermi!	carabinieri.js:114
-pattuglia	ordine	carabinieri	fumetto	Non ce la faccio… / Vai tu! / Rinforzi!	carabinieri.js:114
-pattuglia	ordine	carabinieri	fumetto	Bravo, mani in alto! / Preso! Mani in alto!	carabinieri.js:134
+pattuglia	ordine	carabinieri	fumetto	Alt! Carabinieri! / Carabinieri. Si fermi. / Alt! Si fermi!	carabinieri.js:111
+pattuglia	ordine	carabinieri	fumetto	Si fermi o sparo!	carabinieri.js:112
+pattuglia	ordine	carabinieri	fumetto	È lì, sulla pista.	carabinieri.js:113
+pattuglia	ordine	carabinieri	fumetto	Non si vede più. / Contatto perso. / Guardate nel bosco.	carabinieri.js:113
+pattuglia	ordine	carabinieri	fumetto	Si fermi! / Basta, si fermi.	carabinieri.js:114
+pattuglia	ordine	carabinieri	fumetto	Vai tu, io non ce la faccio. / Serve un’altra pattuglia.	carabinieri.js:114
+pattuglia	ordine	carabinieri	fumetto	Così va bene. Mani in alto. / È finita. Mani in alto.	carabinieri.js:134
 pattuglia	ordine	carabinieri	fumetto	Lei viene con noi	carabinieri.js:143
 maestro	guida	cubi	parlato	Palla di neve. Tira!	cubi.js:1
 maestro	guida	cubi	parlato	Pallone gigante. Lancialo!	cubi.js:1
@@ -36,20 +36,202 @@ banco	cordiale	servizio	parlato	Con la panna, si capisce	dispensa.js:10
 banco	cordiale	servizio	parlato	Fatto stamattina	dispensa.js:11
 banco	cordiale	servizio	parlato	Mahlzeit!	dispensa.js:12
 banco	cordiale	servizio	parlato	Speck nostro, eh	dispensa.js:13
-ospite	festa	hey	fumetto	HEY!	festa.js:21
-ospite	festa	prost	fumetto	Prost!	festa.js:21
-ospite	festa	fame	fumetto	Che buoni i canederli! / Noch a Runde!	festa.js:21
-ospite	festa	male1	fumetto	Hick…	festa.js:21
-ospite	festa	male2	fumetto	Bleah…	festa.js:21
-ospite	festa	male3	fumetto	Tutto bene… ultimo giro!	festa.js:21
-ospite	festa	ciao	fumetto	Vieni, brinda con noi! / Hoila! / Servus!	festa.js:21
-ospite	festa	paura	fumetto	Aiuto! / Giù! / Scappa!	festa.js:21
+ospite	festa	prost	fumetto	Prost!	festa.js:22
+ospite	festa	fame	fumetto	Buoni, i canederli. / Noch a Runde?	festa.js:22
+ospite	festa	male1	fumetto	Ho bevuto troppo.	festa.js:22
+ospite	festa	male2	fumetto	Un attimo… esco.	festa.js:22
+ospite	festa	male3	fumetto	Adesso va meglio.	festa.js:22
+ospite	festa	ciao	fumetto	Se vuoi, c’è posto. / Ciao. / Servus!	festa.js:22
+ospite	festa	paura	fumetto	Sparano! / State giù! / Via, via!	festa.js:22
 maestro	paura	finale	parlato	Lupi…	finale.js:83
-sciatore	seccato	PROTESTE	parlato	Ehi! Ma guarda dove vai! / Sei matto?! Vai piano! / Ero davanti io: la precedenza è mia! / Ma dai, il mio ginocchio! / La pista è larga, eh! / Al rifugio offri tu, capito?	gente-pista.js:11
-allievo	seccato	PROTESTE_BIMBI	parlato	Maestrooo! / Uffa, mi ero quasi alzato! / Lo dico alla mamma!	gente-pista.js:12
-sciatore	allegro	BATTUTE	fumetto	Ancora una e poi rifugio! / Ho le gambe di legno… / Ma l’hai visto quello? / Che neve oggi! / Aspettiamo gli altri / Dov’è la Manuela? / Io da qui non scendo più / Foto! Foto!	gente-pista.js:13
-sciatore	allegro	BATTUTE_SEDUTO	fumetto	Resto qui, grazie / Chi ha messo la neve per terra? / Cinque minuti e riparto / Non ridete!	gente-pista.js:14
-maestro scuola	allegro	SCUOLA	fumetto	Pizza! Pizza! / Tutti dietro di me! / Spazzaneve, bravi! / Curvaaa… così!	gente-pista.js:15
+sciatore, gente	fastidio 1	sfiorato	fumetto	Ehi, piano. / Passa più largo. / C’è tutta la pista, eh. / Mi hai fatto prendere un colpo.	frasi.js:10
+sciatore, principiante	fastidio 1	sfiorato	fumetto	Così mi fai cadere. / Piano, sto imparando. / Oddio. Piano.	frasi.js:11
+sciatore, padre	fastidio 1	sfiorato	fumetto	Ci sono i bambini. Piano. / Occhio ai piccoli, per favore.	frasi.js:12
+sciatore, sbruffone	fastidio 1	sfiorato	fumetto	Se vuoi passare, passa. Ma non così. / Un metro in più, magari.	frasi.js:13
+sciatore, anziano	fastidio 1	sfiorato	fumetto	La precedenza è di chi sta sotto. / Chi arriva da dietro sta attento.	frasi.js:14
+sciatore, turista	fastidio 1	sfiorato	fumetto	Langsam, bitte. / Vorsicht!	frasi.js:15
+maestro scuola	fastidio 1	sfiorato	fumetto	Ho una classe. Passa largo. / Qui sotto ci sono allievi. Rallenta.	frasi.js:16
+allievo	fastidio 1	sfiorato	fumetto	Ehi.	frasi.js:17
+sciatore, gente	fastidio 2	sfiorato	fumetto	Ancora tu. Stammi lontano. / È già la seconda volta. / Ma lo fai apposta?	frasi.js:20
+sciatore, principiante	fastidio 2	sfiorato	fumetto	Di nuovo? Ti prego, passa di là. / Ancora? Ma non mi vedi?	frasi.js:21
+sciatore, padre	fastidio 2	sfiorato	fumetto	Te l’ho già detto. Ci sono i bambini. / Un’altra volta così e mi arrabbio.	frasi.js:22
+sciatore, sbruffone	fastidio 2	sfiorato	fumetto	Hai un problema con me? / Ancora? Guarda che poi ti vengo dietro.	frasi.js:23
+sciatore, anziano	fastidio 2	sfiorato	fumetto	Due volte. Ai miei tempi ti toglievano lo skipass. / Allora non hai capito la regola.	frasi.js:24
+sciatore, turista	fastidio 2	sfiorato	fumetto	Schon wieder du? Pass doch auf. / Schon wieder. Das gibt’s doch nicht.	frasi.js:25
+maestro scuola	fastidio 2	sfiorato	fumetto	Due volte. Lo skipass te lo faccio ritirare. / Ti ho già visto prima. Rallenta.	frasi.js:26
+allievo	fastidio 2	sfiorato	fumetto	Ehi.	frasi.js:27
+sciatore, gente	fastidio 3	sfiorato	fumetto	Basta, chiamo i carabinieri. / Adesso telefono, così la smetti.	frasi.js:30
+sciatore, principiante	fastidio 3	sfiorato	fumetto	Non ce la faccio più. Chiamo qualcuno.	frasi.js:31
+sciatore, padre	fastidio 3	sfiorato	fumetto	Basta. Con i bambini no. Chiamo i carabinieri.	frasi.js:32
+sciatore, sbruffone	fastidio 3	sfiorato	fumetto	Hai rotto le palle. Chiamo i carabinieri.	frasi.js:33
+sciatore, anziano	fastidio 3	sfiorato	fumetto	E tre. Adesso ti faccio prendere io.	frasi.js:34
+sciatore, turista	fastidio 3	sfiorato	fumetto	Jetzt reicht’s. Ich rufe die Polizei.	frasi.js:35
+maestro scuola	fastidio 3	sfiorato	fumetto	Tre volte in mezzo agli allievi. Chiamo la pattuglia.	frasi.js:36
+allievo	fastidio 3	sfiorato	fumetto	Ehi.	frasi.js:37
+sciatore, gente	fastidio 1	urtato	fumetto	Ma mi hai visto o no? / Ero davanti io. Dovevi frenare tu. / Potevi farmi male sul serio. / Che cavolo fai?	frasi.js:43
+sciatore, principiante	fastidio 1	urtato	fumetto	Ero quasi in fondo. Senza cadere. / Mi fa male il polso. Grazie tante.	frasi.js:44
+sciatore, padre	fastidio 1	urtato	fumetto	E se prendevi mio figlio? / Guarda dove vai. Sono qui coi bambini.	frasi.js:45
+sciatore, sbruffone	fastidio 1	urtato	fumetto	Complimenti. Impara a frenare. / Se non sai fermarti, resta sulla blu.	frasi.js:46
+sciatore, anziano	fastidio 1	urtato	fumetto	Chi sta sotto ha la precedenza. Sempre. / Con la mia età, una botta così non passa in due giorni.	frasi.js:47
+sciatore, turista	fastidio 1	urtato	fumetto	Hast du keine Augen im Kopf? / Spinnst du? Ich war vor dir.	frasi.js:48
+maestro scuola	fastidio 1	urtato	fumetto	Davanti a una classe. Vergognati.	frasi.js:49
+allievo	fastidio 1	urtato	fumetto	Mi hai fatto cadere.	frasi.js:50
+sciatore, gente	fastidio 2	urtato	fumetto	Di nuovo. Ma ce l’hai con me? / Due volte nello stesso giorno. Ma sei fuori? / Ancora tu. Adesso mi incazzo.	frasi.js:53
+sciatore, principiante	fastidio 2	urtato	fumetto	Ancora tu? Lasciami in pace.	frasi.js:54
+sciatore, padre	fastidio 2	urtato	fumetto	Ancora tu. Stai lontano da noi.	frasi.js:55
+sciatore, sbruffone	fastidio 2	urtato	fumetto	Un’altra volta e ti butto giù io.	frasi.js:56
+sciatore, anziano	fastidio 2	urtato	fumetto	Ancora tu. Mi ricordo la giacca, sai.	frasi.js:57
+sciatore, turista	fastidio 2	urtato	fumetto	Schon wieder du! Das war Absicht.	frasi.js:58
+maestro scuola	fastidio 2	urtato	fumetto	Sei un pericolo. Ti segnalo alla biglietteria.	frasi.js:59
+allievo	fastidio 2	urtato	fumetto	Mi hai fatto cadere.	frasi.js:60
+sciatore, gente	fastidio 3	urtato	fumetto	Basta. Chiamo i carabinieri. / Adesso la denuncia te la fai tutta.	frasi.js:63
+sciatore, principiante	fastidio 3	urtato	fumetto	Io chiamo i carabinieri.	frasi.js:64
+sciatore, padre	fastidio 3	urtato	fumetto	Adesso basta. Chiamo i carabinieri.	frasi.js:65
+sciatore, sbruffone	fastidio 3	urtato	fumetto	No, stavolta la paghi. Carabinieri.	frasi.js:66
+sciatore, anziano	fastidio 3	urtato	fumetto	Tre volte. Ora ci pensa il maresciallo.	frasi.js:67
+sciatore, turista	fastidio 3	urtato	fumetto	Jetzt reicht’s. Polizei.	frasi.js:68
+maestro scuola	fastidio 3	urtato	fumetto	Pattuglia sulla pista, subito.	frasi.js:69
+allievo	fastidio 3	urtato	fumetto	Mi hai fatto cadere.	frasi.js:70
+sciatore, gente	calmo	tuATerra	fumetto	Tutto a posto? / Riesci ad alzarti? / Fai con calma. Guardo io dietro. / Ti fa male qualcosa?	frasi.js:74
+sciatore, anziano	calmo	tuATerra	fumetto	Non alzarti di colpo. Prima muovi le gambe. / Piano. Senti se il ginocchio tiene.	frasi.js:74
+sciatore, sbruffone	calmo	tuATerra	fumetto	Bella botta. Ti alzi?	frasi.js:74
+sciatore, turista	calmo	tuATerra	fumetto	Alles gut? Tutto bene?	frasi.js:74
+maestro scuola	calmo	tuATerra	fumetto	Sci di traverso, poi ti tiri su.	frasi.js:74
+sciatore, padre	calmo	tuATerra	fumetto	Tutto bene? Serve una mano?	frasi.js:74
+sciatore, principiante	calmo	tuATerra	fumetto	Oddio. Tutto bene?	frasi.js:74
+sciatore, gente	calmo	tuInPiedi	fumetto	Bene. Riparti piano. / Meno male. Buona discesa. / Prendi fiato, prima.	frasi.js:75
+sciatore, anziano	calmo	tuInPiedi	fumetto	Ecco. Adesso due curve larghe, senza fretta.	frasi.js:75
+sciatore, sbruffone	calmo	tuInPiedi	fumetto	Dai, la prossima va meglio.	frasi.js:75
+sciatore, turista	calmo	tuInPiedi	fumetto	Super. Schönen Tag noch.	frasi.js:75
+sciatore, gente	fastidio 1	riconosce	fumetto	Ah, sei tu. Un po’ più piano, adesso? / La giacca me la ricordo. Occhio.	frasi.js:78
+sciatore, sbruffone	fastidio 1	riconosce	fumetto	Guarda chi c’è. Hai imparato a frenare?	frasi.js:78
+sciatore, anziano	fastidio 1	riconosce	fumetto	Ti tengo d’occhio, eh.	frasi.js:78
+sciatore, padre	fastidio 1	riconosce	fumetto	State vicini a me. Arriva quello di prima.	frasi.js:78
+sciatore, turista	fastidio 1	riconosce	fumetto	Ah. Du schon wieder.	frasi.js:78
+maestro scuola	fastidio 1	riconosce	fumetto	Fate passare. Quello va forte.	frasi.js:78
+sciatore, gente	fastidio 2	riconosce	fumetto	Stammi lontano, hai capito? / Con te ho già dato.	frasi.js:79
+sciatore, principiante	fastidio 2	riconosce	fumetto	Tu passa di là, per favore.	frasi.js:79
+sciatore, sbruffone	fastidio 2	riconosce	fumetto	Prova ad avvicinarti ancora.	frasi.js:79
+sciatore, anziano	fastidio 2	riconosce	fumetto	Tu, alla larga da me.	frasi.js:79
+sciatore, padre	fastidio 2	riconosce	fumetto	Stai lontano dai bambini.	frasi.js:79
+sciatore, turista	fastidio 2	riconosce	fumetto	Bleib weg von mir.	frasi.js:79
+maestro scuola	fastidio 2	riconosce	fumetto	Tieniti lontano dalla classe.	frasi.js:79
+sciatore, gente	fastidio 3	riconosce	fumetto	I carabinieri li ho già chiamati. / Vai via. Ti stanno già cercando.	frasi.js:80
+sciatore, turista	fastidio 3	riconosce	fumetto	Die Polizei kommt schon.	frasi.js:80
+sciatore, gente	calmo	altroATerra	fumetto	Tutto bene? / Ti fa male qualcosa? / Serve una mano?	frasi.js:83
+sciatore, turista	calmo	altroATerra	fumetto	Alles gut?	frasi.js:83
+sciatore, anziano	calmo	altroATerra	fumetto	Resta giù un attimo. Come va?	frasi.js:83
+sciatore, gente	calmo	altroRisponde	fumetto	Sì, sì. Dammi un minuto. / Tutto intero, grazie. / Ho solo preso una punta. / Sì. Più che altro la figuraccia.	frasi.js:84
+sciatore, turista	calmo	altroRisponde	fumetto	Ja, ja. Alles gut.	frasi.js:84
+allievo	calmo	altroRisponde	fumetto	Sì. Ho la neve nei guanti.	frasi.js:84
+sciatore, principiante	calmo	altroRisponde	fumetto	Credo di sì. Come mi rialzo?	frasi.js:84
+sciatore, gente	calmo	caduto	fumetto	Tutto a posto. Ho preso una punta. / Lì sotto è ghiaccio. / Niente di rotto.	frasi.js:86
+sciatore, principiante	calmo	caduto	fumetto	Non girava più. / Mi si sono incrociati gli sci. / Basta, la prossima la faccio a piedi.	frasi.js:86
+sciatore, sbruffone	calmo	caduto	fumetto	Troppo peso indietro. / Ecco. Davanti a tutti.	frasi.js:86
+sciatore, turista	calmo	caduto	fumetto	Nix passiert.	frasi.js:86
+sciatore, anziano	calmo	caduto	fumetto	Con le lamine nuove non mi trovo.	frasi.js:86
+allievo	calmo	caduto	fumetto	Mi si è girato lo sci. / Ho la neve nel collo.	frasi.js:86
+sciatore, gente	calmo	passoDestra	fumetto	A destra. / Passo a destra.	frasi.js:88
+sciatore, turista	calmo	passoDestra	fumetto	Rechts, bitte.	frasi.js:88
+sciatore, gente	calmo	passoSinistra	fumetto	A sinistra. / Passo a sinistra.	frasi.js:88
+sciatore, turista	calmo	passoSinistra	fumetto	Links, bitte.	frasi.js:88
+sciatore, sbruffone	calmo	superato	fumetto	Ah, è così? Ci vediamo in fondo. / Però. Vediamo se tieni.	frasi.js:90
+sciatore, sbruffone	calmo	ripassa	fumetto	Ti aspetto in fondo. / Bella tirata.	frasi.js:90
+sciatore, turista	calmo	seduto	fumetto	Ich warte auf die anderen.	frasi.js:92
+sciatore, gente	calmo	seduto	fumetto	Aspetto gli altri. / Due minuti. Ho le caviglie a pezzi. / Mi alzo quando non passa nessuno.	frasi.js:92
+sciatore, principiante	calmo	seduto	fumetto	Aspetto che mi tornino le gambe. / Vista da qui è più ripida.	frasi.js:92
+sciatore, gente	calmo	riposa	fumetto	Prendo fiato e riparto. / Mi bruciano le cosce. / Ieri ho sciato troppo. Oggi si paga.	frasi.js:93
+sciatore, anziano	calmo	riposa	fumetto	Una volta la facevo senza fermarmi.	frasi.js:93
+sciatore, principiante	calmo	riposa	fumetto	È lunga, questa pista.	frasi.js:93
+sciatore, turista	calmo	riposa	fumetto	Kurze Pause. Le gambe.	frasi.js:93
+sciatore, turista	calmo	allaccia	fumetto	Der Schuh drückt.	frasi.js:94
+sciatore, gente	calmo	allaccia	fumetto	Lo scarpone destro mi stringe. / Mi si è aperto un gancio. / Noleggiati stamattina. Un numero in meno.	frasi.js:94
+sciatore, turista	calmo	guarda	fumetto	Ich warte auf jemanden.	frasi.js:95
+sciatore, gente	calmo	guarda	fumetto	Aspetto un amico. È rimasto su. / Guardo da che parte c’è meno gente. / Vai pure, io aspetto qui.	frasi.js:95
+sciatore, anziano	calmo	guarda	fumetto	Con questa luce si vede fino al Giovo.	frasi.js:95
+sciatore, gente	calmo	eccoti	fumetto	Eccoti. Tutto bene? / Ti stavamo aspettando. / Sei indietro di tre curve.	frasi.js:97
+sciatore, turista	calmo	eccoti	fumetto	Da bist du ja. / Alles gut?	frasi.js:97
+sciatore, padre	calmo	eccoti	fumetto	Eccoti. Stai più vicino, dai.	frasi.js:97
+sciatore, gente	calmo	scusaRitardo	fumetto	Sì. Sopra è ghiacciato, andavo piano. / Mi si era slacciato lo scarpone. / Voi correte, io guardo il panorama.	frasi.js:98
+sciatore, turista	calmo	scusaRitardo	fumetto	Ja. Oben war es eisig. / Der Schuh war offen.	frasi.js:98
+allievo	calmo	scusaRitardo	fumetto	Ho fatto due cadute. / Andavi troppo forte.	frasi.js:98
+sciatore, gente	calmo	arrivi	fumetto	Ci sei? / Tutto bene lì dietro? / Troppo forte?	frasi.js:99
+sciatore, turista	calmo	arrivi	fumetto	Kommst du? / Geht’s?	frasi.js:99
+sciatore, padre	calmo	arrivi	fumetto	State vicini. / Ci siete tutti?	frasi.js:99
+sciatore, gente	calmo	partiamo	fumetto	Andiamo? / Io vado. Ci vediamo sotto. / Pronti? Si scende.	frasi.js:100
+sciatore, turista	calmo	partiamo	fumetto	Gehen wir? / Ich fahre vor.	frasi.js:100
+sciatore, padre	calmo	partiamo	fumetto	Andiamo. Dietro di me, uno alla volta. / Pronti? Piano, eh.	frasi.js:100
+sciatore, gente	calmo	filmo	fumetto	Vai, ti riprendo da qui. / Passa vicino, che ti filmo.	frasi.js:101
+sciatore, turista	calmo	filmo	fumetto	Fahr los, ich filme.	frasi.js:101
+maestro scuola	calmo	scuolaPiano	fumetto	Piano! C’è una classe! / Rallenta, qui stanno imparando! / Passa dall’altra parte, grazie! / Occhio alla fila!	frasi.js:103
+maestro scuola	calmo	lezioneBimbi	fumetto	Punte vicine, code larghe. / Guardate me, non gli sci. / Mani avanti, come sul manubrio. / Piano in curva. Così.	frasi.js:104
+maestro scuola	calmo	lezioneGrandi	fumetto	Peso sullo sci esterno. / Busto verso valle, girano le gambe. / Guardate due curve più avanti. / Prima il bastone, poi la curva.	frasi.js:105
+maestro scuola	calmo	spiegaBimbi	fumetto	Per frenare spingete i talloni in fuori. Tutti insieme. / Adesso facciamo quattro curve. Restate in fila. / Se avete paura, puntate verso il bordo e vi fermate.	frasi.js:106
+maestro scuola	calmo	spiegaGrandi	fumetto	State tutti indietro. Cercate la lingua dello scarpone. / La curva si chiude. Se la lasciate aperta, prendete velocità. / Qui sotto spiana. Provate a lasciar correre.	frasi.js:107
+maestro scuola	calmo	aspettaBimbi	fumetto	Fermi, ne manca uno. Aspettiamo. / Con calma, ti aspettiamo qui.	frasi.js:108
+maestro scuola	calmo	aspettaGrandi	fumetto	Fermi un attimo. Ne manca uno. / Con calma. Siamo qui sotto.	frasi.js:108
+maestro scuola	calmo	corregge	fumetto	Avevi il peso indietro. Schiena avanti e tiene. / Hai guardato le punte. Guarda dove vuoi andare. / Hai messo il peso dentro. Riprova sull’altro sci.	frasi.js:109
+allievo	calmo	allievoCade	fumetto	Maestro, aspetta! / Mi si sono incrociati gli sci.	frasi.js:110
+sciatore, gente	calmo	allievoCade	fumetto	Scusate, arrivo. / Ho perso l’esterno.	frasi.js:110
+allievo	calmo	allievoRisponde	fumetto	Va bene. / Così? / Ho le gambe stanche.	frasi.js:111
+sciatore, gente	calmo	allievoRisponde	fumetto	Ok, riprovo. / Adesso ho capito. / E se prendo velocità?	frasi.js:111
+sciatore, gente	calmo	valanga	fumetto	Valanga! Giù! / Via, viene giù tutto!	frasi.js:113
+maestro scuola	calmo	valanga	fumetto	Tutti al bordo! Subito!	frasi.js:113
+sciatore, turista	calmo	valanga	fumetto	Lawine! Weg hier!	frasi.js:113
+allievo	calmo	valanga	fumetto	Maestro!	frasi.js:113
+due sciatori	calmo	NOTIZIE	fumetto	Erano spari? / Sì. Io scendo e basta.	frasi.js:123
+due sciatori	calmo	NOTIZIE	fumetto	Hai sentito anche tu? / Sì. Via di qui, dai.	frasi.js:123
+due sciatori	calmo	NOTIZIE	fumetto	Hai visto a quanto andava? / Prima o poi prende qualcuno.	frasi.js:124
+due sciatori	calmo	NOTIZIE	fumetto	Ma chi è quello? / Non lo so. Sta’ sul bordo.	frasi.js:124
+due sciatori	calmo	NOTIZIE	fumetto	Hai visto che botta? / Sì. Però si muove.	frasi.js:125
+due sciatori	calmo	NOTIZIE	fumetto	Andiamo a vedere? / Aspetta. Si sta rialzando.	frasi.js:125
+due sciatori, amici	calmo	SCAMBI	fumetto	Com’è sotto? / Duro. Però tiene.	frasi.js:129
+due sciatori, amici	calmo	SCAMBI	fumetto	A che ora siete arrivati? / Alle nove. C’eravamo solo noi.	frasi.js:129
+due sciatori, amici	calmo	SCAMBI	fumetto	Quando si mangia? / Dopo questa. Al rifugio c’è già gente.	frasi.js:129
+due sciatori, amici	calmo	SCAMBI	fumetto	Ultima e poi pausa? / Ultima. Ho una fame.	frasi.js:129
+due sciatori, amici	calmo	SCAMBI	fumetto	Ne facciamo un’altra? / Una. Poi ho le gambe finite.	frasi.js:130
+due sciatori, amici	calmo	SCAMBI	fumetto	A che ora chiudono? / Alle quattro e mezza. Ce la facciamo.	frasi.js:130
+due sciatori, amici	calmo	SCAMBI	fumetto	Sotto com’è? / Molle. Tieni gli sci vicini.	frasi.js:130
+due sciatori, amici	calmo	SCAMBI	fumetto	Si vede poco. / Stai vicino ai pali.	frasi.js:130
+due sciatori, amici	calmo	SCAMBI	fumetto	Quanta ne mette? / Dicono venti centimetri. Domani si scia bene.	frasi.js:130
+due sciatori, amici	calmo	SCAMBI	fumetto	Hai la frontale? / Nello zaino. Aspetta che la prendo.	frasi.js:131
+due sciatori, amici	calmo	SCAMBI	fumetto	È la nera, questa? / Sì. Prima il ripido, poi si allarga.	frasi.js:131
+due sciatori, amici	calmo	SCAMBI	fumetto	L’hai già fatta? / No. Però a piedi è peggio.	frasi.js:131
+due sciatori, amici	calmo	SCAMBI	fumetto	Ci fermiamo qui? / Sì, se c’è posto fuori.	frasi.js:131
+due sciatori, amici	calmo	SCAMBI	fumetto	Chi paga? / Io ho pagato ieri. / Era lunedì.	frasi.js:131
+due sciatori, amici	calmo	SCAMBI	fumetto	C’è coda? / Due minuti. Scorre.	frasi.js:131
+due sciatori, amici	calmo	SCAMBI	fumetto	C’è coda? / No, si sale subito.	frasi.js:131
+due sciatori, amici	calmo	SCAMBI	fumetto	Da che parte passi? / A sinistra. C’è meno gente.	frasi.js:132
+due sciatori, amici	calmo	SCAMBI	fumetto	Ti fa ancora male il ginocchio? / Un po’. In piano non lo sento.	frasi.js:132
+due sciatori, amici	calmo	SCAMBI	fumetto	Sono nuovi, gli sci? / Noleggiati. Quasi quasi li compro.	frasi.js:132
+due sciatori, amici	calmo	SCAMBI	fumetto	Hai sentito gli altri? / Sono già giù. Ci aspettano in fondo.	frasi.js:132
+due sciatori, amici	calmo	SCAMBI	fumetto	Prima vai tu? / Vado io, ma non ridere.	frasi.js:132
+due sciatori, amici	calmo	SCAMBI	fumetto	Hai messo la crema? / Stamattina. / Rimettila. Hai il naso rosso.	frasi.js:132
+due sciatori, coppia	calmo	SCAMBI	fumetto	Hai dormito? / Poco. Il letto dell’albergo è di marmo.	frasi.js:135
+due sciatori, coppia	calmo	SCAMBI	fumetto	Hai fame? / Sì. Ma prima arriviamo in fondo.	frasi.js:135
+due sciatori, coppia	calmo	SCAMBI	fumetto	A che ora è il pullman? / Alle cinque. C’è tempo.	frasi.js:135
+due sciatori, coppia	calmo	SCAMBI	fumetto	Hai freddo? / Le mani. Dammi un attimo i tuoi guanti.	frasi.js:135
+due sciatori, coppia	calmo	SCAMBI	fumetto	Una cioccolata? / Una in due. Io poi scio male.	frasi.js:135
+due sciatori, coppia	calmo	SCAMBI	fumetto	Dovevamo girare prima. / Lo so. Scendiamo piano, di traverso.	frasi.js:135
+due sciatori, coppia	calmo	SCAMBI	fumetto	Vado troppo forte? / Un po’. Aspettami alla prossima.	frasi.js:136
+due sciatori, coppia	calmo	SCAMBI	fumetto	Ti fanno male i piedi? / Il destro. Lo scarpone è nuovo.	frasi.js:136
+due sciatori, coppia	calmo	SCAMBI	fumetto	Facciamo la rossa, dopo? / Domani. Oggi mi piace questa.	frasi.js:136
+due sciatori, coppia	calmo	SCAMBI	fumetto	Hai chiuso la macchina? / Sì. Me l’hai chiesto stamattina.	frasi.js:136
+due sciatori, coppia	calmo	SCAMBI	fumetto	Ti faccio una foto? / Aspetta. Mi tolgo il casco. / No, resta così.	frasi.js:136
+due sciatori, famiglia	calmo	SCAMBI	fumetto	Avete freddo? / Io le mani. / Muovi le dita. Poi ci scaldiamo dentro.	frasi.js:139
+due sciatori, famiglia	calmo	SCAMBI	fumetto	Avete fame? / Sì! / Allora fino al rifugio, e si mangia.	frasi.js:139
+due sciatori, famiglia	calmo	SCAMBI	fumetto	Siete stanchi? / Un po’. / Questa e basta. Bravi.	frasi.js:139
+due sciatori, famiglia	calmo	SCAMBI	fumetto	Chi ha sete? / Io. / Ci fermiamo. Prima gli sci in ordine.	frasi.js:139
+due sciatori, famiglia	calmo	SCAMBI	fumetto	Come si frena? / A spazzaneve. / Giusto. Talloni in fuori.	frasi.js:140
+due sciatori, famiglia	calmo	SCAMBI	fumetto	State dietro di me, va bene? / Sì. Però non correre.	frasi.js:140
+due sciatori, famiglia	calmo	SCAMBI	fumetto	Chi sta sotto passa per primo. Perché? / Perché non ci vede. / Esatto.	frasi.js:140
+due sciatori, famiglia	calmo	SCAMBI	fumetto	Tutto bene lì dietro? / Ho preso un sasso. / Fa’ vedere lo sci.	frasi.js:140
+due sciatori, tedeschi	calmo	SCAMBI	fumetto	Hast du Hunger? / Ja. Eine noch, dann essen wir.	frasi.js:142
+due sciatori, tedeschi	calmo	SCAMBI	fumetto	Noch eine Abfahrt? / Die letzte. Meine Beine sind müde.	frasi.js:142
+due sciatori, tedeschi	calmo	SCAMBI	fumetto	Siehst du was? / Kaum. Bleib bei den Stangen.	frasi.js:142
+due sciatori, tedeschi	calmo	SCAMBI	fumetto	Links oder rechts? / Links. Da ist weniger los.	frasi.js:142
+due sciatori, tedeschi	calmo	SCAMBI	fumetto	Alles gut bei dir? / Ja. Kurze Pause, dann weiter.	frasi.js:142
+due sciatori, tedeschi	calmo	SCAMBI	fumetto	Wie ist der Schnee? / Hart. Aber griffig.	frasi.js:142
 maestro	guida	giochi	parlato	Lo yeti! Scappa!	giochi.js:50
 maestro	guida	giochi	parlato	Mmmmh!	giochi.js:57
 maestro	guida	giochi	parlato	Seminato!	giochi.js:59
@@ -59,68 +241,61 @@ maestro	guida	giochi	parlato	Una via che non c’è su nessuna cartina. / Percor
 maestro	guida	granate	parlato	Granata. Carica il braccio e tira	granate.js:1
 maestro	guida	granate	parlato	Bomba di neve. Carica il braccio e tira	granate.js:1
 maestro	guida	granate	parlato	Scatola di botti. Carica il braccio e tira	granate.js:1
-committente	guida	imprese	parlato	Piano! Piano! Ho famiglia!	imprese.js:106
-committente	guida	imprese	parlato	Tutto intero. Quasi tutto.	imprese.js:107
-committente	guida	imprese	parlato	Aspetti! Non la vedo più!	imprese.js:108
-committente	guida	imprese	parlato	Ehi! La birra! / Prost… ahia! / Il ballo è a destra! / Mi hai fatto la doccia!	imprese.js:129
-committente	guida	imprese	parlato	Troppo rumore! Si è spostato più giù. / Hai frenato come una valanga. Riprova più giù.	imprese.js:196
-committente	guida	imprese	parlato	Ahia! La gamba! / Più dolce, la prego! / Curve larghe! LARGHE!	imprese.js:216
-committente	guida	imprese	parlato	Ehi! Le palle di neve no!	imprese.js:231
-committente	guida	imprese	parlato	Atterraggio originale. / Era un trick o un ricovero?	imprese.js:265
+committente	guida	imprese	parlato	Più piano, per favore. Così non le sto dietro.	imprese.js:106
+committente	guida	imprese	parlato	Sto bene. Però andiamo più piano.	imprese.js:107
+committente	guida	imprese	parlato	Mi aspetta? Non la vedo più.	imprese.js:108
+committente	guida	imprese	parlato	Ehi, la birra. / Ahi. Piano, c’è gente. / Guarda dove vai, no? / Me l’hai rovesciata addosso.	imprese.js:129
+committente	guida	imprese	parlato	Ti ha sentito. Si è spostato più giù. / Hai frenato tardi, è scappato. Riprova più giù.	imprese.js:196
+committente	guida	imprese	parlato	Ahi, la gamba. / Più piano, per favore. / Curve più larghe.	imprese.js:216
+committente	guida	imprese	parlato	Ma mi tiri le palle di neve?	imprese.js:231
+committente	guida	imprese	parlato	Caduta. Questa non la conto. / Tutto a posto? Riprova con calma.	imprese.js:265
 committente	guida	imprese	parlato	Il ginocchio! Fermati!	imprese.js:299
-committente	guida	imprese	parlato	Non… non ti fermi davvero?	imprese.js:304
-passante	saluta	incontri	parlato	Ti ho visto scendere. Posso dirti una cosa? / Scusa, sono maestro anche in ferie. Posso?	incontri.js:13
-passante	spiega	incontri	parlato	Inclini di {…} gradi. Con dieci in più gli sci curvano da soli.	incontri.js:14
-passante	felice	incontri	parlato	Ginocchia verso la montagna, spalle verso valle. Provaci! / Aspetta il binario. Quando lo senti, non toccare niente.	incontri.js:14
-passante	sornione	incontri	parlato	Giusto. In ferie bisogna riposare.	incontri.js:15
-passante	felice	incontri	parlato	{…} gradi di lamina! Dove hai imparato?	incontri.js:17
-passante	stupito	incontri	parlato	Al… telefono? Mio figlio ci guarda i gattini.	incontri.js:18
-passante	felice	incontri	parlato	Si vede. Hai due binari al posto degli sci.	incontri.js:18
-passante	felice	incontri	parlato	Sono {…}, oggi. Fai la collezione? / Bella caduta! Avevi anche preparato la musica?	incontri.js:20
-passante	felice	incontri	parlato	Nove, dai. Hai perso mezzo punto col berretto.	incontri.js:21
-passante	sornione	incontri	parlato	Io? Io cado solo da fermo. È una specialità.	incontri.js:21
-passante	seccato	incontri	parlato	Ehi! Facevi i {…}! Qui c’è gente che impara!	incontri.js:23
-passante	spiega	incontri	parlato	Va bene. E lascia spazio quando superi: non ha gli occhi dietro nessuno. / Apprezzo. Chi sta sotto ha sempre la precedenza.	incontri.js:24
-passante	preoccupato	incontri	parlato	Scusa, sei di qui? Io non sono più di nessun posto. / La cartina dice che sono in un lago.	incontri.js:26
-passante	felice	incontri	parlato	Di là? Dall’altra parte! La tenevo al contrario.	incontri.js:27
-passante	felice	incontri	parlato	Tieni, per un caffè. E grazie!	incontri.js:27
-passante	sornione	incontri	parlato	Siamo in due. Fa quasi compagnia.	incontri.js:27
-passante	triste	incontri	parlato	Ahi. Non è rotto. Credo. Mi aiuti a tirarmi su? / Lo sci è andato a sinistra. Io no.	incontri.js:29
-passante	felice	incontri	parlato	Oplà. Grazie. Tu ti fermi, gli altri mi schivavano.	incontri.js:30
-passante	dito	incontri	parlato	Regola della pista: chi vede uno a terra si ferma. Sempre.	incontri.js:30
-passante	arrabbiato	incontri	parlato	Certo. Vai. Io resto qui a fare la bandierina.	incontri.js:31
-passante	sornione	incontri	parlato	Tranquillo, c’è posto. Un metro di qua, uno di là. / Sto aspettando gli altri. Da stamattina.	incontri.js:33
-passante	stupito	incontri	parlato	Dici? …Dietro il dosso non mi vede nessuno. Hai ragione.	incontri.js:34
-passante	felice	incontri	parlato	Mi fermo a bordo. Promesso.	incontri.js:34
-passante	felice	incontri	parlato	Tu! Tu sei uguale a… a uno. Uno uguale a te. / La montagna gira. Diglielo tu di stare ferma.	incontri.js:36
-passante	felice	incontri	parlato	Alla neve! E a chi la… la… stende!	incontri.js:37
-passante	triste	incontri	parlato	Hai ragione. Scendo in cabina. La cabina non beve.	incontri.js:37
-passante	felice	incontri	tedesco	Servus! Schöner Tag, oder?	incontri.js:39
-passante	felice	incontri	tedesco	Super! Schöner Schnee, schöne Leute, schreckliche Handschuhe.	incontri.js:40
-passante	felice	incontri	parlato	Anche italiano, certo. Qui parliamo tutto, piano.	incontri.js:40
-passante	sornione	incontri	parlato	«Kante» vuol dire spigolo. Adesso sai già metà del tedesco.	incontri.js:40
-passante	sornione	incontri	parlato	Fino al rifugio. Chi arriva dopo paga. / Hai gli sci belli. Vediamo se sono anche veloci?	incontri.js:42
-passante	felice	incontri	parlato	Saggio. Ho il cioccolato nelle gambe, oggi.	incontri.js:42
-passante	stupito	incontri	parlato	Ma tu… ti cercano i carabinieri! C’è pure la foto. Venuta male.	incontri.js:43
-passante	preoccupato	incontri	parlato	Io? Mai visto nessuno. Nemmeno me.	incontri.js:43
-passante	sornione	incontri	parlato	Certo. Era uno coi tuoi stessi sci.	incontri.js:43
-passante	felice	incontri	parlato	Guarda chi c’è! Quello che si ferma! / Ciao! Oggi le gambe funzionano, grazie a te. / Ti riconosco dalle curve. Meno male.	incontri.js:46
-passante	felice	incontri	parlato	Ho una barretta in più. Tieni.	incontri.js:46
-passante	arrabbiato	incontri	parlato	Tu. Mi hai lasciato seduto nella neve. / Tu. Ho ancora il livido a forma di te. / Tu. Di nuovo.	incontri.js:47
-passante	arrabbiato	incontri	parlato	Ehi! Ma guardi dove vai? / Io ero FERMO. Fermo! / La pista è larga quaranta metri. Quaranta!	incontri.js:52
-passante	arrabbiato	incontri	parlato	E non mi spingere! Cioè, spingo io! / Dillo ancora! Dillo più vicino! / Lo vuoi vedere il mio skipass? È VALIDO!	incontri.js:53
-passante	seccato	incontri	parlato	Scusa, dice. SCUSA. Va bene. Quasi. / Mh. Dillo guardandomi. Ho gli occhiali, si vede poco.	incontri.js:55
-passante	arrabbiato	incontri	parlato	Ti fa ridere? A ME non fa ridere!	incontri.js:56
-passante	arrabbiato	incontri	parlato	COSA hai detto? / Levati TU! Io ho pagato!	incontri.js:57
-passante	seccato	incontri	parlato	Non parla. Fantastico. Uno che non parla.	incontri.js:58
-passante	arrabbiato	incontri	parlato	Basta! Tienimi i bastoni!	incontri.js:59
-passante	felice	incontri	parlato	Ah! In piena fronte! Uno a zero!	incontri.js:60
-passante	stupito	incontri	parlato	…Ho la neve anche nei pensieri. Pari, va bene?	incontri.js:61
-passante	sornione	incontri	parlato	Ecco. Adesso siamo pari.	incontri.js:62
-passante	triste	incontri	parlato	…Hai ragione. Sto litigando con dei guanti a muffola.	incontri.js:63
-passante	sornione	incontri	parlato	I bastoni li raccolgo io.	incontri.js:63
-passante	felice	incontri	parlato	Però… ho fatto due giri. In aria. Due!	incontri.js:64
-passante	felice	incontri	parlato	Va bene, va bene. Succede. Buona neve. / Accettata. La prossima volta passa largo.	incontri.js:65
+committente	guida	imprese	parlato	Ma non ti fermi?	imprese.js:304
+passante	saluta	incontri	parlato	Ti ho visto scendere. Posso dirti una cosa? / Scusa, insegno sci. Ti posso dare un consiglio?	incontri.js:14
+passante	spiega	incontri	parlato	Inclini di {…} gradi. Con dieci in più gli sci girano da soli.	incontri.js:15
+passante	felice	incontri	parlato	Porta le ginocchia verso monte e tieni ferme le spalle. / Inclina e poi aspetta. Non spingere via la neve.	incontri.js:15
+passante	annuisce	incontri	parlato	Nessun problema. Buona discesa.	incontri.js:16
+passante	felice	incontri	parlato	Belle curve. Sci da tanto? / Ti guardavo da qui. Tieni bene la lamina.	incontri.js:18
+passante	stupito	incontri	parlato	Allora impari in fretta. Io ci ho messo anni.	incontri.js:19
+passante	felice	incontri	parlato	Si vede. Buona giornata.	incontri.js:19
+passante	preoccupato	incontri	parlato	Un’altra caduta? Forse le gambe sono stanche. / Ho visto la caduta. Tutto a posto?	incontri.js:21
+passante	felice	incontri	parlato	Meglio così. Qui sotto è ghiacciato, vai piano. / Bene. Se ti fermi un po’, poi scii meglio.	incontri.js:22
+passante	seccato	incontri	parlato	Ok. Chiedevo soltanto.	incontri.js:22
+passante	seccato	incontri	parlato	Andavi ai {…} all’ora. Qui c’è gente che impara.	incontri.js:24
+passante	spiega	incontri	parlato	Va bene. Quando superi passa largo, chi sta sotto non ti vede. / Grazie. Chi sta sotto ha la precedenza.	incontri.js:25
+passante	preoccupato	incontri	parlato	Scusa, sei di qui? Non trovo la strada per il rifugio. / Scusa, il rifugio da che parte è? Non capisco la cartina.	incontri.js:27
+passante	felice	incontri	parlato	Ah, da lì. La tenevo al contrario. Grazie.	incontri.js:28
+passante	felice	incontri	parlato	Tieni, il caffè te lo offro io.	incontri.js:28
+passante	spalle	incontri	parlato	Grazie lo stesso. Chiedo più giù.	incontri.js:28
+passante	triste	incontri	parlato	Ho preso una botta al ginocchio. Mi aiuti ad alzarmi? / Mi si è girato lo sci. Mi dai una mano?	incontri.js:30
+passante	felice	incontri	parlato	Grazie. Sono passati in dieci e non si è fermato nessuno.	incontri.js:31
+passante	saluta	incontri	parlato	Ce la faccio. Scendo piano.	incontri.js:31
+passante	arrabbiato	incontri	parlato	Bella roba. Va bene, aspetto qualcun altro.	incontri.js:32
+passante	spalle	incontri	parlato	Aspetto gli altri. Ti do fastidio? / Due minuti e riparto.	incontri.js:34
+passante	stupito	incontri	parlato	Hai ragione, da sopra non mi vedono.	incontri.js:35
+passante	felice	incontri	parlato	Mi metto a bordo. Grazie.	incontri.js:35
+passante	felice	incontri	parlato	Oh. Ne bevi una con me? Offro io. / Dovevo berne una sola. Mi fai compagnia?	incontri.js:37
+passante	felice	incontri	parlato	Salute. Poi però scendo con la cabinovia.	incontri.js:38
+passante	triste	incontri	parlato	No, no. Hai ragione, scendo con la cabinovia.	incontri.js:38
+passante	felice	incontri	tedesco	Servus. Schöner Tag heute, oder?	incontri.js:40
+passante	felice	incontri	tedesco	Ja. Heute ist wenig los. Schönen Tag noch.	incontri.js:41
+passante	felice	incontri	parlato	Sì, certo. Dicevo che è una bella giornata.	incontri.js:41
+passante	felice	incontri	parlato	La mattina presto è ancora meglio, non c’è nessuno.	incontri.js:41
+passante	sornione	incontri	parlato	Ti ho visto scendere. Facciamo a chi arriva prima in fondo? / Vai forte. Ti va una gara fino in fondo?	incontri.js:43
+passante	felice	incontri	parlato	Va bene, sarà per la prossima.	incontri.js:43
+passante	preoccupato	incontri	parlato	I carabinieri cercano qualcuno vestito come te.	incontri.js:44
+passante	preoccupato	incontri	parlato	Io non voglio problemi. Vai via, però.	incontri.js:44
+passante	serio	incontri	parlato	Sarà. Sono appena passati di qui.	incontri.js:44
+passante	felice	incontri	parlato	Ciao, ci rivediamo. Grazie ancora per prima. / Ehi, ti riconosco. Mi hai dato una mano.	incontri.js:47
+passante	felice	incontri	parlato	Ho una barretta in più, tienila tu.	incontri.js:47
+passante	arrabbiato	incontri	parlato	Ancora tu. Stavolta chiamo i carabinieri. / Mi hai lasciato a terra e te ne sei andato. / Di nuovo tu. È la seconda volta. / Mi sei venuto addosso, prima. Neanche una parola. / Ci siamo già visti. E non è andata bene.	incontri.js:48
+passante	arrabbiato	incontri	parlato	Adesso basta. Vieni qui.	incontri.js:61
+passante	seccato	incontri	parlato	Così impari. Ciao.	incontri.js:62
+passante	seccato	incontri	parlato	Ok, basta. Ma questa me la ricordo.	incontri.js:63
+passante	seccato	incontri	parlato	Ecco. Adesso siamo pari.	incontri.js:64
+passante	triste	incontri	parlato	…Hai ragione, stiamo esagerando.	incontri.js:65
+passante	raccoglie	incontri	parlato	Raccolgo i bastoni e vado.	incontri.js:65
+passante	felice	incontri	parlato	Va be’. Non è morto nessuno.	incontri.js:66
 maestro	guida	lezioni	parlato	Mettiti di profilo rispetto allo schermo. Correggo la posizione da cui parte tutto.	lezioni.js:4
 maestro	guida	lezioni	parlato	Scendi dritto. Piegati quando la pista si alza sotto di te, distenditi dopo la gobba.	lezioni.js:6
 maestro	guida	lezioni	parlato	Talloni larghi e punte vicine, come una fetta di pizza. Quando dico frena, allarga fino a fermarti.	lezioni.js:8
@@ -223,15 +398,15 @@ maestro	guida	inquadratura	parlato	Spostati a sinistra	main.js:245
 maestro	guida	inquadratura	parlato	Spostati a destra	main.js:245
 maestro	guida	inquadratura	parlato	Ti vedo a metà	main.js:245
 maestro	bilancio	voto	parlato	Posizione solida. Puoi passare alla pista. / Hai tenuto la posizione giusta per {secondi} secondi di fila. Il traguardo è venti. / Troppo breve per giudicare. Riprova una discesa intera. / Da migliorare per prima cosa: {difetto}. / Discesa pulita. Nessun difetto da correggere.	main.js:1
-toni	guida	palco	parlato	Tu, sì, tu! Passa da me. Ti spiego a cosa servono le lamine.	palco.js:44
+toni	guida	palco	parlato	Sono Toni, insegno qui. Se passi dalla Saxner, ti faccio vedere una cosa.	palco.js:44
 speaker	guida	palco	parlato	Via!	palco.js:93
 speaker	guida	palco	parlato	{…}. Fatta! / Ben fatto	palco.js:102
 speaker	deciso	partenza	parlato	3 / 2 / 1	palco.js:1
-passante	paura	GRIDA	fumetto	Aiuto! / Ha un fucile! / Scappate! / Oddio! / Via, via! / Sparano!	panico.js:11
-passante	paura	FILMA	fumetto	Ma stai vedendo?! / Lo sto filmando! / Non ci credo…	panico.js:11
-passante	paura	CHIAMA	fumetto	Pronto? Carabinieri? / Venite subito! / C’è uno che spara!	panico.js:11
-passante	paura	MALE	fumetto	Ahi! La gamba! / Mi ha preso! / Ahia… / Un medico!	panico.js:11
-passante	paura	RESA	fumetto	Non sparare! / Ti prego, no!	panico.js:11
+passante	paura	GRIDA	fumetto	Sparano! / Via, via! / State giù! / Andiamo via di qui! / È scoppiato qualcosa! / State lontani!	panico.js:13
+passante	paura	FILMA	fumetto	Lo sto riprendendo. / Guarda lì. Guarda.	panico.js:13
+passante	paura	RESA	fumetto	Non sparare. / Ok, ok. Sto giù. / Non ho fatto niente.	panico.js:13
+passante	paura	CHIAMA	fumetto	Carabinieri? Qui in pista sparano. / C’è qualcuno che spara. Sì, adesso. / È scoppiato qualcosa in pista. Venite. / Sì, un’esplosione. Ci sono persone vicino.	panico.js:14
+passante	paura	MALE	fumetto	La gamba. Non la muovo. / Mi ha preso la gamba. / Il braccio… chiamate qualcuno. / Mi ha preso il braccio. / Mi hanno sparato… / Aiuto. Chiamate i soccorsi. / Ahia, il ginocchio. / Aspetta, non riesco ad alzarmi. / La spalla. Fa male. / Non sento più niente…	panico.js:15
 passante	entusiasta	festa	fumetto	Che spettacolo! / Uooo! / Bellissimo!	panico.js:1
 maestro	guida	passi-leva	parlato	Curva a destra	passi-leva.js:11
 maestro	guida	passi-leva	parlato	E ora a sinistra	passi-leva.js:12
@@ -269,48 +444,48 @@ maestro	guida	grado	parlato	Nuovo grado: Parallelo	progressi.js:1
 maestro	guida	grado	parlato	Nuovo grado: Conduzione	progressi.js:1
 maestro	guida	grado	parlato	Nuovo grado: Spigolo vivo	progressi.js:1
 maestro	guida	grado	parlato	Nuovo grado: Maestro di Racines	progressi.js:1
-Ilse	invito	sfida	parlato	Fino in fondo! Ci stai? / Quegli sci corrono o li porti a spasso?	sfide-gente.js:6
-Ilse	rivincita	sfida	parlato	Tu! Mi devi una rivincita! / Ho cambiato la sciolina. Preparati.	sfide-gente.js:6
-Ilse	sfotto	sfida	parlato	Ancora tu? Porta le monete! / Ti lascio tre metri. Anzi, no.	sfide-gente.js:6
-Ilse	vince	sfida	parlato	Ti ho sentito russare, là dietro! / Prima! Come sempre!	sfide-gente.js:6
-Ilse	perde	sfida	parlato	Impossibile! Era il vento! / Domani mi alleno. Anzi, stasera.	sfide-gente.js:6
-Ilse	ignorato	sfida	parlato	Paura, eh?	sfide-gente.js:6
-Tobia	invito	sfida	parlato	Chi salta più lungo? / Io volo. Tu?	sfide-gente.js:9
-Tobia	rivincita	sfida	parlato	Rifacciamo! Ho le ali nuove! / Stavolta non atterro proprio.	sfide-gente.js:9
-Tobia	sfotto	sfida	parlato	Il canguro ero io, ricordi? / Vuoi un trampolino da bambini?	sfide-gente.js:9
-Tobia	vince	sfida	parlato	Ho visto il mare, da lassù! / Pista libera, si atterra!	sfide-gente.js:9
-Tobia	perde	sfida	parlato	Ma tu hai le molle! / Ho sbattuto contro una nuvola.	sfide-gente.js:9
-Tobia	ignorato	sfida	parlato	Peccato. Volo da solo!	sfide-gente.js:9
-Herta	invito	sfida	parlato	Seguimi, se le ginocchia reggono. / Ho settantadue anni. Stammi dietro.	sfide-gente.js:12
-Herta	rivincita	sfida	parlato	Ti è riuscita una volta. Vediamo. / Ora la riga la faccio stretta.	sfide-gente.js:12
-Herta	sfotto	sfida	parlato	Le curve, caro. Le curve. / Più morbido, stavolta.	sfide-gente.js:12
-Herta	vince	sfida	parlato	Troppi telefoni, poche curve. / Io scio dal cinquantanove.	sfide-gente.js:12
-Herta	perde	sfida	parlato	Bella riga. Quasi come la mia. / Complimenti. Non dirlo in giro.	sfide-gente.js:12
-Herta	ignorato	sfida	parlato	Buona passeggiata, allora.	sfide-gente.js:12
-Bruno	invito	sfida	parlato	Spalla a spalla! Chi resta in piedi? / Hai mangiato? Io sì.	sfide-gente.js:15
-Bruno	rivincita	sfida	parlato	Ho fatto colazione due volte. Vieni! / Il livido è guarito. Ancora!	sfide-gente.js:15
-Bruno	sfotto	sfida	parlato	Porta il materasso, stavolta! / Ti cerco nella neve, dopo.	sfide-gente.js:15
-Bruno	vince	sfida	parlato	Buona la neve, eh? / Sono un armadio. Un armadio veloce.	sfide-gente.js:15
-Bruno	perde	sfida	parlato	Oplà! Che spalla! / Chi ha spostato la montagna?	sfide-gente.js:15
-Bruno	ignorato	sfida	parlato	Va bene, vado a mangiare.	sfide-gente.js:15
-Mirta	invito	sfida	parlato	Hai freddo? Adesso sì! Neve! / Tre palle a testa. Io ho già le mie.	sfide-gente.js:18
-Mirta	rivincita	sfida	parlato	Ne ho una con il tuo nome! / Mi sono allenata sui pupazzi.	sfide-gente.js:18
-Mirta	sfotto	sfida	parlato	Ti cola ancora la neve dal collo? / Bersaglio! Ciao!	sfide-gente.js:18
-Mirta	vince	sfida	parlato	Tre su tre! Sembri un pandoro! / Ti sta bene il bianco!	sfide-gente.js:18
-Mirta	perde	sfida	parlato	Ho la neve anche nelle tasche! / Pfff! Basta, basta!	sfide-gente.js:18
-Mirta	ignorato	sfida	parlato	Allora te la tiro dopo!	sfide-gente.js:18
-Il Bianco	invito	sfida	parlato	Li hai battuti tutti. Tocca a me. / La montagna mi ha parlato di te.	sfide-gente.js:21
-Il Bianco	rivincita	sfida	parlato	Ancora. Come la neve. / Torno sempre. Come l’inverno.	sfide-gente.js:21
-Il Bianco	sfotto	sfida	parlato	Non era il momento. Forse ora. / Ascolta la neve, stavolta.	sfide-gente.js:21
-Il Bianco	vince	sfida	parlato	Silenzio. Era solo vento. / La neve lo sapeva già.	sfide-gente.js:21
-Il Bianco	perde	sfida	parlato	Allora esisti davvero. / Bene. Ora conosci la strada.	sfide-gente.js:21
-Il Bianco	ignorato	sfida	parlato	Aspetterò.	sfide-gente.js:21
-sfidante	invito	sfida	parlato	Con me? Volentieri! / Ci sto! Via!	sfide-gente.js:24
-sfidante	rivincita	sfida	parlato	Ancora tu! Stavolta vinco!	sfide-gente.js:24
-sfidante	sfotto	sfida	parlato	Di nuovo? Va bene!	sfide-gente.js:24
-sfidante	vince	sfida	parlato	Non male, per un turista! / Offri tu il tè!	sfide-gente.js:24
-sfidante	perde	sfida	parlato	Che gambe! Chapeau. / Mi arrendo!	sfide-gente.js:24
-sfidante	ignorato	sfida	parlato	Sarà per un’altra volta.	sfide-gente.js:24
+Ilse	invito	sfida	parlato	Ti va una gara? / Vai forte. Vediamo chi arriva prima?	sfide-gente.js:6
+Ilse	rivincita	sfida	parlato	L’altra volta hai vinto tu. Rifacciamo? / Ho rifatto le lamine. Mi dai la rivincita?	sfide-gente.js:6
+Ilse	sfotto	sfida	parlato	L’ultima l’ho vinta io. Ci riprovi? / Ci riprovi? Io sono pronta.	sfide-gente.js:6
+Ilse	vince	sfida	parlato	Bella gara. Perdi tempo sul piano. / Vinta io. Alla prossima.	sfide-gente.js:6
+Ilse	perde	sfida	parlato	Hai vinto tu. Io ho sbagliato una curva. / Oggi ne avevi di più. Ci rivediamo.	sfide-gente.js:6
+Ilse	ignorato	sfida	parlato	Ok, un’altra volta.	sfide-gente.js:6
+Tobia	invito	sfida	parlato	Ti va di provarci insieme? / Ti ho visto saltare. Facciamo una sfida?	sfide-gente.js:9
+Tobia	rivincita	sfida	parlato	L’altra volta hai vinto tu. Me la fai rifare? / Mi sono allenato. Rivincita?	sfide-gente.js:9
+Tobia	sfotto	sfida	parlato	L’ultima l’ho vinta io. Vuoi riprovare? / Un’altra? Stavolta magari ce la fai.	sfide-gente.js:9
+Tobia	vince	sfida	parlato	Questa mi è venuta bene. / Vinta io. Però eri lì.	sfide-gente.js:9
+Tobia	perde	sfida	parlato	Niente da dire, meglio tu. / Ok, stavolta è tua.	sfide-gente.js:9
+Tobia	ignorato	sfida	parlato	Va bene, vado io.	sfide-gente.js:9
+Herta	invito	sfida	parlato	Facciamo una discesa insieme? A chi va meglio. / Ho settantadue anni. Vediamo se mi stai dietro.	sfide-gente.js:12
+Herta	rivincita	sfida	parlato	L’altra volta è andata a te. Ne facciamo un’altra? / Rivincita? Oggi le gambe vanno.	sfide-gente.js:12
+Herta	sfotto	sfida	parlato	L’altra volta frenavi troppo. Riproviamo? / Riproviamo. Più morbide, le curve.	sfide-gente.js:12
+Herta	vince	sfida	parlato	Hai fretta di girare. Aspetta la curva. / Conosco ogni curva, qui. Aiuta.	sfide-gente.js:12
+Herta	perde	sfida	parlato	Hai sciato bene. Meglio di me, oggi. / Complimenti. È un pezzo che non perdevo.	sfide-gente.js:12
+Herta	ignorato	sfida	parlato	Va bene. Buona giornata.	sfide-gente.js:12
+Bruno	invito	sfida	parlato	Oh, ti va una sfida? / Una sfida, io e te. Ci stai?	sfide-gente.js:15
+Bruno	rivincita	sfida	parlato	Me la devi, la rivincita. / L’altra volta mi hai fregato. Rifacciamo.	sfide-gente.js:15
+Bruno	sfotto	sfida	parlato	L’ultima volta ti è andata male. Riprovi? / Ancora? Guarda che non ti faccio sconti.	sfide-gente.js:15
+Bruno	vince	sfida	parlato	Vinto io. Tutto a posto? / Vinto io. La prossima la fai tu.	sfide-gente.js:15
+Bruno	perde	sfida	parlato	Però. Non me l’aspettavo. / Va bene, stavolta hai vinto tu.	sfide-gente.js:15
+Bruno	ignorato	sfida	parlato	Va bene. Io vado a mangiare.	sfide-gente.js:15
+Mirta	invito	sfida	parlato	Ti va una sfida? Niente di serio. / Hai due minuti? Facciamo una sfida.	sfide-gente.js:18
+Mirta	rivincita	sfida	parlato	L’altra volta hai vinto tu. Rivincita? / Rifacciamo? Stavolta sono pronta.	sfide-gente.js:18
+Mirta	sfotto	sfida	parlato	L’ultima l’ho vinta io. Un’altra? / Riproviamo? Magari oggi ti va meglio.	sfide-gente.js:18
+Mirta	vince	sfida	parlato	Vinta. Dai, la prossima la fai tu. / Questa è mia. Ci vediamo giù.	sfide-gente.js:18
+Mirta	perde	sfida	parlato	Ok, ok, basta. Hai vinto. / Uffa. Va bene, è tua.	sfide-gente.js:18
+Mirta	ignorato	sfida	parlato	Va bene, sarà per dopo.	sfide-gente.js:18
+Zeno	invito	sfida	parlato	Gli altri li hai battuti tutti. Vuoi provare con me? / Mi hanno parlato di te. Vediamo se è vero.	sfide-gente.js:21
+Zeno	rivincita	sfida	parlato	Rifacciamola. Voglio capire dove ho perso. / Mi devi una rivincita.	sfide-gente.js:21
+Zeno	sfotto	sfida	parlato	L’altra volta ti mancava poco. Riprovi? / Riproviamo. Lascia correre di più gli sci.	sfide-gente.js:21
+Zeno	vince	sfida	parlato	Buona gara. Ti manca poco. / Freni prima di curvare. È lì che perdi.	sfide-gente.js:21
+Zeno	perde	sfida	parlato	Meglio di me. Non succede spesso. / Complimenti. Te la sei meritata.	sfide-gente.js:21
+Zeno	ignorato	sfida	parlato	Quando vuoi. Sono sempre qui.	sfide-gente.js:21
+sfidante	invito	sfida	parlato	Con me? Va bene, dai. / Va bene. Quando vuoi.	sfide-gente.js:24
+sfidante	rivincita	sfida	parlato	L’altra volta hai vinto tu. Rifacciamo.	sfide-gente.js:24
+sfidante	sfotto	sfida	parlato	Ancora? Va bene.	sfide-gente.js:24
+sfidante	vince	sfida	parlato	Vinto io. Però vai forte. / Mi devi un tè.	sfide-gente.js:24
+sfidante	perde	sfida	parlato	Hai vinto tu. Bella discesa. / Troppo forte per me.	sfide-gente.js:24
+sfidante	ignorato	sfida	parlato	Va bene, un’altra volta.	sfide-gente.js:24
 maestro	preoccupato	caduta	parlato	Un bicchiere di troppo	sopravvivi.js:18
 maestro	preoccupato	sopravvivi	parlato	Lo zaino è vuoto	sopravvivi.js:40
 maestro	preoccupato	sopravvivi	parlato	Sei stanco. Una mano alla schiena: mangia qualcosa / Sei stanco. Segui la freccia: c’è un rifugio	sopravvivi.js:98
@@ -319,7 +494,7 @@ maestro	preoccupato	sopravvivi	parlato	Toh, una caramella in tasca! Ancora due m
 maestro	urgenza	distanza	parlato	cerca un rifugio / il rifugio è a {metri} metri / il rifugio è a {km} chilometri	sopravvivi.js:1
 committente	annuisce	storia	parlato	Riprendiamo da dove eravamo?	storia.js:73
 committente	spalle	storia	parlato	Quando vuoi. Sono qui.	storia.js:73
-maestro	guida	stranezze	parlato	Grazie! La prossima volta tengo gli occhi aperti!	stranezze.js:59
+maestro	guida	stranezze	parlato	Grazie. Da solo non ne uscivo più.	stranezze.js:59
 maestro	guida	stranezze	parlato	Aaaah! / Ancora?	stranezze.js:61
 maestro	guida	tavola-corpo	parlato	Mettiti di fianco, con una spalla verso il telefono e i piedi larghi	tavola-corpo.js:82
 maestro	guida	tavola-corpo	parlato	Ti vedo. Stai dritto, piedi larghi, e guarda lo schermo	tavola-corpo.js:83
@@ -329,217 +504,217 @@ maestro	guida	tavola-corpo	parlato	Piega di più le ginocchia	tavola-corpo.js:91
 maestro	guida	tavola-corpo	parlato	Risali un poco	tavola-corpo.js:91
 maestro	preoccupato	caduta	parlato	Contro-lamina!	tavola.js:14
 speaker	premio	missione	parlato	La lama. Fatta!	trama.js:10
-toni	sornione	trama	parlato	Fermo lì. Tu scii o sposti la neve?	trama.js:12
-toni	felice	trama	parlato	Certo. E io sono una ballerina.	trama.js:14
-toni	sornione	trama	parlato	Onesto. È già un inizio.	trama.js:15
-toni	petto	trama	parlato	Toni. Cinquant’anni di lamine. Le ginocchia, ottanta.	trama.js:16
-toni	spiega	trama	parlato	La curva la fa lo spigolo. Tu devi solo non disturbare.	trama.js:17
-toni	spalle	trama	parlato	Io sono qui. La neve, fino ad aprile.	trama.js:18
-toni	missione	lezione	parlato	Di più! Ginocchia dentro la curva!	trama.js:21
-toni	richiamo	radio	parlato	Passa fra i pali. E inclina, non girare le spalle!	trama.js:21
-toni	missione	lezione	parlato	Senti il binario? Se senti grattare, è formaggio.	trama.js:22
-toni	richiamo	radio	parlato	Adesso più stretto. Aspetta che lo sci ti porti.	trama.js:22
-toni	felice	trama	parlato	Due binari puliti. Mi è entrato qualcosa nell’occhio.	trama.js:24
-toni	sornione	trama	parlato	Metà lama e metà rastrello. Ma la metà buona è buona.	trama.js:25
+toni	sornione	trama	parlato	Aspetta un attimo. Ti ho visto scendere.	trama.js:12
+toni	felice	trama	parlato	Scendi, sì. Ma gli sci li giri a forza.	trama.js:14
+toni	sornione	trama	parlato	Male no. Però gli sci li giri a forza.	trama.js:15
+toni	petto	trama	parlato	Mi chiamo Toni. Ho insegnato qui per cinquant’anni.	trama.js:16
+toni	spiega	trama	parlato	La curva la fa la lamina. Se la tieni in presa, gira da sola.	trama.js:17
+toni	spalle	trama	parlato	Come vuoi. La mattina mi trovi qui.	trama.js:18
+toni	missione	lezione	parlato	Ancora poco spigolo. Ginocchia dentro la curva.	trama.js:21
+toni	richiamo	radio	parlato	Passa fra i pali. Inclina le gambe, le spalle stanno ferme.	trama.js:21
+toni	missione	lezione	parlato	Se la senti grattare, sta scivolando. Più caviglia.	trama.js:22
+toni	richiamo	radio	parlato	Adesso sono più stretti. Appoggiati e aspetta che lo sci giri.	trama.js:22
+toni	felice	trama	parlato	Guarda la traccia. Due righe pulite. Così si fa.	trama.js:24
+toni	sornione	trama	parlato	Metà curve tenute, metà sbandate. Per oggi va bene.	trama.js:25
 toni	indica	trama	parlato	Una volta qui si correva la Discesa del Giovo.	trama.js:26
-toni	spiega	trama	parlato	Tutta la valle, dal Blosegg alle case. Senza pubblico pagante.	trama.js:26
-toni	seccato	trama	parlato	Ora la vuole Volpe, il campione. Per il suo club privato.	trama.js:27
-toni	dito	trama	parlato	Serve qualcuno che lo batta. Non guardare dietro, parlo con te.	trama.js:27
+toni	spiega	trama	parlato	Dal Blosegg alle case. Ci veniva tutta la valle.	trama.js:26
+toni	seccato	trama	parlato	Adesso Volpe la vuole chiudere. Ci fa un club privato.	trama.js:27
+toni	dito	trama	parlato	Ha detto che se qualcuno lo batte, lascia perdere. Pensaci.	trama.js:27
 speaker	premio	missione	parlato	Senza rovesciare. Fatta!	trama.js:31
-greta	sornione	trama	parlato	Sei tu la nuova vittima di Toni? Complimenti.	trama.js:33
-greta	indica	trama	parlato	Greta. Il mio baracchino è una slitta con una pentola.	trama.js:33
-greta	spiega	trama	parlato	Toni ha la schiena bloccata. Gli serve il brodo. Tutto.	trama.js:34
-greta	sornione	trama	parlato	Il thermos non ha il tappo. L’ha perso lui, nell’89.	trama.js:34
-greta	fianchi	trama	parlato	Il brodo aspetta. Le schiene meno.	trama.js:35
-greta	richiamo	radio	parlato	Curve larghe e tonde! Il brodo non ama gli strappi.	trama.js:38
-greta	richiamo	radio	parlato	Qui è più ripido. Entra piano, esci piano.	trama.js:39
-toni	felice	trama	parlato	Brodo! L’unica medicina che non discute.	trama.js:41
-toni	sornione	trama	parlato	Ne manca. Lo avete annaffiato, il larice?	trama.js:41
-toni	felice	trama	parlato	Non ne manca una goccia. Hai le ginocchia di velluto.	trama.js:42
-greta	sornione	trama	parlato	Se le tenesse lui così, non vivrei di brodo.	trama.js:43
-toni	indica	trama	parlato	Greta non scia. Ha paura. Vero, Greta?	trama.js:43
-greta	serio	trama	parlato	…Vero.	trama.js:43
+greta	sornione	trama	parlato	Sei tu che scii con Toni? Mi ha parlato di te.	trama.js:33
+greta	indica	trama	parlato	Io sono Greta. Il baracchino della zuppa è mio.	trama.js:33
+greta	spiega	trama	parlato	Toni è bloccato con la schiena, giù in fondo. Gli porti il brodo?	trama.js:34
+greta	sornione	trama	parlato	Il thermos chiude male. Se vai a strappi, si rovescia.	trama.js:34
+greta	fianchi	trama	parlato	Va bene. Se poi scendi di là, passa da me.	trama.js:35
+greta	richiamo	radio	parlato	Curve larghe e tonde. Se freni di colpo, esce tutto.	trama.js:38
+greta	richiamo	radio	parlato	Qui è più ripido. Comincia la curva presto e piano.	trama.js:39
+toni	felice	trama	parlato	Grazie. È da stamattina che non riesco a piegarmi.	trama.js:41
+toni	sornione	trama	parlato	Ne manca un bel po’. Hai frenato di colpo, vero?	trama.js:41
+toni	felice	trama	parlato	È ancora pieno. Allora le curve le stai imparando.	trama.js:42
+greta	sornione	trama	parlato	A lui l’ho detto di stare fermo una settimana. Non ascolta.	trama.js:43
+toni	indica	trama	parlato	Greta invece non scia. In tanti anni non l’ho mai vista.	trama.js:43
+greta	serio	trama	parlato	…No. Non fa per me.	trama.js:43
 speaker	premio	missione	parlato	Il ragioniere. Fatta!	trama.js:47
-fumagalli	preoccupato	trama	parlato	Scusi! Questa è la pista del bar?	trama.js:49
-fumagalli	stupito	trama	parlato	In cima a cosa? Io sono in cima!	trama.js:50
-fumagalli	triste	trama	parlato	Lo sapevo. Il bar aveva un tetto.	trama.js:50
-fumagalli	petto	trama	parlato	Ragionier Fumagalli. Seconda ora di sci. Della vita.	trama.js:51
-fumagalli	preoccupato	trama	parlato	Mi accompagna giù? Io la seguo. Se non corre.	trama.js:51
-fumagalli	freddo	trama	parlato	Non mi muovo. Ne sono capace benissimo.	trama.js:52
-fumagalli	richiamo	radio	parlato	Eccomi! Credo. Lei tenga questa velocità!	trama.js:55
-fumagalli	richiamo	radio	parlato	Sto curvando! Lo dica a mia moglie!	trama.js:56
-fumagalli	richiamo	radio	parlato	Ma lei frena senza cadere? È legale?	trama.js:56
-fumagalli	felice	trama	parlato	Vivo! E ho lo scontrino.	trama.js:58
-fumagalli	seccato	trama	parlato	Sa chi mi ha mandato lassù? Uno tutto bianco, tutto dorato.	trama.js:58
-fumagalli	arrabbiato	trama	parlato	«Questa pista è per soci.» Io sono socio della bocciofila!	trama.js:59
-fumagalli	sornione	trama	parlato	Se le serve un ragioniere, io so contare. Anche i torti.	trama.js:59
+fumagalli	preoccupato	trama	parlato	Scusi, per scendere in paese è questa?	trama.js:49
+fumagalli	stupito	trama	parlato	Una nera? Mi avevano detto che era facile.	trama.js:50
+fumagalli	triste	trama	parlato	Sembra ripida. Io ho fatto due lezioni.	trama.js:50
+fumagalli	petto	trama	parlato	Fumagalli, piacere. Sono qui in ferie, il gruppo è andato avanti.	trama.js:51
+fumagalli	preoccupato	trama	parlato	Mi accompagna giù? Le vado dietro, basta che vada piano.	trama.js:51
+fumagalli	freddo	trama	parlato	Capisco. Aspetto qui, magari tornano su.	trama.js:52
+fumagalli	richiamo	radio	parlato	Ci sono. A questa velocità le sto dietro.	trama.js:55
+fumagalli	richiamo	radio	parlato	Così va bene. Faccio le curve dove le fa lei.	trama.js:56
+fumagalli	richiamo	radio	parlato	Chiudo la curva e rallento da solo. Funziona.	trama.js:56
+fumagalli	felice	trama	parlato	Siamo giù. Grazie, da solo non ci arrivavo.	trama.js:58
+fumagalli	seccato	trama	parlato	Lassù mi ci ha mandato uno vestito di bianco. Un certo Volpe.	trama.js:58
+fumagalli	arrabbiato	trama	parlato	Ha detto che la pista facile è riservata ai soci. Ma è vero?	trama.js:59
+fumagalli	sornione	trama	parlato	Di mestiere leggo contratti. Se vi serve una mano, ci sono.	trama.js:59
 speaker	premio	missione	parlato	Brunhilde. Fatta!	trama.js:63
-sepp	annuisce	trama	tedesco	Grüß Gott. Du bist der, der alles umfährt?	trama.js:65
-sepp	felice	trama	parlato	Luis. Guido Brunhilde. Undici tonnellate, gran carattere.	trama.js:65
-sepp	sornione	trama	parlato	Stanotte la valle è buia e i fari sono rotti. Rotti bene.	trama.js:66
-sepp	indica	trama	parlato	Tu scendi con la lampada e segui le torce. Io vengo dopo.	trama.js:66
-sepp	conserte	trama	tedesco	Gut. Brunhilde schläft gern.	trama.js:67
-sepp	richiamo	radio	parlato	Non guardare gli sci. Loro sanno dove sono.	trama.js:70
-sepp	richiamo	radio	parlato	Bravo. Augen vor. Occhi avanti.	trama.js:70
-sepp	richiamo	radio	parlato	Adesso il bosco. Una torcia, e già cerchi la prossima.	trama.js:71
-volpe	sornione	trama	parlato	Che romantico. Un trattore e una candela.	trama.js:73
-sepp	seccato	trama	parlato	Gatto. Delle nevi.	trama.js:73
-volpe	sornione	trama	parlato	Da lunedì qui c’è un cancello. Soci, spumante, silenzio.	trama.js:74
-volpe	felice	trama	parlato	Di tutti. Che parola umida.	trama.js:75
-volpe	felice	trama	parlato	Tu? Ho sciolina più vecchia di te.	trama.js:75
-volpe	sornione	trama	parlato	Portami la sfida per iscritto. Alla mia festa. Se entri.	trama.js:76
+sepp	annuisce	trama	tedesco	Grüß Gott. Du fährst mit Toni, oder?	trama.js:65
+sepp	felice	trama	parlato	Luis. Guido il gatto delle nevi. Lei si chiama Brunhilde.	trama.js:65
+sepp	sornione	trama	parlato	Stasera ho un faro rotto e la pista bassa non la vedo.	trama.js:66
+sepp	indica	trama	parlato	Scendi tu con la lampada, da una torcia all’altra. Io ti seguo.	trama.js:66
+sepp	conserte	trama	tedesco	Gut. Dann warte ich auf das Ersatzteil.	trama.js:67
+sepp	richiamo	radio	parlato	Non guardare le punte. Guarda la torcia dopo.	trama.js:70
+sepp	richiamo	radio	parlato	Gut so. Augen nach vorn, occhi avanti.	trama.js:70
+sepp	richiamo	radio	parlato	Adesso il bosco. Passi una torcia e cerchi già la prossima.	trama.js:71
+volpe	sornione	trama	parlato	Di notte, senza un faro. La pista la tenete così?	trama.js:73
+sepp	seccato	trama	parlato	La tengo da trent’anni. Tu chi saresti?	trama.js:73
+volpe	sornione	trama	parlato	Volpe. Da lunedì qui c’è un cancello, passano solo i soci.	trama.js:74
+volpe	felice	trama	parlato	Era di tutti. Io ho una concessione firmata.	trama.js:75
+volpe	felice	trama	parlato	Tu? Io correvo in Coppa. Tu quando hai cominciato, ieri?	trama.js:75
+volpe	sornione	trama	parlato	Allora mettila per iscritto. Domani sono alla festa, giù al prato.	trama.js:76
 speaker	premio	missione	parlato	La festa. Fatta!	trama.js:81
-fumagalli	felice	trama	parlato	Ho scritto la sfida. In bella copia, tre copie.	trama.js:83
-fumagalli	preoccupato	trama	parlato	Volpe è in fondo alla pista. In mezzo ci sono tutti gli altri.	trama.js:83
-fumagalli	preoccupato	trama	parlato	Ballano. Non guardano. Alcuni non stanno in piedi già da soli.	trama.js:84
-fumagalli	annuisce	trama	parlato	Intanto controllo le virgole.	trama.js:84
-fumagalli	richiamo	radio	parlato	Curve corte! E chieda permesso!	trama.js:87
-volpe	sornione	trama	parlato	Sei entrato. E sai di birra. Rudi, leggi.	trama.js:89
-rudi	stupito	trama	parlato	«Il sottoscritto sfida…» Ci sono tre timbri.	trama.js:89
-volpe	serio	trama	parlato	Una gara. La Discesa intera. Se vinco io, cancello.	trama.js:90
-volpe	felice	trama	parlato	Se vinci tu… no, scusa. Mi viene da ridere.	trama.js:90
+fumagalli	felice	trama	parlato	La sfida l’ho scritta. Se perde, rinuncia alla concessione.	trama.js:83
+fumagalli	preoccupato	trama	parlato	Volpe è in fondo al prato, con la sua gente.	trama.js:83
+fumagalli	preoccupato	trama	parlato	In mezzo ballano e non guardano. Bisogna passarci piano.	trama.js:84
+fumagalli	annuisce	trama	parlato	Va bene. Intanto la rileggo.	trama.js:84
+fumagalli	richiamo	radio	parlato	Curve corte, e occhio a chi balla.	trama.js:87
+volpe	sornione	trama	parlato	Alla fine ci sei. Rudi, leggi un po’ che cosa vogliono.	trama.js:89
+rudi	stupito	trama	parlato	Una gara. Se perdi, rinunci alla concessione.	trama.js:89
+volpe	serio	trama	parlato	La Discesa intera, uno contro uno. Se vinco io, il cancello resta.	trama.js:90
+volpe	felice	trama	parlato	Se vinci tu, firmo. Tanto non succede.	trama.js:90
 speaker	premio	missione	parlato	L’ombra. Fatta!	trama.js:94
-cardamone	annuisce	trama	parlato	Maresciallo Cardamone. Lei non mi ha visto.	trama.js:96
-cardamone	seccato	trama	parlato	È mimetica. In caserma funziona.	trama.js:97
-cardamone	sornione	trama	parlato	Ecco. Lei ha un futuro.	trama.js:97
-cardamone	indica	trama	parlato	Rudi, il meccanico di Volpe, esce ogni giorno a quest’ora.	trama.js:98
-cardamone	spiega	trama	parlato	Lo segua. Se si volta, lei è un albero.	trama.js:98
-cardamone	conserte	trama	parlato	Resto qui. Mimetizzato.	trama.js:99
-cardamone	richiamo	radio	parlato	Quando rallenta, freni anche lei. Di traverso!	trama.js:102
-cardamone	richiamo	radio	parlato	Ottimo albero. Continui.	trama.js:103
-cardamone	accusa	trama	parlato	Allora? Con chi si è visto?	trama.js:105
-cardamone	stupito	trama	parlato	Un berretto viola… e una telecamera. Interessante.	trama.js:105
-cardamone	sornione	trama	parlato	In paese ce n’è uno solo. O due. Uno è in lavatrice.	trama.js:106
-cardamone	dito	trama	parlato	Non lo dica a nessuno. Io lo dico solo al bar.	trama.js:106
+cardamone	annuisce	trama	parlato	Maresciallo Cardamone. Ha due minuti?	trama.js:96
+cardamone	seccato	trama	parlato	Lei niente. È Volpe che mi interessa.	trama.js:97
+cardamone	sornione	trama	parlato	Riguarda Volpe. Resti fra noi.	trama.js:97
+cardamone	indica	trama	parlato	Rudi, il suo meccanico, ogni giorno a quest’ora vede qualcuno.	trama.js:98
+cardamone	spiega	trama	parlato	Lo segua da lontano. Se si volta, stia fermo dov’è.	trama.js:98
+cardamone	conserte	trama	parlato	Peccato. Io in divisa non posso, mi conosce.	trama.js:99
+cardamone	richiamo	radio	parlato	Quando rallenta lui, freni anche lei. Sci di traverso.	trama.js:102
+cardamone	richiamo	radio	parlato	Bene così. Tenga la distanza.	trama.js:103
+cardamone	accusa	trama	parlato	Allora, con chi si è visto?	trama.js:105
+cardamone	stupito	trama	parlato	Berretto viola e telecamera. Allora è Milo.	trama.js:105
+cardamone	sornione	trama	parlato	Milo è sempre in giro con Toni. Che cosa vende a Volpe?	trama.js:106
+cardamone	dito	trama	parlato	Per ora non dica niente a Toni. Voglio esserne sicuro.	trama.js:106
 speaker	premio	missione	parlato	Il testimone. Fatta!	trama.js:110
-greta	seccato	trama	parlato	Volpe giura che nel bosco non vive nessuno.	trama.js:112
-greta	sornione	trama	parlato	Il nessuno ha quattro zampe e mi ruba le croste di pane.	trama.js:112
-greta	dito	trama	parlato	Con una foto, il cancello non lo può mettere. È la legge.	trama.js:113
-greta	calma	trama	parlato	Avvicinati piano. Fermati. Respira dopo.	trama.js:113
-greta	sornione	trama	parlato	Lui torna. Il pane lo metto io.	trama.js:114
-greta	richiamo	radio	parlato	È al bordo del bosco, più giù. Arriva lento.	trama.js:117
-greta	felice	trama	parlato	Guarda che muso. Sembra Toni quando paga.	trama.js:119
-greta	serio	trama	parlato	Hai frenato bene. Pulito, come…	trama.js:119
-greta	stupito	trama	parlato	Io cucino. Chi te l’ha detto?	trama.js:120
-greta	serio	trama	parlato	Come nessuno. Ho la zuppa sul fuoco.	trama.js:120
-greta	serio	trama	parlato	Vai. E non dire a Toni che me ne intendo.	trama.js:121
+greta	seccato	trama	parlato	Volpe ha scritto che in quel bosco non ci sono animali.	trama.js:112
+greta	sornione	trama	parlato	Io un camoscio lo vedo tutte le mattine.	trama.js:112
+greta	dito	trama	parlato	Con una foto il Comune deve ricontrollare la concessione.	trama.js:113
+greta	calma	trama	parlato	Avvicinati piano e fermati prima. Se freni forte, scappa.	trama.js:113
+greta	sornione	trama	parlato	Va bene. Di solito ripassa.	trama.js:114
+greta	richiamo	radio	parlato	È al bordo del bosco, più giù. Rallenta molto prima.	trama.js:117
+greta	felice	trama	parlato	Si vede benissimo. Questa la porto in Comune.	trama.js:119
+greta	serio	trama	parlato	Hai frenato bene. Peso sullo sci a valle, come si deve.	trama.js:119
+greta	stupito	trama	parlato	No. Da ragazza, forse. Lascia stare.	trama.js:120
+greta	serio	trama	parlato	A stare qui tutto il giorno si impara a guardare.	trama.js:120
+greta	serio	trama	parlato	Non dirlo a Toni, per favore.	trama.js:121
 speaker	premio	missione	parlato	La barella. Fatta!	trama.js:125
-cardamone	preoccupato	trama	parlato	Venga subito. È Toni. È caduto provando la Discesa.	trama.js:127
-cardamone	seccato	trama	parlato	Il soccorso è fermo al Passo Giovo, c’è un pullman di traverso.	trama.js:127
-cardamone	serio	trama	parlato	La slitta c’è. Le gambe buone le ha lei.	trama.js:128
-cardamone	testa	trama	parlato	Gli tengo compagnia. Ma lui racconta.	trama.js:128
-toni	triste	trama	parlato	Non guardarmi così. È il ginocchio nuovo. Quello vecchio sta bene.	trama.js:131
-toni	serio	trama	parlato	La slitta ti segue in ritardo. Tu curva prima, e largo.	trama.js:131
-committente	missione	lamenti	parlato	Ahi! Quella era una curva o una lite? / Largo! Sono fragile, non congelato! / Dolce! Ho il brodo nello stomaco!	trama.js:132
-toni	richiamo	radio	parlato	Così. Senti il peso dietro? Non litigarci.	trama.js:132
-committente	missione	lamenti	parlato	Ahi! Più tonda! / Largo, ho detto LARGO! / Le buche contale tu, io le sento!	trama.js:133
-toni	richiamo	radio	parlato	Ho visto gente scendere peggio. Senza slitta.	trama.js:133
-toni	triste	trama	parlato	Bel viaggio. La Discesa però adesso è tua.	trama.js:135
-toni	serio	trama	parlato	Ho un quaderno. Ogni gobba, ogni curva, dal 1974.	trama.js:135
-greta	preoccupato	trama	parlato	Lascia stare il quaderno. Ti fa male.	trama.js:136
-toni	triste	trama	parlato	Nell’89 una ragazza volava. Cadde a due curve dalla fine.	trama.js:136
-toni	triste	trama	parlato	Mi fermai. Il pettorale 7 non disse mai il suo nome.	trama.js:136
-greta	triste	trama	parlato	…La zuppa.	trama.js:136
-speaker	premio	missione	parlato	La fonduta. Fatta!	trama.js:140
-sepp	sornione	trama	parlato	Gli sci di Volpe sono là sotto. Con la guardia.	trama.js:142
-sepp	sornione	trama	parlato	Questa è fonduta. Sembra sciolina. Non è sciolina.	trama.js:142
-sepp	calma	trama	parlato	Quando Rudi guarda, tu sei neve. Quando non guarda, spalmi.	trama.js:143
-sepp	spalle	trama	tedesco	Schade. Die Fondue wird kalt.	trama.js:143
-sepp	richiamo	radio	parlato	Piano. E quando si gratta la testa, freni.	trama.js:146
-sepp	felice	trama	parlato	Profumano di festa. Contento?	trama.js:148
-sepp	serio	trama	parlato	Però con la fonduta, a cento all’ora… si può fare male.	trama.js:148
-sepp	felice	trama	parlato	Gut. Vincere si vince con le gambe. Il resto lo mangio io.	trama.js:150
-sepp	serio	trama	tedesco	Deine Wahl. Dein Schlaf.	trama.js:151
-speaker	premio	missione	parlato	Facciamo il video. Fatta!	trama.js:156
-milo	felice	trama	parlato	Eccoti! Milo. Filmo tutto, monto niente.	trama.js:158
-milo	felice	trama	parlato	Un video su di te, prima della gara. Salti, trick, gloria.	trama.js:158
-milo	sornione	trama	parlato	Sessanta punti in tre minuti. Io il doppio, ma non si vanta.	trama.js:159
-milo	sornione	trama	parlato	Tranquillo. La batteria è al tre per cento da ieri.	trama.js:159
-milo	richiamo	radio	parlato	Cerca un trampolino! In aria lancia un trick!	trama.js:162
-milo	felice	trama	parlato	Bello! Milioni di visualizzazioni. Forse dodici.	trama.js:164
-milo	sornione	trama	parlato	Senti… Toni tiene ancora quel quaderno nella giacca rossa?	trama.js:164
-milo	stupito	trama	parlato	Così. Per il video. Per… l’inquadratura.	trama.js:165
-milo	sornione	trama	parlato	Ah. Tasca destra? No, così, curiosità.	trama.js:165
-milo	preoccupato	trama	parlato	Devo scappare. Letteralmente.	trama.js:166
+cardamone	preoccupato	trama	parlato	Venga, è Toni. È caduto provando la Discesa.	trama.js:127
+cardamone	seccato	trama	parlato	Il soccorso è bloccato al passo, c’è un pullman di traverso.	trama.js:127
+cardamone	serio	trama	parlato	La slitta l’abbiamo. Serve qualcuno che la porti giù bene.	trama.js:128
+cardamone	testa	trama	parlato	Capisco. Resto io con lui finché arrivano.	trama.js:128
+toni	triste	trama	parlato	È il ginocchio. Lo so, alla mia età potevo farne a meno.	trama.js:131
+toni	serio	trama	parlato	La slitta ti arriva dietro in ritardo. Comincia prima, e largo.	trama.js:131
+committente	missione	lamenti	parlato	Ahi. Più tonda, che prendo il colpo. / Piano. Troppo stretta. / Rallenta un po’, mi fa male.	trama.js:132
+toni	richiamo	radio	parlato	Così va bene. Senti il peso dietro e lascialo girare.	trama.js:132
+committente	missione	lamenti	parlato	Ahi. Più tonda. / Più larga, per favore. / Le buche le sento tutte. Girale intorno.	trama.js:133
+toni	richiamo	radio	parlato	Stai andando bene. Tieni questa velocità.	trama.js:133
+toni	triste	trama	parlato	Grazie. Io la gara non la faccio più. Devi correre tu.	trama.js:135
+toni	serio	trama	parlato	Ho un quaderno con tutta la Discesa, curva per curva.	trama.js:135
+greta	preoccupato	trama	parlato	Adesso pensa al ginocchio, Toni.	trama.js:136
+toni	triste	trama	parlato	Nell’89 una ragazza stava vincendo. Cadde a due curve dalla fine.	trama.js:136
+toni	triste	trama	parlato	Mi fermai ad aiutarla. Pettorale 7. Il nome non l’ho mai saputo.	trama.js:136
+greta	triste	trama	parlato	…Devo tornare al baracchino.	trama.js:136
+speaker	premio	missione	parlato	La sciolina. Fatta!	trama.js:140
+sepp	sornione	trama	parlato	Gli sci da gara di Volpe sono là sotto. Li guarda Rudi.	trama.js:142
+sepp	sornione	trama	parlato	Questa è sciolina da fondo. Tiene in salita, in discesa frena.	trama.js:142
+sepp	calma	trama	parlato	Se Rudi si gira, ti fermi. Quando non guarda, vai avanti.	trama.js:143
+sepp	spalle	trama	tedesco	Schon gut. Vielleicht besser so.	trama.js:143
+sepp	richiamo	radio	parlato	Piano. Appena si gira, sci di traverso e fermo.	trama.js:146
+sepp	felice	trama	parlato	Fatto. Con quella sotto non va più da nessuna parte.	trama.js:148
+sepp	serio	trama	parlato	Però a cento all’ora, se uno sci si pianta, si fa male.	trama.js:148
+sepp	felice	trama	parlato	Gut. Meglio. Se si vince, si vince sciando.	trama.js:150
+sepp	serio	trama	tedesco	Wie du willst. Aber wenn er stürzt, ist es deine Sache.	trama.js:151
+speaker	premio	missione	parlato	Il video. Fatta!	trama.js:156
+milo	felice	trama	parlato	Ciao, sono Milo. Faccio video per la scuola sci.	trama.js:158
+milo	felice	trama	parlato	Ne vorrei uno su di te prima della gara. Un po’ di salti.	trama.js:158
+milo	sornione	trama	parlato	Hai tre minuti. Atterra pulito, se no non lo posso usare.	trama.js:159
+milo	sornione	trama	parlato	Nessun problema. Sono qui fino a stasera.	trama.js:159
+milo	richiamo	radio	parlato	Prendi un trampolino, e in aria fai qualcosa.	trama.js:162
+milo	felice	trama	parlato	Buona, questa viene bene.	trama.js:164
+milo	sornione	trama	parlato	Senti, Toni ce l’ha ancora quel quaderno? Lo tiene nella giacca?	trama.js:164
+milo	stupito	trama	parlato	Niente, era per… per il video. Due pagine da riprendere.	trama.js:165
+milo	sornione	trama	parlato	Ah, ok. Così, per sapere.	trama.js:165
+milo	preoccupato	trama	parlato	Devo andare. Ci vediamo.	trama.js:166
 speaker	premio	missione	parlato	Il quaderno. Fatta!	trama.js:170
-toni	arrabbiato	trama	parlato	Il quaderno. Non c’è più. Berretto viola, è sceso di qui!	trama.js:172
-toni	triste	trama	parlato	Milo. Gli ho insegnato io a stare in piedi, a quel… regista.	trama.js:172
-toni	arrabbiato	trama	parlato	Mettiti a uovo e vai! Io con le stampelle faccio il tifo.	trama.js:173
-toni	triste	trama	parlato	Va bene. Tanto ha la telecamera pesante.	trama.js:173
-toni	richiamo	radio	parlato	Giù! A uovo! Mani davanti!	trama.js:176
-toni	richiamo	radio	parlato	Chiudi gli angoli: la strada corta è dentro!	trama.js:176
-milo	triste	trama	parlato	Va bene! Va bene. L’ho venduto a Volpe. Cioè, quasi.	trama.js:177
-milo	triste	trama	parlato	Mi pagava l’affitto. Tre mesi. E la telecamera.	trama.js:177
-milo	stupito	trama	parlato	Ehi… lo senti anche tu questo rumore?	trama.js:177
-milo	richiamo	radio	parlato	VALANGA! Non frenare! NON FRENARE!	trama.js:178
-milo	stupito	trama	parlato	Siamo vivi. E non stavo filmando.	trama.js:180
-cardamone	serio	trama	parlato	Buongiorno. Io invece passavo. Il quaderno, prego.	trama.js:180
-milo	triste	trama	parlato	Dopo quello che ho fatto? …Ti devo una vita. E un caffè.	trama.js:182
-cardamone	sornione	trama	parlato	Non ho visto niente. Mi viene sempre meglio.	trama.js:182
-milo	triste	trama	parlato	Giusto. Almeno inquadrami bene.	trama.js:183
-cardamone	sornione	trama	parlato	Venga, regista. In caserma c’è una luce bellissima.	trama.js:183
-toni	serio	trama	parlato	Ci siamo. Due chilometri e mezzo, fino alle case di Racines.	trama.js:190
-toni	spiega	trama	parlato	In piano, basso! È lì che ti scappa, il signorino.	trama.js:190
-toni	sornione	trama	parlato	Ancora la Discesa? Si può sempre finire in un altro modo.	trama.js:191
-toni	felice	trama	parlato	Lama nelle curve, uovo in piano. Lo sai già. Respira.	trama.js:191
-toni	sornione	trama	parlato	La montagna non scappa. Lui forse sì.	trama.js:192
-volpe	sornione	trama	parlato	Facciamo prima. Trecento monete, e tu hai mal di pancia.	trama.js:196
-volpe	sornione	trama	parlato	Che spreco di dignità. La mia, a stare qui.	trama.js:198
-greta	serio	trama	parlato	Pettorale 7. L’ho tenuto trentasette anni. Ora è tuo.	trama.js:198
-greta	felice	trama	parlato	Nell’89 ero io. Avevo quasi vinto. Tu finiscila.	trama.js:198
-toni	richiamo	radio	parlato	Lama! Tieni la linea!	trama.js:200
-toni	richiamo	radio	parlato	Adesso spiana: uovo!	trama.js:200
-greta	richiamo	radio	parlato	Curva lunga a destra. Entra larga, esci stretta!	trama.js:200
-toni	richiamo	radio	parlato	È il pezzo del quaderno. Fidati e lascia correre!	trama.js:200
-committente	missione	urlo	parlato	Aaah! Il ginocchio! Aiuto!	trama.js:200
+toni	arrabbiato	trama	parlato	Mi hanno preso il quaderno. Era Milo, è appena sceso di qui.	trama.js:172
+toni	triste	trama	parlato	A sciare gliel’ho insegnato io. Non me l’aspettavo.	trama.js:172
+toni	arrabbiato	trama	parlato	Io con le stampelle non posso. Mettiti basso e prendilo.	trama.js:173
+toni	triste	trama	parlato	Lascia stare. Chiamo il maresciallo.	trama.js:173
+toni	richiamo	radio	parlato	Sul piano stai basso, mani davanti.	trama.js:176
+toni	richiamo	radio	parlato	Passa all’interno delle curve, la strada è più corta.	trama.js:176
+milo	triste	trama	parlato	Basta, mi fermo. Dovevo portarlo a Volpe.	trama.js:177
+milo	triste	trama	parlato	Sono indietro con l’affitto. Mi ha offerto tre mesi.	trama.js:177
+milo	stupito	trama	parlato	Aspetta. Lo senti anche tu, questo rumore?	trama.js:177
+milo	richiamo	radio	parlato	Valanga! Dritto, non frenare!	trama.js:178
+milo	stupito	trama	parlato	È passata a dieci metri. Mi tremano le gambe.	trama.js:180
+cardamone	serio	trama	parlato	Ho visto tutto da sopra. Il quaderno, per favore.	trama.js:180
+milo	triste	trama	parlato	Grazie. A Toni glielo dico io, di persona.	trama.js:182
+cardamone	sornione	trama	parlato	Il quaderno è tornato. Per me può finire qui.	trama.js:182
+milo	triste	trama	parlato	Giusto. Me lo merito.	trama.js:183
+cardamone	sornione	trama	parlato	Venga con me. Così mi racconta anche di Volpe.	trama.js:183
+toni	serio	trama	parlato	Ci siamo. Due chilometri e mezzo, fino alle case.	trama.js:190
+toni	spiega	trama	parlato	Lui ti stacca sul piano. Lì devi stare basso.	trama.js:190
+toni	sornione	trama	parlato	Vuoi rifarla? Volpe dice che ci sta.	trama.js:191
+toni	felice	trama	parlato	Lamina nelle curve, basso sul piano. Sai già tutto.	trama.js:191
+toni	sornione	trama	parlato	Prenditi il tempo che ti serve. Io aspetto qui.	trama.js:192
+volpe	sornione	trama	parlato	Ti faccio una proposta. Trecento monete e tu non parti.	trama.js:196
+volpe	sornione	trama	parlato	Come vuoi. Ci vediamo giù.	trama.js:198
+greta	serio	trama	parlato	Tieni, mettiti questo. È il pettorale 7. Era il mio.	trama.js:198
+greta	felice	trama	parlato	Nell’89 ero io. Dopo quella caduta non ho più sciato.	trama.js:198
+toni	richiamo	radio	parlato	Tienila in lamina, non farla scappare.	trama.js:200
+toni	richiamo	radio	parlato	Adesso spiana. Basso.	trama.js:200
+greta	richiamo	radio	parlato	Curva lunga a destra. Entra larga, esci stretta.	trama.js:200
+toni	richiamo	radio	parlato	Questo è il pezzo del quaderno. Lascia correre gli sci.	trama.js:200
+committente	missione	urlo	parlato	Il ginocchio! Aiuto!	trama.js:200
 speaker	premio	missione	parlato	La valle è di tutti. Fatta!	trama.js:207
-toni	felice	trama	parlato	Primo! Cinquant’anni che aspetto di dirlo di qualcuno.	trama.js:208
-greta	felice	trama	parlato	La valle resta aperta. Zuppa per tutti!	trama.js:208
-volpe	triste	trama	parlato	Mi hai visto a terra. E hai tirato dritto.	trama.js:209
-volpe	seccato	trama	parlato	E sugli sci avevo… formaggio. Fatti qualche domanda.	trama.js:209
-volpe	triste	trama	parlato	Io avrei fatto uguale. Non è un complimento.	trama.js:210
-toni	serio	trama	parlato	Hai vinto. Nell’89, io ho perso così. E dormo benissimo.	trama.js:210
-volpe	seccato	trama	parlato	Pulito. Mi secca dirlo. Pulito.	trama.js:211
+toni	felice	trama	parlato	Hai vinto. Non pensavo di vederlo, un giorno così.	trama.js:208
+greta	felice	trama	parlato	Il cancello non si mette. Oggi la zuppa la offro io.	trama.js:208
+volpe	triste	trama	parlato	Ero a terra. Mi hai visto e hai tirato dritto.	trama.js:209
+volpe	seccato	trama	parlato	E sotto gli sci avevo sciolina da fondo. Complimenti.	trama.js:209
+volpe	triste	trama	parlato	Io avrei fatto lo stesso. Non ne vado fiero.	trama.js:210
+toni	serio	trama	parlato	La valle è salva. Io però nell’89 mi sono fermato.	trama.js:210
+volpe	seccato	trama	parlato	Hai sciato meglio tu. Firmo.	trama.js:211
 speaker	premio	missione	parlato	In cordata. Fatta!	trama.js:213
-volpe	stupito	trama	parlato	Ti sei fermato. Stavi vincendo. Perché?	trama.js:214
-volpe	felice	trama	parlato	Bugiardo. Grazie.	trama.js:215
-volpe	triste	trama	parlato	Me l’avevano detto. Non ci credevo.	trama.js:215
-toni	seccato	trama	parlato	Sotto i suoi sci c’è della fonduta. Mi guardi negli occhi?	trama.js:216
-volpe	felice	trama	parlato	Fonduta? …Va bene. Siamo pari.	trama.js:216
-volpe	felice	trama	parlato	Niente cancello. E il primo socio del club è il ragioniere.	trama.js:217
-greta	felice	trama	parlato	Nell’89 qualcuno si fermò per me. Aveva una giacca rossa.	trama.js:217
-toni	stupito	trama	parlato	…Pettorale 7?	trama.js:218
-greta	felice	trama	parlato	Ce ne hai messo. Vieni, la zuppa è pronta.	trama.js:218
+volpe	stupito	trama	parlato	Stavi vincendo. Perché ti sei fermato?	trama.js:214
+volpe	felice	trama	parlato	Non è vero. Però grazie.	trama.js:215
+volpe	triste	trama	parlato	Io non so se l’avrei fatto. Grazie.	trama.js:215
+toni	seccato	trama	parlato	Sotto gli sci ha della sciolina da fondo. Ne sai qualcosa?	trama.js:216
+volpe	felice	trama	parlato	Ah, ecco perché. Va bene, siamo pari.	trama.js:216
+volpe	felice	trama	parlato	Il cancello non lo metto. La concessione la restituisco.	trama.js:217
+greta	felice	trama	parlato	Nell’89 uno si fermò anche per me. Aveva una giacca rossa.	trama.js:217
+toni	stupito	trama	parlato	Eri tu, il pettorale 7?	trama.js:218
+greta	felice	trama	parlato	Sì. Non ti ho mai ringraziato. Vieni, mangiamo qualcosa.	trama.js:218
 speaker	premio	missione	parlato	Secondi, ma insieme. Fatta!	trama.js:220
-volpe	sornione	trama	parlato	Ho vinto. Cancello lunedì. Rudi, il nastro.	trama.js:221
-fumagalli	sornione	trama	parlato	Un attimo. Ho letto il contratto. Tutte le trentuno pagine.	trama.js:221
-fumagalli	felice	trama	parlato	Il cancello va aperto a chiunque lo chieda con un modulo.	trama.js:222
-fumagalli	felice	trama	parlato	Ne ho stampati novemila.	trama.js:222
-volpe	arrabbiato	trama	parlato	Ma chi è questo?	trama.js:223
-toni	sornione	trama	parlato	Uno che hai mandato sulla pista sbagliata. Tu, domani, ti alleni.	trama.js:223
-speaker	premio	missione	parlato	Mal di pancia. Fatta!	trama.js:225
-volpe	sornione	trama	parlato	Trecento. Contale pure, io non sudo mai.	trama.js:226
-toni	triste	trama	parlato	Il pettorale lascialo lì. Sul palo.	trama.js:226
-greta	serio	trama	parlato	La zuppa oggi costa trecento.	trama.js:226
-toni	serio	trama	parlato	La Discesa si corre ogni giorno. Se ti torna la pancia, sai dove sono.	trama.js:226
-committente	missione	chiede	parlato	La torta! Intera, possibilmente. / Cioccolata calda per il nonno. Con la panna sopra. / Dodici uova. Dodici devono arrivare.	trama.js:242
-committente	missione	grazie	parlato	Perfetta! Come l’hai portata? / È arrivata anche la panna!	trama.js:242
-committente	missione	chiede	parlato	Ho perso il gruppo. Mi porti giù? / È nera o è solo buia? Mi accompagni? / Mia moglie dice che è facile. Lei non c’è.	trama.js:243
-committente	missione	grazie	parlato	Grazie! Bacio la pianura. / Lo racconto a tutti!	trama.js:243
-committente	missione	chiede	parlato	La caviglia! Ha fatto un rumore da biscotto. / Il ginocchio dice basta. Mi porti giù?	trama.js:244
-committente	missione	grazie	parlato	Meglio dell’ambulanza! / Che curve! Quasi mi rifaccio male.	trama.js:244
-committente	missione	chiede	parlato	Toni dice che sai usare le lamine. Vediamo? / Ho messo due pali. Ci passi?	trama.js:245
-committente	missione	grazie	parlato	Però! Le lamine le hai davvero. / Lo rifacciamo più stretto?	trama.js:245
-committente	missione	chiede	parlato	Stasera fiaccolata. Manca chi apre la fila.	trama.js:246
-committente	missione	grazie	parlato	Bellissimo. Nessuno è finito nel bosco!	trama.js:246
-committente	missione	chiede	parlato	Il camoscio è tornato! Me lo fotografi? / Per il calendario mi manca febbraio.	trama.js:247
-committente	missione	grazie	parlato	Che foto! Febbraio è salvo.	trama.js:247
-committente	missione	chiede	parlato	Chi arriva dopo paga da bere? / Hai la faccia di uno che arriva secondo.	trama.js:248
-committente	missione	grazie	parlato	Va bene, pago io. / Era la sciolina. Sicuro.	trama.js:248
-committente	missione	chiede	parlato	Mi ha preso lo zaino! Quello col berretto! / I miei guanti nuovi! Fermalo!	trama.js:249
-committente	missione	grazie	parlato	Il mio zaino! C’è ancora il panino!	trama.js:249
-committente	missione	chiede	parlato	Ho fatto cinquanta punti. Tu?	trama.js:250
-committente	missione	grazie	parlato	Ok, sei di gomma.	trama.js:250
+volpe	sornione	trama	parlato	Ho vinto. Lunedì mettiamo il cancello.	trama.js:221
+fumagalli	sornione	trama	parlato	Un attimo. La concessione l’ho letta tutta.	trama.js:221
+fumagalli	felice	trama	parlato	A pagina ventotto c’è scritto che il passaggio resta pubblico.	trama.js:222
+fumagalli	felice	trama	parlato	Il cancello lo può mettere. Ma deve restare aperto.	trama.js:222
+volpe	arrabbiato	trama	parlato	E lei chi è?	trama.js:223
+toni	sornione	trama	parlato	Uno che hai mandato sulla nera. E noi due domani ci alleniamo.	trama.js:223
+speaker	premio	missione	parlato	Trecento monete. Fatta!	trama.js:225
+volpe	sornione	trama	parlato	Trecento, contale pure. Lunedì arriva il cancello.	trama.js:226
+toni	triste	trama	parlato	Potevi dirmelo prima. Avrei cercato qualcun altro.	trama.js:226
+greta	serio	trama	parlato	Il pettorale ridammelo, per favore.	trama.js:226
+toni	serio	trama	parlato	Se cambi idea, lui la rivincita la accetta. Io sono qui.	trama.js:226
+committente	missione	chiede	parlato	C’è una torta da portare giù intera. Ti va? / Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla? / Al rifugio sotto mancano le uova. Le porti tu, piano?	trama.js:242
+committente	missione	grazie	parlato	È arrivato tutto intero. Grazie. / Non ne hai versato niente. Grazie davvero.	trama.js:242
+committente	missione	chiede	parlato	Ho perso il gruppo e non conosco la pista. Mi porti giù? / Qui è troppo ripido per me. Scendi piano, che ti seguo? / Mi avevano detto che era facile. Mi accompagni giù?	trama.js:243
+committente	missione	grazie	parlato	Grazie. Senza di te ero ancora lassù. / Con qualcuno davanti è tutta un’altra cosa. Grazie.	trama.js:243
+committente	missione	chiede	parlato	Ho preso una storta, la caviglia non regge. / Il ginocchio non regge. Mi porti giù con la slitta?	trama.js:244
+committente	missione	grazie	parlato	Grazie. Qui c’è già il medico che mi guarda. / Non ho sentito neanche una buca. Grazie.	trama.js:244
+committente	missione	chiede	parlato	Ho messo giù due porte per allenarmi. Vuoi provarle? / Il tracciato è libero. Lo fai anche tu?	trama.js:245
+committente	missione	grazie	parlato	Hai tenuto bene la linea. / Pulito. La prossima volta le metto più strette.	trama.js:245
+committente	missione	chiede	parlato	Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?	trama.js:246
+committente	missione	grazie	parlato	Ci hanno seguito tutti fino in fondo. Grazie.	trama.js:246
+committente	missione	chiede	parlato	Il camoscio è tornato al bordo del bosco. Me lo fotografi? / Mi serve una foto del camoscio per il calendario. Ci provi?	trama.js:247
+committente	missione	grazie	parlato	Questa va benissimo, si vede anche il pelo d’inverno.	trama.js:247
+committente	missione	chiede	parlato	Facciamo una corsa fino in fondo? Chi perde paga da bere. / Ti ho visto scendere, vai forte. Facciamo fino in fondo?	trama.js:248
+committente	missione	grazie	parlato	Hai vinto tu. Pago io. / Oggi andavi più forte. Pago io.	trama.js:248
+committente	missione	chiede	parlato	Quello mi ha preso lo zaino! Lo fermi tu? / Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?	trama.js:249
+committente	missione	grazie	parlato	C’è ancora tutto dentro. Grazie.	trama.js:249
+committente	missione	chiede	parlato	Ho appena fatto cinquanta punti. Ci provi anche tu?	trama.js:250
+committente	missione	grazie	parlato	Meglio di me. Bei salti.	trama.js:250
 maestro	guida	trick-tavola	parlato	INDY! Mano dietro sulla tavola	trick-tavola.js:1
 maestro	guida	trick-tavola	parlato	MELON! Mano davanti sulla tavola	trick-tavola.js:1
 maestro	guida	trick-tavola	parlato	METHOD! Mano davanti giù, l’altra in alto	trick-tavola.js:1

@@ -18,14 +18,19 @@ export class FestaColpita {
     const p = this.trova(rif); if (!p || !this.sangue.acceso || !(e.come === 'sparo' || (e.come === 'botto' && e.k > 0.45))) return null
     if (p.carne?.riga !== p.riga || !p.carne.viva) p.carne = new Carne(p.riga, () => p.maglie[1] ?? p.gruppo.maglia[2] ?? p.maglie[0])
     const l = Math.hypot(e.vx, e.vz) || 1, d = e.dir ? V.clone().set(e.dir.x, e.dir.y, e.dir.z) : new THREE.Vector3(e.vx / l, 0.05, e.vz / l), o = new THREE.Vector3(), da = (dx, y) => o.set(e.dir ? e.x : rif.x, e.dir ? e.y : rif.y + y * rif.alto / 1.76, e.dir ? e.z : rif.z).addScaledVector(d, -1.2).add(new THREE.Vector3(-d.z * dx, e.dir ? y : 0, d.x * dx))
-    const F = this.segna(this.sangue, p.carne, da, d, e); if (F) { const q = this.lista.find((x) => x.p === p) ?? {}; Object.assign(q, { p, f: F.f, parte: F.parte, t: 0, pozza: 0, sx: undefined, lunga: 0 }); if (!this.lista.includes(q)) this.lista.push(q) } return F
+    const F = this.segna(this.sangue, p.carne, da, d, e); if (F) { const q = this.lista.find((x) => x.p === p) ?? {}; Object.assign(q, { p, f: F.f, parte: F.parte, t: 0, pozza: 0, sx: undefined, lunga: 0, poco: undefined }); if (!this.lista.includes(q)) this.lista.push(q) } return F
+  }
+  /** Una botta forte (uno scontro con gli sci): il naso o dove ha battuto, poche gocce. */
+  graffia(p, U) {
+    if (!this.sangue.acceso) return; if (p.carne?.riga !== p.riga || !p.carne.viva) p.carne = new Carne(p.riga, () => p.maglie[1] ?? p.gruppo.maglia[2] ?? p.maglie[0]); const F = this.sangue.sbuccia(p.carne, this.sangue.alViso(p.corpo.posa, p.gruppo.G.matrixWorld, new THREE.Vector3())); if (!F) return; const q = this.lista.find((x) => x.p === p) ?? {}; Object.assign(q, { p, f: F.f, parte: F.parte, t: 0, pozza: 0, sx: undefined, lunga: 0, poco: 0.4 }); if (!this.lista.includes(q)) this.lista.push(q)
   }
   passo(dt) {
+    if (this.M.persone && !this.M.persone.graffia) this.M.persone.graffia = (p, U) => this.graffia(p, U)
     this.unisciAnimali(); if (!this.lista.length) return
     for (let i = this.lista.length - 1; i >= 0; i--) {
       const q = this.lista[i], p = q.p, giu = p.rif.stato === 'giu'; q.t += dt
       if (!p.gruppo.pronto || !p.carne.viva || p.rif.stato === 'festa' || p.rif.stato === 'via' || !this.sangue.acceso) { p.carne.lava(); this.lista.splice(i, 1); continue }
-      if (p.dist > 90) continue; const w = this.sangue.dove(q.f, this.w ??= new THREE.Vector3()), h = w.y - this.quota(w.x, w.z, this.M.altezza(w.x, w.z)), v = p.fis ? Math.hypot(p.fis.vx, p.fis.vz) : 0, poco = q.parte === 'braccio' ? 0.55 : 1
+      if (p.dist > 90) continue; const w = this.sangue.dove(q.f, this.w ??= new THREE.Vector3()), h = w.y - this.quota(w.x, w.z, this.M.altezza(w.x, w.z)), v = p.fis ? Math.hypot(p.fis.vx, p.fis.vz) : 0, poco = q.poco ?? (q.parte === 'braccio' ? 0.55 : 1)
       if (giu && h < 0.34 && h > -0.3) { if (v > 0.25) this.sangue.striscia(q, w.x, w.z, limita(v / 5, 0.12, 1) * poco); if (q.t > 1.6 && v < 0.25 && !q.pozza) { q.pozza = 1; this.sangue.macchia(w.x, w.z, 0, 0.85 * poco, 0.75 * poco, undefined, 1, 5) } }
       else if (q.t < 25 && Math.random() < dt * (giu ? 12 : 5) * poco) this.sangue.gocciola(w)
     }

@@ -1,6 +1,13 @@
+import { lungoGamba, toppePista } from './toppe-pista.js'
 // L'altra gente: chi scia sulle piste, chi mangia ai rifugi, chi fa la coda o sale in seggiovia. Figure fatte apposta per stare
 // in tanti: poche migliaia di triangoli, i colori sui vertici (netti, a zone) e un solo atlante di dettagli (viso, cerniere,
 // cuciture, lente a specchio). La forma non dipende dai colori: la stessa maglia veste persone diverse.
+import { stoffaSagoma, rinforziSagoma } from './giacche-pista.js'
+import { portaInSpalla } from './presa-in-spalla.js'
+import { lineamenti } from './lineamenti-imbarco.js'
+import { sopraDaVicino, raccordaAllaPanca } from './imbottiti.js'
+import { sciDelPasseggero } from './sci-portasci.js'
+import { costruisciRastrelliera } from './rastrelliera-vicina.js'
 import * as THREE from 'three'
 import { insanguinabile, nuoveFerite } from './ferite.js'
 import { posaCaduta } from './caduta.js'
@@ -42,14 +49,21 @@ function disegnaAtlante(x, visi) {
       riga([0, h * 0.24, w * 0.22, h * 0.2], 2, '#999'); riga([w * 0.78, h * 0.2, w, h * 0.24], 2, '#999') // carré sulla schiena
       riga([w * 0.012, h * 0.3, w * 0.012, h * 0.8], 2, '#a4a4a4')
     }
+    rinforziSagoma(x, false)
     for (let i = 0; i < w; i += 5) riga([i, h - 14, i, h], 1.5, '#c0c0c0'); riga([0, h - 15, w, h - 15], 2, '#8a8a8a') // elastico in fondo
     cerniera([w / 2, 0, w / 2, h]); x.fillStyle = '#333'; x.fillRect(w / 2 - 3, h * 0.1, 6, 16)
     // un segno di montagna sul petto, inventato
     x.fillStyle = '#d4d4d4'; x.beginPath(); x.moveTo(w * 0.585, h * 0.27); x.lineTo(w * 0.6, h * 0.22); x.lineTo(w * 0.61, h * 0.25); x.lineTo(w * 0.618, h * 0.235); x.lineTo(w * 0.632, h * 0.27); x.closePath(); x.fill()
   }
   dentro(Q.giacca, busto(false)); dentro(Q.piuma, busto(true))
-  dentro(Q.manica, (w, h) => { x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h); pieghe(w, h, 22, 11); for (let i = 0; i < 6; i++) riga([w * 0.05, h * (0.47 + i * 0.018), w * 0.45, h * (0.49 + i * 0.015)], 2.5, 'rgba(0,0,0,.13)'); riga([w * 0.25, 0, w * 0.27, h], 2, '#9c9c9c'); riga([w * 0.75, 0, w * 0.73, h], 2, '#a8a8a8'); x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(0, h - 24, w, 24); for (let i = 0; i < w; i += 5) riga([i, h - 24, i, h], 1.5, 'rgba(0,0,0,.2)'); cerniera([w * 0.6, h * 0.14, w * 0.6, h * 0.27]) })
-  dentro(Q.gamba, (w, h) => { x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h); pieghe(w, h, 24, 23); for (const u of [0.25, 0.75]) riga([u * w, 0, u * w, h], 2, '#8e8e8e'); riga([w * 0.32, h * 0.46, w * 0.68, h * 0.46], 2.5, '#8e8e8e'); riga([w * 0.34, h * 0.63, w * 0.66, h * 0.63], 2.5, '#8e8e8e'); for (const u of [0.13, 0.87]) cerniera([w * u, h * 0.18, w * u, h * 0.4]); riga([0, h * 0.04, w, h * 0.04], 5, '#777'); for (let i = 0; i < 4; i++) riga([0, h * (0.9 + i * 0.022), w, h * (0.905 + i * 0.022)], 2, 'rgba(0,0,0,.18)') })
+  dentro(Q.manica, (w, h) => { x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h); pieghe(w, h, 22, 11); rinforziSagoma(x, true); for (let i = 0; i < 6; i++) riga([w * 0.05, h * (0.47 + i * 0.018), w * 0.45, h * (0.49 + i * 0.015)], 2.5, 'rgba(0,0,0,.13)'); riga([w * 0.25, 0, w * 0.27, h], 2, '#9c9c9c'); riga([w * 0.75, 0, w * 0.73, h], 2, '#a8a8a8'); x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(0, h - 24, w, 24); for (let i = 0; i < w; i += 5) riga([i, h - 24, i, h], 1.5, 'rgba(0,0,0,.2)'); cerniera([w * 0.6, h * 0.14, w * 0.6, h * 0.27]) })
+  dentro(Q.gamba, (w, h) => {
+    x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h)
+    pieghe(w, h, 24, 23)
+    toppePista(x)
+    riga([0, h * 0.04, w, h * 0.04], 5, '#777')
+    for (let i = 0; i < 4; i++) riga([0, h * (0.9 + i * 0.022), w, h * (0.905 + i * 0.022)], 2, 'rgba(0,0,0,.18)')
+  })
   dentro(Q.lente, (w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ffffff'); g.addColorStop(0.42, '#d0d0d0'); g.addColorStop(0.55, '#5c5c5c'); g.addColorStop(1, '#a8a8a8'); x.fillStyle = g; x.fillRect(0, 0, w, h)
     x.fillStyle = '#e8e8e8'; x.beginPath(); x.moveTo(0, h * 0.58); for (let i = 0; i <= 16; i++) x.lineTo(i * w / 16, h * (0.55 - 0.16 * caso(i * 9))); x.lineTo(w, h * 0.6); x.closePath(); x.fill() // le montagne riflesse
     x.fillStyle = 'rgba(255,255,255,.85)'; for (const [a, l] of [[0.16, 0.055], [0.25, 0.018], [0.7, 0.04]]) { x.beginPath(); x.moveTo(w * a, 0); x.lineTo(w * (a + l), 0); x.lineTo(w * (a + l - 0.16), h); x.lineTo(w * (a - 0.16), h); x.closePath(); x.fill() } })
@@ -93,11 +107,23 @@ const atlante = () => (atlantePronto ??= Promise.all(['tu', 'maestro'].map((n) =
 // `lucido`: −1 pelle, 0 stoffa, 1 plastica e vernice (casco, sci, scarponi), 2 lente a specchio e metallo
 export const materialeGente = new THREE.MeshStandardMaterial({ vertexColors: true, map: mappa, roughness: 0.74, side: THREE.DoubleSide })
 materialeGente.onBeforeCompile = (s) => {
-  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float lucido; varying float vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=lucido;')
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vL;')
+  preparaSagoma(s)
+  stoffaSagoma(s, false)
+}
+function preparaSagoma(s) {
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float lucido; varying float vL; flat varying float vBianco;')
+    .replace('#include <begin_vertex>', `#include <begin_vertex>
+      vL=lucido; vBianco=all(equal(uv,vec2(${BIANCO.join(',')}))) ? 1. : 0.;`)
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vL; flat varying float vBianco;')
+    // Come sui cartelli, il centro della pezza bianca è un segnaposto.
+    // Con derivate nulle alcuni filtri anisotropi danno pixel neri.
+    .replace('#include <map_fragment>', `
+      if (vBianco < .5) {
+        #include <map_fragment>
+      }`)
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=vL>1.5?.16:vL>.5?.34:roughnessFactor;')
     .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=vL>1.5?.75:0.;')
-    .replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*(vL>1.5?.32:vL<-.5?.3:.11);\n#include <opaque_fragment>')
+    .replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*(vL>1.5?.32:vL<-.5?.3:vL>.24&&vL<.26?0.:.11);\n#include <opaque_fragment>')
 }
 
 // ───────── Il banco: raccoglie vertici, zone (per i colori) e triangoli
@@ -160,12 +186,12 @@ function spezzata(a, b, c, morbido = 0.1) {
 }
 
 // ───────── Zone: ognuna è un pezzo di un certo colore (parte * 64 + numero)
-const PARTE = { busto: 1, braccio: 2, gamba: 3, viso: 4, casco: 5, maschera: 6, berretto: 7, guanto: 8, scarpa: 9, sci: 10, bastone: 11, capelli: 12, sciarpa: 13, zaino: 14, tazza: 15, tavola: 16, collo: 17, boccale: 18, birra: 19 }
+const PARTE = { busto: 1, braccio: 2, gamba: 3, viso: 4, casco: 5, maschera: 6, berretto: 7, guanto: 8, scarpa: 9, sci: 10, bastone: 11, capelli: 12, sciarpa: 13, zaino: 14, tazza: 15, tavola: 16, collo: 17, boccale: 18, birra: 19, imbottito: 20 }
 const Z = (parte, k = 0) => PARTE[parte] * 64 + k
 
 // ───────── Lo scheletro: dalla posa (in coordinate della persona: +z avanti, +x la sua sinistra, piedi a y = 0) ai punti del corpo
 const COSCIA = 0.44, TIBIA = 0.43, BRACCIO = 0.285, AVAMBRACCIO = 0.25, SUOLA = 0.13
-function piega2(a, c, l1, l2, polo) {
+export function piega2(a, c, l1, l2, polo) {
   const d = c.clone().sub(a), D = limita(d.length(), 0.08, (l1 + l2) * 0.999); d.normalize()
   const x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)), n = polo.clone().addScaledVector(d, -polo.dot(d))
   if (n.lengthSq() < 1e-6) n.set(0, 0, 1).addScaledVector(d, -d.z)
@@ -292,16 +318,20 @@ function berretto(B, H, lod, tipo = 'pompon') {
     griglia(B, nl, nn, (i, j, v) => { const b = (i / nl - 0.5) * Math.PI, a = j / nn * Math.PI * 2, k = r * (1 + (i && i < nl ? 0.30 * (caso(i * 31 + (j % nn) * 7) - 0.5) : 0)); v.set(-Math.cos(b) * Math.sin(a) * k, Math.sin(b) * k, Math.cos(b) * Math.cos(a) * k).add(O).applyMatrix4(H) }, Z('berretto', 2), punti)
   } else if (tipo === 'pompon') palla(B, V(0, cima + 0.022, -0.004).applyMatrix4(H), 0.031, 0.031, 0.031, null, 2, 5, Z('berretto', 2))
 }
-function testaCompleta(B, J, C, lod) {
+function testaImbarco(B, J, C) {
+  testaCompleta(B, J, C, 0, true)
+}
+function testaCompleta(B, J, C, lod, vicina = false) {
   const H = new THREE.Matrix4().compose(J.testa, J.qTesta, V(1, 1, 1).multiplyScalar(C.bimbo ? 1.16 : 1))
-  viso(B, H, lod)
+  if (vicina) lineamenti(B, H, C, { griglia, Z, tab, TL, SY, uvViso, nuovoBanco, V })
+  else viso(B, H, lod)
   const giu = J.petto.clone().addScaledVector(J.su, 0.05), su = V(0, -0.07, -0.006).applyMatrix4(H)
   tubo(B, { tagli: [0, 0.5, 1], lati: [10, 6, 4][lod], centro: (t) => giu.clone().lerp(su, t), assi: J.sx, raggi: () => [0.052, 0.055], zona: Z('viso'), uv: (u) => uvViso(440 + u * 144, 600), lucido: -1 })
   if (C.berretto) berretto(B, H, lod, C.berretto); else casco(B, H, lod, C.casco)
   if (C.maschera === 'giu' || C.maschera === 'su') maschera(B, H, lod, C.maschera === 'su', C.berretto, C.occhiali, forma(C.casco ?? 'monte'))
   else if (C.maschera === 'occhiali') occhialiSole(B, H, lod)
-  if (C.capelli === 'lunghi') { const n = [10, 6, 4][lod]; griglia(B, lod ? 1 : 3, n, (i, j, v) => { const q = 1 - i / (lod ? 1 : 3), a = Math.PI + (j / n - 0.5) * -3.3, r = 0.086 + 0.028 * q + 0.004 * Math.sin(j * 4.7) * q; v.set(r * Math.sin(a) * 1.05, -0.005 - 0.165 * q - 0.012 * q * Math.abs(Math.sin(j * 3.1)), r * Math.cos(a) - 0.006).applyMatrix4(H) }, Z('capelli'), null, 0, false) }
-  if (C.capelli === 'coda') { const P = spezzata(V(0, -0.02, -0.098), V(0, -0.075, -0.155), V(0.015, -0.2, -0.158), 0.2); tubo(B, { tagli: lod ? [0, 0.5, 1] : [0, 0.2, 0.45, 0.7, 0.88, 1], lati: lod ? 4 : 7, centro: (t) => P(t).applyMatrix4(H), assi: V(1, 0, 0).applyQuaternion(J.qTesta), raggi: (t) => { const r = 0.012 + 0.026 * Math.sin(Math.min(1, t * 1.15) * Math.PI) * (C.bimbo ? 0.9 : 1); return [t > 0.98 ? 0.001 : r, t > 0.98 ? 0.001 : r] }, zona: Z('capelli') }) }
+  if (!vicina && C.capelli === 'lunghi') { const n = [10, 6, 4][lod]; griglia(B, lod ? 1 : 3, n, (i, j, v) => { const q = 1 - i / (lod ? 1 : 3), a = Math.PI + (j / n - 0.5) * -3.3, r = 0.086 + 0.028 * q + 0.004 * Math.sin(j * 4.7) * q; v.set(r * Math.sin(a) * 1.05, -0.005 - 0.165 * q - 0.012 * q * Math.abs(Math.sin(j * 3.1)), r * Math.cos(a) - 0.006).applyMatrix4(H) }, Z('capelli'), null, 0, false) }
+  if (!vicina && C.capelli === 'coda') { const P = spezzata(V(0, -0.02, -0.098), V(0, -0.075, -0.155), V(0.015, -0.2, -0.158), 0.2); tubo(B, { tagli: lod ? [0, 0.5, 1] : [0, 0.2, 0.45, 0.7, 0.88, 1], lati: lod ? 4 : 7, centro: (t) => P(t).applyMatrix4(H), assi: V(1, 0, 0).applyQuaternion(J.qTesta), raggi: (t) => { const r = 0.012 + 0.026 * Math.sin(Math.min(1, t * 1.15) * Math.PI) * (C.bimbo ? 0.9 : 1); return [t > 0.98 ? 0.001 : r, t > 0.98 ? 0.001 : r] }, zona: Z('capelli') }) }
   if (C.sciarpa && lod < 2) { const n = lod ? 6 : 14; griglia(B, lod ? 2 : 3, n, (i, j, v) => { const q = i / (lod ? 2 : 3), y = -0.15 + q * 0.106, a = (0.5 - j / n) * 4.4, [w, da, di] = tab(TL, Math.max(-0.1, y)), c = Math.cos(a), naso = Math.exp(-((a / 0.3) ** 2)) * liscio(0.5, 1, q); v.set((w + 0.009) * Math.sin(a), y, c * ((c > 0 ? da : di) + 0.011 + naso * 0.012)).applyMatrix4(H) }, Z('sciarpa'), null, 0, false) }
 }
 
@@ -324,7 +354,7 @@ export function misureTeste(lod = 0) {
 // ───────── Il corpo
 const BUSTO = [[0, 0.188, 0.142], [0.14, 0.182, 0.136], [0.33, 0.162, 0.118], [0.52, 0.164, 0.12], [0.72, 0.19, 0.128], [0.84, 0.196, 0.118], [0.92, 0.15, 0.098], [0.97, 0.094, 0.082], [1, 0.07, 0.07]]
 const MANICA = [[0, 0.03, 0.035], [0.07, 0.07, 0.076], [0.16, 0.078, 0.082], [0.34, 0.066, 0.069], [0.52, 0.058, 0.061], [0.62, 0.062, 0.064], [0.86, 0.049, 0.051], [1, 0.045, 0.047]]
-const CALZONE = [[0, 0.085, 0.098], [0.1, 0.098, 0.11], [0.3, 0.09, 0.098], [0.5, 0.078, 0.083], [0.6, 0.079, 0.085], [0.82, 0.072, 0.076], [0.93, 0.082, 0.088], [1, 0.078, 0.084]]
+import { pantalone } from './pantaloni-sagome.js'
 /** Gli anelli del busto: orlo, pancia, fascia a punta sul petto, carré col filetto. Fissi: li colora la fantasia. */
 function tagliBusto(lod) {
   const v = (base, k) => (a) => base + k * Math.abs(Math.cos(a)), carre = (d) => (a) => 0.775 - 0.045 * Math.max(0, Math.sin(a)) ** 3 - d
@@ -372,15 +402,11 @@ function braccio(B, J, C, i, lod) {
   } else palla(B, w.clone().addScaledVector(v, 0.045), 0.045, 0.06, 0.05, q, 2, 4, Z('guanto'))
 }
 function gamba(B, J, C, i, lod) {
-  const st = J.cav[i], fine = J.ginocchia[i].clone().lerp(st, 0.86), P = spezzata(J.anche[i].clone().addScaledVector(J.su, 0.03), J.ginocchia[i], fine, 0.13)
-  const tagli = [[0, 0.1, 0.22, 0.34, 0.41, 0.46, 0.5, 0.55, 0.61, 0.72, 0.84, 0.92, 0.985, 1], [0, 0.15, 0.4, 0.5, 0.6, 0.84, 0.99, 1], [0, 0.45, 0.6, 0.99, 1]][lod], lati = [10, 6, 4][lod]
+  const { tagli, lati, punto } = pantalone(J, C, i, lod, tab)
   const banda = (t) => (t < 0.45 ? 0 : t < 0.6 ? 1 : t < 0.84 ? 2 : 3)
-  tubo(B, {
-    tagli, lati, centro: P, assi: J.assB.clone().add(V(0, 0.001, 0)),
-    raggi: (t) => { if (t > 0.995) return [0.062, 0.07]; const [a, b] = tab(CALZONE, t), k = C.largo > 1 ? 1.16 + 0.1 * t : C.donna ? 0.92 : 1; return [a * k, b * k] }, // l'orlo si stringe sul gambale
-    zona: (i_, j) => { const a = -Math.PI / 2 + (j + 0.5) / lati * Math.PI * 2, fuori = (i ? -1 : 1) * Math.cos(a) > 0.85; return Z('gamba', banda((tagli[i_] + tagli[i_ + 1]) / 2) * 2 + (fuori ? 1 : 0)) },
-    uv: (u, t) => uvQ(Q.gamba, u, 1 - t),
-  })
+  griglia(B, tagli.length - 1, lati, punto,
+    (i_, j) => { const a = -Math.PI / 2 + (j + 0.5) / lati * Math.PI * 2, fuori = (i ? -1 : 1) * Math.cos(a) > 0.85; return Z('gamba', banda((tagli[i_] + tagli[i_ + 1]) / 2) * 2 + (fuori ? 1 : 0)) },
+    (k, j) => uvQ(Q.gamba, lungoGamba(i,j,lati), 1 - tagli[k]))
 }
 /** Lo scarpone. Da sci: guscio e gambale rigidi, ganci, perno. Da tavola: più alto e morbido, suola chiara, lacci; il gambale segue la tibia. Colori: coloriGente (0..4 da sci, 5..9 da tavola). */
 function scarpa(B, J, C, i, lod) {
@@ -477,6 +503,10 @@ function zaino(B, J, C, lod) {
   for (const l of [-1, 1]) { const f = S.file[S.tasca[1]], y = f[0] * S.alto + 0.006; scatola(B, man(l * 0.03, y, -(S.d * f[2] + 0.017)), 0.058, 0.010, 0.006, q, Z('zaino', 2), 0.3) } scatola(B, man(0.062, S.file[S.tasca[1]][0] * S.alto - 0.008, -(S.d * S.file[S.tasca[1]][2] + 0.016)), 0.006, 0.024, 0.006, q, Z('zaino', 3)) // cerniera e tirante
 }
 
+const taglioImbarco = { gamba: PARTE.gamba, griglia, Z, tubo, uvQ, Q, lineaBusto, tagliBusto, bande: BANDE_BUSTO[0], tab, MANICA, spezzata, verso }
+const capiImbarco = [PARTE.busto, PARTE.braccio, PARTE.collo, PARTE.guanto]
+const testeImbarco = [PARTE.viso, PARTE.capelli, PARTE.berretto, PARTE.casco, PARTE.maschera, PARTE.sciarpa]
+
 /** Dalla posa risolta a tutti i pezzi. */
 function figura(B, J, C, lod) {
   busto(B, J, C, lod)
@@ -495,6 +525,16 @@ function figura(B, J, C, lod) {
   if (J.tazza && lod < 2) {
     const c = J.mani[1].clone().addScaledVector(J.mani[1].clone().sub(J.gomiti[1]).normalize(), 0.075).add(V(0, 0.02, 0))
     tubo(B, { tagli: [0, 0.02, 0.98, 1], lati: lod ? 5 : 8, centro: (t) => c.clone().add(V(0, -0.055 + t * 0.11, 0)), assi: V(1, 0, 0), raggi: (t) => (t < 0.01 || t > 0.99 ? [0.001, 0.001] : [0.037, 0.037]), zona: Z('tazza') })
+  }
+  if (C.imbarco) {
+    // Conserva i vertici di riferimento della presa e degli sci ai loro
+    // indici. Si sostituiscono le facce, senza disegnare due giacche.
+    const prima = B.Z.length, origine = B.I
+    const testaFine = C.imbarco === 'cabina'
+    B.I = B.I.filter(i => !capiImbarco.includes(B.Z[i] >> 6) && !(testaFine && testeImbarco.includes(B.Z[i] >> 6)))
+    sopraDaVicino(B, J, C, taglioImbarco)
+    if (J.pancaImbarco) raccordaAllaPanca(B, origine, prima, PARTE)
+    if (testaFine) testaImbarco(B, J, C)
   }
 }
 
@@ -716,9 +756,21 @@ function tinta(P, zona) {
     case PARTE.casco: return k === 2 ? colore('#1a1d22') : k === 4 ? colore('#07080a') : k === 5 ? colore('#c9ced4') : k === 1 ? colore(P.rigaCasco !== P.casco ? P.rigaCasco : P.casco === '#eef1f4' ? A : '#eef1f4') : k === 3 ? colore(P.terzoCasco) : colore(P.casco)
     case PARTE.maschera: return k === 0 ? colore(P.lente) : k === 1 ? colore('#17191e') : k === 2 ? colore('#23272e') : colore(B)
     case PARTE.berretto: return colore(k === 0 ? (A === P.casco ? B : P.casco) : k === 1 ? B : P.terzo)
+    case PARTE.imbottito: {
+      const zona = k & 31, t = zona >= 9 && zona <= 11 ? zona - 4 : zona
+      if (t === 12) return scuro(P.secondo, .62)
+      if (t <= 4) return tinta(P, Z('braccio', t))
+      if (t === 5) return colore(P.guanti)
+      if (t === 6) return scuro(P.guanti, .61)
+      if (t === 7) return scuro(P.guanti, P.guanti === '#e8ebee' ? .86 : 1.65)
+      if (t === 8) return colore(P.secondo)
+      if (t === 13) return scuro(A, .48)
+      if (t === 14) return colore('#1a1b22')
+      return colore('#a8acb0')
+    }
     case PARTE.guanto: return k === 1 ? scuro(P.guanti, 0.6) : colore(P.guanti)
     case PARTE.bastone: return colore('#16191e')
-    case PARTE.capelli: return colore(P.capelli)
+    case PARTE.capelli: return k ? scuro(P.capelli, .60 + .18 * k) : colore(P.capelli)
     case PARTE.sciarpa: return colore(P.posa % 2 ? '#1b1f26' : B)
     case PARTE.zaino: { const c = ZAINI_GENTE[(P.posa * 5 + P.corpo * 3 + P.fantasia) % ZAINI_GENTE.length]; return colore(k === 2 ? '#16191e' : c[k === 3 ? 2 : k]) }
     case PARTE.tazza: return colore(P.posa % 2 ? '#f4f2ec' : '#b8202a')
@@ -739,6 +791,7 @@ function costruisci(posa, C, lod) {
   const J = scheletro(p)
   if (p.prima) { p.prima(J) }
   p.rifinisci?.(J)
+  if (J.spalla && !p.sciFuori) portaInSpalla(J, formaDi(C), piega2, BRACCIO, AVAMBRACCIO)
   const B = nuovoBanco(); figura(B, J, C, lod)
   if (C.bimbo) for (let i = 0; i < B.P.length; i++) B.P[i] *= 0.73
   return B
@@ -920,15 +973,16 @@ function materialePersona(P) {
   const m = new THREE.MeshStandardMaterial({ map: mappa, roughness: 0.74, side: THREE.DoubleSide })
   const uTinte = { value: ZONE.map((z) => tinta(P, z)) }, uViso = { value: (P.viso ?? 0) * 0.25 }, uDisegni = { value: spostaDisegni(P) }, ferite = m.userData.sangue = nuoveFerite() // src/ferite.js
   m.onBeforeCompile = (s) => {
-    materialeGente.onBeforeCompile(s)
+    preparaSagoma(s)
     s.uniforms.uTinte = uTinte; s.uniforms.uViso = uViso; s.uniforms.uDisegni = uDisegni
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tinta; uniform vec3 uTinte[${ZONE.length}]; uniform float uViso; uniform vec2 uDisegni[2]; varying vec3 vTinta, vRiposo;`)
       .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n if (lucido < -0.5) vMapUv.x += uViso; else if (lucido > 1.22 && lucido < 1.28) vMapUv += uDisegni[0]; else if (lucido > 1.28 && lucido < 1.35) vMapUv += uDisegni[1];\n#endif')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTinta = uTinte[int(tinta + 0.5)]; vRiposo = position;')
     insanguinabile(s, ferite, 'vRiposo') // prima della tinta, che così resta sotto la macchia
+    stoffaSagoma(s, true)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTinta, vRiposo;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vTinta;')
   }
-  m.customProgramCacheKey = () => 'gente-tavolozza-3'
+  m.customProgramCacheKey = () => 'gente-tavolozza-5'
   return m
 }
 
@@ -963,6 +1017,20 @@ export const FESTAIOLI = [
 const CORPO_PISTA = [0, 2, 1, 8, 5, 6, 4, 0, 2, 9, 1, 6, 5, 0]
 /** La maglia che si muove: `serie` = scia, fermo, festa (n di FESTAIOLI) o passo (n di CAMMINATORI). La chiama anche folla.worker.js. */
 export function modella(serie, n, lod) {
+  if (serie === 'portasci') {
+    const p = vestito(n)
+    return sciDelPasseggero(p.attrezzi.sci, formaDi(CORPI[p.corpo]), lod)
+  }
+  if (serie === 'rastrelliera') return costruisciRastrelliera(n)
+  if (serie === 'fila-imbottita') {
+    const P = vestito(n), corpo = CORPI[P.corpo].bimbo ? 0 : P.corpo
+    const pose = (CORPI[corpo].tavola && POSE[lod + 'Tavola']) || POSE[lod]
+    const posa = pose[P.posa % pose.length]()
+    posa.pancaImbarco = lod === 'sospeso'
+    const g = geometria(costruisci(posa, { ...CORPI[corpo], imbarco: 'seggiovia', variante: n }, 1))
+    g.morphAttributes = { position: [], normal: [] }
+    return g
+  }
   if (serie === 'imbarco') {
     const p = vestito(n), seduto = POSE.cabina[p.posa % POSE.cabina.length](), posa = seduto.rifinisci, mosse = mossePasso(true).map(f => f())
     // A piedi i due bastoni si tengono nella stessa mano. Sulla panca gli sci sono esclusi dall'indice.
@@ -970,7 +1038,12 @@ export function modella(serie, n, lod) {
       const cammina = m.rifinisci
       m.rifinisci = J => { cammina(J); const b = J.bastoni[0]; J.bastoni[1] = { p: b.p.clone().add(V(0, 0, .035)), d: b.d.clone() } }
     }
+    seduto.sciFuori = true // La coppia rimane nella maglia, ma sul sedile le braccia sono libere.
     seduto.rifinisci = J => { mosse[6].rifinisci(J); posa(J) }
+    if (lod === 'vicino') {
+      seduto.pancaImbarco = true
+      return conMosse({ ...CORPI[p.corpo], imbarco: 'cabina', variante: n, sciPortato: p.attrezzi.sci }, [...mosse, seduto], 1)
+    }
     return conMosse(CORPI[p.corpo], [...mosse, seduto], lod)
   }
   if (serie === 'guida') { const g = conMosse({ ...CORPI[n % 2 ? 7 : 3], zaino: false }, [n < 2 ? () => seduta(0.66, -9, [mano(0, 0.15, 1.17, 0.36, [0.12, -1, -0.1]), mano(1, 0.15, 1.17, 0.36, [0.12, -1, -0.1])], [0.06, 0, 0]) : () => seduta(0.66, -12, [mano(0, 0.09, 0.8, 0.27, [0.2, -0.6, -0.6]), mano(1, 0.09, 0.8, 0.27, [0.2, -0.6, -0.6])], [0.04, 0.35, 0])], lod); return g } // al volante (0, 1) e accanto (2, 3): auto.js
@@ -983,6 +1056,12 @@ export function modella(serie, n, lod) {
 let fuori = null
 export const chiModella = (f) => { fuori = f }
 export const modellata = async (...q) => { try { if (fuori) return await fuori(...q) } catch (e) { console.warn('[folla]', e) } return modella(...q) }
+// I vestiti da vicino hanno già la loro versione leggera in scena.
+// Se il browser perde il worker non blocchiamo un fotogramma per rifarli.
+export async function modellaSupplemento(...q) {
+  if (fuori) return fuori(...q)
+  return typeof window === 'undefined' ? modella(...q) : null
+}
 const prepara = (corpo, lod, fermo = false) => modellata(fermo ? 'fermo' : 'scia', corpo, lod)
 /** La prima mossa fa la maglia, le altre diventano bersagli di deformazione. */
 function conMosse(C, mosse, lod) {
@@ -998,7 +1077,7 @@ function conMosse(C, mosse, lod) {
 }
 
 /** Il sarto: chi è la persona, come si muove e di che colore è ogni pezzo, per chi la rifà con un corpo vero (src/corpi-pista.js). */
-export const sarto = { SUOLA, PARTE, PELLI, vestito, tinta, ZAINI: ZAINI_GENTE, giunti: (m) => { const p = typeof m === 'function' ? m() : m, J = scheletro(p); p.prima?.(J); p.rifinisci?.(J); return J }, mosse: (tavola, ferma) => (ferma ? (tavola ? mosseFermoTavola() : mosseFermo()) : tavola ? mosseTavola() : mosseSci()) }
+export const sarto = { SUOLA, BIANCO, PARTE, PELLI, vestito, tinta, ZAINI: ZAINI_GENTE, giunti: (m) => { const p = typeof m === 'function' ? m() : m, J = scheletro(p); p.prima?.(J); p.rifinisci?.(J); return J }, mosse: (tavola, ferma) => (ferma ? (tavola ? mosseFermoTavola() : mosseFermo()) : tavola ? mosseTavola() : mosseSci()) }
 
 let banca = null
 /** { persona(posa, i), muoviti(), animata(i, lod) } — si prepara una volta sola, la prima volta che serve. */
@@ -1142,4 +1221,4 @@ export function gruppoDiGente(F, posti) {
 }
 
 /** Il laboratorio delle figure, per chi inventa mosse nuove con lo stesso corpo (src/figure-azione.js). */
-export const officina = { V, R, verso, cadutaSci, SUOLA, CORPI, PARTE, lato, euler, inclina, piede, dirs, mano, gambe, piantati, impugnati, conSci, piediSci, posaSci, posaTavola, fermoSci, fermoTavola, sedutoTavola, cadutaTavola, seduta, mosseSci, vestito, materialePersona, indicizza, conMosse, giunti, tinta, vesti }
+export const officina = { V, R, vestitoPer, verso, cadutaSci, SUOLA, CORPI, PARTE, lato, euler, inclina, piede, dirs, mano, gambe, piantati, impugnati, conSci, piediSci, posaSci, posaTavola, fermoSci, fermoTavola, sedutoTavola, cadutaTavola, seduta, mosseSci, vestito, materialePersona, indicizza, conMosse, giunti, tinta, vesti }

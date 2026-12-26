@@ -4,13 +4,22 @@
 import * as THREE from 'three'
 import { materialeGente, PASSO } from './folla.js'
 import { occupati, seduto, POSTI_CABINA } from './veicoli.js'
-import { dichiarazioniFila, posizioneFila, normaleFila, filaSeduta, imbarco, sbarco, allaPorta, passeggero } from './imbarco-npc.js'
+import { dichiarazioniFila, posizioneFila, normaleFila, filaSeduta, imbarco, sbarco, allaPorta, passeggero, passeggeroVicino, Pendola } from './imbarco-npc.js'
+import { qualita } from './qualita.js'
+import { manicaDestra } from './presa-portasci.js'
+import { FilaImbottita } from './fila-imbottita.js'
+import { Portasci } from './portasci-npc.js'
 import { MISURE } from './misure.js'
 import { uscita } from './salita.js'
+import { attesa, chiC, equipaggio, ORDINE_CABINA, punta } from './chi-sale.js'
+import { vivo } from './vivo.js'
 
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
 const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(1, 1, 1), SU = new THREE.Vector3(0, 1, 0)
-const NASTRO = 1.05, RIGA = 1.7, RIGHE = 3 // velocità del nastro, distanza fra le file, quante file oltre a chi è sul nastro
+// Inverso di numero() in chi-sale.js. Il gruppo ha un numero assoluto,
+// anche negativo. L'oscillazione è registrata sul veicolo fisico 0..n-1.
+const veicoloDi = (K, n) => ((-n % K.n) + K.n) % K.n
+const NASTRO = 1.05, RIGA = 1.7, RIGHE = 5, SCIVOLA = 17, ENTRA = 6.5 // velocità del nastro, distanza fra le file, quante file oltre a chi è sul nastro; chi arriva: da quanti metri e in quanti secondi
 /** Quanto è alto, sopra la quota della stazione, il pavimento d'imbarco: prima il tappeto, poi il nastro (stazioni.js, imbarco). Gli sci ci salgono dolcemente. */
 const pavimento = ({ zN }, z) => Math.max(0.133 * smooth(zN + 0.95, zN + 0.25, z), 0.064 * smooth(zN + 2.6, zN + 1.9, z)) * smooth(-0.5, 0.1, z)
 const CANCELLO = { 'Malga Calice': 7.9, Blosegg: 2.4 } // dove aspetta la prima fila (z di stazione)
@@ -20,7 +29,7 @@ const CANCELLO = { 'Malga Calice': 7.9, Blosegg: 2.4 } // dove aspetta la prima 
 const RITARDO = [0.1, 0.42, 0, 0.55, 0.24, 0.66, 0.16, 0.5], FILE = 10
 const VANNO = 13, SPARSI = 5.2 // dopo quanti secondi, ormai lontani, si cominciano a perdere di vista, e in quanti l'ultimo è andato: uno per volta, mai la fila intera
 const PERSONA = posizioneFila + `
-  vVia=mossa.y<-90.?clamp((mossa.z-${VANNO}.-ritardi[cq]*5.)/1.6,0.,1.):0.;`
+  vVia=mossa.y<-90.?clamp((mossa.z-${VANNO}.-ritardi[cq]*5.)/1.6,0.,1.):clamp(1.-mossa.z-ritardi[cq]*.6,0.,1.);`
 const SVANISCE = 'if(vVia>.001&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<vVia) discard;\n'
 const DICHIARA = dichiarazioniFila(RITARDO)
 function personale(base, chiave) {
@@ -33,17 +42,58 @@ const SPOGLI = new Map(), SCI = 10 // la zona «sci» in PARTE di folla.js
 /** La stessa persona a mani libere: gli stessi vertici, con un indice che salta gli sci (si riconoscono dalla zona del colore). */
 function senzaSci(g) {
   if (SPOGLI.has(g)) return SPOGLI.get(g); const zone = g.userData.zone, n = g.index ? g.index.count : g.attributes.position.count, idx = []; if (!zone) return g
-  for (let i = 0; i < n; i += 3) { const v = [0, 1, 2].map((k) => (g.index ? g.index.getX(i + k) : i + k)); if (zone[v[0]] >> 6 !== SCI) idx.push(...v) }
-  const s = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) s.setAttribute(k, a); s.morphAttributes = g.morphAttributes; s.morphTargetsRelative = g.morphTargetsRelative; s.setIndex(idx); s.boundingSphere = g.boundingSphere; s.boundingBox = g.boundingBox; SPOGLI.set(g, s); return s
+  for (let i = 0; i < n; i += 3) {
+    const a = g.index ? g.index.getX(i) : i
+    if (zone[a] >> 6 !== SCI) idx.push(a, g.index ? g.index.getX(i + 1) : i + 1, g.index ? g.index.getX(i + 2) : i + 2)
+  }
+  const s = new THREE.BufferGeometry()
+  // L'IK agisce sui vertici della manica solo nella posa senza sci.
+  // Prepariamo le copie al caricamento prima che cominci lo scambio.
+  for (const [k, a] of Object.entries(g.attributes)) {
+    s.setAttribute(k, k === 'position' || k === 'normal' ? a.clone().setUsage(THREE.DynamicDrawUsage) : a)
+  }
+  s.morphAttributes = g.morphAttributes
+  s.morphTargetsRelative = g.morphTargetsRelative
+  s.setIndex(idx)
+  s.boundingSphere = g.boundingSphere
+  s.boundingBox = g.boundingBox
+  SPOGLI.set(g, s)
+  return s
+}
+
+// Anche le due cabine consecutive condividono questi quattro modelli.
+// Il modello leggero resta in scena se l'operaio non è disponibile.
+const raggiAbito = { leggera: 0, media: 2.2, alta: 3.8, ultra: 5.2 }
+function vestizione(c) {
+  const v = {}
+  v.pronto = new Promise(r => setTimeout(r, 0)).then(() => passeggeroVicino(c.giacca)).then(con => {
+    if (!con) return
+    const senza = senzaSci(con)
+    senza.userData.manica = manicaDestra(con)
+    v.dettaglio = { con, senza }
+  }).catch(e => console.warn('[imbarco] resto sulla maglia base', e))
+  return v
+}
+function avvicina(c, o, occhio, seduto) {
+  c.normale ??= o.userData
+  const r = raggiAbito[qualita.nome]
+  if (!r || !occhio) { o.userData = c.normale; return }
+  const d2 = o.position.distanceToSquared(occhio)
+  if (d2 < (r + 3) ** 2) c.abito ??= vestizione(c)
+  const vicino = c.abito?.dettaglio
+  const limite = r + (o.userData === vicino ? .58 : 0)
+  o.userData = vicino && d2 < limite * limite && seduto < 1 ? vicino : c.normale
 }
 
 export class Figuranti {
   constructor(imp, gruppo, F) {
+    this.pendole = []
     this.imp = imp; this.cabine = imp.tipo === 'cabinovia'; this.gruppo = new THREE.Group(); gruppo.add(this.gruppo); this.n = 0
     const metti = (g, m, q) => { const o = new THREE.InstancedMesh(g, m, q); o.count = 0; o.visible = false; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; this.gruppo.add(o); return o }
     if (!this.cabine) {
       this.posti = occupati(imp.posti)
       const luogo = this.posti.map((i) => [seduto(imp.posti, i) * 1.03, 0.12 * Math.sin(i * 2.3)]); this.centri = luogo.map((q) => q[0])
+      this.filaVicina = new FilaImbottita(luogo)
       GENTE ??= personale(materialeGente, 'gente')
       const gg = filaSeduta(F, imp.posti, this.posti, luogo, imp.nastro?.zN)
       this.scarti = [0, 1, 2, 3].map(() => new THREE.InstancedBufferAttribute(new Float32Array(FILE * 4), 4)); this.mosse = new THREE.InstancedBufferAttribute(new Float32Array(FILE * 4), 4)
@@ -53,6 +103,7 @@ export class Figuranti {
     this.piedi = [] // chi cammina davvero: maglie coi fotogrammi del passo
     const cammina = (g) => { const o = new THREE.Mesh(g, materialeGente); o.visible = false; o.castShadow = o.receiveShadow = true; this.gruppo.add(o); return o }
     if (this.cabine) this.pronti = Promise.all(POSTI_CABINA.map(passeggero)).then(maglie => {
+      this.portasci = new Portasci(this.gruppo, maglie)
       this.piedi = Array.from({ length: 8 }, (_, i) => {
         const con = maglie[i % 4], o = cammina(con)
         o.userData = { con, senza: senzaSci(con) }
@@ -60,6 +111,11 @@ export class Figuranti {
       })
     }).catch(e => console.warn('[imbarco]', e))
     const chi = imp.nome.length % 2 ? 1 : 3; this.addetto = cammina(F.camminatore(chi, 1)); this.vesti = [this.addetto.geometry, null]; setTimeout(() => { this.vesti[1] = F.camminatore(chi, 0) }, 3000 + imp.nome.length * 90) // a due passi da te è fatto più fine
+  }
+
+  oscillazione(i, matrice, yaw, t) {
+    const pendola = this.pendole[i] ??= new Pendola()
+    pendola.leggi(matrice, yaw, t)
   }
 
   /** Coordinate di stazione → mondo. */
@@ -91,12 +147,12 @@ export class Figuranti {
     return via
   }
   passo(o, [x, y, z, a], giro, strada, fermo) { // strada: metri fatti a piedi, così il piede a terra non scivola
-    o.visible = true; o.position.set(x, y, z); o.rotation.y = a + giro
+    o.visible = true; o.position.set(x, y, z); o.rotation.set(0, a + giro, 0)
     const w = o.morphTargetInfluences, k = ((strada / PASSO) % 1 + 1) % 1 * 6, i = Math.floor(k), f = k - i; w.fill(0)
     for (const [j, p] of [[i, 1 - f], [(i + 1) % 6, f]]) if (j) w[j - 1] += p * (1 - fermo)
     w[5] = fermo
   }
-  nascondi() { if (this.n === 0) return; this.n = 0; for (const o of this.gente) { o.count = 0; o.visible = false } for (const o of this.piedi) o.visible = false; this.addetto.visible = false }
+  nascondi() { if (this.n === 0) return; this.n = 0; this.filaVicina?.nascondi(); for (const o of this.gente) { o.count = 0; o.visible = false } for (const o of this.piedi) o.visible = false; this.addetto.visible = false }
 
   /** `t` è il tempo del convoglio, `ora` quello vero; (x, z) chi guarda; tuo: ci sei seduto tu. */
   muovi(x, z, t, ora) {
@@ -110,42 +166,65 @@ export class Figuranti {
     const fine = Math.min(dv, dm) < 22 && this.vesti[1]; this.addetto.geometry = fine || this.vesti[0]
     this.passo(this.addetto, W(ax, az + strada, 0.02), guarda * (1 - svolta) + (dritto || 0) * svolta, u < .44 ? strada : 6.4 - strada, 1 - k * svolta)
     if (this.cabine) return this.conCabine(W, K, t, capo)
-    let conta = 0; const N = this.posti.length
+    const io = capo === 'valle' ? this.dentro(W, x, z) : null; let conta = 0; const N = this.posti.length
     const fune = i.quota(capo === 'valle' ? 3.4 : i.L - 3.4)
-    const metti = (p, yaw, inclina, siede, dove, alzata, scarto, fianco = 0) => { // scarto(n) → [di lato, lungo] nelle coordinate di stazione, rispetto alla fila
+    const metti = (n, p, yaw, inclina, siede, dove, alzata, scarto, fianco = 0) => { // scarto(n) → [di lato, lungo] nelle coordinate di stazione, rispetto alla fila
       if (conta >= FILE) return
-      Q.setFromAxisAngle(SU, yaw); if (inclina) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), inclina)); if (fianco) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), fianco)); M.compose(P.set(...p), Q, S); this.gente[0].setMatrixAt(conta, M)
+      Q.setFromAxisAngle(SU, yaw); if (inclina) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), inclina)); if (fianco) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), fianco))
+      P.set(...p)
+      this.pendole[veicoloDi(K, n)]?.applica(t, P, Q, dove < -90 ? 1 - smooth(0, .72, alzata) : smooth(0, 1, siede))
+      M.compose(P, Q, S); this.gente[0].setMatrixAt(conta, M)
       this.mosse.setXYZW(conta, siede, dove, alzata, fune - p[1]); for (let n = 0; n < N; n++) { const [u, v] = scarto(n), A = this.scarti[n >> 1].array, k = conta * 4 + (n & 1) * 2; A[k] = u; A[k + 1] = v } conta++
     }
     const sale = imbarco(K) - K.da, scende = sbarco(i) - K.da // strada fatta quando ci si siede e quando ci si alza
     const tSale = K.quando(sale), tScende = K.quando(scende), zC = CANCELLO[i.nome] ?? 9.9, fila = (zC + imbarco(K)) / NASTRO
     const mio = i.mia ? K.quando(Math.max(0, i.mia.s - K.da)) : -1 // sulla tua seggiola ci sei solo tu: chi occupava quel posto non c'è
-    for (let n = 0; n < K.n; n++) {
-      if (n % 3 === 0) continue // le seggiole che vanno su vuote
-      const q = ((t + n * K.ogni) % K.T + K.T) % K.T
-      if (mio >= 0 && Math.abs(((q - mio) % K.T + K.T * 1.5) % K.T - K.T / 2) < K.ogni * 0.7) continue
-      if (capo === 'valle') {
-        const tau = ((tSale - q) % K.T + K.T) % K.T; if (tau > fila + K.ogni * RIGHE) continue
-        const r = Math.max(0, (tau - fila) / K.ogni), b = Math.floor(r), f = r - b, coda = (u) => zC + RIGA * (b + smooth(0.55, 0.8, u)), zq = tau < fila ? -imbarco(K) + tau * NASTRO : coda(f), aperto = fila - tau
+    const mia = (q) => mio >= 0 && Math.abs(((q - mio) % K.T + K.T * 1.5) % K.T - K.T / 2) < K.ogni * 0.7, w0 = Math.max(2.6, Math.min(4.4, i.posti * 0.56)) + 0.8
+    if (capo === 'valle') {
+      i.coda = false
+      for (let n = Math.ceil((t - tSale) / K.ogni), fino = n + RIGHE + Math.ceil(fila / K.ogni); n <= fino; n++) { // n: il numero della seggiola che si aspetta (chi-sale.js)
+        const squadra = equipaggio(i, n), tau = tSale + n * K.ogni - t; if (!squadra || mia(tSale - tau)) continue
+        const aperto = fila - tau, arriva = aperto + attesa(i, n, K.ogni); if (arriva < 0) continue; if (aperto < 0 && punta(i, n) > 0) i.coda = true
+        // davanti quanti ne ho? Ognuno che parte fa scorrere la fila di un posto
+        let b = 0; if (aperto < 0) for (let j = n - 1; j >= n - RIGHE; j--) if (equipaggio(i, j)) { const e = aperto + (n - j) * K.ogni; b += e <= 0 ? 1 : e < K.ogni ? smooth(0.55, 0.8, 1 - e / K.ogni) : 0 }
+        const zq = aperto > 0 ? -imbarco(K) + tau * NASTRO : zC + RIGA * b, qui = chiC(squadra, N)
         const w = W(-2.5, zq, 0.03); { const su = i.nastro && pavimento(i.nastro, zq); if (su) w[1] = Math.max(w[1], i.nastro.y + su) }
-        // in coda ci si fa avanti uno dopo l'altro e nessuno sta allineato; aperto il cancelletto si parte chi prima chi dopo, e sul nastro si è pari
-        metti(w, w[3] + Math.PI, 0, 1 - Math.min(1, tau / .56), zq, 99, (k) => {
-          const R = RITARDO[(k + n * 3) % 8], storto = 0.2 * Math.sin(n * 3.1 + k * 2.3), largo = 0.1 * Math.sin(n * 1.7 + k * 4.1)
-          if (aperto <= 0) return [largo, coda(Math.max(0, Math.min(1, f + (R - 0.33) * 0.42))) - zq + storto]
-          const parte = R * 1.5, resta = 1 - smooth(parte, parte + 3.4, aperto); return [largo * resta, (NASTRO * Math.min(aperto, parte) + storto * (1 - smooth(0, 1, aperto))) * resta]
+        // si arriva scivolando, uno dopo l'altro; in coda si sta tutti nella corsia di fuori, a due a due: quella di dentro resta libera per chi gioca
+        const stretti = smooth(0.35, 0.95, b)
+        metti(n, w, w[3] + Math.PI, 0, 1 - Math.min(1, tau / .56), zq, arriva * 1.1, (k) => {
+          const g = qui.indexOf(k); if (g < 0) return [0, 900]
+          const R = RITARDO[(k + n * 3 & 7)], storto = 0.2 * Math.sin(n * 3.1 + k * 2.3), largo = 0.1 * Math.sin(n * 1.7 + k * 4.1), v = 1 - Math.min(1, Math.max(0, arriva - R * 1.6) / ENTRA), da = SCIVOLA * v * v
+          if (aperto <= 0) {
+            const coppia = g >> 1, X = w0 / 4 + ((g % 2) - 0.5) * 0.72, u = largo + (X - this.centri[k]) * stretti + da * 0.05 * Math.sin(n + k * 2), z = storto * (1 - stretti * 0.6) + (coppia - 0.5) * 0.62 * stretti + da
+            return this.scansa(io, -2.5 - this.centri[k] - u, zq + z, u, z) // la maglia guarda la stazione: il suo lato è all'incontrario
+          }
+          const parte = R * 1.5, resta = 1 - smooth(parte, parte + 3.4, aperto); return [largo * resta, (NASTRO * Math.min(aperto, parte) + storto * (1 - smooth(0, 1, aperto))) * resta + da]
         })
-      } else {
-        const tau = q - tScende; if (tau < 0 || tau > VANNO + SPARSI) continue
+      }
+    } else {
+      const prima = this.tCima ?? t; this.tCima = t; const passato = t > prima && t - prima < 1
+      for (let n = Math.floor((t - tScende) / K.ogni), da = n - Math.ceil((VANNO + SPARSI) / K.ogni); n >= da; n--) {
+        const squadra = equipaggio(i, n), tau = t - tScende - n * K.ogni; if (!squadra || mia(tScende + tau) || tau > VANNO + SPARSI) continue; const qui = chiC(squadra, N)
         // ci si alza uno alla volta, la rampa dà la spinta a ognuno la sua, e si va giù per la pista
-        const L = (this.vie ??= [this.via(-1), this.via(1)])[n % 2], corre = Math.min(tau, 9), d = tau * 1.4 + 0.24 * corre * corre + 0.24 * 18 * (tau - corre), u = Math.min(L.length - 1.01, d / 1.5), e = Math.floor(u), f = u - e, A = L[e], B = L[e + 1]
+        const L = (this.vie ??= [this.via(-1), this.via(1)])[n & 1], corre = Math.min(tau, 9), d = tau * 1.4 + 0.24 * corre * corre + 0.24 * 18 * (tau - corre), u = Math.min(L.length - 1.01, d / 1.5), e = Math.floor(u), f = u - e, A = L[e], B = L[e + 1]
         const X = A[0] + (B[0] - A[0]) * f, Z = A[1] + (B[1] - A[1]) * f, yaw = A[2] + (B[2] - A[2]) * f, sx = Math.sin(yaw), sz = Math.cos(yaw), h = (l, s) => i.suolo(X + sz * l + sx * s, Z - sx * l + sz * s), piano = smooth(2, 7, d)
-        metti([X, h(0, 0) * (1 - piano) + (h(0, -1.4) + h(0, 1.4)) / 2 * piano + 0.03, Z], yaw, Math.atan((h(0, -1.2) - h(0, 1.2)) / 2.4) * smooth(0, 1.5, d), 0, -99, tau, (k) => {
-          const R = RITARDO[k], via = Math.max(0, tau - R), va = Math.min(via, 9), D = Math.min(tau, R) * 1.25 + via * (1.4 + 0.3 * Math.sin(n + k * 2.6)) + (0.2 + 0.07 * Math.sin(n * 2.2 + k * 1.9)) * (va * va + 18 * (via - va)); return [this.centri[k] * 0.55 * smooth(2, 16, D), Math.max(-7, Math.min(7, D - d))]
+        metti(n, [X, h(0, 0) * (1 - piano) + (h(0, -1.4) + h(0, 1.4)) / 2 * piano + 0.03, Z], yaw, Math.atan((h(0, -1.2) - h(0, 1.2)) / 2.4) * smooth(0, 1.5, d), 0, -99, tau, (k) => {
+          if (!qui.includes(k)) return [0, 900]
+          const R = RITARDO[k], via = Math.max(0, tau - R), va = Math.min(via, 9), D = Math.min(tau, R) * 1.25 + via * (1.4 + 0.3 * Math.sin(n + k * 2.6)) + (0.2 + 0.07 * Math.sin(n * 2.2 + k * 1.9)) * (va * va + 18 * (via - va)), l = this.centri[k] * 0.55 * smooth(2, 16, D), v = Math.max(-7, Math.min(7, D - d))
+          // appena si comincia a perderlo di vista, al suo posto c'è uno sciatore vero che continua la discesa (affollamento.js)
+          const lascia = VANNO + R * 5; if (passato && tau >= lascia && tau - (t - prima) < lascia) { const a = this.centri[k] + l; vivo.manda('sceso', { imp: i, x: X + a * sz + v * sx, z: Z - a * sx + v * sz, yaw, v: 5, squadra: n }) }
+          return [l, v]
         }, Math.atan((h(1.6, 0) - h(-1.6, 0)) / 3.2) * piano)
       }
     }
     for (const o of this.gente) { o.count = conta; o.visible = conta > 0; o.instanceMatrix.needsUpdate = true } this.mosse.needsUpdate = true; for (const a of this.scarti) a.needsUpdate = true
+    this.filaVicina.aggiorna(this, x, z)
   }
+
+  /** Dove sei tu nelle coordinate della stazione a valle, se sei lì vicino. */
+  dentro(W, x, z) { const [X, , Z, a] = W(0, 0), dx = x - X, dz = z - Z, u = dx * Math.cos(a) - dz * Math.sin(a), v = dx * Math.sin(a) + dz * Math.cos(a); return Math.abs(u) < 9 && v > 0 && v < 34 ? [u, v] : null }
+  /** Chi è in fila ti fa posto: se gli arrivi addosso si sposta di lato quanto basta. */
+  scansa(io, X, Z, u, z) { if (!io) return [u, z]; const dx = X - io[0], dz = Z - io[1], k = 1.7 * Math.exp(-dz * dz / 5); return Math.abs(dx) < k ? [u - (dx > 0 ? 1 : -1) * (k - Math.abs(dx)), z] : [u, z] }
 
   /** Cabinovia: quattro per volta, entrano mentre la cabina passa piano lungo il marciapiede. */
   conCabine(W, K, t, capo) {
@@ -154,23 +233,31 @@ export class Figuranti {
     const quando = K.quando(s - K.da), velocita = K.passo(s)
     const fune = i.quota(valle ? 3.4 : i.L - 3.4)
     for (const o of this.piedi) o.visible = false
-    for (let c = 0; c < K.n; c++) {
-      if (c % 4 === 1) continue // vettura vuota, anche quando sale il giocatore
-      const q = ((t + c * K.ogni) % K.T + K.T) % K.T
-      const tau = valle ? ((quando - q) % K.T + K.T) % K.T : q - quando
-      if (tau < 0 || tau >= (valle ? 2 * K.ogni : 13)) continue
-      for (let j = 0; j < 4; j++) {
-        const indice = [3, 1, 2, 0][j], posto = POSTI_CABINA[indice] // prima i due accanto alla porta
+    const primo = valle ? Math.ceil((t - quando) / K.ogni) : Math.floor((t - quando) / K.ogni)
+    for (let q = 0; q < 2; q++) { // le due cabine che contano: la prossima e quella dopo, o le ultime due arrivate
+      const c = valle ? primo + q : primo - q, tau = valle ? quando + c * K.ogni - t : t - quando - c * K.ogni, quanti = equipaggio(i, c)
+      if (!quanti || tau < 0 || tau >= (valle ? 2 * K.ogni : 13)) continue
+      const veicolo = this.pendole[veicoloDi(K, c)]
+      // Se due cabine di seguito hanno passeggeri, chi aspetta la seconda
+      // lascia spazio agli sci in spalla della prima fila. Si usa il tempo
+      // del percorso anche per il passo, senza cambiare la soglia d'imbarco.
+      const fila = valle && q && equipaggio(i, c - 1) ? 2.2 * smooth(K.ogni, K.ogni + 5.4, tau) : 0
+      for (let j = 0; j < quanti; j++) {
+        const indice = ORDINE_CABINA[j], posto = POSTI_CABINA[indice] // prima i due accanto alla porta
         const o = this.piedi[indice + (tau >= K.ogni ? 4 : 0)]
-        const m = allaPorta(posto, j, valle, tau, velocita)
+        const m = allaPorta(posto, j, valle, tau + fila, velocita)
         const p = W(m.x, m.z, m.su)
         p[1] += (fune + posto.y - p[1]) * m.aBordo
-        o.geometry = m.sci ? o.userData.con : o.userData.senza
         o.scale.setScalar(1 - (1 - posto.scala) * m.aBordo)
         this.passo(o, p, m.giro, m.strada + j * .31, 0)
+        veicolo?.applica(t, o.position, o.quaternion, m.aBordo)
+        avvicina(this.portasci.coppie[indice], o, this.portasci.occhio, m.siede)
+        o.geometry = m.sci ? o.userData.con : o.userData.senza
         const w = o.morphTargetInfluences
         for (let k = 0; k < 5; k++) w[k] *= 1 - m.siede
         w[6] = m.siede
+        if (m.sci) this.portasci.inSpalla(indice, o)
+        else if (veicolo?.t === t) this.portasci.scambio(indice, o, veicolo.matrice, m.trasporto, m.presa)
       }
     }
   }

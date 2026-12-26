@@ -2,6 +2,7 @@
 // (colore × 2 × tinta, dove 0,5 lascia com'è), così vanno d'accordo con ombre, pendii e foschia.
 // Ogni solco ha i bordi alzati, la parete al sole e quella in ombra; in conduzione è netto, in derapata largo e raschiato.
 import * as THREE from 'three'
+import { GOBBE } from './gobbe.js'
 
 const U = [-1.45, -1.05, -0.62, 0, 0.62, 1.05, 1.45], C = U.length // bordo, orlo, parete, fondo, parete, orlo, bordo
 const PASSO = 0.3, LUNGO = 0.95, SALTO = 9 // metri fra due sezioni: corti dove la traccia cambia, lunghi dove va via liscia; oltre SALTO ci si è spostati di colpo
@@ -16,15 +17,15 @@ export class Tracce {
     this.P = attr('position', 3); this.T = attr('tinta', 4); this.S = attr('striscia', 3) // u, metri lungo la traccia, quanto è raschiata
     g.setIndex(new THREE.BufferAttribute(idx, 1)); g.setDrawRange(0, 0)
     const m = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+      uniforms: { uGobbe: GOBBE.uGobbe }, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
       blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
       vertexShader: 'attribute vec4 tinta; attribute vec3 striscia; varying vec4 T; varying vec3 S; varying float D; void main(){ T=tinta; S=striscia; vec4 p=modelViewMatrix*vec4(position,1.); D=-p.z; p.xyz*=1.-.004*smoothstep(50.,220.,D); gl_Position=projectionMatrix*p; }' /* lontano la neve ha meno punti: un filo più vicino all\'occhio, se no la traccia ci sparisce sotto */,
       fragmentShader: /* glsl */`
-      varying vec4 T; varying vec3 S; varying float D;
+      varying vec4 T; varying vec3 S; varying float D; uniform float uGobbe;
       float hh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
       float nn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
       void main(){
-        float vicino=1.-smoothstep(8.,28.,D), a=abs(T.a)*(1.-smoothstep(160.,420.,D)); if(T.a<0.) a*=smoothstep(26.,60.,D); // forza negativa: lì la neve è scavata davvero (solchi.js), il disegno serve solo da lontano
+        float vicino=1.-smoothstep(8.,28.,D), a=abs(T.a)*(1.-smoothstep(160.,420.,D))*mix(1.,.3,smoothstep(45.,130.,D)); if(T.a<0.) a*=smoothstep(26.,60.,D); a*=1.-smoothstep(38.,82.,D)*smoothstep(.02,.18,uGobbe); /* fra le gobbe la neve lontana è più semplice della scia: spunterebbe a trattini */ // forza negativa: lì la neve è scavata davvero (solchi.js), il disegno serve solo da lontano
         vec3 c=T.rgb;
         if(vicino>0.){
           c+=(nn(vec2(S.x*5.,S.y*9.))-.5)*.07*vicino;                                  // la grana dei cristalli smossi
@@ -37,15 +38,15 @@ export class Tracce {
     this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 2; scena.add(this.mesh)
   }
 
-  /** La quota della neve com'è disegnata (la maglia vicina ha un punto ogni 2,5 m), così il solco non affonda e non galleggia. */
+  /** La quota della neve com'è disegnata (la maglia vicina ha un punto ogni 1,25 m), così il solco non affonda e non galleggia. */
   quota(x, z) { return this.pendio(x, z) + (this.mondo.mossa?.quanto(x, z) ?? 0) }
   /** Lo stesso, senza la neve spostata (neve-mossa.js). */
   pendio(x, z) {
     const M = this.mondo; if (!M.piste) return M.altezza(x, z)
-    const L = 2.5, u = (x - M.min[0]) / L, v = (z - M.min[1]) / L, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j
+    const L = 1.25, u = (x - M.min[0]) / L, v = (z - M.min[1]) / L, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j
     const h = (I, J) => { const k = I * 65536 + J; let q = this.quote.get(k); if (q === undefined) { if (this.quote.size > 4000) this.quote.clear(); const X = M.min[0] + I * L, Z = M.min[1] + J * L; q = M.grezza(X, Z) + M.cunette(X, Z, M.piste.vicina(X, Z, this._p ??= {}).margine); this.quote.set(k, q) } return q }
     const K = this.casella ??= [NaN, 0, 0, 0, 0, 0]; if (K[0] !== i || K[1] !== j) { K[2] = h(i, j); K[3] = h(i + 1, j); K[4] = h(i, j + 1); K[5] = h(i + 1, j + 1); K[0] = i; K[1] = j } // quasi sempre si chiede ancora lo stesso quadretto
-    return a + b < 1 ? K[2] * (1 - a - b) + K[3] * a + K[4] * b : K[5] * (a + b - 1) + K[4] * (1 - a) + K[3] * (1 - b)
+    const su = M.gobbe?.alza(x, z) ?? 0; return su + (a + b < 1 ? K[2] * (1 - a - b) + K[3] * a + K[4] * b : K[5] * (a + b - 1) + K[4] * (1 - a) + K[3] * (1 - b))
   }
 
   /** Quanti pezzi di traccia restano, secondo il livello di qualità (fino al posto riservato). */
@@ -56,6 +57,14 @@ export class Tracce {
   /** Neve di nuovo intatta. */
   svuota() { this.ult = null; this.era++; this.k = 0; this.g.setDrawRange(0, 0); this.quote.clear(); this.casella = null }
 
+  /** Dove si è già passati il segno nuovo pesa meno: un solco sopra l'altro confonde la neve, non la fa sempre più blu. */
+  gia(x, z) {
+    const G = this.passate ??= new Map(), k = Math.round(x / 0.45) * 65536 + Math.round(z / 0.45); let c = G.get(k)
+    if (!c || c.era !== this.era || this.k - c.slot > this.usa) { if (G.size > 12000) G.clear(); G.set(k, c = { era: this.era, slot: this.k, n: 0 }) }
+    else { if (this.k - c.slot > 14) c.n++; c.slot = this.k }
+    return 1 / (1 + 0.6 * Math.min(6, c.n))
+  }
+
   /** La sezione di un solco in q, con direzione dir. o: { largo, fresca, spigolo (-1..1), botta } */
   sezione(q, dir, o) {
     const px = -dir.z, pz = dir.x, e = Math.min(1, Math.abs(o.spigolo)), fr = o.fresca, sk = Math.min(1, o.largo * 1.6)
@@ -63,9 +72,10 @@ export class Tracce {
     const fuori = Math.sign(o.spigolo) > 0 ? -1 : 1 // dalla parte di fuori della curva la lamina butta la neve
     const sole = px * this.sx + pz * this.sz // > 0: il lato +1 guarda il sole, quindi è la sua parete a stare in ombra
     const prof = 0.88 + 0.12 * Math.max(e, o.botta) + 0.4 * fr - 0.3 * sk // nella fresca il solco è fondo
+    const meno = this.gia(q.x, q.z)
     return U.map((t) => {
       const lato = Math.sign(t), a = Math.abs(t), l = T ? lato * (0.8 * w + (a - 0.8) * Math.min(w, 0.15)) * (a > 0) : t * w, x = q.x + px * l, z = q.z + pz * l // il solco largo della tavola ha le pareti sottili come gli altri
-      let r = 0.5, g = 0.5, b = 0.5, forza = o.forza ?? 1, y = 0.012
+      let r = 0.5, g = 0.5, b = 0.5, forza = (o.forza ?? 1) * meno, y = 0.012
       if (a > 1.2) forza = 0
       else if (a > 0.9) { // l'orlo di neve spinta: più alto e chiaro dalla parte di fuori
         const k = 0.55 + (lato === fuori ? 0.55 * e : 0) + 0.3 * fr + 0.2 * sk
@@ -73,9 +83,9 @@ export class Tracce {
       } else if (a > 0) { // parete: in ombra quella che volta le spalle al sole
         const luce = Math.max(-1, Math.min(1, -lato * sole * 1.6)), ombra = (1 - luce) / 2
         const dentro = prof * (lato === fuori ? 1 + 0.5 * e : 1 - 0.25 * e)
-        r += (0.05 * (1 - ombra) - 0.175 * ombra) * dentro; g += (0.04 * (1 - ombra) - 0.128 * ombra) * dentro; b += (0.028 * (1 - ombra) - 0.048 * ombra) * dentro
-        r -= 0.03 * dentro; g -= 0.02 * dentro; y += 0.02 * fr
-      } else { const d = prof * (1 - 0.45 * sk); r -= 0.098 * d; g -= 0.074 * d; b -= 0.03 * d } // il fondo: azzurrino
+        r += (0.05 * (1 - ombra) - 0.158 * ombra) * dentro; g += (0.04 * (1 - ombra) - 0.13 * ombra) * dentro; b += (0.028 * (1 - ombra) - 0.084 * ombra) * dentro
+        r -= 0.024 * dentro; g -= 0.019 * dentro; b -= 0.008 * dentro; y += 0.02 * fr
+      } else { const d = prof * (1 - 0.45 * sk); r -= 0.086 * d; g -= 0.072 * d; b -= 0.046 * d } // il fondo: azzurrino
       return [x, this.quota(x, z) + y, z, r, g, b, forza, t]
     })
   }

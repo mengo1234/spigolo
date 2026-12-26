@@ -1,11 +1,12 @@
+import { mettiSci, afferraSci, chinoSci } from './sci-spalla.js'
 // Le follie della festa: chi salta dal tetto con gli sci, il tavolo che crolla sotto chi balla, la corsa coi vassoi, la birra spruzzata,
 // chi trema e corre a prendersi la coperta, la gara di ballo per chi arriva. Ognuna è un copione: recita(p, dt, motore) muove una persona sola.
 import * as THREE from 'three'
 import { AZIONI, B, balla, liscio, ridi, tieni } from './movimenti.js'
-import { INDICE } from './persone-corpo.js'
+import { stringiCoperta } from './gesto-coperta.js'
 import { Cantiere } from './edile.js'
 import { posa as montaSubito } from './fabbrica.js'
-const PI = Math.PI, H = { x: 0, y: 0, z: 0, g: 0 }, Q3 = { x: 0, y: 0, z: 0 }, M4 = new THREE.Matrix4(), M5 = new THREE.Matrix4(), P3 = new THREE.Vector3(), E3 = new THREE.Euler(0, 0, 0, 'YXZ'), Q4 = new THREE.Quaternion(), S1 = new THREE.Vector3(1, 1, 1), S3 = new THREE.Vector3()
+const PI = Math.PI, H = { x: 0, y: 0, z: 0, g: 0 }, Q3 = { x: 0, y: 0, z: 0 }, M4 = new THREE.Matrix4(), M5 = new THREE.Matrix4(), P3 = new THREE.Vector3(), E3 = new THREE.Euler(0, 0, 0, 'YXZ'), Q4 = new THREE.Quaternion(), S1 = new THREE.Vector3(1, 1, 1)
 const lerp = (a, b, t) => a + (b - a) * t, gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), VUOTO = {}
 /** I piedi incollati sotto il corpo (sugli sci, in volo): niente passi. */
 function incolla(c, y = c.y, avanti = 0) { for (let i = 0; i < 2; i++) { const f = c.piedi[i]; c.casa(i, H, avanti); f.x = f.x1 = H.x; f.z = f.z1 = H.z; f.g = f.g1 = c.giro; f.y = f.y1 = y; f.t = 1; f.punta = 0 } c.fermi = true }
@@ -13,7 +14,7 @@ function incolla(c, y = c.y, avanti = 0) { for (let i = 0; i < 2; i++) { const f
 function verso(p, x, z, v, dt) { const c = p.corpo, dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz) || 1e-6, k = Math.min(1, v * dt / d); c.vx = dx * k / dt; c.vz = dz * k / dt; c.x += dx * k; c.z += dz * k; const y = c.suolo(c.x, c.z); c.y += Math.max(-3 * dt, Math.min(3 * dt, y - c.y)); if (d > .05) c.giro += gira(Math.atan2(dx, dz) - c.giro) * Math.min(1, dt * 7); return d }
 const volta = (c, g, dt, k = 5) => (c.giro += gira(g - c.giro) * Math.min(1, dt * k)), fermo = (c) => (c.vx = c.vz = 0)
 /** Mette un oggetto in un punto del gruppo, girato di giro e inclinato di su (radianti). */
-function posa(eng, g, h, x, y, z, giro, su = 0, rollio = 0, scala = S1) { if (!h) return; E3.set(su, giro, rollio); eng.cose.metti(h, M5.multiplyMatrices(g.G.matrixWorld, M4.compose(P3.set(x, y, z), Q4.setFromEuler(E3), scala))) }
+function posa(eng, g, h, x, y, z, giro, su = 0, rollio = 0, scala = S1, lontano = false) { if (!h) return; E3.set(su, giro, rollio); eng.cose.metti(h, M5.multiplyMatrices(g.G.matrixWorld, M4.compose(P3.set(x, y, z), Q4.setFromEuler(E3), scala)), 1, lontano) }
 const cosa = (p, tipo, n = 0) => { for (const q of p.cose) if (q.tipo === tipo && n-- === 0) return q.h; return null }
 const schizza = (eng, g, x, y, z, n, vel, alto, colori, r, terra = -.02) => { for (let i = 0; i < n; i++) { Q3.x = x; Q3.y = y; Q3.z = z; const V = eng.nelMondo(g, Q3); eng.schizzi.butta(V.x + (Math.random() - .5) * .3, V.y, V.z + (Math.random() - .5) * .3, (Math.random() - .5) * vel, alto * (.4 + Math.random() * .6), (Math.random() - .5) * vel, colori[i % colori.length], r * (.6 + Math.random() * .8), V.y + terra, 1.1) } }
 
@@ -32,15 +33,51 @@ export function dalTetto(C, M, S, suolo, W, z = -2.85, zp = -2.15) {
     if (m.st === 0) { fermo(c); volta(c, -PI / 2, dt); AZIONI.sta(c, p.t, VUOTO); T[B.sorriso] = .9; if (m.f > 6 + p.seme % 5) via(1) }
     else if (m.st === 1) { const d = verso(p, c.x < ue ? ue + .5 : ur - .35, zp, c.x < x0 || c.x > ue ? .85 : .62, dt); AZIONI.cammina(c, p.t, m); T[B.sx] += c.x > x0 ? 11 : 0; if (c.x > ue + .4 && d < .12 && c.x > ur - .6) via(2) }
     else if (m.st === 2) { const d = verso(p, colmo[0], colmo[1], .5, dt); AZIONI.cammina(c, p.t, m); if (d < .06) via(3) }
-    else if (m.st === 3) { fermo(c); volta(c, -PI / 2, dt); const k = liscio(.4, 1, m.f) * (1 - liscio(2.6, 3.2, m.f)); AZIONI.sta(c, p.t, VUOTO); T[B.ginocchia] += .26 * k; T[B.sx] += 50 * k; T[B.tx] += 14 * k; for (const i of [0, 1]) { const s = i ? -1 : 1; if (k > .1) { c.mano(i, s * .13, lerp(.9, .34, k), .30, k); c.dita(i, .6, .5) } } sci = m.f > 1.4 ? 'piedi' : 'spalla'; if (m.f > 3.2) { AZIONI.accoglie(c, p.t, { fa: 'acclama' }) } if (m.f > 1.4) incolla(c, c.suolo(c.x, c.z)); if (m.f > 5.6) { m.v = .4; via(4) } }
+    else if (m.st === 3) { fermo(c); volta(c, -PI / 2, dt); const k = liscio(.72, 1.47, m.f) * (1 - liscio(2.6, 3.2, m.f)); AZIONI.sta(c, p.t, VUOTO); chinoSci(c,k,B); sci = m.f > 1.4 ? 'piedi' : 'spalla'; if (m.f > 3.2) { AZIONI.accoglie(c, p.t, { fa: 'acclama' }) } if (m.f > 1.4) incolla(c, c.suolo(c.x, c.z)); if (m.f > 5.6) { m.v = .4; via(4) } }
     else if (m.st === 4) { m.v += 2.9 * dt; c.x -= m.v * dt; c.y = pia(c.x, z); fermo(c); c.giro = -PI / 2; scia(c, p.t, .8); incolla(c); sci = 'piedi'; if (p.dist < 60) schizza(eng, g, c.x + .5, c.y + .03, z, 2, 1.4, .9, ['#f4f8fd', '#e6eef8'], .016); if (c.x < ue - .1) { m.vy = .35; c.y = yg; via(5) } }
     else if (m.st === 5) { m.vy -= 9.8 * dt; c.y += m.vy * dt; c.x -= m.v * dt; scia(c, p.t, .1); T[B.stupore] = 1; T[B.bocca] = .9; for (const i of [0, 1]) { const s = i ? -1 : 1; c.mano(i, s * .62, 1.62 + .10 * Math.sin(m.f * 17 + i), .05); c.palmo(i, s * .7, .5, .2, 0, -1, .2); c.dita(i, .1, .1) } incolla(c); sci = 'piedi'; if (c.y <= 0 && c.x < x0) { c.y = 0; schizza(eng, g, c.x, .04, z, 26, 3.6, 2.6, ['#f4f8fd', '#ffffff', '#d9e4f0'], .022); via(6) } }
     else if (m.st === 6) { m.v = Math.max(0, m.v - 11 * dt); c.x -= m.v * dt; const giu = liscio(.12, .5, m.f) * (1 - liscio(4.2, 5.3, m.f)); scia(c, p.t, 1 - liscio(.3, .8, m.f)); T[B.ginocchia] += .30 * (1 - liscio(0, .5, m.f)); if (giu > 0) { T[B.by] = -.62 * giu; T[B.bz] = -.34 * giu; T[B.sx] = 14 * giu; for (const i of [0, 1]) { const s = i ? -1 : 1; c.mano(i, s * lerp(.4, .34, giu), lerp(1.2, m.f > 1.3 ? 1.5 + .1 * Math.sin(p.t * 9 + i) : .12, giu), m.f > 1.3 ? .1 : -.42, 0); c.dita(i, .1, .1) } c.siede = 0 } ridi(c, p.t, liscio(.6, 1.2, m.f)); T[B.sx] = 12 * giu; incolla(c, 0); sci = 'piedi'; if (m.v > 1) schizza(eng, g, c.x - .6, .03, z, 3, 2, 1.2, ['#f4f8fd', '#d9e4f0'], .018); if (m.f > 6.2) via(7) }
-    else { const d = m.f < 1.6 ? 9 : verso(p, H0[0], H0[1], .8, dt); if (m.f < 1.6) { fermo(c); AZIONI.sta(c, p.t, VUOTO); T[B.sx] = 50 * Math.sin(PI * m.f / 1.6); T[B.ginocchia] = .2 * Math.sin(PI * m.f / 1.6); sci = m.f < .8 ? 'piedi' : 'spalla' } else AZIONI.cammina(c, p.t, m); if (d < .1) { m.f = 0; m.st = 0 } }
+    else if (m.f < 2.18) {
+      fermo(c); AZIONI.sta(c, p.t, VUOTO)
+      c.fermi=true // il piede resta piantato finché entrambe le code hanno lasciato il pavimento
+      chinoSci(c, liscio(.02,.45,m.f) * (1-liscio(.86,1.51,m.f)), B)
+      sci = m.f < 1.25 ? 'piedi' : 'spalla'
+    } else if (Math.abs(gira(Math.atan2(H0[0]-c.x,H0[1]-c.z)-c.giro)) > .24) {
+      // Fa perno sugli scarponi prima di partire. Una svolta istantanea
+      // spazzerebbe la terrazza con la coda dello sci.
+      fermo(c); AZIONI.sta(c,p.t,VUOTO)
+      const delta = gira(Math.atan2(H0[0]-c.x,H0[1]-c.z)-c.giro)
+      c.giro += Math.sign(delta)*Math.min(Math.abs(delta),dt*2.35)
+    } else {
+      const d = verso(p, H0[0], H0[1], .8, dt)
+      AZIONI.cammina(c, p.t, m)
+      if (d < .1) { m.f = 0; m.st = 0 }
+    }
     if (sci === 'spalla') { c.mano(1, -.25, 1.32, .34); c.palmo(1, .3, .4, .7, .6, -.7, 0); c.dita(1, .8, .5); c.gomito(1, -.7, -1, -.1) }
     m.sci = sci; if (p.dist > eng.Q.cose * 2.4) { for (const h of [a, b]) if (h) eng.cose.nascondi(h); return }
-    if (sci === 'piedi') for (const i of [0, 1]) { const f = c.piedi[i], q = m.st === 4 || m.st === 3 ? Math.atan2(pia(f.x + .4, z) - pia(f.x - .4, z), .8) : m.st === 5 ? -.12 : 0; posa(eng, g, i ? b : a, f.x, f.y + .025, f.z, c.giro, q) } // −x davanti: in discesa la punta va giù
-    else for (const i of [0, 1]) { c.posa.punto(Q3, 'R_UpperArm', 0, .06, 0); const s = Math.sin(c.giro), k = Math.cos(c.giro); posa(eng, g, i ? b : a, Q3.x + s * .20 + k * (i ? .012 : -.012), Q3.y + .085 + i * .03, Q3.z + k * .20 - s * (i ? .012 : -.012), c.giro, .30, i ? PI : 0) }
+    const u = m.st === 3 ? THREE.MathUtils.clamp((m.f-.1)/1.9,0,1) : m.st === 7 ? 1-THREE.MathUtils.clamp((m.f-.4)/1.69,0,1) : +(sci === 'piedi')
+    const coppia = m.sciTetto ??= [{dx:0,dy:0,dz:0},{dx:0,dy:0,dz:0}]
+    const guanti = m.guantiSci ??= p.spec?.capi.some(capo => capo.n === 'guanti') ?? true
+    if (c.nuovo) { Q3.x = c.x-.20*c.k*Math.cos(c.giro); Q3.y = c.y+1.4*c.k; Q3.z = c.z+.20*c.k*Math.sin(c.giro) }
+    else {
+      c.posa.punto(Q3, 'R_UpperArm')
+      const a = c.giro-c.posa.giro, dx = Q3.x-c.posa.x, dz = Q3.z-c.posa.z
+      Q3.x = c.x + dx*Math.cos(a) + dz*Math.sin(a)
+      Q3.z = c.z - dx*Math.sin(a) + dz*Math.cos(a)
+      Q3.y += c.y-c.posa.y
+    }
+    for (const i of [0, 1]) {
+      const h = i ? b : a
+      if (!h) continue
+      const f = c.piedi[i]
+      const su = m.st === 4 || m.st === 3 ? Math.atan2(pia(f.x + .4, z) - pia(f.x - .4, z), .8) : m.st === 5 ? -.12 : 0
+      const q = mettiSci(c, i, Q3, f, su, u, coppia[i]); q.h = h
+      afferraSci(c, i, q, u, B, guanti)
+      const limite = eng.Q.casco
+      if (limite > 0 && h.v.inAttesa && p.dist < limite + 8) h.v.pronta ??= eng.cose.preparaVicino(h.v)
+      q.lontano = limite <= 0 || p.dist > limite * (h.banda ? 1 : 1.15)
+      if (u >= .975 || !eng.presa) posa(eng, g, h, q.x, q.y, q.z, c.giro, q.su, q.rollio, S1, q.lontano)
+    }
   } })
 }
 /** In posizione sugli sci: ginocchia piegate, busto avanti, mani larghe. */
@@ -89,17 +126,28 @@ export function spruzza(S, tipo, x, z, giro, y, meta) {
 // ───────── Trema, corre a prendere la coperta, si scalda, la riporta
 export function coperta(C, M, S, x, z, gancio) {
   C.tondo([gancio[0], 0, gancio[1]], [gancio[0], 1.62, gancio[1]], .035, M.vecchio, 8, .028); C.scatola(.34, .035, .035, M.scuro, gancio[0], 1.56, gancio[1]); S.ostacoli.push({ x: gancio[0], z: gancio[1], w: .2, d: .2 })
-  S.uno('bagnante', 'trema', x, z, -.4, { sul: true, y: 0, suolo: () => 0, cose: [['X', 'coperta']], recita(p, dt, eng) {
-    const c = p.corpo, m = p.m, g = p.gruppo, h = cosa(p, 'coperta'), t = p.t; m.f = (m.f ?? 0) + dt; if (m.f <= dt * 1.01 || m.st === undefined) m.st = 0; const via = (n) => { m.st = n; m.f = dt * 1.5 }, qx = gancio[0] - .42, qz = gancio[1] - .12; let addosso = false; c.siede = 0
+  S.uno('bagnante', 'trema', x, z, -.4, { sul: true, y: 0, suolo: () => 0, cose: [['X', 'coperta']], recita(p, dt) {
+    const c = p.corpo, m = p.m, t = p.t; m.f = (m.f ?? 0) + dt; if (m.f <= dt * 1.01 || m.st === undefined) m.st = 0; const via = (n) => { m.st = n; m.f = dt * 1.5 }, qx = gancio[0] - .42, qz = gancio[1]; let addosso = false; c.siede = 0
     if (m.st === 0) { fermo(c); volta(c, p.d.giro, dt); AZIONI.trema(c, t, m); if (m.f > 9) via(1) }
-    else if (m.st === 1) { const d = verso(p, qx, qz, 2.7, dt); AZIONI.corre(c, t, m); c.T[B.sorriso] = .7; c.T[B.broncio] = 0; for (const i of [0, 1]) { const s = i ? -1 : 1; c.mano(i, -s * .10, 1.22, .17); c.dita(i, .4, .3) } if (d < .12) via(2) }
-    else if (m.st === 2) { fermo(c); volta(c, PI / 2, dt); AZIONI.sta(c, t, VUOTO); const k = liscio(0, .5, m.f); for (const i of [0, 1]) { const s = i ? -1 : 1; c.mano(i, s * .12, lerp(1.0, 1.5, k), lerp(.2, .42, k)); c.dita(i, .7, .5) } if (m.f > 1) via(3) }
+    else if (m.st === 1) {
+      // La prima spinta e la frenata muovono il corpo prima che la mano
+      // cerchi il gancio. Mantieni i 2,7 m/s solo nel tratto libero.
+      const resta = Math.max(0, Math.hypot(qx - c.x, qz - c.z) - .04)
+      const freno = Math.sqrt(12 * resta + 9 * dt * dt) - 3 * dt
+      const v = Math.min(2.7, Math.hypot(c.vx, c.vz) + 7 * dt, freno)
+      const d = verso(p, qx, qz, v, dt)
+      AZIONI.corre(c, t, m); c.T[B.sorriso] = .7; c.T[B.broncio] = 0
+      for (const i of [0, 1]) { const s = i ? -1 : 1; c.mano(i, -s * .10, 1.22, .17); c.dita(i, .4, .3) }
+      if (d < .06 && v < .07) via(2)
+    }
+    else if (m.st === 2 || m.st === 6) {
+      fermo(c); volta(c, PI / 2, dt, 8); AZIONI.sta(c, t, VUOTO)
+      if (m.f >= 2.45) { addosso = m.st === 2; via(addosso ? 3 : 5) }
+    }
     else if (m.st === 3) { addosso = true; const d = verso(p, qx - .05, qz + 1.0, .8, dt); if (d > .1) AZIONI.cammina(c, t, m); else { fermo(c); volta(c, PI * .9, dt); AZIONI.sta(c, t, VUOTO) } if (m.f > 15) via(4) }
-    else if (m.st === 4) { addosso = m.f < 1.2 || verso(p, qx, qz, .9, dt) > .12; AZIONI.cammina(c, t, m); if (!addosso) via(5) }
+    else if (m.st === 4) { addosso = m.f < 1.2 || verso(p, qx, qz, .9, dt) > .06; AZIONI.cammina(c, t, m); if (!addosso) via(6) }
     else { const d = verso(p, x, z, 1.1, dt); AZIONI.cammina(c, t, m); if (d < .12) { m.f = 0; m.st = 0 } }
-    if (addosso) { const q = Math.sin(t * 38) * .004; for (const i of [0, 1]) { const s = i ? -1 : 1; c.mano(i, s * .035 + q, 1.30, .175); c.palmo(i, -s * .7, .5, .2, 0, .1, -1); c.dita(i, .9, .6); c.gomito(i, s * .6, -1, .25) } c.T[B.sorriso] = .8; c.T[B.spL] = c.T[B.spR] = 7 }
-    if (!h) return; if (p.dist > eng.Q.cose * 2) { eng.cose.nascondi(h); return }
-    if (addosso) { c.posa.punto(Q3, INDICE.Spine2, 0, .20, -.01); posa(eng, g, h, Q3.x, Q3.y, Q3.z, c.giro, c.X[B.sx] * PI / 180 * .8) } else posa(eng, g, h, gancio[0], 1.42, gancio[1] + .02, PI / 2, 0, 0, S3.set(.75, 1, .28))
+    stringiCoperta(p, gancio, addosso)
   } })
 }
 
@@ -114,7 +162,15 @@ export function corsaVassoi(S, W, suolo, libero) {
     else if (m.st === 1) { m.v = Math.min(6.2 - i * .4 + Math.sin(t * .7 + i) * .5, m.v + Math.max(1.2, -9.8 * Math.sin(pend) - .9) * dt); if (c.z < z1 + 2.2) m.v = Math.max(.0, m.v - 9 * dt); c.z -= m.v * dt; c.x = x + .22 * Math.sin(c.z * .9 + i * 2); c.y = suolo(c.x, c.z); c.giro = PI + .2 * Math.cos(c.z * .9 + i * 2); fermo(c); seduto(c, t, liscio(1, 4, m.v)); T[B.sz] = 10 * Math.sin(c.z * .9 + i * 2); if (p.dist < 60 && m.v > 1.5) schizza(eng, g, c.x, c.y + .04, c.z + .3, 2, 1.8, 1.2, ['#f4f8fd', '#e6eef8'], .017); if (m.v <= .05 || c.z < z1) via(2) }
     else if (m.st === 2) { fermo(c); seduto(c, t, 0); ridi(c, t, 1); for (const j of [0, 1]) { const s = j ? -1 : 1; c.mano(j, s * .28, 1.02 + .08 * Math.sin(t * 9 + j), .15) } if (m.f > 3.2) { c.siede = 0; via(3) } }
     else { sotto = false; c.siede = 0; const d = m.f < 1 ? 9 : verso(p, x + (i ? .55 : -.55) * Math.sign(x) * Math.min(1, m.f - 1) * (c.z < z0 - 1.5 ? 1 : 0), z0, 1.15, dt); if (m.f < 1) { fermo(c); AZIONI.sta(c, t, VUOTO) } else AZIONI.cammina(c, t, m); T[B.sx] += 9; if (d < .15) { m.f = 0 } }
-    if (!h) return; if (p.dist > eng.Q.cose * 2.4) { eng.cose.nascondi(h); return } if (sotto) posa(eng, g, h, c.x, c.y + .015, c.z, c.giro, -pend); else { eng.presa(p, 'R', M4, .03, .10); const e = M4.elements; posa(eng, g, h, e[12], e[13] - .20, e[14], c.giro, 0, PI / 2) }
+    if (!h) return
+    if (p.dist > eng.Q.cose * 2.4) { eng.cose.nascondi(h); return }
+    const lontano = p.dist > eng.Q.casco * (h.banda ? 1 : 1.15)
+    if (sotto) posa(eng, g, h, c.x, c.y + .015, c.z, c.giro, -pend, 0, S1, lontano)
+    else {
+      eng.presa(p, 'R', M4, .03, .10)
+      const e = M4.elements
+      posa(eng, g, h, e[12], e[13] - .20, e[14], c.giro, 0, PI / 2, S1, lontano)
+    }
   } })
   const a = uno('piumino', meglio.x, 0), b = uno('montanaro', meglio.x2, 1); S.vassoi = [a, b]; S.quandoNasce.push((g) => { st.altri = S.vassoi.map((k) => g.gente[k].m) }); return meglio
 }

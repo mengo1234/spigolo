@@ -2,6 +2,8 @@
 // diverse), poi la cima: ci si alza e si scivola via senza stacchi, fino a quando comandi tu. Dentro ogni inquadratura la fune va alla sua
 // velocità vera: fra una e l'altra si salta avanti, con una dissolvenza. Intanto si prepara il terreno della cima (Aperto.fuochi).
 // `S` è giro.salita: { imp, s, velocita }. Con `intera: true` si fa tutta la linea (serve alle prove, che passano su ogni pilone).
+import { reggiSci } from './presa-sci.js'
+import { barraMossa } from './veicoli.js'
 import { METTI, inStacco } from './stacco.js'
 import * as THREE from 'three'
 import { inTavolaAPiedi, siedi } from './tavola-scena.js'
@@ -120,8 +122,21 @@ export function sedutoSu(scena, p, alzato = 0, K = false, scende = 0, barra = 0)
 }
 /** Barra chiusa: le mani la stringono da sopra, larghe quanto le spalle (veicoli.js la mette a 76 cm da terra, 34 davanti al sedile). */
 const TIENE = [0, 1].map(() => ({ k: 0, p: V(0, 0, 0), q: new THREE.Quaternion(), polo: V(0, 0, 0), presa: 'barra' })), TB = new THREE.Matrix4(), BX = V(0, 0, 0), BY = V(0, 0, 0), BZ = V(0, 0, 0)
+const impugnatura = new THREE.Vector3()
 function allaBarra(tu, k) {
-  for (const i of [0, 1]) { const l = i ? 1 : -1, T = TIENE[i]; BY.set(-l, 0, 0); BZ.set(0, 0.42, 0.9).normalize(); BX.crossVectors(BY, BZ); TB.makeBasis(BX, BY, BZ).setPosition(l * 0.2, 0.76, -0.34); tu.dita.per(i, 'barra', TB, T); T.k = smooth(0.55, 1, k); T.polo.set(l * 0.8, -0.6, 0.25) }
+  // Dallo stesso perno usato dalla seggiola al sistema di chi è seduto.
+  // Le mani incontrano la barra che scende e l'accompagnano fino al fermo.
+  impugnatura.set(0,-2.66,.34).applyMatrix4(barraMossa(TB,1-k))
+  for (const i of [0,1]) {
+    const l = i ? 1 : -1, T = TIENE[i]
+    BY.set(-l,0,0)
+    BZ.set(0,.42 - 2.8*(1-k),.90).normalize()
+    BX.crossVectors(BY,BZ)
+    TB.makeBasis(BX,BY,BZ).setPosition(l*.2, 3.42 + impugnatura.y, -impugnatura.z)
+    tu.dita.per(i,'barra',TB,T)
+    T.k = smooth(.58,.85,k)
+    T.polo.set(l*.8,-.6,.25)
+  }
   return TIENE
 }
 /** In cabina gli sci stanno fuori, in piedi nel portasci della porta. */
@@ -229,11 +244,15 @@ export function dallaCabina(scena, posaIdeale, S, k) {
 }
 function cammina(tu, posaIdeale, S, k) {
   const c = smooth(0, 0.42, S.calza ?? 0), fase = S.q / 1.5 * 2 * Math.PI, va = (1 - c) * k, passo = [0, 1].map((i) => Math.sin(fase + i * Math.PI)), su = [0, 1].map((i) => Math.max(0, Math.cos(fase + i * Math.PI))), B = posaIdeale(0).braccia, m = (a, b) => a.map((q, j) => q + (b[j] - q) * (1 - c))
-  tu.applica({ ...posaIdeale(0), scalzo: 1 - c, sede: { w: 1 - k, ...SEDE_CABINA }, piega: 98 - 74 * k + 10 * c, bustoAvanti: -3 + 13 * k + 14 * c, base: 1 - 0.35 * va, rotta: 0, spigolo: 0, giroSpalle: 5 * passo[0] * va, passi: passo.map((q) => 0.3 * q * va + 0.16 * (1 - k)), alzaS: 0.13 * su[0] * va, alzaD: 0.13 * su[1] * va,
-    braccia: sedute({ ...B, sopraS: m(B.sopraS, [-0.3, -0.93, 0.2 + 0.25 * passo[1]]), sottoS: m(B.sottoS, [0, -0.55, 0.8]), sopraD: m(B.sopraD, [0.38, -0.55, 0.72]), sottoD: m(B.sottoD, [-0.05, 0.72, 0.68]) }, 1 - k, true) })
+  const p = { ...posaIdeale(0), scalzo: 1 - c, sede: { w: 1 - k, ...SEDE_CABINA }, piega: 98 - 74 * k + 10 * c, bustoAvanti: -3 + 13 * k + 14 * c, base: 1 - 0.35 * va, rotta: 0, spigolo: 0, giroSpalle: 5 * passo[0] * va, passi: passo.map((q) => 0.3 * q * va + 0.16 * (1 - k)), alzaS: 0.13 * su[0] * va, alzaD: 0.13 * su[1] * va,
+    braccia: sedute({ ...B, sopraS: m(B.sopraS, [-0.3, -0.93, 0.2 + 0.25 * passo[1]]), sottoS: m(B.sottoS, [0, -0.55, 0.8]), sopraD: m(B.sopraD, [0.38, -0.55, 0.72]), sottoD: m(B.sottoD, [-0.05, 0.72, 0.68]) }, 1 - k, true) }
+  const presa = reggiSci(tu,p,1,smooth(.26,.9,k),smooth(.26,.8,k))
+  tu.applica(p)
   for (const i of [0, 1]) { // gli sci: dalla spalla destra ai piedi
     const P = tu.piedi[i], sci = P.userData.sci, w = 1 - c; if (w <= 0) continue
-    I.copy(P.quaternion).invert(); inRastrelliera(tu, i); DA.copy(sci.position); QA.copy(sci.quaternion); I.copy(P.quaternion).invert(); G.copy(P.quaternion).slerp(IN_SPALLA, w); sci.quaternion.copy(I).multiply(G); T.set(0.2 + i * 0.095, 1.44, -0.16).sub(P.position).multiplyScalar(w); T.y += 0.25 * Math.sin(Math.PI * w); sci.position.copy(T.applyQuaternion(I)); if (k < 1) { sci.position.lerpVectors(DA, T, k); sci.quaternion.copy(QA.slerp(G.premultiply(I), k)) } // dal portasci alla spalla
+    I.copy(P.quaternion).invert(); inRastrelliera(tu, i); DA.copy(sci.position); QA.copy(sci.quaternion); I.copy(P.quaternion).invert(); G.copy(P.quaternion).slerp(IN_SPALLA, w); sci.quaternion.copy(I).multiply(G); T.set(0.2 + i * 0.095, 1.44, -0.16).sub(P.position).multiplyScalar(w); T.y += 0.25 * Math.sin(Math.PI * w); sci.position.copy(T.applyQuaternion(I))
+    presa?.porta(tu,i)
+    if (k < 1) { sci.position.lerp(DA, 1 - k); sci.quaternion.slerp(QA, 1 - k) } // dal portasci alla spalla
   }
 }
 /** Passando dalla posa della seggiola a quella di chi scia (scena.js) il corpo non scatta. */

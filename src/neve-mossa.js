@@ -28,6 +28,9 @@ export class NeveMossa {
   /** Metri cubi in tutto: quelli messi meno quelli tolti. */
   volume() { let s = 0; for (const q of this.T.values()) for (const h of q.d) s += h; return s * AREA }
 
+  /** Il pendio sotto è cambiato (le gobbe del pomeriggio): si rimisura un quadretto per volta. */
+  rimisura() { this.rifai = [...this.T.values()] }
+  rimisuraUno() { const q = this.rifai?.pop(); if (!q || !this.T.has(q.k)) return; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) q.h[j * N + i] = this.base((q.a * N + i) * CELLA, (q.b * N + j) * CELLA); this.sporchi.add(q) }
   // ───────── Scrivere
   quadretto(a, b) {
     const k = chiave(a, b), c = this.T.get(k); if (c) return c

@@ -2,8 +2,9 @@
 // la casa degli gnomi, il capriolo che scappa, la civetta, la neve che cade dai rami quando passi.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { fondi, grumo, metti, pannello, scatola, solido, stampa, tinta, tinto, tubo, vela, zona } from './oggetti.js'
+import { fondi, metti, pannello, scatola, solido, stampa, tinta, tinto, tubo, vela, zona } from './oggetti.js'
 import { cumulo, lanterna, tronco } from './percorsi-porte.js'
+import { casaGnomo, vetriCeppo } from './casette-gnomi.js'
 import { caso } from './pietra.js'
 import { PALCO } from './animali-specie.js'
 
@@ -20,16 +21,15 @@ function formaGnomo() {
   ])
 }
 /** La casa nel ceppo: porta tonda, finestre accese, tetto a fungo carico di neve. */
-function casetta(T, giro, x, y, z, k) {
-  const S = [], E = [], porticina = zona('gnporta', 96, 128, (c) => { c.fillStyle = '#2e1b0c'; c.fillRect(0, 0, 96, 128); c.fillStyle = '#8c2f1f'; c.beginPath(); c.moveTo(10, 126); c.lineTo(10, 50); c.arc(48, 50, 38, Math.PI, 0); c.lineTo(86, 126); c.fill(); c.strokeStyle = '#5b1c12'; c.lineWidth = 3; for (const a of [29, 48, 67]) { c.beginPath(); c.moveTo(a, 18); c.lineTo(a, 126); c.stroke() } c.fillStyle = '#ffd86b'; c.beginPath(); c.arc(48, 46, 13, 0, 7); c.fill(); c.fillStyle = '#ffc21a'; c.beginPath(); c.arc(74, 82, 5, 0, 7); c.fill() })
-  const finestra = zona('gnfin', 64, 64, (c) => { c.fillStyle = '#2e1b0c'; c.fillRect(0, 0, 64, 64); const g = c.createRadialGradient(32, 36, 2, 32, 32, 34); g.addColorStop(0, '#fff6c4'); g.addColorStop(1, '#ff9d2e'); c.fillStyle = g; c.beginPath(); c.arc(32, 32, 26, 0, 7); c.fill(); c.strokeStyle = '#2e1b0c'; c.lineWidth = 5; c.beginPath(); c.moveTo(32, 4); c.lineTo(32, 60); c.moveTo(4, 32); c.lineTo(60, 32); c.stroke() })
-  S.push(tronco([0, -0.6, 0], [0, 1.75, 0], 0.98, 3, false, 16)); for (let i = 0; i < 6; i++) { const a = i * 1.05 + 0.5; S.push(tronco([Math.cos(a) * 0.75, 0.35, Math.sin(a) * 0.75], [Math.cos(a) * 1.65, -0.35, Math.sin(a) * 1.65], 0.2, i, true, 7)) }
-  S.push(tinto(metti(new THREE.SphereGeometry(1.62, 22, 9, 0, 6.2832, 0, Math.PI / 2), [0, 1.6, 0], [0.06, 0, 0.05], [1, 0.78, 1]), '#b8322a'), tinto(metti(grumo(1.6, 0.05, 3, 22), [0, 1.86, 0], [0, 0, 0], [1, 0.68, 1]), (a, b) => (b < 1.75 ? '#cbd9ef' : '#f6f9fe')), tinto(metti(new THREE.CircleGeometry(1.58, 20), [0, 1.62, 0], [Math.PI / 2, 0, 0]), '#e9d3b0'))
-  S.push(tronco([0.75, 2.1, -0.4], [0.8, 3.25, -0.4], 0.17, 9, false, 8), cumulo(0.22, [0.8, 3.28, -0.4], 0.5, 2), scatola(0.95, 0.09, 0.5, '#6b472b', [0, 0.04, 1.2]))
-  E.push(pannello(porticina, 0.72, 0.98, [0, 0.55, 1.03])); for (const a of [-0.85, 0.85, 2.6]) E.push(pannello(finestra, 0.42, 0.42, [Math.sin(a) * 1.02, 1.12, Math.cos(a) * 1.02], a))
-  const L = { solidi: [], teli: [] }; S.push(tubo([0.62, 1.55, 1.0], [0.62, 1.3, 1.3], 0.02, '#1c1f26', 4)); lanterna(L, [0.62, 1.12, 1.3], '#ffb347', 0.8); S.push(...L.solidi); E.push(...L.teli)
-  for (const g of S) porta(g, x, y, z, giro, k); for (const g of E) porta(g, x, y, z, giro, k); T.solidi.push(...S); T.teli.push(...E)
+function casetta(T, G, i, giro, x, y, z, k) {
+  G.add(casaGnomo(i, x, y, z, giro, k))
+  const L = { solidi: [], teli: [] }
+  lanterna(L, [.62, 1.12, 1.3], '#ffb347', .8)
+  vetriCeppo(L.teli)
+  for (const g of [...L.solidi, ...L.teli]) porta(g, x, y, z, giro, k)
+  T.solidi.push(...L.solidi); T.teli.push(...L.teli)
 }
+
 const formaCivetta = () => [mergeGeometries([palla(0.17, [0, 0.19, 0], '#8c735a', [1, 1.25, 0.9], 14), palla(0.13, [0, 0.17, 0.07], '#d9c7a8', [0.9, 1.2, 0.8], 12), ...[-1, 1].map((l) => palla(0.1, [l * 0.14, 0.2, -0.02], '#6b5540', [0.45, 1.45, 0.9], 10))]),
   mergeGeometries([palla(0.16, [0, 0, 0], '#8c735a', [1.1, 0.9, 0.95], 14), ...[-1, 1].flatMap((l) => [palla(0.075, [l * 0.07, 0.01, 0.105], '#f0e4cc', [1, 1, 0.5], 12), palla(0.045, [l * 0.07, 0.01, 0.14], '#ffb31a', [1, 1, 0.5], 10), palla(0.024, [l * 0.07, 0.01, 0.16], '#14100a', [1, 1, 0.5], 8), tinto(metti(new THREE.ConeGeometry(0.035, 0.1, 5), [l * 0.1, 0.15, 0.02], [0, 0, -l * 0.35]), '#6b5540')]), tinto(metti(new THREE.ConeGeometry(0.022, 0.06, 5), [0, -0.03, 0.17], [Math.PI - 0.4, 0, 0]), '#3a2f22')])]
 
@@ -68,7 +68,12 @@ export function creaBosco({ V, G, altezza, polvere }) {
 
   // gli abitanti
   if (V.id === 'gnomi') {
-    const case3 = [[106, 1, 1], [182, -1, 1.15], [310, 1, 0.95]]; for (const [s, l, k] of case3) { const [x, y, z, p] = Y(s, l * (m + 3.6)); casetta(T, Math.atan2(-l * p.tz - p.tx * 0.7, l * p.tx - p.tz * 0.7), x, y, z, k); V.ostacoli.push([x, z, 1.9 * k]) }
+    const case3 = [[106, 1, 1], [182, -1, 1.15], [310, 1, 0.95]]
+    for (const [i, [s, l, k]] of case3.entries()) {
+      const [x, y, z, p] = Y(s, l * (m + 3.6))
+      casetta(T, G, i, Math.atan2(-l * p.tz - p.tx * 0.7, l * p.tx - p.tz * 0.7), x, y, z, k)
+      V.ostacoli.push([x, z, 1.9 * k])
+    }
     const posti = [[99, 1, 2], [111, 1, 2.1], [113, -1, 1.7], [175, -1, 2], [188, -1, 2.2], [250, 1, 1.8], [303, 1, 2.1], [316, 1, 1.9], [400, -1, 1.7]].map(([s, l, f], i) => { const [x, y, z] = Y(s, l * (m + f - 0.6)); return { x, y, z, s, i } })
     const I = new THREE.InstancedMesh(formaGnomo(), solido(), posti.length); I.castShadow = true; G.add(I); vivi.gnomi = { I, posti, o: new THREE.Object3D() }
     I.boundingSphere = new THREE.Sphere(new THREE.Vector3(V.centro[0], posti[4].y, V.centro[1]), V.raggio + 60)

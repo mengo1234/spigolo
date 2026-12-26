@@ -12,8 +12,8 @@ export const raccoltoDa = (piega) => limita((piega - 70) / 25, 0, 1)
 
 /** Spigolo degli sci in gradi (+ = curva a destra). In casa ti pieghi poco: qui viene amplificato. */
 export function spigoloDa(m) {
-  const s = Math.sign(m.gambe) || 1
-  const spinta = Math.abs(m.gambe) + 0.3 * limita(m.angolazione * s, 0, 20)
+  const gambe = m.gambe || 0, s = Math.sign(gambe) || 1 // una posa senza gambe lette vale dritto, mai un numero rotto
+  const spinta = Math.abs(gambe) + 0.3 * limita((m.angolazione || 0) * s, 0, 20)
   const x = Math.max(0, spinta - 1.6)
   return s * 64 * (1 - Math.exp(-x / 9.5))
 }
@@ -102,7 +102,9 @@ export class Discesa {
     const libero = this.y + this.vy * dt - g * dt * dt / 2
     if (this.spinta && !this.aria) { this.vy = Math.max(this.vy * (1 - (this.tiene ?? 1)), this.vy) + this.spinta; this.spinta = 0; this.y += this.vy * dt; this.aria = dt; this.alto = 0; this.eventi.push({ tipo: 'stacco' }); return }
     this.spinta = 0
-    if (this.aria || libero > suolo + 0.09 + (this.tonfo ? this.affondo ?? 0 : 0)) { // con le gambe nella neve non si saltella
+    const onda = this.onda && !this.aria && this.v > 9 ? limita((this.v - 9) / 8, 0, 1) * limita(1 - (piega - 45) / 30, 0, 1) * limita(Math.abs(this.onda.h) * 12 + Math.abs(this.onda.su) * 0.12, 0, 1) : 0 // sulle gobbe in velocità si stacca un attimo; con le ginocchia ben piegate si resta attaccati
+    if (onda > 0.3) this.vy = Math.min(this.vy, 1.9)
+    if (this.aria || libero > suolo + 0.09 - 0.052 * onda + (this.tonfo ? this.affondo ?? 0 : 0)) { // con le gambe nella neve non si saltella
       if (!this.aria) this.eventi.push({ tipo: 'stacco' })
       this.aria += dt; this.vy -= g * dt; if (this.aria > 0.25) this.ammortizzo = Math.max(this.ammortizzo ?? 0, piega); this.y = libero; this.alto = Math.max(this.alto, this.y - suolo)
       if (this.y <= suolo) {

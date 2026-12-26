@@ -64,9 +64,9 @@ export class Mezzi {
     const G = this.giro, d = this.d; if (!d || G.salita || G.stacco || d.caduta || d.aria || q.perso) return false
     this.sveglia(q); const f = q.f, sin = Math.sin(f.rotta), cos = Math.cos(f.rotta), dx = d.x - f.x, dz = d.z - f.z; this.lato = dx * cos + dz * sin > 0 ? 1 : -1 // da che parte si sale
     const furto = !!q.chi; if (q.chi) this.autisti.scaccia(q, this.lato)
-    const via = () => { this.q = q; G.mezzo = this; this.fase = 'sale'; this.t = 0; this.parte = { x: d.x, z: d.z }; document.body.classList.add('guida'); q.preso = true; if (f.giu) this.fase = 'raddrizza'
+    const via = () => { d.piedi?.via(); this.q = q; G.mezzo = this; this.fase = 'sale'; this.t = 0; this.parte = { x: d.x, z: d.z }; document.body.classList.add('guida'); q.preso = true; if (f.giu) this.fase = 'raddrizza'
       if (!q.mio) { q.mio = true; vivo.manda('reato', { tipo: 'furto', x: f.x, z: f.z, gravita: furto ? 1.5 : 0.7 }) } return null }
-    if (d.attrezzo !== 'tavola' && G.staccati(1, via)) return true; via(); return true
+    if ((d.piedi || d.attrezzo !== 'tavola') && G.staccati(1, via)) return true; via(); return true
   }
   scendi(sbalzato = null) {
     const q = this.q; if (!q) return; this.tacca?.classList.remove('su'); this.pesato = NaN; this.motore?.spegni(); this.motore = null; q.motore = false; if (sbalzato) return this.fuori(sbalzato); this.fase = 'scende'; this.t = 0
@@ -81,10 +81,11 @@ export class Mezzi {
   fuori(sbalzato = null) {
     const q = this.q, d = this.d, G = this.giro, [x, z] = this.accanto(), rotta = q.f.rotta; this.q = null; this.fase = ''; G.mezzo = null; document.body.classList.remove('guida'); q.x = q.f.x; q.z = q.f.z; q.giro = Math.PI - q.f.rotta
     d.metti(x, z, sbalzato ? Math.atan2(sbalzato.dx, -sbalzato.dz) : rotta); d.v = 0; d.immune = 0; d.mezzo = null; if (this.sc) { this.sc.posaPrima = null; for (const P of this.sc.tu.piedi) if (P.userData.sci) P.userData.sci.visible = true }
-    if (sbalzato) { d.v = Math.min(14, sbalzato.v); if (!cadi(d, 'scontro', 1)) d.v = 1 } else if (d.attrezzo !== 'tavola') G.staccati(-1); this.ricorda()
+    const aPiedi = this.M.pedone?.esce?.() // salito camminando: si scende camminando, gli sci restano dove li hai lasciati
+    if (sbalzato) { d.v = Math.min(14, sbalzato.v); if (!cadi(d, 'scontro', 1)) d.v = 1 } else if (!aPiedi && d.attrezzo !== 'tavola') G.staccati(-1); this.ricorda()
   }
   /** Se qualcosa porta via chi guida (cartina, impianto): il mezzo resta dov'è. */
-  molla() { const q = this.q; if (!q) return; this.motore?.spegni(); this.motore = null; this.q = null; this.fase = ''; this.giro.mezzo = null; if (this.d) { this.d.mezzo = null; this.d.immune = 0 } q.x = q.f.x; q.z = q.f.z; q.giro = Math.PI - q.f.rotta; document.body.classList.remove('guida'); if (this.sc) for (const P of this.sc.tu.piedi) if (P.userData.sci) P.userData.sci.visible = true; if (this.sc) this.sc.posaPrima = null; this.ricorda() }
+  molla() { const q = this.q; if (!q) return; this.motore?.spegni(); this.motore = null; this.q = null; this.fase = ''; this.giro.mezzo = null; if (this.d) { this.d.mezzo = null; this.d.immune = 0 } q.x = q.f.x; q.z = q.f.z; q.giro = Math.PI - q.f.rotta; document.body.classList.remove('guida'); if (this.sc) for (const P of this.sc.tu.piedi) if (P.userData.sci) P.userData.sci.visible = true; if (this.sc) this.sc.posaPrima = null; const P = this.M.pedone; if (P?.dentro) { P.monta(); P.tornano?.() } this.ricorda() }
   /** Dove si lasciano restano, anche domani. */
   ricorda() { const io = this.A?.io ?? this.io; if (io) { io.mezzi = this.lista.filter((q) => q.mio && q.f && !q.perso).slice(-8).map((q) => [q.nome, q.id, Math.round(q.f.x * 10) / 10, Math.round(q.f.z * 10) / 10, Math.round(q.f.rotta * 100) / 100]); this.A?.salva?.() } }
   rimetti(io) { this.io = io; for (const [nome, id, x, z, r] of io?.mezzi ?? []) { const q = this.lista[id]; if (!q || q.nome !== nome || q.f || !Number.isFinite(x + z + r)) continue; q.x = x; q.z = z; q.giro = Math.PI - r; q.mio = true; q.guidato = false; q.spegni?.(); q.spegni = null; q.altrove = true } }

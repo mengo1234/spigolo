@@ -59,6 +59,10 @@ export function fotoRicordo(c, ora, m) {
   chi.posa.punto(lente, 'R_Hand')
   m.vicino.posa.punto(partner, 'Head')
   const guarda = fase(tx, .77, 1.52, 8.1, 9.43)
-  if (vicino) c.guarda(partner.x, partner.y, partner.z, 1 - guarda)
-  c.guarda(lente.x, lente.y + .125 * chi.k, lente.z, vicino ? guarda : .75)
+  // Un solo bersaglio per occhi e testa. Una seconda chiamata a peso zero
+  // azzerava la direzione degli occhi appena il compagno tornava a guardarti.
+  const y = lente.y + .125 * chi.k
+  if (!vicino) c.guarda(lente.x, y, lente.z, .75)
+  else c.guarda(partner.x + (lente.x - partner.x) * guarda,
+    partner.y + (y - partner.y) * guarda, partner.z + (lente.z - partner.z) * guarda)
 }

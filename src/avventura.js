@@ -41,10 +41,10 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   // l'après-ski ai rifugi: segue il mondo aperto a ogni quadro (anche in seggiovia); in pausa non lo chiama nessuno e tace
   await calma(); const festa = new Festa(mondo), aggiorna = mondo.aggiorna.bind(mondo)
   mondo.aggiorna = (camera, sciatore, t) => { aggiorna(camera, sciatore, t); festa.passo(camera, sciatore); mondo.animali?.disegna(camera, t, sciatore) }
-  const percorsi = intere.filter((q) => q.lunga > 150).map((q) => percorso(q.punti, q.w))
+  const percorsi = intere.filter((q) => q.lunga > 150).map((q) => Object.assign(percorso(q.punti, q.w), { c: q.c, nome: q.nome }))
   // ci si ferma a bordo pista dove spiana: non sui trampolini, sulle partenze, davanti a pupazzi e stazioni
   const evita = [...gare.lista.map((g) => [...g.a, 40]), ...sorprese.rampe.map((r) => [r.x, r.z, 30]), ...sorprese.pupazzi.map((p) => [p.x, p.z, 8])]
-  const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, quanti: 14, persone: () => mondo.persone, scie: () => mondo.scie, soste: { vicina: (x, z) => mondo.piste.vicina(x, z), evita,
+  const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, affolla: true, impianti: mondo.impianti, rifugi: mondo.M.rifugi, clima: () => ({ ora: mondo.cielo.ora(), meteo: mondo.cielo.meteo() }), persone: () => mondo.persone, scie: () => mondo.scie, soste: { vicina: (x, z) => mondo.piste.vicina(x, z), evita,
     // né sulle vie segrete, né addosso a pedane e cubi (che a quel punto ci sono già: i posti si cercano dopo)
     libero: (x, z) => libero(x, z) && !giochi.percorsi.occupa(x, z, 6) && [...(giochi.pedane?.lista ?? []), ...(giochi.cubi?.lista ?? [])].every((q) => Math.hypot(x - q.x, z - q.z) > 9) } })
   await calma(); mondo.segni = segnaPiste({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), sgombro: libero, impianti: mondo.impianti, occupato: (x, z) => mondo.urto(x, z), bosco: (x, z) => mondo.coperto(x, z), strade: tracciati().filter((s) => s.largo === 7.5), cannoni: mondo.cannoni.flatMap((c) => c.lista), rifugi: mondo.case.map((c) => ({ nome: c.n, x: c.p[0], z: c.p[1], rot: c.rot })) }) // paline, reti, cartelli: src/bordi.js
@@ -66,7 +66,8 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   for (const g of gare.lista) { const [x, y] = mappa.P(g.a); c.fillStyle = '#10233c'; c.fillRect(x - 1.5, y - 16, 3, 18); c.fillStyle = '#d3231f'; c.beginPath(); c.moveTo(x + 1.5, y - 16); c.lineTo(x + 15, y - 11); c.lineTo(x + 1.5, y - 6); c.fill() }
   for (const q of festa.posti) { const [x, y] = mappa.P([q.x, q.z]); c.fillStyle = '#e0246f'; c.beginPath(); c.arc(x + 9, y - 9, q.grande ? 10 : 8, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '700 15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('♪', x + 9, y - 8) }
   if (sorprese.parco.length) { const [x, y] = mappa.P([sorprese.parco[0].x, sorprese.parco[0].z]); c.fillStyle = '#5b2bc4'; c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '700 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('P', x, y + 1) }
-  return { pista, gare, sorprese, gente, festa, giochi, guida, azione: new Azione({ mondo, gente, festa, sorprese, giochi, gare }), segnali: new Segnali({ scena: mondo.scena, altezza, gare, sorprese, altre: giochi.percorsi.monete() }) }
+  const azione = new Azione({ mondo, gente, festa, sorprese, giochi, gare }); gente.pattuglia.forza = azione.carabinieri // chi è di ronda parte per primo
+  return { pista, gare, sorprese, gente, festa, giochi, guida, azione, segnali: new Segnali({ scena: mondo.scena, altezza, gare, sorprese, altre: giochi.percorsi.monete() }) }
 }
 
 /** Qualche gatto delle nevi fermo accanto alle stazioni, fuori pista; chi ci va addosso si ferma. */
@@ -114,6 +115,9 @@ export function genteInPista(scena, lunga) {
 
 /** Al cancelletto: il tempo da battere. */
 const traguardo = (gare, g) => { const oro = (gare.vinte[g.nome] ?? 0) >= 2; return { nome: g.nome, crono: gare.soglie(g)[oro ? 0 : 1], dati: [oro ? 'Oro' : 'Argento'] } }
+
+/** Dalla seggiovia: sotto di te la gente continua a sciare. */
+export function dallAlto(S, dt) { const d = S.d; if (S.giro) S.gente?.passo(dt, { x: d.x, z: d.z, y: d.y, rotta: d.rotta, v: 0, a: true, caduta: false }) }
 
 /** Un passo di incontri. `A` sono le cose che il gioco sa fare: avviso, voce, suono, record, salva. */
 export function incontri(S, dt, A) {

@@ -16,6 +16,7 @@ Racines diventa un gioco a mondo aperto, come i grandi giochi d'azione ma sugli 
 | `botto` | `{ x, y, z, r, forza: 0..1, tipo: 'granata', 'granataNeve' o 'botti' }`: uno scoppio; chi ha oggetti che volano o si rovesciano li muove da qui | armi |
 | `paura` | `{ x, z, r, perche }` | armi, animali |
 | `reato` | `{ tipo: 'sparo', 'ferito', 'animale' o 'rissa', x, z, gravita: 1..3 }` | armi, incontri |
+| `soccorso` | `{ x, z, male, premio, chi }`: hai dato una mano a uno a terra in pista | soccorsi-pista |
 | `ricercato` | `{ stelle: 0..5 }` | carabinieri |
 | `fumetto` | `{ n, testo }` | gente in pista, alla comparsa di una frase sopra la persona |
 | `manette` | `{}` | suoni dell’azione, al primo scatto |
@@ -40,6 +41,7 @@ Chi ha bisogno di un gesto non legge né la fotocamera né i tasti: ascolta `viv
 | `si`, `no` | pollice della scelta: piegati a destra o a sinistra e tieni | croce destra o sinistra, tocco sulla scelta |
 | `zaino` | mano alla schiena | quadrato o X, tasto zaino |
 | `usa` | gesto dell'oggetto che hai in mano | cerchio o B, tasto oggetto |
+| `attacchi` | da fermi, chinati con le mani agli scarponi per 1,6 s | F, croce giù, pulsante verde: togliersi e rimettersi gli sci, raccogliere, rubare, o quello che offre `mondo.pedone.offri` |
 | `resa` | tutte e due le mani in alto, tieni | tieni premuto `usa` |
 
 Il joystick manda i suoi comandi da `src/comandi.js`; quelli del corpo li manda il modulo che li inventa, passando da `src/gesti.js`. In prova si simulano con `vivo.manda('comando', …)`.

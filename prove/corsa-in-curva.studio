@@ -1,0 +1,23 @@
+// PORTA=5420 L=490 A=600 node prove/persone-studio.mjs prove/corsa-in-curva.studio prove/uscite/curve.jpg 4
+// I due lati della curva. Stesso seme e medesima fase sui due archi.
+const { Corpo, AZIONI } = await import('/src/movimenti.js')
+for (const lato of [-1,1]) {
+  ST.pulisci()
+  const q = ST.aggiungi('sciatore',15)
+  const c = new Corpo(q.posa,15)
+  Object.assign(c, { x:0, y:0, z:0, giro:0, suolo:()=>0 })
+  const dt=1/60, v=3.8
+  for (let i=0;i<115;i++) {
+    const t=i*dt
+    ST.K.aria(t,0,0,0)
+    c.giro+=dt*lato*1.1
+    c.vx=v*Math.sin(c.giro)
+    c.vz=v*Math.cos(c.giro)
+    c.x+=dt*c.vx
+    c.z+=dt*c.vz
+    AZIONI.cammina(c,t,{})
+    c.quadro(dt,q.riga)
+    if (![85,93,101,109].includes(i)) continue
+    await foto([c.x,.91,c.z], c.giro*180/Math.PI+48, 3.42, .08, 34)
+  }
+}
