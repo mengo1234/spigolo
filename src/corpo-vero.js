@@ -6,10 +6,11 @@ import * as K from './persone-corpo.js'
 import { Posa, spegni } from './persone-ossa.js'
 import { Carne } from './ferite-ossa.js'
 import { protetto } from './armi.js'
-import { mosseSpavento } from './figure-azione.js'
+import { mosseSpavento, P as POSA } from './figure-azione.js'
+import { PIEDE } from './scarpe-gente.js'
 import { tinteggia, vesti } from './persone-guardaroba.js'
 import { officina as O } from './folla.js'
-import { geometriaGente, materiaGente, sceltaGente } from './attrezzi-gente.js'
+import { geometriaGente, materiaGente, pianoSuola, sceltaGente } from './attrezzi-gente.js'
 import { geometriaBastone } from './attacchi.js'
 import { casco, occhiali } from './caschi.js'
 import { misuraCapo } from './persone.js'
@@ -39,7 +40,7 @@ function capo(colori, fine) {
 
 // ───────── Una persona
 const su = V(), fr = V(), sx = V(), ab = V(), a = V(), b = V(), c = V(), t = V(), qT = Q(), qB = Q(), qP = Q(), q = Q(), q2 = Q(), base = (o, x, y, z) => o.setFromRotationMatrix(M4.makeBasis(x, y, z))
-const SPL = Q().setFromAxisAngle(Y, -0.28), SPR = Q().setFromAxisAngle(Y, 0.28)
+const SPL = Q().setFromAxisAngle(Y, -PIEDE.gira), SPR = Q().setFromAxisAngle(Y, PIEDE.gira)
 /** Fissa come sta un osso nel mondo della persona; i figli si rifanno con avanti(). */
 const fissa = (P, i, w) => { const p = K.PADRE[i], R = P.R; if (p >= 0) { q2.set(-R[p * 4], -R[p * 4 + 1], -R[p * 4 + 2], R[p * 4 + 3]).multiply(w); P.q[i * 4] = q2.x; P.q[i * 4 + 1] = q2.y; P.q[i * 4 + 2] = q2.z; P.q[i * 4 + 3] = q2.w } else { P.q[i * 4] = w.x; P.q[i * 4 + 1] = w.y; P.q[i * 4 + 2] = w.z; P.q[i * 4 + 3] = w.w } R[i * 4] = w.x; R[i * 4 + 1] = w.y; R[i * 4 + 2] = w.z; R[i * 4 + 3] = w.w }
 
@@ -79,7 +80,11 @@ export class CorpiVeri {
   sciatore(n, P, C, w, dist, dt) {
     if (n.tavola || protetto(n)) return; const nome = `pista${C.donna ? 'D' : 'U'}${C.berretto ? 'b' : ''}`, h = (c) => c.getHex(), t = (parte, k = 0) => h(O.tinta(P, O.PARTE[parte] * 64 + k))
     this.veste(n, { nome, mosse: this.mosse ??= puntiDi(mosseSpavento()), spec: pista(C.donna, C.berretto), colori: C.berretto ? { ...COLORI_PISTA, casco: null } : COLORI_PISTA, tingi: (o) => {
-      const S = K.POSTO, A = t('busto', 10), B = t('busto', 4), c = t('busto', 8), g = t('gamba', 4), q = t('guanto'); [A, B, c, c].forEach((x, i) => K.tingi(o.riga, S.sopra + i, x, 0.6)); [g, g, t('gamba', 3), g].forEach((x, i) => K.tingi(o.riga, S.gambe + i, x, 0.68)); [q, q, q].forEach((x, i) => K.tingi(o.riga, S.guanti + i, x, 0.7)); if (C.berretto) [t('berretto', 0), t('berretto', 1)].forEach((x, i) => K.tingi(o.riga, S.cappello + i, x, 0.95)); for (const c of o.caschi ?? []) c.userData.vernice?.color.copy(O.tinta(P, O.PARTE.casco * 64)); const suoi = attrezzi(sceltaGente(n.i * 5 + 2, C.bimbo).sci); for (const s of o.sci) s.geometry = suoi.sci; for (const s of o.aste) s.geometry = suoi.asta // i suoi sci, gli stessi di quando era lontano
+      const S = K.POSTO, A = t('busto', 10), B = t('busto', 4), c = t('busto', 8), g = t('gamba', 4), q = t('guanto'); [A, B, c, c].forEach((x, i) => K.tingi(o.riga, S.sopra + i, x, 0.6)); [g, g, t('gamba', 3), g].forEach((x, i) => K.tingi(o.riga, S.gambe + i, x, 0.68)); [q, q, q].forEach((x, i) => K.tingi(o.riga, S.guanti + i, x, 0.7)); if (C.berretto) [t('berretto', 0), t('berretto', 1)].forEach((x, i) => K.tingi(o.riga, S.cappello + i, x, 0.95)); for (const c of o.caschi ?? []) c.userData.vernice?.color.copy(O.tinta(P, O.PARTE.casco * 64))
+      // Un corpo libero può cambiare sci. Anche il piano d'appoggio segue il nuovo attacco.
+      const id = sceltaGente(n.i * 5 + 2, C.bimbo).sci, suoi = attrezzi(id)
+      o.quotaSuola = pianoSuola(id)
+      for (const s of o.sci) s.geometry = suoi.sci; for (const s of o.aste) s.geometry = suoi.asta // i suoi sci, gli stessi di quando era lontano
     } }, w, dist, dt)
   }
   posa(o, w, chi = {}) {
@@ -87,7 +92,11 @@ export class CorpiVeri {
     P.azzera(); su.fromArray(X, 3).normalize(); fr.fromArray(X, 6); fr.addScaledVector(su, -fr.dot(su)).normalize(); sx.crossVectors(su, fr); base(qT, sx, su, fr); ab.fromArray(X, 71); ab.addScaledVector(su, -ab.dot(su)).normalize(); base(qB, ab, su, a.crossVectors(ab, su)); qP.copy(qB).slerp(qT, 0.3)
     P.avanti(); for (const [n, u] of [['Pelvis', 0], ['Spine', 0.25], ['Spine1', 0.65], ['Spine2', 1]]) fissa(P, I[n], q.copy(qP).slerp(qT, u)); q.fromArray(X, 41).normalize(); fissa(P, I.Neck, qB.copy(qT).slerp(q, 0.5)); fissa(P, I.Head, q)
     // il bacino va dove dice la mossa, ma scende se le gambe non arrivano ai piedi
-    P.avanti(); const h = P.L.caviglia + 0.05 / k, sopra = P.P, A = [I.L_Thigh * 3, I.R_Thigh * 3], lg = (P.L.coscia + P.L.stinco) * 0.995; for (let j = 0; j < 3; j++) a.setComponent(j, X[j] / k - (sopra[A[0] + j] + sopra[A[1] + j]) / 2)
+    // La suola parte a zero. Sullo sci poggia sul pattino del modello indossato.
+    // In motoslitta gli sci restano di lato e vale la quota del predellino.
+    const piano = o.quotaSuola ??= pianoSuola(chi.colori?.sci ?? COLORI_PISTA.sci)
+    const inSella = (w[POSA.guida] ?? 0) + (w[POSA.passeggero] ?? 0)
+    P.avanti(); const h = P.L.caviglia + THREE.MathUtils.lerp(piano, 0.05, inSella) / k, sopra = P.P, A = [I.L_Thigh * 3, I.R_Thigh * 3], lg = (P.L.coscia + P.L.stinco) * 0.995; for (let j = 0; j < 3; j++) a.setComponent(j, X[j] / k - (sopra[A[0] + j] + sopra[A[1] + j]) / 2)
     const cav = o.cav ??= [V(), V()], qp = o.qp ??= [Q(), Q()]; for (let i = 0; i < 2; i++) { qp[i].fromArray(X, 33 + i * 4).normalize(); cav[i].set(0, -O.SUOLA, 0).applyQuaternion(qp[i]); cav[i].x += X[27 + i * 3]; cav[i].y += X[28 + i * 3]; cav[i].z += X[29 + i * 3]; cav[i].divideScalar(k).add(b.set(0, h, 0).applyQuaternion(qp[i])) }
     for (let g = 0; g < 4; g++) for (let i = 0; i < 2; i++) { b.fromArray(sopra, A[i]).add(a); const d = b.distanceTo(cav[i]) - lg; if (d > 0) a.addScaledVector(c.copy(cav[i]).sub(b).normalize(), d) }
     P.bx = a.x; P.by = a.y; P.bz = a.z; P.avanti()
