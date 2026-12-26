@@ -7,7 +7,7 @@ import { DINTORNI, muratura, vetri, stampe, orme, pesta, fumo, insegne, foglioAr
 import { ADESSO, fissa, quandoSiSa } from './edifici-livelli.js'
 import { inverno, compilaPrima } from './ombre.js'
 import { folla, genteViva } from './folla.js'
-import { posati } from './attrezzi-gente.js'
+import { geometriaGente, portata, posati } from './attrezzi-gente.js'
 
 
 // ───────── Materiali veri
@@ -102,6 +102,7 @@ class Edificio {
   * contorno({ cartelli, fumi, gente, attrezzi, terra }) {
     const R = this.R; R.userData.terra = terra; this.prima = null
     if (cartelli.length) { const s = yield* insegne(cartelli.map(([t, w, m, o]) => [t, w, new THREE.Matrix4().fromArray(m), o])); s.userData.gruppo = 0; R.add(s); yield }
+    for (const q of attrezzi ?? []) { const t = performance.now(); q.coppia ? portata(q.id, q) : geometriaGente(q.id, q.livello, q.colori); if (performance.now() - t > 0.8) yield } // ogni modello nuovo di sci o tavola in un passo suo: farli tutti insieme fermava il disegno
     if (attrezzi?.length) { const s = posati(attrezzi.map((q) => ({ ...q, m: new THREE.Matrix4().fromArray(q.m) }))); s.userData.gruppo = 2; R.add(s); yield }
     if (fumi.length) { const s = fumo(fumi); s.userData.gruppo = 3; R.add(s) }
     if (gente.length) folla().then((F) => R.add(genteViva(F, gente))).catch((e) => console.warn('[folla]', e))
