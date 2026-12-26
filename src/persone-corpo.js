@@ -37,7 +37,7 @@ export function caricaCorpi() {
     PADRE[INDICE.Pelvis] = -1; D = d; B = { v: new DataView(b, 0, d.vertici * d.passo), i16: new Int16Array(b, 0, d.vertici * d.passo / 2), u16: new Uint16Array(b, 0, d.vertici * d.passo / 2), u8: new Uint8Array(b, 0, d.vertici * d.passo), i8: new Int8Array(b, 0, d.vertici * d.passo), i: new Uint16Array(b.slice(d.vertici * d.passo)) }
     for (const [n, t] of [['testa_tu', 'tu'], ['testa_maestro', 'maestro']]) NUOVI[n] = d.pezzi[n].liv.map((l, k) => Object.assign(ritocca(B, l, t, k ? [] : [.0125, .0085]), { strato: d.pezzi[n].strato }))
     ordine(); return d
-  })()
+  })().catch(e => { primi = null; throw e })
 }
 /** Tutto: anche i vestiti da vicino, che la sartoria taglia qui (un secondo, a fettine). Serve prima di cucire un livello 0. */
 export function carica() {
@@ -47,7 +47,7 @@ export function carica() {
     for (const n of ['mani', 'guanti']) { await new Promise((r) => setTimeout(r)); VICINI[n] = mani(B, d.pezzi[n], RIPOSO, INDICE, n === 'guanti') }
     await new Promise((r) => setTimeout(r)); NUOVI.dotazione = [dotazione(VICINI.giacca, 0), dotazione(VICINI.giacca, 1), NIENTE, NIENTE]
     tutto = true; return d
-  })()
+  })().catch(e => { promessa = null; throw e })
 }
 let tutto = false
 export const pronto = () => tutto
@@ -137,14 +137,15 @@ export const trame = { value: null }, comune = { rilievo: { value: null }, masch
 export function aria(t, x, y, z) { comune.ora.value = t; if (x !== undefined) comune.vento.value.set(x, y, z) }
 let scritteP = null, trameP = null, chiave = ''
 /** Le misure delle trame per il livello scelto; se cambiano a gioco avviato si ricaricano, e le vecchie restano finché le nuove non sono pronte. */
-export function misure(q) { for (const k of ['tessuto', 'maschere', 'pelli', 'filo']) if (q[k]) PESO[k] = q[k]; if (trameP && chiave !== firma()) { trameP = null; caricaTrame() } }
+export function misure(q) { for (const k of ['tessuto', 'maschere', 'pelli', 'filo']) if (q[k]) PESO[k] = q[k]; if (trameP && chiave !== firma()) { trameP = null; caricaTrame().catch(e => console.warn('[trame]', e)) } }
 const firma = () => [PESO.tessuto, PESO.maschere, PESO.pelli].join()
 export function caricaTrame() {
   if (trameP) return trameP; const mia = chiave = firma(), alta = (k) => (PESO.tessuto > 1024 && k < GRANDI ? 'alta/' : '')
-  scritteP ??= caratteri().then(() => { const t = new THREE.CanvasTexture(atlante()); t.anisotropy = 8; comune.scritte.value = t })
-  return trameP = Promise.all([scritteP, pila([...Array(12)].map((_, k) => `${alta(k)}r${k}.jpg`), PESO.tessuto, false, 128), pila([0, 1, 2, 3, 4, 5, 6, 7, 11].map((k) => `${alta(k)}c${k}.jpg`), PESO.maschere, false, 0), pila([8, 9, 12, 10].map((k) => `c${k}.jpg`), PESO.pelli, true, 180)]).then(([, ...t]) => {
-    if (mia !== chiave) { for (const x of t) x.dispose(); return } ['rilievo', 'masch', 'pelli'].forEach((n, i) => { comune[n].value?.dispose(); comune[n].value = t[i] })
-  })
+  scritteP ??= caratteri().then(() => { const t = new THREE.CanvasTexture(atlante()); t.anisotropy = 8; comune.scritte.value = t }).catch(e => { scritteP = null; throw e })
+  const richiesta = trameP = Promise.all([scritteP, pila([...Array(12)].map((_, k) => `${alta(k)}r${k}.jpg`), PESO.tessuto, false, 128), pila([0, 1, 2, 3, 4, 5, 6, 7, 11].map((k) => `${alta(k)}c${k}.jpg`), PESO.maschere, false, 0), pila([8, 9, 12, 10].map((k) => `c${k}.jpg`), PESO.pelli, true, 180)]).then(([, ...t]) => {
+    if (trameP !== richiesta || mia !== chiave) { for (const x of t) x.dispose(); return } ['rilievo', 'masch', 'pelli'].forEach((n, i) => { comune[n].value?.dispose(); comune[n].value = t[i] })
+  }).catch(e => { if (trameP === richiesta) trameP = null; throw e })
+  return richiesta
 }
 export const datiOssa = new Float32Array(LARGA * PESO.posti * 4), datiTinte = new Uint8Array(SLOT * PESO.posti * 4)
 comune.ossaT.value = Object.assign(new THREE.DataTexture(datiOssa, LARGA, PESO.posti, THREE.RGBAFormat, THREE.FloatType), { needsUpdate: true }); comune.tinteT.value = Object.assign(new THREE.DataTexture(datiTinte, SLOT, PESO.posti, THREE.RGBAFormat, THREE.UnsignedByteType), { needsUpdate: true })
