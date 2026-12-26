@@ -5,7 +5,7 @@ import { direzione } from './trick-leva.js'
 
 export const VERSI = { su: [0, 1], des: [1, 0], giu: [0, -1], sin: [-1, 0] }
 /** Quale tasto è quale verso: il rombo del joystick; sulla tastiera i quattro tasti attorno alla mano sinistra. */
-export const PREMI = { pad: { parla: 'su', usa: 'des', salto: 'giu', zaino: 'sin' }, tasti: { rifai: 'su', usa: 'des', attacchi: 'giu', parla: 'sin' } }
+export const PREMI = { pad: { parla: 'su', usa: 'des', racchetta: 'des', salto: 'giu', zaino: 'sin' }, tasti: { rifai: 'su', usa: 'des', attacchi: 'giu', parla: 'sin' } }
 const SEGNI = { xbox: { su: 'Y', des: 'B', giu: 'A', sin: 'X' }, ps: { su: '△', des: '○', giu: '✕', sin: '□' }, tasti: { su: 'R', des: 'E', giu: 'F', sin: 'Q' } }, GIRA = { su: 0, des: 90, giu: 180, sin: -90 }
 /** La figura di quel tasto: sta dalla stessa parte che per le prese con la levetta, così si impara una volta sola. */
 export function figura(lista, verso) {

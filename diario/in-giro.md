@@ -68,3 +68,11 @@
 - **Motoslitte e gatti** si rubano e si guidano: `diario/mezzi.md` dice che cosa c'è e dove. Fogli `mezzi-*.jpg` e tre filmati in `prove/fogli/film/` (furto, gatto che spinge neve, rampa saltata).
 - Il fuoco scioglie la neve fino alla terra (erba, sassi, fuliggine, ghiaccio sul bordo); un albero sotto i cingoli si piega e va in pezzi, e i pezzi si caricano con la lama; la fresa lascia la pista a righe.
 - Restano fermi i muri delle case e il cemento delle stazioni. Non si caricano le motoslitte né chi sta sui terrazzi. Non è mai stato provato su un telefono vero.
+
+## Levette da gioco grande (26/12 notte)
+- **Sinistra**: avanti ci si abbassa e si corre di più, senza uovo; l'uovo è la levetta schiacciata (di nuovo, o indietro, si apre). Indietro è sempre spazzaneve, dosato dal pollice; con la presa tenuta (RB) ci si mette di traverso. Più si va forte più il centro della levetta è fine.
+- **Tasti**: A salta e basta, B racchetta (`Battuta` in `racchette.js`: il ritmo del dito diventa il ritmo delle braccia, massimo 2,3 colpi al secondo e circa 30 km/h in piano), con la tavola spinge il piede; X zaino, Y parla, LB cambia arma, LT mira, RT spara, croce su usa la cosa che hai in mano.
+- **Trick coi tasti** (`trick-tasti.js`, `trick-leva.js`): sopra gli 0,7 secondi di volo compaiono da due a cinque tasti; giusti pagano doppio, fino a un terzo di sbagli si atterra barcollando, oltre si cade e la gravità (`cadi(d, causa, lato, grave)`) decide se ci si siede o si vola. Chi non preme niente fa un salto normale.
+- **Mirino**: parte da dove guardi, la levetta lo muove a velocità, in fondo accelera, sul bersaglio rallenta (`aggancio`). Grilletti con scatto e riarmo.
+- **Mani** (`tremito.js`): due motori per neve, lamina, ghiaccio, raschiata; botte, rinculo e puntali sopra; grilletti se il pad li ha. In pausa: Sensibilità e Vibrazione.
+- Prove: `levetta.mjs` (conti), `comandi.mjs`.

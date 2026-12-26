@@ -40,12 +40,12 @@ Chi ha bisogno di un gesto non legge né la fotocamera né i tasti: ascolta `viv
 | `parla` | alza una mano e salutala | triangolo o Y, tasto fumetto |
 | `si`, `no` | pollice della scelta: piegati a destra o a sinistra e tieni | croce destra o sinistra, tocco sulla scelta |
 | `zaino` | mano alla schiena | quadrato o X, tasto zaino |
-| `usa` | gesto dell'oggetto che hai in mano | cerchio o B, tasto oggetto |
+| `usa` | gesto dell'oggetto che hai in mano | a piedi, vicino a un mezzo e alla guida: cerchio o B; sugli sci: croce su, o grilletto destro se non hai un'arma; E; tasto oggetto |
 | `cambia` | – | L1 o LB, G: passa dall'arma alla cosa da lanciare e viceversa |
 | `attacchi` | da fermi, chinati con le mani agli scarponi per 1,6 s | F, croce giù, pulsante verde: togliersi e rimettersi gli sci, raccogliere, rubare, o quello che offre `mondo.pedone.offri` |
-| `resa` | tutte e due le mani in alto, tieni | tieni premuto `usa` |
+| `resa` | tutte e due le mani in alto, tieni | tieni premuto `usa` (sugli sci: croce su) |
 
-Il resto del pad: A o croce salta (tieni e molla), R1 o RB tiene la presa in volo e a piedi fa correre, la levetta sinistra schiacciata è l'uovo, la destra schiacciata guarda dietro. Mentre ci sono i tasti dei trick a schermo (`comandi.combo.vive`) i quattro tasti colorati vanno a loro e non escono comandi. Per far tremare le mani: `comandi.trema(forza, ms)`, mai `playEffect` o `navigator.vibrate` diretti (`src/tremito.js` mescola tutto e rispetta la scelta in pausa).
+Il resto del pad: A o croce salta (tieni e molla), sugli sci B o cerchio racchetta (con la tavola spinge il piede; `comandi.mestiere` decide quando premi), R1 o RB tiene la presa in volo e a piedi fa correre, la levetta sinistra schiacciata è l'uovo, la destra schiacciata guarda dietro. Mentre ci sono i tasti dei trick a schermo (`comandi.combo.vive`) i quattro tasti colorati vanno a loro e non escono comandi. Per far tremare le mani: `comandi.trema(forza, ms)`, mai `playEffect` o `navigator.vibrate` diretti (`src/tremito.js` mescola tutto e rispetta la scelta in pausa).
 
 Il joystick manda i suoi comandi da `src/comandi.js`; quelli del corpo li manda il modulo che li inventa, passando da `src/gesti.js`. In prova si simulano con `vivo.manda('comando', …)`.
 

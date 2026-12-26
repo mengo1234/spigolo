@@ -29,7 +29,7 @@ export class Discesa {
   spingi(m, dt, resa) {
     if (this.racchette.passo(m?.braccia, dt) && !this.aria) this.rincorsa += 1.8
     const d = Math.min(this.rincorsa, dt * 5); this.rincorsa -= d
-    this.v += d * resa * Math.max(0, 1 - this.v / 9)
+    this.v += d * resa * Math.max(0, 1 - this.v / (9 + 1.5 * this.racchette.ritmo))
   }
 
   /** Il tuo salto vero: ti stacca dalla neve (di più se sei sulla rampa). */

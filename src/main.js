@@ -318,7 +318,7 @@ async function partenza() {
   if (R) {
     S.R = R; S.giro = R.giro; S.d = R.giro.d; S.km = 0; S.risalite = 0; S.ogni = 0; S.maestro = new Maestro({ ...comune, leggero: true, ...(S.fianco && { difetti: DIFETTI_TAVOLA, punto: null }) }); S.d.eventi.length = 0; S.d.max = 0
     R.giro.parti(partenzaDi(R.mondo))
-    { const Z = R.mondo.mezzi; if (Z) { comandi.alVolante = (...a) => Z.tasti(...a); azioni.segno = (k) => comandi.segno(k); azioni.io = io; if (!Z.io) Z.rimetti(io) } } equipaggia(); levette(!!S.leva); if (S.qui) R.giro.vai(...S.qui)
+    { const Z = R.mondo.mezzi; if (Z) { comandi.alVolante = (...a) => Z.tasti(...a); comandi.vicino = () => !!(Z.puo || Z.spara || Z.q || Z.cannone.e); azioni.segno = (k) => comandi.segno(k); azioni.io = io; if (!Z.io) Z.rimetti(io) } } equipaggia(); levette(!!S.leva); if (S.qui) R.giro.vai(...S.qui)
     scena.libero(R.mondo, R.giro); document.body.classList.add('libero')
     R.extra.gare.livello = io.livello; R.extra.guida.spento = S.demo; R.extra.guida.chiave = null; R.extra.guida.corsa = null; S.meta = 0; if (!S.demo && !io.pratico) S.passi = new PrimiPassi(S.leva ? passiLeva(io.attrezzo === 'tavola', (k) => comandi.segno(k)) : io.attrezzo === 'tavola' ? PASSI_TAVOLA : undefined)
     R.extra.gare.lascia(); R.extra.gare.tregua = S.passi ? 60 : 6; S.gente = R.extra.gente; S.d.cade = !S.demo; S.d.caduta = null
@@ -452,7 +452,7 @@ function eventi() {
 const comboTasti = new Combo({ dove: $('sci'), tipo: () => comandi.tipo, spento: () => !S || !!S.passi || S.demo || !!S.giro?.salita })
 const trick = new Trick({ combo: comboTasti, carta: Object.assign(document.createElement('div'), { id: 'trickCarta' }), targhetta: Object.assign(document.createElement('div'), { id: 'trickOra' }) })
 $('sci').append(trick.carta, trick.targhetta); trick.segno = (k) => comandi.segno(k); comandi.combo = comboTasti
-comandi.armato = () => { const az = S?.R?.extra.azione; return !!(az?.armi.arma || az?.granate.ho) }; comandi.aggancio = () => S?.R?.extra.azione?.armi.aiutoK ?? 0
+comandi.armato = () => { const az = S?.R?.extra.azione; return !!(az?.armi.arma || az?.granate.ho) }; comandi.oggetto = () => !!S?.R?.extra.giochi?.cubi.ho; comandi.aggancio = () => S?.R?.extra.azione?.armi.aiutoK ?? 0
 // Un attimo prima di toccare: è il momento di piegare le ginocchia.
 const piegaOra = Object.assign(document.createElement('div'), { id: 'piegaOra', textContent: 'PIEGA!' }); $('sci').append(piegaOra)
 function atterraggio() {

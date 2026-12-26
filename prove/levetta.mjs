@@ -1,6 +1,8 @@
 // La levetta, i tasti dei trick, quanto male si cade e cosa sentono le mani: solo conti, un paio di secondi. Uso: node prove/levetta.mjs
 import { levetta, misura } from '../src/comandi.js'
-import { chinato, raccoltoDa, spigoloDa } from '../src/fisica.js'
+import { attrito, leggiFreno } from '../src/frenata.js'
+import { chinato, Discesa, raccoltoDa, spigoloDa } from '../src/fisica.js'
+import { Battuta } from '../src/racchette.js'
 import { cadi } from '../src/caduta.js'
 import { Combo, figura, gravita, quanti, SALVO } from '../src/trick-tasti.js'
 import { TRICK } from '../src/trick.js'
@@ -20,6 +22,13 @@ ok('a uovo si sterza meno', Math.abs(spigoloDa(M(1, 0, { uovo: 1 }))) < Math.abs
 ok('anche con la tavola avanti non è raccolto', piega(M(0, 1, {}, { attrezzo: 'tavola' })) <= 55, piega(M(0, 1, {}, { attrezzo: 'tavola' })))
 { let prima = -1, su = true, salto = 0; for (let i = 0; i <= 100; i++) { const [x] = levetta(i / 100, 0, 0.11, 0.5), s = Math.abs(spigoloDa(M(x, 0))); if (s < prima - 1e-6) su = false; salto = Math.max(salto, prima < 0 ? 0 : s - prima); prima = s } ok('lo sterzo cresce sempre e senza scalini', su && salto < 2.6 && prima > 45, [prima.toFixed(1), salto.toFixed(2)]) }
 { const lento = levetta(0.4, 0, 0.11, 0.38)[0], forte = levetta(0.4, 0, 0.11, 0.62)[0]; ok('forte, il centro è più fine; in fondo è uguale', forte < lento * 0.85 && levetta(1, 0, 0.11, 0.38)[0] === levetta(1, 0, 0.11, 0.62)[0], [lento, forte].map((q) => +q.toFixed(3))) }
+
+// ── spazzaneve e racchettata
+{ const L = [0.3, 0.55, 0.8, 1].map((q) => { const m = M(0, -q), d = {}; for (let i = 0; i < 90; i++) leggiFreno(d, m, 1 / 60); return { a: +attrito(d, 1).toFixed(2), s: +d.spazza.toFixed(2), t: Math.abs(d.derapata) } }); ok('indietro è sempre spazzaneve, e più tiri più freni', L.every((q, i) => q.t < 0.01 && q.s > 0 && (!i || q.a > L[i - 1].a + 0.2)) && L[3].a > 4.2, L) }
+{ const m = M(1, -0.8), dritto = M(0, -0.8); ok('a spazzaneve si gira ancora', Math.abs(spigoloDa(m)) > 25 && (dritto.lato ?? 0) === 0, spigoloDa(m).toFixed(1)); misura({ x: 0, y: 0 }, D()); const d = {}, t = misura({ x: 0.2, y: -1 }, D(), { traversa: true }); for (let i = 0; i < 90; i++) leggiFreno(d, t, 1 / 60); ok('con la presa tenuta ci si mette di traverso', Math.abs(d.derapata) > 0.9, d.derapata.toFixed(2)); misura({ x: 0, y: 0 }, D()) }
+/** Sul piatto, battendo il tasto ogni `ogni` secondi: velocità dopo 14 s, colpi al secondo. */
+const batti = (ogni, tieni = false) => { const d = new Discesa({ pendenza: 0 }), B = new Battuta(); d.v = 0; let t = 9, colpi = 0; for (let i = 0; i < 60 * 14; i++) { t += 1 / 60; const p = !!ogni && t >= ogni; if (p) t = 0; if (B.passo(1 / 60, p, tieni)) d.racchette.accoda(B.k); else if (tieni && !d.racchette.rema) d.racchette.batti(B.k); const era = d.racchette.forza; d.spingi(null, 1 / 60, 1); if (d.racchette.forza > era) colpi++; d.v = Math.max(0, d.v - (9.81 * 0.045 + 0.0068 * d.v * d.v) / 60) } return { v: +d.v.toFixed(1), al: +(colpi / 14).toFixed(2) } }
+{ const P = [1.2, 0.7, 0.45, 0.3, 0.2, 0.1].map((q) => batti(q)); ok('più in fretta batti, più vai', P.every((q, i) => !i || q.v >= P[i - 1].v - 0.05) && P[3].v > P[0].v + 1.5, P); ok('ma c’è un massimo', P[5].v - P[4].v < 0.3 && P[5].al < 2.6 && P[5].v < 10.5, [P[4], P[5]]); ok('tenuto giù racchetta con calma', batti(0, true).al > 0.9 && batti(0, true).v < P[4].v - 0.8, batti(0, true)) }
 
 // ── i tasti dei trick
 ok('un saltino non chiede niente, un volo lungo cinque tasti', quanti(0.5) === 0 && quanti(0.8) === 2 && quanti(1.2) >= 3 && quanti(3) === 5, [0.5, 0.8, 1.2, 1.6, 3].map(quanti))
