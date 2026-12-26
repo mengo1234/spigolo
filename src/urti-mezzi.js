@@ -5,6 +5,7 @@ import { PIEGHEVOLE } from './neve-rami.js'
 import { GATTO, SLITTA } from './fisica-mezzi.js'
 import { protetto } from './armi.js'
 import { limita } from './corpo.js'
+import { COLORI } from './cartelli.js'
 import { vivo } from './vivo.js'
 
 const caso = (a, b) => a + Math.random() * (b - a)
@@ -39,14 +40,14 @@ export class UrtiMezzi {
     const f = q.f, U = this.U, M = this.M; if (!U) return; const vx = f.vx, vz = f.vz, v = Math.hypot(vx, vz), K = SAGOME[q.T.di], m = K.massa; if (v < 0.05 && !q.scosso) return
     const ux = v > 0.05 ? vx / v : 0, uz = v > 0.05 ? vz / v : 0, su = f.y - this.M.altezza(f.x, f.z), S = this.G.S, forte = q.T.di === 'gatto'; if (q === this.G.q) U.d ??= this.G.d
     if (su < 6) this.alberi(q, x0, z0, ux, uz, v, su, K); if (q !== this.G.q && guidato) return
-    if (su < 1.5) { this.cose(q, ux, uz, v, K); this.barriere(q, x0, z0, ux, uz, v, K, su); this.mobili(q, x0, z0, ux, uz, v, K) }
+    if (su < 1.5) { this.cose(q, ux, uz, v, K); this.pali(q, ux, uz, v, K); this.barriere(q, x0, z0, ux, uz, v, K, su); this.mobili(q, x0, z0, ux, uz, v, K) }
     this.altri(q, ux, uz, v, K); if (su < 3 && this.G.peso.tetto(f.x, f.z, f.y + 0.3) === null) this.muri(q, x0, z0, ux, uz, v, K); void S; void forte
   }
   /** Contro una cosa che non cede: si torna indietro di un passo, si perde la velocità verso di lei, chi guida può volare via. */
   contro(q, x0, z0, nx, nz, ux, uz, v, px, pz, materia = 'legno') {
     const f = q.f, vn = Math.max(0, -(ux * nx + uz * nz)) * v; f.x = x0 + nx * 0.03; f.z = z0 + nz * 0.03; if (vn < 0.05) return 0; const k = 1.12 * vn; f.vx += nx * k; f.vz += nz * k; f.vx *= 0.92; f.vz *= 0.92
     const [a, l] = this.nel(f, px, pz); f.om += limita((l * (a > 0 ? 1 : -1)) * vn * (q.T.di === 'gatto' ? 0.02 : 0.10), -2.5, 2.5) * (Math.abs(l) > 0.15 ? 1 : 0); if (vn < 0.8 || this.U.presoDaPoco(`m${q.id}`, 0.3)) return vn
-    this.colpo(q, vn, px, pz, -nx, -nz, materia); if (q.T.di === 'slitta' && q === this.G.q && vn > 8.5) this.G.scendi({ v: vn * 0.62, dx: ux, dz: uz }); return vn
+    this.colpo(q, vn, px, pz, -nx, -nz, materia); if (q.T.di === 'slitta' && q === this.G.q && vn > 7) this.G.scendi({ v: vn * 0.62, dx: ux, dz: uz }); return vn
   }
   /** Il rumore, la neve che salta, la lamiera che si piega. */
   colpo(q, vn, px, pz, dx, dz, materia = 'legno') {
@@ -74,9 +75,14 @@ export class UrtiMezzi {
       const e = o.e; if (!e || !o.r || visti.has(e) || !this.tocca(q, o.x, o.z, Math.min(o.r, 0.4))) continue; visti.add(e)
       const altro = this.G.lista.find((p) => p.e === e); if (altro) { if (altro !== q) { this.G.sveglia(altro); altro.scosso = true } continue }
       const nome = e.s.nome, D = SCHEDE[nome]; if (!D) continue; if (U.presoDaPoco(e, 0.35)) continue; const [, la] = this.nel(f, o.x, o.z), pieno = Math.sqrt(Math.max(0.1, 1 - (la / (K.largo + 0.4)) ** 2)), R = calcola(D, { v, pieno, massa: K.massa }), px = o.x - ux * 0.2, pz = o.z - uz * 0.2; U.d ??= this.G.d
-      if (R.grado < 2) U.piega(e, ux, uz, R); else if (D.cede === 'snodo') U.corica(e, { ux, uz, v: K.massa > 2000 ? 13 : Math.max(3, R.resta), x: o.x, z: o.z }) /* coi pali piantati si corica, per quanto forte lo si prenda */; else U.parte(e, { ux, uz, v: Math.min(16, R.resta), massa: K.massa, x: px, z: pz, rotto: R.grado === 3, alla: q.T.di === 'gatto' ? 0.9 : 0.6 })
+      if (R.grado < 2) U.piega(e, ux, uz, R); else if (D.cede === 'snodo' && !(K.massa > 2000 && q === this.G.q && this.G.lama.b < 0.35)) U.corica(e, { ux, uz, v: K.massa > 2000 ? 13 : Math.max(3, R.resta), x: o.x, z: o.z }) /* coi pali piantati si corica, per quanto forte lo si prenda */; else U.parte(e, { ux, uz, v: Math.min(16, D.cede === 'snodo' ? Math.max(v * 1.1, 3.5) : R.resta), massa: K.massa, x: px, z: pz, rotto: R.grado === 3, alla: q.T.di === 'gatto' ? 0.9 : 0.6 }) /* con la lama a terra il palo si sradica, e poi si può caricare (carico-lama.js) */
       U.conti[R.grado === 3 ? 'rotti' : R.grado === 2 ? 'staccati' : 'piegati']++; this.spende(f, v, R.dopo); this.colpo(q, Math.min(v, (v - R.dopo) * 2 + 0.4), o.x, o.z, ux, uz, D.materia); if (R.grado > 1) vivo.manda('reato', { tipo: 'danni', x: o.x, z: o.z, gravita: 0.25 })
     }
+  }
+  /** Le paline di pista e le porte da gara: bordi.js e porte-gara.js le provano solo contro chi scia, qui contano la larghezza e il peso del mezzo. */
+  pali(q, ux, uz, v, K) {
+    if (v < 0.4) return; const U = this.U, f = q.f; for (const p of this.M.segni?.qui ?? []) if (!p.via && Math.abs(p.x - f.x) < 4.6 && Math.abs(p.z - f.z) < 4.6 && this.tocca(q, p.x, p.z, 0.05) && !U.presoDaPoco(p, 0.5)) { const B = this.M.segni; if (U.palina(p, ux, uz, v, 0.1, COLORI[p.c] ?? COLORI.rossa, K.massa) >= 2 && p.m) { B.posa(p.m, p.n, p); p.m.instanceMatrix.needsUpdate = true } }
+    for (const p of this.G.S?.R?.extra?.gare?.vere?.serie?.lista ?? []) if (p.acceso && !p.modo && Math.abs(p.x - f.x) < 5 && Math.abs(p.z - f.z) < 5 && this.tocca(q, p.x, p.z, 0.3) && !U.presoDaPoco(p, 0.5)) U.porta(p, ux, uz, Math.max(v, 3), 0.1, K.massa)
   }
   barriere(q, x0, z0, ux, uz, v, K, su) {
     const B = this.M.barriere, U = this.U, f = q.f, s = Math.sin(f.rotta), c = Math.cos(f.rotta), dx = f.x - x0, dz = f.z - z0; if (!B || v < 0.1) return

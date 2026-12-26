@@ -64,7 +64,7 @@ export const marche = async (scena) => {
   tutto(A.materassi(B, [[-9, 5], [-9, -3]])); tutto(A.transenne(B, [[-6, 7], [6, 7]])); scena.add(B.maglia())
 }
 /** Un mezzo montato a pezzi mobili (mezzi-visti.js): tipo slitta/gatto, sterzo −1 … 1, lama in metri, rollio e beccheggio in radianti. */
-export const guidato = async (scena, tipo = 'slitta', sterzo = 0, lama = 0, rollio = 0, becco = 0, grado = 2) => {
-  const { MezzoVisto, prepara } = await import('../src/mezzi-visti.js'), m = new MezzoVisto(scena, tipo, prepara(tipo, tipo === 'gatto' ? '#b3201b' : '#c2551a', '4', +grado))
-  m.segui({ x: 0, y: 0, z: 0, rotta: 0, rollio: +rollio, becco: +becco, sterzo: +sterzo, molla: 0, cingolo: 0.03, giri: [0.05, 0.12], aria: false, pattina: 0 }); if (tipo === 'gatto') m.alza(+lama)
+export const guidato = async (scena, tipo = 'sportiva0', sterzo = 0, lama = 0, rollio = 0, becco = 0, grado = 2) => {
+  const { MezzoVisto, prepara } = await import('../src/mezzi-visti.js'), m = new MezzoVisto(scena, prepara(tipo, '4', +grado))
+  m.segui({ x: 0, y: 0, z: 0, rotta: 0, rollio: +rollio, becco: +becco, sterzo: +sterzo, molla: 0, cingolo: 0.03, giri: [0.05, 0.12], aria: false, pattina: 0 }); if (m.tipo === 'gatto') m.alza(+lama)
 }

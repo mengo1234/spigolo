@@ -40,6 +40,13 @@ export class Impronta {
     t.duro = this.duro ?? 0; t.mar = this.margine((a + 0.5) * N * CELLA, (b + 0.5) * N * CELLA); return t
   }
 
+  /** La neve sotto è stata spostata (lama del gatto, cannone): le buche scavate alla quota di prima non ci sono più. */
+  rivedi() {
+    const L = N * CELLA; for (const t of this.dove.values()) { let mosso = false; for (const [u, v] of [[0, 0], [N, 0], [0, N], [N, N], [N / 2, N / 2]]) if (Math.abs(this.quota(t.a * L + u * CELLA, t.b * L + v * CELLA) - t.base[(v + G) * B + u + G]) > 0.03) { mosso = true; break }
+      if (!mosso) continue; t.giu.fill(0); t.via.fill(0); for (let j = 0; j < B; j++) for (let h = 0; h < B; h++) t.base[j * B + h] = this.quota((t.a * N + h - G) * CELLA, (t.b * N + j - G) * CELLA); this.sporchi.add(t); this.accanto(t.a, t.b); this.rifatti = true }
+    return this.rifatti
+  }
+
   /** Chi confina con (a, b) va ridisegnato: ha un vicino nuovo, o l'ha perso. */
   accanto(a, b) { for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const t = (i || j) && this.dove.get((a + i) * 65536 + b + j); if (t) this.sporchi.add(t) } }
 

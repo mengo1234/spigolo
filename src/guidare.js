@@ -98,7 +98,7 @@ export class Mezzi {
     else if (this.fase === 'scende') { if (this.t > REGOLE_GUIDA.scende) return this.fuori() }
     else { const acceso = this.t > REGOLE_GUIDA.avvia && q.motore, forza = 0.55 + 0.45 * limita(q.vita * 1.6, 0, 1); gas = acceso ? limita(c.gas, -1, 1) * forza : 0; sterzo = limita(c.sterzo + (q.storto ?? 0), -1, 1); freno = !G && c.freno; }
     const chiuso = this.urti.salva(q, dt); if (chiuso * gas > 0) gas = 0
-    this.peso.occhio = f.y; if (this.fase !== 'raddrizza' && !f.giu) { f.passo(dt, { gas, sterzo, freno, carico: G ? this.lama.carico : 0 }); this.urti.passo(q, x0, z0, dt, true) }
+    this.peso.occhio = f.y; if (this.fase !== 'raddrizza' && !f.giu) { f.passo(dt, { gas, sterzo, freno, carico: G ? this.lama.carico + (this.lama.cose.massa + this.lama.cose.spinge) / 380 : 0 }); this.urti.passo(q, x0, z0, dt, true) }
     if (this.q !== q) return // l'urto ci ha buttati giù
     const affonda = this.peso.passo(q, dt); if (G) { this.lama.passo(q, dt, c, x0, z0); this.pesa() } this.traccia(q, x0, z0, dt)
     for (const e of f.eventi.splice(0)) {
@@ -135,7 +135,7 @@ export class Mezzi {
   // ───────── Tutto il resto, ogni fotogramma (da avventura.js, incontri)
   mondo(dt, S, A) {
     this.giro = S.giro; this.S = S; if (this.A !== A) { this.A = A; this.casella() } if (!S.giro || S.demo) return; this.ora += dt; const d = S.d, G = S.giro; if (!this.segnato) this.sullaCartina(S.R.mappa)
-    lavora(this.q ? 0.4 : 1.2); if ((this.rialzo = (this.rialzo ?? 0) - dt) < 0) { this.rialzo = 0.35; orme(this.M).rialza() } let meglio = null, min = 1e9
+    lavora(this.q ? 0.4 : 1.2); if ((this.rialzo = (this.rialzo ?? 0) - dt) < 0) { this.rialzo = 0.35; if (this.M.mossa?.cambiati?.size) { const I = this.M.fx?.impronta; if (I?.rivedi()) { I.rifatti = false; I.aggiorna(1.4) } } orme(this.M).rialza() } let meglio = null, min = 1e9
     for (const q of this.lista) {
       if (q.perso) continue; const x = q.f?.x ?? q.x, z = q.f?.z ?? q.z, l = Math.hypot(d.x - x, d.z - z); if (l < REGOLE_GUIDA.pronti) prepara(q.nome, q.numero, REGOLE_GUIDA.grado); if (q.altrove && l < REGOLE_GUIDA.vede - 40) { q.altrove = false; this.sveglia(q) }
       if (q !== this.q && l < REGOLE_GUIDA.vicino[q.T.di] + (q.f ? 0.4 : 0) && l < min) { min = l; meglio = q }
@@ -165,7 +165,7 @@ export class Mezzi {
     this.box.innerHTML = this.q ? t('usa', 'Scendi') + (G ? t('salto', 'Lama su') + t('trick', 'Lama giù') : t('salto', 'Derapa')) : t('usa', `${q.f?.giu ? 'Raddrizza e sali' : q.chi ? 'Ruba' : 'Sali'} <small>${q.T.nome}</small>`, 'forte')
   }
   /** Quanta neve porta la lama: una barretta che si riempie. */
-  pesa() { const L = this.lama, m = Math.round(L.inPala * 10) / 10; if (m === this.pesato || !this.box) return; this.pesato = m; let o = this.tacca; if (!o) { o = this.tacca = Object.assign(document.createElement('div'), { id: 'guidaNeve', innerHTML: '<i></i><b></b>' }); (document.getElementById('sci') ?? document.body).append(o) } o.classList.toggle('su', m > 0); o.style.setProperty('--k', Math.min(1, m / 3.2)); o.lastChild.textContent = `${m.toFixed(1).replace('.', ',')} m³` }
+  pesa() { const L = this.lama, m = Math.round(L.inPala * 10) / 10 + Math.round(L.cose.massa / 10) * 1000, neve = m % 1000, kg = Math.round(L.cose.massa / 10) * 10; if (m === this.pesato || !this.box) return; this.pesato = m; let o = this.tacca; if (!o) { o = this.tacca = Object.assign(document.createElement('div'), { id: 'guidaNeve', innerHTML: '<i></i><b></b>' }); (document.getElementById('sci') ?? document.body).append(o) } o.classList.toggle('su', m > 0); o.style.setProperty('--k', Math.min(1, neve / 3.2 + kg / 2600)); o.lastChild.textContent = [neve > 0 && `${neve.toFixed(1).replace('.', ',')} m³`, kg > 0 && `${kg} kg`].filter(Boolean).join(' · ') }
   clacson() { const s = this.A?.suono; if (!s) return; for (const f of this.q.T.di === 'gatto' ? [233, 294] : [392, 494]) s.nota?.(f, 0.42, 0.12); vivo.manda('clacson', { x: this.q.f.x, z: this.q.f.z }) }
   sullaCartina(mappa) {
     if (!mappa) return; this.segnato = true; const piccola = mappa.piccola.bind(mappa), tracciati = mappa.tracciati.bind(mappa), segno = (c, x, y, r, q) => { c.save(); c.translate(x, y); c.fillStyle = q.mio ? '#f0680a' : '#3c5876'; c.strokeStyle = '#fff'; c.lineWidth = r * 0.3; c.beginPath(); c.roundRect(-r, -r * 0.62, r * 2, r * 1.24, r * 0.3); c.fill(); c.stroke(); c.fillStyle = '#fff'; if (q.T.di === 'gatto') { c.fillRect(-r * 0.6, -r * 0.3, r * 0.75, r * 0.6); c.fillRect(r * 0.5, -r * 0.42, r * 0.18, r * 0.84) } else { c.fillRect(-r * 0.65, -r * 0.14, r * 1.1, r * 0.34); c.fillRect(r * 0.2, -r * 0.36, r * 0.2, r * 0.3) } c.restore() }

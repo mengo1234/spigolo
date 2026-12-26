@@ -5,18 +5,19 @@ import { protetto } from './armi.js'
 import { dice } from './gente-pista.js'
 import { vivo } from './vivo.js'
 import { NeveLama } from './neve-lama.js'
+import { CaricoLama, CARICO } from './carico-lama.js'
 
 export const LAMA_GATTO = { avanti: 3.35, larga: 4.7, spessa: 0.9, taglia: 0.14, colma: 11, porta: 3.2, su: 1.6, svelta: 1.15, tocco: 0.32, tutta: 1.1, prima: 0.15, libera: 6.5, vita: 0.95 }
 const caso = (a, b) => a + Math.random() * (b - a)
 const SEPOLTI = ['Ehi! Sono sepolto!', 'Aiuto, la neve!', 'Mi hai coperto tutto!', 'Hilfe! Ich stecke fest!', 'Guarda che ti denuncio!']
 
 export class Lama {
-  constructor(G) { this.G = G; this.b = LAMA_GATTO.prima; this.carico = 0; this.inPala = 0; this.scrolla = 0; this.apre = 0; this.versato = 0; this.sepolti = []; this.fresaSu = false }
+  constructor(G) { this.G = G; this.b = LAMA_GATTO.prima; this.carico = 0; this.inPala = 0; this.scrolla = 0; this.apre = 0; this.versato = 0; this.sepolti = []; this.fresaSu = false; this.cose = new CaricoLama(G) }
   get N() { return this.G.M.mossa }
   passo(q, dt, c, x0, z0) {
     const f = q.f, L = LAMA_GATTO, N = this.N; if (!N || q !== this.G.q) return; if (this.di !== q) { this.di = q; this.b = q.lama ?? L.prima; this.carico = this.inPala = 0 }
-    const guida = this.G.fase === 'guida', s = Math.sin(f.rotta), k = Math.cos(f.rotta), v = f.v, prima = this.b; const scarica = guida && c.giu && this.inPala > 0.02 && this.b > 0.45; if (!c.giu) this.vuota = false; if (scarica) this.vuota = true
-    if (guida && !scarica && !(this.vuota && c.giu)) this.b = limita(this.b + ((c.su ? 1 : 0) - (c.giu ? 1 : 0)) * L.svelta * dt, -0.18, L.su); q.lama = this.b; this.fresaSu = v < -0.2
+    const guida = this.G.fase === 'guida', s = Math.sin(f.rotta), k = Math.cos(f.rotta), v = f.v, prima = this.b; const peso = this.cose.massa, scarica = guida && c.giu && (this.inPala > 0.02 || this.cose.pezzi > 0) && this.b > 0.45; if (!c.giu) this.vuota = false; if (scarica) this.vuota = true
+    if (guida && !scarica && !(this.vuota && c.giu)) this.b = limita(this.b + ((c.su ? 1 : 0) - (c.giu ? 1 : 0)) * L.svelta * (c.su ? limita(1.15 - peso / CARICO.regge, 0, 1) : 1) * dt, -0.18, L.su); q.lama = this.b; this.fresaSu = v < -0.2
     const px = f.x + s * L.avanti, pz = f.z - k * L.avanti
     // alzandosi porta con sé quello che ha davanti
     if (this.b > prima && prima < 0.45 && this.b >= 0.45 && this.carico > 0.3) { const via = N.raschia(px + s * 0.75, pz - k * 0.75, s, -k, L.larga, 1.7, N.quotaBase ? this.G.M.altezza(f.x + s * 5.4, f.z - k * 5.4) + 0.04 : 0, 0, 0, -0.02, L.porta); this.inPala = Math.min(L.porta, via); this.carico = 0 }
@@ -39,13 +40,14 @@ export class Lama {
   }
   /** Le zolle che rotolano giù dal davanti del mucchio. */
   rotola(f, s, k, avanti, m) { const Z = this.G.sc?.fxAp?.zolle; if (!Z || m < 0.6 || Math.random() > 0.55) return; const la = caso(-2, 2), x = f.x + s * (avanti + 0.4) + k * la, z = f.z - k * (avanti + 0.4) + s * la; Z.lancia(x, this.G.M.altezza(x, z) + 0.12, z, s * caso(0.8, 2.2) + k * caso(-0.5, 0.5), caso(0.2, 0.9), -k * caso(0.8, 2.2) + s * caso(-0.5, 0.5), caso(0.04, 0.13), 12) }
-  mostra(q, dt = 0.016) { const mio = this.di === q; q.visto.alza(Math.max(0, mio ? this.b : q.lama ?? 0.15), mio ? this.scrolla : 0); (q.visto.neve ??= new NeveLama(q.visto.pala)).mostra(mio ? this.inPala : 0, mio && this.b < 0.3 ? this.carico : 0, this.v ?? 0, mio ? this.apre : 0, dt) }
+  mostra(q, dt = 0.016) { const mio = this.di === q; q.visto.alza(Math.max(0, mio ? this.b : q.lama ?? 0.15), mio ? this.scrolla : 0); (q.visto.neve ??= new NeveLama(q.visto.pala)).mostra(mio ? this.inPala : 0, mio && this.b < 0.3 ? this.carico : 0, this.v ?? 0, mio ? this.apre : 0, dt, mio && this.b > 0.25 && this.cose.pezzi ? 1 - this.apre : 0); if (mio) this.cose.passo(q, Math.min(dt, 0.05), this) }
   sbuffa(x, y, z, n, k) { const sp = this.G.M.spruzzi; if (sp) for (let i = 0; i < n; i++) sp.lancia(x + caso(-0.3, 0.3), y, z + caso(-0.3, 0.3), caso(-0.8, 0.8), caso(0.3, 1.8) * k, caso(-0.8, 0.8), i % 2 ? 0.05 : caso(0.2, 0.5), i % 2 ? 0 : 1, y - 0.5) }
   /** Dall'orlo del carico ogni tanto si stacca qualcosa. */
   briciola(f, s, k) { const la = caso(-2.3, 2.3), av = LAMA_GATTO.avanti + 0.5, x = f.x + s * av + k * la, z = f.z - k * av + s * la, y = f.y + this.b + caso(0.1, 0.5); this.G.sc?.fxAp?.zolle.lancia(x, y, z, f.vx + s * 0.3, 0, f.vz - k * 0.3, caso(0.02, 0.06), 6); this.sbuffa(x, y, z, 2, 0.3) }
   /** Un tocco ne lascia cadere una palata; tenendo premuto la lama si inclina sempre di più e la rovescia tutta. */
   rovescia(q, s, k, dt) {
-    const f = q.f, L = LAMA_GATTO; if (!this.apre) this.debito = L.tocco; this.apre = Math.min(1, this.apre + dt / 0.7); const via = Math.min(this.inPala, Math.max(this.debito * dt * 9, L.porta / L.tutta * this.apre ** 1.5 * dt)); this.debito = Math.max(0, this.debito - via); this.inPala -= via; if (this.inPala < 0.06) this.inPala = 0; this.versato += via
+    const f = q.f, L = LAMA_GATTO; if (!this.apre) this.debito = L.tocco; this.apre = Math.min(1, this.apre + dt / 0.7); if (!this.inPala) return // solo legna e ferraglia: scivola giù da sé (carico-lama.js)
+    const via = Math.min(this.inPala, Math.max(this.debito * dt * 9, L.porta / L.tutta * this.apre ** 1.5 * dt)); this.debito = Math.max(0, this.debito - via); this.inPala -= via; if (this.inPala < 0.06) this.inPala = 0; this.versato += via
     const av = L.avanti + 0.95 + this.b * 0.12; for (let i = 0; i < 3; i++) { const la = caso(-1.95, 1.95), x = f.x + s * (av + caso(-0.2, 0.3)) + k * la, z = f.z - k * (av + caso(-0.2, 0.3)) + s * la; this.N.versa(x, z, via / 3, caso(0.75, 1.2)) }
     const Z = this.G.sc?.fxAp?.zolle, n = Math.min(5, via * 34 + Math.random()) | 0; for (let i = 0; i < n; i++) { const la = caso(-2.2, 2.2), x = f.x + s * (L.avanti + 0.5) + k * la, z = f.z - k * (L.avanti + 0.5) + s * la, y = f.y + this.b + caso(0, 0.6); Z?.lancia(x, y, z, f.vx + s * caso(0.4, 1.7), caso(-1.2, 0.2), f.vz - k * caso(0.4, 1.7), 0.03 + 0.15 * Math.random() ** 2, 11); this.sbuffa(x, y - 0.2, z, 3, 0.8) }
     for (let i = 0; i < n; i++) this.sbuffa(f.x + s * av + k * caso(-2.1, 2.1), this.G.M.altezza(f.x + s * av, f.z - k * av) + 0.25, f.z - k * av + s * caso(-2.1, 2.1), 4, 1.5) // la polvere che si alza dove batte

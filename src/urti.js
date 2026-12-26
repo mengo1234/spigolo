@@ -114,7 +114,7 @@ export class Urti {
   /** Il segno che lascia: dove tocca la neve si schiaccia sotto di lui (src/impronta.js), si alzano gli orli, e se corre davanti si ammucchia e schizza. */
   segno(g, dt) {
     const c = g.c, F = this.M.fx, I = F?.impronta; if (!F || this.lontano(c.p[0], c.p[2]) > 45) return; const v = Math.hypot(c.v[0], c.v[2]); if (!c.aTerra) { g.penna.ult = null; return }
-    if (I && c.scavo > 0.012 && (g.segnato === undefined || Math.hypot(c.p[0] - g.segnato[0], c.p[2] - g.segnato[1]) > 0.09 || c.botta > 1 || c.dorme)) { g.segnato = [c.p[0], c.p[2]]; const { r, a } = c.asse(), giu = Math.min(r, 0.3); I.premi(c.p[0] - a[0], c.p[1] - a[1], c.p[2] - a[2], c.p[0] + a[0], c.p[1] + a[1], c.p[2] + a[2], giu, r - giu, c.scavo + 0.05); this.premuto = true }
+    if (I && c.scavo > 0.012 && !(Math.abs(this.M.mossa?.quanto(c.p[0], c.p[2]) ?? 0) > 0.04) && (g.segnato === undefined || Math.hypot(c.p[0] - g.segnato[0], c.p[2] - g.segnato[1]) > 0.09 || c.botta > 1 || c.dorme)) { g.segnato = [c.p[0], c.p[2]]; const { r, a } = c.asse(), giu = Math.min(r, 0.3); I.premi(c.p[0] - a[0], c.p[1] - a[1], c.p[2] - a[2], c.p[0] + a[0], c.p[1] + a[1], c.p[2] + a[2], giu, r - giu, c.scavo + 0.05); this.premuto = true }
     if (v > 1.4 && (g.schizza = (g.schizza ?? 0) - v * dt) < 0) { g.schizza = 0.35; const y = this.h(c.p[0], c.p[2]), n = Math.min(5, 1 + v * 0.35 + c.scavo * 12) | 0; this.sbuffo(c.p[0] + c.v[0] * 0.05, y, c.p[2] + c.v[2] * 0.05, c.v[0] * 0.8, c.v[2] * 0.8, n, 0.8); if (c.scavo > 0.02 && c.massa > 5) F.zolle?.lancia(c.p[0], y + 0.05, c.p[2], c.v[0] * 0.7 + tra(-0.6, 0.6), tra(0.5, 1.6), c.v[2] * 0.7 + tra(-0.6, 0.6), tra(0.02, 0.06), 8) }
   }
   /** Quanto passa vicino a (px, pz) il tratto appena fatto. */
@@ -249,14 +249,14 @@ export class Urti {
 
   // ───────── Le paline (bordi.js le disegna per conto suo)
   /** Restituisce quanto è grave: 0-1 si piega e torna su, 2 si sradica, 3 si spezza. */
-  palina(q, ux, uz, v, scarto, colore) {
-    const pieno = pienezza(scarto), K = SCHEDE.palina, c = calcola(K, { v, pieno }), d = this.d; this.suona('plastica', limita(v * pieno / 18, 0.06, 0.8), q.x, q.z, c.grado === 3)
+  palina(q, ux, uz, v, scarto, colore, massa = 0) { // massa: quella del mezzo che ci passa sopra; senza, è chi scia
+    const pieno = pienezza(scarto), K = SCHEDE.palina, c = calcola(K, massa ? { v, pieno, massa } : { v, pieno }), d = massa ? null : this.d; this.suona('plastica', limita(v * pieno / 18, 0.06, 0.8), q.x, q.z, c.grado === 3)
     if (d) { d.scossa = Math.max(d.scossa ?? 0, 0.03 + 0.008 * v * pieno); if (!d.caduta && c.persa < 3) d.v = Math.max(0.5, d.v - c.persa) } if (c.grado < 2) { this.conti.sfiorati++; return c.grado }
     const e = { x: q.x, y: q.y, z: q.z, giro: q.giro, scala: q.alta, colore, cima: q.destro ? 1 : 0, stampa: null, gx: q.gx, gz: q.gz, acceso: false, storto: q.pende, verso: q.verso, s: this.palineVia, rgb: new THREE.Color(colore).toArray() }
     this.parte(e, { ux, uz, via: c.via, rotto: c.grado === 3 }).torna = () => { q.via = false }; q.via = true; q.colpo = null; this.conti[c.grado === 3 ? 'rotti' : 'staccati']++; return c.grado
   }
   /** Una porta presa in pieno a più di 95 all'ora si sradica; prima si piega e torna su (src/palo.js). Torna vero se è partita: per il tempo e le penalità conta comunque dove sei passato. */
-  porta(q, ux, uz, v, scarto) { const pieno = pienezza(scarto), c = calcola(SCHEDE.porta, { v, pieno }); this.suona('plastica', limita(v * pieno / 16, 0.08, 0.9), q.x, q.z, c.grado === 3); if (this.d) { this.d.scossa = Math.max(this.d.scossa ?? 0, 0.05 + 0.012 * v * pieno); if (!this.d.caduta) this.d.v = Math.max(1, this.d.v - Math.min(0.45, c.persa)) } if (c.grado < 2) return false; this.parte(q, { ux, uz, via: c.via * 0.8, rotto: c.grado === 3 }); this.conti.staccati++; return true }
+  porta(q, ux, uz, v, scarto, massa = 0) { const pieno = pienezza(scarto), c = calcola(SCHEDE.porta, massa ? { v, pieno, massa } : { v, pieno }); this.suona('plastica', limita(v * pieno / 16, 0.08, 0.9), q.x, q.z, c.grado === 3); if (this.d && !massa) { this.d.scossa = Math.max(this.d.scossa ?? 0, 0.05 + 0.012 * v * pieno); if (!this.d.caduta) this.d.v = Math.max(1, this.d.v - Math.min(0.45, c.persa)) } if (c.grado < 2) return false; this.parte(q, { ux, uz, via: c.via * 0.8, rotto: c.grado === 3 }); this.conti.staccati++; return true }
 
   // ───────── Reti e staccionate (barriere.js)
   /** b: dove si è toccato; vn: quanto forte. Vero se la staccionata si è sfondata e si passa. */

@@ -64,6 +64,6 @@ export class MezzoVisto {
     g.updateMatrixWorld()
   }
   /** La lama: quota del filo da terra in metri (un po' sale dritta, un po' si rovescia indietro e tiene la neve); `scrolla` 0 … 1: il colpo che la svuota. */
-  alza(b, scrolla = 0) { this.lama = b; this.pala.position.y = LAMA.perno[1] + 0.3 * b; this.pala.rotation.x = -Math.asin(limita(0.7 * b / 1.6, -0.4, 0.8)) + scrolla * 0.5; if (this.pennello) this.pennello.rotation.x = b > 0.1 ? 0.22 : 0 }
+  alza(b, scrolla = 0) { this.lama = b; this.pala.position.y = LAMA.perno[1] + 0.3 * b; this.pala.rotation.x = -Math.asin(limita(0.86 * b / 1.6, -0.4, 0.86)) + scrolla * 0.85; if (this.pennello) this.pennello.rotation.x = b > 0.1 ? 0.22 : 0 }
   togli() { this.scena.remove(this.g); this.costole.dispose(); this.ruote?.dispose() }
 }

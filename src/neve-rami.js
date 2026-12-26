@@ -129,11 +129,14 @@ export class CaricoRami {
     qui.length = quanti; this.dentro = ora
   }
 
+  /** Ridisegna un tronco caduto dove sta adesso (lo sposta anche la lama del gatto, carico-lama.js). */
+  riposa(e) { if (e.io !== undefined) { const [b] = this.B.vicini; this.metti(b, e.io, e); for (const [s, j] of e.posti) { const m = this.stampi[s].instanceMatrix; m.array.set(b.subarray(e.io * PASSO, e.io * PASSO + 16), j * 16); m.clearUpdateRanges(); m.needsUpdate = true } } }
+
   passo(t) {
     const dt = Math.min(0.05, Math.max(0, t - this.tPrima)); this.tPrima = t; this.t = t; ARIA_BOSCO.uBotte.value = ARIA_BOSCO.uScosse.value.some((q) => t - q.z < 6 && t >= q.z) ? 1 : 0 /* fermi tutti, il conto non si fa */; if (!dt) return
     if (this.coda.length) for (let i = this.coda.length - 1; i >= 0; i--) if (this.coda[i].quando <= t) { const c = this.coda[i]; this.coda.splice(i, 1); c.f() }
     if (this.svegli.size) for (const e of this.svegli) {
-      if (e.c) { e.c.passo(dt, this.suolo ??= (x, z) => this.B.M.altezza(x, z)); if (e.c.botta > 2) vivo.manda('tonfo', { x: e.c.p[0], z: e.c.p[2], v: e.c.botta, materia: 'legno', massa: 20 }); if (e.io !== undefined) { const [b] = this.B.vicini; this.metti(b, e.io, e); for (const [s, j] of e.posti) { const m = this.stampi[s].instanceMatrix; m.array.set(b.subarray(e.io * PASSO, e.io * PASSO + 16), j * 16); m.clearUpdateRanges(); m.needsUpdate = true } } if (e.c.dorme) this.svegli.delete(e); continue }
+      if (e.c) { e.c.passo(dt, this.suolo ??= (x, z) => this.B.M.altezza(x, z)); if (e.c.botta > 2) vivo.manda('tonfo', { x: e.c.p[0], z: e.c.p[2], v: e.c.botta, materia: 'legno', massa: 20 }); this.riposa(e); if (e.c.dorme) this.svegli.delete(e); continue }
       if (molla(e, dt, 420 / (e.h * e.h) + 14, 2.6)) { this.svegli.delete(e) } this.riscrivi(e)
     }
     for (const s of this.conStato) if (s?.cambiato) { s.cambiato = false; this.riscrivi(s) }
