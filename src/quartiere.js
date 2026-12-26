@@ -11,7 +11,7 @@ import { SCALA } from './tettoia-valle.js'
 function* spoglia(c) {
   const o = Object.fromEntries(Object.entries(c).filter(([, v]) => typeof v !== 'function')); if (!c.suolo) return o
   const R = Math.min(44, Math.ceil(Math.max(...c.parti.map((p) => Math.hypot(p.u, p.v) + Math.hypot(p.w, p.d) / 2)) + 13)), n = 2 * R + 1, h = new Float32Array(n * n), preso = new Uint8Array(n * n)
-  for (let j = 0, k = 0; j < n; j++) { for (let i = 0; i < n; i++, k++) { h[k] = c.suolo(i - R, j - R); preso[k] = c.preso?.(i - R, j - R) ? 1 : 0 } if (j % 6 === 5) yield }
+  for (let j = 0, k = 0; j < n; j++) { for (let i = 0; i < n; i++, k++) { h[k] = c.suolo(i - R, j - R); preso[k] = c.preso?.(i - R, j - R) ? 1 : 0 } if (j & 1) yield }
   o.terra = { R, n, h, preso }; return o
 }
 export const DISTANZE_PAESE = { vicino: 170, via: 205, butta: 520 }

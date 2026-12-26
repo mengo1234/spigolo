@@ -100,7 +100,7 @@
   "rifugio/Flecknerhütte": {"prima":9,"foglio":"codex-valle.jpg","nota":"Lettere rosse, due righe e ombre delle persiane. Sotto il tetto il legno si legge bene.","dopo":9},
   "rifugio/Ratschingser Stub'n": {"prima":8,"dopo":8,"foglio":"rifugi-dic-1-partenza-prima-dopo.jpg","nota":"Pianta e padiglione dalla veduta aerea del comprensorio, timpano miele su bianco. Il fianco est e il retro del padiglione sono stimati."},
   "rifugio/Pizzeria zum Sepp": {"prima":8,"foglio":"codex-sepp-wasser.jpg","nota":"Ala in intonaco e legno, camere e balconi riconoscibili. Mancano misure esatte degli arretramenti.","dopo":9},
-  "rifugio/Tenne Lodges": {"prima":8,"foglio":"codex-tenne.jpg","nota":"La loggia arretrata e i montanti del timpano prendono luce in modo distinto. Lo scudo è una ricostruzione.","dopo":9},
+  "rifugio/Tenne Lodges": {"prima":8,"dopo":9,"foglio":"rifugi-dic-2-paese-prima-dopo.jpg","nota":"Due file di frontoni come nella veduta aerea, ballatoi e cubo di vetro. Il corpo piano che li lega, il retro e la casetta a sinistra sono stimati."},
   "mondo/gettoni": {"prima":6,"dopo":9,"foglio":"codex-anello.jpg","nota":"Bordi in rilievo, smalto e cristallo separati. La losanga rimane leggibile anche da dietro."},
   "volti/iridi": {"prima":6,"dopo":8,"foglio":"codex-iridi.jpg","nota":"Anello esterno ben separato, luci negli occhi in accordo con lo sguardo. Verificare le espressioni più esasperate."},
   "volti/denti": {"prima":5,"dopo":8,"foglio":"codex-sorriso.jpg","nota":"Arcata curva e denti individuali. Verificare di lato durante un sorso."},
@@ -217,5 +217,7 @@
   "scarponi/gancio": {"prima":5,"dopo":8,"foglio":"codex-scarponi-medio-webgl.jpg","nota":"Leva e sede leggibili anche a dettaglio medio. Rivedere le ombre dei piccoli perni."},
   "scarponi/lacci": {"prima":5,"dopo":8,"foglio":"codex-scarponi-tavola-webgl.jpg","nota":"Gli incroci passano a quote diverse. Da ricontrollare sui modelli più scuri."},
   "attrezzi-gente/attacco": {"prima":4,"dopo":7,"foglio":"codex-gusci-pista.jpg","nota":"Le ganasce ora hanno spalle sfaccettate e ali laterali. Il perno della talloniera si perde a distanza."},
-  "attrezzi-gente/attaccoMorbido": {"prima":4,"dopo":7,"foglio":"codex-gusci-pista.jpg","nota":"Fasce curve, sponda raccordata sul perno e schienale concavo. Controllare ancora la fibbia inclinata."}
+  "attrezzi-gente/attaccoMorbido": {"prima":4,"dopo":7,"foglio":"codex-gusci-pista.jpg","nota":"Fasce curve, sponda raccordata sul perno e schienale concavo. Controllare ancora la fibbia inclinata."},
+  "paese/fermata del bus": {"prima":0,"dopo":8,"foglio":"rifugi-dic-2-paese-prima-dopo.jpg","nota":"Prima non c'era. Forma e posto dalla veduta aerea; interno, retro e orari sono stimati."},
+  "paese/parcheggi": {"prima":6,"dopo":8,"foglio":"rifugi-dic-2-paese-prima-dopo.jpg","nota":"Quattro piazzali veri aggiunti. Mancano le macchine lungo la strada del rio."}
 }

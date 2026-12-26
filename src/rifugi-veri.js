@@ -873,10 +873,11 @@ function* sepp(M) {
   return C.chiudi()
 }
 
-// ───────── Tenne Lodges: al livello della strada un piano di pilastroni di pietrame coi vani scuri; sopra, a sbalzo, la fila di fienili tutti a scandole,
-// ognuno con la loggia a tutta altezza, pali di larice e balconi.
+// ───────── Tenne Lodges, su due file come dalla veduta aerea 42 del comprensorio: al livello della strada un piano di pilastroni di pietrame coi vani scuri;
+// sopra, a sbalzo, i fienili a scandole con la loggia a tutta altezza e i pali di larice. Davanti due frontoni gemelli, i ballatoi, il frontone grande,
+// due più stretti, il cubo di vetro e, arretrato, l'ultimo; dietro, un piano più su, altri tre. Il corpo piano che li lega e il retro sono stimati.
 function* tenne(M) {
-  const C = new Cantiere(), S = M.T('scandole', 0x94735e), pal = M.T('legno', 0xd3a16a), P = 0.84, passo = 2.9, B = 4.3
+  const C = new Cantiere(), S = M.T('scandole', 0x9a7056), pal = M.T('legno', 0xd3a16a), P = 0.84, passo = 2.9, B = 4.3, SU = B + 5.5
   /** Un fienile: `B` è la quota del suo primo pavimento, la facciata piatta sta a z + d/2. */
   const fienile = (x, z, w, h, livelli, o = {}) => {
     const d = o.d ?? 12, L = o.y ?? B, k0 = o.piani ?? 1, lato = [k0 - 1, k0].filter((k) => k >= 0)
@@ -884,37 +885,50 @@ function* tenne(M) {
     C.entro(x, 0, z + d / 2, 0, () => loggiaTenne(C, M, { x, w, h, L, P, livelli, S, pal }))
   }
   /** Il piano terra: pilastroni di pietrame, dietro i vani scuri e le vetrate, sopra la trave. */
-  const terra = (x0, x1, z, prof, vani, giu = 0) => {
+  const terra = (x0, x1, z, prof, vani, giu = 0, capi = [1.4, 1.4]) => { // `capi` = quanto sono larghi i pilastri alle due testate
     const w = x1 - x0, y1 = B - 0.05; C.entro((x0 + x1) / 2, giu, z, 0, () => {
       C.impronta(0, -prof / 2, w, prof); C.scatola(w + 0.3, 0.45, 1.1, M.vecchio, 0, y1 - giu - 0.2, -0.5); C.quad(M.vecchio, [-w / 2, y1 - giu - 0.4, -prof], [w / 2, y1 - giu - 0.4, -prof], [w / 2, y1 - giu - 0.4, 0], [-w / 2, y1 - giu - 0.4, 0])
-      const n = vani.length, L = w / n; for (let k = 0; k <= n; k++) { const u = -w / 2 + k * L, l = k % n ? 1.1 : 1.4; pilastroTenne(C, M, Math.max(-w / 2 + l / 2, Math.min(w / 2 - l / 2, u)), l, y1 - giu) }
+      const n = vani.length, L = w / n; for (let k = 0; k <= n; k++) { const u = -w / 2 + k * L, l = k % n ? 1.1 : capi[k ? 1 : 0]; pilastroTenne(C, M, Math.max(-w / 2 + l / 2, Math.min(w / 2 - l / 2, u)), l, y1 - giu) }
       vani.forEach((v, k) => C.entro(-w / 2 + (k + 0.5) * L, 0, v === 'garage' ? -1.4 : -2.4, 0, () => { const l = L + 0.1, h = y1 - giu - 0.3; faccia(C, M, { w: l, y0: 0, cima: [[-l / 2, h], [l / 2, h]], fasce: [{ m: v === 'muro' ? M.pietraGrigia : M.antracite }], ap: v === 'garage' ? [{ x: 0, y: 0, w: l - 1.5, h: 2.7, tipo: 'garage', m: M.vecchio }] : v === 'vetro' ? [{ x: 0, y: 0.15, w: l - 1.3, h: h - 0.6, tipo: 'vetrata', croce: [Math.max(2, Math.round(l / 1.4)), 1], telaio: M.telaioScuro, luce: true }] : v === 'porta' ? [{ x: 0, y: 0, w: 2, h: 2.5, tipo: 'porta', doppia: true, m: M.miele, cornice: pal }] : [] }) }))
       for (const l of [-1, 1]) C.quad(M.pietraGrigia, ...(l > 0 ? [[w / 2, -2, 0], [w / 2, -2, -prof], [w / 2, y1 - giu, -prof], [w / 2, y1 - giu, 0]] : [[-w / 2, -2, -prof], [-w / 2, -2, 0], [-w / 2, y1 - giu, 0], [-w / 2, y1 - giu, -prof]])); C.quad(M.pietraGrigia, [w / 2, -2, -prof], [-w / 2, -2, -prof], [-w / 2, y1 - giu, -prof], [w / 2, y1 - giu, -prof])
     })
   }
   yield
-  terra(-39.6, -21.8, -0.2, 10, ['garage', 'muro', 'garage', 'garage']); terra(-20.8, -1.2, 0.4, 11, ['vetro', 'porta', 'vetro', 'vetro']); terra(-0.4, 5.6, 0, 9, ['vetro']); terra(6, 17.2, 0.8, 12, ['vetro', 'porta', 'vetro'])
+  terra(-33.8, -15.7, 1.6, 11, ['garage', 'muro', 'garage', 'garage']); terra(-15.7, -11.2, 0.4, 9, ['porta'], 0, [0.4, 0.5]); terra(-11.2, -0.1, 0.4, 11, ['vetro', 'vetro'], 0, [0.6, 0.8])
   yield
-  fienile(-35.5, -5.5, 8.6, 5.6, 2); fienile(-26.4, -5.5, 9.0, 6.0, 3); fienile(-16.4, -5.0, 8.6, 5.4, 2); fienile(-6.6, -5.4, 10.6, 6.6, 3, { d: 13.6 }); fienile(11.6, -5.4, 11.0, 6.8, 3, { d: 14 })
+  terra(-0.1, 9.35, 0.8, 12, ['vetro', 'vetro'], 0, [0.6, 0.6]); terra(9.35, 13.85, 0.8, 12, ['porta'], 0, [0.5, 0.5]); terra(13.85, 23.3, 0.8, 12, ['vetro', 'vetro'], 0, [0.6, 1.4])
   yield
-  // i raccordi fra i frontoni: balconi di assi in piedi, rustiche
-  for (const [x, w, z] of [[-21.45, 1.7, -0.6], [-12.1, 1.1, -0.2]]) for (const k of [0, 1]) C.entro(x, B + k * passo, z, 0, () => { C.quad(S, [-w / 2, 0, -2], [w / 2, 0, -2], [w / 2, passo, -2], [-w / 2, passo, -2]); C.scatola(w, 0.16, 2, M.vecchioP, 0, 0.02, -1); for (let u = -w / 2 + 0.08; u < w / 2; u += 0.17) C.asta([u, -0.1, 0], [u + 0.03 * caso(u * 9), 1 + 0.14 * caso(u * 7), 0], 0.14, 0.03, M.vecchio, [0, 0, 1]) })
+  fienile(-29.4, -3.9, 8.4, 5.6, 2); fienile(-20.4, -2.9, 9.4, 6.0, 3, { d: 11 }); yield; fienile(-5.9, -5.4, 11.2, 6.6, 3, { d: 13.6 }); fienile(4.55, -3.6, 7.4, 5.3, 2, { d: 9.2 }); fienile(12.55, -3.6, 7.8, 5.5, 2, { d: 9.2 })
   yield
-  // la scatola di scandole e vetro fra i due frontoni più grandi
-  raccordiTenne(C, M, S, B)
-  C.entro(2.6, 0, -4.6, 0, () => {
-    corpo(C, M, { x: 0, z: 0, w: 6.4, d: 9, y: B, h: 5.6, quota: null, pend: 0, copri: null, base: null, fasce: [{ m: S }], ap: { f: [{ x: 0, y: 0.5, w: 5.2, h: 4.4, tipo: 'vetrata', croce: [4, 2], telaio: M.telaioScuro, luce: true, p: 0.5 }] } })
+  // i ballatoi fra i gemelli e il frontone grande: due piani di porte finestre arretrate, assi in piedi rustiche, sopra il tetto piano con la neve
+  C.entro(-13.6, 0, 0, 0, () => {
+    const w = 4.36
+    C.entro(0, 0, -2.2, 0, () => faccia(C, M, { w, y0: B - 0.3, cima: [[-w / 2, B + 5.9], [w / 2, B + 5.9]], fasce: [{ m: S }], ap: [0, 1].flatMap((k) => [-1.05, 1.05].map((x) => ({ x, y: B + 0.05 + k * passo, w: 1.7, h: 2.25, tipo: 'vetrata', croce: [2, 1], telaio: M.telaioScuro, luce: k === 0 }))) }))
+    for (const k of [0, 1]) { C.scatola(w, 0.2, 2.5, M.vecchio, 0, B + k * passo - 0.08, -1.0); C.scatola(w, 0.03, 2.3, M.vecchioP, 0, B + k * passo + 0.03, -1.05); C.asta([-w / 2, B + 0.06 + k * passo, 0.2], [w / 2, B + 0.06 + k * passo, 0.2], 0.1, 0.12, pal); C.asta([-w / 2, B + 0.86 + k * passo, 0.16], [w / 2, B + 0.86 + k * passo, 0.16], 0.06, 0.09, pal); for (let u = -w / 2 + 0.08; u < w / 2; u += 0.17) C.asta([u, B - 0.02 + k * passo, 0.22], [u + 0.03 * caso(u * 9), B + 0.94 + k * passo + 0.12 * caso(u * 7 + k), 0.22], 0.14, 0.03, k ? pal : M.miele, [0, 0, 1]) }
+    C.scatola(w, 0.34, 2.9, M.vecchio, 0, B + 5.95, -0.85); C.scatola(w, 0.3, 8, S, 0, B + 5.95, -6); cuscino(C, M, w, 0.34, 9.6, 0, B + 6.1, -4.3)
+  })
+  yield
+  // il cubo di scandole e vetro, i giunti fra i frontoni
+  raccordiTenne(C, M, S, B, [[-0.32, 0.88], [8.22, 8.68], [16.42, 17.0]])
+  C.entro(20.1, 0, -4.6, 0, () => {
+    corpo(C, M, { x: 0, z: 0, w: 6.4, d: 9, y: B, h: 5.6, quota: null, pend: 0, copri: null, base: null, fasce: [{ m: S }], ap: { f: [{ x: 0, y: 0.5, w: 5.2, h: 4.4, tipo: 'vetrata', croce: [4, 2], telaio: M.telaioScuro, luce: true, p: 0.5 }], d: [{ x: 1.6, y: 0.5, w: 4.6, h: 4.4, tipo: 'vetrata', croce: [3, 2], telaio: M.telaioScuro, luce: true, p: 0.5 }] } })
     coltre(C, M, { a0: -3.3, a1: 3.3, b0: -4.6, b1: 4.6, base: () => B + 5.62, sp: 0.42, seme: 5 }); C.scatola(6.7, 0.24, 9.4, M.vecchio, 0, B + 5.6, 0)
   })
   yield
-  // a destra il terreno scende: i garage di pietra portano gli ultimi due frontoni
-  terra(17.8, 39.4, 1.2, 13, ['garage', 'garage', 'garage', 'vetro', 'vetro'], -0.7)
+  // a destra il terreno scende: la rampa del garage nel muro di pietra e, più indietro, l'ultimo frontone
+  terra(23.4, 37, -3.4, 12, ['garage', 'vetro', 'vetro'], -0.7); C.quad(M.vecchioP, [23.4, B - 0.02, -3.4], [37, B - 0.02, -3.4], [37, B - 0.02, -15], [23.4, B - 0.02, -15]); parapetto(C, M, [[23.5, -3.5], [27.6, -3.5]], B, { m: M.larice, legno: M.vecchio, taglio: 'barocco' })
   yield
-  C.quad(M.vecchioP, [17.8, B - 0.02, 1.2], [39.4, B - 0.02, 1.2], [39.4, B - 0.02, -11.8], [17.8, B - 0.02, -11.8]); parapetto(C, M, [[17.9, 1.1], [39.3, 1.1], [39.3, -1.6]], B, { m: M.larice, legno: M.vecchio, taglio: 'barocco' })
+  fienile(32.2, -9.2, 8.8, 5.6, 2, { d: 12 })
+  // a sinistra la casetta bassa
+  C.impronta(-37.2, -4.4, 5.6, 8); corpo(C, M, { x: -37.2, z: -4.4, w: 5.6, d: 8, quota: null, y: 2.3, h: 2.7, giu: 3.6, pend: P, base: M.pietraGrigia, zoccolo: 0.02, fasce: [{ m: S }], ap: { f: [{ x: 0, y: 0.7, w: 2.2, h: 1.5, telaio: M.telaioScuro, cornice: pal }] }, copri: { manto: M.scandoleArdesia, sporto: 0.16, sf: 0.16, sfr: 0.3, sp: 0.36, legno: S, seme: 3, saette: false, neve: 0.95, pluviali: false, ghiaccio: 0.35, travetti: 0 } })
   yield
-  fienile(23.6, -6.8, 8.6, 5.4, 2, { d: 10 }); fienile(33.6, -6.4, 8.6, 5.2, 2, { d: 10 })
+  // la seconda fila: il corpo piano infilato nel pendio, con la neve sopra, e i tre frontoni che ne escono
+  C.impronta(-3, -15.4, 60, 10.4); corpo(C, M, { x: -3, z: -15.4, w: 60, d: 10.4, y: 0, h: SU - 0.12, giu: 1, quota: null, pend: 0, copri: null, base: M.pietraGrigia, zoccolo: 0.3, fasce: [{ m: S }], muto: 'f', ap: {} })
+  C.quad(S, [-33, B, -10.2], [27, B, -10.2], [27, SU - 0.12, -10.2], [-33, SU - 0.12, -10.2]); C.scatola(60.3, 0.26, 10.7, M.vecchio, -3, SU - 0.16, -15.4); for (let k = 0; k < 6; k++) cuscino(C, M, 10.04, 0.36, 10.4, -28 + k * 10, SU - 0.04, -15.4)
   yield
-  for (const [x, z] of [[-9, -7], [14, -7], [-27, -8]]) camino(C, M, x, z, B + 9.2, B + 12.8, { lato: 0.8, m: S })
+  fienile(-26.6, -16.2, 7.6, 4.9, 2, { d: 9, y: SU }); fienile(-16.6, -16.4, 9.8, 5.2, 2, { d: 10, y: SU }); yield; fienile(6.6, -16.2, 9, 5.0, 2, { d: 9, y: SU })
+  yield
+  for (const [x, z] of [[-10.4, -12.6], [0.4, -12.8], [19, -13]]) camino(C, M, x, z, SU - 0.2, SU + (x < 15 ? 4.4 : 2), { lato: 0.8, m: S })
   yield
   // lo spiazzo: la targa scura col nome, l'isola col mugo dentro il cordolo, lo steccatino, i tavoli del pianterreno
   C.entro(-13.4, 0, -2, 0, () => { for (const l of [-1, 1]) lanterna(C, M, l * 1.45, 1.75, 0.02) })
@@ -922,9 +936,9 @@ function* tenne(M) {
   yield
   C.entro(-7.6, 0, 7.6, 0, () => { C.tondo([0, -0.4, 0], [0, 0.28, 0], 2.1, M.conci, 16); cuscino(C, M, 3.4, 0.3, 3.4, 0, 0.26, 0); for (let k = 0; k < 5; k++) { const w = k * 1.26, q = 0.5 + 0.5 * caso(k); for (const f of [0, PI / 2]) C.entro(Math.sin(w) * 1.1, 0.3, Math.cos(w) * 1.1, f + k, () => C.in(2, () => C.ritaglia(M.stampa, 'cassetta', [-0.8, 0.1, 0], [0.8, 0.1, 0], [0.8, 0.5 + q, 0], [-0.8, 0.5 + q, 0]))) } })
   yield
-  steccato(C, M, [[-20, 10.4], [-12, 10.6]], 0, { alto: 0.7 }); steccato(C, M, [[8, 10.2], [16, 9.6]], -0.3, { alto: 0.7 }); tavoli(C, M, [[-17.5, 3.6], [-13.6, 3.6], [9, 4.2], [14, 4.2]], { gente: 0.4, y: 0.1 }); for (const x of [-15.6, 11.6]) ombrellone(C, M, x, 3.8, { y: 0.1, aperto: true, m: M.telaCrema })
+  steccato(C, M, [[-20, 10.4], [-12, 10.6]], 0, { alto: 0.7 }); steccato(C, M, [[8, 10.2], [16, 9.6]], -0.3, { alto: 0.7 }); tavoli(C, M, [[-9.4, 4], [-5.6, 4], [5, 4.6], [16.4, 4.6]], { gente: 0.4, y: 0.1 }); for (const x of [-7.5, 18.4]) ombrellone(C, M, x, 4.3, { y: 0.1, aperto: true, m: M.telaCrema })
   yield
-  for (const [x, z] of [[-12.4, 1.6], [-9, 1.6], [6.6, 2], [16.6, 2]]) alberello(C, M, x, z, 0.1, 1.7); sciPiantati(C, M, 3.4, 5.4, 6, 0.4, 2, 0.05); inPiedi(C, [[2.6, 4.4, 0.6, 0.1], [0.8, 4.8, 2.6, 0.1]], 1); C.sentiero([[-10.8, 1], [-9.6, 5], [-3.6, 7], [-2.4, 12]], 2.4); C.sentiero([[11.6, 1.6], [10, 6], [5.4, 12]], 2.2)
+  for (const [x, z] of [[-15.4, 2.2], [-11.3, 1.8], [9.3, 2.3], [13.9, 2.3]]) alberello(C, M, x, z, 0.1, 1.7); sciPiantati(C, M, 3.4, 5.4, 6, 0.4, 2, 0.05); inPiedi(C, [[2.6, 4.4, 0.6, 0.1], [0.8, 4.8, 2.6, 0.1]], 1); C.sentiero([[-13.4, 1], [-11.6, 5], [-3.6, 7], [-2.4, 12]], 2.4); C.sentiero([[11.6, 1.6], [10, 6], [5.4, 12]], 2.2)
   return C.chiudi()
 }
 

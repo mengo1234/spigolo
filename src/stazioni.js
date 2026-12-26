@@ -887,7 +887,7 @@ function salone(C, D) {
 }
 
 /** La partenza della cabinovia come nelle foto: zoccolo bianco, terrazza col parapetto di vetro, piano tutto vetrato,
- *  grande tetto piatto foderato di legno, bandiere e il chiosco a otto lati. Il davanti (+z) guarda la strada. */
+ *  grande tetto piatto foderato di legno e il chiosco a otto lati. Il davanti (+z) guarda la strada. */
 function partenza(C, D) {
   // misure dal satellite: circa 85 m di fronte in tutto; a ovest (+x) l'ala col tetto a falde, il corpo vetrato a est
   const { d, z } = D, ala = 22, w = D.w - ala, x = D.x - ala / 2, davanti = z + d / 2, su = 2.6 // il piano vetrato sta al livello della neve dietro, dove si sale in cabinovia: un piano intero sopra la strada
@@ -932,11 +932,6 @@ function partenza(C, D) {
   // il lucernario tondo sul tetto
   const cupola = new THREE.SphereGeometry(2.3, 24, 10, 0, PI * 2, 0, PI / 2).scale(1, 0.55, 1)
   C.add([[cupola, x + w * 0.16, 8.35 + su, z - 0.5]], C.vetro, false); C.add([[cil(2.42, 2.55, 0.35, 24), x + w * 0.16, 8.45 + su, z - 0.5]], C.grigio)
-  // le bandiere in fila sul bordo del tetto
-  const aste = [], teli = []
-  for (let k = 0; k < 8; k++) { const u = x - w * 0.42 + k * 2.1; aste.push([cil(0.045, 0.055, 3.4, 8), u, 9.9 + su, davanti + 1.4]); teli.push([new THREE.BoxGeometry(0.72, 2.1, 0.03), u + 0.4, 10.4 + su, davanti + 1.4]) }
-  C.add(aste, C.grigio)
-  ;[0xc9262e, 0x1f62b0, 0xf2f2ee, 0x2e8b4f, 0xf0b21c, 0xc9262e, 0x2a9fc4, 0xf2f2ee].forEach((c, k) => C.add([teli[k]], T('stoffa', c)))
   // la scala per la terrazza, a est
   const gradini = []; for (let k = 0; k < 28; k++) gradini.push([scatola(3.4, 0.24, 0.4), x - w / 2 - 2.4, 0.12 + k * 0.235, davanti + 12.8 - k * 0.4])
   C.add(gradini, C.cemento); C.add([[scatola(3.6, 0.3, 3.4, 0.05), x - w / 2 - 2.3, 3.9 + su, davanti + 0.5]], intonaco)

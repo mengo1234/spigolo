@@ -15,6 +15,8 @@ const scene={
  'sepp-insegna': ['Pizzeria zum Sepp',[11.7,2.06,10.5],[10.78,7.23,2.9],30],
  'sepp-arcate': ['Pizzeria zum Sepp',[4.41,1.91,13.3],[1.68,3.98,7.5],40],
  'tenne-strada': ['Tenne Lodges',[34,5.3,48],[-2,7.40,-1.2],45],
+ 'tenne-aerea': ['Tenne Lodges',[42,34,92],[-2,7,-6],38],
+ 'tenne-lato': ['Tenne Lodges',[24,2.2,22],[-4,6.5,0],60],
  'tenne-corte': ['Tenne Lodges',[-1.95,2.1,25],[1.4,6.65,0],44],
  'tenne-balcone': ['Tenne Lodges',[3.65,7.9,11.8],[11.3,8.48,1.35],42],
  'tenne-targa': ['Tenne Lodges',[.17,1.7,13.8],[1.6,.956,9.6],32],
