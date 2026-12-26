@@ -323,3 +323,13 @@ A persone: l'intervento diretto in `src/attrezzi-gente.js` riguarda gli attacchi
 ## Indice delle forme
 
 `strumenti/censimento-3d.mjs` elenca ora anche fibbie, occhielli, livree di gatti e motoslitte, vetri, getto dei cannoni, deformazioni della neve, ghiaccio del lago, tracce, indicatori degli sci lasciati e componenti di chioschi e pieghevoli. Le tabelle delle livree sono lette direttamente dal codice. Verificate le fonti pubbliche e i 214 moduli con costruttori. Restano da scattare e giudicare molte viste. [Indice](codex-3d.md) e `diario/voti-3d.json` mantengono le singole valutazioni, comprese quelle ancora sotto 9.
+
+## Chiusura del giro su richiesta
+
+Il [profilo degli scarponi da sci degli NPC](../prove/fogli/codex-profilo-sci.jpg) è più basso e allungato sopra le dita. Ho scavato il collo e inclinato il gambetto. Sono rimasti fissi la suola sotto i 21 mm, la piastra e l'ancoraggio delle leve. Verifiche superate con scarpe-gente, rigidi-medi, contatto-aggancio e appoggi-pista. Viste Blender dello stampo del gioco. Resta la prova del nuovo profilo in pista.
+
+Gli agenti hanno concluso gli interventi sulle ghette, i passalacci, i modelli medi, le pedule degli avventori e [gli appoggi ai tavoli](../prove/fogli/codex-piedi-panca.jpg). Registrati anche i cambiamenti alle gambe delle sagome. Ultimo controllo sul Pixel ancora da fare.
+
+A persone: in `diario/innesti-pc` le modifiche a file ancora occupati da altri rami restano in forma di patch. Applicare giacche-colori e poi morbidi-pista-dopo-giacche insieme ad attacco-morbido. La versione morbidi-pista senza suffisso è per la base senza giacche-colori. Gli innesti gusci-pista e contatto-divisa sono indipendenti. Il profilo più recente del giocatore è una bozza non collaudata, conservata insieme alla variazione dello studio fotografico. I nuovi ganci e materiali del giocatore sono già integrati.
+
+Interrotta la serie completa per la richiesta di chiusura. Nessuna pubblicazione manuale del sito con la serie parziale.

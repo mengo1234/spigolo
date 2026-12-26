@@ -12,7 +12,6 @@ import { COSA, taglio, unite } from './attrezzi-forme.js'
 import { SCI, TAVOLE, foglioAttrezzo, formaSci, formaTavola } from './attrezzi-grafiche.js'
 import { materiaAttrezzi } from './attrezzi-materia.js'
 import { SOTTOPIEDE, attaccoTavola, geometriaAttrezzo, geometriaBastone } from './attacchi.js'
-import { stringiAttacco } from './attacco-morbido-pista.js'
 import { SUOLA_SCI, DA_SCI, DA_TAVOLA, geometriaScarpone } from './scarponi.js'
 
 export const DISEGNI = { sci: Object.keys(SCI), tavole: Object.keys(TAVOLE), scarponi: Object.keys(DA_SCI), morbidi: Object.keys(DA_TAVOLA) }
@@ -148,7 +147,6 @@ export function geometriaGente(id, livello = 'medio', colori = {}, calzato = fal
       const su = pianoSuola(id) - F.alto * 1.03
       const a = attaccoTavola(s, -l, K.c1, K.c2, F.alto < .01, su)
       a.morphAttributes = {}
-      if (indosso) stringiAttacco(a, D.forma === 'bimba', su)
       return pulita(a.rotateY(indosso ? angoloPiede(s) - Math.PI : -Math.PI / 2 + s * 0.2).translate(0, F.alto * 1.03, s * PIEDI_TAVOLA))
     })])
   }
