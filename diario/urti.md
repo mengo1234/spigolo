@@ -43,3 +43,11 @@
 - Per sapere su cosa può appoggiarsi una cosa: `mondo.persone.sfuse.attorno(x, z, r)`. Non rifare un altro motore: chi ha un oggetto nuovo che vola gli dà `punti`, `pezzi`, `raggio` e chiama `avanza`.
 - `attraversa(triangoli, matrice, attorno)` è il controllo, scritto in un altro modo dal motore: dice quanti metri una cosa è dentro pavimento, neve, pali, muri o un'altra cosa.
 - **Prove:** `node prove/appoggi.mjs 60` (lanci a caso e mucchi, pochi secondi, senza browser); `prove/sfuse.mjs` ripete il controllo nel gioco vero dopo ogni scena.
+
+### Tre cose imparate facendo cadere l'ombrellone (26/12, sera)
+
+- Un mobile che si stacca deve portarsi via anche le facce di sotto: se restano nell'edificio lo tengono inchiodato al pavimento.
+- Un assito va trattato come un piano solo: le fessure fra le assi catturano i piedi dei mobili. La neve posata sotto i 20 cm non è cemento.
+- Le strisce nere e verdi di un fotogramma erano persone che diventavano vicine: la figura dettagliata si accendeva prima che le toccasse, tutta raccolta in un punto, e gomiti e pieghe spingevano i vertici fuori. Ora nasce spenta, e chi sta in un punto lì resta.
+
+Prove: `prove/appoggi.mjs` (mucchi e lanci, coi numeri) e `prove/sfuse.mjs` (dentro il gioco: niente sotto il pavimento, niente dentro un altro oggetto). Resta tollerato fino a 5 cm nel legno e 8 nella neve; in un tavolo spaccato un pezzo ancora in moto è arrivato a 10.
