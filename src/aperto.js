@@ -441,7 +441,6 @@ export class Aperto {
     const i = Math.floor((x - this.min[0]) / TASS), j = Math.floor((z - this.min[1]) / TASS), f = this.foreste.get(j * 100 + i)
     if (f && !this.senzaAlberi) for (let k = 0; k < f.length; k += 5) if (Math.abs(f[k] - x) < 1.2 && Math.abs(f[k + 2] - z) < 1.2 && !this.boschi.carico.spezzato(f[k], f[k + 2])) return [f[k], f[k + 2]]
     for (const imp of this.impianti) for (const p of imp.piloni) if (Math.abs(p.x - x) < 1.1 && Math.abs(p.z - z) < 1.1) return [p.x, p.z]
-    for (const c of this.cannoni) for (const p of c.lista) if (Math.abs(p.x - x) < 0.9 && Math.abs(p.z - z) < 0.9) return [p.x, p.z]
     for (const c of this.case) { const q = urtoMuri(c, x, z); if (q) return q }
     for (const i of this.impianti) for (const a of i.annessi) if (Math.hypot(a.x - x, a.z - z) < Math.min(a.D.w, a.D.d) / 2 + 1) return [a.x, a.z]
     return this.segni?.urto(x, z) ?? this.paese?.urto(x, z) ?? this.paesaggio.urto(x, z)
@@ -501,7 +500,7 @@ export class Aperto {
     }
     // i modelli stanno in src/macchine.js; la scorta decide quanto dettaglio dare a ognuno e respinge chi ci va addosso
     const S = scorta(this.scena), e = 0.8, h = (x, z) => this.altezza(x, z)
-    this.cannoni = posti.map((lista, i) => { const s = S.modello(i ? 'ventola' : 'lancia', i ? ventola : lancia, { tipo: 'macchine', quanti: [6, 14, 60] }); for (const c of lista) s.metti({ x: c.x, z: c.z, y: h(c.x, c.z) - 0.03, giro: c.verso, gx: (h(c.x + e, c.z) - h(c.x - e, c.z)) / (2 * e), gz: (h(c.x, c.z + e) - h(c.x, c.z - e)) / (2 * e) }); return { lista } })
+    this.cannoni = posti.map((lista, i) => { const s = S.modello(i ? 'ventola' : 'lancia', i ? ventola : lancia, { tipo: 'macchine', quanti: [6, 14, 60] }); for (const c of lista) Object.assign(S.ostacolo(c.x, c.z, 0.5), { e: s.metti({ x: c.x, z: c.z, y: h(c.x, c.z) - 0.03, giro: c.verso, gx: (h(c.x + e, c.z) - h(c.x - e, c.z)) / (2 * e), gz: (h(c.x, c.z + e) - h(c.x, c.z - e)) / (2 * e) }) }); return { lista } })
   }
 
   muoviImpianti(x, z, t, y = 0) {
