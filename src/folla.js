@@ -1,5 +1,5 @@
 import { astaSagoma, appoggiaAste } from './aste-folla.js'
-import { presaSagoma, guantoSagoma } from './guanti-sagome.js'
+import { presaSagoma, guantoSagoma, manoLibera, pollice } from './guanti-sagome.js'
 import { guscioPista, atlanteGuscio } from './gusci-pista.js'
 import { lungoGamba, toppePista } from './toppe-pista.js'
 // L'altra gente: chi scia sulle piste, chi mangia ai rifugi, chi fa la coda o sale in seggiovia. Figure fatte apposta per stare
@@ -396,17 +396,16 @@ function braccio(B, J, C, i, lod) {
   const tagli = [[0, 0.07, 0.16, 0.24, 0.31, 0.39, 0.45, 0.5, 0.55, 0.61, 0.7, 0.79, 0.87, 0.93, 1], [0, 0.1, 0.24, 0.31, 0.43, 0.5, 0.58, 0.79, 0.87, 1], [0, 0.24, 0.5, 0.79, 1]][lod]
   const banda = (t) => (t < 0.24 ? 0 : t < 0.31 ? 1 : t < 0.58 ? 2 : t < 0.87 ? 3 : 4)
   // L'imbottitura si schiaccia entrando nel manicotto. Lasciandola
-  // larga fino al polso uscivano cunei di stoffa sul dorso del guanto.
-  tubo(B, { tagli, lati: [9, 6, 4][lod], centro: P, assi: J.sx.clone().add(V(0, 0.001, 0)), giro: i ? -Math.PI : 0, raggi: (t) => { const [a, b] = tab(MANICA, t), g = 1 + (C.piuma && t < 0.85 && t > 0.05 ? 0.1 * Math.abs(Math.sin(t * 6 * Math.PI)) : 0), k = (C.largo > 1 ? 1.14 : C.donna ? 0.93 : 1) * g * (1 - .40 * limita((t - .83) / .17, 0, 1)); return [a * k, b * k] }, zona: (i_) => Z('braccio', banda((tagli[i_] + tagli[i_ + 1]) / 2)), uv: (u, t) => uvQ(Q.manica, u, 1 - t) })
+  // larga fino al polso uscivano cunei di stoffa sul dorso del guanto,
+  // e all'imbocco il bordo del manicotto restava seghettato.
+  tubo(B, { tagli, lati: [9, 6, 4][lod], centro: P, assi: J.sx.clone().add(V(0, 0.001, 0)), giro: i ? -Math.PI : 0, raggi: (t) => { const [a, b] = tab(MANICA, t), g = 1 + (C.piuma && t < 0.85 && t > 0.05 ? 0.1 * Math.abs(Math.sin(t * 6 * Math.PI)) : 0), k = (C.largo > 1 ? 1.14 : C.donna ? 0.93 : 1) * g * (1 - .40 * limita((t - .78) / .17, 0, 1)); return [a * k, b * k] }, zona: (i_) => Z('braccio', banda((tagli[i_] + tagli[i_ + 1]) / 2)), uv: (u, t) => uvQ(Q.manica, u, 1 - t) })
   // guanto: manicotto, mano chiusa e pollice
   const v = J.mani[i].clone().sub(J.gomiti[i]).normalize(), q = verso(v, V(-l, 0.2, 0)), w = J.mani[i]
   tubo(B, { tagli: [0, 0.45, 0.8, 1], lati: [8, 6, 4][lod], centro: (t) => w.clone().addScaledVector(v, -0.085 + t * 0.105), assi: J.sx, raggi: (t) => (t < 0.1 ? [0.056, 0.058] : t < 0.6 ? [0.05, 0.052] : t < .9 ? [0.043, 0.045] : [.024, .026]), zona: (k) => Z('guanto', k === 0 ? 1 : 0) })
   const presa = lod < 2 && presaSagoma(J, i)
   if (presa) return guantoSagoma(B, presa, griglia, Z('guanto'), lod)
-  if (lod < 2) {
-    palla(B, w.clone().addScaledVector(v, 0.052), 0.036, 0.062, 0.05, q, lod ? 3 : 5, lod ? 6 : 8, Z('guanto'))
-    if (!lod) palla(B, w.clone().addScaledVector(v, 0.04).addScaledVector(J.sx, -l * 0.022).addScaledVector(J.fr, 0.032), 0.018, 0.038, 0.02, q, 3, 6, Z('guanto'))
-  } else palla(B, w.clone().addScaledVector(v, 0.045), 0.045, 0.06, 0.05, q, 2, 4, Z('guanto'))
+  griglia(B, [5, 3, 2][lod], [8, 6, 4][lod], manoLibera(w, q, lod), Z('guanto'))
+  if (!lod) griglia(B, 3, 6, pollice(w.clone().addScaledVector(v, 0.04).addScaledVector(J.sx, -l * 0.022).addScaledVector(J.fr, 0.032), q), Z('guanto'))
 }
 function gamba(B, J, C, i, lod) {
   const { tagli, lati, punto } = pantalone(J, C, i, lod, tab)

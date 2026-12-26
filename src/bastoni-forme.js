@@ -152,7 +152,7 @@ function asta(o, D, B, fondo, r, nome) {
     tornio(o, sezione, n, C.vernice, colore, (_, h, t) => { const y = h + (sbieco.get(h) ?? 0) * sin(t); return [raggio(y), y] })
     da = a
   }
-  if (!o.livello && !o.sobrio) {
+  if (!o.livello) {
     const tinta = spicca(D.asta, D.c1, D.c2, 0xf4f6f8, 0x15181c)
     for (const giro of [-PI / 2, PI / 2]) {
       scritta(o, 'SPIGOLO', { da: -232, corpo: B.sottile ? 7.6 : 9.4, giro, raggio, tinta })
@@ -261,7 +261,6 @@ function impugnatura(o, D, B, r) {
         strato: C.gomma, tinta: k % 4 === 0 ? D.c2 : nero })
     }
   }
-  if (o.sobrio) return
   // Il segno delle tre punte sulla fronte del pomo.
   segno(o, [[-9,66.5],[-4.6,72],[-2.6,69.8],[1.4,77],[4.6,71.6],[6,73.4],[9.6,66.5]], 1.15, { giro: PI, raggio: manico, alto: .30, strato: C.vernice, tinta: D.c2 })
 }
@@ -342,7 +341,7 @@ function puntale(o, fondo) {
   }
 }
 
-/** o.sobrio: il bastone di chi ci scia vicino, senza scritte sull'asta né coste sotto le dita, che la mano copre. */
+/** o.sobrio: il bastone di chi ci scia vicino, senza le coste sotto le dita, che la mano copre. */
 export function modellaBastone(o, D, B, nome = '') {
   const fondo = B.sottile ? 4.2 : 4.9, r = B.r * 1000
   asta(o, D, B, fondo, r, nome)
