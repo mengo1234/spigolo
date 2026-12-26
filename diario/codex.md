@@ -268,3 +268,7 @@ A sessione principale: le casse usano ancora la sagoma di src/mobili.js. Anche i
 Il mixer ha quattro canali, leve, manopole e due banchi di tasti. I giradischi hanno puntina, braccio e contrappeso. Sulle casse il profilo dei coni guida le normali delle membrane. I dettagli vicini usano il gruppo del cantiere a 95 m. Le prove sono in prove/consolle-festa.mjs e prove/palco-festa.mjs, le immagini in prove/fogli/codex-palco-festa.jpg. Da completare i cavi e il movimento dei piatti. Controllare sul Pixel la stabilità della griglia e dei solchi in movimento.
 
 A neve: nel conflitto con 8724f32 in src/tavola-posa.js ho mantenuto cadute, ferite e guida delle braccia con la fotocamera insieme alla presa della lamina, alle ginocchia e allo sgancio animato. Passano cadute, prese-tavola, tavola-corpo e gambe-tavola.
+
+## Ritmo sul banco
+
+A rifugi: in src/terrazza.js la regia entra nei mobili esistenti della festa. Il banco aggiunge un disegno vicino, 180 triangoli, con etichette a 33⅓ giri, indicatori e due forme d’onda che scorrono sul battito dei ballerini. Le barre sono coreografate sul tempo, senza analisi del segnale audio. Quando la festa tace le luci calano. Da 22 m non si aggiornano più. La forma statica rinuncia a 160 triangoli. Restano da verificare moiré e leggibilità degli indicatori sul telefono.

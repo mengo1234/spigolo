@@ -2,11 +2,13 @@
 // parapetto di vetro, sotto gli sportelli rientrati e la fascia delle cartine; a sinistra la scalinata con le due scale mobili e la
 // parete di larice con gli oblò. Le masse semplici (che si vedono da lontano) stanno in stazioni.js, qui c'è tutto il resto.
 import * as THREE from 'three'
+import { H } from './scala-mobile.js'
+import { vanoScale, SBARCO, TAGLIO } from './vano-scale.js'
 import { materiali, faccia, cuscino, menuMuro, parapetto, rami } from './edile.js'
 
 const PI = Math.PI
 /** Misure comuni alle masse di stazioni.js: da x0 a x1, vano della scala fino a xs, fronte e retro, altezza della lastra. */
-export const SALA = { x0: -11, x1: 8, xs: -2.6, zf: 10, zr: -10, muro: 6.2, scala: -3.4, h: 6.2 }
+export const SALA = { x0: -11, x1: 8, xs: -2.6, zf: 10, zr: -10, muro: 6.2, scala: -3.4, h: H }
 
 export function* biglietteria(C) {
   const M = materiali(), { x0, x1, xs, zf, muro, scala, h } = SALA, ferro = M.zinco, bianco = M.T('intonaco', 0xf6f5f1), bordo = h - 0.85, larice = M.T('legno', 0xb8743a, { vert: true, neve: 0 }), marmo = M.T('conci', 0xb9b7b0, { neve: 0.25 })
@@ -39,25 +41,18 @@ export function* biglietteria(C) {
     })
   })
   yield
-  // il vano della scala: diciotto gradini di pietra col corrimano, due scale mobili coi fianchi di vetro, la parete di larice cogli oblò
-  const G = 20, z0 = zf - 2.6, dz = (z0 - scala - 0.6) / G, dy = h / G, xm = x0 + 4.1
+  // il vano della scala: trentasei gradini di pietra col corrimano, due scale mobili coi fianchi di vetro, la parete di larice cogli oblò
+  const G = 36, z0 = zf - 2.6, dz = (z0 - scala - 0.6) / G, dy = h / G, xm = x0 + 4.1
   for (let k = 0; k < G; k++) C.scatola(xm - x0 - 0.2, dy + 0.02, dz + 0.03, marmo, (x0 + xm) / 2, dy * (k + 0.5), z0 - dz * (k + 0.5))
   const sali = (x, z) => [x, h * (z0 - z) / (z0 - scala - 0.6), z], fondo = scala + 0.6
   for (const x of [x0 + 0.24, (x0 + xm) / 2, xm - 0.1]) { const A = sali(x, z0), B = sali(x, fondo); C.asta([x, 0.95, z0], [x, B[1] + 0.95, fondo], 0.05, 0.05, M.inox); C.in(1, () => { for (let k = 0; k <= 5; k++) { const z = z0 + (fondo - z0) * k / 5, [, y] = sali(x, z); C.tondo([x, y, z], [x, y + 0.95, z], 0.022, M.inox, 6) } }); void A }
-  for (const x of [xm + 0.95, xm + 2.65]) {
-    const l = 0.55, gomma = M.T('metallo', 0x15171a, { neve: 0 }), Y = (z) => sali(0, z)[1]
-    C.quad(M.T('metallo', 0x50565c, { neve: 0 }), [x - l, 0.06, z0 + 0.5], [x + l, 0.06, z0 + 0.5], [x + l, 0.06, z0 - 0.2], [x - l, 0.06, z0 - 0.2])
-    for (let k = 0; k < G; k++) C.scatola(l * 2, dy, dz + 0.02, M.T('metallo', 0x3a3f45, { neve: 0 }), x, dy * (k + 0.55), z0 - dz * (k + 0.5) - 0.1)
-    for (const s of [-1, 1]) { const u = x + s * (l + 0.13); C.quad(ferro, [u, -0.1, z0 + 0.7], [u, Y(fondo) - 0.5, fondo], [u, Y(fondo) + 0.28, fondo], [u, 0.28, z0 + 0.7]); C.quad(ferro, [u, 0.28, z0 + 0.7], [u, Y(fondo) + 0.28, fondo], [u, Y(fondo) - 0.5, fondo], [u, -0.1, z0 + 0.7])
-      C.quad(M.lastra, [u, 0.28, z0 + 0.6], [u, Y(fondo) + 0.28, fondo], [u, Y(fondo) + 1.0, fondo], [u, 1.0, z0 + 0.6]); C.asta([u, 1.02, z0 + 0.6], [u, Y(fondo) + 1.02, fondo], 0.1, 0.07, gomma); C.asta([u, 0.3, z0 + 0.76], [u, 1.0, z0 + 0.72], 0.1, 0.07, gomma) }
-  }
-  C.quad(M.T('metallo', 0x33383d, { neve: 0 }), [xm + 0.2, 0.05, zf - 0.2], [xs - 0.4, 0.05, zf - 0.2], [xs - 0.4, 0.05, z0 + 0.7], [xm + 0.2, 0.05, z0 + 0.7])
+  C.scatola(xm-x0,.18,fondo-SBARCO,marmo,(x0+xm)/2,h-.09,(SBARCO+fondo)/2)
+  vanoScale(C,M,SALA)
   C.entro(x0, 0, 0, PI / 2, () => { // la parete di larice (guarda la scala)
     const a = -zf + 0.6, b = -scala; C.quad(larice, [a, 0, 0.06], [b, 0, 0.06], [b, bordo, 0.06], [a, bordo, 0.06])
     C.in(1, () => { for (let u = a + 0.12; u < b; u += 0.24) C.lista([u, 0.02, 0.07], [u, bordo, 0.07], 0.035, 0.03, larice); for (const [u, v, r] of [[a + 2.0, 4.0, 0.55], [a + 4.3, 3.1, 0.34], [a + 6.0, 3.5, 0.5]]) { C.tondo([u, v, 0.04], [u, v, 0.14], r, M.antracite, 24); C.tondo([u, v, 0.1], [u, v, 0.145], r * 0.84, M.T('metallo', 0x1a222b, { neve: 0 }), 24) } })
   })
-  // in cima alla scala la luce della terrazza
-  C.quad(M.luce, [x0 + 0.2, h - 1.4, scala + 0.05], [xs - 0.3, h - 1.4, scala + 0.05], [xs - 0.3, bordo, scala + 0.05], [x0 + 0.2, bordo, scala + 0.05])
+  // La luce entra dal vano ritagliato nel solaio e nel manto di neve.
   yield
   // davanti: la bacheca di legno col tettuccio, la torretta tonda del benvenuto, i cestini
   C.entro(x1 - 0.9, 0, zf - 0.4, 0, () => { for (const l of [-1, 1]) C.scatola(0.12, 2.6, 0.12, M.scuro, l * 0.72, 1.2, 0); C.scatola(1.5, 1.3, 0.1, M.scuro, 0, 1.45, 0); menuMuro(C, M, 0, 0.94, 0.03, 'carta', 0.72); for (const l of [-1, 1]) C.asta([l * 1.0, 2.35, 0.05], [0, 2.85, 0.05], 0.7, 0.07, M.scandoleScure); cuscino(C, M, 1.5, 0.2, 0.7, 0, 2.62, 0.05) })
@@ -88,6 +83,25 @@ export function* biglietteria(C) {
 /** Le masse per stazioni.js: si vedono da ogni distanza e fanno da muri alla versione vicina. */
 export function massa(scatola) {
   const { x0, x1, xs, zf, zr, muro, scala, h } = SALA, S = (a, b, y0, y1, c, d) => [scatola(b - a, y1 - y0, d - c, 0.02), (a + b) / 2, (y0 + y1) / 2, (c + d) / 2]
-  const rampa = new THREE.BufferGeometry(), z0 = zf - 2.62, z1 = scala + 0.6, q = [x0 + 0.02, xs - 0.02].flatMap((x) => [[x, -0.5, z0], [x, -0.5, z1], [x, h - 0.12, z1]]); rampa.setAttribute('position', new THREE.Float32BufferAttribute(q.flat(), 3)); rampa.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(12).fill(0), 2)); rampa.setIndex([0, 2, 5, 0, 5, 3, 0, 1, 2, 3, 5, 4]); rampa.computeVertexNormals()
-  return { bianco: [S(xs, x1, -0.6, h - 0.8, zr, muro - 0.62), S(x0, xs, -0.6, h - 0.8, zr, scala), S(x0, x1, h - 0.85, h, zr, zf), S(x0 - 0.3, x0, -0.6, h - 0.8, scala, zf - 0.6), S(xs, xs + 0.25, -0.6, h - 0.8, muro, zf - 1.8)], grigio: [[rampa, 0, 0, 0]], neve: [S(x0 + 0.4, x1 - 0.4, h, h + 0.16, zr + 0.4, zf - 0.6)] }
+  // Sotto la scalinata rimane il cuneo continuo di calcestruzzo.
+  const rampa = new THREE.BufferGeometry(), z0 = zf-2.62
+  const q = [x0+.02,xs-.02].flatMap(x=>[[x,-.5,z0],[x,-.5,scala],[x,h-.15,scala]])
+  rampa.setAttribute('position',new THREE.Float32BufferAttribute(q.flat(),3))
+  rampa.setAttribute('uv',new THREE.Float32BufferAttribute(new Array(12).fill(0),2))
+  rampa.setIndex([0,5,2,0,3,5,0,2,1,3,4,5])
+  rampa.computeVertexNormals()
+  const bianco = [
+    S(xs,x1,-.6,h-.8,zr,muro-.62), S(x0,xs,-.6,h-.8,zr,scala),
+    S(xs,x1,h-.85,h,zr,zf), S(x0,xs,h-.85,h,TAGLIO,zf),
+    S(x0,xs,h-.85,h,zr,SBARCO), S(x0,xs,h-.8,h-.145,SBARCO,scala),
+    S(x0-.3,x0,-.6,h,scala,zf-.6),
+    S(xs,xs+.25,-.6,h-.8,muro,zf-1.8),
+    S(xs-.77,xs,-.6,h-.85,scala,zf-1.75),
+  ]
+  const neve = [
+    S(xs+.05,x1-.4,h,h+.16,zr+.4,zf-.6),
+    S(x0+.4,xs+.05,h,h+.16,TAGLIO+.12,zf-.6),
+    S(x0+.4,xs+.05,h,h+.16,zr+.4,SBARCO-1.61),
+  ]
+  return { bianco, grigio:[[rampa,0,0,0]], neve }
 }

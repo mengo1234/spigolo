@@ -1,6 +1,6 @@
 # Spigolo · Animazioni
 
-19 valutazioni su 253 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
+19 valutazioni su 256 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
 
 Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine.mjs`. Rigenerare con `node strumenti/censimento-animazioni.mjs`.
 
@@ -70,6 +70,16 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | testate | — | — | Da riprendere |
 | spalle | — | — | Da riprendere |
 | nuoto | — | — | Da riprendere |
+
+## Banco DJ
+
+[regia-piatti.js](../src/regia-piatti.js) · [consolle-festa.js](../src/consolle-festa.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| piatti | — | — | Da riprendere |
+| indicatori dei livelli | — | — | Da riprendere |
+| forme d’onda | — | — | Da riprendere |
 
 ## Scene di gruppo
 
