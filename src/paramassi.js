@@ -3,25 +3,25 @@
 import * as THREE from 'three'
 import { colorati, asta } from './veicoli.js'
 import { materialeRete, palo } from './arredo.js'
+import { rivestiGuardrail } from './lama-stradale.js'
 
 const caso = (n) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v) }
 const RUGGINE = [0x6e3f28, 0x7d4a2e, 0x5c3524], ZINCO = 0xa9b0b4, CAVO = 0x4b4a48
 const LAMA = [[0, 0.36], [0.05, 0.42], [0.05, 0.5], [0, 0.56], [0.05, 0.62], [0.05, 0.7], [0, 0.76]] // il profilo a doppia onda: [verso la strada, quota]
 
 /** p: punti [x, z] della linea; dentro: +1 se la strada sta a sinistra di chi va da un punto al prossimo, −1 se a destra. */
-export function guardrail(p, dentro, altezza) {
-  const ferri = [], pos = [], idx = [], n = LAMA.length
-  p.forEach(([x, z], i) => {
-    const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / m * dentro, nz = -(b[0] - a[0]) / m * dentro, y = altezza(x, z), fine = i === 0 || i === p.length - 1
-    for (const [f, h] of LAMA) pos.push(x + nx * (0.1 + f), y + h - (fine ? 0.3 : 0), z + nz * (0.1 + f)) // alle estremità la lama scende a terra
-    if (i) for (let k = 0; k + 1 < n; k++) { const q = (i - 1) * n + k, w = q + n; idx.push(q, w, q + 1, w, w + 1, q + 1) }
-    ferri.push([new THREE.BoxGeometry(0.1, 1.25, 0.06), 0x8d9498, x, y + 0.16, z, 0, Math.atan2(nx, nz)]); if (i % 3 === 1) ferri.push([new THREE.BoxGeometry(0.06, 0.1, 0.03), i % 2 ? 0xd8261c : 0xf3f3ee, x + nx * 0.17, y + 0.82, z + nz * 0.17, 0, Math.atan2(nx, nz)])
+export function guardrail(p, dentro, altezza, scena) {
+  const pali = p.map(([x, z], i) => {
+    const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+    const nx = (b[1] - a[1]) / m * dentro, nz = -(b[0] - a[0]) / m * dentro, y = altezza(x, z)
+    const scende = i === 0 || i === p.length - 1 ? .3 : 0, giro = Math.atan2(nx, nz)
+    const lente = i % 3 === 1 ? (i % 2 ? 0xd8261c : 0xf3f3ee) : 0
+    return { x, y, z, nx, nz, giro, scende, lente }
   })
-  let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g = g.toNonIndexed(); g.computeVertexNormals()
-  const o = new THREE.Mesh(colorati([...ferri, [g, ZINCO, 0, 0, 0]]), doppio()); o.userData.muri = [{ p, tipo: 'ferro', alto: 0.8 }]; return o // barriere.js
+  const o = rivestiGuardrail(pali, dentro, altezza, LAMA, scena)
+  o.userData.muri = [{ p, tipo: 'ferro', alto: .8 }]
+  return o
 }
-let _doppio
-const doppio = () => { if (!_doppio) { _doppio = palo().clone(); _doppio.side = THREE.DoubleSide; _doppio.metalness = 0.4 } return _doppio }
 
 /** Una fila di pali con la rete tesa: `su` è il verso della scarpata per ogni punto. */
 function barriera(p, su, altezza, seme) {
