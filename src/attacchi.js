@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { COSA, Officina, lamina, piegaCon, taglio, unite } from './attrezzi-forme.js'
 import { SCI, TAVOLE, formaSci, formaTavola } from './attrezzi-grafiche.js'
 import { SUOLA_SCI, superficieMorbida, telo } from './scarponi.js'
+import { taratura, talloniera, appoggio, cinghia, puntalini } from './attacchi-finiture.js'
 
 const C = COSA, P2 = Math.PI / 2, NERO = 0x15181c, FERRO = 0xc2c8ce, ORLO = 0.076 // la cima del risalto davanti
 /** Una bandella in piedi (larga in verticale) che gira in pianta: punti [x, z], fra le quote y0 e y1. */
@@ -20,6 +21,7 @@ function daSci(o, tipo, y, mezza, c1, c2) {
   const b = y + (gara ? 0.0095 : 0.006); for (const [z, x] of [[-0.272, 0], [-0.142, 0.021], [-0.142, -0.021], [0.108, 0.021], [0.108, -0.021], [0.284, 0.014], [0.284, -0.014]]) o.vite(x, b - 0.0004, z, 0.0046)
   // ── puntale: carcassa, labbro sopra il risalto, ganasce coi rulli, appoggio che scorre, finestrella della taratura
   const q = bimbo ? 0.004 : 0
+  taratura(o,largo,q,c2)
   o.corpo([[-0.297, 0.013 * largo, b, b + 0.014], [-0.29, 0.022 * largo, b - 0.001, b + 0.027], [-0.27, 0.031 * largo, b - 0.001, 0.0745 - q], [-0.244, 0.0365 * largo, b - 0.001, 0.0855 - q], [-0.216, 0.0365 * largo, b - 0.001, 0.0865 - q], [-0.2, 0.033 * largo, b - 0.001, 0.0845 - q], [-0.1905, 0.0285 * largo, b + 0.004, 0.081 - q]], C.vernice, c1, { e: 0.42, lati: 20 })
   o.corpo([[-0.216, 0.026, ORLO, 0.0885 - q], [-0.194, 0.0275, ORLO, 0.0875 - q], [-0.18, 0.0255, ORLO, 0.0845 - q], [-0.1765, 0.0215, ORLO, 0.0805]], C.plastica, NERO, { e: 0.35, lati: 14 })
   o.corpo([[-0.268, 0.0115, 0.072 - q, 0.0762 - q], [-0.25, 0.0145, 0.076, 0.0872 - q], [-0.222, 0.0145, 0.08, 0.0888 - q], [-0.214, 0.012, 0.08, 0.0885 - q]], C.vernice, c2, { e: 0.35, lati: 12 })
@@ -34,11 +36,13 @@ function daSci(o, tipo, y, mezza, c1, c2) {
   o.corpo([[0.1, 0.027, b, S0 - 0.004], [0.106, 0.031, b, S0 - 0.0006], [0.158, 0.031, b, S0 - 0.0006], [0.166, 0.028, b, S0 - 0.003]], C.plastica, NERO, { e: 0.3, lati: 12 })
   o.corpo([[0.176, 0.026 * largo, b + 0.005, 0.078], [0.186, 0.0325 * largo, b + 0.004, 0.094], [0.212, 0.0345 * largo, b + 0.004, 0.103], [0.24, 0.032 * largo, b + 0.004, 0.098], [0.262, 0.025 * largo, b + 0.005, 0.072], [0.272, 0.016 * largo, b + 0.006, 0.05]], C.vernice, c1, { e: 0.45, lati: 20 })
   if (L < 2) { o.tondo([0, 0.062, 0.262], [0, 0.0585, 0.2755], 0.0105, C.metallo, FERRO, 16); o.tondo([0, 0.0588, 0.274], [0, 0.0582, 0.2765], 0.0042, C.gomma, 0x08090a, 4); o.scatola(0.012, 0.002, 0.011, C.vetrino, 0xf2f4f6, 0, 0.0985, 0.236, 0.3) }
+  talloniera(o,largo,c2)
   const alza = (v) => { const y0 = 0.098, z0 = 0.226, a = -0.85, dy = v.y - y0, dz = v.z - z0; v.y = y0 + dy * Math.cos(a) + dz * Math.sin(a); v.z = z0 + dz * Math.cos(a) - dy * Math.sin(a) }
   o.muovi = alza // quando ti stacchi il morso si alza e la leva va giù
   o.corpo([[0.1455, 0.018, 0.0868, 0.0915], [0.15, 0.0265, 0.0868, 0.0985], [0.168, 0.0315 * largo, 0.0868, 0.1085], [0.192, 0.0335 * largo, 0.088, 0.1165], [0.214, 0.031 * largo, 0.094, 0.1185], [0.228, 0.026, 0.1, 0.1165]], C.vernice, c1, { e: 0.42, lati: 18 })
   for (const s of [-1, 1]) parete(o, [[s * 0.0375, 0.158], [s * 0.0425, 0.17], [s * 0.0405, 0.19], [s * 0.033, 0.204]], 0.066, 0.1, 0.0085, C.vernice, c1)
   o.entro(0, 0.1165, 0.232, 0.42, 0, 0, () => { // la leva
+    appoggio(o,largo)
     o.corpo([[-0.022, 0.0215, -0.004, 0.0045], [0, 0.0265 * largo, -0.0045, 0.0065], [0.05, 0.0265 * largo, -0.004, 0.0062], [0.074, 0.0235 * largo, -0.0035, 0.0055], [0.081, 0.016, -0.0025, 0.0035]], C.vernice, c2, { e: 0.36, lati: 16 }); o.metti(new THREE.CylinderGeometry(0.0098, 0.0112, 0.0022, L ? 12 : 20), C.gomma, 0x0d0f11, 0, 0.0062, 0.055); if (L < 2) for (const k of [-1, 0, 1]) o.scatola(0.03, 0.0016, 0.0032, C.gomma, 0x0d0f11, 0, 0.0066, 0.018 + k * 0.0075) })
   freni(o, b, mezza, c2, 0.128, 0.262)
 }
@@ -55,10 +59,32 @@ function freni(o, b, mezza, colore, z0, z1) {
 /** L'attacco leggero da salita: due perni davanti, torretta coi perni dietro, alzatacchi. */
 function daSalita(o, y, mezza, c1, c2) {
   const S0 = SUOLA_SCI, b = y + 0.005, L = o.livello
+  puntalini(o,b,c2)
   o.corpo([[-0.252, 0.018, y - 0.001, b - 0.001], [-0.244, 0.0265, y - 0.001, b], [-0.132, 0.0265, y - 0.001, b], [-0.124, 0.018, y - 0.001, b - 0.001]], C.vernice, c1, { e: 0.25, lati: 12 }); for (const [z, x] of [[-0.24, 0.016], [-0.24, -0.016], [-0.136, 0.018], [-0.136, -0.018], [-0.218, 0]]) o.vite(x, b - 0.0004, z)
   o.scatola(0.046, 0.016, 0.034, C.vernice, c1, 0, b + 0.007, -0.182, 0, 0, 0, 0.004)
   for (const s of [-1, 1]) { // i due bracci coi perni che entrano negli incavi della suola
-    o.entro(s * 0.032, b + 0.006, -0.17, 0, 0, -s * 0.36, () => o.corpo([[-0.02, 0.0045, -0.006, 0.02], [-0.012, 0.0062, -0.007, 0.036], [0.006, 0.0062, -0.007, 0.036], [0.014, 0.0045, -0.006, 0.026]], C.vernice, c2, { e: 0.4, lati: 12 })); o.tondo([s * 0.049, S0 + 0.0105, -0.168], [s * 0.0355, S0 + 0.0105, -0.168], 0.0036, C.metallo, FERRO, 10, 0.0022)
+    // La quota della punta conica dipende dalla suola. Il braccio nasce
+    // sulla piastra e risale fino all'asse della bussola, anche a sci vuoto.
+    const asse = S0 + 0.0105, h = asse - b
+    o.entro(0, b, -0.168, 0, 0, 0, () => {
+      o.corpo([[-0.021, 0.005, -0.001, 0.011, s * 0.026],
+        [-0.014, 0.007, -0.002, 0.017, s * 0.027],
+        [0.006, 0.007, -0.001, 0.015, s * 0.027],
+        [0.012, 0.005, 0, 0.009, s * 0.025]], C.vernice, c1, { e: 0.38, lati: 10 })
+      o.entro(0.030 * s, 0.006, 0, 0, 0, -s * 0.345, () => {
+        const alto = (h - 0.006) / Math.cos(0.345)
+        o.corpo([[-0.021, 0.0045, -0.005, 0.019], [-0.009, 0.0064, -0.006, alto + 0.003],
+          [0, 0.0068, -0.006, alto + 0.006], [0.006, 0.006, -0.006, alto + 0.004],
+          [0.012, 0.0045, -0.005, 0.023]], C.vernice, c2, { e: 0.4, lati: 12 })
+      })
+      o.tondo([s * 0.049, h, 0], [s * 0.0355, h, 0], 0.0036, C.metallo, FERRO, 10, 0.0022)
+      if (L < 2) {
+        o.tondo([s * 0.039, h, 0], [s * 0.053, h, 0], 0.0065, C.metallo, 0x484d54, 16)
+        o.tondo([s * 0.052, h, 0], [s * 0.054, h, 0], 0.0046, C.metallo, FERRO, 12)
+        o.tondo([s * 0.053, h, 0], [s * 0.0541, h, 0], 0.0022, C.gomma, NERO, 6)
+        o.tondo([s * 0.018, 0.008, -0.006], [s * 0.038, 0.008, -0.006], 0.0043, C.metallo, FERRO, 12)
+      }
+    })
     o.filo([[s * 0.017, b + 0.008, -0.186], [s * 0.017, b + 0.009, -0.215]], 0.0052, C.metallo, 0x8d949b, { passi: 4 })
   }
   o.entro(0, b + 0.012, -0.2, -0.5, 0, 0, () => o.corpo([[-0.062, 0.009, -0.0025, 0.0025], [-0.052, 0.0125, -0.003, 0.0035], [-0.012, 0.0145, -0.004, 0.0045], [0.004, 0.017, -0.004, 0.0045]], C.vernice, c2, { e: 0.35, lati: 12 }))
@@ -97,6 +123,7 @@ export function attaccoTavola(lato, livello, c1, c2, leggero = false) {
       telo(o, S, (u, v) => { const a = 0.75 + v * (Math.PI - 1.5), w = mezzaT(a) * 0.56; return [tc(a) + (u * 2 - 1) * w, a] }, 6, 24, spessa + 0.0024, C.stoffa, c2, { orlo: 0.004 })
       telo(o, S, (u, v) => { const a = -0.55 + v * 1.55, w = 0.13 + 0.05 * Math.max(0, Math.sin(a)); return [tc(a) + (u * 2 - 1) * w, a] }, 4, 16, spessa + 0.0032, C.plastica, 0x24292f, { orlo: 0.002 })
       if (L < 1) for (let k = 0; k < 9; k++) o.sopra(S.qui(tc(-0.3 + k * 0.06), -0.3 + k * 0.06, spessa + 0.0034), () => o.scatola(0.0016, 0.0016, 0.0085, C.plastica, 0x3d444c))
+      cinghia(o,S,telo,tc,mezzaT,spessa,aCric)
       o.sopra(S.qui(tc(aCric), aCric, spessa + 0.003), () => { o.scatola(0.034, 0.0075, 0.021, C.metallo, 0x8c9299, 0, 0.0035, 0, 0, 0, 0, 0.002); for (const z of [-1, 1]) o.scatola(0.03, 0.0125, 0.0028, C.metallo, FERRO, 0.001, 0.006, z * 0.0112, 0, 0, 0, 0.001); o.tondo([-0.007, 0.0105, -0.0135], [-0.007, 0.0105, 0.0135], 0.0022, C.metallo, FERRO, 8); o.entro(-0.004, 0.0125, 0, 0, 0, 0.16, () => o.corpo([[-0.0095, 0.017, -0.001, 0.0015, 0.013], [-0.0085, 0.02, -0.0018, 0.0024, 0.013], [0.0085, 0.02, -0.0018, 0.0024, 0.013], [0.0095, 0.017, -0.001, 0.0015, 0.013]], C.vernice, c2, { e: 0.35, lati: 12 })) })
     }
     fascia(() => 6.2, 0, (a) => 0.24 + 0.72 * Math.max(0, Math.sin(a)) ** 1.4, 0.0062, 0.42); fascia((a) => 2.5 - 0.25 * Math.max(0, Math.sin(a)), 0, (a) => 0.3 + 0.22 * Math.max(0, Math.sin(a)) ** 1.4, 0.0052, 0.4)

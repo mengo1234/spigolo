@@ -237,8 +237,10 @@ for (const [modulo, tabella, tipo] of [
 ]) {
   for (const chiave of catalogo('src/' + modulo + '.js', tabella)) {
     collega(tipo + '/' + chiave, 'src/' + modulo + '.js')
+    if (modulo === 'scarponi') collega(tipo + '/' + chiave, 'src/sagome-scarponi.js')
   }
 }
+for (const tipo of ['puntale','talloniera','attaccoTavola','daSalita']) collega('attacchi/'+tipo,'src/attacchi-finiture.js')
 for (const nome of ['coltello','forchetta','cucchiaio']) collega('in mano/' + nome, 'src/posate-vicine.js')
 collega('in mano/telefono', 'src/telefono-vicino.js')
 collega('in mano/scarpone', 'src/scarponi-posati.js', 'public/attrezzi/scarponi-posati.bin')

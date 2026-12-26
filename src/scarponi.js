@@ -3,6 +3,7 @@
 // Origine sotto il piede, la punta guarda −z. Quello da sci ha la suola a quota SUOLA_SCI (l'altezza dell'attacco), quello da tavola a zero.
 import * as THREE from 'three'
 import { COSA, Officina, normali } from './attrezzi-forme.js'
+import { scafo, snodi, tomaia } from './sagome-scarponi.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), limita = (v, a, b) => Math.min(b, Math.max(a, v)), dolce = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 export const SUOLA_SCI = 0.056, SNODO_SCI = V(0, 0.186, 0.048), PENDE_SCI = 0.291, CAVIGLIA_TAVOLA = V(0, 0.118, 0.052)
@@ -149,6 +150,7 @@ export function geometriaSci(id, lato, livello = 0) {
   if (livello < 2 && !D.nervi && !D.tondo && !D.linguettone) for (const s of [-1, 1]) for (let q = 0; q < 3; q++) telo(o, S, (u, v) => { const b = -0.02 + 0.1 * v; return [4.3 + q * 0.42 + u * 0.24, s > 0 ? b : Math.PI - b] }, 3, 3, 0.0009, C.gomma, 0x08090b, { orlo: 0.0015 }) // sfiati
   // ganci sul guscio: la leva sta fuori
   const sg = [[], [[5.1, 2.35, 0.62]], [[3.55, 2.3, 0.55], [5.75, 2.4, 0.68]]][D.ganci[0]]; for (const [t, a0, a1] of sg) gancio(o, S, t, a0, a1, { leva: D.leva, acceso: D.acceso, scala: 1.02 })
+  scafo(o, S, D, telo)
   // ── gambale: una fascia di plastica che gira e si sovrappone davanti, più alta davanti e sul polpaccio
   o.pesa = 1
   const zc = (y) => SNODO_SCI.z + 0.008 - (y - SNODO_SCI.y) * 0.3, CU = [[0.142, 0.056, 0.073], [0.165, 0.0595, 0.0735], [0.19, 0.0605, 0.0715], [0.215, 0.0595, 0.0685], [0.245, 0.0585, 0.067], [0.28, 0.0595, 0.0675], [0.315, 0.0615, 0.069], [0.345, 0.063, 0.070]].map(([y, w, d]) => { const p = 0.3 * d; return [y + p, zc(y) - d, y - p, zc(y) + d, w * (D.tondo ? 1.03 : 1), 0, 0] })
@@ -163,6 +165,7 @@ export function geometriaSci(id, lato, livello = 0) {
   if (D.cammina) o.sopra(K.qui(2.3, Math.PI * 1.5, 0.007), () => { o.scatola(0.02, 0.006, 0.052, C.vernice, D.acceso, 0, 0.003, 0, 0, 0, 0, 0.002); o.scatola(0.012, 0.004, 0.018, C.metallo, 0xb8bec4, 0, 0.0065, 0.014, 0, 0, 0, 0.0015) })
   else for (const t of [1.55, 2.3]) o.sopra(K.qui(t, Math.PI * 1.5, 0.0062), () => { o.metti(new THREE.CylinderGeometry(0.0068, 0.0075, 0.003, 14), C.metallo, 0xc3c8ce, 0, 0.0015, 0); o.metti(new THREE.CylinderGeometry(0.0034, 0.0034, 0.0006, 6), C.gomma, 0x0a0b0d, 0, 0.0031, 0) })
   // snodi
+  snodi(o, K, D, telo)
   for (const a of [0, Math.PI]) o.sopra(K.qui(1.75, a, 0.0035), () => { o.metti(new THREE.CylinderGeometry(0.0155, 0.0168, 0.0036, 22), C.metallo, 0xb4bac1, 0, 0.0018, 0); o.metti(new THREE.CylinderGeometry(0.0112, 0.0112, 0.0042, 18), C.vernice, D.acceso, 0, 0.0022, 0); o.metti(new THREE.CylinderGeometry(0.0046, 0.0046, 0.0008, 6), C.gomma, 0x0a0b0d, 0, 0.0045, 0) })
   for (const [t, a0, a1] of [[], [[1.45, 2.5, 0.62]], [[1.42, 2.55, 0.62], [3.3, 2.45, 0.6]]][D.ganci[1]]) gancio(o, K, t, a0, a1, { leva: D.leva, acceso: D.acceso, scala: 1.05, apre: -0.55 }) // questi si aprono poco: sopra c'è il pantalone
   // la fascia larga, che gira e si chiude col velcro
@@ -223,6 +226,7 @@ export function geometriaTavola(id, lato, livello = 0) {
   // la scritta di fianco, sul tallone, ricamata
   telo(o, S, (u, v) => [3.55 + u * 2.6, -0.2 + v * 0.42], 14, 5, 0.0032, C.stampa, 0xffffff, { orlo: 0.0002, uv: (u, v) => [1 - u, v] })
   if (D.cuoio && livello < 2) for (const t of [2.2, 2.9]) telo(o, S, (u, v) => [t + u * 0.12, -0.1 + v * (Math.PI + 0.2)], 2, 30, 0.0022, C.cuoio, D.scuro, { orlo: 0.0012 }) // doppia cucitura sul puntale, in rilievo
+  tomaia(o, S, D, telo)
   S.punti = {}; S.dentro = dentroDi(S, 8, fine, 0.0036); o.pesa = 1; ghetta(o, S, { O: V(0, 0.186, 0.055), R: new THREE.Quaternion() })
   return o.geometria()
 }

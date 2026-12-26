@@ -100,5 +100,19 @@
   "rifugio/Flecknerhütte": {"prima":9,"foglio":"edifici-fleckner.jpg","nota":"Pietra irregolare ai cantonali, scandole e neve distinguibili. Silhouette ben riconoscibile.","archivio":"3352c28"},
   "rifugio/Ratschingser Stub'n": {"prima":9,"foglio":"edifici-stubn.jpg","nota":"Si leggono bene l’orditura della tettoia e il passaggio dalla pietra all’intonaco.","archivio":"3352c28"},
   "rifugio/Pizzeria zum Sepp": {"prima":8,"foglio":"edifici-sepp.jpg","nota":"Archi ben integrati nel muro, tutte le sale visibili hanno la stessa illuminazione e gli stessi tendaggi.","archivio":"3352c28"},
-  "rifugio/Tenne Lodges": {"prima":8,"foglio":"edifici-tenne.jpg","nota":"Pilastri e frontoni riconoscibili a distanza. Porta quasi al buio sotto la balconata.","archivio":"3352c28"}
+  "rifugio/Tenne Lodges": {"prima":8,"foglio":"edifici-tenne.jpg","nota":"Pilastri e frontoni riconoscibili a distanza. Porta quasi al buio sotto la balconata.","archivio":"3352c28"},
+  "scarponi/s-cresta": {"prima":7,"dopo":9,"foglio":"codex-scarponi.jpg","nota":"Boccola con ghiera, doppio ponte e tallone a coste. Scritta libera sotto i ganci."},
+  "scarponi/s-brace": {"prima":7,"dopo":9,"foglio":"codex-scarponi-sci.jpg","nota":"Tallone a contrasto e tre coste sul puntale scuro."},
+  "scarponi/s-fuorivia": {"prima":7,"dopo":8,"foglio":"codex-scarponi-sci.jpg","nota":"Ponte sotto la ghetta, resta poca luce sul gancio."},
+  "scarponi/s-laguna": {"prima":7,"dopo":8,"foglio":"codex-scarponi-sci.jpg","nota":"Tallone sagomato, nervature poco visibili in nero."},
+  "scarponi/s-folletto": {"prima":7,"dopo":8,"foglio":"codex-scarponi-sci.jpg","nota":"Due coste invece di tre. Il bordo scuro dietro è ancora sottile."},
+  "morbidi/m-duna": {"prima":7,"dopo":9,"foglio":"codex-scarponi.jpg","nota":"Cucitura sul bordo, passanti e sostegno del malleolo trapuntato."},
+  "morbidi/m-larice": {"prima":7,"dopo":9,"foglio":"codex-scarponi-tavola.jpg","nota":"Il filo oro dei lacci ritorna sui passanti e sulla pelle del fianco."},
+  "morbidi/m-gomma": {"prima":7,"dopo":8,"foglio":"codex-scarponi-tavola.jpg","nota":"Il pannello sale dalla suola alla doppia rotella, da verificare la luce tra i cavi."},
+  "morbidi/m-ghiaccio": {"prima":7,"dopo":8,"foglio":"codex-scarponi-tavola.jpg","nota":"Profilo scuro attorno alla pelle bianca, il tessuto schiarisce molto al sole."},
+  "morbidi/m-notte": {"prima":7,"dopo":8,"foglio":"codex-scarponi-tavola.jpg","nota":"Passanti e guardolo indipendenti, il nero del rinforzo si perde sulla tomaia."},
+  "attacchi/puntale": {"prima":6,"dopo":8,"foglio":"codex-attacchi.jpg","nota":"Indicatore rosso fra tacche in rilievo, ganasce e perni. Manca una scala numerata."},
+  "attacchi/talloniera": {"prima":6,"dopo":9,"foglio":"codex-attacchi.jpg","nota":"Rinforzi della leva e sede del bastoncino con bordo metallico."},
+  "attacchi/attaccoTavola": {"prima":6,"dopo":8,"foglio":"codex-attacchi.jpg","nota":"Cricchetto con vite e presa in gomma, fasce con costole sagomate."},
+  "attacchi/daSalita": {"prima":4,"dopo":9,"foglio":"codex-puntalini.jpg","nota":"I due perni entrano nelle ganasce. Si distinguono molle di ritorno, pulsante e alzatacco ripiegato."}
 }
