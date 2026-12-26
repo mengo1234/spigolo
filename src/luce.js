@@ -29,6 +29,7 @@ export const LUCE = {
   uSchermo: { value: new THREE.Vector2(1, 1) },
   uFresca: { value: V4(0, 0, 0, 0) }, // la nevicata (src/nevicata.js): posata sulle cose, fresca in pista, quanta ne cade, fresca fuori pista
   uGrigio: { value: 0 }, // quanto è coperto il cielo: 1 = niente sole, ombre senza azzurro
+  uSpoglie: { value: Array.from({ length: 6 }, () => V4(0, 0, 0, 0)) }, // dove la neve è appena stata scrollata via: x, quota del piede, z, raggio (src/scrollata.js)
   uAddosso: { value: 0 }, // e quella su spalle, cappelli e veicoli
   uLineare: { value: 0 }, // 1 = si disegna in alta gamma, lo sviluppo lo fa src/finitura.js alla fine
 }
@@ -69,7 +70,7 @@ cambia('fog_vertex', 'vFogDepth = - mvPosition.z;', `vFogDepth = - mvPosition.z;
 	vPosa = position * length( modelMatrix[ 0 ].xyz );
 #endif`) // MOSSO: chi si muove tiene la neve ferma addosso, non nel mondo
 cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float vFogDepth; varying vec3 vFoschiaDir;
-	uniform float uInsieme; uniform vec3 uRay, uRimbalzo, uCubo[ 6 ]; uniform vec4 uAria, uMontiDove, uSuoloDove, uGiorno, uCase[ 4 ]; uniform sampler2D uMonti, uSuolo, uPolvere; uniform vec3 uMateria; uniform vec4 uFresca; uniform float uAddosso;
+	uniform float uInsieme; uniform vec3 uRay, uRimbalzo, uCubo[ 6 ]; uniform vec4 uAria, uMontiDove, uSuoloDove, uGiorno, uCase[ 4 ]; uniform sampler2D uMonti, uSuolo, uPolvere; uniform vec3 uMateria; uniform vec4 uFresca, uSpoglie[ 6 ]; uniform float uAddosso;
 #ifdef MOSSO
 	varying vec3 vPosa;
 #endif
@@ -100,6 +101,7 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 	}
 	vec3 luceCase( vec3 P, vec3 n ) { vec3 t = vec3( 0.0 ); for ( int i = 0; i < 4; i ++ ) { vec3 v = uCase[ i ].xyz - P; float d2 = dot( v, v ), r = max( uCase[ i ].w, .01 ); t += vec3( 1.0, .60, .26 ) * ( .35 + .65 * max( 0.0, dot( n, v ) / sqrt( d2 + 1.0 ) ) ) * step( .02, uCase[ i ].w ) / ( 1.0 + d2 / ( r * r ) * ( 1.0 + d2 / ( r * r ) ) ); } return t; }
 	/** Colori da cose vere e piede nella neve. c: colore, ru: ruvidezza, me: metallo, n: faccia (nello spazio della camera). */
+	float insCoperto = 0.0; // quanto la neve nasconde una scritta o un adesivo
 	void insieme_( inout vec3 c, inout float ru, inout float me, inout vec3 n ) {
 		vec3 P = cameraPosition + vFoschiaDir; insGrande = ombraGrande( P );
 		#ifndef MANTO // alberi, manto e monti hanno già i colori giusti: niente conti e due trame in meno (il tetto è sedici)
@@ -122,19 +124,23 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 		}
 		// la neve appena caduta: prima qualche fiocco sulle facce in su, poi una coperta che si sfrangia ai bordi; sul lato del vento si attacca anche ai muri
 		#ifdef MOSSO
-			float nevica_ = uAddosso * uMateria.z; vec3 Q = vPosa;
+			float nevica_ = uAddosso * abs( uMateria.z ); vec3 Q = vPosa;
 		#else
-			float nevica_ = uMateria.y > 0.0 ? uFresca.x * uMateria.z : 0.0; vec3 Q = P;
+			float nevica_ = uFresca.x * abs( uMateria.z ); vec3 Q = P;
 		#endif
 		if ( nevica_ > .004 && N.y > - .35 ) {
 			vec4 g = texture2D( uPolvere, Q.xz * .83 + Q.y * vec2( .37, .29 ) ), f = texture2D( uPolvere, Q.xz * 4.7 + Q.y * vec2( 2.3, 3.1 ) );
 			float su = N.y + .30 * max( 0.0, dot( N.xz, vec2( - .8, .6 ) ) ) * ( 1.0 - max( 0.0, N.y ) ) + ( g.g - .5 ) * .34 + ( f.r - .5 ) * .30 + ( f.b - .5 ) * .16, soglia = mix( 1.24, .44, sqrt( nevica_ ) ), orlo = .07;
+			#ifndef MOSSO
+				if ( uSpoglie[ 0 ].w > 0.0 ) { float via_ = 0.0; for ( int i = 0; i < 6; i ++ ) if ( uSpoglie[ i ].w > 0.0 ) via_ = max( via_, ( 1.0 - smoothstep( .60, 1.0, length( P.xz - uSpoglie[ i ].xz ) / uSpoglie[ i ].w + ( g.b - .5 ) * .5 + ( f.g - .5 ) * .25 ) ) * smoothstep( .10, .22, P.y - uSpoglie[ i ].y ) * ( 1.0 - smoothstep( 2.0, 2.8, ( P.y - uSpoglie[ i ].y ) / uSpoglie[ i ].w ) ) ); soglia += via_ * .85; }   // un colpo l'ha fatta cadere: ne resta solo negli angoli
+			#endif
 			#ifdef MOSSO
 				soglia = mix( 1.24, .66, sqrt( nevica_ ) ); orlo = .15;   // sulla stoffa tiene meno, e ai bordi è una spolverata
 			#endif
 			float nv = smoothstep( soglia - orlo, soglia + orlo, su );
 			if ( nv > 0.0 && uSuoloDove.w != 0.0 ) { vec2 u = ( P.xz - uSuoloDove.xy ) / abs( uSuoloDove.w ); if ( max( abs( u.x ), abs( u.y ) ) < .49 ) { vec4 t = texture2D( uSuolo, vec2( u.x * .5 + .75, u.y + .5 ) ); nv *= 1.0 - t.a * smoothstep( .35, .9, t.r + uSuoloDove.z - P.y ); } }   // al coperto non nevica
-			c = mix( c, vec3( .80, .83, .88 ) * ( .93 + .14 * f.g ), nv * .97 ); ru = mix( ru, .93, nv ); me *= 1.0 - nv;
+			if ( uMateria.z < 0.0 ) { insCoperto = nv; return; }   // scritte, adesivi, macchie: la neve ci va sopra, e si vede quella della cosa che sta dietro
+			c = mix( c, vec3( .80, .83, .88 ) * ( .93 + .14 * f.g ), nv * .97 ); insCoperto = - nv; ru = mix( ru, .93, nv ); me *= 1.0 - nv;
 			n = normalize( mix( n, ( viewMatrix * vec4( normalize( N + vec3( f.r - .5, .9, f.b - .5 ) ), 0.0 ) ).xyz, nv * .55 ) );
 		}
 		if ( uMateria.y > 0.0 && uSuoloDove.w > 0.0 ) {
@@ -174,6 +180,9 @@ const prima = (ru, me) => /* glsl */`
 #ifdef USE_FOG
 	if ( uInsieme > .5 ) {
 		insieme_( diffuseColor.rgb, ${ru}, ${me}, normal );
+		#ifndef MANTO
+			if ( insCoperto > 0.0 ) diffuseColor.a *= 1.0 - insCoperto; else if ( insCoperto < 0.0 ) diffuseColor.a = max( diffuseColor.a, - insCoperto * .94 * ( 1.0 - smoothstep( 20.0, 50.0, vFogDepth ) ) );   // sul vetro la neve non è trasparente; lontano le funi sottili restano sottili
+		#endif
 		#ifdef USE_EMISSIVEMAP
 			totalEmissiveRadiance *= uGiorno.y;
 		#else
@@ -286,10 +295,11 @@ export function aggancia(m, s) {
 const nudo = (m) => { const v = m.userData?.insieme; return !!v && !v[0] && !v[1] }
 const mosso = (m) => { const v = m.userData?.insieme; return !!v && v[0] > 0 && !v[1] }
 const numeri = new WeakMap()
+const sopra = (m) => (m.map || m.alphaMap || m.polygonOffset ? -1 : 1) // trasparenti: −1 un disegno appoggiato su qualcosa, che la neve nasconde; 1 un vetro, una fune, un telo
 /** Quanto un materiale segue i colori comuni, quanto si sporca di neve al piede e quanta neve ci si posa quando nevica (terzo numero, 1 se manca). */
 export function materia(m) {
   let u = numeri.get(m); if (!u) numeri.set(m, (u = { value: new THREE.Vector3(1, 1, 1) }))
-  const v = m.userData?.insieme; if (v) u.value.set(v[0], v[1], v[2] ?? (m.transparent ? 0 : 1)); else if (m.isShaderMaterial || m.transparent) u.value.set(m.transparent ? 0.6 : 0, 0, 0)
+  const v = m.userData?.insieme; if (v) u.value.set(v[0], v[1], v[2] ?? (m.transparent ? (v[1] || m.map ? sopra(m) : 0) : 1)); else if (m.isShaderMaterial || m.transparent) u.value.set(m.transparent ? 0.6 : 0, 0, m.isShaderMaterial ? 0 : sopra(m))
   return u
 }
 /** Fuori dall'attacco a terra (chi si muove: sciatori, sci, veicoli). Si può chiamare quando si vuole, anche a scena avviata. */

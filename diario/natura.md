@@ -45,6 +45,10 @@ Prima «nevicata» era solo nebbia con quattro puntini. Adesso nevica: fiocchi v
 
 **La neve si ricorda.** Dove passi resta pestata: sulla propria traccia si scorre meglio e ci si affonda meno, di fianco no; se intanto nevica ancora la traccia si riempie, anche alla vista (`riempi` in `solchi.js` e `tracce.js`). Appena caduta è farina, leggera, e resta un velo per aria; poi il sole la bagna: frena di più e fa grumi invece che fumo. Buttarsi troppo avanti col busto manda sotto le punte.
 
+**Ci sbatti contro e la neve cade** (`src/scrollata.js`). Muri, cartelli, tavoli, staccionate, botti, gente, barriere: a ogni colpo la neve si stacca da quella cosa, che lì resta spoglia, e scende in tre modi: zollette e grani subito, altri grani per un secondo, e un velo di farina che va col vento. Cade anche a chi il colpo lo prende. Un'esplosione spoglia tutto attorno. Sotto un tetto, col sereno o appena scrollata non cade niente. I rami tengono la loro (`src/neve-rami.js`).
+
+**Tutto si innevava, tranne i trasparenti**: il censimento ne ha trovati 97 (scritte dei cartelli, adesivi, vetri, funi). Ora la neve copre anche loro.
+
 **Il tasto «Tempo»** nella cartina: tempo vario, sereno, nevica, bufera, nebbia. Resta quello scelto.
 
 **Un difetto mio, trovato qui.** Con lo sciatore in scena, ad alta e ultra comparivano quadrati neri: un granello di neve con un valore non valido, allargato dalla passata della luce riflessa. Nelle foto del giro prima lo sciatore era nascosto e non si vedeva. Tolto alla radice, con una guardia nelle passate, e `prove/nevicata.mjs foto` conta i punti non validi.
@@ -52,6 +56,8 @@ Prima «nevicata» era solo nebbia con quattro puntini. Adesso nevica: fiocchi v
 **Sottobosco.** Sotto gli alberi la neve ha aghi a chiazze e rametti; la nevicata li copre.
 
 A neve: in `src/neve.js` si aggiunge la neve nuova a `d.fresca` e `d.fonda` e si toglie `d.gelo`; in `src/aperto.js` la copertura della pista (`nuova_`). Senza neve caduta i conti sono identici a prima.
+
+A urti e botte: in `src/urti.js` `suona` fa anche cadere la neve; una riga in `src/mobili.js`, `src/armi.js`, `src/lotta.js` e `src/a-piedi.js`.
 
 A rifugi: in `src/appoggio.js` il manto attorno agli edifici sfuma anche verso l'interno dei muri; sotto una tettoia aperta (Kalcheralm) si vedeva tagliato a triangoli.
 

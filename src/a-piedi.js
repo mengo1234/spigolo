@@ -108,9 +108,10 @@ export class Pedone {
   muro(x, z) { const u = this.M.urto(x, z); if (!u) return null; const r = Math.hypot(x - u[0], z - u[1]); return r > 0.55 && r < 1.72 ? null : u }
   /** Muri, tronchi, reti, persone: ci si ferma e si scivola di fianco. */
   urta(x0, z0, dt) {
-    const d = this.d, M = this.M; let u = this.muro(d.x, d.z)
+    const d = this.d, M = this.M; let u = this.muro(d.x, d.z); this.urtato = (this.urtato ?? 0) - dt
     if (u) {
-      const x = d.x, z = d.z; d.z = z0
+      const x = d.x, z = d.z, corre = Math.hypot(this.vx, this.vz); if (corre > 1.6 && !(this.urtato > 0)) { this.urtato = 0.7; M.urti?.scrolla('legno', limita(corre / 7, 0.15, 0.8), (d.x + u[0]) / 2, (d.z + u[1]) / 2) }
+      d.z = z0
       if (this.muro(d.x, d.z)) { d.x = x0; d.z = z; if (this.muro(d.x, d.z)) { d.x = x0; d.z = z0; if (this.muro(x0, z0)) { const a = x0 - u[0], b = z0 - u[1], l = Math.hypot(a, b) || 1; d.x += a / l * dt * 2.5; d.z += b / l * dt * 2.5 } } }
       this.vx = (d.x - x0) / dt; this.vz = (d.z - z0) / dt; const v = Math.hypot(this.vx, this.vz), q = Math.hypot(x - x0, z - z0) / dt; if (v > q && v > 0) { this.vx *= q / v; this.vz *= q / v }
     }

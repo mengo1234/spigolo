@@ -37,6 +37,14 @@ if (che !== 'foto') {
     const prima = fondo(12, 40), testa = fondo(vivo - 4, vivo); for (let k = 0; k < 900; k++) S.riempi(k / 900); const poi = fondo(12, 40)
     attesa(prima < -0.1 && poi > -0.01 && Math.abs(fondo(vivo - 4, vivo) - testa) < 1e-6 && S.N.array.every(Number.isFinite), 'nevicando i solchi vecchi si riempiono, quello vivo no', `${(prima * 100).toFixed(0)} → ${(poi * 100).toFixed(1)} cm`)
   }
+  { // sbatti contro una cosa: la neve cade, lì resta spoglio, e nevicando torna
+    const { Nevicata } = await import('../src/nevicata.js'), conta = { sp: 0, z: 0 }, ap = { altezza: () => 100, fx: { sp: { lancia: () => conta.sp++ }, zolle: { lancia: () => conta.z++ } } }, N = new Nevicata(ap), S = N.scrollata, T = { neve: 0 }
+    N.imposta({ posata: 0 }); attesa(N.scuoti(0, 0, { forza: 1 }) === 0 && conta.sp === 0, 'col sereno, senza neve addosso, non cade niente')
+    N.imposta({ posata: 1 }); const n = N.scuoti(0, 0, { alto: 2, largo: 0.4, forza: 0.8 }), subito = conta.sp; for (let k = 0; k < 90; k++) N.passo(1 / 60, T); const dopo = conta.sp
+    attesa(n > 0.5 && subito > 5 && conta.z > 0 && dopo > subito, 'un colpo: zolle e grani subito, poi ne scende ancora', `${subito} poi ${dopo - subito}, zolle ${conta.z}`)
+    attesa(S.spoglio(0, 101.2, 0) > 0.9 && S.spoglio(4, 101.2, 0) === 0, 'resta spoglio lì e non a quattro metri'); attesa(N.scuoti(0, 0, { alto: 2, largo: 0.4, forza: 0.8 }) < 0.1, 'un secondo colpo non fa cadere neve che non c\'è')
+    for (let k = 0; k < 40; k++) N.scuoti(k * 5, 0, { forza: 0.5 }); attesa(S.scosse.length <= 6 && S.cadono.length <= 6, 'tanti urti insieme: il conto resta piccolo'); for (let k = 0; k < 200; k++) N.passo(1, { neve: 1 }); attesa(S.scosse.length === 0, 'nevicando si rifà')
+  }
   console.log(male ? `${male} controlli falliti` : 'tutto ok'); process.exit(male ? 1 : 0)
 }
 

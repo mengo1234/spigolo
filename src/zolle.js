@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { limita } from './corpo.js'
 import { perLivello } from './qualita.js'
+import { LUCE } from './luce.js'
 
 const tra = (a, b) => a + (b - a) * Math.random()
 const caso = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
@@ -38,6 +39,7 @@ const RUMORE = /* glsl */`float hG(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.
 export function materiaZolle({ sforma = 0 } = {}) { // sforma: quanto ogni zolla è diversa dalle altre, partendo dalla stessa maglia (solo per i disegni a istanze)
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, envMapIntensity: 1.15, emissive: 0x2c4468, emissiveIntensity: 0.42 })
   m.customProgramCacheKey = () => `zolle${sforma}`; m.onBeforeCompile = (s) => {
+    s.uniforms.uGrigio = LUCE.uGrigio
     if (sforma) s.defines = { ...s.defines, SFORMA: sforma.toFixed(2) }
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vGrana, vFine; varying mat3 vGiro; float gonfio=1.; ${RUMORE}`).replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
       #if defined(USE_INSTANCING) && defined(SFORMA)
@@ -51,7 +53,7 @@ export function materiaZolle({ sforma = 0 } = {}) { // sforma: quanto ogni zolla
         vGrana=position*3.; vFine=position*length(modelMatrix[0].xyz)*150.; vGiro=normalMatrix/max(length(normalMatrix[0]),1e-4); // la grana non dipende da quanto è grande la cosa
       #endif`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vGrana, vFine; varying mat3 vGiro; ${RUMORE}`)
+      uniform float uGrigio; varying vec3 vGrana, vFine; varying mat3 vGiro; ${RUMORE}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { float passo=length(fwidth(vGrana)), l1=1.-smoothstep(.3,.9,passo), l2=1.-smoothstep(.12,.36,passo); vec4 g1=nG(vGrana), g2=nG(vGrana*2.7+4.); // lontano la grana sparisce, non sfarfalla
         // i grani veri, di sei millimetri e di due, uguali su una briciola e su un blocco: è da questi che si capisce che è neve e non gesso
@@ -61,11 +63,14 @@ export function materiaZolle({ sforma = 0 } = {}) { // sforma: quanto ogni zolla
           vec3 vNormal=nonPerturbedNormal;
         #endif
         float bordo=dot(normalize(vNormal),normalize(vViewPosition)); if(bordo<.1*g2.w*l2+.3*l3*max(0.,g3.w-.35)+.16*l4*g4.w) discard; // il contorno è sbriciolato
+        normal=normalize(normal+(viewMatrix*vec4(0.,1.,0.,0.)).xyz*.9*uGrigio); // col cielo coperto la luce arriva da tutte le parti: una zolla è chiara come la neve attorno, non un sasso
         #if NUM_DIR_LIGHTS > 0
           vec3 sole=directionalLights[0].direction; normal=normalize(normal+sole*.5); // la neve non ha un lato nero: il sole ci entra e gira intorno
           totalEmissiveRadiance+=diffuseColor.rgb*directionalLights[0].color*(.012+.08*pow(max(0.,dot(-normalize(vViewPosition),sole)),2.)*(1.-.6*bordo)); // controsole il bordo si accende
         #endif
       }`)
+      .replace('#include <opaque_fragment>', `outgoingLight=mix(outgoingLight,vec3(dot(outgoingLight,vec3(.2126,.7152,.0722)))*vec3(1.42,1.45,1.5),.85*uGrigio);
+      #include <opaque_fragment>`)
   }
   return m
 }

@@ -137,6 +137,8 @@ mondo.nevicata.sotto(x, z, margine)                                      // metr
 - Chi scrive uno shader da sé (`insieme = [0, 0]`) legge `uFresca`: x posata, y pista, z quanta ne cade adesso, w fuori.
 - La fisica la legge `src/neve.js`: con la fresca si affonda, si frena, si fa polvere e il ghiaccio sparisce.
 - `nevicata.pesta(x, z)` pesta la neve in un punto, `pestata(x, z)` dice quanto lo è (0-1), `umida` quanto il sole l'ha bagnata. Chi scia arriva con `d.pestata` e `d.pesante`.
+- **Un colpo fa cadere la neve**: chi fa sbattere qualcosa chiama già `urti.suona(materia, forza, x, z)`, e basta quello. Se sai com'è fatta la cosa aggiungi in fondo `{ base, alto, largo }`. Senza suono: `mondo.nevicata.scuoti(x, z, { base, alto, largo, forza, vx, vz })`. Lì la neve sparisce davvero e ricresce nevicando.
+- **Scritte, adesivi e vetri** (materiali trasparenti): quelli con una trama sono disegni appoggiati, e la neve li copre; quelli senza sono vetri, funi e teli, e la neve ci si posa sopra. Per decidere tu: `userData.insieme = [colori, piede, neve]`, con neve −1, 0 o 1. Censimento di tutti i materiali: `node prove/neve-ovunque.mjs`.
 - Il tasto «Tempo» della cartina ferma il tempo scelto (`TEMPO.scelto`, `src/aspetto.js`). Le storie mettono `cielo.auto = false` e comandano loro.
 - Prova: `node prove/nevicata.mjs` (i conti), `node prove/nevicata.mjs foto cartella` (le viste, e che nessun punto dello schermo resti senza valore).
 
