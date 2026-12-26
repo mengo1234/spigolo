@@ -203,7 +203,7 @@ export class AltriSciatori {
     Object.assign(n, { vivo: true, stato: 'scia', fermo: false, q: P, qi: q, s, liv, v, amp, onda, fase: Math.random() * 6.28, giu: 0, protesta: 0, t: 0, visto: null, basso: liv === 2 ? 0.55 : liv === 1 && n.i % 3 === 0 ? 0.3 : 0 })
     const C = CARATTERI[carattereDi(n)]; this.mente.sveglia(n); if (C.liv === liv) Object.assign(n, { v: fra(...C.v), amp: Math.min(P.w * 0.32, amp * C.ampia), onda: onda * C.corta, basso: n.tipo === 'velocista' ? 0.95 : n.basso })
     n.amp = Math.min(n.amp, n.onda * (n.liv === 0 ? 0.15 : 0.115)) // di traverso non si va più forte che in discesa
-    n.di = n.v; n.finito = false; n.linea = 0; n.tetto = null; n.verso = null; n.meta = null; n.scopo = null; n.debito = 0; n.va = null; n.rx = n.rz = n.ry = 0
+    n.di = n.v; n.finito = false; n.linea = 0; n.tetto = null; n.verso = null; n.meta = null; n.scopo = null; n.debito = 0; n.va = null; n.rx = n.rz = n.ry = n.ox = n.oz = 0; n.la = null
     n.corpo.scale.x = 1; if (n.fum) n.fum.visible = false
   }
 
@@ -216,7 +216,7 @@ export class AltriSciatori {
     return n.blend > 0 ? onda + (n.latoPosto - onda) * n.blend : onda
   }
   dove(n, s) {
-    const o = n.q.qui(s, []), l = this.lat(n, s); o[0] += o[3] * l; o[1] -= o[2] * l; return o
+    const o = n.q.qui(s, []), l = this.lat(n, s); o[0] += (o[5] ?? o[3]) * l + (n.ox || 0); o[1] -= (o[4] ?? o[2]) * l - (n.oz || 0); return o
   }
 
   /** Appoggiato al terreno, girato di `yaw`: sci sulla neve anche di traverso al pendio. */
@@ -228,6 +228,9 @@ export class AltriSciatori {
     n.corpo.rotation.set(0, 0, 0)
     n.x = x; n.z = z; n.y = y; n.yaw = yaw
   }
+
+  /** Al limite di quanto si vede nessuno compare di colpo: negli ultimi metri cresce da niente, a quella distanza sono pochi punti. */
+  sfuma(n, dist) { const l = 260 * qualita.ora.gente, k = (l - dist) / (l * 0.14); n.g.visible = k > 0; if (k > 0) n.g.scale.setScalar(k < 1 ? Math.max(0.05, k) : 1) }
 
   // ───────── Fermi, e in fila
   fermati(n, x, z, yaw, fai, frena = 0) {
@@ -243,10 +246,14 @@ export class AltriSciatori {
   /** La pista finisce: si prosegue su quella dopo, o ci si ferma di lato in fondo. Torna vero se ha già cambiato pista. */
   prosegue(n) {
     const V = n.q, L = V.seguiti.filter((t) => (n.classe ? this.percorsi[t.q].c !== 'nera' : this.quanta.adatto(n.liv, t.q)) && !this.chiusa?.(...this.percorsi[t.q].p(t.s))), T = L.length ? L : V.seguiti; if (!T.length) return false
-    const v = n.gruppo ? n.gruppo.segue(n, T) : uno(T), Q = this.percorsi[v.q], t = Q.trova(n.x, n.z, v.s - 40, v.s + 40), yaw = n.yaw; n.q = Q; n.qi = v.q; n.s = Math.min(t.s, Q.lunga - 60); n.blend = 0; n.scarto = 0; n.scarto = t.lat - this.lat(n, n.s); n.daYaw = yaw; n.visto = null; n.meta = null; n.da = 0
-    n.classe?.linea(); n.scarto = t.lat - this.lat(n, n.s) + n.scarto; return true
+    const v = n.gruppo ? n.gruppo.segue(n, T) : uno(T), Q = this.percorsi[v.q], t = Q.trova(n.x, n.z, v.s - 40, v.s + 40), yaw = n.yaw; n.q = Q; n.qi = v.q; n.s = Math.min(t.s, Q.lunga - 9); n.blend = 0; n.scarto = 0; n.scarto = t.lat - this.lat(n, n.s); n.daYaw = yaw; n.visto = null; n.meta = null; n.da = 0
+    n.classe?.linea(); n.scarto = t.lat - this.lat(n, n.s) + n.scarto
+    n.ox = n.oz = 0; const o = this.dove(n, n.s); n.ox = n.x - o[0]; n.oz = n.z - o[1] // dove le due piste fanno gomito si resta dov'era, e la differenza sparisce un po' per volta
+    return true
   }
-  finisce(n) { if (n.finito) return; const p = n.q.fine.find((p) => !p.preso && p.s > n.s + 9); n.finito = true; if (p) this.arrivaA(n, p); else { const o = n.q.qui(Math.min(n.q.lunga - 7, n.s + 24), []), l = (Math.random() < 0.5 ? -1 : 1) * (n.q.w / 2 - 1.2); this.arrivaA(n, { q: n.qi, s: Math.min(n.q.lunga - 7, n.s + 24), lato: Math.sign(l), lat: l, tx: o[2], tz: o[3], preso: n }) } }
+  /** Lì c'è già qualcuno, fermo, che arriva o che sta ripartendo. */
+  pieno(p, chi, largo = 6) { return this.lista.some((o) => o.vivo && o !== chi && o.qi === p.q && o.stato !== 'scia' && !(o.gruppo && o.gruppo === chi.gruppo) && Math.abs((o.posto?.s ?? o.s) - p.s) < largo && (o.posto?.lat ?? this.lat(o, o.s)) * p.lat > 0) }
+  finisce(n) { if (n.finito) return; const p = n.q.fine.find((p) => !p.preso && p.s > n.s + 9 && !this.pieno(p, n, 1.2)); n.finito = true; if (p) this.arrivaA(n, p); else { const o = n.q.qui(Math.min(n.q.lunga - 7, n.s + 24), []), l = (Math.random() < 0.5 ? -1 : 1) * (n.q.w / 2 - 1.2); this.arrivaA(n, { q: n.qi, s: Math.min(n.q.lunga - 7, n.s + 24), lato: Math.sign(l), lat: l, tx: o[2], tz: o[3], preso: n }) } }
 
   /** Che cosa c'è attorno, per chi ne parla. */
   attorno(n) {
@@ -285,21 +292,22 @@ export class AltriSciatori {
       if (n.parla > 0 && (n.parla -= dt) <= 0 && n.fum) n.fum.visible = false
       // chi è lontano pensa meno volte al secondo: fra un pensiero e l'altro va diritto dal punto dove si vede a quello che ha appena deciso
       const lontano = dist > vicino && !n.azione && !n.giu && !salto, ogni = dist > medio ? 0.2 : 0.066
-      if (lontano && n.va) { n.debito += dt; if (n.debito < ogni) { const a = n.va; if (n.stato !== 'fermo') { n.x += a[0] * dt; n.z += a[1] * dt; n.y += a[2] * dt; n.g.position.set(n.x, n.y + 0.03, n.z); n.g.quaternion.slerp(n.qb, Math.min(1, dt / Math.max(dt, ogni - n.debito + dt))) } n.g.visible = dist < 260 * qualita.ora.gente; continue } h = Math.min(0.3, n.debito) } n.debito = 0
+      if (lontano && n.va) { n.debito += dt; if (n.debito < ogni) { const a = n.va; if (a[0] || a[2]) { n.x += a[0] * dt; n.z += a[1] * dt; n.y += a[2] * dt; n.g.position.set(n.x, n.y + 0.03, n.z); n.g.quaternion.slerp(n.qb, Math.min(1, dt / Math.max(dt, ogni - n.debito + dt))) } this.sfuma(n, dist); continue } h = Math.min(0.3, n.debito) } n.debito = 0
       const x0 = n.x, z0 = n.z, y0 = n.y, pensava = n.va; if (lontano) QC.copy(n.g.quaternion)
       if (n.azione) this.azione(n, h, d, dist) // spaventati e colpiti: src/panico.js
       else if (n.giu) this.caduto(n, h, d)
       else if (n.stato === 'fermo' || n.stato === 'parte') this.sta(n, h, d, dist)
       else this.scia(n, h, d, dist)
       if (!n.vivo) continue
+      if (n.stato !== 'fermo' || n.azione || n.giu) n.la = null; else if (n.la) { [n.x, n.z, n.y] = n.la; n.la = null } // fermo più in là di dove lo si vede: ci arriva
       const salta = Math.hypot(n.x - x0, n.z - z0)
-      if (lontano && n.vivo && n.stato !== 'fermo' && Number.isFinite(y0) && salta < 9) { // se era rimasto indietro recupera un po' per volta, mai di scatto
-        const k = Math.min(1 / ogni, (n.vc * 1.5 + 2.5) / Math.max(0.01, salta)); n.va = [(n.x - x0) * k, (n.z - z0) * k, (n.y - y0) * k]; n.x = x0; n.z = z0; n.y = y0; n.g.position.set(x0, y0 + 0.03, z0); (n.qb ??= new THREE.Quaternion()).copy(n.g.quaternion); if (pensava) n.g.quaternion.copy(QC)
+      if (lontano && n.vivo && (n.stato !== 'fermo' || salta > 0.05) && Number.isFinite(y0) && salta < 9) { // se era rimasto indietro recupera un po' per volta, mai di scatto
+        const k = Math.min(1 / ogni, (n.vc * 1.5 + 2.5) / Math.max(0.01, salta)); if (n.stato === 'fermo') n.la = [n.x, n.z, n.y]; n.va = [(n.x - x0) * k, (n.z - z0) * k, (n.y - y0) * k]; n.x = x0; n.z = z0; n.y = y0; n.g.position.set(x0, y0 + 0.03, z0); (n.qb ??= new THREE.Quaternion()).copy(n.g.quaternion); if (pensava) n.g.quaternion.copy(QC)
       } else {
         if (pensava && salta > 0.05 && salta < 9 && Number.isFinite(y0)) { n.rx = x0 - n.x; n.rz = z0 - n.z; n.ry = y0 - n.y } n.va = lontano ? [0, 0, 0] : null; if (lontano) (n.qb ??= new THREE.Quaternion()).copy(n.g.quaternion)
         if (n.rx || n.rz) { const k = Math.exp(-h * 5); n.rx *= k; n.rz *= k; n.ry *= k; if (Math.abs(n.rx) + Math.abs(n.rz) < 0.02) n.rx = n.rz = n.ry = 0; else if (n.stato !== 'fermo' || dist > 25) { n.g.position.x += n.rx; n.g.position.z += n.rz; n.g.position.y += n.ry } }
       }
-      n.g.visible = dist < 260 * qualita.ora.gente; if (n.alto && !n.giu) n.g.position.y += n.alto
+      this.sfuma(n, dist); if (n.alto && !n.giu) n.g.position.y += n.alto
       // l'ombra solo a chi è vicino: lontano non si vede e costa
       const ombra = dist < 45
       if (n.ombra !== ombra) { n.ombra = ombra; for (const o of n.maglie) o.castShadow = ombra }
@@ -350,8 +358,8 @@ export class AltriSciatori {
     // ogni tanto si decide di aspettare: un posto libero, in piano, più avanti sul proprio bordo; chi va al rifugio si ferma lì
     if (n.stato !== 'scia' || (this.soste && !n.gruppo && !n.classe && !(n.fuga > 0))) {
       if (n.stato === 'scia' && !n.finito) {
-        const m = n.meta; if (m && m.s - n.s < 40 && m.s > n.s + 12 && m.presi < 3) { n.meta = null; const l = m.lato * (n.q.w / 2 - 1.3), s = m.s + 1.8 * m.presi, o = n.q.qui(s, []), p = [o[0] + o[3] * l, o[1] - o[2] * l]; if (this.soste.libero?.(...p) !== false && !this.lista.some((o) => o.vivo && o.stato === 'fermo' && Math.hypot(o.x - p[0], o.z - p[1]) < 1.6)) this.arrivaA(n, { q: n.qi, s, lato: m.lato, lat: l, tx: o[2], tz: o[3], x: p[0], z: p[1], preso: n }) }
-        const p = n.posto ? null : (this.postiDi ??= this.percorsi.map((q, i) => this.posti.filter((p) => p.q === i)))[n.qi].find((p) => !p.preso && p.s - n.s > 22 && p.s - n.s < 40)
+        const m = n.meta; if (m && m.s - n.s < 40 && m.s > n.s + 12 && m.presi < 3) { n.meta = null; const l = m.lato * (n.q.w / 2 - 1.3), s = m.s + 1.8 * m.presi, o = n.q.qui(s, []), p = [o[0] + o[3] * l, o[1] - o[2] * l]; if (this.soste.libero?.(...p) !== false && !this.lista.some((o) => o.vivo && o.stato === 'fermo' && Math.hypot(o.x - p[0], o.z - p[1]) < 1.6) && !this.pieno({ q: n.qi, s, lat: l }, n, 2)) this.arrivaA(n, { q: n.qi, s, lato: m.lato, lat: l, tx: o[2], tz: o[3], x: p[0], z: p[1], preso: n }) }
+        const p = n.posto ? null : (this.postiDi ??= this.percorsi.map((q, i) => this.posti.filter((p) => p.q === i)))[n.qi].find((p) => !p.preso && p.s - n.s > 22 && p.s - n.s < 40 && !this.pieno(p, n))
         if (p && n.visto !== p) {
           n.visto = p
           if (p !== n.lasciato && Math.random() < (n.scopo === 'aspetta' ? 0.7 : [0.3, 0.15, 0.07][n.liv])) this.arrivaA(n, p)
@@ -380,7 +388,7 @@ export class AltriSciatori {
     cede = T.cede; plow = Math.max(plow, T.plow)
     if (n.di !== n.v) { n.di = n.v; n.vc = Math.min(n.v, n.vc + 6) } // chi gli cambia il passo da fuori (le prove delle palle di neve) lo vede subito
     n.vc += (cede - n.vc) * Math.min(1, dt * (cede < n.vc ? 2.4 : 0.9))
-    n.s += n.vc * dt
+    n.s += n.vc * dt; if (n.ox || n.oz) { const l = Math.hypot(n.ox, n.oz), k = l < 0.03 ? 0 : Math.max(0, 1 - (0.6 + n.vc * 0.25) * dt / l); n.ox *= k; n.oz *= k }
     n.vero = n.vc
     n.s = Math.min(n.s, n.q.lunga - 2); const [bx, bz] = this.dove(n, n.s + 1.2)
     let yaw = Math.atan2(bx - x, bz - z) + T.devia + n.gira

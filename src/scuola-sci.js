@@ -40,9 +40,11 @@ export class Classe {
     if (n.guaio > 0) { v = 0; if (this.stato !== 'scende' && (n.guaio -= dt) <= 0) { n.guaio = 0; G.mente.dice(n, 'allievoRisponde', 2, 2) } } // fermo, finché il maestro non lo aspetta più sotto
     // chi gioca, o qualcun altro, in mezzo alla traccia: ci si ferma prima
     if (!d.a) { const dx = d.x - n.x, dz = d.z - n.z, a = dx * Math.sin(n.yaw) + dz * Math.cos(n.yaw), l = Math.abs(dx * Math.cos(n.yaw) - dz * Math.sin(n.yaw)); if (a > -0.3 && a < 1.5 + n.vc * 1.1 && l < 1.5) v = 0 }
-    if ((n.turno = ((n.turno ?? n.i) + 1) % 4) === 0) { n.ostacolo = false; for (const o of G.lista) if (o.vivo && o.classe !== this) { const dx = o.x - n.x, dz = o.z - n.z; if (dx * dx + dz * dz > 25) continue; const a = dx * Math.sin(n.yaw) + dz * Math.cos(n.yaw); if (a > 0 && a < 1.4 + n.vc && Math.abs(dx * Math.cos(n.yaw) - dz * Math.sin(n.yaw)) < 1.2) { n.ostacolo = true; break } } } if (n.ostacolo) v = Math.min(v, 0.2)
+    if ((n.turno = ((n.turno ?? n.i) + 1) % 4) === 0) { n.ostacolo = false; for (const o of G.lista) if (o.vivo && o.classe !== this) { const dx = o.x - n.x, dz = o.z - n.z; if (dx * dx + dz * dz > 25) continue; const a = dx * Math.sin(n.yaw) + dz * Math.cos(n.yaw); if (a > 0 && a < 1.4 + n.vc && Math.abs(dx * Math.cos(n.yaw) - dz * Math.sin(n.yaw)) < 1.2) { n.ostacolo = true; n.passaDi = dx * Math.cos(n.yaw) - dz * Math.sin(n.yaw) > 0 ? -1 : 1; break } } }
+    n.scansa ??= 0; if (n.ostacolo && !(n.gira2 > 0)) { v = Math.min(v, 0.2); if ((n.tappo = (n.tappo ?? 0) + dt) > 1.4) { n.tappo = 0; n.gira2 = 5; n.verso2 = n.passaDi } } else if (!n.ostacolo) n.tappo = 0 // uno fermo sulla traccia: dopo un attimo gli si passa di fianco
+    if (n.gira2 > 0) { n.gira2 -= dt; v = Math.min(v, 2.2) } n.scansa += limita((n.gira2 > 0 ? 1.5 * n.verso2 : 0) - n.scansa, -1.1 * dt, 1.1 * dt)
     n.vc += (v - n.vc) * Math.min(1, dt * (v < n.vc ? 4 : 1.3)); n.vero = n.vc; n.d = Math.max(n.d, Math.min(n.d + n.vc * dt, davanti - 1.4))
-    const [a, b, f] = this.su(n.d), [, g] = this.su(Math.min(this.L, n.d + 1)), x = a.x + (b.x - a.x) * f, z = a.z + (b.z - a.z) * f, yaw = Math.atan2(g.x - a.x || b.x - a.x, g.z - a.z || b.z - a.z), w = n.fuori * Math.sin(G.t * 0.5 + n.i)
+    const [a, b, f] = this.su(n.d), [, g] = this.su(Math.min(this.L, n.d + 1)), x = a.x + (b.x - a.x) * f, z = a.z + (b.z - a.z) * f, yaw = Math.atan2(g.x - a.x || b.x - a.x, g.z - a.z || b.z - a.z), w = n.fuori * Math.sin(G.t * 0.5 + n.i) + n.scansa
     n.s = a.s; n.qi = a.q; n.q = a.V; const giro = Math.atan2(Math.sin(yaw - n.yaw), Math.cos(yaw - n.yaw)); n.svolta = (n.svolta ?? 0) + ((n.vc > 0.5 ? limita(giro / Math.max(dt, 0.01) * n.vc * -0.16, -1, 1) : 0) - (n.svolta ?? 0)) * Math.min(1, dt * 3)
     let px = x + Math.cos(yaw) * w, pz = z - Math.sin(yaw) * w; const l = Math.hypot(px - n.x, pz - n.z), largo = (n.vc + 1.5) * dt; if (l > largo && l < 2.5) { px = n.x + (px - n.x) * largo / l; pz = n.z + (pz - n.z) * largo / l } // rialzandosi torna sulla traccia, senza scatti
     return { x: px, z: pz, yaw: n.yaw + giro * Math.min(1, dt * 7), curva: n.svolta, plow: n.liv === 0 ? 1 : 0 }
@@ -57,6 +59,7 @@ export class Classe {
     if (this.stato === 'scende') {
       if (m.stato === 'scia' && !m.giu && !m.finito) {
         if ((this.sbaglio -= dt) < 0 && F.length > 1) { this.sbaglio = fra(...this.C.sbaglia); const n = F[F.length > 2 ? 1 + (Math.random() * (F.length - 1) | 0) : F.length - 1]; if (!n.giu && !n.staccato && n.vc > 1) this.sbaglia(n) }
+        else if (F.some((n) => n.staccato) && this.t > (this.conta ?? 0)) { this.conta = this.t + 5; this.accosta('aspetta') } // qualcuno è rimasto indietro: lo si aspetta
         else if ((this.spiega -= dt) < 0) { this.spiega = fra(...this.C.spiega); this.accosta('spiega') }
         else if (vicino < 26 && (this.dopo = (this.dopo ?? 3) - dt) < 0) { this.dopo = fra(9, 16); G.mente.dice(m, 'lezione' + T, 1, 2.6) }
       }

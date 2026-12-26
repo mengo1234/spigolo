@@ -25,10 +25,12 @@ export function via(q, altezza) {
   const TX = new Float32Array(n), TZ = new Float32Array(n), G = new Float32Array(n)
   for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), dx = X[b] - X[a], dz = Z[b] - Z[a], l = Math.hypot(dx, dz) || 1; TX[i] = dx / l; TZ[i] = dz / l }
   for (let i = 0; i < n; i++) { const a = Math.max(0, i - 3), b = Math.min(n - 1, i + 3); G[i] = (altezza(X[a], Z[a]) - altezza(X[b], Z[b])) / ((b - a) * h || 1) }
+  // di lato ci si sposta lungo la direzione media dei dieci metri intorno: nei tornanti stretti si passa dal centro invece di saltare dall'altra parte
+  const NX = new Float32Array(n), NZ = new Float32Array(n); for (let i = 0; i < n; i++) { let x = 0, z = 0; for (let k = -5; k <= 5; k++) { const j = limita(i + k, 0, n - 1); x += TX[j]; z += TZ[j] } const l = Math.max(10.4, Math.hypot(x, z)); NX[i] = x / l; NZ[i] = z / l }
   const V = { lunga: q.lunga, w: q.w, c: q.c, nome: q.nome, X, Z, TX, TZ, G, h, n, seguiti: [], rifugi: [], fine: [],
     p(s) { const u = limita(s / h, 0, n - 1.0001), i = u | 0, f = u - i; return [X[i] + (X[i + 1] - X[i]) * f, Z[i] + (Z[i + 1] - Z[i]) * f] },
     /** [x, z, tx, tz] a s metri dall'inizio. */
-    qui(s, o) { const u = limita(s / h, 0, n - 1.0001), i = u | 0, f = u - i; o[0] = X[i] + (X[i + 1] - X[i]) * f; o[1] = Z[i] + (Z[i + 1] - Z[i]) * f; const a = TX[i] + (TX[i + 1] - TX[i]) * f, b = TZ[i] + (TZ[i + 1] - TZ[i]) * f, l = Math.hypot(a, b) || 1; o[2] = a / l; o[3] = b / l; return o },
+    qui(s, o) { const u = limita(s / h, 0, n - 1.0001), i = u | 0, f = u - i; o[0] = X[i] + (X[i + 1] - X[i]) * f; o[1] = Z[i] + (Z[i + 1] - Z[i]) * f; const a = TX[i] + (TX[i + 1] - TX[i]) * f, b = TZ[i] + (TZ[i + 1] - TZ[i]) * f, l = Math.hypot(a, b) || 1; o[2] = a / l; o[3] = b / l; o[4] = NX[i] + (NX[i + 1] - NX[i]) * f; o[5] = NZ[i] + (NZ[i + 1] - NZ[i]) * f; return o },
     pend(s) { return G[limita(Math.round(s / h), 0, n - 1)] },
     /** Il punto della pista più vicino a (x, z): { s, lat, r }. */
     trova(x, z, da = 0, a = 1e9) { let m = 1e18, k = 0; for (let i = Math.max(0, da / h | 0), F = Math.min(n - 1, Math.ceil(a / h)); i <= F; i++) { const q = (X[i] - x) ** 2 + (Z[i] - z) ** 2; if (q < m) { m = q; k = i } } const dx = x - X[k], dz = z - Z[k]; return { s: limita(k * h + dx * TX[k] + dz * TZ[k], 0, q.lunga), lat: dx * TZ[k] - dz * TX[k], r: Math.sqrt(m) } } }
@@ -58,7 +60,7 @@ export class Affollamento {
   vede(d, x, z, largo = 0.95) {
     const cx = d.x - Math.sin(d.rotta) * 5.5, cz = d.z + Math.cos(d.rotta) * 5.5, dx = x - cx, dz = z - cz, l = Math.hypot(dx, dz)
     if (l > VEDE * qualita.ora.gente) return false; if (l > 9 && Math.abs(giro(d.rotta, Math.atan2(dx, -dz))) > largo) return false
-    const A = this.G.altezza, y0 = Math.max(d.y ?? -1e9, A(cx, cz)) + 2.8, y1 = A(x, z) + 2; for (let k = 1; k < 16; k++) { const t = k / 16; if (A(cx + dx * t, cz + dz * t) > y0 + (y1 - y0) * t) return false } return true
+    const A = this.G.altezza, y0 = Math.max(d.y ?? -1e9, A(cx, cz)) + 2.8, y1 = A(x, z) + 2; for (let k = 1; k < 16; k++) { const t = k / 16; if (A(cx + dx * t, cz + dz * t) > y0 + (y1 - y0) * t + 0.5) return false } return true
   }
 
   /** Un punto dove far nascere qualcuno che scia: pesato per quanta gente ci sta di solito, fuori vista. `va(p)` dice se va bene a chi chiede. */
@@ -96,6 +98,15 @@ export class Affollamento {
     for (let k = 0; k < quanti; k++) { const n = this.libero(d); if (!n) return; const s = t.s + 8 + k * 6, p = V.p(s); if (!this.vede(d, p[0], p[1])) this.G.semina(n, d, d.rotta, false, { q: t.q, s, lat: limita(t.lat, -4, 4) + (k % 2 ? 1.6 : -1.6), vc: 4 }) }
   }
 
+  /** Chi sta fermo a guardare vede passare gente: se davanti non c'è nessuno arriva qualcuno da dietro o da un dosso, su una strada che gli passa davanti. */
+  passano(d, soli) {
+    if ((d.v ?? 0) > 2.5) { this.quieto = 0; return } if (this.t < (this.quieto || (this.quieto = this.t + 0.6))) return; this.quieto = this.t + 1.2
+    const davanti = this.G.lista.reduce((a, n) => a + (n.vivo && Math.hypot(n.x - d.x, n.z - d.z) < 130 && this.vede(d, n.x, n.z) ? 1 : 0), 0); if (davanti >= 2 + 4 * this.voglia) return
+    const arriva = (p) => [18, 40, 70, 100].some((g) => { const V = this.vie[p.q]; if (p.s + g > V.lunga - 30) return false; const [x, z] = V.p(p.s + g); return Math.hypot(x - d.x, z - d.z) < 105 && this.vede(d, x, z) })
+    const p = this.punto(d, { min: 13, va: arriva }); if (!p || !soli.length) return; const n = this.libero(d); if (!n) return
+    this.G.semina(n, d, d.rotta, false, { q: p.q, s: p.s, lat: (Math.random() - 0.5) * this.vie[p.q].w * 0.5, vc: 4 + Math.random() * 3 })
+  }
+
   /** Ogni tanto: chi manca nasce, chi è rimasto troppo lontano se ne va. */
   passo(dt, d, primo) {
     const G = this.G; this.t += dt; if (!primo && (this.attesa -= dt) > 0) return; this.attesa = 0.2
@@ -103,6 +114,7 @@ export class Affollamento {
     for (const n of soli) if (n.vivo) { const dx = n.x - d.x, dz = n.z - d.z, l = Math.hypot(dx, dz); if (!n.azione && (l > R || ((!n.attivo || (dx * fx + dz * fz < 0 && l > 120 && n.vc < (d.v ?? 0)) || (n.finito && l > 12 && n.t > 4)) && !this.vede(d, n.x, n.z)))) G.spegni(n); else vivi++ }
     const quanti = Math.round(G.soli * (primo ? 1 : this.voglia)); let prove = primo ? 400 : 4
     while (vivi < quanti && prove-- > 0) { const L = soli.filter((n) => !n.vivo && n.attivo); if (!L.length) break; const n = L[Math.random() * L.length | 0]; if (G.semina(n, d, d.rotta, primo)) vivi++ }
+    if (!primo) this.passano(d, soli)
     for (const C of this.cime) { const t = C.imp.tempo; if (t !== undefined && C.imp.corsa) { if (C.t !== undefined) for (const s of G.arrivati?.(C.imp, C.t, t, C.imp.L) ?? []) this.ondata(C, s === 4 ? 4 : s, d); C.t = t } }
   }
 }
