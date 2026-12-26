@@ -1,11 +1,11 @@
-// Pedane, cubi, lanci e percorsi segreti: passo fisso, uguale su ogni computer. node prove/giochi.mjs (server acceso)
+// Pedane, cubi, lanci e percorsi segreti: passo fisso, uguale su ogni computer. node prove/giochi.mjs (server acceso); VIE=lume,aurora per provare solo quelle vie
 import puppeteer from 'puppeteer-core'
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); p.setDefaultNavigationTimeout(150000); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 0.5 })
 let rotti = 0; p.on('pageerror', (e) => { if (rotti++ < 4) console.log('ERR', e.stack.split('\n').slice(0, 4).join(' | ')) })
 await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo", { timeout: 120000 })
 await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("window.__s && __s.S?.fase === 'scia' && __s.S.gente?.pronti", { timeout: 300000 })
-const esito = await p.evaluate(async () => {
+const esito = await p.evaluate(async (SOLE) => {
   const { incontri } = await import('/src/avventura.js'), S = __s.S, G = S.R.extra.giochi, P = G.percorsi, d = S.d, dt = 1 / 60, righe = [], errori = []
   S.fase = 'prova'; S.demo = false; d.cade = true // il gioco sta fermo: i passi li fa la prova
   const detti = [], muto = { c: null, nota() {}, botta() {}, bene() {}, correggi() {} }
@@ -49,17 +49,21 @@ const esito = await p.evaluate(async () => {
     let l = 0; const O = V.ostacoli.map(([x, z, r]) => { const q = P.dove(x, z); return q?.V === V ? [q.s, q.l, r] : null }).filter((o) => o && o[0] > e.s - 2 && o[0] < e.s + 26 && Math.abs(o[1]) < 5).sort((a, b) => a[0] - b[0])[0]
     if (O) l = O[1] > 0 ? O[1] - O[2] - 2.3 : O[1] + O[2] + 2.3
     const a = V.posto(e.s + 7 + d.v * 0.5, Math.max(-7, Math.min(7, l))), r = Math.atan2(a.x - d.x, d.z - a.z) - d.rotta, er = Math.atan2(Math.sin(r), Math.cos(r)); const m = corpo(Math.max(-26, Math.min(26, er * 60)), V.tipo === 'slavina' ? 72 : 48); if (V.tronco && Math.abs(e.s - V.tronco + 4) < 14) m.piegaS = m.piegaD = 70; return m }
-  for (const V of P.lista) for (const chi of ['in posizione', 'curvando']) {
+  const buio = P.buio
+  for (const V of P.lista.filter((v) => !SOLE || SOLE.includes(v.id))) for (const chi of ['in posizione', 'curvando']) {
+    if (V.quando === 'notte') { // di giorno non c'è: ci passi sopra e non succede niente. Poi si prova col buio
+      P.buio = () => 0; metti(...P.davanti(V, 22)); let entrata = false; for (let i = 0; i < 60 * 8; i++) { passo(corpo()); entrata ||= P.attiva?.V === V } ok(`${V.nome}, di giorno non si apre`, !entrata && V.chiusa, ''); P.buio = () => 1; P.lascia() } else P.buio = buio
     metti(...P.davanti(V, 22)); let entra = 0, fine = null, fermo = 0, cadute = 0, giu = false, fuori = 0, via = false; const i0 = detti.length, n0 = A.n
     for (let i = 0; i < 60 * 150 && fine === null; i++) { const da = [d.x, d.z]; passo(chi === 'curvando' ? pilota(V) : corpo()); if (P.attiva?.V === V && !entra) entra = i / 60; if (entra && !P.attiva) { fine = i / 60; via = detti.slice(i0).some((t) => /lasciato/.test(t)) } if (d.caduta && !giu) cadute++; giu = !!d.caduta; if (P.attiva) fuori = Math.max(fuori, Math.abs(P.attiva.l ?? 0)); if (!d.caduta && Math.hypot(d.x - da[0], d.z - da[1]) < 0.01) fermo += dt }
     const ti = detti.slice(i0).filter((t) => /sentiero/.test(t)).length, m = P.M.piste.vicina(d.x, d.z).margine; let i = 0; for (; i < 60 * 12 && P.M.piste.vicina(d.x, d.z).margine < 0; i++) passo(corpo())
     ok(`${V.nome}, ${chi}`, entra > 0 && fine !== null && !via, `${(fine - entra).toFixed(1)} s, cadute ${cadute}, rimesso ${ti}, scostamento ${fuori.toFixed(1)} m, monete ${A.n - n0}, di nuovo in pista dopo ${(i / 60).toFixed(1)} s`)
   }
-  { // la valanga prende chi si attarda, e poi si riparte e si arriva lo stesso
+  P.buio = buio
+  if (!SOLE || SOLE.includes('slavina')) { // la valanga prende chi si attarda, e poi si riparte e si arriva lo stesso
     const V = P.lista.find((v) => v.id === 'slavina'); metti(...P.davanti(V, 22)); let preso = 0, cadute = 0, giu = false, fine = false; const i0 = detti.length
     for (let i = 0; i < 60 * 120 && !fine; i++) { if (P.attiva?.s > 90 && !cadute) d.v = Math.min(d.v, 6); passo(corpo()); if (d.caduta?.causa === 'valanga') preso = 1; if (d.caduta && !giu) cadute++; giu = !!d.caduta; fine = detti.slice(i0).some((t) => /La Slavina:|\+\d+$/.test(t) && !P.attiva) }
     ok('valanga: chi va piano viene travolto una volta, si rialza e arriva', preso && cadute === 1 && fine, `cadute ${cadute}`) }
   S.gente.semina = semina
   return { righe, errori }
-})
+}, process.env.VIE?.split(','))
 console.log(esito.righe.join('\n')); console.log(esito.errori.length || rotti ? `DA SISTEMARE: ${esito.errori.join('; ')}` : 'TUTTO BENE'); await b.close(); process.exit(esito.errori.length || rotti ? 1 : 0)

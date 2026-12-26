@@ -354,7 +354,7 @@ export class Animali {
   vicino(x, y, z) { let m = null, d = 2.2; for (const L of [this.vivi, this.uccelli]) for (const b of L) { const q = Math.hypot(b.x - x, (b.y + b.S.raggio - (y ?? b.y)) * 0.6, b.z - z); if (b.vivo && q < d) { d = q; m = b } } return m }
   /** Il fatto «colpito»: rif è quello che ha dato mira(). */
   colpito({ rif, x, y, z, vx = 0, vz = 0, come = 'sparo', giu, parte }) {
-    const b = rif?.C ? rif : this.vicino(x, y, z); if (!b || !b.vivo || b.nome === 'cane') return
+    const b = rif?.C ? rif : this.vicino(x, y, z); if (!b || !b.vivo || b.nome === 'cane' || b.magica) return
     x ??= b.x; z ??= b.z; const l = Math.hypot(vx, vz) || 1, da = come === 'sparo' ? 60 : 8, fx = b.x - vx / l * da, fz = b.z - vz / l * da
     if (come === 'palla') return b.X.F.uccello ? void (b.g.vola = 20) : this.fuggi(b, fx, fz)
     if (b.X.F.uccello) { this.apri(b, x, y ?? b.y, z); return this.abbatti(b, vx, vz, come) }

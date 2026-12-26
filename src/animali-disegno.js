@@ -123,7 +123,8 @@ export class Disegno {
           { vec4 c1=texture2D(uCiocche,uvC+passoC), c2=texture2D(uCiocche,uvC-passoC)${guscio ? '; cio.g=clamp(.5+((cio.g+c1.g+c2.g)/3.-.5)*1.35,0.,1.); cio.r=mix(cio.r,(cio.r+c1.r+c2.r)/3.,.45)' : ', c3=texture2D(uCiocche,uvC+passoC*2.), c4=texture2D(uCiocche,uvC-passoC*2.); cio.g=clamp(.5+((cio.g+c1.g+c2.g+c3.g+c4.g)/5.-.5)*1.5,0.,1.); cio.r=(cio.r+c1.r+c2.r+c3.r+c4.r)/5.'}; }
           float ciuffo=texture2D(uCiocche,vMapUv*${((F.fitto ?? 9) / 5).toFixed(2)}+.37).a;
           float eOcchio=step(3.5,vPelo.y)*step(vPelo.y,4.5), umido=smoothstep(.4,.8,vPelo.y)*step(vPelo.y,1.5), duro=step(1.5,vPelo.y)*step(vPelo.y,3.5), pelle=step(8.5,vPelo.y)*step(vPelo.y,9.5)+step(11.5,vPelo.y)*.7, ePelo=step(.012,vPelo.x)*(1.-eOcchio);
-          diffuseColor.rgb*=1.+vChi.z*(1.-eOcchio);
+          float magia=step(1.5,vChi.z)*(1.-eOcchio); diffuseColor.rgb*=1.+(vChi.z-2.*step(1.5,vChi.z))*(1.-eOcchio); // tinta 2: il manto di luce della volpe del bosco (creature.js)
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.50,.13)*(.25+1.5*dot(diffuseColor.rgb,vec3(.45,.4,.15)))+vec3(.9,.8,.6)*smoothstep(.35,.8,diffuseColor.b),magia*.8);
           ${guscio ? `if(vPelo.x<.012||eOcchio>.5) discard; float hG=vChi.y, lungo=cio.r*(.66+.46*ciuffo); diffuseColor.a=smoothstep(-.12,.07,lungo-hG); if(diffuseColor.a<.05) discard;
           float corto=1.-smoothstep(.08,.30,vPelo.x); diffuseColor.rgb*=mix((.42+1.00*smoothstep(0.,.85,hG))*(.82+.40*cio.g)*(.88+.22*ciuffo),(.80+.34*hG)*(.93+.14*cio.g),corto);`
     : ciuffo ? `if(vPelo.x<.012) discard; vec4 pen=texture2D(uCiuffi,vec2((floor(vNastro.w)+.5+vNastro.y*.47)*.25,vNastro.x*.98+.01)); diffuseColor.a=smoothstep(.12,.62,pen.a); if(diffuseColor.a<.05) discard; float hG=vNastro.x;
@@ -150,7 +151,7 @@ export class Disegno {
             #endif
             if(eOcchio>.5){ vec3 V=normalize(vViewPosition), Rv=reflect(-V,normal), Rw=(vec4(Rv,0.)*viewMatrix).xyz; float gi=clamp(dot(irradiance,vec3(.333))*.32,0.,1.2), fr=.035+.55*pow(1.-vv,4.);   // l'occhio bagnato riflette cielo e neve, e ha il suo punto di luce
               outgoingLight+=gi*(mix(vec3(.80,.86,.95),vec3(.30,.48,.85),smoothstep(-.05,.25,Rw.y))*fr+vec3(1.,.98,.94)*smoothstep(.955,.985,dot(Rw,normalize(vec3(.35,.80,.48))))*.85); }
-            outgoingLight+=brillaO; }
+            outgoingLight+=brillaO+magia*(diffuseColor.rgb*.85+vec3(1.,.55,.16)*pow(1.-vv,2.)*.55); }
           #include <opaque_fragment>`)
     }
     m.customProgramCacheKey = () => `animale${tipo || ''}${F.fitto ?? 9}`; return m

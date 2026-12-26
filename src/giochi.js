@@ -43,12 +43,16 @@ export class Giochi {
   }
   /** Sulla cartina: la linea tratteggiata e il medaglione della porta. */
   sullaCartina(mappa) {
+    this.cartina = mappa
     const prima = mappa.tracciati.bind(mappa)
     mappa.tracciati = (c, u) => { prima(c, u); this.linee(mappa, c, u) } // la cartina grande si ridisegna a fuoco ogni volta
     this.linee(mappa, mappa.base.getContext('2d'), 1)
   }
-  linee(mappa, c, u) {
-    for (const V of this.percorsi.lista) {
+  /** Le vie nascoste non si dicono finché non le hai fatte: niente cartina, niente cartellino, niente meta. */
+  nota(V) { return !V.nascosta || !!this.record?.[`segreto:${V.id}`] }
+  linee(mappa, c, u, L = this.percorsi.lista) {
+    for (const V of L) {
+      if (!this.nota(V)) continue
       c.save(); c.lineCap = 'round'; c.setLineDash([u, 7 * u]); c.strokeStyle = '#fff'; c.lineWidth = 6 * u; const via = () => { c.beginPath(); for (let i = 0; i <= V.n; i += 3) c[i ? 'lineTo' : 'moveTo'](...mappa.P([V.X[i], V.Z[i]])); c.stroke() }
       via(); c.strokeStyle = V.colore; c.lineWidth = 4 * u; via(); c.restore()
       const [x, y] = mappa.P([V.X[0], V.Z[0]]); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 14 * u, 0, 7); c.fill(); c.fillStyle = V.colore; c.beginPath(); c.arc(x, y, 12 * u, 0, 7); c.fill()
@@ -56,10 +60,11 @@ export class Giochi {
     }
   }
   /** Per i pulsanti della cartina: nome e dove ti porta. */
-  mete() { return this.percorsi.lista.map((V) => ({ id: V.id, nome: V.nome, lunga: Math.round(V.lunga / 10) * 10, vai: this.percorsi.davanti(V, 20), icona: () => { const c = document.createElement('canvas'); c.width = c.height = 96; c.className = 'ico'; const x = c.getContext('2d'); x.scale(0.75, 0.75); x.fillStyle = V.colore; x.beginPath(); x.arc(64, 64, 63, 0, 7); x.fill(); figura(x, V.id); return c } })) }
+  mete() { return this.percorsi.lista.filter((V) => this.nota(V)).map((V) => ({ id: V.id, nome: V.nome, lunga: Math.round(V.lunga / 10) * 10, vai: this.percorsi.davanti(V, 20), icona: () => { const c = document.createElement('canvas'); c.width = c.height = 96; c.className = 'ico'; const x = c.getContext('2d'); x.scale(0.75, 0.75); x.fillStyle = V.colore; x.beginPath(); x.arc(64, 64, 63, 0, 7); x.fill(); figura(x, V.id); return c } })) }
 
   passo(S, dt, A) {
     const d = S.d, P = this.percorsi, gara = this.gara; A.gioco ??= new SuoniGioco(A.suono); const G = A.gioco
+    if (!this.record) { this.record = A.record; if (this.cartina) this.linee(this.cartina, this.cartina.base.getContext('2d'), 1, P.lista.filter((V) => V.nascosta)) } // quelle nascoste già trovate
     for (const e of P.passo(dt, d, gara)) this.racconta(e, S, A, G)
     const T = P.attiva; G.rombo(T?.V.id === 'slavina' && T.preso === false ? T.forza ?? 0.1 : T?.preso ? 0.4 : 0)
     if (T?.dentro && Math.random() < dt * 0.9) G.goccia()
@@ -70,7 +75,7 @@ export class Giochi {
     const f = this.pedane.passo(dt, d); if (f) { G.pedana(); A.avviso('Folata!', 'bene', 1000) }
     for (const e of this.cubi.passo(dt, S, A, G)) this.cubo(e, S, A, G)
     this.nevischio.passo(dt, d); this.zampillo.passo(dt, d)
-    P.lista.forEach((V, i) => { const b = this.segni[i], l = Math.hypot(d.x - V.X[0], d.z - V.Z[0]); b.visible = !gara && !T && !S.fermati && l > 26 && l < 420; if (b.visible) { b.position.set(V.X[0], this.altezza(V.X[0], V.Z[0]) + 9.5, V.Z[0]); b.userData.metri(l); b.material.opacity = Math.min(1, (420 - l) / 110 + 0.2) } })
+    P.lista.forEach((V, i) => { const b = this.segni[i], l = Math.hypot(d.x - V.X[0], d.z - V.Z[0]); b.visible = !gara && !T && this.nota(V) && !V.chiusa && !S.fermati && l > 26 && l < 420; if (b.visible) { b.position.set(V.X[0], this.altezza(V.X[0], V.Z[0]) + 9.5, V.Z[0]); b.userData.metri(l); b.material.opacity = Math.min(1, (420 - l) / 110 + 0.2) } })
     if (this.tinta !== T?.V) { this.tinta = T?.V; const b = document.getElementById('garaBox'); if (b) b.style.background = T ? T.V.colore : '' }
     const sfida = this.sfida(S, dt, A); return P.riquadro() ?? sfida
   }
@@ -107,16 +112,27 @@ export class Giochi {
     else if (e.tipo === 'testata') { G.splat(); A.avviso('Troppo alto! Neve in testa', '', 1700) }
     else if (e.tipo === 'neve') G.neve()
     else if (e.tipo === 'graffio') G.graffio()
+    else if (e.tipo === 'nota') A.suono.nota?.(e.f, 0.5)
+    else if (e.tipo === 'gemma') { A.suono.nota?.(e.f, 0.35); A.suono.nota?.(e.f * 1.5, 0.3, 0.06, 0.07); A.moneta(1) }
+    else if (e.tipo === 'spirito') { A.suono.nota?.(620 + 60 * e.n, 0.1); A.suono.nota?.(930 + 90 * e.n, 0.14, 0.1, 0.08) }
+    else if (e.tipo === 'scappa') { A.suono.nota?.(700, 0.1); A.suono.nota?.(430, 0.18, 0.1, 0.09) }
+    else if (e.tipo === 'volpe') { [784, 988, 1175, 1568].forEach((f, i) => A.suono.nota?.(f, 0.25, 0.09, i * 0.06)); A.moneta(5); A.avviso('Presa! +5', 'bene', 1200) }
+    else if (e.tipo === 'balena') { G.pedana(); [98, 147, 196].forEach((f, i) => A.suono.nota?.(f, 1.6, 0.16, i * 0.12)); A.moneta(3) }
+    else if (e.tipo === 'crepa') { G.graffio(); A.suono.nota?.(190, 0.14, 0.12) }
+    else if (e.tipo === 'schianto') { if (e.preso) { G.splat(); S.d.scossa = 1 } else A.suono.nota?.(900 + 300 * Math.random(), 0.12, 0.05) }
+    else if (e.tipo === 'porta') { A.suono.nota?.(e.bene ? 660 : 220, 0.12); if (e.bene) A.moneta(1) }
     else if (e.tipo === 'dono') { A.moneta(5); A.avviso('Gli gnomi ti regalano 5 monete', 'bene', 2200); G.cubo() }
     else if (e.tipo === 'riporta') A.avviso('Di nuovo sul sentiero', 'info', 1500)
     else if (e.tipo === 'lasciata') A.avviso(`Hai lasciato ${V.nome}`, 'info', 1800)
     else if (e.tipo === 'fine') {
       A.fatto?.('via', { id: V.id, stelle: 1 + (e.cadute === 0) + (e.cadute === 0 && e.tempo <= V.lunga / 9.5) })
-      const prima = A.record[chiave], nuovo = !prima || e.tempo < prima, pulito = e.cadute === 0, premio = (prima ? 10 : 25) + (pulito ? 10 : 0)
+      const prima = A.record[chiave], nuovo = !prima || e.tempo < prima, pulito = e.cadute === 0, tutto = e.gioco && e.gioco[0] >= e.gioco[1] * 0.7, premio = (prima ? 10 : V.nascosta ? 40 : 25) + (pulito ? 10 : 0) + (tutto ? 15 : 0) + 2 * (e.fila ?? 0)
       if (nuovo) { A.record[chiave] = e.tempo; A.salva() }
-      A.moneta(premio); G.premio(); this.zampillo.parti(V.baule); const quante = VIE.filter((v) => A.record[`segreto:${v.id}`]).length
-      A.avviso(!prima ? `Scoperto! ${quante} di ${VIE.length} · +${premio}` : `${secondi(e.tempo)}${nuovo ? ' · record' : ''} · +${premio}`, 'bene', 4200)
-      A.voce.di(!prima ? `Percorso segreto scoperto. ${quante} di ${VIE.length}` : nuovo ? 'Nuovo record!' : 'Fuori!', { forza: false })
+      if (e.gioco && !(A.record[`gioco:${V.id}`] >= e.gioco[0])) { A.record[`gioco:${V.id}`] = e.gioco[0]; A.salva() } // il meglio fatto al gioco della via: gemme, luci, scia, ghiaccioli, porte
+      A.moneta(premio); G.premio(); this.zampillo.parti(V.baule); const quante = VIE.filter((v) => !v.nascosta && A.record[`segreto:${v.id}`]).length, tutte = VIE.filter((v) => !v.nascosta).length
+      if (!prima && V.nascosta && this.cartina) this.linee(this.cartina, this.cartina.base.getContext('2d'), 1, [V])
+      A.avviso(!prima ? `${V.nascosta ? `Via nascosta!${e.gioco ? ` ${e.gioco[0]}/${e.gioco[1]}` : ''}` : `Scoperto! ${quante} di ${tutte}`} · +${premio}` : `${secondi(e.tempo)}${nuovo ? ' · record' : ''}${e.gioco ? ` · ${e.gioco[0]}/${e.gioco[1]}` : ''} · +${premio}`, 'bene', 4200)
+      A.voce.di(!prima ? (V.nascosta ? 'Una via che non c’è su nessuna cartina.' : `Percorso segreto scoperto. ${quante} di ${tutte}`) : nuovo ? 'Nuovo record!' : 'Fuori!', { forza: false })
     }
   }
 }
