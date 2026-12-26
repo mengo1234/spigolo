@@ -74,7 +74,7 @@ export class Cervello {
       const alle = av < 0, vede = av > -0.9 * Math.abs(fi) ? dist < 34 : dist < C.dietro * (tv > 6 ? 1 : 0.6), I = this.io(n, lat, mezza, v, av, fi, va, vl), ora = this.immagina(I, 0, v, n.vs), spazio = C.spazio + 0.05 * Math.abs(va - v)
       if (ora.meno < spazio && vede && (ora.quando < 2.8 || dist < 5)) {
         if ((n.visto_ += dt * 1.5) > C.pronto && !(C.duro && alle && ora.quando > 1.25)) { // il testardo aspetta l'ultimo momento
-          if (!n.tieni) { n.piano = this.scegli(n, I, spazio); n.tieni = 0.5; if (Math.random() < C.sbaglia * 0.5) { n.piano = { ...n.piano, s: -n.piano.s }; n.tieni = 0.9; n.sbilancia = 1; this.fa(n, 'sbraccia', 1.2) } }
+          if (!n.tieni || !n.piano) { n.piano = this.scegli(n, I, spazio); n.tieni = 0.5; if (Math.random() < C.sbaglia * 0.5) { n.piano = { ...n.piano, s: -n.piano.s }; n.tieni = 0.9; n.sbilancia = 1; this.fa(n, 'sbraccia', 1.2) } }
           n.lato_ = n.piano.s; vuole = n.piano.s * C.cede * (n.sbilancia > 0 ? 0.6 : 1); cede = n.piano.v; if (C.liv === 0 && cede < v - 0.5) plow = 1
           if (alle && dist < 14 && C.liv < 2 && !C.duro && n.piano.s) this.fa(n, n.lato_ > 0 ? 'indicaS' : 'indicaD', 1.1)
           if (!alle && v > tv + 3 && ora.quando > 0.5 && dist < 24 && C.liv === 2 && !n.calma) { n.calma = 7; this.parla(n, DIETRO[fi - G.lat(n, n.s) + lat > 0 ? 1 : 0], dist, 1.6, true) } // ti avvisa da che parte passa: la sua destra è la tua
