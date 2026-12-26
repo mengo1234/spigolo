@@ -169,9 +169,10 @@ export class Cantiere {
   }
   /** Un cartello con la scritta, girato come il pezzo in cui sta. */
   scritta(testo, w, x, y, z, o = {}) { this.cartelli.push([testo, w, new THREE.Matrix4().copy(this.M4).multiply(new THREE.Matrix4().makeRotationY(o.giro ?? 0).setPosition(x, y, z)), o]) }
-  persona(x, y, z, i, seduta, giro = 0) {
+  /** `posto`: dove siede a tavola, { u, v, d } come nelle feste (piedi-panca.js): guarda dritto al tavolo e tiene i piedi fuori dai sostegni. */
+  persona(x, y, z, i, seduta, giro = 0, posto) {
     const e = this.M4.elements, g0 = Math.atan2(e[8], e[0]), vario = caso(i * 2.7)
-    this.gente.push({ x: e[0] * x + e[8] * z + e[12], y: y + e[13], z: e[2] * x + e[10] * z + e[14], giacca: i, giro: g0 + giro + (vario - 0.5) * 0.3, scala: 0.95 + 0.09 * caso(i * 4.1), posa: seduta ? (vario < 0.6 ? 'seduto' : 'curvo') : vario < 0.5 ? 'riposo' : 'parla' })
+    this.gente.push({ x: e[0] * x + e[8] * z + e[12], y: y + e[13], z: e[2] * x + e[10] * z + e[14], giacca: i, giro: g0 + giro + (posto ? 0 : (vario - 0.5) * 0.3), posto, scala: 0.95 + 0.09 * caso(i * 4.1), posa: seduta ? (vario < 0.6 ? 'seduto' : 'curvo') : vario < 0.5 ? 'riposo' : 'parla' })
   }
   /** Un rettangolo di muri (per l'ombra a terra, i cumuli di neve e gli urti) o, con `piano`, solo lo spiazzo che serve. */
   impronta(x, z, w, d, giro = 0, piano = false, y = 0, pend) { const e = this.M4.elements; (piano ? this.piani : this.muri).push({ x: e[0] * x + e[8] * z + e[12], z: e[2] * x + e[10] * z + e[14], w: w / 2, d: d / 2, g: Math.atan2(e[8], e[0]) + giro, y, pend }) }
@@ -572,7 +573,7 @@ export function terrazza(C, M, { x0, x1, z0, z1, y = 0.57, giu = 2.4, piano = 'a
 }
 
 // ───────── Arredi
-const GENTE = [[-0.62, -1], [0.05, -1], [0.66, -1], [-0.4, 1], [0.35, 1]]
+const GENTE = [[-0.56, -1], [0.0, -1], [0.57, -1], [-0.4, 1], [0.35, 1]] // in punta alla panca si finirebbe a cavallo del cavalletto
 /** Coltello o forchetta: una lama di metallo sottile, `P` = [z, mezza larghezza] dal manico alla punta, appena bombata. */
 const posata = (C, m, x, P) => { const U = [[0, 0], [0, 0], [0, 0], [0, 0]], y = (z) => 0.0072 + 0.0035 * Math.max(0, -z * 12) ** 2; for (let k = 1; k < P.length; k++) { const [z0, a] = P[k - 1], [z1, b] = P[k]; C.quad(m, [x - a, y(z0), z0], [x + a, y(z0), z0], [x + b, y(z1), z1], [x - b, y(z1), z1], U) } }
 /** Un piatto servito: orlo rialzato, due canederli nel burro con l'erba cipollina o una bistecca impanata con le patate; tovagliolo e posate accanto. */
@@ -657,7 +658,7 @@ export function tavolo(C, M, { x, z, y = 0.57, giro = 0, tipo = 'pesante', m = M
   C.entro(x, y, z, giro, () => C.in(2, () => {
     if (tipo === 'tondo') {
       C.mobile('tondo'); for (const a of [0.4, 2.5, 4.6]) C.entro(Math.sin(a) * 0.85, 0, Math.cos(a) * 0.85, a, () => C.mobile('sedia'))
-      tondo(C, M); for (const a of [0.4, 2.5, 4.6]) C.entro(Math.sin(a) * 0.85, 0, Math.cos(a) * 0.85, a, () => { sedia(C, M, seme + a); if (caso(seme + a * 3.3) < gente) C.persona(0, 0, 0, Math.floor(seme * 7 + a * 3), true, PI) })
+      tondo(C, M); for (const a of [0.4, 2.5, 4.6]) C.entro(Math.sin(a) * 0.85, 0, Math.cos(a) * 0.85, a, () => { sedia(C, M, seme + a); if (caso(seme + a * 3.3) < gente) C.persona(0, 0, 0, Math.floor(seme * 7 + a * 3), true, PI, { tondo: true }) })
     } else {
       const birra = tipo === 'birra', L = birra ? 2.2 : 2.0, P = birra ? 0.52 : 0.82, t = birra ? 0.035 : 0.065, d = birra ? 0.55 : 0.78, gm = { ...m, neve: 0.1 }
       C.mobile('tavolo', { L, P, birra }); for (const s of panche === 2 ? [-1, 1] : [panche]) C.entro(0, 0, s * (birra ? d : d + 0.06), 0, () => C.mobile('panca', { L, birra }))
@@ -670,7 +671,7 @@ export function tavolo(C, M, { x, z, y = 0.57, giro = 0, tipo = 'pesante', m = M
       }
       if (!birra) for (const s of panche === 2 ? [-1, 1] : [panche]) for (const u of [-0.55, 0.5]) if (caso(seme * 2.9 + s + u * 5) > 0.66) pelle(C, M, u, 0.475, s * d, s < 0 ? 0 : PI)
       C.in(1, () => { for (let k = 0; k < 3; k++) { if (caso(seme * 3.7 + k) > 0.78) continue; const u = -0.6 + k * 0.55 + 0.15 * caso(seme + k), v = (caso(seme * 5 + k) - 0.5) * P * 0.5; if (caso(seme + k * 5) > 0.45) { boccale(C, M, u, 0.783, v, caso(seme * 2.1 + k * 3) * 6.28, 0.45 + 0.55 * caso(seme * 1.9 + k)) } else { piatto(C, M, u, 0.783, v, seme + k) } } if (caso(seme * 6.1) > 0.3) C.minuti(() => portacarte(C, M, 0.72, seme)) })
-      GENTE.forEach(([u, s], k) => { if ((panche === 2 || panche === s) && caso(seme * 4.3 + k * 2.1) < gente) C.persona(u * (L / 2 - 0.1) * 1.1, 0, s * d, Math.floor(seme * 11 + k), true, s < 0 ? 0 : PI) })
+      GENTE.forEach(([u, s], k) => { if ((panche === 2 || panche === s) && caso(seme * 4.3 + k * 2.1) < gente) { const q = u * (L / 2 - 0.1) * 1.1; C.persona(q, 0, s * d, Math.floor(seme * 11 + k), true, s < 0 ? 0 : PI, { u: q, v: s, d }) } })
     }
   }))
 }
