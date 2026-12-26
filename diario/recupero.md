@@ -35,3 +35,18 @@ Resta debole: il bordo delle stampe piccole è netto da 20 cm (la materia taglia
 
 A persone: in `persone-corpo.js` toccata solo la riga della stampa sullo scafo (il nome sta sul fianco, tolte le scanalature disegnate).
 A oggetti: cambiato `public/attrezzi/scarponi-posati.bin`.
+
+## 3. Gli attrezzi da 20 cm (26/12)
+Ho fotografato da 20-30 cm, in ultra, sci, tavole, attacchi, bastoncini, caschi, maschere, guanti e zaini di chi gioca. Sci, tavole, attacchi e maschere reggono. I peggiori erano i bastoncini, il sottogola e le strisce dello zaino della scuola.
+
+**Bastoncini** (`bastoni-forme.js`): l'asta era un tubo nudo, il manico aveva spigoli. Ora l'asta porta fasce oblique, scritta SPIGOLO e nome dello sci; il manico è liscio, con guance di gomma a costole e le tre cime sul pomo; le rotelle sono tonde, col mozzo intagliato, e quella da gara è una coppa vera. Alle rastrelliere i colori entrano alla costruzione, così anche costole e rotella seguono il paio. Un bastoncino di chi gioca pesa circa 7.000 triangoli da vicino (prima circa 3.000): alzati i tetti in `prove/bastoni.mjs`, da misurare sul Pixel.
+
+**Sottogola** (`caschi.js`): era un pezzo di nastro che finiva a metà guancia e si impastava nello scaldacollo. Ora è un nastro solo da orecchio a orecchio sotto il mento, con fibbia, passante, capo libero e cuscinetto morbido, sia sullo scaldacollo di chi gioca sia sul collo nudo della gente. I bulloni della mentoniera da gara poggiano sulla piastra.
+
+**Zaino della scuola** (`zaini.js`): le due strisce chiare non seguono più ogni grinza.
+
+Fogli prima e dopo: [bastoncini](../prove/fogli/recupero-bastoncini.jpg), [rastrelliera](../prove/fogli/recupero-rastrelliera.jpg), [sottogola](../prove/fogli/recupero-sottogola.jpg), [sottogola della gente](../prove/fogli/recupero-sottogola-gente.jpg), [zaino della scuola](../prove/fogli/recupero-zaino-scuola.jpg). Si rifanno con `prove/attrezzi-vicino.mjs` e `prove/caschi-gente.studio`.
+
+Prove passate: `bastoni`, `rastrelliera`, `attacchi-sci`, `sci-spalla`, `sfuse-accessori`, `aste-folla`, `caschi` (272 incastri), `caschi-forme`, `volti`, `zaini-officina`, `divisa` e le altre degli appoggi, più la build. `in-giro sci` ha dato un NO al primo passaggio («divisi: due segni…») e tutto bene al secondo, senza modifiche in mezzo: va tenuta d'occhio.
+
+A oggetti: in `rastrelliera-vicina.js` cambiata solo la riga dei colori del bastoncino.
