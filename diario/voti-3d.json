@@ -1,0 +1,18 @@
+{
+  "monete/moneta": {"prima":7,"foglio":"giochi.jpg","nota":"Il bordo si legge bene. Il disco interno ha una luce piatta e il fiore sparisce di taglio."},
+  "cubi/cubo": {"prima":8,"foglio":"giochi.jpg","nota":"Ottima distinzione fra neve e ghiaccio. Le stalattiti sono tutte molto lisce e dritte."},
+  "pedane/pedana": {"prima":8,"foglio":"giochi.jpg","nota":"Telaio leggibile. I punti luminosi si confondono già a distanza di gioco."},
+  "premi/stella": {"prima":7,"foglio":"giochi.jpg","nota":"Petali chiari ancora piatti e tagli netti sulle punte. Buona sagoma a distanza."},
+  "in mano/forchetta": {"prima":3,"foglio":"codex-prima-forchetta-coltello-cucchiaio-telefono.jpg","nota":"Collo rettangolare e rebbi diritti, nessuna curva della luce lungo il manico."},
+  "in mano/coltello": {"prima":2,"foglio":"codex-prima-forchetta-coltello-cucchiaio-telefono.jpg","nota":"La lama ha la stessa sezione fino alla punta squadrata. Manca il filo."},
+  "in mano/cucchiaio": {"prima":3,"foglio":"codex-prima-forchetta-coltello-cucchiaio-telefono.jpg","nota":"La coppa è un ellissoide pieno. Manca la concavità."},
+  "in mano/telefono": {"prima":3,"foglio":"codex-prima-forchetta-coltello-cucchiaio-telefono.jpg","nota":"Spigoli vivi e schermo uniforme con un bordo nero."},
+  "in mano/boccale": {"prima":4,"foglio":"codex-prima-boccale-grappino-vino-bombardino.jpg","nota":"Triangoli chiari nel liquido. La schiuma è un blocco liscio."},
+  "in mano/grappino": {"prima":4,"foglio":"codex-prima-boccale-grappino-vino-bombardino.jpg","nota":"Nel distillato ci sono strisce triangolari e il bordo del bicchiere ha pochi lati."},
+  "in mano/vino": {"prima":5,"foglio":"codex-prima-boccale-grappino-vino-bombardino.jpg","nota":"Buona trasparenza del calice. Piede spigoloso e giunzione del gambo troppo netta."},
+  "in mano/bombardino": {"prima":3,"foglio":"codex-prima-boccale-grappino-vino-bombardino.jpg","nota":"La cannuccia buca il bicchiere verso il manico. La panna sembra un cono."},
+  "in mano/piatto": {"prima":3,"foglio":"codex-prima-piatto-vassoio-palla-cuffie.jpg","nota":"Canederli lucidi e lisci, quasi invisibile il bordo del piatto."},
+  "in mano/vassoio": {"prima":4,"foglio":"codex-prima-piatto-vassoio-palla-cuffie.jpg","nota":"Bicchieri privi di manico, schiuma poligonale e piano senza venature."},
+  "in mano/palla": {"prima":4,"foglio":"codex-prima-piatto-vassoio-palla-cuffie.jpg","nota":"Palla di neve perfettamente liscia con bordo poligonale."},
+  "in mano/cuffie": {"prima":4,"foglio":"codex-prima-piatto-vassoio-palla-cuffie.jpg","nota":"Mancano snodi e imbottitura, si vede la forma cilindrica dei padiglioni."}
+}
