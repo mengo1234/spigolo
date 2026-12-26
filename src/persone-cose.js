@@ -18,6 +18,7 @@ import { modellata } from './folla.js'
 import { materiaAttrezzi } from './attrezzi-materia.js'
 import { impasto } from './boccone-tavola.js'
 import { pallaVicina } from './neve-npc.js'
+import { BRACI } from './braci.js'
 import { POSATE } from './posate-vicine.js'
 import { telefono } from './telefono-vicino.js'
 import { scarponiPosati } from './scarponi-posati.js'
@@ -107,7 +108,7 @@ export const ADDOSSO = {
   sole2: (d) => testa(occhiali('classici', { telaio: '#15171a' }, d, { casco: null })), sole3: (d) => testa(occhiali('classici', { telaio: '#6b3f1c', lente: { colori: ['#9a6a2c', '#c08a3e', '#e0b264'], fondo: '#3a2008' } }, d, { casco: null })),
 }
 const M = new THREE.Matrix4(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
-const vicine = { ...POSATE, ...ACCESSORI, telefono, palla: pallaVicina }
+const vicine = { ...BRACI, ...POSATE, ...ACCESSORI, telefono, palla: pallaVicina }
 let smalto
 async function rastrelliera(tipo) {
   const g = await modellata('rastrelliera', tipo)
