@@ -2,6 +2,7 @@
 // inferiore sostiene i due bracci fissi sotto le razze. Quote in metri dal
 // centro della ruota, y positiva verso il piano macchine.
 import * as THREE from 'three'
+import { incassato, piega } from './cerchi-stazione.js'
 import { asta, gomiti } from './veicoli.js'
 
 const PI = Math.PI
@@ -21,7 +22,7 @@ export function raccordi(p, colore, r) {
   // al cerchio. Il rinforzo sul lato in vista porta anche due bulloni.
   const fazzoletto = vicino(lamiera([[-.22, -.085], [-.08, -.18], [.02, -.18],
     [.02, .18], [-.08, .18], [-.22, .085]], .023).rotateX(-PI / 2))
-  const rondella = vicino(cilindro(.036, .01, 8)), dado = vicino(cilindro(.024, .024, 6))
+  const rondella = vicino(incassato(cilindro(.036, .01, 8), true)), dado = vicino(incassato(cilindro(.024, .024, 6), true))
   for (let i = 0; i < 8; i++) {
     const a = (i + .5) * PI / 4, c = Math.cos(a), s = -Math.sin(a), x = c * (r - .3), z = s * (r - .3)
     p.push([fazzoletto, colore, x, -.131, z, 0, a])
@@ -44,7 +45,7 @@ export function frenoPuleggia(C, p, y, z) {
   for (let i = 0; i < 8; i++) {
     const a = (i + .5) * PI / 4, x = Math.cos(a) * 1.4, u = -Math.sin(a) * 1.4
     p.push([piastra(.14, .19, .14), GHISA, x, -.202, u, 0, a],
-      [vicino(cilindro(.05, .01)), RONDELLA, x, -.324, u], [vicino(cilindro(.033, .031, 6)), DADO, x, -.343, u, 0, a])
+      [vicino(incassato(cilindro(.05, .01), true)), RONDELLA, x, -.324, u], [vicino(incassato(cilindro(.033, .031, 6), true)), DADO, x, -.343, u, 0, a])
   }
   const ferro = [], giallo = [], rosso = [], cromo = [], nero = []
   ferro.push([cilindro(.315, .093, 24), 0, y - .497, z])
@@ -52,7 +53,7 @@ export function frenoPuleggia(C, p, y, z) {
   nero.push([cilindro(.164, .054, 16), 0, y - .43, z])
   for (let i = 0; i < 10; i++) {
     const a = i * PI / 5
-    cromo.push([cilindro(.021, .03, 6), .267 * Math.cos(a), y - .557, z + .267 * Math.sin(a)])
+    cromo.push([incassato(cilindro(.021, .03, 6), true), .267 * Math.cos(a), y - .557, z + .267 * Math.sin(a)])
   }
   // Le due bocche hanno pattini separati. La ganascia superiore passa
   // sotto la razza, la staffa esterna gira intorno al bordo del disco.
@@ -77,8 +78,8 @@ export function frenoPuleggia(C, p, y, z) {
     }
     const u = a < PI ? 1 : -1
     ferro.push([asta(q(1.691, -.542, u * .094), q(1.772, -.542, u * .094), .018, 6)])
-    nero.push([gomiti([q(1.746, -.542, u * .094), q(1.93, -.542, u * .094), q(1.93, -.593),
-      q(1.7, -.593), q(1.18, -.552), q(.52, -.552), q(.33, -.507), q(.28, -.507)], .012, .035, 5)])
+    nero.push([piega(gomiti([q(1.746, -.542, u * .094), q(1.93, -.542, u * .094), q(1.93, -.593),
+      q(1.7, -.593), q(1.18, -.552), q(.52, -.552), q(.33, -.507), q(.28, -.507)], .012, .035, 5), 5)])
   }
   C.minuto(ferro, C.grigio); C.minuto(giallo, C.giallo)
   C.minuto(rosso, C.rosso); C.minuto(cromo, C.chiaro); C.minuto(nero, C.nero)

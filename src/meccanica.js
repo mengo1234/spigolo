@@ -4,7 +4,7 @@
 // Coordinate di stazione (stazioni.js): fune lungo z, y dal suolo, i veicoli vanno verso +z a x = +2,5 e verso −z a x = −2,5.
 import * as THREE from 'three'
 import { frenoPuleggia, raccordi } from './freni-puleggia.js'
-import { disco, riscontro, corona, dente } from './cerchi-stazione.js'
+import { disco, riscontro, corona, dente, incassato, piega, puleggina } from './cerchi-stazione.js'
 import { cinghiaChiusa } from './cinghie.js'
 import { gomiti, asta, sfoltisci } from './veicoli.js'
 
@@ -124,7 +124,7 @@ export function puleggia(C, colore = 0xd8a818, motrice = C.motrice) {
   for (const [x, r] of [[-0.55, 0.075], [-0.12, 0.068], [0.3, 0.06], [0.68, 0.05]]) { const h = new THREE.Path(); h.absarc(x, 0, r, 0, 2 * PI); anima.holes.push(h) }
   const lama = new THREE.ExtrudeGeometry(anima, { depth: 0.03, bevelEnabled: false, curveSegments: 5 }).translate(0, 0, -0.015)
   for (let i = 0; i < 8; i++) { const a = (i + 0.5) * PI / 4, u = Math.cos(a) * m, v = -Math.sin(a) * m; p.push([lama, colore, u, 0, v, 0, a]); for (const s of [-1, 1]) p.push([scat(L + 0.02, 0.024, 0.17), colore, u, s * 0.125, v, 0, a, -s * 0.018]) }
-  p.push([cil(0.4, 0.4, 0.5, 24), colore], [cil(0.3, 0.3, 0.66, 20), GHISA], [cil(0.13, 0.13, 0.9, 14), LISCIO]); for (const s of [-1, 1]) { p.push([cil(0.56, 0.56, 0.05, 28), colore, 0, s * 0.16], [cil(0.2, 0.24, 0.08, 14), SCURO, 0, s * 0.36]); for (let i = 0; i < 12; i++) p.push([cil(0.028, 0.028, 0.05, 6), LISCIO, Math.cos(i * PI / 6) * 0.49, s * 0.2, Math.sin(i * PI / 6) * 0.49]) }
+  p.push([cil(0.4, 0.4, 0.5, 24), colore], [cil(0.3, 0.3, 0.66, 20), GHISA], [cil(0.13, 0.13, 0.9, 14), LISCIO]); for (const s of [-1, 1]) { p.push([cil(0.56, 0.56, 0.05, 28), colore, 0, s * 0.16], [cil(0.2, 0.24, 0.08, 14), SCURO, 0, s * 0.36]); for (let i = 0; i < 12; i++) p.push([incassato(cil(0.028, 0.028, 0.05, 6), s < 0), LISCIO, Math.cos(i * PI / 6) * 0.49, s * 0.2, Math.sin(i * PI / 6) * 0.49]) }
   raccordi(p, colore, R)
   const cy = y, cz = -3.4, ferri = []
   if (motrice) {
@@ -212,46 +212,49 @@ export function rotaia(C, zT, { da = -C.rampa, castello = C.grigio } = {}) {
   const posti = []; for (let k = 0; k <= N; k++) { const z = da + k * passo; posti.push([DIST, z, 0, 1, Math.max(0, C.corda(z) - y0)]) }
   const M = 16; for (let k = 1; k < M; k++) { const a = k * PI / M; posti.push([DIST * Math.cos(a), zT + DIST * Math.sin(a), -Math.sin(a), Math.cos(a), 0]) }
   for (let k = N; k >= 0; k--) { const z = da + k * passo; posti.push([-DIST, z, 0, -1, Math.max(0, C.corda(z) - y0)]) }
-  const sede = cil(.055, .061, .09, 8).rotateX(PI / 2)
+  const sede = cil(.055, .061, .09, 6).rotateX(PI / 2)
   let prima = null
   posti.forEach(([x, z, tx, tz, su], i) => { // (tx, tz) il verso di marcia; il fuori è alla sua sinistra, l'asse della gomma va verso l'interno
     const ox = tz, oz = -tx, w = C.vFune ? C.passo(z) / RG : 0, c = [x + ox * FUORI, y0 + su + ALTA, z + oz * FUORI], asse = [-tz, 0, tx], corsia = i % 2 ? 0.1 : 0.155
     C.gira([[gomma, NERO], [cerchio, ZINCO], [cerchio2, ZINCO], [cuore, ZINCO],
-      [cil(.028, .028, .40, 8), LISCIO, 0, .17], [cil(.05, .05, .11, 8), GHISA],
-      [cil(.027, .027, .018, 6), LISCIO, 0, -.063], riscontro(RG, -.056)], c, asse, w)
+      [incassato(cil(.028, .028, .40, 8), false), LISCIO, 0, .17], [cil(.05, .05, .11, 6), GHISA],
+      [incassato(cil(.027, .027, .018, 6), true), LISCIO, 0, -.063], riscontro(RG, -.056)], c, asse, w)
     // La staffa arriva alla trave anche alle estremità della rampa. La
     // sede è ferma, l'albero gira dentro e sporge dal lato dell'ispezione.
     const u = c[0] - ox * .31, v = c[2] - oz * .31, ry = Math.atan2(ox, oz), hTrave = .16 - su
     lisci.push([scat(.08, .08 + Math.abs(hTrave), .06), u, c[1] + hTrave * .5, v, 0, ry])
     ferri.push([sede, u, c[1], v, 0, ry])
     if (prima) { // la cinghia con la gomma di prima: il rapporto fra le pulegge è quello fra le due velocità
-      const A = prima.c, r = prima.w && w ? Math.sqrt(prima.w / w) : 1, ra = 0.062 / r, rb = 0.062 * r, h = corsia, pa = [A[0] - prima.ox * h, A[1], A[2] - prima.oz * h], pb = [c[0] - ox * h, c[1], c[2] - oz * h], pul = (q) => [giroDi([[0.02, -0.022], [q + 0.012, -0.022], [q, -0.014], [q, 0.014], [q + 0.012, 0.022], [0.02, 0.022]], 10), GHISA]
+      const A = prima.c, r = prima.w && w ? Math.sqrt(prima.w / w) : 1, ra = 0.062 / r, rb = 0.062 * r, h = corsia, pa = [A[0] - prima.ox * h, A[1], A[2] - prima.oz * h], pb = [c[0] - ox * h, c[1], c[2] - oz * h], pul = (q) => [puleggina(q), GHISA]
       C.gira([pul(ra)], pa, prima.asse, prima.w); C.gira([pul(rb)], pb, asse, w)
       cinghiaChiusa(C, pa, pb, ra, rb, -prima.w * ra, .026, 0x24282c, [prima.asse, asse])
     }
     prima = { c, w, ox, oz, asse }
   })
   const Y = (z, h) => y0 + Math.max(0, C.corda(z) - y0) + h, L = zT - da, lungo = (l, r, h, w, a, dove, z1 = da, z2 = zT) => dove.push([scat(w, a, z2 - z1), l * r, y0 + h, (z1 + z2) / 2])
+  // I tiranti verticali attraversano la trave. Il fianco resta tondo,
+  // mentre le due testate piane non richiedono corone di smusso.
+  const tirante = cil(.03, .03, .2, 10)
   const arco = (r, h, sp, dove, q = 24) => dove.push([new THREE.TorusGeometry(r, sp, 5, q, PI), 0, y0 + h, zT, PI / 2])
   for (const l of [-1, 1]) {
     lungo(l, DIST - 0.16, ALTA + 0.16, 0.08, 0.1, travi); lungo(l, DIST + 0.47, -0.085, 0.06, 0.08, lisci); lungo(l, DIST + 0.53, -0.03, 0.02, 0.05, ferri) // la trave dei cuscinetti, la rotaia dei rulli, il suo bordo
     lungo(l, DIST + 0.39, 0.19, 0.05, 0.05, lisci, da + 0.35); gialli.push([asta([l * (DIST + 0.39), y0 + 0.29, da - 0.45], [l * (DIST + 0.39), y0 + 0.19, da + 0.36], 0.028, 5)]) // la guida che preme il rullo della leva: entra in rampa
-    for (let z = da + 0.4; z <= zT; z += 1.41) { const a = (r, h) => [l * (DIST + r), Y(z, h), z]; ferri.push([gomiti([a(0.47, -0.12), a(0.64, -0.12), a(0.64, ALTA + 0.235), a(-0.16, ALTA + 0.235)], 0.03, 0.08, 6)], [asta(a(0.39, 0.2), a(0.64, 0.26), 0.02, 5)], [asta(a(-0.16, ALTA + 0.1), a(-0.16, ALTA + 0.3), 0.03, 5)]) }
+    for (let z = da + 0.4; z <= zT; z += 1.41) { const a = (r, h) => [l * (DIST + r), Y(z, h), z]; ferri.push([piega(gomiti([a(0.47, -0.12), a(0.64, -0.12), a(0.64, ALTA + 0.235), a(-0.16, ALTA + 0.235)], 0.03, 0.08, 6), 6)], [asta(a(0.39, 0.2), a(0.64, 0.26), 0.02, 5)], [tirante, ...a(-.16, ALTA + .2)]) }
     for (const s of [0.3, 0.72]) { const z = da + L * s, x = l * (DIST - 0.42); C.minuto([[cil(0.09, 0.09, 0.34, 14), x - l * 0.12, Y(z, ALTA), z, 0, 0, PI / 2], [scat(0.12, 0.09, 0.12), x - l * 0.1, Y(z, ALTA + 0.12), z]], C.celeste); ferri.push([scat(0.14, 0.16, 0.18), x + l * 0.12, Y(z, ALTA), z]) } // i motorini che aiutano le gomme
     // la canalina e i sensori che contano i veicoli
     ferri.push([scat(0.16, 0.05, L), l * (DIST - 0.36), y0 + ALTA + 0.2, (da + zT) / 2]); for (let k = 0; k < 3; k++) C.minuto([[cil(0.014, 0.014, L, 5), l * (DIST - 0.36) + (k - 1) * 0.045, y0 + ALTA + 0.235, (da + zT) / 2, PI / 2]], C.nero); for (let z = da + 1; z < zT; z += 2.3) gialli.push([scat(0.06, 0.05, 0.09), l * (DIST - 0.06), Y(z, 0.41), z])
   }
   arco(DIST - 0.16, ALTA + 0.16, 0.05, travi); arco(DIST + 0.47, -0.085, 0.035, lisci, 28); arco(DIST + 0.39, 0.19, 0.026, lisci, 28)
-  for (let k = 1; k < 6; k++) { const g = k * PI / 6, a = (r, h) => [(DIST + r) * Math.cos(g), y0 + h, zT + (DIST + r) * Math.sin(g)]; ferri.push([gomiti([a(0.47, -0.12), a(0.64, -0.12), a(0.64, ALTA + 0.235), a(-0.16, ALTA + 0.235)], 0.03, 0.08, 6)], [asta(a(-0.16, ALTA + 0.1), a(-0.16, ALTA + 0.3), 0.03, 5)]) }
+  for (let k = 1; k < 6; k++) { const g = k * PI / 6, a = (r, h) => [(DIST + r) * Math.cos(g), y0 + h, zT + (DIST + r) * Math.sin(g)]; ferri.push([piega(gomiti([a(0.47, -0.12), a(0.64, -0.12), a(0.64, ALTA + 0.235), a(-0.16, ALTA + 0.235)], 0.03, 0.08, 6), 6)], [tirante, ...a(-.16, ALTA + .2)]) }
   C.minuto(travi, castello); C.minuto(ferri, C.grigio); C.minuto(lisci, C.chiaro); C.minuto(gialli, C.giallo)
 }
 /** Una rulliera di stazione: `n` ruote gommate da z = da, a passo costante, sopra (verso = 1) o sotto la fune; girano con lei. */
 export function rulli(C, da, n, passo = -0.42, { R = 0.17, sopra = true } = {}) {
-  const f = giroDi([[R - .05, -.016], [R - .035, -.04], [R + .01, -.044], [R + .01, -.03]], 16)
-  const f2 = giroDi([[R + .01, .03], [R + .01, .044], [R - .035, .04], [R - .05, .016]], 16)
-  const g = giroDi([[R + .002, -.032], [R - .004, 0], [R + .002, .032]], 16)
+  const f = giroDi([[R - .05, -.016], [R - .035, -.04], [R + .01, -.044], [R + .01, -.03]], 14)
+  const f2 = giroDi([[R + .01, .03], [R + .01, .044], [R - .035, .04], [R - .05, .016]], 14)
+  const g = giroDi([[R + .002, -.032], [R - .004, 0], [R + .002, .032]], 14)
   for (const superficie of [g, f, f2]) corona(superficie)
-  const cuore = disco(R - .048, .032, .034, 5, 16)
+  const cuore = disco(R - .048, .032, .034, 5, 14)
   const pezzi = [[g, NERO], [f, ZINCO], [f2, ZINCO], [cuore, ZINCO],
     [cil(.036, .043, .056, 10), GHISA], [cil(.028, .028, .24, 7), LISCIO, 0, .08], riscontro(R, -.029)]
   for (const l of [-1, 1]) for (let k = 0; k < n; k++) {

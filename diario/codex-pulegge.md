@@ -18,13 +18,19 @@ La maglia conserva i vertici comuni, con colori e assi normalizzati a 16 bit. La
 
 | Maglia mobile | KiB prima → dopo | Triangoli vicino | A 8 m | A 65 m |
 | --- | ---: | ---: | ---: | ---: |
-| Seggiovia | 11.074 → 5.395 | 55.588 → 69.840 | 55.588 → 47.388 | 40.340 → 36.892 |
-| Cabinovia | 15.052 → 7.157 | 75.556 → 94.544 | 75.556 → 64.028 | 54.932 → 50.204 |
+| Seggiovia | 11.074 → 4.083 | 55.588 → 56.604 | 55.588 → 38.966 | 40.340 → 29.920 |
+| Cabinovia | 15.052 → 6.072 | 75.556 → 75.548 | 75.556 → 51.702 | 54.932 → 40.032 |
 
-Sotto la prima soglia si disegnano circa il 25% di triangoli in più per la meccanica. La memoria dei buffer è scesa di oltre metà. Il tempo effettivo per fotogramma, soprattutto durante l’imbarco su Pixel, rimane da misurare sul dispositivo.
+Sotto la prima soglia la seggiovia disegna l’1,8% di triangoli in più per la meccanica. La cabinovia ne disegna otto in meno. La memoria dei buffer è scesa di oltre metà. Il tempo effettivo per fotogramma, soprattutto durante l’imbarco su Pixel, rimane da misurare sul dispositivo.
 
 Per il confronto da stazione in `prove/stazioni-studio.mjs` ho aggiunto otto inquadrature locali. Usare lo stesso script su entrambe le revisioni, un server alla volta.
 
 ```sh
 PORTA=5420 node prove/stazioni-studio.mjs prove/uscite/pulegge puleggia pinze rinvio gomme rulli motore cinghie disco
 ```
+
+## Controllo delle stazioni complete
+
+La prova `node prove/facciate-impianti.mjs` sommava gli indici del dettaglio vicino a quelli di riserva per il lontano. Per Malga Calice contava 143.780 triangoli, di cui 104.316 realmente attivi da vicino. Anche la sola passata vicina superava il limite di 91.000. Ho eliminato le superfici incassate nei mozzi, le pareti delle cinghie coperte dalle flange e le suddivisioni inutili nei tubi. Le gole a V mantengono dieci meridiani e il dorso della cinghia rimane continuo. I rulli guidafune tornano ai 14 meridiani di partenza con i nuovi fori passanti.
+
+La prova ora controlla separatamente tutti gli indici, la copertura esatta del buffer da parte dei due intervalli, i gradini di dettaglio e la passata maggiore. I limiti sono invariati. Passano Malga Calice con 90.236 triangoli su 91.000, Enzian con 14.170 su 14.500, Rinneralm con 10.262 su 10.500 e Racines-Giovo con 137.226 su 145.000. Passano anche `node prove/garitta-rinneralm.mjs` e `node prove/pulegge.mjs`. La prova `prove/meccanica.mjs` richiede Chrome e un server.
