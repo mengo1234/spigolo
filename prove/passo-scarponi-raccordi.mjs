@@ -1,12 +1,10 @@
 // node prove/passo-scarponi-raccordi.mjs
 // Passi reali, stesso filmato prima e dopo l'orientamento della suola.
 // Le quote sono quelle delle caviglie chieste al rig, prima della cinematica inversa.
-import { existsSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { neveSotto } from '../src/neve.js'
 import { avanzaScarponi, passoScarponi } from '../src/passo-scarponi.js'
-const { Passi, andatura, fotogramma, cadenza, aTerraPer } = await import(
-  existsSync('src/posa-piedi.js') ? '../src/posa-piedi.js' : './uscite/posa-piedi.js')
+import { Passi, andatura, fotogramma, cadenza, aTerraPer } from '../src/posa-piedi.js'
 const S = (a,b,x) => {
   const u = Math.max(0,Math.min(1,(x-a)/(b-a)))
   return u*u*(3-2*u)

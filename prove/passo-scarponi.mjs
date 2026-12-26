@@ -1,6 +1,5 @@
 // node prove/passo-scarponi.mjs
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
 import { Vector3, Quaternion } from 'three'
 import { tu, posaIdeale } from './giocatore-nodo.mjs'
 
@@ -8,7 +7,7 @@ const { passoScarponi, avanzaScarponi } = await import('../src/passo-scarponi.js
 const { geometriaScarpone, DA_SCI, DA_TAVOLA, SUOLA_SCI } = await import('../src/scarponi.js')
 const { Posa } = await import('../src/tavola-posa.js')
 const { caratteri } = await import('../src/attrezzatura.js')
-const { Passi, andatura, fotogramma, cadenza, aTerraPer } = await import(existsSync('src/posa-piedi.js') ?'../src/posa-piedi.js':'./uscite/posa-piedi.js')
+import { Passi, andatura, fotogramma, cadenza, aTerraPer } from '../src/posa-piedi.js'
 const T = new Posa(tu).T
 await caratteri
 const V = (...a) => new Vector3(...a), vettore = V()

@@ -1,6 +1,6 @@
 # A piedi con gli scarponi da sci e da tavola
 
-A peaceful-heisenberg-54f1tc: ho studiato il ramo a `589d41d`, poi il limite delle orme ripetute di `2834a99`. I due agganci per `src/a-piedi.js` sono preparati come patch di lavoro separata e verificati su una copia. I file del ramo restano intatti. La prova usa il suo `Passi`, la sua `andatura` e la cattura di movimento esistente.
+A peaceful-heisenberg-54f1tc: ho studiato il ramo a `589d41d`, poi il limite delle orme ripetute di `2834a99`. Gli agganci sono ora integrati a partire da main d50cec9. La prova usa il suo `Passi`, la sua `andatura` e la cattura di movimento esistente.
 
 ## Modulo
 
@@ -22,17 +22,17 @@ In `src/passo-scarponi.js`, `avanzaScarponi` adatta la frequenza del ciclo quand
 
 Altre sei sequenze da dieci secondi verificano gli obiettivi delle gambe in avvio, cambio di direzione, ingresso nella neve, corsa, ghiaccio e arresto a 30, 60 e 120 Hz. Sempre 28 eventi di appoggio con gli scarponi da sci e 27 con quelli da tavola. Fermandosi a metà recupero a 120 Hz il piede rigido scattava verticalmente di 89 mm in un fotogramma. Ora resta entro 11 mm.
 
-La prova legge direttamente `src/posa-piedi.js` appena presente. Prima che il ramo di Claude entri in main si può preparare la sua copia di studio con i percorsi relativi adattati.
+Le prove usano direttamente `src/posa-piedi.js` di main.
 
 ```sh
-mkdir -p prove/uscite
-git show origin/claude/peaceful-heisenberg-54f1tc:src/posa-piedi.js | sed "s|from './|from '../../src/|g" > prove/uscite/posa-piedi.js
+node prove/pedone-scarponi.mjs
+node prove/passo-scarponi-raccordi.mjs
 node prove/passo-scarponi.mjs
 ```
 
 ## Integrazione e limiti
 
-La patch locale `prove/uscite/passo-scarponi.patch` sostituisce la chiamata a `passi.passo` con `avanzaScarponi(this, dt, this.stato(), (i, f, q) => this.posato(i, f, q), cadenza, aTerraPer)`. Aggiunge `passoScarponi(F, this, o, aTerraPer(o.v))` dopo `andatura`. La camminata si vedrà in gioco dopo l'integrazione di Claude e di questi agganci. Sul legno la prova usa il segnale di interno, ma la locanda attuale disattiva il pedone e le terrazze sono solidi. Per provarlo in gioco occorre un vero piano di legno percorribile che indichi la superficie.
+In `src/a-piedi.js` la cadenza passa per avanzaScarponi. Dopo andatura, passoScarponi adatta la suola al manto. Lo sgancio e il rientro di `src/stacco.js` raccordano anche la rotazione della scarpa. Il test col Pedone e lo scheletro del giocatore percorre 540 fotogrammi per attrezzo, di cui 221 in fresca, 18 in aria e 214 su ghiaccio. Verifica discesa, salto, appoggi e ripartenza. Sul legno la prova usa il segnale di interno, ma la locanda attuale disattiva il pedone e le terrazze sono solidi. Per provarlo in gioco occorre un vero piano di legno percorribile che indichi la superficie.
 
 Su PC e Pixel controllare di profilo una partenza lenta, una fermata col tacco sollevato, la corsa su ghiaccio e l'attraversamento del bordo pista. Verificare anche la guardia, l'ingresso in locanda, gli sci in spalla e il ritorno sugli attacchi. Le prove numeriche sono su piani inclinati. Servono ancora riscontri visivi sui gradini, sui salti e nei cambi di scena.
 
@@ -58,4 +58,4 @@ SEQUENZA=16 L=760 PORTA=5420 node prove/passo-scarponi-studio.mjs prove/uscite/c
 
 `prove/pose-scarponi.mjs` fa percorrere ai due sistemi la stessa traiettoria a 1,02 m/s e completa ogni lotto di impronte prima dello scatto. La tavola e gli sci lasciati a terra sono esclusi. La prova in Node ha verificato 256 coppie di fotogrammi, stessa fase e stesse orme. Campionando un vertice ogni sette, i punti dello scarpone sopra la neve rimangono entro l'89% del semiquadro. Al fotogramma 54, con 24 cm di affondo, la luce sotto la suola sinistra passa da −67,1 a +30,6 mm sugli sci e da −54,8 a +30,7 mm sulla tavola. La prova WebGL usa un unico server per i due stati. Le tre foto standard per attrezzatura e manto sono appoggio del tacco, spinta e recupero.
 
-Il [confronto in studio](../prove/fogli/codex-passo-scarponi.jpg) mostra la stessa fase del passo in neve fresca con entrambi gli scarponi e sulla battuta. La posa di riferimento proviene dal lavoro di Claude sulla camminata, ancora separata da main.
+Il [confronto in studio](../prove/fogli/codex-passo-scarponi.jpg) mostra la stessa fase del passo in neve fresca con entrambi gli scarponi e sulla battuta. La posa di riferimento proviene dal lavoro di Claude sulla camminata, integrata con main d50cec9.

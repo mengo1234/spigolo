@@ -1,7 +1,7 @@
 // node prove/passo-scarponi-studio.mjs --nodo
 // PORTA=5420 CHROME=… node prove/passo-scarponi-studio.mjs cartella [sci-fresca tavola-fresca sci-battuta tavola-battuta]
 // SEQUENZA=16 per esportare 16 fotogrammi equidistanti anziché le tre fasi principali.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const [dir='prove/uscite/passo-studio',...richieste] = process.argv.slice(2)
 const nomi = ['sci-fresca','tavola-fresca','sci-battuta','tavola-battuta']
@@ -11,7 +11,7 @@ const larghezza = Number(process.env.L ?? 760), n = Number(process.env.SEQUENZA 
 assert([0,4,8,16,32,64].includes(n))
 const scatti = n ? Object.fromEntries(Array.from({length:n},(_,k)=>[k*64/n,String(k).padStart(3,'0')]))
   : {2:'01-tacco',36:'02-spinta',54:'03-recupero'}
-const passi = existsSync('src/posa-piedi.js') ? 'src/posa-piedi.js' : 'prove/uscite/posa-piedi.js'
+const passi = 'src/posa-piedi.js'
 
 if (dir==='--nodo') {
   const T = await import('three')
