@@ -424,7 +424,7 @@ Testi cambiati il 26/12 perché «sembravano tutti pazzi». Chi registra trova q
 - pattuglia, carabinieri: È lì, sulla pista.
 - pattuglia, carabinieri: Non si vede più.
 - pattuglia, carabinieri: Contatto perso.
-- pattuglia, carabinieri: Guardate nel bosco.
+- pattuglia, carabinieri: Cercate nel bosco.
 - pattuglia, carabinieri: Basta, si fermi.
 - pattuglia, carabinieri: Vai tu, io non ce la faccio.
 - pattuglia, carabinieri: Serve un’altra pattuglia.

@@ -111,7 +111,7 @@ export class Carabinieri {
       if (e.tipo === 'stelle') { this.stelle = e.stelle; vivo.manda('ricercato', { stelle: e.stelle }); if (e.su) this.suoni.radio(); this.az.riquadro.stelle(e.stelle, e.su) }
       else if (e.tipo === 'alt') { this.suoni.fischietto(); this.parla(e.u, uno(['Alt! Carabinieri!', 'Carabinieri. Si fermi.', 'Alt! Si fermi!'])) }
       else if (e.tipo === 'avviso') { this.suoni.fischietto(); this.parla(e.u, 'Si fermi o sparo!') }
-      else if (e.tipo === 'ritrovato') { this.suoni.fischietto(); this.parla(C.vicina(d), 'È lì, sulla pista.') } else if (e.tipo === 'perso') { this.parla(C.vicina(d), uno(['Non si vede più.', 'Contatto perso.', 'Guardate nel bosco.'])); this.suoni.radio() }
+      else if (e.tipo === 'ritrovato') { this.suoni.fischietto(); this.parla(C.vicina(d), 'È lì, sulla pista.') } else if (e.tipo === 'perso') { this.parla(C.vicina(d), uno(['Non si vede più.', 'Contatto perso.', 'Cercate nel bosco.'])); this.suoni.radio() }
       else if (e.tipo === 'scatto') { if (Math.random() < 0.4) this.parla(e.u, uno(['Si fermi!', 'Basta, si fermi.']), 1.4) } else if (e.tipo === 'stanco') this.parla(e.u, uno(['Vai tu, io non ce la faccio.', 'Serve un’altra pattuglia.']))
       else if (e.tipo === 'cambiato') A.avviso('Tuta nuova: non ti riconoscono', 'bene', 2200)
       else if (e.tipo === 'scappato') { A.avviso('Seminati!', 'bene', 2200); this.suoni.radio() }
