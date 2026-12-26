@@ -44,6 +44,16 @@
 - `vivo`: evento `piedi` `{ giu, x, z }` quando si scende (vero) o si torna sugli sci (falso); reato `furto` (gravità 1 dalla rastrelliera, 2 se è uno spintone) e `rissa`.
 - Gli attrezzi lasciati hanno la loro fisica (`src/sci-fisica.js`): sci, tavola e bastoncini scorrono per il lungo, tengono di traverso, si pestano, si calciano, volano con le granate (evento `botto`). I due sci si possono dividere: ognuno prende la sua bandierina e si va a riprenderli uno per volta. `S.R.extra.inGiro.lasciati.vivi()` è la lista dei pezzi, `pezzo.colpo(vx, vz, x, z, su)` li sposta: chi fa mezzi e gatti può investirli così.
 
+## Botte a piedi: colpi, corpi, sangue (levette, 26/12 sera)
+- **I colpi** (`src/colpi.js`, `src/pugni.js`): jab, diretto, gancio, colpo al corpo, spinta, e il calcio a chi è a terra. Peso dal piede dietro, un passo per arrivare a tiro, pugno chiuso con le nocche dritte che si ferma sulla pelle. Se chi è a terra è due passi più in là ci si avvicina e poi si calcia; chi ti affronta da vicino si aggancia da solo.
+- **Le braccia**: in caduta e nei pugni il gomito non si chiude oltre i 120 gradi (`sciatore.js`) e sta dalla parte chiesta anche quando la spalla vera si sposta (`J.poli` in `atleta.js`). Prima la manica si accartocciava.
+- **Chi le prende** (`src/reazione.js`, `src/corpo-attivo.js`, `src/lotta.js`): si muove prima la parte colpita, poi passi di recupero, mani sul punto che fa male, poi si riprende, affronta, si scusa, scappa o cede. Cinque modi di cadere, coi muscoli che tengono finché possono. Vale anche per chi gioca, quando le prende.
+- **Continuando si uccide** (`src/pestaggio.js`): solo chi è già a terra, mai in piedi. Sangue a gocce, sul viso e sulla neve, senza esagerare; si spegne con la stessa scelta del resto. I carabinieri non muoiono a pugni.
+- **Mascherina e casco volano** (`src/testa-nuda.js`) e restano sulla neve; sotto ci sono testa e capelli. Anche i tuoi: si riprendono passandoci sopra.
+- **Righe toccate in casa d'altri**: `urti.js` (`perde`: partono tutti e due gli sci, uno solo restava appeso allo scarpone), `corpo-vero.js` (nasconde tutti e due), `percorsi-segreti.js` (a piedi non si viene più riportati sul sentiero dopo 4,5 secondi fermi).
+- Bambini, allievi e maestri mai: passa tutto da `protetto`. Prova: `pugni.mjs`.
+- Resta debole: non è stato provato su un telefono vero; con la qualità leggera si azzuffano al massimo in due alla volta, gli altri usano la caduta semplice; chi sta in tavola e chi è nei rifugi reagisce con le stesse mosse, guardato meno da vicino.
+
 ## Gobbe, controllo e posti d'attesa (sessione principale, 26/12 sera)
 - **Le piste si rovinano con le ore**: alle 9 velluto, a mezzogiorno onde, dalle 14 campi di gobbe sui tratti ripidi. Stessa formula per terreno, luce e fisica (`gobbe.js`), quindi gli sci stanno sempre sulla neve che si vede.
 - **Passarci sopra**: il fianco che sale frena (meno con le gambe piegate e in curva), dalla cima si stacca, spingendo in cima si salta più alto, gli sci limano la cima e la neve finisce nella conca. Dritti a 60 all'ora si cade in circa sei secondi; curvando si resta in piedi.
