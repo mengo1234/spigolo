@@ -22162,6 +22162,2435 @@
     42.40871,
     2.83817
    ]
+  ],
+  "No, no. Hai ragione, scendo con la cabinovia.": [
+   [
+    "neve26-incontri-2",
+    0.0,
+    3.29471
+   ]
+  ],
+  "Servus. Schöner Tag heute, oder?": [
+   [
+    "neve26-incontri-2",
+    3.39471,
+    2.17925
+   ]
+  ],
+  "Ja. Heute ist wenig los. Schönen Tag noch.": [
+   [
+    "neve26-incontri-2",
+    5.67396,
+    3.15425
+   ]
+  ],
+  "Sì, certo. Dicevo che è una bella giornata.": [
+   [
+    "neve26-incontri-2",
+    8.92821,
+    3.11242
+   ]
+  ],
+  "La mattina presto è ancora meglio, non c’è nessuno.": [
+   [
+    "neve26-incontri-2",
+    12.14062,
+    3.14358
+   ]
+  ],
+  "Ti ho visto scendere. Facciamo a chi arriva prima in fondo?": [
+   [
+    "neve26-incontri-2",
+    15.38421,
+    3.65837
+   ]
+  ],
+  "Vai forte. Ti va una gara fino in fondo?": [
+   [
+    "neve26-incontri-2",
+    19.14258,
+    2.91025
+   ]
+  ],
+  "Va bene, sarà per la prossima.": [
+   [
+    "neve26-incontri-2",
+    22.15283,
+    2.08125
+   ]
+  ],
+  "I carabinieri cercano qualcuno vestito come te.": [
+   [
+    "neve26-incontri-2",
+    24.33408,
+    3.07971
+   ]
+  ],
+  "Io non voglio problemi. Vai via, però.": [
+   [
+    "neve26-incontri-2",
+    27.51379,
+    2.76333
+   ]
+  ],
+  "Sarà. Sono appena passati di qui.": [
+   [
+    "neve26-incontri-2",
+    30.37712,
+    2.46937
+   ]
+  ],
+  "Ciao, ci rivediamo. Grazie ancora per prima.": [
+   [
+    "neve26-incontri-2",
+    32.9465,
+    3.36333
+   ]
+  ],
+  "Ehi, ti riconosco. Mi hai dato una mano.": [
+   [
+    "neve26-incontri-2",
+    36.40983,
+    2.96738
+   ]
+  ],
+  "Ho una barretta in più, tienila tu.": [
+   [
+    "neve26-incontri-2",
+    39.47721,
+    2.31025
+   ]
+  ],
+  "Ancora tu. Stavolta chiamo i carabinieri.": [
+   [
+    "neve26-incontri-2",
+    41.88746,
+    2.95671
+   ]
+  ],
+  "Mi hai lasciato a terra e te ne sei andato.": [
+   [
+    "neve26-incontri-2",
+    44.94417,
+    2.89079
+   ]
+  ],
+  "Di nuovo tu. È la seconda volta.": [
+   [
+    "neve26-incontri-3",
+    0.0,
+    2.63771
+   ]
+  ],
+  "Mi sei venuto addosso, prima. Neanche una parola.": [
+   [
+    "neve26-incontri-3",
+    2.73771,
+    3.45446
+   ]
+  ],
+  "Ci siamo già visti. E non è andata bene.": [
+   [
+    "neve26-incontri-3",
+    6.29217,
+    2.81321
+   ]
+  ],
+  "Adesso basta. Vieni qui.": [
+   [
+    "neve26-incontri-3",
+    9.20538,
+    2.01917
+   ]
+  ],
+  "Così impari. Ciao.": [
+   [
+    "neve26-incontri-3",
+    11.32454,
+    1.65567
+   ]
+  ],
+  "Ok, basta. Ma questa me la ricordo.": [
+   [
+    "neve26-incontri-3",
+    13.08021,
+    3.04042
+   ]
+  ],
+  "…Hai ragione, stiamo esagerando.": [
+   [
+    "neve26-incontri-3",
+    16.22062,
+    2.64417
+   ]
+  ],
+  "Raccolgo i bastoni e vado.": [
+   [
+    "neve26-incontri-3",
+    18.96479,
+    1.65413
+   ]
+  ],
+  "Va be’. Non è morto nessuno.": [
+   [
+    "neve26-incontri-3",
+    20.71892,
+    2.21929
+   ]
+  ],
+  "Sono Toni, insegno qui. Se passi dalla Saxner, ti faccio vedere una cosa.": [
+   [
+    "neve26-palco-0",
+    0.0,
+    4.38371
+   ]
+  ],
+  "Grazie. Da solo non ne uscivo più.": [
+   [
+    "neve26-stranezze-0",
+    0.0,
+    2.422
+   ]
+  ],
+  "p0/No, no. Hai ragione, scendo con la cabinovia.": [
+   [
+    "incontri-luca-neve26-2",
+    0.0,
+    2.68192
+   ]
+  ],
+  "p0/Servus. Schöner Tag heute, oder?": [
+   [
+    "incontri-luca-neve26-2",
+    2.78192,
+    1.87554
+   ]
+  ],
+  "p0/Ja. Heute ist wenig los. Schönen Tag noch.": [
+   [
+    "incontri-luca-neve26-2",
+    4.75746,
+    2.40625
+   ]
+  ],
+  "p0/Sì, certo. Dicevo che è una bella giornata.": [
+   [
+    "incontri-luca-neve26-2",
+    7.26371,
+    2.46746
+   ]
+  ],
+  "p0/La mattina presto è ancora meglio, non c’è nessuno.": [
+   [
+    "incontri-luca-neve26-2",
+    9.83117,
+    2.87317
+   ]
+  ],
+  "p0/Ti ho visto scendere. Facciamo a chi arriva prima in fondo?": [
+   [
+    "incontri-luca-neve26-2",
+    12.80433,
+    3.2095
+   ]
+  ],
+  "p0/Vai forte. Ti va una gara fino in fondo?": [
+   [
+    "incontri-luca-neve26-2",
+    16.11383,
+    2.08446
+   ]
+  ],
+  "p0/Va bene, sarà per la prossima.": [
+   [
+    "incontri-luca-neve26-2",
+    18.29829,
+    1.62079
+   ]
+  ],
+  "p0/I carabinieri cercano qualcuno vestito come te.": [
+   [
+    "incontri-luca-neve26-2",
+    20.01908,
+    2.68171
+   ]
+  ],
+  "p0/Io non voglio problemi. Vai via, però.": [
+   [
+    "incontri-luca-neve26-2",
+    22.80079,
+    2.09388
+   ]
+  ],
+  "p0/Sarà. Sono appena passati di qui.": [
+   [
+    "incontri-luca-neve26-2",
+    24.99467,
+    2.251
+   ]
+  ],
+  "p0/Ciao, ci rivediamo. Grazie ancora per prima.": [
+   [
+    "incontri-luca-neve26-2",
+    27.34567,
+    3.06025
+   ]
+  ],
+  "p0/Ehi, ti riconosco. Mi hai dato una mano.": [
+   [
+    "incontri-luca-neve26-2",
+    30.50592,
+    2.07979
+   ]
+  ],
+  "p0/Ho una barretta in più, tienila tu.": [
+   [
+    "incontri-luca-neve26-2",
+    32.68571,
+    1.91967
+   ]
+  ],
+  "p0/Ancora tu. Stavolta chiamo i carabinieri.": [
+   [
+    "incontri-luca-neve26-2",
+    34.70537,
+    2.51354
+   ]
+  ],
+  "p0/Mi hai lasciato a terra e te ne sei andato.": [
+   [
+    "incontri-luca-neve26-2",
+    37.31892,
+    2.59888
+   ]
+  ],
+  "p1/No, no. Hai ragione, scendo con la cabinovia.": [
+   [
+    "incontri-marta-neve26-2",
+    0.0,
+    2.82879
+   ]
+  ],
+  "p1/Servus. Schöner Tag heute, oder?": [
+   [
+    "incontri-marta-neve26-2",
+    2.92879,
+    1.95492
+   ]
+  ],
+  "p1/Ja. Heute ist wenig los. Schönen Tag noch.": [
+   [
+    "incontri-marta-neve26-2",
+    4.98371,
+    2.76833
+   ]
+  ],
+  "p1/Sì, certo. Dicevo che è una bella giornata.": [
+   [
+    "incontri-marta-neve26-2",
+    7.85204,
+    2.57737
+   ]
+  ],
+  "p1/La mattina presto è ancora meglio, non c’è nessuno.": [
+   [
+    "incontri-marta-neve26-2",
+    10.52942,
+    2.87996
+   ]
+  ],
+  "p1/Ti ho visto scendere. Facciamo a chi arriva prima in fondo?": [
+   [
+    "incontri-marta-neve26-2",
+    13.50938,
+    3.34729
+   ]
+  ],
+  "p1/Vai forte. Ti va una gara fino in fondo?": [
+   [
+    "incontri-marta-neve26-2",
+    16.95667,
+    2.51925
+   ]
+  ],
+  "p1/Va bene, sarà per la prossima.": [
+   [
+    "incontri-marta-neve26-2",
+    19.57592,
+    1.72154
+   ]
+  ],
+  "p1/I carabinieri cercano qualcuno vestito come te.": [
+   [
+    "incontri-marta-neve26-2",
+    21.39746,
+    2.77188
+   ]
+  ],
+  "p1/Io non voglio problemi. Vai via, però.": [
+   [
+    "incontri-marta-neve26-2",
+    24.26933,
+    2.23429
+   ]
+  ],
+  "p1/Sarà. Sono appena passati di qui.": [
+   [
+    "incontri-marta-neve26-2",
+    26.60363,
+    2.32792
+   ]
+  ],
+  "p1/Ciao, ci rivediamo. Grazie ancora per prima.": [
+   [
+    "incontri-marta-neve26-2",
+    29.03154,
+    3.31354
+   ]
+  ],
+  "p1/Ehi, ti riconosco. Mi hai dato una mano.": [
+   [
+    "incontri-marta-neve26-2",
+    32.44508,
+    2.43875
+   ]
+  ],
+  "p1/Ho una barretta in più, tienila tu.": [
+   [
+    "incontri-marta-neve26-2",
+    34.98383,
+    2.07925
+   ]
+  ],
+  "p1/Ancora tu. Stavolta chiamo i carabinieri.": [
+   [
+    "incontri-marta-neve26-2",
+    37.16308,
+    2.64542
+   ]
+  ],
+  "p1/Mi hai lasciato a terra e te ne sei andato.": [
+   [
+    "incontri-marta-neve26-2",
+    39.9085,
+    2.62054
+   ]
+  ],
+  "p2/No, no. Hai ragione, scendo con la cabinovia.": [
+   [
+    "incontri-samuel-neve26-2",
+    0.0,
+    2.83154
+   ]
+  ],
+  "p2/Servus. Schöner Tag heute, oder?": [
+   [
+    "incontri-samuel-neve26-2",
+    2.93154,
+    1.81071
+   ]
+  ],
+  "p2/Ja. Heute ist wenig los. Schönen Tag noch.": [
+   [
+    "incontri-samuel-neve26-2",
+    4.84225,
+    2.64079
+   ]
+  ],
+  "p2/Sì, certo. Dicevo che è una bella giornata.": [
+   [
+    "incontri-samuel-neve26-2",
+    7.58304,
+    2.58671
+   ]
+  ],
+  "p2/La mattina presto è ancora meglio, non c’è nessuno.": [
+   [
+    "incontri-samuel-neve26-2",
+    10.26975,
+    2.915
+   ]
+  ],
+  "p2/Ti ho visto scendere. Facciamo a chi arriva prima in fondo?": [
+   [
+    "incontri-samuel-neve26-2",
+    13.28475,
+    3.38346
+   ]
+  ],
+  "p2/Vai forte. Ti va una gara fino in fondo?": [
+   [
+    "incontri-samuel-neve26-2",
+    16.76821,
+    2.38442
+   ]
+  ],
+  "p2/Va bene, sarà per la prossima.": [
+   [
+    "incontri-samuel-neve26-2",
+    19.25262,
+    1.69958
+   ]
+  ],
+  "p2/I carabinieri cercano qualcuno vestito come te.": [
+   [
+    "incontri-samuel-neve26-2",
+    21.05221,
+    2.777
+   ]
+  ],
+  "p2/Io non voglio problemi. Vai via, però.": [
+   [
+    "incontri-samuel-neve26-2",
+    23.92921,
+    2.10758
+   ]
+  ],
+  "p2/Sarà. Sono appena passati di qui.": [
+   [
+    "incontri-samuel-neve26-2",
+    26.13679,
+    2.23908
+   ]
+  ],
+  "p2/Ciao, ci rivediamo. Grazie ancora per prima.": [
+   [
+    "incontri-samuel-neve26-2",
+    28.47587,
+    3.2575
+   ]
+  ],
+  "p2/Ehi, ti riconosco. Mi hai dato una mano.": [
+   [
+    "incontri-samuel-neve26-2",
+    31.83338,
+    2.28292
+   ]
+  ],
+  "p2/Ho una barretta in più, tienila tu.": [
+   [
+    "incontri-samuel-neve26-2",
+    34.21629,
+    1.92754
+   ]
+  ],
+  "p2/Ancora tu. Stavolta chiamo i carabinieri.": [
+   [
+    "incontri-samuel-neve26-2",
+    36.24383,
+    2.61833
+   ]
+  ],
+  "p2/Mi hai lasciato a terra e te ne sei andato.": [
+   [
+    "incontri-samuel-neve26-2",
+    38.96217,
+    2.53179
+   ]
+  ],
+  "p3/No, no. Hai ragione, scendo con la cabinovia.": [
+   [
+    "incontri-otto-neve26-2",
+    0.0,
+    2.96883
+   ]
+  ],
+  "p3/Servus. Schöner Tag heute, oder?": [
+   [
+    "incontri-otto-neve26-2",
+    3.06883,
+    2.03025
+   ]
+  ],
+  "p3/Ja. Heute ist wenig los. Schönen Tag noch.": [
+   [
+    "incontri-otto-neve26-2",
+    5.19908,
+    2.98271
+   ]
+  ],
+  "p3/Sì, certo. Dicevo che è una bella giornata.": [
+   [
+    "incontri-otto-neve26-2",
+    8.28179,
+    2.57133
+   ]
+  ],
+  "p3/La mattina presto è ancora meglio, non c’è nessuno.": [
+   [
+    "incontri-otto-neve26-2",
+    10.95312,
+    3.06583
+   ]
+  ],
+  "p3/Ti ho visto scendere. Facciamo a chi arriva prima in fondo?": [
+   [
+    "incontri-otto-neve26-2",
+    14.11896,
+    3.55371
+   ]
+  ],
+  "p3/Vai forte. Ti va una gara fino in fondo?": [
+   [
+    "incontri-otto-neve26-2",
+    17.77267,
+    2.42421
+   ]
+  ],
+  "p3/Va bene, sarà per la prossima.": [
+   [
+    "incontri-otto-neve26-2",
+    20.29688,
+    1.87013
+   ]
+  ],
+  "p3/I carabinieri cercano qualcuno vestito come te.": [
+   [
+    "incontri-otto-neve26-2",
+    22.267,
+    2.82875
+   ]
+  ],
+  "p3/Io non voglio problemi. Vai via, però.": [
+   [
+    "incontri-otto-neve26-2",
+    25.19575,
+    2.46687
+   ]
+  ],
+  "p3/Sarà. Sono appena passati di qui.": [
+   [
+    "incontri-otto-neve26-2",
+    27.76262,
+    2.48546
+   ]
+  ],
+  "p3/Ciao, ci rivediamo. Grazie ancora per prima.": [
+   [
+    "incontri-otto-neve26-2",
+    30.34808,
+    3.34783
+   ]
+  ],
+  "p3/Ehi, ti riconosco. Mi hai dato una mano.": [
+   [
+    "incontri-otto-neve26-2",
+    33.79592,
+    2.48062
+   ]
+  ],
+  "p3/Ho una barretta in più, tienila tu.": [
+   [
+    "incontri-otto-neve26-2",
+    36.37654,
+    2.05287
+   ]
+  ],
+  "p3/Ancora tu. Stavolta chiamo i carabinieri.": [
+   [
+    "incontri-otto-neve26-2",
+    38.52942,
+    2.76883
+   ]
+  ],
+  "p3/Mi hai lasciato a terra e te ne sei andato.": [
+   [
+    "incontri-otto-neve26-2",
+    41.39825,
+    2.81683
+   ]
+  ],
+  "festa/Prost!": [
+   [
+    "neve26-comparse-0",
+    0.0,
+    0.51583
+   ]
+  ],
+  "festa/Servus!": [
+   [
+    "neve26-comparse-0",
+    0.61583,
+    0.71475
+   ]
+  ],
+  "festa/Sparano!": [
+   [
+    "neve26-comparse-0",
+    1.43058,
+    0.69971
+   ]
+  ],
+  "festa/Via, via!": [
+   [
+    "neve26-comparse-0",
+    2.23029,
+    0.74758
+   ]
+  ],
+  "agente/Come sta? Ha battuto la testa?": [
+   [
+    "neve26-comparse-0",
+    3.07788,
+    1.91037
+   ]
+  ],
+  "agente/Stia giù un momento. Dove le fa male?": [
+   [
+    "neve26-comparse-0",
+    5.08825,
+    2.27246
+   ]
+  ],
+  "scuola/Ho la neve nel collo.": [
+   [
+    "neve26-comparse-0",
+    7.46071,
+    0.81267
+   ]
+  ],
+  "pista-M/Ho preso una lamina.": [
+   [
+    "neve26-comparse-0",
+    8.37337,
+    1.22004
+   ]
+  ],
+  "pista-F/Ho preso una lamina.": [
+   [
+    "neve26-comparse-0",
+    9.69342,
+    1.41125
+   ]
+  ],
+  "pista-M/Mi si è incastrato lo spigolo.": [
+   [
+    "neve26-comparse-0",
+    11.20467,
+    1.60271
+   ]
+  ],
+  "pista-F/Mi si è incastrato lo spigolo.": [
+   [
+    "neve26-comparse-0",
+    12.90738,
+    1.90508
+   ]
+  ],
+  "pista-M/Lo sci è andato per conto suo.": [
+   [
+    "neve26-comparse-0",
+    14.91246,
+    1.522
+   ]
+  ],
+  "pista-F/Lo sci è andato per conto suo.": [
+   [
+    "neve26-comparse-0",
+    16.53446,
+    1.94229
+   ]
+  ],
+  "pista-M/Verkantet. Alles gut.": [
+   [
+    "neve26-comparse-0",
+    18.57675,
+    1.39417
+   ]
+  ],
+  "pista-F/Verkantet. Alles gut.": [
+   [
+    "neve26-comparse-0",
+    20.07092,
+    1.73379
+   ]
+  ],
+  "pista-M/Qui è ghiaccio vivo.": [
+   [
+    "neve26-comparse-0",
+    21.90471,
+    0.95758
+   ]
+  ],
+  "pista-F/Qui è ghiaccio vivo.": [
+   [
+    "neve26-comparse-1",
+    0.0,
+    1.09054
+   ]
+  ],
+  "pista-M/Occhio, sotto la neve è duro.": [
+   [
+    "neve26-comparse-1",
+    1.19054,
+    1.47354
+   ]
+  ],
+  "pista-F/Occhio, sotto la neve è duro.": [
+   [
+    "neve26-comparse-1",
+    2.76408,
+    1.71542
+   ]
+  ],
+  "pista-M/Scivola tutto, qui.": [
+   [
+    "neve26-comparse-1",
+    4.5795,
+    0.99575
+   ]
+  ],
+  "pista-F/Scivola tutto, qui.": [
+   [
+    "neve26-comparse-1",
+    5.67525,
+    1.30925
+   ]
+  ],
+  "pista-M/Eisplatte. Vorsicht.": [
+   [
+    "neve26-comparse-1",
+    7.0845,
+    1.41312
+   ]
+  ],
+  "pista-F/Eisplatte. Vorsicht.": [
+   [
+    "neve26-comparse-1",
+    8.59763,
+    1.31688
+   ]
+  ],
+  "pista-M/Lastra di ghiaccio. Non l’ho vista.": [
+   [
+    "neve26-comparse-1",
+    10.0145,
+    2.35188
+   ]
+  ],
+  "pista-F/Lastra di ghiaccio. Non l’ho vista.": [
+   [
+    "neve26-comparse-1",
+    12.46637,
+    2.65846
+   ]
+  ],
+  "scuola/Si scivola.": [
+   [
+    "neve26-comparse-1",
+    15.22483,
+    0.54692
+   ]
+  ],
+  "pista-M/Ero seduto. Colpa mia.": [
+   [
+    "neve26-comparse-1",
+    15.87175,
+    1.47196
+   ]
+  ],
+  "pista-F/Ero seduto. Colpa mia.": [
+   [
+    "neve26-comparse-1",
+    17.44371,
+    1.91158
+   ]
+  ],
+  "pista-M/Andavo troppo forte.": [
+   [
+    "neve26-comparse-1",
+    19.45529,
+    1.12517
+   ]
+  ],
+  "pista-F/Andavo troppo forte.": [
+   [
+    "neve26-comparse-1",
+    20.68046,
+    1.3525
+   ]
+  ],
+  "pista-M/Non riuscivo più a frenare.": [
+   [
+    "neve26-comparse-1",
+    22.13296,
+    1.33625
+   ]
+  ],
+  "pista-F/Non riuscivo più a frenare.": [
+   [
+    "neve26-comparse-1",
+    23.56921,
+    1.72908
+   ]
+  ],
+  "p4/No, no. Hai ragione, scendo con la cabinovia.": [
+   [
+    "incontri-nives-neve26-2",
+    0.0,
+    2.91275
+   ]
+  ],
+  "p4/Servus. Schöner Tag heute, oder?": [
+   [
+    "incontri-nives-neve26-2",
+    3.01275,
+    2.04021
+   ]
+  ],
+  "p4/Ja. Heute ist wenig los. Schönen Tag noch.": [
+   [
+    "incontri-nives-neve26-2",
+    5.15296,
+    2.5925
+   ]
+  ],
+  "p4/Sì, certo. Dicevo che è una bella giornata.": [
+   [
+    "incontri-nives-neve26-2",
+    7.84546,
+    2.49242
+   ]
+  ],
+  "p4/La mattina presto è ancora meglio, non c’è nessuno.": [
+   [
+    "incontri-nives-neve26-2",
+    10.43788,
+    2.98421
+   ]
+  ],
+  "p4/Ti ho visto scendere. Facciamo a chi arriva prima in fondo?": [
+   [
+    "incontri-nives-neve26-2",
+    13.52208,
+    3.40579
+   ]
+  ],
+  "p4/Vai forte. Ti va una gara fino in fondo?": [
+   [
+    "incontri-nives-neve26-2",
+    17.02788,
+    2.32012
+   ]
+  ],
+  "p4/Va bene, sarà per la prossima.": [
+   [
+    "incontri-nives-neve26-2",
+    19.448,
+    1.74562
+   ]
+  ],
+  "p4/I carabinieri cercano qualcuno vestito come te.": [
+   [
+    "incontri-nives-neve26-2",
+    21.29362,
+    2.78717
+   ]
+  ],
+  "p4/Io non voglio problemi. Vai via, però.": [
+   [
+    "incontri-nives-neve26-2",
+    24.18079,
+    2.03729
+   ]
+  ],
+  "p4/Sarà. Sono appena passati di qui.": [
+   [
+    "incontri-nives-neve26-2",
+    26.31808,
+    2.35517
+   ]
+  ],
+  "p4/Ciao, ci rivediamo. Grazie ancora per prima.": [
+   [
+    "incontri-nives-neve26-2",
+    28.77325,
+    3.22196
+   ]
+  ],
+  "p4/Ehi, ti riconosco. Mi hai dato una mano.": [
+   [
+    "incontri-nives-neve26-2",
+    32.09521,
+    2.53379
+   ]
+  ],
+  "p4/Ho una barretta in più, tienila tu.": [
+   [
+    "incontri-nives-neve26-2",
+    34.729,
+    2.07437
+   ]
+  ],
+  "p4/Ancora tu. Stavolta chiamo i carabinieri.": [
+   [
+    "incontri-nives-neve26-2",
+    36.90337,
+    2.48838
+   ]
+  ],
+  "p4/Mi hai lasciato a terra e te ne sei andato.": [
+   [
+    "incontri-nives-neve26-2",
+    39.49175,
+    2.78333
+   ]
+  ],
+  "p5/No, no. Hai ragione, scendo con la cabinovia.": [
+   [
+    "incontri-jonas-neve26-2",
+    0.0,
+    2.58217
+   ]
+  ],
+  "p5/Servus. Schöner Tag heute, oder?": [
+   [
+    "incontri-jonas-neve26-2",
+    2.68217,
+    1.68925
+   ]
+  ],
+  "p5/Ja. Heute ist wenig los. Schönen Tag noch.": [
+   [
+    "incontri-jonas-neve26-2",
+    4.47142,
+    2.32021
+   ]
+  ],
+  "p5/Sì, certo. Dicevo che è una bella giornata.": [
+   [
+    "incontri-jonas-neve26-2",
+    6.89163,
+    2.25317
+   ]
+  ],
+  "p5/La mattina presto è ancora meglio, non c’è nessuno.": [
+   [
+    "incontri-jonas-neve26-2",
+    9.24479,
+    2.46708
+   ]
+  ],
+  "p5/Ti ho visto scendere. Facciamo a chi arriva prima in fondo?": [
+   [
+    "incontri-jonas-neve26-2",
+    11.81188,
+    2.98071
+   ]
+  ],
+  "p5/Vai forte. Ti va una gara fino in fondo?": [
+   [
+    "incontri-jonas-neve26-2",
+    14.89258,
+    1.97883
+   ]
+  ],
+  "p5/Va bene, sarà per la prossima.": [
+   [
+    "incontri-jonas-neve26-2",
+    16.97142,
+    1.50438
+   ]
+  ],
+  "p5/I carabinieri cercano qualcuno vestito come te.": [
+   [
+    "incontri-jonas-neve26-2",
+    18.57579,
+    2.34217
+   ]
+  ],
+  "p5/Io non voglio problemi. Vai via, però.": [
+   [
+    "incontri-jonas-neve26-2",
+    21.01796,
+    1.79412
+   ]
+  ],
+  "p5/Sarà. Sono appena passati di qui.": [
+   [
+    "incontri-jonas-neve26-2",
+    22.91208,
+    1.97825
+   ]
+  ],
+  "p5/Ciao, ci rivediamo. Grazie ancora per prima.": [
+   [
+    "incontri-jonas-neve26-2",
+    24.99033,
+    2.92783
+   ]
+  ],
+  "p5/Ehi, ti riconosco. Mi hai dato una mano.": [
+   [
+    "incontri-jonas-neve26-2",
+    28.01817,
+    2.131
+   ]
+  ],
+  "p5/Ho una barretta in più, tienila tu.": [
+   [
+    "incontri-jonas-neve26-2",
+    30.24917,
+    1.90346
+   ]
+  ],
+  "p5/Ancora tu. Stavolta chiamo i carabinieri.": [
+   [
+    "incontri-jonas-neve26-2",
+    32.25263,
+    2.39725
+   ]
+  ],
+  "p5/Mi hai lasciato a terra e te ne sei andato.": [
+   [
+    "incontri-jonas-neve26-2",
+    34.74988,
+    2.44437
+   ]
+  ],
+  "pista-F/Bene. Riparti piano.": [
+   [
+    "neve26-frasi-10",
+    0.0,
+    1.75825
+   ]
+  ],
+  "pista-M/Meno male. Buona discesa.": [
+   [
+    "neve26-frasi-10",
+    1.85825,
+    1.59458
+   ]
+  ],
+  "pista-F/Meno male. Buona discesa.": [
+   [
+    "neve26-frasi-10",
+    3.55283,
+    1.92637
+   ]
+  ],
+  "pista-M/Prendi fiato, prima.": [
+   [
+    "neve26-frasi-10",
+    5.57921,
+    1.11096
+   ]
+  ],
+  "pista-F/Prendi fiato, prima.": [
+   [
+    "neve26-frasi-10",
+    6.79017,
+    1.37646
+   ]
+  ],
+  "pista-M/Ecco. Adesso due curve larghe, senza fretta.": [
+   [
+    "neve26-frasi-10",
+    8.26662,
+    2.90317
+   ]
+  ],
+  "pista-F/Ecco. Adesso due curve larghe, senza fretta.": [
+   [
+    "neve26-frasi-10",
+    11.26979,
+    3.35608
+   ]
+  ],
+  "pista-M/Dai, la prossima va meglio.": [
+   [
+    "neve26-frasi-10",
+    14.72588,
+    1.542
+   ]
+  ],
+  "pista-F/Dai, la prossima va meglio.": [
+   [
+    "neve26-frasi-10",
+    16.36788,
+    1.97567
+   ]
+  ],
+  "pista-M/Super. Schönen Tag noch.": [
+   [
+    "neve26-frasi-10",
+    18.44354,
+    1.56783
+   ]
+  ],
+  "pista-F/Super. Schönen Tag noch.": [
+   [
+    "neve26-frasi-10",
+    20.11137,
+    1.98304
+   ]
+  ],
+  "pista-M/Ah, sei tu. Un po’ più piano, adesso?": [
+   [
+    "neve26-frasi-10",
+    22.19442,
+    1.88625
+   ]
+  ],
+  "pista-F/Ah, sei tu. Un po’ più piano, adesso?": [
+   [
+    "neve26-frasi-10",
+    24.18067,
+    2.66662
+   ]
+  ],
+  "pista-M/La giacca me la ricordo. Occhio.": [
+   [
+    "neve26-frasi-10",
+    26.94729,
+    2.38058
+   ]
+  ],
+  "pista-F/La giacca me la ricordo. Occhio.": [
+   [
+    "neve26-frasi-10",
+    29.42788,
+    2.54383
+   ]
+  ],
+  "pista-M/Guarda chi c’è. Hai imparato a frenare?": [
+   [
+    "neve26-frasi-10",
+    32.07171,
+    2.18942
+   ]
+  ],
+  "pista-F/Guarda chi c’è. Hai imparato a frenare?": [
+   [
+    "neve26-frasi-11",
+    0.0,
+    2.91767
+   ]
+  ],
+  "pista-M/Ti tengo d’occhio, eh.": [
+   [
+    "neve26-frasi-11",
+    3.01767,
+    1.11213
+   ]
+  ],
+  "pista-F/Ti tengo d’occhio, eh.": [
+   [
+    "neve26-frasi-11",
+    4.22979,
+    1.27446
+   ]
+  ],
+  "pista-M/State vicini a me. Arriva quello di prima.": [
+   [
+    "neve26-frasi-11",
+    5.60425,
+    2.10679
+   ]
+  ],
+  "pista-F/State vicini a me. Arriva quello di prima.": [
+   [
+    "neve26-frasi-11",
+    7.81104,
+    2.82992
+   ]
+  ],
+  "pista-M/Ah. Du schon wieder.": [
+   [
+    "neve26-frasi-11",
+    10.74096,
+    1.12483
+   ]
+  ],
+  "pista-F/Ah. Du schon wieder.": [
+   [
+    "neve26-frasi-11",
+    11.96579,
+    1.21046
+   ]
+  ],
+  "istruttore/Fate passare. Quello va forte.": [
+   [
+    "neve26-frasi-11",
+    13.27625,
+    2.01917
+   ]
+  ],
+  "pista-M/Stammi lontano, hai capito?": [
+   [
+    "neve26-frasi-11",
+    15.39542,
+    1.28612
+   ]
+  ],
+  "pista-F/Stammi lontano, hai capito?": [
+   [
+    "neve26-frasi-11",
+    16.78154,
+    1.78921
+   ]
+  ],
+  "pista-M/Con te ho già dato.": [
+   [
+    "neve26-frasi-11",
+    18.67075,
+    0.95825
+   ]
+  ],
+  "pista-F/Con te ho già dato.": [
+   [
+    "neve26-frasi-11",
+    19.729,
+    1.36854
+   ]
+  ],
+  "pista-M/Tu passa di là, per favore.": [
+   [
+    "neve26-frasi-11",
+    21.19754,
+    1.43133
+   ]
+  ],
+  "pista-F/Tu passa di là, per favore.": [
+   [
+    "neve26-frasi-11",
+    22.72887,
+    1.61738
+   ]
+  ],
+  "pista-M/Prova ad avvicinarti ancora.": [
+   [
+    "neve26-frasi-11",
+    24.44625,
+    1.86042
+   ]
+  ],
+  "pista-F/Prova ad avvicinarti ancora.": [
+   [
+    "neve26-frasi-11",
+    26.40667,
+    2.07329
+   ]
+  ],
+  "pista-M/Tu, alla larga da me.": [
+   [
+    "neve26-frasi-12",
+    0.0,
+    1.12867
+   ]
+  ],
+  "pista-F/Tu, alla larga da me.": [
+   [
+    "neve26-frasi-12",
+    1.22867,
+    1.38221
+   ]
+  ],
+  "pista-M/Stai lontano dai bambini.": [
+   [
+    "neve26-frasi-12",
+    2.71088,
+    1.45983
+   ]
+  ],
+  "pista-F/Stai lontano dai bambini.": [
+   [
+    "neve26-frasi-12",
+    4.27071,
+    1.81958
+   ]
+  ],
+  "pista-M/Bleib weg von mir.": [
+   [
+    "neve26-frasi-12",
+    6.19029,
+    0.78912
+   ]
+  ],
+  "pista-F/Bleib weg von mir.": [
+   [
+    "neve26-frasi-12",
+    7.07942,
+    1.1425
+   ]
+  ],
+  "istruttore/Tieniti lontano dalla classe.": [
+   [
+    "neve26-frasi-12",
+    8.32192,
+    1.605
+   ]
+  ],
+  "pista-M/I carabinieri li ho già chiamati.": [
+   [
+    "neve26-frasi-12",
+    10.02692,
+    1.7595
+   ]
+  ],
+  "pista-F/I carabinieri li ho già chiamati.": [
+   [
+    "neve26-frasi-12",
+    11.88642,
+    2.10012
+   ]
+  ],
+  "pista-M/Vai via. Ti stanno già cercando.": [
+   [
+    "neve26-frasi-12",
+    14.08654,
+    2.11937
+   ]
+  ],
+  "pista-F/Vai via. Ti stanno già cercando.": [
+   [
+    "neve26-frasi-12",
+    16.30592,
+    2.38825
+   ]
+  ],
+  "pista-M/Die Polizei kommt schon.": [
+   [
+    "neve26-frasi-12",
+    18.79417,
+    1.26029
+   ]
+  ],
+  "pista-F/Die Polizei kommt schon.": [
+   [
+    "neve26-frasi-12",
+    20.15446,
+    1.30438
+   ]
+  ],
+  "pista-M/Tutto bene?": [
+   [
+    "neve26-frasi-12",
+    21.55883,
+    0.59708
+   ]
+  ],
+  "pista-F/Tutto bene?": [
+   [
+    "neve26-frasi-12",
+    22.25592,
+    0.90733
+   ]
+  ],
+  "pista-M/Serve una mano?": [
+   [
+    "neve26-frasi-12",
+    23.26325,
+    0.94267
+   ]
+  ],
+  "pista-F/Serve una mano?": [
+   [
+    "neve26-frasi-13",
+    0.0,
+    1.12754
+   ]
+  ],
+  "pista-M/Alles gut?": [
+   [
+    "neve26-frasi-13",
+    1.22754,
+    0.633
+   ]
+  ],
+  "pista-F/Alles gut?": [
+   [
+    "neve26-frasi-13",
+    1.96054,
+    0.66129
+   ]
+  ],
+  "pista-M/Resta giù un attimo. Come va?": [
+   [
+    "neve26-frasi-13",
+    2.72183,
+    1.76592
+   ]
+  ],
+  "pista-F/Resta giù un attimo. Come va?": [
+   [
+    "neve26-frasi-13",
+    4.58775,
+    2.15187
+   ]
+  ],
+  "pista-M/Sì, sì. Dammi un minuto.": [
+   [
+    "neve26-frasi-13",
+    6.83962,
+    1.37208
+   ]
+  ],
+  "pista-F/Sì, sì. Dammi un minuto.": [
+   [
+    "neve26-frasi-13",
+    8.31171,
+    1.744
+   ]
+  ],
+  "pista-M/Tutto intero, grazie.": [
+   [
+    "neve26-frasi-13",
+    10.15571,
+    1.12679
+   ]
+  ],
+  "pista-F/Tutto intero, grazie.": [
+   [
+    "neve26-frasi-13",
+    11.3825,
+    1.60596
+   ]
+  ],
+  "pista-M/Ho solo preso una punta.": [
+   [
+    "neve26-frasi-13",
+    13.08846,
+    1.28679
+   ]
+  ],
+  "pista-F/Ho solo preso una punta.": [
+   [
+    "neve26-frasi-13",
+    14.47525,
+    1.70233
+   ]
+  ],
+  "pista-M/Sì. Più che altro la figuraccia.": [
+   [
+    "neve26-frasi-13",
+    16.27758,
+    2.18054
+   ]
+  ],
+  "pista-F/Sì. Più che altro la figuraccia.": [
+   [
+    "neve26-frasi-13",
+    18.55813,
+    2.34238
+   ]
+  ],
+  "pista-M/Ja, ja. Alles gut.": [
+   [
+    "neve26-frasi-13",
+    21.0005,
+    1.099
+   ]
+  ],
+  "pista-F/Ja, ja. Alles gut.": [
+   [
+    "neve26-frasi-13",
+    22.1995,
+    1.26292
+   ]
+  ],
+  "scuola/Sì. Ho la neve nei guanti.": [
+   [
+    "neve26-frasi-13",
+    23.56242,
+    1.377
+   ]
+  ],
+  "pista-M/Credo di sì. Come mi rialzo?": [
+   [
+    "neve26-frasi-14",
+    0.0,
+    1.577
+   ]
+  ],
+  "pista-F/Credo di sì. Come mi rialzo?": [
+   [
+    "neve26-frasi-14",
+    1.677,
+    2.17362
+   ]
+  ],
+  "pista-M/Tutto a posto. Ho preso una punta.": [
+   [
+    "neve26-frasi-14",
+    3.95063,
+    2.33204
+   ]
+  ],
+  "pista-F/Tutto a posto. Ho preso una punta.": [
+   [
+    "neve26-frasi-14",
+    6.38267,
+    2.58038
+   ]
+  ],
+  "pista-M/Lì sotto è ghiaccio.": [
+   [
+    "neve26-frasi-14",
+    9.06304,
+    1.01167
+   ]
+  ],
+  "pista-F/Lì sotto è ghiaccio.": [
+   [
+    "neve26-frasi-14",
+    10.17471,
+    1.27083
+   ]
+  ],
+  "pista-M/Niente di rotto.": [
+   [
+    "neve26-frasi-14",
+    11.54554,
+    0.97313
+   ]
+  ],
+  "pista-F/Niente di rotto.": [
+   [
+    "neve26-frasi-14",
+    12.61867,
+    1.25038
+   ]
+  ],
+  "pista-M/Non girava più.": [
+   [
+    "neve26-frasi-14",
+    13.96904,
+    0.88296
+   ]
+  ],
+  "pista-F/Non girava più.": [
+   [
+    "neve26-frasi-14",
+    14.952,
+    1.14704
+   ]
+  ],
+  "pista-M/Mi si sono incrociati gli sci.": [
+   [
+    "neve26-frasi-14",
+    16.19904,
+    1.78017
+   ]
+  ],
+  "pista-F/Mi si sono incrociati gli sci.": [
+   [
+    "neve26-frasi-14",
+    18.07921,
+    1.97325
+   ]
+  ],
+  "pista-M/Basta, la prossima la faccio a piedi.": [
+   [
+    "neve26-frasi-14",
+    20.15246,
+    2.32654
+   ]
+  ],
+  "pista-F/Basta, la prossima la faccio a piedi.": [
+   [
+    "neve26-frasi-14",
+    22.579,
+    2.56383
+   ]
+  ],
+  "pista-M/Troppo peso indietro.": [
+   [
+    "neve26-frasi-14",
+    25.24283,
+    1.20425
+   ]
+  ],
+  "pista-F/Troppo peso indietro.": [
+   [
+    "neve26-frasi-14",
+    26.54708,
+    1.40642
+   ]
+  ],
+  "pista-M/Ecco. Davanti a tutti.": [
+   [
+    "neve26-frasi-15",
+    0.0,
+    1.4815
+   ]
+  ],
+  "pista-F/Ecco. Davanti a tutti.": [
+   [
+    "neve26-frasi-15",
+    1.5815,
+    1.86092
+   ]
+  ],
+  "pista-M/Nix passiert.": [
+   [
+    "neve26-frasi-15",
+    3.54242,
+    0.75567
+   ]
+  ],
+  "pista-F/Nix passiert.": [
+   [
+    "neve26-frasi-15",
+    4.39808,
+    0.81033
+   ]
+  ],
+  "pista-M/Con le lamine nuove non mi trovo.": [
+   [
+    "neve26-frasi-15",
+    5.30842,
+    1.82042
+   ]
+  ],
+  "pista-F/Con le lamine nuove non mi trovo.": [
+   [
+    "neve26-frasi-15",
+    7.22883,
+    1.93146
+   ]
+  ],
+  "scuola/Mi si è girato lo sci.": [
+   [
+    "neve26-frasi-15",
+    9.26029,
+    0.901
+   ]
+  ],
+  "pista-M/A destra.": [
+   [
+    "neve26-frasi-15",
+    10.26129,
+    0.56321
+   ]
+  ],
+  "pista-F/A destra.": [
+   [
+    "neve26-frasi-15",
+    10.9245,
+    0.87346
+   ]
+  ],
+  "pista-M/Passo a destra.": [
+   [
+    "neve26-frasi-15",
+    11.89796,
+    0.80912
+   ]
+  ],
+  "pista-F/Passo a destra.": [
+   [
+    "neve26-frasi-15",
+    12.80708,
+    1.13912
+   ]
+  ],
+  "pista-M/Rechts, bitte.": [
+   [
+    "neve26-frasi-15",
+    14.04621,
+    0.73454
+   ]
+  ],
+  "pista-F/Rechts, bitte.": [
+   [
+    "neve26-frasi-15",
+    14.88075,
+    0.84842
+   ]
+  ],
+  "pista-M/A sinistra.": [
+   [
+    "neve26-frasi-15",
+    15.82917,
+    0.69192
+   ]
+  ],
+  "pista-F/A sinistra.": [
+   [
+    "neve26-frasi-15",
+    16.62108,
+    1.04292
+   ]
+  ],
+  "pista-M/Passo a sinistra.": [
+   [
+    "neve26-frasi-15",
+    17.764,
+    0.86267
+   ]
+  ],
+  "pista-F/Passo a sinistra.": [
+   [
+    "neve26-frasi-16",
+    0.0,
+    1.19717
+   ]
+  ],
+  "pista-M/Links, bitte.": [
+   [
+    "neve26-frasi-16",
+    1.29717,
+    0.66267
+   ]
+  ],
+  "pista-F/Links, bitte.": [
+   [
+    "neve26-frasi-16",
+    2.05983,
+    0.90271
+   ]
+  ],
+  "pista-M/Ah, è così? Ci vediamo in fondo.": [
+   [
+    "neve26-frasi-16",
+    3.06254,
+    1.91033
+   ]
+  ],
+  "pista-F/Ah, è così? Ci vediamo in fondo.": [
+   [
+    "neve26-frasi-16",
+    5.07287,
+    2.38017
+   ]
+  ],
+  "pista-M/Però. Vediamo se tieni.": [
+   [
+    "neve26-frasi-16",
+    7.55304,
+    1.59142
+   ]
+  ],
+  "pista-F/Però. Vediamo se tieni.": [
+   [
+    "neve26-frasi-16",
+    9.24446,
+    1.99179
+   ]
+  ],
+  "pista-M/Ti aspetto in fondo.": [
+   [
+    "neve26-frasi-16",
+    11.33625,
+    1.00913
+   ]
+  ],
+  "pista-F/Ti aspetto in fondo.": [
+   [
+    "neve26-frasi-16",
+    12.44538,
+    1.33392
+   ]
+  ],
+  "pista-M/Bella tirata.": [
+   [
+    "neve26-frasi-16",
+    13.87929,
+    0.88379
+   ]
+  ],
+  "pista-F/Bella tirata.": [
+   [
+    "neve26-frasi-16",
+    14.86308,
+    1.12008
+   ]
+  ],
+  "pista-M/Ich warte auf die anderen.": [
+   [
+    "neve26-frasi-16",
+    16.08317,
+    1.20083
+   ]
+  ],
+  "pista-F/Ich warte auf die anderen.": [
+   [
+    "neve26-frasi-16",
+    17.384,
+    1.48858
+   ]
+  ],
+  "pista-M/Aspetto gli altri.": [
+   [
+    "neve26-frasi-16",
+    18.97258,
+    0.92192
+   ]
+  ],
+  "pista-F/Aspetto gli altri.": [
+   [
+    "neve26-frasi-16",
+    19.9945,
+    1.31592
+   ]
+  ],
+  "pista-M/Due minuti. Ho le caviglie a pezzi.": [
+   [
+    "neve26-frasi-16",
+    21.41042,
+    2.16229
+   ]
+  ],
+  "pista-F/Due minuti. Ho le caviglie a pezzi.": [
+   [
+    "neve26-frasi-17",
+    0.0,
+    2.729
+   ]
+  ],
+  "pista-M/Mi alzo quando non passa nessuno.": [
+   [
+    "neve26-frasi-17",
+    2.829,
+    1.71092
+   ]
+  ],
+  "pista-F/Mi alzo quando non passa nessuno.": [
+   [
+    "neve26-frasi-17",
+    4.63992,
+    2.17058
+   ]
+  ],
+  "pista-M/Aspetto che mi tornino le gambe.": [
+   [
+    "neve26-frasi-17",
+    6.9105,
+    1.70988
+   ]
+  ],
+  "pista-F/Aspetto che mi tornino le gambe.": [
+   [
+    "neve26-frasi-17",
+    8.72038,
+    2.07142
+   ]
+  ],
+  "pista-M/Vista da qui è più ripida.": [
+   [
+    "neve26-frasi-17",
+    10.89179,
+    1.32254
+   ]
+  ],
+  "pista-F/Vista da qui è più ripida.": [
+   [
+    "neve26-frasi-17",
+    12.31433,
+    1.68013
+   ]
+  ],
+  "pista-M/Prendo fiato e riparto.": [
+   [
+    "neve26-frasi-17",
+    14.09446,
+    1.26217
+   ]
+  ],
+  "pista-F/Prendo fiato e riparto.": [
+   [
+    "neve26-frasi-17",
+    15.45663,
+    1.68413
+   ]
+  ],
+  "pista-M/Mi bruciano le cosce.": [
+   [
+    "neve26-frasi-17",
+    17.24075,
+    1.14546
+   ]
+  ],
+  "pista-F/Mi bruciano le cosce.": [
+   [
+    "neve26-frasi-17",
+    18.48621,
+    1.28325
+   ]
+  ],
+  "pista-M/Ieri ho sciato troppo. Oggi si paga.": [
+   [
+    "neve26-frasi-17",
+    19.86946,
+    2.25271
+   ]
+  ],
+  "pista-F/Ieri ho sciato troppo. Oggi si paga.": [
+   [
+    "neve26-frasi-17",
+    22.22217,
+    3.03717
+   ]
+  ],
+  "pista-M/Una volta la facevo senza fermarmi.": [
+   [
+    "neve26-frasi-17",
+    25.35933,
+    2.29283
+   ]
+  ],
+  "pista-F/Una volta la facevo senza fermarmi.": [
+   [
+    "neve26-frasi-17",
+    27.75217,
+    2.61179
+   ]
+  ],
+  "pista-M/È lunga, questa pista.": [
+   [
+    "neve26-frasi-17",
+    30.46396,
+    1.22283
+   ]
+  ],
+  "pista-F/È lunga, questa pista.": [
+   [
+    "neve26-frasi-18",
+    0.0,
+    1.65967
+   ]
+  ],
+  "pista-M/Kurze Pause. Le gambe.": [
+   [
+    "neve26-frasi-18",
+    1.75967,
+    1.20221
+   ]
+  ],
+  "pista-F/Kurze Pause. Le gambe.": [
+   [
+    "neve26-frasi-18",
+    3.06188,
+    1.39754
+   ]
+  ],
+  "pista-M/Der Schuh drückt.": [
+   [
+    "neve26-frasi-18",
+    4.55942,
+    0.70375
+   ]
+  ],
+  "pista-F/Der Schuh drückt.": [
+   [
+    "neve26-frasi-18",
+    5.36317,
+    0.95767
+   ]
+  ],
+  "pista-M/Lo scarpone destro mi stringe.": [
+   [
+    "neve26-frasi-18",
+    6.42083,
+    1.49988
+   ]
+  ],
+  "pista-F/Lo scarpone destro mi stringe.": [
+   [
+    "neve26-frasi-18",
+    8.02071,
+    1.94854
+   ]
+  ],
+  "pista-M/Mi si è aperto un gancio.": [
+   [
+    "neve26-frasi-18",
+    10.06925,
+    1.30129
+   ]
+  ],
+  "pista-F/Mi si è aperto un gancio.": [
+   [
+    "neve26-frasi-18",
+    11.47054,
+    1.69354
+   ]
+  ],
+  "pista-M/Noleggiati stamattina. Un numero in meno.": [
+   [
+    "neve26-frasi-18",
+    13.26408,
+    2.35046
+   ]
+  ],
+  "pista-F/Noleggiati stamattina. Un numero in meno.": [
+   [
+    "neve26-frasi-18",
+    15.71454,
+    2.88654
+   ]
+  ],
+  "pista-M/Ich warte auf jemanden.": [
+   [
+    "neve26-frasi-18",
+    18.70108,
+    1.00621
+   ]
+  ],
+  "pista-F/Ich warte auf jemanden.": [
+   [
+    "neve26-frasi-18",
+    19.80729,
+    1.22154
+   ]
+  ],
+  "pista-M/Aspetto un amico. È rimasto su.": [
+   [
+    "neve26-frasi-18",
+    21.12883,
+    2.00296
+   ]
+  ],
+  "pista-F/Aspetto un amico. È rimasto su.": [
+   [
+    "neve26-frasi-18",
+    23.23179,
+    2.63325
+   ]
+  ],
+  "pista-M/Guardo da che parte c’è meno gente.": [
+   [
+    "neve26-frasi-18",
+    25.96504,
+    1.92179
+   ]
+  ],
+  "pista-M/Zu schnell gewesen.": [
+   [
+    "neve26-comparse-2",
+    0.0,
+    0.98037
+   ]
+  ],
+  "pista-F/Zu schnell gewesen.": [
+   [
+    "neve26-comparse-2",
+    1.08038,
+    1.22058
+   ]
+  ],
+  "pista-M/Mi dai una mano ad alzarmi?": [
+   [
+    "neve26-comparse-2",
+    2.40096,
+    1.38483
+   ]
+  ],
+  "pista-F/Mi dai una mano ad alzarmi?": [
+   [
+    "neve26-comparse-2",
+    3.88579,
+    1.79496
+   ]
+  ],
+  "pista-M/Da solo non mi tiro su. Mi aiuti?": [
+   [
+    "neve26-comparse-2",
+    5.78075,
+    2.05454
+   ]
+  ],
+  "pista-F/Da solo non mi tiro su. Mi aiuti?": [
+   [
+    "neve26-comparse-2",
+    7.93529,
+    2.67008
+   ]
+  ],
+  "pista-M/Kannst du mir helfen? Una mano?": [
+   [
+    "neve26-comparse-2",
+    10.70538,
+    1.47913
+   ]
+  ],
+  "pista-F/Kannst du mir helfen? Una mano?": [
+   [
+    "neve26-comparse-2",
+    12.2845,
+    2.05442
+   ]
+  ],
+  "pista-M/Dammi la mano, per favore.": [
+   [
+    "neve26-comparse-2",
+    14.43892,
+    1.29379
+   ]
+  ],
+  "pista-F/Dammi la mano, per favore.": [
+   [
+    "neve26-comparse-2",
+    15.83271,
+    1.84783
+   ]
+  ],
+  "pista-M/Non so come ci si rialza.": [
+   [
+    "neve26-comparse-2",
+    17.78054,
+    1.50946
+   ]
+  ],
+  "pista-F/Non so come ci si rialza.": [
+   [
+    "neve26-comparse-2",
+    19.39,
+    1.72096
+   ]
+  ],
+  "pista-M/Il ginocchio. Non riesco ad appoggiarlo.": [
+   [
+    "neve26-comparse-2",
+    21.21096,
+    2.19433
+   ]
+  ],
+  "pista-F/Il ginocchio. Non riesco ad appoggiarlo.": [
+   [
+    "neve26-comparse-2",
+    23.50529,
+    2.90258
+   ]
+  ],
+  "pista-M/Mi sa che da solo non scendo.": [
+   [
+    "neve26-comparse-2",
+    26.50787,
+    1.48196
+   ]
+  ],
+  "pista-F/Mi sa che da solo non scendo.": [
+   [
+    "neve26-comparse-2",
+    28.08983,
+    1.86829
+   ]
+  ],
+  "pista-M/Das Knie. Non riesco.": [
+   [
+    "neve26-comparse-3",
+    0.0,
+    1.33587
+   ]
+  ],
+  "pista-F/Das Knie. Non riesco.": [
+   [
+    "neve26-comparse-3",
+    1.43588,
+    1.73808
+   ]
+  ],
+  "pista-M/Grazie. Adesso ci sto in piedi.": [
+   [
+    "neve26-comparse-3",
+    3.27396,
+    2.41962
+   ]
+  ],
+  "pista-F/Grazie. Adesso ci sto in piedi.": [
+   [
+    "neve26-comparse-3",
+    5.79358,
+    2.87167
+   ]
+  ],
+  "pista-M/Grazie, davvero. Buona discesa.": [
+   [
+    "neve26-comparse-3",
+    8.76525,
+    2.78308
+   ]
+  ],
+  "pista-F/Grazie, davvero. Buona discesa.": [
+   [
+    "neve26-comparse-3",
+    11.64833,
+    2.88742
+   ]
+  ],
+  "pista-M/Danke dir. Sehr nett.": [
+   [
+    "neve26-comparse-3",
+    14.63575,
+    1.17042
+   ]
+  ],
+  "pista-F/Danke dir. Sehr nett.": [
+   [
+    "neve26-comparse-3",
+    15.90617,
+    1.35592
+   ]
+  ],
+  "pista-M/Grazie. Scendo pianissimo.": [
+   [
+    "neve26-comparse-3",
+    17.36208,
+    2.26275
+   ]
+  ],
+  "pista-F/Grazie. Scendo pianissimo.": [
+   [
+    "neve26-comparse-3",
+    19.72483,
+    2.67008
+   ]
+  ],
+  "pista-M/Ecco. Grazie.": [
+   [
+    "neve26-comparse-3",
+    22.49492,
+    1.2195
+   ]
+  ],
+  "pista-F/Ecco. Grazie.": [
+   [
+    "neve26-comparse-3",
+    23.81442,
+    1.39112
+   ]
+  ],
+  "pista-M/Va già meglio. Grazie.": [
+   [
+    "neve26-comparse-3",
+    25.30554,
+    1.77783
+   ]
+  ],
+  "pista-F/Va già meglio. Grazie.": [
+   [
+    "neve26-comparse-3",
+    27.18338,
+    1.98733
+   ]
+  ],
+  "pista-M/Danke. Geht schon.": [
+   [
+    "neve26-comparse-3",
+    29.27071,
+    0.91838
+   ]
+  ],
+  "pista-F/Danke. Geht schon.": [
+   [
+    "neve26-comparse-3",
+    30.28908,
+    1.2845
+   ]
+  ],
+  "pista-M/Grazie che ti sei fermato.": [
+   [
+    "neve26-comparse-4",
+    0.0,
+    2.25321
+   ]
+  ],
+  "pista-F/Grazie che ti sei fermato.": [
+   [
+    "neve26-comparse-4",
+    2.35321,
+    2.35758
+   ]
+  ],
+  "pista-M/Danke fürs Anhalten.": [
+   [
+    "neve26-comparse-4",
+    4.81079,
+    1.08579
+   ]
+  ],
+  "pista-F/Danke fürs Anhalten.": [
+   [
+    "neve26-comparse-4",
+    5.99658,
+    1.27258
+   ]
+  ],
+  "pista-M/Soccorso piste? Una persona a terra, il ginocchio.": [
+   [
+    "neve26-comparse-4",
+    7.36917,
+    3.06658
+   ]
+  ],
+  "pista-F/Soccorso piste? Una persona a terra, il ginocchio.": [
+   [
+    "neve26-comparse-4",
+    10.53575,
+    3.55133
+   ]
+  ],
+  "pista-M/Servirebbe il toboga. Siamo a bordo pista.": [
+   [
+    "neve26-comparse-4",
+    14.18708,
+    2.33562
+   ]
+  ],
+  "pista-F/Servirebbe il toboga. Siamo a bordo pista.": [
+   [
+    "neve26-comparse-4",
+    16.62271,
+    2.89725
+   ]
+  ],
+  "pista-M/Pistenrettung? Knieverletzung, am Pistenrand.": [
+   [
+    "neve26-comparse-4",
+    19.61996,
+    2.2575
+   ]
+  ],
+  "pista-F/Pistenrettung? Knieverletzung, am Pistenrand.": [
+   [
+    "neve26-comparse-4",
+    21.97746,
+    2.87667
+   ]
+  ],
+  "agente/Centrale, serve il toboga. Un ginocchio.": [
+   [
+    "neve26-comparse-4",
+    24.95413,
+    2.38863
+   ]
+  ],
+  "pista-M/Eccoci. Dove le fa male?": [
+   [
+    "neve26-comparse-4",
+    27.44275,
+    1.31458
+   ]
+  ],
+  "pista-F/Eccoci. Dove le fa male?": [
+   [
+    "neve26-comparse-4",
+    28.85733,
+    1.81692
+   ]
+  ],
+  "pista-M/Buongiorno. Non si muova, facciamo noi.": [
+   [
+    "neve26-comparse-4",
+    30.77425,
+    2.23721
+   ]
+  ],
+  "pista-F/Buongiorno. Non si muova, facciamo noi.": [
+   [
+    "neve26-comparse-4",
+    33.11146,
+    2.67179
+   ]
+  ],
+  "pista-M/È il ginocchio destro. Non lo appoggia.": [
+   [
+    "neve26-comparse-4",
+    35.88325,
+    2.11137
+   ]
   ]
  },
  "coppie": {
@@ -23440,11 +25869,11 @@
   "p0/ferito": "incontri-luca-1",
   "p0/tavola": "incontri-luca-2",
   "p0/ubriaco": "incontri-luca-2",
-  "p0/tedesco": "incontri-luca-2",
-  "p0/sfida": "incontri-luca-3",
-  "p0/ricercato": "incontri-luca-3",
-  "p0/amico": "incontri-luca-3",
-  "p0/rancore": "incontri-luca-4",
+  "p0/tedesco": "incontri-luca-neve26-2",
+  "p0/sfida": "incontri-luca-neve26-2",
+  "p0/ricercato": "incontri-luca-neve26-2",
+  "p0/amico": "incontri-luca-neve26-2",
+  "p0/rancore": "incontri-luca-neve26-2",
   "p0/lite": "incontri-luca-4",
   "p1/consiglio": "incontri-marta-0",
   "p1/sfotto": "incontri-marta-0",
@@ -23452,11 +25881,11 @@
   "p1/ferito": "incontri-marta-1",
   "p1/tavola": "incontri-marta-2",
   "p1/ubriaco": "incontri-marta-2",
-  "p1/tedesco": "incontri-marta-2",
-  "p1/sfida": "incontri-marta-3",
-  "p1/ricercato": "incontri-marta-3",
-  "p1/amico": "incontri-marta-3",
-  "p1/rancore": "incontri-marta-4",
+  "p1/tedesco": "incontri-marta-neve26-2",
+  "p1/sfida": "incontri-marta-neve26-2",
+  "p1/ricercato": "incontri-marta-neve26-2",
+  "p1/amico": "incontri-marta-neve26-2",
+  "p1/rancore": "incontri-marta-neve26-2",
   "p1/lite": "incontri-marta-4",
   "p2/consiglio": "incontri-samuel-0",
   "p2/sfotto": "incontri-samuel-0",
@@ -23464,11 +25893,11 @@
   "p2/ferito": "incontri-samuel-1",
   "p2/tavola": "incontri-samuel-2",
   "p2/ubriaco": "incontri-samuel-2",
-  "p2/tedesco": "incontri-samuel-2",
-  "p2/sfida": "incontri-samuel-3",
-  "p2/ricercato": "incontri-samuel-3",
-  "p2/amico": "incontri-samuel-3",
-  "p2/rancore": "incontri-samuel-4",
+  "p2/tedesco": "incontri-samuel-neve26-2",
+  "p2/sfida": "incontri-samuel-neve26-2",
+  "p2/ricercato": "incontri-samuel-neve26-2",
+  "p2/amico": "incontri-samuel-neve26-2",
+  "p2/rancore": "incontri-samuel-neve26-2",
   "p2/lite": "incontri-samuel-4",
   "p3/consiglio": "incontri-otto-0",
   "p3/sfotto": "incontri-otto-0",
@@ -23476,11 +25905,11 @@
   "p3/ferito": "incontri-otto-1",
   "p3/tavola": "incontri-otto-2",
   "p3/ubriaco": "incontri-otto-2",
-  "p3/tedesco": "incontri-otto-2",
-  "p3/sfida": "incontri-otto-3",
-  "p3/ricercato": "incontri-otto-3",
-  "p3/amico": "incontri-otto-3",
-  "p3/rancore": "incontri-otto-4",
+  "p3/tedesco": "incontri-otto-neve26-2",
+  "p3/sfida": "incontri-otto-neve26-2",
+  "p3/ricercato": "incontri-otto-neve26-2",
+  "p3/amico": "incontri-otto-neve26-2",
+  "p3/rancore": "incontri-otto-neve26-2",
   "p3/lite": "incontri-otto-4",
   "p4/consiglio": "incontri-nives-0",
   "p4/sfotto": "incontri-nives-0",
@@ -23488,11 +25917,11 @@
   "p4/ferito": "incontri-nives-1",
   "p4/tavola": "incontri-nives-2",
   "p4/ubriaco": "incontri-nives-2",
-  "p4/tedesco": "incontri-nives-2",
-  "p4/sfida": "incontri-nives-3",
-  "p4/ricercato": "incontri-nives-3",
-  "p4/amico": "incontri-nives-3",
-  "p4/rancore": "incontri-nives-4",
+  "p4/tedesco": "incontri-nives-neve26-2",
+  "p4/sfida": "incontri-nives-neve26-2",
+  "p4/ricercato": "incontri-nives-neve26-2",
+  "p4/amico": "incontri-nives-neve26-2",
+  "p4/rancore": "incontri-nives-neve26-2",
   "p4/lite": "incontri-nives-4",
   "p5/consiglio": "incontri-jonas-0",
   "p5/sfotto": "incontri-jonas-0",
@@ -23500,11 +25929,11 @@
   "p5/ferito": "incontri-jonas-1",
   "p5/tavola": "incontri-jonas-2",
   "p5/ubriaco": "incontri-jonas-2",
-  "p5/tedesco": "incontri-jonas-2",
-  "p5/sfida": "incontri-jonas-3",
-  "p5/ricercato": "incontri-jonas-3",
-  "p5/amico": "incontri-jonas-3",
-  "p5/rancore": "incontri-jonas-4",
+  "p5/tedesco": "incontri-jonas-neve26-2",
+  "p5/sfida": "incontri-jonas-neve26-2",
+  "p5/ricercato": "incontri-jonas-neve26-2",
+  "p5/amico": "incontri-jonas-neve26-2",
+  "p5/rancore": "incontri-jonas-neve26-2",
   "p5/lite": "incontri-jonas-4"
  }
 }

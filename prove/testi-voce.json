@@ -38896,5 +38896,5673 @@
     "pausa": 0
    }
   ]
+ },
+ {
+  "id": "npc26-c43c62d8-regia",
+  "chiave": "No, no. Hai ragione, scendo con la cabinovia.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "No, no. Hai ragione, scendo con la cabinovia.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 3292291800,
+  "pacco": "neve26-incontri-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "No, no.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Hai ragione, scendo con la cabinovia.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-4de0ca63-regia",
+  "chiave": "Servus. Schöner Tag heute, oder?",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Servus. Schöner Tag heute, oder?",
+  "lingua": "de",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 1306577507,
+  "pacco": "neve26-incontri-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-f14531fd-regia",
+  "chiave": "Ja. Heute ist wenig los. Schönen Tag noch.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Ja. Heute ist wenig los. Schönen Tag noch.",
+  "lingua": "de",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 4047843837,
+  "pacco": "neve26-incontri-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ja.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Heute ist wenig los.",
+    "ritmo": 0.987,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Schönen Tag noch.",
+    "ritmo": 0.969,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-c548ba6f-regia",
+  "chiave": "Sì, certo. Dicevo che è una bella giornata.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Sì, certo. Dicevo che è una bella giornata.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 3309877871,
+  "pacco": "neve26-incontri-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Sì, certo.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Dicevo che è una bella giornata.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-b87d2ab3-regia",
+  "chiave": "La mattina presto è ancora meglio, non c’è nessuno.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "La mattina presto è ancora meglio, non c’è nessuno.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 3095210675,
+  "pacco": "neve26-incontri-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-757aa9e1-regia",
+  "chiave": "Ti ho visto scendere. Facciamo a chi arriva prima in fondo?",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Ti ho visto scendere. Facciamo a chi arriva prima in fondo?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "incontri",
+  "seme": 1970973153,
+  "pacco": "neve26-incontri-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ho visto scendere.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Facciamo a chi arriva prima in fondo?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-e53c5db6-regia",
+  "chiave": "Vai forte. Ti va una gara fino in fondo?",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Vai forte. Ti va una gara fino in fondo?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 3845938614,
+  "pacco": "neve26-incontri-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Vai forte.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ti va una gara fino in fondo?",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-4311dd5d-regia",
+  "chiave": "Va bene, sarà per la prossima.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Va bene, sarà per la prossima.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "incontri",
+  "seme": 1125244253,
+  "pacco": "neve26-incontri-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-42ccd148-regia",
+  "chiave": "I carabinieri cercano qualcuno vestito come te.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "I carabinieri cercano qualcuno vestito come te.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 1120719176,
+  "pacco": "neve26-incontri-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-c76231bf-regia",
+  "chiave": "Io non voglio problemi. Vai via, però.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Io non voglio problemi. Vai via, però.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 3345101247,
+  "pacco": "neve26-incontri-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Io non voglio problemi.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vai via, però.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-af3e3d9a-regia",
+  "chiave": "Sarà. Sono appena passati di qui.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Sarà. Sono appena passati di qui.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 2940091802,
+  "pacco": "neve26-incontri-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-e44802ed-regia",
+  "chiave": "Ciao, ci rivediamo. Grazie ancora per prima.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Ciao, ci rivediamo. Grazie ancora per prima.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 3829924589,
+  "pacco": "neve26-incontri-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ciao, ci rivediamo.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie ancora per prima.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-02a07b20-regia",
+  "chiave": "Ehi, ti riconosco. Mi hai dato una mano.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Ehi, ti riconosco. Mi hai dato una mano.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 44071712,
+  "pacco": "neve26-incontri-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ehi, ti riconosco.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi hai dato una mano.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-754ef8a0-regia",
+  "chiave": "Ho una barretta in più, tienila tu.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Ho una barretta in più, tienila tu.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "incontri",
+  "seme": 1968109728,
+  "pacco": "neve26-incontri-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-c4e94b44-regia",
+  "chiave": "Ancora tu. Stavolta chiamo i carabinieri.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Ancora tu. Stavolta chiamo i carabinieri.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 3303623492,
+  "pacco": "neve26-incontri-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ancora tu.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Stavolta chiamo i carabinieri.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-f6b5eef2-regia",
+  "chiave": "Mi hai lasciato a terra e te ne sei andato.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Mi hai lasciato a terra e te ne sei andato.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 4139118322,
+  "pacco": "neve26-incontri-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-5b100319-regia",
+  "chiave": "Di nuovo tu. È la seconda volta.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Di nuovo tu. È la seconda volta.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 1527776025,
+  "pacco": "neve26-incontri-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-75c023ed-regia",
+  "chiave": "Mi sei venuto addosso, prima. Neanche una parola.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Mi sei venuto addosso, prima. Neanche una parola.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 1975526381,
+  "pacco": "neve26-incontri-3",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi sei venuto addosso, prima.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Neanche una parola.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-7d0d827d-regia",
+  "chiave": "Ci siamo già visti. E non è andata bene.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Ci siamo già visti. E non è andata bene.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "incontri",
+  "seme": 2098037373,
+  "pacco": "neve26-incontri-3",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ci siamo già visti.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "E non è andata bene.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-79ed8ffe-regia",
+  "chiave": "Adesso basta. Vieni qui.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Adesso basta. Vieni qui.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 2045612030,
+  "pacco": "neve26-incontri-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-262e68d4-regia",
+  "chiave": "Così impari. Ciao.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Così impari. Ciao.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 640575700,
+  "pacco": "neve26-incontri-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-f7c7a079-regia",
+  "chiave": "Ok, basta. Ma questa me la ricordo.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Ok, basta. Ma questa me la ricordo.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 4157055097,
+  "pacco": "neve26-incontri-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-5ba11e5f-regia",
+  "chiave": "…Hai ragione, stiamo esagerando.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "…Hai ragione, stiamo esagerando.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 1537285727,
+  "pacco": "neve26-incontri-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1bacdc93-regia",
+  "chiave": "Raccolgo i bastoni e vado.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Raccolgo i bastoni e vado.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 464313491,
+  "pacco": "neve26-incontri-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-cd010d45-regia",
+  "chiave": "Va be’. Non è morto nessuno.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Va be’. Non è morto nessuno.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "incontri",
+  "seme": 3439398213,
+  "pacco": "neve26-incontri-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-55d858d9-regia",
+  "chiave": "Sono Toni, insegno qui. Se passi dalla Saxner, ti faccio vedere una cosa.",
+  "voce": "M3",
+  "personaggio": "toni",
+  "testo": "Sono Toni, insegno qui. Se passi dalla Saxner, ti faccio vedere una cosa.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "palco",
+  "seme": 1440241881,
+  "pacco": "neve26-palco-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Sono Toni, insegno qui.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Se passi dalla Saxner, ti faccio vedere una cosa.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-b01f5cb0-regia",
+  "chiave": "Grazie. Da solo non ne uscivo più.",
+  "voce": "M1",
+  "personaggio": "maestro",
+  "testo": "Grazie. Da solo non ne uscivo più.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "stranezze",
+  "seme": 2954845360,
+  "pacco": "neve26-stranezze-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-4ff5458a-regia",
+  "chiave": "p0/No, no. Hai ragione, scendo con la cabinovia.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "No, no. Hai ragione, scendo con la cabinovia.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 1341474186,
+  "pacco": "incontri-luca-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "No, no.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Hai ragione, scendo con la cabinovia.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-654b8e42-regia",
+  "chiave": "p0/Servus. Schöner Tag heute, oder?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Servus. Schöner Tag heute, oder?",
+  "lingua": "de",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 1699450434,
+  "pacco": "incontri-luca-neve26-2",
+  "tempo": 1.03,
+  "apre": "tedesco"
+ },
+ {
+  "id": "npc26-fd3e15aa-regia",
+  "chiave": "p0/Ja. Heute ist wenig los. Schönen Tag noch.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ja. Heute ist wenig los. Schönen Tag noch.",
+  "lingua": "de",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 4248704426,
+  "pacco": "incontri-luca-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ja.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Heute ist wenig los.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Schönen Tag noch.",
+    "ritmo": 0.963,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-4e819d3d-regia",
+  "chiave": "p0/Sì, certo. Dicevo che è una bella giornata.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Sì, certo. Dicevo che è una bella giornata.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 1317117245,
+  "pacco": "incontri-luca-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Sì, certo.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Dicevo che è una bella giornata.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-281be32b-regia",
+  "chiave": "p0/La mattina presto è ancora meglio, non c’è nessuno.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "La mattina presto è ancora meglio, non c’è nessuno.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 672916267,
+  "pacco": "incontri-luca-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-930ca22e-regia",
+  "chiave": "p0/Ti ho visto scendere. Facciamo a chi arriva prima in fondo?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ti ho visto scendere. Facciamo a chi arriva prima in fondo?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 2467078702,
+  "pacco": "incontri-luca-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ho visto scendere.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Facciamo a chi arriva prima in fondo?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ],
+  "apre": "sfida"
+ },
+ {
+  "id": "npc26-a04279ac-regia",
+  "chiave": "p0/Vai forte. Ti va una gara fino in fondo?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Vai forte. Ti va una gara fino in fondo?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 2688711084,
+  "pacco": "incontri-luca-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Vai forte.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ti va una gara fino in fondo?",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-97f35ee7-regia",
+  "chiave": "p0/Va bene, sarà per la prossima.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Va bene, sarà per la prossima.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 2549309159,
+  "pacco": "incontri-luca-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2d7bd457-regia",
+  "chiave": "p0/I carabinieri cercano qualcuno vestito come te.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "I carabinieri cercano qualcuno vestito come te.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 763090007,
+  "pacco": "incontri-luca-neve26-2",
+  "tempo": 1.03,
+  "apre": "ricercato"
+ },
+ {
+  "id": "npc26-653b6e46-regia",
+  "chiave": "p0/Io non voglio problemi. Vai via, però.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Io non voglio problemi. Vai via, però.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 1698393670,
+  "pacco": "incontri-luca-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Io non voglio problemi.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vai via, però.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-62c2b17d-regia",
+  "chiave": "p0/Sarà. Sono appena passati di qui.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Sarà. Sono appena passati di qui.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 1656926589,
+  "pacco": "incontri-luca-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-90f68a63-regia",
+  "chiave": "p0/Ciao, ci rivediamo. Grazie ancora per prima.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ciao, ci rivediamo. Grazie ancora per prima.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 2432076387,
+  "pacco": "incontri-luca-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ciao, ci rivediamo.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie ancora per prima.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ],
+  "apre": "amico"
+ },
+ {
+  "id": "npc26-47de5f3a-regia",
+  "chiave": "p0/Ehi, ti riconosco. Mi hai dato una mano.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ehi, ti riconosco. Mi hai dato una mano.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 1205755706,
+  "pacco": "incontri-luca-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ehi, ti riconosco.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi hai dato una mano.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-c24f9b17-regia",
+  "chiave": "p0/Ho una barretta in più, tienila tu.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ho una barretta in più, tienila tu.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 3259996951,
+  "pacco": "incontri-luca-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b873fbe7-regia",
+  "chiave": "p0/Ancora tu. Stavolta chiamo i carabinieri.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ancora tu. Stavolta chiamo i carabinieri.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 3094608871,
+  "pacco": "incontri-luca-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ancora tu.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Stavolta chiamo i carabinieri.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ],
+  "apre": "rancore"
+ },
+ {
+  "id": "npc26-facecaa5-regia",
+  "chiave": "p0/Mi hai lasciato a terra e te ne sei andato.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Mi hai lasciato a terra e te ne sei andato.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "incontri",
+  "seme": 4207856293,
+  "pacco": "incontri-luca-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-bd3d26f1-regia",
+  "chiave": "p1/No, no. Hai ragione, scendo con la cabinovia.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "No, no. Hai ragione, scendo con la cabinovia.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 3174901489,
+  "pacco": "incontri-marta-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "No, no.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Hai ragione, scendo con la cabinovia.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-982bd535-regia",
+  "chiave": "p1/Servus. Schöner Tag heute, oder?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Servus. Schöner Tag heute, oder?",
+  "lingua": "de",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 2553009461,
+  "pacco": "incontri-marta-neve26-2",
+  "tempo": 1.03,
+  "apre": "tedesco"
+ },
+ {
+  "id": "npc26-e9d752a7-regia",
+  "chiave": "p1/Ja. Heute ist wenig los. Schönen Tag noch.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ja. Heute ist wenig los. Schönen Tag noch.",
+  "lingua": "de",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 3923202727,
+  "pacco": "incontri-marta-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ja.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Heute ist wenig los.",
+    "ritmo": 0.987,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Schönen Tag noch.",
+    "ritmo": 0.969,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-bc49fe46-regia",
+  "chiave": "p1/Sì, certo. Dicevo che è una bella giornata.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Sì, certo. Dicevo che è una bella giornata.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 3158965830,
+  "pacco": "incontri-marta-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Sì, certo.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Dicevo che è una bella giornata.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-3cc7aab2-regia",
+  "chiave": "p1/La mattina presto è ancora meglio, non c’è nessuno.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "La mattina presto è ancora meglio, non c’è nessuno.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 1019718322,
+  "pacco": "incontri-marta-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-be2f849a-regia",
+  "chiave": "p1/Ti ho visto scendere. Facciamo a chi arriva prima in fondo?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ti ho visto scendere. Facciamo a chi arriva prima in fondo?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "incontri",
+  "seme": 3190785178,
+  "pacco": "incontri-marta-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ho visto scendere.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Facciamo a chi arriva prima in fondo?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ],
+  "apre": "sfida"
+ },
+ {
+  "id": "npc26-f7fa0da6-regia",
+  "chiave": "p1/Vai forte. Ti va una gara fino in fondo?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Vai forte. Ti va una gara fino in fondo?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 4160359846,
+  "pacco": "incontri-marta-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Vai forte.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ti va una gara fino in fondo?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-25fd0547-regia",
+  "chiave": "p1/Va bene, sarà per la prossima.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Va bene, sarà per la prossima.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 637338951,
+  "pacco": "incontri-marta-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-9ad56bac-regia",
+  "chiave": "p1/I carabinieri cercano qualcuno vestito come te.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "I carabinieri cercano qualcuno vestito come te.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 2597677996,
+  "pacco": "incontri-marta-neve26-2",
+  "tempo": 1.03,
+  "apre": "ricercato"
+ },
+ {
+  "id": "npc26-5fb8d4d5-regia",
+  "chiave": "p1/Io non voglio problemi. Vai via, però.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Io non voglio problemi. Vai via, però.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 1605948629,
+  "pacco": "incontri-marta-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Io non voglio problemi.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vai via, però.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-92da00f7-regia",
+  "chiave": "p1/Sarà. Sono appena passati di qui.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Sarà. Sono appena passati di qui.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 2463760631,
+  "pacco": "incontri-marta-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d0d72ad7-regia",
+  "chiave": "p1/Ciao, ci rivediamo. Grazie ancora per prima.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ciao, ci rivediamo. Grazie ancora per prima.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 3503762135,
+  "pacco": "incontri-marta-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ciao, ci rivediamo.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie ancora per prima.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ],
+  "apre": "amico"
+ },
+ {
+  "id": "npc26-10662b30-regia",
+  "chiave": "p1/Ehi, ti riconosco. Mi hai dato una mano.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ehi, ti riconosco. Mi hai dato una mano.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 275131184,
+  "pacco": "incontri-marta-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ehi, ti riconosco.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi hai dato una mano.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-109b4538-regia",
+  "chiave": "p1/Ho una barretta in più, tienila tu.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ho una barretta in più, tienila tu.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 278611256,
+  "pacco": "incontri-marta-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-66759fc3-regia",
+  "chiave": "p1/Ancora tu. Stavolta chiamo i carabinieri.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ancora tu. Stavolta chiamo i carabinieri.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "incontri",
+  "seme": 1718984643,
+  "pacco": "incontri-marta-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ancora tu.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Stavolta chiamo i carabinieri.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ],
+  "apre": "rancore"
+ },
+ {
+  "id": "npc26-ee278da8-regia",
+  "chiave": "p1/Mi hai lasciato a terra e te ne sei andato.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Mi hai lasciato a terra e te ne sei andato.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 3995569576,
+  "pacco": "incontri-marta-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-6357b8d8-regia",
+  "chiave": "p2/No, no. Hai ragione, scendo con la cabinovia.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "No, no. Hai ragione, scendo con la cabinovia.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 1666693336,
+  "pacco": "incontri-samuel-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "No, no.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Hai ragione, scendo con la cabinovia.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-56b90308-regia",
+  "chiave": "p2/Servus. Schöner Tag heute, oder?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Servus. Schöner Tag heute, oder?",
+  "lingua": "de",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 1454965512,
+  "pacco": "incontri-samuel-neve26-2",
+  "tempo": 1.03,
+  "apre": "tedesco"
+ },
+ {
+  "id": "npc26-c6afa655-regia",
+  "chiave": "p2/Ja. Heute ist wenig los. Schönen Tag noch.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ja. Heute ist wenig los. Schönen Tag noch.",
+  "lingua": "de",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 3333400149,
+  "pacco": "incontri-samuel-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ja.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Heute ist wenig los.",
+    "ritmo": 0.999,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Schönen Tag noch.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-6223606f-regia",
+  "chiave": "p2/Sì, certo. Dicevo che è una bella giornata.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Sì, certo. Dicevo che è una bella giornata.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 1646485615,
+  "pacco": "incontri-samuel-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Sì, certo.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Dicevo che è una bella giornata.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-13e04dfc-regia",
+  "chiave": "p2/La mattina presto è ancora meglio, non c’è nessuno.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "La mattina presto è ancora meglio, non c’è nessuno.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 333467132,
+  "pacco": "incontri-samuel-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-db09d2a3-regia",
+  "chiave": "p2/Ti ho visto scendere. Facciamo a chi arriva prima in fondo?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ti ho visto scendere. Facciamo a chi arriva prima in fondo?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 3674854051,
+  "pacco": "incontri-samuel-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ho visto scendere.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Facciamo a chi arriva prima in fondo?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ],
+  "apre": "sfida"
+ },
+ {
+  "id": "npc26-1d71ac5d-regia",
+  "chiave": "p2/Vai forte. Ti va una gara fino in fondo?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Vai forte. Ti va una gara fino in fondo?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 493988957,
+  "pacco": "incontri-samuel-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Vai forte.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ti va una gara fino in fondo?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-3addd203-regia",
+  "chiave": "p2/Va bene, sarà per la prossima.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Va bene, sarà per la prossima.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 987615747,
+  "pacco": "incontri-samuel-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-8b149005-regia",
+  "chiave": "p2/I carabinieri cercano qualcuno vestito come te.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "I carabinieri cercano qualcuno vestito come te.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "incontri",
+  "seme": 2333380613,
+  "pacco": "incontri-samuel-neve26-2",
+  "tempo": 1.03,
+  "apre": "ricercato"
+ },
+ {
+  "id": "npc26-027f2685-regia",
+  "chiave": "p2/Io non voglio problemi. Vai via, però.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Io non voglio problemi. Vai via, però.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 41887365,
+  "pacco": "incontri-samuel-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Io non voglio problemi.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vai via, però.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-4bc1e9cd-regia",
+  "chiave": "p2/Sarà. Sono appena passati di qui.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Sarà. Sono appena passati di qui.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 1270999501,
+  "pacco": "incontri-samuel-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-02f6f6ee-regia",
+  "chiave": "p2/Ciao, ci rivediamo. Grazie ancora per prima.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ciao, ci rivediamo. Grazie ancora per prima.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 49739502,
+  "pacco": "incontri-samuel-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ciao, ci rivediamo.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie ancora per prima.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ],
+  "apre": "amico"
+ },
+ {
+  "id": "npc26-faed8acb-regia",
+  "chiave": "p2/Ehi, ti riconosco. Mi hai dato una mano.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ehi, ti riconosco. Mi hai dato una mano.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "incontri",
+  "seme": 4209871563,
+  "pacco": "incontri-samuel-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ehi, ti riconosco.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi hai dato una mano.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-aed41ced-regia",
+  "chiave": "p2/Ho una barretta in più, tienila tu.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ho una barretta in più, tienila tu.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 2933136621,
+  "pacco": "incontri-samuel-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-cd4d080b-regia",
+  "chiave": "p2/Ancora tu. Stavolta chiamo i carabinieri.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ancora tu. Stavolta chiamo i carabinieri.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 3444377611,
+  "pacco": "incontri-samuel-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ancora tu.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Stavolta chiamo i carabinieri.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ],
+  "apre": "rancore"
+ },
+ {
+  "id": "npc26-c15f795a-regia",
+  "chiave": "p2/Mi hai lasciato a terra e te ne sei andato.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Mi hai lasciato a terra e te ne sei andato.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 3244259674,
+  "pacco": "incontri-samuel-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-9b08a75d-regia",
+  "chiave": "p3/No, no. Hai ragione, scendo con la cabinovia.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "No, no. Hai ragione, scendo con la cabinovia.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "incontri",
+  "seme": 2601035613,
+  "pacco": "incontri-otto-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "No, no.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Hai ragione, scendo con la cabinovia.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-a14e2481-regia",
+  "chiave": "p3/Servus. Schöner Tag heute, oder?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Servus. Schöner Tag heute, oder?",
+  "lingua": "de",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 2706252929,
+  "pacco": "incontri-otto-neve26-2",
+  "tempo": 1.03,
+  "apre": "tedesco"
+ },
+ {
+  "id": "npc26-d8d19da6-regia",
+  "chiave": "p3/Ja. Heute ist wenig los. Schönen Tag noch.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ja. Heute ist wenig los. Schönen Tag noch.",
+  "lingua": "de",
+  "ritmo": 0.975,
+  "umore": "incontri",
+  "seme": 3637616038,
+  "pacco": "incontri-otto-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ja.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Heute ist wenig los.",
+    "ritmo": 0.993,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Schönen Tag noch.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-9a7c7fea-regia",
+  "chiave": "p3/Sì, certo. Dicevo che è una bella giornata.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Sì, certo. Dicevo che è una bella giornata.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 2591850474,
+  "pacco": "incontri-otto-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Sì, certo.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Dicevo che è una bella giornata.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-0dab789b-regia",
+  "chiave": "p3/La mattina presto è ancora meglio, non c’è nessuno.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "La mattina presto è ancora meglio, non c’è nessuno.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 229341339,
+  "pacco": "incontri-otto-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-fcbd88e9-regia",
+  "chiave": "p3/Ti ho visto scendere. Facciamo a chi arriva prima in fondo?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ti ho visto scendere. Facciamo a chi arriva prima in fondo?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 4240279785,
+  "pacco": "incontri-otto-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ho visto scendere.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Facciamo a chi arriva prima in fondo?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ],
+  "apre": "sfida"
+ },
+ {
+  "id": "npc26-405ea4a9-regia",
+  "chiave": "p3/Vai forte. Ti va una gara fino in fondo?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Vai forte. Ti va una gara fino in fondo?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 1079944361,
+  "pacco": "incontri-otto-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Vai forte.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ti va una gara fino in fondo?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-8244f55d-regia",
+  "chiave": "p3/Va bene, sarà per la prossima.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Va bene, sarà per la prossima.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 2185557341,
+  "pacco": "incontri-otto-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-362d5300-regia",
+  "chiave": "p3/I carabinieri cercano qualcuno vestito come te.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "I carabinieri cercano qualcuno vestito come te.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 908940032,
+  "pacco": "incontri-otto-neve26-2",
+  "tempo": 1.03,
+  "apre": "ricercato"
+ },
+ {
+  "id": "npc26-326be0e8-regia",
+  "chiave": "p3/Io non voglio problemi. Vai via, però.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Io non voglio problemi. Vai via, però.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "incontri",
+  "seme": 845930728,
+  "pacco": "incontri-otto-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Io non voglio problemi.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vai via, però.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-b14e24b9-regia",
+  "chiave": "p3/Sarà. Sono appena passati di qui.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Sarà. Sono appena passati di qui.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 2974688441,
+  "pacco": "incontri-otto-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-48402aa4-regia",
+  "chiave": "p3/Ciao, ci rivediamo. Grazie ancora per prima.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ciao, ci rivediamo. Grazie ancora per prima.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 1212164772,
+  "pacco": "incontri-otto-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ciao, ci rivediamo.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie ancora per prima.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ],
+  "apre": "amico"
+ },
+ {
+  "id": "npc26-a7c2823f-regia",
+  "chiave": "p3/Ehi, ti riconosco. Mi hai dato una mano.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ehi, ti riconosco. Mi hai dato una mano.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 2814542399,
+  "pacco": "incontri-otto-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ehi, ti riconosco.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi hai dato una mano.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-7697be3c-regia",
+  "chiave": "p3/Ho una barretta in più, tienila tu.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ho una barretta in più, tienila tu.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 1989656124,
+  "pacco": "incontri-otto-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-19dc10d1-regia",
+  "chiave": "p3/Ancora tu. Stavolta chiamo i carabinieri.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ancora tu. Stavolta chiamo i carabinieri.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 433852625,
+  "pacco": "incontri-otto-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ancora tu.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Stavolta chiamo i carabinieri.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ],
+  "apre": "rancore"
+ },
+ {
+  "id": "npc26-df2142a9-regia",
+  "chiave": "p3/Mi hai lasciato a terra e te ne sei andato.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Mi hai lasciato a terra e te ne sei andato.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 3743498921,
+  "pacco": "incontri-otto-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-fb7e9622-regia",
+  "chiave": "festa/Prost!",
+  "voce": "F4",
+  "personaggio": "ospite",
+  "testo": "Prost!",
+  "lingua": "de",
+  "umore": "prost",
+  "seme": 4219377186,
+  "pacco": "neve26-comparse-0",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-33ef6448-regia",
+  "chiave": "festa/Servus!",
+  "voce": "F4",
+  "personaggio": "ospite",
+  "testo": "Servus!",
+  "lingua": "de",
+  "umore": "ciao",
+  "seme": 871326792,
+  "pacco": "neve26-comparse-0",
+  "ritmo": 0.969,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-40c3d27a-regia",
+  "chiave": "festa/Sparano!",
+  "voce": "F4",
+  "personaggio": "ospite",
+  "testo": "Sparano!",
+  "lingua": "it",
+  "umore": "paura",
+  "seme": 1086575226,
+  "pacco": "neve26-comparse-0",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-e05a322b-regia",
+  "chiave": "festa/Via, via!",
+  "voce": "F4",
+  "personaggio": "ospite",
+  "testo": "Via, via!",
+  "lingua": "it",
+  "umore": "paura",
+  "seme": 3764007467,
+  "pacco": "neve26-comparse-0",
+  "ritmo": 0.969,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-3091f127-regia",
+  "chiave": "agente/Come sta? Ha battuto la testa?",
+  "voce": "M5",
+  "personaggio": "sciatore, carabiniere",
+  "testo": "Come sta? Ha battuto la testa?",
+  "lingua": "it",
+  "umore": "altroATerra",
+  "seme": 814870823,
+  "pacco": "neve26-comparse-0",
+  "ritmo": 0.975,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-ca3a058c-regia",
+  "chiave": "agente/Stia giù un momento. Dove le fa male?",
+  "voce": "M5",
+  "personaggio": "sciatore, carabiniere",
+  "testo": "Stia giù un momento. Dove le fa male?",
+  "lingua": "it",
+  "umore": "altroATerra",
+  "seme": 3392800140,
+  "pacco": "neve26-comparse-0",
+  "ritmo": 0.957,
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Stia giù un momento.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Dove le fa male?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-6f4397ea-regia",
+  "chiave": "scuola/Ho la neve nel collo.",
+  "voce": "F2",
+  "personaggio": "allievo",
+  "testo": "Ho la neve nel collo.",
+  "lingua": "it",
+  "umore": "caduto",
+  "seme": 1866700778,
+  "pacco": "neve26-comparse-0",
+  "ritmo": 0.975,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-18a346ba-regia",
+  "chiave": "pista-M/Ho preso una lamina.",
+  "voce": "M2",
+  "personaggio": "sciatore, gente",
+  "testo": "Ho preso una lamina.",
+  "lingua": "it",
+  "umore": "cadutoLamina",
+  "seme": 413353658,
+  "pacco": "neve26-comparse-0",
+  "ritmo": 0.975,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-06433a71-regia",
+  "chiave": "pista-F/Ho preso una lamina.",
+  "voce": "F3",
+  "personaggio": "sciatore, gente",
+  "testo": "Ho preso una lamina.",
+  "lingua": "it",
+  "umore": "cadutoLamina",
+  "seme": 105069169,
+  "pacco": "neve26-comparse-0",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-67c4f1bd-regia",
+  "chiave": "pista-M/Mi si è incastrato lo spigolo.",
+  "voce": "M2",
+  "personaggio": "sciatore, gente",
+  "testo": "Mi si è incastrato lo spigolo.",
+  "lingua": "it",
+  "umore": "cadutoLamina",
+  "seme": 1740960189,
+  "pacco": "neve26-comparse-0",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b2a187fc-regia",
+  "chiave": "pista-F/Mi si è incastrato lo spigolo.",
+  "voce": "F3",
+  "personaggio": "sciatore, gente",
+  "testo": "Mi si è incastrato lo spigolo.",
+  "lingua": "it",
+  "umore": "cadutoLamina",
+  "seme": 2996930556,
+  "pacco": "neve26-comparse-0",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-ddc73029-regia",
+  "chiave": "pista-M/Lo sci è andato per conto suo.",
+  "voce": "M2",
+  "personaggio": "sciatore, principiante",
+  "testo": "Lo sci è andato per conto suo.",
+  "lingua": "it",
+  "umore": "cadutoLamina",
+  "seme": 3720818729,
+  "pacco": "neve26-comparse-0",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-08a24668-regia",
+  "chiave": "pista-F/Lo sci è andato per conto suo.",
+  "voce": "F3",
+  "personaggio": "sciatore, principiante",
+  "testo": "Lo sci è andato per conto suo.",
+  "lingua": "it",
+  "umore": "cadutoLamina",
+  "seme": 144852584,
+  "pacco": "neve26-comparse-0",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-a4851887-regia",
+  "chiave": "pista-M/Verkantet. Alles gut.",
+  "voce": "M2",
+  "personaggio": "sciatore, turista",
+  "testo": "Verkantet. Alles gut.",
+  "lingua": "de",
+  "umore": "cadutoLamina",
+  "seme": 2760185991,
+  "pacco": "neve26-comparse-0",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2990d43e-regia",
+  "chiave": "pista-F/Verkantet. Alles gut.",
+  "voce": "F3",
+  "personaggio": "sciatore, turista",
+  "testo": "Verkantet. Alles gut.",
+  "lingua": "de",
+  "umore": "cadutoLamina",
+  "seme": 697357374,
+  "pacco": "neve26-comparse-0",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-355e24d2-regia",
+  "chiave": "pista-M/Qui è ghiaccio vivo.",
+  "voce": "M2",
+  "personaggio": "sciatore, gente",
+  "testo": "Qui è ghiaccio vivo.",
+  "lingua": "it",
+  "umore": "cadutoGhiaccio",
+  "seme": 895362258,
+  "pacco": "neve26-comparse-0",
+  "ritmo": 0.975,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b84be86b-regia",
+  "chiave": "pista-F/Qui è ghiaccio vivo.",
+  "voce": "F3",
+  "personaggio": "sciatore, gente",
+  "testo": "Qui è ghiaccio vivo.",
+  "lingua": "it",
+  "umore": "cadutoGhiaccio",
+  "seme": 3091982443,
+  "pacco": "neve26-comparse-1",
+  "ritmo": 0.975,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1e9189c8-regia",
+  "chiave": "pista-M/Occhio, sotto la neve è duro.",
+  "voce": "M2",
+  "personaggio": "sciatore, gente",
+  "testo": "Occhio, sotto la neve è duro.",
+  "lingua": "it",
+  "umore": "cadutoGhiaccio",
+  "seme": 512854472,
+  "pacco": "neve26-comparse-1",
+  "ritmo": 0.969,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-18871c3e-regia",
+  "chiave": "pista-F/Occhio, sotto la neve è duro.",
+  "voce": "F3",
+  "personaggio": "sciatore, gente",
+  "testo": "Occhio, sotto la neve è duro.",
+  "lingua": "it",
+  "umore": "cadutoGhiaccio",
+  "seme": 411507774,
+  "pacco": "neve26-comparse-1",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-54676855-regia",
+  "chiave": "pista-M/Scivola tutto, qui.",
+  "voce": "M2",
+  "personaggio": "sciatore, principiante",
+  "testo": "Scivola tutto, qui.",
+  "lingua": "it",
+  "umore": "cadutoGhiaccio",
+  "seme": 1416063061,
+  "pacco": "neve26-comparse-1",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b6c8fb13-regia",
+  "chiave": "pista-F/Scivola tutto, qui.",
+  "voce": "F3",
+  "personaggio": "sciatore, principiante",
+  "testo": "Scivola tutto, qui.",
+  "lingua": "it",
+  "umore": "cadutoGhiaccio",
+  "seme": 3066624787,
+  "pacco": "neve26-comparse-1",
+  "ritmo": 0.969,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-3e0ef100-regia",
+  "chiave": "pista-M/Eisplatte. Vorsicht.",
+  "voce": "M2",
+  "personaggio": "sciatore, turista",
+  "testo": "Eisplatte. Vorsicht.",
+  "lingua": "de",
+  "umore": "cadutoGhiaccio",
+  "seme": 1041166592,
+  "pacco": "neve26-comparse-1",
+  "ritmo": 0.969,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-20ee8dcb-regia",
+  "chiave": "pista-F/Eisplatte. Vorsicht.",
+  "voce": "F3",
+  "personaggio": "sciatore, turista",
+  "testo": "Eisplatte. Vorsicht.",
+  "lingua": "de",
+  "umore": "cadutoGhiaccio",
+  "seme": 552504779,
+  "pacco": "neve26-comparse-1",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-eac31b66-regia",
+  "chiave": "pista-M/Lastra di ghiaccio. Non l’ho vista.",
+  "voce": "M2",
+  "personaggio": "sciatore, anziano",
+  "testo": "Lastra di ghiaccio. Non l’ho vista.",
+  "lingua": "it",
+  "umore": "cadutoGhiaccio",
+  "seme": 3938655078,
+  "pacco": "neve26-comparse-1",
+  "ritmo": 0.975,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b001d995-regia",
+  "chiave": "pista-F/Lastra di ghiaccio. Non l’ho vista.",
+  "voce": "F3",
+  "personaggio": "sciatore, anziano",
+  "testo": "Lastra di ghiaccio. Non l’ho vista.",
+  "lingua": "it",
+  "umore": "cadutoGhiaccio",
+  "seme": 2952911253,
+  "pacco": "neve26-comparse-1",
+  "ritmo": 0.975,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-04b13632-regia",
+  "chiave": "scuola/Si scivola.",
+  "voce": "F2",
+  "personaggio": "allievo",
+  "testo": "Si scivola.",
+  "lingua": "it",
+  "umore": "cadutoGhiaccio",
+  "seme": 78722610,
+  "pacco": "neve26-comparse-1",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1e20fa47-regia",
+  "chiave": "pista-M/Ero seduto. Colpa mia.",
+  "voce": "M2",
+  "personaggio": "sciatore, gente",
+  "testo": "Ero seduto. Colpa mia.",
+  "lingua": "it",
+  "umore": "cadutoIndietro",
+  "seme": 505477703,
+  "pacco": "neve26-comparse-1",
+  "ritmo": 0.975,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2dadd35e-regia",
+  "chiave": "pista-F/Ero seduto. Colpa mia.",
+  "voce": "F3",
+  "personaggio": "sciatore, gente",
+  "testo": "Ero seduto. Colpa mia.",
+  "lingua": "it",
+  "umore": "cadutoIndietro",
+  "seme": 766366558,
+  "pacco": "neve26-comparse-1",
+  "ritmo": 0.975,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-10268e86-regia",
+  "chiave": "pista-M/Andavo troppo forte.",
+  "voce": "M2",
+  "personaggio": "sciatore, gente",
+  "testo": "Andavo troppo forte.",
+  "lingua": "it",
+  "umore": "cadutoIndietro",
+  "seme": 270962310,
+  "pacco": "neve26-comparse-1",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-0ec6f24d-regia",
+  "chiave": "pista-F/Andavo troppo forte.",
+  "voce": "F3",
+  "personaggio": "sciatore, gente",
+  "testo": "Andavo troppo forte.",
+  "lingua": "it",
+  "umore": "cadutoIndietro",
+  "seme": 247919181,
+  "pacco": "neve26-comparse-1",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-68b93fc7-regia",
+  "chiave": "pista-M/Non riuscivo più a frenare.",
+  "voce": "M2",
+  "personaggio": "sciatore, principiante",
+  "testo": "Non riuscivo più a frenare.",
+  "lingua": "it",
+  "umore": "cadutoIndietro",
+  "seme": 1756970951,
+  "pacco": "neve26-comparse-1",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d641ea71-regia",
+  "chiave": "pista-F/Non riuscivo più a frenare.",
+  "voce": "F3",
+  "personaggio": "sciatore, principiante",
+  "testo": "Non riuscivo più a frenare.",
+  "lingua": "it",
+  "umore": "cadutoIndietro",
+  "seme": 3594644081,
+  "pacco": "neve26-comparse-1",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-65fb7b74-regia",
+  "chiave": "p4/No, no. Hai ragione, scendo con la cabinovia.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "No, no. Hai ragione, scendo con la cabinovia.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 1710979956,
+  "pacco": "incontri-nives-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "No, no.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Hai ragione, scendo con la cabinovia.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-71e5508c-regia",
+  "chiave": "p4/Servus. Schöner Tag heute, oder?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Servus. Schöner Tag heute, oder?",
+  "lingua": "de",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 1910853772,
+  "pacco": "incontri-nives-neve26-2",
+  "tempo": 1.03,
+  "apre": "tedesco"
+ },
+ {
+  "id": "npc26-f956b60e-regia",
+  "chiave": "p4/Ja. Heute ist wenig los. Schönen Tag noch.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ja. Heute ist wenig los. Schönen Tag noch.",
+  "lingua": "de",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 4183209486,
+  "pacco": "incontri-nives-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ja.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Heute ist wenig los.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Schönen Tag noch.",
+    "ritmo": 0.963,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-648fa3c3-regia",
+  "chiave": "p4/Sì, certo. Dicevo che è una bella giornata.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Sì, certo. Dicevo che è una bella giornata.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 1687135171,
+  "pacco": "incontri-nives-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Sì, certo.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Dicevo che è una bella giornata.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-2ca77adf-regia",
+  "chiave": "p4/La mattina presto è ancora meglio, non c’è nessuno.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "La mattina presto è ancora meglio, non c’è nessuno.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 749173471,
+  "pacco": "incontri-nives-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-704d876e-regia",
+  "chiave": "p4/Ti ho visto scendere. Facciamo a chi arriva prima in fondo?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ti ho visto scendere. Facciamo a chi arriva prima in fondo?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 1884129134,
+  "pacco": "incontri-nives-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ho visto scendere.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Facciamo a chi arriva prima in fondo?",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ],
+  "apre": "sfida"
+ },
+ {
+  "id": "npc26-721f1055-regia",
+  "chiave": "p4/Vai forte. Ti va una gara fino in fondo?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Vai forte. Ti va una gara fino in fondo?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 1914638421,
+  "pacco": "incontri-nives-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Vai forte.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ti va una gara fino in fondo?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-65948534-regia",
+  "chiave": "p4/Va bene, sarà per la prossima.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Va bene, sarà per la prossima.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 1704232244,
+  "pacco": "incontri-nives-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-c99f9ee8-regia",
+  "chiave": "p4/I carabinieri cercano qualcuno vestito come te.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "I carabinieri cercano qualcuno vestito come te.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 3382681320,
+  "pacco": "incontri-nives-neve26-2",
+  "tempo": 1.03,
+  "apre": "ricercato"
+ },
+ {
+  "id": "npc26-d8f83b9a-regia",
+  "chiave": "p4/Io non voglio problemi. Vai via, però.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Io non voglio problemi. Vai via, però.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 3640146842,
+  "pacco": "incontri-nives-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Io non voglio problemi.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vai via, però.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-438fc447-regia",
+  "chiave": "p4/Sarà. Sono appena passati di qui.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Sarà. Sono appena passati di qui.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 1133495367,
+  "pacco": "incontri-nives-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1cccb162-regia",
+  "chiave": "p4/Ciao, ci rivediamo. Grazie ancora per prima.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ciao, ci rivediamo. Grazie ancora per prima.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 483176802,
+  "pacco": "incontri-nives-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ciao, ci rivediamo.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie ancora per prima.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ],
+  "apre": "amico"
+ },
+ {
+  "id": "npc26-958336c3-regia",
+  "chiave": "p4/Ehi, ti riconosco. Mi hai dato una mano.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ehi, ti riconosco. Mi hai dato una mano.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 2508404419,
+  "pacco": "incontri-nives-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ehi, ti riconosco.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi hai dato una mano.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-683350b9-regia",
+  "chiave": "p4/Ho una barretta in più, tienila tu.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ho una barretta in più, tienila tu.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 1748193465,
+  "pacco": "incontri-nives-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2145d865-regia",
+  "chiave": "p4/Ancora tu. Stavolta chiamo i carabinieri.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ancora tu. Stavolta chiamo i carabinieri.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 558225509,
+  "pacco": "incontri-nives-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ancora tu.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Stavolta chiamo i carabinieri.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ],
+  "apre": "rancore"
+ },
+ {
+  "id": "npc26-fea66901-regia",
+  "chiave": "p4/Mi hai lasciato a terra e te ne sei andato.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Mi hai lasciato a terra e te ne sei andato.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 4272318721,
+  "pacco": "incontri-nives-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-e759ec80-regia",
+  "chiave": "p5/No, no. Hai ragione, scendo con la cabinovia.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "No, no. Hai ragione, scendo con la cabinovia.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 3881430144,
+  "pacco": "incontri-jonas-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "No, no.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Hai ragione, scendo con la cabinovia.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-fcefff74-regia",
+  "chiave": "p5/Servus. Schöner Tag heute, oder?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Servus. Schöner Tag heute, oder?",
+  "lingua": "de",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 4243586932,
+  "pacco": "incontri-jonas-neve26-2",
+  "tempo": 1.03,
+  "apre": "tedesco"
+ },
+ {
+  "id": "npc26-9dd5058c-regia",
+  "chiave": "p5/Ja. Heute ist wenig los. Schönen Tag noch.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ja. Heute ist wenig los. Schönen Tag noch.",
+  "lingua": "de",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 2647983500,
+  "pacco": "incontri-jonas-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ja.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Heute ist wenig los.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Schönen Tag noch.",
+    "ritmo": 0.957,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-e62d3437-regia",
+  "chiave": "p5/Sì, certo. Dicevo che è una bella giornata.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Sì, certo. Dicevo che è una bella giornata.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 3861722167,
+  "pacco": "incontri-jonas-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Sì, certo.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Dicevo che è una bella giornata.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-4811c7c9-regia",
+  "chiave": "p5/La mattina presto è ancora meglio, non c’è nessuno.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "La mattina presto è ancora meglio, non c’è nessuno.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 1209124809,
+  "pacco": "incontri-jonas-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2d045555-regia",
+  "chiave": "p5/Ti ho visto scendere. Facciamo a chi arriva prima in fondo?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ti ho visto scendere. Facciamo a chi arriva prima in fondo?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 755258709,
+  "pacco": "incontri-jonas-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ho visto scendere.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Facciamo a chi arriva prima in fondo?",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ],
+  "apre": "sfida"
+ },
+ {
+  "id": "npc26-55cd90d0-regia",
+  "chiave": "p5/Vai forte. Ti va una gara fino in fondo?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Vai forte. Ti va una gara fino in fondo?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 1439535312,
+  "pacco": "incontri-jonas-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Vai forte.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ti va una gara fino in fondo?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-a7f02a1b-regia",
+  "chiave": "p5/Va bene, sarà per la prossima.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Va bene, sarà per la prossima.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 2817534491,
+  "pacco": "incontri-jonas-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-0e5bd59c-regia",
+  "chiave": "p5/I carabinieri cercano qualcuno vestito come te.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "I carabinieri cercano qualcuno vestito come te.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 240899484,
+  "pacco": "incontri-jonas-neve26-2",
+  "tempo": 1.03,
+  "apre": "ricercato"
+ },
+ {
+  "id": "npc26-92117586-regia",
+  "chiave": "p5/Io non voglio problemi. Vai via, però.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Io non voglio problemi. Vai via, però.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 2450617734,
+  "pacco": "incontri-jonas-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Io non voglio problemi.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vai via, però.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-c3fd8142-regia",
+  "chiave": "p5/Sarà. Sono appena passati di qui.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Sarà. Sono appena passati di qui.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "incontri",
+  "seme": 3288170818,
+  "pacco": "incontri-jonas-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2c87e559-regia",
+  "chiave": "p5/Ciao, ci rivediamo. Grazie ancora per prima.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ciao, ci rivediamo. Grazie ancora per prima.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 747103577,
+  "pacco": "incontri-jonas-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ciao, ci rivediamo.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie ancora per prima.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ],
+  "apre": "amico"
+ },
+ {
+  "id": "npc26-b251b646-regia",
+  "chiave": "p5/Ehi, ti riconosco. Mi hai dato una mano.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ehi, ti riconosco. Mi hai dato una mano.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 2991699526,
+  "pacco": "incontri-jonas-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ehi, ti riconosco.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi hai dato una mano.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-ca8d7a19-regia",
+  "chiave": "p5/Ho una barretta in più, tienila tu.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ho una barretta in più, tienila tu.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 3398269465,
+  "pacco": "incontri-jonas-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-8f2948ce-regia",
+  "chiave": "p5/Ancora tu. Stavolta chiamo i carabinieri.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ancora tu. Stavolta chiamo i carabinieri.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 2401847502,
+  "pacco": "incontri-jonas-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ancora tu.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Stavolta chiamo i carabinieri.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ],
+  "apre": "rancore"
+ },
+ {
+  "id": "npc26-9a25da83-regia",
+  "chiave": "p5/Mi hai lasciato a terra e te ne sei andato.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Mi hai lasciato a terra e te ne sei andato.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 2586172035,
+  "pacco": "incontri-jonas-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-7ce1918b-regia",
+  "chiave": "pista-F/Bene. Riparti piano.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Bene. Riparti piano.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "tuInPiedi",
+  "seme": 2095157643,
+  "pacco": "neve26-frasi-10",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1cc3aaea-regia",
+  "chiave": "pista-M/Meno male. Buona discesa.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Meno male. Buona discesa.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "tuInPiedi",
+  "seme": 482585322,
+  "pacco": "neve26-frasi-10",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-83e4ed79-regia",
+  "chiave": "pista-F/Meno male. Buona discesa.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Meno male. Buona discesa.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "tuInPiedi",
+  "seme": 2212818297,
+  "pacco": "neve26-frasi-10",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-3bfe555d-regia",
+  "chiave": "pista-M/Prendi fiato, prima.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Prendi fiato, prima.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "tuInPiedi",
+  "seme": 1006523741,
+  "pacco": "neve26-frasi-10",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-251e2996-regia",
+  "chiave": "pista-F/Prendi fiato, prima.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Prendi fiato, prima.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "tuInPiedi",
+  "seme": 622733718,
+  "pacco": "neve26-frasi-10",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-bb123516-regia",
+  "chiave": "pista-M/Ecco. Adesso due curve larghe, senza fretta.",
+  "voce": "M4",
+  "personaggio": "sciatore",
+  "testo": "Ecco. Adesso due curve larghe, senza fretta.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "tuInPiedi",
+  "seme": 3138532630,
+  "pacco": "neve26-frasi-10",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ecco.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Adesso due curve larghe, senza fretta.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-b6ae2cbb-regia",
+  "chiave": "pista-F/Ecco. Adesso due curve larghe, senza fretta.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Ecco. Adesso due curve larghe, senza fretta.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "tuInPiedi",
+  "seme": 3064868027,
+  "pacco": "neve26-frasi-10",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ecco.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Adesso due curve larghe, senza fretta.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-727bb184-regia",
+  "chiave": "pista-M/Dai, la prossima va meglio.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Dai, la prossima va meglio.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "tuInPiedi",
+  "seme": 1920708996,
+  "pacco": "neve26-frasi-10",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-829f2722-regia",
+  "chiave": "pista-F/Dai, la prossima va meglio.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Dai, la prossima va meglio.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "tuInPiedi",
+  "seme": 2191468322,
+  "pacco": "neve26-frasi-10",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-14472b51-regia",
+  "chiave": "pista-M/Super. Schönen Tag noch.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Super. Schönen Tag noch.",
+  "lingua": "de",
+  "ritmo": 0.957,
+  "umore": "tuInPiedi",
+  "seme": 340208465,
+  "pacco": "neve26-frasi-10",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-8b606cc2-regia",
+  "chiave": "pista-F/Super. Schönen Tag noch.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Super. Schönen Tag noch.",
+  "lingua": "de",
+  "ritmo": 0.969,
+  "umore": "tuInPiedi",
+  "seme": 2338352322,
+  "pacco": "neve26-frasi-10",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-977c7ec9-regia",
+  "chiave": "pista-M/Ah, sei tu. Un po’ più piano, adesso?",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Ah, sei tu. Un po’ più piano, adesso?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "riconosce",
+  "seme": 2541518537,
+  "pacco": "neve26-frasi-10",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ah, sei tu.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Un po’ più piano, adesso?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-f7c71a63-regia",
+  "chiave": "pista-F/Ah, sei tu. Un po’ più piano, adesso?",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Ah, sei tu. Un po’ più piano, adesso?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "riconosce",
+  "seme": 4157020771,
+  "pacco": "neve26-frasi-10",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ah, sei tu.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Un po’ più piano, adesso?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-84f74c89-regia",
+  "chiave": "pista-M/La giacca me la ricordo. Occhio.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "La giacca me la ricordo. Occhio.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "riconosce",
+  "seme": 2230799497,
+  "pacco": "neve26-frasi-10",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-04446f04-regia",
+  "chiave": "pista-F/La giacca me la ricordo. Occhio.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "La giacca me la ricordo. Occhio.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "riconosce",
+  "seme": 71593732,
+  "pacco": "neve26-frasi-10",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-85b651f7-regia",
+  "chiave": "pista-M/Guarda chi c’è. Hai imparato a frenare?",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Guarda chi c’è. Hai imparato a frenare?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "riconosce",
+  "seme": 2243318263,
+  "pacco": "neve26-frasi-10",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Guarda chi c’è.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Hai imparato a frenare?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-d9b1c405-regia",
+  "chiave": "pista-F/Guarda chi c’è. Hai imparato a frenare?",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Guarda chi c’è. Hai imparato a frenare?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "riconosce",
+  "seme": 3652305925,
+  "pacco": "neve26-frasi-11",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Guarda chi c’è.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Hai imparato a frenare?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-f7889190-regia",
+  "chiave": "pista-M/Ti tengo d’occhio, eh.",
+  "voce": "M4",
+  "personaggio": "sciatore",
+  "testo": "Ti tengo d’occhio, eh.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "riconosce",
+  "seme": 4152922512,
+  "pacco": "neve26-frasi-11",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-85693237-regia",
+  "chiave": "pista-F/Ti tengo d’occhio, eh.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Ti tengo d’occhio, eh.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "riconosce",
+  "seme": 2238263863,
+  "pacco": "neve26-frasi-11",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-e95df0d0-regia",
+  "chiave": "pista-M/State vicini a me. Arriva quello di prima.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "State vicini a me. Arriva quello di prima.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "riconosce",
+  "seme": 3915247824,
+  "pacco": "neve26-frasi-11",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "State vicini a me.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Arriva quello di prima.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-b55a6522-regia",
+  "chiave": "pista-F/State vicini a me. Arriva quello di prima.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "State vicini a me. Arriva quello di prima.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "riconosce",
+  "seme": 3042600226,
+  "pacco": "neve26-frasi-11",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "State vicini a me.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Arriva quello di prima.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-93806a6d-regia",
+  "chiave": "pista-M/Ah. Du schon wieder.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Ah. Du schon wieder.",
+  "lingua": "de",
+  "ritmo": 0.957,
+  "umore": "riconosce",
+  "seme": 2474666605,
+  "pacco": "neve26-frasi-11",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-8d6016a6-regia",
+  "chiave": "pista-F/Ah. Du schon wieder.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Ah. Du schon wieder.",
+  "lingua": "de",
+  "ritmo": 0.957,
+  "umore": "riconosce",
+  "seme": 2371884710,
+  "pacco": "neve26-frasi-11",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-c24a30ab-regia",
+  "chiave": "istruttore/Fate passare. Quello va forte.",
+  "voce": "M1",
+  "personaggio": "maestro scuola",
+  "testo": "Fate passare. Quello va forte.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "riconosce",
+  "seme": 3259642027,
+  "pacco": "neve26-frasi-11",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2ae5146c-regia",
+  "chiave": "pista-M/Stammi lontano, hai capito?",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Stammi lontano, hai capito?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "riconosce",
+  "seme": 719656044,
+  "pacco": "neve26-frasi-11",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-da0182ca-regia",
+  "chiave": "pista-F/Stammi lontano, hai capito?",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Stammi lontano, hai capito?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "riconosce",
+  "seme": 3657532106,
+  "pacco": "neve26-frasi-11",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-6e8999e2-regia",
+  "chiave": "pista-M/Con te ho già dato.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Con te ho già dato.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "riconosce",
+  "seme": 1854511586,
+  "pacco": "neve26-frasi-11",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-7069e529-regia",
+  "chiave": "pista-F/Con te ho già dato.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Con te ho già dato.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "riconosce",
+  "seme": 1885988137,
+  "pacco": "neve26-frasi-11",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-6ea4ce52-regia",
+  "chiave": "pista-M/Tu passa di là, per favore.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Tu passa di là, per favore.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "riconosce",
+  "seme": 1856294482,
+  "pacco": "neve26-frasi-11",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d05c1be4-regia",
+  "chiave": "pista-F/Tu passa di là, per favore.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Tu passa di là, per favore.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "riconosce",
+  "seme": 3495697380,
+  "pacco": "neve26-frasi-11",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-90906510-regia",
+  "chiave": "pista-M/Prova ad avvicinarti ancora.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Prova ad avvicinarti ancora.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "riconosce",
+  "seme": 2425382160,
+  "pacco": "neve26-frasi-11",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2e68b0a6-regia",
+  "chiave": "pista-F/Prova ad avvicinarti ancora.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Prova ad avvicinarti ancora.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "riconosce",
+  "seme": 778612902,
+  "pacco": "neve26-frasi-11",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-994d79c7-regia",
+  "chiave": "pista-M/Tu, alla larga da me.",
+  "voce": "M4",
+  "personaggio": "sciatore",
+  "testo": "Tu, alla larga da me.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "riconosce",
+  "seme": 2571991495,
+  "pacco": "neve26-frasi-12",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-fd3b104b-regia",
+  "chiave": "pista-F/Tu, alla larga da me.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Tu, alla larga da me.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "riconosce",
+  "seme": 4248506443,
+  "pacco": "neve26-frasi-12",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-27f51c78-regia",
+  "chiave": "pista-M/Stai lontano dai bambini.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Stai lontano dai bambini.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "riconosce",
+  "seme": 670375032,
+  "pacco": "neve26-frasi-12",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b8d25beb-regia",
+  "chiave": "pista-F/Stai lontano dai bambini.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Stai lontano dai bambini.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "riconosce",
+  "seme": 3100793835,
+  "pacco": "neve26-frasi-12",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d3ec069a-regia",
+  "chiave": "pista-M/Bleib weg von mir.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Bleib weg von mir.",
+  "lingua": "de",
+  "ritmo": 0.969,
+  "umore": "riconosce",
+  "seme": 3555460762,
+  "pacco": "neve26-frasi-12",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-c7246487-regia",
+  "chiave": "pista-F/Bleib weg von mir.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Bleib weg von mir.",
+  "lingua": "de",
+  "ritmo": 0.957,
+  "umore": "riconosce",
+  "seme": 3341051015,
+  "pacco": "neve26-frasi-12",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1d650eba-regia",
+  "chiave": "istruttore/Tieniti lontano dalla classe.",
+  "voce": "M1",
+  "personaggio": "maestro scuola",
+  "testo": "Tieniti lontano dalla classe.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "riconosce",
+  "seme": 493162170,
+  "pacco": "neve26-frasi-12",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-90454b73-regia",
+  "chiave": "pista-M/I carabinieri li ho già chiamati.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "I carabinieri li ho già chiamati.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "riconosce",
+  "seme": 2420460403,
+  "pacco": "neve26-frasi-12",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-fe3f58df-regia",
+  "chiave": "pista-F/I carabinieri li ho già chiamati.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "I carabinieri li ho già chiamati.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "riconosce",
+  "seme": 4265564383,
+  "pacco": "neve26-frasi-12",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2df1cea7-regia",
+  "chiave": "pista-M/Vai via. Ti stanno già cercando.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Vai via. Ti stanno già cercando.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "riconosce",
+  "seme": 770821799,
+  "pacco": "neve26-frasi-12",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-3fc5b5e4-regia",
+  "chiave": "pista-F/Vai via. Ti stanno già cercando.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Vai via. Ti stanno già cercando.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "riconosce",
+  "seme": 1069921764,
+  "pacco": "neve26-frasi-12",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-8c4f1c30-regia",
+  "chiave": "pista-M/Die Polizei kommt schon.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Die Polizei kommt schon.",
+  "lingua": "de",
+  "ritmo": 0.957,
+  "umore": "riconosce",
+  "seme": 2353994800,
+  "pacco": "neve26-frasi-12",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-17cd1aa2-regia",
+  "chiave": "pista-F/Die Polizei kommt schon.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Die Polizei kommt schon.",
+  "lingua": "de",
+  "ritmo": 0.963,
+  "umore": "riconosce",
+  "seme": 399317666,
+  "pacco": "neve26-frasi-12",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-92e8eaae-regia",
+  "chiave": "pista-M/Tutto bene?",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Tutto bene?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "altroATerra",
+  "seme": 2464737966,
+  "pacco": "neve26-frasi-12",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d8efa50d-regia",
+  "chiave": "pista-F/Tutto bene?",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Tutto bene?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "altroATerra",
+  "seme": 3639584013,
+  "pacco": "neve26-frasi-12",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-a60148b2-regia",
+  "chiave": "pista-M/Serve una mano?",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Serve una mano?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "altroATerra",
+  "seme": 2785102002,
+  "pacco": "neve26-frasi-12",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-98053ac3-regia",
+  "chiave": "pista-F/Serve una mano?",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Serve una mano?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "altroATerra",
+  "seme": 2550479555,
+  "pacco": "neve26-frasi-13",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-63c9fb45-regia",
+  "chiave": "pista-M/Alles gut?",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Alles gut?",
+  "lingua": "de",
+  "ritmo": 0.957,
+  "umore": "altroATerra",
+  "seme": 1674181445,
+  "pacco": "neve26-frasi-13",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b80229f5-regia",
+  "chiave": "pista-F/Alles gut?",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Alles gut?",
+  "lingua": "de",
+  "ritmo": 0.969,
+  "umore": "altroATerra",
+  "seme": 3087149557,
+  "pacco": "neve26-frasi-13",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-098fa270-regia",
+  "chiave": "pista-M/Resta giù un attimo. Come va?",
+  "voce": "M4",
+  "personaggio": "sciatore",
+  "testo": "Resta giù un attimo. Come va?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "altroATerra",
+  "seme": 160408176,
+  "pacco": "neve26-frasi-13",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-e6fa92b3-regia",
+  "chiave": "pista-F/Resta giù un attimo. Come va?",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Resta giù un attimo. Come va?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "altroATerra",
+  "seme": 3875181235,
+  "pacco": "neve26-frasi-13",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-4f2b5b34-regia",
+  "chiave": "pista-M/Sì, sì. Dammi un minuto.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Sì, sì. Dammi un minuto.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "altroRisponde",
+  "seme": 1328241460,
+  "pacco": "neve26-frasi-13",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-a70f8970-regia",
+  "chiave": "pista-F/Sì, sì. Dammi un minuto.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Sì, sì. Dammi un minuto.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "altroRisponde",
+  "seme": 2802813296,
+  "pacco": "neve26-frasi-13",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d42d8fa8-regia",
+  "chiave": "pista-M/Tutto intero, grazie.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Tutto intero, grazie.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "altroRisponde",
+  "seme": 3559755688,
+  "pacco": "neve26-frasi-13",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-59384311-regia",
+  "chiave": "pista-F/Tutto intero, grazie.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Tutto intero, grazie.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "altroRisponde",
+  "seme": 1496859409,
+  "pacco": "neve26-frasi-13",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-41aee8b9-regia",
+  "chiave": "pista-M/Ho solo preso una punta.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Ho solo preso una punta.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "altroRisponde",
+  "seme": 1101981881,
+  "pacco": "neve26-frasi-13",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-da2cee2b-regia",
+  "chiave": "pista-F/Ho solo preso una punta.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Ho solo preso una punta.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "altroRisponde",
+  "seme": 3660377643,
+  "pacco": "neve26-frasi-13",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-6161607f-regia",
+  "chiave": "pista-M/Sì. Più che altro la figuraccia.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Sì. Più che altro la figuraccia.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "altroRisponde",
+  "seme": 1633771647,
+  "pacco": "neve26-frasi-13",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-0f1b73d3-regia",
+  "chiave": "pista-F/Sì. Più che altro la figuraccia.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Sì. Più che altro la figuraccia.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "altroRisponde",
+  "seme": 253457363,
+  "pacco": "neve26-frasi-13",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-662cac40-regia",
+  "chiave": "pista-M/Ja, ja. Alles gut.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Ja, ja. Alles gut.",
+  "lingua": "de",
+  "ritmo": 0.969,
+  "umore": "altroRisponde",
+  "seme": 1714203712,
+  "pacco": "neve26-frasi-13",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-72e4ce5d-regia",
+  "chiave": "pista-F/Ja, ja. Alles gut.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Ja, ja. Alles gut.",
+  "lingua": "de",
+  "ritmo": 0.963,
+  "umore": "altroRisponde",
+  "seme": 1927597661,
+  "pacco": "neve26-frasi-13",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2479e645-regia",
+  "chiave": "scuola/Sì. Ho la neve nei guanti.",
+  "voce": "F2",
+  "personaggio": "allievo",
+  "testo": "Sì. Ho la neve nei guanti.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "altroRisponde",
+  "seme": 611968581,
+  "pacco": "neve26-frasi-13",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-51c454e3-regia",
+  "chiave": "pista-M/Credo di sì. Come mi rialzo?",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Credo di sì. Come mi rialzo?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "altroRisponde",
+  "seme": 1371821283,
+  "pacco": "neve26-frasi-14",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-f2c58d72-regia",
+  "chiave": "pista-F/Credo di sì. Come mi rialzo?",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Credo di sì. Come mi rialzo?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "altroRisponde",
+  "seme": 4073033074,
+  "pacco": "neve26-frasi-14",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1f65eae2-regia",
+  "chiave": "pista-M/Tutto a posto. Ho preso una punta.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Tutto a posto. Ho preso una punta.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "caduto",
+  "seme": 526772962,
+  "pacco": "neve26-frasi-14",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-711ff94e-regia",
+  "chiave": "pista-F/Tutto a posto. Ho preso una punta.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Tutto a posto. Ho preso una punta.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "caduto",
+  "seme": 1897920846,
+  "pacco": "neve26-frasi-14",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-95b08bba-regia",
+  "chiave": "pista-M/Lì sotto è ghiaccio.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Lì sotto è ghiaccio.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "caduto",
+  "seme": 2511375290,
+  "pacco": "neve26-frasi-14",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-a63da2a3-regia",
+  "chiave": "pista-F/Lì sotto è ghiaccio.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Lì sotto è ghiaccio.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "caduto",
+  "seme": 2789057187,
+  "pacco": "neve26-frasi-14",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-806409fc-regia",
+  "chiave": "pista-M/Niente di rotto.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Niente di rotto.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "caduto",
+  "seme": 2154039804,
+  "pacco": "neve26-frasi-14",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-26e57bd9-regia",
+  "chiave": "pista-F/Niente di rotto.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Niente di rotto.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "caduto",
+  "seme": 652573657,
+  "pacco": "neve26-frasi-14",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-fc34c865-regia",
+  "chiave": "pista-M/Non girava più.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Non girava più.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "caduto",
+  "seme": 4231317605,
+  "pacco": "neve26-frasi-14",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-5ab5ba40-regia",
+  "chiave": "pista-F/Non girava più.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Non girava più.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "caduto",
+  "seme": 1521859136,
+  "pacco": "neve26-frasi-14",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-7c323722-regia",
+  "chiave": "pista-M/Mi si sono incrociati gli sci.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Mi si sono incrociati gli sci.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "caduto",
+  "seme": 2083665698,
+  "pacco": "neve26-frasi-14",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-7a24a2d4-regia",
+  "chiave": "pista-F/Mi si sono incrociati gli sci.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Mi si sono incrociati gli sci.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "caduto",
+  "seme": 2049221332,
+  "pacco": "neve26-frasi-14",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-8c86e6a2-regia",
+  "chiave": "pista-M/Basta, la prossima la faccio a piedi.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Basta, la prossima la faccio a piedi.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "caduto",
+  "seme": 2357651106,
+  "pacco": "neve26-frasi-14",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d6442451-regia",
+  "chiave": "pista-F/Basta, la prossima la faccio a piedi.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Basta, la prossima la faccio a piedi.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "caduto",
+  "seme": 3594789969,
+  "pacco": "neve26-frasi-14",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-57a6ded2-regia",
+  "chiave": "pista-M/Troppo peso indietro.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Troppo peso indietro.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "caduto",
+  "seme": 1470553810,
+  "pacco": "neve26-frasi-14",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-dab3126b-regia",
+  "chiave": "pista-F/Troppo peso indietro.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Troppo peso indietro.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "caduto",
+  "seme": 3669168747,
+  "pacco": "neve26-frasi-14",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1e2dd928-regia",
+  "chiave": "pista-M/Ecco. Davanti a tutti.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Ecco. Davanti a tutti.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "caduto",
+  "seme": 506321192,
+  "pacco": "neve26-frasi-15",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2da0f031-regia",
+  "chiave": "pista-F/Ecco. Davanti a tutti.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Ecco. Davanti a tutti.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "caduto",
+  "seme": 765521969,
+  "pacco": "neve26-frasi-15",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-c6ad900a-regia",
+  "chiave": "pista-M/Nix passiert.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Nix passiert.",
+  "lingua": "de",
+  "ritmo": 0.957,
+  "umore": "caduto",
+  "seme": 3333263370,
+  "pacco": "neve26-frasi-15",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-e7d46d4d-regia",
+  "chiave": "pista-F/Nix passiert.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Nix passiert.",
+  "lingua": "de",
+  "ritmo": 0.981,
+  "umore": "caduto",
+  "seme": 3889458509,
+  "pacco": "neve26-frasi-15",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-8a622e96-regia",
+  "chiave": "pista-M/Con le lamine nuove non mi trovo.",
+  "voce": "M4",
+  "personaggio": "sciatore",
+  "testo": "Con le lamine nuove non mi trovo.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "caduto",
+  "seme": 2321690262,
+  "pacco": "neve26-frasi-15",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-7135f0e0-regia",
+  "chiave": "pista-F/Con le lamine nuove non mi trovo.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Con le lamine nuove non mi trovo.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "caduto",
+  "seme": 1899360480,
+  "pacco": "neve26-frasi-15",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-5adefd7d-regia",
+  "chiave": "scuola/Mi si è girato lo sci.",
+  "voce": "F2",
+  "personaggio": "allievo",
+  "testo": "Mi si è girato lo sci.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "caduto",
+  "seme": 1524563325,
+  "pacco": "neve26-frasi-15",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-a35fe75b-regia",
+  "chiave": "pista-M/A destra.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "A destra.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "passoDestra",
+  "seme": 2740971355,
+  "pacco": "neve26-frasi-15",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d065b1a5-regia",
+  "chiave": "pista-F/A destra.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "A destra.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "passoDestra",
+  "seme": 3496325541,
+  "pacco": "neve26-frasi-15",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-afca35c2-regia",
+  "chiave": "pista-M/Passo a destra.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Passo a destra.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "passoDestra",
+  "seme": 2949264834,
+  "pacco": "neve26-frasi-15",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-91ce47b3-regia",
+  "chiave": "pista-F/Passo a destra.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Passo a destra.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "passoDestra",
+  "seme": 2446215091,
+  "pacco": "neve26-frasi-15",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-24de4736-regia",
+  "chiave": "pista-M/Rechts, bitte.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Rechts, bitte.",
+  "lingua": "de",
+  "ritmo": 0.975,
+  "umore": "passoDestra",
+  "seme": 618546998,
+  "pacco": "neve26-frasi-15",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-4dfadd05-regia",
+  "chiave": "pista-F/Rechts, bitte.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Rechts, bitte.",
+  "lingua": "de",
+  "ritmo": 0.975,
+  "umore": "passoDestra",
+  "seme": 1308286213,
+  "pacco": "neve26-frasi-15",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-7b6f62f2-regia",
+  "chiave": "pista-M/A sinistra.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "A sinistra.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "passoSinistra",
+  "seme": 2070897394,
+  "pacco": "neve26-frasi-15",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-31682d51-regia",
+  "chiave": "pista-F/A sinistra.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "A sinistra.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "passoSinistra",
+  "seme": 828910929,
+  "pacco": "neve26-frasi-15",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b331eccc-regia",
+  "chiave": "pista-M/Passo a sinistra.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Passo a sinistra.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "passoSinistra",
+  "seme": 3006393548,
+  "pacco": "neve26-frasi-15",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-792e8e04-regia",
+  "chiave": "pista-F/Passo a sinistra.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Passo a sinistra.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "passoSinistra",
+  "seme": 2033094148,
+  "pacco": "neve26-frasi-16",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-9d3ff911-regia",
+  "chiave": "pista-M/Links, bitte.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Links, bitte.",
+  "lingua": "de",
+  "ritmo": 0.963,
+  "umore": "passoSinistra",
+  "seme": 2638215441,
+  "pacco": "neve26-frasi-16",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-bc460456-regia",
+  "chiave": "pista-F/Links, bitte.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Links, bitte.",
+  "lingua": "de",
+  "ritmo": 0.975,
+  "umore": "passoSinistra",
+  "seme": 3158705238,
+  "pacco": "neve26-frasi-16",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-aad0113c-regia",
+  "chiave": "pista-M/Ah, è così? Ci vediamo in fondo.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Ah, è così? Ci vediamo in fondo.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "superato",
+  "seme": 2865762620,
+  "pacco": "neve26-frasi-16",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-c4aa0290-regia",
+  "chiave": "pista-F/Ah, è così? Ci vediamo in fondo.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Ah, è così? Ci vediamo in fondo.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "superato",
+  "seme": 3299476112,
+  "pacco": "neve26-frasi-16",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-cbd6d0f9-regia",
+  "chiave": "pista-M/Però. Vediamo se tieni.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Però. Vediamo se tieni.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "superato",
+  "seme": 3419853049,
+  "pacco": "neve26-frasi-16",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-5054d66b-regia",
+  "chiave": "pista-F/Però. Vediamo se tieni.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Però. Vediamo se tieni.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "superato",
+  "seme": 1347737195,
+  "pacco": "neve26-frasi-16",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-042d2b7f-regia",
+  "chiave": "pista-M/Ti aspetto in fondo.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Ti aspetto in fondo.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "ripassa",
+  "seme": 70069119,
+  "pacco": "neve26-frasi-16",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1acd57b4-regia",
+  "chiave": "pista-F/Ti aspetto in fondo.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Ti aspetto in fondo.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "ripassa",
+  "seme": 449664948,
+  "pacco": "neve26-frasi-16",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-69af716e-regia",
+  "chiave": "pista-M/Bella tirata.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Bella tirata.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "ripassa",
+  "seme": 1773105518,
+  "pacco": "neve26-frasi-16",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-48d68c29-regia",
+  "chiave": "pista-F/Bella tirata.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Bella tirata.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "ripassa",
+  "seme": 1222020137,
+  "pacco": "neve26-frasi-16",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-dcbb1d0b-regia",
+  "chiave": "pista-M/Ich warte auf die anderen.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Ich warte auf die anderen.",
+  "lingua": "de",
+  "ritmo": 0.969,
+  "umore": "seduto",
+  "seme": 3703250187,
+  "pacco": "neve26-frasi-16",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-349fcf4f-regia",
+  "chiave": "pista-F/Ich warte auf die anderen.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Ich warte auf die anderen.",
+  "lingua": "de",
+  "ritmo": 0.969,
+  "umore": "seduto",
+  "seme": 882888527,
+  "pacco": "neve26-frasi-16",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d265d097-regia",
+  "chiave": "pista-M/Aspetto gli altri.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Aspetto gli altri.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "seduto",
+  "seme": 3529887895,
+  "pacco": "neve26-frasi-16",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-c6adb28a-regia",
+  "chiave": "pista-F/Aspetto gli altri.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Aspetto gli altri.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "seduto",
+  "seme": 3333272202,
+  "pacco": "neve26-frasi-16",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-c2609778-regia",
+  "chiave": "pista-M/Due minuti. Ho le caviglie a pezzi.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Due minuti. Ho le caviglie a pezzi.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "seduto",
+  "seme": 3261110136,
+  "pacco": "neve26-frasi-16",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-9cd33555-regia",
+  "chiave": "pista-F/Due minuti. Ho le caviglie a pezzi.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Due minuti. Ho le caviglie a pezzi.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "seduto",
+  "seme": 2631087445,
+  "pacco": "neve26-frasi-17",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-58a333b5-regia",
+  "chiave": "pista-M/Mi alzo quando non passa nessuno.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Mi alzo quando non passa nessuno.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "seduto",
+  "seme": 1487090613,
+  "pacco": "neve26-frasi-17",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-4a9748f6-regia",
+  "chiave": "pista-F/Mi alzo quando non passa nessuno.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Mi alzo quando non passa nessuno.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "seduto",
+  "seme": 1251428598,
+  "pacco": "neve26-frasi-17",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2ec9c710-regia",
+  "chiave": "pista-M/Aspetto che mi tornino le gambe.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Aspetto che mi tornino le gambe.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "seduto",
+  "seme": 784975632,
+  "pacco": "neve26-frasi-17",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-ae7ae49d-regia",
+  "chiave": "pista-F/Aspetto che mi tornino le gambe.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Aspetto che mi tornino le gambe.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "seduto",
+  "seme": 2927289501,
+  "pacco": "neve26-frasi-17",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-e4b22182-regia",
+  "chiave": "pista-M/Vista da qui è più ripida.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Vista da qui è più ripida.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "seduto",
+  "seme": 3836879234,
+  "pacco": "neve26-frasi-17",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-5a4af434-regia",
+  "chiave": "pista-F/Vista da qui è più ripida.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Vista da qui è più ripida.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "seduto",
+  "seme": 1514861620,
+  "pacco": "neve26-frasi-17",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-7e7cc1f6-regia",
+  "chiave": "pista-M/Prendo fiato e riparto.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Prendo fiato e riparto.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "riposa",
+  "seme": 2122105334,
+  "pacco": "neve26-frasi-17",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-9b99d3e2-regia",
+  "chiave": "pista-F/Prendo fiato e riparto.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Prendo fiato e riparto.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "riposa",
+  "seme": 2610549730,
+  "pacco": "neve26-frasi-17",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-4049bfcf-regia",
+  "chiave": "pista-M/Mi bruciano le cosce.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Mi bruciano le cosce.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "riposa",
+  "seme": 1078575055,
+  "pacco": "neve26-frasi-17",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-cd5c7376-regia",
+  "chiave": "pista-F/Mi bruciano le cosce.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Mi bruciano le cosce.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "riposa",
+  "seme": 3445388150,
+  "pacco": "neve26-frasi-17",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-9bf9b02a-regia",
+  "chiave": "pista-M/Ieri ho sciato troppo. Oggi si paga.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Ieri ho sciato troppo. Oggi si paga.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "riposa",
+  "seme": 2616832042,
+  "pacco": "neve26-frasi-17",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ieri ho sciato troppo.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Oggi si paga.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-5fc56800-regia",
+  "chiave": "pista-F/Ieri ho sciato troppo. Oggi si paga.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Ieri ho sciato troppo. Oggi si paga.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "riposa",
+  "seme": 1606772736,
+  "pacco": "neve26-frasi-17",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ieri ho sciato troppo.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Oggi si paga.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-60a087af-regia",
+  "chiave": "pista-M/Una volta la facevo senza fermarmi.",
+  "voce": "M4",
+  "personaggio": "sciatore",
+  "testo": "Una volta la facevo senza fermarmi.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "riposa",
+  "seme": 1621133231,
+  "pacco": "neve26-frasi-17",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d77080b7-regia",
+  "chiave": "pista-F/Una volta la facevo senza fermarmi.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Una volta la facevo senza fermarmi.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "riposa",
+  "seme": 3614474423,
+  "pacco": "neve26-frasi-17",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-3b6e54be-regia",
+  "chiave": "pista-M/È lunga, questa pista.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "È lunga, questa pista.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "riposa",
+  "seme": 997086398,
+  "pacco": "neve26-frasi-17",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-de8b46aa-regia",
+  "chiave": "pista-F/È lunga, questa pista.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "È lunga, questa pista.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "riposa",
+  "seme": 3733669546,
+  "pacco": "neve26-frasi-18",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-6d189166-regia",
+  "chiave": "pista-M/Kurze Pause. Le gambe.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Kurze Pause. Le gambe.",
+  "lingua": "de",
+  "ritmo": 0.957,
+  "umore": "riposa",
+  "seme": 1830326630,
+  "pacco": "neve26-frasi-18",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-5e95b87f-regia",
+  "chiave": "pista-F/Kurze Pause. Le gambe.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Kurze Pause. Le gambe.",
+  "lingua": "de",
+  "ritmo": 0.981,
+  "umore": "riposa",
+  "seme": 1586870399,
+  "pacco": "neve26-frasi-18",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-0ae7b2aa-regia",
+  "chiave": "pista-M/Der Schuh drückt.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Der Schuh drückt.",
+  "lingua": "de",
+  "ritmo": 0.981,
+  "umore": "allaccia",
+  "seme": 182956714,
+  "pacco": "neve26-frasi-18",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1e2fd0b7-regia",
+  "chiave": "pista-F/Der Schuh drückt.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Der Schuh drückt.",
+  "lingua": "de",
+  "ritmo": 0.975,
+  "umore": "allaccia",
+  "seme": 506450103,
+  "pacco": "neve26-frasi-18",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2a8a1511-regia",
+  "chiave": "pista-M/Lo scarpone destro mi stringe.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Lo scarpone destro mi stringe.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "allaccia",
+  "seme": 713692433,
+  "pacco": "neve26-frasi-18",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2c9c80e7-regia",
+  "chiave": "pista-F/Lo scarpone destro mi stringe.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Lo scarpone destro mi stringe.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "allaccia",
+  "seme": 748454119,
+  "pacco": "neve26-frasi-18",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-7917a1ea-regia",
+  "chiave": "pista-M/Mi si è aperto un gancio.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Mi si è aperto un gancio.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "allaccia",
+  "seme": 2031591914,
+  "pacco": "neve26-frasi-18",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-913373ae-regia",
+  "chiave": "pista-F/Mi si è aperto un gancio.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Mi si è aperto un gancio.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "allaccia",
+  "seme": 2436068270,
+  "pacco": "neve26-frasi-18",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-70de95f1-regia",
+  "chiave": "pista-M/Noleggiati stamattina. Un numero in meno.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Noleggiati stamattina. Un numero in meno.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "allaccia",
+  "seme": 1893635569,
+  "pacco": "neve26-frasi-18",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Noleggiati stamattina.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Un numero in meno.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-c700539e-regia",
+  "chiave": "pista-F/Noleggiati stamattina. Un numero in meno.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Noleggiati stamattina. Un numero in meno.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "allaccia",
+  "seme": 3338687390,
+  "pacco": "neve26-frasi-18",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Noleggiati stamattina.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Un numero in meno.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-5a1120d9-regia",
+  "chiave": "pista-M/Ich warte auf jemanden.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Ich warte auf jemanden.",
+  "lingua": "de",
+  "ritmo": 0.963,
+  "umore": "guarda",
+  "seme": 1511071961,
+  "pacco": "neve26-frasi-18",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-bff432cd-regia",
+  "chiave": "pista-F/Ich warte auf jemanden.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Ich warte auf jemanden.",
+  "lingua": "de",
+  "ritmo": 0.957,
+  "umore": "guarda",
+  "seme": 3220452045,
+  "pacco": "neve26-frasi-18",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d42fd434-regia",
+  "chiave": "pista-M/Aspetto un amico. È rimasto su.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Aspetto un amico. È rimasto su.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "guarda",
+  "seme": 3559904308,
+  "pacco": "neve26-frasi-18",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-549cf7b9-regia",
+  "chiave": "pista-F/Aspetto un amico. È rimasto su.",
+  "voce": "F3",
+  "personaggio": "sciatore",
+  "testo": "Aspetto un amico. È rimasto su.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "guarda",
+  "seme": 1419573177,
+  "pacco": "neve26-frasi-18",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-cd4d6995-regia",
+  "chiave": "pista-M/Guardo da che parte c’è meno gente.",
+  "voce": "M2",
+  "personaggio": "sciatore",
+  "testo": "Guardo da che parte c’è meno gente.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "guarda",
+  "seme": 3444402581,
+  "pacco": "neve26-frasi-18",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-6d45bdff-regia",
+  "chiave": "pista-M/Zu schnell gewesen.",
+  "voce": "M2",
+  "personaggio": "sciatore, turista",
+  "testo": "Zu schnell gewesen.",
+  "lingua": "de",
+  "umore": "cadutoIndietro",
+  "seme": 1833287167,
+  "pacco": "neve26-comparse-2",
+  "ritmo": 0.969,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-8fea2eb9-regia",
+  "chiave": "pista-F/Zu schnell gewesen.",
+  "voce": "F3",
+  "personaggio": "sciatore, turista",
+  "testo": "Zu schnell gewesen.",
+  "lingua": "de",
+  "umore": "cadutoIndietro",
+  "seme": 2414489273,
+  "pacco": "neve26-comparse-2",
+  "ritmo": 0.975,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-0ac1ae29-regia",
+  "chiave": "pista-M/Mi dai una mano ad alzarmi?",
+  "voce": "M2",
+  "personaggio": "sciatore, gente",
+  "testo": "Mi dai una mano ad alzarmi?",
+  "lingua": "it",
+  "umore": "chiedeMano",
+  "seme": 180465193,
+  "pacco": "neve26-comparse-2",
+  "ritmo": 0.975,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-fa25388f-regia",
+  "chiave": "pista-F/Mi dai una mano ad alzarmi?",
+  "voce": "F3",
+  "personaggio": "sciatore, gente",
+  "testo": "Mi dai una mano ad alzarmi?",
+  "lingua": "it",
+  "umore": "chiedeMano",
+  "seme": 4196743311,
+  "pacco": "neve26-comparse-2",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-3e673037-regia",
+  "chiave": "pista-M/Da solo non mi tiro su. Mi aiuti?",
+  "voce": "M2",
+  "personaggio": "sciatore, gente",
+  "testo": "Da solo non mi tiro su. Mi aiuti?",
+  "lingua": "it",
+  "umore": "chiedeMano",
+  "seme": 1046949943,
+  "pacco": "neve26-comparse-2",
+  "ritmo": 0.975,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2c534b74-regia",
+  "chiave": "pista-F/Da solo non mi tiro su. Mi aiuti?",
+  "voce": "F3",
+  "personaggio": "sciatore, gente",
+  "testo": "Da solo non mi tiro su. Mi aiuti?",
+  "lingua": "it",
+  "umore": "chiedeMano",
+  "seme": 743656308,
+  "pacco": "neve26-comparse-2",
+  "ritmo": 0.975,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b38399b8-regia",
+  "chiave": "pista-M/Kannst du mir helfen? Una mano?",
+  "voce": "M2",
+  "personaggio": "sciatore, turista",
+  "testo": "Kannst du mir helfen? Una mano?",
+  "lingua": "de",
+  "umore": "chiedeMano",
+  "seme": 3011746232,
+  "pacco": "neve26-comparse-2",
+  "ritmo": 0.969,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-66e6eff9-regia",
+  "chiave": "pista-F/Kannst du mir helfen? Una mano?",
+  "voce": "F3",
+  "personaggio": "sciatore, turista",
+  "testo": "Kannst du mir helfen? Una mano?",
+  "lingua": "de",
+  "umore": "chiedeMano",
+  "seme": 1726410745,
+  "pacco": "neve26-comparse-2",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-533964dc-regia",
+  "chiave": "pista-M/Dammi la mano, per favore.",
+  "voce": "M2",
+  "personaggio": "sciatore, anziano",
+  "testo": "Dammi la mano, per favore.",
+  "lingua": "it",
+  "umore": "chiedeMano",
+  "seme": 1396270300,
+  "pacco": "neve26-comparse-2",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-bb1db698-regia",
+  "chiave": "pista-F/Dammi la mano, per favore.",
+  "voce": "F3",
+  "personaggio": "sciatore, anziano",
+  "testo": "Dammi la mano, per favore.",
+  "lingua": "it",
+  "umore": "chiedeMano",
+  "seme": 3139286680,
+  "pacco": "neve26-comparse-2",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-266bebff-regia",
+  "chiave": "pista-M/Non so come ci si rialza.",
+  "voce": "M2",
+  "personaggio": "sciatore, principiante",
+  "testo": "Non so come ci si rialza.",
+  "lingua": "it",
+  "umore": "chiedeMano",
+  "seme": 644606975,
+  "pacco": "neve26-comparse-2",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b94cac6c-regia",
+  "chiave": "pista-F/Non so come ci si rialza.",
+  "voce": "F3",
+  "personaggio": "sciatore, principiante",
+  "testo": "Non so come ci si rialza.",
+  "lingua": "it",
+  "umore": "chiedeMano",
+  "seme": 3108809836,
+  "pacco": "neve26-comparse-2",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2b58a5e1-regia",
+  "chiave": "pista-M/Il ginocchio. Non riesco ad appoggiarlo.",
+  "voce": "M2",
+  "personaggio": "sciatore, gente",
+  "testo": "Il ginocchio. Non riesco ad appoggiarlo.",
+  "lingua": "it",
+  "umore": "chiedeMale",
+  "seme": 727229921,
+  "pacco": "neve26-comparse-2",
+  "ritmo": 0.963,
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il ginocchio.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Non riesco ad appoggiarlo.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-4be3c14b-regia",
+  "chiave": "pista-F/Il ginocchio. Non riesco ad appoggiarlo.",
+  "voce": "F3",
+  "personaggio": "sciatore, gente",
+  "testo": "Il ginocchio. Non riesco ad appoggiarlo.",
+  "lingua": "it",
+  "umore": "chiedeMale",
+  "seme": 1273217355,
+  "pacco": "neve26-comparse-2",
+  "ritmo": 0.957,
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il ginocchio.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Non riesco ad appoggiarlo.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-ea09c618-regia",
+  "chiave": "pista-M/Mi sa che da solo non scendo.",
+  "voce": "M2",
+  "personaggio": "sciatore, gente",
+  "testo": "Mi sa che da solo non scendo.",
+  "lingua": "it",
+  "umore": "chiedeMale",
+  "seme": 3926509080,
+  "pacco": "neve26-comparse-2",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-49081f89-regia",
+  "chiave": "pista-F/Mi sa che da solo non scendo.",
+  "voce": "F3",
+  "personaggio": "sciatore, gente",
+  "testo": "Mi sa che da solo non scendo.",
+  "lingua": "it",
+  "umore": "chiedeMale",
+  "seme": 1225269129,
+  "pacco": "neve26-comparse-2",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-ea0ad72a-regia",
+  "chiave": "pista-M/Das Knie. Non riesco.",
+  "voce": "M2",
+  "personaggio": "sciatore, turista",
+  "testo": "Das Knie. Non riesco.",
+  "lingua": "de",
+  "umore": "chiedeMale",
+  "seme": 3926578986,
+  "pacco": "neve26-comparse-3",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-671f1b93-regia",
+  "chiave": "pista-F/Das Knie. Non riesco.",
+  "voce": "F3",
+  "personaggio": "sciatore, turista",
+  "testo": "Das Knie. Non riesco.",
+  "lingua": "de",
+  "umore": "chiedeMale",
+  "seme": 1730091923,
+  "pacco": "neve26-comparse-3",
+  "ritmo": 0.975,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-658a7efe-regia",
+  "chiave": "pista-M/Grazie. Adesso ci sto in piedi.",
+  "voce": "M2",
+  "personaggio": "sciatore, gente",
+  "testo": "Grazie. Adesso ci sto in piedi.",
+  "lingua": "it",
+  "umore": "grazieMano",
+  "seme": 1703575294,
+  "pacco": "neve26-comparse-3",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b0ef08bf-regia",
+  "chiave": "pista-F/Grazie. Adesso ci sto in piedi.",
+  "voce": "F3",
+  "personaggio": "sciatore, gente",
+  "testo": "Grazie. Adesso ci sto in piedi.",
+  "lingua": "it",
+  "umore": "grazieMano",
+  "seme": 2968455359,
+  "pacco": "neve26-comparse-3",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-24e491d8-regia",
+  "chiave": "pista-M/Grazie, davvero. Buona discesa.",
+  "voce": "M2",
+  "personaggio": "sciatore, gente",
+  "testo": "Grazie, davvero. Buona discesa.",
+  "lingua": "it",
+  "umore": "grazieMano",
+  "seme": 618959320,
+  "pacco": "neve26-comparse-3",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-f181e799-regia",
+  "chiave": "pista-F/Grazie, davvero. Buona discesa.",
+  "voce": "F3",
+  "personaggio": "sciatore, gente",
+  "testo": "Grazie, davvero. Buona discesa.",
+  "lingua": "it",
+  "umore": "grazieMano",
+  "seme": 4051822489,
+  "pacco": "neve26-comparse-3",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-557f80d1-regia",
+  "chiave": "pista-M/Danke dir. Sehr nett.",
+  "voce": "M2",
+  "personaggio": "sciatore, turista",
+  "testo": "Danke dir. Sehr nett.",
+  "lingua": "de",
+  "umore": "grazieMano",
+  "seme": 1434419409,
+  "pacco": "neve26-comparse-3",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d86a4c68-regia",
+  "chiave": "pista-F/Danke dir. Sehr nett.",
+  "voce": "F3",
+  "personaggio": "sciatore, turista",
+  "testo": "Danke dir. Sehr nett.",
+  "lingua": "de",
+  "umore": "grazieMano",
+  "seme": 3630845032,
+  "pacco": "neve26-comparse-3",
+  "ritmo": 0.969,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-60f8131f-regia",
+  "chiave": "pista-M/Grazie. Scendo pianissimo.",
+  "voce": "M2",
+  "personaggio": "sciatore, principiante",
+  "testo": "Grazie. Scendo pianissimo.",
+  "lingua": "it",
+  "umore": "grazieMano",
+  "seme": 1626870559,
+  "pacco": "neve26-comparse-3",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-88dcc15b-regia",
+  "chiave": "pista-F/Grazie. Scendo pianissimo.",
+  "voce": "F3",
+  "personaggio": "sciatore, principiante",
+  "testo": "Grazie. Scendo pianissimo.",
+  "lingua": "it",
+  "umore": "grazieMano",
+  "seme": 2296168795,
+  "pacco": "neve26-comparse-3",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-016abe2b-regia",
+  "chiave": "pista-M/Ecco. Grazie.",
+  "voce": "M2",
+  "personaggio": "sciatore, gente",
+  "testo": "Ecco. Grazie.",
+  "lingua": "it",
+  "umore": "grazieAltro",
+  "seme": 23772715,
+  "pacco": "neve26-comparse-3",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2013436c-regia",
+  "chiave": "pista-F/Ecco. Grazie.",
+  "voce": "F3",
+  "personaggio": "sciatore, gente",
+  "testo": "Ecco. Grazie.",
+  "lingua": "it",
+  "umore": "grazieAltro",
+  "seme": 538133356,
+  "pacco": "neve26-comparse-3",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-8421065a-regia",
+  "chiave": "pista-M/Va già meglio. Grazie.",
+  "voce": "M2",
+  "personaggio": "sciatore, gente",
+  "testo": "Va già meglio. Grazie.",
+  "lingua": "it",
+  "umore": "grazieAltro",
+  "seme": 2216756826,
+  "pacco": "neve26-comparse-3",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-61c4144e-regia",
+  "chiave": "pista-F/Va già meglio. Grazie.",
+  "voce": "F3",
+  "personaggio": "sciatore, gente",
+  "testo": "Va già meglio. Grazie.",
+  "lingua": "it",
+  "umore": "grazieAltro",
+  "seme": 1640240206,
+  "pacco": "neve26-comparse-3",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1a102ace-regia",
+  "chiave": "pista-M/Danke. Geht schon.",
+  "voce": "M2",
+  "personaggio": "sciatore, turista",
+  "testo": "Danke. Geht schon.",
+  "lingua": "de",
+  "umore": "grazieAltro",
+  "seme": 437267150,
+  "pacco": "neve26-comparse-3",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-0ed848d3-regia",
+  "chiave": "pista-F/Danke. Geht schon.",
+  "voce": "F3",
+  "personaggio": "sciatore, turista",
+  "testo": "Danke. Geht schon.",
+  "lingua": "de",
+  "umore": "grazieAltro",
+  "seme": 249055443,
+  "pacco": "neve26-comparse-3",
+  "ritmo": 0.975,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-f79d7801-regia",
+  "chiave": "pista-M/Grazie che ti sei fermato.",
+  "voce": "M2",
+  "personaggio": "sciatore, gente",
+  "testo": "Grazie che ti sei fermato.",
+  "lingua": "it",
+  "umore": "grazieMale",
+  "seme": 4154292225,
+  "pacco": "neve26-comparse-4",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1fb9aa45-regia",
+  "chiave": "pista-F/Grazie che ti sei fermato.",
+  "voce": "F3",
+  "personaggio": "sciatore, gente",
+  "testo": "Grazie che ti sei fermato.",
+  "lingua": "it",
+  "umore": "grazieMale",
+  "seme": 532261445,
+  "pacco": "neve26-comparse-4",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-67e4b25b-regia",
+  "chiave": "pista-M/Danke fürs Anhalten.",
+  "voce": "M2",
+  "personaggio": "sciatore, turista",
+  "testo": "Danke fürs Anhalten.",
+  "lingua": "de",
+  "umore": "grazieMale",
+  "seme": 1743041115,
+  "pacco": "neve26-comparse-4",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-eaf17ee2-regia",
+  "chiave": "pista-F/Danke fürs Anhalten.",
+  "voce": "F3",
+  "personaggio": "sciatore, turista",
+  "testo": "Danke fürs Anhalten.",
+  "lingua": "de",
+  "umore": "grazieMale",
+  "seme": 3941695202,
+  "pacco": "neve26-comparse-4",
+  "ritmo": 0.969,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-4796f16b-regia",
+  "chiave": "pista-M/Soccorso piste? Una persona a terra, il ginocchio.",
+  "voce": "M2",
+  "personaggio": "sciatore, gente",
+  "testo": "Soccorso piste? Una persona a terra, il ginocchio.",
+  "lingua": "it",
+  "umore": "chiamaSoccorso",
+  "seme": 1201074539,
+  "pacco": "neve26-comparse-4",
+  "ritmo": 0.981,
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Soccorso piste?",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Una persona a terra, il ginocchio.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-dca6af5c-regia",
+  "chiave": "pista-F/Soccorso piste? Una persona a terra, il ginocchio.",
+  "voce": "F3",
+  "personaggio": "sciatore, gente",
+  "testo": "Soccorso piste? Una persona a terra, il ginocchio.",
+  "lingua": "it",
+  "umore": "chiamaSoccorso",
+  "seme": 3701911388,
+  "pacco": "neve26-comparse-4",
+  "ritmo": 0.975,
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Soccorso piste?",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Una persona a terra, il ginocchio.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-862a172b-regia",
+  "chiave": "pista-M/Servirebbe il toboga. Siamo a bordo pista.",
+  "voce": "M2",
+  "personaggio": "sciatore, gente",
+  "testo": "Servirebbe il toboga. Siamo a bordo pista.",
+  "lingua": "it",
+  "umore": "chiamaSoccorso",
+  "seme": 2250905387,
+  "pacco": "neve26-comparse-4",
+  "ritmo": 0.969,
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Servirebbe il toboga.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Siamo a bordo pista.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-da2d82d9-regia",
+  "chiave": "pista-F/Servirebbe il toboga. Siamo a bordo pista.",
+  "voce": "F3",
+  "personaggio": "sciatore, gente",
+  "testo": "Servirebbe il toboga. Siamo a bordo pista.",
+  "lingua": "it",
+  "umore": "chiamaSoccorso",
+  "seme": 3660415705,
+  "pacco": "neve26-comparse-4",
+  "ritmo": 0.957,
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Servirebbe il toboga.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Siamo a bordo pista.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-1743679b-regia",
+  "chiave": "pista-M/Pistenrettung? Knieverletzung, am Pistenrand.",
+  "voce": "M2",
+  "personaggio": "sciatore, turista",
+  "testo": "Pistenrettung? Knieverletzung, am Pistenrand.",
+  "lingua": "de",
+  "umore": "chiamaSoccorso",
+  "seme": 390293403,
+  "pacco": "neve26-comparse-4",
+  "ritmo": 0.975,
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Pistenrettung?",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Knieverletzung, am Pistenrand.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-68ce94ac-regia",
+  "chiave": "pista-F/Pistenrettung? Knieverletzung, am Pistenrand.",
+  "voce": "F3",
+  "personaggio": "sciatore, turista",
+  "testo": "Pistenrettung? Knieverletzung, am Pistenrand.",
+  "lingua": "de",
+  "umore": "chiamaSoccorso",
+  "seme": 1758368940,
+  "pacco": "neve26-comparse-4",
+  "ritmo": 0.957,
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Pistenrettung?",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Knieverletzung, am Pistenrand.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-ec9f042f-regia",
+  "chiave": "agente/Centrale, serve il toboga. Un ginocchio.",
+  "voce": "M5",
+  "personaggio": "sciatore, carabiniere",
+  "testo": "Centrale, serve il toboga. Un ginocchio.",
+  "lingua": "it",
+  "umore": "chiamaSoccorso",
+  "seme": 3969844271,
+  "pacco": "neve26-comparse-4",
+  "ritmo": 0.963,
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Centrale, serve il toboga.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Un ginocchio.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-3c38d317-regia",
+  "chiave": "pista-M/Eccoci. Dove le fa male?",
+  "voce": "M2",
+  "personaggio": "sciatore, soccorso",
+  "testo": "Eccoci. Dove le fa male?",
+  "lingua": "it",
+  "umore": "soccorsoArriva",
+  "seme": 1010357015,
+  "pacco": "neve26-comparse-4",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-a7bad585-regia",
+  "chiave": "pista-F/Eccoci. Dove le fa male?",
+  "voce": "F3",
+  "personaggio": "sciatore, soccorso",
+  "testo": "Eccoci. Dove le fa male?",
+  "lingua": "it",
+  "umore": "soccorsoArriva",
+  "seme": 2814039429,
+  "pacco": "neve26-comparse-4",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-7d353b4c-regia",
+  "chiave": "pista-M/Buongiorno. Non si muova, facciamo noi.",
+  "voce": "M2",
+  "personaggio": "sciatore, soccorso",
+  "testo": "Buongiorno. Non si muova, facciamo noi.",
+  "lingua": "it",
+  "umore": "soccorsoArriva",
+  "seme": 2100640588,
+  "pacco": "neve26-comparse-4",
+  "ritmo": 0.975,
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Buongiorno.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Non si muova, facciamo noi.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-75fe7407-regia",
+  "chiave": "pista-F/Buongiorno. Non si muova, facciamo noi.",
+  "voce": "F3",
+  "personaggio": "sciatore, soccorso",
+  "testo": "Buongiorno. Non si muova, facciamo noi.",
+  "lingua": "it",
+  "umore": "soccorsoArriva",
+  "seme": 1979610119,
+  "pacco": "neve26-comparse-4",
+  "ritmo": 0.981,
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Buongiorno.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Non si muova, facciamo noi.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-5dc70d86-regia",
+  "chiave": "pista-M/È il ginocchio destro. Non lo appoggia.",
+  "voce": "M2",
+  "personaggio": "sciatore, gente",
+  "testo": "È il ginocchio destro. Non lo appoggia.",
+  "lingua": "it",
+  "umore": "soccorsoSpiega",
+  "seme": 1573326214,
+  "pacco": "neve26-comparse-4",
+  "ritmo": 0.981,
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "È il ginocchio destro.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Non lo appoggia.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
  }
 ]

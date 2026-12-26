@@ -41,11 +41,11 @@ try {
       out.push([titoli[i],Math.round(b.duration*BPM/60),max,Math.sqrt(energia/y.length)])
     }
     const c=new OfflineAudioContext(1,1,24000)
-    for(const est of ['ogg','m4a'])for(const [nome,passo] of [['effetti26',.7],['salto26',1.7]]){
+    for(const est of ['ogg','m4a'])for(const [nome,passo,numero] of [['effetti26',.7,6],['salto26',1.7,6],['allegri26',1.7,4]]){
       const f=await fetch('/voci/'+nome+'.'+est)
       const b=await c.decodeAudioData(await f.arrayBuffer())
       const y=b.getChannelData(0)
-      for(let i=0;i<6;i++) {
+      for(let i=0;i<numero;i++) {
         const da=Math.round(i*passo*b.sampleRate)
         if(!y.subarray(da,da+2400).some(x=>Math.abs(x)>.03))throw Error(nome+' '+est+' '+i)
       }

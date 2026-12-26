@@ -89,7 +89,9 @@ export class VociVicine {
     const ruolo = agente ? 'agente' : p.ruolo === 'festa' ? 'festa' :
       p.bimbo || p.ruolo === 'allievo' ? 'scuola' : p.ruolo === 'maestro' ? 'istruttore' : p.stoffa?.donna ? 'pista-F' : 'pista-M'
     const chiave = ruolo + '/' + testo
-    const taglio = this.frasi[chiave]?.[0]
+    const vocePista = p.stoffa?.donna ? 'pista-F/' : 'pista-M/'
+    const taglio = this.frasi[chiave]?.[0] ??
+      ((agente || ruolo === 'istruttore') && this.frasi[vocePista + testo]?.[0])
     if (!taglio || (this.ultimoTesto === testo && this.silenzio > this.banca.suono.c.currentTime)) return
     if (this.inVoce?.allegria) this.ferma()
     if (!agente && (this.inVoce || this.risposta || this.avviso?.agente || this.silenzio > this.banca.suono.c.currentTime)) return

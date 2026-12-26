@@ -241,6 +241,30 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | neve26-imprese-0.ogg, neve26-imprese-0.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Dialoghi imprese |
 | neve26-incontri-0.ogg, neve26-incontri-0.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Dialoghi incontri |
 | neve26-incontri-1.ogg, neve26-incontri-1.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Dialoghi incontri |
+| neve26-incontri-2.ogg, neve26-incontri-2.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Dialoghi incontri |
+| neve26-incontri-3.ogg, neve26-incontri-3.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Dialoghi incontri |
+| neve26-palco-0.ogg, neve26-palco-0.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Dialoghi palco |
+| neve26-stranezze-0.ogg, neve26-stranezze-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Dialoghi stranezze |
+| incontri-luca-neve26-2.ogg, incontri-luca-neve26-2.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Dialoghi luca |
+| incontri-marta-neve26-2.ogg, incontri-marta-neve26-2.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Dialoghi marta |
+| incontri-samuel-neve26-2.ogg, incontri-samuel-neve26-2.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Dialoghi samuel |
+| incontri-otto-neve26-2.ogg, incontri-otto-neve26-2.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Dialoghi otto |
+| neve26-comparse-0.ogg, neve26-comparse-0.m4a | Supertone, Supertonic 3 F2, F3, F4, M2, M5 | Open RAIL-M | Dialoghi comparse |
+| neve26-comparse-1.ogg, neve26-comparse-1.m4a | Supertone, Supertonic 3 F2, F3, M2 | Open RAIL-M | Dialoghi comparse |
+| incontri-nives-neve26-2.ogg, incontri-nives-neve26-2.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Dialoghi nives |
+| incontri-jonas-neve26-2.ogg, incontri-jonas-neve26-2.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Dialoghi jonas |
+| neve26-frasi-10.ogg, neve26-frasi-10.m4a | Supertone, Supertonic 3 F3, M2, M4 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-11.ogg, neve26-frasi-11.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-12.ogg, neve26-frasi-12.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-13.ogg, neve26-frasi-13.m4a | Supertone, Supertonic 3 F2, F3, M2, M4 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-14.ogg, neve26-frasi-14.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-15.ogg, neve26-frasi-15.m4a | Supertone, Supertonic 3 F2, F3, M2, M4 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-16.ogg, neve26-frasi-16.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-17.ogg, neve26-frasi-17.m4a | Supertone, Supertonic 3 F3, M2, M4 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-18.ogg, neve26-frasi-18.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
+| neve26-comparse-2.ogg, neve26-comparse-2.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi comparse |
+| neve26-comparse-3.ogg, neve26-comparse-3.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi comparse |
+| neve26-comparse-4.ogg, neve26-comparse-4.m4a | Supertone, Supertonic 3 F3, M2, M5 | Open RAIL-M | Dialoghi comparse |
 
 Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
 
