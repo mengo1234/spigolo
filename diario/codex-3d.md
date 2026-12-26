@@ -2,7 +2,7 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Aggiornare le valutazioni in `diario/voti-3d.json`.
 
-**213 di 1304 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**219 di 1355 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Sono collegati 58 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
@@ -48,7 +48,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | gente | lunghi | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
 | gente | coda | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
 | gente | ricci | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | scarponi | [persone.json](../public/gente/persone.json) · [scarpe-gente.js](../src/scarpe-gente.js) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | 5 | 8 | [Quota aggiornata dal pattino del modello montato, controllata su piedi destro e sinistro.](../prove/fogli/codex-appoggi-0.jpg) |
+| gente | scarponi | [persone.json](../public/gente/persone.json) · [leve-gente.js](../src/leve-gente.js) · [gusci-materia.js](../src/gusci-materia.js) · [scarpe-gente.js](../src/scarpe-gente.js) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | 5 | 8 | [Quota aggiornata dal pattino del modello montato, controllata su piedi destro e sinistro.](../prove/fogli/codex-appoggi-0.jpg) |
 | mani | nuda0 | [mani.json](../public/mani/mani.json) · [mani.bin](../public/mani/mani.bin) | — | — | — |
 | mani | nuda1 | [mani.json](../public/mani/mani.json) · [mani.bin](../public/mani/mani.bin) | — | — | — |
 | mani | guanto0 | [mani.json](../public/mani/mani.json) · [mani.bin](../public/mani/mani.bin) | — | — | — |
@@ -249,7 +249,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | tuta | Oro (oro) | [progressi.js](../src/progressi.js) | — | — | — |
 | tuta | Vecchia scuola (vecchiascuola) | [trama.js](../src/trama.js) | — | — | — |
 | tuta | Soccorso (soccorso) | [trama.js](../src/trama.js) | 6 | 8 | [Sparito il riflesso bianco su pantaloni e spalle. Da valutare al crepuscolo.](../prove/fogli/codex-tute-opache.jpg) |
-| tuta | Fonduta (fonduta) | [trama.js](../src/trama.js) | — | — | — |
+| tuta | Sciolina (fonduta) | [trama.js](../src/trama.js) | — | — | — |
 | tuta | La Discesa (discesa) | [trama.js](../src/trama.js) | — | — | — |
 | tuta | Cordata (cordata) | [trama.js](../src/trama.js) | — | — | — |
 | sci | Cresta (cresta) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
@@ -271,16 +271,16 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | tavola | Lampo (t-lampo) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
 | tavola | Fiocco (t-fiocco) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
 | tavola | Notturna (t-notturna) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
-| scarponi | Cresta (s-cresta) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 9 | [Boccola con ghiera, doppio ponte e tallone a coste. Scritta libera sotto i ganci.](../prove/fogli/codex-scarponi.jpg) |
-| scarponi | Folletto (s-folletto) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 8 | [Due coste invece di tre. Il bordo scuro dietro è ancora sottile.](../prove/fogli/codex-scarponi-sci.jpg) |
-| scarponi | Laguna (s-laguna) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 8 | [Tallone sagomato, nervature poco visibili in nero.](../prove/fogli/codex-scarponi-sci.jpg) |
-| scarponi | Brace (s-brace) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 9 | [Tallone a contrasto e tre coste sul puntale scuro.](../prove/fogli/codex-scarponi-sci.jpg) |
-| scarponi | Fuorivia (s-fuorivia) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 8 | [Ponte sotto la ghetta, resta poca luce sul gancio.](../prove/fogli/codex-scarponi-sci.jpg) |
-| morbidi | Duna (m-duna) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 9 | [Cucitura sul bordo, passanti e sostegno del malleolo trapuntato.](../prove/fogli/codex-scarponi.jpg) |
-| morbidi | Ghiaccio (m-ghiaccio) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 8 | [Profilo scuro attorno alla pelle bianca, il tessuto schiarisce molto al sole.](../prove/fogli/codex-scarponi-tavola.jpg) |
-| morbidi | Larice (m-larice) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 9 | [Il filo oro dei lacci ritorna sui passanti e sulla pelle del fianco.](../prove/fogli/codex-scarponi-tavola.jpg) |
-| morbidi | Gomma (m-gomma) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 8 | [Il pannello sale dalla suola alla doppia rotella, da verificare la luce tra i cavi.](../prove/fogli/codex-scarponi-tavola.jpg) |
-| morbidi | Notte (m-notte) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) | 7 | 8 | [Passanti e guardolo indipendenti, il nero del rinforzo si perde sulla tomaia.](../prove/fogli/codex-scarponi-tavola.jpg) |
+| scarponi | Cresta (s-cresta) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) · [fibbie-scarponi.js](../src/fibbie-scarponi.js) · [attrezzi-materia.js](../src/attrezzi-materia.js) | 7 | 9 | [Boccola con ghiera, leva passante e guida sul collo. Il materiale del bordo va rivisto in controluce.](../prove/fogli/codex-scarponi-sci-webgl.jpg) |
+| scarponi | Folletto (s-folletto) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) · [fibbie-scarponi.js](../src/fibbie-scarponi.js) · [attrezzi-materia.js](../src/attrezzi-materia.js) | 7 | 8 | [Due coste invece di tre. Il bordo scuro dietro è ancora sottile.](../prove/fogli/codex-scarponi-sci.jpg) |
+| scarponi | Laguna (s-laguna) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) · [fibbie-scarponi.js](../src/fibbie-scarponi.js) · [attrezzi-materia.js](../src/attrezzi-materia.js) | 7 | 8 | [Tallone sagomato, nervature poco visibili in nero.](../prove/fogli/codex-scarponi-sci.jpg) |
+| scarponi | Brace (s-brace) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) · [fibbie-scarponi.js](../src/fibbie-scarponi.js) · [attrezzi-materia.js](../src/attrezzi-materia.js) | 7 | 9 | [Tallone a contrasto e tre coste sul puntale scuro.](../prove/fogli/codex-scarponi-sci.jpg) |
+| scarponi | Fuorivia (s-fuorivia) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) · [fibbie-scarponi.js](../src/fibbie-scarponi.js) · [attrezzi-materia.js](../src/attrezzi-materia.js) | 7 | 8 | [Il tirante si apre e il cinturino conserva il suo passante. Rivedere le ombre sotto il gancio al collo del piede.](../prove/fogli/codex-scarponi-regolazione-webgl.jpg) |
+| morbidi | Duna (m-duna) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) · [fibbie-scarponi.js](../src/fibbie-scarponi.js) · [attrezzi-materia.js](../src/attrezzi-materia.js) | 7 | 9 | [Occhielli e corda intrecciata, piede con riporto cucito. Verificare anche la ghetta in piega.](../prove/fogli/codex-scarponi-tavola-webgl.jpg) |
+| morbidi | Ghiaccio (m-ghiaccio) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) · [fibbie-scarponi.js](../src/fibbie-scarponi.js) · [attrezzi-materia.js](../src/attrezzi-materia.js) | 7 | 8 | [Profilo scuro attorno alla pelle bianca, il tessuto schiarisce molto al sole.](../prove/fogli/codex-scarponi-tavola.jpg) |
+| morbidi | Larice (m-larice) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) · [fibbie-scarponi.js](../src/fibbie-scarponi.js) · [attrezzi-materia.js](../src/attrezzi-materia.js) | 7 | 9 | [Il filo oro dei lacci ritorna sui passanti e sulla pelle del fianco.](../prove/fogli/codex-scarponi-tavola.jpg) |
+| morbidi | Gomma (m-gomma) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) · [fibbie-scarponi.js](../src/fibbie-scarponi.js) · [attrezzi-materia.js](../src/attrezzi-materia.js) | 7 | 8 | [Cavi e ghiera sono leggibili. La rotella resta piatta sulla faccia superiore.](../prove/fogli/codex-scarponi-regolazione-webgl.jpg) |
+| morbidi | Notte (m-notte) | [progressi.js](../src/progressi.js) · [scarponi.js](../src/scarponi.js) · [sagome-scarponi.js](../src/sagome-scarponi.js) · [fibbie-scarponi.js](../src/fibbie-scarponi.js) · [attrezzi-materia.js](../src/attrezzi-materia.js) | 7 | 8 | [Passanti e guardolo indipendenti, il nero del rinforzo si perde sulla tomaia.](../prove/fogli/codex-scarponi-tavola.jpg) |
 | testa | Casco (casco) | [progressi.js](../src/progressi.js) | — | — | — |
 | testa | Larice (parco) | [progressi.js](../src/progressi.js) | — | — | — |
 | testa | Pompon (pompon) | [progressi.js](../src/progressi.js) | — | — | — |
@@ -394,7 +394,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | chiosco | malga | [chiosco.js](../src/chiosco.js) | — | — | — |
 | chiosco | stube | [chiosco.js](../src/chiosco.js) | — | — | — |
 | chiosco | abete | [chiosco.js](../src/chiosco.js) | — | — | — |
-| banco | spina | [chiosco.js](../src/chiosco.js) | — | — | — |
+| banco | spina | [chiosco.js](../src/chiosco.js) · [spina-chiosco.js](../src/spina-chiosco.js) | — | — | — |
 | banco | caffe | [chiosco.js](../src/chiosco.js) | — | — | — |
 | banco | cassa | [chiosco.js](../src/chiosco.js) | — | — | — |
 | banco | pane | [chiosco.js](../src/chiosco.js) | — | — | — |
@@ -430,8 +430,15 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | consolle-festa | piatto | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Giradischi con solchi e contrappeso. Il disco ruota quando il DJ mette la musica.](../prove/fogli/codex-palco-festa.jpg) |
 | consolle-festa | diffusore | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Membrane profilate, griglia, maniglie, prese posteriori e piedini. Resta da controllare la risposta in controluce.](../prove/fogli/codex-palco-festa.jpg) |
 | terrazza | chitarraSci | [terrazza.js](../src/terrazza.js) | — | — | — |
-| terrazza | pavimento | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | rastrelliera | [terrazza.js](../src/terrazza.js) | — | — | — |
+| terrazza | pavimento | [pedana-festa.js](../src/pedana-festa.js) | — | — | — |
+| pedana-festa | asse | [pedana-festa.js](../src/pedana-festa.js) | — | — | — |
+| pedana-festa | bullone | [pedana-festa.js](../src/pedana-festa.js) | — | — | — |
+| pedana-festa | staffa | [pedana-festa.js](../src/pedana-festa.js) | — | — | — |
+| pedana-festa | chiodo | [pedana-festa.js](../src/pedana-festa.js) | — | — | — |
+| pedana-festa | ritiro | [pedana-festa.js](../src/pedana-festa.js) | — | — | — |
+| pedana-festa | neve | [pedana-festa.js](../src/pedana-festa.js) | — | — | — |
+| pedana-festa | fiancata | [pedana-festa.js](../src/pedana-festa.js) | — | — | — |
 | terrazza | banco | [banco-apres.js](../src/banco-apres.js) | — | — | — |
 | terrazza | bottiglia | [banco-apres.js](../src/banco-apres.js) | — | — | — |
 | terrazza | braciere | [braciere.js](../src/braciere.js) | — | — | — |
@@ -464,7 +471,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | edile | balcone | [edile.js](../src/edile.js) | — | — | — |
 | edile | parapetto | [edile.js](../src/edile.js) | — | — | — |
 | edile | terrazza | [edile.js](../src/edile.js) | — | — | — |
-| edile | tavolo | [edile.js](../src/edile.js) | — | — | — |
+| edile | tavolo | [edile.js](../src/edile.js) · [pieghevoli.js](../src/pieghevoli.js) | — | — | — |
 | edile | ombrellone | [edile.js](../src/edile.js) | — | — | — |
 | edile | sciPiantati | [edile.js](../src/edile.js) | — | — | — |
 | edile | rastrelliera | [edile.js](../src/edile.js) | — | — | — |
@@ -789,11 +796,11 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | contenuto | pallone | [cubi.js](../src/cubi.js) | — | — | — |
 | contenuto | tazza | [cubi.js](../src/cubi.js) | — | — | — |
 | contenuto | yeti | [cubi.js](../src/cubi.js) | — | — | — |
-| macchine | ventola | [macchine.js](../src/macchine.js) | — | — | — |
-| macchine | lancia | [macchine.js](../src/macchine.js) | — | — | — |
+| macchine | ventola | [macchine.js](../src/macchine.js) · [cannoni.js](../src/cannoni.js) · [cannone-guida.js](../src/cannone-guida.js) | — | — | — |
+| macchine | lancia | [macchine.js](../src/macchine.js) · [cannoni.js](../src/cannoni.js) · [cannone-guida.js](../src/cannone-guida.js) | — | — | — |
 | macchine | gattoNevi | [macchine.js](../src/macchine.js) | — | — | — |
 | macchine | motoslitta | [macchine.js](../src/macchine.js) | — | — | — |
-| macchine | akja | [macchine.js](../src/macchine.js) · [slitte-pista.js](../src/slitte-pista.js) | 6 | 8 | [Cinghie, chiusure e giunti dei timoni.](../prove/fogli/codex-akja.jpg) |
+| macchine | akja | [macchine.js](../src/macchine.js) · [slitte-pista.js](../src/slitte-pista.js) · [soccorsi-pista.js](../src/soccorsi-pista.js) | 6 | 8 | [Cinghie, chiusure e giunti dei timoni.](../prove/fogli/codex-akja.jpg) |
 | macchine | slittino | [macchine.js](../src/macchine.js) · [slitte-pista.js](../src/slitte-pista.js) | 5 | 8 | [Pattini e telai collegati, presa della fune.](../prove/fogli/codex-slittino.jpg) |
 | macchine | sci | [macchine.js](../src/macchine.js) | — | — | — |
 | macchine | rastrelliera | [macchine.js](../src/macchine.js) | — | — | — |
@@ -1025,14 +1032,16 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | zaini | fibbia | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | — | — | — |
 | zaini | fischietto | [zaini.js](../src/zaini.js) · [zaini-finiture.js](../src/zaini-finiture.js) | — | — | — |
 | marche | targa | [marche.js](../src/marche.js) | — | — | — |
-| attrezzi-gente | attacco | [attrezzi-gente.js](../src/attrezzi-gente.js) | — | — | — |
-| attrezzi-gente | attaccoMorbido | [attrezzi-gente.js](../src/attrezzi-gente.js) | — | — | — |
+| attrezzi-gente | attacco | [attrezzi-gente.js](../src/attrezzi-gente.js) · [agganci-sagome.js](../src/agganci-sagome.js) · [registro-gente.js](../src/registro-gente.js) | 4 | 7 | [Le ganasce ora hanno spalle sfaccettate e ali laterali. Il perno della talloniera si perde a distanza.](../prove/fogli/codex-gusci-pista.jpg) |
+| attrezzi-gente | attaccoMorbido | [attrezzi-gente.js](../src/attrezzi-gente.js) · [agganci-sagome.js](../src/agganci-sagome.js) | 4 | 7 | [Fasce curve, sponda raccordata sul perno e schienale concavo. Controllare ancora la fibbia inclinata.](../prove/fogli/codex-gusci-pista.jpg) |
 | attrezzi-forme | lamina | [attrezzi-forme.js](../src/attrezzi-forme.js) | — | — | — |
 | scarponi | suola | [scarponi.js](../src/scarponi.js) | — | — | — |
-| scarponi | gancio | [scarponi.js](../src/scarponi.js) | — | — | — |
+| scarponi | gancio | [scarponi.js](../src/scarponi.js) · [fibbie-scarponi.js](../src/fibbie-scarponi.js) | 5 | 8 | [Leva e sede leggibili anche a dettaglio medio. Rivedere le ombre dei piccoli perni.](../prove/fogli/codex-scarponi-medio-webgl.jpg) |
 | scarponi | ghetta | [scarponi.js](../src/scarponi.js) | — | — | — |
-| scarponi | lacci | [scarponi.js](../src/scarponi.js) | — | — | — |
+| scarponi | lacci | [scarponi.js](../src/scarponi.js) · [fibbie-scarponi.js](../src/fibbie-scarponi.js) | 5 | 8 | [Gli incroci passano a quote diverse. Da ricontrollare sui modelli più scuri.](../prove/fogli/codex-scarponi-tavola-webgl.jpg) |
 | scarponi | manica | [scarponi.js](../src/scarponi.js) | — | — | — |
+| fibbie-scarponi | fibbia | [fibbie-scarponi.js](../src/fibbie-scarponi.js) | 5 | 8 | [Apertura e perno leggibili. I riflessi sull’alluminio coprono i denti in luce radente.](../prove/fogli/codex-scarponi-sci-webgl.jpg) |
+| fibbie-scarponi | occhiello | [fibbie-scarponi.js](../src/fibbie-scarponi.js) | 5 | 8 | [Foro passante con doppio bordo. Manca l’ombra del cordino nel punto di uscita.](../prove/fogli/codex-scarponi-tavola-webgl.jpg) |
 | caschi | orecchio | [caschi.js](../src/caschi.js) | — | — | — |
 | caschi | sottogola | [caschi.js](../src/caschi.js) | — | — | — |
 | caschi | attacco | [caschi.js](../src/caschi.js) | — | — | — |
@@ -1353,6 +1362,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | frammento | ramoNudo | [schegge.js](../src/schegge.js) | — | — | — |
 | frammento | ramoCiuffo | [schegge.js](../src/schegge.js) | — | — | — |
 | frammento | stecco | [schegge.js](../src/schegge.js) | — | — | — |
+| frammento | ciocco | [schegge.js](../src/schegge.js) | — | — | — |
 | impronta sulla neve | zoccolo | [animali-tracce.js](../src/animali-tracce.js) | — | — | — |
 | impronta sulla neve | zampa | [animali-tracce.js](../src/animali-tracce.js) | — | — | — |
 | impronta sulla neve | lepre | [animali-tracce.js](../src/animali-tracce.js) | — | — | — |
@@ -1390,3 +1400,49 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | palle-neve | schianto | [palle-neve.js](../src/palle-neve.js) | — | — | — |
 | palle-neve | buco | [palle-neve.js](../src/palle-neve.js) | — | — | — |
 | palle-neve | Fronte | [palle-neve.js](../src/palle-neve.js) | — | — | — |
+
+## Mezzi di pista, soccorso e tracce sulla neve
+
+| Tipo | Modello | Fonte | Prima | Dopo | Verifica |
+|---|---|---|---:|---:|---|
+| gatto delle nevi | pista | [gatti.js](../src/gatti.js) · [mezzi-visti.js](../src/mezzi-visti.js) · [autisti.js](../src/autisti.js) | — | — | — |
+| gatto delle nevi | verricello | [gatti.js](../src/gatti.js) · [mezzi-visti.js](../src/mezzi-visti.js) · [autisti.js](../src/autisti.js) | — | — | — |
+| gatto delle nevi | navetta | [gatti.js](../src/gatti.js) · [mezzi-visti.js](../src/mezzi-visti.js) · [autisti.js](../src/autisti.js) | — | — | — |
+| motoslitta | sportiva 1 | [slitte.js](../src/slitte.js) · [mezzi-visti.js](../src/mezzi-visti.js) · [autisti.js](../src/autisti.js) | — | — | — |
+| motoslitta | sportiva 2 | [slitte.js](../src/slitte.js) · [mezzi-visti.js](../src/mezzi-visti.js) · [autisti.js](../src/autisti.js) | — | — | — |
+| motoslitta | sportiva 3 | [slitte.js](../src/slitte.js) · [mezzi-visti.js](../src/mezzi-visti.js) · [autisti.js](../src/autisti.js) | — | — | — |
+| motoslitta | montagna 1 | [slitte.js](../src/slitte.js) · [mezzi-visti.js](../src/mezzi-visti.js) · [autisti.js](../src/autisti.js) | — | — | — |
+| motoslitta | montagna 2 | [slitte.js](../src/slitte.js) · [mezzi-visti.js](../src/mezzi-visti.js) · [autisti.js](../src/autisti.js) | — | — | — |
+| motoslitta | montagna 3 | [slitte.js](../src/slitte.js) · [mezzi-visti.js](../src/mezzi-visti.js) · [autisti.js](../src/autisti.js) | — | — | — |
+| gatti | pistone | [gatti.js](../src/gatti.js) | — | — | — |
+| gatti | costola | [gatti.js](../src/gatti.js) | — | — | — |
+| gatti | ruota | [gatti.js](../src/gatti.js) | — | — | — |
+| gatti | vetri | [gatti.js](../src/gatti.js) | — | — | — |
+| gatti | interno | [gatti.js](../src/gatti.js) | — | — | — |
+| slitte | molla | [slitte.js](../src/slitte.js) | — | — | — |
+| cannoni | galaverna | [cannoni.js](../src/cannoni.js) | — | — | — |
+| cannoni | ghiaccioli | [cannoni.js](../src/cannoni.js) | — | — | — |
+| cannoni | piede | [cannoni.js](../src/cannoni.js) | — | — | — |
+| neve programmata | pennacchio | [getto.js](../src/getto.js) | — | — | — |
+| incendio | lingua di fiamma | [incendio.js](../src/incendio.js) | — | — | — |
+| incendio | sbuffo di fumo | [incendio.js](../src/incendio.js) | — | — | — |
+| incendio | segno di bruciatura | [incendio.js](../src/incendio.js) | — | — | — |
+| gatto delle nevi | accumulo sulla lama | [neve-lama.js](../src/neve-lama.js) | — | — | — |
+| neve spostata | rilievo deformabile | [neve-mossa.js](../src/neve-mossa.js) | — | — | — |
+| impronta sulla neve | slitta | [orme-mezzi.js](../src/orme-mezzi.js) | — | — | — |
+| impronta sulla neve | montagna | [orme-mezzi.js](../src/orme-mezzi.js) | — | — | — |
+| impronta sulla neve | cingoli | [orme-mezzi.js](../src/orme-mezzi.js) | — | — | — |
+| impronta sulla neve | battuta | [orme-mezzi.js](../src/orme-mezzi.js) | — | — | — |
+| ghiaccio del lago | lastra | [peso.js](../src/peso.js) | — | — | — |
+| ghiaccio del lago | apertura | [peso.js](../src/peso.js) | — | — | — |
+| ghiaccio del lago | crepe | [peso.js](../src/peso.js) | — | — | — |
+| ghiaccio del lago | orlo | [peso.js](../src/peso.js) | — | — | — |
+| sci lasciati | asta | [sci-lasciati.js](../src/sci-lasciati.js) | — | — | — |
+| sci lasciati | bandierina | [sci-lasciati.js](../src/sci-lasciati.js) | — | — | — |
+| sci lasciati | segnale luminoso | [sci-lasciati.js](../src/sci-lasciati.js) | — | — | — |
+| sci lasciati | sci e bastoni posati | [sci-lasciati.js](../src/sci-lasciati.js) | — | — | — |
+| sci lasciati | tavola posata | [sci-lasciati.js](../src/sci-lasciati.js) | — | — | — |
+| soccorso in pista | sci a croce | [soccorsi-pista.js](../src/soccorsi-pista.js) | — | — | — |
+| pieghevoli | snodo | [pieghevoli.js](../src/pieghevoli.js) | — | — | — |
+| pieghevoli | telaio | [pieghevoli.js](../src/pieghevoli.js) | — | — | — |
+| spina-chiosco | leva | [spina-chiosco.js](../src/spina-chiosco.js) | — | — | — |
