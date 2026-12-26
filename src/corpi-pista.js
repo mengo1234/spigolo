@@ -281,7 +281,7 @@ export class CorpiPista {
     if (cambio) raccordaCambio(o)
     passoPista(o, X, n, o.dt ?? 0)
     if (!a_) gestoInPista(o, X, n)
-    if (o.tavola && !a_) pesoTavola(o, n); else if (o.tavola) o.guidaTavola = 0
+    if (o.tavola && !a_ && n.forma !== 'soccorso') pesoTavola(o, n); else if (o.tavola) o.guidaTavola = 0
     if (o.scioglie > 0) { o.scioglie = Math.max(0, o.scioglie - (o.dt ?? 0) / 0.7); const e = o.scioglie * o.scioglie * (3 - 2 * o.scioglie), D = o.da; for (const i of QUATERNI) { let s = 0; for (let j = 0; j < 4; j++) s += X[i + j] * D[i + j]; if (s < 0) for (let j = 0; j < 4; j++) D[i + j] *= -1 } for (let j = 0; j < N; j++) if (j < 45 || (j > 70 && (j < 76 || !a_))) X[j] += (D[j] - X[j]) * e } (o.fatta ??= new Float32Array(N)).set(X) // da una serie di mosse all'altra senza scatti; gli sci no, quelli si staccano
     P.azzera(); su.fromArray(X, 3).normalize(); fr.fromArray(X, 6); fr.addScaledVector(su, -fr.dot(su)).normalize(); sx.crossVectors(su, fr); base(qT, sx, su, fr); ab.fromArray(X, 71); ab.addScaledVector(su, -ab.dot(su)).normalize(); base(qB, ab, su, a.crossVectors(ab, su)); qP.copy(qB).slerp(qT, 0.3)
     if (o.passo?.arco) inclinaBacino(o.passo, qP)
@@ -292,7 +292,7 @@ export class CorpiPista {
     if (o.passo?.arco) distendiGambe(o, a)
     for (let g = 0; g < 4; g++) for (let i = 0; i < 2; i++) { b.fromArray(sopra, i ? aD : aS).add(a); const d = b.distanceTo(cav[i]) - lg; if (d > 0) a.addScaledVector(c.copy(cav[i]).sub(b).normalize(), d) }
     P.bx = a.x; P.by = a.y; P.bz = a.z; P.avanti()
-    for (let i = 0; i < 2; i++) { const F_ = i ? I.R_Foot : I.L_Foot; if (o.tavola && !a_) { b.set(0, 0.2, 1).applyQuaternion(qp[i]); guidaTavola(o, i, b, su, fr, sx) } else { const h = i ? aD : aS; b.set(X[21 + i * 3] / k - (sopra[h] + a.x + cav[i].x) / 2, X[22 + i * 3] / k - (sopra[h + 1] + a.y + cav[i].y) / 2, X[23 + i * 3] / k - (sopra[h + 2] + a.z + cav[i].z) / 2).addScaledVector(fr, 0.03) } // quanto il ginocchio sporge dalla riga anca-piede: misurato dal bacino le gambe si aprivano ad arco // sulla tavola il ginocchio guarda dove guarda la punta
+    for (let i = 0; i < 2; i++) { const F_ = i ? I.R_Foot : I.L_Foot; if (o.tavola && !a_ && n.forma !== 'soccorso') { b.set(0, 0.2, 1).applyQuaternion(qp[i]); guidaTavola(o, i, b, su, fr, sx) } else { const h = i ? aD : aS; b.set(X[21 + i * 3] / k - (sopra[h] + a.x + cav[i].x) / 2, X[22 + i * 3] / k - (sopra[h + 1] + a.y + cav[i].y) / 2, X[23 + i * 3] / k - (sopra[h + 2] + a.z + cav[i].z) / 2).addScaledVector(fr, 0.03) } // quanto il ginocchio sporge dalla riga anca-piede: misurato dal bacino le gambe si aprivano ad arco // sulla tavola il ginocchio guarda dove guarda la punta
       P.due(i ? I.R_Thigh : I.L_Thigh, i ? I.R_Calf : I.L_Calf, F_, cav[i].x, cav[i].y, cav[i].z, b.x, b.y, b.z); fissa(P, F_, q.copy(qp[i]).multiply(i ? SPR : SPL)) }
     for (let i = 0; i < 2; i++) {
       if (impugnaPista(o, n, i)) { ditaGesto(o, n, i ? 'R' : 'L'); continue }

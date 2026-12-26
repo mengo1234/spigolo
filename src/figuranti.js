@@ -174,7 +174,7 @@ export class Figuranti {
       P.set(...p)
       this.pendole[veicoloDi(K, n)]?.applica(t, P, Q, dove < -90 ? 1 - smooth(0, .72, alzata % 64) : smooth(0, 1, siede))
       M.compose(P, Q, S); this.gente[0].setMatrixAt(conta, M)
-      this.mosse.setXYZW(conta, siede, dove, alzata, fune - p[1]); for (let n = 0; n < N; n++) { const [u, v] = scarto(n), A = this.scarti[n >> 1].array, k = conta * 4 + (n & 1) * 2; A[k] = u; A[k + 1] = v } conta++
+      this.mosse.setXYZW(conta, siede, dove, segna(alzata, n), fune - p[1]); for (let n = 0; n < N; n++) { const [u, v] = scarto(n), A = this.scarti[n >> 1].array, k = conta * 4 + (n & 1) * 2; A[k] = u; A[k + 1] = v } conta++
     }
     const sale = imbarco(K) - K.da, scende = sbarco(i) - K.da // strada fatta quando ci si siede e quando ci si alza
     const tSale = K.quando(sale), tScende = K.quando(scende), zC = CANCELLO[i.nome] ?? 9.9, fila = (zC + imbarco(K)) / NASTRO
@@ -191,7 +191,7 @@ export class Figuranti {
         const w = W(-2.5, zq, 0.03); { const su = i.nastro && pavimento(i.nastro, zq); if (su) w[1] = Math.max(w[1], i.nastro.y + su) }
         // si arriva scivolando, uno dopo l'altro; in coda si sta tutti nella corsia di fuori, a due a due: quella di dentro resta libera per chi gioca
         const stretti = smooth(0.35, 0.95, b)
-        metti(n, w, w[3] + Math.PI, 0, 1 - Math.min(1, tau / .56), zq, segna(arriva * 1.1, n), (k) => {
+        metti(n, w, w[3] + Math.PI, 0, 1 - Math.min(1, tau / .56), zq, arriva * 1.1, (k) => {
           const g = qui.indexOf(k); if (g < 0) return [0, 900]
           const R = RITARDO[(k + n * 3 & 7)], storto = 0.2 * Math.sin(n * 3.1 + k * 2.3), largo = 0.1 * Math.sin(n * 1.7 + k * 4.1), v = 1 - Math.min(1, Math.max(0, arriva - R * 1.6) / ENTRA), da = SCIVOLA * v * v
           if (aperto <= 0) {
@@ -208,7 +208,7 @@ export class Figuranti {
         // ci si alza uno alla volta, la rampa dà la spinta a ognuno la sua, e si va giù per la pista
         const L = (this.vie ??= [this.via(-1), this.via(1)])[n & 1], corre = Math.min(tau, 9), d = tau * 1.4 + 0.24 * corre * corre + 0.24 * 18 * (tau - corre), u = Math.min(L.length - 1.01, d / 1.5), e = Math.floor(u), f = u - e, A = L[e], B = L[e + 1]
         const X = A[0] + (B[0] - A[0]) * f, Z = A[1] + (B[1] - A[1]) * f, yaw = A[2] + (B[2] - A[2]) * f, sx = Math.sin(yaw), sz = Math.cos(yaw), h = (l, s) => i.suolo(X + sz * l + sx * s, Z - sx * l + sz * s), piano = smooth(2, 7, d)
-        metti(n, [X, h(0, 0) * (1 - piano) + (h(0, -1.4) + h(0, 1.4)) / 2 * piano + 0.03, Z], yaw, Math.atan((h(0, -1.2) - h(0, 1.2)) / 2.4) * smooth(0, 1.5, d), 0, -99, segna(tau, n), (k) => {
+        metti(n, [X, h(0, 0) * (1 - piano) + (h(0, -1.4) + h(0, 1.4)) / 2 * piano + 0.03, Z], yaw, Math.atan((h(0, -1.2) - h(0, 1.2)) / 2.4) * smooth(0, 1.5, d), 0, -99, tau, (k) => {
           if (!qui.includes(k)) return [0, 900]
           const R = RITARDO[k], via = Math.max(0, tau - R), va = Math.min(via, 9), D = Math.min(tau, R) * 1.25 + via * (1.4 + 0.3 * Math.sin(n + k * 2.6)) + (0.2 + 0.07 * Math.sin(n * 2.2 + k * 1.9)) * (va * va + 18 * (via - va)), l = this.centri[k] * 0.55 * smooth(2, 16, D), v = Math.max(-7, Math.min(7, D - d))
           // appena si comincia a perderlo di vista, al suo posto c'è uno sciatore vero che continua la discesa (affollamento.js)
