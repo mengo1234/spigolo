@@ -8,6 +8,7 @@ import { taglio, taglioPiano, TAGLI, BARBE } from './capelli.js'
 import { ritocca } from './teste.js'
 import { CAPI, cuciCapo } from './sartoria.js'
 import { BORDI } from './paesaggio-misure.js'
+import { STOFFA } from './pieghe.js'
 const DOVE = `${import.meta.env?.BASE_URL ?? "/"}gente/`
 export const PESO = { tessuto: 1024, maschere: 512, pelli: 1024, filo: 4, posti: 188 }
 const GRANDI = 8   // le prime otto stoffe esistono anche a 2048 (public/gente/alta): le scaricano solo i computer
@@ -146,7 +147,7 @@ export function tingi(riga, slot, hex, a = .7) { const o = (riga * SLOT + slot) 
 export function numeri(riga, slot, a, b, c, d) { const o = (riga * SLOT + slot) * 4; datiTinte[o] = a * 255; datiTinte[o + 1] = b * 255; datiTinte[o + 2] = c * 255; datiTinte[o + 3] = d * 255; comune.tinteT.value.needsUpdate = true }
 
 // ---- il materiale
-const VERT = /* glsl */`
+const VERT = STOFFA + /* glsl */`
 attribute vec4 chi; attribute vec2 uvp; attribute vec4 ossa4; attribute vec4 pesi4; uniform highp sampler2D ossaT; uniform float ora; uniform vec3 vento;
 varying vec2 vUvp; varying vec3 vRest; varying float vCav; flat varying vec4 vChi; flat varying float vDis; flat varying float vVia;
 vec3 osso(int o, int y, vec3 p){ vec4 q = vec4(p, 1.); return vec3(dot(texelFetch(ossaT, ivec2(o * 3, y), 0), q), dot(texelFetch(ossaT, ivec2(o * 3 + 1, y), 0), q), dot(texelFetch(ossaT, ivec2(o * 3 + 2, y), 0), q)); }
@@ -155,16 +156,43 @@ vec3 nostro(vec3 v){ return v * mat3(modelMatrix) / dot(modelMatrix[0].xyz, mode
 // le ciocche: il vento del luogo più quello che si fa muovendosi (casella 207 della riga), di più in punta e dove i capelli sono lunghi
 vec3 soffia(){ if (abs(mod(chi.w + .1, 32.) - 20.1) > .5) return vec3(0.); float s = uvp.y * 16., m = floor(s) / 15., v = fract(s), k = m * v * sqrt(v) * .17; if (k < .0004) return vec3(0.); vec4 q = texelFetch(ossaT, ivec2(207, int(chi.y + .5)), 0); vec3 a = nostro(vento) + q.xyz; float f = length(a) + .001, se = floor(uvp.x * 32.) * 2.1 + chi.y * 1.7;
   float o = ora * (2.2 + min(f, 14.) * .9), on = sin(o + se - v * 5.) * .6 + sin(o * 1.73 + se * 1.9 - v * 8.) * .4; vec3 d = a / f, tr = normalize(vec3(-d.z, .35, d.x) + .001); return (d + vec3(0., .25, 0.)) * k * (1. - exp(-f * .10)) * (1. + .22 * on) + tr * k * on * min(.32, .05 + f * .03); }
+vec4 cella(int x){ return texelFetch(ossaT, ivec2(x, int(chi.y + .5)), 0); }
+// gomiti e ginocchia (ossa 15-16, 34-35, 2-3, 6-7): il punto gira attorno al perno tenendo la sua distanza; la punta sporge. Poi la stoffa fa le sue pieghe (pieghe.js)
+void snoda(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn){
+  if (chi.w > 63.5) return; float tipo = mod(chi.w + .1, 32.) - .1, z = floor(chi.z + .5), strato = z > 254.5 ? 9. : mod(z, 16.); if (tipo > 7.5 && tipo < 8.5 || tipo > 19.5 || tipo > 5.5 && tipo < 6.5) return;
+  bool capo = strato < 5.5 || strato > 12.5 && strato < 13.5, da = chi.w < 31.5 && capo && tipo != 7. && tipo != 9.; float s = position.x < 0. ? 1. : 0., wa = 0., wb = 0.; bool br = true; vec4 A = vec4(15. + 19. * s), B = vec4(16. + 19. * s);
+  wa = dot(vec4(lessThan(abs(ossa4 - A), vec4(.5))), pesi4); wb = dot(vec4(lessThan(abs(ossa4 - B), vec4(.5))), pesi4);
+  if (wa + wb < .5) { br = false; A = vec4(2. + 4. * s); B = vec4(3. + 4. * s); wa = dot(vec4(lessThan(abs(ossa4 - A), vec4(.5))), pesi4); wb = dot(vec4(lessThan(abs(ossa4 - B), vec4(.5))), pesi4); }
+  float mor = tipo > 14.5 && tipo < 15.5 ? 1.8 : tipo > .5 && tipo < 3.5 ? 1.4 : 1.; int is = int(s);
+  if (wa + wb > .5) { vec4 g = cella((br ? 192 : 194) + is), de = cella((br ? 208 : 210) + is); float ra = br ? .058 : .080; vec3 q = position - g.xyz, asse = normalize(g.xyz - cella((br ? 196 : 212) + is).xyz);
+    if (wa > .004 && wb > .004 && g.w > .02) { int y = int(chi.y + .5), ia = int(A.x) * 3, ib = int(B.x) * 3; vec4 a0 = texelFetch(ossaT, ivec2(ia, y), 0), a1 = texelFetch(ossaT, ivec2(ia + 1, y), 0), a2 = texelFetch(ossaT, ivec2(ia + 2, y), 0), b0 = texelFetch(ossaT, ivec2(ib, y), 0), b1 = texelFetch(ossaT, ivec2(ib + 1, y), 0), b2 = texelFetch(ossaT, ivec2(ib + 2, y), 0);
+      float w = wb / (wa + wb), k2 = dot(a0.xyz, a0.xyz); w = mix(w, smoothstep(.16, .84, w), .8); vec4 m0 = mix(a0, b0, w), m1 = mix(a1, b1, w), m2 = mix(a2, b2, w);
+      vec3 h = vec3(dot(b2.xyz, a1.xyz) - dot(b1.xyz, a2.xyz), dot(b0.xyz, a2.xyz) - dot(b2.xyz, a0.xyz), dot(b1.xyz, a0.xyz) - dot(b0.xyz, a1.xyz)) / k2; float sn = length(h), co = .5 * ((dot(b0.xyz, a0.xyz) + dot(b1.xyz, a1.xyz) + dot(b2.xyz, a2.xyz)) / k2 - 1.); h /= max(sn, 1e-4);
+      float st = 1. / max(.22, sqrt(max(0., (1. - w) * (1. - w) + w * w + 2. * w * (1. - w) * co))), entra = smoothstep(.55, .95, wa + wb) * smoothstep(.01, .06, sn);
+      vec3 d = vec3(dot(m0.xyz, q), dot(m1.xyz, q), dot(m2.xyz, q)), e = vec3(dot(m0.xyz, n), dot(m1.xyz, n), dot(m2.xyz, n)); d = mix(d, h * dot(h, d) + (d - h * dot(h, d)) * st, step(.01, sn)); e = mix(e, h * dot(h, e) + (e - h * dot(h, e)) * st, step(.01, sn));
+      vec4 pc = vec4(g.xyz, 1.); float l = dot(q, asse), fuori = max(0., -dot(normalize(q - asse * l + 1e-5), de.xyz)); vec3 f = -vec3(dot(m0.xyz, de.xyz), dot(m1.xyz, de.xyz), dot(m2.xyz, de.xyz)) * st;
+      d += f * smoothstep(.3, 1.7, g.w) * exp(-l * l / (ra * ra * .8)) * fuori * fuori * ra * .20; t = mix(t, vec3(dot(m0, pc), dot(m1, pc), dot(m2, pc)) + d, entra); nn = mix(nn, e, entra); }
+    if (da) t += normalize(nn) * length(a.xyz) * pSnodo(position, g.xyz, asse, de.xyz, g.w, ra, mor); }
+  // l'ala: a braccio alzato il fianco del busto non lo segue (osso 11 = petto, 10 = schiena)
+  if (capo && strato != 3. && abs(position.x) < .27) { vec4 sp = cella(196 + is); float u = smoothstep(-.35, .6, sp.w); if (u > .01) { vec2 q = vec2(abs(position.x) - abs(sp.x), position.y - sp.y); float k = u * .85 * smoothstep(-.05, -.13, q.y) * smoothstep(.045, -.02, q.x + .12 * min(0., q.y + .13)); int y = int(chi.y + .5);
+    vec4 p1 = vec4(position, 1.), b0 = mix(texelFetch(ossaT, ivec2(30, y), 0), texelFetch(ossaT, ivec2(33, y), 0), smoothstep(1.10, 1.30, position.y)), b1 = mix(texelFetch(ossaT, ivec2(31, y), 0), texelFetch(ossaT, ivec2(34, y), 0), smoothstep(1.10, 1.30, position.y)), b2 = mix(texelFetch(ossaT, ivec2(32, y), 0), texelFetch(ossaT, ivec2(35, y), 0), smoothstep(1.10, 1.30, position.y));
+    t = mix(t, vec3(dot(b0, p1), dot(b1, p1), dot(b2, p1)), k); nn = mix(nn, vec3(dot(b0.xyz, n), dot(b1.xyz, n), dot(b2.xyz, n)), k); } }
+  if (da) { float h = 0.; if (strato > 2.5 && strato < 3.5) h = pAnca(position, cella(212 + is), mor) * smoothstep(.86, .80, position.y); else if (abs(position.x) < .34) h = pSpalla(position, cella(196 + is), mor) + pVita(position, cella(214), mor) * step(abs(position.x), .24); t += normalize(nn) * length(a.xyz) * h; } }
 void posa(out vec4 a, out vec4 b, out vec4 c){ a = b = c = vec4(0.); int y = int(chi.y + .5); for (int k = 0; k < 4; k++) if (pesi4[k] > .003) riga3(int(ossa4[k] + .5) * 3, y, pesi4[k], a, b, c);
   // il livello di dettaglio mostrato sta nell'ultima casella della riga: [adesso, prima, quanto e' entrato, 1]
   vec4 li = texelFetch(ossaT, ivec2(215, y), 0); float L = floor(chi.w / 32. + .01); vDis = 2.; if (li.w > .5) { if (abs(L - li.x) < .5) vDis = li.z >= .99 ? 2. : li.z; else if (abs(L - li.y) < .5 && li.z < .99) vDis = -max(li.z, .02); else a = b = c = vec4(0.); }
   // chi finisce addosso alla camera svanisce tutto insieme (distanza dall'asse bacino-testa): a pezzi si vedrebbe dentro la testa. La camera si porta nello spazio della persona.
   vec3 pa = osso(0, y, vec3(0., .95, 0.)), pb = osso(13, y, vec3(0., 1.70, .02)), u = pb - pa, q = nostro(cameraPosition - modelMatrix[3].xyz) - pa; vVia = distance(q, u * clamp(dot(q, u) / dot(u, u), 0., 1.)); }
 `
-const FRAG = /* glsl */`
+const FRAG = STOFFA + /* glsl */`
 uniform highp sampler2D ossaT; uniform mediump sampler2DArray rilievo; uniform mediump sampler2DArray masch; uniform mediump sampler2DArray pelli; uniform sampler2D tinteT; uniform sampler2D scritte; uniform float ora;
 varying vec2 vUvp; varying vec3 vRest; varying float vCav; flat varying vec4 vChi; flat varying float vDis; flat varying float vVia; float gStoffa; float gRuvido, gMetallo, gOcc, gVello; vec3 gNorm; float gAlt;
 vec4 tinta(float k){ vec4 c = texelFetch(tinteT, ivec2(int(vChi.x + k + .5), int(vChi.y + .5)), 0); c.rgb = pow(c.rgb, vec3(2.2)); return c; }
+vec4 cella(int x){ return texelFetch(ossaT, ivec2(x, int(vChi.y + .5)), 0); }
+// le pieghe vive (pieghe.js) punto per punto: le stesse che alzano i vertici, qui fanno l'ombra
+float viva(int strato, float mor){ int is = vRest.x < 0. ? 1 : 0; vec3 p = vRest;
+  if (strato == 3) { vec4 a = cella(212 + is), g = cella(194 + is); return pSnodo(p, g.xyz, normalize(g.xyz - a.xyz), cella(210 + is).xyz, g.w, .080, mor) + pAnca(p, a, mor) * smoothstep(.86, .80, p.y); }
+  vec4 s = cella(196 + is); if (abs(p.x) > .27) { vec4 g = cella(192 + is); return pSnodo(p, g.xyz, normalize(g.xyz - s.xyz), cella(208 + is).xyz, g.w, .058, mor); } return pSpalla(p, s, mor) + pVita(p, cella(214), mor) * step(abs(p.x), .24); }
 vec4 grezza(float k){ return texelFetch(tinteT, ivec2(int(k + .5), int(vChi.y + .5)), 0); }
 vec3 lin(vec4 c){ return pow(c.rgb, vec3(2.2)); }
 float caso(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -256,6 +284,7 @@ const COLORE = /* glsl */`
       float va = clamp(vCav, 0., 1.), ds = clamp(-vCav, 0., 1.), lu = dot(col, vec3(.3, .55, .15)); col = mix(col, max(vec3(0.), mix(vec3(lu), col, 1.04)) * .70, va * .75); col = mix(col, mix(vec3(lu), col, .86) * 1.13 + .006, ds * .7); gOcc *= 1. - .45 * va;
       if (strato == 0 || strato == 3) { vec2 w = strato == 0 ? vec2(57., 1222.) : vec2(52., -99.); float q = min(min(abs(mm.y - w.x), abs(mm.y - w.x - 5.)), min(abs(mm.y - w.y), abs(mm.y - w.y + 5.))), pw = max(fwidth(mm.y), .001), c1 = smoothstep(.75 + pw * .5, .35, q) * step(.36, fract(mm.x / 3.6)) * (1. - smoothstep(.9, 2.2, max(pw, fwidth(mm.x)))); col = mix(col, col * 1.5 + .02, c1 * .8); gAlt -= smoothstep(2.4, .4, q) * .00035 * vic; }
       if (vCav > 1.05) { col = mix(col, mix(vec3(lu), col, .5) * .5 + .012, smoothstep(1.05, 1.12, vCav)); gRuvido = .7; } }
+    if (vic > .01 && strato < 6 && tipo != 5) { float h = viva(strato, tipo == 15 ? 1.8 : strato == 2 ? 1.4 : 1.); gAlt += h * vic; float va = clamp(-h * 170., 0., 1.) * vic; col *= 1. - .30 * va; gOcc *= 1. - .40 * va; }
     if (strato < 6 && strato != 2) { float bag = smoothstep(.34, .10, vRest.y); col = mix(col, col * .62 + vec3(.05), bag * (.35 + .4 * onde(mm * .03))); }   // l'orlo dei calzoni bagnato di neve sporca
   }
   if (tipo >= 7 && tipo <= 9) col = mix(col, vec3(dot(col, vec3(.3, .55, .15))), .16);   // la luce fredda della neve toglie un po' d'arancio alla pelle
@@ -283,7 +312,7 @@ export function materiale() {
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1, metalness: 1, ...BORDI }), d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, comune, { seraLume: sera })
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <beginnormal_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec3 objectNormal = vec3(dot(oA.xyz, normal.xyz), dot(oB.xyz, normal.xyz), dot(oC.xyz, normal.xyz)); vUvp = uvp; { float z = floor(chi.z + .5), k = z > 254.5 ? 0. : floor(z / 16. + .001); vCav = k < .5 ? -9. : (k - 8.) / 6.; vChi = vec4(chi.xy, z > 254.5 ? 255. : z - k * 16., mod(chi.w + .1, 32.) - .1); } /* nel terzo numero: la mappa del capo + 16 × quanto il punto sta in una piega (8 = piano, 15 = fodera, 0 = capo senza sartoria) */ vRest = position;').replace('#include <begin_vertex>', 'vec4 pR = vec4(position, 1.); vec3 transformed = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)) + soffia();').replace('#include <shadowmap_vertex>', THREE.ShaderChunk.shadowmap_vertex.replace(/shadowNormalBias/g, 'shadowNormalBias * 2.5'))
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <beginnormal_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec3 objectNormal = vec3(dot(oA.xyz, normal.xyz), dot(oB.xyz, normal.xyz), dot(oC.xyz, normal.xyz)); vec4 pR = vec4(position, 1.); vec3 vivo = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); snoda(oA, oB, oC, normal.xyz, vivo, objectNormal); vUvp = uvp; { float z = floor(chi.z + .5), k = z > 254.5 ? 0. : floor(z / 16. + .001); vCav = k < .5 ? -9. : (k - 8.) / 6.; vChi = vec4(chi.xy, z > 254.5 ? 255. : z - k * 16., mod(chi.w + .1, 32.) - .1); } /* nel terzo numero: la mappa del capo + 16 × quanto il punto sta in una piega (8 = piano, 15 = fodera, 0 = capo senza sartoria) */ vRest = position;').replace('#include <begin_vertex>', 'vec3 transformed = vivo + soffia();').replace('#include <shadowmap_vertex>', THREE.ShaderChunk.shadowmap_vertex.replace(/shadowNormalBias/g, 'shadowNormalBias * 2.5'))
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n#define USE_TANGENTE_DA_UV\n' + FRAG).replace('#include <normalmap_pars_fragment>', `#include <normalmap_pars_fragment>
 mat3 getTangentFrame(vec3 eye_pos, vec3 surf_norm, vec2 uv){ vec3 q0 = dFdx(eye_pos), q1 = dFdy(eye_pos); vec2 st0 = dFdx(uv), st1 = dFdy(uv); vec3 N = surf_norm, q1perp = cross(q1, N), q0perp = cross(N, q0); vec3 T = q1perp * st0.x + q0perp * st1.x, B = q1perp * st0.y + q0perp * st1.y; float det = max(dot(T, T), dot(B, B)); float sc = det == 0. ? 0. : inversesqrt(det); return mat3(T * sc, B * sc, N); }`)
       .replace('#include <map_fragment>', COLORE).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRuvido, .05, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetallo;').replace('#include <normal_fragment_maps>', NORMALE)
@@ -291,6 +320,6 @@ mat3 getTangentFrame(vec3 eye_pos, vec3 surf_norm, vec2 uv){ vec3 q0 = dFdx(eye_
     s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float seraLume;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .62, .32) * seraLume * 1.05 * (.55 + .45 * dot(normal, normalize((viewMatrix * vec4(.35, .8, .3, 0.)).xyz)));') // il lume delle lanterne addosso alla gente
     for (const f of GANCI) f(s)
   }
-  d.onBeforeCompile = (s) => { Object.assign(s.uniforms, comune); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec4 pR = vec4(position, 1.); vec3 transformed = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)) + soffia(); transformed -= vec3(dot(oA.xyz, normal), dot(oB.xyz, normal), dot(oC.xyz, normal)) * .012;') }
+  d.onBeforeCompile = (s) => { Object.assign(s.uniforms, comune); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec4 pR = vec4(position, 1.); vec3 nR = vec3(dot(oA.xyz, normal), dot(oB.xyz, normal), dot(oC.xyz, normal)), transformed = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); snoda(oA, oB, oC, normal, transformed, nR); transformed += soffia() - nR * .012;') }
   m.customProgramCacheKey = () => 'persone'; d.customProgramCacheKey = () => 'personeOmbra'; return { m, d }
 }
