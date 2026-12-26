@@ -203,7 +203,7 @@ export class Cubi {
   }
   /** La mano: la presa vera, con le dita chiuse attorno; la cosa sta appesa al corpo e quindi non trema mai. */
   tieni(h, i, d, A, dt) {
-    const T = A.corpo?.(), id = h.id === 'pallone' ? 'palla' : h.id, m = this.mani[id], si = !!T && !d.caduta; for (const q of Object.values(this.mani)) q.visible = q === m && si; if (!si) return; if (m.parent !== T.gruppo) T.gruppo.add(m)
+    const T = A.corpo?.(), id = h.id === 'pallone' ? 'palla' : h.id, m = this.mani[id], si = !!T && !d.caduta; for (const q of Object.values(this.mani)) q.visible = q === m && si; if (!si) { if (id === 'palla' && !d.caduta) this.palla.t += dt; return } if (m.parent !== T.gruppo) T.gruppo.add(m)
     LAB.set(0, -0.115, -0.115).applyEuler(T.testa.rotation).add(T.testa.position) // la testa com'è disegnata: qui la posa nuova non è ancora cominciata
     this.inMano = i; T.dita.dove(i, PRESA[h.id], this.posto); this.posto.decompose(m.position, m.quaternion, m.scale)
     if (id === 'palla') { const k = h.id === 'pallone' ? 1.25 : 1; this.palla.passo(dt, RAGGIO * k); const f = this.mondo?.fx, s = this.palla.stretta; if (f && s > 0.3 && Math.random() < dt * 60) { const p = T.gruppo.localToWorld(m.position.clone()); f.sp.lancia(p.x, p.y - 0.05, p.z, Math.sin(d.rotta) * d.v * 0.9 + (Math.random() - 0.5), 0.2, -Math.cos(d.rotta) * d.v * 0.9 + (Math.random() - 0.5), 0.006 + Math.random() * 0.012, 0, p.y - 2, 0.9) } } // quello che le mani non tengono cade
