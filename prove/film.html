@@ -76,5 +76,16 @@ window.film = (nome, { n = 9, w = 250, h = 300, viste = ['gioco', 'lato'], da = 
   }
   return F.toDataURL('image/jpeg', 0.9)
 }
+/** Le braccia da vicino, ferme: pose { nome: { braccia, busto?, piega?, ... } } × azimut in gradi (0 da dietro, 180 davanti) → un foglio. */
+window.pesoTuta = () => { const g = S.tu.atleta.maglia.geometry; return [g.attributes.position.count, g.index.count / 3] }
+window.braccia = (pose, { giri = [0, 90, 180, 230], w = 460, h = 420, dist = 2.1, alto = 1.42, fov = 34 } = {}) => {
+  passo(1 / 60, COPIONI.curve, 0, null); const F = document.createElement('canvas'), N = Object.entries(pose); F.width = giri.length * w; F.height = N.length * h; const x = F.getContext('2d'), g = S.tu.gruppo, cam = S.c; S.r.setPixelRatio(1); S.r.setSize(w, h, false); cam.aspect = w / h; cam.fov = fov; cam.near = .05; cam.updateProjectionMatrix()
+  N.forEach(([nome, q], r) => {
+    for (let k = 0; k < 30; k++) S.tu.applica({ piega: q.piega ?? 22, spigolo: 0, angolazione: 0, bustoAvanti: q.busto ?? 12, giroSpalle: 0, avanti: 0, base: 1, tempo: k / 60, vento: 0, ...q, braccia: { ...BRACCIA, ...q.braccia } })
+    giri.forEach((az, i) => { const a = az / 57.3 - g.rotation.y, p = q.mira === undefined ? g.position : g.localToWorld(S.tu.guanti[q.mira].mano.position.clone()).sub({ x: 0, y: q.alto ?? alto, z: 0 }); /* mira: 0 o 1, si guarda quella mano */ cam.position.set(p.x + Math.sin(a) * dist, p.y + alto + .15, p.z + Math.cos(a) * dist); cam.lookAt(p.x, p.y + (q.alto ?? alto), p.z); cam.updateMatrixWorld(); S.r.render(S.s, cam); x.drawImage(S.r.domElement, i * w, r * h) })
+    x.font = '600 16px sans-serif'; x.fillStyle = '#000a'; x.fillRect(0, r * h, x.measureText(nome).width + 12, 24); x.fillStyle = '#fff'; x.fillText(nome, 6, r * h + 17)
+  })
+  return F.toDataURL('image/jpeg', .92)
+}
 window.pronto = true
 </script>

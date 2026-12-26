@@ -11,7 +11,7 @@ const COPPIE = [['L_UpperArm', 'L_Forearm', 'L_Hand'], ['R_UpperArm', 'R_Forearm
 export function giunti(B, ossa) {
   const p = [], quali = []
   for (const [a, b, c] of COPPIE) { for (const n of [a, b, c]) p.push(B[n].getWorldPosition(new THREE.Vector3())); quali.push(new THREE.Vector2(ossa.indexOf(a), ossa.indexOf(b))) }
-  return { uOrlo: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, uSnodi: { value: p }, uQuali: { value: quali }, uTorci: { value: new THREE.Vector2() }, uClav: { value: new THREE.Vector2(ossa.indexOf('L_Clavicle'), ossa.indexOf('R_Clavicle')) } }
+  return { uOrlo: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, uSnodi: { value: p }, uQuali: { value: quali }, uTorci: { value: new THREE.Vector2() }, uGom: { value: new THREE.Vector2() }, uAlza: { value: new THREE.Vector4() }, uClav: { value: new THREE.Vector2(ossa.indexOf('L_Clavicle'), ossa.indexOf('R_Clavicle')) } }
 }
 
 const TESTA = `
@@ -28,6 +28,28 @@ vec3 attorno(vec3 v,vec3 k,float a){ float c=cos(a); return v*c+cross(k,v)*sin(a
 // quanto gira su se stesso il braccio qui: tutto alla spalla, niente al gomito (l'osso è già girato come vuole il gomito)
 float torce(vec3 p,int i,out vec3 k){ vec3 a=uSnodi[i*3],b=uSnodi[i*3+1]; k=b-a; float l=length(k); k/=l; return (1.-smoothstep(-.02,.96,dot(p-a,k)/l))*(i==0?uTorci.x:uTorci.y); }
 void torciNormale(vec3 p,inout vec3 n){ for(int i=0;i<2;i++){ float w=pesoDi(uQuali[i].x); if(w<.002) continue; vec3 k; float a=torce(p,i,k); n=normalize(mix(n,attorno(n,k,a),w)); } }
+
+// La manica non è un tubo: tondo della spalla, incavo sotto, avambraccio pieno e polso stretto; sopra, la stoffa vera. Al gomito piegato si
+// ammucchia a fisarmonica, sul guanto si appoggia in due o tre giri, sotto l'ascella tira. Tutto in rilievo, così si vede anche nel contorno.
+varying float vRil; float ril_=0.; // le sole pieghe, in metri: nei solchi arriva meno luce
+float gob_(float x,float w){ x/=w; return exp(-x*x); }
+float rilievo(vec3 p,int i,out vec3 n){
+  vec3 a=uSnodi[i*3], c=uSnodi[i*3+1], b=uSnodi[i*3+2], k=normalize(c-a), h=normalize(b-c); float t=dot(p-a,k), u=dot(p-c,h), q=smoothstep(-.035,.035,u); // metri, dalla spalla e dal gomito
+  vec3 r=mix(p-a-k*t,p-c-h*u,q); float l=length(r); n=r/max(l,1e-4); float fuori=smoothstep(-.35,.8,n.y), g=i==0?uGom.x:uGom.y, al=i==0?uAlza.x:uAlza.y;
+  vec3 dentro=normalize(h-k*dot(h,k)); float inc=dot(n,dentro), giro=atan(n.z,n.y), s=t<.285?t-.285:u, seme=float(i)*2.3; // inc: 1 nell'incavo del gomito, −1 sulla punta
+  float su=.0185*gob_(t-.068,.055)*fuori-.0050*gob_(t+.004,.016)-.0080*gob_(t-.160,.036)*fuori+.0050*gob_(t-.175,.055)*(1.-fuori)-.0035*gob_(t-.265,.03);
+  float giu=.0080*gob_(u-.065,.050)-.0130*smoothstep(.10,.235,u), d=mix(su,giu,q), forma=d;
+  float storta=.9*sin(giro*2.+seme)+.5*sin(giro*3.-seme*1.7);
+  d+=g*.0085*cos(s*175.+storta*.6)*gob_(s,.055)*smoothstep(-.25,.75,inc);                              // l'incavo a fisarmonica
+  d+=g*.0050*sin(s*96.+abs(inc)*4.+storta)*gob_(s,.10)*(1.-abs(inc));                                   // i fianchi, a ventaglio
+  d+=.0042*sin(t*62.+giro*1.6+storta*1.3)*smoothstep(.09,.15,t)*(1.-smoothstep(.0,.05,u)*.4);           // la stoffa molle lungo il braccio
+  d+=.0062*(.45+.55*sin(u*190.+storta*.8))*gob_(u-.172,.040);                                            // appoggiata sul guanto
+  d+=al*.0050*sin(t*120.+storta)*gob_(t-.01,.06)*fuori+(1.-al)*.0050*sin(t*88.+giro*2.2+storta)*gob_(t-.10,.05); // spalla: su si arriccia, giù cade
+  ril_=d-forma; return d; }
+float quantoBraccio(int i,out vec3 p,vec3 v){ p=(bindMatrix*vec4(v,1.)).xyz; float w=smoothstep(.25,.95,pesoDi(uQuali[i].x)+pesoDi(uQuali[i].y)); return w; }
+vec3 formaBraccio(vec3 v){ for(int i=0;i<2;i++){ vec3 p,n; float w=quantoBraccio(i,p,v); if(w>.001){ float d=rilievo(p,i,n); vRil=ril_*w; return mat3(bindMatrixInverse)*(n*d*w); } } vRil=0.; return vec3(0.); }
+void formaNormale(vec3 v,inout vec3 nn){ for(int i=0;i<2;i++){ vec3 p,n,m; float w=quantoBraccio(i,p,v); if(w<.001) continue;
+  vec3 e1=normalize(cross(nn,abs(nn.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.))), e2=cross(nn,e1); float E=.0025, d=rilievo(p,i,n); nn=normalize(nn-w*(e1*(rilievo(p+e1*E,i,m)-d)+e2*(rilievo(p+e2*E,i,m)-d))/E); } }
 `
 const CORPO = `
 for(int i=0;i<4;i++){
@@ -39,7 +61,13 @@ for(int i=0;i<4;i++){
       mat4 C=getBoneMatrix(i==0?uClav.x:uClav.y); float sc=length(C[0].xyz), sa=length(A[0].xyz);
       vec4 qc=qDa(mat3(C[0].xyz,C[1].xyz,C[2].xyz)/sc), qo=qPer(qDa(mat3(A[0].xyz,A[1].xyz,A[2].xyz)/sa),vec4(x*sin(g*.5),cos(g*.5))); if(dot(qc,qo)<0.) qo=-qo;
       float wo=mix(ws,smoothstep(.05,.95,ws),.55); vec3 m=mix((C*vec4(a,1.)).xyz,(A*vec4(a,1.)).xyz,wo);
-      transformed=mix(transformed,(bindMatrixInverse*vec4(m+qGira(normalize(mix(qc,qo,wo)),p0-a)*sa,1.)).xyz,ks); }
+      transformed=mix(transformed,(bindMatrixInverse*vec4(m+qGira(normalize(mix(qc,qo,wo)),p0-a)*sa,1.)).xyz,ks);
+      // alzando il braccio: il fianco resta al busto (se no la stoffa tira una vela dalla vita al gomito) e sopra il perno esce il tondo della spalla
+      vec3 r0=p0-a; float t0=dot(r0,x); r0-=x*t0; float d0=length(r0), su0=clamp(length(qGira(qc,x)-qGira(qo,x))*.8,0.,1.);
+      float fianco=smoothstep(.085,.155,d0)*smoothstep(.02,-.10,r0.y)*smoothstep(.12,.6,su0)*step(ws,.98);
+      if(fianco>.001) transformed=mix(transformed,(bindMatrixInverse*vec4((C*vec4(a,1.)).xyz+qGira(qc,p0-a)*sc,1.)).xyz,fianco*.62);
+      float colmo=exp(-pow((t0-.045)/.065,2.))*smoothstep(-.2,.75,r0.y/max(d0,1e-4))*smoothstep(.02,.05,d0)*su0*(1.-fianco);
+      transformed+=mat3(bindMatrixInverse)*(qGira(normalize(mix(qc,qo,.5)),r0/max(d0,1e-4))*sa)*colmo*.021; }
   }
   k*=smoothstep(0.,.1,wb/(wa+wb)); if(k<.001) continue; // entra piano: se no la stoffa fa i denti
   mat4 B=getBoneMatrix(uQuali[i].y); float s=length(A[0].xyz);
@@ -57,14 +85,15 @@ for(int i=0;i<4;i++){
 /** Mette i giunti in un vertex shader di three che ha già le ossa. */
 export function snoda(q, G) {
   Object.assign(q.uniforms, G)
+  // atleta.js dà alla tuta gli stessi uGom e uAlza che muove a ogni quadro (stanno in G: servono anche all'ombra)
   q.vertexShader = q.vertexShader.replace('#include <skinning_pars_vertex>', '#include <skinning_pars_vertex>\n' + TESTA)
-    .replace('#include <skinnormal_vertex>', 'torciNormale(position,objectNormal);\n#include <skinnormal_vertex>')
-    .replace('#include <skinning_vertex>', 'vec3 riposo_=transformed;\n#include <skinning_vertex>\n' + CORPO + ORLO_GAMBALE + '\n// giacca\n')
+    .replace('#include <skinnormal_vertex>', 'formaNormale(position,objectNormal); torciNormale(position,objectNormal);\n#include <skinnormal_vertex>')
+    .replace('#include <skinning_vertex>', 'transformed+=formaBraccio(transformed); vec3 riposo_=transformed;\n#include <skinning_vertex>\n' + CORPO + ORLO_GAMBALE + '\n// giacca\n')
 }
 /** L'ombra della stessa maglia, se no sui gomiti piegati cade quella vecchia. */
 export function ombraSnodata(G) {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })
-  m.onBeforeCompile = (q) => { snoda(q, G); if (!q.vertexShader.includes('vec3 objectNormal')) q.vertexShader = q.vertexShader.replace('torciNormale(position,objectNormal);', '') }
+  m.onBeforeCompile = (q) => { snoda(q, G); q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 uGom; uniform vec4 uAlza;'); if (!q.vertexShader.includes('vec3 objectNormal')) q.vertexShader = q.vertexShader.replace('formaNormale(position,objectNormal); torciNormale(position,objectNormal);', '') }
   m.customProgramCacheKey = () => 'tutaOmbra'; return m
 }
 /** Di quanto il braccio deve girare su se stesso alla spalla: dalla rotazione voluta dal gomito (pieno) a quella della spalla (dritto), attorno all'asse. */
