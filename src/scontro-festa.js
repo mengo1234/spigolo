@@ -1,8 +1,10 @@
 // Gli scontri con la gente dei rifugi (persone.js): chi barcolla e resta in piedi, dove si tiene chi si è fatto male, chi ci va di mezzo.
-// Come il corpo va giù e si rialza è di `terra()`; qui le si passa in p.fis.U com'è arrivato il colpo (zona, da, forza, b: src/scontro-conti.js).
+// Come il corpo va giù e si rialza è di `terra()` e di cadere.js: qui si dice quanto forte e a che altezza (p.fis.alto), e poi si tirano le mani dove fa male.
 import { B, AZIONI, liscio } from './movimenti.js'
 import { daSpinta } from './scontro-conti.js'
 
+/** A che altezza arriva il colpo, in metri dai piedi: di sotto partono le gambe, di sopra il busto. */
+export const ALTO = { gambe: 0.35, bacino: 0.95, busto: 1.25, testa: 1.6, terra: 0.3 }
 const limita = (v, a, b) => Math.min(b, Math.max(a, v)), FERMO = {}
 export const conti = (p, vx, vz) => daSpinta(vx, vz, { yaw: p.corpo.giro, stato: p.corpo.siede ? 'seduto' : 'fermo', innocuo: !!p.rif.bambino })
 export const resta = (p, U) => [2.6, 6.5, 14][U.male] + (p.seme % 6) * [0.3, 0.7, 1.4][U.male]
@@ -21,27 +23,30 @@ function regge(p, dt) {
   if (u >= 1) { p.regge = null; calma(p, 2.5 + p.seme % 3) }
 }
 const calma = (p, poi) => { p.rif.stato = 'paura'; p.reaz = 'ferma'; p.poi = poi; p.tf = 0; p.da = p.gruppo.eroe }
-/** Le mani dove fa male, il busto che si raccoglie: ognuno al suo posto. */
-function tiene(c, U, f, t) {
-  const k = liscio(0.8, 1.7, f.t), T = c.T, s = U.lui > 0 ? 1 : -1, tr = 0.012 * Math.sin(t * 6); if (k < 0.05) return
-  const M = { testa: [[s * 0.07, 1.66, 0.1], [-s * 0.07, 1.62, 0.12]], costole: [[s * 0.13, 1.15, 0.15], [s * 0.05, 1.08, 0.17]], spalla: [null, [s * 0.17, 1.4, 0.1]], schiena: [[s * 0.1, 1, -0.14], null], polso: [[s * 0.02, 1.18, 0.24], [-s * 0.03, 1.14, 0.22]], gamba: [[s * 0.13, 0.72, 0.24], [s * 0.06, 0.66, 0.24]] }[U.parte] ?? []
-  M.forEach((q, j) => { if (!q) return; const i = (s > 0 ? 0 : 1) ^ j; c.mano(i, q[0], q[1] + tr, q[2]); c.palmo(i, 0, 0.2, 0, 0, 0, -1); c.dita(i, 0.45, 0.3) })
-  T[B.sx] += (U.parte === 'gamba' ? 20 : 9) * k + 4 * k * Math.sin(t * 1.4); T[B.occhi] = Math.max(T[B.occhi], 0.8 * k); T[B.broncio] = k; T[B.bocca] = 0.2 + 0.25 * k * (0.5 + 0.5 * Math.sin(t * 2.3))
+// i punti di cadere.js
+const AS = 0, AD = 3, VI = 6, SS = 9, SD = 12, TE = 15, MS = 8, MD = 9, KS = 30, KD = 33, D = [0, 0, 0]
+/** Le mani vanno dove fa male e ci restano, il viso si stringe: tira i punti della caduta, il corpo segue. */
+function tiene(c, U, f, t, dt) {
+  const K = f.corpo, p = K.p, k = K.k, q = liscio(0.5, 1.4, K.t - K.a), T = c.T, l = U.lui > 0 ? 1 : -1, S = l > 0 ? SS : SD, tr = 0.012 * Math.sin(t * 6); if (q < 0.02) return
+  const ax = p[SS] - p[SD], ay = p[SS + 1] - p[SD + 1], az = p[SS + 2] - p[SD + 2], bx = (p[SS] + p[SD]) / 2 - p[VI], by = (p[SS + 1] + p[SD + 1]) / 2 - p[VI + 1], bz = (p[SS + 2] + p[SD + 2]) / 2 - p[VI + 2]; D[0] = ay * bz - az * by; D[1] = az * bx - ax * bz; D[2] = ax * by - ay * bx; const n = Math.hypot(...D) || 1; for (let i = 0; i < 3; i++) D[i] /= n // davanti al petto
+  const va = (m, P, avanti, Q = P, u = 0) => { const x = p[P] + (p[Q] - p[P]) * u + D[0] * avanti * k, z = p[P + 2] + (p[Q + 2] - p[P + 2]) * u + D[2] * avanti * k, y = Math.max(c.suolo(x, z) + 0.05, p[P + 1] + (p[Q + 1] - p[P + 1]) * u + D[1] * avanti * k + tr); K.tira(m, x, y, z, 14400 * q * (1 - Math.exp(-dt * 9))) }, mia = l > 0 ? MS : MD, altra = l > 0 ? MD : MS, G = l > 0 ? KS : KD
+  if (U.parte === 'testa') { va(mia, TE, 0.13); va(altra, TE, 0.14, S, 0.25) } else if (U.parte === 'costole') { va(altra, VI, 0.16, S, 0.45); va(mia, VI, 0.15, S, 0.2) } else if (U.parte === 'spalla') va(altra, S, 0.1); else if (U.parte === 'schiena') va(mia, VI, -0.13); else if (U.parte === 'polso') va(altra, mia * 3, 0.05); else { va(mia, G, 0.09); va(altra, G, 0.09, l > 0 ? AS : AD, 0.2) }
+  T[B.occhi] = Math.max(T[B.occhi], 0.8 * q); T[B.broncio] = q; T[B.bocca] = 0.2 + 0.25 * q * (0.5 + 0.5 * Math.sin(t * 2.3))
 }
 /** Cadendo addosso agli altri: chi è lì accanto si prende la spinta che resta, e nessuno finisce dentro un altro. */
 function addosso(P, p, f, dt) {
   const c = p.corpo, v = Math.hypot(f.vx, f.vz)
   for (const q of p.gruppo.gente) {
     if (q === p || q.rif.stato === 'via') continue; const o = q.corpo, dx = o.x - c.x, dz = o.z - c.z, l = Math.hypot(dx, dz) || 0.01; if (l > 0.5 || Math.abs(o.y - c.y) > 0.6) continue
-    const s = Math.min(1.6 * dt, 0.5 - l); c.x -= dx / l * s; c.z -= dz / l * s
+    const s = Math.min(1.6 * dt, 0.5 - l), K = f.corpo; for (let i = 0; i < K.p.length; i += 3) for (const w of [K.p, K.o]) { w[i] -= dx / l * s; w[i + 2] -= dz / l * s }
     if (v > 1.3 && !q.rif.bambino && q.rif.stato !== 'giu' && !(f.presi > 1) && f.vx * dx + f.vz * dz > 0) { f.presi = (f.presi ?? 0) + 1; P.crolla(q, (dx / l + f.vx / v) * v * 0.31, 0.3, (dz / l + f.vz / v) * v * 0.31, 'scontro'); f.vx *= 0.55; f.vz *= 0.55 }
   }
 }
 /** A ogni passo di chi è stato buttato giù: la caduta la fa `terra`, qui quello che le sta attorno. */
 export function giu(P, p, dt) {
   if (p.regge) return regge(p, dt)
-  const f = p.fis, U = f?.U; P.terra(p, dt); if (!U) return
+  const c = p.corpo, f = p.fis, U = f?.U, x = c.x, z = c.z; P.terra(p, dt); if (f && !f.su && f.t > dt * 1.5) { f.vx = (c.x - x) / dt; f.vz = (c.z - z) / dt } if (!U) return // quanto corre davvero: serve alle strisce di sangue e a chi è lì accanto
   if (!p.fis) { if (!U.male) calma(p, 4); return } // si è rialzato: chi non si è fatto niente resta lì a guardarti male, gli altri se ne vanno zoppicando
-  if (f.su) return; addosso(P, p, f, dt); if (U.male && f.ang > 1.2) tiene(p.corpo, U, f, p.t)
+  if (f.su || !f.corpo) return; addosso(P, p, f, dt); if (U.male && f.corpo.a) tiene(c, U, f, p.t, dt)
   if (U.sangue && f.botta && !f.graffiato && !p.rif.bambino) { f.graffiato = true; P.graffia?.(p, U) }
 }

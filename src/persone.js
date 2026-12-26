@@ -1,6 +1,7 @@
 // Le persone del mondo aperto: chi c'è, con quanto dettaglio, cosa fa e come reagisce. Contratto in MONDO_VIVO.md («Persone»).
 // Un gruppo = una festa o una terrazza. Ogni persona ha una riga nella texture delle ossa; i livelli di dettaglio si danno il cambio sfumando.
 import { ARIA_VIVA } from './spruzzi.js'
+import { Caduta } from './cadere.js'
 import { rialzati } from './rialzarsi.js'
 import { labbra } from './labbra-voce.js'
 import * as THREE from 'three'
@@ -71,7 +72,7 @@ class Persona {
     this.t = (seme * 37 % 100); this.saluta = 0; this.riposoSaluto = 0; this.allarme = null; this.pieno = .55 + .45 * ((seme * 31 % 17) / 17); this.cose = []; this.s = d.s ?? 0; this.fermo = 0; this.vista = false; this.rientra = 0; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z; c.giro = QUI.g; c.y = c.suolo(c.x, c.z) }
   }
   /** Rimette la persona al suo posto, come se niente fosse. */
-  aCasa() { const { corpo: c, d } = this; this.m.f = 0; c.leva = null; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z } else if (Math.hypot(c.x - d.x, c.z - d.z) < 1) this.rientra = 1.2; else { c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.nuovo = true } c.vx = c.vz = 0; c.posa.piega = c.posa.lato = 0; c.crollo = 0; c.alza = 0; this.rif.stato = 'festa'; this.allarme = null; this.fis = null; this.ritorno = false; this.meta = this.amico = null; this.zoppo = false; for (const q of this.cose) { q.via = false; if (q.sfusa) { this.gruppo.capo.sfuse.togli(q.sfusa); q.sfusa = null } } }
+  aCasa() { const { corpo: c, d } = this; this.m.f = 0; c.leva = c.cade = null; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z } else if (Math.hypot(c.x - d.x, c.z - d.z) < 1) this.rientra = 1.2; else { c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.nuovo = true } c.vx = c.vz = 0; c.posa.piega = c.posa.lato = 0; c.crollo = 0; c.alza = 0; this.rif.stato = 'festa'; this.allarme = null; this.fis = null; this.ritorno = false; this.meta = this.amico = null; this.zoppo = false; for (const q of this.cose) { q.via = false; if (q.sfusa) { this.gruppo.capo.sfuse.togli(q.sfusa); q.sfusa = null } } }
 }
 
 export class Gruppo {
@@ -238,7 +239,7 @@ export class Persone {
   crolla(p, vx, vy, vz, come) {
     const c = p.corpo; let v = Math.hypot(vx, vz); if (v < .4) { const a = c.giro + PI; vx = Math.sin(a) * .8; vz = Math.cos(a) * .8; v = .8 } const max = come === 'botto' ? 7 : 4.2; if (v > max) { vx *= max / v; vz *= max / v; v = max }
     const U = come === 'scontro' ? Urto.conti(p, vx, vz) : null; if (U && !U.giu) return Urto.traballa(this, p, vx, vz, U)
-    const dirU = U && U.zona === 'gambe' && U.lato !== 'fianco' ? PI : 0, rel = gira(Math.atan2(vx, vz) + dirU - c.giro), avanti = Math.abs(rel) < PI / 2 ? 1 : -1; p.fis = { vx, vz, vy: come === 'botto' ? Math.max(3.2, vy) : U ? Math.min(1.9, U.vy) : vy, ang: .06, w: .9 + v * .55 + (U ? U.ribalta * 1.6 : 0), avanti, meta: Math.atan2(vx, vz) + dirU + (avanti < 0 ? PI : 0) + (U ? U.giro * .16 : 0), t: 0, dura: come === 'scivola' ? 1.1 : U ? Urto.resta(p, U) : 7 + (p.seme % 6), come, U }; p.rif.stato = 'giu'; c.siede = 0; c.fermi = true; p.regge = null; p.zoppo = U ? U.male > 0 : come !== 'scivola'; p.lasciate = true; this.perde(p, vx, Math.max(.4, vy), vz, come)
+    c.cade = null; p.fis = { vx, vz, vy: come === 'botto' ? Math.max(3.2, vy) : U ? Math.min(1.9, U.vy) : vy, alto: U ? Urto.ALTO[U.zona] * c.k : null, t: 0, dura: come === 'scivola' ? 1.1 : U ? Urto.resta(p, U) : 7 + (p.seme % 6), come, U }; p.rif.stato = 'giu'; c.siede = 0; c.fermi = true; p.regge = null; p.zoppo = U ? U.male > 0 : come !== 'scivola'; p.lasciate = true; this.perde(p, vx, Math.max(.4, vy), vz, come)
     if (come !== 'scivola') { this.nelMondo(p.gruppo, c); const a = p.gruppo.angolo, k = Math.cos(a), s = Math.sin(a), wx = vx * k + vz * s, wz = -vx * s + vz * k; for (const l of [.2, 1]) this.sfuse.travolge(V.x + wx / v * l, V.z + wz / v * l, .62, [wx, 0, wz]) } // cadendo si porta via quello che c'è sul tavolo
   }
   /** Quello che ha in mano vola, ognuno col suo peso; in testa resta quasi tutto: il casco salta di rado, e solo con una botta vera. (vx, vy, vz) nel gruppo. */
@@ -257,14 +258,11 @@ export class Persone {
       f.su += dt; c.vx = c.vz = 0; c.fretta = 1; AZIONI.sta(c, p.t, NIENTE); c.T[B.broncio] = .9; c.T[B.sorriso] = 0; c.T[B.occhi] = Math.max(0, .5 - f.su * .3); c.T[B.sx] += 10
       if (f.su > f.tempo) { c.leva = null; c.posa.piega = 0; p.fis = null; p.rif.stato = 'fugge'; p.reaz = 'fugge'; p.vf = 3; p.tf = 0; p.scivola = -1 } return
     }
-    const giu = c.suolo(c.x, c.z), su = f.t > f.dura, vola = c.y > giu + .02 || f.vy > 0; c.fermi = true; c.fretta = f.ang < 1.2 ? 1.5 : 1
-    c.giro += gira(f.meta - c.giro) * Math.min(1, dt * 5); if (vola) { f.vy -= 9.8 * dt; c.y += f.vy * dt; if (c.y <= giu) { c.y = giu; f.vy = f.vy < -2.5 ? -f.vy * .18 : 0 } } const fr = vola ? .1 : f.ang > 1.1 ? 2.4 : 1.1, k = Math.exp(-dt * fr); f.vx *= k; f.vz *= k; c.x += f.vx * dt; c.z += f.vz * dt
-    for (const o of g.ostacoli) { const s = Math.sin(o.giro ?? 0), q = Math.cos(o.giro ?? 0), ux = (c.x - o.x) * q - (c.z - o.z) * s, uz = (c.x - o.x) * s + (c.z - o.z) * q, fx = o.w / 2 + .2 - Math.abs(ux), fz = o.d / 2 + .2 - Math.abs(uz); if (fx > 0 && fz > 0 && c.y < .4) { const q2 = Math.min(fx, fz, 2 * dt), a = fx < fz ? Math.sign(ux) : 0, b = fx < fz ? 0 : Math.sign(uz); c.x += (a * q + b * s) * q2; c.z += (-a * s + b * q) * q2; f.vx *= .6; f.vz *= .6 } }
-    { const l = 1.35 * f.avanti, sx = Math.sin(c.giro), sz = Math.cos(c.giro); if (f.ang > .3 && c.suolo(c.x + sx * l, c.z + sz * l) - giu > .3) { c.x -= sx * Math.sign(l) * 2.4 * dt; c.z -= sz * Math.sign(l) * 2.4 * dt; f.vx *= .8; f.vz *= .8 } } // non si finisce dentro il fianco della pedana
-    const h = 1.4 * f.avanti, pend = Math.atan2(giu - c.suolo(c.x + Math.sin(c.giro) * h, c.z + Math.cos(c.giro) * h), 1.4), fine = PI / 2 + (Math.abs(pend) > .32 ? 0 : pend)   // oltre un gradino (l'orlo della pedana) si resta stesi in piano, non a testa in giù nel vuoto
-    if (!su) { f.w += (9.8 * .75 * Math.sin(Math.max(.05, f.ang)) - f.w * .4) * dt; f.ang += f.w * dt; if (f.ang > fine) { f.ang = fine; if (f.w > 1.2 && !f.botta) { f.botta = true; if (p.dist < 30) { this.nelMondo(g, c); for (let i = 0; i < 9; i++) this.schizzi.butta(V.x + Math.random() - .5, V.y + .08, V.z + Math.random() - .5, (Math.random() - .5) * 2, .8 + Math.random(), (Math.random() - .5) * 2, '#f2f6fc', .014, V.y) } } f.w *= -.18 } }
-    const a = f.ang / (PI / 2); c.posa.piega = f.ang * f.avanti; c.crollo = Math.min(1, a * 1.5); m.ang = Math.min(1, a); m.verso = f.avanti > 0 ? 1 : -1; m.muove = f.ang > 1.4 ? liscio(1.5, 3, f.t) : 0; AZIONI.giu(c, p.t, m); c.T[B.su] = Math.sin(Math.min(PI / 2, f.ang)) * 0; c.alza = Math.sin(Math.min(PI / 2, f.ang)) * .125
-    if (su && !vola && f.ang > 1.2) { rialzati(c, f.avanti); f.su = .001; f.tempo = c.leva.T; c.fermi = false }
+    // la fisica della caduta sta in cadere.js: qui si dice solo la spinta, e quando rialzarsi
+    c.fermi = true; c.fretta = 1; c.crollo = 0; const k = f.corpo ??= c.cade = new Caduta(c, { vx: f.vx, vz: f.vz, vy: Math.max(0, f.vy), scivola: f.come === 'scivola', alto: f.alto, ostacoli: g.ostacoli }), fermo = k.avanti(c, dt, c.suolo)
+    if (k.a && !f.botta) { f.botta = true; if (p.dist < 30) { this.nelMondo(g, c); for (let i = 0; i < 9; i++) this.schizzi.butta(V.x + Math.random() - .5, V.y + .08, V.z + Math.random() - .5, (Math.random() - .5) * 2, .8 + Math.random(), (Math.random() - .5) * 2, '#f2f6fc', .014, V.y) } }
+    m.ang = k.a ? 1 : Math.min(1, f.t * 2); m.verso = k.prono ? 1 : -1; m.muove = 0; AZIONI.giu(c, p.t, m)
+    if (f.t > f.dura && (fermo || f.t > f.dura + 3)) { const m = k.finita(c); c.cade = null; rialzati(c, m); f.su = .001; f.tempo = c.leva.T; c.fermi = false }
   }
   aggiornaRif(p) { const { corpo: c, rif, gruppo: g } = p; this.nelMondo(g, c); rif.x = V.x; rif.y = V.y; rif.z = V.z; rif.alto = (rif.stato === 'giu' ? .5 : c.siede ? 1.32 : c.T[B.ginocchia] > .3 ? 1.1 : 1.76) * c.k; rif.r = rif.stato === 'giu' ? .6 : .32 }
   mira(ox, oy, oz, dx, dy, dz, lontano = 200) {
