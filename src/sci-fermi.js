@@ -6,6 +6,11 @@ const PI = Math.PI, W = 1024, H = 1024, caso = (i, k = 0) => { const q = Math.si
 // [fondo, secondo, scritta, nome, disegno]
 const SCI = [['#e9ecef', '#d3222a', '#15181c', 'CRESTA', 'cime'], ['#14181f', '#ffb52e', '#f4f6f8', 'LARICE', 'righe'], ['#0f5c8a', '#8fe0ff', '#ffffff', 'BORA', 'onde'], ['#c1121f', '#f6e7c8', '#ffffff', 'STUBE', 'rombi'], ['#2f4a38', '#e08a2c', '#f2ead2', 'ORSO', 'curve'], ['#5a2ea6', '#3fe0c8', '#ffffff', 'VENTO', 'schegge'], ['#f2b90f', '#1c2f57', '#1c2f57', 'MALGA', 'righe'], ['#d8dde2', '#2aa7c9', '#1b2a38', 'GELO', 'cime']]
 const TAVOLE = [['#f2efe6', '#1f7fb8', '#15181c', 'TRE CORNI', 'cime'], ['#17191e', '#e8432e', '#f4f6f8', 'NOTTE', 'curve'], ['#e8772e', '#3a1c4a', '#fff4e0', 'TRAMONTO', 'onde'], ['#1c6b5a', '#f2d06b', '#fbf6e6', 'BOSCO', 'schegge']]
+// Il colore della leva e del fianco riprende la grafica anche sulla maglia vicina.
+export function coloriRastrelliera(n, tavola) {
+  const [base, segno] = (tavola ? TAVOLE : SCI)[n]
+  return { c1: tavola ? '#171a22' : base, c2: segno, fianco: segno }
+}
 let tela = null
 function atlante() {
   if (tela) return tela; const k = document.createElement('canvas'); k.width = W; k.height = H * 2; const x = k.getContext('2d')
@@ -31,6 +36,7 @@ function atlante() {
 }
 let vernice = null
 /** Lucida come il laminato vero; i pezzi a tinta unita leggono un pixel della tela. */
+export const graficaRastrelliera = () => laccato().map
 const laccato = () => (vernice ??= new THREE.MeshStandardMaterial({ map: atlante(), roughness: .3, metalness: .04, side: THREE.DoubleSide }))
 /** La maglia di uno sci (o di una tavola): sopra, sotto e fianchi. u0, du: la sua striscia. */
 function asse(lungo, spatola, vita, coda, alto, u0, du, tavola) {

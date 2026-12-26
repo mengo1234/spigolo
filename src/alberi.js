@@ -3,6 +3,7 @@
 // lontano un cartello per albero (due triangoli) illuminato dalle sue normali.
 import * as THREE from 'three'
 import { BORDI } from './paesaggio-misure.js'
+import { neveSulRamo, ramettoLegno } from './natura-rami.js'
 import { NATURA } from './natura.js'
 import { CaricoRami } from './neve-rami.js'
 
@@ -36,11 +37,11 @@ class Forma {
   }
   quad(a, b, c, d) { this.idx.push(a, b, c, c, b, d) }
   /** Un ramo dal tronco in fuori: a punti `tappe` lungo la curva, piegato a tetto se `colmo`. */
-  ramo(T, a, y, L, larga, curva, tappe, colmo, luce) {
+  ramo(T, a, y, L, larga, curva, tappe, colmo, luce, inclinazione = 0) {
     const c = Math.cos(a), s = Math.sin(a), righe = [], lati = colmo ? [-1, 0, 1] : [-1, 1]
     for (const t of tappe) {
       const r = 0.006 + L * t, yy = y + curva(t) * L, chiaro = luce * (0.6 + 0.4 * t)
-      righe.push(lati.map((q) => this.v(c * r - s * q * larga * 0.5, yy + (colmo ? (q ? -0.035 : 0.045) * L : 0), s * r + c * q * larga * 0.5, T, (q + 1) / 2, 0.015 + 0.97 * t,
+      righe.push(lati.map((q) => this.v(c * r - s * q * larga * 0.5, yy + q * inclinazione * t * larga + (colmo ? (q ? -0.035 : 0.045) * L : 0), s * r + c * q * larga * 0.5, T, (q + 1) / 2, 0.015 + 0.97 * t,
         c * (0.3 + 0.55 * t) - s * q * 0.4, 0.8, s * (0.3 + 0.55 * t) + c * q * 0.4, chiaro, colmo && !q ? 1 + 0.8 * L : 1))) // il colmo porta scritto quanto è alto: da vicino il ramo si spiana
     }
     // il sopra del ramo è la faccia davanti
@@ -66,7 +67,7 @@ class Forma {
       const a = (i / lati) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a)
       const nodo = 1.38 + 0.30 * Math.sin(i / lati * 6.283185 * 4 + 1) * (lati > 8 ? 1 : 0.4); q.push([this.v(c * raggio * nodo * 1.12, -0.05, s * raggio * nodo * 1.12, SCORZA, i / lati, 0, c, 0.1, s, luce * 0.62, 0), this.v(c * raggio * (1.02 + (nodo - 1.38) * 0.18), 0.045, s * raggio * (1.02 + (nodo - 1.38) * 0.18), SCORZA, i / lati, 0.12, c, 0.1, s, luce * 0.85, 0), this.v(c * raggio * 0.55, y1 * 0.5, s * raggio * 0.55, SCORZA, i / lati, 1, c, 0.15, s, luce, 0), this.v(c * 0.003, y1, s * 0.003, SCORZA, i / lati, 0, c, 0.2, s, luce, 0)])
     }
-    for (let i = 0; i < lati; i++) for (let k = 0; k < 2; k++) this.quad(q[i][k], q[i][k + 1], q[i + 1][k], q[i + 1][k + 1])
+    for (let i = 0; i < lati; i++) for (let k = 0; k + 1 < q[i].length; k++) this.quad(q[i][k], q[i][k + 1], q[i + 1][k], q[i + 1][k + 1])
   }
   /** Un ciuffo di cirmolo: sdraiato verso fuori, e uno in piedi che si vede di fianco. */
   ciuffo(a, raggio, y, d, luce, inPiedi = true) {
@@ -80,7 +81,7 @@ class Forma {
     const V = new THREE.Vector3(vx, vy, vz).normalize(), A = new THREE.Vector3(0, 1, 0).cross(V); if (A.lengthSq() < 1e-4) A.set(1, 0, 0); A.normalize(); const B = V.clone().cross(A)
     for (let k = 0; k < 3; k++) {
       const g = giro + k * 1.047, c = Math.cos(g), s = Math.sin(g), S = [A.x * c + B.x * s, A.y * c + B.y * s, A.z * c + B.z * s], piega = 0.12 * d * (k - 1)
-      this.quad(...[[-1, 0], [1, 0], [-1, 1], [1, 1]].map(([i, j]) => this.v(x + S[0] * i * d * 0.5 + V.x * d * (j * 0.86 - 0.1), y + S[1] * i * d * 0.5 + V.y * d * (j * 0.86 - 0.1) + piega * j, z + S[2] * i * d * 0.5 + V.z * d * (j * 0.86 - 0.1), CIUFFO, (i + 1) / 2, j, V.x * 0.6 + S[0] * i * 0.55, V.y * 0.6 + S[1] * i * 0.55 + 0.35, V.z * 0.6 + S[2] * i * 0.55, luce * (0.62 + 0.38 * j), 0)))
+      this.quad(...[[-1, 0], [1, 0], [-1, 1], [1, 1]].map(([i, j]) => this.v(x + S[0] * i * d * 0.5 + V.x * d * (j * 0.86 - 0.1), y + S[1] * i * d * 0.5 + V.y * d * (j * 0.86 - 0.1) + piega * j, z + S[2] * i * d * 0.5 + V.z * d * (j * 0.86 - 0.1), CIUFFO, (i + 1) / 2, j, V.x * 0.6 + S[0] * i * 0.55, V.y * 0.6 + S[1] * i * 0.55 + 0.35, V.z * 0.6 + S[2] * i * 0.55, luce * (0.62 + 0.38 * j), 0.5)))
     }
   }
   /** Un salsicciotto di neve posato lungo una linea: largo `w`, alto `h`, coi bordi che si assottigliano e gobbe diverse. */
@@ -91,13 +92,7 @@ class Forma {
   }
   /** Un cuscino di neve vera sul ramo: P(u) l'asse, da u0 a u1, largo `w`, alto `h`. Nel vertice (fronda 4 + altezza) c'è scritto di quanto si abbassa quando la neve cade: src/neve-rami.js. */
   cuscino(P, u0, u1, w, h, seme, tappe = 4, lati = 5, giu = 0) {
-    const q = []
-    for (let i = 0; i <= tappe; i++) {
-      const t = i / tappe, u = u0 + (u1 - u0) * t, A = P(Math.max(0, u - 0.04)), B = P(Math.min(1, u + 0.04)), C = P(u), dx = B[0] - A[0], dz = B[2] - A[2], L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L
-      const k = Math.sqrt(Math.max(0, 1 - Math.abs(2 * t - 1) ** 2.6)), gobba = 0.62 + 0.70 * caso(seme + i, 5), wl = w * 0.5 * (0.34 + 0.66 * k) * (0.66 + 0.66 * caso(seme, i + 2)), storto = (caso(seme + i, 9) - 0.5) * 0.35
-      q.push(Array.from({ length: lati }, (_, j) => { const l = j / (lati - 1) * 2 - 1, a = Math.max(0, 1 - l * l) ** 0.55 * k * gobba, x = (l + storto * (1 - l * l)) * wl, y = -0.10 * h - giu * Math.abs(l) * wl + a * h; return this.v(C[0] + nx * x, C[1] + y, C[2] + nz * x, NEVE, 0.06 + 0.88 * (l + 1) / 2, 0.06 + 0.88 * t, nx * l * 1.15 + (dx / L) * (t - 0.5) * 1.3, 0.35 + a, nz * l * 1.15 + (dz / L) * (t - 0.5) * 1.3, 0.80, 4 + Math.max(0, a * h)) }))
-    }
-    for (let i = 0; i < tappe; i++) for (let j = 0; j + 1 < lati; j++) this.quad(q[i][j], q[i][j + 1], q[i + 1][j], q[i + 1][j + 1])
+    neveSulRamo(this, NEVE, caso, P, u0, u1, w, h, seme, tappe, lati, giu)
   }
   /** La neve al piede: un colletto soffiato contro il tronco, più alto da una parte, che segue il pendio (fronda 3,5). */
   colletto(r, largo, alto, giri = 14) {
@@ -139,13 +134,14 @@ function abete(k, leggero, senza = false, ricco = false) { // ricco: per quando 
       if (ricco) { // stessi rami maestri dell'albero di mezzo, così uno prende il posto dell'altro senza che si noti
         if (t < 0.86) F.n += t < 0.5 ? 24 : 12 // i numeri a caso che l'albero di mezzo spende nei rametti: così i rami maestri restano quelli
         const alla = (u) => y + (u * su - giu * u * u + punta * u * u * u) * L, P = (u) => { const rr = 0.006 + L * u; return [Math.cos(a) * rr, alla(u), Math.sin(a) * rr] }, z = i * 31 + q * 7 + k * 101, n = t > 0.8 ? 5 : t > 0.5 ? 8 : 12
-        F.tondo(P(0), P(0.45), 0.0027 * (1.15 - t), 0.0018 * (1.15 - t), 5, 0.62); F.tondo(P(0.45), P(0.92), 0.0018 * (1.15 - t), 0.0006, 4, 0.7)
+        F.tondo([0, y, 0], P(0.45), 0.0027 * (1.15 - t), 0.0018 * (1.15 - t), 5, 0.62, 0.5); F.tondo(P(0.45), P(0.92), 0.0018 * (1.15 - t), 0.0006, 4, 0.7, 0.5)
         // la neve in basso, all'altezza degli occhi, è tonda; quella in alto, lontana metri, si accontenta di poche facce
         for (let j = 0; j < n; j++) { // corti in fondo, lunghi a metà, corti in punta: la fronda è un rombo
           const u = 0.16 + 0.80 * (j + 0.6 * caso(z, j)) / n, l = j % 2 ? -1 : 1, lung = L * (0.20 + 0.36 * Math.sin(Math.min(1, u * 1.15) * Math.PI) ** 0.7) * (0.8 + 0.4 * caso(j, z)), Q = P(u), b = a + l * (0.95 - 0.40 * u + 0.25 * caso(z + 3, j)), cade = 0.30 + 0.45 * caso(z + 5, j)
           F.rametto(RAMO, Q[0], Q[1] - 0.004, Q[2], b, lung, lung * 0.60, cade, l * (0.1 + 0.35 * caso(z + 8, j)), (0.66 + 0.3 * t) * (0.72 + 0.28 * u))
+          if (t < 0.3) ramettoLegno(F, SCORZA, Q, [Q[0] + Math.cos(b) * lung * .76, Q[1] - .004 - cade * lung * .76 ** 2, Q[2] + Math.sin(b) * lung * .76], .00135, .69)
           if (t < 0.28) F.rametto(RAMO, Q[0], Q[1] - 0.0021, Q[2], b, lung, lung * 0.60, cade, l * (0.1 + 0.35 * caso(z + 8, j)), 1, 2.6)
-          if (caso(z + 11, j) < 0.74) { const cb = Math.cos(b), sb = Math.sin(b); F.cuscino((v) => [Q[0] + cb * lung * v, Q[1] - 0.004 - cade * lung * v * v, Q[2] + sb * lung * v], 0.22 + 0.2 * caso(z, j + 40), 0.80 + 0.22 * caso(z + 2, j), lung * (0.26 + 0.16 * caso(z + 4, j)), 0.0042 + lung * (0.075 + 0.05 * caso(z + 6, j)), z + j * 3.3, t < 0.3 ? 6 : 3, t < 0.3 ? 7 : 4, 0.24) }
+          if (caso(z + 11, j) < 0.74) { const cb = Math.cos(b), sb = Math.sin(b); F.cuscino((v) => [Q[0] + cb * lung * v, Q[1] - 0.004 - cade * lung * v * v, Q[2] + sb * lung * v], 0.22 + 0.2 * caso(z, j + 40), 0.80 + 0.22 * caso(z + 2, j), lung * (0.26 + 0.16 * caso(z + 4, j)), 0.0042 + lung * (0.075 + 0.05 * caso(z + 6, j)), z + j * 3.3, t < 0.3 ? 6 : 3, t < 0.3 ? 6 : 4, 0.24) }
         }
         F.cuscino(P, 0.10 + 0.14 * caso(z, 90), 0.60 + 0.36 * caso(z, 91), L * (0.11 + 0.07 * caso(z, 92)), 0.005 + L * 0.055, z + 0.5, t < 0.3 ? 9 : 5, t < 0.3 ? 8 : 5, 0.1)
         { const Q = P(0.72), p = P(1); F.rametto(RAMO, Q[0], Q[1], Q[2], a, L * 0.40, L * 0.26, (Q[1] - p[1]) / (L * 0.28) * 0.5 + 0.15, 0, 0.95 + 0.1 * t) }
@@ -160,7 +156,7 @@ continue
   }
   F.ombraDa()
   F.sagoma(SAGOMA.abete, 3, D.largo * (leggero ? 1 : 0.86), leggero ? 0.9 : 0.6, 0.4, 0.72, leggero ? -0.3 : -1)
-  if (!leggero) { F.tronco(ricco ? 18 : 12, 0.017, 0.9, 1); if (!senza) F.colletto(0.017, 0.062, 0.017, ricco ? 18 : 12) }
+  if (!leggero) { F.tronco(ricco ? 18 : 12, 0.017, 0.97, 1); if (!senza) F.colletto(0.017, 0.062, 0.017, ricco ? 18 : 12) }
   return F.chiudi()
 }
 
@@ -171,8 +167,28 @@ function larice(leggero) {
     const t = i / 12, R = 0.185 * Math.pow(1 - t, 0.72) + 0.03
     for (let q = 0; q < 3; q++) {
       const a = ((q + 0.8 * F.r()) / 3) * 6.283 + i * 2.1, L = R * (0.7 + 0.5 * F.r())
-      F.ramo(LARICE, a, 0.15 + 0.79 * t + 0.03 * (F.r() - 0.5), L, L * 0.6, (u) => (t < 0.7 ? -0.3 * u * u + 0.36 * u * u * u : 0.24 * u), [0, 0.55, 1], true, 1.0)
-      if (caso(i, q + 60) < 0.5) F.cuscino((u) => [Math.cos(a) * (0.006 + L * u), 0.15 + 0.79 * t + (t < 0.7 ? -0.3 * u * u + 0.36 * u * u * u : 0.24 * u) * L, Math.sin(a) * (0.006 + L * u)], 0.06, 0.5 + 0.3 * caso(i, q), 0.011, 0.0065, i * 9 + q, 3, 3)
+      const y = 0.15 + 0.79 * t + 0.03 * (F.r() - 0.5)
+      const curva = u => t < 0.7 ? -0.3 * u * u + 0.36 * u ** 3 : 0.24 * u
+      const P = u => [Math.cos(a) * (0.006 + L * u), y + curva(u) * L, Math.sin(a) * (0.006 + L * u)]
+      // Dal medesimo innesto partono il legno, i rametti nudi e la neve.
+      F.ramo(LARICE, a, y, L, L * 0.6, curva, [0, 0.55, 1], false, 1, (caso(i, q + 90) - .5) * .78)
+      const r = .0038 * (1 - .7 * t)
+      F.tondo([0, y, 0], P(.55), r, r * .60, 3, .81, .5)
+      ramettoLegno(F, SCORZA, P(.55), P(1), r * .79, .84)
+      for (const l of [-1, 1]) {
+        const u = .44 + l * .14, A = P(u), B = P(u + .19 + .12 * caso(i + 8, q + l))
+        const largo = L * l * .19
+        B[0] -= Math.sin(a) * largo
+        B[1] += L * (.065 * l + .035 * caso(i + 81, q))
+        B[2] += Math.cos(a) * largo
+        ramettoLegno(F, SCORZA, A, B, r * .45, .87)
+        // Le punte portano rametti fini anche guardando il larice di profilo.
+        const Y = L * .085
+        const linea = [A, B].flatMap((p, k) => [-1, 1].map(s => F.v(p[0], p[1] + s * Y, p[2], LARICE,
+          s === 1 ? 1 : 0, k, Math.cos(a), .6, Math.sin(a), .86, 1)))
+        F.quad(...linea)
+      }
+      if (caso(i, q + 60) < .5) F.cuscino(P, .06, .5 + .3 * caso(i, q), .011, .0065, i * 9 + q, 4, 4)
     }
   }
   F.ombraDa()
@@ -187,11 +203,17 @@ function cembro(leggero) {
   if (!leggero) for (let i = 0, R = 25; i < R; i++) { // i rami escono dal tronco, si piegano e risalgono; gli aghi stanno a mazzetti verso la punta
     const t = (i + 0.7 * F.r()) / R, pancia = Math.pow(Math.sin(Math.PI * (0.20 + 0.70 * t)), 0.6), a = i * 2.399 + F.r() * 0.7, L = 0.285 * pancia * (0.72 + 0.42 * F.r()), y = 0.20 + 0.66 * t, c = Math.cos(a), s = Math.sin(a), storto = (F.r() - 0.5) * 0.5
     const su = 0.05 + 0.75 * t, punto = (u) => [c * L * u - s * storto * L * u * u, y + L * (su * u + 0.42 * u * u * u - 0.16 * u), s * L * u + c * storto * L * u * u], M = punto(0.55), P = punto(1)
-    F.tondo([0, y - 0.004, 0], M, 0.0105 * (1.1 - 0.6 * t), 0.0065 * (1.1 - 0.6 * t), 4, 0.6); F.tondo(M, P, 0.0065 * (1.1 - 0.6 * t), 0.002, 3, 0.7)
+    F.tondo([0, y - 0.004, 0], M, 0.0105 * (1.1 - 0.6 * t), 0.0065 * (1.1 - 0.6 * t), 4, 0.6, 0.5); F.tondo(M, P, 0.0065 * (1.1 - 0.6 * t), 0.002, 3, 0.7, 0.5)
     for (const [u, l, k] of [[0.42, 1, 0.80], [0.58, -1, 0.92], [0.74, 1, 0.98], [0.88, -1, 0.95], [1, 0, 1.05]]) {
       const q = punto(u), d = 0.145 * k * (0.82 + 0.4 * F.r()) * (1 - 0.18 * t), w = l * (0.7 + 0.5 * F.r()), r = 0.035 * Math.abs(l), dx = c - s * w, dz = s + c * w
-      F.mazzetto(q[0] + dx * r, q[1] + r * 0.4, q[2] + dz * r, dx * 0.75, 0.62 + 0.5 * t + 0.25 * F.r(), dz * 0.75, d, F.r() * 3, (0.62 + 0.42 * u) * (0.82 + 0.24 * t))
-      if (caso(i * 5, u * 100) < 0.62) F.cuscino((v) => [q[0] + dx * d * (v * 0.9 - 0.05), q[1] + d * (0.34 + 0.24 * v), q[2] + dz * d * (v * 0.9 - 0.05)], 0, 1, d * 0.62, d * 0.27, i * 7 + u * 31, 3, 4, 0.2)
+      const A = [q[0] + dx * r, q[1] + r * 0.4, q[2] + dz * r]
+      const vy = .62 + .5 * t + .25 * F.r()
+      if (l) ramettoLegno(F, SCORZA, q, [A[0] + dx * .018, A[1] + vy * .024, A[2] + dz * .018], .0036, .69)
+      F.mazzetto(...A, dx * .75, vy, dz * .75, d, F.r() * 3, (.62 + .42 * u) * (.82 + .24 * t))
+      if (caso(i * 5, u * 100) < .62) {
+        const P = v => [A[0] + dx * d * (v * .56 - .1), A[1] + d * (.21 + .23 * v), A[2] + dz * d * (v * .56 - .1)]
+        F.cuscino(P, 0, 1, d * .72, d * .27, i * 7 + u * 31, i < 10 ? 4 : 3, i < 10 ? 5 : 4, .2)
+      }
     }
   }
   if (!leggero) for (const [y, d] of [[0.80, 0.16], [0.87, 0.14]]) F.mazzetto(0, y, 0, 0.12, 1, 0.05, d, y * 9, 1.05)
@@ -202,7 +224,7 @@ function cembro(leggero) {
   }
   F.ombraDa()
   F.sagoma(SAGOMA.cembro, 3, leggero ? 1 : 0.88, leggero ? 0.94 : 0.66, 0.4, 0.72, leggero ? -0.3 : -1)
-  if (!leggero) { F.tronco(12, 0.03, 0.8, 0.95); F.colletto(0.03, 0.085, 0.024) }
+  if (!leggero) { F.tronco(12, 0.03, 0.88, 0.95); F.colletto(0.03, 0.085, 0.024) }
   return F.chiudi()
 }
 
@@ -212,7 +234,17 @@ function alberello() {
   F.tronco(6, 0.020, 0.97, 1)
   for (let i = 0; i < 8; i++) { // palchi veri fino in cima: da vicino è un abetino, non tre cartoncini incrociati
     const t = i / 8, R = 0.34 * Math.pow(1 - t, 0.9) + 0.045, n = t < 0.6 ? 6 : 5
-    for (let q = 0; q < n; q++) { const a = ((q + 0.5 * F.r()) / n) * 6.283 + i * 2.4, L = R * (0.8 + 0.35 * F.r()); F.ramo(RAMO, a, 0.07 + 0.86 * t, L, L * 0.74, (u) => u * (0.05 + 0.45 * t) - 0.40 * u * u, t < 0.5 ? [0, 0.5, 1] : [0, 1], false, 0.88 + 0.2 * t); if (caso(i * 3, q + 20) < 0.8) F.cuscino((u) => [Math.cos(a) * (0.006 + L * u), 0.07 + 0.86 * t + (u * (0.05 + 0.45 * t) - 0.40 * u * u) * L, Math.sin(a) * (0.006 + L * u)], 0.22 + 0.2 * caso(i, q + 3), 0.8 + 0.2 * caso(i, q + 7), L * (0.22 + 0.10 * caso(i, q + 5)), 0.014 + L * 0.15, i * 11 + q, 4, 5, 0.3) } // stretti e alti: larghi sembravano ombrellini
+    for (let q = 0; q < n; q++) {
+      const a = ((q + 0.5 * F.r()) / n) * 6.283 + i * 2.4, L = R * (0.8 + 0.35 * F.r())
+      const y = .07 + .86 * t + .034 * (caso(i + 39, q) - .5)
+      const curva = u => u * (.05 + .45 * t) - .40 * u * u
+      const P = u => [Math.cos(a) * (.006 + L * u), y + curva(u) * L, Math.sin(a) * (.006 + L * u)]
+      F.ramo(RAMO, a, y, L, L * .74, curva, [0, .5, 1], false, .88 + .2 * t, .47 * (caso(i + 23, q) - .5))
+      // Ciuffo inclinato nella biforcazione, leggibile anche di taglio.
+      F.ramo(RAMO, a + .17, y, L * .86, L * .58, curva, [0, 1], false, .78 + .22 * t, q % 2 ? .42 : -.46)
+      ramettoLegno(F, SCORZA, [0, y, 0], P(.56), .0055, .79)
+      if (caso(i * 3, q + 20) < .8) F.cuscino(P, .22 + .2 * caso(i, q + 3), .8 + .2 * caso(i, q + 7), L * (.26 + .10 * caso(i, q + 5)), .009 + L * .128, i * 11 + q, 4, 5, .3)
+    }
   }
   F.ombraDa()
   F.sagoma(SAGOMA.piccolo, 3, 0.92, 1, 0.4, 0.72, -1); F.colletto(0.02, 0.16, 0.05, 10)
@@ -238,9 +270,9 @@ Forma.prototype.neve = function (x, y, z, rx, rz, alto, giri = 7) {
   for (let i = 0; i < giri; i++) { const j = (i + 1) % giri; this.idx.push(R[0][j], R[0][i], R[1][j], R[1][j], R[0][i], R[1][i], R[1][j], R[1][i], R[2][0]) }
 }
 /** Un tondo di legno dal punto A al punto B, corteccia attorno. */
-Forma.prototype.tondo = function (A, B, r0, r1, lati, luce) {
+Forma.prototype.tondo = function (A, B, r0, r1, lati, luce, fronda = 0) {
   const d = new THREE.Vector3(B[0] - A[0], B[1] - A[1], B[2] - A[2]).normalize(), u = new THREE.Vector3(0, Math.abs(d.y) > 0.8 ? 0 : 1, Math.abs(d.y) > 0.8 ? 1 : 0).cross(d).normalize(), w = d.clone().cross(u), q = []
-  for (let i = 0; i <= lati; i++) { const a = i / lati * 6.283, c = Math.cos(a), s = Math.sin(a), n = [u.x * c + w.x * s, u.y * c + w.y * s, u.z * c + w.z * s]; q.push([[A, r0, 0], [B, r1, 1]].map(([P, r, v]) => this.v(P[0] + n[0] * r, P[1] + n[1] * r, P[2] + n[2] * r, SCORZA, i / lati, v, n[0], n[1] + 0.15, n[2], luce, 0))) }
+  for (let i = 0; i <= lati; i++) { const a = i / lati * 6.283, c = Math.cos(a), s = Math.sin(a), n = [u.x * c + w.x * s, u.y * c + w.y * s, u.z * c + w.z * s]; q.push([[A, r0, 0], [B, r1, 1]].map(([P, r, v]) => this.v(P[0] + n[0] * r, P[1] + n[1] * r, P[2] + n[2] * r, SCORZA, i / lati, v, n[0], n[1] + 0.15, n[2], luce, fronda))) }
   for (let i = 0; i < lati; i++) this.quad(q[i][0], q[i][1], q[i + 1][0], q[i + 1][1])
 }
 /** Un tondo di corteccia che non è un cilindro: raggio e asse dati da `f(t, a)` → [x, y, z], con l'orlo che si può sfrangiare. */
@@ -295,7 +327,7 @@ function zolla() {
 let atlante = null, caricato = null
 function texture() {
   if (atlante) return atlante
-  caricato = new Promise((r) => { atlante = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}alberi/atlante.webp`, r, undefined, r) })
+  caricato = new Promise((r) => { atlante = new THREE.TextureLoader().load(`${import.meta.env?.BASE_URL ?? '/'}alberi/atlante.webp`, r, undefined, r) })
   atlante.colorSpace = THREE.SRGBColorSpace; atlante.anisotropy = 4
   return atlante
 }
@@ -341,7 +373,8 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
       float mancaA(vec3 p){ float q=p.y<.33?spoglio.x:p.y<.62?spoglio.y:spoglio.z; if(q<.5) return 0.; float s=floor(fract(atan(p.z,p.x)/6.2831853+1.)*4.); q=floor(q/(s<.5?1.:s<1.5?8.:s<2.5?64.:512.)+.001); return (q-8.*floor(q/8.))/7.; }
        varying vec2 vSoglie; uniform vec2 uEntra,uEsce; uniform float uTempo,uVento; uniform float uBotte; uniform vec4 uChi, uSoffio, uScosse[8]; uniform vec2 uSoffioV;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vFronda=fronda; vManca=abs(fronda)<.1 || (fronda>3.4 && fronda<3.6) ? 0. : mancaA(position);
+        // .5 = legno che segue il ramo o mazzetto del cirmolo
+        vFronda=fronda==.5 ? 0. : fronda; vManca=abs(fronda)<.1 || (fronda>3.4 && fronda<3.6) ? 0. : mancaA(position);
         { vec3 q=(instanceMatrix*vec4(position,1.)).xyz-instanceMatrix[3].xyz; vAlto=q.y-(fronda>.005 && fronda<.02 ? .0 : .25)-dot(pendio,q.xz); } // metri sopra la neve, che qui segue il pendio
         { vec3 pie=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz; float lontananza=distance(pie.xz, cameraPosition.xz); ${SOGLIE} ${ADDOSSO} ${ARIA}
           if(vSoglie.x<=0. || vSoglie.y>=1.){ gl_Position=vec4(2.,2.,2.,1.); return; } // ha già lasciato il posto a un altro livello: niente vento, niente pixel (l'ombra la fa lo stesso)
@@ -349,7 +382,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
           if(grande_>5. && abs(fronda)>.1 && fronda<1e2 && !(fronda>3.4 && fronda<3.6)){ // ogni albero ha la sua sagoma: palchi più lunghi o più corti, rami più alti o più bassi, un lato più povero
             float an=atan(position.z,position.x), r=length(position.xz); vec3 H=fract(sin(vec3(dot(pie.xz,vec2(.129898,.78233)),dot(pie.xz,vec2(.39346,.11135)),dot(pie.xz,vec2(.73156,.52235))))*437.585)*6.2831853;
             transformed.xz*=1.+.13*sin(an+H.x)+.10*sin(an*2.+H.y)+.09*sin(position.y*15.+H.z); transformed.y+=r*(.13*sin(an*2.+position.y*11.+H.z)+.10*sin(position.y*27.+an+H.x)); }
-          if(fronda>.5) transformed.y+=vManca*length(position.xz)*.17; // scarico, il ramo si rialza
+          if(fronda>=.5) transformed.y+=vManca*length(position.xz)*.17; // scarico, il ramo si rialza
           if(fronda>3.9) transformed.y-=(fronda-4.)*smoothstep(.1,.95,vManca)*.85;
           if(fronda>3.4 && fronda<3.6){ vec3 q=(instanceMatrix*vec4(position,1.)).xyz-instanceMatrix[3].xyz; transformed.y+=(.25+dot(pendio,q.xz))/grande_; }
           if(fronda>1. && fronda<1.5) transformed.y-=(fronda-1.)*.1*(1.-smoothstep(5.,10.,lontananza)); // di taglio il colmo sarebbe una riga dritta
@@ -359,7 +392,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
             transformed+=vento*length(instanceMatrix[1].xyz)*alto*(.006+.009*sin(f)+.004*sin(f*2.7+1.3))*k;
             transformed.y+=r*k*(.022*sin(uTempo*1.7+pie.x+atan(position.z,position.x)*2.+position.y*17.)+.01*sin(uTempo*3.9+position.y*31.+pie.z)); }
           if(lontananza<40.){
-            float grande=length(instanceMatrix[1].xyz), largo_=length(instanceMatrix[0].xyz), r=length(position.xz)*largo_, cede=fronda>3.4 && fronda<3.6 ? 0. : fronda>.5 ? smoothstep(.25,1.6,r) : fronda<-.02 ? 0. : abs(fronda)<.1 ? 0. : smoothstep(.0,.5,position.y);
+            float grande=length(instanceMatrix[1].xyz), largo_=length(instanceMatrix[0].xyz), r=length(position.xz)*largo_, cede=fronda>3.4 && fronda<3.6 ? 0. : fronda>=.5 ? smoothstep(.25,1.6,r) : fronda<-.02 ? 0. : abs(fronda)<.1 ? 0. : smoothstep(.0,.5,position.y);
             if(fronda<-.1) cede=smoothstep(.25,1.6,r)*.8;
             vec3 M=(instanceMatrix*vec4(transformed,1.)).xyz, spinta=vec3(0.);
             // un albero urtato trema e si calma, i rami più della cima del tronco
@@ -371,7 +404,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
             vec3 v=M-uChi.xyz; v.y*=.62; float d=length(v); if(uChi.w>0. && d<uChi.w){ float k=1.-d/uChi.w; k=k*(2.-k); spinta+=vec3(v.x/max(d,.05),.28,v.z/max(d,.05))*k*uChi.w*.85*cede; }
             // i rami bassi si posano sulla neve invece di entrarci
             M+=spinta;
-            if(fronda>.5 && !(fronda>3.4 && fronda<3.6)){ float a=M.y-pie.y-.25-dot(pendio,M.xz-pie.xz), sotto=.10+.05*sin(position.x*90.+position.z*70.)+.10*smoothstep(.3,1.2,r); if(a<sotto+.30) M.y+=sotto+.30*exp((a-sotto-.30)/.30)-a; }
+            if(fronda>=.5 && !(fronda>3.4 && fronda<3.6)){ float a=M.y-pie.y-.25-dot(pendio,M.xz-pie.xz), sotto=.10+.05*sin(position.x*90.+position.z*70.)+.10*smoothstep(.3,1.2,r); if(a<sotto+.30) M.y+=sotto+.30*exp((a-sotto-.30)/.30)-a; }
             vec3 dm=M-(instanceMatrix*vec4(transformed,1.)).xyz; transformed+=vec3(dot(dm,instanceMatrix[0].xyz)/(largo_*largo_),dot(dm,instanceMatrix[1].xyz)/(grande*grande),dot(dm,instanceMatrix[2].xyz)/(largo_*largo_)); }
           // le sagome intere seguono il pendio in basso, così non restano mezze sepolte a monte e sospese a valle
           if(fronda<-.1){ vec3 q=(instanceMatrix*vec4(position,1.)).xyz-instanceMatrix[3].xyz; transformed.y+=dot(pendio,q.xz)/length(instanceMatrix[1].xyz)*(1.-smoothstep(.0,.55,position.y)); } }`)
@@ -383,11 +416,11 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + PUNTINI + TAGLIO)
       // visto da sotto un ramo di abete è un altro disegno: niente neve, rametti e aghi in ombra
       .replace('#include <map_fragment>', `
-        bool neve_=vMapUv.x>.7512 && vMapUv.x<.8112 && vMapUv.y>.25 && vMapUv.y<.334; rovescio=!gl_FrontFacing && vFronda>.5 && !neve_ && vFronda<2.5; bool ramo=rovescio && vFronda<1.5; bool cusc_=vFronda>3.9;
+        bool neve_=vMapUv.x>.7512 && vMapUv.x<.8112 && vMapUv.y>.25 && vMapUv.y<.334; rovescio=!gl_FrontFacing && vFronda>.5 && !neve_ && vFronda<2.5; bool ramo=rovescio && vFronda<1.5 && vMapUv.x<.313; bool cusc_=vFronda>3.9;
         vec2 uvA=ramo ? (vMapUv-vec2(${RAMO[0].toFixed(5)},${RAMO[1].toFixed(5)}))*vec2(${(SOTTO[2] / RAMO[2]).toFixed(5)},${(SOTTO[3] / RAMO[3]).toFixed(5)})+vec2(${SOTTO[0].toFixed(5)},${SOTTO[1].toFixed(5)}) : vMapUv;
         vec4 colto=texture2D(map,uvA); if(colto.a<.08 && vFronda>.5 && !neve_) discard; // fra ago e ago non c'è niente da colorare: via subito, prima dei conti della neve
         if(abs(vFronda)<.05){ float g=dot(colto.rgb,vec3(.3,.6,.1)); colto.rgb=mix(colto.rgb,mix(vec3(g),colto.rgb,.30)*.74,smoothstep(.02,.08,colto.r-colto.b));
-          float vic_=1.-smoothstep(9.,17.,length(vViewPosition)); if(vic_>0. && vMapUv.x>.6252 && vMapUv.x<.7498){ // da vicino: scaglie grigie e brune, solchi scuri, un'ombra di lichene
+          float vic_=1.-smoothstep(9.,17.,length(vViewPosition)); if(vic_>0. && vMapUv.x>.6252 && vMapUv.x<.7498 && vMapUv.y<.3334){ // da vicino: scaglie grigie e brune, solchi scuri, un'ombra di lichene
             vec2 p_=vec2((vMapUv.x-.625)*8.*22.,vAlto*13.); vec3 s_=scaglie(p_+vec2(0.,.35*sin(p_.x*1.9)),22.), t_=scaglie(p_*vec2(2.,2.3),44.); float solco_=smoothstep(.02,.20,s_.y-s_.x), fine_=smoothstep(.0,.25,t_.y-t_.x);
             vec3 c_=mix(vec3(.105,.082,.068),vec3(.215,.180,.155),s_.z)*(.72+.42*t_.z)*(.62+.38*fine_); c_=mix(c_,vec3(.17,.19,.15),.5*smoothstep(.72,.95,hA(floor(p_*.35)))*s_.z); c_*=mix(.30,1.,solco_)*(.75+1.1*g);
             colto.rgb=mix(colto.rgb,c_,vic_*.92); soffice_=vic_*(solco_*.8+fine_*.25+.3*s_.z*solco_); } } // corteccia grigia e bruna, non arancio

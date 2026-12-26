@@ -1,9 +1,14 @@
 // node prove/avventura.mjs (server acceso): cadute, scontri, gare, trampolini e sorprese, forzati e fotografati.
+// PASSO_FISSO=1 per provare le stesse manovre anche se il disegno di
+// un fotogramma dura più della finestra di contatto con l'altro sciatore.
+import { OROLOGIO } from './orologio.js'
 import puppeteer from 'puppeteer-core'
+const fisso = process.env.PASSO_FISSO === '1'
 import { writeFileSync, mkdirSync } from 'node:fs'
 mkdirSync('prove/uscite', { recursive: true })
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 1.5 })
+if (fisso) await p.evaluateOnNewDocument(OROLOGIO)
 let primo = true; p.on('pageerror', (e) => { if (primo) console.log('ERR', e.stack.split('\n').slice(0, 5).join(' | ')); primo = false }); p.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && console.log('·', m.text().slice(0, 300)))
 const dormi = (ms) => new Promise((r) => setTimeout(r, ms)), foto = async (n) => writeFileSync(`prove/uscite/${n}.jpg`, await p.screenshot({ type: 'jpeg', quality: 84 }))
 const stato = (f) => p.evaluate(f)
@@ -15,9 +20,12 @@ await p.waitForFunction('window.__s && __s.S.gente?.pronti', { timeout: 60000 })
 console.log('sciatori', await stato(() => [__s.S.gente.pronti, __s.S.gente.lista.filter((n) => n.vivo).length]), '| gare', await stato(() => __s.S.R.extra.gare.lista.map((g) => `${g.nome} ${Math.round(g.lunga)}m`)), '| trampolini stelle pupazzi', await stato(() => { const s = __s.S.R.extra.sorprese; return [s.rampe.length, s.stelle.length, s.pupazzi.length, !!s.yeti] }))
 await foto('a_gente')
 const vai = (x, z, rotta, v = 3) => p.evaluate((x, z, rotta, v) => { const S = __s.S; S.giro.vai(x, z, rotta); S.d.v = v; S.d.immune = 0; __s.scena.salta = true; __s.scena.trAp.azzera(); __s.scena.ap.prepara(x, z) }, x, z, rotta, v)
+// A caricamento finito le attese di gioco si misurano in tempo simulato.
+// Le attese di rete, le foto e i controlli restano nel browser.
+const passa = ms => fisso ? p.evaluate(s => window.corri(s), ms / 1000) : dormi(ms)
 // caduta
 await stato(() => { const d = __s.S.d; d.cade = true; d.immune = 0; d.v = 11; d.caduta = { t: 0, causa: 'urto', lato: 1 }; d.eventi.push({ tipo: 'caduta', causa: 'urto' }) })
-await dormi(800); await foto('a_caduta'); await dormi(5200); console.log('dopo la caduta', await stato(() => [!!__s.S.d.caduta, +__s.S.d.v.toFixed(1)]))
+await passa(800); await foto('a_caduta'); await passa(5200); console.log('dopo la caduta', await stato(() => [!!__s.S.d.caduta, +__s.S.d.v.toFixed(1)]))
 // scontro con uno sciatore (sui computer lenti la gente arriva più tardi: si aspetta che ci sia)
 await p.waitForFunction('window.__s && __s.S.gente.pronti && __s.S.gente.lista.some((n) => n.vivo && !n.giu)')
 // quello che va piano: preso piano resta in piedi, preso forte va a terra (panico.js) e cadi anche tu
@@ -27,30 +35,47 @@ for (const [nome, v, giu] of [['piano', 1.6, false], ['forte', 11, true]]) {
     const { protetto } = await import('/src/armi.js'), S = __s.S, G = S.gente, n = G.lista.find((q) => q.vivo && !protetto(q) && q.stato === 'scia' && !q.azione && !q.giu && q.ruolo === 'scia'); if (!n) return null
     window.n = n; S.d.caduta = null; const fx = Math.sin(S.d.rotta), fz = -Math.cos(S.d.rotta); let terra = false, tu = null, tocco = false
     Object.assign(S.d, { x: n.x - fx * 1.6, z: n.z - fz * 1.6, y: null, v, immune: 0 }); n.tregua = 0; __s.scena.salta = true; __s.scena.ap.prepara(S.d.x, S.d.z); const x0 = n.x, z0 = n.z, t0 = performance.now()
-    while (performance.now() - t0 < 2500) { if (!n.azione && !n.giu && !tocco) { n.v = n.vc = n.di = 0.3; S.d.v = v } if (n.azione?.terra || n.giu > 0) terra = true; if (n.tregua > 0 || terra) tocco = true; tu ??= S.d.caduta?.causa ?? null; await new Promise(requestAnimationFrame) }
+    const osserva = () => { if (!n.azione && !n.giu && !tocco) { n.v = n.vc = n.di = 0.3; S.d.v = v } if (n.azione?.terra || n.giu > 0) terra = true; if (n.tregua > 0 || terra) tocco = true; tu ??= S.d.caduta?.causa ?? null }
+    if (window.corri) window.corri(2.5, osserva)
+    else while (performance.now() - t0 < 2500) { osserva(); await new Promise(requestAnimationFrame) }
     return { tocco, terra, tu, corsa: +Math.hypot(n.x - x0, n.z - z0).toFixed(1) }
   }, v)
   const bene = !!r && r.tocco && r.terra === giu; if (!bene) maleScontro++; console.log(bene ? 'ok ' : 'NO ', `scontro ${nome}`, JSON.stringify(r)); await foto(`a_scontro_${nome}`)
 }
 // sbilanciamento: peso tutto sullo sci interno in curva
-await dormi(4000)
+await passa(4000)
+if (fisso) await stato(() => window.corri(15, d => !d.caduta && !d.aria))
 await p.waitForFunction('!__s.S.d.caduta && !__s.S.d.aria', { timeout: 15000 }).catch(() => {}); await stato(() => { const S = __s.S; S.d.immune = 0; S.d.v = 13; S.pilota = () => ({ ...dritto(), gambe: 16, angolazione: 14, caricoD: 0.95 }) })
-await p.waitForFunction('window.__s && __s.S.d.caduta', { timeout: 6000, polling: 'raf' }).catch(() => {}); console.log('interno', await stato(() => [__s.S.d.caduta?.causa ?? '-', +__s.S.d.v.toFixed(1), +__s.S.d.spigolo.toFixed(0), document.getElementById('avviso').textContent])); await stato(() => { __s.S.pilota = dritto }); await dormi(3500)
+if (fisso) await stato(() => window.corri(6, d => !!d.caduta))
+await p.waitForFunction('window.__s && __s.S.d.caduta', { timeout: 6000, polling: 'raf' }).catch(() => {}); console.log('interno', await stato(() => [__s.S.d.caduta?.causa ?? '-', +__s.S.d.v.toFixed(1), +__s.S.d.spigolo.toFixed(0), document.getElementById('avviso').textContent])); await stato(() => { __s.S.pilota = dritto }); await passa(3500)
 // gara
 const g = await stato(() => { const G = __s.S.R.extra.gare, g = G.lista[0], P = G.posto(g, -9); G.tregua = 0; return [P.x, P.z, Math.atan2(P.tx, -P.tz)] })
-await vai(...g, 8); await dormi(900); await foto('a_partenza'); await dormi(2500); await foto('a_gara'); console.log('gara', await stato(() => [__s.S.R.extra.gare.attiva?.g.nome, document.getElementById('garaBox').textContent]))
+await vai(...g, 8); await passa(900); await foto('a_partenza'); await passa(2500); await foto('a_gara'); console.log('gara', await stato(() => [__s.S.R.extra.gare.attiva?.g.nome, document.getElementById('garaBox').textContent]))
 await stato(() => { const A = __s.S.R.extra.gare.attiva; if (!A) return; const P = __s.S.R.extra.gare.posto(A.g, A.g.lunga - 6); A.s = A.g.lunga - 8; A.i = A.porte.lista.length; __s.S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); __s.S.d.v = 9; __s.scena.salta = true; __s.scena.ap.prepara(P.x, P.z) })
-await p.waitForFunction('!__s.S.R.extra.gare.attiva', { timeout: 20000 }).catch(() => {}); await dormi(300); await foto('a_arrivo'); console.log('arrivo', await stato(() => [!__s.S.R.extra.gare.attiva, document.getElementById('avviso').textContent]))
+if (fisso) await stato(() => window.corri(20, () => !__s.S.R.extra.gare.attiva))
+await p.waitForFunction('!__s.S.R.extra.gare.attiva', { timeout: 20000 }).catch(() => {}); await passa(300); await foto('a_arrivo'); console.log('arrivo', await stato(() => [!__s.S.R.extra.gare.attiva, document.getElementById('avviso').textContent]))
 // trampolino
 for (let k = 0; k < 5; k++) {
   const r = await p.evaluate((k) => { const r = __s.S.R.extra.sorprese.rampe[k]; return [r.x - r.tx * 9, r.z - r.tz * 9, Math.atan2(r.tx, -r.tz)] }, k)
   await vai(...r, 10); await stato(() => { __s.S.d.immune = 9 })
-  const volo = await p.evaluate(async () => { const t = performance.now(); let alto = 0, aria = 0; while (performance.now() - t < 9000 && !(aria && !__s.S.d.aria && performance.now() - t > 2200)) { const d = __s.S.d; if (d.aria) { aria = Math.max(aria, d.aria); alto = Math.max(alto, d.y - d.mondo.altezza(d.x, d.z)) } await new Promise((r) => requestAnimationFrame(r)) } return [+aria.toFixed(2), +alto.toFixed(2)] })
+  const volo = await p.evaluate(async () => {
+    let alto = 0, aria = 0
+    const misura = (d, sec) => {
+      if (aria && !d.aria && sec > 2.2) return true
+      if (d.aria) { aria = Math.max(aria, d.aria); alto = Math.max(alto, d.y - d.mondo.altezza(d.x, d.z)) }
+    }
+    if (window.corri) window.corri(9, misura)
+    else {
+      const t = performance.now()
+      while (performance.now() - t < 9000 && !misura(__s.S.d, (performance.now() - t) / 1000)) await new Promise(requestAnimationFrame)
+    }
+    return [+aria.toFixed(2), +alto.toFixed(2)]
+  })
   console.log('trampolino', k, '[secondi in aria, metri]', volo)
-  if (k === 0) { await vai(...r, 10); await dormi(1050); await foto('a_salto') }
+  if (k === 0) { await vai(...r, 10); await passa(1050); await foto('a_salto') }
 }
 // sorprese
-const posto = async (nome, f, dist) => { const r = await p.evaluate(f, dist); await vai(...r, 0); await dormi(1200); await foto(nome) }
+const posto = async (nome, f, dist) => { const r = await p.evaluate(f, dist); await vai(...r, 0); await passa(1200); await foto(nome) }
 await posto('a_stella', (d) => { const s = __s.S.R.extra.sorprese.stelle.find((s) => s.o.visible); return [s.x - s.tx * d, s.z - s.tz * d, Math.atan2(s.tx, -s.tz)] }, 6)
 await posto('a_pupazzo', (d) => { const s = __s.S.R.extra.sorprese.pupazzi[0]; return [s.x - s.tx * d, s.z - s.tz * d, Math.atan2(s.tx, -s.tz)] }, 5)
 await posto('a_yeti', (d) => { const s = __s.S.R.extra.sorprese.yeti; return [s.x - s.tx * d, s.z - s.tz * d, Math.atan2(s.tx, -s.tz)] }, 9)

@@ -1,3 +1,4 @@
+import { mettiSci, afferraSci } from './sci-spalla.js'
 // Le follie della festa: chi salta dal tetto con gli sci, il tavolo che crolla sotto chi balla, la corsa coi vassoi, la birra spruzzata,
 // chi trema e corre a prendersi la coperta, la gara di ballo per chi arriva. Ognuna è un copione: recita(p, dt, motore) muove una persona sola.
 import * as THREE from 'three'
@@ -13,7 +14,7 @@ function incolla(c, y = c.y, avanti = 0) { for (let i = 0; i < 2; i++) { const f
 function verso(p, x, z, v, dt) { const c = p.corpo, dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz) || 1e-6, k = Math.min(1, v * dt / d); c.vx = dx * k / dt; c.vz = dz * k / dt; c.x += dx * k; c.z += dz * k; const y = c.suolo(c.x, c.z); c.y += Math.max(-3 * dt, Math.min(3 * dt, y - c.y)); if (d > .05) c.giro += gira(Math.atan2(dx, dz) - c.giro) * Math.min(1, dt * 7); return d }
 const volta = (c, g, dt, k = 5) => (c.giro += gira(g - c.giro) * Math.min(1, dt * k)), fermo = (c) => (c.vx = c.vz = 0)
 /** Mette un oggetto in un punto del gruppo, girato di giro e inclinato di su (radianti). */
-function posa(eng, g, h, x, y, z, giro, su = 0, rollio = 0, scala = S1) { if (!h) return; E3.set(su, giro, rollio); eng.cose.metti(h, M5.multiplyMatrices(g.G.matrixWorld, M4.compose(P3.set(x, y, z), Q4.setFromEuler(E3), scala))) }
+function posa(eng, g, h, x, y, z, giro, su = 0, rollio = 0, scala = S1, lontano = false) { if (!h) return; E3.set(su, giro, rollio); eng.cose.metti(h, M5.multiplyMatrices(g.G.matrixWorld, M4.compose(P3.set(x, y, z), Q4.setFromEuler(E3), scala)), 1, lontano) }
 const cosa = (p, tipo, n = 0) => { for (const q of p.cose) if (q.tipo === tipo && n-- === 0) return q.h; return null }
 const schizza = (eng, g, x, y, z, n, vel, alto, colori, r, terra = -.02) => { for (let i = 0; i < n; i++) { Q3.x = x; Q3.y = y; Q3.z = z; const V = eng.nelMondo(g, Q3); eng.schizzi.butta(V.x + (Math.random() - .5) * .3, V.y, V.z + (Math.random() - .5) * .3, (Math.random() - .5) * vel, alto * (.4 + Math.random() * .6), (Math.random() - .5) * vel, colori[i % colori.length], r * (.6 + Math.random() * .8), V.y + terra, 1.1) } }
 
@@ -39,8 +40,19 @@ export function dalTetto(C, M, S, suolo, W, z = -2.85, zp = -2.15) {
     else { const d = m.f < 1.6 ? 9 : verso(p, H0[0], H0[1], .8, dt); if (m.f < 1.6) { fermo(c); AZIONI.sta(c, p.t, VUOTO); T[B.sx] = 50 * Math.sin(PI * m.f / 1.6); T[B.ginocchia] = .2 * Math.sin(PI * m.f / 1.6); sci = m.f < .8 ? 'piedi' : 'spalla' } else AZIONI.cammina(c, p.t, m); if (d < .1) { m.f = 0; m.st = 0 } }
     if (sci === 'spalla') { c.mano(1, -.25, 1.32, .34); c.palmo(1, .3, .4, .7, .6, -.7, 0); c.dita(1, .8, .5); c.gomito(1, -.7, -1, -.1) }
     m.sci = sci; if (p.dist > eng.Q.cose * 2.4) { for (const h of [a, b]) if (h) eng.cose.nascondi(h); return }
-    if (sci === 'piedi') for (const i of [0, 1]) { const f = c.piedi[i], q = m.st === 4 || m.st === 3 ? Math.atan2(pia(f.x + .4, z) - pia(f.x - .4, z), .8) : m.st === 5 ? -.12 : 0; posa(eng, g, i ? b : a, f.x, f.y + .025, f.z, c.giro, q) } // −x davanti: in discesa la punta va giù
-    else for (const i of [0, 1]) { c.posa.punto(Q3, 'R_UpperArm', 0, .06, 0); const s = Math.sin(c.giro), k = Math.cos(c.giro); posa(eng, g, i ? b : a, Q3.x + s * .20 + k * (i ? .012 : -.012), Q3.y + .085 + i * .03, Q3.z + k * .20 - s * (i ? .012 : -.012), c.giro, .30, i ? PI : 0) }
+    const u = m.st === 3 ? liscio(.1, 2.0, m.f) : m.st === 7 ? 1 - liscio(.04, 1.55, m.f) : +(sci === 'piedi')
+    c.posa.punto(Q3, 'R_UpperArm', 0, .06, 0)
+    for (const i of [0, 1]) {
+      const h = i ? b : a
+      if (!h) continue
+      const f = c.piedi[i]
+      const su = m.st === 4 || m.st === 3 ? Math.atan2(pia(f.x + .4, z) - pia(f.x - .4, z), .8) : m.st === 5 ? -.12 : 0
+      const q = mettiSci(c, i, Q3, f, su, u, H)
+      afferraSci(c, i, q, u, B)
+      const limite = eng.Q.casco
+      if (limite > 0 && h.v.inAttesa && p.dist < limite + 8) h.v.pronta ??= eng.cose.preparaVicino(h.v)
+      posa(eng, g, h, q.x, q.y, q.z, c.giro, q.su, q.rollio, S1, limite <= 0 || p.dist > limite * (h.banda ? 1 : 1.15))
+    }
   } })
 }
 /** In posizione sugli sci: ginocchia piegate, busto avanti, mani larghe. */
@@ -114,7 +126,15 @@ export function corsaVassoi(S, W, suolo, libero) {
     else if (m.st === 1) { m.v = Math.min(6.2 - i * .4 + Math.sin(t * .7 + i) * .5, m.v + Math.max(1.2, -9.8 * Math.sin(pend) - .9) * dt); if (c.z < z1 + 2.2) m.v = Math.max(.0, m.v - 9 * dt); c.z -= m.v * dt; c.x = x + .22 * Math.sin(c.z * .9 + i * 2); c.y = suolo(c.x, c.z); c.giro = PI + .2 * Math.cos(c.z * .9 + i * 2); fermo(c); seduto(c, t, liscio(1, 4, m.v)); T[B.sz] = 10 * Math.sin(c.z * .9 + i * 2); if (p.dist < 60 && m.v > 1.5) schizza(eng, g, c.x, c.y + .04, c.z + .3, 2, 1.8, 1.2, ['#f4f8fd', '#e6eef8'], .017); if (m.v <= .05 || c.z < z1) via(2) }
     else if (m.st === 2) { fermo(c); seduto(c, t, 0); ridi(c, t, 1); for (const j of [0, 1]) { const s = j ? -1 : 1; c.mano(j, s * .28, 1.02 + .08 * Math.sin(t * 9 + j), .15) } if (m.f > 3.2) { c.siede = 0; via(3) } }
     else { sotto = false; c.siede = 0; const d = m.f < 1 ? 9 : verso(p, x + (i ? .55 : -.55) * Math.sign(x) * Math.min(1, m.f - 1) * (c.z < z0 - 1.5 ? 1 : 0), z0, 1.15, dt); if (m.f < 1) { fermo(c); AZIONI.sta(c, t, VUOTO) } else AZIONI.cammina(c, t, m); T[B.sx] += 9; if (d < .15) { m.f = 0 } }
-    if (!h) return; if (p.dist > eng.Q.cose * 2.4) { eng.cose.nascondi(h); return } if (sotto) posa(eng, g, h, c.x, c.y + .015, c.z, c.giro, -pend); else { eng.presa(p, 'R', M4, .03, .10); const e = M4.elements; posa(eng, g, h, e[12], e[13] - .20, e[14], c.giro, 0, PI / 2) }
+    if (!h) return
+    if (p.dist > eng.Q.cose * 2.4) { eng.cose.nascondi(h); return }
+    const lontano = p.dist > eng.Q.casco * (h.banda ? 1 : 1.15)
+    if (sotto) posa(eng, g, h, c.x, c.y + .015, c.z, c.giro, -pend, 0, S1, lontano)
+    else {
+      eng.presa(p, 'R', M4, .03, .10)
+      const e = M4.elements
+      posa(eng, g, h, e[12], e[13] - .20, e[14], c.giro, 0, PI / 2, S1, lontano)
+    }
   } })
   const a = uno('piumino', meglio.x, 0), b = uno('montanaro', meglio.x2, 1); S.vassoi = [a, b]; S.quandoNasce.push((g) => { st.altri = S.vassoi.map((k) => g.gente[k].m) }); return meglio
 }

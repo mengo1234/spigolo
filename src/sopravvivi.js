@@ -1,6 +1,6 @@
 // La vita nel mondo aperto: tiene insieme fiato, zaino, rifugi e finale. Il gioco chiama solo `vivi` a ogni quadro e `smetti` quando si esce.
 // Vale solo in giro per la montagna: mai a scuola, in dimostrazione, nei primi passi o in gara.
-import { nomeFinto } from './insegne.js'
+import { nomeRifugio } from './insegne.js'
 import * as THREE from 'three'
 import { vivo } from './vivo.js'
 import { Fiato, RISERVA, svolta } from './fiato.js'
@@ -46,7 +46,7 @@ class Vita {
   /** Dove si arriva a un rifugio: da ogni pista che gli passa vicino e non sta più in basso, così non si gira in tondo. */
   arrivi(rete) {
     return this.posti.flatMap((p) => {
-      const y = this.mondo.grezza(...p.tu), m = (x, z) => ({ x, z, y: this.mondo.grezza(x, z), nome: nomeFinto(p.nome), figura: 'casa', p }), D = new Map(); for (const i of rete.attorno(...p.tu, 100)) { if (rete.P[i] < 0 || rete.Q[i] < y - 1) continue; const l = Math.hypot(rete.X[i] - p.tu[0], rete.Z[i] - p.tu[1]), q = D.get(rete.P[i]); if (!q || l < q[0]) D.set(rete.P[i], [l, i]) }
+      const y = this.mondo.grezza(...p.tu), m = (x, z) => ({ x, z, y: this.mondo.grezza(x, z), nome: nomeRifugio(p.nome), figura: 'casa', p }), D = new Map(); for (const i of rete.attorno(...p.tu, 100)) { if (rete.P[i] < 0 || rete.Q[i] < y - 1) continue; const l = Math.hypot(rete.X[i] - p.tu[0], rete.Z[i] - p.tu[1]), q = D.get(rete.P[i]); if (!q || l < q[0]) D.set(rete.P[i], [l, i]) }
       return D.size ? [...D.values()].map(([, i]) => m(rete.X[i], rete.Z[i])) : [m(...p.tu)]
     })
   }

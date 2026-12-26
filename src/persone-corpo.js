@@ -2,11 +2,13 @@
 // Una persona = una maglia sola con tutti i pezzi; ossa e tinte stanno in due texture condivise, quindi il materiale è uno per tutti.
 import { sera } from './lanterne.js'
 import * as THREE from 'three'
+import { IMPUNTURE } from './tute-tessuto.js'
 import { atlante, caratteri, POSTI_ATLANTE } from './marche.js'
 import { dotazione } from './divisa.js'
 import { taglio, taglioPiano, TAGLI, BARBE } from './capelli.js'
 import { ritocca } from './teste.js'
 import { CAPI, cuciCapo } from './sartoria.js'
+import { caricaPezze, foderaGente } from './tute-dettagli.js'
 import { BORDI } from './paesaggio-misure.js'
 const DOVE = `${import.meta.env?.BASE_URL ?? "/"}gente/`
 export const PESO = { tessuto: 1024, maschere: 512, pelli: 1024, filo: 4, posti: 188 }
@@ -35,8 +37,8 @@ export function caricaCorpi() {
 /** Tutto: anche i vestiti da vicino, che la sartoria taglia qui (un secondo, a fettine). Serve prima di cucire un livello 0. */
 export function carica() {
   return promessa ??= (async () => {
-    const d = await caricaCorpi()
-    for (const [n, da] of CAPI) { const g = cuciCapo(B, d.pezzi[da], n, d.scala); let q, t = performance.now(); while (!(q = g.next()).done) if (performance.now() - t > 6) { await new Promise((r) => setTimeout(r)); t = performance.now() } VICINI[n] = q.value }
+    const [d, pezze] = await Promise.all([caricaCorpi(), caricaPezze(DOVE)])
+    for (const [n, da] of CAPI) { const g = cuciCapo(B, d.pezzi[da], n, d.scala); let q, t = performance.now(); while (!(q = g.next()).done) if (performance.now() - t > 6) { await new Promise((r) => setTimeout(r)); t = performance.now() } VICINI[n] = foderaGente(q.value, pezze?.[n]) }
     await new Promise((r) => setTimeout(r)); NUOVI.dotazione = [dotazione(VICINI.giacca, 0), dotazione(VICINI.giacca, 1), NIENTE, NIENTE]
     tutto = true; return d
   })()
@@ -164,6 +166,7 @@ void posa(out vec4 a, out vec4 b, out vec4 c){ a = b = c = vec4(0.); int y = int
 const FRAG = /* glsl */`
 uniform highp sampler2D ossaT; uniform mediump sampler2DArray rilievo; uniform mediump sampler2DArray masch; uniform mediump sampler2DArray pelli; uniform sampler2D tinteT; uniform sampler2D scritte; uniform float ora;
 varying vec2 vUvp; varying vec3 vRest; varying float vCav; flat varying vec4 vChi; flat varying float vDis; flat varying float vVia; float gStoffa; float gRuvido, gMetallo, gOcc, gVello; vec3 gNorm; float gAlt;
+${IMPUNTURE}
 vec4 tinta(float k){ vec4 c = texelFetch(tinteT, ivec2(int(vChi.x + k + .5), int(vChi.y + .5)), 0); c.rgb = pow(c.rgb, vec3(2.2)); return c; }
 vec4 grezza(float k){ return texelFetch(tinteT, ivec2(int(k + .5), int(vChi.y + .5)), 0); }
 vec3 lin(vec4 c){ return pow(c.rgb, vec3(2.2)); }
@@ -188,6 +191,7 @@ const COLORE = /* glsl */`
     if (che < .5) { float den = smoothstep(.135, .125, a), na = smoothstep(.17, .155, a) * (1. - den), pu = smoothstep(.03, .02, abs(a - .33)) * step(.38, fract(y / 3.4)) * (1. - smoothstep(1., 2.4, px)), z = fract(y / 2.6 + step(.5, x) * .5), dn = smoothstep(.12, .24, z) * smoothstep(.88, .76, z), fi = 1. - smoothstep(.7, 1.6, px);
       col = fo * .96; col = mix(col, t2.rgb * .55, na); col = mix(col, mix(t2.rgb * .62, t2.rgb * mix(.28, 1.15, dn), fi), den); col *= 1. + .5 * pu; gOcc = 1. - .55 * na; gAlt = (den * dn * fi * .0006 - pu * .0002) * vic; gRuvido = mix(.82, .42, den); gStoffa = 1. - den; }
     else if (che < 1.5) { col = mix(t2.rgb, vec3(.16), .55); gRuvido = .36; gMetallo = .55; gStoffa = 0.; }
+    else if (che >= 3.) { col = tessutoCucito(vUvp, t0.rgb, t1.rgb, t2.rgb, gAlt, gRuvido); gAlt *= vic; }
     else { col = fo * .80; float pu = smoothstep(.018, .010, abs(a - .40)) * step(.38, fract(y / 3.4)) * (1. - smoothstep(1., 2.4, px)); col *= 1. + .7 * pu; gAlt = -pu * .0002 * vic; gRuvido = .8; }
   } else if (tipo == 8) {                                           // la testa: pelle, rasatura, barba, trucco, rossore da freddo
     vec4 v0 = grezza(55.), v1 = grezza(56.); vec3 pe = texture(pelli, vec3(vUvp, floor(v0.x * 4. + .5))).rgb, m = texture(masch, vec3(vUvp, 8.)).rgb; bool occhio = vUvp.x > .2 && vUvp.y > .87, bocca = !occhio && vUvp.y > .615 && vRest.y > 1.55; vec4 t = tinta(0.);

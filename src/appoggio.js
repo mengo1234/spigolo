@@ -99,13 +99,13 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
 }
 /** Neve ammucchiata al piede delle cose: è lo stesso manto del terreno (stesso materiale, stessa trama, stessa quota), solo più alto
  *  vicino all'oggetto, e verso fuori sfuma fino a sparire. Così non c'è un bordo che lo stacca.
- *  posti: [{ x, z, r (raggio dell'oggetto), alto = .4, largo = 1.6, zoccolo: [raggio, altezza] di un basamento da coprire anche a valle }]. Torna una maglia per ogni zona di 200 m, da aggiungere alla scena. */
+ *  posti: [{ x, z, r (raggio dell'oggetto), alto = .4, largo = 1.6, zoccolo: [raggio, altezza] di un basamento da coprire anche a valle, chiuso: copre il centro anche se il profilo si stringe }]. Torna una maglia per ogni zona di 200 m, da aggiungere alla scena. */
 export function cumuli(ap, posti) {
   const zone = new Map(), terreno = disegnato(ap), LATI = 22, GIRI = [0, 0.1, 0.24, 0.42, 0.64, 0.84, 1], p = {}
   for (const q of posti) { const k = Math.floor(q.x / 200) + ',' + Math.floor(q.z / 200); if (!zone.has(k)) zone.set(k, []); zone.get(k).push(q) }
   return [...zone.values()].map((L) => {
     const P = [], C = [], D = [], I = []
-    for (const { x, z, r, alto = 0.4, largo = 1.6, zoccolo } of L) {
+    for (const { x, z, r, alto = 0.4, largo = 1.6, zoccolo, chiuso } of L) {
       const b0 = P.length / 3, centro = terreno(x, z), giro = x * 0.7 + z * 1.3
       GIRI.forEach((t, j) => { for (let i = 0; i < LATI; i++) {
         const a = i / LATI * 6.2832, c = Math.cos(a), s = Math.sin(a), contro = 0.5 + 0.5 * (c * -0.8 + s * 0.6) // il vento da ponente ammucchia da una parte e scava dall'altra
@@ -115,6 +115,9 @@ export function cumuli(ap, posti) {
         P.push(X, T + 0.012 + Y, Z); const b = 1 - 0.20 * (1 - liscio(0, 0.22, t)); C.push(b, b, 0.86 * b + 0.14, Math.max(1 - liscio(0.42, 0.97, t), liscio(0.02, 0.10, Y)) * (1 - liscio(0.9, 1, t)))
         ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
       } })
+      // Ai piedi dei massi anche il cerchio interno può sbucare dalla roccia.
+      // Chiudilo a ventaglio verso l'alto usando gli stessi vertici.
+      if (chiuso) for (let i = 1; i < LATI - 1; i++) I.push(b0, b0 + i + 1, b0 + i)
       for (let j = 0; j + 1 < GIRI.length; j++) for (let i = 0; i < LATI; i++) { const a = b0 + j * LATI + i, b = b0 + j * LATI + (i + 1) % LATI, c = a + LATI, d = b + LATI; I.push(a, b, c, b, d, c) }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('dati', new THREE.Float32BufferAttribute(D, 3)); g.setIndex(I); g.computeVertexNormals()

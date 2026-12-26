@@ -2,7 +2,17 @@
 // sulle piante di OpenStreetMap. Nessuna immagine è stata copiata: forme, colori e materiali sono rifatti qui.
 // +z è il davanti, 0,57 il piano di terrazze e pavimenti; il terreno sta attorno a 0,1.
 import * as THREE from 'three'
+import { casaOspiti, chiudiVeranda } from './malghe-ospiti.js'
+import { abeteWald, fioriKalcher, genziana, tavolaWasser } from './malghe-intagli.js'
+import { porticoMidls } from './malghe-portico.js'
+import { colmoWald, imbottiWald, vetroOculo } from './wald-testata.js'
+import { bordoBelvedere, portaleBelvedere } from './malghe-belvedere.js'
+import { loggiaTenne, pilastroTenne, raccordiTenne, targaTenne } from './tenne-logge.js'
+import { insegnaEdelweiss } from './insegna-edelweiss.js'
+import { bancoSaxner, verandaSaxner } from './malghe-veranda.js'
+import { fronteRinneralm } from './rinneralm-facciata.js'
 import { zoccolatura, giunti } from './facciate.js'
+import { finestrePanorama, frontePanorama, segnaleGiovo } from './panorama-passo.js'
 import { Cantiere, caso, corpo, faccia, fila, balcone, parapetto, terrazza, tavolo, ombrellone, sciPiantati, rastrelliera, bandiera, lanterna, botte, legnaia, alberello, lavagna, lucine, inPiedi, tetto, tettoia, camino, coltre, cuscino, rami, menuMuro, festone, slitta, fungo, panca, steccato } from './edile.js'
 
 const PI = Math.PI
@@ -28,12 +38,12 @@ const bacheca = (C, M, legno, y = 1.98) => C.in(1, () => {
 })
 // ───────── Kalcheralm: capanna bassa di legno scurissimo, frontone verso la terrazza con le imposte ocra, portico di tronchi di fianco
 function* kalcher(M) {
-  const C = new Cantiere(), ocra = M.T('legno', 0xd09a3a), miele = M.T('legno', 0xa8683a), fin = (o) => ({ y: 0.95, w: 0.95, h: 1.0, ante: ocra, cornice: M.scuro, telaio: M.telaioLegno, ...o }), nera = [{ a: 2.75, m: M.T('legno', 0x54382a) }, { m: M.T('legno', 0x5e402e, { vert: true }), sp: 0.06 }], insegna = { fondo: '#b0aa9e', colore: '#8e1713', stile: 'gotica', alto: 0.24, sotto: '1850 m' }
+  const C = new Cantiere(), ocra = M.T('legno', 0xd09a3a), miele = M.T('legno', 0xa8683a), fin = (o) => ({ y: 0.95, w: 0.95, h: 1.0, ante: ocra, cornice: M.scuro, telaio: M.telaioLegno, ...o }), nera = [{ a: 2.75, m: M.T('legno', 0x54382a) }, { m: M.T('legno', 0x5e402e, { vert: true }), sp: 0.06 }], insegna = { fondo: '#d8d3c7', colore: '#7c2025', stile: 'gotica', alto: 0.27, sotto: '1850 m' }
   yield
   corpo(C, M, {
     x: 0.8, z: -5.6, w: 14.6, d: 17.6, h: 2.75, pend: 0.4, zoccolo: 0.3, fasce: { f: nera, r: nera, d: [{ m: miele }], s: [{ m: miele }] },
     ap: { f: [...[-5.6, -3.2, 3.2, 5.6].map((x) => fin({ x, fiori: Math.abs(x) < 4 ? 1 : 0 })), porta(0, { doppia: true, w: 1.7, m: M.vecchio, cornice: M.scuro, corona: true }), ...[-1.3, 1.3].map((x) => fin({ x, y: 3.45, w: 0.8, h: 0.8 }))], d: fila(4, 3.6, fin({ fiori: 1 })), s: fila(2, 3.4, fin({}), 4.6), r: fila(3, 3.4, fin({})) },
-    copri: { manto: M.scandoleScure, sporto: 1.15, sf: 1.9, sfr: 1.1, legno: M.scuro, seme: 3, sp: 0.5 },
+    copri: { manto: M.scandoleScure, sporto: 1.15, sf: 1.9, sfr: 1.1, legno: M.scuro, seme: 3, sp: 0.62 },
   })
   yield
   // l'ala col portico: pareti a tronchi color miele, il frontone di tronchi, l'insegna grigia con le lettere gotiche rosse
@@ -41,12 +51,51 @@ function* kalcher(M) {
   yield
   C.entro(-10.3, 0, -6.2, -PI / 2, () => {
     for (const l of [-2.9, 2.9]) { C.tondo([l, 0, 1.9], [l, 2.75, 1.9], 0.15, miele, 9); C.tondo([l, 2.0, 1.9], [l * 0.72, 2.75, 1.9], 0.08, miele, 7) } C.tondo([-3.4, 2.82, 1.9], [3.4, 2.82, 1.9], 0.15, miele, 9)
+    // La capriata del portico sostiene le due falde, col puntone sotto il colmo.
+    C.asta([0, 2.84, 1.9], [0, 4.28, 1.9], 0.16, 0.19, M.vecchio)
+    for (const l of [-1, 1]) {
+      C.asta([l * 3.46, 2.88, 1.9], [0, 4.33, 1.9], 0.18, 0.21, M.vecchio)
+      C.asta([0, 2.94, 1.9], [l * 1.45, 3.69, 1.9], 0.105, 0.11, miele)
+      C.in(1, () => {
+        C.tondo([l * 2.9, 0.03, 1.9], [l * 2.9, 0.39, 1.9], 0.176, M.ferroA, 10)
+        for (const y of [0.34, 2.81]) C.tondo([l * 2.9, y, 2.035], [l * 2.9, y, 2.09], 0.035, M.zinco, 6)
+      })
+    }
+    fioriKalcher(C, M, 2.7, 0, 2.36, 1.98 + 0.032)
     tabella(C, M, 'Kalcher-Alm', 2.7, 0, 2.36, 1.98, insegna); lanterna(C, M, 0.05, 2.0, 0.14); menuMuro(C, M, 1.85, 1.3, 0.16, 'carta', 0.42); panca(C, M, -1.7, 0.45, 1.7, 0, 0, M.grigioP); alberello(C, M, 2.5, 0.75, 0, 1.3)
   })
   yield
   camino(C, M, 2.6, -8.5, 5, 7.3, { lato: 0.8 }); camino(C, M, -2.6, -3.4, 4.6, 6.7, { tipo: 'canna' })
   yield
-  davanti(C, 0.8, -5.6, 0, 17.6, () => { tabella(C, M, 'Kalcher-Alm', 3.6, 0, 2.86, 0.16, { ...insegna, alto: 0.2 }); lanterna(C, M, -1.25, 2.05, 0.02); lanterna(C, M, 1.25, 2.05, 0.02); menuMuro(C, M, 1.75, 1.35, 0.02, 'menu', 0.55); panca(C, M, -4.4, 0.4, 2.6, 0.57, 0, M.grigioP); panca(C, M, 4.4, 0.4, 2.6, 0.57, 0, M.grigioP); alberello(C, M, -1.9, 0.55, 0.57, 1.5); alberello(C, M, 2.3, 0.55, 0.57, 1.5) })
+  davanti(C, 0.8, -5.6, 0, 17.6, () => {
+    // Il portico sulla terrazza resta libero davanti alle imposte e alle panche.
+    // La falda è a 6,24 m in mezzeria e scende di 40 cm al metro.
+    const abete = M.T('legno', 0x745031, { neve: 0.04 }), z = 1.24
+    for (const l of [-1, 1]) {
+      const x = l * 7.07
+      C.scatola(0.35, 0.39, 0.35, M.pietraGrigia, x, 0.74, z)
+      C.asta([x, 0.9, z], [x, 3.24, z], 0.22, 0.22, abete)
+      C.asta([x, 2.31, z], [l * 6.05, 3.52, z], 0.14, 0.17, abete)
+      C.asta([l * 7.24, 3.18, z], [l * 3.65, 4.61, z], 0.2, 0.2, abete)
+      C.asta([l * 7.27, 0.89, 0.046], [l * 7.27, 3.21, 0.046], 0.13, 0.15, M.vecchio)
+      C.in(1, () => {
+        C.tocca(x, z, 0.18, 0.18, { y: 0.576 })
+        C.scatola(0.242, 0.25, 0.232, M.ferroA, x, 1.03, z)
+        for (const y of [1.01, 2.42, 3.22]) C.tondo([x, y, z + 0.095], [x, y, z + 0.14], 0.028, M.zinco, 6)
+        for (let j = 0; j < 5; j++) {
+          const v = 0.15 + j * 0.235
+          C.asta([x, 0.58, v], [x, 1.27, v], 0.056, 0.226, abete)
+        }
+        C.scatola(0.16, 0.084, z, miele, x, 1.29, z / 2)
+      })
+    }
+    // Lesene e travi ancorano la tabella al muro senza nascondere la sommità della porta.
+    C.asta([-7.26, 3.22, 0.09], [7.26, 3.22, 0.09], 0.14, 0.18, abete)
+    for (const l of [-1, 1]) C.asta([l * 2.26, 3.22, 0.085], [l * 2.26, 5.34, 0.085], 0.14, 0.12, abete)
+    fioriKalcher(C, M, 3.6, 0, 3.13, 0.177 + 0.032)
+    tabella(C, M, 'Kalcher-Alm', 3.6, 0, 3.13, 0.177, { ...insegna, alto: 0.2 })
+    lanterna(C, M, -1.25, 2.05, 0.02); lanterna(C, M, 1.25, 2.05, 0.02); menuMuro(C, M, 1.75, 1.35, 0.02, 'menu', 0.55); panca(C, M, -4.4, 0.4, 2.6, 0.57, 0, M.grigioP); panca(C, M, 4.4, 0.4, 2.6, 0.57, 0, M.grigioP); alberello(C, M, -1.9, 0.55, 0.57, 1.5); alberello(C, M, 2.3, 0.55, 0.57, 1.5)
+  })
   yield
   // la rimessa bianca col portone marrone e la soletta con la ringhiera; il chiosco giallo del bar in fondo alla terrazza
   corpo(C, M, { x: 12.7, z: -7.6, w: 6, d: 7, y: 0.15, h: 2.65, pend: 0, copri: null, base: M.cemento, zoccolo: 0.15, fasce: [{ m: M.intonaco }], ap: { f: [{ x: -0.9, y: 0.02, w: 2.9, h: 2.2, tipo: 'garage', m: M.rossiccio }, porta(1.95, { w: 0.9, h: 2, m: M.bianco, vetro: false })], d: [{ x: 0, y: 1.2, w: 1, h: 0.7, telaio: M.bianco }] } })
@@ -97,16 +146,22 @@ function* saxner(M) {
   C.impronta(9.2, -3.6, 5.2, 6)
   yield
   C.entro(9.2, 0, -3.6, 0, () => {
-    C.scatola(5.3, 0.6, 6.1, M.pietraChiara, 0, 0.3, 0); for (const x of [-2.55, -0.85, 0.85, 2.55]) { for (const z of [-2.95, 2.95]) C.scatola(0.1, 2.5, 0.1, M.bianco, x, 1.8, z); C.asta([x, 3.05, 2.95], [x, 3.45, -2.95], 0.09, 0.14, M.bianco) }
-    for (const z of [-2.95, -1, 1, 2.95]) C.asta([-2.6, 3.05 + (2.95 - z) * 0.068, z], [2.6, 3.05 + (2.95 - z) * 0.068, z], 0.09, 0.1, M.bianco)
-    for (const z of [-1, 1]) C.scatola(0.1, 2.5, 0.1, M.bianco, 2.55, 1.85, z); for (const [a, b] of [[[-2.5, 2.95], [2.5, 2.95]], [[2.55, 2.9], [2.55, -2.9]]]) { C.quad(M.lastra, [a[0], 0.6, a[1]], [b[0], 0.6, b[1]], [b[0], 3, b[1]], [a[0], 3, a[1]]); C.asta([a[0], 1.6, a[1]], [b[0], 1.6, b[1]], 0.05, 0.05, M.bianco) }
-    C.entro(0, 0, -3.05, 0, () => coltre(C, M, { a0: -2.7, a1: 2.7, b0: 0, b1: 6.15, base: (a, z) => 3.52 - z * 0.068, sp: 0.24, seme: 4 })); tavoli(C, M, [[-1.2, 1], [1.2, -1]], { tipo: 'pesante', y: 0.6, gente: 0.5 })
+    verandaSaxner(C, M)
+    tavoli(C, M, [[-1.2, 1], [1.2, -1]], { tipo: 'pesante', y: 0.6, gente: 0.5 })
   })
   yield
-  // il chiosco chiaro sulla terrazza
-  corpo(C, M, { x: 11.2, z: 5.6, giro: -0.12, w: 3.6, d: 3, h: 2.3, pend: 0.36, fasce: [{ m: M.chiaroV }], ap: { f: [{ x: 0, y: 1.0, w: 2.5, h: 1.1, tipo: 'buia', cornice: M.miele }], s: [porta(0, { w: 0.9, h: 2, m: M.miele })] }, copri: { manto: M.scandole, sporto: 0.6, sf: 1.1, sfr: 0.4, sp: 0.32, seme: 8, legno: M.miele, gronda: false } })
+  // Il chiosco di assi grigie, con lo sportello a tre luci verso la terrazza.
+  corpo(C, M, {
+    x: 11.2, z: 5.6, giro: -0.12, w: 3.6, d: 3, h: 2.3, pend: 0.1, fasce: [{ m: M.grigio }],
+    ap: {
+      f: [{ x: 0, y: 1.0, w: 2.5, h: 1.1, p: 0.34, tipo: 'vetrata', croce: [3, 1], sala: [2, 0.12, 0.87, true], cornice: M.miele, telaio: M.telaioLegno }],
+      d: [{ x: 0.14, y: 1.1, w: 1.32, h: 0.92, telaio: M.telaioLegno, cornice: M.miele }],
+      s: [porta(0, { w: 0.9, h: 2, m: M.miele })],
+    },
+    copri: { manto: M.scandole, sporto: 0.6, sf: 1.1, sfr: 0.4, sp: 0.32, seme: 8, legno: M.miele, gronda: false, saette: false },
+  })
   yield
-  C.entro(11.2, 0, 5.6, -0.12, () => { C.scatola(2.9, 0.09, 0.5, M.mieleP, 0, 1.5, 1.7); for (let k = 0; k < 4; k++) C.in(2, () => C.tondo([-0.9 + k * 0.6, 1.55, 1.75], [-0.9 + k * 0.6, 1.72, 1.75], 0.05, M.birra, 7)) })
+  C.entro(11.2, 0, 5.6, -0.12, () => bancoSaxner(C, M))
   yield
   camino(C, M, -6.2, -6.4, 4.3, 6.3, { lato: 0.8 }); camino(C, M, 2.8, -4.4, 4.3, 5.9, { tipo: 'canna' })
   yield
@@ -125,7 +180,7 @@ function* waldhuette(M) {
   const C = new Cantiere(), T = 0.13, fin = (o) => ({ y: 0.85, w: 1.15, h: 1.2, telaio: M.telaioLegno, cornice: M.vecchio, ...o }), G = -0.38
   yield
   // il braccio lungo verso est: gronda sulla terrazza, frontone bianco in testa
-  traverso(C, M, { x: 12.4, z: -6.2, giro: 0.1, w: 24, d: 9.6, h: 2.85, pend: 0.42, fasce: { f: [{ a: 2.85, m: M.miele, tronchi: T }], d: [{ a: 2.85, m: M.miele, tronchi: T }, { m: M.mieleV }], s: [{ m: M.miele }], r: [{ m: M.vecchio, tronchi: T }] }, ap: { f: [...fila(9, 2.1, fin({}), 1.6), porta(-9.6, { m: M.vecchio })], d: [fin({ x: -3.6 }), fin({ x: 3.6 })], r: fila(6, 3.4, fin({ w: 0.95 })) }, muto: 's', copri: { manto: M.scandoleGrigie, sporto: 1.35, sf: 1.7, sfr: -0.5, sp: 0.55, legno: M.vecchio, seme: 2 } })
+  traverso(C, M, { x: 12.4, z: -6.2, giro: 0.1, w: 24, d: 9.6, h: 2.85, pend: 0.42, fasce: { f: [{ a: 2.85, m: M.miele, tronchi: T }], d: [{ m: M.rossiccio, tronchi: T }], s: [{ m: M.miele }], r: [{ m: M.vecchio, tronchi: T }] }, ap: { f: [...fila(9, 2.1, fin({}), 1.6), porta(-9.6, { m: M.vecchio })], d: [-3.35, 3.35].map((x) => fin({ x, croce: [2, 2], fine: 0.05 })), r: fila(6, 3.4, fin({ w: 0.95 })) }, muto: 's', copri: { manto: M.scandoleGrigie, sporto: 1.35, sf: 1.7, sfr: -0.5, sp: 0.55, legno: M.vecchio, seme: 2 } })
   const bianco = (scritta) => { // il pannello bianco che sale a gradoni sopra la linea del tetto, con l'occhio tondo
     const cima = [[-2.5, 3.9], [-1.7, 3.9001], [-1.6999, 5.1], [1.7, 5.1001], [1.7001, 3.9], [2.5, 3.9]]
     faccia(C, M, { w: 5, y0: 0.4, cima, fasce: [{ m: M.intonaco, sp: 0.24 }], ap: [-1.55, 0, 1.55].map((x) => ({ x, y: 1.4, w: 1.05, h: 1.25, telaio: M.telaioLegno, p: -0.15 })) })
@@ -137,7 +192,61 @@ function* waldhuette(M) {
     if (scritta) C.scritta('Waldhütte', 3.8, 0, 3.32, 0.26, { abete: true, colore: '#4a2410', serif: true, stile: 'rilievo' })
   }
   yield
-  C.entro(12.4, 0, -6.2, 0.1, () => C.entro(12, 0, 0, PI / 2, () => bianco(true)))
+  // Testata est, guardando dal bar tondo. Nella foto invernale il centro
+  // intonacato occupa poco più di metà dei 9,6 m e arriva al filo del tetto.
+  // Il frontone verso la pista, non inquadrato, conserva le sue tre aperture.
+  const testata = (f) => C.entro(12.4, 0, -6.2, 0.1, () => C.entro(12, 0, 0, PI / 2, f))
+  testata(() => {
+    const z = 1.86, w = 5, h = 6.04, fianco = h - w * 0.21, occhio = 3.99
+    const calce = M.T('intonaco', 0xfffcf6, { mosso: 0 }), orlo = M.T('tinta', 0xd6ac8a, { neve: 0 })
+    C.impronta(0, z / 2, w, z)
+    // Dividiamo il muro all'altezza del davanzale dell'oculo. Nella
+    // porzione superiore rimane un foro circolare, con lo sguancio in ombra.
+    const r = 0.42, vano = r + 0.03, basso = occhio - vano, alto = occhio + vano
+    const aperture = [-1.02, 1.02].map((x, i) => ({
+      x, y: 1.12, w: 1.06, h: 1.15, p: 0.245 - z, croce: [2, 2], fine: 0.052,
+      telaio: M.ambra, soglia: M.grigio, spalla: M.perla, tipo: 'vetrata', sala: [4, 0.19 + i * 0.063, 0.996, false]
+    }))
+    faccia(C, M, { w, y0: 0.25, cima: [[-w / 2, basso], [w / 2, basso]], fasce: [{ m: calce, sp: z }], ap: aperture })
+    zoccolatura(C, M.cemento, w, 0.25, 0.59, [], { passo: 1.25, sp: 0.035, z })
+    for (const q of aperture) imbottiWald(C, M, q, z)
+    for (const l of [-1, 1]) {
+      const bordo = l * w / 2, ordina = (...p) => l > 0 ? p : p.reverse()
+      C.quad(calce, ...ordina([l * vano, basso, z], [bordo, basso, z], [bordo, alto, z], [l * vano, alto, z]))
+      C.quad(calce, ...ordina([0, alto, z], [bordo, alto, z], [bordo, fianco, z], [0, h, z]))
+      C.quad(calce, ...ordina([bordo, 0.25, z], [bordo, 0.25, 0], [bordo, fianco, 0], [bordo, fianco, z]))
+      // Il bordo incontra la copertura del corpo principale.
+      C.quad(calce, ...ordina([0, h, z], [bordo, fianco, z], [bordo, fianco, 0], [0, h, 0]))
+      C.quad(calce, ...ordina([bordo, fianco - 0.63, 0], [0, h - 0.63, 0], [0, h, 0], [bordo, fianco, 0]))
+      C.in(1, () => {
+        C.tondo([l * 1.98, 2.32, z], [l * 1.98, 2.32, z + 0.035], 0.071, M.ferroA, 10)
+      })
+      lanterna(C, M, l * 1.98, 2.08, z)
+    }
+    colmoWald(C, M, w, h, fianco, z)
+    // Anelli concentrici, dal muro al vetro. I quattro angoli del quadrato
+    // cadono esattamente sui vertici estremi delle diagonali.
+    const anelli = [[r, z, calce], [0.412, z + 0.021, M.perla], [0.389, z + 0.052, orlo],
+      [0.342, z + 0.052, M.panna], [0.325, z + 0.036, orlo], [0.302, z - 0.012, M.cemento],
+      [0.273, z - 0.115, M.ambra], [0.239, z - 0.115, M.vecchio], [0.222, z - 0.147, M.ferroA]]
+    const punto = (i, q) => {
+      const a = i * PI / 16, x = Math.cos(a), y = Math.sin(a)
+      const [d, prof] = q ?? [vano / Math.max(Math.abs(x), Math.abs(y)), z]
+      return [x * d, occhio + y * d, prof]
+    }
+    for (let i = 0; i < 32; i++) {
+      let fuori
+      for (const q of anelli) {
+        C.quad(q[2], punto(i, fuori), punto(i + 1, fuori), punto(i + 1, q), punto(i, q), null, undefined, { liscio: 1 })
+        fuori = q
+      }
+    }
+    C.tondo([0, occhio, z - 0.17], [0, occhio, z - 0.153], 0.231, M.pannello, 32)
+    vetroOculo(C, M, occhio, z)
+    C.in(1, () => C.metti(new THREE.TorusGeometry(0.231, 0.009, 5, 32), M.ottone, 0, occhio, z - 0.134))
+    C.scritta('Waldhütte', 3.1, -0.37, 2.88, z + 0.012, { colore: '#865236', stile: 'rilievo', alto: 0.24 })
+    abeteWald(C, M, z)
+  })
   yield
   // il braccio corto, col frontone verso la pista
   corpo(C, M, { x: -1.4, z: -2.2, giro: G, w: 12, d: 18.4, h: 2.85, pend: 0.42, fasce: [{ a: 2.85, m: M.miele, tronchi: T }, { m: M.mieleV }], ap: { f: [fin({ x: -4.3 }), fin({ x: 4.3 })], s: fila(6, 2.8, fin({})), d: [porta(-6.4, { m: M.vecchio }), fin({ x: -4 }), fin({ x: -1.4 })], r: fila(3, 3, fin({})) }, copri: { manto: M.scandoleGrigie, sporto: 1.3, sf: 1.7, sfr: 1.2, sp: 0.55, legno: M.vecchio, seme: 5 } })
@@ -146,8 +255,13 @@ function* waldhuette(M) {
   yield
   camino(C, M, 4.5, -7.2, 4.6, 7, { lato: 1, m: M.pietra }); camino(C, M, -2.8, 1.4, 4.4, 6.6, { lato: 0.8 })
   yield
-  // l'aggiunta più bassa di assi grigie, accanto alla testata
-  corpo(C, M, { x: 27.2, z: -8.4, giro: 0.1, w: 4.6, d: 5.4, y: 0.2, h: 2.2, pend: 0, copri: null, fasce: [{ m: M.grigioV }], ap: { f: [porta(0, { m: M.grigio })], d: [] } }); C.entro(27.2, 0, -8.4, 0.1, () => { C.scatola(5, 0.16, 5.8, M.vecchio, 0, 2.48, 0); coltre(C, M, { a0: -2.5, a1: 2.5, b0: -2.9, b1: 2.9, base: () => 2.55, sp: 0.4, seme: 3 }) })
+  // L'annesso in assi è a destra della testata e lascia libere le finestre.
+  // La sua posizione laterale è stimata. Impronta, porta e neve seguono la stessa posa.
+  testata(() => C.entro(5.6, 0, 3.3, -PI / 2, () => {
+    corpo(C, M, { w: 4.6, d: 5.4, y: 0.2, h: 2.2, pend: 0, copri: null, fasce: [{ m: M.grigioV }], ap: { f: [porta(0, { m: M.grigio })], d: [] } })
+    C.scatola(5, 0.16, 5.8, M.vecchio, 0, 2.48, 0)
+    coltre(C, M, { a0: -2.5, a1: 2.5, b0: -2.9, b1: 2.9, base: () => 2.55, sp: 0.4, seme: 3 })
+  }))
   yield
   terrazza(C, M, { x0: 5.6, x1: 23, z0: -1.6, z1: 9.2, m: M.vecchioP, recinto: { tipo: 'stanghe', m: M.miele, legno: M.vecchio }, varchi: [[7, 10]], lati: { f: 1, d: 0, s: 1 } })
   yield
@@ -177,14 +291,14 @@ function* waldhuette(M) {
 
 // ───────── Midls Kostn: la casetta scura col frontone largo e le lettere bianche; dietro, alto e bianco e miele, il Gasthof Blosegg
 function* midls(M) {
-  const C = new Cantiere(), fin = (o) => ({ y: 0.95, w: 0.8, h: 0.9, telaio: M.telaio, cornice: M.scuro, ...o }), alta = (o) => ({ y: 0.9, w: 1.0, h: 1.25, cornice: M.miele, telaio: M.telaioLegno, ...o })
+  const C = new Cantiere(), fin = (o) => ({ y: 0.95, w: 0.8, h: 0.9, telaio: M.telaioLegno, cornice: M.vecchio, ...o }), alta = (o) => ({ y: 0.9, w: 1.0, h: 1.25, cornice: M.miele, telaio: M.telaioLegno, ...o })
   yield
-  corpo(C, M, { x: 0.6, z: 4.4, w: 10.2, d: 8.2, y: 0.8, h: 2.45, pend: 0.32, zoccolo: 0.2, fasce: [{ a: 2.4, m: M.scuro }, { m: M.scuroV, sp: 0.07 }], ap: { f: [fin({ x: -3.9 }), fin({ x: -2.4 }), fin({ x: -0.5 }), porta(3, { m: M.scuro })], s: fila(2, 3, fin({})), d: fila(2, 3, fin({})) }, copri: { manto: M.scandoleScure, sporto: 0.95, sf: 1.7, sfr: 0.6, sp: 0.42, legno: M.scuro, seme: 8 } })
+  corpo(C, M, { x: 0.6, z: 4.4, w: 10.2, d: 8.2, y: 0.8, h: 2.45, pend: 0.32, zoccolo: 0.2, fasce: [{ a: 2.4, m: M.scuro }, { m: M.scuroV, sp: 0.07 }], ap: { f: [fin({ x: -3.9 }), fin({ x: -2.4, croce: [1, 1] }), fin({ x: -0.5, w: 1.03, sopra: true }), porta(3, { m: M.scuro })], s: fila(2, 3, fin({})), d: fila(2, 3, fin({})) }, copri: { manto: M.scandoleScure, sporto: 0.95, sf: 1.7, sfr: 0.6, sp: 0.42, legno: M.scuro, seme: 8 } })
   yield
   C.entro(0.6, 0.23, 8.5, 0, () => {
-    C.scritta('MIDLS KOSTN', 4.4, 0, 3.45, 0.12, { colore: '#f6f3ec', alto: 0.16, stile: 'rilievo' })
-    C.entro(3, 0, 1.6, 0, () => { tetto(C, M, { w: 2, d: 1.4, y: 2.5, pend: 0.5, sporto: 0.3, sf: 0.35, sfr: 0.3, manto: M.scandoleScure, sp: 0.26, gronda: false, saette: false, travetti: 0, ghiaccio: 0, seme: 4 }); faccia(C, M, { w: 2, y0: 2.45, cima: [[-1, 2.5], [0, 3], [1, 2.5]], fasce: [{ m: M.scuroV, sp: 0.7 }] }); for (const l of [-0.92, 0.92]) C.scatola(0.15, 2, 0.15, M.scuro, l, 1.5, 0.62); lanterna(C, M, 0.55, 1.9, -1.56) })
+    C.scritta('MIDLS KOSTN', 4.4, 0, 3.45, 0.12, { colore: '#f6f3ec', alto: 0.16, stile: 'rilievo', serif: true })
   })
+  C.entro(0.6, 0, 8.5, 0, () => porticoMidls(C, M))
   yield
   terrazza(C, M, { x0: -6.4, x1: 7.4, z0: 8.5, z1: 13.6, y: 0.8, m: M.vecchioP, muro: M.pietra, recinto: null, varchi: [[2, 5]] })
   yield
@@ -212,15 +326,54 @@ function* midls(M) {
 // ───────── Wasserfaller Alm: sotto scandole scure, sopra legno chiaro; balcone intagliato, la testata tutta vetro coi puntoni, il pub rotondo a festoni
 function* wasserfaller(M) {
   const C = new Cantiere(), fin = (o) => ({ y: 0.9, w: 1.0, h: 1.15, cornice: M.miele, telaio: M.telaioLegno, ...o })
+  // Tre campate sulla stessa sala. I due montanti che portano le terzere restano fuori dai vani.
+  const vetrata = [[-2.65, 1.7], [0, 3.2], [2.65, 1.7]].map(([x, w]) => ({
+    x, w, y: 2.98, h: 1.68, tipo: 'vetrata', croce: [x ? 2 : 4, 1], cornice: M.miele, bordo: 0.08,
+    telaio: M.telaioScuro, sala: [2, (x - w / 2 + 3.5) / 7, (x + w / 2 + 3.5) / 7, false],
+  }))
   yield
   corpo(C, M, {
     x: -3, z: -1.2, giro: -0.06, w: 14.8, d: 18.6, h: 3.9, pend: 0.36, fasce: [{ a: 2.65, m: M.scandoleScure }, { m: M.larice, sp: 0.09 }],
-    ap: { f: [porta(0, { doppia: true, w: 1.8, m: M.vecchio, cornice: M.miele }), ...[-5.6, -3.4, 3.4, 5.6].map((x) => fin({ x })), { x: -4.2, y: 3.45, w: 1.8, h: 1.4, tipo: 'vetrata', croce: [2, 1], cornice: M.miele }, { x: 0, y: 3.2, w: 3.2, h: 2.55, tipo: 'vetrata', croce: [4, 2], cornice: M.miele }, { x: 4.2, y: 3.45, w: 1.8, h: 1.4, tipo: 'vetrata', croce: [2, 1], cornice: M.miele }], s: [...fila(5, 3.3, fin({})), ...fila(4, 3.8, fin({ y: 2.95, h: 0.8 }))], d: [...fila(2, 2.6, fin({}), -5.6), porta(6.4, { m: M.vecchio })], r: [{ x: 0, y: 0.35, w: 11.5, h: 2.1, tipo: 'vetrata', croce: [8, 1], cornice: M.vecchio }, { x: 0, y: 2.85, w: 8, h: 1.6, tipo: 'vetrata', croce: [6, 1], cornice: M.vecchio }, { x: 0, y: 4.6, w: 3.2, h: 1.1, tipo: 'vetrata', croce: [2, 1], cornice: M.vecchio }] },
+    ap: { f: [porta(0, { doppia: true, w: 1.8, m: M.vecchio, cornice: M.miele }), ...[-5.6, -3.4, 3.4, 5.6].map((x) => fin({ x })), ...vetrata], s: [...fila(5, 3.3, fin({})), ...fila(4, 3.8, fin({ y: 2.95, h: 0.8 }))], d: [...fila(2, 2.6, fin({}), -5.6), porta(6.4, { m: M.vecchio })], r: [{ x: 0, y: 0.35, w: 11.5, h: 2.1, tipo: 'vetrata', croce: [8, 1], cornice: M.vecchio }, { x: 0, y: 2.85, w: 8, h: 1.6, tipo: 'vetrata', croce: [6, 1], cornice: M.vecchio }, { x: 0, y: 4.6, w: 3.2, h: 1.1, tipo: 'vetrata', croce: [2, 1], cornice: M.vecchio }] },
     copri: { manto: M.scandoleGrigie, sporto: 1.6, sf: 2.3, sfr: 1.9, sp: 0.6, legno: M.vecchio, seme: 9 },
     extra: () => { C.entro(0, 0, -9.3, PI, () => { for (const l of [-1, 1]) { C.tondo([l * 6, 0.5, 1.2], [l * 0.4, 5.9, 1.2], 0.13, M.vecchio, 8); C.tondo([l * 6.2, 0.4, 1.2], [l * 6.2, 4.4, 1.2], 0.15, M.vecchio, 8); C.tondo([l * 1.2, 0.5, 1.2], [l * 5.2, 3.9, 1.2], 0.1, M.vecchio, 8) } C.tondo([-6.6, 3.1, 1.2], [6.6, 3.1, 1.2], 0.13, M.vecchio, 8) }) },
   })
   yield
-  C.entro(-3, 0, -1.2, -0.06, () => C.entro(0, 0, 9.3, 0, () => { balcone(C, M, { y: 3.35, w: 12.6, p: 1.35, m: M.larice, legno: M.vecchio, fiori: 0.8 }); tettoia(C, M, { x: 0, w: 3.4, p: 2.0, y: 2.95, pend: 0.2, pali: 2, legno: M.vecchio, manto: M.scandole, neve: 0.3 }); C.scatola(3.9, 0.62, 0.06, M.miele, 0, 3.86, 1.46); C.scritta('Wasserfaller Alm', 3.8, 0, 3.86, 1.5, { serif: true, stile: 'incisa', colore: '#3a1a08', alto: 0.16 }); lanterna(C, M, -1.4, 2.0, 0.05); lanterna(C, M, 1.4, 2.0, 0.05); menuMuro(C, M, 2.1, 1.25, 0.05, 'menu2', 0.55); alberello(C, M, -1.75, 0.55, 0.57, 1.5); alberello(C, M, 1.75, 1.4, 0.57, 1.5); festone(C, M, [-1.6, 2.35, 1.95], [1.6, 2.35, 1.95]) }))
+  C.entro(-3, 0, -1.2, -0.06, () => C.entro(0, 0, 9.3, 0, () => {
+    // Il balcone occupa solo la parte centrale, fra le due croci di larice.
+    balcone(C, M, { y: 3.35, w: 7.6, p: 1.35, m: M.rovere, legno: M.vecchio, taglio: 'rombi', fiori: 0.35 })
+    const legno = { ...M.miele, neve: 0 }, trave = (a, b, w, p, m = legno) => C.smussa(a, b, w, p, m, 0.012, [0, 0, 1])
+    const interno = 3.7, esterno = 7.3, base = 3.32, alto = 5.44, basso = alto - 0.36 * (esterno - interno)
+    trave([-interno, alto, 0.31], [interno, alto, 0.31], 0.22, 0.25)
+    trave([0, alto + 0.1, 0.31], [0, 6.9, 0.31], 0.21, 0.22)
+    for (const l of [-1, 1]) {
+      const a = l * interno, b = l * esterno
+      // Lastre fisse sagomate sotto le falde. La casella della sala è la stessa di apertura() in edile.js.
+      const punti = [[a, base], [b, base], [b, basso], [a, alto]]
+      if (l < 0) punti.reverse()
+      C.quad(M.vetro, ...punti.map(([x, y]) => [x, y, 0.145]), punti.map(([x, y]) =>
+        [0.004 + 0.492 * (x - Math.min(a, b)) / (esterno - interno), 0.377 + 0.121 * (y - base) / (alto - base)]))
+      trave([a, base, 0.31], [b, base, 0.31], 0.2, 0.25, M.vecchio)
+      trave([a, alto, 0.31], [b, basso, 0.31], 0.22, 0.25)
+      for (const [x, y] of [[a, alto], [b, basso]]) trave([x, base - 0.1, 0.31], [x, y + 0.12, 0.31], 0.22, 0.28)
+      // Le diagonali sono accoppiate sullo spessore. Il perno cade all'incrocio effettivo del trapezio.
+      const y0 = base + 0.06, y1 = alto - 0.06, y2 = basso - 0.06
+      trave([a, y0, 0.255], [b, y2, 0.255], 0.18, 0.11)
+      trave([a, y1, 0.365], [b, y0, 0.365], 0.18, 0.11)
+      C.in(1, () => {
+        const t = (y1 - y0) / (y1 + y2 - 2 * y0), x = a + t * (b - a), y = y0 + t * (y2 - y0)
+        C.tondo([x, y, 0.418], [x, y, 0.43], 0.045, M.ferroA, 10)
+        C.tondo([x, y, 0.43], [x, y, 0.45], 0.026, M.zinco, 6)
+        // I due faretti scuri sopra la vetrata, rivolti verso il balcone.
+        C.scatola(0.14, 0.06, 0.15, M.ferroA, l * 1.86, alto, 0.49)
+        C.scatola(0.57, 0.1, 0.16, M.ferroA, l * 1.86, alto, 0.61)
+        C.scatola(0.49, 0.015, 0.11, M.luce, l * 1.86, alto - 0.054, 0.61)
+      })
+    }
+    tettoia(C, M, { x: 0, w: 3.4, p: 2.0, y: 2.95, pend: 0.2, pali: 2, legno: M.vecchio, manto: M.scandole, neve: 0.3 })
+    tavolaWasser(C, M)
+    lanterna(C, M, -1.4, 2.0, 0.05); lanterna(C, M, 1.4, 2.0, 0.05); menuMuro(C, M, 2.1, 1.25, 0.05, 'menu2', 0.55); alberello(C, M, -1.75, 0.55, 0.57, 1.5); alberello(C, M, 1.75, 1.4, 0.57, 1.5); festone(C, M, [-1.6, 2.35, 1.95], [1.6, 2.35, 1.95])
+  }))
   yield
   // l'ala verso valle
   traverso(C, M, { x: 7.6, z: -2, giro: -0.06, w: 8.2, d: 12.4, h: 3.0, pend: 0.36, fasce: [{ a: 2.0, m: M.scandoleScure }, { m: M.larice, sp: 0.08 }], ap: { f: [fin({ x: -1.4 }), fin({ x: 1.8 })], d: [...fila(3, 3.2, fin({})), fin({ x: 0, y: 3.4, w: 1.6, h: 1.1 })], r: fila(2, 3, fin({})) }, muto: 's', copri: { manto: M.scandoleGrigie, sporto: 1.3, sf: 1.5, sfr: 0, sp: 0.55, legno: M.vecchio, seme: 4 } })
@@ -277,7 +430,9 @@ function* edelweiss(M) {
     for (const x of [-8.6, 0.4, 9]) ombrellone(C, M, x, 1.9, { y: H + 1.05, m: M.telaCrema })
     // l'ingresso: portale scuro fra due muri di massi, la trave col nome
     corpo(C, M, { x: -16.6, z: 0.6, w: 7.4, d: 7, h: 3.9, pend: 0, copri: null, base: M.cemento, fasce: [{ m: M.antracite }], ap: { f: [{ x: 0, y: 0, w: 3.6, h: 2.75, tipo: 'vetrata', croce: [3, 1], telaio: M.telaioScuro, p: 0.9, luce: true }] } })
-    C.entro(-16.6, 0, 4.1, 0, () => { C.asta([-3.4, 4.05, 0.2], [3.4, 4.05, 0.2], 0.5, 0.62, M.vecchio); C.scritta('EDELWEISSHÜTTE', 5.4, 0, 4.05, 0.47, { colore: '#f3ede0', alto: 0.1 }); for (const l of [-2.6, 2.6]) C.scatola(0.5, 3.2, 0.5, M.antracite, l, 2.1, 0.25) })
+    C.entro(-16.6, 0, 4.1, 0, () => { C.asta([-3.4, 4.05, 0.2], [3.4, 4.05, 0.2], 0.5, 0.62, M.vecchio); insegnaEdelweiss(C, M); for (const l of [-2.6, 2.6]) C.scatola(0.5, 3.2, 0.5, M.antracite, l, 2.1, 0.25) })
+    C.entro(-16.6, 0, 4.1, 0, () => portaleBelvedere(C, M))
+    bordoBelvedere(C, M)
     camino(C, M, -11.4, -1.6, 4, 6.4, { lato: 1.2, m: M.antracite })
     const massi = (x0, x1, z, h, seme) => { for (let x = x0, k = 0; x < x1; k++) for (let y = -0.6, j = 0; y < h; j++) { const s = 0.62 + 0.5 * caso(k * 7 + j * 3 + seme); if (j === 0) x += s * 0.8; const g = new THREE.IcosahedronGeometry(s, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const f = 0.84 + 0.3 * caso(Math.round(p.getX(i) * 9) + Math.round(p.getY(i) * 7) * 3 + Math.round(p.getZ(i) * 5) * 5 + k); p.setXYZ(i, p.getX(i) * f * 1.15, p.getY(i) * f * 0.8, p.getZ(i) * f * 0.8) } g.computeVertexNormals(); C.metti(g, M.T('pietra', [0xb8b2a8, 0x9b9790, 0xc6bfb2][(k + j) % 3]), x + (j % 2) * 0.4, y + s * 0.6, z - y * 0.22, 0, caso(k + j) * 0.6); y += s * 1.12 } }
     massi(-26, -20.6, 4.2, 3.8, 1); C.impronta(-23.4, 1.6, 5.6, 5)
@@ -293,13 +448,13 @@ function* panorama(M) {
   const C = new Cantiere(), lam = M.T('metallo', 0xb4bfc6, { neve: 0.5 }), a = M.T('legno', 0xe6bc72, { vert: true }), ao = M.T('legno', 0xe0b46c), fin = (o) => ({ y: 0.95, w: 0.95, h: 1.05, telaio: M.bianco, cornice: ao, ante: M.verdone, croce: [2, 2], ...o })
   yield
   C.entro(0.4, 0, -1.6, -0.33, () => {
-    corpo(C, M, { x: 1.3, w: 5.9, d: 9.6, h: 2.6, pend: 0, copri: null, zoccolo: 0.15, fasce: [{ m: a }], ap: { f: [fin({ x: -1.5 }), fin({ x: 1.6, w: 1.5, croce: [3, 2], anta: 0.5 })], s: [porta(1.8, { m: ao }), fin({ x: -1.4 })], d: fila(2, 3.6, fin({})), r: [fin({ x: 0 })] } })
+    corpo(C, M, { x: 1.3, w: 5.9, d: 9.6, h: 2.6, pend: 0, copri: null, zoccolo: 0.15, fasce: [{ m: a }], ap: { f: finestrePanorama(fin), s: [porta(1.8, { m: ao }), fin({ x: -1.4 })], d: fila(2, 3.6, fin({})), r: [fin({ x: 0 })] } })
     for (const f of [0, PI]) C.entro(0, 0, 0, f, () => C.entro(0, 0, 4.8, 0, () => faccia(C, M, { w: 8.6, y0: 3.1, cima: [[-4.3, 3.17], [0, 4.55], [4.3, 3.17]], fasce: [{ m: a, sp: 0.05 }] })))
     tetto(C, M, { w: 8.6, d: 9.6, y: 3.17, pend: 0.32, sporto: 0.7, sf: 1.5, sfr: 0.7, manto: lam, legno: ao, sp: 0.26, neve: 0.45, seme: 3, saette: false })
     for (const l of [-1, 1]) for (let z = -5.3; z < 6.25; z += 0.55) C.asta([l * 0.04, 4.71, z], [l * 4.98, 3.13, z], 0.05, 0.05, lam) // le coste della lamiera
-    C.entro(0, 0, 4.8, 0, () => { for (const x of [-4.1, 0, 4.1]) for (const [k, l] of x ? [[0, 1.25], [0.28, 0.85], [0.56, 0.45]] : [[0, 1.25]]) C.asta([x, (x ? 3.0 : 4.3) - k - (x ? 0.35 : 0.1), 0], [x, (x ? 3.0 : 4.3) - k * 0.2 - 0.06, l], 0.12, 0.13, ao); C.scatola(3.2, 0.62, 0.06, M.bianco, 0.6, 3.52, 0.12); C.scritta('PANORAMA-HÜTTE', 3.0, 0.6, 3.62, 0.17, { colore: '#1f4a34', alto: 0.12 }); C.scritta('CHIOSCO PANORAMA', 2.2, 0.6, 3.34, 0.17, { colore: '#1f4a34', alto: 0.1 }) })
+    C.entro(0, 0, 4.8, 0, () => frontePanorama(C, M, ao))
     // il portico: pali, tavole con la carta e il listino
-    for (const z of [-4.7, -1.6, 1.6, 4.7]) C.scatola(0.16, 3, 0.16, ao, -4.2, 1.6, z); C.asta([-4.2, 3.05, -4.8], [-4.2, 3.05, 4.8], 0.16, 0.18, ao); C.scatola(2.8, 0.2, 9.6, M.vecchioP, -3, 0.45, 0); C.entro(0, 0, 4.8, 0, () => { menuMuro(C, M, 1.2, 1.15, 0.02, 'menu', 0.56); lanterna(C, M, 1.2, 2.3, 0.02); panca(C, M, -3, 0.4, 1.8, 0.12, 0, M.mieleP) }); slitta(C, M, 3.7, 5.2, 0.05, 0, true); lavagna(C, M, 3.6, 6.4, 0.05, 0.4); C.impronta(-3, 0, 2.6, 9.6)
+    for (const z of [-4.7, -1.6, 1.6, 4.7]) C.scatola(0.16, 3, 0.16, ao, -4.2, 1.6, z); C.asta([-4.2, 3.05, -4.8], [-4.2, 3.05, 4.8], 0.16, 0.18, ao); C.scatola(2.8, 0.2, 9.6, M.vecchioP, -3, 0.45, 0); C.entro(0, 0, 4.8, 0, () => panca(C, M, -3, 0.4, 1.8, 0.12, 0, M.mieleP)); slitta(C, M, 3.7, 5.2, 0.05, 0, true); lavagna(C, M, 3.6, 6.4, 0.05, 0.4); C.impronta(-3, 0, 2.6, 9.6)
     C.entro(-1.68, 0, -3.25, -PI / 2, () => { bacheca(C, M, ao) })
     C.tondo([4.9, 0.3, -3], [4.9, 1.9, -3], 0.62, M.azzurro, 16); C.metti(new THREE.SphereGeometry(0.62, 14, 6, 0, 7, 0, 1.5).scale(1, 0.4, 1), M.neve, 4.9, 1.88, -3)
     tavoli(C, M, [[-1.8, 7.4], [1.6, 7.4], [4.6, 7.2, 0.1]], { tipo: 'birra', y: 0.12, gente: 0.45, seme: 9 })
@@ -308,7 +463,7 @@ function* panorama(M) {
   })
   yield
   // il cartello marrone del passo su due pali a strisce
-  C.entro(-7.6, 0, 6.2, 0.4, () => { for (const l of [-1, 1]) for (let k = 0; k < 6; k++) C.tondo([l, k * 0.5 - 0.2, 0], [l, k * 0.5 + 0.3, 0], 0.05, k % 2 ? M.bianco : M.rosso, 7); C.scatola(2.5, 1.0, 0.05, M.T('tinta', 0x6b3d1c), 0, 2.4, 0.07); C.scritta('Jaufenpass', 2.2, 0, 2.62, 0.11, { colore: '#ffffff' }); C.scritta('Passo Giovo', 2.2, 0, 2.18, 0.11, { colore: '#ffffff' }); cuscino(C, M, 2.5, 0.1, 0.14, 0, 2.9, 0.07) })
+  C.entro(-7.6, 0, 6.2, 0.4, () => segnaleGiovo(C, M))
   yield
   sciPiantati(C, M, 6, 7.6, 6, 0.4, 4, 0.1); inPiedi(C, [[4.4, 9, 2.4, 0.1], [-3.4, 9.2, 1.4, 0.1]], 8); bandiera(C, M, 8.4, 3.4, 6.5)
   return C.chiudi()
@@ -354,39 +509,96 @@ function* jaufenalm(M) {
   return C.chiudi()
 }
 
-// ───────── Enzianhütte: casa bianca alta, triangolo di assi scure sul frontone, imposte scure e il balcone lungo
+// ───────── Enzianhütte: falda verso la strada e genziana fra le finestre, balconi verso valle.
 function* enzian(M) {
   const C = new Cantiere(), fin = (o) => ({ y: 0.95, w: 1.0, h: 1.2, telaio: M.telaioLegno, cornice: M.T('legno', 0xc87a34), ante: M.scuro, ...o })
+  // Il colmo segue la strada. Rotazione della sola fabbrica, mantenendo
+  // l'impronta, la soglia e la quota della sommità usate nel gioco.
+  const pend = 0.46 * 11.8 / 12.8
+  const strada = o => fin({ ante: null, cornice: M.perla, telaio: M.ambra, ...o })
+  const calce = [{ m: M.intonaco }]
   yield
-  corpo(C, M, {
-    x: -2, z: -5, w: 11.8, d: 12.8, h: 5.6, pend: 0.46, base: M.pietra, zoccolo: 0.4, fasce: [{ a: 5.75, m: M.intonaco }, { m: M.scuroV, sp: 0.2 }],
-    ap: { f: [porta(0.2, { m: M.vecchio, cornice: M.scuro, w: 1.2 }), fin({ x: -3.9 }), fin({ x: -1.9 }), fin({ x: 2.6 }), fin({ x: 4.5 }), ...[-3.9, -1.3, 1.3, 3.9].map((x) => fin({ x, y: 3.75, fiori: 1 })), { x: -0.1, y: 6.1, w: 1.0, h: 1.9, cornice: M.miele, telaio: M.telaioLegno, davanzale: false }, fin({ x: 2, y: 6.35, w: 0.8, h: 0.95, ante: null }), fin({ x: -2.2, y: 6.35, w: 0.8, h: 0.95, ante: null })], d: [...fila(5, 2.3, fin({ ante: null, w: 0.85 })), ...fila(6, 2.0, fin({ y: 3.75, w: 0.85, anta: 0.42, fiori: 1 }))], s: [...fila(4, 2.9, fin({})), ...fila(4, 2.9, fin({ y: 3.75 }))], r: [...fila(3, 3, fin({})), ...fila(3, 3, fin({ y: 3.75 })), fin({ x: 0, y: 6.4 })] },
-    copri: { manto: M.scandoleArdesia, sporto: 1.15, sf: 1.5, sfr: 0.9, sp: 0.46, legno: M.scuro, seme: 7, neve: 0.95 },
+  C.impronta(-2, -5, 11.8, 12.8)
+  traverso(C, M, {
+    x: -2, z: -5, w: 11.8, d: 12.8, quota: null, h: 5.6, pend, base: M.pietra, zoccolo: 0.4,
+    fasce: { f: calce, d: calce, r: calce, s: [{ a: 5.75, m: M.intonaco }, { m: M.scuroV, sp: 0.2 }] },
+    ap: {
+      f: [porta(0.2, { m: M.vecchio, cornice: M.scuro, w: 1.2 }), ...[-3.9, -1.9, 2.6, 4.5].map(x => strada({ x })),
+        ...[-4.92, -3.28, -1.64, 0, 1.64, 4.92].map(x => strada({ x, y: 3.75, w: 0.78, h: 1.07, fiori: 1, ante: Math.abs(x) > 3 ? M.scuro : null, anta: 0.34 }))],
+      d: [...fila(5, 2.3, fin({ ante: null, w: 0.85 })), ...fila(6, 2.0, fin({ y: 3.75, w: 0.85, anta: 0.42, fiori: 1 })), fin({ x: 0, y: 6.4, ante: null })],
+      s: [...fila(4, 2.9, fin({})), ...fila(4, 2.9, fin({ y: 3.75 })),
+        { x: -0.1, y: 6.1, w: 1.0, h: 1.9, cornice: M.miele, telaio: M.telaioLegno, davanzale: false },
+        ...[-2.2, 2].map(x => fin({ x, y: 6.35, w: 0.8, h: 0.95, ante: null }))],
+      r: [...fila(3, 3, fin({})), ...fila(3, 3, fin({ y: 3.75 }))],
+    },
+    copri: { manto: M.scandoleArdesia, sporto: 1.15, sf: 0.9, sfr: 1.5, sp: 0.46, legno: M.scuro, seme: 7, neve: 0.95 },
   })
   yield
-  C.entro(-2, 0, 1.4, 0, () => { balcone(C, M, { y: 6.25, x: 0, w: 4.2, p: 1.1, m: M.vecchio, legno: M.scuro, fiori: 0.6, taglio: 'rombi' }); tettoia(C, M, { x: 0.2, w: 2.6, p: 1.35, y: 3.02, pend: 0.24, saette: true, legno: M.scuro, manto: M.scandoleArdesia, neve: 0.26 }); C.scritta('Enzianhütte', 3.7, -0.1, 3.98, 0.03, { colore: '#23456e', serif: true, stile: 'gotica', alto: 0.16 }); lanterna(C, M, -0.75, 2.05, 0.02); menuMuro(C, M, 1.26, 1.35, 0.02, 'menu', 0.46); for (const x of [-1.1, 1.85]) { C.scatola(0.62, 0.42, 0.42, M.vecchio, x, 0.78, 0.5); rami(C, M, x - 0.36, x + 0.36, 1.05, 0.5) } slitta(C, M, 3.6, 0.1, 0.57, 0, true) })
+  C.entro(-2, 0, 1.4, 0, () => {
+    tettoia(C, M, { x: 0.2, w: 2.6, p: 1.35, y: 3.02, pend: 0.24, saette: true, legno: M.scuro, manto: M.scandoleArdesia, neve: 0.26 })
+    genziana(C, M, 3.28, 4.87)
+    C.scritta('ENZIANHÜTTE', 4.18, 3.28, 3.44, 0.026, { colore: '#211e1d', alto: 0.24, sotto: '2.000 M' })
+    lanterna(C, M, -0.75, 2.05, 0.02)
+    menuMuro(C, M, 1.26, 1.35, 0.02, 'menu', 0.46)
+    for (const x of [-1.1, 1.85]) {
+      C.scatola(0.62, 0.42, 0.42, M.vecchio, x, 0.78, 0.5)
+      rami(C, M, x - 0.36, x + 0.36, 1.05, 0.5)
+    }
+    slitta(C, M, 3.6, 0.1, 0.57, 0, true)
+  })
   yield
-  C.entro(-7.9, 0, -5, -PI / 2, () => balcone(C, M, { y: 3.3, w: 11.8, p: 1.25, m: M.vecchio, legno: M.scuro, fiori: 0.5, taglio: 'rombi' }))
+  C.entro(-7.9, 0, -5, -PI / 2, () => {
+    balcone(C, M, { y: 6.25, x: 0, w: 4.2, p: 1.1, m: M.vecchio, legno: M.scuro, fiori: 0.6, taglio: 'rombi' })
+    balcone(C, M, { y: 3.3, w: 11.8, p: 1.25, m: M.vecchio, legno: M.scuro, fiori: 0.5, taglio: 'rombi' })
+  })
   yield
-  // i pannelli solari sulla falda
-  for (let i = 0; i < 4; i++) { const u = 2.3, z = -8.6 + i * 1.25, q = (x) => 6.17 + 0.46 * (5.9 - x) + 0.2 + 0.5; C.quad(M.T('metallo', 0x1c2a44, { neve: 0.15 }), [u + 1.75, q(u + 1.75), z + 1.15], [u + 1.75, q(u + 1.75), z], [u, q(u), z], [u, q(u), z + 1.15]) }
+  // I pannelli ruotano con la falda. Non cambiano le posizioni dei camini.
+  C.entro(-2, 0, -5, PI / 2, () => {
+    const u = 2.95, q = x => 6.17 + pend * (6.4 - x) + 0.7
+    for (let i = 0; i < 4; i++) {
+      const z = -4.93 + i * 1.25
+      C.quad(M.T('metallo', 0x1c2a44, { neve: 0.15 }), [u + 1.75, q(u + 1.75), z + 1.15], [u + 1.75, q(u + 1.75), z], [u, q(u), z], [u, q(u), z + 1.15])
+    }
+  })
   yield
   camino(C, M, -4.4, -3, 7.2, 9.7, { lato: 0.75 }); camino(C, M, 0.2, -8, 7.8, 10, { tipo: 'canna' })
   yield
   // la terrazza di ghiaia coi pilastrini di pietra
   terrazza(C, M, { x0: -10, x1: 9.4, z0: 1.4, z1: 10.4, piano: 'lastre', recinto: { tipo: 'stanghe', m: M.vecchio, legno: M.vecchio }, varchi: [[-1.4, 1.4]], giu: 4 })
+  C.muri.at(-1).pend = 1.3 // la neve riportata contro la terrazza segue il ciglio
+  yield
+  // Due gradoni interrati ai lati del sentiero. Le quote delle lastre seguono
+  // la sezione della costa a 13,35 e 15,40 m, più ripida verso il tornante.
+  for (const [z, quote] of [[13.35, [-1.03, -0.89, -0.75, -0.82, -1.02, -1.25]], [15.4, [-2.74, -2.6, -2.46, -2.69, -2.97, -3.32]]]) {
+    for (const [i, x] of [-8.4, -6.1, -3.8, 3.8, 6.1, 8.4].entries()) {
+      const y = quote[i], a = x - 1.15, b = x + 1.15, f = z + 0.41, r = z - 0.41
+      C.quad(M.pietraGrigia, [a, y - 1.35, f], [b, y - 1.35, f], [b, y, f], [a, y, f])
+      // Solo i risvolti restano scoperti. A monte il muro è entro terra.
+      for (const [u, da, fino, vicino] of [[b, f, r, i === 2 ? null : quote[i + 1]], [a, r, f, i === 3 ? null : quote[i - 1]]]) {
+        const base = vicino ?? y - 1.35
+        if (base < y) C.quad(M.pietraGrigia, [u, base, da], [u, base, fino], [u, y, fino], [u, y, da], null, undefined, { liscio: true })
+      }
+      C.scatola(2.29, 0.09, 0.9, M.lastre, x, y + 0.045, z)
+      C.in(1, () => cuscino(C, M, 2.26, 0.11 + 0.045 * caso(x + z), 0.88, x, y + 0.08, z))
+    }
+    yield
+  }
+  for (const [x, y, z, s] of [[-9.9, -1.27, 13.35, 0.94], [-10.5, -1.96, 14.1, 0.55], [-9.7, -3, 15.4, 0.74], [9.85, -1.68, 13.35, 0.76], [9.9, -3.91, 15.4, 1.04]]) {
+    const masso = new THREE.DodecahedronGeometry(s).scale(1.07, 0.64, 0.87)
+    C.metti(masso, M.pietraScura, x, y, z, 0.32, x * z, 0.17 * Math.sin(z))
+  }
   yield
   for (const x of [-10, -5.8, -1.7, 1.7, 5.6, 9.4]) { C.scatola(0.55, 1.35, 0.55, M.pietra, x, 1.2, 10.4); cuscino(C, M, 0.6, 0.16, 0.6, x, 1.88, 10.4) }
   yield
   tavoli(C, M, [[-7.6, 4.4], [-4.4, 4.4], [4, 4.4], [7.2, 4.4], [-7.4, 7.6], [-4.2, 7.6], [4.2, 7.8], [7.4, 7.8]], { gente: 0.33, seme: 2, m: M.vecchioP }); for (const [x, z] of [[-6, 6], [5.6, 6.2]]) ombrellone(C, M, x, z)
   yield
   panca(C, M, -4.9, 1.75, 2.8, 0.57, 0, M.vecchioP); fungo(C, M, -1.9, 6); botte(C, M, 8.6, 2.4); C.sentiero([[0, 11.6], [0.6, 15], [-1, 18]], 2.2); steccato(C, M, [[-10.6, 10.8], [-14, 8], [-14.6, 0]], 0.05); sciPiantati(C, M, 3, 11.4, 9, 0.4, 3, 0.1); inPiedi(C, [[0.4, 12, 2.8, 0.1], [-1.6, 12.2, 1, 0.1]], 2); lavagna(C, M, 2.4, 2.6); bandiera(C, M, 8.8, 0.4, 8.5)
-  return C.chiudi()
+  return C.chiudi({ suolo: -5 }) // il gradone basso riceve luce anche sotto la quota del piazzale
 }
 
 // ───────── Bergrestaurant Rinneralm, oggi il ristorante nuovo: volume rosso piegato su vetrate, fascia bianca, portale d'acciaio nero
 function* rinneralm(M) {
-  const C = new Cantiere(), W = 18.6, R = M.T('metallo', 0x8a2623, { neve: 0.55 }), Rv = M.T('tinta', 0x8e2724), fronte = [[-W, 7.0], [4, 10.6], [W, 7.7]], pancia = [[-W, 5.7], [2.5, 7.3], [9, 4.9], [13.5, 6.7], [W, 6.2]]
+  const C = new Cantiere(), W = 18.6, R = M.T('metallo', 0x8a2623, { neve: 0.55 }), Rv = M.T('tinta', 0x8e2724)
   yield
   C.entro(0, 0, -5.5, 0, () => {
     C.impronta(0, -1.5, 2 * W, 19)
@@ -396,20 +608,16 @@ function* rinneralm(M) {
     faccia(C, M, { w: 2 * W - 2, y0: 0.2, cima: [[-W + 1, 3.9], [W - 1, 3.9]], fasce: [{ m: M.intonaco }], ap: basse })
     C.in(1, () => { zoccolatura(C, M.antracite, 2 * W - 2, 0.575, 0.69, basse.filter((q) => q.y < 0.6), { passo: 1.4 }); giunti(C, M.intonaco, 2 * W - 2, 0.7, 3.7, basse, { passo: 2.55, fori: true }) })
     C.quad(M.lastre, [-W, 0.575, 8.3], [W, 0.575, 8.3], [W, 0.575, -0.05], [-W, 0.575, -0.05]) // il lastricato al riparo della balconata
-    C.scritta('Entrance', 1.9, -1.4, 3.55, 0.03, { colore: '#3a3d40', alto: 0.16 }); for (const x of [-4.3, 1.5]) alberello(C, M, x, 0.55, 0.57, 1.7, M.antracite)
+    for (const x of [-4.3, 1.5]) alberello(C, M, x, 0.55, 0.57, 1.7, M.antracite)
     // la balconata bianca
     C.scatola(2 * W + 1, 0.34, 11.2, M.cemento, 0, 3.98, 2.6); C.quad(M.vecchio, [-W - 0.45, 3.75, -2.9], [W + 0.45, 3.75, -2.9], [W + 0.45, 3.75, 7.98], [-W - 0.45, 3.75, 7.98])
     { const fuga = M.T('tinta', 0x2a2b2e, { neve: 0 }), chiaro = M.T('intonaco', 0xe9e6df, { neve: 0 }), n = 16, l = (2 * W + 1) / n; C.scatola(2 * W + 1, 1.02, 0.16, fuga, 0, 4.5, 8.1)
       for (let k = 0; k < n; k++) { const x = -W - 0.5 + (k + 0.5) * l; C.scatola(l - 0.03, 0.86, 0.05, { ...chiaro, c: chiaro.c.clone().multiplyScalar(0.93 + 0.09 * caso(k * 3.1)) }, x, 4.6, 8.2); C.in(1, () => { for (const a of [-1, 1]) for (const b of [4.27, 4.93]) C.tondo([x + a * (l / 2 - 0.13), b, 8.22], [x + a * (l / 2 - 0.13), b, 8.234], 0.014, M.zinco, 6) }) } // lastre distanziate, coi loro bulloni
       C.asta([-W - 0.5, 5.07, 8.12], [W + 0.5, 5.07, 8.12], 0.3, 0.05, M.zinco); C.asta([-W - 0.5, 4.02, 8.2], [W + 0.5, 4.02, 8.2], 0.09, 0.22, M.antracite); C.asta([-W - 0.5, 3.86, 8.16], [W + 0.5, 3.86, 8.16], 0.05, 0.12, M.vecchio)
-      for (let k = 0; k <= 12; k++) { const x = -W + k * (2 * W) / 12; C.asta([x, 3.67, -0.1], [x, 3.67, 7.9], 0.1, 0.16, M.vecchio) } } // le travi che reggono la balconata for (const l of [-1, 1]) C.scatola(0.24, 1.15, 8, M.intonaco, l * (W + 0.4), 4.55, 4.1); cuscino(C, M, 2 * W + 1, 0.1, 0.26, 0, 5.12, 8.1)
+      for (let k = 0; k <= 12; k++) { const x = -W + k * (2 * W) / 12; C.asta([x, 3.67, -0.1], [x, 3.67, 7.9], 0.1, 0.16, M.vecchio) } } // le travi che reggono la balconata
+    for (const l of [-1, 1]) C.scatola(0.24, 1.15, 8, M.intonaco, l * (W + 0.4), 4.55, 4.1); cuscino(C, M, 2 * W + 1, 0.1, 0.26, 0, 5.12, 8.1)
     for (let x = -15.6; x <= 16; x += 6.24) { C.tondo([x, 0.1, 7.2], [x, 3.85, 7.2], 0.16, M.ferro, 14); C.in(1, () => { C.scatola(0.52, 0.04, 0.52, M.ferro, x, 0.6, 7.2); C.scatola(0.46, 0.05, 0.46, M.ferro, x, 3.79, 7.2); for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) C.tondo([x + i * 0.2, 0.62, 7.2 + j * 0.2], [x + i * 0.2, 0.655, 7.2 + j * 0.2], 0.026, M.zinco, 6); for (const z of [2.2, 5]) { C.tondo([x + 2.2, 3.7, z], [x + 2.2, 3.76, z], 0.13, M.zinco, 12, 0.13, false); C.tondo([x + 2.2, 3.71, z], [x + 2.2, 3.76, z], 0.11, M.luce, 12) } }) }
-    // il piano di sopra, tutto vetro sotto la fascia piegata
-    C.entro(0, 0, 5.2, 0, () => { const n = 22, tagli = [0, 4, 9, 13, 18, 22], sale = [[4, 0, 1, true], [2, 0, 1, false], [5, 0, 1, true], [3, 1, 0, true], [2, 1, 0, false]]; for (let k = 0; k < n; k++) { const s = tagli.findIndex((a, i) => k >= a && k < tagli[i + 1]), [quale, da, a, viva] = sale[s], F = (i) => da + (a - da) * (i - tagli[s]) / (tagli[s + 1] - tagli[s]), sala = [quale, F(k), F(k + 1), viva];  const x0 = -W + 0.6 + k * (2 * W - 1.2) / n, x1 = x0 + (2 * W - 1.2) / n; C.entro((x0 + x1) / 2, 0, 0, 0, () => faccia(C, M, { w: x1 - x0, y0: 4.1, cima: [[-(x1 - x0) / 2, 7.4], [(x1 - x0) / 2, 7.4]], fasce: [{ m: M.telaioScuro }], ap: [{ x: 0, y: 4.2, w: x1 - x0 - 0.1, h: 3.1, tipo: 'vetrata', croce: [1, 1], telaio: M.telaioScuro, p: 0.05, sala }] })) } })
-    const F = (x, q) => { for (let i = 1; i < q.length; i++) if (x <= q[i][0]) return q[i - 1][1] + (q[i][1] - q[i - 1][1]) * (x - q[i - 1][0]) / (q[i][0] - q[i - 1][0]); return q.at(-1)[1] }
-    for (let k = 0; k < 62; k++) { const x0 = -W + k * 0.6, x1 = x0 + 0.6; C.quad(Rv, [x0, F(x0, pancia), Z1], [x1, F(x1, pancia), Z1], [x1, alto(x1), Z1], [x0, alto(x0), Z1]); C.in(1, () => C.asta([x0, F(x0, pancia), Z1 + 0.03], [x0, alto(x0), Z1 + 0.03], 0.035, 0.06, Rv, [0, 0, 1])) }
-    for (let i = 1; i < pancia.length; i++) { const [a, b] = [pancia[i - 1], pancia[i]]; C.quad(M.antracite, [a[0], a[1], 5], [b[0], b[1], 5], [b[0], b[1], Z1], [a[0], a[1], Z1]) } for (let i = 1; i < 3; i++) C.asta([...fronte[i - 1], Z1 + 0.05], [...fronte[i], Z1 + 0.05], 0.12, 0.3, R)
-    C.scritta('SUMMIT', 4.4, 6.2, 8.5, Z1 + 0.1, { colore: '#ffffff', alto: 0.4 })
+    fronteRinneralm(C, M, W, Z1, alto, Rv)
     // fianchi e retro
     for (const l of [-1, 1]) C.entro(l * W, 0, -1.5, l * PI / 2, () => { const a = l > 0 ? 7.7 : 7, ap = [{ x: 0, y: 0.8, w: 7, h: 2.3, tipo: 'vetrata', croce: [5, 1], telaio: M.telaioScuro, sala: [l > 0 ? 5 : 4, 0, 1, true] }, { x: l * -5, y: 4.6, w: 5, h: 1.7, tipo: 'vetrata', croce: [3, 1], telaio: M.telaioScuro, sala: [l > 0 ? 3 : 2, 0, 1, l > 0] }]; C.in(1, () => { zoccolatura(C, M.antracite, 19, 0.1, 0.72, ap, { passo: 1.35 }); giunti(C, M.intonaco, 19, 0.74, 3.98, ap, { passo: 2.4, righe: [2.05], fori: true }) }); faccia(C, M, { w: 19, y0: 0.1, cima: [[-9.5, a], [9.5, a]], fasce: [{ a: 4, m: M.intonaco }, { m: Rv, sp: 0.06 }], ap }) })
     C.entro(0, 0, Z0, PI, () => faccia(C, M, { w: 2 * W, y0: 0.1, cima: [[-W, 7.7], [W, 7]], fasce: [{ a: 4, m: M.intonaco }, { m: Rv, sp: 0.06 }], ap: [...fila(5, 5, { y: 1.2, w: 1.6, h: 1.1, telaio: M.telaioScuro }), { x: 12, y: 0.2, w: 3.4, h: 2.8, tipo: 'garage', m: M.grigio }] }))
@@ -420,7 +628,16 @@ function* rinneralm(M) {
     const tri = (a, b, c, x, z) => { const D3 = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]), u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / D3, v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / D3, w = 1 - u - v; return u > -1e-3 && v > -1e-3 && w > -1e-3 ? u * a[1] + v * b[1] + w * c[1] : null }
     const tettoY = (x, z) => tettoG(Math.max(-W - 0.19, Math.min(W + 0.19, x)), Math.max(Z0 - 0.19, Math.min(Z1 + 0.09, z))), tettoG = (x, z) => tri(A, B, P, x, z) ?? tri(A, P, G, x, z) ?? tri(B, D, E, x, z) ?? tri(B, E, P, x, z) ?? tri(G, P, E, x, z) ?? 7
     coltre(C, M, { a0: -W - 0.1, a1: W + 0.1, b0: Z0 - 0.1, b1: Z1 - 0.35, base: tettoY, sp: 0.36, seme: 2 })
-    for (const [x, z] of [[0.4, -1.4], [6, -0.6]]) { C.scatola(1.5, 1.6, 2.2, Rv, x, tettoY(x, z) + 0.8, z); cuscino(C, M, 1.6, 0.2, 2.3, x, tettoY(x, z) + 1.6, z) }
+    for (const [x, z] of [[0.4, -1.4], [6, -0.6]]) { const y = tettoY(x,z)
+      C.scatola(1.5, 1.52, 2.2, Rv, x, y + 0.45, z)
+      C.scatola(1.58, .08, 2.28, R, x, y + 1.24, z)
+      C.in(1, () => {
+        for (const i of [-1,1]) {
+          C.scatola(.55,.53,.04,M.ferroA,x+i*.336,y+.83,z+1.108)
+          for(let k=0;k<6;k++) C.scatola(.55,.045,.086,Rv,x+i*.336,y+.61+k*.087,z+1.144)
+        }
+      })
+      cuscino(C, M, 1.6, 0.14, 2.3, x, y+1.3, z) }
     tavoli(C, M, [-14, -9.5, -5, 8, 12.5, 16].map((x) => [x, 6.6]), { tipo: 'tondo', y: 4.15, gente: 0.3 })
   })
   yield
@@ -433,7 +650,7 @@ function* rinneralm(M) {
   yield
   for (const [x, z] of [[5.2, 7], [12.4, 7], [8.8, 13.4], [16, 13.4]]) ombrellone(C, M, x, z, { aperto: true, m: M.tela, r: 2, h: 2.8 })
   yield
-  for (const [x, z] of [[-6.2, 7.2], [5.2, 10.2], [12.4, 10.2], [-14.6, 11]]) fungo(C, M, x, z); lavagna(C, M, 2.8, 16.8, 0.57, -0.3); C.sentiero([[-1, 18.4], [-1.6, 22], [1, 26]], 3); rastrelliera(C, M, -12, 19, 6, 2); rastrelliera(C, M, 7, 19, 6, 5); rastrelliera(C, M, 14.5, 19, 5, 9); sciPiantati(C, M, -7, 19.2, 8, 0.4, 5, 0.1); inPiedi(C, [[-1, 19.4, 2.7, 0.1], [1.4, 19, -2.6, 0.1], [0, 11, 0.4, 0.57], [-3, 13, 1.7, 0.57]], 3); bandiera(C, M, 21.4, 17, 8.5); bandiera(C, M, 21.4, 14.4, 8.5, [M.verde, M.bianco, M.rosso].slice(0, 3))
+  for (const [x, z] of [[-6.2, 7.2], [5.2, 10.2], [12.4, 10.2], [-14.6, 11]]) fungo(C, M, x, z); lavagna(C, M, 2.8, 16.8, 0.57, -0.3); C.sentiero([[-1, 18.4], [-1.6, 22], [1, 26]], 3); rastrelliera(C, M, -12, 19, 6, 2); rastrelliera(C, M, 7, 19, 6, 5); rastrelliera(C, M, 14.5, 19, 5, 9); sciPiantati(C, M, -7, 19.2, 8, 0.4, 5, 0.1); inPiedi(C, [[-1, 19.4, 2.7, 0.1], [1.4, 19, -2.6, 0.1], [0, 11, 0.4, 0.57], [-3, 13, 1.7, 0.57]], 3); bandiera(C, M, 21.4, 17, 5.4); bandiera(C, M, 21.4, 14.4, 5.4, [M.verde, M.bianco, M.rosso].slice(0, 3))
   return C.chiudi()
 }
 
@@ -447,7 +664,15 @@ function* fleckner(M) {
     copri: { manto: M.scandoleGrigie, sporto: 1.25, sf: 1.5, sfr: 1.2, sp: 0.44, legno: M.vecchio, seme: 5, travetti: 0.7 },
   })
   yield
-  C.entro(0, 0, 3.7, 0, () => { C.scatola(3.9, 0.78, 0.07, M.chiaro, 0, 5.62, 0.16); C.scritta('Flecknerhütte', 3.8, 0, 5.62, 0.2, { serif: true, stile: 'incisa', colore: '#3a1a08', alto: 0.19, sotto: '2100 m' }); lanterna(C, M, 0.3, 2.05, 0.02); menuMuro(C, M, 0.75, 1.3, 0.02, 'menu2', 0.5); panca(C, M, -3.7, 0.4, 2.4, 0.57, 0, M.vecchioP); alberello(C, M, -1.75, 0.9, 0.57, 1.3); slitta(C, M, 3.3, 0.1, 0.57, 0, true); tettoia(C, M, { x: -0.6, w: 3, p: 1.7, y: 3.2, pend: 0.24, pali: 2, legno: M.vecchio, manto: M.scandoleGrigie, neve: 0.28 }) })
+  // Anche la tavola segue il lieve orientamento della facciata.
+  davanti(C, 0, -5.2, -0.02, 17.8, () => {
+    const colore = '#682819'
+    C.smussa([-1.96, 5.63, 0.158], [1.96, 5.63, 0.158], 0.082, 0.888, M.chiaro, 0.018)
+    C.scritta('Flecknerhütte', 3.8, 0, 5.753, 0.205, { stile: 'gotica', colore, alto: 0.161 })
+    C.scritta('am Jaufenpass', 1.84, 0.809, 5.351, 0.205, { colore, alto: 0.134 })
+    C.scritta('2100 m', 0.824, -1.332, 5.351, 0.205, { colore, alto: 0.25 })
+  })
+  C.entro(0, 0, 3.7, 0, () => { lanterna(C, M, 0.3, 2.05, 0.02); menuMuro(C, M, 0.75, 1.3, 0.02, 'menu2', 0.5); panca(C, M, -3.7, 0.4, 2.4, 0.57, 0, M.vecchioP); alberello(C, M, -1.75, 0.9, 0.57, 1.3); slitta(C, M, 3.3, 0.1, 0.57, 0, true); tettoia(C, M, { x: -0.6, w: 3, p: 1.7, y: 3.2, pend: 0.24, pali: 2, legno: M.vecchio, manto: M.scandoleGrigie, neve: 0.28 }) })
   yield
   // l'aggiunta bassa contro il frontone di dietro e la veranda di assi bianche a valle
   C.entro(0, 0, -14.1, PI, () => corpo(C, M, { x: 0, z: 1.9, w: 9, d: 3.8, h: 2.3, pend: 0, mono: 1.3, fasce: [{ m: M.pietraChiara }], ap: { f: [porta(2, { m: M.vecchio }), fin({ x: -2 })] }, muto: 'r', copri: { manto: M.scandoleGrigie, sporto: 0.5, sf: 0.7, neve: 0.4, legno: M.vecchio } }))
@@ -475,6 +700,16 @@ function* stubn(M) {
   C.impronta(X, -4.6, W, 3, 0, false, 0, 1.05); C.impronta(X, -8.2, W, 4.4, 0, false, F) // la neve si ammucchia a due livelli: sopra la terrazza, sotto la strada; davanti alle arcate è spalata
   corpo(C, M, { x: X, z: R + D / 2, w: W, d: D, h: 3.5, pend: 0.4, giu: 6.4, quota: null, base: chiara, muto: 'r', fasce: [{ a: 2.75, m: M.panna }, { m: ambraV, sp: 0.12 }], ap: { f: [...[3.4, 5.4, 7.6].map((x) => fin({ x })), fin({ x: 2.4, y: 3.7, w: 0.85, h: 1.1 }), fin({ x: 4.6, y: 3.7, w: 0.85, h: 1.1 })], s: fila(4, 2.7, fin({})), d: fila(4, 2.7, fin({})) }, copri: { manto: M.scandoleScure, sporto: 0.9, sf: 0.7, sfr: 1.9, sp: 0.5, legno: M.vecchio, seme: 2 } })
   davanti(C, X, R + D / 2, 0, D, () => balcone(C, M, { x: 3.7, y: 3.45, w: 4.6, p: 0.95, m: M.scuro, legno: M.scuro, fiori: 0.7, taglio: 'barocco' }))
+  davanti(C, X, R + D / 2, 0, D, () => {
+    // Il timpano arretrato porta i correnti fra le finestre e la croce oltre il balcone.
+    C.asta([2.4, 3.25, 0.14], [9.18, 3.25, 0.14], 0.12, 0.17, ambra)
+    C.asta([6.43, 3.25, 0.155], [6.43, 5.18, 0.155], 0.15, 0.12, ambra)
+    for (const l of [-1, 1]) C.lista([7.47 - l * 0.68, 3.29, 0.18 + l * 0.004], [7.47 + l * 0.68, 4.45, 0.18 + l * 0.004], 0.16, 0.085, M.miele)
+    C.in(1, () => {
+      C.tondo([7.47, 3.87, 0.21], [7.47, 3.87, 0.26], 0.053, M.vecchio, 8)
+      for (const x of [4.4, 6.5]) lanterna(C, M, x, 2.17, 0.025)
+    })
+  })
   yield
   // il lato della strada, guardato in Street View: due piani di pietra chiara a mosaico con le arcate alte, l'insegna sul pilastro, il ballatoio lungo tutta la casa, il timpano intagliato con la bandiera
   C.entro(X, 0, R, PI, () => {
@@ -515,9 +750,33 @@ function* stubn(M) {
   yield
   C.entro(-2.6, 0, 1.7, 0, () => {
     C.scritta("Ratschingser Stub'n", 3.2, -2.05, 2.62, 0.02, { colore: rosso, stile: 'gotica', alto: 0.15 }); menuMuro(C, M, -0.75, 1.25, 0.02, 'menu', 0.6); menuMuro(C, M, 1.5, 1.25, 0.02, 'menu2', 0.6); lanterna(C, M, 1.2, 2.25, 0.02); festone(C, M, [-0.5, 2.85, 0.12], [1.3, 2.85, 0.12])
-    // il triangolo di assi ambra in cima, con la tavola bianca, le mensole a croce e la lampada
-    const fronte = [[-4.6, 3.02], [0, 4.95], [4.6, 3.02]]; C.entro(0, 0, 2.55, 0, () => { faccia(C, M, { w: 9.2, y0: 3.0, cima: fronte, fasce: [{ m: ambraV, sp: 0.03 }] }); C.entro(0, 0, 0, PI, () => faccia(C, M, { w: 9.2, y0: 3.0, cima: fronte, fasce: [{ m: M.vecchioV, sp: 0.03 }] })); C.in(1, () => { for (const x of [-3.2, -2.55, 2.55, 3.2]) C.tondo([x, 3.28, 0.03], [x, 3.28, 0.045], 0.09, M.buio, 10) }) })
-    C.scatola(4.6, 0.72, 0.06, M.bianco, 0, 3.62, 2.66); for (const l of [-1, 1]) { C.smussa([-2.36, 3.62 + l * 0.37, 2.69], [2.36, 3.62 + l * 0.37, 2.69], 0.08, 0.075, ambra, 0.012); C.smussa([l * 2.32, 3.3, 2.69], [l * 2.32, 3.94, 2.69], 0.075, 0.08, ambra, 0.012, [1, 0, 0]) } C.scritta("Ratschingser Stub'n", 4.4, 0, 3.62, 2.7, { colore: rosso, stile: 'gotica', alto: 0.155 }); C.asta([-2.3, 3.98, 2.66], [2.3, 3.98, 2.66], 0.1, 0.07, ambra); C.asta([0, 4.3, 2.6], [0, 4.22, 3.05], 0.035, 0.035, M.ferroA); C.in(1, () => C.tondo([0, 4.22, 3.05], [0, 4.1, 3.05], 0.05, M.ferroA, 8, 0.14, false)); C.in(1, () => C.scatola(0.12, 0.05, 0.12, M.luce, 0, 4.13, 3.05))
+    // Traliccio in larice a vista, come sul lato pista nel panorama 38.
+    const fronte = [[-5.73, 3.02], [0, 5.43], [5.73, 3.02]]
+    C.entro(0, 0, 2.55, 0, () => {
+      faccia(C, M, { w: 11.46, y0: 3.0, cima: fronte, fasce: [{ m: ambraV, sp: 0.03 }] })
+      C.entro(0, 0, 0, PI, () => faccia(C, M, { w: 11.46, y0: 3.0, cima: fronte, fasce: [{ m: M.vecchioV, sp: 0.03 }] }))
+      for (const l of [-1, 1]) {
+        C.asta([l * 5.34, 3.12, 0.085], [0, 5.36, 0.085], 0.16, 0.19, ambra)
+        C.asta([l * 0.77, 3.06, 0.117 + l * 0.004], [-l * 0.77, 4.98, 0.117 + l * 0.004], 0.12, 0.185, M.miele)
+      }
+      C.in(1, () => {
+        for (const x of [-3.2, -2.55, 2.55, 3.2]) C.tondo([x, 3.28, 0.03], [x, 3.28, 0.045], 0.09, M.buio, 10)
+        C.tondo([0, 4.02, 0.16], [0, 4.02, 0.22], 0.135, M.chiaro, 10)
+        for (const x of [-0.66, 0.66]) for (const y of [3.2, 4.84]) C.tondo([x, y, 0.17], [x, y, 0.2], 0.027, M.ferroA, 6)
+        for (const x of [-3.65, -2.42, -1.2, 0, 1.2, 2.42, 3.65]) C.scatola(0.125, 0.14, 0.3, M.vecchio, x, 3.15, 0.04)
+      })
+    })
+    // La tavola smaltata si legge dal tavolo. Le lettere rosse restano sull'intonaco.
+    C.entro(-3.45, 1.05, 2.634, 0, () => {
+      C.scatola(2.42, 0.46, 0.06, M.bianco, 0, 0, 0)
+      for (const l of [-1, 1]) {
+        C.smussa([-1.25, l * 0.235, 0.025], [1.25, l * 0.235, 0.025], 0.08, 0.055, ambra, 0.009)
+        C.smussa([l * 1.215, -0.22, 0.025], [l * 1.215, 0.22, 0.025], 0.075, 0.06, ambra, 0.009, [1, 0, 0])
+      }
+      C.scritta("Ratschingser Stub'n", 2.31, 0, 0, 0.039, { colore: rosso, stile: 'gotica', alto: 0.155 })
+    })
+    C.asta([0, 4.74, 2.57], [0, 4.66, 3.05], 0.035, 0.035, M.ferroA)
+    C.in(1, () => { C.tondo([0, 4.66, 3.05], [0, 4.54, 3.05], 0.05, M.ferroA, 8, 0.14, false); C.scatola(0.12, 0.05, 0.12, M.luce, 0, 4.56, 3.05) })
     for (const x of [-5, -1.9, 1.9, 5]) { C.scatola(0.18, 2.5, 0.18, ambra, x, 1.75, 2.5); for (const l of [-1, 1]) C.asta([x, 2.35, 2.5], [x + l * 0.55, 2.95, 2.5], 0.09, 0.1, ambra) } C.asta([-5.3, 3.0, 2.5], [5.3, 3.0, 2.5], 0.18, 0.2, ambra)
     for (let x = -4.8; x < 4.9; x += 0.6) C.asta([x, 2.98, 0.05], [x, 2.98, 2.4], 0.05, 0.1, ambra) // le stecche della pergola
     for (const [a, b] of [[-5, -1.9], [1.9, 5]]) { parapetto(C, M, [[a, 2.5], [b, 2.5]], 0.57, { tipo: 'croci', m: ambra, legno: ambra, alto: 0.95 }); C.quad({ ...ambraV, neve: 0 }, [a, 0.6, 2.44], [b, 0.6, 2.44], [b, 1.48, 2.44], [a, 1.48, 2.44]); C.scatola(b - a - 0.4, 0.18, 0.2, M.scuro, (a + b) / 2, 1.5, 2.68); rami(C, M, a + 0.2, b - 0.2, 1.62, 2.68) }
@@ -528,13 +787,36 @@ function* stubn(M) {
   yield
   // il bar ottagonale di vetro: telaio di ferro grigio, tetto a spicchi di vetro, lanterna e guglia a stecche; attorno gli ombrelloni blu chiusi
   C.entro(13.4, 0, -0.6, PI / 8, () => {
-    const r = 3.1, n = 8, a = PI / n, L = 2 * r * Math.tan(a), F = M.T('metallo', 0x7d858c), P = (R, y, s) => [s * R * Math.tan(a), y, R]; C.impronta(0, 0, 5.8, 5.8, PI / 8); C.fumi.length || C.fuma(0, 9, 0)
+    const r = 3.1, n = 8, a = PI / n, L = 2 * r * Math.tan(a), F = M.T('metallo', 0xbfc4c1), P = (R, y, s) => [s * R * Math.tan(a), y, R]; C.impronta(0, 0, 5.8, 5.8, PI / 8); C.fumi.length || C.fuma(0, 9, 0)
     C.tondo([0, -1.5, 0], [0, 0.5, 0], 3.6, M.conci, 16); C.tondo([0, 0.5, 0], [0, 1.6, 0], 1.25, M.miele, 14); C.tondo([0, 1.6, 0], [0, 1.68, 0], 1.45, M.scuro, 14); C.in(1, () => { for (let k = 0; k < 9; k++) { const w = k * 0.7; C.tondo([Math.sin(w) * 0.6, 1.68, Math.cos(w) * 0.6], [Math.sin(w) * 0.6, 1.98, Math.cos(w) * 0.6], 0.045, [M.verdone, M.birra, M.terracotta][k % 3], 6, 0.02) } })
     for (let k = 0; k < n; k++) C.entro(0, 0, 0, k * 2 * a, () => {
       C.asta(P(r, 0.4, -1), P(r, 3.05, -1), 0.12, 0.12, F); C.asta(P(r, 3.05, -1), P(r, 3.05, 1), 0.14, 0.12, F); C.asta(P(r, 0.55, -1), P(r, 0.55, 1), 0.12, 0.2, F); if (k !== 7) C.asta(P(r, 1.45, -1), P(r, 1.45, 1), 0.06, 0.06, F); C.asta([0, 0.6, r], [0, 3, r], 0.06, 0.06, F)
-      C.quad(M.lastra, P(r, 0.65, -1), P(r, 0.65, 1), P(r, 3, 1), P(r, 3, -1))
+      // Scena 38 dal pianerottolo della cabinovia. I pannelli in legno finiscono
+      // al davanzale, la doppia anta vetrata scende invece alla soglia.
+      const base = k === 7 ? 0.65 : 1.45
+      C.quad(M.lastra, P(r, base, -1), P(r, base, 1), P(r, 3, 1), P(r, 3, -1))
+      if (k !== 7) C.scatola(L - 0.12, 0.78, 0.075, ambraV, 0, 1.03, r)
+      C.in(1, () => {
+        for (const l of [-1, 1]) {
+          const x = l * (L / 2 - 0.122)
+          C.scatola(0.058, 3 - base, 0.094, M.bianco, x, (3 + base) / 2, r + 0.023)
+          if (k === 7) C.tondo([l * 0.13, 1.38, r + 0.084], [l * 0.13, 1.76, r + 0.084], 0.022, M.ferroA, 7)
+          else C.asta([x, 0.69, r + 0.041], [x, 1.38, r + 0.041], 0.058, 0.05, M.vecchio)
+        }
+        C.scatola(L - 0.12, 0.069, 0.19, M.bianco, 0, base + 0.038, r + 0.02)
+        C.scatola(L - 0.12, 0.08, 0.132, M.bianco, 0, 2.96, r + 0.017)
+        if (k === 7) for (const y of [1.4, 1.74]) for (const l of [-1, 1]) C.tondo([l * 0.13, y, r], [l * 0.13, y, r + 0.09], 0.017, M.ferroA, 6)
+      })
       C.asta(P(r + 0.35, 2.98, -1), P(0.75, 4.5, -1), 0.08, 0.12, F); C.quad(M.T('metallo', 0x5d6b7a, { neve: 0.25 }), P(r + 0.4, 3.02, -1), P(r + 0.4, 3.02, 1), P(0.75, 4.55, 1), P(0.75, 4.55, -1))
       C.quad(M.luce, P(0.68, 4.5, -1), P(0.68, 4.5, 1), P(0.68, 5.05, 1), P(0.68, 5.05, -1)); C.asta(P(0.7, 4.5, -1), P(0.7, 5.1, -1), 0.06, 0.06, F)
+      // I coprigiunti risalgono gli spicchi del tetto e chiudono i bordi della guglia.
+      C.asta(P(r + 0.39, 3.03, -1), P(r + 0.39, 3.03, 1), 0.084, 0.105, F)
+      C.asta(P(0.78, 5.07, -1), P(0.03, 8.86, -1), 0.045, 0.061, M.bianco)
+      C.in(1, () => {
+        C.asta(P(r + 0.37, 3.069, -1), P(0.76, 4.585, -1), 0.066, 0.062, M.bianco)
+        C.asta(P(0.78, 5.07, -1), P(0.78, 5.07, 1), 0.11, 0.085, F)
+        C.asta(P(0.75, 4.57, -1), P(0.75, 4.57, 1), 0.095, 0.099, F)
+      })
       for (let j = 0; j < 9; j++) { const q = 0.78 * (1 - j / 9.4), h = 5.1 + j * 0.42; C.quad(F, P(q, h, -1), P(q, h, 1), P(q * 0.86, h + 0.3, 1), P(q * 0.86, h + 0.3, -1)) } // la guglia a stecche
     })
     C.tondo([0, 8.7, 0], [0, 9.6, 0], 0.04, F, 6, 0.015); C.metti(new THREE.SphereGeometry(0.13, 8, 6), M.ottone, 0, 8.95, 0)
@@ -550,7 +832,8 @@ function* stubn(M) {
   yield
   C.entro(6, 0.57, 3.4, 0, () => C.in(2, () => { C.tondo([0, 0.9, 0], [0, 0.96, 0], 0.5, M.miele, 14); for (const w of [0.5, 2.6, 4.7]) C.entro(Math.sin(w) * 0.85, 0, Math.cos(w) * 0.85, 0, () => { C.tondo([0, 0, 0], [0, 0.66, 0], 0.03, M.ferro, 6); C.tondo([0, 0.66, 0], [0, 0.74, 0], 0.18, M.rosso, 10) }) })); botte(C, M, 6, 3.4, 0.57)
   yield
-  tavoli(C, M, [[-6.6, 5.8], [1.6, 5.8], [5, 6.2], [-6.4, 8], [1.4, 8.1], [5, 8.1]], { tipo: 'birra', gente: 0.38, seme: 5 }); tavoli(C, M, [[7.6, 4.6]], { tipo: 'tondo', gente: 0.4 }); for (const [x, z] of [[-4.9, 6.9], [3.3, 7]]) ombrellone(C, M, x, z, { aperto: true, m: M.tela, r: 1.7 })
+  const dehors = { ...M, arancioP: M.T('legno', 0xe9933d, { neve: 0.08, mosso: 0.06 }), verde: M.T('metallo', 0x22523b, { neve: 0.13 }) }
+  tavoli(C, dehors, [[-6.6, 5.8], [1.6, 5.8], [5, 6.2], [-6.4, 8], [1.4, 8.1], [5, 8.1]], { tipo: 'birra', gente: 0.38, seme: 5 }); tavoli(C, M, [[7.6, 4.6]], { tipo: 'tondo', gente: 0.4 }); for (const [x, z] of [[-4.9, 6.9], [3.3, 7]]) ombrellone(C, M, x, z, { aperto: true, m: M.tela, r: 1.7 })
   yield
   rastrelliera(C, M, 3.6, 10.6, 4.4, 3); rastrelliera(C, M, -6.8, 10.6, 3.4, 5); inPiedi(C, [[-1.8, 10.4, 2.7, 0.1], [-2.8, 5, 0.4, 0.57]], 8); lavagna(C, M, -0.1, 8.8, 0.57, -0.2); fungo(C, M, 3.4, 5.1)
   return C.chiudi()
@@ -579,39 +862,42 @@ function* sepp(M) {
   for (const [x, z] of [[-8, -3], [-6.6, -5], [-1.4, -4], [0.6, -1.4]]) camino(C, M, x, z, 10, 12.6, { lato: 0.7 })
   yield
   // la veranda di vetro
-  C.entro(5.6, 0, 1.2, 0, () => { C.impronta(0, 0, 4.6, 6.4); for (const x of [-2.2, -0.75, 0.75, 2.2]) { C.scatola(0.1, 2.5, 0.1, M.bianco, x, y + 1.25, 3.1); C.asta([x, y + 2.55, 3.1], [x, y + 3.3, -3], 0.09, 0.13, M.bianco) } for (const z of [-1.4, 0.8, 3.1]) C.scatola(0.1, 2.6, 0.1, M.bianco, 2.2, y + 1.3, z); C.quad(M.lastra, [-2.2, y, 3.1], [2.2, y, 3.1], [2.2, y + 2.5, 3.1], [-2.2, y + 2.5, 3.1]); C.quad(M.lastra, [2.2, y, 3.1], [2.2, y, -3], [2.2, y + 2.5, -3], [2.2, y + 2.5, 3.1]); C.entro(0, 0, -3, 0, () => coltre(C, M, { a0: -2.3, a1: 2.3, b0: 0, b1: 6.2, base: (a, z) => y + 3.36 - z * 0.122, sp: 0.22, seme: 3 })); tavoli(C, M, [[0, 1], [0, -1.4]], { y, gente: 0.6, m: M.mieleP }) })
+  C.entro(5.6, 0, 1.2, 0, () => {
+    C.impronta(0, 0, 4.6, 6.4)
+    for (const x of [-2.2, -0.75, 0.75, 2.2]) {
+      C.scatola(0.1, 2.5, 0.1, M.bianco, x, y + 1.25, 3.1)
+      C.asta([x, y + 2.55, 3.1], [x, y + 3.3, -3], 0.09, 0.13, M.bianco)
+    }
+    // Il palo d'angolo è già nella fila di fronte.
+    for (const z of [-1.4, 0.8]) C.scatola(0.1, 2.6, 0.1, M.bianco, 2.2, y + 1.3, z)
+    C.quad(M.lastra, [-2.2, y, 3.1], [2.2, y, 3.1], [2.2, y + 2.5, 3.1], [-2.2, y + 2.5, 3.1])
+    C.quad(M.lastra, [2.2, y, 3.1], [2.2, y, -3], [2.2, y + 2.5, -3], [2.2, y + 2.5, 3.1])
+    chiudiVeranda(C, M, y)
+    C.entro(0, 0, -3, 0, () => coltre(C, M, { a0: -2.3, a1: 2.3, b0: 0, b1: 6.2, base: (a, z) => y + 3.36 - z * 0.122, sp: 0.22, seme: 3 }))
+    tavoli(C, M, [[0, 1], [0, -1.4]], { y, gente: 0.6, m: M.mieleP })
+  })
   yield
-  // la casa nuova degli ospiti
-  corpo(C, M, { x: 12.4, z: -2.6, w: 8.6, d: 11, y: 0, h: 8.7, pend: 0.32, base: M.cemento, zoccolo: 0.1, fasce: { f: [{ a: 5.9, m: M.intonaco }, { m: M.chiaroV, sp: 0.08 }], r: [{ m: M.intonaco }], d: [{ a: 5.9, m: M.intonaco }, { m: M.chiaroV, sp: 0.08 }], s: [{ m: M.intonaco }] }, ap: { f: [0, 3, 6].flatMap((q) => fila(2, 3.6, { y: q + 0.12, w: 2.6, h: 2.2, tipo: 'vetrata', croce: [3, 1], telaio: M.telaioScuro })), d: [0, 3, 6].flatMap((q) => fila(3, 3.2, { y: q + 0.9, w: 1.4, h: 1.3, telaio: M.telaioScuro })) }, copri: { manto: M.scandoleArdesia, sporto: 0.9, sf: 1.3, sfr: 0.8, sp: 0.42, legno: M.chiaro, seme: 8 } })
-  yield
-  C.entro(12.4, 0, 2.9, 0, () => { for (const q of [3, 6]) { C.scatola(8.2, 0.2, 1.4, M.cemento, 0, q, 0.7); parapetto(C, M, [[-4.1, 1.35], [4.1, 1.35]], q + 0.1, { tipo: 'ferro' }) } })
+  yield* casaOspiti(C, M)
   yield
   C.sentiero([[1.8, 7.8], [1.8, 11]], 2.2); inPiedi(C, [[3.5, 9.7, 2.4, 0], [2.2, 9.9, -2.4, 0]], 2); alberello(C, M, 0.7, 7.9, 0.24); alberello(C, M, 2.9, 7.9, 0.24); lavagna(C, M, 4.6, 8.6, -0.1, 0.2)
   return C.chiudi()
 }
 
 // ───────── Tenne Lodges: al livello della strada un piano di pilastroni di pietrame coi vani scuri; sopra, a sbalzo, la fila di fienili tutti a scandole,
-// ognuno con un gran foro dagli angoli tondi pieno di pali storti e balconi
+// ognuno con la loggia a tutta altezza, pali di larice e balconi.
 function* tenne(M) {
-  const C = new Cantiere(), S = M.T('scandole', 0xb5936c), pal = M.T('legno', 0xcfa46e), P = 0.84, passo = 2.9, B = 4.3
+  const C = new Cantiere(), S = M.T('scandole', 0x94735e), pal = M.T('legno', 0xd3a16a), P = 0.84, passo = 2.9, B = 4.3
   /** Un fienile: `B` è la quota del suo primo pavimento, la facciata piatta sta a z + d/2. */
   const fienile = (x, z, w, h, livelli, o = {}) => {
-    const d = o.d ?? 12, L = o.y ?? B, k0 = o.piani ?? 1, cima = L + h + P * w / 2, W = w - 1.9, alto = Math.min(livelli * passo, h + P * (w / 2 - W / 2) - 0.7), lato = [k0 - 1, k0].filter((k) => k >= 0)
-    corpo(C, M, { x, z, w, d, quota: null, y: L, h, pend: P, giu: 0.25, base: S, zoccolo: 0.02, fasce: [{ m: S }], ap: { f: [{ x: 0, y: 0.35, w: W, h: alto, tipo: 'vetrata', croce: [Math.round(W / 1.2), livelli], telaio: M.telaioLegno, p: 1.35, spalla: S, luce: caso(x) > 0.5 }], r: [0, 1].flatMap((k) => fila(2, w / 2.4, { y: k * passo + 0.9, w: 1.1, h: 1.3, cornice: M.miele })), d: lato.flatMap((k) => fila(3, 3.4, { y: k * passo + 0.9, w: 0.9, h: 1.3, cornice: M.miele })), s: lato.flatMap((k) => fila(3, 3.4, { y: k * passo + 0.9, w: 0.9, h: 1.3, cornice: M.miele })) }, copri: { manto: M.scandoleArdesia, sporto: 0.5, sf: 0.75, sfr: 0.6, sp: 0.36, legno: S, seme: x, saette: false, neve: 0.95, pluviali: false, ghiaccio: 0.35, travetti: 0 } })
-    C.entro(x, 0, z + d / 2, 0, () => {
-      const y0 = L + 0.35, y1 = y0 + alto, r = 1.5, col = C.tinta({ ...S, mosso: 0 }) // gli angoli tondi in alto
-      for (const l of [-1, 1]) for (let k = 0; k < 6; k++) { const q = (w2) => [l * (W / 2 - r + r * Math.sin(w2)), y1 - r + r * Math.cos(w2), 0.015], a = k / 6 * PI / 2, b = (k + 1) / 6 * PI / 2, t = [q(a), q(b), [l * W / 2, y1, 0.015]]; if (l < 0) t.reverse(); const g = C.foglio(S), N = [0, 0, 1]; C.tri(g, col, ...t, N, N, N, ...t.map((e) => [e[0] / 2, e[1] / 2])) }
-      // i pali storti a filo di facciata, due strati, e i balconi intagliati
-      const n = Math.round(W / 0.95); for (let k = 0; k < n; k++) { const u = -W / 2 + (k + 0.5) * W / n, s = (caso(k * 3 + x) - 0.5) * 0.7, t = y1 - (Math.abs(u) > W / 2 - r ? r * 0.45 : 0.02); C.tondo([u, y0, -0.12], [u + s, t, -0.16], 0.065, pal, 6, 0.055, false); if (caso(k * 7 + x) > 0.45) C.tondo([u - 0.3, y0 + passo * Math.floor(caso(k + x) * livelli), -0.02], [u + 0.45, Math.min(t, y0 + passo * (1 + Math.floor(caso(k + x) * livelli))), -0.04], 0.05, pal, 5, 0.045, false) }
-      for (let k = 0; k < livelli; k++) { const y = y0 + k * passo - 0.1; if (y > y1 - 1.4) continue; C.asta([-W / 2, y, -0.1], [W / 2, y, -0.1], 0.17, 0.2, pal); C.quad(M.vecchioP, [-W / 2, y + 0.1, -0.1], [W / 2, y + 0.1, -0.1], [W / 2, y + 0.1, -1.3], [-W / 2, y + 0.1, -1.3]); C.quad(M.vecchio, [-W / 2, y - 0.08, -1.3], [W / 2, y - 0.08, -1.3], [W / 2, y - 0.08, -0.1], [-W / 2, y - 0.08, -0.1]); C.entro(0, 0, -0.3, 0, () => { parapetto(C, M, [[-W / 2, 0], [W / 2, 0]], y + 0.1, { m: M.T('legno', 0xd8b480), legno: pal, alto: 0.95, taglio: 'barocco', neve: false }); if (k) rami(C, M, -W * 0.3, W * 0.3, y + 1.12, 0.02) }) }
-      C.scatola(W + 0.5, 0.2, 0.22, S, 0, y0 - 0.12, 0.08); for (const l of [-1, 1]) C.scatola(0.2, alto - r, 0.14, pal, l * (W / 2 + 0.02), y0 + (alto - r) / 2, 0.04)
-    })
+    const d = o.d ?? 12, L = o.y ?? B, k0 = o.piani ?? 1, lato = [k0 - 1, k0].filter((k) => k >= 0)
+    corpo(C, M, { x, z, w, d, quota: null, y: L, h, pend: P, giu: 0.25, base: S, zoccolo: 0.02, fasce: [{ m: S }], muto: 'f', ap: { r: [0, 1].flatMap((k) => fila(2, w / 2.4, { y: k * passo + 0.9, w: 1.1, h: 1.3, cornice: M.miele })), d: lato.flatMap((k) => fila(3, 3.4, { y: k * passo + 0.9, w: 0.9, h: 1.3, cornice: M.miele })), s: lato.flatMap((k) => fila(3, 3.4, { y: k * passo + 0.9, w: 0.9, h: 1.3, cornice: M.miele })) }, copri: { manto: M.scandoleArdesia, sporto: 0.16, sf: 0.16, sfr: 0.6, sp: 0.36, legno: S, seme: x, saette: false, neve: 0.95, pluviali: false, ghiaccio: 0.35, travetti: 0 } })
+    C.entro(x, 0, z + d / 2, 0, () => loggiaTenne(C, M, { x, w, h, L, P, livelli, S, pal }))
   }
   /** Il piano terra: pilastroni di pietrame, dietro i vani scuri e le vetrate, sopra la trave. */
   const terra = (x0, x1, z, prof, vani, giu = 0) => {
     const w = x1 - x0, y1 = B - 0.05; C.entro((x0 + x1) / 2, giu, z, 0, () => {
       C.impronta(0, -prof / 2, w, prof); C.scatola(w + 0.3, 0.45, 1.1, M.vecchio, 0, y1 - giu - 0.2, -0.5); C.quad(M.vecchio, [-w / 2, y1 - giu - 0.4, -prof], [w / 2, y1 - giu - 0.4, -prof], [w / 2, y1 - giu - 0.4, 0], [-w / 2, y1 - giu - 0.4, 0])
-      const n = vani.length, L = w / n; for (let k = 0; k <= n; k++) { const u = -w / 2 + k * L, l = k % n ? 1.1 : 1.4; C.scatola(l, y1 - giu + 2, 1.3, M.pietraGrigia, Math.max(-w / 2 + l / 2, Math.min(w / 2 - l / 2, u)), (y1 - giu - 2) / 2, -0.6) }
+      const n = vani.length, L = w / n; for (let k = 0; k <= n; k++) { const u = -w / 2 + k * L, l = k % n ? 1.1 : 1.4; pilastroTenne(C, M, Math.max(-w / 2 + l / 2, Math.min(w / 2 - l / 2, u)), l, y1 - giu) }
       vani.forEach((v, k) => C.entro(-w / 2 + (k + 0.5) * L, 0, v === 'garage' ? -1.4 : -2.4, 0, () => { const l = L + 0.1, h = y1 - giu - 0.3; faccia(C, M, { w: l, y0: 0, cima: [[-l / 2, h], [l / 2, h]], fasce: [{ m: v === 'muro' ? M.pietraGrigia : M.antracite }], ap: v === 'garage' ? [{ x: 0, y: 0, w: l - 1.5, h: 2.7, tipo: 'garage', m: M.vecchio }] : v === 'vetro' ? [{ x: 0, y: 0.15, w: l - 1.3, h: h - 0.6, tipo: 'vetrata', croce: [Math.max(2, Math.round(l / 1.4)), 1], telaio: M.telaioScuro, luce: true }] : v === 'porta' ? [{ x: 0, y: 0, w: 2, h: 2.5, tipo: 'porta', doppia: true, m: M.miele, cornice: pal }] : [] }) }))
       for (const l of [-1, 1]) C.quad(M.pietraGrigia, ...(l > 0 ? [[w / 2, -2, 0], [w / 2, -2, -prof], [w / 2, y1 - giu, -prof], [w / 2, y1 - giu, 0]] : [[-w / 2, -2, -prof], [-w / 2, -2, 0], [-w / 2, y1 - giu, 0], [-w / 2, y1 - giu, -prof]])); C.quad(M.pietraGrigia, [w / 2, -2, -prof], [-w / 2, -2, -prof], [-w / 2, y1 - giu, -prof], [w / 2, y1 - giu, -prof])
     })
@@ -625,6 +911,7 @@ function* tenne(M) {
   for (const [x, w, z] of [[-21.45, 1.7, -0.6], [-12.1, 1.1, -0.2]]) for (const k of [0, 1]) C.entro(x, B + k * passo, z, 0, () => { C.quad(S, [-w / 2, 0, -2], [w / 2, 0, -2], [w / 2, passo, -2], [-w / 2, passo, -2]); C.scatola(w, 0.16, 2, M.vecchioP, 0, 0.02, -1); for (let u = -w / 2 + 0.08; u < w / 2; u += 0.17) C.asta([u, -0.1, 0], [u + 0.03 * caso(u * 9), 1 + 0.14 * caso(u * 7), 0], 0.14, 0.03, M.vecchio, [0, 0, 1]) })
   yield
   // la scatola di scandole e vetro fra i due frontoni più grandi
+  raccordiTenne(C, M, S, B)
   C.entro(2.6, 0, -4.6, 0, () => {
     corpo(C, M, { x: 0, z: 0, w: 6.4, d: 9, y: B, h: 5.6, quota: null, pend: 0, copri: null, base: null, fasce: [{ m: S }], ap: { f: [{ x: 0, y: 0.5, w: 5.2, h: 4.4, tipo: 'vetrata', croce: [4, 2], telaio: M.telaioScuro, luce: true, p: 0.5 }] } })
     coltre(C, M, { a0: -3.3, a1: 3.3, b0: -4.6, b1: 4.6, base: () => B + 5.62, sp: 0.42, seme: 5 }); C.scatola(6.7, 0.24, 9.4, M.vecchio, 0, B + 5.6, 0)
@@ -641,7 +928,7 @@ function* tenne(M) {
   yield
   // lo spiazzo: la targa scura col nome, l'isola col mugo dentro il cordolo, lo steccatino, i tavoli del pianterreno
   C.entro(-13.4, 0, -2, 0, () => { for (const l of [-1, 1]) lanterna(C, M, l * 1.45, 1.75, 0.02) })
-  C.scatola(3.4, 1.5, 0.12, M.antracite, 1.6, 0.95, 9.6); C.scatola(3.7, 0.5, 0.5, M.pietraGrigia, 1.6, 0.1, 9.6); C.scritta('TENNE LODGES', 3.0, 1.6, 1.1, 9.68, { colore: '#efe6d6', alto: 0.16 }); cuscino(C, M, 3.4, 0.12, 0.2, 1.6, 1.7, 9.6)
+  C.entro(1.6, 0, 9.6, 0, () => targaTenne(C, M))
   yield
   C.entro(-7.6, 0, 7.6, 0, () => { C.tondo([0, -0.4, 0], [0, 0.28, 0], 2.1, M.conci, 16); cuscino(C, M, 3.4, 0.3, 3.4, 0, 0.26, 0); for (let k = 0; k < 5; k++) { const w = k * 1.26, q = 0.5 + 0.5 * caso(k); for (const f of [0, PI / 2]) C.entro(Math.sin(w) * 1.1, 0.3, Math.cos(w) * 1.1, f + k, () => C.in(2, () => C.ritaglia(M.stampa, 'cassetta', [-0.8, 0.1, 0], [0.8, 0.1, 0], [0.8, 0.5 + q, 0], [-0.8, 0.5 + q, 0]))) } })
   yield

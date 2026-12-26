@@ -45,7 +45,7 @@ const TAGLIO = {
 }
 export const CAPI = Object.keys(TAGLIO).map((n) => [n, TAGLIO[n].da ?? n]) // [capo, pezzo del file da cui è tagliato]
 /** Cuce un capo per chi è vicino, a fettine: chi la chiama decide quando andare avanti, così non ci sono scatti. B: i dati del file; z: il pezzo; scala: metri per unità. */
-export function* cuciCapo(B, z, nome, scala) {
+export function* cuciCapo(B, z, nome, scala, aggiunte) {
   const c = TAGLIO[nome], sc = scala / 32767, [v0, n, i0, m] = z.liv[0], V = []; let T = Array.from({ length: m }, (_, k) => B.i[i0 + k])
   for (let k = 0; k < n; k++) { const o = (v0 + k) * PASSO, h = o >> 1; V.push({ p: [B.i16[h] * sc, B.i16[h + 1] * sc, B.i16[h + 2] * sc], n: uni([B.i8[o + 6], B.i8[o + 7], B.i8[o + 8]]), t: B.u8[o + 9], u: B.u16[h + 5] / 65535, v: B.u16[h + 6] / 65535, o: [...B.u8.subarray(o + 14, o + 18)], w: [...B.u8.subarray(o + 18, o + 22)] }) }
   // i punti doppi (dove si apre il disegno) valgono come uno solo
@@ -95,6 +95,8 @@ export function* cuciCapo(B, z, nome, scala) {
   yield; if (c.zip) cursore(striscia(.25, .034, .25, .600, [[-12, .1], [-11, 1.5], [-6.5, 1.9], [-3.6, 1.7], [-2.6, .9], [0, 1.6], [2.6, .9], [3.6, 1.7], [6.5, 1.9], [11, 1.5], [12, .1]], 0), 1, 1.1)
   for (const [a, b, d, e] of c.tasche ?? []) cursore(striscia(a, b, d, e, [[-7.5, .1], [-6.5, 1.5], [-3.2, 1.8], [-2.2, .7], [0, 1.3], [2.2, .7], [3.2, 1.8], [6.5, 1.5], [7.5, .1]], 0), 1, .85)
   if (c.polsi) for (const [a, b] of [[.228, .300], [.728, .800]]) striscia(a, .9515, b, .9515, [[-12, .1], [-11.4, 2.4], [-9, 3], [0, 3.2], [9, 3], [11.4, 2.4], [12, .1]], 2)
+  // Il generatore offline ricava i pannelli dalla stessa superficie già cucita.
+  if (aggiunte) yield* aggiunte(V, T, nome, c, su, agg, lati)
   yield; T = T.concat(X)
   const b = new ArrayBuffer(V.length * PASSO), i16 = new Int16Array(b), u16 = new Uint16Array(b), i8 = new Int8Array(b), u8 = new Uint8Array(b), str = new Uint8Array(V.length)
   V.forEach((q, k) => { const o = k * PASSO, h = o >> 1; for (let a = 0; a < 3; a++) { i16[h + a] = Math.round(q.p[a] / sc); i8[o + 6 + a] = Math.round(q.n[a] * 127) } u8[o + 9] = q.t; u16[h + 5] = Math.round(Math.min(1, Math.max(0, q.u)) * 65535); u16[h + 6] = Math.round(Math.min(1, Math.max(0, q.v)) * 65535); for (let a = 0; a < 4; a++) { u8[o + 14 + a] = q.o[a]; u8[o + 18 + a] = q.w[a] }

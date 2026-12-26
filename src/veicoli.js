@@ -392,6 +392,20 @@ export function cabina() {
     for (const x of [-0.55, 0.55]) nero.push([gomiti([[x, -3.235, z * 0.50], [x, -3.27, z * 0.62], [x, -3.53, z * 0.76]], 0.016, 0.08, 8), ARG], [smussata(0.09, 0.012, 0.07, 0.003), ARG, x, -3.545, z * 0.755]); for (let k = 0; k < 5; k++) nero.push([box(0.62, 0.014, 0.012), 0x23282e, 0, -3.47 + k * 0.032, z * 0.780])
     // il davanzale stampato sotto il vetro e il corrimano sopra lo schienale, coi suoi tre piedini
     nero.push([smussata(1.50, 0.035, 0.075, 0.014), 0xaab1b7, 0, -3.045 + 0.51, z * 0.955], [asta([-0.74, -2.475, z * 0.905], [0.74, -2.475, z * 0.905], 0.015, 10), ARG]); for (const x of [-0.7, 0, 0.7]) nero.push([asta([x, -2.52, z * 0.935], [x, -2.475, z * 0.905], 0.010, 7), ARG])
+    // Le due traverse del finestrino seguono il restringimento della scocca. Quattro collari per traversa.
+    for (const y of [-2.16, -1.93]) {
+      const [lato, , fondo] = giro(y, 2, -0.035), d = z * fondo
+      nero.push([asta([-lato, y, d], [lato, y, d], 0.013, 8), 0xc5cbd0])
+      if (!fine()) continue
+      for (const p of [-0.97, -0.73, -0.24, 0.24, 0.73, 0.97]) {
+        const x = p * lato, estremo = Math.abs(p) > 0.9
+        nero.push([new THREE.CylinderGeometry(0.026, 0.026, estremo ? 0.062 : 0.023, 8), NERO, x, y, d, 0, 0, PI / 2])
+        if (!estremo) {
+          const prof = 0.026 + 0.045 * (1 - p * p)
+          nero.push([cassa(0.02, 0.035, prof), SCURO, x, y, d + z * prof / 2])
+        }
+      }
+    }
   }
   // pavimento di gomma a bolli (i bolli li disegna il materiale), profili d'alluminio, soglia della porta, griglia dove cola la neve
   nero.push([smussata(1.62, 0.024, 1.62, 0.008), 0x454c53, 0, -3.562]); for (const z of [-0.44, 0.44]) nero.push([smussata(1.56, 0.014, 0.022, 0.004), ARG, 0, -3.548, z])

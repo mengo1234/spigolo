@@ -1,3 +1,4 @@
+import { appoggiaAsse } from './appoggio-rastrelliera.js'
 // Le terrazze delle feste: assi consumate, neve sporca, tavoli, panche con le pelli, banco di neve, tinozza, braciere, sdraio…
 // Ogni rifugio ha la sua: scatenata, di famiglia, da ristorante. Qui si decide anche chi c'è e cosa fa (i gesti stanno in movimenti.js).
 import { dalTetto, tavoloCheCrolla, coperta, griglia, spruzza } from './follie.js'
@@ -62,11 +63,26 @@ function stese(W, D, suolo) {
 // ───────── Chi c'è. Ogni attività occupa posti misurati: nessuno sta dentro un tavolo.
 /** Rastrelliera di tronchi: gli sci appoggiati sono quelli veri di src/sci-fermi.js, ognuno col suo disegno, qualcuno manca e qua e là c'è una tavola. */
 function rastrelliera(C, M, S, x, z, L = 4, seme = 3) {
-  C.entro(x, S.suolo(x, z + .2), z, 0, () => C.in(2, () => { for (const l of [-1, 1]) for (const s of [-1, 1]) { C.piede(l * L / 2, s * .42, .06); C.tondo([l * L / 2, -.2, s * .45], [l * L / 2, 1.05, s * .03], .06, M.vecchio, 8) } C.tondo([-L / 2 - .25, .98, 0], [L / 2 + .25, .98, 0], .065, M.vecchio, 9) }))
+  const quota = S.suolo(x, z + .2)
+  C.entro(x, quota, z, 0, () => C.in(2, () => { for (const l of [-1, 1]) for (const s of [-1, 1]) { C.piede(l * L / 2, s * .42, .06); C.tondo([l * L / 2, -.2, s * .45], [l * L / 2, 1.05, s * .03], .06, M.vecchio, 8) } C.tondo([-L / 2 - .25, .98, 0], [L / 2 + .25, .98, 0], .065, M.vecchio, 9) }))
+  const asse = (tipo, u, r, a) => S.fermi.push(appoggiaAsse(tipo, x + u, z, S.suolo, quota + .98, r, a))
   for (let u = -L / 2 + .3, k = 0; u < L / 2 - .2; k++) {
-    const q = caso(k * 5 + seme), y = S.suolo(x + u, z + .4); if (q > .82) { u += .3; continue }
-    if (q < .14 && u < L / 2 - .5) { S.fermi.push({ tipo: 'tavola' + Math.floor(caso(k * 7 + seme) * 4), x: x + u + .06, y: y + .70, z: z + .205, giro: PI, su: -PI / 2 + .37, rollio: (caso(k + seme) - .5) * .06 }); u += .42; continue }
-    const n = Math.floor(caso(k * 3 + seme) * 8), storto = (caso(k * 11 + seme) - .5) * .13; if (k % 4 === 1) S.fermi.push({ tipo: 'bastoncini' + k % 3, x: x + u + .13, y, z: z + .33, giro: PI, su: .27, rollio: (caso(k * 13 + seme) - .5) * .12 }); for (const d of [-1, 1]) S.fermi.push({ tipo: 'sci' + n, x: x + u + d * .058, y: y + .765 + (d > 0 ? .012 : 0), z: z + .205, giro: PI, su: -PI / 2 + .37 + d * .006, rollio: storto - d * .008 }); u += .31
+    const q = caso(k * 5 + seme)
+    if (q > .82) { u += .3; continue }
+    if (q < .14 && u < L / 2 - .5) {
+      asse('tavola' + Math.floor(caso(k * 7 + seme) * 4), u + .06, (caso(k + seme) - .5) * .06)
+      u += .42
+      continue
+    }
+    const n = Math.floor(caso(k * 3 + seme) * 8), storto = (caso(k * 11 + seme) - .5) * .13
+    for (const d of [-1, 1]) asse('sci' + n, u + d * .066, storto - d * .008, d * .006)
+    // Ai bastoni spetta uno spazio proprio tra due paia di sci.
+    if (k % 4 === 1 && u < L / 2 - .39) {
+      const px = x + u + .24, y = S.suolo(px, z + .33)
+      S.fermi.push({ tipo: 'bastoncini' + k % 3, x: px, y: y - .007,
+        z: z + .075 + (quota + .98 - y) * Math.tan(.27), giro: PI, su: .27, rollio: (caso(k * 13 + seme) - .5) * .05 })
+      u += .48
+    } else u += .31
   }
 }
 class Copione {
@@ -111,7 +127,7 @@ function scatenata(C, M, S, W, D, cosa) {
   const T3 = S.tavolo(C, M, -5.3, 4.3, 0, 'birra'), T4 = S.tavolo(C, M, 5.3, 4.3, 0, 'birra')
   S.mangia(T3, -.55, -1, 'sciatore'); S.mangia(T3, .5, -1, 'piumino'); S.mangia(T3, -.3, 1, 'montanaro'); S.seduto(T3, .6, 1, 'sciatrice', 'parla', { m: { bicchiere: 1 }, cose: [['R', 'bombardino']] })
   S.seduto(T4, -.6, -1, 'montanaro', 'canta', { m: { bicchiere: 1 }, cose: [['R', 'boccale']] }); S.seduto(T4, .1, -1, 'dirndl', 'canta', { m: { bicchiere: 1 }, cose: [['R', 'boccale']] }); S.seduto(T4, -.45, 1, 'tirolese', 'canta', { m: { bicchiere: 0 }, cose: [['L', 'boccale']] }); S.seduto(T4, .55, 1, 'sciatore', 'dorme')
-  S.sopra(T3, [['boccale', -.15, -.05, 1, .7], ['boccale', .85, .1, 2, .4], ['bombardino', -.8, .1, 0, 1]]); S.sopra(T4, [['boccale', .75, .05, 2, .15], ['boccale', .62, -.12, 1, .1], ['grappino', .3, .05, 0, 1], ['grappino', .22, .12, 0, .1], ['grappino', .38, .12, 0, .1], ['boccale', -.1, 0, 1, .8], ['guanti0', -.52, .12, .6], ['posacenere', .02, .16]]); S.lasciata(T4, .98, 1, 0); S.bastoncini(T4, 1, 0); S.lasciata(T3, -.95, 1, 1); S.bastoncini(T3, -1, 1, -.1); S.sopra(T3, [['guanti1', .28, .10, 2.4], ['posacenere', -.42, .16]])
+  S.sopra(T3, [['boccale', -.15, -.05, 1, .7], ['boccale', .85, .1, 2, .4], ['bombardino', -.8, .1, 0, 1]]); S.sopra(T4, [['boccale', .75, .05, 2, .15], ['boccale', .62, -.12, 1, .1], ['grappino', .3, .05, 0, 1], ['grappino', .22, .12, 0, .1], ['grappino', .38, .12, 0, .1], ['boccale', -.1, 0, 1, .8], ['guanti0', -.48, .065, .6, 1, -.0155], ['posacenere', .02, .16]]); S.lasciata(T4, .98, 1, 0); S.bastoncini(T4, 1, 0); S.lasciata(T3, -.95, 1, 1); S.bastoncini(T3, -1, 1, -.1); S.sopra(T3, [['guanti1', .195, .065, 2.4, 1, -.0155], ['posacenere', -.42, .16]])
   S.brindisi(-1.9, 3.85, ['sciatore', 'sciatrice', 'montanaro', 'piumino'])
   const tre = [0, 1, 2].map((i) => S.uno(['dirndl', 'montanaro', 'sciatore'][i], 'abbraccio', 1.15 + (i - 1) * .52, 2.75, PI, { m: { catena: true, bicchiere: i === 0 ? 0 : i === 2 ? 1 : -1 }, cose: i === 0 ? [['L', 'boccale']] : i === 2 ? [['R', 'boccale']] : [] }))
   // a braccetto: guardano il palco, quindi la sinistra di ciascuno sta verso −x
@@ -131,7 +147,7 @@ function scatenata(C, M, S, W, D, cosa) {
 /** Saxnerhütte: la domenica in famiglia. I bambini giocano sulla neve, lontano dai bicchieri. */
 function famiglia(C, M, S, W, D, cosa) {
   const f = -D / 2, T1 = S.tavolo(C, M, -3.3, -.9, 0, 'pesante'), T2 = S.tavolo(C, M, .5, -.9, 0, 'pesante')
-  S.mangia(T1, -.5, -1, 'nonno'); S.mangia(T1, .45, -1, 'nonna'); S.mangia(T1, -.45, 1, 'bambina', { scala: 1 }); S.seduto(T1, .5, 1, 'sciatrice', 'parla', { m: { bicchiere: -1 } }); S.mangia(T2, -.45, -1, 'sciatore'); S.seduto(T2, .5, -1, 'piumino', 'ride'); S.mangia(T2, 0, 1, 'sciatrice'); S.sopra(T1, [['vino', .1, -.12, 0, 0.02], ['bombardino', .55, -.05, 0, 1]]); S.sopra(T2, [['bombardino', -.1, -.15, 0, .8], ['boccale', .4, -.05, 1, .6], ['guanti2', -.86, .20, .8]]); S.bastoncini(T1, -1, 1); S.lasciata(T2, .82, 1, 1)
+  S.mangia(T1, -.5, -1, 'nonno'); S.mangia(T1, .45, -1, 'nonna'); S.mangia(T1, -.45, 1, 'bambina', { scala: 1 }); S.seduto(T1, .5, 1, 'sciatrice', 'parla', { m: { bicchiere: -1 } }); S.mangia(T2, -.45, -1, 'sciatore'); S.seduto(T2, .5, -1, 'piumino', 'ride'); S.mangia(T2, 0, 1, 'sciatrice'); S.sopra(T1, [['vino', .1, -.12, 0, 0.02], ['bombardino', .55, -.05, 0, 1]]); S.sopra(T2, [['bombardino', -.1, -.15, 0, .8], ['boccale', .4, -.05, 1, .6], ['guanti2', -.805, .20, .8]]); S.bastoncini(T1, -1, 1); S.lasciata(T2, .82, 1, 1)
   for (const [T, u] of [[T1, .5], [T2, .1]]) { const [x, z] = T.P(u, .78); pelle(C, M.pelle, x, .47, z, 0, .8, .34, u) } const [qx, qz] = T2.P(-.4, -.78); pelle(C, M.pelleG, qx, .47, qz, 0, .8, .34, 5)
   ;[[-3.6, 2.75, .12], [-2.55, 2.85, -.02], [-1.5, 2.75, -.1]].forEach(([x, z, g], i) => { sdraio(C, M, x, z, g, [M.tela1, M.azzurro, M.telaV][i]); S.ostacoli.push({ x, z, w: .75, d: 1.4 }); S.uno(['sciatrice', 'piumino', 'sciatore'][i], 'sdraio', x, z + .02, g, { m: { quota: .22, fa: i === 1 ? 'nuca' : '' } }) })
   S.uno('tirolese', 'fisa', 3.4, f + 1.5, -.35, { fisso: true, fisarmonica: true }); cassa(C, M, 4.7, 0, f + .6, -.4, .8); S.ostacoli.push({ x: 4.7, z: f + .6, w: .7, d: .6 })

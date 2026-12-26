@@ -93,6 +93,7 @@ export class Aperto {
       () => this.paesaggio.scava(), () => this.paesaggio.carta(),
       () => this.luci(), () => this.volta_(), () => this.terreno(), () => this.piantaBosco(), () => this.risalite(), () => this.rifugi(),
       () => { this.paese = new Paese(this); const S = scarpate(this, this.paese.scarpate); this.cumuli.push(...S); this.scena.add(...S) }, () => this.paesaggio.costruisci(),
+      () => { this.pianoValle = this.stazioni?.find(o => o.userData.pianoValle)?.userData.pianoValle() },
       () => { this.suolo = new Suolo(this); this.rilievo = new Rilievo(this); this.rilievo.scalda() },
     ]
     for (const f of passi) { const t = import.meta.env.DEV && performance.now(); const g = f(); if (g?.next) while (!g.next().done) await respiro(); if (t) (this.tempi ??= []).push([String(f).slice(6, 46), Math.round(performance.now() - t)]); if (this.tasselli) this.suPezzo?.(this); await respiro() }
@@ -109,11 +110,12 @@ export class Aperto {
     return cubica(riga(-1), riga(0), riga(1), riga(2), b)
   }
   /** La neve: liscia in pista, con cunette e accumuli fuori. */
-  altezza(x, z) { return this.quotaNeve(x, z, this.piste.vicina(x, z, this._p).margine) }
+  altezza(x, z) { const q = this.quotaNeve(x, z, this.piste.vicina(x, z, this._p).margine); return this.pianoValle ? this.pianoValle(x, z, q) : q }
   /** Una formula sola per tutti: il terreno disegnato, gli sci, gli alberi e quello che si posa. */
   quotaNeve(x, z, margine) {
     const k = Math.floor(x / 4) * 8192 + Math.floor(z / 4), h = this.grezza(x, z) + (this.celleStrada?.has(k) ? 0 : this.cunette(x, z, margine)), T = this.tettoStrada?.get(k)
-    return T ? Math.min(h, sottoStrada(T, x, z)) : h
+    const q = this.costaEnzian ? this.costaEnzian(x, z, h) : h
+    return T ? Math.min(q, sottoStrada(T, x, z)) : q
   }
   /** Una strada passa di qui a questa quota: la neve resta sotto l'asfalto, e di lato risale con una scarpata (fra due tornanti la maglia da 5 m non basta). */
   passaStrada(x, z, nx, nz, m, y) {

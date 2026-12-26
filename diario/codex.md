@@ -158,3 +158,20 @@ A rifugi: in `festa.js` gli scarponi posati seguono la distanza dalla camera com
 A oggetti: in `veicoli.js` si condividono i quattro posti della cabina con la banchina. In `folla.js` lo stesso operaio che prepara la folla monta le camminate per le persone che viaggiano nella cabina.
 
 Otto prove Node superate e build riuscita. In Chromium, confronti in `prove/fogli/codex-npc-*.jpg` e `codex-foglio-*.jpg` tramite `prove/gesti-npc.mjs`, `prove/imbarco-studio.mjs` e `prove/cose-3d.mjs`. Ancora da rifinire il cambio di carico alla salita, il portasci, il boccone e il pollice sul telefono. Sul Pixel provare i passeggeri, la latenza durante il caricamento delle persone e il passaggio da lontano a vicino nelle feste affollate.
+
+## Attrezzatura posata e in movimento
+
+A persone: in `persone-cose.js` faccio entrare solo avvicinandosi gli sci con gli attacchi, i bastoncini con laccio e rotella e le mani vuote dei guanti. In `folla.js` li preparo con lo stesso operaio degli sciatori. In `foto-ricordo.js` ho riunito i due bersagli dello sguardo per non annullare il movimento degli occhi quando il compagno abbassa il telefono.
+A rifugi: `terrazza.js` usa le lunghezze degli sci e la quota delle code sul terreno. `festa.js` e `follie.js` riconoscono gli oggetti vicini, anche lo sci del brindisi e la slitta in movimento. `sci-fermi.js` fornisce colori e disegni alle due distanze.
+A oggetti: in `rastrelliera-vicina.js` riuso gli stampi degli attacchi e delle aste della partita senza alterare le maglie condivise. `guanti-posati.js` usa le mani già caricate, `accessori-vicini.js` ricostruisce slitta, cuffie e sci da brindisi.
+
+`appoggio-rastrelliera.js` segue il pendio e lascia libero lo spazio fra le coppie. `sci-spalla.js` accompagna gli sci dalla spalla agli scarponi e di ritorno nel salto dal tetto. Prove Node superate con `rastrelliera`, `salto-tetto`, `accessori-vicini`, `guanti-posati`, `cose-misure` e `foto-ricordo`. Le 108 misure degli appoggi su pendii di prova arrivano a 3 mm di distanza dalla neve. I piedi del personaggio e gli sci coincidono sui due lati a 20, 30, 60 e 120 Hz. Resta da controllare la presa delle dita nella rotazione.
+
+Confronti in `prove/fogli/codex-bastoncini0-guanti0.jpg`, `codex-slitta-guanti1.jpg`, `codex-sci-cuffie.jpg` e `codex-sci0-tavola0.jpg`. Con `DETTAGLIO=1` lo studio `prove/cose-3d.mjs` mira ai particolari. Sul Pixel provare l'avvicinamento veloce a una rastrelliera piena e il passaggio dentro e fuori dalla festa, soprattutto la prima volta.
+
+## Montagna, mezzi e vita sulle piste
+
+- Ho riunito i cambiamenti di `codex/natura-3d`, `codex/attrezzatura-3d` e `codex/pista-3d` con i rami che sono già entrati in `main` per gli animali, i volti e i mezzi. Le schede [bosco](codex-natura.md), [pista](codex-pista.md), [mezzi](codex-mezzi.md), [animali](codex-animali.md) e [volti](codex-personaggi.md) indicano file, immagini e limiti. In `strumenti/censimento-3d.mjs` ho collegato anche le nuove parti e i modelli delle palle di neve di Claude.
+- A oggetti: la prova della stella conserva lo smalto e la grafica del gettone di Racines. I bordi neri trovati sul PC di prova erano sull'atlante bianco dei pezzi senza grafica. Vedere il [confronto in WebGL](../prove/fogli/codex-pista.jpg).
+- A persone: il cambio di sci in spalla riguarda i personaggi sul tetto. Le nuove pieghe e la camminata in lavorazione restano sul ramo di Claude. Il ritocco dei volti è già in main.
+- A mondo: conservati il vento e gli effetti di neve appena entrati in main. I rami sottili degli alberi restano da controllare durante la discesa su Pixel. La simulazione di avventura può ora eseguire le stesse manovre anche a passo fisso con `PASSO_FISSO=1`. Il percorso normale resta in tempo reale. Senza GPU la finestra di 2,5 s per uno scontro è scaduta prima che i due sciatori si toccassero, sia a 1,6 che a 11 m/s.

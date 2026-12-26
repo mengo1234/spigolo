@@ -237,10 +237,19 @@ for (const [modulo, tabella, tipo] of [
 ]) {
   for (const chiave of catalogo('src/' + modulo + '.js', tabella)) {
     collega(tipo + '/' + chiave, 'src/' + modulo + '.js')
+    if (modulo === 'scarponi') collega(tipo + '/' + chiave, 'src/sagome-scarponi.js')
   }
 }
+for (const tipo of ['puntale','talloniera','attaccoTavola','daSalita']) collega('attacchi/'+tipo,'src/attacchi-finiture.js')
 for (const nome of ['coltello','forchetta','cucchiaio']) collega('in mano/' + nome, 'src/posate-vicine.js')
 collega('in mano/telefono', 'src/telefono-vicino.js')
+for (const nome of ['sci','cuffie','slitta']) collega('in mano/'+nome,'src/accessori-vicini.js')
+for (const nome of Object.keys(FORME)) {
+  if (/^guanti[0-2]$/.test(nome)) collega('in mano/'+nome,'src/guanti-posati.js','src/mani.js')
+  if (/^(scio|snow|sci[0-7]|tavola[0-3]|bastoncini[0-2])$/.test(nome)) {
+    collega('in mano/'+nome,'src/rastrelliera-vicina.js','src/sci-fermi.js','src/appoggio-rastrelliera.js')
+  }
+}
 collega('in mano/scarpone', 'src/scarponi-posati.js', 'public/attrezzi/scarponi-posati.bin')
 
 gruppo('Arredi del banco, servizio e festa')
@@ -339,18 +348,55 @@ pezzi('notte', 'stelle cupola')
 pezzi('notturna', 'pozza fiocchi')
 pezzi('meteo', 'precipitazioni')
 pezzi('vento', 'folata')
+pezzi('palle-neve', 'pallaPigiata PallaInMano Rotolone schianto buco Fronte')
+collega('mondo/gettoni','src/gettone-scuola.js')
+collega('mezzi/motoslitta','src/meccanica-motoslitta.js','src/snodi-mezzi.js')
+collega('mezzi/elicottero','src/ricerca-elicottero.js')
+collega('volti/denti','src/arcate.js')
+collega('volti/bocca','src/labbra.js')
+collega('volti/viso','src/pettine.js','src/capelli.js')
+collega('massi/masso','src/natura-massi.js')
+for (const albero of ['abete','larice','cembro','alberello']) collega('bosco/'+albero,'src/natura-rami.js')
+
+const fontiRifugio = {
+  Kalcheralm: ['malghe-intagli'],
+  Saxnerhütte: ['malghe-veranda'],
+  Waldhütte: ['wald-testata','malghe-intagli'],
+  'Midls Kostn': ['malghe-portico'],
+  'Wasserfaller Alm': ['malghe-intagli'],
+  Edelweisshütte: ['malghe-belvedere','insegna-edelweiss'],
+  'Panorama-Hütte': ['panorama-passo'],
+  Enzianhütte: ['costa-enzian','malghe-intagli'],
+  'Bergrestaurant Rinneralm': ['rinneralm-facciata','summit-insegna','segno-racines'],
+  'Pizzeria zum Sepp': ['malghe-ospiti'],
+  'Tenne Lodges': ['tenne-logge']
+}
+for (const [nome, moduli] of Object.entries(fontiRifugio))
+  collega('rifugio/' + nome, ...moduli.map(m => 'src/' + m + '.js'))
+collega('stazione valle/Racines-Giovo','src/ponte-valle.js','src/biglietteria.js')
+collega('stazione monte/Racines-Giovo','src/segno-racines.js')
+for (const n of ['Malga Calice','Rinneralm','Enzian']) collega('stazione valle/' + n,'src/facciate-impianti.js')
 
 // Una risorsa pubblica ha una riga di riferimento anche quando vive in un
 // contenitore condiviso. I blocchi per materiale e i livelli interni allo stesso
 // modello non sono personaggi o versioni ulteriori.
 for (const id of righe.keys()) {
   const [tipo, nome] = id.split('/')
+  if (tipo === 'casco' || tipo === 'montatura') collega(id, 'src/caschi-inserti.js')
+  if (tipo === 'atleta' || tipo === 'gente') {
+    const cartella = tipo === 'atleta' ? 'atleti' : 'gente'
+    collega(id, 'public/' + cartella + '/paramenti.bin', 'src/sartoria.js', 'src/tute-dettagli.js', 'src/tute-tessuto.js')
+  }
   if (tipo === 'atleta') collega(id, 'src/atleta.js', 'public/atleti/' + nome + (nome === 'tuta' ? '.json' : '.gltf'))
   if ((tipo === 'armi' || tipo === 'mezzi') && righe.get(id).fonte.endsWith('.bin')) collega(id, 'public/' + id + '.json')
   if (tipo === 'auto') collega(id, 'public/auto/macchine.bin')
   if (tipo === 'gente') collega(id, 'public/gente/persone.bin')
   if (tipo === 'mani') collega(id, 'public/mani/mani.bin')
-  if (tipo === 'animale') collega(id, 'public/animali/' + nome + '.dat')
+  if (tipo === 'animale') {
+    collega(id, 'public/animali/' + nome + '.dat')
+    if (['aquila','gracchio'].includes(nome)) collega(id, 'src/animali-piume.js')
+    else collega(id, 'src/animali-dettagli.js','src/animali-profili.js')
+  }
 }
 const fonti = new Set([...righe.values()].flatMap(r => [r.fonte, ...(r.altre ?? [])]))
 const pubbliche = readdirSync('public', { recursive: true }).map(f => 'public/' + f.replaceAll('\\', '/'))
