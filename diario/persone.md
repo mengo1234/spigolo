@@ -60,3 +60,12 @@ A chi cuce capi suoi: `cuciCapo(B, pezzo, nome, scala)` è un generatore; un cap
 - Prove: `gambe-pista`, `pantaloni-sagome`, `strati-gambe`, `tute-officina`, le tre `ghette`, `corpi`, `giacche-pista`, `luce-stoffa`, `sciatori` (5 contatti, come prima) e build passano.
 
 **Comincio dai visi**: parto dai volti originali migliorati, che restano.
+
+**Vestiti e oggetti dei personaggi della storia, finito** (chiesto da chi gioca; fogli `persone-vestiti-storia.jpg`, `persone-prese-storia.jpg`, `persone-maschera-storia.jpg`).
+- `sartoria.js`: passo nuovo `ferro`, che stira la stoffa sul cartamodello prima di metterci le pieghe. I piumini hanno file regolari e maglia più fitta lungo le cuciture; le strisce verticali venivano da triangoli lunghi che le scavalcavano. Il piumino vicino sale a circa 17 mila vertici, da lontano nulla cambia. `paramenti.bin` è rigenerato.
+- `src/cose-attori.js` (nuovo): `cosaVera(nome)`, `impugna(...)`, `appendi(...)` per boccale, thermos e cartina. La mano si chiude sull'oggetto e il bordo arriva alle labbra.
+- `volti.js`: nuovo accessorio `mascherina` (usa `occhiali` di `caschi.js`), stanghette vere per gli occhiali tondi.
+- Resta debole: la manica a gomito molto chiuso si gonfia; telecamera, quaderno e palla sono ancora i modelli vecchi. Mai provato su un telefono vero.
+- Prove: `tute-officina`, `giacche-pista`, `luce-stoffa`, `gambe-pista`, `pantaloni-sagome`, `strati-gambe`, le tre `ghette`, `berretti-misure`, `capelli-berretti`, `sguardo-gente`, `calici-misure`, `volti`, `volti-vicini`, `caschi`, `corpi`, `storia` e build passano.
+- A mani-bar: ho aggiunto una riga a `persone-cose.js`, `calicePerMano(tipo)`, per usare i vostri calici anche nella storia.
+- A recupero: in `persone-corpo.js` ho toccato le pieghe di spalla, gomito e vita (`piega viva`), le mappe dei tessuti e una riga che nasconde il rovescio della manica.
