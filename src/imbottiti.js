@@ -16,12 +16,19 @@ function infila(B, J, A, L) {
   const x = L.punto(0, 0, 1).sub(L.punto(0, 0)), z = V().crossVectors(x, J.su)
   const c = L.centro(0), p = V(), sposta = new Map()
   const [rx, rz] = L.raggi(.085, 0)
+  // Alla fascia del ginocchio la griglia duplica i vertici per cambiare
+  // colore. Le due copie hanno la stessa V. La compressione deve fermarsi
+  // prima di quella riga anche quando il ginocchio sale fino alla giacca.
+  let bordo = -Infinity
+  for (let i = 0; i < B.Z.length; i++) {
+    if (B.Z[i] >> 6 === A.gamba && (B.Z[i] & 63) > 1) bordo = Math.max(bordo, B.U[2 * i + 1])
+  }
   for (let k = 0; k < B.I.length; k++) {
     const i = B.I[k]
     if (B.Z[i] >> 6 !== A.gamba || (B.Z[i] & 63) > 1) continue
     if (!sposta.has(i)) {
       p.fromArray(B.P, i * 3)
-      if (!J.pancaImbarco) {
+      if (!J.pancaImbarco && B.U[2 * i + 1] !== bordo) {
         p.sub(c)
         const a = p.dot(x), b = p.dot(z), h = p.dot(J.su)
         const r = Math.hypot(a / rx, b / rz)

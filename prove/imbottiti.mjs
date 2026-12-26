@@ -38,12 +38,39 @@ function valida(g) {
   assert(g.index.array.every(i => i < pos.count))
   assert.equal(g.index.count % 3, 0)
 }
+// Il cambio di colore duplica i vertici fra coscia e ginocchio.
+// Verifichiamo le due copie che i triangoli usano davvero. Se coincidono
+// posizione e tutti i delta, la cucitura regge anche fra due pose.
+function verificaGinocchia(base, fine) {
+  const gambe = g => g.index.array.filter(i => g.userData.zone[i] >> 6 === PARTE.gamba)
+  const da = gambe(base), a = gambe(fine), zone = base.userData.zone
+  assert.equal(da.length, a.length)
+  const bordo = new Map(), cuciti = new Set()
+  const pose = [fine.attributes.position, ...fine.morphAttributes.position]
+  for (let k = 0; k < da.length; k++) {
+    const i = da[k], banda = (zone[i] & 63) >> 1
+    if (banda > 1) continue
+    const chiave = P.fromBufferAttribute(base.attributes.position, i).toArray().join(',')
+    const altro = bordo.get(chiave)
+    if (!altro) bordo.set(chiave, { banda, j: a[k] })
+    else if (altro.banda !== banda) {
+      cuciti.add(chiave)
+      for (const [t, pos] of pose.entries()) {
+        const d = P.fromBufferAttribute(pos, altro.j).distanceTo(U.fromBufferAttribute(pos, a[k]))
+        assert(d < 1e-6, 'ginocchio aperto di ' + d * 1000 + ' mm nella posa ' + t)
+      }
+    }
+  }
+  assert(cuciti.size >= 12, 'occorrono entrambi gli anelli del ginocchio')
+}
+
 let memoria = 0
 for (const posto of POSTI_CABINA) {
   const [base, fine] = await Promise.all([passeggero(posto), passeggeroVicino(posto.giacca)])
   assert.equal(await passeggeroVicino(posto.giacca), fine)
   valida(base)
   valida(fine)
+  verificaGinocchia(base, fine)
   const prima = base.userData.zone.length, z = fine.userData.zone
   assert.deepEqual(z.slice(0, prima), base.userData.zone)
   const superfici = []
