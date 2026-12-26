@@ -44,7 +44,7 @@ button:focus-visible, summary:focus-visible { outline: 4px solid var(--oro); out
 @keyframes dondola { from { transform: rotate(-13deg) translateY(4px) } to { transform: rotate(13deg) translateY(-6px) } }
 .puntini { display: flex; gap: 12px; margin-top: 8px } .puntini i { width: 16px; height: 16px; border-radius: 50%; background: #fff; animation: salta .9s ease-in-out infinite alternate } .puntini i:nth-child(2) { animation-delay: .18s } .puntini i:nth-child(3) { animation-delay: .36s }
 @keyframes salta { from { transform: translateY(6px); opacity: .45 } to { transform: translateY(-8px); opacity: 1 } }
-body:not([data-schermo=carica]) #attesa { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .5s, visibility 0s .5s }
+body:not([data-schermo=carica], .sipario) #attesa { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .5s, visibility 0s .5s }
 
 /* ───── Copertina: un solo tasto ───── */
 #casa::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(11, 56, 120, .55), transparent 30%, transparent 68%, rgba(6, 28, 62, .7)) }
