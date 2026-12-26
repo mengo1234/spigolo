@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { materialeGente, PASSO } from './folla.js'
 import { occupati, seduto, POSTI_CABINA } from './veicoli.js'
-import { dichiarazioniFila, posizioneFila, normaleFila, filaSeduta, imbarco, sbarco, allaPorta, passeggero } from './imbarco-npc.js'
+import { dichiarazioniFila, posizioneFila, normaleFila, filaSeduta, imbarco, sbarco, allaPorta, passeggero, ORA_FILA, segna } from './imbarco-npc.js'
 import { MISURE } from './misure.js'
 import { uscita } from './salita.js'
 import { attesa, chiC, equipaggio, ORDINE_CABINA, punta } from './chi-sale.js'
@@ -22,14 +22,14 @@ const CANCELLO = { 'Malga Calice': 7.9, Blosegg: 2.4 } // dove aspetta la prima 
 const RITARDO = [0.1, 0.42, 0, 0.55, 0.24, 0.66, 0.16, 0.5], FILE = 10
 const VANNO = 13, SPARSI = 5.2 // dopo quanti secondi, ormai lontani, si cominciano a perdere di vista, e in quanti l'ultimo è andato: uno per volta, mai la fila intera
 const PERSONA = posizioneFila + `
-  vVia=mossa.y<-90.?clamp((mossa.z-${VANNO}.-ritardi[cq]*5.)/1.6,0.,1.):clamp(1.-mossa.z-ritardi[cq]*.6,0.,1.);`
+  vVia=mossa.y<-90.?clamp((mod(mossa.z,64.)-${VANNO}.-ritardi[cq]*5.)/1.6,0.,1.):clamp(1.-mod(mossa.z,64.)-ritardi[cq]*.6,0.,1.);`
 const SVANISCE = 'if(vVia>.001&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<vVia) discard;\n'
 const DICHIARA = dichiarazioniFila(RITARDO)
 function personale(base, chiave) {
-  const m = base.clone(); m.onBeforeCompile = (s, r) => { base.onBeforeCompile?.(s, r); s.vertexShader = s.vertexShader.replace('#include <common>', DICHIARA + '#include <common>').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>' + normaleFila).replace('#include <begin_vertex>', '#include <begin_vertex>' + PERSONA); s.fragmentShader = 'varying float vVia;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', SVANISCE + '#include <clipping_planes_fragment>') }
+  const m = base.clone(); m.onBeforeCompile = (s, r) => { base.onBeforeCompile?.(s, r); s.uniforms.uOra = ORA_FILA; s.vertexShader = s.vertexShader.replace('#include <common>', DICHIARA + '#include <common>').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>' + normaleFila).replace('#include <begin_vertex>', '#include <begin_vertex>' + PERSONA); s.fragmentShader = 'varying float vVia;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', SVANISCE + '#include <clipping_planes_fragment>') }
   m.customProgramCacheKey = () => 'fila-' + chiave; return m
 }
-const BUIO = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); BUIO.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', DICHIARA + '#include <common>').replace('#include <begin_vertex>', '#include <begin_vertex>' + PERSONA); s.fragmentShader = 'varying float vVia;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', SVANISCE + '#include <clipping_planes_fragment>') }; BUIO.customProgramCacheKey = () => 'fila-buio'
+const BUIO = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); BUIO.onBeforeCompile = (s) => { s.uniforms.uOra = ORA_FILA; s.vertexShader = s.vertexShader.replace('#include <common>', DICHIARA + '#include <common>').replace('#include <begin_vertex>', '#include <begin_vertex>' + PERSONA); s.fragmentShader = 'varying float vVia;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', SVANISCE + '#include <clipping_planes_fragment>') }; BUIO.customProgramCacheKey = () => 'fila-buio'
 let GENTE = null
 const SPOGLI = new Map(), SCI = 10 // la zona «sci» in PARTE di folla.js
 /** La stessa persona a mani libere: gli stessi vertici, con un indice che salta gli sci (si riconoscono dalla zona del colore). */
@@ -104,7 +104,7 @@ export class Figuranti {
   muovi(x, z, t, ora) {
     const i = this.imp, dv = Math.hypot(x - i.valle0[0], z - i.valle0[1]), dm = Math.hypot(x - i.monte0[0], z - i.monte0[1]), capo = dv < dm ? 'valle' : 'monte'
     if (Math.min(dv, dm) > MISURE.figuranti) return this.nascondi()
-    this.n = 1; const W = this.base(capo), K = i.corsa
+    ORA_FILA.value = ora % 3600; this.n = 1; const W = this.base(capo), K = i.corsa
     // l'addetto: fa tre passi, si ferma a guardare la linea, torna
     let [ax, az] = capo === 'valle' ? (this.cabine ? [-5.6, -3.9] : [-4.9, -0.6]) : (this.cabine ? [5.4, -3] : [5.3, 0.4]); const giro = 14, arrivi = capo === 'monte' && ((i.mia && i.mia.s > i.L - 9 ? (this.ospite = ora) : this.ospite ?? -99) > ora - 9), u = arrivi ? 0 : (ora % giro) / giro, va = smooth(0.08, 0.3, u) - smooth(0.58, 0.8, u), strada = va * 3.2, fase = u % .5
     const guarda = capo === 'valle' ? 1.15 : -1.15, dritto = u < 0.44 ? 0 : Math.PI, k = smooth(.08, .125, fase) * smooth(.3, .255, fase), svolta = smooth(0.02, 0.08, u) * (1 - smooth(0.3, 0.36, u)) + smooth(0.52, 0.58, u) * (1 - smooth(0.8, 0.86, u))
@@ -134,7 +134,7 @@ export class Figuranti {
         const w = W(-2.5, zq, 0.03); { const su = i.nastro && pavimento(i.nastro, zq); if (su) w[1] = Math.max(w[1], i.nastro.y + su) }
         // si arriva scivolando, uno dopo l'altro; in coda si sta tutti nella corsia di fuori, a due a due: quella di dentro resta libera per chi gioca
         const stretti = smooth(0.35, 0.95, b)
-        metti(w, w[3] + Math.PI, 0, 1 - Math.min(1, tau / .56), zq, arriva * 1.1, (k) => {
+        metti(w, w[3] + Math.PI, 0, 1 - Math.min(1, tau / .56), zq, segna(arriva * 1.1, n), (k) => {
           const g = qui.indexOf(k); if (g < 0) return [0, 900]
           const R = RITARDO[(k + n * 3 & 7)], storto = 0.2 * Math.sin(n * 3.1 + k * 2.3), largo = 0.1 * Math.sin(n * 1.7 + k * 4.1), v = 1 - Math.min(1, Math.max(0, arriva - R * 1.6) / ENTRA), da = SCIVOLA * v * v
           if (aperto <= 0) {
@@ -151,7 +151,7 @@ export class Figuranti {
         // ci si alza uno alla volta, la rampa dà la spinta a ognuno la sua, e si va giù per la pista
         const L = (this.vie ??= [this.via(-1), this.via(1)])[n & 1], corre = Math.min(tau, 9), d = tau * 1.4 + 0.24 * corre * corre + 0.24 * 18 * (tau - corre), u = Math.min(L.length - 1.01, d / 1.5), e = Math.floor(u), f = u - e, A = L[e], B = L[e + 1]
         const X = A[0] + (B[0] - A[0]) * f, Z = A[1] + (B[1] - A[1]) * f, yaw = A[2] + (B[2] - A[2]) * f, sx = Math.sin(yaw), sz = Math.cos(yaw), h = (l, s) => i.suolo(X + sz * l + sx * s, Z - sx * l + sz * s), piano = smooth(2, 7, d)
-        metti([X, h(0, 0) * (1 - piano) + (h(0, -1.4) + h(0, 1.4)) / 2 * piano + 0.03, Z], yaw, Math.atan((h(0, -1.2) - h(0, 1.2)) / 2.4) * smooth(0, 1.5, d), 0, -99, tau, (k) => {
+        metti([X, h(0, 0) * (1 - piano) + (h(0, -1.4) + h(0, 1.4)) / 2 * piano + 0.03, Z], yaw, Math.atan((h(0, -1.2) - h(0, 1.2)) / 2.4) * smooth(0, 1.5, d), 0, -99, segna(tau, n), (k) => {
           if (!qui.includes(k)) return [0, 900]
           const R = RITARDO[k], via = Math.max(0, tau - R), va = Math.min(via, 9), D = Math.min(tau, R) * 1.25 + via * (1.4 + 0.3 * Math.sin(n + k * 2.6)) + (0.2 + 0.07 * Math.sin(n * 2.2 + k * 1.9)) * (va * va + 18 * (via - va)), l = this.centri[k] * 0.55 * smooth(2, 16, D), v = Math.max(-7, Math.min(7, D - d))
           // appena si comincia a perderlo di vista, al suo posto c'è uno sciatore vero che continua la discesa (affollamento.js)
