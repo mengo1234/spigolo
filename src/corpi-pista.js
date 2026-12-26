@@ -41,10 +41,10 @@ import { cappello } from './berretti.js'
  *   caschi    le due finezze di caschi.js, berretti.js e zaini.js   ms       millesimi per quadro per cucirli
  */
 export const QUALITA_PISTA = {
-  leggera: { quanti: 2, tieni: 3, entra: 9, fine: 0, caschi: [2, 2], ms: 1.5 },
-  media: { quanti: 3, tieni: 4, entra: 14, fine: 3.5, caschi: [1, 2], ms: 2 },
-  alta: { quanti: 4, tieni: 6, entra: 18, fine: 5, caschi: [1, 2], ms: 2 },
-  ultra: { quanti: 9, tieni: 14, entra: 40, fine: 14, caschi: [0, 1], ms: 4 },
+  leggera: { quanti: 2, tieni: 3, entra: 9, oltre: 26, inPiu: 1, fine: 0, caschi: [2, 2], ms: 1.5 },
+  media: { quanti: 3, tieni: 4, entra: 14, oltre: 38, inPiu: 2, fine: 3.5, caschi: [1, 2], ms: 2 },
+  alta: { quanti: 4, tieni: 6, entra: 18, oltre: 55, inPiu: 3, fine: 5, caschi: [1, 2], ms: 2 },
+  ultra: { quanti: 9, tieni: 14, entra: 40, oltre: 85, inPiu: 4, fine: 14, caschi: [0, 1], ms: 4 },
 }
 const N = 83, LIV = 215 * 4, AVANTI = 0.03, CARNAGIONE = [0xc9a08c, 0xc9a08c, 0xb98a72, 0xc7a797, 0xa9775a, 0x8a5d42, 0xbf9079, 0x6b4531]
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q_ = () => new THREE.Quaternion(), Y = V(0, 1, 0), MEZZO = Q_().setFromAxisAngle(Y, Math.PI), M4 = new THREE.Matrix4(), UNO = V(1, 1, 1), respiro = () => new Promise((r) => setTimeout(r, 0))
@@ -200,6 +200,9 @@ function appoggi(o, n) {
 /** Fissa come sta un osso nel mondo della persona; i figli si rifanno con avanti(). */
 const fissa = (P, i, w) => { const p = K.PADRE[i], R = P.R; if (p >= 0) q2.set(-R[p * 4], -R[p * 4 + 1], -R[p * 4 + 2], R[p * 4 + 3]).multiply(w); else q2.copy(w); q2.toArray(P.q, i * 4); w.toArray(R, i * 4) }
 
+/** Chi è stato colpito, da un urto o da altro, finché non torna a sciare: il corpo vero gli serve anche da lontano, per cadere e tenersi dove fa male. */
+const preso = (n) => !!(n.azione && (n.azione.terra || n.azione.urto || n.azione.fer))
+
 export class CorpiPista {
   /** persone: () => la folla delle feste (src/persone.js), per dividere con lei le righe delle ossa e i materiali; senza, se li fa da solo. */
   constructor({ persone = () => null, livello = livelloDi() } = {}) { this.persone = persone; this.Q = {}; this.qualita(livello); qualita.suCambio(() => this.qualita(livelloDi())); this.pronti = new Map(); this.usati = 0; this.lavoro = null; this.attesa = null; this.vicino = 1e9; this.guasti = 0 }
@@ -215,19 +218,25 @@ export class CorpiPista {
 
   /** A ogni quadro, per ogni sciatore vivo, dopo che si è mosso. C: la sua corporatura in folla.js. */
   veste(n, C, dist, dt) { n.stoffa = C; if (this.strada) dist = this.strada(n, dist) // chi sta davanti a un mezzo che corre si prepara prima: src/investire.js
-    const o = n.corpoVero, Q = this.Q
-    if (n.ossuto || (n.azione && !o && !this.veste1(n, dist))) { if (o) this.svesti(n); return }
+    const o = n.corpoVero, Q = this.Q, male = preso(n), entra = male ? Q.oltre : Q.entra
+    if (n.ossuto || (n.azione && !o && !male && !this.veste1(n, dist))) { if (o) this.svesti(n); return }
     if (!o) {
-      if (dist > Q.entra || this.usati >= Q.quanti) return; const p = this.pronti.get(n)
-      if (!p) { if (dist < this.vicino) { this.vicino = dist; this.attesa = n } return }
+      const p = this.pronti.get(n); if (!p) { const u = this.urgenza(n, dist, male); if (u < this.vicino) { this.vicino = u; this.attesa = n } return }
+      if (dist > entra || this.usati >= Q.quanti + (male ? Q.inPiu : 0)) return
       if (!disegnabile(p.g)) return // la figura leggera resta finché il corpo vero non è pronto anche sulla scheda grafica
       p.passo = p.peso = p.stile = null
-      n.corpoVero = p; p.mix = 0; p.esce = false; this.usati++; n.corpo.add(p.g); return this.anima(n, p, dist, 0)
+      n.corpoVero = p; p.mix = 0; p.esce = false; this.usati++; n.corpo.add(p.g); this.anima(n, p, dist, 0); if (n.azione?.fer && !p.carne.scritta) { p.g.updateWorldMatrix(true, false); this.eredita?.(n, p) } return // già ferito da lontano: le macchie passano sul corpo nuovo
     }
-    o.esce = esceDiPista(dist,Q.entra); this.anima(n, o, dist, dt)
+    o.esce = esceDiPista(dist, entra); this.anima(n, o, dist, dt)
+  }
+  /** Chi si cuce prima (il numero più basso): chi è a terra, poi quello contro cui si sta andando, poi il più vicino. */
+  urgenza(n, dist, male) {
+    const Q = this.Q, d = this.d; if (male) return dist < Q.oltre && this.usati < Q.quanti + Q.inPiu ? dist - 1e3 : 1e9
+    if (d?.v > 4 && dist < Q.entra + d.v * 1.5) { const x = n.x - d.x, z = n.z - d.z, s = Math.sin(d.rotta), c = -Math.cos(d.rotta); if (x * s + z * c > 0 && Math.abs(x * c - z * s) < 2.5) return dist - 500 }
+    return dist > Q.entra || this.usati >= Q.quanti ? 1e9 : dist
   }
   /** Uno a cui sta succedendo qualcosa: ha già il suo corpo, o ce l'ha pronto? Allora lo tiene, e non cambia persona a metà caduta. */
-  veste1(n, dist) { return !!n.corpoVero || (!n.ossuto && this.pronti.has(n) && dist <= this.Q.entra && this.usati < this.Q.quanti) }
+  veste1(n, dist) { return !!n.corpoVero || (!n.ossuto && this.pronti.has(n) && dist <= (preso(n) ? this.Q.oltre : this.Q.entra) && this.usati < this.Q.quanti + (preso(n) ? this.Q.inPiu : 0)) }
   anima(n, o, dist, dt) {
     const cambio = cambioInPista(n)
     o.mix = Math.min(1, Math.max(0, o.mix + (o.esce ? -dt : dt) * (cambio ? 3 : 5))); if (o.esce && !o.mix) return this.svesti(n)
@@ -242,10 +251,10 @@ export class CorpiPista {
 
   /** A fine giro: si cuce un pezzetto del corpo che serve di più, e si buttano quelli che non servono da un po'. */
   fine() {
-    this.giro = (this.giro ?? 0) + 1; const Q = this.Q
+    this.giro = (this.giro ?? 0) + 1; const Q = this.Q, tieni = Q.tieni + (this.attesa && preso(this.attesa) ? Q.inPiu : 0)
     if (!this.lavoro && this.attesa && this.guasti < 3) {
-      if (this.pronti.size >= Q.tieni) { let v = null; for (const o of this.pronti.values()) if (!o.n.corpoVero && (!v || o.visto < v.visto)) v = o; if (v) this.butta(v) }
-      if (this.pronti.size < Q.tieni) { const n = this.attesa; this.lavoro = this.cuci(n).catch((e) => { this.guasti++; console.warn('[corpi in pista]', e) }).finally(() => { this.lavoro = null }) }
+      if (this.pronti.size >= tieni) { let v = null; for (const o of this.pronti.values()) if (!o.n.corpoVero && (!v || o.visto < v.visto)) v = o; if (v) this.butta(v) }
+      if (this.pronti.size < tieni) { const n = this.attesa; this.lavoro = this.cuci(n).catch((e) => { this.guasti++; console.warn('[corpi in pista]', e) }).finally(() => { this.lavoro = null }) }
     }
     this.attesa = null; this.vicino = 1e9
   }

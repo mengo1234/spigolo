@@ -64,9 +64,9 @@ export class CorpiVeri {
   }
   /** Lascia il corpo: torna quello leggero. */
   lascia(n) { const o = n.ossuto; if (!o) return; o.g.visible = false; o.g.removeFromParent(); o.mix = 0; o.carne.lava(); this.liberi.push(o); n.ossuto = null; n.maglie[0].parent.visible = true }
-  /** A ogni quadro, per chi è vicino. n: { corpo, maglie } di gente-pista; w: i pesi delle mosse. */
+  /** A ogni quadro, per chi è vicino (chi è a terra lo tiene anche più in là). n: { corpo, maglie } di gente-pista; w: i pesi delle mosse. */
   veste(n, chi, w, dist, dt) {
-    this.conta(); if (dist > 34 || (!n.ossuto && this.usati >= VICINI + 2)) { if (n.ossuto) { n.ossuto.mix -= dt * 5; if (n.ossuto.mix <= 0 || dist > 60) return this.lascia(n) } else return } else if (!n.ossuto) { if (dist > 28) return; const o = this.chiedi(chi.nome, chi); if (!o) return; n.ossuto = o; o.mix = n.corpoVero ? 1 : 0; n.corpo.add(o.g); chi.tingi?.(o); o.nato = true } else n.ossuto.mix = Math.min(1, n.ossuto.mix + dt * 5)
+    this.conta(); const giu = n.azione?.terra ? 20 : 0; if (dist > 34 + giu || (!n.ossuto && this.usati >= VICINI + 2)) { if (n.ossuto) { n.ossuto.mix -= dt * 5; if (n.ossuto.mix <= 0 || dist > 60 + giu) return this.lascia(n) } else return } else if (!n.ossuto) { if (dist > 28 + giu) return; const o = this.chiedi(chi.nome, chi); if (!o) return; n.ossuto = o; o.mix = n.corpoVero ? 1 : 0; n.corpo.add(o.g); chi.tingi?.(o); o.nato = true } else n.ossuto.mix = Math.min(1, n.ossuto.mix + dt * 5)
     const o = n.ossuto, L = dist < (o.L ? 6.5 : 7.5) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV; o.L = L; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = o.mix; D[k + 3] = 1; o.maglie[0].visible = !L; o.maglie[1].visible = !!L; n.maglie[0].parent.visible = o.mix < 1; const cose = o.mix > 0.5; for (const m of [...o.sci, ...o.aste]) m.visible = cose; if (n.azione?.perso) { for (const s of o.sci) s.visible &&= !n.azione.perso.sci; o.aste[1].visible &&= !n.azione.perso.asta } /* volati via nell'urto: src/urti.js */ if (o.caschi) o.caschi.forEach((c, i) => { c.visible = cose && i === L && n.azione?.perso?.casco !== 'via' })
     o.az = n.azione; this.posa(o, w, chi); if (n.azione?.perso?.casco === 'vuole' && o.caschi && o.mix > 0.9) this.saltaCasco(n, o, L)
     if (o.nato) { o.nato = false; this.eredita(n, o) }
