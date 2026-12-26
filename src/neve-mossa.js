@@ -2,6 +2,7 @@
 // e cose ci salgono davvero; la disegna una maglia sua, fitta, sopra il pendio. Quadretti di 8 m con un punto ogni mezzo metro, che nascono solo dove serve:
 // sono contati, e quelli lontani da chi gioca dopo un po' si spianano da soli. La neve non si crea: `togli` rende i metri cubi, `versa` li rimette.
 import * as THREE from 'three'
+import { Briciole } from './briciole-mucchi.js'
 
 export const CELLA = 0.5, N = 16, V = N + 1, LATO = CELLA * N, AREA = CELLA * CELLA
 export const REGOLE = { alto: 3.6, fondo: -0.55, regge: 0.8, pressata: 1.05, lontano: 110, riposo: 100, svanisce: 0.93 } // metri, metri, pendenza della neve smossa e di quella pressata, metri, secondi, quanto resta a ogni secondo
@@ -52,7 +53,7 @@ export class NeveMossa {
     let via = null, m = 45; for (const q of this.T.values()) { const d = Math.hypot((q.a + 0.5) * LATO - this.x, (q.b + 0.5) * LATO - this.z); if (d > m && Math.abs(q.a - a) + Math.abs(q.b - b) > 2) { m = d; via = q } }
     if (via) this.elimina(via); return !!via
   }
-  elimina(q) { this.T.delete(q.k); this.liberi.push(q.posto); this.sporchi.delete(q); this.vivi.delete(q); this.K = NaN; (this.spenti ??= []).push(q.posto); this.attorno(q) }
+  elimina(q) { this.T.delete(q.k); this.liberi.push(q.posto); this.sporchi.delete(q); this.vivi.delete(q); this.K = NaN; (this.spenti ??= []).push(q.posto); this.briciole?.via(q.k); this.attorno(q) }
   dove(x, z) { return chiave(Math.floor(x / LATO), Math.floor(z / LATO)) }
   attorno(q) { for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const o = this.T.get(chiave(q.a + a, q.b + b)); if (o) this.sporchi.add(o) } }
   /** Aggiunge d metri a un punto della griglia, dentro i limiti; rende quanti ne ha messi davvero. */
@@ -125,14 +126,14 @@ export class NeveMossa {
     if ((this.ogni += dt) > 1) { this.ogni = 0
       for (const q of [...this.T.values()]) { if (this.t - q.t < REGOLE.riposo || Math.hypot((q.a + 0.5) * LATO - x, (q.b + 0.5) * LATO - z) < REGOLE.lontano) continue
         let m = 0; for (let k = 0; k < N * N; k++) { q.d[k] *= REGOLE.svanisce; m = Math.max(m, Math.abs(q.d[k])) } if (m < 0.012) this.elimina(q); else this.attorno(q) } }
-    this.disegna(fine)
+    this.disegna(fine); this.briciole?.passo(x, z)
   }
   svuota() { for (const q of [...this.T.values()]) this.elimina(q); this.disegna() }
 
   // ───────── Vedersi
   /** materia: la neve del pendio. vista(x, z): il pendio com'è disegnato. Il buco si apre come in solchi.js: prima questa, poi un coperchio di sola profondità, poi il pendio. */
   monta(scena, materia, vista, margine) {
-    this.margine = margine
+    this.margine = margine; this.briciole = new Briciole(scena)
     const n = this.n, g = this.g = new THREE.BufferGeometry(), c = this.c = new THREE.BufferGeometry(), at = (geo, nome) => { const a = new THREE.BufferAttribute(new Float32Array(n * V * V * 3), 3); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(nome, a); return a }
     this.vista = vista; this.P = at(g, 'position'); this.Nn = at(g, 'normal'); this.D = at(g, 'dati'); this.C = at(c, 'position')
     const I = new Uint32Array(n * N * N * 6); let q = 0; for (let t = 0; t < n; t++) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = t * V * V + j * V + i; I.set([a, a + V, a + 1, a + 1, a + V, a + V + 1], q); q += 6 }
@@ -157,9 +158,9 @@ export class NeveMossa {
         P[k + 1] = H[e] + (buco || pieno ? d : accanto ? 0.006 : max > NIENTE ? -0.025 : -3) // la neve intatta la disegna il pendio
         K[k + 1] = H[e] + (buco ? 0.012 + Math.min(0.05, Math.max(0, -d - 0.1) * 0.25) /* al centro più alto: il pendio, disegnato a triangoli più larghi, non spunta */ : accanto ? 0.002 : -3.5) // il coperchio finisce sempre prima: niente fessure
         const gx = (H[e + 1] + Q[e + 1] - H[e - 1] - Q[e - 1]) / (2 * CELLA), gz = (H[e + E] + Q[e + E] - H[e - E] - Q[e - E]) / (2 * CELLA), l = 1 / Math.hypot(gx, 1, gz); W[k] = -gx * l; W[k + 1] = l; W[k + 2] = -gz * l
-        const poca = Math.min(1, Math.max(0, (Math.max(max, -min) - 0.02) / 0.10)), R = this.margine?.(P[k], P[k + 2]), mar = R ? Math.max(-4, Math.min(4, R.margine)) : 6; D[k] = R ? R.lat ?? 0.013 : 0.013; D[k + 1] = mar + (6 - mar) * poca; D[k + 2] = 0 // 6 = neve smossa: qui la roccia non affiora; dove è mossa appena restano le righe del gatto
+        const poca = Math.min(1, Math.max(0, (Math.max(max, -min) - 0.02) / 0.10)), R = this.margine?.(P[k], P[k + 2]), mar = R ? Math.max(-4, Math.min(4, R.margine)) : 6; D[k] = R ? R.lat ?? 0.013 : 0.013; D[k + 1] = mar + (6 - mar) * poca + (poca >= 1 && d > 0 ? Math.min(1, d * 4) * (1 - this.duro(q.a * N + i, q.b * N + j)) : 0); D[k + 2] = 0 // 6 = neve smossa: qui la roccia non affiora, da 6 a 7 quanto è sciolta e a grumi; dove è mossa appena restano le righe del gatto
       }
-      manda(q.posto) }
+      this.briciole?.rifai(q.k, q.a * N, q.b * N, N, CELLA, (i, j) => Q[(j + 1) * E + i + 1], (i, j) => this.duro(q.a * N + i, q.b * N + j), (i, j) => H[(j + 1) * E + i + 1] + Q[(j + 1) * E + i + 1]); manda(q.posto) }
     let alto = 0; for (const q of this.T.values()) alto = Math.max(alto, q.posto + 1); this.g.setDrawRange(0, alto * N * N * 6); this.c.setDrawRange(0, alto * N * N * 6); this.m.visible = this.o.visible = alto > 0
   }
 }

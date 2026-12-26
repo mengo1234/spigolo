@@ -3,12 +3,13 @@
 import * as THREE from 'three'
 import { Banco } from './banco.js'
 import { cingolo } from './cingoli.js'
-import { CINGOLO, gatto, LAMA, RUOTE, TINTE } from './gatti.js'
+import { CINGOLO, gatto, LAMA, PUNTE, RUOTE, TINTE } from './gatti.js'
 import { motoslitta } from './macchine.js'
 import { NASTRO, slitta } from './slitte.js'
 import { limita } from './corpo.js'
 
-const SLITTE = ['corpo', 'manubrio', 'pattino', 'costola'], GATTI = ['corpo', 'vetri', 'ruota', 'lama', 'fresa', 'costola']
+const PATTINI = 0.56 // metà carreggiata degli sci delle motoslitte: la stessa in slitte.js, macchine.js e solchi-mezzi.js
+const SLITTE = ['corpo', 'manubrio', 'pattino', 'costola'], GATTI = ['corpo', 'vetri', 'ruota', 'motrice', 'rullo', 'lama', 'fresa', 'costola']
 const deiGatti = (tipo, tinta = TINTE[tipo], nome = 'Gatto delle nevi') => ({ di: 'gatto', tipo, nome, pezzi: tipo === 'navetta' ? GATTI.filter((p) => p !== 'fresa') : GATTI, nastro: cingolo(...CINGOLO.giro), passo: CINGOLO.giro[4], fa: (B, numero, p) => gatto(B, tipo, tinta, numero, p) })
 const delleSlitte = (tipo, v, nome) => ({ di: 'slitta', tipo, nome, pezzi: SLITTE, nastro: cingolo(...NASTRO[tipo][0]), passo: NASTRO[tipo][0][4], fa: (B, numero, p) => slitta(B, tipo, v, p, numero) })
 /** Tutti i mezzi che si possono guidare. I nomi sono quelli delle serie parcheggiate (arredo-pista.js, avventura.js). */
@@ -25,7 +26,7 @@ let vetro = null; const materiaVetro = () => vetro ??= new THREE.MeshStandardMat
 export function prepara(nome, numero = '4', grado = 2) {
   const k = `${nome}:${numero}:${grado}`; let p = pronti.get(k); if (p) return p
   const T = MEZZI[nome]; p = { nome, T, m: {}, manca: T.pezzi.length }; pronti.set(k, p)
-  for (const q of T.pezzi) { const B = new Banco((q === 'costola' || q === 'ruota') && grado > 1 ? 1 : grado); coda.push({ p, nome: q, B, g: T.fa(B, numero, q) }) } return p
+  for (const q of T.pezzi) { const B = new Banco(q === 'costola' && grado > 1 ? 1 : grado); coda.push({ p, nome: q, B, g: T.fa(B, numero, q) }) } return p
 }
 /** Millisecondi da spendere; Infinity finisce tutto. */
 export function lavora(ms = 1.5, solo = null) {
@@ -45,7 +46,7 @@ export class MezzoVisto {
     const metti = (nome, x = 0, y = 0, z = 0, sx = 0) => { const o = maglia(nome), p = new THREE.Group(); o.position.set(sx - x, -y, -z); p.position.set(x, y, z); p.add(o); t.add(p); return p }
     const tante = (nome, n) => { const c = new THREE.InstancedMesh(pezzi.m[nome].geometry, pezzi.m[nome].material, n); c.castShadow = c.receiveShadow = true; c.frustumCulled = false; c.userData.senzaPiede = true; c.instanceMatrix.setUsage(THREE.DynamicDrawUsage); t.add(c); return c }
     metti('corpo'); this.lati = gattoso ? [-CINGOLO.x, CINGOLO.x] : [0]
-    if (gattoso) { const v = metti('vetri').children[0]; v.material = materiaVetro(); v.castShadow = false; v.renderOrder = 3; this.pala = metti('lama', ...LAMA.perno); if (pezzi.m.fresa) this.pennello = metti('fresa', 0, 0.75, -1.95); this.ruote = tante('ruota', RUOTE.z.length * 4) } else { this.manubrio = metti('manubrio', 0, 1.0, 0.07); this.pattini = [metti('pattino', 0.52, 0, 0.8), metti('pattino', -0.52, 0, 0.8, -1.04)] }
+    if (gattoso) { const v = metti('vetri').children[0]; v.material = materiaVetro(); v.castShadow = false; v.renderOrder = 3; this.pala = metti('lama', ...LAMA.perno); if (pezzi.m.fresa) this.pennello = metti('fresa', 0, 0.75, -1.95); this.ruote = tante('ruota', RUOTE.z.length * 4); this.punte = [['motrice', PUNTE.motrice], ['rullo', PUNTE.rullo]].map(([n, P]) => ({ o: tante(n, 2), P })) } else { this.manubrio = metti('manubrio', 0, 1.0, 0.07); this.pattini = [metti('pattino', PATTINI, 0, 0.8), metti('pattino', -PATTINI, 0, 0.8, -2 * PATTINI)] }
     this.costole = tante('costola', T.nastro.length * this.lati.length); this.p = [0, 0, 0]; this.gira([0, 0], true); scena.add(g)
   }
   /** Le costole avanzano di quanto ha fatto ogni cingolo: basta spostarle di una frazione di passo, sono tutte uguali. Le ruote girano di quanto corre il nastro. */
@@ -53,7 +54,8 @@ export class MezzoVisto {
     const { nastro: P, passo } = this.T, L = this.lati, t = this.tt ??= [0, 0]; let mosso = subito
     for (let k = 0; k < L.length; k++) { const u = -(giri[L.length > 1 ? 1 - k : 0] ?? 0) / passo, f = u - Math.floor(u); if (Math.abs(f - t[k]) > 1e-4) mosso = true; t[k] = f } if (!mosso) return // a terra il nastro va all'indietro
     let n = 0; for (let k = 0; k < L.length; k++) for (let i = 0; i < P.length; i++) { const p = fra(P, i, t[k], this.p); this.costole.setMatrixAt(n++, M.compose(V.set(L[k], p[0], p[1]), Q.setFromAxisAngle(X, p[2]), UNO)) } this.costole.instanceMatrix.needsUpdate = true
-    if (this.ruote) { n = 0; for (let k = 0; k < 2; k++) for (const z of RUOTE.z) for (const s of [-1, 1]) this.ruote.setMatrixAt(n++, M.compose(V.set(L[k] + s * RUOTE.dx, RUOTE.y, z), Q.setFromAxisAngle(X, (giri[1 - k] ?? 0) / RUOTE.r).multiply(Q1.setFromAxisAngle(SU, s > 0 ? 0 : Math.PI)), UNO)); this.ruote.instanceMatrix.needsUpdate = true }
+    if (this.ruote) { n = 0; for (let k = 0; k < 2; k++) for (const z of RUOTE.z) for (const s of [-1, 1]) this.ruote.setMatrixAt(n++, M.compose(V.set(L[k] + s * RUOTE.dx, RUOTE.y, z), Q.setFromAxisAngle(X, (giri[1 - k] ?? 0) / RUOTE.r).multiply(Q1.setFromAxisAngle(SU, s > 0 ? 0 : Math.PI)), UNO)); this.ruote.instanceMatrix.needsUpdate = true
+      for (const { o, P } of this.punte) { for (let k = 0; k < 2; k++) o.setMatrixAt(k, M.compose(V.set(L[k], PUNTE.y, P.z), Q.setFromAxisAngle(X, (giri[1 - k] ?? 0) / P.r), UNO)); o.instanceMatrix.needsUpdate = true } }
   }
   /** f: la fisica (fisica-mezzi.js). */
   segui(f, dt = 0) {
@@ -65,5 +67,5 @@ export class MezzoVisto {
   }
   /** La lama: quota del filo da terra in metri (un po' sale dritta, un po' si rovescia indietro e tiene la neve); `scrolla` 0 … 1: il colpo che la svuota. */
   alza(b, scrolla = 0) { this.lama = b; this.pala.position.y = LAMA.perno[1] + 0.3 * b; this.pala.rotation.x = -Math.asin(limita(0.86 * b / 1.6, -0.4, 0.86)) + scrolla * 0.85; if (this.pennello) this.pennello.rotation.x = b > 0.1 ? 0.22 : 0 }
-  togli() { this.scena.remove(this.g); this.costole.dispose(); this.ruote?.dispose() }
+  togli() { this.scena.remove(this.g); this.costole.dispose(); this.ruote?.dispose(); for (const q of this.punte ?? []) q.o.dispose() }
 }
