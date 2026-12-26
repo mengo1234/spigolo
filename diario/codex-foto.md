@@ -6,6 +6,20 @@ Confronti del gioco e dei modelli, preparati durante i lavori di Codex e degli a
 
 ## Atleti e soccorso
 
+### Sci e snowboard a piedi
+
+Prima a sinistra, dopo a destra. In fresca con scarponi da sci, in fresca con scarponi da snowboard e sulla battuta. Il giocatore è alla stessa fase del passo nelle due colonne. [Come ripetere la prova](codex-passo-scarponi.md).
+
+[![Passo e recupero della punta](../prove/fogli/codex-passo-scarponi.jpg)](../prove/fogli/codex-passo-scarponi.jpg)
+
+### Mani in fila
+
+Prima a sinistra, dopo a destra. Sono proiezioni di controllo delle geometrie di gioco, con illuminazione semplificata. Guardare l’incavo tra indice e pollice e il punto dove esce il bastoncino sotto il mignolo. I materiali in partita vanno valutati con le foto WebGL.
+
+[![Tre prese delle sagome in fila](../prove/fogli/codex-guanti-profilo.jpg)](../prove/fogli/codex-guanti-profilo.jpg)
+
+### Divise e tessuti
+
 Le scene di soccorso e la camminata sono state riprese da Claude sulla sua consegna. Sono il riferimento per il confronto con le nuove divise e la forma dei pantaloni.
 
 [![Carabinieri e soccorso sulle piste](../prove/fogli/soccorsi-e-ronda.jpg)](../prove/fogli/soccorsi-e-ronda.jpg)
