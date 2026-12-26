@@ -178,8 +178,8 @@ export class Incendio {
       this.lastre = [lastra(7, 3), lastra(5, 8)].map((g) => { const o = new THREE.InstancedMesh(g, q, INCENDIO.segni * 26); o.count = 0; o.renderOrder = -26.2; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.userData.senzaPiede = true; this.scena.add(o); return o }); this.lastra = [0, 0] }
   /** Tutto quello che il fuoco disegna, pronto per la scheda grafica prima che serva: senza, le prime fiamme si vedono in ritardo. */
   scalda(sc) {
-    if (this.caldo || !sc?.compila) return; this.caldo = true; this.pitture(); this.erba(); this.vetrini(); const n = 3, g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); g.setAttribute('dati', new THREE.BufferAttribute(new Float32Array(16), 4)); const G = new THREE.Group()
-    this.matS.forEach((q, k) => { const o = new THREE.Mesh(g, q); o.receiveShadow = k === 2; G.add(o) }); sc.compila([G, this.fuoco, this.fumo, this.ciuffi, ...this.lastre], this.scena, { cede: true, pausa: 30 }).then(() => g.dispose(), () => {})
+    if (this.caldo || !sc?.guardia) return; this.caldo = true; this.pitture(); this.erba(); this.vetrini(); const n = 3, g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); g.setAttribute('dati', new THREE.BufferAttribute(new Float32Array(16), 4)); const G = new THREE.Group()
+    this.matS.forEach((q, k) => { const o = new THREE.Mesh(g, q); o.receiveShadow = k === 2; G.add(o) }); sc.guardia.prepara([...G.children, this.fuoco, this.fumo, this.ciuffi, ...this.lastre], this.scena, sc.c)
   }
   /** I ciuffi si alzano dalla neve dove è diventata sottile: attorno a ognuno se ne scioglie un po' di più. */
   spunta(m) { const S = this.M.mossa; for (const [i, x, z, k, h, g] of m.userData.ciuffi) { const q = -(S?.quanto(x, z) ?? 0), su = limita((q - 0.24) / 0.12, 0, 1); this.ciuffi.setMatrixAt(i, W4.compose(V.set(x, this.M.altezza(x, z) - 0.02 - 0.3 * (1 - su), z), Q.setFromAxisAngle(SU, g), W.set(k, h, k))) } this.ciuffi.instanceMatrix.needsUpdate = true }

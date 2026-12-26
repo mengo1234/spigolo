@@ -9,6 +9,14 @@ const caso = (i, j) => { const n = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
 const ORDINE = -27, NIENTE = 0.004 // dopo il coperchio dei solchi (−28), prima del pendio (0)
 const chiave = (a, b) => (a + 4096) * 8192 + b + 4096
 
+/**
+ * Neve sotto un coperchio di sola profondità (geometria con la sola posizione). Se lo sguardo tocca il coperchio ma non il fondo che ci sta sotto (di
+ * striscio, o per un attimo mentre la neve cambia) il pendio non passa e non resta nessun colore: un buco nero. Questa si disegna per prima e non occupa posto.
+ */
+export function sottopelle(scena, geometria) {
+  const q = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.87, 0.885, 0.912), roughness: 0.8, envMapIntensity: 0.55, flatShading: true, depthTest: false, depthWrite: false }); q.userData.insieme = [0, 0]
+  const m = new THREE.Mesh(geometria, q); m.renderOrder = -31; m.receiveShadow = true; m.frustumCulled = false; m.matrixAutoUpdate = false; m.userData.senzaPiede = true; scena.add(m); return m
+}
 export class NeveMossa {
   /** base(x, z): la neve com'era; vista(x, z): la neve com'è disegnata, senza questa; n: quanti quadretti al massimo. */
   constructor(base, n = 96) { Object.assign(this, { base, n, usa: n }); this.T = new Map(); this.liberi = Array.from({ length: n }, (_, i) => n - 1 - i); this.sporchi = new Set(); this.vivi = new Set(); this.x = this.z = 0; this.t = 0; this.ogni = 0; this.K = NaN; this.Q = null }
@@ -132,7 +140,7 @@ export class NeveMossa {
     this.m = new THREE.Mesh(g, materia); this.m.receiveShadow = this.m.castShadow = true; this.m.renderOrder = ORDINE
     this.m.customDepthMaterial = new THREE.MeshDepthMaterial({ polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 8 }) // senza, il fianco in ombra si rigava da solo
     const cieco = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); cieco.userData.insieme = [0, 0]
-    this.o = new THREE.Mesh(c, cieco); this.o.renderOrder = ORDINE + 1
+    this.o = new THREE.Mesh(c, cieco); this.o.renderOrder = ORDINE + 1; sottopelle(this.o, c) // segue il coperchio: si vede e si spegne con lui
     for (const m of [this.m, this.o]) { m.frustumCulled = false; m.visible = false; m.matrixAutoUpdate = false; m.userData.senzaPiede = true; g.setDrawRange(0, 0); c.setDrawRange(0, 0); scena.add(m) }
   }
   disegna(fine = 1e18) {

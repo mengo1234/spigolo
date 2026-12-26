@@ -47,7 +47,7 @@ export class Danni {
   // ───────── Il fuoco
   /** Quanto è bruciata la carrozzeria e quanto brillano le braci, poi si disegna tutto. */
   vedi(dt, S) {
-    if (!this.inc_?.caldo && this.G.sc?.compila && this.G.lista.some((q) => q.f && Math.hypot(q.f.x - S.d.x, q.f.z - S.d.z) < 70)) this.inc.scalda(this.G.sc) // vicino a un mezzo il fuoco si tiene pronto
+    if (!this.inc_?.caldo && this.G.sc?.guardia && this.G.lista.some((q) => q.f && Math.hypot(q.f.x - S.d.x, q.f.z - S.d.z) < 70)) this.inc.scalda(this.G.sc) // vicino a un mezzo il fuoco si tiene pronto
     for (const q of this.G.lista) if (q.arde) { const u = q.arde; if (q.brucia) { u.uBr.value = Math.min(0.78, u.uBr.value + dt * 0.085); u.uBrace.value += (1 - u.uBrace.value) * dt * 2 } else if (q.bruciato) { u.uBr.value = Math.min(1, u.uBr.value + dt * 0.05); u.uBrace.value += (0 - u.uBrace.value) * dt * 0.055 } else u.uBrace.value *= Math.exp(-dt * 1.5) }
     if (this.inc_) { const o = this.G.sc?.c?.position ?? S.d; this.inc_.passo(dt, o) }
   }
