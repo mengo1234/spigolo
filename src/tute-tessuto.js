@@ -48,7 +48,7 @@ vec3 tessutoCucito(vec2 uvPezza, vec3 base, vec3 spalla, vec3 bordo, inout float
   float filoP = sin(tramaP*6.2831853) * visP;
   telaP *= 1.+filoP*(lamina || polso ? .13 : .055);
   rilievoPezza += filoP*(polso ? .00027 : .00009);
-  ruvidoPezza = (polso ? .88 : lamina ? .58 : ginocchio ? .74 : .68) - .11*punto + .035*filoP;
+  ruvidoPezza = (polso ? .91 : lamina ? .67 : ginocchio ? .85 : .81) - .11*punto + .035*filoP;
   return telaP;
 }
 `

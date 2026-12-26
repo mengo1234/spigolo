@@ -86,12 +86,18 @@ assert(corpo.indexOf('giaccaNeve(col')>0)
 assert(corpo.indexOf('if (vFer > .5)')>corpo.indexOf('giaccaNeve(col'))
 assert(corpo.includes('gOcc, .35)')&&corpo.includes('vec3 su = normalize((viewMatrix'))
 const lontano=shader(F.materialePersona(F.vestito(42)))
-assert(lontano.vertexShader.includes('tinta<16.5'))
+assert(lontano.vertexShader.includes('abito && lucido==0.'))
 const f=lontano.fragmentShader
 assert(f.includes('ferite(vRiposo)') && f.includes('roughnessFactor=.834'))
 assert(f.indexOf('roughnessFactor=.834')<f.indexOf('roughnessFactor=mix(roughnessFactor'))
 assert(f.includes('metalnessFactor=vL>1.5?.75:0.'))
-assert(!shader(materialeGente).fragmentShader.includes('roughnessFactor=.834'))
+const statica=shader(materialeGente)
+assert(statica.fragmentShader.includes('roughnessFactor=.834'))
+assert(!statica.fragmentShader.includes('fer.x'))
+for(const shader of [s,statica,lontano]){
+  assert.equal(shader.fragmentShader.split('void luceStoffa(').length,2)
+  assert.equal(shader.fragmentShader.split('luceStoffa(reflectedLight,').length,2)
+}
 // Nessuna trasformazione dell'atlante deve rimanere attiva per le
 // sezioni successive, comprese le lenti e i disegni di sci e tavole.
 let pil = 0, gradienti=0

@@ -100,6 +100,10 @@ const atlante = () => (atlantePronto ??= Promise.all(['tu', 'maestro'].map((n) =
 // `lucido`: −1 pelle, 0 stoffa, 1 plastica e vernice (casco, sci, scarponi), 2 lente a specchio e metallo
 export const materialeGente = new THREE.MeshStandardMaterial({ vertexColors: true, map: mappa, roughness: 0.74, side: THREE.DoubleSide })
 materialeGente.onBeforeCompile = (s) => {
+  preparaSagoma(s)
+  stoffaSagoma(s, false)
+}
+function preparaSagoma(s) {
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float lucido; varying float vL; flat varying float vBianco;')
     .replace('#include <begin_vertex>', `#include <begin_vertex>
       vL=lucido; vBianco=all(equal(uv,vec2(${BIANCO.join(',')}))) ? 1. : 0.;`)
@@ -112,7 +116,7 @@ materialeGente.onBeforeCompile = (s) => {
       }`)
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=vL>1.5?.16:vL>.5?.34:roughnessFactor;')
     .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=vL>1.5?.75:0.;')
-    .replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*(vL>1.5?.32:vL<-.5?.3:.11);\n#include <opaque_fragment>')
+    .replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*(vL>1.5?.32:vL<-.5?.3:vL>.24&&vL<.26?0.:.11);\n#include <opaque_fragment>')
 }
 
 // ───────── Il banco: raccoglie vertici, zone (per i colori) e triangoli
@@ -966,16 +970,16 @@ function materialePersona(P) {
   const m = new THREE.MeshStandardMaterial({ map: mappa, roughness: 0.74, side: THREE.DoubleSide })
   const uTinte = { value: ZONE.map((z) => tinta(P, z)) }, uViso = { value: (P.viso ?? 0) * 0.25 }, uDisegni = { value: spostaDisegni(P) }, ferite = m.userData.sangue = nuoveFerite() // src/ferite.js
   m.onBeforeCompile = (s) => {
-    materialeGente.onBeforeCompile(s)
+    preparaSagoma(s)
     s.uniforms.uTinte = uTinte; s.uniforms.uViso = uViso; s.uniforms.uDisegni = uDisegni
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tinta; uniform vec3 uTinte[${ZONE.length}]; uniform float uViso; uniform vec2 uDisegni[2]; varying vec3 vTinta, vRiposo;`)
       .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n if (lucido < -0.5) vMapUv.x += uViso; else if (lucido > 1.22 && lucido < 1.28) vMapUv += uDisegni[0]; else if (lucido > 1.28 && lucido < 1.35) vMapUv += uDisegni[1];\n#endif')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTinta = uTinte[int(tinta + 0.5)]; vRiposo = position;')
     insanguinabile(s, ferite, 'vRiposo') // prima della tinta, che così resta sotto la macchia
-    stoffaSagoma(s, INDICE.get(Z('braccio',4)))
+    stoffaSagoma(s, true)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTinta, vRiposo;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vTinta;')
   }
-  m.customProgramCacheKey = () => 'gente-tavolozza-4'
+  m.customProgramCacheKey = () => 'gente-tavolozza-5'
   return m
 }
 

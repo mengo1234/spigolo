@@ -1,3 +1,4 @@
+import { LUCE_STOFFA } from './luce-stoffa.js'
 // Il guscio e il piumino dei corpi vestiti. Il taglio si legge nello
 // spazio del cartamodello, perciò le cuciture seguono anche la posa.
 // 0..1 in altezza del busto, spalla..polso per le maniche. Stesse
@@ -84,22 +85,21 @@ void giaccaNeve(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, 
 }
 `
 
-// Sagoma animata con la tavolozza delle zone. vL vale zero sul tessuto,
-// scegliamo un valore ancora opaco e distinto da lenti e attrezzatura.
-// Nessun attributo, texture, passaggio o triangolo in più per la folla.
-export function stoffaSagoma(s, ultimoBraccio) {
-  s.vertexShader=s.vertexShader.replace('vL=lucido;',
-    'vL=tinta<'+(ultimoBraccio+.5)+' && lucido==0. && uv.y>.5 && uv.y<.834 ? .25 : lucido;')
+// Anche i modelli leggeri condividono la risposta del tessuto. Le
+// coordinate sono interne ai rettangoli dell'atlante (bordo di 2 px).
+// Giacca e piumino occupano la seconda riga, maniche e gambe la metà
+// sinistra della terza. Il casco e la lente usano la metà destra.
+export function stoffaSagoma(s, conFerite) {
+  s.vertexShader=s.vertexShader.replace('vL=lucido;', `
+    bool abito = uv.y > .5 && uv.y < 5./6. && (uv.y > 2./3. || uv.x < .5);
+    vL=abito && lucido==0. ? .25 : lucido;`)
   s.fragmentShader=s.fragmentShader
+    .replace('#include <common>','#include <common>\n'+LUCE_STOFFA)
     .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
       if(vL>.24 && vL<.26) roughnessFactor=.834;`)
     .replace('#include <aomap_fragment>',`#include <aomap_fragment>
       if(vL>.24 && vL<.26){
-        float radente = 1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
-        float stoffa = mix(1.,.38,1.-fer.x);
-        reflectedLight.directSpecular *= stoffa;
-        reflectedLight.indirectSpecular *= stoffa;
-        reflectedLight.indirectDiffuse *= 1.+.39*radente*radente*radente*(1.-fer.x);
+        luceStoffa(reflectedLight,normal,vViewPosition,${conFerite?'1.-fer.x':'1.'},roughnessFactor,.24);
       }`)
 }
 
