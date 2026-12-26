@@ -112,7 +112,7 @@ export class Effetti {
     }
     if (!d.aria) {
       const der = Math.max(Math.abs(d.derapata ?? 0), d.attrezzo === 'tavola' ? Math.abs(Math.sin(d.rotta - corsa)) : 0), e = limita(Math.abs(d.spigolo) / 55, 0, 1), l = Math.sign(d.spigolo) || 1
-      const q = d.caduta ? 1.6 * liscio(1.5, 8, v) : (liscio(0.25, 0.8, der) * liscio(3, 11, v) + 0.5 * liscio(0.35, 0.95, e) * liscio(6, 15, v)) * (1 - 0.7 * gelo)
+      const q = d.caduta ? 1.6 * liscio(1.5, 8, v) * (1 - 0.75 * gelo) : (liscio(0.25, 0.8, der) * liscio(3, 11, v) + 0.5 * liscio(0.35, 0.95, e) * liscio(6, 15, v)) * (1 - 0.7 * gelo)
       for (let i = quante(62 * q, dt); i > 0; i--) { const t = tra(-0.8, 0.8), s = v * (d.caduta ? tra(0.15, 1.05) : der > 0.25 ? tra(0.45, 1.15) : tra(0.35, 0.75)), f = der > 0.25 || d.caduta ? tra(-1, 1) * tra(0.6, 2.8) : -l * tra(0.8, 3.6), u = v * dt * Math.random(), r = taglia(0.007, 0.045 + 0.05 * fr); Z.lancia(p.x - cz * t * 0.6 + cx * (0.3 - u), p.y + 0.06, p.z + cx * t * 0.6 + cz * (0.3 - u), cx * s - cz * f, tra(0.4, 1.4) + 2.2 * Math.random() ** 2, cz * s + cx * f, r, 8) }
     }
     Z.aggiorna(dt, fr); if ((!this.buca && !this.taglio) || d.caduta || d.aria) this.impronta?.aggiorna() // nella buca ci pensa solca(): una volta sola per fotogramma
@@ -121,7 +121,7 @@ export class Effetti {
   strisci(d) {
     if (!this.eraTerra) { this.tr.azzera(); this.eraTerra = true }
     if (this.solchi?.tratto) { const o = this.solchi.tratto.o, F = (a) => (this.impronta?.fondo(o.x + o.dx * a, o.z + o.dz * a) ?? 0) > 0.05; if (F(0) || F(0.3) || F(0.6)) this.solchi.azzera(true); else if (d.aria || d.caduta.t > ((d.fresca ?? 0) > 0.3 ? 1.3 : 0.3)) this.solchi.azzera() } // il canale degli sci sfocia nella buca, o si chiude lì
-    const c = d.caduta; if (c.tocco) { const q = c.tocco, p = this.corpo?.gruppo?.position, a = d.corsa ?? d.rotta, w = d.v * 0.4; c.tocco = 0; if (p) { this.scoppio(p, Math.round(26 * q), Math.round(60 * q), Math.sin(a) * w, -Math.cos(a) * w, 0.35 + 0.9 * q); this.rami(p, 3, 0.5 * q) } } // ogni volta che il corpo ribatte
+    const c = d.caduta; if (c.tocco) { const q = c.tocco, p = this.corpo?.gruppo?.position, a = d.corsa ?? d.rotta, w = d.v * 0.4; c.tocco = 0; const duro = 1 - 0.75 * (d.gelo ?? 0); if (p) { this.scoppio(p, Math.round(26 * q * duro), Math.round(60 * q * duro), Math.sin(a) * w, -Math.cos(a) * w, 0.35 + 0.9 * q); this.rami(p, 3, 0.5 * q) } } // ogni volta che il corpo ribatte
     if (d.aria || !this.corpo || c.t > 2.7) return this.impronta?.alza()
     this.mondo.boschi?.schiaccia?.(d.x, d.z, 1.2); this.impronta?.corpo(this.corpo, d, limita((c.v0 ?? 8) / 15, 0.15, 1) * (0.55 + 0.45 * limita(d.v / 6, 0, 1)))
   }

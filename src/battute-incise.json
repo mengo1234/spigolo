@@ -4636,594 +4636,6 @@
     1.78575
    ]
   ],
-  "Fino in fondo! Ci stai?": [
-   [
-    "rivali-ilse",
-    0.0,
-    1.605
-   ]
-  ],
-  "Quegli sci corrono o li porti a spasso?": [
-   [
-    "rivali-ilse",
-    1.705,
-    1.945
-   ]
-  ],
-  "Tu! Mi devi una rivincita!": [
-   [
-    "rivali-ilse",
-    3.75,
-    2.005
-   ]
-  ],
-  "Ho cambiato la sciolina. Preparati.": [
-   [
-    "rivali-ilse",
-    5.855,
-    2.305
-   ]
-  ],
-  "Ancora tu? Porta le monete!": [
-   [
-    "rivali-ilse",
-    8.26,
-    1.745
-   ]
-  ],
-  "Ti lascio tre metri. Anzi, no.": [
-   [
-    "rivali-ilse",
-    10.105,
-    2.045
-   ]
-  ],
-  "Ti ho sentito russare, là dietro!": [
-   [
-    "rivali-ilse",
-    12.25,
-    1.735
-   ]
-  ],
-  "Prima! Come sempre!": [
-   [
-    "rivali-ilse",
-    14.085,
-    1.245
-   ]
-  ],
-  "Impossibile! Era il vento!": [
-   [
-    "rivali-ilse",
-    15.43,
-    2.025
-   ]
-  ],
-  "Domani mi alleno. Anzi, stasera.": [
-   [
-    "rivali-ilse",
-    17.555,
-    2.405
-   ]
-  ],
-  "Paura, eh?": [
-   [
-    "rivali-ilse",
-    20.06,
-    0.785
-   ]
-  ],
-  "Chi salta più lungo?": [
-   [
-    "rivali-tobia",
-    0.0,
-    0.905
-   ]
-  ],
-  "Io volo. Tu?": [
-   [
-    "rivali-tobia",
-    1.005,
-    0.585
-   ]
-  ],
-  "Rifacciamo! Ho le ali nuove!": [
-   [
-    "rivali-tobia",
-    1.69,
-    1.555
-   ]
-  ],
-  "Stavolta non atterro proprio.": [
-   [
-    "rivali-tobia",
-    3.345,
-    1.455
-   ]
-  ],
-  "Il canguro ero io, ricordi?": [
-   [
-    "rivali-tobia",
-    4.9,
-    1.245
-   ]
-  ],
-  "Vuoi un trampolino da bambini?": [
-   [
-    "rivali-tobia",
-    6.245,
-    1.305
-   ]
-  ],
-  "Ho visto il mare, da lassù!": [
-   [
-    "rivali-tobia",
-    7.65,
-    1.275
-   ]
-  ],
-  "Pista libera, si atterra!": [
-   [
-    "rivali-tobia",
-    9.025,
-    1.175
-   ]
-  ],
-  "Ma tu hai le molle!": [
-   [
-    "rivali-tobia",
-    10.3,
-    0.865
-   ]
-  ],
-  "Ho sbattuto contro una nuvola.": [
-   [
-    "rivali-tobia",
-    11.265,
-    1.225
-   ]
-  ],
-  "Peccato. Volo da solo!": [
-   [
-    "rivali-tobia",
-    12.59,
-    1.365
-   ]
-  ],
-  "Seguimi, se le ginocchia reggono.": [
-   [
-    "rivali-herta",
-    0.0,
-    2.025
-   ]
-  ],
-  "Ho settantadue anni. Stammi dietro.": [
-   [
-    "rivali-herta",
-    2.125,
-    2.045
-   ]
-  ],
-  "Ti è riuscita una volta. Vediamo.": [
-   [
-    "rivali-herta",
-    4.27,
-    2.065
-   ]
-  ],
-  "Ora la riga la faccio stretta.": [
-   [
-    "rivali-herta",
-    6.435,
-    1.685
-   ]
-  ],
-  "Le curve, caro. Le curve.": [
-   [
-    "rivali-herta",
-    8.22,
-    1.615
-   ]
-  ],
-  "Più morbido, stavolta.": [
-   [
-    "rivali-herta",
-    9.935,
-    1.165
-   ]
-  ],
-  "Troppi telefoni, poche curve.": [
-   [
-    "rivali-herta",
-    11.2,
-    1.485
-   ]
-  ],
-  "Io scio dal cinquantanove.": [
-   [
-    "rivali-herta",
-    12.785,
-    1.765
-   ]
-  ],
-  "Bella riga. Quasi come la mia.": [
-   [
-    "rivali-herta",
-    14.65,
-    1.755
-   ]
-  ],
-  "Complimenti. Non dirlo in giro.": [
-   [
-    "rivali-herta",
-    16.505,
-    1.935
-   ]
-  ],
-  "Buona passeggiata, allora.": [
-   [
-    "rivali-herta",
-    18.54,
-    1.365
-   ]
-  ],
-  "Spalla a spalla! Chi resta in piedi?": [
-   [
-    "rivali-bruno",
-    0.0,
-    3.065
-   ]
-  ],
-  "Hai mangiato? Io sì.": [
-   [
-    "rivali-bruno",
-    3.165,
-    1.345
-   ]
-  ],
-  "Ho fatto colazione due volte. Vieni!": [
-   [
-    "rivali-bruno",
-    4.61,
-    2.595
-   ]
-  ],
-  "Il livido è guarito. Ancora!": [
-   [
-    "rivali-bruno",
-    7.305,
-    1.975
-   ]
-  ],
-  "Porta il materasso, stavolta!": [
-   [
-    "rivali-bruno",
-    9.38,
-    1.795
-   ]
-  ],
-  "Ti cerco nella neve, dopo.": [
-   [
-    "rivali-bruno",
-    11.275,
-    1.595
-   ]
-  ],
-  "Buona la neve, eh?": [
-   [
-    "rivali-bruno",
-    12.97,
-    1.085
-   ]
-  ],
-  "Sono un armadio. Un armadio veloce.": [
-   [
-    "rivali-bruno",
-    14.155,
-    2.715
-   ]
-  ],
-  "Oplà! Che spalla!": [
-   [
-    "rivali-bruno",
-    16.97,
-    1.535
-   ]
-  ],
-  "Chi ha spostato la montagna?": [
-   [
-    "rivali-bruno",
-    18.605,
-    1.475
-   ]
-  ],
-  "Va bene, vado a mangiare.": [
-   [
-    "rivali-bruno",
-    20.18,
-    1.415
-   ]
-  ],
-  "Hai freddo? Adesso sì! Neve!": [
-   [
-    "rivali-mirta",
-    0.0,
-    1.875
-   ]
-  ],
-  "Tre palle a testa. Io ho già le mie.": [
-   [
-    "rivali-mirta",
-    1.975,
-    1.775
-   ]
-  ],
-  "Ne ho una con il tuo nome!": [
-   [
-    "rivali-mirta",
-    3.85,
-    1.145
-   ]
-  ],
-  "Mi sono allenata sui pupazzi.": [
-   [
-    "rivali-mirta",
-    5.095,
-    1.455
-   ]
-  ],
-  "Ti cola ancora la neve dal collo?": [
-   [
-    "rivali-mirta",
-    6.65,
-    1.425
-   ]
-  ],
-  "Bersaglio! Ciao!": [
-   [
-    "rivali-mirta",
-    8.175,
-    1.125
-   ]
-  ],
-  "Tre su tre! Sembri un pandoro!": [
-   [
-    "rivali-mirta",
-    9.4,
-    1.825
-   ]
-  ],
-  "Ti sta bene il bianco!": [
-   [
-    "rivali-mirta",
-    11.325,
-    1.065
-   ]
-  ],
-  "Ho la neve anche nelle tasche!": [
-   [
-    "rivali-mirta",
-    12.49,
-    1.435
-   ]
-  ],
-  "Pfff! Basta, basta!": [
-   [
-    "rivali-mirta",
-    14.025,
-    1.135
-   ]
-  ],
-  "Allora te la tiro dopo!": [
-   [
-    "rivali-mirta",
-    15.26,
-    1.085
-   ]
-  ],
-  "Li hai battuti tutti. Tocca a me.": [
-   [
-    "rivali-zeno",
-    0.0,
-    2.355
-   ]
-  ],
-  "La montagna mi ha parlato di te.": [
-   [
-    "rivali-zeno",
-    2.455,
-    1.675
-   ]
-  ],
-  "Ancora. Come la neve.": [
-   [
-    "rivali-zeno",
-    4.23,
-    1.555
-   ]
-  ],
-  "Torno sempre. Come l’inverno.": [
-   [
-    "rivali-zeno",
-    5.885,
-    1.735
-   ]
-  ],
-  "Non era il momento. Forse ora.": [
-   [
-    "rivali-zeno",
-    7.72,
-    2.245
-   ]
-  ],
-  "Ascolta la neve, stavolta.": [
-   [
-    "rivali-zeno",
-    10.065,
-    1.745
-   ]
-  ],
-  "Silenzio. Era solo vento.": [
-   [
-    "rivali-zeno",
-    11.91,
-    1.935
-   ]
-  ],
-  "La neve lo sapeva già.": [
-   [
-    "rivali-zeno",
-    13.945,
-    1.275
-   ]
-  ],
-  "Allora esisti davvero.": [
-   [
-    "rivali-zeno",
-    15.32,
-    1.425
-   ]
-  ],
-  "Bene. Ora conosci la strada.": [
-   [
-    "rivali-zeno",
-    16.845,
-    2.045
-   ]
-  ],
-  "Aspetterò.": [
-   [
-    "rivali-zeno",
-    18.99,
-    0.815
-   ]
-  ],
-  "sfida-M/Con me? Volentieri!": [
-   [
-    "rivali-pista",
-    0.0,
-    1.015
-   ]
-  ],
-  "sfida-M/Ci sto! Via!": [
-   [
-    "rivali-pista",
-    1.115,
-    0.815
-   ]
-  ],
-  "sfida-M/Ancora tu! Stavolta vinco!": [
-   [
-    "rivali-pista",
-    2.03,
-    1.755
-   ]
-  ],
-  "sfida-M/Di nuovo? Va bene!": [
-   [
-    "rivali-pista",
-    3.885,
-    1.115
-   ]
-  ],
-  "sfida-M/Non male, per un turista!": [
-   [
-    "rivali-pista",
-    5.1,
-    1.235
-   ]
-  ],
-  "sfida-M/Offri tu il tè!": [
-   [
-    "rivali-pista",
-    6.435,
-    0.815
-   ]
-  ],
-  "sfida-M/Che gambe! Chapeau.": [
-   [
-    "rivali-pista",
-    7.35,
-    1.825
-   ]
-  ],
-  "sfida-M/Mi arrendo!": [
-   [
-    "rivali-pista",
-    9.275,
-    1.025
-   ]
-  ],
-  "sfida-M/Sarà per un’altra volta.": [
-   [
-    "rivali-pista",
-    10.4,
-    1.215
-   ]
-  ],
-  "sfida-F/Con me? Volentieri!": [
-   [
-    "rivali-pista",
-    11.715,
-    1.305
-   ]
-  ],
-  "sfida-F/Ci sto! Via!": [
-   [
-    "rivali-pista",
-    13.12,
-    0.795
-   ]
-  ],
-  "sfida-F/Ancora tu! Stavolta vinco!": [
-   [
-    "rivali-pista",
-    14.015,
-    2.045
-   ]
-  ],
-  "sfida-F/Di nuovo? Va bene!": [
-   [
-    "rivali-pista",
-    16.16,
-    1.105
-   ]
-  ],
-  "sfida-F/Non male, per un turista!": [
-   [
-    "rivali-pista",
-    17.365,
-    1.485
-   ]
-  ],
-  "sfida-F/Offri tu il tè!": [
-   [
-    "rivali-pista",
-    18.95,
-    0.915
-   ]
-  ],
-  "sfida-F/Che gambe! Chapeau.": [
-   [
-    "rivali-pista",
-    19.965,
-    1.995
-   ]
-  ],
-  "sfida-F/Mi arrendo!": [
-   [
-    "rivali-pista",
-    22.06,
-    1.255
-   ]
-  ],
-  "sfida-F/Sarà per un’altra volta.": [
-   [
-    "rivali-pista",
-    23.415,
-    1.385
-   ]
-  ],
   "agente/Alt! Carabinieri!": [
    [
     "dintorni-0",
@@ -17891,6 +17303,4528 @@
     "piste-gara",
     39.655,
     4.565
+   ]
+  ],
+  "agente/Carabinieri. Si fermi.": [
+   [
+    "neve26-carabinieri-0",
+    0.0,
+    1.615
+   ]
+  ],
+  "agente/Si fermi o sparo!": [
+   [
+    "neve26-carabinieri-0",
+    1.715,
+    1.145
+   ]
+  ],
+  "agente/È lì, sulla pista.": [
+   [
+    "neve26-carabinieri-0",
+    2.96,
+    1.075
+   ]
+  ],
+  "agente/Non si vede più.": [
+   [
+    "neve26-carabinieri-0",
+    4.135,
+    1.025
+   ]
+  ],
+  "agente/Contatto perso.": [
+   [
+    "neve26-carabinieri-0",
+    5.26,
+    1.095
+   ]
+  ],
+  "agente/Guardate nel bosco.": [
+   [
+    "neve26-carabinieri-0",
+    6.455,
+    3.315
+   ]
+  ],
+  "agente/Basta, si fermi.": [
+   [
+    "neve26-carabinieri-0",
+    9.87,
+    1.235
+   ]
+  ],
+  "agente/Vai tu, io non ce la faccio.": [
+   [
+    "neve26-carabinieri-0",
+    11.205,
+    1.505
+   ]
+  ],
+  "agente/Serve un’altra pattuglia.": [
+   [
+    "neve26-carabinieri-0",
+    12.81,
+    1.375
+   ]
+  ],
+  "agente/Così va bene. Mani in alto.": [
+   [
+    "neve26-carabinieri-0",
+    14.285,
+    1.745
+   ]
+  ],
+  "agente/È finita. Mani in alto.": [
+   [
+    "neve26-carabinieri-0",
+    16.13,
+    1.735
+   ]
+  ],
+  "pista-M/State giù!": [
+   [
+    "neve26-panico-0",
+    0.0,
+    0.645
+   ]
+  ],
+  "pista-F/State giù!": [
+   [
+    "neve26-panico-0",
+    0.745,
+    0.845
+   ]
+  ],
+  "pista-M/Andiamo via di qui!": [
+   [
+    "neve26-panico-0",
+    1.69,
+    1.035
+   ]
+  ],
+  "pista-F/Andiamo via di qui!": [
+   [
+    "neve26-panico-0",
+    2.825,
+    1.265
+   ]
+  ],
+  "pista-M/È scoppiato qualcosa!": [
+   [
+    "neve26-panico-0",
+    4.19,
+    1.225
+   ]
+  ],
+  "pista-F/È scoppiato qualcosa!": [
+   [
+    "neve26-panico-0",
+    5.515,
+    1.495
+   ]
+  ],
+  "pista-M/State lontani!": [
+   [
+    "neve26-panico-0",
+    7.11,
+    0.835
+   ]
+  ],
+  "pista-F/State lontani!": [
+   [
+    "neve26-panico-0",
+    8.045,
+    1.085
+   ]
+  ],
+  "pista-M/Lo sto riprendendo.": [
+   [
+    "neve26-panico-0",
+    9.23,
+    0.925
+   ]
+  ],
+  "pista-F/Lo sto riprendendo.": [
+   [
+    "neve26-panico-0",
+    10.255,
+    1.365
+   ]
+  ],
+  "pista-M/Guarda lì. Guarda.": [
+   [
+    "neve26-panico-0",
+    11.72,
+    1.515
+   ]
+  ],
+  "pista-F/Guarda lì. Guarda.": [
+   [
+    "neve26-panico-0",
+    13.335,
+    1.815
+   ]
+  ],
+  "pista-M/Non sparare.": [
+   [
+    "neve26-panico-0",
+    15.25,
+    0.815
+   ]
+  ],
+  "pista-F/Non sparare.": [
+   [
+    "neve26-panico-0",
+    16.165,
+    0.995
+   ]
+  ],
+  "pista-M/Ok, ok. Sto giù.": [
+   [
+    "neve26-panico-0",
+    17.26,
+    1.185
+   ]
+  ],
+  "pista-F/Ok, ok. Sto giù.": [
+   [
+    "neve26-panico-0",
+    18.545,
+    1.235
+   ]
+  ],
+  "pista-M/Non ho fatto niente.": [
+   [
+    "neve26-panico-1",
+    0.0,
+    0.955
+   ]
+  ],
+  "pista-F/Non ho fatto niente.": [
+   [
+    "neve26-panico-1",
+    1.055,
+    1.445
+   ]
+  ],
+  "pista-M/Carabinieri? Qui in pista sparano.": [
+   [
+    "neve26-panico-1",
+    2.6,
+    2.085
+   ]
+  ],
+  "pista-F/Carabinieri? Qui in pista sparano.": [
+   [
+    "neve26-panico-1",
+    4.785,
+    2.445
+   ]
+  ],
+  "pista-M/C’è qualcuno che spara. Sì, adesso.": [
+   [
+    "neve26-panico-1",
+    7.33,
+    1.965
+   ]
+  ],
+  "pista-F/C’è qualcuno che spara. Sì, adesso.": [
+   [
+    "neve26-panico-1",
+    9.395,
+    2.465
+   ]
+  ],
+  "pista-M/È scoppiato qualcosa in pista. Venite.": [
+   [
+    "neve26-panico-1",
+    11.96,
+    2.445
+   ]
+  ],
+  "pista-F/È scoppiato qualcosa in pista. Venite.": [
+   [
+    "neve26-panico-1",
+    14.505,
+    2.775
+   ]
+  ],
+  "pista-M/Sì, un’esplosione. Ci sono persone vicino.": [
+   [
+    "neve26-panico-1",
+    17.38,
+    2.695
+   ]
+  ],
+  "pista-F/Sì, un’esplosione. Ci sono persone vicino.": [
+   [
+    "neve26-panico-1",
+    20.175,
+    3.225
+   ]
+  ],
+  "pista-M/La gamba. Non la muovo.": [
+   [
+    "neve26-panico-1",
+    23.5,
+    1.565
+   ]
+  ],
+  "pista-F/La gamba. Non la muovo.": [
+   [
+    "neve26-panico-1",
+    25.165,
+    1.845
+   ]
+  ],
+  "pista-M/Mi ha preso la gamba.": [
+   [
+    "neve26-panico-1",
+    27.11,
+    1.055
+   ]
+  ],
+  "pista-F/Mi ha preso la gamba.": [
+   [
+    "neve26-panico-1",
+    28.265,
+    1.335
+   ]
+  ],
+  "pista-M/Il braccio… chiamate qualcuno.": [
+   [
+    "neve26-panico-1",
+    29.7,
+    1.925
+   ]
+  ],
+  "pista-F/Il braccio… chiamate qualcuno.": [
+   [
+    "neve26-panico-1",
+    31.725,
+    2.465
+   ]
+  ],
+  "pista-M/Mi ha preso il braccio.": [
+   [
+    "neve26-panico-2",
+    0.0,
+    1.135
+   ]
+  ],
+  "pista-F/Mi ha preso il braccio.": [
+   [
+    "neve26-panico-2",
+    1.235,
+    1.375
+   ]
+  ],
+  "pista-M/Mi hanno sparato…": [
+   [
+    "neve26-panico-2",
+    2.71,
+    1.175
+   ]
+  ],
+  "pista-F/Mi hanno sparato…": [
+   [
+    "neve26-panico-2",
+    3.985,
+    1.315
+   ]
+  ],
+  "pista-M/Aiuto. Chiamate i soccorsi.": [
+   [
+    "neve26-panico-2",
+    5.4,
+    1.915
+   ]
+  ],
+  "pista-F/Aiuto. Chiamate i soccorsi.": [
+   [
+    "neve26-panico-2",
+    7.415,
+    2.145
+   ]
+  ],
+  "pista-M/Ahia, il ginocchio.": [
+   [
+    "neve26-panico-2",
+    9.66,
+    1.095
+   ]
+  ],
+  "pista-F/Ahia, il ginocchio.": [
+   [
+    "neve26-panico-2",
+    10.855,
+    1.325
+   ]
+  ],
+  "pista-M/Aspetta, non riesco ad alzarmi.": [
+   [
+    "neve26-panico-2",
+    12.28,
+    1.775
+   ]
+  ],
+  "pista-F/Aspetta, non riesco ad alzarmi.": [
+   [
+    "neve26-panico-2",
+    14.155,
+    2.015
+   ]
+  ],
+  "pista-M/La spalla. Fa male.": [
+   [
+    "neve26-panico-2",
+    16.27,
+    1.405
+   ]
+  ],
+  "pista-F/La spalla. Fa male.": [
+   [
+    "neve26-panico-2",
+    17.775,
+    1.595
+   ]
+  ],
+  "pista-M/Non sento più niente…": [
+   [
+    "neve26-panico-2",
+    19.47,
+    1.345
+   ]
+  ],
+  "pista-F/Non sento più niente…": [
+   [
+    "neve26-panico-2",
+    20.915,
+    1.525
+   ]
+  ],
+  "festa/Buoni, i canederli.": [
+   [
+    "neve26-festa-0",
+    0.0,
+    1.195
+   ]
+  ],
+  "festa/Noch a Runde?": [
+   [
+    "neve26-festa-0",
+    1.295,
+    0.725
+   ]
+  ],
+  "festa/Ho bevuto troppo.": [
+   [
+    "neve26-festa-0",
+    2.12,
+    1.015
+   ]
+  ],
+  "festa/Un attimo… esco.": [
+   [
+    "neve26-festa-0",
+    3.235,
+    1.065
+   ]
+  ],
+  "festa/Adesso va meglio.": [
+   [
+    "neve26-festa-0",
+    4.4,
+    0.985
+   ]
+  ],
+  "festa/Se vuoi, c’è posto.": [
+   [
+    "neve26-festa-0",
+    5.485,
+    1.105
+   ]
+  ],
+  "festa/Ciao.": [
+   [
+    "neve26-festa-0",
+    6.69,
+    0.495
+   ]
+  ],
+  "festa/State giù!": [
+   [
+    "neve26-festa-0",
+    7.285,
+    0.685
+   ]
+  ],
+  "Io sono Greta. Il baracchino della zuppa è mio.": [
+   [
+    "neve26-trama-1",
+    0.0,
+    3.015
+   ]
+  ],
+  "Toni è bloccato con la schiena, giù in fondo. Gli porti il brodo?": [
+   [
+    "neve26-trama-1",
+    3.115,
+    4.105
+   ]
+  ],
+  "Il thermos chiude male. Se vai a strappi, si rovescia.": [
+   [
+    "neve26-trama-1",
+    7.32,
+    3.615
+   ]
+  ],
+  "Va bene. Se poi scendi di là, passa da me.": [
+   [
+    "neve26-trama-1",
+    11.035,
+    2.785
+   ]
+  ],
+  "Curve larghe e tonde. Se freni di colpo, esce tutto.": [
+   [
+    "neve26-trama-1",
+    13.92,
+    3.475
+   ]
+  ],
+  "Qui è più ripido. Comincia la curva presto e piano.": [
+   [
+    "neve26-trama-1",
+    17.495,
+    3.325
+   ]
+  ],
+  "Grazie. È da stamattina che non riesco a piegarmi.": [
+   [
+    "neve26-trama-1",
+    20.92,
+    3.055
+   ]
+  ],
+  "Ne manca un bel po’. Hai frenato di colpo, vero?": [
+   [
+    "neve26-trama-1",
+    24.075,
+    2.425
+   ]
+  ],
+  "È ancora pieno. Allora le curve le stai imparando.": [
+   [
+    "neve26-trama-1",
+    26.6,
+    2.915
+   ]
+  ],
+  "A lui l’ho detto di stare fermo una settimana. Non ascolta.": [
+   [
+    "neve26-trama-1",
+    29.615,
+    3.935
+   ]
+  ],
+  "Greta invece non scia. In tanti anni non l’ho mai vista.": [
+   [
+    "neve26-trama-1",
+    33.65,
+    3.025
+   ]
+  ],
+  "…No. Non fa per me.": [
+   [
+    "neve26-trama-1",
+    36.775,
+    1.515
+   ]
+  ],
+  "Scusi, per scendere in paese è questa?": [
+   [
+    "neve26-trama-1",
+    38.39,
+    1.77833
+   ]
+  ],
+  "Una nera? Mi avevano detto che era facile.": [
+   [
+    "neve26-trama-1",
+    40.26833,
+    2.24058
+   ]
+  ],
+  "Sembra ripida. Io ho fatto due lezioni.": [
+   [
+    "neve26-trama-1",
+    42.60892,
+    2.06133
+   ]
+  ],
+  "Fumagalli, piacere. Sono qui in ferie, il gruppo è andato avanti.": [
+   [
+    "neve26-trama-1",
+    44.77025,
+    3.29721
+   ]
+  ],
+  "Mi accompagna giù? Le vado dietro, basta che vada piano.": [
+   [
+    "neve26-trama-2",
+    0.0,
+    3.17454
+   ]
+  ],
+  "Capisco. Aspetto qui, magari tornano su.": [
+   [
+    "neve26-trama-2",
+    3.27454,
+    2.08962
+   ]
+  ],
+  "Ci sono. A questa velocità le sto dietro.": [
+   [
+    "neve26-trama-2",
+    5.46417,
+    2.08962
+   ]
+  ],
+  "Così va bene. Faccio le curve dove le fa lei.": [
+   [
+    "neve26-trama-2",
+    7.65379,
+    2.184
+   ]
+  ],
+  "Chiudo la curva e rallento da solo. Funziona.": [
+   [
+    "neve26-trama-2",
+    9.93779,
+    2.34437
+   ]
+  ],
+  "Siamo giù. Grazie, da solo non ci arrivavo.": [
+   [
+    "neve26-trama-2",
+    12.38217,
+    2.49529
+   ]
+  ],
+  "Lassù mi ci ha mandato uno vestito di bianco. Un certo Volpe.": [
+   [
+    "neve26-trama-2",
+    14.97746,
+    2.97642
+   ]
+  ],
+  "Ha detto che la pista facile è riservata ai soci. Ma è vero?": [
+   [
+    "neve26-trama-2",
+    18.05388,
+    2.95758
+   ]
+  ],
+  "Di mestiere leggo contratti. Se vi serve una mano, ci sono.": [
+   [
+    "neve26-trama-2",
+    21.11146,
+    3.01417
+   ]
+  ],
+  "Grüß Gott. Du fährst mit Toni, oder?": [
+   [
+    "neve26-trama-2",
+    24.22563,
+    1.905
+   ]
+  ],
+  "Luis. Guido il gatto delle nevi. Lei si chiama Brunhilde.": [
+   [
+    "neve26-trama-2",
+    26.23062,
+    3.835
+   ]
+  ],
+  "Stasera ho un faro rotto e la pista bassa non la vedo.": [
+   [
+    "neve26-trama-2",
+    30.16562,
+    3.345
+   ]
+  ],
+  "Scendi tu con la lampada, da una torcia all’altra. Io ti seguo.": [
+   [
+    "neve26-trama-2",
+    33.61062,
+    3.825
+   ]
+  ],
+  "Gut. Dann warte ich auf das Ersatzteil.": [
+   [
+    "neve26-trama-2",
+    37.53563,
+    2.535
+   ]
+  ],
+  "Non guardare le punte. Guarda la torcia dopo.": [
+   [
+    "neve26-trama-2",
+    40.17063,
+    3.055
+   ]
+  ],
+  "Gut so. Augen nach vorn, occhi avanti.": [
+   [
+    "neve26-trama-2",
+    43.32563,
+    2.555
+   ]
+  ],
+  "Adesso il bosco. Passi una torcia e cerchi già la prossima.": [
+   [
+    "neve26-trama-3",
+    0.0,
+    3.865
+   ]
+  ],
+  "Di notte, senza un faro. La pista la tenete così?": [
+   [
+    "neve26-trama-3",
+    3.965,
+    3.025
+   ]
+  ],
+  "La tengo da trent’anni. Tu chi saresti?": [
+   [
+    "neve26-trama-3",
+    7.09,
+    2.075
+   ]
+  ],
+  "Volpe. Da lunedì qui c’è un cancello, passano solo i soci.": [
+   [
+    "neve26-trama-3",
+    9.265,
+    3.575
+   ]
+  ],
+  "Era di tutti. Io ho una concessione firmata.": [
+   [
+    "neve26-trama-3",
+    12.94,
+    2.835
+   ]
+  ],
+  "Tu? Io correvo in Coppa. Tu quando hai cominciato, ieri?": [
+   [
+    "neve26-trama-3",
+    15.875,
+    3.825
+   ]
+  ],
+  "Allora mettila per iscritto. Domani sono alla festa, giù al prato.": [
+   [
+    "neve26-trama-3",
+    19.8,
+    4.355
+   ]
+  ],
+  "La sfida l’ho scritta. Se perde, rinuncia alla concessione.": [
+   [
+    "neve26-trama-3",
+    24.255,
+    3.15567
+   ]
+  ],
+  "Volpe è in fondo al prato, con la sua gente.": [
+   [
+    "neve26-trama-3",
+    27.51067,
+    2.11796
+   ]
+  ],
+  "In mezzo ballano e non guardano. Bisogna passarci piano.": [
+   [
+    "neve26-trama-3",
+    29.72863,
+    3.08962
+   ]
+  ],
+  "Va bene. Intanto la rileggo.": [
+   [
+    "neve26-trama-3",
+    32.91825,
+    1.44813
+   ]
+  ],
+  "Curve corte, e occhio a chi balla.": [
+   [
+    "neve26-trama-3",
+    34.46637,
+    1.50475
+   ]
+  ],
+  "Alla fine ci sei. Rudi, leggi un po’ che cosa vogliono.": [
+   [
+    "neve26-trama-3",
+    36.07113,
+    3.485
+   ]
+  ],
+  "Una gara. Se perdi, rinunci alla concessione.": [
+   [
+    "neve26-trama-3",
+    39.65613,
+    3.51054
+   ]
+  ],
+  "La Discesa intera, uno contro uno. Se vinco io, il cancello resta.": [
+   [
+    "neve26-trama-3",
+    43.26667,
+    4.565
+   ]
+  ],
+  "Se vinci tu, firmo. Tanto non succede.": [
+   [
+    "neve26-trama-3",
+    47.93167,
+    2.575
+   ]
+  ],
+  "Maresciallo Cardamone. Ha due minuti?": [
+   [
+    "neve26-trama-4",
+    0.0,
+    2.265
+   ]
+  ],
+  "Lei niente. È Volpe che mi interessa.": [
+   [
+    "neve26-trama-4",
+    2.365,
+    2.615
+   ]
+  ],
+  "Riguarda Volpe. Resti fra noi.": [
+   [
+    "neve26-trama-4",
+    5.08,
+    2.265
+   ]
+  ],
+  "Rudi, il suo meccanico, ogni giorno a quest’ora vede qualcuno.": [
+   [
+    "neve26-trama-4",
+    7.445,
+    3.635
+   ]
+  ],
+  "Lo segua da lontano. Se si volta, stia fermo dov’è.": [
+   [
+    "neve26-trama-4",
+    11.18,
+    3.335
+   ]
+  ],
+  "Peccato. Io in divisa non posso, mi conosce.": [
+   [
+    "neve26-trama-4",
+    14.615,
+    3.045
+   ]
+  ],
+  "Quando rallenta lui, freni anche lei. Sci di traverso.": [
+   [
+    "neve26-trama-4",
+    17.76,
+    3.525
+   ]
+  ],
+  "Bene così. Tenga la distanza.": [
+   [
+    "neve26-trama-4",
+    21.385,
+    2.105
+   ]
+  ],
+  "Allora, con chi si è visto?": [
+   [
+    "neve26-trama-4",
+    23.59,
+    1.475
+   ]
+  ],
+  "Berretto viola e telecamera. Allora è Milo.": [
+   [
+    "neve26-trama-4",
+    25.165,
+    2.745
+   ]
+  ],
+  "Milo è sempre in giro con Toni. Che cosa vende a Volpe?": [
+   [
+    "neve26-trama-4",
+    28.01,
+    3.505
+   ]
+  ],
+  "Per ora non dica niente a Toni. Voglio esserne sicuro.": [
+   [
+    "neve26-trama-4",
+    31.615,
+    3.565
+   ]
+  ],
+  "Volpe ha scritto che in quel bosco non ci sono animali.": [
+   [
+    "neve26-trama-4",
+    35.28,
+    3.135
+   ]
+  ],
+  "Io un camoscio lo vedo tutte le mattine.": [
+   [
+    "neve26-trama-4",
+    38.515,
+    2.225
+   ]
+  ],
+  "Con una foto il Comune deve ricontrollare la concessione.": [
+   [
+    "neve26-trama-4",
+    40.84,
+    3.445
+   ]
+  ],
+  "Avvicinati piano e fermati prima. Se freni forte, scappa.": [
+   [
+    "neve26-trama-4",
+    44.385,
+    4.025
+   ]
+  ],
+  "Va bene. Di solito ripassa.": [
+   [
+    "neve26-trama-5",
+    0.0,
+    1.765
+   ]
+  ],
+  "È al bordo del bosco, più giù. Rallenta molto prima.": [
+   [
+    "neve26-trama-5",
+    1.865,
+    3.525
+   ]
+  ],
+  "Si vede benissimo. Questa la porto in Comune.": [
+   [
+    "neve26-trama-5",
+    5.49,
+    2.925
+   ]
+  ],
+  "Hai frenato bene. Peso sullo sci a valle, come si deve.": [
+   [
+    "neve26-trama-5",
+    8.515,
+    3.475
+   ]
+  ],
+  "No. Da ragazza, forse. Lascia stare.": [
+   [
+    "neve26-trama-5",
+    12.09,
+    2.745
+   ]
+  ],
+  "A stare qui tutto il giorno si impara a guardare.": [
+   [
+    "neve26-trama-5",
+    14.935,
+    3.045
+   ]
+  ],
+  "Non dirlo a Toni, per favore.": [
+   [
+    "neve26-trama-5",
+    18.08,
+    1.685
+   ]
+  ],
+  "Venga, è Toni. È caduto provando la Discesa.": [
+   [
+    "neve26-trama-5",
+    19.865,
+    2.935
+   ]
+  ],
+  "Il soccorso è bloccato al passo, c’è un pullman di traverso.": [
+   [
+    "neve26-trama-5",
+    22.9,
+    3.705
+   ]
+  ],
+  "La slitta l’abbiamo. Serve qualcuno che la porti giù bene.": [
+   [
+    "neve26-trama-5",
+    26.705,
+    3.565
+   ]
+  ],
+  "Capisco. Resto io con lui finché arrivano.": [
+   [
+    "neve26-trama-5",
+    30.37,
+    2.865
+   ]
+  ],
+  "È il ginocchio. Lo so, alla mia età potevo farne a meno.": [
+   [
+    "neve26-trama-5",
+    33.335,
+    3.025
+   ]
+  ],
+  "La slitta ti arriva dietro in ritardo. Comincia prima, e largo.": [
+   [
+    "neve26-trama-5",
+    36.46,
+    3.835
+   ]
+  ],
+  "Ahi. Più tonda, che prendo il colpo.": [
+   [
+    "neve26-trama-5",
+    40.395,
+    1.895
+   ]
+  ],
+  "Piano. Troppo stretta.": [
+   [
+    "neve26-trama-5",
+    42.39,
+    1.395
+   ]
+  ],
+  "Rallenta un po’, mi fa male.": [
+   [
+    "neve26-trama-5",
+    43.885,
+    1.215
+   ]
+  ],
+  "Così va bene. Senti il peso dietro e lascialo girare.": [
+   [
+    "neve26-trama-6",
+    0.0,
+    2.985
+   ]
+  ],
+  "Ahi. Più tonda.": [
+   [
+    "neve26-trama-6",
+    3.085,
+    1.025
+   ]
+  ],
+  "Più larga, per favore.": [
+   [
+    "neve26-trama-6",
+    4.21,
+    1.045
+   ]
+  ],
+  "Le buche le sento tutte. Girale intorno.": [
+   [
+    "neve26-trama-6",
+    5.355,
+    2.495
+   ]
+  ],
+  "Stai andando bene. Tieni questa velocità.": [
+   [
+    "neve26-trama-6",
+    7.95,
+    2.145
+   ]
+  ],
+  "Grazie. Io la gara non la faccio più. Devi correre tu.": [
+   [
+    "neve26-trama-6",
+    10.195,
+    3.285
+   ]
+  ],
+  "Ho un quaderno con tutta la Discesa, curva per curva.": [
+   [
+    "neve26-trama-6",
+    13.58,
+    2.755
+   ]
+  ],
+  "Adesso pensa al ginocchio, Toni.": [
+   [
+    "neve26-trama-6",
+    16.435,
+    1.945
+   ]
+  ],
+  "Nell’89 una ragazza stava vincendo. Cadde a due curve dalla fine.": [
+   [
+    "neve26-trama-6",
+    18.48,
+    4.205
+   ]
+  ],
+  "Mi fermai ad aiutarla. Pettorale 7. Il nome non l’ho mai saputo.": [
+   [
+    "neve26-trama-6",
+    22.785,
+    4.155
+   ]
+  ],
+  "…Devo tornare al baracchino.": [
+   [
+    "neve26-trama-6",
+    27.04,
+    1.725
+   ]
+  ],
+  "La sciolina. Fatta!": [
+   [
+    "neve26-trama-6",
+    28.865,
+    1.715
+   ]
+  ],
+  "Gli sci da gara di Volpe sono là sotto. Li guarda Rudi.": [
+   [
+    "neve26-trama-6",
+    30.68,
+    3.735
+   ]
+  ],
+  "Questa è sciolina da fondo. Tiene in salita, in discesa frena.": [
+   [
+    "neve26-trama-6",
+    34.515,
+    3.945
+   ]
+  ],
+  "Se Rudi si gira, ti fermi. Quando non guarda, vai avanti.": [
+   [
+    "neve26-trama-6",
+    38.56,
+    3.845
+   ]
+  ],
+  "Schon gut. Vielleicht besser so.": [
+   [
+    "neve26-trama-6",
+    42.505,
+    1.655
+   ]
+  ],
+  "Piano. Appena si gira, sci di traverso e fermo.": [
+   [
+    "neve26-trama-7",
+    0.0,
+    3.145
+   ]
+  ],
+  "Fatto. Con quella sotto non va più da nessuna parte.": [
+   [
+    "neve26-trama-7",
+    3.245,
+    3.165
+   ]
+  ],
+  "Però a cento all’ora, se uno sci si pianta, si fa male.": [
+   [
+    "neve26-trama-7",
+    6.51,
+    3.115
+   ]
+  ],
+  "Gut. Meglio. Se si vince, si vince sciando.": [
+   [
+    "neve26-trama-7",
+    9.725,
+    3.255
+   ]
+  ],
+  "Wie du willst. Aber wenn er stürzt, ist es deine Sache.": [
+   [
+    "neve26-trama-7",
+    13.08,
+    2.955
+   ]
+  ],
+  "Il video. Fatta!": [
+   [
+    "neve26-trama-7",
+    16.135,
+    1.225
+   ]
+  ],
+  "Ciao, sono Milo. Faccio video per la scuola sci.": [
+   [
+    "neve26-trama-7",
+    17.46,
+    3.20479
+   ]
+  ],
+  "Ne vorrei uno su di te prima della gara. Un po’ di salti.": [
+   [
+    "neve26-trama-7",
+    20.76479,
+    3.56667
+   ]
+  ],
+  "Hai tre minuti. Atterra pulito, se no non lo posso usare.": [
+   [
+    "neve26-trama-7",
+    24.43146,
+    3.65242
+   ]
+  ],
+  "Nessun problema. Sono qui fino a stasera.": [
+   [
+    "neve26-trama-7",
+    28.18388,
+    2.62383
+   ]
+  ],
+  "Prendi un trampolino, e in aria fai qualcosa.": [
+   [
+    "neve26-trama-7",
+    30.90771,
+    2.60479
+   ]
+  ],
+  "Buona, questa viene bene.": [
+   [
+    "neve26-trama-7",
+    33.6125,
+    1.06192
+   ]
+  ],
+  "Senti, Toni ce l’ha ancora quel quaderno? Lo tiene nella giacca?": [
+   [
+    "neve26-trama-7",
+    34.77442,
+    3.74763
+   ]
+  ],
+  "Niente, era per… per il video. Due pagine da riprendere.": [
+   [
+    "neve26-trama-7",
+    38.62204,
+    4.14762
+   ]
+  ],
+  "Ah, ok. Così, per sapere.": [
+   [
+    "neve26-trama-7",
+    42.86967,
+    1.65242
+   ]
+  ],
+  "Devo andare. Ci vediamo.": [
+   [
+    "neve26-trama-7",
+    44.62208,
+    1.41429
+   ]
+  ],
+  "Mi hanno preso il quaderno. Era Milo, è appena sceso di qui.": [
+   [
+    "neve26-trama-8",
+    0.0,
+    3.005
+   ]
+  ],
+  "A sciare gliel’ho insegnato io. Non me l’aspettavo.": [
+   [
+    "neve26-trama-8",
+    3.105,
+    2.515
+   ]
+  ],
+  "Io con le stampelle non posso. Mettiti basso e prendilo.": [
+   [
+    "neve26-trama-8",
+    5.72,
+    2.925
+   ]
+  ],
+  "Lascia stare. Chiamo il maresciallo.": [
+   [
+    "neve26-trama-8",
+    8.745,
+    1.955
+   ]
+  ],
+  "Sul piano stai basso, mani davanti.": [
+   [
+    "neve26-trama-8",
+    10.8,
+    1.965
+   ]
+  ],
+  "Passa all’interno delle curve, la strada è più corta.": [
+   [
+    "neve26-trama-8",
+    12.865,
+    2.345
+   ]
+  ],
+  "Basta, mi fermo. Dovevo portarlo a Volpe.": [
+   [
+    "neve26-trama-8",
+    15.31,
+    2.60479
+   ]
+  ],
+  "Sono indietro con l’affitto. Mi ha offerto tre mesi.": [
+   [
+    "neve26-trama-8",
+    18.01479,
+    3.15717
+   ]
+  ],
+  "Aspetta. Lo senti anche tu, questo rumore?": [
+   [
+    "neve26-trama-8",
+    21.27196,
+    2.47146
+   ]
+  ],
+  "Valanga! Dritto, non frenare!": [
+   [
+    "neve26-trama-8",
+    23.84342,
+    2.05242
+   ]
+  ],
+  "È passata a dieci metri. Mi tremano le gambe.": [
+   [
+    "neve26-trama-8",
+    25.99583,
+    2.79525
+   ]
+  ],
+  "Ho visto tutto da sopra. Il quaderno, per favore.": [
+   [
+    "neve26-trama-8",
+    28.89108,
+    3.235
+   ]
+  ],
+  "Grazie. A Toni glielo dico io, di persona.": [
+   [
+    "neve26-trama-8",
+    32.22608,
+    3.07146
+   ]
+  ],
+  "Il quaderno è tornato. Per me può finire qui.": [
+   [
+    "neve26-trama-8",
+    35.39754,
+    2.915
+   ]
+  ],
+  "Giusto. Me lo merito.": [
+   [
+    "neve26-trama-8",
+    38.41254,
+    1.6905
+   ]
+  ],
+  "Venga con me. Così mi racconta anche di Volpe.": [
+   [
+    "neve26-trama-8",
+    40.20304,
+    3.095
+   ]
+  ],
+  "Ci siamo. Due chilometri e mezzo, fino alle case.": [
+   [
+    "neve26-trama-9",
+    0.0,
+    2.755
+   ]
+  ],
+  "Lui ti stacca sul piano. Lì devi stare basso.": [
+   [
+    "neve26-trama-9",
+    2.855,
+    2.655
+   ]
+  ],
+  "Vuoi rifarla? Volpe dice che ci sta.": [
+   [
+    "neve26-trama-9",
+    5.61,
+    2.035
+   ]
+  ],
+  "Lamina nelle curve, basso sul piano. Sai già tutto.": [
+   [
+    "neve26-trama-9",
+    7.745,
+    2.925
+   ]
+  ],
+  "Prenditi il tempo che ti serve. Io aspetto qui.": [
+   [
+    "neve26-trama-9",
+    10.77,
+    2.525
+   ]
+  ],
+  "Ti faccio una proposta. Trecento monete e tu non parti.": [
+   [
+    "neve26-trama-9",
+    13.395,
+    3.595
+   ]
+  ],
+  "Come vuoi. Ci vediamo giù.": [
+   [
+    "neve26-trama-9",
+    17.09,
+    1.525
+   ]
+  ],
+  "Tieni, mettiti questo. È il pettorale 7. Era il mio.": [
+   [
+    "neve26-trama-9",
+    18.715,
+    3.845
+   ]
+  ],
+  "Nell’89 ero io. Dopo quella caduta non ho più sciato.": [
+   [
+    "neve26-trama-9",
+    22.66,
+    3.665
+   ]
+  ],
+  "Tienila in lamina, non farla scappare.": [
+   [
+    "neve26-trama-9",
+    26.425,
+    2.125
+   ]
+  ],
+  "Adesso spiana. Basso.": [
+   [
+    "neve26-trama-9",
+    28.65,
+    1.395
+   ]
+  ],
+  "Curva lunga a destra. Entra larga, esci stretta.": [
+   [
+    "neve26-trama-9",
+    30.145,
+    3.315
+   ]
+  ],
+  "Questo è il pezzo del quaderno. Lascia correre gli sci.": [
+   [
+    "neve26-trama-9",
+    33.56,
+    2.805
+   ]
+  ],
+  "Il ginocchio! Aiuto!": [
+   [
+    "neve26-trama-9",
+    36.465,
+    1.425
+   ]
+  ],
+  "Hai vinto. Non pensavo di vederlo, un giorno così.": [
+   [
+    "neve26-trama-9",
+    37.99,
+    2.855
+   ]
+  ],
+  "Il cancello non si mette. Oggi la zuppa la offro io.": [
+   [
+    "neve26-trama-9",
+    40.945,
+    3.625
+   ]
+  ],
+  "Ero a terra. Mi hai visto e hai tirato dritto.": [
+   [
+    "neve26-trama-10",
+    0.0,
+    3.015
+   ]
+  ],
+  "E sotto gli sci avevo sciolina da fondo. Complimenti.": [
+   [
+    "neve26-trama-10",
+    3.115,
+    3.685
+   ]
+  ],
+  "Io avrei fatto lo stesso. Non ne vado fiero.": [
+   [
+    "neve26-trama-10",
+    6.9,
+    2.835
+   ]
+  ],
+  "La valle è salva. Io però nell’89 mi sono fermato.": [
+   [
+    "neve26-trama-10",
+    9.835,
+    2.925
+   ]
+  ],
+  "Hai sciato meglio tu. Firmo.": [
+   [
+    "neve26-trama-10",
+    12.86,
+    1.875
+   ]
+  ],
+  "Stavi vincendo. Perché ti sei fermato?": [
+   [
+    "neve26-trama-10",
+    14.835,
+    2.375
+   ]
+  ],
+  "Non è vero. Però grazie.": [
+   [
+    "neve26-trama-10",
+    17.31,
+    1.325
+   ]
+  ],
+  "Io non so se l’avrei fatto. Grazie.": [
+   [
+    "neve26-trama-10",
+    18.735,
+    2.055
+   ]
+  ],
+  "Sotto gli sci ha della sciolina da fondo. Ne sai qualcosa?": [
+   [
+    "neve26-trama-10",
+    20.89,
+    3.305
+   ]
+  ],
+  "Ah, ecco perché. Va bene, siamo pari.": [
+   [
+    "neve26-trama-10",
+    24.295,
+    2.545
+   ]
+  ],
+  "Il cancello non lo metto. La concessione la restituisco.": [
+   [
+    "neve26-trama-10",
+    26.94,
+    3.585
+   ]
+  ],
+  "Nell’89 uno si fermò anche per me. Aveva una giacca rossa.": [
+   [
+    "neve26-trama-10",
+    30.625,
+    4.165
+   ]
+  ],
+  "Eri tu, il pettorale 7?": [
+   [
+    "neve26-trama-10",
+    34.89,
+    1.315
+   ]
+  ],
+  "Sì. Non ti ho mai ringraziato. Vieni, mangiamo qualcosa.": [
+   [
+    "neve26-trama-10",
+    36.305,
+    4.225
+   ]
+  ],
+  "Ho vinto. Lunedì mettiamo il cancello.": [
+   [
+    "neve26-trama-10",
+    40.63,
+    2.225
+   ]
+  ],
+  "Un attimo. La concessione l’ho letta tutta.": [
+   [
+    "neve26-trama-10",
+    42.955,
+    2.30662
+   ]
+  ],
+  "A pagina ventotto c’è scritto che il passaggio resta pubblico.": [
+   [
+    "neve26-trama-11",
+    0.0,
+    3.1085
+   ]
+  ],
+  "Il cancello lo può mettere. Ma deve restare aperto.": [
+   [
+    "neve26-trama-11",
+    3.2085,
+    2.53304
+   ]
+  ],
+  "E lei chi è?": [
+   [
+    "neve26-trama-11",
+    5.84154,
+    0.755
+   ]
+  ],
+  "Uno che hai mandato sulla nera. E noi due domani ci alleniamo.": [
+   [
+    "neve26-trama-11",
+    6.69654,
+    3.415
+   ]
+  ],
+  "Trecento monete. Fatta!": [
+   [
+    "neve26-trama-11",
+    10.21154,
+    2.035
+   ]
+  ],
+  "Trecento, contale pure. Lunedì arriva il cancello.": [
+   [
+    "neve26-trama-11",
+    12.34654,
+    3.265
+   ]
+  ],
+  "Potevi dirmelo prima. Avrei cercato qualcun altro.": [
+   [
+    "neve26-trama-11",
+    15.71154,
+    2.705
+   ]
+  ],
+  "Il pettorale ridammelo, per favore.": [
+   [
+    "neve26-trama-11",
+    18.51654,
+    2.045
+   ]
+  ],
+  "Se cambi idea, lui la rivincita la accetta. Io sono qui.": [
+   [
+    "neve26-trama-11",
+    20.66154,
+    3.165
+   ]
+  ],
+  "C’è una torta da portare giù intera. Ti va?": [
+   [
+    "neve26-trama-11",
+    23.92654,
+    2.305
+   ]
+  ],
+  "Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?": [
+   [
+    "neve26-trama-11",
+    26.33154,
+    4.195
+   ]
+  ],
+  "Al rifugio sotto mancano le uova. Le porti tu, piano?": [
+   [
+    "neve26-trama-11",
+    30.62654,
+    3.345
+   ]
+  ],
+  "È arrivato tutto intero. Grazie.": [
+   [
+    "neve26-trama-11",
+    34.07154,
+    2.145
+   ]
+  ],
+  "Non ne hai versato niente. Grazie davvero.": [
+   [
+    "neve26-trama-11",
+    36.31654,
+    2.895
+   ]
+  ],
+  "Ho perso il gruppo e non conosco la pista. Mi porti giù?": [
+   [
+    "neve26-trama-11",
+    39.31154,
+    3.435
+   ]
+  ],
+  "Qui è troppo ripido per me. Scendi piano, che ti seguo?": [
+   [
+    "neve26-trama-11",
+    42.84654,
+    3.185
+   ]
+  ],
+  "Mi avevano detto che era facile. Mi accompagni giù?": [
+   [
+    "neve26-trama-12",
+    0.0,
+    3.205
+   ]
+  ],
+  "Grazie. Senza di te ero ancora lassù.": [
+   [
+    "neve26-trama-12",
+    3.305,
+    2.625
+   ]
+  ],
+  "Con qualcuno davanti è tutta un’altra cosa. Grazie.": [
+   [
+    "neve26-trama-12",
+    6.03,
+    2.965
+   ]
+  ],
+  "Ho preso una storta, la caviglia non regge.": [
+   [
+    "neve26-trama-12",
+    9.095,
+    2.325
+   ]
+  ],
+  "Il ginocchio non regge. Mi porti giù con la slitta?": [
+   [
+    "neve26-trama-12",
+    11.52,
+    2.995
+   ]
+  ],
+  "Grazie. Qui c’è già il medico che mi guarda.": [
+   [
+    "neve26-trama-12",
+    14.615,
+    2.595
+   ]
+  ],
+  "Non ho sentito neanche una buca. Grazie.": [
+   [
+    "neve26-trama-12",
+    17.31,
+    2.505
+   ]
+  ],
+  "Ho messo giù due porte per allenarmi. Vuoi provarle?": [
+   [
+    "neve26-trama-12",
+    19.915,
+    3.245
+   ]
+  ],
+  "Il tracciato è libero. Lo fai anche tu?": [
+   [
+    "neve26-trama-12",
+    23.26,
+    2.235
+   ]
+  ],
+  "Hai tenuto bene la linea.": [
+   [
+    "neve26-trama-12",
+    25.595,
+    1.215
+   ]
+  ],
+  "Pulito. La prossima volta le metto più strette.": [
+   [
+    "neve26-trama-12",
+    26.91,
+    2.765
+   ]
+  ],
+  "Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?": [
+   [
+    "neve26-trama-12",
+    29.775,
+    3.655
+   ]
+  ],
+  "Ci hanno seguito tutti fino in fondo. Grazie.": [
+   [
+    "neve26-trama-12",
+    33.53,
+    2.935
+   ]
+  ],
+  "Il camoscio è tornato al bordo del bosco. Me lo fotografi?": [
+   [
+    "neve26-trama-12",
+    36.565,
+    3.565
+   ]
+  ],
+  "Mi serve una foto del camoscio per il calendario. Ci provi?": [
+   [
+    "neve26-trama-12",
+    40.23,
+    4.255
+   ]
+  ],
+  "Questa va benissimo, si vede anche il pelo d’inverno.": [
+   [
+    "neve26-trama-12",
+    44.585,
+    2.745
+   ]
+  ],
+  "Facciamo una corsa fino in fondo? Chi perde paga da bere.": [
+   [
+    "neve26-trama-13",
+    0.0,
+    3.655
+   ]
+  ],
+  "Ti ho visto scendere, vai forte. Facciamo fino in fondo?": [
+   [
+    "neve26-trama-13",
+    3.755,
+    3.555
+   ]
+  ],
+  "Hai vinto tu. Pago io.": [
+   [
+    "neve26-trama-13",
+    7.41,
+    1.595
+   ]
+  ],
+  "Oggi andavi più forte. Pago io.": [
+   [
+    "neve26-trama-13",
+    9.105,
+    1.895
+   ]
+  ],
+  "Quello mi ha preso lo zaino! Lo fermi tu?": [
+   [
+    "neve26-trama-13",
+    11.1,
+    2.735
+   ]
+  ],
+  "Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?": [
+   [
+    "neve26-trama-13",
+    13.935,
+    4.015
+   ]
+  ],
+  "C’è ancora tutto dentro. Grazie.": [
+   [
+    "neve26-trama-13",
+    18.05,
+    2.085
+   ]
+  ],
+  "Ho appena fatto cinquanta punti. Ci provi anche tu?": [
+   [
+    "neve26-trama-13",
+    20.235,
+    3.205
+   ]
+  ],
+  "Meglio di me. Bei salti.": [
+   [
+    "neve26-trama-13",
+    23.54,
+    1.525
+   ]
+  ],
+  "Fino in fondo! Ci stai?": [
+   [
+    "rivali-ilse",
+    0.0,
+    1.605
+   ]
+  ],
+  "Quegli sci corrono o li porti a spasso?": [
+   [
+    "rivali-ilse",
+    1.705,
+    1.945
+   ]
+  ],
+  "Tu! Mi devi una rivincita!": [
+   [
+    "rivali-ilse",
+    3.75,
+    2.005
+   ]
+  ],
+  "Ho cambiato la sciolina. Preparati.": [
+   [
+    "rivali-ilse",
+    5.855,
+    2.305
+   ]
+  ],
+  "Ancora tu? Porta le monete!": [
+   [
+    "rivali-ilse",
+    8.26,
+    1.745
+   ]
+  ],
+  "Ti lascio tre metri. Anzi, no.": [
+   [
+    "rivali-ilse",
+    10.105,
+    2.045
+   ]
+  ],
+  "Ti ho sentito russare, là dietro!": [
+   [
+    "rivali-ilse",
+    12.25,
+    1.735
+   ]
+  ],
+  "Prima! Come sempre!": [
+   [
+    "rivali-ilse",
+    14.085,
+    1.245
+   ]
+  ],
+  "Impossibile! Era il vento!": [
+   [
+    "rivali-ilse",
+    15.43,
+    2.025
+   ]
+  ],
+  "Domani mi alleno. Anzi, stasera.": [
+   [
+    "rivali-ilse",
+    17.555,
+    2.405
+   ]
+  ],
+  "Paura, eh?": [
+   [
+    "rivali-ilse",
+    20.06,
+    0.785
+   ]
+  ],
+  "Ti va una gara?": [
+   [
+    "rivali-ilse",
+    20.945,
+    0.815
+   ]
+  ],
+  "Vai forte. Vediamo chi arriva prima?": [
+   [
+    "rivali-ilse",
+    21.86,
+    2.435
+   ]
+  ],
+  "L’altra volta hai vinto tu. Rifacciamo?": [
+   [
+    "rivali-ilse",
+    24.395,
+    2.525
+   ]
+  ],
+  "Ho rifatto le lamine. Mi dai la rivincita?": [
+   [
+    "rivali-ilse",
+    27.02,
+    2.715
+   ]
+  ],
+  "L’ultima l’ho vinta io. Ci riprovi?": [
+   [
+    "rivali-ilse",
+    29.835,
+    2.175
+   ]
+  ],
+  "Ci riprovi? Io sono pronta.": [
+   [
+    "rivali-ilse",
+    32.11,
+    1.935
+   ]
+  ],
+  "Bella gara. Perdi tempo sul piano.": [
+   [
+    "rivali-ilse",
+    34.145,
+    2.215
+   ]
+  ],
+  "Vinta io. Alla prossima.": [
+   [
+    "rivali-ilse",
+    36.46,
+    1.645
+   ]
+  ],
+  "Hai vinto tu. Io ho sbagliato una curva.": [
+   [
+    "rivali-ilse",
+    38.205,
+    2.865
+   ]
+  ],
+  "Oggi ne avevi di più. Ci rivediamo.": [
+   [
+    "rivali-ilse",
+    41.17,
+    2.405
+   ]
+  ],
+  "Ok, un’altra volta.": [
+   [
+    "rivali-ilse",
+    43.675,
+    1.165
+   ]
+  ],
+  "Chi salta più lungo?": [
+   [
+    "rivali-tobia",
+    0.0,
+    0.905
+   ]
+  ],
+  "Io volo. Tu?": [
+   [
+    "rivali-tobia",
+    1.005,
+    0.585
+   ]
+  ],
+  "Rifacciamo! Ho le ali nuove!": [
+   [
+    "rivali-tobia",
+    1.69,
+    1.555
+   ]
+  ],
+  "Stavolta non atterro proprio.": [
+   [
+    "rivali-tobia",
+    3.345,
+    1.455
+   ]
+  ],
+  "Il canguro ero io, ricordi?": [
+   [
+    "rivali-tobia",
+    4.9,
+    1.245
+   ]
+  ],
+  "Vuoi un trampolino da bambini?": [
+   [
+    "rivali-tobia",
+    6.245,
+    1.305
+   ]
+  ],
+  "Ho visto il mare, da lassù!": [
+   [
+    "rivali-tobia",
+    7.65,
+    1.275
+   ]
+  ],
+  "Pista libera, si atterra!": [
+   [
+    "rivali-tobia",
+    9.025,
+    1.175
+   ]
+  ],
+  "Ma tu hai le molle!": [
+   [
+    "rivali-tobia",
+    10.3,
+    0.865
+   ]
+  ],
+  "Ho sbattuto contro una nuvola.": [
+   [
+    "rivali-tobia",
+    11.265,
+    1.225
+   ]
+  ],
+  "Peccato. Volo da solo!": [
+   [
+    "rivali-tobia",
+    12.59,
+    1.365
+   ]
+  ],
+  "Ti va di provarci insieme?": [
+   [
+    "rivali-tobia",
+    14.055,
+    1.275
+   ]
+  ],
+  "Ti ho visto saltare. Facciamo una sfida?": [
+   [
+    "rivali-tobia",
+    15.43,
+    2.345
+   ]
+  ],
+  "L’altra volta hai vinto tu. Me la fai rifare?": [
+   [
+    "rivali-tobia",
+    17.875,
+    2.555
+   ]
+  ],
+  "Mi sono allenato. Rivincita?": [
+   [
+    "rivali-tobia",
+    20.53,
+    1.485
+   ]
+  ],
+  "L’ultima l’ho vinta io. Vuoi riprovare?": [
+   [
+    "rivali-tobia",
+    22.115,
+    2.025
+   ]
+  ],
+  "Un’altra? Stavolta magari ce la fai.": [
+   [
+    "rivali-tobia",
+    24.24,
+    2.065
+   ]
+  ],
+  "Questa mi è venuta bene.": [
+   [
+    "rivali-tobia",
+    26.405,
+    1.095
+   ]
+  ],
+  "Vinta io. Però eri lì.": [
+   [
+    "rivali-tobia",
+    27.6,
+    1.295
+   ]
+  ],
+  "Niente da dire, meglio tu.": [
+   [
+    "rivali-tobia",
+    28.995,
+    1.205
+   ]
+  ],
+  "Ok, stavolta è tua.": [
+   [
+    "rivali-tobia",
+    30.3,
+    1.015
+   ]
+  ],
+  "Va bene, vado io.": [
+   [
+    "rivali-tobia",
+    31.415,
+    0.835
+   ]
+  ],
+  "Seguimi, se le ginocchia reggono.": [
+   [
+    "rivali-herta",
+    0.0,
+    2.025
+   ]
+  ],
+  "Ho settantadue anni. Stammi dietro.": [
+   [
+    "rivali-herta",
+    2.125,
+    2.045
+   ]
+  ],
+  "Ti è riuscita una volta. Vediamo.": [
+   [
+    "rivali-herta",
+    4.27,
+    2.065
+   ]
+  ],
+  "Ora la riga la faccio stretta.": [
+   [
+    "rivali-herta",
+    6.435,
+    1.685
+   ]
+  ],
+  "Le curve, caro. Le curve.": [
+   [
+    "rivali-herta",
+    8.22,
+    1.615
+   ]
+  ],
+  "Più morbido, stavolta.": [
+   [
+    "rivali-herta",
+    9.935,
+    1.165
+   ]
+  ],
+  "Troppi telefoni, poche curve.": [
+   [
+    "rivali-herta",
+    11.2,
+    1.485
+   ]
+  ],
+  "Io scio dal cinquantanove.": [
+   [
+    "rivali-herta",
+    12.785,
+    1.765
+   ]
+  ],
+  "Bella riga. Quasi come la mia.": [
+   [
+    "rivali-herta",
+    14.65,
+    1.755
+   ]
+  ],
+  "Complimenti. Non dirlo in giro.": [
+   [
+    "rivali-herta",
+    16.505,
+    1.935
+   ]
+  ],
+  "Buona passeggiata, allora.": [
+   [
+    "rivali-herta",
+    18.54,
+    1.365
+   ]
+  ],
+  "Facciamo una discesa insieme? A chi va meglio.": [
+   [
+    "rivali-herta",
+    20.005,
+    2.585
+   ]
+  ],
+  "Ho settantadue anni. Vediamo se mi stai dietro.": [
+   [
+    "rivali-herta",
+    22.69,
+    2.795
+   ]
+  ],
+  "L’altra volta è andata a te. Ne facciamo un’altra?": [
+   [
+    "rivali-herta",
+    25.585,
+    2.755
+   ]
+  ],
+  "Rivincita? Oggi le gambe vanno.": [
+   [
+    "rivali-herta",
+    28.44,
+    2.035
+   ]
+  ],
+  "L’altra volta frenavi troppo. Riproviamo?": [
+   [
+    "rivali-herta",
+    30.575,
+    2.305
+   ]
+  ],
+  "Riproviamo. Più morbide, le curve.": [
+   [
+    "rivali-herta",
+    32.98,
+    1.905
+   ]
+  ],
+  "Hai fretta di girare. Aspetta la curva.": [
+   [
+    "rivali-herta",
+    34.985,
+    2.485
+   ]
+  ],
+  "Conosco ogni curva, qui. Aiuta.": [
+   [
+    "rivali-herta",
+    37.57,
+    1.875
+   ]
+  ],
+  "Hai sciato bene. Meglio di me, oggi.": [
+   [
+    "rivali-herta",
+    39.545,
+    2.005
+   ]
+  ],
+  "Complimenti. È un pezzo che non perdevo.": [
+   [
+    "rivali-herta",
+    41.65,
+    2.085
+   ]
+  ],
+  "Va bene. Buona giornata.": [
+   [
+    "rivali-herta",
+    43.835,
+    1.405
+   ]
+  ],
+  "Spalla a spalla! Chi resta in piedi?": [
+   [
+    "rivali-bruno",
+    0.0,
+    3.065
+   ]
+  ],
+  "Hai mangiato? Io sì.": [
+   [
+    "rivali-bruno",
+    3.165,
+    1.345
+   ]
+  ],
+  "Ho fatto colazione due volte. Vieni!": [
+   [
+    "rivali-bruno",
+    4.61,
+    2.595
+   ]
+  ],
+  "Il livido è guarito. Ancora!": [
+   [
+    "rivali-bruno",
+    7.305,
+    1.975
+   ]
+  ],
+  "Porta il materasso, stavolta!": [
+   [
+    "rivali-bruno",
+    9.38,
+    1.795
+   ]
+  ],
+  "Ti cerco nella neve, dopo.": [
+   [
+    "rivali-bruno",
+    11.275,
+    1.595
+   ]
+  ],
+  "Buona la neve, eh?": [
+   [
+    "rivali-bruno",
+    12.97,
+    1.085
+   ]
+  ],
+  "Sono un armadio. Un armadio veloce.": [
+   [
+    "rivali-bruno",
+    14.155,
+    2.715
+   ]
+  ],
+  "Oplà! Che spalla!": [
+   [
+    "rivali-bruno",
+    16.97,
+    1.535
+   ]
+  ],
+  "Chi ha spostato la montagna?": [
+   [
+    "rivali-bruno",
+    18.605,
+    1.475
+   ]
+  ],
+  "Va bene, vado a mangiare.": [
+   [
+    "rivali-bruno",
+    20.18,
+    1.415
+   ]
+  ],
+  "Oh, ti va una sfida?": [
+   [
+    "rivali-bruno",
+    21.695,
+    1.235
+   ]
+  ],
+  "Una sfida, io e te. Ci stai?": [
+   [
+    "rivali-bruno",
+    23.03,
+    1.925
+   ]
+  ],
+  "Me la devi, la rivincita.": [
+   [
+    "rivali-bruno",
+    25.055,
+    1.485
+   ]
+  ],
+  "L’altra volta mi hai fregato. Rifacciamo.": [
+   [
+    "rivali-bruno",
+    26.64,
+    2.805
+   ]
+  ],
+  "L’ultima volta ti è andata male. Riprovi?": [
+   [
+    "rivali-bruno",
+    29.545,
+    2.515
+   ]
+  ],
+  "Ancora? Guarda che non ti faccio sconti.": [
+   [
+    "rivali-bruno",
+    32.16,
+    2.675
+   ]
+  ],
+  "Vinto io. Tutto a posto?": [
+   [
+    "rivali-bruno",
+    34.935,
+    1.665
+   ]
+  ],
+  "Vinto io. La prossima la fai tu.": [
+   [
+    "rivali-bruno",
+    36.7,
+    2.345
+   ]
+  ],
+  "Però. Non me l’aspettavo.": [
+   [
+    "rivali-bruno",
+    39.145,
+    1.635
+   ]
+  ],
+  "Va bene, stavolta hai vinto tu.": [
+   [
+    "rivali-bruno",
+    40.88,
+    1.805
+   ]
+  ],
+  "Va bene. Io vado a mangiare.": [
+   [
+    "rivali-bruno",
+    42.785,
+    1.875
+   ]
+  ],
+  "Hai freddo? Adesso sì! Neve!": [
+   [
+    "rivali-mirta",
+    0.0,
+    1.875
+   ]
+  ],
+  "Tre palle a testa. Io ho già le mie.": [
+   [
+    "rivali-mirta",
+    1.975,
+    1.775
+   ]
+  ],
+  "Ne ho una con il tuo nome!": [
+   [
+    "rivali-mirta",
+    3.85,
+    1.145
+   ]
+  ],
+  "Mi sono allenata sui pupazzi.": [
+   [
+    "rivali-mirta",
+    5.095,
+    1.455
+   ]
+  ],
+  "Ti cola ancora la neve dal collo?": [
+   [
+    "rivali-mirta",
+    6.65,
+    1.425
+   ]
+  ],
+  "Bersaglio! Ciao!": [
+   [
+    "rivali-mirta",
+    8.175,
+    1.125
+   ]
+  ],
+  "Tre su tre! Sembri un pandoro!": [
+   [
+    "rivali-mirta",
+    9.4,
+    1.825
+   ]
+  ],
+  "Ti sta bene il bianco!": [
+   [
+    "rivali-mirta",
+    11.325,
+    1.065
+   ]
+  ],
+  "Ho la neve anche nelle tasche!": [
+   [
+    "rivali-mirta",
+    12.49,
+    1.435
+   ]
+  ],
+  "Pfff! Basta, basta!": [
+   [
+    "rivali-mirta",
+    14.025,
+    1.135
+   ]
+  ],
+  "Allora te la tiro dopo!": [
+   [
+    "rivali-mirta",
+    15.26,
+    1.085
+   ]
+  ],
+  "Ti va una sfida? Niente di serio.": [
+   [
+    "rivali-mirta",
+    16.445,
+    2.075
+   ]
+  ],
+  "Hai due minuti? Facciamo una sfida.": [
+   [
+    "rivali-mirta",
+    18.62,
+    2.065
+   ]
+  ],
+  "L’altra volta hai vinto tu. Rivincita?": [
+   [
+    "rivali-mirta",
+    20.785,
+    2.175
+   ]
+  ],
+  "Rifacciamo? Stavolta sono pronta.": [
+   [
+    "rivali-mirta",
+    23.06,
+    2.195
+   ]
+  ],
+  "L’ultima l’ho vinta io. Un’altra?": [
+   [
+    "rivali-mirta",
+    25.355,
+    1.485
+   ]
+  ],
+  "Riproviamo? Magari oggi ti va meglio.": [
+   [
+    "rivali-mirta",
+    26.94,
+    2.485
+   ]
+  ],
+  "Vinta. Dai, la prossima la fai tu.": [
+   [
+    "rivali-mirta",
+    29.525,
+    2.025
+   ]
+  ],
+  "Questa è mia. Ci vediamo giù.": [
+   [
+    "rivali-mirta",
+    31.65,
+    1.435
+   ]
+  ],
+  "Ok, ok, basta. Hai vinto.": [
+   [
+    "rivali-mirta",
+    33.185,
+    1.405
+   ]
+  ],
+  "Uffa. Va bene, è tua.": [
+   [
+    "rivali-mirta",
+    34.69,
+    1.375
+   ]
+  ],
+  "Va bene, sarà per dopo.": [
+   [
+    "rivali-mirta",
+    36.165,
+    1.105
+   ]
+  ],
+  "Li hai battuti tutti. Tocca a me.": [
+   [
+    "rivali-zeno",
+    0.0,
+    2.355
+   ]
+  ],
+  "La montagna mi ha parlato di te.": [
+   [
+    "rivali-zeno",
+    2.455,
+    1.675
+   ]
+  ],
+  "Ancora. Come la neve.": [
+   [
+    "rivali-zeno",
+    4.23,
+    1.555
+   ]
+  ],
+  "Torno sempre. Come l’inverno.": [
+   [
+    "rivali-zeno",
+    5.885,
+    1.735
+   ]
+  ],
+  "Non era il momento. Forse ora.": [
+   [
+    "rivali-zeno",
+    7.72,
+    2.245
+   ]
+  ],
+  "Ascolta la neve, stavolta.": [
+   [
+    "rivali-zeno",
+    10.065,
+    1.745
+   ]
+  ],
+  "Silenzio. Era solo vento.": [
+   [
+    "rivali-zeno",
+    11.91,
+    1.935
+   ]
+  ],
+  "La neve lo sapeva già.": [
+   [
+    "rivali-zeno",
+    13.945,
+    1.275
+   ]
+  ],
+  "Allora esisti davvero.": [
+   [
+    "rivali-zeno",
+    15.32,
+    1.425
+   ]
+  ],
+  "Bene. Ora conosci la strada.": [
+   [
+    "rivali-zeno",
+    16.845,
+    2.045
+   ]
+  ],
+  "Aspetterò.": [
+   [
+    "rivali-zeno",
+    18.99,
+    0.815
+   ]
+  ],
+  "Gli altri li hai battuti tutti. Vuoi provare con me?": [
+   [
+    "rivali-zeno",
+    19.905,
+    3.305
+   ]
+  ],
+  "Mi hanno parlato di te. Vediamo se è vero.": [
+   [
+    "rivali-zeno",
+    23.31,
+    2.645
+   ]
+  ],
+  "Rifacciamola. Voglio capire dove ho perso.": [
+   [
+    "rivali-zeno",
+    26.055,
+    2.745
+   ]
+  ],
+  "Mi devi una rivincita.": [
+   [
+    "rivali-zeno",
+    28.9,
+    1.315
+   ]
+  ],
+  "L’altra volta ti mancava poco. Riprovi?": [
+   [
+    "rivali-zeno",
+    30.315,
+    2.265
+   ]
+  ],
+  "Riproviamo. Lascia correre di più gli sci.": [
+   [
+    "rivali-zeno",
+    32.68,
+    2.645
+   ]
+  ],
+  "Buona gara. Ti manca poco.": [
+   [
+    "rivali-zeno",
+    35.425,
+    1.565
+   ]
+  ],
+  "Freni prima di curvare. È lì che perdi.": [
+   [
+    "rivali-zeno",
+    37.09,
+    2.415
+   ]
+  ],
+  "Meglio di me. Non succede spesso.": [
+   [
+    "rivali-zeno",
+    39.605,
+    2.275
+   ]
+  ],
+  "Complimenti. Te la sei meritata.": [
+   [
+    "rivali-zeno",
+    41.98,
+    1.955
+   ]
+  ],
+  "Quando vuoi. Sono sempre qui.": [
+   [
+    "rivali-zeno",
+    44.035,
+    1.675
+   ]
+  ],
+  "sfida-M/Con me? Volentieri!": [
+   [
+    "rivali-pista",
+    0.0,
+    1.015
+   ]
+  ],
+  "sfida-M/Ci sto! Via!": [
+   [
+    "rivali-pista",
+    1.115,
+    0.815
+   ]
+  ],
+  "sfida-M/Ancora tu! Stavolta vinco!": [
+   [
+    "rivali-pista",
+    2.03,
+    1.755
+   ]
+  ],
+  "sfida-M/Di nuovo? Va bene!": [
+   [
+    "rivali-pista",
+    3.885,
+    1.115
+   ]
+  ],
+  "sfida-M/Non male, per un turista!": [
+   [
+    "rivali-pista",
+    5.1,
+    1.235
+   ]
+  ],
+  "sfida-M/Offri tu il tè!": [
+   [
+    "rivali-pista",
+    6.435,
+    0.815
+   ]
+  ],
+  "sfida-M/Che gambe! Chapeau.": [
+   [
+    "rivali-pista",
+    7.35,
+    1.825
+   ]
+  ],
+  "sfida-M/Mi arrendo!": [
+   [
+    "rivali-pista",
+    9.275,
+    1.025
+   ]
+  ],
+  "sfida-M/Sarà per un’altra volta.": [
+   [
+    "rivali-pista",
+    10.4,
+    1.215
+   ]
+  ],
+  "sfida-F/Con me? Volentieri!": [
+   [
+    "rivali-pista",
+    11.715,
+    1.305
+   ]
+  ],
+  "sfida-F/Ci sto! Via!": [
+   [
+    "rivali-pista",
+    13.12,
+    0.795
+   ]
+  ],
+  "sfida-F/Ancora tu! Stavolta vinco!": [
+   [
+    "rivali-pista",
+    14.015,
+    2.045
+   ]
+  ],
+  "sfida-F/Di nuovo? Va bene!": [
+   [
+    "rivali-pista",
+    16.16,
+    1.105
+   ]
+  ],
+  "sfida-F/Non male, per un turista!": [
+   [
+    "rivali-pista",
+    17.365,
+    1.485
+   ]
+  ],
+  "sfida-F/Offri tu il tè!": [
+   [
+    "rivali-pista",
+    18.95,
+    0.915
+   ]
+  ],
+  "sfida-F/Che gambe! Chapeau.": [
+   [
+    "rivali-pista",
+    19.965,
+    1.995
+   ]
+  ],
+  "sfida-F/Mi arrendo!": [
+   [
+    "rivali-pista",
+    22.06,
+    1.255
+   ]
+  ],
+  "sfida-F/Sarà per un’altra volta.": [
+   [
+    "rivali-pista",
+    23.415,
+    1.385
+   ]
+  ],
+  "sfida-M/Con me? Va bene, dai.": [
+   [
+    "rivali-pista",
+    24.9,
+    1.135
+   ]
+  ],
+  "sfida-F/Con me? Va bene, dai.": [
+   [
+    "rivali-pista",
+    26.135,
+    1.465
+   ]
+  ],
+  "sfida-M/Va bene. Quando vuoi.": [
+   [
+    "rivali-pista",
+    27.7,
+    1.025
+   ]
+  ],
+  "sfida-F/Va bene. Quando vuoi.": [
+   [
+    "rivali-pista",
+    28.825,
+    1.485
+   ]
+  ],
+  "sfida-M/L’altra volta hai vinto tu. Rifacciamo.": [
+   [
+    "rivali-pista",
+    30.41,
+    2.095
+   ]
+  ],
+  "sfida-F/L’altra volta hai vinto tu. Rifacciamo.": [
+   [
+    "rivali-pista",
+    32.605,
+    2.555
+   ]
+  ],
+  "sfida-M/Ancora? Va bene.": [
+   [
+    "rivali-pista",
+    35.26,
+    1.055
+   ]
+  ],
+  "sfida-F/Ancora? Va bene.": [
+   [
+    "rivali-pista",
+    36.415,
+    1.295
+   ]
+  ],
+  "sfida-M/Vinto io. Però vai forte.": [
+   [
+    "rivali-pista",
+    37.81,
+    1.555
+   ]
+  ],
+  "sfida-F/Vinto io. Però vai forte.": [
+   [
+    "rivali-pista",
+    39.465,
+    1.795
+   ]
+  ],
+  "sfida-M/Mi devi un tè.": [
+   [
+    "rivali-pista",
+    41.36,
+    0.825
+   ]
+  ],
+  "sfida-F/Mi devi un tè.": [
+   [
+    "rivali-pista",
+    42.285,
+    0.805
+   ]
+  ],
+  "sfida-M/Hai vinto tu. Bella discesa.": [
+   [
+    "rivali-pista",
+    43.19,
+    1.735
+   ]
+  ],
+  "sfida-F/Hai vinto tu. Bella discesa.": [
+   [
+    "rivali-pista",
+    45.025,
+    1.965
+   ]
+  ],
+  "sfida-M/Troppo forte per me.": [
+   [
+    "rivali-pista",
+    47.09,
+    1.095
+   ]
+  ],
+  "sfida-F/Troppo forte per me.": [
+   [
+    "rivali-pista",
+    48.285,
+    1.145
+   ]
+  ],
+  "sfida-M/Va bene, un’altra volta.": [
+   [
+    "rivali-pista",
+    49.53,
+    1.125
+   ]
+  ],
+  "sfida-F/Va bene, un’altra volta.": [
+   [
+    "rivali-pista",
+    50.755,
+    1.405
+   ]
+  ],
+  "pista-M/Il ginocchio. Ha fatto un rumore.": [
+   [
+    "neve26-soccorso-0",
+    0.0,
+    1.895
+   ]
+  ],
+  "pista-F/Il ginocchio. Ha fatto un rumore.": [
+   [
+    "neve26-soccorso-0",
+    1.995,
+    2.375
+   ]
+  ],
+  "pista-M/La schiena. Non toccarmi.": [
+   [
+    "neve26-soccorso-0",
+    4.47,
+    1.585
+   ]
+  ],
+  "pista-F/La schiena. Non toccarmi.": [
+   [
+    "neve26-soccorso-0",
+    6.155,
+    2.325
+   ]
+  ],
+  "pista-M/Fammi stare giù un attimo.": [
+   [
+    "neve26-soccorso-0",
+    8.58,
+    1.355
+   ]
+  ],
+  "pista-F/Fammi stare giù un attimo.": [
+   [
+    "neve26-soccorso-0",
+    10.035,
+    1.715
+   ]
+  ],
+  "pista-M/Le costole. Faccio fatica a respirare.": [
+   [
+    "neve26-soccorso-0",
+    11.85,
+    2.555
+   ]
+  ],
+  "pista-F/Le costole. Faccio fatica a respirare.": [
+   [
+    "neve26-soccorso-0",
+    14.505,
+    2.805
+   ]
+  ],
+  "pista-M/Non riesco a respirare bene.": [
+   [
+    "neve26-soccorso-0",
+    17.41,
+    1.425
+   ]
+  ],
+  "pista-F/Non riesco a respirare bene.": [
+   [
+    "neve26-soccorso-0",
+    18.935,
+    1.765
+   ]
+  ],
+  "pista-M/La spalla. È uscita, credo.": [
+   [
+    "neve26-soccorso-0",
+    20.8,
+    1.745
+   ]
+  ],
+  "pista-F/La spalla. È uscita, credo.": [
+   [
+    "neve26-soccorso-0",
+    22.645,
+    1.945
+   ]
+  ],
+  "pista-M/Mi gira tutto.": [
+   [
+    "neve26-soccorso-0",
+    24.69,
+    0.845
+   ]
+  ],
+  "pista-F/Mi gira tutto.": [
+   [
+    "neve26-soccorso-0",
+    25.635,
+    1.045
+   ]
+  ],
+  "pista-M/Ho picchiato la testa.": [
+   [
+    "neve26-soccorso-0",
+    26.78,
+    1.195
+   ]
+  ],
+  "pista-F/Ho picchiato la testa.": [
+   [
+    "neve26-soccorso-0",
+    28.075,
+    1.635
+   ]
+  ],
+  "pista-M/Il polso. Mi sa che è rotto.": [
+   [
+    "neve26-soccorso-1",
+    0.0,
+    1.745
+   ]
+  ],
+  "pista-F/Il polso. Mi sa che è rotto.": [
+   [
+    "neve26-soccorso-1",
+    1.845,
+    2.205
+   ]
+  ],
+  "pista-M/La mano. Non chiudo le dita.": [
+   [
+    "neve26-soccorso-1",
+    4.15,
+    1.765
+   ]
+  ],
+  "pista-F/La mano. Non chiudo le dita.": [
+   [
+    "neve26-soccorso-1",
+    6.015,
+    2.385
+   ]
+  ],
+  "pista-M/Ma sei matto?": [
+   [
+    "neve26-soccorso-1",
+    8.5,
+    0.845
+   ]
+  ],
+  "pista-F/Ma sei matto?": [
+   [
+    "neve26-soccorso-1",
+    9.445,
+    0.905
+   ]
+  ],
+  "pista-M/Guarda dove vai.": [
+   [
+    "neve26-soccorso-1",
+    10.45,
+    1.865
+   ]
+  ],
+  "pista-F/Guarda dove vai.": [
+   [
+    "neve26-soccorso-1",
+    12.415,
+    2.105
+   ]
+  ],
+  "pista-M/Chi sta dietro deve stare attento. È la regola.": [
+   [
+    "neve26-soccorso-1",
+    14.62,
+    2.735
+   ]
+  ],
+  "pista-F/Chi sta dietro deve stare attento. È la regola.": [
+   [
+    "neve26-soccorso-1",
+    17.455,
+    3.315
+   ]
+  ],
+  "pista-M/Vai piano, qui è pieno di gente.": [
+   [
+    "neve26-soccorso-1",
+    20.87,
+    1.365
+   ]
+  ],
+  "pista-F/Vai piano, qui è pieno di gente.": [
+   [
+    "neve26-soccorso-1",
+    22.335,
+    1.805
+   ]
+  ],
+  "pista-M/Mi dai una mano?": [
+   [
+    "neve26-soccorso-1",
+    24.24,
+    0.825
+   ]
+  ],
+  "pista-F/Mi dai una mano?": [
+   [
+    "neve26-soccorso-1",
+    25.165,
+    1.075
+   ]
+  ],
+  "pista-M/Chiama il soccorso, per favore.": [
+   [
+    "neve26-soccorso-1",
+    26.34,
+    1.755
+   ]
+  ],
+  "pista-F/Chiama il soccorso, per favore.": [
+   [
+    "neve26-soccorso-1",
+    28.195,
+    2.125
+   ]
+  ],
+  "pista-M/Non riesco ad alzarmi.": [
+   [
+    "neve26-soccorso-2",
+    0.0,
+    1.215
+   ]
+  ],
+  "pista-F/Non riesco ad alzarmi.": [
+   [
+    "neve26-soccorso-2",
+    1.315,
+    1.885
+   ]
+  ],
+  "pista-M/Resta qui un attimo.": [
+   [
+    "neve26-soccorso-2",
+    3.3,
+    0.995
+   ]
+  ],
+  "pista-F/Resta qui un attimo.": [
+   [
+    "neve26-soccorso-2",
+    4.395,
+    1.345
+   ]
+  ],
+  "pista-M/Ehi, piano.": [
+   [
+    "neve26-frasi-0",
+    0.0,
+    0.655
+   ]
+  ],
+  "pista-F/Ehi, piano.": [
+   [
+    "neve26-frasi-0",
+    0.755,
+    0.905
+   ]
+  ],
+  "pista-M/Passa più largo.": [
+   [
+    "neve26-frasi-0",
+    1.76,
+    0.805
+   ]
+  ],
+  "pista-F/Passa più largo.": [
+   [
+    "neve26-frasi-0",
+    2.665,
+    1.075
+   ]
+  ],
+  "pista-M/C’è tutta la pista, eh.": [
+   [
+    "neve26-frasi-0",
+    3.84,
+    1.005
+   ]
+  ],
+  "pista-F/C’è tutta la pista, eh.": [
+   [
+    "neve26-frasi-0",
+    4.945,
+    1.465
+   ]
+  ],
+  "pista-M/Mi hai fatto prendere un colpo.": [
+   [
+    "neve26-frasi-0",
+    6.51,
+    1.515
+   ]
+  ],
+  "pista-F/Mi hai fatto prendere un colpo.": [
+   [
+    "neve26-frasi-0",
+    8.125,
+    1.855
+   ]
+  ],
+  "pista-M/Così mi fai cadere.": [
+   [
+    "neve26-frasi-0",
+    10.08,
+    1.025
+   ]
+  ],
+  "pista-F/Così mi fai cadere.": [
+   [
+    "neve26-frasi-0",
+    11.205,
+    1.385
+   ]
+  ],
+  "pista-M/Piano, sto imparando.": [
+   [
+    "neve26-frasi-0",
+    12.69,
+    1.135
+   ]
+  ],
+  "pista-F/Piano, sto imparando.": [
+   [
+    "neve26-frasi-0",
+    13.925,
+    1.545
+   ]
+  ],
+  "pista-M/Oddio. Piano.": [
+   [
+    "neve26-frasi-0",
+    15.57,
+    0.915
+   ]
+  ],
+  "pista-F/Oddio. Piano.": [
+   [
+    "neve26-frasi-0",
+    16.585,
+    1.035
+   ]
+  ],
+  "pista-M/Ci sono i bambini. Piano.": [
+   [
+    "neve26-frasi-0",
+    17.72,
+    1.555
+   ]
+  ],
+  "pista-F/Ci sono i bambini. Piano.": [
+   [
+    "neve26-frasi-0",
+    19.375,
+    1.995
+   ]
+  ],
+  "pista-M/Occhio ai piccoli, per favore.": [
+   [
+    "neve26-frasi-1",
+    0.0,
+    1.525
+   ]
+  ],
+  "pista-F/Occhio ai piccoli, per favore.": [
+   [
+    "neve26-frasi-1",
+    1.625,
+    1.705
+   ]
+  ],
+  "pista-M/Se vuoi passare, passa. Ma non così.": [
+   [
+    "neve26-frasi-1",
+    3.43,
+    2.355
+   ]
+  ],
+  "pista-F/Se vuoi passare, passa. Ma non così.": [
+   [
+    "neve26-frasi-1",
+    5.885,
+    2.895
+   ]
+  ],
+  "pista-M/Un metro in più, magari.": [
+   [
+    "neve26-frasi-1",
+    8.88,
+    1.185
+   ]
+  ],
+  "pista-F/Un metro in più, magari.": [
+   [
+    "neve26-frasi-1",
+    10.165,
+    1.585
+   ]
+  ],
+  "pista-M/La precedenza è di chi sta sotto.": [
+   [
+    "neve26-frasi-1",
+    11.85,
+    1.765
+   ]
+  ],
+  "pista-F/La precedenza è di chi sta sotto.": [
+   [
+    "neve26-frasi-1",
+    13.715,
+    2.345
+   ]
+  ],
+  "pista-M/Chi arriva da dietro sta attento.": [
+   [
+    "neve26-frasi-1",
+    16.16,
+    1.925
+   ]
+  ],
+  "pista-F/Chi arriva da dietro sta attento.": [
+   [
+    "neve26-frasi-1",
+    18.185,
+    1.935
+   ]
+  ],
+  "pista-M/Langsam, bitte.": [
+   [
+    "neve26-frasi-1",
+    20.22,
+    0.805
+   ]
+  ],
+  "pista-F/Langsam, bitte.": [
+   [
+    "neve26-frasi-1",
+    21.125,
+    0.965
+   ]
+  ],
+  "pista-M/Vorsicht!": [
+   [
+    "neve26-frasi-1",
+    22.19,
+    0.555
+   ]
+  ],
+  "pista-F/Vorsicht!": [
+   [
+    "neve26-frasi-1",
+    22.845,
+    0.745
+   ]
+  ],
+  "istruttore/Ho una classe. Passa largo.": [
+   [
+    "neve26-frasi-1",
+    23.69,
+    1.825
+   ]
+  ],
+  "istruttore/Qui sotto ci sono allievi. Rallenta.": [
+   [
+    "neve26-frasi-1",
+    25.615,
+    2.215
+   ]
+  ],
+  "scuola/Ehi.": [
+   [
+    "neve26-frasi-2",
+    0.0,
+    0.30604
+   ]
+  ],
+  "pista-M/Ancora tu. Stammi lontano.": [
+   [
+    "neve26-frasi-2",
+    0.40604,
+    1.745
+   ]
+  ],
+  "pista-F/Ancora tu. Stammi lontano.": [
+   [
+    "neve26-frasi-2",
+    2.25104,
+    2.315
+   ]
+  ],
+  "pista-M/È già la seconda volta.": [
+   [
+    "neve26-frasi-2",
+    4.66604,
+    1.325
+   ]
+  ],
+  "pista-F/È già la seconda volta.": [
+   [
+    "neve26-frasi-2",
+    6.09104,
+    1.625
+   ]
+  ],
+  "pista-M/Ma lo fai apposta?": [
+   [
+    "neve26-frasi-2",
+    7.81604,
+    1.045
+   ]
+  ],
+  "pista-F/Ma lo fai apposta?": [
+   [
+    "neve26-frasi-2",
+    8.96104,
+    1.305
+   ]
+  ],
+  "pista-M/Di nuovo? Ti prego, passa di là.": [
+   [
+    "neve26-frasi-2",
+    10.36604,
+    1.965
+   ]
+  ],
+  "pista-F/Di nuovo? Ti prego, passa di là.": [
+   [
+    "neve26-frasi-2",
+    12.43104,
+    2.295
+   ]
+  ],
+  "pista-M/Ancora? Ma non mi vedi?": [
+   [
+    "neve26-frasi-2",
+    14.82604,
+    1.445
+   ]
+  ],
+  "pista-F/Ancora? Ma non mi vedi?": [
+   [
+    "neve26-frasi-2",
+    16.37104,
+    1.815
+   ]
+  ],
+  "pista-M/Te l’ho già detto. Ci sono i bambini.": [
+   [
+    "neve26-frasi-2",
+    18.28604,
+    2.055
+   ]
+  ],
+  "pista-F/Te l’ho già detto. Ci sono i bambini.": [
+   [
+    "neve26-frasi-2",
+    20.44104,
+    2.575
+   ]
+  ],
+  "pista-M/Un’altra volta così e mi arrabbio.": [
+   [
+    "neve26-frasi-2",
+    23.11604,
+    1.715
+   ]
+  ],
+  "pista-F/Un’altra volta così e mi arrabbio.": [
+   [
+    "neve26-frasi-2",
+    24.93104,
+    2.205
+   ]
+  ],
+  "pista-M/Hai un problema con me?": [
+   [
+    "neve26-frasi-2",
+    27.23604,
+    1.145
+   ]
+  ],
+  "pista-F/Hai un problema con me?": [
+   [
+    "neve26-frasi-3",
+    0.0,
+    1.505
+   ]
+  ],
+  "pista-M/Ancora? Guarda che poi ti vengo dietro.": [
+   [
+    "neve26-frasi-3",
+    1.605,
+    2.395
+   ]
+  ],
+  "pista-F/Ancora? Guarda che poi ti vengo dietro.": [
+   [
+    "neve26-frasi-3",
+    4.1,
+    2.865
+   ]
+  ],
+  "pista-M/Due volte. Ai miei tempi ti toglievano lo skipass.": [
+   [
+    "neve26-frasi-3",
+    7.065,
+    3.235
+   ]
+  ],
+  "pista-F/Due volte. Ai miei tempi ti toglievano lo skipass.": [
+   [
+    "neve26-frasi-3",
+    10.4,
+    3.605
+   ]
+  ],
+  "pista-M/Allora non hai capito la regola.": [
+   [
+    "neve26-frasi-3",
+    14.105,
+    1.775
+   ]
+  ],
+  "pista-F/Allora non hai capito la regola.": [
+   [
+    "neve26-frasi-3",
+    15.98,
+    2.035
+   ]
+  ],
+  "pista-M/Schon wieder du? Pass doch auf.": [
+   [
+    "neve26-frasi-3",
+    18.115,
+    1.595
+   ]
+  ],
+  "pista-F/Schon wieder du? Pass doch auf.": [
+   [
+    "neve26-frasi-3",
+    19.81,
+    2.005
+   ]
+  ],
+  "pista-M/Schon wieder. Das gibt’s doch nicht.": [
+   [
+    "neve26-frasi-3",
+    21.915,
+    1.495
+   ]
+  ],
+  "pista-F/Schon wieder. Das gibt’s doch nicht.": [
+   [
+    "neve26-frasi-3",
+    23.51,
+    1.955
+   ]
+  ],
+  "istruttore/Due volte. Lo skipass te lo faccio ritirare.": [
+   [
+    "neve26-frasi-3",
+    25.565,
+    2.745
+   ]
+  ],
+  "istruttore/Ti ho già visto prima. Rallenta.": [
+   [
+    "neve26-frasi-3",
+    28.41,
+    2.145
+   ]
+  ],
+  "pista-M/Basta, chiamo i carabinieri.": [
+   [
+    "neve26-frasi-3",
+    30.655,
+    1.425
+   ]
+  ],
+  "pista-F/Basta, chiamo i carabinieri.": [
+   [
+    "neve26-frasi-3",
+    32.18,
+    2.005
+   ]
+  ],
+  "pista-M/Adesso telefono, così la smetti.": [
+   [
+    "neve26-frasi-3",
+    34.285,
+    1.725
+   ]
+  ],
+  "pista-F/Adesso telefono, così la smetti.": [
+   [
+    "neve26-frasi-4",
+    0.0,
+    2.065
+   ]
+  ],
+  "pista-M/Non ce la faccio più. Chiamo qualcuno.": [
+   [
+    "neve26-frasi-4",
+    2.165,
+    2.145
+   ]
+  ],
+  "pista-F/Non ce la faccio più. Chiamo qualcuno.": [
+   [
+    "neve26-frasi-4",
+    4.41,
+    2.655
+   ]
+  ],
+  "pista-M/Basta. Con i bambini no. Chiamo i carabinieri.": [
+   [
+    "neve26-frasi-4",
+    7.165,
+    3.205
+   ]
+  ],
+  "pista-F/Basta. Con i bambini no. Chiamo i carabinieri.": [
+   [
+    "neve26-frasi-4",
+    10.47,
+    3.595
+   ]
+  ],
+  "pista-M/Hai rotto le palle. Chiamo i carabinieri.": [
+   [
+    "neve26-frasi-4",
+    14.165,
+    2.515
+   ]
+  ],
+  "pista-F/Hai rotto le palle. Chiamo i carabinieri.": [
+   [
+    "neve26-frasi-4",
+    16.78,
+    2.875
+   ]
+  ],
+  "pista-M/E tre. Adesso ti faccio prendere io.": [
+   [
+    "neve26-frasi-4",
+    19.755,
+    2.405
+   ]
+  ],
+  "pista-F/E tre. Adesso ti faccio prendere io.": [
+   [
+    "neve26-frasi-4",
+    22.26,
+    2.785
+   ]
+  ],
+  "pista-M/Jetzt reicht’s. Ich rufe die Polizei.": [
+   [
+    "neve26-frasi-4",
+    25.145,
+    1.955
+   ]
+  ],
+  "pista-F/Jetzt reicht’s. Ich rufe die Polizei.": [
+   [
+    "neve26-frasi-4",
+    27.2,
+    2.235
+   ]
+  ],
+  "istruttore/Tre volte in mezzo agli allievi. Chiamo la pattuglia.": [
+   [
+    "neve26-frasi-4",
+    29.535,
+    3.535
+   ]
+  ],
+  "pista-M/Ma mi hai visto o no?": [
+   [
+    "neve26-frasi-4",
+    33.17,
+    0.965
+   ]
+  ],
+  "pista-F/Ma mi hai visto o no?": [
+   [
+    "neve26-frasi-4",
+    34.235,
+    1.255
+   ]
+  ],
+  "pista-M/Ero davanti io. Dovevi frenare tu.": [
+   [
+    "neve26-frasi-4",
+    35.59,
+    2.355
+   ]
+  ],
+  "pista-F/Ero davanti io. Dovevi frenare tu.": [
+   [
+    "neve26-frasi-4",
+    38.045,
+    2.595
+   ]
+  ],
+  "pista-M/Potevi farmi male sul serio.": [
+   [
+    "neve26-frasi-5",
+    0.0,
+    1.595
+   ]
+  ],
+  "pista-F/Potevi farmi male sul serio.": [
+   [
+    "neve26-frasi-5",
+    1.695,
+    2.045
+   ]
+  ],
+  "pista-M/Che cavolo fai?": [
+   [
+    "neve26-frasi-5",
+    3.84,
+    0.895
+   ]
+  ],
+  "pista-F/Che cavolo fai?": [
+   [
+    "neve26-frasi-5",
+    4.835,
+    1.085
+   ]
+  ],
+  "pista-M/Ero quasi in fondo. Senza cadere.": [
+   [
+    "neve26-frasi-5",
+    6.02,
+    2.245
+   ]
+  ],
+  "pista-F/Ero quasi in fondo. Senza cadere.": [
+   [
+    "neve26-frasi-5",
+    8.365,
+    2.685
+   ]
+  ],
+  "pista-M/Mi fa male il polso. Grazie tante.": [
+   [
+    "neve26-frasi-5",
+    11.15,
+    2.425
+   ]
+  ],
+  "pista-F/Mi fa male il polso. Grazie tante.": [
+   [
+    "neve26-frasi-5",
+    13.675,
+    2.965
+   ]
+  ],
+  "pista-M/E se prendevi mio figlio?": [
+   [
+    "neve26-frasi-5",
+    16.74,
+    1.335
+   ]
+  ],
+  "pista-F/E se prendevi mio figlio?": [
+   [
+    "neve26-frasi-5",
+    18.175,
+    1.515
+   ]
+  ],
+  "pista-M/Guarda dove vai. Sono qui coi bambini.": [
+   [
+    "neve26-frasi-5",
+    19.79,
+    2.535
+   ]
+  ],
+  "pista-F/Guarda dove vai. Sono qui coi bambini.": [
+   [
+    "neve26-frasi-5",
+    22.425,
+    3.045
+   ]
+  ],
+  "pista-M/Complimenti. Impara a frenare.": [
+   [
+    "neve26-frasi-5",
+    25.57,
+    2.075
+   ]
+  ],
+  "pista-F/Complimenti. Impara a frenare.": [
+   [
+    "neve26-frasi-5",
+    27.745,
+    2.595
+   ]
+  ],
+  "pista-M/Se non sai fermarti, resta sulla blu.": [
+   [
+    "neve26-frasi-5",
+    30.44,
+    2.155
+   ]
+  ],
+  "pista-F/Se non sai fermarti, resta sulla blu.": [
+   [
+    "neve26-frasi-5",
+    32.695,
+    2.545
+   ]
+  ],
+  "pista-M/Chi sta sotto ha la precedenza. Sempre.": [
+   [
+    "neve26-frasi-6",
+    0.0,
+    2.325
+   ]
+  ],
+  "pista-F/Chi sta sotto ha la precedenza. Sempre.": [
+   [
+    "neve26-frasi-6",
+    2.425,
+    2.655
+   ]
+  ],
+  "pista-M/Con la mia età, una botta così non passa in due giorni.": [
+   [
+    "neve26-frasi-6",
+    5.18,
+    3.505
+   ]
+  ],
+  "pista-F/Con la mia età, una botta così non passa in due giorni.": [
+   [
+    "neve26-frasi-6",
+    8.785,
+    3.665
+   ]
+  ],
+  "pista-M/Hast du keine Augen im Kopf?": [
+   [
+    "neve26-frasi-6",
+    12.55,
+    1.275
+   ]
+  ],
+  "pista-F/Hast du keine Augen im Kopf?": [
+   [
+    "neve26-frasi-6",
+    13.925,
+    1.585
+   ]
+  ],
+  "pista-M/Spinnst du? Ich war vor dir.": [
+   [
+    "neve26-frasi-6",
+    15.61,
+    1.495
+   ]
+  ],
+  "pista-F/Spinnst du? Ich war vor dir.": [
+   [
+    "neve26-frasi-6",
+    17.205,
+    1.805
+   ]
+  ],
+  "istruttore/Davanti a una classe. Vergognati.": [
+   [
+    "neve26-frasi-6",
+    19.11,
+    2.425
+   ]
+  ],
+  "scuola/Mi hai fatto cadere.": [
+   [
+    "neve26-frasi-6",
+    21.635,
+    0.84054
+   ]
+  ],
+  "pista-M/Di nuovo. Ma ce l’hai con me?": [
+   [
+    "neve26-frasi-6",
+    22.57554,
+    1.805
+   ]
+  ],
+  "pista-F/Di nuovo. Ma ce l’hai con me?": [
+   [
+    "neve26-frasi-6",
+    24.48054,
+    1.965
+   ]
+  ],
+  "pista-M/Due volte nello stesso giorno. Ma sei fuori?": [
+   [
+    "neve26-frasi-6",
+    26.54554,
+    2.775
+   ]
+  ],
+  "pista-F/Due volte nello stesso giorno. Ma sei fuori?": [
+   [
+    "neve26-frasi-6",
+    29.42054,
+    3.345
+   ]
+  ],
+  "pista-M/Ancora tu. Adesso mi incazzo.": [
+   [
+    "neve26-frasi-6",
+    32.86554,
+    2.145
+   ]
+  ],
+  "pista-F/Ancora tu. Adesso mi incazzo.": [
+   [
+    "neve26-frasi-6",
+    35.11054,
+    2.485
+   ]
+  ],
+  "pista-M/Ancora tu? Lasciami in pace.": [
+   [
+    "neve26-frasi-7",
+    0.0,
+    1.695
+   ]
+  ],
+  "pista-F/Ancora tu? Lasciami in pace.": [
+   [
+    "neve26-frasi-7",
+    1.795,
+    2.225
+   ]
+  ],
+  "pista-M/Ancora tu. Stai lontano da noi.": [
+   [
+    "neve26-frasi-7",
+    4.12,
+    1.975
+   ]
+  ],
+  "pista-F/Ancora tu. Stai lontano da noi.": [
+   [
+    "neve26-frasi-7",
+    6.195,
+    2.515
+   ]
+  ],
+  "pista-M/Un’altra volta e ti butto giù io.": [
+   [
+    "neve26-frasi-7",
+    8.81,
+    1.535
+   ]
+  ],
+  "pista-F/Un’altra volta e ti butto giù io.": [
+   [
+    "neve26-frasi-7",
+    10.445,
+    2.035
+   ]
+  ],
+  "pista-M/Ancora tu. Mi ricordo la giacca, sai.": [
+   [
+    "neve26-frasi-7",
+    12.58,
+    2.525
+   ]
+  ],
+  "pista-F/Ancora tu. Mi ricordo la giacca, sai.": [
+   [
+    "neve26-frasi-7",
+    15.205,
+    2.895
+   ]
+  ],
+  "pista-M/Schon wieder du! Das war Absicht.": [
+   [
+    "neve26-frasi-7",
+    18.2,
+    1.795
+   ]
+  ],
+  "pista-F/Schon wieder du! Das war Absicht.": [
+   [
+    "neve26-frasi-7",
+    20.095,
+    2.275
+   ]
+  ],
+  "istruttore/Sei un pericolo. Ti segnalo alla biglietteria.": [
+   [
+    "neve26-frasi-7",
+    22.47,
+    3.245
+   ]
+  ],
+  "pista-M/Basta. Chiamo i carabinieri.": [
+   [
+    "neve26-frasi-7",
+    25.815,
+    1.695
+   ]
+  ],
+  "pista-F/Basta. Chiamo i carabinieri.": [
+   [
+    "neve26-frasi-7",
+    27.61,
+    2.185
+   ]
+  ],
+  "pista-M/Adesso la denuncia te la fai tutta.": [
+   [
+    "neve26-frasi-7",
+    29.895,
+    1.835
+   ]
+  ],
+  "pista-F/Adesso la denuncia te la fai tutta.": [
+   [
+    "neve26-frasi-7",
+    31.83,
+    2.055
+   ]
+  ],
+  "pista-M/Io chiamo i carabinieri.": [
+   [
+    "neve26-frasi-7",
+    33.985,
+    1.325
+   ]
+  ],
+  "pista-F/Io chiamo i carabinieri.": [
+   [
+    "neve26-frasi-8",
+    0.0,
+    1.605
+   ]
+  ],
+  "pista-M/Adesso basta. Chiamo i carabinieri.": [
+   [
+    "neve26-frasi-8",
+    1.705,
+    2.435
+   ]
+  ],
+  "pista-F/Adesso basta. Chiamo i carabinieri.": [
+   [
+    "neve26-frasi-8",
+    4.24,
+    2.635
+   ]
+  ],
+  "pista-M/No, stavolta la paghi. Carabinieri.": [
+   [
+    "neve26-frasi-8",
+    6.975,
+    2.265
+   ]
+  ],
+  "pista-F/No, stavolta la paghi. Carabinieri.": [
+   [
+    "neve26-frasi-8",
+    9.34,
+    2.595
+   ]
+  ],
+  "pista-M/Tre volte. Ora ci pensa il maresciallo.": [
+   [
+    "neve26-frasi-8",
+    12.035,
+    2.735
+   ]
+  ],
+  "pista-F/Tre volte. Ora ci pensa il maresciallo.": [
+   [
+    "neve26-frasi-8",
+    14.87,
+    3.055
+   ]
+  ],
+  "pista-M/Jetzt reicht’s. Polizei.": [
+   [
+    "neve26-frasi-8",
+    18.025,
+    1.295
+   ]
+  ],
+  "pista-F/Jetzt reicht’s. Polizei.": [
+   [
+    "neve26-frasi-8",
+    19.42,
+    1.295
+   ]
+  ],
+  "istruttore/Pattuglia sulla pista, subito.": [
+   [
+    "neve26-frasi-8",
+    20.815,
+    1.575
+   ]
+  ],
+  "pista-M/Tutto a posto?": [
+   [
+    "neve26-frasi-8",
+    22.49,
+    0.625
+   ]
+  ],
+  "pista-F/Tutto a posto?": [
+   [
+    "neve26-frasi-8",
+    23.215,
+    1.015
+   ]
+  ],
+  "pista-M/Riesci ad alzarti?": [
+   [
+    "neve26-frasi-8",
+    24.33,
+    1.115
+   ]
+  ],
+  "pista-F/Riesci ad alzarti?": [
+   [
+    "neve26-frasi-8",
+    25.545,
+    1.465
+   ]
+  ],
+  "pista-M/Fai con calma. Guardo io dietro.": [
+   [
+    "neve26-frasi-8",
+    27.11,
+    2.155
+   ]
+  ],
+  "pista-F/Fai con calma. Guardo io dietro.": [
+   [
+    "neve26-frasi-8",
+    29.365,
+    2.585
+   ]
+  ],
+  "pista-M/Ti fa male qualcosa?": [
+   [
+    "neve26-frasi-9",
+    0.0,
+    1.005
+   ]
+  ],
+  "pista-F/Ti fa male qualcosa?": [
+   [
+    "neve26-frasi-9",
+    1.105,
+    1.375
+   ]
+  ],
+  "pista-M/Non alzarti di colpo. Prima muovi le gambe.": [
+   [
+    "neve26-frasi-9",
+    2.58,
+    2.845
+   ]
+  ],
+  "pista-F/Non alzarti di colpo. Prima muovi le gambe.": [
+   [
+    "neve26-frasi-9",
+    5.525,
+    3.445
+   ]
+  ],
+  "pista-M/Piano. Senti se il ginocchio tiene.": [
+   [
+    "neve26-frasi-9",
+    9.07,
+    2.305
+   ]
+  ],
+  "pista-F/Piano. Senti se il ginocchio tiene.": [
+   [
+    "neve26-frasi-9",
+    11.475,
+    2.495
+   ]
+  ],
+  "pista-M/Bella botta. Ti alzi?": [
+   [
+    "neve26-frasi-9",
+    14.07,
+    1.265
+   ]
+  ],
+  "pista-F/Bella botta. Ti alzi?": [
+   [
+    "neve26-frasi-9",
+    15.435,
+    1.845
+   ]
+  ],
+  "pista-M/Alles gut? Tutto bene?": [
+   [
+    "neve26-frasi-9",
+    17.38,
+    1.075
+   ]
+  ],
+  "pista-F/Alles gut? Tutto bene?": [
+   [
+    "neve26-frasi-9",
+    18.555,
+    1.515
+   ]
+  ],
+  "istruttore/Sci di traverso, poi ti tiri su.": [
+   [
+    "neve26-frasi-9",
+    20.17,
+    1.905
+   ]
+  ],
+  "pista-M/Tutto bene? Serve una mano?": [
+   [
+    "neve26-frasi-9",
+    22.175,
+    1.505
+   ]
+  ],
+  "pista-F/Tutto bene? Serve una mano?": [
+   [
+    "neve26-frasi-9",
+    23.78,
+    1.905
+   ]
+  ],
+  "pista-M/Oddio. Tutto bene?": [
+   [
+    "neve26-frasi-9",
+    25.785,
+    1.275
+   ]
+  ],
+  "pista-F/Oddio. Tutto bene?": [
+   [
+    "neve26-frasi-9",
+    27.16,
+    1.645
+   ]
+  ],
+  "pista-M/Bene. Riparti piano.": [
+   [
+    "neve26-frasi-9",
+    28.905,
+    1.155
+   ]
+  ],
+  "Aspetta un attimo. Ti ho visto scendere.": [
+   [
+    "neve26-trama-0",
+    0.0,
+    2.205
+   ]
+  ],
+  "Scendi, sì. Ma gli sci li giri a forza.": [
+   [
+    "neve26-trama-0",
+    2.305,
+    2.325
+   ]
+  ],
+  "Male no. Però gli sci li giri a forza.": [
+   [
+    "neve26-trama-0",
+    4.73,
+    2.005
+   ]
+  ],
+  "Mi chiamo Toni. Ho insegnato qui per cinquant’anni.": [
+   [
+    "neve26-trama-0",
+    6.835,
+    2.56921
+   ]
+  ],
+  "La curva la fa la lamina. Se la tieni in presa, gira da sola.": [
+   [
+    "neve26-trama-0",
+    9.50421,
+    4.05525
+   ]
+  ],
+  "Come vuoi. La mattina mi trovi qui.": [
+   [
+    "neve26-trama-0",
+    13.65946,
+    1.945
+   ]
+  ],
+  "Ancora poco spigolo. Ginocchia dentro la curva.": [
+   [
+    "neve26-trama-0",
+    15.70446,
+    2.755
+   ]
+  ],
+  "Passa fra i pali. Inclina le gambe, le spalle stanno ferme.": [
+   [
+    "neve26-trama-0",
+    18.55946,
+    3.115
+   ]
+  ],
+  "Se la senti grattare, sta scivolando. Più caviglia.": [
+   [
+    "neve26-trama-0",
+    21.77446,
+    2.875
+   ]
+  ],
+  "Adesso sono più stretti. Appoggiati e aspetta che lo sci giri.": [
+   [
+    "neve26-trama-0",
+    24.74946,
+    3.535
+   ]
+  ],
+  "Guarda la traccia. Due righe pulite. Così si fa.": [
+   [
+    "neve26-trama-0",
+    28.38446,
+    2.905
+   ]
+  ],
+  "Metà curve tenute, metà sbandate. Per oggi va bene.": [
+   [
+    "neve26-trama-0",
+    31.38946,
+    2.685
+   ]
+  ],
+  "Dal Blosegg alle case. Ci veniva tutta la valle.": [
+   [
+    "neve26-trama-0",
+    34.17446,
+    2.675
+   ]
+  ],
+  "Adesso Volpe la vuole chiudere. Ci fa un club privato.": [
+   [
+    "neve26-trama-0",
+    36.94946,
+    2.965
+   ]
+  ],
+  "Ha detto che se qualcuno lo batte, lascia perdere. Pensaci.": [
+   [
+    "neve26-trama-0",
+    40.01446,
+    3.065
+   ]
+  ],
+  "Sei tu che scii con Toni? Mi ha parlato di te.": [
+   [
+    "neve26-trama-0",
+    43.17946,
+    2.985
    ]
   ]
  },

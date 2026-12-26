@@ -206,6 +206,38 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | incarichi-samuel-1.ogg, incarichi-samuel-1.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, slalom, fiaccolata e foto |
 | incarichi-samuel-2.ogg, incarichi-samuel-2.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, sfida, furto e salti |
 | incarichi-samuel-3.ogg, incarichi-samuel-3.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, chiamate in pista |
+| neve26-carabinieri-0.ogg, neve26-carabinieri-0.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Dialoghi carabinieri |
+| neve26-panico-0.ogg, neve26-panico-0.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi panico |
+| neve26-panico-1.ogg, neve26-panico-1.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi panico |
+| neve26-panico-2.ogg, neve26-panico-2.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi panico |
+| neve26-festa-0.ogg, neve26-festa-0.m4a | Supertone, Supertonic 3 F4 | Open RAIL-M | Dialoghi festa |
+| neve26-trama-0.ogg, neve26-trama-0.m4a | Supertone, Supertonic 3 F5, M3 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-1.ogg, neve26-trama-1.m4a | Supertone, Supertonic 3 F5, M3 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-2.ogg, neve26-trama-2.m4a | Supertone, Supertonic 3 M3, M4 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-3.ogg, neve26-trama-3.m4a | Supertone, Supertonic 3 M2, M3, M4, M5 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-4.ogg, neve26-trama-4.m4a | Supertone, Supertonic 3 F5, M5 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-5.ogg, neve26-trama-5.m4a | Supertone, Supertonic 3 F5, M2, M3, M5 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-6.ogg, neve26-trama-6.m4a | Supertone, Supertonic 3 F3, F5, M2, M3, M4 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-7.ogg, neve26-trama-7.m4a | Supertone, Supertonic 3 F3, M1, M4 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-8.ogg, neve26-trama-8.m4a | Supertone, Supertonic 3 M1, M3, M5 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-9.ogg, neve26-trama-9.m4a | Supertone, Supertonic 3 F5, M2, M3 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-10.ogg, neve26-trama-10.m4a | Supertone, Supertonic 3 F5, M2, M3 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-11.ogg, neve26-trama-11.m4a | Supertone, Supertonic 3 F3, F5, M2, M3 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-12.ogg, neve26-trama-12.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-13.ogg, neve26-trama-13.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Dialoghi trama |
+| neve26-soccorso-0.ogg, neve26-soccorso-0.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi soccorso |
+| neve26-soccorso-1.ogg, neve26-soccorso-1.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi soccorso |
+| neve26-soccorso-2.ogg, neve26-soccorso-2.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi soccorso |
+| neve26-frasi-0.ogg, neve26-frasi-0.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-1.ogg, neve26-frasi-1.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-2.ogg, neve26-frasi-2.m4a | Supertone, Supertonic 3 F2, F3, M2 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-3.ogg, neve26-frasi-3.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-4.ogg, neve26-frasi-4.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-5.ogg, neve26-frasi-5.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-6.ogg, neve26-frasi-6.m4a | Supertone, Supertonic 3 F2, F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-7.ogg, neve26-frasi-7.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-8.ogg, neve26-frasi-8.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
+| neve26-frasi-9.ogg, neve26-frasi-9.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
 
 Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
 
@@ -218,3 +250,21 @@ Lo stesso testo italiano è stato inciso con tre modelli, senza passare alcuna v
 - Supertonic 3, M3. Scelto il modello per la resa delle domande, le pause e la disponibilità di timbri predefiniti sotto la stessa licenza. M1 per il maestro dopo il secondo confronto.
 
 [Chatterbox multilingue](https://huggingface.co/ResembleAI/chatterbox) è stato considerato ed escluso prima della prova per evitare il ricorso a voci di riferimento.
+
+### Effetti di contatto e paura
+
+`public/voci/effetti26.ogg` e `public/voci/effetti26.m4a` contengono due colpi sul tessuto, tre fratture del ghiaccio e un grido senza parole. Effetti originali generati per Spigolo con OpenAI Sound, tagliati e montati a 48 kHz. Uso e distribuzione dell'output secondo le [condizioni di OpenAI](https://openai.com/policies/terms-of-use/). Nessun campione di terzi o voce clonata.
+
+`public/voci/salto26.ogg` e `public/voci/salto26.m4a` contengono stacco, fresca, battuta, caduta e due reazioni senza parole. Effetti originali generati per Spigolo con OpenAI Sound, montati a 48 kHz, nelle stesse condizioni di distribuzione descritte sopra.
+
+### Musica dei rifugi
+
+Sei brani originali di Spigolo in `src/schlager.js`, elaborati con Web Audio a 132 battiti al minuto. Giro di Racines, Ultima cabina, Neve alle tre, Salto del gallo, Tavoli in pista e Fino al Giovo. Nessuna registrazione o melodia di terzi.
+
+I file `ballo26-0.ogg`, `ballo26-0.m4a`, `ballo26-1.ogg`, `ballo26-1.m4a`, `ballo26-2.ogg`, `ballo26-2.m4a`, `ballo26-3.ogg`, `ballo26-3.m4a`, `ballo26-4.ogg`, `ballo26-4.m4a`, `ballo26-5.ogg` e `ballo26-5.m4a` sono render originali dell'orchestra di Spigolo, nello stesso ordine dei titoli qui sopra. Si rigenerano con `prove/mix-neve.mjs` e `strumenti/incidi-festa.sh` senza campioni esterni.
+
+Il campione di ascolto `prove/ascolto/toni.mp3` è un estratto delle prese di Toni in `neve26-trama-0.ogg`, da 6,835 a 12,755 secondi. Supertone, Supertonic 3, preset M3, Open RAIL-M.
+
+`prove/ascolto/toni-take0.mp3` e `prove/ascolto/toni-take1.mp3` usano il preset M3. `prove/ascolto/toni-take2.mp3` usa M4. Provini di regia generati localmente con Supertonic 3 di Supertone, Open RAIL-M. Nessuna clonazione.
+
+`prove/ascolto/toni-parlato.mp3` è la seconda lettura accelerata del 3% senza alzare l'intonazione. `prove/ascolto/toni-in-gioco.mp3` contiene le due battute del pacco `neve26-trama-0` con il testo originale, montate per frase e accelerate del 3%. Supertone, Supertonic 3, preset M3, Open RAIL-M.

@@ -58,7 +58,7 @@ export class Caduta {
       } this.colpo = toc
     }
     // nessun arto va più svelto di quanto può andare davvero
-    for (let i = 0; i < N; i++) { const j = i * 3, x = p[j] - o[j], y = p[j + 1] - o[j + 1], z = p[j + 2] - o[j + 2], l = Math.hypot(x, y, z), m = 8.2 * PASSO; if (l > m) { const e = m / l; p[j] = o[j] + x * e; p[j + 1] = o[j + 1] + y * e; p[j + 2] = o[j + 2] + z * e } }
+    for (let i = 0; i < N; i++) { const j = i * 3, x = p[j] - o[j], y = p[j + 1] - o[j + 1], z = p[j + 2] - o[j + 2], l = Math.hypot(x, y, z), m = (this.svelto ?? 8.2) * PASSO; if (l > m) { const e = m / l; p[j] = o[j] + x * e; p[j + 1] = o[j + 1] + y * e; p[j + 2] = o[j + 2] + z * e } }
     // chi resta in bilico su un fianco si lascia andare; poi si riprende: una mano alla testa, un ginocchio che sale
     if (this.a && Math.abs(cy) < .75) { const g = 5 * PASSO * PASSO * (prono ? 1 : -1), n = Math.hypot(cx, cz) || 1; for (const [a, b] of [[SS, SD], [AS, AD]]) { const j = (p[a * 3 + 1] > p[b * 3 + 1] ? a : b) * 3; p[j] += cx / n * g; p[j + 2] += cz / n * g } }
     if (this.a) { const e = liscio(this.a + 1, this.a + 1.9, t) * (1 - liscio(this.a + 2.2, this.a + 2.8, t)), i = caso(this.seme * 4.9) > .5 ? 1 : 0; if (e > .01) { const m = (i ? MD : MS), T = TE * 3; if (caso(this.seme * 8.3) > .35) this.tira(m, p[T] + cx * .1 * k, p[T + 1] + .1 * k, p[T + 2] + cz * .1 * k, e * 34); this.lega(i ? AS : AD, i ? CS : CD, 0, this.gamba * (1 - .28 * e), .02) } }

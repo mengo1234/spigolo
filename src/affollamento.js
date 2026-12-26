@@ -103,8 +103,15 @@ export class Affollamento {
     if ((d.v ?? 0) > 2.5) { this.quieto = 0; return this.compagnia(d, soli) } if (this.t < (this.quieto || (this.quieto = this.t + 0.6))) return; this.quieto = this.t + 1.2
     const davanti = this.G.lista.reduce((a, n) => a + (n.vivo && Math.hypot(n.x - d.x, n.z - d.z) < 130 && this.vede(d, n.x, n.z) ? 1 : 0), 0); if (davanti >= 2 + 4 * this.voglia) return
     const arriva = (p) => [18, 40, 70, 100].some((g) => { const V = this.vie[p.q]; if (p.s + g > V.lunga - 30) return false; const [x, z] = V.p(p.s + g); return Math.hypot(x - d.x, z - d.z) < 105 && this.vede(d, x, z) })
-    const p = this.punto(d, { min: 13, va: arriva }); if (!p || !soli.length) return; const n = this.libero(d); if (!n) return
+    let p = this.punto(d, { min: 13, va: arriva }); if (!p && !davanti && this.t > (this.solo ?? 0) + 2.5) p = this.sbuca(d); if (davanti) this.solo = this.t; if (!p || !soli.length) return; const n = this.libero(d); if (!n) return
     this.G.semina(n, d, d.rotta, false, { q: p.q, s: p.s, lat: (Math.random() - 0.5) * this.vie[p.q].w * 0.5, vc: 4 + Math.random() * 3 })
+  }
+
+  /** Non passa nessuno da un po': si cerca il punto nascosto più vicino da cui, sciando, si arriva sotto gli occhi di chi guarda. */
+  sbuca(d) {
+    let m = null, voto = 1e9; for (const p of this.qui ?? []) { const V = this.vie[p.q]; if (Math.hypot(p.x - d.x, p.z - d.z) < 13 || this.G.chiusa?.(p.x, p.z) || this.vede(d, p.x, p.z)) continue
+      for (let g = 14; g < 190; g += 16) { if (g > voto || p.s + g > V.lunga - 12) break; const [x, z] = V.p(p.s + g); if (Math.hypot(x - d.x, z - d.z) < 125 && this.vede(d, x, z)) { voto = g; m = p; break } } }
+    return m
   }
 
   /** Mentre scendi c'è sempre qualcuno a portata: chi è poco avanti prende un passo che raggiungi, e da dietro ogni tanto ti supera uno più veloce. */

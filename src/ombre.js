@@ -1,6 +1,7 @@
 // Due cose che tolgono l'aria di plastica agli edifici: la luce che non arriva negli angoli (occlusione
 // calcolata una volta sui vertici) e la neve che si posa su tutto quello che guarda in su.
 import * as THREE from 'three'
+import { brucia, GLSL_ARSO, GLSL_ARSO_COLORE } from './arso.js'
 
 const fatti = new Map()
 /** Quanto scurisce l'ombra negli angoli di edifici e stazioni: 0 niente, 1 tutta. Se la luce si porta la sua, si abbassa qui (`ANGOLI.value = 0.4`) e gli angoli non diventano neri due volte. */
@@ -24,7 +25,7 @@ export function inverno(m, ao = false) {
       float ih(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float in3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(mix(ih(i),ih(i+vec3(1,0,0)),f.x),mix(ih(i+vec3(0,1,0)),ih(i+vec3(1,1,0)),f.x),f.y),
-                   mix(mix(ih(i+vec3(0,0,1)),ih(i+vec3(1,0,1)),f.x),mix(ih(i+vec3(0,1,1)),ih(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
+                   mix(mix(ih(i+vec3(0,0,1)),ih(i+vec3(1,0,1)),f.x),mix(ih(i+vec3(0,1,1)),ih(i+vec3(1,1,1)),f.x),f.y),f.z); }${GLSL_ARSO}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float su=dot(vNm,cameraPosition-vPm)<0.?-vNm.y:vNm.y, grana=in3(vPm*6.), macchia=in3(vPm*.9);
         float posata=smoothstep(.8,.95, su+.22*(in3(vPm*2.4)-.5));
@@ -33,9 +34,11 @@ export function inverno(m, ao = false) {
         #endif
         diffuseColor.rgb*=.9+.14*macchia+.07*grana;
         diffuseColor.rgb=mix(diffuseColor.rgb, vec3(.84,.88,.95)*(.95+.08*grana), posata);
-        ${ao ? 'diffuseColor.rgb*=mix(1.,vAO,quantoAO);' : ''}`)
+        ${ao ? 'diffuseColor.rgb*=mix(1.,vAO,quantoAO);' : ''}
+        ${GLSL_ARSO_COLORE}`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(clamp(roughnessFactor+.16*(macchia-.5),.04,1.),.93,posata);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-posata;')
+    brucia(s)
   }
   c.customProgramCacheKey = () => 'inverno' + ao
   fatti.set(chiave, c); return c

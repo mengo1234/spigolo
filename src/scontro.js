@@ -23,7 +23,7 @@ export class Scontri {
     if (!c || U.presoDaPoco(n, 1.2)) return
     const salvo = protetto(n), u = calcolaUrto({ v, w: W, b: c.b, su: d.aria ? Math.max(0, (d.y ?? n.y) - n.y) : 0, uovo: limita(((S.m?.piegaS ?? 40) - 45) / 45, 0, 1), ma: TU, mb: n.bimbo || n.bambino ? 34 : LUI, yaw: n.yaw ?? 0, stato: terra ? 'terra' : n.fai === 'seduto' && n.stato === 'fermo' ? 'seduto' : n.stato === 'fermo' ? 'fermo' : 'scia', scivola: !!d.caduta, innocuo: salvo })
     if (!terra) u.corre = Math.hypot(W[0], W[1]); this.addosso(n, u, S, salvo)
-    if (!n.servizio) this.offeso = { n, t: 0 }
+    if (!n.servizio) { this.offeso = { n, t: 0 }; if (!d.caduta || d.caduta.causa === 'scontro') S.gente.urtato(n) }
   }
   /** La velocità vera di chi scia, da quanto si è spostato: n.vc è quella lungo la pista, e chi curva largo va anche quasi al doppio. */
   corre(n) { const o = this.orme.get(n); return o?.v && o.giro >= this.giri - 1 ? o.v : null }
@@ -95,7 +95,7 @@ export class Scontri {
   /** Uno non entra nell'altro: si allontanano secondo il peso, si scambiano la velocità, e chi è preso di lato gira. */
   scosta(p, q) {
     const c = incastro(p.S, q.S); if (!c) return; let nx = c.x, nz = c.z, l = Math.hypot(nx, nz); if (l < 0.35) { nx = q.S[0][0] - p.S[0][0]; nz = q.S[0][2] - p.S[0][2]; l = Math.hypot(nx, nz) || 1 } nx /= l; nz /= l
-    const s = Math.min(0.05, c.s * 0.45), M = p.m + q.m; this.sposta(p, -nx * s * q.m / M, -nz * s * q.m / M); this.sposta(q, nx * s * p.m / M, nz * s * p.m / M)
+    const s = c.s > 0.08 ? Math.min(0.09, c.s * 0.6) : c.s * 0.45, M = p.m + q.m; this.sposta(p, -nx * s * q.m / M, -nz * s * q.m / M); this.sposta(q, nx * s * p.m / M, nz * s * p.m / M)
     const A = this.velocita(p), B = this.velocita(q), vn = (A[0] - B[0]) * nx + (A[1] - B[1]) * nz; if (vn <= 0.05) return
     const J = 1.1 * vn * p.m * q.m / M; this.spingi(p, -nx * J / p.m, -nz * J / p.m); this.spingi(q, nx * J / q.m, nz * J / q.m); if (vn > 1.2) this.U.suona('corpo', limita(vn / 14, 0.05, 0.5), c.px, c.pz)
     for (const [o, v] of [[p, -1], [q, 1]]) if (o.a) o.a.giro = limita((o.a.giro ?? 0) + v * ((c.pz - o.S[0][2]) * nx - (c.px - o.S[0][0]) * nz) * J / 30, -9, 9)
