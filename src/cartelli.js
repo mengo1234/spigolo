@@ -3,9 +3,10 @@
 // Il davanti guarda +z del modello, cioè chi scende. Ogni tipo è una serie sola (src/scorta.js) e le scritte stanno tutte nella stessa tela.
 import { nomeRifugio } from './insegne.js'
 import * as THREE from 'three'
-import { INCISO, STAMPA, SUOLO, TINTA as COLORATO, tipografia } from './sostanze.js'
+import { INCISO, STAMPA, SUOLO, tipografia } from './sostanze.js'
 import { caso, cerchio, targa } from './banco.js'
 import { scorta } from './scorta.js'
+import { guida, piede } from './protezioni-cartelli.js'
 
 const PI = Math.PI, T = (k, w, h, f) => tipografia().zona(k, w, h, f), font = (px, peso = 800) => `${peso} ${px}px "Barlow Condensed", "Arial Narrow", sans-serif`
 export const COLORI = { blu: '#1450b4', rossa: '#c4201a', nera: '#17191c' }
@@ -59,15 +60,10 @@ function cresta(B, r, y, z, d = 0.03) {
   }, { metri: [r * 1.7, 0.12], rovescia: true }); B.con(t.colore, t.s, t.brina, t)
 }
 const zincato = (B) => B.con('#b4babf', 'zinco', 0.25)
-/** Una guida a omega dietro la lamiera, con le teste dei rivetti che si vedono davanti. */
-function guida(B, y, w, z) { if (!B.grado) return; zincato(B).scatola([w, 0.034, 0.016], [0, y, z - 0.012], null, 0.004); if (B.grado > 1) for (const l of [-1, 1]) B.con('#d5d8da', 'alluminio').tornio([[0.0085, 0], [0.007, 0.004], [0, 0.005]], 8, [l * w * 0.42, y, z + 0.0075], [PI / 2, 0, 0]) }
-function piede(B, { r = 0.03, alto = 1.45, x = 0, z = 0, colore = '#ffffff', segni = COLORATO, terra = 0 } = {}) { // terra: SUOLO se il piede sta lontano dal centro e deve seguire la pendenza // il materasso col colore della pista e le cinghie
-  B.con(colore, 'materasso', 0.3, { segni: segni | terra }).tornio([[r + 0.064, -0.3], [r + 0.07, -0.26], [r + 0.07, alto / 2 - 0.012], [r + 0.062, alto / 2], [r + 0.07, alto / 2 + 0.012], [r + 0.07, alto - 0.05], [r + 0.055, alto - 0.01], [r, alto]], 18, [x, 0, z]); if (B.grado) { B.con('#1b1d20', 'tessuto', 0, { segni: terra }); for (const h of [0.22, 0.78]) B.tornio([[r + 0.069, alto * h - 0.02], [r + 0.075, alto * h - 0.018], [r + 0.075, alto * h + 0.018], [r + 0.069, alto * h + 0.02]], 18, [x, 0, z]); B.con('#eef2f9', 'neve', 0, { segni: terra }).tornio([[r, alto - 0.008], [r + 0.03, alto + 0.024], [r + 0.058, alto + 0.014], [r + 0.068, alto - 0.02]], 14, [x, 0, z]) }
-}
 export function* bollo(B) {
   const y = 2.55, R = 0.42, z = 0.052; zincato(B).palo(0, 0, -0.6, 3.04, 0.03, 16); B.con('#1b1d20', 'gomma', 0.6).tornio([[0.0315, 3.0], [0.033, 3.03], [0.028, 3.05], [0, 3.056]], 14); piede(B)
   const lamiera = (f, x, y) => B.qui([x, y, z], [], f); lamiera(() => B.con('#ffffff', 'rifrangente', 0.10, { segni: STAMPA }).lastra(cerchio(R, B.grado > 1 ? 48 : B.grado ? 28 : 14), 0.014, { davanti: parte(0, 53 / 220, 1, 1), orlo: ['#c9ced2', 'alluminio', 0.2] }), 0, y); lamiera(() => B.con('#ffffff', 'rifrangente', 0.10, { segni: STAMPA }).lastra(targa(0.84, 0.25, 0.025, 3), 0.012, { davanti: parte(0, 1 / 220, 1, 49 / 220), orlo: ['#c9ced2', 'alluminio', 0.2] }), 0, 1.965)
-  for (const [h, w] of [[y + 0.17, 0.62], [y - 0.17, 0.62], [1.965, 0.6]]) { guida(B, h, w, z); B.fascetta(h, 0.03) } if (B.grado) { cresta(B, R, y, z, 0.014); B.cappello([0.74, 0.035], [0, 2.09, z], null, 0.028, 4) }
+  for (const [h, w] of [[y + 0.17, 0.62], [y - 0.17, 0.62], [1.965, 0.6]]) guida(B, h, w, z, 0.03); if (B.grado) { cresta(B, R, y, z, 0.014); B.cappello([0.74, 0.035], [0, 2.09, z], null, 0.028, 4) }
   B.cumulo(0, 0, 0.46, 0.12, 0.09, 3, SUOLO)
 }
 /** Il triangolo giallo con la targhetta: contorno dagli spigoli tondi. */
@@ -75,15 +71,15 @@ const triangolo = (l, r, k) => { const h = l * 0.866, P = [[l / 2, -h / 3], [0, 
 export function* avviso(B) {
   const z = 0.048, y = 2.0; zincato(B).palo(0, 0, -0.6, 2.56, 0.028, 14); B.con('#1b1d20', 'gomma', 0.6).tornio([[0.029, 2.52], [0.031, 2.55], [0.026, 2.57], [0, 2.576]], 12); piede(B, { r: 0.028, alto: 1.1, colore: '#d9a21c', segni: 0 })
   B.qui([0, y, z], [], () => B.con('#ffffff', 'rifrangente', 0.1, { segni: STAMPA }).lastra(triangolo(0.96, 0.05, B.grado ? 5 : 2), 0.014, { davanti: parte(0.02, 78 / 250, 0.98, 1), orlo: ['#c9ced2', 'alluminio', 0.2] })); B.qui([0, 1.5, z], [], () => B.con('#ffffff', 'rifrangente', 0.1, { segni: STAMPA }).lastra(targa(0.9, 0.34, 0.025, 3), 0.012, { davanti: parte(0, 0, 1, 74 / 250), orlo: ['#c9ced2', 'alluminio', 0.2] }))
-  for (const [h, w] of [[y - 0.13, 0.6], [y + 0.18, 0.3], [1.5, 0.62]]) { guida(B, h, w, z); B.fascetta(h, 0.028) }
+  for (const [h, w] of [[y - 0.13, 0.6], [y + 0.18, 0.3], [1.5, 0.62]]) guida(B, h, w, z, 0.028)
   if (B.grado) { B.cappello([0.8, 0.034], [0, 1.67, z], null, 0.026, 2); for (const l of [-1, 1]) B.qui([l * 0.215, y + 0.185, z], [0, 0, -l * PI / 3], () => B.cappello([0.36, 0.028], [-0.02, 0.0, 0], null, 0.022, l + 2)) } B.cumulo(0, 0, 0.42, 0.11, 0.09, 5, SUOLO)
 }
 export function* cartellone(B) {
-  const W = 4.4, H = 1.1, y = 2.95, z = 0.11, R = 0.057; for (const l of [-1, 1]) { const x = l * (W / 2 - 0.42); zincato(B).palo(x, 0, -1.2, y + H / 2 + 0.1, R, 18); B.con('#8b9297', 'zinco', 0.6).tornio([[R + 0.004, y + H / 2 + 0.07], [R + 0.006, y + H / 2 + 0.11], [0, y + H / 2 + 0.125]], 14, [x, 0, 0]); piede(B, { r: 0.1, alto: 1.7, x, colore: '#c2551a', segni: 0, terra: SUOLO }); B.cumulo(x, 0, 0.72, 0.18, 0.15, l + 4, SUOLO) } yield
+  const W = 4.4, H = 1.1, y = 2.95, z = 0.11, R = 0.057; for (const l of [-1, 1]) { const x = l * (W / 2 - 0.42); zincato(B).palo(x, 0, -1.2, y + H / 2 + 0.1, R, 18); B.con('#8b9297', 'zinco', 0.6).tornio([[R + 0.004, y + H / 2 + 0.07], [R + 0.006, y + H / 2 + 0.11], [0, y + H / 2 + 0.125]], 14, [x, 0, 0]); piede(B, { r: R, largo: 0.17, alto: 1.7, x, colore: '#c2551a', segni: 0, terra: SUOLO }); B.cumulo(x, 0, 0.72, 0.18, 0.15, l + 4, SUOLO) } yield
   // tre pannelli accostati nella cornice d'alluminio; dietro le guide orizzontali e le fascette sui pali
   B.con('#ffffff', 'rifrangente', 0.07, { segni: STAMPA }); for (let k = 0; k < 3; k++) B.scatola([W / 3 - 0.004, H - 0.05, 0.012], [(k - 1) * W / 3, y, z], null, 0.002, { davanti: parte(k / 3 + 0.002, 0.01, (k + 1) / 3 - 0.002, 0.99), sinistra: parte(0.6, 0.5, 0.6, 0.5), destra: parte(0.6, 0.5, 0.6, 0.5), sopra: parte(0.6, 0.5, 0.6, 0.5), sotto: parte(0.6, 0.5, 0.6, 0.5), dietro: parte(0.6, 0.5, 0.6, 0.5) })
   B.con('#a9afb4', 'alluminio', 0.35); for (const s of [-1, 1]) { B.scatola([W + 0.05, 0.05, 0.05], [0, y + s * (H / 2), z - 0.004], null, 0.007); B.scatola([0.05, H, 0.05], [s * W / 2, y, z - 0.004], null, 0.007) } if (!B.grado) return
-  for (const h of [-0.36, 0, 0.36]) { zincato(B).scatola([W - 0.08, 0.05, 0.026], [0, y + h, z - 0.024], null, 0.005); for (const l of [-1, 1]) B.fascetta(y + h, R, l * (W / 2 - 0.42), 0) } if (B.grado > 1) for (let k = 0; k < 4; k++) for (const h of [-0.44, 0.44]) for (const e of [-1, 1]) { const x = (k - 1.5) * W / 3 + e * 0.05; if (Math.abs(x) < W / 2) B.bullone(x, y + h, z + 0.006, 0.0085) }
+  for (const h of [-0.36, 0, 0.36]) guida(B, y + h, W - 0.08, z, R, [0.42 - W / 2, W / 2 - 0.42]); if (B.grado > 1) for (let k = 0; k < 4; k++) for (const h of [-0.44, 0.44]) for (const e of [-1, 1]) { const x = (k - 1.5) * W / 3 + e * 0.05; if (Math.abs(x) < W / 2) B.bullone(x, y + h, z + 0.006, 0.0085) }
   yield; zincato(B); for (const l of [-1, 1]) B.tubo([[l * (W / 2 - 0.42), 2.2, -0.05], [l * (W / 2 - 0.42), -1.0, -1.586]], 0.026, 9); for (const l of [-1, 1]) B.cumulo(l * (W / 2 - 0.42), -1.1, 0.34, 0.08, 0.03, l * 2, SUOLO); B.cappello([W * 0.96, 0.075], [0, y + H / 2 + 0.022, z - 0.004], null, 0.10, 3)
 }
 /** Il palo di larice dei bivi, col cappuccio di rame e la neve. */
@@ -154,7 +150,7 @@ const disegnaLed = (impianti) => T('ledImpianti', 320, 280, (x) => {
   impianti.forEach((i, k) => { const y = 82 + k * 37; x.fillStyle = '#25e05c'; x.beginPath(); x.arc(30, y, 9, 0, 7); x.fill(); x.textAlign = 'left'; x.fillStyle = '#ffd98a'; x.font = font(31, 700); x.fillText(i.nome, 54, y + 1, 200); x.textAlign = 'right'; x.fillStyle = '#25e05c'; x.font = font(26, 700); x.fillText('aperto · offen', w - 18, y + 1, 118) }); x.globalAlpha = 0.34; x.fillStyle = '#000'; for (let y = 0; y < h; y += 4) x.fillRect(0, y, w, 1.4); for (let a = 0; a < w; a += 4) x.fillRect(a, 0, 1.4, h)
 })
 function* quadro(B, led) {
-  const b = B.suolo(0, -0.14); zincato(B).scatola([0.18, 4.5 - b, 0.18], [0, (4.0 + b - 0.5) / 2, -0.16], null, 0.02); B.qui([0, b, -0.16], [], () => piede(B, { r: 0.13, alto: 1.7, colore: '#c2551a', segni: 0 })); B.con('#1a1c1f', 'vernice', 0.35).scatola([2.0, 1.8, 0.2], [0, 3.15, 0.02], null, 0.025); B.con('#2a2d31', 'alluminio', 0.4).scatola([2.1, 0.04, 0.44], [0, 4.09, 0.06], null, 0.008); for (const l of [-1, 1]) B.scatola([0.02, 0.5, 0.2], [l * 1.03, 3.85, 0.16], null, 0.004); B.cappello([2.02, 0.4], [0, 4.11, 0.06], null, 0.14, 4)
+  const b = B.suolo(0, -0.14); zincato(B).scatola([0.18, 4.5 - b, 0.18], [0, (4.0 + b - 0.5) / 2, -0.16], null, 0.02); B.qui([0, b, -0.16], [], () => piede(B, { r: 0.09, largo: 0.2, quadro: true, alto: 1.7, colore: '#c2551a', segni: 0 })); B.con('#1a1c1f', 'vernice', 0.35).scatola([2.0, 1.8, 0.2], [0, 3.15, 0.02], null, 0.025); B.con('#2a2d31', 'alluminio', 0.4).scatola([2.1, 0.04, 0.44], [0, 4.09, 0.06], null, 0.008); for (const l of [-1, 1]) B.scatola([0.02, 0.5, 0.2], [l * 1.03, 3.85, 0.16], null, 0.004); B.cappello([2.02, 0.4], [0, 4.11, 0.06], null, 0.14, 4)
   B.con('#ffffff', 'oro').scatola([1.84, 1.62, 0.004], [0, 3.15, 0.122], null, 0.001, { davanti: led }); if (B.grado > 1) { zincato(B); for (const h of [2.6, 3.6]) B.scatola([0.7, 0.07, 0.06], [0, h, -0.1], null, 0.006); B.con('#17191b', 'gomma').curvo([[0.3, 2.3, -0.08], [0.25, 2.0, -0.12], [0.12, 1.75, -0.2], [0.11, 0.2, -0.26]], 0.012, 5) } B.cumulo(0, -0.16, 0.8, 0.18, 0.14, 3)
 }
 
