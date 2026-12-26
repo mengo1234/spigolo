@@ -284,7 +284,20 @@ export function pesta() {
   x.putImageData(I, 0, 0); x.globalCompositeOperation = 'source-atop'
   for (let k = 0; k < 24; k++) { const a = caso(k * 5) * 6.28, X = caso(k * 3) * w, Y = caso(k * 7) * w; for (const s of [-1, 1]) impronta(x, X + Math.cos(a) * 16 * s + Math.sin(a) * 26 * s, Y + Math.sin(a) * 16 * s - Math.cos(a) * 26 * s, a + 0.12 * s, k, 512, 0.62) }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4
-  return new THREE.MeshStandardMaterial({ map: t, vertexColors: true, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 })
+  const m = new THREE.MeshStandardMaterial({ map: t, vertexColors: true, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 })
+  // Dove una cosa tocca terra (Cantiere.tocca e attacchi in edile.js): x del disegno da 99 a 101 = sotto una gamba, oltre 200 = lungo un muro, coi metri in x e la distanza dal muro in y.
+  m.customProgramCacheKey = () => 'pesta'; m.onBeforeCompile = (s) => { // trasparente: ombre.js non lo veste d'inverno, si compila così com'è
+    s.vertexShader = sost(sost(s.vertexShader, '#include <common>', '#include <common>\nvarying vec2 vCo;'), '#include <uv_vertex>', '#include <uv_vertex>\nvCo=uv;')
+    s.fragmentShader = sost(sost(s.fragmentShader, '#include <common>', '#include <common>\nvarying vec2 vCo; float ch(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); } float cn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(ch(i),ch(i+vec2(1,0)),f.x),mix(ch(i+vec2(0,1)),ch(i+vec2(1,1)),f.x),f.y); }'),
+      '#include <normal_fragment_begin>', `#ifdef USE_COLOR_ALPHA
+      if(vCo.x>50.){ float forza=vColor.a;
+        if(vCo.x<150.){ vec2 q=abs(vCo-vec2(100.,0.)); q*=q*q; float l=pow(q.x+q.y,.3333), o=1.-smoothstep(.22,1.,l); diffuseColor=vec4(.018,.018,.024,pow(o,1.25)*forza); }
+        else { float u=vCo.x-200., v=vCo.y, n=cn(vec2(u*1.7,v*2.))*.6+cn(vec2(u*7.,v*9.))*.4, o=1.-smoothstep(0.,.34+.2*n,v); // nell'angolo c'è sempre ombra, umido e sporco
+          diffuseColor=vec4(mix(vec3(.045,.04,.035),vec3(.018,.018,.024),o),min(.94,pow(o,1.3)*.8+.36*(1.-smoothstep(.1,.6,v+.45*(n-.5))))*forza); } }
+      #endif
+      #include <normal_fragment_begin>`)
+  }
+  return m
 }
 
 // ───────── Il fumo dei camini: quadretti che salgono, si allargano e si sciolgono, sempre girati verso chi guarda
