@@ -23,14 +23,27 @@ class Coppia {
     this.mani = [{ k:0 }, this.destra]
     this.tiene = (tu, petto, asse) => {
       const t = this.destra, h = this.su, r = this.giro
-      this.centro.set(.29, .066, -.105).lerp(this.delta.copy(petto).addScaledVector(asse,.324).addScaledVector(Y,.247),h)
-      this.centro.z += .11*h + .105 * Math.sin(Math.PI * h)
-      const rollio = lim(h,.36,1)
-      this.centro.x += .36 * Math.sin(Math.PI * rollio)
-      this.centro.y += .10 * Math.sin(Math.PI * h)
+      // Il bordo si posa sulla spalla fra puntale e talloniera. Con gli
+      // sci larghi la presa è più alta e il carico arretra leggermente.
+      this.centro.set(.29, .066, -.105).lerp(this.delta.copy(petto).addScaledVector(asse,.224).addScaledVector(Y,.207),h)
+      const solleva = Math.sin(Math.PI * h)
+      this.centro.z += this.indietro * h + .105 * solleva
+      this.centro.y += .10 * solleva
+      // Prima oltrepassa lo scarpone destro. Distribuisce la pronazione
+      // su tutta la salita, senza girare i freni prima che si incastrino.
+      const fase = Math.max(0, (h - .12) / .88)
+      const rollio = .75 * fase + .25 * lim(fase,0,1)
+      const arco = Math.sin(Math.PI * rollio)
+      this.centro.x += .236 * (1 - lim(h,.10,.49)) + .30 * arco
       t.q.setFromAxisAngle(X,-.22*h).multiply(r.setFromAxisAngle(Z,3.03*rollio)).multiply(collo)
       t.p.copy(this.delta.set(this.dx, this.d, this.largo - .014)).applyQuaternion(t.q).add(this.centro)
-      t.polo.set(0,0,.30).applyQuaternion(t.q).addScaledVector(X,.08)
+      // Il gomito passa fuori e indietro. Se seguisse solo il palmo,
+      // attraverserebbe l'asse spalla-polso invertendo il piano del braccio.
+      t.polo.set(0,0,.30).applyQuaternion(t.q)
+      t.polo.x += .08 - .062 * h + .38 * arco
+      t.polo.z += .14 * (1 - lim(h,.1,.4)) + .22 * arco
+      // Accompagna col polso senza cambiare il punto già raggiunto.
+      t.q.multiply(r.setFromAxisAngle(X,.43 * arco))
       return this.mani
     }
   }
@@ -42,6 +55,8 @@ class Coppia {
     this.d = Math.min(.38, F.avanti * .48)
     const {w,sp} = taglio(F, -this.d)
     this.largo = w
+    // La leva laterale dei pin sporge più della ganascia alpina.
+    this.indietro = .085 + .53 * (w - .038) - (F.attacco === 'alpinismo' ? .005 : 0)
     const dx = this.dx = sp + (tipo === 'guanto' ? .005 : .001)
     const dita = chiudi((x,y,z)=>Math.max(Math.abs(x+dx)-sp, z-.014, .014-2*w-z), {tipo})
     if (tipo === 'guanto') {
