@@ -35,13 +35,14 @@ try {
     C.Q.quanti = 1; C.Q.fine = 10
     for (const [i, [nome, frame, az = -40, d = 4.1, y = 1, persona = 0, lato, alzo = .14]] of celle.entries()) {
       const n = adulti[persona % adulti.length]
-      const spinta = nome === 'spinta', curva = nome === 'curva'
+      const spinta = nome === 'spinta', curva = nome === 'curva', lamina = tavola && nome === 'lamina'
       const salto = ['esulta', 'afferra', 'volo'].includes(nome)
       n.indole = salto ? 'giocoliere' : nome === 'saluta' ? 'curioso' : nome === 'sbraccia' ? 'imbranato' : 'esperto'
       A.parte(n, 0, 10, A.livello(n))
       Object.assign(n, { x: x0, z: z0, vc: 9, curva: 0, frenata: 0, plow: 0, spinta: 0, molla: 0, alto: 0, v: 9 })
       if (spinta) Object.assign(n, { vc: 3.2, v: 3.2, liv: 2, spinta: 1 })
       if (curva) n.curva = .56
+      if (lamina) Object.assign(n, { vc: 12, v: 12, liv: 2, tipo: 'esperto' })
       n.g.visible = true
       A.posa(n, x0, z0, 0)
       A.muovi(n, 0, 0, 0, 0)
@@ -58,7 +59,7 @@ try {
         const dt = 1 / 60
         if (!f) {
           if (salto) n.salto = { t: 0, su: 1, giro: 0, posa: nome === 'volo' ? 'sbraccia' : nome }
-          else if (!spinta && !curva) A.mente.fa(n, nome, 1.65)
+          else if (!spinta && !curva && !lamina) A.mente.fa(n, nome, 1.65)
         }
         if (n.gesto && (n.gesto.t += dt) > n.gesto.dura) n.gesto = null
         if (n.salto) A.mente.salta(n, dt)
@@ -66,7 +67,10 @@ try {
         A.posa(n, x0, z0, n.gira || 0)
         n.g.position.y += n.alto
         if (spinta) n.g.translateZ(f * dt * n.vc)
-        A.muovi(n, n.curva, 0, 0, n.molla)
+        if (lamina) {
+          const c = n.curva = 1.07 * Math.sin(Math.PI * f / 60)
+          A.muovi(n, 0, 0, 0, 0, { condD: Math.max(0,c), condS: Math.max(0,-c), alto: .6 * (1-Math.abs(c))**2 })
+        } else A.muovi(n, n.curva, 0, 0, n.molla)
         C.veste(n, n.stoffa, d, dt)
         C.fine()
       }
@@ -84,7 +88,9 @@ try {
         const { INDICE } = await import('/src/persone-corpo.js')
         const polso = o.P.punto(S.c.position.clone(), INDICE[lato + '_Hand'])
         const dito = o.P.punto(S.c.position.clone(), INDICE[lato + '_Finger2'])
-        const centro = o.g.localToWorld(polso.lerp(dito, .87))
+        const centro = o.g.localToWorld(lamina
+          ? o.P.punto(S.c.position.clone(), INDICE[lato + '_Forearm'])
+          : polso.lerp(dito, .87))
         S.c.position.set(Math.sin(a)*d, alzo*d, Math.cos(a)*d).add(centro)
         S.c.lookAt(centro)
       }

@@ -138,7 +138,7 @@ export function geometriaGente(id, livello = 'medio', colori = {}, calzato = fal
   const indosso = calzato && (eTavola(id) || livello === 'medio')
   const t = eTavola(id), D = (t ? TAVOLE : SCI)[id] ?? SCI.cresta, K = { fianco: D.fianco, c1: D.c1, c2: D.c2, ...colori }, k = `${id},${livello},${K.fianco},${K.c1},${K.c2},${+indosso}`; if (FATTE.has(k)) return FATTE.get(k)
   const F = t ? formaTavola(id) : formaSci(id), l = LIVELLI[livello] ?? 0
-  let g; if (l < 0) { g = piena(id, -l, K); if (t) g = unite([pulita(g), ...[1, -1].map((s) => { const a = attaccoTavola(s, -l, K.c1, K.c2); a.morphAttributes = {}; return pulita(a.rotateY(indosso ? angoloPiede(s) - Math.PI : -Math.PI / 2 + s * 0.2).translate(0, F.alto * 1.03, s * PIEDI_TAVOLA)) })]) }
+  let g; if (l < 0) { g = piena(id, -l, K); if (t) g = unite([pulita(g), ...[1, -1].map((s) => { const a = attaccoTavola(s, -l, K.c1, K.c2, F.alto < .01, pianoSuola(id) - F.alto * 1.03); a.morphAttributes = {}; return pulita(a.rotateY(indosso ? angoloPiede(s) - Math.PI : -Math.PI / 2 + s * 0.2).translate(0, F.alto * 1.03, s * PIEDI_TAVOLA)) })]) }
   else g = cuci([...facce(F, l, t), ...(t ? [1, -1].flatMap((s) => attaccoMorbido(F, l, s * PIEDI_TAVOLA, angoloPiede(s), indosso ? pianoSuola(id) : undefined, !indosso)) : attacco(F, l, indosso ? pianoSuola(id) : undefined, indosso))], id, K)
   g.computeBoundingSphere(); FATTE.set(k, g); return g
 }
