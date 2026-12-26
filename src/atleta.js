@@ -319,6 +319,7 @@ float altezza_(vec3 d,float tipo){
           // Le pieghe profonde trattengono meno luce. Il resto segue
           // la stessa esposizione del paesaggio, anche di notte.
           outgoingLight*=mix(1.,mix(.89,1.,incavo),stoffa)*mix(1.,clamp(1.+vRil*62.,.58,1.22),giac);
+          { float bordo=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.2); outgoingLight+=stoffa*bordo*(1.+vRil*50.)*(reflectedLight.indirectDiffuse+reflectedLight.directDiffuse*.6)/max(diffuseColor.rgb,vec3(.012))*vec3(.050,.058,.070); } // il nylon di taglio prende il cielo: così si legge il tondo anche sul blu scuro
           #include <opaque_fragment>`)
     }
     const G = this.snodi = Object.assign(giunti(this.B, T.ossa), { uGom: this.gom, uAlza: this.alza }); { const [S_, E_, W_] = G.uSnodi.value, e = E_.clone().sub(S_).normalize(), c = W_.clone().sub(E_).normalize(); c.addScaledVector(e, -c.dot(e)); const l = Math.sign(S_.x) || 1; incavo.set(c.x * l * 0.69 + c.y * 0.72, c.z).normalize() } // da che parte si piega il gomito, a riposo

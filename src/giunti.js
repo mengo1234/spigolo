@@ -72,10 +72,10 @@ for(int i=0;i<4;i++){
       vec3 Pj=(A*vec4(a,1.)).xyz, Pn=(C*vec4(a-vec3(i==0?.135:-.135,-.022,0.),1.)).xyz, Po=(A*vec4(a+x*.135,1.)).xyz, conca=Pn+Po-2.*Pj;
       float cl_=length(conca), uu=clamp(t0<0.?.5+t0/.27:.5+t0/.27,0.,1.); uu=min(uu,1.-uu); vec3 ora=normalize((bindMatrix*vec4(transformed,1.)).xyz-mix(Pj,mix(Pn,Po,step(0.,t0)),1.-2.*uu)+vec3(1e-5));
       float alto_=smoothstep(-.35,.5,dot(ora,conca/max(cl_,1e-4)))*su0*(1.-fianco);
-      transformed+=mat3(bindMatrixInverse)*conca*(3.4*uu*uu*alto_);
-      transformed+=mat3(bindMatrixInverse)*mat3(C)*vec3(0.,.013,0.)*exp(-pow((t0+.075)/.05,2.))*smoothstep(-.1,.5,r0.y/max(d0,1e-4))*su0; // il trapezio che si accorcia
+      transformed+=mat3(bindMatrixInverse)*conca*(3.4*uu*uu*alto_*smoothstep(0.,.20,ws));
+      transformed+=mat3(bindMatrixInverse)*mat3(C)*vec3(0.,.023,0.)*exp(-pow((t0+.052)/.080,2.))*smoothstep(-.050,.022,p0.y-a.y)*su0*smoothstep(0.,.10,ws); // il trapezio che si accorcia; entra piano, se no fa un gradino
       float colmo=exp(-pow((t0-mix(.045,-.02,su0))/.075,2.))*smoothstep(-.2,.75,r0.y/max(d0,1e-4))*smoothstep(.02,.05,d0)*su0*(1.-fianco); // il tondo del deltoide
-      transformed+=mat3(bindMatrixInverse)*(qGira(normalize(mix(qc,qo,.5)),r0/max(d0,1e-4))*sa)*colmo*.021; }
+      transformed+=mat3(bindMatrixInverse)*(qGira(normalize(mix(qc,qo,.5)),r0/max(d0,1e-4))*sa)*colmo*mix(.021,.009,smoothstep(.15,.6,su0)); }
   }
   k*=smoothstep(0.,.1,wb/(wa+wb)); if(k<.001) continue; // entra piano: se no la stoffa fa i denti
   mat4 B=getBoneMatrix(uQuali[i].y); float s=length(A[0].xyz);
