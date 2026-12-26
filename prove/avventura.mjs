@@ -23,14 +23,19 @@ await p.waitForFunction('window.__s && __s.S.gente.pronti && __s.S.gente.lista.s
 // quello che va piano: preso piano resta in piedi, preso forte va a terra (panico.js) e cadi anche tu
 let maleScontro = 0
 for (const [nome, v, giu] of [['piano', 1.6, false], ['forte', 11, true]]) {
-  const r = await p.evaluate(async (v) => {
-    const { protetto } = await import('/src/armi.js'), S = __s.S, G = S.gente, n = G.lista.find((q) => q.vivo && !protetto(q) && q.stato === 'scia' && !q.azione && !q.giu && q.ruolo === 'scia'); if (!n) return null
-    window.n = n; S.d.caduta = null; const fx = Math.sin(S.d.rotta), fz = -Math.cos(S.d.rotta); let terra = false, tu = null, tocco = false
-    Object.assign(S.d, { x: n.x - fx * 1.6, z: n.z - fz * 1.6, y: null, v, immune: 0 }); n.tregua = 0; __s.scena.salta = true; __s.scena.ap.prepara(S.d.x, S.d.z); const x0 = n.x, z0 = n.z, t0 = performance.now()
-    while (performance.now() - t0 < 2500) { if (!n.azione && !n.giu && !tocco) { n.v = n.vc = n.di = 0.3; S.d.v = v } if (n.azione?.terra || n.giu > 0) terra = true; if (n.tregua > 0 || terra) tocco = true; tu ??= S.d.caduta?.causa ?? null; await new Promise(requestAnimationFrame) }
-    return { tocco, terra, tu, corsa: +Math.hypot(n.x - x0, n.z - z0).toFixed(1) }
+  // in curva capita di prenderla di striscio, e lì barcollare è giusto: si giudica il primo colpo in pieno (meno di 45 cm di lato, alla velocità voluta), qualunque sia l'esito
+  let r = null; for (let volta = 0; volta < 8 && !r?.pieno; volta++) r = await p.evaluate(async (v) => {
+    const { protetto } = await import('/src/armi.js'), S = __s.S, d = S.d, U = __s.scena.ap.urti.scontri, n = S.gente.lista.find((q) => q.vivo && !protetto(q) && q.stato === 'scia' && !q.azione && !q.giu && q.ruolo === 'scia'); if (!n) return null
+    window.n = n; d.caduta = null; Object.assign(d, { x: n.x - Math.sin(n.yaw) * 1.8, z: n.z - Math.cos(n.yaw) * 1.8, y: null, immune: 0 }); n.tregua = 0; __s.scena.salta = true; __s.scena.ap.prepara(d.x, d.z)
+    let u = null, terra = false, tu = null, lontano = 1.8, dopo = 0; const vero = U.addosso, t0 = performance.now(); U.addosso = function (m, x, ...r) { if (m === n) u ??= x; return vero.call(this, m, x, ...r) }
+    // dodici fotogrammi in scia, poi le si arriva addosso più svelti di lei di v m/s
+    for (let q = 0; dopo < 12 && performance.now() - t0 < 45000; q++) {
+      if (u) dopo++; else { const w = U.corre(n) ?? [Math.sin(n.yaw) * n.vc, Math.cos(n.yaw) * n.vc], a = Math.atan2(w[0], -w[1]); lontano = q < 12 ? 1.8 : Math.max(0.3, lontano - v * (U.dg ?? 0.05)); Object.assign(d, { v: Math.hypot(...w) + (q < 12 ? 0 : v), rotta: a, x: n.x - Math.sin(a) * lontano, z: n.z + Math.cos(a) * lontano, immune: 0 }) }
+      if (n.azione?.terra || n.giu > 0) terra = true; tu ??= d.caduta?.causa ?? null; await new Promise(requestAnimationFrame)
+    }
+    delete U.addosso; return { tocco: !!u, pieno: !!u && Math.abs(u.b) < 0.45 && u.vn > v * 0.6 && u.vn < v * 1.4, terra, tu, colpo: u?.grado, lato: +(u?.b ?? 0).toFixed(2), vn: +(u?.vn ?? 0).toFixed(1) }
   }, v)
-  const bene = !!r && r.tocco && r.terra === giu; if (!bene) maleScontro++; console.log(bene ? 'ok ' : 'NO ', `scontro ${nome}`, JSON.stringify(r)); await foto(`a_scontro_${nome}`)
+  const bene = !!r?.pieno && r.terra === giu; if (!bene) maleScontro++; console.log(bene ? 'ok ' : 'NO ', `scontro ${nome}`, JSON.stringify(r)); await foto(`a_scontro_${nome}`)
 }
 // sbilanciamento: peso tutto sullo sci interno in curva
 await dormi(4000)

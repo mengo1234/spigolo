@@ -13,20 +13,26 @@ const PUNTI = [['Pelvis', 0.165], ['Spine2', 0.18], ['Head', 0.13], ['L_Calf', 0
 const STESO = { indietro: [-0.35, -0.8, -1.08, 0.1, 0.1, 0.42, 0.42], avanti: [0.1, 0.55, 0.9, -0.3, -0.3, -0.65, -0.65], fianco: [0.28, 0.65, 0.92, 0, 0, -0.18, -0.18] }
 
 export class Scontri {
-  constructor(urti) { this.U = urti; this.dt = 1 / 60; this.legati = null; this.t = 0 }
+  constructor(urti) { this.U = urti; this.dt = 1 / 60; this.legati = null; this.t = 0; this.orme = new WeakMap() }
 
   /** Chi ha addosso gente.passo(): si aspetta che si tocchino davvero, poi si calcola. */
   persona(n, S) {
     const U = this.U, d = S.d, w = n.azione ? (n.azione.terra ? Math.hypot(n.azione.vx, n.azione.vz) : n.azione.v ?? 0) : n.stato === 'fermo' || n.stato === 'parte' ? 0 : n.vc ?? 0, terra = !!(n.giu || n.azione?.terra)
     if ((d.immune > 0 && !d.caduta) || (d.caduta && d.v < 1.5) || (terra && this.legati?.n === n)) return
-    const rotta = d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta, v = [Math.sin(rotta) * d.v, -Math.cos(rotta) * d.v], W = n.azione?.terra ? [n.azione.vx, n.azione.vz] : [Math.sin(n.yaw ?? 0) * w, Math.cos(n.yaw ?? 0) * w], c = contatto(n.x - d.x, n.z - d.z, v[0] - W[0], v[1] - W[1], this.dt)
+    const rotta = d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta, v = [Math.sin(rotta) * d.v, -Math.cos(rotta) * d.v], W = n.azione?.terra ? [n.azione.vx, n.azione.vz] : (w > 0 && this.corre(n)) || [Math.sin(n.yaw ?? 0) * w, Math.cos(n.yaw ?? 0) * w], c = contatto(n.x - d.x, n.z - d.z, v[0] - W[0], v[1] - W[1], this.dg ?? this.dt)
     if (!c || U.presoDaPoco(n, 1.2)) return
     const salvo = protetto(n), u = calcolaUrto({ v, w: W, b: c.b, su: d.aria ? Math.max(0, (d.y ?? n.y) - n.y) : 0, uovo: limita(((S.m?.piegaS ?? 40) - 45) / 45, 0, 1), ma: TU, mb: n.bimbo || n.bambino ? 34 : LUI, yaw: n.yaw ?? 0, stato: terra ? 'terra' : n.fai === 'seduto' && n.stato === 'fermo' ? 'seduto' : n.stato === 'fermo' ? 'fermo' : 'scia', scivola: !!d.caduta, innocuo: salvo })
-    this.addosso(n, u, S, salvo)
+    if (!terra) u.corre = Math.hypot(W[0], W[1]); this.addosso(n, u, S, salvo)
     if (!n.servizio) this.offeso = { n, t: 0 }
   }
+  /** La velocità vera di chi scia, da quanto si è spostato: n.vc è quella lungo la pista, e chi curva largo va anche quasi al doppio. */
+  corre(n) { const o = this.orme.get(n); return o?.v && o.giro >= this.giri - 1 ? o.v : null }
+  guardaCorsa(n, d) {
+    const dt = this.dg; if (!n || !(dt > 0) || Math.abs(n.x - d.x) > 15 || Math.abs(n.z - d.z) > 15) return; let o = this.orme.get(n); if (!o) this.orme.set(n, o = { x: n.x, z: n.z, giro: this.giri, v: null }); else {
+      const fresco = o.giro === this.giri - 1, vx = (n.x - o.x) / dt, vz = (n.z - o.z) / dt; if (!fresco || Math.hypot(vx, vz) > 32) o.v = null; else if (o.v) { o.v[0] += (vx - o.v[0]) * 0.6; o.v[1] += (vz - o.v[1]) * 0.6 } else o.v = [vx, vz]; o.x = n.x; o.z = n.z; o.giro = this.giri } // oltre i 115 all'ora non è una corsa: l'hanno spostato
+  }
   addosso(n, u, S, salvo) {
-    const U = this.U, d = S.d, y = U.h(n.x, n.z), P = S.R?.extra?.azione?.panico, e = { x: n.x, y: y + 1, z: n.z, vx: u.spinta[0], vy: u.vy, vz: u.spinta[1], come: 'scontro', forza: limita(u.forza / 7, 0.3, 1.2), k: 0, urto: u }
+    const U = this.U, d = S.d, y = U.h(n.x, n.z), P = S.R?.extra?.azione?.panico, e = { x: n.x, y: y + 1, z: n.z, vx: u.spinta[0], vy: u.vy, vz: u.spinta[1], come: 'scontro', forza: limita(u.forza / 7, 0.3, 1.2), k: 0, urto: u, corre: u.corre }
     U.suona('corpo', limita(u.vn / 10, 0.08, 1), n.x, n.z); if (u.giu || u.forza > 1) U.sbuffo(n.x, y + 0.2, n.z, e.vx * 0.5, e.vz * 0.5, 3 + u.forza | 0)
     if (u.zona === 'terra') { if (n.azione) { n.azione.vx += e.vx; n.azione.vz += e.vz } }
     else if (u.giu) {
@@ -47,6 +53,8 @@ export class Scontri {
   // ───────── I corpi a terra si toccano
   passo(dt, d, gente, S) {
     this.dt = dt; this.t += dt; if (this.offeso) this.discuti(dt, S); if (this.accanto && d) this.scansa(dt, d, gente); const A = S?.R?.extra?.azione; if (!A) return; if (d && !d.caduta && A.carabinieri.caccia.unita.length) this.guardie(d, S, A)
+    if (d && gente) { const tg = gente.t; this.dg = this.tg == null ? null : Math.min(0.25, tg - this.tg); this.tg = tg; this.giri = (this.giri ?? 0) + 1 // il tempo della gente: quello degli urti si ferma a 0,05 s, e coi fotogrammi lenti gonfierebbe le velocità
+      for (const n of gente.lista) if (n.vivo) this.guardaCorsa(n, d); for (const u of A.carabinieri.caccia.unita) this.guardaCorsa(u.f, d) }
     const L = this.lista ??= []; L.length = 0; const ossa = 26 * qualita.ora.gente
     const metti = (n) => { const a = n.azione; if (!n.vivo && !n.servizio || !a?.terra) return; const l = Math.hypot(n.x - d.x, n.z - d.z); if (l > ossa) return; L.push({ n, a, l, m: LUI, S: this.sfere(n, a) }) }
     if (gente) for (const n of gente.lista) metti(n); for (const u of A.carabinieri.caccia.unita) if (u.f && u.terra) metti(u.f)
