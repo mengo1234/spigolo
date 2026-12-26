@@ -1,9 +1,14 @@
 // PORTA=5420 CHROME=… node prove/imbarco-studio.mjs prove/uscite/impianti [blosegg enzian cabina]
 // Per il confronto si lancia lo stesso file puntando Vite ai due rami, uno alla volta.
 // FOTOGRAMMI=12 per una sequenza continua. STAZIONI=1 aggiunge gli edifici alla linea di prova.
+// SCAMBIO=1 segue di lato le ante della cabina mentre gli sci passano di mano.
+// PALMO=1..4 isola la presa dei quattro passeggeri in ordine di passaggio.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 
+const palmo = Number(process.env.PALMO ?? 0)
+if (!Number.isInteger(palmo) || palmo < 0 || palmo > 4) throw Error('PALMO da 1 a 4')
+const scambio = process.env.SCAMBIO === '1' || palmo > 0
 const [cartella = 'prove/uscite/impianti', ...nomi] = process.argv.slice(2)
 mkdirSync(cartella, { recursive: true })
 const browser = await puppeteer.launch({
@@ -22,7 +27,9 @@ try {
   // Questa pagina espone Three su entrambi i rami senza avviare il mondo né creare un renderer.
   await p.goto('http://127.0.0.1:' + (process.env.PORTA || 5410) + '/prove/marche.html?atlante')
   await p.waitForFunction('window.pronto')
-  await p.evaluate(async conStazioni => {
+  await p.evaluate(async (conStazioni, scambio, palmo, livello) => {
+    const { metti } = await import('/src/qualita.js')
+    metti(livello)
     document.body.replaceChildren()
     const T = window.THREE
     const { Impianti, inStazione } = await import('/src/impianti.js')
@@ -80,32 +87,91 @@ try {
         fila.onBeforeRender = () => colore++
       }
       let prima
-      window.scatta = (valle, dt, misura) => {
+      window.scatta = async (valle, dt, misura) => {
         const s = cabina ? (valle ? -.2 : L - 1.2) : (valle ? Math.max(.5, K.da) : Math.min(L - .5, K.a))
         const t = K.T + K.quando(s - K.da) - (cabina ? 0 : K.ogni) + dt
         const x = cabina ? 3.45 : posti === 2 ? 2.5 : 3.4, mira = s + (cabina ? 1.05 : .06) * (valle ? -1 : 1)
         const bersaglio = new T.Vector3(x, cabina ? 1.1 : .97, mira)
         camera.position.copy(bersaglio).add(new T.Vector3(...(cabina ? [5.45, .68, 1.48] : posti === 2 ? [2.78, .35, 3.06] : [3.05, .56, 4.12])))
+        if (cabina && scambio) {
+          bersaglio.set(3.92, 1.31, s + dt * K.passo(s))
+          camera.position.copy(bersaglio).add(new T.Vector3(4.65, .68, valle ? 1.28 : -1.28))
+        }
         camera.lookAt(bersaglio)
         sole.position.copy(bersaglio).add(new T.Vector3(7, 8, 5))
         sole.target.position.copy(bersaglio)
         neve.position.z = s
         impianti.guarda(camera)
         // Un solo tratto di fune sulla scena. Il calcolo di tutte le istanze rimane quello del gioco.
-        impianti.davanti = (x, y, z) => x > 0 && Math.abs(z - s) < 5
+        impianti.davanti = (x, y, z) => x > 0 && Math.abs(z - s) < (palmo ? 6 : 5)
         impianti.muoviLinea(imp, ...camera.position.toArray(), t)
         if (!conStazioni) imp.vivi.addetto.visible = false
-        const su = [...imp.veicoli, ...imp.gente, ...imp.vivi.gente]
+        const paia = imp.vivi.portasci?.coppie.map(c => c.o) ?? []
+        const su = [...imp.veicoli, ...imp.gente, ...imp.vivi.gente, ...paia]
         for (const o of su) for (let k = 0; k < o.count; k++) {
           o.getMatrixAt(k, m)
           if (!m.elements.every(Number.isFinite)) throw Error('Istanza non valida su ' + nome)
         }
         if (!imp.veicoli[0].count) throw Error('Manca il veicolo a ' + dt)
+        if (cabina && palmo) {
+          const indice = [3, 1, 2, 0][palmo - 1]
+          const persona = imp.vivi.piedi[indice]
+          const zone = persona.userData.con.userData.zone
+          const fine = zone.findLastIndex(t => t >> 6 === 8)
+          persona.updateMatrix()
+          persona.getVertexPosition(fine, bersaglio)
+          bersaglio.lerp(persona.getVertexPosition(fine - 27, new T.Vector3()), .5).applyMatrix4(persona.matrix)
+          camera.position.copy(bersaglio).add(new T.Vector3(-.88, .16, .45).applyQuaternion(persona.quaternion))
+          camera.lookAt(bersaglio)
+          sole.position.copy(bersaglio).add(new T.Vector3(-6, 8, 4).applyQuaternion(persona.quaternion))
+          sole.target.position.copy(bersaglio)
+        }
+        const coppie = imp.vivi.portasci?.coppie
+        if (coppie?.[0].vicini) {
+          // Il primo passaggio ha trovato il guanto. Ora la distanza è quella
+          // della camera di dettaglio. Teniamo fermo l'orologio fino all'arrivo dello stampo.
+          impianti.guarda(camera)
+          impianti.muoviLinea(imp, ...camera.position.toArray(), t)
+          await Promise.all(coppie.flatMap(c => Object.values(c.vicini).map(v => v.pronto)))
+          impianti.muoviLinea(imp, ...camera.position.toArray(), t)
+          if (!conStazioni) imp.vivi.addetto.visible = false
+        }
+        // Contare i dettagli prima di nascondere le altre persone per la foto.
+        const dettagli = coppie?.filter(c => c.primo?.visible) ?? []
+        if (cabina && palmo) {
+          const indice = [3, 1, 2, 0][palmo - 1]
+          const persona = imp.vivi.piedi[indice], c = coppie[indice]
+          if (c.vicini && livello === 'leggera') {
+            // Anche quando il guanto inquadrato non è il più vicino, un solo
+            // stampo deve occupare la posizione più vicina fra le quattro.
+            const posti = coppie.map(q => ({
+              paio: q, distanza: new T.Vector3().setFromMatrixPosition(q.posa).distanceTo(camera.position),
+            }))
+            if (posti.length !== 4 || posti.some(p => !Number.isFinite(p.distanza) || !Number.isFinite(p.paio.d2))) {
+              throw Error('Posizioni dei quattro sci incomplete a ' + dt)
+            }
+            posti.sort((a, b) => a.distanza - b.distanza || a.paio.giacca - b.paio.giacca)
+            const { paio, distanza } = posti[0]
+            if (distanza > 1.8 || dettagli.length !== 1 || dettagli[0] !== paio ||
+              paio.primo !== paio.vicini.compatto?.o || !paio.primo.matrix.equals(paio.posa)) {
+              throw Error('Atteso solo il paio della giacca ' + paio.giacca + ' a ' + distanza + ' m, tempo ' + dt)
+            }
+          } else if (c.vicini && !c.primo?.visible) throw Error('Paio di dettaglio assente sul guanto ' + palmo + ' a ' + dt)
+          gruppo.traverse(o => {
+            if (o.isMesh && o !== persona && o !== (c.primo?.visible ? c.primo : c.o)) o.visible = false
+          })
+        }
         r.render(scena, camera)
         if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR) throw Error('Errore WebGL su ' + nome)
         for (const q of r.info.programs) if (!gl.getProgramParameter(q.program, gl.LINK_STATUS)) throw Error('Programma non collegato su ' + nome)
         if (fila?.visible && (!ombra || !colore)) throw Error('Disegno incompleto della fila')
         const dati = { dt, file: fila?.count, aPiedi: imp.vivi.piedi.filter(o => o.visible).length, aBordo: imp.gente.at(-1).count, triangoli: r.info.render.triangles }
+        if (paia.length) {
+          dati.dettagli = dettagli.length
+          dati.giacche = dettagli.map(c => c.giacca)
+          dati.paia = paia.reduce((n, o) => n + o.count, 0) + dati.dettagli
+          dati.inSpalla = imp.vivi.piedi.filter(o => o.visible && (o.geometry === o.userData.con || coppie.some(c => c.spalla === o.geometry))).length
+        }
         if (misura) {
           const pixel = new Uint8Array(innerWidth * innerHeight * 4)
           gl.readPixels(0, 0, innerWidth, innerHeight, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
@@ -120,16 +186,23 @@ try {
       }
       return { nome, attributi: fila && Object.keys(fila.geometry.attributes).length + 4, limite: gl.getParameter(gl.MAX_VERTEX_ATTRIBS) }
     }
-  }, process.env.STAZIONI === '1')
+  }, process.env.STAZIONI === '1', scambio, palmo, process.env.LIVELLO || 'alta')
   const fps = Number(process.env.FOTOGRAMMI || 0)
   for (const id of nomi.length ? nomi : ['blosegg', 'enzian', 'cabina']) {
     console.log(await p.evaluate(id => window.prepara(id), id))
     for (const valle of [true, false]) {
-      const nome = id + (valle ? '-valle' : '-monte')
+      const nome = id + (palmo ? '-palmo' + palmo : '') + (valle ? '-valle' : '-monte')
       const confine = .001
-      const pose = id === 'cabina' ? [3.3, 1.64, .48] : (valle ? [.83, .29] : [1.32, .51])
+      const pose = id === 'cabina' ? (scambio ? [5.06, 4.52, 3.64, 2.73, 2.11, 1.81, 1.49, .85] : [3.3, 1.64, .48]) : (valle ? [.83, .29] : [1.32, .51])
       const tempi = [-confine, confine, ...pose.map(t => valle ? -t : t)]
-      if (fps) for (let i = 1; i < pose[0] * fps; i++) tempi.push((valle ? -i : i) / fps)
+      if (id === 'cabina' && palmo) {
+        const [da, a] = (valle
+          ? [[1.55, 2.60], [2.61, 3.44], [3.37, 4.85], [4.67, 5.89]]
+          : [[1.80, 2.81], [2.60, 3.37], [3.17, 4.23], [4.43, 5.76]])[palmo - 1]
+        tempi.length = 0
+        const n = fps ? Math.ceil(fps * (a - da)) : 5
+        for (let i = 0; i <= n; i++) tempi.push((valle ? -1 : 1) * (da + (a - da) * i / n))
+      } else if (fps) for (let i = 1; i < pose[0] * fps; i++) tempi.push((valle ? -i : i) / fps)
       tempi.sort((a, b) => a - b)
       const dati = []
       for (const [i, dt] of tempi.entries()) {
