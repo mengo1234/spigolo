@@ -204,5 +204,9 @@
   "macchine/slittino": {"prima":5,"dopo":8,"foglio":"codex-slittino.jpg","nota":"Pattini e telai collegati, presa della fune."},
   "attacchi/freni": {"prima":6,"dopo":8,"foglio":"codex-attacchi-materiali.jpg","nota":"Le leve si ritirano sotto lo scarpone. Verificare lo sgancio in neve profonda."},
   "gente/berretto": {"prima":7,"dopo":8,"foglio":"codex-forme-lana.jpg","nota":"Risvolti sagomati e maglia visibile intorno alle etichette. Rimane il pompon troppo regolare."},
-  "gente/cappuccio": {"prima":6,"dopo":8,"foglio":"codex-forme-lana.jpg","nota":"Il bordo segue la fronte e il mento. La stoffa sul retro è ancora uniforme."}
+  "gente/cappuccio": {"prima":6,"dopo":8,"foglio":"codex-forme-lana.jpg","nota":"Il bordo segue la fronte e il mento. La stoffa sul retro è ancora uniforme."},
+  "consolle-festa/consolle": {"prima":4,"dopo":8,"foglio":"codex-palco-festa.jpg","nota":"Piano di metallo, giunti, sei assi e maniglie. Mancano ancora i cavi e il passaggio per le prese."},
+  "consolle-festa/bancoMixer": {"prima":3,"dopo":8,"foglio":"codex-palco-festa.jpg","nota":"Quattro canali e due banchi sotto le mani. Display e indicatori ancora statici."},
+  "consolle-festa/piatto": {"prima":4,"dopo":8,"foglio":"codex-palco-festa.jpg","nota":"Disco a solchi, puntina e contrappeso. Il disco resta fermo."},
+  "consolle-festa/diffusore": {"prima":4,"dopo":8,"foglio":"codex-palco-festa.jpg","nota":"Membrane profilate, griglia, maniglie, prese posteriori e piedini. Resta da controllare la risposta in controluce."}
 }

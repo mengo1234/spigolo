@@ -258,3 +258,13 @@ Nel ramo `codex/attacchi-integrati` sono riuniti il giro 3D della montagna, le p
 A persone: in `persone.js` ho unito il lancio della palla, le pose degli accessori, il sorso e la frenata con la perdita degli oggetti dopo gli urti. In `persone-corpo.js` e `orli.js` resta il controllo della figura nascosta per evitare le strisce.
 A oggetti: i sostegni delle slitte e le rastrelliere di `edile.js` e `terrazza.js` conservano i riferimenti di `mobile`. In `follie.js` il bagnante accelera prima del tratto in corsa e frena prima del gancio.
 A sessione principale: [integrazione degli oggetti smossi](codex-sfuse-accessori.md). Quando il posto viene riapparecchiato il modello del nuovo oggetto segue la distanza e i pezzi vecchi vengono ritirati solo se lontani.
+
+## Ripresa cloud · palco dello Stub'n e integrazione della tavola
+
+A rifugi: in src/terrazza.js due chiamate affidano a src/consolle-festa.js la postazione del DJ e le casse dello Stub’n e della festa tirolese. Restano le assi, i punti delle mani e il riferimento mobile di ogni cassa.
+
+A sessione principale: le casse usano ancora la sagoma di src/mobili.js. Anche in scala 0,8 i piedini superano i 27 mm di estrazione, senza trascinare il palco. Controllare ancora in gioco una pila dopo l'urto.
+
+Il mixer ha quattro canali, leve, manopole e due banchi di tasti. I giradischi hanno puntina, braccio e contrappeso. Sulle casse il profilo dei coni guida le normali delle membrane. I dettagli vicini usano il gruppo del cantiere a 95 m. Le prove sono in prove/consolle-festa.mjs e prove/palco-festa.mjs, le immagini in prove/fogli/codex-palco-festa.jpg. Da completare i cavi e il movimento dei piatti. Controllare sul Pixel la stabilità della griglia e dei solchi in movimento.
+
+A neve: nel conflitto con 8724f32 in src/tavola-posa.js ho mantenuto cadute, ferite e guida delle braccia con la fotocamera insieme alla presa della lamina, alle ginocchia e allo sgancio animato. Passano cadute, prese-tavola, tavola-corpo e gambe-tavola.
