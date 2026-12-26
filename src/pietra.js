@@ -134,7 +134,7 @@ export function materialePietra(mondo, { neve = 1, lato = THREE.FrontSide, piano
         if(presso>0. && uNeveFine>.5){ vec2 s3=strato(vM.zyx*vec3(-1.,1.,1.)+1.9,nw.zyx*vec3(-1.,1.,1.),1./.38,d3); st+=(s3-.5)*vec2(.42,.30)*presso; d3*=presso; } // a un passo si vedono i cristalli e le scaglie
         float ruvido=(st.x-.5)*.35+(r3.b-.5)*.35;
         float nv=max(smoothstep(.36,.50,vCap+ruvido*.8), smoothstep(.72,.94,nw.y+ruvido*1.7)*.92);   // la coperta sopra, e sulle cenge una spolverata che si sfrangia
-        nv=max(nv, smoothstep(.70,.80,s.x*.5+max(0.,nw.y)*.75+(r3.r-.5)*.5));
+        nv=max(nv, smoothstep(.70,.80,s.x*.5+max(0.,nw.y)*.75+(r3.r-.5)*.5)); nv=max(nv, smoothstep(.86,1.,nw.y*.7+.12*max(0.,dot(nw.xz,vec2(-.8,.6)))+ruvido*.8+uFresca.x*.62)*step(.004,uFresca.x));   // e quella appena caduta
         float piede=1.; vec2 pelle=neveTrama(vM.xz,13.,.8)*.4; vec3 nNeve=normalize(nw+vec3(-pelle.x,.9,-pelle.y));
         ${piano ? `{ float su=vSu+(r3.g-.5)*.16+(rr.r-.5)*.24; float sale=1.-smoothstep(.03,.13,su-.20*max(0.,dot(normalize(vec3(nw.x,.001,nw.z)),vec3(-.8,0.,.6))));
           nNeve=normalize(mix(nNeve,normalize(vPiano+nw*.35-vec3(pelle.x,0.,pelle.y)),sale)); nv=max(nv,sale); piede=mix(.55,1.,smoothstep(.05,.8,vSu)); }` : ''}

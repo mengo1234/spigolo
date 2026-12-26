@@ -69,12 +69,13 @@ export function materialeLontano(foto, u, { SOGLIE, ARIA: VELO, LUCE, PUNTINI, T
           lato_=smoothstep(.5-.3*max(cala_,.02),.5+.3*max(cala_,.02),vLato.z); vec2 q=vec2(p.x/${f(CHI.largo)}+.5,(p.y+${f(CHI.giu)})/${f(CHI.alto)}); if(q.x<.01 || q.x>.99 || q.y<.004 || q.y>.996) discard;
           vec2 g=vec2(vDove.x/${f(CHI.largo)},vDove.y/${f(CHI.alto)})/vec2(${TIPI}.,${LATI}.); dx_=dFdx(g); dy_=dFdy(g); // le pendenze lisce: ai bordi delle foto niente righe
           doveA_=(vec2(vMapUv.x,vLato.x)+q)/vec2(${TIPI}.,${LATI}.); doveB_=(vec2(vMapUv.x,vLato.y)+q)/vec2(${TIPI}.,${LATI}.);
-          if(lato_>.5){ vec2 c_=doveA_; doveA_=doveB_; doveB_=c_; lato_=1.-lato_; } vec4 t=texture2D(map,doveA_); if(fine_ && lato_>.02) t=mix(t,texture2D(map,doveB_),lato_); if(t.a<.12) discard; diffuseColor=vec4(t.rgb/max(t.a,.02)*vTinta*mix(1.,uLungi,vLungi),t.a*(1.+.22*max(0.,log2(max(length(dx_*uCarta),length(dy_*uCarta)))))); }`)
+          if(lato_>.5){ vec2 c_=doveA_; doveA_=doveB_; doveB_=c_; lato_=1.-lato_; } vec4 t=texture2D(map,doveA_); if(fine_ && lato_>.02) t=mix(t,texture2D(map,doveB_),lato_); if(t.a<.12) discard; diffuseColor=vec4(t.rgb/max(t.a,.02)*vTinta*mix(1.,uLungi,vLungi),t.a*(1.+.22*max(0.,log2(max(length(dx_*uCarta),length(dy_*uCarta))))));
+          if(uFresca.x>.004){ vec4 g=texture2D(uPolvere,vDove*vec2(1.9,2.6)+vCaso.xy); float sopra=(texture2D(uNorm,doveA_).g/max(t.a,.02)*2.-1.)*.45+(g.r-.5)*.8+(g.b-.5)*.6; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.73,.79),smoothstep(.62,.95,sopra+uFresca.x*.78)*.82); } }`) // dopo una nevicata
       .replace('uniform sampler2D uNorm;', 'uniform sampler2D uNorm; uniform vec2 uCarta; uniform float uLungi;')
       .replace('#include <normal_fragment_maps>', `
         { vec4 t=texture2D(uNorm,doveA_); vec3 nb=t.rgb/max(t.a,.02)*2.-1.; normal=normalize((viewMatrix*vec4(vDestra*nb.x+vec3(0.,nb.y,0.)+vVerso*nb.z,0.)).xyz); }`)
   }
   u.uLarghi = { value: foto.larghi }; u.uCarta = { value: new THREE.Vector2(foto.L * TIPI, foto.H * LATI) }; u.uLungi = { value: 0.42 } // da lontano fra un ramo e l'altro si vede il buio: il bosco si scurisce piano, in centinaia di metri
- ; m.customProgramCacheKey = () => 'lontani12'
+ ; m.customProgramCacheKey = () => 'lontani13'
   return m
 }

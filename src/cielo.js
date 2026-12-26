@@ -4,11 +4,12 @@
 //   mondo.cielo.meteo('nevicata', 40)  → sereno · variabile · velato · coperto · nevicata · bufera · nebbia; senza nome dice che tempo fa
 import * as THREE from 'three'
 import { LUCE, GLSL_CIELO, GLSL_NUBI } from './luce.js'
-import { ASPETTO, seCambia } from './aspetto.js'
+import { ASPETTO, TEMPO, seCambia } from './aspetto.js'
 import { W, H, cieloDi, solePieno, cuboDi, soleAlle, lunaAlle, liscio } from './aria.js'
 import { OmbraMonti } from './ombre-lontane.js'
 import { tramaCielo } from './cielo-trame.js'
 import { Nuvole } from './nuvole.js'
+import { Nevicata } from './nevicata.js'
 
 // nubi: quanto cielo coprono i cumuli · veli: cirri · grigio: strato uniforme · foschia: metri a cui l'aria si mangia due terzi del colore
 // valle: lo stesso, per il velo in fondovalle · neve: fiocchi che cadono · vento: folate e pennacchi sulle creste
@@ -30,7 +31,7 @@ const fra = (n, a, b, t) => (n === 'foschia' || n === 'valle' ? Math.exp(mescola
 
 export class Cielo {
   constructor(ap, sole) {
-    this.ap = ap; this.sole = sole; this.h = 10; this.nome = 'sereno'; this.T = { ...TEMPI.sereno }; this.versoOra = null; this.versoTempo = null
+    this.nevicata = ap.nevicata = new Nevicata(ap); this.ap = ap; this.sole = sole; this.h = 10; this.nome = 'sereno'; this.T = { ...TEMPI.sereno }; this.versoOra = null; this.versoTempo = null
     this.auto = true; this.prossimo = 200 + 200 * Math.random() // da solo il tempo cambia ogni qualche minuto; chi racconta una storia mette auto = false
     this.grezzo = new Float32Array(W * H * 4); this.pronto = new Float32Array(W * H * 4)
     const t = this.tela = new THREE.DataTexture(new Uint16Array(W * H * 4).fill(15360), W, H, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter
@@ -66,8 +67,10 @@ export class Cielo {
   aggiorna(t, camera, x, y, z) {
     const dt = Math.min(0.1, Math.max(0, t - this.tempo)); this.tempo = t; const corre = !!(this.versoOra || this.versoTempo)
     if (this.versoOra) { const q = this.versoOra; q.t += dt; const k = Math.min(1, q.t / q.s); this.h = (q.da + q.d * k + 24) % 24; if (k >= 1) this.versoOra = null } else if (this.auto && this.h > 7 && this.h < 17.2) this.h += dt * RITMO // il pomeriggio scorre piano; la notte non arriva da sola
+    if (this.scelto !== TEMPO.scelto && this.auto) { const c = this.scelto = TEMPO.scelto; if (c && c !== this.nome) this.meteo(c, 14); else if (!c) this.prossimo = 20 } // il tasto «Tempo» della cartina
     if (this.versoTempo) { const q = this.versoTempo; q.t += dt; const k = liscio(0, 1, q.t / q.s); for (const n of NOMI) this.T[n] = fra(n, q.da[n], q.a[n], k); if (q.t >= q.s) this.versoTempo = null }
-    else if (this.auto && (this.prossimo -= dt) < 0) { const r = Math.random(); this.meteo(r < 0.42 ? 'sereno' : r < 0.74 ? 'variabile' : r < 0.89 ? 'velato' : 'nevicata', 100); this.prossimo = 260 + 260 * Math.random() }
+    else if (this.auto && !TEMPO.scelto && (this.prossimo -= dt) < 0) { const r = Math.random(); this.meteo(this.nome === 'nevicata' ? (r < 0.55 ? 'variabile' : 'sereno') : r < 0.34 ? 'sereno' : r < 0.56 ? 'variabile' : r < 0.70 ? 'velato' : 'nevicata', 60); this.prossimo = 260 + 200 * Math.random() }
+    this.nevicata.passo(dt, this.T, Math.max(0, this.vS.y) * (1 - this.T.grigio))
     // la carta del cielo si rifà una riga per volta; quando è pronta cambia tutto insieme
     if (!this.lavoro && t - this.passata > (corre ? 0 : 6)) { this.passata = t; this.astri(); this.lavoro = this.rifai() }
     if (this.lavoro) for (let k = 0; k < (corre ? 5 : 1) && this.lavoro; k++) if (this.lavoro.next().done) { this.lavoro = null; this.applica(); this.riflessi() }

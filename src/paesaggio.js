@@ -229,14 +229,14 @@ export class Paesaggio {
           float solco=0.; vec2 dSolco=vec2(0.); if(ripido>.05){ float fi=smoothstep(.35,.65,n0.x*n0.x/(n0.x*n0.x+n0.z*n0.z+1e-4)), storto=(r1.r-.5)*.9+(r2.r-.5)*.10, giu_=vM.y/1700.; vec2 a_=vec2(vM.x/230.+storto,giu_), b_=vec2(vM.z/230.+storto+.37,giu_);
             vec2 g0=mix(texture2D(uRumore,a_).ga,texture2D(uRumore,b_).ga,fi), g1=mix(texture2D(uRumore,a_+vec2(.02,0.)).ga,texture2D(uRumore,b_+vec2(.02,0.)).ga,fi); float forte=smoothstep(.05,.16,ripido);
             solco=(g0.x*.62+g0.y*.38-.5)*2.*forte; float d_=dot(g1-g0,vec2(.62,.38))*forte; dSolco=vec2(1.-fi,fi)*d_; }
-          float nudo=smoothstep(.44,.74, orlo*.30+ripido*1.20+alSole*.58-smoothstep(1500.,2350.,quota)*.36-smoothstep(2300.,2650.,quota)*.6+cresta*.35-acc*.42-solco*.42+(r2.r-.5)*.18+(r1.g-.5)*.30);   // versanti ripidi al sole: la neve scivola via, resta erba secca
+          float nudo=smoothstep(.44,.74, orlo*.30+ripido*1.20+alSole*.58-smoothstep(1500.,2350.,quota)*.36-smoothstep(2300.,2650.,quota)*.6+cresta*.35-acc*.42-solco*.42+(r2.r-.5)*.18+(r1.g-.5)*.30-uFresca.w*.34);   // versanti ripidi al sole: la neve scivola via, resta erba secca
           float roccia=smoothstep(.225,.345,ripido+orlo*.13+(r2.r-.5)*.15+(r1.g-.5)*.08-solco*.045+cresta*.24-acc*.13+mm*.055+smoothstep(2300.,2800.,quota)*.02);
           if(nudo+roccia>.004){ // strati e fratture, nella misura che si legge a questa distanza
             float kr=max(0.,log2(dst*uPixel/80.)), ka=floor(kr), kg=smoothstep(.25,.75,kr-ka), sc=.08*exp2(-ka); if(uFine<.5) kg=step(.5,kg); vec3 g1=vec3(0.),g2=vec3(0.); vec2 v1=vec2(0.),v2=vec2(0.);
             if(kg<.995) v1=strato(vM,n0,sc,g1); if(kg>.005) v2=strato(vM.zyx+9.1,n0.zyx,sc*.5,g2); vec2 st=mix(v1,v2,kg); st.x=(st.x-.48)*1.05+.48+(r3.b-.5)*.28+(r2.r-.5)*.25; dn=mix(g1,g2.zyx,kg)*.85+vec3(r3.g-.5,0.,r3.b-.5)*.35;   // strati appena accennati: da lontano una parete è fatta di spigoli e ombre, non di righe
             vec3 erba=mix(vec3(.088,.066,.042),vec3(.225,.176,.112),smoothstep(.28,.72,r2.b*.55+r3.g*.45)); erba=mix(erba,vec3(.050,.048,.032),smoothstep(.50,.62,r3.a*.45+r2.a*.25+r1.a*.3)*.55)*clamp(1.-1.5*solco,.45,1.6);   // erba secca, rododendri, ghiaia
             float chiazze=smoothstep(.44,.56,nudo*.80+(r2.a-.5)*.12+orlo*.72-solco*.75-acc*.22); col=mix(col,erba,chiazze*(.80+.18*r3.b));
-            float nv=smoothstep(.50,.60,n0.y*.72+(st.x-.48)*.42+orlo*.60+acc*.30+solco*.30+(r2.g-.5)*.30+smoothstep(2200.,2900.,quota)*.03);      // la neve resta su cenge e in canalini
+            float nv=smoothstep(.50,.60,n0.y*.72+(st.x-.48)*.42+orlo*.60+acc*.30+solco*.30+(r2.g-.5)*.30+smoothstep(2200.,2900.,quota)*.03+uFresca.w*.16);      // la neve resta su cenge e in canalini
             vec3 sasso_=mix(pietra(st.x,mm,r1.b),tintaSasso(st,mm,r1.b)*vec3(1.02,1.05,1.08),.65); float viva=roccia*(1.-nv); sasso_=mix(sasso_,vec3(dot(sasso_,vec3(.3,.6,.1))),.38); col=mix(col,sasso_,viva);
             scoperto=max(chiazze,viva); dn=dn*roccia*1.7+vec3(r3.r-.5,0.,r3.g-.5)*chiazze*.7;
           }
@@ -252,7 +252,7 @@ export class Paesaggio {
             if(lontano<1.){ ch=texture2D(uChiome,vM.xz/137.+r2.ba*.08); chioma=smoothstep(.95-fitto*1.02,1.05-fitto*1.02,ch.r+.02)*step(.03,fitto); }
             float punti=smoothstep(.40,.60,fitto*1.12-.06+((r3.a-.5)*1.25+(r2.a-.5)*.12)*(1.-smoothstep(.75,1.,fitto)*.8)*(1.-.75*distante)); chioma=mix(chioma,punti*clamp(.95+.7*(r3.b-.40),mix(.72,.93,distante),1.),lontano);
             chioma=max(chioma,smoothstep(.45,.8,fitto)*.88*(1.-smoothstep(3300.,3900.,dst)));                                     // fra una fila e l'altra è buio, non neve
-            col=mix(col,mix(mix(vec3(.010,.014,.010),vec3(.020,.027,.018),lontano),vec3(.050,.056,.032),mix(ch.g*ch.g*.7+r2.a*.35,smoothstep(.3,.75,r3.a*.65+r2.a*.35),lontano)),chioma*.97); scoperto=max(scoperto,chioma); dn=dn*(1.-chioma)+vec3(r3.r-.5,0.,r3.g-.5)*1.1*chioma*lontano*(1.-.65*distante);
+            col=mix(col,mix(mix(vec3(.010,.014,.010),vec3(.020,.027,.018),lontano),vec3(.050,.056,.032),mix(ch.g*ch.g*.7+r2.a*.35,smoothstep(.3,.75,r3.a*.65+r2.a*.35),lontano)),chioma*(.97-.40*uFresca.x*(.5+r3.b))); scoperto=max(scoperto,chioma); dn=dn*(1.-chioma)+vec3(r3.r-.5,0.,r3.g-.5)*1.1*chioma*lontano*(1.-.65*distante);
           }
           diffuseColor.rgb=col; float spoglia_=scoperto*(1.-chioma);   // i solchi si leggono sull'erba e sul sasso; sulla neve facevano venature da marmo`)
         .replace('#include <normal_fragment_maps>', `

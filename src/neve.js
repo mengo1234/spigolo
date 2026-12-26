@@ -23,9 +23,10 @@ export function ghiaccio(M, x, z, margine) {
 /** Aggiorna d.fresca (0 battuto, 1 fuoripista), d.gelo, d.fonda (metri di fresca) e d.affondo (metri che stai sotto). */
 export function neveSotto(d, M, p, dt, chi) {
   const fr = limita((-0.5 - p.margine) / 3, 0, 1) * (1 - (M.battuto?.(d.x, d.z) ?? 0)) * (M.lontanoDaStazioni?.(d.x, d.z) ?? 1) // spianata attorno alle stazioni; sui percorsi segreti la neve è già pestata
-  d.fresca = fr * fr * (3 - 2 * fr)
-  d.gelo = d.fresca > 0.01 ? 0 : ghiaccio(M, d.x, d.z, p.margine)
-  d.fonda = d.fresca * (0.36 + 0.13 * Math.sin(d.x * 0.043 + 1.3 * Math.sin(d.z * 0.031)) + 0.07 * Math.sin(d.z * 0.11 + d.x * 0.07)) // accumuli e gobbe di vento
+  const nuova = M.nevicata?.sotto(d.x, d.z, p.margine) ?? 0 // quella appena caduta (src/nevicata.js): anche in pista si affonda un poco
+  d.fresca = Math.max(fr * fr * (3 - 2 * fr), 0.62 * liscio(0.015, 0.16, nuova))
+  d.gelo = fr > 0.05 ? 0 : ghiaccio(M, d.x, d.z, p.margine) * (1 - liscio(0.01, 0.07, nuova))
+  d.fonda = nuova + fr * fr * (3 - 2 * fr) * (0.36 + 0.13 * Math.sin(d.x * 0.043 + 1.3 * Math.sin(d.z * 0.031)) + 0.07 * Math.sin(d.z * 0.11 + d.x * 0.07)) // accumuli e gobbe di vento
   if (d.aria) { d.affondo = Math.max(0, (d.affondo ?? 0) - dt * 1.5); d.sprofonda = 0; return }
   const peso = Math.sqrt(1 + (d.v * Math.abs(d.giro) / g) ** 2), su = chi.resta + (1 - chi.resta) / (1 + (d.v / chi.v) ** 2)
   const mira = d.fonda * Math.min(1.15, su * Math.sqrt(peso)) + (d.fresca > 0.3 ? 0.03 * Math.sin((d.x + d.z) * 1.1) * liscio(2, 8, d.v) : 0)

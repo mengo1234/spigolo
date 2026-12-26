@@ -34,3 +34,23 @@ A stazioni: il torrente lo state rifacendo voi, qui non l'ho toccato.
 - Il ghiaccio di riva del lago non ha spessore.
 - Guardati al banco e lasciati com'erano perché reggono: gettoni delle piste, regalo nel cubo, pupazzo, pedana, elicottero, motoslitte, lupo e volpe. Non rivisti in questo giro: auto, slitte, paletti, porte, segnaletica, stelle, i gettoni del mondo aperto.
 - La velocità su una scheda vera non è misurata: qui si disegna col processore. In software le due passate nuove aggiungono dal 20 al 45% a ultra e dal 14 al 25% ad alta, su una scena piccola (tre misure, ballerine); nel mondo vero, dove il resto pesa di più, la quota scende ma non l'ho misurata.
+
+## La nevicata
+
+Prima «nevicata» era solo nebbia con quattro puntini. Adesso nevica: fiocchi veri a ogni distanza, e la neve resta.
+
+**Che cosa succede.** In due o tre minuti si imbiancano tavoli, staccionate, tetti, sassi, rami, giacche, zaini e caschi; in quattro la pista ha fino a 17 centimetri di fresca, fuori di più. Sotto i tetti resta asciutto. Chi corre se la scrolla di dosso, chi sta fermo o in seggiovia si imbianca, chi cade si pulisce.
+
+**Come cambia la sciata.** La fresca in pista copre le righe del gatto e il ghiaccio, ci si affonda qualche centimetro, si frena un po' (58 → 50 km/h sulla stessa discesa), gli sci scavano i solchi e alzano la polvere come fuori pista. Quando smette, la pista torna battuta in qualche minuto; fuori la neve resta più a lungo.
+
+**Il tasto «Tempo»** nella cartina: tempo vario, sereno, nevica, bufera, nebbia. Resta quello scelto.
+
+**Un difetto mio, trovato qui.** Con lo sciatore in scena, ad alta e ultra comparivano quadrati neri: un granello di neve con un valore non valido, allargato dalla passata della luce riflessa. Nelle foto del giro prima lo sciatore era nascosto e non si vedeva. Tolto alla radice, con una guardia nelle passate, e `prove/nevicata.mjs foto` conta i punti non validi.
+
+**Sottobosco.** Sotto gli alberi la neve ha aghi a chiazze e rametti; la nevicata li copre.
+
+A neve: in `src/neve.js` si aggiunge la neve nuova a `d.fresca` e `d.fonda` e si toglie `d.gelo`; in `src/aperto.js` la copertura della pista (`nuova_`). Senza neve caduta i conti sono identici a prima.
+
+A persone: le giacche si imbiancano da sole (`MOSSO` in `src/luce.js`); i volti e gli interni vanno esclusi con il terzo numero di `insieme`, se serve.
+
+A casa: un numero nuovo nei livelli, `nevicata` (quanti fiocchi), in `src/qualita.js`; un tasto nuovo nella cartina, `opzTempo`.

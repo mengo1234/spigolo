@@ -304,7 +304,7 @@ float altezza_(vec3 d,float tipo){
             normal=normalize(tbn*vec3(nxy,sqrt(max(.05,1.-dot(nxy,nxy)))));
             #ifndef LEGGERA
             vec3 pX=dFdx(-vViewPosition),pY=dFdy(-vViewPosition),r1=cross(pY,normal),r2=cross(normal,pX); float D=dot(pX,r1)*faceDirection;
-            normal=normalize(abs(D)*normal-sign(D)*((pende.x+dFdx(alta-alta0))*r1+(pende.y+dFdy(alta-alta0))*r2));
+            vec3 nD=abs(D)*normal-sign(D)*((pende.x+dFdx(alta-alta0))*r1+(pende.y+dFdy(alta-alta0))*r2); if(dot(nD,nD)>1e-24) normal=normalize(nD);
             #endif
           }`)
         .replace('#include <common>', '#include <common>\n' + LUCE_STOFFA)

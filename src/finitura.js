@@ -5,10 +5,12 @@ import * as THREE from 'three'
 import { LUCE } from './luce.js'
 
 const VERTICE = 'varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }'
-const passata = (uniforms, fragmentShader) => { const m = new THREE.ShaderMaterial({ uniforms, vertexShader: VERTICE, fragmentShader: 'varying vec2 v;\n' + fragmentShader, depthTest: false, depthWrite: false, toneMapped: false }); m.userData.insieme = [0, 0]; return m }
+const passata = (uniforms, fragmentShader) => { const m = new THREE.ShaderMaterial({ uniforms, vertexShader: VERTICE, fragmentShader: 'varying vec2 v;\n' + SANO + fragmentShader, depthTest: false, depthWrite: false, toneMapped: false }); m.userData.insieme = [0, 0]; return m }
 const u = (value) => ({ value }), V2 = () => u(new THREE.Vector2())
 const PROFONDITA = /* glsl */`uniform highp sampler2D tFondo; uniform vec4 uLente; // vicino, lontano, tangenti di mezzo campo
   float metri(vec2 p){ float z=texture2D(tFondo,p).r; return uLente.x*uLente.y/(uLente.y-z*(uLente.y-uLente.x)); }`
+// un punto senza valore (una normale nulla, una radice di un numero negativo) non deve allargarsi in un quadrato nero
+const SANO = 'vec3 sano(vec3 c,float m){ return any(isnan(c)) || any(isinf(c)) ? vec3(0.) : clamp(c,vec3(0.),vec3(m)); }\n'
 const CASO = 'fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))'
 const LISCIO = THREE.MathUtils.smoothstep
 
@@ -48,8 +50,8 @@ export class Finitura {
         float R=mix(1.9,7.,smoothstep(3.,45.,d)), giro=${CASO}*6.283; vec2 raggio=min(vec2(.26),R/(d*uLente.zw*2.));
         for(int i=0;i<14;i++){ if(float(i)>=uGiri) break;
           float k=(float(i)+.5)/uGiri, a=giro+float(i)*2.39996; vec2 s=v+vec2(cos(a),sin(a))*raggio*k; if(s.x<0. || s.x>1. || s.y<0. || s.y>1.) continue;
-          vec3 q=qui(s)-p; float l=length(q)+1e-4, w=max(0.,dot(q/l,n)-.06)*smoothstep(R*1.7,R*.3,l); if(w<=0.) continue;
-          vec3 c=min(texture2D(tFoto,s).rgb,vec3(4.)); luce+=(uAlta>.5?c:c*c)*w; }
+          vec3 q=qui(s)-p; float l=length(q)+1e-4, w=max(0.,dot(q/l,n)-.06)*smoothstep(R*1.7,R*.3,l); if(!(w>0.)) continue;
+          vec3 c=sano(texture2D(tFoto,s).rgb,4.); luce+=(uAlta>.5?c:c*c)*w; }
         luce*=(1.-smoothstep(45.,70.,d))/uGiri; gl_FragColor=vec4(uAlta>.5?luce:sqrt(luce),min(d/80.,1.)); }`)
     this.mStendi = passata({ tDa: da, uVerso: V2() }, /* glsl */`uniform sampler2D tDa; uniform vec2 uVerso;
       void main(){ vec4 t=texture2D(tDa,v); float d=t.a*80., w=1.; vec3 s=t.rgb;
@@ -61,7 +63,7 @@ export class Finitura {
         s/=w; gl_FragColor=vec4(s.x,t.gb,s.y); }`)
     // ───── bagliore: solo quello che è più chiaro della neve al sole, allargato a mezze misure
     this.mGiu = passata({ tDa: da, uPasso: V2(), uSoglia: u(0) }, /* glsl */`uniform sampler2D tDa; uniform vec2 uPasso; uniform float uSoglia;
-      vec3 l(vec2 o){ vec3 c=min(texture2D(tDa,v+o*uPasso).rgb,vec3(60.));
+      vec3 l(vec2 o){ vec3 c=sano(texture2D(tDa,v+o*uPasso).rgb,60.);
         if(uSoglia>0.){ float m=max(c.r,max(c.g,c.b)); c*=smoothstep(uSoglia,uSoglia*2.4,m)/(1.+m*.12/uSoglia); } else if(uSoglia<0.) c*=3.*smoothstep(.945,1.,min(c.r,c.g)); return c; }
       void main(){ gl_FragColor=vec4(max(vec3(0.),(l(vec2(0.))*4.+l(vec2(1.,1.))+l(vec2(-1.,1.))+l(vec2(1.,-1.))+l(vec2(-1.,-1.)))/8.),1.); }`)
     this.mSu = passata({ tDa: da, tFine: u(null), uPasso: V2() }, /* glsl */`uniform sampler2D tDa,tFine; uniform vec2 uPasso;
@@ -75,9 +77,9 @@ export class Finitura {
     this.mFine = passata({ tFoto: u(null), tFondo: fondo, tAngoli: u(nero), tRimbalzo: u(nero), uRimbalza: u(new THREE.Vector4()) /* un punto della carta, quanta luce torna, quanta ombra sottile */, tBagliore: u(nero), tRaggi: u(nero), uLente: lente, uQuanto: u(new THREE.Vector4()), uFuoco: u(new THREE.Vector2()), uPunto: V2(), uPasso: V2() }, /* glsl */`uniform sampler2D tFoto,tAngoli,tRimbalzo,tBagliore,tRaggi; uniform vec4 uQuanto, uRimbalza; uniform vec2 uFuoco,uPunto,uPasso; ${PROFONDITA}
       float cerchio(float z){ return clamp(abs(1./uFuoco.x-1./z)*uFuoco.x*uFuoco.y,0.,1.); }
       float m(vec4 t){ return (t.g*255.+t.b)*.5; }
-      void main(){ vec3 c=min(texture2D(tFoto,v).rgb,vec3(60.)); float d=metri(v);
+      void main(){ vec3 c=sano(texture2D(tFoto,v).rgb,60.); float d=metri(v);
         if(uFuoco.x>0.){ float r=cerchio(d), w=1., g=${CASO}*6.2832;
-          for(int k=1;k<30;k++){ float a=float(k)*2.39996+g, l=sqrt(float(k)/30.); vec2 p=v+vec2(cos(a),sin(a))*l*uPasso*11.; float zp=metri(p), rp=zp>d ? min(cerchio(zp),r) : cerchio(zp); float q=smoothstep(l-.12,l+.05,rp); c+=min(texture2D(tFoto,p).rgb,vec3(12.))*q; w+=q; } c/=w; }
+          for(int k=1;k<30;k++){ float a=float(k)*2.39996+g, l=sqrt(float(k)/30.); vec2 p=v+vec2(cos(a),sin(a))*l*uPasso*11.; float zp=metri(p), rp=zp>d ? min(cerchio(zp),r) : cerchio(zp); float q=smoothstep(l-.12,l+.05,rp); c+=sano(texture2D(tFoto,p).rgb,12.)*q; w+=q; } c/=w; }
         if(uQuanto.x>0. && d<95.){ vec2 s=vec2(0.); float w=1e-4;                                  // fra i quattro vicini conta chi sta alla stessa distanza: niente aloni sui bordi
           for(int i=0;i<4;i++){ vec4 t=texture2D(tAngoli,v+uPunto*vec2(i<2?-.5:.5,(i==0||i==2)?-.5:.5)); float k=1./(.02+abs(m(t)-d)/d*12.); s+=t.ra*k; w+=k; }
           s/=w; vec3 torna=vec3(0.);

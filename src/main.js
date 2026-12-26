@@ -52,6 +52,7 @@ import { PASSI_TAVOLA, passiLeva } from './passi-leva.js'
 import './comandi.css'
 import './blocchi.css'
 import './spigolo.css' // il vestito: per ultimo
+import { TEMPO } from './aspetto.js'
 
 const $ = (id) => document.getElementById(id)
 const ico = (nome, classe = '') => `<svg class="ico ${classe}" aria-hidden="true"><use href="#i-${nome}"/></svg>`
@@ -112,12 +113,16 @@ function casa(scuola = false) {
   const sf = pro.sfida(); $('sfidaCasa').innerHTML = `${ico(sf.fatta ? 'coppa' : sf.figura)}<span><small>${sf.fatta ? 'Sfida di oggi: fatta!' : 'Sfida di oggi'}</small><b>${sf.nome}</b></span>`
   $('sfidaCasa').classList.toggle('fatta', sf.fatta); $('sfidaCasa').onclick = () => entra(); $('mioCasa').onclick = () => mio(); $('mioNome').textContent = pro.nomeGrado
   $('aperta').onclick = () => entra(); if (scena) scena.inPiedi = io; $('giretto').onclick = () => avvia(LIBERO, true)
-  $('opzVoce').ariaPressed = io.voce; $('opzSangue').ariaPressed = io.sangue !== false; nomeFotocamera(); nomeQualita()
+  $('opzVoce').ariaPressed = io.voce; $('opzSangue').ariaPressed = io.sangue !== false; nomeFotocamera(); nomeQualita(); nomeTempo()
 }
 // La qualità della grafica: automatica, o un livello scelto a mano. Ogni tocco passa al successivo.
 const QUALITA = { auto: 'Automatica', leggera: 'Leggera', media: 'Media', alta: 'Alta', ultra: 'Ultra' }
 const nomeQualita = () => { $('opzQual').querySelector('small').textContent = QUALITA[io.qualita] ?? QUALITA.auto }
 $('opzQual').onclick = () => { const k = Object.keys(QUALITA); io.qualita = k[(k.indexOf(io.qualita ?? 'auto') + 1) % k.length]; memoria.scrivi(io); nomeQualita(); scena?.scegli(io.qualita); scena?.disegna() }
+// Che tempo fa: cambia da solo, o lo scegli tu e resta quello. Con «Nevica» la fresca si accumula finché non cambi.
+const TEMPI = { auto: 'Tempo vario', sereno: 'Sereno', nevicata: 'Nevica', bufera: 'Bufera', nebbia: 'Nebbia' }
+const nomeTempo = () => { $('opzTempo').querySelector('small').textContent = TEMPI[io.tempo] ?? TEMPI.auto; TEMPO.scelto = io.tempo in TEMPI && io.tempo !== 'auto' ? io.tempo : null }
+$('opzTempo').onclick = () => { const k = Object.keys(TEMPI); io.tempo = k[(k.indexOf(io.tempo ?? 'auto') + 1) % k.length]; memoria.scrivi(io); nomeTempo() }
 // public/attrezzi/armadio.webp: una fotografia per capo, in quest'ordine (la fa prove/caschi.mjs ritratti)
 const RITRATTI = [...ARMADIO.testa, ...ARMADIO.occhiali].map((q) => q.id)
 /** La pagina dello sciatore: grado, sfida, traguardi e armadio. Si torna da dove si era venuti. */
