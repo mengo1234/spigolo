@@ -182,7 +182,7 @@ const comandi = new Comandi({
     if (k === 'pausa') { if (S.fase === 'pausa') riprendi(); else pausa('', false, 'pausa') } else if (k === 'mappa') { if (S.fase === 'pausa') riprendi(); else $('minimappa').onclick() }
     else if (k === 'curva') { fatto('curva'); S.R?.extra.guida.curva(q) } else if (S.giro?.salita) { if (k === 'salto') $('salta').onclick() } else if (S.ancora && (k === 'rifai' || (k === 'parla' && comandi.tipo !== 'tasti'))) rifai()
   },
-})
+}); comandi.passi = () => S.passi // ai primi passi il tasto resta quello del salto
 
 async function avvia(lezione, demo = false) {
   chiudi(); voce.sblocca(); suono.avvia()
@@ -419,7 +419,7 @@ function gioca() {
 
 function eventi() {
   for (const e of S.d.eventi.splice(0)) {
-    if (e.tipo === 'atterra' && e.durata > 0.15) suono.atterra(e.durata)
+    if (e.tipo === 'atterra' && e.durata > 0.15) suono.atterra(e.durata, S?.d?.tonfo)
     if (e.tipo === 'caduta') { S.combo = 1; suono.botta(); avviso(PERCHE[e.causa], 'caduta', 3000); voce.di(PERCHE[e.causa]); if (S.giro) fatto('caduta') }
     else if (e.tipo === 'rialzo') avviso('Di nuovo in piedi', 'info', 1100)
     else if (e.tipo === 'stacco') suono.nota(660, 0.12)

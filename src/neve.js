@@ -29,6 +29,7 @@ export function neveSotto(d, M, p, dt, chi) {
   if (d.aria) { d.affondo = Math.max(0, (d.affondo ?? 0) - dt * 1.5); d.sprofonda = 0; return }
   const peso = Math.sqrt(1 + (d.v * Math.abs(d.giro) / g) ** 2), su = chi.resta + (1 - chi.resta) / (1 + (d.v / chi.v) ** 2)
   const mira = d.fonda * Math.min(1.15, su * Math.sqrt(peso)) + (d.fresca > 0.3 ? 0.03 * Math.sin((d.x + d.z) * 1.1) * liscio(2, 8, d.v) : 0)
+  if (d.caduta) { const c = d.caduta, giu = d.fonda * (0.25 + 0.55 * liscio(3, 13, c.v0 ?? d.v)) * liscio(0.05, 0.4, c.t) * (1 - liscio(2.1, 2.9, c.t)); d.affondo += (Math.max(giu, mira * liscio(2.3, 3, c.t)) - d.affondo) * (1 - Math.exp(-dt * 11)); d.sprofonda = 0; d.impatto = 0; return } // chi cade affonda col peso di tutto il corpo, e rialzandosi torna su
   if (d.impatto) { if (!d.tonfo) d.sprofonda = (d.sprofonda ?? 0) + Math.min(2.4, d.impatto * 0.34) * d.fresca; d.impatto = 0 } // una gobba: ci si entra appena
   const giu = avanzaTonfo(d, dt, mira, 2.4 * d.fonda + 0.02); if (giu) { [d.affondo, d.sprofonda] = giu; return } // un salto: src/atterraggio.js
   d.sprofonda = (d.sprofonda ?? 0) + ((mira - (d.affondo ?? 0)) * 58 - (d.sprofonda ?? 0) * 6.6) * dt // molla morbida: giù in curva, su nel cambio

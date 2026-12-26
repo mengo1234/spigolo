@@ -20,6 +20,15 @@ const PIU_RIPIDO = Math.tan(9.5 * Math.PI / 180), PIU_RIPIDO_INTORNO = Math.tan(
 const DA_FERMI = 12, BAMBINI = 4 // posti in più per i gruppi fermi, e gli allievi della scuola
 // i bersagli fra le mosse di chi scia (vedi mosseSci in folla.js)
 const M = { destra: 0, sinistra: 1, uovo: 2, protesta: 9, puntaS: 11, puntaD: 12, plow: 13, condD: 14, condS: 15, alto: 16, busD: 17, busS: 18, plowD: 19, plowS: 20, frenaD: 21, frenaS: 22 }
+/** Le cadute degli altri: [secondi, mossa] di folla.js, quanti giri su se stesso, ruzzoloni, quanto scivola lontano e per quanto. */
+const CADUTE = {
+  mulinello: { passi: CADUTA_ALTRI.map((t, i) => [t, 3 + i]), giri: 1, via: 1, dura: 1 },
+  faccia: { passi: [[0.34, 23], [0.9, 24], [1.75, 25], [2.55, 8]], giri: 0, via: 0.6, dura: 0.75 },
+  schiena: { passi: [[0.34, 26], [0.85, 27], [1.7, 6], [2.05, 7], [2.55, 8]], giri: 0.5, via: 1.7, dura: 1.5 },
+  rotola: { passi: CADUTA_ALTRI.map((t, i) => [t, 3 + i]), giri: 0.25, rotoli: 1, via: 1.25, dura: 1.2 },
+  trottola: { passi: [[0.3, 26], [0.8, 27], [1.7, 6], [2.05, 7], [2.55, 8]], giri: 1.5, via: 1.4, dura: 1.4 },
+}
+let ultime = [] // le cadute appena viste: la prossima sarà un'altra
 const QUANTE_FERMO = Object.keys(FERMO).length
 
 export function fumetto(testo) {
@@ -103,7 +112,7 @@ export class AltriSciatori {
   /** La maglia di chi scia o quella di chi è fermo: stessa persona, mosse diverse. */
   vestiForma(n, forma) {
     if (n.forma === forma) return
-    n.forma = forma
+    n.forma = forma; if (n.corpo.rotation.z) { n.corpo.rotation.z = 0; n.corpo.position.set(0, 0, 0) } // interrotto a metà di un ruzzolone
     n.maglie.forEach((o, k) => { o.geometry = this.F.figura(n.i, k, n.taglia, this.forme?.[forma] ?? forma === 'ferma')[0]; o.updateMorphTargets() })
   }
 
@@ -120,9 +129,8 @@ export class AltriSciatori {
       w[M.plow] = plow
       if (altro) for (const k in altro) w[M[k]] = altro[k]
     } else if (t < CADUTA_ALTRI[F - 1]) { // fra un fotogramma e l'altro della caduta
-      let i = 0; while (i < F - 1 && t > CADUTA_ALTRI[i]) i++
-      const u = liscio(0, 1, (t - (i ? CADUTA_ALTRI[i - 1] : 0)) / (CADUTA_ALTRI[i] - (i ? CADUTA_ALTRI[i - 1] : 0)))
-      w[3 + i] = u; if (i) w[2 + i] = 1 - u
+      const L = (n.cade ?? CADUTE.mulinello).passi; let i = 0; while (i < L.length - 1 && t > L[i][0]) i++
+      const da = i ? L[i - 1][0] : 0, u = liscio(0, 1, (t - da) / (L[i][0] - da)); w[L[i][1]] = u; if (i) w[L[i - 1][1]] = 1 - u
     } else { // in piedi, scuote il bastone
       const su = liscio(2.55, 2.95, t), torna = liscio(7.9, 8.5, t), agita = 0.5 + 0.5 * Math.sin(t * 9), k = su * (1 - torna)
       w[2 + F] = (1 - su); w[M.protesta] = k * (1 - agita); w[M.protesta + 1] = k * agita
@@ -198,7 +206,7 @@ export class AltriSciatori {
   }
 
   libera(n) { if (n.posto?.preso === n) n.posto.preso = null; n.posto = null; n.gruppo = null } // il posto di un gruppo lo libera il gruppo
-  spegni(n) { n.azione = null; this.corpi.svesti(n); this.libera(n); n.vivo = false; n.g.visible = false; n.giu = 0 }
+  spegni(n) { n.azione = null; this.corpi.svesti(n); this.libera(n); n.vivo = false; n.g.visible = false; n.giu = 0; n.corpo.rotation.z = 0 }
 
   /** Dove sta, di traverso alla pista, chi è arrivato a `s`. */
   lat(n, s) {
@@ -423,9 +431,12 @@ export class AltriSciatori {
   /** Centrato: gira su se stesso, scivola, si rialza, protesta, e poi torna a fare quello che faceva. */
   caduto(n, dt, d) {
     n.giu += dt; let yaw = n.yawGiu
-    if (n.giu < 1) { n.x += n.fx * (1 - n.giu) ** 2 * dt; n.z += n.fz * (1 - n.giu) ** 2 * dt } // scivola un poco
+    const C = n.cade ?? CADUTE.mulinello, resta = 1 - n.giu / C.dura
+    if (resta > 0) { n.x += n.fx * C.via * resta ** 2 * dt; n.z += n.fz * C.via * resta ** 2 * dt } // scivola un poco
+    const R = C.rotoli ? liscio(0.3, 1.45, n.giu) : 0, ang = R * 6.2832 // i ruzzoloni sull'asse del corpo
+    if (R > 0 && R < 1) { n.corpo.rotation.z = ang; n.corpo.position.set(0.17 * Math.sin(ang), 0.17 - 0.17 * Math.cos(ang) + 0.03 * Math.sin(Math.PI * R), 0) } else if (n.corpo.rotation.z) { n.corpo.rotation.z = 0; n.corpo.position.set(0, 0, 0) }
     const x = n.x, z = n.z
-    if (n.giu < 2.6) yaw += n.lato * Math.PI * 2 * (1 - (1 - Math.min(1, n.giu / 1.25)) ** 2.2) // e gira su se stesso
+    if (n.giu < 2.6) yaw += n.lato * Math.PI * 2 * C.giri * (1 - (1 - Math.min(1, n.giu / 1.25)) ** 2.2) // e gira su se stesso
     else if (n.giu < 8.5) { // di nuovo in piedi: ti guarda e protesta
       const a = Math.atan2(d.x - x, d.z - z); yaw += verso(yaw, a) * liscio(2.6, 3.1, n.giu)
       if (!n.protesta && n.giu > 2.8) { n.protesta = 1; const testo = uno(n.bimbo || n.ruolo === 'allievo' ? PROTESTE_BIMBI : PROTESTE); dice(n, testo, 5.4); this.detto = testo }
@@ -439,6 +450,12 @@ export class AltriSciatori {
     this.muovi(n, 0)
   }
 
+  /** Come cade: spinto da dietro va in avanti, preso da davanti finisce di schiena, di lato gira o rotola; mai come gli ultimi due. */
+  comeCade(n, spinta, v) {
+    const c = Math.cos(verso(n.yaw ?? 0, spinta)), P = c > 0.5 ? ['faccia', 'rotola', 'mulinello'] : c < -0.5 ? ['schiena', 'trottola', 'mulinello'] : ['mulinello', 'rotola', 'trottola', 'schiena']
+    const L = P.filter((k) => !ultime.includes(k) && (v > 2 || k !== 'trottola')), k = uno(L.length ? L : P); ultime = [ultime.at(-1), k]; return CADUTE[k]
+  }
+
   /** Cade a un paio di metri da te, così poi non ti resta addosso. */
   butta(n, lato, x, z) {
     n.azione = null
@@ -448,7 +465,7 @@ export class AltriSciatori {
     if (n.stato === 'arriva' || n.stato === 'frena') { this.libera(n); n.stato = 'scia' }
     this.vestiForma(n, 'scia')
     Object.assign(n, { yawGiu: yaw, fx: fermo ? dx / l * v : Math.sin(yaw) * v, fz: fermo ? dz / l * v : Math.cos(yaw) * v })
-    n.x = x + dx / l * 2.4; n.z = z + dz / l * 2.4; n.giu = 0.001; n.lato = lato; n.protesta = 0; n.corpo.scale.x = lato // la caduta, specchiata
+    n.x = x + dx / l * 2.4; n.z = z + dz / l * 2.4; n.giu = 0.001; n.lato = lato; n.cade = this.comeCade(n, Math.atan2(n.x - x, n.z - z), Math.hypot(n.fx, n.fz)); n.protesta = 0; n.corpo.scale.x = lato // la caduta, specchiata
   }
   togli() { this.corpi.togli(); for (const n of this.lista) { this.scena.remove(n.g); n.maglie[0].material.dispose() } this.lista = []; this.pronti = false; this.F = null; this.chiusa = true }
 }

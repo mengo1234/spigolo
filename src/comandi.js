@@ -188,8 +188,10 @@ export class Comandi {
   leggi(d, dt) {
     const su = this.giu.has('salto'), salita = !d
     if (d?.scena) { this.carica = 0; for (const [k, giu] of [[this.premuti, true], [this.lasciati, false]]) if (k.has('salto')) vivo.manda('comando', { che: 'si', giu, dx: 0, dy: 0, da: 'leva' }) } else if (!salita) { // al banco e nel finale non si salta: si dice di sì
-      if (su && !d.aria && !d.caduta) this.carica = Math.min(1, (this.carica || 0) + dt * 2.1) // si schiaccia finché tieni, si salta quando molli
-      if ((this.lasciati.has('salto') || (this.premuti.has('salto') && !su)) && !d.aria && !d.caduta) { d.salta(this.carica); this.carica = 0 } else if (!su) this.carica = 0
+      const rema = this.piano(d); if (rema !== this.remava && !this.carica) { this.remava = rema; this.bottoni.salto?.querySelector('use')?.setAttribute('href', rema ? '#i-racchette' : '#i-salto'); if (this.bottoni.salto) this.bottoni.salto.ariaLabel = rema ? 'Spingi coi bastoncini' : 'Salta' }
+      if (this.remava && !this.carica) { if (this.premuti.has('salto') || su) d.racchette?.batti() } // piano e in piano lo stesso tasto racchetta: un colpo a ogni tocco, o di fila se lo tieni
+      else if (su && !d.aria && !d.caduta) { this.preme = this.carica ? this.preme + dt : dt; this.carica = Math.min(1, (this.carica || 0) + dt * 2.1) } // si schiaccia finché tieni, si salta quando molli
+      if (!this.remava && (this.lasciati.has('salto') || (this.premuti.has('salto') && !su)) && (this.carica || this.premuti.has('salto')) && !d.aria && !d.caduta) { d.salta(this.carica, this.carica ? this.preme : 0); this.carica = 0 } else if (!su) this.carica = 0
       d.carica = this.carica; this.vibra(d)
       const l = Math.abs(d.spigolo) > 16 && d.v > 4 && !d.aria && !d.caduta ? Math.sign(d.spigolo) : 0 // le curve contano anche con le levette
       if (l) { if (this.lato && l !== this.lato && this.latoT > 0.45) { this.che('curva', this.sporco / this.latoT < 0.35); this.latoT = this.sporco = 0 } else if (l !== this.lato) this.latoT = this.sporco = 0; this.lato = l; this.latoT = (this.latoT ?? 0) + dt; this.sporco = (this.sporco ?? 0) + dt * (d.sbando ?? 0) }
@@ -197,12 +199,21 @@ export class Comandi {
     const L = this.sinistraPresa && d?.aria ? { x: 0, y: 0 } : this.L
     const m = this.scioltezza.passo(misura(this.scioltezza.leva(L, d, dt), d, { t: performance.now(), carica: this.carica, trick: this.T, usa: this.premuti.has('usa') }), L, d, dt); m.guarda = this.guardato; this.camera.passo(dt, d ? d.v : 2, this.mira); return m
   }
+  /** Sci ai piedi, quasi fermi o piano sul piatto: il tasto del salto diventa la racchettata. */
+  piano(d) {
+    if (d.attrezzo === 'tavola' || d.aria || d.caduta || d.v > 5.6 || this.passi?.()) return false
+    if (d.v < 1.6) return true; const M = d.mondo; if (!M?.altezza || d.x === undefined || d.z === undefined) return false
+    const a = Math.sin(d.rotta) * 4, b = -Math.cos(d.rotta) * 4; return (M.altezza(d.x, d.z) - M.altezza(d.x + a, d.z + b)) / 4 < (this.remava ? 0.11 : 0.085)
+  }
   /** Il colpo dell'atterraggio, della caduta e della lamina che gratta, nelle mani. */
   vibra(d) {
     const p = this.pad()?.vibrationActuator, colpo = (f, l, ms) => { if (this.tipo === 'tocco') navigator.vibrate?.(ms * 0.35 * f | 0); else if (this.tipo !== 'tasti') p?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: f, weakMagnitude: l }).catch?.(() => {}) }
-    if (d.caduta && !this.eraGiu) colpo(1, 0.8, 380); else if (!d.aria && this.vola > 0.3) colpo(Math.min(1, 0.25 + this.vola * 0.5), 0.3, 160)
+    const T = d.tonfo, ora = performance.now()
+    if (d.caduta && !this.eraGiu) { const k = Math.min(1, 0.35 + (d.caduta.v0 ?? 8) / 16); colpo(k, 0.8 * k, 200 + 260 * k) } else if (T && T !== this.tonfo) { const k = Math.min(1, T.vn / 9), m = T.soffice; colpo((0.35 + 0.65 * k) * (1 - 0.65 * m), 0.25 + 0.4 * m * k, 110 + 60 * k + 420 * m * Math.min(1, T.fondo)) } // in pista secco e corto, nella farina sordo e lungo
+    else if (d.rombo > 0.08 && ora > (this.trema ?? 0)) { this.trema = ora + 170; colpo(Math.min(1, d.rombo) ** 1.5, 0.35 * d.rombo, 190) } // la valanga alle spalle: cresce
+    else if (!d.aria && !T && this.vola > 0.3) colpo(Math.min(1, 0.25 + this.vola * 0.5), 0.3, 160)
     else if (!d.aria && !d.caduta && d.v > 4 && (d.sbando ?? 0) > 0.35 && performance.now() > (this.grattaDopo ?? 0) && this.tipo !== 'tocco') { this.grattaDopo = performance.now() + 110; colpo(0.05 + 0.12 * d.sbando, 0.15 + 0.35 * d.sbando, 120) }
-    this.eraGiu = !!d.caduta; this.vola = d.aria || 0
+    this.tonfo = T; this.eraGiu = !!d.caduta; this.vola = d.aria || 0
   }
 
   // ── i menu con le levette e coi tasti: si va al bottone più vicino da quella parte

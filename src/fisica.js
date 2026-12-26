@@ -2,6 +2,7 @@
 import { equilibrio, aTerra, cadi } from './caduta.js'
 import { limita } from './corpo.js'
 import { tocca } from './atterraggio.js'
+import { slancio } from './salto.js'
 import { Racchette } from './racchette.js'
 import { attrito, frenando, leggiFreno, strisciata } from './frenata.js'
 const g = 9.81, RAD = Math.PI / 180
@@ -30,7 +31,9 @@ export class Discesa {
   }
 
   /** Il tuo salto vero: ti stacca dalla neve (di più se sei sulla rampa). */
-  salta(carica = 0) { if (!this.aria) this.spinta = (3.3 + 1.3 * carica) * (this.carattere?.molla ?? 1) } // carica 0..1: quanto ti eri caricato prima
+  salta(carica = 0, tenuto = null) { // carica 0..1: quanto ti eri caricato prima. Col tasto si dice anche da quanto tieni giù: allora contano velocità, neve e lamina (src/salto.js)
+    if (this.aria) return; const s = tenuto === null ? { su: 3.3 + 1.3 * carica, tiene: 1 } : slancio(this, carica, tenuto); this.spinta = s.su * (this.carattere?.molla ?? 1); this.tiene = s.tiene
+  }
 
   /** Dove passa la linea del maestro alla distanza s (x laterale, rispetto al centro pista). */
   linea(s) {
@@ -97,7 +100,7 @@ export class Discesa {
     const suolo = this.terreno(this.x, this.s), scende = this.sotto === undefined ? 0 : limita((suolo - this.sotto) / dt, -20, 12); this.sotto = suolo // quanto in fretta la neve ti scappa da sotto
     if (this.y === null) { this.y = suolo; this.vy = 0; this.sotto = undefined; return }
     const libero = this.y + this.vy * dt - g * dt * dt / 2
-    if (this.spinta && !this.aria) { this.vy = Math.max(0, this.vy) + this.spinta; this.spinta = 0; this.y += this.vy * dt; this.aria = dt; this.alto = 0; this.eventi.push({ tipo: 'stacco' }); return }
+    if (this.spinta && !this.aria) { this.vy = Math.max(this.vy * (1 - (this.tiene ?? 1)), this.vy) + this.spinta; this.spinta = 0; this.y += this.vy * dt; this.aria = dt; this.alto = 0; this.eventi.push({ tipo: 'stacco' }); return }
     this.spinta = 0
     if (this.aria || libero > suolo + 0.09 + (this.tonfo ? this.affondo ?? 0 : 0)) { // con le gambe nella neve non si saltella
       if (!this.aria) this.eventi.push({ tipo: 'stacco' })

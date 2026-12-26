@@ -1,6 +1,7 @@
 // Regia 3D: mondo, sciatori, camera, qualità adattiva.
 import { Guardia } from './guardia.js'
 import { corica, posaCaduta } from './caduta.js'
+import { cameraA } from './atterraggio.js'
 import { giraTrick, posaTrick } from './trick.js'
 import * as THREE from 'three'
 import { LUCE, senzaPiede } from './luce.js'
@@ -140,7 +141,7 @@ export class Scena {
   vesti(mondo) {
     if (this.scenaAp === mondo.scena) return
     this.ap = mondo; this.scenaAp = mondo.scena; const sole = this.soleAp = mondo.volta.material.uniforms?.uSole?.value ?? V(-0.56, 0.47, 0.68).normalize()
-    this.fxAp = new Effetti(mondo.scena, mondo, sole); mondo.spruzzi = this.fxAp.sp; mondo.scie = new Scie(mondo.scena, mondo, sole); // la scia degli altri: src/scie.js
+    this.fxAp = new Effetti(mondo.scena, mondo, sole); this.fxAp.corpo = this.tu; mondo.spruzzi = this.fxAp.sp; mondo.scie = new Scie(mondo.scena, mondo, sole); // la scia degli altri: src/scie.js
     this.trAp = this.fxAp.tr // main.js alza la matita da qui
     this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo, LIVELLI.ultra.fiocchi)
   }
@@ -269,11 +270,11 @@ export class Scena {
     if (Math.abs(fov - this.c.fov) > 0.05) { this.c.fov += (fov - this.c.fov) * (1 - Math.exp(-dt * (this.d?.zoom ? 7 : 3))); this.c.updateProjectionMatrix() }
   }
   /** All'atterraggio la camera cede sulle ginocchia insieme a te. */
-  colpo(forza) { if (forza) this.giuV -= 1.9 * forza }
-  molleggia(dt) { this.giuV += (-140 * this.giu - 15 * this.giuV) * dt; return (this.giu += this.giuV * dt) }
+  colpo(forza) { if (forza) this.giuV -= 1.9 * forza * (1 - 0.8 * (this.d?.tonfo?.soffice ?? 0)) }
+  molleggia(dt) { this.giuV += (-140 * this.giu - 15 * this.giuV) * dt; this.giu += this.giuV * dt; const T = this.d?.tonfo; this.trema = 0; if (!T) return this.giu; const [y, t] = cameraA(T, T.t); this.trema = t; return this.giu - y } // src/atterraggio.js
   /** Il fondo che passa sotto gli sci arriva alla camera: poco sul battuto, di più se raschi o sei nella fresca. */
   scuoti(d, giu) {
-    const q = d.aria || d.caduta ? 0 : liscio(8, 24, d.v) * (0.011 + 0.022 * (d.sbando ?? 0) + 0.02 * Math.abs(d.derapata ?? 0) + 0.012 * (d.fresca ?? 0)), t = this.t, p = this.c.position
+    const q = d.aria || d.caduta ? 0 : liscio(8, 24, d.v) * (0.011 + 0.022 * (d.sbando ?? 0) + 0.02 * Math.abs(d.derapata ?? 0) + 0.012 * (d.fresca ?? 0)) + (this.trema ?? 0), t = this.t, p = this.c.position
     p.y += giu + q * (0.6 * Math.sin(t * 71) + 0.4 * Math.sin(t * 43 + 1.7)); p.x += q * 0.6 * Math.sin(t * 57 + 0.6); p.z += q * 0.6 * Math.sin(t * 49 + 2.2)
   }
 
@@ -283,7 +284,7 @@ export class Scena {
       const forza = Math.max(p.spinge ?? 0, p.punta?.[i] ?? 0), q = this.tu.punti.punte?.[i]
       if (forza < 0.3 || !q || q.y > 0.09 || this.d.aria) continue
       const w = this.tu.gruppo.localToWorld(q.clone())
-      for (let n = 0; n < 45 * dt * forza + Math.random() - 0.5; n++) polvere.lancia(w.x, w.y + 0.08, w.z, (Math.random() - 0.5) * 1.3, 0.5 + Math.random() * 1.1, (Math.random() - 0.5) * 1.3, 0.028, GRANELLO, w.y - 0.05)
+      for (let n = 0; n < (this.d.v < 8 ? 70 : 45) * dt * forza + Math.random() - 0.5; n++) polvere.lancia(w.x, w.y + 0.05, w.z, (Math.random() - 0.5) * 1.3, 0.4 + Math.random() * 1.1, (Math.random() - 0.5) * 1.3, 0.014 + 0.018 * Math.random(), GRANELLO, w.y - 0.05)
     }
   }
 

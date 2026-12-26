@@ -24,6 +24,7 @@ export class Scie {
     const v = o.v ?? passo / Math.max(dt, 1e-3); if (v < 0.25 || passo < 1e-4) return
     const dir = { x: Math.sin(yaw), z: Math.cos(yaw) }, corsa = { x: dx / passo, z: dz / passo }, storto = Math.abs(dir.x * corsa.z - dir.z * corsa.x), t = o.taglia ?? 1, frena = Math.max(o.frena ?? 0, storto > 0.35 ? storto : 0), c = o.curva ?? 0
     O.spigolo = c; O.largo = Math.min(1, 0.55 * (o.plow ?? 0) + 0.2 * frena); O.fresca = this.fresca(chi, p, x, z, dt); O.mezza = o.tavola || frena > 0.4 ? (o.tavola ? 0.12 : 0.1) + 0.7 * frena * t : undefined
+    if (O.mezza) { p.m = p.m ? p.m + (O.mezza - p.m) * (1 - Math.exp(-dt * 7)) : 0.16; O.mezza = p.m * Math.min(1, 0.25 + v / 2.5) } else p.m = 0 // si allarga scivolando e si stringe fermandosi, mai uno scalino
     O.forza = 0.8 / (1 + 0.8 * this.passati(chi, x, z)) // chi segue nella stessa traccia la pesta, non la scava di nuovo
     const g = (0.11 + 0.16 * (o.plow ?? 0)) * t
     this.tr.aggiungi(O.mezza ? [{ x, z }] : [{ x: x - dir.z * g, z: z + dir.x * g }, { x: x + dir.z * g, z: z - dir.x * g }], corsa, O, p)
