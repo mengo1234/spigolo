@@ -3,6 +3,8 @@
 // Origine sotto il piede, la punta guarda −z. Quello da sci ha la suola a quota SUOLA_SCI (l'altezza dell'attacco), quello da tavola a zero.
 import * as THREE from 'three'
 import { COSA, Officina, normali } from './attrezzi-forme.js'
+import { rotella } from './ghiere-scarponi.js'
+import { impronta, ombraLaccio } from './ombre-scarponi.js'
 import { fibbia, occhiello } from './fibbie-scarponi.js'
 import { scafo, snodi, tomaia, collare, linguetta, luceScarpa, stringicavo } from './sagome-scarponi.js'
 
@@ -49,6 +51,8 @@ const APRE = [-1.75, 0.5]
 function gancio(o, S, t, a0, a1, { leva = 0xc3c8ce, base = 0x16181c, scala = 1, dente = 2, acceso = 0xf2601d, apre = APRE[0], rialzo = 0 } = {}) {
   const passo = (a1 - a0), su = Math.sign(passo), W = 0.021 * scala, arco = Math.abs(S(t, a1).distanceTo(S(t, a0)))
   const Qp = (a,h=0) => S.qui(t,a,h+rialzo)
+  // Restano in ombra i punti sotto i fissaggi anche aprendo la leva.
+  if(o.livello<2)for(const a of [a0,a1])impronta(o,Qp(a).p,.025*scala,.72)
   // cremagliera a quattro denti
   for (let k = 0; k < (o.livello === 2 ? 2 : 4); k++) o.sopra(Qp(a0 - su * 0.085 * scala * (k - 1)), () => { o.scatola(0.0046, 0.0052, W, COSA.metallo, 0xb9bec5, 0, 0.0022, 0, 0, 0, 0.35 * su, 0.0011) })
   o.sopra(Qp(a0), () => o.scatola(0.024 * scala, 0.0022, W * 1.08, COSA.metallo, 0x9ea4ab, 0, 0.0006, 0, 0, 0, 0, 0.0008))
@@ -78,20 +82,41 @@ function lacci(o, S, righe, larga, colore, passante = 0x9aa0a7, r = 0.0021) {
   for (let i = 0; i < righe.length; i++) for (const s of [-1, 1]) {
     const t = righe[i], a = Math.PI / 2 + s * larga(i), { p, n } = S.qui(t, a, .0035)
     occhiello(o,S,t,a,passante,r)
-    if (i < righe.length - 1) { const t2 = righe[i + 1], pts = [p.addScaledVector(n, 0.001).toArray()]; for (let k = 1; k < 6; k++) { const u = k / 6, b = Math.PI / 2 + s * larga(i) * (1 - u) - s * larga(i + 1) * u; pts.push(S(t + (t2 - t) * u, b, 0.0068 + (0.0045 - (s > 0 ? 0 : 2.12*r)) * Math.sin(Math.PI * u)).toArray()) } const z = S.qui(t2, Math.PI / 2 - s * larga(i + 1), 0.0045); pts.push(z.p.toArray()); o.filo(pts, r, COSA.laccio, colore, { lati: 6, passi: 14 }) }
+    if(i < righe.length-1) {
+      const t2=righe[i+1],a2=Math.PI/2-s*larga(i+1)
+      const inFondo=o.livello===2
+      const pts=inFondo ? [p.addScaledVector(n,.001).toArray()] : [S(t,a,.0025).toArray(),S(t,a,.0064).toArray()]
+      for(let k=1;k<6;k++) {
+        const u=k/6
+        const h=.0068+(.0045-(s>0?0:2.12*r))*Math.sin(Math.PI*u)
+        pts.push(S(t+(t2-t)*u,a+(a2-a)*u,h).toArray())
+      }
+      if(inFondo)pts.push(S(t2,a2,.0045).toArray())
+      else pts.push(S(t2,a2,.0064).toArray(),S(t2,a2,.0025).toArray())
+      const da=o.P.length
+      o.filo(pts,r,COSA.laccio,colore,{lati:6,passi:14})
+      if(!inFondo)ombraLaccio(o,da,s<0)
+    }
   }
 }
 /** La ghetta: il tessuto elastico che dal pantalone chiude sullo scarpone, senza lasciare passare neve né luce. Va con la gamba, come l'orlo. */
 function ghetta(o, S, asse, colore = 0x1b1f25) {
   const P = [], N = [], I = [], U = [], Q = [], lati = [40,30,14][o.livello], giri = [[0.003, 1.2], [0.006, 2.6], [0.016, 2.8], [0.019, 1.8]]
   // sotto abbraccia il gambale (elastico col bordo), sopra si allarga dentro l'orlo del pantalone, più in alto dell'orlo
-  const larghi = [[0.026, 0.074, 0.083, 0.082], [0.040, 0.082, 0.096, 0.086], [0.058, 0.0835, 0.0975, 0.0855], [0.085, 0.078, 0.094, 0.082]], n = giri.length + larghi.length + 1
+  const larghi = [[0.026, 0.072, 0.075, 0.077], [0.040, 0.073, 0.074, 0.077], [0.058, 0.068, 0.071, 0.071], [0.085, 0.061, 0.066, 0.062]], n = giri.length + larghi.length + 1
   const { O, R } = asse, raggio = (h, a) => { let lo = 0.03, hi = 0.12; const d = V(Math.cos(a), 0, -Math.sin(a)); for (let k = 0; k < 9; k++) { const m = (lo + hi) / 2, p = d.clone().multiplyScalar(m).setY(h).applyQuaternion(R).add(O); if (S.dentro(p)) lo = m; else hi = m } return (lo + hi) / 2 }; 
   for (let i = 0; i < n; i++) for (let j = 0; j <= lati; j++) {
     const a = j / lati * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); let h, r
-    if (i === 0) { h = 0.002; r = raggio(h, a) - 0.003 } else if (i <= giri.length) { h = giri[i - 1][0]; r = raggio(h, a) + giri[i - 1][1] * 0.001 } else { const [y, x, d, b] = larghi[i - 1 - giri.length]; h = y; r = 1 / Math.sqrt((c / x) ** 2 + (s / (s > 0 ? d : b)) ** 2) + 0.0012 * Math.sin(a * 11 + i * 1.7); r = Math.max(r, raggio(h, a) + 0.0035) }
-    // L'elastico stringe sul gambale a pieghe corte. Le due sezioni
-    // condivise con il pantalone, compresa quella a 40 mm, restano fisse.
+    if (i === 0) { h = 0.002; r = raggio(h, a) - 0.003 } else if (i <= giri.length) { h = giri[i - 1][0]; r = raggio(h, a) + giri[i - 1][1] * 0.001 } else { const [y, x, d, b] = larghi[i - 1 - giri.length]; h = y; r = 1 / Math.sqrt((c / x) ** 2 + (s / (s > 0 ? d : b)) ** 2) + 0.0012 * Math.sin(a * 11 + i * 1.7); r = Math.max(r, raggio(h, a) + 0.0035 - 0.013 * dolce(.026, .085, h)) }
+    // La linguetta interna del rigido scende sotto la cerniera del
+    // gambale. Mantiene chiuso il lembo davanti quando il piede ruota.
+    if(i===0 && O===SNODO_SCI) {
+      const t=dolce(.58,.93,s)
+      h-=.031*t
+      r-=.008*t
+    }
+    // Il risvolto si richiude dentro il pantalone salendo. Le pieghe
+    // elastiche sono concentrate sulla parte visibile, vicino al bordo.
     if(o.livello<2 && i>0 && i<6) {
       r += .00082*Math.sin(i*.32+11*a)+.00043*Math.sin(7*a-i*.8)
       h += .00062*Math.sin(5*a+.22*i)
@@ -244,11 +269,19 @@ export function geometriaTavola(id, lato, livello = 0) {
     const cavo = (righe, c) => lacci(o, S, righe, (i) => 0.42, c, D.scuro, 0.0009), due = D.rotella.length > 1
     if (!D.lacci) cavo([3.8, 4.5, 5.2, 5.9, 6.6], 0xb9c0c7); cavo([7.7, 8.7, 9.6, 10.5, 11.2], 0xb9c0c7)
     const rot = (t, a, c, r = 0.0142) => o.sopra(S.qui(t, a, 0.0022), () => { // la rotella: base, corona zigrinata, tappo
-      o.metti(new THREE.CylinderGeometry(r * 1.16, r * 1.3, 0.004, 22), C.plastica, D.scuro, 0, 0.0015, 0); o.metti(new THREE.CylinderGeometry(r * 0.94, r, 0.0085, livello ? 14 : 28), C.gomma, D.scuro, 0, 0.0072, 0); if (livello < 1) for (let k = 0; k < 14; k++) o.scatola(0.0018, 0.0075, 0.0026, C.gomma, D.scuro, Math.cos(k / 14 * 6.283) * r, 0.0072, Math.sin(k / 14 * 6.283) * r, 0, -k / 14 * 6.283, 0, 0.0006); o.metti(new THREE.CylinderGeometry(r * 0.72, r * 0.8, 0.0022, 20), C.vernice, c, 0, 0.0122, 0) })
-    rot(8.2, 0.42, D.rotella[0]); stringicavo(o,S,8.2,.42,.0142)
+      o.metti(new THREE.CylinderGeometry(r * 1.16, r * 1.3, 0.004, 22), C.plastica, D.scuro, 0, 0.0015, 0)
+      if(livello<2) {
+        impronta(o,S(t,a,.003),r*1.95,.93)
+        rotella(o,r,c,D.scuro)
+      } else {
+        o.metti(new THREE.CylinderGeometry(r * .94,r,.0085,14), C.gomma,D.scuro,0,.0072,0)
+        o.metti(new THREE.CylinderGeometry(r * .72,r*.8,.0022,20), C.vernice,c,0,.0122,0)
+      }
+    })
+    rot(8.2, 0.42, D.rotella[0]); stringicavo(o,S,8.2,.42)
     if (due) {
       rot(4.6, 0.62, D.rotella[1], 0.0125)
-      stringicavo(o,S,4.6,.62,.0125)
+      stringicavo(o,S,4.6,.62)
     }
   }
   // la scritta di fianco, sul tallone, ricamata
