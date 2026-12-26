@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url"
 // PORTA=5420 CHROME=… node prove/rifugi-studio.mjs cartella [est-stretta corte rinneralm …]
 import puppeteer from "puppeteer-core"
 import {mkdirSync,writeFileSync} from "node:fs"
@@ -56,6 +57,9 @@ const scene={
  'kalcher': ['Kalcheralm',[10.6,2.8,10.6],[4,2.65,3.2],45],
  'portico': ['Kalcheralm',[-18,1.64,-3],[-10,1.75,-6.2],46]
 }
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await riprendi(scene)
+
+export async function riprendi(scene) {
 const [out='prove/uscite/studio-rifugi',...v]=process.argv.slice(2)
 mkdirSync(out,{recursive:true})
 const b=await pptr.launch({executablePath:process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,protocolTimeout:300000,args:['--no-sandbox','--use-angle='+(process.env.ANGOLO||'swiftshader'),'--enable-unsafe-swiftshader','--ignore-gpu-blocklist']})
@@ -83,13 +87,14 @@ try{
     Object.assign(l.shadow.camera,{left:-24,right:24,top:24,bottom:-24,far:65});l.shadow.camera.updateProjectionMatrix();l.shadow.normalBias=.018
     s.add(suolo,new T.HemisphereLight(0xebf3ff,0xdbe6ff,1.56),l);s.background=new T.Color(0x9ebcdf)
     const case_=new Map()
-    window.vedi=async([nome,da,a,f])=>{
+    window.vedi=async([nome,da,a,f,quota=.095,inizio=-62.5])=>{
+      suolo.position.set(0,quota,inizio+62.5)
       for(const q of case_.values())q.visible=false
       if(!case_.has(nome)){
         const q=creaRifugio(nome);case_.set(nome,q);s.add(q)
-        await finito();q.userData.quota=()=>.095
+        await finito()
       }
-      const q=case_.get(nome);q.visible=true
+      const q=case_.get(nome);q.visible=true;q.userData.quota=(x,z)=>z < inizio ? .095 : quota
       const livelli=()=>q.userData.distanza(Math.hypot(...da),da[0],da[2])
       livelli();await finito();livelli()
       k.fov=f;k.position.set(...da);k.lookAt(...a);k.updateProjectionMatrix();r.render(s,k)
@@ -105,3 +110,4 @@ try{
     console.log(n)
   }
 } finally {await b.close()}
+}

@@ -149,7 +149,7 @@
   "stazione valle/Blosegg": {"prima":8,"foglio":"codex-impianto-6.jpg","nota":"Seggiola e nastro sono proporzionati. Da lontano i rami nascondono la struttura, verificare dall’altro lato."},
   "stazione monte/Blosegg": {"prima":8,"foglio":"codex-impianto-6.jpg","nota":"Ruota e garitta ben separate. Mancano dettagli nei montanti della recinzione."},
   "zaino/cresta": {"prima":8,"dopo":9,"foglio":"codex-zaino-cresta.jpg","nota":"Elastico della rete e affaccio della fibbia davanti visibili anche in curva. Da verificare la massima compressione."},
-  "atleta/tuta": {"prima":6,"dopo":8,"foglio":"codex-tute.jpg","nota":"Cuciture, denti della zip e motivo sulla schiena. Eliminate le zone nere sulla GPU software. Verificare ancora i gomiti in chiusura."},
+  "atleta/tuta": {"prima":6,"dopo":8,"foglio":"codex-tute-opache.jpg","nota":"Tessuto più opaco, zip, cuciture e fibbie distinte. Da valutare il raccordo con i gambetti."},
   "zaino/vetta": {"prima":8,"dopo":9,"foglio":"codex-zaini.jpg","nota":"Sotto la patta si leggono le chiusure, il tubo dell’acqua termina sullo spallaccio."},
   "zaino/lampo": {"prima":8,"dopo":8,"foglio":"codex-zaini.jpg","nota":"La zip segue la tasca ondulata. La zona bianca frontale resta molto uniforme."},
   "zaino/rullo": {"prima":8,"dopo":8,"foglio":"codex-zaini.jpg","nota":"Le fettucce seguono le tasche. Da riprovare l’avvolgimento a sacco vuoto."},
@@ -206,7 +206,10 @@
   "gente/berretto": {"prima":7,"dopo":8,"foglio":"codex-forme-lana.jpg","nota":"Risvolti sagomati e maglia visibile intorno alle etichette. Rimane il pompon troppo regolare."},
   "gente/cappuccio": {"prima":6,"dopo":8,"foglio":"codex-forme-lana.jpg","nota":"Il bordo segue la fronte e il mento. La stoffa sul retro è ancora uniforme."},
   "consolle-festa/consolle": {"prima":4,"dopo":8,"foglio":"codex-palco-festa.jpg","nota":"Piano di metallo, giunti, sei assi e maniglie. Mancano ancora i cavi e il passaggio per le prese."},
-  "consolle-festa/bancoMixer": {"prima":3,"dopo":8,"foglio":"codex-palco-festa.jpg","nota":"Quattro canali e due banchi sotto le mani. Display e indicatori ancora statici."},
-  "consolle-festa/piatto": {"prima":4,"dopo":8,"foglio":"codex-palco-festa.jpg","nota":"Disco a solchi, puntina e contrappeso. Il disco resta fermo."},
-  "consolle-festa/diffusore": {"prima":4,"dopo":8,"foglio":"codex-palco-festa.jpg","nota":"Membrane profilate, griglia, maniglie, prese posteriori e piedini. Resta da controllare la risposta in controluce."}
+  "consolle-festa/bancoMixer": {"prima":3,"dopo":8,"foglio":"codex-palco-festa.jpg","nota":"Quattro canali sotto le mani. Il livello delle spie segue il battito."},
+  "consolle-festa/piatto": {"prima":4,"dopo":8,"foglio":"codex-palco-festa.jpg","nota":"Giradischi con solchi e contrappeso. Il disco ruota quando il DJ mette la musica."},
+  "consolle-festa/diffusore": {"prima":4,"dopo":8,"foglio":"codex-palco-festa.jpg","nota":"Membrane profilate, griglia, maniglie, prese posteriori e piedini. Resta da controllare la risposta in controluce."},
+  "barba/barbalunga": {"prima":6,"dopo":8,"foglio":"codex-barbe-luce.jpg","nota":"La barba segue la guancia senza la riga scura fra radici e ciocche. Verificare su neve al tramonto."},
+  "barba/barbapiena": {"prima":6,"dopo":8,"foglio":"codex-barbe-luce.jpg","nota":"Riflessi più morbidi sui ciuffi in controluce, con meno scintillio a distanza."},
+  "tuta/soccorso": {"prima":6,"dopo":8,"foglio":"codex-tute-opache.jpg","nota":"Sparito il riflesso bianco su pantaloni e spalle. Da valutare al crepuscolo."}
 }
