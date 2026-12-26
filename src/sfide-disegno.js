@@ -2,7 +2,7 @@
 // Una maglia sola per la riga, una per le palle; niente si crea mentre si scia.
 import * as THREE from 'three'
 import { dice, fumetto } from './gente-pista.js'
-import { grumo } from './oggetti.js'
+import { materiaNeve, pallaPigiata } from './palle-neve.js'
 
 const N = 440, LARGA = 0.17, C1 = new THREE.Color(), SI = new THREE.Color('#1fbf6a'), NO = new THREE.Color('#6d7a8c')
 export class DisegnoSfide {
@@ -17,7 +17,7 @@ export class DisegnoSfide {
       fragmentShader: `varying vec4 C; varying vec3 P; varying float D; uniform float k;
         float c(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); } float r(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(c(i),c(i+vec2(1,0)),f.x),mix(c(i+vec2(0,1)),c(i+vec2(1,1)),f.x),f.y); }
         void main(){ float n=r(P.yz*9.)*.6+r(P.yz*31.)*.4, e=1.-abs(P.x*2.-1.), a=smoothstep(.0,.42,e-.34*n*smoothstep(30.,8.,D)+.12)*(.78+.22*n)*C.a*k*(1.-smoothstep(120.,220.,D)); gl_FragColor=vec4(mix(vec3(1.),C.rgb,a),1.); }` }); this.nastro = new THREE.Mesh(g, this.mat); this.nastro.frustumCulled = false; this.nastro.renderOrder = 2; this.nastro.visible = false
-    this.palle = new THREE.InstancedMesh(grumo(0.14, 0.12, 5, 12), cubi?.neve ?? new THREE.MeshStandardMaterial({ color: 0xf6faff }), 4); this.palle.frustumCulled = false; this.palle.castShadow = true; this.palle.count = 0; this.palle.visible = false; this.o = new THREE.Object3D(); this.n = 0; scena.add(this.nastro, this.palle)
+    this.palle = new THREE.InstancedMesh(pallaPigiata(0.6).scale(0.11, 0.11, 0.11), materiaNeve(), 4); this.palle.frustumCulled = false; this.palle.castShadow = true; this.palle.count = 0; this.palle.visible = false; this.o = new THREE.Object3D(); this.n = 0; scena.add(this.nastro, this.palle)
   }
   /** Il corpo a cui si attacca la neve; se non è ancora disegnato, un segnaposto nello stesso punto. */
   corpo(C) { const g = this.compagnia()?.attori.get(C.chi.id)?.s.gruppo; if (g?.visible) return g; const f = this.finto ??= new THREE.Group(); if (!f.parent) this.scena.add(f); f.position.set(C.x, this.altezza(C.x, C.z), C.z); f.rotation.y = -C.rotta; f.updateMatrixWorld(); return f }

@@ -9,7 +9,7 @@ window.prepara = () => {
 }
 const pend = (x, z) => { const m = M(), gx = (m.altezza(x + 2, z) - m.altezza(x - 2, z)) / 4, gz = (m.altezza(x, z + 2) - m.altezza(x, z - 2)) / 4; return [Math.hypot(gx, gz), Math.atan2(-gx, gz)] }
 /** Un posto adatto: in pista o fuori, con questa pendenza e la via libera; sempre lo stesso. bosco: quanto si vuole vicino agli alberi. */
-const trovati = new Map()
+const trovati = new Map(), scartati = [] // scartati: posti dove poi non si atterra sulla neve giusta
 function posto(tipo, [g0, g1], lungo = 70, bosco = 0) {
   const chiave = [tipo, g0, g1, lungo, bosco].join(); if (trovati.has(chiave)) return trovati.get(chiave)
   const m = M(), p = {}; let meglio = null, voto = -1e9
@@ -21,6 +21,7 @@ function posto(tipo, [g0, g1], lungo = 70, bosco = 0) {
       const h = m.altezza(x, z), qui = m.bosco(x, z, h, mar), e = 6; if (tipo !== 'pista') { if (qui > 0.2 || m.paesaggio.riva(x, z) < 30) ok = false; alb = Math.max(alb, m.bosco(x + Math.cos(r) * e, z + Math.sin(r) * e, h, mar), m.bosco(x - Math.cos(r) * e, z - Math.sin(r) * e, h, mar)) }
       q -= Math.abs(g - (g0 + g1) / 2); x += Math.sin(rot0) * 5; z -= Math.cos(rot0) * 5
     }
+    if (ok && scartati.some((a) => Math.hypot(a[0] - x0, a[1] - z0) < 60)) ok = false
     if (ok && (q += bosco ? alb * bosco : -alb) > voto) { voto = q; meglio = [x0, z0, rot0] }
   }
   trovati.set(chiave, meglio); return meglio
@@ -34,7 +35,8 @@ function via([x, z, r], v, attrezzo = 'sci') {
 }
 /** Il salto: si parte, si stacca con questa spinta, e dal tocco si fotografa ai tempi dati (secondi; negativi = prima). */
 function* salto(tipo, { pend: g = [0.2, 0.42], v = 12, spinta = 5, tempi = [-0.12, 0.05, 0.13, 0.25, 0.45, 0.8, 1.4, 2.4], attrezzo, m = {}, bosco = 0, dietro = true }) {
-  const P = posto(tipo, g, 70, bosco); if (!P) throw new Error('nessun posto per ' + tipo); via(P, v, attrezzo); comando = m; passi(50); const d = D(); d.spinta = spinta; passi(3)
+  let P; const d = D(); const lancia = () => { P = posto(tipo, g, 70, bosco); if (!P) throw new Error('nessun posto per ' + tipo); via(P, v, attrezzo); comando = m; passi(50); d.spinta = spinta; passi(3) }
+  lancia(); if (tipo === 'fuori') for (let k = 0; k < 4; k++) { let i = 0; while (d.aria && i++ < 300) passi(1); if (d.tonfo?.soffice > 0.6) { lancia(); break } scartati.push(P); trovati.clear(); lancia() }
   let volo = 0; const manca = () => { const h = d.y - d.terreno(d.x, d.s); return d.aria ? (d.vy + Math.sqrt(Math.max(0, d.vy * d.vy + 19.6 * h))) / 9.81 : 0 }
   for (const t of tempi) if (t < 0) { let i = 0; while (d.aria && (d.aria < 0.3 || tocca(d) > -t) && i++ < 200) passi(1); yield scatto(`aria ${(+d.aria).toFixed(2)} s`) }
   while (d.aria && volo++ < 300) passi(1)

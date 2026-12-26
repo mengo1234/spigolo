@@ -2,9 +2,9 @@
 // buco nella neve e colorante spruzzato attorno. Tutte le porte sono una maglia sola per livello (vedi src/scorta.js).
 import { TINTA, graffi, tipografia } from './sostanze.js'
 import { scorta } from './scorta.js'
+import { colpetto, oscilla, palo, PALI, spingi } from './palo.js'
 import { logoIn } from './stampe-marche.js'
 import { segno } from './marche.js'
-import { PRESA } from './urti-conti.js'
 
 const T = (k, w, h, f) => tipografia().zona(k, w, h, f)
 /** Metà distanza fra i due pali di un telo: il telo da gigante vero è largo 75 cm e alto 50, col bordo basso a un metro dalla neve. */
@@ -41,28 +41,37 @@ export function* modelloPorta(B) {
   if (G) for (const l of [-1, 1]) B.cumulo(l * MEZZA, 0, 0.27, 0.075, 0.034, l * 3, 4, G > 1 ? 2 : 1)
 }
 
+const PRENDE = 0.38, TELO = { ...PALI.porta, tocca: 1.2, raggio: 0.24 } // gomiti e ginocchia contano: si prende un po' più largo del busto
 /** Le porte di una gara: si piegano, si raddrizzano, e costano niente quando non le tocchi. */
 export class PorteGara {
   constructor(scena, altezza) { Object.assign(this, { S: scorta(scena), altezza, mosse: new Set() }); this.serie = this.S.modello('porta', modelloPorta, { tipo: 'porte', pieghe: true, quanti: [10, 26, 70], fisso: true }) }
   pianta(x, z, giro, colore) {
-    const e = 0.7, h = (a, b) => this.altezza(a, b); const q = this.serie.metti({ x, z, y: h(x, z) - 0.02, giro, colore, gx: (h(x + e, z) - h(x - e, z)) / (2 * e), gz: (h(x, z + e) - h(x, z - e)) / (2 * e), piega: new Float32Array(4), w: new Float32Array(4) }); return q
+    const e = 0.7, h = (a, b) => this.altezza(a, b); const q = this.serie.metti({ x, z, y: h(x, z) - 0.02, giro, colore, gx: (h(x + e, z) - h(x - e, z)) / (2 * e), gz: (h(x, z + e) - h(x, z - e)) / (2 * e), piega: new Float32Array(4), frusta: new Float32Array(4), P: [palo(), palo()] }); return q
   }
   togli() { this.serie.lista.length = 0; this.mosse.clear(); this.S.ultimo = null }
-  /** Un colpo su un palo (0 o 1) nella direzione (dx, dz) del mondo. */
-  colpo(q, k, dx, dz, forza) { const c = Math.cos(q.giro), s = Math.sin(q.giro); q.w[k * 2] += (dx * c - dz * s) * forza; q.w[k * 2 + 1] += (dx * s + dz * c) * forza; this.mosse.add(q) }
+  /** Un colpo secco su un palo (0 o 1) nella direzione (dx, dz) del mondo, in radianti al secondo. */
+  colpo(q, k, dx, dz, forza) { colpetto(q.P[k], dx * forza, dz * forza); this.mosse.add(q) }
   passo(dt, d) {
-    if (!this.serie.lista.length) return
-    const P = this.prima ?? (this.prima = [d.x, d.z]), mx = d.x - P[0], mz = d.z - P[1], L = Math.hypot(mx, mz); P[0] = d.x; P[1] = d.z
-    if (L > 0.02 && L < 4 && dt > 0) for (const q of this.serie.lista) {
-      if (!q.acceso || q.modo) continue; const ax = d.x - q.x, az = d.z - q.z; if (ax * ax + az * az > 16 || Math.abs((d.y ?? q.y) - q.y) > 1.9) continue
-      const c = Math.cos(q.giro), s = Math.sin(q.giro), v = Math.min(24, L / dt)
-      for (let k = 0; k < 2; k++) { const l = k ? MEZZA : -MEZZA, px = q.x + l * c, pz = q.z - l * s, t = Math.min(1, Math.max(0, ((px - d.x + mx) * mx + (pz - d.z + mz) * mz) / (L * L))), g = Math.hypot(px - d.x + mx * (1 - t), pz - d.z + mz * (1 - t)); if (g < PRESA && !(q.fermo > 0)) { if (this.S.urti?.porta(q, mx / L, mz / L, v, Math.abs((px - d.x) * mz - (pz - d.z) * mx) / L)) break; this.colpo(q, k, mx / L, mz / L, 2.5 + v * 0.62); this.suColpo?.(v) } else if (g < 1.05 && !(q.fermo > 0)) this.colpo(q, k, mx / L, mz / L, 1 + v * 0.2) }
-      if (Math.abs(ax * s + az * c) < 0.5 && Math.abs(ax * c - az * s) < MEZZA + 0.4) q.fermo = 0.5
+    if (!this.serie.lista.length || !(dt > 0)) return
+    const U = this.S.urti, P = this.prima ?? (this.prima = [d.x, d.z]), mx = d.x - P[0], mz = d.z - P[1], L = Math.hypot(mx, mz); P[0] = d.x; P[1] = d.z
+    if (L > 0.004 && L < 4) for (const q of this.serie.lista) {
+      if (!q.acceso || q.modo) continue; const ax = d.x - q.x, az = d.z - q.z; if (ax * ax + az * az > 12 || Math.abs((d.y ?? q.y) - q.y) > 1.7) continue
+      const c = Math.cos(q.giro), s = Math.sin(q.giro), v = Math.min(30, L / dt), ux = mx / L, uz = mz / L, nu = ux * s + uz * c, largo = ax * c - az * s; let forte = 0, quale = 0
+      for (let k = 0; k < 2; k++) { const l = k ? MEZZA : -MEZZA, f = spingi(q.P[k], PALI.porta, ax - l * c, az + l * s, ux, uz, v, dt, PRENDE); if (f > forte) { forte = f; quale = l } }
+      if (Math.abs(largo) < MEZZA + 0.1 && Math.abs(nu) > 0.35) { const via = (ax * s + az * c) / nu; for (const Q of q.P) { const f = spingi(Q, TELO, ux * via, uz * via, ux, uz, v, dt); if (f > forte * 1.4) { forte = f; quale = largo } } } // in mezzo ai due pali si prende il telo, che se li porta dietro tutti e due
+      if (q.P[0].spinto > 0 || q.P[1].spinto > 0) this.mosse.add(q)
+      if (forte && !(q.preso > 0)) { const px = q.x + quale * c, pz = q.z - quale * s; if (U?.porta(q, ux, uz, v, Math.max(0, 0.35 + (1 - Math.min(1, forte / v)) * 0.4))) continue; this.suColpo?.(forte, px, pz); U?.sbuffo(px, q.y + 0.05, pz, ux * forte * 0.25, uz * forte * 0.25, 3 + forte * 0.4 | 0, 0.7) }
+      if (forte) q.preso = 0.8
     }
     for (const q of this.mosse) {
-      let vivo = 0; q.fermo = Math.max(0, (q.fermo ?? 0) - dt); const n = Math.max(1, Math.ceil(dt / 0.008)), h = Math.min(0.05, dt) / n
-      for (let i = 0; i < 4; i++) { let a = q.piega[i], w = q.w[i]; const b = q.piega[(i + 2) % 4]; for (let k = 0; k < n; k++) { w += (-150 * a - 4.2 * w + (b - a) * 30) * h; a += w * h; if (a > 1.45) { a = 1.45; w *= -0.3 } else if (a < -1.45) { a = -1.45; w *= -0.3 } } q.piega[i] = a; q.w[i] = w; vivo = Math.max(vivo, Math.abs(a), Math.abs(w) * 0.1) }
-      if (vivo < 0.004) { q.piega.fill(0); q.w.fill(0); this.mosse.delete(q) } this.S.tocca(this.serie, q)
+      q.preso = Math.max(0, (q.preso ?? 0) - dt); let fermi = true
+      for (let k = 0; k < 2; k++) {
+        const A = q.P[k]; if (!oscilla(A, PALI.porta, dt, q.gx, q.gz, q.P[1 - k])) fermi = false
+        if (A.botta > 2.5 && U) { const l = (k ? MEZZA : -MEZZA), n = Math.hypot(...A.a), x = q.x + l * Math.cos(q.giro) + A.a[0] / n * 1.35, z = q.z - l * Math.sin(q.giro) + A.a[1] / n * 1.35; U.sbuffo(x, this.altezza(x, z), z, A.a[0], A.a[1], Math.min(12, 2 + A.botta * 0.7) | 0, 0.8); U.suona('plastica', Math.min(0.6, A.botta * 0.035), x, z) } // la punta frusta la neve
+      }
+      this.scrivi(q); if (fermi) this.mosse.delete(q)
     }
   }
+  /** Dal mondo al verso della porta, come lo vuole il disegno. */
+  scrivi(q) { const c = Math.cos(q.giro), s = Math.sin(q.giro); for (let k = 0; k < 2; k++) for (const [da, a] of [[q.P[k].a, q.piega], [q.P[k].f, q.frusta]]) { a[k * 2] = da[0] * c - da[1] * s; a[k * 2 + 1] = da[0] * s + da[1] * c } this.S.tocca(this.serie, q) }
 }

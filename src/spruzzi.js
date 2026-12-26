@@ -44,8 +44,10 @@ const STATO = 13, IST = 11 // numeri per particella: nello stato e nel disegno
 
 /** Di notte anche la polvere degli sci si abbassa (src/notturna.js). */
 export const SCURO = { value: new THREE.Color(1, 1, 1) }
+/** L'aria che si muove (m/s), la scrive vento.js: la polvere rallenta rispetto all'aria, non rispetto al suolo, e la folata se la porta via. */
+export const ARIA_VIVA = { x: 0, z: 0, forza: 0 }
 export class Spruzzi {
-  constructor(scena, sole, n = 1600) {
+  constructor(scena, sole, n = 2600) {
     this.n = n; this.i = 0; this.s = new Float32Array(n * STATO); this.vivi = 0; this.pieno = 0; this.max = TETTO
     const g = this.g = new THREE.InstancedBufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3])
@@ -58,9 +60,9 @@ export class Spruzzi {
       transparent: true, depthWrite: false, uniforms: { mappa: { value: (forma ??= atlante()) }, uSole: { value: sole }, uEroe: { value: new THREE.Vector3(0, -1e6, 0) }, uAvanti: { value: 0 } },
       vertexShader: /* glsl */`
       attribute vec4 centro, moto; attribute vec3 altro; uniform vec3 uSole, uEroe; uniform float uAvanti;
-      varying vec2 vUv, vGiro, vCella; varying float vA, vH, vContro, vTipo; varying vec3 vL;
+      varying vec2 vUv, vGiro, vCella; varying float vA, vH, vContro, vTipo, vEta; varying vec3 vL;
       void main(){
-        vec4 mv=viewMatrix*vec4(centro.xyz,1.); float d=max(.05,-mv.z), tipo=altro.y, seme=altro.x;
+        vec4 mv=viewMatrix*vec4(centro.xyz,1.); float d=max(.05,-mv.z), tipo=floor(altro.y+.001), seme=altro.x; vEta=fract(altro.y+.001)*2.;
         float nuvola=step(.5,tipo)*step(tipo,1.5), lato=min(centro.w, d*mix(.2,.12,nuvola)); // mai un batuffolo che copre lo schermo: ogni pixel coperto si paga
         vec2 q=position.xy, asse=vec2(cos(seme*6.283),sin(seme*6.283)), sc=vec2(lato);
         if(tipo<.5){ vec2 vv=(mat3(viewMatrix)*moto.xyz).xy; float l=length(vv); if(l>4.*seme+.5){ asse=vv/l; sc.x+=min(l*.008,lato*1.2); } } // i granelli veloci lasciano la scia
@@ -79,17 +81,18 @@ export class Spruzzi {
       }`,
       fragmentShader: /* glsl */`
       ${GLSL_ARIA}
-      uniform vec3 uScuro; uniform float uAvanti; uniform sampler2D mappa; varying vec2 vUv, vGiro, vCella; varying float vA, vH, vContro, vTipo; varying vec3 vL;
+      uniform vec3 uScuro; uniform float uAvanti; uniform sampler2D mappa; varying vec2 vUv, vGiro, vCella; varying float vA, vH, vContro, vTipo, vEta; varying vec3 vL;
       void main(){
         vec4 t=texture2D(mappa,(vCella+vUv*.984+.008)*.5);
+        if(vTipo>.5&&vTipo<1.5){ float b=mix(0.,.42,vEta); t.a=smoothstep(b,b+mix(.95,.6,vEta),t.a); } // invecchiando la nuvola si sfilaccia: restano i fiocchi densi, l'orlo si scioglie
         float a=t.a*vA*smoothstep(-.06,.2,vH+.05); if(a<.012) discard; // si spegne dove tocca la neve, senza tagli netti
         vec2 g=t.rg*2.-1.; if(vTipo>.5&&vTipo<1.5) g=vec2(vGiro.x*g.x-vGiro.y*g.y, vGiro.y*g.x+vGiro.x*g.y);
         vec3 n=vec3(g, sqrt(max(.05,1.-dot(g,g))));
         float luce=clamp(dot(n,vL)*.62+.52,0.,1.);
-        vec3 c=mix(vec3(.66,.74,.91), vec3(1.,.985,.955), luce);
+        vec3 c=mix(vec3(.79,.85,.96), vec3(1.,.99,.97), luce);
         if(vTipo<.5) c=mix(c,vec3(.93,.95,1.),.2);
         if(uAvanti>0.) c=mix(vec3(.75,.82,.94),vec3(1.,.985,.955),luce)+vec3(.1,.08,.05)*vContro; else // tante nuvole una sull'altra: niente bordi accesi, farebbero una ragnatela
-        c+=vec3(1.,.86,.62)*vContro*(1.-t.a*.6)*.55; // controsole la polvere si accende
+        c+=vec3(1.,.86,.62)*vContro*(1.-t.a*.6)*.7; // controsole la polvere si accende
         gl_FragColor=vec4(ariaNeve(c*uScuro),a);
       }`,
     })
@@ -118,11 +121,14 @@ export class Spruzzi {
   aggiorna(dt, occhio) {
     const s = this.s, o = this.buf.array; let n = 0, ultimo = 0, pieno = 0
     // per tipo: caduta, attrito, quanto dura
-    const fg = Math.exp(-dt * 1.3), fn = Math.exp(-dt * 2.7), fv = Math.exp(-dt * 0.2)
+    const fg = Math.exp(-dt * 1.3), fn = Math.exp(-dt * 2.7), fv = Math.exp(-dt * 0.2), wx = ARIA_VIVA.x, wz = ARIA_VIVA.z, giro = this.giro = ((this.giro ?? 0) + dt * 2.6) % 6283, mulina = (1.5 + 2.5 * ARIA_VIVA.forza) * dt
     for (let i = 0; i < this.vivi; i++) {
       const k = i * STATO; if (s[k + 6] <= 0) continue
       const tipo = s[k + 9], f = tipo === GRANELLO ? fg : tipo === NUVOLA ? fn : fv
-      s[k + 3] *= f; s[k + 5] *= f; s[k + 4] = s[k + 4] * f - (tipo === GRANELLO ? 9 : tipo === NUVOLA ? 1.1 : 0) * dt
+      const alto = Math.min(1, 0.25 + (s[k + 1] - s[k + 10]) * 0.8), ax = tipo === VELO ? 0 : wx * alto, az = tipo === VELO ? 0 : wz * alto // rasoterra l'aria è quasi ferma
+      s[k + 3] = ax + (s[k + 3] - ax) * f; s[k + 5] = az + (s[k + 5] - az) * f
+      if (tipo === NUVOLA) { const g = giro + s[k + 8] * 19 + s[k + 1] * 2.3; s[k + 3] += Math.sin(g + s[k + 2] * 1.7) * mulina; s[k + 5] += Math.cos(g * 1.13 + s[k] * 1.7) * mulina; s[k + 4] += Math.sin(g * 0.9 + s[k] * 2.1) * mulina * 0.2 } // i vortici lasciati da chi passa
+      s[k + 4] = s[k + 4] * f - (tipo === GRANELLO ? 9 : tipo === NUVOLA ? 1.1 : 0) * dt
       s[k] += s[k + 3] * dt; s[k + 1] += s[k + 4] * dt; s[k + 2] += s[k + 5] * dt
       s[k + 6] -= dt * s[k + 12] * (tipo === GRANELLO ? 1.25 : tipo === NUVOLA ? 0.8 + s[k + 8] * 0.5 : 0.45)
       if (s[k + 1] < s[k + 10]) { if (tipo === GRANELLO && s[k + 4] < 0) s[k + 6] = 0; else { s[k + 1] = s[k + 10]; s[k + 4] = Math.max(0, s[k + 4]) } }
@@ -130,10 +136,10 @@ export class Spruzzi {
       ultimo = i + 1
       const eta = 1 - v, q = n++ * IST
       o[q] = s[k]; o[q + 1] = s[k + 1]; o[q + 2] = s[k + 2]
-      o[q + 3] = tipo === NUVOLA ? s[k + 7] * (1 + 2.2 * Math.sqrt(eta)) : tipo === VELO ? s[k + 7] * (0.7 + eta) : s[k + 7]
+      o[q + 3] = tipo === NUVOLA ? s[k + 7] * (1 + 3.1 * Math.sqrt(eta)) : tipo === VELO ? s[k + 7] * (0.7 + eta) : s[k + 7]
       o[q + 4] = s[k + 3]; o[q + 5] = s[k + 4]; o[q + 6] = s[k + 5]
-      o[q + 7] = s[k + 11] * (tipo === NUVOLA ? 0.6 * Math.min(1, 0.4 + eta * 14) * v * (0.5 + 0.5 * v) : tipo === VELO ? 0.34 * Math.min(1, eta * 4) * Math.min(1, v * 2.5) : 0.82 * Math.min(1, v * 1.7))
-      o[q + 8] = s[k + 8]; o[q + 9] = tipo; o[q + 10] = s[k + 10]
+      o[q + 7] = s[k + 11] * (tipo === NUVOLA ? 0.62 * Math.min(1, 0.4 + eta * 14) * v * (0.4 + 0.6 * v) : tipo === VELO ? 0.34 * Math.min(1, eta * 4) * Math.min(1, v * 2.5) : 0.82 * Math.min(1, v * 1.7))
+      o[q + 8] = s[k + 8]; o[q + 9] = tipo + Math.min(0.49, eta * 0.5); o[q + 10] = s[k + 10]
       if (tipo !== GRANELLO && occhio) { const dx = s[k] - occhio.x, dy = s[k + 1] - occhio.y, dz = s[k + 2] - occhio.z, l = Math.min(tipo === NUVOLA ? 0.24 : 0.4, 2 * o[q + 3] / Math.sqrt(dx * dx + dy * dy + dz * dz + 0.01)); pieno += l * l }
     }
     this.vivi = ultimo; this.pieno = pieno
