@@ -68,6 +68,34 @@ const esito = await p.evaluate(async ([SOLO, COME]) => {
       ok(`yeti, ${tav ? 'tavola' : 'sci'}, ${lev ? 'joystick' : 'corpo'}, ${schiva ? 'schivando si semina' : 'tirando dritto ti prende'}`, Y.stato === vuole, `${(i / 60).toFixed(0)} s, schivate ${Y.schivate}, colpi ${Y.colpi}, tentativo ${Math.min(3, g + 1)}`); for (let k = 0; k < 60 * 30 && Y.stato !== 'dorme'; k++) passo(cmd(0)) }
     const q = Y.tane[0]; Y.tana = q; Y.riposo = 0; Y.acasa(); S.giro.vai(q.x + 32, q.z, 0); d.v = 6; for (let k = 0; k < 30; k++) passo(cmd(0)); ok('chi passa lontano lo lascia dormire', Y.stato === 'dorme')
   }
+  if ((!SOLO && !COME) || SOLO === 'sorprese') { // un pilota va a prendere ogni sorpresa di stranezze.js, alla sua ora e col suo tempo
+    const W = X.giochi.stranezze, M = X.giochi.M, C = M.cielo, Y = X.giochi.yeti; F.via(); F.attesa=1e9; X.gare.lascia(); X.gare.tregua=9999; Y.riposo=1e9; S.d.cade=true; C.auto=false; X.giochi.percorsi.tregua=9999
+    const ver=(x,z)=>{ const r=Math.atan2(x-d.x,d.z-z)-d.rotta; return Math.max(-1,Math.min(1,Math.atan2(Math.sin(r),Math.cos(r))*2.6)) }
+    const ORA={lanterne:17.6,disco:21,cometa:21}, TEMPO={mammut:'nevicata'}
+    ok('le sorprese hanno tutte un posto', W.lista.length === 11 && W.P.length === 4 && !!W.T, `${W.lista.length}, ${W.P.length} pietre`)
+    for (const [id, tav, lev] of [['telefono',0,0],['marmotta',1,1],['capovolto',0,1],['xilofono',1,0],['lanterne',0,0],['porta',1,1],['disco',0,1],['mammut',1,0],['tazza',0,0],['gigante',1,1],['cometa',0,1],['pupazzo',1,0]]){ tavola=!!tav; leva=!!lev; d.attrezzo=tav?'tavola':'sci'; C.meteo(TEMPO[id]??'sereno'); C.ora(ORA[id]??13); delete A.record['uovo:'+(id==='tazza'?'cioccolata':id)]; if(id==='tazza') delete A.record.tazza; if(id==='gigante') delete A.record.pietre
+     const e0=(id==='gigante'?W.P.map(p=>p.q).concat(W.posti.gigante):id==='tazza'?[W.T,Y.tane[1]]:[W.posti[id]??null]); let fatto=false, T=0, nota=''
+     for(const q0 of e0){ const q=q0&&{nx:-q0.tz,nz:q0.tx,lungo:4,...q0}; const o=W.lista.find(o=>o.id===id); const pie=id==='gigante'&&q0!==W.posti.gigante, yet=id==='tazza'&&q0!==W.T
+      if(q){ if(yet){ Y.tana=q0; Y.riposo=0; Y.acasa(); S.giro.vai(q.ex,q.ez,Math.atan2(q.tx,-q.tz)) } else { const p=W.lungo(q,-16,0); S.giro.vai(p.x,p.z,Math.atan2(q.tx,-q.tz)) } } else { vai(0,40) } d.v=6; d.caduta=null; let k=0, ks=0; if(o){ if(id==='pupazzo'){ o.n=0; o.st=0; o.attesa=0.3 } if(id==='xilofono') o.i=0 }
+      const fine=()=>pie?(A.record.pietre>>W.P.findIndex(p=>p.q===q0)&1):id==='tazza'?(yet?A.record['uovo:cioccolata']:A.record.tazza):A.record['uovo:'+id]
+      for(let i=0;i<60*(id==='pupazzo'?170:id==='cometa'?60:32)&&!fine();i++){ T+=1/60; let g=0, P=null; if(o?.attesa>0&&!q) o.attesa=Math.min(o.attesa,0.3)
+        if(pie||id==='tazza'&&!yet) P={x:q.x,z:q.z}; else if(yet) P={x:Y.x,z:Y.z}; else if(id==='telefono') P=W.lungo(q,0,1.6); else if(id==='marmotta') P=o.T?.[Math.min(4,o.i)]; else if(id==='capovolto') P=o.p; else if(id==='xilofono') P=o.T?.[Math.min(7,o.i)]; else if(id==='lanterne') P=o.T?.find(t=>t.v<0)?.p; else if(id==='porta') P=W.lungo(q,(d.x-q.x)*q.tx+(d.z-q.z)*q.tz>3?14:5,0); else if(id==='disco') P=o.m&&o.f.position; else if(id==='mammut') P=o.L?.reduce((a,b)=>Math.hypot(a.x-d.x,a.z-d.z)<Math.hypot(b.x-d.x,b.z-d.z)?a:b); else if(id==='gigante') P=W.lungo(q,2,-5); else if(id==='cometa') P=o.t>=0?o:null; else if(id==='pupazzo') P=o.st===1&&(o.n===4||Math.hypot(d.x-o.x,d.z-o.z)>30)?o:null
+        if(!q){ k=(k+1); const v=vai.via; ks=ks||40; for(let n=0;n<40;n++){ const a=posto(v,ks,0),b=posto(v,ks+2,0); if(Math.hypot(b.x-d.x,b.z-d.z)<Math.hypot(a.x-d.x,a.z-d.z)) ks+=2; else break } if(ks>v.lunga-160||W.margine(d.x,d.z)<-30){ vai(0,40); d.v=8; ks=40 } } g=P?ver(P.x??P.position.x,P.z??P.position.z):q?0:(()=>{ const p=posto(vai.via,Math.min(vai.via.lunga-1,ks+12+d.v*.5),0); return ver(p.x,p.z) })(); d.caduta&&(d.caduta.t>1.5)&&0; if(P&&q&&Math.hypot(P.x-d.x,P.z-d.z)>60){ const a=W.lungo(q,-16,0); S.giro.vai(a.x,a.z,Math.atan2(q.tx,-q.tz)); d.v=6; nota+='riporta ' } if(d.v<1.5&&!d.caduta) d.v+=0.06
+        passo(cmd(g)) } fatto=!!fine(); if(!fatto) { nota+=(pie?'pietra':'')+JSON.stringify({i:o?.i,n:o?.n,D:W.k.D|0,v:d.v.toFixed(1),cad:!!d.caduta,g:o?.g?.visible}); } }
+     for(let i=0;i<30;i++) passo(cmd(0)); ok(`sorpresa: ${id}, ${tav ? 'tavola' : 'sci'}, ${lev ? 'joystick' : 'corpo'}`, fatto, `${T.toFixed(0)} s ${nota}`) }
+    C.auto = true
+  }
+  if ((!SOLO && !COME) || SOLO === 'segreti') { // il registro: vuoto, a metà, pieno, col premio dato una volta sola
+    const { segreti, guardati, completati } = await import('/src/segreti.js'), vuoto = segreti({}), tutte = vuoto.gruppi.flatMap((g) => g.voci)
+    ok('registro vuoto: niente nomi, ma un indizio e una figura per tutti', vuoto.trovati === 0 && tutte.every((v) => !v.nome && !v.meglio && v.indizio && v.figura && v.colore), `${vuoto.tutti} segreti`)
+    ok('ogni segreto ha un nome suo', new Set(tutte.map((v) => v.id)).size === vuoto.tutti)
+    const io = { record: { 'segreto:lume': 41.2, 'uovo:porta': 1, yeti: 2 }, sfide: { gente: { 'r-ilse': { v: 2, p: 1 }, 'r-tobia': { v: 0, p: 1 } } } }, q = segreti(io), v = (id) => segreti(io).gruppi.flatMap((g) => g.voci).find((x) => x.id === id)
+    ok('registro a metà', q.trovati === 4 && q.nuovi === 4 && v('lume').meglio === '41,2 s' && v('r-ilse').nome === 'Ilse' && !v('r-tobia').trovato)
+    guardati(io); io.record['uovo:disco'] = 1; ok('il segno «nuovo» va via dopo aver guardato', segreti(io).nuovi === 1 && v('disco').nuovo && !v('porta').nuovo)
+    for (const x of tutte) io.record[`segreto:${x.id}`] = io.record[`uovo:${x.id}`] = 1; const a = completati(io).map((g) => g.id), b = completati(JSON.parse(JSON.stringify(io))).length
+    ok('i gruppi pieni premiano una volta sola', a.join() === 'vie,percorsi,sorprese' && b === 0, a.join())
+    ok('il gioco lo espone', X.giochi.segreti().tutti === vuoto.tutti)
+  }
   return { errori }
 }, [process.env.SOLO ?? '', process.env.COME ?? ''])
 console.log(esito.errori.length || rotti ? `DA SISTEMARE: ${esito.errori.join('; ')}` : 'TUTTO BENE'); await b.close(); process.exit(esito.errori.length || rotti ? 1 : 0)
