@@ -38,7 +38,7 @@ export function tonfo({ caduta, alto = 0, pendio = 0, storto = 0, piega = 45, v 
   const traverso = Math.abs(Math.sin(storto)) * liscio(3, 9, v)
   const rischio = limita((colpo - 13) / 6, 0, 1.6) + traverso * (0.75 + 0.5 * m) + m * (1 - gambe) * (0.3 + 0.35 * fondo) + 0.25 * m * liscio(0.55, 1, fondo) * liscio(15, 24, v)
   const frena = (1 - m) * limita(0.012 * (colpo - 8), 0, 0.08) + m * 0.42 * Math.min(1, fondo)
-  return { neve: nomeNeve({ fresca, fonda, gelo }), soffice: m, vn, alto, v, fondo, colpo, secco, frena, rischio, tuffo: m * liscio(0.18, 0.6, fondo) * (1 - limita(rischio, 0, 1)), gambe, giu, fermo, su, dura: giu + fermo + su, tavola: T }
+  return { neve: nomeNeve({ fresca, fonda, gelo }), soffice: m, vn, alto, v, storto, fondo, colpo, secco, frena, rischio, tuffo: m * liscio(0.18, 0.6, fondo) * (1 - limita(rischio, 0, 1)), gambe, giu, fermo, su, dura: giu + fermo + su, tavola: T }
 }
 
 /** Quanti metri sei sotto dopo `t` secondi: giù di colpo, un attimo fermi, poi si spinge e si riemerge. `resta`: l'affondo di chi scia lì normalmente. */
@@ -70,8 +70,8 @@ export function tocca(d, caduta, alto, piega) {
   if (!T) return null
   T.t = 0; T.x = d.x; T.z = d.z; T.nuovo = true; d.tonfo = T // `nuovo`: lo spegne chi ne disegna il cratere
   if (!M || d.caduta) return T
-  d.v *= 1 - T.frena; const r = T.rischio - 0.25 * (d.aiuto ?? 0)
-  if (r >= 1 && !d.trick) cadi(d, 'atterraggio'); else if (d.cade && !(d.immune > 0)) d.rischio = Math.max(d.rischio ?? 0, limita(r * 0.8, 0, 0.8)) // male ma in piedi: si barcolla
+  const r = T.rischio - 0.25 * (d.aiuto ?? 0); if (r >= 1 && !d.trick && cadi(d, 'atterraggio')) { d.v *= 1 - 0.35 * T.frena; return T } // chi cade ci arriva con tutta la sua velocità: la perde ruzzolando
+  d.v *= 1 - T.frena; if (d.cade && !(d.immune > 0)) d.rischio = Math.max(d.rischio ?? 0, limita(r * 0.8, 0, 0.8)) // male ma in piedi: si barcolla
   return T
 }
 /** Il tonfo va avanti: torna i metri di affondo e la velocità con cui cambiano, o null quando è finito. `tetto`: quanta neve c'è sotto adesso. */
