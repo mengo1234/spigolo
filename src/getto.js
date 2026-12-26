@@ -10,7 +10,7 @@ perLivello(PENNACCHIO, { leggera: { fiocchi: 56 }, media: { fiocchi: 96 }, ultra
 const TAPPE = 12, caso = (k, s) => { const v = Math.sin(k * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v) }
 
 /** Fumo di neve: quattro nuvolette diverse, morbide e bucate, con la densità nel canale R. */
-function trama(L = 128) {
+export function trama(L = 128) {
   const r = (x, y, p) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), h = (m, n) => caso(((m % p) + p) % p, ((n % p) + p) % p + 3); return (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b }
   const d = new Uint8Array(L * L * 4); for (let j = 0; j < L; j++) for (let i = 0; i < L; i++) { const x = i / L, y = j / L; let a = 0, b = 0, k = 0.5; for (const p of [4, 8, 16, 32, 64]) { a += k * r(x * p, y * p, p); b += k * Math.abs(2 * r(x * p + 7, y * p + 3, p) - 1); k *= 0.5 } const q = (j * L + i) * 4; d[q] = 255 * Math.min(1, a); d[q + 1] = 255 * Math.min(1, 1 - b); d[q + 2] = 255 * caso(i, j); d[q + 3] = 255 }
   const t = new THREE.DataTexture(d, L, L); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t

@@ -38,7 +38,7 @@ export class CaricoRami {
     for (const e of this.extra) { if ((n + 1) * PASSO > b.length) { const c = new Float32Array(b.length * 2); c.set(b); b = c } e.io = n; e.posti = []; this.conStato[n] = e; this.metti(b, n++, e) }
     return [b, n]
   }
-  metti(b, i, e) { const o = i * PASSO, c = e.c, p = c.p, q = c.q, h = e.h; Q.set(q[0], q[1], q[2], q[3]); V.set(0, -h * e.meta, 0).applyQuaternion(Q); M.compose(S.set(p[0] + V.x, p[1] + V.y, p[2] + V.z), Q, V.set(e.largo, h, e.largo)); b.set(M.elements, o); b[o + 16] = e.tipo; b[o + 17] = p[0]; b[o + 18] = p[2]; b.set(e.tinta, o + 19); b[o + 22] = b[o + 23] = 0 }
+  metti(b, i, e) { const o = i * PASSO, c = e.c, p = c.p, q = c.q, h = e.h; Q.set(q[0], q[1], q[2], q[3]); V.set(0, -h * e.meta, 0).applyQuaternion(Q); M.compose(S.set(p[0] + V.x, p[1] + V.y, p[2] + V.z), Q, V.set(e.largo, h, e.largo)); if (e.piatto < 1) { const m = M.elements; m[1] *= e.piatto; m[5] *= e.piatto; m[9] *= e.piatto; m[13] -= (1 - e.piatto) * h * 0.1 } /* schiacciato dai cingoli: src/sotto-cingoli.js */ b.set(M.elements, o); b[o + 16] = e.tipo; b[o + 17] = p[0]; b[o + 18] = p[2]; b.set(e.tinta, o + 19); b[o + 22] = b[o + 23] = 0 }
   /** Si rifanno gli stampi: i posti di prima non valgono più. Torna falso se nessuno ha una scheda. */
   riparti() { for (const s of this.stati.values()) s.posti.length = 0; for (const e of this.extra) e.posti.length = 0; if (!this.stati.size && !this.sporchi) return false; this.sporchi = !!this.stati.size; this.finiti = true; return true }
   /** L'albero i è finito nello stampo s, al posto j. */
@@ -129,6 +129,8 @@ export class CaricoRami {
     qui.length = quanti; this.dentro = ora
   }
 
+  /** Un tronco caduto che non c'è più: è andato in pezzi. */
+  togli(e) { const i = this.extra.indexOf(e); if (i < 0) return; this.extra.splice(i, 1); this.svegli.delete(e); for (const [s, j] of e.posti) { const m = this.stampi[s].instanceMatrix; m.array.fill(0, j * 16, j * 16 + 16); m.clearUpdateRanges(); m.needsUpdate = true } e.posti = []; const [b] = this.B.vicini, o = (e.io ?? -1) * PASSO; if (o >= 0 && this.conStato[e.io] === e) { b[o + 17] = b[o + 18] = 1e7; b[o + 13] = -1e4; b[o + 16] = this.TIPI + 5; b.fill(0, o, o + 12); this.conStato[e.io] = undefined } this.B.centro.x = 1e9 }
   /** Ridisegna un tronco caduto dove sta adesso (lo sposta anche la lama del gatto, carico-lama.js). */
   riposa(e) { if (e.io !== undefined) { const [b] = this.B.vicini; this.metti(b, e.io, e); for (const [s, j] of e.posti) { const m = this.stampi[s].instanceMatrix; m.array.set(b.subarray(e.io * PASSO, e.io * PASSO + 16), j * 16); m.clearUpdateRanges(); m.needsUpdate = true } } }
 

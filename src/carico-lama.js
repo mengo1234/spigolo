@@ -9,7 +9,7 @@ import { LAMA } from './gatti.js'
 export const CARICO = { quanti: 22, giri: 3, attrito: 0.62, regge: 2600, impasto: 9 }
 perLivello(CARICO, { leggera: { quanti: 8, giri: 2 }, media: { quanti: 14, giri: 2 }, ultra: { quanti: 34, giri: 4 } })
 const PIEGA = 1.5, SA = Math.sin(0.42), CA = Math.cos(0.42), A0 = -0.54, A1 = 0.96
-const PEZZI = new Set(['tubo', 'asse', 'lamiera', 'sci'])
+const PEZZI = new Set(['tubo', 'asse', 'lamiera', 'sci', 'ciocco', 'ramo', 'ramoNudo', 'ramoCiuffo'])
 const M4 = new THREE.Matrix4(), INV = new THREE.Matrix4(), PRIMA = new THREE.Matrix4(), V = new THREE.Vector3(), W = new THREE.Vector3()
 const K = [0, 0, 0], N = [0, 0, 0], U = [0, 0, 0], T = [0, 0, 0]
 
