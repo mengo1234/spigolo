@@ -23,6 +23,7 @@ export const PRESE = {
   bastone: { forma: tornito([[0.0165, -0.077], [0.0138, -0.058], [0.0162, -0.042], [0.0143, -0.027], [0.017, -0.011], [0.0152, 0.004], [0.0176, 0.021], [0.0163, 0.041], [0.0186, 0.06], [0.0222, 0.074], [0.0213, 0.085]]), posto: [-0.0055, -0.006, 0] },
   grilletto: { forma: asta([0, -0.09, 0.012], [0, 0.03, -0.004], 0.0165), posto: [-0.0055, 0, 0], dita: [0, 1, 1, 1], riposo: [38, 34, 18] },
   bombardino: { forma: insieme(tornito(BOMBARDINO), manico(0.033, 0.022, 0.1, 0.037, 0.0054)), posto: [-0.068, -0.061, -0.004], dita: [1, 1, 1, 0], riposo: [78, 92, 50], gancio: true, pollice: [-0.02, 0.044, -0.022] },
+  birra: { forma: insieme(tornito([[0.034, 0.002], [0.0375, 0.014], [0.0368, 0.05], [0.0372, 0.1265]]), manico(0.0365, 0.02, 0.102, 0.039, 0.0062)), posto: [-0.0735, -0.061, -0.004], dita: [1, 1, 1, 0], riposo: [78, 92, 50], gancio: true, pollice: [-0.02, 0.044, -0.022] },
   brule: { forma: insieme(tornito(TAZZA), manico(0.037, 0.013, 0.082, 0.037, 0.0062)), posto: [-0.072, -0.036, -0.004], dita: [1, 1, 0, 0], riposo: [80, 94, 52], gancio: true, pollice: [-0.022, 0.05, -0.018] },
   te: { forma: insieme(tornito(TE), manico(0.0315, 0.018, 0.088, 0.036, 0.0046)), posto: [-0.066, -0.044, -0.004], dita: [1, 1, 0, 0], riposo: [80, 94, 52], gancio: true, pollice: [-0.02, 0.05, -0.02] },
   cioccolata: { forma: insieme(tornito(CIOCCOLATA), manico(0.041, 0.022, 0.063, 0.028, 0.0042)), posto: [-0.074, -0.024, -0.012], dita: [1, 0, 0, 0], riposo: [80, 94, 52] },

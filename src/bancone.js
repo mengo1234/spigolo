@@ -3,7 +3,7 @@
 import { nomeFinto } from './insegne.js'
 import * as THREE from 'three'
 import { caso, fondiMaterie, ricco } from './scultura.js'
-import { costruisci, foglio, vetroTinto, vapore, LAMPADE, STILI } from './chiosco.js'
+import { costruisci, foglio, vetroTinto, vapore, leva, LAMPADE, SPINA, STILI } from './chiosco.js'
 import { qualita, calma } from './qualita.js'
 import { Oste } from './oste.js'
 import { neveVista } from './festa.js'
@@ -80,7 +80,7 @@ export class Bancone {
     const G = this.G = new THREE.Group(); G.visible = false; mondo.scena.add(G); this.oste = new Oste(G)
     // casa si vede da lontano; dentro, vetri, carte e vapore solo da vicino; fuoco è quello che brucia
     const ric = ricco({ lampade: [...LAMPADE.map((l) => [...l, 0.13]), [0, 2.1, -0.55, 0.16]] }), vuota = () => new THREE.BufferGeometry(), fai = (m, om = true) => { const o = new THREE.Mesh(vuota(), m); o.castShadow = om; o.receiveShadow = true; o.visible = false; G.add(o); return o }
-    this.casa = fai(ric); this.dentro = fai(ric); this.vetri = fai(vetroTinto(), false); this.vetri.renderOrder = 2; this.carte = fai(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }), false); this.fuoco = fai(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), false); this.vapore = vapore(); this.vapore.visible = false; this.insegna = insegna(); G.add(this.vapore, this.insegna); this.arredo = -1; this.pronta = -1
+    this.casa = fai(ric); this.dentro = fai(ric); this.vetri = fai(vetroTinto(), false); this.vetri.renderOrder = 2; this.carte = fai(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }), false); this.fuoco = fai(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), false); this.leva = new THREE.Mesh(leva(), ric); this.leva.visible = false; this.leva.position.set(SPINA.x - 0.085, SPINA.y + 0.335, SPINA.z - 0.062); this.leva.rotation.x = -0.25; G.add(this.leva); this.vapore = vapore(); this.vapore.visible = false; this.insegna = insegna(); G.add(this.vapore, this.insegna); this.arredo = -1; this.pronta = -1
     this.segno = segnale(); this.segno.visible = false; mondo.scena.add(this.segno)
     // chi scende addosso al banco si ferma, come con i gatti delle nevi
     const urto = mondo.urto.bind(mondo); mondo.urto = (x, z) => { for (const p of posti) { const dx = x - p.x, dz = z - p.z; if (dx * dx + dz * dz > 9) continue; const s = Math.sin(p.rot), c = Math.cos(p.rot), u = dx * c - dz * s, v = dx * s + dz * c; if (Math.abs(u) < 1.75 && v > -1.75 && v < 0.5) { const l = Math.hypot(dx, dz) || 1; return [p.x + dx / l * 0.4, p.z + dz / l * 0.4] } } return urto(x, z) }
@@ -116,7 +116,7 @@ export class Bancone {
     this.t += dt; const [p, D] = this.vicino(x, z); if (!p) return [null, 1e9]
     if (this.qui !== p && (!this.qui || D < 330)) this.sposta(p)
     const l = this.qui ? Math.hypot(this.qui.x - x, this.qui.z - z) : 1e9; this.G.visible = l < 420
-    if (this.G.visible) { const c = this.pronta >= 0; this.casa.visible = c; this.dentro.visible = c && l < 48; this.carte.visible = c && l < 34; this.vetri.visible = c && l < 40; this.fuoco.visible = c && l < 240; this.vapore.visible = c && l < 26; if (l < 26) { this.vapore.material.uniforms.t.value = this.t; this.fuoco.material.color.setScalar(0.94 + 0.05 * Math.sin(this.t * 9) * Math.sin(this.t * 5.3) + 0.03 * Math.sin(this.t * 23)) } }
+    if (this.G.visible) { const c = this.pronta >= 0; this.casa.visible = c; this.dentro.visible = c && l < 32; this.dentro.castShadow = l < 9; const sp = c && STILI[this.pronta].cose.includes('spina'); this.leva.visible = sp && l < 48; this.oste.spina = sp ? this.leva : null; this.carte.visible = c && l < 34; this.vetri.visible = c && l < 40; this.fuoco.visible = c && l < 240; this.vapore.visible = c && l < 26; if (l < 26) { this.vapore.material.uniforms.t.value = this.t; this.fuoco.material.color.setScalar(0.94 + 0.05 * Math.sin(this.t * 9) * Math.sin(this.t * 5.3) + 0.03 * Math.sin(this.t * 23)) } }
     const S = this.segno, U = S.userData; S.visible = segno && l < 300 && l > 1.5
     if (S.visible) { const q = 0.5 + 0.5 * Math.sin(this.t * 3.2); U.a.scale.setScalar(1 + 0.07 * q); U.m.opacity = (0.55 + 0.35 * q) * Math.min(1, (300 - l) / 60); const g = Math.max(0.62, l * 0.04) * (1 + 0.2 * stanco * q); U.s.scale.set(g, g, 1); U.s.position.set(0, 3.7 + l * 0.022, 0); U.s.material.opacity = Math.min(1, (l - 5) / 6, (300 - l) / 60) }
     if (this.qui && l < 160) this.oste.cambia(this.mondo.persone, this.posti.indexOf(this.qui) % 5, () => (this.qui?.visto ?? 0) - this.G.position.y)

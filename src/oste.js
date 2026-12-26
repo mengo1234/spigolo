@@ -36,6 +36,8 @@ function versatoio(bricco) {
   const m = new THREE.Mesh(fondiMaterie(P), ricco()); m.castShadow = true; m.userData = bricco ? { nome: 'bricco', bocca: [-0.1, 0.178, 0] } : { nome: 'bottiglia', bocca: [0, 0.292, 0] }; return m
 }
 const sughero = () => { const m = new THREE.Mesh(materia(tornio([[0.001, 0], [0.0088, 0], [0.0095, 0.002], [0.0098, 0.014], [0.0125, 0.015], [0.0128, 0.024], [0.011, 0.027], [0.001, 0.0275]], { lati: 24, giri: 30 }), (x, y, z) => { const k = 0.7 + 0.5 * nuvole(x * 500, y * 500, z * 500, 3); return [0.56 * k, 0.36 * k, 0.18 * k] }, { ruvido: 0.85 }), ricco()); m.castShadow = true; return m }
+/** Il filo di birra che scende dal becco: alto 1, si allunga. */
+const getto = () => { const m = new THREE.Mesh(materia(tornio([[0.0032, -1], [0.0036, -0.5], [0.0048, -0.05], [0.0052, 0]], { lati: 12, giri: 12 }), '#e8a01c', { tipo: 'vetro', ruvido: 0.05 }), ricco()); m.visible = false; return m }
 /** Lo strofinaccio a quadri: steso sotto la mano (0) o appallottolato (1). */
 function straccio(palla) {
   const g = palla
@@ -83,7 +85,7 @@ export class Oste {
   get pronto() { const p = this.gruppo?.pronto && this.gruppo.gente[0]; return p && p.rif.stato === 'festa' && this.K.chi === p ? p : null }
   /** C'è, ed è già vestita da vicino. */
   get vicino() { const p = this.pronto; return !!p && !!p.maglie[0] && p.liv === 0 }
-  fai(fase) { if (fase === this.fase && fase !== 'saluta') return; this.fase = fase; this.da = this.t; if (fase !== 'calmo' || this.gesto === 'scaffale') this.cambiaGesto(fase === 'aspetta' ? 'appoggio' : null) }
+  fai(fase) { if (fase === this.fase && fase !== 'saluta') return; if (fase === 'saluta') { this.spillata = false; if (this.boccale) this.boccale.visible = false } if (fase !== 'calmo') this.passoX = QUI.x; this.fase = fase; this.da = this.t; if (fase !== 'calmo' || this.gesto === 'scaffale') this.cambiaGesto(fase === 'aspetta' ? 'appoggio' : null) }
   parla(testo) { this.parole = Math.min(3.2, 0.35 + 0.062 * testo.length) }
 
   /** Serve: `p` è il modello, già figlio del banco. soldi: i gettoni da ritirare. Torna quanti secondi ci vogliono. */
@@ -135,11 +137,11 @@ export class Oste {
   mette(l, x, y, z, q, forma, w = 9) { OUT.p.set(x, y, z); OUT.q.copy(q); this.K.va(l, OUT, w); this.K.vuole(l, forma) }
   /** Il palmo sul legno. */
   appoggia(l, x, z = -0.1, w = 8, alto = 0) { const s = l ? 1 : -1; M.compose(A.set(x + 0.01 * vaga(this.t * 0.3, l * 3 + 1), PIANO + alto, z + 0.008 * vaga(this.t * 0.26, l * 5)), Q.setFromAxisAngle(ASSE_Y, PI + s * 0.42), UNO); this.K.per(l, 'piano', M, OUT); this.K.va(l, OUT, w); this.K.vuole(l, 'piano') }
-  ripone() { for (const o of [this.panno, this.pallotta, this.bicchiere]) if (o) { o.visible = false; for (const m of this.K.mani) if (m.cosa === o) m.cosa = null } }
-  cambiaGesto(g) { this.ripone(); this.gesto = g; this.gestoDa = this.t; this.durata = 4.5 + 3.5 * Math.random(); this.verso = 0; this.passoZ = QUI.z }
+  ripone() { if (this.getto) this.getto.visible = false; if (this.spina) this.spina.rotation.x = -0.25; if (this.boccale) for (const m of this.K.mani) if (m.cosa === this.boccale) { m.cosa = null; this.boccale.visible = false } for (const o of [this.panno, this.pallotta, this.bicchiere]) if (o) { o.visible = false; for (const m of this.K.mani) if (m.cosa === o) m.cosa = null } }
+  cambiaGesto(g) { this.ripone(); this.gesto = g; this.gestoDa = this.t; this.durata = 4.5 + 3.5 * Math.random(); this.verso = 0; this.passoZ = QUI.z; this.passoX = QUI.x; if (g === 'spilla') this.durata = 7.4 }
   /** Quello che fa fra un cliente e l'altro: mai due volte la stessa cosa di fila. */
   ozio(p, c, T, tu) {
-    if (!this.gesto || this.t - this.gestoDa > this.durata) { const L = this.fase === 'aspetta' ? ['appoggio', 'asciuga', 'straccio'] : tu ? ['straccio', 'asciuga', 'appoggio'] : ['straccio', 'asciuga', 'scaffale', 'straccio', 'appoggio']; let g; do g = L[Math.floor(Math.random() * L.length)]; while (g === this.gesto); this.cambiaGesto(g) }
+    if (!this.gesto || this.t - this.gestoDa > this.durata) { const L = this.fase === 'aspetta' ? ['appoggio', 'asciuga', 'straccio'] : tu ? ['straccio', 'asciuga', 'appoggio'] : ['straccio', 'asciuga', 'scaffale', 'straccio', 'appoggio']; if (this.spina && !this.spillata && this.fase !== 'aspetta') L.push('spilla', 'spilla'); let g; do g = L[Math.floor(Math.random() * L.length)]; while (g === this.gesto); this.cambiaGesto(g) }
     const t = this.t, v = t - this.gestoDa, K = this.K
     if (this.gesto === 'straccio') {
       const o = (this.panno ??= straccio(false)); if (o.parent !== this.G) this.G.add(o); const a = v * (2.3 + 0.5 * vaga(t * 0.3, 4)), r = 1 + 0.35 * vaga(t * 0.7, 9), x = -0.24 + 0.13 * vaga(t * 0.35, 2) + 0.1 * r * Math.sin(a), z = -0.09 + 0.045 * r * Math.cos(a); T[B.sx] += 14; T[B.sy] += 6 * Math.sin(a) - 5; T[B.sz] += 2 * Math.sin(a); T[B.bx] += -0.02
@@ -149,6 +151,14 @@ export class Oste {
       this.Mc.p.set(0.14 + 0.05 * luce, 1.2 + 0.3 * luce + 0.006 * Math.sin(v * 5.2), -0.2 + 0.02 * luce); this.Mc.q.setFromEuler(E.set(-0.35 + 0.35 * luce, -0.2, 0.75 * (1 - luce) + 0.12, 'YXZ')); this.porta(0, 'bombardino', this.Mc, 9); K.vuole(0, 'bombardino'); K.stringe(0, G, 'bombardino')
       A.set(0, 0.135 + 0.012 * Math.sin(v * 5.2 + 1), 0).applyQuaternion(this.Mc.q).add(this.Mc.p); const dentro = 1 - luce; this.mette(1, mescola(-0.12, A.x - 0.045, dentro), mescola(1.12, A.y - 0.01, dentro), mescola(-0.2, A.z - 0.012, dentro), verso([0.72, 0.1 + 0.25 * gi, 0.62], [-0.3 + 0.5 * gi, 1, 0.2]), 'straccio', 14); C.set(-0.032, -0.004, -0.03).applyQuaternion(K.pezzi[1].mano.quaternion).add(K.pezzi[1].mano.position); o.position.copy(C); o.quaternion.copy(K.pezzi[1].mano.quaternion)
       T[B.tx] += 6 * (1 - luce); this.guarda = luce > 0.3 || !tu ? 0 : Math.sin(t * 0.7) > -0.2 ? 1 : 0; if (!this.guarda) c.guarda(this.Mc.p.x, this.Mc.p.y + 0.06, this.Mc.p.z, 0.85)
+    } else if (this.gesto === 'spilla' && this.spina) { // il boccale sotto il becco, piegato; la leva; la birra sale e la schiuma in cima
+      const L = this.spina, G = (this.boccale ??= modello('birra')), F = (this.getto ??= getto()); for (const q of [G, F]) if (q.parent !== this.G) this.G.add(q); this.passoX = 0.66; this.spillata = true
+      const sotto = liscio(0.7, 1.25, v), tira = liscio(1.5, 1.75, v) * (1 - liscio(4.1, 4.35, v)), pieno = liscio(1.75, 4.2, v) * 0.85 + 0.15 * (v > 1.8 ? liscio(1.8, 4.2, v) : 0), dritto = liscio(3, 4, v), posa = liscio(4.7, 5.5, v), bx = L.position.x, bz = L.position.z - 0.04, scorre = v > 1.7 && v < 4.25
+      const T1 = this.Mc, inclina = 0.5 * sotto * (1 - dritto); T1.q.setFromEuler(E.set(0, PI - 0.55, inclina, 'YXZ')); C.set(0, 0.118, 0).applyQuaternion(T1.q); T1.p.set(mescola(mescola(0.5, bx - C.x + 0.012 * (1 - dritto), sotto), 0.6, posa), mescola(mescola(0.8, 1.272 - C.y - 0.02 * dritto, sotto), PIANO + 0.001, posa) + 0.05 * Math.sin(PI * posa), mescola(mescola(-0.2, bz - C.z, sotto), -0.02, posa))
+      if (v < 5.7) { G.visible = v > 0.35; this.porta(1, 'birra', T1, 13); K.vuole(1, 'birra'); if (v > 0.4) K.stringe(1, G, 'birra') } else { if (K.mani[1].cosa === G) { K.lascia(1); G.position.copy(T1.p); G.quaternion.copy(T1.q) } this.appoggia(1, 0.34) }
+      if (v < 4.6 && v > 0.5) { M.compose(C.set(0, 0.03, 0).applyQuaternion(L.quaternion).add(L.position), QB.copy(L.quaternion).multiply(Q.setFromAxisAngle(ASSE_Y, PI)), UNO); K.per(0, 'collo', M, OUT); K.va(0, OUT, 12); K.vuole(0, 'collo') } else this.appoggia(0, 0.98 - 0.1, -0.2)
+      L.rotation.x = -0.25 - 0.62 * tira; riempi(G, pieno); F.visible = scorre; if (scorre) { const giu = G.position.y + 0.02 + 0.07 * pieno; F.position.set(bx, 1.304, bz); F.scale.set(1, Math.max(0.01, (1.304 - giu) * Math.min(1, (v - 1.7) / 0.08)), 1) }
+      T[B.sx] += 7 * sotto; T[B.sz] += 3 * tira; if (v < 5.6) { this.guarda = 0; c.guarda(G.position.x, G.position.y + 0.09, G.position.z, 0.9) } else this.guarda = tu ? 1 : 0
     } else if (this.gesto === 'scaffale') { // si gira tutta verso la mensola e raddrizza le bottiglie
       const qui = v < this.durata - 1; this.verso = qui ? PI : 0; this.passoZ = qui ? -0.86 : QUI.z; const k = liscio(0.7, 1.4, v) * (1 - liscio(this.durata - 1.4, this.durata - 1, v)), n = Math.floor(v * 0.8), x = 0.32 - 0.137 * (n % 3), e = Math.sin(PI * Math.min(1, (v * 0.8 % 1) * 1.6)); T[B.sx] += 7 * k
       if (k > 0.05) { this.K.per(1, 'bottiglia', M.compose(A.set(x - 0.02, 1.40 + 0.017, -1.36 + 0.09 * (1 - e)), Q.setFromAxisAngle(ASSE_Y, 0.25), UNO), OUT); K.va(1, OUT, 8); K.vuole(1, e > 0.6 ? 'bottiglia' : 'brinda'); this.K.per(0, 'piano', M.compose(A.set(-0.12, 0.95, -1.33), Q.setFromAxisAngle(ASSE_Y, -0.3), UNO), OUT); K.va(0, OUT, 8); K.vuole(0, 'piano'); c.guarda(x, 1.75, -1.38, 0.9) } else for (const l of [0, 1]) this.fianco(c, l)
@@ -158,7 +168,7 @@ export class Oste {
   fianco(c, l) { const s = l ? -1 : 1, g = c.giro, x = s * 0.27, z = 0.08; this.mette(l, c.x + x * Math.cos(g) + z * Math.sin(g), 0.98, c.z - x * Math.sin(g) + z * Math.cos(g), verso([Math.sin(g) * 0.35, -1, Math.cos(g) * 0.35], [Math.sin(g), 0.3, Math.cos(g)]), 'sciolta', 7) }
 
   recita(p, dt) {
-    const c = p.corpo, T = c.T, u = this.u, t = p.t, K = this.K; c.vx = c.vz = 0; const svolta = Math.atan2(Math.sin((this.verso ?? 0) - c.giro), Math.cos((this.verso ?? 0) - c.giro)); c.giro += svolta * Math.min(1, dt * 5); c.z += ((this.passoZ ?? QUI.z) - c.z) * Math.min(1, dt * 4); c.fretta = this.fase === 'serve' || this.fase === 'brinda' ? 1.8 : 1
+    const c = p.corpo, T = c.T, u = this.u, t = p.t, K = this.K; c.vx = c.vz = 0; const svolta = Math.atan2(Math.sin((this.verso ?? 0) - c.giro), Math.cos((this.verso ?? 0) - c.giro)); c.giro += svolta * Math.min(1, dt * 5); c.z += ((this.passoZ ?? QUI.z) - c.z) * Math.min(1, dt * 4); c.x += ((this.passoX ?? QUI.x) - c.x) * Math.min(1, dt * 3.6); c.fretta = this.fase === 'serve' || this.fase === 'brinda' ? 1.8 : 1
     AZIONI.sta(c, t, VUOTO); const e = p.gruppo.eroe, cosa = this.cosa, tu = Math.hypot(e.x, e.z) < 6 ? e : null; T[B.aperti] = 9; this.guarda = tu ? 1 : 0; c.gomito(0, 0.8, -1, -0.3); c.gomito(1, -0.8, -1, -0.3)
     if (tu) T[B.sorriso] = Math.max(T[B.sorriso], 0.25 + 0.2 * vaga(t * 0.3, 6))
     if (this.fase === 'serve' && cosa && u < this.dura + 0.4) this.serve(dt, u, c, T)
